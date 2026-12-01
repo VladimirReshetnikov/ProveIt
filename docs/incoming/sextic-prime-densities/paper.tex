@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[left=1in,right=1in,top=0.92in,bottom=0.92in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!48!black,citecolor=blue!48!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\df}{\delta_1}
+\newcommand{\dtp}{\delta_{\rm type}}
+\DeclareMathOperator{\Gal}{Gal}
+\hypersetup{pdftitle={How often can two sextic fields look alike?},pdfsubject={Sharp density thresholds for splitting primes}}
+\title{How often can two sextic fields look alike?\\[4pt]
+\large Sharp prime-density thresholds for fixed points and splitting types}
+\author{}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine two sharp forms of quantitative arithmetic equivalence in degree six. Nonisomorphic sextic number fields have different numbers of degree-one primes above a set of rational primes of density at least $1/9$. Their full splitting types differ with density at least $1/8$. The two coordinatewise minimal pairs of densities are exactly $(1/9,2/9)$ and $(1/8,1/8)$. Both are attained by explicit totally real sextic polynomials, and each is attained pairwise in arbitrarily large families. A finite proof via Goursat's lemma is certified by two independent exhaustive implementations. The density theorems are unconditional. Using the specified repository theorem on totally real Dedekind zeta functions, we also prove a discriminant-uniform estimate for the actual distinguishing primes in dyadic intervals.
+\end{abstract}
+
+\section{The two observations}
+For a degree-$n$ number field $K$ and a rational prime $p$ unramified in $K$, write $\lambda_K(p)$ for the partition of $n$ consisting of the residue degrees of the primes above $p$. Let $a_K(p)$ be the number of parts equal to one. When a monic integral defining polynomial has discriminant prime to $p$, these data are its factor degrees and number of roots modulo $p$. For two fields let $\df$ be the natural density of primes with $a_K(p)\ne a_L(p)$ and $\dtp$ the density with $\lambda_K(p)\ne\lambda_L(p)$. Omit all primes ramified in either field. Both densities exist by Chebotarev, and $\df\le\dtp$.
+
+\begin{theorem}\label{thm:main}
+For nonisomorphic degree-six fields over $\Q$ one has
+\[
+                    \df\ge\tfrac19,\qquad \dtp\ge\tfrac18.
+\]
+If $\df<1/8$, then $\df=1/9$ and $\dtp\in\{2/9,4/9\}$. Under coordinatewise comparison the set of all such pairs of densities has exactly two minimal elements,
+\[
+                     (1/9,2/9)\qquad\text{and}\qquad(1/8,1/8).
+\]
+Both are attained by totally real fields. The least possible degree of the compositum of the two normal closures at the minimum of $\df$ is $36$. At the minimum of $\dtp$ it is $48$.
+\end{theorem}
+
+Consequently agreement of the full partitions on a set of primes of density \emph{strictly greater} than $7/8$ forces isomorphism. For the linear-factor count the corresponding agreement threshold is $8/9$. The strict inequalities are essential. Indeed the tradeoff is stronger than either individual bound. If a test reads the full partition with probability $t$ and otherwise reads the number of linear factors, its smallest mean detection density is
+\[
+  \min_{K\not\simeq L}\big((1-t)\df+t\dtp\big)
+       =\min\{(1+t)/9,\,1/8\},\qquad 0\le t\le1 .
+\]
+The minimizing pair changes at $t=1/8$.
+
+Mantilla-Soler studied density criteria for arithmetic equivalence \cite{MS}. Yang proved $\df\ge2/n^2$ for arithmetically inequivalent fields and gave sharp cases in degrees at most four \cite{Yang}. This gives $1/18$ at degree six. The earlier project note \emph{When two number fields disagree at the fewest primes} classified the degrees of attainment as the prime powers and asked for the exact degree-six value. We solve that question here; none of the lower-bound computations below requires that classification. Perlis's arithmetic-equivalence theorem provides the classical background \cite{Perlis}. We also check directly that equal fixed-point characters in the sextic calculation give isomorphic fields.
+
+Degree six is the first degree where the two optimal positive densities differ. For clarity, the preceding degrees can be handled uniformly. The nonzero difference of two equal-degree permutation characters has integral irreducible coefficients of both signs and squared norm at least two. Since its absolute value is at most $n$, its support has density at least $2/n^2$. For a prime power $q$, take affine transformations on two copies of $\F_q$ with a common nonzero slope and independent translations. Outside slope one both have the same cycle type by conjugating away the translation. At slope one the types differ exactly when one translation is zero and the other nonzero. Both discrepancies have proportion $2/q^2$. This solvable group is realizable over $\Q$ \cite{FL}, giving sharpness for $q=2,3,4,5$. Degree one has no such pair.
+
+\section{A finite proof of the lower bounds}
+Let $M$ be the compositum of the two normal closures and put $G=\Gal(M/\Q)$. On the two sets of six embeddings its images $H,J$ are transitive subgroups of $S_6$. The combined action is faithful, and $G\subset H\times J$ projects onto each factor. For any observation $b$ of the cycle partition, Chebotarev gives
+\begin{equation}\label{eq:group}
+  \delta_b=\frac{\#\{(h,j)\in G:b(h)\ne b(j)\}}{|G|}.
+\end{equation}
+The right side only uses the joint permutation group. Thus including abstract groups of possibly unknown arithmetic realization cannot invalidate a lower bound.
+
+\subsection{Quotients and finite counting}
+For a subgroup $G\subset H\times J$ surjecting onto both factors, set
+$N=\{h:(h,1)\in G\}$ and $R=\{j:(1,j)\in G\}$. Conjugating in $G$ proves normality in $H,J$. Any lift $(h,j)\in G$ defines a well-defined isomorphism $\phi:H/N\to J/R$ by $hN\mapsto jR$, with inverse obtained by reversing the coordinates. Conversely every such isomorphism defines the subgroup of all pairs with matching images. This is Goursat's lemma in the form needed here. In particular the order of this subgroup is $|H/N|\,|N|\,|R|$.
+
+For each $u\in H/N$ let $h_u(s)$ be the number of elements of the coset $u$ with observation $s$, and define $j_v(s)$ for $v\in J/R$. The coset rectangles in the fiber product are disjoint, so its agreement count is the integer
+\begin{equation}\label{eq:fiber}
+       \sum_{u\in H/N}\sum_s h_u(s)\,j_{\phi(u)}(s).
+\end{equation}
+We evaluate this once with $s$ the fixed-point count and once with $s$ the partition. A conjugation in the target quotient lifts to conjugation in $J$ and leaves every histogram invariant. This permits an exact reduction in the number of isomorphisms to inspect.
+
+\subsection{Exhaustion and reproducibility}
+The complete finite computations used for Theorem~\ref{thm:main} accompany the paper. Here are the enumeration and its coverage argument.
+\begin{enumerate}
+\item \texttt{classify.py} lists the $720$ permutations lexicographically and constructs their multiplication table. Starting at the trivial subgroup $H$, it adjoins one permutation $x$ in every necessary class and generates $\langle H,x\rangle$ by closure under right multiplication. Replacing $x$ by a left translate $hx$, $h\in H$, preserves this subgroup. Conjugating the extension by an element of the normalizer of $H$ gives a conjugate subgroup. These are the only candidate reductions at this stage. Each newly discovered representative is conjugated by all $720$ permutations. Induction on a generating sequence now proves completeness. The calculation finds $1455$ distinct subgroups in $56$ conjugacy classes, with $16$ transitive classes.
+\item For each transitive $H$, the program tests each enumerated subgroup contained in $H$ for invariance under conjugation by its generators. This yields $77$ pairs $(H,N)$ in total. On their quotient tables it builds isomorphisms by choosing images of generators of equal order. It extends each proposed map by checking right multiplication on the generated subgroup, testing consistency and injectivity. Target candidates can be reduced under conjugation centralizing every image already chosen. Every isomorphism occurs up to such conjugation. Histograms and all final comparisons use integers or exact fractions.
+\item An identically equal fixed-point count forces the action kernels to coincide, since the value six detects the identity permutation. Joint faithfulness makes both kernels trivial. In all these cases the program checks that the image of a point stabilizer fixes some point of the second action. The stabilizers then have equal index six, hence are equal after choosing that point. This identifies the two transitive $G$-sets and thus the fixed fields up to isomorphism. Conversely isomorphic fields give identical observations.
+\item The independent \texttt{sextic\_gap.g} starts with GAP's transitive group library, computes normal quotients, and uses the induced action of quotient automorphisms on conjugacy classes. For each pair of isomorphic quotients one isomorphism followed by all such class permutations suffices. Equation~\eqref{eq:fiber} is then summed by quotient classes. The $554$ compatible comparisons after merging identical class maps give exactly the same $359$ positive joint density pairs as the Python enumeration.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrr@{\qquad}rrrr@{}}
+\toprule
+$6Tj$ & $|H|$ & min $\df$ & min $\dtp$ &
+$6Tj$ & $|H|$ & min $\df$ & min $\dtp$ \\
+\midrule
+1 &6&$1/6$&$1/4$ & 9&36&$1/9$&$2/9$\\
+2 &6&$2/9$&$2/9$ &10&36&$4/27$&$4/27$\\
+3 &12&$1/9$&$2/9$ &11&48&$5/16$&$5/16$\\
+4 &12&$1/8$&$1/8$ &12&60&$1199/1800$&$1199/1800$\\
+5 &18&$2/9$&$2/9$ &13&72&$5/27$&$8/27$\\
+6 &24&$1/8$&$1/8$ &14&120&$2099/3600$&$2299/3600$\\
+7 &24&$5/16$&$5/16$ &15&360&$2/9$&$2/9$\\
+8 &24&$5/16$&$5/16$ &16&720&$35/72$&$35/72$\\
+\bottomrule
+\end{tabular}
+\caption{Finite group minima with one marginal action prescribed, in GAP's standard numbering. Each column minimizes over all partners with unequal characters. The Python output uses its own lexicographic labels and supplies the generators.}
+\label{tab:marginal}
+\end{table}
+
+The individual minima are shown in Table~\ref{tab:marginal}. The simultaneous calculation gives the following extra information. For $0<\df<1/8$ the only pairs are $(1/9,2/9)$ and $(1/9,4/9)$ at group level. At $\df=1/9$ the possible joint group orders are $36,108$. At $\dtp=1/8$ they are $48,96$, and $\df=1/8$ there. Thus every pair with positive discrepancies is coordinatewise at least one of $(1/9,2/9)$ and $(1/8,1/8)$. In total the calculation gives $359$ distinct positive pairs at group level. The next section realizes each of these at its smaller joint group order. This finishes the finite part of the proof. In particular, even a single field cannot participate in both kinds of extremal pair, since the possible marginal action labels for the two minima are disjoint.
+
+\input{explicit-examples}
+
+
+\subsection{The second possibility at the linear-factor minimum}
+The value $(1/9,4/9)$ is also realizable over $\Q$. In the two copies of $S_3\times C_2$ above, denote sign parity by $s\in\F_2$ and the two-letter swap by $e\in\F_2$. Glue the quotients $\F_2^2$ by $(s,e)\mapsto(s+e,e)$. The fiber product is solvable of order $36$. Conditional on each quotient element, the two permutations on three letters are uniform and independent in their prescribed parity classes. For $e=0$ this is the earlier model, contributing $1/9$ to each total. For $e=1$ neither sextic permutation has a fixed point. Exactly one cubic permutation is odd, so its product with the swap has type $2^3$. The other has type $2^3$ or $6$ according as its even cubic permutation is the identity or a $3$-cycle. Thus a further $(1/2)(2/3)=1/3$ contributes to the full-type discrepancy. The realization theorem of \cite{FL} supplies totally real fields.
+
+\subsection{When the two normal closures coincide}
+\begin{corollary}
+Among nonisomorphic sextic fields with the same normal closure the two discrepancies are simultaneously at least $2/9$. A totally real pair attains $(2/9,2/9)$.
+\end{corollary}
+\begin{proof}
+The action kernels in the joint group are the Galois groups fixing the respective normal closures. Equality of normal closures is therefore exactly the graph case $N=R=1$ in the finite computation. Restricting to these records gives the unique minimal pair $(2/9,2/9)$, as recorded in the GAP transcript.
+
+For a construction let $V=(\F_9,+)$ and $G=V\rtimes\langle i\rangle$, with $i^2=-1$ and scalar action. Multiplication by $i$ has two orbits on the four $\F_3$-lines in $V$, each of size two. Choose a line $U$ from each orbit and take the degree-six coset action of $G$ with stabilizer $U\rtimes\langle-1\rangle$. It has two blocks of size three, on which translations act through $V/U$ and $V/iU$. On either action a scalar $-1$ with any translation has one fixed point in each block and order two. Scalars $\pm i$ with any translation swap the blocks and square to an affine map of scalar $-1$, so they have one $2$-cycle and one $4$-cycle. Both actions are faithful: a translation in the kernel would belong to both distinct lines, while no nonidentity scalar fixes all six points. Each nonzero translation belongs to exactly one of the four lines, fixes one block pointwise in one action, and acts without fixed points in the other. Precisely these eight translations distinguish the two actions. The group has order $36$, is solvable and can be realized totally really by \cite{FL}. Faithfulness gives the same normal closure for the resulting fields.
+\end{proof}
+\section{Simultaneous sharpness in arbitrarily large families}
+\begin{theorem}
+Fix $r\ge2$, a finite set of rational primes $S$, and either of the two minimal pairs of Theorem~\ref{thm:main}. There are $r$ pairwise nonisomorphic totally real sextic fields with that same pair of densities for every two of them. Every prime in $S$ splits completely in every field of the family.
+\end{theorem}
+\begin{proof}
+For $(1/9,2/9)$, use
+\[
+ G_r=(\F_3^r\rtimes\{\pm1\})\times C_2
+\]
+with diagonal scalar action. The $i$-th sextic action is on $\F_3\times\F_2$, with $(v,a,e)$ acting by $(x,y)\mapsto(ax+v_i,y+e)$. Each action is transitive. For two coordinates the $v_i,v_j$ are independent and uniform. At $a=-1$ the cubic permutations are conjugate. At $a=1$ the cubic types differ precisely when exactly one translation is zero, of conditional probability $4/9$. Both choices of $e$ preserve that type distinction: pairing a cubic identity or a $3$-cycle with a flip gives respectively three $2$-cycles or one $6$-cycle. The fixed-point count sees the difference precisely when $e=0$. Thus the two densities are $(1/9,2/9)$.
+ 
+For $(1/8,1/8)$, let $V=\F_2^2$ and choose a linear transformation of order three cyclically permuting its nonzero elements. Set $G_r=V^r\rtimes C_3$ with the same action in every coordinate. Each coordinate projects onto $V\rtimes C_3\simeq A_4$, acting on the six edges of a tetrahedron. A nonidentity element of $V$ fixes two edges and interchanges the other four in pairs. An element outside $V$ acts in two $3$-cycles. Only the identity coset of the common $C_3$ quotient can distinguish a pair. There exactly one of the two coordinates must vanish, with probability $2(1/4)(3/4)$. Multiplication by $1/3$ gives $1/8$ for both tests.
+
+Both groups are solvable. Apply Fehm--Legrand \cite[Theorem~1.1]{FL} with the places in $S$ and the real place required to split completely. Take the fixed fields of point stabilizers. Their pairwise positive discrepancies imply nonisomorphism. This construction also explains why a bound for the first distinguishing prime must allow a dependence on the fields.
+\end{proof}
+
+\input{effective}
+
+\section{Further questions}
+At degree ten, what is the joint frontier for linear-factor counts and full partitions? The simple product construction already gives candidates, but the isomorphism and quotient enumeration grows much faster than at degree six. A structural lower bound for imprimitive actions could explain which mixed-prime degrees admit different optima for the two observations. Even for sextics, an intrinsic arithmetic characterization of all extremal pairs in terms of resolvent fields, and a least-discriminant pair for each optimum, would refine the existence and group-order statements here.
+
+\begin{thebibliography}{10}
+\bibitem{MS} G. Mantilla-Soler, \emph{Density questions on arithmetic equivalence}, Proc. Amer. Math. Soc. 151 (2023), 2783--2794. \href{https://doi.org/10.1090/proc/16171}{doi:10.1090/proc/16171}.
+\bibitem{Yang} J. Yang, \emph{Density problems related to the ideal counting functions of number fields}, Acta Arith. 224 (2026), 353--362. \href{https://doi.org/10.4064/aa251014-28-4}{doi:10.4064/aa251014-28-4}.
+\bibitem{Perlis} R. Perlis, \emph{On the equation $\zeta_K(s)=\zeta_{K'}(s)$}, J. Number Theory 9 (1977), 342--360.
+\bibitem{FL} A. Fehm and F. Legrand, \emph{A note on finite embedding problems with nilpotent kernel}, J. Th\'eor. Nombres Bordeaux 34 (2022), 549--562. \href{https://doi.org/10.5802/jtnb.1215}{doi:10.5802/jtnb.1215}.
+\bibitem{ERH} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \href{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}{\texttt{main.lean}}, theorem \texttt{LiteratureERH.totallyReal\_poleRemovedZeta}. The repository records the three external arithmetic inputs in \texttt{external.lean}: averaged Colmez, Dasgupta--Kakde, and the dyadic theorem of Dasgupta--Kakde--Silliman--Wang.
+\bibitem{GM} L. Greni\'e and G. Molteni, \emph{Explicit smoothed prime ideals theorems under GRH}, Math. Comp. 85 (2016), 1875--1899. \href{https://arxiv.org/abs/1312.4465}{arXiv:1312.4465}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,781 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xurl}
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\Res}{Res}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Lc}{\mathcal L}
+\newcommand{\bc}{\underline{\mathcal L}}
+\title{Local optical probabilities require superpolynomial\\
+smooth and algebraic computation}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\hypersetup{pdftitle={Local optical probabilities require superpolynomial smooth and algebraic computation},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the real permanent circuit lower bound and its border version
+in Anthropic's formal mathematics repository. We prove a superpolynomial lower bound for
+multiplicatively estimating one specified collision-free transition probability
+of an \(n\)-photon, \(2n\)-mode real interferometer, throughout any neighborhood
+of the identity. The approximation factor may depend arbitrarily on \(n\).
+The estimator may use randomization, comparisons, and bounded-arity
+\(C^{2n}\) scalar gates whose forced computational paths are regular at the
+identity. The success probability can be any positive input-uniform number.
+A second theorem allows arbitrary arithmetic divisions, including singular
+paths at the identity, by using the border lower bound and B\"urgisser's
+factor-complexity theorem.
+
+The main proof develops an explicit transfer from multiplicative
+approximation to exact computation. A Taylor coefficient of one candidate
+output is forced to be a nonzero scalar multiple of \(\per(X)^2\).
+The argument accommodates continuous randomness and applies when accuracy
+is required only at strictly positive probabilities. The lower bound is
+\(n^{\Omega((\log n)^{1/3})}\) scalar operations. Every new theorem is proved
+in this note. Exact finite computations check the coefficient identities.
+The formal source theorem is an accepted input, in accordance with the
+research premise.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{The theorem and its scope}
+
+Let \(U\in\SO(2n)\). Partition its rows and columns into two blocks of
+size \(n\), and write \(B(U)=U_{\{n+1,\ldots,2n\},\{1,\ldots,n\}}\).
+For one photon in each of the first \(n\) input modes, the probability of
+one photon in each of the last \(n\) output modes is
+\begin{equation}\label{eq:prob}
+ p_n(U)=\per(B(U))^2.
+\end{equation}
+Both occupation patterns are collision-free, so the usual factorial
+normalizations are one. Formula \eqref{eq:prob} follows by expanding the
+transformed creation operators and collecting the coefficient with one
+creation operator in each requested output mode.\cite{AA}
+
+Fix a relative neighborhood \(\mathcal U_n\) of \(I_{2n}\) in \(\SO(2n)\)
+and numbers
+\begin{equation}\label{eq:parameters}
+ 0<a_n\le b_n<\infty,\qquad 0<\delta_n\le1.
+\end{equation}
+An estimator \(F\) has the required accuracy if, for every
+\(U\in\mathcal U_n\) with \(p_n(U)>0\),
+\begin{equation}\label{eq:success}
+ \Pp_\omega\{a_np_n(U)\le F_\omega(U)\le b_np_n(U)\}\ge\delta_n.
+\end{equation}
+The seed distribution is independent of the input. The same seed may
+have completely different success or failure behavior on different inputs.
+There is no condition imposed at inputs where \(p_n(U)=0\).
+The parameters in \eqref{eq:parameters} are uniform over \(\mathcal U_n\)
+for each fixed \(n\).
+
+\begin{definition}\label{def:model}
+Fix an integer \(r\ge2\). A regular smooth estimator of cost \(s\) is a
+measurable randomized finite computation tree with at most \(s\) scalar
+gates along every path. Each scalar gate has at most \(r\) inputs and is
+a \(C^{2n}\) function in a neighborhood of its values when that path is
+formally executed at \(I_{2n}\). Each forced path consequently defines
+a \(C^{2n}\) scalar function near \(I_{2n}\), even if the comparisons
+would choose another path there.
+
+For each fixed seed there are finitely many candidate paths.
+Assume a common finite indexing of candidate paths, allowing dummy
+paths. Its size is unrestricted.
+The candidate functions and their derivatives through order \(2n\)
+are jointly measurable in the seed. Constants and gate functions can
+depend on \(n\) and the seed. They are fixed independently of the input
+matrix. Reading the entries of \(U\) supplies the scalar inputs.
+\end{definition}
+
+Ordinary addition and multiplication are allowed. So are arbitrary
+univariate smooth functions, bounded-arity smooth activations, and
+division at a gate whose denominator is nonzero at its forced base
+value. Comparisons select among the finitely many outputs. The proof
+allows any measurable selection rule. The lower bound therefore
+continues to hold when comparisons themselves are free. Piecewise
+smooth gates with finitely many regular branches can be expanded into
+such a tree. A linear form with many inputs is implemented by its
+scalar additions and multiplications.
+
+\begin{theorem}[Smooth probability-estimation lower bound]\label{thm:main}
+Assume that for some \(c>0\) and all sufficiently large \(n\), every
+real arithmetic circuit for \(\per_n\) has more than
+\(n^{c(\log_2 n)^{1/3}}\) gates, with constants and inputs counted.
+For every fixed \(r\), any regular smooth estimator satisfying
+\eqref{eq:success} obeys
+\[
+ s+1\ \ge\ C_r^{-1}
+ n^{\,c(\log_2 n)^{1/3}-(r+6)}
+\]
+for a constant \(C_r\) depending only on \(r\).
+In particular,
+\[
+ s\ge n^{\Omega((\log n)^{1/3})}.
+ \]
+The threshold in this asymptotic statement depends on \(r\) and the
+source lower bound. The estimate is independent of the sizes of the
+neighborhood, approximation factors, derivatives, and positive
+success probability.
+\end{theorem}
+
+The quantitative inequality will follow from the more concrete transfer
+\begin{equation}\label{eq:transfer}
+ \Lc(\per_n)\le C_r n^{r+6}(s+1).
+\end{equation}
+Here and below a change between operation counts and the source
+convention for gates changes the constants and polynomial overhead.
+
+\begin{theorem}[Arithmetic computation with arbitrary divisions]\label{thm:rational}
+Assume also the border permanent lower bound in the source repository.
+Consider a jointly measurable randomized finite arithmetic computation
+tree with a common finite indexing of paths, using scalar
+\(+,-,\times,/\), arbitrary real constants, and comparisons, of bounded
+worst-case cost \(s\). Divisions must be valid on an executed successful
+path. Paths can have poles at the identity and elsewhere.
+If \eqref{eq:success} holds, then
+\[
+ s\ge n^{\Omega((\log n)^{1/3})}.
+\]
+For success probability bounded below by a positive absolute constant,
+the same asymptotic lower bound holds for the maximum, over inputs, of
+the expected running time.
+\end{theorem}
+
+The probability in \eqref{eq:prob} is specified in advance. The
+neighborhood may shrink arbitrarily rapidly with \(n\). For example,
+one may take \(\|U-I\|<\exp(-\exp(n))\). The proof still applies because
+it uses arbitrarily small perturbations inside that neighborhood.
+Its accuracy hypothesis concerns every strictly positive probability
+there, including probabilities approaching zero.
+
+The measured resource is exact-real scalar computation. A probability
+table with a fixed absolute error tolerance, or a sampling task with
+a total-variation tolerance, supplies a different mathematical
+specification. The results proved here address \eqref{eq:success}.
+
+\section{Accepted source results and provenance}
+
+The repository statements used here are contained in
+\nolinkurl{vp-vnp/Statement.lean} and
+\nolinkurl{vp-vnp/Solution.lean} at commit
+\begin{center}
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\end{center}
+The public theorem \texttt{Solution.permanent\_over\_real} says that
+there are \(c>0\) and \(n_0\) such that every circuit for the real
+permanent at size \(n\ge n_0\) has more than
+\(n^{c(\log_2n)^{1/3}}\) gates. The definition
+\texttt{Statement.Computes} counts variables, constants, additions,
+and multiplications. Subtraction is implemented using \(-1\).
+There is no imposed bound on the syntactic degree of intermediate
+computations.\cite{Anthropic}
+
+For Theorem \ref{thm:rational} we use
+\nolinkurl{Solution.mainTheoremApprox}. Its definition
+\nolinkurl{Statement.Approximates} permits Laurent-series constants and
+requires the output to have constant coefficient equal to the desired
+polynomial, with all negative coefficients zero. In particular it
+covers the rational-function degenerations used in the classical
+notion of border arithmetic complexity.
+
+We adopt these results as premises, as requested. This note gives
+new written proofs of the transfers to optical estimation and smooth
+computation. Their machine formalization remains a further verification
+task. The archive contains precise source identifiers and exact
+computational checks of the basic identities.
+
+\section{A physical family with a permanent leading term}
+
+For \(X\in\R^{n\times n}\), put
+\[
+ K(X)=
+ \begin{pmatrix}
+ 0&-X^{\mathsf T}\\ X&0
+ \end{pmatrix},
+ \qquad
+ U(t,X)=(I+tK(X))(I-tK(X))^{-1}.
+\]
+
+\begin{lemma}\label{lem:cayley}
+For every real \(t\), \(U(t,X)\in\SO(2n)\).
+For each fixed \(X\), it converges to \(I_{2n}\) as \(t\to0\).
+Its lower-left block and probability satisfy
+\begin{align}
+ B(U(t,X))&=2tX-2t^3XX^{\mathsf T}X+O_X(t^5),\label{eq:block}\\
+ p_n(U(t,X))&=4^nt^{2n}\per(X)^2+O_X(t^{2n+2}).\label{eq:leading}
+\end{align}
+\end{lemma}
+\begin{proof}
+The matrix \(K\) is skew-symmetric. If \((I-tK)v=0\) for a real
+vector \(v\), then
+\(\|v\|^2=t\,v^{\mathsf T}Kv=0\), so \(v=0\). The inverse exists.
+Since \(I+tK\) commutes with \(I-tK\), transposition gives
+\(U^{\mathsf T}U=I\). The determinant varies continuously with \(t\),
+takes values in \(\{-1,1\}\), and equals \(1\) at \(t=0\).
+Thus it is always \(1\).
+
+Near zero the geometric series gives
+\[
+ U(t,X)=I+2\sum_{k\ge1}t^kK(X)^k.
+\]
+The lower-left blocks of \(K\) and \(K^3\) are \(X\) and
+\(-XX^{\mathsf T}X\), and even powers have zero off-diagonal blocks.
+This proves \eqref{eq:block}. The permanent is homogeneous of degree
+\(n\), so the amplitude has expansion
+\[
+ \per(B(U(t,X)))=2^nt^n\per(X)+O_X(t^{n+2}).
+\]
+Squaring proves \eqref{eq:leading}.
+\end{proof}
+
+The construction has \(n^2\) freely varying real directions.
+For every fixed \(X\) with \(\per(X)\ne0\), the matrices \(U(t,X)\)
+have strictly positive target probability for all sufficiently small
+nonzero \(t\), and lie in the prescribed neighborhood.
+
+\section{The permanent hypersurface and a rigidity argument}
+
+\begin{lemma}\label{lem:irreducible}
+The generic permanent \(P(X)=\per_n(X)\) is irreducible over \(\R\).
+For \(n\ge2\), write
+\[
+ P(x,Y)=A(Y)x+B(Y),\qquad x=x_{11},
+\]
+where \(Y\) denotes the remaining entries. Then \(A\ne0\) and this
+polynomial is primitive over \(\R[Y]\).
+\end{lemma}
+\begin{proof}
+Suppose \(P=FG\) with nonzero polynomials.
+With respect to the total degree in any one row, the least and greatest
+degrees of a product are the sums of the corresponding least and
+greatest degrees of its factors. This follows because the extremal
+homogeneous parts multiply nontrivially in an integral domain.
+Since \(P\) has row degree exactly one, \(F\) and \(G\) are each
+homogeneous in that row, and its single unit of degree belongs to one
+of the two factors. The same argument applies to every column.
+
+Assign each row and each column to its factor of degree one.
+Every variable \(x_{ij}\) occurs in \(P\). A factor can involve that
+variable only if it owns both row \(i\) and column \(j\).
+Thus row \(i\) and column \(j\) must have the same owner, for every
+\(i,j\). All rows and columns have the same owner, and the other
+factor is constant. This proves irreducibility.
+For \(n=1\), the polynomial is a variable.
+
+The coefficient \(A\) is the permanent of the complementary
+\((n-1)\)-square submatrix, hence is nonzero.
+Irreducibility implies that the coefficients \(A,B\) have no
+nonconstant common factor. Thus \(P\) is primitive.
+\end{proof}
+
+\begin{lemma}[Double-root criterion]\label{lem:double}
+Let \(H\in\R[x,Y]\) be a nonzero polynomial of total degree at most
+\(2n\). For \(A(Y)\ne0\) put \(x_0(Y)=-B(Y)/A(Y)\).
+If
+\[
+ H(x_0(Y),Y)=0,\qquad \partial_xH(x_0(Y),Y)=0
+\]
+for a set of \(Y\)'s of positive Lebesgue measure, then \(H=cP^2\)
+for a nonzero real constant \(c\).
+\end{lemma}
+\begin{proof}
+The two expressions are rational functions of \(Y\). Clearing powers
+of \(A\) gives polynomial numerators. A nonzero real polynomial has
+a zero set of Lebesgue measure zero, by induction on the number of
+variables and Fubini's theorem. Thus both expressions vanish
+identically as rational functions.
+Over \(\R(Y)[x]\), the polynomial \(H\) has the double factor
+\((x-x_0)^2\). By primitivity and Gauss's lemma,
+\(P^2\) divides \(H\) in \(\R[Y,x]\).
+Its degree is \(2n\), so the remaining factor is a nonzero constant.
+\end{proof}
+
+We need a selection form of this argument. It is the step that
+handles branching and continuous randomness.
+
+\begin{lemma}[Random finite selection]\label{lem:selection}
+For each seed \(\omega\), let \(H_{\omega,1},\ldots,H_{\omega,L}\)
+be real homogeneous polynomials of degree \(2n\), with coefficients
+measurable in \(\omega\). Suppose that for constants
+\(0<a\le b<\infty\) and \(\delta>0\), every \(X\) with \(P(X)\ne0\)
+satisfies
+\begin{equation}\label{eq:jetprob}
+ \Pp_\omega\{\exists j\quad
+       aP(X)^2\le H_{\omega,j}(X)\le bP(X)^2\}\ge\delta.
+\end{equation}
+Then with probability at least \(\delta\) there is an index \(j\)
+for which \(H_{\omega,j}=cP^2\) with \(c\ne0\).
+\end{lemma}
+\begin{proof}
+Choose a bounded open box \(V\) of \(Y\)-values with \(A(Y)\ne0\).
+Fix \(Y\in V\), set \(x_0=-B(Y)/A(Y)\), and let
+\(X_m=(x_0+1/m,Y)\). We have \(P(X_m)=A(Y)/m\ne0\).
+Let \(E_m\) be the event inside \eqref{eq:jetprob} for \(X_m\).
+The elementary inequality
+\[
+ \Pp(\limsup_m E_m)
+ =\lim_{k\to\infty}\Pp\left(\bigcup_{m\ge k}E_m\right)
+ \ge\limsup_m\Pp(E_m)\ge\delta
+\]
+applies without independence.
+
+For every seed in this limsup, some fixed index \(j\) succeeds
+along infinitely many \(m\). This \(H_{\omega,j}\) is a nonzero
+polynomial, because its value on those inputs is positive.
+The upper bound \(H_{\omega,j}(X_m)\le bA(Y)^2/m^2\),
+together with the lower bound, implies by one-variable Taylor
+expansion
+\[
+ H_{\omega,j}(x_0,Y)=
+ \partial_xH_{\omega,j}(x_0,Y)=0.
+\]
+Let \(S\) be the measurable set of pairs \((\omega,Y)\)
+where some nonzero candidate has these two vanishing values.
+Every vertical section has probability at least \(\delta\).
+
+If a seed has no candidate proportional to \(P^2\), each candidate's
+double-root set has measure zero by Lemma \ref{lem:double}.
+The union over finitely many candidates also has measure zero.
+With normalized Lebesgue measure on \(V\), Fubini therefore yields
+\[
+ \delta\le\int_V\Pp(S_Y)\,dY
+       =\int \operatorname{vol}(S_\omega)\,d\Pp(\omega)
+       \le\Pp\{\omega\text{ has a candidate }cP^2,\ c\ne0\}.
+\]
+This proves the result.
+\end{proof}
+
+\section{Extracting a hard Taylor coefficient}
+
+For a seed and a forced path, let \(F_{\omega,j}(U)\) be its output
+function near \(I_{2n}\). Define
+\[
+ G_{\omega,j}(Z)=
+ F_{\omega,j}\bigl((I+K(Z))(I-K(Z))^{-1}\bigr).
+\]
+Its Taylor polynomial at \(Z=0\) through total degree \(2n\) has
+homogeneous parts \(H_{\omega,j,k}\), so
+\begin{equation}\label{eq:taylor}
+ F_{\omega,j}(U(t,X))
+  =\sum_{k=0}^{2n}t^k H_{\omega,j,k}(X)+o_{\omega,j,X}(t^{2n}).
+\end{equation}
+Every coefficient is an actual polynomial in the \(n^2\) entries
+of \(X\). Define \(H_{\omega,j}=H_{\omega,j,2n}\).
+
+\begin{proposition}\label{prop:jets}
+The polynomials \(H_{\omega,j}\) obey
+\eqref{eq:jetprob} with \(a=4^na_n\), \(b=4^nb_n\),
+and \(\delta=\delta_n\).
+\end{proposition}
+\begin{proof}
+Fix \(X\) with \(P(X)\ne0\) and choose any positive sequence \(t_m\to0\).
+For all sufficiently large \(m\), the inputs \(U(t_m,X)\) belong
+to \(\mathcal U_n\) and have positive probability.
+The success events in \eqref{eq:success} each have probability
+at least \(\delta_n\).
+Their limsup therefore has probability at least \(\delta_n\).
+
+For each seed in that limsup, one of the finitely many forced
+paths is selected successfully infinitely often. The path is regular
+near \(I_{2n}\). Using \eqref{eq:leading} and \eqref{eq:taylor},
+success along this subsequence forces
+\[
+ H_{\omega,j,k}(X)=0\quad (k<2n).
+\]
+Indeed, a first nonzero coefficient of lower order would make the
+output divided by \(t^{2n}\) unbounded along the subsequence.
+Dividing by \(t^{2n}\) and taking its limit gives
+\[
+ 4^na_nP(X)^2\le H_{\omega,j}(X)\le4^nb_nP(X)^2.
+\]
+The seed-dependent regularity neighborhoods cause no problem.
+For each fixed seed the subsequence eventually lies inside them.
+\end{proof}
+
+Lemma \ref{lem:selection} now implies that at least one forced path,
+for at least one seed, has a Taylor coefficient \(cP^2\).
+In fact a set of seeds of probability at least \(\delta_n\)
+has such a path. The proof extracts this existence from two
+successive limits. The successful seeds can vary with both limits.
+
+\section{The arithmetic cost of smooth Taylor propagation}
+
+\begin{lemma}\label{lem:jetcost}
+If a forced path has at most \(s\) bounded-arity smooth gates as
+in Definition \ref{def:model}, its coefficient
+\([t^{2n}]F_{\omega,j}(U(t,X))\) has a real arithmetic circuit of
+size
+\[
+ O_r\bigl(n^4+(s+1)n^{r+3}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Work with scalar coefficient arrays through degree \(D=2n\).
+The input expansion
+\[
+ U(t,X)=I+2\sum_{k=1}^{D}t^kK(X)^k \pmod{t^{D+1}}
+\]
+is computed by repeated matrix multiplication.
+There are \(D\) products of \(2n\)-square matrices, with naive cost
+\(O(n^4)\). All input coefficients are polynomial circuits.
+
+At a gate \(h\) with \(q\le r\) inputs, let \(a\in\R^q\) be the
+constant input vector at the forced base point. The gate is replaced
+for this calculation by
+\[
+ \sum_{|\alpha|\le D}
+   \frac{\partial^\alpha h(a)}{\alpha!}
+   \prod_{\ell=1}^{q}(v_\ell(t)-a_\ell)^{\alpha_\ell}
+ \pmod{t^{D+1}}.
+\]
+The derivatives are allowed real constants. There are
+\(\binom{D+q}{q}=O_r(D^r)\) monomials.
+Naive truncated convolution costs \(O(D^2)\).
+Computing the powers of each input series and the products of at
+most \(r\) such powers gives a bound \(O_r(D^{r+3})\) per gate,
+including its coefficient constants.
+
+Taylor's theorem with a Peano remainder gives \(o(t^D)\), since
+every perturbed input at a regular gate differs from its base value
+by \(O(t)\). Induction over the path proves that the propagated
+coefficients are the correct ones. The argument uses derivatives
+only through order \(D\).
+\end{proof}
+
+\begin{lemma}[Recovering the permanent from its square]\label{lem:square}
+If \(H(X)=c\per(X)^2\), \(c\ne0\), has a circuit of size \(L\),
+then \(\per(X)\) has a circuit of size \(O(n^2(L+n^2))\).
+\end{lemma}
+\begin{proof}
+Since \(\per(I_n)=1\), the scalar \(c=H(I_n)\) is nonzero.
+Hardwire \(1/c\) and substitute \(I_n+tX\) into the circuit.
+Truncating every addition and multiplication through degree \(n\)
+costs \(O(n^2)\) per original gate. This computes
+\[
+ H(I_n+tX)/c=\sum_{k=0}^n h_k(X)t^k+O(t^{n+1}),
+ \qquad h_0=1.
+\]
+Define \(b_0=1\) and, successively,
+\[
+ b_k=\frac12\left(h_k-\sum_{j=1}^{k-1}b_jb_{k-j}\right),
+ \qquad 1\le k\le n.
+\]
+These are the unique coefficients of a square root with constant
+term \(1\). Because the target is
+\(\per(I_n+tX)^2\), that root is \(\per(I_n+tX)\).
+Homogeneity of the permanent gives \(b_n=\per(X)\).
+The recurrence costs \(O(n^2)\).
+\end{proof}
+
+Combining Proposition \ref{prop:jets}, Lemma \ref{lem:selection},
+Lemma \ref{lem:jetcost}, and Lemma \ref{lem:square} yields
+\[
+ \Lc(\per_n)
+ \le C_r\bigl(n^6+(s+1)n^{r+5}\bigr)
+ \le C'_r n^{r+6}(s+1).
+\]
+The accepted permanent lower bound proves
+Theorem \ref{thm:main}. This proof also explains why arbitrarily
+large degrees at polynomial gates and arbitrarily large derivatives
+at smooth gates are compatible with the stated lower bound.
+
+\section{Removing the regularity assumption for rational paths}
+
+For arithmetic paths with poles at the identity, we use the following
+established theorem. Let \(\Lc(f)\) denote division-free arithmetic
+complexity, and let \(\bc(f)\) denote border complexity.
+
+\begin{theorem}[B\"urgisser's factor bound]\label{thm:factor}
+Over a characteristic-zero field, if a nonzero polynomial \(N\)
+has an irreducible factor \(g\) of degree \(d\), then
+\[
+ \bc(g)\le C\,d^{10}(\Lc(N)+1)
+\]
+for an absolute constant \(C\), with polynomial changes for counting
+input variables. No bound on the degree of \(N\) or the multiplicity
+of \(g\) in \(N\) is needed.
+\end{theorem}
+
+The displayed coarse exponent follows from Theorem 1.3 in
+B\"urgisser by using \(O(d^2)\) polynomial multiplication and
+cubic matrix multiplication. Its principal feature here is the
+independence from the full degree of \(N\).\cite{Burgisser}
+
+\subsection{An irreducible component of the optical zero set}
+
+Use \(Z\) for the \(n^2\) real Cayley coordinates. Set
+\[
+ D(Z)=\det(I-K(Z)),\qquad
+ M(Z)=\bigl((I+K(Z))\adj(I-K(Z))\bigr)_{\mathrm{lower,left}},
+\]
+and \(A(Z)=\per(M(Z))\). Thus
+\[
+ \per(B(U(1,Z)))=\frac{A(Z)}{D(Z)^n}.
+\]
+We have \(D(0)=1\), \(\deg A\le2n^2\), and the first nonzero
+homogeneous part of \(A\) is \(2^nP(Z)\).
+
+Factor \(A\) into irreducibles over \(\R[Z]\).
+Initial homogeneous parts multiply.
+Since \(P\) is irreducible, exactly one irreducible factor \(g\)
+vanishes at zero, it occurs with multiplicity one, and
+\[
+ \operatorname{in}_0(g)=cP,\qquad c\ne0,\qquad \deg g\le2n^2.
+\]
+All remaining factors are nonzero in a sufficiently small
+neighborhood of zero.
+
+There is a smooth real hypersurface patch of \(g=0\) arbitrarily
+near zero. To see this explicitly, take
+\(X_0=\operatorname{diag}(0,1,\ldots,1)\), so that
+\(P(X_0)=0\) and \(\partial P/\partial x_{11}(X_0)=1\).
+The polynomial
+\[
+ \widetilde g(t,X)=t^{-n}g(tX)
+\]
+extends to \(t=0\), with \(\widetilde g(0,X)=cP(X)\).
+The implicit function theorem solves its equation for \(x_{11}\)
+near \((0,X_0)\). For a sufficiently small fixed \(t_0>0\),
+this gives a smooth patch \(\Sigma\) of \(g=0\) near zero, where
+\(\partial g/\partial z_{11}\ne0\). Choose a relatively compact connected real-analytic graph subpatch
+over an open box, with finite positive hypersurface measure, and shrink it so that its associated interferometers
+are inside \(\mathcal U_n\) and all other factors and \(D\) are
+nonzero there.
+
+\subsection{A numerator must contain that component}
+
+After the Cayley substitution, every rational output path is a
+quotient \(N_{\omega,j}(Z)/Q_{\omega,j}(Z)\) of polynomials.
+Representing a rational value by its numerator and denominator
+converts each arithmetic operation into constantly many
+division-free operations. Determinants and adjugates have
+division-free polynomial-size circuits, for example by
+characteristic-polynomial coefficient recurrences with rational
+scalar constants. Consequently
+\begin{equation}\label{eq:numerator}
+ \Lc(N_{\omega,j})\le C(s+n^5).
+\end{equation}
+Paths with identically zero denominator cannot be executed
+successfully on this chart. A path with identically zero numerator
+cannot satisfy the lower bound at a positive-probability input.
+
+Fix \(z\in\Sigma\). Approach it along a sequence \(z_m\) transverse
+to the hypersurface with \(A(z_m)\ne0\), remaining inside the
+chosen neighborhood. The target probabilities tend to zero and
+are positive. The success events have probability at least
+\(\delta_n\), so at least that much seed probability lies in
+their limsup. For each such seed a nonzero numerator occurs on
+an infinitely recurring successful path. Along that subsequence,
+\[
+ |N_{\omega,j}(z_m)|
+ \le b_np_n(U(1,z_m))\,|Q_{\omega,j}(z_m)|\longrightarrow0,
+\]
+because the denominator is a fixed polynomial.
+Thus \(N_{\omega,j}(z)=0\).
+
+If a polynomial \(N\) is not divisible by \(g\), its zero set
+on \(\Sigma\) has hypersurface measure zero.
+Indeed the restriction is real analytic in the local coordinates.
+If it vanished identically on a subpatch, the resultant in
+\(z_{11}\) of \(g\) and \(N\) would vanish on an open set of
+the other coordinates, hence identically. Irreducibility and
+Gauss's lemma would then imply \(g\mid N\).
+A nonzero real analytic function has zero set of measure zero.
+
+Apply Fubini with normalized hypersurface measure on \(\Sigma\).
+The preceding limit argument gives at least \(\delta_n\)
+probability that some nonzero numerator vanishes at each \(z\).
+Each seed with no numerator divisible by \(g\) contributes measure
+zero. Hence some path numerator is a nonzero multiple of \(g\).
+
+\subsection{Completing the border reduction}
+
+Theorem \ref{thm:factor}, \eqref{eq:numerator}, and \(\deg g\le2n^2\)
+give
+\[
+ \bc(g)\le Cn^{20}(s+n^5+1).
+\]
+Taking a homogeneous part of order \(n\) in an approximative
+circuit costs \(O(n^2)\) per gate, by substitution \(Z\mapsto tZ\)
+and truncated coefficient propagation. This operation preserves
+the coefficientwise border limit. Since that part of \(g\) is
+\(cP\), we obtain the coarse explicit estimate
+\[
+ \bc(P)\le Cn^{22}(s+n^5+1).
+\]
+The source border lower bound now proves Theorem \ref{thm:rational}.
+
+For the expected-time assertion, suppose every input has expected
+cost at most \(T\), with success at least \(\delta>0\).
+Here running time includes comparisons and control-flow steps.
+Truncate the computation after
+\(\lceil2T/\delta\rceil\) steps and declare a truncated path
+unsuccessful. Markov's inequality shows that the remaining success
+probability is at least \(\delta/2\), uniformly in the input.
+Apply the bounded-cost theorem. For constant \(\delta\), the
+resulting lower bound on \(T\) is superpolynomial.
+
+\section{Meaning and relationship to earlier results}
+
+Aaronson and Arkhipov proved \(\#\mathsf P\)-hardness of
+multiplicatively approximating the squared real permanent and
+developed its optical significance. Grier and Schaeffer established
+hardness for real orthogonal matrices and several further restricted
+matrix classes. Kondo, Mori, and Movassagh established
+complexity-theoretic hardness of estimating output probabilities
+in every open neighborhood of a quantum circuit, including the
+identity.\cite{AA,Grier,Kondo}
+
+B\"urgisser proved the relation between exclusion, decision, and
+border factor complexity used in Section 7. Taylor propagation
+through scalar computational graphs is classical, with systematic
+high-order treatments by Griewank, Utke, and Walther.
+Grigoriev and Vorobjov studied lower bounds for computation trees
+with elementary transcendental gates.\cite{Burgisser,Griewank,Grigoriev}
+
+The contribution developed here is the explicit local reduction for
+one \(n\)-photon, \(2n\)-mode probability together with a
+finite-selection argument that preserves a hard polynomial under
+arbitrary positive uniform success probability, continuously
+distributed seeds, and pointwise multiplicative approximation on
+strictly positive inputs. It extends the assumed arithmetic lower
+bound to arbitrary bounded-arity \(C^{2n}\) gates regular along their
+forced paths. A full proof handles their derivative coefficients
+and the recovery of the signed permanent from its square.
+The rational-path extension uses the accepted border lower bound
+and the established factor theorem.
+
+The source paper and formal statements were inspected for these
+extensions, and targeted searches examined the adjacent works
+cited above. Their precise combination was not located in that
+search. Establishing publication priority requires broader
+specialist review. The permanent lower bound and its formal
+verification remain credited to the repository.
+
+The uniformity of \(\delta_n\) over inputs matters.
+For illustration, a random scalar with a density positive on
+\((0,\infty)\) has some positive probability of falling in each
+fixed interval \([ap,bp]\) when \(a<b\) and \(p>0\).
+Those probabilities can approach zero as \(p\to0\).
+Condition \eqref{eq:success} supplies one positive lower bound
+simultaneously on the whole neighborhood.
+
+\section{Exact checks and further research questions}
+
+The companion \texttt{bosoncheck.py} uses only Python's standard
+library. Its 108 exact test matrices include every \(2\times2\)
+matrix with entries in \(\{-1,0,1\}\), as well as cases in
+dimensions one, three, and four. It checks the leading
+coefficient, the next potentially nonzero coefficient, and the
+formal square-root recurrence.
+
+Writing \(C=XX^{\mathsf T}X\) and
+\[
+ DP_X(C)=\sum_{i,j}C_{ij}\per(X_{\widehat i,\widehat j}),
+\]
+the verified formulas are
+\begin{align*}
+ [t^n]\per(B(U(t,X)))&=2^n\per(X),\\
+ [t^{n+2}]\per(B(U(t,X)))&=-2^nDP_X(C),\\
+ [t^{2n}]p_n(U(t,X))&=4^n\per(X)^2,\\
+ [t^{2n+1}]p_n(U(t,X))&=0,\\
+ [t^{2n+2}]p_n(U(t,X))&=-2\cdot4^n\per(X)DP_X(C).
+\end{align*}
+All of these identities also follow symbolically from
+Lemma \ref{lem:cayley}. Finite tests provide reproducible
+implementation checks. The general arguments are the proofs above.
+
+Several questions arise directly from the result.
+\begin{enumerate}
+ \item Can the smooth-path theorem be extended to gates with
+ sufficiently controlled singularities, while retaining a
+ direct Taylor-based extraction?
+ \item Can a quantitative version control finite precision
+ when the target probabilities have an explicit positive lower
+ bound? Such a theorem would require a uniform replacement for
+ the limits used here.
+ \item What lower bounds follow when accuracy is required on a
+ specified large-measure subset of a neighborhood? The present
+ proof uses accuracy at every positive-probability input.
+ \item Can the transfer be formalized in Lean, beginning with
+ the finite polynomial selection lemma and the permanent
+ square-root recurrence?
+ \item Which other homogeneous hard polynomials arise as the
+ leading amplitude of a physically realizable perturbation?
+ The selection argument applies to any irreducible homogeneous polynomial
+ admitting a real rational root chart of the form used in
+ Lemmas \ref{lem:irreducible} and \ref{lem:double}.
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{Anthropic}
+Anthropic, \emph{formal-math}, project \texttt{vp-vnp},
+\texttt{Statement.lean} and \texttt{Solution.lean},
+commit \texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\url{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}.
+
+\bibitem{AA}
+S. Aaronson and A. Arkhipov,
+\emph{The computational complexity of linear optics},
+Theory of Computing \textbf{9} (2013), 143--252,
+especially Theorem 3.10 and Theorem 4.3.
+\url{https://doi.org/10.4086/toc.2013.v009a004}.
+
+\bibitem{Grier}
+D. Grier and L. Schaeffer,
+\emph{New hardness results for the permanent using linear optics},
+33rd Computational Complexity Conference, LIPIcs \textbf{102}
+(2018), 19.
+\url{https://doi.org/10.4230/LIPIcs.CCC.2018.19}.
+
+\bibitem{Kondo}
+Y. Kondo, R. Mori, and R. Movassagh,
+\emph{Quantum supremacy and hardness of estimating output
+probabilities of quantum circuits}, FOCS 2021.
+\url{https://arxiv.org/abs/2102.01960}.
+
+\bibitem{Burgisser}
+P. B\"urgisser,
+\emph{The complexity of factors of multivariate polynomials},
+Foundations of Computational Mathematics \textbf{4} (2004),
+369--396. Corrected preprint, Theorem 1.3.
+\url{https://arxiv.org/abs/1812.06828}.
+
+\bibitem{Griewank}
+A. Griewank, J. Utke, and A. Walther,
+\emph{Evaluating higher derivative tensors by forward
+propagation of univariate Taylor series},
+Mathematics of Computation \textbf{69} (2000), 1117--1130.
+\url{https://doi.org/10.1090/S0025-5718-00-01120-0}.
+
+\bibitem{Grigoriev}
+D. Grigoriev and N. Vorobjov,
+\emph{Complexity lower bounds for computation trees with
+elementary transcendental function gates},
+Theoretical Computer Science \textbf{157} (1996), 185--214.
+\url{https://doi.org/10.1016/0304-3975(95)00159-X}.
+\end{thebibliography}
+\end{document}

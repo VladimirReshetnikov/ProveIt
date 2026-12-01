@@ -1,0 +1,70 @@
+\section{Entanglement depth and symmetric subsets}\label{sec:depth}
+For a block-size list $\mathbf m=(m_1,\ldots,m_t)$ with sum $n$, a state of this partition type is a convex mixture of products of blocks of these sizes. The blocks may be permuted between terms. Denote the elementary symmetric polynomial of the sizes by $e_k(\mathbf m)=[z^k]\prod_j(1+m_jz)$. We first keep the entire list of block sizes.
+
+\begin{theorem}[Sharp bounds for a prescribed partition]\label{thm:depth}
+Every state of partition type $\mathbf m$ obeys
+\[
+ M_k(\rho)\ \ge\ A_k(\rho)\ \ge\
+ \frac{e_k(\mathbf m)}{k!\binom nk}.
+\]
+For $d\ge n$ the right side is the exact minimum of both quantities. A single mixed state attains these minima for every $1\le k\le n$.
+For depth at most $b$, write $n=ub+v$, $0\le v<b$. The corresponding sharp expression for $d\ge n$ is
+\begin{equation}\label{eq:depth}
+ G_{n,b,k}=\frac{[z^k](1+bz)^u(1+vz)}{k!\binom nk}.
+\end{equation}
+Both lower bounds hold in every dimension.
+\end{theorem}
+\begin{proof}
+For a product of $k$ one-slot density matrices, the symmetric weight is at least $1/k!$. It is enough to prove this on pure products. If $\psi$ is symmetric on $t$ slots and $v$ is a unit vector, the cosets of $\mathfrak S_t$ in $\mathfrak S_{t+1}$ give
+\[
+ \|\Pi_{[t+1]}(\psi\otimes v)\|^2
+ =\frac{1}{t+1}\left(\|\psi\|^2+
+ \sum_{j=1}^{t}\langle\psi,(|v\rangle\langle v|)_j\psi\rangle\right)
+ \ge \frac{\|\psi\|^2}{t+1}.
+\]
+At each step the preceding slots may first be symmetrized since the larger projection absorbs the smaller one. Induction proves the bound. Equivalently this is the permanent analogue of Hadamard's inequality for the Gram matrix \cite{marcus,rico24}.
+
+A $k$-set meeting $k$ different blocks has a product marginal. There are exactly $e_k(\mathbf m)$ such sets. The other weights are nonnegative, proving the average bound, first for block products and then by linearity. For sharpness give each block its own orthogonal $m_j$-dimensional label space and put its slots in the normalized alternating tensor of a basis. If $S$ meets a block twice, a transposition acts on the state by $-1$ and $\Pi_S$ kills it. For a transversal $S$, the one-slot densities have orthogonal supports, so every nonidentity permutation has zero expectation. Hence its weight is exactly $1/k!$. Averaging this state over permutations of slots preserves its partition type and makes every $k$-subset weight equal to the mean, simultaneously at all $k$.
+
+Finally consider two unfinished block sizes $a\le c<b$. Replace them by $a-1,c+1$ and discard any zero. Their linear factor product loses $(c-a+1)z^2$. Every other factor has nonnegative coefficients. Repetition minimizes all $e_k$ at the packed list $(b,\ldots,b,v)$ with zero remainder omitted. This yields \eqref{eq:depth}.
+\end{proof}
+
+\begin{corollary}[Optimal guaranteed order]\label{cor:order}
+For $1\le b\le n$, $d\ge1$,
+\[
+ \min_{\rho\ b\text{-producible on }(\C^d)^{\otimes n}}\kappa(\rho)
+ =\left\lceil\frac{n}{\min(d,b)}\right\rceil.
+\]
+At this order $k$ some $S$ satisfies $k!p_S\ge 1/\binom nk$.
+\end{corollary}
+\begin{proof}
+The dimension bound in Theorem~\ref{thm:dim} is positive up to $\lceil n/d\rceil$, and \eqref{eq:depth} is positive up to $\lceil n/b\rceil$. At the last positive order the integer numerator counting equal-label subsets in the dimension proof is at least one and $\binom{d+k-1}{k}\ge d$. In the depth proof the integer transversal count is at least one. These observations give the asserted coefficient bound. For sharpness, split the slots into blocks of $h=\min(d,b)$ and one possible remainder. Put each block in an alternating state, reusing the same internal basis across blocks. Every set larger than the number of blocks contains two slots of one block and has zero symmetric weight.
+\end{proof}
+
+\subsection{A sharp two-slot bound when both resources are constrained}
+\begin{proposition}\label{prop:pair}
+Let $n\ge2$, $1\le b\le\min(d,n)$, and $n=ub+v$, $0\le v<b$. Then every $b$-producible state satisfies
+\begin{equation}\label{eq:pair}
+ A_2(\rho)\ge\frac12+
+ \frac{n^2/d-ub^2-v^2}{2n(n-1)}.
+\end{equation}
+Whenever $d\mid n$, equality is attained. Permutation averaging gives the same minimum for $M_2$ in this case.
+\end{proposition}
+\begin{proof}
+Write $F_{ij}$ for the swap. On a product of blocks let $R_B=\sum_{i\in B}\rho_i$ be the sum of the one-slot marginals of a block of size $t$. Choose an eigenbasis of $R_B$ and measure every slot of this block in it. If $N_a$ counts outcome $a$, then
+\[
+ \Tr R_B^2=\sum_a(\mathbb E N_a)^2\le\mathbb E\sum_aN_a^2
+ =t+2\sum_{i<j\in B}\Pr(i,j\text{ have equal labels}).
+\]
+The equal-label projector is dominated by $(I+F_{ij})/2$ and $\langle F_{ij}\rangle\ge-1$. Thus
+$\Tr R_B^2-2\sum_{i<j\in B}\langle F_{ij}\rangle\le t+2\binom t2=t^2$.
+Across two blocks, $\langle F_{ij}\rangle=\Tr(\rho_i\rho_j)$. Summing and setting $R=\sum_B R_B$ gives
+\[
+ 2\sum_{i<j}\langle F_{ij}\rangle\ge\Tr R^2-\sum_B |B|^2
+ \ge n^2/d-ub^2-v^2.
+\]
+The last inequality uses $\Tr R=n$ and packs the blocks to maximize the sum of their squares. Averaging the two-slot projectors proves \eqref{eq:pair} and extends it to mixtures.
+
+When $d\mid n$, concatenate $n/d$ copies of the word $1,\ldots,d$. Cut the word into consecutive blocks of sizes $b,\ldots,b,v$. Each block contains distinct labels. Use their alternating tensor. Now $R_B$ is the orthogonal projector onto those labels, all internal swaps have value $-1$, and $R=(n/d)I$. Each inequality used above is an equality.
+\end{proof}
+For example, twelve photons with three internal levels and depth at most two have $A_2\ge13/22$. Products of six antisymmetric pairs, using each of the three labels four times, attain it. The depth-one case of \eqref{eq:pair} is the frame-potential (Welch) bound \cite{welch}.

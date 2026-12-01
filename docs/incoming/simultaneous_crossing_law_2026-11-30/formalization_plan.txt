@@ -1,0 +1,75 @@
+FORMALIZATION PLAN -- OBLIGATIONS, NOT AN EXISTING LEAN CERTIFICATE
+================================================================
+
+The two source repositories are pinned in provenance/sources.json.
+No new theorem below has been declared Lean-verified by this project.
+This plan separates algebraic construction from its external geometric
+lower-bound dependency.
+
+1. Integral mode matrices
+   Represent the graded polynomial ring over Z with partition monomials.
+   Define creation by t_k, annihilation by k*d/dt_k, and generalized
+   integer binomial coefficients. Prove fixed-weight finiteness of the
+   normal-ordered mode sum and its exact grading. Establish the rational
+   locality identity, then descend the finite integral matrix identity
+   by base change. Anthropic's LemmaQ.lean and related mode files provide
+   a starting point; adapt them rather than assuming their rational
+   hypotheses automatically transfer to arbitrary fields.
+
+2. Restricted quotient
+   For characteristic p, define J=(t_{pi})+(t_i^p : p does not divide i).
+   Prove all scaled derivatives and multiplications preserve J. Establish
+   a basis indexed by partitions without p-divisible parts and with each
+   multiplicity below p. Retain original polynomial labels for fields;
+   only the operator action is descended, as in the paper.
+
+3. Unit-normalized pairing
+   Formalize Vandermonde's identity with negative upper indices. Prove
+   a_mu[-h] t_nu=z_nu*[mu=nu] integrally for partitions of weight h.
+   Prove z_nu=product k^(m_k)*m_k! is nonzero and invertible for the
+   restricted basis. Derive the exact delta pairing without dividing
+   by h! in positive characteristic.
+
+4. Cumulative crossing and rank factorizations
+   Define A_s on all label weights 1..H and action weights 0..E.
+   Prove its support, summed crossing equality, and two factorizations
+   through (h,i,tau). Convert factorization dimensions to the simultaneous
+   ranks H(H+2)D_p(H+E+s) and H(H+2)D_p(H+E-s). Restrict to smaller
+   arbitrary alphabets and prove coefficients lie in the prime subfield.
+
+5. Entropy and uniform asymptotics
+   Establish the partition product, log Z_p(t) asymptotic, Gibbs mean,
+   and variance bound. The cumulative count uses exponential tilting
+   and Chebyshev; exact-level monotonicity is not an available shortcut.
+   Prove inversion of log D_p(H)~c_p sqrt(H) and uniform o(n) error
+   on 0<=w<=2(H+E). Keep the characteristic fixed throughout.
+
+6. Euclidean-price contract
+   Identify a formally proved source theorem providing all of EP:
+   compatible support normalization, wire prices, coincident-leg grouping,
+   tensor-product additivity, spectral-point axioms, and the placement
+   seminorm. Merely having one price assignment for each configuration
+   does not prove compatibility or placement subadditivity. If the source
+   only supplies a weaker formal theorem, state the additional package
+   as a hypothesis; do not erase that dependency.
+
+7. Weighted finite lower bound
+   Prove mean width 2 for the parallelogram placement, the two grouped
+   matrix prices, and the target's two diagonal-wire prices. Optimize the
+   angle to obtain the exact two-branch L_theta formula, including theta
+   endpoints, coincident sites, and one-dimensional wires.
+
+8. Border passage
+   For T in the Zariski closure of a bounded-price set, prove T^tensor h
+   lies in the span of at most binomial(h+D-1,D-1) powers from that set.
+   Apply spectral subadditivity and multiplicativity and take h-th roots.
+   Work over an algebraic closure and avoid assuming spectral continuity.
+
+9. Final assembly
+   Prove the capped-disk support formula, its uniformity in theta, the
+   exact and border exponent equalities, and the rho>=1/sqrt(2) barrier
+   for subexponentially many pieces. Clearly distinguish asymptotic
+   exponent equality from finite equality of two decomposition costs.
+
+The exact Python verifiers are useful regression checks for stages 1--4;
+they are not imported as proofs of the universal Lean statements.

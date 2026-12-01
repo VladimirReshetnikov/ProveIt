@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A universal multiquadratic tower},pdfsubject={Exact half-degree elliptic rank growth and eventual BSD control},pdfauthor={Research note}}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\ShaG}{\mathop{\mathrm{Sha}}}\newcommand{\rk}{\operatorname{rank}}\newcommand{\ord}{\operatorname{ord}}\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\Res}{\operatorname{Res}}\newcommand{\BSD}{\mathrm{BSD}}\newcommand{\Sel}{\operatorname{Sel}}
+\title{A universal multiquadratic tower with exact half-degree elliptic rank growth, Northcott property, and eventual BSD control}
+\author{Research note based on the supplied AI-assisted results}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the claimed unrestricted Goldfeld density theorem and full low-Selmer-corank Birch--Swinnerton-Dyer (BSD) formula, we construct a single infinite multiquadratic extension $K/\Q$ with Northcott's property and maximal local elementary abelian $2$-extensions at every prime. For every elliptic curve $E/\Q$ there is a finite subfield $F_E\subset K$ and an integer $c_E$ such that for every finite $F_E\subset F\subset K$,
+\[
+ \rk E(F)=\tfrac12[F:\Q]+c_E.
+\]
+The analogous analytic rank formula holds, and all new quadratic isotypic components outside $F_E$ have rank zero or one, finite Tate--Shafarevich group, and exact BSD formula. In particular, the full BSD assertion over $F$ is equivalent to that over $F_E$. Every $E(K)$ is a finite torsion group plus a free abelian group of countably infinite rank. The tower can be chosen computably, without a quantitative bound on the search. All finite subfields are totally real or CM, hence satisfy the claimed AxiomMath extended Riemann hypothesis. The construction combines density-one avoidance, local square-class saturation, exact character pairing, and sparse new ramification. We prove these deductions, not the external headline theorems; global priority and independent formal verification are not asserted.
+\end{abstract}
+\tableofcontents
+
+\section{Inputs and precise conclusion}
+We work under the problem's instruction to accept the claimed results of the repositories. The following are the only nonclassical inputs used.
+\begin{enumerate}[label=\textbf{(I\arabic*)},leftmargin=*]
+\item \label{input:goldfeld} The October 7, 2026 Goldfeld manuscript \cite{goldfeld}, introductory theorem labelled \texttt{thm:main-density}, gives for each fixed elliptic curve $A/\Q$, with signed nonzero squarefree $d$ ordered by $|d|$, density $1/2$ each for analytic ranks $0$ and $1$. Its arithmetic conclusion gives rank agreement and finiteness of the entire Tate--Shafarevich group on a density-one set. Equivalently for our purposes, one may use its stated underlying full $2$-power Selmer-corank density together with the $2$-converse.
+\item \label{input:bsd} The October 7, 2026 exact BSD manuscript \cite{exactbsd}, theorem labelled \texttt{thm:main}, gives the full leading-term formula and rank agreement and finiteness when the full $q^\infty$-Selmer corank is $0$ or $1$ for some prime $q$. We use the formula with its stated regulator and period normalizations, taking $q=2$.
+\item \label{input:erh} The AxiomMath repository \cite{axiom} asserts zero-freeness in $\Re s>1/2$ for pole-removed Dedekind zeta functions of totally real and CM fields, and for the corresponding norm-composed Dirichlet-character $L$-functions. Its three external axioms are the stated specializations of published theorems of Yuan--Zhang, Dasgupta--Kakde and Dasgupta--Kakde--Silliman--Wang. We accept the asserted result; this input is used only for the zeta-function corollary.
+\end{enumerate}
+The Anthropic catalogue \cite{anthropic} was inspected but no theorem from it is needed in the proof. We use classical facts about quadratic twists, local root numbers, isogenies, heights and modular elliptic curves; these are identified below.
+
+Write $V=\Q^\times/\Q^{\times2}$ additively as an $\F_2$-vector space, with $0$ represented by $1$. Each class has a unique signed squarefree integer representative. For a finite-dimensional subspace $W$ of $V$, let $F(W)$ be the field obtained by adjoining the square roots of its representatives. Kummer theory gives $[F(W):\Q]=2^{\dim W}$ and identifies its characters with $W$. For $u\in V$ write $E^u$ for the corresponding quadratic twist. A twist is called \emph{good} in this note if its analytic and algebraic ranks agree and are at most one, its Tate--Shafarevich group is finite, and full BSD holds. This is a property of a rational elliptic curve, not of its reduction type.
+
+\begin{theorem}[Universal tower]\label{thm:main}
+There are independent classes $d_1,d_2,\ldots\in V$, represented by signed squarefree integers, with $d_1<0$ and $d_i>0$ for $i>1$. Set $V_n=\langle d_1,\ldots,d_n\rangle$, $K_n=F(V_n)$, $V_\infty=\bigcup_n V_n$, and $K=\bigcup_nK_n$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $K$ has the Northcott property. For every prime $p$, its completion at any place over $p$ is the compositum of all quadratic extensions of $\Q_p$ (degree $4$ for odd $p$, $8$ for $p=2$). More strongly, for each finite set $S$ of primes, the map
+\[
+ V_\infty\longrightarrow \{\pm1\}\times\prod_{p\in S}\Q_p^\times/\Q_p^{\times2}
+\]
+is onto.
+\item For every $E/\Q$, there is an $N=N(E)\ge 1$ such that $E^u$ is good for all $u\in V_\infty\setminus V_N$. For every finite-dimensional $W$ with $V_N\subseteq W\subset V_\infty$, precisely half its characters $u$ have $w(E^u)=-1$.
+\item With $F=F(W)$ in (b), there are integers $c_E,b_E$ independent of $F$ such that
+\begin{align*}
+ \rk E(F)&=\tfrac12[F:\Q]+c_E,\\
+ \ord_{s=1}L(E/F,s)&=\tfrac12[F:\Q]+b_E.
+\end{align*}
+One may take $c_E=\rk E(K_N)-2^{N-1}$ and $b_E=\ord_{s=1}L(E/K_N,s)-2^{N-1}$.
+\item In the same range of $F$, finiteness of $\ShaG(E/F)$ is equivalent to that of $\ShaG(E/K_N)$; rank agreement is equivalent at the two levels; and the full BSD assertion is equivalent at the two levels. For every odd prime $\ell$, the $\ell$-primary Tate--Shafarevich group over $F$ decomposes as the direct sum of the corresponding groups of $E^u/\Q$, $u\in W$.
+\item $E(K)\simeq E(K)_{\rm tors}\oplus\Z^{(\aleph_0)}$ for every $E/\Q$, with $E(K)_{\rm tors}$ finite.
+\item Every finite subfield of $K$ is totally real or CM and satisfies the zero-free conclusions of (I3).
+\end{enumerate}
+One may prescribe any finite family of rational elliptic curves to have \emph{all nontrivial} twists in $V_\infty$ good. If each such initial curve satisfies full BSD over $\Q$, then it satisfies full BSD over every finite subfield of $K$. The $d_i$ can be selected by an effective terminating search, under (I1)--(I2).
+\end{theorem}
+The universal quantifier is essential: the field is selected once, independently of the curve to which the conclusion is later applied. The theorem does not claim that BSD holds for arbitrary high-rank rational elliptic curves, nor that it is known over the initial exceptional subfield for every curve. It isolates every possible BSD defect in a finite core.
+
+\section{Two selection lemmas}
+Let $\mathcal D(X)=\{d\in\Z:0<|d|\le X,\ d\text{ squarefree}\}$. Recall $\#\mathcal D(X)\sim 2X/\zeta(2)$.
+\begin{lemma}[Density-one good twists]\label{lem:good}
+For any finite family $A_1,\ldots,A_t$ of rational elliptic curves, the set of $d\in\mathcal D(X)$ for which every $A_i^d$ is good has complement $o(X)$.
+\end{lemma}
+\begin{proof}
+By (I1) for each $A_i$, outside an $o(X)$ set the analytic and algebraic ranks agree, are at most one, and $\ShaG$ is finite. The exact Kummer sequence
+\[
+ 0\to A_i^d(\Q)\otimes \Q_2/\Z_2\to
+ \Sel_{2^\infty}(A_i^d/\Q)\to \ShaG(A_i^d/\Q)[2^\infty]\to0
+\]
+then gives full $2$-power Selmer corank equal to the rank. Apply (I2) with $q=2$. A finite union of $o(X)$ exceptional sets is $o(X)$. No uniformity in $i$, or in a growing list of curves, is asserted or needed.
+\end{proof}
+
+\begin{lemma}[Local cylinders have positive density]\label{lem:cylinder}
+Given a sign $\epsilon\in\{\pm1\}$, finitely many primes $S$ and prescribed classes $a_p\in\Q_p^\times/\Q_p^{\times2}$ for $p\in S$, the signed squarefree integers of that sign and those classes have positive lower density when counted by absolute value. Consequently one can impose these prescriptions together with Lemma~\ref{lem:good}, and there are infinitely many choices.
+\end{lemma}
+\begin{proof}
+For odd $p$, a class is described by valuation parity $e\in\{0,1\}$ and the square class of the unit modulo $p$. Choose a residue $a\equiv p^e v\pmod{p^2}$ with $p\nmid v$ and the prescribed unit class. At $2$ use a residue $a\equiv 2^e v\pmod{16}$ with $v$ odd in the specified class modulo $8$. (For $e=0$, choose either lift of the specified odd residue.) None of the chosen residues is divisible by the relevant prime square. By the Chinese remainder theorem they give a progression $d\equiv a\pmod M$, where $M$ has exponent at least two at every prime dividing it. Use $d=\epsilon m$ with $m>0$ and residue $\epsilon a$.
+
+For this progression the squarefree counting density in positive integers is
+\[
+ \frac1M\prod_{p\nmid M}(1-p^{-2})>0.
+\]
+Indeed, removing prime-square divisibility for primes up to a fixed cutoff gives the finite product by CRT; the omitted proportion is at most $\sum_{p>Y}p^{-2}$ since $\#\{m\le X:p^2\mid m\}\le X/p^2$. Let $Y\to\infty$. Subtract the $o(X)$ exceptional set in Lemma~\ref{lem:good}. This argument works for each finite local prescription no matter how tiny its positive density is.
+\end{proof}
+
+\section{The diagonal construction}
+Enumerate all rational elliptic curves by nonsingular rational Weierstrass models $E_1,E_2,\ldots$ (repetitions are harmless), and include any requested finite protected family $\mathcal P$ at every step. Enumerate primes in increasing order. At each odd prime $p$, fix a basis of its local square-class group consisting of a nonsquare unit and $p$. At $2$ use the basis $-1,5,2$. The infinite list of prescriptions is as follows.
+\begin{enumerate}[leftmargin=*]
+\item At step $1$, prescribe negative sign, with no other required local square class yet.
+\item For each prime $p$ in order, perform a block of two (odd $p$) or three ($p=2$) steps, one per fixed basis element at $p$. In every step prescribe positive sign, the identity class at all earlier primes, and the chosen basis element at $p$.
+\end{enumerate}
+These prescriptions have a finite support at each step. Independently, select a fresh odd prime $q_n$ not in this support and not dividing any earlier $d_i$, with
+\begin{equation}\label{eq:qbound}
+ \log q_n > (n+1)2^{4n+4}.
+\end{equation}
+Require valuation $1$ at $q_n$, for instance $d_n\equiv q_n\pmod{q_n^2}$. Choose $d_n$ among the infinitely many signed squarefree integers satisfying all prescriptions and such that
+\begin{equation}\label{eq:goodchoice}
+ (E_j^u)^{d_n}\text{ is good}\qquad
+ (1\le j\le n,\ u\in V_{n-1}),
+\end{equation}
+with the same requirement for $E\in\mathcal P$. This is precisely Lemma~\ref{lem:cylinder} applied to finitely many rational curves: even when representatives overlap in prime divisors, twists compose via addition of their square classes. The new prime condition forces $d_n\notin V_{n-1}$ because all earlier classes have even valuation at $q_n$. Thus each step doubles the degree, and $K_n/K_{n-1}$ is quadratic. Every nonzero $u\in V_\infty$ has a unique largest generator index $m$, and belongs to $d_m+V_{m-1}$. Hence $E_j^u$ is good whenever $m\ge j$, and every nonzero twist of each protected curve is good. This is a diagonal argument over finite lists, not an intersection of countably many density-one sets.
+
+\begin{lemma}[Local saturation and eventual triviality]\label{lem:local}
+At the end of the block for $p$, the projection of the span of the generators onto sign and all local square classes at primes $\le p$ is surjective. Subsequent generators have positive sign and are local squares at all these primes.
+\end{lemma}
+\begin{proof}
+At step one the sign projection is surjective. Assume the assertion for all earlier primes. The new generators have zero projection to the already saturated factors and project to a basis in the new factor. Given a target in the enlarged product, first realize its old coordinates using earlier generators; its discrepancy in the new coordinate can then be corrected by the basis vectors without changing the old coordinates. Induction proves the assertion. Later blocks explicitly require the identity class at each earlier prime.
+\end{proof}
+For any finite set of primes, this proves surjectivity as asserted in Theorem~\ref{thm:main}(a). Each local compositum is finite: a local field $\Q_p$ has $2$-dimensional square-class space for odd $p$, $3$-dimensional at $2$. Kummer theory and saturation give the exact degrees. For any embedding $K\hookrightarrow\overline{\Q}_p$ the image lies in this maximal elementary abelian extension; a finite level already generates it as a local field, so the completion is that field. This is simultaneous local universality on finite sets, not global surjectivity onto the infinite product.
+
+\section{Northcott property and sparse ramification}
+We include an elementary discriminant argument to keep the height claim independent of any infinite-extension criterion. Let $h$ be the absolute logarithmic Weil height. For an algebraic number $\alpha$ of degree $D$ and primitive integral minimal polynomial with positive leading coefficient $a$, the Mahler-measure formula gives $\log a\le D h(\alpha)$. The number $\beta=a\alpha$ is an algebraic integer, generates the same field, and satisfies $h(\beta)\le (D+1)h(\alpha)$.
+
+\begin{lemma}[Height-discriminant estimate]\label{lem:height}
+For $L=\Q(\alpha)$ of degree $D\ge 2$,
+\[
+ \log|\operatorname{disc} L|
+ \le D(D-1)\log 2+2D(D-1)(D+1)h(\alpha).
+\]
+\end{lemma}
+\begin{proof}
+Use the integer $\beta$ above. The discriminant of its monic minimal polynomial is a nonzero multiple of $\operatorname{disc}L$. For its conjugates $\beta_i$, the bound
+$|\beta_i-\beta_j|\le2\max(1,|\beta_i|)\max(1,|\beta_j|)$
+gives the result by multiplying over unordered pairs and squaring, then using $\sum_i\log\max(1,|\beta_i|)=Dh(\beta)$.
+\end{proof}
+At $q_n$ the field $K_{n-1}$ is unramified, since every earlier quadratic generator is a $q_n$-adic unit and $q_n$ is odd. The new quadratic generator has valuation $1$ and gives a ramified quadratic extension locally, also after the unramified base change. Thus inertia in $\Gal(K_n/\Q)$ has order two, generated by the automorphism $\tau_n$ fixing $K_{n-1}$ and negating $\sqrt{d_n}$. If $\alpha\in K_n\setminus K_{n-1}$, then $\tau_n$ does not fix $\alpha$. The subfield $L=\Q(\alpha)$ is Galois because the ambient group is abelian; the inertia image in $\Gal(L/\Q)$ is nontrivial. In particular $q_n\mid\operatorname{disc}L$.
+
+Here $2\le D\le 2^n$. If $h(\alpha)\le n$, Lemma~\ref{lem:height} would give
+\[
+ \log q_n\le 2^{2n}\log 2+2^{3n+1}n,
+\]
+where $D(D-1)(D+1)=D^3-D\le 2^{3n}$. This contradicts \eqref{eq:qbound}. Therefore every element first entering at step $n$ has height $>n$. A height-bounded subset of $K$ is contained in a finite $K_m$, where ordinary Northcott finiteness applies (bounded degree and Mahler measure bound all primitive minimal-polynomial coefficients). This proves Northcott's property. The new ramification requirement was compatible with every local cylinder; it is not necessary that the $d_i$ be pairwise coprime.
+
+\section{Exact rank growth via local signs}
+Write $w(A)\in\{\pm1\}$ for the global root number of an elliptic curve $A/\Q$. Let $S_E$ consist of the primes of bad reduction of $E$. We use the following precise classical fact (cf. Cowland Kellock--Dokchitser \cite{root}, Lemma 2.10 and Theorem 2.13).
+\begin{lemma}[Sign-flipping class]\label{lem:root}
+If $v\in V$ is negative at infinity and a square in $\Q_p$ for every $p\in S_E$, then
+\[
+ w(E^{u+v})=-w(E^u)\qquad(u\in V).
+\]
+More generally $w(E^u)$ depends only on the sign of $u$ and its local square classes at $S_E$.
+\end{lemma}
+\begin{proof}
+For $u\ne0$, the quadratic base-change identity gives
+$w(E)w(E^u)=w(E/\Q(\sqrt u))$ by Artin formalism. Interpret the right-hand side for $u=0$ using the split quadratic algebra $\Q\times\Q$ (product $w(E)^2=1$). At finite good primes the base changed curve still has good reduction and all local root numbers are $+1$. At a bad prime $p$ the product over places above $p$ depends only on the quadratic $\Q_p$-algebra, hence only on the local square class of $u$. At infinity the product is $+1$ in the split real case (two real places) and $-1$ in the complex case (one complex place), since the elliptic-curve local root number at either real or complex places is $-1$. Thus changing the sign while preserving the bad-prime square classes flips exactly this factor, proving the claim including the split case. The argument does not assume that the primes ramified in $u$ are of good reduction for a twist.
+\end{proof}
+For a fixed $E=E_j$ choose $N\ge\max(1,j-1)$ so that the sign and bad-prime classes are saturated in $V_N$. By Lemma~\ref{lem:local} such an $N$ exists. Then there is $v_E\in V_N$ negative at infinity and square at every bad prime. Translation by $v_E$ is a fixed-point-free involution on every $W\supseteq V_N$, and on every coset of $V_N$ in $W$. By Lemma~\ref{lem:root}, exactly half the elements of each coset have negative root number. In particular, the finite set $W\setminus V_N$ contains exactly $(|W|-|V_N|)/2$ negative signs. Every twist in this set is good by \eqref{eq:goodchoice}. The functional equation forces its common analytic and algebraic rank to be exactly $\mathbf 1_{\{w(E^u)=-1\}}$.
+
+For clarity, the rational Mordell--Weil representation yields the identity
+\begin{equation}\label{eq:rank}
+ \rk E(F(W))=\sum_{u\in W}\rk E^u(\Q).
+\end{equation}
+Indeed $E(F(W))\otimes\Q$ splits into one-dimensional-character isotypic spaces for the elementary abelian Galois group, and the twisting isomorphism identifies the dimension of each with the rational rank of the twist. To see the identification without assuming integral eigenspace splitting, tensor with $\Q$ first and apply the usual character projectors $|W|^{-1}\sum_{g}\chi_u(g)g$; denominators are allowed, and Galois descent for the twisted curve identifies the corresponding subspace. Artin formalism likewise gives an equality of uncompleted $L$-functions, including all finite local factors,
+\begin{equation}\label{eq:L}
+ L(E/F(W),s)=\prod_{u\in W}L(E^u/\Q,s).
+\end{equation}
+The identity first holds in a right half-plane and continues to the central point by modularity of the rational twists. These two identities and the preceding exact sign count give
+\begin{align*}
+ \rk E(F(W))&=\rk E(K_N)+\tfrac12(|W|-2^N),\\
+ \ord_{s=1}L(E/F(W),s)&=\ord_{s=1}L(E/K_N,s)+\tfrac12(|W|-2^N).
+\end{align*}
+This is Theorem~\ref{thm:main}(b)--(c). In particular for $n\ge N$, the rank gain from $K_n$ to $K_{n+1}$ is exactly $2^{n-1}$, not just an asymptotic lower bound. For a protected curve satisfying full BSD over $\Q$ and rank at most one, all characters including $0$ are good, so $c_E=b_E=0$ after saturation. For a protected curve satisfying full BSD of higher rank, $c_E=b_E=\rk E(\Q)-\mathbf 1_{\{w(E)=-1\}}$.
+
+\section{BSD control and freeness of rational points}
+\subsection{Weil restriction and the exceptional core}
+For finite $W$, the Weil restriction $R_W=\Res_{F(W)/\Q}(E_{F(W)})$ is $\Q$-isogenous to $P_W=\prod_{u\in W}E^u$. One explicit isogeny is obtained by the twisting embeddings of the factors into $R_W$; after base change to $F(W)$ the matrix on the copies of $E$ is the character table, whose transpose times itself is $|W|I$. The inverse character-table correspondence composed with the first isogeny is multiplication by $|W|$. Thus both isogenies have $2$-power degree. Weil restriction identifies the Mordell--Weil group and, by local and global Shapiro, the Tate--Shafarevich group over $\Q$ of $R_W$ with the corresponding groups of $E/F(W)$. The isogeny is an isomorphism on odd-primary Tate--Shafarevich groups (its two compositions with the dual correspondence are multiplication by a power of two, invertible on these groups). This proves the asserted decomposition.
+
+Use the classical isogeny invariance of full BSD and its invariance under Weil restriction, as in Milne \cite{milne}, and multiplicativity of BSD quotients for products. Finiteness of the Tate--Shafarevich group and rank agreement are separately invariant in these operations, the latter by \eqref{eq:rank}--\eqref{eq:L}. When $W\supseteq V_N$, write $P_W=P_{V_N}\times B$, where $B$ is the product over $W\setminus V_N$. Every factor of $B$ satisfies full BSD by construction, so $B$ has finite Tate--Shafarevich group, rank agreement and leading-term quotient equal to one (using the standard BSD formula for abelian varieties with the matching period and height normalizations). The three assertions for $P_W$ are then equivalent to the corresponding assertions for $P_{V_N}$: finiteness is unaffected by a finite group factor, rank differences add with zero contribution from $B$, and, when rank agreement and finiteness hold, the ratio of the leading coefficient to the predicted value is multiplicative with factor one from $B$. This proves (d). We do not infer individual BSD formulas from a product of two unknown factors, where cancellation would be an issue. For a protected curve with BSD over $\Q$, every factor of $P_W$ satisfies BSD for \emph{any} finite $W$, so the full assertion holds over every finite subfield.
+
+\subsection{The infinite Mordell--Weil group}
+For $P\in E(K)\setminus\{O\}$ the canonical height satisfies $|h(x(P))-2\widehat h(P)|\le C_E$ in the usual convention; the constant depends on $E$ but not on the field containing $P$. Consequently the Northcott property of $K$ implies that $E(K)$ has only finitely many points of bounded canonical height: there are finitely many possible $x$-coordinates, each with at most two points, plus $O$. In particular its torsion subgroup $T$ is finite. Put $G=E(K)/T$. It is countable and torsion-free. The canonical height is a positive quadratic form on every finite-dimensional rational span of elements of $G$ (they lie in the rational span of points over one number field, with the usual positive-definite N\'eron--Tate pairing). Every bounded ball in $G$ for this height contains finitely many elements.
+
+Enumerate $G$ and let $U_i\subset G\otimes\Q$ be the rational span of the first $i$ elements. Put $G_i=G\cap U_i$. This is a pure subgroup of $G$, and is finitely generated: choose a rational basis of $U_i$ from $G_i$, subtract integer combinations of that basis from each point of $G_i$ to put the result in the bounded real parallelepiped. Only finitely many such remainders are possible by height finiteness and positive definiteness. Thus $G_i$ is free abelian of finite rank. Since $G_i$ is pure in $G_{i+1}$, the finitely generated quotient $G_{i+1}/G_i$ is torsion-free and free, so the inclusion splits. Choose a basis of a complementary free summand at each step; their union is a basis of $G$. The rank formula forces $G$ to have infinite rank, and it is countable. Finally $0\to T\to E(K)\to G\to0$ splits because $G$ is free. This proves (e).
+
+\section{Effective choice and the ERH corollary}
+The construction does not require an oracle for a non-effective density rate. The stronger classical low-analytic-rank theorem (Gross--Zagier and Kolyvagin, with modularity) gives rank agreement and finite $\ShaG$ whenever a rational elliptic curve has analytic rank at most one; (I2) then yields the exact BSD formula. Hence it suffices to certify that each finitely many candidate twists at step $n$ has analytic rank at most one. This is semidecidable in the positive cases by approximating the central value and first derivative with certified error, until one is certified nonzero. To see the relevant computability, write the modular form as $f(it)=\sum_{m\ge1}a_m e^{-2\pi mt}$. Its conductor $N_A$, Fourier coefficients (by point counting, multiplicativity and the usual recurrences) and root sign are effectively available. The completed $L$-function is
+\[
+ \Lambda_A(s)=\int_1^\infty f(it/\sqrt{N_A})
+              (t^{s-1}+w(A)t^{1-s})\,dt,
+\]
+by modularity and the Fricke functional equation. At $s=1$ this integral and its first derivative have computable approximations, since the coefficients have polynomial bounds and the exponential tails, even with a factor $\log t$, have effective majorants. Differentiation is justified by uniform exponential decay on compact $s$-sets. The completed and uncompleted functions have the same central order. Dovetail these tests over candidates $d$ satisfying the finite arithmetic conditions. Lemma~\ref{lem:cylinder} ensures that at least one candidate passes all tests, so every search terminates. This yields a computable sequence of generators under the stated inputs; it does not give a practical runtime, a polynomial bound, or effective control of the exceptional core for arbitrary high-rank curves. The numerical example code accompanying this note checks only finite combinatorial and local arithmetic assertions and does not implement this analytic search.
+
+Finally, $K_n$ is the compositum of the totally real field $\Q(\sqrt{d_2},\ldots,\sqrt{d_n})$ and the imaginary quadratic field $\Q(\sqrt{d_1})$, hence is CM for $n\ge1$. Every finite subfield $F\subset K$ lies in some $K_n$. Since the Galois group of $K_n/\Q$ is abelian, complex conjugation is central and restricts to an automorphism of $F$. If trivial, $F$ is totally real; if nontrivial, its fixed field is totally real and $F$ is totally imaginary quadratic over it, hence CM. Input (I3) applies to every such $F$, including $\Q$: $(s-1)\zeta_F(s)\ne0$ for $\Re s>1/2$. The functional equation then gives the critical-line assertion for its nontrivial zeros. The norm-composed character version holds as stated in (I3), with the source's pole-removal convention. No general GRH for arbitrary Hecke characters is inferred.
+
+\section{Significance, checks, and further questions}
+The underlying rank decomposition and root-number identities are classical. The new synthesis claimed here is a single locally saturated, height-discrete multiquadratic tower with exact half-degree growth and finite-core BSD control simultaneously for every rational elliptic curve. The proof uses only density one for fixed finite families, never a uniform error term on a moving family. It makes the rank-density assertion into an exact eventual identity valid on all finite subfields containing a finite core. The Northcott condition makes the conclusion about $E(K)$ as an abstract group strictly stronger than just infinite rank. The ERH corollary applies to the same tower but is logically independent of its rank construction.
+
+A limited literature search found Costa--Lozano-Robledo's October 2026 paper \cite{costa}, which constructs high-rank multiquadratic extensions of a fixed elliptic curve, with lower bounds under parity or additional conditions. It is close in topic but its abstract does not state this universal simultaneous tower theorem. Existing multiquadratic rank-growth and Northcott constructions may overlap with individual aspects; neither absence from a repository catalogue nor this limited search establishes first publication. Treat this as a candidate new research theorem conditional on the accepted source results, not a certified independent resolution of a named open problem. The upstream manuscripts were read at the level of their stated theorems and their hypotheses, not independently re-proved. The accompanying Python checks verify finite instances of the algebraic mechanism, not the density or BSD theorems. No Lean formalization is supplied.
+
+Further research questions include: (1) obtain quantitative bounds on the first admissible generator when the protected family and local modulus grow; (2) optimize height growth while retaining Northcott and local saturation; (3) control the $2$-primary integral character lattices and regulator quotients, rather than only their isogeny-invariant combination; (4) seek an analogous universal field with prescribed rank laws for higher-dimensional abelian varieties, conditional on suitable twist-density theorems; (5) determine whether a purely totally real tower can give a comparable universal rank law, despite the loss of the archimedean sign-flipping coordinate.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the 2-converse for elliptic curves}, October 7, 2026, family 006, \href{https://github.com/openai/math/tree/main/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026}{repository manuscript and sources}. Introductory source blob \texttt{f4d7f4c773949bebc808ba9ebf53655d5b34ee0b}.
+\bibitem{exactbsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, October 7, 2026, family 002, \href{https://github.com/openai/math/tree/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026}{repository manuscript and sources}. Introductory source blob \texttt{8afa7de5ae4ade572e70565d81d624bd34476c4e}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \href{https://github.com/AxiomMath/erh-totally-real}{Lean repository}; theorem names \texttt{totallyReal\_poleRemovedZeta}, \texttt{cm\_poleRemovedZeta}, \texttt{totallyReal\_normTwist}, \texttt{cm\_normTwist}.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{\emph{formal-math} repository}, catalogue consulted December 1, 2026; no mathematical dependency in this note.
+\bibitem{root} L. Cowland Kellock and V. Dokchitser, \emph{Root numbers and parity phenomena}, Bull. London Math. Soc. 55 (2023), 2557--2597. \href{https://doi.org/10.1112/blms.12931}{doi:10.1112/blms.12931}.
+\bibitem{milne} J. S. Milne, \emph{On the arithmetic of abelian varieties}, Invent. Math. 17 (1972), 177--190, Theorem 1 (Weil restriction); see also Milne, \href{https://www.jmilne.org/math/Books/adt1.pdf}{\emph{Arithmetic Duality Theorems}}, I.7 (isogeny invariance).
+\bibitem{costa} D. T. Costa and A. Lozano-Robledo, \emph{Elliptic curve rank growth in multi-quadratic extensions}, \href{https://arxiv.org/abs/2610.31925}{arXiv:2610.31925}, v2, November 4, 2026.
+\end{thebibliography}
+\end{document}

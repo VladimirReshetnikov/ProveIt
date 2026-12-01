@@ -1,0 +1,160 @@
+\section{A compiler that preserves the complete witness}\label{sec:compiler}
+
+Fix a computably enumerable set $S\subseteq\N$ with $0\in S$.
+For the main theorem choose $S$ to be a fixed halting-complete set with
+this property. Assumption~\ref{ass:sf} gives $P(e,\mathbf w)$ with one
+witness for $e\in S$ and none otherwise.
+
+\begin{lemma}[Quadratic equations with unique intermediate values]\label{lem:quadratic}
+There is a finite family of integer polynomials
+$q_1(e,\mathbf z),\ldots,q_s(e,\mathbf z)$, each of degree at most two,
+such that
+\[
+ \#\{\mathbf z\in\N^d:q_j(e,\mathbf z)=0\text{ for all }j\}=\ind_S(e).
+\]
+The equations can be chosen from the gate forms
+\begin{equation}\label{eq:gateforms}
+ u-c=0,\qquad u-v-w=0,\qquad u-vw=0,\qquad u-v=0,
+\end{equation}
+where $c\in\N$ and each variable is one input or gate wire.
+\end{lemma}
+\begin{proof}
+Write $P=P_+-P_-$ with nonnegative integer coefficients in both parts.
+Evaluate $P_+$ and $P_-$ by finite addition and multiplication circuits,
+introducing one new natural-number wire for each gate, and equate the two
+outputs. Use a constant gate for zero when a part is empty. For fixed
+$(e,\mathbf w)$, evaluation in topological order determines every wire
+uniquely, and all intermediate values are nonnegative. Conversely, the
+gate equations force precisely that evaluation. Thus the complete
+solution tuple consists of the original witness and its uniquely
+determined intermediate values. The gate equations have the stated forms.
+\end{proof}
+
+Introduce one new natural-number selector $b$. If $c_j=q_j(0,\mathbf0)$, define
+\begin{equation}\label{eq:qhat}
+ \widehat q_j(b,e,\mathbf z)=q_j(e,\mathbf z)-c_j+c_jb.
+\end{equation}
+Thus $\widehat q_j(1,e,\mathbf z)=q_j(e,\mathbf z)$ and
+$\widehat q_j(0,0,\mathbf0)=0$. Only a constant gate changes form:
+$u-c$ becomes $u-cb$. Its support remains at most two modes; every other
+gate has support at most three.
+
+Set $\mathbf n=(b,e,z_1,\ldots,z_d)$, $R=d+2$, and
+\begin{align}
+ T(\mathbf n)&=b+e+\sum_{i=1}^d z_i,\label{eq:T}\\
+ D(\mathbf n)&=b^2(b-1)^2+
+       \sum_{j=1}^s\widehat q_j(b,e,\mathbf z)^2
+       +(1-b)^2\left(e^2+\sum_{i=1}^d z_i^2\right),\label{eq:D}\\
+ h(\mathbf n)&=b+e+(1+T(\mathbf n))D(\mathbf n).\label{eq:H}
+\end{align}
+These formulas constitute the central construction.
+
+\begin{lemma}[Exact zero set of the penalty]\label{lem:zeros}
+The solutions of $D(\mathbf n)=0$ are exactly
+\[
+ \{\mathbf0\}\ \sqcup\
+ \{\mathbf n_e=(1,e,\mathbf z_e):e\in S\},
+\]
+where $\mathbf z_e$ is the unique complete solution of the quadratic
+system. At these points, $h(\mathbf0)=0$ and $h(\mathbf n_e)=e+1$.
+At every other point,
+\begin{equation}\label{eq:regularbound}
+ D(\mathbf n)\ge1,\qquad h(\mathbf n)\ge1+T(\mathbf n).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every summand of $D$ is a square of an integer. Its first summand forces
+$b\in\{0,1\}$. If $b=0$, the last summand forces $e=0$ and
+$\mathbf z=\mathbf0$; equation~\eqref{eq:qhat} then makes all other
+summands zero. If $b=1$, the last summand vanishes and the remaining
+equations are exactly $q_j(e,\mathbf z)=0$. Lemma~\ref{lem:quadratic}
+gives the asserted solutions and uniqueness. Any nonzero integer sum of
+squares is at least one, yielding~\eqref{eq:regularbound}.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.27\linewidth}p{.32\linewidth}@{}}
+\toprule
+Occupation-basis state & Penalty & Energy\\
+\midrule
+Vacuum $\mathbf n=\mathbf0$ & $D=0$ & $h=0$\\
+One witness, $e\in S$ & $D=0$, $b=1$ & $h=e+1$\\
+Every other state & $D\ge1$ & $h\ge1+T$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[Degree and locality]\label{prop:locality}
+The polynomial $h$ has integer coefficients and degree at most five. Its
+number-operator realization is a sum of positive strongly commuting
+terms, each supported on at most four modes.
+\end{proposition}
+\begin{proof}
+Each $\widehat q_j$ has degree at most two. The selector penalty and
+each locking penalty $((1-b)n_i)^2$ have degree at most four, so
+$\deg D\le4$ and $\deg h\le5$. Decompose $D$ into its displayed
+squares $Q_\ell^2$. The gate squares involve at most three modes; all
+other squares involve at most two. Expand only the occupation multiplier:
+\[
+ h=b+e+\sum_\ell Q_\ell^2+
+             \sum_{i=1}^R\sum_\ell n_iQ_\ell^2.
+\]
+Each term is nonnegative on $\N^R$, and each added factor $n_i$ increases
+support by at most one. All terms are real functions of the same commuting
+number operators. Positivity and strong commutation follow from their
+common diagonal spectral representation. Every displayed term vanishes
+on the vacuum, so their individual minima are attained simultaneously.
+\end{proof}
+
+\section{Self-adjointness, the exact gap, and spectral multiplicities}\label{sec:spectrum}
+
+Define the operator $H$ directly by diagonal multiplication:
+\begin{align*}
+ (H\psi)_{\mathbf n}&=h(\mathbf n)\psi_{\mathbf n},\\
+ \Dom(H)&=\left\{\psi\in\ell^2(\N^R):
+           \sum_{\mathbf n}h(\mathbf n)^2|\psi_{\mathbf n}|^2<\infty\right\}.
+\end{align*}
+This real diagonal operator is self-adjoint and nonnegative. Truncating a
+vector in both the Hilbert norm and the weighted graph norm proves that
+the finite Fock span is a core. Thus the polynomial expression on finite
+Fock vectors has a unique self-adjoint closure with this domain.
+
+By Lemma~\ref{lem:zeros}, the vacuum is the only vector of energy zero.
+All other basis energies are positive integers. Since $0\in S$, the
+exceptional state $\mathbf n_0$ has energy one. Hence the gap is
+\emph{exactly} one, independently of how far $\mathbf n_0$ lies from
+the vacuum in occupation coordinates.
+
+\begin{proposition}[Compact resolvent and effective dimension bound]\label{prop:count}
+Inequality~\eqref{eq:count-main} holds. In particular, $H$ has compact resolvent.
+\end{proposition}
+\begin{proof}
+For $M=\lfloor E\rfloor$, there is one vacuum. The exceptional states of
+energy at most $E$ have $e+1\le M$, so there are at most $M$ of them.
+A regular state of energy at most $E$ has $T\le M-1$ by
+\eqref{eq:regularbound}. The number of vectors in $\N^R$ with total
+occupation at most $M-1$ is $\binom{M-1+R}{R}$ when $M\ge1$.
+This proves the bound. Every bounded-energy spectral subspace is finite
+dimensional. The diagonal entries of $(H+I)^{-1}$ therefore tend to zero
+outside finite sets, which proves compactness.
+\end{proof}
+
+The bound gives a computable upper bound on a spectral subspace's
+dimension. It does not locate its exceptional vectors. That distinction
+is already visible in an exact spectral invariant.
+
+\begin{corollary}[Spectral multiplicities encode the set]\label{cor:mult}
+There is a computable sequence $(r_m)_{m\ge1}$ of nonnegative integers
+such that the multiplicity $\mu_m$ of the integer energy $m$ is
+\[
+ \mu_0=1,\qquad \mu_m=r_m+\ind_S(m-1)\quad(m\ge1).
+\]
+Consequently the full multiplicity sequence is Turing equivalent to $S$.
+\end{corollary}
+\begin{proof}
+Let $r_m$ count regular states with energy $m$. Such states satisfy
+$T\le m-1$, so a finite enumeration and exact integer evaluation computes
+$r_m$. There is exactly one additional state at energy $m$ precisely
+when $m-1\in S$. This proves both reductions.
+\end{proof}
+

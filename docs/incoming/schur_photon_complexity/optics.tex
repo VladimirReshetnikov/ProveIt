@@ -1,0 +1,70 @@
+\section{A permanent inside a single collision probability}\label{sec:optics}
+There are $2n$ spatial modes in two banks of size $n$. The first bank has one photon per input and the second is empty. The output event is fixed once and for all: each mode of the second bank contains one photon. Conservation of photon number forces the first bank to be empty. Let $C$ be the lower-left $n\times n$ block of the unitary interferometer. Write
+\[
+ a_\sigma(X)=\prod_{i=1}^n X_{\sigma(i),i},\qquad
+ \mathcal P_\rho(X,Y)=
+ \sum_{\sigma,\tau\in\Sn}
+ \Tr(\rho T_{\tau^{-1}\sigma})a_\sigma(X)a_\tau(Y).
+\]
+The observed probability is $P_\rho(U)=\mathcal P_\rho(C,\overline C)$. Indeed, a routing $i\mapsto\sigma(i)$ has amplitude $a_\sigma(C)$. For a pure internal input $v$, its internal output vector in port order is $T_\sigma v$. The squared norm of the sum of these vectors gives the formula, and mixing proves it for $\rho$. There are no repeated input or output ports to normalize. This is the usual partial-distinguishability formula \cite{shch15,tichy}; the freedom to fix an arbitrary correlated $\rho$ is essential here.
+
+\begin{theorem}[Exact permanent restriction]\label{thm:restriction}
+Fix $\rho$ and any $S$ of size $k$ with $p_S>0$. In both of the following input models, a division-free arithmetic circuit of size $s$ for this single probability on any nonempty open set of physical settings yields a circuit of size $O(s+k^2+1)$ for the generic $k\times k$ permanent over $\C$.
+\begin{enumerate}
+\item The inputs are the real and imaginary parts of all entries of $U\in U(2n)$.
+\item The inputs are the real and imaginary entries of the local gates of a fixed circuit of $2n^2$ tunable two-mode unitaries, in two sweeps over the pairs of modes from different banks. Openness here is in the product space of those gates.
+\end{enumerate}
+The gate layout, occupied input ports, and specified output event depend only on $n$. The arithmetic circuit may use arbitrary constants depending on $\rho$ and $n$.
+\end{theorem}
+\begin{proof}
+Treat $X,Y$ as independent matrices. Order the selected slots first for the following display, reusing their original locations in the actual network. With $Z$ a $k\times k$ matrix of indeterminates and $J_k$ the all-ones matrix, set
+\[
+ X=Z\oplus I_{n-k},\qquad Y=J_k\oplus I_{n-k}.
+\]
+Only permutations in $\mathfrak S_S$ survive. For fixed $\sigma$ their sum over $\tau$ has coefficient $\sum_{\pi\in\mathfrak S_S}\Tr(\rho T_\pi)=k!p_S$. Thus
+\begin{equation}\label{eq:projection}
+ \mathcal P_\rho(X,Y)=k!p_S\,\per(Z).
+\end{equation}
+It remains to justify this substitution even when the evaluator reads every entry of a lossless network.
+
+Let $G$ be a variable invertible complex matrix. On the unitary group the conjugate matrix equals $G^{-T}$. Real and imaginary input coordinates therefore extend to the entries of $(G+G^{-T})/2$ and $(G-G^{-T})/(2i)$, respectively. Any polynomial identity in these coordinates holding on an open subset of $U(m)$ holds after this extension on $\GL_m(\C)$. To see this, translate the open subset to a neighborhood of the identity. The Cayley map $H\mapsto(I+iH)(I-iH)^{-1}$ sends small Hermitian $H$ into that neighborhood. Parametrize Hermitian $H$ by $m^2$ independent real coordinates. Clearing denominators gives a polynomial zero on a real open set, hence identically zero over $\C$. After complexification these coordinates parametrize all matrices $H$, and the Cayley map has a rational inverse on the open set $\det(G+I)\ne0$. This proves the identity of regular functions. The same argument works for a finite product of unitary groups.
+
+Now take the two block shears
+\begin{equation}\label{eq:shears}
+ G=\begin{pmatrix}I&0\\X&I\end{pmatrix}
+   \begin{pmatrix}I&-Y^T\\0&I\end{pmatrix}
+ =\begin{pmatrix}I&-Y^T\\X&I-XY^T\end{pmatrix},
+ \qquad
+ G^{-T}=\begin{pmatrix}I-X^TY&-X^T\\Y&I\end{pmatrix}.
+\end{equation}
+The signal blocks are independently $X$ and $Y$. After our specialization, the entries of $XY^T$ and $X^TY$ that vary are repeated row and column sums of $Z$. Every varying real/imaginary coordinate in \eqref{eq:shears} can therefore be produced with $O(k^2+1)$ total gates, sharing repeated entries. Spectator entries use a fixed finite set of constants.
+
+For the local-gate model, implement the right shear first and the left shear second. Each is the product of the $n^2$ elementary cross-bank transvections for its entries. In one sweep their off-diagonal matrix units have pairwise product zero, so their product is exactly the stated shear. Each local transvection and its inverse transpose are complex points of the extended two-mode input model. Its coordinates after specialization are constants or constant multiples of a single $Z_{ij}$. This gives the same gate overhead. The physical device allows arbitrary ordinary two-mode unitaries at those positions. The equality at shear values follows from its identity on the physical open set. Finally scale the output by the allowed nonzero constant $(k!p_S)^{-1}$.
+\end{proof}
+
+The sweeps can also be wired on a line. Initially place all first-bank modes before all second-bank modes. Move the two groups through each other by adjacent swaps, applying an independent two-mode gate at each of the $n^2$ crossings. Reverse this route for the second sweep. Disjoint crossings can be performed together in $2n-1$ rounds per sweep. The final permutation cancels. Local fixed swaps and constant relabelings have no effect on the arithmetic restriction.
+
+\subsection{Quantitative circuit lower bounds}
+Let $L_\C(k)$ be the least size of an arithmetic circuit for $\per_k$. We count variable inputs, arbitrary scalar constants, and binary sum/product gates; subtraction changes the size by at most a constant factor. The preceding theorem gives
+\[
+ L_\C(\kappa(\rho))\le C\bigl(s+\kappa(\rho)^2+1\bigr)
+\]
+with an absolute $C$. The argument also transfers coefficientwise formal border lower bounds. More precisely, allow Laurent-series constants in the circuit and expand its output on the complexified group. Require every negative coefficient to vanish as a regular function on that group and the constant coefficient to be $P_\rho$. Substitution of the shears is an algebra homomorphism independent of the formal parameter, so the corresponding requirements hold coefficient by coefficient for $k!p_S\per_k$. After rescaling one obtains exactly the usual approximative circuit for the permanent. Formal approximation here specifies a power-series identity.
+
+\begin{corollary}[Cost of a fixed coincidence]\label{cor:lower}
+Let $k=\kappa(\rho)$, or take the guaranteed order in Corollary~\ref{cor:order}. For sufficiently large $k$, the permanent bound formalized in Anthropic's repository \cite{anth} gives
+\[
+ s\ \ge\ \exp\!\left(\Omega\big((\log k)^{4/3}\big)\right).
+\]
+Using the quantitative theorem of OpenAI's November 24 manuscript \cite{oai} gives
+\[
+ s\ \ge\ \exp\!\left(\Omega\!\left(\frac{(\log k)^2}{(\log\log k)^2}\right)\right).
+\]
+These estimates apply to the exact model and the formal approximation model just specified.
+\end{corollary}
+\begin{proof}
+Apply the corresponding permanent bound to the extracted circuit. Both estimates eventually dominate its quadratic overhead. The OpenAI manuscript allows approximation of just the homogeneous component of degree $k$, which includes approximants correct in all degrees.
+\end{proof}
+If either $d$ or $b$ is at most $n^{1-\delta}$ for fixed $\delta>0$, the guaranteed $k$ is at least $n^\delta$, so even the first bound is superpolynomial in $n$. Conversely, an eventual polynomial-size evaluator requires both resources to be at least $n\exp[-O((\log n)^{3/4})]$ by the first bound. The second bound improves the required scale to $n\exp[-O(\sqrt{\log n}\log\log n)]$. To see the latter, $s\le n^{O(1)}$ gives $\log k\le O(\sqrt{\log n}\log\log k)$ and $k\le n$. These are necessary conditions for efficient evaluation.
+
+For fully separable inputs $k=n$. Orthogonal product labels give $P_\rho(U)=\per(|C|^{\circ 2})$, where the square is entrywise. Such particles can be sampled independently even though computing this probability exactly inherits the lower bound. At the opposite extreme a state in $\bigwedge^n H$ has $T_\pi=\mathrm{sgn}(\pi)$ on its support, so $P_\rho(U)=|\det C|^2$ has polynomial-size circuits. This also explains both the role of entanglement and the scope of the resource converse.

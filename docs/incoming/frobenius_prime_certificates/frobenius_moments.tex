@@ -1,0 +1,415 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Polynomial-scale prime certificates for Frobenius identities},pdfauthor={Research note},pdfsubject={Exact conditional moments and arithmetic equivalence}}
+\usepackage{enumitem}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Norm}{\operatorname{N}}
+\newcommand{\Cost}{\mathcal L}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Gm}{\mathcal G}
+\title{\textbf{Polynomial-scale prime certificates for Frobenius identities}\\[5pt]\large Exact conditional moments, arithmetic equivalence, and Galois-group tests after the totally real/CM extended Riemann hypothesis}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently announced extended Riemann hypothesis for totally real and CM fields and their norm-composed Dirichlet twists, we prove an explicit polynomial-scale prime sampling theorem. For finitely many monic squarefree integer polynomials whose irreducible factor fields are totally real or CM, the exact moments of bounded weighted degree in the numbers of roots over $\F_{p^j}$, conditional on any reduced rational residue class, can be recovered by rounding smoothed prime sums. The bound involves the defining polynomial degrees, logarithmic discriminants and the modulus, but not the degree or discriminant of a normal closure. The key construction expresses the traces of Frobenius powers integrally in permutation characters on multisets; conditional averages of permutation characters on a Galois coset are integers. We obtain a prime-only exact algorithm for the space of all bounded-degree identities, polynomial bounds for actual counterexample primes to integer identities, a polynomial-scale criterion for arithmetic equivalence, and a sixth-moment test for symmetric or alternating Galois groups. We give an explicit analytic constant and a finite computational test suite. These are deductions from the specified research inputs, not a new proof of ERH. Priority for the general formulation is not established.
+\end{abstract}
+
+\section{Statement and consequences at a glance}
+
+For a monic squarefree $f\in\Z[T]$ and a prime $p\nmid\disc f$, write
+\[
+ b_j(f,p)=\#\{z\in\F_{p^j}: f(z)=0\}.
+\]
+Equivalently, if the factor degrees of $f\bmod p$ are $e_1,\ldots,e_u$, then $b_j(f,p)=\sum_{e_l\mid j} e_l$. These are traces of the $j$th power of Frobenius on the root set. Our main theorem applies to polynomial expressions in these quantities, even across different polynomials and different extension degrees.
+
+The underlying problem is that a direct effective Chebotarev calculation usually introduces a splitting field of degree as large as $d!$, or even a product of factorials for a family of polynomials. A low-degree statistic does not require that field analytically: it can be evaluated through zeta functions and twists on fields attached to small permutation sets. We use the following strengthening of the moment method: the main terms in a fixed cyclotomic coset are \emph{integers after normalization}, so an error strictly below $1/2$ yields exact information, not just asymptotic equidistribution.
+
+\subsection*{Research inputs and status}
+The principal input is the AxiomMath repository \cite{axiom}, specifically the two theorems \texttt{LiteratureERH.}\allowbreak\texttt{totallyReal\_normTwist} and \texttt{LiteratureERH.}\allowbreak\texttt{cm\_normTwist} in \texttt{main.lean}. They assert nonvanishing in $\Re s>1/2$ of the pole-removed finite Hecke $L$-function associated with a norm-composed Dirichlet character, for every totally real or CM field, respectively. In accordance with the problem, we assume these results and their stated mathematical interpretation. Their Lean dependency boundary consists of three named literature axioms (averaged Colmez, Brumer--Stark and its dyadic integral variant) in \texttt{external.lean}, in addition to the usual Lean axioms. We do not independently verify these inputs or their formalization here.
+
+We also use, as an optional implementation of the local factor-degree computation, OpenAI's deterministic polynomial-time prime-field factorization theorem (family 142 in \cite{openai}). In fact, elementary polynomial gcd and modular powering suffice for the fixed-degree statistics, so the main mathematical result does not rely on family 142. The Anthropic collection \cite{anthropic} was surveyed; its listed zeta-density, complexity, and lattice theorems are not needed for this argument. This avoids inserting unrelated hypotheses just to cite all three repositories.
+
+\section{Definitions and main theorem}
+
+Let $f_1,\ldots,f_m\in\Z[T]$ be monic squarefree polynomials of degrees $d_i\ge1$, with $d=\max_i d_i$. Assume every field obtained from an irreducible factor of any $f_i$ is totally real or CM. This is a promise on the inputs; it permits reducible polynomials and mixtures of totally real and CM factors. Put
+\[
+ B=2\prod_{i=1}^m |\disc f_i|,\qquad
+ H_k=1+\log q+(k+1)\log B,
+\]
+where $q\ge1$ and all logarithms are natural. Let $M$ be the compositum of their splitting fields with $\Q(\zeta_q)$, let $G=\Gal(M/\Q)$, and let $\pi:G\to (\Z/q\Z)^\times$ be the restriction map, with kernel $N$. Write $X_i$ for the root set of $f_i$ in $M$. For $g\in G$, define $b_{ij}(g)=|\Fix_{X_i}(g^j)|$. For $p\nmid Bq$ the arithmetic Frobenius $g_p$ is defined up to conjugacy, and $b_{ij}(g_p)=b_j(f_i,p)$. For a reduced residue class $a\bmod q$ define
+\[
+ \mu_a(P)=\frac{1}{|N|}\sum_{g\in\pi^{-1}(a)}P\bigl((b_{ij}(g))_{i,j}\bigr).
+\]
+For $q=1$ use the trivial group, $\varphi(1)=1$ and its unique residue class.
+
+Give the indeterminate $z_{ij}$ weight $j$. For $P=\sum_\alpha c_\alpha z^\alpha$ of weighted degree at most $k$, define
+\begin{equation}\label{eq:cost}
+ \Cost(P)=\sum_\alpha |c_\alpha|\prod_{i,j}\bigl((2^j-1)d_i^j\bigr)^{\alpha_{ij}}.
+\end{equation}
+The constant monomial has cost 1. This is a submultiplicative norm; a monomial of weighted degree $k$ or less costs at most $(2d)^k$. Take the fixed smooth weight
+\begin{equation}\label{eq:w}
+ w(u)=\begin{cases}630(u-1)^4(2-u)^4,&1\le u\le2,\\0,&\text{otherwise} .\end{cases}
+\end{equation}
+Thus $0\le w<3$ and $\int_1^2 w(u)\,du=1$. Define the observed prime sum
+\begin{equation}\label{eq:obs}
+ T_a(P;x)=\sum_{\substack{p\text{ prime},\ p\equiv a\ (q)\\p\nmid Bq}} P\bigl((b_j(f_i,p))_{i,j}\bigr)\log p\,w(p/x).
+\end{equation}
+Only primes in $(x,2x)$ contribute.
+
+\begin{theorem}[Conditional moment transfer]\label{thm:main}
+Under the ERH input above, for every integer-coefficient $P$ of weighted degree at most $k$, every $x\ge2$, and every reduced $a\bmod q$,
+\begin{equation}\label{eq:main}
+ \boxed{\quad\mu_a(P)\in\Z,\qquad
+ \left|T_a(P;x)-\frac{x}{\varphi(q)}\mu_a(P)\right|
+ \le 22000\sqrt{x}\,H_k\,\Cost(P).\quad}
+\end{equation}
+The error estimate holds also for real or complex coefficients, but the integrality assertion then need not hold. No analytic estimate in terms of the degree or discriminant of the full splitting field $M$ is needed, and no Artin holomorphy hypothesis is required.
+\end{theorem}
+
+\begin{corollary}[Actual counterexample primes]\label{cor:witness}
+Let $P\in\Z[z_{ij}]$ have weighted degree at most $r$. If $P((b_{ij}(g)))$ is nonzero for at least one $g\in\pi^{-1}(a)$, then for every
+\begin{equation}\label{eq:witness}
+ x\ge\max\left\{2,\bigl(44000\,\varphi(q)H_{2r}\Cost(P)^2\bigr)^2\right\}
+\end{equation}
+there is a prime $x<p<2x$, $p\equiv a\pmod q$, $p\nmid Bq$, at which $P$ is nonzero. In fact at least
+\[
+ \frac{x}{6\varphi(q)\Cost(P)^2\log(2x)}
+\]
+such primes occur in that interval.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} to $P^2$. Its conditional mean is a positive integer, hence at least 1, and $\Cost(P^2)\le\Cost(P)^2$. At the stated scale the sum is at least $x/(2\varphi(q))$. Every summand is nonnegative and is at most $3\Cost(P)^2\log(2x)$, using $|b_{ij}|\le d_i$. Division gives both claims.
+\end{proof}
+
+The bound is polynomial in the maximum degree, $\log B$ and $q$ for fixed weighted degree and coefficient size measured by absolute values. It is not a bound polynomial in the \emph{bit length} of arbitrarily large coefficients or of an arbitrary binary modulus. A separate exact algorithm in Section~\ref{sec:gram} handles arbitrary rational coefficient sizes without such a dependence.
+
+\section{The analytic estimate, with an explicit constant}\label{sec:analytic}
+
+We supply the smoothed estimate rather than merely citing a conditional Chebotarev theorem. This also records the degree and conductor dependence needed for the polynomial bound. We use classical Hecke theory (Euler product, analytic continuation, order-one completed function, functional equation and conductor), together with the repository's nonvanishing input. See, e.g., Lagarias--Odlyzko \cite{LO} for the classical analytic framework.
+
+\begin{lemma}[Primitive smoothed prime-power sum]\label{lem:smooth}
+Let $F$ have degree $n\ge1$, let $\psi$ be a primitive finite-order Hecke character of conductor $\mathfrak f$, and put $A=|D_F|\Norm\mathfrak f\ge1$. Let $\delta=1$ for the trivial character and 0 otherwise. Assume the nontrivial zeros of $L(s,\psi)$ are all on the critical line. For $x\ge2$,
+\[
+ \left|\sum_{\mathfrak p,\,l\ge1}\psi(\mathfrak p)^l\log\Norm\mathfrak p\,
+ w((\Norm\mathfrak p)^l/x)-\delta x\right|
+ \le 20000\sqrt{x}\,(\log A+n).
+\]
+At conductor primes use the standard zero Euler coefficient.
+\end{lemma}
+\begin{proof}
+Let $W(s)=\int_1^2 w(u)u^{s-1}\,du$. It is entire, $W(1)=1$, and is $O_\sigma((1+|t|)^{-4})$ on any fixed vertical line $s=\sigma+it$ by four integrations by parts in $y=\log u$ (the first three derivatives vanish at both endpoints). More precisely,
+\begin{equation}\label{eq:Wbound}
+ |W(1/2+it)|\le\frac{2400}{1+t^2}.
+\end{equation}
+Indeed $|W(1/2+it)|\le1$. For $g(y)=e^{y/2}w(e^y)$, integration by parts twice bounds the transform by $\int|g''|/t^2$. The beta integrals of the polynomial weight give $\int_1^2|w'|<5$ (unimodality) and $\int_1^2|w''|\le288$ (differentiate $630v^4(1-v)^4$, use the triangle inequality, and integrate the three terms). Thus
+\[
+ \int_0^{\log2}|g''(y)|\,dy
+ \le4\cdot288+4\cdot5+\tfrac14<1200.
+\]
+Combining the two bounds proves \eqref{eq:Wbound}.
+
+Write $\Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2)$, with $\Gamma_{\R}$ denoting the real gamma factor, and
+\[
+ \Xi(s)=(s(s-1))^\delta A^{s/2}
+ \prod_{j=1}^n\Gamma_{\R}(s+\kappa_j)L(s,\psi),\qquad \kappa_j\in\{0,1\}.
+\]
+Here a complex place contributes a pair of real gamma factors, and a real place contributes one according to its sign. Up to a constant factor this is the standard entire order-one function. It is nonzero at 0 and 1, and satisfies $\Xi(s)=\epsilon\overline{\Xi(1-\bar s)}$ for $|\epsilon|=1$. By the assumed zero statement and this symmetry, all its zeros are $\rho=1/2+i\gamma$. With multiplicities, Hadamard factorization gives
+\[
+ \frac{\Xi'}{\Xi}(s)=b+\sum_\rho\left(\frac{1}{s-\rho}+\frac1\rho\right).
+\]
+Since $\Re(\Xi'/\Xi)(s)=0$ on the critical line away from zeros, taking real parts shows that $\Re b+\sum_\rho\Re(1/\rho)=0$. The latter real-part series is absolutely convergent by order one. Taking real parts at 2 therefore gives
+\[
+ \sum_\rho\frac{3/2}{(3/2)^2+\gamma^2}
+ =\Re\frac{\Xi'}{\Xi}(2)
+ \le\tfrac12\log A+\tfrac92 n.
+\]
+For the inequality, use the bounds $\delta(1/2+1)\le(3/2)n$ and $\Gamma_{\R}'/\Gamma_{\R}(2+\kappa)\le1$, together with\[|L'/L(2,\psi)|\le n\sum_{m\ge2}\log(m)/m^2\le2n.\] The Euler bound follows by grouping prime-ideal powers of norm $p^h$, whose total log weight is at most $n\log p$. The gamma bound follows at the two arguments from the digamma values at 1 and $3/2$. The numerical series estimate follows by integral comparison from 2. Consequently
+\begin{equation}\label{eq:zero}
+ \sum_\rho\frac{1}{1+\gamma^2}\le8(\log A+n).
+\end{equation}
+
+For completeness, Mellin inversion and the Hadamard product yield the exact formula
+\begin{align}\label{eq:EF}
+ \sum_{\mathfrak p,l}\psi(\mathfrak p)^l\log\Norm\mathfrak p\,
+ w((\Norm\mathfrak p)^l/x)
+ &=\delta\{xW(1)+W(0)\}-\sum_\rho x^\rho W(\rho)\notag\\
+ &\quad-\sum_{j=1}^n\sum_{h\ge0}x^{-\kappa_j-2h}W(-\kappa_j-2h).
+\end{align}
+To justify the formula without a contour-limit ambiguity, integrate $-L'/L(s)$ against $x^s W(s)$ on $\Re s=2$. Constants contribute $w(1/x)=0$. For $\Re z<2$,
+\[
+ \frac1{2\pi i}\int_{(2)}\frac{x^sW(s)}{s-z}\,ds
+ =\int_1^\infty v^{z-1}w(v/x)\,dv=x^zW(z).
+\]
+The first equality uses $1/(s-z)=\int_1^\infty v^{z-s-1}\,dv$ and absolute integrability; the second uses $x\ge2$ and the support. Expand the gamma logarithmic derivative as a constant plus
+\[
+ \sum_{h\ge0}\left(\frac1{2(h+1)}-\frac1{s+\kappa+2h}\right),
+\]
+and use the preceding identity termwise. Absolute integration of this sum follows by splitting $h\le2+|t|$ and its complement, giving $O(1+\log(2+|t|))$ on $s=2+it$. For the Hadamard terms, $|s/(\rho(s-\rho))|\le4(1+|t|)^2/(1+\gamma^2)$: use $|\rho|\ge\tfrac12\sqrt{1+\gamma^2}$ and $\sqrt{1+\gamma^2}\le(1+|t|)\sqrt{1+(t-\gamma)^2}$. Equation~\eqref{eq:zero} and the fourth-power decay of $W$ justify absolute integration and exchange. Thus the pole, zero, and gamma terms give \eqref{eq:EF} with no residual terms.
+
+By \eqref{eq:Wbound} and \eqref{eq:zero} the zero sum is bounded by $19200\sqrt{x}(\log A+n)$. For real $z\le0$, $|W(z)|\le1$, so the last term is at most $n/(1-x^{-2})\le4n/3$ and $\delta |W(0)|\le1$. The displayed constant 20000 is more than sufficient.
+\end{proof}
+
+\begin{lemma}[Norm twists and rational degree-one primes]\label{lem:prime}
+Let $F$ be totally real or CM, $n=[F:\Q]$, $a_F(p)$ the number of prime ideals of norm $p$, and $\chi$ any Dirichlet character modulo $q$. Let $\delta_{F,\chi}$ be 1 if the primitive Hecke character inducing $\chi\circ\Norm_{F/\Q}$ is trivial, and 0 otherwise. For any integer $B\ge2$ and $x\ge2$,
+\begin{align}\label{eq:normestimate}
+ &\left|\sum_{p\nmid Bq}a_F(p)\chi(p)\log p\,w(p/x)-\delta_{F,\chi}x\right|\notag\\
+ &\hspace{2cm}\le 22000\sqrt{x}\bigl(\log |D_F|+n(1+\log q+\log B)\bigr).
+\end{align}
+\end{lemma}
+\begin{proof}
+The norm character has finite conductor dividing $q\mathcal O_F$: for a totally positive generator congruent to 1 modulo $q\mathcal O_F$, its norm is positive and congruent to 1 modulo $q$, as can be seen on the determinant of the multiplication map. The narrow ray class modulus $q\mathcal O_F$ with real places included is sufficient. The primitive inducing character thus has $\log A\le\log|D_F|+n\log q$. The input from \cite{axiom}, applied to $\chi$ and $\bar\chi$, and the usual functional equation give the critical-line hypothesis of Lemma~\ref{lem:smooth} for this primitive character. Passing between primitive and imprimitive Euler products only changes factors over primes dividing $q$; their zeros cannot obstruct nonvanishing in $\Re s>1/2$ (finite omitted Euler factors have zeros on $\Re s=0$). In particular the input applies also when the norm character, but not the Dirichlet character, is principal.
+
+Remove prime powers whose rational norm is $p^h$ with $h\ge2$. The total log weight before smoothing, for any fixed $p^h$, is at most $n\log p$: sum the residue degrees over prime ideals above $p$ with residue degree dividing $h$. Using $w<3$, the absolute error from these powers is bounded by
+\[
+ 3n\sum_{h\ge2}\sum_{p\le(2x)^{1/h}}\log p\le120n\sqrt{x}.
+\]
+For the last inequality, $\theta(y)\le4y$ follows from the central binomial coefficient on successive dyadic intervals. Also, for $y\ge4$, $\sum_{h=2}^{\lfloor\log_2y\rfloor} y^{1/h}\le \sqrt y+(\log_2 y)y^{1/3}\le7\sqrt y$, since $\max_{y\ge1}(\log y)y^{-1/6}=6/e$; put $y=2x$. Remove the remaining degree-one primes dividing $Bq$ at cost at most $3n\log(Bq)$. On all remaining terms the primitive character value is $\chi(p)$. Combining these costs with Lemma~\ref{lem:smooth} gives the sharper intermediate estimate
+\begin{equation}\label{eq:sharpprime}
+ \sqrt{x}\bigl(20000\log|D_F|+(20120+20000\log q)n\bigr)+3n\log(Bq),
+\end{equation}
+which is bounded by the right side of \eqref{eq:normestimate}.
+\end{proof}
+
+\section{Small permutation sets and discriminants}\label{sec:sets}
+
+\begin{lemma}[Closure of the field class]\label{lem:closure}
+Every subfield of the common splitting field $M$ in Section 2 is totally real or CM.
+\end{lemma}
+\begin{proof}
+For a totally real field $F$ all its complex embeddings are fixed by complex conjugation $c$. For a CM field $F$ with its canonical involution $j$, every embedding $\tau:F\hookrightarrow\C$ satisfies $c\tau=\tau j$: the maximal real subfield is mapped into $\R$, and conjugation is the nontrivial automorphism of the embedded quadratic totally imaginary extension. The splitting fields are generated by these embedded fields; the cyclotomic field is itself totally real or CM. On each generator, $c$ commutes with every automorphism of $M$ because $\sigma c\tau=\sigma\tau j=c\sigma\tau$. Hence $c\in Z(G)$ (the identity is allowed). For a subfield $F=M^J$, centrality implies $c(F)=F$. If $c|_F=1$, every embedding extends to $M$ and is real on $F$. Otherwise its fixed field is totally real and of index 2, and no embedding of $F$ is real, again by centrality. This is precisely the CM condition.
+\end{proof}
+
+For a vector of nonnegative integers $\ell=(\ell_1,\ldots,\ell_m)$, let $k=\sum\ell_i$, $D=\prod_i d_i^{\ell_i}$, and consider the ordered Cartesian product $X=\prod_i X_i^{\ell_i}$ (empty product a point). By a subquotient $Y$ of $X$ we mean a quotient of a $G$-invariant subset of $X$ by a $G$-invariant equivalence relation. Each orbit of $Y$ is $G/J_t$ for a subgroup $J_t\le G$, and $F_t=M^{J_t}$ is its stabilizer field. All such fields are covered by Lemma~\ref{lem:closure}.
+
+\begin{lemma}[Discriminant budget]\label{lem:disc}
+For every such $Y$,
+\[
+ \sum_t [F_t:\Q]=|Y|\le D,\qquad
+ \sum_t\log|D_{F_t}|\le D\sum_i\frac{\ell_i}{d_i}\log|\disc f_i|
+ \le Dk\log B.
+\]
+\end{lemma}
+\begin{proof}
+The finite \`etale algebra $E=\bigotimes_i(\Q[T]/(f_i))^{\otimes\ell_i}$ has as its geometric points $X$. Its field factors are the stabilizer fields of the orbits of $X$. Its integral tensor order $\mathcal A=\bigotimes_i(\Z[T]/(f_i))^{\otimes\ell_i}$ is free of rank $D$; the trace pairing is the tensor product of trace pairings. Since $\det(U\otimes V)=\det(U)^{\dim V}\det(V)^{\dim U}$, its absolute discriminant is
+\[
+ |\disc \mathcal A|=\prod_i |\disc f_i|^{D\ell_i/d_i},
+\]
+with indices $\ell_i=0$ omitted. The maximal product order contains $\mathcal A$ with finite index and discriminant dividing this integer. For each orbit of $Y$, choose an orbit of the invariant subset mapping onto it; the chosen orbits are distinct. Its stabilizer field contains $F_t$, since stabilizers of a lift are contained in those of the image. The relative discriminant formula implies $\log|D_{F_t}|$ is at most the logarithmic discriminant of the chosen field. Summing and comparing to the order proves the claim, including the empty product $\Q$.
+\end{proof}
+
+All primes not dividing $Bq$ are unramified in $M$: the root algebras of the $f_i$ are finite \`etale at primes not dividing their discriminants, so the roots lie in unramified extensions locally; the cyclotomic extension is unramified off $q$. Composita of unramified local extensions are unramified. The fixed points of $g_p$ on the transitive set $G/J_t$ count the residue-degree-one primes of $F_t$ above $p$, by the standard Frobenius cycle description of splitting. Thus
+\[
+ |\Fix_Y(g_p)|=\sum_t a_{F_t}(p).
+\]
+
+\begin{lemma}[Cyclotomic coset integrality]\label{lem:coset}
+For any finite $G$-set $Y$, the mean of $|\Fix_Y(g)|$ over the coset $\pi^{-1}(a)$ is the number of $N$-orbits on $Y$ fixed setwise by any chosen $g_a\in\pi^{-1}(a)$. In particular it is a nonnegative integer.
+\end{lemma}
+\begin{proof}
+On the permutation module $\C[Y]$, the averaging idempotent $e_N=|N|^{-1}\sum_{h\in N}h$ projects onto the $N$-invariants. Since $N$ is normal, $g_a$ commutes with the idempotent. The coset mean is $\operatorname{tr}(g_a e_N)$, equal to the trace on $\C[Y]^N$. The sums of basis vectors over individual $N$-orbits form a basis of this invariant subspace, and $g_a$ permutes that basis. Its trace is the asserted integer.
+\end{proof}
+
+\begin{proposition}[Prime sum for a permutation subquotient]\label{prop:set}
+Let $\mu_a(Y)$ be the coset mean of its fixed-point character. For the subquotient $Y$ of an ordered product above,
+\[
+ \left|\sum_{\substack{p\equiv a\ (q)\\p\nmid Bq}}|\Fix_Y(g_p)|\log p\,w(p/x)
+       -\frac{x}{\varphi(q)}\mu_a(Y)\right|\le22000\sqrt{x}D H_k .
+\]
+\end{proposition}
+\begin{proof}
+For an orbit $G/J$ and stabilizer field $F=M^J$, the pole indicator in Lemma~\ref{lem:prime} is
+\[
+ \delta_{F,\chi}=\frac1{|J|}\sum_{h\in J}\chi(\pi(h)).
+\]
+Indeed, the restriction of $J$ to $\Q(\zeta_q)$ is the group of $F(\zeta_q)/F$. The Frobenius of an unramified prime ideal $\mathfrak p$ acts on roots of unity by raising to $\Norm\mathfrak p$, so the associated norm character is principal if the restriction of $\chi$ is trivial. Conversely, classical qualitative Chebotarev in $F(\zeta_q)/F$ implies that a principal character is trivial on every such group element. Thus the right side (a character average on a finite group) is exactly the pole indicator, not the indicator that $\chi$ itself is trivial.
+
+Double-counting the elements fixing each coset of $J$ gives
+\[
+ \frac1{|G|}\sum_{g\in G}\chi(\pi(g))|\Fix_{G/J}(g)|
+ =\frac1{|J|}\sum_{h\in J}\chi(\pi(h)).
+\]
+Apply the Dirichlet-character identity
+$\mathbf1_{p\equiv a\ (q)}=\varphi(q)^{-1}\sum_\chi\overline{\chi(a)}\chi(p)$ for $p\nmid q$ to Lemma~\ref{lem:prime}, and sum over the orbit fields. By the last double count the aggregate main term is exactly $x\mu_a(Y)/\varphi(q)$, even when a nonprincipal Dirichlet character becomes principal on $F$. The $\varphi(q)$ errors average without enlarging their common bound. In fact, using the sharper intermediate estimate \eqref{eq:sharpprime} and Lemma~\ref{lem:disc}, their sum is at most
+\begin{equation}\label{eq:sharpset}
+ D\sqrt{x}\left(20000\sum_i\frac{\ell_i}{d_i}\log|\disc f_i|
+ +20120+20000\log q\right)+3D\log(Bq).
+\end{equation}
+This is at most $22000\sqrt{x}D H_k$, as required.
+\end{proof}
+
+\section{The integral multiset construction and proof of the theorem}
+
+The new ingredient beyond ordinary fixed-point moments is that traces of powers $g^j$ admit an \emph{integral} expression in permutation characters of bounded product degree. In particular we never need general Artin $L$-functions or a rational denominator in the moment rounding.
+
+\begin{lemma}[Newton recursion on multisets]\label{lem:newton}
+For any finite permutation set $X$, let $h_j(g)=|\Fix_{\Sym^j X}(g)|$ count the invariant multisets of size $j$ ($h_0=1$), and $b_j(g)=|\Fix_X(g^j)|$. Then
+\begin{equation}\label{eq:newton}
+ b_j=j h_j-\sum_{v=1}^{j-1} b_v h_{j-v}\qquad(j\ge1).
+\end{equation}
+The right side expresses $b_j$ as an integer linear combination of fixed-point characters of products of multiset sets, each a quotient of $X^j$. The sum of the absolute coefficients in this expression, allowing repetitions, is at most $2^j-1$.
+\end{lemma}
+\begin{proof}
+If $c_e(g)$ is the number of cycles of length $e$ in $g$ on $X$, an invariant multiset has a constant multiplicity on each cycle. Its size generating series is therefore
+\[
+ H(t)=\sum_{j\ge0}h_j(g)t^j=\prod_{e\ge1}(1-t^e)^{-c_e(g)}.
+\]
+Taking the formal logarithmic derivative gives $tH'(t)/H(t)=\sum_{j\ge1}(\sum_{e\mid j}e c_e(g))t^j=\sum_{j\ge1}b_j(g)t^j$. Comparing coefficients of $t^j$ proves \eqref{eq:newton}. The set $\Sym^u X$ is the quotient of $X^u$ by permutation of positions. Multiplication of fixed-point characters corresponds to Cartesian product of sets. Inductively every term of $b_v h_{j-v}$ therefore comes from a quotient of $X^j$. The coefficient budget satisfies $C_1=1$ and $C_j=j+\sum_{v<j} C_v=2^j-1$ by induction. Cancellation can only reduce the budget.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:newton} to each $X_i$. A monomial $z^\alpha$ evaluated on the $b_{ij}$ is an integer linear combination of fixed-point characters of products of multisets, all quotients of $\prod_i X_i^{\ell_i}$ with $\ell_i=\sum_j j\alpha_{ij}$. The number of signed terms counted with multiplicity is at most $\prod_{i,j}(2^j-1)^{\alpha_{ij}}$ and the corresponding ordered set has size $D=\prod_i d_i^{\ell_i}$. The sum of their ordered-set costs is bounded by the monomial contribution in \eqref{eq:cost}. Sum over the monomials of $P$ with absolute coefficients. Lemma~\ref{lem:coset} yields the integrality of the exact conditional mean. Applying Proposition~\ref{prop:set} to every term and using $H_{\sum\ell_i}\le H_k$ proves \eqref{eq:main}. All uses of ERH were for the stabilizer fields from Lemma~\ref{lem:closure} and norm twists on those fields.
+\end{proof}
+
+\section{Exact prime-only recovery of polynomial identities}\label{sec:gram}
+
+For a nonnegative integer $r$ let $\mathcal M_r$ be the monomials in the variables $z_{ij}$ ($1\le i\le m$, $1\le j\le r$) of weighted degree at most $r$, including 1. Denote their evaluations by $M_u(g)$. Form the integer symmetric Gram matrix
+\begin{equation}\label{eq:gram}
+ \Gm_{uv}=\mu_a(M_u M_v).
+\end{equation}
+
+\begin{theorem}[Exact identity algorithm]\label{thm:gram}
+Under the input ERH, the whole matrix \eqref{eq:gram}, and hence the space of all real polynomial identities of weighted degree at most $r$ on $\pi^{-1}(a)$, can be recovered from factor-degree data at primes in a single interval $(x,2x)$ and the residue class $a$, where one may take
+\begin{equation}\label{eq:cutoff}
+ x=\max\{2,(88000\,\varphi(q) H^*_{2r}(2d)^{2r})^2\},\qquad
+ H_k^*=1+\lceil\log_2 q\rceil+(k+1)\lceil\log_2 B\rceil.
+\end{equation}
+For each fixed $r$ the computation is deterministic and polynomial in the dense input bit lengths and the numerical value of $q$. It requires no construction of the splitting field, its Galois group, or the tensor resolvents. For $q=1$ it is a deterministic polynomial-time algorithm in the ordinary bit model, on the stated field-class promise.
+\end{theorem}
+\begin{proof}
+Each $M_u M_v$ has weighted degree at most $2r$ and cost at most $(2d)^{2r}$. Apply Theorem~\ref{thm:main}; since $H^*_{2r}\ge H_{2r}$ and $x$ satisfies \eqref{eq:cutoff},
+\[
+ \left|\frac{\varphi(q)}x T_a(M_uM_v;x)-\Gm_{uv}\right|\le\frac14.
+\]
+Compute each normalized sum with additional numerical error at most $1/8$, then round to the nearest integer, which is uniquely determined. The matrix is positive semidefinite because for any real coefficient vector $c$,
+\[
+ c^\mathsf{T}\Gm c=\frac1{|N|}\sum_{g\in\pi^{-1}(a)}\left(\sum_u c_u M_u(g)\right)^2.
+\]
+Thus $\ker\Gm$ is precisely the identity space. Exact rational row reduction gives a rational basis whose real span is the full real kernel, and tests any rational coefficient vector, regardless of coefficient magnitudes. It also computes the dimension of the space of independent restrictions of the monomials.
+
+For the bit complexity: discriminants are integer resultants, computable with polynomial bit complexity, and their bit lengths are polynomial in the dense polynomial encodings by the determinant bound for Sylvester matrices. There are at most $\binom{mr+r}{r}$ monomials for fixed $r$. The cutoff \eqref{eq:cutoff} is polynomial in $d,\log B,q$ at fixed $r$. Enumerate primes up to $2x$ by an integer sieve (or trial division). For good primes, compute
+\[
+ b_j(f_i,p)=\deg\gcd(f_i\bmod p, T^{p^j}-T)
+\]
+using modular powering and polynomial Euclidean gcd; since $T^{p^j}-T$ is separable and contains exactly the elements of $\F_{p^j}$ as roots, the degree equals the desired count. Its complexity is polynomial in $d_i$, $j$, $\log p$ and the coefficient bit lengths. Alternatively, the OpenAI family 142 algorithm \cite{openai} computes all factor degrees deterministically in time polynomial in $(d_i+1)\log p$; then sum the degrees dividing $j$.
+
+The weight $w(p/x)$ is rational with denominator dividing $x^8$. The logarithms may be enclosed by rationals to precision $\epsilon=1/(100\varphi(q)(2d)^{2r})$ or better. Indeed there are at most $2x$ terms, each monomial product is bounded by $(2d)^{2r}$ and each weight by 3, so the normalized sum error from this choice is at most $6/100<1/8$. Rational log approximation in polynomial bit time follows by reducing $p=2^h u$, $1\le u<2$, and using
+\[
+ \log u=2\sum_{k\ge0}\frac{1}{2k+1}\left(\frac{u-1}{u+1}\right)^{2k+1}.
+\]
+The ratio is at most $1/3$; the omitted tail is bounded by a geometric series. The same expansion at $u=2$ computes $\log2$. Precision for the two pieces is chosen so their weighted errors sum to $\epsilon$. Exact rational weights share the denominator $x^8$; fixed-point dyadic log approximations can share a common denominator as well. Hence all arithmetic including the integer Gram matrix and rational kernel calculation uses polynomial bit lengths. This proves the claimed algorithmic complexity.
+\end{proof}
+
+\begin{remark}[What is not claimed]
+The rounded Gram matrix, not the raw finite-sample Gram matrix, has the proven exact kernel. It is not asserted that the finite sample itself contains a counterexample to every nonzero real linear combination simultaneously. The actual counterexample bound in Corollary~\ref{cor:witness} depends on the absolute coefficient size. Also the cutoff in Theorem~\ref{thm:gram} is large: this is a polynomial-time existence result, not a practical high-degree algorithm. For binary $q$ of unrestricted size the numeric-$q$ dependence is not polynomial in $\log q$.
+\end{remark}
+
+\section{Arithmetic applications}
+
+\subsection{Small prime certificates for arithmetic equivalence}
+\begin{corollary}\label{cor:arith}
+Let $K=\Q[T]/(f)$ and $L=\Q[T]/(h)$ for monic irreducible polynomials as above, of degrees $n,m$, and put $B=2|\disc f\,\disc h|$. If $\zeta_K\ne\zeta_L$, then in every dyadic interval $(x,2x)$ with
+\[
+ x\ge\max\{2,(88000(n+m)(n+m+\log B))^2\}
+\]
+there is a prime $p\nmid B$ for which $f$ and $h$ have different numbers of roots modulo $p$. In particular a least such prime is $O((n+m)^2(n+m+\log B)^2)$ with an absolute, explicit implied constant. If the prime tests agree throughout one such interval, the two zeta functions are equal. The statement applies also to arithmetic equivalence of finite products of such fields, interpreting their zeta functions as products.
+\end{corollary}
+\begin{proof}
+Take $q=1$ and $P=z_{11}-z_{21}$, with $\Cost(P)=n+m$. Equality of the two root permutation characters on all of $G$ is equivalent to isomorphism of the complex permutation representations. By Artin formalism their $L$-functions are the Dedekind zeta functions, including the ramified Euler factors, so equality of characters implies equality of zeta functions. Conversely equality of zeta functions gives equality of the degree-one prime coefficients at every unramified prime (compare the Dirichlet coefficients at $p$ or the local logarithmic derivatives). Qualitative Chebotarev then gives equality of characters on every conjugacy class. The same argument uses direct sums for products of fields. Thus non-equivalence gives a positive integer mean for $P^2$. For the sharper cutoff stated here use \eqref{eq:sharpset} directly on the three tuple-set terms of $P^2$: $X_1^2$, $X_1\times X_2$ (coefficient $-2$), and $X_2^2$. If $D_0=n+m$ and $L_0=\log B$, the total degree cost is $D_0^2$ and the discriminant cost is at most $2D_0 L_0$. The error is bounded by
+\[
+ \sqrt{x}(40000D_0 L_0+20120D_0^2)+3D_0^2L_0.
+\]
+At $\sqrt{x}\ge D_0$ this is at most $44000\sqrt{x}D_0(D_0+L_0)$, which is at most $x/2$ at the asserted cutoff. The nonnegative prime sum for $P^2$ is then strictly positive, so a counterexample prime exists. In using Artin formalism here we need only the standard permutation-representation identity, not Artin holomorphy.
+\end{proof}
+
+For comparison, the classical arithmetic-equivalence literature includes Perlis's characterization and Mantilla-Soler's effective tests \cite{perlis,mantilla}. In particular the GRH criterion in Theorem 5.7 of \cite{mantilla} uses the discriminant and degree of a common normal closure. The bound above instead depends polynomially on the input degrees and logarithmic discriminants even when normal closures differ, and is based on the now-assumed ERH for low-degree fields. This is a finite-prime criterion, not a claim that arithmetically equivalent fields are isomorphic.
+
+\subsection{All multiplicative relations among Dedekind zeta functions}
+\begin{corollary}[Simultaneous relation lattice]\label{cor:lattice}
+For a family of fields $K_i=\Q[T]/(f_i)$ satisfying the hypotheses (with irreducible $f_i$), the entire lattice
+\[
+ \mathcal R=\left\{u\in\Z^m:\prod_{i=1}^m\zeta_{K_i}(s)^{u_i}=1\text{ identically}\right\}
+\]
+is determined exactly by rational-prime root counts in one dyadic interval with $q=1$ and
+\[
+ x=\max\{2,(176000 d(d+\lceil\log_2 B\rceil))^2\}.
+\]
+It has a deterministically computable integer basis in polynomial bit time in the dense inputs. The prime sampling bound is independent of the sizes of the coefficients of a relation. No common normal closure need be constructed.
+\end{corollary}
+\begin{proof}
+Form the $m\times m$ Gram matrix $C_{ij}=\mu_1(z_{i1}z_{j1})$ with $q=1$ (the residue class is unique). For each product $X_i\times X_j$ the degree cost is at most $d^2$ and the discriminant cost in \eqref{eq:sharpset} is at most $2d\log B$. With $\sqrt{x}\ge d$ the error is at most $44000\sqrt{x}d(d+\log B)$. The stated cutoff gives normalized error at most $1/4$, and the same rational approximation and rounding recover $C$ exactly. Its integer kernel is the lattice of virtual permutation characters $\sum_i u_i|\Fix_{X_i}|$ that vanish identically. Artin formalism implies each such character relation gives the claimed zeta product. Conversely, on the half-plane of absolute convergence, take logarithmic derivatives of a zeta relation and compare the coefficients of rational primes in the resulting Dirichlet series. Qualitative Chebotarev then makes the character relation hold on every conjugacy class. Thus $\mathcal R=\ker(C)\cap\Z^m$, whose integer basis is computed by standard polynomial-bit-complexity integer kernel algorithms (e.g. Hermite normal form with transformation data). This also works for finite products of fields. Unlike a search for individual counterexample primes, rounding the matrix does not require a coefficient bound on $u$.
+\end{proof}
+
+\subsection{Testing transitivity and recognizing \texorpdfstring{$S_d$ and $A_d$}{S_d and A_d}}
+Let $f$ have degree $d$, with root set $X$ and Galois group $G_f\le S_d$. For $1\le t\le d$, let $Y$ be the ordered distinct $t$-tuples from $X$. The trace on this set is $(b_1)_t=b_1(b_1-1)\cdots(b_1-t+1)$. Its mean over $G_f$ is the integer number of orbits on distinct tuples.
+
+\begin{corollary}[Prime-only transitivity test]\label{cor:trans}
+For every fixed $t\le d$, the number of orbits on ordered distinct $t$-tuples, and hence whether $G_f$ is $t$-transitive, is determined exactly by prime root counts in $(x,2x)$, where
+\[
+ x=\max\{2,(88000 d^{t-1}(d+(t+1)\lceil\log_2 B\rceil))^2\},\qquad q=1.
+\]
+Here $B=2|\disc f|$. For $d\ge8$, the choice $t=6$ decides whether $G_f$ is $A_d$ or $S_d$ (as opposed to any other subgroup). In the affirmative case the square test on $\disc f$ distinguishes $A_d$ from $S_d$.
+\end{corollary}
+\begin{proof}
+The distinct-tuple set is a $G_f$-invariant subset of $X^t$. Apply \eqref{eq:sharpset} directly, so the degree budget is $d^t$, the discriminant cost is at most $t d^{t-1}\log B$, and the error for $\sqrt{x}\ge d$ is at most $22000\sqrt{x}d^{t-1}(d+(t+1)\log B)$. Round the normalized prime sum with the same error margins as in Theorem~\ref{thm:gram}. The orbit count is 1 exactly when the group is $t$-transitive. The classification of finite multiply transitive groups states that a finite 6-transitive permutation group is alternating or symmetric in its natural action \cite{cameron}; both $A_d$ and $S_d$ are 6-transitive for $d\ge8$. The usual Vandermonde sign character gives $G_f\subseteq A_d$ if and only if the discriminant of $f$ is a square in $\Q$ (equivalently an integer square for monic integral $f$). This proves the test. The finite-group classification is an additional classical input for this last consequence only.
+\end{proof}
+
+The scale $O(d^{10}(d+\log B)^2)$ for the sixth-moment test is polynomial, independent of $d!$. This is a new prime-only route to the test; one could also use unconditional factorization of fixed-degree resolvent algebras to test transitivity. No claim is made that recognizing $S_d$ or $A_d$ was previously unknown to be polynomial-time.
+
+\subsection{Prescribed residue classes and joint splitting constraints}
+The mean formula in Lemma~\ref{lem:coset} describes a finer statistic than ordinary Chebotarev density: each monomial mean on a cyclotomic coset is an integer even when the fraction of elements satisfying a nonlinear condition is a small rational number. For example, suppose $P$ encodes a proposed relation between the number of degree-one and degree-two factors of several polynomials, in the scaled variables $b_1$ and $b_2$. The theorem decides whether the relation holds for every good prime in an arbitrary reduced class, by qualitative Chebotarev, or produces a counterexample in every sufficiently large dyadic interval by Corollary~\ref{cor:witness}. This allows relations involving cycle lengths beyond fixed points, such as
+\[
+ b_2(f_1,p)-b_1(f_1,p)=b_2(f_2,p)-b_1(f_2,p),
+\]
+which compares twice the number of quadratic factors. More generally $j c_j=\sum_{h\mid j}\mu(j/h)b_h$ by M\"obius inversion, so polynomial identities in bounded-length factor counts can be scaled to integer-coefficient identities in the $b$ variables. The weight of $c_j$ is taken to be $j$; no estimate uniform in unbounded $r$ is claimed.
+
+An example illustrates the need to retain nonprincipal characters whose norm pullback is principal. Take $f_1=T^2-5$, $f_2=T^2-2$, $f_3=T^2+1$, and $q=8,a=3$. Their combined field with $\Q(\zeta_8)=\Q(\sqrt2,i)$ is multiquadratic of degree 8. In this residue class, both $\sqrt2$ and $i$ are negated, while the sign of $\sqrt5$ ranges freely. Thus $b_1(f_2)=b_1(f_3)=0$, $b_2(f_i)=2$ for all $i$, and $b_1(f_1)$ is 0 or 2 with equal probabilities. The means of $b_1(f_1)$ and its square are 1 and 2, respectively. The test suite evaluates these exact coset moments and compares them with actual prime sums. In the interval $(200000,400000)$ it finds 3974 eligible primes. Every entry of the 13-by-13 degree-two Gram matrix rounds correctly, and the largest absolute error, with rigorously enclosed logarithms, is less than $0.026$; its exact rank is 2. This example uses a much smaller scale than the sufficient theoretical cutoff and is not an analytic verification.
+
+\section{Verification, related work and research directions}
+
+The companion program \texttt{check\_moments.py} verifies the multiset recursion against direct permutation computations, tests coset integrality by explicit orbit enumeration, evaluates Gram matrices over finite groups, and checks the example of three quadratic polynomials using exact rational group expectations and a rational enclosure for prime logarithms. These are checks of the finite combinatorial identities and of an illustrative data set; they are not substitutes for the analytic proof. The full explicit cutoff is not run in the experiments. The new theorem is presented as a conventional mathematical proof, not as a Lean-certified formalization.
+
+The moment method itself has important predecessors: Weinberger's small root prime bound and the 2013 MathOverflow discussion \cite{MO,weinberger}, which explicitly uses first and second fixed-point moments to bound a derangement prime without factorial dependence, and classical arithmetic-equivalence results \cite{perlis,mantilla}. Thus we do not claim priority for tensor fixed-point moments or the general idea of avoiding the normal closure. Our contribution is the combination of (i) the recently available ERH input for every small orbit field and every norm twist, (ii) the integral multiset recursion for traces of powers, (iii) the coset integrality and uniform explicit dyadic bounds, and (iv) exact simultaneous Gram recovery and applications. We have not located this combined statement in the sources checked, but a comprehensive priority search or external referee review is still required. The proof does not settle a new named conjecture of comparable scope to ERH itself.
+
+\subsection*{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Can one lower the degree exponents in the sixth-moment and arithmetic-equivalence bounds by using other permutation subquotients, or achieve a useful explicit constant through an optimized smooth weight?
+\item Can one recover full splitting distributions, not just bounded-weight moment spaces, in polynomial time for interesting classes of groups with unbounded degree?
+\item Can the exact integral Gram argument be adapted to a general Chebotarev condition specified by a low-dimensional character of a nonabelian quotient, without relying on general Artin holomorphy?
+\item What hypotheses on mixed-signature fields suffice for the same estimates? The present proof genuinely uses the stability of the totally real/CM class under passage to orbit fields.
+\item Formalize the finite-set recursion, discriminant bound, and Gram identities in Lean, then connect them to a formal smoothed explicit formula for the norm-twist $L$-functions. The analytic estimates and imported literature assumptions remain the largest formalization obligations.
+\end{enumerate}
+
+\begin{thebibliography}{99}\footnotesize\raggedright
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository, accessed 30 November 2026. \url{https://github.com/AxiomMath/erh-totally-real}. In particular \href{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}{main.lean}, blob \texttt{1c51bd49311f6a23690c9d8a4d2de4bff6c333cc}, and \href{https://github.com/AxiomMath/erh-totally-real/blob/main/external.lean}{external.lean}, blob \texttt{e5800c95ac1c968f6a96b3c5ab20c037d90be35c}.
+\bibitem{openai} OpenAI, \emph{Mathematics manuscript collection}, repository, family 142, \emph{Deterministic Polynomial Factorization over Prime Fields}, 4 October 2026. \url{https://github.com/openai/math}. Catalogue blob \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}. \href{https://github.com/openai/math/tree/main/preprints/Deterministic-Polynomial-Factorization-over-Prime-Fields-October-4-2026}{Manuscript directory}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository overview, accessed 30 November 2026. \url{https://github.com/anthropics/formal-math}. README blob \texttt{3f0629d9ea71b866bfb52913c78a0309cddea0b1}.
+\bibitem{LO} J. C. Lagarias and A. M. Odlyzko, Effective versions of the Chebotarev density theorem, in \emph{Algebraic Number Fields: L-Functions and Galois Properties}, Academic Press, 1977, pp. 409--464. Classical analytic framework only; the explicit constants above are derived in the text.
+\bibitem{weinberger} P. J. Weinberger, Finding the number of factors of a polynomial, \emph{J. Algorithms} 5 (1984), 180--186.
+\bibitem{MO} Jo\"el (question), Lucia (answer), Least prime $p$ such that an irreducible polynomial of degree $n$ has no root modulo $p$?, MathOverflow, July--October 2013. \url{https://mathoverflow.net/questions/136148}.
+\bibitem{perlis} R. Perlis, On the equation $\zeta_K(s)=\zeta_{K'}(s)$, \emph{J. Number Theory} 9 (1977), 342--360.
+\bibitem{mantilla} G. Mantilla-Soler, Density questions on arithmetic equivalence, \emph{Proc. Amer. Math. Soc.} 151 (2023), 2783--2794. \url{https://doi.org/10.1090/proc/16171}; \url{https://arxiv.org/abs/2106.01166}.
+\bibitem{cameron} P. J. Cameron, \emph{Permutation Groups}, London Mathematical Society Student Texts 45, Cambridge University Press, 1999, Theorem 4.11 (classification of multiply transitive groups).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,83 @@
+\section{Unequal donor weights}
+\label{sec:extensions}
+
+\subsection{An exact composition law}
+
+Let $w=(w_1,\ldots,w_M)$ be a probability vector.  Independently at
+each of the $n\geq2$ sites, select donor $j$ with probability $w_j$.
+The resulting operation on $M$ independent copies induces the nonlinear
+map
+\[
+ \mathcal R_w(\rho)=
+ \sum_{a\in\{1,\ldots,M\}^{n}}
+ \left(\prod_{i=1}^{n}w_{a_i}\right)
+ \bigotimes_{\substack{1\leq j\leq M\\a^{-1}(j)\ne\varnothing}}
+ \rho_{a^{-1}(j)} .
+\]
+Tensor factors are returned to their original sites.  As throughout the
+paper, this formula is implemented by a linear quantum channel on the
+independent input copies; it is not asserted to be a channel on one copy.
+
+\begin{proposition}[Weighted donors]
+\label{prop:weighted-donors}
+Suppose every site has dimension at least two.  The exact worst-case
+total-correlation coefficient of $\mathcal R_w$ is
+\begin{equation}
+ \eta_n(w)=
+ \frac{n-\kappa_n(w)}{n-1},
+ \qquad
+ \kappa_n(w)=\sum_{j=1}^{M}\bigl[1-(1-w_j)^n\bigr].
+ \label{eq:weighted-coefficient}
+\end{equation}
+If $p$ and $q$ are probability vectors, then
+\begin{equation}
+ \mathcal R_p\circ\mathcal R_q=\mathcal R_{p\otimes q},
+ \qquad (p\otimes q)_{a,b}=p_aq_b.
+ \label{eq:donor-semigroup}
+\end{equation}
+For a fixed number $M$ of available donors, equal weights uniquely
+minimize \eqref{eq:weighted-coefficient}.
+\end{proposition}
+
+\begin{proof}
+Let $K_r$ be the number of distinct donor labels among $r$ independent
+draws from $w$.  Its expectation is $\kappa_r(w)$.  For a subset of $r$
+sites, the ratio in Theorem~\ref{thm:partition} is
+$(r-\mathbb E K_r)/(r-1)$.  After $k$ labels have been drawn, the
+probability that the next label has already appeared is
+\[
+ d_k=1-\sum_jw_j(1-w_j)^k.
+\]
+Consequently
+\[
+ \frac{r-\mathbb E K_r}{r-1}
+   =\frac{d_1+\cdots+d_{r-1}}{r-1}.
+\]
+The sequence $d_k$ is nondecreasing, so these averages are nondecreasing
+in $r$.  The maximizing subset is therefore the full set of sites.
+The sharpness clause of Theorem~\ref{thm:partition} gives
+\eqref{eq:weighted-coefficient}.
+
+For composition, first prepare independent intermediate copies using
+$\mathcal R_q$, then apply the donor selection for $\mathcal R_p$.
+At each site the ancestral label is a pair $(a,b)$ with probability
+$p_aq_b$.  These pairs are independent between sites.  Sites with the
+same pair inherit their joint marginal from the same original copy;
+sites with different pairs inherit from independent copies.  Expanding
+the finite mixtures proves \eqref{eq:donor-semigroup} exactly.
+
+Finally, $u\mapsto1-(1-u)^n$ is strictly concave on $[0,1]$.
+Jensen's inequality gives
+\[
+ \kappa_n(w)\leq M\bigl[1-(1-1/M)^n\bigr],
+\]
+with equality exactly when every $w_j=1/M$.
+\end{proof}
+
+Thus a sequence of unequal donor choices has one exact effective weight
+vector: the tensor product of the vectors at its successive rounds.
+Its correlation coefficient depends on the full occupancy profile, not
+just the number of possible ancestors.  Equal weights are optimal within
+this class of independent site selections.  The coordinated routing
+channels of Theorem~\ref{thm:minimax} optimize over a larger class.
+

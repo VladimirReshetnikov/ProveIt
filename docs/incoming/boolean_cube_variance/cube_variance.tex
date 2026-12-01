@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in,top=0.82in,bottom=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref,fancyhdr,microtype}
+\definecolor{ink}{HTML}{1C4354}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Prescribing Hamming weights in Boolean cube cells},pdfauthor={OpenAI ChatGPT}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Hamming weights in Boolean cube cells}\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1em}\setlength{\parskip}{2.5pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\one}{\mathbf1}\newcommand{\cube}{\{0,1\}}
+\newcommand{\od}{\mathrm o}\newcommand{\ev}{\mathrm e}
+\newcommand{\repo}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b7d97c7142f09a3501704515d62473386c9e8f84/Combinatorics/BooleanFunctions/Research/square-root-degree-bound/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries Prescribing Hamming weights in Boolean cube cells}\par\vspace{6pt}
+{\large Exact realization and sharp variance asymptotics}\par\vspace{9pt}
+{\small Research note \enspace$\cdot$\enspace November 28, 2026}
+\end{center}
+\begin{abstract}
+Which distributions can occur as the Hamming weight of a uniform point in a set whose indicator omits its top $k$ Fourier levels? Up to translating the weights and allowing extra coordinates, we characterize them by rationality, finite support, and $k$ alternating moment equations. This solves the cube realization question in the ProveIt Boolean-functions project. For the sum of $N$ signs, the resulting infimum of conditional variance is $3$ for every $k\ge3$. In fixed dimension the first two nonconstant cases have respective minima $3+3/N+O(N^{-2})$ and $3+6/N+O(N^{-2})$. We also determine the exact fourth-order minimum under every cap on the weight span and give its complete equality classification.
+\end{abstract}
+
+\section{The question on the cube}
+Let $X$ be uniform on $Q_N=\cube^N$, let $Y=|X|=\sum_iX_i$, and write $H_N=N-2Y$ for the sum of the corresponding signs. A cell is a nonempty subset $C$ of $Q_N$. Its degree is the real Walsh degree of $\one_C$, equivalently its degree as a real multilinear polynomial. Write
+\[
+ a_k(N)=\min_{C\subseteq Q_N,\ C\ne\varnothing,\ \deg\one_C\le N-k}
+                 \Var(H_N\mid X\in C),\qquad a_k=\inf_{N\ge k}a_k(N).
+\]
+Leaving $k$ coordinates free and fixing the others gives variance $k$. ProveIt proves optimality for $k\le3$ and gives $3\le a_4\le1147/289$. It asks whether genuine cube cells can approach $3$ \cite{repo1}. Its subsequent moment manuscript finds the abstract all-order infimum and leaves the cube realization problem open \cite{repo2}.
+
+\begin{theorem}[Variance under a Fourier-degree constraint]\label{thm:main}
+For $1\le k\le3$, $a_k(N)=k$. For each fixed $k\ge4$,
+\[
+ a_k=3,\qquad a_k(N)>3,\qquad a_k(N)=3+\Theta_k(N^{-1}).
+\]
+More precisely, $a_4(N)=3+3/N+O(N^{-2})$ and
+$a_5(N)=3+6/N+O(N^{-2})$ as $N\to\infty$.
+\end{theorem}
+
+For example, a cell can omit one hundred Fourier levels while the conditional variance of the sum of all signs is arbitrarily close to three. The subscript on $\Theta_k$ permits dependence on $k$. The statements concern a single cell. A cell and its complement give a binary observation of the same degree when both are nonempty, but its average conditional variance also involves the complement. The elementary construction below gives the infima and the leading constants. Keevash's design existence theorem sharpens the remainders.
+
+\clearpage
+\section{An exact realization theorem}
+The weight enumerator $P_C(t)=\sum_{x\in C}t^{|x|}$ counts points in each layer. Since $P_C^{(j)}(-1)$ is a signed falling-factorial moment, $(1+z)^k\mid P_C$ is equivalent to cancellation against every polynomial of degree less than $k$.
+\begin{theorem}[Realization]\label{thm:lift}
+For any nonzero polynomial $P\in\Z_{\ge0}[z]$ and $k\ge1$, the following are equivalent.
+\begin{enumerate}
+\item $(1+z)^k$ divides $P(z)$.
+\item There are $N\ge k$, $C\subseteq Q_N$ of degree at most $N-k$, and integers $A\ge1$, $b\ge0$ such that $P_C(z)=Az^bP(z)$.
+\end{enumerate}
+Equivalently, an integer law is a translate of a uniform cell's weight law with this degree constraint precisely when it has finite support, rational masses, and $\E[(-1)^Y Y^j]=0$ for $0\le j<k$.
+\end{theorem}
+
+\begin{proof}
+Write $\chi_S(x)=(-1)^{\sum_{i\in S}x_i}$. Multiplication by $\chi_{[N]}$ complements Walsh index sets. Thus the degree condition is equivalent to
+\begin{equation}
+ \sum_{x\in C}(-1)^{|x|}f(x)=0
+ \quad\text{for every multilinear } f \text{ of degree }<k. \label{eq:test}
+\end{equation}
+Taking $f(x)=|x|^j$ after multilinear reduction proves necessity, since $z^b$ and $1+z$ are coprime.
+
+For sufficiency write $P(z)=\sum_{r=0}^d c_rz^r$, so $d\ge k$. Choose a positive integer $L$ divisible by every $\binom dr$ with $c_r>0$, and assign each base word of weight $r$ the multiplicity $m_r=Lc_r/\binom dr$ (zero if $c_r=0$). In a uniform weight-$r$ layer the average of $\prod_{i\in S}x_i$ is $\binom r{|S|}/\binom d{|S|}$. This polynomial in $r$ shows that the base multiset satisfies \eqref{eq:test}, counting multiplicities. This is the usual symmetrization on Hamming layers \cite{matching}.
+
+Put $\ell=\lceil\log_2\max_r m_r\rceil$ and $s=k\ell$. Divide $z\in Q_s$ into $\ell$ blocks of $k$ bits. Their parity bits form a label $h(z)\in Q_\ell$, read as an integer starting from zero. Form the ordinary set
+\begin{equation}
+ C=\{(x,z,\mathbf1-z):x\in Q_d,\ z\in Q_s,\ h(z)<m_{|x|}\}. \label{eq:lift}
+\end{equation}
+Every label has $2^{s-\ell}$ preimages. Each accepted point has weight $|x|+s$, so $P_C(t)=L2^{s-\ell}t^sP(t)$. The ambient dimension is $d+2s$. With $\ell=0$ the empty string has label zero.
+
+To check \eqref{eq:test}, take a coordinate monomial of degree $<k$. Its auxiliary factors depend on fewer than $k$ raw bits. Fixing those bits leaves a free bit in every parity block, so their joint law is identical in every label fiber. The average of the auxiliary factors is consequently independent of the label, even if both a bit and its complement appear. Total parity is $(-1)^{|x|+s}$. Summing first over accepted labels gives a constant times the signed base sum of the remaining monomial, which vanishes. Finally, clearing the denominators of a rational law and translating its support gives the law formulation. Integer translations preserve all the moment equations by the binomial theorem.
+\end{proof}
+
+\clearpage
+\section{Why the infimum stops at three}
+Use $V=\Var(Y)$ for a law satisfying the alternating moment conditions. Order at least one makes the two parity classes equiprobable. Order at least two gives them the same conditional mean. At order three they also have the same variance $V$. An integer translation puts the mean at $u\in[0,1]$. On the even lattice $x(x-2)\ge0$, and on the odd lattice $x^2-1\ge0$. Thus the conditional variances on the two classes satisfy
+\[
+ V_{\ev}\ge 2u-u^2,\qquad V_{\od}\ge1-u^2.
+\]
+Their maximum is $3/4+|u-1/2|-|u-1/2|^2$. Equality at $V=3/4$ forces $u=1/2$, even support $\{0,2\}$ and odd support $\{-1,1\}$. The masses are $(1,3,3,1)/8$ in increasing order. Its enumerator has a zero of order exactly three at $-1$, ruling out equality at every $k\ge4$. At order two the average of the two lower bounds is at least $1/2$. At order one distances to the nearest even and odd lattice points give $V\ge(u^2+(1-u)^2)/2\ge1/4$. Multiplying by four and using coordinate subcubes proves the low-order part of Theorem~\ref{thm:main}. These lattice bounds are the repository's argument \cite{repo1}.
+
+For completeness, here is a short finite version of the all-order upper construction of \cite{repo2}. For fixed $k\ge4$ and odd $M\ge5$ take $k+1$ nodes
+\[
+ r_0,r_1,r_2,r_3=0,1,2,3,\qquad
+ r_{3+j}=3+jM\quad(1\le j\le k-3).
+\]
+At node $r_i$ put probability proportional to $w_i=\prod_{j\ne i}|r_i-r_j|^{-1}$. For degree $<k$ polynomials $f$, the coefficient of $x^k$ in the Lagrange interpolation identity gives
+\[
+ \sum_{i=0}^k \frac{f(r_i)}{\prod_{j\ne i}(r_i-r_j)}=0.
+\]
+Parity alternates along the nodes, giving every required cancellation. After multiplication by $M^{k-3}(k-3)!$, the first four weights are
+$[i!(3-i)!]^{-1}(1+O_k(M^{-1}))$ and each remaining weight is $O_k(M^{-3})$. Remote nodes are $O_k(M)$, so they contribute $O_k(M^{-1})$ to the normalized second moment. It follows that $4V=3+O_k(M^{-1})$. The rational weights lift by Theorem~\ref{thm:lift}.
+
+The lift fits in $O_k(M)$ coordinates. In fact $d=3+(k-3)M$ and the per-word raw weight at $r_i$ is the reciprocal of the integer
+\[
+ B_i=\binom d{r_i}\prod_{j\ne i}|r_i-r_j|\le 2^d d^k.
+\]
+Taking multiplicity $\prod_jB_j/B_i$ gives $\ell=O_k(d)$ label bits. Fixing any number of additional coordinates to zero raises dimension and the degree bound by the same number and preserves variance. For all large $N$, choose an odd $M$ proportional to $N$ small enough that the lift fits. This proves $a_k(N)\le3+O_k(N^{-1})$ and $a_k=3$. The next section supplies the matching lower order.
+
+\clearpage
+\section{The exact price of a bounded weight span}
+The span of a finite law is its largest occupied value minus its smallest. Write
+\[
+ R=2\lfloor D/2\rfloor,\qquad
+ F(R)=\frac{12(R-3)(R-1)}{(2R-5)^2}
+     =3+\frac{3(4R-13)}{(2R-5)^2}.
+\]
+\begin{theorem}[Optimal span and equality]\label{thm:span}
+For integer $D\ge4$, among all integer laws of span at most $D$ that satisfy the first four alternating moment equations, $\min 4\Var(Y)=F(R)$. Up to integer translation and reflection the unique optimizer has support $0,1,2,3,R$ and masses proportional to the magnitudes of the five barycentric weights.
+\end{theorem}
+\begin{proof}
+Translate and, if needed, reflect the lattice so that its common parity-class mean is $u=1/2+h$, $0\le h\le1/2$. Put $\delta=V-3/4$ and set $Q_{\ev}(x)=x(x-2)$, $Q_{\od}(x)=x^2-1$. Denoting expectations on each parity by $\E_{\ev},\E_{\od}$ gives
+\[
+ e:=\E_{\ev}Q_{\ev}=\delta-h+h^2,\qquad
+ o:=\E_{\od}Q_{\od}=\delta+h+h^2.
+\]
+Both residuals are nonnegative. Equality of the third moments and the identities
+$x^3=(x+2)Q_{\ev}(x)+4x=xQ_{\od}(x)+x$ give
+\begin{equation}
+ 3u=\E_{\od}[xQ_{\od}(x)]-\E_{\ev}[(x+2)Q_{\ev}(x)]. \label{eq:cubic}
+\end{equation}
+The even class contains a point at least $2$ and the odd class a point at most $-1$. At $u=1$ the latter assertion uses its positive variance. The span within either parity class is even and at most $R$. Consequently $x\le R-1$ on the odd class and $-(x+2)\le R-4$ on the even class. Inserting the residuals into \eqref{eq:cubic} yields
+\[
+ 3/2+3h\le(R-1)o+(R-4)e=(2R-5)(\delta+h^2)+3h .
+\]
+Set $h_*={3}/{[2(2R-5)]}\le1/2$. The last inequality and $e\ge0$ give
+$\delta\ge\max(h_*,h)-h^2$. The right side decreases until $h=h_*$ and then increases on $[h_*,1/2]$. Its minimum is $h_*-h_*^2$, equivalently $4V\ge F(R)$.
+
+Equality requires $h=h_*$ and $e=0$, giving even support in $\{0,2\}$. Every odd point with $Q_{\od}>0$ must equal $R-1$. The full support thus lies in $\{-1,0,1,2,R-1\}$. A nonzero signed measure on at most four distinct points cannot annihilate cubics, by Vandermonde invertibility. All five points are necessary, and their signed masses are unique up to scale. Translating by one gives the asserted support. With the final mass set to one, the positive masses there are
+\begin{equation}
+ (A_0,A_1,A_2,A_3,A_R)=
+ \left(\binom{R-1}{3},\ R\binom{R-2}{2},\ \binom R2(R-3),\ \binom R3,\ 1\right). \label{eq:counts}
+\end{equation}
+They are the barycentric weights in the stated normalization. Direct summation gives $\E Y=3(R-2)/(2R-5)$ and $\E Y^2=3(2R-3)/(2R-5)$, hence $4V=F(R)$.
+\end{proof}
+
+\clearpage
+\section{Dimension and span at order four}
+The even and odd halves of a cell obey the incidence equations for a simple $[k-1]$-trade \cite{trades}. Here the quantity being optimized is the spread of weights in the union.
+
+The five-point family in \eqref{eq:counts} also occurs in the repository's prior fixed-mean analysis \cite{repo2}. Theorem~\ref{thm:span} proves its optimality against \emph{all} means at fixed span. In particular, the least span at variance at most $3/4+\varepsilon$ is exactly the least even $R\ge4$ with $F(R)\le3+4\varepsilon$, for $\varepsilon>0$. By the realization theorem the same minimum is attained by genuine cells if the span is fixed and the ambient dimension is allowed to grow.
+
+In ambient dimension $N$, the span is at most $N$. Consequently every $k\ge4$ satisfies $a_k(N)\ge F(2\lfloor N/2\rfloor)$. Together with Section~3 this completes the $\Theta_k(N^{-1})$ assertion. At order four the inequality is strict for every $N\ge6$. Indeed an equality law needs span $R=2\lfloor N/2\rfloor$ and the ratio of its endpoint counts is $\binom{R-1}{3}:1$. If $N=R$, both endpoint layers contain only one point. If $N=R+1$, their capacities are $1$ and $N$ in some order. For even $R\ge6$, $\binom{R-1}{3}>R+1$. The ratio is therefore impossible in either case. In dimensions four and five a coordinate subcube attains $F(4)=4$.
+
+\paragraph{An elementary family.}
+In $Q_R$, dividing \eqref{eq:counts} by the layer sizes gives the per-word multiplicities
+\[
+ m_0=\binom{R-1}{3},\quad m_1=\binom{R-2}{2},\quad
+ m_2=R-3,\quad m_3=m_R=1.
+\]
+The parity-block lift realizes the extremal law with weight shift $s=4\lceil\log_2 m_0\rceil$ in $n_0=R+2s$ coordinates. All larger dimensions follow by fixing extra bits. For each large $N$ an even $R=N-O(\log N)$ fits, since $2s\le24\log_2 N+8$. The expansion $F(R)=3+3/R+O(R^{-2})$ proves
+\[
+ a_4(N)=3+3/N+O(\log N/N^2)
+\]
+by elementary means. The next argument reduces the number of extra coordinates to a constant.
+
+\begin{lemma}[Fourteen or fifteen extra coordinates]\label{lem:design}
+For every sufficiently large $n$, let $b\in\{4,5\}$ make $R=n-10-b$ even. There is a cell in $Q_n$ of degree at most $n-4$ whose weight law is the optimizer in \eqref{eq:counts} translated by ten.
+\end{lemma}
+\begin{proof}
+For a fixed $s\in\{4,5,10,11,12,13\}$ set $\lambda_s=3\binom s3$. Keevash's existence theorem \cite{keevash} gives, for all sufficiently large $n$, a simple family of $s$-subsets in which every triple occurs $\lambda_s$ times. Indeed, the required incidence counts
+\[
+ \frac{\lambda_s\binom{n-i}{3-i}}{\binom{s-i}{3-i}}
+ =\frac{3\binom si\binom{n-i}{3-i}}{\binom3i}\quad(0\le i\le3)
+\]
+are integral for every $n$. Each family has $B=3\binom n3$ blocks. A uniform block has the same inclusion probability for every fixed $i$-subset as a uniform $s$-subset, for $0\le i\le3$. This property also holds for uniform complements by inclusion-exclusion.
+
+For $i=0,1,2,3$, take $A_i$ disjoint relabelings of the family of size-$(10+i)$ blocks. This is possible greedily. If $j$ copies have already been placed, a uniformly permuted new copy has expected overlap $jB^2/\binom n{10+i}$. Here $j=O(n^3)$, so the expectation is $O(n^{-1})<1$ for large $n$. Add the complements of the blocks in one size-$b$ family. The five layers are disjoint, with counts $B(A_0,A_1,A_2,A_3,1)$ and weights $10,11,12,13,10+R$. Within each layer, degree-at-most-three inclusion monomials average exactly as on the whole layer. Their signed sum vanishes by the moment identities, as in \eqref{eq:test}.
+\end{proof}
+It follows that $F(2\lfloor N/2\rfloor)\le a_4(N)\le F(N-10-b)$ for large $N$. Expanding both ends gives $a_4(N)=3+3/N+O(N^{-2})$.
+
+\clearpage
+\section{Why the correction doubles at order five}
+Let a law satisfy the alternating equations through degree four, with span $D\ge5$. Keep the normalized mean $u=1/2+h$ and write $z=x-1/2$. The residuals on the two classes become
+\[
+ q_{\ev}=z^2-z-3/4,\qquad q_{\od}=z^2+z-3/4.
+\]
+The parity-class expectations of $q_{\od}q_{\ev}$ now agree, because it is a quartic. For every real $c$ this gives the useful exact identity
+\begin{equation}
+ 2\E z^2=\E_{\od}[q_{\od}(z-cq_{\ev})]
+        +\E_{\ev}[q_{\ev}(-z+cq_{\od})].                 \label{eq:quartic}
+\end{equation}
+Indeed the $c$ terms cancel, and equality of the first three moments reduces the other terms to $2\E z^2$.
+
+\paragraph{A quadratic bound on an asymmetric interval.}
+The support of $z/D$ lies in an interval $[-a,b]$ containing zero, with $a+b=1$ and $a,b\ge0$. Put $v=(b-a)/(a^2+b^2)$, so $|v|\le1$. Then
+\[
+ \max_{t\in[-a,b]} |t-vt^2|\le\tfrac12 .
+\]
+By reflection take $b\ge a$. The endpoint values are $\pm ab/(a^2+b^2)$, of magnitude at most $1/2$. If $v>0$ and the concave parabola has its vertex in the interval, then $1/(2v)\le b\le1$ and its maximum $1/(4v)$ is at most $1/2$. This proves the bound including $v=0$.
+
+Use $c=v/D$ in \eqref{eq:quartic}. Each multiplier of a nonnegative residual there is at most $M=D/2+1+3/(4D)$, by $|z-cz^2|\le D/2$ and $|cz|\le1$. Since $\E z^2=3/4+\delta+h^2$ and $e+o=2(\delta+h^2)$, we get $\delta+h^2\ge s_D:=3D/(2D^2+3)$. Also $\delta+h^2\ge h$. Minimizing $\max(s_D,h)-h^2$ as in Section~4 yields $4V\ge3+4s_D-4s_D^2$. One may use the ambient $N$ in place of $D$ throughout by enlarging the containing interval. Thus $a_5(N)\ge3+6/N-O(N^{-2})$.
+
+\paragraph{The matching upper bound.}
+Take a fourth-order cell with weight law $s+Y_R$, where $Y_R$ has the five-point law \eqref{eq:counts}, in dimension $n_0$. Append $p=n_0-2s-3$ fixed ones and take the union with its bitwise complement. For the elementary family $p=R-3$. For Lemma~\ref{lem:design}, $p=n_0-23$. In each case $p>0$ for large $R$, so the copies are disjoint. Their ambient dimension $n=2n_0-2s-3$ is odd. Each copy has indicator degree at most $n-4$, and the sum of the two indicators is invariant under simultaneous complementation. This kills every odd Fourier degree, including $n-4$. The union thus has degree at most $n-5$.
+
+The two component weight means are $n/2\pm(\E Y_R-3/2)$. The total sign-sum variance is exactly
+\[
+ F(R)+4(\E Y_R-3/2)^2=3+\frac{6}{2R-5}.
+\]
+The elementary construction has $n=2R+O(\log R)$, giving the sharp leading constant using only finite counting. Lemma~\ref{lem:design} supplies $n=2n_0-23=2R+O(1)$ for every sufficiently large $n_0$. For any large $N$ choose $n_0=\lfloor(N+23)/2\rfloor$, and fix the one remaining bit if necessary. This gives $a_5(N)\le3+6/N+O(N^{-2})$, completing Theorem~\ref{thm:main}.
+
+\clearpage
+\section{Two finite witnesses}
+For an explicit example use six base bits and the fourth-order multiplicities $(10,6,3,1,0,0,1)$. Sixteen suitable labels fit in eight raw bits. Index the bits $z_t$ by $t\in\F_2^3$ and use the four-bit label
+\[
+ \left(\sum_t z_t,\ \sum_t z_t\,t\right)\in\F_2\times\F_2^3.
+\]
+The first component is the most significant bit. Every nonzero linear combination of the four components is the parity of at least four raw bits, since a nonzero affine function on $\F_2^3$ is supported on four or eight points. After fixing any three raw bits, the label map on the remaining bits is therefore surjective and all fibers have equal size. With complementary raw bits appended, the proof of \eqref{eq:lift} applies. This gives the first of the following cells. Appending three fixed ones and adjoining the bitwise complement gives the second.
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+Dimension & Cardinality & Exact degree & $\Var(H_N\mid C)$ & Occupied weights\\
+\midrule
+22 & 1,792 & 18 & $180/49$ & $8,9,10,11,14$\\
+25 & 3,584 & 20 & $27/7$ & $8,11,12,13,14,17$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first example improves the repository's fourth-order value $1147/289$. The scripts in the archive check all $1,794$ and $15,276$ respective forbidden Walsh coefficients and give a nonzero coefficient at each stated degree. They also check a full 17-bit Walsh transform, rational higher-order examples, and the vertices of the span-constrained moment polytope for $4\le D\le16$. All finite checks use integers or exact fractions. The general theorems have written proofs. This archive supplies no Lean formalization.
+
+\paragraph{Further questions.}
+Does $\lim_{N\to\infty}N(a_k(N)-3)$ exist for each $k\ge6$, and how does it grow with $k$? At orders four and five, can one determine the second-order term, possibly along parity classes of $N$? The exact cost in extra coordinates for a prescribed weight enumerator is also open. The endpoint count obstruction in Section~5 gives elementary examples where this cost is positive.
+
+\begin{thebibliography}{9}\small
+\bibitem{repo1} V. Reshetnikov, \emph{ProveIt}, Boolean-functions research collection, snapshot \texttt{b7d97c7142f0}. See the \repo{sections/codimension.tex}{codimension and lattice estimates} and the \repo{sections/research.tex}{questions on cube realization and the fourth-order infimum}.
+\bibitem{repo2} \emph{Parity-Moment Cancellation at Every Order}, October 7, 2026, ProveIt research manuscript. See the \repo{data/03-parity-moments-SOURCE_PROVENANCE.json}{contribution record} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/d96a456d23e85f1176c44821ca6bfa2ad597380d/docs/incoming/parity_moment_cancellation.zip}{archived full manuscript}, especially its fixed-mean theorem and support-depth analysis.
+\bibitem{matching} M. Cheraghchi, E. Grigorescu, B. Juba, K. Wimmer and N. Xie, \href{https://www.cse.wustl.edu/~bjuba/papers/parity_AC0.pdf}{\emph{AC$^0\circ$MOD$_2$ lower bounds for the Boolean inner product}}, Appendix B, alternative proof of Lemma 2.8. Relates matching weight moments to symmetrized cube distributions.
+\bibitem{trades} E. Ghorbani, S. Kamali, G. B. Khosrovshahi and D. S. Krotov, \href{https://doi.org/10.37236/8367}{\emph{On the volumes and affine types of trades}}, Electron. J. Combin. 27 (2020), P1.29. The even and odd halves of our cells form simple $[k-1]$-trades in the incidence sense of that paper.
+\bibitem{keevash} P. Keevash, \href{https://arxiv.org/abs/1401.3665}{\emph{The existence of designs}}, arXiv:1401.3665. We use the fixed-parameter existence theorem for ordinary simple designs.
+\end{thebibliography}
+\end{document}

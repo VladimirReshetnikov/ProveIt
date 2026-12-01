@@ -1,0 +1,126 @@
+\section{A self-contained proof of the sharp fractional-partition gap}
+\label{app:submodular}
+
+This appendix restates the exact portion of the repository argument used in
+Theorem~\ref{thm:partition}. The unit-contraction method and sharp support
+constant are attributed to~\cite{ProveItSharp}; they are reproduced with
+proof so that the new quantum results do not depend on an unchecked black box.
+
+Let $S_j\subseteq V$ be nonempty sets and let $\gamma_j\ge0$ satisfy
+\begin{equation}
+ \sum_{j:i\in S_j}\gamma_j=1\qquad(i\in V).
+ \label{eq:fractional-partition}
+\end{equation}
+For a normalized submodular function $s:2^V\to\mathbb R$, define
+\[
+ R(s)=\sum_i s(\{i\})-s(V),\qquad
+ G(s)=\sum_j\gamma_j s(S_j)-s(V),
+\]
+and, for nonempty $F\subseteq V$, set
+\[
+ c(F)=\sum_{j:S_j\cap F\ne\varnothing}\gamma_j-1,\qquad
+ \kappa=\min_{|F|\ge2}\frac{c(F)}{|F|-1}.
+\]
+For every nonempty $F$, $c(F)\ge0$: choose $i\in F$ and use
+\eqref{eq:fractional-partition}. For a singleton, $c(F)=0$.
+
+\begin{theorem}[Sharp submodular gap]\label{thm:submodular}
+Every normalized submodular $s$ satisfies
+\begin{equation}
+ G(s)\ge\kappa R(s).
+ \label{eq:submod-gap}
+\end{equation}
+The coefficient $\kappa$ is optimal, even for entropy functions of binary
+random variables. Neither monotonicity of $s$ nor positivity of $\kappa$ is
+required.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: an integer contraction.}
+Suppose first that $s$ is monotone and integer-valued. If $s(V)>0$,
+subadditivity implies that some $e\in V$ has $s(\{e\})\ge1$. Define
+\[
+ d(A)=\mathbf1_{\{s(A\cup\{e\})=s(A)\}},\qquad
+ s'(A)=s(A)-d(A)
+       =\min\{s(A),s(A\cup\{e\})-1\}.
+\]
+The equality of the two expressions uses integrality: a nonzero marginal
+is at least one. Diminishing returns shows that $d$ is increasing under
+inclusion. Also $d(\varnothing)=0$ and $d(V)=1$.
+
+We verify that $s'$ is again normalized, monotone, integer-valued, and
+submodular. For monotonicity, the only case requiring attention is
+$A\subseteq B$, $d(A)=0$, $d(B)=1$. If $s(A)=s(B)$, monotonicity would give
+\[
+ s(A\cup\{e\})\le s(B\cup\{e\})=s(B)=s(A),
+\]
+contradicting $d(A)=0$. Thus $s(B)-s(A)\ge1$, and subtracting $d$ does not
+reverse the inequality.
+
+For submodularity, put $I=A\cap B$ and $U=A\cup B$. We need
+\[
+ s(A)+s(B)-s(U)-s(I)
+ \ge d(A)+d(B)-d(U)-d(I).
+\]
+The right side can be positive only when
+$d(A)=d(B)=d(U)=1$ and $d(I)=0$, in which case it is one.
+Submodularity applied to $A\cup\{e\}$ and $B\cup\{e\}$ gives in this case
+\[
+ s(A)+s(B)\ge s(U)+s(I\cup\{e\})\ge s(U)+s(I)+1.
+\]
+In all other cases, the original submodularity inequality suffices.
+Finally, $s'(V)=s(V)-1$.
+
+\emph{Step 2: track the two defects.}
+Let $F=\{i:d(\{i\})=1\}$; it contains $e$.
+Whenever $S_j$ meets $F$, diminishing returns implies $d(S_j)=1$.
+Therefore
+\begin{align*}
+ R(s)-R(s')&=|F|-1,\\
+ G(s)-G(s')&=\sum_j\gamma_jd(S_j)-1
+              \ge c(F)\ge\kappa(|F|-1).
+\end{align*}
+For $|F|=1$, the last inequality reads $0\ge0$.
+Induction on $s(V)$ proves~\eqref{eq:submod-gap}; the zero case is the zero
+function by normalization and monotonicity.
+
+\emph{Step 3: real values.}
+Scaling proves the monotone rational-valued case. The approximation step
+can be made explicit. The function
+\[
+ b(A)=(2n+1)|A|-|A|^2
+\]
+has every nontrivial monotonicity increment at least two, and its
+submodularity slack on incomparable $A,B$ is
+$2|A\setminus B||B\setminus A|\ge2$.
+For $u>0$, approximate every nonempty coordinate of $s+u b$ by a rational
+number within $u/4$, leaving the empty coordinate zero. The approximant
+remains monotone and submodular. Comparable-set submodularity identities
+remain identities automatically. Let $u\downarrow0$ and use continuity
+of the two finite linear expressions $R,G$.
+
+\emph{Step 4: remove monotonicity.}
+For any normalized real-valued submodular $s$, adding $L|A|$ makes the
+function monotone once $L$ is large enough; there are only finitely many
+one-element marginal differences to control. The modular correction
+changes neither $R$ nor $G$, since
+$\sum_j\gamma_j|S_j|=n$. This proves the full inequality.
+
+\emph{Step 5: sharpness.}
+For $F\subseteq V$ with $|F|\ge2$, the rank-one set function
+$s_F(A)=\mathbf1_{\{A\cap F\ne\varnothing\}}$ is normalized, monotone,
+and submodular. It has $R(s_F)=|F|-1$ and $G(s_F)=c(F)$.
+Up to a positive scalar factor, it is the joint entropy function obtained
+by putting the same nonconstant binary random variable on $F$ and constants
+elsewhere. A minimizing $F$ gives equality in~\eqref{eq:submod-gap}.
+\end{proof}
+
+To obtain~\eqref{eq:gap-form}, index the nonempty subsets of $V$ and take
+$\gamma_B=\PP(B\in\mathcal P)$. Every site belongs to exactly one block,
+so these weights form a fractional partition. Moreover
+\[
+ \sum_{B:B\cap F\ne\varnothing}\gamma_B=\EE N_{\mathcal P}(F),
+\]
+giving precisely the coefficient in Theorem~\ref{thm:partition}.
+The argument never claims that all submodular functions decompose into
+coverage functions; it controls the two particular defects during contraction.

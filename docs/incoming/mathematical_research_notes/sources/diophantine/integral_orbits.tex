@@ -1,0 +1,409 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Infinitely many integral points on smooth quartics and orbit intersections with Veronese varieties},pdfsubject={Diophantine representations and projective orbit intersections}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathbb A}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\orb}{\mathcal O}
+\newcommand{\INF}{\mathrm{INF}}
+\newcommand{\FIN}{\mathrm{FIN}}
+\newcommand{\tup}[1]{\boldsymbol{#1}}
+\setlength{\emergencystretch}{2em}
+\title{Infinitely many integral points on smooth quartics\\
+and orbit intersections with Veronese varieties}
+\author{Research note}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We deduce from the single-fold Diophantine representation theorem a
+one-parameter family of affine quartic hypersurfaces, smooth over
+$\Z$, for which infinitude of integral points is $\Pi^0_2$-complete.
+Every member has a specified integral point, is rational over
+$\Q(i)$, and satisfies weak approximation over $\Q$. A second
+realization uses a fixed smooth projective variety and its full automorphism group.
+All targets are projectively equivalent copies of a single fourth
+Veronese variety in a fixed divisor, all contain the same orbit point,
+and deciding which contain infinitely many orbit points again has degree
+$\mathbf 0''$. Both constructions preserve finiteness through an explicit
+correspondence. The deep input is family 242 of \texttt{openai/math}.
+\end{abstract}
+\section{Results and provenance}
+A set of integers is $\Pi^0_2$ when membership can be written
+$\forall b\,\exists c\,R(t,b,c)$ for a computable relation $R$.
+Completeness means that every problem of that form reduces to the set by a
+total computable substitution. Its complement is $\Sigma^0_2$-complete.
+These sets have Turing degree $\mathbf 0''$, the second jump.
+An oracle for the ordinary halting problem, of degree $\mathbf 0'$, cannot
+decide them. In this paper $\N$ contains zero, and a point count always counts
+distinct points, with no intersection multiplicities.
+
+\begin{theorem}\label{thm:quartic}
+There exist a fixed dimension $d$ and a fixed polynomial with integer
+coefficients $G(T,X_1,\ldots,X_d)$ such that, for every $t\in\N$, the
+affine hypersurface $X_t$ defined by $G(t,X)=1$ has the following properties.
+\begin{enumerate}
+\item Its equation has degree four in $X$. The displayed integral model is
+smooth over $\Z$, and it contains a specified integral point independent of $t$.
+\item The generic fiber is geometrically integral and rational over $\Q(i)$.
+It satisfies weak approximation over $\Q$ and has Zariski-dense rational points.
+\item The set of parameters $t$ for which $X_t(\Z)$ is infinite is
+$\Pi^0_2$-complete. The parameters with finite $X_t(\Z)$ form a
+$\Sigma^0_2$-complete set.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:orbit}
+There exist fixed integers $m,D$, a fixed smooth projective geometrically
+integral variety $B/\Q$, a divisor $E\cong\PP^D_\Q$ in $B$, and a point
+$p\in E(\Q)$ with the following property. Let $V\subset E$ be the full
+fourth Veronese image of $\PP^m$. There is a one-parameter polynomial
+family of integral unimodular shears $L_t$ of $E$ such that $p\in L_tV$
+for every $t\in\N$ and
+\[
+  \big\{t:\big|(\operatorname{Aut}(B_{\mathbb C})p)\cap L_tV\big|
+  =\infty\big\}
+  \quad\text{is }\Pi^0_2\text{-complete}.
+\]
+The action here agrees with that of $\operatorname{Aut}_{\Q}(B)$.
+The same conclusion holds within $E$ for the fixed free abelian group of
+integral translations of its affine chart.
+\end{theorem}
+
+Thus the target dimension, degree, abstract variety and even the projective
+equivalence class in the divisor stay fixed. The arithmetic variation is its
+position relative to a fixed orbit. The affine theorem stipulates the availability
+of an integral point in advance because the decision concerns infinitude.
+Weak approximation means density of rational points in the product of local
+point sets at each \emph{finite} set of places, allowing the real place.
+
+\paragraph{Prior results.}
+Davis, Matiyasevich and Robinson discussed the relation of finite-fold
+representability to the degree of infinitude for ordinary Diophantine
+equations \cite[p.~372]{dmr}. Raatikainen recorded the degree-$\mathbf 0''$
+conjecture and used single-fold \emph{exponential} Diophantine representations
+to prove the corresponding completeness classification for exponential
+equations \cite[pp.~263--265]{raat}. The reduction from finite-fold
+representation to general polynomial infinitude is therefore historical.
+Poonen proved undecidability of \emph{existence} of an orbit intersection on
+a fixed smooth projective variety, and of integral solvability with smooth
+geometric input \cite[Theorem~1.2 and Corollary~4.3]{poon}. His smoothing
+lemma uses nonnegativity on the integer lattice
+\cite[Lemma~4.1]{poon}. The refinements here are the restricted quartic
+family smooth in every residue characteristic, its weak approximation,
+and the common Veronese model for the orbit targets. The results are
+deductions from published or repository inputs. A targeted literature
+check found these antecedents and did not establish absolute priority
+for the refinements.
+
+\section{A quartic that encodes an enumerable set}
+Fix a standard numbering $W_t$ of the computably enumerable subsets of
+$\N$. Write $\INF=\{t:W_t\text{ is infinite}\}$ and
+$\FIN=\N\setminus\INF$. Infinitude belongs to $\Pi^0_2$ by enumerating
+distinct elements. For a direct hardness proof, let an arbitrary
+$\Pi^0_2$ condition be $\forall n\,\exists y\,R(t,n,y)$ with $R$
+computable. At stage $s$, enumerate all $k\le s$ for which every
+$n<k$ has a witness $y\le s$. The resulting c.e. set is infinite precisely
+when the condition holds. The program index is computable from $t$.
+
+\paragraph{Single-fold input.}
+Use the following statement only for the universal c.e. relation
+$U=\{(t,n):n\in W_t\}$. The single-fold theorem of the OpenAI repository
+supplies an integer polynomial $P(t,n,w_1,\ldots,w_r)$ with exactly one
+complete solution $w\in\N^r$ for each $(t,n)\in U$ and none otherwise
+\cite[Theorem~1.1]{single}. Its scope note and the implementation
+\texttt{OAI.SingleFold.main} identify precisely this assertion as formalized
+in Lean. This note takes it as an input. Finite nonempty witness sets would
+already suffice for the argument.
+
+\begin{lemma}\label{lem:gates}
+There exists a finite tuple of fixed polynomials $Q_j(T,x)$, quadratic or
+linear in $x=(x_1,\ldots,x_m)$, whose coefficients are polynomial in $T$,
+such that $Q_j(T,0)=0$ for every $j$. Put $F(T,x)=\sum_j Q_j(T,x)^2$.
+Besides the origin, the integer zeros of $F(t,\cdot)$ map onto $W_t$ with
+nonempty finite fibers.
+\end{lemma}
+\begin{proof}
+For each of $n,w_1,\ldots,w_r$ introduce four integer coordinates and
+replace that argument by the sum of their squares. Lagrange's theorem
+gives at least one representation for each natural number; there are
+only finitely many, since each coordinate has absolute value at most
+the square root of the represented integer. For given $t,n$ the
+single-fold theorem fixes the tuple $w$, so the combined encoding
+still has finite fibers over $n$. Every integral encoding recovers
+$n$ from its four designated coordinates.
+
+To bound the degree, use a separate input register $b$ with equation
+$b-T=0$, and evaluate the resulting fixed polynomial, with $b$ in place
+of $T$, by a straight-line circuit. Introduce one variable per gate,
+impose its addition, subtraction or multiplication equation, and set the
+last register to zero. Integer constants may be used directly. In
+topological order every intermediate register is uniquely determined.
+We now have equations $R_1(y)=\cdots=R_h(y)=0$ independent of $T$, of
+degrees at most two, and the extra equation $b-T=0$. Here $y$ includes
+$b$, all the input coordinates and all intermediate registers.
+
+Finally add a selector $s$, and take the list $Q_j$ to consist of
+\[
+ s(s-1),\qquad (1-s)y_i\ \ (\text{all }i),\qquad b-Ts,\qquad
+ R_j(y)-(1-s)R_j(0)\ \ (1\le j\le h).
+\]
+Set $x=(s,y)$. The origin makes all these polynomials zero identically
+in $T$. At $s=0$ every $y_i$ is forced to zero. At $s=1$ the circuit
+and its input equation are recovered in full. This gives the asserted
+finite-to-one map. The selector equation ensures an actual quartic
+term in $F$ since a sum of real squares cannot cancel its top
+homogeneous part.
+\end{proof}
+
+The finite-fiber assertion is essential. Ordinary Diophantine
+representability would allow a single member of $W_t$ to generate
+infinitely many integer points in the encoding.
+
+\section{An integral orbit cut out by a quartic form}
+For fixed $t$, homogenize every $Q_j$ to degree two in an extra coordinate
+$a_0$. Set $a=(a_0,\ldots,a_m)$ and write
+\[
+ q_{jt}(a)=a_0^2Q_j(t,a_1/a_0,\ldots,a_m/a_0),\qquad
+ H_t(a)=a_0^4+2\sum_j q_{jt}(a)^2 .
+\]
+The displayed expressions extend polynomially to $a_0=0$. They have
+integer coefficients polynomial in $t$. Since $Q_j(t,0)=0$, the
+coefficient of $a_0^4$ in $H_t$ is exactly one.
+\begin{lemma}\label{lem:unit}
+For integral $a$, the equation $H_t(a)=1$ holds exactly when
+\[
+ a=\pm(1,x)\qquad\text{with }x\in\Z^m,\quad F(t,x)=0.
+\]
+\end{lemma}
+\begin{proof}
+Nonnegativity implies $a_0^4\le1$. Reduction modulo two excludes $a_0=0$.
+Consequently $a_0=\pm1$ and each $q_{jt}(a)$ vanishes. Homogeneity gives
+the claim and its converse.
+\end{proof}
+
+\paragraph{A fixed projective chart.}
+Put $D=\binom{m+4}{4}-1$. Order the degree-four monomials in $a$ so that
+$a_0^4$ is last. The associated Veronese embedding
+$\nu:\PP^m\to\PP^D$ is defined over $\Z$. In its coordinates, replace
+the last coordinate by the linear combination whose pullback is $H_t$,
+and leave the other coordinates alone. This defines $L_t$ in
+$\mathrm{SL}_{D+1}(\Z)$ because the coefficient of the last coordinate is
+one. Its entries are integer polynomials in $t$ (indeed of degree at most
+two). Write
+\[
+  p=[0:\cdots:0:1],\qquad
+  \Lambda=\{[z_1:\cdots:z_D:1]:z\in\Z^D\}.
+\]
+Clearly $L_t\nu([1:0:\cdots:0])=p$.
+\begin{lemma}\label{lem:proj}
+The map $x\mapsto L_t\nu([1:x])$ restricts to a bijection
+\[
+ \{x\in\Z^m:F(t,x)=0\}\ \longrightarrow\ \Lambda\cap L_t\nu(\PP^m).
+\]
+\end{lemma}
+\begin{proof}
+Any point on the right is rational. The inverse of the Veronese
+isomorphism onto its image and $L_t^{-1}$ are defined over $\Q$,
+so its source is a rational projective point. Choose primitive integer
+coordinates $a$ for that point, unique up to simultaneous sign. Its
+degree-four monomial vector is primitive: if a prime divided every
+entry it would divide each pure fourth power and hence every $a_i$.
+The unimodular shear preserves primitivity. A primitive integral
+projective vector belongs to $\Lambda$ precisely when its last
+coordinate is $1$ or $-1$. Here the last coordinate is the nonnegative
+$H_t(a)$, so Lemma~\ref{lem:unit} applies. The two signs give the same
+projective point, and the Veronese embedding is injective.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:orbit}]
+The translation matrices $\left(\begin{smallmatrix}I&z\\0&1\end{smallmatrix}\right)$,
+$z\in\Z^D$, have $p$-orbit exactly $\Lambda$. Poonen's construction
+\cite[Lemma~2.1 and Section~3]{poon}, with $n=D+1$, produces a smooth
+projective $B/\Q$ with a divisor $E\cong\PP^D$ and with full automorphism
+orbit of $p$ equal to this same $\Lambda$. Specifically, one blows up a
+power of an elliptic curve at a fixed finite configuration of integral
+multiples of a nontorsion point. On the exceptional divisor the relevant
+matrices send $p$ to $[z:1]$ or $[z:-1]$ for arbitrary $z\in\Z^D$.
+All the automorphisms are defined over $\Q$ in this construction.
+Now use Lemmas~\ref{lem:proj} and~\ref{lem:gates}. The orbit
+intersection is infinite exactly for $t\in\INF$.
+\end{proof}
+
+The same computation gives an elementary special case independently of
+the deep input. For \emph{any} finite system of quadratics $Q_j(x)=0$
+with $Q_j(0)=0$, its entire integer solution set is in bijection
+with the lattice orbit on a single projectively transformed Veronese
+variety. The single-fold theorem supplies the choice of system needed
+to reach the second jump.
+
+\section{Smoothness over every prime and weak approximation}
+Let $f(u)=2u^2+u$ and set $c=(3,3,3,3,12)$. Define
+\[
+ G(t,a,w)=H_t(a)+\sum_{j=1}^5 c_j f(w_j),\qquad X_t=\{G(t,a,w)=1\}.
+\]
+The hypersurface degree is four in its geometric variables. On $\Z$,
+$f(u)$ is nonnegative and vanishes precisely at $u=0$. Every $c_j$
+exceeds one. Therefore its integral points are exactly
+\[
+ X_t(\Z)=\{(\pm(1,x),0):F(t,x)=0\}.
+\]
+This proves the point assertions in Theorem~\ref{thm:quartic}, including the
+parameter-independent point $(1,0,\ldots,0)$.
+
+\paragraph{The integral Jacobian.}
+Euler's identity for $H_t$ and $8f(u)+1=(4u+1)^2$ give
+\[
+ 2\sum_{i=0}^m a_i\,\partial_{a_i}G+
+   \sum_{j=1}^5(4w_j+1)\,\partial_{w_j}G
+   =8G+\sum_{j=1}^5 c_j=8G+24 .
+\]
+On $X_t$ the right side is $32$. In every odd residue characteristic,
+and in characteristic zero, the derivatives generate the unit ideal
+on the fiber. In characteristic two, $\partial_{w_1}G=3(4w_1+1)$
+is identically one. The standard smooth hypersurface criterion therefore
+covers $X_t$ by opens smooth over $\Z$. In fact the very same derivatives
+prove relative smoothness of the full family over $\Z[T]$.
+
+\paragraph{A rational parametrization after adjoining $i$.}
+Over $\Q$ put $y_j=4w_j+1$. The equation becomes
+\begin{equation}\label{eq:spheres}
+ y_1^2+y_2^2+y_3^2+y_4^2+4y_5^2=(32-8H_t(a))/3 .
+\end{equation}
+Over $\Q(i)$ the variables $u=y_1+iy_2$, $v=y_1-iy_2$ give $uv=b$,
+where $b=(32-8H_t(a))/3-y_3^2-y_4^2-4y_5^2$ is a nonzero polynomial.
+In the remaining polynomial ring with $u$ adjoined, $u$ and $b$ are
+coprime. The primitive linear polynomial $uv-b$ is irreducible by
+Gauss's lemma, and this persists over an algebraic closure. On $u\ne0$
+the variable $v$ is recovered as $b/u$. This proves geometric
+integrality and rationality over $\Q(i)$.
+
+\paragraph{Approximation at several places.}
+Fix a finite set $S$ of places, local points $P_v\in X_t(\Q_v)$ and
+neighborhoods of them. Include the real place if needed, using the marked
+point there. In each given neighborhood we can arrange that
+$(y_1,\ldots,y_4)\ne0$. To justify this, on a smooth geometrically
+integral variety over $\R$ or $\Q_p$ every nonempty analytic open is
+Zariski dense. Indeed, near a smooth point there are local analytic
+coordinates by the implicit function theorem. A regular function
+vanishing on a coordinate ball has zero germ by uniqueness of its
+power series and hence vanishes identically. The locus to be avoided
+is proper by the preceding parametrization.
+
+Project to $(a,y_5)$. At each perturbed point some $2y_j$,
+$1\le j\le4$, is nonzero. The local implicit function theorem thus gives
+an open neighborhood of projected coordinates with lifts as close as
+prescribed to that point. At the real place the projected function
+\[
+ r(a,y_5)=(32-8H_t(a))/3-4y_5^2
+\]
+is positive on a small enough neighborhood. By weak approximation in
+affine space, take a single rational $(a,y_5)$ in all of these
+neighborhoods. Its value $r$ is a positive rational number. If
+$r=c/d$ with $c,d$ positive integers, write $cd$ as four integer squares
+and divide the summands by $d$. Hence the quadric
+$y_1^2+\cdots+y_4^2=r$ has a rational point.
+
+This smooth affine quadric satisfies weak approximation. Projection from
+its rational point gives a rational parametrization of a dense open of
+its projective closure: a line through the point yields its second
+intersection, with the inverse given by joining the two points. Intersect
+that open with the affine quadric, perturb each lift into it using local
+density as above, and approximate the resulting parameters in affine
+space. The obtained rational point on the quadric approximates all the
+lifts. Equation~\eqref{eq:spheres} and the inverse affine change of
+variables give the required rational point on $X_t$. Weak approximation
+at the real place and local Zariski density also imply Zariski density
+of $X_t(\Q)$. This finishes Theorem~\ref{thm:quartic}.
+
+\section{A rational open model and the scope of the construction}
+There is a shorter way of retaining the full complexity if one allows an
+affine equation of degree five, or an open immersion in place of a closed
+quartic model.
+
+\begin{corollary}\label{cor:open}
+For a fixed $m$ there is a one-parameter family $U_t$ of principal open
+subschemes of $\A^m_\Z$ such that the omitted hypersurface has degree
+four and has no real points. Every $U_t$ is smooth over $\Z$, and
+under the given open immersion $U_t(\Q)=\Q^m$ and $U_t(\R)=\R^m$.
+Nevertheless $\{t:|U_t(\Z)|=\infty\}$ is $\Pi^0_2$-complete.
+\end{corollary}
+\begin{proof}
+Use $U_t=D(1+F(t,x))$. Its graph has equation $(1+F(t,x))z=1$.
+Over the reals the factor on the left is at least one. At an integral
+point it must be a positive integer unit, hence equals one. Thus
+$U_t(\Z)=\{x\in\Z^m:F(t,x)=0\}$ and Lemma~\ref{lem:gates} applies.
+Smoothness follows from the open immersion in affine space.
+\end{proof}
+
+\paragraph{Effectivity.}
+Once the single-fold polynomial for the universal relation is fixed,
+the gate equations, homogenizations, shears and hypersurfaces are given
+by uniform finite polynomial operations. The original manuscript
+specifies that certain fixed numerical constants and the fully expanded
+universal polynomial are existential. A finite polynomial can be
+hard-coded, which suffices for the computability statements. Consequently
+the paper gives a uniform theorem and a formula for transforming any
+supplied quadratic circuit. It does not give a decimal coefficient list
+for the universal example. The source's Lean comparator statement and
+its named implementation were inspected. The new theorems are proved
+above in ordinary mathematics, and no Lean rebuild is asserted here.
+
+\paragraph{A small example.}
+Take $Q_1(t,x,y)=y-x^2$ and $Q_2(t,x,y)=tx$. In homogeneous coordinates
+the form is
+\[
+ H_t(h,x,y)=h^4+2(hy-x^2)^2+2t^2h^2x^2.
+\]
+For $t=0$ the integer solutions with $h=1$ are precisely
+$(1,k,k^2)$, $k\in\Z$. For every nonzero $t$ the sole solution with
+$h=1$ is $(1,0,0)$. Thus this elementary family produces infinitely
+many or exactly one orbit point on copies of the same Veronese surface
+in $\PP^{14}$. It illustrates the correspondence directly. Replacing
+the two quadratic equations by the universal circuit in
+Lemma~\ref{lem:gates} yields the second-jump classification.
+
+\paragraph{Reproducible finite check.}
+The companion \texttt{check\_examples.py} exercises the two point
+correspondences on small finite and infinite test systems, verifies
+the quartic/Jacobian identity at integer inputs, and checks the
+unit-coordinate criterion on primitive projective vectors in bounded
+boxes. Its role is to detect sign, factor, parity and primitivity errors
+in the formulas. The universal quantifiers are discharged by the proofs.
+
+\paragraph{Further questions.}
+Can the Veronese degree be reduced to three while retaining
+$\Pi^0_2$-completeness and a fixed ambient orbit? Can the smooth affine
+quartics be made rational over $\Q$ while keeping their degree and smooth
+integral models? What explicit dimensions follow from an effective
+specialization of the source's elliptic and height constants?
+
+\begin{thebibliography}{9}
+\bibitem{single} OpenAI, \emph{Single-fold Diophantine representations},
+September 24, 2026, Theorem 1.1. Repository revision
+\texttt{3344da59991e}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/paper.pdf}{Manuscript};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/242.md}{formalization scope};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/SingleFold/Main.lean}{solution module}.
+\bibitem{dmr} M. Davis, Yu. Matiyasevich and J. Robinson,
+\emph{Hilbert's tenth problem: Diophantine equations: positive aspects of a negative solution},
+in \emph{Mathematical Developments Arising from Hilbert Problems},
+Proc. Sympos. Pure Math. 28, part 2, AMS, 1976, pp.~323--378.
+\bibitem{raat} P. Raatikainen, \emph{Some strongly undecidable natural
+arithmetical problems, with an application to intuitionistic theories},
+J. Symbolic Logic 68 (2003), 262--266.
+\href{https://doi.org/10.2178/jsl/1045861513}{Publisher record}.
+\bibitem{poon} B. Poonen, with an appendix by M. Aschenbrenner,
+\emph{Automorphisms mapping a point into a subvariety},
+J. Algebraic Geom. 20 (2011), 785--794.
+\href{https://math.mit.edu/~poonen/papers/automorphism-combined.pdf}{Author's version}.
+\end{thebibliography}
+\end{document}

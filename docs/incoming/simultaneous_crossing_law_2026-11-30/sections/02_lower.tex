@@ -1,0 +1,169 @@
+\section{The finite lower bound from Euclidean prices}
+\label{sec:lower}
+
+We use the crossing and the two ranks defined in Section~\ref{sec:overview}. Put $a=\log_2N$ and $b=\log_2M$.
+
+\paragraph{External input EP.}
+We assume the Euclidean-price theorem of OpenAI~\cite{openaiprice}, including its
+isometry-invariant, jointly convex version: every nonzero placed tensor
+has a nonnegative price $H(Q;x)$; for fixed $Q$ this is a seminorm of
+the tuple of positions modulo simultaneous translation. A wire of
+dimension $d$ joining $x$ to $y$ has price $\|x-y\|\log_2d$, and
+prices add under tensor products. On every finite support $S$ of
+positive diameter,
+\[
+ H(Q;x)=W(S)\log_2 F_S(Q),\qquad
+ W(S)=\sqrt{2\pi}\,\mathbb E\max_{s\in S}\langle g,s\rangle,
+\]
+where $F_S$ is a spectral point, so in particular
+$F_S(\sum_jQ_j)\le\sum_jF_S(Q_j)$.
+Indices placed at the same point are grouped before evaluation.
+EP is the external hypothesis used by every lower bound in this paper. Its full proof is not reproduced or independently verified here. Its exact source is the November 24, 2026
+paper \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+Theorem \texttt{thm:hilbert} and the following seminorm paragraph in
+\texttt{build/hilbert.tex}, together with the wire and spectral axioms
+in \texttt{build/intro.tex} and \texttt{build/prices.tex}.
+
+For $0\le\theta\le1$, set
+\[
+ d_\theta=\theta^2+(1-\theta)^2,\qquad
+ q_\theta=2\theta(1-\theta),
+\]
+and define
+\begin{equation}\label{eq:weighted-support-definition}
+ L_\theta(a,b)=\max_{-q_\theta\le z\le q_\theta}
+ \left\{a\sqrt{d_\theta+z}+b\sqrt{d_\theta-z}\right\}.
+\end{equation}
+All square roots are of nonnegative numbers because
+$d_\theta-q_\theta=(2\theta-1)^2$.
+
+\begin{theorem}[Finite weighted rank inequality, assuming EP]
+\label{thm:finite-weighted-rank}
+Suppose
+\[
+ C_{N,M}=\sum_{j=1}^KQ_j
+\]
+over $F$, and omit zero summands. Write $r_j=r(Q_j)$ and $c_j=c(Q_j)$,
+which are positive integers. Then, simultaneously for every
+$0\le\theta\le1$,
+\begin{equation}\label{eq:finite-weighted-rank}
+ \sum_{j=1}^K r_j^\theta c_j^{1-\theta}
+ \ge 2^{L_\theta(a,b)}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:sqrt-product-bound}
+ \sum_{j=1}^K\sqrt{r_jc_j}
+ \ge 2^{\sqrt{a^2+b^2}},\qquad
+ \max_j r_jc_j\ge K^{-2}2^{2\sqrt{a^2+b^2}}.
+\end{equation}
+The same conclusion holds for membership in the Zariski closure, over
+an algebraic closure of $F$, of sums whose two ranks have prescribed
+positive upper bounds $(r_j,c_j)$.
+\end{theorem}
+
+\begin{proof}
+Choose vectors $u,v$ in a Euclidean plane with
+$\|u\|=\theta$ and $\|v\|=1-\theta$. Place the four indices at
+\[
+ x=(u+v,\ u-v,\ -u+v,\ -u-v).
+\]
+Split this tuple as $x=y+z$ with
+\[
+ y=(u,u,-u,-u),\qquad z=(v,-v,v,-v).
+\]
+The two-site tensor obtained at $y$ is a matrix of rank $r_j$,
+and is equivalent under local linear restrictions in both directions to a wire of dimension
+$r_j$. Similarly the two-site tensor
+at $z$ has rank $c_j$. Therefore the price seminorm inequality gives
+\begin{equation}\label{eq:two-cut-price}
+ H(Q_j;x)\le H(Q_j;y)+H(Q_j;z)
+ =2\theta\log_2r_j+2(1-\theta)\log_2c_j.
+\end{equation}
+If one vector is zero the corresponding price is zero, exactly as this
+formula states.
+
+The support is $S=\{u+v,u-v,-u+v,-u-v\}$. Its mean width is exactly
+two, even when the parallelogram degenerates to a segment. Indeed,
+\[
+ \max_{s\in S}\langle g,s\rangle
+ =|\langle g,u\rangle|+|\langle g,v\rangle|,
+\]
+and $\mathbb E|\langle g,w\rangle|=\sqrt{2/\pi}\,\|w\|$.
+Consequently $W(S)=2(\|u\|+\|v\|)=2$.
+The target consists of two independent wires with lengths
+$2\|u+v\|$ and $2\|u-v\|$. It follows that
+\[
+ F_S(C_{N,M})=2^{a\|u+v\|+b\|u-v\|},\qquad
+ F_S(Q_j)\le r_j^\theta c_j^{1-\theta}.
+\]
+Subadditivity of $F_S$ proves the claimed inequality with exponent
+$a\|u+v\|+b\|u-v\|$. As the angle between $u$ and $v$ varies,
+$2\langle u,v\rangle$ ranges over
+$[-2\theta(1-\theta),2\theta(1-\theta)]$ and the squared lengths
+are $d_\theta\pm2\langle u,v\rangle$. Maximizing proves
+\eqref{eq:finite-weighted-rank}.
+At $\theta=1/2$, Cauchy--Schwarz attains its bound with squared
+diagonal lengths proportional to $a^2,b^2$, giving
+$L_{1/2}(a,b)=\sqrt{a^2+b^2}$. The second assertion of
+\eqref{eq:sqrt-product-bound} follows by bounding the sum by
+$K\max_j\sqrt{r_jc_j}$.
+
+For completeness, spectral sublevel bounds survive Zariski closure.
+Let $\mathcal X$ be the set of allowed sums and let
+$B=\sum_jr_j^\theta c_j^{1-\theta}$. The argument above bounds
+$F_S(X)\le B$ for every $X\in\mathcal X$. If $T$ is in its Zariski
+closure and the ambient tensor space has dimension $D$, then
+$T^{\otimes h}$ belongs to the span of the powers $X^{\otimes h}$,
+$X\in\mathcal X$: a linear functional annihilating all those powers
+defines a degree-$h$ polynomial vanishing on $\mathcal X$ and hence
+at $T$. This span has dimension at most $\binom{h+D-1}{D-1}$, since
+the coordinates of a tensor power are degree-$h$ monomials in the
+$D$ entries. Expressing $T^{\otimes h}$ in a basis of these powers,
+absorbing each nonzero scalar into one local map, and applying the
+spectral axioms gives
+\[
+ F_S(T)^h\le\binom{h+D-1}{D-1}B^h.
+\]
+Taking $h$th roots and then $h\to\infty$ yields $F_S(T)\le B$.
+This argument works in every characteristic and requires no continuity
+assumption on the spectral point. Apply it with $T=C_{N,M}$ for each
+chosen placement and then maximize the exponent.
+\end{proof}
+
+\subsection{Closed form and transition points}
+
+If $a=b=0$, then $L_\theta=0$ for all $\theta$. Otherwise let
+$A=\max(a,b)>0$ and $B=\min(a,b)$. Direct optimization gives
+\begin{equation}\label{eq:weighted-support-piecewise}
+ L_\theta(a,b)=
+ \begin{cases}
+ A+B|2\theta-1|,
+ &\displaystyle\theta\notin
+ \left[\frac{A-B}{2A},\frac{A+B}{2A}\right],\\[5pt]
+ \sqrt{2(a^2+b^2)\bigl(\theta^2+(1-\theta)^2\bigr)},
+ &\displaystyle\theta\in
+ \left[\frac{A-B}{2A},\frac{A+B}{2A}\right].
+ \end{cases}
+\end{equation}
+Both expressions agree at either transition point. In particular,
+$L_0=L_1=a+b$, as also follows from ordinary rank subadditivity.
+There is no $0^0$ convention in the theorem: zero summands were omitted,
+so each rank is at least one.
+
+To verify the formula, assume first $a,b>0$. The concave function
+in \eqref{eq:weighted-support-definition} has its stationary maximum at
+\[
+ z_*=d_\theta\frac{a^2-b^2}{a^2+b^2}.
+\]
+This point is feasible if and only if
+\[
+ |a^2-b^2|d_\theta\le2\theta(1-\theta)(a^2+b^2).
+\]
+Writing $A\ge B$, this is equivalent to
+$4A^2\theta(1-\theta)\ge A^2-B^2$, or precisely the closed
+interval in \eqref{eq:weighted-support-piecewise}. In this interval,
+Cauchy--Schwarz gives the displayed square-root expression with equality.
+Outside it, the maximizing endpoint makes the two square roots equal
+to $1$ and $|2\theta-1|$, assigning the larger coefficient to $1$.
+The cases $ab=0$ follow by the same endpoint calculation or continuity.
+

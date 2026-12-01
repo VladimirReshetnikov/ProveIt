@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Fp}{\mathbb F_p}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\oddpart}{oddpart}
+\title{\textbf{Computational universality in locally soluble,\\smooth geometrically rational quartics}\\[5pt]\large Single-fold witnesses, finite integral fibers, and noncomputable counting}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem of the September 2026 OpenAI mathematics release, we construct, for every recursively enumerable set $S\subseteq\N$, a fixed integer quartic $G(A,\mathbf X)$ whose total space and every nonnegative-integer parameter fiber are smooth, geometrically integral, and rational over $\Q(i)$. Two constant rational sections, defined over $\Z[1/2]$ and $\Z[1/3]$, respectively, provide nonsingular integral points over every $\Z_p$ on every fiber. Nevertheless, one version has exactly one nonnegative integral point for $A\in S$ and none otherwise. A second version has finitely many ordinary integral points on every fiber, nonempty exactly for $A\in S$, with a unique projected witness and an exact product formula for the cardinality. For a nonrecursive $S$, there is no computable upper bound on this finite cardinality in terms of the input, even though the coefficient bit length grows only logarithmically in the parameter. The method combines an integral-only sum-of-squares selector, a two-section local escape gadget, a split quadratic suspension, and a generic regular-value argument that makes the quartic family uniform. We prove the geometric transfer and counting results here; the upstream single-fold theorem is taken as given. Priority and independent formal verification of the new transfer remain open.
+\end{abstract}
+\tableofcontents
+
+\section{Results and arithmetic input}
+We use $\N=\{0,1,2,\ldots\}$. For an integer polynomial $G(n,\mathbf X)$, the notation $V_n(R)$ means solutions in $R^d$ of the displayed affine equation, for any ring $R$; $V_n(\N)$ denotes the subset of $V_n(\Z)$ with every coordinate nonnegative. Geometric assertions refer to the characteristic-zero affine variety, not its projective closure or every special fiber of its integral model. A section called constant has all witness coordinates independent of the parameter.
+
+Our sole nonclassical input is the following theorem, assumed correct as requested.
+\begin{theorem}[Single-fold representation, OpenAI, family 242 \cite{singlefold,scope,lean}]
+\label{thm:sf}
+For each recursively enumerable $T\subseteq\N^r$ with $r\geq1$, there exist $m\geq1$ and $F\in\Z[A_1,\ldots,A_r,Y_1,\ldots,Y_m]$ such that, for every $a\in\N^r$,
+\[
+\#\{y\in\N^m:F(a,y)=0\}=\boldsymbol{1}_{T}(a).
+\]
+The whole auxiliary tuple, rather than just a distinguished output coordinate, is unique when it exists.
+\end{theorem}
+The repository's Lean scope note says that this theorem is formalized; its at-most-one-solution undecidability corollary is not separately formalized. We use the precise natural-number statement, not a purported single-fold result over $\Z$ or $\Q$. The fixed-polynomial bounds below are existential, as is the upstream theorem in the cited statement.
+
+\begin{theorem}[Uniform single-fold smooth quartic universality]\label{thm:main}
+For each recursively enumerable $S\subseteq\N$ there exist $d$ and a fixed polynomial
+\[
+G\in\Z[A,X_1,\ldots,X_d],\qquad \deg G=4,
+\]
+with $\deg_{\mathbf X}G(n,\mathbf X)=4$ for all $n\in\N$, satisfying:
+\begin{enumerate}
+\item The affine total space $V(G)_{\Q}$ and every $V_n$ for $n\in\N$ are smooth and geometrically integral. They are rational over $\Q(i)$.
+\item There are two constant sections $P_2\in\Z[1/2]^d$ and $P_3\in\Z[1/3]^d$ with $G(A,P_j)=0$ identically in $A$. One fixed partial derivative with respect to a witness coordinate equals $1$ along both sections. In particular, every fiber has a nonsingular integral point over $\Z_p$ for every prime $p$, and a real point. Each displayed equation has a solution modulo every positive integer.
+\item $\# V_n(\N)=\boldsymbol{1}_{S}(n)$. All witnesses, including circuit variables and smoothing variables, are counted.
+\item The transformation $n\mapsto G(n,\mathbf X)$ is polynomial-time in binary input length and has coefficient bit length $O(\log(n+2))$ in fixed dimension.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Finite ordinary integral fibers]\label{thm:finite}
+There is a second such fixed quartic family $H$ with properties (1), (2), and (4) of Theorem~\ref{thm:main}. It has a designated projection to $m$ witness coordinates such that
+\begin{enumerate}
+\item $H(n,\mathbf X)=0$ has finitely many solutions in $\Z^d$ for every $n$; the set is nonempty if and only if $n\in S$.
+\item When $n\in S$, the projection is a singleton $y(n)\in\N^m$. All ordinary integral points lie above that witness, and
+\begin{equation}\label{eq:count}
+\# V(H(n,-))(\Z)=\prod_{j=1}^{m} r_4(2y_j(n)+1),
+\qquad
+r_4(k)=\#\{u\in\Z^4: \textstyle\sum_{\ell=1}^4 u_\ell^2=k\}.
+\end{equation}
+\item If $S$ is not recursive, neither existence nor exact cardinality is computable, and there is no total computable $B:\N\to\N$ with
+\[
+\# V(H(n,-))(\Z)\leq B(n)\quad(n\in\N).
+\]
+In particular no computable bound in terms of coefficient encoding length is possible even under the stated geometric and local-solubility promises and the promise of finiteness.
+\end{enumerate}
+\end{theorem}
+Both theorems are statements about fixed affine dimension and one scalar parameter. The first controls nonnegative integral points, not all ordinary integral points. The second controls all ordinary integral points, but makes only their \emph{projection} unique. This distinction is important.
+
+\section{A quadratic circuit with two constant local escape sections}
+\subsection{Gate equations and a padded source}
+Let $S\subseteq\N$ be recursively enumerable. Define the padded set
+\[
+T=\{a\in\Z_{>0}: (\oddpart(a)-1)/2\in S\},
+\]
+where $\oddpart(a)$ is the positive odd part of $a$. Set $0\notin T$. The map from a positive integer to its odd part is computable, so $T$ is recursively enumerable. For every $k,n\in\N$,
+\begin{equation}\label{eq:pad}
+2^k(2n+1)\in T\quad\Longleftrightarrow\quad n\in S.
+\end{equation}
+Apply Theorem~\ref{thm:sf} to $T$ to obtain a fixed $F(a,y)$ with $m$ witness coordinates. The padding will permit a fixed parameter substitution after a finite exceptional set of nonsmooth fibers is excluded. It is not necessary to compute membership in $S$ for any small input.
+
+Split $F=F_+-F_-$, where $F_+$ and $F_-$ have nonnegative integer coefficients. Replace the parameter input by a new variable $D$. Express $F_+(D,y)$ and $F_-(D,y)$ using a fixed finite straight-line circuit with addition and multiplication, nonnegative integer constants, and input wires $D,y$. For each internal gate with output $g$, include one residual $g-u-v$ or $g-uv$, as appropriate. Denote the final output wires (possibly input wires or constants) by $U,V$. For any values of the inputs in a commutative ring, the simultaneous vanishing of these residuals gives exactly one full gate tuple, computed in topological order. For nonnegative integer inputs all gate values are nonnegative. This remains true for constant and zero polynomials, without requiring any division.
+
+\subsection{The selector}
+Introduce variables $b,t$ and append the following residuals to the gate equations:
+\begin{equation}\label{eq:gadget}
+\begin{aligned}
+&b(b-1), &&(2t-b)(3t-b), && D-a(1-b),\\
+&b y_j\quad(1\le j\le m),&& (1-b)(U-V).&&
+\end{aligned}
+\end{equation}
+Write $Q_1,\ldots,Q_L$ for all residuals, and $x$ for all variables except the external parameter $a$. Every residual has total degree at most two, even when $a$ is counted as a variable. All coordinates are ordinary affine coordinates; there is no hidden existential quantification.
+
+\begin{lemma}[Integer branch and local branches]\label{lem:gadget}
+The simultaneous zero set of the residuals has the following properties.
+\begin{enumerate}
+\item For $a\in\N$, its nonnegative integer solutions are in bijection with $\{y\in\N^m:F(a,y)=0\}$.
+\item For arbitrary integer $a$, all ordinary integer solutions have $b=t=0$, $D=a$, and are the unique gate extensions of integer solutions $F(a,y)=0$.
+\item For every $a$, including an indeterminate $a$, the residuals vanish on two constant rational tuples $p_2,p_3$. They have $b=1$, $t=1/2$ or $1/3$, respectively, $D=0$, $y=0$, and the gate values of $F_+(0,0)$ and $F_-(0,0)$. These tuples belong to $\Z[1/2]^{\dim x}$ and $\Z[1/3]^{\dim x}$, respectively.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Over the integers $b(b-1)=0$ forces $b=0$ or $1$. If $b=1$, the second residual forces $t=1/2$ or $1/3$, neither an integer. Hence $b=0$ and $6t^2=0$ gives $t=0$. Then $D=a$, the last residual is $U-V$, and the gate equations enforce precisely $F(a,y)=0$. Given $y$, every other variable is fixed. For $a,y\geq0$ all circuit variables are nonnegative, proving the first two assertions. In the rational escape branch $b=1$ the final residual vanishes independently of the circuit outputs, the parameter residual sets $D=0$ for all $a$, and $by_j=0$ is achieved by $y=0$. The gate variables are fixed integers because the input wires are zero. Both rational values of $t$ satisfy the second residual. No gate depends on $b,t$ except through the separately specified $D$ and $y$.
+\end{proof}
+For a prime $p\ne2$ choose the first tuple, and for $p=2$ choose the second. Thus there is a $\Z_p$-solution for every $p$ without testing $F(a,y)=0$ at all. In fact these are rational sections over two principal open subsets of $\Spec\Z$ whose union covers the entire base.
+
+\section{A smoothing that preserves all integral solutions}
+\subsection{Split quadratic suspension}
+Set
+\begin{equation}\label{eq:P}
+P(a,x)=\sum_{\nu=1}^L Q_\nu(a,x)^2,\qquad
+J_c(a,x,z,w)=cP(a,x)+2z^2+z+2w^2+w,
+\end{equation}
+where $c$ is a positive integer to be chosen. This is a quartic of total degree at most four, and has degree exactly four in the witness variables: the $t^4$ coefficient is $36c$ from the second residual of \eqref{eq:gadget}. No other residual in either construction depends on $t$. The construction works identically for the augmented residual list of Section~\ref{sec:finite}.
+
+\begin{lemma}[Integral preservation and geometry]\label{lem:smooth}
+For any positive integer $c$ the following hold.
+\begin{enumerate}
+\item An ordinary integer zero of $J_c$ is exactly a simultaneous integer zero of the residuals, extended by $z=w=0$. The assertion also holds in the nonnegative orthant.
+\item Each of the two constant rational tuples extends to a section of $J_c=0$ by $z=w=0$. The partial derivative $\partial_zJ_c=4z+1$ is $1$ there, and indeed at every ordinary integral point.
+\item Over $\Q(i)$, an invertible affine change of coordinates converts the equation to
+\begin{equation}\label{eq:split}
+uv=2-8cP(a,x),\quad
+u=(4z+1)+i(4w+1),\quad v=(4z+1)-i(4w+1).
+\end{equation}
+The total space and every rational-parameter fiber are geometrically integral and rational over $\Q(i)$.
+\item For a fixed parameter $a_0$ the fiber is smooth in characteristic zero if and only if the system
+\begin{equation}\label{eq:critical}
+4cP(a_0,x)-1=0,\qquad \partial_{x_j}P(a_0,x)=0\ \text{for all }j
+\end{equation}
+has no solution over an algebraic closure. The corresponding total-space condition also includes $\partial_aP=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For every $h\in\Z$, $2h^2+h=h(2h+1)\geq0$, with equality precisely at $h=0$. Together with the squared integer residuals and $c>0$, this proves assertion (1). At the two rational residual-zero tuples, the suspension coordinates $z=w=0$ solve the equation, proving (2). The identity
+\[
+8J_c=(4z+1)^2+(4w+1)^2-\bigl(2-8cP(a,x)\bigr)
+\]
+proves (3)'s change of coordinates. In the polynomial ring over any characteristic-zero algebraic closure, the right-hand side of \eqref{eq:split} is a nonzero polynomial: its $t^4$ coefficient is $-288c$. With $R$ the polynomial ring on the remaining variables, $uv-f$ for nonzero $f\in R$ is irreducible: as a polynomial in $v$ over $R[u]$ it is primitive (the coefficients $u,-f$ are coprime) and linear over the fraction field. It generates a prime ideal because the polynomial ring is a UFD. On the nonempty dense open set $u\ne0$ we solve $v=f/u$, obtaining an isomorphism to $\mathbb G_m\times\A^e$ over $\Q(i)$, where $e$ is the number of remaining coordinates. The proof applies before and after fixing $a$. Finally, differentiation of $uv-f=0$ shows that a singularity occurs exactly at $u=v=0$, $f=0$, and $df=0$ in all remaining variables. Since $f=2-8cP$, this gives (4). The same follows directly from the equations $z=w=-1/4$ and $cP=1/4$.
+\end{proof}
+The quadratic suspension is essential here: using just $P=0$ would make every characteristic-zero zero of all the residuals singular, since all first derivatives of $P$ vanish there. A single shifted square suffices to avoid this problem at integer points, but the two-square version yields the explicit geometric rationality in \eqref{eq:split}.
+
+\subsection{A regular value uniform in the parameter}
+\begin{lemma}[Finitely many critical values]\label{lem:critical}
+Let $K$ be an algebraically closed field of characteristic zero and let $P\in K[X_1,\ldots,X_e]$. The values $P(x)$ at points with all partial derivatives zero form a finite set.
+\end{lemma}
+\begin{proof}
+The critical locus has finitely many irreducible components. On each nonempty component with function field $L$, the class of $P$ has zero differential in $\Omega^1_{L/K}$: the expression $dP=\sum_j(\partial_jP)dX_j$ vanishes on the component. The kernel of $d:L\to\Omega^1_{L/K}$ is the relative algebraic closure of $K$ in $L$ in characteristic zero (extend a transcendence basis and use separability). Since $K$ is algebraically closed, this kernel is $K$. Thus $P$ equals a single constant on that component. There are only finitely many components, including when the critical locus is empty. No properness of the polynomial map is needed.
+\end{proof}
+
+\begin{lemma}[Effective constant scale and padding]\label{lem:uniform}
+For the polynomial $P(a,x)$ in \eqref{eq:P}, one can choose a single positive integer $c$ and a nonzero $q\in\Z[a]$ such that $J_c$ is smooth over $\Q$ and every characteristic-zero fiber at $a_0$ with $q(a_0)\ne0$ is smooth. In addition, one can choose an integer $k\ge0$ such that every $a=2^k(2n+1)$, $n\in\N$, satisfies $q(a)\ne0$. All choices are effective given the coefficients of $P$.
+\end{lemma}
+\begin{proof}
+First regard $P$ as a polynomial in $x$ over the algebraic closure of $\Q(a)$, where $a$ is transcendental. By Lemma~\ref{lem:critical}, only finitely many of the distinct rational values $1/(4c)$, for $c\in\Z_{>0}$, can be critical values. Secondly apply the same lemma to $P$ over $\overline{\Q}$ with variables $(a,x)$, to exclude finitely many additional $c$ for which the total space would be singular. Choose one $c$ avoiding both finite lists.
+
+For this $c$, the ideal generated by $4cP-1$ and all $\partial_{x_j}P$ in $\Q(a)[x]$ is the unit ideal: otherwise a maximal ideal over the algebraic closure would give a critical point at the excluded value, by the weak Nullstellensatz. Clearing the finitely many denominators in a polynomial identity for $1$ gives
+\begin{equation}\label{eq:certificate}
+q(a)= B_0(a,x)(4cP(a,x)-1)+\sum_j B_j(a,x)\partial_{x_j}P(a,x)
+\end{equation}
+with $B_j\in\Z[a,x]$ and nonzero $q\in\Z[a]$, after clearing constant denominators as well. Any common zero of the specialized ideal must have $q(a_0)=0$. This proves the first assertion with Lemma~\ref{lem:smooth}. To compute the choices, test the two unit ideals using Gr\"obner bases, respectively over $\Q(a)$ and over $\Q$ in $(a,x)$, in increasing $c$. The preceding argument proves termination. A lexicographic elimination basis with $x$ preceding $a$ gives a nonzero member of the elimination ideal in $\Q[a]$, which can be cleared to an integer $q$; alternatively compute \eqref{eq:certificate} directly.
+
+Choose $k$ with $2^k$ larger than a Cauchy bound for the complex root moduli of $q$ (choose any positive bound if $q$ is constant). Every $2^k(2n+1)$ is at least $2^k$ and so is not a root. The computation involves only polynomial arithmetic and finite searches. It does not consult $S$.
+\end{proof}
+
+\section{Proof of the uniform theorem}
+With the padded source $F$ of Section~2 and the scale and exponent of Lemma~\ref{lem:uniform}, define once and for all
+\begin{equation}\label{eq:mainpoly}
+G(A,\mathbf X)=J_c\bigl(2^k(2A+1),x,z,w\bigr),\qquad \mathbf X=(x,z,w).
+\end{equation}
+The substitution is affine linear over the integers and is an automorphism of the affine parameter line over $\Q$. It does not increase total degree and leaves the $36ct^4$ term unchanged. It carries the smooth geometrically integral total space to an isomorphic total space, and all fibers at $A=n\in\N$ are smooth by construction. The rationality of each over $\Q(i)$ follows from Lemma~\ref{lem:smooth}. The two rational sections remain constant, and $\partial_zG=1$ along both. At every prime the appropriate section belongs to $\Z_p$ and reduces to a point modulo $p^r$ for every $r\ge1$. The Chinese remainder theorem combines these reductions into a solution modulo an arbitrary positive integer. The sections also give real and rational points, whether or not $n\in S$.
+
+By Lemmas~\ref{lem:gadget} and \ref{lem:smooth}, the number of nonnegative integer points equals the number of $y\in\N^m$ with $F(2^k(2n+1),y)=0$. By \eqref{eq:pad} and the single-fold theorem it is exactly $\boldsymbol{1}_S(n)$. No circuit, branch or suspension variable is free on this branch. This proves Theorem~\ref{thm:main}(1)--(3).
+
+Finally, all dimensions, coefficients, $c$, and $k$ are constants independent of $n$. Specializing the fixed polynomial $G$ to the binary integer $n$ involves a fixed number of integer additions and multiplications of $O(\log(n+2))$-bit numbers (the degree in $A$ is at most four). The equation has a fixed finite number of monomials. Its binary encoding therefore has length $O(\log(n+2))$ and is produced in polynomial time. The result is uniform in the fiber parameter, not an asserted efficient compiler from arbitrary machines to the upstream single-fold polynomial. This proves (4).
+
+\section{Ordinary integral points and exact counting}\label{sec:finite}
+The first construction permits extra ordinary integral points if $F(a,y)=0$ happens to have solutions with negative coordinates. We now remove those by a different construction, without falsely identifying four-square witnesses as unique.
+
+For each $y_j$ append four fresh variables $r_{j1},\ldots,r_{j4}$ and the quadratic residual
+\begin{equation}\label{eq:guard}
+\sum_{\ell=1}^4r_{j\ell}^2-2y_j-1.
+\end{equation}
+An ordinary integer solution forces $2y_j+1\geq0$, hence $y_j\geq0$. Conversely each nonnegative integer $y_j$ admits such a quadruple by Lagrange's four-square theorem. On the escape branch $y_j=0$, choose $(r_{j1},r_{j2},r_{j3},r_{j4})=(1,0,0,0)$ to extend the two constant rational sections over the same localization rings. All residuals are still quadratic at most. Repeat the suspension and regularization steps \emph{for this augmented polynomial}, allowing different constants $c,k$; call the final polynomial $H(A,\mathbf X)$. Its total degree and all geometric and local assertions follow verbatim. The augmentation has no $t$ term.
+
+For any ordinary integral zero of $H(n,-)$ the suspension coordinates vanish, all residuals vanish, and the integral branch is the only possible one. The guards force $y\geq0$. Thus the source equation at $a=2^k(2n+1)$ has precisely one possible $y$ if $n\in S$ and none otherwise. The branch variables and gate variables are then forced; the four-square choices for each coordinate are independent. Each such choice is bounded in absolute value by $\sqrt{2y_j+1}$, hence finite. This proves \eqref{eq:count}, including all coordinates. The source witness need not be known effectively in advance to prove the existence and cardinality of the finite fiber.
+
+Jacobi's classical four-square formula (ordered, signed tuples) states \cite{hardy}
+\[
+r_4(N)=8\sum_{d\mid N,\,4\nmid d}d\qquad(N\ge1).
+\]
+Since every argument $N=2y_j+1$ is odd and positive, we obtain
+\begin{equation}\label{eq:bound}
+r_4(2y_j+1)=8\sigma(2y_j+1)\ge 8(2y_j+1),
+\end{equation}
+where $\sigma$ is the sum-of-divisors function. If $n\in S$, all factors in \eqref{eq:count} are positive, and for each $j$ the full count is at least $8(2y_j+1)$. The odd argument in the guard is deliberate: ordinary $r_4(y_j)$ need not grow with $y_j$ (e.g., along powers of four).
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}(3)]
+If the exact count or nonemptiness were computable, its positivity would decide $S$. Suppose instead a total computable upper bound $B(n)$ existed. Given $n$, compute $B(n)$ and search every $y\in\{0,\ldots,B(n)\}^m$ for a zero of the original polynomial $F(2^k(2n+1),y)$. If $n\in S$, the unique witness must lie in this box by \eqref{eq:count}--\eqref{eq:bound}; if $n\notin S$, no nonnegative witness exists. The finite search would decide $S$. This contradiction proves the no-bound claim. A bound depending on the bit length of the specialized equation would give a bound depending computably on $n$, so it too is impossible. The fixed number of variables and degree do not need to be part of the bound. The polynomial-time specialization argument for $G$ also applies to $H$.
+\end{proof}
+
+\section{Consequences and significance}
+\begin{corollary}[Undecidability within a strongly promised class]\label{cor:class}
+Assuming Theorem~\ref{thm:sf}, there is a dimension $d$ in which no algorithm decides whether an integer quartic has an ordinary integer point, even if it is promised that its affine hypersurface is smooth, geometrically integral and geometrically rational, that two specified rational points over $\Z[1/2]$ and $\Z[1/3]$ are nonsingular local sections, and that the set of ordinary integral points is finite. The corresponding nonnegative-integer problem is undecidable even under the promise of at most one complete nonnegative point.
+\end{corollary}
+\begin{proof}
+Fix a nonrecursive recursively enumerable $S$, for example a halting set. The maps in Theorems~\ref{thm:main} and \ref{thm:finite} are computable and land in the promised classes. The two rational points, if required as part of the input, can be appended as fixed data. A decision algorithm on either promised class would decide $S$. Its behavior on inputs outside the promise is irrelevant.
+\end{proof}
+
+\begin{corollary}[No computable integral height bound]\label{cor:height}
+For either of the two promised existence problems, there is no computable function of the equation length bounding the sup norm of one suitable integer point whenever one exists. For the nonnegative version the point is the unique complete nonnegative witness; for the ordinary version the claim concerns a smallest ordinary integer point.
+\end{corollary}
+\begin{proof}
+Such a bound would turn existence into finite enumeration in a cube of the prescribed radius (restricted to the nonnegative orthant for $G$), contradicting Corollary~\ref{cor:class}. In fact the same contradiction applies to a bound given the scalar input $n$.
+\end{proof}
+
+\begin{corollary}[Every partial computable function as a projected integral fiber]\label{cor:partial}
+For every partial computable $f:\N\rightharpoonup\N$, there is a fixed family with the properties of Theorem~\ref{thm:finite} such that the projection of its ordinary integral fiber to one specified coordinate is $\{f(n)\}$ when $f(n)$ is defined and empty otherwise. Its finite cardinality when nonempty is at least $8(2f(n)+1)$.
+\end{corollary}
+\begin{proof}
+The padded graph $\{(a,v):a>0,\ f((\oddpart(a)-1)/2)=v\}$ is recursively enumerable in $\N^2$. Apply the single-fold theorem with these two inputs and treat $v$ as the first witness coordinate, followed by the uniquely determined auxiliary coordinates. For each $a$, there is at most one complete natural witness because $f$ is a partial function. Use the same compiler, ordinary integer guards, suspension, and padding. The selected projection is $v=f(n)$; the factor of \eqref{eq:bound} for this coordinate gives the stated cardinality bound.
+\end{proof}
+
+\begin{remark}[Turing degree of the counting function]
+For the fixed family $H$ the exact finite count is Turing equivalent to membership in $S$: the count decides membership by positivity; conversely, a membership oracle tells whether the count is zero, and on a positive instance exhaustive enumeration of natural tuples finds the unique source witness. Formula \eqref{eq:count} then gives the exact count using integer divisor enumeration. Thus the construction realizes the counting obstruction for every recursively enumerable Turing degree, not merely one complete undecidable set.
+\end{remark}
+
+\paragraph{What is stronger than the upstream statement?}
+Family 242 supplies single-fold polynomial equations with fixed but unspecified degree and dimension. Quadratic circuits and sums of squares reduce the degree without destroying uniqueness, but alone they produce singular hypersurfaces, no local-solubility promise, and no finiteness guarantee over all of $\Z$. Here the two-section selector isolates arithmetic obstruction from all local tests; the shifted-square suspension both preserves all integral solutions and supplies a birational parameterization over $\Q(i)$; and the regular-value and padding argument makes one fixed quartic work for every natural parameter. The odd four-square guards yield a quantitative, noncomputably bounded counting obstruction over ordinary integers. These features occur together, not in different unrelated examples. The ordinary-integer existence reduction without the finiteness or single-fold claims could also be obtained from classical DPRM; the stronger counting and projected uniqueness depend on the single-fold input.
+
+\paragraph{Limits of the result.}
+The theorem is a new derived construction under the requested assumption, not a new independent proof of the single-fold conjecture, and not a claim to solve rational-point undecidability. Indeed the two rational sections ensure rational points in every fiber. We have not proved rationality over $\Q$ itself, smoothness of the projective closure, smooth reduction at every geometric point modulo every prime, or an at-most-one-point promise for ordinary $\Z$-solutions. The sections are nonsingular even at all their integral reductions, because the indicated derivative is $1$. Numerical ambient dimensions and an expanded universal polynomial require an actual explicit upstream single-fold witness polynomial; the present proof is existential and uniform once that polynomial is supplied. The new proof has not been kernel-checked in Lean.
+
+\section{Reproducibility, prior art and further questions}
+\paragraph{Source selection.} We examined the three repository README files \cite{anthropic,openai,axiom} and the OpenAI manuscript catalogue \cite{catalogue}. The chosen input is OpenAI's family 242, whose natural-witness formulation is confirmed by its Lean challenge and scope note. The Anthropic complexity and lattice results and AxiomMath's totally real extended Riemann hypothesis are not needed for this transfer. The latter is described by its repository as depending on three literature axioms; no zero-free result is used here. The premise that the claimed results are correct is adopted, not independently established.
+
+\paragraph{Prior art and novelty status.} Negative Hilbert's tenth problem over $\Z$ is classical (Davis--Putnam--Robinson--Matiyasevich); single-fold representations are substantially stronger. Polynomial-time fixed-degree encodings, four-square guards, sum-of-squares systems, critical-value arguments, and hypersurfaces $uv=f$ are all standard ingredients in isolation. Our targeted searches for single-fold smooth quartics, finite integral fibers, and simultaneous everywhere-local solubility did not locate the combined normal form in this note. Recent work also transfers rational Hilbert-tenth undecidability to smooth projective varieties over $\Q$ \cite{kriebel}; that concerns rational points, whereas our quartics always have rational points and address integral-point counting and uniqueness. This is a limited literature check, not a proof of precedence or a claim that each ingredient is novel. Whether the combined result merits the term breakthrough requires expert review.
+
+\paragraph{Companion artifact.} The supplied \texttt{construction.py} is an exact SymPy compiler from a supplied integer polynomial to quadratic residuals in either version; it also includes the terminating Gr\"obner-basis regularization algorithm, padding, and a four-square counting routine. Its self-test checks the quartic identity, constant rational sections, natural witness lifts on a decidable example, four-square counts by independent finite enumeration, and an exact regularization example. The self-test does not build the unspecified universal single-fold polynomial, formalize the new theorem, or certify arbitrary inputs by finite experimentation. Run \texttt{python construction.py}. The general algorithm may be computationally impractical for large source polynomials.
+
+\paragraph{Further research questions.}
+Can one replace the geometric rationality over $\Q(i)$ by rationality over $\Q$ while retaining the ordinary integral finiteness and the counting formula? Can one achieve at most one \emph{ordinary} integral point, not just at most one nonnegative point or projected witness, perhaps by a single-fold positivity gadget over $\Z$? Can the regularization be made explicit and small, or arranged to give a smooth morphism over the entire affine parameter line? Can one bound the minimal ambient dimension using a concrete single-fold universal polynomial? A Lean formalization would naturally separate the arithmetic compiler and integral point bijection from the characteristic-zero critical-value and geometric-integrality lemmas.
+
+\begin{thebibliography}{9}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026, family 242, Theorem 1.1. \href{https://github.com/openai/math/blob/main/preprints/Single-fold-Diophantine-representations-September-24-2026/paper.pdf}{Manuscript}. Retrieved via catalogue and scope note; assumed as input.
+\bibitem{scope} OpenAI, \emph{Lean scope note: family 242}. \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{Repository file}; retrieved 30 November 2026, blob \texttt{bd25e975fa489a857799fe63e10890a3de33e9a7}.
+\bibitem{lean} OpenAI, \emph{SingleFold.lean}, comparator challenge statement (not the solution file). \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{Repository file}; blob \texttt{1ca4b4e2c4aabdc4a3a8d45d661502273f4bf919}.
+\bibitem{hardy} G. H. Hardy and E. M. Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., Oxford University Press, 2008. Classical four-square theorem and Jacobi's representation formula.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, \url{https://github.com/anthropics/formal-math}, README blob \texttt{3f0629d9ea71b866bfb52913c78a0309cddea0b1}.
+\bibitem{openai} OpenAI, \emph{math}, \url{https://github.com/openai/math}, README blob \texttt{9dc39b832c0b6d9416c18a9c8d396bcda80ce351}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \url{https://github.com/AxiomMath/erh-totally-real}, README blob \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}.
+\bibitem{catalogue} OpenAI, \emph{Mathematics manuscript collection}, \href{https://github.com/openai/math/blob/main/CONTENTS.md}{CONTENTS.md}, retrieved 30 November 2026.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, 6 October 2026, \url{https://aleckriebel.com/research/rational-point-undecidability/}. For context only; not used in the proof.
+\end{thebibliography}
+\end{document}

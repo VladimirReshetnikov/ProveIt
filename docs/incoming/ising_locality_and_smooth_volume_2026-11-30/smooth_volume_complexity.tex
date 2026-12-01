@@ -1,0 +1,596 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,enumitem,xurl,fancyhdr}
+\usepackage{xcolor}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact volume near a Euclidean ball}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\Rea}{Re}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\B}{\mathbb B}
+\title{Exact Volume Complexity Arbitrarily Close to a Euclidean Ball\\[3pt]\large A direct permanent encoding in analytic strictly convex bodies}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an explicit family of centrally symmetric, real-analytic, strictly
+convex bodies in $\R^{n+1}$ whose normalized volumes are exactly
+$1+\delta a_n\per(X)$, where $X\in[-1,1]^{n\times n}$ and
+$a_n=1/[2^n((n+3)/2)_n]$. Each body has a description by two polynomial
+inequalities of degree at most $4n+2$, evaluable by an arithmetic circuit
+of size $O(n^2)$. The boundaries can lie in any prescribed finite-order
+$C^k$ neighborhood of the unit sphere, with all principal curvatures
+arbitrarily close to one. The construction and volume identity are proved
+directly. Accepting the permanent lower-bound theorem in
+\texttt{anthropics/formal-math}, as stipulated in the research brief, gives
+the same superpolynomial lower bound for exact arithmetic circuits and
+formal border circuits computing these volumes. Exact normalized rational
+volume is also \#P-hard on the subfamily with $0$--$1$ matrix parameters.
+The general hardness of volume and the Gaussian moment method are
+classical; this note's proposed contribution is the explicit, quantitatively
+controlled near-sphere realization. A literature search does not establish
+worldwide novelty. This note is a human-readable proof, not a completed
+Lean formalization.
+\end{abstract}
+\tableofcontents
+
+\section{Statement and mathematical status}
+
+The geometric construction below is independent of any recent repository
+claim. Its arithmetic lower bound uses one accepted input: the quantitative
+permanent theorem in Anthropic's repository~\cite{anthropic}. In the
+repository's gate-count convention, variables and constants count as
+gates, and each other gate adds or multiplies two earlier values. Over
+$\R$, there are constants $c>0$ and $n_0$ such that, for $n\ge n_0$,
+every circuit computing the permanent of an $n\times n$ matrix has more
+than
+\begin{equation}\label{eq:input-lower}
+ L(n):=n^{c(\log_2 n)^{1/3}}
+\end{equation}
+gates. The same bound holds for formal border circuits: their constants
+may be Laurent series in a parameter $\tau$, while the output has no
+negative powers of $\tau$ and has constant coefficient equal to the target
+polynomial. This is precisely the real-field specialization of
+\texttt{Statement.MainTheorem} and
+\texttt{Statement.MainTheoremApprox} in the cited source. We accept this
+input rather than rebuild its proof.
+
+Write $\kappa_d=\vol(\B^d)$ for the unit-ball volume, and write
+$(a)_r=a(a+1)\cdots(a+r-1)$, with $(a)_0=1$.
+For $n\ge1$, put
+\begin{equation}\label{eq:constants}
+ M_n=(4n)^n,\qquad
+ a_n=\frac1{2^n((n+3)/2)_n}
+ =\frac{1}{\prod_{j=0}^{n-1}(n+3+2j)}.
+\end{equation}
+For a real matrix $X=(X_{ij})\in[-1,1]^{n\times n}$ and
+$x=(x_1,\ldots,x_n)\in\R^n$, define the real homogeneous polynomial
+\begin{equation}\label{eq:encoding}
+ P_X(x)=\left(\prod_{i=1}^n\sum_{j=1}^nX_{ij}x_j\right)
+ \left(\prod_{j=1}^nx_j\right).
+\end{equation}
+The permanent will emerge from integrating this short product: the
+extra factor $x_1\cdots x_n$ removes every non-permutation term by parity.
+
+\begin{theorem}[Near-sphere volume encoding]\label{thm:main}
+Let $n\ge1$ and $0<\delta\le(112n^2M_n)^{-1}$. Define
+\begin{equation}\label{eq:body}
+ K_{X,\delta}=\left\{(x,y)\in\R^n\times\R:
+ \norm x^2\le1,\quad
+ y^2\le(1-\norm x^2)(1+\delta P_X(x))^2\right\}.
+\end{equation}
+For every $X\in[-1,1]^{n\times n}$:
+\begin{enumerate}[label=(\roman*)]
+\item $K_{X,\delta}$ is a compact convex body with real-analytic boundary
+and everywhere positive principal curvatures. It is invariant under both $(x,y)\mapsto(-x,y)$ and
+$(x,y)\mapsto(x,-y)$, and therefore is centrally symmetric.
+\item It satisfies
+\begin{equation}\label{eq:inclusion}
+ (1-\delta)\B^{n+1}\subseteq K_{X,\delta}
+ \subseteq(1+\delta)\B^{n+1}.
+\end{equation}
+\item Its normalized volume is the polynomial
+\begin{equation}\label{eq:volume}
+ V_{n,\delta}(X):=\frac{\vol(K_{X,\delta})}{\kappa_{n+1}}
+ =1+\delta a_n\per(X).
+\end{equation}
+\item The two defining polynomials have degree at most $4n+2$ in the
+spatial coordinates and admit an arithmetic-circuit description of size
+$O(n^2)$, with the entries of $X$ and the constant $\delta$
+as coefficients. If these coefficients are rational, their required
+encoding length is polynomial in the parameter encoding length and $n$.
+\end{enumerate}
+For an integer $k\ge2$ and rational $0<\varepsilon\le1/2$, the explicit choice
+\begin{equation}\label{eq:delta}
+ \delta=\delta_{n,k,\varepsilon}:=
+ \frac{\varepsilon}{112(2n+1)^{k+2}(4n)^n}
+\end{equation}
+makes the boundary an $\varepsilon$-small $C^k$ perturbation of the sphere,
+in the extension norm specified in Section~\ref{sec:regularity}, and puts
+every principal curvature in $[1-\varepsilon,1+\varepsilon]$.
+\end{theorem}
+
+\begin{corollary}[Arithmetic and border lower bounds]\label{cor:lower}
+Accept the repository theorem~\eqref{eq:input-lower}. For any allowed
+nonzero choice of $\delta$ depending only on $n$, each arithmetic circuit
+computing $V_{n,\delta}(X)$ on a nonempty real open subset of
+$(-1,1)^{n^2}$ has more than $L(n)-4$ gates for all sufficiently large $n$.
+The identical conclusion holds for formal border circuits computing the
+polynomial $V_{n,\delta}$. In particular it holds with
+$\delta=\delta_{n,k,\varepsilon}$, for every prescribed $k$ and
+$\varepsilon$ as above, even when $\varepsilon$ decreases with $n$.
+\end{corollary}
+
+These are lower bounds for arithmetic circuits, not a proof that
+$\mathsf P\ne\mathsf{NP}$ or a bit-complexity lower bound for every possible
+algorithm. Section~\ref{sec:complexity} states the exact model and
+separates the arithmetic theorem from the classical \#P-hardness statement.
+
+\section{The polynomial encoding and its quantitative bounds}
+
+The polynomial in~\eqref{eq:encoding} has spatial degree $2n$, degree
+$n$ in the entries of $X$, and real coefficients. Computing $n$ dot
+products and multiplying the resulting $2n$ factors takes $O(n^2)$
+arithmetic operations. Expanding into a dense list of all monomials
+is unnecessary and can be exponentially larger. The representation model
+in Theorem~\ref{thm:main} is the compact arithmetic-circuit representation.
+
+All derivative norms below are operator norms of multilinear forms with
+respect to the ordinary Euclidean norm.
+
+\begin{lemma}[Pointwise and derivative estimates]\label{lem:bounds}
+For $X\in[-1,1]^{n\times n}$ and all $x\in\R^n$,
+\begin{equation}\label{eq:sharp-p}
+ |P_X(x)|\le\norm x^{2n}.
+\end{equation}
+On the ball $\norm x\le2$,
+\begin{equation}\label{eq:c2-bounds}
+ |P_X(x)|\le M_n,\qquad
+ \norm{DP_X(x)}\le nM_n,\qquad
+ \norm{D^2P_X(x)}\le n^2M_n.
+\end{equation}
+For $R>0$ and $0\le j\le2n$ one also has
+\begin{equation}\label{eq:general-derivative}
+ \sup_{\norm x\le R}\norm{D^jP_X(x)}
+ \le(2n)_j^{\mathrm{fall}} n^{n/2}R^{2n-j},
+\end{equation}
+where $(2n)_j^{\mathrm{fall}}=(2n)(2n-1)\cdots(2n-j+1)$.
+Derivatives of order greater than $2n$ vanish.
+\end{lemma}
+\begin{proof}
+Cauchy--Schwarz gives
+$|\sum_jX_{ij}x_j|\le\sqrt n\norm x$. The arithmetic--geometric
+mean inequality gives
+$\prod_j|x_j|\le(\norm x/\sqrt n)^n$. Multiplying these estimates
+proves~\eqref{eq:sharp-p}.
+
+The expression in~\eqref{eq:encoding} is a product of $2n$ real linear
+forms. The first $n$ forms
+have operator norm at most $\sqrt n$ and the last $n$ at most one.
+The $j$th derivative is a sum of $(2n)_j^{\mathrm{fall}}$ terms:
+choose an ordered list of $j$ distinct factors to differentiate. The
+remaining factors have magnitude at most their norms times $R$, and
+each differentiated factor is evaluated on a unit direction. The
+product of all factor norms is at most $n^{n/2}$. This proves
+\eqref{eq:general-derivative}.
+
+At $R=2$, the bounds for orders zero, one, and two are respectively at
+most
+$n^{n/2}2^{2n}$, $n\,n^{n/2}2^{2n}$, and
+$n^2n^{n/2}2^{2n}$. Since $n^{n/2}\le n^n$, these are bounded by
+$M_n,nM_n,n^2M_n$.
+\end{proof}
+
+\section{Global convexity, smoothness, and the equator}
+
+The second inequality in~\eqref{eq:body} has the form $G(x,y)\le0$,
+where, setting $q=\norm x^2$ and $h=1+\delta P_X$,
+\begin{align}
+ G(x,y)&=y^2-(1-q)h^2\label{eq:g}\\
+ &=q+y^2-1+(q-1)R_X(x),\qquad
+ R_X(x)=2\delta P_X(x)+\delta^2P_X(x)^2.\label{eq:gexpand}
+\end{align}
+The first inequality $q\le1$ in the definition is retained in the global
+polynomial description. Without it, zeros of $h$ outside the unit ball
+could introduce extraneous points. The following argument proves that
+no such issue occurs in the convex neighborhood used for the proof.
+
+\begin{lemma}[A uniformly strongly convex defining function]\label{lem:hessian}
+If $0<\delta\le(112n^2M_n)^{-1}$, then on the open convex cylinder
+$\{\norm x<2\}\times\R$ one has
+\begin{equation}\label{eq:hessian}
+ \frac32 I\preceq D^2G\preceq\frac52 I.
+\end{equation}
+Moreover $h>0$ on that cylinder, and its sublevel set $G\le0$ is
+exactly $K_{X,\delta}$.
+\end{lemma}
+\begin{proof}
+Abbreviate $M=M_n$. Since $\delta M\le1$, Lemma~\ref{lem:bounds}
+and the product rule give, on $\norm x\le2$,
+\begin{align*}
+ |R_X|&\le3\delta M,\\
+ \norm{DR_X}&=\norm{2\delta(1+\delta P_X)DP_X}
+ \le4\delta nM,\\
+ \norm{D^2R_X}&\le
+ 2\delta|1+\delta P_X|\norm{D^2P_X}
+ +2\delta^2\norm{DP_X}^2
+ \le6\delta n^2M.
+\end{align*}
+Here $|q-1|\le3$, $\norm{Dq}\le4$, and $D^2q=2I$. Consequently
+\begin{align}
+ \norm{D^2[(q-1)R_X]}
+ &\le3(6\delta n^2M)+2(3\delta M)
+       +2(4)(4\delta nM)\notag\\
+ &\le56\delta n^2M\le\tfrac12.\label{eq:hess-bound}
+\end{align}
+The perturbation is independent of $y$, so this is also its Hessian
+bound in $\R^{n+1}$. Since $D^2(q+y^2-1)=2I$, it proves
+\eqref{eq:hessian}.
+
+In fact $\delta M\le1/112$, so $h\ge1-\delta M>0$ in the
+cylinder. If $G\le0$, equation~\eqref{eq:g} implies $q\le1$;
+conversely all points of $K_{X,\delta}$ belong to the cylinder and
+satisfy $G\le0$. This proves the sublevel-set assertion.
+\end{proof}
+
+A strongly convex function on a convex domain has convex sublevel sets:
+restrict the function to every line segment and apply the one-dimensional
+convexity inequality. Lemma~\ref{lem:hessian} therefore proves global
+convexity of $K_{X,\delta}$, including the region near its equator
+$q=1,y=0$. It is closed and bounded, and $G(0,0)=-1$, so it has
+nonempty interior and is a convex body.
+
+At every boundary point with $y\ne0$, $\partial G/\partial y=2y\ne0$.
+At a boundary point with $y=0$, positivity of $h$ implies $q=1$, and
+\begin{equation}\label{eq:equator-gradient}
+ D_xG=2xh^2\ne0.
+\end{equation}
+The real-analytic implicit-function theorem now proves analyticity of
+the entire boundary. On any unit tangent vector $v$, its outward second
+fundamental form is
+$D^2G[v,v]/\norm{DG}$; it is positive by~\eqref{eq:hessian}.
+Thus all principal curvatures are positive. Because $P_X$ has even degree, $P_X(-x)=P_X(x)$, and the defining
+inequalities are invariant under $y\mapsto-y$. These facts prove the
+asserted symmetries.
+
+\section{Quantitative proximity to the sphere}\label{sec:regularity}
+
+Consider the polynomial map
+\begin{equation}\label{eq:phi}
+ \Phi_X(x,y)=(x,y[1+\delta P_X(x)]).
+\end{equation}
+It maps $\B^{n+1}$ bijectively onto $K_{X,\delta}$ and the sphere
+onto $\partial K_{X,\delta}$; its inverse on this region divides the last
+coordinate by the positive function $h(x)$. For $\norm x\le1$, the
+sharper estimate~\eqref{eq:sharp-p} gives $1-\delta\le h\le1+\delta$.
+It follows that $K_{X,\delta}\subseteq(1+\delta)\B^{n+1}$. Conversely,
+if $\norm{(x,y)}\le1-\delta$, then
+\[
+ \norm{(x,y/h(x))}^2
+ \le\frac{\norm x^2+y^2}{(1-\delta)^2}\le1,
+\]
+which proves the other inclusion in~\eqref{eq:inclusion}.
+
+\begin{definition}[The $C^k$ extension norm]
+For a map defined on a neighborhood of the closed unit ball, set
+\[
+ \norm F_{C^k(\B)}=
+ \max_{0\le j\le k}\sup_{\norm w\le1}\norm{D^jF(w)}.
+\]
+We call a boundary an $\varepsilon$-small $C^k$ perturbation of the
+sphere when it is parametrized by the restriction to the sphere of an
+embedding $\Phi$ with
+$\norm{\Phi-\mathrm{id}}_{C^k(\B)}\le\varepsilon$.
+This gives a specific, dimension-independent convention for the
+closeness assertion. It implies the usual fixed-order smooth closeness
+of the boundary parametrizations.
+\end{definition}
+
+$yP_X(x)$ is a product of $2n+1$ real linear forms. The product-of-linear-forms argument of Lemma~\ref{lem:bounds},
+now on the unit ball, gives
+\begin{equation}\label{eq:phi-bound}
+ \sup_{\norm{(x,y)}\le1}\norm{D^j[yP_X(x)]}
+ \le(2n+1)^j n^{n/2}\le(2n+1)^jM_n
+\end{equation}
+for all $j\ge0$; for $j>2n+1$ the derivative is zero. The choice
+\eqref{eq:delta} thus makes
+$\norm{\Phi_X-\mathrm{id}}_{C^k(\B)}\le\varepsilon$.
+
+Here is a separate explicit check of the curvature claim. Put
+$b=\delta n^2M_n$. The preceding estimates also yield
+\begin{equation}\label{eq:gradient-bound}
+ \norm{D[(q-1)R_X]}
+ \le3(4\delta nM_n)+4(3\delta M_n)
+ \le24\delta nM_n\le24b.
+\end{equation}
+Every boundary point has Euclidean norm between $1-\delta$ and
+$1+\delta$. Since $\delta\le b$, equations~\eqref{eq:hess-bound}
+and~\eqref{eq:gradient-bound} put its principal curvatures in
+\begin{equation}\label{eq:curvinterval}
+ \left[\frac{2-56b}{2+26b},\,
+       \frac{2+56b}{2-26b}\right].
+\end{equation}
+For~\eqref{eq:delta} we have $b\le\varepsilon/112$ and
+$b\le1/224$. Hence
+\[
+ \frac{82b}{2-26b}\le\frac{82\varepsilon/112}{2-26/224}
+ <\varepsilon,
+ \qquad \frac{82b}{2+26b}<\varepsilon.
+\]
+Subtracting one from the upper endpoint and subtracting the lower
+endpoint from one proves the interval $[1-\varepsilon,1+\varepsilon]$.
+
+For fixed $k$, the binary length of the rational number in
+\eqref{eq:delta} is
+$O(n\log(n+1)+k\log(n+1)+\operatorname{bits}(\varepsilon))$.
+Thus choosing a very small perturbation does not hide an exponentially
+long rational coefficient in the input description.
+
+\section{The exact volume identity}
+
+We first prove the moment identity directly; no unproved integration
+formula is needed. Let $G_1,\ldots,G_n$ be independent standard real
+Gaussians, each with mean zero and variance one. Expanding the first
+product in~\eqref{eq:encoding} chooses one column $j_i$ for each row
+$i$. Let $r_j$ be the number of rows choosing column $j$, so
+$r_1+\cdots+r_n=n$. The corresponding monomial in $P_X(G)$ is a
+coefficient times $\prod_jG_j^{r_j+1}$.
+
+A moment of an odd power of a centered Gaussian is zero, by reflection
+symmetry. Thus a term can survive only if every $r_j$ is odd, and
+therefore at least one. Since their sum is $n$, every $r_j$ must equal
+one. The surviving choices are exactly the permutations. For each,
+independence and $\E G_j^2=1$ give moment one. Consequently
+\begin{equation}\label{eq:gauss}
+ \E P_X(G)=\sum_{\sigma\in S_n}\prod_{i=1}^nX_{i,\sigma(i)}
+ =\per(X).
+\end{equation}
+
+Write $G=R\Theta$, where $\Theta$ is uniform on $S^{n-1}$,
+independent of $R$ (for $n=1$, this is the uniform sign on $S^0$).
+The random variable $R^2/2$ has density
+$t^{n/2-1}e^{-t}/\Gamma(n/2)$, so
+$\E R^{2n}=2^n\Gamma(3n/2)/\Gamma(n/2)=2^n(n/2)_n$.
+Homogeneity and~\eqref{eq:gauss} give
+\begin{equation}\label{eq:sphere}
+ \E P_X(\Theta)=\frac{\per(X)}{2^n(n/2)_n}.
+\end{equation}
+
+Vertical slicing of the body gives
+\begin{equation}\label{eq:slicing}
+ \vol(K_{X,\delta})=
+ 2\int_{\norm x\le1}\sqrt{1-\norm x^2}\,
+       [1+\delta P_X(x)]\,dx.
+\end{equation}
+The same formula with $\delta=0$ equals $\kappa_{n+1}$. Under the
+probability measure on the unit ball of $\R^n$ with density proportional
+to $\sqrt{1-\norm x^2}$, the squared radius $T$ has beta distribution
+with parameters $(n/2,3/2)$. This follows by the substitution $t=r^2$
+in the polar integration element $r^{n-1}\sqrt{1-r^2}\,dr$.
+Its $n$th moment is
+\begin{equation}\label{eq:beta}
+ \E T^n=\frac{B(3n/2,3/2)}{B(n/2,3/2)}
+ =\frac{(n/2)_n}{((n+3)/2)_n}.
+\end{equation}
+The angular and radial variables are independent. Combining
+\eqref{eq:sphere} and~\eqref{eq:beta} proves that the normalized
+weighted integral of $P_X$ in~\eqref{eq:slicing} is
+$a_n\per(X)$. Equation~\eqref{eq:volume} follows.
+
+\paragraph{Small-dimensional checks.}
+For $n=1$, $P_{[a]}(x)=a x^2$ and $a_1=1/4$, so
+$\vol(K)/\kappa_2=1+\delta a/4$.
+For $n=2$, $a_2=1/35$, so the normalized volume is
+\[
+ 1+\frac{\delta}{35}(X_{11}X_{22}+X_{12}X_{21}).
+\]
+These examples also check the dimension-dependent normalization: using
+a uniform measure on the $n$-ball without the vertical slice weight
+would give a different, incorrect coefficient.
+
+\section{The exact complexity transfer}\label{sec:complexity}
+
+\subsection{Arithmetic circuits and open domains}
+
+Use the gate model specified in Section 1, over $\R$, with unrestricted
+real constants. Suppose a circuit of size $s$ agrees with
+$V_{n,\delta}(X)$ on a nonempty open subset of $(-1,1)^{n^2}$.
+Its output is a polynomial. Two real polynomials agreeing on a nonempty
+open set agree identically: successively fix all but one coordinate in
+an open box and use that a nonzero univariate polynomial has only
+finitely many roots. Thus its output is the polynomial in
+\eqref{eq:volume} on all matrix variables.
+
+Appending a constant $-1$, an addition gate, the nonzero constant
+$(\delta a_n)^{-1}$, and a multiplication gate produces $\per(X)$
+using at most $s+4$ gates. The accepted input theorem gives
+$s+4>L(n)$, proving the exact part of Corollary~\ref{cor:lower}.
+This argument also applies to actual volume rather than normalized
+volume, because the dimension-dependent factor $\kappa_{n+1}$ can be
+included in the allowed real constant. For the rational bit model below,
+normalization is essential because $\kappa_{n+1}$ involves powers of
+$\pi$.
+
+The theorem concerns a circuit with the matrix entries as inputs and
+the displayed geometric family fixed in advance. An alleged general
+exact-volume arithmetic procedure that accepts this compact polynomial
+description and compiles to polynomial-size arithmetic circuits would
+in particular produce such circuits, contradicting the stated lower
+bound. No bound is asserted here for circuits with additional primitive
+transcendental functions, unbounded oracle gates, or arbitrary numerical
+approximation gates.
+
+\subsection{Formal border circuits}
+
+Suppose a circuit over $\R((\tau))$ has output
+$V_{n,\delta}(X)+\tau H(X,\tau)$ with no negative powers of $\tau$
+in any coefficient. Applying the same four appended gates gives
+\[
+ \per(X)+\frac{\tau H(X,\tau)}{\delta a_n}.
+\]
+Since $\delta a_n$ is a fixed nonzero real number, the output still has
+no negative powers and its constant coefficient is the permanent.
+The source's approximate-circuit theorem therefore gives exactly the
+same $s>L(n)-4$ lower bound. This is an algebraic border assertion;
+it does not forbid approximating the volume of a numerical input to a
+fixed positive relative error.
+
+\subsection{Exact rational volume and \#P-hardness}
+
+For $X\in\{0,1\}^{n\times n}$, the permanent counts perfect matchings
+in the associated bipartite graph. Its computation is \#P-complete by
+Valiant's classical theorem~\cite{valiant}. Fix, for example, $k=2$ and
+$\varepsilon=1/4$ in~\eqref{eq:delta}. All constants in the compact
+description of $K_{X,\delta}$ are then rational with polynomial binary
+length. An exact oracle for the normalized rational volume gives
+\begin{equation}\label{eq:recover}
+ \per(X)=\frac{V_{n,\delta}(X)-1}{\delta a_n}
+\end{equation}
+from a single call and polynomial-time rational postprocessing.
+The exact output has polynomial binary length: $0\le\per(X)\le n!$,
+and both $a_n$ and $\delta$ have polynomial binary length. This is a
+polynomial-time one-query reduction, establishing \#P-hardness of exact
+normalized rational volume on the indicated subfamily. It is valid
+without the recent repository input.
+
+\subsection{Why cheap approximation remains possible}
+
+Equation~\eqref{eq:sharp-p} and the integral expression give
+\begin{equation}\label{eq:approx}
+ |V_{n,\delta}(X)-1|\le\delta.
+\end{equation}
+Returning $1$ as the normalized volume thus gives absolute error at most
+$\delta$ and relative error at most $\delta/(1-\delta)$. Exact
+computation must recover information carried by a small perturbation;
+a prescribed coarse approximation need not recover that information.
+The formal border result also does not conflict with this observation:
+the target polynomial and $\delta$ are fixed while the formal parameter
+$\tau$ tends to zero. A constant approximation at error $\delta$ is
+not a border computation of that fixed polynomial.
+
+\section{Related work and the scope of the proposed contribution}
+
+Dyer and Frieze proved in 1988 that exact volume of polytopes, supplied
+by facets or vertices, is as hard as the permanent~\cite{dyer-frieze}.
+The general message that volume can encode counting is therefore
+classical. Gaussian integrals and sphere moments have long been used in
+polynomial integration and permanent computation; relevant examples
+include Barvinok's work~\cite{barvinok05,barvinok20}. General algorithms
+for compact semialgebraic volume, using Picard--Fuchs equations, are
+developed by Lairez, Mezzarobba, and Safey El Din~\cite{lairez};
+moment and partial-differential-equation approaches are developed by
+Tacchi, Lasserre, and Henrion~\cite{tacchi}.
+
+The construction proved here has a more specific package of properties:
+an affine permanent identity for ordinary volume; a direct one-call
+reduction; an analytic positively curved boundary; central symmetry; an arbitrarily small prescribed $C^k$ deformation of a
+ball;
+and a compact polynomial description with explicit derivative and
+coefficient-size bounds. The new repository input turns this package
+into a superpolynomial unrestricted arithmetic-circuit lower bound,
+including formal border circuits, with only four added gates in the
+reduction.
+
+A targeted search of primary papers on volume complexity, smooth
+semialgebraic bodies, Gaussian permanent formulas, and arithmetic
+complexity did not locate this exact construction. That is evidence
+about the search performed, not a proof of historical originality.
+The result should be evaluated as a proposed research contribution
+until specialists have assessed both novelty and significance. It does
+not solve a further named open conjecture and is not presented as an
+independently established worldwide breakthrough.
+
+\section{Verification artifacts and formalization boundary}
+
+The companion program \texttt{code/verify\_volume.py} uses exact rational
+arithmetic. It expands the real polynomial $P_X$ for small matrices and
+integrates its monomials against the ball slice measure. This is
+independent of the permutation enumeration used to compute the comparison
+permanent. It also checks the rational normalization, symmetry, recovery
+formula, and sampled exact Hessian positivity. These finite checks
+test the implementation and constants; the all-dimensional proof is
+the argument above.
+
+A future formalization naturally separates into five components:
+the parity-based multilinear coefficient identity; real Gaussian
+integration and radial beta moments; the quantitative product-rule
+estimates; convexity and regular-level-set geometry; and the four-gate
+reduction using the imported permanent theorem. No Lean file in this
+archive claims that this geometric theorem has already been checked
+by Lean, and the source repository's formalization was not rebuilt
+during preparation of this note.
+
+\appendix
+\section{Source pin and dependency boundary}
+
+The source repository was inspected at commit
+\begin{center}\small\texttt{487d55985d80f85f6b749248c513ec43eae38336}.\end{center}
+The file \texttt{vp-vnp/Statement.lean} has Git blob identifier
+\begin{center}\small\texttt{e64db90a929defe35d5b76d6eaa9bc0c87843ad3}.\end{center}
+The statement file defines the circuit predicate \texttt{Computes},
+the permanent \texttt{perm}, and the threshold \texttt{Beyond}.
+The results used here are \texttt{MainTheorem} and
+\texttt{MainTheoremApprox}; the formal limit predicate is
+\texttt{Approximates}. The accompanying README states the same
+permanent lower bound and points to the proof and build instructions.
+Only the real characteristic-zero permanent specialization is used here.
+The Gaussian and geometric calculations are proved in this note.
+The other two repositories named in the research brief were surveyed
+in the overall research process but supply no extra assumption to this
+particular theorem.
+
+\begin{thebibliography}{9}
+\bibitem{anthropic}
+Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, repository
+manuscript and Lean statements, 2026.
+\url{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}.
+
+\bibitem{valiant}
+L.~G.~Valiant, The complexity of computing the permanent,
+\emph{Theoretical Computer Science} \textbf{8} (1979), 189--201.
+\url{https://doi.org/10.1016/0304-3975(79)90044-6}.
+
+\bibitem{dyer-frieze}
+M.~E.~Dyer and A.~M.~Frieze, On the complexity of computing the volume
+of a polyhedron, \emph{SIAM Journal on Computing} \textbf{17} (1988),
+967--974. \url{https://doi.org/10.1137/0217060}.
+
+\bibitem{barvinok05}
+A.~Barvinok, Integration and optimization of multivariate polynomials by
+restriction onto a random subspace, \emph{Foundations of Computational
+Mathematics} \textbf{7} (2007), 229--244; preprint 2005.
+\url{https://arxiv.org/abs/math/0502298}.
+
+\bibitem{barvinok20}
+A.~Barvinok, A remark on approximating permanents of positive definite
+matrices, 2020. \url{https://arxiv.org/abs/2005.06344}.
+
+\bibitem{lairez}
+P.~Lairez, M.~Mezzarobba, and M.~Safey El Din, Computing the volume of
+compact semi-algebraic sets, \emph{ISSAC 2019}.
+\url{https://www-polsys.lip6.fr/~safey/Articles/LaMeSa19.pdf}.
+
+\bibitem{tacchi}
+M.~Tacchi, J.-B.~Lasserre, and D.~Henrion,
+Stokes, Gibbs, and volume computation of semi-algebraic sets,
+\emph{Discrete \& Computational Geometry} \textbf{69} (2023), 260--283.
+\url{https://doi.org/10.1007/s00454-022-00462-0}.
+\end{thebibliography}
+\end{document}

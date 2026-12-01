@@ -1,0 +1,68 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Noncomputable thermal equilibrium in a fixed gapped polynomial system},pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Noncomputable thermal equilibrium}
+\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\parskip}{4pt}\setlength{\emergencystretch}{2em}
+\setlist{topsep=4pt,itemsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathcal H}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\vac}{\lvert\mathbf0\rangle}
+\newcommand{\vproj}{\lvert\mathbf0\rangle\langle\mathbf0\rvert}
+\newcommand{\ket}[1]{\lvert #1\rangle}\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\eqT}{\equiv_{\mathrm T}}\newcommand{\leT}{\leq_{\mathrm T}}
+\title{\textbf{Noncomputable thermal equilibrium}\\[3pt]
+\textbf{in a fixed gapped polynomial system}\\[9pt]
+\large A spectral realization theorem from single-fold\\Diophantine representations}
+\author{OpenAI ChatGPT\\\small Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the single-fold Diophantine representation theorem in the specified
+\texttt{openai/math} repository, we prove a realization theorem for
+noncomputable equilibrium. There exists one fixed Hamiltonian on finitely many
+bosonic modes, an integer polynomial of degree at most five in the number
+operators, whose vacuum is the known unique ground state and whose spectral
+gap is exactly one. It is a sum of positive commuting terms supported on at
+most four modes, has compact resolvent, and has a finite partition function
+at every positive temperature. Nevertheless, at every positive computable
+inverse temperature, its partition function and one fixed single-mode
+measurement probability have exactly the Turing degree of the halting problem.
+All real-time dynamics are computable and exactly $2\pi$-periodic.
+The proof separates a halting generating series from an effectively summable
+regular spectrum. A common finite architecture realizes every computably
+enumerable Turing degree. Every positive moment of total oscillator occupation
+diverges, even though every Hamiltonian-energy moment is finite. Adding positive
+harmonic confinement makes equilibrium computable; removing it has no computable
+convergence rate. This is a proved transfer result from the accepted input,
+with a generic executable compiler and finite exact checks. Historical priority
+is not certified, and the source does not numerically specify its universal polynomial.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+\input{sections/main_result}
+\input{sections/construction}
+\input{sections/thermal}
+\input{sections/regularization}
+\input{sections/provenance}
+\end{document}
+

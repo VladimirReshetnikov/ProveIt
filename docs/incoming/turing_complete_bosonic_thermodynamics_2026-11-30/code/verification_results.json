@@ -1,0 +1,370 @@
+{
+  "status": "PASS",
+  "scope": "symbolic compiler identities, finite toy enumerations, and exact rational inequalities only",
+  "not_claimed": [
+    "verification of the repository's universal single-fold theorem",
+    "an explicit coefficient list for a universal polynomial",
+    "a finite numerical proof of undecidability or a computation of a noncomputable partition function"
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "sympy": "1.14.0"
+  },
+  "compiler": {
+    "square": {
+      "source_polynomial": "-e + x**2",
+      "source_total_degree": 2,
+      "gates": 1,
+      "residuals": 2,
+      "structural_checks": {
+        "acyclic_natural_arithmetic_and_unit_output_coefficient": true,
+        "all_residuals_integer_quadratics": true,
+        "output_reconstructs_original_polynomial": true
+      },
+      "natural_input_assignments_checked": 25,
+      "source_zeros_in_checked_box": 3,
+      "fixed_modes": 4,
+      "fixed_degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      },
+      "family_modes": 3,
+      "family_degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      }
+    },
+    "signed": {
+      "source_polynomial": "-7*e + 3*x**2 + 2*x*y - y + 5",
+      "source_total_degree": 2,
+      "gates": 8,
+      "residuals": 9,
+      "structural_checks": {
+        "acyclic_natural_arithmetic_and_unit_output_coefficient": true,
+        "all_residuals_integer_quadratics": true,
+        "output_reconstructs_original_polynomial": true
+      },
+      "natural_input_assignments_checked": 125,
+      "source_zeros_in_checked_box": 0,
+      "fixed_modes": 12,
+      "fixed_degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      },
+      "family_modes": 11,
+      "family_degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      }
+    },
+    "degree_seven": {
+      "source_polynomial": "-e**2 + 3*e*x**3 + x**7 - 5*x + 2",
+      "source_total_degree": 7,
+      "gates": 11,
+      "residuals": 12,
+      "structural_checks": {
+        "acyclic_natural_arithmetic_and_unit_output_coefficient": true,
+        "all_residuals_integer_quadratics": true,
+        "output_reconstructs_original_polynomial": true
+      },
+      "natural_input_assignments_checked": 25,
+      "source_zeros_in_checked_box": 2,
+      "fixed_modes": 14,
+      "fixed_degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      },
+      "family_modes": 13,
+      "family_degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      }
+    },
+    "exhaustive_auxiliary_uniqueness": {
+      "original_box": {
+        "e": [
+          0,
+          3
+        ],
+        "x": [
+          0,
+          3
+        ]
+      },
+      "auxiliary_box": {
+        "a0": [
+          0,
+          9
+        ]
+      },
+      "original_assignments": 16,
+      "full_solution_counts": {
+        "e=0,x=0": 1,
+        "e=0,x=1": 0,
+        "e=0,x=2": 0,
+        "e=0,x=3": 0,
+        "e=1,x=0": 0,
+        "e=1,x=1": 1,
+        "e=1,x=2": 0,
+        "e=1,x=3": 0,
+        "e=2,x=0": 0,
+        "e=2,x=1": 0,
+        "e=2,x=2": 0,
+        "e=2,x=3": 0,
+        "e=3,x=0": 0,
+        "e=3,x=1": 0,
+        "e=3,x=2": 0,
+        "e=3,x=3": 0
+      },
+      "status": "one gate extension for every original assignment; full equations equivalent to x^2=e"
+    },
+    "external_set_index": {
+      "source_polynomial": "x^2-a-e",
+      "external_parameters": [
+        "a"
+      ],
+      "modes": [
+        "b",
+        "e",
+        "x",
+        "a0",
+        "a1"
+      ],
+      "assignments_checked": 60,
+      "degrees": {
+        "homogeneous_residual_max": 2,
+        "penalty_in_number_operators": 4,
+        "hamiltonian_in_number_operators": 5,
+        "creation_annihilation_word_length_upper_bound": 10
+      }
+    }
+  },
+  "models": {
+    "fixed_compiled_square": {
+      "mode_order": [
+        "b",
+        "e",
+        "x",
+        "a0"
+      ],
+      "configurations_checked": 540,
+      "background_configurations_checked": 536,
+      "zero_penalty_configurations": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          4,
+          2,
+          4
+        ]
+      ],
+      "zero_energy_configurations": [
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "minimum_positive_energy_in_box": 1
+    },
+    "decision_family_compiled_square": [
+      {
+        "parameter": 0,
+        "is_square": true,
+        "minimum_in_box": 0,
+        "zero_penalty_configurations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "configurations_checked": 90
+      },
+      {
+        "parameter": 1,
+        "is_square": true,
+        "minimum_in_box": 0,
+        "zero_penalty_configurations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "configurations_checked": 90
+      },
+      {
+        "parameter": 2,
+        "is_square": false,
+        "minimum_in_box": 1,
+        "zero_penalty_configurations": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "configurations_checked": 90
+      },
+      {
+        "parameter": 3,
+        "is_square": false,
+        "minimum_in_box": 1,
+        "zero_penalty_configurations": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "configurations_checked": 90
+      },
+      {
+        "parameter": 4,
+        "is_square": true,
+        "minimum_in_box": 0,
+        "zero_penalty_configurations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        "configurations_checked": 90
+      },
+      {
+        "parameter": 5,
+        "is_square": false,
+        "minimum_in_box": 1,
+        "zero_penalty_configurations": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "configurations_checked": 90
+      }
+    ],
+    "direct_three_mode_square": {
+      "mode_order": [
+        "b",
+        "e",
+        "x"
+      ],
+      "configurations_checked": 120,
+      "penalty": "b**2*(b - 1)**2 + e**2*(1 - b)**2 + x**2*(1 - b)**2 + (b*e - x**2)**2",
+      "hamiltonian": "b + e + (6*b + 6*e + 6*x + 6)*(b**2*(b - 1)**2 + e**2*(1 - b)**2 + x**2*(1 - b)**2 + (b*e - x**2)**2)",
+      "zero_penalty_configurations": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          4,
+          2
+        ],
+        [
+          1,
+          9,
+          3
+        ]
+      ],
+      "penalty_degree": 4,
+      "hamiltonian_degree": 5
+    }
+  },
+  "rational_thermal_and_perturbation_bounds": {
+    "inverse_temperature": 2,
+    "exp_two_strict_lower_bound": "109/15",
+    "exp_quarter_strict_upper_bound": "12491/9728",
+    "u_upper_bound": "1/7",
+    "no_solution_partition_upper_bound": "43/294",
+    "coarser_no_solution_bound": "1/6",
+    "perturbation_operator_norm_bound": "1/8",
+    "perturbed_gap_lower_bound": "3/4",
+    "perturbed_no_solution_partition_upper_bound": "86/441",
+    "decision_thresholds": {
+      "no_solution_strictly_less_than": "1/4",
+      "solution_strictly_greater_than": "3/4"
+    },
+    "mode_counts_numerically_checked_with_exact_rationals": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "uniform_dimension_argument": "For 0<u<=1/7 and s>=1, 1-u^(2s-1)>=1-u and u^2<=1-u^(2s). Raising the latter inequality to s-1 proves the displayed background envelope for every s.",
+    "operator_perturbation_argument": "The passage from ||V||<=1/8 to eigenvalue shifts, the gap bound, and multiplicative heat-trace bounds is the min-max argument in the paper; finite arithmetic checks do not prove that operator theorem."
+  }
+}

@@ -1,0 +1,753 @@
+\section{Exact-edge finite graph distributions}
+\label{sec:finite}
+
+Let $N_n$ be integers with $0\le N_n\le\binom n2$ and
+$N_n/\binom n2\to p$. Let $\Omega_n$ be the labelled simple graphs on
+$[n]$ with exactly $N_n$ edges, and let $\mu_{n,0}$ be uniform on
+$\Omega_n$. For every $H\in\mathcal H$, write
+\[
+ \Delta_{H,n}(G)=p^{e(H)}-\frac{\hom(H,G)}{n^{|V(H)|}},
+ \qquad q_n(G)=\sup_{H\in\mathcal H}(\Delta_{H,n}(G))_+.
+\]
+For $\theta\in\Theta_B$, define
+\begin{align}
+ Z_{n,\theta}(E)&=\E_{\mu_{n,0}}
+   \left[\ind_E\exp\!\left(n^2\sum_H\theta_H\Delta_{H,n}(G)\right)\right],
+   \label{eq:restrictedz}\\
+ \mu_{n,\theta}(G)&=
+ \frac{\exp(n^2\sum_H\theta_H\Delta_{H,n}(G))}
+      {Z_{n,\theta}(\Omega_n)}\mu_{n,0}(G).
+ \label{eq:finitelaw}
+\end{align}
+The constant centering in each deficit cancels from the normalized
+probabilities. Thus this is exactly the law proportional to
+$\exp(-n^2\sum_H\theta_H t(H,G))$ on the exact-edge slice.
+Each distribution uses finitely many patterns, but neither their
+number nor their size is bounded across distributions or values of $n$.
+
+\subsection{The analytic import}
+
+The theorem of Dembo and Lubetzky~\cite[Theorem 1.1]{dembo-lubetzky}
+gives the large-deviation principle for $\mu_{n,0}$ on graphon space
+modulo cut distance, with speed $n^2$ and rate
+\[
+ I_p(W)=
+ \begin{cases}
+ D_p(W),&\int W=p,\\
+ +\infty,&\int W\ne p.
+ \end{cases}
+\]
+In particular, its upper bound applies to closed sets and its lower
+bound to open sets. The factor $1/2$ in $D_p$ has already been
+included; adding another factor of two would change the barrier rate
+incorrectly.
+
+The finite adjacency graphon has mean $2N_n/n^2$, not exactly $p$.
+We apply our deterministic entropy inequality on the limiting mean-$p$
+slice specified by this large-deviation principle. We do not apply
+the fixed-mean inequality directly to finite adjacency graphons with
+a different mean.
+
+For every fixed $\theta$, the tilt is a finite sum of bounded,
+cut-continuous homomorphism densities, so the Laplace principle gives
+\begin{equation}\label{eq:laplace}
+ \lim_{n\to\infty}\frac1{n^2}\log Z_{n,\theta}(\Omega_n)
+ =\Psi(\theta):=\max_{\int W=p}F_\theta(W).
+\end{equation}
+For a closed set $\mathcal C$ of graphons, its restricted version is
+\begin{equation}\label{eq:closedlaplace}
+ \limsup_{n\to\infty}\frac1{n^2}\log
+ Z_{n,\theta}(\{G:W_G\in\mathcal C\})
+ \le\sup_{\substack{\int W=p\\W\in\mathcal C}}F_\theta(W).
+\end{equation}
+The analogous open-set lower bound also holds. These are direct
+bounded-continuous tilts of the stated large-deviation principle.
+For completeness, the upper bound follows by covering the compact
+graphon space by finitely many sets on which the tilt varies by less
+than a prescribed tolerance, applying the large-deviation upper
+bound on their closures, and then letting the tolerance vanish.
+The lower bound uses one open neighborhood of a candidate graphon.
+
+At $\theta=0$, the unique rate-zero graphon is $p$, so compactness and
+lower semicontinuity imply convergence in probability to $p$ in cut
+distance. Applying Lemma~\ref{lem:allpatterns}, first with $K$ fixed
+and then letting $K\to\infty$, strengthens this to
+\begin{equation}\label{eq:uniformlln}
+ R_{p,n}(G):=\sup_{H\in\mathcal H}|\Delta_{H,n}(G)|
+       \longrightarrow0
+ \quad\text{in probability under }\mu_{n,0}.
+\end{equation}
+This is uniform over all finite patterns, including patterns with
+more vertices than the sampled graph. Ordinary homomorphism counts,
+which allow repeated images, are essential to the formulation.
+
+For the single-pattern model, \eqref{eq:laplace} is the finite-graph
+interpretation of $\Psi(\beta)$ in Theorem~\ref{thm:transition}.
+For $\beta<\beta_c$, the graphon of a sample converges in probability
+in cut distance to $p$. For $\beta>\beta_c$, it concentrates near
+the full set of nonconstant maximizing graphons. Indeed, the
+complement of any neighborhood of that compact maximizing set
+has a strictly smaller variational supremum and hence exponentially
+small probability. We do not need to identify the maximizing set.
+
+\subsection{Uniform estimates for the basin and its boundary}
+
+Let $a_B,b_B$ be as in \eqref{eq:abintro}, and define
+\begin{equation}\label{eq:An}
+ A_n=\{G\in\Omega_n:q_n(G)\le a_B\}.
+\end{equation}
+For any sequence $\varepsilon_n\to0$ with $\varepsilon_n\ge0$, let
+\begin{equation}\label{eq:Cn}
+ C_n=\{G\in\Omega_n:a_B-\varepsilon_n\le q_n(G)\le a_B\}.
+\end{equation}
+
+\begin{lemma}[Uniform restricted partition estimates]\label{lem:partitions}
+Uniformly over all $\theta\in\Theta_B$,
+\begin{align}
+ \frac1{n^2}\log Z_{n,\theta}(A_n)&=o(1),\label{eq:basinz}\\
+ \frac{\mu_{n,\theta}(C_n)}{\mu_{n,\theta}(A_n)}
+ &\le \exp\bigl((-b_B+o(1))n^2\bigr).\label{eq:shellratio}
+\end{align}
+The error in the second statement is independent of $\theta$.
+\end{lemma}
+
+\begin{proof}
+For every $\theta\in\Theta_B$, the tilt satisfies
+$\sum_H\theta_H\Delta_{H,n}\le Bq_n$. On the limiting slice,
+Proposition~\ref{prop:barrier} gives
+\[
+ Bq(W)-D_p(W)\le0\qquad(q(W)\le a_B).
+\]
+Apply \eqref{eq:closedlaplace} to the bounded continuous tilt $Bq$.
+This gives a single upper bound valid for every $\theta$:
+\[
+ \limsup_n\sup_{\theta\in\Theta_B}
+ \frac1{n^2}\log Z_{n,\theta}(A_n)\le0.
+\]
+For the lower bound, fix $0<\eta<a_B$. By \eqref{eq:uniformlln},
+the event $E_{n,\eta}=\{R_{p,n}\le\eta\}$ has probability
+tending to one under $\mu_{n,0}$. On that event $q_n\le\eta$ and
+$\sum_H\theta_H\Delta_{H,n}\ge-B\eta$, simultaneously for every
+$\theta\in\Theta_B$. Thus
+\[
+ \inf_{\theta\in\Theta_B}Z_{n,\theta}(A_n)
+ \ge e^{-B\eta n^2}\mu_{n,0}(E_{n,\eta}).
+\]
+Taking the lower limit and then $\eta\downarrow0$ proves
+\eqref{eq:basinz}.
+
+For the boundary, again use the dominating tilt $Bq_n$.
+Given $0<\eta<a_B$, eventually
+\[
+ C_n\subseteq\{G:a_B-\eta\le q_n(G)\le a_B+\eta\}.
+\]
+The latter is the inverse image of a closed interval under a
+continuous graphon functional. Its restricted Laplace bound is at
+most
+\[
+ \max_{a_B-\eta\le x\le a_B+\eta}\{Bx-M^2x^{2/3}\}.
+\]
+Let $\eta\downarrow0$. Continuity and the minimizing identity give
+\[
+ \limsup_n\sup_{\theta\in\Theta_B}
+ \frac1{n^2}\log Z_{n,\theta}(C_n)\le-b_B.
+\]
+The full partition functions cancel in the ratio of the two
+probabilities. Dividing by \eqref{eq:basinz} proves
+\eqref{eq:shellratio}. An empty boundary set presents no problem.
+\end{proof}
+
+This argument establishes uniformity before the replica count is
+allowed to grow. It does not replace a pointwise large-deviation
+limit by an unjustified uniform one.
+In particular, auxiliary interactions may vary with $n$ without
+having any limiting free-energy functional of their own.
+
+If $\theta^\star\in\Theta_B$ is fixed and
+$\Psi(\theta^\star)>0$, then \eqref{eq:laplace} and
+\eqref{eq:basinz} imply
+\begin{equation}\label{eq:basinrare}
+ \mu_{n,\theta^\star}(A_n)
+ =\exp\bigl(-\Psi(\theta^\star)n^2+o(n^2)\bigr)\longrightarrow0.
+\end{equation}
+For the source application choose $\beta_\star\in(\beta_c,B]$,
+set the source-pattern coefficient $\theta^\star_H=\beta_\star$,
+and set every other coefficient to zero.
+Theorem~\ref{thm:transition} gives the required positive pressure.
+
+\section{Slow sampling, including replica exchange}
+\label{sec:tempering}
+
+\subsection{An elementary stationary escape bound}
+
+\begin{lemma}\label{lem:escape}
+Let $K$ be a Markov transition matrix on a finite state space,
+$\pi K=\pi$, and $0<\pi(A)<1$. Define
+\[
+ Q(A,A^c)=\sum_{x\in A}\pi(x)K(x,A^c),\qquad
+ \Phi_A=\frac{Q(A,A^c)}{\pi(A)},\qquad
+ \nu=\pi(\,\cdot\mid A).
+\]
+For every integer $T\ge0$,
+\begin{align}
+ \Pp_\nu(\tau_{A^c}\le T)&\le T\Phi_A,\label{eq:escape}\\
+ \|\nu K^T-\pi\|_{\TV}&\ge1-\pi(A)-T\Phi_A.\label{eq:tv}
+\end{align}
+\end{lemma}
+\begin{proof}
+Pointwise $\nu\le\pi/\pi(A)$. Positivity and stationarity imply
+$\nu K^t\le\pi/\pi(A)$ at every time $t$. Hence the probability
+of an $A$-to-$A^c$ transition at any one step is at most $\Phi_A$.
+A union bound proves \eqref{eq:escape}; testing total variation on
+$A$ proves \eqref{eq:tv}. No reversibility has been used.
+\end{proof}
+
+\subsection{The general replica theorem}
+
+\begin{theorem}[Repulsive pattern bridges cannot remove the barrier]
+\label{thm:replicas}
+Fix $p\in(0,1/2]$ and $B>0$, with $\Theta_B$ indexing all finitely
+supported nonnegative pattern penalties as above.
+Suppose some fixed $\theta^\star\in\Theta_B$ has
+$\Psi(\theta^\star)>0$.
+
+For each $n$, choose $L_n\ge1$ with
+\[
+ \log L_n=o(n^2),
+\]
+and coefficient vectors $\theta_{n,1},\ldots,\theta_{n,L_n}\in\Theta_B$,
+at least one of which equals $\theta^\star$.
+Their finite supports may depend arbitrarily on $n$ and on the replica;
+there is no uniform bound on pattern number or size.
+Let $K_n$ be any time-homogeneous Markov chain on $\Omega_n^{L_n}$
+with stationary distribution
+\begin{equation}\label{eq:productlaw}
+ \pi_n=\bigotimes_{j=1}^{L_n}\mu_{n,\theta_{n,j}}.
+\end{equation}
+Assume there is one bound $k_n=o(n^2)$, uniform over all replicas,
+such that every possible transition
+$\mathbf G=(G_1,\ldots,G_{L_n})\to
+ \mathbf G'=(G'_1,\ldots,G'_{L_n})$
+admits a permutation $\sigma$ for which
+\begin{equation}\label{eq:update}
+ |E(G_i)\mathbin{\triangle}E(G'_{\sigma(i)})|
+ \le k_n\qquad\text{for every }i.
+\end{equation}
+Then
+\begin{equation}\label{eq:mainmixing}
+ \boxed{\displaystyle
+ \liminf_{n\to\infty}\frac{\log t_{\rm mix}^{(n)}(1/4)}{n^2}
+ \ge b_B=\frac{4(1-p)^6}{27B^2}\ge\frac1{432B^2}.}
+\end{equation}
+More precisely, with $\mathcal A_n=A_n^{L_n}$ and
+$\nu_n=\pi_n(\,\cdot\mid\mathcal A_n)$, for every $0<\gamma<b_B$,
+\begin{align}
+ \Pp_{\nu_n}\!\left(\tau_{\mathcal A_n^c}
+       \le\lfloor e^{\gamma n^2}\rfloor\right)&\longrightarrow0,
+       \label{eq:replicaescape}\\
+ \left\|\nu_nK_n^{\lfloor e^{\gamma n^2}\rfloor}-\pi_n\right\|_{\TV}
+       &\longrightarrow1.\label{eq:replicatv}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+If two graphs differ in $k$ undirected
+edges, their adjacency graphons differ in $L^1$ by $2k/n^2$.
+Telescoping the edge factors in a homomorphism density gives
+\begin{equation}\label{eq:edit}
+ |t(H,G)-t(H,G')|\le\frac{2e(H)k}{n^2}.
+\end{equation}
+The positive part is $1$-Lipschitz, and each positive deficit for an
+$m$-edge pattern lies in $[0,p^m]$. Define
+\begin{equation}\label{eq:modulus}
+ \omega_p(x)=\sup_{m\ge1}\min\{2mx,p^m\}.
+\end{equation}
+Then $|q_n(G)-q_n(G')|\le\omega_p(k/n^2)$. For every integer $K\ge1$,
+\[
+ \omega_p(x)\le\max\{2Kx,p^{K+1}\},
+\]
+so $\omega_p(x)\to0$ as $x\downarrow0$, by first choosing $K$ large
+and then $x$ small. This estimate requires no motif-size bound.
+
+Use $\varepsilon_n=\omega_p(k_n/n^2)\to0$ in \eqref{eq:Cn}.
+A permutation of replicas preserves $\mathcal A_n$.
+If a permitted transition leaves $\mathcal A_n$, some source replica
+must lie in $C_n$: a deficit below $a_B-\varepsilon_n$ cannot
+become larger than $a_B$ in that transition.
+Therefore
+\begin{align}
+ \frac{Q_n(\mathcal A_n,\mathcal A_n^c)}{\pi_n(\mathcal A_n)}
+ &\le
+ \sum_{j=1}^{L_n}
+ \frac{\mu_{n,\theta_{n,j}}(C_n)}{\mu_{n,\theta_{n,j}}(A_n)}
+ \notag\\
+ &\le L_n\exp\bigl((-b_B+o(1))n^2\bigr)
+ =\exp\bigl((-b_B+o(1))n^2\bigr).
+ \label{eq:productflow}
+\end{align}
+The first inequality follows by a union bound under the product law
+conditioned on $\mathcal A_n$; each other coordinate simply cancels.
+In particular, we do not multiply large-deviation errors over $L_n$
+replicas. The uniformity in Lemma~\ref{lem:partitions} and
+$\log L_n=o(n^2)$ justify the second line.
+
+Since the ladder contains $\theta^\star$,
+\[
+ \pi_n(\mathcal A_n)\le\mu_{n,\theta^\star}(A_n)\to0
+\]
+by \eqref{eq:basinrare}. Lemma~\ref{lem:escape}, with
+$T=\lfloor e^{\gamma n^2}\rfloor$, now proves
+\eqref{eq:replicaescape} and \eqref{eq:replicatv}.
+Total variation is convex in the initial distribution, so at least
+one deterministic initial configuration has distance at least the
+distance in \eqref{eq:replicatv}. This proves the worst-case
+mixing-time bound for every $\gamma<b_B$, and then
+\eqref{eq:mainmixing}. The last inequality uses $(1-p)^6\ge1/64$.
+\end{proof}
+
+The update condition allows arbitrary replica swaps or permutations,
+and simultaneous edits in arbitrarily many replicas. The transition
+probabilities may depend on the entire configuration. They must
+preserve the specified product law; reversibility is unnecessary.
+Ordinary parallel tempering with local within-level moves is included.
+The unit of time is one such transition, even if it updates all
+replicas, so the theorem also bounds the number of parallel rounds.
+
+The mixing time is the usual worst-case total-variation time.
+If a stipulated chain does not converge to its stationary law, take
+its worst-case mixing time to be infinite; the lower bound then
+holds automatically.
+
+The universal basin itself has a finite description. Choose
+$K=K(p,B)$ with $p^{K+1}<a_B/2$, and let $q_K$ be the finite maximum
+from Lemma~\ref{lem:allpatterns}. Then
+\[
+ \{q\le a_B\}=\{q_K\le a_B\},
+ \qquad q=q_K\quad\hbox{whenever }q\ge a_B/2.
+\]
+Thus even though the proof uses all finite patterns at once, basin
+membership depends only on a finite list determined by $p$ and $B$.
+The sizes of the patterns actually penalized by the sampler play
+no role in this cutoff.
+
+\begin{corollary}[Bipartite instance]\label{cor:maininstance}
+Accept Theorem~\ref{thm:source}. There is a fixed rational
+$p\in(0,1/2)$ such that Theorem~\ref{thm:replicas} applies to the
+single bipartite pattern $H$ in that theorem, for every
+$B\ge\beta_\star>\beta_c$. It continues to apply to arbitrary
+auxiliary simple-pattern penalties of total strength at most $B$,
+even if their finite families depend on $n$ and the replica with
+unbounded number and size, provided the fixed single-pattern target
+remains in the ladder.
+\end{corollary}
+
+Thus changing the temperatures alone is not the only strategy covered.
+Changing which ordinary patterns are repelled, within the bounded
+nonnegative coefficient region, also leaves a common barrier.
+
+\subsection{One replica started from an actual uniform random graph}
+
+The conditioned initialization in Theorem~\ref{thm:replicas} is
+sufficient for the worst-case mixing claim. A stronger natural
+initialization result holds for one fixed supercritical target.
+
+\begin{corollary}\label{cor:uniformstart}
+Let $\theta^\star\in\Theta_B$ have $\Psi(\theta^\star)>0$, and let
+$K_n$ preserve $\mu_{n,\theta^\star}$, with a uniform worst-case
+bound $k_n=o(n^2)$ on the number of edge edits per step.
+Start from $G_0\sim\mu_{n,0}=G(n,N_n)$.
+For every $0<\gamma<b_B$, the probability of leaving $A_n$
+by time $\lfloor e^{\gamma n^2}\rfloor$ tends to zero, and the
+total-variation distance from $\mu_{n,\theta^\star}$ at that time
+tends to one.
+\end{corollary}
+\begin{proof}
+Fix $0<\eta<b_B-\gamma$ and let
+\[
+ E_n=\left\{q_n\le a_B/2,\ 
+          \left|\sum_H\theta_H^\star\Delta_{H,n}\right|\le\eta\right\}.
+\]
+By \eqref{eq:uniformlln}, $\mu_{n,0}(E_n)\to1$.
+Write $\lambda_n=\mu_{n,0}(\,\cdot\mid E_n)$ and
+$Z_n=Z_{n,\theta^\star}(\Omega_n)$. Pointwise,
+\[
+ \lambda_n\le
+ \frac{Z_ne^{\eta n^2}}{\mu_{n,0}(E_n)}\,\mu_{n,\theta^\star}.
+\]
+Stationarity preserves this domination at every time.
+If $C_n$ is the thin source boundary used above, its probability
+at any time under $\lambda_n K_n^t$ is at most
+\[
+ \frac{e^{\eta n^2}Z_{n,\theta^\star}(C_n)}
+      {\mu_{n,0}(E_n)}
+ \le\exp\bigl((-b_B+\eta+o(1))n^2\bigr).
+\]
+A union bound over $e^{\gamma n^2}$ times proves trapping from
+$\lambda_n$. Since $\mu_{n,0}(E_n^c)\to0$, it proves trapping
+from $\mu_{n,0}$ as well. Finally,
+$\mu_{n,\theta^\star}(A_n)\to0$, whereas the evolving law has mass
+tending to one in $A_n$, so their total-variation distance tends to one.
+\end{proof}
+
+This does not assert the same escape estimate from every individual
+graph that looks quasirandom. For many replicas we retain the precise
+conditioned initialization of Theorem~\ref{thm:replicas}; no
+unproved comparison with a product of uniform starts is needed.
+
+\subsection{Simulated tempering}
+
+There is a related result for a chain with one graph and a variable
+interaction index. Let its stationary law be
+\[
+ \pi_n(j,G)=w_{n,j}\mu_{n,\theta_{n,j}}(G),
+ \qquad \sum_jw_{n,j}=1,\quad \theta_{n,j}\in\Theta_B.
+\]
+Suppose one fixed supercritical target has weight at least
+$\exp(-o(n^2))$. The number of indices can be arbitrary and finite.
+Allow arbitrary index changes, together with a uniform $o(n^2)$
+edge-edit bound for the graph. Then the same worst-case rate
+$b_B$ holds.
+
+To prove this, put $\mathcal A_n=\{(j,G):G\in A_n\}$.
+The ratio of the boundary mass to the basin mass is a weighted
+average of the single-level ratios in \eqref{eq:shellratio}, hence
+at most $\exp((-b_B+o(1))n^2)$.
+If $\pi_n(\mathcal A_n)\le1/2$, use
+Lemma~\ref{lem:escape} on $\mathcal A_n$.
+Otherwise the stipulated supercritical level gives
+$\pi_n(\mathcal A_n^c)\ge\exp(-o(n^2))$.
+Stationarity, even without reversibility, implies
+\[
+ Q_n(\mathcal A_n,\mathcal A_n^c)
+ =Q_n(\mathcal A_n^c,\mathcal A_n).
+\]
+The relative outward flow from the smaller side
+$\mathcal A_n^c$ is therefore also at most
+$\exp((-b_B+o(1))n^2)$. Apply the same lemma there.
+The conditioned initial side may differ between these two cases.
+
+\section{Relation to earlier results and the novelty boundary}
+\label{sec:related}
+
+The following comparison is part of the mathematical claim, not
+a claim that the surrounding methods were newly invented.
+
+\paragraph{Cubic expansions and graph entropy.}
+Radin and Sadun studied entropy singularities around the uniform
+curve, including the $2/3$ entropy exponent for triangles
+\cite{radin-sadun}. Chin's October 2026 paper explicitly proves the
+general cubic estimate with constant $2^{e(H)}$ in Lemma 3.1,
+credits Sam van der Poel for that lemma, and derives cut-distance
+barriers and first-order transitions for sparse nonbipartite lower
+tails \cite{chin}. Theorem~\ref{thm:cubic} retains weights in that
+existing expansion method to remove pattern-size dependence for
+$p\le1/2$. Our exact-edge soft-penalty ensemble and sampling
+conclusions have different hypotheses from Chin's conditioned
+sparse model.
+
+\paragraph{Constrained random-graph phase transitions.}
+Kenyon and Yin's Theorem 4 proves nonanalyticity for repulsive
+nonbipartite patterns at fixed edge density; their Theorem 5 proves
+a first-order transition for triangles at density $1/2$
+\cite{kenyon-yin}. First-order behavior in constrained random
+graphs is therefore not a new phenomenon claimed here.
+The source theorem enables a bipartite instance, and our transfer
+gives a quantitative deficit jump and a common scalar barrier.
+
+\paragraph{Sidorenko properties and repulsion.}
+The connection between a Sidorenko inequality and uniform
+maximizers under negative subgraph coefficients is also established.
+For example, the negative-Sidorenko theorem in the recent colored
+framework of Bhattacharya, Dionigi, Ganguly, and Zucal gives
+replica symmetry under the relevant Sidorenko hypotheses
+\cite[Theorem 3.15]{colorful}. The source pattern violates that
+hypothesis. Its negative homomorphism gap is precisely the input
+used to make the target pressure positive.
+
+\paragraph{Slow local mixing and failed tempering.}
+Bhamidi, Bresler, and Sly proved universal local-chain obstructions
+for classical attractive exponential random graphs \cite{bbs}.
+Woodard, Schmidler, and Huber gave general sufficient conditions for
+torpid parallel and simulated tempering, including product-basin
+arguments preserved by swaps \cite{woodard}.
+Bhatnagar and Randall established schedule-independent slow
+tempering for a mean-field Potts model and demonstrated the
+importance of the chosen interpolation family \cite{bhatnagar}.
+The stationary-flow argument here is an elementary version of this
+established bottleneck mechanism. Its additional conclusions are
+the explicit graphon-derived rate, the broad nonreversible update
+model, and the common barrier throughout the bounded nonnegative
+region of all finite ordinary-pattern interactions, including families
+with arbitrary growth in number and size.
+
+\paragraph{Proposed contribution.}
+The targeted literature search did not locate the precise
+pattern-independent inequality \eqref{eq:cubic}, or its resulting
+bipartite exact-edge obstruction to replica exchange and all such
+auxiliary repulsive pattern bridges, even when the patterns vary with
+system size. These are the candidate new
+statements of this note. An absence of a search match is not a
+proof of priority. The fully proved mathematical statements and
+their independent research significance are separate questions.
+This is not presented as a new proof of Sidorenko's counterexample
+or as the first example of failed tempering.
+
+\section{Verification, reproducibility, and remaining limits}
+\label{sec:checks}
+
+\subsection{What the archive checks}
+
+The executable \texttt{code/verify.py} uses Python's standard
+library and exact integer and rational arithmetic. Its recorded
+run verifies the following finite statements.
+\begin{enumerate}[leftmargin=1.5em]
+\item The transcribed source graph is connected, bipartite, has
+$35$ vertices and $66$ edges, and has girth four. Its bipartition
+sizes are $13$ and $22$. Each of the $33$ point pairs occurs in
+exactly two source triples.
+\item The rational version of the cubic inequality is checked in
+$29{,}200$ cases: $400$ rational kernels against $73$ small motifs.
+There are $1{,}529$ positive-deficit cases. For each such case,
+the exact check is
+\[
+ \Delta^2(1-p)^6\le
+ \left(\int(W-p)^2\right)^3,
+\]
+which avoids floating-point roots.
+\item The incidence-density contraction used for the source graph
+agrees with direct enumeration on $66$ small tests. Five full
+source-pattern evaluations on two-type kernels are included;
+four have additional independent closed-form checks.
+\item The scalar identity \eqref{eq:barrieridentity} and $16$
+rational substitutions for the barrier constants pass exactly.
+\end{enumerate}
+
+These checks are sanity checks and reproducible finite certificates.
+They do not replace the continuum proof. In particular, no checked
+two-type kernel is asserted to be a Sidorenko witness for the
+$35$-vertex pattern. The source's strict counterexample, the
+large-deviation theorem, the asymptotic mixing theorem, and novelty
+are not validated by these finite computations.
+
+The file \path{data/H.json} contains the triples and the exact
+source commit and path. \path{sources/source_manifest.json}
+records the imported results and retrieved repository revisions.
+The figure is generated by \texttt{code/make\_figure.py} and plots
+the exact upper envelope; it contains no experimentally fitted data.
+
+\subsection{Rebuilding}
+From the archive root:
+\begin{verbatim}
+python3 code/verify.py
+python3 code/make_figure.py
+pdflatex -interaction=nonstopmode -halt-on-error article.tex
+pdflatex -interaction=nonstopmode -halt-on-error article.tex
+\end{verbatim}
+The verifier has no third-party dependencies. Figure rebuilding
+requires NumPy and Matplotlib. The TeX source uses standard
+AMS, Latin Modern, geometry, microtype, graphicx, and hyperref
+packages, and the included figure PDF.
+
+\subsection{Formalization status}
+There is no new compiled Lean proof in this archive.
+A formalization would naturally separate:
+the finite edge-subset expansion and three-edge classification;
+the weighted integral inequalities and entropy bound;
+the scalar threshold algebra; the compact variational argument;
+the imported exact-edge large-deviation principle; and the finite
+stationary-flow lemma.
+The last lemma and the barrier polynomial are particularly small
+formalization targets. Formalizing them alone would not constitute
+a formal proof of the graphon or sampling theorem.
+
+\subsection{Material limits}
+The result leaves the following matters open.
+\begin{itemize}[leftmargin=1.5em]
+\item The witness density, the numerical value of $\beta_c$, and the
+structured optimizing graphons are not computed.
+\item The barrier constant is explicit but is not proved optimal.
+The bound is asymptotic, with no practical finite-$n$ crossover
+extracted from the graphon large-deviation theorem.
+\item $B$ is fixed as $n\to\infty$. An upper penalty budget growing
+with $n$ is outside the theorem.
+\item Each distribution uses finitely many patterns, but the families
+may vary with $n$ and replica without any number or size bound.
+All coefficients are nonnegative, and every replica uses the same
+limiting edge density. Attractive coefficients, induced patterns, changing the edge
+constraint, and unrestricted nonlocal moves are outside the stated
+common-barrier theorem.
+\item The algorithmic statement assumes the exact invariant law and
+the specified stationary Markov updates. It does not rule out
+arbitrary nonstationary algorithms, approximate alternative targets,
+or every possible interpolation family.
+\item Only the first loss of global optimality of the uniform
+graphon is classified. Later transitions are not ruled out.
+\end{itemize}
+
+\appendix
+\section{The explicit bipartite pattern}
+\label{app:pattern}
+
+Use disjoint vertex sets $I=\{0,\ldots,12\}$ and
+$J=\{0,\ldots,21\}$. A point $i\in I$ is joined to a face $j\in J$
+exactly when $i$ belongs to the corresponding triple below.
+These are data from Table 1 of the pinned source
+\cite{openai161}, not a newly discovered graph.
+\begin{center}
+\begin{tabular}{r l @{\qquad} r l}
+\toprule
+Face & Points & Face & Points\\
+\midrule
+0 & $(0,1,3)$ & 11 & $(3,10,11)$\\
+1 & $(0,1,9)$ & 12 & $(4,8,9)$\\
+2 & $(0,2,3)$ & 13 & $(4,8,11)$\\
+3 & $(0,2,9)$ & 14 & $(5,6,7)$\\
+4 & $(1,3,10)$ & 15 & $(5,6,11)$\\
+5 & $(1,7,10)$ & 16 & $(5,7,10)$\\
+6 & $(1,7,12)$ & 17 & $(5,10,11)$\\
+7 & $(1,9,12)$ & 18 & $(6,7,12)$\\
+8 & $(2,3,4)$ & 19 & $(6,8,11)$\\
+9 & $(2,4,9)$ & 20 & $(6,8,12)$\\
+10 & $(3,4,11)$ & 21 & $(8,9,12)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All $22$ face vertices have degree $3$. The point degrees, in order,
+are
+\[
+ (4,6,4,6,5,4,5,5,5,6,5,6,5).
+\]
+The total degree histogram is thus $22$ vertices of degree $3$,
+three of degree $4$, six of degree $5$, and four of degree $6$.
+
+For a $k$-type kernel with equal type weights, one can integrate all
+face variables before summing over point variables:
+\[
+ t(H,W)=
+ k^{-13}\!\!\sum_{x_0,\ldots,x_{12}\in[k]}
+ \prod_{\{a,b,c\}\in J}
+ \left(k^{-1}\sum_{y\in[k]}W_{x_a y}W_{x_b y}W_{x_c y}\right).
+\]
+For $k=2$, this uses $2^{13}$ outer assignments instead of $2^{35}$.
+The verifier checks this identity on smaller incidence systems
+before using it on the full pattern.
+
+\section{The same expansion at other densities}
+\label{app:otherp}
+
+For $p\in(0,1)$ let $M=\max(p,1-p)$. The identical weighted proof
+gives
+\[
+ p^{e(H)}-t(H,W)
+ \le \frac{(p+M)^{e(H)}}{M^3}\|W-p\|_2^3.
+\]
+At $p\le1/2$ this is the size-independent theorem. At $p>1/2$,
+this displayed coefficient depends on the pattern size.
+The source application loses no existence conclusion by working at
+$p<1/2$, since halving a strict witness preserves the homogeneous
+density comparison. We do not infer a size-independent bound at all
+densities from this argument.
+
+\section{Source and build manifest}
+\label{app:manifest}
+
+The source input was read at OpenAI repository commit
+\[
+ \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\]
+The relevant paths are the family-161 scope file,
+the Sidorenko comparator statement, and the manuscript's
+\texttt{introduction.tex}, \texttt{complex.tex}, and
+\texttt{consequences.tex}. Their exact paths, blob identifiers where
+retrieved, and links appear in the JSON source manifest.
+
+The source dependency diagram is the following list of implications:
+\begin{enumerate}[leftmargin=1.5em]
+\item Source family 161 supplies one strict bipartite deficit.
+\item Homogeneity supplies a rational witnessing density below $1/2$.
+\item The weighted expansion supplies a pattern-independent entropy
+cost.
+\item Compactness supplies the threshold and coexistence; the scalar
+entropy bound supplies its positive jump.
+\item Exact-edge large deviations turn the same scalar bound into
+a uniform boundary-to-basin probability ratio.
+\item Stationarity and an edit-count estimate turn that ratio into
+the local and replica-exchange mixing lower bounds.
+\end{enumerate}
+Only the first item uses the source's claimed mathematical breakthrough.
+The downstream proof is stated explicitly in this note.
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{openai161}
+OpenAI mathematics collection, family 161.
+\emph{A counterexample to Sidorenko's conjecture}.
+Manuscript dated September 23, 2026.
+Repository revision
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026}{Pinned manuscript directory};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/161.md}{Lean scope statement};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SidorenkoCounterexample.lean}{Comparator statement}.
+
+\bibitem{chin}
+B. Chin.
+\emph{A first order phase transition for lower tails in sparse random graphs}.
+arXiv:2610.27457v1, October 20, 2026.
+\url{https://arxiv.org/html/2610.27457v1}.
+Lemma 3.1 is credited there to Sam van der Poel.
+
+\bibitem{radin-sadun}
+C. Radin and L. Sadun.
+\emph{Singularities in the Entropy of Asymptotically Large Simple Graphs}.
+Journal of Statistical Physics 158 (2015), 853--865;
+preprint arXiv:1302.3531.
+\url{https://arxiv.org/abs/1302.3531}.
+\url{https://doi.org/10.1007/s10955-014-1151-3}.
+
+\bibitem{dembo-lubetzky}
+A. Dembo and E. Lubetzky.
+\emph{A large deviation principle for the Erd\H{o}s--R\'enyi uniform
+random graph}.
+arXiv:1804.11327, 2018.
+\url{https://arxiv.org/abs/1804.11327}.
+
+\bibitem{kenyon-yin}
+R. Kenyon and M. Yin.
+\emph{On the asymptotics of constrained exponential random graphs}.
+Journal of Applied Probability 54 (2017), 165--180;
+arXiv:1406.3662v2.
+\url{https://arxiv.org/abs/1406.3662}.
+\url{https://doi.org/10.1017/jpr.2016.93}.
+
+\bibitem{colorful}
+B. B. Bhattacharya, P. Dionigi, A. Ganguly, and G. Zucal.
+\emph{Colorful Exponential Random Graph Models}.
+arXiv:2608.31130v1, August 31, 2026.
+\url{https://arxiv.org/html/2608.31130v1}.
+
+\bibitem{bbs}
+S. Bhamidi, G. Bresler, and A. Sly.
+\emph{Mixing time of exponential random graphs}.
+Annals of Applied Probability 21 (2011), 2146--2170.
+\url{https://arxiv.org/abs/0812.2265}.
+\url{https://doi.org/10.1214/10-AAP740}.
+
+\bibitem{woodard}
+D. B. Woodard, S. C. Schmidler, and M. Huber.
+\emph{Sufficient Conditions for Torpid Mixing of Parallel and
+Simulated Tempering}.
+Electronic Journal of Probability 14 (2009).
+\url{https://doi.org/10.1214/EJP.v14-638}.
+\url{https://people.orie.cornell.edu/woodard/torpidMixConditions.pdf}.
+
+\bibitem{bhatnagar}
+N. Bhatnagar and D. Randall.
+\emph{Simulated Tempering and Swapping on Mean-Field Models}.
+Journal of Statistical Physics (2016);
+arXiv:1508.04521.
+\url{https://arxiv.org/abs/1508.04521}.
+\url{https://doi.org/10.1007/s10955-016-1526-8}.
+
+\end{thebibliography}
+

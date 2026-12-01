@@ -1,0 +1,60 @@
+MATHEMATICAL AUDIT AND CLAIM BOUNDARIES
+
+Accepted source: complete profile and equality classification in OpenAI
+family 354, as expressly authorized by the user. The source itself was not
+reproved and its Lean project was not rebuilt in this task.
+
+Internal proof reviews: the geometric-defect formulas, the exact local
+phase theorem, and the spectral equality argument were checked in separate
+assistant-agent analyses. This is internal mathematical review, not external
+peer review or independent machine-kernel verification.
+
+CRITICAL CHECKS
+1. Transition volumes include both minimizing classes. The defect always
+   minimizes over all of them, and finite-chain choices are consistent.
+2. Periodic translations are treated on the torus by a circle layer-cake
+   inequality. No unjustified single-lift assumption is used.
+3. Every tube/slab relative coordinate orientation is included. The strip
+   orientation captures at least as much as a transverse axial slice.
+4. Equal-volume accounting gives d_a(E)+d_b(F)>=2D(a,b), including the
+   factor two; the weighted quadratic penalty has the corresponding factor 4.
+5. Strict stability spectra remove exactly the volume and translation modes.
+   For disconnected slab boundaries the two constant modes are both removed.
+6. The exact local theorem does NOT assume global stability constants remain
+   uniform across a transition. Uniform branch-local minimality is proved
+   using constrained neighborhoods, uniform volume fixing, regularity, and
+   the CMC-plus-volume implicit function theorem.
+7. The same volume neighborhood works with arbitrarily many finite levels
+   and arbitrarily small positive weights: a low-perimeter representative
+   supplies compactness and nesting makes all other levels uniformly close.
+8. The separate first-order proof uses strict BV convergence and the smooth
+   flow perimeter formula. Its volume-correction sign is checked. The exact
+   phase formula improves the remainder from o(epsilon) to O(epsilon^2).
+9. The spectral support condition uses |{u!=0}|, not topological support.
+10. The scalar form has its Dirichlet trace at V and natural flux at 0.
+    That flux is derived variationally, including p>3.
+11. Equality forces a strictly positive, strictly decreasing model ground
+    state, hence full support volume and almost-everywhere isoperimetric
+    superlevels. Critical-point contributions in coarea have the correct sign.
+12. Both spectral minima are attained, so strictness is a positive gap at
+    each fixed volume, rather than just failure of equality for smooth sets.
+13. The BV endpoint counts characteristic-function jumps. A scalar BV model
+    would also need to count the endpoint jump at V.
+14. The continuous-distribution formula uses simultaneous positive quadrature
+    for the actual perimeter and both branch sums; canonical nested regions
+    realize its prescribed distribution. The symmetric-pair total and excess
+    formulas explicitly use weights w1=w2=1.
+
+COMPUTATIONAL CHECKS
+The reproducible script checks the exact example symbolically; verifies
+the branch slopes (6,9/2) and (pi,0); verifies the completed-square identity;
+compares three independent section integrals with the closed defect formulas;
+checks complement symmetry; and checks the transition tie in a finite chain.
+Floating-point quadrature errors and outputs are in results/verification.json.
+
+WHAT IS NOT CLAIMED
+No complete classification of the genuine torus Dirichlet optimal domains
+above the threshold; no solution of the ordinary double-bubble problem; no
+numerical local-validity radius; no numerical global stability constants;
+no Lean formalization of these new deductions; no proven historical priority
+or certified major-breakthrough status.

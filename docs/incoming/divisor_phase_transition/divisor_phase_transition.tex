@@ -1,0 +1,679 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={A singular-to-absolutely-continuous transition for logarithmic divisors of consecutive integers}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\newcommand{\PD}{\operatorname{PD}}\newcommand{\GEM}{\operatorname{GEM}}
+\newcommand{\Leb}{\operatorname{Leb}}\newcommand{\dist}{\operatorname{dist}}\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\supp}{\operatorname{supp}}\newcommand{\law}{\mathcal L}\newcommand{\one}{\mathbf 1}
+\newcommand{\scale}{S}\newcommand{\weak}{\Rightarrow}
+\title{A singular-to-absolutely-continuous transition\\for logarithmic divisors of consecutive integers}
+\author{Research note}\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the mixed-decorrelation proposition in the recent manuscript
+\emph{The joint Dickman law for consecutive integers} (OpenAI Math, family 012).
+We prove that the entire ranked normalized prime-factor sequences of $n$ and
+$n+1$ converge jointly, in $\ell^1$, to independent Poisson--Dirichlet
+partitions of parameter one. Passing to all subset sums gives a limit theorem
+for the compact sets of logarithms of divisors and for the random uniform
+probability measures on those logarithms. A single integer has a limiting
+compact set of Hausdorff dimension $\log 2$ and a singular limiting divisor
+measure. In contrast, the limiting divisor measure of $n(n+1)$ has an
+$L^2$ density almost surely, and its compact support has positive Lebesgue
+measure. For every fixed $t\in(0,1)$, a positive proportion of integers $n$
+therefore have a divisor of $n(n+1)$ with logarithm arbitrarily close to
+$t\log(n(n+1))$, in a precise iterated-density sense; the analogous density
+for divisors of $n$ is zero. This is a conditional deduction from the
+stated recent input, with the new geometric and arithmetic steps proved here.
+\end{abstract}
+
+\section{Statements and significance}
+All logarithms are natural. For $m\ge2$, write its prime factors with
+multiplicity in decreasing order $p_1(m)\ge p_2(m)\ge\cdots$, padding by
+ones, and set
+\[
+ W(m)=\left(\frac{\log p_j(m)}{\log m}\right)_{j\ge1},\qquad
+ D(m)=\left\{\frac{\log d}{\log m}: d\mid m\right\},\qquad
+ \nu_m=\frac{1}{\tau(m)}\sum_{d\mid m}\delta_{\log d/\log m}.
+\]
+Here $d$ ranges over positive divisors, $\tau$ is their number, and
+$\delta_x$ is unit mass at $x$. Each $W(m)$ has nonnegative coordinates
+summing to one; $D(m)$ is compact in $[0,1]$. We give the space of such
+sequences its $\ell^1$ metric, the nonempty compact subsets of $[0,1]$
+the Hausdorff metric, and the probability measures on $[0,1]$ the weak
+topology (equivalently the Wasserstein--1 metric).
+
+For a summable nonnegative sequence $w=(w_j)$ with sum one let
+\[
+ A(w)=\left\{\sum_{j\ge1} b_jw_j:b_j\in\{0,1\}\right\},\qquad
+ \mu_w=\law\left(\sum_{j\ge1} B_jw_j\,\middle|\,w\right),
+\]
+where the $B_j$ are independent fair Bernoulli variables. The latter
+is a probability measure for a \emph{fixed} partition $w$, not its average
+across partitions. Let $P,Q$ be independent $\PD(1)$ partitions. Define
+$\scale_a\mu$ as pushforward by $x\mapsto ax$ and put
+\[
+ A=A(P),\quad B=A(Q),\quad K=\tfrac12(A+B),\quad
+ M=\scale_{1/2}(\mu_P*\mu_Q).
+\]
+Here $+$ between sets means Minkowski addition; $*$ denotes convolution.
+
+\begin{theorem}[Arithmetic and geometric transition]\label{thm:main}
+Assume the mixed-decorrelation input stated in Section~\ref{sec:input}.
+Let $N_X$ be uniformly distributed on $\{2,\ldots,\lfloor X\rfloor\}$.
+As $X\to\infty$, jointly,
+\begin{align*}
+ (W(N_X),W(N_X+1))&\weak(P,Q) &&\text{in }\ell^1\times\ell^1,\\
+ (D(N_X),D(N_X+1),D(N_X(N_X+1)))&\weak(A,B,K),\\
+ (\nu_{N_X},\nu_{N_X+1},\nu_{N_X(N_X+1)})&\weak(\mu_P,\mu_Q,M).
+\end{align*}
+Almost surely $\dim_H A=\dim_H B=\log 2$, $\mu_P$ and $\mu_Q$ are singular,
+and $M$ is absolutely continuous with a square-integrable density.
+Moreover $\supp M=K$, $\Leb(K)>0$, and $\dim_H K=1$ almost surely.
+\end{theorem}
+
+The theorem concerns random limiting sets and measures. Every individual
+$D(m)$ is finite and every $\nu_m$ is discrete, so the statement is not a
+claim that any finite integer has an absolutely continuous divisor measure.
+Nor is absolute continuity merely a statement about the average measure:
+it holds for almost every realization of the limiting partitions.
+
+\begin{theorem}[Power-window divisor dichotomy]\label{thm:window}
+For $0<t<1$ define
+\[
+ H_X^{(1)}(t,\epsilon)=\Prob\bigl(\dist(t,D(N_X))<\epsilon\bigr),\quad
+ H_X^{(2)}(t,\epsilon)=\Prob\bigl(\dist(t,D(N_X(N_X+1)))<\epsilon\bigr).
+\]
+For $i=1,2$ the limit as $X\to\infty$ exists for all sufficiently small
+fixed $\epsilon>0$ (depending on $t$). Under the input of
+Theorem~\ref{thm:main},
+\[
+ \lim_{\epsilon\downarrow0}\lim_{X\to\infty} H_X^{(1)}(t,\epsilon)=0,
+ \qquad
+ \lim_{\epsilon\downarrow0}\lim_{X\to\infty} H_X^{(2)}(t,\epsilon)=p(t),
+\]
+where $p(t)=\Prob(t\in K)$. There is an absolute constant $c>0$ such that
+\[
+ p(t)\ge c\min(t,1-t)^2,\quad p(1/2)=1,\quad
+ 0<p(t)<1\quad(t\ne1/2).
+\]
+The function $p$ is symmetric under $t\mapsto1-t$.
+\end{theorem}
+
+In particular, for every $0<t<1$ there is a deterministic function
+$\epsilon(X)\downarrow0$ (possibly very slowly) for which the proportion
+of $n\le X$ admitting a divisor $d$ of $n(n+1)$ with
+\[
+ (n(n+1))^{t-\epsilon(X)}<d<(n(n+1))^{t+\epsilon(X)}
+\]
+tends to $p(t)>0$. For the corresponding window around $n^t$ among
+divisors of $n$, the proportion tends to zero for \emph{every} function
+$\epsilon(X)\to0$. These are macroscopic logarithmic statements, not
+bounds on the number of divisors in intervals of a prescribed constant
+multiplicative width.
+
+\section{The precise repository input}\label{sec:input}
+Let $x$ be an integer, $J\ge2$ fixed, and for $1\le k<J$ put
+\[
+ b_{k,x}(m)=\#\{j:x^{k/J}<p_j(m)\le x^{(k+1)/J}\}.
+\]
+In \cite{joint}, the source file \texttt{labels.tex} states Proposition
+\texttt{prop:mixed}, the mixed decorrelation of two independent vectors
+of phases. In the source's notation $f_x(m)=\prod_k\zeta_k^{b_{k,x}(m)}$,
+$g_x(m)=\prod_k\xi_k^{b_{k,x}(m)}$, and $\mu_f$ is the limiting mean of
+$f_x$; the proposition states
+\begin{equation}\label{eq:input}
+ \lim_{x\to\infty}\frac1x\sum_{1\le n<x}
+       \overline{g_x(n)}\bigl(f_x(n+1)-\mu_f\bigr)=0
+\end{equation}
+for all fixed phase vectors with $|\xi_k|=|\zeta_k|=1$. This is our only
+newly claimed repository theorem used as a hypothesis. The companion
+one-variable distribution lemma gives the limiting means. The first
+subsection of \texttt{distribution.tex} explicitly records the resulting
+factorization for functions of the two bin-count vectors. For clarity
+we repeat the short deduction.
+
+All bin counts for integers $m\le x$ lie in $\{0,\ldots,J\}$. The characters
+of $(\mathbb Z/(J+1)\mathbb Z)^{J-1}$ form a basis of all functions on
+that finite set of vectors. In particular, choosing $(J+1)$st roots of
+unity in \eqref{eq:input}, adding back the mean, and using Fourier
+inversion proves that for any fixed functions $F,G$ on the count vectors,
+\begin{equation}\label{eq:bins}
+ \lim_{x\to\infty}\E F(b_x(N))G(b_x(N+1))
+ =\lim_{x\to\infty}\E F(b_x(N))\cdot
+  \lim_{x\to\infty}\E G(b_x(N)),
+\end{equation}
+where $N$ is uniform on $\{2,\ldots,x-1\}$. Conjugation permutes the
+phases and causes no restriction. The missing terms in the source's
+range have bounded total error $O(1/x)$.
+
+The source headline concerns the largest prime factor only. It is essential
+that we use the stronger intermediate statement \eqref{eq:input}, not
+merely independence of the largest factors. The published Lean scope
+page \cite{lean012} advertises the joint Dickman law and its ordering
+corollaries; we have not independently kernel-checked the mixed
+proposition itself. It is used under the requested assumption of
+correctness. Neither the Anthropic formal-math results nor the AxiomMath
+extended Riemann hypothesis are needed for this particular proof.
+
+\section{From finite prime bins to full partitions}
+We use the classical theorem of Billingsley and its formulation by
+Donnelly and Grimmett \cite{billingsley,don-grim}: the decreasing sequence
+of logarithmic prime-factor sizes for a uniformly sampled integer tends
+in distribution to $\PD(1)$. In particular all finite coordinate vectors
+converge. The distribution $\PD(1)$ is the decreasing rearrangement of
+\begin{equation}\label{eq:gem}
+ V_j=U_j\prod_{i<j}(1-U_i),\quad U_1,U_2,\ldots
+ \text{ independent uniform on }(0,1).
+\end{equation}
+It is immaterial that the classical statement uses the log of the sampled
+integer rather than the log of the upper endpoint, since the ratio tends
+to one in probability. The source's one-variable factorial-moment
+formula is another route to these bin marginals.
+
+\begin{lemma}[Joint partition limit]\label{lem:joint}
+Under \eqref{eq:input}, $(W(N_X),W(N_X+1))\weak(P,Q)$ in
+$\ell^1\times\ell^1$, with $P,Q$ independent.
+\end{lemma}
+\begin{proof}
+Set $x=\lfloor X\rfloor+1$ and let $N=N_X$, so $N+1\le x$. For
+$m=N,N+1$ temporarily write $w_j^x(m)=\log p_j(m)/\log x$. The bins
+$b_x(m)$ give a rounded nonincreasing sequence: include $k/J$ with
+multiplicity $b_{k,x}(m)$, pad by zeros, and sort. Each coordinate of
+this approximation differs from the corresponding $w_j^x(m)$ by at
+most $1/J$. Indeed the rounding is monotone and factors at most $x^{1/J}$
+are rounded to zero. Endpoints use the convention in the bin definition.
+
+Fix a coordinate count $r$. For bounded Lipschitz functions $F,G$ of the
+first $r$ coordinates, replace each argument by its rounded version.
+The error in each expectation, including that of the product, is
+$O_{r,F,G}(1/J)$ uniformly in $x$. For fixed $J$ the rounded variables
+are functions of the bin vectors; \eqref{eq:bins} applies. Letting first
+$x\to\infty$ and then $J\to\infty$ yields factorization for the limiting
+expectations of $F,G$. The individual marginals converge by the classical
+$\PD(1)$ theorem. Products of continuous functions on the compact
+finite-coordinate cube determine the joint law (for instance by the
+Stone--Weierstrass theorem), hence the joint finite-dimensional limits
+are those of independent $P,Q$.
+
+For $m=N,N+1$, $\log m/\log x\to1$ in probability: the event
+$m<x^{1-\eta}$ has probability $O(x^{-\eta})$ for fixed $\eta>0$.
+Also $\|W(m)-w^x(m)\|_1=1-\log m/\log x$ since both are normalized
+copies of the same sequence. The finite-coordinate limit thus holds for
+$W$ itself.
+
+To upgrade to $\ell^1$, truncate after $r$ coordinates and denote this
+operation by $T_r$. Every $W(m)$ has sum one, and so do $P,Q$ almost surely
+by \eqref{eq:gem} (the residual product tends to zero). Therefore
+\[
+ \lim_{X\to\infty}\E\|W(N_X)-T_rW(N_X)\|_1
+ =1-\E\sum_{j\le r}P_j\longrightarrow0\quad(r\to\infty),
+\]
+and the analogous statement holds for $N_X+1$ and $Q$. Apply a bounded
+Lipschitz test function on the product $\ell^1$ space; replacing both
+sequences by their truncations costs at most its Lipschitz constant
+times the sum of the two expected tails. Finite-dimensional convergence
+handles the truncated test, and the tail bound permits $r\to\infty$.
+Bounded Lipschitz tests characterize weak convergence on this separable
+metric space, proving the assertion.
+\end{proof}
+
+\section{Continuous passage to divisors}
+\begin{lemma}[Subset-sum stability]\label{lem:stability}
+For two nonnegative summable sequences $w,v$ of mass one,
+\[
+ d_H(A(w),A(v))\le\|w-v\|_1,\qquad
+ W_1(\mu_w,\mu_v)\le\|w-v\|_1,
+ \qquad\supp\mu_w=A(w).
+\]
+The equality of sets $D(m)=A(W(m))$ holds even when primes repeat.
+\end{lemma}
+\begin{proof}
+The map from the compact space $\{0,1\}^{\N}$ of bit sequences to their
+weighted sums is continuous by uniform tail convergence. Thus $A(w)$ is
+compact. Using the same bits for both sequences bounds each difference
+of sums by $\|w-v\|_1$, proving the Hausdorff bound in both directions and
+the Wasserstein bound using the fair-bit coupling. For any point of
+$A(w)$ and any neighborhood, fixing sufficiently many of its initial
+bits ensures that all remaining sums lie in that neighborhood. The event
+has positive probability, which proves the support assertion.
+For a repeated prime $p^a\Vert m$, choosing any $0,\ldots,a$ copies of
+$\log p/\log m$ yields exactly its permissible divisor exponents; all
+choices are independent across distinct primes as sets.
+\end{proof}
+
+The probability measure $\nu_m$ differs from $\mu_{W(m)}$ when prime
+powers repeat: in $\nu_m$ the exponent at $p^a\Vert m$ is uniform on
+$\{0,\ldots,a\}$, not binomial. We now bound this distinction, rather than
+assume the two laws agree. Let
+\[
+ L(m)=\sum_{p^a\Vert m,\,a\ge2} a\log p.
+\]
+Couple the two exponent choices identically when $a=1$, arbitrarily
+otherwise. The absolute error of the normalized sum is at most
+$L(m)/\log m$, giving
+\begin{equation}\label{eq:repeat}
+ W_1(\nu_m,\mu_{W(m)})\le L(m)/\log m.
+\end{equation}
+For every integer $m$,
+$L(m)\le 2\sum_{p^k\mid m,\,k\ge2}\log p$, because $a\le2(a-1)$ for
+$a\ge2$. Consequently the mean of $L(N_X)$ and of $L(N_X+1)$ is bounded
+uniformly for large $X$, by divisibility counting and the convergent
+series $\sum_p\log p/(p(p-1))$. Since $\log N_X\to\infty$ in probability,
+\eqref{eq:repeat} tends to zero in probability for both integers.
+
+Finally $\gcd(n,n+1)=1$ gives a bijection between pairs of divisors of
+$n,n+1$ and divisors of their product. With
+$a_n=\log n/\log(n(n+1))$, exactly
+\begin{align*}
+ D(n(n+1))&=a_nD(n)+(1-a_n)D(n+1),\\
+ \nu_{n(n+1)}&=(\scale_{a_n}\nu_n)*(\scale_{1-a_n}\nu_{n+1}).
+\end{align*}
+The scalar $a_n$ tends to $1/2$. Scaling, addition of compact sets,
+and convolution of bounded-support measures are continuous in the
+specified metrics (couple independent sums for the latter). Lemmas
+\ref{lem:joint}--\ref{lem:stability}, \eqref{eq:repeat}, and the continuous
+mapping theorem now establish all joint convergence assertions of
+Theorem~\ref{thm:main}.
+
+\section{Random subset-sum geometry: dimension and energy}\label{sec:energy}
+We give the geometric argument in full. Rearrangement does not affect
+$A(w)$ or $\mu_w$, so we can work in the order of the sticks in
+\eqref{eq:gem}. For independent uniform $U_j$ define residuals
+$R_0=1$, $R_k=\prod_{j=1}^k(1-U_j)$; then $V_k=R_{k-1}U_k$ and
+$\sum_{j>k}V_j=R_k$ almost surely. By the strong law of large numbers,
+\begin{equation}\label{eq:slln}
+ -\frac1k\log R_k\longrightarrow\E[-\log(1-U_1)]=1.
+\end{equation}
+Given the environment $U=(U_j)$ write $A_U=A(V)$ and $\mu_U=\mu_V$.
+For $s>0$ define the energy $I_s(\mu)=\iint |x-y|^{-s}\,d\mu(x)d\mu(y)$,
+with value $+\infty$ on the diagonal.
+
+\begin{lemma}[Quenched energy estimate]\label{lem:energy}
+For every $0<s<\log2$, $I_s(\mu_U)<\infty$ for almost every environment.
+Consequently almost surely $\dim_H A_U=\log2$, $\Leb(A_U)=0$, and
+$\mu_U$ is singular.
+\end{lemma}
+\begin{proof}
+Take two independent fair-bit sequences $B_j,B'_j$ in a fixed environment.
+Their first differing index $k$ has probability $2^{-k}$, and the event
+of no difference has probability zero. Conditional on this event, the
+normalized difference of the two weighted sums is
+\[
+ R_{k-1}^{-1}\sum_j(B_j-B'_j)V_j
+ =\sigma U_k+(1-U_k)Z,
+\]
+where $\sigma\in\{-1,1\}$ is fair and $Z\in[-1,1]$ is the difference of
+two independent bit sums from the normalized tail sticks. In particular,
+$Z$ depends only on the tail environment and tail coins. Let $H_k(U)$
+be the conditional expectation over $\sigma$ and those coins of
+$|\sigma U_k+(1-U_k)Z|^{-s}$.
+Then, as an equality of extended nonnegative numbers,
+\begin{equation}\label{eq:energy-sum}
+ I_s(\mu_U)=\sum_{k\ge1}2^{-k}R_{k-1}^{-s}H_k(U).
+\end{equation}
+We bound $H_k$ in mean uniformly in $k$, but do not replace the residual
+factors by their means. Indeed for $z\in[-1,1]$,
+\[
+ \int_0^1 |u+(1-u)z|^{-s}\,du\le C_s:=\frac{4}{1-s}+2^s.
+\]
+If $z\ge1/2$ the integrand is bounded by $2^s$; otherwise the affine
+change of variables has derivative $1-z\ge1/2$ and its range lies in
+$[-1,1]$, where $|y|^{-s}$ is integrable for $s<1$. The sign $-1$ is
+handled by replacing $z$ with $-z$. Independence of $U_k$ and the tail
+then gives $\E H_k\le C_s$ by Tonelli's theorem.
+
+Choose $\eta>0$ small enough that $s(1+\eta)+\eta<\log2$. Markov's
+inequality implies $\Prob(H_k>e^{\eta k})\le C_se^{-\eta k}$, so by
+Borel--Cantelli $H_k\le e^{\eta k}$ for all sufficiently large $k$ almost
+surely. Each of the finitely many remaining terms is finite almost surely
+as well. By \eqref{eq:slln}, $R_{k-1}^{-s}\le e^{s(1+\eta)k}$ eventually.
+Thus the tail of \eqref{eq:energy-sum} is bounded by a convergent geometric
+series. No expectation of $R_{k-1}^{-s}$ is needed.
+
+For the upper dimension bound, all sums with a given first $k$ bits lie
+in an interval of length $R_k$. There are at most $2^k$ such intervals.
+For $s'>\log2$, \eqref{eq:slln} gives $2^kR_k^{s'}\to0$, so
+$\dim_H A_U\le\log2$. For the reverse inequality use finite energy:
+the potential $x\mapsto\int |x-y|^{-s}d\mu_U(y)$ is finite for
+$\mu_U$-almost every $x$. A subset of positive $\mu_U$ mass has potential
+bounded by some $C<\infty$. Any covering set of diameter $r$ intersecting
+that subset has mass on the subset at most $Cr^s$ (center the bound at a
+point of intersection). Summing over coverings proves dimension at
+least $s$. Taking countably many rational $s\uparrow\log2$ makes both
+conclusions simultaneous almost surely. As $\log2<1$, the compact support
+is Lebesgue-null, proving singularity.
+\end{proof}
+
+The inequality $\log2>1/2$ is the decisive threshold: two independent
+realizations have enough geometric energy to admit an absolutely
+continuous generic linear projection, even though either realization
+alone is singular.
+
+\section{Two singular measures yield an \texorpdfstring{$L^2$}{L2} density}\label{sec:projection}
+We prove the needed projection estimate directly, rather than appeal to
+a black-box projection theorem.
+\begin{lemma}[Generic dilation convolution]\label{lem:projection}
+Let $\alpha,\beta$ be probability measures on $[0,1]$ satisfying
+$I_{1/2}(\alpha),I_{1/2}(\beta)<\infty$. For Lebesgue-almost every
+$\lambda>0$, $\alpha*\scale_\lambda\beta$ has a density in $L^2(\R)$.
+\end{lemma}
+\begin{proof}
+For $\delta>0$ let $h_\delta=\delta^{-1}\one_{[-\delta/2,\delta/2]}$,
+$\rho_\lambda=\alpha*\scale_\lambda\beta$, and fix $L>1$. Since
+$h_\delta*\widetilde h_\delta(t)\le\delta^{-1}\one_{|t|\le\delta}$,
+Tonelli gives
+\begin{equation}\label{eq:smooth}
+ \|h_\delta*\rho_\lambda\|_2^2\le
+ \delta^{-1}\iiiint\one_{|(x-x')+\lambda(y-y')|\le\delta}
+ \,d\alpha(x)d\alpha(x')d\beta(y)d\beta(y').
+\end{equation}
+For real $a,b$ with $D=\max(|a|,|b|)>0$, the length of the set of
+$\lambda\in[L^{-1},L]$ satisfying $|a+\lambda b|\le\delta$ is at most
+$C_L\delta/D$. If $|b|\ge D/(2(L+1))$, divide the interval of length
+$2\delta$ by $|b|$. Otherwise $|a|=D$ and $|a+\lambda b|\ge D/2$;
+the length is zero unless $\delta\ge D/2$, in which case the entire
+interval has length at most $2L\delta/D$. This proves the asserted bound.
+Finite energies imply both measures are nonatomic, so coincident
+coordinate pairs are null. Integrating \eqref{eq:smooth} over $\lambda$
+and using
+\[
+ \frac1{\max(|x-x'|,|y-y'|)}
+ \le |x-x'|^{-1/2}|y-y'|^{-1/2}
+\]
+yields a finite uniform bound $C_L I_{1/2}(\alpha)I_{1/2}(\beta)$.
+Fatou's lemma along $\delta=2^{-j}$ shows that for almost every such
+$\lambda$ the squared norms have finite lower limit. Extract a subsequence
+bounded in $L^2$; weak compactness in this Hilbert space yields a weak
+$L^2$ limit $f$. Against compactly supported continuous test functions,
+the mollified measures also converge to $\rho_\lambda$ by uniform
+continuity, so $\rho_\lambda=f\,dx$. Taking a countable union of slope
+intervals proves the lemma.
+\end{proof}
+
+\begin{proposition}[Almost-sure convolution regularity]\label{prop:ac}
+For independent $\PD(1)$ partitions $P,Q$, the convolution
+$\mu_P*\mu_Q$ has an $L^2$ density almost surely.
+\end{proposition}
+\begin{proof}
+Use independent GEM stick orders. Remove the first stick from each
+sequence. Let $R,S$ be the first residual lengths; these are independent
+uniform variables on $(0,1)$, independent of the normalized tail
+measures $\alpha,\beta$, which are themselves independent copies of
+$\mu_P$. Write $\mathsf T_c$ for translation by $c$. Then exactly
+\begin{align*}
+ \mu_P&=\tfrac12\scale_R\alpha+\tfrac12\mathsf T_{1-R}\scale_R\alpha,\\
+ \mu_Q&=\tfrac12\scale_S\beta+\tfrac12\mathsf T_{1-S}\scale_S\beta.
+\end{align*}
+By Lemma~\ref{lem:energy}, almost all tails have finite $1/2$-energy.
+Condition on such a pair of tails. The ratio $\lambda=S/R$ has an
+absolutely continuous law: the transformation $(R,S)=(r,\lambda r)$ has
+Jacobian $r$ on $0<r<\min(1,1/\lambda)$. Lemma~\ref{lem:projection} then
+shows that $\alpha*\scale_{S/R}\beta$ has an $L^2$ density almost surely
+in $R,S$. Its dilation by $R$ remains in $L^2$ since $R>0$. Each of the
+four terms of the full convolution is a translation of this same
+dilated measure, with coefficient $1/4$. Finite summation preserves
+$L^2$. Fubini completes the argument. The relevant good-slope events
+are measurable, for example via the lower limits of the mollified
+norms in the preceding proof.
+\end{proof}
+
+The support of a convolution of compactly supported measures is their
+Minkowski sum: the inclusion in the sum follows from support containment,
+and each point in the sum has arbitrarily small neighborhoods of positive
+product probability. Hence $M$ has support $K$. If $f$ denotes its
+$L^2$ density, Cauchy--Schwarz gives
+\begin{equation}\label{eq:positive-length}
+ 1=\int_K f\le \Leb(K)^{1/2}\|f\|_2,
+ \qquad \Leb(K)\ge \|f\|_2^{-2}>0.
+\end{equation}
+This proves the remaining assertions of Theorem~\ref{thm:main}.
+
+\section{A positive probability at every interior target}\label{sec:point}
+A positive-measure random support alone only implies a positive average
+hit probability; it does not by itself imply positivity at each target.
+The first-stick decomposition supplies the stronger assertion.
+
+\begin{lemma}[One partition: pointwise nullity]\label{lem:single}
+For every fixed $t\in(0,1)$, $\Prob(t\in A)=0$.
+\end{lemma}
+\begin{proof}
+Condition on the normalized tail set $A'$, which is null almost surely
+by Lemma~\ref{lem:energy}. The first residual $R$ is uniform independent
+of $A'$, and $A=RA'\cup(1-R+RA')$. The set $A'$ is symmetric under
+$x\mapsto1-x$, by complementing bits. Consequently the event is contained
+in the union $\{t/R\in A'\}\cup\{(1-t)/R\in A'\}$. For a fixed positive
+$c$, the inverse map $y\mapsto c/y$ on $[c,1]$ is Lipschitz, so the set of
+$R\in(0,1)$ with $c/R\in A'$ is null. Both $t$ and $1-t$ are positive.
+\end{proof}
+
+\begin{lemma}[Two partitions: pointwise positivity]\label{lem:two}
+For every $0<t<2$, $\Prob(t\in A+B)\ge\kappa\min(t,2-t)^2$ for some
+absolute $\kappa>0$. This probability equals one at $t=1$ and is strictly
+less than one for $t\in(0,2)\setminus\{1\}$.
+\end{lemma}
+\begin{proof}
+By symmetry about $1$, it suffices to prove the lower bound for $0<t\le1$.
+Condition on the independent normalized tail sets $A',B'$ and their
+measures as in Proposition~\ref{prop:ac}. For almost every slope
+$1\le\lambda\le2$, Lemma~\ref{lem:projection} applies to the tail measures.
+The convolution is supported on all of $C_\lambda=A'+\lambda B'$, including
+its maximum $1+\lambda$. Since it has a density, every neighborhood of
+that maximum has intersection of positive Lebesgue measure with
+$C_\lambda$. In particular the random variable
+\[
+ Z=\int_1^2\Leb\bigl(C_\lambda\cap(\lambda+1/2,\lambda+1]\bigr)\,d\lambda
+\]
+is strictly positive almost surely and bounded by $1/2$. Measurability
+follows from continuity of the compact-set operations and integration
+of the resulting membership indicator.
+
+The sum $A+B$ contains $RA'+SB'=rC_\lambda$ for $R=r$, $S=\lambda r$.
+The joint density of $(r,\lambda)$ is $r$ on
+$0<r<\min(1,1/\lambda)$. If $1\le\lambda\le2$ and
+$y\in C_\lambda\cap(\lambda+1/2,\lambda+1]$, then $r=t/y$ satisfies
+$0<r<1/\lambda$ and $t\in rC_\lambda$. Changing variables $r=t/y$ in
+the conditional probability integral gives
+\[
+ \Prob(t\in A+B\mid A',B')
+ \ge \int_1^2\int_{C_\lambda\cap(\lambda+1/2,\lambda+1]}
+             \frac{t^2}{y^3}\,dy\,d\lambda
+ \ge \frac{t^2}{27}Z.
+\]
+Taking expectations proves the bound with $\kappa=\E Z/27>0$.
+The points $0,1$ belong to each individual set, so $1\in A+B$ always.
+If $t\in(0,2)\setminus\{1\}$, take $\eta>0$ so small that $t$ lies
+outside the $2\eta$-neighborhoods of $0,1,2$. On the positive-probability
+event $R,S<\eta$, both $A,B$ are contained in
+$[0,\eta]\cup[1-\eta,1]$. Their sum misses $t$. This proves the strict
+upper bound.
+\end{proof}
+
+\section{Exact limiting window densities}\label{sec:window}
+We include an atom check to justify ordinary inner limits for the window
+probabilities, not merely upper and lower bounds.
+
+\begin{lemma}[Distances away from anchors]\label{lem:atoms}
+If $t\in(0,1)$, the only possible positive atoms of $\dist(t,A)$ occur at
+$t$ or $1-t$. If $t\in(0,2)$, the only possible positive atoms of
+$\dist(t,A+B)$ occur at $|t-a|$ with $a\in\{0,1,2\}$.
+\end{lemma}
+\begin{proof}
+A nonempty compact set $C\subset\R$ has at most countably many endpoints
+of complementary intervals (include the two extreme points). If
+$\dist(z,C)>0$, a nearest point is one such endpoint. For fixed $C,a,t$
+and $e>0$, if $\dist(t,a+rC)=e$ for $r>0$, then $t-a\pm e=rc$ for such
+an endpoint $c$. Provided $e\ne|t-a|$, the left side is nonzero for both
+signs, so each endpoint gives at most two possible $r$. This is a
+countable set of $r$.
+
+Condition on a one-partition tail; its two branches have the form
+$RA'$ and $1+R(A'-1)$, with $R$ absolutely continuously distributed.
+The distance to their union is the minimum of their distances, so a
+positive atom not at either anchor is impossible. For two partitions
+condition on the tails and on $\lambda=S/R$; the conditional law of
+$r=R$ has density proportional to $r$ on its permitted interval. The
+four branches are
+\[
+ rC_\lambda,\quad 1+r(C_\lambda-1),\quad
+ 1+r(C_\lambda-\lambda),\quad 2+r(C_\lambda-1-\lambda).
+\]
+Apply the same countable-endpoint argument to each branch. Integrating
+the conditional zero probabilities proves the result.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:window}]
+For fixed $t$, the distance-to-set functional is Lipschitz with respect
+to Hausdorff distance. Theorem~\ref{thm:main} gives convergence in
+law of these distances. Lemma~\ref{lem:atoms} implies convergence of
+probabilities of distances less than $\epsilon$ for all sufficiently
+small $\epsilon>0$, except that for $t=1/2$ in the product case the
+limiting distance is identically zero, so every positive $\epsilon$ is
+already a continuity point. For the product, scale the two-partition
+statement in Lemma~\ref{lem:atoms} by $1/2$.
+
+By continuity from above of probability, as $\epsilon\downarrow0$ the
+limiting probabilities tend to the probabilities of distance zero.
+The sets are compact, so these are precisely membership probabilities.
+Lemma~\ref{lem:single} gives zero for the single partition;
+Lemma~\ref{lem:two}, after scaling by $1/2$, gives all stated properties
+of $p$, with $c=4\kappa$. The probabilities for uniform $N_X$ coincide
+with natural-density counts up to a multiplicative factor tending to
+one and omission of $n=1$.
+\end{proof}
+
+For completeness, to obtain the shrinking window for the product choose
+fixed continuity radii $\epsilon_j\downarrow0$. For each $j$ there is
+$X_j$ such that for all $X\ge X_j$, the difference between
+$H_X^{(2)}(t,\epsilon_j)$ and its limiting value is at most $1/j$.
+Make $X_j$ strictly increasing and set $\epsilon(X)=\epsilon_j$ on
+$[X_j,X_{j+1})$. The conclusion follows by the iterated limit. For the
+single integer, any radius tending to zero is eventually at most each
+fixed $\epsilon_j$; monotonicity gives upper limit zero. No effective
+rate for the joint bin theorem is assumed, so the diagonal radius is not
+claimed to be explicit.
+
+\section{Positive logarithmic coverage: an averaged corollary}
+For a compact $C\subset[0,1]$ write
+$\mathcal V_\epsilon(C)=\Leb\{u\in[0,1]:\dist(u,C)<\epsilon\}$.
+For each fixed $\epsilon>0$, this functional is continuous in the
+Hausdorff metric. In fact the level set $\{u:\dist(u,C)=\epsilon\}$ has
+measure zero: each complementary interval contributes at most two
+points, with at most countably many intervals. Uniform convergence of
+distance functions and dominated convergence prove continuity.
+
+\begin{corollary}[Macroscopic coverage]\label{cor:coverage}
+Under \eqref{eq:input},
+\begin{align*}
+ \lim_{\epsilon\downarrow0}\lim_{X\to\infty}
+      \E\mathcal V_\epsilon(D(N_X))&=0,\\
+ \lim_{\epsilon\downarrow0}\lim_{X\to\infty}
+      \E\mathcal V_\epsilon(D(N_X(N_X+1)))&=\E\Leb(K)>0.
+\end{align*}
+Moreover, given $\eta>0$, there exists $b=b(\eta)>0$ such that for every
+fixed $\epsilon>0$,
+\[
+ \liminf_{X\to\infty}\Prob\bigl(
+ \mathcal V_\epsilon(D(N_X(N_X+1)))>b\bigr)>1-\eta.
+\]
+The same $b$ works for all fixed radii, in this order of limits.
+\end{corollary}
+\begin{proof}
+The continuous mapping theorem gives the inner limits. The outer limits
+follow from continuity from above of Lebesgue measure and bounded
+convergence; the limit sets are compact. For the last assertion use
+$\Leb(K)>0$ almost surely to choose $b>0$ with
+$\Prob(\Leb(K)>b)>1-\eta$. The volume of its open neighborhood is at
+least $\Leb(K)$. Apply the open-set form of the Portmanteau theorem to
+the convergence in law of $\mathcal V_\epsilon$, for each fixed radius.
+\end{proof}
+
+The quantity in this corollary is the fraction of possible normalized
+logarithmic target positions covered by divisor windows. In particular
+$\E\Leb(K)=\int_0^1 p(t)\,dt>0$ by Tonelli, and the bound in
+Theorem~\ref{thm:window} gives a positive lower bound even on any fixed
+interior interval. A maximal $2\epsilon$-separated subset of $D(m)$
+has $\mathcal V_\epsilon(D(m))$ at most $6\epsilon$ times its size, since
+its $2\epsilon$-balls cover $D(m)$. Thus the product has, with the same
+high-probability iterated interpretation, at least $b/(6\epsilon)$
+logarithmically separated divisor positions.
+
+\section{Novelty assessment, scope and next questions}
+The prime-factor marginal is classical; the bin-decorrelation hypothesis
+is the recent substantive arithmetic input, not a theorem reproved here.
+The incremental contributions are the joint $\ell^1$ limit, the quenched
+energy estimate and independent-tail dilation argument for an $L^2$
+convolution, and the application to pointwise power-window divisor
+probabilities and logarithmic coverage at consecutive integers.
+
+Related work on concentration of divisors by Ford, Green and Koukoulopoulos
+\cite{equal-sums}, and on Poisson--Dirichlet subset sums in divisor-gap
+statistics by Matsunami \cite{matsunami}, was located in a targeted
+literature search. The former studies multiplicities of closely spaced
+divisors and a logarithmic random-set model; the latter studies a
+one-integer gap functional. Neither of these identified abstracts states
+the consecutive-product $L^2$ and pointwise density conclusions above.
+This is not an exhaustive priority search. Random Bernoulli convolution
+and projection techniques are established methods; the new proof here
+uses their elementary energy version for this arithmetic input. We do
+not certify that the geometric lemmas have no antecedents or that this
+result resolves a previously named conjecture.
+
+\paragraph{Proof status.} All new deductions above are written as ordinary
+mathematical proofs, not as machine-checked Lean terms. Equation
+\eqref{eq:input} is taken from the repository as correct, per the stated
+premise. If that input fails, the random-geometric theorems remain
+independent results, but the two-integer arithmetic conclusions would
+lose their proof. No assertion of independent verification of the
+repository proof or of peer-reviewed priority is made. The accompanying
+Python experiment gives only finite-scale sanity checks, not evidence
+that replaces any of the proofs.
+
+\paragraph{Further research.}
+(1) Obtain rates for bin decorrelation strong enough to bound an explicit
+shrinking radius, or even constant multiplicative windows.
+(2) Determine whether $K$ has nonempty interior almost surely, and its
+mean Lebesgue measure; positive measure does not imply interior.
+(3) Determine regularity and effective bounds for $p(t)$, especially its
+behavior near the deterministic anchors $0,1/2,1$.
+(4) Extend mixed decorrelation to several distinct affine forms, which
+would enable analogous random-divisor limit laws for their products.
+(5) Formalize the energy and slope lemmas, then link them to the full bin
+proposition rather than only the top-line Dickman theorem.
+
+\begin{thebibliography}{9}
+\bibitem{joint} OpenAI Math, \emph{The joint Dickman law for consecutive
+integers}, manuscript, September 24, 2026, family 012.
+\href{https://github.com/openai/math/tree/main/preprints/The-joint-Dickman-law-for-consecutive-integers-September-24-2026/build/sections}{Source sections}:
+\texttt{labels.tex} (Proposition \texttt{prop:mixed}; blob
+\texttt{e177dab663abc5e315a74488de49256114dfa7e3}) and
+\texttt{distribution.tex} (finite Fourier inversion; blob
+\texttt{440544a3065e38bad7fa623739b476b785dab5a0}).
+\href{https://github.com/openai/math/blob/main/preprints/The-joint-Dickman-law-for-consecutive-integers-September-24-2026/paper.pdf}{Manuscript PDF}.
+\bibitem{lean012} OpenAI Math, \href{https://github.com/openai/math/blob/main/lean/docs/012.md}{Lean scope for family 012} (accessed November 30, 2026).
+\bibitem{billingsley} P. Billingsley, On the distribution of large prime
+divisors, \emph{Period. Math. Hungar.} \textbf{2} (1972), 283--289.
+\bibitem{don-grim} P. Donnelly and G. Grimmett, On the asymptotic
+distribution of large prime factors, \emph{J. London Math. Soc.}
+(2) \textbf{47} (1993), 395--404.
+\href{https://doi.org/10.1112/jlms/s2-47.3.395}{doi:10.1112/jlms/s2-47.3.395}.
+\bibitem{equal-sums} K. Ford, B. Green and D. Koukoulopoulos,
+Equal sums in random sets and the concentration of divisors,
+\emph{Invent. Math.} \textbf{232} (2023), 1027--1160. \href{https://doi.org/10.1007/s00222-022-01177-y}{doi:10.1007/s00222-022-01177-y}.
+\bibitem{matsunami} H. Matsunami, An explicit computer-assisted upper
+bound for the quadratic logarithmic divisor-gap constant, November 28,
+2026, \href{https://aixiv.online/abs/2611.03379}{aiXiv:2611.03379},
+preprint (abstract inspected).
+\end{thebibliography}
+\end{document}

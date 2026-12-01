@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Construct the graph/projection and test finite identities; Python 3.10+, networkx.
+The imported ETH and lower-bound theorems are NOT implemented or verified here.
+"""
+from __future__ import annotations
+import argparse, itertools, json, math, random
+from collections import deque
+from fractions import Fraction
+from pathlib import Path
+import networkx as nx
+
+class CNF:
+    def __init__(self):
+        self.n=0; self.clauses=[]; self.gates=[]
+        self.T=self.new(); self.add(self.T)
+    def new(self):
+        self.n+=1; return self.n
+    def add(self,*lits):
+        self.clauses.append(tuple(lits))
+    def AND(self,a,b):
+        z=self.new(); self.gates.append((z,'and',a,b))
+        self.add(-z,a); self.add(-z,b); self.add(z,-a,-b); return z
+    def OR(self,a,b): return -self.AND(-a,-b)
+    def XOR(self,a,b):
+        z=self.new(); self.gates.append((z,'xor',a,b))
+        self.add(-a,-b,-z); self.add(a,b,-z); self.add(a,-b,z); self.add(-a,b,z); return z
+    def exactly_one(self,xs):
+        p=-self.T
+        for x in xs:
+            self.add(-p,-x); p=self.OR(p,x)
+        self.add(p)
+    def equal_const(self,bits,c):
+        z=self.T
+        for i,b in enumerate(bits): z=self.AND(z,b if c>>i&1 else -b)
+        return z
+    def less_const(self,bits,c):
+        if c>=1<<len(bits): return self.T
+        lt=-self.T; eq=self.T
+        for i in range(len(bits)-1,-1,-1):
+            b=bits[i]
+            if c>>i&1:
+                lt=self.OR(lt,self.AND(eq,-b)); eq=self.AND(eq,b)
+            else: eq=self.AND(eq,-b)
+        return lt
+    def successor(self,bits,n):
+        last=self.equal_const(bits,n-1); carry=self.T; out=[]
+        for b in bits:
+            out.append(self.AND(self.XOR(b,carry),-last)); carry=self.AND(b,carry)
+        return out
+    @staticmethod
+    def val(lit,a): return bool(a[abs(lit)])==(lit>0)
+    def extend(self,inputs):
+        a={self.T:True,**inputs}
+        for z,op,x,y in self.gates:
+            u,v=self.val(x,a),self.val(y,a)
+            a[z]=(u and v) if op=='and' else (u!=v)
+        return a
+    def satisfied(self,a):
+        return all(any(self.val(l,a) for l in cl) for cl in self.clauses)
+    def dimacs(self):
+        return f'p cnf {self.n} {len(self.clauses)}\n'+''.join(' '.join(map(str,c))+' 0\n' for c in self.clauses)
+
+def hc_cnf(n):
+    assert n>=2
+    f=CNF(); k=(n-1).bit_length()
+    e=[[f.new() for j in range(n)] for i in range(n)]
+    r=[[f.new() for b in range(k)] for i in range(n)]
+    for row in e: f.exactly_one(row)
+    for j in range(n): f.exactly_one([e[i][j] for i in range(n)])
+    for b in r[0]: f.add(-b)
+    succ=[]
+    for row in r:
+        f.add(f.less_const(row,n)); succ.append(f.successor(row,n))
+    for i in range(n):
+        for j in range(n):
+            for a,b in zip(succ[i],r[j]):
+                f.add(-e[i][j],-a,b); f.add(-e[i][j],a,-b)
+    return f,e,r
+
+class WeightedGraph:
+    def __init__(self): self.g=nx.Graph(); self.w={}
+    def vertex(self,w):
+        u=len(self.w); self.g.add_node(u); self.w[u]=w; return u
+    def edge(self,u,v):
+        assert u!=v; self.g.add_edge(u,v)
+
+def cnf_graph(f, marked, connect=True):
+    h=WeightedGraph(); lit={}
+    for i in range(1,f.n+1):
+        t=h.vertex(marked.get(i,1)); q=h.vertex(1); a=h.vertex(-1)
+        lit[i]=t; lit[-i]=q
+        h.edge(t,q); h.edge(t,a); h.edge(q,a)
+    for cl in f.clauses:
+        a=h.vertex(-1)
+        for l in set(cl): h.edge(a,lit[l])
+    if connect:
+        representatives=[min(c) for c in nx.connected_components(h.g)]
+        hub=h.vertex(0); sign=h.vertex('SIGN')
+        for v in representatives+[sign]: h.edge(hub,v)
+    return h
+
+def split_degree(h):
+    g=WeightedGraph(); ports={}; count=0
+    for v in h.g:
+        ns=sorted(h.g[v]); d=len(ns)
+        if d<=3:
+            c=g.vertex(h.w[v])
+            for u in ns: ports[v,u]=c
+            continue
+        copies=[g.vertex(h.w[v] if i==0 else -1) for i in range(d)]
+        for u,c in zip(ns,copies): ports[v,u]=c
+        for a,b in zip(copies,copies[1:]):
+            x=g.vertex(-1); y=g.vertex(-1)
+            g.edge(a,x); g.edge(x,y); g.edge(y,b); count+=1
+    for u,v in h.g.edges: g.edge(ports[u,v],ports[v,u])
+    assert max(dict(g.g.degree()).values(),default=0)<=3
+    return g,count
+
+def subdivide(h,girth):
+    length=4
+    while 3*length<girth: length+=6
+    g=WeightedGraph()
+    for v in h.g: assert g.vertex(h.w[v])==v
+    for u,v in h.g.edges:
+        a=u
+        for _ in range(length-1):
+            b=g.vertex(-1); g.edge(a,b); a=b
+        g.edge(a,v)
+    return g,length
+
+def high_girth_cubic(girth):
+    # Small fast branch: incidence graph of the Fano plane (girth six).
+    if girth<=6:
+        q=nx.Graph(); q.add_nodes_from(range(14))
+        for l in range(7):
+            for d in (0,1,3): q.add_edge((l+d)%7,7+l)
+        return q,{u:int(u>=7) for u in q},(0,7)
+    # Large theoretical branch: group generated by A,B modulo M.
+    M=3**girth+2; I=(1,0,0,1); A=(1,2,0,1); B=(1,0,2,1)
+    def mul(x,y):
+        a,b,c,d=x; e,f,g,h=y
+        return ((a*e+b*g)%M,(a*f+b*h)%M,(c*e+d*g)%M,(c*f+d*h)%M)
+    ids={I:0}; queue=deque([I])
+    while queue:
+        x=queue.popleft()
+        for s in (A,B):
+            y=mul(x,s)
+            if y not in ids: ids[y]=len(ids); queue.append(y)
+    t=len(ids); q=nx.Graph(); q.add_nodes_from(range(2*t))
+    for x,i in ids.items():
+        for s in (I,A,B): q.add_edge(i,t+ids[mul(x,s)])
+    return q,{u:int(u>=t) for u in q},(0,t)
+
+def complete_cubic(h,girth):
+    q,colq,cut=high_girth_cubic(girth); a,b=cut
+    assert colq[a]==0 and colq[b]==1
+    g=WeightedGraph(); col=nx.bipartite.color(h.g); N=len(h.g)
+    for v in h.g: assert g.vertex(h.w[v])==v
+    for v in h.g: assert g.vertex(0)==N+v
+    for u,v in h.g.edges: g.edge(u,v); g.edge(N+u,N+v)
+    for v in h.g:
+        for _ in range(3-h.g.degree[v]):
+            mp={u:g.vertex(0) for u in q}
+            for x,y in q.edges:
+                if {x,y}!={a,b}: g.edge(mp[x],mp[y])
+            x,y=(b,a) if col[v]==0 else (a,b)
+            g.edge(v,mp[x]); g.edge(N+v,mp[y])
+    return g
+
+def target_girth(n):
+    g=0; p=1
+    while p<n: p*=3; g+=1
+    return max(6,g)
+
+def construct(n,girth=None):
+    girth=target_girth(n) if girth is None else girth
+    f,e,r=hc_cnf(n); marked={e[i][j]:f'x_{i}_{j}' for i in range(n) for j in range(n)}
+    base=cnf_graph(f,marked); split,c=split_degree(base)
+    h,L=subdivide(split,girth); sign=(-1)**(c+split.g.number_of_edges())
+    g=complete_cubic(h,girth)
+    for v,w in g.w.items():
+        if w=='SIGN': g.w[v]=0 if sign==1 else -2
+    return g,dict(n=n,girth_at_least=girth,variables=f.n,clauses=len(f.clauses),
+                  base_vertices=len(base.g),split_vertices=len(split.g),subdivision_length=L,
+                  subcubic_vertices=len(h.g),vertices=len(g.g),edges=g.g.number_of_edges(),sign=sign)
+
+def independent_sum(g,weights):
+    """Small-graph exact sum via deletion recursion; exponential in worst case."""
+    def z(s):
+        if not s: return 1
+        v=max(s,key=lambda u:len(s.intersection(g[u])))
+        rest=s-{v}; w=weights[v]
+        if not w: return z(rest)
+        return z(rest)+w*z(rest-set(g[v]))
+    return z(set(g))
+
+def path_signature(L):
+    rows=[]
+    for a in (0,1):
+        row=[]
+        for b in (0,1):
+            z=0
+            for mid in itertools.product((0,1),repeat=L-1):
+                bits=(a,)+mid+(b,)
+                if all(not(x and y) for x,y in zip(bits,bits[1:])): z+=(-1)**sum(mid)
+            row.append(z)
+        rows.append(row)
+    return rows
+
+def assert_girth(g,k):
+    # For each root, BFS to depth ceil(k/2); a non-tree edge yields a closed
+    # walk with cycle length at most d(u)+d(v)+1. Reject only when < k.
+    for s in g:
+        dist={s:0}; par={s:None}; todo=deque([s])
+        while todo:
+            u=todo.popleft(); d=dist[u]
+            if 2*d>=k: continue
+            for v in g[u]:
+                if v not in dist:
+                    dist[v]=d+1; par[v]=u; todo.append(v)
+                elif par[u]!=v and par[v]!=u:
+                    assert d+dist[v]+1>=k, (s,u,v,k)
+
+def signed_rational_cnf(g,weights,odd):
+    """Return a parsimonious 3-CNF counting absolute numerator summands of one sign."""
+    f=CNF(); selected={v:f.new() for v in g}
+    for u,v in g.edges: f.add(-selected[u],-selected[v])
+    parity=-f.T
+    for v in g:
+        a,b=Fraction(weights[v]).as_integer_ratio(); B=max(abs(a).bit_length(),b.bit_length(),1)
+        ys=[f.new() for _ in range(B)]
+        less_a=f.less_const(ys,abs(a)); less_b=f.less_const(ys,b)
+        f.add(-selected[v],less_a); f.add(selected[v],less_b)
+        if a<0: parity=f.XOR(parity,selected[v])
+    f.add(parity if odd else -parity)
+    return f
+
+def approx_partition(g,weights,epsilon):
+    """Exact rational implementation of the truncated ratio FPTAS (small inputs)."""
+    epsilon=Fraction(epsilon); N=len(g)
+    assert 0<epsilon<1
+    if not N: return Fraction(1)
+    # (3/2) log(2) < 3/2; choose L=1+2t for the root error bound.
+    t=0; err=Fraction(3,2)
+    while err>epsilon/(2*N): t+=1; err*=Fraction(4,5)
+    L=1+2*t
+    def R(s,v,depth):
+        if depth==0:return Fraction(0)
+        out=Fraction(weights[v]); ns=sorted(s.intersection(g[v])); ss=s-{v}
+        for u in ns:
+            out/=1+R(ss,u,depth-1); ss=ss-{u}
+        return out
+    s=set(g); out=Fraction(1)
+    for v in sorted(g):
+        out*=1+R(s,v,L); s.remove(v)
+    return out
+
+def is_cycle(p):
+    x=0; seen=set()
+    while x not in seen: seen.add(x); x=p[x]
+    return x==0 and len(seen)==len(p)
+
+def test():
+    assert path_signature(3)==[[-1,0],[0,1]]
+    for L in (4,10,16): assert path_signature(L)==[[-1,-1],[-1,0]]
+    print('PASS: equality and even subdivision signatures (integer identities, all fields).')
+    # Every permutation and rank vector for n<=4; input arc matrices that are
+    # not permutations are additionally checked in n=2,3.
+    cases=0
+    for n in (2,3,4):
+        f,e,r=hc_cnf(n); k=len(r[0]); rankvals=range(1<<k)
+        for p in itertools.permutations(range(n)):
+            arcs={e[i][j]:j==p[i] for i in range(n) for j in range(n)}; count=0
+            for rv in itertools.product(rankvals,repeat=n):
+                inp=arcs|{r[i][b]:bool(rv[i]>>b&1) for i in range(n) for b in range(k)}
+                count+=f.satisfied(f.extend(inp)); cases+=1
+            assert count==int(is_cycle(p)), (n,p,count)
+        if n<=3:
+            for bits in itertools.product((False,True),repeat=n*n):
+                if all(sum(bits[i*n:(i+1)*n])==1 for i in range(n)) and all(sum(bits[i*n+j] for i in range(n))==1 for j in range(n)):continue
+                a={e[i][j]:bits[i*n+j] for i in range(n) for j in range(n)}
+                a.update({v:False for row in r for v in row})
+                assert not f.satisfied(f.extend(a)); cases+=1
+    print(f'PASS: HC CNF tests ({cases} input cases; unique ranks for all tested permutations).')
+    # Direct signed graph count, including arbitrary literal signs and an unsatisfiable formula.
+    for clauses in [[(1,2),(-1,2)],[(1,),(-1,)],[(1,-2),(2,-1)],[]]:
+        f=type('SmallCNF',(),{'n':2,'clauses':clauses})()
+        for w1,w2 in [(2,3),(-2,1),(0,5)]:
+            h=cnf_graph(f,{1:w1,2:w2},connect=False)
+            z=independent_sum(h.g,h.w)
+            want=sum((w1 if a else 1)*(w2 if b else 1) for a,b in itertools.product((False,True),repeat=2)
+                     if all(any((a if abs(l)==1 else b)==(l>0) for l in cl) for cl in clauses))
+            assert z==want
+    print('PASS: signed CNF gadget matches direct weighted assignment sums.')
+    # Small independent tests of splitting and subdivision via exact deletion sums.
+    h=WeightedGraph(); center=h.vertex(2)
+    for i in (1,2,3,4): h.edge(center,h.vertex(i-2))
+    g,c=split_degree(h); assert independent_sum(g.g,g.w)==(-1)**c*independent_sum(h.g,h.w)
+    h=WeightedGraph(); h.edge(h.vertex(3),h.vertex(-2)); g,L=subdivide(h,4)
+    assert independent_sum(g.g,g.w)==-independent_sum(h.g,h.w)
+    print('PASS: graph-level split and subdivision on small signed instances.')
+    # Test two signed rational count formulas with all free assignments (not gate outputs).
+    h=nx.path_graph(2); w={0:Fraction(-2,3),1:Fraction(3,2)}
+    counts=[]
+    for odd in (False,True):
+        f=signed_rational_cnf(h,w,odd); gs={z for z,_,_,_ in f.gates}; free=[v for v in range(1,f.n+1) if v not in gs and v!=f.T]
+        counts.append(sum(f.satisfied(f.extend(dict(zip(free,bits)))) for bits in itertools.product((False,True),repeat=len(free))))
+    assert Fraction(counts[0]-counts[1],6)==independent_sum(h,w)
+    print(f'PASS: signed rational CNF count, C+={counts[0]}, C-={counts[1]}.')
+    q,_,cut=high_girth_cubic(6); assert nx.is_connected(q) and nx.is_bipartite(q) and all(d==3 for _,d in q.degree()); assert_girth(q,6)
+    for n in (2,3):
+        g,meta=construct(n)
+        assert nx.is_connected(g.g) and nx.is_bipartite(g.g) and all(d==3 for _,d in g.g.degree())
+        assert_girth(g.g,meta['girth_at_least'])
+        assert sum(isinstance(w,str) for w in g.w.values())==n*n
+        assert all(isinstance(w,str) or w in (0,1,-1,-2) for w in g.w.values())
+        print('PASS: constructed',json.dumps(meta,sort_keys=True))
+    rng=random.Random(20261130)
+    for n in (4,6,8):
+        h=nx.random_regular_graph(3,n,seed=rng.randrange(1<<30))
+        w={v:Fraction(rng.randrange(11),10) for v in h}
+        z=independent_sum(h,w); a=approx_partition(h,w,Fraction(1,100))
+        assert abs(a-z)<=z/100
+    print('PASS: exact rational approximation on 3 small cubic graphs.')
+    print('All finite tests passed. Large modular Cayley branch and imported research results were not executed.')
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--test',action='store_true'); p.add_argument('--n',type=int); p.add_argument('--girth',type=int); p.add_argument('--output',type=Path)
+    a=p.parse_args()
+    if a.test: test()
+    if a.n:
+        g,meta=construct(a.n,a.girth); print(json.dumps(meta,indent=2))
+        if a.output: a.output.write_text(json.dumps({'metadata':meta,'edges':list(g.g.edges),'projection':g.w},indent=2)+'\n')
+    if not a.test and not a.n:p.print_help()
+if __name__=='__main__':main()

@@ -1,0 +1,697 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{enumitem,fancyhdr}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Integral Gram realization}\fancyhead[R]{\small Research manuscript}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}
+\newcommand{\GL}{\operatorname{GL}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\disc}{\operatorname{disc}}\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\bits}{\operatorname{bits}}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ellog}[1]{\log_2(#1+2)}
+\title{Recovering every integral Gram realization\\[3pt]
+\large Quantum algorithms at small determinant and codimension}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $G$ be a positive definite integral $n\times n$ matrix, let
+$\Delta=\det G$, and let $c\geq0$. We give a uniform quantum algorithm
+listing every integral matrix $B\in\Z^{(n+c)\times n}$ satisfying
+$B^{\mathsf T}B=G$, modulo signed permutations of its rows. Its running time is
+\[
+ (\beta+n+c+\log(1/\varepsilon)+2)^{O(1)}
+ 2^{O(\log^2(n+c+2)+\log^2(\Delta+2)+c^3+c^2\log(\Delta+2))},
+\]
+where $\beta$ is the binary input length and the entire list is complete with
+probability at least $1-\varepsilon$. Every reported matrix is valid on every
+run. In particular, polynomial determinant and polylogarithmic codimension
+give quasipolynomial time, with polynomial dependence on entry bit length.
+The only recent algorithmic input is Anthropic's promised recovery algorithm
+for rotations of the standard integral lattice. The new reduction enumerates
+primitive saturations, small-rank complements, and finite discriminant
+gluings, then verifies every recovered standard basis exactly. We prove the
+enumeration bounds, the completeness of the list, and the required height
+control. The accompanying code is an exact small-instance reference checker,
+not an implementation of the quantum subroutine.
+\end{abstract}
+
+\paragraph{Status.}
+This is a proved algorithmic deduction under the repository theorem accepted
+in the research request. The proof has received independent mathematical
+review within this session. The extension has not been formalized in Lean,
+and no claim of external refereeing or established literature priority is made.
+The proposed contribution is the explicit determinant--codimension complexity
+bound and complete recovery, not the classical theory of discriminant forms.
+
+\tableofcontents
+
+\section{Problem, result, and significance}
+
+A Gram matrix records the squared lengths and pairwise inner products of a
+collection of vectors. Over the real numbers, positive definiteness makes
+factorization routine. Requiring every coordinate of every vector to be an
+integer creates a different problem. We study the exact question
+\begin{equation}\label{eq:factor}
+ G=B^{\mathsf T}B,\qquad B\in\Z^{r\times n},\quad r=n+c.
+\end{equation}
+The integer $c$ is the number of additional coordinates permitted beyond the
+rank. We allow arbitrary binary-encoded entries of $G$.
+
+Changing a coordinate sign or permuting the coordinates of the realization
+does not change its Gram matrix. Accordingly, two factors are equivalent when
+$B'=SB$ for a signed permutation matrix $S\in\Z^{r\times r}$. We do not
+identify column operations: the columns are the named vectors in the input.
+
+\begin{definition}
+An integral lattice is a free abelian group of finite rank with a positive
+definite, integer-valued symmetric bilinear form. Its determinant is the
+determinant of a Gram matrix, hence the \emph{square} of its Euclidean
+covolume. A lattice is standard if it is isometric to $(\Z^r,I_r)$, and
+unimodular if its determinant is one.
+\end{definition}
+
+\begin{theorem}[Complete integral Gram recovery]\label{thm:main}
+Assume the uniform quantum standard-lattice recovery theorem stated in
+Section~\ref{sec:oracle}. There is a uniform quantum algorithm with the
+following properties. Given a positive definite symmetric matrix
+$G\in\Z^{n\times n}$, $n\geq1$, an integer $c\geq0$, and an integer
+accuracy parameter $k\geq1$ (put $\varepsilon=2^{-k}$), it outputs a list of representatives of factors
+\eqref{eq:factor} modulo signed row permutations.
+Every output is an exact valid factor, and there are no duplicate
+representatives. With probability at least $1-\varepsilon$, every
+equivalence class occurs. On every run, its time is bounded by
+\begin{equation}\label{eq:time}
+ (\beta+n+c+\log(1/\varepsilon)+2)^{O(1)}2^{O(F)},
+\end{equation}
+where all constants are absolute and
+\begin{equation}\label{eq:F}
+ F=\log^2(n+c+2)+\log^2(\Delta+2)+c^3+c^2\log(\Delta+2),
+ \qquad \Delta=\det G.
+\end{equation}
+In particular, an empty output on a no-instance is certain. A false negative
+can occur only by omitting valid factors.
+\end{theorem}
+
+The guarantee concerns the entire output list, rather than a separate
+success probability for each listed item. The algorithm is a bounded-time,
+one-sided-error quantum algorithm. It is not claimed to be a Las Vegas
+algorithm or a practical quantum implementation.
+
+\begin{corollary}[Quasipolynomial regime]\label{cor:regime}
+Fix $A,K>0$. If $\Delta\leq(n+2)^A$ and
+$c\leq\log^K(n+2)$, complete recovery has running time
+\[
+ (\beta+n+c+\log(1/\varepsilon)+2)^{O(1)}
+ 2^{\log^{O_{A,K}(1)}(n+2)}.
+\]
+For fixed $c$, the exponential factor can be taken to be
+$2^{O_{A,c}(\log^2(n+2))}$.
+\end{corollary}
+
+\begin{proof}
+Substitute the two bounds into \eqref{eq:F}. For fixed $c$, the last two
+terms are $O_c(1+\log(n+2))$; the two logarithmic squares dominate.
+\end{proof}
+
+The distinction between determinant and coefficient height matters. A
+unimodular change of basis can make the entries of $G$ arbitrarily large
+while preserving $\Delta$. The theorem charges those entries by their bit
+length, not by their magnitude. It also permits rectangular factors and
+recovers all classes, extending the promised, unimodular, same-rank
+recovery input.
+
+\section{The exact imported algorithm}\label{sec:oracle}
+
+The accepted source is \texttt{anthropics/formal-math}, commit
+\begin{center}\small\texttt{487d55985d80f85f6b749248c513ec43eae38336}.\end{center}
+In \texttt{lattices/PaperDefs/P01/Cases.lean}, the declaration
+\texttt{QL.Minimal.RotationTheorem} specifies one quantum program that,
+given an integral rank-$r$ matrix $Q$ promised to be the Gram matrix of a
+standard lattice, returns $U\in\GL_r(\Z)$ with
+\begin{equation}\label{eq:orthobasis}
+ U^{\mathsf T} Q U=I_r
+\end{equation}
+with probability at least $2/3$ in time
+$2^{O(\log^2(r+2))}\beta_Q^{O(1)}$.
+Its output length is polynomial in the input bit length. The repository
+also states the stronger \texttt{UnitVectorsFromGramTheorem}; the present
+proof does not need that stronger statement. The underlying model is the
+repository's quantum word RAM \cite{anthropic}.
+
+\begin{lemma}[A verified recognizer from a promised solver]\label{lem:recognizer}
+There is a bounded-time quantum procedure which, on an arbitrary positive
+definite integral matrix $Q$, either returns a verified $U$ satisfying
+\eqref{eq:orthobasis} and $\det U=\pm1$, or returns ``not found.'' It can
+never falsely declare a nonstandard lattice standard. On a standard
+lattice it succeeds with probability at least $2/3$, with the same
+asymptotic time bound as the imported theorem.
+\end{lemma}
+
+\begin{proof}
+Run the imported program for its stated time bound and impose a timeout.
+The program is defined on encoded inputs even though its success guarantee
+has a promise. Parse any returned matrix and check its entries, determinant,
+and \eqref{eq:orthobasis} by exact integer arithmetic. Accept only a matrix
+passing these checks. Such a matrix is a certificate of an isometry with
+$\Z^r$, so acceptance is always sound. On a promised instance the source
+theorem supplies such a certificate within the timeout with probability at
+least $2/3$. Polynomial arithmetic and a time counter preserve the displayed
+asymptotic bound. Nothing is assumed about the program's behavior outside
+the promise.
+\end{proof}
+
+\paragraph{Amplification.}
+After $t$ independent repetitions on a standard candidate, the probability
+of missing it is at most $3^{-t}$. If at most $N$ candidates will be tested,
+choose $t=\lceil\log_3(N/\varepsilon)\rceil+1$. The union bound gives
+simultaneous success probability at least $1-\varepsilon$. No majority
+vote is needed: any verified certificate is enough.
+
+\section{Finite discriminant data}
+
+Put $L=\Z^n$ with $\ip{x}{y}=x^{\mathsf T}Gy$. Its dual and discriminant
+group are
+\[
+ L^*=\{x\in\Q^n:\ip{x}{L}\subseteq\Z\}=G^{-1}\Z^n,
+ \qquad A_L=L^*/L.
+\]
+The group has order $\Delta$ and carries the well-defined nondegenerate
+pairing
+\[
+ b_L:A_L\times A_L\longrightarrow\Q/\Z,\qquad
+ b_L(x+L,y+L)=\ip{x}{y}\pmod\Z.
+\]
+A subgroup is isotropic here when $b_L(H,H)=0$. This is the bilinear
+condition for integral lattices; no evenness condition is imposed.
+
+\begin{lemma}[Overlattices and isotropic subgroups]\label{lem:over}
+The map $M\mapsto M/L$ gives a bijection between integral overlattices
+$L\subseteq M\subseteq L^*$ and isotropic subgroups $H\leq A_L$.
+If $h=|H|$, then
+\begin{equation}\label{eq:detover}
+ [M:L]=h,\qquad \det M=\frac{\Delta}{h^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+An integral overlattice lies in $L^*$ because its pairing with $L$ is
+integral. Its image in $A_L$ is isotropic for the same reason. Conversely,
+the inverse image of an isotropic subgroup is integral: pairings of its
+elements are integers. The two operations are inverse. Finally, an
+index-$h$ extension divides covolume by $h$, proving \eqref{eq:detover}.
+\end{proof}
+
+This correspondence is classical; Larson's treatment of same-rank
+standard-lattice embeddings gives a particularly relevant use
+\cite{larson}. We include the proof to make the algorithm's exact search
+space explicit.
+
+\begin{lemma}[Small generating tuples]\label{lem:tuples}
+Every subgroup of a finite group of order $a$ can be generated by at most
+$\lfloor\log_2 a\rfloor$ elements. Consequently, every subgroup of a
+finite abelian group $A$ of order $a$ occurs among the subgroups generated
+by the padded tuples in $A^k$, where $k=\lfloor\log_2 a\rfloor$.
+For $a=1$ use the unique empty tuple.
+\end{lemma}
+
+\begin{proof}
+Begin with the trivial subgroup. Each time an element outside the subgroup
+already generated is added, the subgroup order grows by an integer factor
+at least two. There are at most $\lfloor\log_2 a\rfloor$ such steps.
+Pad a shorter generating sequence with identity elements.
+\end{proof}
+
+The resulting number of tuples is at most
+$a^{\lfloor\log_2 a\rfloor}=2^{O(\log^2(a+2))}$. We may enumerate
+duplicate subgroups and deduplicate their canonical descriptions. Tests for
+isotropy only require the pairings of the tuple generators. Subgroup orders
+and bases can be obtained using integer normal forms.
+
+\subsection{Explicit coordinates and bit bounds}
+
+Smith normal form represents $A_L$ as a product of cyclic groups. An
+equivalent coordinate model is $\Z^n/G\Z^n$, mapped to $A_L$ by
+$z\mapsto G^{-1}z+\Z^n$. Thus enumeration requires no real-number oracle.
+Polynomial bit algorithms for Smith and Hermite normal forms are classical
+\cite{kannanbachem}.
+
+Suppose $x_1,\ldots,x_k\in L^*$ lift the subgroup generators. With
+$\Delta=\det G$, the lattice
+\[
+ \Delta M=\Delta\Z^n+\sum_{i=1}^k\Z(\Delta x_i)
+\]
+is an integer lattice. Compute a column Hermite basis $H$ for it; then
+$C=H/\Delta$ is a basis matrix for $M$ in the original coordinates.
+The Gram matrix of $M$ is $C^{\mathsf T}GC$, which is integral precisely
+when the isotropy test succeeds. The identity matrix's columns, expressing
+the original basis of $L$, have integer coordinates in $M$.
+
+All these matrices have polynomial bit length in the input description and
+the lengths of the tuple entries. One elementary way to see that the
+normal-form basis is harmless is that
+$\Delta\Z^n\subseteq\Delta M\subseteq\Z^n$; a reduced Hermite basis
+has diagonal and reduced off-diagonal entries bounded by $\Delta$.
+Entries of $G^{-1}$ are adjugate entries divided by $\Delta$, whose binary
+lengths are polynomial in $\beta$. These observations also apply to the
+later direct-sum and gluing stages.
+
+\section{Square factors: the complete classification}
+
+\begin{theorem}[Same-rank recovery]\label{thm:square}
+If $\Delta$ is not a square, there is no integral $n\times n$ factor of
+$G$. If $\Delta=D^2$, all factors modulo signed row permutations can be
+listed with no false outputs and simultaneous completeness probability
+$1-\varepsilon$ in time
+\[
+ (\beta+\log(1/\varepsilon)+2)^{O(1)}
+ 2^{O(\log^2(n+2)+\log^2(D+2))}.
+\]
+\end{theorem}
+
+\begin{proof}
+The determinant identity for a square factor gives
+$\Delta=(\det B)^2$, proving the first assertion.
+For the second, enumerate isotropic subgroups of $A_L$ of order $D$.
+Their inverse images are exactly the integral unimodular overlattices of
+$L$, by Lemma~\ref{lem:over}. A subgroup of order $D$ can be generated
+by at most $\lfloor\log_2D\rfloor$ elements, so at most
+$(D^2)^{\lfloor\log_2D\rfloor}$ tuples suffice.
+
+Test each overlattice for standardness by
+Lemma~\ref{lem:recognizer}, amplify over the whole enumeration, and express
+the original basis of $L$ in a recovered orthonormal integral basis.
+These coordinates are an integer matrix $B$ satisfying
+$B^{\mathsf T}B=G$.
+
+For completeness, extend any actual factor to a rational isometry
+$B:\Q^n\to\Q^n$. The pullback
+$M_B=B^{-1}\Z^n$ is a standard integral unimodular overlattice of $L$,
+and its index over $L$ is $D$. It appears in the enumeration.
+If two factors $B_1,B_2$ have the same pullback lattice, then
+$B_2B_1^{-1}$ is an integral orthogonal automorphism of $\Z^n$.
+Each of its columns is an integral vector of squared norm one, so it is a
+signed permutation matrix. Conversely, such a signed permutation does not
+alter the pullback lattice. This proves the asserted classification.
+
+The subgroup enumeration has size $2^{O(\log^2(D+2))}$, candidate bit
+lengths are polynomial in $\beta$, and each amplified standardness test
+costs $2^{O(\log^2(n+2))}$ times a polynomial in the input lengths.
+Multiplying gives the stated bound.
+\end{proof}
+
+This theorem adds a finite-discriminant search around standard-lattice
+recognition. A large coordinate box search is unnecessary. In the
+unimodular case $D=1$, the discriminant search has one candidate and the
+algorithm reduces to the verified source solver.
+
+\section{Primitive closure and the missing coordinates}
+
+A rectangular factor need not have square determinant data, because
+$\det(B^{\mathsf T}B)$ is a sum of squared maximal minors rather than
+one squared determinant. To handle it, separate two kinds of missing
+information: the saturation inside its rational span, and the orthogonal
+complement outside that span.
+
+\begin{definition}
+For a sublattice $L\subseteq U$, its primitive saturation is
+$P=U\cap\operatorname{span}_{\Q}L$. A sublattice is primitive if its
+quotient in $U$ has no torsion.
+\end{definition}
+
+\begin{lemma}[Primitive complement determinant]\label{lem:complement}
+Let $U$ be a positive definite integral unimodular lattice, let
+$P\subseteq U$ be primitive, and let $K=U\cap P^\perp$. If
+$d=\det P$, then
+\[
+ \det K=d,\qquad [U:P\mathbin\perp K]=d.
+\]
+In particular, $U$ is an integral unimodular overlattice of
+$P\mathbin\perp K$.
+\end{lemma}
+
+\begin{proof}
+Restriction of the inner product defines a homomorphism $U\to P^*$
+with kernel $K$. It is onto. Indeed, primitivity makes $P$ a direct
+summand as an abelian group, so every integer-valued homomorphism on $P$
+extends to $U$; unimodularity identifies such a homomorphism on $U$ with
+pairing against an element of $U$.
+After quotienting by $P$, this gives
+$U/(P\mathbin\perp K)\cong P^*/P$, of order $d$.
+The lattice $K$ is primitive as well: if a nonzero integer multiple of a
+vector is orthogonal to $P$, so is that vector. The same argument with
+$P$ and $K$ exchanged gives
+$U/(P\mathbin\perp K)\cong K^*/K$. Thus $\det K=d$.
+\end{proof}
+
+For a factor $B$ with ambient lattice $U=\Z^{n+c}$, transport its
+saturation back to $\Q^n$. It is an integral overlattice
+$L\subseteq P\subseteq L^*$. If $h=[P:L]$, then
+\begin{equation}\label{eq:small-d}
+ d=\det P=\Delta/h^2\in\Z_{\geq1},\qquad d\leq\Delta.
+\end{equation}
+Its complement has rank $c$ and determinant $d$. Enumerating all
+integral overlattices of $L$ therefore captures every possible saturation.
+No primitive embedding into the eventual standard ambient lattice has
+to be guessed in advance.
+
+\section{A finite height bound for all complements}
+
+\begin{lemma}[Small-rank Gram representatives]\label{lem:height}
+Every positive definite integral lattice $K$ of rank $c\geq1$ and
+determinant $d\geq1$ has a Gram matrix $A$ with
+\begin{equation}\label{eq:height}
+ |A_{ij}|\leq M(c,d):=c\,2^c d\quad\hbox{for all }i,j.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose a size-reduced LLL basis $b_1,\ldots,b_c$ with parameter $3/4$
+\cite{lll}. Write $g_i=\|b_i^*\|^2$ for its squared Gram--Schmidt
+lengths. Size reduction gives $|\mu_{ij}|\leq1/2$, and the Lovasz
+condition implies
+\[
+ g_{i+1}\geq \tfrac12 g_i.
+\]
+The product $\prod_{j<i}g_j$ is the determinant of the Gram matrix of
+$b_1,\ldots,b_{i-1}$. It is a positive integer, hence at least one;
+the empty product is one. Consequently,
+\begin{align*}
+ d=\prod_{j=1}^c g_j
+ &\geq\prod_{j=i}^c g_j\\
+ &\geq g_i^{c-i+1}2^{-(c-i)(c-i+1)/2}.
+\end{align*}
+Thus
+\[
+ g_i\leq2^{(c-i)/2}d^{1/(c-i+1)}\leq2^{c/2}d.
+\]
+Using size reduction once more,
+\[
+ \|b_i\|^2=g_i+\sum_{j<i}\mu_{ij}^2g_j
+ \leq\left(1+\frac{c-1}{4}\right)2^{c/2}d
+ \leq c2^cd.
+\]
+Cauchy--Schwarz bounds each off-diagonal Gram entry by the same number.
+\end{proof}
+
+\begin{corollary}[Complement enumeration]\label{cor:compenum}
+For fixed rank $c\geq1$ and determinant $d$, an exhaustive list of
+Gram representatives, allowing isometric duplicates, can be generated
+within
+\[
+ 2^{O(c^3+c^2\log(d+2))}
+\]
+times a polynomial in their bit lengths. Enumerate the symmetric integer
+matrices in the box \eqref{eq:height}, and keep exactly the positive
+definite matrices of determinant $d$.
+\end{corollary}
+
+\begin{proof}
+The box contains at most
+$(2c2^cd+1)^{c(c+1)/2}$ matrices. Taking a logarithm gives
+$O(c^3+c^2\log(d+2))$, since $\log(c+1)\leq c+1$.
+Positive definiteness and the determinant can be checked by exact
+integer or rational elimination. Lemma~\ref{lem:height} supplies
+completeness.
+\end{proof}
+
+For $c=0$ there is one rank-zero lattice, with determinant one. We keep
+it only if $d=1$. This convention is needed to recover the square case
+without a nonexistent zero-dimensional complement of other determinant.
+
+\section{The rectangular algorithm and its proof}
+
+Here is a complete finite algorithm. Integer normal forms retain the
+coordinate maps at every stage.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item Form the discriminant group $A_L$ and its pairing. Enumerate every
+isotropic subgroup, and form its inverse-image overlattice $P$. Put
+$d=\det P$.
+\item For each $P$, enumerate all rank-$c$, determinant-$d$ complement
+Gram matrices from Corollary~\ref{cor:compenum}, with the rank-zero
+convention above. Denote the corresponding lattice by $K$.
+\item Form $N=P\mathbin\perp K$. Its determinant is $d^2$.
+Enumerate isotropic subgroups of $A_N$ of order $d$. Form all their
+inverse-image integral unimodular overlattices $M$.
+\item Apply the amplified verified standard-lattice recognizer to each
+$M$. For each accepted orthonormal integral basis, express the original
+basis of $L$ in that basis, yielding an $(n+c)\times n$ integer matrix.
+Check $B^{\mathsf T}B=G$ exactly.
+\item Canonicalize the rows: change each nonzero row's sign so its first
+nonzero entry is positive, retain zero rows, and sort all rows
+lexicographically. Output each resulting matrix once.
+\end{enumerate}
+
+\subsection{Soundness}
+
+All constructed overlattices are integral. Acceptance in Step~4 supplies
+an actual isometry $M\cong\Z^{n+c}$. Since $L\subseteq M$, its basis
+has integer coordinates under that isometry, and its Gram matrix remains
+$G$. The final exact product check independently certifies this conclusion.
+Signed row operations preserve $B^{\mathsf T}B$. The row normalization
+is a complete invariant of precisely the requested equivalence relation.
+
+Some enumerated gluings may fail to make the selected $P$ primitive in
+$M$. They are not an error: every accepted construction is still a valid
+embedding of $L$. Such extra constructions can only produce valid
+additional classes or duplicates, which Step~5 handles.
+
+\subsection{Completeness}
+
+Fix any actual factor and regard its columns as an embedding of $L$ in
+$U=\Z^{n+c}$. Let $P$ be the primitive saturation and
+$K=P^\perp\cap U$. Step~1 contains this $P$ by
+Lemma~\ref{lem:over}. Lemma~\ref{lem:complement} gives
+$\rank K=c$ and $\det K=d=\det P$, so Step~2 contains some Gram
+representative isometric to $K$. Transporting along this isometry, the
+actual ambient lattice $U$ becomes one of the integral unimodular
+overlattices in Step~3, because its index over $P\mathbin\perp K$ is
+$d$. On a successful recognizer run, the recovered isometry from this
+overlattice to $\Z^{n+c}$ differs from the original one by an
+automorphism of $\Z^{n+c}$. Such automorphisms are exactly signed
+permutations. Therefore the class of the given factor appears.
+
+The same argument applies to every class. Amplifying against the total
+candidate count makes all the needed recognizer successes simultaneous.
+
+\subsection{Running time}
+
+There are at most $2^{O(\log^2(\Delta+2))}$ saturation tuples.
+For any one of them, $d\leq\Delta$. Complement enumeration contributes
+\[
+ 2^{O(c^3+c^2\log(\Delta+2))}.
+\]
+For $P\mathbin\perp K$, the discriminant group has order $d^2$;
+its order-$d$ isotropic subgroups can be found using at most
+$2^{O(\log^2(d+2))}$ tuples. Thus the number of recognizer calls before
+amplification is bounded by
+\begin{equation}\label{eq:candidates}
+ N\leq 2^{O(\log^2(\Delta+2)+c^3+c^2\log(\Delta+2))}.
+\end{equation}
+All candidate descriptions have bit length polynomial in $\beta+n+c$:
+the complement entries have $O(c+\log(c+1)+\log(\Delta+2))$ bits,
+and normal forms preserve polynomial bit bounds. The recognizer at
+rank $n+c$ contributes $2^{O(\log^2(n+c+2))}$ times a polynomial.
+Amplification adds a factor $O(\log N+\log(1/\varepsilon)+1)$,
+which is absorbed by \eqref{eq:time}. Sorting and deduplication are also
+absorbed. Output height poses no hidden difficulty, since every valid
+factor satisfies
+\[
+ |B_{ij}|^2\leq G_{jj}.
+\]
+This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Consequences and examples}
+
+\subsection{A bounded search for the minimum realization dimension}
+
+For a chosen budget $c_0$, run Theorem~\ref{thm:main} for
+$c=0,1,\ldots,c_0$, allocating error $\varepsilon/(c_0+1)$ to
+each run. The first nonempty list gives the smallest realization dimension
+in this range with simultaneous correctness probability $1-\varepsilon$.
+If all lists are empty, the algorithm reports that no realization was
+found within the budget; on the simultaneous success event this is an
+exact negative conclusion. The time has the same form as
+\eqref{eq:time} with $c_0$, up to a polynomial factor.
+
+This does not give a comparable bound for unrestricted extra dimension:
+the $c^3$ term records the cost of enumerating all possible complements.
+
+\subsection{Small exact examples}
+
+The following identities illustrate the distinction between same-rank and
+rectangular realizations:
+\[
+ \begin{pmatrix}1&1\\1&-1\end{pmatrix}^{\mathsf T}
+ \begin{pmatrix}1&1\\1&-1\end{pmatrix}=2I_2,
+ \qquad
+ \begin{pmatrix}1\\1\end{pmatrix}^{\mathsf T}
+ \begin{pmatrix}1\\1\end{pmatrix}=(2).
+\]
+The matrix $(2)$ has no one-row integral factor, but it has the displayed
+two-row factor. The matrix $3I_2$ has no two-row integral factor: its
+first column would be an integral vector of squared norm three in
+$\Z^2$, which is impossible. It does have a four-row realization,
+\[
+ B=\begin{pmatrix}1&1\\1&-1\\1&0\\0&1\end{pmatrix},
+ \qquad B^{\mathsf T}B=3I_2.
+\]
+Thus square determinant alone is not a sufficient test.
+
+For $5I_2$, there are two signed-row equivalence classes. Representatives
+are
+\[
+ B_+=\begin{pmatrix}1&2\\2&-1\end{pmatrix},\qquad
+ B_-=\begin{pmatrix}1&-2\\2&1\end{pmatrix}.
+\]
+Their normalized sorted row lists differ. Completeness follows by noting
+that a squared-norm-five column in $\Z^2$ has absolute entries $1,2$;
+after fixing that first column by signed row operations, its perpendicular
+second column has precisely the two displayed choices.
+
+\subsection{Large coefficients at fixed determinant}
+
+If $V\in\GL_n(\Z)$, then $G'=V^{\mathsf T}GV$ has the same
+determinant. The map $B\mapsto BV$ is a bijection between all
+realization classes of $G$ and of $G'$. For example, the shear
+\[
+ V=\begin{pmatrix}1&T\\0&1\end{pmatrix}
+\]
+can make entries arbitrarily large without changing the discriminant
+parameter. This explains why the theorem is more useful than a bounded
+coordinate brute-force search, even when the determinant is small.
+
+\subsection{Definite intersection forms}
+
+Same-rank embeddings into a standard definite lattice occur in
+Donaldson-type obstructions for rational homology spheres bounding rational
+homology balls. Larson formulates the relevant lattice obstruction via
+metabolizer overlattices \cite{larson}. Our square theorem evaluates
+that \emph{lattice} condition in quantum quasipolynomial time for forms
+of polynomial determinant. This is an application to an algebraic
+obstruction; it does not decide whether a rational homology ball exists,
+and it does not remove the topological hypotheses under which that
+obstruction applies.
+
+\section{What is new, what is reused, and what was checked}
+
+\begin{center}\small
+\begin{tabular}{p{0.28\linewidth}p{0.62\linewidth}}
+\toprule
+Component & Status in this manuscript\\
+\midrule
+Quasipolynomial recovery for rotations of $\Z^r$ & Imported from the pinned Anthropic theorem.\\[3pt]
+Integral overlattices and discriminant subgroups & Classical; proof included.\\[3pt]
+Primitive complements and normal forms & Classical; the needed determinant and bit bounds are proved or cited.\\[3pt]
+Bounded-height complement enumeration & Elementary LLL consequence, with an explicit bound supplied here.\\[3pt]
+All-class recovery with determinant and codimension bound & The proposed algorithmic extension, proved in Sections 4--7.\\[3pt]
+Priority and breakthrough status & Not established by targeted searches. No external certification is claimed.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The search covered the source statements, standard Gram-factorization and
+hypercubic-lattice literature, standard-lattice embedding criteria, and
+existing orthogonal-embedding software. It did not locate the exact
+displayed all-class quantum complexity theorem. An absence in such a search
+does not prove novelty. The main research value claimed here is a concrete,
+auditable extension with complete correctness and complexity arguments.
+
+\paragraph{Verification artifacts.}
+The archive includes an exact small-instance Python implementation and
+verification results. The reference program replaces the quantum recovery
+routine by exhaustive exact arithmetic where necessary, and compares
+discriminant-based recovery against a separate direct factor search.
+These checks exercise subgroup enumeration, factor validity, equivalence
+classes, and representative edge cases. They are not evidence for the
+quantum time bound, which follows from the mathematical reduction and the
+accepted source theorem.
+
+\paragraph{Formal verification boundary.}
+The upstream theorem is used with its stated semantics. This work does not
+claim to have rerun the upstream Lean project or its independent kernel
+checks. The new enumeration theorem is a human-readable mathematical proof,
+supported by a formalization blueprint. No file in the archive is presented
+as a complete Lean proof of the new theorem.
+
+\section{Formalization blueprint}
+
+An economical formalization would separate exact lattice algebra from
+algorithm-resource accounting. The key interfaces are:
+\begin{enumerate}
+\item An integral positive definite lattice, its rational span, dual,
+finite discriminant group, and rational-mod-integer bilinear pairing.
+\item An equivalence between integral overlattices and isotropic
+subgroups, together with the index--determinant identity.
+\item The generator-length bound for finite subgroups and a finite
+enumerator with a coverage theorem.
+\item Primitive saturation, the primitive-complement determinant lemma,
+and transport of a distinguished embedded copy of $L$ through basis changes.
+\item The LLL Gram--Schmidt height lemma and a bounded matrix enumerator.
+\item A verified interface returning either an integer orthonormal
+basis or failure, followed by finite union-bound amplification.
+\item Soundness and completeness of the nested enumeration, then the
+bit-length and cardinality bounds as a separate layer.
+\end{enumerate}
+The coordinate formula for producing the output can avoid numerical
+orthogonalization entirely. If $Q$ is the candidate ambient Gram matrix,
+$U$ is an integer matrix with $U^{\mathsf T}QU=I$, and $R$ contains
+the coordinates of the original lattice basis in that candidate, then
+\[
+ B=U^{\mathsf T}QR\in\Z^{(n+c)\times n},\qquad
+ B^{\mathsf T}B=R^{\mathsf T}QR=G.
+\]
+The middle equality follows from $UU^{\mathsf T}=Q^{-1}$. This is the
+small exact-algebra identity around which the recovery certificate can be
+organized.
+
+\begin{thebibliography}{9}
+\bibitem{anthropic}
+Anthropic, \emph{Galactic quasi-polynomial quantum algorithms for integral
+and module lattices}, accompanying Lean repository,
+\texttt{lattices/PaperDefs/P01/Cases.lean},
+\texttt{QL.Minimal.RotationTheorem}, commit
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/lattices}{Pinned repository}. Accessed November 30, 2026.
+
+\bibitem{larson}
+K.~Larson, \emph{Lattices and correction terms}, arXiv:1807.05098v2, 2019.
+\url{https://arxiv.org/abs/1807.05098}.
+
+\bibitem{kannanbachem}
+R.~Kannan and A.~Bachem, \emph{Polynomial algorithms for computing the
+Smith and Hermite normal forms of an integer matrix}, SIAM J. Comput.
+\textbf{8} (1979), 499--507.
+\url{https://doi.org/10.1137/0208040}.
+
+\bibitem{lll}
+A.~K.~Lenstra, H.~W.~Lenstra, Jr., and L.~Lovasz,
+\emph{Factoring polynomials with rational coefficients}, Math. Ann.
+\textbf{261} (1982), 515--534.
+\url{https://doi.org/10.1007/BF01457454}.
+
+\bibitem{szydlo}
+M.~Szydlo, \emph{Hypercubic lattice reduction and analysis of GGH and
+NTRU signatures}, EUROCRYPT 2003, LNCS 2656, 433--448.
+\url{https://www.iacr.org/archive/eurocrypt2003/26560433/26560433.pdf}.
+
+\bibitem{gap}
+The GAP Group, \emph{GAP Reference Manual}, chapter on integral matrices and lattices,
+\texttt{OrthogonalEmbeddings}.
+\url{https://docs.gap-system.org/doc/ref/chap25_mj.html}.
+Accessed November 30, 2026.
+\end{thebibliography}
+\end{document}

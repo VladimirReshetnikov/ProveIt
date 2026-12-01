@@ -1,0 +1,84 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,enumitem,xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+ pdftitle={The exact copy cost of erasing quantum correlations},
+ pdfauthor={Research manuscript prepared with ChatGPT for Vladimir Reshetnikov}}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small The exact copy cost of erasing quantum correlations}
+\fancyhead[R]{\small November 2026}
+\fancyfoot[C]{\thepage}
+\setlist{topsep=4pt,itemsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pin}{b7d97c7142f09a3501704515d62473386c9e8f84}
+\newtcolorbox{resultbox}{colback=blue!3,colframe=blue!35!black,boxrule=0.5pt,
+ arc=1mm,left=10pt,right=10pt,top=8pt,bottom=8pt,breakable}
+
+\title{\vspace{-1.2em}\textbf{The exact copy cost of erasing\\quantum correlations}\\[6pt]
+ \large A sharp minimax theorem and the finite-time profile\\of random recombination}
+\author{Research manuscript prepared with ChatGPT\\for Vladimir Reshetnikov}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+How efficiently can an unknown multipartite quantum state be decorrelated while
+every individual subsystem is preserved exactly? For $n\ge2$ fixed finite-dimensional
+subsystems, each of dimension at least two, we determine the optimal worst-case
+fraction of total correlation remaining when an arbitrary quantum channel receives
+$m\ge1$ independent copies of the state. The answer is exactly
+$(n-m)_+/(n-1)$. A randomized routing operation attains the bound, whereas a
+family containing only a rare shared classical bit proves that no collective
+quantum operation can improve it. For pure inputs the sharp coefficient improves
+to $(n-m)_+/n$ when $m\ge2$, with coefficient one at $m=1$.
+The proof develops an entropy-partition idea
+from ProveIt's sharp fractional-cover inequality.
+We also prove the exact contraction coefficient for every random partition law,
+and obtain a closed formula at every integer time for uniform binary
+recombination: with $M=2^t$, the coefficient is
+$[n-M(1-(1-1/M)^n)]/(n-1)$. Its asymptotic profile is an occupancy curve.
+Weighted donor rules and optimal donor balance are derived as further consequences.
+All mathematical arguments are given explicitly, using standard finite-dimensional
+quantum entropy inequalities as inputs. The accompanying computations are
+reproducible diagnostics, not a Lean formalization or a substitute for the proofs.
+\end{abstract}
+
+\input{sections/main_result}
+\input{sections/framework}
+\input{sections/minimax_proof}
+\input{sections/pure_inputs}
+\input{sections/partitions}
+\input{sections/profile}
+\input{sections/extensions}
+\input{sections/status}
+\appendix
+\input{sections/submodular}
+\input{sections/entanglement_note}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

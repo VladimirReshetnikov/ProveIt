@@ -1,0 +1,969 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\hypersetup{pdftitle={A gapped polynomial Hamiltonian with noncomputable thermal equilibrium},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Polynomial Hamiltonians and computability}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dom}{\operatorname{Dom}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tht}{\vartheta}
+\newcommand{\zerojump}{\mathbf 0'}
+\newcommand{\Turing}{\equiv_T}
+\newcommand{\pinned}{3344da59991ed94f9ba711217b29c1d760badfa6}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,frame=single,columns=fullflexible}
+\title{A gapped polynomial Hamiltonian with
+noncomputable thermal equilibrium\\[5pt]
+\large A degree-six sum-of-squares consequence of
+single-fold Diophantine representations}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Taking the single-fold Diophantine representation theorem in OpenAI's
+\emph{math} repository as a premise, we prove that one fixed integer
+sum-of-squares polynomial of degree at most six in finitely many bosonic
+number operators defines a Hamiltonian with a known unique vacuum ground
+state, a known unique first excited state at energy one, compact resolvent,
+and finite partition function at every positive inverse temperature.
+Nevertheless, at every positive computable inverse temperature its partition
+function has Turing degree exactly the halting problem. Its normalized
+thermal state and vacuum occupation probability are therefore noncomputable,
+although its finite-time dynamics and unnormalized heat semigroup are
+computable in the strong sense. We also prove an exact spectral-counting
+classification, realize every computably enumerable Turing degree in one
+fixed-mode polynomial family, and prove robustness under bounded computable
+perturbations. An arbitrarily long square-ladder prefix of the spectrum can
+be protected. The construction is effective relative to a fixed
+single-fold polynomial; the source does not supply its numerical
+coefficients, so the universal mode count and coefficient list remain
+existential. The archive includes a complete proof, an executable generic
+compiler, exact checks on illustrative decidable examples, and a record of
+the source and novelty boundaries.
+\end{abstract}
+
+\noindent\textbf{Status.}
+This is a proved consequence of the specified source theorem, accepted as
+requested in the problem. The new proof is human-readable and independently
+audited within this research session; it has not been checked by a proof
+assistant. The simultaneous normal form established here is a candidate new
+result. The literature comparison below does not establish global priority.
+
+\clearpage
+\tableofcontents
+\newpage
+
+\section{The result and its meaning}
+
+Throughout, $\N=\{0,1,2,\ldots\}$. A real number is \emph{computable}
+when an algorithm returns a rational approximation with error at most
+$2^{-k}$ on input $k$. Saying that a real has Turing degree $\zerojump$
+means that approximating it to arbitrary accuracy is equivalent, in the
+oracle-computability sense, to deciding which programs halt. This is a
+statement about existence of algorithms, not a running-time lower bound.
+
+For $D$ modes, the Hilbert space is
+\[
+ \HH=\ell^2(\N^D),\qquad
+ N_j\ket{n_1,\ldots,n_D}=n_j\ket{n_1,\ldots,n_D}.
+\]
+The number $D$ is finite and fixed. Each occupation coordinate is unbounded,
+so this Hilbert space is infinite-dimensional.
+
+\begin{theorem}[Fixed polynomial Hamiltonian]\label{thm:main}
+Assume the single-fold representation theorem stated in
+Section~\ref{sec:source}. There exist a fixed integer $D$ and a fixed
+polynomial $h\in\Z[X_1,\ldots,X_D]$ with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $h$ has total degree at most six and is a sum of squares of
+integer-coefficient polynomials.
+\item The diagonal Hamiltonian $H=h(N_1,\ldots,N_D)$ is nonnegative and
+self-adjoint on its maximal multiplication domain. It has compact resolvent.
+\item Its unique ground state is the known vacuum $\ket{0}$, with energy
+$0$. Its unique first excited state is a known occupation basis vector,
+with energy $1$. Every other state has energy at least $4$, and $4$ is an
+eigenvalue. In particular, its spectral gap is exactly $1$.
+\item For every real $\beta>0$,
+\[
+ 1<Z_H(\beta):=\Tr(e^{-\beta H})<\infty.
+\]
+For every positive computable $\beta$,
+\[
+                  Z_H(\beta)\Turing\zerojump.
+\]
+\item For every such $\beta$, the free energy
+$-\beta^{-1}\log Z_H(\beta)$, the vacuum Gibbs probability
+$Z_H(\beta)^{-1}$, and the Gibbs density operator
+$e^{-\beta H}/Z_H(\beta)$ in trace norm have degree $\zerojump$.
+\item For computable real $t$ and positive computable $\beta$, the maps
+$e^{-itH}$ and $e^{-\beta H}$ take computable vectors to computable vectors,
+uniformly in their arguments. The ground-state projection is computable.
+\end{enumerate}
+\end{theorem}
+
+The point is the coexistence of simple low-energy information and
+noncomputable equilibrium. The ground state, its energy, and its separation
+from the rest of the spectrum are already known exactly. Even so, there is
+no algorithm that calculates the partition function to arbitrary prescribed
+accuracy at, for example, $\beta=1$.
+
+There is no thermodynamic limit in this theorem. It is already a statement
+about one fixed system with finitely many modes. Because the Hamiltonian is
+diagonal, the same result is a theorem about a classical discrete Gibbs
+distribution on $\N^D$. Entanglement is unnecessary for the obstruction.
+
+\section{Source theorem, provenance, and prior work}\label{sec:source}
+
+\subsection{The accepted input}
+
+The only new repository theorem needed is Theorem~1.1 of
+\emph{Single-fold Diophantine representations}, family 242 of
+\texttt{openai/math}~\cite{singlefold}. In the form used here it says:
+
+\begin{quote}
+For every $n\ge1$ and computably enumerable set $S\subseteq\N^n$,
+there are $m\ge1$ and an integer polynomial $P(A_1,\ldots,A_n,W)$
+such that for each $a\in\N^n$, $P(a,w)=0$ has exactly one complete
+solution $w\in\N^m$ if $a\in S$, and no solution otherwise.
+\end{quote}
+
+The quantifier counts the \emph{complete} auxiliary tuple. That detail is
+essential: several witnesses for one program would introduce unwanted
+spectral multiplicities, and infinitely many would destroy the trace bound.
+
+The source was inspected at commit
+\begin{center}\small\ttfamily\pinned\end{center}
+Its relevant paths are
+\begin{itemize}
+\item {\small\path{preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex}};
+\item the sibling \path{consequences.tex};
+\item \path{lean/docs/242.md}.
+\end{itemize}
+The source explicitly states that some fixed arithmetic constants, and
+therefore the representing polynomial's coefficients, are not numerically
+specified. We retain that limitation. Once any one such finite polynomial
+is fixed, its coefficients can be hard-coded, and every subsequent
+transformation in this note is an ordinary effective finite operation.
+This is an existence theorem with a compiler relative to its polynomial
+input, not an expanded numerical universal Hamiltonian.
+
+The repository's formalization catalogue says that the single-fold
+representation theorem is formalized, while its at-most-one-solution
+undecidability corollary is not separately formalized~\cite{catalogue}.
+We did not rebuild that formalization. The user-specified premise is used
+as a mathematical assumption, rather than reported as a verification we
+performed.
+
+All three requested repositories were surveyed. Anthropic's algorithmic
+and arithmetic-complexity results and AxiomMath's number-field zero-free
+results suggested other directions, but the chosen theorem needs only the
+single-fold result. No extra dependence on those two repositories is
+introduced merely to combine sources.
+
+\subsection{What is already known}
+
+Encoding a Diophantine polynomial in bosonic number operators is an old
+idea. Kieu used squared Diophantine polynomials to encode solvability in
+ground-state energies~\cite{kieu}. Smith discussed uncomputability of
+ground energies even with uniqueness, using a more general exponential
+Diophantine setting~\cite{smith}. Consequently, neither the basic encoding
+nor bare unique-ground-state undecidability is claimed as new here.
+
+Noncomputable partition functions also predate this note. Baez and Stay
+studied thermodynamics on halting-program ensembles~\cite{baezstay}.
+Lin and McCarthy established uncomputability results for partition
+functions in expressive sequence models~\cite{linmccarthy}. These are
+important predecessors to the general theme.
+
+The specific contribution proposed here is the conjunction of a fixed
+finite number of modes, degree-six integer sum-of-squares description,
+known unique vacuum, known exact unit gap, compact resolvent, finiteness at
+\emph{every} positive temperature, and exact halting degree at
+\emph{every computable} positive temperature. The proofs below establish
+that conjunction. Targeted searches did not locate this exact normal form;
+that observation does not certify literature-wide novelty.
+
+\section{An activated quadratic encoding}\label{sec:encoding}
+
+Fix a universal halting set $K\subseteq\N$. By the source theorem, fix
+$P\in\Z[A,W_1,\ldots,W_m]$ with
+\begin{equation}\label{eq:singlefold}
+ \#\{w\in\N^m:P(a,w)=0\}=\ind_K(a).
+\end{equation}
+Write $P=P_+-P_-$, where $P_+$ and $P_-$ have nonnegative integer
+coefficients. Evaluate both using finite straight-line circuits whose
+gates are nonnegative constants, addition, and multiplication. This avoids
+signed intermediate values and preserves unique nonnegative wire values.
+
+Introduce a selector $s$, the index $a$, the witness variables $w$, and
+one variable for every circuit gate. Let $z\in\N^d$ denote the complete
+tuple, including $s$ and $a$. Impose these equations:
+\begin{alignat}{2}
+ s(s-1)&=0, &\qquad &(\text{selector}),\\
+ (1-s)v&=0 &&(\text{every coordinate }v\ne s),\\
+ y-cs&=0 &&(\text{constant gate }c),\\
+ y-u-v&=0 &&(\text{addition gate}),\\
+ y-uv&=0 &&(\text{multiplication gate}),\\
+ o_+-o_-&=0 &&(\text{final outputs}).
+\end{alignat}
+Repeated variable names in the gate display stand for the appropriate
+input and output wires. Every equation has total degree at most two.
+The index $a$ is included in the dormant equations; omitting it would
+incorrectly produce infinitely many vacuum states.
+
+Call the left sides $q_1(z),\ldots,q_J(z)$, and put
+\begin{equation}\label{eq:Q}
+                    Q(z)=\sum_{j=1}^Jq_j(z)^2.
+\end{equation}
+
+\begin{lemma}[Exact zero set]\label{lem:zeros}
+The natural-number zero set of $Q$ consists precisely of the vacuum
+$z=0$ and, for each $a\in K$, one tuple $z_a$ with selector $s=1$ and
+index coordinate $a$. There are no other zeros.
+\end{lemma}
+\begin{proof}
+The sum of integer squares vanishes exactly when every equation holds.
+The selector is either zero or one. If it is zero, all other coordinates
+vanish by their dormant equations. Activated constants also vanish, so
+every gate equation and the output equation is satisfied.
+
+If $s=1$, the dormant equations impose no restriction, constants equal
+their intended values, and the circuit gates uniquely determine all
+intermediate wires from $a,w$. The final equation becomes $P(a,w)=0$.
+Equation~\eqref{eq:singlefold} gives exactly one complete witness when
+$a\in K$ and none otherwise. Deterministic gate evaluation extends that
+witness uniquely. The two cases are disjoint because their selectors differ.
+\end{proof}
+
+\begin{remark}
+The construction works for any explicitly supplied integer polynomial.
+Its zero-set correspondence is effective and exact. The undecidability
+conclusion requires the particular universal single-fold input
+\eqref{eq:singlefold}; tests on a small decidable input do not establish
+that external premise.
+\end{remark}
+
+\section{The Hamiltonian and its spectrum}\label{sec:spectral}
+
+Add one further occupation coordinate $r\in\N$. On
+$\HH=\ell^2(\N^{d+1})$, define
+\begin{equation}\label{eq:h}
+ \boxed{\quad h(z,r)=2(1+\norm{z}_2^2)Q(z)+(a+2s)^2+r^2.\quad}
+\end{equation}
+The index $a$ and selector $s$ in this formula are coordinates of $z$.
+
+\begin{lemma}[Degree and positivity]\label{lem:sos}
+$h$ is an integer sum of squares of degree at most six.
+\end{lemma}
+\begin{proof}
+Expanding only the outer structure gives
+\[
+ h=2\sum_jq_j^2+2\sum_{i,j}(z_iq_j)^2+(a+2s)^2+r^2.
+\]
+Each coefficient two can be implemented by repeating a square. The
+polynomials being squared have degree at most three. Thus the coefficients
+are integers, the degree is at most six, and nonnegativity holds even on
+all of $\R^{d+1}$.
+\end{proof}
+
+There are three types of occupation states:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.22\linewidth}p{0.31\linewidth}p{0.35\linewidth}@{}}
+\toprule
+Type & Occupation condition & Energy or bound \\
+\midrule
+Vacuum ladder & $z=0$, any $r$ & $r^2$ \\
+Halting ladder & $z=z_a$, $a\in K$, any $r$ & $(a+2)^2+r^2$ \\
+Constraint violation & $Q(z)\ge1$, any $r$ & At least $2(1+\norm z_2^2)+r^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Known bottom of the spectrum]\label{lem:gap}
+The only state of energy zero is $(z,r)=(0,0)$. The only state of
+energy one is $(0,1)$. Every remaining state has energy at least four,
+and $(0,2)$ has energy four.
+\end{lemma}
+\begin{proof}
+The vacuum ladder has exactly the stated energies. A halting ladder
+starts at $(a+2)^2\ge4$. If $Q(z)\ge1$, then $z\ne0$ because $Q(0)=0$.
+Since $z$ is integral, $\norm z_2^2\ge1$, giving energy at least four.
+\end{proof}
+
+Define $H$ on the maximal multiplication domain
+\begin{equation}\label{eq:domain}
+ \dom(H)=\left\{\psi:\sum_{z,r}h(z,r)^2\lvert\psi(z,r)\rvert^2<\infty\right\},
+ \qquad (H\psi)(z,r)=h(z,r)\psi(z,r).
+\end{equation}
+Multiplication by a real function on a countable set is self-adjoint on
+this domain. More explicitly, the adjoint condition tested against
+occupation basis vectors forces its coordinates to equal $h\psi$;
+membership in $\ell^2$ is exactly the condition in \eqref{eq:domain}.
+Finite-support vectors are a core by coordinate truncation in the graph
+norm.
+
+\begin{lemma}[Discrete properness and compact resolvent]\label{lem:compact}
+For every $E\ge0$, the set $\{(z,r):h(z,r)\le E\}$ is finite.
+Consequently $(H+1)^{-1}$ is compact.
+\end{lemma}
+\begin{proof}
+On the violation set, both $\norm z_2$ and $r$ are bounded by the
+displayed quadratic lower bound. The vacuum ladder contributes finitely
+many values of $r$. An active ladder below $E$ must have
+$a+2\le\sqrt E$ and $r\le\sqrt E$. Only finitely many indices $a$
+qualify, and each has at most one zero $z_a$ by
+Lemma~\ref{lem:zeros}. Thus every sublevel set is finite.
+
+The resolvent is diagonal with entries $(1+h(z,r))^{-1}$. For any
+$\epsilon>0$, only finitely many entries are at least $\epsilon$.
+Keeping those entries gives finite-rank approximations in operator norm.
+Existence of those approximations proves compactness; it does not give
+an effective way to locate them.
+\end{proof}
+
+This is properness on the \emph{integer occupation lattice}. No claim
+of coercivity on continuous real phase space is needed or made.
+Likewise, degree six refers to number operators. Substituting
+$N_j=a_j^\dagger a_j$ gives degree at most twelve in creation and
+annihilation symbols.
+
+\section{A finite heat trace with a computable remainder}\label{sec:trace}
+
+For $t>0$, write
+\[
+                 \tht(t)=\sum_{n=0}^\infty e^{-tn^2}.
+\]
+It is finite and computable for positive computable $t$. A useful
+explicit one-dimensional tail bound, valid for integers $L\ge0$, is
+\begin{equation}\label{eq:theta-tail}
+ \sum_{n=L+1}^\infty e^{-tn^2}
+ \le\frac{e^{-t(L+1)^2}}{1-e^{-t(2L+3)}}.
+\end{equation}
+Indeed, writing $n=L+1+j$ gives
+$n^2\ge(L+1)^2+(2L+3)j$ for all $j\ge0$.
+
+Define the halting contribution and violation contribution by
+\begin{align}
+ \Omega_K(\beta)&=\sum_{a\in K}e^{-\beta(a+2)^2},\label{eq:omega}\\
+ R(\beta)&=\sum_{\substack{z\in\N^d\\Q(z)>0}}
+ e^{-\beta[2(1+\norm z_2^2)Q(z)+(a+2s)^2]}.
+ \label{eq:remainder}
+\end{align}
+All summands are nonnegative, so grouping them causes no conditional
+convergence issue. The state decomposition gives the exact identity
+\begin{equation}\label{eq:trace-decomposition}
+ \boxed{\quad Z_H(\beta)=\tht(\beta)
+           [1+\Omega_K(\beta)+R(\beta)].\quad}
+\end{equation}
+
+\begin{lemma}[Explicit bounds and effective violation tail]\label{lem:bounds}
+For every $\beta>0$,
+\begin{align}
+ 0\le R(\beta)&\le e^{-2\beta}\tht(2\beta)^d,\label{eq:Rbound}\\
+ Z_H(\beta)&\le\tht(\beta)^2+
+             e^{-2\beta}\tht(2\beta)^d\tht(\beta).
+ \label{eq:Zbound}
+\end{align}
+Moreover, $R(\beta)$ is computable uniformly in positive computable
+$\beta$.
+\end{lemma}
+\begin{proof}
+For $Q(z)>0$, integrality gives $Q(z)\ge1$. Dropping the nonnegative
+$(a+2s)^2$ term bounds the summand by
+$e^{-2\beta}e^{-2\beta\norm z_2^2}$, proving
+\eqref{eq:Rbound}. Also
+$1+\Omega_K(\beta)\le\tht(\beta)$, proving
+\eqref{eq:Zbound} and trace finiteness.
+
+The condition $Q(z)>0$ is decidable at every finite integer tuple.
+For the box $[0,L]^d$, the contribution of its complement is at most
+\begin{equation}\label{eq:Rtail}
+ e^{-2\beta}d\tht(2\beta)^{d-1}
+ \frac{e^{-2\beta(L+1)^2}}{1-e^{-2\beta(2L+3)}}.
+\end{equation}
+This follows by the union bound over coordinates and
+\eqref{eq:theta-tail}. The bound tends effectively to zero. Finite
+inside-box sums are computable, so this gives an algorithm for $R$.
+For a computable positive input, a positive rational lower bound on
+$\beta$ can itself be found from its approximations.
+\end{proof}
+
+The upper bound is fully effective even though the trace is not. The
+missing information is the location of the exceptional zero tuples.
+Their weights depend on $a$, while their occupation coordinates may be
+arbitrarily large and admit no computable universal bound.
+
+\section{Exact halting degree at every computable temperature}\label{sec:degree}
+
+\subsection{A positive-series certificate lemma}
+
+The following elementary observation is the central computability step.
+
+\begin{lemma}[A total mass certifies a finite tail]\label{lem:positive}
+Let $(b_n)_{n\in\N}$ be a uniformly computable sequence of nonnegative
+reals with finite sum $B$. Given an oracle approximating $B$ and a
+positive rational $\eta$, one can find $L$ together with a valid
+certificate that
+\[
+                        \sum_{n>L}b_n<\eta.
+\]
+\end{lemma}
+\begin{proof}
+The finite partial sums $S_L$ are computable, $B-S_L\ge0$, and
+$B-S_L\to0$. Dovetail over $L$ and rational precision until an upper
+approximation to $B-S_L$ is strictly smaller than $\eta$. The strict
+test is semidecidable and eventually succeeds. Using an upper bound
+for $B$ and a lower bound for $S_L$ ensures that a reported certificate
+is always sound.
+\end{proof}
+
+\begin{theorem}[The partition function computes halting]\label{thm:lower}
+For every positive computable $\beta$,
+$K\le_T Z_H(\beta)$.
+\end{theorem}
+\begin{proof}
+Fix an input program index $a$. If $a\in K$, its active tuple $z_a$
+with $r=0$ contributes exactly
+\[
+                         w_a=e^{-\beta(a+2)^2}>0
+\]
+to the trace. Compute a positive rational $\eta<w_a$.
+
+Enumerate all occupation tuples in increasing finite boxes. Their
+diagonal weights $e^{-\beta h(z,r)}$ are uniformly computable because
+$h$ is a fixed integer polynomial. With an oracle for the total trace,
+Lemma~\ref{lem:positive} supplies a box whose omitted weight is less
+than $\eta$.
+
+Search that finite box for a tuple with $s=1$, index $a$, $r=0$, and
+$Q(z)=0$. If one is found, the source encoding proves $a\in K$.
+If none is found, a halting witness could only lie outside the box;
+but it would contribute $w_a>\eta$ there, contradicting the certified
+tail. Thus $a\notin K$. This is a total decision procedure relative
+to the trace oracle.
+\end{proof}
+
+This proof applies at arbitrarily high positive temperature. It does
+not rely on dominance of the ground state, a low-temperature asymptotic,
+or separation between consecutive weights in \eqref{eq:omega}.
+
+\begin{theorem}[The halting oracle computes the partition function]
+\label{thm:upper}
+For every positive computable $\beta$,
+$Z_H(\beta)\le_T K$.
+\end{theorem}
+\begin{proof}
+The factor $\tht(\beta)$ and remainder $R(\beta)$ are computable.
+For any requested error, use \eqref{eq:theta-tail} to truncate
+\eqref{eq:omega} after a computable number of indices. Query $K$ for
+each of those finitely many indices and calculate the resulting finite
+sum. Its unqueried tail is bounded by the full Gaussian tail,
+independently of the answers. Equation~\eqref{eq:trace-decomposition}
+then computes $Z_H(\beta)$ to the requested accuracy.
+\end{proof}
+
+Together these prove $Z_H(\beta)\Turing\zerojump$, completing the
+noncomputability part of Theorem~\ref{thm:main}. In particular,
+\emph{one fixed real} $Z_H(1)$ is noncomputable. This is stronger than
+failure of a uniform algorithm across a family of individually
+computable partition functions.
+
+\subsection{An exact binary encoding at a familiar temperature}
+
+At the computable inverse temperature $\beta=\log2$,
+\begin{equation}\label{eq:binary}
+ \frac{Z_H(\log2)}{\tht(\log2)}-1-R(\log2)
+       =\sum_{a\in K}2^{-(a+2)^2}.
+\end{equation}
+The right side has the halting bits at binary positions
+$4,9,16,25,\ldots$, with zeros at all other positions. The increasingly
+long zero gaps avoid the ambiguity of an eventual all-ones binary
+expansion. This gives a concrete view of where the information resides.
+The proof for all computable temperatures is the positive-tail argument,
+rather than an appeal to this special expansion.
+
+\section{Dynamics, normalized equilibrium, and cutoffs}\label{sec:consequences}
+
+\subsection{Computable dynamics and a noncomputable normalization}
+
+Given a computable $\psi\in\ell^2$ and an error tolerance, approximate
+$\psi$ by a finite-support rational vector. On its finite support,
+$e^{-itH}$ multiplies each coordinate by the computable phase
+$e^{-it h(z,r)}$. Unitarity controls the discarded tail. Similarly,
+$e^{-\beta H}$ multiplies by computable real numbers in $[0,1]$, so
+contractivity controls the tail. These procedures are uniform for
+computable arguments. The resolvent $(H+1)^{-1}$ is likewise strongly
+computable.
+
+The unnormalized Gibbs operator therefore has computable matrix entries
+and is strongly computable. Its trace normalization carries additional
+information. Since the vacuum has energy zero,
+\begin{equation}\label{eq:vacuum-prob}
+ \bra0\rho_\beta\ket0=\frac1{Z_H(\beta)},\qquad
+ \rho_\beta=\frac{e^{-\beta H}}{Z_H(\beta)}.
+\end{equation}
+Reciprocal on positive reals and logarithm on positive reals are computable
+with computable inverses on their ranges. Thus the vacuum probability
+and free energy have exactly the trace's Turing degree.
+
+If the density operator could be approximated in trace norm by finite
+rational matrices, its vacuum matrix element would be computable,
+contradicting \eqref{eq:vacuum-prob}. Conversely, a $K$-oracle computes
+the trace; Lemma~\ref{lem:positive} then certifies a finite-box trace
+tail, and all retained normalized diagonal entries can be approximated.
+This computes $\rho_\beta$ in trace norm. Its degree is exactly
+$\zerojump$.
+
+\subsection{No effective convergence of occupation truncations}
+
+Let $Z_L(\beta)$ be the finite trace over $[0,L]^{d+1}$. Positivity
+gives
+\[
+                    Z_L(\beta)\uparrow Z_H(\beta).
+\]
+At a fixed positive computable $\beta$, there is no computable function
+$L(k)$ satisfying
+\begin{equation}\label{eq:no-cutoff}
+                  Z_H(\beta)-Z_{L(k)}(\beta)\le2^{-k}
+                  \quad\hbox{for all }k.
+\end{equation}
+Such a function would compute the trace. This remains false even if
+arbitrarily many exceptional small values of $k$ are allowed: a finite
+initial table could be hard-coded to recover a total modulus.
+
+The obstruction is compatible with an effective upper bound on the
+\emph{number} of low-energy states. A bound on how many states there
+are does not identify their occupation labels.
+
+\subsection{Cooling still has an effective bound}
+
+Noncomputability at every fixed positive computable temperature does
+not prevent effective convergence to the known zero-temperature state.
+Let $q=e^{-\beta}$. Using
+$\tht(\beta)\le(1-q)^{-1}$ and the trace bound,
+\begin{equation}\label{eq:cooling}
+ 0\le Z_H(\beta)-1
+ \le (1-q)^{-2}-1+
+       q^2(1-q^2)^{-d}(1-q)^{-1}.
+\end{equation}
+This explicit computable upper bound tends to zero as $\beta\to\infty$.
+Since the Gibbs state is diagonal,
+\[
+ \norm{\rho_\beta-\ket0\bra0}_1
+       =2\left(1-\frac1{Z_H(\beta)}\right)
+       \le2(Z_H(\beta)-1).
+\]
+Thus a sufficiently low computable temperature gives a certified coarse
+approximation by the vacuum. At any \emph{fixed} positive temperature,
+computing arbitrarily many digits still determines halting. There is
+no conflict between those two quantifier orders.
+
+\section{Counting eigenvalues and protecting a low-energy prefix}
+\label{sec:counting}
+
+Let $N_H(E)$ count eigenvalues at most the nonnegative integer $E$,
+with multiplicity. Define
+\[
+ V(E)=\#\{(z,r):Q(z)>0,\ h(z,r)\le E\}.
+\]
+This is a computable integer: every tuple in this set lies in a box
+bounded by $\sqrt E$, so it can be enumerated exhaustively.
+
+The exact counting identity is
+\begin{equation}\label{eq:counting}
+\begin{split}
+ N_H(E)={}&\lfloor\sqrt E\rfloor+1+V(E)\\
+ &+\sum_{\substack{a\in K\\(a+2)^2\le E}}
+       \bigl(\lfloor\sqrt{E-(a+2)^2}\rfloor+1\bigr).
+\end{split}
+\end{equation}
+
+\begin{proposition}[Effective growth bound, noncomputable counts]
+\label{prop:counts}
+The integer function $E\mapsto N_H(E)$ has Turing degree $\zerojump$.
+Nevertheless, putting $L=\lfloor\sqrt E\rfloor$ gives the explicit bound
+\begin{equation}\label{eq:countbound}
+                  N_H(E)\le (L+1)^{d+1}+(L+1)^2.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Formula~\eqref{eq:counting} is computable with a $K$-oracle.
+Conversely, suppose earlier halting bits $\ind_K(0),\ldots,
+\ind_K(a-1)$ have already been recovered. At $E=(a+2)^2$, subtract
+the computable vacuum and violation contributions and the contributions
+of those earlier bits from $N_H(E)$. The remaining number is exactly
+$\ind_K(a)$, because index $a$ contributes one state with $r=0$ and
+higher indices contribute none. This inductively decides $K$.
+
+For the bound, violations lie in $[0,L]^{d+1}$ and contribute at most
+$(L+1)^{d+1}$. The vacuum and active ladders together contribute at most
+$(L+1)^2$: at most $L+1$ ladders and at most $L+1$ choices of $r$ per
+ladder. This estimate deliberately sacrifices sharp constants.
+\end{proof}
+
+\begin{proposition}[Arbitrarily long known square-ladder prefix]
+\label{prop:prefix}
+For each integer $M\ge2$, the same $Q$ defines a degree-six integer
+sum-of-squares Hamiltonian
+\begin{equation}\label{eq:prefix}
+ h_M(z,r)=2(M^2+1)(1+\norm z_2^2)Q(z)+(a+Ms)^2+r^2
+\end{equation}
+whose eigenvalues below $M^2$ are exactly
+$0^2,1^2,\ldots,(M-1)^2$, each simple with known vacuum-ladder
+eigenvector. Its heat trace has degree $\zerojump$ at every positive
+computable inverse temperature.
+\end{proposition}
+\begin{proof}
+Active ladders start at $(a+M)^2\ge M^2$. Violations have energy at
+least $4(M^2+1)>M^2$. Below the threshold, only the vacuum ladder
+remains. All compactness and trace arguments carry over with the larger
+positive coefficient. The halting ladder for index $a$ has known weight
+$e^{-\beta(a+M)^2}$, so the same positive-tail reduction proves the
+lower bound; the Gaussian decomposition proves the upper bound.
+\end{proof}
+
+This protects a prescribed \emph{length} of the square-ladder prefix.
+It does not assert realization of an arbitrary specified list of low
+eigenvalues.
+
+\section{Every computably enumerable degree in a fixed-mode family}
+\label{sec:all-degrees}
+
+The halting set is not essential to the construction. Replacing $K$ by
+an arbitrary computably enumerable set $A$ changes the degree of the
+thermal quantities in a precisely controlled way.
+
+\begin{theorem}[Realization of all computably enumerable degrees]
+\label{thm:all-degrees}
+There exist a fixed mode count $D$ and a polynomial
+$f\in\Z[E,X_1,\ldots,X_D]$ of total degree at most six such that:
+for every index $e$ in a fixed effective enumeration $(W_e)$ of the
+computably enumerable subsets of $\N$, the specialization
+$H_e=f(e,N_1,\ldots,N_D)$ has the positivity, known vacuum, exact gap,
+compactness, and trace-finiteness properties of
+Theorem~\ref{thm:main}; and, for every positive computable $\beta$,
+\[
+                       Z_{H_e}(\beta)\Turing W_e.
+\]
+Each specialization is an integer sum of squares. The number of modes,
+the degree bound, and the known first two eigenstates are independent
+of $e$.
+\end{theorem}
+\begin{proof}
+The relation $U=\{(e,a):a\in W_e\}$ is computably enumerable. Apply
+the source theorem once to obtain a fixed single-fold polynomial
+$P(E,A,W)$. Use the activated circuit construction, treating $a$ as
+an occupation variable. To supply the parameter, add a wire $t$ and
+the constraint $t-Es=0$; use $t$ wherever the original circuit takes
+its $E$ input. Include $(1-s)t=0$ among the dormant constraints.
+
+All constraints have total degree at most two jointly in $E$ and
+the occupation variables. At $s=0$ the unique solution remains the
+vacuum, for every parameter value. At $s=1$ the wire equals $E=e$,
+and the active zeros have exactly one witness for each $a\in W_e$.
+The same formula as \eqref{eq:h} therefore gives a joint polynomial
+of total degree at most six with the same SOS expansion.
+
+Given a $W_e$-oracle, the trace decomposition and Gaussian tails compute
+the trace, exactly as in Theorem~\ref{thm:upper}. Conversely, given the
+trace as an oracle, the positive-tail certificate and finite arithmetic
+search decide whether a queried $a$ has an active witness. This decides
+$W_e$. Neither direction requires $W_e$ to be complete.
+\end{proof}
+
+This also explains why the classification is by computably enumerable
+degrees. A convergent series of uniformly computable nonnegative
+weights has a left-computably-enumerable sum. Its strict rational lower cut is
+a computably enumerable set with the same Turing degree. The family
+above realizes every degree that can arise in that way, while keeping
+the polynomial degree, mode count, and bottom of the spectrum fixed.
+
+\begin{corollary}[Schatten norms]\label{cor:schatten}
+For every positive computable $\beta$ and computable real $p\ge1$,
+\[
+ \norm{e^{-\beta H_e}}_{S_p}
+       =Z_{H_e}(p\beta)^{1/p}\Turing W_e.
+\]
+The operator itself is a strongly computable positive contraction with
+known operator norm $1$ and known second eigenvalue $e^{-\beta}$.
+\end{corollary}
+\begin{proof}
+For a positive operator, the $p$th power of its Schatten $p$-norm
+is the trace of its $p$th power. The displayed root and its inverse
+are computable on positive reals. The two largest eigenvalues of the
+heat operator follow from the two smallest energies of $H_e$.
+\end{proof}
+
+\section{Robustness under bounded computable perturbations}
+\label{sec:robustness}
+
+This section concerns the halting-complete Hamiltonian $H$ from
+\eqref{eq:h}. A bounded operator is called strongly computable here
+when a uniform algorithm maps any computable $\ell^2$ vector to its
+image. A computable upper bound on its norm is supplied as part of
+the effective data.
+
+\begin{theorem}[Thermal incomputability survives bounded perturbations]
+\label{thm:robust}
+Let $V$ be bounded, self-adjoint, and strongly computable, with
+$\norm V\le B$ for a known computable $B$. Then $A=H+V$, on
+$\dom(H)$, is self-adjoint with compact resolvent, has finite heat
+trace at every $\beta>0$, and satisfies
+\[
+                  \Tr(e^{-\beta A})\Turing\zerojump
+\]
+at every positive computable $\beta$. If $\norm V<1/2$, the ground
+state remains simple and its gap is at least $1-2\norm V$.
+\end{theorem}
+\begin{proof}
+Bounded self-adjoint perturbation preserves self-adjointness on the
+same domain. For $c>B+1$,
+\[
+ (A+c)^{-1}
+  =(H+c)^{-1}\bigl[I+V(H+c)^{-1}\bigr]^{-1}.
+\]
+The second inverse exists by its Neumann series, and the first factor
+is compact. Thus $A$ has compact resolvent. The min--max principle gives
+$\lambda_j(H)-B\le\lambda_j(A)\le\lambda_j(H)+B$ and hence
+\begin{equation}\label{eq:pert-trace}
+             \Tr(e^{-\beta A})\le e^{\beta B}Z_H(\beta)<\infty.
+\end{equation}
+The same eigenvalue comparison gives the asserted gap when
+$\norm V<1/2$.
+
+We next justify effectiveness of each diagonal heat entry. Put
+$S(t)=e^{-tH}$. It is uniformly computable on vectors for $t\ge0$,
+by the finite-support argument above. The bounded perturbation
+expansion~\cite[Theorem III.1.10]{engelnagel} has vector-valued terms
+\[
+ D_0(t)x=S(t)x,\qquad
+ D_{j+1}(t)x=\int_0^t S(t-u)V D_j(u)x\,du,
+\]
+and $e^{-tA}x=\sum_{j\ge0}(-1)^jD_j(t)x$. On $0\le t\le T$,
+\begin{equation}\label{eq:dyson-tail}
+ \left\|\sum_{j>N}(-1)^jD_j(t)x\right\|
+ \le \norm x\,e^{BT}\frac{(BT)^{N+1}}{(N+1)!}.
+\end{equation}
+Each integrand is a computable continuous vector-valued function on
+a compact parameter domain; effective Riemann sums compute its
+Bochner integral. This can be proved inductively, using the supplied
+bound on $V$ and the effective strong continuity of $S$ on a given
+vector. The factorial tail then computes the full series. No
+operator-norm continuity of $S$ at zero is asserted or needed.
+Thus the nonnegative numbers
+$d_n=\inner{n}{e^{-\beta A}n}$ are uniformly computable.
+
+Suppose index $a$ has an active basis vector $b_a$ in the original
+encoding. It remains in $\dom(A)$, and
+$\inner{b_a}{A b_a}\le(a+2)^2+B$. Jensen's inequality for its
+spectral probability measure gives
+\begin{equation}\label{eq:jensen}
+ \inner{b_a}{e^{-\beta A}b_a}
+    \ge e^{-\beta\inner{b_a}{A b_a}}
+    \ge e^{-\beta[(a+2)^2+B]}>0.
+\end{equation}
+An oracle for the total trace certifies a finite occupation-basis
+tail below this known positive weight. Searching the retained
+labels for the original arithmetic witness then decides whether
+$a\in K$, exactly as in Theorem~\ref{thm:lower}. The activated vector
+need not remain an eigenvector: inequality~\eqref{eq:jensen} is enough.
+
+Conversely, the perturbed trace is a convergent series of uniformly
+computable nonnegative reals, so it is left-computably enumerable
+and computable relative to $\zerojump$. Explicitly, a halting oracle
+decides whether any finite lower partial sum exceeds a given rational;
+this decides the strict rational lower cut and gives arbitrary
+rational approximations. Equations~\eqref{eq:pert-trace} and
+\eqref{eq:Zbound} provide a computable initial upper bound.
+The two reductions prove the exact
+degree.
+\end{proof}
+
+\begin{corollary}[A noncommuting perturbation with the same known gap]
+\label{cor:noncommuting}
+There is a bounded computable positive perturbation that does not
+commute with $H$, preserves its known simple energies $0$ and $1$,
+and still has halting-complete heat trace at every positive computable
+temperature.
+\end{corollary}
+\begin{proof}
+Let $D=d+1$ and let $S_j$ shift the $j$th occupation coordinate up
+by one. Put $T=\sum_{j=1}^D(S_j+S_j^*)$, so $\norm T\le2D$.
+Let $P_0$ project off the vacuum and the known energy-one state.
+For a positive rational $\epsilon$, set
+\[
+          V=\epsilon P_0\left(I-\frac{T}{2D}\right)P_0.
+\]
+Then $0\le V\le2\epsilon I$. It annihilates the two protected states.
+On their orthogonal complement, $H\ge4I$ and $V\ge0$, so their
+simple energies $0,1$ and the exact unit gap are unchanged.
+The perturbation couples $(z=0,r=2)$ and $(z=0,r=3)$, whose original
+energies are $4$ and $9$, with nonzero matrix entry
+$-\epsilon/(2D)$. It therefore does not commute with $H$.
+Theorem~\ref{thm:robust} applies.
+\end{proof}
+
+The shift perturbation is an additional bounded term. The degree-six
+polynomial description applies to the original $H$ and is not claimed
+for a general perturbation.
+
+\section{Verification, artifacts, and boundaries}\label{sec:verification}
+
+The archive contains the complete source of this note and its compiled
+PDF, a generic compiler from integer polynomials to activated quadratic
+constraints, exact integer verification routines, and symbolic
+degree/SOS checks. The executable examples use $P(a,x)=x-a$ and
+$P(a,x)=x^2-a$. Their represented sets are decidable; they illustrate
+and test the compiler without pretending to numerically instantiate
+the universal polynomial.
+
+The checks verify the dormant index condition, exact gate extensions,
+the zero-set correspondence in exhaustive small boxes, the SOS identity,
+the degree bound, and exact low spectra of the illustrative models.
+They are a check on the implementation. The universal conclusion follows
+from the proofs and the accepted single-fold theorem, not from finite
+experiments. A separate formalization plan identifies the exact
+interfaces for a future Lean development; no full Lean proof is claimed.
+
+Several boundaries matter for interpreting the theorem:
+\begin{itemize}
+\item The finite mode count and integer coefficient list exist, but are
+not numerically supplied by the accepted source. The archive supplies
+the compiler relative to that finite input.
+\item Finitely many modes do not mean a finite-dimensional Hilbert
+space. Every mode has unbounded occupation.
+\item The theorem establishes noncomputability of exact equilibrium
+information to arbitrary accuracy. It does not provide a physical
+procedure for extracting a noncomputable real.
+\item The polynomial is proper on its integer lattice; no continuous
+Schr\"odinger-potential theorem is asserted.
+\item The exact normal form and consequences are proved here; global
+novelty and priority have not been established by the targeted search.
+\end{itemize}
+
+\appendix
+\section{A certificate-based halting reduction}
+
+The following pseudocode spells out the lower reduction. Intervals
+are rational and certified; their widths are successively decreased.
+The trace oracle can be replaced by a hypothetical ordinary trace
+algorithm to obtain the contradiction.
+
+\begin{lstlisting}
+decide_halts(a, beta, trace_oracle):
+    choose rational eta with 0 < eta < exp(-beta*(a+2)^2)
+    dovetail over box size L and precision k:
+        [Zlo, Zhi] = trace_oracle(k)
+        [Slo, Shi] = certified finite sum over [0,L]^(d+1)
+        if Zhi - Slo < eta:
+            for each tuple (z,r) in this box:
+                if selector(z)=1 and index(z)=a and r=0
+                   and Q(z)=0:
+                    return YES
+            return NO
+\end{lstlisting}
+
+Every test inside the final loop uses integer arithmetic. The dovetailing
+terminates because the positive finite sums converge to the finite trace.
+The strict tail certificate prevents a false negative.
+
+\section{Formalization interfaces}
+
+A formal proof can separate the imported representation theorem from
+the new construction. The minimum useful interfaces are:
+\begin{enumerate}
+\item An integer multivariate polynomial $P$ and a theorem that its
+natural-number fibers have cardinality $\ind_K(a)$.
+\item A finite acyclic arithmetic-circuit representation of $P_+,P_-$,
+with deterministic evaluation on natural inputs.
+\item An activated constraint system and a bijection between its
+nonvacuum zeros and the dependent sum of the fibers of $P$.
+\item The polynomial identity in Lemma~\ref{lem:sos} and the three
+energy cases in Section~\ref{sec:spectral}.
+\item Summability, the product Gaussian bound, and effective tails for
+the decidable violation set.
+\item A represented-real version of Lemma~\ref{lem:positive}, followed
+by the two oracle reductions.
+\item The maximal-domain diagonal-operator construction and the
+trace-norm formulation of normalized states.
+\end{enumerate}
+The algebraic and combinatorial interfaces can be developed before
+the computable-analysis and unbounded-operator parts. The supplied
+Python compiler is not a substitute for any of these proof obligations.
+
+\begin{thebibliography}{9}
+\bibitem{singlefold}
+OpenAI, \emph{Single-fold Diophantine representations}, September 24,
+2026. Theorem 1.1 and the section on consequences. Repository snapshot
+\texttt{3344da59991e}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026}{Pinned source directory}.
+
+\bibitem{catalogue}
+OpenAI, \emph{Single-fold Diophantine representations and undecidability
+under an at-most-one-solution promise}, formalization catalogue, family
+242, same snapshot.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/242.md}{Catalogue entry}.
+
+\bibitem{kieu}
+T.~D. Kieu, \emph{Quantum adiabatic algorithm for Hilbert's tenth
+problem: I. The algorithm}, 2003.
+\href{https://arxiv.org/abs/quant-ph/0310052}{arXiv:quant-ph/0310052}.
+Cited for the Diophantine/number-operator construction, not for a
+physical hypercomputation claim.
+
+\bibitem{smith}
+W.~D. Smith, \emph{Three counterexamples refuting Kieu's plan for
+``quantum adiabatic hypercomputation''; and some uncomputable quantum
+mechanical tasks}, May 28, 2005, especially the single-minimum discussion
+and Theorem 3.
+\href{https://rangevoting.org/WarrenSmithPages/homepage/kieubust.pdf}{Author's manuscript}.
+
+\bibitem{baezstay}
+J.~C. Baez and M. Stay, \emph{Algorithmic Thermodynamics},
+Mathematical Structures in Computer Science \textbf{22} (2012),
+771--787; revised preprint 2013.
+\href{https://arxiv.org/abs/1010.2067}{arXiv:1010.2067}.
+
+\bibitem{linmccarthy}
+C.-C. Lin and A.~D. McCarthy, \emph{On the Uncomputability of Partition
+Functions in Energy-Based Sequence Models}, ICLR 2022.
+\href{https://openreview.net/forum?id=SsPCtEY6yCl}{OpenReview paper record}.
+
+\bibitem{engelnagel}
+K.-J. Engel and R. Nagel, \emph{One-Parameter Semigroups for Linear
+Evolution Equations}, Graduate Texts in Mathematics 194, Springer,
+2000. Section III.1, especially Theorems 1.3 and 1.10.
+\href{https://doi.org/10.1007/b97696}{Publisher's record}.
+\end{thebibliography}
+\end{document}

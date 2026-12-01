@@ -1,0 +1,94 @@
+VERIFICATION RECORD
+November 30, 2026
+
+MATHEMATICAL PROOFS
+
+The papers contain complete conventional mathematical proofs relative
+to their stated repository inputs. During preparation, separate AI
+research passes reviewed the central arguments and searched for prior
+results. This is an internal review record, not external peer review
+or a proof-assistant certificate.
+
+Issues checked in the main paper:
+  * The determinant is normalized in the actual column lattice.
+  * For dependent rows, independent rows must be selected before taking
+    the maximum/gcd ratio; mixing different row minors is incorrect.
+  * The ellipsoid argument uses the full contact-weight identity and
+    Cauchy-Binet, with constants displayed.
+  * Short independent vectors generate a sublattice; they need not be
+    a basis of the full column lattice for the covering argument.
+  * Counting works uniformly in every affine lattice coset.
+  * Repeated columns and zero columns are allowed.
+  * Fractional LP coordinates are separated before distinct-sum counting.
+  * The proximity proof includes arbitrary integral lower/upper bounds.
+  * The lower-bound family proves linear determinant necessity, not
+    necessity of an exponential rank factor.
+
+Issues checked in the companion paper:
+  * Received modular matrices may be singular and inconsistent.
+  * The Gram form may be singular modulo p; its radical is retained.
+  * Every modular completion gives a valid positive definite integral
+    graph lattice, whether or not an integral lift exists.
+  * The primitive-projection test separates graph and complementary
+    summands for modulus at least three.
+  * Exact final verification prevents false positive integral lifts.
+  * Error probabilities are allocated over all lift calls.
+  * The sharper cardinality estimate is not confused with an efficient
+    output-sensitive enumeration algorithm.
+  * Sign-change examples preclude a universal unique-recovery claim.
+
+FINITE CHECKS -- ALL PASSED
+
+1. code/verify_determinant.py
+   Exact Python integers and fractions, no third-party dependency.
+   Enumerated all 15,625 matrices of size 2 by 3 with entries -2,...,2.
+   Checked 15,024 rank-two primitive kernels and 60,096 normalization
+   identities under four invertible rational row maps, including a
+   non-unimodular integer map of determinant six.
+   Checked 56 explicit chain-matrix lower-bound fixtures.
+   Checked four exact LP/IP box fixtures and the conformal-exchange
+   mechanism used by the proximity proof.
+   Output: determinant_checks.json.
+
+2. code/check_recovery.py
+   SymPy 1.14.0 plus exact finite-field arithmetic.
+   Checked 30 damaged-residue cases in ranks three and four.
+   Exhausted 729 rank-two cases over F_3: 81 received matrices,
+   three forms (including singular forms), three error budgets.
+   Larger cases enumerated 301 finite residues, 78 true integral
+   lifts, and 701 affine candidate vectors.
+   Verified the graph-lattice Gram identity and compared all recovered
+   lists with exact reference isometries of selected diagonal lattices.
+   Included modular radical dimensions 0, 1, and 3 and primes 3 and 5.
+   Verified the size-22 sign-ambiguity example at n=6, h=2.
+   Output: code/recovery_checks.json.
+
+3. code/check_witt_counts.py
+   Standard-library exact enumeration.
+   Enumerated all 11,232 invertible 3-by-3 matrices over F_3.
+   Checked 13 stabilizer orders, covering nondegenerate and degenerate
+   subspaces, nonzero radicals, and the zero form.
+   Output: code/witt_counts.json (redirected from stdout).
+
+All three scripts were rerun independently into temporary files. Each
+result was byte-for-byte identical to the corresponding included JSON.
+Tested runtime: Python 3.12.14; SymPy 1.14.0 for recovery.
+
+PDF VERIFICATION
+
+Both papers compiled with pdfLaTeX and latexmk. Final logs contained no
+overfull boxes, underfull boxes, undefined references, missing glyphs,
+or compilation warnings. All pages were rendered for visual review.
+Contents-page overflow found during that review was corrected.
+Final lengths: determinant_bounds.pdf 11 pages; lattice_recovery.pdf
+14 pages. Third-party full papers, scratch searches, and TeX auxiliary
+files are not included in the archive.
+
+LIMITATIONS
+
+Finite checks are sanity checks, not substitutes for general proofs.
+They do not validate an absolute Steinitz constant. The recovery tests
+use known finite reference isometry sets; they do not implement or
+simulate the imported quantum decomposition algorithm. No new Lean
+formalization is supplied. Novelty is assessed against the recorded
+sources; comprehensive worldwide priority is not certified.

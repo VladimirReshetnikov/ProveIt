@@ -1,0 +1,67 @@
+FORMALIZATION PLAN — NO COMPILED LEAN PROOF IS INCLUDED
+
+Target theorem: Sharp common-core stability over an arbitrary field.
+
+1. Work with a finite family of finite-dimensional submodules of its span U.
+   Define the common intersection C, total redundancy R, incidence defect
+   Delta, full density mu, and proper-support density mu_star.
+
+2. Prove the one-step zero-intersection lemma.
+   If the total intersection is bottom and U is nonzero, there exists a
+   one-dimensional submodule L contained in one family member such that
+   the images in U/L still have bottom total intersection.
+   Use a zero family member if one exists. Otherwise choose the first zero
+   prefix intersection. The key identity is the modular law
+   I intersect (H + L) = (I intersect H) + L for L <= I.
+
+3. Induct on finrank U, not on an informal sequence of quotients.
+   The induction step transports the hypergraph-indexed family through the
+   quotient map. The image family spans the whole quotient. Since its total
+   intersection stays bottom, the selected line has proper support.
+
+4. Prove the rank-nullity increments explicitly.
+   A member loses one dimension iff it contains L. The ambient loses one.
+   The local incident span loses one dimension iff it contains L.
+   Hence R - R' = card F - 1 and Delta - Delta' = card T - a.
+   Verify V(F) is a subset of T and F is nonempty.
+
+5. Prove the zero-core refined inequality with coefficient mu_star.
+   A singleton support contributes zero redundancy. Any larger proper support
+   is bounded using its defining maximum. Summing by induction yields
+   R <= mu_star Delta. The base dimension-zero case is immediate.
+
+6. Quotient by the original C.
+   Prove the intersection of the quotient family is bottom, and prove
+   R_bar = R - (m-1)c, Delta_bar = Delta - (v-a)c.
+   This establishes the general inequality without balance assumptions.
+
+7. Prove the optimal deletion identity separately.
+   Lower bound: any repaired target has total dimension
+   dim U' + (m-1)dim C' <= dim U + (m-1)c.
+   Construction: select a basis from the union of bases of H_e/C, assign
+   vectors to their source edges, and lift. Prove the resulting direct sum
+   spans U and each repaired member lies in its original member.
+
+8. Under mu_star < mu, prove the scalar rearrangement
+   (mu - mu_star) D <= mu_star (mu Delta - R).
+   Keep natural-number dimensions and real/rational coefficients distinct;
+   cast after proving exact finite-dimension identities.
+
+9. Formalize the extremizer on an independent family of coordinate lines.
+   The proper maximizing support gets one shared line; its complement gets
+   distinct private lines. Adjoin any common coordinate space. All members
+   then have the same positive dimension. Compute the defects exactly.
+
+10. Extend visible-vertex counts to positive weighted visible-group sums
+    for the fractional-partition theorem. No new quotient construction is
+    required. Keep the denominator positivity assumptions explicit.
+
+11. Optional finite-field information layer:
+    uniform linear image entropy equals rank times log q; mutual conditional
+    independence corresponds to directness modulo C. The entire deterministic
+    common information factors through C by invariance under the sum of the
+    observation kernels. This layer needs probability/entropy infrastructure
+    beyond the core submodule theorem.
+
+The supplied Python checks do not replace any of these proof obligations.
+No specific Lean API spelling or import set has been compiler-verified here.

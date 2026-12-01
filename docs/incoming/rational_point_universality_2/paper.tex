@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}\newcommand{\R}{\mathbb R}\newcommand{\A}{\mathbb A}\newcommand{\Gm}{\mathbb G_m}\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\F}{\mathbb F}\newcommand{\Qbar}{\overline{\mathbb Q}}
+\newcommand{\cX}{\mathcal X}\newcommand{\cY}{\mathcal Y}
+\title{Effective universality of rational and integral points\\on smooth affine schemes with everywhere good reduction}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give explicit transformations realizing arbitrary polynomial solution sets over every subring of $\Q$ as the point sets of smooth geometrically integral affine varieties. One output is a single hypersurface of degree at most eight, whose real locus is analytically diffeomorphic to Euclidean space. Another is a smooth affine scheme over $\Z$, with geometrically integral fibers at every prime, presented by a complete intersection of equations of degree at most two with coefficients in $\{-1,0,1\}$. Both constructions preserve rational and integral points bijectively, but their projections are surjective on local points, including on integral points over every $\Z_p$. Assuming the recently claimed negative solution of Hilbert's tenth problem over $\Q$, rational-point existence and detection of Hasse failures are undecidable even under these promises. The single-fold Diophantine representation theorem further gives a \emph{single} smooth affine family over $\A^1_\Z$ with geometrically integral fibers: each nonnegative integral fiber has finitely many integral points, all fibers have points over every $\Z_p$ and over $\R$, and there is no total computable bound, as a function of the parameter, on the number of integral points. The new geometric transformations use only classical elementary arithmetic and algebraic geometry; the two recent computational inputs are isolated explicitly.
+\end{abstract}
+
+\section{Main results and dependencies}
+For an integer polynomial system $f_1(\mathbf z)=\cdots=f_s(\mathbf z)=0$, let $V$ denote its affine zero scheme. We do not require $V$ to be reduced, irreducible, or nonempty. A bijection below is a bijection of point \emph{sets} over the stated ring, not an isomorphism of schemes. The ambient dimensions may vary.
+
+\begin{theorem}[Bounded-degree realization]\label{thm:hyp}
+There is a total effective procedure which, from a finite integer polynomial system in $n$ variables, constructs a polynomial $F\in\Z[\mathbf z',\mathbf t,x]$ of degree at most eight, with $\mathbf t=(t_1,t_2,t_3,t_4)$ and $\mathbf z'$ containing the original variables and finitely many auxiliary coordinates, such that $X=V(F)$ has the following properties.
+\begin{enumerate}[label=(\roman*),nosep]
+\item $X_\Q$ is smooth and geometrically integral.
+\item For every subring $R\subseteq\Q$ containing $\Z$, projection induces a bijection $X(R)\simeq V(R)$, with a polynomial inverse on those point sets.
+\item For every prime $p$, the projection to the original coordinates is surjective on $\Z_p$-points and on $\Q_p$-points. In fact, projection to all $\mathbf z'$-coordinates is surjective. At each integral base point there is an integral lift at which the partial derivative in $x$ is one. The corresponding statement holds modulo every positive integer.
+\item $X(\R)$ is the graph of a globally real-analytic function of $(\mathbf z',\mathbf t)$ and is analytically diffeomorphic to $\R^{m+4}$, where $m$ is the number of $\mathbf z'$-coordinates.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Everywhere smooth realization]\label{thm:all}
+There is a total effective procedure constructing from $V$ a smooth affine scheme $\cX$ of finite type over $\Z$, with geometrically integral fibers over \emph{every} point of $\Spec\Z$, including the generic point. It has a presentation as a complete intersection of integer polynomials of degree at most two, all coefficients in $\{-1,0,1\}$. Projection gives a bijection $\cX(R)\simeq V(R)$ for each subring $R\subseteq\Q$ containing $\Z$, with an explicitly specified inverse. Projection is surjective on $\Z_p$-points, $\Q_p$-points, $\R$-points and points modulo every positive integer, for every prime $p$.
+
+The construction is relative: if the original equations also depend polynomially on parameters $\mathbf e$, the output is smooth over $\A^d_\Z$ with geometrically integral fibers over all its points, where $d$ is the number of parameters. All point-set and local-lifting statements apply to a fixed parameter value in the relevant ring. The defining equations and morphism are fixed for a fixed input family.
+\end{theorem}
+
+Theorems \ref{thm:hyp} and \ref{thm:all} do not assume any recent open-problem resolution. Their consequences use the following two precisely delimited inputs from OpenAI's collection \cite{h10q,singlefold}:
+\begin{itemize}[nosep]
+\item \textbf{H10($\Q$):} rational polynomial solvability is undecidable. The source's Section~7 also proves Turing degree $0'$ and a quartic sum-of-squares normal form. It does \emph{not} establish a single existential definition of $\Z$ in $\Q$ or many-one completeness of H10($\Q$).
+\item \textbf{Single-fold:} every computably enumerable subset of $\N^r$ has an integer-polynomial representation with exactly one auxiliary natural-number tuple for members and none for nonmembers. The repository describes a Lean formalization of this statement.
+\end{itemize}
+All recent inputs are accepted as hypotheses of this note, as requested; we do not independently certify their proofs. The other two supplied repositories \cite{anthropic,axiommath} were inspected at README level; neither is needed by the new construction.
+
+\begin{corollary}[Decision problems]\label{cor:decision}
+Assuming H10($\Q$), deciding rational-point existence on either of the promised classes in Theorems \ref{thm:hyp} and \ref{thm:all} is undecidable, and has Turing complexity $0'$ in the promise-problem sense. In particular, one cannot decide whether a member is a Hasse-principle counterexample, even with guaranteed integral local points at all finite primes and a nonempty real locus. Integral-point existence on the second class is undecidable already by the classical DPRM theorem, independently of H10($\Q$).
+\end{corollary}
+
+\begin{theorem}[One fixed family with noncomputably bounded finite point counts]\label{thm:fixed}
+Assuming the single-fold theorem, there exist a fixed affine scheme $\mathcal U$ over $\Z$ and a smooth morphism
+\[
+\pi:\mathcal U\longrightarrow\A^1_\Z
+\]
+with geometrically integral fibers, presented by equations of degree at most two with coefficients in $\{-1,0,1\}$ (including the parameter as a coordinate), such that for every $e\in\N$:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\mathcal U_e(\Z)$ is finite, and $\mathcal U_e(\R)$ and every $\mathcal U_e(\Z_p)$ are nonempty;
+\item $\mathcal U_e(\Z)$ is nonempty if and only if the $e$-th machine in a fixed effective universal enumeration halts on blank input;
+\item if it halts in $T(e)$ steps, then $\#\mathcal U_e(\Z)\ge T(e)+1$.
+\end{enumerate}
+Consequently the function $e\mapsto\#\mathcal U_e(\Z)$ has Turing degree $0'$ and no total computable majorant. Even restricting inputs to nonempty fibers does not yield a computable upper bound in the parameter. The family is fixed and has fixed relative dimension; no effective numerical bound on that dimension is asserted without specifying a particular single-fold polynomial.
+\end{theorem}
+
+\section{Three elementary ingredients}
+\begin{lemma}[A curve with one affine rational point]\label{lem:curve}
+The affine curve $E:y^2=x^3+x$ has $E(\Q)=\{(0,0)\}$.
+\end{lemma}
+\begin{proof}
+We recall the classical descent proving that no positive integers $A,B,C$ satisfy $A^4+B^4=C^2$. Choose a solution with minimal $C$, cancel common factors, and interchange $A,B$ so that $B$ is even. They cannot both be odd modulo $16$. The primitive Pythagorean triple with legs $A^2,B^2$ has
+\[
+ A^2=m^2-n^2,\qquad B^2=2mn,\qquad C=m^2+n^2,
+\]
+where $m>n>0$ are coprime of opposite parity. The first identity modulo $4$ implies $m$ odd and $n$ even. By coprimality and the second identity, $m=r^2$, $n=2s^2$. The primitive triple with legs $A,2s^2$ and hypotenuse $r^2$ gives $A=h^2-j^2$, $s^2=hj$, $r^2=h^2+j^2$, with $h,j$ coprime positive integers. Hence $h$ and $j$ are squares, say $h=a^2$, $j=b^2$. This gives $a^4+b^4=r^2$ with $0<r<C$, a contradiction.
+
+Now a rational point with $y\ne0$ has $x>0$. At every prime with negative valuation of $x$, the relation gives $2v_p(y)=3v_p(x)$. Thus write $x=a/b^2$ with positive coprime integers $a,b$, and $y=c/b^3$ with $c\in\Z$. The equation becomes $c^2=a(a^2+b^4)$. These positive factors are coprime, so $a=d^2$ and $a^2+b^4=g^2$. This contradicts the descent with $A=d,B=b,C=g$. Therefore $y=0$ and $x(x^2+1)=0$ force $x=0$.
+\end{proof}
+
+\begin{lemma}[Four-square local slack]\label{lem:slack}
+Every element of $\Z_p$ is a sum of four squares in $\Z_p$ for every prime $p$. The same holds in $\Q_p$. Every residue modulo a positive integer is a sum of four squares modulo that integer.
+\end{lemma}
+\begin{proof}
+For an element of $\Z_p$, its least nonnegative residue modulo $p^k$ is an integer and hence a sum of four integer squares by Lagrange's theorem. The nonempty closed solution sets for the congruences modulo $p^k$ are nested in the compact space $\Z_p^4$. Their intersection gives the required representation. For $\Q_p$, multiply by a square of a power of $p$ to make the element integral and then divide the four coordinates by that power. The same integer theorem applies to residues modulo any integer.
+\end{proof}
+For an effective local witness at a specified rational base point, one can avoid any nonconstructive choice of a compatible path. For odd $p$, every residue is a sum of two squares by intersecting two sets of $(p+1)/2$ residues. If both coordinates would vanish, represent $-1$ by two squares and use a third coordinate equal to $1$. Some coordinate is nonzero modulo $p$, and Hensel lifting in it produces a $p$-adic solution. At $p=2$, after removing an even power of $2$ from a nonzero integral target, its residue modulo $8$ is $1,2,3,5,6,$ or $7$. Subtract, respectively, $0,1,1+1,4,4+1,$ or $4+1+1$, leaving a unit congruent to $1$ modulo $8$, which has a square root in $\Z_2$. The subtracted terms use at most three squares. The zero target has the zero solution. These procedures give explicit finite congruence witnesses, or arbitrarily precise compatible witnesses for rational targets.
+
+\begin{lemma}[Quadratic gate normalization]\label{lem:gates}
+A finite polynomial system over $\Z$ can effectively be replaced by a system $q_1(\mathbf z')=\cdots=q_s(\mathbf z')=0$, with $\deg q_i\le2$, whose solution set over every commutative ring projects bijectively onto the input solution set. The added coordinates are polynomial functions of the original coordinates. The assertion is relative to polynomial parameters as well.
+\end{lemma}
+\begin{proof}
+Evaluate the original polynomials by an acyclic arithmetic circuit with addition, subtraction, multiplication, and integer constants. Add a variable for each gate and an equation equating it to its prescribed arithmetic operation, and require every output to vanish. A topological order of gates proves existence and uniqueness of the extension over any commutative ring. Constants can be assembled from $0,1,-1$ by binary addition and multiplication; duplicate inputs can be assigned distinct copy variables to keep coefficients in $\{-1,0,1\}$. For example a multiplication constraint is $v-ab=0$, and an addition constraint is $v-a-b=0$ with distinct variable names (copies are inserted if necessary). These equations have degree at most two. If parameters are present, they are treated as input coordinates and not specialized during compilation.
+\end{proof}
+Throughout, write $\mathbf z'$ simply as $\mathbf z$, let $m=\#\mathbf z$, and put
+\begin{equation}\label{eq:W}
+ S(\mathbf z)=\sum_{i=1}^s q_i(\mathbf z)^2,\qquad
+ W(\mathbf z,\mathbf t)=S(\mathbf z)+\sum_{j=1}^4 t_j^2.
+\end{equation}
+An empty list is permitted, with $S=0$. We always have $\deg W\le4$. Over any subring of $\Q$, $W=0$ holds exactly when every $q_i$ and every $t_j$ is zero, by the order on $\Q$. Over each finite completion, $W=0$ can instead be achieved for \emph{every} choice of $\mathbf z$, by Lemma \ref{lem:slack}. This discrepancy between real positivity and finite-place isotropy is the key to the construction.
+
+\section{The single hypersurface}
+For a positive integer $k$ define
+\begin{equation}\label{eq:F}
+ F_k(\mathbf z,\mathbf t,x)=x^3+x-k^2W(\mathbf z,\mathbf t)^2.
+\end{equation}
+It has degree at most eight. We first verify geometric integrality and then select a smooth member of this pencil.
+
+\begin{lemma}[A cubic irreducibility test]\label{lem:irr}
+Let $K$ be algebraically closed of characteristic different from two, and $H\in K[\mathbf v]$ a nonconstant polynomial. Then $x^3+x-H^2$ is irreducible in $K[\mathbf v,x]$.
+\end{lemma}
+\begin{proof}
+By Gauss's lemma, reducibility of the monic cubic implies a root in $K(\mathbf v)$. That root is integral over the integrally closed polynomial ring, hence is a polynomial $r\in K[\mathbf v]$. Write $i^2=-1$. We would have
+\[
+ r(r-i)(r+i)=H^2.
+\]
+The root $r$ is nonconstant, since $H$ is. The three factors are pairwise coprime since their differences are nonzero constants. In the polynomial UFD each must be a unit times a square, and every nonzero constant is a square in $K$. Thus $r=A^2$ and $r-i=B^2$ for some polynomials. The identity $(A-B)(A+B)=i$ makes both factors constant; since $2$ is invertible, $A,B$ and then $r$ are constant. This is impossible.
+\end{proof}
+Taking $H=kW$ over $\Qbar$ proves geometric integrality for all $k\ne0$ (the $t_1^2$ term ensures nonconstancy).
+
+\begin{lemma}[Finite critical values]\label{lem:crit}
+For any polynomial $S$ over an algebraically closed field of characteristic zero, the values of $S$ on its critical locus $\{\nabla S=0\}$ form a finite set.
+\end{lemma}
+\begin{proof}
+The critical locus has finitely many irreducible components by Noetherianity. In the function field $L$ of any such component, the universal differential of the restricted function $S$ vanishes, because $dS=\sum_j (\partial S/\partial z_j)\,dz_j$. An element of a finitely generated extension of an algebraically closed field of characteristic zero has zero universal differential only if it belongs to the base field: if it were transcendental, extend it to a transcendence basis and use separability of the finite extension of the rational function field. Thus the restriction of $S$ is constant on each component. This also covers a constant polynomial or zero variables.
+\end{proof}
+
+\begin{proposition}\label{prop:smooth}
+All but finitely many positive integers $k$ give a smooth $X_k=V(F_k)$ over $\Q$. A suitable $k$ is effectively computable.
+\end{proposition}
+\begin{proof}
+A geometric singularity would require $3x^2+1=0$, so $x^3+x=2x/3$ is nonzero. Consequently $W\ne0$. The other derivatives force $\nabla W=0$, whence $\mathbf t=0$ and $\nabla S=0$. By Lemma \ref{lem:crit}, $c=W=S$ then belongs to a finite set of critical values. For each nonzero $c$ and each of the two solutions of $3x^2+1=0$, the equality $k^2c^2=2x/3$ excludes at most two complex values of $k$. Hence only finitely many positive integers can be bad.
+
+To compute a good $k$, enumerate $k=1,2,\ldots$ and compute a Gr\"obner basis over $\Q$ for the ideal generated by $F_k$ and all its first partial derivatives. Equivalently use the smaller ideal in $\Q[x,\mathbf z]$ generated by $x^3+x-k^2S^2$, $3x^2+1$, and the partial derivatives of $S$: every singularity has $\mathbf t=0$ and conversely any zero of these smaller equations gives a singularity with $\mathbf t=0$. Accept the first basis containing $1$. The Nullstellensatz, together with extension of scalars to $\Qbar$, makes this equivalent to absence of geometric singularities; the preceding argument proves termination. No claimed efficiency bound is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:hyp}]
+Select $k$ as in Proposition \ref{prop:smooth}. By Lemma \ref{lem:irr} the result is geometrically integral. Over a subring of $\Q$, equation \eqref{eq:F} exhibits $(x,kW)$ as a rational point of $E$. Lemma \ref{lem:curve} forces $x=0$ and $W=0$, hence $q_i=0$ and $\mathbf t=0$. Lemma \ref{lem:gates} gives the claimed bijection, with inverse obtained from gate values and zeros. Conversely these values solve the equation.
+
+Over $\Z_p$, $\Q_p$ or modulo any integer, choose $\mathbf z$ freely, choose $\mathbf t$ by Lemma \ref{lem:slack} so that $W=0$, and set $x=0$. The derivative in $x$ is then $1$. Over $\R$ the function $x\mapsto x^3+x$ is a bijection from $\R$ onto $\R$ with derivative $3x^2+1>0$ everywhere. Its inverse is real analytic. Thus $X(\R)$ is the graph of the analytic function $(\mathbf z,\mathbf t)\mapsto (x\mapsto x^3+x)^{-1}(k^2W^2)$, giving the asserted diffeomorphism. All constructions commute with projection to the original input variables.
+\end{proof}
+
+\section{The everywhere smooth integral model}
+The preceding scaling trick is not needed if we allow a few extra equations. We introduce an invertible multiplier $u$ whose rational value is forced to be one, while geometrically it is an \emph{\'etale} parameter. The constant factor two and a localization remove the sole bad characteristic of the cubic gadget.
+
+Let $B=\A^d_\Z$ be the parameter space (a point over $\Spec\Z$ when $d=0$), and use $W(\mathbf e,\mathbf z,\mathbf t)$ from \eqref{eq:W} with parameters as necessary. Define $\cY$ over $B$ by
+\begin{equation}\label{eq:Y}
+  u\in\Gm,\quad x+1\text{ invertible},\qquad
+  x^3+x=4u^2W^2.
+\end{equation}
+Define an affine curve over $\Z$ by
+\begin{equation}\label{eq:C}
+ C:\quad a^3+a=(u-1)^2,\quad u\text{ invertible},\quad 3a^2+1\text{ invertible}.
+\end{equation}
+The map $C\to\Gm$ is \'etale: it is defined by a monic polynomial in $a$ with its derivative inverted. Now form
+\begin{equation}\label{eq:family}
+ \cX=\cY\times_{\Gm} C.
+\end{equation}
+Equivalently, use coordinates $(\mathbf e,\mathbf z,\mathbf t,x,u,a,v,b,c)$ and equations
+\begin{equation}\label{eq:presentation}
+\begin{aligned}
+ uv-1&=0,\qquad a^3+a-(u-1)^2=0,\\
+ (3a^2+1)b-1&=0,\\
+ x^3+x-4u^2W^2&=0,\qquad (x+1)c-1=0.
+\end{aligned}
+\end{equation}
+Here $v,b,c$ represent inverses; none are freely chosen in a point of the scheme.
+
+\begin{proposition}[Smoothness at every prime]\label{prop:allsmooth}
+The morphism $\cX\to B$ is smooth of relative dimension $m+5$.
+\end{proposition}
+\begin{proof}
+Before inverting $x+1$, the coordinate ring of $\cY$ is free of rank three over $\Z[\mathbf e,\mathbf z,\mathbf t,u,u^{-1}]$, since the equation is monic in $x$. In particular $\cY$ is flat over $B$ after localization. Consider any geometric fiber of $\cY\to B$.
+
+In characteristic different from two, if $W\ne0$, the partial derivative with respect to $u$ of the defining equation is $-8uW^2\ne0$. If $W=0$, the equation gives $x(x^2+1)=0$. The $x$-derivative $3x^2+1$ is $1$ at $x=0$ and $-2$ when $x^2=-1$, so it is nonzero. In characteristic two, the equation becomes $x(x+1)^2=0$. As $x+1$ is invertible, this fiber is exactly $x=0$ scheme-theoretically; its derivative is $1$. Thus all fibers are smooth of relative dimension $m+5$. By flatness, finite presentation, and geometric fiber smoothness, $\cY\to B$ is smooth. Finally $\cX\to\cY$ is \'etale as a base change of $C\to\Gm$. Composition proves the assertion.
+\end{proof}
+
+\begin{proposition}[Geometric integrality of all fibers]\label{prop:allint}
+Every geometric fiber of $\cX\to B$ is integral.
+\end{proposition}
+\begin{proof}
+Let $K$ be an algebraically closed field and fix any parameter tuple in $K$. First, $C_K$ is integral. Indeed, viewed as a quadratic in $u-1$, its unlocalized equation is $Y^2-a(a^2+1)=0$. The rational function $a(a^2+1)$ has odd valuation at $a=0$, in every characteristic, so it is not a square in $K(a)$. This gives irreducibility even in characteristic two. Localization preserves integrality and is nonempty since $(a,u)=(0,1)$ survives.
+
+In characteristic two, $\cX_K\simeq C_K\times_K\A_K^{m+4}$, because $x=0$ after localization. This is integral. In any other characteristic, let $L=K(C)$ be the function field. Over its algebraic closure the cubic $x^3+x-(2uW)^2$ is irreducible by Lemma \ref{lem:irr}: here $u$ is a nonzero scalar in $L$, and $W$ is nonconstant in the independent $t_j$. It is therefore irreducible over $L(\mathbf z,\mathbf t)$. Before inverting $x+1$, the monic quotient is free over $\mathcal O(C_K)[\mathbf z,\mathbf t]$, so injects into the cubic field extension of its fraction field. Hence it is a domain. Inverting $x+1$ leaves a nonzero domain, as there are points with $x=0$, $W=0$ over $K$ (or simply because $x+1$ is nonzero in the cubic field extension). This proves integrality in every characteristic. Arbitrary geometric fibers are exactly the instances just considered.
+\end{proof}
+
+\begin{proposition}[Exact global and local point statements]\label{prop:point}
+For each fixed parameter value in a subring $R\subseteq\Q$ containing $\Z$, the points of $\cX(R)$ project bijectively onto $V(R)$. For each parameter value in $\Z_p,\Q_p,\R$, or $\Z/M\Z$ ($M\ge2$), projection to all the $\mathbf z$-coordinates is surjective.
+\end{proposition}
+\begin{proof}
+Over $R\subseteq\Q$, the point $(a,u-1)$ belongs to $E(\Q)$. Lemma \ref{lem:curve} forces $(a,u)=(0,1)$. Then the other cubic exhibits $(x,2W)$ as a point of $E(\Q)$, so $x=W=0$. All $t_j$ vanish and all $q_i$ vanish, by positivity. The inverse coordinates in \eqref{eq:presentation} are all one, and the gate coordinates are uniquely determined. Conversely all these assignments are valid over $R$ for any original solution.
+
+Over finite completions and residue rings, for arbitrary $\mathbf z$ use Lemma \ref{lem:slack} to choose $\mathbf t$ with $W=0$, and set $(a,u,x)=(0,1,0)$ and $(v,b,c)=(1,1,1)$. These give all desired lifts and are integral when the base coordinates are integral. Over $\R$, set $(a,u)=(0,1)$, $\mathbf t=0$, and solve $x^3+x=4S(\mathbf z)^2$ uniquely; $x\ge0$ ensures $x+1>0$. Set the inverse coordinates accordingly. The parameter is never changed in any of these lifts.
+\end{proof}
+
+\begin{proof}[Completion of Theorem \ref{thm:all}]
+Propositions \ref{prop:allsmooth}--\ref{prop:point} prove the geometric and arithmetic statements for the five-equation presentation \eqref{eq:presentation}. It is a complete intersection. For clarity, order the equations as written, eliminating $v$ to obtain a Laurent polynomial ring; then use the monic cubic in $a$, localize at $3a^2+1$, use the monic cubic in $x$, and localize at $x+1$. These are successive nonzerodivisors: the first quotient is a domain, each monic quotient is torsion-free over its coefficient domain and embeds into its generic field extension (irreducibility of the two equations in characteristic zero is as in Proposition \ref{prop:allint}, or the quadratic nonsquare test for $C$); the inverse equations realize localization of domains. Parameters do not affect these arguments. Thus the displayed five equations form a regular sequence, of expected codimension five. They present a flat, smooth $B$-scheme.
+
+Apply the gate normalization once more to these five equations, now retaining all original coordinates. The graph equations before imposing the outputs are triangular, monic linear in their new variables, and form a regular sequence with quotient the original polynomial ring. Imposing the five output equations in their stated order then gives the regular sequence just checked. The resulting presentation is isomorphic to $\cX$ over $B$, so all geometric and point properties are preserved. The new equations have degree at most two and coefficients in $\{-1,0,1\}$, using copy gates and integer-constant gates as in Lemma \ref{lem:gates}. This proves the theorem, including its relative assertion.
+\end{proof}
+
+\section{Computability consequences}
+\begin{proof}[Proof of Corollary \ref{cor:decision}]
+The input to H10($\Q$) is transformed by either total compiler to a promised instance with the same existence of rational points. A decider on that promise would decide H10($\Q$). The upper Turing bound $0'$ follows because polynomial solvability in rationals is computably enumerable, even without the geometric promise: enumerate rational tuples and test the equations exactly. The lower bound $0'$ follows using the Turing-degree assertion in \cite{h10q}, since the compiler is a many-one reduction \emph{from} H10($\Q$). We make no claim that the upstream H10($\Q$) problem is many-one complete. The local points are always present, so Hasse failure on the compiled inputs is precisely emptiness of rational points. The analogous argument over $\Z$ uses the classical DPRM theorem, giving undecidability and the same promise Turing complexity for integral points. No rational statement is needed in this last reduction beyond the elementary rigidity Lemma \ref{lem:curve}.
+\end{proof}
+
+\begin{corollary}[No effective least-point height bound]\label{cor:height}
+Assuming H10($\Q$), no total computable function of the bit length of an input bounds the smallest rational-point height on all nonempty members of either promised class. This remains true when supplied with the guaranteed local witnesses of the construction. Likewise no total computable least-integral-point bound exists for the second class.
+\end{corollary}
+\begin{proof}
+Use height $H(\mathbf x)=\max_i\max(|a_i|,b_i)$ for coordinates $x_i=a_i/b_i$ in lowest terms with $b_i>0$. A bound computed from the input would allow exhaustive search through finitely many tuples and decide existence on the promise. The same proof uses maximum absolute coordinate for integral points. The local-lifting algorithms supply no information distinguishing the global cases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:fixed}]
+Fix an effective universal enumeration of machines with blank input. Let $T(e)$ be the finite running time when machine $e$ halts. Define the computably enumerable relation
+\[
+ R=\{(e,j)\in\N^2:e\text{ halts and }0\le j\le T(e)\}.
+\]
+The assumed single-fold theorem supplies one fixed polynomial $P(e,j,\mathbf w)$ with integer coefficients such that each pair in $R$ has precisely one natural-number auxiliary tuple $\mathbf w$ and all other pairs have none. Treat $e$ as the parameter. Replace each of $j,w_1,\ldots,w_r$ by a sum of four squares of fresh integer variables, obtaining a fixed polynomial $D(e,\mathbf z)$. By Lagrange's theorem every nonnegative integer is represented; for each particular nonnegative integer there are only finitely many representations, since all four coordinates are bounded by its square root. Therefore for each $e$ the set of integer zeros of $D(e,\cdot)$ is finite, is empty exactly when $e$ does not halt, and has cardinality at least $T(e)+1$ when it does. Distinct $j$ give distinct integer tuples. This uses the entire unique witness tuple, not merely uniqueness of a distinguished witness coordinate.
+
+Apply the relative construction of Theorem \ref{thm:all} to the \emph{single fixed} polynomial $D$ over $\Z[e]$. The resulting morphism $\pi:\mathcal U\to\A^1_\Z$ is smooth with geometrically integral fibers over every base point. All fibers at nonnegative integer parameters have the prescribed local points, and the global bijections preserve exactly the cardinalities of the integer zero sets of $D$. This proves (i)--(iii), as well as the fixed quadratic presentation.
+
+If a total computable $b(e)$ were a majorant for the number of integer points on all nonempty fibers, run machine $e$ for $b(e)$ steps. If it halts then answer yes; otherwise answer no, since any actual halting time satisfies $T(e)+1\le b(e)$. This decides the halting set, an impossibility. The point-count function computes the halting set by testing whether it is nonzero. Conversely an oracle for $0'$ can compute this finite number: enumerate integer tuples and use the oracle to decide whether another solution outside the finite list already found exists (an existential computably enumerable question). Add the next solution until the oracle says there is none. This terminates by finiteness, giving the reverse Turing reduction.
+\end{proof}
+
+\begin{remark}
+The single-fold polynomial is a fixed object supplied existentially by the cited theorem. This note gives the exact downstream compiler but does not instantiate the upstream universal polynomial or its variable count. In contrast, Theorems \ref{thm:hyp} and \ref{thm:all} are effective on arbitrary explicit finite input systems. The fixed-family conclusion concerns \emph{integral} points, not a finite-rational-point promise. The H10($\Q$) input as stated does not supply such a rational promise.
+\end{remark}
+
+\section{Scope, comparison, and further research}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.41\linewidth}p{0.23\linewidth}p{0.27\linewidth}@{}}
+\toprule
+Property & Single hypersurface & Integral complete intersection\\\midrule
+Maximum defining degree & $8$ & $2$\\
+Exact rational and integral point bijection & Yes & Yes\\
+Local projections surjective & Yes & Yes\\
+Real locus & Euclidean space & Nonempty\\
+Smooth integral model with geometrically integral fibers at all primes & Not asserted & Yes\\
+Uniform relative construction for all parameter fibers & Not asserted for a fixed $k$ & Yes\\
+Bound on ambient dimension & Depends on input & Fixed for a fixed family\\\bottomrule
+\end{tabular}
+\end{center}
+Poonen's classical transfer \cite{poonen} relates decidability of rational points on arbitrary varieties to decidability on smooth projective geometrically integral varieties. A recent note by Kriebel \cite{kriebel} applies this to the new H10($\Q$) claim. Our conclusion concerns a different and explicitly specified affine class: a uniform degree bound, exact preservation of rational and integral point sets, guaranteed local lifting, and an everywhere smooth, fiberwise geometrically integral integral model. The distinction between affine and projective is essential: taking a projective closure could add rational points at infinity; no projective good-reduction result follows here. We have not established that these precise strengthening statements are absent from all prior literature, nor claim priority or peer-reviewed breakthrough status. The proofs above are the proposed new deductions; the source theorems are the explicitly assumed inputs.
+
+The term ``good reduction at every prime'' refers here to the existence of the displayed smooth affine model with geometrically integral fibers over $\Z$, not to proper good reduction or a statement about a particular compactification. The local lifting assertions do not imply weak approximation or density of global rational points. Indeed the global points all lie in the proper locus where the slack variables and the cubic coordinates vanish.
+
+Further research questions include the following: (1) can the single-hypersurface degree bound be reduced from eight to four or three while preserving the exact point-set and local conditions? (2) Can a bounded-dimensional rational-point undecidability result be extracted from stronger rational definability inputs, rather than assuming it from the Turing reduction in \cite{h10q}? (3) Can one preserve both exact point sets and strong projective geometric conditions without introducing boundary points? (4) Can the fixed family's integral cardinalities be made precisely $0$ or $1$ over $\Z$, rather than finite with possibly many four-square representations? (5) Can the downstream lemmas be formalized in Lean or another proof assistant, with the source theorems imported as separate hypotheses?
+
+\section*{Reproducibility and status}
+The companion Python artifact implements the degree-eight hypersurface compiler, the explicit five-equation integral model, the bounded-coefficient quadratic graph compiler, and finite modular lift tests. It also checks exact symbolic Jacobian certificates for small examples and exercises both rationally soluble and insoluble toy inputs. The tests use the reduced singularity ideal of Proposition~\ref{prop:smooth}. These finite checks are illustrations, not formal verification of the universal proofs. The universal single-fold polynomial is not extracted from the upstream theorem. No Lean kernel verification of the new deductions is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{h10q} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, 6 October 2026, family 004, particularly Theorem 1 and Section 7. \href{https://github.com/openai/math/tree/main/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{Repository and manuscript}. Source files inspected: \texttt{build/sections/01-introduction.tex} and \texttt{07-consequences.tex} (blob hashes recorded in the accompanying source notes).
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026, family 242. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{formalization scope}.
+\bibitem{poonen} B. Poonen, \emph{Existence of rational points on smooth projective varieties}, J. Eur. Math. Soc. 11 (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{doi:10.4171/JEMS/159}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, preprint, 6 October 2026. \href{https://aleckriebel.com/research/rational-point-undecidability/}{Author's research page}. Cited for related work, not as a proof dependency.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{formal-math}, repository README, consulted 1 December 2026.
+\bibitem{axiommath} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{The extended Riemann hypothesis for totally real fields}, repository README, consulted 1 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,100 @@
+\section{The full Gaussian posterior limit}
+\label{sec:gaussian}
+
+A finite-block argument establishes the distributional limit without
+inferring it from only a few moments. Define
+\[
+ U_{k,N}=X_k/\sqrt{m_k},\qquad
+ \varphi_{k,N}(t)=\E e^{it\cdot U_{k,N}}.
+\]
+These variables have mean zero, covariance \(I_3/3\), and uniformly
+bounded fourth moments.
+
+\begin{lemma}[Asymptotic averaging]
+\label{lem:averaging}
+For fixed \(K\ge1\), \(t\in\R^3\), as \(N\to\infty\),
+\begin{equation}
+ \varphi_{N,N}(t)=
+ \left[\varphi_{N-K,N}(t/d^{K/2})\right]^{d^K}+o(1).
+ \label{eq:finite-block}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Under independent child marginals, \cref{lem:update} gives
+\(\E|Z-1|=O(m_k)\) and
+\(\E|Y-\lambda_N\sum_jX_j|=O(m_k)\).
+Replacing the weighted exact update by this independent linear sum
+changes the normalized characteristic function by
+\[
+ O(m_k)+O(m_k/\sqrt{m_{k+1}})=o(1)
+\]
+at any fixed number of heights before \(N\). The second term uses
+the Lipschitz bound for the complex exponential.
+Also \(\lambda_N\sqrt{m_k/m_{k+1}}\to d^{-1/2}\).
+Iterate the comparison over fixed \(K\); the number of errors is
+finite for each such \(K\).
+\end{proof}
+
+Uniform third absolute moments give
+\[
+ \varphi_{k,N}(u)=1-|u|^2/6+O(|u|^3)
+\]
+uniformly in \(k,N\). Therefore
+\[
+ \left[\varphi_{N-K,N}(t/d^{K/2})\right]^{d^K}
+ \longrightarrow e^{-|t|^2/6}
+\]
+as \(K\to\infty\), uniformly in \(N\ge K\). Take first \(N\to\infty\)
+for fixed \(K\) and then \(K\to\infty\) in
+\cref{eq:finite-block}. Levy's continuity theorem yields
+\begin{equation}
+ X_N/\sqrt{m_N}\Longrightarrow\Normal(0,I_3/3).
+ \label{eq:XCLT}
+\end{equation}
+Transform by \(L^{\mathsf T}/4\) to get
+\[
+ (p_N-\unif)/\sqrt{m_N}\Longrightarrow
+ (Z-\bar Z\one)/\sqrt{12}.
+\]
+Together with the amplitude already proved this establishes
+\cref{eq:main-Gaussian}. The bounded second moment ensures uniform
+integrability of the linear-growth observables in
+\cref{eq:VN,eq:BN}.
+
+Each coordinate of the limiting normalized posterior has variance
+\(1/16\). Half the sum of the four absolute Gaussian means is
+\(1/\sqrt{2\pi}\), proving \cref{eq:main-TV}.
+The mean maximum is \(\mu_4/\sqrt{12}\), giving \cref{eq:main-MAP}.
+For the stated closed form, integration by parts gives
+\[
+ \mu_4=4\int_\R z\phi(z)\Phi(z)^3\,dz
+      =12\int_\R\phi(z)^2\Phi(z)^2\,dz .
+\]
+The last expression is \(6/\sqrt\pi\) times the probability that
+two independent standard normals lie below an independent
+\(\Normal(0,1/2)\) variable. The two differences have correlation
+\(1/3\). Their orthant probability is
+\(1/4+\arcsin(1/3)/(2\pi)\), which follows by integrating the angle
+of the corresponding planar Gaussian wedge. This proves
+\cref{eq:mu4}.
+
+For mutual information put \(S_i=4p_i-1\). At the root of any
+positive-depth tree, \cref{eq:d-update} implies
+\begin{equation}
+ 4p_i\ge
+ \left(\frac{1-\lambda_+}{1+3\lambda_+}\right)^d=:c_d>0.
+ \label{eq:root-lower}
+\end{equation}
+Taylor's formula on the fixed interval \([c_d,4]\) proves
+\cref{eq:main-KL} through the expansion
+\[
+ I_N=\tfrac14\E\sum_i(1+S_i)\log(1+S_i)
+     =\tfrac18\E|S|^2+O(\E|S|^3)
+     =\tfrac12m_N+O(m_N^{3/2}).
+\]
+
+Finally the observation law conditional on root \(a\) has density
+\(4p_a=1+S_a\) relative to the marginal law. Their total variation
+distance is at most \(\E|S_a|/2\le\sqrt{m_N}/2\to0\).
+Thus fixing the root does not change the leading normalized posterior
+distribution.

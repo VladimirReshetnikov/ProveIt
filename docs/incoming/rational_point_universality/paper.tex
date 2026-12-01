@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,hyperref,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black,pdftitle={Rational-point universality on smooth affine hypersurfaces},pdfsubject={Effective degree-eight reduction and local solubility}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\A}{\mathbb A}
+\newcommand{\Hten}{\mathrm{H10}}\newcommand{\Gm}{\mathbb G_m}
+\title{Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces\\[3pt]\large Degree eight, contractible real locus, and integral points everywhere locally}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an effective, rational-point-preserving transformation of any finite system of integral polynomial equations into a single integral polynomial equation of total degree at most eight. The resulting affine hypersurface is smooth and geometrically integral, its real points are diffeomorphic to a Euclidean space, and it has integral points over $\Z_p$ for every prime $p$. It has points over two fixed number fields of degrees two and three, yielding a zero-cycle of degree one. Its rational and integral points are respectively in polynomial-coordinate bijection with those of the original system. The construction combines an intersective polynomial, quadratic circuit normalization, the elementary rank-zero curve $y^2=x^3+x$, and exact elimination of finitely many critical values. Assuming the recently announced negative solution of Hilbert's tenth problem over $\Q$ in the OpenAI mathematics collection, the promised rational-point problem remains undecidable, with the same oracle strength as unrestricted rational feasibility. A smooth affine complete-intersection version uses only quadrics and can be presented with coefficients in $\{-1,0,1\}$. An alternative quadratic construction avoids critical-value elimination. The integral-point analogue is already unconditional by the classical DPRM theorem.
+\end{abstract}
+
+\section{Statement and scope}
+Let an input system consist of polynomials $f_1,\ldots,f_m\in\Z[X_1,\ldots,X_n]$, and put
+\[
+X(k)=\{a\in k^n:f_1(a)=\cdots=f_m(a)=0\}
+\]
+for a field or ring $k$. We allow constant polynomials. No smoothness, irreducibility, local-solubility, or dimension condition is imposed on $X$. In particular, its rational points can be empty, finite, or infinite. Our result is a statement about rational point sets rather than a geometric resolution of singularities.
+
+\begin{theorem}[Effective point-set universality]\label{main}
+There is a terminating algorithm, with no rational-point oracle, that takes the system above and produces an integral polynomial $H\in\Z[U,Z_1,\ldots,Z_N]$ of total degree at most $8$, and polynomial-coordinate maps over $\Z$ giving inverse bijections
+\[
+X(\Q)\ \cong\ Y(\Q),\qquad X(\Z)\ \cong\ Y(\Z),
+\quad Y=V(H)\subset\A^{N+1}_{\Q}.
+\]
+The hypersurface $Y$ has all of the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item It is smooth and geometrically integral, and has dimension $N$.
+\item Projection onto the $Z$-coordinates is a finite flat map of degree $3$; on real points this projection is a real-analytic diffeomorphism $Y(\R)\simeq\R^N$.
+\item Every rational point has $U=0$.
+\item The given integral model has a $\Z_p$-point at which $\partial H/\partial U=1$, for every prime $p$; in particular it has a nonsingular point modulo every prime and a point modulo every positive integer.
+\item It has integral points over the rings of integers of the fixed fields $K_2=\Q(\sqrt{-23})$ and $K_3=\Q(\theta)$, where $\theta^3-\theta-1=0$. These yield closed points of degrees $2$ and $3$, and a zero-cycle of degree $1$.
+\end{enumerate}
+The inverse on rational and integral points is projection onto the original $X$-coordinates. The algorithm outputs a presentation of the maps, not an enumeration of either set of points.
+\end{theorem}
+
+\begin{corollary}[Promised undecidability]\label{undec}
+Accept the negative solution of $\Hten(\Q)$ and its Turing-degree refinement in the OpenAI manuscript \cite{openai}. Then no algorithm decides whether an input hypersurface satisfying all the promises of Theorem~\ref{main} has a rational point. On these promised inputs the rational-point question has the same oracle strength as $\Hten(\Q)$, namely $0'$. There is no uniform computable bound on the least height of a rational point in the nonempty cases. The analogous integral-point decision problem is undecidable without the new arithmetic input.
+\end{corollary}
+
+The new arithmetic assumption is used only for the undecidability corollary, not for Theorem~\ref{main}. This is a deduction from a claimed result taken as true in the present investigation, not an independent verification of the source theorem. We use the October 6, 2026 version, which explicitly proves a Turing reduction and does not assert a many-one reduction from the halting problem to rational feasibility. We maintain this distinction below.
+
+\section{A rationally rootless, locally rootful selector}
+We first guarantee local solubility without creating any additional rational points. Define
+\begin{equation}\label{g}
+g(S)=(S^3-S-1)(S^2+23)\in\Z[S].
+\end{equation}
+\begin{lemma}\label{selector}
+The polynomial $g$ has no root in $\Q$, has a root in $\R$ and in $\Z_p$ for every prime $p$, and has an integral root in each of $K_2$ and $K_3$. Also $g(0)=-23$.
+\end{lemma}
+\begin{proof}
+The cubic $h(S)=S^3-S-1$ is irreducible over $\Q$ by the rational-root test, and the quadratic $S^2+23$ has no rational root. The cubic has a real root by continuity. The two factors are monic, so a root of each is integral in its corresponding number field.
+
+The discriminant of $h$ is $-4(-1)^3-27(-1)^2=-23$. For an odd prime $p\ne23$, if $h$ has a root modulo $p$, it is simple, and Hensel's lemma yields a root in $\Z_p$. If $h$ has no root, it is an irreducible cubic over $\mathbb F_p$. Frobenius acts as a three-cycle on its roots and therefore fixes the Vandermonde product of their differences. This product lies in $\mathbb F_p$, is nonzero, and its square is the discriminant. Consequently $-23$ is a nonzero square modulo $p$, so $S^2+23$ has a simple root modulo $p$ and a root in $\Z_p$.
+
+For $p=23$, $h(3)=23$ and $h'(3)=26$, hence $3$ is a simple root modulo $23$. For $p=2$, $-23\equiv1\pmod 8$, and every odd $2$-adic unit congruent to $1$ modulo $8$ has a square root in $\Z_2$. For completeness, if an odd $a$ solves $a^2\equiv d\pmod{2^k}$ for $k\ge3$, replacing $a$ by $a+2^{k-1}$ toggles $a^2$ modulo $2^{k+1}$ between the two lifts of its old value. Choosing the lift to match $d$ gives a Cauchy sequence of approximants starting at $k=3$, hence a square root. This proves the local claims. Finally, substitution gives $g(0)=-23$.
+\end{proof}
+
+Introduce variables $S,W$ and the system
+\begin{equation}\label{selected}
+g(S)f_i(X)=0\ (1\le i\le m),\qquad Sg(S)=0,\qquad W=0.
+\end{equation}
+For rational points, $g(S)\ne0$ by Lemma~\ref{selector}, hence $S=0$, $W=0$ and all $f_i(X)=0$. Conversely any rational point of $X$ lifts uniquely, and the same holds integrally. For a local ring $\Z_p$ or either ring of integers $\mathcal O_{K_j}$, take $X=0$, $W=0$, and $S$ to be the indicated root of $g$. This witness works for every input, whether or not $X$ has a rational or integral point. The coordinate $S$ remains visible in the final variety, so the two algebraic witnesses have precisely the indicated fields of definition. The equation $Sg(S)=0$ is important: without it, rational solutions of the original system would have an extra freely varying rational coordinate.
+
+\section{Quadratic normalization}
+\begin{lemma}\label{circuit}
+Given any finite list of integral polynomials in variables $V$, one can effectively introduce a list of gate variables and integral equations $q_1,\ldots,q_s$ of degree at most two such that every solution of the initial system extends uniquely to a solution of $q_i=0$ over every commutative ring with identity. The extension is polynomial in the original variables.
+\end{lemma}
+\begin{proof}
+Choose arithmetic circuits with integral constants, input variables, additions, subtractions and multiplications. For each internal node introduce an output variable $a$ and impose $a-b-c=0$, $a-b+c=0$, or $a-bc=0$, as appropriate. Constant or input nodes can be used directly or copied by linear equations. Require each final output to vanish. Evaluate the gates in a topological order. Each gate equation solves uniquely for its new variable as a polynomial in the preceding ones; every satisfying tuple must agree with that evaluation. The last equations assert precisely that the original polynomials vanish. This construction works over all the rings in question. It is effective even for input polynomials represented sparsely or by circuits.
+\end{proof}
+
+Apply Lemma~\ref{circuit} to \eqref{selected}, retaining all original variables including $S,W$ and all gate variables in $Z=(Z_1,\ldots,Z_N)$. Define
+\begin{equation}\label{P}
+P(Z)=\sum_{j=1}^{s}q_j(Z)^2\in\Z[Z],\qquad \deg P\le4.
+\end{equation}
+We retain $W=0$ itself as an equation, with $W$ otherwise unused, so $P$ contains $W^2$ and is nonconstant. Over $\Q$ or $\Z$, $P(Z)=0$ if and only if every $q_j(Z)=0$, by the usual ordering of the rationals. The same implication is \emph{not} asserted over a non-real field. We require only the converse there: the explicit local and extension witnesses to the entire quadratic system also annihilate $P$. Hence $P$ has the intended rational zero set, while automatically possessing the listed local and algebraic zeros.
+
+\section{An elementary rank-zero curve as a smooth detector}
+The curve we need is
+\begin{equation}\label{E}
+E_{\mathrm{aff}}:\quad y^2=u^3+u.
+\end{equation}
+\begin{lemma}\label{rankzero}
+The only rational point of \eqref{E} is $(u,y)=(0,0)$.
+\end{lemma}
+\begin{proof}
+We recall the classical infinite descent proving that $a^4+b^4=c^2$ has no solution in positive integers. Choose a solution with smallest positive $c$, divide out common factors to make $a,b$ coprime, and interchange them so $b$ is even (both odd is impossible modulo $16$). The primitive Pythagorean triple $(a^2,b^2,c)$ has the parametrization
+\[
+a^2=m^2-n^2,\quad b^2=2mn,\quad c=m^2+n^2,
+\]
+where $m>n>0$ are coprime of opposite parity. Reduction modulo $4$ shows $m$ is odd and $n$ even. The square $2mn$ then gives $m=r^2$ and $n=2s^2$ with positive integers $r,s$. Now $(a,2s^2,r^2)$ is a primitive Pythagorean triple: indeed $a^2+4s^4=r^4$, and coprimality follows from that of $m,n$. Its parametrization gives $2s^2=2ij$ and $r^2=i^2+j^2$ with coprime positive $i,j$. Thus $i=d^2,j=e^2$ and $d^4+e^4=r^2$, a smaller solution since $r<c=r^4+4s^4$. This contradicts minimality.
+
+Now suppose $(u,y)$ is rational on \eqref{E} and $u\ne0$. Since $u^3+u=u(u^2+1)=y^2$, we have $u>0$. At any prime $p$ with $v_p(u)<0$, we have $v_p(u^3+u)=3v_p(u)$, so $v_p(u)$ is even. Thus $u=A/B^2$ with $A,B>0$ coprime integers. It follows that $y=C/B^3$ for an integer $C$ (indeed $(B^3y)^2$ is integral). Then
+\[
+C^2=A(A^2+B^4),\qquad \gcd(A,A^2+B^4)=1.
+\]
+Both factors are squares. Writing $A=D^2$ yields $D^4+B^4=C_1^2$ with positive integers $D,B,C_1$, contrary to the descent. Finally $u=0$ forces $y=0$.
+\end{proof}
+
+Substitute $y=\lambda P(Z)$ into \eqref{E}, for a nonzero integer $\lambda$ to be chosen. Put
+\begin{equation}\label{H}
+H(U,Z)=U^3+U-\lambda^2P(Z)^2.
+\end{equation}
+By Lemma~\ref{rankzero}, every rational point has $U=0$ and $P(Z)=0$, and every such $Z$ has exactly one rational lift. This establishes the required rational-point bijection already. All maps are integral polynomials: the forward map evaluates gates at $(X,S,W)=(X,0,0)$ and sets $U=0$; the reverse map forgets the auxiliary coordinates. The argument also gives a bijection over $\Z$. The degree of $H$ is at most $8$; its coefficients are integral. At every explicit local or algebraic witness, take $U=0$. The partial derivative $H_U=3U^2+1$ equals $1$ there, including modulo every prime.
+
+\section{Geometric smoothness and an effective scale}\label{smoothsec}
+The ordinary sum-of-squares quartic $P=0$ is generally singular at its real zeros. The new equation \eqref{H} avoids this difficulty: there $H_U=1$. We must check smoothness at \emph{all} geometric points, not just real or rational points. This is where the free integer scale is used.
+
+\begin{lemma}[Finite critical values]\label{crit}
+For a polynomial $P\in\Q[Z_1,\ldots,Z_N]$, the set
+\[
+\mathcal C_P=\{P(z): z\in\C^N,\ P_{Z_j}(z)=0\ (1\le j\le N)\}
+\]
+is finite. One can compute a nonzero $G(T)\in\Q[T]$ that vanishes on $\mathcal C_P$.
+\end{lemma}
+\begin{proof}
+The affine critical locus has finitely many irreducible components. On each reduced irreducible component $V$, pass to its function field $L=\C(V)$. The differential of the restricted function $P$ vanishes, because $dP=\sum_j P_{Z_j}dZ_j$ and each coefficient is zero in $L$. In characteristic zero the kernel of $d:L\to\Omega_{L/\C}$ is the algebraic closure of $\C$ in $L$, which is $\C$ itself: a transcendental element can be extended to a transcendence basis, and separability makes its differential nonzero. Thus $P$ is constant on each component, proving finiteness.
+
+For effectivity take the ideal
+\[
+I=\bigl(P_{Z_1},\ldots,P_{Z_N},T-P\bigr)\subset \Q[Z,T].
+\]
+The elimination ideal $I\cap\Q[T]$ is nonzero. To see this first over $\C$, a product of the factors $T-c$ for the finitely many critical values vanishes on $V(I)$, so some power belongs to the extended ideal by the Nullstellensatz (use $1$ if the variety is empty). A lexicographic Gr\"obner basis over $\Q$ remains a Gr\"obner basis over $\C$ because its leading coefficients are invertible in both fields. The elimination theorem therefore supplies a nonzero basis member involving only $T$ over $\Q$. Compute it exactly with the lexicographic variable order $Z_1>\cdots>Z_N>T$; this algorithm terminates. No numerical decision on complex zeros is needed.
+\end{proof}
+
+\begin{proposition}\label{scale}
+There is an effectively computable positive integer $\lambda$ for which $V(H)$ is smooth over $\overline\Q$.
+\end{proposition}
+\begin{proof}
+At a putative singular point, the equations $H=H_U=0$ give
+\[
+3U^2=-1,\qquad \lambda^2P(Z)^2=U^3+U=\tfrac23U\ne0.
+\]
+In particular, $P(Z)\ne0$. The remaining partials are $H_{Z_j}=-2\lambda^2PP_{Z_j}$, so $P_{Z_j}(Z)=0$ for all $j$. Squaring the displayed identity yields
+\begin{equation}\label{bad}
+27\lambda^4 P(Z)^4+4=0.
+\end{equation}
+For each nonzero critical value, \eqref{bad} excludes at most one positive integer $\lambda$, and the zero value excludes none. Take $G$ from Lemma~\ref{crit}, and test $\lambda=1,2,\ldots$ by computing
+\[
+\gcd\bigl(G(T),27\lambda^4 T^4+4\bigr)\in\Q[T].
+\]
+Stop when the gcd is a nonzero constant. The finite set of roots of $G$ can exclude only finitely many positive integers, so the search terminates. A singular point would give a common root, contradicting the selected gcd. By the Jacobian criterion in characteristic zero the hypersurface is geometrically smooth. This test is sufficient, not asserted necessary for arbitrary choices of the eliminant.
+\end{proof}
+
+Alternatively one can test $\lambda$ directly by checking whether the ideal generated by $H$ and all of its partial derivatives has Gr\"obner basis $\{1\}$. The finiteness argument proves termination of either search. We make no polynomial-time claim for elimination.
+
+\section{Geometric integrality and the real locus}
+\begin{lemma}\label{irreducible}
+If $P\in\C[Z]$ is nonconstant and $\lambda\ne0$, the polynomial $U^3+U-\lambda^2P^2$ is irreducible in $\C[Z,U]$.
+\end{lemma}
+\begin{proof}
+By the monic form and Gauss's lemma, reducibility would give a root $R\in\C(Z)$, since the polynomial has degree three in $U$. Integrality and the fact that $\C[Z]$ is an integrally closed UFD imply $R\in\C[Z]$. We would have
+\[
+R(R-i)(R+i)=\lambda^2P^2.
+\]
+The three factors on the left are nonzero (otherwise $P=0$) and pairwise relatively prime, as their differences are nonzero constants. Each is therefore a square times a unit. In $\C[Z]$ the units are nonzero complex constants, each a square. In particular $R=A^2$ and $R-i=B^2$, for some polynomials $A,B$. Then $(A-B)(A+B)=i$, so both factors are units, whence $A,B$ and $R$ are constant. This would force $P^2$, and hence $P$, constant, a contradiction.
+\end{proof}
+
+Thus the coordinate ring is a domain after extension to $\C$, which implies geometric integrality over $\Q$. Since the equation is monic of degree three in $U$, the coordinate ring is a free module of rank three over $\Q[Z]$, with basis $1,U,U^2$. Projection is finite flat of degree three, and $Y$ has dimension $N$. For real $Z$, the equation $U^3+U=\lambda^2P(Z)^2$ has exactly one real solution: $U\mapsto U^3+U$ is strictly increasing and onto, with derivative everywhere positive. Its inverse is real-analytic, so the unique solution depends real-analytically on $Z$. This gives the claimed diffeomorphism and shows that $Y(\R)$ is connected and contractible. Notice also that $U\ge0$ on the real locus, whereas all rational points are in the slice $U=0$.
+
+The integral witnesses in $K_2,K_3$ were constructed in Section~2 and lifted by circuit evaluation. Their coordinates are polynomials in the respective integral generator, and include that generator in the $S$-coordinate, so their closed-point degrees are exactly two and three. If $D_2,D_3$ denote the corresponding closed points, the formal zero-cycle $D_3-D_2$ has degree one. This is a statement about a zero-cycle, not an effective degree-one zero-cycle (which would be a rational point). All conclusions of Theorem~\ref{main} are now proved.
+
+\section{Complete intersections of quadrics}\label{quad}
+A degree bound of eight for one equation is complemented by a degree-two bound when several equations are allowed.
+\begin{theorem}\label{quadthm}
+The conclusion of Theorem~\ref{main}, with ``hypersurface'' replaced by ``smooth geometrically integral affine complete intersection'', holds with all defining equations of degree at most two. Moreover the equations can be chosen to have coefficients in $\{-1,0,1\}$ and each to involve at most three variables. The finite flat projection and real-analytic diffeomorphism in the theorem are inherited via an integral polynomial-coordinate isomorphism with the hypersurface.
+\end{theorem}
+\begin{proof}
+One convenient compact quadratic presentation introduces variables $R_j,T,V$ and equations
+\begin{align*}
+R_j-q_j(Z)&=0\quad(1\le j\le s),\\
+T-\sum_{j=1}^s R_j^2&=0,\qquad V-U^2=0,\\
+UV+U-\lambda^2T^2&=0.
+\end{align*}
+Eliminating the new variables by their graph equations gives \eqref{H} exactly over any base ring. There are $s+3$ equations in $N+s+3$ ambient variables (the original $N+1$ plus $s+2$), and the resulting dimension is $N$. They form a regular sequence over $\Q$: after imposing the first $s+2$ monic graph equations the quotient is the polynomial ring in $U,Z$, and the remaining nonzero polynomial is a non-zero-divisor. Smoothness, geometric integrality, all point sets and local witnesses are preserved by the isomorphism.
+
+For the stronger small-coefficient, small-support claim, implement the entire integer polynomial $H$ by a circuit with constants $0,1$ only. Any integer constant is constructed by additions and negations, for instance by binary doubling and adding bits, with a negation for a negative integer. Use individual graph equations for additions, multiplications, negations, copies and constant nodes, and a final output-zero equation. If an addition uses the same variable twice, copy it to a fresh variable first, to avoid a coefficient $2$. Each gate equation is linear or quadratic, has coefficients in $\{-1,0,1\}$, and uses at most three variables. The graph-elimination argument again gives an integral polynomial-coordinate isomorphism with $Y$, the number of defining equations equals the codimension, and the sequence is regular. No bound on the number of gates or variables is claimed.
+\end{proof}
+
+\begin{proposition}[Elimination-free variant]\label{explicit}
+There is also a direct algorithm that avoids the critical-value computation altogether and produces a smooth geometrically integral affine complete intersection of quadrics, with the same rational-point \emph{existence} predicate as $X$, with integral points everywhere locally and over $K_2,K_3$. Its rational points are in polynomial-coordinate bijection with $X(\Q)\times\Q^\times$ (using an inverse variable to present $\Q^\times$).
+\end{proposition}
+\begin{proof}
+Starting with \eqref{P}, let $a,b$ be new variables and take
+\[
+U^3+U-a^2P(Z)^2=0,\qquad ab=1.
+\]
+Eliminating $b$ gives the hypersurface in the smooth ambient space $\A^{N+1}\times\Gm$. If all first partial derivatives of the hypersurface equation vanished, the $U$-derivative would force $U^2=-1/3$ and hence $aP\ne0$ at the point; the $a$-derivative $-2aP^2$ is then nonzero, a contradiction. Thus it is smooth. By Lemma~\ref{irreducible} applied to the nonconstant polynomial $aP(Z)$ with scale $1$, the affine hypersurface before inverting $a$ is integral geometrically, and its nonempty open subvariety $a\ne0$ is as well. Lemma~\ref{rankzero} gives $U=0,P=0$ over $\Q$ with arbitrary $a\ne0$ and $b=a^{-1}$. Over $\Z$, $a=b=1$ or $a=b=-1$, so integral existence is also preserved. All given witnesses use $a=b=1$.
+
+Introduce graph equations $R_j=q_j(Z)$, $T=\sum_jR_j^2$, $J=aT$, and $V=U^2$, followed by $UV+U=J^2$, $ab=1$. All equations are quadrics or linear. After eliminating the graph variables, impose $ab=1$ first and the remaining nonzero polynomial second. The ring after the former is a Laurent-polynomial ring, hence a domain; this proves the complete-intersection claim. The real locus of this variant is $\R^N\times\R^\times$, not a single Euclidean space, and the rational-point bijection has the extra factor. We distinguish it from the sharper main construction.
+\end{proof}
+
+\section{Computability consequences and significance}
+Let $\mathcal P$ be the promised class described in Theorem~\ref{main}. A solver for rational-point existence on $\mathcal P$ must terminate correctly on every promised input, but is not required to recognize membership in $\mathcal P$. The theorem is a computable one-output reduction from arbitrary rational polynomial feasibility to this promised problem. In the reverse direction, submit the defining polynomial of any promised input to an oracle for unrestricted rational polynomial feasibility. Thus the two decision tasks are oracle-equivalent on the promise, independently of whether the promise itself is decidable.
+
+\paragraph{Exact oracle strength.} The October 6 source explicitly proves $\Hten(\Q)\equiv_T0'$ and gives a quartic normal form \cite[Section ``Turing degree and a quartic normal form'']{openai}. Hence every total oracle agreeing with the promised rational-point predicate computes $0'$, while a halting oracle suffices on every promised input. Equivalently, in the computably indexed family obtained from our compiler, the set of indices having rational points has degree $0'$. This does not establish that the rational problem is many-one complete among recursively enumerable sets. The new reduction is many-one \emph{from rational feasibility}, not necessarily from the halting problem.
+
+\paragraph{Everywhere local tests cannot decide.} Every output of the compiler has local points, with explicit uniform recipes even in integral completions. Thus rationally empty outputs are counterexamples to the local-to-global implication for this affine class. There is no procedure that halts exactly on rationally empty promised inputs: dovetail it with rational-tuple enumeration, which halts exactly on nonempty inputs, and one would obtain a forbidden decision procedure. In particular local points, solubility modulo every integer, and a zero-cycle of degree one together do not yield a complete effective test on this class. We make no assertion concerning the Brauer--Manin obstruction; a zero-cycle of degree one does not by itself establish its absence for rational points.
+
+\paragraph{No computable height bound.} Encode input polynomials as finite strings. For $a=(a_1,\ldots,a_d)\in\Q^d$, put
+\[
+\mathsf H(a)=\max(1,|r_1|,s_1,\ldots,|r_d|,s_d),
+\qquad a_j=r_j/s_j,\quad (r_j,s_j)=1,\ s_j>0.
+\]
+Suppose a total computable function $B$ of the input bit length bounded the least $\mathsf H(a)$ of a rational point on all nonempty promised hypersurfaces. Given one such presentation, enumerate the finite set of tuples of height at most $B$ and evaluate the defining polynomial exactly. This decides rational nonemptiness and contradicts Corollary~\ref{undec}. Even a total computable bound depending on the full input presentation would give the same contradiction. The height result applies despite the known integral witnesses over the two small fixed extensions; their own heights are effectively bounded by evaluating the input circuits on the fixed algebraic generators. There is no conflict with nonuniform bounds for specific varieties.
+
+\paragraph{Integral variant.} The polynomial-coordinate bijection for integral points gives a many-one reduction from unrestricted integer polynomial feasibility. The classical Davis--Putnam--Robinson--Matiyasevich theorem \cite{mat} makes it undecidable and many-one complete for recursively enumerable sets. Enumeration of integral tuples gives the reverse upper bound. Therefore integral-point existence in the same promised class is undecidable unconditionally, as are semidecision of integral emptiness and computable uniform least-height bounds. The hypotheses on rational points of the source collection are not required for these integral statements.
+
+\paragraph{Why the geometry matters.} Quadratic normalization and sums of squares alone do not prove this result: the latter are necessarily singular at any real zero. Ordinary resolution of singularities can change rational-point existence or multiplicities, and projective closure may introduce unwanted boundary points. Our smooth detector is an entirely different device: it leaves the real manifold as an analytic graph, forces all rational solutions into one slice via Fermat descent, and converts local-solubility guarantees into an input-independent witness recipe. The geometric part of the proof is unconditional. The new undecidability consequence isolates arithmetic rather than singularities or missing local points as the obstruction.
+
+\section{Source provenance, comparison, and limitations}
+We inspected the root READMEs of the three repositories specified for this project: Anthropic's \texttt{formal-math} \cite{anthropic}, OpenAI's \texttt{math} \cite{openai}, and AxiomMath's \texttt{erh-totally-real} \cite{axiom}. OpenAI's catalogue identifies rational Hilbert tenth as family 004 and its source gives the stated oracle degree and a quartic normal form. Anthropic's computational-complexity and number-theory results and AxiomMath's extended Riemann hypothesis over totally real and CM fields are not needed for the deduction. We deliberately do not add independent assumptions simply to combine repositories. The precise source dependency is the rational H10 theorem and its degree refinement, not a Diophantine definition of $\Z$ in $\Q$. The proof of the source claim is not audited or formalized here.
+
+There is important prior work. Poonen \cite{poonen} gave an effective transfer between rational-point existence on arbitrary varieties and smooth projective geometrically integral varieties over a number field, via a family of Ch\^atelet surfaces. Kriebel's October 2026 note \cite{kriebel} applies that transfer to the newly announced rational H10 result and derives an undecidability and height statement in the smooth projective class. Neither general smooth-variety undecidability nor the general idea of a least-height noncomputability consequence is claimed as new here. Our proposed refinement is the simultaneous explicit \emph{affine} degree bound, exact point-set bijection, Euclidean real topology, integral local solubility, and two fixed small extension witnesses, with a quadratic complete-intersection version. The proofs above do not rely on the projective transfer. An initial targeted search found no identical package of restrictions, but priority and novelty are not established by this limited search. The manuscript is a research candidate, not a claim of independently peer-reviewed novelty.
+
+The construction is uniform in the number of variables but does not bound dimension independently of the input. It does not give undecidability for smooth projective hypersurfaces of fixed degree, as the projective closure of \eqref{H} can be singular or acquire extra points at infinity. It does not settle the rational-point question for cubic hypersurfaces, curves, or surfaces of fixed dimension. Nor does it prove undecidability for a promise of at most one rational point, since the source rational H10 theorem does not supply such a reduction. We have a full mathematical proof of the transfer, but no Lean proof; the included symbolic tests serve as implementation checks rather than formal verification.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Can the single-equation bound $8$ be lowered to $6$ or $4$ while retaining geometric smoothness and the rational-point bijection? The obstruction to the present argument is that a quadratic sum of squares has degree $4$ and the elliptic detector squares it again.
+\item Can one make the scale selection elementary or uniformly explicit without Gr\"obner elimination, while retaining the real Euclidean locus and no extra rational factor? Proposition~\ref{explicit} gives an elimination-free decision reduction at the cost of a multiplicative factor in point sets.
+\item Can a genuine smooth projective compactification retain the exact existence predicate, local points and degree constraints? The boundary must be controlled arithmetically; naive homogenization is not sufficient.
+\item If a suitable finite-fold or single-fold rational Diophantine representation theorem becomes available, can the point-set universality theorem yield undecidability under a finite or singleton rational-point promise? Integer single-fold representation alone does not imply that hypothesis over $\Q$.
+\item Can the construction be strengthened to guarantee an adelic point orthogonal to the full Brauer group, or to locate precisely the obstruction in the empty cases? Local witnesses and a degree-one zero-cycle do not answer this question.
+\end{enumerate}
+
+\section*{Reproducibility}
+The archive includes \texttt{compiler.py}, a SymPy-based implementation of the selector and quadratic gate normalization, exact lexicographic critical-value elimination and gcd scale selection, and the elimination-free complete-intersection construction. The file \texttt{test\_compiler.py} checks the discriminant and modular roots for primes below 200 (with lifts), graph equations for a sample soluble system and a rationally insoluble system, fixed-extension witnesses using exact polynomial remainders, the degree of the direct quadratic construction, and exact smoothness for three small detector instances. The complete general degree-eight proof is symbolic; the full critical elimination on large normalized systems was not benchmarked. The implementation prioritizes clarity over efficiency. Run \texttt{python test\_compiler.py} with SymPy installed. The run output is included as \texttt{checks.txt}.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI mathematics collection, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026, family 004. In particular the main theorem and the section ``Turing degree and a quartic normal form.'' \href{https://github.com/openai/math/tree/main/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{Manuscript and source directory}. The introduction and consequences source files inspected in this investigation are under \texttt{build/sections/01-introduction.tex} and \texttt{build/sections/07-consequences.tex}. Accepted as an input assumption.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository README, \url{https://github.com/anthropics/formal-math}. Consulted November 30, 2026.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository README, \url{https://github.com/AxiomMath/erh-totally-real}. Consulted November 30, 2026.
+\bibitem{poonen} B. Poonen, Existence of rational points on smooth projective varieties, \emph{J. Eur. Math. Soc.} \textbf{11} (2009), 529--543. \url{https://doi.org/10.4171/JEMS/159}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, preprint, October 6, 2026. \url{https://doi.org/10.5281/zenodo.23205305}. See also \href{https://aleckriebel.com/research/rational-point-undecidability/}{author's summary}. Prior projective consequence; not a dependency of the present proof.
+\bibitem{mat} Y. Matiyasevich, \emph{Hilbert's Tenth Problem}, MIT Press, 1993. Classical DPRM theorem and integer undecidability.
+\end{thebibliography}
+\end{document}

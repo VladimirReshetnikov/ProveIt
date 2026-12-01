@@ -1,0 +1,70 @@
+\section{Reading the permanent from physical interferometers}\label{sec:fourier}
+The algebraic restriction proves an arithmetic lower bound. A separate interpolation gives a value reduction that uses unitary settings throughout and specifies how accurately each probability must be evaluated.
+
+\begin{theorem}[Physical phase interpolation]\label{thm:physical}
+Let $w=k!p_S>0$ be the coefficient for a fixed $k$-subset $S$. For any $k\times k$ zero--one matrix $B$, one may recover $\per(B)$ from $2k+1$ values of the fixed collision probability if $w$ is known. A further $2k+1$ calibration values suffice if it is unknown. With $\alpha=1/(4k)$, additive error at most
+\[
+ \varepsilon=\frac{\alpha^{2k}}{8(1+k!)\binom nk}
+\]
+per probability suffices when $S$ is chosen as in Corollary~\ref{cor:order}. Thus $O(k\log(2n))$ fractional bits of oracle precision suffice.
+\end{theorem}
+\begin{proof}
+On the chosen slots use the spatial block $C_B(z)=\alpha(B+zJ_k)$, $|z|=1$, and attach an identity block on the spectators. This is a contraction since $\|B\|\le\|B\|_F\le k$ and $\|J_k\|=k$. Every resulting block $C$ is the lower-left block of a physical unitary, for instance
+\[
+ U_C=\begin{pmatrix}
+ (I-C^*C)^{1/2}&-C^*\\ C&(I-CC^*)^{1/2}
+ \end{pmatrix}.
+\]
+Unitarity follows from a singular-value decomposition of $C$. The active block has norm at most $1/2$. The coincidence probability $f_B(z)$ is a Laurent polynomial with exponents between $-k$ and $k$. Its coefficient at $z^{-k}$ uses a $B$ from every unconjugated factor and a $J_k$ from every conjugated factor, so by \eqref{eq:projection}
+\[
+ [z^{-k}]f_B=\alpha^{2k}w\,\per(B).
+\]
+For $\xi=\exp(2\pi i/(2k+1))$ this coefficient equals
+$(2k+1)^{-1}\sum_{j=0}^{2k}\xi^{jk} f_B(\xi^j)$. For $B=I_k$ it equals $c=\alpha^{2k}w$. Division by the calibration coefficient recovers the integer.
+
+Use the real part of each Fourier coefficient. Each has error at most the maximum pointwise error $\varepsilon$. Write $P=\per(B)\le k!$. The error in the calibrated ratio is at most
+\[
+ \frac{(1+P)\varepsilon}{c-\varepsilon}.
+\]
+Since $w\ge1/\binom nk$ for the chosen $S$, the displayed accuracy makes this strictly less than $1/2$. Rounding then gives $P$ exactly. The precision assertion follows from $\binom nk\le n^k$ and $k!\le k^k$. All numbers specifying the Fourier calculation can also be evaluated with arbitrarily many guard bits. For example, halving the oracle error and taking the absolute error of the computed weights and summation below $\varepsilon/2$ preserves the same guarantee.
+\end{proof}
+
+\begin{theorem}[Finding the subset from the same detector event]\label{thm:selection}
+Suppose $k\le\lceil n/\min(d,b)\rceil$ and $\rho$ is any fixed $b$-producible state on $(\C^d)^{\otimes n}$. There is a deterministic procedure to recover the permanent of any given $k\times k$ zero--one matrix using $O(n^4)$ evaluations of the same collision event at lossless interferometers. It requires $O(n\log(2n))$ fractional bits of accuracy per evaluation. The input to the procedure is $n,k$ and the matrix. The internal density matrix and a list of suitable slots are both unnecessary.
+\end{theorem}
+\begin{proof}
+For $T\subseteq[n]$ of size $t\ge k$, let
+\[
+ W(T)=\sum_{S\subseteq T,\ |S|=k}k!p_S,\qquad
+ D(T)=W(T)/\binom tk.
+\]
+We first compute $W(T)$ by interpolation. Set $a=1/[2(t+1)]$ and use the active block $a(I_t+zJ_t)$ on $T$ and an identity on the spectators. For every $|z|\le1$ the active block has norm at most $1/2$. Write its probability as
+\[
+ P_T(z)=a^{2t}\sum_{u,v=0}^t c_{uv}z^u\bar z^v.
+\]
+The coefficient $c_{0k}$ equals $W(T)$. Indeed the unconjugated permutation must follow the identity. On the conjugated side choose the $k$ input columns in which a $J_t$ contributes; a permutation can move precisely within this selected set, with fixed points allowed. Summing its traces over that subgroup yields $k!p_S$.
+
+At a radius $r>0$ take the Fourier harmonic $-k$ on $2t+1$ equally spaced phases and divide by $a^{2t}r^k$. This gives $H(r^2)=\sum_{u=0}^{t-k}c_{u,u+k}(r^2)^u$. Put $h=t-k+1$. The finite-difference identity for polynomials of degree less than $h$ gives
+\[
+ W(T)=H(0)=\sum_{j=1}^{h}(-1)^{j-1}\binom hj H(j/h).
+\]
+Thus the sum is accessible at physical radii $\sqrt{j/h}$. If the probability values have error $\delta$, the error of $W(T)$ and hence of $D(T)$ is at most
+\[
+ a^{-2t}h^{k/2}(2^h-1)\delta.
+\]
+This bound includes cancellation in the extrapolation.
+
+By double counting, for $t>k$ the average of $D(T\setminus\{i\})$ over $i\in T$ equals $D(T)$. Start with all slots. Estimate every child mean to error at most $\eta$ and retain a child with maximal estimated mean. Each step loses at most $2\eta$ from the true mean. The proofs of Theorems~\ref{thm:dim} and \ref{thm:depth} give $D([n])\ge1/\binom nk$ at every promised $k$: the respective integer counts are positive, and $\binom{d+k-1}{k}/d\ge1$. With $\eta=1/(4n\binom nk)$ we end at $|S|=k$ with $w=k!p_S\ge1/(2\binom nk)$. The calibrated rounding procedure of Theorem~\ref{thm:physical}, using half its error allowance, recovers the permanent.
+
+There are $O(n^2)$ child means to evaluate and $O(n^2)$ probability queries per mean. For selection one may take $\delta\le \eta/[ (2n+2)^{2n}(n+1)^{n/2}2^{n+1}]$. The minimum of this tolerance and the final rounding tolerance still has $\log_2(1/\delta)=O(n\log(2n))$. Guard bits for arithmetic can be included by halving these tolerances. The phases, square roots of radii, and the block matrices have polynomial-time descriptions at the required precision. On the active block the two matrix square roots in the dilation can be evaluated to $q$ bits by $O(q+\log n)$ terms of the binomial series, since $\|C\|^2\le1/4$. The spectator dilation is exact. If interferometers are implemented approximately as unitaries, replacing $U$ by $V$ changes the probability by at most $2n\|U-V\|$: telescope the $n$ tensor factors and use the operator norm of the event projector. This adds $O(\log n)$ guard bits.
+\end{proof}
+
+\paragraph{An exact finite encoding of each query.}
+The oracle can take a matrix of Gaussian rationals that is exactly unitary. On the active block put $S_0=(I-C^*C)^{1/2}$ and $D=C(I+S_0)^{-1}$. By the preceding norm bound, $D$ can be approximated by a dyadic Gaussian matrix $\widetilde D$ to the required number of bits in polynomial time. Set
+\[
+ \widetilde K=\begin{pmatrix}0&-\widetilde D^*\\\widetilde D&0\end{pmatrix},
+ \qquad \widetilde U=(I+\widetilde K)(I-\widetilde K)^{-1}.
+\]
+This matrix is exactly unitary and Gaussian rational. Its entries have polynomial bit length by determinant bounds for rational matrix inversion. With exact $D$ the same formula gives $U_C$ on the active block, as is seen on each singular vector pair from $\tan(\theta/2)=\sin\theta/(1+\cos\theta)$. The Cayley map is $2$-Lipschitz on skew-Hermitian matrices in operator norm, by the identity $(I+K)(I-K)^{-1}=2(I-K)^{-1}-I$ and $\|(I-K)^{-1}\|\le1$. Attach the exact spectator swaps and apply the probability perturbation bound. This realizes the stated oracle reduction in an ordinary finite-bit input model.
+
+The zero--one permanent is \#{\rm P}-complete \cite{valiant}. In particular for any fixed $d$ one can use $n=dk$ photons and arbitrary states in that dimension, or use $n=bk$ for a fixed entanglement-depth bound $b$ in any dimension. A high-precision evaluation oracle under either promise suffices for the counting reduction. For fully separable states the choice $S=[n]$ is known in advance and $w\ge1$, so the two Fourier runs suffice. The oracle gives probabilities of a chosen event. Sampling to a fixed additive tolerance has a different precision requirement.

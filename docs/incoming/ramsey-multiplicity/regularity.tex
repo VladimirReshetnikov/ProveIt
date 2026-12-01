@@ -1,0 +1,89 @@
+\subsection{Uniformity at every vertex}
+
+Szegedy proved that the graph Sidorenko exponent can be computed using
+hosts that are transitive on both vertices and edges \cite{Szegedy}.
+The following type-class argument gives the form we need for uniform
+hypergraphs. It also explains why the covering construction can attain
+the exponent with the same local colour densities at every vertex.
+
+\begin{lemma}\label{lem:transitive-types}
+Let $F$ be an $r$-partite $r$-uniform hypergraph, $r\ge2$, with at least
+one edge. In the definition of $\sigma(F)$ one may restrict the finite
+hosts to those whose automorphism group acts transitively on vertices
+and on ordered edges.
+\end{lemma}
+
+\begin{proof}
+Delete isolated vertices of $F$, which leaves its densities unchanged,
+and put $v=|V(F)|$ and $e=|E(F)|$. If $v=re$, the edges form a matching,
+and $t(F,G)=p(G)^e$ in every host $G$. A single $r$-edge gives a transitive
+host in this case. Assume $v<re$. Since $\sigma(F)\ge e$, it suffices to
+consider $v/r<s<\sigma(F)$. Choose a finite host $G$ with $0<p<1$ and
+$t<p^s$, where $p=p(G)$ and $t=t(F,G)$.
+
+Let $n=|V(G)|$ and let $M=r!|E(G)|$ be the number of ordered edges.
+A uniformly random ordered edge has the same vertex marginal $\mu$ in
+each position. Put $h=-\sum_{x:\mu(x)>0}\mu(x)\log\mu(x)$ and
+$D=\log n-h\ge0$. For a positive multiple $a$ of $M$, form a host
+$G_a$ whose vertices are the words of length $a$ in which each letter
+$x$ appears exactly $a\mu(x)$ times. An ordered $r$-tuple of words is an
+ordered edge if its $a$ columns contain every ordered edge of $G$ exactly
+$a/M$ times. This rule is symmetric in the words, and the words of each
+edge are distinct. Permutations of the $a$ coordinates act transitively
+on the vertices and on the ordered edges.
+
+Write $N_a=|V(G_a)|$ and $M_a=r!|E(G_a)|$. Multinomial counting and
+Stirling's formula give
+\[
+ \log N_a=a h+O_G(\log(a+1)),\qquad
+ \log M_a=a\log M+O_G(\log(a+1)).
+\]
+Projecting to each coordinate maps a homomorphism into $G_a$ to an
+$a$-tuple of homomorphisms into $G$, from which the original
+homomorphism is recovered. Consequently
+\begin{align*}
+ \log p(G_a)&=a(\log p+rD)+O_G(\log(a+1)),\\
+ \log t(F,G_a)&\le a(\log t+vD)+O_{F,G}(\log(a+1)).
+\end{align*}
+The homomorphism density is positive because $F$ maps into any single
+edge. Subtraction gives
+\[
+ \log \frac{t(F,G_a)}{p(G_a)^s}
+ \le a\bigl[\log(t/p^s)+(v-rs)D\bigr]+O_{F,G,s}(\log(a+1)).
+\]
+The coefficient of $a$ is negative. Thus a transitive host witnesses
+the same strict violation for every sufficiently large multiple $a$.
+\end{proof}
+
+Use such a host in each independent coordinate of the colour
+construction. Simultaneously applying a host automorphism to every
+label in a coordinate preserves every edge test, hence also the
+conditional probability of selecting a given colour after the
+auxiliary random choices. The product of these actions is transitive
+on the space of vertex labels: for any two labels choose, in each
+coordinate, an automorphism taking the first entry to the second.
+This applies to a countable product equipped with product measure.
+It follows that the conditional probability of a colour-$i$ edge
+given the label at any one vertex is constant. Integration identifies
+that constant with the prescribed marginal $\lambda_i$. The same
+argument applies to the conditional probability of any fixed coloured
+pattern given the label of one specified vertex of the pattern.
+For equal weights, permutations of the colour coordinates also
+interchange the colours, so the colour kernels are isomorphic.
+
+There is a finite interpretation of these local statements. For fixed
+palette, pattern, and weights, sample $N$ independent vertex labels
+and use independent auxiliary random variables on distinct edges.
+Fix the label of a chosen vertex. Its normalized count of labelled,
+injective copies of a fixed rooted coloured pattern, with this vertex
+as root, has the same expectation as the unrooted pattern density.
+Changing one of the other $N-1$ vertex labels affects an
+$O(1/N)$ fraction of the embeddings. Changing the random choice for
+one edge through the root affects an $O(N^{-(r-1)})$ fraction.
+For an edge away from the root the bound is $O(N^{-r})$.
+The sum of squares of these bounded differences is $O(1/N)$, uniformly
+over the root label. The bounded-differences inequality and a union
+bound over the $N$ possible roots give simultaneous convergence in
+probability of all these normalized counts to their common expectation.
+Taking the rooted pattern to be a single edge gives local colour
+degrees $(\lambda_i+o(1))\binom{N-1}{r-1}$ at every vertex.

@@ -1,0 +1,83 @@
+{
+  "description": "Certified first derivatives for P(E)+epsilon Q(E) on the unit cubic torus",
+  "arithmetic": "Exact integer fixed-point intervals with outward rounding; no floats",
+  "bits": 768,
+  "ewald_infinity_norm_cutoff": 4,
+  "eta_product_cutoff": 14,
+  "erf_series_terms": 1200,
+  "exp_series_terms": 220,
+  "log_series_terms": 1000,
+  "normalization": "Q(E)=integral |grad u|^2, -Delta u=1_E-|E|, integral u=0",
+  "intervals": {
+    "pi": {
+      "lower": "3.141592653589793238462643383279502884197169399",
+      "upper": "3.141592653589793238462643383279502884197169400"
+    },
+    "robin_2": {
+      "lower": "-0.208577793243501383684214136137599756295954903",
+      "upper": "-0.208577793243501383684214136137599756295951167"
+    },
+    "robin_3": {
+      "lower": "-0.225784959440758033483266491736358448258817722",
+      "upper": "-0.225784959440758033483266491736358345874188733"
+    },
+    "volume_ball_cylinder": {
+      "lower": "0.155140377955051517948772512754543352306033056",
+      "upper": "0.155140377955051517948772512754543352306033057"
+    },
+    "volume_cylinder_slab": {
+      "lower": "0.318309886183790671537767526745028724068919291",
+      "upper": "0.318309886183790671537767526745028724068919292"
+    },
+    "Q_ball_at_first_transition": {
+      "lower": "0.001995670662596448804692587999395666905982496",
+      "upper": "0.001995670662596448804692587999395669370230715"
+    },
+    "Q_cylinder_at_first_transition": {
+      "lower": "0.001996195686070395722961522286841314539161041",
+      "upper": "0.001996195686070395722961522286841314539161132"
+    },
+    "Q_cylinder_at_second_transition": {
+      "lower": "0.003924236139974883003653834678750867936171124",
+      "upper": "0.003924236139974883003653834678750867936171504"
+    },
+    "Q_slab_at_second_transition": {
+      "lower": "0.003923674752551927355349011758309912988338325",
+      "upper": "0.003923674752551927355349011758309912988338326"
+    },
+    "Q_cylinder_minus_ball": {
+      "lower": "0.000000525023473946918268934287445645168930327",
+      "upper": "0.000000525023473946918268934287445647633178636"
+    },
+    "Q_cylinder_minus_slab": {
+      "lower": "0.000000561387422955648304822920440954947832799",
+      "upper": "0.000000561387422955648304822920440954947833178"
+    },
+    "ball_cylinder_volume_derivative": {
+      "lower": "0.000000350015649297945512622858297096779286884",
+      "upper": "0.000000350015649297945512622858297098422119091"
+    },
+    "cylinder_slab_volume_derivative": {
+      "lower": "-0.000000178695166706023966422152386919480611982",
+      "upper": "-0.000000178695166706023966422152386919480611860"
+    },
+    "cylinder_window_width_derivative": {
+      "lower": "-0.000000528710816003969479045010684017902731072",
+      "upper": "-0.000000528710816003969479045010684016259898745"
+    },
+    "robin_2_omitted_tail_bound": {
+      "lower": "0.000000000000000000000000000000000000000003735",
+      "upper": "0.000000000000000000000000000000000000000003736"
+    },
+    "robin_3_omitted_tail_bound": {
+      "lower": "0.000000000000000000000000000000000102384628988",
+      "upper": "0.000000000000000000000000000000000102384628989"
+    }
+  },
+  "assertions": {
+    "Q_cylinder_gt_ball_at_first_transition": true,
+    "Q_cylinder_gt_slab_at_second_transition": true,
+    "first_transition_moves_to_larger_volume": true,
+    "second_transition_moves_to_smaller_volume": true
+  }
+}

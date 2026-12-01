@@ -1,0 +1,219 @@
+\section{A uniform obstruction to bounded-support witnesses}
+\label{sec:support-obstruction}
+
+The existence of counterexamples in every positive characteristic does not
+permit the same bounded amount of group-algebra data to work in arbitrarily
+large characteristics.  This restriction is uniform over all groups.
+The finite-coincidence-pattern and Nullstellensatz method is classical.
+Ceccherini-Silberstein, Coornaert, and Phung explicitly encode
+bounded-support matrix counterexamples to direct finiteness by
+polynomial equations and apply characteristic transfer
+\cite[Theorem~2.3 and Lemma~3.1]{CeccheriniCoornaertPhung2025}; for a
+related varying-group application to zero divisors, see
+\cite[Proposition~8.3]{MghirbiDouglas2026}.  We spell out the scalar
+version and its effective content, without claiming the transfer
+method as new.  In particular, neither a decision
+procedure for group presentations nor a test for realizability of a
+coincidence pattern is needed.
+
+\begin{theorem}[Effective universal finite-characteristic obstruction]
+\label{thm:universal-support-obstruction}
+There is an algorithm which, on input positive integers $m,n$, returns a
+positive integer $D_{m,n}$ with the following property.  For every group
+$G$, every field $K$, and every $a,b\in K[G]$ satisfying
+\[
+ ab=1\ne ba,\qquad
+ |\operatorname{supp}(a)|\le m,\qquad
+ |\operatorname{supp}(b)|\le n,
+\]
+the characteristic of $K$ is a prime divisor of $D_{m,n}$.
+Thus, for any fixed support-size bounds, only finitely many positive
+characteristics admit a counterexample, even when the group and field
+are allowed to vary.
+\end{theorem}
+
+\begin{proof}
+Write formally
+\[
+ a=\sum_{i=1}^{m}x_i g_i,
+ \qquad b=\sum_{j=1}^{n}y_j h_j.
+\]
+Zero coefficients and repeated group elements are allowed in this formal
+description, so it also covers smaller supports.  Consider the finite set
+of $2mn+1$ labels
+\[
+ \mathcal L=\{0\}\cup
+ \{U_{ij}:1\le i\le m,\ 1\le j\le n\}\cup
+ \{V_{ij}:1\le i\le m,\ 1\le j\le n\}.
+\]
+The labels represent $1_G$, $g_i h_j$, and $h_j g_i$, respectively.
+Their equality relations in any actual group give a partition $\Pi$ of
+$\mathcal L$.  Let $C_0$ be the block containing $0$.
+
+For every block $C\in\Pi$, introduce the integer polynomials
+\[
+ f_C=\sum_{U_{ij}\in C}x_i y_j-\mathbf 1_{C=C_0},
+ \qquad
+ d_C=\sum_{V_{ij}\in C}x_i y_j-\mathbf 1_{C=C_0}.
+\]
+For a partition actually realized by group elements, the equations
+$f_C=0$ for all $C$ say exactly that $ab=1$; the coefficients of $ba-1$
+are the $d_C$.
+
+For each partition $\Pi$ and each of its blocks $E$, form the ideal
+\[
+ I_{\Pi,E}=
+ (\{f_C:C\in\Pi\},\,1-zd_E)
+ \ \subseteq\ \mathbb Q[x_1,\ldots,x_m,y_1,\ldots,y_n,z].
+\]
+The extra equation permits a solution exactly when $d_E\ne0$.
+There are finitely many pairs $(\Pi,E)$, and their lists of generators
+are effectively computable.
+
+Suppose that $\Pi$ is realized by elements of a group $G$.
+If $I_{\Pi,E}$ had a complex zero, its values $x_i,y_j$ would give
+elements of $\mathbb C[G]$ with $ab=1\ne ba$.
+This contradicts characteristic-zero direct finiteness.
+The weak Nullstellensatz therefore implies that $I_{\Pi,E}$ is the unit
+ideal.  Here one may apply the theorem over an algebraic closure of
+$\mathbb Q$; alternatively, membership of $1$ descends from $\mathbb C$
+to $\mathbb Q$ by solving the finite linear system for the coefficients
+of a polynomial identity.
+
+Now compute a rational Gr\"obner basis, with ideal-membership certificates,
+for every $I_{\Pi,E}$.  This computation terminates whether or not $\Pi$
+can be realized in a group.  Whenever the computed ideal is the unit
+ideal, clear denominators in a certificate for $1$ to obtain
+\[
+ N_{\Pi,E}
+   =\sum_{C\in\Pi}P_C f_C+Q(1-zd_E),
+ \qquad
+ 0<N_{\Pi,E}\in\mathbb Z,
+ \quad P_C,Q\in\mathbb Z[\boldsymbol{x},\boldsymbol{y},z].
+\]
+Ignore the pairs for which the ideal is proper, and define $D_{m,n}$ as
+the product of all the positive integers $N_{\Pi,E}$ retained in this
+way.  The empty product, if it occurs, is $1$.
+This is a terminating algorithm using only $m,n$.
+
+Finally, let $a,b$ be an actual counterexample in characteristic $p$.
+Use its actual partition $\Pi$ and choose $E$ for which the coefficient
+$d_E$ of $ba-1$ is nonzero.  The preceding argument ensures that this
+pair was retained.  Substitute its coefficients, together with
+$z=d_E^{-1}$, into the displayed integer identity in $K$.
+The result is $N_{\Pi,E}=0$ in $K$, so $p$ divides $N_{\Pi,E}$ and hence
+$D_{m,n}$.  Characteristic zero is excluded by the same direct-finiteness
+theorem.  Notice that unrealizable partitions cause no difficulty:
+they can add extraneous prime divisors to $D_{m,n}$, but an actual
+partition can never be discarded.
+\end{proof}
+
+\begin{corollary}[Support must escape to infinity]
+\label{cor:support-divergence}
+For every integer $M\ge2$, there is a computable finite set of primes
+$\mathcal P_M$ such that, for every prime $p\notin\mathcal P_M$, every
+group $G$, every field $K$ of characteristic $p$, and every pair
+$a,b\in K[G]$ with $ab=1\ne ba$, one has
+\[
+ |\operatorname{supp}(a)|+|\operatorname{supp}(b)|>M.
+\]
+\end{corollary}
+\begin{proof}
+Take $\mathcal P_M$ to be the union of the prime divisors of $D_{m,n}$
+over the finitely many positive pairs with $m+n\le M$.
+Integer factorization is a terminating algorithm; no complexity estimate
+is needed here.
+\end{proof}
+
+\subsection{Exact finite-prime calculations for specified supports}
+
+\begin{proposition}[Fixed supports]
+\label{prop:fixed-support-primes}
+Let $G$ be a group with decidable word problem relative to specified
+generators, and let $A,B\subset G$ be two finite sets given by words.
+For a field $K$, write $K[A]$ and $K[B]$ for the linear spans of these
+sets inside $K[G]$.
+The following sets of primes are finite and computable:
+\begin{align*}
+ \mathcal E_{\mathrm{prime}}(A,B)
+   &=\{p:\ \exists a\in\mathbb F_p[A],\ b\in\mathbb F_p[B],
+       \ ab=1\ne ba\},\\
+ \mathcal E_{\mathrm{extension}}(A,B)
+   &=\{p:\ \exists K\text{ of characteristic }p,\
+       \exists a\in K[A],\ b\in K[B],
+       \ ab=1\ne ba\}.
+\end{align*}
+In the second definition, ``a field'' may equivalently be replaced by
+``a finite extension of $\mathbb F_p$''.
+\end{proposition}
+\begin{proof}
+The assertion is immediate for empty supports, so suppose $A$ and $B$
+are nonempty.  Use the word problem to compute the exact partition of
+$\{1\}\cup AB\cup BA$ with its labeled products, and hence the
+polynomials in the preceding proof.  For each candidate reverse block
+$E$, its rational ideal is the unit ideal; clear denominators in its
+computed certificate.  Only primes dividing the product of these
+integers need be examined.
+
+For each such prime $p$, enumerate all the finitely many choices of the
+coefficients of $a$ and $b$ in $\mathbb F_p$.  Their two products are
+computable using the product partition.  This decides membership in
+$\mathcal E_{\mathrm{prime}}(A,B)$.
+
+For $\mathcal E_{\mathrm{extension}}(A,B)$, compute the Gr\"obner basis
+of each $I_{\Pi,E}$ over $\mathbb F_p$.  There is a solution over an
+extension field if and only if at least one of these ideals is proper,
+by the weak Nullstellensatz over $\overline{\mathbb F}_p$.
+Every solution in $\overline{\mathbb F}_p$ uses only finitely many
+coordinates, so all its coordinates lie in one finite extension.
+\end{proof}
+
+\subsection{Computable but diverging locality in the single simple group}
+
+\begin{corollary}[An effective locality function]
+\label{cor:effective-locality}
+Let $S$ be the simple group of type $F_\infty$ constructed above, whose
+group algebra over $\mathbb F_p$ fails direct finiteness for every prime
+$p$.  Fix a finite generating set $X$ of $S$, and let $B_X(R)$ be its
+word-metric ball of radius $R$.  Define
+\[
+ r_X(p)=\min\{R\ge0:\ \exists a,b\in\mathbb F_p[S],\quad
+ ab=1\ne ba,\quad
+ \operatorname{supp}(a)\cup\operatorname{supp}(b)\subseteq B_X(R)\}.
+\]
+Then $r_X$ is a total computable function on the primes, and
+\[
+ r_X(p)\longrightarrow\infty
+ \qquad\text{as }p\longrightarrow\infty\text{ through primes}.
+\]
+For every specified radius $R$, one can compute the exact finite set of
+primes satisfying $r_X(p)\le R$.
+\end{corollary}
+\begin{proof}
+Type $F_\infty$ implies finite presentation, so
+Corollary~\ref{cor:noquotients} gives a word solver for $S$.
+Enumerate the finitely many words of length at most $R$, and use this
+solver to identify those representing the same element.  This computes
+$B_X(R)$ and its product table with every other finite set needed below.
+
+Given $p$, try $R=0,1,2,\ldots$ in order.  For each $R$, enumerate all
+coefficient pairs on the finite ball in $\mathbb F_p$ and test
+$ab=1\ne ba$ using the word solver.  The assumed positive-characteristic
+failure guarantees that this search eventually succeeds, and the first
+successful $R$ is exactly $r_X(p)$.
+
+For a fixed $R$, any such pair has each support of size at most
+$|B_X(R)|$.  Theorem~\ref{thm:universal-support-obstruction} therefore
+allows only finitely many primes, proving the limit.
+Alternatively, Proposition~\ref{prop:fixed-support-primes} computes the
+exact finite set in question by taking $A=B=B_X(R)$.
+\end{proof}
+
+For the linear cellular automata associated to $ab=1\ne ba$, the two
+supports are precisely the finite memory sets of the encoder and its
+local left inverse, under the stated convolution convention.
+The preceding result constrains their \emph{combined} locality: a bound
+on the radius of both maps can hold in only finitely many prime
+characteristics.  It does not assert that either factor separately must
+have large support, and it does not concern arbitrary nonlinear maps on
+alphabets of composite size.

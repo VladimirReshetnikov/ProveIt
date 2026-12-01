@@ -1,0 +1,80 @@
+\section{The main result and its meaning}
+\label{sec:main}
+
+For a field $k$ and a group $G$, $k[G]$ is the algebra of finite formal sums $\sum_{g\in G}c_g g$, with multiplication induced by the group law. A unital ring $R$ is \emph{directly finite} if
+\[
+ ab=1\quad\Longrightarrow\quad ba=1\qquad(a,b\in R).
+\]
+It is \emph{stably finite} if every $\Mat_n(R)$ is directly finite. A group is \emph{simple} if its only normal subgroups are the identity subgroup and the whole group. A group of type $\Finf$ has a classifying CW complex with finitely many cells in each dimension. In particular, it is finitely presented; there is no requirement that the classifying complex have finite dimension.
+
+\begin{theorem}[One group, all characteristics and all finite alphabets]
+\label{thm:main}
+There exists an infinite simple group $S$ of type $\Finf$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every word-hyperbolic group embeds in $S$.
+\item For every field $k$, the following three conditions are equivalent:
+\begin{equation}\label{eq:dichotomy}
+ k[S]\text{ is directly finite};\qquad
+ k[S]\text{ is stably finite};\qquad
+ \Char k=0.
+\end{equation}
+\item For every finite set $A$ with $|A|\ge2$, there are cellular automata
+\[
+ L_A,R_A:A^S\longrightarrow A^S
+ \quad\text{with}\quad
+ L_A R_A=\id,\qquad R_A L_A\ne\id.
+\]
+Consequently $R_A$ is injective and nonsurjective. Its image is a proper subshift of finite type, it is conjugate to the full shift $A^S$, and the cellular automaton $R_A L_A$ is a retraction onto it.
+\end{enumerate}
+All the quantifiers refer to the \emph{same} group $S$.
+\end{theorem}
+
+Here a cellular automaton is a rule with a finite memory set, applied in the same way at every group element. Thus part (iii) describes a lossless local encoding whose image excludes some configurations and whose inverse on the image is also local. It is impossible on a finite configuration space by elementary counting. This statement concerns the infinite configuration space indexed by $S$.
+
+The conjunction in \eqref{eq:dichotomy} is sharper than producing separate groups for separate primes. It locates every positive-characteristic obstruction inside one finitely presented simple group while retaining the classical characteristic-zero theorem. The original counterexample mechanisms and the simple-overgroup theorem remain substantive external inputs; we do not relabel them as results proved here.
+
+\subsection{A quantitative constraint on every possible counterexample}
+
+The second principal conclusion is independent of the recent source assumptions. For \emph{any} group $G$, any field $k$ of characteristic $p$, and any $a,b\in k[G]$ with $ab=1\ne ba$, let $s=|\supp(a)|+|\supp(b)|$. Theorem~\ref{thm:quantitative-support} proves
+\begin{equation}\label{eq:main-quantitative}
+ \log p\le32(s+2)(s+3)(s+10)2^s\log(s+3).
+\end{equation}
+All logarithms are natural. Thus the joint support of such a pair must grow at least as $(\log\log p)/\log2$, up to lower-order logarithmic terms. The two conclusions fit together: the same structurally restricted group supports witnesses for every prime, while a universal theorem forces their algebraic and local-rule complexity to increase with the prime.
+
+The numerical estimate comes from a degree-two polynomial encoding and the arithmetic Nullstellensatz \cite{KrickPardoSombra2001}. Qualitative finite-characteristic transfer and the encoding of bounded-support inverse pairs already appear in earlier work \cite{CeccheriniCoornaertPhung2025}; Section~\ref{sec:audit} distinguishes that background from the explicit estimate proved here.
+
+\subsection{Inputs and the exact dependence on the repositories}
+\label{sec:inputs}
+
+\begin{inputtheorem}[OpenAI simple-overgroup theorem]\label{input:embedding}
+Every finitely generated group with decidable word problem embeds in a nontrivial simple group of type $\Finf$.
+\end{inputtheorem}
+This is Theorem~1.1, labelled \texttt{thm:main}, of the manuscript \emph{Simple $F_\infty$ overgroups of groups with decidable word problem} in family 250 of \texttt{openai/math} \cite{OpenAISimpleFInfinity}. We use the version pinned at commit
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+The hypothesis does not require that the input group be finitely presented, and it places no time bound on its word-problem algorithm. These two points matter in Section~\ref{sec:sparse-embedding}.
+
+\begin{inputtheorem}[All-prime hyperbolic counterexamples]\label{input:allprime}
+For every prime $p$, there is a word-hyperbolic group $G_p$ and elements $a_p,b_p\in\F_p[G_p]$ such that
+\begin{equation}\label{eq:inputdefect}
+ a_pb_p=1,\qquad b_pa_p\ne1.
+\end{equation}
+\end{inputtheorem}
+We use Jaikin-Zapirain's Theorem~1.1 \cite{Jaikin2026}. It is a later primary-source extension of the OpenAI characteristic-two construction \cite{OpenAICharacteristicTwo}. Mghirbi and Douglas independently supply a stronger version with torsion-free hyperbolic groups and finite two-dimensional classifying spaces \cite{MghirbiDouglas2026}. The latter strengthening is not needed here.
+
+\textbf{Scope of the all-prime input.} The OpenAI odd-characteristic manuscript itself treats one specified odd prime, not all odd primes. Accordingly, the all-prime assertion above is explicitly credited to the later paper; it is not attributed to a stronger statement than the repository contains. The two other repositories in the request were examined for possible extensions, but their theorems are not dependencies of the selected result.
+
+We also use classical effective recognition of word-hyperbolic presentations, with an associated word-problem solver \cite{EpsteinHolt2001,KapovichWeidmann2005}, and classical stable finiteness of characteristic-zero group algebras \cite{Montgomery1969}. The countable-to-two-generator step is known from effective embedding theory \cite{Darbinyan2015}; we give the needed construction rather than leave it as a black box.
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm and 7mm,box/.style={draw=blue!45!black,rounded corners,align=center,font=\small,text width=40mm,minimum height=12mm},arr/.style={-{Latex[length=2mm]},semithick}]
+\node[box] (enum) {Effective enumeration\\of hyperbolic groups};
+\node[box,right=of enum] (free) {Computable countable\\free product $H$};
+\node[box,below=of free] (two) {Two-generator $L$\\with decidable word problem};
+\node[box,left=of two] (simple) {One simple $\Finf$ group $S$\\containing every hyperbolic group};
+\node[box,below=of simple] (defect) {All-prime defects\\inside $\F_p[S]$};
+\node[box,right=of defect] (ca) {Characteristic dichotomy\\and local shift embeddings};
+\draw[arr] (enum)--(free);\draw[arr] (free)--(two);\draw[arr] (two)--(simple);
+\draw[arr] (simple)--(defect);\draw[arr] (defect)--(ca);
+\end{tikzpicture}
+\end{center}
+The all-prime input enters only after $S$ has been constructed. This order avoids an unproved uniformity assumption about the individual choices of $G_p$.

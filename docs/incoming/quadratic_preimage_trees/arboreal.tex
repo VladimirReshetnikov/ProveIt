@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.04in,top=.92in,bottom=.94in]{geometry}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,tikz,hyperref}
+\newcommand{\repoThm}{\texttt{LiteratureERH.}\allowbreak\texttt{totallyReal\_}\allowbreak\texttt{poleRemovedZeta}}
+\definecolor{ink}{RGB}{29,65,91}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+ pdftitle={How often does a prime see a prescribed quadratic preimage tree?}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Quadratic preimage trees}\fancyhead[R]{\small Arithmetic dynamics}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}\newcommand{\Pp}{\mathbb P}\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{d_{\mathrm{TV}}}\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Fix}{\operatorname{Fix}}\newcommand{\rd}{\operatorname{rd}}
+\newcommand{\Li}{\operatorname{Li}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Tree}{\mathcal T}\newcommand{\BigTree}{\mathbb T}
+\newcommand{\orb}{\mathcal P}\newcommand{\size}{\mathrm{sp}}
+\newcommand{\given}{\,\middle|\,}
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[1]
+\title{\bfseries How often does a prime see a prescribed\\ quadratic preimage tree?}
+\author{Research note}\date{November 30, 2026}
+
+\begin{document}
+\maketitle\thispagestyle{plain}
+\begin{abstract}
+For $f(x)=x^2-3$, consider the entire tree of backward paths from $0$ modulo a uniformly chosen prime $p\le X$. Assuming the totally real Dedekind-zeta theorem of AxiomMath, we prove that the law of this tree approaches a critical binary Galton--Watson law at total variation distance $\asymp(\log X)^{-1/2}$. The lower bound applies to every law supported on at most $\pi(X)$ shapes. Only $O(X/(\log X)^{3/2})$ primes up to $X$ divide a nonzero orbit term from \emph{any} integer seed $|a|\le X\exp(-\sqrt{\log X})$. In particular each fixed orbit has a convergent sum of prime reciprocals. Every full binary tree with $m$ branch vertices occurs as the complete backward tree at a prime at most $(16+\varepsilon)^m$ for all sufficiently large $m$. The proof detects simultaneous termination at the leaves by quadratic characters in small, totally real extensions.
+\end{abstract}
+
+\section{The arithmetic assertions}
+One concrete instance is the sequence
+\[
+ 0,\;-3,\;6,\;33,\;1086,\;\ldots,\qquad a_{j+1}=a_j^2-3.
+\]
+A prime divides a nonzero term of this sequence precisely when $0$ returns to itself after a positive number of steps modulo that prime. The next assertion also applies to every other integer initial value. Throughout, $f^{\circ 0}$ is the identity, $\pi(X)$ counts the rational primes up to $X$, and $\log$ is natural.
+
+\begin{theorem}[Orbit-prime sparsity]\label{thm:primes}
+Assume the totally real zeta input specified below. Put $f(x)=x^2-3$ and fix $a\in\Z$. Let $\orb_a$ consist of primes dividing at least one nonzero $f^{\circ j}(a)$, $j\ge0$. Then, for $X,Y\ge3$,
+\[
+ \#\{p\le X:p\in\orb_a\}\ll_a \frac{X}{(\log X)^{3/2}},
+ \qquad
+ \sum_{\substack{p>Y\\p\in\orb_a}}\frac1p\ll_a\frac1{\sqrt{\log Y}} .
+\]
+The positive integers coprime to every nonzero orbit term have natural density
+$\prod_{p\in\orb_a}(1-1/p)>0$.
+\end{theorem}
+
+Our main estimate concerns the object that detects such primes. For $f=f_c=x^2-c$, an integer $c\ge3$, let $\Tree_p$ be the rooted tree whose level $n$ consists of the paths
+\[
+ (0,x_1,\ldots,x_n),\qquad f(x_i)=x_{i-1}\quad(1\le i\le n),\qquad x_i\in\F_p .
+\]
+The parent is obtained by erasing the last entry. We forget the residue labels and any ordering of children. This definition counts successive visits to a residue at different depths, so a periodic root gives an infinite tree. Write $\nu_X$ for the law of $\Tree_p$ at a uniformly chosen prime $p\le X$. Write $\mu$ for the law of the unordered tree obtained by starting at one root and, independently at each vertex, giving it zero or two children with probability $1/2$ each. For laws $\nu,\eta$, use $\TV(\nu,\eta)=\sup_A|\nu(A)-\eta(A)|$. Finite-level observations generate the measurable sets of rooted trees.
+
+\begin{theorem}[Sharp law for complete trees]\label{thm:main}
+Assume the totally real zeta input. For $c=3$,
+\[
+ \TV(\nu_X,\mu)\asymp (\log X)^{-1/2}.
+\]
+More generally let $G_c$ be the Galois image acting on the infinite binary tree of algebraic preimages of $0$, and suppose it has finite index in $\Aut(\BigTree)$. Let $\mu_{G_c}$ be the law of the subtree fixed vertex by vertex by a Haar-random element of $G_c$. Then
+\[
+ \TV(\nu_X,\mu_{G_c})\asymp_c (\log X)^{-1/2}.
+\]
+Both conclusions concern the entire tree, with no cutoff in its height. The upper estimate for orbit primes in Theorem~\ref{thm:primes}, including its two consequences, holds for every such $c$, with constants also depending on $c$.
+\end{theorem}
+
+Li proves full image at every level for the two infinite families
+\[
+ c=(8k+2)(8k+3)\quad\text{or}\quad c=(4k+1)(4k+2)+1,\qquad k=0,1,\ldots .
+\]
+In particular both $c=3$ and $c=6$ have $G_c=\Aut(\BigTree)$ \cite{li}. Surjectivity on the inverse limit follows by compactness. Stoll's criterion \cite[Cor.~6.3]{stoll} also gives full image for $c\equiv0\pmod4$ with $c$ nonsquare, and for $c\equiv1\pmod4$ with $c,c-1$ both nonsquares. These two classes with the stated exclusions form a set of positive integer parameters of natural density $1/2$, since the excluded squares and shifted squares contribute $O(\sqrt y)$ up to $y$. All estimates permit constants depending on $c$.
+
+\paragraph{Analytic input and provenance.}
+We use AxiomMath's theorem on totally real Dedekind zeta functions \cite{axiom}. Its declaration in \texttt{main.lean} is \repoThm{}. It excludes zeros of the pole-removed Dedekind zeta function in $\Re s>1/2$ for every totally real number field. The functional equation gives GRH for the nontrivial zeros of each such zeta function. The repository records three external inputs, the averaged Colmez theorem, the Dasgupta--Kakde Brumer--Stark theorem and the Dasgupta--Kakde--Silliman--Wang dyadic theorem. We use the repository conclusion as stipulated. The arguments below are mathematical proofs in this note. The supplied software checks finite identities and examples.
+
+\paragraph{Relation to prior work.}
+Jones proved density zero for prime divisors of broad families of quadratic orbits, including the example above \cite{jones}. Fixed-depth Frobenius actions and branching processes have long been used for this purpose \cite{odoni,jones}. Ordinary Chebotarev, followed by almost sure extinction, even gives qualitative total variation convergence in our setting: first retain a finite set of finite shapes of model mass close to one, then pass to the limit on that set. It supplies no uniform error by that argument alone. Faber and Granville discuss the much stronger possible scale $X^{1/2+o(1)}$ for suitable quadratic orbits and prove a power bound for the special Fermat sequence \cite[\S10]{fg}. Our prime bound leaves that scale open. The contributions developed here are the growing-shape estimate, the optimal order of total variation, and their arithmetic consequences. These statements were not located in the sources examined. Historical priority remains open to further comparison.
+
+\section{The number fields attached to a small tree}
+A \emph{full} finite tree has zero or two children at every vertex. A \emph{plane} shape distinguishes a first and a second child. If $T$ is full with $m$ internal vertices (splits), it has $\ell=m+1$ leaves. We work inside the algebraic preimage tree $\BigTree$ in characteristic zero. Embeddings preserve the root and the parent relation and distinguish the two slots of the domain. The target has no imposed order. There are precisely $2^m$ such embeddings of any given plane $T$: the images of its children can be chosen in either order at each split.
+
+Write $b_j=f^{\circ j}(0)$. For $c\ge3$, $b_1=-c$, and the orbit grows to infinity from $b_2=c(c-1)$ onwards, so $b_j\ne0$ for $j\ge1$. All levels in characteristic zero have distinct roots by the derivative chain rule. Put
+\[
+ r=\frac{1+\sqrt{1+4c}}{2}.
+\]
+Since $c>r$, the two children of every real $\alpha\in[-r,r]$ are real, distinct, and have modulus at most $\sqrt{c+r}=r$. Every conjugate of every algebraic vertex belongs to this interval. The vertices are algebraic integers since $f$ is monic.
+
+\begin{lemma}[Degrees, discriminants and bad primes]\label{lem:fields}
+Take one embedding of $T$ and let $K$ be the field generated by its vertex images. If $d=[K:\Q]$, then $d\le2^m$ and $\log\rd K\ll_c m$, where $\rd K=|D_K|^{1/d}$. For any subset $S$ of the leaves, put
+\[
+ u_S=\prod_{v\in S}(c+\alpha_v),\qquad E_S=K[t]/(t^2-u_S),
+\]
+where $\alpha_v$ is the image of $v$. The two-dimensional $K$-algebra $E_S$ is either a totally real field or $K\times K$. Each field factor has logarithmic root discriminant $O_c(m+1)$. All depth-$H$ preimages reduce separably, with unramified splitting field at $p$, outside a set of $O_c(2^H)$ rational primes.
+\end{lemma}
+\begin{proof}
+Adjoin one child at a time in parent-before-child order, one adjunction for each split. Its sibling is its negative. A nontrivial adjunction by $\sqrt{c+\alpha}$ has relative discriminant dividing $(4(c+\alpha))$, by the discriminant of the order with basis $1,\sqrt{c+\alpha}$. The tower discriminant formula bounds the increase in log root discriminant by $\tfrac12\log(4(c+r))$ at each step. This proves the first estimate even if some steps have degree one. Each $u_S$ is totally positive and every conjugate is at most $(c+r)^{|S|}$. The same discriminant calculation adds at most $\tfrac12(\log4+|S|\log(c+r))$ for the last extension. The product algebra occurs when $u_S$ is a square, including $S=\varnothing$.
+
+Exclude the primes dividing $2\prod_{j=1}^H b_j$. If a root $z$ of $f^{\circ i}$ for $1\le i\le H$ were multiple modulo any other prime, $(f^{\circ i})'(z)=2^i\prod_{k=0}^{i-1} f^{\circ k}(z)$ would vanish. Then some $f^{\circ k}(z)=0$ and $b_{i-k}=0\bmod p$, a contradiction. A monic polynomial with separable reduction has unramified splitting field locally, by lifting its roots over the unramified extension splitting its reduction. Frobenius acts on these roots as on their reductions. Finally $\log(1+|b_j|)\ll_c 2^j$ by the quadratic recurrence, so the log of the excluded product and its number of distinct prime factors are $O_c(2^H)$.
+\end{proof}
+
+\section{Detecting when all the leaves terminate}
+The following estimate is the part of the proof that controls the size of the configurations as $X$ increases. To attach a weight to a plane tree $T$ and an unordered tree $U$, order the children of $U$ uniformly and independently at each binary vertex. Define $w_T(U)$ to be the probability that the resulting whole tree is isomorphic to $T$ as a plane rooted tree. In particular this weight is zero for infinite trees. Summing $w_T(U)$ over the plane representatives of one unordered shape $V$ gives $\mathbf1_{U\simeq V}$.
+
+\begin{proposition}[One uniform estimate per plane shape]\label{prop:one}
+Assume the totally real zeta input. For any integer $c\ge3$, any full finite plane tree $T$ with $m$ splits, and $X\ge3$,
+\begin{equation}
+ \left|\sum_{p\le X} w_T(\Tree_p)
+   -\pi(X)\,\E_{\mu_{G_c}}w_T\right|
+ \ll_c (m+1)\sqrt X\log^2(2X)+2^m .
+ \label{eq:one}
+\end{equation}
+The constant is independent of the shape and $m$. This estimate holds for arbitrary arboreal image $G_c$.
+\end{proposition}
+
+\begin{proof}
+Let $\Omega_T$ be the set of $2^m$ embeddings. Work at any finite height at least $m+1$, so that every leaf and its two children are visible. Write $G$ for the Galois image there. For an embedding $i$ fixed pointwise by $g\in G$ and a leaf $v$, let $\sigma_v(i,g)=1$ if $g$ fixes both children, and $-1$ if it exchanges them. For $U=\Fix(g)$ the exact identity is
+\begin{equation}
+ w_T(U)=2^{-m-\ell}\sum_{S\subseteq L(T)}(-1)^{|S|}
+   \sum_{\substack{i\in\Omega_T\\gi=i}}\prod_{v\in S}\sigma_v(i,g).
+ \label{eq:fourier}
+\end{equation}
+Here $U$ means the whole fixed tree or its truncation for testing exact shapes of height $\le m$ using the next level. Indeed $\prod_v(1-\sigma_v)/2$ tests that every leaf has no fixed child. For an embedding that passes the test, the chance of matching its child order is $2^{-m}$. Compatible order assignments count every successful ordering once. At good primes of Lemma~\ref{lem:fields} the identical formula gives $w_T(\Tree_p)$ with $g$ a Frobenius element: the test already establishes termination of every branch.
+
+For clarity, translate the inner sum into ordinary prime-ideal counts. Choose one representative $i$ from each $G$-orbit on $\Omega_T$. Its point stabilizer fixes precisely its coordinate field $K_i$. Equivalently, the conjugates of this embedding are indexed by the $\Q$-embeddings of $K_i$. Hence
+\[
+ \sum_i [K_i:\Q]=2^m .
+\]
+For this representative form $E_{i,S}$ as in Lemma~\ref{lem:fields}. Above an embedding fixed by $g$, the two lifts to this algebra correspond to the two square roots of $u_S$. A choice of one child above each selected leaf gives one such root by taking their product. Its sign under $g$ is $\prod_{v\in S}\sigma_v$. There are two fixed lifts for sign $+1$ and none for sign $-1$. This remains true for $S=\varnothing$, where the algebra is split. Consequently the inner character sum in \eqref{eq:fourier} is exactly
+\begin{equation}
+ \sum_i\bigl(\#\Fix_g\operatorname{Hom}_{\Q}(E_{i,S},\overline\Q)
+            -\#\Fix_g\operatorname{Hom}_{\Q}(K_i,\overline\Q)\bigr).
+ \label{eq:perm}
+\end{equation}
+The symbol $\operatorname{Hom}$ denotes unital algebra embeddings on a field and unital algebra maps on a product. A map from a product chooses one factor.
+
+For a totally real field $D$ of degree $d_D$, let $P_1(D;X)$ count prime ideals of residue degree one over rational primes $p\le X$. The prime ideal theorem of Greni\'e--Molteni under the stipulated zeta input \cite{gm} gives the loose, uniform form
+\begin{equation}
+ |P_1(D;X)-\pi(X)|
+ \ll \sqrt X\,(\log |D_D|+d_D)\log^2(2X),
+ \label{eq:pit}
+\end{equation}
+Here $D_D$ is the field discriminant. Their weighted estimate is
+\[
+ |\psi_D(X)-X|\ll \sqrt X\big[\log|D_D|\log(2X)+d_D\log^2(2X)\big].
+\]
+Removing powers and ideals of degree $\ge2$ costs $O(d_D\sqrt X\log^2(2X))$ in the weighted sum: group the terms over $p\le\sqrt X$, using $\sum_{\mathfrak p\mid p} f_{\mathfrak p}\le d_D$ and at most $\log X/\log p$ powers per ideal. Partial summation, also applied to $\Q$, proves \eqref{eq:pit} with an absolute constant.
+
+Outside the bad primes of depth $m+1$, a fixed embedding contributes one degree-one prime in its field factor. The uniform average over $g$ of that fixed-embedding count is one per field factor by the orbit-counting lemma. Thus \eqref{eq:pit} centers each count at its exact group mean times $\pi(X)$. Removing the bad primes costs $O_c(d_D2^m)$ in the count for a field, since each rational prime contributes at most $d_D$. For each $S$, the sum of the degrees of all field factors on the two sides of the difference in \eqref{eq:perm} is $3\cdot2^m$. Apply Lemma~\ref{lem:fields} to their root discriminants. The absolute error for \eqref{eq:perm} summed over good primes is bounded by
+\[
+ O_c\!\left(2^m\big[(m+1)\sqrt X\log^2(2X)+2^m\big]\right)
+\]
+when centered by $\pi(X)$ times its group mean. In \eqref{eq:fourier} the sum over the $2^\ell$ subsets has coefficient $2^{-m-\ell}$ in absolute value. The factors $2^m$ and $2^\ell$ therefore both cancel. Reinserting the bad primes on the left costs $O_c(2^m)$ because $0\le w_T\le1$. This proves \eqref{eq:one}.
+\end{proof}
+
+For example, when $T$ is just the root, the test is $(1-\sigma)/2$ and, for $c=3$, this counts the primes at which $3$ is a quadratic nonresidue. At arbitrary $m$ each subset of the leaves still requires just one extra square root over the embedding field. This accounts for the shape-uniform error in \eqref{eq:one}. In comparison, the order of the full Galois group at depth $h$ is $2^{2^h-1}$ in the full-image case.
+
+\section{The sharp total variation rate}
+For the full binary automorphism group $\mathcal A=\Aut(\BigTree)$, a Haar element makes independent fair local swaps in a fixed system of binary coordinates. Indeed its restrictions are uniform on the finite automorphism groups, where specifying a local swap at each nonterminal vertex parametrizes every element exactly once. A fixed vertex has both children fixed or neither fixed according to its swap. Its fixed tree thus has law $\mu$. With random child orders, any prescribed finite plane shape $T$ of $m$ splits has probability
+\begin{equation}
+ \E_\mu w_T=2^{-(2m+1)}. \label{eq:planeprob}
+\end{equation}
+This is the product of the offspring probabilities at all $2m+1$ vertices. Writing $M$ for the total number of splits, the Catalan formula gives
+\begin{equation}
+ \Pp_\mu(M=m)=\frac{1}{2^{2m+1}(m+1)}\binom{2m}{m},
+ \qquad \Pp_\mu(M\ge b)\sim \frac{1}{\sqrt{\pi b}}. \label{eq:cat}
+\end{equation}
+Indeed the number $C_m$ of plane shapes satisfies $C_0=1$ and $C_{m+1}=\sum_{i=0}^m C_iC_{m-i}$ by splitting at the root. The generating function $C=1+zC^2$ gives $C_m=\binom{2m}{m}/(m+1)$ and $\sum_m C_m2^{-(2m+1)}=1$. Stirling's formula gives the tail. An unordered shape $V$ with $m$ splits has $2^m/|\Aut(V)|$ plane representatives, by ordering all sibling pairs and quotienting by rooted automorphisms. Its mass is therefore $2^{-(m+1)}/|\Aut(V)|$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, upper bound]
+Set $G=G_c$, $I=[\mathcal A:G]$ and $B=\lfloor(\log X)/10\rfloor$. Haar probability on $G$ is at most $I$ times Haar probability on $\mathcal A$ on every event, since it is obtained by conditioning on $G$. The model mass outside the set $\mathcal F_B$ of finite full unordered trees with at most $B$ splits is $O_c(B^{-1/2})$ by \eqref{eq:cat}. In particular infinite trees have model mass zero.
+
+Sum \eqref{eq:one} divided by $\pi(X)$ over plane shapes of sizes $m\le B$. Merging the weights for each unordered type and applying the triangle inequality gives
+\begin{align}
+ \sum_{V\in\mathcal F_B}|\nu_X(V)-\mu_G(V)|
+ &\ll_c \frac{4^B\big[(B+1)\sqrt X\log^2(2X)+2^B\big]}{\pi(X)}
+   = O_c(X^{-1/3}).\label{eq:small}
+\end{align}
+Here $\sum_{m\le B}C_m\ll4^B$, $4^B\le X^{(\log4)/10}$, and $\pi(X)\asymp X/\log X$. For any event the discrepancy is at most the left side of \eqref{eq:small} plus the larger of the two outside masses. The empirical outside mass is at most the model outside mass plus the same discrepancy sum. This proves the upper estimate, including any primes with infinite trees or branching defects.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, lower bound]
+The obstruction comes from the number of possible observations. If a law $\lambda$ is supported on at most $N$ unordered trees, its support contains at most $N$ atoms with $m\ge b$ splits. Under $\mu$, each such finite atom has mass at most $2^{-b-1}$. For $G$ of index $I$, the corresponding bound is $I2^{-b-1}$.
+
+A closed finite-index subgroup of the profinite group $\mathcal A$ is open, so it contains the kernel of the restriction to some fixed height $h$. With positive $G$-probability an element restricts to the identity at height $h$. Conditioned on this event it is Haar on that kernel, a product of independent copies of $\mathcal A$ below the $2^h$ vertices. One of those trees alone supplies at least $b$ splits with probability $\asymp b^{-1/2}$. Thus $\mu_G(M\ge b)\gg_c b^{-1/2}$. The mass of finite shapes of this size missing from the support of $\lambda$ is at least
+\[
+ \mu_G(M\ge b)-NI2^{-b-1}.
+\]
+Take $b=\lceil2\log_2(2N)\rceil$ ($\log_2$ here has base two). This proves $\TV(\lambda,\mu_G)\gg_c(\log(2N))^{-1/2}$ for large $N$. Apply it to the empirical law with $N=\pi(X)$. In the full-image case, taking $b=\lceil\log_2 N+2\log_2\log N\rceil$ in \eqref{eq:cat} gives the more precise inequality
+\[
+ \liminf_{X\to\infty}\sqrt{\log X}\,\TV(\nu_X,\mu)\ \ge\ \sqrt{\log 2/\pi}.
+\]
+\end{proof}
+
+\section{Modular roots and primes dividing forward orbits}
+Let $Z_n$ be the number of vertices at level $n$. On $\Tree_p$ it is exactly the number of distinct roots of $f^{\circ n}$ in $\F_p$: the endpoint determines its whole path. A single total variation bound therefore controls root-existence events at \emph{every} level. For $G$ of finite index choose $h$ as above and let $\rho$ be the number of $G$-orbits on level $h$. In particular $\rho=1$ for full image.
+
+\begin{corollary}[Root counts at growing depth]\label{cor:root}
+If $n=n(X)\to\infty$ and $n=o(\sqrt{\log X})$, then, under the assumptions of Theorem~\ref{thm:main},
+\[
+ \Pp_{p\le X}(Z_n>0)\sim \frac{2\rho}{n},\qquad
+ \mathcal L_{p\le X}\!\left(\frac{2 Z_n}{n}\given Z_n>0\right)
+  \ \Longrightarrow\ \mathrm{Exp}(1).
+\]
+The exponential law here has mean one. Uniformly for every integer $n\ge1$,
+$\Pp_{p\le X}(Z_n>0)\ll_c 1/n+1/\sqrt{\log X}$.
+\end{corollary}
+\begin{proof}
+For one binary Galton--Watson tree put $F(s)=(1+s^2)/2$. Its survival probability $q_j=1-F^{\circ j}(0)$ satisfies $q_0=1$ and $q_{j+1}=q_j-q_j^2/2$. Thus $q_j\downarrow0$ and
+\[
+ \frac1{q_{j+1}}-\frac1{q_j}=\frac{1}{2(1-q_j/2)}\longrightarrow\frac12,
+ \qquad q_j\sim2/j .
+\]
+Fix $t>0$. Put $u_k=1-F^{\circ k}(e^{-t/j})$. This obeys the same recursion, with $u_k\le u_0=O_t(1/j)$. Summing its reciprocal identity up to $j$ gives
+$1/u_j=1/u_0+j/2+O_t(1)$, hence $ju_j\to t/(1+t/2)$. The conditional Laplace transform of $Z_j/j$ on survival is $1-u_j/q_j$, which tends to $(1+t/2)^{-1}$.
+
+For finite-index $G$, condition on the action through height $h$. There are $K=Z_h\le2^h$ fixed vertices there. Under this conditioning the sections at those vertices are independent Haar elements of $\mathcal A$: multiply a coset representative by the independent Haar coordinates of the full kernel. At depth $n>h$ the probability of survival is $1-(1-q_{n-h})^K$. Its expectation is asymptotic to $2\E K/n=2\rho/n$ by the orbit-counting lemma. The chance two or more of the $K$ branches survive is $O_c(q_{n-h}^2)$, negligible on conditioning. The one surviving branch has the single-tree conditional law just computed. Total variation at most $O_c((\log X)^{-1/2})$ transfers the unconditional probabilities. Conditioning on an event of model mass $\asymp_c 1/n$ changes the error to $O_c(n/\sqrt{\log X})$ whenever that ratio tends to zero. This proves both limits and the uniform upper estimate.
+\end{proof}
+
+The same root estimate bounds the union of prime divisors for a growing set of seeds. For $A\ge1$ write $P_c(X,A)$ for the number of primes $p\le X$ that divide some nonzero $f^{\circ j}(a)$ with $a\in\Z$, $|a|\le A$, $j\ge0$.
+
+\begin{theorem}[Simultaneous orbit avoidance]\label{thm:simul}
+Suppose $c\ge3$ has finite-index image and assume the totally real zeta input. For every fixed $C>0$,
+\[
+ P_c\left(X,Xe^{-C\sqrt{\log X}}\right)
+ \ll_{c,C} \frac{X}{(\log X)^{3/2}} .
+\]
+More generally, fix $\delta>0$. The set of primes $p\ge 3$ that divide any nonzero orbit term from a seed in
+\begin{equation}
+ |a|\le p\exp\!\left[-(\log\log p)^{1+\delta}\right]\label{eq:near}
+\end{equation}
+has convergent reciprocal sum.
+\end{theorem}
+
+\begin{proof}
+Split the iterates at a common integer $n\ge1$. If $j\ge n$ and $f^{\circ j}(a)\equiv0\pmod p$, the residue of $f^{\circ(j-n)}(a)$ is a root of $f^{\circ n}$. This event for a prime is independent of which seed supplied the hit. For the earlier iterates count the prime divisors of the product of the absolute values of all nonzero terms, including $j=0$. Since
+$\log(1+|f^{\circ j}(a)|)\ll_c2^j\log(A+c+2)$ for $|a|\le A$, the log of the product is $O_c((A+1)2^n\log(A+c+2))$. Each distinct prime costs at least $\log2$. Corollary~\ref{cor:root} now gives
+\begin{equation}
+ P_c(X,A)\ll_c (A+1)2^n\log(A+c+2)
+    +\pi(X)\left(\frac1n+\frac1{\sqrt{\log X}}\right).
+ \label{eq:cut}
+\end{equation}
+For the first assertion choose $n=\lfloor C\sqrt{\log X}/(2\log2)\rfloor$ for large $X$. The first term in \eqref{eq:cut} is $\ll_c X\log X\cdot e^{-C\sqrt{\log X}/2}$. Substitution in the second term proves the assertion.
+
+For the second assertion take $A=X\exp[-(\log\log X)^{1+\delta}]$ and $n=\lfloor(\log\log X)^{1+\delta}/(2\log 2)\rfloor$. The early term is $O_c(X\log X\exp[-(\log\log X)^{1+\delta}/2])$, which is $o(X/[\log X(\log\log X)^{1+\delta}])$. The remaining term in \eqref{eq:cut} is of this latter order. The bound in \eqref{eq:near} is eventually increasing in $p$; its logarithm as a function of $\log p$ has derivative tending to one. Hence the same counting bound, up to finitely many primes, applies to the single set defined by \eqref{eq:near}. Partial summation gives convergence by the integral test for $\int^\infty dt/[t\log t(\log\log t)^{1+\delta}]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:primes}]
+Any fixed $|a|$ is eventually inside the first range of Theorem~\ref{thm:simul}. Partial summation and $\int_Y^\infty dt/[t(\log t)^{3/2}]=2/\sqrt{\log Y}$ give the stated tail. Avoiding the primes in $\orb_a$ up to $Y$ has density $\prod_{p\in\orb_a,\ p\le Y}(1-1/p)$ by the Chinese remainder theorem. Among integers $1\le k\le x$, the proportion lost to larger primes is at most $\sum_{p\in\orb_a,\ p>Y}1/p$, using $\lfloor x/p\rfloor\le x/p$. Let $Y\to\infty$. Absolute convergence of the log of the product makes its limit positive.
+\end{proof}
+
+\section{Prescribing the entire backward tree}
+Assume full image and the totally real zeta input throughout this section. For an unordered full shape $V$, write $p_c(V)$ for the least prime whose complete modular tree is $V$, and let $L_c(m)$ be the maximum of these least primes over shapes having $m$ splits.
+
+\begin{theorem}[Least realizing primes]\label{thm:least}
+Every such tree occurs. For each $\varepsilon>0$, all sufficiently large $m$ satisfy
+\[
+ L_c(m)\le(16+\varepsilon)^m,\qquad
+ \gamma\le \liminf_{m\to\infty}L_c(m)^{1/m}
+    \le \limsup_{m\to\infty} L_c(m)^{1/m}\le16.
+\]
+Here $\gamma=2.48325\ldots$ is the exponential growth constant for unordered full binary trees.
+\end{theorem}
+\begin{proof}
+Choose any plane representative $T$ of $V$. By \eqref{eq:one} and \eqref{eq:planeprob},
+\begin{equation}
+ \sum_{p\le X}w_T(\Tree_p)
+  =\frac{\pi(X)}{2\cdot4^m}
+      +O_c\big((m+1)\sqrt X\log^2(2X)+2^m\big).
+ \label{eq:witness}
+\end{equation}
+For fixed $m$, the main term eventually dominates. For $X=(16+\varepsilon)^m$ it dominates uniformly in $T$, since $\sqrt{16+\varepsilon}>4$. Positive total weight supplies a realizing prime. For the reverse inequality use the enumeration of unordered full binary trees, also called the Wedderburn--Etherington numbers. With $m+1$ leaves their number is $\asymp \gamma^{m+1}/(m+1)^{3/2}$, where $1/\gamma=0.4026975\ldots$ is the radius of the generating function by leaves \cite[Lemma~1]{otter}. Distinct unordered shapes have distinct least realizing primes. Bounding their count by $L_c(m)$ proves the asserted liminf.
+\end{proof}
+
+There is also a distributional consequence at growing size. Fix $0<\varepsilon<1$, let $m=m(X)\to\infty$, and suppose $m\le(1-\varepsilon)\log X/\log16$. For a uniform prime $p\le X$, condition on $\Tree_p$ being a finite full tree with exactly $m$ splits. Give its children independent uniform orders. Then the conditional distribution on plane shapes converges in total variation to the uniform distribution on the $C_m$ plane shapes. Indeed the relative error in \eqref{eq:witness} is $o(1)$ uniformly in the shape throughout this range: $4^m\le X^{(1-\varepsilon)/2}$, and all logarithmic factors are absorbed. Summing the same estimates gives the same relative control on the conditioning event. Forgetting the ordering gives the induced law on unordered shapes.
+
+In particular, if $H_p$ is the maximum depth of this conditioned arithmetic tree and $e$ is standard Brownian excursion of duration one, then
+\[
+ \frac{H_p}{\sqrt{2m+1}}\ \Longrightarrow\
+           2\max_{0\le t\le1}e(t).
+\]
+The conditioned binary Galton--Watson tree has $2m+1$ vertices and offspring variance one. Its classical height limit in this normalization is recalled in \cite[Introduction]{adj}; the uniform conditional comparison above transfers it to primes. No averaging over the integer parameter $c$ is used.
+
+\section{Finite checks and remaining questions}
+For $c=3$, the following are exact least-prime computations. The two three-split shapes have distinct arithmetic thresholds.
+\begin{center}
+\begin{tabular}{rcl}
+\toprule
+Splits & Unordered shapes & Least primes, in increasing order within each size\\
+\midrule
+0 & 1 & 5\\
+1 & 1 & 23\\
+2 & 1 & 13\\
+3 & 2 & 179 (comb), 743 (balanced)\\
+4 & 3 & 109, 191, 251\\
+5 & 6 & 157, 467, 673, 1187, 4127, 16993\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two trees at size three illustrate why their shapes matter. Each edge in the diagram sends the lower residue to the upper residue under $x\mapsto x^2-3$. Each leaf has no preimage in the field.
+\begin{center}
+\begin{tikzpicture}[x=.81cm,y=.59cm,every node/.style={font=\small,inner sep=1.6pt},line width=.5pt]
+\begin{scope}
+\coordinate (a) at (0,0);\coordinate (b) at (-1,-1);\coordinate (c) at (1,-1);
+\coordinate (d) at (-1.85,-2);\coordinate (e) at (-.4,-2);
+\coordinate (f) at (-2.45,-3);\coordinate (g) at (-1.35,-3);
+\draw[ink] (a)--(b)--(d)--(f) (a)--(c) (b)--(e) (d)--(g);
+\foreach \pos/\val in {a/0,b/19,c/160,d/77,e/102,f/59,g/120}{\node[fill=white] at (\pos) {$\val$};}
+\node at (-.7,-4) {$p=179,\quad \mu(V)=1/32$};
+\end{scope}
+\begin{scope}[xshift=5.5cm]
+\coordinate (a) at (0,0);\coordinate (b) at (-1.25,-1);\coordinate (c) at (1.25,-1);
+\coordinate (d) at (-1.95,-2);\coordinate (e) at (-.65,-2);
+\coordinate (f) at (.65,-2);\coordinate (g) at (1.95,-2);
+\draw[ink] (a)--(b)--(d) (b)--(e) (a)--(c)--(g) (c)--(f);
+\foreach \pos/\val in {a/0,b/139,c/604,d/99,e/644,f/172,g/571}{\node[fill=white] at (\pos) {$\val$};}
+\node at (0,-4) {$p=743,\quad \mu(V)=1/128$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+The slowest five-split witness has two identical two-split subtrees below the root. The accompanying search examines all 1,960 primes through 16,993 and handles cycles, unary nodes and $p=2$. Its full-audit option compares modular square-root traversal with an independent enumeration of the finite functional graph.
+
+A second check exhausts the 128 automorphisms of the complete height-three tree. It obtains survival probabilities $1,1/2,3/8,39/128$ through depths zero to three and checks a signed expansion of leaf termination. Over the 1,223 primes up to $10,000$ with separable reduction through depth six, 234 have a root at depth six. The observed fraction $0.19133$ compares with the model value $0.19962$. The asymptotic theorem concerns all primes. This restricted sample tests the reduction step at a common good depth.
+
+Three questions are left by the bounds. Does $L_c(m)^{1/m}$ have a limit, and can the interval $[\gamma,16]$ be narrowed? For survival and orbit-prime counts, the support obstruction in the whole-tree metric need not be attained by these particular events. Can their errors be bounded sufficiently well to reach $n$ of order $\log X$ in Corollary~\ref{cor:root}, or to obtain a power saving in the prime count? Finally, for infinite-index arboreal images, Proposition~\ref{prop:one} still controls each finite shape. Which such images have fixed-tree size tails that give reciprocal summability by the same argument?
+
+\begin{thebibliography}{9}\small
+\bibitem{axiom}
+AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \texttt{main.lean}, theorem \repoThm{}.
+\href{https://github.com/AxiomMath/erh-totally-real/tree/c578e9b1b80b7d649bde82eb8f0ff02d176ae301}{Repository snapshot c578e9b} (2026).
+\bibitem{li}
+H.-C. Li, On Stoll's criterion for the maximality of quadratic arboreal Galois representations, \emph{Arch. Math.} \textbf{117} (2021), 133--140.
+\href{https://doi.org/10.1007/s00013-021-01609-w}{doi:10.1007/s00013-021-01609-w}.
+\bibitem{stoll}
+M. Stoll, When do all iterates of $x^2+a$ have maximal Galois group? (2026).
+\href{https://arxiv.org/abs/2611.14014}{arXiv:2611.14014}.
+\bibitem{gm}
+L. Greni\'e and G. Molteni, Explicit versions of the prime ideal theorem for Dedekind zeta functions under GRH, \emph{Math. Comp.} \textbf{85} (2016), 889--906.
+\href{https://doi.org/10.1090/mcom3031}{doi:10.1090/mcom3031}.
+\bibitem{jones}
+R. Jones, The density of prime divisors in the arithmetic dynamics of quadratic polynomials, \emph{J. Lond. Math. Soc.} (2) \textbf{78} (2008), 523--544.
+\href{https://doi.org/10.1112/jlms/jdn034}{doi:10.1112/jlms/jdn034}.
+\bibitem{odoni}
+R. W. K. Odoni, On the prime divisors of the sequence $w_{n+1}=1+w_1\cdots w_n$,
+\emph{J. Lond. Math. Soc.} (2) \textbf{32} (1985), 1--11.
+\href{https://doi.org/10.1112/jlms/s2-32.1.1}{doi:10.1112/jlms/s2-32.1.1}.
+\bibitem{fg}
+X. Faber and A. Granville, Prime factors of dynamical sequences, \emph{J. Reine Angew. Math.} \textbf{661} (2011), 189--214. \href{https://arxiv.org/abs/0903.1344}{arXiv:0903.1344}.
+\bibitem{otter}
+N. Broutin and P. Flajolet, The distribution of height and diameter in random non-plane binary trees, \emph{Random Structures Algorithms} \textbf{41} (2012), 215--252.
+\href{https://arxiv.org/abs/1009.1515}{arXiv:1009.1515}.
+\bibitem{adj}
+L. Addario-Berry, L. Devroye, and S. Janson, Sub-Gaussian tail bounds for the width and height of conditioned Galton--Watson trees, \emph{Ann. Probab.} \textbf{41} (2013), 1072--1087. \href{https://arxiv.org/abs/1011.4121}{arXiv:1011.4121}.
+\end{thebibliography}
+\end{document}

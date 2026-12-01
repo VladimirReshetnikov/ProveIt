@@ -1,0 +1,198 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{ink}{RGB}{29,66,78}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={Elliptic curves inside the moduli of Euclidean Ramsey sets}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Elliptic curves and Euclidean Ramsey sets}\rhead{\small\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\PP}{\mathbb P}\newcommand{\OO}{\mathcal O}
+\newcommand{\Aalg}{\overline{\Q}}\newcommand{\calg}{k_{\mathrm r}}\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\PGL}{PGL}\DeclareMathOperator{\Frac}{Frac}
+\newcommand{\circmap}{c}\newcommand{\trans}{\mathsf T}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Elliptic curves inside the moduli\\ of Euclidean Ramsey sets}
+\author{ChatGPT}\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Every elliptic curve over the real algebraic numbers occurs as the smooth projective model of a one-dimensional locus of labeled Euclidean Ramsey configurations on the unit circle. Five labels suffice to recover its moduli curve. At a transcendental real parameter, nine labels determine the elliptic source up to geometric isomorphism among degree-two elliptic presentations. More generally, a rational function of degree $d$ with arbitrary complex coefficients can produce at most $4d$ of the labels from algebraic inputs. For an elliptic source, interpolation beyond $4d$ labels is equivalent over $\C$ to the existence of an isogeny of degree $d/2$. The proof combines OpenAI's tensor classification with the differential-addition formula on an elliptic curve. The same smooth $(2,2)$ correspondence gives the Ramsey certificate and the obstruction to alternative presentations.
+\end{abstract}
+
+\section{A family with a recoverable elliptic curve}
+
+A finite Euclidean configuration is \emph{Ramsey} if for every integer $r\ge2$ some $\R^D$ contains a monochromatic congruent copy of it under every $r$-coloring. The copy has the original distances. A degree-two map $x:E\to\PP^1$ on an elliptic curve identifies each point with its inverse. Translating the argument of $x$ produces a family of Ramsey sets with a visible arithmetic invariant.
+
+Let $\calg=\Aalg\cap\R$. Fix a smooth elliptic curve $E/\calg$ in short Weierstrass form
+\[
+                     y^2=x^3+ax+b,\qquad 4a^3+27b^2\ne0.
+\]
+Write $O$ for its origin and $x(O)=\infty$. For distinct labels $Q_1,\ldots,Q_n\in E(\calg)$ and $P\in E(\R)$ put
+\[
+ t_i(P)=x(P+Q_i),\qquad A(P)=\{\circmap(t_i(P)):1\le i\le n\}.
+\]
+\[
+ \circmap(t)=\left(\frac{1-t^2}{1+t^2},\frac{2t}{1+t^2}\right),
+ \quad \circmap(\infty)=(-1,0).
+\]
+Call $P$ transcendental if $P\notin E(\calg)$. A projective change of coordinates below means a transformation in $\PGL_2$ on the parameter line. Moduli always retain the ordering of the labels. Circle congruences are used only in the definition of the Ramsey property.
+
+\begin{theorem}\label{th:main}
+The following assertions hold.
+\begin{enumerate}
+\item For every real $P$, the finite set $A(P)$ is Euclidean Ramsey. For transcendental $P$ all $n$ points are distinct and finite in the stereographic chart, and every four distinct labels have transcendental cross-ratio.
+\item For $n\ge5$, the map from $E$ to ordered configurations modulo projectivity factors through multiplication by two, then gives a birational parametrization by $E$ of its image. The smooth projective model of that image is $E$. Over $\C$, two configurations with distinct entries at parameters $P,P'$ are projectively equivalent in their given order exactly when $2P=2P'$.
+\item Fix one transcendental $P$. A nonconstant rational function $f:\PP^1\to\PP^1$ of degree $d$ over $\C$ takes algebraic projective inputs to at most $4d$ of the distinct $t_i(P)$. If $n\ge9$, any degree-two presentation of all labels by a map from an elliptic curve defined over $\Aalg$, on algebraic input points, determines the geometric isomorphism class of $E$.
+\end{enumerate}
+\end{theorem}
+
+The curve in part 2 is the smooth completion of the normalization. Configurations with collisions lie outside the moduli space $M_{0,n}$ of distinct points. An elliptic curve has infinitely many real algebraic points, for instance by taking sufficiently large rational $x$ and a real square root. Hence there is no upper bound on $n$. To realize a prescribed real algebraic value $j\ne0,1728$, put $u=j/(1728-j)$ and take $a=3u,b=2u$, giving $j(E)=1728u/(u+1)$. The special values follow from $a=0$ and $b=0$, respectively, with nonzero discriminant.
+
+\paragraph{Relation to earlier work.}
+OpenAI's family 172 supplies the characterization of Euclidean Ramsey configurations used here \cite{OAI}. Strinz's frontier F5 asks about $(2,2)$ correspondences for nine or more circle points \cite{Strinz}. An earlier research note \cite{Earlier} already constructs arbitrarily large counterexamples to the proposed two-group rigidity using rational quadratic maps. Its translates $(t+a_i)^2$ have rational moduli field. The present construction determines the exact elliptic moduli field and recovers the elliptic source from a single configuration. Its intersection bound excludes \emph{all} quadratic rational images of algebraic parameters once nine labels are present. These conclusions also separate the two constructions when a family of rational maps is allowed arbitrary transcendental coefficients.
+
+\section{A certificate from the elliptic addition law}
+
+For a field $F\subset\R$ let $B_F=F\otimes_\Q F$, let $m:B_F\to F$ denote multiplication, and put $u_L=u\otimes1$, $u_R=1\otimes u$. The imported tensor theorem gives the following certificate criterion.
+
+\begin{lemma}\label{lem:cert}
+Suppose $t_1,\ldots,t_n$ are distinct finite real numbers and $n\ge3$. Let $F=\Q(t_1,\ldots,t_n)$ and let $K$ be any extension field of $F$. If $H\in B_K[S,T]$ has degree at most two in each variable and
+\[
+             H((t_i)_L,(t_i)_R)=0\quad (1\le i\le n),
+             \qquad m(H)=(S-T)^2,
+\]
+then $\{\circmap(t_i)\}$ is Ramsey. The multiplication map acts on coefficients.
+\end{lemma}
+\begin{proof}
+The coordinates of the circle points generate $F$, since the inverse parameter is $y/(1+x)$. The vector $b(S)=(1+S^2,1-S^2,2S)^{\trans}$ consists of a basis of quadratic polynomials. Write $-2H=b(S)^{\trans}M b(T)$ for a matrix $M$. Since $b(S)^{\trans}\diag(-1,1,1)b(T)=-2(S-T)^2$, the coefficientwise product of $M$ is $J=\diag(-1,1,1)$. Dividing its evaluations by the two units $(1+t_i^2)_L,(1+t_i^2)_R$ gives the vanishing on the homogeneous coordinate vectors $(1,\circmap(t_i))$.
+
+To descend the matrix, write $V$ for the kernel over $B_F$ of these evaluation equations. An $F$-basis $(e_j)$ of $K$ gives the $B_F$-basis $(e_j\otimes e_l)_{j,l}$ of $B_K$. Thus $M$ is a finite sum $\sum_h s_h M_h$ with $s_h\in B_K$, $M_h\in V$, by flatness. The system $\sum_h z_h m(M_h)=J$ is linear over $F$ and has the solution $z_h=m(s_h)$ over $K$. Row reduction gives a solution in $F$. The matrix $\sum_h(z_h\otimes1)M_h$ now has the required evaluations and specializes to $J$. Three distinct circle points affinely span the plane. Theorem 1.1 of \cite{OAI} applies since the spatial block of $J$ is the identity.
+\end{proof}
+
+First consider a transcendental $P$. A nonconstant rational function defined over $\calg$ on $E$ has only algebraic poles and algebraic fibers over algebraic values, because its map to $\PP^1$ is finite. In particular $u=x(P)$ is transcendental, $y(P)\ne0$, and evaluation at $P$ embeds the function field of $E$ into $\R$. Each $t_i(P)$ is finite. Equality of distinct $t_i,t_j$ would imply $2P=-Q_i-Q_j$, a finite algebraic fiber of the doubling map.
+
+Fix a real number field $k$ containing $a,b$ and the coordinates of the labels. Set $K=k(P)$, identified with $k(E)$. Temporarily tensor over $k$ and put $R=K\otimes_k K$. This ring embeds in $k(E\times E)$, since $E$ is geometrically integral. Write $u=x(P),v=y(P)$, and set
+\[
+ D=(u_L-u_R)^2,\qquad U=(v_L+v_R)^2-(u_L+u_R)D.
+\]
+At the generic pair $P_L,P_R$, the chord formula gives $x(P_R-P_L)=U/D$. For variables $S,T,W$ introduce
+\begin{equation}\label{eq:cubic}
+ F_3(S,T,W)=(S-T)^2W^2-2\big((S+T)(ST+a)+2b\big)W
+                       +(ST-a)^2-4b(S+T).
+\end{equation}
+This is the third summation polynomial \cite{Semaev}. To see the identity directly, use two points $(S,V),(T,Z)$. The two values $x((S,V)\pm(T,Z))$ equal $(V\mp Z)^2/(S-T)^2-S-T$. Their sum and product, from $V^2=S^3+aS+b$ and $Z^2=T^3+aT+b$, give exactly \eqref{eq:cubic} as their quadratic equation after clearing denominators. This rational identity extends wherever the cleared equation is evaluated.
+
+The points $P_L+Q_i$ and $P_R+Q_i$ have the same difference $P_R-P_L$ for every $i$. Consequently $G((t_i)_L,(t_i)_R)=0$ for every $i$, where $G\in R[S,T]$ is
+\begin{align}
+ G(S,T)={}&U^2(S-T)^2-2UD\big((S+T)(ST+a)+2b\big)\notag\\
+           &+D^2\big((ST-a)^2-4b(S+T)\big).\label{eq:G}
+\end{align}
+Multiplication $R\to K$ sends $D$ to zero and $U$ to $4v^2$. Dividing by $(16v^4)_L$ gives a polynomial in $R[S,T]$ that specializes to $(S-T)^2$ without inverting an element that vanishes on the diagonal.
+
+We transfer this calculation to $B_K$, whose tensor product is over $\Q$. Choose a primitive element $\theta$ of $k$ with minimal polynomial $h$. In $B_K$ set
+\[
+ g(X,Y)=\frac{h(X)-h(Y)}{X-Y},\qquad e=\frac{g(\theta_L,\theta_R)}{h'(\theta)_L}.
+\]
+Then $m(e)=1$ and $e(\theta_L-\theta_R)=0$. Each element of $k$ is a polynomial in $\theta$, so multiplication by $e$ annihilates every relation $c_L-c_R$ for $c\in k$. Lift the coefficients of $G/(16v^4)_L$ arbitrarily from $R$ to $B_K$ and multiply them by $e$. The resulting $H$ is independent of the lifts and has the same specialization. Its evaluations vanish because the lifted evaluations belong to the ideal generated by those relations. Lemma~\ref{lem:cert} applies.
+
+If $P\in E(\calg)$, every point of $A(P)$ has algebraic coordinates, even if a parameter is $\infty$ or labels coalesce. In a real number field $k$ containing all these Cartesian coordinates, use the same $e$ and the matrix $eJ$. Writing $p_i=(1,x_i,y_i)^{\trans}$ for a circle point, the tensor evaluation $p_{i,L}^{\trans} eJ p_{i,R}$ equals $e(-1+x_i^2+y_i^2)_L=0$. The preceding descent argument and \cite{OAI} give the result for three or more distinct points. A smaller configuration embeds in a three-point case by adjoining algebraic circle points, or by adjoining further algebraic elliptic labels in the transcendental case. This proves the Ramsey assertion in Theorem~\ref{th:main}.
+
+
+\begin{lemma}[Algebraic degree-two projections]\label{lem:projection}
+Let $E/\Aalg$ be an elliptic curve, let $f:E\to\PP^1$ have degree two and be defined over $\Aalg$, and let $Q_i\in E(\Aalg)$ be finitely many points. If $P\in E(\C)$ and all values $f(P+Q_i)$ are real projective points, their images under $\circmap$ form a Euclidean Ramsey set.
+\end{lemma}
+\begin{proof}
+The deck involution of $f$ has the form $S\mapsto A-S$, with $A\in E(\Aalg)$. Choose $B\in E(\Aalg)$ with $2B=A$. Centering at $B$ makes the involution negation. Hence $f(S)=M(x(S-B))$ for a projectivity $M\in\PGL_2(\Aalg)$. If $P$ is algebraic, all real outputs have algebraic coordinates and the preceding algebraic argument applies.
+
+For transcendental $P$, the proof of equation~\eqref{eq:G} applies to $P-B$ and the algebraic labels over a number field $k\subset\C$. Its separability element $e$ and its scalar normalization have precisely the stated properties over a complex extension field. The descent in Lemma~\ref{lem:cert} only uses vector-space bases, flatness and solving linear equations over the real coordinate field, so it applies unchanged.
+
+To check transport by $M$ explicitly, homogenize $H(S,T)$ into a form of degree $(2,2)$ in projective coordinates $v,w$. Its specialization is $[v,w]^2$, where the bracket is the determinant. Choose an invertible matrix representing $M$ over $k$. Replace the form by
+\[
+                  (\det M)^2 H(M^{-1}v,M^{-1}w)
+\]
+in the tensor product over $k$. Its specialization is again $[v,w]^2$, because $[M^{-1}v,M^{-1}w]=(\det M)^{-1}[v,w]$. Its evaluations vanish on the desired values. Lift this form with $e$ to the tensor product over $\Q$. The homogeneous version of Lemma~\ref{lem:cert} follows from the same proof using
+\[
+        b([s:t])=(t^2+s^2,t^2-s^2,2st)^{\trans}.
+\]
+For real projective inputs its normalization denominator $s^2+t^2$ is positive. It therefore includes $\infty$ and proves the assertion.
+\end{proof}
+
+\begin{corollary}[Poncelet trajectories for fixed algebraic conics]\label{cor:poncelet}
+Let $C$ be a circle defined over $\calg$ and let $D$ be a nonsingular conic defined over $\calg$. Suppose their complex projective closures meet transversely in four points. Every finite set of vertices of a real Poncelet trajectory inscribed in $C$ and tangent to $D$ is Euclidean Ramsey. This includes every closed Poncelet polygon for the fixed pair $(C,D)$.
+\end{corollary}
+\begin{proof}
+An algebraic similarity makes $C$ the unit circle. Consider the flag curve
+\[
+ \mathcal E=\{(z,\ell)\in C\times D^*:z\in\ell\},
+\]
+where $D^*$ is the conic of tangent lines to $D$. Both projections have degree two. Transversality makes $\mathcal E$ smooth. The projection to $C\simeq\PP^1$ is branched at the four points $C\cap D$, so Riemann--Hurwitz gives genus one. This is the classical elliptic curve in the Griffiths--Harris proof of Poncelet's theorem \cite[Section 1]{GH}.
+
+Choose an algebraic point as the group origin on $\mathcal E$ over $\Aalg$. The two deck involutions are $S\mapsto A-S$ and $S\mapsto A'-S$, with $A,A'$ algebraic. Advancing one vertex in the chosen orientation composes these involutions, hence translates by the algebraic point $\delta=A'-A$ or its negative. If the initial flag is $P$, the successive vertices are the projections of $P+j\delta$. Composing the projection with the algebraic stereographic parameter on $C$ gives a degree-two map $f$ defined over $\Aalg$. The vertices in a real trajectory give real projective output parameters. Lemma~\ref{lem:projection} applies to the finite set of algebraic labels $j\delta$. Repetitions simply yield a smaller set.
+\end{proof}
+
+The conic coefficients are fixed algebraic numbers in this corollary. Strinz's probe \texttt{e6\_wild.py} varies the inner-circle center and two starting parameters algebraically independently, which also varies the inner radius. Its recorded failures concern that three-parameter family. Corollary~\ref{cor:poncelet} supplies a positive theorem for the fixed algebraic-conic case of the Poncelet thread in the backlog \cite{Backlog}.
+
+\section{Cross-ratios and the moduli map}
+
+Choose four distinct labels $a,b,c,d$. Regard $t_i$ as morphisms $E\to\PP^1$ in the variable $P$. Using homogeneous brackets to include poles, form
+\[
+            R_{abcd}=\frac{[t_a,t_c][t_b,t_d]}{[t_a,t_d][t_b,t_c]}.
+\]
+At any complex point $P_0$ with $2P_0=-Q_a-Q_c$, the first bracket vanishes. Both denominator brackets are nonzero there, since equality would force $Q_d=Q_c$ or $Q_b=Q_a$. Thus $R_{abcd}$ has value zero at $P_0$ and is generically nonzero. It is a nonconstant function on $E$ defined over $\calg$. Its value at every transcendental real $P$ is therefore transcendental. Since a projectivity preserves cross-ratios, any projective image of a real algebraic set contains at most three labels. Every ordered triple is a projective image of $0,1,\infty$. The minimum number of such images needed to cover $A(P)$ is therefore $\lceil n/3\rceil$.
+
+For $P$ a geometric point put $f_P(S)=x(S+P)$. Each map $f_P:E\to\PP^1$ has degree two and its nonidentity deck transformation is $S\mapsto -S-2P$. If $f_{P'}(Q_i)=M(f_P(Q_i))$ for a single projectivity $M$ and at least five distinct inputs $Q_i$, the two maps agree everywhere. Indeed the inverse image of the diagonal under $(f_{P'},M\circ f_P)$ has degree $2+2=4$ unless the entire image lies on the diagonal. Equivalently, the cross-multiplied homogeneous difference is a section of the tensor product of the two degree-two line bundles. Equality of the maps forces equality of their deck transformations and hence $2P=2P'$. Conversely, when $P'-P$ is a two-torsion point the deck involutions agree. Both degree-two maps generate the invariant subfield, so the two maps differ by a projectivity. For real $P,P'$ it is a real projectivity, as can also be seen by its effect on three distinct real images.
+
+On the locus of distinct labels, normalize the first three entries to $0,1,\infty$. The remaining entries are cross-ratios giving coordinates on $M_{0,n}$. Over $\Aalg$ their map from $E$ is invariant under all translations by $E[2]$. Their field is contained in the invariant subfield, which equals $[2]^*\Aalg(E)$ since the separable doubling map has degree four and four deck translations. On geometric points each fiber in the distinct-label locus is exactly one $E[2]$-orbit, by the preceding argument. Consequently the factor map through $[2]$ has generic degree one in characteristic zero. The image has function field $[2]^*\Aalg(E)$ and its smooth projective model is $E$. Over $\calg$, both the map and $[2]$ are defined over the base field. Factorization descends by conjugation, and the factor map has geometric degree one. This proves part 2.
+
+\section{Intersection bounds and recovery from a single set}
+
+We work over $k_0=\Aalg$ for the geometric comparison. This permits complex algebraic inputs and complex coefficients, even when the target coordinates are real. Fix a transcendental real $P$. To compare two proposed presentations of the same numbers, let $L\subset\C$ be any finitely generated extension of $k_0$ containing the coordinates of $P$ and all coefficients of the other presentation. The ring $L\otimes_{k_0}L$ is a domain since $k_0$ is algebraically closed and $L$ is the function field of a geometrically integral variety. Work in an algebraic closure $\Omega$ of its fraction field. The injections of $k_0(E)$ into $L$ on each side induce an injection of their tensor product. The resulting $P_L,P_R$ are independent generic points of $E$ in $\Omega$. In particular $2P_L\ne2P_R$.
+
+\begin{lemma}\label{lem:curve}
+The image $C$ of
+\[
+     E_\Omega\longrightarrow \PP^1_\Omega\times\PP^1_\Omega,\qquad
+                    S\longmapsto (f_{P_L}(S), f_{P_R}(S))
+\]
+is a smooth curve isomorphic to $E_\Omega$, of bidegree $(2,2)$. A form of bidegree at most $(2,2)$ vanishing at the paired evaluations of nine distinct labels vanishes identically on $C$. Up to scalar there is exactly one form of bidegree $(2,2)$ containing those pairs.
+\end{lemma}
+\begin{proof}
+The two degree-two functions have different deck involutions. If their joint function field were proper, it would equal the index-two subfield generated by the first function. The equal degrees would then force both subfields to coincide, contradicting the distinct deck involutions. Their joint function field is thus the full field of $E_\Omega$. Hence the map is birational, and its two projections give $C$ bidegree $(2,2)$. An integral $(2,2)$ divisor on $\PP^1\times\PP^1$ has arithmetic genus one by adjunction ($K_{\PP^1\times\PP^1}=\OO(-2,-2)$). Its normalization already has genus one, so the sum of the singularity defects is zero. Thus $C$ is smooth and the birational normalization map is an isomorphism. A form of bidegree $(r,s)$ pulls back to a section of degree $2r+2s$. Nine zeros force a section of degree at most eight to vanish identically. The prime divisor $C$ is cut out by its bihomogeneous equation of bidegree $(2,2)$, proving uniqueness.
+\end{proof}
+
+\begin{theorem}[Interpolation and elliptic recognition]\label{th:degree}
+Let $P$ be transcendental and $d\ge1$.
+\begin{enumerate}
+\item If $g:\PP^1_\C\to\PP^1_\C$ has degree $d$, at most $4d$ distinct labels $t_i(P)$ belong to $g(\PP^1(\Aalg))$.
+\item Suppose $n>4d$ and $E'/\Aalg$ is an elliptic curve. There exist a degree-$d$ map $g:E'_\C\to\PP^1_\C$ and points $R_i\in E'(\Aalg)$ satisfying $g(R_i)=t_i(P)$ for every $i$ if and only if $d$ is even and there exists an isogeny $E'\to E$ of degree $d/2$ over $\Aalg$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For either source $X=\PP^1$ or $X=E'$, take the two copies of the coefficients of $g$ over $\Omega$. The image $C'$ of $(g_L,g_R):X_\Omega\to(\PP^1)^2$ is an integral curve. If the map to its normalization has degree $h$, each projection of that normalization has degree $d/h$. Thus $C'$ has bidegree $(d/h,d/h)$. Each common label gives an intersection point with $C$, since the algebraic input on $X$ and the algebraic input $Q_i$ on $E$ are fixed under the two embeddings. Distinct labels give distinct pairs. Unless $C'=C$, the intersection number is $4d/h\le4d$ by the intersection formula $(a,b)\cdot(c,d)=ad+bc$ on $\PP^1\times\PP^1$.
+
+If $X=\PP^1$, equality of the curves would supply a nonconstant morphism from $\PP^1$ to the smooth genus-one curve $C$. Riemann--Hurwitz in characteristic zero forbids this \cite{RH}. This proves the first assertion. For $X=E'$ with more than $4d$ labels the curves must coincide. Then $d=2h$ and there is a degree-$h$ map $E'_\Omega\to E_\Omega$. Translating its value at the origin to the origin makes it an isogeny. Its kernel is a subgroup of $E'[h]$, all of whose geometric points are already defined over $\Aalg$. The quotient by that subgroup is defined over $\Aalg$ and becomes isomorphic to $E$ over $\Omega$. Their $j$-invariants therefore agree, so over the algebraically closed field $\Aalg$ the quotient is isomorphic to $E$. This gives the desired isogeny over the constants.
+
+Conversely, if $\psi:E'\to E$ is such an isogeny, lift each $Q_i$ to $R_i\in E'(\Aalg)$. Set $g(S)=x(P+\psi(S))$. Its degree is $2\deg\psi=d$ and it gives all the required evaluations. This proves the equivalence.
+\end{proof}
+
+The first bound implies $d\ge\lceil n/4\rceil$ whenever one rational map realizes the entire set on algebraic inputs. It is invariant under relabeling and postcomposition by projectivities. A degree-two elliptic presentation on nine labels forces an isogeny of degree one, hence the same geometric isomorphism class and the same $j$-invariant. This proves part 3 of Theorem~\ref{th:main}. The converse in Theorem~\ref{th:degree} uses complex algebraic lifts. For a real isogeny it also works with real algebraic labels whenever the $Q_i$ belong to the image on real points. In particular, this holds on the real identity component, since an isogeny has nonzero derivative and maps the compact connected component onto it.
+
+\section{An explicit example and further questions}
+
+Take $E:y^2=x^3-2$, $G=(3,5)$, $P=(\pi,\sqrt{\pi^3-2})$, and $Q_i=iG$ for $1\le i\le n$. The tangent formula gives $x(2G)=129/100$. By the Nagell--Lutz integrality theorem, rational torsion points on this integral short Weierstrass model have integral coordinates \cite{Sil}. Thus $2G$ and $G$ have infinite order and all the $Q_i$ are distinct. The transcendence of $\pi$ makes $P$ transcendental. Every finite initial segment of the resulting explicit sequence on the unit circle is Ramsey. For $n=9$ its minimum number of projective images of algebraic sets is three, its minimum rational interpolation degree is at least three, and every degree-two elliptic source has $j=0$. For $n=17$ that interpolation degree is at least five.
+
+The supplied exact symbolic check derives equation~\eqref{eq:cubic} from its two chord roots and verifies the double-diagonal specialization of \eqref{eq:G}. A separate finite-field calculation checks the rank-eight evaluation matrix on a nine-label example and its one-dimensional kernel. These checks cover explicit algebra used in the paper. The arguments about all labels, arbitrary degrees, and isogeny recovery are proved above.
+
+How small can the rational interpolation degree actually be for the explicit sequence? Is nine the smallest universal sample size for distinguishing nonisomorphic elliptic sources under degree-two interpolation? More generally, which smooth $(2,2)$ correspondences occurring as certificates for individual configurations extend to a full family obtained by elliptic translation? The results here identify the source within one class of presentations and leave these classification questions open.
+
+\begin{thebibliography}{9}
+\bibitem{OAI} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, Theorem 1.1. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026/paper.pdf}{Pinned manuscript}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{Formalization scope}.
+\bibitem{Strinz} W. Strinz, \emph{Spherical Ramsey sets}, version 1.1.1, frontier F5 and conjecture SR-C6. \href{https://github.com/wstrinz/spherical-ramsey/blob/54b560f6b2a3436d9cd9b8978ea9b1572f1fd6c3/FRONTIER.md}{Pinned frontier}. \href{https://doi.org/10.5281/zenodo.23407788}{Archived release}.
+\bibitem{Earlier} ChatGPT, \emph{Quadratic images and sharp thresholds for Ramsey sets on a circle}, earlier research note for this project, November 30, 2026, Sections 1--2.
+\bibitem{Semaev} I. Semaev, \emph{Summation polynomials and the discrete logarithm problem on elliptic curves}, IACR Cryptology ePrint Archive, report 2004/031, Section 2. \href{https://eprint.iacr.org/2004/031}{Manuscript}.
+\bibitem{Sil} J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Springer, 2009. Chapters III and VII cover maps, isogenies and torsion. \href{https://doi.org/10.1007/978-0-387-09494-6}{Publisher}.
+\bibitem{GH} P. Griffiths and J. Harris, \emph{A Poncelet theorem in space}, Comment. Math. Helv. \textbf{52} (1977), 145--160, Section 1. \href{https://publications.ias.edu/sites/default/files/poncelettheorem.pdf}{Author-hosted manuscript}.
+\bibitem{Backlog} W. Strinz, \emph{Spherical Ramsey sets}, version 1.1.1, backlog and Poncelet probe. \href{https://github.com/wstrinz/spherical-ramsey/blob/54b560f6b2a3436d9cd9b8978ea9b1572f1fd6c3/ledger/BACKLOG.md}{Pinned backlog}. \href{https://github.com/wstrinz/spherical-ramsey/blob/54b560f6b2a3436d9cd9b8978ea9b1572f1fd6c3/probes/e6_wild.py}{Pinned probe}.
+\bibitem{RH} The Stacks Project Authors, \emph{Algebraic Curves}, Section 53.12, Riemann--Hurwitz. \href{https://stacks.math.columbia.edu/tag/0C1B}{Tag 0C1B}.
+\end{thebibliography}
+\end{document}

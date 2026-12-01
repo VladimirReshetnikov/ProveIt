@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor,booktabs,microtype}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\N}{\mathbb N}\newcommand{\R}{\mathbb R}\newcommand{\F}{\mathbb F}\newcommand{\A}{\mathbb A}\newcommand{\G}{\mathbb G}\newcommand{\Spec}{\operatorname{Spec}}\newcommand{\ord}{\operatorname{ord}}
+\title{\textbf{Undecidability with finite integral loci\protect\\on smooth rational schemes}\\[.35em]\large Universal arithmetic behind everywhere soluble local projections}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently announced single-fold Diophantine representation theorem, we construct a fixed-dimensional one-parameter family of smooth affine schemes over $\Z$, with geometrically integral rational fibers, a distinguished computable integral point, finitely many integral points on every member, and an undecidable second-point problem. No computable upper bound on the finite number of integral points exists, even in terms of the bit length of the defining equations. The schemes are principal opens of affine space, their real loci are Euclidean spaces, and their local projections onto the Diophantine coordinates are surjective over every $\Z_p$ and every finite residue ring. A single fixed quadratic presentation can be used, varying only one linear constant. Separately, assuming the announced undecidability of Hilbert's tenth problem over $\Q$, we prove undecidability for smooth geometrically integral affine varieties birational to a product of a fixed elliptic curve and affine space, even under an everywhere locally soluble promise. The proofs use elementary inverse and elliptic-curve constructions, with no thermal-equilibrium arguments. This is a new derivation relative to the stated inputs, not a certified claim of literature priority.
+\end{abstract}
+
+\section{Results and inputs}
+We use $\N=\{0,1,\ldots\}$. A scheme's integral points mean $X(\Z)$ for the \emph{specified integral model}, not rational points of its generic fiber. The distinction is crucial: every nonempty rational open subset of affine space over $\Q$ has infinitely many rational points, whereas its integral locus can be finite or empty.
+
+\paragraph{Assumed inputs.} As stipulated, the announced results of the referenced repositories are taken as true. Two statements from \texttt{openai/math} suffice.
+\begin{enumerate}[label=\textbf{(I\arabic*)}]
+\item \label{it:sf} \emph{Single-fold representation} (family 242, \cite{singlefold,scope,challenge}). For each recursively enumerable $S\subseteq\N^d$, $d\ge1$, there exist $m\ge1$ and $P\in\Z[T_1,\dots,T_d,W_1,\dots,W_m]$ such that for each $a\in\N^d$ the equation $P(a,w)=0$ has exactly one $w\in\N^m$ if $a\in S$, and none otherwise. The whole witness is unique.
+\item \label{it:h10} \emph{Rational Hilbert tenth problem} (family 004, \cite{h10q}). No algorithm decides whether an arbitrary integer polynomial has a zero in $\Q^n$, with $n$ part of the input.
+\end{enumerate}
+The first input is advertised with a Lean formalization of the representation theorem; the catalogue does not list a corresponding formalization for the second. We do not reprove or certify either upstream theorem. The main finite-locus result uses only (I1); the rational-point result uses only (I2). We also use the classical four-squares theorem and, for the adelic refinement only, the Hasse bound for elliptic curves.
+
+\begin{theorem}[Finite-locus undecidability]\label{thm:main}
+Assume (I1). There is a fixed integer $D$ and a computable family $(X_e,o_e)_{e\in\N}$ such that:
+\begin{enumerate}[label=(\roman*)]
+\item $X_e$ is a smooth affine $\Z$-scheme of relative dimension $D$; each geometric fiber is integral and rational. It is isomorphic over $\Z$ to a principal open of $\A^D_\Z$.
+\item Its real locus is diffeomorphic to $\R^D$, and a projection $X_e\to\A^{D-1}_\Z$ is surjective on $\Z_p$-points for every prime $p$ and on $(\Z/N\Z)$-points for each $N\ge2$. The $p$-adic local admissible volume in the principal-open coordinates is at least $1/3$, and at least $1-2/p$ for $p\ge3$.
+\item $o_e\in X_e(\Z)$ is explicitly supplied, and $X_e(\Z)$ is finite. Deciding whether $X_e(\Z)=\{o_e\}$ is impossible; in fact, the complementary decision problem is many-one complete for recursively enumerable sets.
+\item No total computable function of $e$, or of the bit length of a defining presentation, bounds $\#X_e(\Z)$ from above. The same impossibility holds for an upper bound on the minimum height of a point different from $o_e$ when one exists. Exact counting has Turing degree $0'$.
+\item The family admits a presentation as a relative complete intersection by a fixed number of equations of degree at most two in a fixed ambient affine space, all independent of $e$ except for a single equation $T=e$.
+\end{enumerate}
+\end{theorem}
+We prove this through an elementary geometric transformation that preserves all integral solutions, not merely their existence.
+
+\section{The inverse-of-a-positive-polynomial construction}
+\begin{lemma}[Integral-locus preservation with local lifts]\label{lem:open}
+For any $f\in\Z[x_1,\ldots,x_n]$, define
+\begin{equation}\label{eq:gadget}
+ G_f(x,v)=1+f(x)^2+v^2,\qquad
+ U_f=\Spec\Z[x_1,\ldots,x_n,v,y]/(yG_f-1).
+\end{equation}
+Then $U_f\cong D(G_f)\subseteq\A^{n+1}_\Z$. It is smooth over $\Z$ of relative dimension $n+1$, with nonempty geometrically integral rational fibers. Furthermore:
+\begin{align}
+ U_f(\Z)&=\{(x,0,1):x\in\Z^n,\ f(x)=0\},\label{eq:Zpoints}\\
+ U_f(\R)&\cong\R^{n+1}.\label{eq:Rpoints}
+\end{align}
+For every prime $p$ and $a\in\Z_p^n$, at least $p-2$ residue classes of $v$ modulo $p$ are allowed when $p\ge3$, and exactly one class is allowed for $p=2$; each allowed class gives $y=G_f(a,v)^{-1}\in\Z_p$. There is a lift above every prescribed $a$ modulo every positive integer $N$.
+\end{lemma}
+\begin{proof}
+Adjoining an inverse to $G_f$ gives the displayed principal open. Smoothness is inherited from affine space. In every field $k$ the image of $G_f$ is a nonzero polynomial, because the coefficient of $v^2$ is $1$. Thus every fiber is a nonempty open in affine space, and this remains true over algebraic closures. In particular all fibers have the claimed dimension and rationality.
+
+For an integral point $G_f(x,v)$ is a positive integer. Its inverse is integral only if it is $1$, which implies $f(x)=v=0$ and $y=1$. Conversely these conditions give a point, proving \eqref{eq:Zpoints}. Over $\R$ the same polynomial is strictly positive everywhere, so projection onto $(x,v)$ and the graph map $(x,v)\mapsto(x,v,1/G_f(x,v))$ are inverse smooth maps, proving \eqref{eq:Rpoints}.
+
+For fixed $a\bmod p$, forbidden residues of $v$ are the roots of the monic quadratic $v^2+1+f(a)^2$. Over $\F_p$ for $p\ge3$ there are at most two. For $p=2$, its values at $0,1$ differ by $1$, so one is nonzero. A chosen residue remains allowed for every lift to $\Z_p$ or to $\Z/p^k\Z$, since its value is a unit. For general $N$, choose a permitted residue for each prime divisor of $N$, lift to the corresponding prime power, and use the Chinese remainder theorem. The inverse $y$ is unique. This proves the local claims.
+\end{proof}
+
+\paragraph{Quantitative local statement.} In the $(x,v)$ coordinates, use normalized Haar measure on $\Z_p^{n+1}$. Each fixed $x$ allows a fraction $\ge1-2/p$ of the $v$-residues if $p\ge3$, and $1/2$ if $p=2$. The resulting volume is $\ge1/3$ for every $p$. More precisely, for $k\ge1$,
+\begin{equation}
+ \#U_f(\Z/p^k\Z)=p^{(k-1)(n+1)}\sum_{a\in\F_p^n}\#\{v\in\F_p:1+f(a)^2+v^2\ne0\}.
+\end{equation}
+This follows because the open condition depends only on the reduction modulo $p$ and $y$ is determined. Local sections can be chosen continuously: pick the least allowed residue of $v$ for each $a\bmod p$, and evaluate the inverse in $\Z_p$. This assertion concerns the projected coordinates $x$; it does not assert density of global integral points in the local spaces.
+
+\paragraph{Example.} For $f(x)=x(x-1)$, the scheme has exactly two integral points, $(0,0,1)$ and $(1,0,1)$, while its real locus is $\R^2$ and its local projection is surjective at every prime. For $f=1$ there are no integral points, but all the geometric and local properties persist. For both examples there is no obstruction detectable merely by a finite congruence test on existence.
+
+\section{Finite fibers with noncomputable cardinalities}
+Fix an effective enumeration of deterministic Turing machines running on blank input, with halting time $T\ge1$ whenever a machine halts (choose a convention with at least one step). Let $K$ be the halting set. The following set is recursively enumerable:
+\begin{equation}\label{eq:S}
+ S=\{(e,t)\in\N^2: e\text{ halts at time }T,\ 0\le t<T\}.
+\end{equation}
+One can simulate the machine, wait for a halt, and enumerate $t=0,\ldots,T-1$. For a nonhalting machine the fiber is empty; for a halting machine it has exactly $T$ elements. Apply (I1) once to this fixed $S$, obtaining a fixed polynomial $P(e,t,w_1,\ldots,w_m)$.
+
+For $z=(z_1,z_2,z_3,z_4)\in\Z^4$, put $q(z)=\sum_{j=1}^4z_j^2$. For $r\in\N$ write
+\[
+ \rho(r)=\#\{z\in\Z^4:q(z)=r\}.
+\]
+Lagrange's four-squares theorem gives $\rho(r)\ge1$; also $\rho(r)<\infty$ since each $|z_j|\le\sqrt r$, and $\rho(0)=1$. Set $z=(z^{(0)},\ldots,z^{(m)})$ with $m+1$ blocks of length four, and define
+\begin{align}
+ H_e(z)&=P\big(e,q(z^{(0)}),q(z^{(1)}),\ldots,q(z^{(m)})\big),\label{eq:H}\\
+ f_e(b,z)&=\big(b^2+\|z\|_2^2\big)\big((b-1)^2+H_e(z)^2\big),\label{eq:fe}
+\end{align}
+where $b\in\Z$ is a flag, and $\|z\|_2^2$ denotes the sum of all block-coordinate squares. Both polynomials have fixed numbers of variables and fixed degree bounds; the integer parameter $e$ is the only changing input. Let
+\[
+ X_e=U_{f_e},\qquad o_e=(b=0,z=0,v=0,y=1).
+\]
+The flag distinguishes the two branches. Over $\Z$, the first factor of \eqref{eq:fe} vanishes exactly at $(b,z)=(0,0)$. The second vanishes exactly at $b=1$ and $H_e(z)=0$. The branches are disjoint. Lemma~\ref{lem:open} therefore gives the following exact formula:
+\begin{equation}\label{eq:count}
+ \#X_e(\Z)=
+ \begin{cases}
+ 1,&e\notin K,\\[.3em]
+ 1+\displaystyle\sum_{t=0}^{T-1}\rho(t)\prod_{j=1}^{m}\rho(w_j(e,t)),&e\in K,
+ \end{cases}
+\end{equation}
+where $(w_1(e,t),\ldots,w_m(e,t))$ is the unique natural-number witness for $(e,t)\in S$. In particular, in the halting case $\#X_e(\Z)\ge 1+T$ and the count is finite. In the nonhalting case there is exactly one point. The conversion from $\N$ to $\Z$ uses finite, not single-fold, four-squares witnesses; it does not claim that $\rho(r)=1$ for $r>0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, apart from quadratic presentation]
+Set $n=1+4(m+1)$ and $D=n+1$. All geometric and local properties follow from Lemma~\ref{lem:open}. The known point and finite count follow from \eqref{eq:count}. The map $e\mapsto X_e$ is computable because $P$ is a fixed finite polynomial and substitution is effective. No algorithm that decides if a second point exists can exist, since it would decide $K$. Conversely, the existence of a second integral point is recursively enumerable by searching boxes, so the second-point problem is recursively enumerable complete. These statements require existence of the fixed polynomial $P$, not an algorithm which extracts it from the upstream proof. Once chosen, its finite coefficients are part of the reduction.
+
+Suppose a total computable $B(e)$ bounds $\#X_e(\Z)$ for every $e$. Simulate machine $e$ for $B(e)$ steps. If it has not halted by then, it cannot halt later: a halting time $T>B(e)$ would give $\#X_e(\Z)\ge1+T>B(e)$. This would decide $K$, a contradiction. A bound depending on the bit length of an effectively computed presentation would supply such a $B(e)$ by composition. If a total computable $B'(e)$ bounds the minimum sup-norm height of a second point whenever one exists, search the finite box of radius $B'(e)$ for a point different from $o_e$ and again decide $K$. The same argument works with any effective finite-height exhaustion of the presented integral points.
+
+An oracle for the halting problem suffices for exact counting: for each $M\in\N$, ask whether the search for a point outside the coordinate box $[-M,M]^{n+2}$ ever succeeds. Because every integral locus is finite, eventually a negative answer occurs. Count all points in that box. Conversely, the exact count determines whether a second point exists. Thus the counting function has Turing degree $0'$.
+\end{proof}
+
+\begin{corollary}[No effective counting approximation]
+There is no total computable procedure which returns any certified finite upper bound on $\#X_e(\Z)$, including one derived from a multiplicative approximation with any prescribed computable finite approximation factor $a(e)\ge1$. No computable a priori bound in terms of the input length on the height of a second point exists either.
+\end{corollary}
+\begin{proof}
+A certified upper estimate is precisely the forbidden bound. If a computable estimate $C(e)$ satisfies $a(e)^{-1}\#X_e(\Z)\le C(e)\le a(e)\#X_e(\Z)$, then $\lceil a(e)C(e)\rceil$ is a computable upper bound (take rational estimates and factors). The height claim is the preceding argument composed with the presentation-length map.
+\end{proof}
+
+\begin{corollary}[Existence under a finite-locus promise]\label{cor:exist}
+There is another fixed-dimensional family of smooth principal opens of affine space, everywhere locally soluble with the same local projection properties, for which every integral locus is finite and integral-point existence is undecidable.
+\end{corollary}
+\begin{proof}
+Use $U_{H_e}$ instead of $U_{f_e}$. The first branch in \eqref{eq:fe} is now absent. The four-squares witnesses are finite for each of the finitely many $t$ and their unique witnesses, and no witnesses exist when $e\notin K$. Thus $U_{H_e}(\Z)\ne\varnothing$ if and only if $e\in K$.
+\end{proof}
+
+\section{A fixed quadratic presentation}
+The preceding description has fixed degree, but the degree of $P$ is not specified by (I1). It can be removed from the geometric complexity of the defining equations without making any assumption about its size.
+
+\begin{lemma}[Graph quadratization]\label{lem:quad}
+For a fixed polynomial $f(T,x)\in\Z[T,x]$, the family $U_{f(e,x)}$ has a fixed complete-intersection presentation with equations of degree at most two and only the equation $T-e=0$ varying with $e$.
+\end{lemma}
+\begin{proof}
+Choose a finite straight-line program for $f(T,x)$, using integer constants, addition, subtraction and multiplication. For every gate introduce a fresh coordinate $g_i$ and the equation $g_i-c=0$, $g_i-g_j-g_k=0$, $g_i-g_j+g_k=0$, or $g_i-g_jg_k=0$ as appropriate (input coordinates may appear in place of gate coordinates). The gates are ordered so their right-hand sides use earlier coordinates only. Add $T-e=0$ and let $r$ be the output coordinate. Finally append
+\begin{equation}\label{eq:quad}
+ h-r^2=0,\qquad j-v^2=0,\qquad s-1-h-j=0,\qquad ys-1=0.
+\end{equation}
+Every equation has degree at most two. Over any commutative ring the gate coordinates and $T$ are uniquely determined by the inputs, as are $h,j,s$. Eliminating the monic graph equations identifies the coordinate ring with $\Z[x,v,y]/(yG_{f(e,x)}-1)$; this is a scheme isomorphism, not merely a bijection on points. The graph equations, taken in evaluation order after $T-e$, successively eliminate one variable each. After the eliminations the remaining polynomial $yG-1$ is a nonzero element in a polynomial ring over $\Z$ and is a nonzerodivisor. Thus the ordered equations form a regular sequence. On each geometric fiber the same argument applies because $G$ is nonzero, and the resulting scheme is smooth by Lemma~\ref{lem:open}. This yields the asserted relative complete intersection. The sole varying equation is $T-e=0$.
+\end{proof}
+Taking $f$ to be \eqref{eq:fe} before specialization proves part (v) of Theorem~\ref{thm:main}; taking $H$ proves the same refinement of Corollary~\ref{cor:exist}. The distinguished point in the quadratic model is obtained by evaluating all graph gates at the original distinguished coordinates and at $T=e$. Its height need not be constant, but it is computable. A height bound for a second point in the graph model would again yield a terminating search, so the noncomputability result applies to that presentation too.
+
+\section{Rational-point undecidability in a fixed birational class per dimension}
+The preceding principal-open trick cannot directly force $f(x)=0$ over $\Q$: every nonzero rational is a unit. We replace the restricted unit group of $\Z$ by a rank-zero curve. No single-fold statement over $\Q$ is assumed.
+
+\begin{lemma}[A fixed arithmetic base]\label{lem:curve}
+Let $C$ be the affine curve
+\begin{equation}\label{eq:C}
+ t^2=s^3-s,\qquad s^2-1\ne0
+\end{equation}
+over $\Q$. It is a smooth geometrically integral open subset of the elliptic curve $E:t^2=s^3-s$. It has exactly one rational point $c_0=(0,0)$, the function $t$ has a simple zero there and no other geometric zeros on $C$, and $C(\Q_v)$ contains a point with $t\ne0$ at every place $v$ of $\Q$.
+\end{lemma}
+\begin{proof}
+The cubic has three distinct roots, so the elliptic curve is smooth and geometrically integral. If $t\ne0$ at a rational point, the three positive lengths obtained from
+\[
+ (s^2-1)/t,\quad 2s/t,\quad (s^2+1)/t
+\]
+by taking absolute values form a rational right triangle of area one, by $t^2=s(s^2-1)$. Fermat's right-triangle theorem prohibits a rational right triangle of area one; an elementary descent is recalled below. Hence $t=0$ at rational points, forcing $s\in\{-1,0,1\}$, and $s^2-1\ne0$ leaves only $c_0$. This last argument for the zero locus holds over every extension of $\Q$ as well. At $(0,0)$, the partial derivative of $t^2-s^3+s$ with respect to $s$ is $1$, so $t$ is a local parameter and has a simple zero. The real and $p$-adic implicit-function theorems give solutions near $c_0$ with $t\ne0$ (for $p$-adic $t\in p\Z_p$ this follows directly by Hensel lifting $s\equiv0$). The excluded function $s^2-1$ remains nonzero there.
+\end{proof}
+\paragraph{Descent used above.} A rational right triangle of area one can be cleared of denominators to give an integral right triangle of square area. Dividing a common factor leaves a primitive integral triangle with square area (an integer which is a rational square is an integer square). Its legs are $2mn,m^2-n^2$ with coprime $m>n>0$ of opposite parity. Square area implies $mn(m+n)(m-n)$ is a square; the four positive factors are pairwise coprime, so $m=a^2,n=b^2,m+n=c^2,m-n=d^2$. Here $c,d$ are odd. The positive integral legs $(c+d)/2,(c-d)/2$ form a right triangle with hypotenuse $a$, since their squared sum is $(c^2+d^2)/2=m$. Its area is $(c^2-d^2)/8=n/4=(b/2)^2$; $b$ is even because $c^2-d^2$ is divisible by $8$. This is a square-area triangle with strictly smaller hypotenuse than $m^2+n^2$. Clearing any common factor only reduces it further. Infinite descent is impossible.
+
+\begin{theorem}[Adelic rational-point reduction]\label{thm:rational}
+For every nonzero $f\in\Z[x_1,\ldots,x_n]$ with $n\ge1$, one can effectively construct a smooth geometrically integral affine $\Q$-variety $V_f$, birational to $E\times\A^n_\Q$, such that projection to $x$ gives
+\begin{align*}
+ \operatorname{im}(V_f(\Q)\to\Q^n)&=\{x:f(x)=0\},\\
+ \operatorname{im}(V_f(\Q_v)\to\Q_v^n)&=\Q_v^n\quad\text{for every place }v.
+\end{align*}
+In fact $V_f$ has an adelic point, and its projection on adelic points surjects onto $\A^n(\mathbb A_\Q)$. Assuming (I2), rational-point existence remains undecidable for the promised class of these smooth affine varieties. The dimension $n+1$ here is allowed to vary; for a given $n$ all examples share the indicated birational type.
+\end{theorem}
+\begin{proof}
+Inside $C\times\A^n\times\G_m$ define
+\begin{equation}\label{eq:V}
+ V_f:\quad f(x)=t u,\qquad u\ne0.
+\end{equation}
+For a closed affine presentation, introduce inverses $a(s^2-1)=1$ and $bu=1$ along with the cubic and \eqref{eq:V}. By Lemma~\ref{lem:curve}, all rational points on $C$ have $t=0$; consequently the rational-point set of $V_f$ is naturally $Z(f)(\Q)\times\Q^*$, with base point fixed at $c_0$. The displayed rational projection is exact.
+
+For smoothness consider the single equation $f-tu=0$ in the smooth ambient product. Where $t\ne0$, its derivative in the $u$ direction is $-t\ne0$. Where $t=0$ on $C$, $dt$ is nonzero and $u$ is a unit, so the derivative in the curve direction is $-u\,dt\ne0$. The Jacobian criterion over $\Q$ (and its algebraic closure) gives smoothness of pure dimension $n+1$.
+
+On $t\ne0$, the variety is isomorphic to
+\[
+ (C\setminus\{c_0\})\times(\A^n\setminus Z(f))
+\]
+by solving $u=f(x)/t$, so this open is nonempty and geometrically integral. The complement is $\{c_0\}\times Z(f)\times\G_m$, whose dimension over $\overline\Q$ is at most $n$ for nonzero $f$ (it is empty for a nonzero constant). Thus it cannot contain any irreducible component of the smooth pure-dimensional variety. The dense open proves geometric integrality and the claimed birational equivalence.
+
+For $x\in\Q_v^n$ with $f(x)=0$, use $c_0,u=1$. Otherwise choose a local point of $C$ with $t\ne0$, supplied by Lemma~\ref{lem:curve}, and set $u=f(x)/t$. This proves local surjectivity.
+
+For the adelic assertion use the indicated affine model over $\Z[1/2]$. Given $p\ge11$ and $x\in\Z_p^n$, if $f(x)\in p\Z_p$, choose $t=f(x)$, $u=1$, and solve $t^2=s^3-s$ with $s\equiv0\pmod p$ by Hensel's lemma. The two inverses are integral. If $f(x)$ is a unit, the Hasse bound $\#E(\F_p)\ge p+1-2\sqrt p>4$ supplies an affine point with $t\ne0$: there are just four excluded points, the point at infinity and the three with $t=0$. Lift it to $E(\Z_p)$ by smoothness (or the nonzero derivative $2t$), and set $u=f(x)/t$. Now $t,u,s^2-1$ are units. Thus every integral $x$ at every prime $p\ge11$ admits an integral lift. For any adele $x$ all but finitely many components are integral; use these integral lifts and the preceding local lifts at the other places. This gives adelic surjectivity, in particular adelic nonemptiness.
+
+If there were a rational-point decider on this promised class, apply it to $V_f$. The zero polynomial is a trivial yes-instance of rational solvability, as are separately handled zero-variable inputs. The reduction for all remaining $f$ would contradict (I2).
+\end{proof}
+
+\begin{remark}[Quadratic equations and fixed arity]
+The cubic, inverse equations and the evaluation of $f$ in \eqref{eq:V} can also be quadratized by monic graph equations. This preserves the scheme and all point sets. It does not establish fixed ambient dimension for the rational-point undecidability conclusion from (I2) alone, since that input allows varying arity. Nor does it establish undecidability on rational varieties over $\Q$: $E\times\A^n$ is not rational.
+\end{remark}
+
+\section{Significance, related work, and limits}
+\paragraph{What the main theorem adds.} The usual negative solution of integral Hilbert tenth does not itself constrain the number of witnesses for a fixed input. The single-fold theorem permits a single computably described family with finite loci whose cardinalities encode halting times. The inverse construction then removes singularities and geometric nonrationality as possible explanations: every model is a smooth open of affine space over all of $\Z$, has completely unconstrained projected local inputs, and has a fixed Euclidean real topology. A known point removes the possibility that the difficulty is only in producing a first point. The exact count formula \eqref{eq:count} proves more than a qualitative undecidability statement. The reductions are independent of ETH, VP versus VNP, or the extended Riemann hypothesis, and hence do not need the Anthropic or AxiomMath results after surveying their catalogues.
+
+\paragraph{Related results and priority.} Poonen's 2009 theorem \cite{poonen} transfers rational-point decision algorithms from smooth projective geometrically integral varieties to general varieties. Kriebel's October 2026 note \cite{kriebel} applies that transfer to the announced rational Hilbert tenth result and gives a rational height noncomputability consequence. Theorem~\ref{thm:rational} instead treats an explicit affine family with fixed birational type in each dimension and a surjective local and adelic projection. It does not supersede the projective theorem. A limited literature search did not identify the exact package of promises in Theorem~\ref{thm:main}, but elementary reductions of this kind may be known or independently rediscovered. No first-in-literature claim, resolution of an independently identified open conjecture, or peer-review certification is made. The mathematical contribution here is the explicit reduction and the proof of its simultaneous promises.
+
+\paragraph{Dependency and implementation limits.} The polynomial $P$ is existentially supplied by (I1). This gives a rigorous existence theorem for a computable family (a finite polynomial can be hard-coded), not an explicit expanded universal polynomial or numerical dimension bound. The supplied Python checks test the elementary gadgets, their local lift logic, example counts and graph quadratization, not the universal single-fold input or a Lean kernel proof of this note. Theorems~\ref{thm:main} and \ref{thm:rational} are conditional on their respective repository claims under the requested assumption. No claim about decidability of a complete Brauer--Manin obstruction, or about the number of rational points on curves of fixed genus, is made.
+
+\paragraph{Further research questions.} Can an explicit small single-fold universal polynomial yield a competitive numerical ambient dimension? Can the integral count construction be made with at most two global integral points in the ordinary signed-integer model, rather than finitely many, without losing the local projection? Can a projective analogue preserve the adelic projection, or can the same rational decision problem be confined to a fixed dimension using only the stated upstream inputs? Finally, can the new reductions be formalized with explicit effective presentations in Lean, separating the elementary scheme arguments from the imported arithmetic statements?
+
+\begin{thebibliography}{9}\small
+\bibitem{singlefold} OpenAI mathematics collection, \emph{Single-fold Diophantine representations}, 24 September 2026, family 242. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Repository manuscript}.
+\bibitem{scope} OpenAI mathematics collection, \emph{Lean formalization scope, family 242}. \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{Scope documentation}; retrieved blob \texttt{bd25e975fa489a857799fe63e10890a3de33e9a7}.
+\bibitem{challenge} OpenAI mathematics collection, \emph{SingleFold.lean comparator statement}. \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{Statement source}; retrieved blob \texttt{1ca4b4e2c4aabdc4a3a8d45d661502273f4bf919}. The challenge statement itself contains a placeholder, not the checked solution.
+\bibitem{h10q} OpenAI mathematics collection, \emph{Hilbert's tenth problem over the rational numbers}, 6 October 2026, family 004. \href{https://github.com/openai/math/tree/main/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{Repository manuscript}. See also the \href{https://github.com/openai/math/blob/main/CONTENTS.md}{manuscript map}.
+\bibitem{poonen} B. Poonen, \emph{Existence of rational points on smooth projective varieties}, J. Eur. Math. Soc. 11 (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{doi:10.4171/JEMS/159}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, preprint, 6 October 2026. \href{https://aleckriebel.com/research/rational-point-undecidability/}{Research note and deposit}.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{\emph{formal-math}}, repository catalogue, surveyed 30 November 2026.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{\emph{The extended Riemann hypothesis for totally real fields}}, repository catalogue, surveyed 30 November 2026.
+\end{thebibliography}
+\end{document}

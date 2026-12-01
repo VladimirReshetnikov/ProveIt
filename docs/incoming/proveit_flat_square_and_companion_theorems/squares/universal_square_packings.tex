@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,graphicx}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb{N}_0}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ellab}[2]{L_{#1,#2}}
+\newcommand{\sqt}[3]{\put(#1,#2){\framebox(#3,#3){\ifnum#3>7\tiny #3\fi}}}
+\newcommand{\markq}[3]{\put(#1,#2){\makebox(0,0)[bl]{{\color{teal!25}\rule{#3\unitlength}{#3\unitlength}}}}\sqt{#1}{#2}{#3}}
+\title{One list of rational squares with every infinite compact zero-dimensional accumulation space}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+\begin{abstract}
+We specify one countable set of distinct rational side lengths whose squares
+pack the unit square up to a null set. Rearranging those same squares realizes
+every infinite compact metrizable zero-dimensional space, up to homeomorphism,
+as both the uncovered set and the set where infinitely many tiles accumulate.
+All arrangements use the same 21-piece dissection. A balanced arrangement
+has positive finite Hausdorff measure for the gauge $1/\log(e/r)$.
+Conversely, any full-area packing by distinct terminal sizes obtained from
+finitely many subdivision ratios has an accumulation set of upper box dimension zero.
+\end{abstract}
+
+\section{A fixed stock of squares}
+Take the following side lengths from Duijvestijn's side-112 square
+\cite{duij,proveit}:
+\[
+D=\{2,4,6,7,8,9,11,15,16,17,18,19,24,25,27,29,33,35,37,42,50\}.
+\]
+Put $p=17$, $q=19$, $a=p/112$, $b=q/112$ and $L_{ij}=a^i b^j$.
+Use exactly one closed square of each side in
+\begin{equation}
+\mathcal S=
+\left\{L_{ij}\frac{s}{112}:i,j\in\N,\ s\in D\setminus\{p,q\}\right\}
+\;\cup\;
+\left\{L_{ij}:i,j\ge1\right\}.                                      \label{stock}
+\end{equation}
+A point is a \emph{tile accumulation point} if every neighborhood meets
+infinitely many distinct tiles. A space is zero-dimensional if it has a base
+of sets that are simultaneously open and closed.
+\begin{theorem}\label{univ}
+For every infinite compact metrizable zero-dimensional space $X$, the unit
+square admits a packing by the stock \eqref{stock}, with all vertices rational
+and disjoint tile interiors. The uncovered set equals the tile accumulation
+set and is homeomorphic to $X$. Its area is zero.
+\end{theorem}
+
+Thus a convergent sequence with its limit and the entire Cantor space
+can occur with precisely the same tile sizes. The first leaves countably many
+uncovered points, the second uncountably many.
+
+\newpage
+\section{Choosing which square continues}
+In each active square insert a scaled copy of the certified dissection
+shown below. Call the $p$- and $q$-children marked. Their horizontal
+projections are $[65,82]$ and $[93,112]$ in the side-112 coordinates.
+They are separated by a gap $11/112$ of the parent's side. The $p$-child
+is interior. The $q$-child meets only the right edge. Use the displayed
+orientation in even generations and the half-turn in odd generations,
+both measured in the ambient coordinate system. A marked grandchild is
+then strictly inside its grandparent. Indeed, if a marked parent meets its
+parent's boundary, it does so on only one vertical edge, and its marked
+children avoid that edge.
+
+\begin{center}
+\setlength{\unitlength}{1.25pt}
+\begin{picture}(112,112)
+\sqt{0}{62}{50}\sqt{50}{77}{35}\sqt{85}{85}{27}\sqt{85}{77}{8}\markq{93}{66}{19}
+\sqt{50}{62}{15}\markq{65}{60}{17}\sqt{82}{66}{11}\sqt{82}{60}{6}\sqt{88}{42}{24}
+\sqt{0}{33}{29}\sqt{29}{37}{25}\sqt{54}{53}{9}\sqt{63}{60}{2}\sqt{63}{53}{7}
+\sqt{70}{42}{18}\sqt{54}{37}{16}\sqt{70}{0}{42}\sqt{29}{33}{4}\sqt{33}{0}{37}\sqt{0}{0}{33}
+\end{picture}\qquad
+\begin{minipage}[b]{.46\textwidth}
+\small Duijvestijn's 21-piece seed. The two shaded squares are the only
+possible locations of the next active pieces. Their prime sizes occur in
+no other tile as factors. The placement is drawn directly from the
+repository's integer-coordinate certificate \cite{proveit}.
+\end{minipage}
+\end{center}
+At generation $n$ keep exactly one active square of side $L_{i,n-i}$ for each
+$i=0,\ldots,n$. Start with $n=0$. Choose any index $k\in\{0,\ldots,n\}$
+and apply the following rule to each active parent.
+\[
+\begin{array}{c|ccc}
+\text{parent index }i&i<k&i=k&i>k\\ \hline
+\text{children kept active}&q&p,\ q&p
+\end{array}
+\]
+All remaining children become terminal tiles. A $q$-child keeps its index
+and a $p$-child increases it by one. Thus the new active indices are exactly
+$0,\ldots,n+1$, each once. The children of the splitting parent occupy indices
+$k,k+1$; all other parents have one continuing child.
+\begin{lemma}\label{arithmetic}
+Every choice of the splitting indices produces the same terminal stock
+\eqref{stock}, with each specified square occurring exactly once.
+\end{lemma}
+\begin{proof}
+All unmarked children stop. At the next generation, either extreme marked size
+has one predecessor and continues. Every interior marked size has two
+predecessors, and exactly one of the two children continues. This yields
+the two families in \eqref{stock} with their stated multiplicities.
+In either family, the prime valuations at 17 and 19 recover $(i,j)$:
+neither prime divides 112 or any unmarked $s$. Dividing out $L_{ij}$
+then leaves $s/112$ or $1$, which distinguishes every remaining case.
+\end{proof}
+
+\newpage
+\section{Which points are missed?}
+Let $U_n$ be the union of closed active squares at generation $n$ and
+$K=\bigcap_n U_n$. Every point outside $K$ is covered by a terminal square,
+since a finite dissection covers its entire parent. On the other hand each
+point of $K$ is the limit of a unique nested chain. Distinct chains
+separate at their first split by the positive marked-child gap. Existence
+of a chain follows by finite branching (or by disjointness of
+the active squares at every positive generation). Every chain limit lies in
+the interior of each of its active ancestors by the two-level interior
+property. Hence it avoids all terminal squares, including their edges.
+Every neighborhood of it contains arbitrarily late ancestors, each of which
+has unmarked terminal children. Outside $K$ one can choose a neighborhood
+disjoint from some compact $U_n$, so it meets only finitely many tiles.
+Consequently $K$ is exactly both sets in Theorem~\ref{univ}. Moreover
+$|U_n|\le(n+1)b^{2n}\to0$, and all finite stages have rational coordinates.
+
+\paragraph{Proof of topological universality.}
+An infinite compact zero-dimensional metric space has a countable separating
+family of clopen sets: take finite clopen covers of mesh $<1/m$ for all
+positive integers $m$. Their indicator functions embed $X$ in
+$\{0,1\}^{\mathbb N}$, with closed image by compactness. For each successive
+coordinate, separate each still-undivided current cell into its nonempty
+zero and one parts, working on one cell at a time and omitting trivial
+splits. There are finitely many splits to process at each coordinate.
+There are infinitely many splits in total, since finitely many could
+separate only finitely many points. This gives a sequence of finite clopen
+partitions, gaining precisely one cell at each step and eventually
+separating every two points of $X$.
+
+Match the initial cell with the root square. Whenever the next partition
+splits a cell, choose the corresponding active index $k$, match its two
+new cells to the marked children, and carry all remaining matches to
+their sole active children. Nested cells along a branch have nonempty
+intersection by compactness and this intersection is a singleton by
+separation. Conversely every $x\in X$ follows one branch. Mapping it
+to the chain limit gives a bijection $X\to K$. It is continuous since
+the matching partitions are clopen and the largest active diameter is
+at most $\sqrt2\, b^n$. Compactness of $X$ proves it is a homeomorphism.
+This proves Theorem~\ref{univ}.\hfill$\square$
+
+\paragraph{The area identity.}
+The equality of stocks can be checked independently against the total area.
+The seed has $\sum_{s\in D}(s/112)^2=1$, and geometric series give
+\[
+\sum_{t\in\mathcal S}t^2=
+\frac{1-a^2-b^2}{(1-a^2)(1-b^2)}
++\frac{a^2b^2}{(1-a^2)(1-b^2)}=1.
+\]
+This also explains why measuring uncovered area cannot distinguish
+these rearrangements.
+
+\newpage
+\section{An exact gauge for the balanced construction}
+Write $B(x,r)$ for a Euclidean ball. For $0<r\le1$ let
+$h(r)=1/\log(e/r)$ and put $h(0)=0$.
+\begin{theorem}
+A packing using the stock \eqref{stock} has a Cantor uncovered set $K$
+carrying a probability measure $\mu$ and constants $c,C>0$ with
+\[
+ c h(r)\le\mu(B(x,r))\le C h(r)
+ \qquad(x\in K,\ 0<r\le1/2).
+\]
+In particular $0<\mathcal H^{h}(K)<\infty$, and the minimum number of
+radius-$r$ balls covering $K$ is of order $\log(1/r)$ as $r\downarrow0$.
+\end{theorem}
+\begin{proof}
+View the active cells as binary words, adding a bit only when a cell
+splits. Always split one of the shortest words. Thus at level $n$, the
+$n+1$ active words have lengths $m$ or $m+1$ where
+$m=\lfloor\log_2(n+1)\rfloor$ (when $n+1$ is a power of two all have
+length $m$). Each is eventually split. Map the fair Bernoulli measure
+on binary sequences to $K$. Each level-$n$ cylinder, meaning the part of
+$K$ in one active square, has mass between $1/(2(n+1))$ and $2/(n+1)$.
+
+Every cylinder has diameter at most $\sqrt2\,b^n$. Distinct level-$n$
+cylinders are separated by at least $g a^{n-1}$, $g=11/112$, by applying
+the marked-child gap at their last common ancestor. For small $r$ take the
+least $n$ with $\sqrt2\,b^n< r$ to put a whole cylinder in $B(x,r)$.
+For the upper bound take the largest $n$ with $g a^{n-1}>2r$; the ball meets
+at most one level-$n$ cylinder. Both integers are comparable to
+$\log(1/r)$, giving the estimates. Increasing constants extends them to
+the displayed range.
+
+The ball upper bound gives positive Hausdorff $h$-measure: any sufficiently
+fine cover pays at least a constant times the masses it covers, since each
+nonempty part of diameter $d$ fits in a ball of radius $2d$ centered in $K$
+and $h(2d)\asymp h(d)$. Covering by the $n+1$ level-$n$ cylinders costs
+at most $(n+1)h(\sqrt2\,b^n)=O(1)$, proving finiteness. At radius $r$, the
+ball upper bound supplies the lower covering count, and the cylinders at
+the first depth with $\sqrt2\,b^n<r$ supply the upper count.
+\end{proof}
+\paragraph{Same covering order, different Hausdorff measures.}
+All switching schedules have $N_K(r)\asymp\log(1/r)$: the same diameter
+bound covers $K$, while the $n+1$ nonempty, separated cylinders force
+$n+1$ balls whenever $2r<g a^{n-1}$. The convergent-sequence arrangement
+has $\mathcal H^h(K)=0$ by countability.
+
+\paragraph{A finite variant.}
+For a prescribed finite cardinality $m\ge1$, run $m-1$ ordinary steps
+and then keep only the $q$-child of every active square forever. The active
+indices stay contiguous and distinct, and each marked size has at most
+one terminal copy: each parent produces a distinct terminal $p$-child.
+The valuation argument still applies across generations and to unmarked
+sizes. Exactly $m$ rays remain. The resulting stock may depend on $m$.
+
+\newpage
+\section{A converse for finite sets of subdivision ratios}
+In any recursive subdivision by finitely many square patterns with a
+common finite ratio set $R\subset(0,1)$, let terminal squares have
+pairwise distinct sizes. Require that they cover full area. Internal squares
+are allowed to have repeated sizes. Write $d$ for the rank of the
+multiplicative group generated by $R$ and $N_E(r)$ for the number of
+radius-$r$ balls needed to cover the tile accumulation set $E$.
+\begin{theorem}
+For $0<r\le1/2$,
+\[
+ N_E(r)=O_R\big((1+\log(1/r))^{d-1}\big).
+\]
+In particular $E$ has upper box dimension zero whenever it is nonempty.
+\end{theorem}
+\begin{proof}
+Normalize the root side to 1. In the additive group generated by
+$\{-\log u:u\in R\}$, take a $\mathbb Z$-basis of $d$ real numbers
+$\lambda_i$; the group is finitely generated and torsion free.
+A side length with negative logarithm in $[j,j+1)$ is obtained in
+$O_R(j+1)$ steps, as every step adds at least $\min_{u\in R}(-\log u)>0$.
+Its integer basis coordinates are thus $O_R(j+1)$. Once the first $d-1$
+coordinates are fixed, the last lies in an interval of length
+$1/|\lambda_d|$. There are at most $O_R((1+j)^{d-1})$ distinct terminal
+sides in the shell. Summing their squared sides in shells $j\ge\lfloor t\rfloor$
+shows that the total area of terminal squares with side at most $e^{-t}$
+is $O_R(e^{-2t}(1+t)^{d-1})$, since an exponential tail dominates a polynomial.
+
+On each infinite branch stop at its first square of side at most $r$.
+These stopping squares have disjoint interiors and sides greater than
+$r\min R$. By full area, each is filled up to null sets by its terminal
+descendants, all of side at most $r$. Consequently their number is bounded
+by the preceding area estimate divided by $(r\min R)^2$. They cover
+all branch limits. An accumulation point is a branch limit: it lies in
+every closed union of active squares, since the other tiles through any
+fixed generation form a finite list. Finite branching yields a nested
+chain through it. Each stopping square fits in one radius-$r$ ball.
+\end{proof}
+Upper box dimension zero implies topological dimension zero here by an
+elementary argument: for each $x\in E$ the distance image $\{|x-y|:y\in E\}$
+also has upper box dimension zero, so it contains no interval. Arbitrarily
+small radii missing that image give clopen neighborhoods in $E$.
+
+\paragraph{Scope and related work.}
+Duijvestijn supplied the finite seed \cite{duij}; ProveIt supplies its
+checked coordinates and scaling theorem \cite{proveit}. Addario-Berry and
+Leavitt obtain a unique accumulation point almost surely in a random
+infinite squaring of a rectangle \cite{random}. The present construction
+prescribes an accumulation space while keeping the entire set of lengths fixed.
+These sources do not establish that assertion. Its priority beyond this
+comparison is open. The infinite theorems here have human-readable proofs.
+The companion Python program checks the seed and finite instances exactly.
+
+\begin{thebibliography}{9}\small
+\bibitem{duij} A. J. W. Duijvestijn.
+\href{https://doi.org/10.1016/0095-8956(78)90041-2}{Simple perfect squared square of lowest order}.
+\emph{J. Combin. Theory B} 25 (1978), 240--243.
+\bibitem{proveit} V. Reshetnikov, \emph{ProveIt},
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Combinatorics/SquaredSquare}{Combinatorics/SquaredSquare},
+especially \texttt{Lean/SquaredSquare/Duijvestijn.lean} and \texttt{Scaling.lean}.
+\bibitem{random} L. Addario-Berry and N. Leavitt.
+\href{https://arxiv.org/abs/1405.2870}{Random infinite squarings of rectangles}.
+\emph{Ann. Inst. H. Poincar\'e Probab. Statist.} 52 (2016), 596--611.
+\end{thebibliography}
+\end{document}

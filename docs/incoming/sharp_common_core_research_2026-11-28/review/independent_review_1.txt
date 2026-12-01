@@ -1,0 +1,57 @@
+# Independent audit of the sharp common-core stability inequality
+
+## Result checked
+
+Let a simple a-uniform hypergraph have m >= 3 edges, v vertices, and no isolated vertices. For nonempty edge support F of size at least two write d(F)=(|F|-1)/(|V(F)|-a). Suppose the unique maximizing support is the full edge set, with mu=(m-1)/(v-a), and let mu_star be the maximum over proper supports of size at least two. Thus 0 < mu_star < mu.
+
+For finite-dimensional subspaces H_e over any field let U=sum H_e, C=intersection H_e, c=dim C, R=sum dim H_e-dim U, Delta=sum_v dim(sum_{e incident v}H_e)-a dim U, and S=mu Delta-R.
+
+The claimed inequalities are correct:
+
+R <= mu_star Delta + ((m-1)-mu_star(v-a))c,
+
+D := R-(m-1)c <= [mu_star/(mu-mu_star)] S.
+
+## Crucial flag lemma, independently checked
+
+If a nonzero-span family has zero total intersection, it admits a nonzero line L contained in at least one member such that the images of all members in U/L still have zero total intersection.
+
+If one member is zero, take any line from a nonzero member. The zero member remains zero after every quotient, so this case is immediate.
+
+Otherwise order the family and take the least j with I_j=H_1 intersect ... intersect H_j=0. Then j>=2, I_(j-1) is nonzero, and a line L in I_(j-1) exists. Since L is contained in each of H_1,...,H_(j-1), their quotient intersection is I_(j-1)/L. Its intersection with the image (H_j+L)/L is
+
+  (I_(j-1) intersect (H_j+L))/L
+  = ((I_(j-1) intersect H_j)+L)/L
+  = 0.
+
+This identity uses only L <= I_(j-1); it does not assert that arbitrary intersections commute with arbitrary quotients. All later members can only shrink the intersection. Repeating decreases dim U by one, maintains zero common intersection, and hence ensures that every support of a quotient line is proper. This is valid in finite fields as well as infinite fields; no generic line is required.
+
+## Derivation
+
+First quotient by C. Since C is contained in every H_e and every vertex star span, the quotient defects are R_bar=R-(m-1)c and Delta_bar=Delta-(v-a)c. Its common intersection is zero.
+
+Apply the flag lemma repeatedly. At a quotient line L, let F_L be its edge support and U_L the vertices whose star span contains it. Rank-nullity gives defect increments |F_L|-1 and |U_L|-a. Every F_L is nonempty and proper, and V(F_L) is contained in U_L. If |F_L|>=2, the increment ratio is at most mu_star. If it is a singleton, the first increment is zero and the second is nonnegative. Summing yields R_bar <= mu_star Delta_bar. Also S=mu Delta_bar-R_bar. Elimination gives the claimed stability bound.
+
+## Exact distance interpretation
+
+Among all H'_e <= H_e containing C and having H'_e/C independent in U/C, the minimum of sum codim(H'_e,H_e) is exactly D. The retained total dimension is at most dim U+(m-1)c, proving the lower bound. For attainment, scan bases of H_e/C and greedily retain a basis of U/C, assigning each retained vector to its original edge. Pull the resulting private subspaces back and include C. This attains the lower bound, preserves the entire original span, and yields H'_e=C direct-sum P_e and U=C direct-sum (direct-sum_e P_e).
+
+## Sharpness
+
+Choose a maximizing proper support F and a nonzero line L. Put H_e=L for e in F and H_e=0 otherwise. Then C=0, R=|F|-1, Delta=|V(F)|-a, and R=mu_star Delta. Thus D/S=mu_star/(mu-mu_star). Independent direct sums with a full common core and arbitrary private spaces preserve equality and allow any desired common-core dimension.
+
+## Closed-form examples
+
+For the complete graph K_n, n>=3, write m=binom(n,2). Then mu=(n+1)/2, mu_star=(m-2)/(n-2), and the exact edit constant is m-2. The refined inequality is R<=mu_star Delta+c. A full graph minus one edge attains mu_star. For n=4 a triangle also attains it; for n>=5 the smaller-vertex complete supports have strictly smaller density. For n=3 all proper two-edge supports have density one.
+
+For a cycle C_l, l>=3, mu=(l-1)/(l-2), mu_star=1, and the exact edit constant is l-2. The refined inequality is R<=Delta+c.
+
+## Prior-art check
+
+Primary sources inspected:
+
+- Jakhar, Kurri, Chillara, Prabhakaran, Fractional Subadditivity of Submodular Functions: Equality Conditions and Their Applications, arXiv:2501.12058v1, https://arxiv.org/html/2501.12058v1 . This studies approximate modularity and equality in fractional subadditivity. It does not give the exact retained-common-intersection edit constant described here.
+- The same authors, Generalized Information Inequalities via Submodularity, and Two Combinatorial Problems, arXiv:2601.15723v1, https://arxiv.org/html/2601.15723v1 . Convex-functional extensions, projection and extremal-graph applications; no matching common-core stability statement located.
+- Ryan Kinser, New inequalities for subspace arrangements, arXiv:0905.1519v3, https://arxiv.org/pdf/0905.1519 . General linear-rank inequality background, including inequalities beyond submodularity. No matching proper-support density formula located.
+
+Targeted searches found no identical theorem. This is evidence of distinction within the inspected sources, not an exhaustive priority certificate. The source repository expressly asks this exact sharp-equality stability question; the derivation above answers it with the best constant and a concrete optimal repair algorithm.

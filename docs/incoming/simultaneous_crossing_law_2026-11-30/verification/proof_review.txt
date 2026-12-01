@@ -1,0 +1,138 @@
+Internal proof review and exact finite verification
+====================================================
+
+Scope
+-----
+This is a model-assisted review performed separately from the proof-writing
+work, not human peer review or a formal kernel certificate.
+This review checks the proposed cumulative restricted-Fock construction,
+the spectral geometric lower bound, the weighted profile optimization,
+and the elementary entropy argument. It is not an independent formal Lean
+verification of either source repository or of the entire new theorem.
+
+Verdict
+-------
+No mathematical error was found in the proposed construction or in the
+matching weighted lower/upper calculations. The upper construction uses
+Anthropic's integral locality identity (Appendix B, Lemma 9); the expanded
+normal-ordering proof in sections/06_integral_identity.tex was also
+reviewed and found sound, so including that proof makes this input explicit
+within the manuscript. The lower bound relies on OpenAI's Euclidean spectral
+price theorem with its compatible seminorm property. The positive-
+characteristic passage uses finite integral identities and avoids illegal
+factorial division.
+
+Algebraic review
+----------------
+1. Every mode matrix on a fixed graded input is finite and integral before
+   reduction. Its normal-ordered factors are multiplication by t_i and
+   i times differentiation by t_i.
+2. In characteristic p, these operators preserve the homogeneous ideal
+   J=(t_{pi})+(t_i^p:p does not divide i). The quotient monomial basis is
+   precisely the p-admissible partitions.
+3. The scalar z_mu is invertible for admissible mu. The pairing identity
+   a_mu[-h] t_nu=z_nu delta_mu,nu is first established over the integers.
+   It is then reduced and normalized by z_nu. One must not reduce the
+   original h!-normalized identity and then divide by h!.
+4. The operator identities descend on the input space. No unproved descent
+   of the polynomial-label-to-field map is required.
+5. Cumulative labels of different energies are separated by the condition
+   wt(x)=wt(v)=h. The action space includes the vacuum and all energies
+   at most E. Each Q_s preserves action energy automatically.
+6. The factorization coordinates are (h,i,tau), with no extra action-energy
+   coordinate. Once h,i,tau and the shift are fixed, the input and output
+   energies are forced. Thus the stated prefactor H(H+2) is correct.
+7. Intermediate energies are at most E+H+s in the row factorization and
+   E+H-s in the column factorization. Both factorizations are for exactly
+   the same tensor piece A_s. The support is |s|<=H+E.
+8. The reconstructed locality proof has the correct contraction coefficient
+   (-1)^{m-1}(m+n-1)!/((m-1)!(n-1)!). The reversed contraction has the same
+   rational kernel. Multiplication by (z-w)^{h+h'} clears all poles;
+   complete Wick matchings give the scalar identity, and the vacuum w^0
+   coefficient identifies that scalar as a[-h]b. All divided derivatives
+   are used over Q before the resulting integral identity is reduced.
+
+Entropy review
+--------------
+The admissible occupation generating function is
+  Z_p(t)=P(t)P(p^2 t)/P(pt)^2,
+where P(t)=product_{j>=1}(1-exp(-jt))^{-1}. Its leading logarithm is
+  A_p/t,  A_p=(pi^2/6)(1-1/p)^2.
+The explicit expected-occupation Riemann sum gives mean A_p/t^2(1+o(1));
+bounded occupations below j=1/t and an exponential tail above it give
+variance O_p(t^{-3}). The proposed exponential tilt and Chebyshev argument
+correctly proves log D_p(H)=2 sqrt(A_p H)+o(sqrt H) for cumulative counts.
+This avoids any false use of monotonicity for exact-level coefficients.
+All rates are stated for a fixed characteristic. A rate uniform as the
+characteristic varies with dimension was not proved and is not claimed.
+
+Spectral and geometric review
+-----------------------------
+The ordinary sum of tensors is a local restriction of their direct sum.
+Thus a spectral point satisfies F(sum_i T_i)<=sum_i F(T_i), even with
+cancellation. For the parallelogram placement with side vectors of lengths
+theta and 1-theta, mean width is 2. Placement subadditivity bounds the
+spectral value of a piece by r_R^theta r_C^(1-theta).
+
+The crossing value is maximized over the angle between those vectors.
+Writing a=log_2 N, b=log_2 M, A=max(a,b), B=min(a,b), the interior optimizer
+is feasible exactly when |2theta-1|<=B/A. The resulting exponent is
+  sqrt(2(a^2+b^2)(theta^2+(1-theta)^2))
+there, and A+B|2theta-1| outside. This matches the support function of
+the upper-bound quarter disk x^2+y^2<=2(a^2+b^2), clipped by x,y<=a+b.
+The extreme support points are (a+b,|a-b|) and its transpose.
+
+The same lower bound passes to the Zariski closure of each fixed cost
+sublevel over the algebraic closure. In ambient tensor dimension D, nth
+tensor powers of a point in the closure lie in a span of at most
+binom(n+D-1,D-1) powers of original points. Subadditivity and nth roots
+remove that polynomial overhead. This is an elementary argument and
+does not require choosing a degeneration of each factor separately.
+
+Endpoint qualifications
+-----------------------
+Zero summands are omitted, avoiding 0^0 when theta is 0 or 1.
+One-dimensional wire cases follow separately from ordinary matrix rank.
+The weighted cost exponent is established; this is not a claim that all
+individual rank pairs in the clipped disk are attainable.
+
+Independent exact computation
+-----------------------------
+code/verify_direct.py expands equation (47) directly into
+normal-ordered creation and annihilation monomials. It does not import or
+call the other verifier's O2 recursive mode implementation. Derivatives
+operate only on the original residual input; newly created variables are
+kept separately until the end. Arithmetic and Gaussian elimination are
+performed exactly modulo the specified prime.
+
+The following cases passed:
+  p=2, H=5, E=4: 4 label states, 4 action states;
+  p=2, H=8, E=4: 8 label states, 4 action states;
+  p=3, H=3, E=3: 4 label states, 5 action states;
+  p=5, H=2, E=4: 3 label states, 12 action states.
+All include the vacuum action and multiple label energies. For every entry
+and every relevant s, the checks confirm locality, grade preservation,
+support, the summed crossing identity, both exact flattening ranks, and
+the bounds H(H+2)D_p(E+H+s) and H(H+2)D_p(E+H-s).
+The complete per-piece ranks are in direct_results.json.
+
+The weighted closed-form optimization was reviewed analytically against
+both the angle optimizer and the clipped-disk support candidates.
+
+What was not verified
+---------------------
+- No entire upstream Lean development was rebuilt in this audit.
+- The full Euclidean price theorem is an imported theorem, not reproved.
+- Finite examples are not substitutes for the universal algebraic proof.
+- No exhaustive literature review or guarantee of global novelty is made.
+- No uniform-in-characteristic asymptotic error estimate is claimed.
+- No new improved 3-SAT exponent, matrix multiplication exponent, or
+  Boolean circuit lower bound follows merely from this audit.
+
+Related work to acknowledge
+---------------------------
+Khoruzhii's integral fermionic crossing construction; Pokutta's exact-energy
+crossing refinement; Sra's multiquadratic and partial-transpose exponents;
+and Li--Mu's established modular Heisenberg vertex-algebra theory. The
+specific distinction here is simultaneous row/column bounds on the same
+polylogarithmic family of pieces, and the resulting weighted cost profile.

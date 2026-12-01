@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=0.93in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\Pp}{\mathbb P}
+\newcommand{\Disc}{\Delta}\newcommand{\cube}{\mathcal H}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\DeclareMathOperator{\Gal}{Gal}
+\setlength{\emergencystretch}{2em}
+\title{Prime-polynomial Hilbert cubes of completely split primes\\at quadratic logarithmic discriminant height}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting two recent AI-assisted results as theorem inputs, we prove a uniform, finite-scale arithmetic configuration theorem. Fix a degree bound $n_0$, a dimension $m$, and integer polynomials $h_1,\ldots,h_m$ of degree at least two, with positive leading coefficients and unit roots modulo every modulus. For every totally real or CM Galois field $K/\Q$ of degree at most $n_0$ and sufficiently large absolute discriminant $\Delta$, there are $2^m$ distinct rational primes, all splitting completely in $K$, of the form
+\[
+ a+\sum_{i=1}^m\epsilon_i h_i(r_i),\qquad \epsilon_i\in\{0,1\},\quad r_i\in\Pp.
+\]
+They lie in $[X,3X]$ with $X\asymp(\log\Delta)^2$, and their diameter is bounded by a fixed power of $\log\log\Delta$. The side lengths can be chosen superincreasing; the prime parameters can be chosen distinct. In fact one can pack a positive fraction of the completely split primes at that height into disjoint such cubes. We also prove that the local unit-root condition is necessary and sufficient for universal split-prime recurrence with unbounded prime parameters. A further result combines these cubes with a prescribed-length arithmetic progression, using a third AI-assisted theorem. The proof separates the analytic supply of primes from an elementary quantitative recurrence amplification. No undecidability statement is used.
+\end{abstract}
+\section{Statement and scope}
+Write $\Pp$ for the positive rational primes. A polynomial $h\in\Z[t]$ is called \emph{prime-intersective} if, for each integer $q\ge1$, there exists $r\in\Z$ with $\gcd(r,q)=1$ and $h(r)\equiv0\pmod q$. All polynomials in this note are prime-intersective, have degree at least two, and have positive leading coefficients. For a number field $K$, put
+\[
+ n=[K:\Q],\qquad \Delta=\abs{\operatorname{disc}(K)},\qquad L=1+n+\log\Delta.
+\]
+For an integer $X\ge3$, let $S_K(X)$ denote the rational primes in $(X,3X]$ unramified in $K$ and splitting completely there. A cube with positive side lengths $d_1,\ldots,d_m$ and base $a$ is the set $\{a+\sum_i\epsilon_i d_i:\epsilon_i\in\{0,1\}\}$. If $d_i>\sum_{j<i}d_j$ for each $i$, its vertices are all distinct: compare two subset sums at their largest differing index.
+
+\begin{theorem}[Uniform finite-scale cube theorem]\label{thm:main}
+Fix $m\ge1$ and polynomials $h_1,\ldots,h_m$ as above. There are constants $A,E\ge1$ depending only on this list such that for every Galois field $K/\Q$ that is totally real or CM, and every integer $X$ satisfying
+\begin{equation}\label{eq:conditions}
+ X\ge10^6 L^2,\qquad X\ge A(n\log(3X))^E,
+\end{equation}
+there are pairwise vertex-disjoint cubes contained in $S_K(X)$, with the following properties:
+\begin{enumerate}
+\item each has side lengths $d_i=h_i(r_i)>0$ for distinct rational primes $r_i$;
+\item each has $d_i>\sum_{j<i}d_j$ and diameter at most $A(n\log(3X))^E$;
+\item the cubes cover more than half of $S_K(X)$. Their number is at least $X/(2^{m+2}n\log(3X))$.
+\end{enumerate}
+Any fixed finite list of primes may also be forbidden as parameters $r_i$, on changing $A,E$ only. For each fixed bound $n_0$ on $n$, the second condition in \eqref{eq:conditions} holds at $X=\lceil10^6L^2\rceil$ for sufficiently large $\Delta$, uniformly in the field. In particular the diameter at this height is $O_{n_0,h_1,\ldots,h_m}((\log\log\Delta)^E)$.
+\end{theorem}
+The main point is simultaneous control of configuration shape, height, and diameter. The familiar least-prime Chebotarev bound has quadratic logarithmic height, but does not prescribe an additive pattern. An arbitrary finite number of small split primes also does not force the pattern in Theorem~\ref{thm:main}. For $h_i(t)=(t-1)^2$ one obtains an additive cube with every direction the square of one less than a prime. The exponent $E$ here is not asserted optimal, nor is it numerically evaluated.
+
+\paragraph{Status.} The result is a derived theorem under the requested acceptance of the source results, not a new proof of their underlying conjectures. The transfer argument below is supplied in full. We found no exact match in a targeted literature search, but priority has not been established exhaustively. Calling the result a major breakthrough independently of the inputs would be premature.
+
+\section{The three theorem inputs}
+\subsection*{Input I: Dedekind ERH for totally real and CM fields}
+The repository \cite{axiom} states nonvanishing in $\Re s>1/2$ for the pole-removed Dedekind zeta function of every totally real or CM number field; see the public Lean declarations \texttt{totallyReal\_poleRemovedZeta} and \texttt{cm\_poleRemovedZeta} in the namespace \texttt{LiteratureERH}. The functional equation and the conjugation symmetry then put every nontrivial zero on the critical line. This is the Dedekind GRH used below. The source explicitly treats the averaged Colmez theorem, Brumer--Stark theorem, and dyadic Brumer--Stark theorem as external axioms; we accept the result under the user's premise, not as an independently checked proof of these axioms. No Artin holomorphy assumption is needed.
+
+\subsection*{Input II: prime-intersective difference avoidance}
+Theorem 1.1 (first theorem in the introduction) of \cite{diff} asserts that for each polynomial $h$ as specified there exist $C_h\ge1$ and $c_h>0$ such that for all integers $B\ge1$,
+\begin{equation}\label{eq:avoid}
+ A\subseteq[1,B],\quad (A-A)\cap\{h(r):r\in\Pp\}\subseteq\{0\}
+ \quad\Longrightarrow\quad |A|\le C_hB^{1-c_h}.
+\end{equation}
+Here and below $[1,B]$ in a discrete set context means the integers in the interval. Replace $c_h$ by $\min(c_h,1)$ without harm. Since $A-A$ is symmetric, the forbidden positive distances can be taken to be
+\[
+ D_h=\{\abs{h(r)}:r\in\Pp,\ h(r)\ne0\}.
+\]
+The result relies in its source on a companion zero-free half-plane theorem for Dirichlet $L$-functions. We use only the explicit avoidance statement, not details of the source's analytic proof. A convenient example is $(t-1)^2$, since $1$ is a unit root modulo every modulus.
+
+\subsection*{Input III (optional extension): quasipolynomial Szemer\'edi}
+For fixed $k\ge3$, \cite{ap} gives constants $C_k,c_k,\eta_k>0$ with
+\begin{equation}\label{eq:ap}
+ r_k(B)\le C_k B\exp\{-c_k(\log B)^{\eta_k}\},
+\end{equation}
+where $r_k(B)$ is the largest size of a subset of $[1,B]$ containing no nonconstant $k$-term arithmetic progression. We use this only in Section~\ref{sec:grids}; Theorem~\ref{thm:main} requires Inputs I and II only. The supplied Anthropic repository \cite{anthropic} was surveyed; none of its listed projects is needed for this proof.
+
+\section{Uniform supply of split primes at low height}
+\begin{lemma}[Smoothed prime supply]\label{lem:analytic}
+Assume Dedekind GRH for a Galois number field $K/\Q$. For every integer $X\ge10^6L^2$,
+\[
+ |S_K(X)|\ge \frac{X}{2n\log(3X)}.
+\]
+\end{lemma}
+\begin{proof}
+For nonzero integral ideals $\mathfrak a$ write $\Lambda_K(\mathfrak a)=\log N\mathfrak p$ if $\mathfrak a=\mathfrak p^j$ for a prime ideal and $j\ge1$, and zero otherwise. Put
+\[
+ F(t)=\sum_{N\mathfrak a\le t}\Lambda_K(\mathfrak a)(t-N\mathfrak a).
+\]
+The explicit smoothed prime-ideal theorem of Greni\'e and Molteni \cite[Theorem 1.1]{gm} gives, under Dedekind GRH, the following deliberately loose simplification for all $t\ge3$ (also for $K=\Q$):
+\begin{equation}\label{eq:smooth}
+ \left|F(t)-\frac{t^2}{2}\right|\le20 L t^{3/2}.
+\end{equation}
+Indeed, their first estimate, for $K\ne\Q$, is bounded above after discarding negative terms by
+\begin{align*}
+ t^{3/2}(0.5375\log\Delta+5.3879)&+nt\log t\\
+ &+t(1.0155\log\Delta+8.3419)+\log\Delta+4.
+\end{align*}
+Use $\log t\le\sqrt t$, $t\ge3$, and $L=1+n+\log\Delta$; the sum of the four corresponding coefficient bounds is less than $20$. Their separate estimate for $\Q$ is smaller still.
+
+Take the second finite difference, divided by $X$:
+\[
+ W=\frac{F(3X)-2F(2X)+F(X)}X
+   =\sum_{\mathfrak a}\Lambda_K(\mathfrak a)w_X(N\mathfrak a),
+\]
+where $w_X(u)$ is zero outside $[X,3X]$, equals $(u-X)/X$ on $[X,2X]$, and $(3X-u)/X$ on $[2X,3X]$. In particular $0\le w_X\le1$. By \eqref{eq:smooth},
+\begin{equation}\label{eq:W}
+ W\ge X-240 L\sqrt X,
+\end{equation}
+since $20(3^{3/2}+2\cdot2^{3/2}+1)<240$. The main term $X$ follows by taking the same second difference of $t^2/2$.
+
+We remove contributions from all prime-power norms $p^j$ with $j\ge2$, including prime ideals of higher residue degree. At a given $p^j$, the total coefficient is at most $n\log p$: if the prime ideals above $p$ have residue degrees $f_i$ and ramification indices $e_i$, the coefficient is $\sum_{i:f_i\mid j}f_i\log p\le\sum_i e_i f_i\log p=n\log p$. Let $Y=3X$ and $\theta(y)=\sum_{p\le y}\log p$. The elementary bound $\theta(y)\le4y$ for $y\ge1$ follows by bounding the prime product on $(2^{a-1},2^a]$ by $\binom{2^a}{2^{a-1}}\le2^{2^a}$ and summing dyadically. Consequently the total higher-power contribution is at most
+\begin{align*}
+ n\sum_{2\le j\le\log_2Y}\theta(Y^{1/j})
+ &\le4n\big(\sqrt Y+(\log_2Y)Y^{1/3}\big)\\
+ &\le20n\sqrt Y\le35n\sqrt X.
+\end{align*}
+The penultimate inequality follows from $(\log_2Y)Y^{-1/6}\le6/(e\log 2)<4$, by maximizing $u e^{-u/6}$ for $u=\log Y\ge0$.
+
+The remaining norm-$p$ contribution from ramified rational primes is bounded by $n\sum_{p\mid\Delta}\log p\le n\log\Delta\le L^2$. For an unramified prime in a Galois extension, the residue degrees are all equal; thus norm-$p$ prime ideals exist exactly when $p$ splits completely, in which case there are $n$ of them. We obtain
+\begin{align*}
+ n\sum_{p\in S_K(X)}\log p\,w_X(p)
+ &\ge X-275L\sqrt X-L^2\ge X/2,
+\end{align*}
+where $X\ge10^6L^2$ was used. Every summand on the left is at most $n\log(3X)$. This proves the claim.
+\end{proof}
+\begin{remark}
+The smoothing is important: applying a pointwise prime number theorem with logarithmic loss would typically move the guaranteed height above $O(L^2)$. The triangle weight proves a supply, rather than merely the existence of one split prime. It uses only GRH for $\zeta_K$, and not GRH for all Artin $L$-functions.
+\end{remark}
+
+\section{An elementary amplification of power-saving recurrence}
+We prove a combinatorial result for arbitrary sets of distances. It converts a one-pair avoidance estimate into many-dimensional cubes, while controlling the diameter and excluding small side lengths.
+\begin{lemma}[Popular large distance]\label{lem:popular}
+Let $D\subseteq\Z_{>0}$. Suppose that for any $B\ge1$, any $D$-difference-free subset of $[1,B]$ has size at most $CB^{1-c}$, where $C\ge1$ and $0<c\le1$. Let $A\subseteq[1,N]$, $|A|\ge\delta N$, $0<\delta\le1$, and let $R\ge0$ be an integer. Set
+\begin{equation}\label{eq:B}
+ B=\left\lceil(4C(R+1)/\delta)^{1/c}\right\rceil.
+\end{equation}
+If $B\le N$, there exists $d\in D$ with $R<d<B$ and
+\begin{equation}\label{eq:popular}
+ |A\cap(A-d)|\ge\delta N/(4B).
+\end{equation}
+Here $A-d=\{x-d:x\in A\}$.
+\end{lemma}
+\begin{proof}
+Make a finite graph on $A$ in which a pair forms an edge if it is within the same block of a partition of $[1,N]$ into consecutive blocks of length at most $B$, and its positive distance belongs to $D\cap(R,B)$. Let $I$ be an independent set. Within each block, partition $I$ by residues modulo $R+1$. Two distinct elements of one residue class have distance at least $R+1$, and distance at most $B-1$. Hence each class is $D$-difference-free. Translating its enclosing block into $[1,B]$ shows that the class has size at most $CB^{1-c}$, even for the last partial block. As $B\le N$, there are at most $2N/B$ blocks, and therefore
+\[
+ |I|\le 2C(R+1)N B^{-c}\le\delta N/2.
+\]
+A maximal matching (not necessarily a maximum matching) leaves an independent set of unmatched vertices, so has at least $(|A|-\delta N/2)/2\ge\delta N/4$ edges. There are fewer than $B$ possible positive edge lengths. Pigeonholing gives some common length $d\in D\cap(R,B)$ on at least $\delta N/(4B)$ matching edges. Each smaller endpoint is distinct and belongs to $A\cap(A-d)$. This proves \eqref{eq:popular}.
+\end{proof}
+\begin{theorem}[Quantitative cube packing]\label{thm:comb}
+Let $D_1,\ldots,D_m\subseteq\Z_{>0}$ satisfy the hypothesis of Lemma~\ref{lem:popular}, with common $C\ge1$ and $0<c\le1$ (take the maximum and minimum, respectively). Let $R_0\ge0$ be an integer. There are constants $K_m,E_m\ge1$ depending only on $C,c,m,R_0$ such that, if $N\ge K_m\delta^{-E_m}$, then any $A\subseteq[1,N]$ of size $\ge\delta N$ contains a cube with $d_i\in D_i$, $d_i>R_0+\sum_{j<i}d_j$, and $\sum_i d_i\le K_m\delta^{-E_m}$. Its existence persists in every subset of size at least $\delta N$.
+\end{theorem}
+\begin{proof}
+Use the following predetermined bounds, which depend only on the initial parameters:
+\begin{align}\label{eq:recursion}
+ \delta_0&=\delta, & T_0&=R_0,\
+ B_i&=\left\lceil(4C(T_{i-1}+1)/\delta_{i-1})^{1/c}\right\rceil,
+ &T_i&=T_{i-1}+B_i,\
+ \delta_i&=\delta_{i-1}/(4B_i).&&
+\end{align}
+Assume for now that $B_i\le N$ for $1\le i\le m$. Start with $A_0=A$. Apply Lemma~\ref{lem:popular} to $A_{i-1}$, $D_i$, $R=T_{i-1}$, and density lower bound $\delta_{i-1}$. Select its distance $d_i$ and set $A_i=A_{i-1}\cap(A_{i-1}-d_i)$. Induction gives $|A_i|\ge\delta_iN>0$ and
+\begin{equation}\label{eq:anchor}
+ A_i=\bigcap_{\epsilon\in\{0,1\}^i}\left(A-\sum_{j=1}^i\epsilon_j d_j\right).
+\end{equation}
+The identity follows by intersecting the two translates corresponding to the new bit. Any $a\in A_m$ is a cube base, and $d_i>T_{i-1}\ge R_0+\sum_{j<i}d_j$. Its diameter is $\sum_i d_i\le T_m$. This also proves that all its vertices are distinct.
+
+For completeness the bounds are polynomial in $\delta^{-1}$. Set $e_0=1$ and $e_i=(1+2/c)e_{i-1}$. If $T_{i-1}+1$ and $\delta_{i-1}^{-1}$ are $O(\delta^{-e_{i-1}})$, then \eqref{eq:recursion} gives $B_i=O(\delta^{-2e_{i-1}/c})$, and both $T_i+1$ and $\delta_i^{-1}$ are $O(\delta^{-e_i})$. The base case is immediate. Thus one may take $E_m=(1+2/c)^m$ and a sufficiently large $K_m$ so that $T_m$ and all $B_i$ are at most $K_m\delta^{-E_m}$. The assumed lower bound on $N$ verifies all applications of the lemma.
+\end{proof}
+\begin{remark}[Why the loss is harmless]
+A single avoidance bound guarantees only one pair in a dense set. The block matching argument gives a \emph{popular} short distance, which retains enough anchors to repeat the argument. The residue thinning excludes an arbitrarily specified range of small distances at a polynomial cost. Together these devices prevent cube degeneracy without requiring any independence of primality events.
+\end{remark}
+
+\section{Proof of the main theorem and examples}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Input I and Lemma~\ref{lem:analytic} give $|S_K(X)|\ge X/(2n\log(3X))$. Translate $(X,3X]$ into $[1,N]$ for $N=2X$. Its subset of split primes has density at least $1/(4n\log(3X))$.
+
+To obtain distinct positive prime parameters for potentially different polynomials, proceed as follows. There is an integer $R_0\ge0$ with the property that for every $i$, any $d\in D_{h_i}$ with $d>R_0$ must be $h_i(r)>0$, with $r$ outside the fixed forbidden list (take a bound on absolute values for all small $r$ where some polynomial is nonpositive, and for the forbidden primes). We must also avoid a parameter previously selected for another polynomial. At step $i$ replace the threshold $T_{i-1}$ in \eqref{eq:recursion} by
+\[
+ U_{i-1}=T_{i-1}+R_0+\max\{\abs{h_i(r_j)}:j<i\},
+\]
+with maximum of the empty set taken as zero. This excludes the previous parameters but could make the recurrence depend on the chosen $r_j$. To see that the bound remains polynomial and uniform, fix constants $M,b\ge1$ depending only on the list such that for every $i,j$ and positive prime $r$,
+\begin{equation}\label{eq:cross}
+ \abs{h_i(r)}\le M(1+\abs{h_j(r)})^b.
+\end{equation}
+Such constants exist because all $h_j$ grow as a positive constant times a positive power of $r$, and finitely many small arguments can be absorbed. Instead use the predetermined $U_{i-1}=T_{i-1}+R_0+\lceil M(1+T_{i-1})^b\rceil$. Choose $B_i$ by \eqref{eq:B} with $R=U_{i-1}$, and update $T_i=T_{i-1}+B_i$ and $\delta_i=\delta_{i-1}/(4B_i)$ as before. The proof of Theorem~\ref{thm:comb} is unchanged except that its exponent can be enlarged to $e_i=(1+(b+1)/c)e_{i-1}$: indeed $U_{i-1}+1=O(\delta^{-b e_{i-1}})$ and $\delta_{i-1}^{-1}=O(\delta^{-e_{i-1}})$. The new thresholds force $d_i=h_i(r_i)>0$, $r_i\ne r_j$ for $j<i$, and $d_i>\sum_{j<i}d_j$.
+
+Apply this modified cube lemma with $D_i=D_{h_i}$ using Input II and $\delta=1/(8n\log(3X))$. Absorb $8^E$ and all fixed constants into $A$ in \eqref{eq:conditions}. Any remaining subset with at least half the original number of split primes has size at least $\delta N$ and therefore contains a cube of the stated diameter. Remove cubes one at a time, until the remaining set has strictly fewer than half the original number of primes. The cubes are disjoint and cover more than half. Since each contains exactly $2^m$ vertices, their number is greater than $|S_K(X)|/2^{m+1}$, which implies the claimed lower bound.
+
+Finally, for bounded $n$, $L\asymp\log\Delta$ as $\Delta\to\infty$, and at $X=\lceil10^6L^2\rceil$ the expression $A(n\log(3X))^E$ is $O((\log\log\Delta)^E)=o(X)$. Both conditions thus hold eventually, uniformly over the degree-bounded family.
+\end{proof}
+\begin{corollary}[Simultaneous quadratic residues]\label{cor:quad}
+Fix $s,m\ge1$. For any nonzero squarefree integers $u_1,\ldots,u_s$, let $K=\Q(\sqrt{u_1},\ldots,\sqrt{u_s})$. At sufficiently large $\Delta_K$, there are $2^m$ distinct primes at height $O_s((\log\Delta_K)^2)$ with diameter $O_{s,m}((\log\log\Delta_K)^{E})$, each satisfying
+\[
+ \left(\frac{u_j}{p}\right)=1\quad(1\le j\le s),
+\]
+and forming a cube with side lengths $(r_i-1)^2$ for distinct primes $r_i$. Here $E$ depends only on $m$ and the chosen polynomial.
+\end{corollary}
+\begin{proof}
+The multiquadratic field is Galois of degree at most $2^s$. If all $u_j$ are positive it is totally real. Otherwise it is totally imaginary, and complex conjugation is central (its Galois group is abelian); the fixed field is totally real, so it is CM. Split primes have trivial Frobenius in every quadratic subfield, exactly the stated residue conditions at unramified odd primes. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Exact local criterion for universal split-prime cubes]\label{cor:local}
+Let $h_1,\ldots,h_m\in\Z[t]$ have degree at least two and positive leading coefficients, without imposing prime-intersectivity in advance. The following are equivalent:
+\begin{enumerate}
+\item Every $h_i$ is prime-intersective.
+\item For every totally real or CM Galois field $K/\Q$ and every real bound $M$, there exists a cube of completely split rational primes, all its vertices greater than $M$, with positive side lengths $h_i(r_i)$ for distinct primes $r_i>M$ and with all vertices distinct.
+\item The property in (2) holds for all cyclotomic fields.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For (1)$\Rightarrow$(2), apply Theorem~\ref{thm:main} for a fixed field and sufficiently large $X>M$, forbidding all primes $\le M$ as parameters. Both height conditions eventually hold for that fixed field. The implication (2)$\Rightarrow$(3) follows because cyclotomic fields are either $\Q$ or CM. For (3)$\Rightarrow$(1), fix any modulus $q\ge2$ and apply (3) to $\Q(\zeta_q)$ with $M>q$. Every vertex prime is then congruent to $1$ modulo $q$ by the cyclotomic Frobenius formula. Each $h_i(r_i)$ is the difference of two vertices, so $h_i(r_i)\equiv0\pmod q$, while $r_i>q$ guarantees $\gcd(r_i,q)=1$. This gives a unit root for every $i$ and $q$; the condition for $q=1$ is automatic.
+\end{proof}
+The local criterion is genuinely universal in the field: an obstruction to a unit root is witnessed by one specific cyclotomic field. It does not assert that prime-intersectivity is necessary for recurrence in each single field individually.
+
+\paragraph{A finite witness.} For $K=\Q(\sqrt2)$, the base $a=211297$ and prime parameters $(5,13,241)$ give side lengths $(16,144,57600)$. The eight vertices are
+\[
+\begin{array}{rrrr}
+211297&211313&211441&211457\\
+268897&268913&269041&269057.
+\end{array}
+\]
+All are prime and congruent to $1$ or $7$ modulo $8$ (in fact all are $1$ modulo $8$), so they split completely. They also split in $\Q(i,\sqrt2)$ since they are $1$ modulo $4$. For $\Q(\sqrt2,\sqrt3,\sqrt5)$ a two-dimensional example has base $102841$, side lengths $3600,32400$, prime parameters $61,181$, and vertices $102841,106441,135241,138841$. All primality and splitting statements are checked by the included Python program using trial division and modular exponentiation. These examples illustrate shape, not the asymptotic threshold.
+
+\section{A mixed progression--cube theorem}\label{sec:grids}
+A third source theorem, the quasipolynomial Szemer\'edi bound \eqref{eq:ap}, enables a separate strengthening with a longer arithmetic direction.
+\begin{theorem}[Mixed grids]\label{thm:grid}
+Fix $k\ge3$, $m\ge1$, the list $h_i$ and a degree bound $n_0$. For any Galois totally real or CM field $K$ with $n\le n_0$ and sufficiently large discriminant, at $X=\lceil10^6L^2\rceil$ there are $k2^m$ distinct split primes in $(X,3X]$ of the form
+\[
+ a+j d_0+\sum_{i=1}^m\epsilon_i h_i(r_i),\qquad 0\le j<k,\quad\epsilon_i\in\{0,1\},
+\]
+where $d_0>0$ is an integer and $r_i$ are distinct primes. Their diameter is at most
+\begin{equation}\label{eq:gridbound}
+ \exp\{O((1+\log\log\log\Delta)^\gamma)\},
+\end{equation}
+where $\gamma=\max(1,1/\eta_k)$ and constants depend on the fixed data. In particular this diameter is $(\log\Delta)^{o(1)}$.
+\end{theorem}
+\begin{proof}
+Let $A\subseteq[1,N]$ be the translated split-prime set with $N=2X$, density at least $\delta=1/(4n\log(3X))$. Choose
+\[
+ B=\left\lceil\exp\left((\log(4C_k/\delta)/c_k)^{1/\eta_k}\right)\right\rceil
+\]
+(enlarge $C_k$ if necessary to make $C_k\ge1$). Provided $B\le N$, partition into blocks of length at most $B$. Any subset without a $k$-term progression wholly in a block has size at most $2N r_k(B)/B\le\delta N/2$. A maximal disjoint collection of such progressions therefore contains at least $\delta N/(2k)$ progressions. Pigeonhole their positive common differences, each smaller than $B$. For some $d_0$ there are at least $\delta N/(2kB)$ distinct starting points $a$ such that $a+j d_0\in A$ for every $0\le j<k$.
+
+Let $A'$ be this starting-point set. Apply the modified cube construction in the proof of Theorem~\ref{thm:main} with initial density $\delta'=\delta/(2kB)$ and initial threshold at least $(k-1)B+R_0$. The induction gives diameter and block lengths polynomially bounded in $B$ and $\delta^{-1}$: more explicitly, writing $V=2kB/\delta$, both initial $T_0+1$ and $(\delta')^{-1}$ are $O(V)$, so the same exponent induction with $V$ in place of $\delta^{-1}$ bounds all quantities by $O(V^{E})$ for a fixed $E$. Each new side length exceeds the preceding total span, including the $k$-term direction. Comparing the largest differing cube index, or the progression index when all cube bits agree, proves distinctness. Identity \eqref{eq:anchor} gives the required vertices in $A$.
+
+At fixed $n_0$, $\log V=O((1+\log\log X)^\gamma)=O((1+\log\log\log\Delta)^\gamma)$. Thus $V^E=X^{o(1)}$ as $\Delta\to\infty$. In particular the assumptions $B\le N$ and all subsequent block-size conditions hold for sufficiently large $\Delta$, and \eqref{eq:gridbound} follows. Because $\log\log\Delta$ grows faster than every fixed power of $\log\log\log\Delta$, the displayed diameter is $(\log\Delta)^{o(1)}$.
+\end{proof}
+
+\section{Significance, limitations, and further questions}
+The closest classical comparisons located were effective Chebotarev bounds for the first prime in a specified class, including the quadratic logarithmic bound of Bach--Sorenson \cite{bs}, and work on prime patterns in Chebotarev sets by Thorner \cite{thorner} and Vatwani--Wong \cite{vw}. The latter works give bounded gaps or infinitely many prime configurations for fixed fields. Our claim is different: a finite-scale, discriminant-uniform guarantee for a prescribed high-dimensional additive configuration with polynomial values at prime arguments as side lengths, near the classical least-prime height. In particular we do not claim improved absolute bounded-gap constants for a fixed field. The closest-match search was targeted, not exhaustive; a literature expert should assess priority.
+
+The combination is useful even as a black-box theorem: it transfers quantitative recurrence results for dense integer sets to a sparse arithmetic family whose defining field varies. It also avoids using unproved joint independence of prime or splitting events. The degree-uniform version \eqref{eq:conditions} isolates how much field-degree growth the method tolerates. For example, if $E$ is the exponent chosen in Theorem~\ref{thm:main}, then at $X\asymp L^2$ the conditions hold for $n\le L^{1/E}$ and sufficiently large $L$.
+
+There are several concrete limitations. The argument does not produce a numerically evaluated threshold in $\Delta$ because we have not extracted numerical $C_h,c_h$ from the input theorem. The proof is written in ordinary mathematics; no Lean verification of the transfer or the analytic supply lemma is claimed. The AxiomMath theorem does not cover arbitrary mixed-signature Galois fields, so neither does our unconditional-on-additional-GRH field range. The same transfer is conditional on Dedekind GRH for any Galois field outside that range. Finally, the argument controls the positive side lengths but does not guarantee that the prime parameters themselves split in $K$, or that the listed primes are consecutive.
+
+\paragraph{Further research questions.} Can the power exponent be drastically reduced by using supersaturation rather than the maximal-matching bound? Can smoothed Chebotarev estimates for nonidentity conjugacy classes yield the same cube theorem, with uniform dependence on class size? Can one obtain analogous bounds with $r_i$ in a prescribed Frobenius class by proving a difference-avoidance theorem with that support? Can one obtain a full arithmetic progression with prime-polynomial common difference, rather than the mixed grid of Theorem~\ref{thm:grid}? These are not established here.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository README and \texttt{main.lean}, accessed 1 December 2026. \url{https://github.com/AxiomMath/erh-totally-real}. README blob \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}; main.lean blob \texttt{1c51bd49311f6a23690c9d8a4d2de4bff6c333cc}.
+\bibitem{diff} OpenAI, \emph{A Power Saving for Polynomial Differences at Prime Arguments}, 5 October 2026. OpenAI Math Release, family 182. \url{https://github.com/openai/math/tree/main/preprints/A-Power-Saving-for-Polynomial-Differences-at-Prime-Arguments-October-5-2026}. Introduction source blob \texttt{84b0c227d9054a710de57ec9785b08d0206dbd61}.
+\bibitem{ap} OpenAI, \emph{Quasipolynomial Bounds for Arithmetic Progressions}, 23 September 2026. OpenAI Math Release, family 159. \url{https://github.com/openai/math/tree/main/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026}.
+\bibitem{gm} L. Greni\'e and G. Molteni, Explicit smoothed prime ideals theorems under GRH, \emph{Math. Comp.} \textbf{85} (2016), 1875--1899. \href{https://doi.org/10.1090/mcom3039}{doi:10.1090/mcom3039}. \url{https://arxiv.org/abs/1312.4465}.
+\bibitem{bs} E. Bach and J. Sorenson, Explicit bounds for primes in residue classes, \emph{Math. Comp.} \textbf{65} (1996), 1717--1735.
+\bibitem{thorner} J. Thorner, Bounded gaps between primes in Chebotarev sets, \emph{Res. Math. Sci.} \textbf{1} (2014), article 4. \href{https://doi.org/10.1186/2197-9847-1-4}{doi:10.1186/2197-9847-1-4}.
+\bibitem{vw} A. Vatwani and P.-J. Wong, Patterns of primes in Chebotarev sets, \emph{Int. J. Number Theory} \textbf{13} (2017), 1651--1677. \href{https://doi.org/10.1142/S1793042117500956}{doi:10.1142/S1793042117500956}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository README, accessed 1 December 2026. \url{https://github.com/anthropics/formal-math}.
+\end{thebibliography}
+\end{document}

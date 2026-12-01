@@ -1,0 +1,903 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact and exponentially accurate quantum circuits}
+\fancyhead[R]{\small Research manuscript}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em,topsep=0.35em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ENP}{\mathsf{E}^{\mathsf{NP}}}
+\newcommand{\NTIME}{\mathsf{NTIME}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Prb}{\mathop{\mathbf P}}
+\newcommand{\Qsize}{\operatorname{QSize}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\renewcommand{\lg}{\log_2}
+\newcommand{\ind}{\mathbf 1}
+\title{Superlinear gate lower bounds for exact\\and exponentially accurate quantum circuits}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Taking the clause-sensitive counting theorem in Anthropic's
+\texttt{formal-math} repository as an accepted input, we prove a quantum
+extension of the algorithmic circuit-lower-bound method. There is one language
+$F\in\ENP$ such that, for every fixed finite gate set $G$ of bounded-arity
+unitaries with algebraic entries, some constant $c_G>0$ satisfies the following:
+for infinitely many input lengths $N$, every $G$-circuit computing $F$ with
+pointwise error at most $2^{-N}$ has more than
+$c_GN\sqrt{\lg N}$ gates. Exact computation is an immediate special case.
+Depth, connectivity, and the amount of output garbage are unrestricted;
+additional qubits start in $\ket 0$.
+
+The proof has three substantive components. A finite-dimensional
+number-field encoding converts an output probability into a constant number
+of counts of width-three CNFs with linearly many clauses. Independent quantum
+queries to an implicitly represented witness give a quantitative rounding
+gap, valid even for an arbitrarily guessed probabilistic-output circuit.
+An explicitly addressable computation tableau then transfers this gap to the
+nondeterministic time hierarchy. We supply the complete reduction and exact
+small-instance checks. The theorem concerns exponential accuracy; no
+constant-error quantum lower bound is asserted.
+\end{abstract}
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{Status.} The repository counting theorem is accepted as requested;
+this manuscript proves the extension from that input. The human-readable
+proof has not been compiled in Lean. Related sparse quantum simulation and
+classical circuit lower bounds are explicitly credited. The literature search
+did not locate this quantum lower-bound statement, but does not certify
+historical novelty or independent expert acceptance.
+\end{minipage}}
+\end{center}
+
+\tableofcontents
+
+\section{Statement, model, and what changes}
+
+The main conclusion is a lower bound on the number of quantum gates needed
+to compute a Boolean function. It is not a lower bound on classical simulation
+time. These are different uses of the same counting algorithm: fast
+simulation lets us check a proposed compressed computation history, and
+too-small quantum circuits for every such history would contradict a time
+hierarchy.
+
+Throughout, logarithms are base two. A fixed finite gate set $G$ consists of
+unitary matrices, each acting on at most $r_G$ qubits, with algebraic complex
+entries. The arity bound and the matrices are fixed independently of the input
+length. A circuit is a finite list of gates and wire addresses. Its size is
+the number of gates, including one-qubit gates. The model allows arbitrary
+depth, arbitrary connections between wires, and any number of ancillary
+qubits initially in $\ket 0$. A designated qubit is measured at the end.
+Garbage outputs need not be returned to zero. There are no supplied advice
+states and no continuously parametrized gates outside the fixed set.
+
+\begin{definition}
+For $f:\bits^N\to\bits$ and $0\le\epsilon<1/2$, let
+$\Qsize_G^{\epsilon}(f)$ be the least number of gates in a circuit over $G$
+whose designated output equals $f(x)$ with probability at least $1-\epsilon$
+for every $x\in\bits^N$. Let the value be infinity if no such circuit exists.
+The superscript $0$ denotes exact computation.
+\end{definition}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Assume the repository counting theorem stated in Section~\ref{sec:input}.
+There is one language $F\in\ENP$ such that, for every fixed finite algebraic
+gate set $G$ as above, there is a constant $c_G>0$ with
+\[
+ \Qsize_G^{\,2^{-N}}(F|_{\bits^N})
+   > c_G N\sqrt{\lg N}
+\]
+for infinitely many $N$. The same language $F$ works for all such $G$.
+Consequently the same bound holds for exact computation.
+\end{theorem}
+
+The class $\ENP$ means deterministic time $2^{O(N)}$ with an oracle for
+Boolean satisfiability. Queries may themselves have length $2^{O(N)}$.
+The function in the theorem is explicit in the complexity-theoretic sense
+that this uniform procedure defines it. It is not claimed to lie in
+$\mathsf P$ or $\mathsf{NP}$.
+
+\begin{corollary}\label{cor:littleo}
+For every fixed finite algebraic $G$, the language $F$ has no family of
+exact $G$-circuits of size $o(N\sqrt{\lg N})$. In particular, it has no
+linear-size exact $G$-circuit family.
+\end{corollary}
+
+\begin{proof}
+An eventual $o(N\sqrt{\lg N})$ upper bound would eventually be smaller than
+the positive constant multiple supplied by Theorem~\ref{thm:main}.
+\end{proof}
+
+The quantifier ``infinitely many'' matters. The theorem does not give the
+bound at every sufficiently large length. It also does not exclude an upper
+bound with some larger constant times $N\sqrt{\lg N}$. The conclusions for
+exact and exponentially accurate circuits are stronger than a statement
+restricted to classical Boolean gates, while remaining distinct from a
+lower bound for quantum circuits with fixed error $1/3$.
+
+\section{Accepted counting input and source boundary}\label{sec:input}
+
+The sole new repository theorem used as an input is the counting theorem
+in Anthropic's \texttt{eth} development~\cite{anthropic}. The inspected
+revision is
+\begin{center}\small\texttt{487d55985d80f85f6b749248c513ec43eae38336}.\end{center}
+Its principal statement is \path{MainResults.MainTheorem} in
+\path{eth/MainResults.lean}; \path{eth/Challenge.lean} states the
+corresponding theorem obligation. It provides one deterministic
+finite-alphabet machine and one constant $C$, chosen before $k,n,m$, that
+count assignments to a width-$k$ CNF within
+\begin{equation}\label{eq:source}
+ 2^{C\min\{km/\sqrt{\lg m},\;k^2n\lg\lg n/\sqrt{\lg n}\}}
+\end{equation}
+steps, for the stated normalized inputs. Here $m$ counts clauses and $n$
+counts variables. The normalized conditions include $m\ge2$, $n\ge4$,
+absence of duplicate clauses, and occurrence of every declared variable.
+
+For this paper, only $k=3$ and the first term of~\eqref{eq:source} are
+needed. Thus a 3-CNF with $m$ clauses can be counted in
+\begin{equation}\label{eq:count}
+ 2^{O(m/\sqrt{\lg(m+2)})}
+\end{equation}
+time after polynomial preprocessing. Delete duplicate clauses. Delete
+unused variables while recording their contribution as a factor $2^u$.
+Handle finitely many small cases directly, or add forced-zero variables
+when necessary. These operations preserve the count with a known factor
+and preserve the asymptotic bound. A conventional Turing-machine simulation
+of the source model changes only the constant in the exponent.
+
+The repository also contains a classical circuit-lower-bound development,
+in \path{eth/proof/consequences/CircuitLowerBound/}. Its definitions,
+local tableau circuits, and lexicographic witness construction implement
+the method of Williams~\cite{williams}. The argument below spells out the
+quantum extension rather than assuming a quantum version of that method.
+
+No theorem from \texttt{AxiomMath/erh-totally-real} is a dependency of this
+result. The broader \texttt{openai/math} collection provides related counting
+and classical lower-bound results~\cite{openai}; its results are not needed
+in addition to~\eqref{eq:source}. This source boundary is intentional: the
+proof should expose exactly which result supports it.
+
+\section{Exact probability calculations with linearly many clauses}
+
+We first prove the resource bound that makes the later hierarchy argument
+work. A generic polynomial-size reduction is insufficient: a factor
+$\log s$ in the clause count would consume more than the available
+$\sqrt{\lg s}$ saving. The construction below has a linear clause count.
+
+\begin{lemma}[Probability coordinates]\label{lem:simulation}
+Fix a finite bounded-arity algebraic gate set $A$. For a circuit $D$ with
+$s$ gates on $w$ relevant wires, started in a specified computational-basis
+state, its final output-one probability has an exact representation in a
+fixed number field. The coordinates can be computed deterministically in
+\[
+ 2^{O_A((s+w)/\sqrt{\lg(s+w+2)})}
+\]
+time. There are only constantly many counting calls, and each is a 3-CNF
+with $O_A(s+w)$ clauses. The coordinates and their common denominator have
+$O_A(s+w)$ bits.
+\end{lemma}
+
+\subsection{A fixed field and multiplication matrices}
+
+Let $K$ be the number field generated by all entries of the gates of $A$
+and their complex conjugates. It has fixed degree $d$. By the primitive
+element theorem, followed by multiplication by a fixed integer, choose an
+algebraic integer $\theta$ with $K=\mathbb Q(\theta)$. Use the basis
+\[
+ 1,\theta,\ldots,\theta^{d-1}.
+\]
+The minimal polynomial of $\theta$ is monic with integer coefficients.
+There is one integer $B\ge1$ such that multiplication by every possible
+gate entry $\alpha$, including conjugate entries, is represented in this
+basis by
+\[
+ M_\alpha/B,\qquad M_\alpha\in\mathbb Z^{d\times d}.
+\]
+Indeed, clear the finitely many rational denominators of the entries in
+the power basis; multiplication of powers of an algebraic integer has
+integer structure constants. Fix a bound $W$ on the absolute values of
+all entries of the finitely many matrices $M_\alpha$.
+
+All of $d,B,W$ depend on $A$ only. They need not be small. The theorem is
+asymptotic for a fixed gate set, so these quantities are legitimate
+constants rather than hidden input parameters.
+
+\subsection{The doubled path sum}
+
+Label each wire segment of a circuit by its computational-basis bit.
+A gate of arity at most $r_A$ introduces at most $r_A$ new segment labels;
+unchanged wires retain their labels. Thus a path uses $O_A(s+w)$ bits.
+Let $\pi$ and $\pi'$ denote two paths, both with the prescribed input.
+Require their final labels to agree on every wire and require the
+designated final bit to be one. The Born rule gives
+\begin{equation}\label{eq:doubled}
+ p_D=
+ \sum_{\substack{\pi,\pi'\text{ with the same final labels}\\
+                  \text{output bit }1}}
+ \prod_{t=1}^{s}\alpha_t(\pi)
+ \prod_{t=1}^{s}\overline{\alpha_t(\pi')}.
+\end{equation}
+Each local entry depends on only constantly many path bits. Summing over
+all equal final labels traces out the garbage registers; no assumption
+about clean output ancillas is present.
+
+Order the $2s$ scalar factors in a summand as
+$\beta_1,\ldots,\beta_{2s}$. If $e_0$ is the coordinate vector of $1$,
+the coordinate vector of their product is
+\[
+ B^{-2s}M_{\beta_{2s}}\cdots M_{\beta_1}e_0.
+\]
+Its $j$-th coordinate is
+\begin{equation}\label{eq:basispaths}
+ B^{-2s}
+ \sum_{\substack{i_0=0,\;i_{2s}=j\\0\le i_t<d}}
+ \prod_{t=1}^{2s}M_{\beta_t}[i_t,i_{t-1}].
+\end{equation}
+This introduces only a constant number of bits at each step. It is a
+finite-dimensional multiplication calculation, not an enumeration of
+polynomially many possible monomial exponents.
+
+\subsection{Signed integer weights as ordinary counts}
+
+For a matrix coefficient $c=M_\beta[i',i]$, introduce a constant-width
+label $u$ with $0\le u<\abs c$. There are exactly $\abs c$ choices.
+If $c=0$, the local relation has no satisfying choice. Its negative sign
+is recorded by a bit. The parity of the negative signs along a path
+determines the sign of the product in~\eqref{eq:basispaths}.
+
+Fix a final basis index $j$ and a final sign $\sigma\in\{+,-\}$.
+A Boolean predicate checks the following finite data:
+
+\begin{enumerate}
+\item two consistent circuit paths with the required boundary conditions;
+\item a basis-index path $i_0,\ldots,i_{2s}$ with the prescribed endpoints;
+\item one allowed multiplicity label at every step;
+\item the parity of the local negative signs.
+\end{enumerate}
+
+Each gate relation is a fixed finite truth table. It reads the local
+path bits, two basis indices, and one multiplicity label. Because $A,d,W$
+are fixed, this relation has constant-size Boolean circuitry. Boundary
+constraints use $O(w)$ gates, and a chain of parity gates uses $O(s)$.
+The complete predicate therefore has $O_A(s+w)$ binary Boolean gates.
+
+Convert that predicate to 3-CNF by imposing the exact value of every
+gate and requiring its output to be true. For example,
+$z=u\wedge v$ is imposed by
+\[
+ (\neg z\vee u)\wedge(\neg z\vee v)
+ \wedge(z\vee\neg u\vee\neg v).
+\]
+Every assignment to the original path and label variables has exactly
+one extension to the gate variables. Thus the conversion preserves
+the count, not merely satisfiability. Let the resulting counts be
+$N_{j,+}$ and $N_{j,-}$. There are $2d$ formulas, and
+\begin{equation}\label{eq:fieldprob}
+ p_D=B^{-2s}\sum_{j=0}^{d-1}(N_{j,+}-N_{j,-})\theta^j.
+\end{equation}
+Each formula has $O_A(s+w)$ variables and clauses. Its count has
+$O_A(s+w)$ bits. Equation~\eqref{eq:count} now proves
+Lemma~\ref{lem:simulation}. In particular,
+\begin{equation}\label{eq:zerotest}
+ p_D=0\quad\Longleftrightarrow\quad
+ N_{j,+}=N_{j,-}\ \text{for every }0\le j<d.
+\end{equation}
+
+\subsection{Exact comparison with a rational threshold}
+
+The exponential-accuracy theorem needs a comparison, not just a zero
+test. This adds only polynomial work.
+
+\begin{lemma}[Fixed-field comparisons]\label{lem:comparison}
+In the setting of Lemma~\ref{lem:simulation}, the probability $p_D$ can
+be compared exactly with a rational threshold of $t$ bits in time
+polynomial in $s+w+t$, in addition to the counting calls.
+\end{lemma}
+
+\begin{proof}
+Clear denominators in $p_D-q$. Its numerator is an algebraic integer
+\[
+ \beta=\sum_{j=0}^{d-1}b_j\theta^j,
+ \qquad \abs{b_j}\le2^{O_A(s+w+t)},
+\]
+and its positive rational denominator is at most
+$2^{O_A(s+w+t)}$. If all $b_j$ vanish, equality holds. Otherwise the
+integer norm $N_{K/\mathbb Q}(\beta)$ is nonzero, so its absolute value
+is at least one. Every conjugate other than the selected value has
+absolute value at most $2^{O_A(s+w+t)}$, since the field and its
+conjugates of $\theta$ are fixed. Hence
+\[
+ \abs{p_D-q}\ge2^{-O_A(s+w+t)}.
+\]
+Approximate the fixed algebraic embedding to sufficiently many
+$O_A(s+w+t)$ bits. Fixed-degree algebraic numbers can be approximated
+to this precision in polynomial time, for example by root isolation
+and refinement using their fixed minimal polynomials and isolating
+data. The separation bound determines the sign exactly. Although
+$\theta$ need not be real, the selected value $p_D-q$ is real; taking
+the real part of the certified approximation is sufficient.
+\end{proof}
+
+\subsection{A transparent Clifford+T form}
+
+For executable checks it is convenient to use
+$\zeta=e^{i\pi/4}$. A circuit over $H,T,\mathrm{CNOT}$, together with
+classical reversible gates, has path amplitudes
+$2^{-h/2}\zeta^{e(\pi)}$, where $h$ is its number of Hadamard gates.
+A $T$ gate contributes its input bit to $e$ modulo eight; an $H$ gate
+with input $u$ and output $v$ contributes $4uv$. Classical reversible
+gates only update bit labels. Let $N_r$ count valid path pairs in
+\eqref{eq:doubled} whose phase difference is $r\bmod8$. Then
+\begin{equation}\label{eq:zeta}
+ p_D=2^{-h}\sum_{r=0}^{7}N_r\zeta^r,
+ \qquad
+ p_D=0\Longleftrightarrow N_j=N_{j+4}\ (0\le j<4).
+\end{equation}
+The last equivalence uses $\zeta^4=-1$ and the rational independence
+of $1,\zeta,\zeta^2,\zeta^3$. This is the specialization checked by
+the accompanying Python program.
+
+\section{Quantum descriptions of a constraint-system witness}
+
+The next step distinguishes a small quantum circuit that describes a
+valid witness from an arbitrary circuit guessed by a nondeterministic
+algorithm. Soundness must hold for the arbitrary guess: it is not
+legitimate to assume that the guessed circuit computes a Boolean
+function exactly.
+
+\begin{definition}
+A succinctly addressed Boolean constraint system has $2^m$ variables,
+indexed by $j\in\bits^m$, and $2^\ell$ constraints, indexed by
+$r\in\bits^\ell$. Each constraint reads at most $b$ variable positions,
+where $b$ is fixed. An address circuit computes these positions and
+the local predicate from $r$. Dummy queries and dummy constraints
+may be added, so each constraint can be regarded as reading exactly
+$b$ positions. Positions need not be distinct.
+\end{definition}
+
+Suppose $m,\ell=O(n)$ and the address circuit has $O(n)$ binary gates.
+Let $Q$ be any $s$-gate quantum circuit taking an $m$-bit address and
+returning one designated bit. Write
+\[
+ p_j=\Prb[Q(j)=1].
+\]
+Prepare a uniform constraint index $r$, retain it in a reference
+register, reversibly compute its $b$ addresses, and run $b$ copies of
+$Q$ on disjoint registers with fresh zero ancillas. Compute a flag
+for violation of the local predicate. Let $V(Q)$ be the probability
+that this flag is one.
+
+The resulting circuit has $O(s+n)$ gates and relevant wires. A binary
+Boolean circuit can be evaluated reversibly by storing each gate's
+value in a fresh zero qubit; this costs a constant number of
+Toffoli, CNOT, and NOT gates per Boolean gate. Uniform preparation
+costs $\ell$ Hadamards. We may adjoin these finitely many algebraic
+gates to the fixed set without changing the form of the bounds.
+No computation has to be uncomputed.
+
+Keeping $r$ unchanged is useful: the branches corresponding to
+different values of $r$ remain orthogonal. Conditional on a fixed
+$r$, the $b$ copies start in a product state and act on disjoint
+registers. Their output bits therefore have the required independent
+distributions, even if the individual copies leave entangled garbage.
+
+\begin{lemma}[Rounding gap]\label{lem:rounding}
+For the circuit just described:
+\begin{enumerate}[label=(\roman*)]
+\item If the constraint system is unsatisfiable, then every quantum
+circuit $Q$ satisfies
+\[
+ V(Q)\ge2^{-\ell-b}.
+\]
+\item If $a$ is a satisfying assignment and
+$\Prb[Q(j)\ne a(j)]\le\epsilon$ for every $j$, then
+\[
+ V(Q)\le b\epsilon.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Round each output distribution to a most likely value:
+$a_Q(j)=1$ when $p_j\ge1/2$, and $a_Q(j)=0$ otherwise.
+If the system is unsatisfiable, this single global assignment violates
+some constraint $r_0$. Conditional on $r_0$, each independent copy of
+$Q$ outputs the corresponding value of $a_Q$ with probability at
+least $1/2$. The probability that all $b$ copies do so is at least
+$2^{-b}$. On that event the local predicate fails. As $r_0$ is chosen
+with probability $2^{-\ell}$, part (i) follows. The reasoning still
+holds when a variable address occurs more than once: the copies
+are independent and are all required to match the same rounded bit.
+
+For part (ii), a local predicate can fail only if at least one of its
+queried values differs from the satisfying assignment. The union
+bound gives a conditional probability at most $b\epsilon$ for every
+constraint index; averaging preserves that bound.
+\end{proof}
+
+\begin{corollary}[A quantitative witness checker]\label{cor:checker}
+The value $V(Q)$ can be compared exactly with
+\[
+ \tau=2^{-\ell-b-1}
+\]
+in deterministic time
+$2^{O((s+n)/\sqrt{\lg(s+n+2)})}$. Every unsatisfiable system rejects
+every guessed $Q$ under the rule $V(Q)<\tau$. A circuit describing
+a satisfying assignment with error $\epsilon<\tau/b$ is accepted.
+\end{corollary}
+
+\begin{proof}
+Apply Lemmas~\ref{lem:simulation} and \ref{lem:comparison} to the
+$O(s+n)$-gate violation circuit. The threshold has $O(n)$ bits.
+Lemma~\ref{lem:rounding} supplies the completeness and soundness
+inequalities.
+\end{proof}
+
+\subsection{An optional exact determinism certificate}
+
+The rounding gap is enough for the main theorem. A stronger exact
+certificate is useful in its own right and is checked by our code.
+Prepare a uniform retained address $j$, and run two independent
+copies of $Q$ on it. The probability that the two outputs disagree is
+\begin{equation}\label{eq:delta}
+ \Delta(Q)=2^{-m}\sum_j2p_j(1-p_j).
+\end{equation}
+Every summand is nonnegative. Therefore $\Delta(Q)=0$ if and only
+if $Q$ is deterministic on every address. Exact zero tests for
+$\Delta(Q)$ and $V(Q)$ certify that the entire truth table of $Q$
+is a satisfying assignment. Both circuits have $O(s+n)$ gates.
+This alternative is convenient for the exact case but would
+incorrectly reject a valid circuit with small nonzero error, so it
+is not imposed in the proof of Theorem~\ref{thm:main}.
+
+\section{A computation tableau with linear local addressing}\label{sec:tableau}
+
+The classical backbone is a local computation-history construction.
+Williams uses this connection to obtain circuit lower bounds from
+SAT algorithms~\cite{williams}. Here we give the local resource
+accounting explicitly, because a generic polynomial-size address
+circuit would not suffice.
+
+By the nondeterministic time hierarchy~\cite{sfm}, fix
+\begin{equation}\label{eq:hierarchy}
+ L\in\NTIME(2^n)\setminus\NTIME(2^{n/2}).
+\end{equation}
+Indeed, $(2^{(n+1)/2})/2^n\to0$, so the usual hierarchy theorem
+applies to these constructible time bounds. Fix a machine for $L$.
+
+\begin{lemma}[Locally addressable histories]\label{lem:tableau}
+For every $n$-bit string $x$ there is a Boolean constraint system
+$\Phi_x$ with the following properties, with all constants fixed
+independently of $n,x$:
+\begin{enumerate}[label=(\roman*)]
+\item $\Phi_x$ is satisfiable exactly when $x\in L$;
+\item it has $2^{m(n)}$ variables and $2^{\ell(n)}$ constraints, where
+$m(n)=an+b_0$ and $\ell(n)=m(n)+c_0$ for fixed integers;
+\item every constraint has arity at most a fixed $b$;
+\item from $x$ one can construct in polynomial time a Boolean
+address-and-predicate circuit with $O(n)$ gates;
+\item the entire explicit constraint system has length $2^{O(n)}$
+and can be generated within that time.
+\end{enumerate}
+Finitely many small input lengths may be handled separately.
+\end{lemma}
+
+\begin{proof}
+Replace the nondeterministic machine by a deterministic verifier
+whose binary choices are supplied on a certificate tape. There are
+only exponentially many choices to record. Simulate that verifier
+on one tape, allowing a fixed polynomial overhead in its exponential
+time. Modify acceptance so that the head returns to a marked origin,
+enters a distinguished accepting state, and stays there. Rejecting
+runs never enter that state. For a sufficiently large fixed integer
+$A$, all relevant work and this return are finished before
+$2^{An-2}$ steps for all sufficiently large $n$.
+
+Let
+\[
+ R=2^{An},\qquad S=2^{An+3}.
+\]
+Use $R$ time rows and $S$ tape positions. Tape positions can be
+indexed cyclically: the padding is larger than the whole region
+that a run can visit, so no run reaches a periodic copy of its
+initial data. A cell symbol consists of a tape symbol and either no
+head or one of the finitely many head states. Let $b_{\rm cell}$ be
+the constant number of bits encoding a cell, and put
+$d=\lceil\lg b_{\rm cell}\rceil$. Allocate $2^d$ bit slots per cell,
+ignoring surplus slots. Thus the number of Boolean table variables
+is a power of two, with
+\begin{equation}\label{eq:addresslengths}
+ m(n)=2An+3+d.
+\end{equation}
+
+The initial row has a prescribed single head, the input $x$, a
+delimiter, an exponentially long strip of freely chosen binary
+certificate bits, and blanks elsewhere. The certificate strip can
+be chosen with a fixed power-of-two length large enough for every
+permitted run. Membership in that strip is an interval test on
+$O(n)$-bit addresses.
+
+A deterministic one-tape update has a fixed radius-one local rule:
+the next symbol at position $p$ is a fixed function of the previous
+symbols at $p-1,p,p+1$. Define its behavior arbitrarily on invalid
+multiple-head patterns. Starting from the valid initial row, the
+local constraints force every next row to be the actual valid next
+configuration; induction ensures that an invalid pattern cannot
+appear. A final local condition at the origin requires the accepting
+state in the last row. Stationary acceptance makes this equivalent
+to acceptance before the time bound. These conditions read at most
+four cell symbols and thus have a fixed arity bound.
+
+Index constraints by two type bits, an $An$-bit time field, and an
+$(An+3)$-bit position field. A type specifies initialization, a local
+transition, final acceptance, or a dummy condition. Initialization
+ignores the supplied time field; final acceptance may ignore both
+fields. At the last time row the transition type is dummy. Duplicate
+constraints cause no problem. There are exactly $2^{\ell(n)}$
+indices, with
+\[
+ \ell(n)=2An+5=m(n)+(2-d).
+\]
+This proves the stronger relation $\ell=m+O(1)$, which will be
+needed for the error bound. All query addresses are concatenations
+of fields with at most a constant number of increments, decrements,
+or replacements by fixed constants.
+
+Ripple-carry addition, subtraction, comparison, and equality on
+$O(n)$ bits require $O(n)$ binary gates. The only possible extra
+cost is retrieving an input bit $x_p$ during the initialization test.
+Use a balanced binary multiplexer tree with the hardwired bits of
+$x$ at its leaves, padded to the next power of two. It has $O(n)$
+nodes, each of constant gate size. Test high address bits separately
+for zero, and use a constant number of comparisons to distinguish
+the input, delimiter, certificate strip, and blank region. Input
+lookup therefore costs $O(n)$, not $O(n\log n)$.
+
+The local transition predicate is a fixed finite truth table, and
+the other predicates have the same linear resource bound. Their
+circuits and address wiring can be generated in polynomial time
+from $x$. Explicitly enumerating all rows, positions, and constraint
+types takes $2^{O(n)}$ time. The stated correctness follows from the
+deterministic-history induction and the meaning of the initially
+free certificate bits.
+\end{proof}
+
+\section{One witness-bit language for every gate set}
+
+For each $x$, order the $2^{m(n)}$ Boolean variables of $\Phi_x$ by
+their binary addresses. If $\Phi_x$ is satisfiable, let $a_x$ be
+its lexicographically first satisfying assignment; otherwise set
+$a_x$ to the all-zero string. Define
+\begin{equation}\label{eq:language}
+ F(xj)=a_x(j),\qquad |x|=n,\quad |j|=m(n).
+\end{equation}
+Since
+\begin{equation}\label{eq:N}
+ N=n+m(n)=(a+1)n+b_0,
+\end{equation}
+the total input length determines the split into $x$ and $j$.
+At lengths outside this arithmetic progression, define $F=0$.
+Choose any fixed convention for the finitely many exceptional
+small lengths.
+
+\begin{lemma}\label{lem:enp}
+The language $F$ belongs to $\ENP$.
+\end{lemma}
+
+\begin{proof}
+On input $xj$, generate the explicit constraint system $\Phi_x$ in
+$2^{O(n)}$ time. Every constant-arity relation can be written as a
+constant-size CNF, so satisfiability is a conventional SAT query.
+Ask whether the system is satisfiable. If not, return zero.
+
+Otherwise find the lexicographic assignment by asking, in variable
+order, whether the already fixed prefix can be extended with the
+next bit set to zero. Set it to zero if possible and to one
+otherwise. At most $2^{m(n)}$ queries are needed, each with length
+$2^{O(n)}$, including the prefix unit clauses. Multiplying these
+two exponential bounds still gives $2^{O(n)}=2^{O(N)}$ work with an
+NP oracle. Return the requested bit.
+\end{proof}
+
+The choice of $F$ involves the hierarchy language and the tableau
+encoding, but no quantum gate set. The finite algebraic gate sets
+form a countable collection, yet no enumeration or diagonalization
+over that collection is needed: the same language will admit the
+following contradiction separately for each fixed set.
+
+\section{Proof of the main theorem}
+
+Fix $G$ and enlarge it to
+\[
+ A=G\cup\{H,\mathrm{Toffoli},\mathrm{CNOT},\mathrm{NOT}\}.
+\]
+This is still a fixed finite algebraic gate set. A lower bound for
+$A$ also holds for its subset $G$. The use of $A$ permits the local
+Boolean computations and preparation of hardwired input bits at
+constant cost per operation.
+
+For an input $x$ of length $n$, consider any guessed circuit $Q$
+with $m(n)$ input bits and $s$ gates. Construct the violation circuit
+for $\Phi_x$, using independent copies of $Q$. Let
+\begin{equation}\label{eq:threshold}
+ \tau_n=2^{-\ell(n)-b-1}.
+\end{equation}
+By Corollary~\ref{cor:checker}, exact comparison with this threshold
+uses at most
+\begin{equation}\label{eq:verifytime}
+ 2^{K(s+n)/\sqrt{\lg(s+n+2)}}
+\end{equation}
+steps for all sufficiently large $n$, for a fixed constant $K$.
+All constant-factor gate blowups, polynomial reductions, and exact
+field arithmetic have been absorbed into $K$.
+
+Choose a positive rational $\eta$ sufficiently small. Define a
+computable integer cutoff
+\[
+ B(n)=\left\lfloor\eta n
+          \sqrt{\lfloor\lg(n+2)\rfloor}\right\rfloor.
+\]
+Since $B(n)\sim\eta n\sqrt{\lg n}$ and
+$\lg B(n)\sim\lg n$, taking, for example, a sufficiently small
+$\eta<1/(8K)$ makes~\eqref{eq:verifytime} less than $2^{n/3}$
+for every $s\le B(n)$ and all large $n$. The extra $n$ in the
+numerator contributes only $o(n)$ to the exponent.
+
+Suppose, contrary to Theorem~\ref{thm:main}, that for every
+sufficiently large relevant length $N$, there is an $A$-circuit
+$C_N$ of size at most
+\begin{equation}\label{eq:assumesmall}
+ cN\sqrt{\lg N}
+\end{equation}
+that computes $F$ with pointwise error at most $2^{-N}$, where
+$c>0$ is a sufficiently small fixed constant. Hardwire the first
+$n$ input bits to $x$. Relabel the remaining input wires as the
+$m(n)$-bit address input. Preparing the hardwired bits needs at
+most $n$ NOT gates, and no physical wire permutation is necessary.
+The resulting circuit $Q_x$ has size at most
+\[
+ cN\sqrt{\lg N}+n.
+\]
+Because $N=(a+1)n+b_0$, choosing $c$ sufficiently small makes
+this at most $B(n)$ for all sufficiently large $n$.
+
+We now describe a classical nondeterministic algorithm for $L$.
+On $x$, guess an $A$-circuit $Q$ with at most $B(n)$ gates,
+construct its local violation circuit, and accept exactly when
+\begin{equation}\label{eq:accept}
+ V(Q)<\tau_n.
+\end{equation}
+Malformed circuit descriptions are rejected. Ancillary wires can
+be canonically numbered: after discarding untouched ancillas,
+there are at most $m(n)+r_A B(n)+1$ relevant wires, including the
+output. A guessed description therefore has
+$O(B(n)\log(n+B(n)))$ bits, a polynomial quantity.
+
+If $x\notin L$, the system $\Phi_x$ is unsatisfiable. By
+Lemma~\ref{lem:rounding}, every guessed $Q$, regardless of its
+output randomness or interference, satisfies
+\[
+ V(Q)\ge2^{-\ell(n)-b}=2\tau_n.
+\]
+Thus every branch rejects.
+
+If $x\in L$, the assumed circuit $Q_x$ approximates the satisfying
+assignment $a_x$ on every address with error at most $2^{-N}$.
+Again by Lemma~\ref{lem:rounding},
+\[
+ V(Q_x)\le b2^{-N}.
+\]
+The relation $\ell(n)=m(n)+c_0$ and $N=n+m(n)$ gives
+\begin{equation}\label{eq:precisionmargin}
+ \frac{b2^{-N}}{\tau_n}
+   = b\,2^{c_0+b+1-n}\longrightarrow0.
+\end{equation}
+For all large $n$, $V(Q_x)<\tau_n$, so some nondeterministic
+branch accepts.
+
+Circuit guessing, normalization, and preparation have polynomial
+cost; the exact test has cost at most $2^{n/3}$ for large $n$.
+The entire algorithm is therefore in $\NTIME(2^{n/2})$, after
+hardcoding finitely many exceptional inputs. This contradicts
+\eqref{eq:hierarchy}. Hence~\eqref{eq:assumesmall} cannot hold
+at every sufficiently large relevant length. There are infinitely
+many $N$ at which its bound fails. The resulting positive constant
+is $c_G$, and $F$ was chosen independently of $G$. This proves
+Theorem~\ref{thm:main}.
+
+\section{Resource audit and limits of the conclusion}
+
+\begin{center}
+\begin{tabular}{@{}p{0.33\textwidth}p{0.57\textwidth}@{}}
+\toprule
+Object & Resource bound and reason\\
+\midrule
+Local tableau addresses & $m,\ell=O(n)$ with $\ell=m+O(1)$; fixed fields\\
+Address-and-predicate circuit & $O(n)$ gates; constant-many arithmetic operations and an $O(n)$ multiplexer\\
+Violation circuit & $O(s+n)$ gates and wires; constant-many independent copies of $Q$\\
+Number-field encoding & $O_A(s+n)$ Boolean gates; fixed-dimensional multiplication matrices\\
+Counting instances & Constantly many 3-CNFs, each with $O_A(s+n)$ clauses\\
+Algebraic coordinates & $O_A(s+n)$ bits; at most exponentially many finite paths\\
+Threshold & $O(n)$ bits; equation~\eqref{eq:threshold}\\
+Exact verification time & $2^{O_A((s+n)/\sqrt{\lg(s+n+2)})}$\\
+Guessed description & $O(s\log(n+s))$ bits; polynomial at the selected cutoff\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three scope conditions should not be weakened silently.
+
+First, algebraicity and finiteness of the gate set make the exact
+field calculations possible with fixed constants. The result does
+not charge arbitrary real gate parameters by one unit while giving
+them unbounded descriptive complexity.
+
+Second, ancillary states are initially zero. The argument permits
+as much workspace as a finite circuit can touch, and arbitrary
+garbage at the end. It does not allow a free, input-length-dependent
+quantum advice state.
+
+Third, the guaranteed accuracy is $2^{-N}$. Our unsatisfiable
+witness gap is $2^{-\ell-b}$, exponentially small in the address
+length. For a valid witness circuit of fixed error $\epsilon$,
+the upper bound $b\epsilon$ does not fall below that gap.
+Amplifying constant error to the needed accuracy by independent
+repetition costs $O(N)$ copies, which destroys the present
+superlinear gate scale. A constant-gap proof system could change
+this situation, but its local addresses would need circuits of
+size within the same $O(n\sqrt{\lg n})$ budget. Generic
+polynomial-size local uniformity does not meet this requirement.
+No such additional theorem is proved here.
+
+\section{Exact verification artifacts}
+
+The companion file \texttt{code/verify\_quantum\_reductions.py}
+uses only Python's standard library. It compares two independent
+representations:
+
+\begin{enumerate}
+\item a state-vector evaluator with exact rational coordinates in
+$\mathbb Q[\zeta]/(\zeta^4+1)$;
+\item an integer phase-path evaluator whose path-pair counts are
+recombined using~\eqref{eq:zeta}.
+\end{enumerate}
+
+The checks include destructive interference, irrational
+probabilities, random circuits, coherent disagreement tests,
+independent-copy clause tests, and unsatisfiable witness gaps.
+The quantum reference registers are retained in the constructed
+test circuits, so the tested circuit probabilities directly
+exercise the independence argument used in the proof.
+
+For example, $H$ on a fresh output has $p=1/2$, so the two-copy
+disagreement probability is $1/2$. The circuit $HTH$ has an
+irrational output probability and exercises the exact
+$\mathbb Q(\sqrt2)$ comparisons. For the eight possible signed
+three-literal clauses on three fixed variables, every deterministic
+assignment violates one clause. The uniform-clause quantum test
+has violation probability exactly $1/8$ for every independent
+probabilistic assignment, safely above the general rounding bound
+$2^{-3-3}=1/64$.
+
+The recorded run, with seed $20261201$, passed 360 checks:
+18 fixed probability identities, 120 random probability identities,
+24 basis-input probabilities, 18 coherent test-circuit identities,
+85 unsatisfiable rounding-gap instances, and 95 satisfiable
+union-bound instances. The machine-readable results are in
+\texttt{code/verification\_results.json}. Reproduce them with
+\begin{quote}\small
+\begin{verbatim}
+python3 code/verify_quantum_reductions.py \
+  --output code/verification_results.json
+\end{verbatim}
+\end{quote}
+
+These checks verify finite reduction identities. They neither run
+the repository's subexponential counting algorithm nor establish
+the asymptotic theorem by experiment. No compiled Lean proof of
+this extension is included.
+
+\section{Related work and attribution}
+
+Williams's algorithmic method~\cite{williams} supplies the classical
+connection between faster satisfiability algorithms and circuit
+lower bounds. The local accepting-tableau idea and the use of
+succinct witness bits have that origin. The counting rate used here
+is the accepted repository result~\cite{anthropic}; the classical
+$N\sqrt{\lg N}$ scale also appears in the OpenAI counting
+work~\cite{openai}. Neither the classical method nor that classical
+quantitative consequence is claimed as new here.
+
+Exact sparse quantum simulation from the recent counting results
+has already been studied by Tulsyan~\cite{tulsyan} and by
+Gheorghiu and Gupte~\cite{gheorghiu}. Those works provide related
+amplitude, marginal, and sampling reductions. In particular,
+simulation over finite algebraic gate sets is established prior
+context, not the claimed novelty of this manuscript. Our
+fixed-dimensional multiplication construction gives a convenient
+constant-number-of-counts implementation for the proof.
+
+The proposed contribution is the transfer to a single
+$\ENP$ language hard for exact and exponentially accurate quantum
+circuits over every fixed finite algebraic gate set, with the
+linear reduction costs and arbitrary-guess soundness proved
+explicitly. The rounding gap is what allows a nondeterministic
+classical verifier to handle a guessed circuit that might have
+probabilistic outputs. A focused search did not locate this
+statement, but a search cannot prove priority. The appropriate
+status is a proved extension from the accepted counting input,
+with novelty awaiting specialist assessment.
+
+\begin{thebibliography}{9}
+
+\bibitem{anthropic}
+Claude / Anthropic.
+\emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, with Lean formalization.
+2026. Repository \texttt{anthropics/formal-math}, revision
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}.
+
+\bibitem{williams}
+Ryan Williams.
+\emph{Improving Exhaustive Search Implies Superpolynomial Lower Bounds}.
+STOC 2010; author manuscript dated May 4, 2010, especially Theorem 6.1.
+\url{https://people.csail.mit.edu/rrw/improved-algs-lbs2.pdf}.
+
+\bibitem{sfm}
+Joel I. Seiferas, Michael J. Fischer, and Albert R. Meyer.
+Separating nondeterministic time complexity classes.
+\emph{Journal of the ACM} \textbf{25}(1), 146--167, 1978.
+Author's thesis precursor:
+\url{https://dspace.mit.edu/entities/publication/150e84cc-4664-4ec8-b29d-e6861d7be4e7}.
+
+\bibitem{openai}
+OpenAI.
+\emph{The Exponential Time Hypothesis Is False}, in the
+\texttt{openai/math} research collection, 2026.
+\url{https://github.com/openai/math}.
+
+\bibitem{tulsyan}
+Vaibhav Tulsyan.
+\emph{Exact Amplitudes of Sparse Quantum Circuits in Subexponential
+Time, Assuming the New \#SAT Algorithms}.
+Hexagon:2611.00090v1, November 2026.
+\url{https://hexagonmath.org/pdf/2611.00090v1}.
+
+\bibitem{gheorghiu}
+Alexandru Gheorghiu and Aparna Gupte.
+\emph{Subexponential-Time Classical Sampling of Quantum Circuits
+from Not ETH}.
+Hexagon:2611.01287v1, 2026.
+\url{https://hexagonmath.org/pdf/2611.01287v1}.
+
+\end{thebibliography}
+
+\end{document}

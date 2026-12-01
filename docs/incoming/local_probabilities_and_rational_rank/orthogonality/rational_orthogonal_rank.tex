@@ -1,0 +1,689 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathbb A}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\frr}{\operatorname{forank}}
+\newcommand{\mr}{\operatorname{mr}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\cl}{cl}
+\title{Undecidable Rational Orthogonal Rank\\
+with Complete Local Realizability}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+
+\hypersetup{pdftitle={Undecidable Rational Orthogonal Rank with Complete Local Realizability},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the rational Hilbert-tenth theorem stated in the OpenAI mathematics
+repository, we prove an undecidable exact rank gap under strong
+geometric promises. The input is a connected bipartite graph with no
+four-cycle and diameter at most four, together with faithful three-dimensional
+coordinates over each of three fixed quadratic fields and faithful
+four-dimensional rational coordinates. Its minimum faithful rational
+orthogonal dimension is either three or four, and deciding which value
+occurs is impossible. The supplied quadratic certificates imply a
+faithful three-dimensional realization over the reals and every
+$p$-adic field. The same gap holds for symmetric and positive
+semidefinite minimum rank of the complementary graphs.
+The construction combines an explicit polynomial having a zero in every
+completion with effective rank-three matroid universality and a
+restriction-of-scalars projection. We prove the transfer arguments,
+give a 33-vertex exact example, and identify the established universality
+and minimum-rank results on which the refinement builds.
+\end{abstract}
+
+\section{Statement and source assumption}
+
+For a field $F$ of characteristic zero, write $u\cdot v=\sum_i u_i v_i$.
+We use this bilinear form over every field appearing below.
+
+\begin{definition}
+A \emph{faithful orthogonal representation} of a finite simple graph $G$
+in $F^d$ assigns a vector $v_a$ to every vertex $a$ such that
+\begin{enumerate}
+\item $v_a\cdot v_a\ne0$ for every $a$,
+\item the projective rays $[v_a]$ are pairwise distinct,
+\item for distinct vertices $a,b$,
+\[
+                  v_a\cdot v_b=0 \quad\Longleftrightarrow\quad ab\in E(G).
+\]
+\end{enumerate}
+Let $\frr_F(G)$ denote the least possible $d$.
+\end{definition}
+
+The norm condition is automatic over the ordered fields used here.
+Its explicit inclusion gives a uniform statement over $p$-adic fields
+and permits the projector interpretation in Section~\ref{sec:consequences}.
+
+We use the following source assertion as requested in the research brief.
+
+\medskip
+\noindent\textbf{Assumption H.}
+There is no algorithm deciding whether an integer polynomial
+$f(X_1,\ldots,X_n)$ has a rational zero, with $n$ part of the input.
+\medskip
+
+This is Theorem~1.1 in the introduction of the October~6, 2026 manuscript
+\emph{Hilbert's tenth problem over the rational numbers} in
+\texttt{openai/math}~\cite{OpenAI}.
+The transfer theorems below are proved independently of its internal
+number-theoretic argument. Their undecidability conclusion uses
+Assumption~H.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Assume H. There is no algorithm with the following specification.
+The input consists of a finite graph $G$, faithful representations
+of $G$ in each of
+\[
+          \Q(\sqrt2)^3,\quad \Q(\sqrt{17})^3,\quad
+          \Q(\sqrt{34})^3,
+\]
+and a faithful representation in $\Q^4$.
+The graph is promised to be a Levi graph of a simple rank-three
+matroid. In particular, it is connected and bipartite, has no
+four-cycle, and has diameter at most four.
+The algorithm must decide whether $\frr_{\Q}(G)=3$ or
+$\frr_{\Q}(G)=4$.
+
+An effective transformation of any integer polynomial $f$
+produces such an input with
+\[
+ \frr_{\Q}(G)=3
+       \quad\Longleftrightarrow\quad
+       \exists x\in\Q^n\; f(x)=0.                       \tag{1.1}
+\]
+The existence and correctness of this transformation hold without H.
+Every output graph satisfies
+\[
+                  \frr_{\R}(G)=\frr_{\Q_p}(G)=3
+                    \qquad\text{for every prime }p.     \tag{1.2}
+\]
+The three quadratic certificates certify the upper bounds in (1.2).
+\end{theorem}
+
+All four supplied coordinate systems are finite exact certificates.
+An element of a quadratic field is encoded as a pair of rationals.
+Their validity can be checked by exact arithmetic. The matroid
+condition is also decidable. One may supply the bipartition and
+check that each flat vertex has at least two point neighbors,
+every pair of point vertices lies in exactly one flat neighborhood,
+and at least two distinct flats occur. Thus the input domain
+can be recognized by a terminating computation.
+
+Keeping only the $\Q(\sqrt2)$ and $\Q^4$ certificates gives the
+same undecidability conclusion with (1.2) included as a promise.
+The additional two quadratic certificates turn that infinite
+list of local existence assertions into a finitely verifiable
+part of the input.
+
+\section{A polynomial that enforces all local promises}
+
+Set
+\[
+                   h(T)=(T^2-2)(T^2-17)(T^2-34).
+                                                        \tag{2.1}
+\]
+For an input polynomial $f$, consider the affine scheme
+\[
+ X_f=\Spec\bigl(\Z[X_1,\ldots,X_n,T]/(h(T)f(X))\bigr).
+                                                        \tag{2.2}
+\]
+The product in this equation provides either of two ways to have a
+point over a field.
+
+\begin{lemma}\label{lem:local}
+The polynomial $h$ has no zero in $\Q$, and it has a zero in $\R$
+and in every $\Q_p$. It has a zero in each of the three fields
+$\Q(\sqrt2)$, $\Q(\sqrt{17})$, and $\Q(\sqrt{34})$.
+Consequently,
+\[
+ X_f(\Q)\ne\varnothing \quad\Longleftrightarrow\quad
+                       f\text{ has a rational zero},     \tag{2.3}
+\]
+whereas $X_f$ has points over all the displayed local and quadratic
+fields for every $f$.
+\end{lemma}
+
+\begin{proof}
+The integers $2,17,34$ are positive nonsquares in $\Q$, so the
+first and real assertions follow. At $p=2$, the unit $17\equiv1
+\pmod8$ has a square root in $\Q_2$. One elementary proof of this
+unit criterion constructs odd solutions $x_k$ modulo $2^k$.
+If $x_k^2\equiv17\pmod{2^k}$ for $k\ge3$, either $x_k$ or
+$x_k+2^{k-1}$ solves the congruence modulo $2^{k+1}$.
+The corrections tend to zero $2$-adically, producing a square root.
+
+At $p=17$, $6^2\equiv2\pmod{17}$. Hensel's lemma lifts this
+simple root to $\Q_{17}$. For an odd prime $p\ne17$, both $2$ and
+$17$ are units. If either is a square modulo $p$, its square root
+lifts. Otherwise their Legendre symbols are both $-1$, and the
+Legendre symbol of $34$ is $1$. Its square root then lifts.
+This covers every prime. The quadratic-field assertions follow
+by the definitions of those fields.
+
+A field has no zero divisors. Over $\Q$, the factor $h(T)$ is
+always nonzero, giving (2.3). Over any field with a zero of $h$,
+choose that value of $T$ and arbitrary values for the
+other coordinates.
+\end{proof}
+
+A square root of $d\in\{2,17,34\}$ in a completion gives an
+embedding $\Q(\sqrt d)\hookrightarrow\Q_p$ or into $\R$.
+Applying that embedding to a faithful representation preserves
+every zero, nonzero norm, and projective distinction.
+This proves the certificate assertion in Theorem~\ref{thm:main}.
+
+\section{Effective rank-three universality}
+
+We use the scheme-theoretic form of Mn\"ev universality, with an
+effective construction given by Cartwright~\cite[Proposition~5.2 and
+Theorem~5.3]{Cartwright}. In the form needed here, it gives the
+following established theorem.
+
+\begin{theorem}[Effective matroid universality]\label{thm:univ}
+From a finite presentation of a finitely generated $\Z$-algebra
+$A$, one can construct a finite simple rank-three matroid $M$
+whose realization space has a normalized coordinate model
+\[
+                U\subseteq\A^N\times\Spec A,
+\]
+where $U$ is open and projects surjectively to $\Spec A$.
+In particular, for every infinite field $F$,
+\[
+ M\text{ is representable over }F
+       \quad\Longleftrightarrow\quad
+ (\Spec A)(F)\ne\varnothing.                            \tag{3.1}
+\]
+\end{theorem}
+
+The coordinate model uses an explicitly fixed projective frame
+and parametrizes normalized representations over $F$.
+The fiber over an $F$-point is a nonempty open subset of
+$\A^N_F$, which has an $F$-point when $F$ is infinite.
+The converse implication follows by projection.
+
+The effectiveness here is computability. Cartwright constructs
+the matroid from a finite sequence of elementary arithmetic
+operations and relations.
+Apply this theorem to (2.2) and call the result $M_f$. Then
+\[
+ M_f\text{ representable over }F
+       \quad\Longleftrightarrow\quad X_f(F)\ne\varnothing
+            \qquad(F\text{ infinite}).                 \tag{3.2}
+\]
+
+\section{From matroids to faithful orthogonality}
+
+Let $M$ be a finite simple rank-three matroid with point set $P$.
+Write $\mathcal L$ for its rank-two flats. Every pair of distinct
+points lies in exactly one member of $\mathcal L$. Every member has
+at least two points, and each omits at least one point.
+
+Define its Levi graph $G(M)$ to have vertex set
+$P\sqcup\mathcal L$, with $pL$ an edge exactly when $p\in L$.
+All rank-two flats, including two-point flats, occur as vertices.
+
+\begin{lemma}\label{lem:graphshape}
+The graph $G(M)$ is connected and bipartite, has no four-cycle, and
+has diameter at most four. Every bilinear orthogonal representation
+that faithfully specifies its edges has ambient dimension at least
+three.
+\end{lemma}
+
+\begin{proof}
+A four-cycle would give two different flats containing the same
+pair of points. Two point vertices are joined by a path of length
+two through their common flat. A point and a nonincident flat are
+joined by a path of length three through a point of that flat.
+For two disjoint flats, select one point on each and use the flat
+joining those two points. Intersecting flats have a path of length
+two. Thus all distances are at most four.
+
+For the dimension assertion, choose a matroid basis $a,b,c$.
+Use point vectors as rows and the normal vectors for the flats
+$\cl\{b,c\}$, $\cl\{c,a\}$, and $\cl\{a,b\}$ as columns.
+The resulting $3\times3$ pairing matrix is diagonal with nonzero
+diagonal entries. It has rank three and factors through the ambient
+vector space, whose dimension must therefore be at least three.
+\end{proof}
+
+\begin{lemma}[Removing accidental orthogonality]\label{lem:generic}
+Let $F$ be an infinite field of characteristic zero. Suppose distinct
+projective point vectors $p_i\in F^d$ and distinct hyperplane
+normal vectors $n_j\in F^d$ describe a finite incidence
+configuration. Assume $d\ge3$ and every hyperplane contains
+at least two of the point rays. There is $B\in\GL_d(F)$ for which
+the vectors
+\[
+                           Bp_i,\qquad B^{-T}n_j           \tag{4.1}
+\]
+have nonzero norms and have no orthogonal pairs within either
+of the two collections. Their cross-pairings are exactly
+$p_i\cdot n_j$. All their projective rays are distinct.
+\end{lemma}
+
+\begin{proof}
+The norm and same-collection pairing requirements are finitely many
+nonvanishing polynomial conditions on $B$, after multiplication by
+powers of $\det B$ where necessary. Each condition is a nonzero
+polynomial on $\GL_d$. For a norm condition, an invertible change
+of basis can send the chosen nonzero vector to $e_1$.
+For two independent vectors, an invertible change of basis can
+send them to $e_1$ and $e_1+e_2$, whose pairing is $1$.
+The inverse-transpose action is also an automorphism of $\GL_d$,
+so the same argument treats normal vectors.
+
+A finite intersection of nonempty Zariski-open subsets of
+$\GL_d$ is nonempty. Over an infinite field it has an $F$-point.
+This follows from the elementary fact that a nonzero polynomial
+cannot vanish on every point of $F^m$.
+
+The transformations in (4.1) preserve all cross-pairings.
+Distinctness within each collection is preserved by invertibility.
+If a transformed point ray equaled a transformed normal ray,
+that point ray would be orthogonal to each of the at least two point
+rays incident to that normal. At least one of those point rays is a
+different point ray, contradicting the same-collection requirement.
+\end{proof}
+
+\begin{proposition}\label{prop:equivalence}
+For every infinite field $F$ of characteristic zero,
+\[
+       \frr_F(G(M))=3
+           \quad\Longleftrightarrow\quad
+       M\text{ is representable over }F.                \tag{4.2}
+\]
+\end{proposition}
+
+\begin{proof}
+A representation of $M$ gives distinct projective points in
+$\PP^2(F)$ and the distinct lines determined by its flats.
+Choose nonzero homogeneous vectors for points and line normals.
+Lemma~\ref{lem:generic} makes their orthogonality graph precisely
+$G(M)$. Lemma~\ref{lem:graphshape} supplies the lower bound.
+
+Conversely, take a faithful orthogonal representation in $F^3$.
+Use the vectors at point vertices as projective point coordinates.
+If $p,q,r$ lie in one matroid flat $L$, all three belong to the
+kernel of the nonzero normal vector at $L$, so they are linearly
+dependent. If $p,q,r$ form a basis, the normal at
+$\cl\{p,q\}$ vanishes on the first two vectors and is nonzero
+on the third. The first two vectors are independent because their
+rays are distinct, so all three are independent.
+The dependent and independent triples therefore agree exactly
+with $M$.
+\end{proof}
+
+\section{Quadratic coordinates give rational dimension four}
+
+\begin{lemma}[Restriction of scalars and projection]\label{lem:lift}
+Let $E/F$ be a finite extension of infinite characteristic-zero
+fields of degree $e$. If a simple rank-three matroid $M$ is
+representable over $E$, then
+\[
+                             \frr_F(G(M))\le e+2.         \tag{5.1}
+\]
+For $E=\Q(\sqrt2)$ this gives a faithful rational
+four-dimensional representation. Over explicitly presented number
+fields, its coordinates can be found effectively from an
+$E$-representation.
+\end{lemma}
+
+\begin{proof}
+Choose a projective line avoiding the finitely many represented
+points and use it as the line at infinity. This puts all points in
+the affine plane $E^2$. Every represented matroid line becomes an
+affine $E$-line. Relative to an $F$-basis of $E$, the ambient
+space is $F^{2e}$ and each such line is an affine $F$-flat
+$L=\ell_0+U_L$ of dimension $e$.
+
+For every nonincident point $p$ and line $L$, the linear subspace
+\[
+                         U_L+F(p-\ell_0)                 \tag{5.2}
+\]
+has dimension $e+1$. There are finitely many such spaces.
+Choose an $F$-linear map
+\[
+                         \pi:F^{2e}\longrightarrow F^{e+1}
+\]
+that is injective on each space in (5.2). Also require it to be
+nonzero on every difference of two distinct point vectors.
+Each requirement describes a nonempty Zariski-open subset of the
+space of linear maps. Their intersection has an $F$-point.
+
+Each line has an external point, so these conditions imply that
+$\pi$ is injective on every $U_L$. Its image is consequently an
+affine hyperplane in $F^{e+1}$. Incidences persist by linearity.
+If an external point $p$ mapped onto $\pi(L)$, then some
+$u\in U_L$ would satisfy $\pi(p-\ell_0-u)=0$, contradicting
+injectivity on (5.2). Thus nonincidences also persist.
+Distinct line images remain distinct because the two original
+flats have different point incidences.
+
+Homogenize the point coordinates and the hyperplane equations in
+$F^{e+2}$. Apply Lemma~\ref{lem:generic} to these vectors.
+This produces the required faithful representation.
+
+For effectiveness over number fields, enumerate choices of the
+affine chart, projection, and final change of basis and test the
+finitely many exact conditions. Each search terminates by the
+nonempty-open arguments.
+\end{proof}
+
+For the quadratic case, an affine line over $\Q(\sqrt2)$ becomes
+a rational affine plane in $\Q^4$. A suitable rational projection
+sends the whole finite configuration into $\Q^3$, where these
+planes are hyperplanes. One homogeneous coordinate gives the
+rational representation in $\Q^4$.
+
+\section{Proof of the main theorem and effectivity}
+
+Given $f$, construct $M_f$ using (2.2) and Theorem~\ref{thm:univ},
+and set $G_f=G(M_f)$. Combining Lemma~\ref{lem:local} and
+Proposition~\ref{prop:equivalence} gives (1.1) and the exact
+three-dimensional realizations over $\R$ and all $\Q_p$.
+It also gives a representation over each of the three quadratic fields.
+
+To output a quadratic coordinate certificate, enumerate finite
+coordinate lists of the required length and dimension and
+test their exact pairwise inner products, norms, and projective
+distinctness. Because a valid list exists, this search terminates.
+One may instead search for a matroid representation and apply
+Lemma~\ref{lem:generic}. Lemma~\ref{lem:lift} then produces a
+rational four-dimensional certificate. Enumeration of rational
+four-dimensional lists is another terminating method.
+
+The rational rank is at least three by
+Lemma~\ref{lem:graphshape} and at most four by
+Lemma~\ref{lem:lift}. Thus it is exactly four whenever it is not
+three. A decider for the stated graph problem, applied to these
+computed inputs, would decide rational zeros of every input
+polynomial. Assumption~H excludes that decider.
+The local certificate assertion follows from Lemma~\ref{lem:local}
+and the field embeddings discussed after its proof.
+This proves Theorem~\ref{thm:main}.
+
+The reduction uses terminating searches of unrestricted computable
+running time. This is sufficient for its undecidability conclusion.
+
+\section{Minimum rank, projector synthesis, and heights}\label{sec:consequences}
+
+Let $H_f=\overline{G_f}$. Define $\mr_F(H)$ to be the least rank
+of a symmetric matrix over $F$ with off-diagonal nonzero entries
+exactly at edges of $H$. Its diagonal is unrestricted.
+For $F\subseteq\R$, define $\mr_F^+(H)$ by additionally
+requiring positive semidefiniteness over $\R$.
+
+\begin{corollary}[Symmetric and positive semidefinite rank]
+For every graph produced in Theorem~\ref{thm:main},
+\[
+\mr_{\Q}(H_f)=\mr_{\Q}^+(H_f)=\frr_{\Q}(G_f)\in\{3,4\}.
+                                                        \tag{7.1}
+\]
+Under H, either minimum-rank parameter is undecidable on this
+family even with a rational positive semidefinite matrix of rank
+at most four supplied in the input. Over $\R$, the positive
+semidefinite minimum rank is three. Over each $\Q_p$, the
+symmetric minimum rank is three.
+\end{corollary}
+
+\begin{proof}
+For any compatible matrix, its point-by-flat block has zeros
+exactly at matroid incidences. The basis submatrix from
+Lemma~\ref{lem:graphshape} is diagonal and nonsingular, giving
+rank at least three.
+
+If a rational compatible matrix has rank three, factor its
+point-by-flat block over $\Q$ as $UV$, with inner dimension
+three. Regard the rows of $U$ as point vectors and the columns
+of $V$ as line normals. Each is nonzero. Two distinct point rows
+have distinct zero patterns, because some matroid flat contains
+one of the corresponding points and omits the other. Therefore
+they cannot be proportional. The proof of
+Proposition~\ref{prop:equivalence} recovers a rational
+representation of $M_f$. Hence rational symmetric rank three
+implies $\frr_{\Q}(G_f)=3$.
+
+The rational orthogonal representations give compatible rational
+Gram matrices, positive semidefinite over $\R$, of rank three or
+at most four. These bounds prove (7.1). The same
+basis-submatrix argument and local orthogonal
+representations establish the other fields' assertions.
+\end{proof}
+
+\begin{corollary}[Exact rational projector synthesis]
+Under H, it is undecidable whether a graph in the main theorem
+admits pairwise distinct rational symmetric rank-one projectors
+$P_a\in M_3(\Q)$ such that
+\[
+             P_aP_b=0\quad\Longleftrightarrow\quad ab\in E(G).
+                                                        \tag{7.2}
+\]
+A four-dimensional rational solution and a three-dimensional
+$\Q(\sqrt2)$ solution can be supplied with every input.
+\end{corollary}
+
+\begin{proof}
+A nonisotropic vector defines a projector by
+\[
+                           P_v=\frac{vv^T}{v^Tv}.         \tag{7.3}
+\]
+Two such projectors multiply to zero exactly when the vectors
+are orthogonal. A rational symmetric rank-one idempotent has a
+one-dimensional rational image. Choosing a nonzero rational
+vector in that image recovers (7.3).
+Distinct projectors correspond exactly to distinct rays.
+\end{proof}
+
+The projector statement concerns exact one-dimensional measurement
+subspaces with arithmetic restrictions on their coordinates.
+
+\begin{corollary}[No computable certificate-height bound]
+Assume H. There is no total computable function $B(N)$ that
+bounds the primitive integral coordinate size of a faithful
+three-dimensional rational representation whenever such a
+representation exists for an $N$-vertex graph in the constructed
+family. This remains true if $B$ may depend on the full bit
+length of the input, including all supplied coordinate certificates.
+\end{corollary}
+
+\begin{proof}
+Clear denominators separately in each vector and divide by the
+greatest common divisor of its integral coordinates. Such scaling
+preserves the graph. A computable bound on the absolute values of
+these coordinates would leave finitely many candidate lists.
+Testing them all would decide the problem in
+Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{A 33-vertex worked example}
+
+A small example illustrates the exact three-versus-four
+phenomenon and tests the restriction-of-scalars construction.
+
+Let $t=\sqrt2$. In $\PP^2(\Q(\sqrt2))$, use the following
+eleven points.
+\[
+\begin{array}{c|rrrrrrrrrrr}
+       &O&I&J&U&A&B&D&C&X&Y&W\\\hline
+ x     &0&1&0&1&1&0& 1&0&t&0& 1\\
+ y     &0&0&1&1&0&1&-1&2&0&t&-t\\
+ z     &1&0&0&1&1&1& 0&1&1&1& 0
+\end{array}                                             \tag{8.1}
+\]
+Their complete rank-three matroid has 22 rank-two flats.
+Its Levi graph has 33 vertices and 58 edges.
+
+\begin{proposition}
+For the graph in (8.1),
+\[
+                          \frr_{\R}(G)=3,
+                 \qquad \frr_{\Q}(G)=4.                 \tag{8.2}
+\]
+\end{proposition}
+
+\begin{proof}
+The displayed points give a quadratic representation.
+Lemma~\ref{lem:generic} gives real orthogonal dimension three.
+Lemma~\ref{lem:lift} gives rational orthogonal dimension at
+most four.
+
+Suppose that the same matroid had a rational representation.
+The four points $O,I,J,U$ form a projective frame. A rational
+projective change of coordinates puts them into the positions
+in (8.1). The incidences force
+\[
+ A=UJ\cap OI,\qquad B=UI\cap OJ,\qquad
+ D=AB\cap IJ,\qquad C=UD\cap OJ.
+\]
+The point $X$ lies on $OI$ and differs from $I$, so write
+$X=(s,0,1)$ for $s\in\Q$. The incidences
+\[
+                         Y=XD\cap OJ,\qquad W=AY\cap IJ
+\]
+force $Y=(0,s,1)$ and $W=(1,-s,0)$.
+Finally $X,W,C$ are collinear in the given matroid. Their
+determinant is $2-s^2$, so $s^2=2$, a contradiction.
+Proposition~\ref{prop:equivalence} now gives (8.2).
+\end{proof}
+
+The accompanying \texttt{graphcheck.py} computes every flat using
+exact arithmetic over $\Q(\sqrt2)$. It finds a change of basis
+for a faithful three-dimensional representation, projects the
+restricted-scalar affine configuration to obtain dimension four
+over $\Q$, and verifies every pair in both representations.
+It reports
+\begin{quote}
+11 points, 22 lines, 33 vertices, 58 edges.\newline
+All 528 unordered pairs pass in each of the two witnesses.
+\end{quote}
+The file \texttt{graph\_example.json} records the two certificates.
+The computation verifies this finite example. The all-completions
+promise belongs to the family in Theorem~\ref{thm:main}, whose
+definition uses (2.1).
+
+\section{Relationship to earlier work and research status}
+
+Sturmfels established the equivalence between Diophantine
+decidability and rational matroid representation problems in
+1987~\cite{Sturmfels}. Cartwright provides the constructive
+scheme-level universality used here~\cite{Cartwright}.
+The dependence of minimum rank on the ground field also has a
+substantial history. Berman, Friedland, Hogben, Rothblum, and
+Shader use matroids to obtain rational, real, and complex
+minimum-rank separations~\cite{Berman}.
+
+Lawrence's 2023 dissertation, in a chapter based on joint work
+with Kevin Grace, H.~Tracy Hall, and Alathea Jensen, proves
+equivalences between rank-three recognition and polynomial
+feasibility and develops field-dependent rank-three/four
+examples~\cite[Chapter~4]{Lawrence}. Its treatment also
+addresses attainable inertias. These results supply important
+precedents for the geometric encoding and rank threshold.
+
+The refinement proved here is the simultaneous package of
+restrictions in Theorem~\ref{thm:main}. The same connected,
+four-cycle-free bipartite graph has three-dimensional realizations
+over every completion, exact certificates over three fixed
+quadratic fields, an exact rational four-dimensional certificate,
+and an undecidable rational three-versus-four choice.
+The proof uses the same fixed polynomial $h$ for every input.
+Lemma~\ref{lem:lift} gives the rational four-dimensional bound
+for the same graph.
+
+A targeted comparison with the primary works cited above did
+not locate that joint certified-input statement. This is a
+proposed new refinement, with priority requiring further expert
+literature review. The mathematical derivation and its precise
+source assumption are stated in full. The accompanying code
+checks the worked example. A Lean formalization of the general
+reduction remains a further research task.
+
+\section{Further research questions}
+
+\begin{enumerate}
+\item Can the certificate-producing transformation be made
+polynomial-time in a natural circuit representation of $f$,
+while preserving all the geometric promises?
+\item Can the graph degree be bounded by an absolute constant
+while retaining an exact three-versus-four gap and all local
+three-dimensional realizations?
+\item For extension degree $e>2$, is the universal upper bound
+$e+2$ in Lemma~\ref{lem:lift} optimal for Levi graphs of
+rank-three matroids?
+\item What is the smallest four-cycle-free bipartite graph with
+faithful real dimension three and faithful rational dimension
+four? The 33-vertex example gives a concrete upper bound.
+\item Can the generic-coordinate lemmas and point-flat
+reconstruction be formalized first, so that effective
+universality and Assumption~H become explicit modular
+dependencies of a proof-assistant verification?
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem{OpenAI}
+OpenAI.
+\emph{Hilbert's tenth problem over the rational numbers}.
+October~6, 2026. Theorem~1.1.
+Repository revision
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}.
+The exact theorem was read in
+\texttt{build/sections/01-introduction.tex}.
+
+\bibitem{Cartwright}
+Dustin Cartwright.
+Lifting matroid divisors on tropical curves.
+\emph{Research in the Mathematical Sciences} \textbf{2}, article~23
+(2015). Proposition~5.2 and Theorem~5.3.
+\url{https://doi.org/10.1186/s40687-015-0041-x}.
+Author version
+\url{https://arxiv.org/abs/1502.03759}.
+
+\bibitem{Sturmfels}
+Bernd Sturmfels.
+On the decidability of Diophantine problems in combinatorial geometry.
+\emph{Bulletin of the American Mathematical Society}
+\textbf{17} (1987), 121--124.
+\url{https://doi.org/10.1090/S0273-0979-1987-15532-7}.
+
+\bibitem{Berman}
+Avi Berman, Shmuel Friedland, Leslie Hogben,
+Uriel G.~Rothblum, and Bryan Shader.
+Minimum rank of matrices described by a graph or pattern over the
+rational, real and complex numbers.
+\emph{Electronic Journal of Combinatorics} \textbf{15} (2008),
+Research Paper~R25.
+\url{https://doi.org/10.37236/749}.
+
+\bibitem{Lawrence}
+Rachel Lawrence.
+\emph{Simplicial Reaction Networks and Dynamics on Graphs}.
+Ph.D. dissertation, University of California, Berkeley, 2023.
+Chapter~4, \emph{Hardness of Minimum Rank 3}.
+Technical Report UCB/EECS-2023-265.
+\url{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2023/EECS-2023-265.pdf}.
+
+\end{thebibliography}
+\end{document}

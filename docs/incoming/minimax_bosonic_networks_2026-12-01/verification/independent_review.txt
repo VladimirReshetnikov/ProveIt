@@ -1,0 +1,290 @@
+INDEPENDENT REASONING PASS WITHIN THIS RESEARCH SESSION
+====================================================
+
+Date: 2026-12-01
+Scope: skeptical mathematical review by a separate assistant research agent.
+Status: this is an internal research audit, not external independent peer review,
+not a Lean kernel verification, and not a certification of historical novelty.
+
+The two-input entropy photon-number inequality (EPNI) is accepted as an input
+theorem, in accordance with the user's premise. This audit checks the derived
+multiport statements and their hypotheses, rather than reproving EPNI.
+
+NOTATION AND DOMAIN
+-------------------
+There are m >= 1 independent input ports, each carrying k >= 1 bosonic modes.
+The input at port j is rho_j, with finite expected total photon number and exact
+entropy S(rho_j) = k g(n_j), n_j >= 0, where
+
+    g(x) = (x+1) log(x+1) - x log x,   g(0)=0.
+
+A passive m by m unitary U is applied identically to each of the k mode indices.
+Write B_ij = |U_ij|^2; B is doubly stochastic. Set y = B n and nbar = sum(n)/m.
+The output total correlation is
+
+    P(U,rho) = sum_i S(output_i) - S(joint output).
+
+All entropies are finite: finite total energy bounds each entropy by the thermal
+maximum; passive mixing preserves combined number, so the output energies remain
+finite. The product input and unitary invariance imply
+
+    S(joint output) = sum_j S(rho_j) = k sum_j g(n_j).
+
+The exact input entropies and independence across ports are essential. The same
+proof does not give the claimed total-correlation formula for correlated inputs
+or for lower bounds on input entropy in place of equality.
+
+1. ROW CASCADE AND SIMULTANEOUS MINIMA: APPROVED
+------------------------------------------------
+Fix an output row i. Its coefficient phases can be absorbed into local phase
+rotations of the input ports, which preserve entropy and photon energy. Ignore
+zero coefficients and write the remaining squared magnitudes as p_1,...,p_r,
+whose sum is 1. Let s_l = p_1+...+p_l. A cascade recursively mixes the previous
+aggregate with the next fresh input at transmissivity s_(l-1)/s_l.
+
+At every step, the retained aggregate is independent of each unused input port.
+It may be correlated with previously discarded outputs; this does not impair
+independence of the fresh input or application of the two-input EPNI to the
+aggregate's reduced state. Induction gives entropy photon number at least
+
+    (sum_(j<=l) p_j n_j) / s_l.
+
+At the last step s_r=1. The retained marginal has exactly the same annihilation
+operator, hence the same characteristic function and reduced state, as output i
+of the original network. Thus
+
+    S(output_i) >= k g((Bn)_i).
+
+The cascade used to prove one row need not be the physical decomposition used
+for another row; this causes no compatibility issue. A single actual input,
+the product of isotropic k-mode thermal states with occupations n_j, attains
+all m lower bounds simultaneously. Its output marginal i is the k-fold thermal
+product with occupation y_i. Consequently
+
+    min_rho P(U,rho) = C(B;n)
+                    = k [sum_i g((Bn)_i) - sum_j g(n_j)].
+
+This is a jointly attained componentwise minimum of the output entropy vector.
+It is not a characterization of the entire achievable output entropy region.
+Indeed, any coordinatewise nondecreasing function of the m marginal entropies
+has its minimum at the same thermal entropy vector.
+
+2. SADDLE AND OPTIMALITY: APPROVED
+---------------------------------
+Let sigma denote the product thermal input above, and let H be a complex Fourier
+unitary, so |H_ij|^2=1/m. Jensen's inequality gives
+
+    P(U,sigma) = C(B;n)
+              <= V(n) := k [m g(nbar) - sum_j g(n_j)]
+              <= P(H,rho)
+
+for every admissible U and rho. Hence both max_U min_rho and min_rho max_U equal
+V(n), with attained choices. This follows directly from the displayed saddle;
+no compactness of the unbounded-energy input class or abstract minimax theorem
+is required.
+
+For a fixed profile n, strict concavity of g says U is a maximizing network
+exactly when Bn=nbar times the all-ones vector. If n is constant, every U is
+optimal and V(n)=0. It would be incorrect to infer B=J/m from one arbitrary
+nonconstant profile when m>2.
+
+One U is optimal for EVERY profile n>=0 exactly when B=J/m. The forward direction
+already follows from profiles a*1+t*e_j, for any fixed a>=0 and t>0, or from the
+basis profiles e_j. This is rigidity of the intensity matrix, not uniqueness of
+the unitary phases.
+
+Thermal inputs need not be the unique minimizing states. For example, with a
+real network, applying the same Gaussian squeezing transformation inside every
+port commutes with the network and gives additional entropy-preserving
+minimizers. Do not assert input-state rigidity without further hypotheses.
+
+3. QUADRATIC ESTIMATES: APPROVED WITH ENDPOINT CONDITIONS
+-------------------------------------------------------
+For x>0,
+
+    g''(x) = -1/[x(x+1)].
+
+On [0,M], M>0, g is strongly concave with constant c_M=1/[M(M+1)]. The endpoint
+x=0 follows by continuity of g; its infinite derivative does not obstruct the
+strong-concavity inequality. Applying the rowwise Jensen gap and summing gives
+
+    C(B;n) >= k (||n||_2^2 - ||Bn||_2^2) / [2 M(M+1)]
+
+whenever 0<=n_j<=M. If M=0, all quantities vanish and the quotient formula must
+be replaced by the separate statement C=0.
+
+Writing D(B;n)=V(n)-C(B;n), one has
+
+    D >= k ||Bn-nbar*1||_2^2 / [2 M(M+1)].
+
+If also n_j>=a>0, then y_i and nbar lie in [a,M], and Taylor's theorem or strong
+convexity of -g gives
+
+    D <= k ||Bn-nbar*1||_2^2 / [2 a(a+1)].
+
+The interval constants have the correct signs and factors of 2. No upper bound
+with the displayed finite constant survives simply setting a=0.
+
+4. THERMAL PROBE CALIBRATION: APPROVED, WITH INTERPRETATION LIMITS
+----------------------------------------------------------------
+Use the m known thermal occupation profiles n^(j)=a*1+t*e_j, where t>0. For each,
+
+    B n^(j) - mean(n^(j))*1 = t (B e_j - 1/m*1).
+
+For a>0 and M=a+t, summing the previous bounds yields
+
+ kt^2/[2(a+t)(a+t+1)] ||B-J/m||_F^2
+       <= sum_j D(B;n^(j))
+       <= kt^2/[2a(a+1)] ||B-J/m||_F^2.
+
+The lower bound alone also works when a=0, provided t>0.
+
+The D_j here must be the minimized deficits V-C or the actual deficits observed
+on the stated thermal probes, which attain C. For arbitrary nonthermal inputs
+having those same entropies, actual total correlation P can exceed V, so V-P can
+be negative and the calibration conclusion does not follow.
+
+This calibrates intensities B, not phases of U. It does not by itself supply an
+explicit quantitative distance from U to the set of complex Hadamard unitaries.
+Nor does it analyze entropy-estimation sample complexity or experimental noise.
+
+5. FIXED ENERGY CONSTRAINTS: APPROVED WITH DISPLACEMENT ASSUMPTION
+----------------------------------------------------------------
+For prescribed finite total port energies E_j>=k n_j, choose a local coherent
+displacement alpha_j with ||alpha_j||^2=E_j-k n_j and apply it to the thermal
+input. This changes neither input entropy nor the output entropies: a passive
+network sends a product of local displacements to another product of local
+displacements. Thus the same minima and saddle value are attained under these
+exact energy constraints. The inequality E_j>=k n_j is also necessary by the
+thermal maximum-entropy bound.
+
+The argument assumes that such displacements are allowed. It does not establish
+the same exact-energy theorem with extra constraints such as zero first moments
+or gauge-invariant inputs. Upper energy budgets are simpler: undisplaced thermal
+states already satisfy them whenever the budget is at least k n_j.
+
+6. WEIGHTED OBJECTIVES AND REAL SCHUR-HORN: APPROVED
+---------------------------------------------------
+For nonnegative weights w_i, the simultaneous entropy minimum implies
+
+ max_U min_rho sum_i w_i S(output_i)
+       = k max_(y majorized by n) sum_i w_i g(y_i).
+
+Necessity y majorized by n follows from doubly stochastic B. Sufficiency is the
+Schur-Horn theorem: every vector y majorized by n is the diagonal of
+U diag(n) U^*. A REAL symmetric version already realizes it with an orthogonal
+O and O diag(n) O^T. Thus allowing real networks suffices for every fixed
+weighted profile optimization, even though the optimizing network can depend
+on the profile and the weights.
+
+Nonnegative weights are needed for the simultaneous-minimizer reasoning.
+Negative weights reverse an entropy inequality and the stated reduction is no
+longer justified. If all weights are strictly positive, strict concavity makes
+the optimizing vector y unique (the implementing unitary need not be unique).
+
+For the unweighted objective, real Schur-Horn shows that for EACH fixed n a real
+network achieves Bn=nbar*1 and the same value V(n) as the complex Fourier device.
+But ONE fixed real network optimal for EVERY n exists exactly when there is a
+real Hadamard matrix of order m: sqrt(m)*O must have entries +/-1 and orthogonal
+rows. In particular, none exists for odd m>1, or for m=2 mod 4 with m>2. No claim
+is made that real Hadamard matrices exist at every order divisible by 4.
+
+7. AN EXPLICIT ODD-PORT REAL/COMPLEX SEPARATION
+---------------------------------------------
+Lemma. Let m>=3 be odd, and O be a real m by m orthogonal matrix. Then
+
+    ||(O_ij^2) - J/m||_F^2 >= 1/(4m^2).
+
+This elementary bound is proved below. The constant is not claimed sharp and
+the underlying matrix inequality is not certified historically novel.
+
+Proof. Write u_i for row i of O. Choose a sign s_ij in {+1,-1} matching the sign
+of O_ij whenever it is nonzero; choose either sign at a zero entry. Define
+a_i=(s_i1,...,s_im)/sqrt(m) and e_i=||a_i-u_i||_2. Both a_i and u_i have norm 1.
+For i!=j, the inner product of the two sign rows is the sum of m signs, an odd
+integer. Therefore
+
+    |<a_i,a_j>| >= 1/m.
+
+Since <u_i,u_j>=0, Cauchy-Schwarz gives
+
+  1/m <= |<a_i,a_j>-<u_i,u_j>|
+      = |<a_i-u_i,a_j> + <u_i,a_j-u_j>|
+      <= e_i+e_j.
+
+Sum this inequality over all unordered pairs. Each e_i occurs m-1 times, so
+
+    (m-1) sum_i e_i >= [m(m-1)/2]/m = (m-1)/2,
+
+and hence sum_i e_i>=1/2. A second Cauchy-Schwarz inequality yields
+
+    sum_i e_i^2 >= (sum_i e_i)^2/m >= 1/(4m).
+
+Entrywise, the sign choice ensures
+
+  |a_ij-O_ij| = ||O_ij|-1/sqrt(m)|,
+
+and
+
+ |O_ij^2-1/m|
+   = ||O_ij|-1/sqrt(m)| (|O_ij|+1/sqrt(m))
+   >= |a_ij-O_ij|/sqrt(m).
+
+Square and sum to obtain
+
+ ||(O_ij^2)-J/m||_F^2
+    >= (1/m) sum_ij |a_ij-O_ij|^2
+    = (1/m) sum_i e_i^2
+    >= 1/(4m^2).
+
+This includes zero entries and makes no hidden nonsingularity assumption about
+the sign matrix. The exclusion m=1 is necessary.
+
+Corollary. For the m thermal probe profiles of section 4, every real orthogonal
+device in odd dimension m>=3 has aggregate minimized/thermal-probe deficit
+
+ sum_j D(O^2;n^(j)) >= kt^2/[8m^2(a+t)(a+t+1)].
+
+Consequently at least one of those m profiles has deficit at least
+
+    kt^2/[8m^3(a+t)(a+t+1)].
+
+The complex Fourier device has zero deficit for every probe, and indeed every
+profile. There is no contradiction with real Schur-Horn: a different real
+device can optimize each individual profile. The obstruction concerns one
+fixed real device used across all profiles.
+
+8. CORRELATIONS, ENTANGLEMENT, AND NOVELTY
+------------------------------------------
+Positive total correlation is not an entanglement certificate. Product thermal
+inputs have positive coherent-state mixtures, and passive optics preserves
+separability of the coherent product components. These minimizing outputs can
+therefore be separable while possessing the stated positive total correlation.
+
+The maximization of correlations within Gaussian/thermal passive orbits has
+older antecedents. In particular, the balanced two-mode thermal formula is
+already standard; it must not be represented as a new discovery here. The
+substantive proposed extension is the all-admissible-input sharp lower bound,
+its saddle formulation, and their joint consequences across arbitrary finite
+port and internal-mode counts, under the newly accepted EPNI.
+
+Targeted primary-source searches in this session did not locate the exact
+multiport saddle-plus-calibration formulation, but this is not an exhaustive
+literature search and does not establish priority. A primary source of nearby
+older work is Huber et al., Thermodynamic cost of creating correlations,
+New Journal of Physics 17 (2015), 065008, DOI 10.1088/1367-2630/17/6/065008.
+That paper studies correlation creation in thermal unitary orbits. Another
+nearby source is the two-mode Gaussian calculation in arXiv:1309.1425v2, Eq. (48),
+which already has the balanced thermal entropy-gap formula.
+
+FINAL AUDIT VERDICT
+--------------------
+No mathematical counterexample or fatal gap was found in the stated derived
+results under the explicit assumptions above. The row-cascade argument,
+simultaneous thermal attainability, saddle, stability constants, weighted
+Schur-Horn reduction, energy extension with displacements, and odd-port gap
+have independent derivations in this audit. The deliverable must retain the
+distinctions between assumed EPNI and derived statements, mathematical proof
+and machine verification, internal audit and external peer review, total
+correlation and entanglement, and a plausible new synthesis and established
+research priority.

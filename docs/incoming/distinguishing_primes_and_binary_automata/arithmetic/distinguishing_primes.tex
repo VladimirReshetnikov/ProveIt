@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1.03in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue,pdftitle={When two number fields disagree at the fewest primes}]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\delone}{\delta_1}
+\newcommand{\deltype}{\delta_{\rm type}}
+\setlength{\emergencystretch}{2em}
+\title{When two number fields disagree\texorpdfstring{\\}{ }at the fewest primes}
+\author{Arithmetic equivalence and prime splitting}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two arithmetically inequivalent degree-$n$ number fields, Yang proved that the primes with different numbers of degree-one factors have density at least $2/n^2$. We determine all degrees admitting equality. They are exactly the prime powers. Every larger discrepancy density is at least $2/n^2+1/(4n^3)$. For $n=p^k$, the least possible degree of the compositum of the two normal closures at equality is $n^2(p-1)$. A pair of explicitly described affine actions attains both minima, also for full splitting types. The resulting fields can be chosen totally real with any prescribed finite set of primes completely split. A separate effective theorem, using the AxiomMath Dedekind-zeta result for totally real and CM fields, bounds a single distinguishing prime in terms of the original field discriminants. The equality classification is unconditional.
+\end{abstract}
+
+\section{The sharpness problem}
+
+For a number field $K$, let $a_K(\ell)$ count the prime ideals of norm $\ell$, where $\ell$ is a rational prime. At an unramified prime it counts the degree-one factors. The full splitting type records the multiset of \emph{all} residue degrees. Two fields are arithmetically equivalent if their Dedekind zeta functions coincide. Write $\delone(K,L)$ for the natural density, among rational primes, of those with $a_K(\ell)\ne a_L(\ell)$, and $\deltype(K,L)$ for the density of those with different full splitting types. In either definition we may discard ramified primes.
+
+Mantilla-Soler studied the agreement threshold for splitting types \cite{MS}. Yang proved the lower bound $2/n^2$ for degree-one counts and exhibited equality in degrees $2,3,4$ \cite[Theorem~1.2 and Section~5]{Yang}. The equality issue determines which side of the threshold includes its endpoint.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge2$. There are degree-$n$ number fields $K,L$ with different Dedekind zeta functions and $\delone(K,L)=2/n^2$ if and only if $n$ is a prime power. The same characterization holds with $\deltype$ in place of $\delone$.
+
+For $n=p^k$, with $p$ prime, put $M=\widetilde K\widetilde L$, the compositum of the Galois closures. The minimum possible $[M:\Q]$ for either equality is
+\[
+                         n^2(p-1).
+\]
+There are pairs attaining both density equalities and this minimum at once. They may be chosen with $M$ totally real and every prime in any prescribed finite list split completely in $M$.
+\end{theorem}
+
+Thus agreement at more than $1-2/n^2$ of the primes implies arithmetic equivalence in every degree. At exactly $1-2/n^2$ it implies equivalence when $n$ has at least two prime divisors, and fails to do so in every prime-power degree. For instance, two octic fields can have different zeta functions while their complete splitting types agree at $31/32$ of the primes. Degree six cannot attain its corresponding $17/18$ agreement threshold with different zeta functions.
+
+Moreover, Theorem~\ref{thm:gap} excludes the entire open interval $(2/n^2,\,2/n^2+1/(4n^3))$ for either discrepancy in every degree. Section~\ref{sec:effective} proves that for inequivalent totally real or CM fields a discrepancy already occurs below
+\[
+            \bigl[128 n\{n+\log |\operatorname{disc}(K)\operatorname{disc}(L)|\}\bigr]^2
+\]
+under the repository's zero-free theorem \cite{Axiom}. This is a bound on a single prime with a visible difference in its degree-one factors. Choosing every prime up to an arbitrary height to split in Theorem~\ref{thm:main} shows why any such bound must involve more than $n$.
+
+\section{Equality for a pair of permutation characters}
+
+Take a finite group $G$ acting transitively on each of two sets $X,Y$ of size $n$. Let $\pi_X(g)=|\Fix_X(g)|$ and $\pi_Y(g)=|\Fix_Y(g)|$. Set $\Delta=\pi_X-\pi_Y$, $S=\{g:\Delta(g)\ne 0\}$ and $\delta=|S|/|G|$. Quotient by the intersection of the two action kernels so the pair of actions is jointly faithful. This preserves $\delta$.
+
+For number fields we use $G=\Gal(M/\Q)$ acting on their embeddings. Frobenius cycles give the residue degrees at unramified primes, so Chebotarev gives $\delone=\delta$ and identifies $\deltype$ with the proportion of different cycle types. The two zeta functions coincide precisely when the permutation characters coincide, by Artin formalism and Chebotarev (equivalently, the Gassmann criterion \cite{Perlis}). Equality of the characters accounts for ramified Euler factors as well, since isomorphic complex representations give identical inertia-invariant Euler factors. In particular $\deltype\ge\delone$.
+
+\subsection{The action kernels}
+
+For characters use the normalized inner product on $G$. A nonzero virtual character $\Delta$ with $\Delta(1)=0$ has at least two nonzero integral coefficients in the irreducible-character basis. The argument behind Yang's inequality is
+\begin{equation}
+       2\le \langle\Delta,\Delta\rangle
+       =|G|^{-1}\sum_{g\in S}|\Delta(g)|^2\le n^2\delta .
+       \label{eq:baseline}
+\end{equation}
+At equality both inequalities are equalities. There are two distinct irreducibles $\alpha,\beta$ of the same degree, and a common character $\theta$, such that
+\begin{equation}
+ \pi_X=\theta+\alpha,\qquad \pi_Y=\theta+\beta,\qquad
+ |\Delta(g)|=n\quad(g\in S).
+ \label{eq:cancel}
+\end{equation}
+Indeed, integral coefficients of squared norm two have absolute value one at exactly two positions, and the degree condition forces opposite signs.
+
+Let $N_X,N_Y$ be the respective kernels. The value $n$ in a permutation character means that the element acts identically. Thus every element of $S$ belongs to exactly one kernel. Conversely every nonidentity element of either kernel is in $S$, since the kernel intersection is trivial. On the other set this element fixes zero points by \eqref{eq:cancel}. Hence
+\[
+ S=(N_X\setminus\{1\})\sqcup(N_Y\setminus\{1\}).
+\]
+The sum of $\Delta$ over $G$ is zero, since each transitive character contains the trivial representation once. It follows that both kernels have the same order $m>1$. The free action of $N_Y$ on $X$ gives $n=bm$ for a positive integer $b$. Counting $S$ gives the exact order
+\begin{equation}
+                        |G|=n^2(m-1).
+                        \label{eq:order}
+\end{equation}
+
+\subsection{Why two different primes cannot divide the degree}
+
+Write $H=G/N_X$. The image $N$ of $N_Y$ in $H$ is isomorphic to $N_Y$. The constituent $\theta$ factors through both quotient actions and hence is trivial on $N$ in the sense that every element of $N$ acts as the identity on its module. The $N$-set $X$ consists of $b$ free orbits, so $\pi_X|_N=b\reg_N$ and its invariant subspace has dimension $b$. The representation affording $\alpha$ is irreducible and has nontrivial $N$-action, since $N$ acts nontrivially on $X$ and trivially on $\theta$. Its $N$-invariant subspace is $H$-stable and therefore zero. Consequently
+\begin{equation}
+ \theta(1)=b,\qquad \alpha|_N=b(\reg_N-1_N),\qquad
+ |H|=b^2m(m-1).
+ \label{eq:regular}
+\end{equation}
+
+All irreducible characters inflated from $H/N$ are distinct from $\alpha$. Their squared degrees add to $|H/N|$. Together with $\alpha$ they exhaust the sum of squared degrees of $H$, because
+\[
+    |H/N|+\alpha(1)^2
+     =b^2(m-1)+b^2(m-1)^2=|H|.
+\]
+Every inflated character takes its degree at each element of $N$, and $\alpha(g)=-b$ for every $g\in N\setminus\{1\}$. Hence any two nonidentity elements of $N$ have identical entries in every irreducible-character row of $H$. Irreducible characters separate conjugacy classes, so all nonidentity elements of $N$ are conjugate in $H$. In particular they have the same order. Cauchy's theorem makes that order a prime $p$ and $N$ a $p$-group. Its nontrivial center is characteristic, hence contains every nonidentity element by transitivity. Thus $N$ is elementary abelian and $m$ is a power of $p$.
+
+It remains to control $b$, the number of free $N$-orbits. The squared character values on $N$ alone sum to
+\[
+     b^2\big((m-1)^2+(m-1)\big)=|H|.
+\]
+By irreducible character orthogonality this exhausts the squared norm over $H$. Thus $\alpha$ vanishes outside $N$. If a prime $\ell\ne p$ divides $b$, take a Sylow $\ell$-subgroup $P$ of $H$. Its intersection with $N$ is trivial. The dimension of the $P$-fixed subspace of $\alpha$ equals
+\[
+                \frac{1}{|P|}\sum_{g\in P}\alpha(g)
+                 =\frac{b(m-1)}{|P|}.
+\]
+By \eqref{eq:regular}, $v_\ell(|P|)=2v_\ell(b)+v_\ell(m-1)$, so this fraction cannot be an integer. Hence $b$ too is a power of $p$ (with $b=1$ allowed). This proves necessity in Theorem~\ref{thm:main}, and \eqref{eq:order} gives $|G|\ge n^2(p-1)$. Equality of the full-type density at $2/n^2$ also forces equality of the degree-one density by \eqref{eq:baseline}.
+
+\subsection{Additional restrictions on extremal pairs}
+
+The exceptional character $\alpha$ has precisely two nonzero columns in the character table of $H$, namely the identity and the class $N\setminus\{1\}$. Such characters were studied by Gagola \cite{Gagola,Lewis}. The same conclusion holds in the quotient by $N_Y$. Equality in an arithmetic density bound thus singles out a classical character-theoretic structure in both permutation groups.
+
+There is a gap in the possible kernel sizes. Put $d=b(m-1)$, the degree of $\alpha$. From \eqref{eq:regular}, $|H|=d(d+b)$. When $b>1$, the group-order bound of Hung, Lewis and Schaeffer Fry \cite{HLS} gives $|H|\le b^4-b^3$. It follows that $m(m-1)\le b(b-1)$, so $m\le b$. In particular an extremal pair has either $m=n$ or $m\le\sqrt n$.
+
+For comparison, suppose the two fields \emph{have the same} Galois closure and different zeta functions. Each action of its Galois group is faithful. At every nonidentity element both fixed-point counts are at most $n-2$, since a permutation cannot move exactly one point. For $n>2$, \eqref{eq:baseline} gives the stronger bound $\delone\ge 2/(n-2)^2$.
+
+\section{An explicit gap above the endpoint}
+
+\begin{theorem}\label{thm:gap} Let $X_1,X_2$ be transitive $G$-sets of the same degree $n\ge2$, with distinct fixed-point characters $\pi_1,\pi_2$. Write $\delta$ for the fraction on which these characters differ. Then either
+\[
+ \delta=\frac{2}{n^2}
+ \qquad\text{or}\qquad
+ \delta\ge \frac{2}{n^2}+\frac{1}{4n^3}.
+\]
+In particular the second alternative applies in every degree divisible by two distinct primes. The same dichotomy holds for the fraction of elements with different cycle types.
+\end{theorem}
+
+\begin{proof}
+Pass to the jointly faithful quotient. With uniform probability on $G$, put $Y=\pi_1-\pi_2$ and $\epsilon=\delta-2/n^2$. Assume $\epsilon<1/(4n^3)$. The norm inequality gives $\mathbb E Y^2\ge2$ and transitivity gives $\mathbb E Y=0$. Therefore both $\mathbb E Y_+$ and $\mathbb E Y_-$ are at least $1/n$, since $Y^2\le n|Y|$, and each sign has probability at least $1/n^2$. The total slack satisfies
+\[
+ S=\mathbb E[(n^2-Y^2)\mathbf{1}_{Y\ne0}]
+ =n^2\delta-\mathbb E Y^2\le n^2\epsilon .
+\]
+Write $D_*=\{0<|Y|<n\}$. Each such element contributes at least $2n-1$ to the integrand, so
+\[
+ \Pr(D_*)\le\frac{n^2\epsilon}{2n-1}<\frac{1}{2n^2}.
+\]
+It follows that both extreme signs have probability greater than $1/(2n^2)$. Put $N_i=\ker(G\curvearrowright X_i)$ and $H_i=G/N_i$. Each extreme sign belongs to its corresponding kernel, hence $|H_i|<2n^2$.
+
+Consider $N_i$ acting on $X_j$, $j\ne i$. Its point stabilizers all have the same order $k$ by normality and transitivity. Its orbits have size $m=|N_i|/k\le n$. Every nonidentity $g\in N_i$ disagrees, by joint faithfulness. If $f=\pi_j(g)$, its contribution to the integrand defining $S$ is $2nf-f^2\ge nf$. Counting pairs of a point and a nonidentity stabilizing element gives $\sum_{g\in N_i\setminus\{1\}}\pi_j(g)=n(k-1)$. Thus
+\[
+ \epsilon\ge S/n^2\ge (k-1)/|G|
+ =\frac{1-1/k}{|H_i|m}.
+\]
+If $k\ge2$ this exceeds $1/(4n^3)$. Hence each kernel acts freely on the other set.
+
+The normal subgroups $N_1,N_2$ commute and intersect trivially. On a coset $gN_1N_2$ the pair $(\pi_1(gxy),\pi_2(gxy))$ has the form $(A_y,B_x)$ for $x\in N_1$, $y\in N_2$. If the two values ever differ on this rectangle, they differ on at least $\min(|N_1|,|N_2|)$ entries. Indeed a nonconstant $A_y$ yields a disagreement in every row, a nonconstant $B_x$ yields one in every column, and unequal constant lists disagree everywhere. Outside the identity coset all such disagreements are nonextreme. One such rectangle would therefore give
+\[
+ \Pr(D_*)\ge \frac{\min(|N_1|,|N_2|)}{|G|}
+ =\frac{1}{\max(|H_1|,|H_2|)}>\frac1{2n^2},
+\]
+a contradiction. Inside $N_1N_2$, the free actions show that every disagreement is extreme. Hence $n^2\delta=\mathbb E Y^2$ is an integer in $[2,2+1/(4n))$, forcing $\epsilon=0$.
+
+For cycle types, a fixed-count discrepancy also gives a type discrepancy. If the fixed-count density equals $2/n^2$, equation~\eqref{eq:order} gives $|G|\le n^2(n-1)$ since $m\le n$. One additional element with different cycle types increases the proportion by at least $1/|G|>1/n^3$. This proves the dichotomy for full types.
+\end{proof}
+
+\section{Realizing the minimum closure degree}
+\label{sec:construct}
+Fix $n=p^k$, put $r=k-1$, and write $V=\F_p^r$. On the $n$ points of $V\times\F_p$ consider the transformations
+\[
+ h_t(x,z)=(x+u,\,az+v\cdot x+t),\qquad
+      u,v\in V,\quad a\in\F_p^\times,\quad t\in\F_p .
+\]
+The suppressed parameters $u,v,a$ will be the same in the two copies of this action. The transformations form a faithful group $H_0$. Under composition the parameters $u$ add, the parameters $a$ multiply, and the parameters $v$ combine linearly. The constant term also receives the scalar product of one $v$ with the other $u$. Therefore the vertical translations $Z$ (where $u=v=0$, $a=1$) form a normal subgroup, and the coset modulo $Z$ is exactly specified by $(u,v,a)$. Define the fiber product
+\[
+ G=H_0\times_{H_0/Z}H_0
+   =\{(h_t,h_s): u,v,a\ \text{shared},\ t,s\in\F_p\}.
+\]
+Each projection acts transitively because all translations in $(x,z)$ are available. The pair of actions is jointly faithful, and
+\begin{equation}
+                |G|=p^{2r}(p-1)p^2=n^2(p-1).
+                \label{eq:min}
+\end{equation}
+The subgroup with $a=1$ is a $p$-group, with cyclic quotient $\F_p^\times$. Hence $G$ is solvable.
+
+To compute \emph{full} cycle types, first suppose $a\ne1$. Conjugating by $(x,z)\mapsto(x,z+c)$ varies the constant term by $(1-a)c$. When $a=1$ and $v\ne0$, a translation in $x$ varies it by an arbitrary value of $v\cdot x$. Finally, when $a=1$, $v=0$, and $u\ne0$, conjugation by a shear $(x,z)\mapsto(x,z+w\cdot x)$ varies it by $w\cdot u$. In all three cases $h_t$ and $h_s$ are conjugate. In the remaining case $a=1$, $u=v=0$, a zero constant gives the identity, and every nonzero constant gives $n/p$ cycles of length $p$. Thus the two types differ precisely when exactly one of $t,s$ is zero in this last case. The two fixed-point counts then differ by $n$. There are $2(p-1)$ such elements, giving both densities $2/n^2$.
+
+Realize $G$ as a Galois group over $\Q$ by Fehm--Legrand's solvable inverse Galois theorem with prescribed splitting \cite[Theorem~1.1]{FL}. Prescribe the real place and any desired finite list of rational primes. In the resulting totally real extension take the fields fixed by a point stabilizer in each action. They have degree $n$. The kernel of an action is the core of the stabilizer, so the common kernel being trivial says exactly that the compositum of the two normal closures is the whole extension. Chebotarev and \eqref{eq:min} now prove every existence assertion of Theorem~\ref{thm:main}.
+
+\paragraph{An explicit pair of quintic fields.}
+Take $K=\Q(\sqrt[5]{2})$ and $L=\Q(\sqrt[5]{3})$. Over $F=\Q(\zeta_5)$ the classes of 2 and 3 are independent in $F^\times/F^{\times5}$, by their valuations at primes over 2 and 3, both unramified in $F/\Q$. Kummer theory therefore gives degree $25$ for $F(\sqrt[5]{2},\sqrt[5]{3})/F$. On the two root sets the full Galois group embeds in the pairs of affine transformations with common slope and independent translations over $\F_5$. Both groups have order $25\cdot4=100$, hence the image is the entire group. This is precisely $r=0$, $p=5$ above. The density of different splitting types is $2/25$. The least prime unramified in both fields giving different degree-one counts is $41$. The only bad primes are $2,3,5$, by the polynomial discriminants, Eisenstein ramification at $2,3$, and the cyclotomic subfield of each normal closure at $5$. The counts at $41$ are $0$ and $5$, respectively; the accompanying program checks every smaller good prime. The abstract realization with prescribed splitting also produces totally real quintic examples.
+\input{effective-part}
+
+\section{Further questions}
+The least possible discrepancy at a degree with two distinct prime divisors remains to be determined by these arguments. Degree six is the first case. Its finite-group version can be attacked by enumerating subdirect products of transitive subgroups of $S_6$ and comparing their two coordinate actions.
+
+For $n=p^k$, the proof restricts the possible orders $m$ of either kernel but does not classify all extremal pairs. A finer question is which identifications of the quotient actions preserve equality for full cycle types. Fixed-point equality for one group element tests the first trace, whereas its cycle type is determined by the fixed-point counts of all its powers. For example, in the quartic model of Section~\ref{sec:construct}, identify the two quotients by $(u,v)\mapsto(u,v+u)$ over $\F_2$. This gives another fiber product since the quotient is the additive group of pairs $(u,v)$. The accompanying enumeration gives fixed-count discrepancy $1/8$ and full-type discrepancy $5/8$. The conjugations in Section~\ref{sec:construct} control those powers for the family constructed here.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{Axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}. Public statements \texttt{totallyReal\_poleRemovedZeta} and \texttt{cm\_poleRemovedZeta}, with the three external inputs documented by the project. \href{https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean}{Pinned Lean source}.
+\bibitem{FL} A. Fehm and F. Legrand, A note on finite embedding problems with nilpotent kernel, \emph{J. Th\'eor. Nombres Bordeaux} \textbf{34} (2022), 549--562. \href{https://doi.org/10.5802/jtnb.1215}{doi:10.5802/jtnb.1215}.
+\bibitem{Gagola} S. M. Gagola, Jr., Characters vanishing on all but two conjugacy classes, \emph{Pacific J. Math.} \textbf{109} (1983), 363--385. \href{https://msp.org/pjm/1983/109-2/pjm-v109-n2-p10-p.pdf}{Article}.
+\bibitem{GMsmoothed} L. Greni\'e and G. Molteni, Explicit smoothed prime ideals theorems under GRH, \emph{Math. Comp.} \textbf{85} (2016), 1875--1899. \href{https://arxiv.org/abs/1312.4465}{arXiv:1312.4465}.
+\bibitem{HLS} N. N. Hung, M. L. Lewis and A. A. Schaeffer Fry, Finite groups with an irreducible character of large degree. \href{https://arxiv.org/abs/1505.05138}{arXiv:1505.05138}.
+\bibitem{Lewis} M. L. Lewis, Bounding group orders by large character degrees: a question of Snyder. \href{https://doi.org/10.1515/jgt-2014-0011}{doi:10.1515/jgt-2014-0011}.
+\bibitem{MS} G. Mantilla-Soler, Density questions on arithmetic equivalence, \emph{Proc. Amer. Math. Soc.} \textbf{151} (2023), 2783--2794. \href{https://doi.org/10.1090/proc/16171}{doi:10.1090/proc/16171}.
+\bibitem{Perlis} R. Perlis, On the equation $\zeta_K(s)=\zeta_{K'}(s)$, \emph{J. Number Theory} \textbf{9} (1977), 342--360. \href{https://doi.org/10.1016/0022-314X(77)90070-1}{doi:10.1016/0022-314X(77)90070-1}.
+\bibitem{RT} J. Rouse and F. Thorne, On the existence of large degree Galois representations for fields of small discriminant, \emph{Pacific J. Math.} \textbf{271} (2014), 243--256. \href{https://doi.org/10.2140/pjm.2014.271.243}{doi:10.2140/pjm.2014.271.243}.
+\bibitem{Yang} J. Yang, Density problems related to the ideal counting functions of number fields, \emph{Acta Arith.} \textbf{224} (2026), 353--362. \href{https://doi.org/10.4064/aa251014-28-4}{doi:10.4064/aa251014-28-4}.
+\end{thebibliography}
+\end{document}

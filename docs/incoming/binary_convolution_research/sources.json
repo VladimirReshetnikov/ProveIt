@@ -1,0 +1,131 @@
+{
+  "title": "Primary-source provenance for the binary convolution theorem",
+  "prepared_date": "2026-11-30",
+  "dependency_status": "Conditional on the user-authorized acceptance of the pinned ultraflat theorem; no end-to-end Lean verification claimed.",
+  "inspected_repositories": [
+    {
+      "url": "https://github.com/anthropics/formal-math",
+      "role": "Candidate inspection; not a mathematical dependency of the final theorem."
+    },
+    {
+      "url": "https://github.com/openai/math",
+      "role": "Actual dependency: family 076, ultraflat existence theorem.",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6"
+    },
+    {
+      "url": "https://github.com/AxiomMath/erh-totally-real",
+      "role": "Candidate inspection; not a mathematical dependency of the final theorem."
+    }
+  ],
+  "imported_theorem": {
+    "id": "openai-ultraflat-2026",
+    "author": "OpenAI",
+    "title": "Ultraflat real Littlewood polynomials",
+    "manuscript_date": "2026-10-05",
+    "repository": "https://github.com/openai/math",
+    "repository_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "family": "076",
+    "theorem_number": "1",
+    "theorem_label": "thm:main",
+    "source_path": "preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/build/sections/introduction.tex",
+    "source_blob_sha": "3c96e54793097c7abb354a58c59d4b3fa436c8db",
+    "source_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/build/sections/introduction.tex",
+    "pdf_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf",
+    "statement": "For every epsilon in (0,1), every sufficiently large integer n has a real sign polynomial of length n whose modulus on the entire unit circle lies between (1-epsilon)*sqrt(n) and (1+epsilon)*sqrt(n). The signs may depend on n.",
+    "role": "Sole nonclassical mathematical input. Supplies all-length binary spectral flatness.",
+    "inspection": "All six manuscript sections were read; no explicit circulant-determinant or nuisance-elimination application was found there.",
+    "verification": "Accepted as requested by the user; not rebuilt or kernel checked in this project.",
+    "quantitative_scope": "No explicit convergence rate or numerical starting length is used."
+  },
+  "prior_art": [
+    {
+      "id": "steinerberger-2024",
+      "authors": [
+        "Stefan Steinerberger"
+      ],
+      "title": "A Note on Approximate Hadamard Matrices",
+      "publication": "Designs, Codes and Cryptography 92 (2024), 3125–3131",
+      "url": "https://arxiv.org/pdf/2402.13202",
+      "arxiv": "2402.13202",
+      "locations": [
+        "Main theorem and Section 2",
+        "Section 3.3"
+      ],
+      "established_content": "Fourier passage from flat Littlewood polynomials to bounded-condition-number sign circulants; discussion of asymptotically good prime-order circulants.",
+      "distinction": "The Fourier reduction and the prime-order phenomenon are prior work. The present all-order and simultaneous nuisance conclusions depend on the stronger imported theorem."
+    },
+    {
+      "id": "alexeev-jasper-mixon-2026",
+      "authors": [
+        "Boris Alexeev",
+        "John Jasper",
+        "Dustin G. Mixon"
+      ],
+      "title": "Asymptotically optimal approximate Hadamard matrices",
+      "publication": "Bulletin of the London Mathematical Society 58 (2026), e70525",
+      "doi": "10.1112/blms.70525",
+      "journal_url": "https://doi.org/10.1112/blms.70525",
+      "url": "https://arxiv.org/html/2511.14653v2",
+      "arxiv": "2511.14653v2",
+      "arxiv_version_date": "2026-08-18",
+      "journal_first_published": "2026-10-22",
+      "locations": [
+        "Introduction",
+        "Theorem 1"
+      ],
+      "established_content": "All-order asymptotically optimal conditioning for unrestricted sign matrices, with polynomial rates; explicit distinction of the circulant/ultraflat setting.",
+      "distinction": "Do not claim unrestricted approximate Hadamard existence as new. The present theorem preserves the cyclic/convolution structure but supplies no polynomial rate."
+    },
+    {
+      "id": "brent-yedidia-2018",
+      "authors": [
+        "Richard P. Brent",
+        "Adam B. Yedidia"
+      ],
+      "title": "Computation of Maximal Determinants of Binary Circulant Matrices",
+      "publication": "Journal of Integer Sequences 21 (2018), Article 18.5.6",
+      "url": "https://cs.uwaterloo.ca/journals/JIS/VOL21/Brent/brent11.pdf",
+      "updated_preprint_url": "https://arxiv.org/abs/1801.00399",
+      "arxiv": "1801.00399",
+      "locations": [
+        "Section 1"
+      ],
+      "established_content": "Binary circulant maximal determinants, Fourier product formula, and convolutional imaging motivation.",
+      "distinction": "The determinant formula and imaging connection are established. The all-order sharp exponential asymptotic is deduced here from ultraflatness."
+    },
+    {
+      "id": "jeon-et-al-2017",
+      "authors": [
+        "Hae-Gon Jeon",
+        "Joon-Young Lee",
+        "Yudeog Han",
+        "Seon Joo Kim",
+        "In So Kweon"
+      ],
+      "title": "Generating Fluttering Patterns with Low Autocorrelation for Coded Exposure Imaging",
+      "publication": "International Journal of Computer Vision (2017)",
+      "url": "https://joonyoung-cv.github.io/assets/paper/17_ijcv_generating_fluttering.pdf",
+      "locations": [
+        "Section 3"
+      ],
+      "established_content": "Merit factor, Fourier variance, spectral minima, and deconvolution quality.",
+      "distinction": "The qualitative relationship is not new. The archive derives a precise worst-case nuisance statement and asymptotic loss (nu-1)*F tending to one under ultraflatness."
+    }
+  ],
+  "search_assessment": {
+    "scope": "Primary papers listed above, pinned source manuscript, indexed 2026 ultraflat/circulant material, and targeted Hexagon queries.",
+    "outcome": "No matching simultaneous all-length, all-phase, arbitrary-nuisance theorem was identified.",
+    "limitation": "This does not establish worldwide novelty or priority.",
+    "breakthrough_status": "Not independently established."
+  },
+  "scope_constraints": [
+    "The determinant conclusion concerns the nth-root/exponential scale, not convergence of D_circ(n)/n^(n/2) to one.",
+    "Unit-column cyclic results use M>=n; finite-cycle merit-factor quadrature uses M>=2n-1.",
+    "General boundary phases produce complex matrices; phases zero and pi produce real cyclic and negacyclic sign matrices.",
+    "Aperiodic recovery observes the full output, including the convolution tail.",
+    "The controlled objects are Gram compressions and Schur complements, not arbitrary square submatrices of the original matrix.",
+    "No causal stable inverse, minimum-phase property, uniform rate, numerical threshold, or practical efficient construction is claimed.",
+    "Infinite nuisance is an operator/projection statement; infinite white noise is not an ell2-valued random vector.",
+    "Finite computational checks do not prove the imported all-length existence theorem."
+  ]
+}

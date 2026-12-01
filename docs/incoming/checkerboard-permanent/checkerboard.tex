@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.89in,top=0.77in,bottom=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,graphicx,tikz,booktabs}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,urlcolor=teal!65!black,citecolor=teal!65!black]{hyperref}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{28,48,54}
+\definecolor{accent}{RGB}{16,99,94}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsc{The permanent in a single checkerboard color}}\rhead{\small\thepage}
+\setlength{\headheight}{14pt}\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Per}{\operatorname{per}}
+\newcommand{\size}{\operatorname{size}}\newcommand{\one}{\mathbf1}
+\newcommand{\lb}{\Phi}\DeclareMathOperator{\diag}{diag}
+\newcommand{\sectionhead}[1]{\section{#1}}
+\allowdisplaybreaks\setlength{\parskip}{2pt}\raggedbottom
+\hypersetup{pdftitle={The permanent in a single checkerboard color},pdfauthor={OpenAI ChatGPT}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{RESEARCH NOTE}\hfill NOVEMBER 30, 2026}
+\vspace{9pt}
+\begin{center}
+{\LARGE\bfseries\color{ink} The permanent in a single checkerboard color}\par\vspace{5pt}
+{\large Arithmetic circuits and matrix inequalities on the square grid}
+\end{center}
+\medskip
+Take a uniformly random matching of an ordinary square grid. Record just the black squares left uncovered. Its probability generating polynomial has nonnegative coefficients and is real stable. We show that computing it exactly requires at least
+\[
+  \exp\!\left(c\,\frac{(\log N)^2}{(\log\log N)^2}\right)
+\]
+arithmetic gates for all sufficiently large grids with $N$ sites, assuming the stated permanent bound in \cite{openai}. A real spectrahedron defined by the same matching model requires matrices of at least the same asymptotic size in a direct representation, with a possibly different $c>0$. Even deciding membership in this spectrahedron takes that many exact real-arithmetic steps. This gives a tradeoff between the order of a semidefinite lift and its number of auxiliary variables. All dimer weights and all white-site weights are one. The proof represents the permanent of order $n$ by a single coefficient in a grid of side $O(n)$, the optimal order for this kind of affine substitution. This reduction is independent of either repository lower bound.
+\sectionhead{The two objects}
+Write $Q_L$ for the nearest-neighbor grid on $\{0,\ldots,L-1\}^2$, $N=L^2$, and $B,W$ for its even- and odd-parity sites. For a matching $M$, let $V(M)$ be the endpoints of its edges. Define
+\[
+ F_L(b)=\sum_M(-1)^{|M|}\prod_{v\in B\setminus V(M)} b_v,
+ \qquad Z_L(b)=\sum_M\prod_{v\in B\setminus V(M)} b_v.
+ \tag{1}\label{eq:BW}
+\]
+Every dimer covers one black site. Thus $Z_L(b)=(-1)^{|B|}F_L(-b)$. The generating polynomial of the random subset described above is $Z_L(b)/Z_L(\one)$.
+For any graph $G$ put
+\[
+ H_G(x,t)=\sum_M(-t^2)^{|M|}\prod_{v\notin V(M)}x_v,
+ \qquad h_G(x)=H_G(x,1).
+\]
+Let $K_G$ be the closed hyperbolicity cone of $H_G$ in direction $(\one,0)$, the closure of the component of $\{H_G\ne0\}$ containing that point. Our convex set is
+\[
+   S_L=\{b\in\R^B: ((b,\one_W),1)\in K_{Q_L}\}. \tag{2}
+\]
+Amini's theorem on homogeneous multivariate matching polynomials gives a definite semidefinite representation of $K_G$ after identifying all its edge coordinates with $t$ \cite{amini}. This identification preserves the cone since the defining real-root condition tests the same univariate polynomial on the subspace. In particular $S_L$ is a spectrahedron.
+\begin{center}
+\begin{tikzpicture}[x=0.42cm,y=0.42cm,every node/.style={font=\footnotesize}]
+\foreach \h in {0,1,2,3}{\draw[gray!55](0,\h)--(3,\h)(\h,0)--(\h,3);}
+\foreach \x/\y/\u/\v in {0/0/1/0,1/1/1/2,2/2/2/3,3/1/3/0,3/3/3/2}{
+ \draw[accent,line width=3.4pt,line cap=round](\x,\y)--(\u,\v);}
+\foreach \x in {0,1,2,3}{\foreach \y in {0,1,2,3}{
+ \pgfmathtruncatemacro{\parity}{mod(\x+\y,2)}
+ \ifnum\parity=0\fill[ink](\x,\y)circle(2pt);\else\draw[ink,fill=white](\x,\y)circle(1.7pt);\fi}}
+\draw[->,gray!80,thick](5,1.5)--(7,1.5);
+\begin{scope}[xshift=3.8cm]\foreach \x/\y in {0/0,0/2,1/1,1/3,2/0,2/2,3/1,3/3}{\fill[gray!40](\x,\y)circle(1.65pt);}
+\foreach \x/\y in {0/2,1/3,2/0}{\fill[accent](\x,\y)circle(3.2pt);}
+\end{scope}
+\node[below]at(1.5,-.32){a grid matching};\node[below]at(10.55,-.32){its uncovered black sites};
+\end{tikzpicture}
+\end{center}
+
+
+\newpage
+\sectionhead{Statements and a small example}
+Set $\lb(N)=(\log N)^2/(\log\log N)^2$ for $N$ large. Circuits are division-free, bounded-fan-in arithmetic circuits over $\C$ with arbitrary constants. An affine matrix pencil of order $r$ has real symmetric $r\times r$ coefficients.
+\begin{theorem}\label{thm:main}
+Under the quantitative permanent theorem in \cite{openai}, for some absolute $c>0$ and every sufficiently large $L$, each of the following is at least $\exp(c\lb(N))$.
+\begin{enumerate}
+\item The circuit size of $F_L$, of $Z_L$, and of $Z_L/Z_L(\one)$. The bound also holds for coefficientwise border circuits for these polynomials.
+\item The order of any affine pencil $A_0+\sum_{v\in B}b_vA_v$ whose positive semidefinite locus is $S_L$.
+\end{enumerate}
+Using the independent quantitative premise in \cite{anthropic} gives $\exp(c(\log N)^{4/3})$ in both conclusions.
+\end{theorem}
+The matrix assertion concerns an exact representation in the displayed variables. Section~\ref{sec:lift} gives a separate bound for exact representations with auxiliary variables. Geometric approximation remains open. A coefficientwise border circuit here is a bounded-size circuit with Laurent-series constants in a parameter whose output is regular at zero and specializes coefficientwise to the target. This is an algebraic notion of approximation.
+\begin{theorem}\label{thm:reduction}
+There is a constant $K$ such that for every $n\ge2$ and every $L\ge Kn$, there are affine forms $b_v(X,z)$, an integer $0\le d\le |B|$, and $c_n\in\C^\times$ such that
+\[
+        [z^d]F_L\bigl((b_v(X,z))_{v\in B}\bigr)=c_n\Per_n(X).
+        \tag{3}\label{eq:perm}
+\]
+Each form is a constant, a scalar multiple of one $X_{ij}$ plus a constant, or $z$. The variable $z$ occurs at exactly $d$ sites. Conversely, a representation (3) by arbitrary jointly affine forms needs $|B|\ge n^2$.
+\end{theorem}
+The necessity follows because every direction in the common kernel of the $X$-linear parts annihilates the right side under directional differentiation. The $n^2$ first partial derivatives of the permanent are linearly independent. Each has nonempty monomial support distinguished by its missing row and column. Thus those linear parts span the full dual space.
+\paragraph{The four-site grid.} Here $Z_2(u,v)=uv+2u+2v+2$. Of the seven matchings, three leave a specified black site uncovered and one leaves both uncovered. The covariance of the two indicators is $1/7-(3/7)^2=-2/49$. The signed polynomial is $(u-2)(v-2)-2$. Even this example records the competition for shared white neighbors that will force irreducibility in the matrix-size proof.
+
+\newpage
+\sectionhead{A planar matching network for the permanent}
+For a graph $P$ with monomer weights $y$ and optional dimer weights, write $Z_P^+(y)$ for its unsigned matching sum, including each occupied edge weight. We build a planar, unit-edge $P_n$ of maximum degree four and monomers affine in $X$, with $Z_{P_n}^+=a_n\Per_n(X)$ for a known nonzero scalar $a_n$. The network uses a constant-size tile at each of $n^2$ positions.
+\paragraph{Boundary conventions.} A bit $1$ on a port means its external edge is occupied. Its port vertex is then removed before summing internal matchings. Two joined ports share one bit. Edge weights on a joining edge are counted once. This convention lets us check a replacement on all possible exterior matchings.
+\paragraph{Two elementary signatures.} Draw $K_4$ as a triangle of ports about a central vertex. Give the ports weight $-1$ and the center weight $1$. With $k=0,1,2,3$ occupied external edges, the internal sums are $2,0,0,1$. For $k=0$ the terms grouped by matching size give $-1+0+3=2$. For $k=1$ the remaining triangle gives $1+1-1-1=0$. For $k=2$ the remaining edge gives $-1+1=0$. A triangle of three zero-weight ports instead has internal sum one when $k$ is odd and zero when $k$ is even, since all remaining vertices must be matched.
+\begin{center}
+\begin{tikzpicture}[scale=.82, every node/.style={font=\small}]
+\begin{scope}
+\coordinate(A)at(-1,0);\coordinate(B)at(1,0);\coordinate(C)at(0,1.65);\coordinate(D)at(0,.55);
+\draw[thick] (A)--(B)--(C)--cycle (A)--(D)--(B) (D)--(C);
+\draw (A)--(-1.45,-.25) (B)--(1.45,-.25) (C)--(0,2);
+\foreach \v in {A,B,C}{\fill[accent](\v)circle(2.7pt);}
+\fill (D)circle(2.7pt);\node[below]at(A){$-1$};\node[below]at(B){$-1$};\node[right]at(C){$-1$};\node[right]at(D){$+1$};
+\end{scope}
+\begin{scope}[xshift=5cm]
+\draw[thick](-1.5,1.35)--(1.5,1.35) (-1.5,.05)--(1.5,.05);
+\node[draw,fill=white,inner sep=3pt]at(0,1.35){$K_4$};
+\node[draw,fill=white,inner sep=3pt]at(0,.05){odd};
+\draw(0,1.13)--(0,.28);\fill[accent](0,.65)circle(2.8pt);
+\node[right]at(0,.93){$2$};\node[left]at(0,.64){$0$};
+\node[left]at(-1.5,1.35){$a$};\node[left]at(-1.5,.05){$b$};\node[right]at(1.5,1.35){$a$};\node[right]at(1.5,.05){$a\oplus b$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\paragraph{A planar crossover.} In the right diagram the upper and lower two-port lines enter the indicated three-port graphs. The vertical connection contains a zero-weight vertex, so the two edges incident to it have complementary bits. Give the upper vertical edge weight $2$. The upper device now has weight $2$ for either common value $a$ on its three ports. The lower device sees the bit $1-a$, hence enforces odd parity exactly when the outgoing data bit is $a\oplus b$. The boundary map is CNOT with scalar $2$. Compose a top-controlled, a bottom-controlled, and a top-controlled copy in that order. The outputs are $(b,a)$ and the scalar is $8$, so the resulting planar disk transmits each input to its opposite port. This implements the classical XOR/fan-out crossover principle used by Jerrum \cite{jerrum,corr}.
+\paragraph{A variable edge with unit dimers.} Attach the third port of a fresh $K_4$ to a zero-weight vertex, then attach that vertex to a leaf of monomer weight $2Y$. If the third port edge is absent, the zero vertex must match the leaf. If it is present, the leaf contributes $2Y$. The other two ports therefore have weights $2,0,0,2Y$ at $00,01,10,11$. Replacing an edge of weight $Y$ by this planar two-port gadget multiplies the total by exactly $2$. This also removes the weight-$2$ edges of the crossover.
+
+\newpage
+\sectionhead{The layout and its side length}
+Replace each vertex of $K_{n,n}$ by a path of $2n-1$ zero-weight vertices. Its $n$ odd-numbered sites are the ports, one per edge incident to the original vertex. Join the $j$th port of row $i$ to the $i$th port of column $j$ by an edge weighted $X_{ij}$. In a perfect matching of the resulting graph the $n-1$ even-numbered sites of each path consume $n-1$ distinct odd sites. Exactly one odd site must match outside. Conversely, removing any chosen odd site leaves two even paths, both with a unique perfect matching. The nonzero matching terms therefore give exactly $\Per_n(X)$.
+\begin{center}
+\begin{tikzpicture}[scale=.9, every node/.style={font=\small}]
+\draw[gray,dashed](-2,-1.4)rectangle(2,1.4);
+\draw[thick](-2,.3)--(2,.3) (.5,-1.4)--(.5,1.4);
+\draw[thick,accent](-.55,.3)--(.5,-.55);
+\node[fill=white,inner sep=1pt,rotate=-37]at(-.03,-.13){$X_{ij}$};
+\fill(-.55,.3)circle(3pt);\fill(.5,-.55)circle(3pt);\node[above]at(-.55,.35){row port};
+\node[right]at(.56,-.55){column port};
+\draw[accent,dashed,thick](.5,.3)circle(.25);\node[above right]at(.7,.52){crossing};
+\node[left]at(-2,.3){row};\node[above]at(.5,1.4){column};
+\end{tikzpicture}
+\end{center}
+Place one row port and one column port in each cell as shown. The row line and column line cross exactly once and the weighted diagonal stays clear of both except at its endpoints. Insert a zero-weight separator on every bridge between successive row ports, and likewise for columns. They are the even sites of the original paths. At the boundary omit the arms extending beyond an original path endpoint. One can equivalently keep all four arms in the tile as ports and prescribe bit zero at every unused outer port. A free half-edge with prescribed bit zero is simply omitted. Place a crossover in the indicated disk, and replace the variable edge and each of the three normalization edges by the unit-dimer switch of the preceding page. Summing internal bits now yields the original matching sum times a nonzero constant: with a full crossover in each tile the multiplier per tile is $8\cdot2^4=128$. More explicitly, with boundary bits $(w,h,e,s)$ at west, north, east and south, the entire tile has signature
+\[
+ T_{ij}(w,h,e,s)=128
+ \begin{cases}
+ X_{ij},&w+h+e+s=0,\\
+ 1,&w+e=h+s=1,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+The first case occupies the diagonal, and the second matches both port vertices on their own paths. This proves the network identity. Every nonconstant monomer is a single leaf weight $2X_{ij}$.
+\paragraph{Embedding the tiles.} We give the details needed for the side bound. A fixed planar tile of maximum degree four with a prescribed cyclic order of its boundary stubs has a rectilinear realization on a finite integer mesh. In a planar drawing take disjoint small boxes around the vertices and disjoint narrow corridors for the remaining pieces of edges. In each box assign the incident edges distinct compass directions in cyclic order. Route disjoint polygonal arcs to the four small axis-aligned stubs, then approximate each arc in its own corridor by a rectilinear grid path on a sufficiently fine rational mesh. At the boundary fix aligned stubs at the midpoints of the tile sides. Clearing denominators gives an integer tile. This construction is needed for only finitely many templates. Use a common scale, join the aligned stubs, and treat all bends as part of the corresponding edge route. Bridges may carry their separator in a fixed narrow band between tiles. We obtain a rectilinear embedding of $P_n$ in a square of side $O(n)$, with distinct routed edges meeting only at their specified common vertices. The next step assigns monomer weights to the grid sites along the routes.
+
+\newpage
+\sectionhead{From a planar drawing to black-site variables}
+For this step all matching sums use signed dimers of weight $-1$. In the commutative algebra with generators $r_v$ and relations $r_v^2=0$, extracting $[\prod_v r_v]$ from
+\[
+       \prod_v(1+x_v r_v)\prod_{uv\in E}(1-r_ur_v)
+\]
+gives $h_G(x)$. The square-zero relations impose the matching constraint.
+\begin{lemma}[White-site elimination]\label{lem:white}
+In an $L\times L$ box, select any set $U$ of even-even sites $(2i,2j)$. Let $T$ be the induced coarse grid graph on $U$, joining sites at axial distance two. Give every other black site monomer $z$ and every white site weight one. At $s\in U$ put $b_s=x_s+\deg_{Q_L}(s)$. Then
+\[
+          [z^{|B|-|U|}]F_L(b)=h_T(x).
+          \tag{4}\label{eq:eliminate}
+\]
+\end{lemma}
+\begin{proof}
+The top power forces all black sites outside $U$ to be uncovered and deletes them. A white site now has zero, one, or two surviving neighbors. Its local factor after summing its options is $1-\sum_{s\sim w}r_s$. For two neighbors $s,t$ it factors as
+\[
+       1-r_s-r_t=(1-r_s)(1-r_t)(1-r_sr_t).
+\]
+The same formula omitting the pair factor holds for at most one neighbor. Each coarse edge has exactly one connecting white site. All unary factors at $s$ change $1+b_sr_s$ to $1+(b_s-\deg_{Q_L}(s))r_s$. Each adjacent white site contributes, including ones left with degree one at the exterior of the selected region. The square-zero formula proves (4).
+\end{proof}
+The same calculation on the one-subdivision $S(P)$ of any graph $P$ gives
+\[
+ h_{S(P)}\big((x_v+\deg_P(v))_{v\in V(P)},\one_{E(P)}\big)=h_P(x).
+ \tag{5}\label{eq:sub}
+\]
+Here the original vertices are the selected sites, and the inserted vertices have activity one.
+\paragraph{Parity on a routed edge.} A path of length $2q+1$ whose internal monomers are zero has only two nonzero boundary patterns. Neither endpoint used by the path gives weight $(-1)^q$. Both used gives $(-1)^{q+1}$. Forcing either alone leaves an odd number of internal vertices to cover. Thus such a path acts as a signed edge up to the factor $(-1)^q$.
+\paragraph{Proof of Theorem \ref{thm:reduction}.} Dilate the integer tile drawing by four. The traced lattice sites form an induced grid subdivision: separated nonincident unit segments have distance at least four after dilation, and two first neighbors on distinct arms of a junction have distance two. Every original edge has even routed length. Designate its first internal site as a subdivision vertex. The two routes on its sides now have odd lengths. Give all their other internal sites weight zero. By the parity calculation, the signed polynomial of this induced graph equals that of $S(P_n)$ up to a sign. Apply (5) with $x_v=\mathrm{i}y_v$. Since $h_{P_n}(\mathrm{i}y)=\mathrm{i}^{|V(P_n)|}Z^+_{P_n}(y)$, this recovers the permanent up to a nonzero scalar. In particular, if $q_j$ is the number of inserted zero-weight pairs on the $j$th odd route, that scalar is $(-1)^{\sum_j q_j}\mathrm{i}^{|V(P_n)|}128^{n^2}$. Finally double both coordinates to place the traced sites on even-even sites in $Q_L$ and apply (4), adding the actual ambient degrees. All scales are absolute. Enlarging $L$ requires only additional deleted black sites and the indicated boundary-degree adjustment. This proves (3) for every $L\ge Kn$. \hfill$\square$
+
+\newpage
+\sectionhead{Circuits and the probability law}
+In (3) the degree in $z$ is at most $d$. Its leading coefficient is a fixed linear combination of the $d+1$ evaluations at $z=0,1,\ldots,d$. Substituting the forms and summing scaled outputs costs at most $O((d+1)(s+N))$ gates if $F_L$ has circuit size $s$. For border circuits, apply this same finite linear combination to the specializing outputs. Evaluation of fixed affine forms commutes with the coefficientwise limit of a fixed circuit family (for a fixed circuit size its total degree is bounded). Thus the transfer is valid for border complexity as well. The proof only interpolates the specialized limit polynomial, whose $z$-degree is explicitly bounded.
+\par
+Choose $n=\lfloor L/K\rfloor$. By \cite{openai}, the border complexity of $\Per_n$ is at least $\exp(c\Phi(n))$ for all sufficiently large $n$. Since $N=L^2$, the polynomial overhead is absorbed in the constant in the exponent. The same argument with \cite{anthropic} gives the stated second rate. Equation \eqref{eq:BW} transfers both bounds to $Z_L$, and multiplication by a nonzero scalar transfers them to its normalization. This proves the circuit assertion.
+\paragraph{Stability.} The multivariate signed vertex matching polynomial $h_G$ is real stable by the Heilmann--Lieb theorem \cite{hl,amini}. In the unmatched-vertex convention this also follows from the matched-vertex version by simultaneous reciprocation and multiplication by $\prod_v x_v$. Specializing white variables to one preserves real stability, since the resulting polynomial $F_L$ has leading black monomial of coefficient one and is nonzero. A polynomial with real coefficients that is zero-free when all imaginary parts are positive is also zero-free when all are negative, by conjugation. Hence $Z_L$ is real stable by (1). Its normalized coefficients are probabilities on subsets of $B$. This proves the strongly Rayleigh assertion, by the definition of that class \cite{bbl}.
+\paragraph{Comparison with earlier results.} Jerrum proved algebraic completeness for square-grid matching polynomials with an independent indeterminate on each edge \cite[Ch.~3]{thesis}, also recorded as Theorem 3.8 in \cite{buergisser}. The construction above puts every variable on one color of vertices while keeping all edges fixed. Bl\"aser proved a lower bound for probabilistic generating circuits under an infinite polynomial hierarchy and discussed the difficulty of obtaining a lower bound for the ordinary matching polynomial of a prescribed graph \cite[Sec.~1.2]{blaser}. The uniformly sampled square-grid matching gives a particular strongly Rayleigh distribution with the explicit arithmetic lower bound above under the repository premise. The random subset here consists precisely of the uncovered black sites.
+\paragraph{Provenance of the exponent.} The stronger rate comes from Theorem 1.1 of the November 24 OpenAI manuscript \cite{openai}. Its companion Lean development records the qualitative eventual superpolynomial exact statement. The Anthropic project states the alternative quantitative rate, including a border version, in its Lean interface \cite{anthropic}. We use the repositories' claimed theorems as premises. This note gives human-readable proofs of the grid theorems. Their verification here consists of the mathematical arguments and the finite computations below. A Lean formalization of these reductions remains open.
+
+\newpage
+\sectionhead{Matrix size from the boundary polynomial}
+We first show that $F_L$ is irreducible over $\C$. As a multiaffine polynomial with leading monomial $\prod_{b\in B}b$, any nontrivial factorization partitions the variables between the two factors. Normalize the coefficients of their top monomials to one. In $F_L$ the coefficient obtained by omitting only $b$ from the top monomial is $-d_b$, where $d_b$ is the grid degree. For distinct $b,c$, the coefficient omitting just those two is
+\[
+                d_b d_c-|N(b)\cap N(c)|.
+\]
+Indeed the two chosen incident edges must have distinct white endpoints. For $b,c$ in opposite factors the coefficient would be $d_b d_c$. Hence no two black sites sharing a white neighbor can be split between factors. The graph on black sites defined by this relation is connected, by following any grid path between black sites in steps of two. This proves irreducibility.
+\paragraph{An interior point of the slice.} For large $R$, $((R\one_B,R\one_W),1)$ is in the open cone by homogeneity and openness at $(\one,0)$. Multiplying black activities by $a>0$ and white activities by $a^{-1}$ scales $H_{Q_L}$ by $a^{|B|-|W|}$, because each dimer removes one site of each color. The positive continuous path of these rescalings stays in the same component. Taking $a=R$ gives a strict interior point with $b_v=R^2$ and all white coordinates one. In particular $S_L$ is full-dimensional in its black variables.
+\paragraph{The boundary has a full real patch.} Set apart one coordinate $b_0$ and write $F_L=A(b')b_0+D(b')$. At $b'=R^2\one$ the slope is nonzero for sufficiently large $R$, by its top monomial. Near this point $A\ne0$ and $b_0=R^2$ remains strictly feasible. Decreasing $b_0$ reaches the unique real root $b_0=-D/A$ because the slope and the value at $b_0=R^2$ are both positive there for large $R$. The path stays in the same nonzero component up to that root. Immediately beyond it the polynomial has the opposite sign and the point is outside the cone. Thus the root graph over a real open set belongs to $\partial S_L$.
+\paragraph{Factor extraction.} Suppose a pencil of order $r$ represents $S_L$. At an interior point its kernel is common to all its coefficients: both small positive and negative coordinate perturbations are positive semidefinite, and a zero quadratic form of a positive semidefinite matrix annihilates its vector. Compress this common kernel away. The resulting pencil is positive definite at the interior point and has determinant $p$ nonzero there. The determinant vanishes at every boundary point since positive definiteness is open. Substitution of $b_0=-D/A$ into $p$ gives a rational function vanishing on a real open set and hence identically. By division over $\C(b')$ and Gauss's lemma, irreducibility gives $F_L\mid p$ in $\C[b]$.
+\par
+The determinant of an affine pencil of order at most $r$ has degree at most $r$ and a division-free circuit of size polynomial in $N+r$, including its linear forms. Kaltofen's factor theorem gives such a circuit of size polynomial in $N+r$ for $F_L$ \cite{kaltofen,oliveira}. Part 1 of Theorem \ref{thm:main} now forces $r\ge\exp(\Omega(\lb(N)))$. The same reasoning gives the alternative rate. Oliveira used this divisibility and factor argument for independently weighted complete bipartite matching cones \cite{oliveira}. Here it applies inside the fixed-white, unit-dimer slice.\hfill$\square$
+
+\newpage
+\sectionhead{Decision trees and semidefinite lifts}\label{sec:lift}
+\begin{theorem}\label{thm:lift}
+Under the border permanent bound of \cite{openai}, exact membership in $S_L$ has worst-case real algebraic computation-tree depth at least $\exp(c\lb(N))$ for all sufficiently large $N$. For every representation
+\[
+ S_L=\{b:\exists y\in\R^k,\ A_0+\textstyle\sum b_vA_v+\sum y_jD_j\succeq0\}
+\]
+of matrix order $r$, one has $(k+1)\log(r+2)\ge c'\lb(N)$. In particular, for each fixed $C>0$, lifts of order $r\le N^C$ need $k=\Omega_C(\log N/(\log\log N)^2)$. The border premise in \cite{anthropic} likewise gives $\Omega((\log N)^{4/3})$ on the right of the tradeoff.
+\end{theorem}
+\begin{proof}
+An algebraic computation tree uses individual real arithmetic operations $+,-,\times,/$ and sign or equality comparisons, with arbitrary real constants. Consider one of finite depth $T$. Along a branch, store the numerator and denominator of every rational intermediate. Each new pair requires a constant number of polynomial arithmetic gates. Consider the finite list of nonzero test numerators and denominators across all branches, including numerators of all quantities used as divisors. Identically zero tests have a predetermined answer wherever their inputs are defined. A path requiring division by an identically zero rational function is discarded from that node onward. A generically impossible equality branch cannot be reached off the zero set of its first nonidentity equality. Thus outside the listed zero sets each valid computation follows a locally constant sequence of comparisons. Its answer is locally constant there.
+
+Consequently the boundary patch parameterized by $b_0=-D/A$ lies in the union of these zero sets. Substitution into the product shows that at least one listed polynomial $q$ vanishes identically on the patch. The divisibility argument on the preceding page gives $F_L\mid q$. The particular numerator or denominator $q$ has circuit size $O(T+N+1)$, regardless of the number of branches. Its degree could be exponential in $T$. B\"urgisser's approximative factor theorem \cite[Thm.~1.3]{borderfactor} bounds the border complexity of $F_L$ by a polynomial in $\deg F_L$ and the circuit size of \emph{any nonzero multiple} $q$, independently of the degree of $q$. Applied over $\C$ with $\deg F_L=|B|$, this and Theorem~\ref{thm:main} give the depth bound.
+
+For fixed input $b$, write $P(y)$ for the putative lift pencil. Its positive semidefiniteness is equivalent to nonnegativity of all $r$ nonleading coefficients of $\det(tI+P(y))$. Indeed, negative eigenvalues yield positive roots, which a monic polynomial with nonnegative coefficients cannot have. Nonnegative eigenvalues give nonnegative coefficients directly. These coefficients have degree at most $r$ in $y$. They can be formed at cost $N^{O(1)}(r+2)^{O(k+1)}$ by evaluation and interpolation on $\{0,\ldots,r\}^{k+1}$ in $(t,y)$, with polynomial arithmetic cost per determinant. Renegar's real-arithmetic existential decision theorem for $k$ variables, $r$ sign tests and degree $r$ costs $(r+2)^{O(k+1)}$ further operations, including the conjunction tests \cite[Thm.~1.1]{renegar}. For $k=0$ the same bound follows by directly checking the coefficients. Unroll the resulting bounded computation into a tree. Taking logarithms in the depth comparison gives $c\lb(N)\le O(\log N)+(k+1)O(\log(r+2))$. Since $\lb(N)/\log N\to\infty$, the asserted inequality follows.
+\end{proof}
+
+\newpage
+\sectionhead{Checks, open questions, and sources}
+The accompanying standard-library Python programs recompute local signatures by an exact matching recurrence. \texttt{check\_gadgets.py} checks the switch, both basic signatures, a CNOT and the assembled crossover. \texttt{check\_tiles.py} builds a 50-vertex unit-edge tile and contracts networks up to $3\times3$, comparing their values with $128^{n^2}\Per_n(X)$. \texttt{check\_grid.py} tests odd routing, ordinary subdivisions and the top black-site coefficient on grids of sides three through five, including boundary leaves. These checks supplement the general identities in the proof.
+\par
+The result leaves quantitative questions open. Can the lower bound for the direct pencil be raised to $\exp(\Omega(L))$? What is the smallest semidefinite lift of $S_L$ when auxiliary variables are available? Theorem~\ref{thm:lift} bounds the number of auxiliaries at polynomial order. The existence of a polynomial-order lift with more auxiliaries remains open here. The coefficient extraction in (3) also leaves open whether an exact affine projection of comparable side length can replace it.
+\begingroup\small\setlength{\itemsep}{2pt}
+\begin{thebibliography}{99}
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026, Theorem 1.1. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Manuscript and sources}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/379.md}{Formalization scope}.
+\bibitem{anthropic} Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, 2026. \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}{Paper and Lean project}. \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{Quantitative statement}.
+\bibitem{thesis} M. Jerrum, \emph{On the complexity of evaluating multivariate polynomials}, Ph.D. thesis, University of Edinburgh, 1981, Chapter 3. \href{https://era.ed.ac.uk/server/api/core/bitstreams/461d9d9c-a76c-4a00-b295-a330341bc499/content}{Full text}.
+\bibitem{jerrum} M. Jerrum, Two-dimensional monomer--dimer systems are computationally intractable, \emph{J. Stat. Phys.} 48 (1987), 121--134. \href{https://doi.org/10.1007/BF01010403}{doi:10.1007/BF01010403}.
+\bibitem{corr} M. Jerrum, Erratum to the preceding paper, \emph{J. Stat. Phys.} 59 (1990), 1087--1088. \href{https://doi.org/10.1007/BF01025864}{doi:10.1007/BF01025864}. Our crossover uses the four-vertex equality device verified above.
+\bibitem{buergisser} P. B\"urgisser, \emph{Completeness and Reduction in Algebraic Complexity Theory}, Springer, 2000, Theorem 3.8. \href{https://doi.org/10.1007/978-3-662-04179-6_3}{Chapter 3}.
+\bibitem{hl} O. J. Heilmann and E. H. Lieb, Theory of monomer-dimer systems, \emph{Comm. Math. Phys.} 25 (1972), 190--232. \href{https://doi.org/10.1007/BF01877590}{doi:10.1007/BF01877590}.
+\bibitem{amini} N. Amini, Spectrahedrality of hyperbolicity cones of multivariate matching polynomials, \emph{J. Algebraic Combin.} 50 (2019), 165--190, Theorem 2.16. \href{https://doi.org/10.1007/s10801-018-0848-9}{doi:10.1007/s10801-018-0848-9}.
+\bibitem{bbl} J. Borcea, P. Br\"and\'en and T. M. Liggett, Negative dependence and the geometry of polynomials, \emph{J. Amer. Math. Soc.} 22 (2009), 521--567. \href{https://doi.org/10.1090/S0894-0347-08-00618-8}{doi:10.1090/S0894-0347-08-00618-8}.
+\bibitem{blaser} M. Bl\"aser, Not all strongly Rayleigh distributions have small probabilistic generating circuits, \emph{Proc. ICML, PMLR} 202 (2023), 2592--2602. \href{https://proceedings.mlr.press/v202/blaser23a.html}{Article and full text}.
+\bibitem{oliveira} R. Oliveira, Conditional lower bounds on the spectrahedral representation of explicit hyperbolicity cones, \emph{ISSAC} (2020), 396--401. \href{https://doi.org/10.1145/3373207.3404010}{doi:10.1145/3373207.3404010}.
+\bibitem{kaltofen} E. Kaltofen, Factorization of polynomials given by straight-line programs, in \emph{Randomness and Computation}, Advances in Computing Research 5 (1989), 375--412.
+\bibitem{borderfactor} P. B\"urgisser, The complexity of factors of multivariate polynomials, \emph{Found. Comput. Math.} 4 (2004), 369--396. \href{https://arxiv.org/abs/1812.06828}{Corrected text, Theorem 1.3}.
+\bibitem{renegar} J. Renegar, On the computational complexity and geometry of the first-order theory of the reals, Part I, \emph{J. Symbolic Comput.} 13 (1992), 255--299. \href{https://doi.org/10.1016/S0747-7171(10)80003-3}{doi:10.1016/S0747-7171(10)80003-3}.
+\end{thebibliography}
+\endgroup
+\end{document}

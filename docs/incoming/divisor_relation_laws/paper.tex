@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\Dir}{\operatorname{Dir}}
+\newcommand{\Beta}{\operatorname{Beta}}
+\newcommand{\Leb}{\operatorname{Leb}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_\infty}
+\newcommand{\ind}{\mathbf 1}
+\title{\textbf{A relation spectrum and a random fractal limit\\for divisors of prime predecessors}\\[6pt]\large Consequences of the Poisson--Dirichlet law for $p-1$}
+\author{Research note prepared with ChatGPT}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the prime-predecessor Poisson--Dirichlet theorem in the September 24, 2026 OpenAI manuscript, we prove a family of limit theorems for the actual uniform divisor measure of $p-1$ and its support. The limiting random measure is a Bernoulli subsum measure of a $\PD(1)$ partition. For any nonzero real matrix $A$ with $r$ columns, the probability that $r$ independent uniform divisors satisfy the logarithmic relation $A\mathbf x\approx0$ has an exact small-ball asymptotic $C_A\epsilon^{1-a}+O_A(\epsilon)$, where $a=2^{-r}\#\{b\in\{0,1\}^r:Ab=0\}$. In a typical limiting environment the corresponding exponent is $-\log a$ when $a\ge e^{-1}$; in particular, the two-divisor collision exponents are $1/2$ and $\log2$ in the averaged and typical senses, respectively. The limiting measure is exact-dimensional of dimension $\log2$, and its support has the same Hausdorff and box dimensions. We also prove a uniform interior hitting bound $O(\epsilon^{0.086071\ldots})$ for that support. All deductions after the stated arithmetic input are proved here. No claim of independent validation of that input or definitive priority is made.
+\end{abstract}
+\tableofcontents
+
+\section{Input, scope and principal results}
+We use the following theorem as a black box. It is Theorem 1.1 of the manuscript \emph{The Poisson--Dirichlet law for prime predecessors} \cite{openaiPD}; the statement and the proof's final probabilistic step were inspected in the GitHub TeX sources (see Appendix~\ref{sec:provenance}).
+
+\paragraph{Arithmetic input (P).}
+For a prime $p\ge3$, list the prime factors of $n=p-1$ with multiplicity as $q_1\ge q_2\ge\cdots$, padded by $1$. Put
+\[
+ v_i(p)=\frac{\log q_i}{\log n},\qquad \sum_i v_i(p)=1.
+\]
+If $p$ is uniform among primes $3\le p\le X$, then for each fixed $k$ the vector $(v_1(p),\ldots,v_k(p))$ converges weakly, as $X\to\infty$, to the first $k$ entries of a decreasing $\PD(1)$ partition $L$. Equivalently, $L$ is the decreasing rearrangement of
+\[
+ B_i=(1-U_i)R_{i-1},\quad R_i=\prod_{j=1}^i U_j,\quad R_0=1,
+\]
+where the $U_i$ are independent uniform $(0,1)$ random variables. We call this the stick-breaking order. The strong law of large numbers (SLLN) gives $-\log R_k/k\to1$ a.s.; in particular $\sum_iB_i=1$.
+
+The cited repository presents (P) as unconditional, but the manuscript is not independently verified in this note. Consequently all statements here about the distribution over primes are implications of (P), not independent new proofs of the analytic input. The probabilistic theorems are unconditional. The project \texttt{anthropics/formal-math} was also surveyed at README level; its five projects concern zeta zeros, fine-grained algorithms, counting SAT, algebraic complexity, and lattices. None is needed for these deductions. We chose a single coherent dependency instead of combining unrelated claims.
+
+\paragraph{Notation.} All logarithms are natural. For $n\ge2$, let
+\[
+ \mu_n=\frac1{\tau(n)}\sum_{d\mid n}\delta_{\log d/\log n},
+ \qquad K_n=\{\log d/\log n:d\mid n\}.
+\]
+Here $\tau(n)$ counts distinct positive divisors. Given the stick lengths $B$, let $\mu_B$ be the conditional law, given $B$, of $\sum_i B_i\xi_i$, where $\xi_i$ are independent fair bits, and let $K_B$ be the set of all such subsums. The measure and set are invariant under rearrangement of the lengths. The word \emph{averaged} means over both the environment and the independent bits; \emph{typical} means for almost every fixed environment, averaging only over the bits.
+
+\begin{theorem}[Joint random measure and support limit]\label{thm:limit}
+Under (P), as $X\to\infty$ over real cutoffs and $p$ is uniform among the odd primes up to $X$,
+\[
+ (\mu_{p-1},K_{p-1})\ \Rightarrow\ (\mu_B,K_B)
+\]
+in the product of the weak topology on probability measures on $[0,1]$ and the Hausdorff topology on nonempty compact subsets of $[0,1]$. The limiting measure has support exactly $K_B$.
+\end{theorem}
+
+\begin{theorem}[Averaged linear-relation spectrum]\label{thm:annealed}
+Fix $r\ge1$ and a nonzero real $m\times r$ matrix $A$. Conditional on $p$, choose $d_1,\dots,d_r$ independently and uniformly among divisors of $p-1$. Write $x_j=\log d_j/\log(p-1)$. Set
+\[
+ a=a_A=2^{-r}\#\{b\in\{0,1\}^r:Ab=0\},\qquad q=1-a.
+\]
+In particular $0<a<1$. Then for each $\epsilon>0$ the limit
+\[
+ F_A(\epsilon)=\lim_{X\to\infty}\frac1{\pi(X)-1}
+ \sum_{3\le p\le X}\PP\bigl(\norm{A\mathbf x}\le\epsilon\mid p\bigr)
+\]
+exists under (P). The sums over $p$ in this note run only over primes. For some finite strictly positive explicit constant $C_A$,
+\begin{equation}\label{eq:annealed}
+ F_A(\epsilon)=C_A\epsilon^{q}+O_A(\epsilon)\qquad(\epsilon\downarrow0).
+\end{equation}
+An integral formula for $C_A$ is given in Section~\ref{sec:annealed}.
+\end{theorem}
+
+\begin{theorem}[Typical relation spectrum]\label{thm:quenched}
+For $A,a,q$ as above and almost every $B$, let $F_{A,B}(\epsilon)$ denote the conditional probability of the same relation for $r$ independent samples from $\mu_B$. Set $h=-\log a$. Then
+\[
+ \min(1,h)\le\liminf_{\epsilon\downarrow0}\frac{\log F_{A,B}(\epsilon)}{\log\epsilon}
+ \le\limsup_{\epsilon\downarrow0}\frac{\log F_{A,B}(\epsilon)}{\log\epsilon}\le h.
+\]
+In particular, for $a\ge e^{-1}$ the typical exponent exists and equals $h$. For $0<s<\min(1,h)$ the conditional negative moment of order $s$ of the relation norm is finite a.s.; for $s\ge h$ it is infinite a.s. The averaged negative moment is finite precisely for $0<s<q$.
+\end{theorem}
+
+\begin{theorem}[Fractal limit and hitting bound]\label{thm:fractal}
+Almost surely $\mu_B$ is exact-dimensional of dimension $\log 2$, and
+\[
+ \dim_H K_B=\underline{\dim}_{\mathrm B}K_B=\overline{\dim}_{\mathrm B}K_B=\log2.
+\]
+Define $\kappa=1+c\log c-c$ for $c=1/\log2$, so $\kappa=0.086071332\ldots>0$. For each $0<\eta<1/2$ there is $C_\eta<\infty$ such that for $0<\epsilon<\eta/2$,
+\[
+ \sup_{\eta\le t\le1-\eta}\PP(\dist(t,K_B)\le\epsilon)\le C_\eta\epsilon^\kappa.
+\]
+In particular, under (P), for every fixed $0<t<1$ and every positive function $\epsilon_X\to0$, the proportion of primes $3\le p\le X$ with a divisor in
+\[
+ [(p-1)^{t-\epsilon_X},(p-1)^{t+\epsilon_X}]
+\]
+tends to zero. The same holds uniformly in $t$ on compact subintervals of $(0,1)$ if $t$ is chosen before $p$.
+\end{theorem}
+
+These results go beyond the ranked prime-factor statement: in particular the matrix $A$ can encode arbitrary simultaneous comparisons of products of divisors, and the typical/averaged difference detects rare exceptional factorizations. The new claims concern prime predecessors, and the exact relation-spectrum package is a candidate contribution; several probabilistic ingredients have classical antecedents (Section~\ref{sec:context}).
+
+\section{From ranked factors to actual uniform divisors}\label{sec:transfer}
+Let $\mathcal S$ be the set of sequences of nonnegative entries summing to one, with the $\ell^1$ metric. For $v\in\mathcal S$, let $\mu(v)$ be its Bernoulli subsum law and $K(v)$ its set of subsums. The latter is compact: the subsum function on the compact product $\{0,1\}^{\NN}$ is continuous by uniform convergence. The full support of the product probability measure implies $\operatorname{supp}\mu(v)=K(v)$: every ball about a subsum includes a whole sufficiently long cylinder with positive probability.
+
+\begin{lemma}[$\ell^1$ transfer]\label{lem:l1}
+Under (P), $v(p)\Rightarrow L$ in $\ell^1$. For all $v,w\in\mathcal S$,
+\[
+ W_1(\mu(v),\mu(w))\le\|v-w\|_1,\qquad
+ d_H(K(v),K(w))\le\|v-w\|_1,
+\]
+where $W_1$ is the transport distance on $[0,1]$.
+\end{lemma}
+\begin{proof}
+Use the same bits for both sequences; the two subsums differ by at most $\|v-w\|_1$, pointwise. This proves both inequalities (in both directions for Hausdorff distance). For the first assertion, let $P_k$ truncate after $k$. The expected tail mass $\EE\|v(p)-P_kv(p)\|_1$ tends, for fixed $k$, to $\EE\|L-P_kL\|_1$ by (P). The latter tends to zero by dominated convergence. For any bounded Lipschitz function $f$ on $\ell^1$, replace each argument by its truncation; the errors in the expectations are bounded by the Lipschitz constant times the expected tail masses. The truncated expectations converge by (P). Taking $k\to\infty$ proves convergence for all bounded Lipschitz tests, which characterizes weak convergence on the separable metric space $\ell^1$.
+\end{proof}
+
+The support equality $K(v(p))=K_{p-1}$ holds even with repeated primes, since one can select any number between zero and the full multiplicity of a given prime. But $\mu(v(p))$ is not necessarily $\mu_{p-1}$. Selecting independent fair bits for each occurrence of a prime of multiplicity $e$ gives a binomially distributed exponent, whereas uniform sampling among divisors requires an exponent uniform on $\{0,\ldots,e\}$. The following argument repairs this discrepancy.
+
+\begin{lemma}[Repeated factors carry negligible mass]\label{lem:squares}
+Under (P), the total normalized logarithmic mass $J(p)$ of all prime factors whose numerical prime occurs at least twice tends to zero in mean over primes $3\le p\le X$.
+\end{lemma}
+\begin{proof}
+For fixed $\delta>0$, the event that a repeated prime has normalized mass at least $\delta$ is negligible. Indeed the primes $p<\sqrt X$ have vanishing proportion by the prime number theorem. For $p\ge\sqrt X$ and large $X$, $p-1\ge X^{1/3}$; such a repeated prime satisfies $q\ge X^{\delta/3}$ and $q^2\mid p-1$. Counting all integers rather than just primes gives at most
+\[
+ \sum_{q\ge X^{\delta/3}}\lfloor X/q^2\rfloor\ll_\delta X^{1-\delta/3}
+\]
+possible integers $p-1$, where the sum may be enlarged to all integers. After division by $\pi(X)-1$ this is $o(1)$. Outside the exceptional event, the contribution to $J(p)$ of the first $k$ entries is at most $k\delta$; the rest is at most $1-\sum_{i\le k}v_i(p)$. Thus
+\[
+ \limsup_{X\to\infty}\EE J(p)\le k\delta+\EE\bigl(1-\sum_{i\le k}L_i\bigr).
+\]
+First let $\delta\downarrow0$ for fixed $k$, then $k\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:limit}]
+Couple the Bernoulli selection with the true uniform divisor by using the identical fair bit for every numerical prime of multiplicity one. For primes with multiplicity $e\ge2$, choose the uniform exponent independently across numerical primes and couple in any way with the $e$ bits, so that all required marginals are preserved. The contribution to the difference is bounded by $J(p)$, hence $W_1(\mu_{p-1},\mu(v(p)))\le J(p)$. Lemmas~\ref{lem:l1} and \ref{lem:squares}, continuous mapping and convergence in probability of the coupling error prove the asserted joint convergence; $W_1$ metrizes weak convergence on $[0,1]$. The support assertion was proved before Lemma~\ref{lem:l1}.
+\end{proof}
+
+A useful general consequence is that for each fixed $r$, the joint law of $r$ actual uniform divisors of the same prime predecessor converges to that of $r$ samples from a shared random measure $\mu_B$. To see this, the map $\mu\mapsto\mu^{\otimes r}$ is weakly continuous (by approximation by finite sums of products of continuous functions on a compact domain). Integration against any bounded continuous test yields the asserted averaged convergence. Sampling the prime independently for each divisor would give a different law.
+
+\section{The full marked mass law}\label{sec:dirichlet}
+\begin{lemma}[Finite marking of a uniform stick]\label{lem:dir}
+Let $B_i$ be the above stick fragments and independently mark each $i$ by a random label $J_i\in\{1,\ldots,k\}$ with probabilities $p_j>0$, $\sum_jp_j=1$. Then the vector of total masses
+\[
+ M_j=\sum_{i:J_i=j}B_i
+\]
+has the Dirichlet law $\Dir(p_1,\ldots,p_k)$.
+\end{lemma}
+\begin{proof}
+For $k=1$ this is immediate. In general the mass vector satisfies the distributional fixed point $M\overset d=(1-U)e_J+UM'$, with independent $U$ uniform, $J$ of law $(p_j)$ and $M'$ distributed like $M$. This fixed point has a unique law on the simplex: iterate the recursion $n$ times with two possible tail vectors, couple the common uniforms and labels, and bound the difference in $\ell^1$ by $2R_n\to0$ a.s.
+
+We verify that $\Dir(p_1,\ldots,p_k)$ is a fixed point. Recall that independent gamma variables of common rate one, of shapes $p_j$, divided by their sum have the Dirichlet law, independent of the sum, which is gamma of shape $\sum p_j=1$. These identities follow by changing variables to total and proportions in the joint gamma density; aggregation follows from the gamma convolution identity. Add another independent gamma variable of shape one. The ratio of the old total to the new total is uniform $(0,1)$, independent of the old proportions. Hence the vector $(UM',1-U)$ is $\Dir(p_1,\ldots,p_k,1)$. Merging the last coordinate with coordinate $j$ produces $\Dir(p_1,\ldots,p_j+1,\ldots,p_k)$. Relative to the original Dirichlet density its density is multiplied by $x_j/p_j$ (use $\Gamma(p_j+1)=p_j\Gamma(p_j)$ and $\Gamma(2)=\Gamma(1)=1$). Mixing with probabilities $p_j$ multiplies that original density by $\sum_jx_j=1$. Uniqueness now finishes the proof.
+\end{proof}
+
+For $r$ independent samples from $\mu_B$, combine the $r$ bits at position $i$ into $b_i\in\{0,1\}^r$. Their joint law is uniform on the binary cube, independent across $i$ and independent of $B$. The limiting vector is
+\begin{equation}\label{eq:mark}
+ \mathbf Y=\sum_i B_i b_i=\sum_{b\in\{0,1\}^r} b M_b,
+ \qquad (M_b)_b\sim\Dir(2^{-r},\ldots,2^{-r}).
+\end{equation}
+This supplies a finite-dimensional density integral for any statistic of the logarithms of uniform divisors. Moreover, for every nonzero row of $A$, the corresponding linear form on $(M_b)_b$ is nonconstant on the simplex: the zero pattern gives value zero and some pattern gives a nonzero value. The Dirichlet law is absolutely continuous on the simplex interior, so that row has no atoms. In particular $\norm{A\mathbf Y}$ has no atoms at any positive threshold (the boundary lies in finitely many affine hyperplanes), and no atom at zero either. The prime limit in Theorem~\ref{thm:annealed} therefore exists for every positive $\epsilon$ by the transfer proved in Section~\ref{sec:transfer}.
+
+\begin{corollary}[Arcsine and joint gcd--lcm laws]\label{cor:gcd}
+Under (P), the logarithm of a uniform divisor of $p-1$, divided by $\log(p-1)$, converges to $\Beta(1/2,1/2)$. For $r\ge2$, let $g=\gcd(d_1,\ldots,d_r)$ and $l=\operatorname{lcm}(d_1,\ldots,d_r)$. Then the vector
+\[
+ \frac{1}{\log(p-1)}\bigl(\log g,\log(l/g),\log((p-1)/l)\bigr)
+ \ \Rightarrow\ \Dir(2^{-r},1-2^{1-r},2^{-r}).
+\]
+\end{corollary}
+\begin{proof}
+For a single divisor use two labels in Lemma~\ref{lem:dir}. For the second claim, couple all $r$ true divisor exponents with the Bernoulli exponents for the primes of multiplicity one, as in the proof of Theorem~\ref{thm:limit}. For those primes, the three coordinates record all bits equal to one, a mixed pattern, or all bits zero. Any discrepancy in each coordinate from repeated primes is bounded by $J(p)$. The corresponding marked masses of the factor sequence converge by the same-bit $\ell^1$ coupling of Lemma~\ref{lem:l1}, now using vector labels; finally aggregate the Dirichlet parameters in \eqref{eq:mark}. The case $r=1$ is the separate beta law, not a three-dimensional Dirichlet law with a zero parameter.
+\end{proof}
+
+\section{Exact averaged small-ball asymptotics}\label{sec:annealed}
+In this section $C_i=Ab_i$ are iid marks in a finite subset of $\RR^m$. Let $M=\max_b\norm{Ab}>0$ and $\delta=\min_{b:Ab\ne0}\norm{Ab}>0$. The mass at zero is $a$ and the mass away from zero is $q=1-a$. Because the zero pattern is present and some pattern is not in the kernel, $0<a<1$. In fact $a\le1/2$: fix all bits except one corresponding to a nonzero column, and at most one choice of that bit gives a zero mark.
+
+Put $D=\sum_iB_iC_i$. Let $N$ be the number of initial zero marks before the first nonzero mark. Then $\PP(N=n)=qa^n$, and $N$ is independent of the uniforms. Regeneration gives the factorization in distribution
+\begin{equation}\label{eq:regen}
+ D=R_N Z,\qquad Z=(1-U)C_*+U D',
+\end{equation}
+with $R_N$ independent of $Z$. Here $C_*$ has the mark law conditional on nonzero, $U$ is uniform, and $D'$ is an independent copy of $D$, all independent. This follows by conditioning on $N=n$: the first $n$ uniforms, the $(n+1)$st uniform, the first nonzero mark, and the future uniforms and marks have the indicated independent laws, and the law of the suffix does not depend on $n$.
+
+\begin{lemma}[Uniform one-step transversality]\label{lem:trans}
+With $H=\norm Z$, one has $\PP(H\le t)\le \min(1,4t/\delta)$ for every $t>0$. Consequently $H>0$ a.s. and $\EE H^{-s}<\infty$ for $0<s<1$.
+\end{lemma}
+\begin{proof}
+Condition on $C_*=c\ne0$ and $D'=d$, and choose a coordinate $j$ with $|c_j|\ge\delta$. Reverse its sign if necessary so that $c_j\ge\delta$. If $t<\delta/2$ and $d_j>c_j/2$, the interpolated coordinate $(1-U)c_j+Ud_j$ is always greater than $t$. Otherwise its absolute slope in $U$ is at least $c_j/2\ge\delta/2$, so the set on which its absolute value is at most $t$ has length at most $4t/\delta$. For $t\ge\delta/2$ the claimed bound is trivial. Integrate over the conditioning. The negative moment assertion follows by integrating the tail of $H^{-s}$, since $H$ is positive a.s. and bounded above by $M$.
+\end{proof}
+
+\begin{lemma}[Exact distribution of the discarded length]\label{lem:prefix}
+For $0<z<1$, $\PP(R_N\le z)=az^q$. The remaining atom of mass $q$ is at $1$.
+\end{lemma}
+\begin{proof}
+Write $S=-\log R_N$. The variables $-\log U_i$ are independent exponential variables of rate one. For $n\ge1$ their $n$-fold sum has density $e^{-s}s^{n-1}/(n-1)!$ on $s>0$. Thus the continuous part of the law of $S$ has density
+\[
+ \sum_{n=1}^\infty qa^n e^{-s}\frac{s^{n-1}}{(n-1)!}=qa e^{-qs}.
+\]
+The term $n=0$ is an atom of mass $q$ at zero. The transformation $z=e^{-s}$ gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:annealed}]
+By \eqref{eq:regen} and Lemma~\ref{lem:prefix}, conditioning on $H>0$ gives the exact identity
+\begin{equation}\label{eq:exact}
+ F_A(\epsilon)=q\PP(H\le\epsilon)+a\EE\min\{1,(\epsilon/H)^q\}.
+\end{equation}
+Since $0<q<1$, Lemma~\ref{lem:trans} implies $0<\EE H^{-q}<\infty$. Hence $C_A=a\EE H^{-q}$. To bound the error, the first term of \eqref{eq:exact} is $O_A(\epsilon)$. The discrepancy between the second term and $a\epsilon^q\EE H^{-q}$ is bounded in absolute value by $a\epsilon^q\EE[H^{-q};H\le\epsilon]$. For $G(t)=\PP(H\le t)\ll_A t$,
+\[
+ \EE[H^{-q};H\le\epsilon]
+ =\epsilon^{-q}G(\epsilon)+q\int_0^\epsilon t^{-q-1}G(t)\,dt
+ \ll_A\epsilon^{1-q}.
+\]
+This proves \eqref{eq:annealed}, including the error term. The prime limit was justified after \eqref{eq:mark}.
+\end{proof}
+
+\paragraph{An explicit finite-dimensional integral.}
+Let $\mathcal B_*=\{b:Ab\ne0\}$ and let $(T_b)_{b\in\mathcal B_*}$ have the Dirichlet law with every parameter $2^{-r}$. Then
+\begin{equation}\label{eq:constant}
+ C_A=\frac{1}{q\,\mathrm B(q,a)}\EE\left[\norm{\sum_{b\in\mathcal B_*}(Ab)T_b}^{-q}\right],
+\end{equation}
+where $\mathrm B$ is the beta function and the expectation is an ordinary integral over a finite simplex (or a point if there is just one label). Indeed aggregate the zero labels in \eqref{eq:mark}: the total nonzero mass $V\sim\Beta(q,a)$ is independent of the normalized nonzero proportions $T$. Thus $\norm D=V W$, $W=\norm{\sum(Ab)T_b}$. The beta CDF $G_V(t)$, extended by $1$ for $t\ge1$, satisfies $G_V(t)\sim t^q/(q\mathrm B(q,a))$ and $G_V(t)\ll_A t^q$ for $t>0$ (use the density on $t\le1/2$, and the trivial bound otherwise). Fatou's lemma and the finite limit from \eqref{eq:annealed} show that $W>0$ a.s. and $\EE W^{-q}<\infty$. Dominated convergence now proves \eqref{eq:constant}. This formula also shows that the constant depends on the full relation, not just the count of kernel patterns.
+
+\section{Typical environments and negative moments}\label{sec:quenched}
+For each fixed environment $B$ the event that the first $k$ marks vanish has probability $a^k$ and implies $\norm D\le M R_k$. Therefore
+\begin{equation}\label{eq:lowerq}
+ F_{A,B}(M R_k)\ge a^k.
+\end{equation}
+Also, for $s>0$, writing $I_s(B)=\EE[(\norm D)^{-s}\mid B]$ in the extended sense,
+\begin{equation}\label{eq:energy-lower}
+ I_s(B)\ge a^k (M R_k)^{-s}.
+\end{equation}
+Here and below all probability claims are a.s. over the independent stick uniforms. These bounds alone show that $I_s=\infty$ for $s>h=-\log a$, by the SLLN. At $s=h$, the lower bound is $M^{-h}\exp(h(-\log R_k-k))$. The centered iid variables $-\log U_i-1$ have mean zero and variance one, so their partial sums are unbounded above a.s. by the classical law of the iterated logarithm. Thus $I_h=\infty$ a.s. as well.
+
+For the upper bound condition on the position of the first nonzero mark. For $j\ge1$ define $Z_j$ as the normalized suffix relation after discarding positions $<j$, with the mark at $j$ drawn conditional on nonzero and all later marks unconditional. Let $G_{j,s}(B)$ be the negative moment of its norm conditional on the stick uniforms. Because the uniforms from $j$ onward have the same law as the original uniforms, Lemma~\ref{lem:trans} gives $\EE G_{j,s}(B)=\EE H^{-s}<\infty$ for $s<1$, uniformly in $j$. Tonelli's theorem gives the exact decomposition
+\begin{equation}\label{eq:energy-upper}
+ I_s(B)=\sum_{j\ge1} q a^{j-1} R_{j-1}^{-s}G_{j,s}(B).
+\end{equation}
+For each $\gamma>0$, Markov's inequality and Borel--Cantelli imply $G_{j,s}(B)\le e^{\gamma j}$ for all sufficiently large $j$ a.s.; all finitely many earlier terms are finite a.s. The SLLN gives $R_{j-1}^{-s}\le e^{s(1+\gamma)(j-1)}$ eventually. If $s<h$ as well, take $\gamma$ so small that $s(1+\gamma)+\gamma<h$. Then \eqref{eq:energy-upper} converges by comparison with a geometric series. The finiteness assertions for all indicated real $s$ hold simultaneously by intersecting the probability-one events for a countable cofinal set of $s$ and using the boundedness of $\norm D$ to compare orders. The divergence assertions follow directly from \eqref{eq:energy-lower} on the SLLN and iterated-logarithm event.
+
+For $s<\min(1,h)$, the finite negative moment gives $F_{A,B}(\epsilon)\le \epsilon^s I_s(B)$; hence the lower limit of the log-ratio is at least $\min(1,h)$. For the other direction, choose the first $k=k(\epsilon)$ such that $M R_k\le\epsilon$. As $\epsilon\downarrow0$, $k/\log(1/\epsilon)\to1$ by the SLLN and the two inequalities at the crossing. Now \eqref{eq:lowerq} implies that the upper limit of the log-ratio is at most $h$. Finally, in the averaged case use \eqref{eq:annealed} and integrate the CDF against $s t^{-s-1}$ near zero: the integral converges precisely for $s<q$, and diverges logarithmically at $s=q$. This proves Theorem~\ref{thm:quenched}. For $h>1$ no equality in the displayed log-ratio bounds is asserted.
+
+\section{Examples: collision, multiplicative energy, balance}\label{sec:examples}
+\begin{corollary}[Two-divisor collision constant]\label{cor:pair}
+For independent uniform divisors $d_1,d_2$ of the same prime predecessor, under (P),
+\[
+ \lim_{X\to\infty}\EE_p\PP\left(\left|\log(d_1/d_2)\right|\le\epsilon\log(p-1)\mid p\right)
+ \sim \frac{2\sqrt2}{\pi}\sqrt\epsilon\quad(\epsilon\downarrow0).
+\]
+The typical limiting probability instead has logarithmic exponent $\log2$; its negative moments have critical order $\log2$, with divergence at the endpoint.
+\end{corollary}
+\begin{proof}
+Take $A=(1,-1)$. The mark probabilities for $+1,-1,0$ are $1/4,1/4,1/2$. The Dirichlet representation gives $\norm D=V|2W-1|$ with independent $V\sim\Beta(1/2,1/2)$, $W\sim\Beta(1/4,1/4)$. Formula \eqref{eq:constant} becomes
+\[
+ C_A=\frac2\pi\EE |2W-1|^{-1/2}.
+\]
+The density of $|2W-1|$ on $(0,1)$ is $4^{3/4}(1-u^2)^{-3/4}/\mathrm B(1/4,1/4)$. Substituting $t=u^2$ gives the negative moment
+\[
+ \frac{4^{3/4}}{2\mathrm B(1/4,1/4)}\mathrm B(1/4,1/4)=\sqrt2.
+\]
+The typical assertion follows from Theorem~\ref{thm:quenched} with $a=1/2$.
+\end{proof}
+
+\begin{corollary}[Products of $k$ divisors]\label{cor:product}
+Let $A=(1,\dots,1,-1,\dots,-1)$ with $k$ copies of each sign, so $r=2k$. The averaged near-equality probability for the products of two independent $k$-tuples of uniform divisors, on logarithmic scale, has exponent
+\[
+ q_k=1-\frac{\binom{2k}{k}}{4^k}.
+\]
+In particular for $k=2$ the averaged exponent is $5/8$ while the typical exponent is $\log(8/3)$, with divergence of the negative moment at that order. These statements refer to sampling with replacement and ordered tuples.
+\end{corollary}
+\begin{proof}
+A zero mark corresponds to an equal number of ones in the first and last $k$ positions. Vandermonde's identity gives $\sum_{j=0}^k\binom kj^2=\binom{2k}k$. For $k=2$, $a=3/8>e^{-1}$ so that $h<1$ and the typical assertion follows.
+\end{proof}
+
+\begin{corollary}[Simultaneous proximity of $r$ divisors]
+For $r\ge2$, the averaged probability that the largest and smallest of $r$ independent logarithmically normalized divisors differ by at most $\epsilon$ is $C_r\epsilon^{1-2^{1-r}}+O_r(\epsilon)$, for some $0<C_r<\infty$.
+\end{corollary}
+\begin{proof}
+Take the matrix having rows $e_i-e_j$ for all $i<j$. Its kernel on the binary cube consists of the two constant patterns. The sup norm of the output is the range of the logarithms.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Relation & Averaged exponent & Typical exponent or bounds\\
+\midrule
+$d_1\approx d_2$ & $1/2$ & $\log 2$\\
+$d_1d_2\approx d_3d_4$ & $5/8$ & $\log(8/3)$\\
+$d_1d_2d_3\approx d_4d_5d_6$ & $11/16$ & $[1,\log(16/5)]$\\
+All $r$ logarithms within $\epsilon$ & $1-2^{1-r}$ & $[\min(1,(r-1)\log2),(r-1)\log2]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here the interval in the last column specifies rigorous lower and upper bounds on the limiting lower and upper log-ratios, not a claim that a limit exists. All comparisons use additive error $\epsilon$ after taking logarithms and dividing by $\log(p-1)$.
+
+\section{Fractal geometry and a hitting estimate}\label{sec:geometry}
+\begin{proof}[Proof of the dimension assertions of Theorem~\ref{thm:fractal}]
+The support $K_B$ is covered by $2^k$ intervals of length $R_k$, obtained by fixing the first $k$ digits and allowing the remaining subsum to vary. Since $-\log R_k/k\to1$, for every $s>\log2$ we have $2^kR_k^s\to0$. Thus the Hausdorff dimension is at most $\log2$. For any scale $\epsilon$, choose the first $k$ with $R_k\le\epsilon$; then $k/\log(1/\epsilon)\to1$, and the same cover proves the upper box dimension bound $\log2$.
+
+For $A=(1,-1)$, Theorem~\ref{thm:quenched} shows that the Riesz energy
+\[
+ \int\!\int |x-y|^{-s}\,d\mu_B(x)\,d\mu_B(y)
+\]
+is finite a.s. for every $0<s<\log2$. For $\mu_B$-a.e. $x$, its potential $P_s(x)=\int |x-y|^{-s}d\mu_B(y)$ is finite; hence $\mu_B([x-t,x+t])\le t^s P_s(x)$. This implies the lower local dimension is at least $s$. Intersecting over a countable sequence $s\uparrow\log2$ proves the lower bound $\log2$ a.e. It also implies the support's Hausdorff dimension is at least $s$: some set of positive measure has $P_s$ bounded by a finite constant, and any cover of this set by small intervals gives a positive lower bound for the sum of their diameters to the power $s$, by choosing a point of the set in each interval. Let $s\uparrow\log2$.
+
+Conversely for every $x\in K_B$ choose a digit representation. The cylinder sharing its first $k$ digits has probability $2^{-k}$, and every point in it lies at distance at most $R_k$ from $x$. For $R_k\le t<R_{k-1}$ this gives $\mu_B([x-t,x+t])\ge2^{-k}$. The SLLN and the crossing estimate above give upper local dimension at most $\log2$ at every such $x$. The local dimension therefore exists and equals $\log2$ for $\mu_B$-a.e. $x$ (exact dimensionality). Finally the Hausdorff dimension is bounded above by the lower box dimension of a compact set, and the upper box bound was proved already. This proves all three dimension equalities.
+\end{proof}
+
+For a compact set $K\subset[0,1]$, put $K_\epsilon=\{x\in\RR:\dist(x,K)\le\epsilon\}$. We next estimate its expected length; this gives a stronger result than merely knowing $K_B$ has zero Lebesgue measure almost surely.
+
+\begin{lemma}[Expected neighborhood length]\label{lem:sausage}
+For $0<\epsilon<1$, $\EE\Leb((K_B)_\epsilon)\ll\epsilon^\kappa$, with $\kappa$ as in Theorem~\ref{thm:fractal}.
+\end{lemma}
+\begin{proof}
+Put $T=\log(1/\epsilon)$ and $N_T=\min\{k:-\log R_k\ge T\}$. Since the increments are independent rate-one exponentials, $N_T\overset d=1+\operatorname{Poisson}(T)$ (the event of equality at $T$ has probability zero). One can see this directly from the gamma densities, or by the rate-one Poisson process construction. The cylinder cover at level $N_T$ gives
+\[
+ \Leb((K_B)_\epsilon)\le3\min(1,2^{N_T}\epsilon),
+\]
+since the enlarged intervals have length at most $3\epsilon$ and the set lies in $[-\epsilon,1+\epsilon]$. For $0\le u\le1$ use $\min(1,z)\le z^u$ and the Poisson generating function to obtain
+\[
+ \EE\Leb((K_B)_\epsilon)\le3\,2^u\epsilon^{u+1-2^u}.
+\]
+The choice $u=\log(1/\log2)/\log2\in(0,1)$ maximizes the displayed exponent, giving $\kappa=1+c\log c-c>0$.
+\end{proof}
+
+\begin{proof}[Proof of the hitting assertions of Theorem~\ref{thm:fractal}]
+Regeneration gives the set identity $K_B=U K'\cup(1-U+U K')$, with $U$ uniform independent of $K'\overset d=K_B$. Fix $t\in[\eta,1-\eta]$ and $\epsilon<\eta/2$. If $\dist(t,UK')\le\epsilon$ then $U\ge t-\epsilon\ge t/2$ and $t/U\in (K')_{2\epsilon/t}$. The change of variables $y=t/U$ has absolute Jacobian $t/y^2\le1/t$ for $0<U\le1$. Conditional on $K'$, this event therefore has probability at most $t^{-1}\Leb((K')_{2\epsilon/t})$. For the translated component apply reflection: $1-t$ is compared to $U(1-K')$, and $1-K'=K'$ (complement all digits). Adding the two bounds and using Lemma~\ref{lem:sausage} gives $C_\eta\epsilon^\kappa$ (enlarging the constant if necessary for radii comparable to one).
+
+For fixed $t,\epsilon$, the event $\dist(t,K)\le\epsilon$ is closed in the Hausdorff metric. Thus by Theorem~\ref{thm:limit} and Portmanteau, its upper limiting prime proportion is bounded by the corresponding limit-law probability. This gives the desired zero-density statement by first bounding $\epsilon_X$ by an arbitrary fixed $\epsilon>0$ for large $X$, then taking $\epsilon\downarrow0$. For uniformity on $[\eta,1-\eta]$, any sequence of candidate centers $t_X$ has a subsequence converging to some $t$ in that interval; the associated events at radius $\epsilon_X$ are contained in events centered at $t$ of radii $\epsilon_X+|t_X-t|\to0$. The fixed-center result rules out a positive limsup. This proves the claimed uniformity. There is no assertion of uniformity in a center chosen after observing the prime.
+\end{proof}
+
+\paragraph{Interpretation.} In the limiting model a typical $p-1$ has a random, Lebesgue-null set of accessible divisor exponents, despite the averaged distribution of a single sampled divisor having a smooth interior density. This is not a statement that the finite set $K_{p-1}$ literally has positive dimension. The dimension is a property of the weak random-set limit, and the hitting consequence is a genuine assertion about primes. The neighborhood exponent $\kappa$ is an upper-bound exponent, not asserted sharp.
+
+\section{Numerical checks and order of limits}\label{sec:numeric}
+The accompanying \texttt{experiment.py} enumerates all positive divisors for every odd prime up to $100000$ ($9591$ primes), then computes the pair and product-of-two relation probabilities by sorted-window counting. It independently samples $500000$ vectors from each appropriate Dirichlet model using a fixed seed. The prime computations are exact enumeration except for floating-point logarithms and threshold comparisons; the model estimates have ordinary Monte Carlo uncertainty. Some output is shown below; the full CSV includes standard errors and all tested scales.
+\begin{center}
+\begin{tabular}{r r r r r}
+\toprule
+$\epsilon$ & Prime pair & Limit model pair & Prime products & Limit model products\\
+\midrule
+$10^{-1}$ & .259924 & .285576 & .164383 & .183840\\
+$10^{-2}$ & .085422 & .090540 & .039898 & .043764\\
+$10^{-3}$ & .082482 & .028922 & .035946 & .010336\\
+$10^{-4}$ & .082418 & .009270 & .035776 & .002328\\
+\bottomrule
+\end{tabular}
+\end{center}
+The pair-model ratio $F(\epsilon)/\sqrt\epsilon$ is consistent in scale with $2\sqrt2/\pi=0.900316\ldots$ (for $10^{-4}$ the sampled ratio is $0.927$ with Monte Carlo standard error about $0.0136$). The product-model ratio is roughly $0.77$ over several displayed scales; this is not a rigorous evaluation of its constant. The finite-prime data exhibit a large diagonal/atomic floor: for example the probability $d_1=d_2$ equals $1/\tau(p-1)$, which is appreciable at this small cutoff. Consequently this experiment illustrates the \emph{necessity} of the iterated limit, not a quantitative proof of convergence. The relation theorem does not establish a shrinking-window asymptotic with $\epsilon=\epsilon(X)$. The hitting theorem is different: its zero-density conclusion follows by a one-sided fixed-window bound and monotonicity, without a uniform asymptotic.
+
+\section{Relation to earlier work and further research}\label{sec:context}
+For ordinary random integers the arcsine law for uniform divisors goes back to Deshouillers, Dress and Tenenbaum; Hirth \cite{hirth} obtained an arcsine law in the GEM/Poisson--Dirichlet model. Dirichlet laws for uniform factorizations into multiple parts were studied by Leung \cite{leung}; Haddad and Koukoulopoulos \cite{hk} gave a coupling-based proof and sharper error estimates for ordinary integers. A finite marking of GEM is a special case of the classical Dirichlet process stick-breaking construction \cite{sethuraman}. Arratia, Barbour and Tavar\'e \cite{abt} discuss the scale-invariant Poisson process; random subset sums and divisor concentration are also closely related to Ford, Green and Koukoulopoulos \cite{fgk}. These works make it inappropriate to claim novelty for the basic random-integer or stick-breaking constructions in isolation.
+
+A limited search of the public literature and inspection of the OpenAI result map, the source manuscript introduction, and its final probability section did not locate the particular full matrix-kernel spectrum, two averaged/typical moment thresholds, and hitting estimate for prime predecessors as a package. This is not an exhaustive priority search. The simple arithmetic transfer is contingent on (P); the probabilistic proofs can be checked independently and apply whenever a unit-mass PD(1) factor limit with negligible repeated mass holds. The work does not claim resolution of another named longstanding conjecture, nor a Lean-verified new proof. The strongest contribution is the sharp exponent for \emph{every} fixed real linear relation, with an explicit constant and a distinct typical exponent in the stated range, not just a repackaging of the one-dimensional arcsine law.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Obtain a quantitative version of (P) in a suitable metric, uniform in the number of ranked factors, to permit $\epsilon=\epsilon(X)$ and to distinguish exact equality from near equality on arithmetic scales.
+\item For $a<e^{-1}$ determine the typical exponent and the critical negative-moment threshold. The single-uniform transversality argument stops at order one; multiple-coordinate transversality or local density estimates might improve the lower bound.
+\item Determine the sharp power and possible logarithmic corrections for the probability that $K_B$ hits an interval about a prescribed interior exponent. The stopping-time proof gives a positive explicit power but no matching lower bound.
+\item Extend the transfer to shifted primes $p+h$ for fixed nonzero $h$, conditional on a corresponding PD law, and examine joint distributions for several shifts. The current input only covers $p-1$.
+\item Formalize the probabilistic deductions separately from the arithmetic input. A Lean development would need the product probability space, Dirichlet laws, Hausdorff metrics, the regenerative factorization, and energy-to-dimension machinery. No such Lean proof was run here.
+\end{enumerate}
+
+\appendix
+\section{Provenance and audit checklist}\label{sec:provenance}
+\begin{itemize}
+\item GitHub connector retrieval: \nolinkurl{openai/math}, \nolinkurl{CONTENTS.md}, blob \nolinkurl{7d4a8770643439016a70f23a4524d0ebacc78900}, family 011. Its README explicitly describes varying levels of verification and possible issues in unformalized manuscripts.
+\item Source \cite{openaiPD}, directory \nolinkurl{preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026}, files \nolinkurl{build/sections/01-introduction.tex} (blob \nolinkurl{79950676c100e2d2d9252cc5465707a0d8f6c891}) and \nolinkurl{build/sections/08-poisson-dirichlet.tex} (blob \nolinkurl{43e3be6367fec010268d296d81f28be22c303efb}). The statement of (P) and stick-breaking normalization are from the introduction; no external result other than (P) and standard classical probability/analysis is required for the new deductions. We did not audit the middle analytic sections.
+\item \nolinkurl{anthropics/formal-math}, README blob \nolinkurl{3f0629d9ea71b866bfb52913c78a0309cddea0b1}, surveyed; no theorem from it is invoked. Neither repository was modified.
+\item Multiplicity audit: Lemma~\ref{lem:squares} removes repeated logarithmic mass, rather than equating binomial exponents with uniform exponents. The support is nevertheless exact even with repetitions.
+\item Limit audit: finite-coordinate convergence plus expected tail control gives $\ell^1$ convergence, not merely a formal infinite-coordinate limit. Linear-relation event boundaries are null by the full Dirichlet density. Hausdorff hitting uses a closed-event upper bound.
+\item Regeneration audit: $R_N$ has an atom at one of mass $q$, not a pure beta law. The error term in \eqref{eq:annealed} accounts for this atom. Positive constants and finite negative moments follow from one-step transversality.
+\item Typical versus average audit: the expectation of the suffix energy is finite only for orders less than one. Markov plus Borel--Cantelli handles typical environments without illegitimately exchanging averaging and divergence. Critical typical divergence uses centered exponential partial sums. No rate for prime convergence is asserted.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{openaiPD} OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors}, 24 September 2026, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026}{Repository manuscript and TeX source}.
+\bibitem{hirth} U. M. Hirth, \emph{Probabilistic number theory, the GEM/Poisson--Dirichlet distribution and the arc-sine law}, Combinatorics, Probability and Computing (1997). \href{https://www.cambridge.org/core/journals/combinatorics-probability-and-computing/article/abs/probabilistic-number-theory-the-gempoissondirichlet-distribution-and-the-arcsine-law/AFDAF1DA698A116E02EF5F7DC17C6373}{Publisher abstract}.
+\bibitem{leung} S. Leung, \emph{Dirichlet law for factorisation of integers, polynomials and permutations}, Mathematical Proceedings of the Cambridge Philosophical Society (2023). \href{https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/dirichlet-law-for-factorisation-of-integers-polynomials-and-permutations/4FDE4EF96DCEFEAAE9CA9B3A365DBDA8}{Publisher abstract}.
+\bibitem{hk} T. Haddad and D. Koukoulopoulos, \emph{On Arratia's coupling and the Dirichlet law for the factors of a random integer}, J. Ecole polytechnique Math. 12 (2025), 1565--1604. \href{https://doi.org/10.5802/jep.317}{doi:10.5802/jep.317}.
+\bibitem{sethuraman} J. Sethuraman, \emph{A constructive definition of Dirichlet priors}, Statistica Sinica 4 (1994), 639--650.
+\bibitem{abt} R. Arratia, A. D. Barbour and S. Tavar\'e, \emph{The Poisson--Dirichlet distribution and the scale-invariant Poisson process}, Combinatorics, Probability and Computing 8 (1999), 407--416. \href{https://doi.org/10.1017/S0963548399003910}{doi:10.1017/S0963548399003910}.
+\bibitem{fgk} K. Ford, B. Green and D. Koukoulopoulos, \emph{Equal sums in random sets and the concentration of divisors}, Inventiones Mathematicae 232 (2023), 1027--1160. \href{https://doi.org/10.1007/s00222-022-01177-y}{doi:10.1007/s00222-022-01177-y}.
+\end{thebibliography}
+\end{document}

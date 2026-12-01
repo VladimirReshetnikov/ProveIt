@@ -1,0 +1,573 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue!50!black,linkcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Simultaneous generators on the rational unit circle},
+pdfsubject={An Artin-type classification for rational rotations}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}
+\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\li}{\operatorname{Li}}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\leg}[2]{\bigl(\frac{#1}{#2}\bigr)}
+\title{Simultaneous generators on the rational unit circle}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix finitely many rational points on \(x^2+y^2=1\). We determine the natural density of primes at which every point separately generates the full circle group. The density is positive precisely when every point has infinite order and no product of an odd number of entries is a square in the rational circle group. The primes that split in \(\Q(i)\) and those that remain inert contribute equally. More generally, every joint index event has the same density in any two opposite reduced residue classes. We give an explicit density and a finite obstruction test in every reduced arithmetic progression. The proof uses the AxiomMath totally real Dedekind-zeta theorem only for the maximal real subfields of one-point division fields of prime level. Gaussian factorization and Kummer theory account for the dependencies between points and between primes.
+\end{abstract}
+
+\section{The classification}
+Write \(T(\Q)=\{x+iy\in\Q(i):x^2+y^2=1\}\) with multiplication.
+For an odd prime \(p\), let \(T_p\) be the norm-one elements of
+\(\F_p[i]=\F_p[X]/(X^2+1)\). If \(p\equiv1\bmod4\), this algebra is
+\(\F_p\times\F_p\), and projection onto one coordinate identifies \(T_p\) with
+\(\F_p^\times\). If \(p\equiv3\bmod4\), the algebra is \(\F_{p^2}\),
+and \(T_p\) is the kernel of the norm to \(\F_p^\times\). Thus \(T_p\)
+is cyclic of order \(p-\eps_p\), where \(\eps_p=\leg{-1}{p}\).
+In particular \(4\mid p-\eps_p\) for every odd \(p\).
+
+Fix an indexed list \(\mathcal P=(P_1,\ldots,P_m)\), \(m\ge1\), in \(T(\Q)\).
+A good prime is odd and divides none of the denominators of the coordinates.
+Say that \(p\) is \emph{primitive for the list} if every \(P_i\bmod p\) has
+order \(p-\eps_p\). Densities throughout are relative to \emph{all}
+rational primes, even when a congruence condition is imposed.
+
+\paragraph{Analytic input.}
+We assume the result \(\mathsf{TR}\) that the nontrivial zeros of
+the Dedekind zeta function of every totally real number field have
+real part \(1/2\). This follows from the functional equation and the
+zero-free half-plane in the AxiomMath theorem for the pole-removed
+Dedekind zeta function \cite{ax}.
+The repository names an averaged Colmez formula and the odd and dyadic
+Brumer--Stark inputs as its three external declarations.
+We take the endpoint as given. All assertions below involving densities
+are made under \(\mathsf{TR}\). The algebraic statements are independent
+of that input.
+
+\begin{theorem}\label{thm:main}
+The following conditions are equivalent.
+\begin{enumerate}
+\item[(i)] Infinitely many good primes are primitive for \(\mathcal P\).
+\item[(ii)] Every \(P_i\) has infinite order, and
+\(\prod_{i\in I}P_i\notin T(\Q)^2\) for every odd-cardinality subset
+\(I\subseteq\{1,\ldots,m\}\).
+\item[(iii)] The primitive primes of each of the two signs
+\(\eps_p=\pm1\) have a positive natural density.
+\end{enumerate}
+The two densities in (iii) are equal. For every modulus \(d\) and every unit
+\(a\bmod d\), the primitive primes in the classes \(a\bmod d\) and
+\(-a\bmod d\) also have equal natural densities.
+\end{theorem}
+
+Necessity is elementary. A torsion point has order at most four. In a
+finite cyclic group of even order, every generator has a nontrivial image
+in the quotient by squares. An odd number of these images multiply to
+the nontrivial element. A rational square reduces to a square wherever
+its reduction is defined. These observations give (i)\(\Rightarrow\)(ii);
+the proof below gives the converse and a formula for the densities.
+
+For example, take \(A=(3+4i)/5\) and \(B=(5+12i)/13\).
+No good prime is primitive for \(A,B,AB\), since the product of the three is
+\((AB)^2\). For \(A,B,iAB\), the obstruction disappears. In
+Section~\ref{sec:examples} we compute the density for this triple and
+compare it with the prime counts.
+
+\paragraph{Relation to earlier results.}
+Chen \cite{chen} derived a one-point density under GRH for one-dimensional
+tori over \(\Q\). Roskam \cite{roskam} treats maximal orders in the full
+unit group of a reduced quadratic algebra. At inert primes the full
+unit group has order \(p^2-1\), while the circle has order \(p+1\).
+Palenstijn \cite[Ch.~6]{palen} studies the index of the reduction of
+a single finitely generated subgroup of a rank-one torus. Requiring
+each of several points to be a generator imposes separate conditions.
+J\"arviniemi and Perucca \cite{jp} study simultaneous index prescriptions
+in multiplicative groups of residue fields. In particular the prime
+ideals of \(\Q(i)\) induced by inert rational primes have degree two
+and density zero among its prime ideals. Such primes contribute half of
+our total density. Perissinotto and Perucca \cite{pp} compute degrees
+of division fields for products of one-dimensional tori. Matthews
+\cite{matt} and Moree--Stevenhagen \cite{ms} give multiple primitive-root criteria for
+rational numbers, including possible coupled quadratic and cubic
+obstructions. The related OpenAI manuscript \cite{oa} gives a dyadic
+lower bound for distinct positive prime bases.
+Here we compute the simultaneous density for arbitrary rational circle
+points, including torsion twists, dependencies and congruence restrictions.
+The comparison establishes the scope of the result without settling
+bibliographic priority.
+
+\section{The density formula}
+Put \(K=\Q(i)\). For every prime \(q\equiv1\bmod4\), fix once and for all a
+Gaussian prime \(\pi_q\) with \(q=\pi_q\bar\pi_q\), and write
+\(\alpha_q=\pi_q/\bar\pi_q\). Unique factorization in \(\Z[i]\) gives
+\[
+ T(\Q)=\langle i\rangle\times
+       \bigoplus_{q\equiv1\ (4)}\langle\alpha_q\rangle.
+\]
+Indeed the valuations of a norm-one element at a conjugate pair are
+opposites. A prime fixed by conjugation has valuation zero, including
+the prime above \(2\). After removing the split prime contributions, one
+has a Gaussian unit. This also proves uniqueness with the above choices.
+
+Let \(q_1,\ldots,q_r\) be the union of the finite supports of the points,
+and write \(\alpha_j=\alpha_{q_j}\). Then
+\[
+ P_i=i^{u_i}\prod_{j=1}^r\alpha_j^{a_{ij}},\qquad
+ u_i\in\Z/4,\quad A=(a_{ij})\in\Z^{m\times r}.
+\]
+Unless stated otherwise, every row \(a_i\) is nonzero, equivalently
+every \(P_i\) has infinite order. Write \(B\) for the matrix
+\([\,u\mid A\,]\) reduced modulo \(2\). For an odd prime \(\ell\), put
+\begin{equation}\label{eq:h}
+ h_\ell=\ell^{-r}\#\{w\in\F_\ell^r:a_i\cdot w\ne0
+                       \text{ for every }i\}.
+\end{equation}
+Inclusion-exclusion gives the computable expression
+\[
+ h_\ell=\sum_{I\subseteq\{1,\ldots,m\}}(-1)^{|I|}
+         \ell^{-\operatorname{rank}_{\F_\ell}(A_I)} ,
+\]
+where \(A_I\) consists of the rows indexed by \(I\). For all but finitely
+many \(\ell\), the rational ranks of these matrices give the same formula.
+
+\begin{theorem}\label{thm:density}
+For either specified value of \(\eps_p\) the density is
+\begin{equation}\label{eq:formula}
+ 2^{-r-2}\sum_{\substack{v\in\F_2^{r+1}\\Bv=\mathbf 1}}
+ \prod_{\ell\ {\rm odd\ prime}}\!
+ \bigl(1-\kappa_\ell(v)(1-h_\ell)\bigr),
+\end{equation}
+where \(v=(v_0,v_1,\ldots,v_r)\) and
+\[
+ \kappa_\ell(v)=
+ \begin{cases}
+  1/(\ell-1), & \ell\notin\{q_1,\ldots,q_r\},\\
+  2/(\ell-1), & \ell=q_j,\ v_j=0,\\
+  0,          & \ell=q_j,\ v_j=1.
+ \end{cases}
+\]
+Each displayed product is strictly positive. If \(Bv=\mathbf1\) has
+no solution, the sum is zero.
+\end{theorem}
+
+For the corresponding formula in a progression it suffices to take
+\(8\mid d\). Any reduced class modulo a general \(d\) is a disjoint union
+of reduced classes modulo \(\mathrm{lcm}(8,d)\), up to finitely many primes.
+Fix \(b\in(\Z/d\Z)^\times\), put \(\eps=(-1)^{(b-1)/2}\), and set
+\(J=\{j:q_j\nmid d\}\). In the following theorem the bit \(v_0\) is fixed
+by \((-1)^{v_0}=\leg{2}{b}\), with the usual supplementary law modulo 8.
+For \(j\notin J\), fix \(v_j\) by \((-1)^{v_j}=\leg{b}{q_j}\).
+Only the \(|J|\) other bits can vary. The notation \(\leg{2}{b}\)
+here means \(+1\) on \(1,7\bmod8\) and \(-1\) on \(3,5\bmod8\).
+
+\begin{theorem}[Prescribed progression]\label{thm:ap}
+The density of primitive primes \(p\equiv b\bmod d\) is
+\begin{equation}\label{eq:ap}
+ \frac{1}{\varphi(d)2^{|J|}}
+ \sum_{\substack{v\text{ as fixed above}\\Bv=\mathbf1}}
+ \prod_{\ell\ {\rm odd\ prime}}
+      \left(1-\kappa_{\ell,b,d}(v)(1-h_\ell)\right),
+\end{equation}
+where \(\kappa_{\ell,b,d}(v)=\boldsymbol1_{b\equiv\eps\bmod\ell}\)
+when \(\ell\mid d\), and \(\kappa_{\ell,b,d}(v)=\kappa_\ell(v)\)
+otherwise. This is positive precisely when the displayed binary system
+has a solution consistent with the fixed bits and
+\(h_\ell>0\) for every odd \(\ell\mid d\) with \(b\equiv\eps\bmod\ell\).
+These are finite tests. If one fails, there are at most finitely many
+primitive primes in the progression.
+\end{theorem}
+
+\section{The square obstruction and odd division fields}
+For every good \(p\) outside the finite support, define \(v(p)\) by
+\((-1)^{v_0}=\leg{2}{p}\) and
+\((-1)^{v_j}=\leg{q_j}{p}=\leg{p}{q_j}\). The last equality uses
+\(q_j\equiv1\bmod4\).
+\begin{lemma}\label{lem:parity}
+All \(P_i\) are nonsquares in \(T_p\) exactly when
+\(Bv(p)=\mathbf1\).
+\end{lemma}
+\begin{proof}
+Write \(N=p-\eps_p\). In \(T_p\), the quadratic character is \(z\mapsto
+z^{N/2}\). On \(i\) it takes the value \((-1)^{N/4}=\leg{2}{p}\),
+as one checks in the four residue classes modulo \(8\).
+For split \(p\), projection onto either factor gives
+\(\alpha_j=\pi_{q_j}^2/q_j\), of quadratic character \(\leg{q_j}{p}\).
+For inert \(p\), reduction gives \(\bar\pi_{q_j}=\pi_{q_j}^{p}\).
+Thus \(\alpha_j^{(p+1)/2}=\pi_{q_j}^{-(p^2-1)/2}
+=(\pi_{q_j}^{p+1})^{-(p-1)/2}=\leg{q_j}{p}\).
+Multiplying these signs proves the equivalence.
+\end{proof}
+Linear duality over \(\F_2\) shows that \(Bv=\mathbf1\) is inconsistent
+exactly when there is a vector \(y\in\F_2^m\) with
+\(y^\mathsf TB=0\) and \(y^\mathsf T\mathbf1=1\).
+In Gaussian coordinates, this says exactly that the odd subproduct
+selected by \(y\) is a square in \(T(\Q)\).
+
+\begin{lemma}\label{lem:radical}
+Let \(D/\Q\) be a finite cyclotomic field containing \(K\) and
+\(\mu_\ell\), for \(\ell\) odd prime. The Kummer extension
+\(D(\alpha_1^{1/\ell},\ldots,\alpha_r^{1/\ell})/D\)
+has group \(\F_\ell^r\) via independent phase changes of the chosen roots.
+For several distinct odd primes, the corresponding extensions over a
+common such \(D\) are linearly disjoint.
+\end{lemma}
+\begin{proof}
+Put \(K_\ell=K(\mu_\ell)\). Its degree over \(K\) is \(\ell-1\),
+since the cyclotomic fields of conductors \(4\) and \(\ell\) are
+linearly disjoint. Consider \(\beta=\prod\alpha_j^{n_j}\) with some
+\(n_j\not\equiv0\bmod\ell\). Its valuation at \((\pi_{q_j})\) is \(n_j\);
+the ramification indices in \(K_\ell/K\) divide \(\ell-1\).
+Thus \(\beta\) is not an \(\ell\)-th power in \(K_\ell\).
+If a root \(\gamma^\ell=\beta\) belonged to \(D\), the splitting
+field \(L=K_\ell(\gamma)\) over \(K\) would have abelian Galois group,
+as a subextension of a cyclotomic field. In fact \(L/K_\ell\) is cyclic
+of order \(\ell\), with generator \(\tau(\gamma)=\zeta_\ell\gamma\).
+Choose an automorphism of \(K_\ell/K\) moving \(\zeta_\ell\) to
+\(\zeta_\ell^c\), \(c\ne1\bmod\ell\), and extend it to \(\sigma\) on \(L\).
+Since \(\sigma\) fixes \(\beta\), we have
+\(\sigma\tau\sigma^{-1}=\tau^c\). This contradiction proves that the
+\(\alpha_j\) stay independent modulo \(\ell\)-th powers over \(D\).
+Kummer theory now gives the claimed group. For distinct \(\ell\)
+the extension degrees are powers of distinct primes, so repeated
+composition gives the product of the degrees.
+\end{proof}
+
+\begin{lemma}\label{lem:phases}
+Fix a finite set of odd test primes. Condition on any automorphism of a
+cyclotomic field \(D\) containing \(K\), their roots of unity, and any
+desired finite congruence data. Write \(\eps=1\) if it fixes \(i\) and
+\(-1\) otherwise. For a uniform lift to the compositum in
+Lemma~\ref{lem:radical}, the vectors \(w_\ell\) defined by
+\[
+ \sigma(\gamma_{\ell j})=
+   \zeta_\ell^{w_{\ell j}}\gamma_{\ell j}^{\,\eps},
+ \qquad \gamma_{\ell j}^{\,\ell}=\alpha_j ,
+\]
+are independent and uniform in \(\F_\ell^r\). If the cyclotomic action
+on \(\mu_\ell\) is the power \(\eps\bmod\ell\), all \(P_i\) avoid
+being \(\ell\)-th powers in \(T_p\) for a Frobenius lift at \(p\)
+exactly when \(a_i\cdot w_\ell\ne0\) for every \(i\).
+\end{lemma}
+\begin{proof}
+Every conjugate of \(\alpha_j\) is \(\alpha_j\) or \(\alpha_j^{-1}\)
+according to its action on \(K\), so the full compositum is Galois.
+Multiplication by elements of the product of the relative Galois groups
+translates the vectors freely in all coordinates. For a Frobenius
+automorphism and a good unramified \(p\ne\ell\), reduction realizes the
+\(p\)-th power action. Under a choice of embedding of the residue algebra
+into \(\overline{\F}_p\) (projection in the split case), \(z\in T_p\)
+is characterized by \(z^p=z^\eps\).
+Since \(\ell\) is odd, \(i^{u_i}\) has an \(\ell\)-th root in \(\langle
+i\rangle\). Using this root times \(\prod_j\gamma_{\ell j}^{a_{ij}}\)
+as an \(\ell\)-th root of \(P_i\), its Frobenius phase is
+\(a_i\cdot w_\ell\). Multiplying the root by \(\zeta_\ell^h\) changes
+the phase by \((p-\eps)h\). When \(p\equiv\eps\bmod\ell\), either
+every root lies in \(T_p\) or none does, according as the phase is zero
+or nonzero. The reduction of \(\mu_\ell\) is injective here. When
+\(p\not\equiv\eps\bmod\ell\), the group order is prime to \(\ell\), and
+this prime imposes no generator test.
+\end{proof}
+
+\section{Finite sieving and the infinite tail}
+For finitely many test primes, Chebotarev gives the density of the
+local conditions by counting automorphisms uniformly. The test in
+Lemma~\ref{lem:phases} is a condition on reductions, independent of the
+choice of the prime above \(p\); equivalently the joint condition is a
+union of conjugacy classes. One may take \(D\) of conductor the least
+common multiple of \(8,d,\prod q_j\), and the product of the odd test
+primes. In a reduced progression the remaining units modulo prime powers
+are uniform by the Chinese remainder theorem.
+
+For a fixed \(\eps\), the two possible bits \(v_0\) have equal mass,
+and the bits \(v_j\) are independent and fair. Each list of bits and this
+sign has mass \(2^{-r-2}\). Conditional on them, the chance that the
+cyclotomic residue at \(\ell\) equals \(\eps\) is \(1/(\ell-1)\) at
+\(\ell\notin\{q_j\}\). For \(\ell=q_j\), both \(1\) and \(-1\) are
+squares modulo \(q_j\). The prescribed residue lies in a square or a
+nonsquare coset of size \((q_j-1)/2\), giving respectively \(2/(q_j-1)\)
+or zero. If the progression fixes this residue, it is known exactly.
+Given the residues, Lemma~\ref{lem:phases} supplies the extra factor
+\(h_\ell\) each time the residue equals \(\eps\). This proves
+\eqref{eq:formula} and \eqref{eq:ap} with the products restricted to
+any finite set of odd test primes.
+
+The passage to infinitely many tests needs control of the primes they
+remove. We give the details to locate the required zeta functions.
+For a fixed point \(P\) of infinite order let \(B_\ell(P)\) denote the
+good primes at which \(\ell\) divides the index of \(\langle P\bmod p\rangle\)
+in \(T_p\). No such prime equals \(\ell\), since \(p\nmid p-\eps_p\).
+\begin{lemma}\label{lem:tail}
+Under \(\mathsf{TR}\),
+\[
+ \lim_{Y\to\infty}\limsup_{x\to\infty}
+ \frac{\#\{p\le x:p\in B_\ell(P)\text{ for some prime }\ell>Y\}}
+      {\pi(x)}=0 .
+\]
+\end{lemma}
+\begin{proof}
+For every sufficiently large prime \(\ell\), write
+\(E_\ell=K(\zeta_\ell,P^{1/\ell})\). It is Galois over \(\Q\) since
+conjugation sends \(P\) to \(P^{-1}\). For all large \(\ell\), some
+nonzero Gaussian valuation of \(P\) is prime to \(\ell\) and stays so
+over \(K(\zeta_\ell)\). Therefore
+\([E_\ell:\Q]=2\ell(\ell-1)\). Complex conjugation \(c\)
+is central in its Galois group. Indeed every conjugate of each of
+\(i,\zeta_\ell,P^{1/\ell}\) lies on the complex unit circle, on which
+conjugation is inversion. It follows that
+\(F_\ell=E_\ell^{\langle c\rangle}\) is Galois and totally real of
+degree \(n_\ell=\ell(\ell-1)\).
+
+For \(p\) away from \(2,\ell\) and the support of \(P\), the condition
+\(p\in B_\ell(P)\) is complete splitting in \(F_\ell\).
+Indeed \(\ell\mid p-\eps_p\) is necessary. The congruence ensures
+that the \(\ell\)-th roots of unity transform by the power \(\eps_p\).
+The one-point phase argument of Lemma~\ref{lem:phases} says that the
+phase on \(P^{1/\ell}\) must vanish too. The automorphism on the
+three generators \(i,\zeta_\ell,P^{1/\ell}\) is then either the
+identity or complex conjugation, and both actions satisfy the test.
+
+Only primes dividing \(2\ell\) or the support of \(P\) ramify in
+\(E_\ell\): outside these primes \(P\) is a unit and \(X^\ell-P\)
+has unit discriminant over \(K(\zeta_\ell)\).
+The real subfield satisfies
+\(\log|\Delta_{F_\ell}|/n_\ell\ll_P\log(2\ell)\).
+Indeed the local different exponent at a rational prime \(s\) is at
+most \(e_s-1+e_s v_s(e_s)\), for ramification index \(e_s\). Since
+\(F_\ell/\Q\) is Galois, \(e_s\mid n_\ell\). Summing yields
+\(\log|\Delta_{F_\ell}|/n_\ell\le\sum_{s\ {\rm ram}}\log s+\log n_\ell\).
+
+The prime ideal theorem under the Dedekind Riemann hypothesis
+\cite[Cor.~1.2]{gm} gives, uniformly for totally real \(F\) of degree \(n\),
+\[
+ \psi_F(x)\le x+O\!\left(\sqrt{x}\bigl(\log(2x)\log|\Delta_F|
+                              +n\log^2(2x)\bigr)\right).
+\]
+Partial summation for the sum over prime ideals, bounded first by
+\(\psi_F\), gives
+\(\pi_F(x)\le \li(x)+O(\sqrt{x}(\log|\Delta_F|+n\log(2x))\log(2x))\)
+for \(x\ge3\), with an absolute constant. Each unramified completely
+split prime supplies \(n\) prime ideals of its own norm. In particular
+for \(\ell\le x\)
+\[
+ \#\{p\le x:p\in B_\ell(P)\}
+ \le \li(x)/(\ell(\ell-1))+O_P(\sqrt{x}\log^2(2x)).
+\]
+Fixed bad primes may be excluded throughout. Put
+\(z=\sqrt{x}/\log^5 x,\ Z=\sqrt{x}\log^5 x\).
+For \(Y<\ell\le z\), summation gives
+\(O_P(\li(x)/Y+x/\log^3 x)\) when \(Y\) exceeds a fixed threshold.
+
+For \(z<\ell\le Z\), every contributing prime has
+\(p\equiv1\) or \(-1\bmod\ell\). Brun--Titchmarsh
+\cite{mv} gives \(O(x/((\ell-1)\log x))\) for the two classes
+combined, since \(\log(x/\ell)\gg\log x\). Partial summation using
+\(\pi(y)\ll y/\log y\) gives
+\[
+ \sum_{z<\ell\le Z\atop \ell\ {\rm prime}}\!\ell^{-1}
+ \ll (\log Z)^{-1}+\log(\log Z/\log z)
+ \ll \log\log x/\log x .
+\]
+Thus this middle range contributes \(o(\pi(x))\).
+
+Finally \(\ell>Z\) forces the order of \(P\bmod p\) to be at most
+\(U=\lfloor(x+1)/Z\rfloor\). Write \(P=C/D\) for coprime nonzero
+\(C,D\in\Z[i]\). Then \(p\) divides the nonzero rational integer
+\(\prod_{1\le k\le U}|N_{K/\Q}(C^k-D^k)|\). No factor vanishes
+because \(P\) has infinite order. The logarithm is \(O_P(U^2+1)\)
+by the triangle inequality. The number of distinct prime factors is
+\(O_P(x/\log^{10}x)=o(\pi(x))\). The three bounds prove the lemma.
+\end{proof}
+
+Apply Lemma~\ref{lem:tail} to each of the finitely many \(P_i\).
+The union bound controls the loss from the omitted tests inside any
+fixed progression as well. For all sufficiently large \(\ell\), each
+row of \(A\) is nonzero modulo \(\ell\), so \(1-h_\ell\le m/\ell\).
+The generic factors of the Euler product have summable deficits.
+Every factor in \eqref{eq:formula} is positive, since \(q_j\ge5\) and
+\(\ell\ge3\). For a fixed progression, only its finitely many forced
+residues can cause a zero factor. A failing finite test excludes every
+prime outside the finitely many ramified or bad primes for that test.
+This proves Theorems~\ref{thm:density} and \ref{thm:ap}.
+The square criterion and the positivity of each term give the three
+equivalences of Theorem~\ref{thm:main}. On replacing \(b\) by \(-b\),
+\(\eps\) changes sign, \(\leg{2}{b}\) is unchanged, and the
+Legendre symbols at the \(q_j\) are unchanged. The condition
+\(b\equiv\eps\bmod\ell\) is also invariant. Thus \eqref{eq:ap} has
+the claimed symmetry for every modulus.
+
+\section{The full joint distribution of the indices}\label{sec:joint}
+For every good prime put
+\[
+ I_i(p)=[T_p:\langle P_i\bmod p\rangle],\qquad
+ \boldsymbol I(p)=(I_1(p),\ldots,I_m(p)).
+\]
+The symmetry between opposite progressions holds for every event
+defined by these indices, including comparisons of orders and of
+subgroups. The infinite-order condition on every point matters here.
+
+\begin{theorem}\label{thm:joint}
+Suppose each \(P_i\) has infinite order. For every subset
+\(S\subseteq\Z_{>0}^m\), every modulus \(d\), and every unit \(b\bmod d\),
+the primes with \(\boldsymbol I(p)\in S\) and \(p\equiv b\bmod d\)
+have a natural density equal to the density for \(-b\bmod d\).
+In particular the entire joint index distribution conditional on splitting
+in \(\Q(i)\) agrees with that conditional on inertia.
+\end{theorem}
+
+\begin{proof}
+For a fixed \(h\ge1\), all \(h\)-division points of \(P_i\)
+have coordinates in a totally real Galois field \(D_{i,h}/\Q\).
+To see this, for every complex root \(\beta^h=P_i\) write the
+coordinates
+\[
+ ((\beta+\beta^{-1})/2,\;(\beta-\beta^{-1})/(2i)).
+\]
+These are real, and the finite set of pairs is permuted by the absolute
+Galois group because it is the full fiber of the multiplication-by-\(h\)
+map over the rational point \(P_i\). Hence the coordinate field is
+Galois and totally real. Outside finitely many primes (including those
+dividing \(h\)), the pairs reduce distinctly, and their field splits
+completely at \(p\) exactly when all pairs belong to \(T_p\).
+In the cyclic group of order \(N=p-\eps_p\), write the reduction as
+\(g^e\) for a generator \(g\). The equation \(X^h=g^e\) has \(h\)
+distinct solutions if and only if \(h\mid N\) and \(h\mid e\),
+equivalently \(h\mid I_i(p)=\gcd(N,e)\). Thus every finite Boolean
+combination of divisibility conditions is a Frobenius condition in a
+totally real Galois field \(D\). Apply Chebotarev in \(D(\zeta_d)\).
+Multiplication by complex conjugation fixes the restriction of an
+automorphism to \(D\) and sends its cyclotomic residue \(b\) to \(-b\).
+The finite-event densities in opposite classes therefore agree.
+
+It remains to control arbitrarily large indices. Write
+\(\overline\delta\) for upper prime density and fix \(\eta>0\).
+Lemma~\ref{lem:tail} yields \(Y\) such that the upper density of primes
+at which any index has a prime divisor greater than \(Y\) is below
+\(\eta\). Choose an integer \(k\) so large that
+\(\sum_{q\le Y,\ q\text{ prime}}2/\varphi(q^k)<\eta\).
+If \(q^k\mid I_i(p)\), then \(p\equiv\pm1\bmod q^k\); Dirichlet's
+prime number theorem in progressions bounds the upper density of the
+union of these events by the indicated sum, for all \(i\) at once.
+Off the two exceptional sets,
+\(\max_i I_i(p)\le\prod_{q\le Y,\ q\text{ prime}}q^{k-1}\).
+Consequently
+\[
+ \lim_{U\to\infty}\overline\delta\{p:\max_i I_i(p)>U\}=0.
+\]
+Let \(L=\mathrm{lcm}(1,\ldots,U)\) and replace each index by
+\(\gcd(I_i(p),L)\). Membership of the resulting vector in \(S\) is
+a finite Boolean combination of divisibility conditions. It gives the
+same answer as the original test whenever all \(I_i(p)\le U\).
+Upper and lower densities of the desired set are therefore squeezed to
+a common value, and equality of opposite-class densities passes to this
+limit.
+\end{proof}
+
+For example \(\ord(P_i\bmod p)\mid\ord(P_j\bmod p)\) means
+\(I_j(p)\mid I_i(p)\). Theorem~\ref{thm:joint} applies to any
+collection of such comparisons, including exact equality of orders.
+
+
+\section{Examples and numerical checks}\label{sec:examples}
+For \(r\) distinct Gaussian generators \(\alpha_1,\ldots,\alpha_r\),
+all the bits \(v_j\), \(j\ge1\), must equal \(1\), while \(v_0\) is free.
+Here \(h_\ell=(1-1/\ell)^r\). The density per sign is
+\[
+  2^{-r-1}\!
+  \prod_{\ell\ {\rm odd},\ \ell\notin\{q_1,\ldots,q_r\}}
+  \left(1-\frac{1-(1-1/\ell)^r}{\ell-1}\right),
+\]
+with \(\ell\) running over primes. For \(r=1\) this is
+\(\tfrac12\mathcal A/(1-1/(q_1(q_1-1)))\), where
+\(\mathcal A=\prod_\ell(1-1/(\ell(\ell-1)))\) is Artin's constant.
+
+For \(A,B\) in the introduction use \(\pi_5=2+i,\pi_{13}=3+2i\).
+The list \(A,B,iAB\) forces \(v_5=v_{13}=v_0=1\), using subscripts
+\(5,13\) here to denote the prime labels of the two bits. Its odd local
+test requires \(x,y,x+y\ne0\); the number of pairs is
+\((\ell-1)(\ell-2)\). Its density for each sign is therefore
+\[
+ \frac1{16}\prod_{\ell\ne 2,5,13}
+ \left(1-\frac{1-(1-1/\ell)(1-2/\ell)}{\ell-1}\right).
+\]
+For a progression where an odd obstruction actually occurs, take the
+single point \(A^3\). Its odd subproduct is a nonsquare in \(T(\Q)\)
+and it has infinite order, so Theorem~\ref{thm:main} gives a positive
+density. In the class \(p\equiv1\bmod24\), however, the group order
+is divisible by \(3\) and \(A^3\) is always a cube. The obstruction is
+exactly \(h_3=0\) in Theorem~\ref{thm:ap}.
+
+Table~\ref{tab:counts} uses all \(78{,}498\) primes up to \(10^6\) as
+the denominator. The group-order test uses exact modular arithmetic.
+The excluded bad primes \(2,5,13\) contribute to neither sign count.
+The accompanying Python script reproduces both the counts and the
+Euler products. For a product cutoff \(L\ge13\), the omitted factors
+change the partial products for the pair and triple in relative terms
+by at most \(2/L\) and \(3/L\), respectively (relative to the partial
+product). This follows by summing the bounds \(m/(\ell(\ell-1))\)
+over all integers greater than \(L\). It controls truncation independently
+of the finite sample's agreement with the density.
+
+\begin{table}[ht]
+\centering
+\caption{Primitive primes up to \(10^6\) and predicted density per sign.}
+\label{tab:counts}
+\begin{tabular}{lrrc}
+\toprule
+List & Split count & Inert count & Density per sign, approx.\\
+\midrule
+\(A,B\) & 6,456 & 6,378 & 0.081972\\
+\(A,B,iAB\) & 2,624 & 2,575 & 0.033100\\
+\(A,B,AB\) & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Further questions.}
+For a general imaginary quadratic field the ideal class group enters
+the choice of a basis for norm-one points. Which fields admit a
+comparably short intrinsic positivity criterion? Theorem~\ref{thm:joint} supplies densities for prescribed tuples of indices. What explicit local factors and finite vanishing conditions at prime powers compute those densities in Gaussian coordinates?
+
+\begin{thebibliography}{99}\small
+\bibitem{ax} AxiomMath, \emph{The extended Riemann hypothesis for totally
+real fields}, commit \texttt{c578e9b}, namespace \texttt{LiteratureERH},
+declaration \texttt{totallyReal\_poleRemovedZeta}.
+\href{https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean}{Pinned Lean source, main.lean}.
+\bibitem{chen} Y.-M. J. Chen, On primitive roots of one-dimensional tori,
+\emph{J. Number Theory} \textbf{93} (2002), 23--33.
+\url{https://doi.org/10.1006/jnth.2001.2706}
+\bibitem{gm} L. Greni\'e and G. Molteni, Explicit versions of the prime
+ideal theorem for Dedekind zeta functions under GRH, \emph{Math. Comp.}
+\textbf{85} (2016), 889--906. \url{https://arxiv.org/abs/1312.4463}
+\bibitem{jp} O. J\"arviniemi and A. Perucca, Unified treatment of
+Artin-type problems, \emph{Res. Number Theory} \textbf{9} (2023), article 10.
+\url{https://doi.org/10.1007/s40993-022-00418-6}
+\bibitem{matt} K. Matthews, A generalisation of Artin's conjecture for
+primitive roots, \emph{Acta Arith.} \textbf{29} (1976), 113--146.
+\url{https://doi.org/10.4064/aa-29-2-113-146}
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, The large sieve,
+\emph{Mathematika} \textbf{20} (1973), 119--134.
+\url{https://doi.org/10.1112/S0025579300004708}
+\bibitem{ms} P. Moree and P. Stevenhagen, Computing higher rank primitive
+root densities, \emph{Acta Arith.} \textbf{163} (2014), 15--32,
+especially Theorems 5.6 and 6.2 and their account of Matthews's theorem.
+\url{https://doi.org/10.4064/aa163-1-2}
+\bibitem{oa} OpenAI, \emph{Simultaneous primitive roots: a conditional
+lower bound for prime bases}, manuscript 029S (2026).
+\href{https://github.com/openai/math/tree/main/preprints/Simultaneous-primitive-roots-a-conditional-lower-bound-for-prime-bases-October-4-2026}{OpenAI mathematical manuscripts, family 029}.
+\bibitem{palen} W. J. Palenstijn, \emph{Radicals in Arithmetic},
+Ph.D. thesis, Universiteit Leiden (2014), Chapter 6.
+\url{https://ir.cwi.nl/pub/22637/22637B.pdf}
+\bibitem{pp} F. Perissinotto and A. Perucca, Kummer theory for products of
+one-dimensional tori, \emph{Publ. Math. Besan\c con Alg\`ebre Th\'eorie
+Nombres} (2023), 109--119. \url{https://doi.org/10.5802/pmb.51}
+\bibitem{roskam} H. Roskam, Artin's primitive root conjecture for quadratic
+fields, \emph{J. Th\'eor. Nombres Bordeaux} \textbf{14} (2002), 287--324.
+\url{https://www.numdam.org/item/JTNB_2002__14_1_287_0/}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,47 @@
+# Independent audit: weighted Schur–Horn minimax extension
+
+Verdict: the stated extension is valid, assuming the accepted multi-input EPNI for product inputs and the intended portwise passive action U tensor I_k.
+
+## General monotone payoff
+
+Let n_j=g^{-1}(S(rho_j)/k), B(U)_{ij}=|U_ij|^2, and a(U)_i=k g((B(U)n)_i). EPNI gives the coordinatewise bound s(U,rho)>=a(U). The same product of k-mode isotropic thermal states sigma=product_j tau_{n_j}^{tensor k} has s(U,sigma)=a(U) simultaneously for every U.
+
+For any continuous coordinatewise nondecreasing real-valued Phi and any U,
+
+F(U,rho)=Phi(s(U,rho)) >= Phi(a(U))=F(U,sigma).
+
+Let U_star maximize Phi(a(U)). Then
+
+F(U,sigma)<=F(U_star,sigma)<=F(U_star,rho)
+
+for every U and rho. This is an actual saddle inequality, stronger than a mere equality of minimax values. It proves both orders of optimization directly; no compactness of the state set and no general minimax theorem are needed.
+
+If an arbitrary input state need not have finite energy, use sup_U, and ensure Phi is defined on possible infinite entropy coordinates. The clean version restricts admissible inputs to finite energy. For each fixed input, the compact passive-unitary orbit has a uniform total energy bound and output entropies are continuous, giving actual maxima. Under fixed finite E_j all of this is immediate from standard energy-constrained entropy continuity.
+
+## Schur–Horn
+
+For a unitary U, B(U) is bistochastic, so y=B(U)n is majorized by n. Conversely every y majorized by n is the diagonal of O diag(n) O^T for some real orthogonal O. Thus even real passive mixing attains the entire majorization polytope, not merely the orthostochastic image of a fixed point in some smaller set.
+
+The constructive induction is correct with the following details:
+
+1. Sort lambda and y decreasingly. At the end restore the original y labels by a row permutation. Restore input eigenvalue labels by a column permutation if needed.
+2. If y_1=lambda_1, peel this coordinate.
+3. Otherwise choose r such that lambda_r>y_1>=lambda_{r+1}. This strict first inequality ensures a nonzero denominator. Such r exists unless all coordinates are equal, already handled by peeling.
+4. Put t=(y_1-lambda_{r+1})/(lambda_r-lambda_{r+1}), v=sqrt(t)e_r+sqrt(1-t)e_{r+1}, and w=-sqrt(1-t)e_r+sqrt(t)e_{r+1}.
+5. In the basis v, e_1,...,e_{r-1}, w, e_{r+2},...,e_m the lower-right compression has eigenvalues mu=(lambda_1,...,lambda_{r-1},lambda_r+lambda_{r+1}-y_1,lambda_{r+2},...,lambda_m), already sorted. Off-diagonal entries coupling v to the lower block do not affect its compression or any quadratic form restricted to v-perp.
+6. For q<r, sum_{i=2}^{q+1} y_i<=q y_1<=sum_{i=1}^q lambda_i=sum_{i=1}^q mu_i.
+7. For q>=r, majorization at q+1 gives sum_{i=2}^{q+1}y_i<=sum_{i=1}^{q+1}lambda_i-y_1=sum_{i=1}^q mu_i. Total sums agree. Recurse.
+
+An arbitrary weak bracket lambda_r>=y_1>=lambda_{r+1} can choose a flat pair and cause division by zero, so the strict-bracket selection should be used in code and proof.
+
+## Positive weights
+
+g is strictly concave on [0,infinity), including intervals with a zero endpoint. Therefore sum_i w_i g(y_i) is strictly concave when every w_i>0. The compact convex majorization polytope has one and only one optimizing output-occupation vector y_star. There may be many implementing orthogonal matrices and many minimizing quantum inputs; uniqueness should only be claimed for y_star.
+
+Because the objective is not generally permutation invariant, row-order restoration after the sorted Schur–Horn induction is essential. Maximizing a concave objective over this convex polytope is a standard convex optimization problem after negating the objective.
+
+## Fixed energy extension
+
+If E_j>=k n_j, choose a fixed displacement alpha_j in C^k with norm squared E_j-k n_j and set sigma_j=D(alpha_j)tau_{n_j}^{tensor k}D(alpha_j)^*. This has entropy k g(n_j), energy E_j, and is independent of U. A passive network transforms displacements linearly and its output covariance has isotropic thermal mean (B(U)n)_i. Consequently all output entropies remain k g((B(U)n)_i), so the same saddle proof works with exact energy constraints.
+
+This extension assumes no extra zero-first-moment condition. If such a condition were imposed, the displaced thermal construction would not be admissible.

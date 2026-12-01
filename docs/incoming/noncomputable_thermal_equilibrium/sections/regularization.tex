@@ -1,0 +1,189 @@
+\section{Occupation resources and a sharp regularization boundary}\label{sec:occupation}
+
+The distinction between $H$-energy and oscillator occupation is essential.
+For standard independent oscillators their energies grow with $T$.
+Here rare exceptional states can have $H$-energy $e+1$ at occupation
+larger than any computable function of $e$.
+
+\begin{lemma}[No eventual computable witness bound]\label{lem:nobound}
+If $S$ is noncomputable, no total computable function $f(e)$ eventually
+bounds $T(\mathbf n_e)$ for all $e\in S$.
+\end{lemma}
+\begin{proof}
+If it did, hard-code the finitely many exceptional membership answers.
+For every remaining input $e$, enumerate the finite occupation ball
+$T\le f(e)$ and check for a point with selector one, index $e$, and
+$D=0$. By the alleged bound this decides membership in $S$, a contradiction.
+\end{proof}
+
+\begin{theorem}[All positive occupation moments diverge]\label{thm:moments}
+If $S$ is noncomputable, equation~\eqref{eq:occupation-main} holds for
+all real $\alpha>0$ and $\beta>0$.
+\end{theorem}
+\begin{proof}
+Choose a positive integer $c$ with $c\alpha\log2>\beta$.
+By Lemma~\ref{lem:nobound}, infinitely many $e\in S$ satisfy
+$T(\mathbf n_e)>2^{c(e+1)}$. At such exceptional states,
+\[
+ T(\mathbf n_e)^\alpha e^{-\beta h(\mathbf n_e)}
+ >e^{(c\alpha\log2-\beta)(e+1)}.
+\]
+These positive terms do not tend to zero. Their sum is infinite, and
+division by the finite partition function preserves divergence.
+\end{proof}
+
+\begin{proposition}[Effective confinement is a sufficient condition]\label{prop:momentcriterion}
+Let a diagonal nonnegative Hamiltonian have computable basis energies
+and finite Gibbs trace at a computable $\beta>0$. If, for some positive
+computable $\alpha$,
+\[
+ \sum_{\mathbf n}(1+T(\mathbf n))^\alpha
+                  e^{-\beta h(\mathbf n)}<\infty,
+\]
+then its partition function is a computable real. This is a statement
+about the fixed system, without a uniform promise algorithm for finding
+the moment bound.
+\end{proposition}
+\begin{proof}
+Some integer $M$ bounds the finite moment. Hard-code that integer. The
+trace outside $T\le L$ is at most $M/(1+L)^\alpha$. This provides an
+effective tail bound for a sum of computable terms. The use of a
+hard-coded finite bound is legitimate in proving existence of an
+algorithm, though it need not yield a uniform algorithm from arbitrary
+Hamiltonian coefficients.
+\end{proof}
+
+The same reasoning applies to any computable, nondecreasing, unbounded
+coercive function of $T$. In our noncomputable example, every such
+expectation at a positive computable temperature must diverge. Finite
+Gibbs trace and finite moments of $H$ do not imply finite occupation cost.
+
+\begin{theorem}[Harmonic regularization]\label{thm:regularization}
+For the complete instance define $H_\epsilon=H+\epsilon T$.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item For every positive computable $\epsilon$ and $\beta$, the partition
+function $Z_{\epsilon}(\beta)$, the Gibbs state in trace norm, and the
+selector probability $p_{0,\epsilon}(\beta)$ are computable, uniformly
+in these parameters. The vacuum remains the unique ground state and the
+gap is at least one.
+\item As $\epsilon\downarrow0$, $Z_{\epsilon}(\beta)\uparrow Z_H(\beta)$,
+and the normalized Gibbs states converge in trace norm to $\rho_\beta$.
+For fixed positive computable $\beta$, there is no computable convergence
+modulus along $\epsilon_n=2^{-n}$ for the partition function, the selector
+probability, or the Gibbs state in trace norm.
+\item For every real $\beta>0$ and $\alpha>0$,
+\begin{equation}\label{eq:noholder}
+ \limsup_{\epsilon\downarrow0}
+ \frac{Z_H(\beta)-Z_\epsilon(\beta)}{\epsilon^\alpha}=\infty.
+\end{equation}
+Also
+\[
+ \lim_{\epsilon\downarrow0}
+       \bigl(-\partial_\epsilon Z_\epsilon(\beta)\bigr)=\infty.
+\]
+\item $H_\epsilon$ is bounded below if and only if $\epsilon\ge0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For $\epsilon>0$,
+\[
+ e^{-\beta(h(\mathbf n)+\epsilon T(\mathbf n))}
+ \le e^{-\beta\epsilon T(\mathbf n)}.
+\]
+The latter weights have a computable radial tail and total sum
+$(1-e^{-\beta\epsilon})^{-R}$. Finite sums therefore compute the trace
+and the restricted selector trace. The vacuum contributes one to the
+denominator, so normalization and its error bound are effective. The
+same tail supplies trace-norm approximation to the full Gibbs state.
+All nonvacuum energies remain at least one.
+
+Monotone convergence gives convergence of the traces. In fact
+\[
+ \|e^{-\beta H}-e^{-\beta H_\epsilon}\|_1
+ =Z_H(\beta)-Z_\epsilon(\beta)\longrightarrow0,
+\]
+which gives trace-norm convergence after normalization. A computable
+modulus for any of the stated computable approximating sequences would
+compute its noncomputable limit, by Theorem~\ref{thm:degree}.
+
+For the stronger assertion~\eqref{eq:noholder}, set
+$\epsilon_e=1/T(\mathbf n_e)$ at exceptional states. Their single
+contributions to the trace difference give
+\[
+ \frac{Z_H(\beta)-Z_{\epsilon_e}(\beta)}{\epsilon_e^\alpha}
+ \ge (1-e^{-\beta})e^{-\beta(e+1)}T(\mathbf n_e)^\alpha.
+\]
+Choose an integer $c$ with $c\alpha\log2>\beta$ and use the infinitely
+many witnesses with $T(\mathbf n_e)>2^{c(e+1)}$. The right side tends
+to infinity along this subsequence and $\epsilon_e\to0$. This proof
+does not require computability of $\beta$.
+
+Differentiation for $\epsilon>0$ is justified by the exponential
+occupation cutoff. Monotone convergence and Theorem~\ref{thm:moments} give
+\[
+ -\partial_\epsilon Z_\epsilon(\beta)
+ =\beta\sum_{\mathbf n}T(\mathbf n)
+          e^{-\beta(h(\mathbf n)+\epsilon T(\mathbf n))}
+ \longrightarrow\infty.
+\]
+For $\epsilon\ge0$ positivity is immediate. For $\epsilon=-\delta<0$,
+Lemma~\ref{lem:nobound} gives infinitely many exceptional states with
+$T(\mathbf n_e)>(e+1)^2$. Their energies satisfy
+\[
+ h(\mathbf n_e)-\delta T(\mathbf n_e)
+ <e+1-\delta(e+1)^2\longrightarrow-\infty.
+\]
+Thus negative harmonic confinement makes the operator unbounded below.
+\end{proof}
+
+The small parameter here is the \emph{coefficient} of the unbounded
+operator $T$. This is not a small bounded-operator perturbation theorem.
+It identifies the exact boundary at which effective occupation
+confinement becomes available.
+
+\section{One architecture realizes every computably enumerable degree}\label{sec:universal}
+
+Let $(W_a)_{a\in\N}$ be a standard effective enumeration of all
+computably enumerable subsets of $\N$, and put
+\[
+ S_a=\{0\}\cup\{e+1:e\in W_a\}.
+\]
+The relation $\{(a,e):e\in S_a\}$ is computably enumerable, and
+$S_a\eqT W_a$.
+
+\begin{theorem}[Common-architecture realization]\label{thm:universal}
+There is a fixed finite number $R$ and a computable family of integer
+polynomials $(h_a)_{a\in\N}$, all of number-operator degree at most five,
+with a common positive four-mode architecture, such that:
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item Every $H_a=h_a(N)$ has the known vacuum as its unique ground state,
+gap exactly one, compact resolvent, and the uniform bounds
+\eqref{eq:count-main} and~\eqref{eq:heat-main} with this same $R$.
+\item For every positive computable $\beta$,
+\[
+ Z_{H_a}(\beta)\eqT\Tr(\Pi_0\rho_{a,\beta})\eqT W_a.
+\]
+Thus every computably enumerable Turing degree occurs.
+\item The dependence of every polynomial coefficient on $a$ has degree
+at most two. All parameter dependence can be confined to one squared
+input-wire constraint before multiplication by $1+T$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Apply Assumption~\ref{ass:sf} once to the two-parameter relation above,
+obtaining a fixed $P(a,e,\mathbf w)$. In its circuit replace the input
+$a$ by a new wire $r$ and add $r-a=0$. All other gate equations and
+all variables are fixed. After introducing the selector, this one
+equation becomes $r-ab=0$. Insert it with the other squared gates into
+\eqref{eq:D} and use~\eqref{eq:H}. The complete active witness is unique
+for $e\in S_a$ and absent otherwise. The previous proofs are uniform in
+$a$. The only varying term is $(r-ab)^2$, so coefficient dependence on
+$a$ is at most quadratic. Since $0\in S_a$ for every $a$, each gap is
+exactly one. Finally apply Theorem~\ref{thm:degree}.
+\end{proof}
+
+When $W_a$ is computable, the corresponding thermal values are computable.
+This does not assert a uniform procedure that recognizes all such indices
+or obtains their decision algorithms. The degree identity concerns each
+section, with uniform oracle reductions.
+

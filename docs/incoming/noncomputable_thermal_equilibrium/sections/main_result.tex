@@ -1,0 +1,148 @@
+\section{The result and its significance}\label{sec:main}
+The main conclusion concerns a \emph{single fixed system}, rather than an
+algorithm faced with an arbitrary family of Hamiltonians. Its ground state
+and gap are known exactly. The obstruction appears in arbitrarily precise
+prediction of an equilibrium measurement at a fixed positive temperature.
+
+Here $\N=\{0,1,2,\ldots\}$ and $\hbar=k_{\rm B}=1$.
+An $R$-mode bosonic Fock space is
+\[
+ \HH_R=\ell^2(\N^R)=\bigotimes_{j=1}^R\ell^2(\N).
+\]
+Its distinguished product basis is $\{\ket{\mathbf n}:\mathbf n\in\N^R\}$.
+The number operators satisfy $N_j\ket{\mathbf n}=n_j\ket{\mathbf n}$,
+and $T=\sum_jN_j$ denotes total occupation. A real number is computable if
+an algorithm produces rational approximations with any requested error
+$2^{-k}$. A real has the Turing degree of the halting problem, denoted
+$\mathbf0'$, if access to its arbitrarily accurate approximations is
+equivalent to an oracle deciding whether arbitrary programs halt.
+
+\begin{theorem}[Fixed-system thermal noncomputability]\label{thm:main}
+Assume the single-fold representation theorem stated in
+Section~\ref{sec:input}. There exist a finite integer $R$ and one fixed
+$h\in\Z[X_1,\ldots,X_R]$, of degree at most five, such that
+$H=h(N_1,\ldots,N_R)$ has all of the following properties.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item $H$ is nonnegative and self-adjoint. Its unique ground state is
+the vacuum $\vac$, its ground energy is zero, and its spectral gap is exactly one.
+\item $H$ is a finite sum of positive, strongly commuting terms, each acting
+on at most four modes. Every term vanishes on the vacuum, so the system
+is frustration free. Every occupation-basis vector is an eigenvector.
+\item $H$ has compact resolvent. Writing $M=\lfloor E\rfloor$, its
+eigenvalue count, with multiplicity, satisfies
+\begin{equation}\label{eq:count-main}
+ \mathcal N_H(E)\le
+ 1+M+\ind_{M\ge1}\binom{M-1+R}{R}\qquad(E\ge0).
+\end{equation}
+\item For every $\beta>0$, the Gibbs operator is trace class. With
+$q=e^{-\beta}$,
+\begin{equation}\label{eq:heat-main}
+ 1\le Z_H(\beta):=\Tr e^{-\beta H}
+ \le \frac1{1-q}+\frac{q}{(1-q)^R}.
+\end{equation}
+\item For every positive computable $\beta$,
+\[
+ Z_H(\beta)\eqT\mathbf0'.
+\]
+For the same system, one fixed single-mode projection $\Pi_0$ satisfies
+\[
+ \Tr(\Pi_0\rho_\beta)\eqT\mathbf0',\qquad
+ \rho_\beta=Z_H(\beta)^{-1}e^{-\beta H}.
+\]
+\item The maps $e^{-itH}$ and $e^{-\beta H}$ are uniformly computable
+in the strong sense on computable vectors, for computable $t$ and positive
+computable $\beta$. Moreover $e^{-2\pi iH}=I$ exactly.
+\item Every Gibbs state is fully separable. All its Hamiltonian-energy
+moments are finite, whereas
+\begin{equation}\label{eq:occupation-main}
+ \Tr(T^\alpha\rho_\beta)=\infty
+ \qquad\text{for every }\alpha>0,\ \beta>0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The degree in this statement is the degree in the commuting number
+operators. Since $N_j=a_j^\dagger a_j$, the degree in creation and
+annihilation operators is at most ten. The same upper bound holds in
+canonical position and momentum operators. Four-mode support refers to
+the decomposition into positive terms, without a geometric nearest-neighbor
+requirement.
+
+The theorem separates several notions often used together. A known ground
+state, a positive gap, a polynomial bound on the number of low-energy
+states, finite Gibbs normalization, and computable dynamics do not supply
+an algorithm for arbitrary-precision thermal prediction. The missing
+information is an effective bound on \emph{where} rare low-energy states
+sit in the occupation basis. Section~\ref{sec:occupation} identifies the
+associated divergence in occupation resources.
+
+\paragraph{Scope of noncomputability.}
+For a fixed real number, some rational constant always approximates it to
+any one fixed tolerance. The claim is that no algorithm supplies the whole
+sequence of certified approximations, one for each requested tolerance.
+We do not assert that a fixed one-bit measurement question is itself
+undecidable, or that a physical experiment computes a halting oracle.
+
+\section{Accepted input, provenance, and novelty scope}\label{sec:input}
+
+\begin{assumption}[Single-fold Diophantine representation]\label{ass:sf}
+For every computably enumerable set $S\subseteq\N^d$, there are a finite
+integer $m\ge1$ and an integer polynomial $P(\mathbf a,\mathbf w)$ such that
+\[
+ \#\{\mathbf w\in\N^m:P(\mathbf a,\mathbf w)=0\}=\ind_S(\mathbf a).
+\]
+Uniqueness counts the complete auxiliary tuple.
+\end{assumption}
+
+This is Theorem 1.1 of the manuscript \emph{Single-fold Diophantine
+representations} in \texttt{openai/math}, at commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}~\cite{sf}.
+We accept it in accordance with the request, and prove the transfer from
+that theorem here. No RH, ERH, or complexity-theoretic assumption is added.
+
+The source explicitly states that its proof does not numerically specify
+the fixed arithmetic constants, the resulting universal polynomial, or a
+procedure for choosing those constants. Consequently our theorem is an
+\emph{existence theorem with an explicit compiler once the input polynomial
+is supplied}. It does not give a numerical value for the universal mode
+count or an enumerated coefficient list for the universal Hamiltonian.
+This distinction does not undermine computability arguments: the finite
+coefficient list of any one fixed integer polynomial can be hard-coded
+into a Turing machine. It does limit what the supplied program can
+instantiate without further input.
+
+\paragraph{The other requested repositories.}
+We also inspected \texttt{anthropics/formal-math} at commit
+\texttt{487d55985d80f85f6b749248c513ec43eae38336} and
+\texttt{AxiomMath/erh-totally-real} at commit
+\texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}~\cite{anthropic,axiom}.
+They supplied alternative directions considered during the research.
+The theorem ultimately selected here uses the single-fold result from
+\texttt{openai/math}; the other repositories are not dependencies of its proof.
+
+\paragraph{What predates this note.}
+Diophantine polynomials evaluated on number operators are a classical
+route to bosonic undecidability. Chabaud, Joseph, Mehraban, and Motamedi
+prove a degree-eight bosonic ground-energy undecidability theorem, with
+constant mode count and an integer spectral-gap observation, in
+Theorem 5.6~\cite{cjmm}. Smith had already considered unique-ground-state
+undecidability using more general, exponential Diophantine descriptions~\cite{smith}.
+Kieu explicitly discussed single-fold representations as a way of
+controlling degeneracy~\cite{kieu}. Uncomputable partition functions based
+on halting programs are established ideas in algorithmic thermodynamics,
+including work of Tadaki and Baez--Stay~\cite{tadaki,baezstay}.
+Baez--Stay also discuss restoring computability by introducing suppression
+based on program runtime.
+
+\paragraph{The precise contribution developed here.}
+The proposed new result is the low-degree realization of these
+computability phenomena on a \emph{full, fixed finite-mode Fock space},
+simultaneously with a known vacuum, exact unit gap, positive four-mode
+terms, compact resolvent, an explicit spectral-count bound, and
+noncomputable \emph{local} equilibrium at every positive computable
+temperature. The construction also yields all computably enumerable
+Turing degrees in one common architecture and a sharp harmonic
+regularization result. Our search did not locate this combined theorem.
+This is a bounded prior-art comparison, not a proof of historical priority
+or a claim of independent peer review.
+

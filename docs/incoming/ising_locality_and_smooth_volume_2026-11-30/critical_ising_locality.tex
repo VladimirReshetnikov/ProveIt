@@ -1,0 +1,881 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,enumitem,graphicx,xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Local sampling at the tree Ising threshold}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\iid}{\mathrm{IID}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\inner}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\err}{\varepsilon}
+\newcommand{\etaone}{\eta_*}
+\title{An inverse-radius obstruction to local sampling\newline at the tree Ising reconstruction threshold}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $T_d$ be the infinite $d$-regular tree, $d\ge3$, and put
+$\theta_c=(d-1)^{-1/2}$.  The supplied OpenAI repository asserts that the
+free zero-field Ising state at $\tanh\beta=\theta_c$ is a factor of IID.
+Taking that result as given, we prove a quantitative obstruction to
+implementing the factor locally.  Every exact finitary coding with radius
+$\mathcal R$ satisfies, for every integer $R\ge0$,
+\[
+ \Prob(\mathcal R>R)\ \ge\
+ \frac{d(3-2\sqrt2)}{2((d-2)R+d-1)}.
+\]
+In particular its expected radius is infinite, despite exponentially
+decaying spin correlations.  More generally, every invariant coupling to
+a radius-$R$ block factor has squared error at least the same quantity;
+for binary block factors the disagreement probability is at least one
+quarter of it.  The obstruction uses only the covariance function and
+does not assume that the coupling itself is a factor of IID.  We give an
+exact formula below the threshold, a uniform lower bound on coding tails,
+and a logarithmically diverging lower bound on the expected radius as the
+threshold is approached.  A critical Gaussian field with the same
+covariance admits linear radius-$R$ approximations of squared error
+$\sim4d/[\pi^2(d-2)R]$, so the exponent is sharp for the covariance-level
+statement.  No matching upper bound for Ising codings is claimed.
+\end{abstract}
+
+\section{Result, dependency, and scope}
+
+The conclusion can be stated without the language of statistical
+mechanics.  Place a random sign at every vertex of an infinite regular
+tree so that an adjacent pair agrees with probability
+$(1+(d-1)^{-1/2})/2$, and use the Markov construction that makes different
+branches conditionally independent.  The supplied repository theorem
+says that these signs can be generated from independent random labels by
+one rule that treats every vertex alike.  The result proved here is that
+every exact such rule that stops after examining a finite neighborhood
+has infinite expected neighborhood radius.  In fact the probability of
+needing radius greater than $R$ is bounded below by an explicit multiple
+of $1/(R+1)$.
+
+The relevant threshold is the \emph{reconstruction threshold}, or,
+under the supplied theorem, the factor-of-IID threshold.  It is distinct
+from the thermodynamic uniqueness threshold:
+\[
+ \theta_{\rm uniq}=\frac1{d-1},\qquad
+ \theta_c=\frac1{\sqrt{d-1}}.
+\]
+The word ``critical'' below always refers to $\theta_c$.
+
+\paragraph{The repository input.}
+The one new repository theorem used as an input is OpenAI family 236,
+\emph{The sharp factor-of-IID threshold for the free Ising model on
+regular trees} \cite{OpenAI236}.  We use its assertion that the free
+Ising state is an $\Aut(T_d)$-equivariant factor of IID for every
+$0\le\theta\le\theta_c$, including equality.  The source's formalization
+scope explicitly excludes finitary coding and coding-radius estimates.
+Our lower-bound proof is independent of its construction.  The source
+theorem makes the lower bound an existence-versus-locality separation:
+an exact factor exists, but no exact finitary factor can have finite
+expected radius.  We do not establish that a finitary factor exists at
+the threshold.
+
+The other two repositories specified in the research request were
+surveyed as alternative starting points.  No theorem from
+\texttt{anthropics/formal-math} or
+\texttt{AxiomMath/erh-totally-real} is needed in the proofs below.
+All repository claims are accepted as instructed.  In particular, this
+note does not attempt to audit the supplied factor-existence theorem.
+
+\paragraph{Status of the contribution.}
+The inverse-radius bound, its invariant-coupling formulation, and its
+near-threshold consequences are proved here.  The underlying Bernoulli
+spectral bound is classical \cite{BSV}; we include a proof.  The Gaussian
+comparison calibrates the strength of the obstruction and is not an
+Ising sampling algorithm.  A targeted literature comparison appears in
+Section~\ref{sec:literature}.  It did not establish global priority for
+the exact quantitative statement.  Thus this is a proved research
+candidate with explicit dependencies, not a certification of worldwide
+novelty or a claim to have solved the remaining finitary-existence
+problem.  The accompanying computational checks are finite algebra and
+combinatorics checks, not a Lean formalization.
+
+\section{Definitions and main statements}
+
+Fix $d\ge3$ and write
+\begin{equation}\label{eq:constants}
+ b=d-1,\qquad c=\frac{b+1}{b},\qquad
+ a=\frac{b-1}{b},\qquad \etaone=3-2\sqrt2.
+\end{equation}
+The sphere and ball about $v$ are denoted by $S_n(v)$ and $B_R(v)$.
+For $n\ge1$,
+\begin{equation}\label{eq:sizes}
+ |S_n(v)|=d b^{n-1},\qquad
+ |B_R(v)|=1+\frac{d(b^R-1)}{b-1}.
+\end{equation}
+
+For $0\le\theta<1$, the free zero-field Ising law $\mu_\theta$ can
+be defined by choosing one root spin uniformly from $\{-1,1\}$ and
+independent edge signs with mean $\theta$, then multiplying edge signs
+along paths.  The resulting law is independent of the choice of root
+and is invariant under every tree automorphism.  If $X$ has this law,
+\begin{equation}\label{eq:isingcov}
+ \E X_v=0,\quad \E X_v^2=1,\quad
+ \E[X_uX_v]=\theta^{\dist(u,v)}.
+\end{equation}
+The inverse temperature convention is $\theta=\tanh\beta$.
+
+\begin{definition}[IID factors and local approximations]
+Attach independent identically distributed random labels $Z_v$ to all
+vertices, on a standard probability space.  A factor of IID is a
+measurable assignment $F(Z)_v$ commuting with the tree automorphisms,
+with equality understood almost surely for each fixed automorphism.
+It is a radius-$R$ block factor if its value at $v$ is measurable from
+the labels in $B_R(v)$.  Auxiliary independent randomness can be
+included in each label.  All real-valued factors used below have finite
+second moment.
+\end{definition}
+
+A joint law of $X$ and $Y$ is an \emph{invariant joining} if both
+marginals have their specified laws and the joint law is invariant under
+simultaneous tree automorphisms.  It need not arise from any common IID
+factor construction.  We compare processes by squared error at a fixed
+vertex $o$; invariance makes the choice of $o$ immaterial.
+
+For an exact factor $X=F(Z)$, put
+\[
+ \mathcal F_R=\sigma(Z_v:v\in B_R(o)),\qquad
+ X^{[R]}_o=\E[X_o\mid\mathcal F_R],\qquad
+ \delta_R=\E[(X_o-X^{[R]}_o)^2].
+\]
+The fields $X^{[R]}$ are radius-$R$ block factors by equivariance of
+conditional expectation.
+
+\begin{definition}[Determining radius]
+A determining radius $\mathcal R\in\N\cup\{\infty\}$ for an exact
+coding has the property that $\{\mathcal R\le R\}\in\mathcal F_R$
+and that $X_o$ is determined by $\mathcal F_R$ on this event.  A coding
+is finitary if it admits such a radius finite almost surely.  One may
+equivalently use the smallest essential determining radius
+\[
+ \mathcal R_*=\inf\{R:\Var(X_o\mid\mathcal F_R)=0\}.
+\]
+The events in this definition are increasing, modulo null sets.  Any
+usual radius that certifies the output from a finite neighborhood
+dominates $\mathcal R_*$ almost surely.  Thus lower bounds for the
+essential radius also apply to such certificates.
+\end{definition}
+
+\begin{theorem}[Critical obstruction]\label{thm:critical}
+Let $X$ have the critical free Ising law
+$\mu_{b^{-1/2}}$, and let $Y$ have the law of any real radius-$R$ IID
+block factor.  Every invariant joining satisfies
+\begin{equation}\label{eq:criticalmse}
+ \E[(X_o-Y_o)^2]\ \ge\ K_d(R),\qquad
+ K_d(R):=\frac{d\etaone}{2((d-2)R+d-1)}.
+\end{equation}
+Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every exact IID representation satisfies $\delta_R\ge K_d(R)$.
+\item Every determining radius for an exact coding satisfies
+\begin{equation}\label{eq:criticaltail}
+ \Prob(\mathcal R>R)\ge K_d(R),\qquad R=0,1,2,\ldots.
+\end{equation}
+In particular $\E\mathcal R=\infty$.
+\item If $Y$ is binary, then every invariant joining satisfies
+\begin{equation}\label{eq:binary}
+ \Prob(X_o\ne Y_o)\ge\frac{K_d(R)}4.
+\end{equation}
+\end{enumerate}
+Only the covariance identities \eqref{eq:isingcov}, not the other
+features of the Ising law, are needed for \eqref{eq:criticalmse}.
+\end{theorem}
+
+\begin{theorem}[Below-threshold formula]\label{thm:general}
+Let $0\le\theta\le b^{-1/2}$ and set $q=b\theta^2\in[0,1]$.
+For an integer $n>2R$, define
+\begin{equation}\label{eq:mnvnln}
+ \begin{split}
+ L_n&=an+c,\\
+ m_n(q)&=c q^{n/2},\\
+ V_n(q)&=c\left(1+q^n+a\sum_{j=1}^{n-1}q^j\right).
+ \end{split}
+\end{equation}
+For every invariant joining of $X\sim\mu_\theta$ to a radius-$R$
+IID block factor $Y$,
+\begin{equation}\label{eq:exactroot}
+ \E[(X_o-Y_o)^2]\ge
+ B_{d,n}(q):=
+ \left(\frac{m_n(q)}{
+ \sqrt{V_n(q)+L_nm_n(q)}+\sqrt{V_n(q)}}\right)^2.
+\end{equation}
+In particular, with $n=2R+1$,
+\begin{align}
+ \E[(X_o-Y_o)^2]
+ &\ge\frac{c}{L_n}\left(\sqrt{1+q^{n/2}}-1\right)^2,
+ \label{eq:strongsimple}\\
+ \E[(X_o-Y_o)^2]
+ &\ge K_d(R)q^{2R+1}.
+ \label{eq:uniformsimple}
+\end{align}
+Every exact determining radius satisfies the same lower bounds for
+$\Prob(\mathcal R>R)$.
+\end{theorem}
+
+The exact expression \eqref{eq:exactroot} can be optimized over the
+integer $n>2R$.  We use $2R+1$ to obtain a transparent uniform formula.
+The numerical coefficient in \eqref{eq:criticalmse} is the exact
+solution of our quadratic estimate; optimality of that coefficient is
+not asserted.
+
+\begin{corollary}[Diverging expected radius]\label{cor:mean}
+For $0<q<1$, every exact determining radius obeys
+\begin{equation}\label{eq:meanexplicit}
+ \E\mathcal R\ge
+ \frac{d\etaone}{2(d-1)q}
+ \log\frac1{1-q^2}.
+\end{equation}
+More precisely, there is a constant $C_d<\infty$, independent of
+the coding and of $q$ sufficiently close to one, such that
+\begin{equation}\label{eq:meanasymptotic}
+ \E\mathcal R\ge
+ \frac{d\etaone}{2(d-2)}\log\frac1{1-q}-C_d.
+\end{equation}
+At $q=1$ the expected radius is infinite.  The conclusions do not
+presuppose existence of a finitary code at any specified parameter.
+\end{corollary}
+
+\section{The spectral ingredient, with proof}\label{sec:spectral}
+
+We work with the unnormalized adjacency operator $A$.  On an invariant
+process its action on a vertex assignment $F$ is
+\[
+ (AF)_v=\sum_{w\sim v}F_w.
+\]
+The inner product is $\inner{F}{G}=\E[F_oG_o]$.  It is useful to
+realize this operator concretely on the $L^2$ space of the underlying
+configuration law.  Choose an edge coloring that identifies $T_d$ with
+the Cayley graph of
+\[
+ \Gamma=\underbrace{(\Z/2\Z)*\cdots*(\Z/2\Z)}_{d\text{ factors}}.
+\]
+The $d$ generators act by measure-preserving involutions.  The sum of
+their unitary operators is $A$, so $A$ is bounded and self-adjoint,
+with norm at most $d$.  For equivariant assignments it has exactly the
+neighbor-sum interpretation above.  The coloring is a proof device;
+none of the sampling rules is supplied with a preferred coloring.
+
+\begin{lemma}[Bernoulli spectral interval]\label{lem:bernoulli}
+On the centered $L^2$ space of IID vertex labels,
+\[
+ \norm A\le2\sqrt b.
+\]
+The same bound holds on the cyclic subspace generated by any centered
+IID factor, and for that factor inside any invariant joining.
+\end{lemma}
+\begin{proof}
+Choose a single-label orthonormal basis consisting of the constant
+$1$ and centered functions.  Finite products of the centered basis
+functions, over nonempty finite sets of vertices, form an orthonormal
+basis of the centered product space.  Translations by $\Gamma$ permute
+this basis.  The stabilizer $H$ of a basis element is finite: it
+permutes its finite nonempty support, and an element fixing one vertex
+under left translation is the identity.  Each orbit therefore carries
+the quasi-regular representation $\ell^2(\Gamma/H)$.  It embeds
+isometrically into $\ell^2(\Gamma)$ by
+\[
+ \mathbf1_{gH}\longmapsto |H|^{-1/2}\sum_{h\in H}\mathbf1_{gh},
+\]
+intertwining every left translation.  It suffices to bound adjacency
+on $\ell^2(T_d)$.
+
+Orient the tree towards one of its ends.  Every vertex has one parent
+and $b$ children.  For finitely supported $f$, apply
+$2|xy|\le b^{-1/2}|x|^2+b^{1/2}|y|^2$ to each parent-child edge,
+with $x$ at the parent.  Each vertex appears as parent $b$ times and
+as child once.  Hence
+\[
+ |\inner f{Af}|\le2\sqrt b\norm f_2^2.
+\]
+Density and self-adjointness prove the operator bound.  The decomposition
+into basis orbits gives the Bernoulli bound.  A centered factor's cyclic
+subspace is a subrepresentation.  Passing to a joining preserves all
+its inner products and therefore its spectral measure.
+\end{proof}
+
+\begin{lemma}[The Ising coordinate has the same spectral interval]
+\label{lem:isinginterval}
+If an invariant centered process $X$ has covariance
+$\theta^{\dist(u,v)}$ with $0\le\theta\le b^{-1/2}$, the spectral
+measure of the coordinate $X_o$ for $A$ is supported in
+$[-2\sqrt b,2\sqrt b]$.  This remains true in any invariant joining.
+\end{lemma}
+\begin{proof}
+Put $h(v)=b^{-\dist(o,v)/2}$.  On the deterministic tree,
+\[
+ (Ah)(v)=2\sqrt b\,h(v)\quad(v\ne o),\qquad
+ (Ah)(o)=d/\sqrt b\le2\sqrt b.
+\]
+Adjacency preserves pointwise nonnegativity, so
+$(A^k h)(o)\le(2\sqrt b)^k$.  Expanding $A^{2k}$ as a finite
+sum over walks and using $\theta^{\dist(o,v)}\le h(v)$ gives
+\[
+ \norm{A^kX_o}_2^2
+ =\inner{X_o}{A^{2k}X_o}
+ \le(A^{2k}h)(o)\le(2\sqrt b)^{2k}.
+\]
+If the spectral measure gave positive mass to
+$\{|\lambda|\ge2\sqrt b+\epsilon\}$, these even moments would exceed
+that mass times $(2\sqrt b+\epsilon)^{2k}$, a contradiction as
+$k\to\infty$.  The covariance, and hence the spectral measure, is
+unchanged in a joining.
+\end{proof}
+
+\begin{lemma}[Differences in arbitrary joinings]\label{lem:difference}
+Let $X$ be as in Lemma~\ref{lem:isinginterval}, let $Y$ be a centered
+IID factor, and let their joint law be invariant.  The spectral measure
+of $D=X_o-Y_o$ is supported in $[-2\sqrt b,2\sqrt b]$.
+\end{lemma}
+\begin{proof}
+Both coordinates are vectors in the $L^2$ space of the joint law.  By
+the preceding lemmas,
+\[
+ \norm{A^kD}_2\le(2\sqrt b)^k(\norm{X_o}_2+\norm{Y_o}_2).
+\]
+The same even-moment argument proves the claimed spectral support.
+This step is what permits arbitrary invariant couplings; no IID
+representation of the joint law is needed.
+\end{proof}
+
+\section{Sphere operators and an exact second-moment identity}
+
+For $n\ge1$, define the normalized sphere-sum operator
+\begin{equation}\label{eq:sphereoperator}
+ (T_nF)_o=b^{-n/2}\sum_{v\in S_n(o)}F_v.
+\end{equation}
+It is a polynomial in $A$, and is self-adjoint.  Let $U_n$ and $C_n$
+denote the Chebyshev polynomials of the second and first kinds,
+respectively; thus $C_n(\cos t)=\cos(nt)$ and
+$U_n(\cos t)=\sin((n+1)t)/\sin t$.  Set $U_{-1}=0$.
+
+\begin{lemma}[Exact polynomial bound]\label{lem:spherenorm}
+For $n\ge1$,
+\begin{equation}\label{eq:cheb}
+ T_n=U_n\left(\frac A{2\sqrt b}\right)
+       -\frac1bU_{n-2}\left(\frac A{2\sqrt b}\right).
+\end{equation}
+Here the $n=1$ expression uses $U_{-1}=0$.  On every vector whose
+spectral measure is supported in the tree interval,
+\begin{equation}\label{eq:spherenorm}
+ \norm{T_nD}_2\le L_n\norm D_2,\qquad
+ |\inner D{T_nD}|\le L_n\norm D_2^2,
+ \qquad L_n=an+c.
+\end{equation}
+The value $L_n$ is the exact supremum of the scalar polynomial in
+\eqref{eq:cheb} on that interval.
+\end{lemma}
+\begin{proof}
+Write $S_n$ for the unnormalized sphere-sum polynomial.  Counting
+backtracking and nonbacktracking paths gives
+\[
+ S_1=A,\quad S_2=A^2-dI,\quad
+ S_{n+1}=AS_n-bS_{n-1}\quad(n\ge2).
+\]
+These initial conditions and recurrence establish \eqref{eq:cheb}.
+The identity $U_n-U_{n-2}=2C_n$ gives
+\[
+ U_n-b^{-1}U_{n-2}=aU_n+(2/b)C_n.
+\]
+On $[-1,1]$, $|U_n|\le n+1$ and $|C_n|\le1$.  The resulting
+bound is $a(n+1)+2/b=an+c=L_n$, and equality holds at $1$.
+Functional calculus proves \eqref{eq:spherenorm}.
+\end{proof}
+
+\begin{lemma}[Exact Ising sphere moments]\label{lem:moments}
+For $q=b\theta^2\le1$,
+\begin{equation}\label{eq:moments}
+ \inner X{T_nX}=m_n(q),\qquad
+ \norm{T_nX}_2^2=V_n(q),
+\end{equation}
+with the definitions in \eqref{eq:mnvnln}.  At criticality these become
+\begin{equation}\label{eq:criticalmoments}
+ m_n(1)=c,\qquad V_n(1)=cL_n.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first identity follows from $|S_n|=db^{n-1}$ and
+$\E X_oX_v=\theta^n$.  To prove the second, fix $u\in S_n(o)$.
+For $v\in S_n(o)$, the last common vertex on the two paths from $o$
+determines their distance.  The counts are
+\[
+ \begin{array}{c|c}
+ \dist(u,v)&\text{number of such }v\\ \hline
+ 0&1\\
+ 2j,\quad 1\le j<n&(b-1)b^{j-1}\\
+ 2n&b^n.
+ \end{array}
+\]
+Therefore
+\[
+ \sum_{v\in S_n(o)}\theta^{\dist(u,v)}
+ =1+q^n+a\sum_{j=1}^{n-1}q^j.
+\]
+Multiply this by $|S_n|b^{-n}=c$ to obtain $V_n(q)$.
+When $q=1$, the bracket equals $2+a(n-1)=an+c=L_n$.
+\end{proof}
+
+The linear growth $V_n(1)=cL_n$ is the decisive improvement over the
+rough operator estimate $\norm{T_nX}^2\le L_n^2$.  Using only that
+rough estimate would lose an entire power of the radius.
+
+\section{Proof of the locality theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+First center $Y$.  Since $\E X_o=0$,
+\[
+ \E[(X_o-(Y_o-\E Y_o))^2]
+ =\E[(X_o-Y_o)^2]-(\E Y_o)^2.
+\]
+Thus a lower bound for the centered error is also a lower bound for
+the original error.  We henceforth assume $Y$ is centered and put
+$D=X-Y$ and $\delta=\E D_o^2$.
+
+For $n>2R$, the IID neighborhoods determining $Y_o$ and $Y_v$,
+$v\in S_n(o)$, are disjoint.  Their covariance vanishes, and hence
+\begin{equation}\label{eq:localzero}
+ \inner Y{T_nY}=0.
+\end{equation}
+The joint law need not make $Y$ independent of $X$; only the marginal
+block-factor independence is used in \eqref{eq:localzero}.
+Expanding $Y=X-D$ gives the exact identity
+\[
+ m_n(q)=2\inner D{T_nX}-\inner D{T_nD}.
+\]
+Lemmas~\ref{lem:difference}--\ref{lem:moments} and
+Cauchy--Schwarz now imply
+\begin{equation}\label{eq:keyquadratic}
+ m_n(q)\le2\sqrt{\delta V_n(q)}+L_n\delta.
+\end{equation}
+Solving this quadratic inequality in $\sqrt\delta$ gives
+\eqref{eq:exactroot}, including its equivalent numerically stable form
+with the rationalized denominator.
+
+For $q\le1$, the exact moments show $V_n(q)\le cL_n$.
+Replacing $V_n(q)$ by this upper bound in \eqref{eq:keyquadratic}
+and setting $z=\delta L_n/c$ gives
+\[
+ q^{n/2}\le2\sqrt z+z,
+\]
+which proves \eqref{eq:strongsimple}.  Alternatively, the denominator
+in \eqref{eq:exactroot} is at most
+$\sqrt{cL_n}(\sqrt2+1)$, since $m_n(q)\le c$.
+Therefore
+\[
+ \delta\ge\frac{c\etaone}{L_n}q^n.
+\]
+For $n=2R+1$,
+\[
+ L_{2R+1}=\frac{2(b+(b-1)R)}b,
+\]
+and the last inequality is \eqref{eq:uniformsimple}.
+
+For an exact coding, use the local conditional mean $Y=X^{[R]}$.
+The conditional-variance identity gives
+\begin{equation}\label{eq:variancevsradius}
+ \delta_R=\E\Var(X_o\mid\mathcal F_R)
+ \le\Prob(\mathcal R>R).
+\end{equation}
+Indeed, the variance is zero on $\{\mathcal R\le R\}$ and is
+at most one elsewhere because $X_o$ is a sign.  This proves the
+asserted coding-tail bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}]
+At $q=1$, \eqref{eq:keyquadratic} reads
+\[
+ c\le2\sqrt{\delta cL_n}+L_n\delta.
+\]
+Its positive root is $\delta\ge c(\sqrt2-1)^2/L_n$.
+Set $n=2R+1$ and use \eqref{eq:variancevsradius}.  The harmonic
+lower bound has divergent sum, proving $\E\mathcal R=\infty$.
+For binary $Y$, $(X_o-Y_o)^2=4\mathbf1_{\{X_o\ne Y_o\}}$,
+which proves \eqref{eq:binary}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:mean}]
+Sum the tail bound \eqref{eq:uniformsimple} over integers $R\ge0$.
+The elementary denominator bound
+\[
+ (d-2)R+d-1\le(d-1)(R+1)
+\]
+and the identity
+\[
+ \sum_{R\ge0}\frac{q^{2R+1}}{R+1}
+ =\frac1q\log\frac1{1-q^2}
+\]
+give \eqref{eq:meanexplicit}.
+For the sharper asymptotic coefficient put
+$s=(d-1)/(d-2)$.  Since
+\[
+ \sum_{R\ge0}\left|\frac1{R+s}-\frac1{R+1}\right|<\infty,
+\]
+uniformly for $0<q<1$ we have
+\[
+ \sum_{R\ge0}\frac{q^{2R+1}}{R+s}
+ =\frac1q\log\frac1{1-q^2}+O_d(1)
+ =\log\frac1{1-q}+O_d(1)
+ \quad(q\uparrow1).
+\]
+Multiplication by $d\etaone/[2(d-2)]$ yields
+\eqref{eq:meanasymptotic} in the stated lower-bound sense.
+\end{proof}
+
+\section{Operational consequences and precise limitations}
+
+\subsection{Extension to every field with finite covariance range}
+
+The block-factor assumption in the approximation theorems can be
+weakened substantially.  In this extension, covariance is understood
+after centering; no independence assumption is imposed.
+
+\begin{proposition}[Finite covariance range]\label{prop:finiterange}
+Let $X$ be any invariant centered field with
+$\E X_uX_v=\theta^{\dist(u,v)}$ and
+$0\le\theta\le b^{-1/2}$.  Let $Y$ be an invariant real field with
+finite second moment such that
+\[
+ \operatorname{Cov}(Y_o,Y_v)=0\qquad\text{whenever }\dist(o,v)>2R.
+\]
+Then every invariant joining of $X$ and $Y$ satisfies
+\eqref{eq:exactroot} for every $n>2R$, and therefore
+\eqref{eq:strongsimple} and \eqref{eq:uniformsimple}.  At criticality
+the squared error is at least $K_d(R)$.  This includes every field
+whose random variables on sets separated by distance greater than
+$2R$ are independent, whether or not that field is an IID factor.
+\end{proposition}
+\begin{proof}
+Center $Y$ and write $\gamma(v)=\E[Y_oY_v]$.  This covariance
+function has finite support.  Let $A_{\rm reg}$ denote deterministic
+adjacency on $\ell^2(T_d)$ and put
+$C_Y=\sum_v|\gamma(v)|<\infty$.
+On the $L^2$ space of the invariant law of $Y$, the walk expansion gives
+\[
+ \norm{A^kY_o}_2^2
+ =\sum_v(A_{\rm reg}^{2k})_{o,v}\gamma(v)
+ \le C_Y(2\sqrt b)^{2k}.
+\]
+Indeed every matrix entry in absolute value is at most
+$\norm{A_{\rm reg}^{2k}}\le(2\sqrt b)^{2k}$, by the regular-tree
+bound proved in Lemma~\ref{lem:bernoulli}.  The even-moment argument
+shows that the spectral measure of $Y_o$ is supported in the tree
+interval.  The proof of Lemma~\ref{lem:difference} now applies
+unchanged to arbitrary invariant joinings with $X$.
+For $n>2R$, finite covariance range gives
+$\inner Y{T_nY}=0$.  The identity and quadratic estimate
+\eqref{eq:keyquadratic} follow exactly as before.  Centering only
+decreases squared error, completing the proof.
+\end{proof}
+
+\subsection{Approximation in an invariant joining}
+For invariant laws $\mu,\nu$, define
+\[
+ \overline d_2(\mu,\nu)^2
+ :=\inf_{\pi\ \mathrm{invariant\ joining}}\E_\pi[(X_o-Y_o)^2].
+\]
+For binary laws also define
+$\overline d(\mu,\nu)=\inf_\pi\Prob_\pi(X_o\ne Y_o)$.
+Invariant joinings exist, for example the independent joining.
+For every radius-$R$ IID block-factor law $\nu_R$,
+\[
+ \overline d_2(\mu_{\theta_c},\nu_R)^2\ge K_d(R),
+ \qquad
+ \overline d(\mu_{\theta_c},\nu_R)\ge\tfrac14K_d(R)
+ \quad\text{if $\nu_R$ is binary}.
+\]
+This compares entire processes through a symmetry-preserving coupling.
+It is stronger than a lower bound on one preselected representation's
+truncation error.  It is not a statement about one-vertex marginal
+total variation: that marginal is just a fair coin and can be sampled
+with radius zero.
+
+If a binary local sampler has invariant-coupling disagreement at most
+$\epsilon$, its radius necessarily satisfies
+\begin{equation}\label{eq:accuracyradius}
+ R\ge\frac1{d-2}
+ \left(\frac{d\etaone}{8\epsilon}-(d-1)\right).
+\end{equation}
+Thus the radius required for this process-level approximation is
+$\Omega_d(\epsilon^{-1})$.  The full accessible neighborhood then has
+size $\exp(\Omega_d(\epsilon^{-1}))$.  This last statement concerns
+ball volume, not a lower bound on the number of individual labels
+an adaptive algorithm must actually read.
+
+\subsection{Heavy tails for neighborhood volume}
+For an exact determining radius, define its ball volume
+$\mathcal V=|B_{\mathcal R}(o)|$, with $\mathcal V=\infty$ when
+$\mathcal R=\infty$.  The exact size formula \eqref{eq:sizes}
+and Theorem~\ref{thm:critical} give
+\[
+ \Prob(\mathcal V>|B_R(o)|)\ge K_d(R).
+\]
+Consequently the volume tail is bounded below by a positive multiple
+of $1/\log t$ for all sufficiently large $t$, with a constant depending
+only on $d$.  Every positive moment of $\mathcal V$ is infinite.
+Even $\E\log(2+\mathcal V)=\infty$.  These conclusions also hold
+when a code is not finitary; their substantive content is that they
+remain mandatory under an assumption of almost-sure termination.
+
+\subsection{The near-threshold window}
+Let $q=1-h$ with $h\downarrow0$.  The all-parameter bound is
+\[
+ \Prob(\mathcal R>R)\ge K_d(R)(1-h)^{2R+1}.
+\]
+For $hR$ bounded, the exponential factor remains bounded away from
+zero.  The inverse-radius obstruction therefore persists out to
+radii of order $h^{-1}$, and summing those radii produces the
+logarithmic expected-radius divergence.  Since
+$q=(d-1)\tanh^2\beta$ has a positive finite derivative at
+$\beta_c=\operatorname{arctanh}(1/\sqrt{d-1})$, the same divergence
+is logarithmic in $1/(\beta_c-\beta)$ as $\beta\uparrow\beta_c$.
+
+\subsection{What the theorem leaves open}
+The proof does not decide whether the critical free Ising state is
+a finitary factor.  It does not give a matching $O(1/R)$ Ising coding
+tail or binary approximation algorithm.  It does not compare finite
+random-regular-graph Gibbs measures to the infinite free state.
+It does not assert an optimal numerical constant.  The Gaussian
+comparison below proves optimality only of the exponent in the general
+second-moment theorem.
+
+\section{A matching Gaussian comparison}\label{sec:gaussian}
+
+The preceding proof depends only on the covariance.  We now show that
+its $R^{-1}$ exponent cannot be improved on that information alone.
+
+\begin{theorem}[Sharpness for the covariance class]\label{thm:gaussian}
+There is an $\Aut(T_d)$-equivariant linear Gaussian IID factor $G$
+with
+\[
+ \E G_o=0,\qquad \E G_uG_v=b^{-\dist(u,v)/2}.
+\]
+It admits radius-$R$ linear block-factor approximations $G^{(R)}$
+such that
+\begin{equation}\label{eq:gaussianrate}
+ \E[(G_o-G_o^{(R)})^2]
+ \sim\frac{4d}{\pi^2(d-2)}\frac1R\qquad(R\to\infty).
+\end{equation}
+Thus squared-error approximation has order $R^{-1}$ in this
+covariance class.  The process $G$ is Gaussian, not Ising.
+\end{theorem}
+\begin{proof}
+Here $A$ denotes deterministic adjacency on $\ell^2(T_d)$.
+Its spectral measure at a vertex is
+\begin{equation}\label{eq:kesten}
+ \mu(\dd\lambda)=
+ \frac{d\sqrt{4b-\lambda^2}}{2\pi(d^2-\lambda^2)}
+ \mathbf1_{[-2\sqrt b,2\sqrt b]}(\lambda)\dd\lambda.
+\end{equation}
+For completeness this follows from the resolvent recursion:
+the forward-branch resolvent is
+$h(z)=(z-\sqrt{z^2-4b})/(2b)$, solving
+$h=(z-bh)^{-1}$ with $h(z)\sim1/z$; the root resolvent is
+$(z-dh(z))^{-1}$.  Taking its boundary imaginary part gives
+\eqref{eq:kesten}.  The spectral measure is also the usual tree
+measure underlying the Bernoulli spectral theorem \cite{BSV}.
+
+Set
+\begin{equation}\label{eq:gaussianmultiplier}
+ f(\lambda)=\frac{1-1/b}{2-\lambda/\sqrt b}.
+\end{equation}
+It is integrable against $\mu$.  Let
+$k_o=\sqrt{f}(A)\mathbf1_o\in\ell^2(T_d)$ and obtain $k_v$ by
+moving the root.  With independent standard Gaussian labels $Z_w$,
+define
+\[
+ G_v=\sum_{w\in T_d}k_v(w)Z_w,
+\]
+where the series converges in $L^2$ (and almost surely in any fixed
+enumeration).  The radial kernel makes the resulting process an
+equivariant factor, with the usual almost-sure convention for each
+fixed automorphism.
+
+To identify its covariance, for $0<s<b^{-1/2}$ use the resolvent
+identity
+\[
+ f_s(A)=(1-s^2)(I-sA+bs^2I)^{-1},\qquad
+ \inner{\mathbf1_u}{f_s(A)\mathbf1_v}=s^{\dist(u,v)}.
+\]
+The kernel identity follows directly by applying
+$I-sA+bs^2I$ to $s^{\dist(u,v)}$: away from $u$ it vanishes,
+and at $u$ it equals $1-s^2$.  For $s$ close to $b^{-1/2}$,
+$f_s\le C_b f$ on the spectral interval, and
+$\sqrt{f_s}\to\sqrt f$ in $L^2(\mu)$ by dominated convergence.
+Thus the corresponding square-root kernels converge in $\ell^2$.
+Their inner products tend to $b^{-\dist(u,v)/2}$, proving the
+claimed covariance and unit variance.
+
+Let $e_n$ be the normalized indicator of the sphere $S_n(o)$,
+with $e_0=\mathbf1_o$, and write
+\[
+ k_o=\sum_{n\ge0}a_ne_n.
+\]
+These vectors form an orthonormal basis of the radial subspace.
+For $n\ge1$, their corresponding orthonormal spectral polynomials are
+\[
+ p_n(\lambda)=\sqrt{\frac b d}
+ \left[U_n\left(\frac\lambda{2\sqrt b}\right)
+       -\frac1bU_{n-2}\left(\frac\lambda{2\sqrt b}\right)\right].
+\]
+Consequently $a_n=\int\sqrt f\,p_n\dd\mu$.
+Put $\lambda=2\sqrt b\cos t$, $0\le t\le\pi$.  Then
+\[
+ \mu(\dd t)=\frac{2db\sin^2t}{\pi(d^2-4b\cos^2t)}\dd t,
+ \qquad
+ \sqrt{f(2\sqrt b\cos t)}
+ =\frac{\sqrt{b-1}}{2\sqrt b\sin(t/2)}.
+\]
+For $n\ge2$ we obtain
+\begin{equation}\label{eq:anformula}
+ a_n=\frac{2b\sqrt{d(b-1)}}\pi
+ \int_0^\pi F(t)
+ \left[\sin((n+1)t)-b^{-1}\sin((n-1)t)\right]\dd t,
+ \qquad
+ F(t)=\frac{\cos(t/2)}{d^2-4b\cos^2t}.
+\end{equation}
+The denominator is bounded below by $(b-1)^2>0$; hence $F$ is
+smooth, $F(0)=(b-1)^{-2}$, and $F(\pi)=0$.
+Two integrations by parts give
+\[
+ \int_0^\pi F(t)\sin(kt)\dd t=\frac{F(0)}k+O_b(k^{-2}).
+\]
+Substitute this into \eqref{eq:anformula} to find
+\begin{equation}\label{eq:anasymptotic}
+ a_n=\frac2\pi\sqrt{\frac d{b-1}}\frac1n+O_b(n^{-2}).
+\end{equation}
+Truncate the kernel to $B_R(v)$ to define $G_v^{(R)}$.
+Independence of the Gaussian labels gives the exact error
+\[
+ \E[(G_o-G_o^{(R)})^2]=\sum_{n>R}a_n^2.
+\]
+Finally \eqref{eq:anasymptotic} and
+$\sum_{n>R}n^{-2}\sim R^{-1}$ prove \eqref{eq:gaussianrate}.
+\end{proof}
+
+\IfFileExists{figures/ising_locality_bounds.pdf}{%
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{figures/ising_locality_bounds.pdf}
+ \caption{Explicit locality lower bounds and the Gaussian comparison.
+ The lower-bound curves come from the proved formulas.  Gaussian
+ numerical truncation errors illustrate the proved asymptotic
+ \eqref{eq:gaussianrate}; they are not upper bounds for Ising sampling.}
+\end{figure}}{}
+
+\section{Literature comparison and reproducibility}\label{sec:literature}
+
+Backhausz, Szegedy, and Vir\'ag \cite{BSV} prove the Bernoulli
+Ramanujan spectral bound and optimal pointwise correlation bounds.
+In the present notation their sphere polynomial constant corresponds
+to $L_n=an+c$.  Our estimate does not improve that spectral theorem.
+It combines that theorem with the exact second moment
+$V_n(1)=cL_n$, local independence beyond distance $2R$, and the
+quadratic identity \eqref{eq:keyquadratic}.  The gain from an
+operator bound of order $n$ to a target second moment of order $n$
+is what yields squared error of order $1/R$.
+
+Nam, Sly, and Zhang \cite{NSZ} construct free Ising factors on trees
+in part of the regime beyond uniqueness.  The supplied OpenAI
+result \cite{OpenAI236} extends the stated existence range through
+the reconstruction endpoint.  We use that extension as instructed,
+with its finitary and locality limitations intact.
+
+Galicza and Pete \cite{GP} discuss finitary factors, coding volume,
+and sparse reconstruction, and describe the unresolved finitary
+question for the tree's intermediate Ising regime.  Their finite
+coding-volume and tail-triviality discussions provide relevant
+context, but do not by themselves give the explicit inverse-radius
+estimate proved here.  The current note establishes no exclusion of
+all finitary codings, only an unavoidable infinite first radius moment
+and the quantified approximation obstruction.
+
+A targeted search of these primary sources and related work did not
+locate the exact bound \eqref{eq:criticaltail} or the all-parameter
+formula \eqref{eq:exactroot}.  This is a bounded literature check,
+not a proof of priority.  The Gaussian square-root construction is
+a standard spectral method; its role here is to give an explicit
+matching-rate comparison and prevent an overstated Ising sharpness
+claim.
+
+\paragraph{What is checkable in the archive.}
+The source, compiled PDF, repository provenance, and verification
+script are provided together.  The script checks the finite sphere
+pair counts, the Chebyshev recurrences and constants, and numerical
+instances of the exact and simplified bounds.  These tests can catch
+normalization and algebra errors.  The infinite-dimensional claims
+are justified by the proofs above; numerical tests are not their
+substitute.  No Lean proof is represented as completed.
+
+\begin{thebibliography}{9}
+\bibitem{OpenAI236}
+OpenAI, \emph{The sharp factor-of-IID threshold for the free Ising
+model on regular trees}, September 26, 2026, family 236 in
+\texttt{openai/math}.  Repository commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-sharp-factor-of-IID-threshold-for-the-free-Ising-model-on-regular-trees-September-26-2026}.
+Formalization scope:
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/236.md}.
+
+\bibitem{BSV}
+\'A.~Backhausz, B.~Szegedy, and B.~Vir\'ag,
+\emph{Ramanujan graphings and correlation decay in local algorithms},
+Random Structures \& Algorithms \textbf{47} (2015), 424--435.
+\url{https://doi.org/10.1002/rsa.20562}.
+Preprint: \url{https://arxiv.org/abs/1305.6784}.
+
+\bibitem{NSZ}
+D.~Nam, A.~Sly, and L.~Zhang,
+\emph{Ising model on trees and factors of IID},
+Communications in Mathematical Physics \textbf{389} (2022), 1009--1046.
+\url{https://doi.org/10.1007/s00220-021-04260-2}.
+Preprint: \url{https://arxiv.org/abs/2012.09484}.
+
+\bibitem{Lyons}
+R.~Lyons, \emph{Factors of IID on trees},
+Combinatorics, Probability and Computing \textbf{26} (2017), 285--300.
+\url{https://doi.org/10.1017/S096354831600033X}.
+Preprint: \url{https://arxiv.org/abs/1401.4197}.
+
+\bibitem{GP}
+P.~Galicza and G.~Pete,
+\emph{Sparse reconstruction in spin systems II: Ising and other
+factor of IID measures}, Probability Theory and Related Fields
+\textbf{195} (2026), 1359--1454, published online June 21, 2025.
+\url{https://doi.org/10.1007/s00440-025-01395-4}.
+Preprint: \url{https://arxiv.org/abs/2406.09232}.
+
+\bibitem{EKPS}
+W.~Evans, C.~Kenyon, Y.~Peres, and L.~J.~Schulman,
+\emph{Broadcasting on trees and the Ising model},
+Annals of Applied Probability \textbf{10} (2000), 410--433.
+\url{https://doi.org/10.1214/aoap/1019487349}.
+\end{thebibliography}
+\end{document}

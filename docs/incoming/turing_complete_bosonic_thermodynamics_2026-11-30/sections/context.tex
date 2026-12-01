@@ -1,0 +1,186 @@
+\section{Prior work and the novelty boundary}
+
+The link between Diophantine equations and bosonic number operators
+is established prior work. Kieu proposed Hamiltonians formed from
+Diophantine polynomials in number operators \cite{kieu2003}.
+He explicitly observed in 2006 that single-fold representations would
+remove the associated ground-state degeneracy \cite{kieu2006}.
+That observation is not new here.
+
+Smith discussed uncomputable ground-energy tasks and the degeneracy
+obstruction, including a repair using single-minimum two-exponential
+Diophantine functions \cite{smith2005}. Chabaud, Joseph, Mehraban and
+Motamedi establish undecidability for degree-eight polynomial bosonic
+ground-energy problems with a constant number of modes
+\cite{chabaud}. The degree-ten result here does not improve that degree
+bound, and fixed mode count alone is not new. Our theorem imposes the
+additional simultaneous spectral and thermal guarantees proved above.
+
+Tadaki develops noncomputable thermodynamic quantities in algorithmic
+information theory \cite{tadaki}. Baez and Stay study Gibbs ensembles
+whose microstates are halting programs, including noncomputable partition
+values \cite{baezstay}. Noncomputable thermodynamics itself is therefore
+not a new claim.
+
+The proposed contribution is the simultaneous realization of:
+\begin{itemize}
+\item every c.e.\ degree with one fixed mode bound and degree-five integer
+energy polynomials, without a spin ancilla;
+\item a known vacuum, exact gap one, compact resolvent and a uniform
+polynomial bound on spectral counting;
+\item the prescribed degree at every positive computable inverse
+temperature, including a one-mode thermal observable;
+\item strongly computable dynamics and effective summation of the
+entire nonexceptional heat trace;
+\item effective positive occupation regularization with no effective
+convergence rate when the penalty is removed; and
+\item a companion decision family with a quantitative bounded-perturbation
+guarantee at fixed temperature and fixed precision.
+\end{itemize}
+
+Quadratic compilation and the homogeneous selector are the constructive
+steps allowing these properties to coexist in a polynomial model.
+The primary-source search did not locate this exact joint theorem.
+That supports a potentially new synthesis, not certified priority.
+We do not claim resolution of an independently established named open
+problem beyond the accepted input theorem.
+
+\section{An explicit illustrative polynomial}
+
+A numerical toy model makes the construction visible. Start with
+$e=x^2$ over $\N$. Its quadratic residual $e-x^2$ homogenizes to
+$be-x^2$. With three modes define
+\[
+\begin{split}
+ T(b,e,x)&=[b(b-1)]^2+[(1-b)e]^2+[(1-b)x]^2+(be-x^2)^2,\\
+ h(b,e,x)&=e+b+6(1+b+e+x)T(b,e,x).
+\end{split}
+\]
+The vacuum has energy zero. Exceptional nonvacuum tuples are
+$(1,x^2,x)$, with energies $x^2+1$, and every other tuple has energy
+at least $6(1+b+e+x)$. The model has exact gap one and compact
+resolvent, and
+\[
+                   Z(\beta)=1+\sum_{x=0}^\infty
+                                e^{-\beta(x^2+1)}+C(\beta).
+\]
+Both terms are computable because the square set is decidable.
+The example illustrates the selector and confinement mechanism;
+it does not numerically demonstrate undecidability.
+
+The supplied compiler accepts integer polynomials, splits signed
+coefficients, introduces deterministic natural-number gate registers,
+homogenizes the residuals and generates the degree-five energy polynomial.
+It also supports the companion family. Its checks cover exact degree
+bounds, gate consistency, selector behavior, energy inequalities, an
+indexed family and the rational perturbation constants on finite examples.
+The infinite and undecidability assertions rest on the proofs above.
+
+\section{Formalization and reproducibility}
+
+The proof has five separate obligations:
+\begin{center}
+\begin{tabular}{p{0.25\linewidth}p{0.62\linewidth}}
+\toprule
+Layer & Required statement\\
+\midrule
+Source interface & Single-fold polynomial for the fixed universal c.e.\ relation.\\
+Finite algebra & Parsimonious compiler; selector zero set; degree and integer energy bounds.\\
+Spectral analysis & Diagonal closure; finite sublevels; compact resolvent; summability.\\
+Computable analysis & Effective background tails; coding lemma; strong action and regularization.\\
+Perturbations & Min--max eigenvalue comparison and explicit thermal margins.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The archive includes the LaTeX source, compiled PDF, compiler, verification
+program, example inputs, verification output, pinned source metadata,
+and an independent internal review. No Lean toolchain was available,
+and no Lean verification is claimed. A formal development should expose
+Accepted Input~\ref{input:sf} as an imported theorem or explicit hypothesis.
+
+Build commands are in \texttt{README.md}. The paper uses standard LaTeX
+packages and no external figures. The code requires Python and SymPy.
+The source lock records repository commits and exact consulted blobs.
+The original single-fold paper is cited, not presented as our own work.
+
+\section{Limits of the conclusion}
+
+The mode count and universal coefficients are finite but not numerically
+exhibited by the accepted source. We give an explicit transformation and
+degree bound, not a numerical laboratory specification of the universal
+example.
+
+Finite occupation truncations are ordinary terminating computations.
+The noncomputability is in obtaining certified errors for the full
+infinite occupation space. A fixed tolerance for one fixed real can
+always be hard-coded; the fixed-model assertion concerns all requested
+precisions. Fixed-tolerance undecidability belongs to the varying family
+of Theorem~\ref{thm:robust}.
+
+Bounded-perturbation stability is in operator norm. Small coefficient
+changes of unbounded monomials need not be small in that norm, as the
+occupation-regularization theorem demonstrates. No assertion is made
+about physically preparing arbitrary Gibbs states, efficient
+implementation of evolution, or computation beyond the Turing model.
+
+The precise conclusion is that a known ground state, unit gap,
+polynomial spectral counting and finite analytic heat traces are
+compatible with every c.e.\ degree of equilibrium noncomputability
+under the accepted single-fold theorem.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{openaiSF}
+OpenAI, \emph{Single-fold Diophantine representations},
+September 24, 2026, Theorem 1.1 and the consequences section.
+Repository \texttt{openai/math}, commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026}{Pinned manuscript directory}.
+Source blobs: \texttt{SOURCE\_LOCK.json}.
+
+\bibitem{anthropic}
+Anthropic, \emph{formal-math}, README and project statements,
+commit \texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\url{https://github.com/anthropics/formal-math}.
+
+\bibitem{axiom}
+AxiomMath, \emph{The extended Riemann hypothesis for totally real fields},
+README and \texttt{main.lean}, commit
+\texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\url{https://github.com/AxiomMath/erh-totally-real}.
+
+\bibitem{kieu2003}
+T.~D. Kieu, \emph{Quantum algorithm for Hilbert's tenth problem},
+International Journal of Theoretical Physics 42 (2003), 1461--1478.
+\href{https://arxiv.org/abs/quant-ph/0110136}{arXiv:quant-ph/0110136};
+\href{https://doi.org/10.1023/A:1025780028846}{doi:10.1023/A:1025780028846}.
+
+\bibitem{kieu2006}
+T.~D. Kieu, \emph{Reply to Andrew Hodges}, 2006,
+printed p.~4, single-fold representations and degeneracy.
+\href{https://arxiv.org/abs/quant-ph/0602214}{arXiv:quant-ph/0602214v2}.
+
+\bibitem{smith2005}
+W.~D. Smith, \emph{Three counterexamples refuting Kieu's plan for
+quantum adiabatic hypercomputation; and some uncomputable quantum
+mechanical tasks}, preprint dated May 28, 2005, pp.~1--2.
+\href{https://www.rangevoting.org/WarrenSmithPages/homepage/kieubust.pdf}{Author-hosted primary manuscript}.
+
+\bibitem{chabaud}
+U.~Chabaud, M.~Joseph, S.~Mehraban and A.~Motamedi,
+\emph{Bosonic Quantum Computational Complexity},
+Quantum 10 (2026), 2110; earlier version, ITCS 2025, 33:1--33:19.
+\href{https://doi.org/10.22331/q-2026-05-20-2110}{doi:10.22331/q-2026-05-20-2110};
+\href{https://arxiv.org/abs/2410.04274}{arXiv:2410.04274v3}.
+
+\bibitem{tadaki}
+K.~Tadaki, \emph{A statistical mechanical interpretation of algorithmic
+information theory}, 2008.
+\href{https://arxiv.org/abs/0801.4194}{arXiv:0801.4194}.
+
+\bibitem{baezstay}
+J.~C. Baez and M.~Stay, \emph{Algorithmic Thermodynamics},
+Mathematical Structures in Computer Science 22 (2012), 771--787.
+\href{https://arxiv.org/abs/1010.2067}{arXiv:1010.2067v2}.
+\end{thebibliography}
+

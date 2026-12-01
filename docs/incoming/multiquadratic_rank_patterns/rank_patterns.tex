@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!55!black,citecolor=blue!50!black]{hyperref}
+\geometry{margin=1.05in}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Sha}{\mathop{\mathrm{Sha}}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\OR}{\operatorname{OR}}
+\newcommand{\Sel}{\operatorname{Sel}}
+\title{A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions\\[4pt]\large Boolean cubic rigidity, simultaneous realization, and full BSD in every subfield}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the Goldfeld density and low-Selmer-corank full Birch--Swinnerton-Dyer theorems in the OpenAI mathematics collection, we classify exactly the functions that can occur as simultaneous ranks of the quadratic-character constituents of an elliptic curve over a totally real multiquadratic extension, when each constituent has rank zero or one and analytic rank equals algebraic rank. They are precisely the Boolean functions of the form $Q+ABC$, with $Q$ of degree at most two and $A,B,C$ homogeneous linear. The single cubic term is forced by the three-dimensional squareclass group of $\Q_2$; split multiplicative reduction at $2$ realizes it, and odd split multiplicative primes realize the remaining quadratic part. For each dimension and base rank we construct one curve that realizes every permitted pattern, in infinitely many collectively linearly disjoint extensions. Full BSD holds over every intermediate field. A sharp consequence is a rank gap: if the total rank is neither zero nor the field degree, it lies between one eighth and seven eighths of that degree (for degree at least eight). We exhibit fixed curves attaining the two extremes in arbitrarily large degrees. The root-number obstruction itself is independent of the recent theorems.
+\end{abstract}
+
+\section{Statement and scope}
+Put $V=\F^r$. A Boolean function is identified with its unique multilinear polynomial in $\F[x_1,\ldots,x_r]/(x_i^2-x_i)$; degree always means degree in this algebra. All equalities between Boolean functions are in $\F$, except for sums explicitly described as integer sums. Let $d_1,\ldots,d_r$ be positive squarefree integers whose classes in $\Q^\times/\Q^{\times2}$ are linearly independent. Write
+\[
+ K=\Q(\sqrt{d_1},\ldots,\sqrt{d_r}),\qquad d_x=\operatorname{sf}\left(\prod_i d_i^{x_i}\right)\quad (x\in V),
+\]
+where $\operatorname{sf}$ denotes the positive squarefree representative. In particular, $d_0=1$. Via Kummer theory, $V$ identifies with the character group of $G=\operatorname{Gal}(K/\Q)$; a character acts on $\sqrt{d_x}$ by its sign. For an elliptic curve $E/\Q$, let $E^{(d)}$ denote its quadratic twist, $a(E)=\ord_{s=1}L(E,s)$ its analytic rank, $R(E)=\rk E(\Q)$ its algebraic rank, and $w(E)\in\{\pm1\}$ its global root number.
+
+\begin{theorem}[Classification and universality]\label{thm:main}
+Assume the two repository inputs in Section~\ref{sec:inputs}. For every $r\ge1$ and every $c\in\{0,1\}$ there exists an elliptic curve $E_{r,c}/\Q$ of analytic and algebraic rank $c$ such that the following are equivalent for a Boolean function $q:V\to\F$ with $q(0)=c$:
+\begin{enumerate}
+\item There exist a curve $E/\Q$ and a totally real multiquadratic extension $K/\Q$ as above for which
+\[ a(E^{(d_x)})=R(E^{(d_x)})=q(x)\quad\text{for all }x\in V. \]
+\item There are a Boolean polynomial $Q$ of degree at most two and homogeneous linear forms $A,B,C$ on $V$ with $q=Q+ABC$.
+\item The fixed curve $E_{r,c}$ realizes the pattern in (1) for infinitely many collectively linearly disjoint such extensions. Full BSD, including finiteness of $\Sha$, holds for this curve over every intermediate field of each extension.
+\end{enumerate}
+More precisely, for a subspace $U\le V$ let $F_U=\Q(\sqrt{d_x}:x\in U)$. In the realizations of (3),
+\begin{equation}\label{eq:subrank}
+ \rk E_{r,c}(F_U)=\ord_{s=1}L(E_{r,c}/F_U,s)=\sum_{x\in U}q(x),
+\end{equation}
+where the sum is in $\Z$. Collectively linearly disjoint means the compositum of any $m$ distinct constructed fields has degree $2^{rm}$.
+\end{theorem}
+
+This is not a claim that arbitrary Boolean functions are possible. For instance, for $r\ge6$ the function $x_1x_2x_3+x_4x_5x_6$ is impossible even as a root-number pattern. Nor is this a claim that every multiquadratic extension has minimal constituents; it classifies the minimal-constituent regime, and supplies many realizations.
+
+\section{Inputs and dependency ledger}\label{sec:inputs}
+The following are accepted precisely as requested, rather than reproved.
+\begin{itemize}
+\item \textbf{G (Goldfeld density).} For every fixed elliptic curve $D/\Q$, among signed squarefree integers ordered by absolute value, twists of analytic rank $0$ and $1$ each have limiting density $1/2$. In particular the exceptional set of parameters of analytic rank $\ge2$ is $o(X)$ for $0<|d|\le X$. This is the main density theorem of the October 7 manuscript \cite{goldfeld} (family 006). The bound $o(X)$ also holds on restricting to positive parameters; no separate positive-sign half-density assertion is required.
+\item \textbf{B (full BSD in low Selmer corank).} For any elliptic curve $D/\Q$ whose full $p^\infty$-Selmer group has $\Z_p$-corank $0$ or $1$ for some prime $p$, the entire BSD formula, rank equality and finiteness of $\Sha$ hold. This is the main theorem of \cite{bsd} (family 002). In particular, every curve of analytic rank $0$ or $1$ satisfies full BSD under B: Gross--Zagier--Kolyvagin and modularity give algebraic rank equality and finite $\Sha$, and the exact Selmer sequence then gives corank equal to rank. This use does not assume that algebraic rank alone controls Selmer corank.
+\end{itemize}
+The classical inputs used below are modularity and the functional equation, Gross--Zagier--Kolyvagin (as just stated), local root-number formulas for good and multiplicative reduction and ramified twists thereof, squareclasses of local fields, and compatibility of BSD with products, isogenies and Weil restriction. We use no unproved uniformity in G, no independence heuristic for twist ranks, no effective rate in G, and no conjecture on ranks over general number fields. The three repositories were inspected via their README files and the OpenAI manuscript catalogue; the exact mathematical dependencies are the two OpenAI results above. Neither the ETH nor the tensor results from the Anthropic repository are needed. The AxiomMath ERH result gives an additional, separate consequence for the fields in Section~\ref{sec:erh}.
+
+\section{A universal local factorization}\label{sec:local}
+Let $S$ be the set of odd primes of bad reduction of a fixed $E/\Q$. For every prime $p$ put $T_p=\Q_p^\times/\Q_p^{\times2}$, regarded as an $\F$-vector space. For odd $p$ it has dimension two, with coordinates given by the valuation parity $a_p$ and the square/nonsquare unit part. At $p=2$ its dimension is three, with basis $2,-1,5$; write the coordinates as $(a,b,t)$. The sign $\eta_2(2^a u)=(-1)^{(u-1)/2}$ for an odd $2$-adic unit $u$ (read modulo 4) is well-defined on $T_2$, and equals $(-1)^b$.
+
+For a local squareclass $z\in T_p$ define normalized signs by
+\begin{align}
+ (-1)^{f_p(z)}&=\left(\frac{-1}{p}\right)^{a_p(z)}\frac{w_p(E^{(z)})}{w_p(E)} &&(p\in S),\label{eq:fp}\\
+ (-1)^{f_2(z)}&=\eta_2(z)\frac{w_2(E^{(z)})}{w_2(E)}.\label{eq:f2}
+\end{align}
+Here $E^{(z)}$ is the twist over the local field; the formula is independent of representatives, and all $f_p(0)=0$. The notation $w_p$ denotes the local root number.
+
+\begin{lemma}[Finite local dependence]\label{lem:local}
+For every positive squarefree $d$, writing $[d]_p$ for its local class,
+\begin{equation}\label{eq:sign}
+ w(E^{(d)})=w(E)(-1)^{f_2([d]_2)+\sum_{p\in S}f_p([d]_p)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At the real place the sign of an elliptic curve is $-1$. At an odd good prime $p$, the sign of a twist is $1$ for an unramified twist and $(-1/p)$ for a ramified quadratic twist. The latter follows from the epsilon-factor formula for an unramified two-dimensional representation twisted by a ramified quadratic character: the two Gauss-sum signs multiply to $\chi(-1)$, since the normalized determinant is trivial, and $\chi(-1)=(-1/p)$ at odd $p$. (See \cite{rohrlich,parity}.) Thus the contribution of all good odd primes is $\prod_{p\notin S,\ p\text{ odd},\ p\mid d}(-1/p)$. The product over \emph{all} odd prime divisors of a positive squarefree $d$ is $(-1)^{(u-1)/2}$ for the positive odd part $u$ of $d$. Removing the bad prime factors and incorporating the actual bad local signs gives \eqref{eq:sign}. This argument includes $p=3$ when it is good; the tame quadratic character formula holds at every odd prime. At $2$ no good-reduction twisting formula is required.
+\end{proof}
+
+\begin{proposition}[Root-number cubic rigidity]\label{prop:rigid}
+For any elliptic curve over $\Q$ and any totally real multiquadratic extension as above, write $w(E^{(d_x)})=(-1)^{q_w(x)}$. Then $q_w=Q+ABC$, where $Q$ has degree at most two and $A,B,C$ are homogeneous linear forms.
+\end{proposition}
+\begin{proof}
+The map $L_p:x\mapsto[d_x]_p$ is linear because squarefree reduction changes the product by a square. Equation~\eqref{eq:sign} gives $q_w(x)=q_w(0)+f_2(L_2x)+\sum_{p\in S} f_p(L_px)$. Every function on a two-dimensional binary space has degree at most two; substituting linear forms cannot increase degree. Every function on a three-dimensional binary space is a polynomial of degree at most two plus at most the single cubic monomial in its three coordinates. Composing with $L_2$ proves the claim, allowing the cubic term to vanish or become lower-degree if its three factors are dependent. By the functional equation, analytic rank has parity $q_w(x)$; hence if it is always zero or one then it is exactly $q_w(x)$.
+\end{proof}
+
+\section{Local gates for the converse}\label{sec:gates}
+\begin{lemma}[Split multiplicative primes]\label{lem:gates}
+If $E$ has split multiplicative reduction at an odd prime $p\equiv1\pmod4$, then in valuation/unit coordinates $(a,b)$ the normalized function in \eqref{eq:fp} is
+\[ f_p(a,b)=a+b+ab=\OR_2(a,b). \]
+If $E$ has split multiplicative reduction at $2$, its normalized function in coordinates $(a,b,t)$ for the basis $2,-1,5$ is
+\begin{equation}\label{eq:or3}
+ f_2(a,b,t)=a+b+t+ab+at+bt+abt=\OR_3(a,b,t).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a split multiplicative curve the trivial twist has sign $-1$; the nontrivial unramified quadratic twist has nonsplit multiplicative reduction and sign $+1$; a ramified quadratic twist has sign $\chi_z(-1)$, with $\chi_z$ the quadratic character of the local field associated to $z$ (the potentially multiplicative formula, \cite[Prop.~3]{rohrlich}). At an odd $p\equiv1\pmod4$, $-1$ is a square, so $\chi_z(-1)=1$ for all $z$. The normalized sign is $+1$ at the zero class and $-1$ at all three nonzero classes.
+
+At $2$, the unramified quadratic class is $5$ (the polynomial $X^2-X-1$ has irreducible reduction mod $2$ and discriminant $5$). The local Hilbert symbol $\chi_z(-1)=(z,-1)_2$ equals $(-1)^b=\eta_2(z)$: this follows, for example, from the standard formula for the dyadic Hilbert symbol, or from the facts that $2,5$ are norms from $\Q_2(i)$ and $-1$ is not. Indeed $2=1^2+1^2$, $5=1^2+2^2$; if $x^2+y^2=-1$ in $\Q_2$, scaling by the minimum valuation shows that a negative minimum would give a sum of two integral squares divisible by $4$ with at least one odd summand, impossible, and a nonnegative minimum is excluded modulo $4$. Hence for ramified classes the $\eta_2$ factor in \eqref{eq:f2} cancels $\chi_z(-1)$, leaving normalized sign $-1$. For $5$, the normalized sign is also $-1$, and for the trivial class it is $+1$. The indicator of a nonzero vector is the indicated Boolean OR polynomial.
+\end{proof}
+
+\begin{lemma}[Programming a quadratic remainder]\label{lem:quadratic}
+Every Boolean polynomial $h$ on $V$ of degree at most two with $h(0)=0$ is a sum of at most $\lfloor r/2\rfloor+1$ functions of the form $\OR_2(U,W)$ for homogeneous linear forms $U,W$.
+\end{lemma}
+\begin{proof}
+Its polarization $B_h(x,y)=h(x+y)+h(x)+h(y)$ is alternating bilinear. By symplectic decomposition of an alternating form over $\F$, there are linear forms $U_i,W_i$ ($1\le i\le s$, $2s=\operatorname{rank}B_h\le r$) such that $B_h$ is the sum of the polarizations of $U_i W_i$. Explicitly, choose a pair with pairing one, split off its two-dimensional nondegenerate span, and induct on the orthogonal complement. Thus $h+\sum_i U_iW_i$ has zero polarization, vanishes at zero, and is linear. Replacing products by $\OR_2(U_i,W_i)=U_iW_i+U_i+W_i$ changes only the linear part. One last gate $\OR_2(0,L)=L$ handles that part. Zero gates can be added to pad the list.
+\end{proof}
+
+For $q=Q+ABC$ with $q(0)=c$, use the dyadic gate $\OR_3(A,B,C)$. The remainder $h=q+c+\OR_3(A,B,C)$ is quadratic and vanishes at zero, by \eqref{eq:or3}. Lemma~\ref{lem:quadratic} supplies the required odd gates. This proves that local squareclass maps will realize $q$ as a root-number pattern on a curve with split multiplicative reduction at $2$ and at $\lfloor r/2\rfloor+1$ odd primes congruent to one modulo four, provided all other odd bad local maps are zero. The next two sections show that the curve and the generators can simultaneously be chosen with the actual required ranks.
+
+\section{Positive-density local constraints and rank induction}\label{sec:induction}
+\begin{lemma}[Squarefree local prescription]\label{lem:crt}
+At finitely many primes, prescribe arbitrary local squareclasses $z_p\in T_p$. The positive squarefree integers with these classes have positive lower density among positive integers. This remains true if finitely many other primes are required not to divide the integer.
+\end{lemma}
+\begin{proof}
+Include $2$ in the prescribed set (choose any class if no dyadic constraint is needed). At odd primes impose a residue modulo $p^2$: for valuation parity zero choose a unit of the desired squareclass, and for parity one choose $p$ times such a unit modulo $p^2$. At $2$ impose $d\equiv 2^a u\pmod {16}$ with the desired odd unit $u\bmod8$ and $a\in\{0,1\}$. This forces the local class, excludes divisibility by $4$, and works whether $d$ is odd or even. Additional nondivisibility constraints can be imposed by units modulo the respective prime squares. The Chinese remainder theorem yields a residue $b\pmod M$ with $p^2\mid M$ and $p^2\nmid b$ for all $p\mid M$.
+
+For completeness, using $\mathbf1_{\rm sf}(n)=\sum_{k^2\mid n}\mu(k)$, the number of squarefree integers in this residue up to $X$ is
+\[
+ \frac{X}{M}\sum_{\substack{k\le\sqrt X\\(k,M)=1}}\frac{\mu(k)}{k^2}+O(\sqrt X)
+ =\frac{X}{M}\prod_{p\nmid M}(1-p^{-2})+O_M(\sqrt X).
+\]
+Terms with $(k,M)>1$ cannot occur; for the others there is one residue modulo $Mk^2$. The constant is strictly positive.
+\end{proof}
+
+\begin{lemma}[Simultaneous minimality with fixed local maps]\label{lem:ind}
+Fix $E/\Q$ of analytic rank zero or one, finitely many primes $T$, and linear maps $L_p:V\to T_p$ for $p\in T$. Assuming G, there exist positive squarefree independent $d_1,\ldots,d_r$ with $[d_i]_p=L_p(e_i)$ such that all $2^r$ twists $E^{(d_x)}$ have analytic rank zero or one. Moreover infinitely many collectively linearly disjoint fields with these properties exist.
+\end{lemma}
+\begin{proof}
+Induct on $i$, having chosen $d_1,\ldots,d_{i-1}$ with the stated rank condition. For each of the finitely many prior products $d_x$, G applied to the \emph{fixed} curve $E^{(d_x)}$ excludes only $o(X)$ positive squarefree $d\le X$ for which its twist by $d$ has analytic rank at least two. A finite union is still $o(X)$. Lemma~\ref{lem:crt} gives at least $\delta X+O(\sqrt X)$ candidates for some $\delta>0$ with the required local classes at $T$. Also forbid divisibility by every prime outside $T$ occurring in previous generators. Exclude the finitely many candidates supported entirely on $T$. At least one admissible $d_i$ remains for sufficiently large $X$, in fact a positive lower density remains. It has a private prime outside $T$ which does not divide any prior generator. Twisting twice is twisting by the product up to a square, so each new vertex $E^{(\operatorname{sf}(d_xd_i))}$ has analytic rank $0$ or $1$. The previous vertices are unchanged. Private primes guarantee independence of the generators in $\Q^\times/\Q^{\times2}$.
+
+To construct more fields, at each finite stage forbid all primes outside $T$ occurring in all earlier generators across all earlier fields. The same argument applies because this is only a finite list at each step. All the chosen generators across fields have pairwise disjoint nonempty supports outside $T$. Every finite collection of them is independent by taking the valuation at a private prime of each generator; Kummer theory gives the asserted compositum degrees. No claim of a simultaneous box-density estimate or uniform error over growing families is used.
+\end{proof}
+
+\section{A fixed universal elliptic curve for each dimension}\label{sec:curve}
+Put $m=\lfloor r/2\rfloor+1$. Choose distinct odd primes $p_1,\ldots,p_m,p_*$ congruent to $1\pmod4$ (existence follows from Dirichlet, or the elementary proof of infinitude of primes $1\bmod4$). Set $B_0=2p_*\prod_{j=1}^m p_j$. Consider the nonsingular integral model
+\begin{equation}\label{eq:model}
+ E_*:\quad y^2+xy=x^3+B_0,\qquad c_4=1,\quad \Delta=-B_0(1+432B_0).
+\end{equation}
+For every prime dividing $B_0$ the model is minimal since $c_4$ is a unit, the special fiber is nodal, and the tangent cone at $(0,0)$ is $y(y+x)$ with two distinct rational tangent lines, even in characteristic two. Thus it has split multiplicative reduction there. There may be other bad primes, and we do not ignore them.
+
+Choose a positive squarefree twist $d_*$ of $E_*$ as follows. At $2$ and at every odd bad prime other than $p_*$ prescribe the trivial local squareclass. At $p_*$ prescribe the trivial class if $w(E_*)=(-1)^c$, and otherwise the nonsquare unit class. Equation~\eqref{eq:sign} and Lemma~\ref{lem:gates} give $w(E_*^{(d_*)})=(-1)^c$ for every such twist. By Lemma~\ref{lem:crt} and G a choice with analytic rank $0$ or $1$ exists; its rank is exactly $c$ by parity, and its algebraic rank is the same by Gross--Zagier--Kolyvagin. Define $E_{r,c}=E_*^{(d_*)}$. It retains split multiplicative reduction at $2,p_1,\ldots,p_m$. By B it satisfies full BSD over $\Q$. The construction does not require an explicit numerical $d_*$ or a rate of Goldfeld convergence.
+
+Now for a specified $q$ satisfying (2), choose maps $L_2=(A,B,C)$ and $L_{p_j}=(U_j,W_j)$ according to the gate construction of Section~\ref{sec:gates}. At every remaining odd bad prime of $E_{r,c}$, including any newly bad primes introduced by $d_*$, prescribe the zero map. Lemma~\ref{lem:ind}, with $T$ containing $2$ and all odd bad primes of the \emph{new} curve, yields fields with these maps and all twists minimal. Equation~\eqref{eq:sign} gives exactly $w(E_{r,c}^{(d_x)})=(-1)^{q(x)}$. Functional-equation parity converts the sign pattern into analytic ranks, and the classical rank-zero/one theorem converts these into algebraic ranks. Input B gives full BSD for each constituent, including $x=0$. This completes the realization of all characters, with a curve independent of the particular pattern $q$.
+
+\section{From character ranks to full BSD over every subfield}
+Let $F=F_U$ for a subspace $U\le V$. The characters of $\operatorname{Gal}(F/\Q)$ are precisely the elements of $U$. The standard character idempotents
+\[
+ e_x=\frac{1}{[F:\Q]}\sum_{g\in\operatorname{Gal}(F/\Q)}\chi_x(g)g
+\]
+split $E(F)\otimes_\Z\Q$ into eigenspaces isomorphic to $E^{(d_x)}(\Q)\otimes_\Z\Q$ (twisting identifies the rational points of the twist with the corresponding sign-eigenspace after tensoring; alternatively use the isogeny below). This gives the first equality in \eqref{eq:subrank}. The L-function factorization, including the local factors at ramified primes, follows from Artin formalism on the Tate module:
+\[
+ L(E/F,s)=\prod_{x\in U}L(E^{(d_x)}/\Q,s).
+\]
+All factors have analytic continuation and a functional equation by modularity, so orders of vanishing add. This gives the second equality in \eqref{eq:subrank}.
+
+For the leading coefficient and $\Sha$, use the isogeny of abelian varieties over $\Q$
+\begin{equation}\label{eq:weil}
+ \operatorname{Res}_{F/\Q}(E_F)\ \sim_{\Q}\ \prod_{x\in U} E^{(d_x)}.
+\end{equation}
+To see the isogeny, over $F$ the Weil restriction is a product of $[F:\Q]$ copies of $E$. The character matrix (entries $\pm1$), followed on each component by the twisting isomorphism, gives an equivariant morphism from the product of twists. The transpose of the character matrix times the matrix is $[F:\Q]I$, so the morphism is an isogeny after base change and descends to $\Q$. Full BSD is preserved by products and isogenies of abelian varieties and transfers between an abelian variety over a number field and its Weil restriction (Milne's theorem, \cite{milne,compat}). These statements include finiteness of the Tate--Shafarevich group and use the usual compatible BSD normalizations over number fields. Since each factor on the right satisfies full BSD, the curve over $F$ does as well. No separate cancellation of regulators or Tamagawa numbers is being assumed. This proves (2)$\Rightarrow$(3) in Theorem~\ref{thm:main}; (3)$\Rightarrow$(1) is immediate, and (1)$\Rightarrow$(2) was proved in Proposition~\ref{prop:rigid}.
+
+\section{Consequences and sharpness}
+\begin{corollary}[Universal eighth-degree rank gap]\label{cor:gap}
+Let $r\ge3$, let $E/\Q$ and $K/\Q$ be as in Theorem~\ref{thm:main}, and suppose every constituent has analytic and algebraic rank equal in $\{0,1\}$. Put $D=[K:\Q]=2^r$. Then either $\rk E(K)\in\{0,D\}$ or
+\begin{equation}\label{eq:gap}
+ D/8\le\rk E(K)\le 7D/8.
+\end{equation}
+The inequalities are sharp in every such degree, even with full BSD over all subfields, and the lower and upper extremes each occur for a fixed curve independent of $r$.
+\end{corollary}
+\begin{proof}
+By Proposition~\ref{prop:rigid}, the rank pattern has Boolean degree at most three. For a nonzero Boolean polynomial $f$ of degree $k\le3$, choose a monomial of maximal degree with support $J$. Upon fixing all variables outside $J$, the coefficient of $\prod_{j\in J}x_j$ remains one (there are no terms of higher degree). The sum modulo two of $f$ on each $J$-cube equals that coefficient, so each of the $2^{r-k}$ such cubes contains at least one input of value one. Thus $\wt(f)\ge2^{r-k}\ge D/8$. Apply this to $q$ and $1+q$, with the total rank equal to the integer weight of $q$. The functions $x_1x_2x_3$ and $1+x_1x_2x_3$ attain equality and satisfy the theorem.
+
+In fact only one odd split multiplicative prime besides the dyadic gate is needed for the extreme patterns, because the Boolean identity
+\begin{equation}\label{eq:magic}
+ \OR_3(a,b,t)+\OR_2(a+b,a+t)=abt
+\end{equation}
+holds by expansion in the Boolean algebra. Construct a rank-$c$ curve with split multiplicative reduction at $2$ and one odd prime $p\equiv1\bmod4$ using \eqref{eq:model} and the spare prime $p_*$. For every $r\ge3$, use $L_2(x)=(x_1,x_2,x_3)$, $L_p(x)=(x_1+x_2,x_1+x_3)$ and zero maps elsewhere. Lemma~\ref{lem:ind} works for each dimension with this same curve. If $c=0$ its total rank is $D/8$, if $c=1$ it is $7D/8$. Full BSD follows as before.
+\end{proof}
+The gap is not a restriction on all possible Mordell--Weil ranks over all multiquadratic fields: one or more higher-rank constituents could invalidate it. The identical gap for the number of odd-sign characters, when this count is neither zero nor the full degree, holds without G or B for every $E,K$. In particular the necessity is not a density assertion.
+
+\begin{corollary}[An impossible cubic pattern]\label{cor:impossible}
+For $r\ge6$, $q=x_1x_2x_3+x_4x_5x_6$ is not an elliptic-curve root-number pattern on the characters of a real multiquadratic extension.
+\end{corollary}
+\begin{proof}
+For a Boolean function of degree at most three its third polarization is
+\[
+ T_q(u,v,w)=\sum_{I\subseteq\{1,2,3\}} q\left(\sum_{i\in I} z_i\right),
+ \qquad (z_1,z_2,z_3)=(u,v,w).
+\]
+It vanishes on quadratic functions. For $ABC$ it is the alternating three-form $A\wedge B\wedge C$ (expand; minus equals plus in $\F$). The radical of a nonzero decomposable three-form on a six-dimensional space contains the intersection of the kernels of its three linear factors and hence has dimension at least three. Restrict the proposed pattern to the first six coordinates. Its third polarization is $e_1^*\wedge e_2^*\wedge e_3^*+e_4^*\wedge e_5^*\wedge e_6^*$; its radical is zero: contraction with any nonzero vector has a nonzero component supported on at least one of the disjoint triples. It is therefore not decomposable. Apply Proposition~\ref{prop:rigid}.
+\end{proof}
+
+\begin{corollary}[Finite local spectrum for a fixed curve]
+Fix $E/\Q$ and let $S$ be its odd bad primes. Put $M_E=3+2|S|$. In any degree-$2^r$ extension in the minimal-constituent regime, the normalized rank $2^{-r}\rk E(K)$ belongs to a finite set depending only on $E$, and the rank is divisible by $2^{\max(0,r-M_E)}$.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:sign} the Boolean pattern factors through the linear localization map $V\to T_2\oplus\bigoplus_{p\in S}T_p$. Each point of its image $H$ has the same number $2^{r-\dim H}$ of preimages. The normalized rank is the fraction of points in $H$ with odd sign for the fixed local Boolean function. There are only finitely many subspaces $H$ of a fixed finite vector space of dimension $M_E$, and $\dim H\le M_E$ gives the divisibility. In the presence of G, if $E$ itself has minimal analytic rank then every linear map into this local space is realizable by Lemma~\ref{lem:ind}, so the finite local spectrum gives an exact description of all normalized ranks for this fixed curve in the minimal regime, with image dimensions bounded by $r$.
+\end{proof}
+
+\paragraph{Example.} For $r=6$ and $q=x_1x_2x_3+x_4x_5$ the two terms depend on disjoint variables. The first is one on $1/8$ of the inputs and the second on $1/4$. Their XOR is one on $1/8+1/4-2(1/8)(1/4)=5/16$, giving rank $20$ over the degree-$64$ field and full BSD over all subfields. The subfield with character space spanned by the first three coordinate vectors has rank $1$, while the subfield spanned by the fourth and fifth has rank $1$. Formula~\eqref{eq:subrank} computes every other rank as well.
+
+\section{Relation to ERH and the literature}\label{sec:erh}
+All fields constructed here and all their subfields are totally real. Under the stated assumption on the AxiomMath repository \cite{axiom}, their Dedekind zeta functions have no nontrivial zero off the critical line (the right-half-plane statement for the pole-removed zeta function plus the classical functional equation gives this). The cited repository also asserts nonvanishing for norm-composed Dirichlet twists on that half-plane. Thus these rank and full-BSD realizations can simultaneously be equipped with the claimed zeta zero-free property. This is an ancillary consequence, not a step in the rank proof; Dedekind ERH is not GRH for the elliptic-curve L-functions in this paper.
+
+For context, Costa and Lozano-Robledo \cite{costa} study rank growth in multiquadratic extensions, obtaining lower bounds by constructing twists with points and controlled root numbers, in part under parity hypotheses. Classical local root-number dependence, parity phenomena and Weil-restriction rank formulas are well established \cite{parity,rohrlich,milne}. The specific contribution here is the exact class of attainable Boolean minimal-rank patterns, the one-curve-per-dimension universality and collective disjointness, together with the sharp eighth-degree gap and the simultaneous full-BSD transfer. The focused literature search did not locate this exact formulation. That is not a priority guarantee: it is a candidate novel structural result, not a claim to have independently settled Goldfeld or BSD, nor a claim that the present theorem has been peer reviewed. The proof is conditional on the repository inputs, per the task. Only the necessity and sign-count gap are unconditional with respect to these inputs.
+
+\section{Verification notes and further research questions}
+The companion Python script verifies the finite Boolean gate identities, the polarization elimination algorithm, sample weights and the nondecomposable cubic obstruction by exact finite computation. It is not a proof of the analytic assumptions, does not compute actual elliptic-curve ranks, and is not a Lean formalization. The mathematical existence argument is independent of finite tests. In particular, it avoids the unjustified inference that density-one sets intersect arbitrary sparse parameterizations: every new parameter is sampled from a fixed positive-density arithmetic condition, with a finite union of exceptional sets for fixed curves.
+
+Natural follow-ups are: (i) classify the local spectra explicitly for particular curves, including the dyadic additive-reduction cases; (ii) determine the exact set of possible integer weights of $Q+ABC$ in general dimension; (iii) obtain effective bounds for the first field of a given pattern, requiring quantitative control of the exceptional sets in G; (iv) extend the construction to mixed-sign multiquadratic fields and to higher-order characters, where local squareclass algebra is replaced by higher Kummer groups; (v) study whether additional arithmetic invariants, especially the $2$-primary Selmer groups or the individual BSD factors, admit prescribed patterns. No quantitative discriminant bound or classification of higher-rank constituents is asserted here.
+
+\begin{thebibliography}{99}
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the 2-converse for elliptic curves}, 7 October 2026, family 006. Main density theorem, introduction. \href{https://github.com/openai/math/tree/main/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026}{Manuscript and sources}.
+\bibitem{bsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank}, 7 October 2026, family 002. Main theorem, introduction. \href{https://github.com/openai/math/tree/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026}{Manuscript and sources}.
+\bibitem{rohrlich} D. E. Rohrlich, Variation of the root number in families of elliptic curves, \emph{Compositio Math.} 87 (1993), 119--151, especially Proposition 3. \url{https://www.numdam.org/item/CM_1993__87_2_119_0/}.
+\bibitem{parity} \emph{Root numbers and parity phenomena}, Bull. London Math. Soc., DOI \href{https://doi.org/10.1112/blms.12931}{10.1112/blms.12931}, especially the local formulas and quadratic-twist periodicity (Theorems 2.3 and 2.13). See the linked article for full bibliographic metadata.
+\bibitem{milne} J. S. Milne, On the arithmetic of abelian varieties, \emph{Invent. Math.} 17 (1972), 177--190, Theorem 1 (Weil restriction and BSD).
+\bibitem{compat} R. van Bommel, \emph{The Birch and Swinnerton-Dyer conjecture explained}, lecture notes, Sections 9.4--9.5, Theorems 9.5 and 9.8. \url{https://raymondvanbommel.nl/teaching/tcc2025.pdf}.
+\bibitem{costa} D. T. Costa and A. Lozano-Robledo, Elliptic curve rank growth in multi-quadratic extensions, arXiv:2610.31925, October 2026, revised November 2026. \url{https://arxiv.org/abs/2610.31925}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository README and main theorems, 29 November 2026. \url{https://github.com/AxiomMath/erh-totally-real}. Conditional on three cited literature theorems as documented there.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository catalogue consulted for research directions. \url{https://github.com/anthropics/formal-math}. Not a logical dependency of the main result.
+\end{thebibliography}
+\end{document}

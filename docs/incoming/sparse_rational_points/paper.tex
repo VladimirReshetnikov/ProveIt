@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\A}{\mathbb A}\newcommand{\Gm}{\mathbb G_m}\newcommand{\Qbar}{\overline{\mathbb Q}}
+\title{\textbf{Parsimonious smoothification of rational Diophantine problems}\\[3pt]\large Undecidability for sparse quadratic complete intersections with surjective local projections}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an explicit, unconditional geometric transformation of any rational polynomial equation into a smooth geometrically integral affine complete intersection. The transformation induces a bijection of rational point sets, yet its projection to the original input coordinates is surjective over every completion of $\Q$. A circuit compilation realizes the variety by multi-affine equations of degree at most two, with at most three monomials per equation, coefficients in $\{-1,0,1\}$, and at most three equation occurrences per variable. Assuming the rational Hilbert tenth theorem and its Turing-degree refinement in OpenAI's October 2026 manuscript, rational-point existence on this restricted, everywhere locally soluble class has Turing degree $0'$. The construction uses two copies of the classical congruent-number curve $y^2=x^3-x$, rather than resolution of singularities. It preserves finite rational-point counts exactly. The geometric transformation is proved independently of the new arithmetic input; the latter is invoked only for undecidability and noncomputable height bounds.
+\end{abstract}
+
+\section{Statement and scope}
+For $f\in\Z[x_1,\ldots,x_n]$ write $V_f(\Q)=\{\mathbf x\in\Q^n:f(\mathbf x)=0\}$. Throughout, affine varieties and complete intersections are over $\Q$ unless otherwise specified. A completion means $\mathbb R$ or $\Q_p$ for a prime $p$. We use the following arithmetic input, exactly as requested, without re-proving it:
+
+\medskip\noindent\textbf{Input H.} Rational polynomial solvability has Turing degree $0'$. This is the main theorem and the Turing-degree corollary in \cite{openai}, especially Section 7 of its source. In particular, the theorem there does not assert many-one completeness of rational solvability, nor a fixed-variable bound. All claims here about the degree of a decision problem are relative to Input H.
+
+\begin{theorem}[Parsimonious local-universal smoothification]\label{thm:main}
+There is an effective transformation $f\mapsto (Y_f,\pi_f)$, where $Y_f$ is a smooth geometrically integral affine complete intersection of dimension $n+2$ and $\pi_f:Y_f\to\A^n$ is a smooth surjective morphism, such that:
+\begin{enumerate}
+\item $\pi_f:Y_f(\Q)\to V_f(\Q)$ is a bijection. Its inverse on $V_f(\Q)$ is explicitly computable, including all auxiliary coordinates.
+\item For every completion $k$ of $\Q$, the map $Y_f(k)\to k^n$ is surjective. In fact, there are infinitely many points above every tuple in $k^n$.
+\item The equations of $Y_f$ can be chosen with total degree at most two, every monomial squarefree, coefficients in $\{-1,0,1\}$, at most three monomials per equation, at most three distinct variables per equation, and each variable occurring in at most three equations.
+\item Given a division-free straight-line circuit for $f$ with integer constants, the size of the sparse presentation is linear in the circuit size plus the bit lengths of its constants and the number of inputs.
+\end{enumerate}
+The source $V_f$ need not be reduced, smooth or irreducible, and $f$ may be constant or zero. The conclusion concerns a bijection of rational points, not an isomorphism between $Y_f$ and $V_f$ as schemes.
+\end{theorem}
+
+\begin{corollary}[Restricted rational Hilbert tenth problem]\label{cor:und}
+Assuming Input H, no algorithm decides rational-point existence on the promised class of smooth geometrically integral affine complete intersections with the sparse presentation of Theorem~\ref{thm:main} and points at every completion. Indeed, restricted rational solvability has Turing degree $0'$ in the oracle-promise sense, and there are computable many-one reductions in both directions between unrestricted rational solvability and this restricted problem (the forward reduction always satisfies the promise).
+\end{corollary}
+
+The extra geometric conditions are not consequences of simply writing an arbitrary polynomial as a sum of squares of quadratic gate constraints: that construction generally retains singularities and may have local obstructions. The essential difference is to use the rational points of a fixed elliptic curve to impose the equation while permitting a locally adjustable nonzero scale.
+
+\section{A fixed rational-point filter}
+Let $E$ be the affine curve
+\[
+ E:\quad b^2=a^3-a.
+\]
+It is smooth and geometrically integral in characteristic zero. Smoothness follows from the partial derivatives $2b$ and $1-3a^2$, which cannot both vanish on the curve; irreducibility follows since $a^3-a$ is not a square in $\Qbar(a)$.
+\begin{lemma}[Fermat's curve]\label{lem:fermat}
+$E(\Q)=\{(-1,0),(0,0),(1,0)\}$.
+\end{lemma}
+\begin{proof}
+For completeness, a point $(a,b)$ with $b\ne0$ gives a rational right triangle with legs $|(a^2-1)/b|$ and $|2a/b|$, hypotenuse $|(a^2+1)/b|$, and area $1$. We recall Fermat's descent (see also \cite{rubin}). If a rational right triangle of area $1$ existed, clearing denominators would give an integral right triangle of square area. Choose one of smallest positive integral hypotenuse. It is primitive: dividing by the common gcd yields an integral triangle of rational-square area, which is integral (one leg is even), hence integer-square area. In the primitive Pythagorean parameterization the legs are $2mn,m^2-n^2$ and the hypotenuse $m^2+n^2$, with $m>n>0$ coprime and of opposite parity. Its square area $mn(m+n)(m-n)$ is a product of four pairwise coprime positive integers. Thus $m=r^2$, $n=s^2$, $m+n=c^2$, $m-n=d^2$ for positive integers $r,s,c,d$. The last two roots are odd, and $c>d$. The positive integers $(c+d)/2,(c-d)/2$ have squares summing to $m=r^2$. They form a new integral right triangle with area $(c^2-d^2)/8=n/4=(s/2)^2$. Since the area of an integral right triangle is an integer, it is an integer square. Its hypotenuse $r$ is strictly smaller than $m^2+n^2$, a contradiction. Hence $b=0$, giving precisely the three stated points.
+\end{proof}
+
+Define regular functions on $E$ by
+\[
+ t=a+b,\qquad d=3a^2-1+2b,
+ \qquad B=E\bigl[1/((a-1)td)\bigr].
+\]
+Here localization notation means the principal affine open on which the indicated product is nonzero. By Lemma~\ref{lem:fermat},
+\begin{equation}\label{eq:Bq}
+ B(\Q)=\{(-1,0)\},\qquad t(-1,0)=-1,\qquad d(-1,0)=2.
+\end{equation}
+The function $t$ has nonzero differential everywhere on $B$. Indeed, on the smooth affine curve the determinant of the gradients of $b^2-a^3+a$ and $t$ is $-d$. Thus $t:B\to\Gm$ is etale (a smooth morphism of relative dimension zero); only the nonzero differential is needed below. At the excluded point $(0,0)$ on $E$, the function $t$ has a simple zero, and $a-1,d$ are both nonzero. This excluded point supplies the local flexibility.
+
+\begin{lemma}[Local small scales]\label{lem:scale}
+For each completion $k$, $B(k)$ contains points with $t$ nonzero and arbitrarily close to zero. More precisely, $t$ maps a punctured neighborhood of $(0,0)$ in $E(k)$ onto a punctured neighborhood of zero in $k$.
+\end{lemma}
+\begin{proof}
+The real or nonarchimedean implicit function theorem applied to $E$ at $(0,0)$ and $t$ (the determinant is nonzero) gives local coordinates $t$. The remaining factors $a-1$ and $d$ remain nonzero near the point. For a direct $p$-adic verification, take $b=p^j$, $j\ge1$. Hensel's lemma gives a unique root $a\in p\Z_p$ of $a^3-a=b^2$ since the derivative at zero is $-1$. The identity $a(a^2-1)=b^2$ gives $v_p(a)=2j$, hence $v_p(a+b)=j$. Both $a-1$ and $d$ are units, even at $p=2$. Over $\mathbb R$ the root near zero satisfies $a=O(b^2)$, so $t=b+O(b^2)$.
+\end{proof}
+
+\section{The explicit complete intersection}
+\label{sec:gadget}
+Introduce one additional input coordinate $z$, and put
+\begin{equation}\label{eq:P}
+ P(\mathbf x,z)=f(\mathbf x)^2+z^2.
+\end{equation}
+This is always nonconstant and over $\Q$ vanishes exactly when $f(\mathbf x)=z=0$. Use another coordinate $X$ for a second copy of the Fermat curve, whose second coordinate will be $tP$. Set
+\[
+ D=(a-1)t d(X^2-1).
+\]
+The preliminary model $W_f\subset\A^{n+5}$, with coordinates $(\mathbf x,z,a,b,X,u)$, is defined by just three equations:
+\begin{align}
+ b^2-a^3+a&=0,\label{eq:E}\\
+ X^3-X-t^2P^2&=0,\label{eq:X}\\
+ uD-1&=0.\label{eq:inv}
+\end{align}
+Equation~\eqref{eq:inv} is a localization, not an extra free witness. In particular, $t$ cannot be zero over any field. We will take $Y_f$ to be an isomorphic sparse presentation of $W_f$.
+
+\begin{lemma}[Exact rational solution set]\label{lem:exact}
+The projection $W_f(\Q)\to V_f(\Q)$ is a bijection with inverse
+\[
+ \mathbf x\longmapsto (\mathbf x,0,-1,0,0,-1/4).
+\]
+\end{lemma}
+\begin{proof}
+At a rational point of $W_f$, equation~\eqref{eq:E} and the invertibility of $D$ imply $(a,b)\in B(\Q)$, so $(a,b)=(-1,0)$ and $t=-1$. By~\eqref{eq:X}, $(X,tP)$ belongs to $E(\Q)$. Lemma~\ref{lem:fermat} gives $tP=0$, and $X=0$ since $X^2-1$ is invertible. Therefore $P=0$ and $z=0$, $f(\mathbf x)=0$. At these values $D=(-2)(-1)(2)(-1)=-4$. The converse follows by substitution in all three equations, with the unique value $u=-1/4$.
+\end{proof}
+
+\begin{lemma}[Smoothness and relative smoothness]\label{lem:smooth}
+$W_f$ is smooth of dimension $n+2$. Its projection to $\A^{n+1}$, with coordinates $(\mathbf x,z)$, is smooth of relative dimension one.
+\end{lemma}
+\begin{proof}
+Eliminate $u$ as a localization. Work over an arbitrary algebraically closed characteristic-zero field, on the smooth ambient $B\times\A^{n+1}\times\A^1_X$ with $X^2-1$ inverted. The remaining hypersurface equation is $H=X^3-X-t^2P^2=0$. In a relative tangent direction of $B$, its differential is $-2tP^2\,dt$. If $P\ne0$, this is nonzero because $dt\ne0$ on $B$ and $t$ is a unit. If $P=0$, $H=0$ forces $X=0$ (the other roots are excluded), and $\partial H/\partial X=-1$. Thus at every geometric point the relative Jacobian has rank one, proving relative smoothness and dimension one; the absolute dimension is $n+2$. Equivalently, the three original equations have independent gradients: the first cuts out the smooth curve, the second has the stated nonzero differential on it, and the last has $u$-derivative $D\ne0$. Composition with the coordinate projection $\A^{n+1}\to\A^n$ proves smoothness of the latter projection as well.
+\end{proof}
+
+\begin{lemma}[No hidden geometric components]\label{lem:integral}
+$W_f$ is geometrically integral and the three equations~\eqref{eq:E}--\eqref{eq:inv} form a regular sequence.
+\end{lemma}
+\begin{proof}
+Let $k$ be an algebraically closed characteristic-zero field and $K=k(E)$, the function field of the first curve. Its element $t$ is nonzero. Put $\mathbf v=(\mathbf x,z)$. We claim that the monic cubic
+\[
+ C(X)=X^3-X-(tP(\mathbf v))^2
+\]
+is irreducible over $K(\mathbf v)$. Otherwise it has a root $R$ in that field. Since $K[\mathbf v]$ is integrally closed and the polynomial is monic, $R$ lies in $K[\mathbf v]$. In an algebraic closure $L$ of $K$, we have in the UFD $L[\mathbf v]$
+\[
+ R(R-1)(R+1)=(tP)^2.
+\]
+No factor is zero since $P$ is nonconstant. The three factors are pairwise coprime because their differences are units in characteristic zero. Hence each is a square up to a unit, and units are squares in $L$. Write $R=A^2$ and $R-1=B_0^2$. The equation $(A-B_0)(A+B_0)=1$ forces both factors, and then $A,B_0,R$, to be constant. This contradicts the nonconstancy of $tP$ in $\mathbf v$.
+
+Now let $R_0=k[E][\mathbf v]$, a domain. The quotient $R_0[X]/(C)$ injects into $\operatorname{Frac}(R_0)[X]/(C)$ because division by a monic polynomial gives a unique remainder of degree at most two. The target is a field by the preceding argument, so the quotient is a domain. The factor $D$ is nonzero there: $a-1$, $t$, and $d$ are nonzero functions on $E$, and $X^2-1$ is a nonzero remainder of degree two. Thus the localization by $D$ is a nonzero domain. The same holds over every such $k$, proving geometric integrality. For regularity of the sequence, the first equation is a nonzero element of a polynomial ring, its quotient is a domain, the second gives the domain just established, and the third $uD-1$ is a nonzero element of the next domain with nonzero quotient. Hence each is a nonzerodivisor modulo the preceding equations and the ideal is proper. This proves the complete intersection claim.
+\end{proof}
+
+\begin{lemma}[Every local projection is onto]\label{lem:local}
+For each completion $k$ of $\Q$, $W_f(k)\to k^{n+1}$ is onto, with infinitely many lifts of every tuple. Moreover, $W_f$ has an adelic point.
+\end{lemma}
+\begin{proof}
+Fix $\mathbf v\in k^{n+1}$ and let $c=P(\mathbf v)$. Choose points $(a,b)\in B(k)$ with $t$ nonzero and sufficiently close to zero as in Lemma~\ref{lem:scale}. The equation $X^3-X=(tc)^2$ has a unique solution near $0$ for sufficiently small $tc$, by the implicit function theorem (or Hensel's lemma, since the derivative at zero is $-1$). At these solutions $X^2-1\ne0$, so $u=1/D$ exists. Distinct sufficiently small nonzero $t$ give distinct lifts. This also proves surjectivity over every algebraically closed extension of $\Q$: choose a point in the nonempty curve $B$ and a root of the cubic; if $c\ne0$ then $X=\pm1$ cannot be a root, and if $c=0$ choose $X=0$. It follows that the geometric projection is surjective (every geometric fiber is nonempty).
+
+For the adelic assertion, choose a finite set of primes outside which the integral model defined by the equations is smooth with geometrically integral fibers; such a set exists by spreading out smoothness and geometric integrality for finite-presentation schemes over $\Q$ (or by the same explicit argument in characteristic $p>2$, with $P$ still nonconstant because of $z^2$). Lang--Weil \cite{langweil} implies that these fibers have an $\mathbb F_p$-point for all sufficiently large $p$, and smooth Hensel lifting gives a $\Z_p$-point. The remaining finitely many places have points by the first part. These choices define a point of the restricted adelic product. We do not assert Brauer--Manin orthogonality.
+\end{proof}
+
+\section{Sparse quadratic compilation}
+\label{sec:compiler}
+This part is valid for any finite polynomial system, but here it preserves the geometric properties already proved. Express the three left sides of~\eqref{eq:E}--\eqref{eq:inv} as outputs of a division-free circuit using constants $0,1$, addition, subtraction and multiplication. Any integer constant can be synthesized from $0,1$ by the usual binary doubling/addition procedure (negation by subtraction). Introduce a variable for every gate, with its defining equation. Allowed defining equations have forms
+\[
+\begin{array}{lll}
+ w=0,& w-1=0,&w-v=0,\\
+ w-v_1-v_2=0,&w-v_1+v_2=0,&w-v_1v_2=0.
+\end{array}
+\]
+Finally set the three output variables to zero. These final constraints do not require any summation of squares. The output zero equations can be kept distinct even when a circuit would share an output. Each intermediate variable is uniquely determined by the original coordinates, over \emph{every} commutative algebra. Consequently the coordinate ring after introducing the equations is isomorphic to the original one: eliminate the gate variables in topological order using their monic linear definitions. Projection and polynomial graph embedding are inverse scheme morphisms. In particular this is a genuine smoothification of the original problem by the elliptic gadget, not a claim that gate variables themselves improve smoothness.
+
+To make all multiplication monomials squarefree and bound incidences, apply the following uniform fan-out transformation. For each original input or gate output $v$, count all occurrences as operands of gates or in terminal constraints. Route each occurrence to a fresh leaf of a binary copying tree rooted at $v$, with equations $w-v'=0$ along edges. Give different operand positions distinct leaf variables, including repeated occurrences of the same operand in a square or a doubling. Each internal node has at most two children, and each leaf is consumed once. Every variable therefore occurs in at most three equations: its definition, if any, and either its at most two child-copy equations or its single consuming equation. The root original inputs have no defining equation. Every binary gate has an output distinct from its operands and distinct operand leaves, so coefficients never combine to $2$ or $-2$ and multiplication is multi-affine. The number of copies is linear in the number of uses, and the number of uses is at most twice the circuit size plus three terminal uses. This proves the claimed size bound, with constant synthesis charged to input bit lengths.
+
+Let the resulting variety be $Y_f$. Each extra gate or copy definition adds one coordinate and one equation, and has coefficient one on the new coordinate. Ordering definitions before the terminal constraints gives a regular sequence: eliminating definitions first leaves the regular sequence of Lemma~\ref{lem:integral}. Equivalently the ambient polynomial change of coordinates sending each new variable to its defining residual is triangular with polynomial inverse, and the remaining terminal residuals restrict to the original three equations. Thus this presentation is a smooth geometrically integral complete intersection, not merely an abstract variety which might admit a complete-intersection embedding. The dimension, rational point bijection, local surjectivity and smoothness of projection are preserved by the scheme isomorphism. Theorem~\ref{thm:main} is proved.
+
+\section{Consequences and computability distinctions}
+\begin{proof}[Proof of Corollary~\ref{cor:und}]
+An oracle deciding the promised class would, after the effective construction, decide every rational equation by Lemma~\ref{lem:exact}. Conversely, a finite list of equations $g_i=0$ over $\Z$ can be submitted to an unrestricted rational-solvability oracle by replacing the list with $\sum_i g_i^2=0$. The equivalence holds over $\Q$ by the order on $\Q$; it is used only for the reverse oracle reduction, not for smoothification. The forward reduction outputs promised inputs on every occasion, and the reverse reduction works even on arbitrary lists. Hence the two problems are many-one equivalent in the sense of promise reductions, and the claimed Turing degree follows from Input H. In particular one can answer all promised instances using the halting oracle by rational tuple enumeration. No decision procedure for recognizing the full geometric/local promise is needed.
+\end{proof}
+
+\begin{corollary}[Diophantine images with completely unrestrictive local images]\label{cor:images}
+Suppose $S\subseteq\Q^r$ is specified by $\exists \mathbf y\in\Q^s\ f(\mathbf x,\mathbf y)=0$. There is a smooth geometrically integral sparse affine complete intersection $Y$ and a smooth surjective morphism $Y\to\A^r$ whose rational image is $S$, whose image on points over each completion is the entire $k^r$, and whose rational fiber over each $\mathbf x$ is in bijection with the original set of witnesses $\mathbf y$.
+\end{corollary}
+\begin{proof}
+Apply the construction with all $r+s$ input coordinates, and compose with projection onto the first $r$. Relative smoothness, surjectivity and the rational bijections were proved above. Local surjectivity holds even after arbitrarily prescribing the omitted $s$ coordinates.
+\end{proof}
+
+\begin{corollary}[No computable height bound]\label{cor:height}
+Assuming Input H, there is no total computable function of the binary description length of the sparse equation list bounding the smallest rational-point height of every soluble instance in the promised class. The same is true for a proposed bound computable directly from the full equation list.
+\end{corollary}
+\begin{proof}
+Define $H(\mathbf q)=\max(1,|a_i|,b_i)$ where $q_i=a_i/b_i$ in lowest terms and $b_i>0$. Given a putative computable bound, enumerate the finitely many rational tuples in the required box and evaluate all equations exactly. This terminates on all promised inputs and is correct even when no solution exists, contrary to Corollary~\ref{cor:und}.
+\end{proof}
+
+The point-set bijection also preserves the exact cardinality of any finite rational solution set, without asserting that deciding zero versus one point under a finite-point promise is already hard. In particular a singular finite rational zero set is not resolved or replaced by additional rational points; each point has exactly one lift. There is always a positive-dimensional smooth local family even above a rational tuple whose fiber has no rational points.
+
+\section{Examples and audit of limitations}
+If $n=1$ and $f=x^2-2$, the resulting smooth threefold has no rational point, but for every real or $p$-adic input $x$ there is a lift. If $f=x(x-1)$, its smooth threefold has exactly two rational points, given before compilation by $(x,z,a,b,X,u)=(0,0,-1,0,0,-1/4)$ and $(1,0,-1,0,0,-1/4)$. For $f=0$ in $n$ input variables, the rational points correspond to all of $\Q^n$; smoothness and irreducibility still hold because $P=z^2$ is nonconstant. For $f=1$ the rational point set is empty, but the same local and geometric conditions hold. The accompanying Python compiler implements all cases, including zero inputs and constant polynomials. Its tests check exact rational lifts, syntactic bounds, and finite modular Jacobian and local approximation examples; these are regression checks, not a formal proof of Input H or the general theorems.
+
+\paragraph{Relation to the three repositories.} We inspected the catalogues of Anthropic's \texttt{formal-math}, OpenAI's \texttt{math}, and AxiomMath's \texttt{erh-totally-real} \cite{anthropic,openai,axiom}. Only OpenAI family 004 is needed for the theorem about undecidability. In particular the reported ERH and complexity-theoretic results are not additional hypotheses. The source's Section 7 establishes a quartic normal form and the Turing degree but does not establish the joint geometric/local/sparsity restrictions proved here. Using unnecessary inputs would obscure the logical dependence.
+
+\paragraph{Prior work and novelty.} Poonen \cite{poonen} proved that an algorithm for points on arbitrary smooth projective geometrically integral varieties would decide point existence on arbitrary varieties. Kriebel \cite{kriebel} applies that transfer to the recent rational Hilbert tenth claim. Therefore undecidability merely for smooth varieties, or noncomputability of a least-point height, is not a new breakthrough in isolation. The contribution here is the explicit one-output, point-bijective affine construction, simultaneously imposing a locally surjective smooth projection, geometric integrality, and highly sparse multi-affine quadratic equations. A targeted literature search did not locate this exact conjunction; priority is not certified, and the method could be independently known. The construction is elementary once the rational point classification of Fermat's curve is used. It does not prove Input H independently, and no Lean or other kernel-checked proof is supplied.
+
+\paragraph{Limits.} Neither the number of variables nor the number of equations is fixed. Projective closure can be singular or introduce rational points at infinity, so this is not a claim about smooth projective complete intersections of quadrics. Everywhere local solubility is not the same as absence of the Brauer--Manin obstruction. The proof does not turn the source's Turing reduction from integer Hilbert tenth into a many-one reduction from the halting set. No undecidability claim for curves, fixed dimension, or a fixed number of quadrics follows from Input H alone.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can a rational Diophantine universal polynomial (if independently established) give a fixed-dimension subfamily of these smooth locally universal varieties with a fixed equation pattern and varying coefficients? The construction would preserve a fixed input-variable count, but bounding both coefficients and variable count gives only finitely many sparse presentations.
+\item Can the same point-bijection and local-surjectivity properties be achieved by a single smooth affine hypersurface of bounded degree, rather than by a variable-length system of quadrics?
+\item Can one arrange that the adelic points are orthogonal to the Brauer group, or determine exactly which obstruction accounts for nonexistence in these explicit examples?
+\item Can a proper smoothification preserve the point bijection while controlling the boundary and local projections? This would require new arguments beyond the affine localization in~\eqref{eq:inv}.
+\item Formalize the Fermat descent, irreducibility lemma, relative Jacobian criterion, and compiler as reusable Lean components, with Input H isolated as a named assumption.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI mathematics collection, \emph{Hilbert's tenth problem over the rational numbers}, 6 October 2026, family 004, especially Theorem 1.1 and Section 7. \href{https://github.com/openai/math/tree/main/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026/build/sections/07-consequences.tex}{Section 7 source}. Section 7 blob SHA: \texttt{457cbe90ef58f2f324f334a9b7f2906e5eb8938f}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository catalogue, \url{https://github.com/anthropics/formal-math}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, repository catalogue, \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{rubin} K. Rubin, \emph{Right triangles and elliptic curves}, Ross Reunion, 2007, slide 16. \url{https://www.math.uci.edu/~krubin/lectures/rossweb.pdf}.
+\bibitem{poonen} B. Poonen, \emph{Existence of rational points on smooth projective varieties}, J. Eur. Math. Soc. 11 (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{doi:10.4171/JEMS/159}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, preprint, 6 October 2026. \href{https://doi.org/10.5281/zenodo.23205305}{doi:10.5281/zenodo.23205305}.
+\bibitem{langweil} S. Lang and A. Weil, \emph{Number of points of varieties in finite fields}, Amer. J. Math. 76 (1954), 819--827.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=0.75in,bottom=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Formal arithmetic hardness on every expander},pdfauthor={Research note prepared with ChatGPT}}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\Cut}{\operatorname{Cut}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\charac}{\operatorname{char}}
+\newcommand{\bits}{\{0,1\}}
+\title{\textbf{Formal arithmetic hardness on every expander,\\despite easy evaluation over many finite fields}}
+\author{Research note prepared with ChatGPT}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $G$ be a connected graph and let $Z_{G,D}$ be its cut generating polynomial with each edge variable raised to a positive integer power $D$. We prove a quantitative transfer of Hamiltonian-cycle circuit lower bounds to $Z_{G,D}$ whenever $G$ contains a large clique minor and $D$ is prime to the characteristic. The transfer is valid for exact circuits, Laurent-series approximations and a finite-degree Zariski border model. Assuming the November 24 OpenAI manuscript's circuit lower bound, every fixed-expansion bounded-degree graph on $N$ vertices has such a polynomial of border circuit size $\exp(\Omega((\log N)^2/(\log\log N)^2))$, even for $D$ growing polynomially. The Anthropic formal statement supplies a weaker $\exp(\Omega((\log N)^{4/3}))$ exact and Laurent-border bound. For a fixed finite field $\F_q$, we select a single $D\le N$ such that the same polynomial is evaluable in deterministic logarithmic space over every $\F_{q^j}$ with $1\le j\le\lfloor\sqrt{\log_q N}\rfloor$. In particular there are polynomial-time constructible cubic Ramanujan examples at every sufficiently large even order. The transfer is an exact integer Boolean-energy identity followed by bounded coefficient extraction; it does not rely on interpolation over the ground field. The new reduction is proved here; the imported lower bounds and Ramanujan construction are accepted premises, not independently recertified.
+\end{abstract}
+
+\section{Statements and significance}
+Let $G=(V,E)$ be a finite connected simple graph with $N\ge2$ vertices and $M$ edges. Choose a root $o\in V$. Write $\delta_e(s)=1$ if $s_u\ne s_v$ and zero otherwise, for an edge $e=uv$ and a bit vector $s\in\bits^V$. Define, over any field $F$,
+\begin{equation}\label{eq:cut}
+ Z_{G,D}(X)=\sum_{\substack{s\in\bits^V\\s_o=0}}\prod_{e\in E} X_e^{D\delta_e(s)},\qquad D\in\mathbb Z_{\ge1}.
+\end{equation}
+The definition includes the empty cut. Complementing all bits shows independence of the root; connectedness makes distinct rooted assignments correspond to distinct edge cuts. The exponent is an integer exponent, not a field element. For $D=1$ this is the zero-field two-spin partition polynomial, with equal-spin edge weight one and different-spin edge weight $X_e$, normalized by rooting rather than division by two. It remains meaningful in characteristic two. For $D=q-1$ it is the cut enumerator studied by B\"urgisser, up to the empty-cut constant \cite{burgisser}.
+
+Let $h(G)$ be the Hadwiger number, i.e., the largest order of a complete graph minor. Write $\mathrm{HC}_m(x)=\sum_{\pi\text{ single }m\text{-cycle}}\prod_i x_{i,\pi(i)}$ for the directed Hamiltonian-cycle polynomial. Circuits below are division-free, of unrestricted depth, using binary arithmetic gates and arbitrary scalar constants. We permit free scalar and variable inputs in the principal model. A circuit with $s$ binary gates has at most $2s+1$ distinct used inputs, so counting input gates instead changes the size by at most a constant factor plus a constant. Subtraction is implemented with multiplication by $-1$ and addition when required.
+
+For a polynomial $f$ of total degree at most $K$, let $\underline{L}_{\le K}(f)$ be the least size of a circuit whose degree-$\le K$ output, ranging over circuits of that size over $\overline F$, has $f$ in its Zariski closure. More precisely, take the closure of the set of all coefficient vectors of such truncations. This model permits arbitrary other output degrees and is at least as permissive as ordinary bounded-degree border complexity. We also use Laurent border size: a circuit over $F((\epsilon))$ computes a polynomial $f+\epsilon g$ with $g\in F[[\epsilon]][X]$. An exact circuit is a special case of either approximation model.
+
+\begin{theorem}[Transfer and main lower bound]\label{thm:main}
+Let $G$ be connected, $h=h(G)$, and $D$ be prime to $\charac F$ when the characteristic is positive (no restriction in characteristic zero). For $m\ge2$ with
+\begin{equation}\label{eq:r}
+ r_m=1+(m-1)^2+(m-2)^2(m-1)\le h,
+\end{equation}
+there is an explicit coefficient-extraction reduction from $Z_{G,D}$ to $\HC_m$, with overhead polynomial in $m,D$ per circuit gate for exact and Laurent-border circuits. For the truncated Zariski border model the overhead is polynomial in $N,M,D,m$ per gate.
+
+Consequently, accepting the manuscript theorem of OpenAI \cite{oaihc}, for any fixed $a>0,b>0$ and sufficiently large $N$, every connected $G$ with $h(G)\ge N^a$ and every $D\le N^b$ satisfying the characteristic condition obey
+\begin{equation}\label{eq:strong}
+ \underline{L}_{\le DM}(Z_{G,D})\ge
+ \exp\!\left(c_a\frac{(\log N)^2}{(\log\log N)^2}\right),
+\end{equation}
+for some $c_a>0$ (the threshold may depend on $a,b$ and the characteristic). In particular the same is a lower bound for exact and ordinary border circuits. Using only the Anthropic lower bound \cite{anthvp} instead, exact and Laurent-border sizes are at least $\exp(c'_a(\log N)^{4/3})$.
+\end{theorem}
+
+\begin{theorem}[Many-field evaluation separation]\label{thm:many}
+Fix a prime power $q=p^f$ and a positive vertex-expansion constant $\alpha$. Write $\partial_V S$ for the vertices outside $S$ adjacent to a vertex in $S$. For every sufficiently large connected $N$-vertex graph $G$ satisfying
+\[
+ |\partial_V S|\ge\alpha |S|\qquad(0<|S|\le N/2),
+\]
+put $\ell=\lfloor\sqrt{\log_q N}\rfloor$ and $D_N=\prod_{j=1}^{\ell}(q^j-1)$. Then $D_N\le N$ and $Z_{G,D_N}$ has the lower bounds of Theorem~\ref{thm:main} in characteristic $p$, even over $\overline{\F}_p$. Yet, for each $1\le j\le\ell$, the function on $\F_{q^j}^{E}$ given by evaluating this same formal polynomial is computable uniformly in deterministic logarithmic space, with the graph and weights supplied as input. For bounded-degree graphs its degree is $O(N^2)$ and it has $O(N)$ variables. In characteristic two, evaluation is exactly the connectivity indicator for the spanning graph formed by zero-weight edges.
+\end{theorem}
+
+\begin{corollary}[Explicit cubic examples]\label{cor:ram}
+Assume OpenAI family 178 \cite{oairam}. For every fixed $d\ge3$, every sufficiently large even $N$, and every fixed finite field $\F_q$, one can deterministically construct in polynomial bit time a simple $d$-regular Ramanujan graph and the integer exponent $D_N$ of Theorem~\ref{thm:many}. These graphs give a uniformly specified polynomial family with the stated lower bounds, while all the indicated finite-field evaluation functions are in deterministic logarithmic space. In particular $d=3$ suffices.
+\end{corollary}
+
+This is not a lower bound for evaluating field points. Indeed the two complexity notions separate here. The old complete-graph cut enumerator already exhibits easy ground-field evaluation and a conditional obstruction to small circuits; the new contribution is the transfer to \emph{every} polynomial-clique-minor graph, hence every fixed expander, with a quantitative border lower bound from the accepted new inputs, and the many-extension version. No claim is made that this resolves a previously named conjecture, nor that the precise theorem has no prior proof.
+
+\section{Imported results and models}\label{sec:inputs}
+We use the following as premises, exactly in the spirit of the research request.
+\begin{enumerate}
+\item \textbf{Anthropic, \texttt{vp-vnp}.} The definitions \texttt{MainTheorem} and \texttt{MainTheoremApprox} in \texttt{Statement.lean} state that an absolute $c>0$ exists such that for every characteristic, all sufficiently large $m$ and all fields of that characteristic, exact and Laurent-series approximating circuits for $\HC_m$ have more than $m^{c(\log_2 m)^{1/3}}$ gates. Scalar and variable gates are counted. The source's permanent bound excludes characteristic two; we use only Hamiltonian cycle.
+\item \textbf{OpenAI, November 24.} Theorem 1.1 of \cite{oaihc}, read in \texttt{build/intro.tex}, bounds the degree-$m$ Zariski border size of $\HC_m$ by $\exp(c(\log m)^2/(\log\log m)^2)$ from below, over every field, with an absolute positive $c$ and characteristic-dependent threshold. Other output degrees are unrestricted. This stronger numerical bound is a manuscript claim: its README explicitly describes the Lean result as eventual superpolynomial \emph{exact} hardness. We do not ascribe the stronger quantitative border result to Lean.
+\item \textbf{OpenAI, family 178.} Every fixed $d\ge3$ has a deterministic polynomial-bit-time constructor for simple $d$-regular nonbipartite Ramanujan graphs at all sufficiently large even orders, with nonconstant adjacency eigenvalues bounded in absolute value by $2\sqrt{d-1}$.
+\item \textbf{Anthropic, \texttt{eth}.} For the optional integer evaluation result in Section~\ref{sec:integer}, the \texttt{MainTheorem} clause-count bound for fixed-width CNFs is $2^{O(M_c/\sqrt{\log M_c})}$ for $M_c$ distinct clauses. The source has elementary preconditions (all variables occur, at least two clauses and four variables); trivial small cases and unused variables are handled separately.
+\end{enumerate}
+We also use the classical excluded-minor separator theorem of Alon--Seymour--Thomas \cite{ast}, and Reingold's log-space undirected connectivity theorem \cite{reingold}. We deliberately use the 1990 separator estimate, which is sufficient, rather than relying on a recent stronger separator result.
+
+The AxiomMath ERH README was examined \cite{axiom}; no analytic number-theory statement is necessary for this graph-complexity argument. The ProveIt incoming archive catalogue and selected related README files were read \cite{proveit}. Our source notes record the precise comparison and inspected blob IDs. The mathematical transfer below is independent of the correctness of the circuit lower bounds; their quantitative implications are conditional on accepting those premises.
+
+\section{Minor contraction as a specialization}
+\begin{lemma}[Rooted cut minors]\label{lem:minor}
+If connected $G$ has a $K_r$ minor, then $Z_{K_r,D}$ is an exact variable/constant projection of $Z_{G,D}$, for every $D\ge1$, over every field.
+\end{lemma}
+\begin{proof}
+Take disjoint nonempty connected branch sets $B_0,\ldots,B_{r-1}$ with an edge between each pair. Extend them to a partition of $V(G)$: while an unassigned vertex remains, connectedness gives an edge from the assigned union to its complement; add the endpoint outside to the branch set of the endpoint inside. All branch sets remain connected and all original pair adjacencies persist. Choose a spanning tree inside each branch set. Set its edge variables to zero, forcing its endpoint bits to agree in every surviving cut because $D>0$. Set all other within-set edge variables to one. For each pair of branch sets select one connecting edge and retain its variable, setting all other connecting edges to one. Use a root in $B_0$ (root independence allows this). Every rooted assignment surviving the zero substitutions is exactly one rooted assignment on the $r$ branch sets, and conversely. The surviving monomial is precisely the corresponding monomial for $K_r$. This proves the identity over the integers, hence over every field. No factor from isolated discarded vertices arises because the branch sets cover $V$.
+\end{proof}
+
+\section{A parsimonious quadratic-energy encoding of tours}\label{sec:qubo}
+The core reduction is an integer energy constraint. All energies and bit identities in this section are interpreted in $\mathbb Z$, even when the eventual polynomial is over a field of positive characteristic.
+
+Use vertices $0,1,\ldots,m-1$ and start every tour at vertex zero. Use bits $a_{ti}$ for $1\le t,i\le m-1$ (vertex $i$ in position $t$). Also use bits $z_{tij}$ with $1\le t\le m-2$, $1\le i,j\le m-1$ and $i\ne j$. Write $s$ for the list of all $r_m-1$ bits. Set
+\begin{align}
+ Q(s)={}&\sum_{t=1}^{m-1}\Big(\sum_i a_{ti}-1\Big)^2
+       +\sum_{i=1}^{m-1}\Big(\sum_t a_{ti}-1\Big)^2\notag\\
+ &+\sum_{t,i\ne j} A(a_{ti},a_{t+1,j},z_{tij}),\label{eq:energy}\\
+ A(a,b,z)={}&ab-2az-2bz+3z.\notag
+\end{align}
+For bits, $A$ is zero exactly when $z=ab$, and is strictly positive otherwise: for $(a,b)=(0,0),(0,1),(1,0),(1,1)$ the respective values are $3z,z,z,1-z$. Each square is nonnegative. Thus $Q(s)=0$ if and only if the matrix $a$ is a permutation matrix and every $z$ is the specified product. Starting at zero and following the positions gives exactly one directed Hamiltonian tour, and each directed tour gives exactly one zero-energy bit assignment. Omitting $i=j$ is legitimate because a valid permutation cannot visit the same vertex twice.
+
+Attach a monomial $W_i(x)$ to each bit (here $i$ indexes the entire bit list, not a tour vertex). A bit $a_{1v}$ carries $x_{0v}$, a bit $a_{m-1,v}$ carries $x_{v0}$, and $z_{tuv}$ carries $x_{uv}$. A bit with two roles when $m=2$ carries the product; every other bit carries $1$. Equivalently let $L_i$ be the list of zero, one or two variable labels attached to bit $i$. For a zero-energy assignment,
+\begin{equation}\label{eq:weight}
+ \prod_{i:s_i=1}\prod_{x\in L_i}x
+ =\prod_{v=0}^{m-1}x_{v,\pi(v)},
+\end{equation}
+with exactly $m$ variable factors. In particular no factorial, orbit size, or field-dependent normalization is needed.
+
+Expand the squares with $s_i^2=s_i$, collecting the coefficients as
+\[
+ Q(s)=c+\sum_i b_i s_i+\sum_{i<j} b_{ij}s_is_j,\qquad c=2(m-1).
+\]
+Define edge weights on the complete graph whose vertices are the anchor $*$ and the bits $i$ by
+\begin{equation}\label{eq:k}
+ k_{*i}=2b_i+\sum_{j\ne i}b_{\min(i,j),\max(i,j)},\qquad k_{ij}=-b_{ij}.
+\end{equation}
+Using $2s_is_j=s_i+s_j-(s_i\mathbin{\oplus}s_j)$ as an integer identity, and anchoring $s_*=0$, gives
+\begin{equation}\label{eq:cutenergy}
+ 2Q(s)=2c+\sum_{e} k_e\delta_e(s).
+\end{equation}
+The sum $B=\sum_e|k_e|$ is $O(m^3)$: each row or column square has $O(m^2)$ coefficient mass, there are $2(m-1)$ of them, and each of the $O(m^3)$ AND terms has constant coefficient mass. Taking the linear combination in \eqref{eq:k} increases this total by at most a constant. All this is an explicit integer computation and does not require testing $Q$ modulo the characteristic.
+
+\section{The all-characteristic polynomial reduction}\label{sec:reduction}
+For any $D$ invertible in $F$, there is a unique polynomial $R(T)$ of degree at most $m$ with constant coefficient one satisfying
+\begin{equation}\label{eq:root}
+ R(T)^D\equiv 1+T\pmod{T^{m+1}}.
+\end{equation}
+To construct it, choose its coefficients in increasing order. In degree $j$, the new coefficient occurs as $D r_j$ plus a known expression in earlier coefficients. Divide by $D$ (a scalar, not a variable). This works even if $j!$ is zero in $F$; a binomial-series formula with denominators $j!$ is unnecessary. For $D=1$, simply use $R(T)=1+T$.
+
+\begin{lemma}[Exact coefficient identity]\label{lem:identity}
+Let $K=K_{r_m}$ have the anchor-and-bit vertices above. Put $k^+=\max(k,0)$ and $k^-=\max(-k,0)$. In $Z_{K,D}$ make the substitutions
+\begin{align*}
+ X_{*i}&\longmapsto t^{k_{*i}^+}u^{k_{*i}^-}\prod_{x\in L_i}R(vx),\\
+ X_{ij}&\longmapsto t^{k_{ij}^+}u^{k_{ij}^-}\quad (i<j).
+\end{align*}
+Call the substituted polynomial $P(t,u,v,x)$. Then
+\begin{equation}\label{eq:identity}
+ \HC_m(x)=\sum_{\substack{0\le A,C\le DB\\ A-C=-2Dc}}[t^A u^C v^m]P(t,u,v,x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a rooted assignment $s$, its term after substitution has $t$ exponent $D\sum k_e^+\delta_e(s)$ and $u$ exponent $D\sum k_e^-\delta_e(s)$. Each is at most $DB$. Their difference is $D(2Q(s)-2c)$ by \eqref{eq:cutenergy}. The exponent constraint in \eqref{eq:identity} therefore selects exactly the zero-energy assignments, over the integers. All exponents are nonnegative. For such an assignment, the remaining factor, modulo $v^{m+1}$, is
+\[
+ \prod_{i:s_i=1}\prod_{x\in L_i}(1+vx),
+\]
+by \eqref{eq:root}. It has exactly $m$ factors, so its coefficient of $v^m$ is the monomial in \eqref{eq:weight}. The zero-energy assignments are in bijection with the directed single cycles. This proves the identity. The integers $A,C$ label monomials; the equality $A-C=-2Dc$ is not a field equality. In particular the argument remains valid in characteristic two.
+\end{proof}
+
+\begin{lemma}[Circuit and border overhead]\label{lem:overhead}
+The operation in Lemma~\ref{lem:identity}, preceded by Lemma~\ref{lem:minor}, transforms a size-$s$ circuit for $Z_{G,D}$ into a circuit for $\HC_m$ of size at most $(s+1)\operatorname{poly}(m,D)$, where the polynomial is absolute. The same overhead works for Laurent approximants. For Zariski closure of degree-$\le DM$ truncations the overhead is $(s+1)\operatorname{poly}(N,M,D,m)$ and the output is in the degree-$m$ border class.
+\end{lemma}
+\begin{proof}
+After the projection, evaluate each circuit gate in the truncated coefficient ring
+\[
+ F[x][t,u,v]/(t^{DB+1},u^{DB+1},v^{m+1}).
+\]
+Store the $(DB+1)^2(m+1)$ coefficients as separate circuit outputs. Addition is entrywise; multiplication is truncated convolution, using at most a constant times the square of the number of entries arithmetic gates. The input substitutions have at most two $R$ factors and polynomially many coefficients and gates; used inputs are $O(s+1)$. Because all exponents are nonnegative, truncation is a ring homomorphism and no discarded term can later contribute. Finally sum the specified entries. Since $B=O(m^3)$ the overhead is polynomial in $m,D$. This construction is on formal circuits, not an oracle that only evaluates field points. It does not use division by any nonconstant polynomial or interpolation.
+
+For Laurent approximation, the same construction is over $F((\epsilon))$. Substitution, coefficient truncation and extraction are $F$-linear on the input polynomial and commute with taking the constant $\epsilon$ coefficient on polynomials with regular coefficients. Thus an approximant $Z_{G,D}+\epsilon g$ yields $\HC_m+\epsilon g'$ with $g'$ regular. Intermediate coefficients need not be regular, which is permitted.
+
+For the Zariski statement, first truncate the output in its original edge variables to total degree $K_0=DM$ by evaluating the circuit after $X_e\mapsto wX_e$ in the ring modulo $w^{K_0+1}$, and sum the $w$ coefficients. This costs $O((K_0+1)^2(s+1))$ gates and works even if intermediate degrees are arbitrarily large. On the resulting finite-dimensional space of polynomials of degree at most $K_0$, the substitution and extraction operation is a linear map into a finite-dimensional polynomial space (the substitution degree is bounded). Take also the degree-$m$ homogeneous component in $x$, a linear map; this does not change the desired $\HC_m$. It is not necessary to implement this last map by gates because the target lower bound concerns degree-$m$ components. A polynomial map is continuous in the Zariski topology: for a set $S$, the image of $\overline S$ is contained in $\overline{f(S)}$, since inverse images of closed sets are closed. Apply this to the composed linear map. Every point in the input circuit set maps to the degree-$m$ component of a circuit with the asserted overhead. Its closure therefore contains $\HC_m$ if the input closure contains $Z_{G,D}$. This is exactly the approximation model of \cite{oaihc}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the clique minor of size $r_m$ in Lemma~\ref{lem:minor} and apply Lemmas~\ref{lem:identity}--\ref{lem:overhead}. If $h\ge N^a$, choose $m=\lfloor N^{a/3}/2\rfloor$ for sufficiently large $N$. The integer in \eqref{eq:r} is at most $m^3$ for $m\ge2$, so the minor exists. Since $M\le N^2$, $D\le N^b$ and $m\le N$, every stated overhead is $N^{O_{a,b}(1)}$. The source theorem gives
+\[
+ (s+1)N^{O_{a,b}(1)}\ge \exp\!\left(c\frac{(\log m)^2}{(\log\log m)^2}\right).
+\]
+Now $\log m=(a/3)\log N+O(1)$, and the right-hand exponent dominates every fixed multiple of $\log N$. Absorbing the polynomial and the additive one proves \eqref{eq:strong}. The Anthropic bound is handled in exactly the same way with $c(\log m)^{4/3}$, using the exact/Laurent part of Lemma~\ref{lem:overhead} and the constant factor for input gates. This latter assertion is intentionally confined to the approximation model stated in its Lean file.
+\end{proof}
+
+\section{From minor hardness to every expander}\label{sec:expander}
+\begin{lemma}[Polynomial clique minor]\label{lem:expander}
+For fixed $\alpha>0$, an $N$-vertex graph of vertex expansion at least $\alpha$ has $h(G)\ge c_\alpha N^{1/3}$ for all sufficiently large $N$.
+\end{lemma}
+\begin{proof}
+A separator $S$ whose deletion leaves all components of size at most $N/2$ must have size at least $\min(1,\alpha)N/4$. If $|S|\ge N/4$ this is immediate. Otherwise there is a union $U$ of components of size between $N/4$ and $N/2$: take one component if its size is in that range, or greedily add components of size less than $N/4$ until the lower threshold is reached. The remaining graph has more than $3N/4$ vertices, so this is possible. There are no edges from $U$ to the other components; therefore $\partial_V U\subseteq S$, and expansion gives $|S|\ge\alpha N/4$. Apply the Alon--Seymour--Thomas theorem \cite{ast} with uniform vertex weights to the excluded minor $K_{h+1}$: a separator with components of size at most $2N/3$ has size at most $(h+1)^{3/2}\sqrt N$ (a stronger balance is also sufficient). If a component still has more than $N/2$ vertices, apply the same excluded-minor theorem to that component; there can be only one such component, and its new components have size at most $4N/9$. The combined separator has size at most $2(h+1)^{3/2}\sqrt N$. Rearranging yields the claimed bound. In particular $h(G)\ge N^{1/4}$ for all sufficiently large $N$.
+\end{proof}
+For a $d$-regular Ramanujan graph, let $L=dI-A$ be the graph Laplacian. For any vertex subset $U$ with $|U|\le N/2$, the vector $\mathbf 1_U-(|U|/N)\mathbf 1$ has squared norm $|U|(1-|U|/N)$ and is perpendicular to constants. The spectral gap $d-2\sqrt{d-1}>0$ gives
+\[
+ |E(U,V\setminus U)|\ge (d-2\sqrt{d-1})|U|/2.
+\]
+Since each external vertex accounts for at most $d$ crossing edges, vertex expansion is at least $(d-2\sqrt{d-1})/(2d)>0$. The graph is connected because the nonconstant spectral gap is positive. Consequently Theorem~\ref{thm:main} applies with $a=1/4$, independent of the graph family. This establishes the hard side of Theorem~\ref{thm:many}, once the exponent is chosen.
+
+\section{Easy evaluation on a growing collection of fields}
+\begin{lemma}[Field-point collapse]\label{lem:easy}
+If $Q$ is a prime power, $Q-1\mid D$, and $w\in\F_Q^E$, then
+\begin{equation}\label{eq:components}
+ Z_{G,D}(w)=2^{c_0(w)-1}\cdot 1_{\F_Q},
+\end{equation}
+where $c_0(w)$ is the number of connected components of the spanning graph with vertex set $V$ and edge set $\{e:w_e=0\}$.
+\end{lemma}
+\begin{proof}
+Fermat's finite-field identity gives $w_e^D=1$ for nonzero $w_e$ and $w_e^D=0$ otherwise. Thus a surviving rooted spin assignment must be constant on each component of the zero-edge graph, with the component of the root fixed to zero. Each other component may independently choose a bit, and each surviving assignment has weight one. The count is $2^{c_0-1}$, reduced in the characteristic. This also proves the formula if the zero-edge graph is disconnected or has isolated vertices.
+\end{proof}
+
+For fixed $q=p^f$ and large $N$, $\ell=\lfloor\sqrt{\log_q N}\rfloor\ge1$. Every factor of $D_N$ is prime to $p$, and
+\[
+ 1\le D_N\le q^{\ell(\ell+1)/2}\le q^{\ell^2}\le N.
+\]
+Every $q^j-1$ for $1\le j\le\ell$ divides $D_N$. Hence Lemma~\ref{lem:easy} works on each of these extension fields, for exactly the same integer exponent and formal polynomial. The value is always in the prime subfield. Count components in log space by scanning the vertices and using Reingold's undirected connectivity algorithm to test whether the current vertex is connected to any lower-numbered vertex in the zero-edge graph. Exactly the least vertex in each component is counted. The zero-edge adjacency predicate is computed by scanning the input for the edge and testing whether the weight's coordinate word is zero. The counter and indices require $O(\log N)$ space. The field size is at most $q^{\ell}$, and its elements are represented in the usual coordinate encoding with a distinguished basis containing $1$, so testing zero and emitting the prime-subfield result require $O(\log N)$ space as well. A deterministic log-space machine halts in polynomial time here (alternatively, Reingold gives a polynomial-time procedure and we use polynomially many calls). In characteristic two the power of two in \eqref{eq:components} is one exactly when $c_0=1$, otherwise zero. This proves the easy side of Theorem~\ref{thm:many}; the hard side follows from Lemma~\ref{lem:expander} and Theorem~\ref{thm:main}. There are $M$ variables and degree at most $DM$, at most $O(N^2)$ for bounded degree.
+
+For Corollary~\ref{cor:ram}, construct $G$ by the accepted family 178 algorithm and compute $\ell$ and $D_N$ by repeated integer multiplications and comparisons (test $q^{j^2}\le N$). The integers involved have $O(\log N)$ bits up to the last successful test and a polynomial-bit-length first unsuccessful test. This is deterministic polynomial bit time. The previous spectral estimate verifies expansion. \qed
+
+\paragraph{Why extension evaluation does not invalidate the lower bound.}
+The reduction extracts coefficients after substituting formal polynomials in independent indeterminates. It is not an evaluation reduction that uses the restricted finite-field function as an oracle. The root polynomial $R$ and truncated coefficient ring contain nilpotents/formal indeterminates, not merely scalar field elements. Even knowing all values on finitely many extensions need not determine a high-degree polynomial. The lower bound over $\overline{\F}_p$ does not assert easy evaluation at every point of that infinite field; the range of easy evaluation is precisely the indicated extensions (and any other $Q$ with $Q-1\mid D_N$).
+
+\section{An optional exact integer evaluation theorem}\label{sec:integer}
+\begin{corollary}
+For fixed maximum degree $\Delta$, fixed $D\ge1$, and fixed integer bound $W\ge1$, $Z_{G,D}(w)$ on $0\le w_e\le W$ has a uniform exact deterministic bit algorithm in time $2^{O(N/\sqrt{\log N})}$, accepting the clause-count theorem of Anthropic \cite{antheth}. Thus for $D=1$ it applies over the integers to the very same zero-field cut polynomial with the all-characteristic arithmetic lower bound (over characteristic zero). This statement is for fixed $D,W$ only, not for the growing exponent $D_N$.
+\end{corollary}
+\begin{proof}
+Set $a_e=w_e^D$. The fixed integer $B_0=\max(1,\lceil\log_2(W^D+1)\rceil)$ permits $B_0$ bits for an integer $r_e$ per edge. For each spin assignment with root zero, require $r_e=0$ if the edge does not cross; if it crosses, require $0\le r_e<a_e$. Exactly one or $a_e$ witnesses, respectively, are allowed. The total number of witnesses equals the polynomial value over $\mathbb Z$, without reduction modulo anything. Each predicate is on at most $B_0+2$ bits; forbid every invalid local assignment with one clause. This has constant width and a constant number of clauses per edge. Root fixing uses a unit clause. There are $O(N)$ variables and clauses; duplicates can be removed and unused bits handled with a known power of two. The accepted clause-count bound, along with direct handling of small preconditions, gives the claimed time. The output has $O(N)$ bits because the witness count is at most $2^{O(N)}$.
+\end{proof}
+
+\section{Scope, novelty, and further work}
+\paragraph{Prior results.} B\"urgisser's complete-graph cut enumerators over finite fields have easy evaluation and conditional algebraic complexity results \cite{burgisser}. The difference of one in the constant term is immaterial to circuit size. The connection to Ising partition functions, Boolean quadratic energies, and graph minors is classical. Our claim is not novelty of these separate ingredients. The exact tour-extraction identity \eqref{eq:identity}, including the characteristic-safe root and two signed exponent counters, provides a quantitative all-field transfer. Combined with the newly released bounds and elementary expansion/minor argument it yields the uniform every-expander statement, even for approximate circuits, and the increasing range of easy extension-field evaluations. A targeted search for cut enumerator/expander/extension-field arithmetic lower bounds did not locate this precise combination. This is not a comprehensive priority search.
+
+\paragraph{Comparison with ProveIt incoming.} We inspected the README of the logarithmic-girth hard-core circuits archive, whose construction uses selected logarithmic-girth cubic bipartite hosts and a hard-core (independence) polynomial with a fast numerical evaluator. The present polynomial is different (edge cut weights, rather than vertex activities), its hardness applies to every graph with a polynomial clique minor rather than a specially engineered host, and the exact evaluation on a growing set of finite extensions is not a subexponential counting algorithm. The inspected local-inference, checkerboard permanent, Ising locality, geometric SDP and polynomial Gibbs trace READMEs describe distinct targets. The other incoming archives were screened by name only or central-directory listing; we did not exhaustively review their contents. No incoming theorem is used as a logical premise.
+
+\paragraph{VNP membership.} If $D$ and $M$ are polynomial in the family parameter, the rooted cut family is in VNP: sum over the $N-1$ free bits the product of $1-\delta_e+\delta_e X_e^D$, where $\delta_e=s_u+s_v-2s_us_v$ agrees with XOR on bits. The summand is a polynomial-size, polynomial-degree circuit (powers via repeated squaring), also in characteristic two. This observation and the imported lower bounds make the explicit Ramanujan examples VNP families outside border VP in the specified models. We do not claim VNP-completeness under ground-field oracle reductions; coefficient extraction from a circuit representation is stronger than querying its ground-field function.
+
+\paragraph{Limitations.} The bound is for division-free formal polynomial circuits and the stated border models, not for ordinary Boolean computation, approximate numerical evaluation, or the homogeneous model with unspecified degree. It is a proved transfer conditional on the repository claims. The new proof is human-readable, not kernel checked; the included exact finite tests check the algebraic construction on small instances, not the asymptotic source lower bounds. The original repositories were not modified. No result from AxiomMath is imported.
+
+\paragraph{Further research questions.} Can one replace the clique-minor hypothesis by a graph invariant closer to the exact boundary of hard cut polynomials? Can one obtain a comparable result with fixed exponent $D$ and logarithmic-space evaluation over a growing set of extensions by a different encoding? Can the degree overhead or the number of auxiliary bits in \eqref{eq:r} be reduced to preserve more of a source stretched-exponential lower bound? Can one prove an analogous all-characteristic transfer for the cycle-space enumerator, where the usual characteristic-two duality normalization is not available? Finally, formalize the integer energy and truncated-ring transfer independently of the imported lower bounds, then compose it with the existing Lean theorem.
+
+\begin{thebibliography}{9}
+\bibitem{anthvp} Anthropic (Claude), \emph{VP $\ne$ VNP over every field}, 2026. \href{https://github.com/anthropics/formal-math/tree/main/vp-vnp}{Project}; \href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}{Lean statements}.
+\bibitem{oaihc} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026 edition, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Manuscript and source}.
+\bibitem{oairam} OpenAI, \emph{Deterministic nonbipartite Ramanujan graphs in every fixed degree}, September 23, 2026, family 178. \href{https://github.com/openai/math/blob/main/CONTENTS.md}{Catalogue}; \href{https://github.com/openai/math/tree/main/preprints/Deterministic-nonbipartite-Ramanujan-graphs-in-every-fixed-degree-September-23-2026}{Manuscript}.
+\bibitem{antheth} Anthropic (Claude), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, 2026. \href{https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean}{Lean statements}.
+\bibitem{burgisser} P. B\"urgisser, On the structure of Valiant's complexity classes, \emph{Discrete Mathematics and Theoretical Computer Science} 3 (1999), 73--94, Section 6, Theorem 6.1 and Lemma 6.2. \url{https://emis.de/ft/51738}.
+\bibitem{ast} N. Alon, P. Seymour, R. Thomas, A separator theorem for nonplanar graphs, \emph{J. Amer. Math. Soc.} 3 (1990), 801--808. \href{https://www.tau.ac.il/~nogaa/PDFS/Publications/A%20separator%20theorem%20for%20non-planar%20graphs.pdf}{Author copy}. See also the weighted formulation in their STOC 1990 paper, \emph{A separator theorem for graphs with an excluded minor and its applications}.
+\bibitem{reingold} O. Reingold, Undirected connectivity in log-space, \emph{J. ACM} 55 (2008), article 17. \url{https://doi.org/10.1145/1391289.1391291}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, 2026. \url{https://github.com/AxiomMath/erh-totally-real}. Surveyed, not used.
+\bibitem{proveit} V. Reshetnikov, ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}{incoming research archive catalogue}, accessed December 1, 2026. Surveyed, not used as a premise.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,120 @@
+\section{The result in operational terms}
+
+Suppose a source prepares an unknown joint state of $n$ systems. Each system
+has its own local state, but measurements on different systems can be correlated.
+We may obtain $m$ independent preparations, perform any fixed quantum operation
+on them, and keep one output system of each kind. We insist that every local
+state be exactly the same as before, for every possible input state.
+The task is to remove as much of the dependence between systems as possible.
+
+Our measure of dependence is \emph{total correlation},
+\begin{equation}
+ \TC(\rho)=\sum_{i=1}^{n}S(\rho_i)-S(\rho),
+ \label{eq:TC-intro}
+\end{equation}
+where $S$ is von Neumann entropy and $\rho_i$ is the reduced state at site $i$.
+It is nonnegative, and it vanishes exactly when the joint state is the product
+of its local states. It measures classical as well as quantum dependence.
+
+Let $\HH=\bigotimes_{i=1}^n\HH_i$, with $2\le\dim\HH_i<\infty$.
+Write $\mathfrak C_m$ for the completely positive trace-preserving maps
+$\Phi:\mathcal B(\HH^{\otimes m})\to\mathcal B(\HH)$ satisfying
+\begin{equation}
+ \bigl[\Phi(\rho^{\otimes m})\bigr]_i=\rho_i
+ \quad\text{for every density matrix $\rho$ and every $i$.}
+ \label{eq:preserve}
+\end{equation}
+The map is fixed independently of the unknown $\rho$. Fixed auxiliary systems,
+random choices, collective interactions, and measurements with feedback are
+all included in this channel model.
+
+\begin{theorem}[Exact minimax copy cost]\label{thm:minimax}
+For every $n\ge2$, every integer $m\ge1$, and every choice of fixed local
+dimensions at least two,
+\begin{equation}
+ \boxed{\displaystyle
+ \inf_{\Phi\in\mathfrak C_m}\;
+ \sup_{\rho:\TC(\rho)>0}
+ \frac{\TC\bigl(\Phi(\rho^{\otimes m})\bigr)}{\TC(\rho)}
+ =\frac{(n-m)_+}{n-1}.}
+ \label{eq:minimax}
+\end{equation}
+Here $(x)_+=\max\{x,0\}$. The infimum is achieved by an explicit routing channel.
+For $m<n$, its sharpness is already witnessed in the limit by classically
+correlated states supported on two basis vectors of $n$ qubits.
+\end{theorem}
+
+For example, on $n=10$ systems, two copies guarantee that at most $8/9$ of the
+initial total correlation remains; six copies guarantee at most $4/9$.
+These constants hold for every input, including entangled inputs. Every
+procedure satisfying~\eqref{eq:preserve}, and every $\delta>0$, has an input
+whose retained fraction is at least the displayed coefficient minus $\delta$.
+Ten copies suffice to remove all correlations
+exactly; fewer than ten cannot do so universally.
+
+\begin{resultbox}
+\textbf{A procedure that is optimal among all quantum operations.}
+For $1\le m\le n$, choose a uniformly random set $B$ of $n-m+1$ sites.
+Keep the systems in $B$ together from the first input copy. For each of the
+remaining $m-1$ sites, take its system from a different additional copy.
+Discard the unused systems and forget the random choice. This operation
+preserves every local state and achieves~\eqref{eq:minimax}.
+\end{resultbox}
+
+The theorem concerns independent copies that are supplied by the source.
+It does not require copying an unknown quantum state. It also does not assume
+access to a classical description of that state. With such a description, one
+could simply prepare the product of the specified local states, which is a
+different resource model.
+
+\subsection{How the repository leads to the theorem}
+
+The starting point is the exact fractional-cover constant in
+\emph{Sharp Stability Constants for Fractional Covers and Incidence Spans},
+in the ProveIt repository~\cite{ProveItSharp}. Its central observation is that
+the total failure of additivity of a submodular function is sharply controlled
+by an average of local failures of additivity. In that manuscript, the
+applications include entropy, determinants, and linear subspaces.
+
+Von Neumann entropy is submodular by strong subadditivity. We first transfer
+the partition inequality to quantum states and then identify its sharpness
+using a rare shared classical bit. A second use of the same rare-bit family
+provides a lower bound for \emph{every} quantum channel with $m$ inputs,
+including channels that are not routing operations. This additional universal
+lower bound turns the entropy inequality into the exact minimax statement.
+
+The main theorem needs only a symmetric specialization of the repository's
+idea; Section~\ref{sec:minimax-proof} proves that specialization directly.
+Section~\ref{sec:partitions} gives the full partition-law result, with a
+self-contained proof of the requisite submodular inequality in
+Appendix~\ref{app:submodular}. No RH or GRH theorem is an assumption of these
+results.
+
+\subsection{A second exact result: repeated random assembly}
+
+Consider the particularly natural two-copy rule in which every site independently
+chooses its donor by a fair coin. Repeat this rule $t$ times, using independent
+input preparations at each branch. If $\RR$ is the resulting nonlinear map on
+one-copy states, then
+\begin{equation}
+ \boxed{\displaystyle
+ \sup_{\rho:\TC(\rho)>0}
+ \frac{\TC(\RR^t(\rho))}{\TC(\rho)}
+ =\eta_n(t):=
+ \frac{n-2^t\bigl[1-(1-2^{-t})^n\bigr]}{n-1}.}
+ \label{eq:profile-intro}
+\end{equation}
+This is an exact finite-$n$, finite-time statement, with the same coefficient
+for all quantum states and for classical binary states.
+At $2^t=n$, the coefficient tends to $e^{-1}$ as $n\to\infty$ along powers
+of two. Thus independent random donor selection can retain about $36.8\%$
+of the worst-case relative correlation even when the number of available
+ancestor copies equals $n$. Coordinating the selection of those same $n$
+copies removes the correlations completely.
+
+The established classical theory already contains logarithmic mixing scales
+and detailed total-variation cutoff results~\cite{CaputoSinclair,CaputoParisi,
+CaputoLabbeLacoin,KimSeo}. The assertion developed here is the exact
+entropy \emph{ratio}, valid for finite size and arbitrary quantum inputs,
+together with the optimization over all channels in~\eqref{eq:minimax}.
+Section~\ref{sec:status} records the precise novelty and verification boundaries.

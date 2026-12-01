@@ -1,0 +1,199 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.85in,bottom=.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{174753}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Many-color Ramsey multiplicity}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cs}{c_q^{\mathrm{sym}}}
+\newcommand{\ds}{\displaystyle}
+\DeclareMathOperator{\homn}{hom}
+\title{\vspace{-.7cm}\color{ink}\bfseries The exponent of many-color Ramsey multiplicity}
+\author{Research note}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed uniform hypergraph $F$, we identify the decay exponent of its $q$-color Ramsey multiplicity as the number of colors tends to infinity. It is exactly one less than the Sidorenko exponent of $F$. The upper bound is achieved on the logarithmic scale by fractional colorings with isomorphic, equally dense color classes. Our construction also prescribes the relative asymptotics of every fixed edge-colored pattern with positive base factors, including patterns with repeated colors. Applied to OpenAI's 35-vertex counterexample, it gives a polynomial deficit in every color while all properly colored tests have the random asymptotic count. For the $r$-uniform $r$-force, the multiplicity is $q^{-r+o(1)}$ and its ratio to $q^{-r}$ tends to infinity.
+\end{abstract}
+
+\section{Two extremal questions}
+
+Fix a finite simple $r$-uniform hypergraph $F$ with $e\geq1$ edges, where $r\geq2$. Edges are unordered sets of $r$ distinct vertices. In a $q$-coloring of the complete $r$-graph on $n$ vertices, sample a uniformly random injection of $V(F)$ into the host. Let $c_q(F)$ be the limit, as $n\to\infty$, of the minimum probability that its edges all receive the same color. Randomly restricting an optimizer to a smaller host proves that these minima are nondecreasing in $n$, so the limit exists. Independent uniform coloring gives $c_q(F)\le q^{1-e}$. We take the limit in $n$ first throughout.
+
+A \emph{kernel} is a symmetric function $W:\Omega^r\to[0,1]$ on a finite probability space. For independent vertex labels $X_v$ with that law put
+\[
+ p(W)=\EE W(X_1,\ldots,X_r),\qquad
+ t(F,W)=\EE\prod_{a\in E(F)}W((X_v)_{v\in a}).
+\]
+Allowing repeated labels causes no difficulty. Define the \emph{Sidorenko exponent}
+\[
+ s(F)=\sup_{0<p(W)<1}\frac{\log t(F,W)}{\log p(W)},                     \tag{1}
+\]
+with ratio $+\infty$ if $t(F,W)=0$. For graphs this is the density domination exponent of an edge and $F$ \cite{stoner}. We use the full-edge-exponent convention of \cite{lee}. A constant kernel gives $s(F)\ge e$. Equivalently, when finite, $s(F)$ is the smallest $s$ for which $t(F,W)\ge p(W)^s$ for every $W$.
+
+A fractional coloring consists of $q$ kernels $V_i$ on one space with $\sum_iV_i=1$ pointwise. Call it color-symmetric if permutations of the colors are realized by measure-preserving permutations of the vertex space. Such a coloring has $p(V_i)=1/q$ and identical single-color pattern counts. Let $\cs(F)$ be the infimum of $\sum_i t(F,V_i)$ over these colorings.
+
+\begin{theorem}\label{thm:main}
+For every $F$ as above, in the extended real sense,
+\[
+ \lim_{q\to\infty}\frac{-\log c_q(F)}{\log q}
+ =\lim_{q\to\infty}\frac{-\log \cs(F)}{\log q}=s(F)-1.
+\]
+If $s(F)<\infty$, then $q^{1-s(F)}\le c_q(F)\le\cs(F)=q^{1-s(F)+o(1)}$.
+\end{theorem}
+
+For bipartite graphs, $s(F)$ is always finite. Indeed, if $F\subseteq K_{a,b}$ on the same vertex set, then $t(F,W)\ge t(K_{a,b},W)\ge p(W)^{ab}$, the last inequality following by Jensen first over the $a$ common labels and then over the remaining single label. For a nonbipartite graph the complete bipartite host gives $s(F)=\infty$. The nontrivial quantitative graph case is therefore the bipartite one.
+
+Kr\'al', Noel, Norin, Volec and Wei \cite{kral} characterized graphs with $c_q(F)=q^{1-e}$ for \emph{every} $q$ as the Sidorenko graphs. Theorem~\ref{thm:main} identifies the rate of decay, with a symmetric construction in the upper bound. For a bipartite graph failing Sidorenko, $s(F)>e$ and the deficit relative to random is $q^{-(s(F)-e)+o(1)}$. Section~\ref{sec:applications} gives a concrete connected graph where this happens. The exact value of its exponent remains open here.
+
+\section{Finite hosts and the lower bound}
+
+The infimum of $\sum_i t(F,V_i)$ over all fractional colorings equals $c_q(F)$. In one direction, sample $n$ independent labels and then color each host $r$-set independently given its labels, with probabilities $V_i$. The expected density on injections agrees exactly with the kernel expression. In the opposite direction, turn an $n$-vertex coloring into kernels on the uniform $n$-point space by using its edge indicators on distinct tuples and assigning weight $1/q$ to each color on tuples with repetitions. Density on independent labels and density on injections differ by at most $\binom{|V(F)|}{2}/n$ for the monochromatic event. Letting $n$ grow proves equality. The same sampling argument for one kernel shows that (1) agrees with the finite unweighted host definition: the densities of a fixed finite list of patterns and of an edge converge in probability to their kernel values. Indeed, disjoint embeddings are independent and intersecting pairs constitute $O_F(1/n)$ of all pairs. The replacement of injections by arbitrary maps costs $O_F(1/n)$.
+
+For finite $s=s(F)$, set $p_i=p(V_i)$. The endpoint densities $0,1$ obey the defining inequality by direct inspection. Since $\sum_i p_i=1$ and $s\ge1$,
+\[
+ \sum_i t(F,V_i)\ \ge\ \sum_i p_i^s\ \ge\ q^{1-s}.                     \tag{2}
+\]
+No choice about how to allocate edge densities can lower the exponent in (2). The upper bound requires fitting $q$ sparse copies of one witness into a partition of all edges.
+
+\section{A symmetric construction and its colored counts}\label{sec:construction}
+
+For a base kernel $W$ of density $0<p<1$, define its $k$-fold tensor $U=W^{\otimes k}$ on $\Omega^k$ by multiplying its values on the $k$ coordinates. Independence gives
+\[
+ p(U)=p^k,\qquad t(J,U)=t(J,W)^k                                             \tag{3}
+\]
+for every pattern $J$. For all sufficiently large $q$, let $k$ be the largest nonnegative integer with $qp^k\ge(\log q)^2$, and put $M=qp^k$. Then
+\[
+ (\log q)^2\le M<p^{-1}(\log q)^2,\qquad
+ k=\frac{\log q-O_p(\log\log q)}{\log(1/p)}.                              \tag{4}
+\]
+Give each vertex $q$ independent labels in $\Omega^k$, one for each color. On an $r$-tuple of vertices let $U_i$ denote $U$ on its $i$th coordinate and let $S=\sum_iU_i$. Use the following probabilities for its color:
+\[
+ V_i=\begin{cases} U_i/S,&S>0,\\[2pt]1/q,&S=0.\end{cases}                 \tag{5}
+\]
+The permutation action on the $q$ coordinates gives the claimed symmetry and exact balance.
+
+If $\chi:E(J)\to[q]$ prescribes colors on a finite pattern $J$, write $J_i$ for its edges of color $i$, retaining isolated vertices if desired. Let $t_\chi(J,V)$ denote the expectation of the product of the prescribed color kernels. An edgeless pattern has density one.
+
+\begin{theorem}\label{thm:profile}
+Fix $W,J$ and suppose $t(J_i,W)>0$ for each nonempty class in the pattern under consideration. Writing $m=|E(J)|$, construction (5) satisfies
+\[
+ t_\chi(J,V)=(1+o(1))M^{-m}\prod_{i\in\chi(E(J))} t(J_i,W)^k.   \tag{6}
+\]
+The error tends to zero uniformly over prescriptions for $J$ for which all factors are positive, including color names that vary with $q$.
+\end{theorem}
+
+\begin{proof}
+For a single random edge, the $q$ variables $U_i$ are independent, take values in $[0,1]$, and have total mean $M$. For $0<\eta<1$ the multiplicative Chernoff bound gives
+$\PP(|S-M|>\eta M)\le 2\exp(-\eta^2M/3)$.
+The usual exponential-moment proof applies to fractional variables by convexity of $x\mapsto\exp(\lambda x)$ on $[0,1]$. Take $\eta=(\log q)^{-1/4}$. A union bound over the $m$ edges shows that, outside an event of probability
+\[
+ B_q\le 2m\exp(-(\log q)^{3/2}/3),                                        \tag{7}
+\]
+every denominator lies between $(1-\eta)M$ and $(1+\eta)M$. Independence between different edges is unnecessary.
+
+Let $Y=\prod_{a\in E(J)}U_{\chi(a)}(a)$ and let $A=\EE Y$. The coordinate blocks belonging to different colors are independent even at a shared vertex. Equation (3) gives $A=\prod_i t(J_i,W)^k$. Both $Y$ and the product of normalized weights are in $[0,1]$. Splitting the integral on the good and bad events yields
+\[
+ \frac{A-B_q}{((1+\eta)M)^m}
+ \ \le\ t_\chi(J,V)\ \le\
+ \frac{A}{((1-\eta)M)^m}+B_q .                                           \tag{8}
+\]
+There are finitely many partitions of the fixed edge set into color classes. When all involved densities are positive, their product before taking the $k$th power has a positive lower bound depending only on $W,J$. Thus $A\ge q^{-C}$ for some fixed $C$, by (4). The error (7) beats every fixed inverse power of $q$, including the factor $M^m$ in the relative upper error. This proves (6). If a factor vanishes, (8) instead gives an absolute bound $t_\chi(J,V)\le B_q$, smaller than any fixed inverse power of $q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $W$ with $0<h=t(F,W)<1$ and set $a=\log h/\log p$. Equation (6) for a single color and symmetry give
+\[
+ \sum_i t(F,V_i)=(1+o(1))qM^{-e}h^k
+  =(1+o(1))q^{1-a}M^{a-e}.                                                \tag{9}
+\]
+As $\log M=o(\log q)$, every $a$ realized by such a witness gives a lower bound $a-1$ on the $\liminf$ of the negative logarithmic exponent for the symmetric infimum. Take the supremum in (1) and combine with (2) and $c_q\le\cs$. In case a positive-density witness has $h=0$, replace $W$ by $(1-\epsilon)W+\epsilon p$. Its edge density is still $p$ and its strictly positive $F$-density tends to zero. This gives arbitrarily large finite $a$. Ramsey's theorem ensures $c_q(F)>0$ at each fixed $q$ by averaging over subsets of Ramsey order. This also handles the infinite limit.
+\end{proof}
+
+\paragraph{Other color patterns.}
+For a proper coloring of $J$ (intersecting edges have different colors), each $J_i$ is a matching, so $t(J_i,W)=p^{|E(J_i)|}$. Equation (6) becomes $(1+o(1))q^{-m}$. Thus a palette which strongly suppresses its monochromatic pattern can pass every fixed properly colored subgraph test to relative error $o(1)$. With finitely many test patterns and fixed $q$, the sampling argument above realizes their densities to arbitrarily high accuracy simultaneously in ordinary finite colorings. Their color classes can also be made equitable in size: sampling gives class sizes $\binom nr/q+o(n^r)$, and moving $o(n^r)$ edges changes each fixed injection density by $o(1)$. The equality of classes up to coordinate permutations holds exactly at the kernel level.
+
+\paragraph{Simultaneous exponents.}
+For a finite list of bipartite graphs $J_1,\ldots,J_\ell$ with edges, form the closure of the vectors $(\log t(J_j,W)/\log p(W))_j$. Every point in this set occurs as the limit of $(-\log t(J_j,V_1)/\log q)_j$ for a sequence of color-symmetric $q$-colorings, one for each sufficiently large integer $q$. For one $W$ this follows from (6). For a point in the closure take approximating kernels $W_l$, and increasing thresholds $Q_l$ such that all errors in the exponent vector for $W_l$ are at most $1/l$ for $q\ge Q_l$. Use $W_l$ for $Q_l\le q<Q_{l+1}$. Conversely every color class of a symmetric coloring has density $1/q$, so its vector is an original normalized vector. This identifies the whole normalized logarithmic profile obtainable under color symmetry. Tropicalizations of ordinary graph profiles were developed in \cite{tropical}.
+
+\section{Two applications}\label{sec:applications}
+
+\subsection{A polynomial gap for a connected bipartite graph}
+
+Let $H_*$ be the incidence graph of the 22 triples on 13 points in the OpenAI comparator statement \cite{oai}. Its face list is reproduced as data in the accompanying checker. Hence $v(H_*)=35$ and $e(H_*)=66$. The imported result gives a finite simple graph $G$, of density $p\in(0,1)$, for which $h=t(H_*,G)<p^{66}$. The incidence pattern is bipartite, so any host edge yields a homomorphism and $h>0$. Write
+\[
+ \Delta=s(H_*)-66,\qquad
+ d_G=\frac{\log(h/p^{66})}{\log p}>0 .
+\]
+Then
+\[
+ d_G\le\Delta\le10,\qquad
+ c_q(H_*)=q^{-65-\Delta+o(1)}.                                            \tag{10}
+\]
+For the upper bound on $\Delta$, complete one face vertex to the whole set of 13 points by adding ten edges. The resulting 76-edge graph satisfies Sidorenko's inequality by Conlon, Fox and Sudakov \cite{cfs}. Since $W\le1$, deleting those edges increases the integrand, giving $t(H_*,W)\ge p^{76}$.
+
+For a construction needing only the single witness $G$, take any fixed $0<\epsilon<d_G$. For every large $q$, (9) bounds the total by $q^{-65-\epsilon}$ and each class by $q^{-66-\epsilon}$. The same construction has the proper-pattern counts just proved. The finite-host existence theorem suffices for positivity. The present calculation does not evaluate a numerical witness or the optimal $\Delta$.
+
+\subsection{The triforce and its higher-uniformity analogues}
+
+For $r\ge3$, take $r$ pairs $(j,j')$. For each $j$ include the $r$-edge consisting of the unprimed vertices with $j$ replaced by $j'$. Call this $F_r$. Fox, Sah, Sawhney, Stoner and Zhao \cite[Theorems 1.4 and 1.5]{triforce} prove that the infimum $g_r(u)$ of its density at edge density at least $u$ satisfies
+\[
+ g_r(u)=u^{r+1-o(1)},\qquad g_r(u)/u^{r+1}\longrightarrow\infty
+ \quad (u\downarrow0).                                                     \tag{11}
+\]
+
+\begin{cor}\label{cor:triforce}
+For every fixed $r\ge3$,
+\[
+ c_q(F_r)=q^{-r+o(1)},\qquad q^r c_q(F_r)\longrightarrow\infty.
+\]
+For $r=3$ one also has $c_q(F_3)\le q^{-3}\exp(O(\sqrt{\log q}))$.
+\end{cor}
+\begin{proof}
+The finite sampling argument transfers (11) to kernels (at a density threshold use $(1-o(1))u$ if needed). The upper estimate on $g_r(u)$ gives witnesses with log ratio at least $r+1-o(1)$, since their density is at least $u$. Conversely if any kernel had density $p$ and $t(F_r,W)<p^{r+1}$, its tensor powers would contradict the lower estimate in (11) at $p^k$. Thus $s(F_r)=r+1$ and Theorem~\ref{thm:main} gives the exponent.
+
+Fix $A>0$ and choose $u_0>0$ with $g_r(u)\ge A u^{r+1}$ for $0<u\le u_0$. If all color densities are at most $u_0$, summing gives at least $Aq^{-r}$ by Jensen. If any is larger, it contributes at least $g_r(u_0)>0$, which also dominates $Aq^{-r}$ for large $q$. This holds for arbitrary colorings and every $A$.
+
+For the last bound use the explicit single-density estimate after Lemma 2.1 in \cite{triforce}: $g_3(u)\le u^4\exp(O(\sqrt{\log(1/u)}))$. Choose $u=(\log q)^2/q$ and a witness with density at least $u$ and triforce count at most twice this bound; scale it down to density $u$. Use this kernel directly in (5), with $k=1$ and $M=qu$. Inequality (8), whose absolute bounds hold even for a $q$-dependent witness, gives
+\[
+ c_q(F_3)\le O(q) M^{-3}u^4\exp(O(\sqrt{\log q}))+qB_q
+ \le q^{-3}\exp(O(\sqrt{\log q})).
+\]
+\end{proof}
+
+For the triforce the independent-color answer is $q^{-2}$. The corollary locates the true answer strictly above the constant-multiple scale $q^{-3}$, with a subpolynomial factor that cannot be removed.
+
+\paragraph{A nine-vertex calculation.}
+For a small witness that can be checked in full, take three copies $X,Y,Z$ of $\mathbb Z/3\mathbb Z$ and the six triples
+$\{X_i,Y_{i+a},Z_{i+2a}\}$ for $a\in\{0,1\}$. A triangle in their underlying graph of pairs must have differences $a,b,2c$, with $a+b=2c\bmod 3$ and $a,b,c\in\{0,1\}$. Hence $a=b=c$. Every triangle is a listed triple, and each pair in it lies in exactly one triple. In a triforce homomorphism the unprimed vertices form such a triangle. Each primed image is then forced to coincide with its unprimed counterpart. Thus this host has $6\cdot3!=36$ ordered edges and exactly 36 triforce homomorphisms. Its densities are
+\[
+ p=\frac{4}{81},\qquad t=\frac{4}{59049},\qquad\frac{t}{p^3}=\frac9{16}.
+\]
+This is the small progression-free example of the construction behind \cite[Lemma 2.1]{triforce}. It illustrates (9) with an explicit seed of exponent $3+\log(16/9)/\log(81/4)$. The optimum $4$ uses a sequence of witnesses.
+
+\section{Scope and further questions}
+
+The color-normalization argument, its simultaneous colored form, and the transfer to Ramsey exponents are proved above. The finite counterexample and the single-density $r$-force estimates are distinct inputs. The graph multiplicity theorem and the $r$-force application use no number-theoretic or computational-complexity hypothesis. The cited sources treat the single-density exponent, graph profiles, or all-palette commonness. A targeted literature check did not locate (6) or the exact many-color exponent formula. Priority remains open to independent review.
+
+Three questions follow directly. Can one bound $\Delta$ below by a practical published numerical constant for $H_*$? What is the order of the divergent factor $q^3c_q(F_3)$? Which corrections to a pure power in the single-color density problem survive passage to an equitable partition? The proof of (8) quantifies a loss from the denominator fluctuations, leaving room for progress on the last two questions.
+
+\begin{thebibliography}{9}\small
+\bibitem{oai} OpenAI, \emph{A counterexample to Sidorenko's conjecture} (2026), family 161. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/161.md}{Formal scope and comparator}, revision \texttt{3344da5}.
+\bibitem{stoner} C. Stoner, \emph{The graph density domination exponent} (2022). \href{https://arxiv.org/abs/2211.09870}{arXiv:2211.09870}.
+\bibitem{lee} H. Lee, \emph{On Sidorenko exponents of hypergraphs} (2025). \href{https://arxiv.org/abs/2509.08680}{arXiv:2509.08680}.
+\bibitem{kral} D. Kr\'al', J. A. Noel, S. Norin, J. Volec and F. Wei, \emph{Non-bipartite $k$-common graphs}, Combinatorica 42 (2022), 87--114. \href{https://doi.org/10.1007/s00493-020-4499-9}{doi:10.1007/s00493-020-4499-9}.
+\bibitem{cfs} D. Conlon, J. Fox and B. Sudakov, \emph{An approximate version of Sidorenko's conjecture}, Theorem 1.2. \href{https://arxiv.org/abs/1004.4236}{arXiv:1004.4236}.
+\bibitem{triforce} J. Fox, A. Sah, M. Sawhney, D. Stoner and Y. Zhao, \emph{Triforce and corners}. \href{https://arxiv.org/abs/1903.04863}{arXiv:1903.04863}.
+\bibitem{tropical} G. Blekherman, A. Raymond, M. Singh and R. R. Thomas, \emph{Tropicalization of graph profiles}. \href{https://arxiv.org/abs/2004.05207}{arXiv:2004.05207}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,260 @@
+\section{Regular heat traces and computable dynamics}
+
+\subsection{Analyticity without computability}
+
+On a compact subset of $\Re\beta>0$, choose $\delta>0$ below all
+real parts. Each heat-trace summand is bounded by
+$e^{-\delta h_a(\mathbf n)}$, whose total sum is finite.
+The series of holomorphic functions converges normally.
+Inequality \eqref{eq:moment-envelope} permits termwise differentiation
+of every order. Thus $Z_a$ is holomorphic on the right half-plane and
+real analytic on positive real inverse temperatures. Since it is positive
+there, its free energy and thermal vacuum probabilities are real analytic.
+No finite-temperature nonanalyticity is required. Analyticity of a
+mathematical function does not provide an algorithm for its values.
+
+\subsection{Strong computability of evolution}
+
+A computable $\ell^2$ vector has effective finite-support approximations.
+For a requested error, choose one, evaluate the finitely many integer
+energies on its support, and multiply the coefficients by the computable
+phases $e^{-it h_a(\mathbf n)}$. Unitarity gives
+\[
+ \norm{e^{-itH_a}(\psi-\psi^{(M)})}
+                   =\norm{\psi-\psi^{(M)}}.
+\]
+Finite phase-evaluation errors can be budgeted separately. This proves
+computability of real-time evolution. The heat action is treated
+similarly using the contraction norm of $e^{-\beta H_a}$.
+These are assertions about strong action on vectors, not effective
+approximation in operator or trace norm.
+
+The normalized Gibbs density
+$\rho_{a,\beta}=e^{-\beta H_a}/Z_a(\beta)$ is not computable in trace
+norm when $W_a$ is undecidable: its vacuum matrix entry would otherwise
+compute $1/Z_a(\beta)$.
+
+\subsection{No effective occupation cutoff}
+
+Let $Z_{a,M}(\beta)$ be the finite heat trace over $0\le n_i<M$.
+These are computable increasing approximations to $Z_a(\beta)$.
+If a computable function $M(k)$ guaranteed
+\[
+ 0\le Z_a(\beta)-Z_{a,M(k)}(\beta)\le2^{-k},
+\]
+then $Z_a(\beta)$ would be computable. No such function exists when
+$W_a$ is undecidable. The polynomial spectral counting bound limits
+how \emph{many} low-energy states exist, but does not locate the
+exceptional ones in occupation space.
+
+\section{A sharp occupation-regularization theorem}
+
+\begin{theorem}\label{thm:regularize}
+For every computable $\varepsilon>0$, the partition function of
+\[
+                         H_{a,\varepsilon}=H_a+\varepsilon\cN
+\]
+is computable, uniformly in $a,\varepsilon$ and computable $\beta>0$.
+For every real $\varepsilon\ge0$, the vacuum remains the unique ground
+state and the gap is at least one. At fixed $\beta>0$,
+\[
+               Z_{a,\varepsilon}(\beta)\uparrow Z_a(\beta)
+                              \quad(\varepsilon\downarrow0).
+\]
+If $W_a$ is undecidable, this convergence has no computable modulus
+along $\varepsilon=2^{-j}$ at any computable $\beta>0$.
+\end{theorem}
+
+\begin{proof}
+The energies satisfy
+$h_a(\mathbf n)+\varepsilon\abs{\mathbf n}_1
+ \ge\varepsilon\abs{\mathbf n}_1$. With $q=e^{-\beta\varepsilon}$,
+the heat-trace tail outside the cube of side $M$ is at most
+\[
+                             \frac{R q^M}{(1-q)^R}.
+\]
+This gives an effective summation procedure.
+Vacuum energy remains zero; every nonvacuum energy is at least
+$1+\varepsilon$. Each heat-trace summand increases to its unregularized
+value as $\varepsilon$ decreases to zero. Monotone convergence proves
+the limit, which is finite. An effective convergence modulus, combined
+with the uniform positive-$\varepsilon$ algorithm, would compute
+the noncomputable limiting trace.
+\end{proof}
+
+Thus an arbitrarily small positive coefficient of $\cN$ restores
+computability. This does not conflict with bounded-perturbation results:
+$\varepsilon\cN$ is unbounded in operator norm for every positive
+$\varepsilon$. We do not assert analyticity in $\varepsilon$ at zero;
+occupation moments can fail to be finite there.
+
+\section{A purely arithmetic consequence}
+
+\begin{corollary}\label{cor:arithmetic}
+There is a fixed finite $R$ and a computable family
+$h_a\in\Z[X_1,\ldots,X_R]$ of degree at most five such that $h_a\ge0$
+on $\N^R$, its only zero is the known origin, every sublevel set is
+finite, and the function
+\[
+ L\longmapsto\#\{\mathbf n\in\N^R:h_a(\mathbf n)\le L\},
+                                \qquad L\in\N,
+\]
+has Turing degree exactly $W_a$. The uniform polynomial bound
+\eqref{eq:count-bound} applies to its values.
+\end{corollary}
+
+\begin{proof}
+Let $B_a(L)$ count tuples with $T_a>0$ and $h_a\le L$.
+This is computable by enumerating the finite region
+$1+\abs{\mathbf n}_1\le L/(2R)$ and checking the conditions.
+The full count satisfies
+\begin{equation}\label{eq:exact-count}
+ N_a(L)=1+\one_{\{L\ge1\}}+B_a(L)
+                        +\#\{n\in W_a:n+2\le L\}.
+\end{equation}
+An oracle for $W_a$ computes it. Conversely,
+\[
+ \one_{W_a}(n)
+ =N_a(n+2)-N_a(n+1)-B_a(n+2)+B_a(n+1).
+\]
+The forced energy-one term cancels, proving equivalence of degrees.
+\end{proof}
+
+One fixed polynomial therefore has a completely known unique minimum
+and finite sublevel sets, yet its sublevel counting is halting-complete.
+Nonnegativity and finite sublevels are asserted on $\N^R$, not on
+all of real space.
+
+\section{A companion family with robust decision hardness}
+
+The fixed-real theorem concerns arbitrary precision for one Hamiltonian.
+A separate construction gives a fixed absolute error threshold for
+a varying input family.
+
+Let $K$ be a c.e.-complete set, and let $q_j(m,\mathbf x)$ be
+quadratic residuals with exactly one complete solution if $m\in K$
+and none otherwise. For each $m$, specialize $m$ and apply the selector
+to $\mathbf x$ alone. Write it as $T_m(b,\mathbf x)$ and put
+\[
+ s=1+\dim\mathbf x,\qquad W=1+b+\sum_i x_i,\qquad
+ d_m(b,\mathbf x)=1-b+2sW T_m(b,\mathbf x).
+\]
+Let $D_m=d_m(N)$.
+
+\begin{theorem}\label{thm:robust}
+The number of modes is fixed and $\deg d_m\le5$.
+Every $D_m$ is nonnegative, essentially self-adjoint on finite-support
+vectors, has compact resolvent and a unique ground state, and has
+gap at least one. Its ground energy is $0$ if $m\in K$ and $1$ otherwise.
+
+For every bounded self-adjoint $V_m$ with $\norm{V_m}\le1/8$,
+$G_m=D_m+V_m$ has compact resolvent, a unique ground state and gap at
+least $3/4$. Moreover,
+\[
+\begin{array}{c|c|c}
+ & \lambda_0(G_m) & \tr(e^{-2G_m})\\ \hline
+m\in K & [-1/8,1/8] & >3/4\\
+m\notin K & [7/8,9/8] & <1/4 .
+\end{array}
+\]
+For any computably specified such perturbation family, an algorithm
+approximating this heat trace with absolute error at most $1/8$ for
+all $m$ would decide $K$.
+\end{theorem}
+
+\begin{proof}
+The vacuum has selector value zero and energy one. There is one
+additional selector zero at $b=1$ exactly when $m\in K$; its energy is
+zero. Every other tuple has $T_m\ge1$, giving
+\begin{equation}\label{eq:family-lower}
+ d_m\ge1+2s+(2s-1)b+2s\sum_i x_i\ge3.
+\end{equation}
+This proves nonnegativity, uniqueness and the gap, despite the $-b$
+term. Diagonal closure and compactness follow as before, with at most
+two exceptional states.
+
+The heat trace is
+\begin{equation}\label{eq:family-trace}
+ \tr(e^{-\beta D_m})=e^{-\beta}+\one_K(m)+R_m(\beta),
+\end{equation}
+where the $T_m>0$ contribution obeys
+\[
+ R_m(\beta)\le
+ \frac{e^{-\beta(1+2s)}}
+ {(1-e^{-\beta(2s-1)})(1-e^{-2s\beta})^{s-1}}.
+\]
+At $\beta=2$, let $u=e^{-2}<1/7$. Each of the $s$ denominator
+factors is at least $1-u$, so
+\[
+ R_m(2)\le u\left(\frac{u^2}{1-u}\right)^s
+                 \le\frac{u^3}{1-u}.
+\]
+The second inequality uses $s\ge1$ and $u^2/(1-u)<1$. Hence
+\[
+ e^{-2}+R_m(2)<\frac17+\frac1{294}
+                         =\frac{43}{294}<\frac16.
+\]
+Here $e^2>7$ follows from its exponential series: the first five
+terms sum to seven and later terms are positive.
+The unperturbed trace is thus below $1/6$ in the no case and at least
+one in the yes case.
+
+A bounded self-adjoint perturbation preserves self-adjointness on the
+same domain and compact resolvent. The min--max principle gives, with
+multiplicity,
+$\abs{\lambda_j(G_m)-\lambda_j(D_m)}\le1/8$.
+Thus the new gap is at least $1-2/8=3/4$ and the claimed ground-energy
+intervals hold. Summing these \emph{eigenvalue} bounds gives
+\[
+ e^{-\beta/8}\tr(e^{-\beta D_m})
+ \le\tr(e^{-\beta G_m})
+ \le e^{\beta/8}\tr(e^{-\beta D_m}).
+\]
+Since $e^{1/4}<4/3$, the no trace is less than $2/9<1/4$,
+and the yes trace exceeds $3/4$. Threshold $1/2$ separates the
+answers with error at most $1/8$.
+\end{proof}
+
+For completeness, the min--max comparison follows by bounding the
+perturbation of every unit-vector Rayleigh quotient between
+$-\norm V$ and $\norm V$, then taking the infima and suprema in the
+variational characterization. At a sufficiently negative spectral
+parameter the perturbed resolvent is a product of the compact original
+resolvent and a bounded inverse supplied by a Neumann series.
+No operator-monotonicity property of the exponential is used.
+
+\subsection{A concrete non-diagonal perturbation}
+
+Let $S_i$ increase occupation in mode $i$ by one. The fixed bounded
+hopping operator
+\[
+              V=-\frac1{16s}\sum_{i=1}^s(S_i+S_i^*)
+\]
+has norm at most $1/8$ and satisfies the theorem. It is not a polynomial
+in ladder operators: the degree-ten claim applies to $D_m$, while
+$G_m$ is that polynomial core plus bounded hopping. We have not claimed
+that the fixed model's precise Turing degree survives arbitrary bounded
+perturbations.
+
+\subsection{The missing integration constant}
+
+For the unperturbed companion family, $R_m(\beta)$ is uniformly
+computable using the geometric envelope above and a union-bound tail.
+For example, outside a cube of side $M$, its tail is at most
+\[
+ \frac{s\,e^{-\beta(1+2s)}
+                    e^{-\beta(2s-1)M}}
+ {(1-e^{-\beta(2s-1)})^s}.
+\]
+Every difference of heat traces at two computable positive inverse
+temperatures is computable, since $\one_K(m)$ cancels.
+For every $k\ge1$, the moment $\tr(D_m^k e^{-\beta D_m})$ is also
+uniformly computable: the hidden energy-zero state contributes nothing,
+and \eqref{eq:moment-envelope} controls all other terms.
+
+Thus all positive derivatives of this unnormalized family heat trace
+are computable, while its additive constant is not uniformly computable.
+This assertion is specific to the companion family. The positive
+moments of the fixed-real construction in Theorem~\ref{thm:main}
+instead have the prescribed c.e.\ degree.
+

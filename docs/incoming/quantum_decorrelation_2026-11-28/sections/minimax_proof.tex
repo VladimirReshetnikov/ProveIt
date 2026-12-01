@@ -1,0 +1,169 @@
+\section{Proof of the minimax theorem}\label{sec:minimax-proof}
+
+\subsection{An averaged supermodular inequality}
+
+\begin{lemma}[Symmetric chord bound]\label{lem:chord}
+Let $f:2^V\to\mathbb R$ be supermodular, with
+$f(\varnothing)=f(\{i\})=0$ for every $i$. Define
+\[
+ a_k=\binom nk^{-1}\sum_{|A|=k} f(A),\qquad 0\le k\le n.
+\]
+Then $a_{k+1}-a_k\ge a_k-a_{k-1}$ for $1\le k<n$, and
+\begin{equation}
+ a_k\le\frac{k-1}{n-1}f(V)\qquad(1\le k\le n).
+ \label{eq:chord}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $i,j\notin A$ with $i\ne j$, supermodularity says
+\[
+ f(A\cup\{i\})-f(A)
+ \le f(A\cup\{i,j\})-f(A\cup\{j\}).
+\]
+Average over all $A$ of size $k-1$ and all ordered distinct $i,j$ outside $A$.
+The left side averages to $a_k-a_{k-1}$ and the right side to
+$a_{k+1}-a_k$. Thus the increments are nondecreasing. Since $a_1=0$, the
+average of the first $k-1$ increments starting after $a_1$ is at most the
+average of all $n-1$ of them. This is~\eqref{eq:chord}; the case $k=1$ is
+an equality.
+\end{proof}
+
+For a partition $\mathcal P$ of $V$ into nonempty blocks, write
+\begin{equation}
+ T_{\mathcal P}(\rho)=\bigotimes_{B\in\mathcal P}\rho_B.
+ \label{eq:block-product}
+\end{equation}
+The tensor factors are always returned to the original site order. If the
+partition has $r$ blocks, this is implemented by taking its blocks from $r$
+independent copies of $\rho$, using one copy per block, and discarding all
+unused factors. This physical implementation is linear on the $r$-copy input,
+even though~\eqref{eq:block-product} is generally nonlinear as a function of
+the single state $\rho$.
+
+\begin{proposition}[Optimal construction]\label{prop:construction}
+For $1\le m\le n$, set $k=n-m+1$. The routing rule
+\begin{equation}
+ Q_{n,m}(\rho)=\binom nk^{-1}\sum_{|B|=k}
+ \left(\rho_B\otimes\bigotimes_{i\notin B}\rho_i\right)
+ \label{eq:optimizer}
+\end{equation}
+is induced by a channel in $\mathfrak C_m$ and satisfies
+\begin{equation}
+ \TC(Q_{n,m}(\rho))\le\frac{n-m}{n-1}\TC(\rho).
+ \label{eq:upper-minimax}
+\end{equation}
+More generally, the same bound holds when one fixes \emph{any} partition
+into $m$ nonempty blocks, relabels its sites by a uniform random permutation,
+and routes the resulting blocks from distinct copies.
+\end{proposition}
+\begin{proof}
+Each summand in~\eqref{eq:optimizer} has the same one-site marginals as $\rho$.
+Its total correlation is $f_\rho(B)$. Concavity of entropy therefore gives
+\[
+ \TC(Q_{n,m}(\rho))
+ \le \binom nk^{-1}\sum_{|B|=k} f_\rho(B)
+ \le\frac{k-1}{n-1}f_\rho(V),
+\]
+where the last inequality is Lemma~\ref{lem:chord}.
+For a fixed partition of block sizes $s_1,\ldots,s_m$, each relabeled block
+is uniform among the subsets of its size. The same argument bounds the average
+of the block total correlations by
+\[
+ \sum_{j=1}^m\frac{s_j-1}{n-1}\TC(\rho)
+ =\frac{n-m}{n-1}\TC(\rho).
+\]
+No independence between the randomly relabeled blocks is needed. In particular,
+unequal local Hilbert-space dimensions are harmless: we randomize which
+\emph{site labels} are taken from each copy, and never identify two unlike
+local Hilbert spaces.
+\end{proof}
+
+If $m\ge n$, take site $i$ from input copy $i$ and discard all other systems.
+The output is exactly $\pi_\rho$. This establishes the upper bound in
+Theorem~\ref{thm:minimax} for all $m$.
+
+\subsection{A lower bound for every channel}
+
+Choose orthonormal vectors $\ket0_i,\ket1_i\in\HH_i$. Abbreviate their
+tensor products by $\ket{0^n}$ and $\ket{1^n}$, and consider
+\begin{equation}
+ \rho_\varepsilon=(1-\varepsilon)\ket{0^n}\bra{0^n}
+       +\varepsilon\ket{1^n}\bra{1^n},\qquad 0<\varepsilon<1.
+ \label{eq:rare-bit}
+\end{equation}
+This state contains a single Bernoulli bit copied \emph{classically} to all
+sites. Every one-site entropy is $h(\varepsilon)$, while its joint entropy
+is also $h(\varepsilon)$. Consequently
+\begin{equation}
+ \TC(\rho_\varepsilon)=(n-1)h(\varepsilon).
+ \label{eq:rare-TC}
+\end{equation}
+
+Fix any $\Phi\in\mathfrak C_m$, and let
+$P_0=\ket{0^n}\bra{0^n}$. By~\eqref{eq:preserve} and
+Lemma~\ref{lem:pure}, $\Phi(P_0^{\otimes m})=P_0$.
+The $m$-copy input can be decomposed as
+\begin{equation}
+ \rho_\varepsilon^{\otimes m}=(1-\delta_\varepsilon)P_0^{\otimes m}
+                         +\delta_\varepsilon\tau_\varepsilon,
+ \qquad \delta_\varepsilon=1-(1-\varepsilon)^m,
+ \label{eq:rare-decomposition}
+\end{equation}
+where $\tau_\varepsilon$ is a density matrix. Linearity and positivity give
+\[
+ \sigma_\varepsilon:=\Phi(\rho_\varepsilon^{\otimes m})
+ =(1-\delta_\varepsilon)P_0+\delta_\varepsilon\omega_\varepsilon
+\]
+for another density matrix $\omega_\varepsilon$.
+Writing $D=\dim\HH$, the mixture bound yields
+\begin{equation}
+ S(\sigma_\varepsilon)\le
+ h(\delta_\varepsilon)+\delta_\varepsilon\log D.
+ \label{eq:arbitrary-channel-entropy}
+\end{equation}
+The output marginal entropies remain $h(\varepsilon)$. Hence the explicit
+finite-$\varepsilon$ inequality
+\begin{equation}
+ \frac{\TC(\sigma_\varepsilon)}{\TC(\rho_\varepsilon)}
+ \ge
+ \frac{n h(\varepsilon)-h(\delta_\varepsilon)
+                         -\delta_\varepsilon\log D}
+ {(n-1)h(\varepsilon)}
+ \label{eq:finite-epsilon-lower}
+\end{equation}
+holds for every admissible channel.
+
+As $\varepsilon\downarrow0$,
+\[
+ h(\varepsilon)=\varepsilon\log(1/\varepsilon)+O(\varepsilon),\qquad
+ \delta_\varepsilon=m\varepsilon+O(\varepsilon^2),\qquad
+ \frac{h(\delta_\varepsilon)}{h(\varepsilon)}\longrightarrow m.
+\]
+The term $\delta_\varepsilon\log D/h(\varepsilon)$ tends to zero, with the
+dimensions held fixed. Taking a limit inferior in~\eqref{eq:finite-epsilon-lower}
+proves that every $\Phi\in\mathfrak C_m$ has worst-case ratio at least
+$(n-m)/(n-1)$ when $m<n$. For $m\ge n$, nonnegativity supplies the lower
+bound zero. Together with Proposition~\ref{prop:construction}, this proves
+Theorem~\ref{thm:minimax}.\hfill$\square$
+
+The same family~\eqref{eq:rare-bit} works against every admissible channel;
+the lower bound~\eqref{eq:finite-epsilon-lower} does not depend on the channel.
+Sharpness is a supremum limit as $\varepsilon\downarrow0$. No claim is made
+that a strictly positive $\varepsilon$ attains equality.
+
+\begin{corollary}[Exact resource requirement]\label{cor:resource}
+For $0\le\theta\le1$, the smallest number of copies permitting the universal
+guarantee $\TC(\Phi(\rho^{\otimes m}))\le\theta\TC(\rho)$ while preserving
+all one-site marginals is
+\[
+ m_{\min}(\theta)=\left\lceil n-\theta(n-1)\right\rceil.
+\]
+In particular, universal exact decorrelation requires and is achievable with
+exactly $n$ copies.
+\end{corollary}
+
+The exact-decorrelation threshold alone also follows from an elementary degree
+obstruction: on~\eqref{eq:rare-bit}, any output matrix entry from $m$ input
+copies is a polynomial of degree at most $m$ in $\varepsilon$, whereas the
+all-one probability in the required product of marginals is $\varepsilon^n$.
+The full minimax curve proves much more than this endpoint obstruction.

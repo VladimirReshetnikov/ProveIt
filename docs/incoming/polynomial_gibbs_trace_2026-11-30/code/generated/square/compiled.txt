@@ -1,0 +1,23 @@
+ALGEBRAIC COMPILATION -- SOURCE SEMANTICS NOT VALIDATED
+Source: single-fold representation of perfect squares (decidable toy example)
+P = e - x**2
+External parameters (not counted in N): 
+Modes: j, t, e, x, z_0_0
+N = e + j + t + x + z_0_0
+
+Quadratic residuals:
+  r0 = t*(t - 1)
+  r1 = t*(-2*e + j - 3)
+  r2 = e*(1 - t)
+  r3 = x*(1 - t)
+  r4 = -t*x + z_0_0
+  r5 = e*t - x*z_0_0
+
+Q = sum_i r_i^2
+Expanded Q = 6*e**2*t**2 - 2*e**2*t + e**2 - 4*e*j*t**2 + 12*e*t**2 - 2*e*t*x*z_0_0 + j**2*t**2 - 6*j*t**2 + t**4 - 2*t**3 + 2*t**2*x**2 + 10*t**2 - 2*t*x**2 - 2*t*x*z_0_0 + x**2*z_0_0**2 + x**2 + z_0_0**2
+
+H = j + (1 + N) Q
+Expanded H = 6*e**3*t**2 - 2*e**3*t + e**3 + 2*e**2*j*t**2 - 2*e**2*j*t + e**2*j + 6*e**2*t**3 + 6*e**2*t**2*x + 6*e**2*t**2*z_0_0 + 16*e**2*t**2 - 2*e**2*t*x*z_0_0 - 2*e**2*t*x - 2*e**2*t*z_0_0 - e**2*t + e**2*x + e**2*z_0_0 + e**2 - 3*e*j**2*t**2 - 4*e*j*t**3 - 4*e*j*t**2*x - 4*e*j*t**2*z_0_0 + 2*e*j*t**2 - 2*e*j*t*x*z_0_0 + e*t**4 + 10*e*t**3 + 2*e*t**2*x**2 - 2*e*t**2*x*z_0_0 + 12*e*t**2*x + 12*e*t**2*z_0_0 + 22*e*t**2 - 2*e*t*x**2*z_0_0 - 2*e*t*x**2 - 2*e*t*x*z_0_0**2 - 4*e*t*x*z_0_0 + e*x**2*z_0_0**2 + e*x**2 + e*z_0_0**2 + j**3*t**2 + j**2*t**3 + j**2*t**2*x + j**2*t**2*z_0_0 - 5*j**2*t**2 + j*t**4 - 8*j*t**3 + 2*j*t**2*x**2 - 6*j*t**2*x - 6*j*t**2*z_0_0 + 4*j*t**2 - 2*j*t*x**2 - 2*j*t*x*z_0_0 + j*x**2*z_0_0**2 + j*x**2 + j*z_0_0**2 + j + t**5 + t**4*x + t**4*z_0_0 - t**4 + 2*t**3*x**2 - 2*t**3*x - 2*t**3*z_0_0 + 8*t**3 + 2*t**2*x**3 + 2*t**2*x**2*z_0_0 - 2*t**2*x*z_0_0 + 10*t**2*x + 10*t**2*z_0_0 + 10*t**2 - 2*t*x**3 + t*x**2*z_0_0**2 - 4*t*x**2*z_0_0 - t*x**2 - 2*t*x*z_0_0**2 - 2*t*x*z_0_0 + t*z_0_0**2 + x**3*z_0_0**2 + x**3 + x**2*z_0_0**3 + x**2*z_0_0**2 + x**2*z_0_0 + x**2 + x*z_0_0**2 + z_0_0**3 + z_0_0**2
+
+Every auxiliary is a nonnegative monomial beginning with t.
+Hence it has exactly one value for each choice of original variables.

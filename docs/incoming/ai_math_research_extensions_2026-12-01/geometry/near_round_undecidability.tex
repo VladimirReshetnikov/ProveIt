@@ -1,0 +1,587 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Sn}{\mathbb S}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\grad}{\nabla}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\height}{\operatorname{ht}}
+\DeclareMathOperator{\ceil}{ceil}
+\title{Rational-point universality on nearly round algebraic spheres\\[5pt]
+\large An explicit degree-eight construction and its undecidability consequences}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an effective transformation of an arbitrary rational polynomial equation into a single integer polynomial of total degree eight whose entire real zero set is a real-analytic, positively curved, strictly convex sphere, arbitrarily close to the round unit sphere. The new hypersurface contains one specified rational point. Its remaining rational points are in explicit bijection with the rational solutions of the original equation, together with one free rational parameter. Thus it has either exactly one rational point or infinitely many. The construction is unconditional and uses an elementary infinite-descent fact about the curve $v^2=u^3+u$. Accepting the rational Hilbert-tenth-problem theorem in OpenAI's mathematics repository, the additional-point and finiteness questions remain undecidable under all the stated geometric restrictions. The repository's stronger Turing-degree statement yields degree $0'$ in the precise oracle sense explained below. We give explicit coefficient-dependent bounds certifying roundness and curvature, an effective extension to every fixed finite differentiability order, and exact symbolic implementation artifacts. Ambient dimension is allowed to grow. The real hypersurfaces are smooth; no claim of smoothness over $\mathbb C$ is made.
+\end{abstract}
+
+\paragraph{Status and provenance.}
+The elementary construction and geometric estimates are proved in this manuscript. The undecidability conclusions use an explicitly identified arithmetic theorem accepted as a premise at the user's request. The literature search found related general transfer theorems, but did not locate this particular bounded-degree convex-sphere construction. This is a candidate research contribution, not an established priority claim or an independently refereed breakthrough. The accompanying exact computations check the construction; they do not constitute a machine-checked proof of the full theorem.
+
+\tableofcontents
+
+\section{The result and its scope}
+
+A sphere can look completely regular over the real numbers while retaining the full difficulty of rational polynomial solvability. The following theorem makes this separation quantitative. Throughout, the positive principal-curvature convention gives curvature $1$ to the unit sphere.
+
+For a function $r$ on the unit sphere, write
+\begin{equation}\label{eq:c2norm}
+\norm{r-1}_{C^2_*}
+=\sup_{\Sn^{d-1}}\abs{r-1}
++\sup_{\Sn^{d-1}}\norm{\grad_{\Sn}r}
++\sup_{\Sn^{d-1}}\norm{\Hess_{\Sn}r}_{\op}.
+\end{equation}
+The derivatives and norms in this definition use the standard round metric.
+
+\begin{theorem}[Rational universality in degree eight]\label{thm:main}
+There is an algorithm that, given
+\[
+ f\in\Z[x_1,\ldots,x_m]\ (m\ge1),\qquad
+ \epsilon\in\Q,\qquad 0<\epsilon\le\tfrac12,
+\]
+constructs an integer $d\ge3$ and a polynomial
+$H\in\Z[X_1,\ldots,X_d]$ of total degree exactly eight such that the following hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item The entire real zero set $\Sigma=H^{-1}(0)$ is the boundary of the compact strictly convex body
+\[
+ K=\{X\in\R^d:H(X)\le0\}.
+\]
+It is connected and real analytic, and $\grad H$ is nonzero at every point of $\Sigma$.
+\item There is a positive real-analytic function $r:\Sn^{d-1}\to\R$ with
+\[
+ \Sigma=\{r(\omega)\omega:\omega\in\Sn^{d-1}\},
+ \qquad \norm{r-1}_{C^2_*}\le\epsilon.
+\]
+Every principal curvature of $\Sigma$ belongs to $[1-\epsilon,1+\epsilon]$.
+\item For $N=(0,\ldots,0,1)$, there is an explicit bijection
+\begin{equation}\label{eq:mainbijection}
+ \Sigma(\Q)\setminus\{N\}
+ \longleftrightarrow
+ \{x\in\Q^m:f(x)=0\}\times\Q.
+\end{equation}
+All rational points of $\Sigma$ lie on the exact unit sphere.
+\end{enumerate}
+For each specified finite integer $k\ge2$, the algorithm can instead ensure arbitrary prescribed $C^k$ closeness of $r$ to $1$, while retaining total degree eight and the same rational-point bijection.
+\end{theorem}
+
+The extra factor $\Q$ in \eqref{eq:mainbijection} is deliberate. It gives a clean alternative:
+\begin{equation}\label{eq:alternative}
+ \Sigma(\Q)=\{N\}\quad\text{or}\quad\#\Sigma(\Q)=\infty.
+\end{equation}
+In particular, the constructed objects always have a known rational point. Their difficult arithmetic question is whether there is another one.
+
+The construction does not claim a fixed ambient dimension. The number of variables, coefficient heights, and the dimensions of the spheres may grow with the input. Real smoothness also has a precise meaning here: the defining polynomial has nonzero gradient at all its real zeros. Its complex zero set may have singular points.
+
+\subsection{The accepted arithmetic premise}
+
+The sole new theorem imported from the three repositories named in the request is OpenAI family 004. At the inspected commit
+\begin{center}
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6},
+\end{center}
+Theorem 1.1 of \emph{Hilbert's tenth problem over the rational numbers} states that rational solvability of integer polynomials, with variable count part of the input, is undecidable \cite{OAIH10}. Its Section~7 states more: the solvability set has Turing degree $0'$, and the same is true for the supplied-list problem
+\begin{equation}\label{eq:sourceproblem}
+ q_1,\ldots,q_s\in\Z[x_1,\ldots,x_n],\quad \deg q_j\le2:
+ \qquad \exists x\in\Q^n\quad\sum_jq_j(x)^2=0.
+\end{equation}
+The reduction from integer to rational solvability in that source is a Turing reduction. It is not asserted there to be a many-one reduction \cite{OAIH10Degree}. We retain that distinction.
+
+\begin{corollary}[Undecidability under explicit geometric promises]\label{cor:undecidable}
+Accept the arithmetic premise above and fix any rational $0<\epsilon\le1/2$. No algorithm, on every valid input from the family in Theorem~\ref{thm:main}, can decide whether $N$ is the only rational point, whether a second rational point exists, or whether the rational-point set is finite. An oracle for any of these promised questions suffices to compute $0'$, and an oracle for $0'$ suffices to answer them. The construction gives a computable many-one reduction \emph{from rational polynomial solvability} to the additional-point problem; it does not establish many-one completeness for the halting problem.
+\end{corollary}
+
+One may formulate an ordinary set rather than a promise problem by using the syntactic input consisting of a quadratic-residual list and the prescribed integer scale, and asking whether its associated hypersurface has an additional rational point. That set has Turing degree $0'$. When the input is only the final polynomial, the preceding statement describes the oracle complexity on the geometrically promised class.
+
+\subsection{Relation to earlier work}
+
+Poonen proved that deciding rational-point existence for arbitrary varieties over a number field reduces to deciding it for smooth projective geometrically integral varieties \cite{Poonen2009}. A recent note of Kriebel combines that established transfer with the OpenAI arithmetic premise \cite{Kriebel2026}. Consequently, general smooth-variety undecidability is not the contribution claimed here.
+
+The additional restriction proved here is explicit real geometry together with uniformly bounded equation degree: a single octic equation, a compact strictly convex real zero set, prescribed near-roundness and curvature, and a known rational point with the one-or-infinity alternative. We do not use Poonen's transfer. The classical elliptic-curve arithmetic needed for our construction is proved next.
+
+\section{An elementary rational arithmetic gate}
+
+\begin{lemma}[Fermat's descent]\label{lem:fermat}
+There are no positive integers $A,B,C$ satisfying $A^4+B^4=C^2$.
+\end{lemma}
+
+\begin{proof}
+This is the classical infinite descent; a reference with the same Pythagorean-triple argument is \cite{Conrad2008}. Suppose a solution exists and take one with least $C$. Dividing common factors makes $A,B$ coprime. They cannot both be odd, by reduction modulo $16$. Interchange them so that $A$ is odd and $B$ is even. The primitive Pythagorean triple $(A^2,B^2,C)$ has the form
+\[
+ A^2=U^2-V^2,\qquad B^2=2UV,\qquad C=U^2+V^2,
+\]
+where $U>V>0$ are coprime and have opposite parity. Reduction of the first equation modulo $4$ shows that $U$ is odd and $V$ is even. The positive factors $U$ and $2V$ are coprime and their product is a square. Thus
+\[
+ U=S^2,\qquad V=2T^2
+\]
+for positive integers $S,T$. The triple $(A,2T^2,S^2)$ is again primitive and Pythagorean. Write it as
+\[
+ A=L^2-J^2,\qquad T^2=LJ,\qquad S^2=L^2+J^2,
+\]
+with positive coprime $L,J$. The middle identity forces $L=I^2$ and $J=K^2$. Hence
+\[
+ I^4+K^4=S^2.
+\]
+This is a new positive solution and $S<C$, because $S^2=U<C=U^2+V^2$. This contradicts minimality.
+\end{proof}
+
+\begin{lemma}[The rational gate]\label{lem:gate}
+If $u,v\in\Q$ satisfy $v^2=u^3+u$, then $u=v=0$.
+\end{lemma}
+
+\begin{proof}
+Since $u(u^2+1)=v^2\ge0$, we have $u\ge0$. If $u=0$, also $v=0$. Suppose instead that $u=a/b>0$ is in lowest terms. The fraction
+\[
+ v^2=\frac{a(a^2+b^2)}{b^3}
+\]
+is reduced. Therefore $b^3$ is a square, so $b=c^2$ for some positive integer $c$. Writing $v=e/c^3$ gives
+\[
+ e^2=a(a^2+c^4).
+\]
+The two factors on the right are positive and coprime. Each is a square, so $a=s^2$ and $a^2+c^4=t^2$. Then $s^4+c^4=t^2$ contradicts Lemma~\ref{lem:fermat}.
+\end{proof}
+
+The gate has many real points. Its power here is that its only affine rational point is the origin, while the real cubic map $u\mapsto u^3+u$ is strictly increasing with derivative at least one.
+
+\section{Compiling rational equations onto a sphere}
+
+\subsection{A quartic sum of squares with unique auxiliary values}
+
+Construct an arithmetic circuit for the input polynomial $f$. Introduce a variable for every internal gate, and impose the equations that each gate is evaluated correctly. Addition, subtraction, multiplication, and constants give residuals of the forms
+\[
+ z-u-v,\qquad z-u+v,\qquad z-uv,\qquad z-c.
+\]
+Finally impose the zero-output residual. All residuals have degree at most two and integer coefficients. For each assignment of the original variables, all gate variables are uniquely determined. Add an unrestricted extra variable. The convention $m\ge1$ includes constant polynomials presented in at least one formal variable and ensures that there are at least two variables in all. Write all variables as $x=(x_1,\ldots,x_n)$ and all residuals as $q_1,\ldots,q_s$. Put
+\begin{equation}\label{eq:F}
+ F(x)=\sum_{j=1}^s q_j(x)^2.
+\end{equation}
+Then $F\in\Z[x]$ has degree at most four, and its rational zero set is explicitly bijective with $Z_f(\Q)\times\Q$. The normal form is the same elementary circuit conversion recorded in the source's Section~7 \cite{OAIH10Degree}; no recognition of arbitrary sum-of-squares polynomials is needed.
+
+\subsection{Stereographic homogenization}
+
+Let $d=n+1$, write $X=(Y,Z)\in\R^n\times\R$, and set $w=1-Z$. Homogenize each residual to degree two:
+\[
+ Q_j(Y,w)=w^2q_j(Y/w).
+\]
+The expression on the right means its polynomial expansion, not a partially defined rational function. Define
+\begin{equation}\label{eq:P}
+ P(Y,Z)=\sum_{j=1}^s Q_j(Y,1-Z)^2
+       =(1-Z)^4F\left(\frac{Y}{1-Z}\right).
+\end{equation}
+It is a polynomial of degree at most four. Moreover, $P(N)=0$ for $N=(0,\ldots,0,1)$, since every $Q_j$ is homogeneous of degree two in $(Y,w)$.
+
+The standard rational stereographic parametrization is
+\begin{equation}\label{eq:stereo}
+ \sigma(x)=\left(\frac{2x}{1+\abs{x}^2},
+               \frac{\abs{x}^2-1}{1+\abs{x}^2}\right).
+\end{equation}
+It gives a bijection
+\[
+ \Q^n\longleftrightarrow\Sn^{d-1}(\Q)\setminus\{N\},
+ \qquad \sigma^{-1}(Y,Z)=\frac{Y}{1-Z}.
+\]
+Substitution in \eqref{eq:P} gives
+\begin{equation}\label{eq:Pstereo}
+ P(\sigma(x))=\left(\frac{2}{1+\abs{x}^2}\right)^4F(x).
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:spherezeros}
+ \{X\in\Sn^{d-1}(\Q):P(X)=0\}
+ =\{N\}\,\sqcup\,\sigma(Z_F(\Q)).
+\end{equation}
+
+\section{The octic equation and its exact rational points}
+
+For the quartic polynomial $P$ above and a positive integer $M$, let
+\begin{equation}\label{eq:H}
+ R=\sum_{i=1}^dX_i^2,\qquad S=1+R,\qquad
+ \boxed{\ H(X)=2M^2(R^4-1)-P(X)^2.\ }
+\end{equation}
+The simple form of this equation is obtained by a fractional-linear change of the real coordinate in Lemma~\ref{lem:gate}. Specifically, set
+\begin{equation}\label{eq:uv}
+ u=\frac{R-1}{R+1},\qquad v=\frac{P(X)}{M(R+1)^2}.
+\end{equation}
+There is an exact identity
+\begin{equation}\label{eq:gateidentity}
+ u^3+u-v^2=\frac{H(X)}{M^2(R+1)^4}.
+\end{equation}
+Indeed,
+\[
+ (R+1)(R-1)\big((R-1)^2+(R+1)^2\big)=2(R^4-1).
+\]
+
+\begin{proposition}\label{prop:rational}
+For every positive integer $M$,
+\begin{equation}\label{eq:rationalexact}
+ \{X\in\Q^d:H(X)=0\}
+ =\{X\in\Sn^{d-1}(\Q):P(X)=0\}.
+\end{equation}
+In particular, it has the rational-point description \eqref{eq:mainbijection}.
+\end{proposition}
+
+\begin{proof}
+For a rational zero $X$ of $H$, the numbers $u,v$ in \eqref{eq:uv} are rational, since $R+1>0$. Lemma~\ref{lem:gate} and \eqref{eq:gateidentity} imply $u=v=0$. Thus $R=1$ and $P(X)=0$. The converse follows immediately from \eqref{eq:H}. Now apply \eqref{eq:spherezeros} and the circuit bijection.
+\end{proof}
+
+This proof also shows that the rational-point set is independent of $M$. We are free to increase $M$ to improve the real geometry without changing the rational solutions. The known point is visibly nonsingular:
+\begin{equation}\label{eq:northgradient}
+ H(N)=0,\qquad \grad H(N)=16M^2N.
+\end{equation}
+
+\section{Global geometric control}
+
+All estimates in this section are explicit. They certify the whole real zero set, thereby excluding extra distant components.
+
+Let
+\begin{equation}\label{eq:constants}
+ C=\max\left\{1,\sum_{\alpha}\abs{[X^\alpha]P}\right\},\qquad
+ M=\left\lceil\frac{100Cd}{\epsilon}\right\rceil,\qquad
+ a=\frac{C^2}{M^2}.
+\end{equation}
+Then
+\begin{equation}\label{eq:asmall}
+ a\le\frac{\epsilon^2}{10000d^2}\le\frac14.
+\end{equation}
+
+\subsection{A bounded rational function}
+
+\begin{lemma}\label{lem:qbounds}
+For $q=P/S^2$ on $\R^d$,
+\begin{equation}\label{eq:qbounds}
+ \abs q\le C,\qquad
+ \norm{\grad q}\le8C\sqrt d,\qquad
+ \norm{\Hess q}_{\op}\le72Cd.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every multi-index $\alpha$ with $\abs\alpha\le4$,
+$\abs{X^\alpha}\le S^{\abs\alpha/2}$. Thus
+\[
+ \abs P\le CS^2,\quad
+ \abs{\partial_iP}\le4CS^{3/2},\quad
+ \abs{\partial_i\partial_jP}\le12CS.
+\]
+The formula $\partial_iq=S^{-2}\partial_iP-4X_iPS^{-3}$ bounds each first derivative by $8C$. For second derivatives use
+\begin{align*}
+ \Hess q={}&S^{-2}\Hess P
+ -4S^{-3}\big[X(\grad P)^\mathsf T+(\grad P)X^\mathsf T+PI\big]\\
+ &+24PS^{-4}XX^\mathsf T.
+\end{align*}
+Each coordinate has absolute value at most
+$12C+16C+16C+4C+24C=72C$. The operator norm of a $d\times d$ matrix is at most $d$ times its largest entry magnitude. These observations give \eqref{eq:qbounds}.
+\end{proof}
+
+Let $h:\R\to\R$ be the inverse of the strictly increasing function $t\mapsto t^3+t$. This inverse is real analytic everywhere. For $z\ge0$,
+\begin{equation}\label{eq:hinverse}
+ 0\le h(z)\le z,\qquad
+ 0<h'(z)\le1,\qquad
+ h''(z)=\frac{-6h(z)}{(1+3h(z)^2)^3}.
+\end{equation}
+Define, on $0\le z\le a$,
+\begin{equation}\label{eq:Phi}
+ \Phi(z)=\frac{2h(z)}{1-h(z)}.
+\end{equation}
+Since $a\le1/4$, its denominator stays positive. Direct differentiation gives
+\begin{equation}\label{eq:Phibounds}
+ 0\le\Phi(z)\le3a,\qquad
+ \abs{\Phi'(z)}\le4,\qquad
+ \abs{\Phi''(z)}\le16.
+\end{equation}
+For the last estimate, use
+\[
+ \Phi''=\frac{2h''}{(1-h)^2}+\frac{4(h')^2}{(1-h)^3}
+\]
+and bound its magnitude by
+\[
+ \frac{12a}{(1-a)^2}+\frac4{(1-a)^3}
+ \le\frac{400}{27}<16.
+\]
+
+\subsection{A global strongly convex defining function}
+
+Set
+\begin{equation}\label{eq:gG}
+ z(X)=\frac{q(X)^2}{M^2},\qquad
+ g(X)=\Phi(z(X)),\qquad
+ G(X)=\abs X^2-1-g(X).
+\end{equation}
+These are globally defined real-analytic functions. Introduce the convenient rational bounds
+\begin{equation}\label{eq:abc}
+ \alpha=3a,\qquad b=64ad,\qquad c=2112ad.
+\end{equation}
+
+\begin{lemma}\label{lem:gbounds}
+Everywhere on $\R^d$,
+\begin{equation}\label{eq:gbounds}
+ 0\le g\le\alpha,\qquad
+ \norm{\grad g}\le b,\qquad
+ \norm{\Hess g}_{\op}\le c.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The bound on $g$ follows from \eqref{eq:Phibounds}. Lemma~\ref{lem:qbounds} gives
+\[
+ \norm{\grad z}\le16a\sqrt d,\qquad
+ \norm{\Hess z}_{\op}\le272ad.
+\]
+Thus $\norm{\grad g}\le64a\sqrt d\le b$, and
+\[
+ \norm{\Hess g}_{\op}
+ \le4(272ad)+16(16a\sqrt d)^2
+ =1088ad+4096a^2d\le2112ad=c.
+\]
+The final step uses $a\le1/4$.
+\end{proof}
+
+\begin{lemma}\label{lem:sign}
+The functions $H$ and $G$ have the same sign at every real point. In particular, they have exactly the same real zero set and sublevel set at zero.
+\end{lemma}
+
+\begin{proof}
+Identity \eqref{eq:gateidentity} compares the sign of $H$ with that of $u^3+u-z$. Strict monotonicity of $t^3+t$ makes this the sign of $u-h(z)$. Finally,
+\[
+ u-h(z)=\frac{1-h(z)}{R+1}\left(R-\frac{1+h(z)}{1-h(z)}\right)
+       =\frac{1-h(z)}{R+1}G(X).
+\]
+The prefactor is positive.
+\end{proof}
+
+The bounds above imply $c<1$, so
+\begin{equation}\label{eq:strongconvex}
+ \Hess G\succeq I.
+\end{equation}
+Moreover,
+\begin{equation}\label{eq:ballcontainment}
+ \overline B(0,1)\subseteq\{G\le0\}
+ \subseteq\overline B(0,\sqrt{1+\alpha}).
+\end{equation}
+Hence $K=\{G\le0\}=\{H\le0\}$ is compact and strictly convex with nonempty interior. On its boundary, $1\le\abs X\le\sqrt{1+\alpha}$ and
+\[
+ \grad G(X)\cdot X\ge2\abs X^2-b\abs X>0.
+\]
+The implicit function theorem therefore gives a real-analytic boundary and a unique positive radial function $r$ on the sphere. This already proves that the entire real zero set is one connected sphere.
+
+On that zero set, differentiating the sign factorization shows that $\grad H$ is a positive nonzero scalar multiple of $\grad G$. More explicitly, its factor is
+\[
+ M^2S^3(1-h(z))(1+3h(z)^2)>0.
+\]
+Thus the polynomial zero set is everywhere nonsingular over $\R$.
+
+Finally, $H$ really has degree eight. If $P_4$ denotes the degree-four homogeneous part of $P$, then on every unit vector $\omega$,
+\[
+ \abs{P_4(\omega)}\le C<M,
+\]
+so the degree-eight part of $H$ has value
+$2M^2-P_4(\omega)^2>0$. No leading-degree cancellation occurs.
+
+\section{Roundness and curvature certificates}
+
+\subsection{Principal curvatures}
+
+The Hessian and gradient estimates give, on the boundary,
+\[
+ 2-c\le\Hess G[v,v]\le2+c
+\]
+for every unit vector $v$, and
+\[
+ 2-b\le\norm{\grad G}\le2+\alpha+b.
+\]
+The upper bound uses $\abs X\le\sqrt{1+\alpha}\le1+\alpha/2$. The second fundamental form of a regular level set with outward normal $\grad G/\norm{\grad G}$ is $\Hess G$ restricted to tangent vectors, divided by $\norm{\grad G}$. Therefore
+\begin{equation}\label{eq:curvaturebounds}
+ \frac{2-c}{2+\alpha+b}\le\kappa_i
+ \le\frac{2+c}{2-b}.
+\end{equation}
+These rational endpoint expressions provide exact checkable certificates. Under \eqref{eq:asmall}, both belong to $[1-\epsilon,1+\epsilon]$. For example,
+\[
+ \frac{2+c}{2-b}
+ \le1+b+c\le1+\frac{2176}{10000}\epsilon^2\le1+\epsilon,
+\]
+and the lower endpoint is at least
+$1-(\alpha+b+c)/2\ge1-\epsilon$.
+
+\subsection{The radial \texorpdfstring{$C^2$}{C2} estimate}
+
+The equation of the radial graph is
+\begin{equation}\label{eq:radial}
+ r(\omega)^2-1=g(r(\omega)\omega).
+\end{equation}
+It gives $0\le r-1\le\alpha/2$. Let
+\[
+ A=2r-\grad g(r\omega)\cdot\omega.
+\]
+Differentiating \eqref{eq:radial} along a unit tangent vector $v$ to the sphere gives
+\[
+ A\,dr(v)=r\grad g(r\omega)\cdot v.
+\]
+Since $A\ge2r-b$ and $r\ge1$, we obtain
+\begin{equation}\label{eq:firstderiv}
+ \norm{\grad_{\Sn}r}\le b.
+\end{equation}
+
+For completeness, a second differentiation can be expressed in ambient coordinates. The first derivative of $X(\omega)=r(\omega)\omega$ has norm at most $r+b$. Its second covariant derivative, computed with the round-sphere connection in the domain, is
+\[
+ D^2X(v,w)=\big(\Hess_{\Sn}r(v,w)-r\langle v,w\rangle\big)\omega
+          +dr(v)w+dr(w)v.
+\]
+Substitution into the twice-differentiated equation yields
+\begin{equation}\label{eq:secondderiv}
+ \norm{\Hess_{\Sn}r}_{\op}
+ \le\frac{c(r+b)^2+rb+4b^2}{2r-b}
+ \le3c+2b.
+\end{equation}
+For the last inequality it suffices to use $1\le r\le2$, $b\le1/4$: the numerator is at most $(81/16)c+3b$, and the denominator is at least $7/4$.
+
+Combining these estimates gives
+\begin{align}
+ \norm{r-1}_{C^2_*}
+ &\le\frac\alpha2+3b+3c
+   =\left(\frac32+6528d\right)a\notag\\
+ &\le\frac{6529.5}{10000d}\epsilon^2
+ \le\epsilon.\label{eq:finalC2}
+\end{align}
+This completes the quantitative $C^2$ and curvature part of Theorem~\ref{thm:main}.
+
+\subsection{Every fixed finite differentiability order}
+
+For each fixed $k$, all derivatives of $q=P/(1+\abs X^2)^2$ up to order $k$ are globally bounded by computable constants. Repeated quotient differentiation gives rational expressions whose denominators are powers of $1+\abs X^2$; the same monomial estimates used in Lemma~\ref{lem:qbounds} bound each term. Derivatives of $h$ are obtained recursively from $h^3+h=z$, whose derivative factor $1+3h^2$ is bounded below by one. Derivatives of $\Phi$ on $[0,1/4]$ are therefore effectively bounded as well.
+
+It follows that $g\to0$ in global $C^k$ as $M\to\infty$, with an effectively calculable bound for each fixed $P,d,k$. Differentiate \eqref{eq:radial} repeatedly. At every order the highest derivative of $r$ has coefficient $A$, which stays bounded away from zero. All other terms involve already bounded lower derivatives of $r$ and derivatives of $g$. Induction gives an effective bound tending to zero for $\norm{r-1}_{C^k}$. One can carry out these calculations in a fixed finite sphere atlas; coordinate denominators are bounded away from zero on its smaller covering charts. Increasing the integer $M$ until the computed bound is below the requested tolerance terminates.
+
+No increased polynomial degree is needed. The explicit formula \eqref{eq:constants} certifies $C^2$ and curvature, while this derivative recursion supplies the additional scale required for larger $k$.
+
+\section{Computability consequences and limits}
+
+\begin{proof}[Proof of Corollary~\ref{cor:undecidable}]
+Given $f$, construct $H$ using Theorem~\ref{thm:main}. Its known rational point $N$ has another rational point if and only if $f$ has a rational zero. This is one effective transformation, hence a many-one reduction from $\mathrm{H10}(\Q)$ to the additional-point problem. By \eqref{eq:alternative}, deciding finiteness or uniqueness gives the same decision, possibly with the answers reversed.
+
+The source's degree statement gives $0'\le_{\mathrm T}\mathrm{H10}(\Q)$, so an oracle correctly deciding the additional-point problem on this family computes $0'$. Conversely, the existence of a rational point different from $N$ is computably enumerable: enumerate rational tuples, test exact polynomial equality, and exclude $N$. A halting oracle decides whether this search terminates. Therefore it also decides uniqueness and, on this promised family, finiteness. These are Turing-degree conclusions. The upstream reduction from integer to rational solvability remains a Turing reduction, so no many-one completeness assertion for $0'$ follows.
+\end{proof}
+
+\begin{corollary}[No computable additional-point height bound]\label{cor:height}
+Under the same accepted premise, no total computable function of the binary description length of $H$ bounds the height of some rational point of $\Sigma$ different from $N$, whenever such a point exists, even within the family of Theorem~\ref{thm:main} with fixed $\epsilon$.
+\end{corollary}
+
+\begin{proof}
+For $X\in\Q^d$, define its height to be the largest absolute numerator or positive denominator of its coordinates in reduced form. There are effectively finitely many tuples of bounded height in a fixed dimension. A computable bound would therefore allow exact finite search for an additional rational point, deciding the forbidden problem. The same argument works with standard common-denominator or projective height conventions.
+\end{proof}
+
+The height principle is standard and appears in the general rational-point setting in prior literature, including the discussion in \cite{Kriebel2026}. The content here is its restriction to the explicit octic near-sphere family.
+
+These conclusions concern boundary arithmetic. They do not obstruct real approximation of the hypersurface, and they do not concern finding a rational point in the convex body itself: $K$ contains the entire unit ball. The boundary of a strictly convex body is not a convex set.
+
+\subsection{An optional irreducibility refinement}
+
+One can factor $H$ over $\Q$ and select the unique irreducible factor vanishing at $N$. Equation \eqref{eq:northgradient} shows that exactly one factor vanishes there and has multiplicity one. Two different factors cannot have a common real zero of $H$, since such a zero would make $\grad H$ vanish. Their real zero sets thus partition the connected compact set $\Sigma$ into disjoint closed subsets. Exactly one factor has a real zero, and it has all of $\Sigma$.
+
+This selected factor is geometrically irreducible. Indeed, if its geometric components were distinct, Galois transitivity and the rational point $N$ would force every component through $N$, contrary to smoothness there. Thus the real zero set can also be presented by an absolutely irreducible polynomial of degree at most eight. This optional effective factoring step is unnecessary for the main theorem. It does not establish complex smoothness.
+
+\section{Explicit examples and verification artifacts}
+
+\subsection{An almost round sphere with exactly one rational point}
+
+In $\R^3$ take
+\[
+ P(X,Y,Z)=(1-Z)^4,
+ \qquad H=2M^2\big((X^2+Y^2+Z^2)^4-1\big)-(1-Z)^8.
+\]
+Here $C=16$, and $M=\lceil4800/\epsilon\rceil$ is a sufficient certified scale. Every rational zero satisfies $X^2+Y^2+Z^2=1$ and $Z=1$, hence equals $(0,0,1)$. The convexity and near-roundness estimates apply. This example and its uniqueness proof are unconditional; the accepted undecidability premise is only needed to show that no uniform algorithm handles all encoded inputs.
+
+\IfFileExists{figures/unique_rational_point.pdf}{%
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/unique_rational_point.pdf}
+\caption{The explicit one-rational-point example at $M=4800$. The surface is visually indistinguishable from the unit sphere at ordinary scale; the second panel magnifies its radial excess. The plotted values are a numerical illustration. The real geometry and uniqueness of the rational point follow from the exact arguments in the text.}
+\end{figure}}{}
+
+\subsection{An almost round sphere with an explicit rational circle}
+
+Take
+\[
+ P(X,Y,Z)=X^2(1-Z)^2.
+\]
+Its coefficient norm is $C=4$. Rational boundary points satisfy $X=0$ and $Y^2+Z^2=1$, including the north pole. An explicit infinite family is
+\[
+ \left(0,\frac{2t}{1+t^2},\frac{t^2-1}{1+t^2}\right),
+ \qquad t\in\Q.
+\]
+These points are unchanged when $M$ is increased to make the surface closer to round.
+
+\subsection{What the code checks}
+
+The accompanying Python implementation accepts a finite arithmetic circuit or a supplied quadratic-residual list, constructs $P$, computes $C$ and $M$, and records the factored octic expression. Its exact verifier checks:
+\begin{itemize}[leftmargin=*]
+\item the fractional-linear identity \eqref{eq:gateidentity};
+\item stereographic substitution and residual homogenization;
+\item total degree eight and the exact gradient \eqref{eq:northgradient};
+\item the rational inequalities in \eqref{eq:curvaturebounds} and \eqref{eq:finalC2};
+\item explicit rational points in the solvable example and the correctness of a nontrivial circuit conversion.
+\end{itemize}
+These checks detect formula, coefficient, and implementation mistakes. They do not replace Lemma~\ref{lem:fermat}, the differential-geometric argument, or the source arithmetic theorem.
+
+\section{Novelty assessment}
+
+The literature search on December 1, 2026 included combinations of ``rational points'', ``strictly convex'', ``undecidable'', ``Hilbert'', ``Diophantine'', ``sphere'', and ``near sphere''. It found Poonen's general transfer \cite{Poonen2009}, Kriebel's application to the recent arithmetic premise \cite{Kriebel2026}, and literature about counting rational points on convex curves. It did not locate the exact statement proved here.
+
+The proposed contribution is the explicit octic construction and its quantitative geometry, together with the resulting restricted decision problem. The circuit normal form, stereographic parametrization, Fermat descent, and the general height-bound argument are established tools and are credited as such. No search can exclude all earlier or concurrent work. Further expert review should test priority and significance as well as independently check the proof.
+
+The dependency is narrow: the construction itself uses none of the new repository results, while its undecidability and Turing-degree interpretation use family 004. The Anthropic and AxiomMath repositories were inspected during the broader research search but are not premises of this theorem.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\raggedright
+\bibitem{OAIH10}
+OpenAI mathematics repository,
+\emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026,
+Theorem 1.1, inspected at commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026/build/sections/01-introduction.tex}{Pinned introduction source}.
+
+\bibitem{OAIH10Degree}
+OpenAI mathematics repository,
+\emph{Hilbert's tenth problem over the rational numbers}, Section 7,
+``Turing degree and a quartic normal form'', same commit.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026/build/sections/07-consequences.tex}{Pinned degree and normal-form source}.
+
+\bibitem{Conrad2008}
+K.~Conrad, \emph{Infinite Descent}, University of Connecticut,
+August 6, 2008, slides 9--12.
+\url{https://kconrad.math.uconn.edu/ross2008/descent1.pdf}.
+
+\bibitem{Poonen2009}
+B.~Poonen, Existence of rational points on smooth projective varieties,
+\emph{Journal of the European Mathematical Society} \textbf{11} (2009),
+529--543. DOI: \href{https://doi.org/10.4171/JEMS/159}{10.4171/JEMS/159}.
+\url{https://ems.press/journals/jems/articles/1924}.
+
+\bibitem{Kriebel2026}
+A.~Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, preprint, October 6, 2026.
+\url{https://aleckriebel.com/research/rational-point-undecidability/}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1022 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype,booktabs,graphicx,xcolor,enumitem,fancyhdr,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!40!black,citecolor=blue!40!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Gamma universality and infinite mean observation cost in disordered tree reconstruction},pdfauthor={ChatGPT}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Disordered tree reconstruction}
+\fancyhead[R]{\small Research manuscript}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\uvec}{\boldsymbol u}
+\newcommand{\one}{\boldsymbol 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Normal}{\mathcal N}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\kap}{\kappa_d}
+\newcommand{\Bin}[2]{\binom{#1}{#2}}
+\title{\textbf{Gamma universality and infinite mean observation cost\\in disordered tree reconstruction}\\[5pt]
+\large A weak-disorder theorem for four-state broadcasting}
+\author{ChatGPT\\\small Prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a uniform four-state symbol broadcast on a regular tree, with
+independent transmissions conditional on a random environment shared by
+each generation.  We accept the specified repository posterior-saving
+theorem as requested.  In the weak-disorder window
+\(\log(d\lambda_j^2)=\alpha\eps^2+\sigma\eps\xi_j\), where the
+\(\xi_j\) are bounded independent identically distributed variables of
+mean zero and variance one, reconstruction holds almost surely exactly
+when \(\alpha>0\).  For every such \(\alpha\), the infinite-boundary
+quadratic information \(m_\eps\) satisfies
+\[
+ \frac{\kap m_\eps^2}{\sigma^2\eps^2}
+ \ \Longrightarrow\ \mathrm{Gamma}(\alpha/\sigma^2,1),\qquad
+ \kap=\frac{(d-1)(7d+36\sqrt d+7)}{27d^2}.
+\]
+All positive moments converge, and the full posterior has an explicit
+independent Gaussian--Gamma scale-mixture limit.  The essential new
+step is a uniform stationary posterior analysis proving that inverse
+squared information equals, to relative error \(O(\eps^{1/4})\), a
+classical exponential random-walk series.  Its negative-moment threshold
+also gives an exact observation-cost transition: for any fixed target
+success \(s\in(1/4,1)\), the \(r\)-th environmental moment of the number
+of repeated independent far-boundary experiments is finite precisely
+when
+\(\alpha\eps^2>r^{-1}\log\E e^{-r\sigma\eps\xi_1}\).
+Thus almost-sure reconstruction can coexist with infinite mean
+experimental effort.  Full proofs, exact algebra checks, and reproducible
+figures accompany this candidate research contribution.  Historical
+priority is not certified, and no new proof-assistant formalization is
+claimed.
+\end{abstract}
+
+\section{The theorem and why it matters}
+
+A tiny independent perturbation of every edge can average out when a
+generation contains exponentially many edges.  The model here is
+different: one random environmental variable changes \emph{every}
+transmission in that generation.  That common fluctuation survives the
+large number of descendants.  We determine its effect on the limiting
+amount of information, including its entire probability distribution.
+
+Fix an integer \(d\ge2\), \(\sigma>0\), and \(\alpha\in\R\).
+Let \(\xi_1,\xi_2,\ldots\) be iid, independent of the root and of all
+transmission randomness, with
+\begin{equation}\label{eq:xi}
+ \E\xi_1=0,\qquad \E\xi_1^2=1,\qquad |\xi_1|\le K<\infty.
+\end{equation}
+For sufficiently small \(\eps>0\), every edge from level \(j-1\)
+to level \(j\) uses
+\begin{equation}\label{eq:channel}
+ P_j(b\mid a)=\lambda_{\eps,j}\mathbf1_{\{a=b\}}
+                 +\frac{1-\lambda_{\eps,j}}4,
+ \qquad
+ \lambda_{\eps,j}=d^{-1/2}
+       \exp\!\left(\frac{\alpha\eps^2+\sigma\eps\xi_j}{2}\right).
+\end{equation}
+These parameters lie in a fixed compact subinterval of \((0,1)\).
+The entire environment is known to the observer.  Conditional on it,
+transmissions on different edges are independent given the parent spins.
+
+Let \(p^{(n)}\) be the posterior distribution of the uniform root
+given the spins at level \(n\).  Let \(p^{(\infty)}\) denote the
+limiting tail posterior, constructed in Section~\ref{sec:tail}.  Put
+\begin{equation}\label{eq:information}
+ m_{\eps,n}(\omega)=4\E_\omega
+        \sum_{a=1}^4(p^{(n)}_a-1/4)^2,
+ \qquad m_\eps(\omega)=\lim_{n\to\infty}m_{\eps,n}(\omega).
+\end{equation}
+Here \(\E_\omega\) averages over spins with the environment fixed;
+an unqualified expectation of \(m_\eps\) averages over environments.
+The range is \([0,3]\); zero means no root information and three means
+perfect information.  Reconstruction means \(m_\eps>0\).
+
+Define
+\begin{equation}\label{eq:constants}
+ \kap=\frac{(d-1)(7d+36\sqrt d+7)}{27d^2},\quad
+ S_{\eps,j}=\alpha\eps^2j+\sigma\eps\sum_{i=1}^j\xi_i,\quad
+ T_\eps=\sum_{j=1}^\infty e^{-2S_{\eps,j}}.
+\end{equation}
+Write \(G_\theta\) for a Gamma variable with density
+\(x^{\theta-1}e^{-x}/\Gamma(\theta)\), \(x>0\).
+
+\begin{theorem}[Universal random information law]\label{thm:main}
+Accept the repository inputs stated in Section~\ref{sec:inputs}.
+For the model \eqref{eq:xi}--\eqref{eq:information}:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For every sufficiently small fixed \(\eps>0\), reconstruction
+holds almost surely if and only if \(\alpha>0\).
+\item If \(\alpha>0\), there are deterministic constants \(C,\eps_0>0\)
+such that for \(0<\eps<\eps_0\), almost surely,
+\begin{equation}\label{eq:series-equivalence}
+ (2\kap-C\eps^{1/4})T_\eps
+ \le m_\eps^{-2}\le
+ (2\kap+C\eps^{1/4})T_\eps.
+\end{equation}
+The lower coefficient is positive after decreasing \(\eps_0\).
+\item If \(\alpha>0\) and \(\theta=\alpha/\sigma^2\), then
+\begin{equation}\label{eq:gamma-law}
+ \frac{m_\eps}{\eps}\Longrightarrow
+ Y:=\frac{\sigma}{\sqrt{\kap}}\sqrt{G_\theta}.
+\end{equation}
+For every real \(q>0\),
+\begin{equation}\label{eq:positive-moments}
+ \lim_{\eps\downarrow0}\E\left(\frac{m_\eps}{\eps}\right)^q
+ =\left(\frac{\sigma^2}{\kap}\right)^{q/2}
+       \frac{\Gamma(\theta+q/2)}{\Gamma(\theta)}.
+\end{equation}
+\end{enumerate}
+The constants in the estimates may depend on \(d,\alpha,\sigma,K\),
+but not on the realized environment.
+\end{theorem}
+
+The limit is universal over all bounded iid environmental laws with the
+same first two moments.  It is nondegenerate even as the noise on each
+individual edge tends to zero.  The infinite-depth limit is taken
+\emph{before} \(\eps\downarrow0\) in this theorem; it is not inferred by
+interchanging two unproved limits.
+
+\begin{theorem}[The whole posterior and operational averages]\label{thm:posterior}
+Under the positive-drift assumptions of Theorem~\ref{thm:main}, let
+\(Z_1,\ldots,Z_4\) be independent standard normals,
+\(\bar Z=\frac14\sum Z_a\), independent of \(G_\theta\).  Under the joint
+law of the environment and the limiting observation,
+\begin{equation}\label{eq:posterior-mixture}
+ \frac{p^{(\infty)}-\uvec}{\sqrt\eps}
+ \Longrightarrow
+ \left(\frac{\sigma^2G_\theta}{\kap}\right)^{1/4}
+           \frac{Z-\bar Z\one}{\sqrt{12}},\qquad
+ \uvec=(1/4,1/4,1/4,1/4).
+\end{equation}
+Let \(J_\eps(\omega)\) be the Shannon mutual information in nats and
+\(B_\eps(\omega)=\E_\omega\max_a p^{(\infty)}_a\) the best guessing
+probability.  With \(\mu_4=\E\max_{a\le4}Z_a\),
+\begin{align}
+ \lim_{\eps\downarrow0}\frac{\E J_\eps}{\eps}
+ &=\frac{\sigma}{2\sqrt\kap}
+      \frac{\Gamma(\theta+1/2)}{\Gamma(\theta)},\label{eq:info-average}\\
+ \lim_{\eps\downarrow0}\frac{\E B_\eps-1/4}{\sqrt\eps}
+ &=\frac{\mu_4}{\sqrt{12}}
+       \left(\frac{\sigma^2}{\kap}\right)^{1/4}
+       \frac{\Gamma(\theta+1/4)}{\Gamma(\theta)}.\label{eq:guess-average}
+\end{align}
+One may use
+\(\mu_4=\frac3{2\sqrt\pi}+\frac3{\pi\sqrt\pi}\arcsin(1/3)\).
+\end{theorem}
+
+\begin{theorem}[Exact integrability transition for experimental effort]
+\label{thm:cost}
+Fix \(\alpha>0\), \(s\in(1/4,1)\), and sufficiently small \(\eps>0\).
+Given an environment, let \(K_s(\omega)\) be the least number of
+conditionally independent copies of the limiting far-boundary
+experiment, all with the same hidden root and the same known environment,
+that permit guessing the root correctly with probability at least \(s\).
+For every \(r>0\),
+\begin{equation}\label{eq:cost-threshold}
+ \E K_s^r<\infty
+ \quad\Longleftrightarrow\quad
+ \E m_\eps^{-r}<\infty
+ \quad\Longleftrightarrow\quad
+ \alpha\eps^2>\frac1r\log\E e^{-r\sigma\eps\xi_1}.
+\end{equation}
+Equality in the final comparison gives an infinite moment.
+For symmetric signs \(\xi_j=\pm1\), the last condition is exactly
+\begin{equation}\label{eq:sign-threshold}
+ \alpha>\frac{\log\cosh(r\sigma\eps)}{r\eps^2}.
+\end{equation}
+Consequently, for every fixed \(0<\alpha<\sigma^2/2\), all sufficiently
+small \(\eps\) have almost-sure reconstruction and \(\E K_s=\infty\).
+In this parameter range, the expectation at each finite depth is finite,
+and these expectations increase without bound as depth tends to infinity.
+\end{theorem}
+
+This is an integrability phenomenon, not an undecidability assertion.
+For every environment in a probability-one set, the required number of
+copies is finite.  Averaging that number over environments can still
+give infinity.  The theorem counts independent broadcast experiments in
+the far-boundary limit; it does not assign finite cost to observing an
+infinite set of vertices.
+
+\section{Accepted inputs and the relationship to existing work}
+\label{sec:inputs}
+
+The user's requested convention is used throughout: the claimed results
+in the supplied repositories are accepted.  Only one specialized
+repository theorem is essential to the proof; the incoming papers
+provide the starting ideas and comparisons.
+
+\paragraph{Posterior saving.}
+For a symmetric experiment about a uniform four-state input, put
+\(Q(p)=4\sum_a(p_a-1/4)^2\) and \(m(\mu)=\E_\mu Q\).
+The four-state threshold manuscript in \texttt{openai/math}
+\cite[Proposition 3.2]{OAI} supplies a class \(\mathcal C\), containing
+the revealing and uninformative experiments and closed under channel
+steps and conditionally independent products, such that
+\begin{equation}\label{eq:saving}
+ m(\mu\star\nu)\le m(\mu)+m(\nu)
+ -\frac{\E_\mu Q^2\,m(\nu)+m(\mu)\E_\nu Q^2}{1000}.
+\end{equation}
+The source defines the class by a nonnegative expectation of a fixed
+continuous polynomial.  It is therefore closed under weak convergence
+of posterior laws on the compact simplex.  This justifies its use for
+the limiting boundary experiments, as well as for finite trees.
+
+\paragraph{Prior spherical capacity work.}
+The weighted-capacity result used in the incoming sparse-reconstruction
+paper \cite[Section 2.3 and its random-environment application]{Sparse}
+implies the following specialization.  On a regular \(d\)-ary tree
+whose generation parameters stay in a compact subinterval of \((0,1)\),
+reconstruction is equivalent to
+\begin{equation}\label{eq:capacity-input}
+ \sum_{j\ge1}\left(d^j\prod_{i=1}^j\lambda_i^2\right)^{-2}<\infty.
+\end{equation}
+Indeed, its exact uniform-flow energy is
+\(\sum_{j\ge1}(1-\lambda_j^4)
+  (d^j\prod_{i=1}^j\lambda_i^2)^{-2}\), and the factors
+\(1-\lambda_j^4\) are bounded above and away from zero.
+This criterion, including its heterogeneous-channel scope, is prior
+work, not a new contribution here.  It suggests the exponential-series
+representation.  Our proof below establishes the phase directly from
+local posterior inequalities, so the capacity theorem is not an
+additional premise of our results.
+
+The clean finite-depth cubic calculation in the incoming four-state
+scaling paper \cite{Clean} motivates the present proof.  We reproduce
+the needed algebra and establish a new uniform stationary version;
+the clean finite-depth theorem alone does not justify the
+infinite-environment conclusion.  Earlier studies of homogeneous
+near-critical broadcasting include \cite{GRP,YP}, while the four-state
+cubic mechanism has antecedents in \cite{MSS}.  The exponential Brownian
+functional identity used at the end is classical \cite{MY}.
+
+\begin{center}
+\begin{tabular}{p{0.40\linewidth}p{0.51\linewidth}}
+\toprule
+Ingredient & Status in this paper\\
+\midrule
+Posterior-saving inequality & Accepted repository premise\\
+Heterogeneous capacity criterion & Motivation from an incoming source; not needed in the proof\\
+Critical cubic coefficient & Prior coefficient, reproduced and exactly checked\\
+Uniform stationary moment control & Proved here\\
+Relative exponential-series representation & Proved here\\
+Gamma posterior law and its moment limits & New application proved here\\
+Exact repetition-cost integrability region & Proved here\\
+Dufresne's Gamma identity & Classical probability theorem\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Tail experiments and uniform stationary estimates}
+\label{sec:tail}
+
+Fix the environment.  Let \(\mathcal F_n\) be the sigma-field of all
+spins at levels at least \(n\).  By the tree Markov property, the
+posterior of the root given \(\mathcal F_n\) equals its posterior given
+level \(n\).  The sigma-fields decrease; reverse martingale convergence
+gives almost-sure and \(L^p\) convergence of each posterior coordinate
+to its conditional expectation given
+\(\mathcal F_\infty=\bigcap_n\mathcal F_n\).  This defines
+\(p^{(\infty)}\), proves \eqref{eq:information}, and gives monotonicity
+of \(m_{\eps,n}\).  The same construction applies to every tail
+environment, simultaneously outside one null set.
+
+For the subtree starting at level \(j\), let \(\mu_j\) be its limiting
+posterior law, \(m_j=m(\mu_j)\), and
+\(a_{j+1}=d\lambda_{\eps,j+1}^2\).  These are measurable functions of
+\((\xi_{j+1},\xi_{j+2},\ldots)\).  Their joint sequence is stationary
+under shifting the iid environment.  It is generally \emph{not}
+independent.  Conditional on the environment, the \(d\) child
+experiments at any given generation have the same law and are independent
+given their parent spin.  This is the stationarity and conditional
+independence actually used below.
+
+\begin{lemma}[Phase and a uniform small-signal bound]\label{lem:small}
+Reconstruction holds almost surely exactly for \(\alpha>0\).
+For \(\alpha>0\), all \(m_j>0\) almost surely, and
+\begin{equation}\label{eq:uniform-small}
+ \sup_{j\ge0}m_j\le C\sqrt\eps
+\end{equation}
+with a deterministic constant.  Uniformly in \(j\),
+\begin{equation}\label{eq:basic-ratio}
+ a_{j+1}m_{j+1}-C m_{j+1}^2
+ \le m_j\le a_{j+1}m_{j+1}-c m_{j+1}^3,
+ \qquad m_j\ge\lambda_-^2m_{j+1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first prove the local bounds for finite-depth experiments and pass
+them to tail limits.  Each child branch has information
+\(\lambda^2m_{j+1}\).
+Combine two first in \eqref{eq:saving}, use
+\(\E Q^2\ge(\E Q)^2\), and add the remaining branches by
+subadditivity.  This gives the cubic upper inequality with a uniform
+\(c>0\).  Keeping only one branch gives the last inequality.
+The quadratic lower inequality follows from the exact pair identity
+\eqref{eq:pair} below and successive addition of the fixed \(d\)
+branches; it also follows from the corresponding elementary calculation
+in \cite{Clean}.
+
+Here is a direct phase proof, without the capacity criterion.
+For a finite tree, decrease \(c\) if necessary so the cubic bound
+has \(cm^2/a\le1/2\) throughout the possible range.  Taking inverse
+squares gives
+\[
+ m_{\rm par}^{-2}\ge a^{-2}(m_{\rm child}^{-2}+c_0)
+\]
+for a uniform \(c_0>0\).  Iteration from the fully revealing boundary
+therefore gives
+\(m_{\eps,n}^{-2}\ge c_0\sum_{j=1}^n e^{-2S_{\eps,j}}\).
+If \(\alpha<0\), the strong law makes this series diverge; if
+\(\alpha=0\), centered finite-variance random-walk oscillation gives
+\(S_{\eps,j}\le0\) infinitely often, again forcing divergence.
+Thus \(m_\eps=0\) in both cases.
+
+For the positive direction, combine the quadratic lower bound and the
+one-branch bound.  There is a fixed \(H<\infty\) such that
+\[
+ m_{\rm par}\ge\frac{a m_{\rm child}}{1+H m_{\rm child}}
+       \qquad(0\le m_{\rm child}\le3).
+\]
+To see this, choose \(\delta>0\) with
+\(a_{\min}-C\delta\ge a_{\min}/2\).
+On \([0,\delta]\) the quadratic lower bound dominates the displayed
+fraction when \(H\ge2C/a_{\min}\).  On \([\delta,3]\), increase
+\(H\) until \(a_{\max}/(1+H\delta)\le\lambda_-^2\), and use
+the one-branch bound.  Inverting and iterating now yields
+\[
+ m_{\eps,n}\ge
+ \left(\frac{e^{-S_{\eps,n}}}{3}
+                 +H\sum_{j=1}^n e^{-S_{\eps,j}}\right)^{-1}.
+\]
+When \(\alpha>0\), the strong law makes the sum finite and the
+boundary term tend to zero.  This proves \(m_\eps>0\) almost surely.
+Applying the same argument to countably many shifted environments
+gives positivity of every \(m_j\).
+
+For completeness, a scalar envelope gives the uniform bound.
+Let \(a_*=\sup a_j\le1+C_1\eps\), and decrease \(c\), if necessary,
+so \(g(x)=a_*x-cx^3\) is increasing on \([0,3]\), with \(g(3)\le3\)
+for all sufficiently small \(\eps\).  Starting from \(x_0=3\), define
+\(x_{n+1}=g(x_n)\).  Finite-depth information is at most \(x_n\)
+by induction, for every environment.  The sequence decreases to the
+nonnegative fixed point \(\sqrt{(a_*-1)/c}\), or zero if \(a_*\le1\).
+Passing to the boundary limit proves \eqref{eq:uniform-small}.
+\end{proof}
+
+The elementary stationary observation below eliminates an otherwise
+dangerous assumption about inverse moments.
+
+\begin{lemma}[Stationary affine contraction]\label{lem:stationary}
+Let \((V_j)_{j\ge0}\) be identically distributed finite nonnegative
+random variables.  If, almost surely, \(V_j\le rV_{j+1}+A\) for every
+\(j\), where \(0<r<1\) and \(A<\infty\) are deterministic, then
+\(V_j\le A/(1-r)\) almost surely for all \(j\).
+No moment or independence assumption is needed.
+\end{lemma}
+\begin{proof}
+Iteration gives \(V_0\le r^nV_n+A/(1-r)\).
+For every \(t>0\),
+\(\Pp(r^nV_n>t)=\Pp(V_0>tr^{-n})\to0\).
+Thus \(V_0\le A/(1-r)\) almost surely.  Shift and take a countable
+intersection.
+\end{proof}
+
+\section{Posterior algebra and the stationary cubic normal form}
+\label{sec:normal}
+
+Use the coordinates
+\begin{equation}\label{eq:L}
+ L=\begin{pmatrix}1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix},
+ \quad X=Lp,\quad p=\uvec+\tfrac14L^{\mathsf T}X.
+\end{equation}
+The columns \(s_a\) of \(L\) are the four sign triples with product
+one.  Symmetry gives
+\(\E X_i=0\), \(\E X_iX_l=(m/3)\mathbf1_{\{i=l\}}\), and
+\(|X|\le\sqrt3\).  Write
+\(\tau=\E X_1X_2X_3\) and \(F_p=\E|X|^p\).
+
+For independent child posterior coordinates \(X_1,\ldots,X_d\) under
+their marginal laws, define
+\begin{equation}\label{eq:update}
+ W_a=\prod_{i=1}^d(1+\lambda s_a\cdot X_i),\quad
+ Z=\tfrac14\sum_aW_a,\quad Q=\tfrac14\sum_as_aW_a,\quad Y=Q/Z.
+\end{equation}
+The actual parent law is
+\(\E f(X_{\rm parent})=\E[Zf(Y)]\), with \(\E Z=1\).
+All expectations factored across branches refer to the independent
+marginal laws \emph{before} applying the density \(Z\).
+Uniformly for \(\lambda\) near \(d^{-1/2}\),
+\begin{equation}\label{eq:update-bounds}
+ Z\ge(1-\lambda_+)^d>0,\quad
+ |Z-1|+|Y-\lambda\sum_iX_i|
+ \le C\sum_{i<l}|X_i||X_l|,
+ \quad |Y|\le C\sum_i|X_i|.
+\end{equation}
+These follow by expanding the multilinear products; constant and
+one-branch terms of \(Z\) are one and zero.
+
+For two branch inputs \(x,y\), put
+\(s=x\cdot y\) and
+\(R_i=x_jy_k+x_ky_j\), \(\{i,j,k\}=\{1,2,3\}\).
+The numerator is \(U=x+y+R\), the density is \(1+s\), and direct
+expansion gives, with \(a=\E|x|^2,b=\E|y|^2\),
+\begin{equation}\label{eq:pair}
+ \E\frac{|U|^2}{1+s}
+ =a+b-4(\tau_xb+a\tau_y)-6\tau_x\tau_y
+       +\E\frac{|U|^2s^2}{1+s}.
+\end{equation}
+For example, \(\E|R|^2=2ab/3\) cancels
+\(2\E s^2=2ab/3\), and
+\(\E[sx\cdot R]=2\tau_xb\).
+The final term is nonnegative.  Since \(|\tau_x|\le a\) and
+\(|\tau_y|\le b\), this identity gives the uniform quadratic lower
+bound used in Lemma~\ref{lem:small}.
+
+\begin{lemma}[Uniform normalized moments]\label{lem:moments}
+For \(p=4,6,8\), the infinite-tail posterior laws satisfy
+\begin{equation}\label{eq:high-moments}
+ F_{p,j}\le C_p m_j^{p/2}
+\end{equation}
+almost surely for every \(j\), with constants independent of sufficiently
+small \(\eps\).
+\end{lemma}
+\begin{proof}
+Proceed by induction over even \(p\).  In the expansion of
+\(|\lambda\sum_iX_i|^p\), a mixed monomial with a degree-one branch
+has zero expectation.  Every other mixed monomial has maximum branch
+degree at most \(p-2\); the already bounded lower even moments and
+H\"older's inequality bound its expectation by \(C_pm^{p/2}\).
+Hence the linear contribution is
+\(d\lambda^pF_p+O(m^{p/2})\).
+
+Let \(R=Y-\lambda\sum_iX_i\).  Independence and
+\eqref{eq:update-bounds} give
+\(\E|R|^p\le C_pF_p^2\) and
+\(\E[|Z-1||\lambda\sum_iX_i|^p]\le C_p\sqrt m\,F_p\).
+The latter follows by bounding the sum's \(p\)-th power by a constant
+times \(\sum_i|X_i|^p\): a branch appearing in both factors costs
+\(\E|X|^{p+1}\E|X|\le C F_p\sqrt m\).
+Boundedness of \(X\) gives \(F_p\le C_pm\).
+Apply \(|u+v|^p\le(1+\delta)|u|^p+C_{p,\delta}|v|^p\)
+with a fixed small \(\delta>0\).  Since all \(m_j\le C\sqrt\eps\),
+the preceding bounds yield
+\[
+ F_{p,j}\le r_pF_{p,j+1}+C_pm_{j+1}^{p/2},
+ \qquad r_p<1,
+\]
+where \(r_p\) can be taken just above
+\((1+\delta)d^{1-p/2}\).
+By \eqref{eq:basic-ratio}, \(m_j/m_{j+1}=1+O(\sqrt\eps)\)
+uniformly.  Dividing by \(m_j^{p/2}\) therefore gives an affine
+contraction with coefficient strictly below one for
+\(F_{p,j}/m_j^{p/2}\).  This random variable is finite because
+\(m_j>0\), and is stationary in \(j\).
+Lemma~\ref{lem:stationary} proves \eqref{eq:high-moments}.
+\end{proof}
+
+\begin{lemma}[Moment expansions and tracking]\label{lem:tracking}
+For one parent update, write \(m,\tau,F\) for the child information,
+third moment, and fourth radial moment.  Then
+\begin{align}
+ \tau_{\rm par}
+ &=d\lambda^3\tau+\tfrac23\Bin d2\lambda^4m^2+O(m^{5/2}),\label{eq:tau}\\
+ F_{4,\rm par}
+ &=d\lambda^4F+\tfrac{10}3\Bin d2\lambda^4m^2+O(m^{5/2}),\label{eq:F}\\
+ m_{\rm par}
+ &=d\lambda^2m-8\Bin d2\lambda^5m\tau
+   +\tfrac23\Bin d2\lambda^6mF
+   -\tfrac{14}9\Bin d3\lambda^6m^3\notag\\
+ &\hspace{11mm}+6\Bin d2\lambda^6\tau^2+O(m^{7/2}).\label{eq:m-expand}
+\end{align}
+All error constants are uniform.  For the stationary tail laws,
+\begin{equation}\label{eq:tracked}
+ \sup_j\left|\frac{\tau_j}{m_j^2}-\frac{1+d^{-1/2}}3\right|
+ +\sup_j\left|\frac{F_{4,j}}{m_j^2}-\frac53\right|
+ \le C\eps^{1/4}\quad\hbox{almost surely}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:stationary-cubic}
+ m_j=a_{j+1}m_{j+1}-(\kap+\delta_{\eps,j})m_{j+1}^3,
+ \qquad\sup_j|\delta_{\eps,j}|\le C\eps^{1/4}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Taylor-expand \(Zf(Q/Z)\) from \eqref{eq:update}; its derivatives
+are bounded on the compact posterior domain because \(Z\) is bounded
+below, also on segments to zero.  A degree-\(r\) remainder is bounded
+by \(C(\sum|X_i|)^r\), whose expectation is \(O(m^{r/2})\) by
+Lemma~\ref{lem:moments}.  Expand through degree four for the first
+two statistics and through degree six for information.
+
+For two arbitrary independent branches the mixed leading terms in the
+third and fourth statistics are \(2ab/3\) and \(10ab/3\).
+In information, the degree-at-most-six mixed terms from
+\eqref{eq:pair} are
+\[
+ -4(\tau_xb+a\tau_y)+(bF_x+aF_y)/3+6\tau_x\tau_y.
+\]
+Successively combining equal branches contributes the three-branch
+coefficient \(-8/3+10/9=-14/9\).  Sum
+\(\sum_{l=1}^{d-1}l=\Bin d2\) and
+\(\sum_{l=1}^{d-1}\Bin l2=\Bin d3\), and substitute
+\(b=\lambda^2m,t=\lambda^3\tau,f=\lambda^4F\).
+There are no other branch types at total degree six: each participating
+branch must have degree at least two.  This proves the expansions.
+The accompanying exact polynomial checker independently verifies these
+two- and three-branch contractions.
+
+Divide \eqref{eq:tau} and \eqref{eq:F} by the parent information
+squared.  The multipliers of the normalized child moments are
+\(d^{-1/2}+O(\sqrt\eps)\) and \(d^{-1}+O(\sqrt\eps)\), and the
+forcing terms are respectively
+\((d-1)/(3d)+O(\eps^{1/4})\) and
+\(5(d-1)/(3d)+O(\eps^{1/4})\).
+The errors use \(m^{1/2}\le C\eps^{1/4}\).
+Subtract the fixed points \((1+d^{-1/2})/3\) and \(5/3\), take
+absolute values, and apply Lemma~\ref{lem:stationary}.  Finiteness
+of each normalized ratio suffices; no inverse-information moment is
+assumed.  This proves \eqref{eq:tracked}.
+
+Insert these ratios into \eqref{eq:m-expand}.  The \(\tau^2\)
+term is \(O(m^4)\), and
+\[
+ 8\Bin d2d^{-5/2}\frac{1+d^{-1/2}}3
+ -\frac{10}9\Bin d2d^{-3}
+ +\frac{14}9\Bin d3d^{-3}
+ =\frac{(d-1)(7d+36\sqrt d+7)}{27d^2}.
+\]
+Replacing \(\lambda\) by \(d^{-1/2}\) costs \(O(\eps)\).
+All remaining relative cubic errors are \(O(\eps^{1/4})\), proving
+\eqref{eq:stationary-cubic}.
+\end{proof}
+
+\section{From the nonlinear posterior to an exponential series}
+\label{sec:series}
+
+Set \(y_j=m_j^{-2}\).  Expanding the inverse square in
+\eqref{eq:stationary-cubic} gives an \emph{exact} representation
+\begin{equation}\label{eq:inverse}
+ y_j=a_{j+1}^{-2}(y_{j+1}+b_{\eps,j}),
+ \qquad\sup_j|b_{\eps,j}-2\kap|\le C\eps^{1/4}.
+\end{equation}
+Indeed, if \(q=(\kap+\delta_{\eps,j})/(a_{j+1}y_{j+1})\), then
+\(y_j=a_{j+1}^{-2}y_{j+1}(1-q)^{-2}\), and
+\(b_{\eps,j}=2(\kap+\delta_{\eps,j})/a_{j+1}+O(m_{j+1}^2)\).
+For small \(\eps\) every \(b_{\eps,j}\) is positive.
+Iteration yields
+\begin{equation}\label{eq:iterate}
+ y_0=e^{-2S_{\eps,n}}y_n
+       +\sum_{j=1}^n e^{-2S_{\eps,j}}b_{\eps,j-1}.
+\end{equation}
+
+The boundary term must be eliminated without assuming it integrable.
+The partial sums in \eqref{eq:iterate} increase, so the nonnegative
+residual has an almost-sure limit.  Also \(S_{\eps,n}\to+\infty\)
+almost surely and \(y_n\) has the same finite distribution as \(y_0\).
+For fixed \(M\), split according to \(y_n>M\); this proves
+\(e^{-2S_{\eps,n}}y_n\to0\) in probability.  An almost-sure limit
+which is zero in probability is zero almost surely.  Thus
+\begin{equation}\label{eq:exact-series}
+ y_0=\sum_{j\ge1}e^{-2S_{\eps,j}}b_{\eps,j-1}.
+\end{equation}
+Uniform bounds on \(b\) prove \eqref{eq:series-equivalence}.
+This step works even in the parameter range where \(\E y_0=\infty\).
+
+\begin{lemma}[Weak-disorder exponential series]\label{lem:series}
+For \(\alpha>0\),
+\begin{equation}\label{eq:J-limit}
+ J_\eps:=\eps^2T_\eps\Longrightarrow
+ I_{\alpha,\sigma}:=\int_0^\infty
+                 e^{-2\alpha t-2\sigma B_t}\,dt,
+\end{equation}
+where \(B\) is standard Brownian motion.  For every \(r>0\),
+\(\sup_{0<\eps<\eps_0}\E J_\eps^{-r}<\infty\), and all negative
+moments converge to those of \(I_{\alpha,\sigma}\).
+\end{lemma}
+\begin{proof}
+On each bounded time interval, Donsker's invariance principle \cite{Donsker} gives
+\(S_{\eps,\lfloor t/\eps^2\rfloor}\Longrightarrow
+  \alpha t+\sigma B_t\).
+Continuity of the integral map at continuous paths, and the associated
+Riemann sums, prove \eqref{eq:J-limit} with a finite upper limit.
+
+For the infinite tail, set \(n=\lceil\eps^{-2}\rceil\) and choose
+\(0<p<\min\{1,\alpha/\sigma^2\}\).  Boundedness of \(\xi\) gives
+\[
+ \log\E e^{-2p(\alpha\eps^2+\sigma\eps\xi_1)}
+ =(-2p\alpha+2p^2\sigma^2)\eps^2+O(\eps^3)
+ \le-c\eps^2.
+\]
+The sum on block \(kn+1,\ldots,(k+1)n\), multiplied by \(\eps^2\),
+is at most
+\[
+ (\eps^2 n)e^{-2S_{\eps,kn}}
+ \exp\!\left(2\max_{0\le l\le n}
+       |S_{\eps,kn+l}-S_{\eps,kn}|\right).
+\]
+The exponential factor has every fixed positive moment bounded
+uniformly in \(\eps\): the exponential-martingale maximal version of
+Hoeffding's bounded-increment estimate \cite{Hoeffding} gives a uniform
+sub-Gaussian tail for the centered maximum
+\(\eps\max_{l\le n}|\sum_{i=1}^l\xi_i|\).
+It is independent of \(S_{\eps,kn}\).  Taking a \(p\)-th moment,
+then using \((\sum x_k)^p\le\sum x_k^p\), shows that the tail after
+block \(k_0\) has \(p\)-th moment at most \(Ce^{-c'k_0}\).
+This proves tightness of the discarded tail uniformly in \(\eps\),
+and hence the infinite-horizon convergence.  A first-moment estimate
+would be incorrect when \(\alpha\le\sigma^2\); the fractional-moment
+block argument avoids that problem.
+
+For inverse moments, the first block alone gives
+\[
+ J_\eps\ge\eps^2 n
+       \exp\!\left(-2\max_{1\le j\le n}S_{\eps,j}\right).
+\]
+The same maximal exponential-moment bound proves uniform bounds for
+\(\E J_\eps^{-r}\) for every \(r>0\).  Applying the bound with
+\(2r\) proves uniform integrability for exponent \(r\).
+Convergence in distribution and uniform integrability finish the proof.
+\end{proof}
+
+Brownian scaling and Dufresne's identity \cite{MY} give
+\begin{equation}\label{eq:dufresne}
+ I_{\alpha,\sigma}\ \overset{\mathrm{law}}=
+ \frac1{\sigma^2}\int_0^\infty e^{2B_u-2\theta u}\,du
+ \ \overset{\mathrm{law}}=\frac1{2\sigma^2G_\theta},
+ \qquad\theta=\alpha/\sigma^2.
+\end{equation}
+The sign of Brownian motion does not change its law.
+Combining \eqref{eq:series-equivalence}, Lemma~\ref{lem:series}, and
+\eqref{eq:dufresne} proves \eqref{eq:gamma-law}.
+The uniform inverse moments imply uniform integrability of every
+positive power of \(m_\eps/\eps\); Gamma integration proves
+\eqref{eq:positive-moments}.  This completes Theorem~\ref{thm:main}.
+
+\section{An independent Gaussian shape above the random amplitude}
+\label{sec:gaussian}
+
+For each tail let \(U_j=X_j/\sqrt{m_j}\).
+Its mean is zero, covariance is \(I_3/3\), and fourth moment is
+uniformly bounded.  Equations \eqref{eq:update-bounds} and
+\eqref{eq:basic-ratio} show, for each fixed test vector \(t\),
+\begin{equation}\label{eq:char}
+ \E_\omega e^{it\cdot U_j}
+ =\left[\E_\omega e^{i(t/\sqrt d)\cdot U_{j+1}}\right]^d+o(1),
+\end{equation}
+uniformly in \(j\) and essentially uniformly over environments as
+\(\eps\downarrow0\).  Here and below, environmental uniformity means
+outside the probability-zero exceptional sets in the stationary estimates
+for each \(\eps\).
+The density change costs \(O(m_{j+1})\), the normalized nonlinear
+remainder costs \(O(\sqrt{m_{j+1}})\), and
+\(\lambda_{j+1}\sqrt{m_{j+1}/m_j}=d^{-1/2}+o(1)\).
+
+Iterate \eqref{eq:char} for a fixed number \(l\) of generations.
+Uniform third absolute moments give
+\(\E e^{iu\cdot U_j}=1-|u|^2/6+O(|u|^3)\), uniformly.  Therefore
+\[
+ \left[\E_\omega e^{i(t/d^{l/2})\cdot U_l}\right]^{d^l}
+ \longrightarrow e^{-|t|^2/6}
+\]
+uniformly as \(l\to\infty\).  First take \(\eps\downarrow0\) for
+fixed \(l\), then take \(l\to\infty\).  This proves the uniform
+conditional convergence \(U_0\Longrightarrow\Normal(0,I_3/3)\).
+In particular, the convergence holds jointly with any bounded
+measurable function of the environment: the limiting Gaussian is
+independent of the limiting amplitude \(Y\).
+Transforming by \(L^{\mathsf T}/4\) proves
+\eqref{eq:posterior-mixture}.
+
+Uniform fourth moments also imply convergence of conditional expectations
+of continuous functions of at most linear growth.  Thus, uniformly in
+the environment,
+\begin{equation}\label{eq:conditional-ops}
+ B_\eps-1/4=\left(\frac{\mu_4}{\sqrt{12}}+o(1)\right)\sqrt{m_\eps}.
+\end{equation}
+At the root, \eqref{eq:update} gives a deterministic positive lower
+bound on every posterior coordinate, since each branch likelihood
+lies between \(1-\lambda_+\) and \(1+3\lambda_+\).  Taylor expansion
+of \(\sum_a p_a\log(4p_a)\) at \(\uvec\), and the third absolute
+moment bound, therefore yield
+\begin{equation}\label{eq:conditional-I}
+ J_\eps=\tfrac12m_\eps+O(m_\eps^{3/2})
+\end{equation}
+uniformly.  The positive moment convergence of Theorem~\ref{thm:main}
+now proves \eqref{eq:info-average} and \eqref{eq:guess-average}.
+
+The Gaussian statement concerns the posterior for each limiting
+experiment and its joint law with the environment.  It does not assert
+that posterior vectors at different depths form a Gaussian process.
+
+\section{Exact moment thresholds and repeated experiments}
+\label{sec:cost}
+
+We first record a classical perpetuity argument in the form needed here.
+It is proved directly to make equality cases unambiguous.
+
+\begin{lemma}[Moment criterion for the exponential series]\label{lem:perpetuity}
+Let \(D_j\) be iid bounded real variables with positive mean, and set
+\(T_0=\sum_{j\ge0}\exp(-2\sum_{i=1}^jD_i)\).
+For every \(p>0\),
+\begin{equation}\label{eq:perpetuity}
+ \E T_0^p<\infty\quad\Longleftrightarrow\quad
+ \E e^{-2pD_1}<1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write \(A=e^{-2D_1}\).  Then
+\(T_0\overset{\mathrm{law}}=1+AT'_0\), where \(T'_0\) is an
+independent copy.  If \(\E T_0^p<\infty\), strict positivity gives
+\(\E T_0^p>\E(AT'_0)^p=\E A^p\E T_0^p\), proving necessity
+including divergence at equality.
+For \(0<p\le1\), subadditivity bounds \(\E T_0^p\) by
+\(\sum_{j\ge0}(\E A^p)^j\).  For \(p>1\), Minkowski's inequality
+bounds \(\|T_0\|_p\) by
+\(\sum_{j\ge0}(\E A^p)^{j/p}\); first use partial sums and then
+monotone convergence.  Both sums are finite under the stated condition.
+\end{proof}
+
+In our model \(T_\eps=T_0-1=AT'_0\), with \(A\) bounded above and
+away from zero, so it has the same positive-moment finiteness criterion.
+The pathwise comparison \eqref{eq:series-equivalence}, with
+\(p=r/2\) and \(D_1=\alpha\eps^2+\sigma\eps\xi_1\), proves
+\begin{equation}\label{eq:negative-exact}
+ \E m_\eps^{-r}<\infty
+ \quad\Longleftrightarrow\quad
+ e^{-r\alpha\eps^2}\E e^{-r\sigma\eps\xi_1}<1.
+\end{equation}
+
+\begin{lemma}[Information controls the repetition budget]\label{lem:repeat}
+For any symmetric experiment about a uniform four-state input with
+quadratic information \(0<m\le3\), let \(K_s\) be its repetition
+budget as in Theorem~\ref{thm:cost}.  Then
+\begin{equation}\label{eq:budget-bounds}
+ \frac{c_s}{m}\le K_s\le
+ \left\lceil\frac{6\log(3/(1-s))}{m}\right\rceil,
+ \qquad
+ c_s=\log4-h(1-s)-(1-s)\log3>0,
+\end{equation}
+where \(h(t)=-t\log t-(1-t)\log(1-t)\).
+\end{lemma}
+\begin{proof}
+For the upper bound, let \(P_a\) be the observation law given input
+\(a\), and \(P=\frac14\sum_aP_a\).  Then
+\(dP_a/dP=4p_a\).  All distinct pairs have the same Hellinger
+affinity \(H=4\E_P\sqrt{p_ap_b}\), by symmetry.  Since
+\((\sqrt{p_a}+\sqrt{p_b})^2\le2(p_a+p_b)\le2\),
+\[
+ 1-H=2\E(\sqrt{p_a}-\sqrt{p_b})^2
+      \ge\E(p_a-p_b)^2=\frac m6.
+\]
+The last equality follows from equal coordinate variances and
+\(\sum_a p_a=1\).
+Maximum-likelihood discrimination of four equiprobable laws has error
+at most \(3H\), by bounding each pairwise error event with its
+affinity and taking a union bound.  For \(k\) conditionally independent
+copies the affinity is \(H^k\), so its error is at most
+\(3e^{-km/6}\).  This proves the upper bound.
+
+For the lower bound, \(\KL(p\|\uvec)\le Q(p)\), hence one-copy
+mutual information is at most \(m\).  The chain rule and conditional
+independence give \(I(\text{root};Y_1,\ldots,Y_k)\le km\).
+Fano's inequality at error at most \(1-s\) gives information at
+least \(c_s\).  This proves the lower bound.
+\end{proof}
+
+Because \(m\le3\), the ceiling in \eqref{eq:budget-bounds} is also
+at most a constant depending only on \(s\), divided by \(m\).
+Combining Lemma~\ref{lem:repeat} with \eqref{eq:negative-exact} proves
+\eqref{eq:cost-threshold}.  For signs,
+\(\E e^{-r\sigma\eps\xi}=\cosh(r\sigma\eps)\), and
+\[
+ \frac1{r\eps^2}\log\E e^{-r\sigma\eps\xi}
+ =\frac{r\sigma^2}{2}+O(\eps).
+\]
+This proves the asserted interval of infinite mean effort.
+
+For clarity about finite depth, experiments become less informative as
+the observed generation recedes.  If \(\mu_n\) is the one-copy
+marginal posterior law, the optimal success from \(k\) independent
+copies is exactly
+\[
+ 4^{k-1}\int\max_a\prod_{l=1}^k p_a^{(l)}
+                       \,d\mu_n^{\otimes k}.
+\]
+This follows by multiplying the likelihoods \(4p_a^{(l)}\).
+The integrand is bounded and continuous, so
+\(\mu_n\Rightarrow\mu_\infty\) proves convergence of the success
+probability for every fixed \(k\).  For \(k<K_s\) its limit is
+strictly below \(s\); at \(k=K_s\), every finite-depth success is
+at least \(s\).  Hence \(K_s^{(n)}\uparrow K_s\), in fact with
+eventual equality for each environment where \(K_s<\infty\).
+At a fixed \(n\), all legal channel parameters are bounded below,
+so even one chosen descendant gives a deterministic positive lower
+bound on information.  Lemma~\ref{lem:repeat} then bounds
+\(K_s^{(n)}\) uniformly over environments.  Monotone convergence
+gives \(\E K_s^{(n)}\uparrow\E K_s\), which can be infinite.
+
+\begin{remark}[Two distinct equality questions]
+The exact equality in \eqref{eq:cost-threshold} always yields an
+infinite moment.  It should not be confused with the \emph{limiting}
+surface \(\alpha=r\sigma^2/2\).  For sign disorder,
+\(\log\cosh(r\sigma\eps)<r^2\sigma^2\eps^2/2\) at every
+\(\eps>0\), so the finite-\(\eps\) moment on that limiting surface
+is finite.  Its scaled limit can nevertheless diverge.  The exact
+moment-generating function, not its quadratic approximation, resolves
+every finite-\(\eps\) boundary case.
+\end{remark}
+
+\section{Rare favorable environments and the changed onset law}
+\label{sec:consequences}
+
+The limit amplitude has density
+\begin{equation}\label{eq:density}
+ f_Y(y)=\frac{2(\kap/\sigma^2)^\theta}{\Gamma(\theta)}
+           y^{2\theta-1}e^{-\kap y^2/\sigma^2},\qquad y>0.
+\end{equation}
+In particular,
+\[
+ \E Y^2=\frac\alpha\kap,\qquad
+ \frac{\Var(Y^2)}{(\E Y^2)^2}=\frac1\theta.
+\]
+Common environmental noise retains a nonzero relative fluctuation even
+in the weak-noise limit.  Without disorder (\(\sigma=0\)), the same
+stationary normal form gives the deterministic amplitude
+\(m_\eps/\eps\to\sqrt{\alpha/\kap}\).
+Thus disorder preserves the limiting second moment of the information
+amplitude, but strictly lowers its mean:
+\begin{equation}\label{eq:mean-reduction}
+ \frac{\E Y}{\sqrt{\alpha/\kap}}
+ =\frac{\Gamma(\theta+1/2)}{\sqrt\theta\,\Gamma(\theta)}<1.
+\end{equation}
+The strict inequality is Jensen's inequality for a nondegenerate
+Gamma variable.  The mean guessing advantage is likewise below the
+corresponding deterministic-amplitude value.
+
+Now take \(\alpha\downarrow0\) with \(\sigma>0\) fixed,
+\emph{after} the weak-disorder limit.  For every \(q>0\),
+\begin{equation}\label{eq:linear-onset}
+ \E Y^q\sim
+ \left(\frac{\sigma^2}{\kap}\right)^{q/2}
+             \Gamma(q/2)\frac\alpha{\sigma^2}.
+\end{equation}
+Every positive moment has a linear onset in this scaling function.
+For instance,
+\begin{equation}\label{eq:mean-onset}
+ \E Y\sim\frac{\sqrt\pi\,\alpha}{\sigma\sqrt\kap},
+\end{equation}
+whereas the clean amplitude is proportional to \(\sqrt\alpha\).
+The scaling function for the mean guessing advantage in
+\eqref{eq:guess-average} also has a linear onset, rather than the
+clean \(\alpha^{1/4}\) onset.  No interchange of the
+\(\eps\downarrow0\) and \(\alpha\downarrow0\) limits is claimed.
+
+There is an especially stark description of a typical environment:
+\begin{equation}\label{eq:loglaw}
+ -\theta\log G_\theta\Longrightarrow \mathrm{Exp}(1)
+       \qquad(\theta\downarrow0).
+\end{equation}
+For \(x>0\), integrate the Gamma density up to
+\(e^{-x/\theta}\); on this interval \(e^{-t}=1+o(1)\), giving
+\(\Pp(G_\theta<e^{-x/\theta})\to e^{-x}\).
+The probability of \(G_\theta>1\) tends to zero, which completes
+the distributional statement.  Consequently typical information can
+be exponentially smaller in \(1/\theta\) than the mean, while rare
+favorable environments keep all positive moments at order \(\theta\).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/gamma_scaling.pdf}
+\caption{Exact limiting laws. Left: cumulative distribution of
+\(\sqrt{G_\theta}\); all curves have unbounded support.
+Right: the mean amplitude relative to the clean amplitude,
+\(\Gamma(\theta+1/2)/(\sqrt\theta\Gamma(\theta))\).
+These curves evaluate the proved formulas; they are not simulations of
+the original broadcasting process.}
+\label{fig:gamma}
+\end{figure}
+
+\section{Novelty, verification, and scope}
+
+The proposed contribution is the uniform infinite-boundary
+posterior-to-series representation and the resulting Gamma law,
+Gaussian--Gamma posterior limit, and exact moment transition for the
+repetition budget.  The heterogeneous capacity criterion, homogeneous
+cubic coefficient, stationary-contraction principle, Donsker theorem,
+Dufresne identity, and perpetuity moment test are not claimed as new.
+The prior incoming papers \cite{Clean,Sparse} do not state the
+infinite-boundary weak-disorder Gamma theorem proved here.
+
+Targeted primary-source searches covered four-state and binary
+near-critical broadcasting, generation-shared random environments,
+weak-disorder critical distributions, exponential Brownian functionals,
+and reconstruction costs.  The closest inspected antecedents are
+listed in the bibliography and in \texttt{sources.json}.  No matching
+statement was found in that search.  This supports a candidate original
+research result; it does not establish historical priority or certify
+the label ``breakthrough.''
+
+The result requires a fixed regular degree, four symmetric
+ferromagnetic states, bounded iid environmental increments with mean
+zero and variance one, and an observer who knows the environment.
+It does not assert the same law for hidden environments, independent
+edge disorder, random offspring, asymmetric channels, or correlated
+environmental increments.  The Brownian limit is a law over
+environments; no pathwise convergence for one fixed sequence as
+\(\eps\) varies is asserted.
+
+The supplied exact algebra script checks the degree-six branch
+contractions and the coefficient \(\kap\).  The additional verification
+script checks the inverse recursion, moment formula, Hellinger
+normalization, and numerical constants.  A numerical illustration of
+the exponential series is explicitly labeled as a check of the
+series approximation, not a direct simulation or proof of the full
+posterior recursion.  These checks complement the written proof;
+they do not constitute a Lean or Rocq formalization.  The upstream
+formal developments were not rebuilt for this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{OAI}
+OpenAI. \emph{The Reconstruction Threshold for the Ferromagnetic
+Four-State Potts Model}. October 5, 2026. Repository
+\texttt{openai/math}, commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026}{Pinned manuscript directory}.
+Accepted input: \texttt{build/sections/03-cone.tex}, Proposition 3.2.
+
+\bibitem{Clean}
+ChatGPT, prepared for Vladimir Reshetnikov.
+\emph{Finite-size Gaussian laws and sharp repetition costs for
+four-state tree broadcasting}. November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/37afbf94de05d7b75694711abac03143e8587073/docs/incoming/four_state_critical_scaling_2026-11-30.zip}{ProveIt incoming archive}.
+Archive Git blob \texttt{809c8be2a66f37bd9f6a94100e0325d0a4cc55ec}.
+
+\bibitem{Sparse}
+ChatGPT. \emph{Sparse observations on noisy trees: Sharp budgets, exact
+capacity selection, and an iterated-logarithm phase boundary}.
+November 30, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/37afbf94de05d7b75694711abac03143e8587073/docs/incoming/sparse_reconstruction_2026-11-30.zip}{ProveIt incoming archive}.
+Archive Git blob \texttt{561936536f1b8be9e46ae0168359da0a563f4e3f}.
+The weighted-capacity specialization motivates the series studied here;
+our proof does not require it as an additional input.
+
+\bibitem{MSS}
+E. Mossel, A. Sly, and Y. Sohn.
+\emph{Exact Phase Transitions for Stochastic Block Models and
+Reconstruction on Trees}. \href{https://arxiv.org/abs/2212.03362v2}{arXiv:2212.03362v2}, 2025.
+
+\bibitem{GRP}
+Y. Gu, H. Roozbehani, and Y. Polyanskiy.
+\emph{Broadcasting on trees near criticality}. IEEE International
+Symposium on Information Theory, 2020.
+\href{https://people.lids.mit.edu/yp/homepage/data/isit2020_broadcast.pdf}{Author-hosted paper}.
+
+\bibitem{YP}
+Q. Yu and Y. Polyanskiy.
+\emph{Broadcasting on Trees Near Criticality: Perturbation Theory}.
+IEEE International Symposium on Information Theory, 2021.
+\href{https://2021.ieee-isit.org/tempdev/Papers/ViewPaper.asp?PaperNum=1538}{Conference record and abstract}.
+
+\bibitem{Donsker}
+M. D. Donsker. \emph{An invariance principle for certain probability
+limit theorems}. Memoirs of the American Mathematical Society
+\textbf{6} (1951), 1--12.
+\href{https://doi.org/10.1090/memo/0006}{doi:10.1090/memo/0006}.
+
+\bibitem{Hoeffding}
+W. Hoeffding. \emph{Probability inequalities for sums of bounded random
+variables}. Journal of the American Statistical Association
+\textbf{58}(301) (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+
+\bibitem{MY}
+H. Matsumoto and M. Yor.
+\emph{Exponential functionals of Brownian motion, I: Probability laws
+at fixed time}. Probability Surveys \textbf{2} (2005), 312--347,
+Theorem 6.2. \href{https://arxiv.org/abs/math/0511517}{arXiv:math/0511517}.
+See also Part II, Probability Surveys \textbf{2} (2005), 348--384,
+\href{https://arxiv.org/abs/math/0511519}{arXiv:math/0511519},
+for related diffusion identities.  The inverse-Gamma identity is due
+to D. Dufresne.
+\end{thebibliography}
+\end{document}

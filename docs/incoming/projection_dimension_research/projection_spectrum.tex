@@ -1,0 +1,393 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,mathrsfs}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dimH}{\operatorname{dim}_{\mathrm H}}
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ph}{\widehat\sigma}
+\title{Countable projection-dimension spectra\\and arithmetic singularity of Cantor convolutions}
+\author{Research note based on the AI-assisted entropy-rate dimension theorem}
+\date{1 December 2026}
+\hypersetup{pdftitle={Countable projection-dimension spectra and arithmetic singularity of Cantor convolutions},pdfauthor={Research note},pdfsubject={Self-similar measures and Fourier analysis}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the general one-dimensional entropy-rate dimension theorem of OpenAI's family 148, we prove a structural theorem for every finite scalar-homothetic self-similar probability measure on $\R^d$, with arbitrary signed and unequal scalar contractions and arbitrary exact overlaps. Its one-dimensional linear projections have only countably many possible Hausdorff dimensions. More precisely, directions are partitioned into countably many linear-incidence strata, the dimension is constant on each stratum, and every strict sublevel set below the generic dimension is exactly a countable union of proper linear subspheres. In the plane there are at most countably many exceptional directions. We then give two applications: an arithmetic resonance example with transcendental contraction and an exact dimension/Fourier dichotomy for products of uniform missing-digit measures of integer base $b$ and digit count $m$ satisfying $\sqrt b<m<b$ and $(m,b)=1$. In the latter example rational projective directions are precisely the dimension-drop directions and precisely the non-Rajchman directions; almost all directions have $L^2$ densities, but a residual set of directions consists of singular, full-dimensional Rajchman measures with arbitrarily slow Fourier decay. We give an effective entropy interval for rational directions and a construction of computable Liouville slopes realizing the singular full-dimensional behavior. The projection-stratification theorem and the synthesis are proposed research extensions, not claims of established publication priority.
+\end{abstract}
+
+\section{Scope and imported theorem}
+Throughout, logarithms and Shannon entropies use natural units. For a discrete variable $U$ with finite support, $H(U)=-\sum_u\Prob(U=u)\log\Prob(U=u)$, with $0\log 0=0$. The lower Hausdorff dimension of a probability measure is the infimum of the dimensions of its positive-mass measurable sets; the upper version is the infimum over full-mass sets. For an exact-dimensional measure these agree. We denote their common value by $\dimH\mu$. All self-similar probabilities used below are exact-dimensional by Feng--Hu \cite{fenghu}, without a separation hypothesis.
+
+The principal black box is the full entropy-rate dimension theorem from OpenAI family 148 \cite{openai148}, also reported by Kittle and Kogler \cite{kittlekogler}. We accept its validity as requested. We do not reproduce its proof.
+
+\begin{theorem}[Imported one-dimensional theorem, family 148]\label{thm:import}
+Let $f_i(x)=r_i x+t_i$, where $0<|r_i|<1$, with probabilities $p_i>0$ summing to one. Let $G_n=f_{I_1}\circ\cdots\circ f_{I_n}$, where the $I_j$ are independent with distribution $(p_i)$. Entropy is computed on the actual composed affine maps (coincident maps are merged). If $\nu$ is the self-similar law, then
+\[
+ \dimH\nu=\min\left(1,\frac{h}{\chi}\right),\quad
+ h=\inf_{n\ge1}\frac{H(G_n)}n,\quad
+ \chi=-\sum_i p_i\log |r_i|.
+\]
+\end{theorem}
+The repository's Lean comparator states this with the \emph{lower} Hausdorff dimension and base-two logarithms; exact dimensionality and cancellation of the logarithmic conversion justify the displayed convention. The variable $G_n$ includes both contraction and translation; it is not just the word or its endpoint if contractions differ. The distinction matters for the main result.
+
+\paragraph{Source selection.} The four supplied repositories were surveyed through GitHub: Anthropic's project list, OpenAI's manuscript map and family-148 formalization scope, AxiomMath's ERH README, and ProveIt's incoming archive index and README. We selected family 148, not the number-theory or complexity results. No use of ERH, undecidability, or other disputed claims is needed. The source and priority audit is in Section~\ref{sec:priority} and \texttt{SOURCES.md}.
+
+\section{The projection-spectrum theorem}
+\subsection{Statement}
+Let $d\ge2$. On $\R^d$ consider finitely many maps
+\[
+ F_i(x)=r_i x+a_i,\qquad 0<|r_i|<1,\quad a_i\in\R^d,
+\]
+with positive probabilities $p_i$. These are scalar homotheties, allowing sign reversal; arbitrary rotations are not included. Let $\mu$ be their stationary self-similar probability. Put
+\[
+ G_n=F_{I_1}\circ\cdots\circ F_{I_n},\quad
+ G_n(x)=R_n x+A_n,\quad H_n=H(G_n),\quad
+ h=\inf_{n\ge1}H_n/n,\quad \chi=-\sum_i p_i\log|r_i|.
+\]
+Subadditivity of $H_n$ follows because the $(n+k)$-step map is the composition of independent $n$- and $k$-step maps; hence $h=\lim H_n/n$. The countable \emph{collision dictionary} is
+\[
+ \cD=\bigcup_{n\ge1}\{a-a':(r,a),(r,a')\in\operatorname{supp}(G_n),\ a\ne a'\}.
+\]
+For $v\in S^{d-1}$ let $\pi_v(x)=v\cdot x$ and $\nu_v=(\pi_v)_*\mu$. Define
+\[
+ W(v)=\Span_\R(\cD\cap v^\perp),\qquad
+ D_* =\min(1,h/\chi).
+\]
+For each real subspace $W$ generated by a finite subset of $\cD$ with $\dim W<d$, put
+\[
+ \mathscr S_W=(S^{d-1}\cap W^\perp)\setminus
+       \bigcup_{u\in\cD\setminus W}u^\perp.
+\]
+We allow the zero subspace generated by the empty set.
+
+\begin{theorem}[Countable spectrum and exact incidence strata]\label{thm:spectrum}
+With the above notation:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item For every $v\in S^{d-1}$,
+\begin{equation}\label{eq:projdim}
+ \dimH\nu_v=\min\left(1,\frac{1}{\chi}\inf_{n\ge1}\frac{H(R_n,v\cdot A_n)}n\right).
+\end{equation}
+\item The sets $\mathscr S_W$ partition $S^{d-1}$, are countably many, and each is residual and of full surface measure in its own sphere $S^{d-1}\cap W^\perp$. The value of $\dimH\nu_v$ is constant on each stratum. Consequently \emph{the spectrum of all one-dimensional projection dimensions is countable}, even if exceptional directions themselves are uncountable.
+\item If $W_1\subseteq W_2$, the value on $\mathscr S_{W_2}$ is no greater than that on $\mathscr S_{W_1}$. The generic value on $\mathscr S_{\{0\}}$ is
+\[
+ D_*=\min(1,\dimH\mu).
+\]
+\item For every real $0<t\le D_*$, the strict sublevel set
+\begin{equation}\label{eq:sublevel}
+ \{v\in S^{d-1}:\dimH\nu_v<t\}
+\end{equation}
+is \emph{exactly} a countable union of intersections of the sphere with proper real linear subspaces. Each subspace has a finite certificate consisting of equal-contraction affine-map collisions and an entropy inequality at a single word length. In particular the strict dimension-drop locus ($t=D_*$) has this form. In the plane it is at most countable; in arbitrary dimension $d\ge2$ it has Hausdorff dimension at most $d-2$ (if nonempty).
+\end{enumerate}
+\end{theorem}
+This statement does not assert that every extra exact overlap forces a dimension drop: a reduction of entropy may leave the ratio above the saturation threshold one. Nor does it assert absolute continuity of any particular full-dimensional projection.
+
+\subsection{Proof of the theorem}
+\begin{proof}[Proof of (i)]
+The intertwining identity $\pi_v F_i(x)=r_i\pi_v(x)+v\cdot a_i$ shows that $\nu_v$ is the self-similar law of the real maps $f_i^v(y)=r_i y+v\cdot a_i$. Composing these maps gives the pair $(R_n,v\cdot A_n)$, and their Lyapunov exponent is $\chi$. Applying Theorem~\ref{thm:import} gives \eqref{eq:projdim}, including all exact overlaps.
+\end{proof}
+\begin{proof}[Proof of (ii)]
+For distinct maps $g=(r,a)$ and $g'=(r',a')$ at the same word length, their projected affine maps coincide if and only if $r=r'$ and $v\cdot(a-a')=0$. If $r=r'$ their translation difference belongs to $\cD$. Since $W(v)\subseteq v^\perp$, one has the exact identity
+\[
+ \cD\cap v^\perp=\cD\cap W(v).
+\]
+Thus the complete partition of the finite support of $G_n$ into projected-map fibers is determined by $W(v)$ for every $n$. The entropy of the push-forward distribution is the entropy of the sums of map masses over these fibers. Therefore every $H(R_n,v\cdot A_n)$, and hence \eqref{eq:projdim}, depends only on $W(v)$.
+
+The dictionary is countable and each $W(v)$ is spanned by at most $d-1$ of its members. There are only countably many possible spans of finite subsets of a countable set. Furthermore, $W(v)=W$ if and only if $v\in\mathscr S_W$: membership in $W^\perp$ forces all the collisions in $W$; exclusion from the hyperplanes for $\cD\setminus W$ prevents all others. For $u\notin W$, $u^\perp\cap W^\perp$ is a proper hyperplane of $W^\perp$. Its spherical intersection is closed, nowhere dense and null for surface measure on the relative sphere. Countable union and the Baire theorem give the claimed relative residual and full-measure statements, including the zero-dimensional sphere case (then every excluded intersection is empty). This proves the partition and countable-spectrum assertions.
+\end{proof}
+\begin{lemma}[Ambient entropy upper bound]\label{lem:upper}
+$\dimH\mu\le h/\chi$.
+\end{lemma}
+\begin{proof}
+Fix a block length $\ell\ge1$. Regard the distinct affine maps in $\operatorname{supp}(G_\ell)$, with their actual merged probabilities, as a new finite IFS. Independent blocks still generate $\mu$. Their one-step entropy is $H_\ell$, and their expected negative logarithmic contraction is $\ell\chi$.
+
+Let $K$ be the original compact attractor, with diameter $C$. For $0<\eps<\ell\chi$, the iid law of large numbers, applied to the negative log probabilities of blocks and negative log absolute contractions, implies that almost every block sequence has, for all sufficiently large $k$, a $k$-block prefix of probability at least $e^{-k(H_\ell+\eps)}$ and absolute contraction at most $e^{-k(\ell\chi-\eps)}$. There are at most $e^{k(H_\ell+\eps)}$ such prefixes, and each image of $K$ has diameter at most $Ce^{-k(\ell\chi-\eps)}$. The image of the sequences that are good for all $k\ge N$ is covered by these sets for each $k\ge N$; indeed the intersection of the corresponding finite unions is a Borel set containing that image. Taking the union over $N$ gives a full-$\mu$ set with dimension at most $(H_\ell+\eps)/(\ell\chi-\eps)$. Letting $\eps\downarrow0$ and then taking the infimum over $\ell$ proves the bound. If $C=0$ the bound is immediate.
+\end{proof}
+\begin{proof}[Proof of (iii)]
+When $W_1\subseteq W_2$, the collision partition associated with $W_2$ is coarser at each length; merging probability masses never increases Shannon entropy. Formula \eqref{eq:projdim} proves the monotonicity.
+
+For $v\in\mathscr S_{\{0\}}$ there are no new collisions, so its dimension is $D_*=\min(1,h/\chi)$. Linear projections are Lipschitz, hence $D_*\le\min(1,\dimH\mu)$. Lemma~\ref{lem:upper} gives the reverse inequality. This equality does not require a dimension formula in $\R^d$.
+\end{proof}
+\begin{proof}[Proof of (iv)]
+Because $t\le D_*\le1$, \eqref{eq:projdim} implies the exact equivalence
+\[
+ \dimH\nu_v<t\iff \exists n\ge1:\quad H(R_n,v\cdot A_n)<n\chi t.
+\]
+Fix $n$ and write $\mathcal G_n=\operatorname{supp}(G_n)$ with masses $p(g)$. Enumerate all partitions $\mathcal P$ of this finite set whose blocks consist of maps with a common scalar contraction. Define $H(\mathcal P)$ to be the entropy of the block masses $\sum_{g\in B}p(g)$, and put
+\[
+ L_{\mathcal P}=\{v\in\R^d:v\cdot(a_g-a_{g'})=0\text{ whenever }g,g'\in B\in\mathcal P\}.
+\]
+If $v\in L_{\mathcal P}$, its actual collision partition coarsens $\mathcal P$, so $H(R_n,v\cdot A_n)\le H(\mathcal P)$. Conversely, the actual partition for $v$ is one of the enumerated partitions and has entropy exactly $H(R_n,v\cdot A_n)$. We conclude that \eqref{eq:sublevel} equals
+\begin{equation}\label{eq:certunion}
+ \bigcup_{n\ge1}\ \bigcup_{\substack{\mathcal P\text{ as above}\\H(\mathcal P)<n\chi t}} (L_{\mathcal P}\cap S^{d-1}).
+\end{equation}
+Since $H_n\ge nh\ge n\chi t$, the singleton partition does not occur. A qualifying partition merges at least two distinct maps with equal contractions, and their nonzero translation difference forces $L_{\mathcal P}$ to be proper. This is a finite certificate, expressed as exact real equalities and a strict entropy inequality (not necessarily a decidable certificate for arbitrary real input). Each spherical intersection has dimension at most $d-2$ and in $d=2$ at most two points. Countable stability of Hausdorff dimension completes the proof.
+\end{proof}
+
+\subsection{Consequences for families of directions}
+\begin{corollary}[Simultaneous and analytic-curve projection theorem]\label{cor:simultaneous}
+For any countable family of finite scalar-homothetic self-similar measures in a fixed $\R^d$, there is a single residual full-surface-measure set of directions on which every measure has its maximal possible projection dimension. For $d=2$ the complement is countable. If $\gamma:J\to S^{d-1}$ is a real-analytic direction curve on an open interval $J$ whose image is not contained in any linear hyperplane through zero, then, for all but countably many $s\in J$, every member of the family has maximal projection dimension at $\gamma(s)$.
+\end{corollary}
+\begin{proof}
+Take the countable union of the dictionaries and their perpendicular hyperplanes. The first assertion follows from Theorem~\ref{thm:spectrum}. On the curve each scalar analytic function $s\mapsto u\cdot\gamma(s)$ for $u\ne0$ is not identically zero, so its zeros are discrete in $J$, hence countable. A countable union of such zero sets is countable.
+\end{proof}
+\begin{remark}[Arithmetic specification]
+If all the coefficients of the maps lie in a fixed subfield $K\subset\R$, the dictionary is contained in $K^d$. In a planar chart $v=(1,t)$ (normalization is immaterial), every nonvertical collision slope is in $K$. If $K$ is countable, this explicitly identifies a countable set containing every exception, even for transcendental coefficients. The exact stratum test uses actual word-map differences, not every vector in $K^d$.
+\end{remark}
+
+\section{A transcendental-resonance example}
+Choose a transcendental $r$ with
+\[
+ \tfrac14<r<2^{-3/2},\qquad\text{for example }r=e/10.
+\]
+Let $X=\sum_{j\ge1}r^j B_j$, where the $B_j$ are independent fair binary digits, and let $Y$ be an independent copy. For $t\in\R$ put $\eta_t=\law(X+tY)$. These are projections of the planar product measure with common contraction $r$. Their dimension behaves as follows.
+\begin{proposition}[Transcendental exceptional slopes]\label{prop:trans}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item $\dimH\eta_t=1$ for every $t\notin\Q(r)$, including every algebraic irrational $t$.
+\item $\dimH\eta_t=1$ for every rational $t\notin\{-1,0,1\}$.
+\item For every integer $k\ge0$,
+\[
+ \dimH\eta_{r^k}=\frac{3\log2}{2\log(1/r)}<1.
+\]
+In particular the exceptional slope set contains infinitely many transcendental numbers ($k\ge1$). The dimension at zero is $\log2/\log(1/r)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For any finite binary word, its translation is a polynomial in $r$ with integer coefficients and no constant term. Because $r$ is transcendental, equality of such polynomials at $r$ implies coefficient-wise equality. Two pairs of words projecting to the same value at slope $t$ give $P(r)+tQ(r)=0$, where $P,Q$ are integer polynomials. If $t\notin\Q(r)$, this forces $P=Q=0$. Thus all $4^n$ projected maps are distinct at length $n$, with equal masses. Theorem~\ref{thm:import} gives $\min(1,2\log2/\log(1/r))=1$. Also $\Q(r)\cap\overline{\Q}=\Q$: a nonconstant rational function with rational coefficients evaluated at a transcendental cannot be algebraic, since clearing denominators would make $r$ algebraic over the algebraic numbers. This proves (i).
+
+For a rational $t\notin\{-1,0,1\}$, the four one-digit sums $0,1,t,1+t$ are distinct. All are rational; hence equality of projected words would be a vanishing rational-coefficient polynomial in $r$, forcing all digits to agree. This proves (ii).
+
+At $t=1$, the digit sum has probabilities $1/4,1/2,1/4$ on $0,1,2$. Transcendence of $r$ again prevents coincidence of distinct sum-digit words. The entropy rate is $H(B_1+B'_1)=(3/2)\log2$. The imported formula gives (iii) at $k=0$. For general $k\ge0$, split $X$ into its first $k$ digits and the independent tail $r^k X'$; then $X+r^kY$ is a finite mixture of translates of the scaled law of $X'+Y$. The dimension is unchanged: every positive-mass set for the mixture has positive mass for at least one component, while the union of full-mass sets for the components is a full-mass set of the same dimension. Finally the digits of $X$ alone have entropy $\log2$ and no exact overlaps. The two strict inequalities on $r$ give the asserted saturation and drop.
+\end{proof}
+\noindent This example illustrates why the general stratification is not a statement limited to algebraic contractions or rational directions. It is about exact equalities of composed maps.
+
+\section{Integer-base Cantor measures: a sharper dichotomy}
+\subsection{Statement}
+Fix integers $b,m$ with
+\begin{equation}\label{eq:bm}
+ b\ge3,\qquad \sqrt b<m<b,\qquad \gcd(b,m)=1.
+\end{equation}
+Let $\sigma=\law(\sum_{j\ge1}b^{-j}D_j)$ with independent uniform digits $D_j\in\{0,\ldots,m-1\}$. For $d\ge2$, let $X_1,\ldots,X_d$ be independent with law $\sigma$, and
+\[
+ \nu_v=\law\Big(\sum_{i=1}^d v_iX_i\Big),\qquad v\in S^{d-1}.
+\]
+Call $v$ \emph{rational-projective} if it is a nonzero real multiple of an integer vector. Equivalently, the $\Q$-linear span of its coordinates has dimension one. These directions form a countable dense subset of the sphere. A measure is \emph{Rajchman} if its Fourier transform tends to zero at infinity, with $\widehat\nu(\xi)=\int e^{-2\pi i\xi x}\,d\nu(x)$.
+
+\begin{theorem}[Arithmetic dimension, Fourier, and category dichotomy]\label{thm:arith}
+Assume \eqref{eq:bm}. For every direction $v$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $v$ is rational-projective;
+\item $\dimH\nu_v<1$;
+\item $\nu_v$ is not Rajchman.
+\end{enumerate}
+In these cases $\nu_v$ is singular. All other directions have dimension exactly one and are Rajchman. For surface-almost every direction, $\nu_v$ has an $L^2$ density. Nevertheless a residual subset of directions has all of the following properties simultaneously: $\nu_v$ is singular, exact-dimensional of dimension one, and Rajchman. Moreover, for any prescribed countable family of positive functions $\rho_j(T)\to0$ as $T\to\infty$, this residual subset can be chosen so that
+\begin{equation}\label{eq:slow}
+ \limsup_{T\to\infty}\frac{|\widehat\nu_v(T)|}{\rho_j(T)}=\infty\qquad\text{for every }j.
+\end{equation}
+The countable family may include every inverse power $T^{-1/k}$, so the residual singular measures can have no positive power-law Fourier decay.
+\end{theorem}
+For $b=3,m=2$, $2X_i$ is the usual middle-third Cantor random variable; rescaling by $2$ does not change the dimension/singularity statements. The theorem thus applies to the familiar Cantor dust in every dimension.
+
+\subsection{Entropy for irrational directions}
+The projected $n$-step translation is $b^{-n}S_n(v)$, where
+\[
+ S_n(v)=\sum_i v_i Z_{i,n},\qquad
+ Z_{i,n}=\sum_{j=1}^n b^{n-j}D_{ij}.
+\]
+Each $Z_{i,n}$ is uniform on $m^n$ distinct integers by uniqueness of the finite base-$b$ digit expansion. The scalar contraction is fixed, so \eqref{eq:projdim} reduces to
+\begin{equation}\label{eq:ent}
+ \dimH\nu_v=\min(1,h(v)/\log b),\quad h(v)=\lim_n H(S_n(v))/n.
+\end{equation}
+If $v$ is not rational-projective, choose $v_i,v_j$ that are linearly independent over $\Q$. Conditional on the remaining $Z_{\ell,n}$, the map $(Z_{i,n},Z_{j,n})\mapsto S_n(v)$ is injective: a coincidence gives an integer relation between the two coefficients. Therefore
+\[
+ H(S_n(v))\ge H(S_n(v)\mid (Z_{\ell,n})_{\ell\ne i,j})=2n\log m.
+\]
+By \eqref{eq:bm} this is strictly above $n\log b$. Equation~\eqref{eq:ent} proves full dimension in every irrational-projective direction, even when there are other rational relations among the $v_i$.
+
+\subsection{Fourier nonvanishing and strict rational entropy defect}
+Write the digit mask $M(u)=m^{-1}\sum_{j=0}^{m-1}e^{-2\pi iju}$. Independence and bounded convergence give
+\begin{equation}\label{eq:mask}
+ \ph(t)=\prod_{j\ge1} M(t/b^j),\qquad
+ \widehat\nu_v(t)=\prod_{i=1}^d\ph(v_it).
+\end{equation}
+For integer $a$, no mask factor $M(a/b^j)$ vanishes. Indeed a zero requires $z=e^{-2\pi ia/b^j}\ne1$ and $z^m=1$, impossible since the order of $z$ divides $b^j$ and $\gcd(b,m)=1$. Moreover $\sum_j|M(a/b^j)-1|<\infty$ by $|e^{iu}-1|\le |u|$ and geometric convergence. Thus $\ph(a)\ne0$. For $k\ge0$, $\ph(b^k a)=\ph(a)$ because the first $k$ mask factors equal one. For a nonzero integer direction $a=(a_1,\ldots,a_d)$, the law $\nu_a$ of $\sum_i a_iX_i$ satisfies
+\begin{equation}\label{eq:delta}
+ |\widehat\nu_a(b^k)|=|\widehat\nu_a(1)|=\delta_a:=\prod_i|\ph(a_i)|>0.
+\end{equation}
+This proves non-Rajchman behavior for every rational-projective direction, after rescaling the frequency. Here and below $\nu_a$ denotes the same law without unit-vector normalization.
+
+We now prove a quantitative strict entropy defect, not just singularity by Fourier nondecay. Let $Z=\sum_i a_iX_i$, and $Y=Z\bmod1\in[0,1)$ with law $\tau_a$. Its first Fourier coefficient has modulus $\delta_a$, so $\tau_a$ is not uniform. The distribution is invariant under $y\mapsto by\bmod1$, since $bZ$ equals an integer digit plus an independent copy of $Z$ in distribution. For $N\ge1$, put $Q_N=\lfloor b^N Y\rfloor$. Its entropy is the entropy of the first $N$ base-$b$ digits of $Y$ (use half-open intervals and the floor convention). By invariance and entropy subadditivity on successive blocks,
+\begin{equation}\label{eq:blockent}
+ H(Q_{kN})\le k H(Q_N)\quad(k\ge1).
+\end{equation}
+There is an exact entropy-rate comparison. The digit expansion gives $b^n Z=S_n(a)+Z'$ where $Z'$ has the law of $Z$ and is independent of $S_n(a)$. The integer $K'=\lfloor Z'\rfloor$ takes finitely many values because $Z'$ is bounded. Thus $\lfloor b^n Z\rfloor=S_n(a)+K'$, and
+\[
+ |H(\lfloor b^n Z\rfloor)-H(S_n(a))|\le H(K').
+\]
+This follows from the two deterministic identities for the sum and for recovering the first summand given the other. Also $\lfloor b^n Z\rfloor=b^n\lfloor Z\rfloor+Q_n$, so its entropy differs from $H(Q_n)$ by at most $H(\lfloor Z\rfloor)$ (indeed $Q_n$ is its residue modulo $b^n$). Dividing by $n$ proves $h(a)=\lim_n H(Q_n)/n$. In particular $h(a)\le H(Q_N)/N$ for every $N$ by \eqref{eq:blockent}.
+
+\begin{proposition}[Explicit Fourier-to-dimension gap]\label{prop:gap}
+For any nonzero integer vector $a$, and any positive integer $N$ with $2\pi b^{-N}\le\delta_a/2$,
+\begin{equation}\label{eq:gap}
+ \dimH\nu_a\le 1-\frac{\delta_a^2}{8N\log b}<1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The complex function $e^{-2\pi i Q_N/b^N}$ differs pointwise from $e^{-2\pi iY}$ by at most $2\pi b^{-N}$. Its expectation therefore has modulus at least $\delta_a/2$, whereas its expectation under the uniform distribution $u$ on $\{0,\ldots,b^N-1\}$ is zero. Let $p$ be the distribution of $Q_N$. For any function of modulus at most one, the difference in expectations under $p,u$ is at most $2\TV(p,u)$. Hence $\TV(p,u)\ge\delta_a/4$. Pinsker's inequality in natural units gives
+\[
+ N\log b-H(Q_N)=D_{\rm KL}(p\Vert u)\ge2\TV(p,u)^2\ge\delta_a^2/8.
+\]
+For completeness, Pinsker in this finite setting follows by grouping the indices where $p\ge u$ and their complement using the log-sum inequality, then applying the binary KL bound $D(x\Vert y)\ge2(x-y)^2$, which follows by integrating the second derivative $1/[x(1-x)]\ge4$ from its minimum at $x=y$ (endpoints by continuity). The entropy-rate comparison and \eqref{eq:ent} give \eqref{eq:gap}.
+\end{proof}
+Full exact dimensionality below one implies singularity, since a full-mass Borel set of dimension below one is Lebesgue null. This proves the rational-dimension half of Theorem~\ref{thm:arith}.
+
+\subsection{Fourier decay in all other directions}
+This step uses an elementary sparse signed-digit argument, rather than an assumption that full dimension implies Fourier decay.
+\begin{lemma}[Arithmetic rigidity of large Fourier coefficients]\label{lem:rigid}
+If $c\in\R\setminus\{0\}$ and there exists a real sequence $t_k\to+\infty$ such that both $|\ph(t_k)|\ge\eps$ and $|\ph(ct_k)|\ge\eps$ for some $\eps>0$, then $c\in\Q$.
+\end{lemma}
+\begin{proof}
+For $u\in\R$, let $\|u\|=\dist(u,\Z)$. The identity for $|M(u)|^2$ gives
+\begin{align*}
+ 1-|M(u)|^2
+ &=\frac1{m^2}\sum_{j,l=0}^{m-1}(1-\cos(2\pi(j-l)u))\\
+ &\ge\frac{2(m-1)}{m^2}(1-\cos(2\pi u))
+ \ge \frac{16(m-1)}{m^2}\|u\|^2.
+\end{align*}
+In the last step use $\sin(\pi x)\ge2x$ for $0\le x\le1/2$. Put $c_m=16(m-1)/m^2$. Since $\sqrt{1-x}\le e^{-x/2}$ for $0\le x\le1$, \eqref{eq:mask} yields
+\[
+ |\ph(t)|\ge\eps\quad\Longrightarrow\quad
+ \sum_{j\ge1}\|t/b^j\|^2\le C_\eps:=2\log(1/\eps)/c_m.
+\]
+Let $n_j$ be a nearest integer to $t/b^j$ (ties chosen by any fixed rule) and write $e_j=n_j-bn_{j+1}$. Then $e_j$ is an integer with $|e_j|\le(b+1)/2$. If $e_j\ne0$, at least one of the two rounding errors $\|t/b^j\|,\|t/b^{j+1}\|$ is at least $1/(b+1)$, because $|e_j|\le\|t/b^j\|+b\|t/b^{j+1}\|$. Hence at most $2(b+1)^2 C_\eps$ indices $j\ge1$ have $e_j\ne0$. For all sufficiently large $j$, $n_j=0$. Telescoping yields
+\begin{equation}\label{eq:sparse}
+ t=\sum_{j\ge1}e_j b^j+O(b),\qquad |O(b)|\le b/2.
+\end{equation}
+There are uniformly boundedly many nonzero digits in this signed expansion.
+
+For the sequence of the lemma, put $L_k=\lfloor\log_b t_k\rfloor$. In the expansion of $t_k$ and that of $ct_k$, the indices of all nonzero digits are at most $L_k+O_c(1)$, since larger indices have both nearest integers zero. Divide the expansions by $b^{L_k}$. By passing to a subsequence, for each of the two expansions fix the number and values of nonzero digits (there are finitely many possibilities); order their indices. Every integer offset $j-L_k$, bounded above, can along a further subsequence be made constant or tend to $-\infty$. Both normalized expressions therefore converge to finite sums of integers times integral powers of $b$, hence to rational numbers. The first limit $A$ lies in $[1,b]$ and is nonzero, since $t_k/b^{L_k}\in[1,b)$. The second equals $cA$. Consequently $c=(cA)/A\in\Q$, as claimed. The argument works equally with a negative $c$.
+\end{proof}
+If $\nu_v$ is not Rajchman, by conjugate symmetry of the transform there is a sequence $t_k\to+\infty$ with $|\widehat\nu_v(t_k)|\ge\eps>0$. Since every factor in \eqref{eq:mask} has modulus at most one, $|\ph(v_it_k)|\ge\eps$ for every $i$. For any two nonzero coefficients use the absolute value of one to reparametrize the sequence (the modulus of a real probability Fourier transform is even). Lemma~\ref{lem:rigid} implies $v_j/v_i\in\Q$. All the nonzero coordinates are commensurable, so $v$ is rational-projective. The converse is \eqref{eq:delta}. This finishes the exact equivalences in Theorem~\ref{thm:arith}.
+
+\subsection{Almost-everywhere density versus generic singularity}
+Let $s=\log m/\log b$ and $\mu=\sigma^{\otimes d}$. We have $ds>1$. The length-$n$ digit cylinders for $\sigma$ have mass $m^{-n}$ and lie in intervals with left endpoints in $b^{-n}\Z$ and lengths $(m-1)b^{-n}/(b-1)<b^{-n}$. An interval of length at most $2b^{-n}$ meets at most four of these intervals. Choosing $n$ such that $b^{-(n+1)}<r\le b^{-n}$ gives $\sigma(B(x,r))\le 4m r^s$. Independence implies $\mu(B(x,r))\le C r^{ds}$, and integration of the layer-cake formula gives finite $1$-energy $I_1(\mu)=\iint |x-y|^{-1}\,d\mu(x)d\mu(y)$. The classical Riesz-energy identity (see \cite{mattila}) is
+\[
+ I_1(\mu)=c_d\int_{\R^d}|\widehat\mu(\xi)|^2|\xi|^{1-d}\,d\xi,\qquad c_d>0.
+\]
+Polar coordinates and $\widehat\nu_v(t)=\widehat\mu(tv)$ show that $\int_\R|\widehat\nu_v(t)|^2dt<\infty$ for surface-almost every $v$. Plancherel (or its distributional version for finite measures) gives an $L^2$ density in those directions.
+
+In contrast, singularity is a $G_\delta$ condition in the parameter. More precisely let $\mathscr U_n$ be the countable family of finite unions of bounded open intervals with rational endpoints and total Lebesgue length less than $2^{-n}$. The map $v\mapsto\nu_v$ is weakly continuous, by bounded convergence for continuous test functions. Thus the sets
+\[
+ \mathscr O_n=\bigcup_{U\in\mathscr U_n}\{v:\nu_v(U)>1-2^{-n}\}
+\]
+are open (lower semicontinuity on open sets) and dense: every rational-projective $v$ is singular, and inner regularity plus arbitrarily small rational open covers of compact null sets puts it in every $\mathscr O_n$. Conversely, if $v$ lies in all $\mathscr O_n$, choose the witnessing sets $U_n$. Then $\sum_n \nu_v(\R\setminus U_n)<\infty$, so $\nu_v(\liminf U_n)=1$. And $\sum_n |U_n|<\infty$ implies $|\limsup U_n|=0$, whence $|\liminf U_n|=0$. The law is singular. This proves that the singular directions are precisely $\cap_n\mathscr O_n$, a dense $G_\delta$.
+
+For a positive gauge $\rho(T)\to0$, define the open set
+\[
+ \mathscr V_n(\rho)=\bigcup_{T>n}\{v:|\widehat\nu_v(T)|>n\rho(T)\}.
+\]
+It is open since the Fourier coefficient at every fixed $T$ varies continuously with $v$. It contains every rational-projective direction by \eqref{eq:delta} and rescaling, so is dense. Take the intersection over all $n$ and all the prescribed countably many gauges, with $\cap_n\mathscr O_n$ and the complement of the countable rational-projective directions. Baire's theorem shows this is residual. The equivalence already established proves that every direction in this residual set is singular, full-dimensional, and Rajchman; the sets $\mathscr V_n$ give \eqref{eq:slow}. This proves Theorem~\ref{thm:arith} in full.
+
+\section{Effective information in the arithmetic example}
+\subsection{A finite entropy interval for every rational direction}
+\begin{proposition}[Computable rational projection dimensions]\label{prop:compute}
+For a nonzero integer vector $a$, put
+\[
+ R=(m-1)\sum_i|a_i|,\qquad K=2+\left\lfloor\frac{R}{b-1}\right\rfloor,
+ \qquad H_n(a)=H(S_n(a)).
+\]
+For every $n\ge1$ one has
+\begin{equation}\label{eq:interval}
+ \max\left(0,\frac{H_n(a)-\log K}{n\log b}\right)
+ \le\dimH\nu_a\le \min\left(1,\frac{H_n(a)}{n\log b}\right).
+\end{equation}
+The interval has width at most $\log K/(n\log b)$. Every term is computable to arbitrary precision from exact integer convolution counts. This is an effective approximation, not a claim of polynomial time in $n$ or in the binary length of $a$.
+\end{proposition}
+\begin{proof}
+The digit-sum alphabet $\sum_i a_i D_i$ is contained in an integer interval of width $R$. The independent-block identity is $S_{n+k}=b^k S_n+S'_k$, with $S'_k$ supported in an interval of width $R(b^k-1)/(b-1)$. Given a total $S_{n+k}=z$, the possible values of the integer $S_n$ are in an interval of length at most $R/(b-1)$, so there are at most $K$ choices. Each determines $S'_k$. Thus
+\[
+ H_n+H_k-\log K\le H_{n+k}\le H_n+H_k.
+\]
+The upper bound is ordinary subadditivity; the lower bound follows by bounding the conditional entropy of the independent pair given the total by $\log K$. Iterating the lower bound with $k=n$ repeatedly and letting the number of blocks tend to infinity gives $(H_n-\log K)/n\le h(a)\le H_n/n$. By Proposition~\ref{prop:gap}, $\dimH\nu_a=h(a)/\log b<1$. This proves \eqref{eq:interval}, with truncation to $[0,1]$. To compute $H_n$, start with $C_0(0)=1$, let $w(s)$ count digit tuples with sum $s$, and update
+\begin{equation}\label{eq:recurrence}
+ C_{n+1}(bz+s)\mathrel{+\!=}C_n(z)w(s).
+\end{equation}
+The total count is $m^{dn}$ at length $n$. Thus $H_n=\log(m^{dn})-m^{-dn}\sum_z C_n(z)\log C_n(z)$. This is a finite expression in logarithms of positive integers, and the displayed error bound proves effective convergence.
+\end{proof}
+\paragraph{An exact sample.} For $b=3,m=2,a=(1,1)$ the three digit-sum values $0,1,2$ have probabilities $1/4,1/2,1/4$. No carries arise, hence $H_n=n(3/2)\log2$ and
+\[
+ \dimH\nu_{(1,1)}=\frac{3\log2}{2\log3}\simeq0.9463946304.
+\]
+The same dimension holds for $(1,-1)$ by reflection and $(1,\pm3^k)$ by splitting off finitely many initial digits of one variable. The axis dimension is $\log2/\log3$. In particular, although $(1,1)$ has a projection supported on an interval (indeed the sum digits include all three ternary digits), its probability law is singular. Dimension here is the dimension of the \emph{measure}, not necessarily of its support.
+
+\subsection{Computable Liouville slopes with slow decay}
+\begin{theorem}[Effective singular, full-dimensional slopes]\label{thm:effective}
+Under \eqref{eq:bm}, in the planar chart $\nu_t=\law(X_1+tX_2)$, let $J$ be any nonempty open interval with rational endpoints and let $\rho:[1,\infty)\to(0,\infty)$ be a positive gauge tending to zero, whose values at positive integers are uniformly computable reals. There exists a computable Liouville number $t\in J$ such that $\nu_t$ is singular, exact-dimensional of dimension one, Rajchman, and
+\[
+ \limsup_{T\to\infty}|\widehat\nu_t(T)|/\rho(T)=\infty.
+\]
+The construction is a terminating algorithm for each finite precision, with no useful complexity bound asserted.
+\end{theorem}
+\begin{proof}
+Fix an effective enumeration $(r_n)$ of all rationals. Construct nested nondegenerate closed rational intervals $I_n\subset\operatorname{int}I_{n-1}$, beginning with $I_0\subset J$, of lengths at most $2^{-n}$. At step $n$, choose a rational center $q_n=A_n/B_n$ (in lowest terms, $B_n>n$) in the interior of $I_{n-1}$. Rational-projective singularity holds for $\nu_{q_n}$; for $\eps_n=2^{-n}$ there exists a finite union $U_n$ of rational open intervals with length $<\eps_n$ and $\nu_{q_n}(U_n)>1-\eps_n$.
+
+We explain why this witness can be obtained effectively and made uniform on a small rational neighborhood of $q_n$. Enumerate all such rational interval unions and all finite digit-prefix lengths. For a prefix pair of length $L$, the tails of $X_1,X_2$ are in $[0,c b^{-L}]$, $c=(m-1)/(b-1)$. The range of $X_1+q_nX_2$ given the prefix is contained in a closed rational interval of diameter at most $c(1+|q_n|)b^{-L}$. If that entire interval lies inside $U_n$, count its exact prefix mass $m^{-2L}$. The total mass of certified prefixes increases to $\nu_{q_n}(U_n)$: every sample mapping into the open set has its shrinking enclosing intervals eventually inside the set, and the enclosure can be chosen nested (use the two tail ranges separately). Thus the dovetailed search eventually finds a union and prefix length with certified mass $>1-\eps_n$. Strict containment of finitely many compact rational intervals in the open set persists in an effectively computable rational neighborhood, by the positive rational margin and $|X_2|\le c$. On that neighborhood $\nu_t(U_n)>1-\eps_n$.
+
+The integer frequency $T=B_n b^k$ satisfies $|\widehat\nu_{q_n}(T)|=|\ph(B_n)\ph(A_n)|>0$ for every $k\ge0$ by \eqref{eq:delta}. Search over $k$ with $T>n$, for a strict inequality $|\widehat\nu_{q_n}(T)|>n\rho(T)$, using increasing-precision approximations dovetailed over candidates. This search halts because $\rho(T)\to0$. The modulus is uniformly computable: truncating the digit product incurs an explicit error at most $2\pi c|T|b^{-L}$ for a single transform (apply $|e^{iu}-1|\le |u|$ to the tail), and elementary trigonometric values can be approximated to arbitrary certified precision. The strict inequality can be made uniform on a smaller rational neighborhood by the Lipschitz estimate
+\[
+ |\widehat\nu_t(T)-\widehat\nu_q(T)|\le2\pi c T|t-q|.
+\]
+Choose $I_n$ inside both neighborhoods and $\operatorname{int}I_{n-1}$, contained in $(q_n-B_n^{-n},q_n+B_n^{-n})$, avoiding $r_1,\ldots,r_n$, and of length at most $2^{-n}$. Such a nondegenerate rational closed interval can be found by a rational search: the common neighborhoods are open and contain $q_n$, and removing finitely many points leaves an open subinterval. Avoiding the first $n$ rationals does not require the interval to contain the chosen center.
+
+The unique limit $t$ is computable from the interval widths and irrational by rational avoidance. For every $n$, $0<|t-q_n|<B_n^{-n}$ with $B_n\to\infty$; this is the Liouville property. The mass inequalities for the sets $U_n$ imply singularity by the same Borel--Cantelli argument as before. Irrationality gives full dimension and Rajchman behavior by Theorem~\ref{thm:arith}. The frequency witnesses yield a sequence $T_n>n$ with ratio greater than $n$. Every algorithmic search used above has a proved eventual witness; no exact comparison of arbitrary computable reals is required, only semidecision of strict inequalities.
+\end{proof}
+\begin{remark}
+A countable computable list of gauges can be enforced simultaneously by scheduling the first $n$ gauges at stage $n$ and shrinking the neighborhood to satisfy the finite collection of frequency inequalities. One may even schedule a computable enumeration of admissible $(b,m)$ pairs to force singular full-dimensional behavior for all of their planar convolutions at the same irrational slope, using the finite intersection of the neighborhoods around the same rational center. The rational approximation and avoidance conditions are unchanged. This last observation is an effective finite-stage diagonalization; it does not imply one computable slope beats every positive computable decay gauge (a gauge may be chosen from the decay of that particular slope).
+\end{remark}
+
+\section{Audit, limitations, and further research}\label{sec:priority}
+\paragraph{What is new in this note.} The main candidate extension is the exact linear-incidence stratification and countability of the \emph{whole} projection-dimension spectrum, for arbitrary scalar-homothetic finite systems, even with preexisting exact overlaps, signed unequal contractions, and transcendental data. The explicit sublevel-set union \eqref{eq:certunion} is stronger than a statement that exceptional directions lie in a countable union of hyperplanes: every strict sublevel below the generic value is itself such a countable union of linear subspheres, certified by finite-length entropy inequalities. The second part combines this perspective with elementary arithmetic, a sparse-digit Fourier proof, finite-entropy error bounds, and a constructive category argument. Its most useful feature is the simultaneous classification, not the novelty of each ingredient individually.
+
+\paragraph{Precedence.} We checked the supplied repository catalogues and targeted external literature. OpenAI family 148 gives the one-dimensional entropy formula; it does not itself state the projection-stratification theorem in the comparator or scope document inspected. Kittle--Kogler \cite{kittlekogler} report the same general theorem. Rapaport's earlier work \cite{rapaport} proves the exact-overlaps conjecture for algebraic contractions and arbitrary translations, which already handles the no-overlap integer-contraction two-coordinate argument. Classical work of Feng--Hu \cite{fenghu} gives exact dimensionality; Br\'emont \cite{bremont} treats arithmetic rigidity of non-Rajchman self-similar laws; Nazarov--Peres--Shmerkin \cite{nps} prove convolution results for nonresonant contractions and exhibit singular full-dimensional convolutions. These antecedents make it inappropriate to market the integer-base specialization as a new solution of a longstanding conjecture. We did not establish that no other author has drawn the general stratification or the effective synthesis. The result is a proved extension under the stipulated input theorem, a candidate for novelty and independent review, not a certified historical breakthrough.
+
+\paragraph{Proof status.} The arguments above are human-readable mathematical proofs. The cited family-148 theorem is treated as an imported theorem; we checked its Lean statement and documented scope, not its entire proof or build. The new results have not been formalized in Lean. The accompanying code checks exact finite digit counts, the bounded-carry inequalities and sample entropy intervals. It is not a verifier of infinite-limit claims, the imported theorem, or the completeness of the literature search. No conjectural dimension-to-density implication is used. No claims are made for arbitrary rotations, higher-rank target projections, or arbitrary digit distributions. The incoming archive names and index were surveyed; their ZIP contents were not exhaustively unpacked or checked. No repository was modified.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Does a corresponding countable-spectrum or incidence-stratification theorem hold for higher-rank projections of scalar-homothetic measures, perhaps conditional on a higher-dimensional entropy-rate formula with the correct subspace obstructions?
+\item What remains true for finite rotation groups, or non-scalar self-similar and self-affine systems? The crucial pair $(r,a)$ no longer pushes forward to a one-dimensional affine map in general.
+\item For the middle-third product measure, does the set of dimensions of rational slopes have infinitely many distinct values, and what is its closure? Can the finite-carry entropy intervals be accelerated via a finite-state hidden Markov representation?
+\item Can the precise arithmetic criterion for non-Rajchman directions be extended to products with unequal bases, nonuniform digit weights, or algebraic noninteger Pisot contractions while preserving a useful full-dimension criterion?
+\item Quantify the dimension and Fourier behavior of singular full-dimensional directions beyond Baire category; in particular determine the size of the set of directions with prescribed upper Fourier-decay constraints. Construct explicit low-complexity parameters in place of the effective but potentially enormous search of Theorem~\ref{thm:effective}.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai148} OpenAI, \emph{The entropy-rate dimension formula for self-similar measures on the line}, 24 September 2026, result family 148. \href{https://github.com/openai/math/blob/main/lean/docs/148.md}{Formalization scope}; \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SelfSimilar.lean}{Lean comparator}; \href{https://github.com/openai/math/tree/main/preprints/The-entropy-rate-dimension-formula-for-self-similar-measures-on-the-line-September-24-2026}{manuscript directory}.
+\bibitem{kittlekogler} S. Kittle and C. Kogler, \emph{The exact overlaps conjecture for self-similar measures on the real line}, arXiv:2610.10511, 7 October 2026. \url{https://arxiv.org/abs/2610.10511}.
+\bibitem{fenghu} D.-J. Feng and H. Hu, \emph{Dimension theory of iterated function systems}, Comm. Pure Appl. Math. 62 (2009), 1435--1500. \href{https://doi.org/10.1002/cpa.20276}{doi:10.1002/cpa.20276}.
+\bibitem{rapaport} A. Rapaport, \emph{Proof of the exact overlaps conjecture for systems with algebraic contractions}, Ann. Sci. \`Ec. Norm. Sup. 55 (2022), 1357--1377. \url{https://arxiv.org/abs/2001.01332}.
+\bibitem{bremont} J. Br\'emont, \emph{Self-similar measures and the Rajchman property}, Ann. Henri Lebesgue 4 (2021), 973--1004. \href{https://doi.org/10.5802/ahl.94}{doi:10.5802/ahl.94}.
+\bibitem{nps} F. Nazarov, Y. Peres and P. Shmerkin, \emph{Convolutions of Cantor measures without resonance}, Israel J. Math. 187 (2012), 93--116. \href{https://www.microsoft.com/en-us/research/publication/convolutions-cantor-measures-without-resonance/}{Publication page}.
+\bibitem{mattila} P. Mattila, \emph{Fourier Analysis and Hausdorff Dimension}, Cambridge University Press, 2015. Riesz-energy identities and Fourier criteria for projections.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,134 @@
+\section{The exact improvement for pure inputs}
+\label{sec:pure-inputs}
+
+The channel class $\mathfrak C_m$ continues to require preservation of
+all one-site marginals for \emph{every} input state.  If performance is
+evaluated only on pure inputs, the sharp answer improves when $2\le m<n$.
+In that range the classical rare-bit obstruction from Theorem~\ref{thm:minimax}
+is strictly stronger than the obstruction from weakly entangled pure states.
+
+\begin{theorem}[Pure-input minimax law]
+\label{thm:pure-minimax}
+Under the dimensional assumptions of Theorem~\ref{thm:minimax},
+\begin{equation}
+ \inf_{\Phi\in\mathfrak C_m}
+ \sup_{\substack{\rho\ \mathrm{pure}\\\TC(\rho)>0}}
+ \frac{\TC\bigl(\Phi(\rho^{\otimes m})\bigr)}{\TC(\rho)}
+ =
+ \begin{cases}
+ 1,&m=1,\\[2pt]
+ (n-m)_+/n,&m\geq2.
+ \end{cases}
+ \label{eq:pure-minimax}
+\end{equation}
+For $2\leq m\leq n$, the same symmetrized routing channel as in
+Theorem~\ref{thm:minimax} attains this bound.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.}
+For a pure state $\rho$, let
+\[
+ a_k=\binom nk^{-1}\sum_{|A|=k}S(\rho_A).
+\]
+Averaging strong subadditivity shows that the increments
+$a_{k+1}-a_k$ are nonincreasing: apply diminishing entropy increments
+to a uniformly random set of $k$ sites and two distinct sites outside
+it, then average.  Thus $(a_k)$ is a concave sequence.  Purity gives
+$S(\rho_A)=S(\rho_{V\setminus A})$, hence $a_k=a_{n-k}$.
+Every interior value therefore satisfies
+\begin{equation}
+ a_k\geq a_1=\frac1n\sum_iS(\rho_i)
+ \qquad(1\leq k\leq n-1),
+ \label{eq:pure-average}
+\end{equation}
+by concavity between the equal endpoint values $a_1,a_{n-1}$.
+
+For $2\leq m\leq n$, choose uniformly the block $B$ of size
+$n-m+1$ in the routing construction, leaving $m-1$ singleton blocks.
+Entropy concavity and additivity give
+\[
+ S\bigl(\Phi(\rho^{\otimes m})\bigr)
+ \geq a_{n-m+1}+(m-1)a_1
+ \geq \frac mn\sum_iS(\rho_i).
+\]
+The local entropies are unchanged and $S(\rho)=0$, so the ratio is
+at most $(n-m)/n$.  With $m\geq n$ one can prepare the exact product
+of the marginals by routing site $i$ from copy $i$.
+
+\emph{Lower bound for $2\leq m<n$.}
+Fix an arbitrary $\Phi\in\mathfrak C_m$.  Choose orthonormal vectors
+$|0\rangle,|1\rangle$ at each site and put
+\[
+ |\psi_\varepsilon\rangle
+ =\sqrt{1-\varepsilon}\,|0^n\rangle
+   +\sqrt{\varepsilon}\,|1^n\rangle,
+ \qquad \rho_\varepsilon=|\psi_\varepsilon\rangle
+                          \langle\psi_\varepsilon|.
+\]
+Each local entropy is $h(\varepsilon)$, so
+$\TC(\rho_\varepsilon)=n h(\varepsilon)$.
+Write $P=|0^n\rangle\langle0^n|$ and
+$|v\rangle=|0^n\rangle^{\otimes m}$.
+Lemma~\ref{lem:pure} and local preservation imply
+$\Phi(|v\rangle\langle v|)=P$.
+The adjoint effect $E=\Phi^*(P)$ satisfies $0\leq E\leq I$ and
+$\langle v|E|v\rangle=1$.  Positivity of $I-E$ implies $Ev=v$.
+As $E$ is self-adjoint, it is block diagonal with respect to
+$\mathbb Cv\oplus v^\perp$; its remaining block is positive.  Thus
+\[
+ E\geq |v\rangle\langle v|.
+\]
+For $\sigma_\varepsilon=\Phi(\rho_\varepsilon^{\otimes m})$,
+this yields
+\[
+ \Tr(P\sigma_\varepsilon)
+ =\Tr(E\rho_\varepsilon^{\otimes m})
+ \geq |\langle v|\psi_\varepsilon^{\otimes m}\rangle|^2
+ =(1-\varepsilon)^m.
+\]
+Set $\delta_\varepsilon=1-\Tr(P\sigma_\varepsilon)$ and
+$\Delta_\varepsilon=1-(1-\varepsilon)^m$.
+Pinching by $P,I-P$ cannot decrease entropy, since it averages the
+state with its conjugate by the unitary $2P-I$.  For
+$D=\dim\HH$ this gives
+\[
+ S(\sigma_\varepsilon)
+ \leq h(\delta_\varepsilon)
+       +\delta_\varepsilon\log(D-1)
+ \leq h(\Delta_\varepsilon)
+       +\Delta_\varepsilon\log(D-1)
+\]
+for all sufficiently small positive $\varepsilon$.  The last step uses
+$0\leq\delta_\varepsilon\leq\Delta_\varepsilon$ and monotonicity of
+$h(u)+u\log(D-1)$ on $0\le u\le1-1/D$; eventually
+$\Delta_\varepsilon$ belongs to this interval.  Since
+$\Delta_\varepsilon=m\varepsilon+O(\varepsilon^2)$ and
+$h(\varepsilon)\sim\varepsilon\log(1/\varepsilon)$,
+\[
+ \liminf_{\varepsilon\downarrow0}
+ \frac{\TC(\sigma_\varepsilon)}{\TC(\rho_\varepsilon)}
+ \geq 1-\frac mn.
+\]
+This applies to every admissible channel and proves the lower bound.
+
+\emph{The one-copy endpoint.}
+Every pure product input has pure one-site marginals; preservation and
+Lemma~\ref{lem:pure} force $\Phi$ to fix it.  Rank-one projectors span
+the local matrix spaces, and their tensor products span
+$\mathcal B(\HH)$.  A linear one-copy channel fixing all pure product
+projectors must therefore be the identity.  The ratio is exactly one.
+\end{proof}
+
+Both minimax laws are attained by the same channel, but their extremizing
+families differ.  For $2\leq m<n$, the rare classical mixture has
+initial total correlation $(n-1)h(\varepsilon)$, whereas its coherent
+pure counterpart has $n h(\varepsilon)$.  The entropy that any
+$m$-copy channel can create near the common pure product endpoint has
+leading order at most $m\varepsilon\log(1/\varepsilon)$.  These two
+normalizations explain the two different exact denominators.
+
+The pure-input law is unchanged if marginal preservation is required only
+on pure inputs: the lower bound and the one-copy identity argument already
+use only pure inputs, while the upper channel satisfies the stronger
+universal condition.

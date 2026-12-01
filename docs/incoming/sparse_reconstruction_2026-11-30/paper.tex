@@ -1,0 +1,489 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile
+  \pdfmapfile{+lm.map}
+  \pdfmapfile{+symbols.map}
+\fi
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,enumitem,xcolor,fancyhdr,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!35!black,citecolor=blue!35!black,
+urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Sparse observations on noisy trees},pdfauthor={ChatGPT},
+pdfsubject={Sharp observation budgets, nonlinear capacity, and critical random environments}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sparse observations on noisy trees}
+\fancyhead[R]{\small Research draft}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\unif}{\boldsymbol u}
+\newcommand{\Info}{\mathcal I}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{D}}
+
+\title{\textbf{Sparse observations on noisy trees}\\[4pt]
+\large Sharp budgets, exact capacity selection, and an\\
+iterated-logarithm phase boundary}
+\author{ChatGPT\\
+\small Research draft}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive a sharp observation-budget law for symmetric four-state
+broadcasting on arbitrary finite trees. If every observed terminal has
+the same product $A$ of squared channel eigenvalues along its ancestral
+path, the maximum normalized quadratic posterior information from $k$
+terminals is within universal constants of
+$\min\{\Info_{\rm full},kA\}$. A deterministic quantile rounding of a
+nonlinear-capacity flow proves the lower bound. We also show that greedy
+addition of the terminal giving the largest capacity gain is exactly
+capacity-optimal at every budget. For unequal terminal attenuations this
+still yields a universal approximation to optimal posterior information.
+As an application, we give an explicit common-generation random
+environment with a sharp reconstruction boundary at $c=3/2$, and at
+the next equality at $b=1$, although every model has zero exponential
+growth of its realized squared signal and exponentially growing expected
+squared signal. The capacity results proved here are unconditional.
+Their probabilistic consequences use the specified posterior inequality
+in the OpenAI repository, accepted as requested, through an existing
+weighted-capacity theorem. Full proofs, exact finite checks, and a
+bounded novelty audit accompany this research draft.
+\end{abstract}
+
+\section{Results and their status}
+
+Suppose a uniformly random one-of-four symbol is transmitted down a
+tree through independent noisy channels. Observing every distant
+descendant can be expensive. The question considered here is quantitative:
+\emph{how much of the root information can be retained by choosing only
+$k$ descendants in advance?}
+
+The main result answers this for all tree shapes when the endpoints have
+equal cumulative attenuation. It covers a homogeneous channel at a fixed
+depth, but also unequal depths and heterogeneous edges. The result has
+three components:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item The complete budget curve is
+\[
+10^{-6}\min\{\Info_{\rm full},kA\}
+\le \Info_k^*\le \min\{\Info_{\rm full},kA\}.
+\]
+The constant is explicit and deliberately unoptimized. Its independence
+from depth, degrees, channels, and endpoint count is the main point.
+\item One capacity-greedy ordering gives optimal capacities for every
+budget. It consequently achieves the same information guarantee, and a
+universal approximation to optimal information even without equal
+endpoint attenuation. Exactness refers to capacity, not Bayesian
+information; an explicit counterexample distinguishes them.
+\item A random environment shared within each generation has a fully
+resolved iterated-logarithm phase diagram. Its reconstruction phase also
+admits an optimal sparse observation budget, with an explicit random
+subexponential saving over the full boundary.
+\end{enumerate}
+
+The probabilistic starting point is family 229 of
+\texttt{openai/math}, especially the preserved posterior class and
+moment-saving inequality in the four-state threshold manuscript
+\cite[Proposition 3.2]{OAIThreshold}. The related capacity manuscript
+\cite{OAICapacity} motivates the argument. Long already extended
+homogeneous capacity to heterogeneous uniformly contracting channels
+\cite{Long2026}; Kang established the weighted comparison used below
+\cite{Kang2026}. Those extensions are prior work and are not claimed
+here. The classical probability input is the
+Erd\H{o}s--Feller--Kolmogorov--Petrowsky integral test
+\cite{SMT2019}. Greedy concave allocation is also classical
+\cite{FedergruenGroenevelt1986}; we prove its required tree specialization.
+
+\paragraph{Novelty and verification status.}
+The contribution proposed here is the finite observation-budget theorem,
+its capacity-based sensor ordering, and the explicit critical environmental
+application. Targeted searches and inspection of the closest predecessors
+did not locate these combined statements. This is evidence for a research
+candidate, not a proof of priority or a certification of breakthrough
+status. The arguments are human-readable mathematical proofs conditional
+on the identified repository input. They have not been formalized in Lean.
+Finite exact-arithmetic and exhaustive numerical checks verify the
+implementation and examples, not the infinite or imported theorems.
+
+\section{Model, information, and the dependency boundary}
+\label{sec:model}
+
+Let $T$ be a finite rooted tree with root $\rho$ and nonempty terminal
+set $B$. We prune vertices not ancestral to $B$, so $B$ is its leaf set.
+The one-vertex tree is trivial and may be treated separately. An edge
+$e=(u,v)$ carries the symmetric four-state channel
+\begin{equation}\label{eq:channel}
+ P_e(j\mid i)=\lambda_e\mathbf1_{\{i=j\}}+\frac{1-\lambda_e}{4},
+ \qquad 0<\lambda_e\le1.
+\end{equation}
+The root $\sigma_\rho$ is uniform on $[4]$. Transmissions on distinct
+edges use independent randomness conditional on the parent states.
+The tree and its parameters are known.
+
+Put
+\[
+ R_\rho=1,\qquad R_v=\prod_{e\in[\rho,v]}\lambda_e^2,
+ \qquad \unif=(1/4,1/4,1/4,1/4).
+\]
+For a terminal subset $S$ chosen before seeing any states, define
+\begin{equation}\label{eq:information}
+ \Info(S)=\frac43\E\left\|
+ \Prob(\sigma_\rho\in\cdot\mid\sigma_S)-\unif\right\|_2^2,
+ \qquad m(S)=3\Info(S).
+\end{equation}
+Then $0\le\Info(S)\le1$, with values zero for no information and one
+for exact recovery. One terminal $v$ alone has $\Info(\{v\})=R_v$:
+composition multiplies the channel parameters, and the posterior
+deviation is scaled by their product.
+
+The budget optimum is
+\[
+ \Info_k^*=\max_{S\subseteq B,\ |S|\le k}\Info(S),
+ \qquad \Info_{\rm full}=\Info(B).
+\]
+All subsets in this paper are \emph{nonadaptive}: later endpoint choices
+do not depend on colors seen at earlier choices.
+
+\subsection{Why this information measure is operational}
+
+For a posterior vector $p$, let $Q(p)=4\|p-\unif\|_2^2$.
+Relative entropy, with natural logarithms, satisfies
+\[
+ Q(p)/8\le \KL(p\|\unif)\le Q(p).
+\]
+The upper bound follows from $\log t\le t-1$. For the lower bound,
+the function $\sum_i p_i\log(4p_i)$ has Hessian
+$\operatorname{diag}(1/p_i)\succeq I$ in the interior; integrate this
+strong-convexity bound from $\unif$ and extend to the boundary by
+continuity. Thus Shannon mutual information $J(S)$ satisfies
+\begin{equation}\label{eq:mutual-information}
+ \frac38\Info(S)\le J(S)\le3\Info(S).
+\end{equation}
+There is also
+$m(S)/8\le\E\TV(p,\unif)\le\sqrt{m(S)}/2$.
+Consequently nonvanishing quadratic information is equivalent to
+nonvanishing prediction advantage. A constant-factor preservation of
+\emph{small} prediction advantage is a different assertion and is not
+used here.
+
+\subsection{The precise accepted repository input}
+
+For an experiment about a uniform four-state input, let $\mu$ be its
+posterior law and write $m(\mu)=\E_\mu Q$.
+
+\begin{assumption}[Repository input, accepted in this note]\label{ass:repository}
+There is a class $\mathcal C$ of symmetric posterior laws containing
+the revealing and uninformative experiments, closed under channel
+steps with parameters in $[0,1]$ and under conditionally independent
+products. For $\mu,\nu\in\mathcal C$,
+\begin{equation}\label{eq:moment-saving}
+ m(\mu\star\nu)\le m(\mu)+m(\nu)
+ -\frac{\E_\mu[Q^2]m(\nu)+m(\mu)\E_\nu[Q^2]}{1000}.
+\end{equation}
+\end{assumption}
+
+This is the mathematical assertion of
+\cite[Proposition 3.2]{OAIThreshold}, pinned to the commit recorded in
+\texttt{sources.json}. Every finite subtree experiment here belongs
+to this class, by induction from its terminal observations. In particular,
+\eqref{eq:moment-saving} implies subadditivity of $m$ at every branch,
+and an edge scales it exactly by $\lambda_e^2$.
+
+\subsection{An existing weighted-capacity comparison}
+
+Assign each edge the cost
+\begin{equation}\label{eq:weights}
+ a_e=R_v^{-2}-R_u^{-2}=\frac{1-\lambda_e^4}{R_v^2}\ge0,
+ \qquad e=(u,v).
+\end{equation}
+A probability distribution $\mu$ on $B$ is a unit flow: $\mu(e)$ is
+the total mass of terminals below $e$. Define
+\begin{equation}\label{eq:capacity-definition}
+ E_B=\min_\mu\max_{b\in B}\sum_{e\in[\rho,b]}a_e\mu(e)^2,
+ \qquad C_B=E_B^{-1/2},
+\end{equation}
+with $0^{-1/2}=\infty$. The minimum exists by compactness. Define
+$C_S$ by restricting the allowed support to $S$; set $C_\varnothing=0$.
+
+Kang's weighted-capacity theorem \cite[Theorem 1.1]{Kang2026}, whose
+explicit probabilistic premise is Assumption~\ref{ass:repository}, gives
+the following finite-boundary specialization:
+\begin{equation}\label{eq:finite-comparison}
+ \frac1{20000}\frac{C_S}{\sqrt{1+C_S^2}}
+ \le m(S)\le\min\{3,C_S/\sqrt\kappa\},
+ \qquad \kappa=\frac{2/3000}{(1+9/3000)^3}>\frac1{1600}.
+\end{equation}
+The fraction is one at $C_S=\infty$. To obtain this specialization,
+append an infinite perfect-transmission ray to every selected terminal.
+Beyond the original tree's maximal depth, the observed states are
+exactly copies of $\sigma_S$. Appended edges have zero cost. Thus both
+limiting information and capacity equal their finite versions.
+The theorem permits perfect channels and arbitrary locally finite degrees.
+
+The full source argument, including its boundary-posterior estimates,
+was checked for this use. It derives its comparison from the same
+accepted inequality, rather than adding another unproved probabilistic
+premise. We use it as a cited theorem; its nine-page proof is not
+reproduced.
+
+\section{A deterministic capacity sparsification theorem}
+\label{sec:sparsification}
+
+This section concerns arbitrary nonnegative edge costs and is independent
+of Assumption~\ref{ass:repository}. Keep the capacity definition
+\eqref{eq:capacity-definition}.
+
+\begin{theorem}[Sharp support-budget comparison]\label{thm:capacity-sparse}
+Suppose every root-to-terminal path has total cost $D^2$:
+\[
+ \sum_{e\in[\rho,b]}a_e=D^2\qquad(b\in B).
+\]
+Write $C=C_B$ and $C_k=\max_{|S|\le k}C_S$. For $D>0$ and every
+integer $k\ge1$,
+\begin{equation}\label{eq:capacity-sparse}
+ \left(C^{-1}+D/k\right)^{-1}
+ \le C_k\le\min\{C,k/D\}.
+\end{equation}
+The lower bound has a deterministic construction. In particular,
+$C_k$ lies within a factor of two of $\min\{C,k/D\}$.
+If $D=0$, every nonempty support has infinite capacity.
+\end{theorem}
+
+\begin{proof}
+Take a unit flow $\mu$ attaining $E_B=C^{-2}$. Order the children of
+every vertex and list terminals in depth-first order. Partition $[0,1)$
+into consecutive half-open intervals, one per terminal, with lengths
+$\mu(\{b\})$. Every descendant subtree occupies a single interval,
+whose length is the flow through its incoming edge.
+
+Place the $k$ points $q_j=(j-1/2)/k$, $1\le j\le k$, in these
+intervals. Give a terminal mass $1/k$ for each point in its interval.
+The resulting distribution $\widehat\mu$ is supported on at most $k$
+terminals. Repeated points in one terminal count as one observation.
+Any interval of length $x$ contains at most $kx+1$ such points; hence
+simultaneously on every edge
+\begin{equation}\label{eq:quantile}
+ \widehat\mu(e)\le\mu(e)+1/k.
+\end{equation}
+For every terminal path, the Euclidean triangle inequality gives
+\begin{align*}
+ \left(\sum_{e\in[\rho,b]}a_e\widehat\mu(e)^2\right)^{1/2}
+ &\le\left(\sum_{e\in[\rho,b]}a_e\mu(e)^2\right)^{1/2}
+    +\frac1k\left(\sum_{e\in[\rho,b]}a_e\right)^{1/2}\\
+ &\le C^{-1}+D/k.
+\end{align*}
+This proves the lower bound by the variational definition. Pruning
+unselected paths does not increase the maximum; any remaining positive
+prefix is contained in a path ending at a selected terminal.
+
+The bound $C_k\le C$ follows by inclusion of allowable flows. A
+probability distribution on at most $k$ terminals has an atom at least
+$1/k$. Every edge ancestral to that atom carries at least $1/k$, so its
+path has energy at least $D^2/k^2$. This proves $C_k\le k/D$.
+The harmonic mean in the lower bound is at least half the smaller of
+$C$ and $k/D$. The zero-cost case is immediate.
+\end{proof}
+
+The same quantile argument works when terminal costs differ, with
+$D^2=\max_b\sum_{e\in[\rho,b]}a_e$ in the \emph{lower} bound.
+Equal costs are needed for the stated $k/D$ upper bound.
+
+\section{The complete observation-budget law}
+\label{sec:sensors}
+
+\begin{theorem}[All budgets, uniformly in the tree]\label{thm:sensor-law}
+Under Assumption~\ref{ass:repository}, suppose $R_b=A\in(0,1]$
+for every $b\in B$. For each integer $k\ge1$,
+\begin{equation}\label{eq:sensor-law}
+ \boxed{\quad
+ 10^{-6}\min\{\Info_{\rm full},kA\}
+ \le\Info_k^*\le\min\{\Info_{\rm full},kA\}.
+ \quad}
+\end{equation}
+The constants are universal. Quantile rounding of a capacity-minimizing
+flow attains the lower bound.
+\end{theorem}
+
+\begin{proof}
+Data processing gives $\Info(S)\le\Info(B)$. By subadditivity of
+$m$, channel scaling, and the terminal value $m=3$, induction gives
+\[
+ m(S)\le3\sum_{b\in S}R_b=3|S|A.
+\]
+This proves both upper bounds. For the lower bound, $A=1$ is trivial:
+all ancestral edges are perfect, so any terminal reveals the root.
+Assume $A<1$. The costs telescope to
+\[
+ \sum_{e\in[\rho,b]}a_e=R_b^{-2}-1=A^{-2}-1.
+\]
+Set $D=\sqrt{A^{-2}-1}$ and $C=C_B$. The quantile set $S$ of
+Theorem~\ref{thm:capacity-sparse} obeys
+\begin{equation}\label{eq:budget-lower}
+ m(S)\ge\frac1{20000}
+ \left[1+(C^{-1}+D/k)^2\right]^{-1/2}.
+\end{equation}
+Let $t=\min\{m(B),3kA\}=3\min\{\Info_{\rm full},kA\}$.
+Since $t\le m(B)\le3$ and \eqref{eq:finite-comparison} gives
+$m(B)\le C/\sqrt\kappa$,
+\[
+ C^{-1}<40/t,\qquad D/k\le1/(kA)\le3/t,
+ \qquad 1\le9/t^2.
+\]
+Therefore the square-root denominator in \eqref{eq:budget-lower}
+is less than $\sqrt{1858}/t<44/t$. It follows that
+$m(S)\ge t/880000\ge10^{-6}t$. Divide by three.
+\end{proof}
+
+\begin{corollary}[Sharp depth-dependent sampling cost]\label{cor:sensor-cost}
+On an arbitrary locally finite infinite tree with a common parameter
+$0<\lambda<1$, suppose observing each complete level reconstructs the
+root. There are deterministic subsets $S_n\subseteq L_n$ of size at
+most $\lceil\lambda^{-2n}\rceil$ whose root information has a positive
+uniform lower bound. Conversely, $|S_n|\lambda^{2n}\to0$ forces
+$\Info(S_n)\to0$.
+\end{corollary}
+\begin{proof}
+Full-level information decreases to a positive limit. Apply
+\eqref{eq:sensor-law} with $A=\lambda^{2n}$ and
+$k=\lceil A^{-1}\rceil$. The converse is its exact upper bound.
+\end{proof}
+
+More generally, whenever all level-$n$ terminals have the same product
+$A_n$, the cost is $A_n^{-1}$. For any fixed positive target information
+small enough to be retained uniformly, this order is both necessary
+and sufficient. The chosen sets may depend on $n$; no single nested
+subtree across all depths is asserted.
+
+\input{sections/greedy}
+\input{sections/environment}
+
+\section{Verification, prior work, and limits}
+\label{sec:verification}
+
+\subsection{Reproducible finite checks}
+
+The accompanying standard-library Python program performs three distinct
+checks. It tests the simultaneous subtree-discrepancy and energy inequalities
+using exact rational arithmetic; it compares greedy capacities with
+exhaustive subset optima using floating-point arithmetic; and it computes
+posterior information on small trees exactly by summing every observed
+color assignment. The fixed seed is $20261130$.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Check & Completed cases\\
+\midrule
+Random trees for exhaustive capacity comparison & 160\\
+Greedy prefixes compared with exhaustive optima & 780\\
+Exact quantile and energy inequalities & 1920\\
+Exact posterior subset evaluations in standard examples & 88\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every check passed. The maximum reported discrepancy in the greedy
+capacity comparison was zero at the implemented precision. These
+computations are supporting evidence; the proofs above establish the
+theorems. Neither the imported posterior inequality nor any asymptotic
+phase transition was computationally reverified.
+
+For example, on the binary tree of depth two with every
+$\lambda=1/2$, one terminal has $A=1/16$. Exact enumeration gives:
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Budget $k$ & $\Info_k^*$ (rounded) & $\min(\Info_{\rm full},kA)$\\
+\midrule
+1 & 0.06250000 & 0.06250000\\
+2 & 0.11973684 & 0.12500000\\
+3 & 0.15527263 & 0.18750000\\
+4 & 0.18887975 & 0.18887975\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table illustrates the scale and normalization. It is not an estimate
+of an optimal universal constant.
+
+\subsection{What the novelty search establishes}
+
+The closest capacity results are the OpenAI fixed-channel theorem,
+Long's heterogeneous extension, and Kang's weighted theorem. Their
+statements and relevant proof sections were inspected. Long already
+records the spherical series criterion, so that criterion itself is
+not a new result of this note. Sparse reconstruction is an established
+subject: Galicza and Pete study it through an $L^2$ information measure
+for spin systems \cite{GaliczaPete2025}. Our result addresses a specific
+root variable, arbitrary tree shapes, and the full cardinality-budget
+curve for the four-state model.
+
+Searches for nonlinear tree capacity, terminal or sensor selection,
+sparse boundary reconstruction, and iterated-logarithm random environments
+did not identify a prior statement matching the main finite-budget law
+or the explicit environmental family proved here. The classical
+allocation principle and the upper/lower-class constants are explicitly
+credited. Further specialist literature review is needed before asserting
+priority. No named prominent open conjecture is claimed resolved by this
+note.
+
+\subsection{Scope that matters mathematically}
+
+The root has four equiprobable states and the edge channels are symmetric
+and ferromagnetic. Sensor choices have unit cardinality cost and are
+made without seeing the spins. Equal terminal attenuation is necessary
+for the simple formula in Theorem~\ref{thm:sensor-law}; the capacity
+selection guarantee has broader scope. Environments in the phase theorem
+are shared by a generation and known to the observer. They are not
+independent noises attached separately to every edge. Complexity statements
+count real-arithmetic operations and comparisons. An exact polynomial
+bit-complexity algorithm, adaptive-query theorem, and asymptotically sharp
+universal information constant remain separate questions.
+
+\appendix
+\section{Other nonlinear powers}
+
+The deterministic argument extends beyond quadratic path energy. For
+$s>0$, replace the energy by
+\[
+ E^{(s)}(\mu)=\max_b\sum_{e\in[\rho,b]}a_e\mu(e)^s,
+ \qquad C^{(s)}=(\min_\mu E^{(s)}(\mu))^{-1/s}.
+\]
+This corresponds to standard nonlinear-capacity index $p=s+1$.
+For $s\ge1$, if every terminal path has total weight $D^s$ with $D>0$,
+Minkowski and the same quantile rounding give
+\[
+ \bigl((C^{(s)})^{-1}+D/k\bigr)^{-1}
+ \le C_k^{(s)}\le\min\{C^{(s)},k/D\}.
+\]
+The case $D=0$ is trivial, as in Theorem~\ref{thm:capacity-sparse}.
+For every $s>0$, the branch transformation is
+\[
+ T_{a,s}(x)=x(1+ax^s)^{-1/s},
+ \quad T'_{a,s}(x)=(1+ax^s)^{-1-1/s},
+ \quad T''_{a,s}(x)=-(s+1)ax^{s-1}(1+ax^s)^{-2-1/s}\le0.
+\]
+It is increasing and concave, with its continuous value at zero.
+The proof of exact greedy selection therefore applies for all $s>0$.
+These deterministic extensions do not assert any further broadcasting
+model has a matching information--capacity theorem.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

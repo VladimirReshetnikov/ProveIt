@@ -1,0 +1,70 @@
+\section{Definitions and standard entropy inputs}\label{sec:framework}
+
+Let $V=\{1,\ldots,n\}$. For $A\subseteq V$, the reduced state $\rho_A$ is
+obtained by tracing out the sites outside $A$. We put $S(\rho_\varnothing)=0$.
+All logarithms are natural, and $0\log0=0$. The choice of logarithm base cancels
+from every contraction ratio.
+
+For a density matrix $\sigma$, set
+\[
+ S(\sigma)=-\Tr(\sigma\log\sigma),\qquad
+ h(u)=-u\log u-(1-u)\log(1-u).
+\]
+The proof uses the following standard finite-dimensional entropy facts:
+\begin{align}
+ S(\rho_A)+S(\rho_B)&\ge S(\rho_{A\cup B})+S(\rho_{A\cap B}),
+ &&\text{strong subadditivity},\label{eq:SSA}\\
+ S\Bigl(\sum_a p_a\sigma_a\Bigr)&\ge\sum_a p_a S(\sigma_a),
+ &&\text{concavity},\label{eq:concavity}\\
+ S\bigl((1-u)\sigma+u\tau\bigr)&\le
+ h(u)+(1-u)S(\sigma)+uS(\tau),
+ &&\text{mixture bound},\label{eq:mixture}\\
+ S\Bigl(\bigotimes_a\sigma_a\Bigr)&=\sum_aS(\sigma_a),\qquad
+ 0\le S(\sigma)\le\log\dim\HH.
+ \label{eq:productentropy}
+\end{align}
+Strong subadditivity is the theorem of Lieb and Ruskai~\cite{LiebRuskai}.
+These entropy inequalities, including their finite-dimensional relative-entropy
+formulations, are reviewed in~\cite{Ruskai}. We state them explicitly rather
+than treating a quantum entropy package as a hidden assumption.
+
+The product of the one-site marginals is denoted by
+$\pi_\rho=\bigotimes_i\rho_i$. Direct expansion of the logarithm of a tensor
+product gives
+\begin{equation}
+ \TC(\rho)=D(\rho\Vert\pi_\rho),\qquad
+ D(\sigma\Vert\tau)=\Tr\bigl(\sigma(\log\sigma-\log\tau)\bigr).
+ \label{eq:relative}
+\end{equation}
+The support of $\rho$ lies in the tensor product of its marginal supports, so
+the relative entropy in~\eqref{eq:relative} is finite. Its nonnegativity and
+equality condition give $\TC(\rho)=0$ exactly for product states.
+
+For later use, define the set function
+\begin{equation}
+ f_\rho(A)=\sum_{i\in A}S(\rho_i)-S(\rho_A).
+ \label{eq:f-rho}
+\end{equation}
+It satisfies $f_\rho(\varnothing)=f_\rho(\{i\})=0$ and is
+\emph{supermodular}:
+\begin{equation}
+ f_\rho(A)+f_\rho(B)\le
+ f_\rho(A\cup B)+f_\rho(A\cap B).
+ \label{eq:supermod}
+\end{equation}
+Indeed the sum of one-site entropies is modular, and~\eqref{eq:SSA} supplies
+the remaining inequality. This is the only structural property needed for
+the optimal routing construction.
+
+\begin{lemma}[Pure marginals determine the joint state]\label{lem:pure}
+If every one-site marginal of a positive trace-one matrix $\sigma$ is the
+rank-one projector $\ket{a_i}\bra{a_i}$, then
+$\sigma=\bigotimes_i\ket{a_i}\bra{a_i}$.
+\end{lemma}
+\begin{proof}
+Let $P_i$ be the projector onto $\ket{a_i}$ at site $i$, tensored with identities
+elsewhere. The marginal hypothesis gives $\Tr((I-P_i)\sigma)=0$.
+Positivity implies $(I-P_i)\sigma^{1/2}=0$, so the support of $\sigma$ lies
+in every $\operatorname{ran}P_i$. Their intersection is the one-dimensional
+span of $\bigotimes_i\ket{a_i}$. Trace one then determines $\sigma$.
+\end{proof}

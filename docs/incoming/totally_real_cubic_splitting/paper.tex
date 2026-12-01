@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!55!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Gm}{\mathbb G_m}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\ERH}{\mathrm{ERH}}
+\title{Undecidable Totally Real Cubic Splitting\\[3pt]\large Smooth sparse quadratic complete intersections with everywhere integral local splitting}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the claimed negative solution of Hilbert's tenth problem over $\Q$ in the OpenAI mathematics release. We construct a uniform family of finite flat degree-three covers of explicit open subsets of affine space. Each cover is smooth and geometrically integral, has geometric generic Galois group $S_3$, and has three distinct real points in every real fiber. Every rational fiber is either irreducible or completely split; deciding whether any completely split rational fiber exists is impossible. At every prime the cover admits a completely split specialization with integral coordinates, including the coordinates of a sparse quadratic presentation. Moreover, all instances have explicit points of degrees two and three over two fixed totally real number fields, hence have index one; in each dimension all instances have the same birational type. The complete intersections can be presented using only coefficients $0,\pm1$, at most three monomials and three variables per equation, and at most three equations involving any coordinate. The AxiomMath totally real extended Riemann hypothesis implies the critical-line zero-free assertion for the splitting fields of every rational specialization, without resolving the decision problem. The reduction is explicit; its novelty relative to all contemporary work is not certified.
+\end{abstract}
+\tableofcontents
+
+\section{Inputs and scope}
+The sole new arithmetic input needed for the undecidability assertion is the following theorem, assumed correct as stipulated in the research problem.
+\begin{quote}
+\textbf{Input H.} There is no algorithm which, given $F\in\Z[X_1,\ldots,X_n]$ with $n$ part of the input, decides whether $F$ has a zero in $\Q^n$.
+\end{quote}
+This is the statement of OpenAI's family 004, \emph{Hilbert's tenth problem over the rational numbers}, revised 6 October 2026 \cite{h10,openai}. In particular, we use neither an existential definition of $\Z$ in $\Q$ nor a fixed-variable bound, neither of which is entailed merely by the statement of Input H. We do not claim to reprove Input H. All the geometric and elementary arithmetic deductions below are independent of the method by which it was obtained.
+
+For an additional conclusion we use the following claimed result from AxiomMath's Lean development \cite{axiommath}.
+\begin{quote}
+\textbf{Input E.} For every totally real number field $K$, $(s-1)\zeta_K(s)$ has no zeros in $\Re(s)>1/2$. The same zero-free half-plane holds for the pole-removed norm-composed Dirichlet twists, in the sense of the repository's theorem \texttt{totallyReal\_normTwist}.
+\end{quote}
+The repository explicitly imports three published theorems as axioms. We accept its conclusion here rather than treating it as independently verified. Input E is not necessary for the undecidability proof; it supplies an analytic restriction on all specialized splitting fields. Anthropic's formal-math catalogue \cite{anthropic} was also consulted; none of its headline results is required for this particular construction.
+
+\section{Main theorem and the construction}
+For an arbitrary input $F\in\Z[X_1,\ldots,X_n]$, put
+\begin{align}
+ P&=4\big(F(X)^2+Z_1^2+Z_2^2\big), & v&=tP, & d&=1+v^2, & y&=\frac{v}{1+v^2}.
+ \label{eq:defs}
+\end{align}
+The extra squares ensure that $P$ is a nonzero polynomial, even if $F$ is identically zero. Let
+\begin{align*}
+ B_F&=\Spec\Q[X_1,\ldots,X_n,Z_1,Z_2,t,t^{-1},d^{-1}],\\
+ X_F&=\Spec\big(\mathcal O(B_F)[u]/(u^3-u-y^2)\big),\\
+ \pi_F&:X_F\longrightarrow B_F.
+\end{align*}
+The map is finite flat of degree three, since the defining polynomial is monic. A split fiber will mean a fiber with three distinct rational roots over the indicated field (as opposed to a nonreduced fiber).
+
+\begin{theorem}[Totally real cubic splitting]
+\label{thm:main}
+Assume Input H. No algorithm can decide whether $\pi_F$ has a split fiber over a rational base point, even on the promised class of covers with all of the following properties:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=2pt]
+\item The base is smooth and geometrically integral, and the total space is a smooth geometrically integral affine variety of dimension $n+3$. The generic cubic has Galois group $S_3$ even over the algebraic closure of the constant field.
+\item For every real base point the cubic splits with three distinct real roots. In fact, its discriminant is at least $37/16$.
+\item Every rational fiber is either completely split or irreducible over $\Q$. Its splitting field is totally real and is either $\Q$ or an extension with Galois group $C_3$ or $S_3$.
+\item For each prime $p$ there is a base point with integral $p$-adic coordinates, including both inverse coordinates $t^{-1},d^{-1}$, at which the cubic has three distinct roots in $\Z_p$.
+\item There are explicitly constructible points over each of the two fixed totally real fields
+\[
+ K_2=\Q(\sqrt{15}),\qquad K_3=\Q(\alpha),\quad 4\alpha^3-4\alpha-1=0.
+\]
+These points have degrees exactly two and three over $\Q$. Thus $X_F$ has index one and an explicitly constructible zero-cycle of degree one.
+\item $X_F$ admits an effective presentation as a smooth affine complete intersection of polynomials of degree at most two, each with coefficients in $\{0,\pm1\}$, at most three monomials and at most three distinct variables. Any one coordinate occurs in at most three equations. Property (iv) holds in this presentation as well.
+\end{enumerate}
+In each fixed input dimension the varieties $X_F$ have the same birational type, namely $C\times\A^{n+2}$ for a fixed geometrically integral curve $C$ of genus four, which has a rational point on its smooth projective completion.
+If Input E is also assumed, every specialized splitting field in (iii) satisfies its Dedekind-zeta and norm-twist zero-free assertions.
+\end{theorem}
+
+The decisive arithmetic equivalence is particularly simple:
+\begin{equation}
+ \boxed{\quad F(\Q^n)\ni 0\quad\Longleftrightarrow\quad X_F(\Q)\ne\varnothing
+ \quad\Longleftrightarrow\quad \exists b\in B_F(\Q):\pi_F^{-1}(b)\text{ splits}.\quad}
+ \label{eq:equiv}
+\end{equation}
+We prove all the promises, including the geometric properties needed to rule out singular or disconnected encodings.
+
+\section{The rational-point filter}
+\begin{lemma}[Fermat's square-area theorem]
+\label{lem:fermat}
+If $a,b\in\Q$ satisfy $b^2=a^3-a$, then $b=0$ and $a\in\{-1,0,1\}$.
+\end{lemma}
+\begin{proof}
+If $b\ne0$, the absolute values of $(a^2-1)/b$, $2a/b$ and $(a^2+1)/b$ give the sides of a nondegenerate rational right triangle of area one. Clearing denominators yields an integer right triangle of positive square area. For completeness, here is Fermat's standard descent.
+
+Choose such an integer triangle of minimal hypotenuse and divide by the common divisor of its legs. The resulting primitive triangle still has integer square area: its integer area is a rational square and hence an integer square. Its legs are $m^2-n^2$ and $2mn$, with $m>n>0$ coprime and of opposite parity, and its hypotenuse is $m^2+n^2$. The area is $mn(m+n)(m-n)$. These four positive factors are pairwise coprime, since $m,n$ are coprime and of opposite parity. As their product is a square, write
+\[
+ m=r^2,\quad n=s^2,\quad m+n=c^2,\quad m-n=e^2.
+\]
+The integers $c,e$ are odd, so $2n=c^2-e^2$ is divisible by eight, and $s$ is even. The positive integers $(c+e)/2,(c-e)/2,r$ are the sides of a new right triangle: the sum of the squares of its legs is $(c^2+e^2)/2=m=r^2$. Its area is $(c^2-e^2)/8=n/4=(s/2)^2$. Its hypotenuse $r$ is smaller than $m^2+n^2$, a contradiction. Finally $b=0$ gives exactly the listed roots.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:equiv} and the rational fiber dichotomy]
+At a rational base point $t\ne0$ and $d=1+v^2>0$. If a rational root $u$ exists, apply Lemma~\ref{lem:fermat} with $(a,b)=(u,y)$: it forces $y=0$, hence $v=tP=0$ and $P=0$. As $P$ is a sum of real squares multiplied by four, this means
+\[
+ F(X)=0,\qquad Z_1=Z_2=0.
+\]
+Conversely any rational root of $F$ gives a rational base point by taking $Z_1=Z_2=0$ and $t=1$. The fiber polynomial becomes $u^3-u=u(u-1)(u+1)$, which has three distinct rational roots. A cubic over a field is reducible if and only if it has a root in that field, so there are no partially split rational fibers. This proves \eqref{eq:equiv}. More precisely, on rational points the construction gives the disjoint union of three copies of $\{F=0\}(\Q)\times\Q^*$, with $Z_1=Z_2=0$ and $u=-1,0,1$. No assertion of finite rational point sets is made.
+\end{proof}
+
+\section{Smoothness, geometric integrality, and monodromy}
+\begin{lemma}
+Over any algebraically closed field $k$ of characteristic zero the curve
+\[
+ C:\quad u^3-u=\left(\frac{v}{1+v^2}\right)^2,\qquad 1+v^2\ne0
+\]
+is smooth and geometrically integral, and the cubic over $k(v)$ has Galois group $S_3$.
+\end{lemma}
+\begin{proof}
+First, $U^3-U-Y^2$ is irreducible over $k(Y)$. A root $r(Y)\in k(Y)$ would have a pole at infinity, since $r^3-r=Y^2$; if its pole order is $m>0$, that of $r^3-r$ is $3m$, which cannot equal two. The rational function $Y=v/(1+v^2)$ defines a degree-two extension $k(v)/k(Y)$: the equation $Yv^2-v+Y=0$ has discriminant $1-4Y^2$ with simple zeros, hence nonsquare in $k(Y)$. A degree-three root cannot lie in a degree-two field extension by the tower law. Thus the cubic remains irreducible over $k(v)$. Its monic coordinate algebra embeds into the resulting cubic field, so it is a domain.
+
+Write $g(v)=v/(1+v^2)$. The two partial derivatives of $u^3-u-g(v)^2$ are $3u^2-1$ and $-2g(v)g'(v)$, where
+\[
+ g'(v)=\frac{1-v^2}{(1+v^2)^2}.
+\]
+If $3u^2=1$, then $g(v)^2=u^3-u=-2u/3$, so $g(v)^4=4/27$. In particular $g(v)\ne0$. If also $g'(v)=0$, then $v=\pm1$ and $g(v)^4=1/16$, impossible. The Jacobian criterion proves smoothness.
+
+The cubic discriminant is $D(v)=4-27g(v)^4$. The four distinct roots of $4-27Y^4$ in $k$ have preimages under $g$ which are simple: none is $0$ or $\pm1/2$, the two critical values. More explicitly, each has two distinct solutions to $Yv^2-v+Y=0$; their denominators $1+v^2$ are nonzero. At any such preimage, $D'(v)=-108g(v)^3g'(v)\ne0$. Thus $D(v)$ is nonsquare in $k(v)$. A separable irreducible cubic with nonsquare discriminant has Galois group $S_3$.
+\end{proof}
+
+\begin{proof}[Geometry of the total space]
+Work over an algebraic closure $k$ of $\Q$. The base is a localization of a polynomial ring, hence smooth and integral. On the total space the partial derivative with respect to $t$ of the defining equation is $-2g(v)g'(v)P$. If $3u^2-1=0$, the argument above implies $g(v)\ne0$, $g'(v)\ne0$, and $v\ne0$, whence $P\ne0$. Thus the derivative with respect to $t$ is nonzero. If $P=0$, the equation is $u^3-u=0$ and its derivative with respect to $u$ is nonzero. The Jacobian criterion proves smoothness everywhere, including the locus encoding $F=0$.
+
+Since $P$ is a nonzero polynomial, multiplication by $P$ is injective on the free rank-three algebra over the base. Upon localizing at $P$, the change of variable $v=tP$ with inverse $t=v/P$ identifies the total space with
+\[
+ \big(\A_k^{n+2}\setminus V(P)\big)\times C_k\big|_{v\ne0}.
+\]
+Both factors are nonempty integral varieties over the algebraically closed field, so their product is integral. The injection into this localized domain proves integrality before localization. The dimension is $n+3$, since the cover is finite flat over a base of that dimension. The same identification gives the claimed birational type over $\Q$. The generic function field of the base is $k(X,Z_1,Z_2,v)$, purely transcendental over $k(v)$; irreducibility and the nonsquare discriminant persist under this extension (e.g., by Gauss's lemma and unique factorization). This proves the geometric generic $S_3$ assertion.
+\end{proof}
+
+\begin{lemma}[Genus of the fixed curve]
+The smooth projective model of $C$ has genus four and a rational point.
+\end{lemma}
+\begin{proof}
+The map $(v,u)\mapsto (u,Y=g(v))$ gives a quadratic extension of the function field of the elliptic curve $E:Y^2=u^3-u$. Indeed $v$ satisfies $Yv^2-v+Y=0$ with discriminant $1-4Y^2$. At each of $Y=1/2$ and $Y=-1/2$ there are three distinct points of $E$ (their cubic discriminants are $37/16$), and $Y$ is a local coordinate there. Hence this function has six simple zeros on $E$. At the point at infinity of $E$, the function $Y$ has pole order three, so $1-4Y^2$ has pole order six. There are no other zeros or poles. In characteristic zero a quadratic extension branches at precisely the points of odd valuation of the radicand, so the double cover has six simple branch points. Riemann--Hurwitz gives $2g(C)-2=2(2\cdot1-2)+6=6$. The affine point $(v,u)=(0,0)$ is rational and smooth, and gives a rational point on the completion.
+\end{proof}
+
+\section{Real and local splitting; points of coprime degrees}
+\subsection{All real fibers split}
+For $v\in\R$, $1+v^2\ge2|v|$, hence $|y|\le1/2$. The cubic discriminant is therefore
+\begin{equation}
+ 4-27y^4\ge4-\frac{27}{16}=\frac{37}{16}>0.
+ \label{eq:disc}
+\end{equation}
+A real cubic has three distinct real roots exactly when its discriminant is positive. In particular every real base point has three real preimages; a real base point exists, for instance $X=0$, $Z_1=1$, $Z_2=0$, $t=1$. Over rational points the cubic is either split or irreducible as proved above. All its roots are real, and its splitting field, being normal and generated by the roots, is totally real. In the irreducible case its group is $C_3$ or $S_3$ by the cubic Galois-group classification. No assumption is made that every irreducible specialization has full $S_3$ group.
+
+\subsection{Integral complete splitting at every finite prime}
+Put $X=0$ and $t=1$ in all cases, and write $c=F(0)\in\Z$. For an odd prime $p$, choose integers $z_1,z_2$ with
+\[
+ z_1^2+z_2^2\equiv-c^2\pmod p.
+\]
+Such residues always exist: in $\mathbb F_p$ the set of squares has $(p+1)/2$ elements, and its translate by $-c^2$ after negation also has $(p+1)/2$ elements; the sets intersect. The choices are effective by a finite search. Then $P$ is divisible by $p$, $d=1+P^2$ is a $p$-adic unit, and $y=P/d$ lies in $p\Z_p$. The polynomial $h(U)=U^3-U-y^2$ reduces to $U^3-U$, with three distinct simple roots $0,1,-1$ modulo $p$. Hensel's lemma lifts each to a different root in $\Z_p$.
+
+At $p=2$, choose $z_1=1,z_2=0$. Now $P=4(c^2+1)$ is divisible by four, $d$ is odd, and $v_2(y)\ge2$. For $a\in\{0,1,-1\}$,
+\[
+ v_2(h(a))=2v_2(y)\ge4,\qquad
+ v_2(h'(0))=0,\qquad v_2(h'(\pm1))=1.
+\]
+The strong form of Hensel's lemma ($v_2(h(a))>2v_2(h'(a))$) gives a root $r_a$ with $v_2(r_a-a)\ge v_2(h(a))-v_2(h'(a))$. In particular the three roots are respectively $0,1,-1$ modulo eight, hence distinct. All inverse coordinates $t^{-1},d^{-1}$ are integral in every case.
+
+This proves more than local solubility: it gives simultaneous splitting into three distinct local roots over one base point for each prime. The base points may vary with the prime. For each positive integer $M$ the quadratic system below has an integral solution modulo $M$ by reducing these local solutions and applying the Chinese remainder theorem. These congruence solutions do not assert the existence of an integral or rational global solution. The local points together with a real point also give an adelic point, integral with respect to the displayed model at every finite prime.
+
+\subsection{Two fixed totally real fields and index one}
+Let $P_0=4(F(0)^2+1)>0$, and choose $X=0,Z_1=1,Z_2=0$ so that $P=P_0$. Over $K_2=\Q(\sqrt{15})$ take
+\[
+ v=\frac{\sqrt{15}}5,\quad t=v/P_0,\quad
+ y=\frac{\sqrt{15}}8,\quad u=-\frac14.
+\]
+Then $1+v^2=8/5$, and $u^3-u=15/64=y^2$. Since $t$ generates $K_2$, the point has degree exactly two. Over $K_3$ take $v=1,t=1/P_0,y=1/2,u=\alpha$, where $4\alpha^3-4\alpha-1=0$. The polynomial $4U^3-4U-1$ is irreducible over $\Q$: the rational root test restricts roots to $\pm1,\pm1/2,\pm1/4$, and none works. Its three roots are real by \eqref{eq:disc}. This point has degree exactly three, since $u$ generates $K_3$. Both fields are fixed, independent of $F$ or its dimension.
+
+Write $[P_2]$ and $[P_3]$ for the resulting closed points, of degrees two and three. Their formal difference $[P_3]-[P_2]$ is a zero-cycle of degree one. Thus the index, the gcd of degrees of all closed points, equals one. We do not claim an \emph{effective} (nonnegative) zero-cycle of degree one, which would itself be a rational point.
+
+\section{Sparse quadratic compilation}
+\begin{lemma}\label{lem:compile}
+The cover has the sparse complete-intersection presentation of Theorem~\ref{thm:main}(vi), with an algorithm to produce it from $F$.
+\end{lemma}
+\begin{proof}
+Evaluate $F$ and the polynomials in \eqref{eq:defs} using an arithmetic circuit with constants zero and one, additions, subtractions and multiplications. Every integer coefficient can be generated by binary doubling, addition of one and sign change; every power by repeated squaring. Introduce a fresh coordinate for each gate. The permitted equations are
+\begin{align*}
+ q=0,&\quad q-1=0,\quad q-a=0,\\
+ q-a-b=0,&\quad q-a+b=0,\quad q-ab=0.
+\end{align*}
+To implement $t\ne0$ and $d\ne0$, introduce inverse coordinates $a_t,a_d$ with $a_t t-1=0$, $a_d d-1=0$. Compute $y=v a_d$. Compute two gates $w=u^2$ and $h=uw$, then impose the single equation
+\[
+ y^2-h+u=0.
+\]
+Eliminating the gate coordinates in their topological order gives exactly the original localization and cubic equation. This is an isomorphism of affine schemes, not merely an equivalence on rational points. In particular there are no extra components at zero denominators.
+
+For bounded fan-out replace repeated uses of a coordinate by a chain of copies $a_1=a$, $a_2=a_1$, and so on, using each copy at most once outside the chain. In particular the two operands of an addition may be given distinct names even if their values agree; this avoids coefficients of magnitude two. The compiler supplied with this note uses an extra trailing copy, which is harmless. In the final equation the three consuming coordinates are distinct. Each coordinate occurs in at most its own defining equation, its consuming equation, and the next copy equation. Every equation has at most three variables and three monomials, and all nonzero coefficients are $\pm1$.
+
+Start with $n+4$ independent coordinates $(X,Z_1,Z_2,t,u)$. Each added coordinate introduces one relation, and the final cubic encoded by the last quadratic is one additional relation. Thus the number of equations is the ambient dimension minus $n+3$. The resulting scheme is a smooth geometrically integral affine variety of that dimension. It is indeed a complete intersection: the ordered graph equations and inverse equations successively give polynomial extensions with a graph coordinate eliminated or a localization, hence are regular equations on the successive integral rings. The final monic cubic in $u$ is a nonzero nonunit in that domain. Equivalently the full list is a regular sequence after ordering the fresh variables as above. The inverse equations localize at nonzero polynomials and never introduce extra components.
+
+All gates are polynomial operations with integer coefficients or inversions of $t$ and $d$. At the local base points in Section 5, both are $p$-adic units, so the entire compiled presentation has integral $p$-adic lifts. The number-field points similarly lift uniquely to the full presentation over their fields of definition.
+\end{proof}
+
+\section{Decidability and consequences}
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Given the finite integer polynomial $F$, formulas \eqref{eq:defs} and Lemma~\ref{lem:compile} are terminating algorithms. All the advertised promises have been proved for every $F$, including constants and the zero polynomial. A decision algorithm for the promised split-fiber problem would, by \eqref{eq:equiv}, decide Input H, a contradiction. The same argument applies to rational-point existence for the compiled systems. For the final analytic assertion, every rational splitting field was shown to be totally real. Input E applies separately to each such field, with no claim of a uniform conductor or discriminant bound over specializations. This completes the proof.
+\end{proof}
+
+\begin{corollary}[Undecidable affine Hasse principle under strong promises]
+Assuming Input H, no algorithm decides whether a smooth geometrically integral affine complete intersection satisfies the Hasse principle, even given the promises in Theorem~\ref{thm:main}, including integral points at every finite prime and explicit closed points of degrees two and three.
+\end{corollary}
+\begin{proof}
+The Hasse principle for an individual variety is the implication from local solubility at all completions to existence of a rational point. For our class the antecedent always holds. A decision procedure for the implication would therefore decide whether $X_F(\Q)$ is nonempty, contradicting \eqref{eq:equiv}. In particular finite congruence obstructions cannot decide solvability on this promised class.
+\end{proof}
+
+\begin{corollary}[No computable height bound]
+Assuming Input H, no total computable function of the length of a compiled presentation bounds the height of a smallest rational point in every soluble instance. The same holds for the height of the smallest split rational base point in the cover presentation.
+\end{corollary}
+\begin{proof}
+For a rational number in lowest terms define its height to be the maximum of the absolute numerator and the positive denominator; for a tuple take the maximum of its coordinate heights. If the claimed computable bound existed, evaluate it on the input length, enumerate the finitely many rational tuples up to that height, and test the defining equations exactly. For base points, also test $t,d\ne0$ and whether the specialized cubic splits (or just $P=0$ in this family). On soluble inputs the search would succeed and on insoluble inputs it would terminate without success. This would decide Input H. No growth rate, e.g. Busy Beaver completeness, is asserted.
+\end{proof}
+
+\begin{corollary}[Failure of local approximation]
+Every $X_F$ with rational points fails weak approximation: its rational points are confined to the proper Zariski-closed locus $P=0$, while at the real place there exist points with $P>0$.
+\end{corollary}
+\begin{proof}
+The filter lemma confines every rational point to $P=0$. The real specialization at $X=0,Z_1=1,Z_2=0,t=1$ has $P=P_0>0$ and has three real lifts. The set $P>0$ is a nonempty real open set disjoint from the rational points, even from their real closure. The assertion also holds vacuously for rational density when the rational point set is empty.
+\end{proof}
+
+\section{Comparison, limitations, and research directions}
+\paragraph{What the deduction adds.} Classical work of Poonen \cite{poonen} gives a transfer from arbitrary rational-point existence to smooth projective geometrically integral varieties. A recent note of Kriebel \cite{kriebel} explicitly combines that transfer with the 2026 rational Hilbert-tenth claims. The present construction has a different target: a particular affine degree-three cover with total real splitting, a rational split/irreducible dichotomy, integral complete local splitting, fixed low-degree point fields, fixed birational type in each dimension, and bounded-incidence quadratic equations. The theorem is not an alternative proof of Poonen's projective statement; the projective completion of this family has rational points regardless of $F$.
+
+The proof explains why neither smoothness, small equation degree, a uniformly positive real discriminant, local splitting, nor index one guarantees an effective rational decision procedure. It also places all the rational specialized splitting fields inside the scope of Input E. ERH gives information on primes for each such field, but cannot turn the existence of a split \emph{rational specialization} into a uniformly terminating finite search. This is not a claim that ERH is itself undecidable or that splitting of a single explicitly given rational cubic is undecidable (it is decidable).
+
+\paragraph{Novelty and dependency audit.} We searched for rational-point undecidability on smooth affine complete intersections of quadrics, everywhere locally soluble varieties, and rational splitting of cubic families. The closest explicitly located result was the smooth projective transfer just described. The exact combination of promises above was not located in this limited search. This is evidence only, not a comprehensive precedence check or a claim to resolve another established named conjecture. The only undecidability premise is Input H, and the separate analytic refinement uses Input E. No other recent arithmetic claims are required. In particular the proof neither establishes H10 over a fixed number of rational variables nor assumes that a single polynomial equation defines the integers in the rationals. The new argument is a human-readable mathematical proof and has not been formalized in Lean. The accompanying Python code checks finite instances, not the universal claims or the upstream theorems.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[itemsep=2pt]
+\item Can the affine conclusion be made projective while retaining complete local splitting, index one, and a fixed degree or bounded codimension? The present construction cannot be compactified naively for this purpose, because its smooth proper birational model has rational points.
+\item Can a single hypersurface of bounded degree, rather than a system of sparse quadrics, meet the same promises? Sum-of-squares compression would generally destroy smoothness at the desired rational zeros.
+\item Can the number of independent variables be fixed using only the precise arithmetic method behind Input H? A fixed-variable undecidability theorem would imply a fixed-dimensional version of this construction, but this is not a consequence of Input H's statement alone.
+\item Can one additionally control the Brauer--Manin set, e.g. show its nonemptiness on all instances? Index one and adelic solubility by themselves are insufficient, and the open boundary may introduce ramified Brauer classes.
+\item Can the proof, including the elementary descent, the Jacobian and monodromy lemmas, and the compiler isomorphism, be formalized over the exact upstream statements? The Hensel and algebraic geometry dependencies should be isolated as reusable lemmas.
+\end{enumerate}
+
+\section*{Reproducibility}
+The archive includes \texttt{compiler.py}, which accepts a sparse integer polynomial in JSON and outputs a sparse quadratic system, \texttt{check.py}, which uses exact rational and algebraic-number arithmetic and modular lifting, and a sample input/output pair. The test log records syntax checks and 1,122 exact rational, fixed-number-field, or modular assignments. The finite tests are deliberately separated from the mathematical proof. The program does not attempt to decide whether an arbitrary input has a rational zero.
+
+\begin{thebibliography}{9}
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, 6 October 2026, family 004, \href{https://github.com/openai/math/tree/main/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{manuscript directory}.
+\bibitem{openai} OpenAI, \emph{Mathematics manuscript collection}, \href{https://github.com/openai/math/blob/main/CONTENTS.md}{catalogue}. Retrieved 30 November 2026; catalogue blob SHA \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}.
+\bibitem{axiommath} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \href{https://github.com/AxiomMath/erh-totally-real}{Lean repository}, README blob SHA \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}; theorems \texttt{totallyReal\_poleRemovedZeta}, \texttt{totallyReal\_normTwist}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, \href{https://github.com/anthropics/formal-math}{Lean repository}, README blob SHA \texttt{3f0629d9ea71b866bfb52913c78a0309cddea0b1}.
+\bibitem{poonen} B. Poonen, \emph{Existence of rational points on smooth projective varieties}, J. Eur. Math. Soc. 11 (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{DOI: 10.4171/JEMS/159}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, 6 October 2026. \href{https://aleckriebel.com/research/rational-point-undecidability/}{Preprint page}, DOI \href{https://doi.org/10.5281/zenodo.23205305}{10.5281/zenodo.23205305}.
+\end{thebibliography}
+\end{document}

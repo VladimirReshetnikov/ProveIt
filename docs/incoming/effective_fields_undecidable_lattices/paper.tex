@@ -1,0 +1,250 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Int}{\operatorname{Int}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\disc}{\operatorname{disc}}
+\title{\bfseries Effective Fields with Undecidable\protect\\ Intermediate-Field Lattice Realization\protect\\[4pt]\large A fixed totally real base, effective Northcott property, and halting-complete witness bounds}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the finite subgroup-interval results of OpenAI's September 2026 manuscript, we prove that there are fixed recursive algebraic fields $\Q\subset K\subset\Omega\subset\overline{\Q}$, both totally real, with decidable polynomial factorization, effective Northcott property, and finite local degrees at every rational prime, for which the following phenomenon occurs. All finite groups are realized as Galois groups of finite extensions of $K$ inside $\Omega$, even with arbitrary prescribed finite sets of completely split primes. The full intermediate-field lattice of a specified finite extension of $K$ is effectively computable, but recognition of finite lattices realizable by any such extension is undecidable. In fact the maximum, over realizable lattices of size at most $n$, of their least possible extension degrees has Turing degree $\mathbf 0'$. The same degree function holds with or without the splitting restrictions or the restriction to $\Omega$. Bounded-height searches are effective, yet any uniform bound on the height of a primitive witness computes the halting problem. The proof uses a diagonal sequence of totally real symmetric-group extensions with independently chosen ramification. Under the totally real extended Riemann hypothesis result of AxiomMath, all finite number-field witnesses satisfy the indicated zeta zero-free theorem; nevertheless there is no recursive discriminant bound for finding a witness, even with any fixed finite set of rational primes completely split. The new arguments are ordinary mathematical proofs relative to the stated source results, not a machine-checked formalization or an established claim of priority.
+\end{abstract}
+
+\section{Inputs and main theorem}
+A finite lattice is specified by its entire finite order table, including its least and greatest elements. Write $[H,G]$ for the set of \emph{all} subgroups between $H\le G$, ordered by inclusion. For a finite extension $E/k$, write $\Int(E/k)$ for the full lattice of intermediate fields, ordered by inclusion. A superscript $\op$ reverses the order. We work inside one fixed effective algebraic closure of $\Q$ with its usual embedding in $\mathbb C$.
+
+\paragraph{Imported input I: subgroup intervals.}
+OpenAI's manuscript \emph{Finite congruence lattices: characterization and undecidability} \cite{interval}, family 206, asserts that the class of finite lattices $[H,G]$ is undecidable. We also use its quantitative proof of the subgroup-interval corollary (Section 15, Corollary 15.4 in the PDF version). Precisely, the proof gives the following implication, in which the size of the lattice is bounded independently of the size of any Diophantine solution:
+\begin{quote}
+\textbf{Template input (T).} There exists a total computable function $N(\mathcal C)\ge1$ of a positive arithmetic circuit equation $\mathcal C$ (positive integer variables, the constant $1$, addition, multiplication, and equality of two outputs). If $\mathcal C$ has a positive solution, there exists a finite lattice $L_{\mathcal C}$ of size at most $N(\mathcal C)$, representable as a full subgroup interval, such that for every representation $L_{\mathcal C}\cong[H,G]$ there is a positive solution of $\mathcal C$ whose value variables are all at most $|G|$.
+\end{quote}
+This is the exact implication used in the source's proof: the circuit syntax gives the unit count $t_S(\mathcal C)$ for one fixed absolute stock $S$; the template counting theorem gives $N=\Phi(t_S(\mathcal C))$; a subgroup-interval realization with top order $M$ gives a common size reading bounded by $M$. We do not need an algorithm computing the unknown template from an unsolved circuit, nor an explicit numerical value for the stock. The fixed stock can be hardwired, as in the source. We use (T) as a theorem under the stipulated correctness of the repository results. The weaker undecidability result alone suffices for the noncomputability assertions below but not the claimed Turing degree.
+
+\paragraph{Imported input II: totally real ERH.}
+The AxiomMath repository \cite{erh} states, in \texttt{main.lean}, \texttt{totallyReal\_poleRemovedZeta} and \texttt{totallyReal\_normTwist}. In its analytic interpretation, for every totally real number field $k$, the pole-removed Dedekind zeta function and the indicated norm-composed finite Dirichlet twists are nonzero in $\Re s>1/2$. Its README describes three published inputs taken as axioms (averaged Colmez, Brumer--Stark and dyadic units). We assume the stated theorem, including the identification of the pole-removed function, for our analytic corollary. Nothing in the algebraic field construction depends on it. No theorem from the Anthropic repository \cite{anthropic} is needed in the proof; its catalogue was also examined when selecting a direction.
+
+\begin{theorem}[Fixed-field universality and undecidability]\label{main}
+There exist fixed algebraic extensions $\Q\subset K\subset\Omega\subset\overline{\Q}$ with the following properties, independent of inputs (I) and (II).
+\begin{enumerate}
+\item Both fields are totally real, recursive as subsets of the effective algebraic closure, and admit uniform algorithms factoring arbitrary nonzero polynomials over them. Their completions at every place above a rational prime have finite degree over the corresponding $\Q_p$, with computable bounds depending only on $p$. Both fields have the effective Northcott property: given a rational $H\ge1$, one can list all their elements of absolute multiplicative Weil height at most $H$.
+\item $\Omega/\Q$ is Galois and $\Omega/K$ is Galois. There is a computable sequence of finite groups $(G_i)$ containing every finite group up to isomorphism infinitely often, with
+\[\Gal(\Omega/K)\cong\prod_{i\ge1}G_i\]
+as profinite groups. For every finite group $G$ and every finite set $S$ of rational primes there is a finite Galois extension $T/K$ inside $\Omega$ with group $G$ which splits completely at every place of $K$ over $S$.
+\item Given an irreducible polynomial over $K$ defining a finite extension $E/K$, the full intermediate-field lattice can be computed, with degree labels and explicit intermediate-field generators in the algebraic closure.
+\item For every finite lattice $L$, every finite set $S$ of rational primes, and every $d\ge1$, the following are equivalent:
+\begin{enumerate}
+\item $L\cong\Int(E/K)$ for a finite extension $E/K$ of degree $d$ inside $\Omega$, completely split at every place over $S$;
+\item $L\cong\Int(E'/K)$ for some finite extension $E'/K$ of degree $d$;
+\item $L^\op\cong[H,G]$ for finite groups $H\le G$ with $[G:H]=d$.
+\end{enumerate}
+\end{enumerate}
+Assuming (I), the realization problem in item 4 with no bound on $d$ is undecidable, even with $S$ fixed and with the requirement $E\subset\Omega$. It is recursively enumerable, and under (T) its Turing degree is $\mathbf 0'$. In contrast, the problem with $d$ prescribed or bounded is decidable.
+\end{theorem}
+
+We distinguish the computable splitting algorithm for polynomials from the local assertion that an extension splits at a place. The former means actual irreducible factorization, not just the ability to test whether a polynomial has a root. For infinite algebraic $K$ the latter means $E\otimes_K K_v\cong K_v^{[E:K]}$, where $K_v$ is the completion at the indicated place. The theorem says nothing about decidability of the entire first-order theory of $K$.
+
+\section{An effective symmetric extension with local control}
+\begin{lemma}[Fresh ramification and prescribed splitting]\label{symm}
+Given a finite Galois extension $B/\Q$, an integer $d\ge3$, and a finite set $S$ of rational primes, one can effectively find a monic $f\in\Z[X]$ of degree $d$ whose splitting field $P$ satisfies:
+\begin{enumerate}
+\item $P$ is totally real and $\Gal(P/\Q)=S_d$ in its action on the roots;
+\item $P$ and $B$ are linearly disjoint over $\Q$;
+\item $P$ splits completely at every $\ell\in S$.
+\end{enumerate}
+Only a finite list of rational polynomials whose splitting fields generate $B$ is needed as input. The fresh ramified prime $r$ in the construction may be required to exceed any specified integer.
+\end{lemma}
+\begin{proof}
+Choose distinct primes $p,q,r>d$, none in $S$, with $r$ unramified in $B$. Effectively, if $B$ is generated by splitting fields of integer polynomials, remove repeated factors over $\Q$, take primitive integer representatives, and avoid primes dividing their leading coefficients or discriminants. At primes not dividing these integers the splitting fields, and hence their compositum, are unramified. There are infinitely many choices of $r$, so impose any prescribed lower bound. Choose $p,q$ arbitrarily among the remaining primes greater than $d$ and outside $S$.
+
+At $p$ prescribe $f$ modulo $p$ to be monic irreducible of degree $d$; at $q$ prescribe $X$ times a monic irreducible polynomial of degree $d-1$. These exist by finite-field theory and can be found by exhaustive enumeration. Both reductions are squarefree; the latter has a single linear factor because $d-1\ge2$. At $r$ impose the congruence modulo $r^2$
+\begin{equation}\label{ram}
+f(X)\equiv X^2\prod_{a=1}^{d-2}(X-a)+r\pmod{r^2}.
+\end{equation}
+Thus modulo $r$ there is a double root at $0$ and $d-2$ distinct simple nonzero roots. Hensel factorization over $\Z_r$ gives a monic quadratic $h$ reducing to $X^2$, and $d-2$ monic linear factors reducing to the other factors. The product of the constant terms of the linear factors is a unit. Since $v_r(f(0))=1$, we have $v_r(h(0))=1$, and the other nonleading coefficient of $h$ is divisible by $r$. The quadratic is Eisenstein, so the local splitting field is a totally ramified quadratic extension of $\Q_r$. Inertia acts by a transposition on the roots of $f$ and fixes the other $d-2$ roots. This works because $r>d\ge3$ (and in fact the quadratic argument needs no classification of finite simple groups).
+
+For $\ell\in S$ put $g(X)=\prod_{j=1}^d(X-j)$ and
+\[v_\ell=\max_{1\le j\le d}v_\ell(g'(j)),\qquad e_\ell=2v_\ell+1.\]
+Impose $f\equiv g\pmod{\ell^{e_\ell}}$. The derivative at each $j$ has the same $\ell$-adic valuation as $g'(j)$. The strong form of Hensel's lemma applies, since $v_\ell(f(j))\ge e_\ell>2v_\ell(f'(j))$, allowing valuation $+\infty$ if $f(j)=0$. It gives a root $\beta_j\in\Q_\ell$ with
+\[v_\ell(\beta_j-j)\ge e_\ell-v_\ell(f'(j))\ge v_\ell+1.\]
+For $j\ne k$, $v_\ell(j-k)\le v_\ell(g'(j))\le v_\ell$; hence these $d$ roots are distinct. In particular the prescription works even at small primes $\ell<d$; it does not require distinct roots modulo $\ell$.
+
+The Chinese remainder theorem imposes all these coefficient congruences simultaneously modulo
+\[M=pqr^2\prod_{\ell\in S}\ell^{e_\ell}.\]
+All target polynomials are monic of degree $d$, so only the other coefficients need be adjusted. For any positive integer $U$, take $g_U(X)=\prod_{j=1}^d(X-jU)$ and add a polynomial of degree at most $d-1$ with coefficients in $[0,M-1]$ to achieve the congruences. Denote the resulting polynomial by $f_U$. For fixed $y$,
+\[U^{-d}f_U(Uy)\longrightarrow \prod_{j=1}^d(y-j)\quad(U\to\infty).\]
+The right side changes sign across the endpoints $j\pm1/4$ of each of $d$ disjoint intervals. Thus for all sufficiently large $U$, $f_U$ has a root in each corresponding real interval. Test the signs at these rational endpoints and double $U$ until all tests pass. The search terminates and certifies $d$ distinct real roots. Its splitting field $P$ is totally real, because every embedding permutes these real roots.
+
+The irreducible reduction at $p$ implies irreducibility over $\Q$, and the squarefree reduction at $q$ provides a $(d-1)$-cycle in the Galois group by the Frobenius cycle-type theorem. The group is transitive; the stabilizer of the fixed point of that cycle is transitive on all other points, so the group is 2-transitive. By \eqref{ram} the group contains a transposition. Conjugating it by 2-transitivity yields every transposition, so the group is $S_d$.
+
+Finally $P\cap B$ is Galois over $\Q$. Because $r$ is unramified in $B$, the inertia transposition acts trivially on $P\cap B$. The kernel of restriction from $S_d$ to $\Gal(P\cap B/\Q)$ is normal and contains a transposition; its conjugates generate $S_d$. The restriction is therefore trivial and $P\cap B=\Q$. Since both extensions are finite Galois, they are linearly disjoint. Complete splitting at $S$ follows from the local root construction. All searches and calculations were effective.
+\end{proof}
+
+\section{The fixed fields and their effective presentations}
+Enumerate all nonzero integer polynomials $a_1,a_2,\ldots$ effectively (constants allowed), and let $B_i$ be the splitting field of $a_i$ in the fixed algebraic closure. Every finite normal extension of $\Q$ occurs among these $B_i$, by a primitive element and clearing denominators. Separately enumerate pairs $(d_i,G_i\le S_{d_i})$, $d_i\ge3$, with each pair recurring infinitely often. For example, enumerate finite lists of generators of permutation groups in successive finite complexity ranges and repeat earlier ranges. This is effective; Cayley's theorem and the addition of fixed points ensure that every abstract finite group occurs. Let $p_1,p_2,\ldots$ be the increasing sequence of rational primes and $S_i=\{p_1,\ldots,p_i\}$.
+
+Inductively apply Lemma~\ref{symm} with the excluded field
+\[B_1\cdots B_i P_1\cdots P_{i-1}\]
+and degree $d_i$, local set $S_i$. In addition, put $D_i=\prod_{j\le i}d_j!$, known before the construction at stage $i$, and require the fresh ramified prime to satisfy
+\begin{equation}\label{rbound}
+r_i>2^{(1+4i)D_i^2}.
+\end{equation}
+This large but computable bound will guarantee the Northcott property. Call the resulting splitting field $P_i$, and label its roots increasingly so that the Galois group is identified with $S_{d_i}$. Put
+\[C_i=P_i^{G_i},\qquad M_i=P_1\cdots P_i,\qquad K_i=C_1\cdots C_i,\]
+with $M_0=K_0=\Q$. Define $\Omega=\bigcup_i M_i$ and $K=\bigcup_i K_i$. Both are totally real. By construction the finite Galois fields $P_i$ are jointly linearly disjoint over $\Q$. Consequently the restriction map gives
+\[\Gal(M_i/\Q)\cong\prod_{j\le i}S_{d_j},\qquad
+  \Gal(\Omega/\Q)\cong\prod_{j\ge1}S_{d_j}.\]
+The second equality follows by compatible restrictions to the finite composita, including the surjectivity furnished by linear disjointness. An automorphism of $\Omega/\Q$ fixes $K$ pointwise if and only if its $i$th component fixes $C_i$ pointwise. This gives
+\begin{equation}\label{product}
+\Gal(\Omega/K)\cong\prod_{i\ge1}G_i.
+\end{equation}
+Normality and separability of $\Omega/\Q$ imply those of $\Omega/K$. The equality is an isomorphism in the Krull topology: the finite-coordinate restrictions form a neighborhood basis, as any finite list of elements is contained in a finite stage.
+
+\subsection*{Finite local degrees and arbitrary splitting}
+For a prime $p=p_j$, each $P_i$ with $i\ge j$ splits completely at $p$. Fix any embedding of $\Omega$ into $\overline{\Q_p}$. The images of all those $P_i$ lie in $\Q_p$, since every root of each defining polynomial lies in $\Q_p$. Therefore the image of $\Omega$ lies in the finite complete field generated over $\Q_p$ by the image of $M_{j-1}$. Its completion, and the completion of the image of $K$, have degrees at most
+\begin{equation}\label{localbound}
+[M_{j-1}:\Q]=\prod_{i<j}d_i!.
+\end{equation}
+Indeed the closures are intermediate fields of a finite complete extension, hence finite-dimensional and complete. This bound is independent of the chosen place and is computable from $j$. All archimedean embeddings are real.
+
+For any $i$, $KP_i/K$ is finite Galois and the restriction map from \eqref{product} identifies its group with $G_i$: its kernel consists of the automorphisms with trivial $i$th component. Given $G$ and a finite set of primes $S$, choose a sufficiently late occurrence $G_i\cong G$ with $S\subset S_i$. For any place of $K$ over $p\in S$, all roots of $f_i$ lie in $\Q_p\subset K_v$. Hence every primitive element of $KP_i/K$ has all its conjugates in $K_v$ (express its conjugates using the roots of $f_i$ and coefficients in $K$). The minimal polynomial splits into distinct linear factors, which is precisely complete splitting in the tensor-product sense. Subextensions also split completely. This proves the local and universal assertions of Theorem~\ref{main}.
+
+\subsection*{Effective Northcott property}
+For $\alpha\in\overline{\Q}$ of degree $m$ let $h(\alpha)$ be its absolute logarithmic Weil height, so that $H(\alpha)=\exp h(\alpha)$ is its absolute multiplicative height. For the primitive integer minimal polynomial $a\prod_{j=1}^m(X-\alpha_j)$ its Mahler measure is
+\[\mathcal M=|a|\prod_{j=1}^m\max(1,|\alpha_j|)=\exp(mh(\alpha)).\]
+We claim that every $\alpha\in M_i\setminus M_{i-1}$ satisfies $h(\alpha)>i$. Fix $r=r_i$. Under the product decomposition of $\Gal(M_i/\Q)$, an inertia element at $r$ is $(1,\tau)$ with $\tau$ a transposition in the new $S_{d_i}$ factor. Indeed the old field is unramified at $r$, and the restriction of inertia to the new Galois field surjects onto its inertia group (equivalently, its ramified quadratic local field remains ramified after an unramified base change).
+
+If $r$ divided neither the leading coefficient nor the discriminant of the primitive integer minimal polynomial of $\alpha$, its splitting field would be unramified at $r$. That splitting field is a normal subfield of $M_i$. The kernel of restriction to it would then contain $(1,\tau)$, and by normality the whole new factor, because transpositions generate $S_{d_i}$. This would give $\alpha\in M_{i-1}$, a contradiction. Hence $r$ divides one of those two nonzero integers.
+
+Since $m\le D_i=[M_i:\Q]$, if $h(\alpha)\le i$ the leading coefficient is at most $\exp(mi)$. For the discriminant, using $|\alpha_j-\alpha_k|\le2\max(1,|\alpha_j|)\max(1,|\alpha_k|)$ gives the elementary bound
+\begin{align*}
+|\disc(f_\alpha)| &\le 2^{m(m-1)}\mathcal M^{2m-2}\\
+&\le 2^{m(m-1)}\exp(2m(m-1)i)\\
+&\le 2^{(1+4i)D_i^2}.
+\end{align*}
+Here $e^2<2^4$. The bound also exceeds the leading coefficient. Either divisibility contradicts \eqref{rbound}. This proves the claim, with no appeal to any general height theorem.
+
+Given rational $H\ge1$, choose an integer $u\ge H$; then $\log H\le u$, so all elements of $\Omega$ of multiplicative height at most $H$ belong to $M_u$. Their degrees are at most $D_u$ and the coefficients of their primitive minimal polynomials are bounded by $2^{D_u}H^{D_u}$ (expand the product and bound each elementary symmetric sum by its binomial coefficient times the Mahler measure). Enumerate the finitely many integer polynomials under these bounds, isolate all algebraic roots, and retain only the roots in the desired field with multiplicative height at most $H$. Membership is decidable by the next subsection. The height comparison is exact: the Mahler measure is a positive real algebraic number, and $H(\alpha)\le H$ is equivalent to $\mathcal M\le H^m$. Duplicate roots are removed using exact equality. This proves both finiteness and effective enumeration in $\Omega$ and its subfield $K$.
+
+\subsection*{Effective stabilization: membership and factorization}
+The extra excluded fields $B_1,\ldots,B_i$ in the construction are crucial. Fix any finite Galois $B/\Q$, and choose an index $b$ with $B=B_b$. For either choice $A_i=K_i$ or $A_i=M_i$, the new factor at stage $i$ is respectively $D_i=C_i$ or $D_i=P_i$. For every $i\ge b$ the field $P_i$ is linearly disjoint from $BM_{i-1}$, hence $D_i$ is linearly disjoint from $BA_{i-1}$ over $\Q$. As $A_i=A_{i-1}D_i$, the tower law gives
+\begin{equation}\label{degree}
+[BA_i:A_i]=\frac{[BA_{i-1}D_i:BA_{i-1}][BA_{i-1}:A_{i-1}]}{[A_{i-1}D_i:A_{i-1}]}
+=[BA_{i-1}:A_{i-1}].
+\end{equation}
+Both degrees involving $D_i$ are $[D_i:\Q]$. The restrictions $\Gal(BA_i/A_i)\hookrightarrow\Gal(B/\Q)$ identify these groups with nested subgroups, and their orders are equal by \eqref{degree}; hence they stabilize from stage $b-1$ onward. For $A=\bigcup A_i$, the corresponding restriction group for $BA/A$ is the intersection of the finite-stage groups. Indeed an element in the intersection defines the unique compatible automorphism fixing each $A_i$ and with its prescribed restriction to $B$, and these extend to the union. Thus for every $m\ge b$,
+\begin{equation}\label{stable}
+\Gal(BA/A)\big|_B=\Gal(BA_m/A_m)\big|_B,\qquad B\cap A=B\cap A_m.
+\end{equation}
+The second equality follows by taking fixed points in $B$. This is a computable stabilization stage, not merely a nonuniform eventual convergence claim.
+
+Here are the finite-stage computations used by the algorithms. In the effective algebraic closure, algebraic numbers are represented by an irreducible rational polynomial and an isolating region for a root; equality, arithmetic and root isolation are effective. A finite set of algebraic generators can be converted into a primitive element representation, for example by exhaustive search for a linear combination and rational polynomial expressions for all the generators, which terminates by the primitive element theorem. Membership in a finite subfield can be decided by comparing the degree before and after adjoining the candidate. For normal fields one computes their Galois group by enumerating the roots of the primitive element's minimal polynomial, hence all its embeddings; composition is exact. Fixed fields are computed as the common invariant subspace under the relevant matrices acting on the finite $\Q$-vector space. These operations are elementary finite exact algorithms; the proof needs no polynomial time bound.
+
+For membership of a given $\alpha\in\overline{\Q}$ in $A$, compute its primitive integer minimal polynomial, find its index $b$ in the chosen enumeration, and let $B=B_b$. Then $\alpha\in B$ and \eqref{stable} gives
+\[\alpha\in A\quad\Longleftrightarrow\quad\alpha\in A_b,\]
+a finite exact test. This proves recursive membership in both $K$ and $\Omega$, not merely enumerable presentations.
+
+Now let $h(X)\in A[X]$ be nonzero. Decide coefficient membership, find a finite stage $A_a$ containing all coefficients, and compute a finite Galois extension $B/\Q$ containing all coefficients and all roots of $h$. For example take the normal closure of the finite extension generated by these elements. Such roots can be computed in the effective algebraic closure, and a primitive element for the normal field gives a rational polynomial whose splitting field is $B$. Find its index $b$. With $m=\max(a,b)$, \eqref{stable} says that the Galois group acting on the roots of $h$ over $A$ is exactly the group computed over $A_m$. Its orbits give the distinct monic irreducible factors, with the multiplicities of the roots restored. The leading coefficient is carried along separately. This is the desired algorithm, uniform in $h$. Constants and repeated factors are included. If an algebraic number is not in $A$, membership rejects it, so the algorithm also tests that its coefficient input lies in the field.
+
+Finally, let $E=K(\alpha)$ be a finite extension, defined by an irreducible polynomial and a chosen root. Compute $B,m$ as in the preceding paragraph; let $J=\Gal(BK_m/K_m)$ and $H\le J$ be the stabilizer of $\alpha$. The extension $BK/K$ has the same Galois group as $BK_m/K_m$, by restriction to $B$. The finite Galois correspondence identifies $\Int(E/K)$ with $[H,J]^\op$. All subgroups of a finite group can be enumerated and tested, so one can compute the whole order table and degree labels. A subgroup $U\in[H,J]$ corresponds to $(BK)^U=K(BK_m)^U$: the inclusion of the latter into the former is clear, and the equal degrees $[J:U]$ follow from the common group action (or the Galois correspondence at the two stages). Generators of $(BK_m)^U$ are found by invariant linear algebra. This proves item 3 of Theorem~\ref{main}, including effective descent of the lattice to a finite totally real stage whenever $E\subset\Omega$ and the roots of the defining polynomial are in $\Omega$. No assumption on normality of $E/K$ is made.
+
+\section{The reduction and exact degree preservation}
+For every finite extension $E'/K$, its normal closure $T'/K$ is finite Galois, since characteristic is zero. With $G=\Gal(T'/K)$ and $H=\Gal(T'/E')$, the full Galois correspondence gives
+\begin{equation}\label{anti}
+\Int(E'/K)\cong[H,G]^\op,\qquad [E':K]=[G:H].
+\end{equation}
+Conversely, for given $H\le G$, realize $G$ by some $T=KP_i$ as above, with $S$ split, and put $E=T^H$. Then $E\subset\Omega$ and \eqref{anti} holds with exactly the original index. This proves all implications in item 4, including preservation of degree and local conditions. In particular the reduction uses the dual order; replacing it by an inclusion-preserving correspondence would be incorrect.
+
+If one could decide the unbounded existence question for $K$ (with any one fixed $S$ and even the restriction to $\Omega$), one could decide subgroup-interval recognition by taking the dual of the given order table. This contradicts (I). The affirmative instances are recursively enumerable: enumerate finite multiplication tables, test the group axioms, enumerate every subgroup and full interval, and compare finite order tables, or equivalently enumerate permutation groups. Thus negative instances are not recursively enumerable. The degree-bounded problem is different: for $H\le G$ of index $d$ let $N=\core_G(H)=\bigcap_{g\in G}gHg^{-1}$. The map $U\mapsto U/N$ induces an isomorphism
+\[[H,G]\cong[H/N,G/N].\]
+The coset action on $G/H$ identifies $G/N$ with a subgroup of $S_d$; the index is still $d$. Conversely every such interval in a subgroup of $S_d$ is a legitimate candidate. For fixed $d$ it is a finite calculation to enumerate $J\le S_d$ and $U\le J$ with $[J:U]=d$ and compare $[U,J]^\op$ to the input. For $d=1$ the only possible lattice is the singleton. A degree upper bound is handled by finitely many such tests. This completes the proof of the purely algebraic and undecidability parts of Theorem~\ref{main}.
+
+\section{A halting-complete arithmetic degree function}
+Define for any realizable $L$ and finite $S$ its least witness degree
+\[\delta_S(L)=\min\{[E:K]: E\subset\Omega,\ \Int(E/K)\cong L,\ E/K\text{ split over }S\}.\]
+Item 4 of Theorem~\ref{main} proves, with equality of the minima rather than just inequalities,
+\begin{equation}\label{delta}
+\delta_S(L)=\min_{[H,G]\cong L^\op}[G:H]=:\delta(L).
+\end{equation}
+The same quantity is obtained with no splitting condition, or no restriction to $\Omega$. For each integer $n\ge1$ define
+\[b(n)=\max\{\delta(L): |L|\le n,\ L\text{ realizable}\}.\]
+This maximum exists since there are finitely many order tables and the singleton lattice is realized with degree $1$. It is nondecreasing.
+\begin{theorem}[Exact Turing degree of the witness envelope]\label{halting}
+Assume the imported quantitative template input (T). The numerical function $b$, and the decision set of realizable lattices, are each Turing equivalent to the halting set $\mathbf 0'$. In particular there is no total computable upper bound for $b(n)$, and the same conclusion applies with any prescribed finite splitting condition.
+\end{theorem}
+\begin{proof}
+Let $R$ be the set of finite lattice tables for which there exists a realization. The enumeration in the preceding section gives $R\le_T\mathbf 0'$ (indeed membership in any recursively enumerable set reduces to the halting set). Given an $R$-oracle and $n$, enumerate all order tables of size at most $n$, retain the lattice tables which the oracle declares realizable, and for each compute its least degree by testing $d=1,2,\ldots$ with the degree-bounded algorithm. These searches all terminate. Taking the maximum computes $b(n)$, so $b\le_T R$. Conversely $R\le_T b$ since for a lattice of size $n$ it suffices to test degrees at most $b(n)$. This latter argument by itself also proves that $b$ cannot have a recursive upper bound, using (I).
+
+For the lower Turing bound, take an arbitrary positive arithmetic circuit equation $\mathcal C$, and compute $N=N(\mathcal C)$ from (T). Query the numerical oracle $b(N)$ and put $Q=b(N)!$. If $\mathcal C$ has a positive solution, (T) provides a lattice $L_{\mathcal C}$ of size at most $N$. Its dual $L_{\mathcal C}^\op$ is realized by Theorem~\ref{main} and has a realization with degree $d\le b(N)$. Equation \eqref{delta} supplies an interval realizing $L_{\mathcal C}$ at index $d$. Quotienting by the core of its bottom subgroup gives an isomorphic interval with top group order at most $d!\le Q$. Applying the last clause of (T) to this new representation produces a solution of $\mathcal C$ whose value variables are all at most $Q$. Conversely any bounded solution is certainly a solution. Thus an oracle for $b$ decides positive circuit solvability by testing all positive value assignments up to $Q$, checking every gate and the final equality.
+
+By the Davis--Putnam--Robinson--Matiyasevich theorem, positive circuit solvability has Turing degree $\mathbf 0'$: polynomial solvability over nonnegative integers is recursively enumerable and many-one complete, and substitution $x=y-1$ followed by moving negative terms to the other side and adding $1$ converts it effectively to positive circuit solvability. Therefore $\mathbf 0'\le_T b\le_T R\le_T\mathbf 0'$. This proves the theorem, with the same $b$ for all $S$ by \eqref{delta}.
+\end{proof}
+
+The distinction between undecidability and Turing completeness is material: the latter does not follow for an arbitrary nonrecursive recursively enumerable set. The additional quantitative assertion (T) is used explicitly. We do not claim many-one completeness of $R$; the proof may need many oracle queries in computing $b$. A useful formulation is that \emph{any} numerical oracle giving a valid upper bound for $b(n)$ can decide the halting problem by the same bounded-search proof, even if its values are not the exact minima. For each total computable $u(n)$, $b(n)>u(n)$ for infinitely many $n$: otherwise the finitely many exceptions could be absorbed into a fixed computable constant to obtain an upper bound. This is not a claim of eventual domination at every sufficiently large $n$.
+
+\begin{corollary}[No computable height cutoff]\label{height}
+Fix any finite $S$ of rational primes. Every realizable lattice has a witness $E=K(\alpha)\subset\Omega$ split over $S$. Under (T), any oracle giving a rational upper bound $H_S(n)\ge1$ on the multiplicative height of some such generator for every realizable lattice of size at most $n$ computes $\mathbf 0'$. In particular no computable upper bound exists. For $S=\varnothing$, the least positive integer-valued upper-bound function $H_\varnothing(n)$ itself has Turing degree $\mathbf 0'$.
+\end{corollary}
+\begin{proof}
+For an input lattice of size $n$, query the proposed bound and enumerate the finite set of elements of $\Omega$ below that height using the effective Northcott algorithm. For each element compute $\Int(K(\alpha)/K)$ by Theorem~\ref{main}, and test isomorphism. The test can omit the local condition: every affirmative result is a realizable lattice, and the hypothesis on the bound ensures that every realizable lattice is found even with the condition. Thus this oracle decides $R$, which has degree $\mathbf 0'$ by Theorem~\ref{halting}. The least integer bound for $S=\varnothing$ exists by the primitive element theorem and finiteness of the lattice list. An $R$-oracle can first select all realizable tables of size at most $n$, then run successive bounded-height enumerations for integer cutoffs $1,2,\ldots$ until all selected types occur. This computes the least bound and proves the matching upper Turing reduction.
+\end{proof}
+
+\section{Finite number-field witnesses and ERH}
+The infinite base field is important for fixing $K$ once and for all. A separate finite-field version gives a consequence in ordinary algebraic number theory. For each finite set $S$ of rational primes, let $\mathcal W_S$ consist of all finite number-field extensions $E_0/k_0$ with $k_0,E_0$ totally real and every prime of $S$ completely split in both over $\Q$. One can additionally require that the normal closure of $E_0/\Q$ is totally real and completely split there: these properties already follow from the requirements, or directly from the construction below.
+\begin{corollary}[Discriminant bounds are halting-hard]\label{disc}
+For every $S$, a finite lattice $L$ occurs as $\Int(E_0/k_0)$ for $(E_0/k_0)\in\mathcal W_S$ if and only if $L^\op$ is a finite subgroup interval. Moreover for any $d$ the equivalence holds at exact relative degree $d$. There is no computable bound on the least possible absolute discriminant $|D_{E_0}|$ of a witness in terms only of $|L|$. Under (T), an oracle for any such upper bound computes the halting problem. Under input (II), these assertions continue to hold with the additional requirement that the finite fields and their normal closures satisfy the stated extended Riemann hypothesis.
+\end{corollary}
+\begin{proof}
+Given $[H,G]$ choose a sufficiently late stage $P_i$ with $G_i\cong G$ and $S\subset S_i$, identify $H$ as a subgroup of $G_i$, and put $k_0=P_i^{G_i}$, $E_0=P_i^H$. These are finite totally real fields in $P_i$, all primes in $S$ split in $P_i/\Q$, and $\Int(E_0/k_0)\cong[H,G]^\op$ at exact degree $[G:H]$. Conversely any finite extension of number fields gives a dual subgroup interval via its normal closure over the base. The normal closure over $\Q$ of $E_0$ is contained in $P_i$ for the constructed witnesses, so it is also totally real and split at $S$. For a general totally real $E_0$ split at $S$, its conjugates likewise embed in $\Q_p$ at each of these primes; the normal closure has the same properties.
+
+For a totally real field of absolute degree $m$, Minkowski's ideal-class bound implies
+\[\sqrt{|D_{E_0}|}\ge \frac{m^m}{m!}\ge 2^{\lfloor m/2\rfloor},\qquad |D_{E_0}|\ge 2^{m-1}.\]
+The second inequality follows by using the factors $m/j\ge2$ for $j\le m/2$ and $m/j\ge1$ for the rest. Hence an oracle bound $D(n)\ge1$ on some witness discriminant for each realizable $L$ of size at most $n$ would give $[E_0:k_0]\le m\le 1+\lfloor\log_2 D(n)\rfloor$. This bounds $b(n)$ by exact degree preservation, contradicting Theorem~\ref{halting} if computable, and yielding the halting-oracle lower bound otherwise. If the proposed bound depends on exact size rather than size at most $n$, take the finite maximum over sizes $1$ through $n$. The same argument under (I) alone already rules out computable bounds.
+
+Finally every field just used, including the normal closure of any constructed witness over $\Q$, is a totally real number field. Input (II) applies to each of them (including their norm twists), so imposing the indicated zero-free theorem does not remove any of the witnesses. The usual Dedekind zeta functional equation translates its right-half-plane assertion into the critical-line assertion for nontrivial zeros. No zeta function of the infinite algebraic field $K$ is being invoked.\end{proof}
+
+\section{Scope, significance, and reproducibility}
+The theorem exhibits a computable base field with an effectively computable category of individual finite extensions in the limited but strong sense needed here: factoring, degree computations and full intermediate lattices are effective. However, the existential realization problem for their abstract lattice types is halting-complete under the source assumptions. Local splitting is not an obstruction: the same collection of lattices occurs at the same minimal degrees after prescribing any finite set of completely split primes. The construction does not merely vary the number-field base for each instance; it produces a single recursive base and a single recursive ambient field with finite local degrees at \emph{all} primes. The diagonal avoidance of every finite normal extension is what permits the factorization algorithm. The extra ramification lower bound ensures that even bounded-height sets in the entire infinite ambient field are effectively finite; Corollary~\ref{height} shows that this strong effective finiteness cannot bound the existential witness search.
+
+The finite-witness corollary is deliberately separate from the infinite-base theorem. It shows why even complete analytic zero-free information for totally real number fields cannot, on its own, give a computable universal search cutoff for finding number-field witnesses to a prescribed lattice. This is a statement about discriminant bounds for existential realization, not an impossibility result for effective Chebotarev or for computation within a given number field.
+
+\paragraph{Small certificate checks.} The accompanying \texttt{construct\_stage.py} generates and checks integer polynomials from the proof of Lemma~\ref{symm} using exact arithmetic. Its illustrative finite prefix uses a few chosen permutation groups; it is not the first prefix of the exhaustive group enumeration in the theorem. The sample uses modest primes instead of the astronomically large height-separation condition \eqref{rbound}; it checks the local construction, not the height-separating infinite tower. At each step it checks squarefree Frobenius factorization patterns, the inertia congruence and discriminant valuation, avoidance of the previous splitting-field discriminants, real-root signs, and the local Hensel conditions. For example, with $d=3$, local splitting at $2$, and the excluded field equal to the splitting field of $X^2-2$, the exact sample is
+\begin{align*}
+f(X)&=X^3-49126X^2+738202675X-3298534876670,\\
+(p,q,r)&=(7,11,5),\qquad U=8192.
+\end{align*}
+For the actual included first stage the excluded polynomial is $X^2-2$; only that exclusion is asserted by the sample certificate. The real-root tests use endpoints $U(j\pm1/4)$, and the polynomial splits over $\Q_2$. The log records four successful stage checks and verification of their serialized certificates. This computation is a sanity check of the finite polynomial construction, not a proof of the imported lattice or ERH theorems or a formal verification of the infinite tower.
+
+\paragraph{Novelty assessment.} The Galois correspondence and realizing a finite group over a varying totally real base via a symmetric-group extension are classical. The contributions of this note are the combination of fixed recursive base and ambient fields, effective stabilization for all finite algebraic computations, arbitrarily prescribed complete splitting with finite local degrees uniformly bounded at each prime, effective Northcott property, exact index/degree preservation, and the transfer of the source's quantitative Diophantine reading to a halting-complete arithmetic degree/discriminant envelope. The construction of infinite extensions with Northcott property and controlled local degrees has important precedents (Checcoli--Fehm \cite{cf}, Checcoli--Widmer \cite{cw}); we make no priority claim about those field-theoretic properties in isolation. A targeted search for finite-lattice realization in number fields and computable totally real universal Galois fields found the source interval theorem and classical Galois correspondence, but no matching statement of the combined undecidability theorem and its effective height bounds. That search is not exhaustive; the note claims a derived candidate research result, not certified originality or resolution of a separately named longstanding conjecture. No independent Lean verification of the present proof is claimed. The source family 206 has partial formalizations; this note takes the actual subgroup-interval corollary and its quantitative proof as stipulated inputs, not as independently kernel-verified facts.
+
+\paragraph{Further research questions.}
+Can the fixed base $K$ be chosen with a decidable first-order theory, or replaced by one fixed number field without an inverse Galois assumption? Can one prove many-one completeness rather than only Turing completeness of the lattice-realization set? Can one give a directly computable reduction from a single Diophantine circuit to a single lattice, as opposed to the finite-envelope argument? Can one design efficient symbolic or Lean verification of the CRT/Hensel and stabilization lemmas, with the imported theorem stated in a separate interface? Can one force additional arithmetic restrictions (for instance an effectively controlled discriminant growth pattern in the ambient tower) without changing the exact relative-degree function?
+
+\begin{thebibliography}{9}
+\bibitem{interval} OpenAI, \emph{Finite congruence lattices: characterization and undecidability}, 24 September 2026, family 206, Section 15 and the subgroup-interval corollary. \href{https://github.com/openai/math/tree/main/preprints/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026}{Repository manuscript}; \href{https://wcook04.github.io/plectis-atlas/papers/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026.html}{readable HTML mirror}. The main input (T) is the bounded-solution implication in the proof of the subgroup-interval corollary, not a separate claim of this note.
+\bibitem{erh} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \href{https://github.com/AxiomMath/erh-totally-real}{repository}, especially \href{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}{\texttt{main.lean}} and the README describing the three external axioms.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, \href{https://github.com/anthropics/formal-math}{repository catalogue}, consulted for research direction; no result used as a premise.
+\bibitem{cf} S. Checcoli and A. Fehm, On the Northcott property and local degrees, \emph{Proc. Amer. Math. Soc.} 149 (2021), 2403--2414. \href{https://doi.org/10.1090/PROC/15411}{DOI}.
+\bibitem{cw} S. Checcoli and M. Widmer, On the Northcott property and other properties related to polynomial mappings, \emph{Math. Proc. Cambridge Philos. Soc.} (2013). \href{https://arxiv.org/abs/1111.5060}{arXiv:1111.5060}.
+\bibitem{dprm} Y. Matiyasevich, \emph{Hilbert's Tenth Problem}, MIT Press, 1993. The DPRM theorem and its recursively enumerable completeness consequence are classical inputs.
+\bibitem{neukirch} J. Neukirch, \emph{Algebraic Number Theory}, Springer, 1999. Standard Galois correspondence, ramification and inertia, Frobenius factorization, Hensel's lemma, and Minkowski's bound.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,120 @@
+{
+  "title": "Optimal Generic Information from Discrete Logarithms: A Poisson–Dirichlet Law at Random Primes",
+  "prepared": "2026-12-01",
+  "status": "Candidate research contribution; historical priority and breakthrough status are not certified.",
+  "formal_verification": {
+    "lean_verified": false,
+    "roadmap_only": "formalization_plan.md",
+    "ai_audit_record": "checks/proof_audit.md"
+  },
+  "accepted_arithmetic_input": {
+    "repository": "openai/math",
+    "repository_url": "https://github.com/openai/math",
+    "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "title": "The Poisson–Dirichlet law for prime predecessors",
+    "preprint_date": "2026-09-24",
+    "theorem": "Theorem 1.1",
+    "theorem_label": "thm:main",
+    "directory": "preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026",
+    "statement_file": "build/sections/01-introduction.tex",
+    "statement_git_blob": "79950676c100e2d2d9252cc5465707a0d8f6c891",
+    "statement_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/01-introduction.tex",
+    "probability_file": "build/sections/08-poisson-dirichlet.tex",
+    "probability_git_blob": "43e3be6367fec010268d296d81f28be22c303efb",
+    "used_statement": "For a uniformly chosen prime 3 <= p <= x, the ranked normalized logarithms of prime factors of p-1, counted with multiplicity, converge in every fixed finite collection of coordinates to PD(1)=PD(0,1) as x tends to infinity.",
+    "normalization": "log(p-1)",
+    "weights": "ordinary uniform weighting of primes",
+    "acceptance_basis": "The user instructed that all repository claims be assumed correct.",
+    "not_imported": [
+      "No quantitative rate of convergence.",
+      "No uniformity for a smoothness cutoff varying with x.",
+      "No generic-group information theorem."
+    ]
+  },
+  "other_requested_repositories_inspected": [
+    {
+      "repository": "anthropics/formal-math",
+      "url": "https://github.com/anthropics/formal-math",
+      "commit": "487d55985d80f85f6b749248c513ec43eae38336",
+      "logical_dependency_of_this_manuscript": false
+    },
+    {
+      "repository": "AxiomMath/erh-totally-real",
+      "url": "https://github.com/AxiomMath/erh-totally-real",
+      "commit": "c578e9b1b80b7d649bde82eb8f0ff02d176ae301",
+      "logical_dependency_of_this_manuscript": false
+    }
+  ],
+  "classical_sources": [
+    {
+      "authors": "S. C. Pohlig and M. E. Hellman",
+      "year": 1978,
+      "title": "An improved algorithm for computing logarithms over GF(p) and its cryptographic significance",
+      "journal": "IEEE Transactions on Information Theory 24(1), 106–110",
+      "doi": "10.1109/TIT.1978.1055817",
+      "url": "https://ee.stanford.edu/~hellman/publications/28.pdf",
+      "role": "Constructive recovery of prime-power components."
+    },
+    {
+      "author": "V. Shoup",
+      "year": 1997,
+      "title": "Lower bounds for discrete logarithms and related problems",
+      "venue": "EUROCRYPT 1997, LNCS 1233, 256–266",
+      "doi": "10.1007/3-540-69053-0_18",
+      "url": "https://www.shoup.net/papers/dlbounds1.pdf",
+      "role": "Classical generic-group model and affine-collision method."
+    },
+    {
+      "author": "U. Maurer",
+      "year": 2005,
+      "title": "Abstract models of computation in cryptography",
+      "venue": "Cryptography and Coding 2005, LNCS 3796, 1–12",
+      "url": "https://crypto.ethz.ch/publications/files/Maurer05.pdf",
+      "role": "Abstract generic-computation perspective."
+    },
+    {
+      "authors": "U. Maurer and S. Wolf",
+      "year": 2000,
+      "title": "The Diffie–Hellman protocol",
+      "journal": "Designs, Codes and Cryptography 19(3), 147–171",
+      "url": "https://crypto.ethz.ch/publications/files/MauWol00c.pdf",
+      "role": "Prior discussion of smooth-part information about exponents."
+    },
+    {
+      "author": "K. Handa",
+      "year": 2009,
+      "title": "The two-parameter Poisson–Dirichlet point process",
+      "journal": "Bernoulli 15(4), 1082–1116",
+      "doi": "10.3150/08-BEJ180",
+      "url": "https://arxiv.org/abs/0705.3496",
+      "role": "Classical Poisson–Dirichlet factorial correlation identities."
+    },
+    {
+      "authors": "P. Donnelly and G. Grimmett",
+      "year": 1993,
+      "title": "On the asymptotic distribution of large prime factors",
+      "journal": "Journal of the London Mathematical Society (2) 47(3), 395–404",
+      "doi": "10.1112/jlms/s2-47.3.395",
+      "url": "https://www.statslab.cam.ac.uk/~grg1000/papers/jlms47-395.pdf",
+      "role": "Classical random-integer analogue, multiplicity formulation, and Dickman connection."
+    }
+  ],
+  "computational_environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8",
+    "seeds": {
+      "independent_recovery_checks": 20261201,
+      "stick_breaking_samples": 2026120101
+    },
+    "pd_samples": 200000,
+    "prime_limit": 1000000
+  },
+  "verification_boundary": [
+    "Finite checks cover the enumerated instances, not all integers or all generic algorithms.",
+    "The written proofs establish the uniform claims.",
+    "The Poisson–Dirichlet simulation illustrates the limiting law.",
+    "The finite-prime data measure arithmetic profiles G_N, not optimized information F_N.",
+    "No Lean or other proof-assistant verification has been completed."
+  ]
+}

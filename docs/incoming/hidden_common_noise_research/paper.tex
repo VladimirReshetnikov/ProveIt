@@ -1,0 +1,993 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,array,graphicx,xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sharp information bounds for hidden common noise}
+\fancyhead[R]{\small Research manuscript}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\I}{\mathcal I}
+\newcommand{\Rad}{\mathcal R}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\atanh}{\operatorname{atanh}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cube}{\{-1,1\}^{n}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\DeclareMathOperator{\Cov}{Cov}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={Sharp One-Bit Information Bounds for Hidden Common Noise},pdfauthor={Research prepared with ChatGPT for Vladimir Reshetnikov},pdfsubject={A sharp extension of binary-channel contraction to mixtures and nonlocal cube semigroups}}
+\title{\textbf{Sharp One-Bit Information Bounds\\for Hidden Common Noise}\\[5pt]
+\large Convex entropy radii, equality cases, and fractional resampling}
+\author{Research prepared with ChatGPT\\for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let a vector of independent fair bits pass through a binary symmetric
+channel whose correlation is first sampled once, then shared by all
+coordinates and hidden from the observer. Conditional on that correlation,
+the coordinate errors are independent; unconditionally, they are
+correlated. Assuming the sharp binary-channel contraction theorem stated
+and proved in OpenAI's repository, we prove that a balanced randomized
+one-bit summary with initial information $J$ retains at most
+$\psi(\bar\rho\,\psi^{-1}(J))$ nats, where $\bar\rho$ is the mean
+correlation. This bound is exact for every distribution on $[0,1]$.
+We classify all equality cases, including the exceptional family in which
+the entire vector is either preserved or resampled, and prove an explicit
+stability bound for that family. We also prove a sharp
+nonlinear entropy-production inequality for positive mixtures of cube
+resampling generators. In particular, every fractional generator
+$N^\alpha$, $0<\alpha<1$, has the same optimal binary-information decay
+profile, after its spectral gap is normalized to one.
+
+The analytic ingredient is a specialization of the established convexity
+criterion for quasi-arithmetic means; a complete proof is included.
+The proposed contribution is the sharp mixture and nonlocal extension,
+its rigidity, and the explicit limits of the hypotheses. Novelty is
+provisional: targeted literature searches did not locate these exact
+statements, but do not establish priority. This manuscript is a complete
+human-readable proof relative to the stated imported theorem, not a new
+Lean-certified proof or a certified resolution of a prominent open problem.
+\end{abstract}
+
+\section{Result, significance, and mathematical dependencies}
+
+Suppose an encoder must summarize a uniformly random bit vector by one
+fair output bit before transmission. The transmission quality may change
+randomly from one use to the next, but all coordinates in one use share
+the same quality. Can a complicated summary exploit this dependence and
+retain more information than a single input coordinate?
+
+For the precise model below, the answer is no. The optimum depends only
+on the average quality, although the information retained by individual
+nonoptimal summaries can depend strongly on the full distribution.
+There is also a qualitative distinction: as soon as an intermediate noise
+level occurs with positive probability, the only optimal nonzero
+randomized summaries are noisy copies of a single coordinate. If the
+channel only switches between perfect transmission and complete
+resampling, every balanced Boolean summary is optimal.
+
+\subsection{What is imported and what is proved here}
+
+The sole deep input is the sharp soft-channel contraction theorem in
+OpenAI's \emph{Sharp binary-information contraction on the discrete cube},
+Theorem~1.1 \cite{OAI}. We use its balanced specialization. Its precise
+statement appears as Input~\eqref{eq:input} below.
+
+The entropy-radius convexity lemma is an explicit specialization of
+classical work on convex quasi-arithmetic means, in particular
+Chudziak, G{\l}azowska, J.~Jarczyk, and W.~Jarczyk
+\cite[Theorem~5]{Means}. We include a direct proof and do not claim that
+general convexity method as new.
+
+The proposed extensions proved in this manuscript are:
+
+\begin{itemize}
+\item an exact fixed-information bound for hidden common noise, valid for
+every probability law on $[0,1]$;
+\item a full equality classification for this bound;
+\item a quantitative correction that controls the variability of a
+randomized summary's reliability in the preserve-or-resample model;
+\item sharp entropy dissipation and finite-time contraction for a class of
+nonlocal cube generators, including every $N^\alpha$, $0<\alpha<1$;
+\item explicit counterexamples to dropping balance, nonnegative
+correlations, the hidden-environment condition, or the mixture structure,
+in the particular ways specified in Section~\ref{sec:limits}.
+\end{itemize}
+
+The supplied repositories were inspected at the following commits:
+\[
+\begin{array}{ll}
+\texttt{openai/math}:&
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6},\\
+\texttt{anthropics/formal-math}:&
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\end{array}
+\]
+The selected theorem depends on OpenAI's information-theoretic result.
+The inspected Anthropic results informed the search for a direction but
+are not mathematical assumptions of this proof. The source audit in
+Appendix~\ref{app:audit} distinguishes inspected statements from build
+verification.
+
+\section{The channel model and exact theorem}
+\label{sec:model}
+
+All information in the proofs is measured in \emph{nats}. Let
+\[
+ L=\log 2,\qquad
+ H(r)=-\frac{1+r}{2}\log\frac{1+r}{2}
+       -\frac{1-r}{2}\log\frac{1-r}{2},
+ \qquad \psi(r)=L-H(r),
+\]
+where $0\log0=0$. Thus
+\begin{equation}
+ \psi(r)=\frac{1+r}{2}\log(1+r)
+       +\frac{1-r}{2}\log(1-r),\qquad -1\le r\le1.
+ \label{eq:psi}
+\end{equation}
+The function $\psi$ is even, strictly increasing on $[0,1]$, and maps
+that interval onto $[0,L]$. Its inverse below always means the
+nonnegative branch.
+
+Fix $n\ge1$. Let $X$ be uniform on $\Omega_n=\Cube$.
+A randomized binary summary $U\in\{-1,1\}$ is specified by
+\[
+ u(x)=\E[U\mid X=x]\in[-1,1].
+\]
+We call it \emph{balanced} if $\E u=0$, equivalently $\Prob(U=1)=1/2$.
+For balanced $u$ put
+\begin{equation}
+ \I(u)=\E\psi(u)=I(U;X),\qquad
+ \Rad(u)=\psi^{-1}(\E\psi(u)).
+ \label{eq:radius}
+\end{equation}
+We also use $\Rad(v)$ for unbalanced real fields $v$ with $\abs v\le1$,
+but it is an information radius only when $\E v=0$.
+
+The usual cube noise operator is
+\begin{equation}
+ T_\rho v(y)=
+ \sum_{x\in\Omega_n}
+ v(x)\prod_{i=1}^n\frac{1+\rho x_i y_i}{2},
+ \qquad 0\le\rho\le1.
+ \label{eq:noise}
+\end{equation}
+It preserves uniform measure, $T_1=\Id$, $T_0v=\E v$, and
+$T_\rho T_\sigma=T_{\rho\sigma}$.
+The imported theorem gives
+\begin{equation}
+ \boxed{\quad
+ \Rad(T_\rho u)\le\rho\,\Rad(u)
+ \quad\text{for every balanced }u:\Omega_n\to[-1,1].
+ \quad}
+ \label{eq:input}
+\end{equation}
+For a soft coordinate $u(x)=a x_i$, $\abs a\le1$, equality holds.
+
+Now sample $R$ from an arbitrary probability measure $\mu$ on $[0,1]$,
+independently of $(X,U)$. Given $R=r$, sample independent signs
+$Z_1,\ldots,Z_n$, independent of $(X,U)$, with $\E[Z_i\mid R=r]=r$.
+The observer sees $Y_i=X_iZ_i$, but does not see $R$.
+Define
+\begin{equation}
+ T_\mu=\int_{[0,1]}T_r\,\mu(\dd r),
+ \qquad \bar\rho=\int_{[0,1]}r\,\mu(\dd r).
+ \label{eq:mixture}
+\end{equation}
+Conditionally on every $R=r$, $Y$ is uniform. Consequently $R$ and $Y$
+are independent, and Bayes' formula gives
+\begin{equation}
+ \E[U\mid Y=y]=T_\mu u(y),\qquad I(U;Y)=\I(T_\mu u).
+ \label{eq:posterior}
+\end{equation}
+The assumption that $U$ is formed before the independent channel
+randomness is essential to this identity.
+
+\begin{theorem}[Sharp information bound for hidden common noise]
+\label{thm:main}
+For every balanced randomized binary summary,
+\begin{equation}
+ \boxed{\quad I(U;Y)\le
+ \psi\!\left(\bar\rho\,\psi^{-1}(I(U;X))\right).\quad}
+ \label{eq:main}
+\end{equation}
+For every $J\in[0,L]$, this bound is attained with $I(U;X)=J$:
+take $u(x)=a x_i$ with $a=\psi^{-1}(J)$.
+In particular, for every balanced deterministic Boolean function $f$,
+\begin{equation}
+ I(f(X);Y)\le\psi(\bar\rho).
+ \label{eq:boolean}
+\end{equation}
+In bits the latter bound is $1-h_2((1-\bar\rho)/2)$.
+\end{theorem}
+
+Here the errors are generally dependent:
+$\Cov(Z_i,Z_j)=\Var(R)$ for distinct $i,j$.
+Ordinary convexity of mutual information would only give the weaker
+upper bound $\E\psi(R\psi^{-1}(J))$.
+The improvement in \eqref{eq:main} places the average \emph{inside} $\psi$.
+
+\section{Convexity of the entropy radius}
+\label{sec:convex}
+
+\begin{lemma}[Convex entropy radius]
+\label{lem:convex}
+On any finite probability space with positive weights $p_j$, the function
+\[
+ \Rad(v)=\psi^{-1}\left(\sum_jp_j\psi(v_j)\right)
+\]
+is convex on $[-1,1]^m$. Thus, for a probability distribution of bounded
+vectors $V$,
+\begin{equation}
+ \Rad(\E V)\le\E\Rad(V).
+ \label{eq:jensen}
+\end{equation}
+If $v\ne0$ and $0<c<1$, then
+\begin{equation}
+ \Rad(cv)\le c\Rad(v),
+ \label{eq:radial}
+\end{equation}
+with equality if and only if $\abs{v_j}$ is constant on the probability
+space.
+\end{lemma}
+
+\begin{proof}
+On $(-1,1)$,
+\[
+ \psi'(r)=\atanh r,\qquad \psi''(r)=\frac1{1-r^2}.
+\]
+Define $K$ on $[0,L]$ by
+\[
+ K(\psi(r))=(1-r^2)(\atanh r)^2,\qquad 0<r<1,
+ \qquad K(0)=K(L)=0.
+\]
+The endpoint definitions are continuous. Direct differentiation gives
+\begin{align}
+ K'(\psi(r))&=2(1-r\atanh r),\\
+ K''(\psi(r))&=
+ -2\left(1+\frac{r}{(1-r^2)\atanh r}\right)<0.
+ \label{eq:K}
+\end{align}
+Thus $K$ is strictly concave.
+
+First suppose every $v_j\in(0,1)$, and write $a=\Rad(v)>0$.
+For a direction $w$, differentiating twice gives
+\begin{equation}
+ D^2\Rad(v)[w,w]=
+ \frac{\E[\psi''(v)w^2]}{\psi'(a)}
+ -
+ \frac{\psi''(a)}{\psi'(a)^3}
+       \left(\E[\psi'(v)w]\right)^2.
+ \label{eq:hessian}
+\end{equation}
+Weighted Cauchy--Schwarz and concavity of $K$ imply
+\begin{align*}
+ \left(\E[\psi'(v)w]\right)^2
+ &\le \E[\psi''(v)w^2]\,
+       \E\left[\frac{\psi'(v)^2}{\psi''(v)}\right]\\
+ &=\E[\psi''(v)w^2]\,\E[K(\psi(v))]\\
+ &\le\E[\psi''(v)w^2]\,
+       K(\E\psi(v))\\
+ &=\E[\psi''(v)w^2]\,
+       \frac{\psi'(a)^2}{\psi''(a)}.
+\end{align*}
+Substitution in \eqref{eq:hessian} proves convexity on the positive
+open cube. Continuity extends it to $[0,1]^m$.
+
+The function is coordinatewise increasing on $[0,1]^m$ and satisfies
+$\Rad(v)=\Rad(\abs v)$. Hence, componentwise,
+\[
+ \begin{split}
+ \Rad(\theta v+(1-\theta)w)
+ &\le\Rad(\theta\abs v+(1-\theta)\abs w)\\
+ &\le\theta\Rad(v)+(1-\theta)\Rad(w).
+ \end{split}
+\]
+This proves convexity on the full signed cube. Finite-dimensional
+Jensen gives \eqref{eq:jensen}; arbitrary probability mixtures follow by
+approximation, or the usual integral form of Jensen's inequality.
+
+Since $\Rad(0)=0$, convexity proves \eqref{eq:radial}.
+If $\abs v$ is constant, equality follows directly from the definition.
+For the converse, suppose $\abs v$ is not constant. At $tv$, $0<t<1$,
+the Hessian formula still holds for signed coordinates and zero
+coordinates; the quantities involving $K$ are interpreted by continuity.
+Strict concavity makes
+$\E K(\psi(tv))<K(\E\psi(tv))$.
+Since $v\ne0$, \eqref{eq:hessian} in direction $v$ is strictly positive.
+Therefore $t\mapsto\Rad(tv)$ is strictly convex on $(0,1)$, and its
+continuous extension satisfies $\Rad(cv)<c\Rad(v)$ for $0<c<1$.
+\end{proof}
+
+\begin{remark}[Attribution and terminology]
+The concavity of
+$((\psi')^2/\psi'')\circ\psi^{-1}$ is exactly the criterion underlying
+the convex quasi-arithmetic means in \cite{Means}.
+The signed version follows by absolute values.
+The functional $\Rad$ is generally not homogeneous, so we do not
+call it a norm. Convexity, rather than a norm triangle inequality,
+is what the proof needs.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Balancedness is preserved by each $T_r$. Apply Lemma~\ref{lem:convex}
+and the imported bound \eqref{eq:input}:
+\begin{equation}
+ \Rad(T_\mu u)
+ \le\int\Rad(T_r u)\,\mu(\dd r)
+ \le\int r\Rad(u)\,\mu(\dd r)
+ =\bar\rho\,\Rad(u).
+ \label{eq:proofchain}
+\end{equation}
+Apply the increasing function $\psi$, and use
+\eqref{eq:posterior}. For $u(x)=a x_i$,
+$T_\mu u=\bar\rho a x_i$, proving equality for every initial information
+level. If $u=f$ is balanced Boolean, then $\I(f)=L$ and $\Rad(f)=1$.
+\end{proof}
+
+\section{All equality cases}
+\label{sec:equality}
+
+The equality classification needs more than the assertion in the
+imported source that soft coordinates attain the bound. We derive
+uniqueness from its contraction inequality, the semigroup law, and
+finite Fourier analysis.
+
+For $S\subseteq[n]$ set $\chi_S(x)=\prod_{i\in S}x_i$.
+The Walsh expansion and its basic identities are
+\[
+ u=\sum_{S\subseteq[n]}\widehat u(S)\chi_S,\qquad
+ T_\rho\chi_S=\rho^{|S|}\chi_S,\qquad
+ \norm u_2^2=\sum_S\widehat u(S)^2.
+\]
+Balancedness means $\widehat u(\varnothing)=0$.
+
+\begin{lemma}[Rigidity for a fixed intermediate correlation]
+\label{lem:rigid}
+Let $\E u=0$ and $\abs u\le1$. If, for some $0<\rho_0<1$,
+\[
+ \Rad(T_{\rho_0}u)=\rho_0\Rad(u),
+\]
+then $u=0$ or $u(x)=a x_i$ for some $i$ and $0<\abs a\le1$.
+\end{lemma}
+
+\begin{proof}
+Assume $u\ne0$, and let $a=\Rad(u)>0$.
+For $\rho_0\le r\le1$, apply \eqref{eq:input} both to $u$ and to
+$T_r u$, using $T_{\rho_0}=T_{\rho_0/r}T_r$. This gives
+\[
+ \rho_0a=\Rad(T_{\rho_0}u)
+ \le\frac{\rho_0}{r}\Rad(T_ru)
+ \le\rho_0a.
+\]
+Thus $\E\psi(T_r u)=\psi(ra)$ throughout $[\rho_0,1)$.
+
+For $0<r<1$ every kernel entry in \eqref{eq:noise} is positive.
+Since $u$ is balanced and nonzero, all values of $T_ru$ lie strictly
+between $-1$ and $1$. Both sides of
+$\E\psi(T_r u)=\psi(ra)$ are therefore real analytic on $(0,1)$.
+The identity theorem extends this equality to all $0<r<1$.
+At $r=0$, comparison of quadratic terms gives
+\begin{equation}
+ a^2=W_1(u):=\sum_{i=1}^n\widehat u(\{i\})^2.
+ \label{eq:W1}
+\end{equation}
+Indeed $\psi(z)=z^2/2+O(z^4)$, and the first-order part of $T_ru$
+is $r\sum_i\widehat u(\{i\})x_i$.
+
+The function
+\[
+ s\longmapsto\psi(\sqrt s)=
+ \sum_{k\ge1}\frac{s^k}{2k(2k-1)}
+\]
+is strictly convex on $[0,1]$. Jensen and Parseval therefore give
+\[
+ a^2\ge\E u^2\ge W_1(u).
+\]
+By \eqref{eq:W1}, equality holds throughout. Thus $u$ has only
+degree-one Fourier coefficients, and $u^2$ is constant.
+Writing $u=\sum_i c_i x_i$ and expanding its square, the coefficients
+of $x_i x_j$ are $2c_i c_j$. They must all vanish.
+Only one $c_i$ can be nonzero, as claimed.
+\end{proof}
+
+\begin{theorem}[Complete equality classification]
+\label{thm:equality}
+In Theorem~\ref{thm:main} the following are all equality cases.
+
+\begin{enumerate}
+\item If $\mu((0,1))>0$, equality holds exactly for soft coordinates
+$u(x)=a x_i$, including $a=0$.
+\item If $\mu=(1-q)\delta_0+q\delta_1$ with $0<q<1$, equality holds
+exactly when $\abs{u(x)}$ is constant. Equivalently,
+$u=a f$ for a balanced Boolean $f$ and $0<a\le1$, or $u=0$.
+\item If $\mu=\delta_0$ or $\mu=\delta_1$, every balanced $u$ is an
+equality case.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If the endpoints of \eqref{eq:proofchain} are equal, the nonnegative
+continuous function
+\[
+ r\longmapsto r\Rad(u)-\Rad(T_r u)
+\]
+has integral zero. When $\mu((0,1))>0$, equality holds at at least one
+$r\in(0,1)$, so Lemma~\ref{lem:rigid} applies.
+Soft coordinates attain equality, proving the first case.
+
+In the second case $T_\mu u=q u$ because $\E u=0$.
+The radial part of Lemma~\ref{lem:convex} gives the exact classification.
+The third case follows from $T_0u=0$ and $T_1u=u$.
+\end{proof}
+
+\begin{remark}[A discontinuity in the set of optimizers]
+The optimal value $\psi(\bar\rho)$ changes continuously with the law
+$\mu$, but its set of Boolean maximizers can change abruptly.
+Adding any positive mass at an intermediate correlation to a nontrivial
+$\{0,1\}$ mixture reduces the Boolean maximizers from all balanced
+Boolean functions to signed coordinates.
+No uniform quantitative rigidity estimate can ignore how much
+intermediate noise is present.
+\end{remark}
+
+\section{Quantitative stability for preserve-or-resample noise}
+\label{sec:radial-stability}
+
+The endpoint mixture has many optimizers, so proximity to a single
+coordinate is the wrong stability conclusion there. The right quantity
+is the variability of the squared reliability $u(x)^2$.
+
+\begin{proposition}[Quantitative radial stability]
+\label{prop:radial-stability}
+Let $u$ be a nonzero real field on any finite probability space, with
+$\abs u\le1$, and put $M=\Rad(u)$. For every $0<c<1$,
+\begin{equation}
+ c\Rad(u)-\Rad(cu)\ge
+ \frac{c(1-c)}{256\Rad(u)}\Var(u^2).
+ \label{eq:radial-stability}
+\end{equation}
+No balance hypothesis is required for this analytic inequality.
+The constant $1/256$ is explicit; no optimality of that constant is claimed.
+\end{proposition}
+
+\begin{proof}
+First take $\norm{u}_\infty<1$.
+Put $f(t)=\Rad(tu)$, $A(t)=\E\psi(tu)$, $B(t)=A''(t)$, and
+$V=\Var(u^2)$. The expansion $f(t)=t\norm u_2+O(t^3)$ gives the
+one-sided derivatives at zero needed below.
+
+From \eqref{eq:K} and $\atanh r\le r/(1-r^2)$, we have $K''\le-4$.
+Consequently $K(s)+2s^2$ is concave and
+\[
+ \E K(\psi(tu))\le K(A(t))-2\Var(\psi(tu)).
+\]
+Weighted Cauchy--Schwarz gives
+$A'(t)^2\le B(t)\E K(\psi(tu))$.
+Differentiating $\psi(f(t))=A(t)$ twice now yields
+\begin{equation}
+ f''(t)\ge
+ \frac{2B(t)\Var(\psi(tu))}
+      {(1-f(t)^2)(\atanh f(t))^3}.
+ \label{eq:radial-hessian}
+\end{equation}
+For $0<t\le1/2$, the derivative of
+$x\mapsto\psi(t\sqrt x)$ is at least $t^2/2$.
+The independent-copy formula for variance therefore gives
+$\Var(\psi(tu))\ge t^4V/4$.
+Also $f(t)\le tM\le1/2$ and $\atanh f(t)\le4f(t)/3$.
+The power series of $\psi$ shows
+$r^2/2\le\psi(r)\le r^2$ for $\abs r\le1$.
+Thus $B(t)\ge\E u^2\ge M^2/2$.
+Substituting these estimates in \eqref{eq:radial-hessian} gives
+\[
+ f''(t)\ge\frac{27}{256}\frac{tV}{M},
+ \qquad 0<t\le\frac12.
+\]
+
+Using $f(0)=0$, integration by parts gives
+\[
+ cf(1)-f(c)=\int_0^1G_c(t)f''(t)\dd t,\qquad
+ G_c(t)=
+ \begin{cases}
+ (1-c)t,&t\le c,\\
+ c(1-t),&t\ge c.
+ \end{cases}
+\]
+On $[0,1/2]$, $G_c(t)\ge c(1-c)t$.
+Outside that interval $f''\ge0$ by convexity.
+Hence
+\[
+ cf(1)-f(c)\ge
+ \frac{27c(1-c)V}{256M}\int_0^{1/2}t^2\dd t
+ =\frac{27c(1-c)V}{6144M}
+ \ge\frac{c(1-c)V}{256M}.
+\]
+For a closed-cube field, apply the inequality to $su$ and let $s\uparrow1$.
+Its denominator tends to $M>0$ and
+$\Var((su)^2)=s^4V$, proving the boundary case.
+\end{proof}
+
+\begin{corollary}[An explicit information deficit]
+\label{cor:reset-stability}
+For balanced $u$ and $\mu=(1-q)\delta_0+q\delta_1$, $0<q<1$,
+\begin{equation}
+ \psi\!\left(q\psi^{-1}(\I(u))\right)-\I(T_\mu u)
+ \ge\frac{q^2(1-q)}{512}\Var(u^2).
+ \label{eq:reset-stability}
+\end{equation}
+Thus a small information deficit forces the squared conditional
+reliability $u(x)^2$ to be nearly constant, independently of dimension.
+\end{corollary}
+
+\begin{proof}
+The case $u=0$ is immediate.
+Let $M=\Rad(u)$, $B=qM$, and $C=\Rad(qu)$.
+Then $0\le C\le B$ and
+\[
+ \psi(B)-\psi(C)
+ =\int_C^B\atanh s\dd s
+ \ge\frac{B^2-C^2}{2}
+ \ge\frac B2(B-C).
+\]
+Apply Proposition~\ref{prop:radial-stability} with $c=q$.
+\end{proof}
+
+\section{Nonlocal resampling and fractional cube noise}
+\label{sec:nonlocal}
+
+The same radius gives an exact entropy-dissipation profile for noise
+processes that need not flip one coordinate at a time.
+
+Let the number operator be
+\[
+ N=\frac12\sum_{i=1}^n(\Id-\mathrm{flip}_i),
+ \qquad N\chi_S=|S|\chi_S,\qquad e^{-tN}=T_{e^{-t}}.
+\]
+Let $b\ge0$, and let $\nu$ be a nonnegative measure on $[0,1)$ satisfying
+\begin{equation}
+ \int_{[0,1)}(1-r)\,\nu(\dd r)<\infty.
+ \label{eq:levy}
+\end{equation}
+Define
+\begin{align}
+ \mathcal L
+ &=bN+\int_{[0,1)}(\Id-T_r)\,\nu(\dd r),\\
+ \lambda&=b+\int_{[0,1)}(1-r)\,\nu(\dd r).
+ \label{eq:generator}
+\end{align}
+For $|S|=k$, its Fourier multiplier is
+\[
+ \ell(k)=bk+\int(1-r^k)\,\nu(\dd r),\qquad \ell(0)=0.
+\]
+These integrals converge because $1-r^k\le k(1-r)$.
+For $k\ge1$, $\ell(k)\ge\ell(1)=\lambda$,
+so $\lambda$ is the spectral gap when it is positive.
+
+\begin{theorem}[Sharp nonlocal entropy dissipation]
+\label{thm:generator}
+Let $u:\Omega_n\to(-1,1)$ be balanced, and put
+$a=\psi^{-1}(\I(u))$. Then
+\begin{equation}
+ \boxed{\quad
+ \E[(\atanh u)\mathcal Lu]\ge
+ \lambda\,a\atanh a.\quad}
+ \label{eq:dissipation}
+\end{equation}
+At $a=0$ the right side is defined as zero.
+For every balanced $u:\Omega_n\to[-1,1]$ and every $t\ge0$,
+\begin{equation}
+ \boxed{\quad
+ \I(e^{-t\mathcal L}u)
+ \le\psi\!\left(e^{-\lambda t}\psi^{-1}(\I(u))\right).\quad}
+ \label{eq:flow}
+\end{equation}
+Interior soft coordinates attain the dissipation bound. Soft coordinates
+attain the finite-time bound at every initial information level, including
+the endpoint. Thus the constant and the entire profile are optimal.
+\end{theorem}
+
+\begin{proof}
+For a balanced interior nonzero $u$, $\Rad$ is differentiable and
+\[
+ D\Rad(u)[v]=\frac{\E[(\atanh u)v]}{\atanh a}.
+\]
+Convexity supplies the supporting-hyperplane inequality
+\[
+ \Rad(T_ru)\ge
+ a+\frac{\E[(\atanh u)(T_ru-u)]}{\atanh a}.
+\]
+Together with \eqref{eq:input}, this gives, for $0\le r<1$,
+\begin{equation}
+ \E[(\atanh u)(u-T_ru)]\ge(1-r)a\atanh a.
+ \label{eq:jump}
+\end{equation}
+Differentiating
+$\Rad(e^{-tN}u)\le e^{-t}a$ at $t=0+$ also gives
+\begin{equation}
+ \E[(\atanh u)Nu]\ge a\atanh a.
+ \label{eq:local}
+\end{equation}
+Multiply \eqref{eq:local} by $b$ and integrate \eqref{eq:jump}
+against $\nu$. This proves \eqref{eq:dissipation}.
+All integrals are finite: in a fixed finite cube,
+$\norm{\Id-T_r}_{2\to2}\le n(1-r)$, and $\atanh u$ is bounded.
+The zero field is immediate.
+
+For completeness, $e^{-t\mathcal L}$ is a mean-preserving Markov
+operator. When $\nu$ is finite and nonzero, write
+$\int(\Id-T_r)\,\nu(\dd r)=v(\Id-K)$, with $v=\nu([0,1))$ and $K$
+a Markov operator (the zero measure is immediate). Then
+\[
+ e^{-tv(\Id-K)}=e^{-tv}\sum_{j\ge0}\frac{(tv)^j}{j!}K^j
+\]
+is Markov, and it commutes with $e^{-tbN}$.
+For an infinite $\nu$, truncate to $[0,1-1/j]$.
+Condition~\eqref{eq:levy} gives convergence of the generators in
+operator norm, hence convergence of their exponentials.
+The limiting operator remains Markov and preserves the mean.
+
+For interior initial data let $u_t=e^{-t\mathcal L}u$ and
+$a_t=\Rad(u_t)$. Every $u_t$ remains interior.
+If $u\ne0$, the finite-dimensional exponential is invertible, so
+$a_t>0$. Differentiation and \eqref{eq:dissipation} yield
+\[
+ \frac{\dd}{\dd t}\I(u_t)
+ =-\E[(\atanh u_t)\mathcal Lu_t]
+ \le-\lambda a_t\atanh a_t,
+ \qquad a_t'\le-\lambda a_t.
+\]
+Therefore $a_t\le e^{-\lambda t}a_0$.
+Boundary-valued initial data follow by applying this to $cu$,
+$0<c<1$, and letting $c\uparrow1$.
+Finally $\mathcal L(a x_i)=\lambda a x_i$, proving attainment.
+\end{proof}
+
+\begin{corollary}[The same optimal profile for every fractional power]
+\label{cor:fractional}
+For $0<\alpha<1$, define $N^\alpha$ by
+$N^\alpha\chi_S=|S|^\alpha\chi_S$, with $0^\alpha=0$.
+For every balanced interior $u$,
+\begin{equation}
+ \E[(\atanh u)N^\alpha u]\ge a\atanh a,\qquad
+ a=\psi^{-1}(\I(u)).
+ \label{eq:fractionalD}
+\end{equation}
+For every balanced $u$ with $\abs u\le1$,
+\begin{equation}
+ \I(e^{-tN^\alpha}u)\le
+ \psi\!\left(e^{-t}\psi^{-1}(\I(u))\right).
+ \label{eq:fractionalflow}
+\end{equation}
+These bounds are exact, independently of $n$ and $\alpha$.
+For interior nonzero $u$, equality in \eqref{eq:fractionalD}
+forces $u$ to be a soft coordinate.
+\end{corollary}
+
+\begin{proof}
+For $k>0$, integration by parts and the gamma integral give
+\[
+ \frac{\alpha}{\Gamma(1-\alpha)}
+ \int_0^\infty(1-e^{-ks})s^{-1-\alpha}\dd s=k^\alpha.
+\]
+Both boundary terms vanish because $0<\alpha<1$.
+Consequently, as an identity between operators on the finite cube,
+\begin{equation}
+ N^\alpha=
+ \frac{\alpha}{\Gamma(1-\alpha)}
+ \int_0^\infty(\Id-T_{e^{-s}})s^{-1-\alpha}\dd s.
+ \label{eq:fractional}
+\end{equation}
+The multiplier at $k=1$ is one. Theorem~\ref{thm:generator} therefore
+applies with $\lambda=1$.
+
+If equality holds in the dissipation inequality, the nonnegative
+deficits in \eqref{eq:jump} have zero integral in
+\eqref{eq:fractional}. Thus equality holds for some $r\in(0,1)$.
+At such an $r$, the supporting-hyperplane argument implies
+$\Rad(T_ru)=r\Rad(u)$: indeed
+\[
+ \E[(\atanh u)(u-T_ru)]
+ \ge(a-\Rad(T_ru))\atanh a
+ \ge(1-r)a\atanh a.
+\]
+Lemma~\ref{lem:rigid} applies.
+\end{proof}
+
+\begin{remark}[What the fractional statement says]
+Different powers damp degree-$k$ Fourier components at different rates
+$e^{-t k^\alpha}$. Nevertheless, after fixing the decay rate of a single
+coordinate to $e^{-t}$, their maximal retained information among
+balanced one-bit summaries at each initial information level is exactly
+the same. This is a nonlinear assertion stronger than a spectral-gap
+estimate for variance.
+\end{remark}
+
+\begin{corollary}[Several stages with dependent environmental qualities]
+\label{cor:stages}
+Consider finitely many successive stages. Their quality vector
+$(R_1,\ldots,R_m)\in[0,1]^m$ may have arbitrary dependence but is
+independent of the input and summary. Conditional on this entire
+vector, the stage and coordinate errors are independent.
+Then the sharp bound \eqref{eq:main} holds with
+\[
+ \bar\rho=\E\left[\prod_{j=1}^mR_j\right].
+\]
+If the qualities are independent, this equals $\prod_j\E R_j$.
+\end{corollary}
+\begin{proof}
+Conditional on the qualities, the total kernel is
+$T_{R_1}\cdots T_{R_m}=T_{\prod_jR_j}$.
+Apply Theorem~\ref{thm:main} to the law of that product.
+\end{proof}
+
+\section{Examples and limits of the theorem}
+\label{sec:limits}
+
+\subsection{Equal average noise, different behavior of nonoptimal summaries}
+
+Compare three laws of correlation with the same mean $q$:
+\[
+ \mu_{\rm fixed}=\delta_q,\qquad
+ \mu_{\rm two}=\tfrac12\delta_{q-d}+\tfrac12\delta_{q+d},\qquad
+ \mu_{\rm reset}=(1-q)\delta_0+q\delta_1,
+\]
+where $0\le d\le\min(q,1-q)$.
+For the parity of $k$ coordinates,
+\[
+ T_\mu\chi_S=\E[R^k]\chi_S,\qquad
+ I(\chi_S(X);Y)=\psi(\E[R^k]).
+\]
+Thus the same average quality does not determine every summary's
+performance. For $q=1/2$, $d=7/20$, and $k=3$, the three effective
+parity correlations are respectively
+\[
+ \frac18,\qquad \frac{247}{800},\qquad\frac12.
+\]
+The coordinate correlation is $1/2$ in all three channels, and the
+optimal balanced one-bit information is always $\psi(1/2)$.
+The code accompanying this manuscript calculates related parity
+examples and the three-bit majority under the same laws, as well as
+under uniform reliability on $[0,1]$.
+
+\IfFileExists{artifacts/common_noise_information.pdf}{
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\linewidth]{artifacts/common_noise_information.pdf}
+ \caption{Numerical illustrations generated by the accompanying code.
+ These are examples of the proved inequalities, not numerical proofs.
+ The exact noise models and normalizations are recorded with the figure
+ generator and its data.}
+ \label{fig:profiles}
+\end{figure}
+}{}
+
+\subsection{Balance is essential to the fixed-information extension}
+
+The source's fixed-rate theorem allows biased summaries.
+Our mixture extension cannot inherit that full scope.
+
+Take any nonconstant Boolean $f$ with mean $m\ne0$, $\abs m<1$, and the
+reset mixture $\mu=(1-q)\delta_0+q\delta_1$. Then
+\[
+ T_\mu f=m+q(f-m),\qquad I(f(X);X)=H(m).
+\]
+For a possibly biased field $v$, its information is
+$\E\psi(v)-\psi(\E v)$.
+Since $\Var(f)=1-m^2$ and $\psi''(m)=1/(1-m^2)$, Taylor expansion at
+$q=0$ gives
+\begin{align}
+ I(f(X);Y)&=\frac{q^2}{2}+O(q^3),\\
+ \psi\!\left(q\,\psi^{-1}(H(m))\right)
+ &=\frac{q^2r_m^2}{2}+O(q^4),
+ \qquad r_m=\psi^{-1}(H(m))<1.
+\end{align}
+The proposed biased version of \eqref{eq:main} is therefore false for
+all sufficiently small positive $q$.
+
+For a concrete example on two bits, let $f$ take $+1$ at three inputs
+and $-1$ at one input. Then $m=1/2$. At $q=1/10$,
+\[
+ \begin{array}{rl}
+ I(f(X);Y)&\approx0.00481700696933074,\\
+ \psi(q\,\psi^{-1}(H(1/2)))&\approx0.00444575410525343.
+ \end{array}
+\]
+The analytic expansion proves the obstruction; these decimal values
+are an independently reproducible illustration.
+This counterexample concerns the \emph{fixed-initial-information}
+profile. It does not assert failure of every possible universal bound
+for biased summaries.
+
+\subsection{The environment must remain hidden}
+
+If the observer also receives $R$, a soft coordinate satisfies
+\[
+ I(U;Y,R)=\E\psi(aR).
+\]
+For $a\ne0$ and nonconstant $R$, strict convexity of $\psi$ makes this
+strictly larger than $\psi(a\E R)$.
+The conclusion of Theorem~\ref{thm:main} is specifically about $Y$,
+not $(Y,R)$.
+
+\subsection{Positive marginal correlations alone do not suffice}
+
+If one permits negative latent correlations, let
+$\mu=\tfrac12\delta_{-1}+\tfrac12\delta_1$ and $f(x)=x_1x_2$.
+The parity is transmitted perfectly, whereas $\E R=0$.
+A formula using only $\psi(\E R)$ would give zero.
+
+Even exchangeable errors with positive single-coordinate correlation
+are insufficient without the mixture model.
+On three bits, flip exactly one uniformly selected coordinate.
+Each coordinate has correlation $1/3$, but the three-bit parity
+is always negated and hence transmitted without loss.
+Its information is $L>\psi(1/3)$.
+This distribution is not a mixture of the independent nonnegative
+correlation kernels used in the theorem.
+
+\section{Verification, novelty, and remaining research questions}
+\label{sec:status}
+
+\subsection{Proof status}
+
+The mathematical proof is complete relative to the explicitly stated
+input \eqref{eq:input}. The new arguments are finite-dimensional
+convexity, semigroup reasoning, Fourier analysis on a finite cube, and
+convergent integrals of finite-dimensional operators.
+Two independent mathematical reviews checked the crucial convexity,
+the balanced hypothesis, the equality argument, and the generator
+normalizations. These are separate derivations by assistant agents,
+not external peer review.
+
+We inspected the source manuscript, the Lean comparator statement,
+the comparator configuration, and the solution wrapper for the imported
+theorem. We did not rebuild the source's transitive Lean project in this
+workspace. The new results in this manuscript have not been compiled
+in Lean. The supplied formalization plan makes that distinction explicit;
+it is a development plan, not a proof certificate.
+
+The computational artifacts enumerate small examples and test algebraic
+and normalization checks. They do not substitute for the arguments above.
+The machine-readable verification report records the actual checks,
+their counts, tolerances, and outcomes.
+
+\subsection{Novelty and significance}
+
+The sharp fixed-rate input belongs to the cited repository.
+The convex-mean criterion belongs to established literature.
+The proposed contribution is their combination into the exact
+hidden-environment theorem, its full equality classification, and the
+sharp fractional/nonlocal entropy profile.
+
+Targeted searches through November 30, 2026 examined phrases involving
+Courtade--Kumar, mixtures of binary symmetric channels, correlated and
+exchangeable noise, convex entropy means, subordination, and fractional
+cube entropy. They did not locate the exact extension stated here.
+This is a bounded literature check, not proof of novelty or priority.
+We therefore describe the result as a \emph{candidate new sharp
+extension}, rather than certify a field-wide breakthrough.
+
+The extension has substantive content: ordinary conditioning gives a
+strictly weaker answer; dependence between the errors is genuine;
+the exact optimizer structure changes at the endpoint-only laws; and
+an entire class of nonlocal dynamics has a common nonlinear optimum.
+
+\subsection{Questions opened by the proof}
+
+\begin{enumerate}
+\item Determine the optimal fixed-information profile for \emph{biased}
+summaries under a general law $\mu$. Section~\ref{sec:limits} proves
+that simply copying the balanced profile is impossible.
+\item Characterize other probability laws on error vectors for which
+a coordinate optimizes the information of every balanced binary summary.
+Finite exchangeability alone does not suffice.
+\item Find sharp quantitative stability estimates in terms of the mass
+of intermediate correlations. Any such estimate must degenerate toward
+nontrivial mixtures of $\delta_0$ and $\delta_1$.
+\item Formalize entropy-radius convexity and its mixture-transfer lemma
+against the pinned source interface, then formalize the equality and
+fractional-generator statements.
+\end{enumerate}
+
+\appendix
+\section{Source audit and reproducibility}
+\label{app:audit}
+
+\subsection{Imported statement}
+
+The source manuscript is:
+\begin{quote}\small
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-binary-information-contraction-on-the-discrete-cube-September-24-2026/build/main.tex}
+\end{quote}
+Its Theorem~1.1 states, for arbitrary soft channels,
+\[
+ I(T_\rho u)\le\psi\!\left(\abs\rho\,\psi^{-1}(I(u))\right),
+ \qquad I(u)=\E\psi(u)-\psi(\E u).
+\]
+For balanced $u$, this is exactly \eqref{eq:input} after applying
+$\psi^{-1}$.
+
+The statement file
+\path{lean/ComparatorChallenges/SoftChannel204.lean}
+defines \texttt{SoftContraction} and the bundled statement
+\path{OAI.SoftChannel204.fullMain}.
+A \texttt{sorry} in that file is the comparator's challenge placeholder;
+it is not the solution proof.
+The configuration
+\path{lean/ComparatorChallenges/SoftChannel204.json}
+points to solution module
+\path{OAI.InformationTheory.SoftChannel.Main}.
+That module proves \texttt{softContraction} using
+\path{CourtadeKumar.all_soft_contraction} and assembles
+\texttt{fullMain}.
+The comparator permits \texttt{propext}, \texttt{Quot.sound}, and
+\texttt{Classical.choice}; its configuration has
+\texttt{enable\_nanoda=false}.
+These are inspected source facts, not a claim of a fresh successful
+comparator run. The pinned toolchain is Lean \texttt{v4.34.1}.
+
+\subsection{Files in the research archive}
+
+The archive contains the manuscript source and PDF; reproducible Python
+code; illustrative plots; an actual numerical-verification report;
+pinned-source metadata; literature-search notes; independent proof
+reviews; and a formalization plan. The top-level \texttt{README.md}
+records build and reproduction commands and the status of each artifact.
+Only this manuscript's full proof, together with the imported theorem,
+is intended to justify the mathematical assertions for arbitrary
+dimensions.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{OAI}
+OpenAI,
+\emph{Sharp binary-information contraction on the discrete cube},
+September 24, 2026, Theorem 1.1 and accompanying Lean sources.
+Repository snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-binary-information-contraction-on-the-discrete-cube-September-24-2026}.
+
+\bibitem{Means}
+J.~Chudziak, D.~G{\l}azowska, J.~Jarczyk, and W.~Jarczyk,
+\emph{On weighted quasi-arithmetic means which are convex},
+Mathematical Inequalities \& Applications \textbf{22} (2019), no.~4,
+1123--1136.
+\href{https://doi.org/10.7153/mia-2019-22-77}{doi:10.7153/mia-2019-22-77}.
+\url{https://files.ele-math.com/articles/mia-22-77.pdf}.
+
+\bibitem{Anthropic}
+Anthropic,
+\emph{formal-math}, repository snapshot
+\texttt{487d55985d80f85f6b749248c513ec43eae38336},
+inspected November 30, 2026.
+\url{https://github.com/anthropics/formal-math}.
+Used for research-direction selection; no result from this repository
+is assumed in the proof.
+
+\end{thebibliography}
+\end{document}
+

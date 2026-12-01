@@ -1,0 +1,512 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{lmodern}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\fr}{\operatorname{Frob}}
+\newcommand{\et}{\mathrm{\acute et}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\title{Arithmetic equivalence from small primes\\\large A Galois-closure-free effective second-moment theorem}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the totally real and CM extended Riemann hypotheses established by the
+AxiomMath project under its stated literature inputs, we prove a uniform, explicit
+finite-prime criterion for arithmetic equivalence. If two number fields of degree
+$n$ in this class have absolute discriminants $D_K,D_L$ and different Dedekind
+zeta functions, then some unramified prime
+$p\le 10^4(4n^2+4n\log(D_KD_L))^2$
+has different numbers of degree-one prime ideals in the two fields. Moreover,
+every dyadic interval beyond an explicit polynomial threshold contains
+$\gg x/(n^2\log x)$ such witnesses. The proof replaces a Galois-closure
+Chebotarev estimate by the prime ideal theorem for three finite \'{e}tale
+algebras of total degree $4n^2$. Exact Galois orbit counts, higher moments, and
+cyclotomic restriction tests follow from the same argument. All constants are
+conservative. The qualitative density bound is due to earlier work; the new
+contribution pursued here is the explicit effective, low-degree moment method.
+\end{abstract}
+
+\section{Statement and scope}
+Call a number field \emph{admissible} if it is totally real or CM. A finite
+\'{e}tale $\Q$-algebra is admissible if each field factor is admissible. For a
+number field $K$ let $d_K=[K:\Q]$, $D_K=|\disc(\mathcal O_K)|$, and
+\[
+ a_K(p)=\#\{\mathfrak p\subset\mathcal O_K:N\mathfrak p=p\}.
+\]
+For a finite product of fields use the sum of their $a_K(p)$, the sum of their
+degrees, the product of their absolute discriminants, and the product of their
+zeta functions. All logarithms are natural. Let $R$ be any positive integer
+multiple of $D_KD_L$ (the option to exclude further primes is useful in
+applications). Set
+\begin{equation}\label{B}
+ N=d_K+d_L,\qquad B=N^2+2N\log R.
+\end{equation}
+Define $W(x)=\{p\le x:p\nmid R,\ a_K(p)\ne a_L(p)\}$.
+
+\begin{theorem}[Small-prime criterion]\label{main}
+For admissible fields $K,L$, assuming Input~\ref{input} below, if their
+Dedekind zeta functions differ, $W((100B)^2)$ is nonempty. Consequently,
+\[
+ \zeta_K=\zeta_L\iff a_K(p)=a_L(p)
+ \quad\text{for every prime }p\le (100B)^2,\ p\nmid R.
+\]
+If the degrees are equal to $n$, then, for $x\ge(100B)^2$,
+\begin{equation}\label{count}
+ \# W(x)\ge \frac{x}{2n^2\log x}.
+\end{equation}
+In fact for every real $X\ge (1000B)^2$,
+\begin{equation}\label{interval}
+ \#\{X<p<2X:p\nmid R,\ a_K(p)\ne a_L(p)\}
+ \ge \frac{X}{2n^2\log(2X)}.
+\end{equation}
+These assertions also hold for admissible finite \'{e}tale algebras, with the
+conventions above.
+\end{theorem}
+
+For the choice $R=D_KD_L$ the bound in equal degree is
+$O(n^2(n+\log D_K+\log D_L)^2)$. No common normal closure need be supplied,
+and none is constructed. In contrast, the effective criterion of Mantilla-Soler
+\cite[Theorem 5.7]{mantilla} uses the discriminant and degree of a common
+normal closure. Our comparison is with that particular theorem, not a claim
+that the general effective multiplicity-one literature has been exhausted.
+The degree of a normal closure can be $n!$ even for totally real fields.
+
+\begin{theorem}[Exact modular moment recovery]\label{gram}
+For admissible finite \'{e}tale algebras $A,C$ of degrees $a,c$, and $R$ a
+multiple of $D_AD_C$, let $r(A,C)$ be the number of field factors of $A\otimes_\Q C$.
+Write
+\[
+ H=ac+c\log D_A+a\log D_C+\log R.
+\]
+For $x\ge (200H)^2$, $r(A,C)$ is the unique nearest integer to
+\begin{equation}\label{round}
+ \frac{2}{x}\sum_{\substack{p\le x\\p\nmid R}}
+       a_A(p)a_C(p)\log p\,(1-p/x).
+\end{equation}
+In particular the complete Gram matrix of any finite family of permutation
+characters of admissible fields can be recovered by a finite scan of small
+primes. All rational linear relations between these characters, and hence all
+integer multiplicative relations between their Dedekind zeta functions, are
+then determined by rational linear algebra.
+\end{theorem}
+
+We prove both theorems from a common analytic estimate, then give extensions
+and an explicit algorithm. The main theorems require neither the Anthropic
+results nor any unproved statement from the OpenAI catalogue. Section~\ref{scope}
+explains the source dependency precisely.
+
+\section{The analytic and algebraic inputs}
+\begin{theorem}[Adopted ERH input, AxiomMath]\label{input}
+The pole-removed Dedekind zeta function of every totally real or CM field
+has no zero with real part greater than $1/2$.
+\end{theorem}
+This is the mathematical interpretation of
+\texttt{LiteratureERH.totallyReal\_poleRemovedZeta} and
+\texttt{LiteratureERH.cm\_poleRemovedZeta} in \cite{axiom}. The functional
+equation implies that all nontrivial zeros lie on the critical line. We take the
+source statement, including the identification of its pole-removed function
+with $(s-1)\zeta_K(s)$, as a hypothesis in accordance with the task. It is not
+necessary to assume ERH for fields of mixed signature, nor Artin holomorphy.
+
+\begin{lemma}[Closure under products and base change]\label{closure}
+Every subfield of the normal closure of a finite collection of admissible
+fields (or its compositum with any cyclotomic field) is admissible. Thus
+all field factors of every tensor product of admissible finite \'{e}tale
+algebras are admissible.
+\end{lemma}
+\begin{proof}
+For a CM field $K$, let $j_K$ be complex conjugation; for a totally real field
+let $j_K=1$. For any embedding $\sigma:K\hookrightarrow\C$,
+$\overline{\sigma(z)}=\sigma(j_Kz)$. In the common normal closure $E$ of
+all the fields, complex conjugation $j$ is therefore central in $\Gal(E/\Q)$:
+on the images of each generating field, both $jg$ and $gj$ send $\sigma(z)$
+to $(g\sigma)(j_Kz)$. The same holds if we adjoin a cyclotomic field.
+For any subgroup $H\le\Gal(E/\Q)$, centrality ensures that $j$ stabilizes
+$E^H$. If $j$ acts trivially there, all embeddings of $E^H$ are real. If it
+acts nontrivially, no embedding is real, and the fixed subfield of its
+restriction is totally real of index two. This is precisely the CM condition.
+Finally, each field factor of a tensor product embeds into $E$ by choosing
+embeddings of the constituent factors into $E$.
+\end{proof}
+
+\begin{lemma}[Tensor discriminants]\label{disc}
+For finite \'{e}tale algebras $A,C$ of degrees $a,c$,
+\[
+ d_{A\otimes C}=ac,\qquad D_{A\otimes C}\le D_A^{c}D_C^{a}.
+\]
+More precisely, $D_{A\otimes C}$ divides $D_A^cD_C^a$, with a square quotient.
+\end{lemma}
+\begin{proof}
+The tensor of their maximal integral orders embeds as an order of full rank
+in the maximal order of the tensor algebra. In tensor bases its trace Gram
+matrix is the Kronecker product of the two trace Gram matrices. Its determinant
+is the signed product of the two discriminants with exponents $c,a$. The
+square of the index accounts for the ratio of order and maximal-order
+absolute discriminants. This argument also applies to products of fields.
+\end{proof}
+
+\begin{lemma}[Prime-only smoothed estimate]\label{smoothed}
+Suppose every field factor of an admissible finite \'{e}tale algebra $A$ satisfies
+ERH. Write $d=d_A$, $D=D_A$, and $r=r(A)$ for its number of field factors.
+For every real $x\ge3$ and positive integer $R$,
+\begin{equation}\label{smestimate}
+ \left|\sum_{\substack{p\le x\\p\nmid R}} a_A(p)\log p\,(1-p/x)
+           -\frac{rx}{2}\right|
+ \le 40\sqrt x(\log D+d)+d\log R.
+\end{equation}
+The tent weight
+\[
+ t_X(u)=\max\{0,1-2|u-3X/2|/X\}
+\]
+satisfies, for $X\ge3$,
+\begin{equation}\label{tent}
+ \left|\sum_{p\nmid R} a_A(p)\log p\,t_X(p)-\frac{rX}{2}\right|
+ \le 350\sqrt X(\log D+d)+d\log R.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By additivity it is sufficient to consider a single field $E$, of degree $d$.
+Let $\Lambda_E(k)$ be the coefficient of $k^{-s}$ in $-\zeta_E'/\zeta_E(s)$,
+and put $F_E(x)=\sum_{k\le x}\Lambda_E(k)(x-k)$.
+The explicit smoothed prime ideal theorem of Greni\'e and Molteni
+\cite[Theorem 1.1]{gm} implies, for $x\ge3$,
+\begin{equation}\label{GM}
+ \left|F_E(x)-x^2/2\right|\le20x^{3/2}(\log D+d).
+\end{equation}
+Indeed, for $d\ge2$ their upper bound for the absolute error is at most
+\begin{align*}
+ &x^{3/2}(0.5375\log D+5.3879)+d x\log x\\
+ &\quad+x(1.0155\log D+8.3419)+\log D+4.
+\end{align*}
+Use $\log x\le\sqrt x$, $x\ge3$, $d\ge2$ to majorize this by the right side
+of \eqref{GM}. For $E=\Q$ the bound $0.0462x^{3/2}+1.838x$ given in the
+same theorem suffices. Thus the deliberately generous constant $20$ is valid
+uniformly.
+
+For a rational prime $p$ and $k\ge1$,
+$0\le\Lambda_E(p^k)=\log p\sum_{\mathfrak p\mid p,\ f_{\mathfrak p}\mid k}
+ f_{\mathfrak p}\le d\log p$, where $f_{\mathfrak p}$ is the residue degree.
+At $k=1$ this coefficient is exactly $a_E(p)\log p$. To remove higher
+prime powers, use the elementary bound $\theta(y)=\sum_{p\le y}\log p\le4y$.
+For completeness, primes $\lceil m/2\rceil<p\le m$ divide
+$\binom{m}{\lfloor m/2\rfloor}$, whose logarithm is at most $m\log2$.
+Induction on integral $m\ge2$ gives $\theta(m)\le4m$ (the case $m=1$ is clear),
+and taking floors gives the real version. For $y>1$,
+\[
+ \pi(y)\le\sqrt y+2\theta(y)/\log y\le9y/\log y,
+\]
+where $\log y\le\sqrt y$. Hence
+\[
+ \sum_{\substack{p^k\le x\\k\ge2}}\log p
+ \le \pi(\sqrt x)\log x\le18\sqrt x.
+\]
+Divide \eqref{GM} by $x$, remove these powers at cost $18d\sqrt x$, and
+remove primes dividing $R$ at cost at most $d\log R$. This proves
+\eqref{smestimate} with $40$.
+
+For the tent, take $h=X/2$ and form
+\[
+ \frac{F_E(2X)-2F_E(3X/2)+F_E(X)}{h}.
+\]
+The coefficient of $\Lambda_E(k)$ is exactly $t_X(k)$, including zero at
+both endpoints. The main term is $h$. The error from \eqref{GM} is at most
+\[
+ 40\big(2^{3/2}+2(3/2)^{3/2}+1\big)\sqrt X(\log D+d)
+ <301\sqrt X(\log D+d).
+\]
+Removing higher prime powers costs at most $18d\sqrt{2X}$, and removing
+primes dividing $R$ costs at most $d\log R$. The resulting constant is
+less than $350$. Summing over the factors of $A$ proves both claims.
+\end{proof}
+
+\section{The second-moment argument}
+Let $E/\Q$ be a common finite Galois splitting field used solely in the proof,
+$G=\Gal(E/\Q)$. For any finite \'{e}tale algebra $A$ split by $E$, write $X_A$
+for the finite $G$-set of its embeddings in $E$ (a disjoint union over field
+factors), and let $\chi_A$ denote its permutation character. We use the
+following standard facts of Artin formalism:
+\begin{equation}\label{frobs}
+ a_A(p)=\chi_A(\fr_p),\qquad L(s,\chi_A)=\zeta_A(s),
+\end{equation}
+where the first identity holds at unramified primes. A prime unramified in
+every constituent field is unramified in their common normal closure: its
+inertia acts trivially on every embedding set and hence on the splitting field.
+The second identity holds also at ramified primes. In particular
+$\zeta_A=\zeta_C$ if and only if $\chi_A=\chi_C$: the nontrivial direction
+follows from equality of the coefficients at good primes and qualitative
+Chebotarev. Further,
+\[
+ X_{A\otimes C}=X_A\times X_C,\qquad
+ \chi_{A\otimes C}=\chi_A\chi_C.
+\]
+The number $r(A\otimes C)$ is the number of $G$-orbits on the product, which by
+Burnside's lemma is the inner product $\langle\chi_A,\chi_C\rangle$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $\eta=\chi_K-\chi_L$ and $M=\langle\eta,\eta\rangle$.
+As a squared norm of an integral virtual character, $M$ is a nonnegative
+integer, zero exactly when the zeta functions agree. If the degrees agree
+and $\eta\ne0$, then $M\ge2$: otherwise $\eta$ would equal plus or minus a
+single irreducible character, contradicting $\eta(1)=0$.
+For $p\nmid R$, the degree-one coefficients satisfy
+\[
+ (a_K(p)-a_L(p))^2=a_{K\otimes K}(p)+a_{L\otimes L}(p)
+                     -2a_{K\otimes L}(p).
+\]
+Apply Lemma~\ref{smoothed} to the three algebras with signed coefficients
+$1,1,-2$. By Lemmas~\ref{closure} and \ref{disc}, the sum of their degrees
+weighted by the absolute coefficients is $N^2$ and the corresponding sum of
+log discriminants is at most $2N\log(D_KD_L)$. Their signed sum of numbers
+of components is $M$. Thus
+\begin{align}
+ S(x)&:=\sum_{\substack{p\le x\\p\nmid R}}(a_K(p)-a_L(p))^2
+                             \log p\,(1-p/x),\
+ \left|S(x)-Mx/2\right|&\le40B\sqrt x+N^2\log R.\label{error}
+\end{align}
+Since $N^2\le B$ and $\log R\le B$, for $x\ge(100B)^2$ this error
+is at most $(0.4+0.0001)x$. Therefore $S(x)>0$ if $M\ge1$.
+If $M\ge2$, $S(x)>x/2$. In equal degree $n$, each summand is at most
+$n^2\log x$, proving \eqref{count}. The reverse direction follows from
+\eqref{frobs} (or equality of the Dirichlet series).
+
+For \eqref{interval}, apply the tent estimate to the same signed combination.
+The error is at most $350B\sqrt X+N^2\log R$. At $X\ge(1000B)^2$ this is
+at most $(0.35+10^{-6})X$. With $M\ge2$, the tent-weighted sum exceeds $X/2$.
+Each nonzero term is supported on $X<p<2X$ and bounded by $n^2\log(2X)$.
+This proves the stated count. Products of fields obey the same argument;
+transitivity of $X_K,X_L$ was not used.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{gram}]
+By Lemma~\ref{disc}, $\log D_{A\otimes C}\le c\log D_A+a\log D_C$.
+Its prime coefficient is $a_A(p)a_C(p)$ for $p\nmid R$.
+Lemma~\ref{smoothed} shows that the difference between \eqref{round} and
+$r(A,C)$ is at most $80H/\sqrt x+2ac\log R/x$. At $x\ge(200H)^2$
+this is at most $0.4+0.00005<1/2$, because $ac\log R\le H^2$.
+The inner-product interpretation gives the Gram matrix claim. For rational
+coefficients $v$, the squared norm of $\sum_i v_i\chi_i$ is $v^TGv$;
+positive definiteness of the character inner product gives equivalence with
+$Gv=0$. Artin formalism gives the corresponding integer multiplicative
+relations among zeta functions, with the converse again by Dirichlet series
+at good primes and qualitative Chebotarev.
+\end{proof}
+
+\begin{remark}[Asymptotic density and precedence]
+Chebotarev gives the density of the disagreement set as the fraction of
+$g\in G$ for which $\eta(g)\ne0$. Since $|\eta(g)|\le n$ and $M\ge2$,
+this fraction is at least $2/n^2$. This also proves the stronger assertion
+for differing full residue-degree types. The qualitative bound had already
+been proved by Jiong Yang \cite{yang}, confirming Mantilla-Soler's conjecture.
+We do not claim this bound as a discovery. Here it is the integral norm gap
+that gives the explicit finite and dyadic versions.
+\end{remark}
+
+\section{Further effective consequences}
+\subsection{Exact low-order Galois orbit counts}
+\begin{corollary}[Recovering ordered-tuple orbits]\label{tuples}
+Let $K$ be admissible of degree $n$, $1\le k\le n$, and let $R$ be a positive
+multiple of $D_K$. Let $o_k$ be the number of orbits of its Galois group on
+ordered $k$-tuples of distinct embeddings. Put
+\[
+ H_k=n^k+k n^{k-1}\log D_K+\log R.
+\]
+For $x\ge(200H_k)^2$, $o_k$ is the nearest integer to
+\[
+ \frac{2}{x}\sum_{\substack{p\le x\\p\nmid R}}
+ (a_K(p))_k\log p\,(1-p/x),
+ \qquad (v)_k=v(v-1)\cdots(v-k+1).
+\]
+Thus fixed-order transitivity can be tested by a prime scan with a degree bound
+polynomial in $n$, without constructing a resolvent or Galois closure.
+\end{corollary}
+\begin{proof}
+The Galois-invariant distinct-tuple subset of $X_K^k$ corresponds to a direct
+factor $A_k$ of $K^{\otimes k}$. It has degree at most $n^k$, and its absolute
+discriminant is at most the absolute discriminant of $K^{\otimes k}$, since
+absolute discriminants of field factors are positive integers. Repeated
+application of Lemma~\ref{disc} yields the bound $D_K^{k n^{k-1}}$ for the
+latter. Its coefficient at $p\nmid R$ is the falling factorial of the number
+of fixed points, and its number of components is $o_k$. Apply
+Lemma~\ref{smoothed} and the same rounding argument as before. The action is
+$k$-transitive if and only if $o_k=1$.
+\end{proof}
+For example the number of irreducible factors of a defining irreducible
+polynomial for $K$ over $L$ is $r(K,L)$: this is the number of components of
+$L[T]/(f)$. Theorem~\ref{gram} recovers it using just rational primes.
+
+\subsection{Restriction to cyclotomic congruence classes}
+We can recover the norm of a restricted virtual character rather than only
+its full norm. This gives a relative criterion using a single arithmetic
+progression and no normal-closure discriminant.
+
+\begin{theorem}[Cyclotomic-restricted separation]\label{cyc}
+Let $K,L$ be admissible fields or finite \'{e}tale algebras, $q\ge1$ an integer,
+$J=\Q(\zeta_q)$, $j=\varphi(q)$, and $R$ a positive multiple of $qD_KD_L$.
+In a common normal closure including $J$, put $H_0=\Gal(E/J)$ and
+$M_0=\|\eta|_{H_0}\|^2$. With $N=d_K+d_L$, set
+\[
+ B_q=j\big(N^2+2N\log R+N^2\log q\big).
+\]
+If the restrictions of the permutation characters to $H_0$ differ, there
+exists $p\equiv1\pmod q$, $p\nmid R$, $p\le(100B_q)^2$, for which
+$a_K(p)\ne a_L(p)$. Equivalently, agreement for these finitely many primes
+holds if and only if the two base-changed algebras $K\otimes J,L\otimes J$
+have equal Dedekind zeta functions. The equivalence concerns their absolute
+zeta functions; no assertion about arbitrary residue classes is made.
+\end{theorem}
+\begin{proof}
+The permutation character of $J$ is $\chi_J=j\,1_{H_0}$, since $H_0$ is normal
+and $G/H_0$ has order $j$. Hence $\langle\eta^2\chi_J,1\rangle_G=M_0$.
+The signed combination of $K\otimes K\otimes J$,
+$L\otimes L\otimes J$, $K\otimes L\otimes J$ has this character. All factors
+are admissible by Lemma~\ref{closure}; their weighted sum of degrees is
+$jN^2$. Using $D_J\le q^j$ (the cyclotomic discriminant formula) and
+Lemma~\ref{disc}, the weighted sum of log discriminants is at most
+$j(2N\log(D_KD_L)+N^2\log q)$. Apply Lemma~\ref{smoothed}. For good primes
+$\chi_J(\fr_p)$ equals $j$ when $p\equiv1\pmod q$ and zero otherwise. Thus the
+analogue of \eqref{error} is
+\[
+ \left|j\sum_{\substack{p\le x,\ p\nmid R\\p\equiv1\ (q)}}
+ (a_K(p)-a_L(p))^2\log p(1-p/x)-M_0x/2\right|
+ \le40B_q\sqrt x+jN^2\log R.
+\]
+At the asserted cutoff the error is at most $0.4001x$, since $jN^2\le B_q$
+and $\log R\le B_q$. If $M_0>0$ it is at least one, and the weighted sum
+is positive. If $M_0=0$, all the indicated prime coefficients agree.
+Finally the character of the base-change difference over $\Q$ is
+$\eta\chi_J$, zero exactly when $\eta|_{H_0}=0$. This proves the equivalence.
+\end{proof}
+
+\section{An explicit modular algorithm}\label{algo}
+Let $f,g\in\Z[T]$ be monic separable polynomials defining admissible finite
+\'{e}tale algebras of degrees $n,m$. No computation of a maximal order or
+integer factorization is necessary. Put $R=|\disc(f)\disc(g)|\ge1$ and
+$b=1+\lfloor\log_2 R\rfloor$ (the integer bit length). By the index formula,
+$D_KD_L$ divides $R$, and $\log R\le b$. At $p\nmid R$, the number of linear
+factors of the reduction is precisely the degree-one coefficient, which is
+computed by
+\[
+ a_K(p)=\deg\gcd(f\bmod p,T^p-T),
+ \quad a_L(p)=\deg\gcd(g\bmod p,T^p-T).
+\]
+Scan the primes up to
+\[
+ X_0=\big(100((n+m)^2+2(n+m)b)\big)^2.
+\]
+Skip $p$ dividing $R$. If the two gcd degrees ever differ, return
+``inequivalent'' with $p$ as a certificate. If all agree, return
+``equivalent under Input~\ref{input}''. Modular exponentiation uses repeated
+squaring modulo the relevant polynomial, so each step takes polynomial bit
+time in $n,m,\log p$ and the coefficient bit lengths. Discriminants can be
+computed in polynomial bit time using exact resultants. Their bit lengths
+are polynomial in the dense input length by Hadamard's bound on the
+Sylvester matrix. Consequently $X_0$ and the total bit complexity are
+polynomial in that length. Elementary prime sieving suffices; the theorem is
+not an assertion of practical speed. A capped scan is not a proof of equality.
+The equality algorithm assumes the field-class promise, which can be certified
+for totally real polynomials by counting real roots, but is not in general
+verified for CM inputs by this procedure.
+
+For exact moment recovery, evaluate logarithms with certified rational error
+bounds. The analytic rounding margin is at least $0.09995$ from the nearest
+half integer. For instance if each $\log p$ is approximated with error at
+most $1/(100ac)$, the induced error in \eqref{round} is at most
+$2x ac/(100ac x)=0.02$, since at most $x$ primes occur and $a_A(p)a_C(p)\le ac$.
+This leaves a strict margin for exact rounding; analogous bounds hold for
+higher moments. Standard power-series evaluation with range reduction gives
+polynomial bit complexity at this precision. The supplied Python artifact
+implements the prime scan and an illustrative, non-certified numerical
+moment estimate; the above prescription is the certified variant.
+
+The OpenAI catalogue's family 142 states deterministic polynomial-time full
+factorization over prime fields \cite{openai}. It can be used if the entire
+residue-degree type is desired at each tested prime. It is not necessary for
+our prime-only algorithm, which uses elementary gcd calculations instead.
+
+\section{Research status and further questions}\label{scope}
+\paragraph{Sources and dependencies.}
+The decisive recent input is the AxiomMath ERH claim \cite{axiom}. The source
+README reports exactly three external declarations, corresponding to Yuan--Zhang
+(averaged Colmez), Dasgupta--Kakde (Brumer--Stark), and Dasgupta--Kakde--Silliman--Wang
+(the integral Brumer--Stark theorem), in addition to standard Lean axioms.
+We use the result as stipulated, not as an independently audited proof.
+The classical smoothed prime ideal estimate \cite{gm}, Artin formalism,
+finite Galois theory, character orthogonality and qualitative Chebotarev are
+also used. No analytic statement about general Artin $L$-functions is assumed.
+The other two supplied repositories were surveyed at catalogue level
+\cite{openai,anthropic}; only the AxiomMath input is essential. The Anthropic
+projects on complexity, lattice problems and zeta zeros do not enter the
+proof. We did not re-run any upstream Lean proof and the present derivation
+is not Lean-formalized.
+
+\paragraph{Novelty and limitations.}
+The method gives a polynomial-sized, modular-only certificate with explicit
+constants, exact moment recovery, and interval and cyclotomic-restricted
+variants. The known density theorem of Yang \cite{yang} is explicitly credited.
+The low-degree moment strategy resembles standard Rankin--Selberg and
+character-theoretic ideas; this note does not claim a literature-first
+priority for these effective statements, nor a resolution of a famous open
+problem. An unconditional theorem in ordinary mathematics depends on the
+validity and exact interpretation of the adopted ERH input. For mixed-signature
+fields the same proofs work conditional on ERH for their tensor factors,
+but the cited repository does not supply that in general. The proof is a
+research derivation, not a peer-reviewed result.
+
+\paragraph{Further research questions.}
+Can the $n^2$ factor in the prime cutoff be reduced by exploiting cancellation
+in the virtual tensor character and its conductor? Can the constants be reduced
+using the sharper numerical estimates in \cite{gm} or an optimized positive
+kernel? Can exact moment recovery in a prescribed nonidentity cyclotomic coset
+be obtained without paying the degree of the cyclotomic field, using the
+norm-twist results of \cite{axiom}? Can one obtain comparable bounds for
+Kronecker equivalence (equality of the existence of a degree-one prime), whose
+indicator is not a linear permutation character? Finally, a formalization
+could isolate Lemmas~\ref{closure}--\ref{smoothed} and the signed moment
+identity as reusable components.
+
+\begin{thebibliography}{9}
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real
+fields}, repository, retrieved 1 December 2026.
+\href{https://github.com/AxiomMath/erh-totally-real}{Repository};
+\href{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}{main.lean}
+(blob SHA \texttt{1c51bd49311f6a23690c9d8a4d2de4bff6c333cc}).
+\bibitem{gm} L. Greni\'e and G. Molteni, \emph{Explicit smoothed prime ideals
+theorems under GRH}, Math. Comp. \textbf{85} (2016), 1875--1899.
+\href{https://doi.org/10.1090/mcom3039}{doi:10.1090/mcom3039};
+\href{https://arxiv.org/abs/1312.4465}{arXiv:1312.4465}.
+\bibitem{mantilla} G. Mantilla-Soler, \emph{Density questions on arithmetic
+equivalence}, Proc. Amer. Math. Soc. \textbf{151} (2023), 2783--2794.
+\href{https://doi.org/10.1090/proc/16171}{doi:10.1090/proc/16171};
+\href{https://arxiv.org/abs/2106.01166}{arXiv:2106.01166} (theorem numbering
+in this note follows the preprint).
+\bibitem{yang} J. Yang, \emph{Density problems related to the ideal counting
+functions of number fields}, Acta Arith. \textbf{224} (2026), 353--362,
+published online 3 September 2026.
+\href{https://doi.org/10.4064/aa251014-28-4}{doi:10.4064/aa251014-28-4}.
+\bibitem{openai} OpenAI, \emph{Mathematics manuscript collection},
+\href{https://github.com/openai/math/blob/main/CONTENTS.md}{CONTENTS.md},
+family 142 (deterministic factorization over prime fields); retrieved
+1 December 2026.
+\bibitem{anthropic} Anthropic, \emph{formal-math},
+\href{https://github.com/anthropics/formal-math}{repository README}, retrieved
+1 December 2026.
+\end{thebibliography}
+\end{document}

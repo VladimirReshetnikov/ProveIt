@@ -1,0 +1,115 @@
+\section{The integral locality identity in full}
+\label{sec:locality-proof}
+
+For completeness we give the local operator argument underlying
+Lemma~\ref{lem:integral-locality}; it is the normal-ordering argument
+in Appendix B of \cite{anthropiceth}, written to separate the
+characteristic-zero calculation from the integral identities that
+are subsequently reduced modulo $p$.
+
+Work over $\mathbb Q$ in this subsection. For $m\ge1$ introduce
+\[
+ J_m(z)=\sum_{k\ne0}\binom{-k-1}{m-1}\nabla_kz^{-k-m}.
+\]
+Split $J_m$ into its creation part ($k<0$) and its annihilation part
+($k>0$). For a monomial $a=t^\mu$ define
+\[
+ Y_a(z)={:}\prod_{j=1}^{\ell(\mu)}J_{\mu_j}(z){:}
+       =\sum_r a[r]z^{r-|\mu|}.
+\]
+The colons mean that all creation operators are moved to the left
+of all annihilation operators without inserting commutator terms.
+The last equality is precisely \eqref{eq:integral-mode}.
+
+The basic commutator is
+$[\nabla_k,\nabla_{-l}]=k\mathbf1_{k=l}\operatorname{Id}$.
+Consequently, the scalar contraction between the annihilation part
+of $J_m(z)$ and the creation part of $J_n(w)$ is the expansion in
+$w/z$ of
+\begin{equation}
+\label{eq:bosonic-contraction}
+ \frac{\Gamma_{mn}}{(z-w)^{m+n}},\qquad
+ \Gamma_{mn}=(-1)^{m-1}
+ \frac{(m+n-1)!}{(m-1)!(n-1)!}.
+\end{equation}
+Indeed, for $m=n=1$ the contraction is
+$\sum_{k\ge1}kz^{-k-1}w^{k-1}=(z-w)^{-2}$; apply the divided
+derivatives $\partial_z^{m-1}/(m-1)!$ and
+$\partial_w^{n-1}/(n-1)!$. In the reversed product the corresponding
+kernel is
+$\Gamma_{nm}/(w-z)^{m+n}$, which is the same rational function.
+
+Let $a=t^\mu$ have weight $h'\le h$ and let $b=t^\nu$ have weight
+$h$. Put $q=h'+h$. Repeatedly commute annihilations from the first
+normal block through creations from the second. This expands
+$Y_a(z)Y_b(w)$ as a sum indexed by partial matchings between the
+parts of $\mu$ and those of $\nu$. A matched pair contributes
+\eqref{eq:bosonic-contraction}, and the unmatched factors remain in
+one normal product. The reversed product gives the same rational
+kernels, expanded in $z/w$ rather than $w/z$.
+
+The pole order of a matching is the sum of the weights of its
+matched parts. It is at most $q$, and it is strictly less than $q$
+unless the matching is complete. After multiplication by
+$(z-w)^q$, the two expansions therefore agree. For fixed input and
+output monomials of the same weight $e$, write their common matrix
+coefficient as $F(z,w)$. It is a Laurent polynomial: in an unmatched
+normal block, the annihilation modes must come from the input
+monomial and the creation modes from the output monomial, leaving
+only finitely many choices. Multiplication by $(z-w)^q$ clears every
+contraction denominator. Thus
+\[
+ F(z,w)=[t^\alpha](z-w)^qY_a(z)Y_b(w)t^\beta
+       =[t^\alpha](z-w)^qY_b(w)Y_a(z)t^\beta.
+\]
+These equalities can alternatively be obtained by truncating the
+modes first. For any fixed coefficient, the intermediate weight
+of the operator product is fixed, so only finitely many intermediate
+monomials occur. In a normal block its creation and annihilation
+indices are bounded by the fixed output and input monomials.
+The truncated matching expansions therefore stabilize
+coefficientwise and give the displayed identities.
+
+Every monomial of $F$ has total degree zero. Write
+$F(z,w)=\sum_sF_sz^sw^{-s}$. Expanding $(z-w)^q$ gives
+\[
+ F_s=\sum_{i=0}^{q}(-1)^i\binom qi
+ [t^\alpha]a[s-h+i]b[h-s-i]t^\beta.
+\]
+The reversed product gives the identical coefficient with the two
+modes exchanged. Since $q\le2h$, this is
+\eqref{eq:reverse-qs} for a homogeneous label $a$.
+
+At $z=w=1$, every incomplete matching vanishes because it retains
+a positive power of $z-w$. A complete matching has no unmatched
+operators, so its contribution is a scalar times the identity.
+Let their scalar sum be $\Gamma_{\mu\nu}$. It follows that
+\[
+ \sum_sF_s=F(1,1)=
+ \Gamma_{\mu\nu}\mathbf1_{\alpha=\beta}.
+\]
+To identify this scalar, take vacuum input and output. The normal
+product of any nonempty collection of unmatched fields has zero
+vacuum matrix coefficient. The original product therefore has
+vacuum coefficient
+$\Gamma_{\mu\nu}(z-w)^{-q}$, expanded in $w/z$.
+The coefficient of $w^0$ is $\Gamma_{\mu\nu}z^{-q}$.
+On the other hand, $b[h]1=b$: in a mode applied to $1$, every
+surviving operator is a creation; its index $l_j$ must satisfy
+$l_j\ge\nu_j$, and $\sum_jl_j=h=\sum_j\nu_j$ forces equality.
+Thus the same coefficient is $(a[-h]b)z^{-q}$. This proves
+\eqref{eq:qs-sum}.
+
+For the support assertion, if $s>e+h$, then
+$r=s-h+i>e$ in every original product, so $b[-r]$ kills the
+weight-$e$ input. If $s<-e-h$, then
+$r=s-h+i\le s+h<-e$ in every reversed product, so $a[r]$ kills
+that input. This proves \eqref{eq:qs-support}.
+Finally sum these homogeneous calculations over $a=\sum_{h'\le h}a_{h'}$.
+The binomial coefficient $\binom{h'+h}{i}$ is exactly the
+coefficient defining $a^{\langle i\rangle}$, giving all parts of
+Lemma~\ref{lem:integral-locality}. Since the final mode matrices
+are integral, the reduction and quotient argument in that lemma
+now applies without using divided derivatives in characteristic
+$p$.
+

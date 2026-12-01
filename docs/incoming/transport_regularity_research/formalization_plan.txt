@@ -1,0 +1,103 @@
+FORMALIZATION PLAN -- NOT A COMPLETED LEAN PROOF
+================================================
+
+Scope
+-----
+This is a proposed modular route for formalizing the manuscript. No Lean
+source for the new theorems is delivered or asserted to compile. The exact
+Python checks are not a replacement for kernel verification.
+
+A future implementation should select and pin a compatible Lean/Mathlib
+toolchain before translating these modules. The OpenAI repository scope note
+reports a formalized uniform one-third stability theorem, but the imported
+statement, definitions, transitive dependencies, and trust assumptions must
+be checked in the actual build. A paper-level accepted theorem should not be
+silently converted into a newly asserted Lean axiom while presenting the
+result as fully verified.
+
+1. Common probability and Hilbert-space setting
+----------------------------------------------
+Define K=[-1,1]^d, d>=2, and normalized restricted volume rho.
+Use equivalence classes in L^2(rho; R^d) for the map paths.
+Establish that boundaries of the affine cells have rho-measure zero.
+Reduce the finite identities to the first two coordinates by product
+integration. Keep the full squared transport cost explicit.
+
+2. Finite binary transport model
+-------------------------------
+Define w_b=e_1+b e_2, target laws
+(1-a) delta_(-a*w_b)+a delta_((1-a)*w_b), and cells
+H_b={x_1+b*x_2>1-2a}. Prove cell masses and first moments by iterated
+integration, with all source thresholds inside the square.
+
+Prove optimality and uniqueness directly using the rare-atom conditional
+probability and pointwise maximization of x_1+b*x_2-(1-2a).
+A separate finite two-by-two coupling calculation proves the exact W_2
+distance. This avoids needing general existence theorems for the explicit
+finite family.
+
+3. Exact assignment identities
+-----------------------------
+For a measurable set A of mass a, represent every deterministic sampler as
+(1_A-a) w_b. Prove the exact excess-cost identity, cell-to-cell formula
+E_b(H_c)=(b-c)^2/6, and full general map-distance identity including 1+b*c.
+Treat all equalities in L^2 or almost everywhere, rather than choosing
+unnecessary boundary representatives.
+
+4. The sharp accuracy frontier
+------------------------------
+Define the conflict region and its nonnegative weight.
+Prove its distribution F(t)=(a/4)(1-t/a)^2 on 0<=t<=a.
+Use the pointwise truncated-layer inequality and Tonelli's theorem to obtain
+the lower bound for arbitrary measurable assignments.
+Define the clipped odd function h_tau and prove the attaining sets have
+mass a, the prescribed mismatch, and equal endpoint excess costs.
+Handle tau=0 and tau=1 explicitly. Extend to general tilt intervals by a
+sheared coordinate, preserving the separate mass parameter.
+
+5. Dyadic schedule and C^1 gluing
+-------------------------------
+Use exactly:
+a_j=2^(-2j^2-4), N_j=2^(3j^2-2j),
+h_j=2^j sqrt(a_j), ell_j=2^j a_j^(3/2).
+Prove N_j is a positive integer, the total duration bound 67/96, and the
+action estimate 93/560<1/6. Verify the smoothstep derivative and its squared
+integral 6/5.
+
+First prove a generic Banach-valued gluing lemma: piecewise C^1 curves
+returning to zero, with derivatives zero at finite joins and uniformly
+vanishing derivative bounds at the accumulation time, extend C^1 by zero.
+Apply it to X and the scalar accuracy envelope eta.
+The midpoint label cell is fixed within each level.
+The radial accuracy envelope is r*a_j^2, not r^2*a_j^2.
+
+6. Variation and change of time
+------------------------------
+Define unrooted p-variation using finite partitions.
+Construct finite partitions containing marked pulse endpoints and prove
+the lower sums diverge for every real 0<p<3.
+Prove variation invariance under increasing homeomorphisms.
+For the explicit path, formalize the direct finite-cubic upper calculation.
+For general target curves, import the accepted one-third estimate and
+derive V_(3q)<=C^(3q)V_q partition by partition.
+The all-q sharpness construction requires a separate based-stage gluing
+estimate for q-variation.
+
+7. Fractional time regularity
+----------------------------
+Define the Bochner-valued fractional seminorm with nonnegative extended-real
+integrals. Derive subcritical membership from Holder control.
+For supercritical nonmembership, use positive-measure rectangles inside
+half-pulses, not isolated endpoint values.
+For approximately optimal samplers, retain strong measurability as a
+hypothesis and derive positive-measure separation from the general-interval
+accuracy bound. No theorem is planned at the critical Sobolev line s=1/3.
+
+Suggested order of completion
+-----------------------------
+Finish modules 2--4 first: they contain the exact geometric and optimization
+claims checked by the rational program. Then prove the generic gluing and
+variation lemmas, instantiate the explicit path, and finally handle the
+measurable fractional Sobolev extension. Mark every imported theorem and
+every remaining obligation openly until the complete dependency graph builds.
+

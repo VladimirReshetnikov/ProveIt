@@ -1,0 +1,491 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[letterpaper,margin=1.06in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\A}{\mathbb A}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\height}{\operatorname{ht}}
+\newcommand{\pair}{\operatorname{pair}}
+\newcommand{\cE}{\mathcal E}
+\title{Undecidable inversion of injective birational polynomial maps\\[4pt]\large Degree-five nonnegative self-maps, degree-three signed maps,\\ and universal scalar polynomial injections}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem reported in the
+2026 OpenAI mathematics collection, we prove that every computably enumerable
+set occurs as the intersection of the image of an integer polynomial injection
+$F:\N^d\to\N^d$ with a coordinate ray. The map has total degree at most five,
+is birational over $\Q$, and has a rational inverse off a single exceptional
+hypersurface. Image membership and inversion outside the ray are polynomial-time
+computable. With a suitable halting set the maximum inverse height eventually
+exceeds every total computable function. We also obtain a degree-three
+birational injection $\N^D\to\Z^D$, using multiplication in a number field to
+compress signed quadratic residuals, and a scalar integer polynomial injection
+$H:\N^m\to\N$ whose image on squares realizes any prescribed computably
+ enumerable set and whose inverse on nonsquares is polynomial-time computable.
+These universal image theorems are equivalent to single-fold representability.
+The arguments downstream of the cited theorem are elementary and explicit.
+\end{abstract}
+
+\section{Input theorem and scope}
+We use $\N=\{0,1,2,\ldots\}$. A computably enumerable (c.e.) set is one
+recognized by a halting acceptance computation. All polynomial degrees below
+are total degrees; complexity is bit complexity with binary integer encoding.
+
+\medskip\noindent\textbf{Input (SF).} For every $n\geq 1$ and every c.e.
+$S\subseteq\N^n$ there are $m\geq 1$ and an integer polynomial
+$P(A_1,\ldots,A_n,W_1,\ldots,W_m)$ such that
+\[
+ \#\{w\in\N^m:P(a,w)=0\}=\boldsymbol{1}_{a\in S}.
+\]
+This is Theorem 1.1 of \emph{Single-fold Diophantine representations}
+\cite{sf}, family 242 of the OpenAI collection. Its repository scope note
+\cite{scope} describes a Lean formalization of the full representation
+statement; the comparator challenge \cite{comparator} specifies the precise
+quantifiers. We use (SF) as a hypothesis, as requested, without auditing its
+upstream proof or independently running Lean. The comparator challenge is a
+statement file, not by itself a proof. No other recent repository theorem is
+needed.
+
+We inspected the three repository catalogues \cite{openai,anthropic,axiom}.
+The single-fold theorem is especially suited to this application because it
+controls \emph{all} witnesses, not just existence. Ordinary DPRM
+representability would allow undecidable image membership by a noninjective
+map. Single-fold representability is what permits global injectivity on the
+integer domain, including at the exceptional fibers.
+
+\section{A unique quadratic circuit normal form}
+\begin{lemma}[Quadratic residuals]\label{lem:quadratic}
+If $S\subseteq\N$ has a single-fold representation, there are $\ell,h\geq 1$
+and integer polynomials $q_1,\ldots,q_h$ in $(a,z)\in\N\times\N^\ell$ of degree
+at most two such that
+\[
+ \#\{z\in\N^\ell:q_i(a,z)=0\ \text{for all }i\}=\boldsymbol{1}_{a\in S}.
+\]
+The original witness coordinates may be retained among the $z_j$. Given the
+coefficients of a single-fold polynomial, this transformation is effective.
+\end{lemma}
+\begin{proof}
+Write the input polynomial as $P=P_+-P_-$, where both parts have nonnegative
+integer coefficients. Compute the two parts by finite straight-line circuits
+using nonnegative integer constants, the original input variables, addition,
+and multiplication. Use a new natural variable for each gate output. For a
+constant, sum, and product gate the corresponding residuals are respectively
+$v-c$, $v-x-y$, and $v-xy$. Add a final residual equating the two output gates
+(using a constant gate if a part is zero). Let $z$ consist of the original
+witnesses and all gate variables. Each original input uniquely determines all
+gate values by induction along the circuits. Thus the simultaneous zero set
+projects bijectively onto the original zero set, fiber by fiber over $a$.
+Every residual has integer coefficients and degree at most two.
+\end{proof}
+
+In particular, $Q(a,z)=\sum_{i=1}^h q_i(a,z)^2$ has degree at most four,
+is nonnegative even on real inputs, and has exactly one natural zero in $z$
+for $a\in S$ and none otherwise. The degree reduction preserves uniqueness,
+unlike a generic existential reduction. The lemma also sharpens the
+at-most-one-solution promise consequence of (SF) to degree four over $\N$.
+
+\section{The nonnegative birational self-map}
+\begin{theorem}[Quintic image theorem]\label{thm:quintic}
+Assume (SF). For every c.e. set $S\subseteq\N$ there are $d\geq 3$ and an integer
+polynomial map $F:\A^d\to\A^d$ of degree at most five with these properties.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item $F(\N^d)\subseteq\N^d$, and its restriction to $\N^d$ is injective.
+\item With $\iota(a)=(a,0,\ldots,0)$, one has
+$F(\N^d)\cap\iota(\N)=\iota(S)$.
+\item $F$ is birational over $\Q$. It is an isomorphism between explicitly
+specified principal open subsets. Its exceptional source hypersurface is
+smooth, and its image is the coordinate line containing $\iota(\N)$.
+\item On $\N^d\setminus\iota(\N)$, image membership and inversion when a
+preimage exists are computable in polynomial time.
+\end{enumerate}
+In particular, for a fixed c.e.-complete set $S$, a single fixed quintic
+self-map has c.e.-complete image under polynomial-time many-one reductions
+when $S$ is chosen polynomial-time c.e.-complete. The reduction from $S$ is
+simply $a\mapsto\iota(a)$.
+\end{theorem}
+\begin{proof}
+Take $Q$ from Lemma~\ref{lem:quadratic}. Set $d=\ell+2$ and order the input
+coordinates as $(a,u,z_1,\ldots,z_\ell)$. Define
+\begin{equation}\label{eq:F}
+ R=u+Q(a,z),\qquad F(a,u,z)=(a,R,Rz_1,\ldots,Rz_\ell).
+\end{equation}
+Both $u$ and $Q$ are nonnegative on natural inputs. This proves the codomain
+assertion, and $\deg R\leq4$, $\deg(Rz_j)\leq5$.
+
+Suppose $F(a,u,z)=F(a',u',z')$. The first two output coordinates force
+$a=a'$ and equality of the two values of $R$. If $R>0$, division of the
+remaining coordinates by $R$ gives $z=z'$, and subtraction of $Q(a,z)$ gives
+$u=u'$. If $R=0$, nonnegativity implies $u=u'=0$ and $Q(a,z)=Q(a,z')=0$.
+Single-fold uniqueness now gives $z=z'$. These cases exhaust all natural
+inputs. Moreover, the preimage of $\iota(a)$ in $\N^d$ is exactly
+\[
+ \{(a,0,z):Q(a,z)=0\},
+\]
+so its cardinality is $\boldsymbol{1}_{a\in S}$.
+
+On affine space, factor $F$ as a triangular polynomial automorphism followed
+by a standard contraction:
+\begin{align*}
+ (a,u,z)&\longmapsto(a,r=u+Q(a,z),z),\\
+ (a,r,z)&\longmapsto(a,r,rz).
+\end{align*}
+The first map has polynomial inverse $(a,r,z)\mapsto(a,r-Q(a,z),z)$.
+The second is an isomorphism on $r\neq0$. Explicitly, for target $(a,r,b)$,
+\begin{equation}\label{eq:inv}
+ z_j=b_j/r,\qquad u=r-Q(a,b/r).
+\end{equation}
+Thus $F$ is birational; its restriction to the source $R\neq0$ is an
+isomorphism onto the target $r\neq0$. The hypersurface $R=0$ is smooth
+because $\partial R/\partial u=1$. Over any field it contracts to the line
+$r=b_1=\cdots=b_\ell=0$. The Jacobian determinant in the stated coordinate
+order is $R^\ell$: the shear has determinant one, and the contraction has
+block triangular Jacobian with diagonal $1,1,rI_\ell$.
+
+For a natural target $(a,r,b)$ with $r>0$, test divisibility of each $b_j$ by
+$r$, compute the unique candidate $z$, and accept exactly when
+$r-Q(a,z)\geq0$. This also constructs the preimage. If $r=0$ and any $b_j$ is
+nonzero, reject. Only the coordinate ray remains. For fixed polynomials and
+fixed dimension, integer division and polynomial evaluation take polynomial
+bit time; the candidate $z$ has coordinates bounded by $\max_j b_j$ and the
+candidate $u$ by $r$ if accepted. Hence this is a polynomial-time procedure
+on the entire complement of the ray.
+
+The image is c.e. by enumeration of the input lattice. Its membership
+reduces to $S$ by a single query on the ray, and otherwise by the preceding
+algorithm. For nontrivial $S$, choose a fixed yes-instance and no-instance
+of $S$ to turn that algorithm into a polynomial-time many-one reduction
+back to $S$. The forward reduction is $\iota$.
+\end{proof}
+
+\begin{remark}[Arithmetic versus geometric injectivity]
+The map is not claimed to be injective on $\Z^d$, $\Q^d$, or $\A^d$.
+Indeed, over $\Z$ every $z$ gives a preimage $(a,-Q(a,z),z)$ of $\iota(a)$.
+It is the nonnegative-lattice restriction that converts the geometrically
+large exceptional fibers into either empty or singleton arithmetic fibers.
+There is no conflict with algebraic results on injective morphisms over
+algebraically closed fields. The map is not a polynomial automorphism.
+\end{remark}
+
+\section{A cubic birational map with signed outputs}
+The previous theorem has the useful feature of nonnegative outputs. If signed
+outputs are allowed, a number-field multiplication trick reduces the degree
+from five to three, while preserving equal source and target dimensions.
+
+\begin{theorem}[Cubic signed image theorem]\label{thm:cubic}
+Assume (SF). For every c.e. $S\subseteq\N$ there is an integer polynomial
+birational self-map $G$ of $\A^D$ of degree at most three whose restriction
+$G:\N^D\to\Z^D$ is injective, with
+$G(\N^D)\cap\iota(\N)=\iota(S)$. On the complement of the coordinate ray in
+$\Z^D$ its image is polynomial-time decidable, and inversion there, when
+possible, is polynomial-time computable.
+\end{theorem}
+\begin{proof}
+Let $q_1,\ldots,q_h$ be the quadratic residuals of Lemma~\ref{lem:quadratic}.
+Set $k=2h+1$, and let $L=k\lceil\ell/k\rceil$. Pad the witness vector $z$ to
+length $L$ by extra natural variables $v$. Write $x=(z,v)$. Introduce $k$
+natural slack coordinates $u_1,\ldots,u_k$, and set
+\begin{align*}
+ r_{2i-1}&=u_{2i-1}+q_i(a,z),& r_{2i}&=u_{2i}-q_i(a,z)\quad(1\le i\le h),\\
+ r_k&=u_k+\sum_j v_j^2.
+\end{align*}
+An empty padding sum is zero. All $r_i$ have degree at most two, though
+they need not be nonnegative. On the natural input lattice $r=0$ is
+equivalent to $q_i=0$ for all $i$, $v=0$, and $u=0$: each pair of equalities
+implies $q_i\le0$ and $q_i\ge0$.
+
+Let $K=\Q[\theta]/(\theta^k-2)$, a field by Eisenstein's criterion at $2$.
+Identify each block of $k$ coordinates of $x$ with its coefficient vector
+in the basis $1,\theta,\ldots,\theta^{k-1}$. Let $M(r)$ be the matrix of
+multiplication by $\sum_{i=1}^k r_i\theta^{i-1}$ in this basis, and let
+$B(r)$ be the block diagonal matrix with $L/k$ copies of $M(r)$. Its entries
+are integer linear forms in $r$, since multiplication reduces by
+$\theta^k=2$. For every nonzero $r\in\Q^k$, $B(r)$ is invertible: the basis
+is linearly independent and every nonzero field element is a unit.
+
+In dimension $D=1+k+L$ define
+\[
+ G(a,u,x)=(a,r,B(r)x).
+\]
+All output coordinates have degree at most three. The first two blocks of
+the target recover $a$ and $r$. If $r\ne0$, recover $x=B(r)^{-1}b$, then
+recover every slack by subtraction. If $r=0$, the output is on the ray and
+there is at most one natural preimage by the zero-set equivalence and (SF).
+This proves injectivity and the claimed ray intersection.
+
+Over $\Q$, the substitution $(a,u,x)\mapsto(a,r,x)$ is a triangular
+polynomial automorphism (each $r_i=u_i+$ a polynomial in $a,x$). The
+remaining map is an isomorphism on $\det B(r)\ne0$, a nonempty principal
+open set because $B(1,0,\ldots,0)=I$. This proves birationality. The open
+set contains every nonzero rational $r$, though it need not contain every
+nonzero vector over an algebraically closed field. The determinant of $B$
+is a power of the field norm of the corresponding element of $K$.
+
+For signed integer targets first reject $a<0$. If $r=0$ and $b\ne0$ reject.
+If $r\ne0$, solve the fixed-size rational linear system, test the recovered
+$x$ for nonnegative integrality, and test the uniquely recovered slacks for
+nonnegative integrality. This is polynomial bit time (e.g. by Cramer's rule
+in fixed dimension); the rational inverse has numerator and denominator
+bit lengths polynomial in the target bit length. The remaining targets
+lie on the coordinate ray.
+\end{proof}
+
+\section{A single polynomial with an undecidable image}
+\begin{lemma}[Polynomial pairing]\label{lem:pair}
+The integer polynomial $\pair(s,t)=(s+t)^2+s$ is injective on $\N^2$, with
+$\pair(s,t)\geq\max(s,t)$. Its image is decidable, and it has a polynomial-time
+partial inverse on that image. Moreover, $\pair(s,t)$ is a square if and only
+if $s=0$, in which case its value is $t^2$.
+\end{lemma}
+\begin{proof}
+For $b=s+t$, $b^2\le b^2+s\le b^2+b<(b+1)^2$. Recover $b$ as the integer
+square root of the target $y$, and $s=y-b^2$, $t=b-s$. The image test is
+$0\le s\le b$. These formulas give all assertions, including the bit-time
+bound by integer square root and subtraction.
+\end{proof}
+For a fixed length $m\geq1$, iterate this pairing to obtain an integer
+polynomial $C_m:\N^m\to\N$ that is injective, dominates all coordinates,
+and has polynomial-time image testing and inversion. For definiteness,
+$C_1(w_1)=w_1$ and $C_m(w)=\pair(w_1,C_{m-1}(w_2,\ldots,w_m))$.
+
+\begin{theorem}[Scalar square-slice theorem]\label{thm:scalar}
+Assume (SF). For every c.e. $S\subseteq\N$ there is a single integer
+polynomial $H:\N^{m+1}\to\N$, injective on its entire domain, such that
+\[
+ H(\N^{m+1})\cap\{a^2:a\in\N\}=\{a^2:a\in S\}.
+\]
+On nonsquares, its image is polynomial-time decidable and inversion when
+possible is polynomial-time computable. For nontrivial $S$, the image and
+$S$ are polynomial-time many-one equivalent. The polynomial can also be
+chosen to take nonnegative values on the whole real space.
+\end{theorem}
+\begin{proof}
+Take $P(a,w)$ from (SF), with $m$ witness coordinates. Put
+\begin{equation}\label{eq:scalar}
+ E=P(a,w)^2,\quad J=\pair(E,E C_m(w)),\quad H=\pair(J,a).
+\end{equation}
+All expressions are integer polynomials and nonnegative on natural inputs.
+In fact $J=(E+EC_m(w))^2+E\ge0$ and $H=(J+a)^2+J\ge0$ on all real inputs.
+If $H$ is a square, Lemma~\ref{lem:pair} gives $J=0$, which is equivalent to
+$E=0$. Consequently $H=a^2$ precisely for a valid witness. Such a witness
+is unique by (SF).
+
+For a nonsquare output $y$, invert the outer pairing to recover $J>0$ and
+$a$ (or reject). Invert $J$ to recover $(E,V)$, reject if $E=0$ or $E\nmid V$,
+and invert $C_m$ at $V/E$ to recover $w$ or reject. Finally check
+$P(a,w)^2=E$. These steps give an exact membership test, with a unique
+preimage on success. They prove injectivity also for nonsquare outputs.
+Every arithmetic operation here, including the fixed polynomial evaluation,
+has polynomial bit complexity. For accepted nonsquares, $a\le\sqrt y$ and
+$w_i\le C_m(w)\le V\le\sqrt J\le y^{1/4}$. Thus the easy part even has an
+explicit height bound. The reductions are $a\mapsto a^2$ in one direction,
+and square-root on squares plus the easy algorithm on nonsquares in the
+other (using fixed yes/no instances for the latter branch).
+\end{proof}
+
+\section{Universal maps and a converse}
+Fix an effective enumeration $M_e$ of deterministic Turing machines on
+natural inputs. Use the polynomial pairing of Lemma~\ref{lem:pair} and set
+\[
+ U=\{\pair(e,n):M_e(n)\text{ halts}\}.
+\]
+This is c.e.-complete. A usual efficient binary encoding of machines and
+inputs makes $U$ complete under polynomial-time many-one reductions from
+the standard halting language: pairing is polynomial-time computable and
+invertible on its range. The maps constructed above for $S=U$ are each
+fixed, independent of the instance. For every c.e. set $A\subseteq\N^n$
+choose an index $e$ of a machine which decodes $C_n(a)$, accepts exactly
+$A$, and diverges otherwise. Then
+\begin{align*}
+ a\in A &\iff \iota(\pair(e,C_n(a)))\in F(\N^d),\\
+ &\iff \iota(\pair(e,C_n(a)))\in G(\N^D),\\
+ &\iff \pair(e,C_n(a))^2\in H(\N^{m+1}).
+\end{align*}
+These are polynomial reductions for fixed $A$. The degree and dimension of
+the maps do not depend on $A$ or on the query tuple.
+
+\begin{proposition}[Equivalent reformulations]\label{prop:equiv}
+Over ordinary classical mathematics with computability theory, (SF) is
+equivalent to any one of the following existence statements, even without
+the additional bit-time or degree restrictions in the reverse direction:
+\begin{enumerate}[label=\textnormal{(\alph*)}]
+\item An integer polynomial injection on a fixed natural lattice into
+itself has intersection with the coordinate ray exactly $\iota(U)$.
+\item An integer polynomial injection on a fixed natural lattice into a
+signed integer lattice has intersection with the coordinate ray exactly
+$\iota(U)$.
+\item An integer scalar polynomial injection on a fixed natural lattice
+has intersection with the squares exactly $\{a^2:a\in U\}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The forward directions are Theorems~\ref{thm:quintic}, \ref{thm:cubic}, and
+\ref{thm:scalar}. Conversely, for a c.e. set $A\subseteq\N^n$ use the above
+index $e$ and polynomial code $b=\pair(e,C_n(a))$. In case (a) or (b), if
+$T$ denotes the given injection, write the integer polynomial
+\[
+ P_A(a,w)=(T_1(w)-b)^2+\sum_{i=2}^{\dim(\mathrm{target})}T_i(w)^2.
+\]
+Its zeros on natural witnesses correspond exactly to preimages of
+$\iota(b)$; there is one if $a\in A$ and none otherwise. In case (c) take
+$P_A(a,w)=H(w)-b^2$. Global injectivity guarantees uniqueness. This proves
+(SF) for every arity, not just for unary sets.
+\end{proof}
+
+\section{Inverse growth beyond every computable function}
+The usual undecidability argument excludes a computable upper bound on
+inverse size. With a small modification we can show eventual domination,
+which is strictly stronger than merely exceeding every computable bound at
+some inputs.
+
+\begin{theorem}[Busy-Beaver-type inverse height]\label{thm:growth}
+Under (SF), the fixed maps $F,G,H$ for the halting set $U$ can be chosen so
+that, for each map $T$, the function
+\[
+ B_T(N)=\max\bigl(\{\|x\|_\infty:x\in\N^{\dim(\mathrm{source})},
+                        \ \|T(x)\|_\infty\leq N\}\cup\{0\}\bigr)
+\]
+is finite for every $N$, has the Turing degree of the halting problem, and
+eventually strictly exceeds every total computable function $f:\N\to\N$.
+For scalar outputs the norm is absolute value.
+\end{theorem}
+\begin{proof}
+Use (SF) on the c.e. graph
+\[
+ V=\{(a,t): a=\pair(e,n),\ M_e(n)\text{ first halts after exactly }t
+                   \text{ steps}\}.
+\]
+The decoding of $a$ is unique, and halting time in the fixed deterministic
+machine model is unique. Hence the single-fold polynomial $P(a,t,w)$ for
+$V$, viewed as a representation of $U$ with witness $(t,w)$, has exactly one
+complete witness for each $a\in U$. In the constructions retain $t$ among
+the original witness coordinates. A preimage of the appropriate ray point
+(or square) then has norm at least $t$.
+
+Fix a total computable $f$. A machine with a fixed index $e$ can, on input
+$n$, compute the finite maximum $m_n=\max_{0\le j\le(n+1)^5} f(j)$, execute
+at least $m_n+1$ further steps, and halt. Fix that index. For every large
+$N$, take $n=\lfloor N^{1/5}\rfloor$ and $a=\pair(e,n)$. We have
+$n^5\le N<(n+1)^5$, and $a^2=O_e(n^4)\le n^5\le N$ for all sufficiently
+large $n$. Thus the target $\iota(a)$ for $F$ or $G$, or $a^2$ for $H$, has
+norm at most $N$. Its unique preimage has a coordinate equal to the halting
+time of $M_e(n)$, which is strictly larger than $m_n\ge f(N)$. This proves
+$B_T(N)>f(N)$ eventually, with a threshold allowed to depend on $f$.
+
+Since each map is injective and the target cube is finite, the defining
+maximum exists. With an oracle for $U$, decide membership of every target
+in the cube (using the reductions already proved), and enumerate the unique
+preimages of the accepted targets; this terminates and computes $B_T(N)$.
+Conversely, to decide $a\in U$, use $B_T(N)$ at $N=a$ for ray maps or
+$N=a^2$ for the scalar map. Enumerate the finite input cube of that bound
+and test whether the designated target occurs. Therefore $B_T\equiv_T U$.
+\end{proof}
+
+\begin{corollary}[No computable total inverse extension]
+For any of the fixed universal maps above, there is no total computable
+function on the target lattice that agrees with the inverse on the image.
+There is a partial computable inverse, but no total recursive uniform bound
+on its running time as a function of the target bit length on promised
+image inputs, in the standard explicit-output Turing model.
+\end{corollary}
+\begin{proof}
+A total extension $J$ would decide membership by testing $T(J(y))=y$,
+rejecting candidates outside the natural domain. A partial inverse exists
+by enumerating all inputs and comparing their images to the target. A
+computable time bound on accepted inputs would decide membership by running
+that inverse for the bound and checking its output. Either total decision
+contradicts the reduction from $U$.
+\end{proof}
+
+\section{Significance, scope, and further questions}
+\paragraph{What is established.}
+The principal distinction is between deciding injectivity or surjectivity
+of a variable input polynomial, and deciding membership in the image of
+one fixed polynomial already known to be injective. The present result
+realizes universal c.e. complexity in the exceptional locus of an explicitly
+birational map, with an easy inverse everywhere else on the target lattice.
+For the quintic self-map, it also gives undecidability of one-step
+predecessor existence for a fixed deterministic polynomial dynamical
+system on $\N^d$; the initial state is not fixed and the query is a target
+state. The scalar theorem isolates the same phenomenon on the perfect
+squares. The equivalence in Proposition~\ref{prop:equiv} shows why
+single-fold rather than merely ordinary Diophantine representability is
+the relevant arithmetic breakthrough.
+
+\paragraph{Related work and novelty.}
+Bollman and Laplaza \cite{bollman} studied undecidability of injectivity,
+surjectivity, and bijectivity for integer polynomial mappings supplied as
+inputs. Bell \cite{bell} establishes undecidability for intersection sets
+of iterated images of subvarieties under a fixed morphism. Neither is the
+same statement as the fixed injective lattice image theorem here. A search
+for the specific combination of global natural-lattice injectivity,
+birationality, a degree bound, and a universal image along a ray did not
+locate an identical statement. This is a limited novelty check, not a proof
+of priority. In particular, we do not claim to settle a separately named
+open conjecture beyond the imported (SF) theorem.
+
+\paragraph{Effectivity.}
+All transformations are algorithmic once a single-fold polynomial with
+its numerical coefficients is supplied. This note does not extract the
+upstream universal coefficients or provide a numerical universal dimension
+bound. In particular, the source manuscript's existence theorem suffices
+for the fixed-map assertions; a toy example in the companion code is not
+a numerical universal halting map. The proof here is a human-readable
+mathematical derivation, not a new independently machine-checked Lean proof.
+The code tests finite examples of the algebraic transformations and inverse
+algorithms; those tests do not establish the c.e.-complete cases.
+
+\paragraph{Research questions.}
+\begin{enumerate}
+\item Can the degree-five bound for nonnegative birational self-maps be
+lowered to four or three? Can the signed cubic construction be made
+quadratic while retaining injectivity on the entire natural lattice?
+\item Can one get the corresponding fixed image theorem for polynomial
+injections defined on the full integer lattice? The nonnegative slack
+argument in this note does not prove that stronger statement.
+\item Extract explicit single-fold universal coefficients and optimize the
+number of auxiliary variables, then calculate concrete dimensions and
+coefficient sizes for the maps in this note.
+\item Can the reduction and the arithmetic inverse-height theorem be
+formalized in Lean using the upstream library, and how much of the
+result descends to weak arithmetic?
+\item Can the undecidable ray image be replaced by a prescribed nonlinear
+algebraic subset, with additional restrictions on the geometry of the
+exceptional locus or on the dynamics of the self-map?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{sf} OpenAI, \emph{Single-fold Diophantine representations},
+24 September 2026, Theorem 1.1.
+\href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Repository manuscript and citation}.
+\bibitem{scope} OpenAI, \emph{Single-fold Diophantine representations and
+undecidability under an at-most-one-solution promise}, Lean scope note,
+family 242, \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{\texttt{lean/docs/242.md}}.
+\bibitem{comparator} OpenAI, \emph{SingleFold comparator statement},
+\href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{\texttt{lean/ComparatorChallenges/SingleFold.lean}}.
+\bibitem{openai} OpenAI, \emph{Math manuscript catalogue},
+\href{https://github.com/openai/math/blob/main/CONTENTS.md}{\texttt{CONTENTS.md}}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository
+\href{https://github.com/anthropics/formal-math}{catalogue}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally
+real fields}, \href{https://github.com/AxiomMath/erh-totally-real}{repository}.
+\bibitem{bollman} D. Bollman and M. Laplaza, \emph{Some decision problems
+for polynomial mappings}, Theoretical Computer Science 6 (1978), 317--325.
+\href{https://doi.org/10.1016/0304-3975(78)90010-5}{DOI}.
+\bibitem{bell} J. Bell, \emph{An undecidable problem in dynamics},
+15 October 2026, \href{https://arxiv.org/abs/2610.22123}{arXiv:2610.22123}.
+\end{thebibliography}
+\end{document}

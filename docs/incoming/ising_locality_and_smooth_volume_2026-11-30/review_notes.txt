@@ -1,0 +1,201 @@
+INDEPENDENT MATHEMATICAL REVIEW NOTES
+Prepared 2026-11-30. Status: both complete manuscripts reviewed, including
+the final real-coordinate volume construction. No substantive mathematical
+flaw was identified. These notes record mathematical review, not machine
+formalization or a certification of historical novelty.
+
+1. CRITICAL FREE-ISING LOCALITY
+
+The sphere-operator derivation was independently developed and checked.
+Write b=d-1 >= 2, c=(b+1)/b, alpha=(b-1)/b. For r>=1 put
+S_r=b^(-r/2) sum_{dist(o,v)=r} shift_v. On the centered Bernoulli
+representation its norm is at most L_r=alpha*r+c. Indeed the sphere
+polynomial is U_r(A/(2sqrt(b)))-b^(-1)U_{r-2}(A/(2sqrt(b))), equal to
+alpha*U_r+(2/b)*T_r, and |U_r|<=r+1, |T_r|<=1 on [-1,1].
+
+For a centered variance-one field with covariance b^(-dist(u,v)/2),
+<X,S_r X>=c and ||S_r X||^2=c*L_r. The latter is verified by counting,
+for a fixed u on the r-sphere, the possible last common ancestors of u,v:
+depth zero contributes 1, depths 1,...,r-1 contribute alpha each, and
+v=u contributes 1. Multiplying by |S_r|/b^r=c gives the stated identity.
+
+If Y is a centered radius-R block factor and r>2R, then
+<Y,S_r Y>=0 because disjoint label balls are independent. For D=X-Y,
+delta=E[D^2], the identity
+ c=2<D,S_r X>-<D,S_r D>
+implies c<=2sqrt(delta*c*L_r)+delta*L_r. Solving gives
+ delta >= c*(3-2sqrt(2))/L_r.
+At r=2R+1 this is
+ (b+1)*(3-2sqrt(2))/(2*(b+(b-1)*R)).
+
+This extends from a joint IID construction to any invariant joining:
+the root Ising observable has spectral support in [-2sqrt(b),2sqrt(b)].
+For q(v)=b^(-dist(o,v)/2), Aq<=2sqrt(b)q pointwise, so its even
+adjacency moments are bounded by (2sqrt(b))^(2k). The same spectral
+support holds for the centered block-factor observable by the Bernoulli
+spectral bound. The difference has the same support by the triangle
+bound on ||A^k(X-Y)|| and the spectral theorem. Thus the sphere bound
+applies to D even when the joining itself is not an IID factor.
+
+For a standard stopping coding radius C, E Var(X_o | labels B_R)
+is at most P(C>R): on C<=R the value is locally determined, and
+the conditional variance of a +/-1 variable is at most 1 elsewhere.
+Therefore the exact displayed lower bound applies directly to the tail.
+It forces E[C]=infinity at the reconstruction/FIID threshold.
+The threshold theta=1/sqrt(b) must not be confused with the thermodynamic
+uniqueness threshold theta=1/b.
+
+For rho=sqrt(b)*theta<=1, the exact quantities are
+ C_r=c*rho^r,
+ V_r=c*(1+rho^(2r)+alpha*sum_{j=1}^{r-1}rho^(2j)) <= c*L_r.
+The quadratic bound therefore gives
+ delta >= (c/L_r)*(sqrt(1+rho^r)-1)^2.
+This also yields logarithmic divergence of any finite expected coding
+radius as rho approaches 1 from below. It is a necessary bound and does
+not prove existence of a finitary representation at or below the endpoint.
+
+2. GEOMETRIC PERMANENT/VOLUME CONSTRUCTION
+
+The polynomial in the final manuscript is
+ P_X(x)=(product_i sum_j X_ij*x_j)*(product_j x_j), x in R^n.
+It has total degree 2n. For |X_ij|<=1,
+ |P_X(x)|<=||x||^(2n): rowwise Cauchy-Schwarz and the arithmetic-geometric
+mean bound on product_j |x_j| cancel the factors n^(n/2).
+
+For M=(4n)^n and ||x||<=2, the bounds |P|<=M, ||DP||<=nM,
+||D^2P||<=n^2M follow by differentiating the 2n linear factors.
+Set h=1+delta P, R=h^2-1. When delta M<=1, the proposed bounds
+ |R|<=3delta M, ||DR||<=4delta nM, ||D^2R||<=6delta n^2M
+are correct. For G=||x||^2+y^2-1+(||x||^2-1)R,
+ ||D^2G-2I||<=56delta n^2M on ||x||<=2.
+Thus delta<=1/(112n^2M) gives Hessian >=(3/2)I on this cylinder.
+
+The body correctly retains its explicit restriction ||x||<=1 (or an equivalent
+bounded cylinder restriction). The unrestricted polynomial sublevel G<=0
+can otherwise contain extraneous points with y=0,h(x)=0,||x||>1.
+
+The volume identity is correct. Reflection symmetry retains only the
+row-choice terms that select every column once, giving per(X).
+Normalized integration over the (n+1)-ball gives
+ E[product_j x_j^2]=1/product_{j=0}^{n-1}(n+3+2j).
+Hence Vol(K_X)/Vol(B_(n+1)) is one plus delta times per(X) times
+this coefficient.
+
+Sphere inclusion is valid: on ||x||<=1, 1-delta<=h<=1+delta, giving
+ (1-delta)B_(n+1) subset K_X subset (1+delta)B_(n+1).
+Central symmetry follows from P_X(-x)=P_X(x) and y-reflection symmetry.
+
+Complexity statements must specify succinct/factored polynomial input;
+expanded dense polynomial coefficients need not have polynomial length.
+Direct algebraic circuit transfer is immediate for division-free circuits
+over R with arbitrary constants. Equality on an open real matrix cube is
+a polynomial identity. Exact integration hardness does not imply fixed-
+precision or fixed-relative-error approximation hardness.
+
+3. TARGETED LITERATURE CHECK
+
+Primary sources consulted:
+* Backhausz, Szegedy, Virag, Ramanujan graphings and correlation decay in
+  local algorithms, RSA 47 (2015), 424-435; arXiv:1305.6784.
+  This supplies the classical Bernoulli spectral radius and correlation
+  bound, not the new radius-dependent approximation claim.
+  https://arxiv.org/abs/1305.6784
+* Backhausz and Virag, Spectral measures of factor of i.i.d. processes on
+  vertex-transitive graphs, AIHP 53 (2017), 2260-2278; arXiv:1505.07412.
+  https://arxiv.org/abs/1505.07412
+* Galicza and Pete, Sparse reconstruction in spin systems II: Ising and
+  other factor of IID measures, published June 21, 2025; PTRF 195 (2026),
+  1359-1454. Section 4.1 distinguishes finitary coding and coding volume,
+  and says finitary free Ising representation beyond uniqueness was open.
+  https://link.springer.com/article/10.1007/s00440-025-01395-4
+* OpenAI math, family 236 scope note explicitly excludes finitary coding
+  and coding-radius estimates from its stated formalized theorem.
+  https://github.com/openai/math/blob/main/lean/docs/236.md
+
+Both available search engines were queried for combinations of Ising,
+regular tree, coding radius, lower bound, infinite mean, and spectral
+edge. No prior matching inverse-radius lower bound was located. This
+is evidence from a targeted search, not a proof of worldwide novelty.
+
+4. MANUSCRIPT AUDIT: smooth_volume_complexity.tex
+
+The full manuscript was read, and the pinned vp-vnp/Statement.lean was
+independently fetched from commit
+487d55985d80f85f6b749248c513ec43eae38336. Its blob identifier is
+e64db90a929defe35d5b76d6eaa9bc0c87843ad3, matching the manuscript.
+The definitions Computes, Beyond, MainTheorem, Approximates and
+MainTheoremApprox agree with the stated gate model and asymptotic bound.
+The four-gate reduction also preserves the exact formal Laurent-series
+notion of approximation used by the source.
+
+The text's global cylinder convexity, equator regularity, quantitative
+extension C^k norm, curvature interval, volume normalization, open-box
+polynomial identity, bit-length claim, and #P reduction all checked.
+The global defining set correctly retains two inequalities. The exact
+and coarse-approximation models are explicitly distinguished.
+
+One minor correction was requested and applied: theorem(iv) initially
+called delta rational although the theorem allowed arbitrary real delta.
+The final text says 'the constant delta'; rationality is needed only
+for the subsequent bit-complexity statement. No substantive mathematical
+flaw was identified. The complete final real-coordinate version was
+read after the change; dimensions, examples, symmetries, and constants
+are consistent throughout.
+
+5. MANUSCRIPT AUDIT: critical_ising_locality.tex
+
+The complete manuscript was read. No substantive mathematical flaw was
+identified. The exact quadratic root, q=b*theta^2 notation, powers in
+the simplified q^(2R+1) tail, logarithmic expected-radius coefficient,
+arbitrary invariant joining spectral argument, and conditional-variance
+interpretation of determining radius all checked.
+
+The Gaussian appendix was independently recalculated. Its spectral
+multiplier is f(lambda)=(1-1/b)/(2-lambda/sqrt(b)). With lambda=2sqrt(b)
+cos(t), Kesten measure and the normalized radial sphere polynomials
+give the manuscript's exact integral coefficient. Two integrations by
+parts yield
+ a_n=(2/pi)*sqrt(d/(b-1))/n+O_b(n^(-2)).
+The truncated-kernel error is therefore asymptotic to
+ 4d/(pi^2*(d-2)*R),
+as stated. The domination needed for the subcritical-to-critical limit
+follows by writing the resolvent denominator as
+ (1-s*sqrt(b))^2+s*sqrt(b)*(2-lambda/sqrt(b)).
+
+The Gaussian upper bound establishes the exponent only within the
+covariance class. The manuscript explicitly avoids claiming a matching
+Ising code or the existence of any finitary endpoint code.
+
+A minor typesetting correction was requested: use the LaTeX infimum
+operator in the definition of the essential determining radius.
+
+The final manuscript's finite-covariance-range proposition was separately
+read and checked after it was added. A centered invariant
+comparison field with covariance zero beyond distance 2R has root
+spectral support in the same tree interval, whether or not it is an IID
+factor. Its even adjacency moments are finite sums of walk counts times
+covariances and are bounded by C_R*(2sqrt(b))^(2k). The spectral theorem
+then implies the interval support. The sphere proof consequently applies
+to all such finite-covariance-range fields. The proposition as written is
+valid; no additional factor or independence assumption is needed.
+
+6. INDEPENDENT CHECK OF THE REAL GAUSSIAN MOMENT
+
+The final volume manuscript uses
+ P_X(x)=(product_i sum_j X_ij*x_j)*(product_j x_j), x in R^n.
+This improvement was independently checked. For independent standard
+real Gaussians, a row-choice monomial has exponents r_j+1. Its expectation
+is nonzero only if every r_j is odd, hence at least one; sum_j r_j=n
+forces all r_j=1. Thus E[P_X(G)]=per(X) exactly.
+
+The new ambient body dimension is n+1. The Gaussian radial moment is
+2^n*(n/2)_n, and the vertical-slice squared-radius distribution is
+Beta(n/2,3/2). The resulting coefficient is
+ a_n=1/(2^n*((n+3)/2)_n)=1/product_{j=0}^{n-1}(n+3+2j).
+Checks: n=1 gives 1/4; n=2 gives 1/35.
+
+The 2n-factor derivative estimates, convexity, curvature, C^k bounds,
+and rational bit-length arguments are valid for this real-coordinate
+construction. The theorem correctly asserts central symmetry and
+reflection of the final coordinate; it makes no circle-symmetry claim.
+

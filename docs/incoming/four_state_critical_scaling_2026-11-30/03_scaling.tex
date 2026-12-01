@@ -1,0 +1,198 @@
+\section{The cubic normal form and the finite-depth crossover}
+\label{sec:normalform}
+
+\subsection{Low-order coefficients}
+
+\begin{lemma}[Uniform moment expansions]
+\label{lem:expansion}
+Writing \(m=m_k,\tau=\tau_k,F=F_{4,k}\),
+\begin{align}
+ \tau_{k+1}
+ &=d\lambda_N^3\tau+\frac23\Bin d2\lambda_N^4m^2
+       +O(m^{5/2}),\label{eq:tau-expansion}\\
+ F_{4,k+1}
+ &=d\lambda_N^4F+\frac{10}{3}\Bin d2\lambda_N^4m^2
+       +O(m^{5/2}),\label{eq:F-expansion}\\
+ m_{k+1}
+ &=a_Nm-8\Bin d2\lambda_N^5m\tau
+       +\frac23\Bin d2\lambda_N^6mF
+       -\frac{14}{9}\Bin d3\lambda_N^6m^3\notag\\
+ &\hspace{15mm}+6\Bin d2\lambda_N^6\tau^2
+       +O(m^{7/2}).\label{eq:m-expansion}
+\end{align}
+All remainders are uniform in the parameter range used above.
+\end{lemma}
+\begin{proof}
+Taylor-expand \(Zf(Q/Z)\) in \cref{eq:tilt}. A total-degree-\(r\)
+remainder is bounded by \(C(\sum_j|X_j|)^r\), with expectation
+\(O(m^{r/2})\) by \cref{lem:high-moments} and Holder. Expand through
+degree four for the first two statistics and through degree six for
+the quadratic statistic.
+
+Here are the coefficient contractions, independently of the accompanying
+software. For two generic branch inputs, denote their
+moments by \(a,b,\tau_x,\tau_y,F_x,F_y\).
+The leading mixed third-moment term is \(2ab/3\).
+For the fourth moment it is
+\[
+ 2ab+4\operatorname{tr}((aI/3)(bI/3))=10ab/3.
+\]
+From \cref{eq:exact-pair-m}, the mixed terms of total degree at most
+six in the quadratic statistic are
+\[
+ -4(\tau_xb+a\tau_y)+\frac{bF_x+aF_y}{3}+6\tau_x\tau_y.
+\]
+The last coefficient is \(-6+12=6\), because the last term in
+\cref{eq:exact-pair-m} contributes
+\(2\E(x\cdot y)^3=12\tau_x\tau_y\).
+
+For \(j\) identical branches with moments \(b,t,f\), the lower-degree
+partial products are
+\begin{align*}
+ m_j&=jb+\text{terms of degree at least five},\\
+ \tau_j&=jt+\tfrac23\Bin j2b^2+\text{higher terms},\\
+ F_j&=jf+\tfrac{10}{3}\Bin j2b^2+\text{higher terms}.
+\end{align*}
+Insert these in the next binary product. The mixed three-branch
+coefficient is \(-8/3+10/9=-14/9\).
+Now use \(\sum_{j=1}^{d-1}j=\Bin d2\) and
+\(\sum_{j=1}^{d-1}\Bin j2=\Bin d3\), and put
+\(b=\lambda_N^2m,t=\lambda_N^3\tau,f=\lambda_N^4F\).
+This gives all three expansions. At degree at most six, a nonzero
+mixed expectation uses at most three branches, since every participating
+branch has degree at least two. Thus there are no unaccounted
+many-branch terms. The exact rational-arithmetic checker separately
+verifies the two- and three-branch identities.
+\end{proof}
+
+\begin{lemma}[Tracking of third and fourth moments]
+\label{lem:tracking}
+Suppose \(\sqrt N m_0\to b\in(0,\infty]\). For a sufficiently large
+constant \(C_0\), set \(L_N=\lceil C_0\log N\rceil\). Then
+\begin{equation}
+ \sup_{L_N\le k\le N}\left|
+ \frac{\tau_k}{m_k^2}-\frac{1+d^{-1/2}}3\right|\to0,\qquad
+ \sup_{L_N\le k\le N}\left|
+ \frac{F_{4,k}}{m_k^2}-\frac53\right|\to0.
+ \label{eq:tracking}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Divide \cref{eq:tau-expansion,eq:F-expansion} by \(m_{k+1}^2\).
+By \cref{eq:smallness}, the multipliers tend uniformly as
+\(k,N\to\infty\), \(k\le N\), to \(d^{-1/2}\) and \(d^{-1}\).
+Their forcing terms tend to
+\[
+ \frac23\Bin d2d^{-2}=\frac{d-1}{3d},\qquad
+ \frac{10}{3}\Bin d2d^{-2}=\frac{5(d-1)}{3d}.
+\]
+The fixed points are \((1+d^{-1/2})/3\) and \(5/3\).
+
+For the initially possibly large third-moment ratio, at any fixed height
+\(K\), \cref{lem:high-moments} gives \(|\tau_K|\le C m_K^{3/2}\)
+and \cref{eq:onebranch} gives \(m_K\ge c_Km_0\).
+Since \(\sqrt N m_0\) is eventually bounded away from zero,
+\[
+ |\tau_K|/m_K^2\le C m_0^{-1/2}=O(N^{1/4}).
+\]
+After a fixed small-signal height, its normalized recursion contracts
+by at most \(r<1\). Choose \(C_0\) such that
+\(r^{L_N/2}N^{1/4}\to0\). On heights \(k\ge L_N/2\), all forcing
+errors and coefficient differences tend uniformly to zero because
+\(m_k\le C/\sqrt{L_N/2}\) and \(a_N\to1\).
+Summing the geometric errors proves the first claim. The fourth
+normalized moment is bounded initially by \cref{lem:high-moments},
+so the same argument is simpler.
+\end{proof}
+
+Substitute \cref{eq:tracking} into \cref{eq:m-expansion} to obtain
+\begin{equation}
+ m_{k+1}=a_Nm_k-(\kappa_d+\epsilon_{k,N})m_k^3,\qquad
+ \sup_{L_N\le k<N}|\epsilon_{k,N}|\to0 .
+ \label{eq:normal-form}
+\end{equation}
+The \(\tau_k^2=O(m_k^4)\) term is negligible. The coefficient simplifies
+as follows:
+\begin{align*}
+ \kappa_d
+ &=8\Bin d2d^{-5/2}\frac{1+d^{-1/2}}3
+   -\frac{10}{9}\Bin d2d^{-3}
+   +\frac{14}{9}\Bin d3d^{-3}\\
+ &=\frac{(d-1)(7d+36\sqrt d+7)}{27d^2}.
+\end{align*}
+
+\subsection{The initial information becomes one scalar parameter}
+
+\begin{lemma}
+\label{lem:initial-layer}
+At the above logarithmic height,
+\begin{equation}
+ m_{L_N}^{-2}/N\longrightarrow b^{-2}.
+ \label{eq:initial-layer}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For finite \(b>0\), \(m_0\sim b/\sqrt N\) and
+\(m_j\le a_N^jm_0=O(N^{-1/2})\) for \(j\le L_N\).
+The one-step upper and lower bounds give
+\[
+ \prod_{j<L_N}(1-Cm_j/a_N)
+ \le\frac{m_{L_N}}{a_N^{L_N}m_0}\le1 .
+\]
+The product tends to one since \(\sum_{j<L_N}m_j=O(L_N/\sqrt N)\to0\),
+and \(a_N^{L_N}\to1\). Thus \(m_{L_N}/m_0\to1\).
+
+When \(b=\infty\), such relative control is unnecessary and may fail
+at initially strong-signal heights. Put \(u_k=1/m_k\). After a fixed
+height at which \(m_k\) is small,
+\[
+ u_{k+1}\le\frac{u_k}{a_N-C/u_k}
+ =a_N^{-1}u_k+\frac{C}{a_N(a_N-C/u_k)}
+ \le a_N^{-1}u_k+C'.
+\]
+Before that height use \cref{eq:onebranch}. Since \(a_N^{-j}\) stays
+bounded for \(j\le N\),
+\[
+ m_{L_N}^{-1}\le C(m_0^{-1}+L_N+1)=o(\sqrt N).
+\]
+This proves the claim with \(b^{-2}=0\).
+\end{proof}
+
+\subsection{Solving the crossover}
+
+Set \(y_k=m_k^{-2}\). By \cref{eq:normal-form},
+\begin{align}
+ y_{k+1}
+ &=a_N^{-2}y_k
+   \left(1-\frac{\kappa_d+\epsilon_{k,N}}{a_Ny_k}\right)^{-2}\notag\\
+ &=a_N^{-2}y_k+2\kappa_da_N^{-3}+r_{k,N},
+ \qquad \sup_{L_N\le k<N}|r_{k,N}|\to0 .
+ \label{eq:inverse-recurrence}
+\end{align}
+The remainder is bounded by \(C|\epsilon_{k,N}|+Cm_k^2\).
+We have obtained a linear recursion with a uniformly vanishing additive
+error without assuming a preliminary lower bound on \(m_N\).
+
+For \(M=N-L_N\) and \(r=a_N^{-2}\), iteration gives
+\[
+ \frac{y_N}N=r^M\frac{y_{L_N}}N+
+ \frac{2\kappa_da_N^{-3}}N\sum_{j=0}^{M-1}r^j+o(1).
+\]
+Here \(r^M\to e^{-2\alpha}\), and the Riemann sum tends to
+\(\int_0^1e^{-2\alpha t}\,dt=\psi(\alpha)\).
+Using \cref{lem:initial-layer},
+\[
+ \frac{m_N^{-2}}N\longrightarrow
+ e^{-2\alpha}b^{-2}+2\kappa_d\psi(\alpha)>0 .
+\]
+This proves \cref{eq:main-m}. For \(b=0\), the simpler estimate
+\(\sqrt N\,m_N\le a_N^N\sqrt N\,m_0\to0\) suffices.
+
+\begin{remark}[Scope of the shrinking window]
+The proof also covers \(N(d\lambda_N^2-1)\to\alpha\). Its estimates are
+uniform for bounded values of this expression, and the final geometric
+sum has the same limit. This is a shrinking-window statement, not a claim
+about a fixed supercritical channel at arbitrarily large depth. For noisy
+leaves no monotonicity of \(m_k\) in depth is assumed; it is the transformed
+quantity \(a_N^{-k}m_k\) that the cubic estimate controls.
+\end{remark}

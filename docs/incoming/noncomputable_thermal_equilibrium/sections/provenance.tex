@@ -1,0 +1,165 @@
+\section{Verification, deliverables, and remaining limits}\label{sec:verification}
+
+The preceding sections give a complete human-readable derivation from the
+accepted single-fold theorem. Three parallel internal mathematical checks
+examined the selector construction, exact gap, degree and locality,
+regular-tail estimate, both Turing reductions, occupation divergence,
+and the universal family. These checks are not external peer review and
+are not a Lean kernel verification.
+
+The accompanying code is a generic compiler for a supplied integer
+polynomial. It splits positive and negative parts, constructs unique
+nonnegative gate wires, produces the selector penalty, and exports exact
+sparse polynomials and structural certificates. The tests examine
+decidable toy examples and one deliberate multiple-witness example.
+They verify that the compiler preserves, rather than assumes or creates,
+uniqueness of complete source witnesses.
+
+The recorded validation passed 4,491 exhaustive occupation assignments,
+324 source input assignments, 12 invalid-input and normalization checks,
+crafted large witnesses, and artifact-corruption detection. It also
+verified the degree-five bound and support of at most four modes per
+positive term for each compiled example. These finite checks validate
+the implementation; they do not establish the universal single-fold
+input or replace the mathematical proof.
+
+The archive contains LaTeX sources, the compiled paper, Python code and
+exact verification output, a source provenance record, and reproduction
+instructions. The numerical constants needed for a universal
+coefficient-level example remain unspecified in the accepted source.
+All undecidability statements concern infinite-dimensional mathematical
+systems. Finite occupation truncations are computable; no finite-resource
+thermal preparation procedure is provided. The occupation divergence
+and regularization theorem give the precise boundary of that limitation.
+
+\appendix
+\section{A completely explicit four-mode illustration}\label{app:toy}
+
+The decidable relation $e=x^2$ has one witness $x\in\N$ exactly when $e$
+is a square. Introduce one wire $u=x^2$, and use the constraints
+\[
+ u-x^2=0,\qquad e-u=0.
+\]
+All constant terms vanish. On four modes $(b,e,x,u)$, the compiler gives
+\begin{align*}
+ D_{\rm sq}&=b^2(b-1)^2+(u-x^2)^2+(e-u)^2
+                  +(1-b)^2(e^2+x^2+u^2),\\
+ h_{\rm sq}&=b+e+(1+b+e+x+u)D_{\rm sq}.
+\end{align*}
+The exceptional states are exactly $(1,x^2,x,x^2)$ with energy $x^2+1$.
+For example $(1,289,17,289)$ has energy $290$, despite total occupation
+$596$. The vacuum is the unique ground state and the gap is one.
+
+At $q=1/8$, the supplied exact rational certificate encloses the partition
+function in the following outward-rounded interval:
+\begin{align*}
+1.1412434764268089152
+&<Z_{\rm sq}(\log8)\\
+&<1.1412434765768683440.
+\end{align*}
+The rational certificate itself is tighter than these printed endpoints.
+It enumerates 1,820 states, bounds every omitted regular contribution,
+and separately bounds the square-index series. Its interval width is
+less than $1.501\times10^{-10}$.
+
+This toy is fully computable and is not a universal or noncomputable
+example. Its purpose is to make the algebraic mechanism, exact gap, and
+two-part trace calculation concretely reproducible. Replacing the square
+relation by a single-fold representation of a complete c.e.\ set is the
+non-effective numerical input in the universal existence theorem.
+
+\section{Effective summation without hidden oracles}\label{app:summation}
+
+For a computable $q\in(0,1)$ and target error $\varepsilon>0$, the
+regular-bulk algorithm is:
+\begin{enumerate}
+\item Find a rational $\eta$ with $q<\eta<1$, using rational intervals
+for $q$ until a strict gap is certified.
+\item Increase $L$ until the right side of~\eqref{eq:tail} is certified
+smaller than $\varepsilon/2$.
+\item Enumerate the finite set $\{\mathbf n:T(\mathbf n)\le L\}$.
+Discard points with $D(\mathbf n)=0$ and evaluate the remaining integer
+energies exactly.
+\item Approximate the finitely many powers $q^{h(\mathbf n)}$ so their
+combined numerical error is at most $\varepsilon/2$.
+\end{enumerate}
+No halting membership test is performed: $D(\mathbf n)=0$ is tested only
+at individually specified, finite integer tuples. The unavailable
+operation would be deciding whether a root occurs somewhere outside a
+finite occupation ball. For $B(q)$, use the same procedure restricted to
+$b=0$ and include the vacuum. For $H+\epsilon T$, no points need to be
+discarded: the exponential occupation bound applies everywhere.
+
+\section{Source locations and exact dependency boundary}\label{app:provenance}
+
+The mathematical dependency is the single-fold theorem in this file,
+read at the pinned OpenAI commit:
+\begin{quote}\small\raggedright
+\nolinkurl{preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex}
+\end{quote}
+Its Git blob SHA is
+\texttt{60147477ed846266eca23e259cfcadcce5645881}.
+The source's consequence discussion was also read:
+\begin{quote}\small\raggedright
+\nolinkurl{preprints/Single-fold-Diophantine-representations-September-24-2026/build/consequences.tex}
+\end{quote}
+with blob SHA \texttt{74c1b0001e64a52c1aa5c4a1a5ad534dca169abb}.
+The latter explicitly explains why fixing a polynomial with unspecified
+finite coefficients still permits a computable specialization map.
+We use that same distinction in Sections~\ref{sec:input} and
+\ref{sec:universal}.
+
+\begingroup\raggedright
+\begin{thebibliography}{99}
+\bibitem{sf}
+OpenAI. \emph{Single-fold Diophantine representations}.
+September 24, 2026. Theorem 1.1 and the consequences section.
+Repository \texttt{openai/math}, commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026}{Pinned manuscript and sources}.
+
+\bibitem{anthropic}
+Anthropic. \emph{formal-math}.
+Commit \texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\url{https://github.com/anthropics/formal-math}.
+Background inspected; not a proof dependency.
+
+\bibitem{axiom}
+AxiomMath. \emph{The extended Riemann hypothesis for totally real fields}.
+Commit \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\url{https://github.com/AxiomMath/erh-totally-real}.
+Background inspected; not a proof dependency.
+
+\bibitem{cjmm}
+U. Chabaud, M. Joseph, S. Mehraban, and A. Motamedi.
+\emph{Bosonic Quantum Computational Complexity}.
+Quantum \textbf{10}, 2110 (2026).
+\href{https://doi.org/10.22331/q-2026-05-20-2110}{doi:10.22331/q-2026-05-20-2110}.
+\href{https://arxiv.org/abs/2410.04274}{arXiv:2410.04274}, version 3,
+Section 5.2.3, Theorem 5.6, pp. 79--80.
+
+\bibitem{smith}
+W. D. Smith. \emph{Three counterexamples refuting Kieu's plan for
+quantum adiabatic hypercomputation; and some uncomputable quantum
+mechanical tasks}. May 28, 2005. Sections 1 and 6, Theorem 3.
+\url{https://www.rangevoting.org/WarrenSmithPages/homepage/kieubust.pdf}.
+
+\bibitem{kieu}
+T. D. Kieu. \emph{Reply to Andrew Hodges}. 2006.
+\href{https://arxiv.org/abs/quant-ph/0602214}{arXiv:quant-ph/0602214v2}.
+Single-fold discussion on p. 4. Cited for historical context, not for
+any claim of physically realizable hypercomputation.
+
+\bibitem{tadaki}
+K. Tadaki. \emph{A statistical mechanical interpretation of algorithmic
+information theory}. 2008.
+\href{https://arxiv.org/abs/0801.4194}{arXiv:0801.4194}.
+
+\bibitem{baezstay}
+J. C. Baez and M. Stay. \emph{Algorithmic Thermodynamics}.
+Mathematical Structures in Computer Science \textbf{22} (2012), 771--787.
+\href{https://arxiv.org/abs/1010.2067}{arXiv:1010.2067}.
+\href{https://math.ucr.edu/home/baez/thermo.pdf}{Author-hosted text}.
+\end{thebibliography}
+\endgroup
+

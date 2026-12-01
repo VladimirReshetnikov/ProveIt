@@ -1,0 +1,368 @@
+\section{Simultaneous uncrossing over every field}
+\label{sec:restricted-fock}
+
+Let $\mathbb K$ be a fixed field, of characteristic $p$. When $p=0$,
+all partitions are called admissible. When $p>0$, call a partition
+$p$-admissible if none of its parts is divisible by $p$ and each part
+occurs fewer than $p$ times. Write
+\[
+ D_p(H)=\#\{\mu:\mu\text{ is admissible and }|\mu|\le H\},
+ \qquad D_p(H)=0\quad(H<0).
+\]
+The empty partition is included in $D_p(H)$ for $H\ge0$. Define
+\[
+ \eta_0=1,\qquad \eta_p=1-\frac1p\quad(p>0),\qquad
+ c_p=\frac{\pi\sqrt{2/3}}{\ln2}\eta_p.
+\]
+Every asymptotic statement in this section holds for a fixed
+characteristic. No uniform rate is asserted when $p$ changes with the
+size of the tensor.
+
+\subsection{The finite construction}
+
+We identify the index sets with finite sets $X,Y$; $x,v\in X$ and
+$y,u\in Y$. Thus $C_{X,Y}(x,y,u,v)=\ind_{x=v}\ind_{y=u}$,
+and $r,c$ are the two ranks from \eqref{eq:rank-definitions}.
+
+\begin{theorem}[Finite simultaneous uncrossing]
+\label{thm:finite-fock}
+Let $H,E\ge1$ be integers and set $S=H+E$ and $L_H=H(H+2)$.
+If
+\[
+ |X|\le D_p(H)-1,\qquad |Y|\le D_p(E),
+\]
+then there are tensors $A_s$, $-S\le s\le S$, such that
+\[
+ C_{X,Y}=\sum_{s=-S}^{S}A_s
+\]
+and, for every $s$,
+\begin{align}
+ r(A_s)&\le L_H D_p(S+s),\label{eq:finite-row}\\
+ c(A_s)&\le L_H D_p(S-s).\label{eq:finite-col}
+\end{align}
+In particular, the number of pieces is $2(H+E)+1$, and both bounds
+hold for the same piece $A_s$. The coefficients can be taken in the
+prime subfield of $\mathbb K$.
+\end{theorem}
+
+The distinction between simultaneous bounds and separate bounds is
+essential. An identity $C=B_R+B_C$ controlling only $r(B_R)$ and
+$c(B_C)$ does not imply \eqref{eq:finite-row}--\eqref{eq:finite-col}.
+The construction below extends the simultaneous operator construction
+in Appendix B of \cite{anthropiceth} to positive characteristic.
+
+\subsection{Integral modes and the locality identity}
+
+Start with $V_{\mathbb Z}=\mathbb Z[t_1,t_2,\ldots]$, with
+$\operatorname{wt}(t_k)=k$. For $k\ge1$, define
+\[
+ \nabla_{-k}f=t_kf,\qquad \nabla_kf=k\frac{\partial f}{\partial t_k}.
+\]
+For a monomial $a=t^\mu=\prod_{j=1}^{\ell}t_{\mu_j}$ and
+$r\in\mathbb Z$, define its mode by
+\begin{equation}
+\label{eq:integral-mode}
+ a[r]=
+ \sum_{\substack{k_1+\cdots+k_\ell=-r\\k_j\ne0}}
+ \left(\prod_{j=1}^{\ell}\binom{-k_j-1}{\mu_j-1}\right)
+ \left(\prod_{k_j<0}\nabla_{k_j}\right)
+ \left(\prod_{k_j>0}\nabla_{k_j}\right).
+\end{equation}
+The differentiations act first, and repeated parts are distinguished
+in the summation. Generalized binomial coefficients in
+\eqref{eq:integral-mode} are integers. Extend the definition linearly
+in $a$.
+
+On a homogeneous input of weight $e$, a summand vanishes if the sum
+of its positive $k_j$ exceeds $e$. Once that sum and $r$ are fixed,
+the absolute values of the negative $k_j$ have a fixed sum as well.
+Thus each fixed-weight mode matrix is a finite integer matrix. The
+mode $a[r]$ raises weight by $r$, irrespective of the weight of $a$.
+Formula \eqref{eq:integral-mode} contains no factorial denominators
+that must be interpreted in the field.
+
+For $a=\sum_{j=0}^h a_j$, with $a_j$ homogeneous of weight $j$, set
+\[
+ a^{\langle i\rangle}=\sum_{j=0}^h\binom{j+h}{i}a_j.
+\]
+For $b$ homogeneous of weight $h\ge1$, put
+\begin{equation}
+\label{eq:qs-definition}
+ Q_s(a,b)=\sum_{i=0}^{2h}(-1)^i
+ a^{\langle i\rangle}[s-h+i]b[h-s-i].
+\end{equation}
+
+The following local identity comes from Appendix B of the source. Appendix~\ref{sec:locality-proof} gives a complete local derivation, so the constructive part does not depend on a satisfiability theorem.
+
+\begin{lemma}[Integral locality identity]
+\label{lem:integral-locality}
+On the weight-$e$ subspace, for every $e\ge0$,
+\begin{align}
+ Q_s(a,b)&=\sum_{i=0}^{2h}(-1)^i
+ b[h-s-i]a^{\langle i\rangle}[s-h+i],\label{eq:reverse-qs}\\
+ Q_s(a,b)&=0\qquad\text{if }|s|>e+h,\label{eq:qs-support}\\
+ \sum_{|s|\le e+h}Q_s(a,b)&=(a[-h]b)\operatorname{Id}.
+ \label{eq:qs-sum}
+\end{align}
+These identities hold after reduction to any field, and after
+passage to any homogeneous quotient preserved by all the
+$\nabla_k$.
+\end{lemma}
+
+\begin{proof}
+Appendix~\ref{sec:locality-proof} proves the rational identities
+\eqref{eq:reverse-qs}--\eqref{eq:qs-sum} by normal ordering. They are
+Lemma 9 of \cite{anthropiceth}, for the modes in its equation (47).
+For integral $a,b$, all
+matrices in this statement have integer entries, by the finiteness
+argument above. Equality over $\mathbb Q$ therefore gives equality
+over $\mathbb Z$ for every fixed input and output weight. Reducing
+these finite matrix identities proves them in every characteristic.
+Linearity permits coefficients in the chosen field. Finally, if all
+$\nabla_k$ preserve a homogeneous ideal, every finite normal product
+and each of the displayed operators preserves it; the identities
+then descend to the quotient. This argument transports finite
+integer identities, rather than attempting to interpret the
+source's characteristic-zero formal exponentials in characteristic
+$p$.
+\end{proof}
+
+\subsection{The quotient that removes the characteristic obstruction}
+
+In characteristic zero use $V=\mathbb K[t_1,t_2,\ldots]$. In
+characteristic $p>0$ use
+\begin{equation}
+\label{eq:restricted-fock-space}
+ V=\mathbb K[t_1,t_2,\ldots]/J,
+ \qquad
+ J=(t_{pi}:i\ge1)+(t_i^p:p\nmid i).
+\end{equation}
+Equivalently, $V=\mathbb K[t_i:p\nmid i]/(t_i^p:p\nmid i)$.
+Its monomial basis is exactly the set of admissible partitions.
+This is the rank-one, zero-parameter restricted Heisenberg quotient
+studied by Li and Mu \cite{limu}; the quotient itself is established
+representation theory. The application here is its use in a
+simultaneous crossing decomposition with unit-normalized labels.
+
+Every multiplication operator $\nabla_{-k}$ preserves $J$.
+Every scaled derivative $\nabla_k$ does so as well. Differentiating
+a generator $t_{pi}$ contributes the zero scalar $pi$, and
+differentiating $t_i^p$ contributes the zero scalar $p$. The product
+rule then proves preservation of the entire ideal. Lemma
+\ref{lem:integral-locality} applies to this quotient.
+
+Only the action on input polynomials is passed to the quotient. In
+particular, when using a polynomial as a label $a$ in $a[r]$, we keep
+its specified expression in the original polynomial ring. We do not
+need an additional assertion that the map from state labels to
+fields factors through $J$.
+
+For a partition $\mu$, let $m_k(\mu)$ be the multiplicity of $k$ and
+put
+\[
+ z_\mu=\prod_{k\ge1}k^{m_k(\mu)}m_k(\mu)!,\qquad
+ y_n=\sum_{j=1}^n\binom nj t_j,
+ \qquad
+ a_\mu=\prod_{n\in\mu}(-1)^{n-1}y_n.
+\]
+If $\mu$ is admissible, $z_\mu$ is a unit in $\mathbb K$.
+Consequently we may set $b_\mu=t^\mu/z_\mu$.
+
+\begin{lemma}[A unit-normalized pairing]
+\label{lem:unit-pairing}
+If $\mu,\nu$ are admissible partitions of the same positive weight
+$h$, then
+\[
+ a_\mu[-h]b_\nu=\mathbf1_{\mu=\nu}
+\]
+in $V$.
+\end{lemma}
+
+\begin{proof}
+Here is the unscaled integer identity underlying Lemma 10 of
+\cite{anthropiceth}. In a mode that lowers a weight-$h$ monomial to
+weight zero, only terms consisting entirely of differentiations can
+contribute. The sum of the coefficients attached to a part $n$ and
+an annihilation index $k\ge1$ is, by Vandermonde's identity,
+\[
+ \sum_{j=1}^n\binom nj\binom{-k-1}{j-1}
+   =\binom{n-k-1}{n-1}.
+\]
+It vanishes for $1\le k<n$ and equals $(-1)^{n-1}$ when $k=n$.
+Since the parts of $\mu$ and all the annihilation indices both sum
+to $h$, every surviving term has $k_j=\mu_j$. The signs in $a_\mu$
+therefore give
+\[
+ a_\mu[-h]t^\nu
+ =\left(\prod_{n\in\mu}\nabla_n\right)t^\nu
+ =z_\nu\mathbf1_{\mu=\nu}.
+\]
+For the last equality, a nonzero result requires
+$m_k(\mu)\le m_k(\nu)$ for every $k$; equality of total weights
+then forces $\mu=\nu$. The identity is integral, hence survives
+reduction and quotienting. Division by the unit $z_\nu$ proves the
+claim. No division by $h!$ occurs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:finite-fock}]
+First take $X$ to be all nonempty admissible partitions of weight at
+most $H$ and $Y$ all admissible partitions of weight at most $E$.
+For $x,v\in X$ of equal weight $h$, define
+\[
+ A_s(x,y,u,v)=[t^u]Q_s(a_x,b_v)t^y.
+\]
+Set the entry to zero when $|x|\ne|v|$. Lemmas
+\ref{lem:integral-locality} and \ref{lem:unit-pairing} show that
+$A_s=0$ outside $|s|\le H+E$, and that the sum of all the pieces
+is $C_{X,Y}$.
+
+For the row factorization, use the reversed product
+\eqref{eq:reverse-qs}. Put $r=s-h+i$. The first operator to act on
+$t^y$ is $a_x^{\langle i\rangle}[r]$, whose output has weight
+\[
+ |y|+s-h+i\le E+H+s.
+\]
+Expanding this output in the admissible monomial basis gives a
+factorization of the matrix on $(x,y)\mid(u,v)$ through coordinates
+$(h,i,\tau)$, where $1\le h\le H$, $0\le i\le2h$, and
+$\tau$ has weight at most $E+H+s$. Explicitly its two factors are
+\[
+ \mathbf1_{|x|=h}(-1)^i
+ [t^\tau]a_x^{\langle i\rangle}[r]t^y,
+ \qquad
+ \mathbf1_{|v|=h}[t^u]b_v[-r]t^\tau.
+\]
+There are at most
+$\sum_{h=1}^H(2h+1)D_p(E+H+s)=L_HD_p(E+H+s)$ coordinates.
+
+For the column factorization use the original product
+\eqref{eq:qs-definition}. The first operator is $b_v[-r]$, and the
+intermediate weight is
+\[
+ |y|+h-s-i\le E+H-s.
+\]
+The two factors now depend on $(x,u)$ and $(y,v)$:
+\[
+ \mathbf1_{|x|=h}(-1)^i
+ [t^u]a_x^{\langle i\rangle}[r]t^\tau,
+ \qquad
+ \mathbf1_{|v|=h}[t^\tau]b_v[-r]t^y.
+\]
+This proves the second bound for the identical $A_s$. Restricting
+the four indices to any smaller sets $X,Y$ cannot increase either
+matrix rank, completing the proof.
+\end{proof}
+
+\subsection{Counting the intermediate spaces}
+
+\begin{lemma}[Restricted partition entropy]
+\label{lem:restricted-entropy}
+For every fixed characteristic,
+\[
+ \log_2 D_p(H)=c_p\sqrt H+o(\sqrt H)
+ \qquad(H\longrightarrow\infty).
+\]
+\end{lemma}
+
+\begin{proof}
+All logarithms in this proof are natural. Put $A_0=\pi^2/6$ and
+$A_p=A_0\eta_p^2$. For $t>0$, let
+\[
+ P(t)=\prod_{j\ge1}(1-e^{-jt})^{-1}.
+\]
+In characteristic zero the partition function is $Z_0(t)=P(t)$.
+For $p>0$, independence of the allowed occupations gives
+\begin{align*}
+ Z_p(t)
+ &=\prod_{p\nmid j}(1+e^{-jt}+\cdots+e^{-(p-1)jt})\\
+ &=\frac{P(t)P(p^2t)}{P(pt)^2}.
+\end{align*}
+The integrable function $-\ln(1-e^{-x})$ has integral
+$\sum_{m\ge1}m^{-2}=\pi^2/6$. Riemann sums, splitting off its
+integrable logarithmic singularity at zero, imply
+$\ln P(t)=A_0/t+o(1/t)$. Therefore
+\[
+ \ln Z_p(t)=\frac{A_p}{t}+o(1/t).
+\]
+
+Give each admissible partition probability proportional to
+$e^{-t|\mu|}$. Its mode occupations are independent: geometric in
+characteristic zero, and truncated geometric with values
+$0,\ldots,p-1$ on modes not divisible by $p$ in positive
+characteristic. The same Riemann-sum argument, applied to the
+expected occupations, gives total mean energy
+\[
+ M_p(t)=\frac{A_p}{t^2}(1+o(1)).
+\]
+For example a truncated occupation in mode $j$ has expectation
+$(e^{jt}-1)^{-1}-p(e^{pjt}-1)^{-1}$. Summing $j$ times this quantity
+over $p\nmid j$ gives the asserted constant. The total variance is
+$O_p(t^{-3})$. In positive characteristic this follows by splitting
+at $j=t^{-1}$, bounding the occupations by $p-1$ below the split
+and using the exponentially decreasing tail above it. In
+characteristic zero it follows from the integrability of
+$x^2e^{-x}/(1-e^{-x})^2$.
+
+The deterministic inequality $D_p(H)\le e^{tH}Z_p(t)$, with
+$t=\sqrt{A_p/H}$, gives
+\[
+ \ln D_p(H)\le2\sqrt{A_pH}+o(\sqrt H).
+\]
+For the reverse inequality fix $0<\varepsilon<1/2$ and use
+$t=\sqrt{A_p/((1-\varepsilon)H)}$. The mean is
+$(1-\varepsilon)H+o(H)$ and the variance is $O_p(H^{3/2})$.
+Chebyshev's inequality puts probability $1-o(1)$ on energies in
+$[(1-2\varepsilon)H,H]$. The number of states in this interval is
+at least
+\[
+ (1-o(1))Z_p(t)e^{t(1-2\varepsilon)H}.
+\]
+Its logarithm divided by $\sqrt H$ has lower limit at least
+\[
+ \sqrt{A_p}\left(\sqrt{1-\varepsilon}
+       +\frac{1-2\varepsilon}{\sqrt{1-\varepsilon}}\right).
+\]
+Letting $\varepsilon\downarrow0$ and dividing by $\ln2$ proves
+the lemma. Cumulative counting is useful here: exact-weight counts
+need not be monotone and may have small gaps.
+\end{proof}
+
+\subsection{Asymptotic rank geometry and weighted costs}
+
+\begin{corollary}[A simultaneous rank disk]
+\label{cor:simultaneous-rank-disk}
+Fix $a,b>0$. For crossings of dimensions
+$d_n=2^{an+o(n)}$ and $e_n=2^{bn+o(n)}$, there are $O(n^2)$
+pieces $A_s$ such that, uniformly over the nonzero pieces,
+\[
+ (\log_2r(A_s))^2+(\log_2c(A_s))^2
+ \le2(a^2+b^2)n^2+o(n^2).
+\]
+Both logarithms are also bounded by $(a+b)n+o(n)$. In particular,
+\[
+ \max_s r(A_s)c(A_s)
+ \le2^{2\sqrt{a^2+b^2}\,n+o(n)}.
+\]
+\end{corollary}
+
+\begin{proof}
+Choose the least integers $H,E$ for which $D_p(H)-1\ge d_n$ and
+$D_p(E)\ge e_n$. Lemma \ref{lem:restricted-entropy} gives
+\[
+ H=\frac{a^2n^2}{c_p^2}+o(n^2),\qquad
+ E=\frac{b^2n^2}{c_p^2}+o(n^2).
+\]
+The logarithm of $L_H$ is $O(\log n)$. The entropy estimate is
+uniform up to an $o(n)$ error on $0\le w\le2(H+E)$: first choose a
+large fixed threshold for its relative error, and bound the finitely
+many values below that threshold separately. Theorem
+\ref{thm:finite-fock} therefore yields
+\[
+ \log_2r(A_s)\le c_p\sqrt{H+E+s}+o(n),\qquad
+ \log_2c(A_s)\le c_p\sqrt{H+E-s}+o(n).
+\]
+Squaring and adding gives the disk bound. The additional cap follows
+from the dimensions $d_ne_n$ of the two flattened matrices. Finally
+use $\sqrt{S+s}+\sqrt{S-s}\le2\sqrt S$.
+\end{proof}
+

@@ -1,0 +1,377 @@
+\section{The result and its significance}
+
+Write $\N=\{0,1,2,\ldots\}$. A set is \emph{computably enumerable}
+(c.e.) if a program can list its members, although it may not be possible
+to decide that an unlisted number is absent. Fix a standard effective
+enumeration $(W_a)_{a\in\N}$ of all c.e.\ subsets of $\N$.
+For a real $x$, the notation $x\degT W_a$ means that an oracle
+giving $x$ to arbitrarily prescribed rational accuracy computes membership
+in $W_a$, and a membership oracle for $W_a$ computes $x$ to arbitrary
+accuracy. This concerns computability, without a running-time bound.
+
+For $R$ oscillator modes, use the Fock-space realization
+\[
+ \cH_R=\ell^2(\N^R),\qquad
+ N_j\ket{\mathbf n}=n_j\ket{\mathbf n},\qquad
+ \cN=\sum_{j=1}^R N_j .
+\]
+The vacuum is $\ket{\mathbf0}$. Units are chosen so that the spectral
+gap below has numerical value one. Inverse temperature is $\beta=1/T$
+after absorbing Boltzmann's constant into the units.
+
+\begin{theorem}[Uniform realization of c.e.\ degrees]\label{thm:main}
+Assume Accepted Input~\ref{input:sf}. There exist a fixed integer $R\ge1$
+and a computable sequence of integer polynomials
+\[
+ h_a\in\Z[X_1,\ldots,X_R],\qquad \deg h_a\le5,
+\]
+with the following properties. Let $H_a=h_a(N_1,\ldots,N_R)$, initially
+on finite-support vectors and then closed.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $H_a$ is nonnegative and self-adjoint. Its unique ground state is
+$\ket{\mathbf0}$, its ground energy is zero, and its spectral gap is
+\emph{exactly} one.
+\item Its spectrum consists of nonnegative integers with finite
+multiplicities, its resolvent is compact, and, counting multiplicities,
+\begin{equation}\label{eq:count-bound}
+ \#\{\lambda(H_a)\le L\}
+ \le 1+\lfloor L\rfloor+
+ \binom{\lfloor L/(2R)\rfloor+R}{R}\qquad(L\ge0).
+\end{equation}
+The bound is independent of $a$.
+\item The partition function
+$Z_a(\beta)=\tr(e^{-\beta H_a})$ is finite for every real $\beta>0$
+and extends holomorphically to $\Re\beta>0$.
+For every \emph{computable} real $\beta>0$,
+\[
+                  Z_a(\beta)\degT W_a.
+\]
+The same degree is realized by the free energy
+$-\beta^{-1}\log Z_a(\beta)$, the thermal probability of the vacuum,
+and the thermal probability that one designated oscillator mode is empty.
+\item For every computable real time $t$, the map
+$\psi\mapsto e^{-itH_a}\psi$ is computable on computable $\ell^2$ vectors,
+uniformly in $a$. The same holds for the unnormalized heat action
+$\psi\mapsto e^{-\beta H_a}\psi$ for computable $\beta>0$.
+\end{enumerate}
+The polynomials have degree at most ten when expressed as operator words
+in the usual creation and annihilation operators.
+\end{theorem}
+
+Choose $a$ with $W_a$ a c.e.-complete halting set. Then \emph{one fixed
+finite-mode polynomial Hamiltonian} has a known trivial ground state and
+a known gap, while every partition-function value at positive computable
+inverse temperature has degree $\mathbf0'$.
+
+In this fixed model the ground state and its energy are already explicit.
+The obstruction lies in locating sparse excited states within occupation
+space and summing their weights with a certified error bound. Each
+oscillator still has unbounded occupation, so the Hilbert space is
+infinite-dimensional. The theorem is a limitation on effective equilibrium
+computation from a finite exact Hamiltonian description, not a physical
+algorithm for solving the halting problem.
+
+\section{Accepted source and what it supplies}
+
+\begin{assumption}[Single-fold representation theorem]\label{input:sf}
+For every c.e.\ set $S\subseteq\N^k$, there is an integer polynomial
+$P(\mathbf a,\mathbf w)$ with a fixed finite tuple of auxiliary variables
+such that
+\[
+ \#\{\mathbf w\in\N^m:P(\mathbf a,\mathbf w)=0\}
+   =\one_S(\mathbf a).
+\]
+Every subsidiary witness is included in the counted tuple.
+\end{assumption}
+
+This is Theorem~1.1 of the September 24, 2026 manuscript
+\emph{Single-fold Diophantine representations} in
+\texttt{openai/math}, accepted as requested \cite{openaiSF}.
+We use its existence and uniqueness conclusion, not its internal proof.
+
+The source explicitly states that universal coefficients and certain
+arithmetic constants are not numerically supplied. Its consequence for
+promise undecidability explains the appropriate computability conclusion:
+once one fixed finite polynomial exists, its finite coefficients can be
+hard-coded into a machine \cite{openaiSF}. Thus the family in
+Theorem~\ref{thm:main} is an existentially established computable family.
+The archive supplies a compiler from a \emph{supplied} polynomial; it does
+not supply missing numerical universal coefficients or a numerical value of $R$.
+
+We inspected the other requested repositories as alternative starting
+points. Anthropic's repository includes counting algorithms and arithmetic
+circuit lower bounds; AxiomMath's includes zero-free theorems for the
+indicated totally real and CM settings \cite{anthropic,axiom}. Those
+results are not needed here. The proof has a single precisely identified
+new source dependency.
+
+\section{A parsimonious quadratic compiler}
+
+\begin{lemma}[Quadratic compilation]\label{lem:compile}
+Given an integer polynomial $P(\mathbf a,\mathbf w)$, one can construct
+a finite list of integer polynomials $q_1,\ldots,q_J$ of total degree at
+most two, in $\mathbf a,\mathbf w$ and extra natural-number registers
+$\mathbf y$, such that projection
+\[
+ \{(\mathbf w,\mathbf y)\in\N^{m+\ell}:
+      q_j(\mathbf a,\mathbf w,\mathbf y)=0\ \forall j\}
+ \longrightarrow
+ \{\mathbf w\in\N^m:P(\mathbf a,\mathbf w)=0\}
+\]
+is a bijection for every natural-number input $\mathbf a$.
+\end{lemma}
+
+\begin{proof}
+Split $P=P_+-P_-$, where $P_+$ and $P_-$ have nonnegative integer
+coefficients. Evaluate both using finite acyclic circuits whose only
+operations are addition and multiplication of nonnegative integers.
+A constant $c$ is encoded by $y-c=0$.
+An addition gate has equation $y-u-v=0$, a multiplication gate has
+equation $y-uv=0$, and the two output registers are equated.
+
+All residuals have degree at most two. Given the input and original
+witnesses, topological induction through the circuit fixes every register
+uniquely. The circuit equations have a solution precisely when the
+outputs agree. Conversely every solution has exactly those register values.
+\end{proof}
+
+\begin{remark}
+Arbitrary pairs of natural numbers representing signed intermediate
+integers would destroy uniqueness: $(u+t,v+t)$ all represent the same
+difference. Splitting the positive and negative coefficient parts avoids
+this error.
+\end{remark}
+
+Apply the accepted theorem to the fixed c.e.\ relation
+\begin{equation}\label{eq:universal-set}
+ U=\{(a,e):e=0\ \text{or}\ (e\ge1\ \text{and}\ e-1\in W_a)\}.
+\end{equation}
+Compile its one fixed single-fold polynomial. Combining the original
+witnesses and registers into $\mathbf x\in\N^d$ gives quadratic
+residuals $q_j(a,e,\mathbf x)$ such that
+\begin{equation}\label{eq:q-count}
+ \#\{\mathbf x:q_j(a,e,\mathbf x)=0\ \forall j\}
+   =\one_U(a,e).
+\end{equation}
+The register counts are independent of $a,e$. Forced membership at
+$e=0$ will guarantee an eigenvalue exactly one.
+
+\section{A homogeneous selector with a known vacuum}
+
+For $q(\mathbf z)=\sum_{\abs{\alpha}\le2}c_\alpha\mathbf z^\alpha$,
+define its degree-two homogenization
+\[
+       q^{\mathrm h}(b,\mathbf z)
+       =\sum_{\abs{\alpha}\le2}
+                    c_\alpha b^{2-\abs{\alpha}}\mathbf z^\alpha.
+\]
+This is polynomial even at $b=0$. In particular
+$q^{\mathrm h}(1,\mathbf z)=q(\mathbf z)$ and
+$q^{\mathrm h}(0,\mathbf0)=0$.
+For a list $q_j$ set
+\begin{equation}\label{eq:selector}
+ T(b,\mathbf z)
+   =[b(b-1)]^2+
+     \sum_i[(1-b)z_i]^2+
+     \sum_j[q_j^{\mathrm h}(b,\mathbf z)]^2.
+\end{equation}
+
+\begin{lemma}[Exact selector zero set]\label{lem:selector}
+$T$ is an integer polynomial of degree at most four, nonnegative
+on $\R^{1+\dim\mathbf z}$. Its zeros on the natural-number lattice are exactly
+\[
+ \{(0,\mathbf0)\}\ \cup\
+ \{(1,\mathbf z):q_j(\mathbf z)=0\ \text{for every }j\}.
+\]
+At every other natural-number tuple, $T\ge1$.
+\end{lemma}
+
+\begin{proof}
+Every square must vanish. The first residual forces $b=0$ or $b=1$.
+At $b=0$ the middle residuals force $\mathbf z=\mathbf0$, where all
+homogeneous residuals vanish. At $b=1$ the middle residuals vanish
+and the last residuals are the original equations. Nonzero values
+on the integer lattice are positive integers.
+\end{proof}
+
+The selector supplies the exact vacuum ground state without a separate
+spin sector or an increase beyond quartic degree in the penalty.
+
+\section{The energy polynomial and its spectrum}
+
+For each $a$, specialize $a$ in $q_j(a,e,\mathbf x)$ \emph{before}
+homogenizing in $(e,\mathbf x)$. Denote its selector by
+$T_a(b,e,\mathbf x)$. Put
+\[
+ R=d+2,\qquad W=1+b+e+\sum_i x_i
+\]
+and define
+\begin{equation}\label{eq:main-h}
+ \boxed{\quad
+ h_a(b,e,\mathbf x)=e+b+2R\,W\,T_a(b,e,\mathbf x).
+ \quad}
+\end{equation}
+This is an integer polynomial of degree at most five. Its spectral
+classification is exact:
+\begin{center}
+\begin{tabular}{p{0.35\linewidth}p{0.31\linewidth}p{0.22\linewidth}}
+\toprule
+Occupation tuple & Condition & Energy\\
+\midrule
+Vacuum $(0,0,\mathbf0)$ & Always present & $0$\\
+Selected $(1,e,\mathbf x)$ & One for each $(a,e)\in U$ & $e+1$\\
+Every other tuple & $T_a\ge1$ & At least $2RW$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every nonvacuum energy is at least one. Since $(a,0)\in U$, there is
+exactly one selected state of energy one. All other unselected states
+have energy at least $2R$. This proves uniqueness of the vacuum and
+the exact gap.
+
+\subsection{Self-adjointness and operator degree}
+
+Define multiplication by $h_a$ on its maximal domain
+\[
+ \mathcal D(H_a)=
+ \left\{\psi\in\ell^2(\N^R):
+       \sum_{\mathbf n}h_a(\mathbf n)^2\abs{\psi_{\mathbf n}}^2<\infty
+ \right\}.
+\]
+For a real diagonal sequence the adjoint-domain condition is exactly
+the displayed square-summability condition, proving self-adjointness.
+Finite cube truncations converge in both the vector norm and the
+$H_a$-image norm. Thus finite-support vectors form a core and the
+polynomial operator has a unique self-adjoint closure.
+
+Each $N_j=a_j^\dagger a_j$ has operator-word degree two. Every degree-five
+monomial in number operators has word degree at most ten. Alternatively,
+$N_j=(X_j^2+P_j^2-1)/2$ yields an ordered polynomial of degree at most ten
+in canonical position and momentum operators. These are identities on
+the finite-particle core with the closure just specified.
+
+\subsection{Compact resolvent and spectral counting}
+
+If $T_a>0$ and $h_a\le L$, then
+$2R(1+\abs{\mathbf n}_1)\le L$. The number of such tuples is at most
+$\binom{\lfloor L/(2R)\rfloor+R}{R}$, using the count of nonnegative
+tuples with bounded sum and harmlessly overcounting the boundary.
+A selected state with energy at most $L$ has $e+1\le L$, and there
+is at most one for each such $e$. Adding the vacuum gives
+\eqref{eq:count-bound}. Every spectral sublevel is therefore finite.
+
+The diagonal entries $(h_a(\mathbf n)+1)^{-1}$ of $(H_a+1)^{-1}$
+have only finitely many terms exceeding any prescribed $\eta>0$.
+The inverse is a norm limit of finite-rank operators, establishing
+compact resolvent.
+
+\section{Heat traces and exact Turing degree}
+
+For $\beta>0$ set
+\[
+ A_a(\beta)=\sum_{n\in W_a}e^{-\beta(n+2)},\qquad
+ C_a(\beta)=
+   \sum_{\mathbf n:T_a(\mathbf n)>0}e^{-\beta h_a(\mathbf n)}.
+\]
+The spectral classification gives
+\begin{equation}\label{eq:trace-decomposition}
+ \boxed{\quad Z_a(\beta)=1+e^{-\beta}+A_a(\beta)+C_a(\beta).\quad}
+\end{equation}
+The first two terms are the vacuum and forced energy-one state.
+Every member $n\in W_a$ supplies exactly one state of energy $n+2$.
+
+\subsection{Computable background with explicit tails}
+
+Set $t=e^{-2R\beta}$. On $T_a>0$, $h_a\ge2RW$, so
+\begin{equation}\label{eq:C-bound}
+ 0\le C_a(\beta)\le\frac{t}{(1-t)^R}.
+\end{equation}
+Outside the cube $0\le n_i<M$, a union bound over the coordinate
+that is at least $M$ bounds the omitted contribution by
+\begin{equation}\label{eq:C-tail}
+                 \frac{R\,t^{M+1}}{(1-t)^R}.
+\end{equation}
+The predicate $T_a(\mathbf n)>0$ is decidable by integer arithmetic.
+Its finite sums of exponential values can be computed to any accuracy.
+The tail tends effectively to zero for computable $\beta>0$, proving
+that $C_a$ is uniformly computable. No absence of witnesses elsewhere
+is being decided in this procedure.
+
+Also $A_a(\beta)\le e^{-2\beta}/(1-e^{-\beta})$. Thus the full heat
+trace is finite at every positive inverse temperature.
+
+\subsection{A positive-weight coding lemma}
+
+\begin{lemma}\label{lem:weights}
+Let $A\subseteq\N$ be c.e., and let $(w_n)$ be a uniformly computable
+sequence of strictly positive reals with a computable bound for the
+tail of $\sum_n w_n$. Then
+\[
+                         \sum_{n\in A}w_n\degT A .
+\]
+The reductions are uniform given the enumeration, weight algorithms
+and tail bound.
+\end{lemma}
+
+\begin{proof}
+An oracle for $A$ evaluates a finite initial sum, and the known
+full-sequence tail bounds the omitted terms.
+
+Conversely write $s=\sum_{n\in A}w_n$ and enumerate $A$ without
+repetition as increasing finite sets $A_j$. Put
+$s_j=\sum_{n\in A_j}w_n$. To decide whether $m\in A$, choose a
+computable rational $0<c_m<w_m$ and run two tests in parallel:
+\begin{enumerate}[label=\arabic*.]
+\item If $m$ enters $A_j$, answer yes.
+\item From increasingly accurate rational intervals for $s$ and $s_j$,
+certify $s-s_j<c_m$. If $m$ has not entered, answer no.
+\end{enumerate}
+The second test cannot answer incorrectly: an unseen member $m$
+still contributes its whole weight $w_m$ to the remainder.
+For an absent $m$, the convergence $s_j\uparrow s$ ensures that the
+strict inequality is eventually certified. For a present $m$, the
+first test terminates.
+\end{proof}
+
+The lemma does not decode digits or require separated weights.
+For $w_n=e^{-\beta(n+2)}$, a tail after $n=M-1$ is bounded by
+$e^{-\beta(M+2)}/(1-e^{-\beta})$. It therefore works at every positive
+computable $\beta$, including high temperatures. Subtracting the
+computable terms of \eqref{eq:trace-decomposition} proves
+$Z_a(\beta)\degT W_a$.
+
+\subsection{Free energy, one-mode measurements and moments}
+
+Reciprocal, exponential and logarithm are computable with computable
+inverses on the relevant positive domains. Since $Z_a\ge1$,
+\[
+ -\beta^{-1}\log Z_a(\beta)\degT Z_a(\beta),\qquad
+ p_{\rm vac}(\beta)=1/Z_a(\beta)\degT Z_a(\beta).
+\]
+
+Let $Q_b$ project onto the selector-mode vacuum $b=0$, without
+restricting other occupations. Its thermal numerator is
+\[
+ B_a(\beta)=\tr(Q_b e^{-\beta H_a})
+   =1+\sum_{\substack{b=0\\T_a>0}}e^{-\beta h_a}.
+\]
+All selected nonvacuum states have $b=1$. Hence $B_a$ is computable
+by the same geometric tail and is at least one. Its Gibbs expectation
+$B_a(\beta)/Z_a(\beta)$ has degree $W_a$. This is locality in one
+oscillator mode, not a spatial-locality claim.
+
+For every $k\ge1$, the unnormalized energy moment
+$M_{a,k}(\beta)=\tr(H_a^k e^{-\beta H_a})$ has the same degree.
+The exceptional contribution is
+\[
+ e^{-\beta}+\sum_{n\in W_a}(n+2)^k e^{-\beta(n+2)}.
+\]
+These positive weights have effective exponential tails, using
+\begin{equation}\label{eq:moment-envelope}
+ t^k e^{-\beta t}\le k!(2/\beta)^k e^{-\beta t/2}
+                         \qquad(t\ge0).
+\end{equation}
+The inequality follows from the exponential series.
+The background is computable by \eqref{eq:C-tail} at $\beta/2$;
+Lemma~\ref{lem:weights} gives the asserted degree.
+

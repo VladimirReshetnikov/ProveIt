@@ -1,0 +1,998 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,graphicx,xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact minimax entropy in passive networks}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\nvec}{\mathbf n}
+\newcommand{\yvec}{\mathbf y}
+\newcommand{\EPN}{\mathcal N}
+\newcommand{\States}{\mathcal A_{\nvec}}
+\newcommand{\TC}{\mathcal T}
+\newcommand{\CF}{C_U}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\Frob}[1]{\left\lVert #1\right\rVert_{\mathrm F}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
+\title{\textbf{Exact Minimax Entropy and Correlation\\in Passive Bosonic Networks}\\[0.45em]
+\large Thermal saddle points, majorization design,\\and a quantitative advantage of phase control}
+\author{Research note prepared for Vladimir Reshetnikov\\
+\small Developed with ChatGPT; source assumptions and verification stated explicitly}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the finite-energy entropy photon-number inequality in OpenAI's
+mathematics repository, we solve an entropy-constrained adversarial design
+problem for passive optical networks. For independent input ports with
+arbitrary non-Gaussian states and arbitrary entanglement within each port,
+one thermal product input simultaneously minimizes every output marginal
+entropy for every network. This yields an exact correlation saddle point:
+a Fourier mixer maximizes the correlation guaranteed against all such
+inputs. We extend the result to every continuous increasing function of the
+output entropy vector and reduce the design problem to majorization,
+with constructive real-orthogonal synthesis. Quantitative bounds control
+correlation, loss of optimality, and an entropy-based calibration procedure.
+For every odd number of ports, an explicit positive calibration gap
+separates all real mixers from complex Fourier mixers. Exact prescribed
+input energies do not change the conclusions when coherent displacements
+are allowed. All derived results have complete analytic proofs. The
+upstream inequality is an accepted input; the new results are not
+Lean-verified. A focused search found no identical combined theorem, but
+historical priority and a field-level breakthrough claim remain unestablished.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\begingroup
+\small
+\makeatletter
+\renewcommand*\l@section[2]{\@dottedtocline{1}{0em}{1.6em}{#1}{#2}}
+\makeatother
+\tableofcontents
+\endgroup
+\newpage
+
+\section{The question and the main result}
+
+Suppose several independently prepared optical beams are sent through a
+lossless mixing network. The entropy of each input is known, but its detailed
+quantum state is not. How much total correlation can the network guarantee?
+Can one network be optimal for every entropy profile? Can the design be
+certified using finitely many thermal probes?
+
+The point of the problem is the order of quantifiers. The source states
+can be non-Gaussian and may contain entanglement among their internal
+modes. A guarantee must hold for every such source, rather than just for
+thermal test states. The theorem below supplies an exact value and an
+explicit worst-case source.
+
+There are \(m\ge2\) ports, with \(k\ge1\) bosonic modes in each port. The
+joint input is \(\rho=\bigotimes_{j=1}^m\rho_j\), with finite mean photon
+number in each factor. The prescribed entropies are
+\[
+ S(\rho_j)=s_j=k g(n_j),\qquad
+ g(x)=(x+1)\log(x+1)-x\log x,\quad g(0)=0.
+\]
+Thus \(n_j=g^{-1}(s_j/k)\). For general inputs \(n_j\) is an
+\emph{entropy photon number}, not their actual mean photon number per mode.
+All logarithms are natural and all entropies are in nats.
+
+A unitary matrix \(U\in U(m)\) mixes the ports in the same way for each
+internal mode:
+\begin{equation}\label{eq:network}
+ c_{i,\alpha}=\sum_{j=1}^m U_{ij}a_{j,\alpha},
+ \qquad 1\le i\le m,\quad 1\le\alpha\le k.
+\end{equation}
+Write \(B_{ij}=|U_{ij}|^2\), \(\bar n=m^{-1}\sum_jn_j\), and let
+\(\omega(U,\rho)\) be the joint output. Its total correlation across
+output ports is
+\begin{equation}\label{eq:total-correlation}
+ \TC(U,\rho)=\sum_i S(\omega_i)-S(\omega).
+\end{equation}
+The set of admissible product inputs is denoted \(\States\).
+
+\begin{theorem}[Exact correlation game]\label{thm:main}
+Assume the finite-energy two-input entropy photon-number inequality
+stated in Section~\ref{sec:input}. Then, for every \(U\),
+\begin{equation}\label{eq:floor}
+ \min_{\rho\in\States}\TC(U,\rho)
+ =\CF(\nvec)
+ :=k\left[\sum_i g((B\nvec)_i)-\sum_jg(n_j)\right].
+\end{equation}
+The product thermal state
+\(\sigma_{\nvec}=\bigotimes_j\tau_{n_j}^{\otimes k}\)
+attains this minimum simultaneously for all \(U\). Moreover,
+\begin{align}
+ \max_{U\in U(m)}\min_{\rho\in\States}\TC(U,\rho)
+ &=\min_{\rho\in\States}\max_{U\in U(m)}\TC(U,\rho)\notag\\
+ &=V(\nvec):=k\left[m g(\bar n)-\sum_jg(n_j)\right].\label{eq:value}
+\end{align}
+Every normalized complex Hadamard matrix \(H\) forms a saddle point
+with \(\sigma_{\nvec}\). One example, valid in every dimension, is
+the Fourier matrix
+\[
+ H_{ij}=m^{-1/2}e^{2\pi \mathrm i(i-1)(j-1)/m}.
+\]
+The saddle inequalities are
+\begin{equation}\label{eq:saddle}
+ \TC(U,\sigma_{\nvec})\le
+ \TC(H,\sigma_{\nvec})=V(\nvec)\le
+ \TC(H,\rho)
+\end{equation}
+for all \(U\) and all admissible \(\rho\).
+\end{theorem}
+
+The same worst-case input works for every network, and the same Fourier
+network works for every entropy profile. Section~\ref{sec:majorization}
+proves a more general result for weighted and nonlinear increasing
+objectives. Sections~\ref{sec:stability}--\ref{sec:real} give quantitative
+stability and a real-versus-complex distinction.
+
+\subsection{Accepted source and contribution}
+
+The research began by inspecting all three repositories specified in
+the request. The selected theorem uses one precise input:
+OpenAI, \emph{The entropy photon-number inequality}, Theorem~1.1,
+family~273, at commit
+\[
+ \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\]
+Its source location is recorded in the bibliography and the machine-readable
+source manifest~\cite{OpenAIEPNI}. The other repositories inform the
+candidate-selection audit but are not dependencies of this proof.
+
+The upstream inequality is accepted as correct, as requested. This note
+does not claim to reprove it, resolve an additional famous open conjecture,
+or establish historical priority. Its candidate contribution is the exact
+network-wide optimization, the simultaneous optimizer, its majorization
+formulation, and the quantitative calibration and phase-control consequences.
+All these implications are proved here.
+
+\section{States, energy, and the imported inequality}\label{sec:input}
+
+The \(k\)-mode Fock space is \(\ell^2(\N_0^k)\), with number operator
+\(N=\sum_{\alpha=1}^k a_\alpha^\dagger a_\alpha\).
+A state is a positive trace-class operator of trace one. Finite energy
+means \(\tr(\rho N)<\infty\). With common mode frequency, this is
+equivalent to finite oscillator energy up to an additive and multiplicative
+constant.
+
+For one mode, the thermal state of mean photon number \(n\ge0\) is
+\begin{equation}\label{eq:thermal}
+ \tau_n=\sum_{r=0}^\infty
+ \frac{n^r}{(1+n)^{r+1}}\,|r\rangle\langle r|,
+\end{equation}
+with \(\tau_0=|0\rangle\langle0|\). Direct evaluation gives
+\(S(\tau_n)=g(n)\) and \(\tr(\tau_n a^\dagger a)=n\).
+The function \(g\) is continuous, strictly increasing, strictly concave,
+and maps \([0,\infty)\) onto itself. For \(x>0\),
+\begin{equation}\label{eq:derivatives}
+ g'(x)=\log(1+1/x),\qquad g''(x)=-\frac1{x(x+1)}.
+\end{equation}
+
+\begin{lemma}[Entropy is finite under finite photon energy]\label{lem:finite}
+A \(k\)-mode state of total mean photon number \(E<\infty\) satisfies
+\[
+ 0\le S(\rho)\le k g(E/k).
+\]
+The network~\eqref{eq:network} preserves total photon number. All its
+joint and marginal output entropies are therefore finite.
+\end{lemma}
+\begin{proof}
+For \(E>0\), compare \(\rho\) with \(\tau_{E/k}^{\otimes k}\) using
+nonnegativity of relative entropy. Since
+\(-\log(\tau_r^{\otimes k})=k\log(1+r)+N\log(1+1/r)\),
+the resulting upper bound is \(k g(E/k)\).
+One may first apply this comparison to finite number cutoffs; the same
+bound controls the limit. Equivalently, dephasing in the number basis
+increases entropy and the geometric distribution maximizes the resulting
+classical entropy at fixed mean. At \(E=0\), the state is the vacuum.
+Finally, unitarity of \(U\) gives
+\(\sum_{i,\alpha}c_{i,\alpha}^\dagger c_{i,\alpha}
+ =\sum_{j,\alpha}a_{j,\alpha}^\dagger a_{j,\alpha}\).
+A marginal's energy is at most this finite total.
+\end{proof}
+
+\begin{definition}[Entropy photon number]
+For a finite-energy \(k\)-mode state,
+\[
+ \EPN(\rho)=g^{-1}\!\left(S(\rho)/k\right).
+\]
+\end{definition}
+
+\noindent\textbf{Imported theorem (EPNI).}
+If two independent finite-energy \(k\)-mode states \(\rho_A,\rho_B\)
+are mixed mode by mode with transmissivity \(\eta\in[0,1]\), and
+\(\rho_C\) is the marginal with operators
+\(c_\alpha=\sqrt\eta\,a_\alpha+\sqrt{1-\eta}\,b_\alpha\), then
+\begin{equation}\label{eq:epni}
+ \EPN(\rho_C)\ge\eta\EPN(\rho_A)+(1-\eta)\EPN(\rho_B).
+\end{equation}
+The modes within either input may be entangled. This is exactly the
+finite-energy scope of the accepted source~\cite{OpenAIEPNI}.
+No equality classification beyond thermal attainment is assumed.
+
+The model throughout is \(U\otimes I_k\).
+The arguments do not assert the same formula for an arbitrary
+\(mk\)-by-\(mk\) passive transformation with mode-dependent blocks,
+for correlated input ports, or for active optical elements.
+
+\section{A simultaneous lower envelope for all outputs}
+
+\begin{lemma}[One retained linear combination]\label{lem:many-input}
+Let \(z_1,\ldots,z_m\in\C\) with \(\sum_j|z_j|^2=1\).
+For independent finite-energy \(k\)-mode inputs, the marginal defined by
+\(c_\alpha=\sum_jz_j a_{j,\alpha}\) satisfies
+\begin{equation}\label{eq:many-input}
+ \EPN(\rho_C)\ge\sum_j|z_j|^2\EPN(\rho_j).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Absorb the phases of the nonzero \(z_j\) into phase rotations of the
+respective input ports. These preserve entropy, energy, and independence.
+Discard zero coefficients, relabel if needed, and put
+\(p_j=|z_j|^2>0\), \(t_r=\sum_{j=1}^r p_j\).
+The normalized partial combination
+\[
+ c_\alpha^{(r)}=t_r^{-1/2}\sum_{j=1}^r\sqrt{p_j}\,a_{j,\alpha}
+\]
+can be formed by successively mixing the preceding retained port with
+the next input. At step \(r\), the transmissivity is \(t_{r-1}/t_r\).
+
+The retained partial port may be correlated with previously discarded
+outputs. This causes no difficulty: its reduced state is independent of
+input \(r\), because all previous operations and partial traces acted
+only on the first \(r-1\) factors of the original product state.
+Thus~\eqref{eq:epni} applies to the partial port and the unused input:
+\[
+ \EPN(\rho_{C^{(r)}})\ge
+ \frac{t_{r-1}}{t_r}\EPN(\rho_{C^{(r-1)}})
+ +\frac{p_r}{t_r}\EPN(\rho_r).
+\]
+Induction gives
+\(t_r\EPN(\rho_{C^{(r)}})\ge\sum_{j\le r}p_j\EPN(\rho_j)\).
+At \(r=m\), \(t_m=1\). All intermediate energies are finite by passive
+number conservation. The single-nonzero-coefficient case is a phase
+rotation and has equality.
+\end{proof}
+
+\begin{theorem}[Jointly attained marginal minima]\label{thm:envelope}
+For every fixed \(U\) and every \(\rho\in\States\),
+\begin{equation}\label{eq:envelope}
+ S(\omega_i(U,\rho))\ge k g((B\nvec)_i),\qquad 1\le i\le m.
+\end{equation}
+The input \(\sigma_{\nvec}\) attains all these inequalities simultaneously.
+Consequently it minimizes every coordinatewise nondecreasing function
+of the entire output entropy vector.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:many-input} to row \(i\) of \(U\), then apply the
+increasing function \(g\).
+
+For attainment, the one-mode thermal state with \(n>0\) has the
+coherent-state representation
+\[
+ \tau_n=\int_{\C}\frac{e^{-|\alpha|^2/n}}{\pi n}
+ |\alpha\rangle\langle\alpha|\,d^2\alpha.
+\]
+This identity follows by inserting the number-basis expansion of a coherent
+state, integrating its phase, and evaluating the radial gamma integral.
+The \(n=0\) case uses the point mass at zero.
+
+The thermal product input is therefore a mixture of product coherent
+states with independent centered circular Gaussian amplitudes
+\(\alpha_{j,\ell}\) of variances \(n_j\).
+Passive mixing takes these amplitudes to
+\(\beta_{i,\ell}=\sum_jU_{ij}\alpha_{j,\ell}\).
+For a fixed output \(i\), the \(k\) amplitudes remain independent, each
+with variance \((B\nvec)_i\). Hence
+\[
+ \omega_i(U,\sigma_{\nvec})=\tau_{(B\nvec)_i}^{\otimes k}.
+\]
+The outputs at different ports generally are correlated, but every
+individual marginal has the claimed entropy. Applying a coordinatewise
+nondecreasing function to~\eqref{eq:envelope} proves the last assertion.
+\end{proof}
+
+This is a jointly attained lower corner of the output entropy set.
+It is not a description of all achievable entropy vectors, and does
+not claim uniqueness of the minimizing inputs.
+
+\section{The correlation saddle point and its optimizers}
+
+The matrix \(B\) is doubly stochastic:
+\(\sum_jB_{ij}=\sum_iB_{ij}=1\).
+Unitarity and input independence imply
+\begin{equation}\label{eq:jointfixed}
+ S(\omega(U,\rho))=S(\rho)=k\sum_jg(n_j).
+\end{equation}
+Combining~\eqref{eq:envelope} and~\eqref{eq:jointfixed} proves
+\eqref{eq:floor} and its attainment.
+
+\begin{proof}[Proof of the remaining assertions of Theorem~\ref{thm:main}]
+Column sums of \(B\) give \(\sum_i(B\nvec)_i=m\bar n\).
+By concavity of \(g\),
+\[
+ \sum_i g((B\nvec)_i)\le m g(\bar n).
+\]
+Thus \(\TC(U,\sigma_{\nvec})=\CF(\nvec)\le V(\nvec)\).
+For a complex Hadamard \(H\), its squared-modulus matrix is \(J/m\),
+where \(J=\one\one^{\mathsf T}\), so every output entropy lower bound
+equals \(k g(\bar n)\). This proves~\eqref{eq:saddle}.
+The two optimization orders equal \(V\) by these direct inequalities;
+no exchange of extrema based on a general minimax theorem is needed.
+
+For completeness, the inner maximum over \(U\) exists for every fixed
+admissible input. The passive representation is strongly continuous,
+hence output states depend continuously on \(U\) in trace norm.
+Their total photon energy is uniformly bounded by the fixed input energy.
+Entropy is continuous on this oscillator energy-bounded set. One way to
+see the last assertion is to pinch at a total-number cutoff \(L\): the
+tail probability is at most \(E/(L+1)\), its entropy contribution is
+bounded by a binary entropy plus
+\(q\,mk\,g(E/(mkq))\), and this bound tends uniformly to zero.
+The remaining finite-dimensional entropy is continuous.
+Compactness of \(U(m)\) then yields the maximum.
+\end{proof}
+
+\begin{proposition}[Exact network characterization]\label{prop:rigidity}
+For a fixed \(\nvec\), \(U\) is optimal in~\eqref{eq:value} if and only if
+\begin{equation}\label{eq:profile-opt}
+ B\nvec=\bar n\one.
+\end{equation}
+A single \(U\) is optimal for every nonnegative entropy-photon profile
+if and only if \(B=J/m\).
+\end{proposition}
+\begin{proof}
+Strict concavity makes equality in the preceding Jensen inequality
+equivalent to~\eqref{eq:profile-opt}. For universality, apply that
+condition to the \(m\) profiles \(\nvec=e_j\). It says that every
+column of \(B\) equals \(\one/m\). Conversely \(B=J/m\) makes
+\eqref{eq:profile-opt} hold for all profiles.
+\end{proof}
+
+\begin{proposition}[When a positive guarantee is possible]\label{prop:positive}
+Join input indices \(j,\ell\) whenever some output row has
+\(B_{ij}B_{i\ell}>0\). Then \(\CF(\nvec)=0\) exactly when
+\(\nvec\) is constant on every connected component of this graph.
+In particular, a connected graph forces positive output total
+correlation for every nonconstant entropy profile.
+\end{proposition}
+\begin{proof}
+Column stochasticity rewrites the floor as a sum of Jensen gaps:
+\[
+ \frac{\CF(\nvec)}k
+ =\sum_i\left[g\left(\sum_jB_{ij}n_j\right)
+                   -\sum_jB_{ij}g(n_j)\right].
+\]
+Each gap is nonnegative. Strict concavity says it is zero exactly when
+all \(n_j\) with \(B_{ij}>0\) are equal. The graph formulation is
+equivalent by propagation along paths. Thermal attainment proves that
+the zero criterion concerns the exact guarantee, not just a bound.
+\end{proof}
+
+\section{Exact design by majorization}\label{sec:majorization}
+
+For vectors of equal length, write \(\yvec\prec\nvec\) if their total
+sums are equal and, after decreasing rearrangement,
+\[
+ \sum_{i=1}^r y_i^\downarrow\le
+ \sum_{i=1}^r n_i^\downarrow,\qquad 1\le r<m.
+\]
+The set \(\mathcal P(\nvec)=\{\yvec:\yvec\prec\nvec\}\) is compact.
+It is the convex hull of permutations of \(\nvec\), also called its
+majorization polytope. Only the prefix characterization and the
+diagonal theorem proved next are needed here.
+
+\begin{lemma}[Real Schur--Horn synthesis]\label{lem:schurhorn}
+For \(\nvec\in[0,\infty)^m\), the set of vectors
+\((|U_{ij}|^2)_{ij}\nvec\), as \(U\) ranges over complex unitaries,
+is exactly \(\mathcal P(\nvec)\). Every such vector is already attained
+by a real orthogonal matrix.
+\end{lemma}
+\begin{proof}
+For necessity, let \(y=B n\) and let \(I\) contain the indices of the
+largest \(r\) coordinates of \(y\). Then
+\(\sum_{i\in I}y_i=\sum_j c_j n_j\), where
+\(0\le c_j=\sum_{i\in I}B_{ij}\le1\) and \(\sum_jc_j=r\).
+This is at most the sum of the largest \(r\) entries of \(n\).
+Total sums agree.
+
+For sufficiency, sort \(\lambda=n^\downarrow\) and \(d=y^\downarrow\).
+We construct an orthonormal basis whose diagonal expectations for
+\(\diag(\lambda)\) are \(d\), by induction on \(m\).
+If \(d_1=\lambda_1\), use the first coordinate vector and recurse:
+the required residual majorization follows by subtracting their equal
+first entries.
+
+Otherwise choose \(r\) with
+\(\lambda_r>d_1\ge\lambda_{r+1}\).
+Such an \(r\) exists because \(d_1\ge m^{-1}\sum\lambda_i\ge\lambda_m\);
+equality \(d_1=\lambda_m\) forces all entries to be equal and belongs
+to the preceding case. Put
+\[
+ t=\frac{d_1-\lambda_{r+1}}{\lambda_r-\lambda_{r+1}},\quad
+ v=\sqrt t\,e_r+\sqrt{1-t}\,e_{r+1},\quad
+ w=-\sqrt{1-t}\,e_r+\sqrt t\,e_{r+1}.
+\]
+The expectation on \(v\) is \(d_1\).
+In the basis
+\(e_1,\ldots,e_{r-1},w,e_{r+2},\ldots,e_m\) of \(v^\perp\),
+the compression is diagonal with decreasing entries
+\[
+ \mu=(\lambda_1,\ldots,\lambda_{r-1},
+       \lambda_r+\lambda_{r+1}-d_1,\lambda_{r+2},\ldots,\lambda_m).
+\]
+Indeed the inserted entry lies between \(\lambda_r\) and
+\(\lambda_{r+1}\). We claim
+\((d_2,\ldots,d_m)\prec\mu\).
+For \(q<r\),
+\(\sum_{i=2}^{q+1}d_i\le qd_1\le\sum_{i=1}^q\lambda_i\).
+For \(q\ge r\), subtract \(d_1\) from the original
+\((q+1)\)-term majorization inequality. Total sums also agree.
+Induction on the compression therefore supplies the remaining basis
+vectors. Restore the original eigenvalue and output coordinate orders
+by column and row permutations. This constructs a real orthogonal
+matrix \(O\) with \((O_{ij}^2)n=y\).
+\end{proof}
+
+\begin{theorem}[All increasing entropy objectives]\label{thm:monotone}
+Let \(\Phi:[0,\infty)^m\to\R\) be continuous and coordinatewise
+nondecreasing, and define
+\(F_\Phi(U,\rho)=\Phi(S(\omega_1),\ldots,S(\omega_m))\).
+Then
+\begin{align}
+ \max_U\min_{\rho\in\States}F_\Phi(U,\rho)
+ &=\min_{\rho\in\States}\max_U F_\Phi(U,\rho)\notag\\
+ &=\max_{\yvec\prec\nvec}\Phi(k g(y_1),\ldots,k g(y_m)).
+ \label{eq:general-design}
+\end{align}
+The thermal product \(\sigma_{\nvec}\) is an optimal adversarial input.
+A maximizing vector on the right can be implemented by a real
+orthogonal network, which forms a saddle point with that input.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:envelope} makes \(\sigma_{\nvec}\) a simultaneous
+minimizer for every \(U\). Lemma~\ref{lem:schurhorn} identifies the
+possible minimizing vectors, and compactness gives a maximizer \(y_*\).
+Choose a real \(O_*\) realizing it. For every \(U,\rho\),
+\[
+ F_\Phi(U,\sigma_{\nvec})\le F_\Phi(O_*,\sigma_{\nvec})
+ \le F_\Phi(O_*,\rho).
+\]
+These inequalities prove both orders of optimization. Existence of the
+inner maxima follows as in Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Weighted receivers]\label{cor:weighted}
+For weights \(w_i\ge0\), exact minimax weighted output entropy is
+\begin{equation}\label{eq:weighted}
+ k\max_{\yvec\prec\nvec}\sum_i w_i g(y_i).
+\end{equation}
+If all weights are positive, the maximizing vector is unique by strict
+concavity; an implementing network and an attaining input need not be
+unique. Maximizing this concave function over the majorization polytope
+is a finite convex optimization problem.
+\end{corollary}
+
+The synthesis proof is implemented in \texttt{code/bosonic\_minimax.py}.
+The numerical weighted optimizer in that file uses all subset
+majorization inequalities and is intended for small \(m\).
+The exact reduction~\eqref{eq:weighted} is proved analytically; its
+floating-point implementation is not an exact optimization certificate.
+
+\section{Quantitative correlation, stability, and calibration}\label{sec:stability}
+
+\subsection{Two elementary Jensen estimates}
+
+\begin{lemma}[Curvature-controlled Jensen gap]\label{lem:jensen}
+Let \(p_j\ge0\), \(\sum_jp_j=1\), and \(x_j\in[0,M]\), where \(M>0\).
+For \(\mu=\sum_jp_jx_j\),
+\begin{equation}\label{eq:jensen-lower}
+ g(\mu)-\sum_jp_jg(x_j)
+ \ge \frac{\sum_jp_j(x_j-\mu)^2}{2M(M+1)}.
+\end{equation}
+If also \(x_j\ge a>0\), the same gap is at most
+\begin{equation}\label{eq:jensen-upper}
+ \frac{\sum_jp_j(x_j-\mu)^2}{2a(a+1)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:derivatives},
+\(g(x)+x^2/(2M(M+1))\) is concave on \((0,M]\),
+and extends concavely to zero by continuity. Applying Jensen to it
+gives~\eqref{eq:jensen-lower}. On \([a,M]\),
+\(g(x)+x^2/(2a(a+1))\) is convex; Jensen in the other direction gives
+\eqref{eq:jensen-upper}.
+\end{proof}
+
+\begin{theorem}[Correlation forced by mixing]\label{thm:forcing}
+For \(0\le n_j\le M\), \(M>0\), every admissible input obeys
+\begin{align}
+ \TC(U,\rho)\ge\CF(\nvec)
+ &\ge \frac{k}{2M(M+1)}
+       \bigl(\norm{\nvec}^2-\norm{B\nvec}^2\bigr)\label{eq:force}\\
+ &\ge \frac{k(1-\sigma^2)}{2M(M+1)}
+             \norm{\nvec-\bar n\one}^2,\notag
+\end{align}
+where \(\sigma=\|B-J/m\|_{2\to2}\le1\).
+Equivalently, with \(W=B^{\mathsf T}B\),
+\[
+ \CF(\nvec)\ge\frac{k}{4M(M+1)}
+              \sum_{j,\ell}W_{j\ell}(n_j-n_\ell)^2.
+\]
+\end{theorem}
+\begin{proof}
+Apply~\eqref{eq:jensen-lower} to each row of \(B\) and sum.
+The summed variance is
+\(\sum_jn_j^2-\sum_i(Bn)_i^2\), since the columns sum to one.
+Writing \(n=\bar n\one+v\), \(v\perp\one\), makes this difference
+\(\|v\|^2-\|Bv\|^2\ge(1-\sigma^2)\|v\|^2\).
+The bound \(\sigma\le1\) follows from row Jensen for the square,
+summed using column stochasticity. Expanding the squared differences
+gives the \(W\) formulation.
+\end{proof}
+
+\begin{theorem}[Loss of guaranteed optimality]\label{thm:deficit}
+Define the deficit of the \emph{guarantee}
+\[
+ D_U(\nvec)=V(\nvec)-\CF(\nvec)
+ =k\left[m g(\bar n)-\sum_i g((B\nvec)_i)\right].
+\]
+If \(0\le n_j\le M\), \(M>0\), then
+\begin{equation}\label{eq:deficit-lower}
+ D_U(\nvec)\ge
+ \frac{k}{2M(M+1)}\norm{B\nvec-\bar n\one}^2.
+\end{equation}
+If \(n_j\ge a>0\), then also
+\begin{equation}\label{eq:deficit-upper}
+ D_U(\nvec)\le
+ \frac{k}{2a(a+1)}\norm{B\nvec-\bar n\one}^2.
+\end{equation}
+For a fixed \(n_0>0\) and \(v\perp\one\), as \(\epsilon\to0\),
+\begin{align}
+ D_U(n_0\one+\epsilon v)
+ &=\frac{k\epsilon^2}{2n_0(n_0+1)}\norm{Bv}^2+O(\epsilon^3),\label{eq:localD}\\
+ \CF(n_0\one+\epsilon v)
+ &=\frac{k\epsilon^2}{2n_0(n_0+1)}
+        \bigl(\norm v^2-\norm{Bv}^2\bigr)+O(\epsilon^3).\label{eq:localC}
+\end{align}
+\end{theorem}
+\begin{proof}
+Each \((Bn)_i\) lies in the same interval as the \(n_j\).
+Use Lemma~\ref{lem:jensen} with equal weights \(1/m\), then multiply
+by \(km\). Taylor expansion at \(n_0\) proves the last two formulas:
+linear terms vanish because \(\sum v_i=\sum(Bv)_i=0\).
+The remainder is bounded on a fixed positive interval around \(n_0\).
+\end{proof}
+
+The leading coefficients in~\eqref{eq:localD}--\eqref{eq:localC} are
+exact. In particular, the smallest quadratic correlation coefficient
+over centered unit vectors is
+\(k(1-\sigma^2)/(2n_0(n_0+1))\).
+If \(M=0\), all entries are zero and the floor, value, and deficit
+are all zero; formulas with \(M\) in a denominator are unnecessary.
+
+\subsection{A finite thermal calibration procedure}
+
+\begin{theorem}[Calibration with \(m\) thermal probes]\label{thm:calibration}
+Fix \(a>0,t>0\). In experiment \(j\), use product thermal inputs with
+profile
+\(\nvec^{(j)}=a\one+t e_j\).
+Let \(D_j=V(\nvec^{(j)})-\TC(U,\sigma_{\nvec^{(j)}})\).
+Then
+\begin{equation}\label{eq:calibration}
+ \frac{k t^2}{2(a+t)(a+t+1)}
+ \Frob{B-J/m}^2
+ \le\sum_{j=1}^m D_j
+ \le\frac{k t^2}{2a(a+1)}
+ \Frob{B-J/m}^2.
+\end{equation}
+The sum is zero exactly when the device is universally optimal.
+\end{theorem}
+\begin{proof}
+Thermal attainment identifies the measured correlation with the
+guarantee \(\CF\). For the \(j\)-th profile,
+\[
+ B\nvec^{(j)}-\overline{n^{(j)}}\one
+ =t\left(Be_j-\frac{\one}{m}\right).
+\]
+Apply Theorem~\ref{thm:deficit} and sum the squared norms of the
+columns.
+\end{proof}
+
+Here each experiment measures the output marginal entropies; joint
+entropy is already known from the product input and unitarity.
+The theorem is an exact mathematical calibration statement, not a
+claim of a finite-sample entropy-estimation procedure.
+If estimated deficits \(\widehat D_j\) obey known absolute errors
+\(\varepsilon_j\), their sum brackets the true sum within
+\(\sum_j\varepsilon_j\). Combining that interval with
+\eqref{eq:calibration} immediately gives certified upper and lower
+bounds for \(\Frob{B-J/m}^2\).
+
+The test concerns the intensity matrix \(B\); it neither reconstructs
+optical phases nor proves closeness of \(U\) to a particular Hadamard
+unitary. Thermal probes are essential to the stated measurement
+identity. An arbitrary nonthermal input can generate more correlation
+than \(V\), so substituting its observed correlation would not give
+the same nonnegative deficit.
+
+\section{Real mixers, complex phases, and an explicit gap}\label{sec:real}
+
+Lemma~\ref{lem:schurhorn} shows that a real orthogonal mixer can attain
+the optimum for each \emph{specified} entropy profile. Universality
+over all profiles is a different requirement.
+
+\begin{theorem}[Universal real design and Hadamard matrices]\label{thm:hadamard}
+A real orthogonal \(O\in O(m)\) is optimal for every entropy profile
+if and only if \(\sqrt m\,O\) is a real Hadamard matrix: a sign matrix
+\(A\in\{-1,1\}^{m\times m}\) satisfying \(AA^{\mathsf T}=mI\).
+Such a matrix can exist only when \(m=1,2\), or \(4\mid m\).
+Complex Fourier mixers are universally optimal for every \(m\).
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:rigidity} says that universality is equivalent to
+\(O_{ij}^2=1/m\). This is exactly the sign-matrix condition after
+rescaling. To prove the restriction on \(m>2\), multiply columns by
+signs so that the first row of \(A\) is all \(1\).
+Orthogonality forces the second row to have equally many signs of each
+kind, so \(m\) is even. Permute columns so that its first \(m/2\) signs
+are \(1\). The third row is orthogonal to both preceding rows; its sign
+sum in each half is therefore zero. Hence \(m/2\) is even.
+The Fourier construction verifies the complex statement directly.
+\end{proof}
+
+No existence assertion is made for every order divisible by four.
+The theorem identifies the real-design problem with that classical
+matrix-existence question.
+
+\begin{lemma}[Quantitative nonflatness in odd dimension]\label{lem:odd}
+For odd \(m\ge3\) and every \(O\in O(m)\), writing \(B_{ij}=O_{ij}^2\),
+\begin{equation}\label{eq:odd-flat}
+ \Frob{B-J/m}^2\ge\frac1{4m^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let \(o_i\) be row \(i\) of \(O\), and replace each entry by a
+sign divided by \(\sqrt m\), choosing either sign at a zero entry.
+Call the resulting unit vector \(q_i\), and put \(e_i=\|o_i-q_i\|\).
+For \(i\ne j\), the dot product \(\langle q_i,q_j\rangle\) is an
+odd integer divided by \(m\), so its absolute value is at least \(1/m\).
+Since \(\langle o_i,o_j\rangle=0\),
+\[
+ \frac1m\le
+ |\langle q_i-o_i,q_j\rangle+\langle o_i,q_j-o_j\rangle|
+ \le e_i+e_j.
+\]
+Summing over all unordered pairs gives \(\sum_i e_i\ge1/2\).
+Cauchy--Schwarz yields \(\sum_i e_i^2\ge1/(4m)\).
+Finally, for every entry,
+\[
+ (O_{ij}^2-1/m)^2
+ =\bigl(|O_{ij}|-m^{-1/2}\bigr)^2
+  \bigl(|O_{ij}|+m^{-1/2}\bigr)^2
+ \ge\frac1m\bigl(|O_{ij}|-m^{-1/2}\bigr)^2.
+\]
+Summing gives~\eqref{eq:odd-flat}.
+\end{proof}
+
+\begin{corollary}[Explicit phase-control advantage]\label{cor:phase}
+For odd \(m\ge3\), every real mixer has, on the thermal probes of
+Theorem~\ref{thm:calibration},
+\begin{equation}\label{eq:phasegap}
+ \sum_{j=1}^m D_j\ge
+ \frac{k t^2}{8m^2(a+t)(a+t+1)}.
+\end{equation}
+At least one probe has deficit at least the right side divided by \(m\).
+A complex Fourier mixer has zero deficit on every probe.
+\end{corollary}
+\begin{proof}
+Combine~\eqref{eq:calibration} and~\eqref{eq:odd-flat}.
+\end{proof}
+
+The numerical constant in~\eqref{eq:odd-flat} is not claimed sharp.
+The content is a uniform positive, dimension-explicit obstruction:
+a fixed real device loses guaranteed correlation on some profile,
+even though a profile-dependent real device can be optimal for every
+individual profile. This remains a statement about ordinary total
+correlation.
+
+\section{Exact energy constraints and separable optimizers}\label{sec:energy}
+
+\begin{theorem}[Prescribed energy does not alter the game]\label{thm:energy}
+Additionally prescribe finite total mean photon numbers \(E_j\) for
+the input ports. The admissible set is nonempty exactly when
+\begin{equation}\label{eq:feasibleenergy}
+ E_j\ge k n_j\quad\text{for all }j.
+\end{equation}
+Under this condition, the marginal envelope, the correlation saddle
+value, and the increasing-objective formula~\eqref{eq:general-design}
+are unchanged, provided coherent displacements are allowed.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:finite} implies
+\(k g(n_j)\le k g(E_j/k)\), which is equivalent to~\eqref{eq:feasibleenergy}.
+Conversely choose vectors \(\alpha_j\in\C^k\) with
+\(\|\alpha_j\|^2=E_j-kn_j\), and take
+\[
+ \widetilde\sigma_j
+ =D(\alpha_j)\tau_{n_j}^{\otimes k}D(\alpha_j)^\dagger.
+\]
+Displacement preserves entropy. Since thermal states have zero first
+moments, it increases their total mean photon number by
+\(\|\alpha_j\|^2\). This one product input has the required energies
+and entropies for every network.
+
+Passive mixing transforms the input displacement vectors into local
+output displacement vectors
+\(\beta_i=\sum_jU_{ij}\alpha_j\).
+Consequently the output marginal is a displaced
+\(\tau_{(Bn)_i}^{\otimes k}\), with the same entropy as before.
+All previous lower bounds continue to hold, and this input continues
+to attain them simultaneously. The saddle proofs are unchanged.
+\end{proof}
+
+\begin{corollary}[No entanglement guarantee from these data alone]
+The correlation minima above can always be attained by outputs
+separable across all output ports, including with the exact energies
+of Theorem~\ref{thm:energy}. Thus a positive value \(V(\nvec)\) does
+not imply a positive universally guaranteed entanglement measure.
+\end{corollary}
+\begin{proof}
+A thermal or displaced thermal product is a mixture of product coherent
+states. A passive network maps each such coherent product to another
+coherent product. The output is therefore a convex mixture of product
+states, hence separable. The same states attain the correlation minima.
+\end{proof}
+
+The energy extension does not impose zero first moments, a fixed
+spectrum, or a photon-number-diagonal restriction on the inputs.
+Those additional constraints would require a separate analysis.
+Minimizers need not be unique; for example, common compatible Gaussian
+transformations can preserve the entropies and the mixing relations.
+
+\section{Worked examples and reproducible calculations}\label{sec:examples}
+
+\subsection{Three ports with a two-bit guarantee}
+
+Let \(m=3,k=1\) and \(\nvec=(0,1,4)\).
+The prescribed input entropies are
+\[
+ (s_1,s_2,s_3)=(0,\;1.3862943611,\;2.5020121177)\ \text{nats}.
+\]
+A Fourier mixer guarantees every output entropy is at least
+\(g(5/3)=1.7641686351\) nats, and
+\begin{equation}\label{eq:numericalexample}
+ V=3g(5/3)-g(1)-g(4)
+  =1.4041994265\ \text{nats}
+  =2.0258315490\ \text{bits}.
+\end{equation}
+No network can guarantee more for this entropy profile, because thermal
+inputs limit its performance to \(V\). If the three exact input energies
+are instead prescribed to be \(2,3,7\) photons, respectively, displaced
+thermal inputs attain exactly the same minimax value.
+
+For every fixed profile, real Schur--Horn synthesis also reaches \(V\).
+But with three ports no fixed real mixer works optimally for all
+profiles. For the calibration choice \(a=0.7,t=1.4,k=1\), every real
+three-port mixer has aggregate deficit at least
+\(1.4^2/[8\cdot3^2\cdot2.1\cdot3.1]\), while the Fourier mixer has zero.
+
+\subsection{Receivers with unequal priorities}
+
+For \(\nvec=(0,0.5,2,4)\), weights \(w=(1,2,3,5)\), and \(k=1\),
+the supplied convex optimization script gives the approximate optimal
+output entropy-photon vector
+\[
+ y_*=(0.36019466,\;1.06014814,\;1.79456984,\;3.28508737).
+\]
+The weighted objective is approximately \(20.74872305\) nats.
+The accompanying constructive algorithm produces a real orthogonal
+matrix realizing this vector; its full entries and residuals are in
+\texttt{results/scalar\_checks.json}. This calculation illustrates
+the exact reduction, and is not a substitute for an exact numerical
+optimizer certificate.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/correlation_and_calibration.pdf}
+ \caption{Left: the exact two-port correlation guarantee for
+ \(n_1=0.2,n_2=2,k=1\), maximized at a balanced splitter.
+ Right: thermal-probe deficits for a real row rotation of the complex
+ three-port Fourier matrix, between the proved curvature bounds.
+ The right horizontal axis measures the squared-modulus matrix,
+ not phase distance. Figures are generated by the supplied code.}
+ \label{fig:examples}
+\end{figure}
+
+\subsection{Verification performed}
+
+The analytic proof is independent of numerical experiments.
+The archive includes two reproducible checks of complementary scope:
+\begin{itemize}
+ \item \texttt{verify\_scalar\_results.py} checks the curvature identity
+ symbolically, evaluates 48 finite matrix examples, checks all stated
+ scalar bounds, synthesizes real orthogonal realizations, solves the
+ weighted example, and regenerates Figure~\ref{fig:examples}.
+ \item \texttt{verify\_quantum\_examples.py} evolves seven finite-support
+ quantum inputs using complete invariant total-photon sectors.
+ It checks joint entropy and energy conservation, marginal entropy
+ lower bounds, and total-correlation lower bounds. Examples include
+ two and three ports, non-Gaussian inputs, a Hong--Ou--Mandel
+ benchmark, and two independent ports each containing two internally
+ entangled modes.
+\end{itemize}
+
+In the recorded run, the largest quantum invariant subspace had
+dimension \(35\). No photon probability was discarded. The largest
+joint entropy discrepancy was below \(10^{-15}\); the minimum checked
+marginal-entropy slack was approximately \(0.22186\) nats.
+Scalar synthesis errors were below \(10^{-13}\).
+All these statements are finite floating-point checks, not a
+machine-checked proof of the infinite-dimensional theorem.
+
+\section{Relation to earlier work and research status}\label{sec:status}
+
+Guha, Erkmen, and Shapiro formulated the entropy photon-number inequality
+and its communication consequences~\cite{GES}.
+De Palma, Mari, Lloyd, and Giovannetti proved an earlier multi-input
+quantum entropy-power inequality~\cite{DMLG}. In our passive scalar
+setting it gives
+\[
+ e^{S(\omega_i)/k}\ge\sum_jB_{ij}e^{S(\rho_j)/k}.
+\]
+Thus multi-input entropy bounds and their optical interpretation are
+established ideas. The exponential bound generally does not reproduce
+the exact thermal entropy at unequal finite input entropy levels;
+the accepted EPNI supplies that missing exact envelope.
+
+The pinned OpenAI manuscript explicitly supplies EPNI, an identical
+thermal-attenuator entropy minimum, and a two-receiver broadcast
+consequence~\cite{OpenAIEPNI}. The full simultaneous lower corner,
+the game against arbitrary product sources, and the
+majorization/calibration formulation are the derived results here.
+
+Balanced beam splitters have prior optimality results. In particular,
+Hertz and collaborators prove concavity of output mutual information
+as a function of transmissivity with vacuum in one input
+\cite[Corollary~5]{Hertz}. The claim here is not that balanced optical
+mixing was first recognized as useful. It is the exact minimax value
+for arbitrary prescribed input entropies, all finite port counts, and
+arbitrary internally entangled finite-energy source states.
+The balanced two-mode thermal formula itself also appears in Brown's
+work~\cite[Eq.~(48)]{Brown}, in symplectic-eigenvalue notation.
+Our EPNI-based step makes that type of thermal value the exact minimum
+over all independent inputs with the specified entropies.
+
+Schur--Horn majorization is classical, and the proof is included so
+that the synthesis step is explicit. We also distinguish total
+correlation from entanglement and from intensity correlation.
+For context, the intensity-interferometry criteria of
+Rigovacca and collaborators~\cite{Rigovacca} concern different
+observables. General Gaussian extremality for mutual information
+cannot be presumed; Park discusses this obstruction~\cite{Park}.
+Our optimizer follows from the precise independent-source EPNI
+hypothesis.
+
+\subsection{What is established and what is not}
+
+\begin{center}
+\small
+\begin{tabular}{p{0.28\textwidth}p{0.63\textwidth}}
+\toprule
+Item & Status\\
+\midrule
+Upstream EPNI & Accepted repository theorem, as requested; not re-audited or rebuilt here.\\
+Derived theorems & Complete analytic proofs in this note, including endpoint and energy conditions.\\
+Formal verification & No Lean proof of the new theorems is claimed.\\
+Numerical artifacts & Seven quantum examples and scalar/synthesis checks; reproducible supporting evidence.\\
+Proof review & Separate automated derivations and skeptical checks; not external human peer review.\\
+Novelty & Focused searches found no identical combined theorem; priority remains unconfirmed.\\
+Significance & Exact robust network-design result; no established resolution of another famous open problem is claimed.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The package contains no undecidability argument. It provides a complete,
+checkable candidate research extension of an accepted source theorem.
+The distinction between a proved implication and a verified historical
+breakthrough is deliberate.
+
+\appendix
+\section{Reproduction and source pinning}
+
+The main file is \texttt{minimax\_bosonic\_networks.tex}, compiled to
+the matching PDF. A standard TeX installation can rebuild it with
+\texttt{latexmk -pdf}; the bibliography is included directly below.
+To regenerate the numerical records and plots, install the packages
+in \texttt{requirements.txt} and run:
+\begin{verbatim}
+python3 code/verify_scalar_results.py
+python3 code/verify_quantum_examples.py
+\end{verbatim}
+The scripts use fixed seeds and make no network requests.
+The source manifest records immutable GitHub commits and file paths.
+The verification directory records the automated mathematical audit.
+The archive manifest records SHA-256 hashes of every distributed file
+except the manifest itself.
+
+\begin{thebibliography}{9}
+\bibitem{OpenAIEPNI}
+OpenAI.
+\emph{The entropy photon-number inequality}.
+September 24, 2026, Theorem 1.1, family 273.
+Repository commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-entropy-photon-number-inequality-September-24-2026}.
+Exact statement source:
+\texttt{build/sections/00-introduction.tex}.
+
+\bibitem{GES}
+S.~Guha, B.~I.~Erkmen, and J.~H.~Shapiro.
+\emph{The Entropy Photon-Number Inequality and its Consequences}.
+arXiv:0710.5666v2, 2007.
+\url{https://arxiv.org/abs/0710.5666}.
+
+\bibitem{DMLG}
+G.~De Palma, A.~Mari, S.~Lloyd, and V.~Giovannetti.
+\emph{Multimode quantum entropy power inequality}.
+Physical Review A \textbf{91}, 032320 (2015).
+\url{https://doi.org/10.1103/PhysRevA.91.032320}.
+arXiv:1408.6410v2.
+
+\bibitem{Survey}
+G.~De Palma, D.~Trevisan, V.~Giovannetti, and L.~Ambrosio.
+\emph{Gaussian optimizers for entropic inequalities in quantum information}.
+Journal of Mathematical Physics \textbf{59}, 081101 (2018).
+\url{https://arxiv.org/abs/1803.02360}.
+
+\bibitem{Hertz}
+A.~Hertz, N.~Lupu-Gladstein, K.~Heshami, and A.~Z.~Goldberg.
+\emph{Equalities and inequalities from entanglement, loss, and beam splitters}.
+arXiv:2501.02047v1, 2025, Corollary 5.
+\url{https://arxiv.org/abs/2501.02047}.
+
+\bibitem{Park}
+J.~Park.
+\emph{Estimating Quantum Mutual Information of Continuous-Variable
+Quantum States by Measuring Purity and Covariance Matrix}.
+Entropy \textbf{24}(7), 940 (2022).
+\url{https://doi.org/10.3390/e24070940}.
+
+\bibitem{Brown}
+E.~G.~Brown.
+\emph{Thermal amplification of field-correlation harvesting}.
+arXiv:1309.1425v2, 2014, Eq.~(48).
+\url{https://arxiv.org/html/1309.1425v2}.
+
+\bibitem{Rigovacca}
+L.~Rigovacca, C.~Di Franco, B.~J.~Metcalf, I.~A.~Walmsley, and M.~S.~Kim.
+\emph{Nonclassicality Criteria in Multiport Interferometry}.
+Physical Review Letters \textbf{117}, 213602 (2016).
+\url{https://doi.org/10.1103/PhysRevLett.117.213602}.
+\end{thebibliography}
+\end{document}
+

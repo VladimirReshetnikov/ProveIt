@@ -1,0 +1,1327 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile
+\pdfmapfile{+lm.map}
+\pdfmapfile{+symbols.map}
+\pdfmapfile{+cm.map}
+\fi
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,breaklinks=true]{hyperref}
+\usepackage{url}
+\definecolor{ink}{HTML}{172B3A}
+\definecolor{teal}{HTML}{087E8B}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\eone}{\|\cdot\|_{\mathrm{ent},1}}
+\newcommand{\bbF}{\mathbb F}
+\newcommand{\bbR}{\mathbb R}
+\newcommand{\bbC}{\mathbb C}
+\newcommand{\bbZ}{\mathbb Z}
+\newcommand{\bbQ}{\mathbb Q}
+\newcommand{\Id}{\mathrm I}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\pos}[1]{(#1)_+}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\tr}{tr}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sharp partial-transpose rank tradeoffs}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\hypersetup{pdftitle={Sharp partial-transpose rank tradeoffs},pdfauthor={Research prepared with AI assistance for Vladimir Reshetnikov}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\noindent{\small\scshape Mathematical research\hfill November 30, 2026}
+\vspace{1.1cm}
+
+{\LARGE\bfseries\color{ink} Sharp partial-transpose\\[4pt] rank tradeoffs\par}
+\vspace{0.35cm}
+{\large An exact asymmetric frontier, the cost of a missing type,\\
+and unavoidable cancellation\par}
+\vspace{0.7cm}
+{\small Prepared for Vladimir Reshetnikov with AI assistance\par}
+\vspace{0.7cm}
+
+\begin{abstract}
+Assuming the Euclidean spectral-price theorem and integral shifted-crossing
+theorem in the specified OpenAI repository, we determine an exact asymmetric
+rank region for the identity on three tensor factors. Over every field,
+\[
+ \Id_{n^3}=A_0+A_1^{\Gamma_1}+A_2^{\Gamma_2}+A_3^{\Gamma_3},
+ \qquad
+ \rk A_0\le n^{\alpha+o(1)},\quad
+ \rk A_i\le n^{\beta+o(1)}
+\]
+is possible precisely when
+\[
+ \boxed{\ \alpha\ge3\quad\text{or}\quad\alpha^2+3\beta^2\ge12.\ }
+\]
+Here $\Gamma_i$ transposes the $i$th tensor factor, and the three latter
+bounds hold separately. In particular, forbidding one of the four types
+raises the optimal total-rank exponent from the previously established
+$\sqrt3$ to $2$. For dimensions $N^u,N^u,N^v$, the restricted exponent is
+$(v+\sqrt{v^2+8u^2})/2$. We also determine the full two-type rectangular
+rank region, give explicit finite-size lower bounds, and prove that a
+rank-saving decomposition must have large entrywise cancellation.
+The rank statements hold in the algebraic border model as well.
+\end{abstract}
+
+\vspace{0.4cm}
+\noindent\textbf{Status and scope.}
+The mathematical proofs below are complete deductions from the two
+explicitly stated repository inputs, which are accepted as requested.
+The common-rank results and the geometric method are credited to their
+sources. The asymmetric frontiers, matching restricted construction,
+and consequences are the new derivations in this note. A targeted
+literature review found no matching statements, but does not establish
+historical priority. The new results have not been formalized in Lean.
+Exact finite computations are provided as supporting checks.
+
+\vfill
+\noindent{\small Primary repository snapshot:
+\texttt{openai/math}, commit\\
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\\
+The accompanying archive contains this source, the compiled paper,
+reproducible figures, exact checks, and a source and novelty audit.}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\section{The matrix problem and the main result}
+
+Partial transpose is an entry permutation. For a matrix $A$ whose row
+and column indices are triples $x=(x_1,x_2,x_3)$ and $y=(y_1,y_2,y_3)$
+in $[n]^3$, define, for example,
+\[
+ (A^{\Gamma_1})_{(x_1,x_2,x_3),(y_1,y_2,y_3)}
+ =
+ A_{(y_1,x_2,x_3),(x_1,y_2,y_3)}.
+\]
+The definitions of $\Gamma_2$ and $\Gamma_3$ exchange the corresponding
+second or third coordinates. The operations commute. Their product
+$\Gamma_1\Gamma_2\Gamma_3$ is ordinary matrix transpose, which preserves
+rank. Consequently there are four relevant types up to full transpose:
+no partial transpose and the three singleton partial transposes.
+This is the grouped version of partial-transpose rank
+\cite{RossmanZhu,Sra}.
+
+Every rank in this paper is ordinary algebraic matrix rank.
+No symmetry, positivity, or Hermitian condition is imposed in the
+rank-decomposition problem. Statements involving entrywise absolute
+values in Section~\ref{sec:cancellation} are separately restricted to
+real or complex coefficients.
+
+\begin{definition}[Attainable exponent budgets]\label{def:attainable}
+For $\alpha,\beta\ge0$, call $(\alpha,\beta)$ attainable over a field
+$\bbF$ if, for every $\varepsilon>0$, all sufficiently large integers
+$n$ admit matrices over $\bbF$ satisfying
+\begin{equation}\label{eq:mainidentity}
+ \Id_{n^3}=A_0+A_1^{\Gamma_1}+A_2^{\Gamma_2}+A_3^{\Gamma_3},
+\end{equation}
+with
+\[
+ \rk A_0\le n^{\alpha+\varepsilon},
+ \qquad
+ \rk A_i\le n^{\beta+\varepsilon}\quad(1\le i\le3).
+\]
+Zero matrices are allowed. Equivalently, one may choose a sequence of
+decompositions for all large $n$ with exponents $\alpha+o(1)$ and
+$\beta+o(1)$ as upper bounds.
+\end{definition}
+
+\begin{theorem}[Exact asymmetric three-factor frontier]\label{thm:ellipse}
+Under the two inputs of Section~\ref{sec:inputs}, over every field,
+\begin{equation}\label{eq:ellipse}
+ (\alpha,\beta)\text{ is attainable}
+ \quad\Longleftrightarrow\quad
+ \alpha\ge3\ \ \text{or}\ \ \alpha^2+3\beta^2\ge12.
+\end{equation}
+The same region holds for algebraic border decompositions over the
+algebraic closure of the field.
+\end{theorem}
+
+Thus, when $0\le\alpha<3$, the least common exponent bound for the
+other three types is
+\begin{equation}\label{eq:betamin}
+ \beta_{\min}(\alpha)=\sqrt{4-\alpha^2/3}.
+\end{equation}
+At $\alpha=3$, taking $A_0=\Id_{n^3}$ permits the other matrices to
+vanish. This endpoint change concerns asymptotic rank budgets.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Distinguished budget $\alpha$ & Optimal other budget $\beta$ & Interpretation\\
+\midrule
+$0$ & $2$ & The distinguished type can be absent\\
+$1$ & $\sqrt{11/3}$ & One rank is at most $n^{1+o(1)}$\\
+$\sqrt3$ & $\sqrt3$ & Previously known balanced optimum\\
+$2$ & $\sqrt{8/3}$ & An asymmetric allocation\\
+$3$ & $0$ & Put the identity in one term\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\linewidth]{figures/three_factor_frontier.pdf}
+\caption{The exact three-factor exponent region. The curve is
+$\alpha^2+3\beta^2=12$ for $\alpha<3$; allowing the full exponent $3$
+in the distinguished type gives an additional corner. The theorem
+specifies rank exponents, not exact finite-dimensional minimum ranks.}
+\label{fig:ellipse}
+\end{figure}
+
+\begin{corollary}[A missing type has a polynomial cost]\label{cor:missing}
+For
+\[
+ \Id_{n^3}=A_1^{\Gamma_1}+A_2^{\Gamma_2}+A_3^{\Gamma_3},
+\]
+the minimum of $\rk A_1+\rk A_2+\rk A_3$, and the minimum possible
+largest rank, are both $n^{2+o(1)}$. With all four types available,
+the corresponding exponent is $\sqrt3$. Hence the ratio between
+the restricted and unrestricted optimal rank costs is
+$n^{2-\sqrt3+o(1)}$.
+\end{corollary}
+
+The unrestricted exponent is already known \cite[Theorem 1.1]{Sra}.
+The additional result here is the restricted optimum and the complete
+allocation curve around it. The distinction matters: knowing the
+least total rank with all types available does not identify what
+happens when an individual type is limited or forbidden.
+
+\paragraph{Meaning of the border claim.}
+At each fixed dimension and fixed integer rank allocation, take the
+Zariski closure of the set of sums with that allocation. The lower
+bounds apply to membership in this closure. This is a statement
+about algebraic degeneration. It is not a claim about approximation
+at a fixed nonzero numerical error. Section~\ref{sec:cancellation}
+treats a different, explicitly specified approximation model.
+
+\section{Accepted inputs, exact dimensions, and fusion}\label{sec:inputs}
+
+We use two results in the November 24 OpenAI manuscript
+\cite{OpenAI}. Its integral crossing construction develops the
+crossing method originating in Anthropic's counting algorithm and
+subsequently presented by Khoruzhii \cite{Anthropic,Khoruzhii}.
+We state precisely what is imported; none of the other hundreds of
+results in the repositories is required.
+
+\subsection{Euclidean spectral prices}
+
+For every field and every finite set of Euclidean sites $S$, there
+is a compatible price $H$ on tensors placed at those sites.
+Write $W(S)$ for the mean width of their convex hull, normalized so
+that a line segment has its length. On each finite $S$ of positive
+diameter, there is a spectral point $F_S$ such that
+\[
+ H(T)=W(S)\log_2 F_S(T).
+\]
+A spectral point is nonnegative, is monotone under local linear
+restrictions, is multiplicative on tensor products, and is additive
+on direct sums. In particular:
+\begin{enumerate}
+\item An identity wire of dimension $d$ between sites $x,y$ has price
+$\norm{x-y}\log_2d$.
+\item Prices of independent wires add. Contracting a tensor network
+against local coefficient tensors cannot increase its price.
+\item For tensors on the same output sites,
+\begin{equation}\label{eq:sum}
+ 2^{H(\sum_j T_j)/W(S)}
+ \le \sum_j 2^{H(T_j)/W(S)}.
+\end{equation}
+In particular, adding $q$ alternatives costs at most $W(S)\log_2q$
+beyond the largest individual price.
+\item Adding unused sites, or removing auxiliary sites with trivial
+output, does not change a tensor's price.
+\end{enumerate}
+We set $H(0)=-\infty$. For planar sites, $W(S)$ is half the perimeter
+of the convex hull, with the segment understood by continuity.
+These properties are the Euclidean-prices input (EP), the theorem
+labeled \texttt{thm:main} in \texttt{build/intro.tex}.
+
+\subsection{Integral shifted crossing}
+
+For $p,q>0$, set $S_0=p^2+q^2$. For every
+$-S_0<\Delta<S_0$, the source supplies integer dimensions
+\[
+ \log_2 d_X=kp+o(k),\qquad \log_2d_Y=kq+o(k),
+\]
+and an exact decomposition of two identity wires into two tensors,
+one on each crossing cut, with rank factorizations of sizes at most
+\begin{equation}\label{eq:crossinginput}
+ 2^{k\sqrt{S_0+\Delta}+o(k)}
+ \quad\text{and}\quad
+ 2^{k\sqrt{S_0-\Delta}+o(k)}.
+\end{equation}
+The identity and both factorizations are integral. They therefore
+specialize over every field, including characteristic two.
+This is the shifted-crossing input (SC), the theorem labeled
+\texttt{thm:crossing} in \texttt{build/curvature.tex}.
+The proof and finite construction are in
+\texttt{build/crossing-appendix.tex}.
+
+In exponent notation, (SC) says that two wires of rates $p,q$ can
+be crossed with any \emph{positive} output rates $c,d$ satisfying
+\begin{equation}\label{eq:circlerule}
+ c^2+d^2=2(p^2+q^2).
+\end{equation}
+The separate trivial allocations $(p+q,0)$ and $(0,p+q)$ are also
+available: put the entire tensor in one cut and omit the other term.
+Here a zero in the allocation describes an allowed zero term,
+not a claim that an endpoint of the strict source parameter range
+was supplied by (SC).
+
+\begin{lemma}[Prescribed integer dimensions]\label{lem:padding}
+The exponent rule \eqref{eq:circlerule} applies to prescribed wire
+dimensions $\lceil N^p\rceil,\lceil N^q\rceil$, and to dimensions
+bounded above by $N^{p+o(1)},N^{q+o(1)}$, with arbitrarily small
+positive exponent slack. The statement remains valid after any
+fixed finite number of the fusions described below.
+\end{lemma}
+
+\begin{proof}
+First enlarge both input rates by a fixed $\eta>0$ and take
+$k=\lceil\log_2N\rceil$ in (SC). The dimensions supplied by the
+source eventually exceed the required ones. Restrict each wire
+to the required number of labels. The target remains the
+appropriate identity tensor, and neither matrix-factorization
+size increases. Keep $\Delta$ fixed while enlarging the rates:
+the output rates tend to $c,d$ as $\eta\downarrow0$.
+
+For a finite composition, first fix the requested final error
+$\varepsilon>0$. Continuity of the finitely many square-root
+expressions allows every padding surplus to be chosen small enough
+that the final output rates are within $\varepsilon$ of their
+targets. Apply the source only at these fixed rates, then let
+$N$ become sufficiently large. This proves the quantified
+definition of attainability. Equivalently, a sufficiently slow
+diagonal choice of the surpluses gives an $o(1)$ output error
+for all large $N$. No variable input rate is substituted into a
+theorem that is stated only for fixed rates.
+\end{proof}
+
+\begin{lemma}[Fusion through a rank index]\label{lem:fusion}
+Suppose a tensor on a collection of wires has a factorization of
+size $r$ across a cut $C$. Tensor it with one more identity wire
+of dimension $d$. A two-wire crossing decomposition on dimensions
+$r,d$ produces factorizations on the two cuts extending $C$,
+according to the orientation of the new wire. Their sizes are at
+most those of the two-wire decomposition.
+\end{lemma}
+
+\begin{proof}
+Write the original tensor as
+$\sum_{z=1}^r L_z(x_C)R_z(x_{C^c})$.
+It is the image of an identity wire on $[r]$ under two linear
+maps, one on each side of $C$. Tensor this identity wire with
+the new one and apply the two-wire crossing identity.
+Compose its factors with $L$ and $R$.
+Each map acts wholly on one side of each resulting cut, so the
+corresponding flattening rank does not increase.
+The two choices orient the new wire in opposite ways.
+If the original rank factors and the crossing factors are integral,
+all operations use only sums, products, transposes, and coordinate
+restrictions of those factors, so the integral construction is preserved.
+\end{proof}
+
+Fusion preserves the separate cut allocations; it does not merely
+bound their sum. That information is essential for the matching
+upper bounds below.
+
+\section{The geometric lower-bound principle}\label{sec:geometry}
+
+We spell out the lower-bound mechanism to make the new proofs
+independently checkable. The general vector-placement method is
+already present in the source price argument and in
+Peng's Lemma A.1 \cite{Peng}; the contribution below is its
+optimization for the particular budget problems.
+
+Consider $k$ identity wires with dimensions $d_1,\ldots,d_k$.
+Put
+\[
+ \ell_i=\log_2d_i,\qquad A=\sum_i\ell_i.
+\]
+Choose unit vectors $x_1,\ldots,x_k$ in a Euclidean space and place
+the endpoints of the $i$th wire at $x_i,-x_i$.
+A transversal cut is described by signs
+$\epsilon=(\epsilon_1,\ldots,\epsilon_k)$, modulo overall reversal.
+It chooses one endpoint of each wire on each side. Put
+\[
+ w_\epsilon=\sum_i\epsilon_i\ell_i x_i,\qquad
+ p_\epsilon=\norm{w_\epsilon}.
+\]
+The target tensor has price $2A$.
+
+\begin{lemma}[Two-hub bound]\label{lem:hubs}
+If $T_\epsilon$ has rank at most $r_\epsilon$ on its preferred cut,
+write $a_\epsilon=\log_2\max(1,r_\epsilon)$ and
+$\delta_\epsilon=(p_\epsilon-a_\epsilon)_+$.
+Then
+\begin{equation}\label{eq:hubprice}
+ H(T_\epsilon)\le 2A-\frac{\delta_\epsilon^2}{A}
+\end{equation}
+for $A>0$. In particular, if the sum over the allowed cuts equals
+the product of the $k$ identity wires, then
+\begin{equation}\label{eq:soft}
+ 1\le
+ \sum_\epsilon
+ 2^{-\delta_\epsilon^2/(A W)},
+ \qquad
+ W=W(\{x_i,-x_i:1\le i\le k\}).
+\end{equation}
+Zero pieces may be retained in this displayed upper estimate by
+using $\max(1,r_\epsilon)$.
+\end{lemma}
+
+\begin{proof}
+If $p_\epsilon=0$ or $\delta_\epsilon=0$, placing both factorization
+hubs at the origin gives the bound $2A$.
+Otherwise put $z=w_\epsilon/p_\epsilon$ and place the hubs at
+$hz,-hz$. Join each terminal to its corresponding hub by a wire
+of its full dimension, and join the hubs by a rank wire.
+Contracting against a rank factorization realizes $T_\epsilon$.
+Its price is at most
+\[
+ 2\sum_i\ell_i\norm{\epsilon_i x_i-hz}
+       +2h a_\epsilon.
+\]
+For unit $v,z$ and $h\ge0$,
+\[
+ \norm{v-hz}
+ =\sqrt{1-2h\ip vz+h^2}
+ \le1-h\ip vz+\frac{h^2}{2}.
+\]
+This follows from $\sqrt{1+t}\le1+t/2$ for $t\ge-1$.
+The network price is therefore at most
+\[
+ 2A-2h(p_\epsilon-a_\epsilon)+Ah^2.
+\]
+Taking $h=\delta_\epsilon/A$ gives \eqref{eq:hubprice}.
+Moreover
+\[
+ hz=\frac{\delta_\epsilon}{A p_\epsilon}
+                 \sum_i\epsilon_i\ell_i x_i
+\]
+lies in the convex hull of the terminals: the nonnegative
+coefficients have sum $\delta_\epsilon/p_\epsilon\le1$, and the
+origin is in that hull. Thus all auxiliary hubs can be included
+without changing $W$. Applying \eqref{eq:sum} to the target of
+price $2A$ gives \eqref{eq:soft}.
+\end{proof}
+
+\begin{corollary}[Asymptotic vector obstruction]\label{cor:vector}
+Suppose $d_i=N^{t_i+o(1)}$ with fixed $t_i>0$.
+If a fixed collection of cuts has an exact decomposition with
+rank budgets $N^{a_\epsilon+o(1)}$, then, for every choice of unit
+vectors $x_i$, at least one allowed cut type satisfies
+\begin{equation}\label{eq:vector}
+ a_\epsilon\ge
+ \norm{\sum_i\epsilon_i t_i x_i}.
+\end{equation}
+Here it is enough to rule out strict inequality in the reverse
+direction on every allowed cut; absent cuts are omitted.
+\end{corollary}
+
+\begin{proof}
+If all the reverse inequalities were strict, every
+$\delta_\epsilon$ would be at least a positive constant times
+$\log_2N$ for all large $N$. Since $A=O(\log N)$ and $W$ is fixed,
+each summand on the right of \eqref{eq:soft} would tend to zero,
+contradicting that inequality.
+\end{proof}
+
+\subsection{Why the same lower bounds hold at the border}\label{sec:border}
+
+\begin{lemma}[Fixed-format closure]\label{lem:closure}
+A uniform upper bound on a spectral point for a set of tensors
+in a fixed finite format holds on its Zariski closure over an
+algebraically closed field.
+\end{lemma}
+
+\begin{proof}
+Let the coordinate dimension of the format be $D_0$, let
+$F(U)\le B$ on a set $\mathcal A$, and let
+$T\in\overline{\mathcal A}$.
+For an integer $h\ge1$, every linear functional vanishing on
+$\{U^{\otimes h}:U\in\mathcal A\}$ defines a homogeneous polynomial
+of degree $h$ vanishing on $\mathcal A$, hence on $T$.
+It follows that $T^{\otimes h}$ lies in the span of those powers.
+The span has dimension at most
+$\binom{h+D_0-1}{D_0-1}$, by the monomial expansion in the $D_0$
+coordinates. Thus it is a sum of at most that many scalar
+multiples of such powers. Nonzero scalars can be absorbed in
+local maps. Subadditivity on ordinary sums and multiplicativity give
+\[
+ F(T)^h\le
+ \binom{h+D_0-1}{D_0-1}B^h.
+\]
+Take $h$th roots and let $h\to\infty$, with the format fixed.
+The polynomial factor tends to one.
+\end{proof}
+
+At a fixed dimension and rank allocation, the two-hub network
+bounds are uniform over all coefficient matrices. The lemma
+therefore extends every lower price comparison used here to the
+appropriate closure. When only a total rank budget is specified,
+there are finitely many integer allocations; closure commutes
+with their finite union. The exact integral upper constructions
+also furnish border upper bounds. Analytic continuity of a
+spectral point is not being assumed.
+
+\section{Proof of the asymmetric three-factor frontier}
+
+\subsection{Four cuts and their orientations}
+
+The identity tensor has entries
+\[
+ T(x_1,y_1,x_2,y_2,x_3,y_3)
+ =\prod_{i=1}^3\mathbf1_{\{x_i=y_i\}}.
+\]
+Use the sign representatives
+\[
+ +++,\qquad ++-,\qquad +-+,\qquad +--.
+\]
+They correspond respectively to the ordinary cut, the third
+partial transpose, the second partial transpose, and the first
+partial transpose after reversing the whole cut.
+For the last identification,
+$\Gamma_{\{2,3\}}$ and $\Gamma_{\{1\}}$ differ by ordinary
+transpose. Thus the decomposition \eqref{eq:mainidentity} is
+exactly a decomposition over these four cuts, with matching ranks.
+
+\subsection{Necessity: optimize a correlation parameter}
+
+Assume $\alpha<3$ and $\alpha^2+3\beta^2<12$.
+Then $\beta<2$, and the open interval
+\begin{equation}\label{eq:rhointerval}
+ \max\left\{-\frac12,\frac{\alpha^2-3}{6}\right\}
+ <\rho<
+ \min\left\{1,\frac{3-\beta^2}{2}\right\}
+\end{equation}
+is nonempty. Indeed, the two inner endpoints are ordered by
+$\alpha^2+3\beta^2<12$; the first is less than $1$ and the second
+greater than $-1/2$ by the separate bounds.
+
+Choose three unit vectors with common pairwise inner product
+$\rho$. Their Gram matrix is
+\[
+ G_\rho=(1-\rho)\Id_3+\rho\,\mathbf1\mathbf1^{\mathsf T}.
+\]
+Its eigenvalues are $1-\rho,1-\rho,1+2\rho$, all positive on the
+chosen interval, so these vectors exist in $\bbR^3$.
+Their signed-sum lengths are
+\[
+ \norm{x_1+x_2+x_3}=\sqrt{3+6\rho},
+ \qquad
+ \norm{x_1+x_2-x_3}
+ =\norm{x_1-x_2+x_3}
+ =\norm{x_1-x_2-x_3}=\sqrt{3-2\rho}.
+\]
+By \eqref{eq:rhointerval}, the first is larger than $\alpha$ and
+the other three are larger than $\beta$.
+Corollary~\ref{cor:vector} rules out the claimed allocation.
+Lemma~\ref{lem:closure} gives the same conclusion in the border
+model. This proves necessity in Theorem~\ref{thm:ellipse}.
+
+\subsection{Sufficiency: route two asymmetric crossings}
+
+For $\alpha\ge3$, the choice $A_0=\Id_{n^3}$ settles the claim.
+For $0<\alpha<3$, it is enough to construct the boundary value
+\[
+ \beta^2=4-\frac{\alpha^2}{3}.
+\]
+Define
+\begin{equation}\label{eq:internalrates}
+ u=\sqrt{1+\frac{\alpha^2}{3}}=\sqrt{5-\beta^2},
+ \qquad
+ v=\sqrt{3-\frac{\alpha^2}{3}}=\sqrt{\beta^2-1}.
+\end{equation}
+Both are positive, and
+\begin{equation}\label{eq:fusionidentities}
+ u^2+v^2=4,\qquad
+ \alpha^2+\beta^2=2(u^2+1),\qquad
+ v^2+1=\beta^2.
+\end{equation}
+
+Apply (SC) to the first two identity wires with output
+rank exponents $u,v$. Call the resulting tensors $U,V$,
+on cuts $++$ and $+-$, respectively, retaining their integral
+rank-index factorizations.
+Tensor with the third identity wire.
+
+For $U\otimes\Id_n$, cross the rank index of $U$ with the third
+wire. By the second identity in \eqref{eq:fusionidentities},
+its two output exponents can be $\alpha,\beta$.
+The resulting cuts are $+++$ and $++-$.
+For $V\otimes\Id_n$, use balanced crossing. The third identity
+gives exponent $\beta$ on both output cuts, namely $+-+$ and
+$+--$. Lemma~\ref{lem:fusion} composes these identities without
+increasing their preferred ranks.
+
+There are precisely the four required cuts, with the
+distinguished budget on $+++$. Every crossing shift is interior:
+the relevant input and output rates are positive.
+Lemma~\ref{lem:padding} supplies the prescribed dimensions with
+arbitrarily small exponent slack. Integrality gives the
+construction over every field.
+
+At $\alpha=0$, the boundary value is $\beta=2$.
+The first crossing instead has output rates $1,\sqrt3$.
+Tensor the rate-$1$ child with the third wire and factor the
+product entirely on $++-$, at rate $2$. This omits $+++$.
+Cross the rate-$\sqrt3$ child with the third wire in the balanced
+way, producing $+-+$ and $+--$, each of rate
+$\sqrt{3+1}=2$.
+All larger budgets contain these constructions.
+This completes the proof of Theorem~\ref{thm:ellipse}.
+\qed
+
+\begin{remark}
+The case $\alpha=0$ of the frontier also says that allowing a
+nonzero distinguished summand of subpolynomial rank cannot
+improve the other three exponents below $2$.
+The matching construction is stronger: it makes that summand
+exactly zero.
+\end{remark}
+
+\section{Consequences for restricted types and unequal dimensions}
+
+\subsection{The complete four-step hierarchy}
+
+For a fixed nonempty set $\mathcal C$ of the four types, let
+$R_{\mathcal C}(n)$ be the minimum total preferred rank in a
+decomposition using only those types. Factoring each preferred
+matrix into rank-one matrices shows this is also the minimum
+number of rank-one terms permitted to use these cuts.
+
+\begin{corollary}[Three-factor hierarchy]\label{cor:hierarchy}
+The exponent depends only on $k=|\mathcal C|$ and equals
+\begin{equation}\label{eq:hierarchy}
+ R_{\mathcal C}(n)=n^{\theta_k+o(1)},\qquad
+ (\theta_1,\theta_2,\theta_3,\theta_4)
+ =(3,\sqrt5,2,\sqrt3).
+\end{equation}
+The same holds for algebraic border rank.
+\end{corollary}
+
+\begin{proof}
+For one cut, the target flattening has rank $n^3$.
+For two distinct cuts, first exchange endpoints to make one
+cut ordinary. The two cuts agree on one group of wires and
+disagree on the other; these groups have sizes $1$ and $2$,
+in some order. Grouping their labels gives two wires of
+dimensions $n,n^2$. The sharp common crossing exponent is
+$\sqrt{1^2+2^2}=\sqrt5$, also proved by
+Theorem~\ref{thm:two} below.
+For three cuts use Corollary~\ref{cor:missing}.
+For four cuts set $\alpha=\beta$ in Theorem~\ref{thm:ellipse},
+obtaining $\sqrt3$.
+
+Endpoint exchanges and permutations of the three wires act
+transitively on subsets with a fixed number of cuts.
+Alternatively the arguments for one, two, and three types
+already apply to every such choice.
+A maximum grouped rank and the sum of at most four grouped
+ranks differ by at most a factor four, so their exponents agree.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.8\linewidth]{figures/orientation_hierarchy.pdf}
+\caption{Exact exponents for one through four permitted types.
+The new restricted case is the three-type exponent $2$.
+The four-type exponent and the two-type common crossing result
+are credited to the earlier work.}
+\end{figure}
+
+\subsection{A sharp unequal-dimension family}
+
+\begin{theorem}[Two equal wire rates]\label{thm:weightedthree}
+Let the three local dimensions be
+$\lceil N^u\rceil,\lceil N^u\rceil,\lceil N^v\rceil$,
+where $u,v>0$ are fixed. Forbid the ordinary type, leaving
+the three singleton partial-transpose types.
+The minimum total preferred rank and the minimum largest
+preferred rank have exponent
+\begin{equation}\label{eq:Rweighted}
+ R(u,v)=\frac{v+\sqrt{v^2+8u^2}}{2}.
+\end{equation}
+The formula holds over every field and in the algebraic border
+model.
+\end{theorem}
+
+\begin{proof}
+Put $h=R(u,v)-v>0$. Then
+\begin{equation}\label{eq:hrelation}
+ h^2+vh=2u^2.
+\end{equation}
+For the lower bound, take weighted vectors
+\[
+ w_1=(\sqrt{u^2-h^2/4},-h/2),\quad
+ w_2=(-\sqrt{u^2-h^2/4},-h/2),\quad
+ w_3=(0,v).
+\]
+Their lengths are $u,u,v$; the square root is real because
+$h^2<2u^2$. Each pairwise inner product equals $-vh/2$,
+using \eqref{eq:hrelation} for the first pair.
+Each nonconstant sign class therefore satisfies
+\[
+ \norm{\epsilon_1w_1+\epsilon_2w_2+\epsilon_3w_3}^2
+ =2u^2+v^2+vh=(h+v)^2=R(u,v)^2.
+\]
+Apply Corollary~\ref{cor:vector} with unit terminal directions
+$w_i/\norm{w_i}$ and wire rates $u,u,v$.
+
+For the upper bound, cross the first two wires with output
+rates $h$ and $k=\sqrt{4u^2-h^2}$.
+Place the $h$-child and the third wire entirely in one allowed
+extension, with rate $h+v=R(u,v)$.
+Fuse the $k$-child and the third wire by balanced crossing.
+The two other rates are
+\[
+ \sqrt{k^2+v^2}
+ =\sqrt{4u^2-h^2+v^2}
+ =h+v,
+\]
+again by \eqref{eq:hrelation}. The omitted cut is never used.
+Padding, specialization, and closure are as above.
+\end{proof}
+
+With all four types, the known exponent is
+$\sqrt{2u^2+v^2}$ \cite{Sra}. Since
+$R(u,v)^2=2u^2+v^2+vh$ with $vh>0$, the loss of one type
+strictly increases the exponent for every $u,v>0$.
+No exact formula for three arbitrary unequal rates is asserted.
+
+\subsection{An explicit finite-size bound}
+
+\begin{theorem}[Finite hexagon bound]\label{thm:finitehex}
+Let $n\ge2$, $L=\log_2n$, and suppose the ordinary type is absent.
+If the three preferred ranks are $r_1,r_2,r_3$ and
+$a_j=\log_2\max(1,r_j)$, then
+\begin{equation}\label{eq:finitehexsoft}
+ \sum_{j=1}^3
+ 2^{-(2L-a_j)_+^2/(6L)}\ge1.
+\end{equation}
+Consequently
+\begin{equation}\label{eq:finitehex}
+ \max_j a_j\ge2L-\sqrt{6L\log_2 3}.
+\end{equation}
+These bounds also hold for the corresponding algebraic border
+allocations.
+\end{theorem}
+
+\begin{proof}
+Choose unit vectors at angles $0,120,240$ degrees.
+Their sum is zero, every allowed signed sum has length $2$,
+and the six endpoints form a regular hexagon of radius one.
+Its mean width is $W=3$.
+For any allowed cut, the optimizing hub direction points
+toward a hexagon vertex. A hub displacement $h\in[0,1]$
+gives, on one side, two spokes of length
+$\sqrt{1-h+h^2}$ and one of length $1-h$.
+The opposite spokes have the same lengths.
+
+The elementary inequality
+\[
+ \sqrt{1-h+h^2}\le1-h/2+h^2/2
+\]
+follows by squaring: the difference of the two squared sides
+is $h^2(1-h)^2/4\ge0$.
+The spoke price plus the rank-wire price is therefore at most
+\[
+ 2L\bigl(2\sqrt{1-h+h^2}+1-h\bigr)+2ha_j
+ \le6L-2h(2L-a_j)+2Lh^2.
+\]
+Take $h=(2L-a_j)_+/(2L)\le1$.
+The price of the piece is at most
+$6L-(2L-a_j)_+^2/(2L)$.
+All hubs are in the hexagon.
+Apply the exact sum inequality with $W=3$ and target price
+$6L$ to obtain \eqref{eq:finitehexsoft}.
+If every $a_j$ were smaller than the right side of
+\eqref{eq:finitehex}, all three terms in
+\eqref{eq:finitehexsoft} would be smaller than $1/3$.
+The border extension follows from Lemma~\ref{lem:closure}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.7\linewidth]{figures/hexagon_geometry.pdf}
+\caption{The regular-hexagon placement for the missing-type
+lower bound. Dashed diameters are the identity wires.
+One allowed cut and its two rank-factorization hubs are shown.
+The other two allowed cuts are rotations of the same construction.}
+\end{figure}
+
+\section{The complete two-type rectangular frontier}
+
+The two-wire problem is of independent interest and supplies
+the asymmetric primitive used in the three-factor construction.
+
+For $m n$ by $m n$ matrices, define
+\[
+ (B^\Gamma)_{(i,j),(k,l)}=B_{(i,l),(k,j)}.
+\]
+
+\begin{theorem}[Two-type region]\label{thm:two}
+Fix $s,t>0$, with $m=\lceil N^s\rceil$ and
+$n=\lceil N^t\rceil$.
+The identity
+\[
+ \Id_{mn}=A+B^\Gamma,\qquad
+ \rk A\le N^{\alpha+o(1)},\quad
+ \rk B\le N^{\beta+o(1)}
+\]
+is attainable for all large $N$ over every field precisely when
+\begin{equation}\label{eq:tworegion}
+ \alpha\ge s+t
+ \quad\text{or}\quad
+ \beta\ge s+t
+ \quad\text{or}\quad
+ \alpha^2+\beta^2\ge2(s^2+t^2).
+\end{equation}
+The same region holds in the algebraic border model.
+\end{theorem}
+
+\begin{proof}
+Place the endpoint pairs at $\pm x,\pm y$ with
+$\norm x=\norm y=1$ and $\ip xy=c\in(-1,1)$.
+The two signed-vector thresholds are
+\[
+ p_+=\sqrt{s^2+t^2+2stc},\qquad
+ p_-=\sqrt{s^2+t^2-2stc}.
+\]
+Both $p_+>\alpha$ and $p_->\beta$ are possible precisely when
+\[
+ \alpha<s+t,\quad\beta<s+t,\quad
+ \alpha^2+\beta^2<2(s^2+t^2).
+\]
+Indeed, the required interval for $c$ is between
+$(\alpha^2-s^2-t^2)/(2st)$ and
+$(s^2+t^2-\beta^2)/(2st)$, intersected with $(-1,1)$.
+Corollary~\ref{cor:vector} and the closure lemma prove necessity.
+
+If either rank budget is at least $s+t$, put the identity in
+that cut. Otherwise, if the quadratic inequality holds,
+choose positive $a\le\alpha,b\le\beta$ on the circle
+$a^2+b^2=2(s^2+t^2)$.
+For example take $a=\alpha$ and
+$b=\sqrt{2(s^2+t^2)-\alpha^2}$.
+The strict inequalities $\alpha,\beta<s+t$ imply that these
+rates are positive and the source crossing shift is interior.
+Apply (SC) and Lemma~\ref{lem:padding}.
+\end{proof}
+
+For $s=t=1$, \eqref{eq:tworegion} reduces to
+$\alpha^2+\beta^2\ge4$.
+Thus a first rank of exponent $1$ forces and permits a second
+rank of exponent $\sqrt3$.
+For $s=2,t=1$, the minimum second exponent is
+\[
+ \beta_{\min}(\alpha)=
+ \begin{cases}
+  3,&0\le\alpha\le1,\\
+  \sqrt{10-\alpha^2},&1<\alpha<3,\\
+  0,&\alpha\ge3.
+ \end{cases}
+\]
+The two full-rank alternatives in \eqref{eq:tworegion} are
+essential when $s\ne t$: a circle-only condition would exclude
+the legitimate decomposition $A=0,B=\Id$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/two_factor_frontiers.pdf}
+\caption{Two-type exponent regions for equal and unequal wire
+dimensions. Shading marks feasible budgets. In the rectangular
+case, the full-rank corner is separate from the limiting curved
+frontier.}
+\end{figure}
+
+\begin{proposition}[Finite square-rank uncertainty]\label{prop:finite2}
+For $d\ge2$ and $\Id_{d^2}=A+B^\Gamma$, write
+\[
+ \ell=\log_2d,\quad a=\log_2\max(1,\rk A),\quad
+ b=\log_2\max(1,\rk B).
+\]
+Then
+\begin{equation}\label{eq:finite2}
+ \sqrt{a^2+b^2}\ge2\ell-2^{7/4}\sqrt{\ell}.
+\end{equation}
+More precisely, for $-1<c<1$, let
+\[
+ p_\pm=\ell\sqrt{2\pm2c},\quad
+ W(c)=\sqrt{2+2c}+\sqrt{2-2c}.
+\]
+Then
+\begin{equation}\label{eq:finite2soft}
+ 2^{-(p_+-a)_+^2/(2\ell W(c))}
+ +2^{-(p_--b)_+^2/(2\ell W(c))}\ge1.
+\end{equation}
+The same statements hold for algebraic border allocations.
+\end{proposition}
+
+\begin{proof}
+Equation \eqref{eq:finite2soft} is Lemma~\ref{lem:hubs}, since
+the convex hull of $\pm x,\pm y$ has mean width
+$\norm{x+y}+\norm{x-y}=W(c)$.
+If $a^2+b^2<4\ell^2$, choose $e>0$ such that
+$(a+e)^2+(b+e)^2=4\ell^2$.
+Choose $c$ with $p_+=a+e,p_-=b+e$; the positivity of both
+quantities makes $c$ interior.
+The two summands in \eqref{eq:finite2soft} then give
+$e^2\le2\ell W(c)\le4\sqrt2\,\ell$.
+By the Euclidean triangle inequality,
+\[
+ 2\ell\le\sqrt{a^2+b^2}+\sqrt2 e
+       \le\sqrt{a^2+b^2}+2^{7/4}\sqrt\ell.
+\]
+If the premise fails, \eqref{eq:finite2} is immediate.
+\end{proof}
+
+The explicit finite constants are not asserted optimal. The
+finite inequalities are useful additional information; the
+asymptotic regions have matching constructions.
+
+\section{Rank compression forces cancellation}\label{sec:cancellation}
+
+The integral constructions use signed coefficients. The following
+elementary results quantify a necessary cost of such compression.
+They use no repository hypothesis.
+
+Let $D=d_1\cdots d_k$ and let
+$P=\Id_D/D$, viewed as a probability distribution on the $D^2$
+matrix positions. Its support is the $D$ diagonal entries.
+For each summand, choose any partial transpose $\Gamma_{S_t}$.
+
+\begin{theorem}[Multiplicative cancellation bound]\label{thm:cancel}
+Suppose
+\[
+ F=\sum_t A_t^{\Gamma_{S_t}}
+\]
+is entrywise nonnegative and has total entry mass one, with real
+matrices $A_t$. Define
+\[
+ R=\sum_t\rk A_t,\quad
+ \eta=\sum_t\sum_{i,j}\max\{-(A_t)_{ij},0\},\quad
+ \delta=\TV(F,P)=\frac12\sum_{i,j}|F_{ij}-P_{ij}|.
+\]
+Then
+\begin{equation}\label{eq:cancel}
+ R(1+2\eta)\ge D(1-\delta)^2.
+\end{equation}
+For complex summands, the same conclusion holds with
+$1+2\eta$ replaced by
+$\kappa=\sum_t\|A_t\|_{\mathrm{ent},1}$, provided the sum $F$
+is still a probability array.
+\end{theorem}
+
+The norm here is the sum of the absolute values of all entries.
+The real parameter $\eta$ is entrywise negative mass in the
+specified basis; it is unrelated to negative eigenvalues.
+
+\begin{lemma}[Diagonal-mass bound]\label{lem:diagonalmass}
+For every real or complex square matrix $M$,
+\begin{equation}\label{eq:diagonalmass}
+ \left(\sum_i\sqrt{|M_{ii}|}\right)^2
+ \le \rk(M)\sum_{i,j}|M_{ij}|.
+\end{equation}
+\end{lemma}
+
+This is a classical matrix-rank consequence of Fan--Hoffman;
+it is also recorded in the recent treatment of Lavi
+\cite{FanHoffman,Lavi}. We include a proof.
+
+\begin{proof}
+Let $r_i=\sum_j|M_{ij}|$ and $c_j=\sum_i|M_{ij}|$.
+On nonzero rows and columns, normalize
+$N_{ij}=M_{ij}/\sqrt{r_i c_j}$; zero rows or columns can be
+assigned zero scaling since they contribute no diagonal entry.
+Every summand with a zero denominator in the displays below is
+omitted, equivalently interpreted as zero.
+For arbitrary vectors $u,v$, weighted Cauchy--Schwarz gives
+\[
+ \left|\sum_{i,j}\overline{u_i}N_{ij}v_j\right|
+ \le
+ \left(\sum_{i,j}\frac{|M_{ij}||u_i|^2}{r_i}\right)^{1/2}
+ \left(\sum_{i,j}\frac{|M_{ij}||v_j|^2}{c_j}\right)^{1/2}
+ \le\norm u_2\norm v_2.
+\]
+Hence $\|N\|_{\rm op}\le1$.
+Multiplying rows by unit phases makes its diagonal nonnegative,
+without changing its rank or singular values.
+The trace is bounded by the sum of singular values, at most
+$\rk N\le\rk M$. Therefore
+\[
+ \sum_i\frac{|M_{ii}|}{\sqrt{r_i c_i}}\le\rk M.
+\]
+Another Cauchy--Schwarz inequality gives
+\[
+ \left(\sum_i\sqrt{|M_{ii}|}\right)^2
+ \le
+ \left(\sum_i\frac{|M_{ii}|}{\sqrt{r_i c_i}}\right)
+ \left(\sum_i\sqrt{r_i c_i}\right)
+ \le\rk M\sqrt{\left(\sum_i r_i\right)\left(\sum_i c_i\right)}.
+\]
+The last square root is the total absolute entry mass.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cancel}]
+Every partial transpose preserves the absolute entry norm and
+fixes each diagonal position. Thus
+\[
+ \begin{split}
+ \sum_i\sqrt{F_{ii}}
+ &\le\sum_t\sum_i\sqrt{|(A_t)_{ii}|}\\
+ &\le\sum_t\sqrt{\rk(A_t)\|A_t\|_{\mathrm{ent},1}}\\
+ &\le\sqrt{R\sum_t\|A_t\|_{\mathrm{ent},1}}.
+ \end{split}
+\]
+For real summands, their total signed entry sum equals that of
+$F$, namely one, so the last total norm is $1+2\eta$.
+For probability arrays the overlap identity gives
+\[
+ 1-\delta=\sum_i\min\{F_{ii},1/D\}.
+\]
+For every $p\ge0$, $\min(p,1/D)\le\sqrt{p/D}$.
+Combining these inequalities proves the theorem.
+\end{proof}
+
+\begin{corollary}[Necessary instability of rank-optimal representations]
+For an exact decomposition of $P$, its entrywise summand
+condition number
+\[
+ \kappa=\sum_t\|A_t\|_{\mathrm{ent},1}
+\]
+satisfies $\kappa\ge D/R$. Consequently a three-type decomposition
+of $P=\Id_{n^3}/n^3$ with total rank $n^{2+o(1)}$ has
+\[
+ \kappa\ge n^{1-o(1)}.
+\]
+An unrestricted rank-optimal four-type decomposition has
+\[
+ \kappa\ge n^{3-\sqrt3-o(1)}.
+\]
+For real summands, $\eta=(\kappa-1)/2$.
+\end{corollary}
+
+These bounds concern the specified representation. They do not
+by themselves prove a lower bound on the floating-point complexity
+of every algorithm evaluating it, nor do we prove matching upper
+bounds on $\kappa$ for the source constructions.
+
+For nonnegative summands, $\eta=0$, so any fixed error
+$\delta<1$ requires $R\ge D(1-\delta)^2$.
+Thus a constant nontrivial approximation accuracy still prevents
+an exponent saving in total preferred rank without cancellation.
+
+\subsection{A second bound with sharp affine coefficients}
+
+\begin{proposition}[Affine rank--error--cancellation bound]\label{prop:affine}
+Under the real hypotheses of Theorem~\ref{thm:cancel},
+\begin{equation}\label{eq:affine}
+ \frac RD+\eta+\frac32\delta\ge1.
+\end{equation}
+The coefficients of $\eta$ and $\delta$ are separately sharp,
+and simultaneous equality occurs on grids dense in the triangle
+$\eta,\delta\ge0$, $\eta+\delta\le1/2$.
+\end{proposition}
+
+\begin{proof}
+First let $M$ be a real $D$ by $D$ matrix of rank $r$ and $Q$
+the orthogonal projection onto its right kernel. Then $MQ=0$,
+$0\le Q_{ii}\le1$, $\sum_iQ_{ii}=D-r$, and
+$|Q_{ij}|\le1/2$ for $i\ne j$.
+The last claim follows from the two positive semidefinite
+matrices $Q$ and $\Id-Q$: their principal two-by-two minors give
+$|Q_{ij}|^2\le\min\{Q_{ii}Q_{jj},
+(1-Q_{ii})(1-Q_{jj})\}\le1/4$.
+The trace equation $\tr(MQ)=0$ implies that the positive
+diagonal mass outside the $r$ largest positive diagonal entries
+is at most
+\[
+ \sum_i(M_{ii})_-+\frac12\sum_{i\ne j}|M_{ij}|.
+\]
+Indeed the weights $Q_{ii}$ lie in $[0,1]$ and total $D-r$,
+so their weighted sum of the positive diagonal entries is
+at least that tail.
+
+For each summand select its $\rk A_t$ largest positive
+diagonal entries, and let $U$ be the union of these positions.
+Then $|U|\le R$. Write $b$ for the off-diagonal mass of $F$;
+it satisfies $b\le\delta$.
+Partial transpose preserves the diagonal and its complement.
+Summing the preceding tail estimates, and using $F\ge0$, gives
+\[
+ F(\operatorname{diag}\setminus U)\le\eta+\frac b2.
+\]
+Here the total absolute off-diagonal mass of the summands is
+$b+2\eta_{\rm off}$, which explains the coefficient.
+Since total variation controls every event,
+\[
+ 1-\frac RD
+ \le P(\operatorname{diag}\setminus U)
+ \le F(\operatorname{diag}\setminus U)+\delta
+ \le\eta+\frac32\delta.
+\]
+
+For sharpness, on a two-by-two tensor-factor block ($D=4$), let
+$S$ be the swap matrix, $S(e_i\otimes e_j)=e_j\otimes e_i$.
+The normalized exact decomposition
+$(\Id_4-S)/4+S/4$ has preferred ranks $1,1$:
+the second piece has rank one after partial transpose.
+It has $\eta=1/2,\delta=0,R=2$, giving equality.
+A nonnegative all-ones two-by-two matrix block on the coordinate
+positions $00,01$, with every nonzero entry $1/4$, has
+$R=1,\eta=0,\delta=1/2$, also giving equality.
+
+For even local dimension $n$, tile the $n^2$ diagonal positions
+into $2$ by $2$ tensor-factor blocks. On $k$ blocks use the
+nonnegative approximation just described; on $l$ other blocks
+use the exact signed split; use diagonal singletons elsewhere.
+After normalization by $D=n^2$ this gives
+\[
+ R=D-3k-2l,\quad \eta=2l/D,\quad\delta=2k/D,
+ \qquad k+l\le D/4.
+\]
+These attain equality in \eqref{eq:affine}, and their parameters
+are dense in the stated triangle as $n\to\infty$ through even
+integers.
+\end{proof}
+
+Neither \eqref{eq:cancel} nor \eqref{eq:affine} dominates
+everywhere. For nonnegative pieces they combine to give
+\[
+ \frac RD\ge
+ \max\{0,\ 1-\tfrac32\delta,\ (1-\delta)^2\}.
+\]
+The large-cancellation growth needed by low-rank exact
+representations comes from the multiplicative inequality.
+
+\section{Validation, attribution, and remaining questions}
+
+\subsection{What has been established}
+
+The proofs of the asymmetric rank frontiers and the restricted
+three-type exponents use exactly (EP) and (SC), followed by
+finite-dimensional linear algebra, elementary Euclidean geometry,
+and the dimension-padding argument. No additional conjecture is
+introduced. The cancellation inequalities are proved
+unconditionally over the indicated real or complex coefficient
+fields.
+
+The provenance of the important steps is as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.45\linewidth}p{.47\linewidth}@{}}
+\toprule
+Statement or method & Attribution and status\\
+\midrule
+Euclidean prices; integral shifted crossing &
+Accepted repository inputs \cite{OpenAI}; crossing lineage
+\cite{Anthropic,Khoruzhii}.\\
+Unrestricted fixed-arity PT-rank exponent &
+Previously established by Sra \cite{Sra}.\\
+Variable-direction vector lower bounds &
+Source geometry and Peng, Lemma A.1 \cite{Peng}.\\
+Exact one-versus-three ellipse; matching restricted construction &
+Derived in this note, Theorem~\ref{thm:ellipse}.\\
+Three-type exponent and two-equal-rate formula &
+Derived here, Corollary~\ref{cor:missing} and
+Theorem~\ref{thm:weightedthree}.\\
+Classical diagonal-mass inequality &
+Fan--Hoffman; also Lavi \cite{FanHoffman,Lavi}.\\
+TV/cancellation consequences and affine refinement &
+Self-contained derivations in Section~\ref{sec:cancellation}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The comparison also included Pokutta's exact-energy construction
+and balanced fusion \cite{Pokutta}, which improve finite upper
+bounds without stating these asymmetric frontiers.
+The reviewed sources and targeted searches are recorded in
+\texttt{literature\_audit.md}. Their failure to reveal an identical
+statement is evidence for a candidate new extension, not a
+certificate of historical priority or a community judgment of
+its significance.
+
+\subsection{Computational checks}
+
+The archive contains two standard-library Python checks.
+They verify exact rational identities behind the fusion
+parameters, Gram-matrix sign lengths, explicit small matrix
+decompositions over $\bbQ$ and several finite fields including
+$\bbF_2$, sharp cancellation examples, and multipartite
+partial-transpose invariances.
+The recorded counts include 125 ellipse parameter checks,
+100 unequal-rate parameter checks, 59 correlation-parameter
+checks, 73 sharp block constructions, 432 diagonal-tail
+examples, 240 multipartite cut checks, and 120 probability-array
+examples. A small three-factor example has ranks $(1,1,2)$
+and attains equality in the product cancellation bound.
+
+The computations are finite checks of identities and examples.
+They do not establish the asymptotic input theorems and are not
+a Lean formalization of the new results.
+A separate formalization plan identifies the exact interfaces
+that would need to be imported or formalized.
+
+\subsection{Questions left open by this note}
+
+The complete region for four independently prescribed rank
+budgets is not determined here. Nor is the exact restricted
+exponent for three arbitrary unequal local dimension rates.
+The finite constants in the lower bounds may be improved.
+Finally, the minimum cancellation compatible with the
+rank-optimal integral constructions remains undetermined:
+the necessary lower bounds here need not be attained by those
+constructions.
+
+\appendix
+\section{An exact small three-factor identity}
+
+Let $S$ be the swap on $\bbF^2\otimes\bbF^2$, set
+\[
+ A=\Id_4-S,\qquad B=S^{\Gamma_2},
+ \qquad P_0=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
+ P_1=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+\]
+Then $\rk A=\rk B=1$ over every field. On three factors,
+\begin{equation}\label{eq:small}
+ \Id_8
+ =(B\otimes P_1)^{\Gamma_1}
+ +(B\otimes P_0)^{\Gamma_2}
+ +(A\otimes\Id_2)^{\Gamma_3}.
+\end{equation}
+Indeed both first partial transposes of $B$ give $S$,
+the projectors sum to $\Id_2$, and
+$(A+S)\otimes\Id_2=\Id_8$.
+The preferred ranks are $1,1,2$.
+
+Over the reals, divide all pieces by $8$.
+Their total absolute entry mass is $2$, the total negative
+mass is $1/2$, and $R=4,D=8$.
+Thus $R(1+2\eta)=D$ exactly.
+This example illustrates the operations and the cancellation
+bound; it is not an asymptotic upper construction.
+
+\section{Reproducibility and formalization boundaries}
+
+The source file \texttt{paper.tex} builds with two runs of
+\texttt{pdflatex}. The four figure PDFs are already included;
+\texttt{make\_figures.py} regenerates them using NumPy and
+Matplotlib. The two verification scripts require only Python 3's
+standard library. Their JSON results record scope explicitly.
+
+A future Lean development can separate the proof into:
+\begin{enumerate}
+\item definitions of preferred flattening ranks and partial
+transpose, including complement invariance;
+\item an (EP) interface for wire prices, restrictions, and sums;
+\item an (SC) interface preserving integral rank factorizations;
+\item the hub inequality and fixed-format closure;
+\item the correlation-matrix obstruction and fusion identities;
+\item exact-size asymptotic padding;
+\item the independent Schur-normalization cancellation proof.
+\end{enumerate}
+This archive supplies a mathematical formalization plan, not
+uncompiled code represented as a completed formal proof.
+The AxiomMath repository was investigated as an alternative
+direction and is not a dependency of these tensor results.
+
+\clearpage
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{OpenAI}
+OpenAI.
+\emph{Euclidean geometry in the asymptotic spectrum of tensors}.
+Repository manuscript, November 24, 2026.
+Snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}.
+Precise source labels: \texttt{thm:main} in \texttt{build/intro.tex};
+\texttt{thm:crossing} in \texttt{build/curvature.tex};
+\texttt{lem:spectral-closure} in \texttt{build/prices.tex}.
+
+\bibitem{Anthropic}
+Anthropic.
+\emph{A $2^{o(n)}$ time algorithm for 3-SAT}, and associated
+formalization in \texttt{anthropics/formal-math/eth}.
+Snapshot \texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\url{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/eth}.
+See the crossing constructions in the paper's appendices.
+
+\bibitem{Khoruzhii}
+Kirill Khoruzhii.
+\emph{Crossing decomposition for subquadratic noncommutative circuits}.
+Lemmata, 2026.
+\url{https://lemmata.iol.berlin/crossing-decomposition}.
+
+\bibitem{Sra}
+Suvrit Sra.
+\emph{Euclidean Tensor Prices and Sharp Multiquadratic Composition Bounds}.
+Hexagon 2611.01066v1, November 25, 2026.
+\url{https://hexagonmath.org/2611.01066v1}.
+Theorem 1.1, Theorem 3.2, and Section 4.
+
+\bibitem{Peng}
+Xuyang Peng.
+\emph{Restricted partition rank of products of diagonal tensors}.
+Hexagon 2611.01470v1, November 30, 2026.
+\url{https://hexagonmath.org/2611.01470v1}.
+In particular Appendix A, Lemma A.1.
+
+\bibitem{Pokutta}
+Sebastian Pokutta.
+\emph{Exact-energy crossing decompositions and balanced fusion}.
+Lemmata, November 27, 2026.
+\url{https://lemmata.iol.berlin/energy-shell-crossings}.
+
+\bibitem{RossmanZhu}
+Benjamin Rossman and Davidson Zhu.
+\emph{Multi-Quadratic Sum-Of-Squares Lower Bounds Imply
+$\mathsf{VNC}^{1}\ne\mathsf{VNP}$}.
+ITCS 2026, LIPIcs 362, Article 113.
+\url{https://doi.org/10.4230/LIPIcs.ITCS.2026.113}.
+
+\bibitem{FanHoffman}
+Ky Fan and Alan J. Hoffman.
+\emph{Lower bounds for the rank and location of the eigenvalues of a matrix}.
+In O. Taussky (ed.), Contributions to the Solution of Systems of
+Linear Equations and the Determination of Eigenvalues,
+NBS Applied Mathematics Series 39 (1954), 117--130.
+
+\bibitem{Lavi}
+Yair Lavi.
+\emph{Vector Packing and Sharp Bounds for Matrices of Bounded Rank}.
+Hexagon 2611.00449v1, November 2026.
+\url{https://hexagonmath.org/2611.00449v1}.
+See the diagonal-mass discussion preceding Theorem 5.4.
+\end{thebibliography}
+\end{document}
+

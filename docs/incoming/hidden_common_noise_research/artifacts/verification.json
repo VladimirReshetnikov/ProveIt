@@ -1,0 +1,156 @@
+{
+  "biased_counterexample": {
+    "input": [
+      1.0,
+      1.0,
+      1.0,
+      -1.0
+    ],
+    "input_information_nats": 0.5623351446188083,
+    "interpretation": "Counterexample to extending the initial-information formula to biased bits.",
+    "invalid_balanced_style_bound_nats": 0.004445754105253066,
+    "mean": 0.5,
+    "output_information_nats": 0.004817006969330767,
+    "posterior": [
+      0.55,
+      0.55,
+      0.55,
+      0.35
+    ],
+    "reveal_probability": 0.1,
+    "strict_violation": 0.00037125286407770075
+  },
+  "checks": {
+    "all_or_refresh_all_balanced_boolean_information": {
+      "count": 12870,
+      "maximum_absolute_residual": 2.7755575615628914e-17
+    },
+    "all_or_refresh_all_balanced_boolean_posteriors": {
+      "count": 205920,
+      "maximum_absolute_residual": 5.551115123125783e-17
+    },
+    "balanced_soft_fractional_generator_inequality": {
+      "count": 2880,
+      "minimum_slack": -1.1102230246251565e-15
+    },
+    "balanced_soft_fractional_semigroup_contraction": {
+      "count": 11520,
+      "minimum_slack": -1.609823385706477e-15
+    },
+    "balanced_soft_mixture_contraction": {
+      "count": 3840,
+      "minimum_slack": -1.609823385706477e-15
+    },
+    "boolean_n4_all_or_refresh": {
+      "count": 12870,
+      "minimum_slack": 0.0
+    },
+    "boolean_n4_independent": {
+      "count": 12870,
+      "minimum_slack": 0.0
+    },
+    "boolean_n4_two_regimes": {
+      "count": 12870,
+      "minimum_slack": 0.0
+    },
+    "boolean_n4_uniform_reliability": {
+      "count": 12870,
+      "minimum_slack": 0.0
+    },
+    "entropy_gauge_convexity": {
+      "count": 5000,
+      "minimum_slack": 3.7305702160761456e-06
+    },
+    "soft_dictator_fractional_generator_equality": {
+      "count": 54,
+      "maximum_absolute_residual": 2.220446049250313e-16
+    },
+    "soft_dictator_fractional_semigroup_equality": {
+      "count": 288,
+      "maximum_absolute_residual": 3.1051550219984847e-15
+    },
+    "soft_dictator_mixture_equality": {
+      "count": 96,
+      "maximum_absolute_residual": 2.220446049250313e-16
+    }
+  },
+  "environment": {
+    "matplotlib": "3.10.8",
+    "numpy": "2.3.5",
+    "python": "3.12.14",
+    "scipy": "1.17.0",
+    "sympy": "1.14.0"
+  },
+  "exhaustive_balanced_boolean": {
+    "all_or_refresh": {
+      "mean_reliability": 0.5,
+      "minimum_gap_among_nondictators": 0.0,
+      "minimum_gap_divided_by_dictator_distance_among_nondictators": 0.0,
+      "number_attaining_bound_within_tolerance": 12870,
+      "number_of_balanced_functions": 12870
+    },
+    "independent": {
+      "mean_reliability": 0.5,
+      "minimum_gap_among_nondictators": 0.028633238468345826,
+      "minimum_gap_divided_by_dictator_distance_among_nondictators": 0.1145329538733833,
+      "number_attaining_bound_within_tolerance": 8,
+      "number_of_balanced_functions": 12870
+    },
+    "two_regimes": {
+      "mean_reliability": 0.5,
+      "minimum_gap_among_nondictators": 0.0202694343949269,
+      "minimum_gap_divided_by_dictator_distance_among_nondictators": 0.0810777375797076,
+      "number_attaining_bound_within_tolerance": 8,
+      "number_of_balanced_functions": 12870
+    },
+    "uniform_reliability": {
+      "mean_reliability": 0.5,
+      "minimum_gap_among_nondictators": 0.024124027591878525,
+      "minimum_gap_divided_by_dictator_distance_among_nondictators": 0.0964961103675141,
+      "number_attaining_bound_within_tolerance": 8,
+      "number_of_balanced_functions": 12870
+    }
+  },
+  "floating_point_tolerance": 2e-10,
+  "illustration": {
+    "dictator_bound_nats": 0.13081203594113697,
+    "example_rows": 820,
+    "figure": "common_noise_information.pdf",
+    "png": "common_noise_information.png"
+  },
+  "logarithm_base": "natural",
+  "random_seed": 20261130,
+  "scope": "Finite numerical checks; not a formal proof",
+  "soft_input_configuration": {
+    "balanced_soft_inputs": 960,
+    "dimensions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "fractional_powers": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "semigroup_times": [
+      0.08,
+      0.35,
+      0.6931471805599453,
+      1.7
+    ]
+  },
+  "status": "all configured checks passed",
+  "symbolic": {
+    "K_first_entropy_derivative": "-2*r*atanh(r) + 2",
+    "K_second_entropy_derivative": "-2*r/((1 - r**2)*atanh(r)) - 2",
+    "biased_cubic_coefficient": "-2*m**2/(3 - 3*m**2)",
+    "biased_linear_coefficient": "0",
+    "biased_quadratic_coefficient": "1/2",
+    "domains": "0<r<1 for K derivatives; -1<m<1 for biased expansion",
+    "status": "exact symbolic identities checked by SymPy"
+  }
+}

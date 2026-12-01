@@ -1,0 +1,116 @@
+# Independent audit of the incidence stability derivation
+
+Reviewed `/workspace/scratch/b649197b7763/research/discrete/derivation.tex` in full. No mathematical gap was found in the core theorem, proof, deletion interpretation, sharpness, or symbolic cycle/complete-graph examples. This review deliberately does not duplicate the separate finite enumeration check for G_*.
+
+## 1. Nested-intersection flag lemma
+
+The proof is valid over an arbitrary field, including finite fields.
+
+Set J_i=H_1∩...∩H_i. Begin with a basis of C=J_m and extend successively through J_{m-1},...,J_1=H_1. During a stage extending J_{i+1} to J_i, the current accumulated flag space W really satisfies J_{i+1}⊆W⊆J_i, because all earlier stages have ended at J_{i+1}. For the next line L=W'/W, the modular identity
+
+    J_i ∩ (H_{i+1}+W) = (J_i∩H_{i+1})+W = W
+
+proves that L cannot lie in the image of H_{i+1}. It does lie in the image of H_1. The first c steps are full-support because W'⊆C⊆H_j for every j. After reaching W=H_1, that edge image is zero forever, so no later nonzero line can have full support. Existence of the remaining steps follows because the edge images still span the quotient.
+
+Thus the lemma counts **exactly** c full-support steps, not merely at most c. The distinction between a selected full-support line and a potentially nonzero intersection of all current images is handled correctly. Indeed, the lemma gives a sequence avoiding any artificial full-support lines even if a poorly chosen different flag would create them.
+
+## 2. Rank decrements and the balance-free inequality
+
+At a line quotient, dim(H_e) drops by one exactly for e in F_L, dim(K) drops by one, and dim(K_v) drops by one exactly for v in U_L. Therefore
+
+    δR=|F_L|−1,      δΔ=|U_L|−a.
+
+Because every selected line belongs to some edge image, F_L is nonempty. Since V(F_L)⊆U_L and each individual edge has a vertices, δΔ≥0. At full support, absence of isolated vertices gives U_L=V.
+
+For m≥3, μ_* is positive and finite for every finite simple a-uniform hypergraph: there is a proper two-edge support, and distinct a-element edges have union larger than a. For every proper support of size at least two,
+
+    |F_L|−1 ≤ μ_* (|V(F_L)|−a) ≤ μ_* (|U_L|−a).
+
+Singleton support contributes δR=0 and δΔ≥0. Summing along the special flag establishes, **without any balance assumption**,
+
+    D := R−(m−1)c ≤ μ_* [Δ−(|V|−a)c].
+
+The residual on the right is nonnegative, independently of μ_*: it is the sum of δΔ over proper-support steps. Equivalently, it is the incidence defect of the quotient arrangement H_e/C in K/C.
+
+The coefficient μ_* in this balance-free inequality is optimal for m≥3, using the proper-support common-line example already in the derivation. This fact can be advertised separately from the strict-balance stability theorem.
+
+If μ<μ_*, the coefficient of c in the expanded inequality may be negative; this causes no problem because the unexpanded version is nonnegative and transparent. In that regime S=μΔ−R need not be nonnegative. The nonnegativity and slack interpretation of S must appear only after assuming μ≥μ_* (strict inequality is needed for the stated finite stability coefficient).
+
+## 3. Exact deletion cost, including a smaller repaired core
+
+The construction and lower bound are correct. The required repaired family has H'_e=C⊕P_e with K=C⊕⊕_e P_e; hence its total retained dimension is dim K+(m−1)c. Subtracting from the original total dimension gives exactly R−(m−1)c.
+
+The greedy union-of-bases scan in K/C produces a basis partitioned among the edge subspaces. Its lifts and a basis of C are independent and span K, so the claimed original-ambient direct sum follows. There is no hidden assumption about finding simultaneous complements inside the entire original family.
+
+For the broader deletion interpretation, allow a repaired family H'_e⊆H_e with arbitrary shared core C' and private spaces P'_e, whose repaired span K' may be a proper subspace of K. Since the decomposition is direct modulo the core,
+
+    Σ_e dim H'_e = dim K' + (m−1)dim C'
+                 ≤ dim K + (m−1)c.
+
+Here C'⊆∩_e H'_e⊆C. Thus no smaller core and no shrinkage of the final span can improve the deletion cost. The stronger construction attains the bound with C'=C and K'=K.
+
+For complete clarity, the minimization should explicitly say it is over **common-core direct-sum repaired families**, rather than arbitrary subspaces H'_e⊆H_e. As written in the theorem, the preceding displayed structural conditions supply this intended domain, but a one-line definition avoids ambiguity.
+
+## 4. Conversion to strict-balance slack
+
+With q=|V|−a and μ=(m−1)/q, write Δ=qc+Δ_0 and R=(m−1)c+D. Then
+
+    S=μΔ−R=μΔ_0−D.
+
+The balance-free inequality D≤μ_*Δ_0 gives
+
+    (μ−μ_*)D≤μ_*S.
+
+For μ>μ_*, division is legitimate. Moreover S≥(μ−μ_*)Δ_0≥0, directly proving nonnegativity without a separate appeal to the old inequality.
+
+This also gives an explicit supplementary lower bound for the original common-core dimension when S is small:
+
+    Δ_0 ≤ S/(μ−μ_*),
+    c ≥ [Δ−S/(μ−μ_*)]/q.
+
+Since c is an integer, one may take a ceiling of the right-hand side. The deletion cost is integer too, so the repair statement may be sharpened notationally to D≤floor(μ_*S/(μ−μ_*)); this is an immediate corollary, not a distinct novelty claim.
+
+## 5. Sharpness and the near-equality regime
+
+For a proper density maximizer F, assigning a common line to its edges and zero to other edges gives c=0, D=|F|−1, Δ_0=|V(F)|−a, and exact equality in both coefficients. The strict-balance assumption guarantees S>0, so the displayed D/S ratio is defined.
+
+Taking t independent copies scales D, Δ_0 and S by t. Adding a global common core of dimension M adds (m−1)M to R and qM to Δ without changing D or S. Thus relative slack S/(μΔ) tends to zero as M grows while the repair bound remains an equality. This correctly addresses sharpness arbitrarily close to the equality regime. Private summands contribute neither R nor Δ.
+
+## 6. Degenerate case m=2
+
+This case is entirely sound, but the following direct computation makes its strength explicit. Let t=|e_1∩e_2| and a be the common edge size. For two subspaces,
+
+    R=c,
+    Δ=(a−t)c=(|V|−a)c.
+
+Consequently D=0 and S=0 for every arrangement. Every two-space family already has a common-core direct-sum decomposition. The convention μ_*=0 yields the optimal coefficient zero, and μ=1/(|V|−a)>0. There is no maximizer F to choose for sharpness in this case, so the separate m≥3 hypothesis there is necessary and correctly present.
+
+## 7. Symbolic examples
+
+The cycle and complete-graph formulas check algebraically. A proper cycle support with k≥2 edges and r≥1 components has |V(F)|=k+r and density (k−1)/(k+r−2)≤1, attained by a path. For K_n, a support using s≤n−1 vertices has density at most (s+1)/2≤n/2; a full-vertex proper support has at most binom(n,2)−1 edges. The comparison n/2≤(n+1)/2−1/(n−2) holds for n≥4. The n=3 case is correctly separated. For n=4 there are additional proper maximizers (triangles), but the derivation does not claim uniqueness, so no correction is needed.
+
+The G_* formulas are algebraically consistent with μ=32/11 and μ_*=31/11. Their finite density inputs are left to the independent enumeration audit.
+
+## 8. Optional fractional-partition generalization
+
+The proof extends verbatim to a fractional partition of the edge index set. Let I_1,...,I_N⊆E and weights w_j≥0 satisfy
+
+    Σ_{j:e∈I_j} w_j = 1     for every e∈E.
+
+Define K_j=Σ_{e∈I_j}H_e and
+
+    Δ_w=Σ_j w_j dim K_j−dim K,
+    q(F)=Σ_{j:I_j∩F≠∅}w_j.
+
+Assume q(F)>1 whenever |F|≥2, so the relevant densities are finite. Set q_E=q(E)−1 and
+
+    μ=(m−1)/q_E,
+    μ_* = max_{F proper, |F|≥2} (|F|−1)/(q(F)−1),
+
+with μ_*=0 for m=2. The same special flag gives
+
+    D ≤ μ_* [Δ_w−q_E c].
+
+Indeed a selected line with edge support F belongs to every K_j with I_j∩F≠∅. Its Δ_w decrement is at least q(F)−1, and at full support is exactly q_E. For singleton support the decrement is nonnegative because q({e})=1. All deletion claims are unchanged. If μ>μ_*, the exact same slack coefficient μ_*/(μ−μ_*) follows with S=μΔ_w−R, and the proper-support common-line witness proves sharpness.
+
+The original a-uniform case is I_v={e:v∈e}, w_v=1/a, with Δ_w=Δ/a and weighted densities a times their original values. This extension is mathematically immediate from the mechanism, so it should be presented as a general form or corollary, not as separately researched priority.

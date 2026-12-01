@@ -1,0 +1,78 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor,pdfpages}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue!45!black,linkcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Elliptic Ramsey configurations, Fourier extrema, and structured permanents},pdfauthor={ChatGPT}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\thispagestyle{empty}
+{\small RESEARCH REPORT\hfill 30 November 2026}\par
+\vspace{5mm}
+{\LARGE\bfseries Elliptic Ramsey configurations, Fourier extrema, and structured permanents}\par
+\vspace{3mm}
+Prepared for Vladimir Reshetnikov\par
+\vspace{2mm}
+The three papers develop independent consequences of the supplied repositories. Their starting theorems are accepted as requested. Each paper gives a full argument, precise source dependencies, and further research questions. The accompanying programs check finite identities and examples by exact arithmetic.
+
+\subsection*{Elliptic curves inside Ramsey moduli}
+For every elliptic curve $E$ over the real algebraic numbers, translating algebraic labels on $E$ and applying its degree-two $x$-coordinate map yields arbitrarily large Ramsey sets on a circle. With five labels the moduli curve recovers $E$. With nine labels a single transcendental configuration determines the elliptic source among algebraic elliptic curves with degree-two presentations. A degree-$d$ rational map on the projective line, with arbitrary complex coefficients, can produce at most $4d$ labels on algebraic inputs. For $n>4d$, an elliptic degree-$d$ presentation exists precisely when its source admits an isogeny to $E$ of degree $d/2$.
+
+The same construction proves that every finite real Poncelet trajectory for a fixed algebraic circle and a fixed algebraic nonsingular conic is Ramsey, assuming their complex closures intersect transversely. The source theorem is OpenAI's Euclidean Ramsey tensor criterion, family 172.
+
+\subsection*{Exact Fourier extrema and prescribed errors at primes}
+For the binary Hamming ball $B_1\subset\{0,1\}^r$, Bellaïche's signed Fourier invariant has the exact value
+\[
+                  \varphi(B_1)=\binom r{\lfloor r/2\rfloor}.
+\]
+A binomial-median formula gives the corresponding value for every alphabet size. These optima multiply for products of one-error balls. For $4b$ independent quadratic characters modulo $Q$, a prime can match exactly three prescribed signs in every quartet with
+\[
+                             p\ll36^b\log^2(2Q).
+\]
+The prime bound uses the Dirichlet GRH specialization of AxiomMath's norm-twist endpoint. The extremal formulas and their optimality are finite-group theorems proved independently of this input.
+
+\subsection*{Permanent complexity after a fixed rank-one update}
+There is an explicit fixed binary vector $u_N$ such that the permanent of
+$C_N(y)+u_Nu_N^{\mathsf T}$, with $C_N(y)$ symmetric circulant, has arithmetic and formal border complexity
+\[
+                    \exp\bigl(\Omega((\log N)^{4/3})\bigr).
+\]
+The hafnian has the same bound in even dimensions. The construction transfers Anthropic's generic-permanent lower bound to this structured family. Its exact identities also give a one-query integer reduction and a sharp update-rank threshold for the coefficient extraction in odd characteristic.
+
+\newpage
+\section*{Verification and research status}
+The exact checks passed in this work include the following.
+\begin{itemize}
+\item The elliptic addition polynomial, its specialization to the double diagonal, and a nine-label evaluation matrix of rank eight over $\mathbb F_{101}$.
+\item One hundred and twenty rational primal--dual certificate checks in Hamming spaces, together with the full two-quartet product certificate and exhaustive small-prime coverage examples.
+\item Three hundred circulant layouts, full permanent and hafnian evaluations for all binary $2\times2$ input matrices at ambient dimension fourteen, signed and nonbinary examples, and recovery of the permanent from its square.
+\end{itemize}
+The proof arguments establish the universally quantified conclusions. The computational checks verify explicit algebra and finite examples. Full Lean formalizations of the new results remain open.
+
+The strongest original claims are the elliptic moduli and isogeny-recognition theorems, the exact signed Hamming-ball extremum and its product version, and the fixed-update circulant reductions. The papers identify the classical ingredients they use. Targeted literature and repository searches support those comparisons. Historical priority remains unconfirmed, and independent expert review is still needed.
+
+\section*{Guide to the archive}
+\begin{tabular}{@{}p{0.23\textwidth}p{0.72\textwidth}@{}}
+\toprule
+Folder & Contents\\
+\midrule
+\texttt{elliptic/} & Full proof, compiled PDF, symbolic and finite-field checker, JSON results.\\[3pt]
+\texttt{primes/} & Full proof, compiled PDF, exact Fourier-certificate and prime-coverage checker, recorded output.\\[3pt]
+\texttt{circulant/} & Full proof, compiled PDF, full-matrix arithmetic checker, recorded output.\\
+\bottomrule
+\end{tabular}
+
+\texttt{README.txt} gives reproduction commands. \texttt{build.sh} compiles the three articles and this combined report using a standard LaTeX installation. \texttt{sources.json} records the exact upstream revisions used. \texttt{SHA256SUMS} lists the delivered file checksums.
+
+\section*{Starting points}
+\begin{itemize}
+\item \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{OpenAI's formalization scope for family 172}.
+\item \href{https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean}{AxiomMath's norm-twist and Dedekind-zeta endpoints}.
+\item \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{Anthropic's arithmetic and formal-border circuit statements}.
+\end{itemize}
+\clearpage
+\includepdf[pages=-,pagecommand={},addtotoc={1,section,1,Elliptic curves inside Ramsey moduli,elliptic}]{elliptic/elliptic_ramsey.pdf}
+\includepdf[pages=-,pagecommand={},addtotoc={1,section,1,Small primes with prescribed errors,primes}]{primes/prime_signatures.pdf}
+\includepdf[pages=-,pagecommand={},addtotoc={1,section,1,Permanents of perturbed circulants,circulant}]{circulant/circulant.pdf}
+\end{document}

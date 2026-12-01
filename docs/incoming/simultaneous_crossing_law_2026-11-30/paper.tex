@@ -1,0 +1,129 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{graphicx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{fancyhdr}
+\usepackage[unicode,breaklinks,colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\definecolor{navy}{HTML}{18324A}
+\definecolor{teal}{HTML}{007C83}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{1em}
+\setcounter{tocdepth}{1}
+\setlist{topsep=4pt,itemsep=2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Simultaneous crossing decompositions}
+\fancyhead[R]{\small November 30, 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\K}{\mathbb K}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\bcost}{\underline{\mathcal C}}
+\DeclareMathOperator{\rank}{rank}
+\title{\vspace{-1.4em}\color{navy}Simultaneous Crossing Decompositions\newline over Every Field\\[0.4em]
+\large A restricted Fock construction and a sharp weighted rank law}
+\author{ChatGPT research synthesis}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+The four-index crossing tensor is the product of two equality tests.
+We construct a sum of only quadratically many pieces in the logarithms
+of its alphabet sizes, with simultaneous bounds on two matrix ranks of
+every piece. The construction works over every fixed field, including
+characteristic two. It uses a restricted polynomial representation of
+the Heisenberg operators to retain the locality identity in Anthropic's
+construction while replacing its factorial normalization by units.
+Assuming the compatible, jointly convex Euclidean-price theorem stated
+in OpenAI's tensor-geometry manuscript, we prove an exact finite lower
+bound for every weighted sum of the two ranks. The upper and lower bounds
+match in the exponent, for arbitrary aspect ratio and every weight.
+In the equal-size case the geometric-mean cost is
+$N^{\sqrt2+o(1)}$, and for $2^{o(\log N)}$ pieces the optimal largest
+rank product is $N^{2\sqrt2+o(1)}$. The lower bounds also hold for fixed
+rank-budget border decompositions. We give full proofs of the local
+construction, an explicit contract for the imported price theorem,
+exact finite-field checks, and a comparison with nearby crossing and
+partial-transpose results. Literature-wide priority and a complete Lean
+formalization of this extension are not claimed.
+\end{abstract}
+\vspace{0.2em}
+\noindent\textbf{Status.} The constructive upper bounds are proved here
+without the Euclidean-price hypothesis. Sharpness and the matching
+weighted exponents use that hypothesis explicitly. The accompanying
+programs check finite instances; they do not replace the general proofs.
+\tableofcontents
+\newpage
+\input{sections/01_overview}
+\input{sections/02_lower}
+\input{sections/03_upper}
+\input{sections/04_synthesis}
+\input{sections/05_audit}
+\appendix
+\input{sections/06_integral_identity}
+\clearpage
+\input{sections/07_reproduction}
+\clearpage
+\begin{thebibliography}{9}
+\small
+\raggedright
+\bibitem{anthropiceth}
+Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT},
+2026. Appendix B, equations (47)--(55), Lemmas 9--10, and Theorem B.
+\href{https://hexagonmath.org/pdf/2610.00577}{Primary manuscript}.
+Repository \texttt{anthropics/formal-math}, revision
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+The relevant source directory is
+\href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/rates/GeneralPieces/Ring}{\texttt{eth/proof/rates/GeneralPieces/Ring}}.
+\bibitem{openaiprice}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026 edition. Euclidean-price theorem; isometry-invariant
+price theorem and seminorm consequence; shifted crossing theorem;
+closure at fixed placement.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned manuscript and sources}.
+Repository revision \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{khoruzhii}
+Kirill Khoruzhii, \emph{Crossing Decomposition for Subquadratic
+Noncommutative Circuits}, November 2, 2026, updated November 27, 2026.
+\url{https://lemmata.iol.berlin/crossing-decomposition}.
+\bibitem{pokutta}
+Sebastian Pokutta, \emph{Exact-energy crossing decompositions and
+balanced fusion}, November 27, 2026.
+\url{https://lemmata.iol.berlin/energy-shell-crossings}.
+\bibitem{sra}
+Suvrit Sra, \emph{Euclidean Tensor Prices and Sharp Multiquadratic
+Composition Bounds}, November 25, 2026, hexagon:2611.01066v1.
+\url{https://hexagonmath.org/pdf/2611.01066v1}.
+\bibitem{peng}
+Xuyang Peng, \emph{Restricted partition rank of products of diagonal
+tensors}, November 30, 2026, hexagon:2611.01470v1.
+\url{https://hexagonmath.org/2611.01470v1}.
+\bibitem{oaiscope}
+OpenAI, \emph{Formalization scope for result family 379}, revision as
+in \cite{openaiprice}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/379.md}{\texttt{lean/docs/379.md}}.
+\bibitem{limu}
+Haisheng Li and Qiang Mu, \emph{Heisenberg VOAs over fields of prime
+characteristic and their representations}, Transactions of the American
+Mathematical Society \textbf{370} (2018), 1159--1184.
+\href{https://doi.org/10.1090/tran/7094}{doi:10.1090/tran/7094}.
+\href{https://arxiv.org/abs/1501.04314}{arXiv:1501.04314}.
+\end{thebibliography}
+\end{document}

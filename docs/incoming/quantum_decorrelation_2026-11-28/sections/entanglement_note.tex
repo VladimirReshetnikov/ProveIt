@@ -1,0 +1,96 @@
+\section{Persistent genuine entanglement under independent donor selection}
+
+
+Small total correlation does not imply exact separability.  The next
+result makes that distinction quantitative for the donor operation.
+A state is \emph{biseparable} if it is a convex combination of states
+that are product across some nontrivial bipartition, which may vary
+between terms.  A state that is not biseparable is genuinely
+$n$-partite entangled (for $n=2$, simply entangled).
+
+\begin{proposition}[No uniform finite entanglement-erasure time]
+\label{prop:ghz-persistence}
+For $n$ qubits, set
+\[
+ q_n(w)=\sum_j w_j^n,
+ \qquad b_n(w)=\kappa_n(w)-q_n(w).
+\]
+The state
+\[
+ |\psi_\varepsilon\rangle
+   =\sqrt{1-\varepsilon}\,|0^n\rangle
+      +\sqrt{\varepsilon}\,|1^n\rangle
+\]
+retains genuine $n$-partite entanglement after $\mathcal R_w$ whenever
+\begin{equation}
+ 0<\varepsilon<
+ \frac{4q_n(w)^2}{b_n(w)^2+4q_n(w)^2}.
+ \label{eq:ghz-survival}
+\end{equation}
+In particular, for every fixed finite number of binary uniform
+recombination rounds, some $n$-qubit input remains genuinely entangled
+after those rounds.
+\end{proposition}
+
+\begin{proof}
+Write $\tau=\mathcal R_w(|\psi_\varepsilon\rangle
+\langle\psi_\varepsilon|)$ and let $K=K_n$.  Every proper nonempty
+marginal of the input is the diagonal mixture of its all-zero and
+all-one strings.  Thus off-diagonal coherence survives precisely when
+all sites choose the same donor, an event of probability $q_n(w)$:
+\begin{equation}
+ \langle0^n|\tau|1^n\rangle
+   =q_n(w)\sqrt{\varepsilon(1-\varepsilon)}.
+ \label{eq:surviving-coherence}
+\end{equation}
+The total diagonal mass on strings other than $0^n,1^n$ is exactly
+\[
+ r_\varepsilon
+  =\mathbb E\bigl[1-(1-\varepsilon)^K-\varepsilon^K\bigr].
+\]
+The summand is zero for $K=1$, and is at most $K\varepsilon$ for
+$K\geq2$.  Therefore
+\begin{equation}
+ r_\varepsilon\leq
+ \mathbb E[K\mathbf1_{\{K\geq2\}}]\varepsilon
+ =b_n(w)\varepsilon.
+ \label{eq:other-diagonal-mass}
+\end{equation}
+
+For completeness, use the standard GHZ fidelity witness, rather than
+identifying nonseparability across each fixed cut with genuine
+multipartite entanglement.  Put
+$|G_n\rangle=(|0^n\rangle+|1^n\rangle)/\sqrt2$.
+Across every nontrivial bipartition its two Schmidt coefficients equal
+$1/\sqrt2$.  Hence its squared overlap with a unit product vector
+across that cut is at most $1/2$.  Convexity proves
+$\langle G_n|\sigma|G_n\rangle\leq1/2$ for every biseparable $\sigma$.
+This is the familiar GHZ witness; related sharper matrix-element
+criteria appear in~\cite{GHZWitness}.
+
+For the output above,
+\[
+ \langle G_n|\tau|G_n\rangle
+ =\frac{1-r_\varepsilon}{2}
+   +q_n(w)\sqrt{\varepsilon(1-\varepsilon)}.
+\]
+Equations~\eqref{eq:surviving-coherence}--\eqref{eq:other-diagonal-mass}
+make this strictly larger than $1/2$ if
+$q_n(w)\sqrt{\varepsilon(1-\varepsilon)}
+ > b_n(w)\varepsilon/2$.
+Squaring positive sides gives exactly \eqref{eq:ghz-survival}.
+
+After $t$ uniform binary rounds, \eqref{eq:donor-semigroup} gives
+$M=2^t$ equal ancestral weights and $q_n(w)=M^{1-n}>0$.
+The upper endpoint in \eqref{eq:ghz-survival} is therefore positive
+for each finite $t$.
+\end{proof}
+
+The quantifiers matter: the input may depend on the number of rounds,
+and its surviving entanglement may be arbitrarily weak.  This proposition
+concerns independent donor choices, which retain a positive probability
+of sending all sites from one copy.  In contrast, routing according to
+a partition with at least two blocks always outputs a biseparable state;
+mixing such routings preserves biseparability.  Thus the optimal
+coordinated channels can remove genuine multipartite entanglement while
+the exact total-correlation obstruction remains positive.

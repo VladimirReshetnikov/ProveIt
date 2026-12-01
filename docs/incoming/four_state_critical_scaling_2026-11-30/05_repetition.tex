@@ -1,0 +1,235 @@
+\section{A general theorem for repeated weak experiments}
+\label{sec:repeated}
+
+An observation of the leaves of one tree can carry vanishing information
+about its root, while sufficiently many independent repetitions recover
+the root reliably. Here a repetition means a fresh broadcast with the same
+root spin, the same tree and channel parameters, and independent edge
+randomness. It does not mean adding leaves to the original realization.
+
+We first state a statistical lemma separately from its tree application.
+All logarithms in this section are natural.
+
+\begin{theorem}[Repeated weak symmetric experiments]
+\label{thm:repeated-weak}
+For each $n$, let $Q_{n,1},\ldots,Q_{n,4}$ be the conditional observation
+laws of an experiment with a uniform four-valued input. Suppose the
+experiment is invariant under relabeling the four input states. Write
+\[
+ Q_n=\frac14\sum_{a=1}^4Q_{n,a},\qquad
+ p_{n,i}=\frac14\frac{dQ_{n,i}}{dQ_n},\qquad
+ S_{n,i}=4p_{n,i}-1,
+ \qquad m_n=\frac14\mathbb E_{Q_n}|S_n|^2.
+\]
+Precisely, the symmetry hypothesis means that the law of the posterior
+vector \(p_n\) under \(Q_n\) is invariant under every permutation of
+its four coordinates.
+Assume $m_n>0$, $m_n\to0$, and, for fixed constants $c>0$ and $C<\infty$,
+\begin{equation}\label{eq:weak-assumptions}
+ 4p_{n,i}\ge c\quad Q_n\text{-almost surely for all }i,
+ \qquad \mathbb E_{Q_n}|S_n|^4\le C m_n^2.
+\end{equation}
+Let $B_n(k)$ be the optimal probability of recovering the input from $k$
+observations which are independent conditional on that same input.
+Define
+\begin{equation}\label{eq:recovery-curve}
+ \mathcal A(t)=\int_{-\infty}^{\infty}
+       \phi(z)\Phi\!\left(z+\sqrt{4t/3}\right)^3\,dz,
+ \qquad t\ge0,
+\end{equation}
+where $\phi$ and $\Phi$ are the standard normal density and distribution
+function. For any sequence of positive integers $k_n$:
+\begin{enumerate}
+\item If $k_nm_n\to t\in[0,\infty)$, then
+      $B_n(k_n)\to\mathcal A(t)$.
+\item If $k_nm_n\to\infty$, then $B_n(k_n)\to1$ and, more precisely,
+\begin{equation}\label{eq:error-exponent}
+ \frac{-\log\bigl(1-B_n(k_n)\bigr)}{k_nm_n}\longrightarrow\frac13.
+\end{equation}
+\end{enumerate}
+For $t>0$, the limiting posterior experiment, conditional on input $a$,
+has scores equivalent up to a common additive constant to
+\[
+ \sqrt{4t/3}\,(Z_1,Z_2,Z_3,Z_4)+\frac{4t}{3}e_a,
+ \qquad Z_1,\ldots,Z_4\ \text{independent }N(0,1).
+\]
+The limiting posterior is the softmax of these scores.
+\end{theorem}
+
+\begin{proof}
+We omit $n$ temporarily and write $\mathbb E$ for expectation under $Q$.
+Symmetry and $\sum_iS_i=0$ imply
+\begin{equation}\label{eq:weak-covariance}
+ \mathbb E S_i=0,\qquad
+ \mathbb E S_iS_j=\frac m3(4\mathbf1_{\{i=j\}}-1).
+\end{equation}
+Indeed, all diagonal second moments are equal and their sum is $4m$;
+the off-diagonal moment is determined by multiplying $\sum_jS_j=0$
+by $S_i$ and taking expectations. Holder's inequality gives
+\begin{equation}\label{eq:weak-third-bound}
+ \mathbb E|S|^3\le
+ (\mathbb E|S|^2)^{1/2}(\mathbb E|S|^4)^{1/2}
+ =O(m^{3/2}).
+\end{equation}
+All constants below are independent of $n$.
+
+Set $\ell_i=\log(1+S_i)$. Because $c\le1+S_i\le4$,
+Taylor's theorem on the fixed interval $[c,4]$ gives
+\[
+ \ell_i=S_i-\frac12S_i^2+O(|S_i|^3),\qquad
+ |\ell_i|\le C_c|S_i|.
+\]
+Under input $a$, the observation law has density $1+S_a$ relative to
+$Q$. Consequently, using \eqref{eq:weak-covariance}--\eqref{eq:weak-third-bound},
+\begin{align}
+ \mathbb E_a\ell_i
+  &=\mathbb E[(1+S_a)\ell_i]
+    =\frac{4m}{3}\mathbf1_{\{i=a\}}-\frac{5m}{6}
+       +O(m^{3/2}),\label{eq:score-mean}\\
+ \operatorname{Cov}_a(\ell_i,\ell_j)
+  &=\frac m3(4\mathbf1_{\{i=j\}}-1)+O(m^{3/2}),
+       \label{eq:score-cov}\\
+ \mathbb E_a|\ell-\mathbb E_a\ell|^4&=O(m^2).
+       \label{eq:score-fourth}
+\end{align}
+The last estimate uses $1+S_a\le4$, the global Lipschitz bound for
+$\log(1+S_i)$, and \eqref{eq:weak-assumptions}.
+
+For $k$ conditional-independent observations, put
+$L_i=\sum_{r=1}^k\ell_i^{(r)}$. Their joint posterior is exactly
+\begin{equation}\label{eq:repeated-posterior}
+ \Pi_i=\frac{e^{L_i}}{\sum_{j=1}^4e^{L_j}},
+\end{equation}
+because $dQ_i/dQ=4p_i=1+S_i$ and the prior is uniform.
+
+Suppose first that $k_nm_n\to t\in(0,\infty)$. Necessarily
+$k_n\to\infty$. For every fixed $v\in\mathbb R^4$,
+\eqref{eq:score-fourth} implies the Lindeberg condition for the
+triangular array $v\cdot(\ell^{(r)}-\mathbb E_a\ell)$: for every
+$\varepsilon>0$, the sum of the truncated second moments is at most
+$O(k_nm_n^2)/\varepsilon^2=o(1)$. The Lindeberg--Feller theorem and
+Cramer--Wold therefore give, conditional on input $a$,
+\begin{equation}\label{eq:score-limit}
+ L\ \Longrightarrow\
+ \mathcal N\!\left(\frac{4t}{3}e_a-\frac{5t}{6}\mathbf1,
+                   \frac t3(4I-J)\right),
+\end{equation}
+where $J=\mathbf1\mathbf1^{\mathsf T}$. The limiting covariance is
+singular only in the common-score direction, which does not affect
+\eqref{eq:repeated-posterior} or the maximizing index.
+Writing $P=I-J/4$, its relevant part is the law of
+$P(\sqrt{4t/3}\,Z+(4t/3)e_a)$, with $Z\sim N(0,I)$.
+All coordinate differences have continuous nondegenerate Gaussian
+laws, so the set of ties has limiting probability zero. The optimal
+success probability thus converges to
+\[
+ \mathbb P\{Z_a+\sqrt{4t/3}\ge\max_{i\ne a}Z_i\}
+ =\mathcal A(t).
+\]
+The posterior convergence follows from continuity of softmax.
+
+For $k_nm_n\to0$, no assertion about a discontinuous maximizing
+index at the zero vector is needed. Instead,
+\[
+ D(Q_a\Vert Q)
+  =\mathbb E[(1+S_a)\log(1+S_a)]
+  =\frac12m+O(m^{3/2})=O(m).
+\]
+Relative entropy tensorizes against the reference law $Q^{\otimes k}$,
+and Pinsker's inequality implies
+$\|Q_a^{\otimes k}-Q^{\otimes k}\|_{\rm TV}=O(\sqrt{km})$.
+An experiment whose four conditional laws are all this close to the
+same law has optimal success $1/4+O(\sqrt{km})$.
+Since $\mathcal A(0)=1/4$, this proves the remaining finite-$t$ case.
+
+For the sharper large-$km$ statement, fix two distinct labels $a,b$.
+Their one-observation Hellinger affinity is
+\[
+ h=\int\sqrt{dQ_a\,dQ_b}
+   =\mathbb E\sqrt{(1+S_a)(1+S_b)}.
+\]
+Taylor expansion on the fixed compact square $[c,4]^2$ gives
+\begin{equation}\label{eq:affinity-expansion}
+ h=1-\frac18\mathbb E(S_a-S_b)^2+O(m^{3/2})
+  =1-\frac m3+O(m^{3/2}).
+\end{equation}
+In particular, $h>0$ for large $n$.
+Define the probability law $R$ by
+\[
+ \frac{dR}{dQ}=h^{-1}\sqrt{(1+S_a)(1+S_b)},
+ \qquad D=\log\frac{1+S_a}{1+S_b}.
+\]
+Relabeling $a$ and $b$ preserves $R$ and changes $D$ to $-D$;
+hence $\mathbb E_RD=0$. The lower bound in
+\eqref{eq:weak-assumptions} and the Lipschitz bound for logarithms give
+$\mathbb E_RD^2=O(m)$. For $k$ repetitions the pairwise overlap
+has the exact expression
+\begin{equation}\label{eq:overlap-tilt}
+ \int\min(dQ_a^{\otimes k},dQ_b^{\otimes k})
+   =h^k\mathbb E_{R^{\otimes k}}
+       \exp\!\left(-\frac12\left|\sum_{r=1}^kD_r\right|\right).
+\end{equation}
+If $km\to\infty$, Chebyshev's inequality implies that, for any fixed
+$\varepsilon>0$,
+\[
+ \mathbb P_{R^{\otimes k}}
+   \left\{\left|\sum_{r=1}^kD_r\right|\le\varepsilon km\right\}
+ \ge1-O((\varepsilon^2km)^{-1})\longrightarrow1.
+\]
+Together with \eqref{eq:affinity-expansion}--\eqref{eq:overlap-tilt},
+this yields
+\[
+ \frac{-\log\int\min(dQ_a^{\otimes k},dQ_b^{\otimes k})}{km}
+ \longrightarrow\frac13:
+\]
+the upper bound on the expectation in \eqref{eq:overlap-tilt} is one,
+and the displayed event supplies the matching exponential lower bound,
+after letting $\varepsilon\downarrow0$.
+
+To pass from two labels to four, use a common dominating measure
+and let $f_i$ denote the density of $Q_i^{\otimes k}$. The four-label
+Bayes error $E_4=1-B_n(k)$ satisfies
+\[
+ E_4=\frac14\int\left(\sum_i f_i-\max_i f_i\right)
+ \ge\frac14\int\min(f_a,f_b).
+\]
+Conversely, a union bound and Markov's inequality give
+\[
+ Q_a^{\otimes k}\{L_b\ge L_a\}
+ \le\mathbb E_a\exp\bigl((L_b-L_a)/2\bigr)=h^k,
+ \qquad E_4\le3h^k.
+\]
+Symmetry makes $h$ the same for every pair. These two bounds prove
+\eqref{eq:error-exponent} and complete the proof.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:repetition-main}]
+For the tree experiments, \cref{eq:root-lower} supplies the positive lower
+likelihood bound and \cref{lem:high-moments} supplies the fourth-moment
+estimate. The identity \(m_N=\E|S_N|^2/4\) follows from
+\cref{eq:coordinates}. Apply \cref{thm:repeated-weak} and
+\(\sqrt N\,m_N\to\rho=\rhoamp(\alpha,b)\) to obtain
+\cref{eq:repetition-main,eq:large-main}.
+
+The function \(\Acurve\) is continuous, strictly increasing on
+\([0,\infty)\), and has range \([1/4,1)\): its integrand increases
+strictly with the positive shift, and dominated convergence gives
+the endpoint limits. Bayes success cannot decrease when observations
+are added. Sandwiching \(K_N(s)/\sqrt N\) between constants on either
+side of \(\Acurve^{-1}(s)/\rho\) proves \cref{eq:fixed-success}.
+
+For target errors \(\varepsilon_N\downarrow0\), fix
+\(\delta\in(0,1)\) and put
+\[
+ k_N^\pm=\left\lceil
+   \frac3{\rho}(1\pm\delta)\sqrt N\log(1/\varepsilon_N)
+   \right\rceil .
+\]
+Both satisfy \(k_N^\pm/\sqrt N\to\infty\).
+\Cref{eq:large-main} shows that minus their log-errors,
+divided by \(\log(1/\varepsilon_N)\), tend to \(1+\delta\) for
+\(k_N^+\) and \(1-\delta\) for \(k_N^-\). The minimum required count is therefore
+between them for large \(N\). Let \(\delta\downarrow0\) to obtain
+\cref{eq:vanishing-error}.
+\end{proof}
+

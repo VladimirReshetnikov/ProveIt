@@ -1,0 +1,202 @@
+\section{The result and why the scale is unusual}
+\label{sec:main}
+
+One hidden symbol is copied through a branching network, with independent
+noise on every edge. An observer sees all symbols at a distant generation.
+At the four-state critical threshold, even the optimal observer's
+advantage tends to zero although the number of observed leaves is
+exponential in the depth. We determine the \(N^{-1/4}\) rate, its constant
+and limiting distribution, and quantify how independent repetitions
+repair this information loss.
+
+\subsection{Model and normalization}
+
+Fix an integer \(d\ge2\). A depth-\(N\) regular \(d\)-ary tree has \(d\)
+children at every nonterminal vertex. Its root spin is uniform on
+\(\{1,2,3,4\}\). Each edge uses the symmetric channel
+\begin{equation}
+ \bp_\lambda(j\mid i)
+ =\lambda\one_{\{i=j\}}+\frac{1-\lambda}{4},
+ \qquad 0\le\lambda\le1.
+ \label{eq:channel}
+\end{equation}
+Edge randomizations are independent conditional on the parent spins.
+Every terminal spin is then independently passed through another channel
+\(\bp_{\eta_N}\). The observer sees these noisy terminal symbols;
+\(\eta_N=1\) means every leaf is observed exactly.
+
+Write
+\[
+ p_N=(\Prob(\sigma_\varnothing=i\mid\text{observations}))_{i=1}^4,
+ \qquad \unif=(1/4,1/4,1/4,1/4),\qquad
+ m_N=4\E|p_N-\unif|^2 .
+\]
+Expectations are under the marginal observation law, including the uniform
+root prior. All norms are Euclidean. Define expected posterior total
+variation, optimal one-broadcast success, and mutual information in nats:
+\begin{align}
+ V_N&=\frac12\E\sum_i|p_{N,i}-1/4|,\label{eq:VN}\\
+ B_N(1)&=\E\max_i p_{N,i},\label{eq:BN}\\
+ I_N&=\E\sum_i p_{N,i}\log(4p_{N,i}).\label{eq:IN}
+\end{align}
+The quantities \(V_N\) and \(B_N(1)-1/4\) have different constants.
+Put
+\begin{equation}
+ \kappa_d=\frac{(d-1)(7d+36\sqrt d+7)}{27d^2}>0,\qquad
+ \psi(\alpha)=
+ \begin{cases}(1-e^{-2\alpha})/(2\alpha),&\alpha\ne0,\\1,&\alpha=0.\end{cases}
+ \label{eq:kappa}
+\end{equation}
+For \(b\in(0,\infty]\), with \(\infty^{-2}=0\), let
+\begin{equation}
+ \rhoamp(\alpha,b)
+ =\left[e^{-2\alpha}b^{-2}+2\kappa_d\psi(\alpha)\right]^{-1/2}.
+ \label{eq:rho}
+\end{equation}
+This is positive for every real \(\alpha\), including below threshold.
+
+\begin{theorem}[Two-parameter finite-depth Gaussian law]
+\label{thm:main}
+Accept the input in \cref{prop:input}. Fix \(d\ge2\), \(\alpha\in\R\),
+and, for sufficiently large \(N\), use
+\[
+ d\lambda_N^2=1+\frac{\alpha}{N},\qquad
+ 3\sqrt N\,\eta_N^2\longrightarrow b\in(0,\infty].
+\]
+Then
+\begin{equation}
+ \sqrt N\,m_N\longrightarrow\rhoamp(\alpha,b).
+ \label{eq:main-m}
+\end{equation}
+For independent standard normal \(Z_1,\ldots,Z_4\), with
+\(\bar Z=(Z_1+\cdots+Z_4)/4\),
+\begin{equation}
+ N^{1/4}(p_N-\unif)
+ \ \Longrightarrow\
+ \sqrt{\frac{\rhoamp(\alpha,b)}{12}}\,
+ (Z_1-\bar Z,\ldots,Z_4-\bar Z).
+ \label{eq:main-Gaussian}
+\end{equation}
+This distributional limit also holds conditional on any fixed root spin.
+Moreover,
+\begin{align}
+ N^{1/4}V_N&\longrightarrow
+       \sqrt{\frac{\rhoamp(\alpha,b)}{2\pi}},\label{eq:main-TV}\\
+ N^{1/4}\bigl(B_N(1)-1/4\bigr)&\longrightarrow
+       \frac{\mu_4}{\sqrt{12}}\sqrt{\rhoamp(\alpha,b)},\label{eq:main-MAP}\\
+ \sqrt N\,I_N&\longrightarrow \frac12\rhoamp(\alpha,b),\label{eq:main-KL}
+\end{align}
+where
+\begin{equation}
+ \mu_4=\E\max_i Z_i
+ =\frac{3}{2\sqrt\pi}+\frac{3}{\pi^{3/2}}\arcsin(1/3)
+ \simeq1.029375373 .
+ \label{eq:mu4}
+\end{equation}
+\end{theorem}
+
+At exact criticality with fully observed leaves, \(b=\infty\), so
+\[
+ m_N\sim(2\kappa_dN)^{-1/2},\qquad
+ B_N(1)-\frac14\sim
+ \frac{\mu_4}{\sqrt{12}(2\kappa_d)^{1/4}}\,N^{-1/4}.
+\]
+Finite \(b\) identifies a second critical scale: terminal-channel strength
+of order \(N^{-1/4}\) changes the answer by a finite explicit factor.
+If \(3\sqrt N\eta_N^2\to0\), instead \(\sqrt N\,m_N\to0\); no
+nondegenerate limit on the above scale is asserted in that regime.
+
+\begin{figure}[t]
+ \centering\includegraphics[width=0.9\linewidth]{figures/scaling_amplitude.pdf}
+ \caption{The amplitude \(\rho_2(\alpha,b)\) across the critical window.
+ Curves evaluate the theorem's formula; they are not simulation data.}
+ \label{fig:amplitude}
+\end{figure}
+
+\subsection{The exact cost of independent repetition}
+
+A repeated broadcast uses the \emph{same} unknown root spin but fresh,
+conditionally independent edge and terminal-channel randomness. Each
+repetition supplies the entire terminal observation of a new depth-\(N\)
+tree. It is not another leaf from the original tree and does not redraw
+the hidden root.
+
+Let \(B_N(k)\) be optimal success from \(k\) repetitions. For standard
+normal density \(\phi\) and distribution function \(\Phi\), define
+\begin{equation}
+ \Acurve(t)=\int_{\R}\phi(z)
+             \Phi\!\left(z+\sqrt{4t/3}\right)^3\,dz,\qquad t\ge0.
+ \label{eq:Acurve}
+\end{equation}
+This continuous strictly increasing function starts at \(1/4\) and tends
+to one.
+
+\begin{theorem}[Sharp repetition complexity]
+\label{thm:repetition-main}
+Under \cref{thm:main}, write \(\rho=\rhoamp(\alpha,b)\).
+If \(k_N/\sqrt N\to a\in[0,\infty)\), then
+\begin{equation}
+ B_N(k_N)\longrightarrow\Acurve(a\rho).
+ \label{eq:repetition-main}
+\end{equation}
+If \(k_N/\sqrt N\to\infty\), then
+\begin{equation}
+ \frac{-\log(1-B_N(k_N))}{k_N/\sqrt N}
+ \longrightarrow\frac{\rho}{3}.
+ \label{eq:large-main}
+\end{equation}
+For fixed target success \(s\in(1/4,1)\), the minimum number \(K_N(s)\)
+satisfies
+\begin{equation}
+ \frac{K_N(s)}{\sqrt N}\longrightarrow
+       \frac{\Acurve^{-1}(s)}{\rho}.
+ \label{eq:fixed-success}
+\end{equation}
+For any target errors \(\varepsilon_N\downarrow0\), the minimum number
+giving error at most \(\varepsilon_N\) satisfies
+\begin{equation}
+ K_N^{\rm err}(\varepsilon_N)
+ =\left(\frac3{\rho}+o(1)\right)
+     \sqrt N\log\frac1{\varepsilon_N}.
+ \label{eq:vanishing-error}
+\end{equation}
+\end{theorem}
+
+\begin{figure}[t]
+ \centering\includegraphics[width=0.9\linewidth]{figures/repetition_curve.pdf}
+ \caption{Limiting optimal success for \(d=2\), fully observed leaves.
+ The horizontal axis counts complete independent broadcasts divided by
+ \(\sqrt N\); each broadcast contains \(2^N\) leaves. These are theorem
+ curves, not simulations.}
+ \label{fig:repetition}
+\end{figure}
+
+\subsection{Dependency and originality}
+
+All three requested repositories were inspected. The proof uses a specific
+theorem from \texttt{openai/math}, at commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. Neither the Anthropic
+repository nor the AxiomMath ERH theorem is a mathematical premise.
+No thermal-equilibrium or noncomputability construction enters.
+
+The accepted input is Proposition 3.2, \emph{Closure and moment saving},
+in \emph{The Reconstruction Threshold for the Ferromagnetic Four-State
+Potts Model} \cite{OpenAIPotts}. We assume it as requested and do not
+repeat its polynomial-certificate proof. The extension is proved below.
+
+The cubic coefficient is not claimed as new:
+Mossel--Sly--Sohn's detailed expansion already contains it
+\cite[Proposition 4.12, equation (106)]{MSS}. Their variable is \(x=m/4\);
+changing to \(m\) divides the cubic coefficient by \(16\).
+We independently recover it. Their stated local theorem is subcritical;
+our uniform neighborhood estimates justify \(\alpha>0\) as well.
+
+Capacity criteria \cite{OpenAICapacity,Kang} already give the critical
+order \(N^{-1/2}\) for information. Binary broadcasting has earlier
+Gaussian critical analyses \cite{JKLM,YuPolyanskiy}. The candidate
+contribution here is the explicit \emph{four-state}, all-degree,
+two-sided finite-depth crossover, including terminal noise, the full
+posterior limit, and sharp repetition costs. A targeted search found
+no matching statement, but does not establish priority. The novelty
+audit records the closest work. This is a research manuscript, not an
+independently certified major breakthrough or a machine-checked new proof.

@@ -1,0 +1,209 @@
+\section{The computable regular spectrum and the halting series}\label{sec:thermal}
+
+Let $q=e^{-\beta}\in(0,1)$. Define
+\begin{align}
+ A_S(q)&=\sum_{e\in S}q^{e+1},\label{eq:AS}\\
+ C(q)&=\sum_{\mathbf n:D(\mathbf n)>0}q^{h(\mathbf n)}.\label{eq:C}
+\end{align}
+The spectral partition in Lemma~\ref{lem:zeros} gives the exact identity
+\begin{equation}\label{eq:decomposition}
+ \boxed{\quad Z_H(\beta)=1+A_S(q)+C(q).\quad}
+\end{equation}
+The first term is the vacuum, the second comes from accepted computations,
+and the third is the regular spectrum.
+
+\begin{lemma}[Uniform heat-trace and regular-tail bounds]\label{lem:tail}
+For every $q\in(0,1)$,
+\begin{equation}\label{eq:tracebound}
+ A_S(q)\le\frac q{1-q},\qquad C(q)\le\frac q{(1-q)^R}.
+\end{equation}
+For $q<\eta<1$ and any integer $L\ge0$,
+\begin{equation}\label{eq:tail}
+ \sum_{\substack{D(\mathbf n)>0\\T(\mathbf n)>L}}q^{h(\mathbf n)}
+ \le \frac{q}{(1-\eta)^R}\left(\frac q\eta\right)^{L+1}.
+\end{equation}
+In particular $C(q)$ is computable at every computable $q\in(0,1)$.
+\end{lemma}
+\begin{proof}
+The exceptional series is bounded by the full geometric series.
+For regular states, $q^{h(\mathbf n)}\le q^{1+T(\mathbf n)}$. Hence
+\[
+ C(q)\le q\sum_{\mathbf n\in\N^R}q^{T(\mathbf n)}
+      =q(1-q)^{-R}.
+\]
+On $T>L$,
+\[
+ q^T=\left(\frac q\eta\right)^T\eta^T
+ \le\left(\frac q\eta\right)^{L+1}\eta^T.
+\]
+Summing proves~\eqref{eq:tail}. If $q$ is computable, a rational
+$\eta\in(q,1)$ can be found effectively. The displayed tail has an
+effective geometric rate. On the finite ball $T\le L$, membership in
+$D>0$ and the integer value of $h$ are decidable, and each weight is
+computable. This supplies arbitrary-precision approximations to $C$.
+\end{proof}
+
+\begin{remark}[A bounded trace is not an effective occupation cutoff]
+The full trace satisfies~\eqref{eq:heat-main}; the effective
+tail estimate~\eqref{eq:tail} applies only to regular states.
+For noncomputable $S$, no computable function of energy bounds the
+exceptional occupations. The regular-tail estimate cannot be applied
+to the full trace.
+\end{remark}
+
+\begin{proposition}[Analyticity and finite energy moments]\label{prop:analytic}
+The function $Z_H(\beta)$ is holomorphic on $\Re\beta>0$. For every real
+$\beta>0$ and every real $p\ge0$,
+\[
+ \Tr(H^p e^{-\beta H})<\infty.
+\]
+The Gibbs entropy is finite.
+\end{proposition}
+\begin{proof}
+On a compact subset of $\Re\beta>0$, take $\delta>0$ below all real
+parts. The series of absolute values is bounded by $Z_H(\delta)<\infty$,
+so normal convergence gives holomorphy. The scalar function
+$x^p e^{-\beta x/2}$ is bounded on $[0,\infty)$, so the energy moment
+is at most a finite constant times $Z_H(\beta/2)$. Finally, direct
+summation of the diagonal Gibbs probabilities gives
+$S(\rho_\beta)=\beta\Tr(H\rho_\beta)+\log Z_H(\beta)<\infty$.
+\end{proof}
+
+\section{The exact Turing degree at every computable temperature}\label{sec:degree}
+
+\begin{lemma}[Positive weighted enumeration]\label{lem:weighted}
+For any computably enumerable set $S\subseteq\N$ and any computable
+$q\in(0,1)$,
+\[
+ \sum_{e\in S}q^{e+1}\eqT S.
+\]
+The reductions are uniform in an enumeration of $S$ and a computable
+description of $q$.
+\end{lemma}
+\begin{proof}
+With an $S$-oracle, decide membership for $e\le M$ and add the associated
+weights. The omitted tail is at most $q^{M+2}/(1-q)$, which tends to zero
+effectively. Thus the sum is computable from $S$.
+
+For the converse, denote the sum by $A$ and enumerate $S$ without
+repetitions. Let $A_s$ be the finite sum accumulated by stage $s$. To
+decide whether a given $e$ lies in $S$, choose a positive rational
+$\delta<q^{e+1}$. Using an oracle for $A$ and approximations to $A_s$,
+search for a stage with a certified strict inequality
+$A-A_s<\delta$. Such a stage exists because $A_s\uparrow A$.
+If $e$ has appeared by that stage, answer yes. Otherwise answer no:
+if $e$ were still to appear, the remaining sum would be at least
+$q^{e+1}>\delta$, contradicting the certificate.
+
+The search uses strict inequalities with rational enclosing intervals;
+no equality test on arbitrary reals is required. The argument does not
+require $q<1/2$, disjoint digit expansions, or a prefix-free coding.
+\end{proof}
+
+\begin{theorem}[Thermal degree identity]\label{thm:degree}
+For the Hamiltonian associated with $S$, every positive computable
+$\beta$ satisfies
+\[
+ Z_H(\beta)\eqT S.
+\]
+There is one fixed projection on the selector mode with the same degree.
+\end{theorem}
+\begin{proof}
+The decomposition~\eqref{eq:decomposition}, computability of $C(q)$,
+and Lemma~\ref{lem:weighted} prove the trace claim. Take
+\[
+ \Pi_0=\ket0\bra0_b\otimes I,\qquad
+ B(q)=\sum_{(e,\mathbf z)\in\N^{d+1}}q^{h(0,e,\mathbf z)}.
+\]
+The only state with $b=0$ and $D=0$ is the vacuum. Hence $B(q)$ consists
+of one plus a subset of the regular sum, and the same effective tail
+estimate proves that it is computable. Also $B(q)\ge1$.
+The selector-vacuum probability is
+\begin{equation}\label{eq:localprob}
+ p_0(\beta)=\Tr(\Pi_0\rho_\beta)=\frac{B(q)}{Z_H(\beta)}.
+\end{equation}
+This is computable from $Z_H(\beta)$. Conversely, an oracle for $p_0$,
+together with computable $B$, computes $Z_H=B/p_0$. Division is effective
+because $p_0>0$; an explicit lower bound follows from $B\ge1$ and
+\eqref{eq:heat-main}. Thus $p_0\eqT S$.
+\end{proof}
+
+For a halting-complete $S$, this proves the noncomputability assertions
+in Theorem~\ref{thm:main}. The full-vacuum probability $1/Z_H(\beta)$
+also has the same degree, as does the free energy
+$-\beta^{-1}\log Z_H(\beta)$ by the computable inverse transformation.
+The single-mode observable in~\eqref{eq:localprob} shows that the
+obstruction is visible in a local marginal, although the model is diagonal.
+
+\begin{corollary}[No effective Fock cutoff]\label{cor:cutoff}
+For the complete instance and any fixed positive computable $\beta$,
+there is no computable function $L(k)$ that guarantees
+\[
+ \sum_{T(\mathbf n)>L(k)}e^{-\beta h(\mathbf n)}\le2^{-k}
+ \quad\text{for all }k.
+\]
+There is no computable occupation cutoff giving trace-norm convergence
+of the normalized finite-ball Gibbs states either.
+\end{corollary}
+\begin{proof}
+A cutoff of the first kind would compute $Z_H(\beta)$ by finite sums.
+The normalized finite-ball states are computable; a computable
+trace-norm modulus for their convergence would compute the expectation
+of the bounded projection $\Pi_0$, contradicting Theorem~\ref{thm:degree}.
+\end{proof}
+
+\section{Computable periodic dynamics and computable cooling}\label{sec:dynamics}
+
+\begin{proposition}[Strong computability of evolution]\label{prop:evolution}
+For a computable vector $\psi\in\HH_R$, the vectors $e^{-itH}\psi$ and
+$e^{-\beta H}\psi$ are computable uniformly in a computable name for
+$\psi$, computable $t\in\R$, and computable $\beta>0$.
+Also $e^{-2\pi iH}=I$.
+\end{proposition}
+\begin{proof}
+A computable $\ell^2$ vector comes with finite rational-support
+approximations in norm. Replace $\psi$ by such a vector to error less
+than $\varepsilon/2$. On its finite support, evaluate each integer
+$h(\mathbf n)$ and approximate the finitely many phases
+$e^{-ith(\mathbf n)}$ or weights $e^{-\beta h(\mathbf n)}$ to adequate
+accuracy. The first operator has norm one and the second is a contraction,
+so the input truncation error does not grow. This gives the requested
+norm approximation. Integer-valued $h$ gives period $2\pi$ term by term.
+\end{proof}
+
+Strong computability of a positive trace-class operator, even with an
+explicit bound on its trace, therefore need not make its trace computable.
+Similarly, computable dynamics do not imply computable Gibbs normalization.
+No assertion of uniform operator-norm computability is needed here.
+
+Every Gibbs state is a countable convex mixture of product Fock projectors.
+Finite mixtures converge in trace norm, so it is fully separable in the
+usual closed-convex-hull sense. No entanglement is used in the construction.
+
+\begin{proposition}[Effective zero-temperature limit]\label{prop:cooling}
+Despite its noncomputability at every positive computable temperature,
+$\rho_\beta$ converges to the known vacuum with the explicit estimate
+\begin{equation}\label{eq:cooling}
+ \|\rho_\beta-\vproj\|_1
+ =2\left(1-\frac1{Z_H(\beta)}\right)
+ \le 2\left(\frac q{1-q}+\frac q{(1-q)^R}\right).
+\end{equation}
+For $0<\varepsilon\le1$, it suffices to take
+\[
+ \beta\ge\log\max\{2R,8/\varepsilon\}
+\]
+to make the trace-norm distance at most $\varepsilon$.
+\end{proposition}
+\begin{proof}
+The trace-norm identity follows from diagonality and the vacuum weight
+$1/Z_H$. Apply~\eqref{eq:tracebound}. If $q\le1/(2R)$, Bernoulli's
+inequality gives $(1-q)^R\ge1-Rq\ge1/2$, and also $1-q\ge1/2$.
+The right side of~\eqref{eq:cooling} is therefore at most $8q$.
+\end{proof}
+
+This does not give a procedure for computing an individual
+positive-temperature Gibbs state. It gives a computable upper bound
+on its distance from the vacuum as temperature tends to zero. The
+noncomputable information can persist in tails whose total weight is
+arbitrarily small.
+

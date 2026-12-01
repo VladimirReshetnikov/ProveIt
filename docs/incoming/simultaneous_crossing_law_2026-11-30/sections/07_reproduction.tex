@@ -1,0 +1,55 @@
+\section{Reproducing the artifact and extending the verification}
+\label{sec:reproduction}
+
+The archive is self-contained for the proofs and the finite-field
+experiments. It does not require checking out either upstream
+repository. The source revisions and the precise imported theorem
+are recorded in \texttt{provenance/sources.json}; related-work notes
+are in \texttt{provenance/novelty\_scope.txt}.
+
+\paragraph{Build the paper.}
+From the archive's root directory, run
+\begin{verbatim}
+python3 code/make_figures.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
+\end{verbatim}
+The figure script requires NumPy and Matplotlib. A conventional
+TeX Live installation with pdfLaTeX, Latin Modern, AMS packages,
+microtype, hyperref, cleveref, and fancyhdr is sufficient for the
+document. The already-generated PDF figures are included, so the
+first command can be omitted when simply rebuilding the paper.
+
+\paragraph{Recheck the finite identities.}
+Both verification scripts use only the Python standard library:
+\begin{verbatim}
+python3 code/verify_recursive.py
+python3 code/verify_direct.py
+\end{verbatim}
+They write JSON records to the \texttt{verification} directory.
+Each program also asserts the defining crossing equality and the
+relevant rank inequalities. Failed assertions terminate the run.
+Ranks are computed by Gaussian elimination in the prime field,
+not estimated numerically. The JSON output retains the shift and
+the two actual ranks for every piece. The test lists at the bottom
+of each script can be extended to additional finite cutoffs.
+
+\paragraph{Verification scope.}
+The included logs cover thirteen runs, six on exact-energy spaces
+and seven on cumulative spaces. They test small positive
+characteristics where a factorial normalization would fail.
+They do not verify the analytic entropy limit, the general
+price theorem, or global novelty; those have different proof
+obligations. The full general upper proof and the lower proof
+conditional on EP are in the manuscript. The internal proof-review
+record in \texttt{verification/proof\_review.txt} is a model-assisted
+review, not human peer review or a formal kernel certificate.
+
+\paragraph{Formalization plan.}
+The file \texttt{formalization\_plan.txt} records a staged route
+to a Lean development. The main new algebraic obligations are the
+restricted quotient, its admissible monomial basis, integral-mode
+descent, the unit pairing, and the cumulative factorization.
+The geometric route should import a proved version of precisely
+EP, rather than introduce an unnoticed stronger price assumption.
+The final stages are the elementary entropy estimate, uniform
+asymptotic passage, and Zariski-closure argument.

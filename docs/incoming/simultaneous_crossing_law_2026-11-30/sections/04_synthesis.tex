@@ -1,0 +1,147 @@
+\section{Matching the bounds and the obstruction to further local savings}
+\label{sec:synthesis}
+
+\subsection{The common support function}
+
+For $a,b>0$ put $S=a^2+b^2$, $D=a+b$ and $E=|a-b|$.
+The two logarithmic rank bounds in Corollary~\ref{cor:simultaneous-rank-disk}
+place each normalized rank pair, up to a uniformly vanishing error,
+in
+\[
+ \mathcal D_{a,b}=
+ \{(x,y):0\le x,y\le D,\ x^2+y^2\le2S\}.
+\]
+The caps are the elementary bound that an $N_nM_n$ by $N_nM_n$
+matrix has rank at most $N_nM_n$.
+
+\begin{lemma}[Support function of the capped disk]
+\label{lem:disk-support}
+For every $0\le\theta\le1$,
+\[
+ \max_{(x,y)\in\mathcal D_{a,b}}
+       \{\theta x+(1-\theta)y\}=L_\theta(a,b).
+\]
+\end{lemma}
+\begin{proof}
+Without the coordinate caps, Cauchy--Schwarz puts the maximizer at
+\[
+ (x,y)=\frac{\sqrt{2S}}{\sqrt{\theta^2+(1-\theta)^2}}
+                (\theta,1-\theta).
+\]
+It satisfies the caps precisely when
+$|2\theta-1|\le\min(a,b)/\max(a,b)$. In that regime the value is
+the square-root branch of \eqref{eq:main-profile}.
+Above that interval the optimum occurs at
+$(x,y)=(D,\sqrt{2S-D^2})=(D,E)$; below it the coordinates are
+interchanged. These values are the linear branch
+$\max(a,b)+\min(a,b)|2\theta-1|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-result}]
+Apply the construction in Corollary~\ref{cor:simultaneous-rank-disk}.
+If $(x_{n,s},y_{n,s})$ is the pair of logarithmic ranks divided by
+$n$, the same corollary puts these pairs within a vanishing error
+of the compact set $\mathcal D_{a,b}$. This statement is uniform in
+$s$. For example, if necessary scale both coordinates by
+$1-o(1)$ and clip at $D$ to obtain a point in that set. The linear
+functionals $(x,y)\mapsto\theta x+(1-\theta)y$ have uniformly
+bounded norm for $\theta\in[0,1]$. Lemma~\ref{lem:disk-support}
+therefore gives
+\[
+ \max_s r(A_s)^\theta c(A_s)^{1-\theta}
+ \le2^{nL_\theta(a,b)+o(n)}
+\]
+uniformly in $\theta$. There are $O(n^2)$ pieces, so their sum has
+the same upper exponent.
+
+Assume EP. The finite lower bound is
+Theorem~\ref{thm:finite-weighted-rank}. Its exponent is homogeneous
+and Lipschitz in $(a,b)$ on the nonnegative quadrant: from
+\eqref{eq:weighted-support-definition}, both square roots are at
+most one, so changing $(a,b)$ by $(\Delta a,\Delta b)$ changes
+$L_\theta$ by at most $|\Delta a|+|\Delta b|$. Hence
+\[
+ L_\theta(\log_2N_n,\log_2M_n)
+ =nL_\theta(a,b)+o(n)
+\]
+uniformly in $\theta$. Taking the infimum over decompositions
+proves the lower bound for $\cost_\theta^F$. The border part of
+Theorem~\ref{thm:finite-weighted-rank} gives the same lower bound
+for $\bcost_\theta^F$. Every exact construction is an admissible
+border construction, so the upper bound applies to that cost too.
+This proves both exponent equalities.
+\end{proof}
+
+\subsection{A sharp barrier for the rank parameter}
+
+\begin{corollary}[Optimal simultaneous rank-product exponent]
+\label{cor:product-optimal}
+Assume EP and use the dimensions in Theorem~\ref{thm:main-result}.
+Every decomposition into $K_n=2^{o(n)}$ nonzero pieces satisfies
+\[
+ \liminf_{n\to\infty}\frac1n
+       \log_2\max_s r(Q_s)c(Q_s)\ge2\sqrt{a^2+b^2}.
+\]
+The construction in this paper attains the reverse asymptotic
+inequality with $K_n=O(n^2)$. The conclusion remains true for
+border decompositions with specified per-piece rank budgets.
+\end{corollary}
+\begin{proof}
+At $\theta=1/2$, the finite lower bound gives
+\[
+ K_n\sqrt{\max_s r(Q_s)c(Q_s)}
+ \ge2^{\sqrt{(\log_2N_n)^2+(\log_2M_n)^2}}.
+\]
+Take logarithms, use $\log_2K_n=o(n)$, and apply
+Corollary~\ref{cor:simultaneous-rank-disk} for the matching upper bound.
+\end{proof}
+
+For $N=M=2^\lambda$, suppose a construction has
+$K_\lambda=2^{o(\lambda)}$ pieces and satisfies
+\[
+ \log_2r(Q_s)+\log_2c(Q_s)
+ \le4\rho\lambda+o(\lambda)
+\]
+uniformly in $s$. The corollary forces
+\begin{equation}\label{eq:rho-barrier}
+ \boxed{\qquad \rho\ge\frac1{\sqrt2}.\qquad}
+\end{equation}
+The construction attains this value in every fixed characteristic.
+Thus the coefficient $1/\sqrt2$ in this particular simultaneous
+uncrossing method is optimal under EP. This is a statement about
+the local decomposition resource. Improving a complete contraction
+algorithm through a different organization, a different resource,
+or a larger class of decompositions is outside this barrier.
+
+For unequal logarithmic alphabet sizes, the normalized coefficient is
+\[
+ \rho(a,b)=\frac{\sqrt{a^2+b^2}}{a+b}.
+\]
+It is minimized at $a=b$, where it equals $1/\sqrt2$, and tends to
+one as either alphabet becomes negligible on the logarithmic scale.
+This precisely quantifies the loss of the local saving under imbalance.
+
+\subsection{Examples of the weighted profile}
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Alphabet sizes & $\theta$ & Optimal exponent & Interpretation\\
+\midrule
+$n,n$ & $1/2$ & $\sqrt2$ & Geometric-mean cost\\
+$n,n$ & $1/4$ & $\sqrt{5/2}$ & Unequal rank weights\\
+$n^2,n$ & $1/2$ & $\sqrt5$ & Rectangular geometric mean\\
+$n^2,n$ & $3/4$ & $5/2$ & Transition point\\
+$n^2,n$ & $9/10$ & $14/5$ & Linear outer regime\\
+$n^a,n^b$ & $0$ or $1$ & $a+b$ & Ordinary rank endpoint\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exponent in this table is for the weighted sum of ranks, not for
+ordinary tensor rank. For example, the crossing coefficient tensor
+has ordinary tensor rank exactly $NM$: flattening across either of
+the displayed cuts gives the lower bound $NM$, and its defining sum
+of $NM$ elementary tensors gives the upper bound. The improvement
+arises because each piece may have a useful matrix factorization
+without being an elementary four-way tensor.

@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=0.94in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\sh}{\mathrm{Sha}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\title{Perfect matchings as densities of Mordell--Weil ranks\\[4pt]\large An inverse theorem for simultaneous quadratic twists}
+\author{}
+\date{November 30, 2026}
+\hypersetup{pdftitle={Perfect matchings as densities of Mordell-Weil ranks},pdfsubject={Arithmetic statistics, quadratic twists, and the permanent}}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Perfect matchings as densities of\\[3pt] Mordell--Weil ranks\par}
+\vspace{6pt}{\large An inverse theorem for simultaneous quadratic twists\par}
+\vspace{8pt}{\small November 30, 2026\par}
+\end{center}
+\begin{abstract}
+For each $n$ we construct a fixed array of $n^2$ rational elliptic curves that are pairwise nonisogenous over $\overline{\mathbb Q}$. Given a bipartite graph $G$ on $n+n$ vertices, take each edge factor once and each missing-edge factor twice. The relative density of common quadratic twists on which the resulting product has Mordell--Weil rank exactly $n$ is the number of perfect matchings of $G$ divided by $2^{(n-1)^2}$. The density ranges over positive squarefree parameters coprime to the conductors.
+
+The underlying inverse theorem realizes every nonempty affine binary code as the joint rank law of a common twist. It uses the Goldfeld density theorem from the OpenAI collection. We also give the exact finite mixture describing ramified twists. On all positive squarefree parameters the curves can be chosen so that the matching count is recovered by rounding. The weighted degree-$n$ rank polynomial is a scalar multiple of the permanent on the coprime family, which transfers the Anthropic exact and border circuit lower bounds to a rank statistic. A stronger manuscript bound from the OpenAI collection applies even to products with at most $3n$ elliptic factors.
+\end{abstract}
+
+\section{The two directions of the theorem}
+For a nonzero squarefree integer $d$, write $E^{(d)}$ for the quadratic twist by $d$. Write $D(d)=d$ for $d\equiv1\pmod4$ and $D(d)=4d$ otherwise, so $\chi_{D(d)}$ is the associated primitive quadratic character (including the trivial character when $d=1$). For $M\ge1$, define
+\[
+  \D_M(X)=\{1\le d\le X:\ d\text{ squarefree},\; (D(d),M)=1\}.
+\]
+All limits below let $X\to\infty$ with the curves fixed. A binary code here means a linear subspace of $\F^m$. An affine code is a translate of one. A rank vector on such a set has ordinary integer entries $0$ and $1$.
+
+\begin{theorem}[Classification and realization]\label{thm:main}
+Let $E_1,\ldots,E_m/\Q$ have conductors $N_1,\ldots,N_m$ and global root numbers $w_i$. Put $M=\prod_i N_i$. Index columns by primes $p\mid M$, and set
+\[
+ B_{ip}=v_p(N_i)\bmod 2,\qquad (-1)^{a_i}=w_i .
+\]
+On $\D_M(X)$ the vector $(\rk E_i^{(d)}(\Q))_{1\le i\le m}$ converges in law to the uniform distribution on $a+\im B$. Its entries agree with their analytic ranks on a common set of relative density one.
+
+Conversely, for every nonempty affine code $A\subseteq\F^m$ there are pairwise nonisogenous elliptic curves over $\overline\Q$, defined over $\Q$, with good reduction at $2$ and $3$, for which this law is uniform on $A$. In this construction $M$ is odd and the condition $(D(d),M)=1$ reduces to $(d,M)=1$.
+\end{theorem}
+
+The matching construction and its density formula appear in Section~\ref{sec:permanent}; Section~\ref{sec:nine} gives nine explicit Weierstrass models. The forward implication identifies every dependence that survives in the limiting distribution. For example, a subset of coordinates satisfies a fixed parity relation exactly when the corresponding rows of $B$ sum to zero. The reverse implication constructs curves subject to simultaneous local constraints at all primes, including primes outside the prescribed support.
+
+\section{From ranks to characters}
+We take the Goldfeld density theorem of \cite{goldfeld} as an input. For each fixed $E/\Q$, outside $o(X)$ signed squarefree parameters $0<|d|\le X$, the analytic rank of $E^{(d)}$ lies in $\{0,1\}$, equals its Mordell--Weil rank, and $\sh(E^{(d)}/\Q)$ is finite. A union of finitely many such exceptional sets still has cardinality $o(X)$. We apply this statement to positive-density subfamilies.
+
+For a fundamental discriminant $D$ coprime to the conductor $N$, the twisted newform has conductor $N D^2$ and sign
+\begin{equation}
+   w(E^{(D)})=w(E)\chi_D(-N).
+   \label{eq:sign}
+\end{equation}
+Here $E^{(D)}$ denotes twisting by the square class of $D$. This is the coprime primitive character twist formula for weight-two newforms \cite{sign}. See also \cite[Thm.~2.15]{kellock}. The functional equation fixes parity of the central order of vanishing. Consequently, on the common density-one set, the sign $+1$ gives actual rank zero, and $-1$ gives rank one.
+
+For $d>0$ the character is even. On $\D_M(X)$ let $z_p(d)\in\F$ satisfy $(-1)^{z_p(d)}=\chi_{D(d)}(p)$. Equation \eqref{eq:sign} gives
+\[
+    (\rk E_i^{(d)}(\Q))_i=a+Bz(d) \quad\text{on the density-one set},
+\]
+where entries on the right are represented by $0$ and $1$.
+At odd $p\mid M$ we have $\chi_{D(d)}(p)=(d/p)$, the Legendre symbol. If $2\mid M$ then $D(d)$ must be odd, so $d\equiv1\pmod4$. The two possibilities $d\equiv1,5\pmod8$ give respectively $\chi_d(2)=+1,-1$.
+
+For completeness, on each reduced residue class $u\pmod L$ the squarefree count is
+\begin{equation}
+ \sum_{\substack{1\le d\le X\\ d\equiv u\ (L)}}\!\mu^2(d)
+ =\frac{X}{L}\prod_{p\nmid L}(1-p^{-2})+O_L(\sqrt X).
+ \label{eq:sieve}
+\end{equation}
+Indeed, expand $\mu^2(d)=\sum_{t^2\mid d}\mu(t)$. The inner count is zero if $(t,L)>1$ and $X/(Lt^2)+O(1)$ otherwise. Summing to $\sqrt X$ and extending the absolutely convergent main sum gives the displayed error. Take $L=\rad(M)$ for odd $M$ and $L=8\prod_{p\mid M,\ p>2}p$ otherwise. At each odd prime precisely half its units give each sign. The Chinese remainder theorem and \eqref{eq:sieve} therefore give joint uniformity of the bits $z_p$, as well as $\#\D_M(X)\asymp_M X$. Each element of $a+\im B$ has the same number of preimages. This proves the first assertion of Theorem~\ref{thm:main}.
+
+\section{Constructing prescribed conductor parities}
+Write $A=b+\im H$ for an $m\times k$ binary matrix $H$. The case $k=0$ is allowed. Choose distinct primes $p_1,\ldots,p_k\ge5$ and set
+\[
+   T_i=\prod_{j:H_{ij}=1}p_j .
+\]
+We construct $E_i$ whose conductor has odd valuation at exactly the primes dividing $T_i$. The root number will then be adjusted independently.
+
+\paragraph{A rational model with controlled denominators.}
+For $J\in\Q\setminus\{0,1728\}$ put $c=J/(J-1728)$. The model $Y^2=x^3-3cx-2c$ has
+\[
+ c_4=144c,\quad \Delta=1728c^2(c-1),\quad j=J.
+\]
+Take its twist by the fixed $u=-3/8$, so the model is
+\begin{equation}
+    Y^2=x^3-\frac{27c}{64}x+\frac{27c}{256}.\label{eq:model}
+\end{equation}
+Write $J_i=a_i/T_i$ with $(a_i,T_i)=1$. If $p\mid T_i$, the rational $c$ is a $p$-adic unit and $v_p(c-1)=1$ since $p\ge5$. Thus the first model has $v_p(c_4)=0$, $v_p(\Delta)=1$. Twisting by the $p$-adic unit $u$ preserves these valuations. The reduction of \eqref{eq:model} is multiplicative with conductor exponent one. At every $p\ge5$ outside $T_i$ the invariant $J_i$ is integral. The curve has potentially good reduction there, so its conductor exponent is either zero or two. Indeed, at $p\ge5$ potentially good inertia is tame. Nontrivial inertia has no fixed vector in the two-dimensional Tate representation, since it is finite with determinant one. This also follows from Tate's algorithm \cite{silverman}.
+
+\paragraph{Good reduction at the small primes.}
+The elliptic curve $y^2+y=x^3-x$ has discriminant $37$ and $j$-invariant $J_*=48^3/37$. At $J_*$ one has $c=64/27$. Substituting $Y=y+1/2$ into \eqref{eq:model} gives precisely this integral model. At $\ell=2,3$, its coefficients vary continuously with $J$ near $J_*$ because $J_*-1728\ne0$. Thus for $J$ sufficiently $\ell$-adically close to $J_*$ the resulting coefficients are integral, congruent to those of the indicated model modulo $\ell$, and the discriminant is a unit. Since $T_i$ is a unit at both primes, these conditions impose ordinary congruences on $a_i$.
+
+\paragraph{Geometric separation.}
+Choose distinct auxiliary primes $\ell_1,\ldots,\ell_m\equiv5\pmod{12}$ away from all $p_j$. Impose
+\[
+  J_i\equiv0\pmod{\ell_i},\qquad
+  J_i\equiv1728\pmod{\ell_h}\quad(h\ne i).
+\]
+At these primes each curve acquires good reduction over a finite local extension. The reduction with $j=0$ is supersingular because $\ell_i\equiv2\pmod3$, while that with $j=1728$ is ordinary because $\ell_i\equiv1\pmod4$ \cite{silverman}. A geometric isogeny would be defined over a finite extension and would specialize, after further extension giving good reduction, to an isogeny of the special fibers. The ordinary and supersingular cases are disjoint isogeny classes. At $\ell_i$ this separates $E_i$ from every $E_h$ with $h\ne i$. These extra primes only have even conductor valuation.
+
+All the required local conditions are compatible by the Chinese remainder theorem, including $a_i\equiv1\pmod{T_i}$. Each progression has infinitely many representatives, so one can avoid $J_i=0,1728$. This argument also handles duplicate or zero rows of $H$.
+
+\paragraph{Choice of the affine translate.}
+Let $N$ be the conductor of a constructed curve. If its sign needs to change, choose a prime $q\equiv-1\pmod{24N}$ by Dirichlet's theorem. Then $t=-q\equiv1\pmod4$ is a negative fundamental discriminant coprime to $N$, and $\chi_t(-N)=-1$. Indeed $\chi_t(-1)=-1$ and $t\equiv1\pmod{24N}$ gives $\chi_t(p)=1$ at every prime of $N$. By \eqref{eq:sign} the twist has the opposite sign and conductor $Nq^2$. It remains good at $2$ and $3$ and preserves all conductor exponents modulo two. Geometric nonisogeny persists under individual twists. After these choices $a=b$ and the nonzero conductor columns are exactly those dictated by $H$ (zero columns have no effect). The forward implication now produces the prescribed limiting rank law.\hfill$\square$
+
+\section{Including ramified twists}
+For a fixed tuple one can also compute the limiting law on \emph{all} positive squarefree $d$. The next description is useful when the curves have bad reduction at small primes.
+
+\begin{proposition}\label{prop:all}
+Let $S$ consist of $2$ and the primes of $M$. For each squarefree product $h$ of a subset of $S$ and each $s=\pm1$, form $E_{i,h,s}=E_i^{(hs)}$. Let $B^{h,s}_{ip}=v_p(N(E_{i,h,s}))\bmod2$ for $p\in S$ and $(-1)^{a^{h,s}_i}=s\,w(E_{i,h,s})$. The full limiting distribution is the mixture of the uniform laws on $a^{h,s}+\im B^{h,s}$ with respective masses
+\[
+  \lambda_{h,s}=\frac12\prod_{p\mid h}\frac{1}{p+1}
+                      \prod_{p\in S,\ p\nmid h}\frac{p}{p+1}.
+\]
+\end{proposition}
+\begin{proof}
+Write $d=he$ with $h$ supported on $S$ and $e$ coprime to $S$. As $2\in S$, $e$ is odd. Choose $s$ so $t=se\equiv1\pmod4$. Thus $t$ is an odd fundamental discriminant coprime to every $N(E_{i,h,s})$, whose primes belong to $S$. The identity of square classes $(hs)t=d$ makes \eqref{eq:sign} applicable. In the component $(h,s)$ it supplies the constant factor $s$ and the variable bits $\chi_t(p)$. The two possible residues of $e$ modulo $8$ with this $s$ give equiprobable signs at $2$. At each odd $p\in S$, multiplication by $s$ permutes its units, and the Legendre bit stays uniform. Formula \eqref{eq:sieve} and the Chinese remainder theorem give joint independence. The relative weights for fixed $h$ follow either from the same squarefree count for $e\le X/h$, or by dividing the local densities of $v_p(d)=1,0$ by $1-p^{-2}$, which gives $1/(p+1),p/(p+1)$. Both residues of $e\bmod4$ occur equally often. The finite union of exceptional sets for the original $E_i$ still has size $o(X)$.
+\end{proof}
+
+\begin{corollary}[Approximation on all positive twists]\label{cor:tv}
+For every nonempty affine code $A\subseteq\F^m$ and every $\eta>0$, there are $m$ pairwise geometrically nonisogenous rational elliptic curves such that, when \emph{all} positive squarefree $d$ are counted, the limiting law of their joint ranks has total variation distance less than $\eta$ from the uniform law on $A$.
+\end{corollary}
+\begin{proof}
+We make the curves in the realization theorem simultaneously good at every prime up to $Y$ while controlling the size of their other bad-prime support. Choose the $k$ marker primes and $m$ auxiliary primes in $(Y,2Y]$, with the auxiliary primes congruent to $5\pmod{12}$. For large $Y$ this is possible by the prime number theorem in fixed progressions. At every prime $5\le p\le Y$ impose a further condition $J_i\equiv j_p\pmod p$, where $j_p\notin\{0,1728\}\pmod p$. The model \eqref{eq:model} then has integral coefficients and unit discriminant there. At $2,3$ use the same fixed neighborhoods of $J_*$ as before.
+
+Choose representatives $a_i$ of the resulting congruences with $\log(2+|a_i|)\ll_{m,k}Y$. Indeed, the modulus divides a fixed constant times the product of the primes from $5$ through $Y$, the $k$ marker primes, and the $m$ auxiliary primes. Its logarithm is $O_{m,k}(Y)$ by the elementary Chebyshev bound. A bounded multiple of the modulus suffices to avoid $0$ and $1728T_i$. For $p\ge5$ the unadjusted model \eqref{eq:model} is good unless $p$ divides $a_iT_i(a_i-1728T_i)$. Thus, before adjustment of signs, the product of distinct bad primes across all $m$ curves has logarithm $O_{m,k}(Y)$. Every bad prime is greater than $Y$, hence there are $O_{m,k}(Y/\log Y)$ such primes. In adjusting the $m$ signs choose the additional primes $q>Y$; each adjusted conductor changes by $q^2$ only. It follows for the final conductors that
+\[
+      \sum_{p\mid M}\frac1{p+1}\ll_{m,k}\frac1{\log Y}.
+\]
+Among positive squarefree integers the proportion divisible by a fixed prime $p$ is $1/(p+1)$. The union bound now makes the relative density $\delta$ of parameters sharing a conductor prime arbitrarily small. The total limiting law exists by Proposition~\ref{prop:all}. It is $(1-\delta)U_A+\delta\nu$ for some probability measure $\nu$, with $U_A$ uniform on $A$. Its total variation distance to $U_A$ is at most $\delta$. Choose $Y$ sufficiently large before taking the limit in $X$.
+\end{proof}
+
+\section{Independent pairs and an even triple}
+Consider the following elliptic curves in the standard Weierstrass coefficient convention. The conductors and zero analytic ranks are recorded in the LMFDB \cite{data}. In particular all three base signs are positive.
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+LMFDB label & Conductor & Squarefree part & $[a_1,a_2,a_3,a_4,a_6]$\\
+\midrule
+$20.\mathrm{a}1$ & $20$ & $5$ & $[0,1,0,-41,-116]$\\
+$14.\mathrm{a}1$ & $14$ & $14$ & $[1,0,1,-2731,-55146]$\\
+$70.\mathrm{a}1$ & $70$ & $70$ & $[1,-1,1,-268,-1619]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Their sets of odd primes of potential multiplicative reduction are respectively $\{5\}$, $\{7\}$, and $\{5,7\}$, so the curves are pairwise geometrically nonisogenous. The parameter family consists of positive squarefree $d\equiv1\pmod4$ with $(d,35)=1$. The signs are $\chi_d(5),\chi_d(14),\chi_d(70)$. The third is the product of the first two. Hence the limiting rank triples
+\[
+   (0,0,0),\quad (0,1,1),\quad (1,0,1),\quad (1,1,0)
+\]
+each occur with probability $1/4$. Every pair is independent and fair. The product of the three elliptic curves has rank two with probability $3/4$, and rank zero with probability $1/4$. Among the residues modulo $280$ satisfying $d\equiv1\pmod4$ and $(d,35)=1$, there are $48$ classes, twelve for each root-sign triple.
+
+For every $m\ge3$, applying the inverse theorem to the even-weight code of length $m$ gives $m$ geometrically nonisogenous curves for which any $m-1$ ranks are jointly independent fair bits in the limit, while their total is even with density one. Projection away from any coordinate is a bijection between this code and $\F^{m-1}$.
+
+\begin{corollary}[Ranks and BSD for products]
+Assume also the low-Selmer-corank leading-coefficient theorem in \cite{bsd}. For $A=a+\im B$ as in Theorem~\ref{thm:main}, and $P=\prod_{i=1}^{m} E_i$, the limiting probability that $P^{(d)}(\Q)$ has rank $r$ is
+\[
+       |A|^{-1}\#\{v\in A:\wt(v)=r\}.
+\]
+The full Birch--Swinnerton-Dyer leading-coefficient formula and finiteness of the Tate--Shafarevich group hold for the product and every subproduct on a common relative-density-one set.
+\end{corollary}
+\begin{proof}
+The product twist has factors $E_i^{(d)}$, and ranks add. On the common good set, each factor has finite $\sh$ and rank $0$ or $1$. The full $2$-power Selmer Kummer exact sequence then gives $2$-power Selmer corank equal to its rank. Thus each factor meets the low-corank hypothesis of \cite{bsd}. Multiplying the normalized leading Taylor coefficients gives the normalized leading coefficient of the product. The real periods with product differential, torsion orders, Tamagawa numbers, and orders of $\sh$ multiply. For the product polarization the height pairing is block diagonal and its regulator also multiplies. These identities give the exact formula with all primes included.
+\end{proof}
+
+\paragraph{A product of constant, arbitrarily high rank.}
+Given $r\ge1$, take the affine code
+\[
+    \{(x_1,1-x_1,\ldots,x_r,1-x_r): x_1,\ldots,x_r\in\F\}.
+\]
+All its words have exactly $r$ entries equal to one. This gives a fixed abelian variety $P/\Q$ of dimension $2r$, with pairwise geometrically nonisogenous elliptic factors, such that $P^{(d)}$ has exact Mordell--Weil and analytic rank $r$ and satisfies the full leading-coefficient formula for a relative-density-one set of coprime twists. Each pair contributes one rank, and each of the $2^r$ possible assignments of the contributing factor in every pair has relative density $2^{-r}$. By Corollary~\ref{cor:tv} and its construction, for any $\eta>0$ the factors may be chosen so that the joint rank-$r$ and BSD assertion holds on a set of lower density at least $1-\eta$ among all positive squarefree parameters.
+
+\section{The permanent in a rank distribution}\label{sec:permanent}
+The inverse theorem admits a choice of curves for which the smallest total rank of positive limiting density describes perfect matchings. The resulting identity connects the twist-density input with the permanent lower bound of the Anthropic collection.
+
+For $n\ge2$, label $n^2$ coordinates by $(i,j)\in\{1,\ldots,n\}^2$, and let $C_n$ be the affine space of binary matrices whose row and column sums are all odd. Write $h=(n-1)^2$. An arbitrary upper left $(n-1)\times(n-1)$ block extends uniquely to an element of $C_n$. The first $n-1$ row and column conditions give the missing side entries, and the two prescriptions for the bottom right entry agree because both total parities are $n\bmod 2$. Hence $|C_n|=2^h$.
+
+Choose curves $E_{ij}$ by Theorem~\ref{thm:main} with affine code $C_n$, and put $P=\prod_{i,j}E_{ij}$. Denote their joint limiting rank law on admissible twists by $\mu$. For any joint limiting law $\nu$ here, define the homogeneous rank-$n$ polynomial
+\[
+  F_{\nu,n}(X)=\sum_{|v|=n}\nu(v)X^v,\qquad
+  |v|=\sum_{i,j}v_{ij},\qquad X^v=\prod_{i,j} X_{ij}^{v_{ij}} .
+\]
+Equivalently, average $\mathbf 1_{\{\sum r_{ij}(d)=n\}}X^{r(d)}$ over the entire parameter family and pass to the coefficientwise limit, where $r(d)$ is the rank vector. There are finitely many nonnegative integer exponent vectors of total degree $n$, including the exceptional vectors with a coordinate greater than one.
+
+\begin{theorem}[Perfect matchings among simultaneous twists]\label{thm:matching}
+For these pairwise geometrically nonisogenous curves,
+\[
+    F_{\mu,n}(X)=2^{-h}\operatorname{per}(X).
+\]
+The relative density of twists of total Mordell--Weil rank $n$ equals $n!\,2^{-h}$. Conditional on that event, the rank-one factors converge in distribution to a uniformly random perfect matching of the complete bipartite graph $K_{n,n}$. For any bipartite graph $G$ on these two labeled vertex sets, the relative density of total-rank-$n$ twists whose positive-rank factors are edges of $G$ is $2^{-h}$ times the number of perfect matchings of $G$.
+\end{theorem}
+\begin{proof}
+Each row of a matrix in $C_n$ has at least one $1$, so its Hamming weight is at least $n$. Attaining $n$ forces every row to have exactly one $1$. The column constraints then force exactly one $1$ in each column. Conversely every permutation matrix meets all constraints. Each of the $n!$ such matrices has limiting mass $2^{-h}$. Summing the associated monomials gives the identity. Evaluating at the $0,1$ adjacency matrix of $G$ counts its surviving matchings. The finite union of exceptional sets in the rank theorem contributes zero to all these densities.
+\end{proof}
+
+\begin{corollary}[Counting matchings by the rank of one product]\label{cor:rankcount}
+One fixed tuple of $n^2$ curves suffices for every bipartite graph $G$ on the given vertex sets. Form
+\[
+ A_{n,G}=\prod_{i,j} E_{ij}^{\,m_{ij}},\qquad
+ m_{ij}=\begin{cases}1&(i,j)\in E(G),\\2&(i,j)\notin E(G).\end{cases}
+\]
+On admissible twists the relative density of the single event
+$\rk A_{n,G}^{(d)}(\Q)=n$ equals $2^{-h}\,\#\mathrm{PM}(G)$, where $\#\mathrm{PM}(G)$ denotes the number of perfect matchings. The tuple may also be chosen so that the density $\delta_G$ of this same event among \emph{all} positive squarefree twists satisfies, simultaneously for every $G$,
+\[
+              |2^h\delta_G-\#\mathrm{PM}(G)|<\tfrac14 .
+\]
+In particular, rounding recovers the integer matching count from one scalar rank density.
+\end{corollary}
+\begin{proof}
+For any word $v\in C_n$, the weighted rank is
+$\sum m_{ij}v_{ij}=|v|+\sum_{(i,j)\notin E(G)}v_{ij}$.
+The first term is at least $n$, and the second is nonnegative. Equality to $n$ therefore picks out exactly the permutation matrices supported on $G$. Constants in the normalization depend only on $n$. For the all-twist statement use the construction of Corollary~\ref{cor:tv} with $\eta=2^{-h-2}$. Its admissible law is still exactly uniform on $C_n$. Total variation bounds the discrepancy of every event in the common rank-vector space by $\eta$, simultaneously for all graphs. Multiplying by $2^h$ gives the claimed error. The arithmetic input is a tuple chosen for each $n$. This identity specifies neither a conductor bound required for polynomial-time preprocessing nor an algorithm for estimating twist densities to this precision.
+\end{proof}
+
+\paragraph{An arithmetic circuit bound.}
+Use arithmetic circuits over $\mathbb C$ with constants and variables counted as gates and operations $+$ and $\times$. A size-$s$ border circuit uses the same gates over $\mathbb C((\epsilon))$, with output coefficients regular at $\epsilon=0$ and specialization equal to the claimed polynomial. Assume the Anthropic permanent theorem in its
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{pinned exact and border formulations}
+(\texttt{MainTheorem} and \texttt{MainTheoremApprox}). There are constants $c>0$ and $n_0$ such that, for $n\ge n_0$, every exact or border circuit of size $s$ for $F_{\mu,n}$ satisfies
+\[
+                  s+2>n^{c(\log_2 n)^{1/3}}.
+\]
+Indeed, one scalar gate $2^h$ and one multiplication recover the generic permanent. This measures symbolic arithmetic in the $n^2$ edge weights. At one fixed graph the density is a scalar.
+
+The polynomial $G_{\nu}(X)=\sum_{v\in\{0,1\}^{n^2}}\nu(v)X^v$ records the entire limiting law. Its total degree is at most $n^2$. For the admissible family its lowest nonzero homogeneous part is the rank-$n$ polynomial above. For \emph{any} of the limiting laws under consideration, the coefficient of $t^n$ in $G_\nu(tX)$ is $F_{\nu,n}(X)$. Interpolating at $n^2+1$ fixed distinct complex values of $t$ computes this coefficient in $O((n^2+1)(s+n^2+1))$ gates from a size-$s$ circuit for $G_\nu$. The same interpolation applies to border circuits even if their pre-specialization degree is larger: at each fixed $t$ specialize to $G_\nu(tX)$ and then take the fixed linear combination. Thus $G_\mu$ also requires $\exp(\Omega((\log n)^{4/3}))$ gates.
+
+\begin{corollary}[Circuit hardness without excluding conductor primes]\label{cor:allhard}
+For every sufficiently large $n$ there are $n^2$ pairwise geometrically nonisogenous curves over $\Q$ for which the rank-$n$ polynomial on \emph{all} positive squarefree twists requires $\exp(\Omega((\log n)^{4/3}))$ gates, even in the border model. The same curves give this order of lower bound for their full limiting rank polynomial.
+\end{corollary}
+\begin{proof}
+Fix $n$ first, and let $s=\lfloor n^{c(\log_2 n)^{1/3}}\rfloor-2$. In the finite-dimensional space of polynomials of degree at most $\max(n,2^s)$ in $n^2$ variables, the set of polynomials of border complexity at most $s$ over $\mathbb C$ is Euclidean closed. To recall the reason, there are finitely many labeled circuit shapes with at most $s$ gates, apart from their scalar constants. For one shape, sending the constants to all the coefficients is a polynomial map. Its Zariski-closed image closure consists precisely of its Laurent-series specializations. In one direction all polynomial identities of the image survive specialization. In the other, compactify the graph of the map in its constant coordinates and take a point above the specified limit. An algebraic curve through this point with general point in the original graph exists by curve selection on the irreducible graph closure. A local parameter on a normalized branch gives Laurent series for the original constants and power series for the finite output coordinates. A constant image needs only constant parameters. The finite union of these closed sets is Euclidean closed.
+
+By the preceding lower bound $2^{-h}\operatorname{per}(X)$ is outside this set, and hence has a Euclidean neighborhood disjoint from it. Corollary~\ref{cor:tv} gives tuples whose all-twist laws approach the uniform law on $C_n$ in total variation as closely as desired. Each rank-$n$ coefficient is an individual atom mass, so their polynomials eventually belong to this neighborhood. Their border sizes exceed $s$. The interpolation bound then applies to the whole limiting polynomial, with polynomial losses absorbed in the exponent. This argument establishes existence for each $n$ and gives no effective numerical radius for the neighborhood.
+\end{proof}
+
+\subsection{A stronger bound using only linearly many elliptic factors}
+The independent estimate of \cite[Theorem~1.1 and the sparse-supports corollary]{oai-perm} applies already to edge-weighted bipartite graphs of maximum degree three. For every sufficiently large $n$ it supplies a graph $H$ on $n+n$ vertices whose perfect-matching polynomial requires
+\[
+  \exp\!\left(\Omega\!\left(\frac{(\log n)^2}{(\log\log n)^2}\right)\right)
+  \tag{3}
+\]
+arithmetic gates over $\mathbb C$, even if the circuit is only required to approximate its degree-$n$ component. The source states this quantitative estimate in its manuscript. Its formalization catalogue records an eventual superpolynomial bound for exact circuits.
+
+Assign one coordinate to each edge of $H$. Let $C_H$ consist of the edge subsets with odd degree at every vertex, with degree taken modulo two. The polynomial supplied by the bound is nonzero, so $H$ has a perfect matching and $C_H$ is nonempty. It is an affine code. The inverse theorem supplies one geometrically distinct isogeny class of rational elliptic curves for each of its $|E(H)|\le3n$ coordinates. An odd edge subset has at least $n$ edges because every vertex on the left must be incident to one. At equality it has exactly one at each left vertex and exactly one at each right vertex. Hence the rank-$n$ polynomial of this product equals the perfect-matching polynomial of $H$ divided by $|C_H|$. Multiplication by one scalar transfers (3).
+
+In particular this lower bound holds for a rank statistic of an abelian variety of dimension between $n$ and $3n$. The unfiltered conclusion of Corollary~\ref{cor:allhard} holds with the same bound and dimension: for fixed $H$ the admissible rank-$n$ polynomial lies outside the relevant closed set of degree-$n$ output components by the cited theorem, and Corollary~\ref{cor:tv} approximates it by the all-twist rank-$n$ polynomials. Any circuit for the full rank polynomial already has this rank-$n$ polynomial as its degree-$n$ component. These bounds concern formal polynomials in independent edge weights.
+
+\subsection{Nine explicit curves and a six-cycle}\label{sec:nine}
+The case $n=3$ admits one common formula for all nine factors. Let
+\[
+ (T_{ij})=
+ \begin{pmatrix}5&7&35\\11&13&143\\55&91&5005\end{pmatrix},\qquad
+ K_T=1728T-1,
+ \qquad
+ F_T:\quad y^2+xy=x^3+\frac{36T}{K_T}x+\frac{T}{K_T}.
+\]
+Set $E_{ij}=F_{T_{ij}}^{(-131)}$. Their conductors and signs are, exactly,
+\[
+             N(E_{ij})=131^2 T_{ij}K_{T_{ij}}^2,\qquad
+             w(E_{ij})=-(-1)^{\omega(T_{ij})},
+\]
+where $\omega$ counts distinct prime factors.
+
+To verify the local data, put $T=T_{ij}$. The displayed model has $c_4=-1/K_T$, $c_6=1/K_T$, $\Delta=-T/K_T^3$, and $j=1/T$. Thus it has good reduction away from $T K_T$, including at $2$ and $3$. At $p\mid T$ it has $v_p(\Delta)=1$ and $-c_6\equiv1\pmod p$ and hence split multiplicative reduction. Every $K_T$ is squarefree. The complete prime factorizations in row order are
+\[
+\begin{pmatrix}
+53\cdot163 &5\cdot41\cdot59 &197\cdot307\\
+83\cdot229&7\cdot3209&109\cdot2267\\
+7\cdot13577&157247&37\cdot233747
+\end{pmatrix}.
+\]
+At each $p\mid K_T$, scaling the local short model to integral coefficients gives minimal valuations $(3,5,9)$ for $(c_4,c_6,\Delta)$ and Kodaira type $\mathrm{III}^*$. The conductor exponent is two and the local root number is $(-2/p)$, by the tame formula in
+\href{https://doi.org/10.5802/jtnb.1112}{J. Desjardins, Proposition 3.1}.
+The product of these signs is the Jacobi symbol $(-2/K_T)=-1$, since $K_T\equiv7\pmod8$. The sign at infinity is $-1$, giving $w(F_T)=(-1)^{\omega(T)}$.
+The fundamental discriminant $-131$ is coprime to every $T K_T$. It is a nonzero square modulo each of $5,7,11,13$. Its character has value $-1$ at $-1$, so \eqref{eq:sign} gives the asserted sign and the coprime twist conductor formula gives the asserted conductor. Finally, the nine $T$ have different prime supports. For any two curves there is a prime at which one has integral $j$ and the other has nonintegral $j$. Potentially good reduction is invariant under geometric isogeny, so all nine are pairwise geometrically nonisogenous.
+
+The character bits for $5,7,11,13$ occupy the four entries of the upper left $2\times2$ block. The other five ranks on the density-one set complete these four bits to odd row and column sums. Of the $16$ possible rank matrices, six have total rank $3$, nine have rank $5$, and one has rank $9$. As a concrete graph take $K_{3,3}$ with its three diagonal edges removed. This six-cycle has two perfect matchings. Doubling just the three diagonal elliptic factors produces a $12$-dimensional abelian variety whose coprime quadratic twists have Mordell--Weil rank exactly $3$ with relative density $1/8$.
+
+For this same $12$-dimensional variety, counting \emph{all} positive squarefree twists gives the rank-$3$ density
+\[
+              \frac{7129432042037447235266083}{85570034828744622782545920}
+                   =0.0833169234569\ldots .
+\]
+Here are the local rules for reproducing the fraction. View rank-parity vectors as bits in $\F^9$, placed in row order. Start at the vector whose entries are $(1-w(E_{ij}))/2$. At an odd prime $p$, let $b_p$ mark the entries with $p\mid T$, and let $c_p$ mark the entries with $p\mid K_T$ and $p\equiv3\pmod4$. Independently at each prime, add one of the vectors
+\[
+  0,\qquad b_p,\qquad b_p+c_p
+  \quad\text{with probabilities}\quad
+  \frac p{2(p+1)},\quad\frac p{2(p+1)},\quad\frac1{p+1}.
+\]
+Terms with $b_p=c_p=0$ may be omitted.
+
+Indeed, for any $d$ let $h$ be the product of the odd conductor primes dividing $d$, and choose $u=\pm h\equiv1\pmod4$. First twist by $u$ and then by the square class $d/u$. The latter character is coprime to every new conductor. Indeed, only the original odd bad primes can occur in those conductors, and the squarefree representative of $d/u$ is coprime to all of them. All nine curves remain good at $2$ after twisting by $u$. At $p\mid h$ a split multiplicative factor becomes $\mathrm I_1^*$ with sign $(-1/p)$, a type $\mathrm{III}^*$ factor becomes $\mathrm{III}$ with the same sign, a good factor becomes $\mathrm I_0^*$ with sign $(-1/p)$, and a factor at $131$ becomes good. In \eqref{eq:sign} for the second twist the factor at $-1$ is $\operatorname{sgn}u=\prod_{p\mid h}(-1/p)$. Combining these signs, the ramified contribution relative to the base signs is $b_p+c_p$ in bit notation. At odd conductor primes $p\nmid h$ the two twists combine to the usual Legendre bit of $d$ times $b_p$. The primes outside the conductor, including $2$, are accounted for by the coprime twist formula. The squarefree local densities give the three probabilities above. Convolve them over the eleven primes
+\[
+  5,7,11,13,59,83,163,307,2267,157247,233747 .
+\]
+Sum the resulting masses of words $v$ satisfying
+$|v|+v_{11}+v_{22}+v_{33}=3$. The accompanying integer-arithmetic checker performs this computation.
+
+\section{Prior work and open questions}
+\paragraph{Scope and related work.}
+Cowland Kellock and Dokchitser \cite{kellock} analyze twist signs, their periodicity, and examples of related families with constrained signs. Bui, Florea, Keating and Roditty-Gershon \cite{functionfield} study correlations of twists of pairs of curves over function fields. The new construction here concerns arbitrary affine codes for actual rational ranks on a coprime twist family. The perfect-matching construction further identifies a symbolic rank statistic equal to the permanent. Its statistical conclusion uses the repository density theorem explicitly. The local construction, the root-sign distributions, and the finite example of sign counts hold independently of that theorem. A literature search located the cited antecedents but does not establish priority. The distribution concerns densities of exact ranks. It supplies no higher-moment estimate for exceptional twists.
+
+\paragraph{Further questions.} Can the exact matching formula hold on all positive squarefree parameters, including ramified twists, for a suitably chosen array? What is the least conductor height needed for a prescribed code? Effective error bounds for the density of rank vectors in terms of the conductors and $n$ would relate the limiting formulas here to finite twist counts.
+\begin{thebibliography}{9}\small
+\bibitem{goldfeld} OpenAI, \emph{Goldfeld's analytic density conjecture and the $2$-converse for elliptic curves}, 2026, Theorem 1.2.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Goldfelds-analytic-density-conjecture-and-the-2-converse-for-elliptic-curves-October-7-2026/build/sections/00-introduction.tex}{Pinned theorem source}.
+\bibitem{bsd} OpenAI, \emph{Exact Birch--Swinnerton-Dyer formula from low Selmer corank}, 2026, Theorem 1.1.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/build/sections/01-introduction.tex}{Pinned theorem source}.
+\bibitem{sign} H. Darmon and G. Tornar\'ia, \emph{Stark--Heegner points and the Shimura correspondence}, Compos. Math. \textbf{144} (2008), 1155--1175, introduction. \href{https://www.math.mcgill.ca/darmon/pub/Articles/Research/48.GKZ/paper.pdf}{Authors' version}.
+\bibitem{oai-perm} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex}{Theorem~1.1} and \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/comparison.tex}{sparse-supports corollary}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/379.md}{Formalization scope}.
+\bibitem{silverman} J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed., Springer, 2009, Chapters V and VII. See also \emph{Advanced Topics in the Arithmetic of Elliptic Curves}, Springer, 1994, Chapter IV.
+\bibitem{kellock} L. Cowland Kellock and V. Dokchitser, \emph{Root numbers and parity phenomena}, Bull. Lond. Math. Soc. (2023). \href{https://doi.org/10.1112/blms.12931}{DOI}.
+\bibitem{functionfield} H. M. Bui, A. Florea, J. P. Keating and E. Roditty-Gershon, \emph{Moments of quadratic twists of elliptic curve $L$-functions over function fields}. \href{https://arxiv.org/abs/1902.00568}{arXiv:1902.00568}.
+\bibitem{data} LMFDB collaborators, rational elliptic curve records
+\href{https://www.lmfdb.org/EllipticCurve/Q/20/a/1}{20.a1},
+\href{https://www.lmfdb.org/EllipticCurve/Q/14/a/1}{14.a1}, and
+\href{https://www.lmfdb.org/EllipticCurve/Q/70/a/1}{70.a1}.
+\end{thebibliography}
+\end{document}

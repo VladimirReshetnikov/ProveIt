@@ -1,0 +1,649 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\atanh}{atanh}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Om}{\mathcal\Omega}
+\newcommand{\Cstar}{C_*}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\bra{#1}}
+\newcommand{\eopt}{e^{\mathrm{opt}}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\hypersetup{pdftitle={A sharp correlation threshold for communication through thermal qubit baths},pdfauthor={Research synthesis prepared with ChatGPT}}
+\title{A sharp correlation threshold for communication\\through thermal qubit baths}
+\author{Research synthesis prepared with ChatGPT}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the worst-case classical communication capacity of a fixed
+qubit excitation-exchange interaction when every bath qubit has a known
+thermal marginal but the joint bath may have arbitrary quantum
+correlations. A prescribed total-correlation budget $\Delta_n=o(n)$ leaves
+the independent-bath capacity unchanged. Every budget with
+$\limsup_n\Delta_n/n>0$, however small that positive limsup, gives the
+temperature-independent value $1-h_2((1-\sqrt{1-\gamma})/2)$.
+For $0<\gamma<1$ this is strictly smaller unless the bath marginal is
+maximally mixed.
+At intermediate rates, a fixed positive total-correlation budget changes
+optimal worst-case decoding error to exactly order $1/n$. More generally,
+budgets bounded below and sublinear give error of order $\Delta_n/n$.
+The lower-capacity code uses independent $X$ eigenstates and separate
+$X$ measurements: its induced binary channel is exactly memoryless for
+every joint bath state. The converse bath can be fully separable and
+diagonal. The imported input is the repository's additive classical
+capacity theorem for generalized amplitude damping; the new assertions
+and their proofs are given here. Historical priority is not established,
+and the new results have not been formalized in Lean.
+\end{abstract}
+
+\section{Model and main results}
+
+The distinction studied here is between knowledge of each bath qubit and
+knowledge of the whole bath. All one-qubit marginals will be fixed
+exactly. The permitted correlations can include coherent and entangled
+states, although the baths used in the converse are diagonal mixtures of
+two product states.
+
+\subsection{Interaction, thermal convention, and codes}
+
+Write $h_2(t)=-t\log_2t-(1-t)\log_2(1-t)$, with the continuous endpoint
+values. All entropies and relative entropies in this paper use base-two
+logarithms. Fix a damping probability $\gamma\in[0,1]$, and put
+$c=\sqrt{1-\gamma}$ and $s=\sqrt\gamma$. The system and bath are qubits,
+with the system factor first. We use the following particular
+excitation-preserving unitary:
+\begin{align}
+ U_\gamma\ket{00}&=\ket{00},&
+ U_\gamma\ket{01}&=c\ket{01}-s\ket{10},\label{eq:unitary}\\
+ U_\gamma\ket{10}&=s\ket{01}+c\ket{10},&
+ U_\gamma\ket{11}&=\ket{11}.\notag
+\end{align}
+Thus this paper specifies the phases of the interaction, not merely its
+population-transfer probabilities. For $n$ uses, each system qubit
+interacts once with its own bath qubit. After the natural reordering of
+tensor factors the joint interaction is $U_\gamma^{\otimes n}$.
+
+For a bath state $\omega$ on $n$ qubits, define
+\begin{equation}\label{eq:blockchannel}
+ \N_{\gamma,\omega}^{(n)}(\rho)
+ =\Tr_{E^n}\bigl[U_\gamma^{\otimes n}
+                   (\rho\otimes\omega)
+                  (U_\gamma^*)^{\otimes n}\bigr].
+\end{equation}
+The bath is initially independent of the encoded signal and of its
+message. It may depend on the public code and on $n$. There is no access
+to the bath output, feedback, or preshared sender--receiver entanglement.
+
+The thermal state with excited-state population $\nu$ is
+$\tau_\nu=\diag(1-\nu,\nu)$. For a single independent thermal bath,
+\eqref{eq:blockchannel} is the generalized amplitude-damping channel
+\begin{equation}\label{eq:gad}
+ \A_{\gamma,\nu}
+ \begin{pmatrix}1-p&z\\ \bar z&p\end{pmatrix}
+ =\begin{pmatrix}1-t&cz\\c\bar z&t\end{pmatrix},
+ \qquad t=(1-\gamma)p+\gamma\nu.
+\end{equation}
+In particular, $\nu=0$ is the ground-state bath and $\nu=1/2$ is the
+maximally mixed bath. This convention agrees with the imported
+repository theorem \cite{OAI-GAD}.
+
+An $(n,M)$ deterministic code consists of arbitrary input density
+matrices $\rho_1,\ldots,\rho_M$ on $n$ qubits and one output POVM
+$D_1,\ldots,D_M$. Each $\rho_m$ may be entangled across all uses.
+Its error for message $m$ and bath $\omega$ is
+\[
+ e_m(\omega)=1-\Tr\bigl[D_m\N_{\gamma,\omega}^{(n)}(\rho_m)\bigr].
+\]
+The average error is $e(\omega)=M^{-1}\sum_m e_m(\omega)$.
+Given bath families $\Om_n$, a rate $R$ is achievable if there are codes
+with $\liminf_n n^{-1}\log_2M_n\ge R$ and
+$\sup_{\omega\in\Om_n}e(\omega)\to0$. The supremum of such rates is
+the deterministic average-error capacity. Replacing the error by
+$\sup_{\omega\in\Om_n}\max_m e_m(\omega)$ defines maximal-error
+capacity. Our capacity formulas hold for both criteria.
+
+\subsection{A budget on total correlation}
+
+Fix $0<\nu<1$. For a bath with every one-qubit marginal $\tau_\nu$, its
+total correlation is
+\begin{equation}\label{eq:totalcorr}
+ T(\omega)=\sum_{j=1}^n S(\omega_j)-S(\omega)
+ =n h_2(\nu)-S(\omega)
+ =D\bigl(\omega\Vert\tau_\nu^{\otimes n}\bigr).
+\end{equation}
+The relative-entropy identity follows by expanding
+$\log(\tau_\nu^{\otimes n})$ as a sum of one-site operators.
+For any prescribed nonnegative sequence $\Delta=(\Delta_n)$ set
+\begin{equation}\label{eq:admissible}
+ \Om_n(\nu,\Delta_n)
+ =\{\omega:\ \omega_j=\tau_\nu\ (1\le j\le n),\quad
+                       T(\omega)\le\Delta_n\}.
+\end{equation}
+These are uncertainty sets specified separately at each blocklength;
+they are not assumed to arise from one projectively consistent process.
+The fixed-weight attacks below do also define consistent exchangeable
+infinite processes.
+
+Let $C_{\gamma,\nu}$ denote the ordinary unassisted classical capacity
+of \eqref{eq:gad}. Its accepted repository formula is stated in
+\cref{sec:input}. Define
+\begin{equation}\label{eq:Cstar}
+ q_\gamma=\frac{1-\sqrt{1-\gamma}}2,
+ \qquad \Cstar(\gamma)=1-h_2(q_\gamma).
+\end{equation}
+
+\begin{theorem}[Exact correlation-budget dichotomy]\label{thm:dichotomy}
+Let $0<\nu<1$, $0\le\gamma\le1$, and $\Delta_n\ge0$.
+The deterministic average-error and maximal-error capacities for
+\eqref{eq:admissible} coincide and equal
+\begin{equation}\label{eq:dichotomy}
+ C(\gamma,\nu;\Delta)=
+ \begin{cases}
+  C_{\gamma,\nu},&\Delta_n=o(n),\\[2mm]
+  \Cstar(\gamma),&\displaystyle\limsup_{n\to\infty}\Delta_n/n>0.
+ \end{cases}
+\end{equation}
+The second line includes an infinite limsup. These cases exhaust all
+nonnegative sequences. If $0<\gamma<1$ and $\nu\ne1/2$, then
+$C_{\gamma,\nu}>\Cstar(\gamma)$.
+\end{theorem}
+
+For example, the capacity at budget $\Delta_n=\delta n$ drops immediately
+from $C_{\gamma,\nu}$ at $\delta=0$ to $\Cstar(\gamma)$ at every
+$\delta>0$. A budget such as $\sqrt n$, despite growing without bound,
+preserves $C_{\gamma,\nu}$. The relevant distinction concerns the
+allowed scaling of a correlation budget, not the memory length of any
+one fixed bath model.
+
+For $R>0$, let $\eopt_n(R,\Delta_n)$ be the infimum, over codes with
+$M\ge\lceil 2^{nR}\rceil$, of their worst-case average error for
+\eqref{eq:admissible}. Define $\eopt_{n,\max}$ in the same way with
+maximal error.
+
+\begin{theorem}[Sharp reliability cost of sublinear correlations]
+\label{thm:reliability}
+Suppose $0<\gamma<1$, $0<\nu<1$, $\nu\ne1/2$, and
+\[
+ \Cstar(\gamma)<R<C_{\gamma,\nu}.
+\]
+If $\Delta_n=o(n)$ and $\inf_{n\ge n_0}\Delta_n>0$ for some $n_0$,
+then
+\begin{equation}\label{eq:theta}
+ \eopt_n(R,\Delta_n)=\Theta(\Delta_n/n),
+ \qquad
+ \eopt_{n,\max}(R,\Delta_n)=\Theta(\Delta_n/n).
+\end{equation}
+Constants may depend on $\gamma,\nu,R$ and the positive lower bound for
+$\Delta_n$. In particular, every fixed positive total-correlation budget
+$\Delta_n\equiv\Delta$ gives optimal error $\Theta(1/n)$.
+\end{theorem}
+
+These are optimal orders, not claims of an exact leading constant.
+The capacity theorem permits arbitrary entangled codewords in the
+converse. Its lower-capacity achievability needs only separate qubit
+preparations, separate qubit measurements, and an ordinary binary code.
+
+\section{Imported theorem and ordinary thermal capacity}\label{sec:input}
+
+The imported input is Theorem 1.1 and the finite-block additivity
+statement of the repository manuscript \cite{OAI-GAD}. Define
+\begin{align}
+ v_{\gamma,\nu}(p)
+   &=\gamma\nu(1-\nu)+\gamma(1-\gamma)(p-\nu)^2,\label{eq:v}\\
+ F_{\gamma,\nu}(p)
+   &=h_2((1-\gamma)p+\gamma\nu)
+    -h_2\!\left(\frac{1+\sqrt{1-4v_{\gamma,\nu}(p)}}2\right).
+       \label{eq:F}
+\end{align}
+The accepted statement is
+\begin{equation}\label{eq:import}
+ C_{\gamma,\nu}=\max_{0\le p\le1}F_{\gamma,\nu}(p),
+ \qquad
+ \chi(\A_{\gamma,\nu}^{\otimes n})=nC_{\gamma,\nu}.
+\end{equation}
+Here $\chi$ is unrestricted Holevo information, allowing entangled block
+signals. For a maximizing $p$, the two equiprobable pure signals
+\begin{equation}\label{eq:phasepair}
+ \phi_\pm(p)=\sqrt{1-p}\ket0\ \pm\sqrt p\ket1
+\end{equation}
+attain the one-use value. We assume this theorem as requested; we do not
+reprove or independently certify its repository formalization.
+
+We also use standard finite-alphabet classical--quantum coding with
+exponentially decreasing error at rates below the Holevo information.
+One source providing that conclusion is the direct proof and Remark 5
+of Bjelakovi\'c et al.\ \cite{BBJN}. Its singleton-channel case suffices
+here. For maximal error, ordinary expurgation of an exponentially small
+average-error code removes at most half the messages and preserves a
+positive exponent.
+
+\begin{lemma}[The maximally mixed reference bath]\label{lem:unital}
+For every $\gamma\in[0,1]$,
+\[
+ C_{\gamma,1/2}=\Cstar(\gamma),
+ \qquad
+ \chi(\A_{\gamma,1/2}^{\otimes n})=n\Cstar(\gamma).
+\]
+Every code with $M>1$ has average error $e_*(n,M)$ on the product bath
+$(I/2)^{\otimes n}$ satisfying
+\begin{equation}\label{eq:fano}
+ e_*(n,M)\ge
+ \pos{1-\frac{n\Cstar(\gamma)+1}{\log_2 M}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $\nu=1/2$ the channel sends a Bloch vector $(x,y,z)$ to
+$(cx,cy,c^2z)$. Its output Bloch-vector length is at most $c$, so every
+output entropy is at least $h_2((1+c)/2)=h_2(q_\gamma)$.
+The entropy of the mean output is at most one. The equal $X$ eigenstate
+ensemble attains their difference, proving the one-use formula.
+Equation~\eqref{eq:import} supplies the finite-block equality. The
+Holevo bound and Fano's inequality give
+$(1-e_*)\log_2M\le n\Cstar+h_2(e_*)\le n\Cstar+1$.
+No strong converse is used.
+\end{proof}
+
+\begin{lemma}[Strict temperature advantage for a product bath]
+\label{lem:strict}
+If $0<\gamma<1$ and $\nu\ne1/2$, then
+$C_{\gamma,\nu}>\Cstar(\gamma)$, including at $\nu=0,1$.
+\end{lemma}
+\begin{proof}
+Use the equal $X$ eigenstate ensemble, corresponding to $p=1/2$.
+Put $x=\sqrt{1-\gamma}>0$, $z=\gamma|1-2\nu|$, and
+$H(t)=h_2((1+t)/2)$. Its Holevo information is
+\[
+ f(z)=H(z)-H(\sqrt{x^2+z^2}).
+\]
+The admissible values satisfy $x^2+z^2\le1-\gamma+\gamma^2<1$.
+For $z>0$, writing $r=\sqrt{x^2+z^2}>z$,
+\[
+ f'(z)=\frac{z}{\ln2}
+       \left(\frac{\atanh r}{r}-\frac{\atanh z}{z}\right)>0.
+\]
+Indeed $\atanh t/t=\sum_{k\ge0}t^{2k}/(2k+1)$ is strictly
+increasing on $(0,1)$. Thus $f(z)>f(0)=\Cstar(\gamma)$.
+The capacity is at least the Holevo information of this ensemble.
+\end{proof}
+
+\section{A binary channel that ignores the whole bath}
+
+The following identity is the mechanism behind the universal lower
+bound. Let $X$ and $Z$ denote the Pauli matrices.
+
+\begin{lemma}[Exact reduction for every joint bath]\label{lem:blind}
+Prepare system qubit $j$ in the $X$ eigenstate with eigenvalue
+$x_j\in\{-1,1\}$ and measure $X$ on each output, obtaining
+$y_j\in\{-1,1\}$. For every $n$-qubit bath state $\omega$,
+\begin{equation}\label{eq:bsc}
+ \Pr_\omega(y^n\mid x^n)
+   =\prod_{j=1}^n\frac{1+c x_jy_j}{2}.
+\end{equation}
+The induced classical channel is exactly $n$ independent uses of the
+binary symmetric channel with crossover probability $q_\gamma$.
+\end{lemma}
+\begin{proof}
+Direct multiplication of the matrix in \eqref{eq:unitary} gives
+\begin{equation}\label{eq:heisenberg}
+ U_\gamma^*(X\otimes I)U_\gamma
+       =cX\otimes I-sZ\otimes X.
+\end{equation}
+For the input $X$ eigenstate $\ket{x}$,
+$\bra{x}X\ket{x}=x$ and $\bra{x}Z\ket{x}=0$. Therefore the output
+measurement $\Pi_y=(I+yX)/2$ induces on its bath qubit the effect
+\[
+ \bra{x}U_\gamma^*(\Pi_y\otimes I)U_\gamma\ket{x}
+       =\frac{1+cxy}{2}I.
+\]
+For a product input and product output measurement, the induced joint
+bath effect is the tensor product of these scalar effects. Its trace
+against any $\omega$ equals \eqref{eq:bsc}. This step uses no
+independence, commutativity, or separability assumption on the bath.
+\end{proof}
+
+Classical binary coding now gives rate $\Cstar(\gamma)$ with vanishing
+maximal error uniformly over all joint bath states. This also proves a
+lower bound for every smaller uncertainty class considered here. The
+physical one-use output channel need not be memoryless: only the
+particular input-and-measurement protocol in \cref{lem:blind} has that
+property.
+
+\section{Sublinear correlation preserves the thermal capacity}
+
+We first isolate a useful error-transfer statement.
+
+\begin{lemma}[Relative entropy transfers reliable codes]\label{lem:transfer}
+Let $\sigma$ be a reference bath, and consider one fixed code. If its
+reference average error is $q\in(0,1)$, then for any bath $\omega$ with
+$D(\omega\Vert\sigma)\le\Delta$, its average error $p$ satisfies
+\begin{equation}\label{eq:transfer}
+ p\le\frac{\Delta+1}{\log_2(1/q)}.
+\end{equation}
+The same inequality holds separately for every message, with its own
+reference error. If $q=0$ and the relative entropy is finite, then $p=0$.
+\end{lemma}
+\begin{proof}
+For a fixed code and the uniform message distribution, the experiment
+``encode, interact, decode, report whether decoding failed'' is a
+quantum-to-classical channel from the bath state to a binary outcome.
+Relative-entropy data processing yields
+\[
+ \Delta\ge d_2(p\Vert q)
+ =-h_2(p)-p\log_2q-(1-p)\log_2(1-q)
+ \ge p\log_2(1/q)-1.
+\]
+For a particular message, use the same experiment with that message
+fixed. The assertion for $q=0$ follows from finite relative entropy
+after this binary measurement.
+\end{proof}
+
+\begin{proof}[Proof of the first line of \cref{thm:dichotomy}]
+The product bath $\tau_\nu^{\otimes n}$ belongs to every uncertainty
+set, so the capacity is at most $C_{\gamma,\nu}$, for either error
+criterion. Let $R<C_{\gamma,\nu}$. Choose a slightly larger rate below
+$C_{\gamma,\nu}$ and a phase-pair ensemble from \eqref{eq:phasepair}
+whose Holevo information exceeds that rate. Standard finite-alphabet
+coding and expurgation give codes of rate at least $R$, for all large
+$n$, with reference maximal error at most $2^{-bn}$ for some $b>0$.
+Here the reference bath is $\tau_\nu^{\otimes n}$.
+
+For every admissible bath, \eqref{eq:totalcorr} and
+\cref{lem:transfer} give, uniformly in the message,
+\begin{equation}\label{eq:uppererror}
+ \sup_{\omega\in\Om_n(\nu,\Delta_n)}\max_m e_m(\omega)
+      \le\frac{\Delta_n+1}{bn}.
+\end{equation}
+This tends to zero when $\Delta_n=o(n)$. Taking $R$ up to
+$C_{\gamma,\nu}$ proves the claimed equality.
+\end{proof}
+
+The proof uses the full quantum relative entropy. Consequently the
+sublinear-budget statement includes baths entangled across arbitrarily
+many sites. It does not assume short-range correlations or an
+approximation of the bath by a separable state.
+
+\section{A small hot component gives the converse}
+
+For fixed $0<\nu<1$ and
+$0<w<2\min(\nu,1-\nu)$, define
+\begin{equation}\label{eq:mixture}
+ r(w)=\frac{\nu-w/2}{1-w},\qquad
+ \omega_n(w)=w(I/2)^{\otimes n}+(1-w)\tau_{r(w)}^{\otimes n}.
+\end{equation}
+Both components are ordinary product baths. Their mixture has a single
+shared classical flag. Its local states satisfy exactly
+\begin{equation}\label{eq:marginal}
+ w\tau_{1/2}+(1-w)\tau_{r(w)}=\tau_\nu.
+\end{equation}
+
+\begin{lemma}[Correlation and error of the mixture]\label{lem:mixture}
+The state \eqref{eq:mixture} is admissible whenever
+\begin{equation}\label{eq:Ebound}
+ \Delta_n\ge nE_\nu(w),\qquad
+ E_\nu(w)=h_2(\nu)-w-(1-w)h_2(r(w)).
+\end{equation}
+Here $E_\nu(w)\ge0$ and $E_\nu(w)\to0$ as $w\downarrow0$.
+For every $(n,M)$ code,
+\begin{equation}\label{eq:mixerr}
+ e(\omega_n(w))\ge
+ w\pos{1-\frac{n\Cstar(\gamma)+1}{\log_2M}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Entropy concavity gives
+$S(\omega_n(w))\ge wn+(1-w)n h_2(r(w))$.
+Together with \eqref{eq:totalcorr}, this proves the upper bound on
+total correlation. Nonnegativity of $E_\nu(w)$ is binary entropy
+concavity applied to \eqref{eq:marginal}; its limit follows by
+continuity. The error is affine in the bath:
+\[
+ e(\omega_n(w))
+ =w e((I/2)^{\otimes n})+(1-w)e(\tau_{r(w)}^{\otimes n})
+ \ge w e((I/2)^{\otimes n}).
+\]
+Apply \cref{lem:unital}.
+\end{proof}
+
+\begin{proof}[Proof of the second line of \cref{thm:dichotomy}]
+Suppose the limsup is positive. There are a $\delta>0$ and infinitely
+many $n$ with $\Delta_n\ge\delta n$. Choose one fixed sufficiently
+small $w>0$ with $E_\nu(w)\le\delta$. On those blocklengths,
+$\omega_n(w)$ is admissible. If a sequence of codes has asymptotic
+rate $R>\Cstar(\gamma)$, choose
+$\Cstar(\gamma)<R'<R$. Eventually $\log_2 M_n\ge nR'$.
+Equation~\eqref{eq:mixerr} bounds the worst-case average error below,
+along the infinite subsequence, by a quantity tending to
+$w(1-\Cstar/R')>0$. Hence no such rate is achievable. Maximal error is
+at least average error. The bath-independent code of
+\cref{lem:blind} gives the matching maximal-error lower bound.
+\end{proof}
+
+This argument requires only a positive error obstruction. It does not
+assert that every code above $\Cstar$ has error tending to one.
+Such a strong-converse claim would not follow from a fixed positive
+mixture weight.
+
+\subsection{No correlation budget and pure local marginals}
+
+\begin{corollary}[Exact capacity with only local thermal data]
+\label{cor:unrestricted}
+If $0<\nu<1$ and the only bath restriction is
+$\omega_j=\tau_\nu$ for every $j$, the capacity is
+$\Cstar(\gamma)$ for both error criteria.
+If $\nu=0$ or $1$, the capacity is respectively
+$C_{\gamma,0}=C_{\gamma,1}$.
+Thus for $0<\gamma<1$ the capacity has a strict discontinuity at either
+pure-state endpoint of the allowed local marginal.
+\end{corollary}
+\begin{proof}
+For interior $\nu$, every bath has
+$T(\omega)\le nh_2(\nu)$, so \cref{thm:dichotomy} applies.
+Alternatively take $w=2\min(\nu,1-\nu)$ in
+\eqref{eq:mixture}, with a pure compensating bath; at $\nu=1/2$ use
+the hot product bath directly.
+
+If one marginal of a positive bipartite state is a rank-one projection,
+the joint state is supported on that rank-one factor: positivity makes
+all rows and columns outside its support vanish. It therefore factors
+as that pure state tensor a state of the remaining factors. Repeating
+this observation proves that pure one-site marginals force the whole
+bath to be their product. The channel is ordinary damping or its
+bit-flipped version. Strictness follows from \cref{lem:strict}.
+\end{proof}
+
+At zero correlation budget, \eqref{eq:totalcorr} forces a product bath
+even when the marginals are mixed. Thus the same strict gap occurs
+between exactly zero correlation and every positive permitted
+correlation density, for $\nu\ne1/2$.
+
+\section{A finite-block bound and optimal error order}
+
+We now choose the mixture weight quantitatively. Set
+\begin{equation}\label{eq:K}
+ m_\nu=\min(\nu,1-\nu),\qquad
+ L_\nu=D(\tau_{1/2}\Vert\tau_\nu)
+       =-1-\tfrac12\log_2(\nu(1-\nu)),\qquad
+ K_\nu=L_\nu+\frac{1}{2\nu(1-\nu)\ln2}.
+\end{equation}
+For $0<w\le m_\nu$, the number $r(w)$ lies in $[0,1]$ and
+\[
+ |r(w)-\nu|=
+ \frac{w|\nu-1/2|}{1-w}\le w.
+\]
+The classical bound $D(P\Vert Q)\le\chi^2(P,Q)/\ln2$ gives
+\begin{equation}\label{eq:bernoulli}
+ D(\tau_{r(w)}\Vert\tau_\nu)
+ \le\frac{(r(w)-\nu)^2}{\nu(1-\nu)\ln2}.
+\end{equation}
+For completeness, it follows by applying $\ln u\le u-1$ termwise
+in the relative-entropy sum.
+
+Convexity of relative entropy in its first argument, its tensor-product
+additivity, and $w\le1/2$ now imply
+\begin{align}
+ T(\omega_n(w))
+ &\le n\bigl[w L_\nu+(1-w)
+                      D(\tau_{r(w)}\Vert\tau_\nu)\bigr]\notag\\
+ &\le n\left[w L_\nu+
+                    \frac{w^2}{\nu(1-\nu)\ln2}\right]
+ \le nK_\nu w.\label{eq:linearT}
+\end{align}
+
+\begin{proposition}[Explicit minimax lower bound]\label{prop:finite}
+For $0<\nu<1$, $M>1$, and $\Delta_n\ge0$, every $(n,M)$ code obeys
+\begin{equation}\label{eq:finitebound}
+ \sup_{\omega\in\Om_n(\nu,\Delta_n)} e(\omega)
+ \ge
+ \min\!\left\{m_\nu,\frac{\Delta_n}{nK_\nu}\right\}
+ \pos{1-\frac{n\Cstar(\gamma)+1}{\log_2M}}.
+\end{equation}
+The same right-hand side is a lower bound on worst-case maximal error.
+\end{proposition}
+\begin{proof}
+If $\Delta_n=0$ the stated bound is zero. Otherwise use
+\eqref{eq:mixture} with
+$w=\min\{m_\nu,\Delta_n/(nK_\nu)\}$. Equation~\eqref{eq:linearT}
+ensures admissibility. Apply \eqref{eq:mixerr}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:reliability}]
+For codes with $\log_2M\ge nR$, the last factor of
+\eqref{eq:finitebound} is eventually bounded below by a positive
+constant because $R>\Cstar(\gamma)$. Since $\Delta_n=o(n)$, the
+minimum eventually equals $\Delta_n/(nK_\nu)$. This proves the
+$\Omega(\Delta_n/n)$ bound for optimal average and maximal error.
+
+As in the proof of the first capacity formula, choose reference codes
+of rate above $R$ and reference maximal error at most $2^{-bn}$.
+After expurgation they still have at least $\lceil 2^{nR}\rceil$
+messages for all sufficiently large $n$. Equation~\eqref{eq:uppererror}
+gives the upper bound $(\Delta_n+1)/(bn)$, which is
+$O(\Delta_n/n)$ under the positive lower-bound assumption.
+\end{proof}
+
+The loss of exponential reliability is therefore unavoidable, even
+when the entire $n$-qubit bath is allowed only one fixed positive number
+of bits of total correlation. At the same time, all rates below the
+ordinary thermal capacity remain achievable. This separates capacity
+from reliability in a quantitatively sharp way.
+
+\section{Scope, provenance, and novelty assessment}
+
+\paragraph{What is derived here.}
+The specific new synthesis is the exact correlation-budget dichotomy,
+the uniform quantum-bath reduction \eqref{eq:bsc}, and the matching
+$\Theta(\Delta_n/n)$ minimax error law at intermediate rates.
+The proof combines an operator identity, relative-entropy data
+processing, a two-component bath construction, and the imported
+finite-block capacity theorem. The hot-component obstruction is a
+standard mixed-channel idea; the coding and entropy tools are also
+standard. We do not claim novelty for those ingredients.
+
+\paragraph{Relationship to existing work.}
+Generalized amplitude-damping capacities and bounds have an extensive
+literature; Khatri, Sharma, and Wilde \cite{KSW} provide a detailed
+account. The exact single-channel capacity is an imported result, not
+a contribution of this paper. Fang's recent work \cite{Fang} also
+states exact capacity and a strong-converse exponent. We do not need
+its stronger converse.
+
+Quantum jammers that can choose entangled bath inputs already appear
+in the fully quantum arbitrarily varying-channel framework of Boche,
+Deppe, N\"otzel, and Winter \cite{BDNW}; more recent minimax formulas
+are given by Cao, Yao, and Berta \cite{CYB}. Those are relevant general
+frameworks. Our proof does not invoke a general jammer capacity
+formula, and its constrained bath families are explicitly defined in
+\eqref{eq:admissible}. D'Arrigo et al.\ \cite{DABFM} study a particular
+fully correlated two-qubit amplitude-damping channel. That is a
+different specified memory channel, rather than the present worst case
+over arbitrary joint baths with fixed one-site marginals and a total
+correlation budget.
+
+\paragraph{Search scope and status.}
+A focused search on December 1, 2026 covered the named repository,
+arbitrarily varying amplitude damping, fully quantum jammers,
+correlated thermal baths, and classical capacities of memory channels.
+It found the related sources above, but did not identify this exact
+budget dichotomy together with its reliability law. This is limited
+evidence, not a priority certification or a field-level breakthrough
+assessment. The proofs are complete relative to the imported theorem
+and the stated standard coding input. The companion script verifies
+the finite-dimensional identities and explicit mixture formulas;
+those checks do not constitute a Lean formalization or replace the
+analytic proofs.
+
+\paragraph{Important model boundaries.}
+The result concerns the precise unitary \eqref{eq:unitary}, parallel
+single collisions, a bath independent of the message and signal, and
+communication without feedback or preshared entanglement. It does not
+apply without further proof to sequential reuse of one bath particle,
+an arbitrary interaction with the same energy-transfer probabilities,
+signal--bath initial correlations, or a jammer that adapts the
+interaction during a codeword. The admissible correlated baths need
+not satisfy clustering, mixing, or a Gibbs-state condition for a local
+bath Hamiltonian. Such extra assumptions exclude some of the
+two-phase mixtures and may change the answer.
+
+\begin{thebibliography}{9}
+\bibitem{OAI-GAD}
+OpenAI, \emph{Classical capacity and entropy inequalities for generalized
+amplitude damping}, September 24, 2026, Theorem 1.1 and
+Corollary 1.2. Source snapshot in \texttt{openai/math}, commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Classical-capacity-and-entropy-inequalities-for-generalized-amplitude-damping-September-24-2026/build/paper.tex}{pinned LaTeX source}.
+
+\bibitem{BBJN}
+I. Bjelakovi\'c, H. Boche, G. Jan\ss en, and J. N\"otzel,
+\emph{Arbitrarily varying and compound classical-quantum channels and a
+note on quantum zero-error capacities}, 2012,
+\href{https://arxiv.org/abs/1209.6325v2}{arXiv:1209.6325v2};
+Theorem 4.1, Section 5, and Remark 5.
+
+\bibitem{KSW}
+S. Khatri, K. Sharma, and M. M. Wilde,
+\emph{Information-theoretic aspects of the generalized amplitude
+damping channel}, Phys. Rev. A \textbf{102}, 012401 (2020),
+\href{https://arxiv.org/abs/1903.07747v2}{arXiv:1903.07747v2}.
+
+\bibitem{Fang}
+K. Fang, \emph{The classical capacity of generalized amplitude-damping
+channels and its strong-converse exponent}, 2026,
+\href{https://arxiv.org/abs/2609.14621v2}{arXiv:2609.14621v2}.
+
+\bibitem{BDNW}
+H. Boche, C. Deppe, J. N\"otzel, and A. Winter,
+\emph{Fully Quantum Arbitrarily Varying Channels: Random Coding Capacity
+and Capacity Dichotomy}, Proc. ISIT 2018, 2012--2016,
+\href{https://arxiv.org/abs/1801.04572}{arXiv:1801.04572}.
+
+\bibitem{CYB}
+M. X. Cao, Y. Yao, and M. Berta,
+\emph{Channel coding against quantum jammers via minimax},
+November 2026 version,
+\href{https://arxiv.org/abs/2505.11362v3}{arXiv:2505.11362v3}.
+
+\bibitem{DABFM}
+A. D'Arrigo, G. Benenti, G. Falci, and C. Macchiavello,
+\emph{Classical and quantum capacities of a fully correlated amplitude
+damping channel}, Phys. Rev. A \textbf{88}, 042337 (2013),
+\href{https://arxiv.org/abs/1309.2219v3}{arXiv:1309.2219v3}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks,pdftitle={Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves},pdfauthor={Research note generated with AI assistance}]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\B}{\mathcal B}
+\title{Exact Euclidean Ramsey thresholds for\protect\\ sampled trigonometric moment curves}
+\author{Research note generated with AI assistance}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the tensor-field characterization of finite Euclidean Ramsey sets in OpenAI Math, family 172, we prove an exact classification of every finite integer sample of a weighted trigonometric moment curve. Let $D=\{0,\pm f_1,\ldots,\pm f_k\}$, where the $f_j$ are distinct positive integers, and let $z$ be a unit complex number. If $z$ is transcendental, the sample is Ramsey exactly when its cardinality is at most
+\[
+L(D)=|D+D|+|\{a+b:a,b\in D,\ a\ne b\}|.
+\]
+For algebraic $z$, all samples are Ramsey. The threshold is independent of the sampling indices and of the positive algebraic weights on the harmonics. The argument uses the order-two behavior of the tensor criterion near its diagonal, together with a confluent exponential Vandermonde rank theorem. Consecutive harmonics give $L=8k$; sufficiently separated harmonics give the sharp maximum $L=4k^2+2k+2$. This generalizes the previously reported eight-versus-nine threshold for consecutive samples on one circle. The proof is mathematical, not a newly kernel-checked formalization; priority is provisional.
+\end{abstract}
+
+\section{Statement and context}
+A finite nonempty set $A\subset\R^d$ is \emph{Euclidean Ramsey} if for each integer $r\ge2$ there exists an ambient dimension $N$ such that every $r$-coloring of $\R^N$ contains a monochromatic isometric copy of $A$ at its original scale. Colorings are arbitrary. This property is invariant under similarities (pull back the coloring by the ambient similarity) and is hereditary under taking nonempty subsets.
+
+Fix $k\ge1$, distinct positive integers $f_1,\ldots,f_k$, and positive real algebraic numbers $r_1,\ldots,r_k$. Write $R^2=\sum_j r_j^2$. For $|z|=1$ and $n\in\Z$, put
+\begin{equation}\label{eq:points}
+p(n;z)=\bigl(r_1\Rea z^{f_1n},r_1\Ima z^{f_1n},\ldots,r_k\Rea z^{f_kn},r_k\Ima z^{f_kn}\bigr).
+\end{equation}
+All these points lie on the sphere of radius $R$ in $\R^{2k}$. For $D=\{0,\pm f_1,\ldots,\pm f_k\}$ define the multiplicities and threshold
+\begin{equation}\label{eq:threshold}
+m_q=|\{(a,b)\in D^2:a+b=q\}|,\qquad
+L(D)=\sum_{q\in D+D}\min(2,m_q).
+\end{equation}
+Indeed, $m_q\ge2$ holds exactly when a representation with $a\ne b$ exists: distinct pairs occur in both orders, and there is at most one diagonal pair for a fixed sum. Thus \eqref{eq:threshold} equals the formula in the abstract.
+
+\begin{theorem}[Frequency-sumset threshold]\label{thm:main}
+Let $S\subset\Z$ be finite and nonempty. If $z$ is transcendental and $|z|=1$, the points \eqref{eq:points} indexed by $S$ are distinct and
+\[
+\{p(n;z):n\in S\}\text{ is Ramsey}\quad\Longleftrightarrow\quad |S|\le L(D).
+\]
+If $z$ is algebraic and $|z|=1$, the set is Ramsey without any cardinality restriction (coincident points, if any, are counted only once).
+\end{theorem}
+
+The sole nonclassical input is the following theorem from the supplied repository. We assume its correctness as requested; no assertion of an independent verification of the upstream proof is made.
+
+\begin{theorem}[OpenAI tensor criterion \cite{openai}]\label{thm:criterion}
+Suppose $A=\{u_1,\dots,u_s\}\subset\R^d$ consists of distinct points, $s\ge2$, $d\ge1$, with full affine span. Set $F=\Q((u_i)_j:i,j)$, $B=F\otimes_\Q F$, and let $\mu:B\to F$ be multiplication. Write $v_i=(1,u_i)^T$, and use superscripts $L,R$ for the first and second tensor copies. Then $A$ is Ramsey if and only if there is a matrix $P\in M_{d+1}(B)$ such that
+\begin{equation}\label{eq:criterion}
+(v_i^L)^T P v_i^R=0\quad(1\le i\le s),\qquad
+\mu(P_{ab})=\delta_{ab}\quad(1\le a,b\le d).
+\end{equation}
+The augmented index $0$ is unrestricted in the second condition.
+\end{theorem}
+
+The repository comparator file
+\texttt{EuclideanRamsey.lean} has exactly this full-affine-span hypothesis and identity spatial block. Its scope note lists the five-point circular theorem and a nine-point example. In particular, it does not state Theorem~\ref{thm:main}. P\'alv\"olgyi \cite{palvolgyi} found cyclic seven-point counterexamples (generic circle points are very different from the single-orbit samples here). Subsequent work by Strinz \cite{strinz} reports that eight consecutive points of a circle are Ramsey and nine consecutive distinct points are Ramsey precisely when the unit step is algebraic. The case $k=1$ of our result extends that threshold to every finite set of integer indices, and $k>1$ supplies an entire dimension- and frequency-dependent family. We do not claim novelty for the already published special cases.
+
+\section{Two algebraic preliminaries}
+\subsection{Exponential interpolation}
+\begin{lemma}[Confluent exponential rank]\label{lem:exp}
+Let $q_1,\ldots,q_h$ be distinct real numbers, let $e_j\ge1$ be integers, and let $M=\sum_j e_j$. For every real $x>1$, the functions
+\[
+t^b x^{q_jt}\qquad (1\le j\le h,\ 0\le b<e_j)
+\]
+have an invertible evaluation matrix at any $M$ distinct real arguments. More generally, evaluating at $s$ distinct real arguments gives rank $\min(s,M)$.
+\end{lemma}
+\begin{proof}
+Every exponential polynomial with at least one nonzero coefficient polynomial, $g(t)=\sum_j p_j(t)e^{\lambda_j t}$, with distinct real $\lambda_j=q_j\log x$ and $\deg p_j<e_j$, has at most $M-1$ distinct real zeros. To see this, induct on the number of nonzero blocks. A single block is a polynomial times a nowhere-zero factor. Otherwise multiply by $e^{-\lambda_1t}$ and differentiate $e_1$ times. The first block vanishes; each other nonzero polynomial is transformed by the invertible operator $(d/dt+\lambda_j-\lambda_1)^{e_1}$ on polynomials of degree $<e_j$ (its constant diagonal in the monomial basis is nonzero). If the original function had $M$ distinct zeros, Rolle's theorem would give at least $M-e_1$ zeros of the nonzero derivative, contradicting induction. Zero blocks can simply be omitted; the bound with the original $M$ is then weaker. This proves the square statement. For $s<M$, retain initial segments of the blocks whose lengths sum to $s$ and apply the square statement. For $s>M$, restrict to any $M$ rows.
+\end{proof}
+\begin{corollary}\label{cor:rationalrank}
+When the $q_j$ and the distinct arguments $n_i$ are integers, the same rank conclusion holds for the matrix of $n_i^b x^{q_j n_i}$ over $K(x)$, for any characteristic-zero subfield $K\subset\C$. Here $x$ is an indeterminate.
+\end{corollary}
+\begin{proof}
+The indicated square minors are Laurent polynomials over $\Q$; at $x=2$ they are nonzero by Lemma~\ref{lem:exp}. The upper bound on rank is immediate.
+\end{proof}
+
+\subsection{Separable constants and descent}\label{sec:constants}
+\begin{lemma}[Relative tensor reduction]\label{lem:relative}
+If $E/\Q$ is a finite real number field contained in a real field $F$, the relative tensor ring $B_E=F\otimes_E F$ can be used instead of $B$ in \eqref{eq:criterion}, with its own multiplication map. Both existence conditions are equivalent. Moreover, with $K=E(i)$ and $F'=F(i)$, the existence condition can be tested over $B'_E=F'\otimes_K F'$, allowing a complex matrix but still requiring identity spatial block.
+\end{lemma}
+\begin{proof}
+The natural quotient $B\to B_E$ commutes with multiplication. In the opposite direction, choose a primitive element $\alpha$ of $E/\Q$ (the case $E=\Q$ is trivial). If $h(T)$ is its minimal polynomial, then in $E[T]$ we have $h(T)=(T-\alpha)g(T)$ with $g(\alpha)\ne0$. In $E\otimes_\Q E\cong E[T]/(h(T))$, the element $e=g(T)/g(\alpha)$ satisfies
+\[
+e^2=e,\quad \mu(e)=1,\quad e(c^L-c^R)=0\quad(c\in E).
+\]
+For the last identity first use $(T-\alpha)e=0$, then $c\in\Q[\alpha]$. Idempotence follows because $e-1$ is divisible by $T-\alpha$. Embed this element in $B$. The map $a\otimes_E b\mapsto e(a\otimes_\Q b)$ is well-defined, multiplicative, and commutes with multiplication (its image has unit $e$). It takes a relative certificate to an absolute one: all evaluations can be multiplied by $e$, and the identity spatial block after $\mu$ is unchanged.
+
+Since $F$ is real, $F\otimes_E K\cong F(i)$. Base change gives $B_E\otimes_E K\cong B'_E$. The involution induced by conjugation fixes exactly $B_E$ (write an element uniquely as $a+ib$). The coordinates in \eqref{eq:criterion} lie in $F$, and the equations and target identity block are real. Thus averaging a complex certificate with its conjugate yields a real one; the converse is base change.
+\end{proof}
+
+\begin{lemma}[Algebraic spherical configurations]\label{lem:algebraic}
+Every nonempty finite spherical configuration with real algebraic coordinates is Ramsey.
+\end{lemma}
+\begin{proof}
+For a full-affine-span configuration $A$ on a sphere of center $c$ and radius $R$, the center solves linear equations obtained by subtracting the sphere equations, so $c\in F^d$ and $R^2\in F$. The symmetric matrix
+\[
+J_c=\begin{pmatrix}\|c\|^2-R^2&-c^T\\-c&I_d\end{pmatrix}
+\]
+has $v_i^TJ_cv_i=0$. The coordinate field $F$ is a finite number field. The idempotent $e\in F\otimes_\Q F$ constructed above with $E=F$ satisfies $e(a^L-a^R)=0$ for all $a\in F$. Hence $eJ_c^L$ satisfies \eqref{eq:criterion}. To handle a configuration of smaller affine dimension, if it has at least two points, take an algebraic orthonormal frame of its affine span by Gram--Schmidt on algebraic difference vectors; translating to an algebraic origin gives algebraic coordinates in that span, still spherical by orthogonal projection of the sphere center. Apply the criterion there. A singleton is Ramsey directly.
+\end{proof}
+
+\section{The local form of the tensor criterion}
+From now on $z$ is transcendental. In particular, it is not a root of unity, so 
+$p(n;z)=p(m;z)$ implies $z^{f_1(n-m)}=1$ and hence $n=m$.
+
+For the proof it suffices to treat samples of at least $2k+1$ points. Indeed $L(D)\ge |D+D|\ge |D|=2k+1$, and every smaller sample can be enlarged to a sample of size $L(D)$; Ramsey-ness of the enlargement implies that of the sample.
+
+We may normalize the frequencies and indices as follows. Replace $S$ by $S-\min S$, which rotates each coordinate plane by a fixed unit complex number and hence preserves congruence. Divide the shifted indices by their positive gcd $g$, and replace $z$ by $z^g$. Divide the frequencies by their positive gcd $h$, and replace the new $z$ by its $h$th power. These operations leave all points unchanged except for the initial rotation; both $L(D)$ and transcendence are preserved (the frequency sumsets are merely scaled by $h$). In the normalized setting,
+\[
+0\in S,\quad\gcd(S)=1,\quad\gcd(f_1,\ldots,f_k)=1.
+\]
+Let $F$ be the real coordinate field of this normalized configuration, let $E=\Q(r_1,\ldots,r_k)\subseteq F$ (the point indexed by $0$ supplies the weights), and put $K=E(i)$. From \eqref{eq:points}, $F(i)$ contains $z^{f_j n}$ for every $j,n$ by dividing the complex coordinate by $r_j$. The exponents have gcd one by the two normalization conditions, so B\'ezout gives $z\in F(i)$. Conversely all real and imaginary coordinates lie in $K(z)$, since $\overline z=z^{-1}$. Therefore
+\begin{equation}\label{eq:field}
+F(i)=K(z).
+\end{equation}
+The number field $K$ is algebraic over $\Q$, so $z$ is transcendental over $K$.
+
+Write the two tensor variables as $x=z^L,y=z^R$. The ring $F(i)\otimes_K F(i)$ identifies with the localization of $K[x,y]$ obtained by inverting nonzero univariate polynomials in $x$ and in $y$; both $x,y$ are invertible. Multiplication is restriction to the diagonal $y=x$ followed by $x\mapsto z$.
+
+Let
+\[
+\mathcal O=K(x)[\epsilon]_{(\epsilon)},\qquad y=x(1+\epsilon).
+\]
+Here $\mathcal O$ consists of rational functions of $\epsilon$ over $K(x)$ regular at $\epsilon=0$. Its residue field is $K(x)$ and it embeds in $K(x)[[\epsilon]]$. The complex tensor ring embeds into $\mathcal O$: each allowed denominator has nonzero residue. Conversely every matrix over $\mathcal O$ that solves the homogeneous evaluations and has the required residue gives a tensor certificate. Indeed, clear a common denominator $b(x,y)\in K[x,y]$ with $b(x,x)\ne0$ (possible by regularity), and multiply the resulting matrix by $1/b(x,x)$ in the left copy of $K(z)$. The evaluations remain zero, and the matrix residue is unchanged. By Lemma~\ref{lem:relative} the resulting complex relative certificate descends to an absolute real certificate. Thus it suffices, and is necessary, to solve the equations locally over $\mathcal O$ with the prescribed residue. This step is crucial: a solution over the fraction field alone need not have any valid diagonal value.
+
+For $w\ne0$, write $V(w)=(w^a)_{a\in D}$ with any fixed order putting $0$ first. The augmented coordinate vector is $C V(w^n)$, with $C$ an invertible matrix over $K$ given by the constant coordinate and the two rows for each harmonic:
+\[
+r_j\frac{w^{f_j n}+w^{-f_j n}}{2},\qquad
+r_j\frac{w^{f_j n}-w^{-f_j n}}{2i}.
+\]
+Since $r_j\ne0$, these two rows give an invertible change of basis for that pair. If $|S|\ge |D|$, Corollary~\ref{cor:rationalrank} with the exponents $a\in D$ and multiplicities one shows that $(z^{an})_{n\in S,a\in D}$ has rank $|D|$. This follows by first taking the nonzero Laurent polynomial minor over $K(x)$ and then evaluating at the transcendental $z$. The configuration therefore has full real affine span, as required in Theorem~\ref{thm:criterion}.
+
+Let $W=C^T P C$. The evaluation equations become
+\begin{equation}\label{eq:eval}
+\sum_{a,b\in D} W_{ab} x^{an} y^{bn}=0\qquad(n\in S).
+\end{equation}
+For the natural sphere matrix $J=\diag(-R^2,I_{2k})$, the corresponding matrix $W^*=C^TJC$ is especially simple:
+\begin{equation}\label{eq:base}
+W^*_{00}=-R^2,\qquad W^*_{f_j,-f_j}=W^*_{-f_j,f_j}=r_j^2/2,
+\end{equation}
+with all other entries zero. Notice that this is a \emph{bilinear} transpose, not a Hermitian transpose. The desired residue in the positive direction is exactly $W^*$; the negative direction must allow all possible free augmented-row and -column entries, not just $W^*$.
+
+\section{Proof of the threshold}
+For each pair $(a,b)$, write its evaluation column (indexed by $n\in S$) as
+\[
+c_{ab}(\epsilon)=\bigl(x^{(a+b)n}(1+\epsilon)^{bn}\bigr)_{n\in S}.
+\]
+All entries are in $\mathcal O$, including for negative exponents. In each group $q=a+b$, choose a representative pair $(a_q,b_q)$ and put $U_q=c_{a_qb_q}$. If $m_q\ge2$, choose a second pair $(a'_q,b'_q)$; its second coordinate differs from $b_q$. Define
+\begin{equation}\label{eq:confluent}
+T_q=\frac{c_{a'_qb'_q}-c_{a_qb_q}}{(b'_q-b_q)\epsilon}.
+\end{equation}
+The difference has zero residue, so $T_q\in\mathcal O^{|S|}$. The residues are
+\begin{equation}\label{eq:residues}
+U_q(0)=(x^{qn})_{n\in S},\qquad T_q(0)=(n x^{qn})_{n\in S}.
+\end{equation}
+Their number is $L=L(D)$. By Corollary~\ref{cor:rationalrank}, this matrix has rank $\min(|S|,L)$, and adding the column $(n^2)_{n\in S}$ gives rank $\min(|S|,L+1)$, because the group $q=0$ has multiplicity at least two and adding $n^2$ merely extends its exponential-polynomial block.
+
+\subsection{Sufficiency: \texorpdfstring{$|S|\le L$}{sample size at most L}}
+It suffices to take $2k+1\le |S|\le L$ as explained above. Evaluate the constant matrix $W^*$ in \eqref{eq:eval}. The residual column is
+\begin{equation}\label{eq:residual}
+G_n(\epsilon)=\sum_{j=1}^k\frac{r_j^2}{2}
+\bigl((1+\epsilon)^{f_jn}+(1+\epsilon)^{-f_jn}-2\bigr).
+\end{equation}
+Its constant and linear terms vanish, so $G=\epsilon^2 H$ with $H\in\mathcal O^{|S|}$. By the residue-rank result we can select $|S|$ columns among the $U_q,T_q$ whose determinant has nonzero residue. The corresponding square matrix is invertible over the local ring $\mathcal O$ (adjugate and a unit determinant). Hence there exist coefficients $u_q,t_q\in\mathcal O$, with unused coefficients set to zero, such that
+\[
+\sum_q u_q U_q+\sum_{q:m_q\ge2} t_q T_q=-H.
+\]
+Multiply by $\epsilon^2$. On expanding each $T_q$ via \eqref{eq:confluent}, this expresses $-G$ as a combination of the original columns $c_{ab}$ whose coefficients are all in $\epsilon\mathcal O$: a $U_q$ coefficient is divisible by $\epsilon^2$, and a $T_q$ contributes opposite coefficients divisible by $\epsilon$. Add these coefficients to the entries of $W^*$ to obtain $W$ satisfying \eqref{eq:eval} with $W(0)=W^*$. Then $P=C^{-T}WC^{-1}$ has residue $J$, so its spatial block is the identity. The local-to-tensor descent in Section 3 and Theorem~\ref{thm:criterion} imply Ramsey-ness.
+
+\subsection{Necessity: \texorpdfstring{$|S|>L$}{sample size exceeds L}}
+Suppose a certificate exists. Work over $\mathcal O$ and expand
+\[
+W=W_0+\epsilon W_1+\epsilon^2W_2+O(\epsilon^3),\qquad P_0=C^{-T}W_0C^{-1}.
+\]
+The spatial block of $P_0$ is the identity. The residue equations are $v_n^TP_0v_n=0$, where $v_n=C V(x^n)$. Since the spatial coordinates have squared norm $R^2$, these equations assert that the affine function with constant term $(P_0)_{00}+R^2$ and linear coefficients $(P_0)_{0j}+(P_0)_{j0}$ vanishes on all points. The rank argument of Section 3 gives full affine span over $K(x)$. Thus $(P_0)_{00}=-R^2$ and the off-diagonal augmented entries are skew. Consequently $W_0=W^*+A$, where $A$ is skew and supported only at $(0,b),(b,0)$ for $b\in D\setminus\{0\}$. In particular $\sum_{a+b=q}(W_0)_{ab}=0$ for every $q$.
+
+For a matrix $M$ write the moments within each sum group as
+\[
+M[q,j]=\sum_{a+b=q} b^j M_{ab},\qquad j=0,1,2.
+\]
+The order-one term of \eqref{eq:eval}, using $(1+\epsilon)^{bn}=1+bn\epsilon+\binom{bn}{2}\epsilon^2+O(\epsilon^3)$, is
+\begin{equation}\label{eq:first}
+\sum_q x^{qn} W_1[q,0]+\sum_q n x^{qn} W_0[q,1]=0\qquad(n\in S).
+\end{equation}
+If $m_q=1$, the zeroth sum of $W_0$ already vanishes and hence $W_0[q,1]=0$. Thus only the $L$ columns in \eqref{eq:residues} appear. They are independent since $|S|>L$. We obtain $W_1[q,0]=0$ for every $q$ and $W_0[q,1]=0$ for every $q$. The baseline $W^*$ has zero first moments (its two opposite frequencies have equal weights), while the only possible skew contribution in each nonzero group $q\in D$ is $qA_{0q}$. Hence all augmented skew terms vanish: $W_0=W^*$.
+
+Now take the order-two coefficient. By \eqref{eq:base} and \eqref{eq:residual}, the baseline contributes exactly $\kappa n^2$, with
+\[
+\kappa=\frac12\sum_{j=1}^k r_j^2 f_j^2>0.
+\]
+The order-two equation is therefore
+\begin{equation}\label{eq:second}
+\sum_q x^{qn}W_2[q,0]+\sum_q nx^{qn}W_1[q,1]+\kappa n^2=0\qquad(n\in S).
+\end{equation}
+For singleton groups, $W_1[q,0]=0$ implies $W_1[q,1]=0$. Equation \eqref{eq:second} would then put the column $(n^2)_{n\in S}$ into the span of the $L$ columns \eqref{eq:residues}. But the augmented matrix has rank $L+1$ by Corollary~\ref{cor:rationalrank}, since $|S|\ge L+1$. This contradicts $\kappa\ne0$. Thus no local solution exists, and consequently no tensor certificate exists. The necessity half of the criterion proves non-Ramsey-ness.
+
+The algebraic case of Theorem~\ref{thm:main} follows from Lemma~\ref{lem:algebraic}, since all coordinates in \eqref{eq:points} are algebraic when $z$ and the weights are algebraic. This completes the proof.
+
+\section{Consequences and sharp extremal thresholds}
+\begin{corollary}[Consecutive harmonics]\label{cor:consecutive}
+For $f_j=j$ ($1\le j\le k$), the precise threshold is $8k$. In particular the $8k+1$ consecutive points of \eqref{eq:points} with $z=e^i$ form a non-Ramsey configuration all of whose proper nonempty subsets are Ramsey. The same holds for \emph{any} sample of $8k+1$ distinct integer indices.
+\end{corollary}
+\begin{proof}
+Here $D=[-k,k]\cap\Z$ and $D+D=[-2k,2k]\cap\Z$. Every sum except the two endpoints has a representation by distinct elements. Hence $L=(4k+1)+(4k-1)=8k$. The Lindemann theorem gives transcendence of $e^i$ because $i$ is nonzero algebraic. Apply Theorem~\ref{thm:main} and heredity.
+\end{proof}
+
+\begin{corollary}[Extremal frequencies]\label{cor:extreme}
+For any $k$ positive distinct frequencies, one has the sharp bounds
+\[
+8k\le L(D)\le4k^2+2k+2.
+\]
+The lower bound is attained by consecutive frequencies, and the upper bound is attained by $f_j=5^{j-1}$.
+\end{corollary}
+\begin{proof}
+Let $m=|D|=2k+1$ and order its elements $d_1<\cdots<d_m$. The chain $d_1+d_1,\ldots,d_1+d_m,d_2+d_m,\ldots,d_m+d_m$ has $2m-1$ distinct sums. Deleting its first and last terms leaves $2m-3$ sums of distinct elements. Hence $L\ge4m-4=8k$.
+
+For the upper bound, begin with formal unordered pairs with repetition of the symbols $0,\pm f_1,\ldots,\pm f_k$. Identify all $k+1$ pairs with formal sum zero; leave all other formal pairs distinct. This gives $m(m+1)/2-k=2k^2+2k+1$ classes. Of these, exactly $2k$ are nonzero repeated pairs, each with ordered multiplicity one. The remaining classes have ordered multiplicity at least two, including the zero class. The sum of truncated multiplicities is $2k+2(2k^2+1)=4k^2+2k+2$. Passing to actual integer sums can only merge classes, which cannot increase this sum because $\min(2,a+b)\le\min(2,a)+\min(2,b)$.
+
+For $f_j=5^{j-1}$ no additional formal sum collisions occur. Indeed, sums have coefficients in $\{-2,-1,0,1,2\}$ on the powers of $5$, and the difference between two coefficient vectors has entries of absolute value at most $4$. At its highest nonzero place $5^h$, the leading term has magnitude at least $5^h$, while all lower terms total at most $4\sum_{j<h}5^j=5^h-1$. Thus different coefficient vectors give different sums. The only repeated coefficient vector among unordered pairs is the zero class already identified. Equality follows.
+\end{proof}
+
+In ambient dimension $d=2k$, these bounds read $4d\le L\le d^2+d+2$. In particular the sparse harmonic examples have a sharp threshold quadratic in the ambient dimension rather than linear. Some values are shown below; every threshold value is the largest size of a Ramsey sample for a transcendental unit step.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$k$ & ambient $d$ & consecutive frequencies & powers of $5$\\
+\midrule
+1&2&8&8\\
+2&4&16&22\\
+3&6&24&44\\
+4&8&32&74\\
+5&10&40&112\\
+10&20&80&422\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{corollary}[Arbitrarily large minimal non-Ramsey spherical sets]\label{cor:minimal}
+For every frequency set as above and every transcendental unit $z$, every sample of size $L(D)+1$ is an inclusion-minimal non-Ramsey set. Moreover the infinite orbit contains arbitrarily close points, yet every subset of size $L(D)+1$ is non-Ramsey, no matter how short its arc on the trigonometric curve.
+\end{corollary}
+\begin{proof}
+The minimality follows by Theorem~\ref{thm:main}; since $z$ is not a root of unity, its powers are dense in the unit circle, and the parametrization of the moment curve is continuous. Any sufficiently small nonempty open parameter arc therefore contains infinitely many distinct orbit points.
+\end{proof}
+
+\section{Scope, novelty, and verification}
+The proof depends on the exact tensor criterion, not on an unproved conjecture about rank of a numerical matrix. The key reduction is to its local diagonal equations: at order zero the sphere equation is satisfied; at order one, the skew augmented row is forced to vanish in the overdetermined range; at order two, the additional independent column $n^2$ obstructs a lift. Conversely, when there are at most $L$ evaluations, first divided differences suffice to absorb the quadratic residual without changing the required residue. The exponential interpolation proof guarantees rank for all distinct integer sampling indices, including negative and nonconsecutive ones.
+
+The algebraic-weights hypothesis is substantive in the proof: we use a separable diagonal idempotent for $E=\Q(r_1,\ldots,r_k)$. We do not infer the same conclusion for independent transcendental weights, general real sampling parameters, or arbitrary finite points on the ambient sphere. Nor is the threshold a statement about all spherical configurations in $\R^{2k}$. The result is specific to this orbit family. The criterion is used exactly at its stated full-span range; small samples are handled by enlarging them, and algebraic cases by affine-span reduction.
+
+\paragraph{Prior-art check.} The three requested repository README files and OpenAI's family 172 catalogue, comparator statement and scope note were retrieved using GitHub. The other two repositories supply remarkable results but no ingredient needed for this proof. Targeted literature searches found the six-versus-seven circular threshold (Jones and Strinz), P\'alv\"olgyi's generic heptagon, and Strinz's exact nine-consecutive-point result, as well as his Möbius-invariance work. These are not claimed as new here. Searches for the multi-harmonic integer-sampling threshold and trigonometric moment curve Ramsey classification did not identify a matching theorem. This is evidence of possible novelty, not a proof of priority. A further search of unpublished work and expert review is appropriate before claiming a breakthrough in the publication record. The GitHub connector did not retrieve two attempted manuscript section paths; the formal statement and independent web rendering provided the relevant theorem and context.
+
+\paragraph{Reproducibility.} The accompanying \texttt{verify.py} implements exact rational rank checks at $x=2$ on small examples, verifies the order-two coefficient identity, verifies that the corrective first-jet system absorbs the quadratic residual, and tests sample ranks modulo a prime for larger examples. The script is a finite sanity check, not the proof of the general statements. No new Lean proof is claimed. The written proof isolates the rank lemma, local descent, and order-two contradiction to facilitate later formalization. The source record and output log are also included.
+
+\paragraph{Further research questions.} (i) Determine the threshold with transcendental weights, where both phase and radius directions can vary. (ii) Replace a single phase by several algebraically independent unit phases; the residue matrix then involves multivariate exponential-polynomial interpolation. (iii) Classify the achievable values of $L(D)$ between the sharp bounds. (iv) Develop explicit colorings or upper dimension bounds for the Ramsey side; the abstract criterion establishes existence but supplies no practical quantitative bound here. (v) Formalize the local certificate proof and the interpolation lemma against the family 172 Lean theorem.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, 23 September 2026, family 172, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Manuscript folder}; \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/EuclideanRamsey.lean}{comparator theorem}; \href{https://github.com/openai/math/blob/main/lean/docs/172.md}{scope note}.
+\bibitem{palvolgyi} D. P\'alv\"olgyi, \emph{A cyclic non-Ramsey heptagon}, 20 September 2026, \href{https://arxiv.org/abs/2609.23327}{arXiv:2609.23327} (including the AI-generated appendix, marked unchecked by the author).
+\bibitem{strinz} W. Strinz, \emph{The radian nine-gon is Euclidean Ramsey iff $e^{i\theta}$ is algebraic}, 18 October 2026, \href{https://aixiv.online/abs/2610.01909}{aiXiv:2610.01909}; see also the \href{https://aixiv.online/problems/erdos-174}{problem index}, which records the eight-point consecutive positive result.
+\bibitem{jones} J. D. Jones and W. Strinz, results on six concyclic points, October 2026; see C. Toledo, \href{https://carlostoledo.co/reports/heptagon.html}{P\'alv\"olgyi's heptagon and his unchecked Theorem A.3, decided in Lean}, dated 7 November 2026, for the dated priority summary.
+\bibitem{mobius} W. Strinz, \emph{The Euclidean Ramsey property of finite spherical sets is M\"obius invariant}, \href{https://github.com/wstrinz/mobius-ramsey}{mobius-ramsey repository}, October 2026.
+\end{thebibliography}
+\end{document}

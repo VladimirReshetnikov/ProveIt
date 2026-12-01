@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PD}{\mathrm{PD}}
+\newcommand{\GEM}{\mathrm{GEM}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\law}{\mathcal L}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\W}{W_1}
+\DeclareMathOperator{\supp}{supp}
+\title{A sharp density-integrability transition for\\ divisor ratios of prime predecessors}
+\author{Research note generated with ChatGPT}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently reported Poisson--Dirichlet limit theorem for the prime factors of $p-1$, we determine the sharp $L^q$ threshold of the limiting random distribution of $\log(d_1/d_2)/\log(p-1)$, with $d_1,d_2$ independently uniform divisors of the same prime predecessor. Almost surely the limiting distribution has a density $f$ satisfying $f\in L^q$ exactly for $1\le q<q_*=1.66725235087\ldots$, where $q_*$ is the nontrivial root of $2^{-q}+2^{1-2q}=e^{1-q}$. In particular, the convolution of the singular individual-divisor measure with its own reflection is absolutely continuous, but has no square-integrable density. The endpoint exclusion comes from fluctuations of the common random contraction, not just its mean. More generally, for finite real digit distributions on a uniform stick-breaking sequence we establish the almost-sure order-$q$ dimension $\min(1,H_q)$ for $1<q\le2$ and prove an exact $L^q$ criterion in this range. We transfer the conclusions to smoothed arithmetic measures with iterated limits. The probabilistic arguments are independent of the arithmetic input and are supplied in full.
+\end{abstract}
+\noindent\textbf{Status.} Conditional on the stated repository theorem (accepted as correct for this task); new deduction, not a claim of independently established research priority or a machine-checked proof. All logarithms are natural.
+
+\section{Arithmetic statement and motivation}
+For an integer $m\ge2$, let $\tau(m)$ be its number of positive divisors and put
+\[
+ \nu_m=\frac1{\tau(m)}\sum_{d\mid m}\delta_{\log d/\log m},\qquad
+ \rho_m=\nu_m*\check\nu_m,
+\]
+where $\check\nu$ is the reflection of a measure in the origin. The second measure weights \emph{ordered divisor pairs}, not distinct rational values equally. In particular,
+\[
+ \rho_m=\frac1{\tau(m)^2}\sum_{d_1,d_2\mid m}
+ \delta_{\log(d_1/d_2)/\log m}.
+\]
+Choose $p$ uniformly from the primes $3\le p\le X$. We consider $\nu_{p-1}$ and $\rho_{p-1}$ as random probability measures, with the weak topology, not just their expectations.
+
+\begin{theorem}[Main arithmetic result]\label{thm:main}
+Assume the prime-predecessor $\PD(1)$ theorem of \cite{openai}. Then, as $X\to\infty$,
+\[
+  (\nu_{p-1},\rho_{p-1})\ \Longrightarrow\ (\nu,\rho),
+  \qquad \rho=\nu*\check\nu,
+\]
+where $\nu$ is the conditional law of $\sum_{j\ge1} B_j\xi_j$ given the stick-breaking weights $B$, and the digits $\xi_j$ are independent fair bits. The decreasing rearrangement of $B$ has law $\PD(1)$.
+Almost surely:
+\begin{enumerate}
+\item $\nu$ is singular; its support has Hausdorff dimension $\log 2$.
+\item $\rho$ has a density $f$, with
+\[
+  f\in L^q(\R)\quad\Longleftrightarrow\quad 1\le q<q_*,
+  \qquad (1\le q\le\infty),
+\]
+where $q_*\in(1,2)$ is the unique nontrivial root of
+\begin{equation}\label{eq:root}
+ 2^{-q}+2^{1-2q}=\exp(1-q).
+\end{equation}
+In particular $f\notin L^{q_*}$ and $f\notin L^2$.
+\item For $1<q\le2$, the generalized dimension, in the ball-moment convention,
+\begin{equation}\label{eq:dim-main}
+ D_q(\rho):=\lim_{r\downarrow0}
+ \frac{\log\int\rho([t-r,t+r])^{q-1}\,d\rho(t)}{(q-1)\log r}
+ =\min\left(1,\frac{-\log(2^{-q}+2^{1-2q})}{q-1}\right).
+\end{equation}
+Consequently $D_2(\rho)=\log(8/3)=0.980829253\ldots$ despite absolute continuity.
+\end{enumerate}
+\end{theorem}
+
+There is no conflict between absolute continuity and the last assertion: an unbounded density can concentrate sufficiently much mass on very small intervals that its second-order dimension is below one. The same random prime factorization is used by both divisors. Replacing it by two independent environments would give a different mathematical problem.
+
+The result extends to any fixed real linear combination of logarithms of independently uniform divisors of the same $p-1$ (Section~\ref{sec:transfer}). Thus this is a sharp regularity law for a class of arithmetic random measures, rather than only an averaged arcsine-type law.
+
+\section{Random stick-breaking measures}\label{sec:random}
+Take independent $U_j\sim\mathrm{Unif}(0,1)$ and define
+\[
+ R_0=1,\quad R_n=\prod_{j=1}^n U_j,\quad
+ B_j=R_{j-1}(1-U_j),\quad S_n=-\log R_n.
+\]
+Almost surely $S_n/n\to1$ by the strong law, and $\sum B_j=1$. The $B_j$ are in GEM order; their decreasing rearrangement defines $\PD(1)$.
+Let $A\subset\R$ be a finite set with at least two distinct elements and let $w_a>0$ for $a\in A$ sum to one. Write $P=w^{\otimes\mathbb N}$ for the product digit law and $\Omega=(0,1)^{\mathbb N}$ for the independent environment. The probability measure of interest is
+\[
+ \mu_U=(F_U)_*P,\qquad F_U(x)=\sum_{j=1}^\infty B_j x_j,
+ \qquad x=(x_j)\in A^{\mathbb N}.
+\]
+All these measures are supported on the same interval $[\min A,\max A]$ of length $L=\max A-\min A>0$. They are unchanged by permuting the $B_j$, since the digits are iid. Define the R\'enyi entropy and moment
+\[
+ Z(q)=\sum_{a\in A}w_a^q,\qquad
+ H_q=-\frac{\log Z(q)}{q-1},\qquad
+ M_q(U,r)=\int \mu_U([t-r,t+r])^{q-1}\,d\mu_U(t).
+\]
+
+\begin{theorem}[Sharp random-measure regularity]\label{thm:random}
+For each fixed $(A,w)$, with probability one in $U$, simultaneously for every $1<q\le2$,
+\begin{align}
+ \mu_U\text{ has an }L^q\text{ density}&\quad\Longleftrightarrow\quad H_q>1,\label{eq:criterion}\\
+ D_q(\mu_U)&=\min(1,H_q).\label{eq:dimension}
+\end{align}
+For every finite $q>1$ (including $q>2$), $H_q\le1$ implies nonexistence of an $L^q$ density, almost surely. No sufficiency statement for $q>2$ is made.
+\end{theorem}
+
+\subsection{First-disagreement transversality}
+For $x\ne y$ write $n=n(x,y)$ for the length of their common prefix. Then
+\begin{equation}\label{eq:split}
+ F_U(x)-F_U(y)=R_n\big((1-U_{n+1})a+U_{n+1}z\big),
+\end{equation}
+where $a=x_{n+1}-y_{n+1}\ne0$ and $z$ is the normalized tail difference, measurable in $U_{n+2},U_{n+3},\ldots$ and satisfying $|z|\le L$. In particular $z$ is independent of $U_{n+1}$, conditional on the prefix environment and the two digit sequences. Let $\Delta=\min_{a\ne b\in A}|a-b|>0$.
+\begin{lemma}[Uniform small-ball bound]\label{lem:trans}
+With the notation above, conditional on $U_1,\ldots,U_n$ and on fixed $x,y$ with first disagreement at $n+1$,
+\[
+ \PP_U\big(|F_U(x)-F_U(y)|\le r\mid U_1,\ldots,U_n\big)
+ \le\min(1,C r/R_n),\qquad C=4/\Delta.
+\]
+\end{lemma}
+\begin{proof}
+Condition additionally on $z$. For $u\in[0,1]$, consider $a+u(z-a)$. If $|z-a|\ge\Delta/2$, the length of the inverse image of $[-t,t]$ is at most $4t/\Delta$. Otherwise $|a+u(z-a)|\ge |a|-|z-a|>\Delta/2$ for all $u$, so the same upper bound, truncated at one, holds trivially. Use $t=r/R_n$ and the independence and uniformity of $U_{n+1}$.
+\end{proof}
+
+\subsection{Localized fractional-moment estimate}
+Fix $1<q\le2$ and write $\alpha=q-1\in(0,1]$. For a digit sequence $x$, write $[x|n]$ for the cylinder matching its first $n$ digits and $w(x|n)=P([x|n])$. For $n=0$ this is one. Define
+\[
+ T_n(U,x,r)=\int \ind_{\{n(x,y)=n\}}\ind_{\{|F_U(x)-F_U(y)|\le r\}}\,dP(y).
+\]
+Since $P$ has no atoms ($\max w_a<1$), the single diagonal sequence $y=x$ has $P$-measure zero. Thus $\mu_U([F_U(x)-r,F_U(x)+r])=\sum_{n\ge0}T_n$. Subadditivity of the power $\alpha$ gives
+\begin{equation}\label{eq:sum}
+ M_q(U,r)\le\sum_{n\ge0}\int T_n(U,x,r)^\alpha\,dP(x).
+\end{equation}
+For $\eta>0$ and integer $K\ge1$, let
+\[
+ G_K=\{ R_n\ge K^{-1}e^{-(1+\eta)n}\text{ for all }n\ge0\}.
+\]
+By the strong law, the increasing union of $G_K$ has probability one. Although $G_K$ depends on the future, we can replace it in each nonnegative summand by the prefix-measurable event $G_{K,n}=\{R_n\ge K^{-1}e^{-(1+\eta)n}\}$.
+\begin{lemma}[Fractional moments]\label{lem:moment}
+For $C$ as in Lemma~\ref{lem:trans},
+\begin{equation}\label{eq:moment}
+ \E_U[\ind_{G_K}M_q(U,r)]\le
+ \sum_{n\ge0}\min(1,CKr e^{(1+\eta)n})^\alpha Z(q)^n.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on $\mathcal F_n=\sigma(U_1,\ldots,U_n)$. By Tonelli and Lemma~\ref{lem:trans},
+\[
+ \E_U[T_n\mid\mathcal F_n]\le w(x|n)\min(1,Cr/R_n).
+\]
+Conditional Jensen for the concave power $\alpha$ bounds $\E[T_n^\alpha\mid\mathcal F_n]$ by the $\alpha$-th power of the right side. On $G_{K,n}$ the latter is bounded by $w(x|n)^\alpha\min(1,CKr e^{(1+\eta)n})^\alpha$. Finally,
+\[
+ \int w(x|n)^\alpha\,dP(x)=\sum_{b\in A^n}P([b])^q=Z(q)^n.
+\]
+Apply this in \eqref{eq:sum}. The replacement of $G_K$ by $G_{K,n}$ is essential: conditioning directly on $G_K$ could destroy the uniformity of the next contraction.
+\end{proof}
+
+\subsection{Sufficiency for an \texorpdfstring{$L^q$}{Lq} density}
+Assume $H_q>1$. Choose $\eta>0$ with $1+\eta<H_q$. Dropping the minimum in \eqref{eq:moment}, the geometric series converges and yields
+\begin{equation}\label{eq:bounded}
+ \E_U[\ind_{G_K}r^{-\alpha}M_q(U,r)]
+ \le \frac{(CK)^\alpha}{1-\exp(-\alpha(H_q-1-\eta))}.
+\end{equation}
+Let $g_r=(2r)^{-1}\ind_{[-r,r]}*\mu_U$. Fubini, using $|t-y|\le r\implies[t-r,t+r]\subset[y-2r,y+2r]$, gives
+\begin{align*}
+ \int g_r(t)^q\,dt
+ &=\frac1{2r}\int d\mu_U(y)\int_{y-r}^{y+r}g_r(t)^{q-1}\,dt\\
+ &\le (2r)^{-\alpha}M_q(U,2r).
+\end{align*}
+Apply Fatou's lemma along $r_j=2^{-j}$ to \eqref{eq:bounded} with $2r_j$; on $G_K$ the liminf of $\|g_{r_j}\|_q^q$ is finite almost surely. Taking the union over $K$, almost surely there is a subsequence of $g_{r_j}$ bounded in $L^q$. Since $q>1$, reflexivity and weak sequential compactness give a weakly convergent subsequence in $L^q$ with limit $g\in L^q$. Against continuous compactly supported test functions, $g_{r_j}\,dt$ converges weakly to $\mu_U$ by the approximate-identity property. Those test functions are also in $L^{q/(q-1)}$, so $\mu_U=g\,dt$. This proves sufficiency.
+
+\subsection{Necessity, including the critical exponent}
+Suppose $\mu_U=f\,dt$ with $f\in L^q$, where now any finite $q>1$ is allowed. Split the symbolic space into its length-$n$ cylinders. Each cylinder $b$ pushes forward to a positive submeasure $\mu_b$ of mass $P([b])$ supported in an interval of length $LR_n$, because its tail is scaled by $R_n$. Since $\mu_b\le\mu_U$, it has a nonnegative density $f_b$, and $\sum_b f_b=f$ a.e. Convexity and H\"older give
+\begin{align}
+ \|f\|_q^q&\ge\sum_{b\in A^n}\|f_b\|_q^q
+ \ge(LR_n)^{1-q}\sum_{b\in A^n}P([b])^q\notag\\
+ &=L^{1-q}\exp\big((q-1)(S_n-nH_q)\big).\label{eq:obstruct}
+\end{align}
+If $H_q<1$, this tends to infinity by the strong law. If $H_q=1$, the centered random walk $S_n-n$ has unbounded positive excursions a.s. Indeed its iid increments $-\log U_j-1$ have mean zero and variance one. The central limit theorem gives $\PP(S_n-n>M)\to1/2$ for every fixed $M$. Hence $\PP(\sup_n(S_n-n)=\infty)\ge1/2$ by continuity from above in $M$. The latter event is invariant under changing finitely many coordinates, so Kolmogorov's zero--one law raises its probability to one. Inequality \eqref{eq:obstruct} is then unbounded along a subsequence. This excludes the endpoint, without any disjointness assumption on the cylinder images.
+
+\subsection{Generalized dimensions}
+For $0<d<\min(1,H_q)$ choose $\eta>0$ so that $d(1+\eta)<H_q$. Since $\min(1,t)^\alpha\le t^{\alpha d}$, \eqref{eq:moment} implies
+\[
+ \E[\ind_{G_K}M_q(U,r)]\le C_{K,q,d,\eta}\,r^{\alpha d}.
+\]
+For any $0<b<d$, Markov's inequality on dyadic radii and Borel--Cantelli give $M_q(U,2^{-j})\le2^{-j\alpha b}$ eventually on $G_K$, almost surely. Indeed the failure probabilities are bounded by a summable constant times $2^{-j\alpha(d-b)}$. Monotonicity in $r$ interpolates between adjacent dyadic radii. The union over $K$ and countably many $b,d$ tending to $\min(1,H_q)$ gives
+\[
+ \liminf_{r\downarrow0}\frac{\log M_q(U,r)}{\alpha\log r}\ge\min(1,H_q).
+\]
+There are two reverse inequalities. First, divide the support interval of length $L$ into at most $\lceil L/r\rceil+1$ disjoint Borel intervals of diameter at most $r$. If their masses are $m_i$, then $M_q(U,r)\ge\sum_i m_i^q\ge(\lceil L/r\rceil+1)^{1-q}$. This bounds the limsup of the dimension by one.
+
+Second, choose the smallest $n=n(r)$ for which $LR_n\le r$. Two sequences agreeing for $n$ digits have images within $r$ of one another, so
+\[
+ M_q(U,r)\ge\int w(x|n)^\alpha\,dP(x)=Z(q)^n.
+\]
+The strong law implies $n(r)/\log(1/r)\to1$ (invert the increasing sequence $S_n$ using $(1-\delta)n\le S_n\le(1+\delta)n$ eventually). This bounds the limsup by $H_q$, proving \eqref{eq:dimension}.
+
+The assertions hold on one event of probability one for rational $q\in(1,2]$. For fixed $U,r$, $M_q(U,r)^{1/(q-1)}$ is nondecreasing in $q$ by monotonicity of probability-space power means. Division of its logarithm by $\log r<0$ reverses the order. Squeezing between rational orders and using continuity of $H_q$ proves the dimension formula for all $1<q\le2$. For the density criterion, necessity on the strong-law and excursion event holds for all finite $q>1$ at once. If $q<2$ and $H_q>1$, choose a rational $q'>q$, $q'\le2$, sufficiently close that $H_{q'}>1$, and use the $L^{q'}$ result and compact support. The case $q=2$ was already included. This completes Theorem~\ref{thm:random}.
+
+\section{The single-divisor measure and its self-convolution}
+Take $A=\{0,1\}$ with $w_0=w_1=1/2$. The random measure $\nu$ has support $K_U=\{\sum B_jx_j:x_j\in\{0,1\}\}$. The cylinder decomposition covers $K_U$ by at most $2^n$ intervals of length $R_n$, so the strong law gives $\dim_H K_U\le\log2<1$. In particular it is Lebesgue-null. To see equality, Theorem~\ref{thm:random} gives $D_2(\nu)=\log2$. For $s<\log2$ choose $s<t<\log2$; the ball-moment limit yields $M_2(U,r)\le r^t$ for small enough $r$. The identity
+\[
+ \iint |x-y|^{-s}\,d\nu(x)d\nu(y)
+ =s\int_0^\infty r^{-s-1}M_2(U,r)\,dr
+\]
+(up to immaterial equality-boundary choices) follows by Tonelli, with the value $+\infty$ allowed. It is finite for $0<s<\log2$. The standard energy bound for Hausdorff dimension (or restriction to a positive-mass subset on which the potential is bounded and the mass distribution principle) yields $\dim_H K_U\ge s$. Letting $s\uparrow\log2$ proves equality.
+
+For the ratio, sample two independent bit strings given the \emph{same} $U$. Their coordinate-wise differences have law
+\[
+  w_{-1}=1/4,\qquad w_0=1/2,\qquad w_1=1/4.
+\]
+Consequently $\rho=\nu*\check\nu$ is exactly the random digit measure from Theorem~\ref{thm:random} for this distribution. Its entropies satisfy
+\[
+ H_1=\tfrac32\log2=1.039720770\ldots>1,
+ \qquad H_2=\log(8/3)=0.980829253\ldots<1,
+\]
+where $H_1$ is the continuous extension at one. The function $H_q$ is strictly decreasing for $q>1$ because the probabilities are not all equal: $\log Z(q)$ is strictly convex, with value zero at $q=1$, so its secant slope from one is strictly increasing. Hence there is exactly one crossing $H_{q_*}=1$ in $(1,2)$, equivalent to \eqref{eq:root}. Theorem~\ref{thm:random} gives $L^q$ for all $1<q<q_*$ and exclusion for every finite $q\ge q_*$. The existence of a density gives $L^1$, and compact support excludes $L^\infty$ by the $L^2$ obstruction. Formula \eqref{eq:dim-main} also follows. A reproducible decimal computation of the crossing and the entropies is supplied with this note.
+
+\begin{remark}[Why the endpoint is delicate]
+The expected contraction is not the relevant quantity. The typical exponential contraction is $e^{-1}$; at $H_q=1$ the mean exponent cancels exactly. The random walk $S_n-n$ makes arbitrarily large positive excursions, forcing the cylinder lower bound \eqref{eq:obstruct} to diverge. Merely knowing the dimension formula would not exclude an $L^{q_*}$ density.
+\end{remark}
+
+\section{Transfer from random weights to actual divisors}\label{sec:transfer}
+We now use the sole nonstandard arithmetic input. The OpenAI preprint \cite{openai} asserts that, for a prime sampled uniformly as above, the decreasing sequence
+\[
+ V_j(p)=\frac{\log P_j(p-1)}{\log(p-1)}
+\]
+converges in every finite joint distribution to the decreasing $\PD(1)$ sequence $V$. Here $P_j$ are the prime factors counted with multiplicity, padded by ones; both $V(p)$ and $V$ have total mass one. No quantitative rate of convergence is assumed.
+
+\begin{lemma}[True uniform divisors, not uniform factor subsets]\label{lem:arithmetic}
+Under the input theorem, $\nu_{p-1}\Longrightarrow\nu$ as random measures on $[0,1]$.
+\end{lemma}
+\begin{proof}
+First $V(p)\Longrightarrow V$ in $\ell^1$: for a bounded Lipschitz test function on $\ell^1$, replacing its argument by the first $k$ coordinates incurs an error at most its Lipschitz constant times the omitted mass. For fixed $k$, the expectations of omitted mass converge by finite-dimensional convergence and boundedness. Then let $k\to\infty$; the limiting tail mass tends to zero in expectation. Bounded Lipschitz tests determine weak convergence in this separable metric space.
+
+For a nonnegative summable weight vector $v$, write $\beta(v)$ for the conditional fair-bit subsum law. Using identical bits in two weight sequences proves
+\[
+ \W(\beta(v),\beta(v'))\le\|v-v'\|_1.
+\]
+Thus $\beta(V(p))\Longrightarrow\beta(V)$ by continuity. It remains to handle prime powers: uniform bits per occurrence of a prime yield binomial exponents, not the uniform exponents of a uniform divisor.
+
+Fix $k\ge1$ and let $E_k$ be the event that $V_1(p)>V_2(p)>\cdots>V_{k+1}(p)$. The corresponding limiting inequalities hold almost surely. To verify distinctness of the limiting weights, for any $i<j$, condition on the uniforms other than $U_i$; the equality $B_i=B_j$ is a nontrivial linear equation in $U_i$, which has probability zero. All weights are positive a.s.; take the countable union over pairs. Portmanteau therefore gives $\PP(E_k)\to1$. On $E_k$, each of the top $k$ primes occurs to exponent one in $p-1$. Couple the actual uniform divisor with the fair-bit model using the same bits on those $k$ primes. The remaining contributions of both models belong to $[0,1-\sum_{j\le k}V_j(p)]$, regardless of repeated primes. Therefore
+\[
+ \W(\nu_{p-1},\beta(V(p)))\le
+ \ind_{E_k^c}+1-\sum_{j\le k}V_j(p).
+\]
+Taking expectations, first $X\to\infty$ and then $k\to\infty$ shows this distance converges to zero in mean. Combining with the continuous mapping theorem proves the lemma. Finally $\beta(V)$ has the law of $\nu$ by invariance under rearrangement of summable weights.
+\end{proof}
+
+Convolution and reflection are continuous for $\W$ on compactly supported probability measures (couple independent samples to get the sum of the two distances). Thus $\rho_{p-1}\Longrightarrow\rho$ jointly with $\nu_{p-1}$, finishing Theorem~\ref{thm:main}.
+
+\begin{corollary}[All fixed divisor monomials]\label{cor:linear}
+For fixed real coefficients $c_1,\ldots,c_k$, not all zero, let $d_1,\ldots,d_k$ be independently uniform divisors of the same $p-1$. The conditional law, given $p$, of
+\[
+ \frac{\sum_{i=1}^k c_i\log d_i}{\log(p-1)}
+\]
+converges in distribution as a random measure to the stick-breaking law with digit probabilities
+\[
+ w_a=2^{-k}\#\{b\in\{0,1\}^k:\ \sum_i c_i b_i=a\}.
+\]
+For this finite distribution the full conclusions of Theorem~\ref{thm:random} apply. In particular it has an $L^2$ density almost surely if and only if $\sum_a w_a^2<e^{-1}$.
+\end{corollary}
+\begin{proof}
+The arithmetic measure is the pushforward of $\nu_{p-1}^{\otimes k}$ under the displayed linear map. This is continuous in $\W$ with Lipschitz constant at most $\sum_i|c_i|$, by independently coupling each sample. In the limit, conditional on $U$, the bit strings are independent across $i$ and across the factor index. The resulting scalar digits are iid with the displayed weights, collecting any coincident sums before computing entropy. The criterion follows from $H_2=-\log\sum_a w_a^2$.
+\end{proof}
+
+For $c_i\in\{-1,1\}$ the digits have the binomial distribution with $k$ trials, up to a shift. By Vandermonde's identity $\sum_a w_a^2=4^{-k}\binom{2k}{k}$. This decreases with $k$ since the consecutive ratio is $(2k+1)/(2k+2)<1$. The first three cases are
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Number of divisors $k$ & $\sum w_a^2$ & $D_2$ & Limiting measure\\
+\midrule
+1 & $1/2$ & $\log 2$ & singular\\
+2 & $3/8$ & $\log(8/3)$ & density, not $L^2$\\
+$k\ge3$ & $\le5/16$ & $1$ & $L^2$ density\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last conclusion is for the common environment, even though all factors are divisors of one integer. In particular three factors are necessary and sufficient for square-integrability in the equal-magnitude coefficient family. With different coefficients, even two factors may suffice (e.g. $1,2$ gives four equiprobable digits).
+
+\section{Observable smoothing laws and limitations}\label{sec:smoothing}
+Finite arithmetic measures are atomic and cannot themselves have a Lebesgue density. We therefore give an observable formulation in terms of fixed-window smoothing before taking the arithmetic limit. Choose a nonnegative continuous probability kernel $\kappa$ supported in $[-1,1]$, e.g. $\kappa(t)=(1-|t|)_+$, and put $\kappa_r(t)=r^{-1}\kappa(t/r)$. Let
+\[
+ N_q(p,r)=\|\rho_{p-1}*\kappa_r\|_{L^q},\qquad
+ N_q(U,r)=\|\rho*\kappa_r\|_{L^q}.
+\]
+\begin{corollary}[Iterated prime-window transition]\label{cor:smooth}
+For fixed $r>0$ and finite $q>1$, $N_q(p,r)\Longrightarrow N_q(U,r)$ as $X\to\infty$. For $1<q<q_*$,
+\begin{equation}\label{eq:tight}
+ \lim_{M\to\infty}\limsup_{r\downarrow0}\limsup_{X\to\infty}
+ \PP_p(N_q(p,r)>M)=0.
+\end{equation}
+For $q\ge q_*$ finite and every fixed $M>0$,
+\begin{equation}\label{eq:divergence}
+ \lim_{r\downarrow0}\liminf_{X\to\infty}\PP_p(N_q(p,r)>M)=1.
+\end{equation}
+\end{corollary}
+\begin{proof}
+For fixed $r$, weak convergence of measures supported on $[-1,1]$ implies uniform convergence of their $\kappa_r$ convolutions: pointwise convergence follows from continuity of the kernel, and equicontinuity plus common compact support upgrades it to uniform convergence. The $L^q$ norm is then continuous. Apply the continuous mapping theorem.
+
+If $f\in L^q$, Young's inequality bounds $N_q(U,r)\le\|f\|_q$, and the approximate-identity property also implies convergence to $\|f\|_q$. By Portmanteau for the closed event $[M,\infty)$, the inner limsup in \eqref{eq:tight} is at most $\PP_U(\|f\|_q\ge M)$; let $M\to\infty$.
+
+If $\rho$ has no $L^q$ density, $N_q(U,r)\to\infty$ as $r\downarrow0$: otherwise a bounded subsequence in $L^q$ would give an $L^q$ density by the same weak compactness argument used for sufficiency. Portmanteau for $(M,\infty)$ bounds the inner liminf in \eqref{eq:divergence} below by $\PP_U(N_q(U,r)>M)$, which tends to one by bounded convergence. This proves the assertions even at the critical $q_*$.
+\end{proof}
+
+The order of limits matters: the input theorem does not provide a rate at which the arithmetic measures approach their limit. No claim about windows $r=r(X)$, a bound for individual primes, or convergence in $L^q$ of the unsmoothed finite measures is made. A suitable diagonal choice of a slowly decreasing window can be made non-effectively from fixed-window convergence, but no explicit rate follows here.
+
+\section{Context, significance, and further questions}
+The ordinary-integer version of the Poisson--Dirichlet model is classical; Haddad and Koukoulopoulos \cite{HK} establish a strong coupling and study Dirichlet laws for average factorizations. Peres, Simon and Solomyak \cite{PSS} study absolute continuity of random overlapping iterated-function systems, including examples from probabilistic number theory. Baker, Koivusalo, Troscheit and Zhang \cite{BKTZ} study Fourier regularity for related random Bernoulli convolutions. The present proof works directly with the shared, uniform stick-breaking contraction and biased finite digits, with a critical non-$L^q$ theorem and an arithmetic transfer for prime predecessors. The related literature was checked at the level of available abstracts and bibliographic records, not exhaustively. Thus the basic random-measure phenomena should not be advertised as unprecedented; in particular the claim to research novelty is the precise arithmetic formulation and sharp shared-environment endpoint/spectrum, subject to priority checking.
+
+The main conceptual difference from average divisor-distribution theorems is that the limit is a \emph{random measure}; its almost-sure density integrability can be very different from that of its expectation. The dimension formula alone cannot decide the endpoint, and independence of two Poisson--Dirichlet environments would erase the shared-prefix obstruction. The arithmetic deduction needs only the stated finite-dimensional prime-predecessor theorem, not an additional analytic estimate. The other two repositories requested for this investigation were inspected at the catalogue level \cite{anthropic,axiom}; no theorem from them is required for the chosen argument. No formal verification of the new proof was performed.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can one prove sharp $L^q$ sufficiency for $q>2$ for all finite digit laws, or find exceptions to the entropy criterion? The concavity in Lemma~\ref{lem:moment} stops at $q=2$.
+\item What is the fine critical growth of $N_{q_*}(U,r)$? The excursion argument proves divergence but no asymptotic rate. Is there a law involving the iterated logarithm of $1/r$?
+\item Can the analytic estimates underlying the prime-predecessor theorem give an effective approximation on the space of measures, yielding a shrinking-window arithmetic transition with an explicit $r(X)$?
+\item Determine analogous endpoint laws for several linear forms in the same divisor tuple (a vector-valued problem). One-dimensional transversality is insufficient for arbitrary higher-dimensional statements.
+\item Determine when the limiting ratio density has a continuous representative, or when its support contains an interval. Positive measure of its support alone is not enough.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors}, OpenAI Math Release, September 24, 2026, family 011. \href{https://github.com/openai/math/tree/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026}{Repository manuscript and citation record}. See also the \href{https://github.com/openai/math/blob/main/CONTENTS.md}{collection catalogue}.
+\bibitem{HK} T. Haddad and D. Koukoulopoulos, \emph{On Arratia's coupling and the Dirichlet law for the factors of a random integer}, J. de l'\'Ecole polytechnique -- Math. 12 (2025), 1565--1604. \href{https://doi.org/10.5802/jep.317}{doi:10.5802/jep.317}.
+\bibitem{PSS} Y. Peres, K. Simon and B. Solomyak, \emph{Absolute continuity for random iterated function systems with overlaps}, J. London Math. Soc. 74 (2006), 739--756. \href{https://doi.org/10.1112/S0024610706023258}{doi:10.1112/S0024610706023258}.
+\bibitem{BKTZ} S. Baker, H. Koivusalo, S. Troscheit and X. Zhang, \emph{On the Fourier transform of random Bernoulli convolutions}, \href{https://arxiv.org/abs/2507.21605}{arXiv:2507.21605}, 2025.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, \url{https://github.com/anthropics/formal-math}, catalogue consulted December 1, 2026.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \url{https://github.com/AxiomMath/erh-totally-real}, catalogue consulted December 1, 2026.
+\end{thebibliography}
+\end{document}

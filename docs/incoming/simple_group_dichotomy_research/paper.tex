@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,longtable,enumitem,xcolor}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{inputtheorem}[theorem]{Input theorem}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\Char}{char}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Finf}{F_{\!\infty}}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small A single simple group and a characteristic dichotomy}
+\fancyfoot[L]{\small Research synthesis \textbar{} November 30, 2026}
+\fancyfoot[R]{\thepage}
+\hypersetup{pdftitle={A single simple group with a sharp characteristic dichotomy},pdfauthor={AI-assisted research note},pdfsubject={Group algebras, effective embeddings, and cellular automata}}
+\title{\textbf{A single simple group with a sharp\newline characteristic dichotomy}\\[0.45em]\large Universal embeddings, local shift absorption, and a quantitative support bound}
+\author{AI-assisted research note}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Assuming the cited recent source theorems, we construct one infinite simple group $S$ of type $\Finf$ which contains every word-hyperbolic group and satisfies, for every field $k$,
+\[
+ k[S]\text{ directly finite}\quad\Longleftrightarrow\quad
+ k[S]\text{ stably finite}\quad\Longleftrightarrow\quad\Char k=0.
+\]
+For every finite alphabet with at least two symbols, the full shift over this same $S$ admits an injective, nonsurjective cellular automaton with a local left inverse. On each finite cyclic alphabet it also absorbs a nonzero strongly irreducible subshift of finite type whose only periodic configuration is zero.
+
+A second theorem gives a uniform quantitative restriction on all group-algebra counterexamples. If $ab=1\ne ba$ in characteristic $p$ and $s=|\supp a|+|\supp b|$, then
+\[
+ \log p\le32(s+2)(s+3)(s+10)2^s\log(s+3).
+\]
+Hence $s\ge(\log\log p)/\log2-O(\log\log\log p)$, independently of the group. The proof applies the arithmetic Nullstellensatz to quadratic coefficient equations. For the constructed $S$, the minimum joint witness radius is computable but diverges.
+
+The group construction combines the OpenAI simple-$\Finf$ overgroup theorem with Jaikin-Zapirain's later all-prime hyperbolic counterexamples. We prove the intervening effective embedding explicitly. The quantitative bound uses classical characteristic-zero finiteness and Krick--Pardo--Sombra. Known qualitative transfer methods and original conjecture counterexamples are credited separately; worldwide priority for the joint conclusions is not established.
+\end{abstract}
+\vfill
+\noindent\textbf{Deliverable status.} Complete ordinary mathematical proof relative to the named input theorems; exact supporting computation for finite algebraic and combinatorial checks. The finite presentation of $S$ is specified through an existence construction, not expanded into a practical list of generators and relators.
+\newpage
+\tableofcontents
+\newpage
+\input{sections/main_result}
+\input{sections/sparse_embedding}
+\input{sections/dichotomy}
+\input{sections/dynamics}
+\input{sections/finite_rings}
+\input{sections/quantitative_support}
+\input{sections/support_obstruction}
+\input{sections/audit}
+\appendix
+\input{sections/checks}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

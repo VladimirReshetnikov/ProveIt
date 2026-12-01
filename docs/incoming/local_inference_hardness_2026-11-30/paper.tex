@@ -1,0 +1,561 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{xcolor,xurl,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{183B4E}
+\definecolor{muted}{HTML}{52616B}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Exact local inference near the uniform assignment model},
+ pdfauthor={Research prepared with ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}Exact local inference}
+\fancyhead[R]{\small\color{muted}Research note, November 30, 2026}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{4pt}\setlength{\parindent}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\one}{\mathbf 1}\newcommand{\per}{\operatorname{per}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\Sc}{\mathcal S}\newcommand{\Tc}{\mathcal T}
+\newcommand{\U}{U_N}
+\newcommand{\coef}[2]{[#1^{#2}]}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\bsize}{\underline{\mathsf C}}
+\newcommand{\lbfun}[1]{\frac{(\log #1)^2}{(\log\log #1)^2}}
+\title{\vspace{-12mm}\textcolor{ink}{Exact local inference near the uniform assignment model}\\[5pt]
+\large A single matching probability remains algebraically hard under symmetry,\\
+double stochasticity, and a fixed uniform diagonal}
+\author{Research prepared with ChatGPT}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the permanent circuit lower bounds supplied in the repositories named in the research request. We prove a local transfer theorem: exact computation of one off-diagonal matching marginal on any nonempty positive open patch of symmetric doubly stochastic matrices with diagonal entries fixed at $1/N$ requires
+\(\exp\!\bigl(\Omega((\log N)^2/(\log\log N)^2)\bigr)\)
+arithmetic operations. Division and comparison branching do not remove the obstruction. The patch can be arbitrarily small around the uniform matrix, with a radius depending arbitrarily on $N$. The order-$(N-1)$ Taylor polynomial of that one marginal already inherits the lower bound, including ordinary border complexity. The reduction is explicit: a two-row balancing construction, symmetric doubling, logarithmic-derivative reconstruction, and a formal square-root recurrence recover a generic permanent with only polynomial overhead. Meanwhile the entire matching distribution can be arbitrarily close in total variation to uniform, and a constant approximates the marginal extremely well. This is an exact algebraic result, not a numerical approximation or bit-complexity lower bound.
+\end{abstract}
+
+\noindent\textbf{Research status.}
+The reduction and its consequences are proved below. The deep permanent lower bound is an explicitly imported premise, accepted as requested. Targeted searches found classical counting-to-inference hardness and near-uniform permanent approximation, but did not locate this particular restriction-preserving theorem. That search does not certify novelty or priority, and this note does not assert that an independently established breakthrough has been achieved. The included Python checks certify finite examples of the identities; they are not a Lean proof of the general theorem.
+
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\medskip
+
+\section{What is proved, and why this is a useful target}
+
+Consider $N$ agents and $N$ destinations. Agent $i$ independently chooses destination $j$ with probability $a_{ij}$. Condition on the event that all choices are distinct. The resulting assignment is a random permutation. The question of interest is just one number: the conditional probability that agent $1$ chooses destination $2$.
+
+The theorem keeps the input unusually regular. The table is symmetric; its row sums and column sums are one; all diagonal entries are exactly $1/N$; and every entry may be required to differ from $1/N$ by an arbitrarily small prescribed relative amount. Nevertheless, a small exact arithmetic formula for that single probability would yield a small circuit for the generic permanent.
+
+The important mathematical contribution is the transfer, not a new proof of permanent hardness. Ordinary self-reduction deletes rows and columns, which changes the stochastic constraints and the diagonal normalization. Row and column scaling may involve algebraic functions rather than permitted rational arithmetic. The construction below stays in the required affine space from the outset. It also uses one fixed off-diagonal observable: simultaneous relabeling supplies all other off-diagonal observables, while a zero-diagonal perturbation makes the missing diagonal ones unnecessary.
+
+\subsection{The imported premise}
+
+Write $\cost(\per_n)$ for the minimum number of binary addition, subtraction, and multiplication gates computing the generic $n\times n$ permanent, with arbitrary real scalar constants. The November 24 manuscript in \texttt{openai/math} states, more strongly in a degree-component border model, that there is $c>0$ such that
+\begin{equation*}\tag{P}\label{eq:premise}
+ \cost(\per_n)\ \geq\ \exp\!\left(c\,\lbfun{n}\right)
+ \qquad\text{for every sufficiently large }n.
+\end{equation*}
+We use that manuscript's Theorem 1.1 \cite{oai}. Its README describes the accompanying Lean result as an eventual superpolynomial exact lower bound; the displayed quantitative exponent is attributed to the manuscript, not asserted to be the precise formalized exponent.
+
+The independent premise supplied by \texttt{anthropics/formal-math} gives the weaker but still superpolynomial bound
+\begin{equation}\label{eq:anthropic}
+ \cost(\per_n)\ \geq\ \exp\!\bigl(c_1(\log n)^{4/3}\bigr)
+\end{equation}
+in characteristic zero, also with a Laurent-series approximation version \cite{anthropic}. Every transfer proved here works with either bound. Subtraction can be replaced by addition and multiplication by $-1$ at constant overhead. Counting all nodes rather than arithmetic gates also changes size by at most a constant factor on the reachable part of a binary circuit, since an $s$-gate circuit has at most $s+1$ reachable input leaves. Thus the sources' size conventions do not change either exponent. The AxiomMath repository was examined as a separate potential source; its ERH theorems are not needed for this argument. This makes the actual dependency transparent.
+
+\section{Definitions and main statements}
+
+\subsection{The constrained input space}
+
+Let $\U=\one\one^{\mathsf T}/N$, and put
+\begin{align*}
+ \Sc_N&=\{A\in\R^{N\times N}:A=A^{\mathsf T},\ A\one=\one,
+                  \ a_{ii}=1/N\text{ for all }i\},\\
+ \Tc_N&=\{H\in\R^{N\times N}:H=H^{\mathsf T},\ H\one=0,
+                  \ h_{ii}=0\text{ for all }i\}.
+\end{align*}
+Thus $\Sc_N=\U+\Tc_N$. Write $\Sc_N^+$ for matrices in $\Sc_N$ whose entries are all strictly positive. Symmetry and the row constraints imply the column constraints. For $0<\delta<1$, define the relative-open neighborhood
+\begin{equation}\label{eq:patch}
+ \Sc_N(\delta)=\{A\in\Sc_N:\max_{i,j}|Na_{ij}-1|<\delta\}.
+\end{equation}
+It is contained in $\Sc_N^+$. One explicit rational coordinate chart for
+$\Tc_N$ is useful later. Take the entries $h_{ij}$ with
+$1\leq i<j\leq N-1$, except the edge $(N-2,N-1)$, as independent
+coordinates. Set that omitted entry to minus the sum of the other
+internal edges, and set
+$h_{iN}=-\sum_{j<N,\,j\ne i}h_{ij}$. Symmetry and zero diagonal determine
+the remaining entries. The last row sums to zero because the sum of
+the internal edges is zero. This gives all of $\Tc_N$, with
+$N(N-3)/2$ independent coordinates, using $O(N^2)$ arithmetic gates.
+
+For any positive matrix $A$, define
+\begin{equation}\label{eq:distribution}
+ \Pr_A(\sigma)=\frac{\prod_{i=1}^N a_{i,\sigma(i)}}{\per A},
+ \qquad
+ \per A=\sum_{\sigma\in S_N}\prod_{i=1}^N a_{i,\sigma(i)}.
+\end{equation}
+The edge marginals are
+\begin{equation}\label{eq:marginal}
+ \mu_{ij}(A)=\Pr_A(\sigma(i)=j)
+ =\frac{a_{ij}\per A^{\widehat i,\widehat j}}{\per A}.
+\end{equation}
+The notation $A^{\widehat i,\widehat j}$ means deletion of row $i$ and column $j$. We study the single function $\mu_{12}$. The probability space consists of all permutations even when $A$ is symmetric. This is a bipartite assignment model, not the undirected perfect-matching model governed by a hafnian.
+
+\subsection{The operation model}
+
+A rational arithmetic circuit is a finite acyclic straight-line computation using $+,-,\times,/$, real scalar constants, and the entries of its matrix input. Its size counts arithmetic gates. It is \emph{defined} on a set if every division gate has nonzero denominator at every point of that set. Constants may depend on $N$ and on the chosen patch; they are not required to be uniformly computable or small in bit length.
+
+An arithmetic computation tree additionally permits comparisons with zero and branches according to the result. Its depth counts both arithmetic operations and comparisons on a path. The model does not include exponentiation, floor, arbitrary transcendental primitives, or an oracle for the desired answer.
+
+\begin{theorem}[Local scalar inference lower bound]\label{thm:main}
+Assume \eqref{eq:premise}. There are constants $c_*>0$ and $N_*>0$ such that, for every $N\geq N_*$ and every nonempty relatively open set $\mathcal O\subset\Sc_N^+$, any rational arithmetic circuit defined on $\mathcal O$ and equal there to $\mu_{12}$ has size at least
+\begin{equation}\label{eq:main-bound}
+ \exp\!\left(c_*\,\lbfun{N}\right).
+\end{equation}
+The same lower bound holds for the worst-case depth of any bounded-depth exact arithmetic computation tree correct on $\mathcal O$.
+\end{theorem}
+
+\begin{corollary}[An arbitrarily small neighborhood is enough]\label{cor:arbitrary}
+Let $(\delta_N)$ be any sequence with $0<\delta_N<1$. The lower bound \eqref{eq:main-bound} holds for exact computation of $\mu_{12}$ on $\Sc_N(\delta_N)$, with the same $c_*$ and $N_*$. No lower bound on the rate at which $\delta_N$ tends to zero is needed.
+\end{corollary}
+
+At radius zero only the one matrix $\U$ remains and the answer is $1/N$. The corollary concerns every strictly positive radius. This distinction is essential for an exact identity theorem.
+
+\begin{theorem}[The finite response already contains the obstruction]\label{thm:jet}
+Let $J_N$ be the total-degree-$(N-1)$ Taylor polynomial at $H=0$ of
+\(H\mapsto\mu_{12}(\U+H)\), restricted to $\Tc_N$.
+Under the degree-component border lower bound stated in \cite{oai}, both the exact arithmetic circuit size and the ordinary border arithmetic circuit size of $J_N$ satisfy \eqref{eq:main-bound}, after possibly changing $c_*$ and $N_*$. A fixed rational linear coordinate chart for $\Tc_N$ may be used to regard $J_N$ as an ordinary polynomial.
+\end{theorem}
+
+Here ordinary border arithmetic size uses division-free $+,-,\times$
+circuits and the algebraic closure of their polynomial outputs.
+It means coefficientwise algebraic approximation of the \emph{whole finite Taylor polynomial}, not approximation of the scalar value $\mu_{12}(A)$ to a specified numerical tolerance.
+
+\section{The unconditional reduction theorem}
+
+The following statement is the new argument from which the lower bounds follow.
+
+\begin{theorem}[Restriction-preserving permanent reduction]\label{thm:transfer}
+There is an absolute constant $K$ with the following property. Let $N\geq6$, let
+\begin{equation}\label{eq:dimensions}
+ n=\lfloor N/2\rfloor-2,\qquad m=n+2,\qquad M=2m\in\{N,N-1\},
+\end{equation}
+and suppose an $s$-gate rational arithmetic circuit computes $\mu_{12}$ on a nonempty relatively open positive patch of $\Sc_N$. Then the generic permanent $\per_n$ has a division-free arithmetic circuit of size at most
+\begin{equation}\label{eq:transfer}
+ K N^8(s+1).
+\end{equation}
+If the given circuit is defined at $\U$, the construction uses the explicit normalization $\per\U=N!/N^N$. For an arbitrary patch a suitable positive rational base matrix is chosen and its permanent is hardwired as one permitted scalar constant.
+\end{theorem}
+
+The polynomial factor in \eqref{eq:transfer} is deliberately conservative. Its exponent has no bearing on the transferred superpolynomial lower bound. All identities used to prove the theorem hold in characteristic zero; division by the integers $1,\ldots,N$ is used in reconstructing a power series.
+
+\section{A balanced permanent construction}
+
+Let $X=(x_{ij})$ be an $n\times n$ matrix of indeterminates. Set
+\[
+ r=X\one,\qquad c=\one^{\mathsf T}X,\qquad S=\one^{\mathsf T}X\one.
+\]
+Here $r$ is a column vector and $c$ is a row vector. Introduce one further indeterminate $z$, and define the $(n+2)\times(n+2)$ matrix
+\begin{equation}\label{eq:C}
+ C(X,z)=
+ \begin{pmatrix}
+ X&0&-r\\
+ 0&z&-z\\
+ -c&-z&S+z
+ \end{pmatrix}.
+\end{equation}
+
+\begin{lemma}[Balancing with only two extra rows]\label{lem:balanced}
+Every row and every column of $C(X,z)$ sums to zero. Its permanent has degree at most two in $z$, and
+\begin{equation}\label{eq:z2}
+ \coef{z}{2}\per C(X,z)=2\per X.
+\end{equation}
+Also $\per C(X,0)=0$.
+\end{lemma}
+
+\begin{proof}
+For an original row, its sum is $r_i-r_i=0$. The next row sums to $z-z=0$, and the last to $-S-z+S+z=0$. The column argument is the same.
+
+Only the final two rows contain $z$, so the degree is at most two. Any permanent term contributing $z^2$ must use a $z$ entry in each of those two rows. All such entries are in the final two columns. The two rows must therefore match to those two columns in one of the two possible orders. The lower-right block has permanent
+\[
+ \per\begin{pmatrix}z&-z\\-z&S+z\end{pmatrix}
+ =z(S+z)+z^2=zS+2z^2.
+\]
+The remaining rows and columns contribute $\per X$. This proves \eqref{eq:z2}. At $z=0$ the next-to-last row is zero, proving the last assertion.
+\end{proof}
+
+\begin{lemma}[Symmetry and a fixed diagonal]\label{lem:double}
+The matrix
+\begin{equation}\label{eq:D}
+ D_0(X,z)=\begin{pmatrix}0&C(X,z)\\C(X,z)^{\mathsf T}&0\end{pmatrix}
+ \in\R[X,z]^{M\times M}
+\end{equation}
+is symmetric, has zero diagonal, and has zero row sums. Furthermore,
+\begin{equation}\label{eq:doubleper}
+ \per D_0(X,z)=\bigl(\per C(X,z)\bigr)^2,
+ \qquad
+ \coef{z}{4}\per D_0(X,z)=4(\per X)^2.
+\end{equation}
+For odd $N=M+1$, append one zero row and one zero column to $D_0$; for even $N=M$, leave it unchanged. Denote the resulting $N\times N$ matrix by $D(X,z)$. Then $D(X,z)\in\Tc_N$.
+\end{lemma}
+
+\begin{proof}
+The structural assertions follow directly from Lemma~\ref{lem:balanced}. A nonzero permanent term of the block matrix must map every row of the first block to a column of the second block and conversely. The two bijections are independent, giving $\per C\,\per(C^{\mathsf T})=(\per C)^2$. The coefficient of $z^4$ is the square of the coefficient of $z^2$, establishing \eqref{eq:doubleper}. Zero padding preserves symmetry, zero diagonal, and zero row sums.
+\end{proof}
+
+Although the symbolic direction $D$ has negative entries, the actual probability matrices do not: for any fixed real $X,z$ and any positive base $B$, $B+tD(X,z)$ is strictly positive for sufficiently small real $t$. If $B\in\Sc_N$, this path remains in $\Sc_N$ for every $t$.
+
+\section{Two elementary formal-series procedures}
+
+\subsection{Removing divisions along a regular path}
+
+\begin{lemma}[Truncated-series compilation]\label{lem:compile}
+Let a rational arithmetic circuit with $s$ gates be evaluated after its inputs are replaced by polynomials in $t$ of bounded prescribed degree, whose coefficients are polynomials in variables $x$. Suppose every gate divisor has, at $t=0$, a nonzero scalar constant independent of $x$. For any $d\geq0$, all coefficients through $t^d$ of the output can be computed by a division-free circuit in $x$ of size
+\[
+ O\bigl((d+1)^2(s+q+1)\bigr),
+\]
+where $q$ accounts for constructing the input coefficient lists. Scalar inverses count as permitted constants.
+\end{lemma}
+
+\begin{proof}
+Represent a truncated series by its $d+1$ coefficients. Addition and subtraction are componentwise. Multiplication uses convolution, with at most $(d+1)^2$ multiplications and a comparable number of additions. For division $u=v/w$, where $w_0\ne0$ is a scalar, use
+\begin{equation}\label{eq:seriesdivision}
+ u_0=w_0^{-1}v_0,\qquad
+ u_k=w_0^{-1}\left(v_k-\sum_{j=1}^k w_j u_{k-j}\right),
+ \quad 1\leq k\leq d.
+\end{equation}
+This costs $O((d+1)^2)$ gates and uses no variable division. Induction in the circuit's topological order proves the statement. In our application every input at $t=0$ is a scalar entry of $B$, so every constant term of every defined gate is a scalar.
+\end{proof}
+
+\subsection{Recovering a polynomial from its logarithmic derivative}
+
+\begin{lemma}[Finite reconstruction]\label{lem:logrec}
+Suppose $P(t)=\sum_{k=0}^N p_k t^k$ has nonzero known scalar $p_0$, and
+\[
+ \frac{P'(t)}{P(t)}=\sum_{j\geq0}r_jt^j.
+\]
+Then $r_0,\ldots,r_{d-1}$ determine $p_1,\ldots,p_d$ for $d\leq N$ by
+\begin{equation}\label{eq:recurrence}
+ p_k=\frac1k\sum_{j=0}^{k-1}r_jp_{k-1-j},\qquad1\leq k\leq d.
+\end{equation}
+The additional arithmetic cost is $O(d^2)$.
+\end{lemma}
+
+\begin{proof}
+Multiply the formal identity by $P$ and compare the coefficient of $t^{k-1}$ in $P'=RP$. The left side is $kp_k$ and the right side is the sum in \eqref{eq:recurrence}. The recurrence determines the coefficients successively. Division is only by the nonzero integers $k$.
+\end{proof}
+
+\section{Recovering a permanent from one off-diagonal probability}
+
+We first prove Theorem~\ref{thm:transfer} in the case where all required circuit evaluations are defined at a suitable positive scalar base $B\in\Sc_N$. Section~\ref{sec:generic} supplies that base for every open patch.
+
+\subsection{Relabeling the observable}
+
+For each ordered pair $i\ne j$, choose a permutation $\pi$ with $\pi(1)=i$ and $\pi(2)=j$. Relabel a matrix by
+\[
+ (A^\pi)_{ab}=A_{\pi(a),\pi(b)}.
+\]
+The permanent is invariant under simultaneous row and column permutations. Relabeling the random permutation gives
+\begin{equation}\label{eq:relabel}
+ \mu_{12}(A^\pi)=\mu_{ij}(A).
+\end{equation}
+This operation preserves $\Sc_N$, including its fixed diagonal. Thus at most $N(N-1)$ copies of a circuit for $\mu_{12}$ supply every off-diagonal marginal. No circuit for $\mu_{ii}$ is required.
+
+\subsection{The derivative identity}
+
+Fix $z$ temporarily and put
+\[
+ A(t)=B+tD(X,z),\qquad P(t)=\per A(t).
+\]
+Differentiate the permanent term by term. Since
+\(\partial(\per A)/\partial a_{ij}=\per A^{\widehat i,\widehat j}\),
+equation \eqref{eq:marginal} yields
+\begin{equation}\label{eq:logidentity}
+ \frac{P'(t)}{P(t)}
+ =\sum_{i,j}D_{ij}(X,z)\frac{\mu_{ij}(A(t))}{A_{ij}(t)}
+ =\sum_{i\ne j}D_{ij}(X,z)\frac{\mu_{ij}(A(t))}{A_{ij}(t)}.
+\end{equation}
+The second equality uses $D_{ii}=0$. All $B_{ij}>0$, so the extra divisions by $A_{ij}(t)$ are regular at $t=0$.
+
+Apply Lemma~\ref{lem:compile} to the permuted marginal circuits and then to \eqref{eq:logidentity}, truncating at order $M-1$. Apply Lemma~\ref{lem:logrec}, starting from the scalar $p_0=\per B$, to reconstruct $p_M$.
+
+\subsection{The highest coefficient and odd-size padding}
+
+For even $N=M$, homogeneity of the permanent gives
+\begin{equation}\label{eq:even}
+ p_M=\coef{t}{M}\per(B+tD)=\per D_0(X,z).
+\end{equation}
+For odd $N=M+1$, the final row and column of $D$ vanish. A term of degree $M$ in $t$ must take a direction entry from every one of the first $M$ rows. Those entries use only the first $M$ columns. The remaining row is therefore forced to use the last column, giving
+\begin{equation}\label{eq:odd}
+ p_M=B_{NN}\per D_0(X,z).
+\end{equation}
+Here $B_{NN}=1/N$ by definition of $\Sc_N$, so it is a known nonzero scalar. Terms that send the last row to an active column must also use a base entry from an active row to the final column, and have degree at most $M-1$.
+
+After multiplying by $1$ or $N$ as appropriate, we obtain a division-free circuit for $F(X,z)=\per D_0(X,z)$. It has $z$-degree at most four. The fourth coefficient is obtained by the fixed linear functional
+\begin{equation}\label{eq:finite-difference}
+ \coef{z}{4}F=
+ \frac{F(X,-2)-4F(X,-1)+6F(X,0)-4F(X,1)+F(X,2)}{24}.
+\end{equation}
+This is the fourth forward difference of a polynomial of degree at most four, at five equally spaced nodes. By \eqref{eq:doubleper}, dividing once more by four gives a division-free circuit for $(\per X)^2$.
+
+\subsection{Removing the square without a square-root operation}
+
+\begin{lemma}[A normalized polynomial square can be unsquared]\label{lem:square}
+From a division-free circuit computing $(\per X)^2$ on $n\times n$ indeterminates one can construct, with polynomial overhead, a division-free circuit computing $\per Y$ on a new generic $n\times n$ matrix $Y$.
+\end{lemma}
+
+\begin{proof}
+Substitute $X=I_n+vY$ and truncate at degree $n$ in $v$. If
+\[
+ Q(v)=\per(I_n+vY),\qquad Q(v)^2=\sum_{k\geq0}f_kv^k,
+\]
+then $Q(0)=1$. Writing $Q(v)=\sum q_kv^k$, recover its first $n+1$ coefficients by
+\begin{equation}\label{eq:sqrt}
+ q_0=1,\qquad
+ q_k=\frac12\left(f_k-\sum_{i=1}^{k-1}q_iq_{k-i}\right),
+ \quad1\leq k\leq n.
+\end{equation}
+Indeed the coefficient of $v^k$ in $Q^2$ is $2q_k+\sum_{i=1}^{k-1}q_iq_{k-i}$. The top coefficient of $Q$ is $q_n=\per Y$. The series compilation costs $O((n+1)^2)$ times the original circuit size, and the recurrence costs $O(n^2)$. Only rational scalar constants, including $1/2$, are introduced.
+\end{proof}
+
+\subsection{Gate accounting}
+
+Constructing $C$, $D$, and the linear path coefficients costs $O(N^2)$ gates. There are $O(N^2)$ permuted marginal circuits, and truncation at order $M-1=O(N)$ costs $O(N^2)$ per original arithmetic gate. All reconstruction steps before removing the square therefore cost at most
+\[
+ O\bigl(N^4(s+N^2+1)\bigr).
+\]
+The five values in \eqref{eq:finite-difference} multiply this by a constant. The $v$-series compilation in Lemma~\ref{lem:square} adds at most another factor $O(N^2)$. Thus a safe bound is
+\[
+ O\bigl(N^6(s+N^2+1)\bigr)\leq K N^8(s+1).
+\]
+No exact optimization of $K$ is needed. This proves the regular-base version of Theorem~\ref{thm:transfer}.
+
+\section{Arbitrary local patches and comparison branching}\label{sec:generic}
+
+The remaining issue is that a circuit promised correct on one open patch need not be defined at the uniform matrix, or at every relabeling of a point in that patch. An identity argument resolves both issues without assuming that invalid oracle queries are permitted.
+
+\begin{lemma}[Rational identities and a common regular base]\label{lem:generic}
+Suppose a rational circuit is defined on a nonempty relatively open patch $\mathcal O\subset\Sc_N^+$ and equals $\mu_{12}$ there. As a rational function on the affine space $\Sc_N$, its output equals $\mu_{12}$. There exists a positive rational matrix $B\in\Sc_N^+$ at which every divisor in each of the finitely many permuted circuits used in \eqref{eq:relabel} is defined and nonzero.
+\end{lemma}
+
+\begin{proof}
+The affine space $\Sc_N$ is defined by rational linear equations and contains the rational point $\U$. Choose rational affine coordinates. Every circuit gate restricts to a rational function in these coordinates. Every divisor actually used by the circuit is a nonzero rational function because the circuit is defined on $\mathcal O$.
+
+After clearing denominators, the difference between the output and \eqref{eq:marginal} is a polynomial vanishing on a nonempty Euclidean open subset of the coordinate space. A real polynomial with this property is identically zero: this follows, for example, by induction on the number of variables from the fact that a nonzero one-variable polynomial has only finitely many roots. Therefore the rational functions agree on the whole affine space wherever both are defined.
+
+Simultaneous permutations act as invertible rational affine transformations of $\Sc_N$. Each permuted divisor is consequently still a nonzero rational function. Collect the numerator and denominator polynomials of all these divisors. Their product is a nonzero polynomial. Its nonvanishing locus is open and dense, so it intersects the nonempty open positive set $\Sc_N^+$. Rational coordinate points are dense there, giving the required rational $B$. All base entries are positive and hence nonzero.
+\end{proof}
+
+At this base, every gate has a scalar constant term, so Lemma~\ref{lem:compile} applies. The constant $\per B$ may be hardwired because the source lower bound allows arbitrary scalars. This is a nonuniform circuit reduction; it does not claim an efficient algorithm for discovering or computing that normalization for an arbitrary supplied circuit. When the original circuit is regular at $\U$, all its permuted copies are regular there too, and the normalization is the explicit $N!/N^N$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+Apply Lemma~\ref{lem:generic}, then the construction in Section 6 and its gate accounting.
+\end{proof}
+
+\begin{proof}[Proof of the circuit assertion in Theorem~\ref{thm:main}]
+Let $n=\lfloor N/2\rfloor-2$. Combining \eqref{eq:premise} and \eqref{eq:transfer} gives
+\[
+ \log(s+1)\geq c\,\lbfun{n}-8\log N-\log K.
+\]
+As $N\to\infty$, $n/N\to1/2$ and
+\[
+ \frac{(\log n)^2/(\log\log n)^2}
+      {(\log N)^2/(\log\log N)^2}\longrightarrow1,
+ \qquad
+ \log N=o\!\left(\lbfun{N}\right).
+\]
+Decreasing the positive constant and increasing the threshold yields \eqref{eq:main-bound}. Neither estimate depends on the patch.
+\end{proof}
+
+\begin{proof}[Proof of the computation-tree assertion]
+Fix a tree of finite worst-case depth $d$ on the promise set. Its finitely many execution paths of length at most $d$ have semialgebraic domains in the ambient affine space: all computed expressions are rational, divisions impose nonzero denominators, and comparisons impose polynomial sign conditions after clearing denominators. These ambient path domains cover the promised open set, which itself need not be semialgebraic.
+
+The boundary of a semialgebraic set has smaller dimension than the ambient space and hence empty interior. The finite union of these path boundaries cannot cover a nonempty open set. Choose a point in the promise set outside all of them. A leaf reached at that point has a path domain containing a relative-open neighborhood of it. Intersecting with the original open promise set gives a nonempty relative-open set where that path is defined and correct. Its arithmetic operations form a rational circuit with at most $d$ arithmetic gates computing $\mu_{12}$. Apply the circuit assertion of Theorem~\ref{thm:main} to obtain the lower bound on $d$.
+\end{proof}
+
+\section{Taylor polynomials and border complexity}
+
+\subsection{Exact finite jets}
+
+Because $\per\U=N!/N^N>0$, the marginal is analytic near $\U$. Its restricted Taylor polynomial $J_N(H)$ satisfies
+\begin{equation}\label{eq:jetproperty}
+ J_N(tH)\equiv\mu_{12}(\U+tH)\pmod {t^N}
+ \quad(H\in\Tc_N).
+\end{equation}
+Simultaneous relabelings of $J_N$ give the corresponding Taylor polynomials of every $\mu_{ij}$ with $i\ne j$.
+
+In the proof of Theorem~\ref{thm:transfer} at $B=\U$, only coefficients of those marginals through $t^{M-1}$ are used, and $M-1\leq N-1$. Replacing each marginal by its Taylor polynomial therefore changes none of the recovered coefficients. The same reduction applies to a division-free circuit for $J_N$, proving its exact lower bound.
+
+\subsection{Coefficientwise approximation}
+
+We give the details needed to transfer ordinary border hardness; numerical approximation of a rational function is not being used. Fix the rational linear chart for $\Tc_N$ given above. Let $Q_\varepsilon$ be a size-$s$ division-free arithmetic circuit with coefficients in a Laurent-series extension, whose output coefficients tend to those of $J_N$ as $\varepsilon\to0$. Equivalently, in the formal formulation the output is $J_N+\varepsilon G_\varepsilon$ with coefficientwise power-series error. Intermediate circuit constants may have poles.
+
+Apply the same relabeling and substitution $H=tD(X,z)$, keeping coefficients modulo $(t^M,z^5)$. The construction after this substitution uses only additions, multiplications, coefficient selection, and divisions by \emph{fixed nonzero scalars}: entries of $\U$, factorial normalizations, the integers in \eqref{eq:recurrence}, and the constants $4$ and $2$ in the last two reconstruction steps. It never takes the inverse of an $\varepsilon$-dependent output coefficient. Thus every reconstructed output coefficient is a polynomial expression in finitely many coefficients of $Q_\varepsilon$ and fixed scalars. It specializes to the coefficient obtained from $J_N$.
+
+There are two useful safeguards in this extraction. First, a circuit approximating $J_N$ may have extraneous high degrees. Truncation in $t$ removes every term of degree at least $M$ in $H$, so no bound on the approximant's degree is assumed. Second, the intermediate approximant in $z$ need not have degree four. Work throughout modulo $z^5$ and literally select its fourth coefficient, rather than using the five-point identity for the approximants. Truncating in $z$ commutes with all the polynomial recurrences, and gives a polynomial tending coefficientwise to $4(\per X)^2$. Keeping five coefficients of $z$ costs only a constant extra factor per series operation.
+
+Finally substitute $X=I+vY$, truncate at degree $n$ in $v$, and run \eqref{eq:sqrt} with the initial coefficient \emph{set to} $q_0=1$. The approximating squared polynomial may have constant term $1+O(\varepsilon)$, but the recurrence is a polynomial map of $f_1,\ldots,f_n$, and its limit is the desired normalized square root. Its $n$th coefficient therefore tends to $\per Y$. All circuit overheads remain polynomial, as in \eqref{eq:transfer}.
+
+This supplies a border circuit for the generic permanent from one for $J_N$. The Zariski-closure version also follows directly, without a curve-selection theorem. The complete construction defines a polynomial map $\Phi_N$ from the finite coefficient space of polynomials on $\Tc_N$ of degree at most $N-1$ to the coefficient space of degree-$n$ forms in $Y$, with $\Phi_N(J_N)=\per_n$. The output is homogeneous of degree $n$ because taking the coefficient of $v^k$ after $X=I+vY$ produces a homogeneous degree-$k$ polynomial in $Y$, and recurrence \eqref{eq:sqrt} preserves that degree. Polynomial maps are Zariski continuous, so if $J_N$ is in the closure of small-circuit outputs after degree truncation, then $\per_n$ is in the closure of their compiled outputs. The circuit overhead is still at most $KN^8(s+1)$. The stronger degree-component border premise in \cite{oai} rules this out at small $s$, proving Theorem~\ref{thm:jet}.
+
+\begin{remark}[What the jet theorem does not say]
+The order of the jet grows linearly with $N$. The theorem does not assert that a fixed low-order derivative is hard, or that noisy measurements of a marginal determine a permanent stably. The coefficient extraction in the reduction is exact.
+\end{remark}
+
+\section{Statistical flatness and a simple approximation}
+
+The exact lower bound persists even when an input matrix is an excellent mixing kernel and its associated assignment law is almost uniform. These assertions can be quantified without any imported lower bound.
+
+\begin{proposition}[Uniform approximation and total variation]\label{prop:flat}
+Let $A$ be any positive $N\times N$ matrix with
+\(|Na_{ij}-1|\leq\delta<1\), and put
+\[
+ R_\delta=\left(\frac{1+\delta}{1-\delta}\right)^N.
+\]
+Then, for every $i,j$,
+\begin{equation}\label{eq:ratio-marginal}
+ \frac{R_\delta^{-1}}N\leq\mu_{ij}(A)\leq\frac{R_\delta}N,
+ \qquad
+ \left|\mu_{ij}(A)-\frac1N\right|\leq\frac{R_\delta-1}{N}.
+\end{equation}
+If $\mathrm{Unif}(S_N)$ denotes the uniform law on permutations, then
+\begin{equation}\label{eq:TV}
+ \TV\bigl(\Pr_A,\mathrm{Unif}(S_N)\bigr)\leq\frac{R_\delta-1}{2}.
+\end{equation}
+In particular, if $0\leq\delta\leq1/(10N)$, then
+\begin{equation}\label{eq:flat-simple}
+ \left|\mu_{ij}(A)-\frac1N\right|\leq6\delta,
+ \qquad
+ \TV\bigl(\Pr_A,\mathrm{Unif}(S_N)\bigr)\leq3N\delta.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Every unnormalized permutation weight lies between
+\(N^{-N}(1-\delta)^N\) and \(N^{-N}(1+\delta)^N\).
+After normalization, the ratio of its probability to $1/N!$ lies between $R_\delta^{-1}$ and $R_\delta$. There are exactly $(N-1)!$ permutations with $\sigma(i)=j$, which proves \eqref{eq:ratio-marginal}. Summing the absolute deviations of all point probabilities and dividing by two proves \eqref{eq:TV}.
+
+For the simplified estimates, $\delta\leq1/10$ and
+\[
+ \log R_\delta
+ =N\log\frac{1+\delta}{1-\delta}
+ \leq\frac{2N\delta}{1-\delta}\leq3N\delta\leq3/10.
+\]
+The elementary estimate $e^u-1\leq2u$ for $0\leq u\leq1/2$ gives $R_\delta-1\leq6N\delta$. Substitute in the preceding bounds.
+\end{proof}
+
+\begin{proposition}[The matrix itself is spectrally well mixed]\label{prop:mix}
+If $A\in\Sc_N(\delta)$, every eigenvalue of $A$ on $\one^\perp$ has absolute value at most $\delta$.
+\end{proposition}
+
+\begin{proof}
+The symmetric matrix $E=A-\U$ has zero row sums and every entry has absolute value less than $\delta/N$. Its maximum absolute row sum is at most $\delta$, so its operator norm is at most $\delta$. On $\one^\perp$, $\U$ vanishes and $A=E$.
+\end{proof}
+
+For example, take $\delta_N=e^{-N^2}$. The scalar output $1/N$ has error at most $6e^{-N^2}$ for all sufficiently large $N$, and the full assignment law is within $3Ne^{-N^2}$ of uniform in total variation. Nevertheless, Theorem~\ref{thm:main} gives the same superpolynomial lower bound for \emph{exact} evaluation of $\mu_{12}$ on the whole patch. All of these statements are compatible: numerical flatness and exact algebraic complexity answer different questions.
+
+\section{A small worked identity and reproducible checks}
+
+For $n=1$ and $X=(x)$, the balancing construction is
+\[
+ C(x,z)=\begin{pmatrix}x&0&-x\\0&z&-z\\-x&-z&x+z\end{pmatrix},
+ \qquad
+ \per C(x,z)=2x^2z+2xz^2.
+\]
+The coefficient $2x$ of $z^2$ recovers the one-dimensional permanent. Symmetric doubling gives a $6\times6$ zero-diagonal direction with
+\[
+ \per D_0(x,z)=4x^4z^2+8x^3z^3+4x^2z^4.
+\]
+Thus the fourth coefficient gives $4x^2$. Substituting $x=1+vy$, the coefficient of $v$ in the formal square root recovers $y$. The general proof is the same construction with full permanent polynomials in place of $x$.
+
+The archive contains \texttt{verification/verify\_reduction.py}, which uses only Python's standard library and exact \texttt{fractions.Fraction} arithmetic. Its checks compare the permanent along affine paths with reconstruction from exact edge marginals, verify balanced and symmetric directions, check both even and odd dimensions, and verify the normalized square-root recurrence. The accompanying JSON records the deterministic seed and check counts. The verification includes negative entries in the symbolic direction; actual probability paths use the positive uniform base at $t=0$.
+
+These checks are useful for detecting sign errors, transposes, padding mistakes, or incorrect coefficient indices. They do not test the imported circuit lower bound, certify an asymptotic theorem by enumeration, or replace the proofs in this note.
+
+\section{Relationship to prior work and novelty assessment}
+
+Computational difficulty of permutation marginals is classical. For example, the permutation-inference literature explicitly relates the normalization and marginals to permanents \cite{mena,watanabe}. Permanent approximation near the all-ones matrix is also well developed: Barvinok gives a deterministic approximation algorithm in a fixed complex neighborhood \cite{barvinok}. Such numerical approximation results are consistent with Section 9.
+
+The particular contribution proposed here is narrower and fully specified: an exact polynomial-overhead reduction preserving \emph{simultaneously} symmetry, both stochastic constraints, a fixed uniform diagonal, strict positivity locally, and a single off-diagonal observable. The proof handles arbitrary open patches and comparison trees and locates the obstruction in a finite Taylor polynomial. Neither ordinary deletion self-reduction nor an assertion that the permanent is hard by itself establishes all these restrictions.
+
+The searches recorded in \texttt{SOURCE\_NOTES.md} covered combinations of permanent, exact marginal, rational circuit, doubly stochastic, symmetric, neighborhood, and near-uniform inference, with follow-up reading of primary sources. They found the classical connections and approximation papers, but no exact match for this theorem. This is a limited search result, not proof of novelty. A publication-level claim of priority would require broader expert review. The term ``breakthrough'' is therefore not used as a verified classification of this work.
+
+\subsection{Precise limits of the claim}
+
+The new lower bound is in the arbitrary-constant exact arithmetic model. It does not by itself yield a lower bound for ordinary bit algorithms, random sampling, fixed-accuracy numerical inference, or computation with unrestricted transcendental primitives. A real arithmetic operation has unit cost here. Conversely, the computation-tree result does allow ordinary comparison branching; the conclusion is not limited to a single branchless formula.
+
+No complete Lean formalization of this transfer was produced. The source lower bounds are accepted as premises. The finite identities have an elementary general proof and exact finite checks, but this package must not be described as independently kernel-checked.
+
+\section{Formalization plan}
+
+A formalization can be organized around the unconditional transfer theorem, with the source permanent bound supplied as an explicit assumption. The main modules would be:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \textbf{Finite matrices and permutations.} Define the permanent, row/column deletion, the symmetric affine space, and the scalar marginal as a rational function on the positive locus.
+\item \textbf{Balanced construction.} Prove row and column cancellation in \eqref{eq:C}, and partition permutations to establish \eqref{eq:z2} and \eqref{eq:doubleper}.
+\item \textbf{Truncated series.} Implement lists of coefficients as the quotient by $(t^{d+1})$. Prove the unit-division recurrence and its circuit-size bound.
+\item \textbf{Finite reconstruction.} Prove \eqref{eq:logidentity}, \eqref{eq:recurrence}, the padded highest-coefficient identity, and the normalized square-root recurrence.
+\item \textbf{Circuit compilation.} Give an explicit compiler and prove semantic correctness and a polynomial size bound. This is the main formal engineering task.
+\item \textbf{Local identity and branching.} Treat the rational affine chart and generic base separately. The uniform-neighborhood theorem can be formalized first, avoiding the generic-base and semialgebraic-tree lemmas.
+\item \textbf{Asymptotic transfer.} Apply the imported permanent bound and show that subtracting $O(\log N)$ from its logarithm preserves the displayed exponent.
+\end{enumerate}
+This is a roadmap, not a claim that these modules exist or compile. It identifies the exact bridge that remains to connect the human-readable argument to a machine-checked source theorem.
+
+\appendix
+\section{Source provenance and reproduction}
+
+The inspected repository revisions were:
+\begin{center}\small
+\begin{tabular}{p{0.34\textwidth}p{0.58\textwidth}}
+\toprule
+Repository&Commit\\\midrule
+\texttt{openai/math}&\path{3344da59991ed94f9ba711217b29c1d760badfa6}\\
+\texttt{anthropics/formal-math}&\path{487d55985d80f85f6b749248c513ec43eae38336}\\
+\texttt{AxiomMath/erh-totally-real}&\path{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The manifest gives exact paths, content blob identifiers for the principal inspected files, and stable URLs. No external repository was modified. Rebuild the paper with \texttt{latexmk -pdf paper.tex}; run the finite checks with \texttt{python3 verification/verify\_reduction.py}. The paper is self-contained apart from the explicitly imported permanent lower-bound premise and standard elementary algebraic facts cited or proved in place.
+
+\begin{thebibliography}{9}
+\bibitem{oai} OpenAI.
+\emph{Circuit lower bounds for Hamiltonian cycle and the permanent}.
+November 24, 2026 edition, Theorem 1.1.
+\texttt{openai/math}, commit \texttt{3344da59991e}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}.
+
+\bibitem{anthropic} Claude (Anthropic).
+\emph{VP $\ne$ VNP over every field}.
+Research manuscript and Lean statement, \texttt{anthropics/formal-math},
+commit \texttt{487d55985d80}.
+\url{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}.
+
+\bibitem{mena} G. Mena, E. Varol, A. Nejatbakhsh, E. Yemini, and L. Paninski.
+\emph{Sinkhorn Permutation Variational Marginal Inference}.
+Proceedings of Machine Learning Research 118 (2020), 1--9.
+\url{https://proceedings.mlr.press/v118/mena20a.html}.
+
+\bibitem{watanabe} Y. Watanabe and M. Chertkov.
+\emph{Belief propagation and loop calculus for the permanent of a non-negative matrix}.
+arXiv:0911.1419.
+\url{https://arxiv.org/abs/0911.1419}.
+
+\bibitem{barvinok} A. Barvinok.
+\emph{Computing the permanent of (some) complex matrices}.
+arXiv:1405.1303, version 2 (2014).
+\url{https://arxiv.org/abs/1405.1303}.
+\end{thebibliography}
+\end{document}

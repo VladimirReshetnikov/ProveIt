@@ -1,0 +1,1178 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,graphicx,xcolor}
+\usepackage{microtype,fancyhdr,enumitem}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,citecolor=teal!55!black,urlcolor=teal!55!black,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Weak repulsion contracts the tube phase},pdfauthor={Research memorandum prepared with AI assistance},pdfsubject={Global weak-repulsion transitions on the cubic three-torus}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.1em}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Weak repulsion on the cubic torus}
+\fancyhead[R]{\small Research memorandum}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Imported theorem}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\symdiff}{\mathbin{\triangle}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\diver}{div}
+\DeclareMathOperator{\cof}{cof}
+\title{\textbf{Weak repulsion contracts the tube phase}\\[5pt]
+\large A global transition theorem on the cubic three-torus}
+\author{Research memorandum prepared for Vladimir Reshetnikov\\
+\small Developed with AI assistance; source dependencies stated explicitly}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Accept the complete cubic-torus isoperimetric classification in the specified
+\texttt{openai/math} repository. We determine the global minimizers of perimeter
+plus a sufficiently weak periodic Coulomb repulsion on every fixed compact
+volume interval away from zero and full volume. There are exactly three
+morphology branches: deformed droplets, straight tubes with deformed
+cross-sections, and exact coordinate slabs. Two smooth coexistence curves
+separate them. For the normalization
+\(F_\eps(E)=P(E)+\eps\int|\nabla u_E|^2\),
+\(-\Delta u_E=\ind_E-|E|\), their derivatives at zero are
+\[
+v_{BC}'(0)=3.500156492979\ldots\,10^{-7}>0,
+\qquad
+v_{CS}'(0)=-1.786951667060\ldots\,10^{-7}<0.
+\]
+Thus weak repulsion contracts the tube interval from both ends. The proof
+excludes all additional finite-perimeter global minimizers, rather than
+restricting the optimization to three prescribed shapes. Exact ball and tube
+interaction energies reduce to two lattice Green-function constants; a
+standard-library Python program certifies the signs by outward-rounded
+integer arithmetic. We also prove that exact balls and circular tubes are
+never stationary at positive coupling, derive the strictly negative
+second-order shape-relaxation energy, and give an independent first-order
+variational selection theorem. Historical priority is not established by
+the limited literature search accompanying this memorandum.
+\end{abstract}
+\vspace{3pt}
+\noindent\textbf{Proof status.} The arguments below are human-readable analytic
+proofs with explicit imported theorems. The numerical inequalities have an
+executable exact-arithmetic certificate. The new theorem has not been
+formalized or compiled in Lean.
+\clearpage
+\tableofcontents
+\newpage
+
+\section{Problem, source input, and main result}
+\label{sec:main}
+
+Opposite faces of the unit cube are identified, so the ambient space is
+\(\T^3=\R^3/\Z^3\), with volume one. A measurable region \(E\) occupies a
+prescribed volume \(v\). Its boundary costs area, while a long-range
+repulsion penalizes its concentration. The question is which shape minimizes
+the sum when the repulsion is weak.
+
+For a finite-perimeter set \(E\), let \(P(E)\) be its De Giorgi perimeter.
+Let \(u_E\) be the unique mean-zero weak solution of
+\begin{equation}
+ -\Delta u_E=\ind_E-|E|\quad\hbox{on }\T^3,
+ \qquad \int_{\T^3}u_E=0,
+ \label{eq:poisson}
+\end{equation}
+and define
+\begin{equation}
+ Q(E)=\int_{\T^3}|\nabla u_E|^2,
+ \qquad F_\eps(E)=P(E)+\eps Q(E),
+ \qquad e_\eps(v)=\min_{|E|=v}F_\eps(E).
+ \label{eq:functional}
+\end{equation}
+All statements use this normalization. Papers defining
+\(u^E=\ind_E-\ind_{E^c}\) have nonlocal term \(4Q(E)\); their coupling
+\(\gamma\) therefore corresponds to \(\eps=4\gamma\).
+
+Write \(B_v\) for a centered ball, \(C_v=D_{r(v)}\times\T\) for a circular
+tube around a coordinate circle, and \(S_v\) for a coordinate slab. The
+radii and the slab width are
+\begin{equation}
+ R(v)=\left(\frac{3v}{4\pi}\right)^{1/3},\qquad
+ r(v)=\sqrt{\frac v\pi},\qquad \text{width}(S_v)=v.
+ \label{eq:radii}
+\end{equation}
+All congruences below allow translations, signed coordinate permutations,
+and changes on null sets.
+
+\subsection{The accepted repository theorem}
+
+\begin{assumption}[Complete cubic-torus isoperimetry, source family 354]
+\label{thm:import}
+For \(0<v\le1/2\),
+\begin{equation}
+ I(v):=\min_{|E|=v}P(E)
+ =\min\{P_B(v),P_C(v),P_S(v)\},
+ \quad
+ \begin{cases}
+ P_B(v)=(36\pi)^{1/3}v^{2/3},\\
+ P_C(v)=2\sqrt{\pi v},\\
+ P_S(v)=2.
+ \end{cases}
+ \label{eq:profile}
+\end{equation}
+Every minimizer is congruent to \(B_v\), \(C_v\), or \(S_v\), respectively
+in the ranges
+\[
+ (0,v_1],\qquad [v_1,v_2],\qquad [v_2,1/2],
+ \qquad v_1=\frac{4\pi}{81},\quad v_2=\frac1\pi.
+\]
+At either shared endpoint precisely the two adjacent types minimize.
+Complementation gives the classification above volume \(1/2\).
+\end{assumption}
+
+This is Theorem 1.1 of the manuscript cited as \cite{OAI354}, pinned at commit
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+We use its entire
+equality classification, not just the numerical lower bound. The user's
+instruction to accept the repository's claimed results is applied here.
+The other two requested repositories were surveyed; their theorems are not
+dependencies of the result proved below. Exact source paths and text hashes
+are recorded in \texttt{sources/repository\_manifest.json}.
+
+\subsection{The global transition theorem}
+
+\begin{theorem}[Weak repulsion contracts the tube phase]
+\label{thm:global}
+Assume Theorem~\ref{thm:import}. Fix \(a\) with \(0<a<v_1\). There is
+\(\eps_a>0\) such that the following hold for \(0\le\eps<\eps_a\) and
+\(a\le v\le1/2\).
+
+There are smooth coexistence functions \(v_{BC}(\eps)\),
+\(v_{CS}(\eps)\), and smooth branches of centered regions
+\(\cB_{\eps,v}\), \(\cC_{\eps,v}\), \(\cS_{\eps,v}\) on neighborhoods
+of their indicated volume ranges. Their boundaries are normal graphs over
+the respective zero-coupling models and agree with those models at
+\(\eps=0\). The complete set of global minimizers of \eqref{eq:functional}
+is as follows, up to congruence:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Volume & All minimizing morphology branches\\
+\midrule
+\(a\le v<v_{BC}(\eps)\) & \(\cB_{\eps,v}\)\\
+\(v=v_{BC}(\eps)\) & \(\cB_{\eps,v}\) and \(\cC_{\eps,v}\)\\
+\(v_{BC}(\eps)<v<v_{CS}(\eps)\) & \(\cC_{\eps,v}\)\\
+\(v=v_{CS}(\eps)\) & \(\cC_{\eps,v}\) and \(\cS_{\eps,v}\)\\
+\(v_{CS}(\eps)<v\le1/2\) & \(\cS_{\eps,v}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The droplet inherits the symmetries of the cube. The tube is exactly an
+extrusion along a coordinate circle, with square-symmetric transverse
+cross-section. The slab remains exactly \(S_v\).
+
+With \(Q_B(v)=Q(B_v)\), \(Q_C(v)=Q(C_v)\), \(Q_S(v)=Q(S_v)\),
+\begin{align}
+ v_{BC}(\eps)&=\frac{4\pi}{81}+\alpha_1\eps+O(\eps^2),
+ &\alpha_1&=\frac23\bigl(Q_C(v_1)-Q_B(v_1)\bigr),\label{eq:shift1}\\
+ v_{CS}(\eps)&=\frac1\pi+\alpha_2\eps+O(\eps^2),
+ &\alpha_2&=\frac{Q_S(v_2)-Q_C(v_2)}\pi.\label{eq:shift2}
+\end{align}
+The following strict rational bounds are certified:
+\begin{align}
+ 3.500156492\,10^{-7}&<\alpha_1<3.500156494\,10^{-7},\label{eq:a1interval}\\
+ -1.786951668\,10^{-7}&<\alpha_2<-1.786951666\,10^{-7}.\label{eq:a2interval}
+\end{align}
+After reducing \(\eps_a\) if necessary, \(v_{BC}\) is strictly increasing
+and \(v_{CS}\) strictly decreasing. In particular, the tube interval
+strictly contracts as repulsion is introduced. Its first-order contraction
+rate is
+\begin{equation}
+ (v_{CS}-v_{BC})'(0)
+ =-5.287108160039694790\ldots\,10^{-7}.
+ \label{eq:width}
+\end{equation}
+Complementation gives the corresponding result on \([1/2,1-a]\).
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/profile_and_shifts.pdf}
+\caption{Left: the accepted zero-repulsion perimeter profile and its three
+model competitors. Right: the certified derivatives of the two coexistence
+volumes. The right panel shows infinitesimal shifts only, with its horizontal
+axis magnified by \(10^7\); it does not extrapolate the small-coupling theorem
+to any specified positive coupling.}
+\label{fig:profile}
+\end{figure}
+
+The existence of \(\eps_a\) is qualitative; no numerical uniform upper
+bound for it is asserted. The coefficient certificate does not make the
+asymptotic expansions into numerical approximations at a prescribed
+positive coupling. The theorem is uniform on each fixed interval away
+from zero and full volume, with no assertion of one common \(\eps_a\)
+as \(a\downarrow0\).
+
+\begin{theorem}[Actual deformation and energy relaxation]
+\label{thm:relax}
+An embedded exact ball of radius \(R<1/2\), or an exact circular coordinate
+tube of radius \(r<1/2\), is not volume-constrained critical for \(F_\eps\)
+for any \(\eps>0\). On the droplet and tube branches in
+Theorem~\ref{thm:global}, the deformation is nonzero already at first order.
+
+More precisely, let \(\Sigma=\partial E_0\) be a zero-coupling model and
+let \(\cX\) be the \(L^2(\Sigma)\)-orthogonal complement of the volume
+and independent normal translation modes. Put
+\[
+ L=-\Delta_\Sigma-|A_\Sigma|^2,\qquad
+ p=\Pi_\cX(u_{E_0}|_\Sigma),
+ \qquad \mathcal R(E_0)=-2\ip{p}{L_\cX^{-1}p}.
+\]
+At fixed volume, in the centered normal-graph gauge,
+\begin{align}
+ f_\eps&=-2\eps L_\cX^{-1}p+O(\eps^2),\label{eq:shape-response}\\
+ F_\eps(E_\eps)&=P(E_0)+\eps Q(E_0)
+                  +\eps^2\mathcal R(E_0)+O(\eps^3).\label{eq:relax}
+\end{align}
+For droplets and the stable tubes, \(\mathcal R(E_0)<0\). For slabs,
+\(p=0\), the branch is exact, and
+\begin{equation}
+ F_\eps(S_v)=2+\eps\frac{v^2(1-v)^2}{12}.
+ \label{eq:exact-slab}
+\end{equation}
+\end{theorem}
+
+\subsection{What the result adds and what it uses}
+
+The local persistence of stable patterns is classical: the quantitative
+local-minimality theorem of Acerbi--Fusco--Morini \cite{AFM} and its uniform
+form due to Cristoferi \cite{Cristoferi} are essential inputs. The proposed
+advance here is an exhaustive global classification across both
+unequal-volume transitions, together with the two certified displacement
+signs and the deformation analysis. It depends on the newly supplied full
+isoperimetric classification.
+
+Earlier work includes a global two-dimensional lamellar regime
+\cite{SternbergTopaloglu}, rigorous numerical comparisons of periodic
+structures for the diffuse model \cite{vdBW}, and a different
+vanishing-volume onset regime in three dimensions \cite{KMN}.
+The November 2026 version of Reggiani's work \cite{Reggiani} proves global
+lamellar minimality in dimensions two through seven at equal phase volumes,
+subject to stripe-width compatibility. That is distinct from the two
+unequal-volume transitions treated here. A targeted search found no source
+stating the present two signed global transition laws. This does not
+establish historical priority, and this memorandum does not certify the
+description ``significant breakthrough'' as a historical judgment.
+
+\section{Variational preliminaries}
+\label{sec:prelim}
+
+Let \(G_d\) be the mean-zero Green function of \(-\Delta\) on the unit
+\(d\)-torus. Its distributional equation is
+\(-\Delta G_d=\delta_0-1\). In dimension three,
+\begin{equation}
+ Q(E)=\iint_{E\times E}G_3(x-y)\dd x\dd y
+ =\sum_{k\in\Z^3\setminus\{0\}}
+   \frac{|\widehat{\ind_E}(k)|^2}{4\pi^2|k|^2}.
+ \label{eq:fourier}
+\end{equation}
+The inverse Laplacian has operator norm \((4\pi^2)^{-1}\) on mean-zero
+\(L^2\). Parseval therefore gives
+\begin{equation}
+ 0\le Q(E)\le\frac{|E|(1-|E|)}{4\pi^2}\le\frac1{16\pi^2}.
+ \label{eq:Qbound}
+\end{equation}
+The Green function is integrable. Writing the difference of the two
+quadratic expressions in \eqref{eq:fourier} in kernel form gives
+\begin{equation}
+ |Q(E)-Q(F)|\le2\norm{G_3}_{L^1}|E\symdiff F|.
+ \label{eq:L1lip}
+\end{equation}
+Indeed, each convolution with an indicator is bounded in absolute value
+by \(\norm{G_3}_{L^1}\). This proves continuity in the topology needed for
+BV compactness.
+
+\begin{lemma}[Existence and zero-coupling limits]
+\label{lem:compactness}
+For every \(0<v<1\) and \(\eps\ge0\), the minimum in
+\eqref{eq:functional} exists. If \(\eps_n\to0^+\), \(v_n\to v_*\in(0,1)\),
+and \(E_n\) is a global minimizer at \((\eps_n,v_n)\), then a subsequence
+converges in \(L^1\) to an isoperimetric minimizer at \(v_*\). Moreover,
+\(P(E_n)\to I(v_*)\).
+\end{lemma}
+\begin{proof}
+The direct method applies: perimeter bounds give BV compactness, the volume
+constraint is \(L^1\)-closed, perimeter is lower semicontinuous, and
+\eqref{eq:L1lip} gives continuity of the nonlocal term. Comparing a global
+minimizer to any perimeter minimizer at the same volume yields
+\[
+ I(v_n)\le P(E_n)\le I(v_n)+\frac{\eps_n}{16\pi^2}.
+\]
+The profile in \eqref{eq:profile} and its complementary extension are
+continuous. BV compactness and lower semicontinuity now force the limiting
+perimeter to equal \(I(v_*)\).
+\end{proof}
+
+If \(\Sigma=\partial E\) is smooth and its outward normal moves with speed
+\(f\), the volume, perimeter, and nonlocal first variations are
+\begin{equation}
+ \delta |E|=\int_\Sigma f,\qquad
+ \delta P(E)=\int_\Sigma Hf,\qquad
+ \delta Q(E)=2\int_\Sigma u_E f.
+ \label{eq:first-variation}
+\end{equation}
+Here \(H\) is the \emph{sum} of the principal curvatures. The last identity
+follows by differentiating the symmetric double integral. Thus the critical
+set equation is
+\begin{equation}
+ H+2\eps u_E=\lambda\quad\hbox{on }\partial E.
+ \label{eq:euler}
+\end{equation}
+At zero coupling the constrained perimeter Hessian is
+\begin{equation}
+ \mathcal B_E(f,f)=\int_\Sigma
+       \bigl(|\nabla_\Sigma f|^2-|A_\Sigma|^2 f^2\bigr),
+ \qquad \int_\Sigma f=0.
+ \label{eq:second-variation}
+\end{equation}
+The normal translation functions \(\nu\cdot e_i\) are zero modes. Strict
+stability always means positivity after excluding these modes as well as
+the volume mode.
+
+\section{Smooth branches and exclusion of all other minimizers}
+\label{sec:branches}
+
+\subsection{All relevant unperturbed shapes are strictly stable}
+
+\begin{lemma}[Jacobi spectra]
+\label{lem:spectra}
+The droplet, tube, and slab models occurring in
+Theorem~\ref{thm:import} are strictly stable modulo translations. Their
+Jacobi spectra, before removing the volume and translation modes, are:
+\begin{align*}
+ B_R:&\quad \frac{\ell(\ell+1)-2}{R^2},\quad \ell=0,1,2,\ldots;\\
+ C_r:&\quad \frac{m^2-1}{r^2}+4\pi^2 k^2,
+                       \quad (m,k)\in\Z^2;\\
+ S_v:&\quad 4\pi^2|k|^2,\quad k\in\Z^2,
+                       \quad\hbox{on each boundary component}.
+\end{align*}
+The positive gaps at the coexistence models are respectively
+\[
+36,\qquad 4\pi^2-\frac{81}{4},\qquad 3\pi^2,\qquad4\pi^2
+\]
+for \(B_{v_1}\), \(C_{v_1}\), \(C_{v_2}\), and \(S_{v_2}\).
+\end{lemma}
+\begin{proof}
+For the sphere, \(|A|^2=2/R^2\), and spherical harmonics give the stated
+spectrum. The \(\ell=0\) mode changes volume and \(\ell=1\) translates;
+the next eigenvalue is \(4/R^2\).
+
+The tube boundary is \(S^1_r\times\T\), with \(|A|^2=1/r^2\).
+The mode \((0,0)\) changes volume and \((\pm1,0)\) gives the two
+transverse translations. Axial translation is tangent and supplies no
+additional normal mode. The remaining least eigenvalue is
+\[
+ \min\left\{\frac3{r^2},\,4\pi^2-\frac1{r^2}\right\}.
+\]
+It is positive if \(r>1/(2\pi)\), which holds throughout the
+isoperimetric tube interval and an open neighborhood of it.
+
+For a slab, the two constant modes are exhausted by a volume change and
+normal translation. Every other Fourier mode has eigenvalue at least
+\(4\pi^2\). Substituting \(R=1/3\), \(r=2/9\), and \(r=1/\pi\)
+gives the stated gaps.
+\end{proof}
+
+\subsection{A two-parameter implicit function argument}
+
+\begin{lemma}[Smooth persistence with variable volume]
+\label{lem:IFT}
+Near any of the stable models above, there is a unique centered family of
+critical regions \(E_{\eps,v}\), smooth jointly in \((\eps,v)\), with
+\(C^{2,\alpha}\) normal-graph boundaries. It is unique locally modulo
+translations. These families patch along compact portions of the model
+volume ranges.
+\end{lemma}
+\begin{proof}
+Fix a smooth model \(E_0\), \(\Sigma=\partial E_0\), and
+\(0<\alpha<1\). A small \(f\in C^{2,\alpha}(\Sigma)\) extends in a
+tubular neighborhood to a diffeomorphism \(\Phi_f\) of the torus, identity
+outside that neighborhood, taking \(E_0\) to its normal-graph region
+\(E_f\). The extension may be chosen affine in \(f\) before inversion.
+Put
+\[
+ J_f=\det D\Phi_f,\qquad
+ A_f=(D\Phi_f)^{-1}(D\Phi_f)^{-T},\qquad
+ V(f)=\int_{E_0}J_f.
+\]
+
+We first justify smooth dependence of the nonlocal boundary trace. Choose
+\(p>3/(1-\alpha)\). On the fixed torus the operator
+\begin{equation}
+ T_f w=-J_f^{-1}\diver(J_f A_f\nabla w)+\int_{\T^3}wJ_f
+ \label{eq:pullback}
+\end{equation}
+is a bounded map \(W^{2,p}\to L^p\), depending smoothly in operator norm
+on \(f\). At zero it is \(-\Delta+\text{mean}\), an isomorphism.
+Invertibility persists, and inversion is smooth. Consequently
+\[
+ w_f=T_f^{-1}(\ind_{E_0}-V(f))
+\]
+depends smoothly on \(f\) in \(W^{2,p}\). Since
+\(\int J_f=1\), integration against \(J_f\) shows
+\(\int w_fJ_f=0\); hence \(w_f=u_{E_f}\circ\Phi_f\).
+Sobolev embedding into \(C^{1,\beta}\), with
+\(\beta=1-3/p>\alpha\), makes its fixed-boundary trace a smooth map to
+\(C^{0,\alpha}(\Sigma)\). This argument holds despite the discontinuous
+indicator on the right: that indicator is fixed after the pullback.
+
+Let \(\tau_1,\ldots,\tau_d\) be the independent nonzero normal
+translation functions of \(E_0\); here \(d=3,2,1\) for droplet, tube,
+and slab. Introduce multipliers \(\lambda\) and \(\xi\in\R^d\), and
+solve
+\begin{equation}
+ \begin{cases}
+ H(f)+2\eps w_f|_\Sigma-\lambda-\sum_i\xi_i\tau_i=0,\\
+ V(f)=v,\\
+ \int_\Sigma f\tau_i=0\quad (1\le i\le d).
+ \end{cases}
+ \label{eq:augmented}
+\end{equation}
+The derivative in \((f,\lambda,\xi)\) at the model is
+\begin{equation}
+ (f,\lambda,\xi)\longmapsto
+ \left(Lf-\lambda-\sum_i\xi_i\tau_i,
+              \int_\Sigma f,\left(\int_\Sigma f\tau_i\right)_i\right).
+ \label{eq:block-linear}
+\end{equation}
+The scalar and translation constraints fix those components of \(f\).
+On their orthogonal complement \(L\) is a positive elliptic
+isomorphism by Lemma~\ref{lem:spectra} and Schauder theory. The multipliers
+fix the remaining components of the target. Thus
+\eqref{eq:block-linear} is an isomorphism. In the slab case the two
+componentwise constants are exactly the volume and normal translation
+directions, so there is no residual constant kernel.
+
+The Banach implicit function theorem produces smooth
+\(f(\eps,v),\lambda(\eps,v),\xi(\eps,v)\). The extra multiplier is zero.
+Indeed, translation invariance of the original energy implies
+\[
+ \int_{\partial E_f}(H+2\eps u_{E_f})(\nu_f\cdot e_j)=0,
+ \qquad \int_{\partial E_f}\nu_f\cdot e_j=0.
+\]
+Substitution from \eqref{eq:augmented} gives \(M(f)\xi=0\), where
+\[
+ M_{ji}(f)=\int_{\partial E_f}
+           (\tau_i\circ\Phi_f^{-1})(\nu_f\cdot e_j).
+\]
+For the selected independent directions, \(M(0)\) is the positive Gram
+matrix of the \(\tau_i\). It stays invertible, so \(\xi=0\).
+
+The same Gram matrix is the derivative of the centering constraints with
+respect to translation. They therefore define a local slice. Uniqueness
+in that slice patches the families on overlapping volume neighborhoods.
+\end{proof}
+
+Uniqueness also proves inheritance of model symmetries. In particular,
+translation along a tube's axis preserves the gauge, so its branch is
+independent of the axial variable. The droplet is invariant under signed
+coordinate permutations, and the transverse tube profile under square
+symmetries. A slab is already critical for every coupling: its potential
+is one-dimensional and reflection symmetry makes its values equal on the
+two boundary planes. Thus the locally unique slab branch is exactly flat.
+
+\subsection{The uniform local theorem used to obtain a global result}
+
+For regions \(E,F\), set
+\[
+ \alpha(E,F)=\min_{t\in\T^3}|E\symdiff(F+t)|.
+\]
+The minimum is attained because translations act continuously on \(L^1\).
+
+\begin{assumption}[Uniform quantitative local minimality]
+\label{thm:uniform}
+Let \(E_0\) be a strictly stable smooth critical region at coupling zero.
+There are positive \(c,\delta,\eta,\eps_0\) such that any critical region
+\(E'\) for \(F_\eps\), with \(0\le\eps<\eps_0\) and boundary
+\(C^1\)-distance less than \(\eta\) from \(\partial E_0\), satisfies
+\begin{equation}
+ F_\eps(F)\ge F_\eps(E')+c\,\alpha(E',F)^2
+ \label{eq:local-quant}
+\end{equation}
+for every finite-perimeter \(F\) with \(|F|=|E'|\) and
+\(\alpha(E',F)<\delta\).
+\end{assumption}
+
+This is the uniform form in \cite[Proposition 4.3]{Cristoferi}, with
+\(\gamma=\eps/4\); it builds on \cite[Theorem 1.1]{AFM}.
+The competing set need not be smooth. Its volume must agree with the
+\emph{nearby critical set}; it need not agree with the reference model.
+These details are precisely what is needed here. We do not infer smooth
+parameter dependence from a fixed-volume continuity theorem: that was
+proved separately in Lemma~\ref{lem:IFT}.
+
+Uniformity also holds as reference volumes vary along any compact smooth
+portion of these model families. The tubular radius, boundary norms,
+coercivity constant, and a boundary-supported flow with nonzero volume
+derivative can all be bounded uniformly there. In a contradiction proof
+with volumes \(v_n\to v_*\), the volume penalty is
+\(\Lambda\bigl||F|-v_n\bigr|\), with the constraint \(|F|=v_n\) in the
+\(n\)th problem. A fixed volume-adjusting flow gives recovery sets with
+time \(O(|v_n-v_*|)\); the limit constraint is \(|F|=v_*\). The same
+coercivity, compactness, and regularity proof of the uniform local theorem
+therefore applies. A finite cover of the compact model family supplies
+common constants. In Proposition~\ref{prop:exhaustion} even this cover can
+be avoided by fixing the limiting reference shape.
+
+\begin{proposition}[Global exhaustion]
+\label{prop:exhaustion}
+For every \(a\in(0,v_1)\), all global minimizers with
+\(a\le v\le1/2\) and sufficiently small \(\eps\ge0\) belong, up to
+congruence, to the branches constructed in Lemma~\ref{lem:IFT}.
+\end{proposition}
+\begin{proof}
+If no uniform small-coupling threshold existed, there would be
+\(\eps_n\downarrow0\), \(v_n\in[a,1/2]\), and extra global minimizers
+\(E_n\). Pass to \(v_n\to v_*\) and the BV limit of
+Lemma~\ref{lem:compactness}. The complete equality classification in
+Theorem~\ref{thm:import} identifies that limit, after one ambient isometry,
+with one of the models \(E_*\) at \(v_*\).
+
+Let \(E'_n\) be the smooth branch of that same model at
+\((\eps_n,v_n)\). It has the same volume as \(E_n\) and converges to
+\(E_*\) in \(C^1\). Applying Theorem~\ref{thm:uniform} with fixed
+reference \(E_*\) gives constants independent of \(n\). For large \(n\),
+\(\alpha(E_n,E'_n)<\delta\), and
+\[
+ F_{\eps_n}(E_n)\ge F_{\eps_n}(E'_n)
+                 +c\alpha(E_n,E'_n)^2.
+\]
+Global minimality gives the reverse weak inequality. Hence
+\(\alpha(E_n,E'_n)=0\), contradicting that \(E_n\) was an extra
+minimizer. Notice that no regularity assumption on the putative extra
+minimizers entered this argument.
+\end{proof}
+
+\section{Coexistence curves and their derivatives}
+\label{sec:crossing}
+
+Let \(e_B(\eps,v),e_C(\eps,v),e_S(\eps,v)\) be the smooth critical-branch
+energies. Their zero-coupling values and first derivatives are
+\begin{equation}
+ e_j(0,v)=P_j(v),\qquad
+ \partial_\eps e_j(0,v)=Q_j(v),\qquad
+ \partial_v e_j(0,v)=H_j(v).
+ \label{eq:envelope}
+\end{equation}
+For the middle identity, the first variation of perimeter vanishes along
+the fixed-volume branch. The last identity follows from
+\eqref{eq:first-variation}. At the two transitions,
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Transition & Model radii & Common perimeter & Curvatures\\
+\midrule
+\(v_1=4\pi/81\)&\(R=1/3,\ r=2/9\)&\(4\pi/9\)&\(6,\ 9/2\)\\
+\(v_2=1/\pi\)&\(r=1/\pi\)&\(2\)&\(\pi,\ 0\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, the derivatives in \(v\) of the two energy differences at
+zero coupling are \(3/2\) and \(\pi\), both nonzero.
+
+The scalar implicit function theorem gives a unique smooth zero of
+\(e_B-e_C\) near \(v_1\) and a unique smooth zero of \(e_C-e_S\) near
+\(v_2\). Differentiating the identities defining those zeros gives
+\eqref{eq:shift1}--\eqref{eq:shift2}. The energy differences remain strictly
+increasing in \(v\) near the crossings, which fixes the side on which
+each branch wins. Away from the two crossings the zero-coupling branch
+ordering is separated on compact sets. Proposition~\ref{prop:exhaustion}
+then promotes this branch comparison to the complete global classification.
+At a crossing both adjacent branches minimize, and no third morphology can.
+Thus Theorem~\ref{thm:global}, except for the certified signs proved in
+Section~\ref{sec:constants}, follows.
+
+\subsection{A general first-order selection law}
+
+There is also a route to the transition derivatives that does not use
+strict stability or smooth positive-coupling branches. It is useful both
+as an independent check and as a general variational statement.
+
+\begin{theorem}[Selection at a perimeter tie]
+\label{thm:selection}
+Let a compact flat torus of volume one have, at volume \(0<v_0<1\), precisely
+finitely many compact isometry orbits \(\mathcal O_j\) of smooth
+perimeter minimizers. Let their constant sum curvatures be \(H_j\).
+Suppose \(Q\) is finite, bounded below, continuous in \(L^1\), and
+invariant under those isometries; write \(q_j=Q(E_j)\) on each orbit.
+Then, uniformly for \(\tau\) in a fixed compact set,
+\begin{equation}
+ e_\eps(v_0+\eps\tau)
+ =I(v_0)+\eps\min_j\{H_j\tau+q_j\}+o(\eps).
+ \label{eq:selection}
+\end{equation}
+For \(\eps_n\to0^+\) and \(\tau_n\to\tau\), every limit of exact minimizers,
+or of competitors with excess energy \(o(\eps_n)\), belongs to an orbit
+minimizing the affine score \(H_j\tau+q_j\). If that orbit is unique, the distance
+of the entire sequence to that orbit tends to zero.
+\end{theorem}
+
+A proof for arbitrary finite-perimeter competitors is given in
+Appendix~\ref{app:selection}. Applied at the two torus transitions it yields
+\begin{align}
+ e_\eps(v_1+\eps\tau)
+ &=\frac{4\pi}{9}+\eps\min\left\{6\tau+Q_B(v_1),
+                     \frac92\tau+Q_C(v_1)\right\}+o(\eps),\label{eq:sel1}\\
+ e_\eps(v_2+\eps\tau)
+ &=2+\eps\min\{\pi\tau+Q_C(v_2),\ Q_S(v_2)\}+o(\eps).
+ \label{eq:sel2}
+\end{align}
+These formulas alone distinguish the preferred limiting morphology away
+from the affine tie. The stronger exact coexistence statement uses the
+branch and global-exhaustion arguments above.
+
+\section{Exact interaction energies and certified signs}
+\label{sec:constants}
+
+Direct Fourier summation is possible, but the relevant differences are
+only about \(5\times10^{-7}\), against individual energies of order
+\(10^{-3}\). A slowly truncated series can obscure the sign. The harmonic
+mean-value property yields exact formulas with much faster certificates.
+
+\subsection{Two Robin constants suffice}
+
+Define
+\begin{equation}
+ g_3=\lim_{x\to0}\left(G_3(x)-\frac1{4\pi|x|}\right),\qquad
+ g_2=\lim_{x\to0}\left(G_2(x)+\frac{\log|x|}{2\pi}\right).
+ \label{eq:robin}
+\end{equation}
+The nearest other lattice singularities have distance one. Hence, for
+\(|x|<1\),
+\begin{equation}
+ G_d(x)=\Phi_d(x)+g_d+\frac{|x|^2}{2d}+h_d(x),
+ \quad h_d\text{ harmonic},\quad h_d(0)=0,
+ \label{eq:harmonic}
+\end{equation}
+where \(\Phi_3(x)=1/(4\pi|x|)\) and
+\(\Phi_2(x)=-(2\pi)^{-1}\log|x|\).
+
+If \(B_r\) is a Euclidean ball or disk with \(r<1/2\), two applications
+of the mean-value property show
+\(\iint_{B_r^2}h_d(x-y)\dd x\dd y=0\).
+There is no approximation in discarding this integrated harmonic term.
+The pointwise boundary potential retains its anisotropy, as will matter
+in Section~\ref{sec:deformation}.
+
+\begin{proposition}[Exact model energies]
+\label{prop:energies}
+For the embedded balls and tubes under consideration,
+\begin{align}
+ Q_B(v)&=\frac{8\pi R^5}{15}
+           +v^2\left(g_3+\frac{R^2}{5}\right),
+ &R&=\left(\frac{3v}{4\pi}\right)^{1/3},\label{eq:QB}\\
+ Q_C(v)&=v^2\left(g_2-\frac{\log r}{2\pi}
+                         +\frac1{8\pi}+\frac{r^2}{4}\right),
+ &r&=\sqrt{v/\pi},\label{eq:QC}\\
+ Q_S(v)&=\frac{v^2(1-v)^2}{12}.&&\label{eq:QS}
+\end{align}
+\end{proposition}
+\begin{proof}
+The Newtonian potential of a uniform radius-\(R\) ball, at \(|x|\le R\), is
+\[
+ \int_{B_R}\Phi_3(x-y)\dd y=\frac{R^2}{2}-\frac{|x|^2}{6}.
+\]
+Its integral over the ball is \(8\pi R^5/15\). Also
+\(\iint_{B_R^2}|x-y|^2\dd x\dd y=(6/5)v^2R^2\).
+Combine this with \eqref{eq:harmonic} to obtain \eqref{eq:QB}.
+
+For \(C_v=D_r\times\T\), the potential is independent of the axial
+coordinate, reducing the problem exactly to the two-torus. The disk
+identity
+\[
+ \int_{D_r}\log|x-y|\dd y
+ =\pi r^2\log r-\frac{\pi r^2}{2}+\frac{\pi|x|^2}{2}
+ \quad (|x|\le r)
+\]
+gives the double integral \(v^2(\log r-1/4)\).
+Moreover \(\iint_{D_r^2}|x-y|^2=v^2r^2\), proving \eqref{eq:QC}.
+
+For the slab only the Fourier modes normal to its faces survive. Thus
+\[
+ Q_S(v)=\frac1{2\pi^4}\sum_{n=1}^\infty
+               \frac{\sin^2(\pi n v)}{n^4}
+        =\frac{v^2(1-v)^2}{12}.
+\]
+The last identity follows by twice integrating the elementary periodic
+quadratic Fourier series, or by solving the one-dimensional Poisson
+equation separately inside and outside the interval.
+\end{proof}
+
+\subsection{Exponentially convergent series}
+
+Put \(q=e^{-2\pi}\). For the square two-torus,
+\begin{equation}
+ g_2=\frac1{12}-\frac{\log(2\pi)}{2\pi}
+       -\frac1\pi\sum_{n=1}^\infty\log(1-q^n).
+ \label{eq:g2}
+\end{equation}
+To see this, sum the Green Fourier series in one index, using
+\(\sum_{\ell\in\Z}(k^2+\ell^2)^{-1}=\pi\coth(\pi|k|)/|k|\).
+For \(0<t<1\) this gives
+\[
+ G_2(t,0)=\frac1{12}-\frac1{2\pi}\log(2\sin\pi t)
+ +\frac1\pi\sum_{k\ge1}\frac{q^k\cos(2\pi kt)}{k(1-q^k)}.
+\]
+The last sum is uniformly absolutely convergent. Taking \(t\to0\) and
+interchanging the two positive geometric series proves \eqref{eq:g2}.
+The singular Fourier sum can equivalently be justified by Abel
+regularization before taking the limit. The omitted tail after \(n\le M\)
+obeys
+\begin{equation}
+ 0\le T_{2,M}\le
+ \frac{q^{M+1}}{\pi(1-q)(1-q^{M+1})}.
+ \label{eq:tail2}
+\end{equation}
+Here we used \(-\log(1-x)\le x/(1-x)\).
+
+For the cubic three-torus, the heat-kernel representation, split at
+\(t=1/(4\pi)\), gives
+\begin{equation}
+ g_3=-\frac3{4\pi}+
+ \sum_{m\in\Z^3\setminus\{0\}}
+ \left\{\frac{\erfc(\sqrt\pi|m|)}{4\pi|m|}
+       +\frac{e^{-\pi|m|^2}}{4\pi^2|m|^2}\right\}.
+ \label{eq:g3}
+\end{equation}
+Indeed,
+\[
+ G_3(z)=\int_0^\infty\left[
+ (4\pi t)^{-3/2}\sum_{m\in\Z^3}e^{-|z-m|^2/(4t)}-1\right]\dd t.
+\]
+At small time isolate the Euclidean singular term; at large time use
+the Fourier heat kernel. For \(a>0\) and \(r>0\), the two integrals are
+\[
+ \int_0^a(4\pi t)^{-3/2}e^{-r^2/(4t)}\dd t
+   =\frac{\erfc(r/(2\sqrt a))}{4\pi r},\qquad
+ \int_a^\infty e^{-4\pi^2r^2t}\dd t
+   =\frac{e^{-4\pi^2r^2a}}{4\pi^2r^2}.
+\]
+The remaining constant is
+\(-a-1/(4\pi^{3/2}\sqrt a)=-3/(4\pi)\) at the stated split.
+
+For \(z>0\), \(\erfc(z)\le e^{-z^2}/(\sqrt\pi z)\).
+The shell \(\norm m_\infty=j\) contains \(24j^2+2\) lattice points.
+The total omitted sum after \(\norm m_\infty\le M\) is therefore bounded by
+\begin{equation}
+ 0\le T_{3,M}\le
+ \frac{13e^{-\pi(M+1)^2}}
+      {\pi^2(1-e^{-\pi(2M+3)})}.
+ \label{eq:tail3}
+\end{equation}
+For the last step use
+\((M+1+j)^2\ge(M+1)^2+(2M+3)j\) for integer \(j\ge0\).
+
+\subsection{The exact arithmetic certificate}
+
+The program \texttt{code/certify\_constants.py} represents each interval
+by two integer endpoints divided by \(2^{768}\). Addition is exact;
+multiplication and division round outwards by integer floor and ceiling;
+square roots use the integer square-root function. No binary floating
+point or external numerical package is used. Transcendental functions
+are enclosed by finite series and their proved remainders:
+\begin{itemize}
+\item Machin's formula \(\pi=16\arctan(1/5)-4\arctan(1/239)\),
+with alternating-series tails;
+\item range reduction to \([0,1]\) and the alternating Taylor series
+for \(e^{-x}\), followed by interval squaring;
+\item \(\log x=2\sum_{j\ge0}t^{2j+1}/(2j+1)\),
+\(t=(x-1)/(x+1)\), and the positive geometric tail bound;
+\item the positive series for \(-\log(1-y)\), with tail
+\(y^{N+1}/((N+1)(1-y))\);
+\item for the three-dimensional lattice terms, the identity
+\[
+ \frac{\erfc(\sqrt{\pi s})}{4\pi\sqrt s}
+ =\frac1{4\pi\sqrt s}
+ -\frac1{2\pi}\sum_{j\ge0}\frac{(-1)^j(\pi s)^j}{j!(2j+1)}.
+\]
+After \(N=1200\) terms its remaining terms decrease, since
+\(\pi s<N\); the absolute tail is at most
+\((\pi s)^N/(N!(2N+1))\).
+\end{itemize}
+All rounding and cancellation are included in the intervals. The
+two-dimensional product uses \(M=14\), for a tail below
+\(3.736\times10^{-42}\). The three-dimensional sum uses
+\(\norm m_\infty\le4\), for a tail below \(1.024\times10^{-34}\).
+
+The resulting values, displayed here with fewer digits than the certified
+intervals, are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value (rounded for display)\\
+\midrule
+\(g_2\)&\(-0.2085777932435013836842141361\)\\
+\(g_3\)&\(-0.2257849594407580334832664917\)\\
+\(Q_B(v_1)\)&\(0.0019956706625964488046925880\)\\
+\(Q_C(v_1)\)&\(0.0019961956860703957229615223\)\\
+\(Q_C(v_2)\)&\(0.0039242361399748830036538347\)\\
+\(Q_S(v_2)\)&\(0.0039236747525519273553490118\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, the exact enclosures give
+\begin{align*}
+ Q_C(v_1)-Q_B(v_1)&=5.250234739469182689\ldots\,10^{-7}>0,\\
+ Q_C(v_2)-Q_S(v_2)&=5.613874229556483048\ldots\,10^{-7}>0.
+\end{align*}
+Substitution into \eqref{eq:shift1}--\eqref{eq:shift2} proves
+\eqref{eq:a1interval}--\eqref{eq:a2interval} and completes
+Theorem~\ref{thm:global}. Smoothness makes the signs persist for
+sufficiently small positive coupling.
+
+The file \texttt{data/constants\_certificate.json} records outward-rounded
+decimal enclosures and every asserted sign. A separate Fourier computation
+in \texttt{code/check\_fourier.py} checks the energy formulas through an
+independent representation. That floating-point diagnostic is not used
+as the sign certificate.
+
+\section{Why droplets and tubes deform}
+\label{sec:deformation}
+
+\begin{lemma}[Nonconstant boundary potential]
+\label{lem:nonconstant}
+For every centered Euclidean ball or disk of radius \(0<r<1/2\) in the
+unit cubic or square torus, its mean-zero potential is nonconstant on its
+boundary.
+\end{lemma}
+\begin{proof}
+Use the harmonic remainder \(h_d\) in \eqref{eq:harmonic}.
+It is not identically zero. If it were zero throughout the unit ball,
+the formula for \(G_d\) would remain bounded as one approached a nearest
+nonzero lattice point from inside that ball, whereas the periodic Green
+function has its fundamental-solution singularity there.
+
+For \(|x|=r\), the mean-value property gives
+\[
+ \int_{B_r}h_d(x-y)\dd y=|B_r|h_d(x),
+\]
+because \(x-B_r\subset B_1\). The fundamental-solution potential of the
+ball and the convolution of the quadratic term are radial. Thus the
+restriction of \(u_{B_r}\) to the boundary is a constant plus
+\(|B_r|h_d|_{\partial B_r}\).
+If it were constant, the harmonic function \(h_d\) would be constant
+inside \(B_r\) by uniqueness of the Dirichlet problem. Since
+\(h_d(0)=0\), analytic continuation would make it identically zero on
+\(B_1\), a contradiction.
+\end{proof}
+
+For a ball, mean curvature is constant, so Lemma~\ref{lem:nonconstant}
+contradicts the critical equation \eqref{eq:euler} at every positive
+coupling. For a circular tube, the potential reduces to the disk problem
+on \(\T^2\), giving the same conclusion. This establishes the first
+assertion of Theorem~\ref{thm:relax} for all embedded radii, independently
+of the stability requirement for the later energy expansion.
+
+Translation invariance of \(Q\) gives
+\(\int_\Sigma u_{E_0}(\nu\cdot e_i)=0\).
+Therefore its projection \(p\) to \(\cX\) is the boundary potential
+with its mean removed; in the slab case reflection makes the potential
+constant on both components as well. Differentiating the critical equation
+of the smooth, fixed-volume branch at zero gives
+\[
+ Lf_1+2u_{E_0}=\lambda_1,\qquad
+ \int_\Sigma f_1=0,\qquad
+ \int_\Sigma f_1\tau_i=0.
+\]
+Projection to \(\cX\) yields \eqref{eq:shape-response}.
+
+Along an exactly volume-preserving branch, the perimeter's quadratic
+term is its constrained Hessian. The coefficient of \(\eps^2\) in the
+energy is accordingly
+\[
+ \frac12\ip{f_1}{Lf_1}+2\ip{u_{E_0}}{f_1}
+ =-2\ip{p}{L_\cX^{-1}p}.
+\]
+The second-order volume correction of the normal graph is accounted for
+by the constrained Hessian; omitting it would give a wrong coefficient.
+Lemma~\ref{lem:IFT} supplies smoothness and hence the remainders in
+\eqref{eq:shape-response}--\eqref{eq:relax}. Strict stability and
+Lemma~\ref{lem:nonconstant} make the coefficient strictly negative for
+the droplets and stable tubes. For slabs it vanishes and the exact
+formula is \eqref{eq:exact-slab}. This proves Theorem~\ref{thm:relax}.
+
+\subsection{A formula for the second transition coefficient}
+
+The preceding argument also specifies the next coefficient without
+asserting an unevaluated numerical value. For either adjacent pair
+\(a,b\in\{B,C,S\}\), put
+\[
+ D(v)=P_a(v)-P_b(v),\quad K(v)=Q_a(v)-Q_b(v),\quad
+ W(v)=\mathcal R_a(v)-\mathcal R_b(v).
+\]
+At a zero-coupling crossing \(v_*\), write
+\(v(\eps)=v_*+A\eps+B\eps^2+O(\eps^3)\). Then
+\begin{equation}
+ A=-\frac{K(v_*)}{D'(v_*)},\qquad
+ B=-\frac{\tfrac12D''(v_*)A^2+K'(v_*)A+W(v_*)}{D'(v_*)}.
+ \label{eq:second-shift}
+\end{equation}
+This separates the elementary shape-energy comparison from the genuine
+shape-relaxation contribution. Evaluating \(B\) is not required for the
+signed first-order theorem and is not claimed as part of the numerical
+certificate.
+
+\section{Scope, reproducibility, and proof boundaries}
+\label{sec:scope}
+
+\paragraph{Global means unrestricted at the stated parameters.}
+The minimization is over all finite-perimeter regions of the fixed unit
+three-torus. It does not assume connectedness, a symmetry group, a chosen
+genus, or one of the three shapes. The classification follows from
+Proposition~\ref{prop:exhaustion}. The domain size is fixed, and the result
+is a small-coupling theorem. It does not optimize over arbitrary periodic
+cell sizes or classify intermediate and strong repulsion.
+
+\paragraph{The two new signs are delicate.}
+The individual interaction energies have a near cancellation at the
+perimeter transitions. Their small difference is the entire source of
+the displacement. The signs are proved with integer interval arithmetic,
+not inferred from a plot. Their size depends on the precise convention
+for the coefficient of the nonlocal term.
+
+\paragraph{The dependency boundary is explicit.}
+We import the repository's global isoperimetric theorem and the classical
+uniform local-minimality theorem. The smooth branch construction,
+global-exhaustion argument, transverse crossing calculation, harmonic
+energy reduction, sign certificate, and deformation argument are provided
+here. This is a proof relative to those clearly stated mathematical
+inputs, not a new verification of the entire source repository.
+
+\paragraph{Machine verification.}
+The interval program proves the displayed numerical inequalities using
+explicitly bounded series. It does not formalize the variational
+arguments. No Lean compilation was performed for the new theorem.
+\texttt{FORMALIZATION.md} describes a possible modular formalization and
+distinguishes available source statements from work still required.
+
+\paragraph{Reproducing the artifacts.}
+Run the following from the archive root:
+\begin{verbatim}
+python3 code/certify_constants.py --output data/constants_certificate.json
+python3 code/check_fourier.py --output data/fourier_check.json
+python3 code/make_figures.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error weak_repulsion_torus.tex
+\end{verbatim}
+The sign certificate requires only Python 3. The Fourier diagnostic and
+figure generator require NumPy, SciPy, and Matplotlib. A standard LaTeX
+installation builds the manuscript. The source manifest pins the accepted
+repository theorem; the archive manifest records hashes of the supplied
+files. Literature priority remains a subject for further expert review.
+
+\appendix
+\section{A proof of first-order selection without branch regularity}
+\label{app:selection}
+
+We prove Theorem~\ref{thm:selection}, including the uniformity assertion.
+This appendix is independent of the implicit function and strict-stability
+arguments.
+
+\subsection{Flow expansions for nonsmooth competitors}
+
+Let \(X\) be a smooth vector field and \(\Phi_t\) its flow. Define
+\[
+ A_X(E)=\int_E\diver X,\qquad
+ B_X(E)=\int_{\partial^*E}
+        (\diver X-\nu_E\cdot DX\nu_E)\dd\mathcal H^{d-1}.
+\]
+Uniform Taylor expansion of the Jacobian and cofactor of the flow gives
+\begin{align}
+ |\Phi_t(E)|&=|E|+tA_X(E)+O_X(t^2),\label{eq:flow-volume}\\
+ P(\Phi_t(E))&=P(E)+tB_X(E)+O_X(t^2P(E)).\label{eq:flow-area}
+\end{align}
+The perimeter formula follows from
+\[
+ P(\Phi_t(E))=\int_{\partial^*E}
+                   |\cof(D\Phi_t)\nu_E|\dd\mathcal H^{d-1}.
+\]
+Thus both expansions apply to arbitrary finite-perimeter sets.
+
+Suppose \(E_n\to E\) in \(L^1\), \(P(E_n)\to P(E)\), and \(E\) is
+smooth. Then \(A_X(E_n)\to A_X(E)\) and
+\begin{equation}
+ B_X(E_n)\longrightarrow B_X(E).
+ \label{eq:first-var-cont}
+\end{equation}
+For completeness, let \(\mu_n\) denote the perimeter measure. Local lower
+semicontinuity and equality of total masses imply
+\(\mu_n\rightharpoonup\mu_E\), while the distributional divergence
+identity gives \(\nu_n\mu_n\rightharpoonup\nu_E\mu_E\). Extend the
+normal of \(E\) to a continuous vector field \(N\) with \(|N|\le1\).
+Then
+\[
+ \int|\nu_n-N|^2\dd\mu_n
+ \le2\left(P(E_n)-\int N\cdot\nu_n\dd\mu_n\right)\longrightarrow0.
+\]
+Replacing \(\nu_n\) by \(N\) in the quadratic normal term defining
+\(B_X\) changes it by \(o(1)\), by Cauchy--Schwarz. Weak convergence of
+\(\mu_n\) now proves \eqref{eq:first-var-cont}. This is the particular
+strict-BV continuity fact needed below, proved without using it as an
+additional black box.
+
+\subsection{The lower bound}
+
+Take \(\eps_n\downarrow0\), \(\tau_n\to\tau\), and
+\(|E_n|=v_0+\eps_n\tau_n\). Suppose \(E_n\to E\) in \(L^1\) and the
+normalized energies
+\[
+ \frac{P(E_n)-I(v_0)}{\eps_n}+Q(E_n)
+\]
+have a finite upper bound on a subsequence realizing their liminf. Since
+\(Q(E_n)\to Q(E)\), perimeter is at most \(I(v_0)+O(\eps_n)\).
+Lower semicontinuity and the limiting volume force \(E\) to be an
+isoperimetric minimizer and \(P(E_n)\to I(v_0)\). Let
+\(E\in\mathcal O_j\).
+
+Choose a smooth field \(X\) with \(A_X(E)=1\), by extending and
+normalizing the outward boundary normal. Put
+\(A_n=A_X(E_n)\), \(B_n=B_X(E_n)\). Then
+\(A_n\to1\) and \(B_n\to H_j\), the latter by
+\eqref{eq:first-var-cont} and the constant-mean-curvature equation.
+The flow can correct the volume back to \(v_0\). Its time is
+\[
+ t_n=-\frac{\eps_n\tau_n}{A_n}+O(\eps_n^2),
+\]
+since the derivative of the volume stays bounded away from zero. Hence
+\[
+ I(v_0)\le P(\Phi_{t_n}(E_n))
+ =P(E_n)+t_nB_n+O(\eps_n^2),
+\]
+which proves
+\[
+ \liminf_n\frac{P(E_n)-I(v_0)}{\eps_n}\ge H_j\tau.
+\]
+Adding the continuous \(Q\)-term gives the required affine score.
+
+\subsection{Recovery, compactness, and uniformity}
+
+For any fixed \(E\in\mathcal O_j\), use the same flow in the opposite
+direction to obtain volume \(v_0+\eps_n\tau_n\). Its perimeter is
+\(I(v_0)+\eps_nH_j\tau_n+O(\eps_n^2)\), and its \(Q\)-value tends to
+\(q_j\). These recovery sets give the upper bound. The lower bound on
+\(Q\) and the recovery comparison give uniform perimeter bounds for
+minimizing and \(o(\eps_n)\)-minimizing sequences. BV compactness then
+proves the minimum formula and selection of limiting orbits.
+
+Uniformity for bounded \(\tau\) follows by contradiction: extract a
+convergent subsequence \(\tau_n\to\tau\) from any alleged violation and
+apply the preceding sequential argument. The finitely many recovery
+flows have uniform Taylor remainders, and the lower envelope of the
+finitely many affine scores is continuous. Compactness of the orbits
+also shows that a unique score-minimizing orbit attracts the entire
+minimizing sequence, rather than just a subsequence. This completes the
+proof of Theorem~\ref{thm:selection}.
+
+\section{Verification record and formalization map}
+\label{app:verification}
+
+The supplied verification separates three levels.
+\begin{enumerate}
+\item \textbf{Analytic proof.} The manuscript gives a full argument from
+the two imported results. The transition and deformation arguments were
+independently derived and checked during preparation. These checks are
+not a substitute for external mathematical review.
+\item \textbf{Exact finite certificate.} The integer interval program
+encloses the Robin constants, four model energies, two gaps, and three
+derivatives. Its assertions test strict rational bounds, not a tolerance
+on floating-point approximations.
+\item \textbf{Independent numerical diagnostic.} The Fourier-sum script
+uses a different formula and explicit analytic tail majorants. Its
+ordinary floating-point arithmetic is labeled as diagnostic. It is
+included to expose normalization or algebraic errors, not to replace the
+exact certificate.
+\end{enumerate}
+
+A future formal development can split into: the imported cubic-torus
+classification; BV compactness and the uniform local theorem; the
+finite-dimensional Jacobi spectra and augmented Banach IFT; the
+abstract exhaustion and crossing argument; and the rational arithmetic
+certificate. The arithmetic layer is comparatively small. A complete
+formalization of the geometric analytic layers is substantial and has
+not been supplied here. In particular, the source comparator statement
+is a specification interface; reproducing it with unproved placeholders
+would not formalize this new theorem.
+
+\begin{thebibliography}{99}
+\bibitem{OAI354}
+OpenAI, \emph{The Isoperimetric Conjecture for the Cubic Flat Three-Torus},
+September 24, 2026, Theorem 1.1, family 354 in the mathematical manuscript
+collection. Repository commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Isoperimetric-Conjecture-for-the-Cubic-Flat-Three-Torus-September-24-2026}{Pinned manuscript and source};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/354.md}{formalization scope}.
+
+\bibitem{AFM}
+E. Acerbi, N. Fusco, and M. Morini,
+\emph{Minimality via second variation for a nonlocal isoperimetric problem},
+Commun. Math. Phys. \textbf{322} (2013), 515--557.
+\href{https://doi.org/10.1007/s00220-013-1733-y}{doi:10.1007/s00220-013-1733-y};
+\href{https://arxiv.org/abs/1211.0164}{arXiv:1211.0164}.
+
+\bibitem{Cristoferi}
+R. Cristoferi, \emph{On periodic critical points and local minimizers of
+the Ohta--Kawasaki functional}, Nonlinear Analysis \textbf{168} (2018),
+81--109. Proposition 4.3 (uniform local minimality).
+\href{https://doi.org/10.1016/j.na.2017.11.004}{doi:10.1016/j.na.2017.11.004};
+\href{https://arxiv.org/abs/1511.04956}{arXiv:1511.04956}.
+The numbering of later persistence results differs between manuscript
+versions; only Proposition 4.3 is used as an imported theorem here.
+
+\bibitem{SternbergTopaloglu}
+P. Sternberg and I. Topaloglu, \emph{On the global minimizers of a nonlocal
+isoperimetric problem in two dimensions}, Interfaces Free Bound.
+\textbf{13} (2011), 155--169.
+\href{https://doi.org/10.4171/IFB/252}{doi:10.4171/IFB/252}.
+
+\bibitem{vdBW}
+J. B. van den Berg and J. F. Williams,
+\emph{Optimal periodic structures with general space group symmetries in
+the Ohta--Kawasaki problem}, Physica D \textbf{415} (2021), 132732.
+\href{https://doi.org/10.1016/j.physd.2020.132732}{doi:10.1016/j.physd.2020.132732}.
+
+\bibitem{KMN}
+H. Kn\"upfer, C. B. Muratov, and M. Novaga,
+\emph{Emergence of nontrivial minimizers for the three-dimensional
+Ohta--Kawasaki energy}, Pure Appl. Anal. \textbf{2} (2020), 1--21.
+\href{https://doi.org/10.2140/paa.2020.2.1}{doi:10.2140/paa.2020.2.1};
+\href{https://arxiv.org/abs/1811.03499}{arXiv:1811.03499}.
+
+\bibitem{Reggiani}
+D. Reggiani, \emph{Global minimality of lamellae for isotropic
+Ohta--Kawasaki and Yukawa energies}, preprint, 2026, version updated
+November 12, 2026.
+\href{https://arxiv.org/abs/2610.08485}{arXiv:2610.08485};
+\href{https://cvgmt.sns.it/paper/8041/}{author-deposited record and current manuscript}.
+\end{thebibliography}
+\end{document}

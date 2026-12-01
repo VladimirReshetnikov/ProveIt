@@ -1,0 +1,765 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem}
+\usepackage{microtype,xcolor,fancyhdr,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Computability of thermal equilibrium}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\degt}{\operatorname{deg}_{\mathrm T}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\absn}[1]{\lvert #1\rvert_1}
+\title{Computably Enumerable Degrees in\\[2pt] Finite-Mode Thermal Equilibrium\\[7pt]
+\large A degree-seven polynomial realization with a fixed vacuum,\\
+fixed energy levels, and unit spectral gap}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive a thermal realization theorem from the single-fold Diophantine
+representation theorem in the supplied OpenAI mathematics repository.
+There is a fixed finite number of bosonic modes and one integer polynomial
+of total degree at most seven whose specializations $H_e$ have the same
+known vacuum ground state, the same set of energy levels $\N$, and exact
+spectral gap one. Every $H_e$ has compact resolvent, a uniform polynomial
+eigenvalue-counting bound, and a heat trace holomorphic on $\Re\beta>0$.
+Nevertheless, at every positive computable inverse temperature,
+$\degt\Tr(e^{-\beta H_e})=\degt W_e$, where $(W_e)$ enumerates the computably
+enumerable sets. A fixed one-mode projection has a Gibbs expectation of
+the same degree. These are exactly the degrees possible for convergent
+countable sums of computable positive weights.
+
+The degree statement survives every bounded computable diagonal
+perturbation. We also prove a necessary limitation: every noncomputable
+instance has infinite mean total occupation, indeed infinite expectation
+of every computable unbounded nondecreasing occupation penalty, despite
+finite moments of its own Hamiltonian energy. Adding any positive
+computable multiple of total occupation restores computability while
+increasing the gap. Thus computable equilibrium approaches a noncomputable
+limit without a gap closing. The mathematical proofs below are complete
+relative to the accepted repository theorem; historical novelty and
+field-level significance remain subject to expert review.
+\end{abstract}
+
+\section{The result and its provenance}
+
+The motivating question is whether very strong spectral regularity can
+make the equilibrium state of a finitely described system computable.
+The construction below fixes the ground state, the gap, the set of
+energy levels, the number of modes, and the polynomial degree. It even
+gives an explicit polynomial upper bound on the number of states below
+any energy. These data still do not provide an effective procedure for
+locating all low-energy states in the occupation basis.
+
+Our imported input is precisely the following result, accepted as a
+theorem as requested in the research brief.
+
+\begin{theorem}[Imported single-fold representation theorem, SF]\label{thm:sf}
+For every computably enumerable set $S\subseteq\N^n$, $n\geq1$, there
+are $m\geq1$ and an integer polynomial $P(\mathbf a,\mathbf w)$ such that
+\[
+ \#\{\mathbf w\in\N^m:P(\mathbf a,\mathbf w)=0\}
+ =\begin{cases}1,&\mathbf a\in S,\\0,&\mathbf a\notin S.\end{cases}
+\]
+Uniqueness concerns the complete auxiliary tuple.
+\end{theorem}
+
+This is Theorem 1.1 of the repository manuscript
+\emph{Single-fold Diophantine representations} and is the statement
+formalized by \texttt{OAI.SingleFold.main} \cite{sf}. We use it only once,
+for a universal computably enumerable relation. Ordinary Diophantine
+representability alone does not give the construction its thermal
+properties: uncontrolled witness multiplicity could make the heat
+trace infinite.
+
+Let $(W_e)_{e\in\N}$ be a standard effective enumeration of the computably
+enumerable subsets of $\N$. A real is \emph{computable} if an algorithm
+returns rational approximations with error at most $2^{-k}$ on input
+$k$. Its Turing degree is understood through such arbitrarily accurate
+approximations. Thus equality of the degrees of a real and a set means
+that an oracle for either computes the other. This is a statement about
+unbounded requested precision, not about extracting infinitely many
+bits from a measurement of fixed accuracy.
+
+\begin{theorem}[Thermal degree realization]\label{thm:main}
+Assuming SF, there exist $d\geq1$ and a single integer polynomial
+$h(e;s,a,\mathbf y)$ of total degree at most seven, including the
+parameter $e$ in the degree count, with the following properties.
+For $D=d+2$, let $H_e$ be its diagonal realization on
+$\ell^2(\N^D)$ in the bosonic occupation basis.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item $H_e$ is nonnegative and self-adjoint, and finite-support vectors
+form an operator core. Its unique ground state is the all-zero
+occupation vector, with ground energy zero.
+\item $\spec(H_e)=\N$ as a set. Every eigenvalue has finite multiplicity,
+and the exact spectral gap is one.
+\item Writing $\mathcal N_e(E)$ for the number of eigenstates of energy
+at most $E$, counted with multiplicity,
+\begin{equation}\label{eq:count}
+ \mathcal N_e(E)\leq
+ \binom{\lfloor E\rfloor+D}{D}+\left\lfloor\frac E4\right\rfloor
+ \qquad(E\geq0).
+\end{equation}
+In particular $H_e$ has compact resolvent.
+\item $Z_e(\beta)=\Tr(e^{-\beta H_e})$ is finite for every real
+$\beta>0$ and extends holomorphically to $\Re\beta>0$. All moments of
+$H_e$ in its positive-temperature Gibbs state are finite.
+\item For every positive computable $\beta$,
+\begin{equation}\label{eq:degree}
+ \degt Z_e(\beta)=\degt W_e.
+\end{equation}
+The reductions are uniform in $e$ and in a computable name of
+$\beta>0$, with the fixed polynomial hard-coded.
+\item The free energy, the joint vacuum probability, and the Gibbs
+expectation of the one-mode projection $J=\ind_{\{N_s=0\}}$ have the
+same degree as $W_e$.
+\end{enumerate}
+\end{theorem}
+
+Taking $W_e$ to be the halting set gives one fixed finite-mode
+polynomial Hamiltonian with a halting-complete partition function at
+every positive computable inverse temperature. Taking other $e$
+realizes every intermediate computably enumerable degree as well.
+
+\paragraph{Status of the contribution.}
+Noncomputable thermodynamics and Diophantine encodings in bosonic
+Hamiltonians have substantial precedents \cite{baezstay,tadaki,kieu,bosonic}.
+The proposed contribution is their realization here with a fixed
+polynomial degree, fixed mode count, fixed known vacuum and energy-level
+set, uniform spectral bounds, exact degree classification at every
+computable temperature, and the perturbation and regularization results
+below. Targeted searches did not locate this conjunction. That is a
+provisional novelty assessment, not a certification of priority or a
+claim that an established open conjecture has been settled.
+
+\paragraph{What is explicit.}
+The formula for $h$, the bound seven, the proof, and the algorithms
+relative to a fixed $Q$ are explicit. The imported source does not
+display an expanded coefficient list or a numerical witness count for
+its universal polynomial. Accordingly, the numerical value of $D$ and
+the expanded universal coefficients are existential in this note. The
+archive's executable examples use explicitly displayed decidable
+surrogate relations; they do not compute the halting-complete example.
+
+\section{A unique quadratic-constraint representation}
+
+\begin{lemma}[Faithful quadratization]\label{lem:quadratic}
+There is a fixed integer polynomial $Q(e,a,\mathbf y)$ of total degree
+at most four, nonnegative on real inputs, such that
+\begin{equation}\label{eq:unique}
+ \#\{\mathbf y\in\N^d:Q(e,a,\mathbf y)=0\}=\ind_{\{a\in W_e\}}.
+\end{equation}
+For natural-number inputs, a nonzero value of $Q$ is at least one.
+\end{lemma}
+
+\begin{proof}
+Apply SF to the computably enumerable set
+$U=\{(e,a):a\in W_e\}\subseteq\N^2$, obtaining
+$P(e,a,\mathbf w)$. Write $P=P_+-P_-$, where both parts have
+nonnegative integer coefficients. Evaluate these two polynomials by
+fixed finite arithmetic circuits using nonnegative constants, addition,
+and multiplication.
+
+Introduce a natural-number variable for every gate output. A gate is
+enforced by an equation of one of the forms
+\[
+ z-c=0,\qquad z-u-v=0,\qquad z-uv=0.
+\]
+Include the equation equating the final outputs. List all these
+polynomials as $q_1,\ldots,q_t$, and include the original witnesses
+$\mathbf w$ and every gate output in $\mathbf y$. Set
+\[
+ Q(e,a,\mathbf y)=\sum_{j=1}^t q_j(e,a,\mathbf y)^2.
+\]
+Each $q_j$ has degree at most two, so $Q$ has degree at most four.
+For fixed inputs and original witnesses, every gate variable is
+uniquely determined by circuit evaluation. Therefore adding the gates
+preserves the existence and uniqueness of the complete witness.
+The sum of squares vanishes exactly when every equation holds.
+Its values on integer tuples are nonnegative integers.
+\end{proof}
+
+The parameter $e$ is an ordinary input of these circuits. Thus one
+polynomial works for every index, and quadratization does not introduce
+a parameter-dependent number of modes or degree.
+
+\section{The Hamiltonian and its spectrum}
+
+For $x=(s,a,\mathbf y)\in\N^{d+2}$, write
+\[
+ L=a+\sum_{i=1}^d y_i,\qquad
+ N(x)=s+L.
+\]
+Define
+\begin{equation}\label{eq:h}
+ \boxed{\displaystyle
+ h_e(s,a,\mathbf y)
+  =(s-1)^2L+s^2\left[4(a+1)+(1+L)Q(e,a,\mathbf y)\right].}
+\end{equation}
+This has degree at most seven. The factor $(1+L)Q$ is responsible for
+confining every incorrect witness, while a correct witness avoids that
+penalty. The selector $s$ leaves a simple harmonic background at $s=0$.
+
+Let
+\begin{equation}\label{eq:R}
+ R_e=\{(s,a,\mathbf y):s=1,\ Q(e,a,\mathbf y)=0\}.
+\end{equation}
+Membership in $R_e$ is decidable for a complete tuple: evaluate an
+integer polynomial. Its projection onto $a$ is the potentially
+noncomputable set $W_e$. For each $a\in W_e$, there is exactly one point
+$x_a=(1,a,\mathbf y_a)$ of $R_e$, and
+\begin{equation}\label{eq:exceptional}
+ h_e(x_a)=4(a+1).
+\end{equation}
+
+\begin{lemma}[Background coercivity]\label{lem:coercive}
+If $x\notin R_e$, then $h_e(x)\geq N(x)$.
+\end{lemma}
+
+\begin{proof}
+There are three cases:
+\begin{center}
+\begin{tabular}{@{}p{.22\linewidth}p{.68\linewidth}@{}}
+\toprule
+Selector & Energy estimate\\
+\midrule
+$s=0$ & $h_e=L=N(x)$.\\[3pt]
+$s=1$, $Q\ne0$ & $Q\geq1$, so
+$h_e\geq4(a+1)+1+L\geq1+L=N(x)$.\\[3pt]
+$s\geq2$ & $(s-1)^2\geq1$ and $4s^2(a+1)\geq s$,
+so $h_e\geq L+s=N(x)$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+All omitted terms are nonnegative on the occupation lattice.
+\end{proof}
+
+Define $H_e$ on the maximal diagonal domain
+\[
+ \Dom(H_e)=\left\{\psi\in\ell^2(\N^D):
+ \sum_x h_e(x)^2\lvert\psi(x)\rvert^2<\infty\right\},
+ \qquad(H_e\psi)(x)=h_e(x)\psi(x).
+\]
+Real diagonal multiplication on this domain is self-adjoint.
+Truncation to finite support converges in the graph norm, so the
+finite-support domain is a core. In the Fock interpretation this is
+$h(e;N_s,N_a,N_1,\ldots,N_d)$, with mutually commuting number operators.
+No ambiguity about the closure of a formal differential expression is
+needed.
+
+If $s=0$, the energy is $L$, which vanishes only at the vacuum. If
+$s\geq1$, the term $4s^2(a+1)$ is at least four. This proves uniqueness
+of the ground state. Every energy is an integer, and for every $k\in\N$
+the state $(0,k,\mathbf0)$ has energy $k$.
+
+For completeness, the background states of energy at most $E$ lie in
+$N(x)\leq\lfloor E\rfloor$. Stars and bars counts these possible
+$D$-tuples as $\binom{\lfloor E\rfloor+D}{D}$. By uniqueness there are
+at most $\lfloor E/4\rfloor$ exceptional states of such energy.
+This proves \eqref{eq:count}. In particular every bounded energy interval
+contains finitely many states. The diagonal entries of
+$(H_e+1)^{-1}$ consequently tend to zero outside finite sets, proving
+compactness. There are no further spectral points, so
+$\spec(H_e)=\N$ and the exact gap is one.
+
+\begin{proposition}[Where the information is stored]\label{prop:mult}
+Let $m_e(k)$ be the multiplicity of the energy $k\in\N$. There is a
+uniformly computable integer-valued function $b_e(k)$ such that
+\begin{equation}\label{eq:mult}
+ m_e(k)=b_e(k)+
+ \begin{cases}
+ \ind_{\{k/4-1\in W_e\}},&k\geq4\text{ and }4\mid k,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $b_e(k)$, enumerate the finitely many occupation tuples $N(x)\leq k$,
+retain the nonexceptional ones with $h_e(x)=k$, and count them.
+Lemma~\ref{lem:coercive} shows this includes every background state at
+that energy. The remaining contribution is \eqref{eq:exceptional}.
+\end{proof}
+
+The common energy-level set is therefore completely known. It is the
+multiplicity function, not the location of spectral values, that carries
+the uncomputable information. We do not call the Hamiltonians
+isospectral, since that term normally includes multiplicities.
+
+\section{A computable background and a coded thermal sum}
+
+For real $\beta>0$, put $q=e^{-\beta}\in(0,1)$. Splitting the trace into
+$R_e$ and its complement gives the exact identity
+\begin{align}
+ Z_e(\beta)&=B_e(\beta)+A_e(\beta),\label{eq:split}\\
+ B_e(\beta)&=\sum_{x\notin R_e}e^{-\beta h_e(x)},\qquad
+ A_e(\beta)=\sum_{a\in W_e}q^{4(a+1)}.\label{eq:parts}
+\end{align}
+By Lemma~\ref{lem:coercive},
+\begin{equation}\label{eq:majorant}
+ 1\leq B_e(\beta)\leq(1-q)^{-D},\qquad
+ 0\leq A_e(\beta)\leq\frac{q^4}{1-q^4}.
+\end{equation}
+Both estimates are independent of $e$.
+
+\begin{lemma}[Effective background]\label{lem:background}
+For positive computable $\beta$, $B_e(\beta)$ is computable uniformly
+in $e$ and $\beta$.
+\end{lemma}
+
+\begin{proof}
+Let $C_R=\{0,\ldots,R\}^D$. The terms in the finite sum over
+$C_R\setminus R_e$ are uniformly computable, and membership in $R_e$
+is decidable. The omitted background satisfies
+\begin{equation}\label{eq:tail}
+ \sum_{x\notin C_R,\,x\notin R_e}e^{-\beta h_e(x)}
+ \leq\frac{Dq^{R+1}}{(1-q)^D}.
+\end{equation}
+Indeed, use a union bound over the $D$ coordinates that could exceed
+$R$. For one such coordinate, its geometric factor is
+$q^{R+1}/(1-q)$ and the other factors total $(1-q)^{-(D-1)}$.
+
+From a computable name for $\beta>0$, find a rational upper bound
+$q<\bar q<1$. Replacing $q$ by $\bar q$ in \eqref{eq:tail} yields a
+rational bound tending effectively to zero. Choose $R$ to make it
+smaller than half the requested error, and approximate each of the
+finitely many retained summands sufficiently accurately to control
+the other half.
+\end{proof}
+
+The same majorants with $q=e^{-\delta}$ bound the absolute values of the
+summands uniformly on every half-plane $\Re\beta\geq\delta>0$.
+The Weierstrass theorem for locally uniformly convergent series of
+holomorphic functions proves holomorphy of $Z_e$ on $\Re\beta>0$.
+Since it is positive on the positive real axis, the free energy is
+real-analytic there. We make no claim of zero-freeness for complex
+$\beta$ throughout that half-plane.
+
+All energy moments are finite: for $k\in\N$ and $\beta>0$ there is a
+finite $C_{k,\beta}$ such that
+\[
+ t^k e^{-\beta t}\leq C_{k,\beta}e^{-\beta t/2}
+ \qquad(t\geq0).
+\]
+Sum this inequality over $t=h_e(x)$ and use finiteness of
+$Z_e(\beta/2)$. This also justifies termwise energy differentiation on
+compact subsets of the positive-temperature domain.
+
+\section{Exact Turing degrees}
+
+The following elementary lemma explains why positivity is sufficient
+to recover a set from its total mass. No special expansion base or
+separation of consecutive weights is required.
+
+\begin{lemma}[Support from positive total mass]\label{lem:mass}
+Let $S\subseteq\N$ be computably enumerable, without repeated outputs.
+When $a\in S$ is enumerated, suppose one can compute a positive real
+$c_a$. Assume $A=\sum_{a\in S}c_a<\infty$ and that there is a uniformly
+computable positive rational $\ell_a$ with $c_a\geq\ell_a$ whenever
+$a\in S$. Then $S\leq_{\mathrm T}A$.
+\end{lemma}
+
+\begin{proof}
+For a target $a$, enumerate $S$ and its contributions. Produce
+increasingly accurate rational lower bounds $L_t$ on the finite masses
+seen so far; arrange $L_t\to A$. Using an oracle for $A$, produce
+upper bounds $U_t$ with $U_t\to A$. Answer yes as soon as $a$ is seen.
+Otherwise answer no once
+\begin{equation}\label{eq:massdecision}
+ U_t-L_t<\ell_a.
+\end{equation}
+If $a$ had not been seen but would eventually appear, its contribution
+would still be missing, so $A-L_t\geq c_a\geq\ell_a$. The strict test
+could not hold. Thus a no-answer is sound. A yes-input is eventually
+seen. On a no-input, $U_t-L_t\to0$, so the no-test eventually succeeds.
+All approximation and enumeration tasks can be dovetailed.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:degree}]
+Given $Z_e(\beta)$, subtract the computable $B_e(\beta)$ to obtain
+$A_e(\beta)$. Enumerate $W_e$ and use contributions
+$c_a=q^{4(a+1)}$. Each is a positive computable real, so a rational
+$0<\ell_a<c_a$ can be found effectively. Lemma~\ref{lem:mass} proves
+$W_e\leq_{\mathrm T}Z_e(\beta)$.
+
+Conversely, with a $W_e$ oracle, decide membership for $a\leq n$ and
+sum the corresponding weights. The omitted $a$-tail has the effective
+bound
+\begin{equation}\label{eq:atail}
+ \sum_{a>n}q^{4(a+1)}=\frac{q^{4(n+2)}}{1-q^4}.
+\end{equation}
+This computes $A_e(\beta)$; adding $B_e(\beta)$ computes $Z_e(\beta)$.
+Both directions are uniform in the stated data.
+\end{proof}
+
+At $\beta=\log2$ the exceptional contribution becomes the particularly
+transparent number
+\begin{equation}\label{eq:digits}
+ A_e(\log2)=\sum_{a\in W_e}16^{-(a+1)}.
+\end{equation}
+Its base-16 digits are the characteristic sequence of $W_e$.
+Equation~\eqref{eq:digits} illustrates the mechanism; the proof at other
+temperatures is the positive-mass argument, not digit extraction.
+
+Because logarithm, exponential, and reciprocal are computable on their
+respective positive domains, the free energy
+$F_e(\beta)=-\beta^{-1}\log Z_e(\beta)$ and the vacuum probability
+$1/Z_e(\beta)$ are mutually computable with $Z_e(\beta)$.
+For the one-mode projection $J=\ind_{\{N_s=0\}}$, the numerator is explicit:
+\begin{equation}\label{eq:localobservable}
+ \Tr(Je^{-\beta H_e})
+ =\sum_{a,\mathbf y}q^{a+\sum y_i}
+ =(1-q)^{-(D-1)},\qquad
+ \langle J\rangle_{e,\beta}
+ =\frac{(1-q)^{-(D-1)}}{Z_e(\beta)}.
+\end{equation}
+This proves the remaining degree claims in Theorem~\ref{thm:main}.
+
+\begin{proposition}[The degree classification is exhaustive]\label{prop:classify}
+If $(w_x)$ is a uniformly computable sequence of nonnegative real
+weights on a computable countable set and $\sum_x w_x<\infty$, then
+the total sum has the Turing degree of a computably enumerable set.
+Consequently the family in Theorem~\ref{thm:main} realizes exactly all
+degrees possible for finite-valued partition functions of this kind.
+\end{proposition}
+
+\begin{proof}
+Finite sums with rational lower approximations enumerate an increasing
+rational sequence converging to the total $z$. Thus $z$ is left
+computably enumerable. Its strict rational lower cut
+$C_z=\{r\in\mathbb Q:r<z\}$ is a c.e. set and computes $z$ by bisection
+after locating an integer upper bound. If $z$ is irrational, a Cauchy
+oracle for $z$ decides each rational comparison by refining until the
+two are separated, so $z$ computes $C_z$. If $z$ is rational, both are
+computable. Hence the degree is a c.e. degree. The reverse realization
+is \eqref{eq:degree}.
+\end{proof}
+
+\section{Bounded diagonal perturbations}
+
+\begin{theorem}[Robust degree realization]\label{thm:robust}
+Let $V$ be diagonal in the occupation basis, with uniformly computable
+real entries $v(x)$ and a supplied computable bound $M\geq0$ such that
+$|v(x)|\leq M$. For every positive computable $\beta$,
+\begin{equation}\label{eq:robust}
+ \degt\Tr(e^{-\beta(H_e+V)})=\degt W_e.
+\end{equation}
+The heat trace is finite at every positive real inverse temperature,
+and $H_e+V$ has compact resolvent. If $M<1/2$, its unique ground state
+is the same vacuum and its gap is at least $1-2M$.
+The expectation of $J=\ind_{\{N_s=0\}}$ still has degree $\degt W_e$.
+\end{theorem}
+
+\begin{proof}
+Use the same exceptional set $R_e$. On its complement, the weights
+are bounded above by $e^{\beta M}q^{N(x)}$. Therefore the background
+$B_e^V(\beta)$ is computable by \eqref{eq:tail} multiplied by
+$e^{\beta M}$. Compactness and trace finiteness follow from the same
+finite-sublevel and summability bounds.
+
+If $a\in W_e$ with unique witness $\mathbf y_a$, its exceptional weight is
+\[
+ c_a=\exp\{-\beta[4(a+1)+v(1,a,\mathbf y_a)]\}.
+\]
+It satisfies
+\begin{equation}\label{eq:pertweight}
+ e^{-\beta M}q^{4(a+1)}\leq c_a\leq
+ e^{\beta M}q^{4(a+1)}.
+\end{equation}
+For the upper reduction, use a $W_e$ oracle to decide a finite prefix.
+For each yes-answer, search for its unique $Q$-zero; the search halts.
+This computes its perturbation and weight. The right side of
+\eqref{eq:pertweight} gives an effective tail.
+
+For the lower reduction, enumerate the complete exceptional tuples.
+Compute a weight once its tuple is found. The left side of
+\eqref{eq:pertweight} supplies a computable positive rational lower
+bound for every prospective contribution. Subtract the computable
+background and apply Lemma~\ref{lem:mass}.
+
+The vacuum energy is $v(\mathbf0)\leq M$, whereas every nonvacuum
+energy is at least $1-M$. Their separation is at least $1-2M$.
+Finally, the $s=0$ block contributing to the numerator of the $J$
+expectation is a positive computable sum, with geometric domination
+$e^{\beta M}q^L$. Dividing it by the partition function proves the
+last assertion.
+\end{proof}
+
+The computability part allows any finite supplied bound $M$; smallness
+is needed only to protect the ground state and gap. The perturbations
+are diagonal. This proof does not establish an analogous exact-degree
+statement for arbitrary noncommuting perturbations.
+
+\section{The occupation cost is necessarily infinite}
+
+The occupation operator is
+$N=N_s+N_a+\sum_iN_i$. It differs from the Hamiltonian $H_e$.
+That distinction is essential: the exceptional states may have
+enormous occupation but modest $H_e$-energy.
+
+\begin{theorem}[No computable coercive occupation moment]\label{thm:occupation}
+Suppose $W_e$ is not computable. For every real $\beta>0$ and every
+computable nondecreasing unbounded function $\phi:\N\to\N$,
+\begin{equation}\label{eq:momentdiverges}
+ \Tr\bigl(\phi(N)e^{-\beta H_e}\bigr)=\infty.
+\end{equation}
+In particular the Gibbs mean total occupation is infinite, as are
+all its positive integer occupation moments. The same statement holds
+after a bounded computable diagonal perturbation.
+\end{theorem}
+
+\begin{proof}
+It suffices to consider exceptional states. If their contribution were
+finite, say bounded by $M_0$, each existing witness would satisfy
+\[
+ \phi\left(1+a+\sum_i y_{a,i}\right)
+ \leq M_0e^{4\beta(a+1)}.
+\]
+Choose positive integers $C>M_0$ and $b$ with $b\log2>4\beta$.
+These finite constants exist even when $\beta$ is not computable.
+For each $a$, compute $R(a)$ by searching for an integer $r$ with
+\[
+ \phi(r)>C2^{b(a+1)}.
+\]
+The search terminates because $\phi$ is computable and unbounded.
+Monotonicity implies that any witness has total occupation less than
+$R(a)$, so each of its coordinates is less than $R(a)$.
+Consequently a finite search of $\{0,\ldots,R(a)\}^d$ for a $Q$-zero
+decides whether $a\in W_e$. The constants $C,b$ may be hard-coded;
+their existence suffices to contradict noncomputability of $W_e$.
+
+A perturbation of size at most $M$ changes every exceptional weight
+by a factor between $e^{-\beta M}$ and $e^{\beta M}$. Absorb this
+constant into $M_0$ and repeat the argument.
+\end{proof}
+
+This is more than a limitation of one estimate. It is forced by the
+noncomputability of the normalization itself.
+
+\begin{proposition}[A finite coercive moment computes total mass]\label{prop:moment}
+Let $w(x)\geq0$ be uniformly computable on $\N^D$. If, for some
+computable nondecreasing unbounded $\phi:\N\to\N$,
+\[
+ \sum_x \phi(N(x))w(x)<\infty,
+\]
+and the total mass is finite, then $\sum_xw(x)$ is a computable real.
+This is an existence statement; a moment bound need not be uniformly
+recoverable from the description of $w$.
+\end{proposition}
+
+\begin{proof}
+Hard-code an integer $C$ strictly larger than the finite moment.
+Outside $N(x)<R$, the total mass is at most $C/\phi(R)$.
+Choose $R$ effectively to make this smaller than the requested error,
+and compute the remaining finite sum.
+\end{proof}
+
+There is therefore no claim of a finite-photon thermal realization.
+The model is a finite-mode, infinite-dimensional system. Its own energy
+moments are finite, but finite harmonic-oscillator energy would fail
+for the noncomputable examples. The underlying statistical model is
+also classical in the occupation basis: neither entanglement nor a
+quantum speedup is used.
+
+\Needspace{13\baselineskip}
+\section{Occupation regularization without gap closure}
+
+\begin{theorem}[Regularization without gap closure]\label{thm:regularize}
+For $\mu>0$, define $H_{e,\mu}=H_e+\mu N$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item Its unique ground state remains the vacuum, and its exact gap
+is $1+\mu$.
+\item For positive computable $\beta$ and $\mu$, its partition function
+$Z_{e,\mu}(\beta)$ is computable uniformly in $e,\beta,\mu$.
+Every positive integer occupation moment is finite.
+\item For every real $\beta>0$,
+$Z_{e,\mu}(\beta)\uparrow Z_e(\beta)$ as $\mu\downarrow0$.
+If $W_e$ is noncomputable and $\beta$ is positive computable, this
+convergence has no computable error modulus, even along $\mu=2^{-j}$.
+\item If $W_e$ is noncomputable, then for every real $\beta>0$,
+\begin{equation}\label{eq:singular}
+ \left.\frac{d}{d\mu^+}Z_{e,\mu}(\beta)\right|_{\mu=0}=-\infty.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every nonvacuum state has $h_e(x)\geq1$ and $N(x)\geq1$, giving
+energy at least $1+\mu$. A state with $s=0,L=1$ attains this bound.
+Also
+\[
+ h_e(x)+\mu N(x)\geq\mu N(x),
+\]
+so the full thermal sum, including exceptional states, is dominated
+by $\sum_x e^{-\beta\mu N(x)}=(1-e^{-\beta\mu})^{-D}$.
+The same geometric box-tail argument as \eqref{eq:tail} now computes
+the entire trace. Polynomial occupation weights remain summable
+against this geometric majorant.
+
+Monotone convergence gives the limit as $\mu\downarrow0$. A computable
+modulus along $2^{-j}$, combined with the uniform computation of the
+regularized traces, would compute $Z_e(\beta)$, contradicting
+Theorem~\ref{thm:main}.
+
+Finally, for each occupation value $n$,
+$(1-e^{-\beta\mu n})/\mu$ increases to $\beta n$ as $\mu\downarrow0$.
+Hence
+\[
+ \frac{Z_e(\beta)-Z_{e,\mu}(\beta)}{\mu}
+ =\sum_x e^{-\beta h_e(x)}
+   \frac{1-e^{-\beta\mu N(x)}}{\mu}
+ \uparrow \beta\Tr(Ne^{-\beta H_e})=\infty
+\]
+by Theorem~\ref{thm:occupation}. This is \eqref{eq:singular}.
+\end{proof}
+
+The penalty $\mu N$ is unbounded however small its coefficient.
+There is therefore no conflict with bounded diagonal robustness.
+The positive-temperature dependence on $\beta$ is analytic throughout;
+the singularity here occurs at the endpoint $\mu=0$ of a different
+parameter, while the spectral gap stays at least one.
+
+\section{What the proof establishes and what remains open}
+
+The proof separates three kinds of information. Evaluating the energy
+of a specified occupation tuple is computable. The set of energy levels
+is explicit. Finding \emph{all} states at a specified low energy can
+require deciding a computably enumerable set. A numerical bound on
+how many such states exist does not locate them. This is the precise
+reason why compact resolvent and the polynomial counting bound do not
+yield a computable occupation cutoff.
+
+The single-fold input removes uncontrolled degeneracy from a
+Diophantine encoding. The selector and weighted constraint penalty then
+separate a computable background from exactly one coded state per
+accepted input. The positive-mass lemma translates this separation
+into an exact, temperature-independent degree statement. These are
+the additional arguments supplied here.
+
+Several stronger claims are deliberately left open: a numerical bound
+on the universal mode count; a complete expanded coefficient list;
+an extension of perturbation robustness to arbitrary noncommuting
+bounded perturbations; and realizations under locality or finite
+occupation restrictions. Theorem~\ref{thm:occupation} proves that a
+noncomputable fixed-system partition function with computable weights
+cannot satisfy a finite computable coercive occupation moment.
+
+\subsection*{Repository and literature assessment}
+
+The imported result is pinned to the OpenAI repository commit recorded
+in Appendix~\ref{app:sources}. The Anthropic lattice material motivated
+the separate causal-identifiability paper in this archive. The
+AxiomMath repository was also examined: its stated totally real/CM
+scope does not supply the single-fold input, and none of its results
+is needed for this thermal theorem. We do not infer results for
+arbitrary number fields from its restricted field classes.
+
+The relevant earlier work includes Diophantine bosonic Hamiltonians
+\cite{kieu}, rigorous bosonic ground-energy undecidability
+\cite{bosonic}, and thermodynamic interpretations of halting-program
+sums \cite{baezstay,tadaki}. Those contributions prevent any reasonable
+claim that uncomputable equilibrium quantities in general are new.
+The intended novelty is the exact finite-mode polynomial realization
+and its combined spectral, computability, and regularization properties.
+The archive should be treated as a research submission for verification
+of novelty, rather than a peer-reviewed breakthrough announcement.
+
+\appendix
+\section{Source pins and proof boundary}\label{app:sources}
+
+The OpenAI source was read at commit
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+The human-readable theorem is in
+\begin{quote}\small\ttfamily
+preprints/Single-fold-Diophantine-representations-September-24-2026/\\
+build/main.tex
+\end{quote}
+The formal statement and proof use
+\begin{quote}\small\ttfamily
+lean/OAI/NumberTheory/SingleFold/Model.lean\\
+lean/OAI/NumberTheory/SingleFold/Main.lean
+\end{quote}
+with theorem \texttt{OAI.SingleFold.main : MainStatement}.
+The separate comparator challenge is a statement template, not the
+proof module. We inspected the stated source and accepted its main
+result; we did not rebuild the full source formalization.
+
+The new thermal theorem is proved in ordinary mathematics in this
+paper. No completed Lean formalization of the new theorem is claimed.
+The companion \texttt{formalization\_plan.txt} records a possible
+module decomposition and the precise analytic and computability
+obligations. It is a plan, not a machine-checked proof.
+
+\section{Reproducible checks}
+
+The script \texttt{verify\_thermal.py} uses only Python's standard
+library. It checks the polynomial selector and the spectral bounds on
+finite boxes for the explicit relation
+\[
+ Q(e,a,y)=(y^2-a)^2+(e-1)^2.
+\]
+For $e=1$, this represents the square numbers with their unique
+nonnegative square root; for other $e$ it has no zeros. The script
+checks the energy formula, the background bound, the vacuum and gap,
+the multiplicity decomposition, exact rational thermal weights at
+$\beta=\log2$, a bounded diagonal perturbation, and an occupation
+penalty. It also demonstrates the positive-mass decision rule with a
+finite delayed enumeration and exact total-mass oracle.
+
+These checks test identities and implementation details. Finite
+experiments do not establish an uncomputability theorem, and the
+decidable square relation does not instantiate the universal relation.
+The full proof of uncomputability is the argument in the main text.
+
+\begin{thebibliography}{9}
+\bibitem{sf}
+OpenAI, \emph{Single-fold Diophantine representations}, September 24,
+2026, Theorem 1.1, and associated Lean formalization, family 242.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6}{Pinned repository};
+\href{https://github.com/openai/math/blob/main/lean/docs/242.md}{formalization scope}.
+
+\bibitem{bosonic}
+U. Chabaud, M. Joseph, S. Mehraban, and A. Motamedi,
+\emph{Bosonic quantum computational complexity},
+16th Innovations in Theoretical Computer Science Conference,
+LIPIcs 325 (2025), article 33.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2025.33}{doi:10.4230/LIPIcs.ITCS.2025.33}.
+
+\bibitem{baezstay}
+J. C. Baez and M. Stay, \emph{Algorithmic thermodynamics},
+Mathematical Structures in Computer Science 22 (2012), 771--787.
+\href{https://arxiv.org/abs/1010.2067}{arXiv:1010.2067}.
+
+\bibitem{tadaki}
+K. Tadaki, \emph{A statistical mechanical interpretation of algorithmic
+information theory}, 2008 preprint.
+\href{https://arxiv.org/abs/0801.4194}{arXiv:0801.4194}.
+
+\bibitem{kieu}
+T. D. Kieu, \emph{Quantum algorithm for Hilbert's tenth problem},
+International Journal of Theoretical Physics 42 (2003), 1461--1478.
+\href{https://arxiv.org/abs/quant-ph/0110136}{arXiv:quant-ph/0110136}.
+We use only the historical Diophantine Hamiltonian encoding, not the
+paper's algorithmic interpretation.
+\end{thebibliography}
+\end{document}

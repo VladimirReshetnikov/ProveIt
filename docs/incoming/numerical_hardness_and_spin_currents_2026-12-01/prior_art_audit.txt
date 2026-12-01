@@ -1,0 +1,177 @@
+PRIOR-ART AND PROOF AUDIT: NUMERICAL APPROXIMATION BY ARITHMETIC TREES
+Audit date: 2026-12-01. Reviewer: independent AI research agent (not human peer review).
+
+SCOPE AND STATUS
+This is a bounded literature search and independent proof review, not a proof of
+historical priority. The search found important close predecessors, but no exact
+match for the proposed compact-normalized-rational-family plus Remez transfer
+from polynomial border lower bounds to uniform power-law success-probability
+bounds for bounded-depth real arithmetic trees with division and randomness.
+Describe the result as an independently derived extension/synthesis. Do not state
+that it is the first result of its kind or a newly resolved named open problem.
+
+1. CLOSEST NUMERICAL-TREE PREDECESSOR
+Felipe Cucker and Dima Grigoriev, Complexity Lower Bounds for Approximation
+Algebraic Computation Trees, Journal of Complexity 15(4) (1999), 499--512.
+DOI: https://doi.org/10.1006/jcom.1999.0519
+Author-hosted full text:
+https://logic.pdmi.ras.ru/~grigorev/pub/approximation3.pdf
+Publisher page:
+https://www.sciencedirect.com/science/article/pii/S0885064X99905198
+
+The paper studies numerical, absolute/relative approximation of piecewise
+polynomial real functions by algebraic computation trees. It also treats
+randomized approximation (any fixed positive confidence), and a roundoff model
+requiring agreement between rounded and exact evaluations along the same path.
+Its main lower bound is depth >= log_2(w), for sufficiently small error, where w
+counts distinct polynomial pieces present on full-dimensional cubes. Its
+quantitative threshold is expressed through those pieces, coefficient separation,
+degree, and cube geometry. For a single global polynomial the piece-count lower
+bound is vacuous (w=1).
+
+Crucial distinction: p.2 states that only addition, subtraction and multiplication
+are used. A footnote explicitly calls extending its results to division an open
+problem. This historical statement must not be presented as evidence the problem
+remained open through 2026. Our argument does not recover their explicit
+coefficient/geometric threshold; it gives a different border-complexity-based
+obstruction and a compactness-defined constant. Do not claim to solve their full
+stated division-extension problem without defining what part is proved.
+
+Their randomized seed-fixing argument is a clear predecessor to ours. Randomness
+alone is therefore not an originality claim. The distinguishing mechanism here is
+the nonzero residual margin over compact normalized rational circuit limits,
+with a polynomial-cost target-degree jet extraction even when the rational
+numerator/denominator degrees are exponential in path length.
+
+2. BORDER COMPLEXITY AND GRAPH DECISION
+Peter Burgisser, The Complexity of Factors of Multivariate Polynomials,
+Foundations of Computational Mathematics 4 (2004), 369--396; preliminary
+FOCS 2001 version. Corrected author version (Theorem 5.7 correction):
+https://arxiv.org/html/1812.06828v1
+https://arxiv.org/abs/1812.06828
+
+Lemma 1.1 bounds exclusion complexity by exact decision complexity for
+hypersurfaces, including polynomial graphs. Theorem 1.3 bounds border complexity
+of a factor by polynomial expressions in exclusion complexity and factor degree.
+Remark 1.4 and Corollary 1.5 give, for a degree-d polynomial phi,
+  border L(phi) <= O(M(d^2) C(graph(phi))),
+also for randomized two-sided-error graph decision. Consequently exact graph
+verification lower bounds are known transfers and must not be branded new.
+
+Section 2 explicitly explains why small border complexity yields arbitrary
+numerical precision on bounded cubes with a precision-independent number of
+arithmetic operations and unrestricted constants. Thus that easy direction is
+also prior art. The target here is a converse from accuracy on moving sets of
+positive input measure, allowing rational branches, and its power-law
+anticoncentration strengthening. That converse is not stated in the retrieved
+main results or relevant inspected sections of this paper.
+
+3. DIVISION ELIMINATION
+Pranjal Dutta, Gorav Jindal, Anurag Pandey, Amit Sinhababu, Arithmetic Circuit
+Complexity of Division and Truncation, CCC 2021, LIPIcs 200, Article 25.
+DOI: https://doi.org/10.4230/LIPIcs.CCC.2021.25
+Primary full text:
+https://drops.dagstuhl.de/storage/00lipics/lipics-vol200-ccc2021/LIPIcs.CCC.2021.25/LIPIcs.CCC.2021.25.pdf
+
+The introduction reviews Strassen's classical elimination of division with
+cost polynomial in circuit size and FINAL POLYNOMIAL degree. Theorem 22 gives
+a border version of their low-DENOMINATOR-degree division elimination:
+  border L(g/h) <= O(s1*deg(h)^2 + s2*deg(h)^4).
+The proposed proof uses the classical target-degree Taylor-truncation principle,
+not a new division-elimination algorithm. It must not apply Theorem 22 directly
+with deg(h)=2^s and then claim a polynomial loss. Instead choose a center where
+the LIMIT denominator is nonzero, truncate every gate to target degree d, and
+pass continuously to the limit. This has O((s+m+1)(d+1)^2) cost and is sound.
+
+4. REMEZ INPUT
+Yu. A. Brudnyi and M. I. Ganzburg, On an extremal problem for polynomials in n
+variables, Mathematics of the USSR-Izvestiya 7(2) (1973), 345--356.
+DOI: https://doi.org/10.1070/IM1973v007n02ABEH001941
+Primary bibliographic/source page:
+https://www.mathnet.ru/php/archive.phtml?jrnid=im&option_lang=eng&paperid=2251&wshow=paper
+The primary PDF link redirected during direct opening, so use the publisher
+metadata and a reliably accessible mathematical statement for exact quoting.
+
+The standard convex-body consequence used here is, for real polynomial H of
+total degree <=L and measurable E subset K with normalized volume alpha>0,
+  ||H||_{infty,K} <= (4m/alpha)^L ||H||_{infty,E}.
+Thus normalized volume {|H|<=t} <= 4m(t/||H||_{infty,K})^(1/L).
+This is a classical input, not a newly proved anticoncentration inequality.
+
+5. INDEPENDENT POWER-LAW PROOF CHECK
+Fix input dimension m, target polynomial F degree d, and path budget s. A valid
+rational straight-line path yields P/Q with deg P,deg Q<=2^s and a shared
+division-free circuit for P,Q of at most 5s arithmetic gates, plus shared
+input and scalar gates. Jointly
+normalize all coefficients to norm one. Take the closure C_s of these pairs in
+the finite-dimensional unit sphere (including all path skeletons and all real
+constants). This is compact.
+
+If a limit pair satisfies P=FQ, joint norm one implies Q!=0. Choose a real center
+a with Q(a)!=0. The degree-d Taylor polynomial of P_k(a+x)/Q_k(a+x) is computable
+by homogeneous components through degree d and a reciprocal recurrence, at cost
+O((s+m+1)(d+1)^2), independent of raw degree 2^s. These Taylor polynomials converge
+coefficientwise to F(a+x). Shift back. This contradicts a border lower bound
+exceeding that cost. The equivalence between coefficient closure and formal
+Laurent-series approximation should be cited/proved explicitly in the paper.
+
+Therefore no residual P-FQ vanishes identically on C_s. For any compact cube K
+with nonempty interior,
+  eta = min_{(P,Q) in C_s} ||P-FQ||_{infty,K} > 0,
+  B   = max_{(P,Q) in C_s} ||Q||_{infty,K} < infinity.
+Success |P/Q-F|<=epsilon at a point with valid divisions implies
+|P-FQ|<=epsilon B. Apply Remez with L=2^s+d and sum over at most 3^s leaves:
+  probability(success) <= 4m*3^s*(epsilon B/eta)^(1/L).
+The same bound holds after averaging any independent random seed, because the
+constant is uniform over deterministic programs and unrestricted real constants.
+
+Invalid branches with a syntactic denominator identically zero have no valid
+evaluations and may be discarded. Poles/undefined evaluations do not count as
+success. A denominator tending to the zero polynomial causes no gap: if the
+limit Q=0, norm one gives P!=0, so the residual is automatically nonzero.
+
+For random or input-dependent running time T, truncation at s gives
+  probability(success) <= E[T]/(s+1) + C_s epsilon^(1/(2^s+d)).
+This uses integer-valued operation count: T>s implies T>=s+1.
+
+6. CLAIMS THAT THE RESULT DOES NOT SUPPORT
+* No explicit practically useful epsilon threshold is supplied by eta>0.
+* No fixed-accuracy or constant-relative-error permanent hardness follows.
+* No prohibition of an FPRAS follows: its runtime is allowed to depend on accuracy.
+* No Boolean P!=NP or bit-complexity lower bound is established by this transfer.
+* Floor, bit extraction, transcendental or oracle operations, arbitrary real-array
+  indirect lookup, and uncharged input-dependent information are outside the model.
+* Do not quietly extend to arbitrary floating-point implementations with rounding
+  as a primitive; that is a different computation model.
+
+SEARCH COVERAGE
+Both search engines were used. Queries included:
+  approximative complexity division elimination arithmetic circuits border
+  complexity tests real computation;
+  Burgisser approximative complexity divisions border computation rational functions;
+  arithmetic decision tree approximating polynomial uniform approximation border complexity;
+  "approximative complexity" "tests";
+  "border complexity" "uniform approximation";
+  "arithmetic computation trees" "approximation" polynomial;
+  "border complexity" "convergence in measure";
+  "approximation algebraic computation" "division";
+  "border complexity" "numerical approximation";
+  "arithmetic circuits" "Remez" approximation;
+  "computation trees" "Remez";
+  "complexity" "rational" "Remez" lower bounds.
+No exact prior statement of the proposed full border-to-power-law numerical-tree
+transfer was located. This absence is evidence only about this bounded search.
+
+FINAL MANUSCRIPT AUDIT
+An independent mathematical read of robust_arithmetic_lower_bounds.tex found no
+substantive proof error. The cleared-pair size bound 10(s+N+1) and the final jet
+budget 100(s+N+1)(d+1)^2 have ample margin with all scalar and input gates counted.
+The coefficient-closure/Laurent-series bridge preserves the bounded circuit
+structure. The Remez concavity estimate, exponent 1/(2^s+d), seed-uniform
+integration, integer-time truncation denominator s+1, and choice 0<gamma<c in
+the permanent application are consistent. The effectivity proposition is sound:
+normalized rational-branch pairs and their closure admit real-algebraic formulas;
+quantifier elimination finds a positive coefficient residual bound; rational
+tensor interpolation and a rational denominator bound give the displayed
+terminating accuracy-threshold algorithm. This check is an ordinary mathematical
+review, not a formal verification or a certification of historical priority.

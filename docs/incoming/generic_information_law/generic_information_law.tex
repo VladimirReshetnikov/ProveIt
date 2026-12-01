@@ -1,0 +1,699 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xurl,hyperref,fancyhdr,enumitem}
+\definecolor{Ink}{HTML}{18354B}
+\definecolor{Teal}{HTML}{00889A}
+\hypersetup{colorlinks=true,linkcolor=Ink,citecolor=Teal,urlcolor=Teal,
+ pdftitle={Optimal Generic Information from Discrete Logarithms},
+ pdfauthor={ChatGPT research manuscript prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Optimal generic information}
+\fancyhead[R]{\small 1 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{0.35em}\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em,topsep=0.4em}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\pos}[1]{(#1)_+}
+\title{\color{Ink}\bfseries Optimal Generic Information\\from Discrete Logarithms\\[0.35em]
+\large A Poisson--Dirichlet law at random primes}
+\author{Research manuscript prepared for Vladimir Reshetnikov\\
+\small Developed and independently audited by ChatGPT}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix a cyclic group of known, factored order \(N\), a uniform secret exponent, and the classical generic-group oracle. Let \(F_N(t)\) be the supremum of Shannon information obtainable from at most \(\floor{N^t}\) group operations, divided by \(\log N\). We prove, for every \(N\), that the entire function \(F_N\) on \(0\le t\le1/2\) is within \(O(\log\log N/\log N)\) in \(L^1\) of the arithmetic staircase that reveals the full \(q\)-primary component when \(q\le N^{2t}\). The converse is a transcript-simulation theorem: after revealing the appropriate smooth residue, every adaptive generic transcript is statistically simulable, with an explicit collision error.
+
+Taking the prime-predecessor Poisson--Dirichlet theorem in \texttt{openai/math} as an accepted input, as requested, this identifies the limiting \emph{whole optimal information curve} for \(N=p-1\) and a uniformly sampled prime \(p\). It is
+\[
+ F(t)=\sum_{j\ge1}V_j\ind_{\{V_j\le2t\}},\qquad (V_j)\sim\PD(1).
+\]
+We determine its covariance, its macroscopic gaps, its full marginal laws, and the law of its integrated unrecovered information. At \(t=1/3\), the limiting information fraction has an atom of mass \(1+\log(2/3)=0.59453489\ldots\) at one, and all remaining mass lies below one third, despite a mean of two thirds. A separate argument identifies the same atom with the asymptotic density of moduli permitting zero-error full recovery within the query budget.
+
+The finite-order results are proved here independently of the repository. The prime-averaged conclusion uses precisely the stated repository theorem. This is a candidate research contribution; historical novelty and breakthrough status are not certified. No Lean verification or security claim against non-generic or quantum algorithms is made.
+\end{abstract}
+{\small\textbf{Keywords:} generic groups; discrete logarithms; mutual information; smooth parts; Poisson--Dirichlet distribution; prime predecessors.}
+\newpage
+\tableofcontents
+\newpage
+
+\section{The result and its meaning}\label{sec:results}
+
+\subsection{From recovering a secret to measuring all recoverable information}
+A discrete-logarithm challenge gives a generator \(g\) of a cyclic group and an element \(g^X\), where \(X\) is unknown. Standard generic-group lower bounds ask how many group operations are required to find \emph{all} of \(X\). Here the objective is different: how much Shannon information can \emph{any} adaptive generic algorithm obtain before full recovery is possible?
+
+The distinction matters for composite group orders. If \(N=\prod_q q^{e_q}\), the Chinese remainder theorem splits the exponent into independent residues modulo the prime powers \(q^{e_q}\). Pohlig--Hellman recovers the components with small underlying prime \(q\) efficiently \cite{PH}. This small-subgroup information and its relevance to short exponents are classical \cite{MW}. Our contribution is a converse for arbitrary generic transcripts, followed by a quantitative description of the entire optimal information curve.
+
+All logarithms are natural. Thus information is measured in nats; dividing information and secret entropy by \(\log2\) gives the same normalized fractions in bits. Write
+\[
+ D_N(y)=\prod_{\substack{q\mid N\\q\text{ prime},\ q\le y}}q^{e_q}
+ \qquad(y\ge1).
+\]
+The cutoff applies to \(q\), and includes the \emph{whole} prime power \(q^{e_q}\).
+
+Let \(\cI_N(T)\) be the supremum of \(I(X;Z)\) over classical generic algorithms using at most \(T\) group operations, where \(X\) is uniform modulo \(N\), and \(Z\) is the complete visible transcript, including independent random coins. The exact oracle model is specified in Section~\ref{sec:model}. Set
+\begin{align}
+ F_N(t)&=\frac{\cI_N(\floor{N^t})}{\log N},
+       &&0\le t\le\tfrac12,\label{eq:FN}\\
+ G_N(t)&=\frac{\log D_N(N^{2t})}{\log N}
+       =\sum_jv_j(N)\ind_{\{v_j(N)\le2t\}},\label{eq:GN}
+\end{align}
+where the prime factors of \(N\) are listed with multiplicity and \(v_j(N)=\log q_j/\log N\). Their sum is one.
+
+\begin{theorem}[Deterministic optimal information curve]\label{thm:det}
+For every integer \(N\ge2\), put
+\[
+ L=\ceil{\log_2N},\quad
+ \eta_N=\frac{\log(256L^2)}{\log N},\quad
+ \epsilon_N=\frac1{8192L^4},\quad
+ d_N=\epsilon_N+\frac{h(\epsilon_N)}{\log N},
+\]
+where \(h(u)=-u\log u-(1-u)\log(1-u)\).
+Extend \(G_N\) by zero to the left of zero and by one to the right of \(1/2\). For every \(0\le t\le1/2\),
+\begin{equation}
+ G_N(t-\eta_N)\le F_N(t)\le G_N(t+\eta_N)+d_N.\label{eq:sandwich}
+\end{equation}
+Consequently,
+\begin{equation}
+ \norm{F_N-G_N}_{L^1([0,1/2])}
+ \le2\eta_N+\frac{d_N}{2}
+ =O\!\left(\frac{\log\log N}{\log N}\right).\label{eq:uniformL1}
+\end{equation}
+The bound is uniform in \(N\) and in the generic encoding alphabet.
+\end{theorem}
+
+The lower inequality is constructive. The upper inequality covers every adaptive algorithm, including one designed to extract a predicate or a complicated statistical feature rather than the full exponent. Neither part assumes any distribution theorem for primes.
+
+\subsection{The accepted arithmetic input}
+Theorem~1.1 of \emph{The Poisson--Dirichlet law for prime predecessors} in \texttt{openai/math} states the following \cite{OAI}. Sample \(p\) uniformly from the primes \(3\le p\le x\), list the prime factors of \(p-1\) with multiplicity, and normalize their logarithms by \(\log(p-1)\). Every fixed collection of ranked coordinates converges in distribution to \(\PD(1)\) as \(x\to\infty\), through all real \(x\).
+
+Here \(\PD(1)\) means the one-parameter Poisson--Dirichlet law with parameter one, equivalently the two-parameter law \(\PD(0,1)\). It is constructed by independently breaking off a uniform fraction of the remaining unit stick at each step and sorting the resulting lengths.
+
+We accept this arithmetic theorem exactly as instructed. Its source is pinned at
+\[
+ \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\]
+The other two requested repositories were inspected. Their theorems are not premises of the result proved here. Section~\ref{sec:provenance} records their roles and the source boundary.
+
+\begin{theorem}[Random-prime information law]\label{thm:prime}
+Assume the accepted prime-predecessor theorem. Let \(p_x\) be uniform among primes \(3\le p\le x\). Then
+\begin{equation}
+ F_{p_x-1}\Longrightarrow F,\qquad
+ F(t)=\sum_{j\ge1}V_j\ind_{\{V_j\le2t\}},
+ \quad(V_j)\sim\PD(1),\label{eq:process}
+\end{equation}
+as random elements of \(L^1([0,1/2])\).
+For any fixed \(0<t_1<\cdots<t_m<1/2\), the corresponding vectors of values converge in distribution, and all their joint moments converge. In particular,
+\begin{align}
+ \E F(t)&=2t,\label{eq:mean}\\
+ \Cov(F(s),F(t))
+ &=2\min(s,t)^2-\frac{\pos{2s+2t-1}^2}{2},\label{eq:cov}\\
+ \Var F(t)&=2t^2-\frac{\pos{4t-1}^2}{2}.\label{eq:var}
+\end{align}
+\end{theorem}
+
+This is a distribution \emph{over the prime modulus} of a quantity already averaged over the secret, encoding, and algorithmic randomness. It is not a claim about the information gained in one particular execution.
+
+\begin{theorem}[A macroscopic information gap]\label{thm:gap}
+For each \(0<t<1/2\),
+\[
+ F(t)\in(0,1-2t)\cup\{1\}\quad\text{almost surely},
+ \qquad
+ \Prob(F(t)=1)=\rho\!\left(\frac1{2t}\right),
+\]
+where \(\rho\) is the Dickman function.
+For \(1/4\le t<1/2\), the full probability law is
+\begin{equation}
+ \Law(F(t))(dr)=
+ \frac{\ind_{\{0<r<1-2t\}}}{1-r}\,dr
+ +\bigl(1+\log(2t)\bigr)\delta_1(dr).\label{eq:gaplaw}
+\end{equation}
+\end{theorem}
+
+At \(t=1/3\), this becomes
+\begin{equation}
+ \Law(F(1/3))(dr)=
+ \frac{\ind_{\{0<r<1/3\}}}{1-r}\,dr
+ +\left(1-\log\frac32\right)\delta_1(dr).\label{eq:third}
+\end{equation}
+The atom has mass \(0.5945348919\ldots\); the continuous component has mass \(0.4054651081\ldots\). The mean is \(2/3\) and the variance is \(1/6\). Thus a mean of two thirds does not correspond to a typical intermediate information level: the limiting law assigns no mass between one third and one.
+
+For every fixed \(0<\delta<2t\), in the range \(1/4\le t<1/2\),
+\begin{equation}
+ \lim_{x\to\infty}
+ \Prob\!\left(F_{p_x-1}(t)>1-\delta\right)
+ =1+\log(2t).\label{eq:nearfull}
+\end{equation}
+For any closed interval strictly inside \((1-2t,1)\), the fraction of primes whose information value lies there tends to zero. The next result strengthens this continuity-threshold statement by a separate algorithmic argument.
+
+\begin{corollary}[Exact full-recovery density]\label{cor:recoverydensity}
+Fix \(0<t<1/2\). The asymptotic proportion of primes \(p\) for which a deterministic generic algorithm recovers every exponent in the full group of order \(p-1\), for every encoding, using at most \(\floor{(p-1)^t}\) queries, is
+\[
+ \rho\!\left(\frac1{2t}\right).
+\]
+The same proportion is the limit of \(\Prob(F_{p_x-1}(t)=1)\).
+\end{corollary}
+This exact-event assertion is proved in Section~\ref{sec:exactrecovery}; it is not inferred from weak convergence alone.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\textwidth]{figures/gap_distribution.pdf}
+ \caption{The exact limiting law at \(t=1/3\). The continuous density is unconditional, so its integral is \(\log(3/2)\). The remaining probability is the atom at one. The dashed curve and histogram use 200,000 seeded stick-breaking samples; the theorem is analytic.}
+ \label{fig:gap}
+\end{figure}
+
+\begin{corollary}[Integrated unrecovered information]\label{cor:area}
+Under the same arithmetic input,
+\[
+ A_{p_x-1}:=\int_0^{1/2}\bigl(1-F_{p_x-1}(t)\bigr)\,dt
+ \Longrightarrow A:=\frac12\sum_jV_j^2.
+\]
+All moments converge, and \(\E A=1/4\), \(\Var A=1/96\).
+\end{corollary}
+
+\section{The model and the finite transcript theorem}\label{sec:model}
+
+\subsection{What a generic algorithm observes}
+Fix \(N\ge2\) and a finite label set \(\mathcal S=\mathcal S_N\) with \(|\mathcal S_N|\ge N\). This choice is suppressed in the notation \(\cI_N\); every bound is uniform over such choices. Choose a uniformly random injection
+\[
+ \sigma:\Z/N\Z\longrightarrow\mathcal S
+\]
+independently of a uniform secret \(X\in\Z/N\Z\).
+The algorithm receives \(N\), its prime factorization, and \(\sigma(0),\sigma(1),\sigma(X)\). A query selects two previously received handles and requests their sum or difference in the hidden group. It receives the corresponding label. Each such request costs one group operation. Equality comparisons, classical calculations, storage, and independent random coins are free.
+
+This is the index-based generic model used by Shoup \cite{Shoup}; Maurer's abstract model gives a closely related perspective \cite{Maurer}. The bound is on classical group-oracle operations, not total bit complexity.
+
+Advice may depend on \(N\), but not on the freshly sampled encoding or secret. Any group operations used for preprocessing are charged to the same budget. Arbitrary strings not previously returned may not be submitted as group elements. There is no quantum access.
+
+The transcript \(Z\) includes the initial handles, queries, answers, and private random seed. Leakage is
+\[
+ I(X;Z),\quad\text{not }I(X;Z\mid\sigma).
+\]
+Giving the complete encoding would allow inversion of \(\sigma(X)\) without group operations. Because \(H(X)=\log N\), we have \(0\le\cI_N(T)\le\log N\). It is nondecreasing in the query budget, so \(F_N\) is a bounded measurable nondecreasing function.
+
+\subsection{Statistical simulation from a smooth residue}
+For distributions, \(\TV(P,Q)\) denotes total variation distance, normalized to lie in \([0,1]\).
+
+\begin{theorem}[Simulation from the smooth component]\label{thm:sim}
+Let \(Y\ge1\), \(a=D_N(Y)\), \(b=N/a>1\), and \(r=P^-(b)\), the least prime divisor of \(b\). Suppose
+\[
+ \epsilon=\frac{\binom{T+3}{2}}r\le\frac12.
+\]
+For every adaptive generic algorithm using at most \(T\) operations, there is a classical simulator \(K\), given only \(X_a=X\bmod a\) and the public parameters, such that
+\begin{equation}
+ \TV\!\left(\Law(X,Z),\Law(X,K(X_a))\right)\le\epsilon.\label{eq:TV}
+\end{equation}
+The simulator uses fresh randomness independent of \(X\) conditional on \(X_a\).
+\end{theorem}
+
+\begin{proof}
+Whole prime powers were removed when defining \(a\), so \(\gcd(a,b)=1\). By the Chinese remainder theorem, \(X_a\) and \(X_b=X\bmod b\) are independent and uniform. Condition on \(X_a=u\).
+
+Every handle generated by addition or subtraction has a symbolic exponent \(\alpha X+\beta\bmod N\), with known coefficients. Retain its known residue \(\alpha u+\beta\bmod a\) and its affine expression \(\alpha X_b+\beta\bmod b\). Declare two formal expressions identical precisely when their residues modulo \(a\) agree and both coefficients of their difference vanish modulo \(b\). Assign one uniformly random unused label to each new formal class.
+
+This formal execution depends only on \(u\), the coins, and the fresh labels. Its full path is independent of \(X_b\). There are enough labels: since \(r\le N\), the small-error hypothesis gives \(\binom{T+3}{2}\le N/2\), hence \(T+3\le N\).
+
+Fix a complete ideal path. Different formal classes cannot evaluate equally if their \(a\)-residues differ. Otherwise accidental equality requires
+\begin{equation}
+ cX_b+d=0\pmod b,\label{eq:affine}
+\end{equation}
+with \((c,d)\ne(0,0)\) modulo \(b\). If \(c=0\), there are no roots. If \(c\ne0\), there are either zero roots or exactly \(\gcd(c,b)\) roots. In the latter case,
+\[
+ \Prob(\eqref{eq:affine})=\frac{\gcd(c,b)}b\le\frac1r,
+\]
+because \(b/\gcd(c,b)>1\) has a prime divisor at least \(r\). This includes arbitrary prime powers in \(b\).
+
+There are at most \(T+3\) symbolic expressions, including the initial three. A union bound along the ideal path bounds the probability of any accidental equality by \(\epsilon\).
+
+Couple the ideal labels with the real encoding using lazy sampling. Until the first accidental equality, the next genuinely new group element has a uniformly random label among the unused labels, exactly as in the simulator. On a first disagreement, continue the real encoding according to its conditional distribution. This gives the correct real marginal distribution, and the transcripts agree outside an event of probability at most \(\epsilon\). The coupling bound proves \eqref{eq:TV}.
+\end{proof}
+
+\begin{remark}[Adaptivity and unsuccessful comparisons]
+The independent path is the \emph{ideal} path. The real transcript can gain information from an absence of collisions: failed equalities exclude possible secrets. The coupling and entropy argument below explicitly account for this information.
+\end{remark}
+
+\begin{corollary}[Finite-order information upper bound]\label{cor:upper}
+Under the hypotheses of Theorem~\ref{thm:sim},
+\begin{equation}
+ \cI_N(T)\le\log a+h(\epsilon)+\epsilon\log b.\label{eq:entropyupper}
+\end{equation}
+If \(b=1\), or if the collision ceiling is too large to use this statement, the trivial bound \(\cI_N(T)\le\log N\) remains available.
+\end{corollary}
+
+\begin{proof}
+Write \(Z_0=K(X_a)\) in the coupling, let \(E\) indicate transcript mismatch, and put \(e=\Prob(E=1)\le\epsilon\). Since \(Z_0\) is independent of \(X_b\) conditional on \(X_a\),
+\begin{align*}
+ I(X_b;Z\mid X_a)
+ &\le I(X_b;Z,Z_0,E\mid X_a)\\
+ &=I(X_b;E\mid X_a,Z_0)+I(X_b;Z\mid X_a,Z_0,E)\\
+ &\le h(e)+e\log b.
+\end{align*}
+On \(E=0\), \(Z\) is determined by \(Z_0\); on \(E=1\), at most \(\log b\) nats are available. Concavity of binary entropy bounds the first term. The function \(h(e)+e\log b\) is increasing for \(0\le e\le1/2\), so it is at most \(h(\epsilon)+\epsilon\log b\). Finally
+\[
+ I(X;Z)=I(X_a;Z)+I(X_b;Z\mid X_a)
+ \le\log a+I(X_b;Z\mid X_a).
+\]
+Take the supremum over algorithms.
+\end{proof}
+
+\begin{corollary}[All bounded statistical objectives]\label{cor:decision}
+For any payoff \(0\le\ell(X,d)\le1\), a rule based on the generic transcript has expected payoff at most the best rule based on \(X\bmod a\), plus \(\epsilon\). In particular, if a Boolean function is balanced within every residue class modulo \(a\), no such generic algorithm predicts it with success probability exceeding \(1/2+\epsilon\).
+\end{corollary}
+\begin{proof}
+Apply the same rule to the simulated transcript. Total variation error \(\epsilon\) changes the expectation of a payoff in \([0,1]\) by at most \(\epsilon\). The simulation is a randomized function of \(X\bmod a\).
+\end{proof}
+
+\section{Constructive recovery and a uniform curve bound}\label{sec:constructive}
+
+\subsection{Recovering complete prime-power components}
+\begin{lemma}[Explicit generic recovery cost]\label{lem:PH}
+Let \(L=\ceil{\log_2N}\). For every \(y\ge1\), a deterministic generic algorithm recovers \(X\bmod D_N(y)\) using at most
+\begin{equation}
+ Q_N(y)\le L(6L+5+2\sqrt y)\le32L(L+\sqrt y)\label{eq:PHcost}
+\end{equation}
+group operations. Thus \(\cI_N(T)\ge\log D_N(y)\) whenever \(T\ge Q_N(y)\).
+\end{lemma}
+
+\begin{proof}
+A known nonnegative exponent less than \(N\) can be applied by binary exponentiation in at most \(2L\) group operations; inversion costs one further operation when needed.
+
+For each \(q^e\Vert N\) with \(q\le y\), compute \(u=g^{N/q}\), of order \(q\), in at most \(2L\) operations. Put \(m=\ceil{\sqrt q}\). Store the baby steps \(1,u,\ldots,u^{m-1}\), and compute \(u^{-m}\), in at most \(m+1\) further operations.
+
+Suppose \(x_j\) is known modulo \(q^j\), initially \(x_0=0\). Write \(X-x_j=q^j(d_j+qk)\), \(0\le d_j<q\). Then
+\begin{equation}
+ v_j=(g^Xg^{-x_j})^{N/q^{j+1}}
+ =\left(g^{N/q}\right)^{d_j}=u^{d_j}.\label{eq:digit}
+\end{equation}
+Constructing \(v_j\) costs at most \(4L+2\) operations. Comparing \(v_j,u^{-m}v_j,u^{-2m}v_j,\ldots\) with the baby table finds \(d_j\) in at most \(m\) giant steps. Replace \(x_j\) by \(x_j+d_jq^j\), and repeat for \(e\) digits.
+
+For this prime, the cost is at most
+\[
+ 2L+m+1+e(4L+2+m)\le e(6L+3+2m).
+\]
+Since \(\sum_qe_q\le\log_2N\le L\) and \(m\le\sqrt y+1\), summing gives \eqref{eq:PHcost}. Combining residues by CRT uses no group queries. The resulting uniform residue modulo \(D_N(y)\) is a function of the transcript, so data processing yields the information lower bound.
+\end{proof}
+
+\begin{remark}[Why multiplicities cannot be dropped]
+For \(N=q^e\), all \(e\) base-\(q\) digits can be recovered for a cost polynomial in \(e\log q\) times \(\sqrt q\), rather than \(\sqrt{q^e}\). Conversely, a nontrivial affine congruence modulo \(q^e\) can hold on a fraction \(1/q\) of the secrets. Both directions depend on the underlying prime.
+\end{remark}
+
+\subsection{Proof of the deterministic theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:det}]
+For \(t<\eta_N\), the lower bound is zero. For \(t\ge\eta_N\), set \(z=N^{t-\eta_N}\ge1\) and \(y=z^2\). Then
+\[
+ \frac{Q_N(y)}{N^t}\le\frac{32L(L+z)}{256L^2z}
+ =\frac1{8z}+\frac1{8L}\le\frac14.
+\]
+Since \(N^t\ge256L^2\), this cost is at most \(\floor{N^t}\). Lemma~\ref{lem:PH} gives \(F_N(t)\ge G_N(t-\eta_N)\).
+
+For the upper bound take \(Y=N^{2(t+\eta_N)}\). If \(D_N(Y)=N\), then \(F_N(t)\le1=G_N(t+\eta_N)\). Otherwise \(r=P^-(N/D_N(Y))>Y\). For \(T=\floor{N^t}\),
+\[
+ \frac{\binom{T+3}{2}}r
+ <\frac{(N^t+3)^2}{2N^{2t+2\eta_N}}
+ \le8N^{-2\eta_N}=\frac1{8192L^4}=\epsilon_N<\frac12.
+\]
+Apply Corollary~\ref{cor:upper}, monotonicity of the entropy error in this range, and \(\log b\le\log N\), to obtain \eqref{eq:sandwich}.
+
+Since \(G_N\) is nondecreasing,
+\[
+ |F_N(t)-G_N(t)|
+ \le G_N(t+\eta_N)-G_N(t-\eta_N)+d_N.
+\]
+Each jump of \(G_N\) contributes at most \(2\eta_N\) times its size to the integral of the difference. The jump sizes sum to one. Integrate on the interval of length \(1/2\) to obtain \eqref{eq:uniformL1}. If \(\eta_N\) is large for small \(N\), the bound is coarse but still valid.
+\end{proof}
+
+The explicit constants establish a uniform asymptotic approximation. They are not proposed as a practical estimate for a specific cryptographic modulus. A rate for the prime-averaged limiting law would require quantitative arithmetic input beyond the qualitative repository theorem.
+
+\section{From arithmetic partitions to an optimal information process}\label{sec:limit}
+
+\subsection{A transfer theorem for any distribution of group orders}
+Let \(\mathcal P\) be the space of decreasing nonnegative summable sequences of total mass one with the \(\ell^1\) metric. Define
+\[
+ \Phi(v)(t)=\sum_{j\ge1}v_j\ind_{\{v_j\le2t\}},
+ \qquad0\le t\le\tfrac12.
+\]
+\begin{lemma}[Continuity of the profile map]\label{lem:Lipschitz}
+For nonnegative summable sequences \(v,w\) with coordinates in \([0,1]\),
+\begin{equation}
+ \norm{\Phi(v)-\Phi(w)}_{L^1([0,1/2])}
+ \le\frac12\norm{v-w}_{\ell^1}.\label{eq:Lipschitz}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \(a,b\in[0,1]\), direct integration gives
+\[
+ \int_0^{1/2}|a\ind_{\{a\le2t\}}-b\ind_{\{b\le2t\}}|\,dt
+ =\frac{|a-b|(1-|a-b|)}2\le\frac{|a-b|}2.
+\]
+Sum over coordinates, using the triangle inequality and Tonelli.
+\end{proof}
+
+\begin{lemma}[No lost mass upgrades convergence]\label{lem:ell1}
+Suppose random nonnegative sequences \(V^{(n)}\) and \(V\) have total mass one almost surely. If every finite-coordinate distribution of \(V^{(n)}\) converges to that of \(V\), then \(V^{(n)}\Rightarrow V\) in \(\ell^1\).
+\end{lemma}
+\begin{proof}
+For a bounded 1-Lipschitz function \(f\) on \(\ell^1\), let \(\pi_k\) retain the first \(k\) coordinates. Then
+\begin{align*}
+ |\E f(V^{(n)})-\E f(V)|
+ &\le\E\sum_{j>k}V^{(n)}_j+\E\sum_{j>k}V_j\\
+ &\quad+|\E f(\pi_kV^{(n)})-\E f(\pi_kV)|.
+\end{align*}
+For fixed \(k\), the last term tends to zero. The first expected tail converges to the second, because the coordinates are bounded and the total masses equal one. Let \(k\to\infty\). Convergence against bounded Lipschitz tests is weak convergence in the separable metric space \(\ell^1\).
+\end{proof}
+
+\begin{theorem}[General arithmetic-to-information transfer]\label{thm:transfer}
+Let random integers \(N_n\ge2\) tend to infinity in probability. If their ranked logarithmic prime-factor partitions converge in law in \(\ell^1\) to a mass partition \(V\), then
+\[
+ F_{N_n}\Rightarrow\Phi(V)\quad\text{in }L^1([0,1/2]).
+\]
+At any finite list of positive times whose doubled values are almost surely not coordinates of \(V\), the pointwise vectors converge as well.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:Lipschitz} gives distributional convergence of the arithmetic curves \(G_{N_n}=\Phi(v(N_n))\) in \(L^1\). The deterministic error \eqref{eq:uniformL1} tends to zero in probability, proving the process assertion.
+
+Point evaluation is not continuous on \(L^1\), so we prove it separately. For \(a>0\), at most \(\floor{1/a}\) coordinates of a decreasing mass partition exceed \(a\). Thus
+\[
+ \sum_jv_j\ind_{\{v_j\le a\}}
+ =1-\sum_{j\le k}v_j\ind_{\{v_j>a\}}
+\]
+for fixed \(k>1/a\). This is continuous whenever no coordinate equals \(a\). Bound the moving thresholds in \eqref{eq:sandwich} by fixed nearby thresholds, pass to the limit, and then let the fixed thresholds approach \(a\). The same argument handles finitely many times. Boundedness in \([0,1]\) gives convergence of joint moments.
+\end{proof}
+
+\begin{proof}[Proof of the convergence assertions of Theorem~\ref{thm:prime}]
+The accepted input gives finite-coordinate convergence of \(v(p_x-1)\) to \(V\sim\PD(1)\), and both have total mass one. Lemma~\ref{lem:ell1} upgrades it to \(\ell^1\) convergence. Also \(p_x-1\to\infty\) in probability. The one-point intensity of \(\PD(1)\) is \(du/u\) on \((0,1)\), as proved below, so a coordinate equals a prescribed positive threshold with probability zero. Apply Theorem~\ref{thm:transfer}.
+\end{proof}
+
+\begin{remark}[A classical unconditional analogue]
+If the group order itself is uniform in \(\{2,\ldots,\floor{x}\}\), the same process law follows from the classical prime-factor theorem of Billingsley, in the multiplicity formulation of Donnelly and Grimmett \cite{DG}. The accepted new arithmetic input transfers it to \(p-1\), the order of a full prime-field multiplicative group.
+\end{remark}
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=0.94\textwidth]{figures/information_profiles.pdf}
+ \caption{Sample limiting information curves and their mean \(2t\). A large prime-factor mass creates a large final jump. We prove \(L^1\) convergence of operational curves, with separate finite-dimensional convergence, not Skorokhod \(J_1\) convergence.}
+ \label{fig:profiles}
+\end{figure}
+
+\subsection{Exact full-recovery density}\label{sec:exactrecovery}
+\begin{proof}[Proof of Corollary~\ref{cor:recoverydensity}]
+Fix \(0<\delta<\min(2t,1-2t)\). If \(P^+(N)\le N^{2t-\delta}\), Lemma~\ref{lem:PH} recovers the entire exponent in
+\[
+ O((\log N)^2+(\log N)N^{t-\delta/2})=o(N^t)
+\]
+queries. Thus the budget \(\floor{N^t}\) suffices for all sufficiently large \(N\).
+
+If \(P^+(N)>N^{2t+\delta}\), choose \(Y=N^{2t+\delta}\). The rough component \(b=N/D_N(Y)\) is larger than \(N^{2t+\delta}\), while the collision ceiling is \(O(N^{-\delta})\). Corollary~\ref{cor:upper} yields
+\[
+ F_N(t)\le1-2t-\delta+o(1)<1
+\]
+uniformly for such \(N\). In particular zero-error full recovery is impossible.
+For all sufficiently large \(N\), therefore,
+\begin{align*}
+ \{v_1(N)\le2t-\delta\}
+ &\subseteq\{\text{zero-error full recovery within budget}\}\\
+ &\subseteq\{F_N(t)=1\}
+ \subseteq\{v_1(N)\le2t+\delta\}.
+\end{align*}
+Average over \(N=p-1\), use the accepted largest-fragment limit and the continuity of its CDF, and let \(\delta\downarrow0\). Both intermediate event probabilities tend to \(\Prob(V_1\le2t)=\rho(1/(2t))\).
+\end{proof}
+
+\section{Exact probability laws}\label{sec:probability}
+Write \(M(a)=\sum_jV_j\ind_{\{V_j\le a\}}\), so \(F(t)=M(2t)\). These calculations are consequences of classical Poisson--Dirichlet theory. Their role here is to describe an optimized operational information quantity.
+
+\subsection{One- and two-point correlation identities}
+The general factorial correlation formula for \(\PD(1)\) is \cite[Theorem~2.1]{Handa}
+\begin{equation}
+ \E\sum_{\substack{i_1,\ldots,i_k\\\text{all distinct}}}
+ f(V_{i_1},\ldots,V_{i_k})
+ =
+ \int_{\substack{x_j>0\\\sum_jx_j<1}}
+ f(x_1,\ldots,x_k)\prod_{j=1}^k\frac{dx_j}{x_j}
+ \label{eq:factorial}
+\end{equation}
+for nonnegative measurable \(f\). We give elementary proofs of the two cases needed for the main moment formulas.
+
+Let \(B_i=U_i\prod_{j<i}(1-U_j)\), with independent uniform \(U_j\). Sorting leaves symmetric sums unchanged. Each \(B_i\) has the distribution of a product of \(i\) independent uniforms, with density
+\[
+ \frac{(-\log u)^{i-1}}{(i-1)!},\quad0<u<1.
+\]
+Summing gives \(1/u\), hence
+\begin{equation}
+ \E\sum_i f(V_i)=\int_0^1f(u)\frac{du}{u}.\label{eq:one}
+\end{equation}
+
+For two points, put \(R_i=\prod_{j\le i}(1-U_j)\). Conditional on \((B_i,R_i)\), future fragments have intensity \(dv/v\) on \(0<v<R_i\). For \(i=1\), the joint measure is \(B_1=u,R_1=1-u\), with density \(du\) on that line. For \(i\ge2\), the sum of the joint densities of \((B_i,R_i)=(u,r)\) is
+\[
+ \sum_{i\ge2}\frac{(-\log(u+r))^{i-2}}{(i-2)!(u+r)}
+ =\frac1{(u+r)^2},\quad u,r>0,\ u+r<1.
+\]
+The density of pairs in break order \(i<j\) is therefore
+\[
+ \frac1v\left(1+\int_v^{1-u}\frac{dr}{(u+r)^2}\right)
+ =\frac1{v(u+v)},\quad u+v<1.
+\]
+Reverse the ordering and add:
+\begin{equation}
+ \E\sum_{i\ne j}f(V_i,V_j)
+ =\int_{\substack{u,v>0\\u+v<1}}f(u,v)\frac{du\,dv}{uv}.\label{eq:two}
+\end{equation}
+Tonelli justifies all nonnegative sums and integrals.
+
+\subsection{Mean, covariance, and a universal gap}
+Equation~\eqref{eq:one} gives \(\E M(a)=a\). In \(M(a)M(b)\), equal indices contribute \(\min(a,b)^2/2\). Distinct indices contribute the area of \((0,a)\times(0,b)\) below \(u+v=1\), namely \(ab-\pos{a+b-1}^2/2\). Subtracting \(ab\) gives
+\begin{equation}
+ \Cov(M(a),M(b))
+ =\frac{\min(a,b)^2-\pos{a+b-1}^2}{2}.\label{eq:Mcov}
+\end{equation}
+Set \(a=2s,b=2t\) to obtain the formulas in Theorem~\ref{thm:prime}.
+
+If \(M(a)<1\), at least one fragment exceeds \(a\), leaving mass strictly less than \(1-a\). There are infinitely many positive fragments tending to zero, so \(M(a)>0\) for \(a>0\). Thus
+\[
+ M(a)\in(0,1-a)\cup\{1\}.
+\]
+The event \(M(a)=1\) is \(V_1\le a\), and the largest-fragment law is \cite{DG,Handa}
+\[
+ \Prob(V_1\le a)=\rho(1/a),
+\]
+where \(\rho(u)=1\) on \([0,1]\) and \(u\rho'(u)+\rho(u-1)=0\) for \(u>1\).
+
+For \(1/2\le a<1\), at most one fragment exceeds \(a\). Its intensity \(du/u\) is its probability density on \((a,1)\). When it exists, \(M(a)=1-u\). Hence the density is \(1/(1-m)\) for \(0<m<1-a\), with total mass \(-\log a\); the remaining atom has mass \(1+\log a\). This proves Theorem~\ref{thm:gap}. Equivalently,
+\begin{equation}
+ \Prob(M(a)\le m)=
+ \begin{cases}
+ 0,&m<0,\\
+ -\log(1-m),&0\le m<1-a,\\
+ -\log a,&1-a\le m<1,\\
+ 1,&m\ge1.
+ \end{cases}\label{eq:CDF}
+\end{equation}
+Formula~\eqref{eq:nearfull} follows because every fixed threshold in the gap is a continuity point of this CDF.
+
+\subsection{The complete marginal law for every budget}
+Fix \(0<a<1\) and let \(g_a(x)=\ind_{\{x>a\}}/x\) for \(x>0\), with convolution on the positive real line.
+\begin{proposition}[All marginal densities]\label{prop:density}
+The law of \(M(a)\) has atom \(\rho(1/a)\) at one and density
+\begin{equation}
+ f_a(m)=\rho(m/a)\sum_{k\ge1}\frac{g_a^{*k}(1-m)}{k!},
+ \qquad0<m<1-a.\label{eq:generalDensity}
+\end{equation}
+Only \(k\) with \(ka<1-m\) contribute, so the sum is finite.
+\end{proposition}
+\begin{proof}
+Inclusion--exclusion applied to \eqref{eq:factorial} gives the density for exactly \(k\) fragments above \(a\), represented by locations \(x_1,\ldots,x_k>a\), \(s=\sum_i x_i<1\). We integrate over all ordered tuples and divide by \(k!\), so that each unordered configuration is counted once:
+\begin{equation}
+ \frac1{k!}\frac{\rho((1-s)/a)}{x_1\cdots x_k}.\label{eq:Janossy}
+\end{equation}
+To see the residual factor, inclusion--exclusion over an additional \(\ell\) forbidden fragments gives
+\[
+ \sum_{\ell\ge0}\frac{(-1)^\ell}{\ell!}
+ \int_{\substack{y_j>a\\\sum y_j<1-s}}
+ \prod_j\frac{dy_j}{y_j}.
+\]
+Rescale by \(y_j=(1-s)z_j\). The sum is the probability that a \(\PD(1)\) partition has no fragment exceeding \(a/(1-s)\), which is \(\rho((1-s)/a)\). The sum is finite because at most finitely many fragments can exceed \(a\).
+
+The revealed mass is \(m=1-s\). Push \eqref{eq:Janossy} forward under this sum to obtain \eqref{eq:generalDensity}. The case \(k=0\) is the atom.
+\end{proof}
+
+\subsection{The integrated information law}
+For every mass partition,
+\begin{equation}
+ \int_0^{1/2}(1-\Phi(v)(t))\,dt
+ =\sum_jv_j\int_0^{v_j/2}dt
+ =\frac12\sum_jv_j^2.\label{eq:area}
+\end{equation}
+The integral is a continuous functional on \(L^1\), so the process theorem proves the convergence in Corollary~\ref{cor:area}. The bounded interval \([0,1/2]\) containing all areas gives moment convergence.
+
+The first two correlation identities give
+\[
+ \E\sum_jV_j^2=\int_0^1u\,du=\frac12
+\]
+and
+\[
+ \E\left(\sum_jV_j^2\right)^2
+ =\int_0^1u^3\,du+\int_{\substack{u,v>0\\u+v<1}}uv\,du\,dv
+ =\frac14+\frac1{24}=\frac7{24}.
+\]
+Thus \(\E A=1/4\) and \(\Var A=1/96\).
+
+The full area law also has a recursive description. With \(U\) uniform on \((0,1)\), independently of a copy \(A'\) of \(A\), the first stick break gives
+\begin{equation}
+ A\stackrel d=\frac{U^2}{2}+(1-U)^2A'.\label{eq:areafixed}
+\end{equation}
+The area is one half of the classical Poisson--Dirichlet quadratic concentration.
+
+\subsection{A second limit for small query exponents}
+\begin{proposition}[Small-budget fluctuations]\label{prop:small}
+As \(a\downarrow0\),
+\[
+ \frac{M(a)}a\Longrightarrow D,\qquad
+ \E e^{-sD}=\exp\left(\int_0^1\frac{e^{-su}-1}{u}\,du\right),\quad s\ge0.
+\]
+In particular \(\E D=1\), \(\Var D=1/2\).
+\end{proposition}
+\begin{proof}
+The factorial generating-functional expansion gives
+\[
+ \E e^{-sM(a)/a}
+ =\sum_{k\ge0}\frac1{k!}
+ \int_{\substack{0<x_i\le a\\\sum x_i<1}}
+ \prod_{i=1}^k\frac{e^{-sx_i/a}-1}{x_i}\,dx_i.
+\]
+With \(x_i=au_i\), the simplex constraint is \(\sum u_i<1/a\); for fixed \(k\), it disappears as \(a\downarrow0\). The absolute series is bounded by
+\(\exp(\int_0^1(1-e^{-su})\,du/u)\). Dominated convergence gives the claimed transform. This is the transform of the integral of \(u\) against a Poisson random measure of intensity \(du/u\) on \((0,1]\); its first two cumulants are \(\int_0^1du=1\) and \(\int_0^1u\,du=1/2\).
+\end{proof}
+For random primes this is an \emph{iterated} limit: first \(x\to\infty\) for fixed positive \(t\), then \(t\downarrow0\). The qualitative arithmetic input does not justify a simultaneous limit \(t=t(x)\downarrow0\).
+
+\section{What is new, what is assumed, and what was checked}\label{sec:scope}
+
+\subsection{Contribution and prior work}
+The candidate contribution consists of the simulation of every bounded-query transcript from a smooth residue, the uniform \(L^1\) approximation to the entire optimal information curve for every order, and the resulting random-prime operational process law. Its exact gap and covariance follow from this identification.
+
+Pohlig--Hellman recovery is classical \cite{PH}, as is smooth-part information about exponents \cite{MW}. The affine collision method comes from generic-group lower bounds \cite{Shoup,Maurer}. Poisson--Dirichlet correlations, Dickman laws, and quadratic concentration are classical \cite{DG,Handa}. None of these ingredients is claimed as new.
+
+Targeted searches combining generic groups, mutual information, smooth parts, discrete logarithms, and Poisson--Dirichlet laws did not locate this whole optimal-curve statement. That is a limited novelty check. It does not certify worldwide priority or the resolution of a prominent open problem.
+
+\subsection{Scope}
+The theorem concerns a uniform secret in the full group of order \(p-1\), with a known factorization and fresh generic encoding. It bounds classical oracle operations. It gives no lower bound against algorithms using concrete finite-field representations, free encoding-dependent preprocessing, nonuniform secret distributions, or quantum queries. Prime-order subgroup cryptography has a different order profile.
+
+Mutual information is an expected reduction of uncertainty. Near-complete normalized information alone need not imply exact recovery for every secret. The separate proof of Corollary~\ref{cor:recoverydensity} is needed for its zero-error density claim.
+
+Process convergence is in \(L^1\), with separately proved convergence at fixed times. No stronger path topology is asserted where merging small jumps could obstruct convergence.
+
+\subsection{Source provenance}\label{sec:provenance}
+The actual imported result is \cite[Theorem~1.1]{OAI}. Exact identifiers:
+\begin{itemize}
+ \item Commit: \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+ \item Directory: \texttt{preprints/The-Poisson-Dirichlet-Law-for-Prime-}\\
+ \texttt{Predecessors-September-24-2026/}.
+ \item Statement: \path{build/sections/01-introduction.tex}, label \texttt{thm:main}.\\
+ Git blob: \texttt{79950676c100e2d2d9252cc5465707a0d8f6c891}.
+ \item Probability passage: \path{build/sections/08-poisson-dirichlet.tex}.\\
+ Git blob: \texttt{43e3be6367fec010268d296d81f28be22c303efb}.
+\end{itemize}
+It uses ordinary uniform weighting of primes \(3\le p\le x\), prime factors with multiplicity, and normalization by \(\log(p-1)\). No stronger uniformity for a varying smoothness parameter is imported.
+
+The other repository inspections used these commits:
+\begin{itemize}
+ \item \texttt{anthropics/formal-math}:\\
+ \texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+ \item \texttt{AxiomMath/erh-totally-real}:\\
+ \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\end{itemize}
+Their complexity and ERH results suggested alternatives but are not mathematical assumptions in this manuscript.
+
+\subsection{Reproducible checks}
+The archive contains two independent Python programs and recorded outputs:
+\begin{itemize}
+ \item \texttt{check\_generic\_model.py} checks 707,136 nontrivial affine congruences for \(2\le b\le128\), and 205,775 real/ideal exponent--strategy transcript cases. Sixteen strategy cases have a nontrivial collision ceiling at most \(1/2\). It also checks all 5,685 secrets in 17 prime-power recovery cases.
+ \item \texttt{explore\_information\_law.py} independently tests 18,684 Pohlig--Hellman instances and 73,750 affine congruences. It generates 200,000 seeded stick-breaking samples, checks means and covariances, and computes arithmetic profiles for all odd primes at most \(10^6\).
+\end{itemize}
+A special transcript test uses \(N=2\cdot257^2\) and \(514X\), explicitly exercising collision probability \(1/257\), rather than the incorrect \(1/257^2\).
+
+The simulation's atom at \(t=1/3\) is \(0.59494\), against the exact \(0.5945348919\ldots\); its mean and variance are \(0.6670406054\) and \(0.1665752823\), against \(2/3\) and \(1/6\). The unrecovered-area mean is \(0.2498938052\), against \(1/4\), and its variance is \(0.01041093937\), against \(1/96\). These simulate the limiting law; they do not estimate a prime convergence rate.
+
+Finite calculations validate implementations and delicate lemmas. They do not replace the proofs, prove the imported arithmetic theorem, or compute the optimal information numerically. No Lean proof is supplied.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=0.94\textwidth]{figures/finite_prime_profiles.pdf}
+ \caption{Arithmetic staircase averages over odd primes at most \(10^6\), compared with the asymptotic mean. These are \(G_{p-1}\), not computed optimized information values \(F_{p-1}\). Visible finite-size bias is retained; no rate of prime convergence is claimed.}
+ \label{fig:finite}
+\end{figure}
+
+\subsection{Questions left open}
+The deterministic error could be sharpened, but it already vanishes uniformly for every integer order. More substantive questions are a sharper finite-order formula for the optimum, the effect of a restricted memory budget, and quantitative arithmetic rates allowing query exponents to tend to zero with the prime size. None is claimed resolved.
+
+A formalization would separate the finite affine-congruence and entropy lemmas from the measure-theoretic process limit. The included formalization plan records this division without presenting uncompiled code as a verified proof.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{OAI}
+OpenAI. \emph{The Poisson--Dirichlet law for prime predecessors}.
+OpenAI Math Release preprint, 24 September 2026.
+Theorem 1.1, commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026}.
+
+\bibitem{PH}
+S.~C. Pohlig and M.~E. Hellman.
+An improved algorithm for computing logarithms over \(\mathrm{GF}(p)\) and its cryptographic significance.
+\emph{IEEE Transactions on Information Theory} \textbf{24}(1) (1978), 106--110.
+DOI: \href{https://doi.org/10.1109/TIT.1978.1055817}{10.1109/TIT.1978.1055817}.
+\url{https://ee.stanford.edu/~hellman/publications/28.pdf}.
+
+\bibitem{Shoup}
+V. Shoup. Lower bounds for discrete logarithms and related problems.
+In \emph{Advances in Cryptology---EUROCRYPT '97},
+Lecture Notes in Computer Science \textbf{1233} (1997), 256--266.
+DOI: \href{https://doi.org/10.1007/3-540-69053-0_18}{10.1007/3-540-69053-0\_18}.
+Author-hosted revised copy: \url{https://www.shoup.net/papers/dlbounds1.pdf}.
+
+\bibitem{Maurer}
+U. Maurer. Abstract models of computation in cryptography.
+In \emph{Cryptography and Coding 2005},
+Lecture Notes in Computer Science \textbf{3796} (2005), 1--12.
+\url{https://crypto.ethz.ch/publications/files/Maurer05.pdf}.
+
+\bibitem{MW}
+U. Maurer and S. Wolf. The Diffie--Hellman protocol.
+\emph{Designs, Codes and Cryptography} \textbf{19}(3) (2000), 147--171.
+\url{https://crypto.ethz.ch/publications/MauWol00c.html}.
+\url{https://crypto.ethz.ch/publications/files/MauWol00c.pdf}.
+
+\bibitem{Handa}
+K. Handa. The two-parameter Poisson--Dirichlet point process.
+\emph{Bernoulli} \textbf{15}(4) (2009), 1082--1116.
+Theorem 2.1 and Corollary 2.2.
+DOI: \href{https://doi.org/10.3150/08-BEJ180}{10.3150/08-BEJ180}.
+\url{https://arxiv.org/abs/0705.3496}.
+
+\bibitem{DG}
+P. Donnelly and G. Grimmett. On the asymptotic distribution of large prime factors.
+\emph{Journal of the London Mathematical Society} (2) \textbf{47}(3) (1993), 395--404.
+DOI: \href{https://doi.org/10.1112/jlms/s2-47.3.395}{10.1112/jlms/s2-47.3.395}.
+\url{https://www.statslab.cam.ac.uk/~grg1000/papers/jlms47-395.pdf}.
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,107 @@
+NOVELTY AND SOURCE AUDIT
+Research date: November 30, 2026
+
+SCOPE OF THE PROPOSED CONTRIBUTION
+
+The manuscript studies four-state ferromagnetic broadcasting on a regular
+d-ary tree, for every fixed d >= 2. It combines a depth-dependent channel
+d*lambda_N^2 = 1 + alpha/N with noisy observations at depth N. Writing
+m_0 = 3*eta_N^2 for the information supplied by one noisy terminal spin,
+the boundary parameter is b = lim sqrt(N)*m_0 in (0,infinity]. The explicit
+two-parameter scaling function is
+
+ rho_d(alpha,b) = [exp(-2*alpha)/b^2
+                  + kappa_d*(1-exp(-2*alpha))/alpha]^(-1/2),
+ kappa_d = (d-1)*(7*d+36*sqrt(d)+7)/(27*d^2).
+
+At alpha=0, use [b^(-2)+2*kappa_d]^(-1/2); at b=infinity, use b^(-2)=0.
+Thus sqrt(N)*m_N tends to rho_d(alpha,b). The proposed contribution is the
+all-degree, two-sided channel window with this terminal-noise crossover,
+the normalized Gaussian posterior law, and its exact recovery consequences.
+
+Each repeated experiment observes a fresh full broadcast conditional on
+the SAME unknown root. It has independent edge and terminal-noise
+randomness, and observes all d^N terminal spins. The repetition count is
+not a count of individual leaves from a single tree.
+
+With A(t) = integral phi(z)*Phi(z+sqrt(4*t/3))^3 dz, the recovery curve is
+A(a*rho_d(alpha,b)) when k_N/sqrt(N) tends to a. For target success
+q in (1/4,1), the minimum repetition count satisfies
+
+ k_N(q) ~ [A^(-1)(q)/rho_d(alpha,b)]*sqrt(N).
+
+For every sequence epsilon_N decreasing to zero, with no restriction on
+its speed, the minimum count for Bayes error at most epsilon_N satisfies
+
+ K_N(epsilon_N) ~ [3/rho_d(alpha,b)]*sqrt(N)*log(1/epsilon_N).
+
+This last statement follows by bracketing the count with constants just
+below and above the displayed value and using the independently proved
+error exponent -log(error)/(k_N*m_N) -> 1/3. A Gaussian central limit
+theorem by itself would not justify this arbitrarily small-error claim.
+
+WHAT IS INHERITED FROM PRIOR WORK
+
+1. OpenAI, The Reconstruction Threshold for the Ferromagnetic Four-State
+   Potts Model, October 5, 2026. The user-authorized assumption that its
+   claimed results are correct supplies all-degree critical
+   nonreconstruction and a uniform nonlinear saving inequality. The
+   manuscript records the pinned source revision.
+   https://github.com/openai/math/tree/main/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026
+
+2. Mossel, Sly, and Sohn, Exact Phase Transitions for Stochastic Block
+   Models and Reconstruction on Trees, arXiv:2212.03362v2 (2025).
+   Their Proposition 4.12 and detailed equation (106) already contain
+   the four-state cubic normal form. Their variable x equals m/4, so
+   its cubic coefficient is 16*kappa_d. We do not claim that coefficient
+   as new; independent symbolic algebra checks the normalization. Their
+   stated local proposition assumes d*lambda^2 <= 1, so the manuscript
+   proves the needed uniform moment estimates on both sides of criticality
+   instead of extending that assumption silently.
+   https://arxiv.org/html/2212.03362v2
+
+3. Jain, Koehler, Liu, and Mossel, Accuracy-Memory Tradeoffs and Phase
+   Transitions in Belief Propagation, COLT 2019. Corollary 4 gives a
+   normalized Gaussian approximation for the infinite-depth BINARY
+   posterior near criticality. The Gaussian-attraction strategy has this
+   antecedent; its model and order of limits differ from the present one.
+   https://proceedings.mlr.press/v99/jain19b.html
+
+4. Yu and Polyanskiy, Broadcasting on Trees Near Criticality:
+   Perturbation Theory, ISIT 2021. Theorem 1 gives stronger Gaussian
+   asymptotics for BINARY BP fixed points near criticality. It is not a
+   four-state finite-depth/noisy-boundary crossover theorem.
+   https://people.lids.mit.edu/yp/homepage/data/isit2023_uniqbp.pdf
+
+5. Kang, Weighted capacity for four-state reconstruction with variable
+   edge channels, November 17, 2026. Its information/capacity comparison
+   already gives the order m_N of N^(-1/2) at regular criticality. The
+   rate alone, or another heterogeneous-capacity criterion, would not be
+   an adequate novelty claim. The inspected paper does not state the
+   Gaussian law, explicit crossover, or repeated-experiment curve here.
+   https://mathdb.com/abs/2611.00119
+   https://mathdb.com/pdf/2611.00119v1
+
+6. Garnier-Brun, Kulka, and Lucibello, Statistical mechanics of linear
+   classification on hierarchical tree data, November 21, 2026.
+   This nearby finite-depth paper studies trained linear classifiers,
+   census statistics, and double descent for binary spins on a binary
+   tree. It does not supply the four-state Bayes-posterior result here.
+   https://arxiv.org/html/2611.28824v1
+
+ASSESSMENT AND LIMITS
+
+Targeted searches combined four-state/Potts/tree reconstruction with
+critical, Gaussian, central limit, finite depth, finite size, crossover,
+and n^(-1/4), and checked the relevant primary sources above. No matching
+all-degree, two-parameter theorem or exact recovery law was located.
+The independent-evidence limit itself uses standard statistical ideas;
+the claimed contribution is their exact application after establishing
+the four-state scaling function and moment bounds.
+
+A bounded search cannot certify global priority or significance. The
+appropriate status is a proposed research theorem with a complete
+mathematical argument and reproducible symbolic coefficient checks,
+conditional on the stipulated repository results. It has not undergone
+external expert review or proof-assistant verification. It should not be
+described as an independently certified major breakthrough.

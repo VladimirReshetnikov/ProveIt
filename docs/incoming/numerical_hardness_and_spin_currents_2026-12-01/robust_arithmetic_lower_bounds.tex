@@ -1,0 +1,930 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,enumitem,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Numerical approximation and border hardness}
+\fancyhead[R]{\small Research note, 1 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\hypersetup{pdftitle={Border Hardness Forces Numerical Anti-Concentration},pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov},pdfsubject={A proved transfer from border circuit hardness to numerical approximation bounds}}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\bsize}{\underline{\operatorname{size}}}
+\newcommand{\perm}{\operatorname{perm}}
+\newcommand{\hc}{\operatorname{HC}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\coeff}{\operatorname{coeff}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\jet}{\operatorname{Jet}}
+\newcommand{\Gap}{\eta_{F,s,K}}
+\newcommand{\Den}{B_{s,K}}
+\newcommand{\Class}{\mathcal C_{s,N}}
+
+\title{Border Hardness Forces Numerical Anti-Concentration\\[3pt]
+\large Adaptive, randomized arithmetic approximation of the permanent}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove a transfer principle from border arithmetic circuit lower bounds to
+average-case numerical approximation lower bounds. Let $F$ be an $N$-variable
+real polynomial of degree $d$ whose complex border circuit size exceeds
+$100(s+N+1)(d+1)^2$. On any fixed full-dimensional compact cube, every randomized
+arithmetic decision program using at most $s$ arithmetic operations and
+comparisons satisfies
+\[
+ \Prob\{\abs{\textnormal{output}-F(X)}\leq\varepsilon\}
+ \leq \min\{1,C_{F,s,K}\varepsilon^{1/(2^s+d)}\}.
+\]
+The constant is uniform over program structure, arbitrary real constants,
+adaptive branching, divisions, and all independent random seeds. The
+probability is over both a uniformly distributed input and the algorithm's
+randomness. A corresponding expected-operation bound follows by truncation.
+
+The proof compactifies normalized numerator--denominator pairs, eliminates
+division using a jet of the \emph{target} degree, and applies a multivariate
+Remez inequality. Taking the cited repository's claimed border lower bound
+as correct, this yields superpolynomial operation lower bounds for arbitrary
+precision approximation of the permanent and Hamiltonian cycle polynomial,
+even on matrices with all entries in $[1,2]$. The paper gives a complete
+mathematical proof of the transfer. Historical novelty of its combined
+formulation remains unverified; the imported separation theorem is explicitly
+attributed. The precision threshold is not explicitly estimated, so the
+result makes no fixed-accuracy or practical bit-complexity claim.
+\end{abstract}
+
+\tableofcontents
+
+\section{The result in concrete terms}
+
+For an $n\times n$ real matrix $A=(a_{ij})$, write
+\[
+ \perm(A)=\sum_{\sigma\in S_n}\prod_{i=1}^n a_{i,\sigma(i)}.
+\]
+Its definition uses only positive terms when $A\in[1,2]^{n^2}$. Nevertheless,
+the following consequence of the imported border lower bound shows that
+arbitrarily accurate evaluation cannot be achieved with a polynomially
+bounded number of exact real arithmetic operations and comparisons.
+
+\begin{theorem}[Positive-input numerical hardness]\label{thm:headline}
+Assume the border circuit lower bound stated in
+\texttt{anthropics/formal-math/vp-vnp/Statement.lean}, at the commit specified
+in Section~\ref{sec:source}. There exist $\gamma>0$ and $n_0$ such that, for
+every $n\geq n_0$, put
+\[
+ S_n=\left\lfloor n^{\gamma(\log_2 n)^{1/3}}\right\rfloor,
+ \qquad \alpha_n=\frac{1}{2^{S_n}+n}.
+\]
+There is a finite $C_n>0$, depending on $n$ but on no algorithm, such that
+every randomized real arithmetic decision program $\mathcal A$ of depth at
+most $S_n$ obeys
+\begin{equation}\label{eq:headline}
+ \Prob\left\{
+  \abs{\mathcal A(A)-\perm(A)}\leq\varepsilon\perm(A)
+ \right\}
+ \leq \min\{1,C_n\varepsilon^{\alpha_n}\}
+ \qquad(\varepsilon>0),
+\end{equation}
+where the entries of $A$ are independently uniform on $[1,2]$, and the
+program's random seed is independent of $A$. All real constants may depend
+arbitrarily on $n$ and $\varepsilon$. A different program may be chosen for
+every precision.
+
+The same assertion holds for the Hamiltonian cycle polynomial
+\[
+ \hc_n(A)=\sum_{\substack{\sigma\in S_n\\\sigma\text{ is one cycle}}}
+             \prod_{i=1}^n a_{i,\sigma(i)}.
+\]
+\end{theorem}
+
+Here depth counts arithmetic operations and comparisons along the actual
+execution. The allowed scalar operations are $+,-,\times,/$, and branching
+may use comparisons of previously available real values. An invalid
+division or nontermination does not count as a successful output. Precise
+conventions appear in Section~\ref{sec:model}.
+
+The quantifier order is central. Once $n$ and the operation budget $S_n$ are
+fixed, the same constant $C_n$ applies to every permitted program, even when
+its code and constants depend on the desired accuracy. Its success
+probability therefore tends to zero as the error tolerance tends to zero.
+In particular, fixing a desired success probability $p>0$, there is some
+positive accuracy threshold below which no such program attains success
+probability $p$.
+
+The exponent $\alpha_n$ and the absence of an explicit estimate for $C_n$
+make this an asymptotic structural theorem. It does not provide a useful
+numerical tolerance at a particular matrix dimension. The contribution is
+the extension of an algebraic lower bound to a uniform statement about
+adaptive and randomized \emph{numerical} approximation on a whole positive
+input distribution.
+
+\section{Model and border complexity}\label{sec:model}
+
+\subsection{Arithmetic decision programs}
+
+An input consists of $N$ real coordinates $x_1,\ldots,x_N$. A deterministic
+program may use arbitrary real constants, copy available values, and perform
+binary arithmetic operations $+,-,\times,/$ or comparisons. A comparison
+has at most three outcomes, corresponding to $<,=,>$. Both arithmetic
+operations and comparisons cost one step; copies and literal access are
+free. Each arithmetic operation has two operands selected from coordinates,
+constants, or previously computed values. The output is one available
+value. A bounded-depth computation can be unrolled to a tree.
+
+Randomization is modeled by an independent random seed $R$. For every fixed
+seed $r$, the program is a deterministic arithmetic decision program of the
+same depth bound, with arbitrary real constants. This includes discrete
+random bits and finitely many sampled real numbers. Measurability of the
+output and success event is assumed. Input-dependent sampling is allowed
+only when implemented by the permitted arithmetic and comparison steps from
+independent randomness. An oracle that directly samples an input-dependent
+answer is outside the model.
+
+The model has no floor, digit-extraction, transcendental-function, or
+arbitrary real-indexed lookup instruction. Those operations can produce
+functions that are not rational on execution branches. The proofs below
+use rationality of each branch explicitly.
+
+\begin{lemma}[Paths and leaves]\label{lem:paths}
+A depth-$s$ deterministic program has at most $3^s$ leaves. On every leaf
+that is reached on a set of positive Lebesgue measure, the output agrees,
+where defined, with a rational function obtained by at most $s$ arithmetic
+operations. For probability estimates, all other leaves can be discarded.
+\end{lemma}
+
+\begin{proof}
+Unroll the program for $s$ steps. An arithmetic node has one successor and
+a comparison node at most three, giving at most $3^s$ leaves. Fix a path and
+replace every computed value by its rational expression in the input
+coordinates. A division by an identically zero rational function cannot
+occur on a valid positive-measure path: away from the zero sets of its
+finitely many intermediate denominator polynomials, it would be division
+by zero. Each nonzero polynomial has a Lebesgue-null zero set. Induction
+through the path therefore gives the asserted rational expression on all
+valid points outside a null set. The finite union of discarded null sets
+does not affect probabilities.
+\end{proof}
+
+\subsection{Border size}
+
+A division-free arithmetic circuit uses variables, scalar constants,
+addition, and multiplication. In the size convention used here all input,
+constant, and arithmetic gates count. Subtractions can be implemented with
+the constant $-1$. The complex border size $\bsize_{\C}(F)$ is the least
+$r$ for which $F$ is a coefficientwise limit of polynomials computed by
+circuits of at most $r$ gates. The degree of the approximants is bounded
+when $r$ is fixed, so this takes place in a finite-dimensional coefficient
+space.
+
+Equivalently, a circuit over $\C((\epsilon))$ of that size computes a
+polynomial whose coefficients have no negative powers of $\epsilon$ and
+whose constant coefficient polynomial is $F$. This standard closure
+characterization, including the passage to Laurent-series constants, is
+recorded in B\"urgisser's Theorem~2.4 and its proof
+\cite{burgisser}. It matches the repository's \texttt{Approximates}
+predicate. In particular, a sequence of real circuits is a sequence of
+complex circuits and gives an upper bound for $\bsize_{\C}$.
+
+For completeness, the underlying reason is that a fixed circuit structure
+defines a polynomial map from its scalar constants to its output
+coefficients. There are finitely many structures of a bounded size. A
+point in the closure of one such image can be approached along an algebraic
+curve; a local parameter on a normalization gives Laurent-series scalar
+constants. Applying the coefficient map to those series gives the desired
+constant-term polynomial. No degree bound on the scalar Laurent series is
+required here.
+
+\section{A compact space of rational branches}
+
+Let $\mathcal P_{N,D}$ denote the real vector space of polynomials in $N$
+variables of total degree at most $D$. Equip it with the Euclidean norm of
+its monomial coefficient vector, and equip pairs $(P,Q)$ with the product
+Euclidean norm. Set
+\begin{equation}\label{eq:parameters}
+ D=2^s,
+ \qquad L=D+d,
+ \qquad G(s,N,d)=100(s+N+1)(d+1)^2.
+\end{equation}
+
+\begin{lemma}[Clearing divisions without degree blowup beyond $2^s$]
+\label{lem:clear}
+Every rational expression obtained by at most $s$ binary arithmetic
+operations from coordinates and real constants admits a pair $(P,Q)$ with
+$Q\not\equiv0$ such that its value is $P/Q$ wherever the computation is
+valid, and
+\[
+ \deg P,\deg Q\leq2^s.
+\]
+Both $P$ and $Q$ can be computed together by a division-free arithmetic
+circuit of at most $10(s+N+1)$ gates. The same assertion holds after
+multiplying both polynomials by any one prescribed nonzero real scalar,
+with the stated constant $10$ still valid.
+\end{lemma}
+
+\begin{proof}
+Represent a coordinate by $(x_i,1)$ and a scalar $a$ by $(a,1)$.
+If two intermediate values have pairs $(P_1,Q_1)$ and $(P_2,Q_2)$, use
+\begin{align*}
+ \text{sum:}\quad &(P_1Q_2+P_2Q_1,\ Q_1Q_2),\\
+ \text{difference:}\quad &(P_1Q_2-P_2Q_1,\ Q_1Q_2),\\
+ \text{product:}\quad &(P_1P_2,\ Q_1Q_2),\\
+ \text{quotient:}\quad &(P_1Q_2,\ Q_1P_2).
+\end{align*}
+Each operation at most doubles the largest previous numerator or
+denominator degree. Initially that degree is at most one, proving the
+degree bound. No cancellation is needed. For an admissible rational
+computation all denominator factors introduced in this way are nonzero
+polynomials.
+
+The numerator--denominator update uses at most five addition or
+multiplication gates, using a shared $-1$ constant for subtraction. A
+branch with $s$ binary operations uses at most $2s+1$ scalar literals or
+coordinate operands that need distinct input gates, and including all $N$
+coordinate gates only enlarges this by an allowed linear term. The shared
+constants $0,1,-1$, a normalizing scalar, and its two multiplication gates
+are absorbed in $10(s+N+1)$. This loose bound is valid also for $s=0$ and
+$N\geq1$.
+\end{proof}
+
+Normalize every such cleared pair by its nonzero coefficient norm:
+\[
+  (P,Q)\longmapsto\frac{(P,Q)}{
+       \sqrt{\norm{P}_{\mathrm{coeff}}^2+
+                   \norm{Q}_{\mathrm{coeff}}^2}}.
+\]
+Let $\Class$ be the closure of the set of all these normalized pairs, for
+all admissible rational computations using at most $s$ arithmetic
+operations and arbitrary real constants. This closure is taken in
+$\mathcal P_{N,D}\times\mathcal P_{N,D}$.
+
+\begin{lemma}[Compactness]\label{lem:compact}
+$\Class$ is a nonempty compact subset of the unit sphere in coefficient
+space. Every pair in it has joint coefficient norm one. Its limiting
+denominator is allowed to vanish identically.
+\end{lemma}
+
+\begin{proof}
+The ambient coefficient space is finite-dimensional. The unit sphere is
+compact, and the closure of a subset of it is closed and hence compact.
+The normalized pair $(0,1)$ shows nonemptiness.
+\end{proof}
+
+Normalization is essential. Without it, simultaneous rescaling of the
+numerator and denominator to zero would manufacture a meaningless zero
+residual for every target function. The compact class includes arbitrary
+large and arbitrary small constants and their degenerations; no boundedness
+assumption on program constants is being imposed.
+
+\section{Recovering a polynomial from a limiting rational branch}
+
+The next lemma is the main algebraic step. Its loss depends on the target
+degree $d$, not on the potentially exponential degree $D$ of the cleared
+numerator and denominator.
+
+\begin{lemma}[Target-degree jet transfer]\label{lem:jet}
+Let $F\in\R[x_1,\ldots,x_N]$ have degree at most $d$. If there is a pair
+$(P,Q)\in\Class$ satisfying
+\begin{equation}\label{eq:residualzero}
+ P=FQ,
+\end{equation}
+then
+\begin{equation}\label{eq:jetbound}
+ \bsize_{\C}(F)\leq G(s,N,d).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose normalized cleared pairs $(P_j,Q_j)$ converging coefficientwise to
+$(P,Q)$. If $Q$ were zero, equation~\eqref{eq:residualzero} would also give
+$P=0$, contrary to the unit norm. Thus $Q\not\equiv0$.
+Choose $a\in\R^N$ with $Q(a)\ne0$. Then $Q_j(a)\ne0$ for all sufficiently
+large $j$. Discard the finitely many exceptions.
+
+Introduce a formal variable $t$ and expand, modulo $t^{d+1}$,
+\begin{align*}
+ P_j\bigl(a+t(x-a)\bigr)&\equiv\sum_{k=0}^{d}p_{j,k}(x)t^k,\\
+ Q_j\bigl(a+t(x-a)\bigr)&\equiv\sum_{k=0}^{d}q_{j,k}(x)t^k.
+\end{align*}
+Each coefficient indexed by $k$ has total degree at most $k$ in $x$.
+Because $q_{j,0}=Q_j(a)$ is a nonzero scalar, there is a unique truncated
+quotient
+\[
+ \frac{P_j(a+t(x-a))}{Q_j(a+t(x-a))}
+     \equiv\sum_{k=0}^{d} h_{j,k}(x)t^k\pmod{t^{d+1}}.
+\]
+It is given by the explicit recursion
+\begin{align}
+ h_{j,0}&=q_{j,0}^{-1}p_{j,0},\label{eq:quotientjet}\\
+ h_{j,k}&=q_{j,0}^{-1}
+    \left(p_{j,k}-\sum_{i=1}^{k}q_{j,i}h_{j,k-i}\right)
+       \qquad (1\leq k\leq d).\nonumber
+\end{align}
+Set $H_j(x)=\sum_{k=0}^{d}h_{j,k}(x)$.
+
+We first bound the circuit size of $H_j$. Start with the division-free
+pair circuit from Lemma~\ref{lem:clear}. Replace each gate value by its
+array of coefficients through degree $d$ in $t$. Addition costs at most
+$d+1$ gates. A truncated multiplication uses
+\[
+ \sum_{k=0}^{d}(k+1)+\sum_{k=0}^{d}k=(d+1)^2
+\]
+product and addition gates. Input substitution uses at most $3N+3$ gates.
+The reciprocal $q_{j,0}^{-1}$ is a single allowed scalar constant, and
+recursion~\eqref{eq:quotientjet}, followed by summation, costs at most
+$4(d+1)^2$ more gates. Constants, sign changes, and all input gates fit
+within the deliberately generous bound
+$100(s+N+1)(d+1)^2$. In particular there is no factor $2^s$ in this circuit
+size. Truncating the pair circuit directly avoids any issue with zeros of
+its original intermediate divisors.
+
+Next, because $P_j\to P$ and $Q_j\to Q$ coefficientwise and $Q(a)\ne0$,
+each coefficient in the finite recursion~\eqref{eq:quotientjet} converges
+coefficientwise to the corresponding truncated quotient coefficient for
+$P/Q$. By~\eqref{eq:residualzero}, that quotient is
+$F(a+t(x-a))$, a polynomial in $t$ of degree at most $d$. Consequently
+\[
+ H_j(x)\longrightarrow
+ \left.F(a+t(x-a))\right|_{t=1}=F(x)
+\]
+coefficientwise. The $H_j$ have degree at most $d$ and uniformly bounded
+circuit size. The closure characterization of border size gives
+\eqref{eq:jetbound}.
+\end{proof}
+
+The arithmetic technique in this lemma is a direct truncated-series form
+of division elimination, following the classical approach discussed in
+\cite{dutta}. Its use here is tailored to a normalized \emph{limiting}
+rational computation: the final denominator has a nonzero limit at the
+chosen center, while individual program constants may diverge.
+
+\section{A uniform positive residual gap}
+
+Fix a compact cube $K\subset\R^N$ with nonempty interior. For a polynomial
+$R$, write $\norm{R}_K=\sup_{x\in K}\abs{R(x)}$.
+
+\begin{definition}[Gap and denominator constants]\label{def:gap}
+Define
+\begin{align}
+ \Gap&=\min_{(P,Q)\in\Class}\norm{P-FQ}_K,\label{eq:gap}\\
+ \Den&=\max_{(P,Q)\in\Class}\norm{Q}_K.\label{eq:den}
+\end{align}
+\end{definition}
+
+\begin{proposition}[Gap from border hardness]\label{prop:gap}
+If $\bsize_{\C}(F)>G(s,N,d)$, then
+\[
+ 0<\Gap<\infty,
+ \qquad 1\leq\Den<\infty.
+\]
+For $K=[-1,1]^N$ one may take the explicit upper bound
+\[
+ \Den\leq \sqrt{\binom{N+2^s}{N}}.
+\]
+For $K=[1,2]^N$ one may take
+\[
+ \Den\leq 2^{2^s}\sqrt{\binom{N+2^s}{N}}.
+\]
+\end{proposition}
+
+\begin{proof}
+Both objective functions are continuous in the coefficient pair, so their
+extrema exist and are finite by compactness. If $\Gap=0$, its minimizing
+pair satisfies $P-FQ=0$ on $K$. A polynomial vanishing on a set with
+nonempty interior vanishes identically. Lemma~\ref{lem:jet} then contradicts
+the hardness hypothesis. The normalized pair $(0,1)$ gives $\Den\geq1$.
+
+There are $\binom{N+D}{N}$ monomials of total degree at most $D$. A
+normalized denominator has coefficient Euclidean norm at most one.
+On $[-1,1]^N$ every such monomial has absolute value at most one, and on
+$[1,2]^N$ at most $2^D$. Cauchy--Schwarz gives the displayed bounds.
+\end{proof}
+
+The positive gap is uniform over all rational computations in the model.
+Its existence is proved; no useful numerical lower estimate for it is
+asserted. This is where the later accuracy threshold becomes nonexplicit.
+
+\section{From a residual gap to a probability bound}
+
+Let $\mu_K$ be normalized Lebesgue measure on $K$.
+We use the following standard consequence of the multivariate Remez
+inequality of Brudnyi and Ganzburg \cite{brudnyi,ganzburg}.
+
+\begin{lemma}[Polynomial sublevel estimate]\label{lem:remez}
+If $R$ is a nonzero real polynomial on $\R^N$ of total degree at most
+$\ell\geq1$, then, for every $u\geq0$,
+\begin{equation}\label{eq:smallball}
+ \mu_K\{x\in K:\abs{R(x)}\leq u\}
+ \leq \min\left\{1,
+      4N\left(\frac{u}{\norm{R}_K}\right)^{1/\ell}\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a measurable $E\subseteq K$ of positive relative measure $v$, the
+Brudnyi--Ganzburg inequality gives
+\[
+ \norm{R}_K\leq
+ T_{\ell}\left(
+ \frac{1+(1-v)^{1/N}}{1-(1-v)^{1/N}}
+ \right)\sup_E\abs{R},
+\]
+where $T_{\ell}$ is the Chebyshev polynomial. The concavity estimate
+$(1-v)^{1/N}\leq1-v/N$ bounds its argument by $2N/v$.
+For $z\geq1$, $T_{\ell}(z)\leq(2z)^{\ell}$. Therefore
+\[
+ \norm{R}_K\leq\left(\frac{4N}{v}\right)^{\ell}\sup_E\abs{R}.
+\]
+Apply this to $E=\{\abs R\leq u\}$ and rearrange. The case of zero measure
+is immediate; when $u=0$, the zero set of a nonzero polynomial has measure
+zero. The additional upper bound one is automatic.
+\end{proof}
+
+\begin{theorem}[Uniform numerical anti-concentration]\label{thm:main}
+Let $N\geq1$, $s\geq0$, and $F\in\R[x_1,\ldots,x_N]$ have degree at most
+$d$. Suppose
+\begin{equation}\label{eq:hardness}
+ \bsize_{\C}(F)>100(s+N+1)(d+1)^2.
+\end{equation}
+For $K$ as above, define $D,L,\Gap,\Den$ by
+\eqref{eq:parameters}--\eqref{eq:den}, and set
+\begin{equation}\label{eq:C}
+ C_{F,s,K}=4N\,3^s\left(\frac{\Den}{\Gap}\right)^{1/L}.
+\end{equation}
+Every randomized arithmetic decision program $\mathcal A$ of depth at
+most $s$ satisfies
+\begin{equation}\label{eq:main}
+ \Prob_{X,R}\{
+  \mathcal A(X;R)\text{ is defined and }
+  \abs{\mathcal A(X;R)-F(X)}\leq\varepsilon
+ \}
+ \leq\min\{1,C_{F,s,K}\varepsilon^{1/L}\}
+\end{equation}
+for all $\varepsilon>0$, where $X$ is uniform on $K$ and $R$ is independent
+of $X$.
+\end{theorem}
+
+\begin{proof}
+First fix a deterministic program. On one of its valid positive-measure
+paths, clear and normalize its rational output to $P/Q$. That pair lies in
+$\Class$, so
+\[
+ \norm{P-FQ}_K\geq\Gap,
+ \qquad \norm{Q}_K\leq\Den.
+\]
+At any input on that path at which the output is defined and accurate,
+\[
+ \abs{P(x)-F(x)Q(x)}
+   =\abs{Q(x)}\abs{P(x)/Q(x)-F(x)}
+   \leq\Den\varepsilon.
+\]
+The polynomial $P-FQ$ has degree at most $D+d=L$ and is nonzero.
+Lemma~\ref{lem:remez} bounds the measure of this path's successful inputs
+by
+\[
+ 4N\left(\frac{\Den\varepsilon}{\Gap}\right)^{1/L}.
+\]
+This estimate bounds a sublevel set on the whole cube, so it requires no
+geometric description or lower measure bound for the path's actual region.
+Union over at most $3^s$ leaves using Lemma~\ref{lem:paths}. Null exceptional
+sets and invalid divisions contribute no success probability. This proves
+the deterministic assertion.
+
+For a randomized program, condition on $R=r$. The input is still uniform
+on $K$ by independence. For every fixed seed, all sampled values become
+allowed real constants and the same deterministic estimate applies.
+Crucially, $C_{F,s,K}$ does not depend on these constants or on the program.
+Integrating the bound over $r$ proves~\eqref{eq:main}.
+\end{proof}
+
+\begin{corollary}[Other continuous input laws]\label{cor:density}
+If the input law $\nu$ has density at most $M$ relative to $\mu_K$, the
+right side of~\eqref{eq:main} may be replaced by
+$\min\{1,M C_{F,s,K}\varepsilon^{1/L}\}$. For every absolutely continuous
+law on $K$, even without a bounded density, the supremum success
+probability over all depth-$s$ programs tends to zero as
+$\varepsilon\downarrow0$.
+\end{corollary}
+
+\begin{proof}
+The first assertion is integration of the density bound. For the second,
+let $w$ be the density and fix $M$. For any measurable event $E$ in input
+space,
+\[
+ \nu(E)\leq M\mu_K(E)+\int_{\{w>M\}}w\,d\mu_K.
+\]
+Apply this uniformly to each fixed random seed's successful set and
+integrate. First let $\varepsilon\downarrow0$ and then $M\to\infty$.
+\end{proof}
+
+\section{Expected running time and arbitrary precision}
+
+The theorem also constrains algorithms whose running time is unbounded on
+some inputs. Let $T=T(X,R)$ denote the number of arithmetic and comparison
+steps until termination, including executions marked as failures; set
+$T=\infty$ on nonterminating executions. Failed or undefined outputs are
+never counted as successful.
+
+\begin{corollary}[Expected-operation tradeoff]\label{cor:expected}
+Under the hypotheses of Theorem~\ref{thm:main}, any randomized arithmetic
+program, of arbitrary running time, satisfies
+\begin{equation}\label{eq:expected}
+ \Prob\{\text{valid output with error at most }\varepsilon\}
+ \leq \frac{\E T}{s+1}
+       +C_{F,s,K}\varepsilon^{1/(2^s+d)}.
+\end{equation}
+The assertion is trivial when $\E T=\infty$.
+\end{corollary}
+
+\begin{proof}
+Successful executions split into those with $T\leq s$ and those with
+$T\geq s+1$. Truncate the first group after $s$ steps and mark all other
+executions as failures. Theorem~\ref{thm:main} bounds its success
+probability. Markov's inequality gives
+$\Prob(T\geq s+1)\leq\E T/(s+1)$ for the second group.
+\end{proof}
+
+\begin{corollary}[Precision-uniform lower bound]\label{cor:precision}
+Suppose for every $\varepsilon>0$ an algorithm $\mathcal A_\varepsilon$
+has absolute-error success probability at least $p>0$ on the fixed input
+distribution. Then, whenever~\eqref{eq:hardness} holds,
+\[
+ \liminf_{\varepsilon\downarrow0}\E T_\varepsilon\geq p(s+1).
+\]
+In particular, a uniform expected-operation bound $q$ for all precisions
+implies $q\geq p(s+1)$.
+\end{corollary}
+
+\begin{proof}
+Rearrange~\eqref{eq:expected} and take the lower limit. The error term
+tends to zero for fixed $F,s,K$.
+\end{proof}
+
+These corollaries allow the accurate input region, the branching policy,
+the random seed distribution, and every real constant to change with
+$\varepsilon$. No common convergent program family is assumed. That
+uniformity comes from compactifying \emph{all} rational branch computations
+at the beginning of the proof.
+
+\section{The imported theorem and its consequences}\label{sec:source}
+
+\subsection{Exactly what is imported}
+
+The only recent repository theorem used in the main application is the
+claimed \texttt{MainTheoremApprox} in
+\texttt{anthropics/formal-math/vp-vnp/Statement.lean}
+\cite{anthropic}. The inspected commit is
+\begin{center}
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\end{center}
+In mathematical notation its characteristic-zero specialization asserts
+that there are an absolute $c>0$ and $n_0$ such that, for all $n\geq n_0$,
+\begin{equation}\label{eq:import}
+ \bsize_{\C}(\perm_n)>
+ n^{c(\log_2n)^{1/3}},
+ \qquad
+ \bsize_{\C}(\hc_n)>
+ n^{c(\log_2n)^{1/3}}.
+\end{equation}
+The source in fact states an all-fields result, with the permanent excluding
+characteristic two. Its size convention counts variables, scalar constants,
+addition gates, and multiplication gates. Its approximating circuit is over
+formal Laurent series and has the correct coefficient at every nonpositive
+power of the formal parameter. Those details are exactly sufficient for
+the border-size hypothesis used above.
+
+This manuscript accepts~\eqref{eq:import} as requested. It does not claim to
+have rechecked the repository's full Lean proof. The transfer theorem is
+proved here as an ordinary mathematical argument, using the explicitly
+cited classical closure and Remez results.
+
+\subsection{Preserving the superpolynomial exponent}
+
+Choose any $\gamma$ with $0<\gamma<c$, for example $\gamma=c/2$, and define
+$S_n$ as in Theorem~\ref{thm:headline}. For sufficiently large $n$,
+\begin{equation}\label{eq:budget}
+ 100(S_n+n^2+1)(n+1)^2
+ <n^{c(\log_2n)^{1/3}}.
+\end{equation}
+Indeed, the logarithm to base $n$ of the left side is at most
+$\gamma(\log_2n)^{1/3}+2+o(1)$ once
+$\gamma(\log_2n)^{1/3}>2$, whereas that of the right side is
+$c(\log_2n)^{1/3}$. Their difference tends to infinity.
+
+For $F=\perm_n$ or $\hc_n$ take $N=n^2$, $d=n$, and
+$K=[1,2]^{n^2}$. Equations~\eqref{eq:import} and~\eqref{eq:budget} verify
+the hypothesis of Theorem~\ref{thm:main} with $s=S_n$.
+
+On this cube,
+\begin{equation}\label{eq:positivebounds}
+ n!\leq\perm_n(A)\leq n!2^n,
+ \qquad
+ (n-1)!\leq\hc_n(A)\leq(n-1)!2^n.
+\end{equation}
+These inequalities follow term by term: there are respectively $n!$ and
+$(n-1)!$ positive monomials, each between $1$ and $2^n$.
+Thus a relative-error event of tolerance $\varepsilon$ is contained in an
+absolute-error event of tolerance $n!2^n\varepsilon$ for the permanent,
+and $(n-1)!2^n\varepsilon$ for the cycle polynomial. Absorb the corresponding
+fixed factor raised to $1/(2^{S_n}+n)$ into the constant. This proves
+Theorem~\ref{thm:headline}.
+
+\begin{corollary}[Expected cost on positive matrices]\label{cor:permexpected}
+For every sufficiently large $n$, any family of algorithms that achieves
+relative-error success probability at least $p>0$ for every tolerance
+$\varepsilon>0$ on uniformly random $[1,2]$ matrices obeys
+\[
+ \liminf_{\varepsilon\downarrow0}\E T_{n,\varepsilon}
+ \geq p\left(\left\lfloor
+        n^{\gamma(\log_2 n)^{1/3}}\right\rfloor+1\right).
+\]
+This holds for either $\perm_n$ or $\hc_n$ in the stated arithmetic model.
+\end{corollary}
+
+\begin{proof}
+Use the relative-to-absolute conversion in~\eqref{eq:positivebounds} in
+Corollary~\ref{cor:expected}, then let the relative tolerance tend to zero.
+\end{proof}
+
+\subsection{The positive inputs are not a singularity construction}
+
+The result holds on a cube entirely inside the positive orthant. A simple
+perturbation estimate additionally shows that the target functions have
+controlled relative conditioning there.
+
+\begin{proposition}[Relative perturbation bound]\label{prop:conditioning}
+Let $F$ be either $\perm_n$ or $\hc_n$, let every entry of $A$ be positive,
+and suppose $0\leq\tau<1$ and $\abs{E_{ij}}\leq\tau A_{ij}$ for every
+$i,j$. Then
+\[
+ (1-\tau)^n F(A)\leq F(A+E)\leq(1+\tau)^n F(A).
+\]
+Its first-order componentwise relative condition number is at most $n$.
+\end{proposition}
+
+\begin{proof}
+Each factor $A_{ij}+E_{ij}$ lies between
+$(1-\tau)A_{ij}$ and $(1+\tau)A_{ij}$. Every monomial in $F$ has $n$
+factors and a positive coefficient, so multiplication and summation give
+the inequalities. The first-order assertion follows from
+$(1\pm\tau)^n=1\pm n\tau+O(\tau^2)$.
+\end{proof}
+
+The numerical lower bound therefore does not result from placing the
+inputs at a zero of the target or a pole of its definition. The allowed
+approximating programs may introduce poles themselves; normalized
+denominator compactness is what controls them.
+
+\section{An effective accuracy threshold for rational targets}
+
+The lack of a useful estimate for $\Gap$ does not make the threshold
+noncomputable. With rational data, a finite real-algebraic decision
+procedure can in principle find one. The construction below has enormous
+size and is not offered as a practical algorithm.
+
+\begin{proposition}[Effective threshold]\label{prop:effective}
+Suppose $F$ has rational coefficients, $K$ is an axis-aligned cube with
+rational endpoints, $s,N,d$ are given integers, and
+$\bsize_{\C}(F)>G(s,N,d)$. For every rational $p\in(0,1)$, a terminating
+algorithm produces a rational $\varepsilon_0>0$ such that every randomized
+depth-$s$ program has absolute-error success probability at most $p$ for
+every $0<\varepsilon\leq\varepsilon_0$ on a uniformly distributed input
+in $K$.
+\end{proposition}
+
+\begin{proof}
+Enumerate the finitely many arithmetic circuit structures with at most
+$s$ binary operations, input coordinate labels from $\{1,\ldots,N\}$,
+and at most $2s+1$ scalar parameter slots. Each structure's recursively
+cleared numerator and denominator have coefficients that are polynomial
+functions of these scalar parameters over $\mathbb Q$. Admissibility of a
+division is expressible by requiring that its divisor numerator's
+coefficient vector is nonzero. Introduce a positive normalizing parameter
+$\lambda$ satisfying
+\[
+ \lambda^2\bigl(\norm{P}_{\mathrm{coeff}}^2+
+                   \norm{Q}_{\mathrm{coeff}}^2\bigr)=1.
+\]
+Consequently the normalized pair set has an effective first-order
+definition over the real numbers with rational coefficients. Its closure
+$\Class$ also has one: a point lies in it exactly when, for every real
+$r>0$, there exists a point of the normalized set at Euclidean distance
+less than $r$. All coefficients in this quantified formula remain rational.
+
+Quantifier elimination for real closed fields \cite{basu} decides every
+such formula. Under the hardness hypothesis, compactness and
+Lemma~\ref{lem:jet} imply
+\[
+ \delta^2:=\min_{(P,Q)\in\Class}
+             \norm{P-FQ}_{\mathrm{coeff}}^2>0.
+\]
+Test successively whether this minimum is strictly greater than $2^{-k}$,
+for $k=1,2,\ldots$, using quantifier elimination. One test eventually
+succeeds. For the resulting rational $b=2^{-k}\leq1$,
+$\norm{P-FQ}_{\mathrm{coeff}}>\sqrt b\geq b$ uniformly on $\Class$.
+
+To convert this coefficient bound to a rational lower bound in sup norm,
+use tensor Lagrange interpolation on the rational grid consisting of
+$L+1$ equally spaced points in each coordinate interval of $K$, where
+$L=2^s+d$. Write $\Lambda_u$ for its tensor Lagrange basis polynomials and
+compute the positive rational number
+\[
+ J=\sum_u\norm{\Lambda_u}_{\mathrm{coeff},1}.
+\]
+Every polynomial $R$ of total degree at most $L$ has individual degrees
+at most $L$, so interpolation yields
+\[
+ \norm{R}_{\mathrm{coeff},2}
+ \leq\norm{R}_{\mathrm{coeff},1}
+ \leq J\norm{R}_K.
+\]
+Thus $\Gap>b/J$. Choose a rational $R_0\geq1$ bounding the absolute value
+of every coordinate on $K$. Since each normalized denominator coefficient
+has absolute value at most one, a rational upper bound is
+\[
+ B_0=\binom{N+2^s}{N}R_0^{2^s}\geq\Den.
+\]
+The explicitly computed positive rational number
+\begin{equation}\label{eq:effectiveepsilon}
+ \varepsilon_0=
+ \frac{b}{J B_0}
+ \left(\frac{p}{4N3^s}\right)^{L}
+\end{equation}
+then makes the right side of~\eqref{eq:main} at most $p$.
+\end{proof}
+
+The word ``effective'' here means that a finite symbolic algorithm is
+specified and proved to terminate under the stated hardness premise.
+Its search space includes all computation structures and large polynomial
+coefficient spaces. No feasible bound on its running time, the bit length
+of its output, or the precision it returns is claimed. For the permanent,
+one can divide the computed absolute tolerance by the rational upper bound
+$n!2^n$ to obtain a relative tolerance.
+
+\section{Relation to earlier work and scope of the claim}
+
+Cucker and Grigoriev studied lower bounds for approximating piecewise
+polynomial functions by algebraic computation trees \cite{cucker}.
+Their 1999 formulation uses arithmetic without division and derives bounds
+from the number of polynomial pieces. That perspective already establishes
+that approximation and branching must be treated together. The statement
+proved here instead starts from the border hardness of one polynomial and
+permits rational branches, arbitrary constants, randomization, and varying
+successful input regions.
+
+B\"urgisser's factor and graph-decision results give a classical connection
+between algebraic decision complexity and approximative computation
+\cite{burgisser}. Consequently an exact graph-recognition lower bound
+obtained by applying those results to the imported permanent theorem would
+be a known transfer. Our theorem concerns the probability of numerically
+approximating values, with one constant valid for every bounded computation;
+it does not assert novelty for the older decision-to-computation principle.
+
+The individual tools used here are established: clearing divisions,
+truncated-series division elimination, compactness in coefficient space,
+the closure interpretation of border complexity, and Remez estimates.
+The proposed contribution is their combination into
+Theorem~\ref{thm:main}, followed by the positive-input and expected-time
+consequences. The literature checks performed for this manuscript did not
+establish historical priority for that combined statement. It should be
+treated as a fully proved candidate research result whose novelty needs
+expert confirmation, rather than as a certified resolution of a named open
+problem.
+
+Several limitations are mathematically necessary to its interpretation:
+\begin{enumerate}
+ \item The gap $\Gap$ is proved positive but is not numerically estimated.
+ Therefore no explicit constant relative-error lower bound follows.
+ \item Arithmetic steps operate on exact real numbers and permit arbitrary
+ scalar constants. The theorem is not a lower bound in the ordinary
+ finite-bit Turing model or a floating-point error analysis.
+ \item Algorithms whose operation count grows with precision are allowed
+ and are constrained only by the displayed tradeoff. The theorem does
+ not exclude approximation schemes with precision-dependent running time.
+ \item The power-law exponent $1/(2^s+d)$ is extremely small. It is a uniform
+ analytic conclusion, not a practical accuracy estimate.
+ \item The recently claimed algebraic lower bound is an explicit imported
+ premise. Its correctness is assumed here, while the transfer proof is
+ supplied in full.
+\end{enumerate}
+
+\section{Proof structure and verification targets}
+
+The proof has five independently checkable interfaces:
+\begin{enumerate}
+ \item A bounded computation path gives a rational function with numerator
+ and denominator degree at most $2^s$ and a linear-size cleared pair circuit.
+ \item An exact limiting relation $P=FQ$ among normalized cleared pairs
+ yields border size at most $G(s,N,d)$ by a degree-$d$ jet.
+ \item Border hardness therefore gives a strictly positive minimum residual
+ on the compact normalized pair space.
+ \item A Remez sublevel estimate turns that residual gap into a uniform
+ one-branch accuracy probability bound. A finite union handles comparisons.
+ \item Conditioning on the independent random seed and truncating execution
+ handle randomization and expected running time.
+\end{enumerate}
+
+The operation-count margin in $G$ is intentional. The main conclusion
+needs only a polynomial loss in $N,d,s$; optimizing the constant $100$ would
+not improve the asymptotic exponent retained from the repository theorem.
+The exponential bound $2^s$ affects the small-ball exponent, while it never
+appears in the target-degree jet's circuit-size bound. Confusing these two
+roles would invalidate the superpolynomial conclusion.
+
+Any future machine formalization must explicitly represent the compact
+closure and the coefficientwise limit, rather than treating numerical
+approximation as a definitionally equivalent border circuit. It must also
+account for undefined divisions and preserve the uniformity of the gap
+under arbitrary constants. No complete Lean formalization of this transfer
+is claimed by this manuscript.
+
+The script \path{verify_rational_jets.py} checks the four
+numerator--denominator update rules and the truncated quotient construction
+exactly. Its examples include denominators of degrees
+$2,4,8,16,32,64,128$ while retaining only degree three, and a parameter
+family whose numerator and denominator both tend to zero. The resulting
+jets are checked against independent symbolic derivatives. The recorded
+results are in \path{rational_jet_results.json}. These checks validate
+the finite algebraic mechanism; they are not a verification of compactness,
+the Remez inequality, the imported hardness theorem, or the full proof.
+
+\begin{thebibliography}{9}\raggedright
+
+\bibitem{anthropic}
+Anthropic, \emph{VP $\ne$ VNP over every field}, repository statement and
+accompanying paper, 2026. Pinned statement:
+\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}.
+In particular \texttt{MainTheoremApprox} and \texttt{Approximates}.
+Repository README:
+\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/README.md}.
+
+\bibitem{burgisser}
+P. B\"urgisser, \emph{The complexity of factors of multivariate polynomials},
+Foundations of Computational Mathematics \textbf{4} (2004), 369--396;
+corrected version, arXiv:1812.06828v1, 2018.
+\url{https://arxiv.org/html/1812.06828v1}.
+Theorem~2.4 gives the closure characterization; Theorem~1.3,
+Remark~1.4, and Corollary~1.5 address factor and graph-decision complexity.
+
+\bibitem{dutta}
+P. Dutta, G. Jindal, A. Pandey, and A. Sinhababu,
+\emph{Arithmetic circuit complexity of division and truncation},
+36th Computational Complexity Conference, LIPIcs \textbf{200} (2021),
+25:1--25:36.
+\url{https://doi.org/10.4230/LIPIcs.CCC.2021.25}.
+\url{https://drops.dagstuhl.de/storage/00lipics/lipics-vol200-ccc2021/LIPIcs.CCC.2021.25/LIPIcs.CCC.2021.25.pdf}.
+
+\bibitem{cucker}
+F. Cucker and D. Grigoriev,
+\emph{Complexity lower bounds for approximation algebraic computation trees},
+Journal of Complexity \textbf{15} (1999), no.~4, 499--512.
+\url{https://logic.pdmi.ras.ru/~grigorev/pub/approximation3.pdf}.
+\url{https://library.slmath.org/preprints/files/1998/1998-057/1998-057abs.html}.
+
+\bibitem{brudnyi}
+Yu. A. Brudnyi and M. I. Ganzburg,
+\emph{On an extremal problem for polynomials in $n$ variables},
+Mathematics of the USSR-Izvestiya \textbf{7} (1973), no.~2, 345--356.
+\url{https://doi.org/10.1070/IM1973v007n02ABEH001941}.
+\url{https://www.mathnet.ru/eng/im2251}.
+
+\bibitem{ganzburg}
+M. I. Ganzburg,
+\emph{A multivariate Remez-type inequality with $\varphi$-concave weights},
+Colloquium Mathematicum \textbf{147} (2017), 221--240.
+Theorem~1.2(a) recalls the unweighted Brudnyi--Ganzburg inequality used here.
+\url{https://www.impan.pl/shop/publication/transaction/download/product/92006}.
+
+\bibitem{basu}
+S. Basu, R. Pollack, and M.-F. Roy,
+\emph{Algorithms in Real Algebraic Geometry}, second edition,
+Algorithms and Computation in Mathematics, vol.~10, Springer, 2006.
+\url{https://doi.org/10.1007/3-540-33099-2}.
+Chapter on quantifier elimination over real closed fields.
+
+\end{thebibliography}
+\end{document}

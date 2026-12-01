@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\A}{\mathbb A}\newcommand{\Br}{\operatorname{Br}}\newcommand{\Pic}{\operatorname{Pic}}\newcommand{\Spec}{\operatorname{Spec}}\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\OO}{\mathcal O}
+\title{\textbf{Diophantine Universality on Smooth Quartics}\par\large Finite integral-point undecidability beyond local and Brauer--Manin obstructions}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an effective, degree-four transformation from Diophantine equations to affine hypersurfaces with smooth, geometrically rational, geometrically factorial and geometrically simply connected generic fibers. Every transformed hypersurface has an explicit rational point and an integral point over every $\Z_p$; its entire Brauer group is constant, and finite-\'{e}tale Brauer--Manin descent gives no integral obstruction. Nevertheless its nonnegative integral points encode the original equation bijectively, or, in a second construction, its integer points encode the original nonnegative points with nonempty finite fibers. Using the single-fold Diophantine representation theorem reported in OpenAI's September 2026 release, we obtain undecidability of existence even under a promise of finitely many integer points, and of at most one nonnegative integer point in the bijective version. A universal one-parameter quartic family realizes arbitrary recursively enumerable sections and their finite/infinite cardinalities. The geometric transformation and undecidability without the finite-point promise do not require the recent theorem. Novelty of the simultaneous restrictions is a research claim, not an independently certified priority claim; the single-fold input is used as an external theorem.
+\end{abstract}
+
+\section{Statements and scope}
+Write $\N=\{0,1,2,\ldots\}$. For an integer polynomial $F$, let $\mathcal X=\Spec\Z[\mathbf x]/(F)$, and put $X=\mathcal X_{\Q}$. We distinguish $\mathcal X(\Z)$ from $\mathcal X(\N)=\{\mathbf x\in\N^d:F(\mathbf x)=0\}$; the latter is a set of tuples, not scheme-valued points over a ring. The term integral adele means an element of
+\[
+ \mathcal X(\A_{\Z}):=X(\R)\times\prod_p\mathcal X(\Z_p).
+\]
+No smoothness of the whole integral model or of its projective closure is asserted. We use the cohomological Brauer group (torsion in $H^2_{\mathrm{et}}(X,\mathbb G_m)$).
+
+\begin{theorem}[Geometric compiler]\label{thm:compiler}
+Given $P(A,\mathbf w)\in\Z[A,w_1,\ldots,w_m]$, there is an effective construction of two fixed polynomials $F_+(A,\mathbf z)$ and $F_{\Z}(A,\mathbf z')$, each of joint total degree at most four, and effective bounds $M_+,M_{\Z}\in\N$ such that for every integer $a\ge M_+$ or $a\ge M_{\Z}$, respectively:
+\begin{enumerate}
+\item The associated affine hypersurface over $\Q$ is smooth, geometrically integral, rational over $\Q(i)$, geometrically factorial, and geometrically simply connected (for the \'etale fundamental group). Its geometric units are constants.
+\item An explicit $\Q$-point, independent of $a$, and a $\Z_p$-point for every prime $p$ exist. The Brauer group is exactly $\Br(\Q)$ under pullback. The integral adelic set is nonempty and all its elements are Brauer--Manin orthogonal; they also survive the usual finite-\'{e}tale Brauer--Manin obstruction on the generic fiber.
+\item There is a computable bijection
+\[
+ \mathcal X_{+,a}(\N)\simeq\{\mathbf w\in\N^m:P(a,\mathbf w)=0\}.
+\]
+There is a computable surjection
+\[
+ \mathcal X_{\Z,a}(\Z)\twoheadrightarrow\{\mathbf w\in\N^m:P(a,\mathbf w)=0\}
+\]
+with every fiber finite and nonempty. Its fiber cardinality over $\mathbf w$ is $\prod_{j=1}^m r_4(w_j)$, where $r_4(n)$ is the number of ordered signed four-square representations of $n$ (in particular $r_4(0)=1$).
+\end{enumerate}
+For individual specializations, instead of a fixed family valid past a threshold one can compute a suitable smoothing coefficient for every $a\in\N$, without exceptions.
+\end{theorem}
+
+The proof uses no new number theory beyond elementary algebra, Lagrange's four-square theorem, and standard algebraic geometry. The degree bound applies even when $A$ is included among the polynomial variables; smoothness is asserted fiberwise, not for an arbitrary simultaneous specialization in positive characteristic.
+
+\begin{theorem}[Promise undecidability]\label{thm:undec}
+There is a fixed ambient dimension $d$ in which no algorithm decides whether an integer polynomial of degree at most four has a zero in $\Z^d$, even on inputs promised to have the properties (1)--(2) of Theorem~\ref{thm:compiler} and finitely many integer zeros. In a possibly different fixed dimension, the corresponding problem over $\N$ is undecidable under the promise of at most one nonnegative integral zero and the same geometric and local conditions.
+\end{theorem}
+The finite/unique assertions in Theorem~\ref{thm:undec} use the single-fold theorem \cite{singlefold,scope,leanproof}. The two promises are on different families. In particular we do not claim uniqueness over $\Z$; four-square lifts have multiplicities.
+
+\begin{theorem}[Universality]\label{thm:universality}
+For every computably enumerable relation $E\subseteq\N^2$, there are fixed quartics and computable families of specializations satisfying Theorem~\ref{thm:compiler}(1)--(2), such that nonnegative integral points of the first family are in computable bijection with $E_a=\{n:(a,n)\in E\}$, while integer points of the second map onto $E_a$ with finite nonempty fibers. In particular:
+\begin{enumerate}
+\item Existence, exact nonnegative counting, and computation of a height bound for a point are not computable even on the respective finite/unique-point promise classes.
+\item For a universal c.e. relation, the index problem of finiteness of the integral-point set is $\Sigma^0_2$-complete, and infinitude is $\Pi^0_2$-complete, in both versions. These assertions concern a computable family, not the complexity of recognizing the geometric promises themselves.
+\end{enumerate}
+\end{theorem}
+
+\section{A degree-preserving compiler}
+\begin{lemma}[Quadratic graph equations]\label{lem:graph}
+There are finitely many polynomials $Q_j(A,h,\mathbf x)\in\Z[A,h,\mathbf x]$, of joint degree at most two, such that $Q_j(A,0,\mathbf 0)=0$ identically, and the common zeros at $h=1$ encode $P(A,\mathbf w)=0$. For $a\in\N$, the encoding is bijective on nonnegative tuples, with a unique extension of each input witness to the gate coordinates. There is a second version whose common zeros on $\Z$ project with the multiplicities in Theorem~\ref{thm:compiler}(3).
+\end{lemma}
+\begin{proof}
+Split $P=P^+-P^-$ into polynomials with nonnegative integer coefficients. Use a finite acyclic arithmetic circuit with additions and multiplications computing $P^+$ and $P^-$. Include a parameter wire $x_A$ constrained to equal $a$; use separate constant wires for nonnegative integer constants. The remaining input wires are the original $\mathbf w$. For every gate introduce one output coordinate. At $h=1$ the equations are the parameter constraint, constant constraints, addition and multiplication constraints, and equality of the final outputs. A topological ordering of the circuit proves existence and uniqueness of the output coordinates for given inputs. When $a,\mathbf w$ are nonnegative, all gate values are nonnegative.
+
+For a general $h$ use the following equations; the final equality is linear in its output wires.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Gate or constraint & Residual $Q_j$ \\
+\midrule
+Parameter & $x_A-Ah$ \\
+Constant $c$ & $x_c-ch$ \\
+Addition & $x_g-x_i-x_k$ \\
+Multiplication & $hx_g-x_ix_k$ \\
+Output equality & $x_+-x_-$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The parameter equation is homogenized to its linear fiber degree, rather than multiplying it by an extra $h$. This ensures joint degree two, even in $A$. All residuals vanish at $(h,\mathbf x)=(0,\mathbf0)$, irrespective of $A$.
+
+For the integer version introduce raw integer inputs $y_{j1},\ldots,y_{j4}$ and replace each original free input by the output of a circuit computing $w_j=\sum_{k=1}^4 y_{jk}^2$. All remaining gate equations are the same. Lagrange's four-square theorem gives surjectivity onto the nonnegative witnesses. Each raw input in a lift satisfies $|y_{jk}|\le\sqrt{w_j}$, and the choices are independent for different $j$. Every other gate value is uniquely determined. This proves the multiplicity formula, and also that no spurious negative witness occurs in this version.\qedhere
+\end{proof}
+
+This is a graph construction, not an existential projection of a complex variety with unspecified fibers. Only the integral solutions at $h=1$ are required to satisfy the graph constraints. The final hypersurface deliberately relaxes those constraints over nonintegral rings and fields.
+
+\section{The quartic smoothing gadget}
+For either residual system define
+\begin{align}
+ h(t)&=1-4t,\\
+ H(A,t,\mathbf x)&=2\sum_j Q_j(A,1-4t,\mathbf x)^2+2t(2t-1),\label{eq:H}\\
+ F_b(A,t,\mathbf x,\mathbf u,v)&=H(A,t,\mathbf x)+\sum_{i=1}^4 u_i^2+bv^2-v,\label{eq:F}
+\end{align}
+where $b\ge2$ is an integer to be chosen. Here $\mathbf u=(u_1,u_2,u_3,u_4)$, and the variables in $\mathbf x$ comprise all circuit wires. The polynomial in \eqref{eq:F} has joint degree at most four. A nonnegative term over the integer lattice need not be nonnegative over the reals: this observation supplies both smoothing and local solubility.
+
+\begin{lemma}[Exact arithmetic fiber]\label{lem:int}
+For every integer $a$ and $b\ge2$, a zero of $F_b(a,\cdot)$ in the integer lattice has
+\[
+ t=0,\qquad \mathbf u=\mathbf0,\qquad v=0,\qquad
+ Q_j(a,1,\mathbf x)=0\quad\text{for all }j,
+\]
+and conversely. The same equivalence holds in the nonnegative lattice.
+\end{lemma}
+\begin{proof}
+For integral $t$, $2t(2t-1)\ge0$, with equality only at $t=0$: for $t\ge1$ both factors are positive, and for $t\le-1$ both are negative. For integral $v$, $v(bv-1)\ge0$, with equality only at $v=0$, since $b\ge2$. The remaining summands in \eqref{eq:F} are nonnegative squares. Hence a zero forces each summand to vanish. Conversely the displayed equations annihilate every summand. No elimination of the $t$ or $v$ variables over a field is being used in this argument.
+\end{proof}
+
+\begin{lemma}[Uniform local points]\label{lem:local}
+For every $a\in\Z$ and $b\ge2$, there is a rational point and a nonsingular integral point over $\Z_p$ for every prime $p$. In fact the rational point is
+\[
+ t=\tfrac14,\quad\mathbf x=\mathbf0,\quad
+ \mathbf u=(\tfrac12,0,0,0),\quad v=0.
+\]
+\end{lemma}
+\begin{proof}
+At $t=1/4$ the homogenizing variable is zero and all residuals vanish. The $t$-term is $-1/4$, canceled by $u_1^2$. For odd $p$ all coordinates are in $\Z_p$ and the partial derivative $2u_1=1$ is a unit. For $p=2$ take $t=0$, $\mathbf x=\mathbf0$, $\mathbf u=\mathbf0$. Set $C=\sum_j Q_j(a,1,\mathbf0)^2\in\Z$. The remaining equation is
+\[
+ b v^2-v+2C=0.
+\]
+Modulo 2, $v=0$ is a root, and its derivative is $-1$ modulo 2. Hensel's lemma gives a unique root with $v\equiv0\pmod 2$ in $\Z_2$. Thus the chosen points even have a unit partial derivative in their respective integral models. The rational point supplies the real component of an integral adele. By the Chinese remainder theorem the equation is also soluble modulo every positive integer.\qedhere
+\end{proof}
+
+\section{Smoothness: effective and uniform}\label{sec:smooth}
+\begin{lemma}[Finitely many critical values]\label{lem:critical}
+Over an algebraically closed field of characteristic zero, any polynomial $G$ in finitely many variables has finitely many critical values (values at common zeros of all its partial derivatives).
+\end{lemma}
+\begin{proof}
+The critical locus is an algebraic set with finitely many irreducible components. On the function field $L$ of any such component, $dG=\sum G_{x_i}\,dx_i=0$ in $\Omega_{L/k}$. For a finitely generated field extension in characteristic zero the kernel of the universal derivation is the relative algebraic closure of $k$ in $L$. This follows by choosing a separating transcendence basis containing a putative transcendental element. Since $k$ is algebraically closed, $G$ is constant on each component. Empty critical loci cause no difficulty.
+\end{proof}
+
+\begin{lemma}[Choice of smoothing coefficient]\label{lem:smooth}
+For each fixed $a$, some integer $b\ge2$ makes the affine hypersurface $F_b(a,\cdot)=0$ smooth over $\Q$. Such $b$ can be found algorithmically. Moreover, for the fixed polynomial $H(A,t,\mathbf x)$ there is a single $b\ge2$ and an effectively obtainable nonzero $D(A)\in\Q[A]$ such that the hypersurface is smooth for every $a$ with $D(a)\ne0$.
+\end{lemma}
+\begin{proof}
+At a hypothetical geometric singularity all $u_i=0$ and $2bv-1=0$, so $v=1/(2b)$. The $v$-term then equals $-1/(4b)$. The remaining conditions are exactly
+\[
+ \partial_t H=\partial_{x_1}H=\cdots=\partial_{x_r}H=0,
+ \qquad 4bH-1=0.\label{eq:crit}
+\]
+For fixed $a$ the critical-value lemma excludes at most finitely many distinct $1/(4b)$, proving existence. For a candidate $b$ test whether the ideal of these polynomials in $\Q[t,\mathbf x]$ is the unit ideal by a Gr\"obner basis. By the Nullstellensatz and faithful scalar extension, this test is equivalent to absence of a geometric singularity.
+
+For uniformity regard $A$ as transcendental, and apply Lemma~\ref{lem:critical} over $\overline{\Q(A)}$. Choose $b\ge2$ whose reciprocal $1/(4b)$ is not a critical value over that field. The critical ideal is then the unit ideal over $\Q(A)$. Clearing denominators in an identity for 1 yields a nonzero $D(A)$ in the ideal generated by the same critical polynomials in $\Q[A,t,\mathbf x]$. Specializing wherever $D(a)\ne0$ proves the claim. Effectively, for $b=2,3,\ldots$ compute a lexicographic Gr\"obner basis with $t,\mathbf x$ preceding $A$; the elimination theorem detects a nonzero element of the intersection with $\Q[A]$. The search terminates by the preceding generic argument. A rational Cauchy bound on the roots of $D$ gives an explicit integer $M$ with $D(a)\ne0$ for every integer $a\ge M$. For a nonzero constant $D$ one may take $M=0$.
+\end{proof}
+
+We may therefore use a single smoothing coefficient and a single fixed quartic for the entire tail of the parameter line. For arbitrary exceptional parameter values, the separate specialization algorithm above suffices. Both algorithms require the input polynomial, not a decision about its arithmetic zeros. No assertion of a practical running time for these Gr\"obner calculations is made.
+
+\section{Geometry of the generic fiber}\label{sec:geometry}
+Fix a smooth specialization of \eqref{eq:F}. Over any field $k$ of characteristic zero containing $i$, apply the invertible linear change
+\[
+ U=u_1+iu_2,\quad V=u_1-iu_2,\qquad
+ R=u_3+iu_4,\quad S=u_3-iu_4.
+\]
+Put $\mathbf y=(t,\mathbf x,v)$ and $g(\mathbf y)=H(a,t,\mathbf x)+bv^2-v$. The polynomial $g$ is nonzero, since its coefficient of $v$ is $-1$. The equation becomes
+\begin{equation}\label{eq:suspension}
+ UV+RS+g(\mathbf y)=0.
+\end{equation}
+
+\begin{proposition}[Domain, factoriality, units and rationality]\label{prop:factorial}
+The hypersurface \eqref{eq:suspension} is geometrically integral and rational over $\Q(i)$. Its coordinate ring over $\overline{\Q}$ is factorial, its units are constants, and its geometric Picard group is zero.
+\end{proposition}
+\begin{proof}
+In the polynomial UFD $k[\mathbf y,U,R,S][V]$, the defining polynomial is primitive and linear in $V$: $U$ and $RS+g$ are relatively prime. It is irreducible over the fraction field and hence prime by Gauss's lemma and factoriality of the polynomial ring. The same argument works after algebraic closure, proving geometric integrality.
+
+The open set $U\ne0$ has coordinate ring
+\[
+ k[\mathbf y,U,U^{-1},R,S],
+\]
+by solving for $V$. This gives the claimed rationality. In the full coordinate ring $B$, $U$ is a prime element: indeed $B/(U)\cong k[\mathbf y,V,R,S]/(RS+g)$ is a domain by the same primitive-linear-polynomial argument, now in $S$; $g\ne0$ is essential here. It is nonzero, so $U$ is not a unit. The localization $B[U^{-1}]$ is a UFD, whence $B$ is a UFD by Nagata's localization criterion (or the divisor class group localization sequence for normal domains). Units of the localization have the form $c U^j$, $c\in k^*$, $j\in\Z$. If such a unit and its inverse both belong to $B$, primality and noninvertibility of $U$ force $j=0$. This proves the constant-units assertion. Smoothness gives normality; for a smooth affine factorial variety, every line bundle is trivial because its divisor class is trivial. Apply this over $\overline{\Q}$.\qedhere
+\end{proof}
+
+\begin{proposition}[Simply connectedness]\label{prop:pi1}
+The complex manifold of \eqref{eq:suspension} is simply connected. In particular its geometric \'etale fundamental group is trivial.
+\end{proposition}
+\begin{proof}
+The open set $U\ne0$ is isomorphic to $\C^*\times\C^q$ for a suitable $q$, so its fundamental group is infinite cyclic. Its inclusion into the full smooth complex variety induces a surjection on fundamental groups: any based loop can be perturbed off a closed complex algebraic hypersurface (use a smooth stratification and transversality, since every stratum has real codimension at least two). The ambient variety is connected by geometric integrality and smoothness.
+
+Fix any $\mathbf y_0$. A representative of the generator is the circle in the following algebraic disk:
+\[
+ U=z,\quad V=0,\quad R=1,\quad S=-g(\mathbf y_0),\quad
+ \mathbf y=\mathbf y_0,\quad |z|\le1.
+\]
+It lies in the full hypersurface, its boundary lies in $U\ne0$, and the boundary winds once about the $U$-coordinate. It is thus null-homotopic in the full space. Surjectivity proves the topological assertion. The Riemann existence theorem for smooth complex varieties identifies finite \'etale covers with finite topological covers. Invariance of geometric connectedness under algebraically closed scalar extension, or the characteristic-zero base-change theorem for \'etale fundamental groups, gives the result over $\overline{\Q}$.\qedhere
+\end{proof}
+
+\begin{proposition}[Constant Brauer group and finite descent]\label{prop:brauer}
+For the smooth $\Q$-variety $X$ in Theorem~\ref{thm:compiler}, the pullback $\Br(\Q)\to\Br(X)$ is an isomorphism. Every integral adele survives the Brauer--Manin and usual finite-\'{e}tale Brauer--Manin tests on $X$.
+\end{proposition}
+\begin{proof}
+Let $\overline X=X_{\overline\Q}$. Restriction from a regular integral variety to any dense open subset injects its Brauer group (both map injectively into the function-field Brauer group). The open $U\ne0$ is a product of $\mathbb G_m$ with affine space. Its geometric Brauer group vanishes: for each $n\ge1$ the Kummer sequence makes its $n$-torsion a quotient of $H^2_{\mathrm{et}}(\mathbb G_m\times\A^q,\mu_n)$, which is zero by comparison with singular cohomology over $\C$ and invariance under algebraically closed base extension. Topologically $\C^*\times\C^q$ retracts to a circle. Thus $\Br(\overline X)=0$.
+
+The constant-units assertion in Proposition~\ref{prop:factorial} gives $H^0(\overline X,\mathbb G_m)=\overline\Q^*$. The low-degree Hochschild--Serre sequence therefore gives exactness at the middle term of
+\[
+ \Br(\Q)\longrightarrow\Br_1(X)
+ \longrightarrow H^1(\Q,\Pic(\overline X)),
+\]
+where $\Br_1(X)=\ker(\Br(X)\to\Br(\overline X))$. The group on the right is zero by factoriality; the middle group equals $\Br(X)$ by geometric Brauer vanishing. The first map is injective because $X$ has a rational point. This proves the isomorphism. The global reciprocity law now makes the Brauer--Manin sum of every constant class zero on every adelic point. Lemma~\ref{lem:local} proves nonemptiness of the integral adelic set.
+
+For the usual finite-\'{e}tale Brauer--Manin obstruction, consider a torsor under a finite \'etale $\Q$-group scheme $G$. Proposition~\ref{prop:pi1} and the exact fundamental-group sequence imply that every finite \'etale cover of $X$ is pulled back from a finite \'etale $\Q$-scheme. The equivalence of cover categories respects the $G$-action (or one can restrict to the rational base point and pull back its $G$-torsor). Twist by the class of this base torsor, with the usual choice of convention, to obtain a torsor with a $\Q$-section over $X$. The section sends every adelic point of $X$ to an adelic point on that twist, orthogonal to its Brauer group by functoriality and the fact that all classes on $X$ are constant. Hence every integral adele survives this test, with integrality imposed on the base points. We do not assert an analogous statement for arbitrary infinite descent or for integral models of all covers.\qedhere
+\end{proof}
+
+\section{Computability consequences}\label{sec:computability}
+The preceding lemmas prove Theorem~\ref{thm:compiler}: combine Lemma~\ref{lem:graph} with Lemma~\ref{lem:int} for exact points, Lemmas~\ref{lem:local} and \ref{lem:smooth} for local and smoothness claims, and Propositions~\ref{prop:factorial}--\ref{prop:brauer} for the remaining geometric claims.
+
+\subsection{The external input and its precise role}
+The September 24, 2026 manuscript \cite{singlefold} states the following theorem (paraphrased), with the formal scope described in \cite{scope}:
+\begin{quote}
+For every computably enumerable $E\subseteq\N^n$, $n\ge1$, there are $m\ge1$ and $P\in\Z[A_1,\ldots,A_n,W_1,\ldots,W_m]$ such that every $a\in E$ has exactly one complete witness $w\in\N^m$ with $P(a,w)=0$, while no $a\notin E$ has a witness.
+\end{quote}
+This is the theorem used here, not a single-fold statement over $\Z$ or $\Q$. The repository's comparator statement makes witness uniqueness explicit, and the implementation has a theorem named \texttt{OAI.SingleFold.main} \cite{leanproof}. The comparison statement file itself contains a placeholder proof, as is normal for a challenge statement; we do not treat that placeholder as verification. We inspected the actual theorem entry and scope note but did not build the Lean library or independently audit its complete dependencies. All conclusions invoking the single-fold input are relative to its correctness. The geometric compiler is independent of this input.
+
+\subsection{The finite and unique promises}
+Let $K\subseteq\N$ be a fixed c.e.-complete halting set. Use single-fold to choose one polynomial $P(A,\mathbf w)$ representing $K$. Apply Theorem~\ref{thm:compiler}. For each input $a$ the per-specialization smoothing algorithm is effective, and gives a promised instance in fixed dimension (the circuit depends on $P$ alone). In the nonnegative version,
+\[
+ \#\mathcal X_{+,a}(\N)=\mathbf1_{a\in K}.
+\]
+In the integer version, if $a\notin K$ there are no integer points; if $a\in K$ the single witness $\mathbf w$ has exactly $\prod_j r_4(w_j)$ lifts, a positive finite number. Therefore an existence decider on either promise class would decide $K$. This proves Theorem~\ref{thm:undec}.
+
+Moreover the single fixed quartic with constant $b$ and all $a\ge M$ is already hard: removing a finite set from the domain of the halting problem cannot make it decidable. If an effective reduction avoiding exceptions is desired, choose a standard padded programming-system enumeration of machines (one can insert redundant instructions to obtain arbitrarily large equivalent codes). Given an input, compute a padded code $a\ge M$ with equivalent halting behavior. Equivalently the family of polynomials $F_b(M+B,\cdot)$ for $B\in\N$ has no exceptional smoothness cases. The index complexity transfers using padding, as explained next.
+
+\subsection{Realizing sections and the arithmetical hierarchy}
+Given a c.e. relation $E(a,n)$, apply single-fold in two inputs, and in the compiler regard $n$ as one more free nonnegative witness coordinate. In the nonnegative version, every integral point corresponds to exactly one $n\in E_a$ and the unique auxiliary tuple for that $n$. In the integer version, four-square lift both $n$ and the auxiliary tuple. Thus each $n\in E_a$ has a finite, nonempty, computably enumerable collection of lifts, and there are no other points. The uniform algorithm in Section~\ref{sec:smooth} handles all parameters (or gives a single fixed quartic on the tail).
+
+For a standard padded effective enumeration $W_a$ of c.e. sets, take $E(a,n)$ to be membership in $W_a$. The index set $\mathrm{FIN}=\{a:W_a\text{ is finite}\}$ is $\Sigma^0_2$-complete. For completeness, the upper bound follows by expressing that all enumerated numbers are below some bound. Hardness can be seen as follows. Given a $\Sigma^0_2$ predicate $\exists u\,\forall v\,R(e,u,v)$ with decidable $R$, at stage $s$ take the least $u\le s$ with $R(e,u,v)$ for every $v\le s$, or $s+1$ if none exists. Enumerate that integer at every stage. If a least true witness exists, the stage values are eventually constant. Otherwise they tend to infinity (each fixed candidate eventually fails). The resulting c.e. set is finite exactly when the predicate holds, and the program index is computable from $e$. Padding allows the index to exceed any fixed threshold $M$ while preserving its enumerated set.
+
+The compiler preserves finiteness in both directions: a finite union of finite fibers is finite, and an infinite number of nonempty disjoint fibers is infinite. Hence finiteness of the integral-point set in these fixed families is $\Sigma^0_2$-hard, and its complement $\Pi^0_2$-hard. The upper bound is also direct: for a polynomial with integer coefficients, finiteness of its lattice-zero set is equivalent to
+\[
+ \exists B\in\N\ \forall\mathbf z\quad
+ (\|\mathbf z\|_\infty>B\Rightarrow F(\mathbf z)\ne0),
+\]
+with a decidable matrix and quantification over the appropriate lattice. The family is computable, so this gives the matching upper bounds. This proves the finiteness/infinitude assertions of Theorem~\ref{thm:universality}.
+
+\subsection{Counting and noncomputable height bounds}
+The nonnegative counting function for a universally indexed family realizes the cardinalities of all c.e. sets, allowing $\infty$. Even on a promise of at most one point, computing the count would decide halting. In the integer finite-point family, computing the exact finite count likewise decides halting by distinguishing zero from positive.
+
+Suppose a computable bound $B(F)$ were guaranteed to bound the least height $\min\|\mathbf z\|_\infty$ of an integral point whenever a promised input $F$ had one. Enumerating the finite box of radius $B(F)$ would decide existence, a contradiction. The same argument applies to a bound depending on the bit-length of $F$, and to the unique nonnegative point. This is a noncomputability statement, not just the claim that solutions are large. There is no assertion of undecidability of \emph{rational} point existence in this class, since rational points are explicit.
+
+\subsection{Classical, independent part}
+By the classical Davis--Putnam--Robinson--Matiyasevich theorem alone, choose a Diophantine polynomial for a c.e.-complete set; uniqueness and finiteness of its witnesses need not hold. Theorem~\ref{thm:compiler} still preserves emptiness and nonemptiness. Thus undecidability under the geometric, local, and Brauer conditions alone is unconditional on the recent AI result. The extra assertion that all constructed input instances have finite integer-point sets, or at most one nonnegative point, uses single-fold. This separation is important when assessing the status of the new input.
+
+\section{Explicit illustrations and reproducibility}
+Take one fiber variable $x$, and choose residuals $Q_1=h$, $Q_2=x^2$. At $b=2$, the resulting quartic is
+\begin{equation}\label{eq:emptyexample}
+ 2x^4+36t^2-18t+2+u_1^2+u_2^2+u_3^2+u_4^2+2v^2-v=0.
+\end{equation}
+It has no integer points since at any integer zero Lemma~\ref{lem:int} would force $t=0$ and $Q_1(1,x)=1=0$. It has the rational point of Lemma~\ref{lem:local}, and for $p=2$ the constant $C=1$ yields $2v^2-v+2=0$, with a unique even $2$-adic root. The only critical value of $H=2x^4+36t^2-18t+2$ is $-1/4$, whereas $1/(4b)=1/8$. Hence this particular quartic is smooth. All the geometric and Brauer conclusions apply. This example itself is not claimed to be the first integral Hasse counterexample with trivial Brauer group.
+
+For a singleton example omit $Q_1$, leaving $Q_2=x^2$. Then $H=2x^4+4t^2-2t$ again has only critical value $-1/4$. The quartic has exactly one integer point, the all-zero tuple, and all the same geometric properties.
+
+The companion \texttt{compiler.py} implements the quadratic graph compiler, smoothing gadget, per-fiber and generic elimination tests, and Hensel digit lifting, using exact SymPy arithmetic. \texttt{verify.py} checks the two explicit examples, a parameterized toy relation, and its four-square lift. These finite checks are illustrations and regression tests for the transformation, not a verification of the arbitrary universal polynomial or of the general algebraic geometry arguments. In particular, the universal polynomial for the halting set is obtained existentially from single-fold; this package does not extract its coefficients or optimize its dimension. The fixed ambient dimension asserted here is finite but not numerically specified.
+
+\section{Relation to previous work and future directions}
+Aschenbrenner--Poonen \cite{ap} already proved undecidability of integral solvability for systems of equations whose generic-fiber projective closure is smooth and geometrically integral. That is a different and in some respects stronger projective smoothness requirement than ours. Failure of the integral Brauer--Manin obstruction is also known, including for special simply connected affine quadrics; see the literature on integral Brauer--Manin obstructions \cite{ctx,quadric}. Poonen's separate transfer for rational-point undecidability on smooth projective varieties \cite{poonen} concerns rational points, not the integral finite-point promise considered here.
+
+The contribution of this note is the explicit, witness-preserving degree-four transformation with the simultaneous promises stated in Theorems~\ref{thm:compiler}--\ref{thm:universality}. A targeted literature search found the above related results, but did not establish priority or exhaust all work on restricted integral Diophantine problems. It would be inappropriate to describe this as a verified resolution of an independently named open conjecture. The single-fold theorem is the substantive new arithmetic input, and the compiler extends it to a rigid geometric setting.
+
+We surveyed the public catalogues of Anthropic's formal mathematics repository \cite{anthropic}, OpenAI's mathematics repository, and AxiomMath's extended Riemann hypothesis repository \cite{axiom}. The Anthropic and AxiomMath proof programs were not needed in this construction: the sole recent research dependency is OpenAI family 242. This avoids importing uncertain statements about the Riemann hypothesis, complexity models, or unrelated arithmetic theorems.
+
+Natural further research questions are the following.
+\begin{enumerate}
+\item Can the finite-point promise over $\Z$ be strengthened to at most one integer point, without merely restricting to the nonnegative orthant? This would require a multiplicity-preserving integer encoding or a different argument; four-square lifts do not give it.
+\item Can degree four be reduced to three while retaining a single smooth hypersurface, the finite/unique promise, and trivial Brauer group? The sum-of-squares quadratic-gate construction uses degree four essentially as written.
+\item Can the generic fiber be made rational over $\Q$ itself rather than merely over $\Q(i)$, or can the integral model be made smooth at every prime? Neither is established here.
+\item Extract an actual single-fold universal polynomial from the upstream proof, compute gate counts and a concrete dimension, and attempt a formalization of the elementary compiler in Lean. Formalization of the geometric conclusions would also require appropriate algebraic geometry libraries.
+\item Seek additional hypotheses at the archimedean place, such as prescribed noncompact connected components or strong approximation conditions. The present gadget does not ensure them; its positivity mechanism is deliberately arithmetic.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Manuscript and sources}.
+\bibitem{scope} OpenAI, \emph{Single-fold Diophantine representations and undecidability under an at-most-one-solution promise}, \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{Lean scope note}, blob \texttt{bd25e975fa489a857799fe63e10890a3de33e9a7}.
+\bibitem{leanproof} OpenAI, \href{https://github.com/openai/math/blob/main/lean/OAI/NumberTheory/SingleFold/Main.lean}{\texttt{SingleFold/Main.lean}}, blob \texttt{706b01d4275ccd203bcccae6623dc18d32f6370b}; \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{comparator statement}, blob \texttt{1ca4b4e2c4aabdc4a3a8d45d661502273f4bf919}.
+\bibitem{ap} M. Aschenbrenner and B. Poonen, \emph{Automorphisms mapping a point into a subvariety}, J. Algebraic Geom. 20 (2011), 785--794. \href{https://doi.org/10.1090/S1056-3911-2011-00543-2}{DOI}.
+\bibitem{poonen} B. Poonen, \emph{Existence of rational points on smooth projective varieties}, J. Eur. Math. Soc. 11 (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{DOI}.
+\bibitem{ctx} J.-L. Colliot-Th\'el\`ene and F. Xu, \emph{Brauer--Manin obstruction for integral points of homogeneous spaces and representation by integral quadratic forms}, Compos. Math. 145 (2009), 309--363.
+\bibitem{quadric} V. Mitankin, M. Nakahara and S. Streeter, \emph{Semi-integral Brauer--Manin obstruction and quadric orbifold pairs}, Trans. Amer. Math. Soc. 377 (2024), 4435--4480. \href{https://doi.org/10.1090/tran/9170}{DOI}.
+\bibitem{brauer} J.-L. Colliot-Th\'el\`ene and A. N. Skorobogatov, \emph{The Brauer--Grothendieck Group}, Springer, 2021 (for the standard Brauer and Hochschild--Serre facts).
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{formal-math}, repository README consulted 30 November 2026.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{erh-totally-real}, repository README consulted 30 November 2026.
+\end{thebibliography}
+\end{document}

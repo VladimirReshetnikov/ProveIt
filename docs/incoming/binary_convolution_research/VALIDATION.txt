@@ -1,0 +1,55 @@
+VALIDATION RECORD
+Binary convolution under arbitrary nuisance
+Prepared 30 November 2026
+
+MATHEMATICAL STATUS
+The real-ultraflat existence theorem in openai/math, family 076, is an
+explicitly accepted input, as requested. The manuscript supplies complete
+human-readable proofs of its deductions from that input. The imported proof
+was not rebuilt or kernel checked. No end-to-end Lean verification is claimed.
+Independent internal mathematical review found no substantive gap, including
+the sharp determinant-infimum and finite-boundary propositions. This review
+is not external peer review and does not certify historical novelty.
+
+EXACT CERTIFICATE
+Command: python3 verify_certificate.py
+Result: PASS on all three reported groups.
+1. Polynomial positivity on the whole interval [-1,1], proved using 112 exact
+   rational Bernstein coefficients on 16 subintervals.
+2. Exact autocorrelations, merit factor, and nuisance-variance bound.
+3. Exact period-13 Gram matrix, inverse matrix, and Bareiss determinant.
+The program uses only the Python standard library and rational/integer
+arithmetic. Its complete rational output is certificate.json.
+
+NUMERICAL CONSISTENCY CHECKS
+Command: python3 experiments.py
+Result: 2,063 assertions passed, deterministic seed 20261130.
+Checks include finite full-convolution Gram matrices, nonconsecutive supports,
+cyclic matrices with multiple phases, Schur complements, spectral bounds,
+merit-factor identities, determinant estimates, and boundary-error estimates.
+Recorded results: numerical_results.json.
+Comparison absolute tolerance: 1e-11.
+These floating-point checks illustrate finite cases; they do not establish
+the infinite-dimensional or asymptotic claims, whose proofs are analytic.
+
+BUILD AND VISUAL QA
+Engine: pdfTeX 3.141592653-2.6-1.40.26, pdfLaTeX format.
+Final source compiled successfully in three passes.
+Final pass: no LaTeX warnings, unresolved references, overfull boxes, or
+underfull boxes reported.
+PDF: 14 pages; all pages rendered with Poppler and visually inspected.
+Text extraction: 31,896 characters; zero Unicode replacement characters.
+Scientific figure: included as vector PDF and PNG, with exact spectral bounds
+clearly distinguished from the floating-point curves.
+
+RUNTIME VERSIONS
+Python 3.12.14
+NumPy 2.3.5
+SciPy 1.17.0
+Matplotlib 3.10.8
+
+REPRODUCIBILITY AND INTEGRITY
+README.md gives the exact-certificate, numerical-experiment, and LaTeX build
+commands. The supplied figure permits compilation without rerunning numerical
+experiments. SHA256SUMS records the delivered files other than itself. The ZIP
+contains only the intended deliverables, excluding temporary build products.

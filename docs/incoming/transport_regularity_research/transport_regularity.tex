@@ -1,0 +1,878 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,graphicx,xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=teal!65!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\definecolor{ink}{HTML}{17374A}
+\definecolor{accent}{HTML}{177D86}
+\hypersetup{pdftitle={A sharp temporal regularity threshold for near-optimal transport},pdfauthor={ChatGPT-assisted research prepared for Vladimir Reshetnikov},pdfsubject={Cubic variation, centered binary targets, and an exact accuracy threshold}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Temporal regularity of optimal transport}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\gap}{\mathcal E}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\symdiff}{\mathbin{\triangle}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator{\sgn}{sgn}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{11mm}
+{\color{accent}\large MATHEMATICAL RESEARCH NOTE\par}
+\vspace{9mm}
+{\color{ink}\LARGE\bfseries A sharp temporal regularity threshold\par for near-optimal transport\par}
+\vspace{6mm}
+{\large Cubic variation, centered two-point laws,\par and an exact accuracy budget\par}
+\vspace{9mm}
+{\normalsize Prepared for Vladimir Reshetnikov\par ChatGPT-assisted research\par December 1, 2026\par}
+\vspace{9mm}
+\noindent\textcolor{accent}{\rule{\textwidth}{0.8pt}}
+\vspace{3mm}
+\begin{abstract}
+We construct a continuously differentiable curve of random vectors in mean square whose laws have mean zero, are supported in a fixed cube, and have at most two atoms. The laws follow a Lipschitz curve in quadratic Wasserstein distance, but their optimal maps from the uniform cube have infinite $p$-variation for every $p<3$ and finite $3$-variation. No increasing change of time makes these maps H\"older continuous with exponent greater than $1/3$. The same curve gives sharp open fractional Sobolev thresholds at $1/3$.
+
+The obstruction persists under a sharp accuracy requirement. We construct a continuously differentiable nonnegative tolerance $\eta(t)$ such that every sampler with excess squared transport cost at most $\kappa\eta(t)$ has infinite $p$-variation for every $p<3$ when $\kappa<1/24$. At $\kappa=1/24$, a continuously differentiable sampler exists. An exact two-cell optimization gives the full tradeoff, not just its critical constant. The uniform upper variation bound uses the accepted one-third stability theorem from \texttt{openai/math}, family 374. The counterexample, its exact cubic variation, and the sharp accuracy frontier also have direct elementary proofs. Exact rational polygon computations accompany the manuscript.
+\end{abstract}
+\vfill
+\noindent\small\textbf{Status and scope.} Complete human-readable proofs are provided. The repository theorem is accepted as requested. This manuscript proposes a new dynamic extension and exact accuracy tradeoff; the literature review does not certify historical priority or a field-wide breakthrough. The new results have not been formalized in Lean. The computer checks verify finite geometric identities, not the infinite-curve theorems.
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\section{The result and its meaning}\label{sec:main}
+
+A probability distribution can move smoothly even when its preferred representation by an optimal transport map moves very irregularly. Here the distinction is explicit. One representation of the distributions is continuously differentiable in mean square. The unique representation that minimizes the instantaneous squared transport cost has an intrinsic variation threshold of three. Allowing a precisely quantified amount of suboptimality restores differentiability.
+
+The example uses a fixed source, a fixed bounded target region, a constant barycenter, and only two target atoms. Its complexity comes from a small population whose source assignment changes repeatedly. The theorem does not require unbounded spatial positions, an increasing number of atoms, or irregular motion of the original random vectors.
+
+\subsection{Definitions and normalization}
+
+Fix $d\ge2$, put $K=[-1,1]^d$, and let
+\[
+ \rho=2^{-d}\ind_K\dd x,
+ \qquad \HH=L^2(\rho;\R^d).
+\]
+For $Z\in\HH$, $Z_\#\rho$ denotes its law. For a target probability measure $\mu$, let $T_\mu\in\HH$ be the unique quadratic optimal map from $\rho$ to $\mu$. Its existence is classical; all optimal maps used in the construction will also be proved optimal directly.
+
+Our transport cost is the \emph{full} squared Euclidean cost:
+\begin{equation}\label{eq:cost}
+ \cost(Z)=\int_K |x-Z(x)|^2\dd\rho(x),
+ \qquad
+ \gap_\mu(Z)=\cost(Z)-W_2(\rho,\mu)^2
+ \quad (Z_\#\rho=\mu).
+\end{equation}
+Thus $\gap_\mu(Z)\ge0$. If one instead uses $\tfrac12|x-y|^2$, every excess-cost constant below is halved.
+
+For a path $f:[0,1]\to(M,d_M)$ and $p>0$, define its unrooted $p$-variation by
+\begin{equation}\label{eq:variation}
+ V_p(f)=\sup_{0=t_0<\cdots<t_n=1}
+       \sum_{i=1}^n d_M(f(t_i),f(t_{i-1}))^p.
+\end{equation}
+For $0<s<1$ and $1\le r<\infty$, fractional Sobolev regularity means finiteness of
+\begin{equation}\label{eq:sobolev}
+ [f]_{W^{s,r}}^r=
+ \int_0^1\!\int_0^1
+ \frac{\norm{f(t)-f(u)}_\HH^r}{|t-u|^{1+sr}}\dd t\dd u,
+\end{equation}
+in addition to $L^r$ integrability.
+
+\begin{theorem}[Smooth input, cubic roughness, and a sharp accuracy threshold]\label{thm:main}
+For every $d\ge2$ there are $X\in C^1([0,1];\HH)$ and a nonnegative $\eta\in C^1([0,1])$ with the following properties. Write $\mu_t=(X_t)_\#\rho$ and $T_t=T_{\mu_t}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $X_0=X_1=0$, every $\mu_t$ has barycenter zero and at most two atoms in $K$, and
+\[
+ \sup_t\norm{\dot X_t}_\HH\le\frac34,
+ \qquad
+ \int_0^1\norm{\dot X_t}_\HH^2\dd t<\frac16.
+\]
+Consequently $t\mapsto\mu_t$ is $3/4$-Lipschitz in $W_2$ and has finite quadratic metric action.
+\item $T$ is $1/3$-H\"older continuous, $V_3(T)<\infty$, and
+\[
+ V_p(T)=\infty\qquad\text{for every }0<p<3.
+\]
+No increasing homeomorphism of $[0,1]$ makes $T$ H\"older continuous with exponent greater than $1/3$.
+\item For every $1\le r<\infty$,
+\[
+ T\in W^{s,r}([0,1];\HH)\quad(0<s<1/3),
+ \qquad
+ T\notin W^{s,r}([0,1];\HH)\quad(1/3<s<1).
+\]
+No assertion is made here at $s=1/3$.
+\item Fix $0\le\kappa<1/24$. If $Z_t\in\HH$ is any family with
+\[
+ (Z_t)_\#\rho=\mu_t,
+ \qquad
+ \gap_{\mu_t}(Z_t)\le\kappa\eta(t)\quad\text{for all }t,
+\]
+then $V_p(Z)=\infty$ for every $0<p<3$. If $Z$ is strongly measurable, it also lies in none of the spaces $W^{s,r}$ with $1/3<s<1$ and $1\le r<\infty$. At the critical value $\kappa=1/24$, the constructed $C^1$ family $X$ itself satisfies the accuracy bound for every $t$.
+\end{enumerate}
+The same construction can be started at an arbitrarily late level, making $\sup_t\eta(t)$ arbitrarily small while retaining all the roughness conclusions.
+\end{theorem}
+
+The quantifier in part (iv) is important: every sufficiently accurate sampler must be rough, even if it uses a different assignment of source points at every time. Such samplers can be rougher than the canonical one; finite cubic variation is asserted for $T$, not for every admissible $Z$.
+
+The number $1/24$ is the exact threshold for the explicitly normalized family constructed here. It is not asserted as a universal accuracy threshold for all transport problems.
+
+\subsection{The repository input and the contribution}
+
+We use the following accepted theorem from OpenAI family 374 \cite{openai374}.
+
+\begin{theorem}[Accepted uniform stability input]\label{thm:input}
+If $\rho$ is uniform on a compact convex body with nonempty interior in $\R^d$, $d\ge2$, and all targets are supported in a fixed compact set $Y$, then there is a constant $C=C(\rho,Y)<\infty$ such that
+\begin{equation}\label{eq:input}
+ \norm{T_\mu-T_\nu}_{L^2(\rho)}\le C W_2(\mu,\nu)^{1/3}
+ \qquad(\mu,\nu\in\PP(Y)).
+\end{equation}
+The estimate includes atomic targets and has a constant independent of their masses.
+\end{theorem}
+
+On every partition, raising \eqref{eq:input} to the power $3q$ gives the general transfer law
+\begin{equation}\label{eq:transfer}
+ V_{3q}(T_{\mu_\bullet})\le C^{3q}V_q(\mu_\bullet),\qquad q\ge1.
+\end{equation}
+The uniform exponent is an existing result. The work here is the explicit single-curve sharpness, the $C^1$ realization with two centered atoms, the sharp fractional regularity obstruction, and the exact frontier governing near-optimal assignments. In \Cref{sec:allq} we also show that the factor three in \eqref{eq:transfer} is attained for every variation index $q\ge1$.
+
+\section{An exact centered two-atom model}\label{sec:block}
+
+Only the first two source coordinates are used. Integrating out the remaining coordinates reduces every computation to the probability-uniform square.
+
+Fix $0<a\le1/4$ and $0\le b\le a$. Set
+\begin{equation}\label{eq:binary}
+ q_a=1-2a,\qquad w_b=e_1+b e_2,\qquad
+ \mu_a^b=(1-a)\delta_{-a w_b}+a\delta_{(1-a)w_b}.
+\end{equation}
+These measures have mean zero and two atoms in $K$. Define
+\begin{equation}\label{eq:cells}
+ H_b=\{x\in K:x_1+b x_2>q_a\},\qquad
+ T_a^b=(\ind_{H_b}-a)w_b.
+\end{equation}
+The dependence of $H_b$ on $a$ is suppressed within this section.
+
+\begin{lemma}[Cells, moments, and optimality]\label{lem:cells}
+The set $H_b$ has $\rho$-mass $a$, and $T_a^b$ is the unique optimal map from $\rho$ to $\mu_a^b$. Its cell moments are
+\begin{equation}\label{eq:moments}
+ \int_{H_b}x_1\dd\rho=a(1-a)-\frac{b^2}{12},
+ \qquad
+ \int_{H_b}x_2\dd\rho=\frac b6.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On the slice $x_2=y\in[-1,1]$, the boundary is $x_1=q_a-by$. It stays strictly between $-1$ and $1$. The conditional probability of the rare cell is
+\[
+ \frac{1-q_a+by}{2}=a+\frac{by}{2}.
+\]
+Averaging in $y$ gives mass $a$. Direct integration gives
+\[
+ \int_{H_b}x_1\dd\rho
+ =\frac18\int_{-1}^1[1-(q_a-by)^2]\dd y
+ =a(1-a)-\frac{b^2}{12},
+\]
+and
+\[
+ \int_{H_b}x_2\dd\rho
+ =\frac14\int_{-1}^1y(2a+by)\dd y=\frac b6.
+\]
+
+For optimality, the convex function
+\[
+ u_{a,b}(x)=-a(x_1+b x_2)
+          +\max\{0,x_1+b x_2-q_a\}
+\]
+has gradient $T_a^b$ away from one null hyperplane. One can also prove the required minimizing property directly. Any coupling with the two-point target is described by a measurable conditional probability $\theta(x)\in[0,1]$ of selecting the rare atom, with $\int\theta\dd\rho=a$. The target second moment is fixed, so minimizing cost is equivalent to maximizing
+\[
+ \int_K(x_1+b x_2)\theta(x)\dd\rho(x).
+\]
+Subtracting $q_a\int\theta\dd\rho$, the choice $\theta=\ind_{H_b}$ maximizes the integrand pointwise. Equality forces this choice outside the boundary hyperplane. Hence the optimal coupling, and in particular the optimal map, is unique.
+\end{proof}
+
+\begin{proposition}[Exact distances]\label{prop:distances}
+For $0\le b,c\le a$,
+\begin{align}
+ \rho(H_b\symdiff H_c)&=\frac{|b-c|}{4},\label{eq:symdiff}\\
+ W_2(\mu_a^b,\mu_a^c)^2&=a(1-a)(b-c)^2,\label{eq:w2}\\
+ \norm{T_a^b-T_a^c}_\HH^2
+ &=(1+bc)\frac{|b-c|}{4}+a(1-a)(b-c)^2.\label{eq:mapdistance}
+\end{align}
+In particular,
+\begin{equation}\label{eq:marked}
+ D_a^2:=\norm{T_a^a-T_a^0}_\HH^2
+ =\frac a4+a^3(1-a),\qquad
+ W_2(\mu_a^a,\mu_a^0)=a^{3/2}\sqrt{1-a}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The slice thresholds differ by $|b-c||y|$. Dividing area by four and integrating $\int_{-1}^1|y|\dd y=1$ proves \eqref{eq:symdiff}.
+
+Match the two target atoms by their labels. The resulting cost is $a(1-a)(b-c)^2$. Every other two-by-two coupling moves a mass $r\ge0$ along each of the two off-diagonal entries. Its additional cost is
+\[
+ 2r\langle w_b,w_c\rangle=2r(1+bc)\ge0.
+\]
+Thus the label coupling is optimal.
+
+Put $g_b=\ind_{H_b}-a$. Then $\int g_b^2\dd\rho=a(1-a)$ and
+\[
+ \int g_b g_c\dd\rho
+ =a(1-a)-\frac12\rho(H_b\symdiff H_c).
+\]
+Expanding $\norm{w_b g_b-w_c g_c}^2$ gives \eqref{eq:mapdistance}. The factor $1+bc$ is needed for general $b,c$.
+\end{proof}
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=\textwidth]{figures/source_caps.pdf}
+\caption{The rare source cell is a thin cap. Tilting its boundary preserves its mass but changes which source points receive the rare target value. The midpoint assignment will provide the regular near-optimal sampler. The plot uses a larger illustrative mass for visibility; the formulas are exact at every admissible scale.}
+\label{fig:caps}
+\end{figure}
+
+\subsection{Every competing sampler is a cell assignment}
+
+If a deterministic sampler has law $\mu_a^b$, then for some measurable $A\subset K$ of mass $a$ it has the form
+\begin{equation}\label{eq:assignment}
+ S_A^b=(\ind_A-a)w_b.
+\end{equation}
+Write $E_b(A)=\gap_{\mu_a^b}(S_A^b)$. Expanding the squared cost, the fixed target moments cancel, leaving
+\begin{align}
+ E_b(A)
+ &=2\int_K(x_1+b x_2)(\ind_{H_b}-\ind_A)\dd\rho\notag\\
+ &=2\int_{A\symdiff H_b}|x_1+b x_2-q_a|\dd\rho.\label{eq:excess}
+\end{align}
+The second identity uses the equal masses and the sign of the score relative to its threshold. From \eqref{eq:moments},
+\begin{equation}\label{eq:fixedcell}
+ \boxed{\quad E_b(H_c)=\frac{(b-c)^2}{6}.\quad}
+\end{equation}
+For any $A,B$ of mass $a$, the same expansion as before gives
+\begin{equation}\label{eq:assignmentdistance}
+ \norm{S_A^b-S_B^c}_\HH^2
+ =(1+bc)\rho(A\symdiff B)+a(1-a)(b-c)^2.
+\end{equation}
+At $b=0,c=a$, the first term is exactly the disagreement mass.
+
+\section{The sharp accuracy--assignment frontier}\label{sec:frontier}
+
+The next theorem determines how much one must sacrifice instantaneous optimality in order to prevent source reassignment between the two ends of a tilt. It is stronger than an estimate of the distance of each approximate map from its optimizer.
+
+\begin{theorem}[Exact frontier]\label{thm:frontier}
+For $0\le m\le a/4$, define
+\begin{equation}\label{eq:frontier}
+ F_a(m)=\frac{a^2}{24}-\frac{am}{2}
+                +\frac23\sqrt a\,m^{3/2}.
+\end{equation}
+Then
+\begin{equation}\label{eq:frontieropt}
+ \min_{\substack{\rho(A)=\rho(B)=a\\\rho(A\symdiff B)\le m}}
+       \max\{E_0(A),E_a(B)\}=F_a(m).
+\end{equation}
+The minimum is attained. For $m\ge a/4$, the corresponding minimum is zero.
+\end{theorem}
+
+\begin{proof}
+Write $r=x_1-q_a$ and $y=x_2$. On the conflict set
+\[
+ D=H_0\symdiff H_a,
+\]
+the two optimal indicators are opposite. If $y>0$, this is the strip $-ay<r<0$; if $y<0$, it is $0<r<-ay$.
+
+At a point of $D$, forcing both assignments to agree incurs total excess at least
+\[
+ w(r,y)=2\min\{|r|,|r+ay|\}.
+\]
+Indeed, one of the two assignments must then be wrong, and \eqref{eq:excess} gives its penalty. With $C=A\symdiff B$, this yields
+\begin{equation}\label{eq:pointwise}
+ E_0(A)+E_a(B)\ge\int_{D\setminus C}w\dd\rho.
+\end{equation}
+For $0\le t\le a$, slicing the two triangular conflict regions gives
+\begin{equation}\label{eq:tail}
+ G(t):=\rho(\{x\in D:w(x)>t\})
+      =\frac a4(1-t/a)^2.
+\end{equation}
+For example, at $y>0$ the retained strip has width $(ay-t)_+$; integrating both signs of $y$ with density $1/4$ gives the formula.
+
+Choose $t$ so that $m=G(t)$. Since $\rho(C)\le m$,
+\begin{align*}
+ \int_{D\setminus C}w\dd\rho
+ &\ge \int_D\min\{w,t\}\dd\rho-tm\\
+ &=\int_0^tG(s)\dd s-tG(t)
+ =\frac{t^2}{4}-\frac{t^3}{6a}.
+\end{align*}
+The first inequality only uses that deleting a set of mass at most $m$ removes at most $tm$ from the truncated integrand. Put $t=a\tau$, where $0\le\tau\le1$. Then
+\begin{equation}\label{eq:parametric}
+ m=\frac a4(1-\tau)^2,
+ \qquad
+ \frac12\left(\frac{t^2}{4}-\frac{t^3}{6a}\right)
+ =\frac{a^2}{24}\tau^2(3-2\tau)=F_a(m).
+\end{equation}
+Combining this with \eqref{eq:pointwise} and $\max(E_0,E_a)\ge(E_0+E_a)/2$ proves the lower bound.
+
+For equality, define the odd clipped function
+\[
+ h_\tau(y)=\frac{\sgn y}{2}\min\{a\tau,a|y|\}
+\]
+and choose
+\begin{equation}\label{eq:attainers}
+ A_\tau=\{r>-h_\tau(y)\},\qquad
+ B_\tau=\{r>-ay+h_\tau(y)\}.
+\end{equation}
+All boundary heights remain inside the square. Oddness makes both masses equal to $a$. The assignments agree when $|y|\le\tau$; elsewhere their boundary gap is $a(|y|-\tau)$. Thus
+\[
+ \rho(A_\tau\symdiff B_\tau)=\frac a4(1-\tau)^2.
+\]
+The vertical band changed in $A_\tau$ has width $|h_\tau(y)|$. Its excess cost, after normalization by $1/4$, is $h_\tau(y)^2/4$. Therefore
+\begin{align*}
+ E_0(A_\tau)
+ &=\frac14\int_{-1}^1h_\tau(y)^2\dd y\\
+ &=a^2\left(\frac{\tau^2}{8}-\frac{\tau^3}{12}\right)
+ =F_a(m).
+\end{align*}
+Reflection gives $E_a(B_\tau)=F_a(m)$. Finally, $A=H_0,B=H_a$ attain zero excess and disagreement $a/4$.
+\end{proof}
+
+\begin{corollary}[Exact budget and distance]\label{cor:budget}
+For $0\le\kappa\le1/24$, let $\tau_\kappa\in[0,1]$ be the unique solution of
+\begin{equation}\label{eq:tau}
+ \tau_\kappa^2(3-2\tau_\kappa)=24\kappa.
+\end{equation}
+If $E_0(A),E_a(B)\le\kappa a^2$, then
+\begin{align}
+ \rho(A\symdiff B)&\ge\frac a4(1-\tau_\kappa)^2,\label{eq:robustmass}\\
+ \norm{S_A^0-S_B^a}_\HH^2
+ &\ge\frac a4(1-\tau_\kappa)^2+a^3(1-a).\label{eq:robustnorm}
+\end{align}
+Both bounds are sharp. In particular, the budget $a^2/48$ forces disagreement at least $a/16$ and map distance at least $\sqrt a/4$.
+\end{corollary}
+
+\begin{proof}
+The function $\tau^2(3-2\tau)$ increases from zero to one on $[0,1]$. The frontier is decreasing in $m$ on $[0,a/4]$, so \Cref{thm:frontier} gives \eqref{eq:robustmass}; larger disagreement already satisfies that bound. Equation \eqref{eq:assignmentdistance} gives the norm bound, and \eqref{eq:attainers} gives equality. For $\kappa=1/48$, one has $\tau_\kappa=1/2$.
+\end{proof}
+
+The critical value can also be seen through a short midpoint identity:
+\begin{equation}\label{eq:midpointidentity}
+ E_0(A)+E_a(A)=2E_{a/2}(A)+\frac{a^2}{12}.
+\end{equation}
+Consequently
+\begin{equation}\label{eq:minimax}
+ \min_{\rho(A)=a}\sup_{0\le b\le a}E_b(A)=\frac{a^2}{24},
+\end{equation}
+attained by the fixed midpoint cell $A=H_{a/2}$, since
+\[
+ E_b(H_{a/2})=\frac{(b-a/2)^2}{6}\le\frac{a^2}{24}.
+\]
+The lower bound follows from the two endpoints of the supremum; no time-dependent argument is used here.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.88\textwidth]{figures/budget_frontier.pdf}
+\caption{The sharp tradeoff between the normalized excess budget and the smallest possible disagreement of the source assignments. Below $\kappa=1/24$, a positive fraction of the rare mass must change assignment. At the endpoint, the fixed midpoint cell works throughout the entire tilt.}
+\label{fig:budget}
+\end{figure}
+
+\begin{remark}[General tilt interval]
+The same proof applies to $0\le b<c\le a$. With $\delta=c-b$, replace $a$ by $\delta$ in \eqref{eq:frontier} and use $0\le m\le\delta/4$. The target masses remain $a$ and $1-a$. The squared map distance is then $(1+bc)m+a(1-a)\delta^2$, and the common-assignment minimax budget is $\delta^2/24$.
+
+A useful weaker bound, valid for arbitrary mass-$a$ sets $A,B$, is
+\begin{equation}\label{eq:linearfrontier}
+ E_b(A)+E_c(B)\ge\frac{\delta^2}{12}
+                   -\delta\rho(A\symdiff B).
+\end{equation}
+Indeed, use the sheared coordinate $r=x_1+b x_2-q_a$ in the pointwise argument. The conflict weight is bounded above by $\delta$, and its integral is
+$\int_0^\delta (\delta/4)(1-t/\delta)^2\dd t=\delta^2/12$.
+Deleting the disagreement set can therefore reduce this integral by at most $\delta\rho(A\symdiff B)$.
+\end{remark}
+
+\section{A continuously differentiable realization}\label{sec:construction}
+
+We now concatenate infinitely many scales. The two atoms meet at the origin between levels, which permits their masses to change while preserving continuity and finite action. We never interpolate different weights at separated fixed sites.
+
+\subsection{Explicit scales and the clock}
+
+For $j\ge1$, set
+\begin{align}
+ a_j&=2^{-2j^2-4},&
+ N_j&=2^{3j^2-2j},\label{eq:scales}\\
+ h_j&=2^j\sqrt{a_j}=2^{-j^2+j-2},&
+ \ell_j&=2^j a_j^{3/2}=2^{-3j^2+j-6}.\label{eq:times}
+\end{align}
+Every $N_j$ is an integer. Use the cubic clock
+\begin{equation}\label{eq:clock}
+ \sigma(u)=3u^2-2u^3,\quad 0\le u\le1;
+ \qquad
+ \sigma'(0)=\sigma'(1)=0,\quad
+ 0\le\sigma'\le\frac32,
+ \quad \int_0^1\sigma'(u)^2\dd u=\frac65.
+\end{equation}
+
+Level $j$ consists, in order, of:
+\begin{enumerate}
+\item a radial entrance of duration $h_j$, with $r=\sigma(u)$ increasing from zero to one;
+\item $N_j$ full tilt cycles $b:0\to a_j\to0$, with each half-cycle of duration $\ell_j$ and the clock $b=a_j\sigma(u)$ or $b=a_j[1-\sigma(u)]$;
+\item a radial exit of duration $h_j$, with $r=1-\sigma(u)$.
+\end{enumerate}
+Here $u$ is local time divided by the duration of the current piece. The level duration is
+\begin{equation}\label{eq:duration}
+ \Delta_j=2h_j+2N_j\ell_j
+ =2^{-j^2+j-1}+2^{-j-5}.
+\end{equation}
+Let $t_0=0$, $t_j=\sum_{k\le j}\Delta_k$, and $L=\sum_{j\ge1}\Delta_j$. Since $h_1=1/4$ and $h_{j+1}/h_j=2^{-2j}\le1/4$,
+\begin{equation}\label{eq:L}
+ L\le\frac23+\frac1{32}=\frac{67}{96}<1.
+\end{equation}
+
+For each level, fix the midpoint cell
+\[
+ A_j=\{x\in K:x_1+(a_j/2)x_2>1-2a_j\}.
+\]
+Define the sampler using this \emph{same cell throughout that level}:
+\begin{equation}\label{eq:X}
+ X_t(x)=
+ \begin{cases}
+  r(t)(\ind_{A_j}(x)-a_j)e_1,&\text{on a radial piece},\\
+  (\ind_{A_j}(x)-a_j)(e_1+b(t)e_2),&\text{on a tilt piece},\\
+  0,&L\le t\le1.
+ \end{cases}
+\end{equation}
+At level endpoints these formulas give the zero map. Thus they are compatible even though the label cell changes at the next level.
+
+The law on each tilt is $\mu_{a_j}^{b(t)}$. On a radial piece it is
+\begin{equation}\label{eq:radiallaw}
+ (1-a_j)\delta_{-a_j r(t)e_1}
+   +a_j\delta_{(1-a_j)r(t)e_1}.
+\end{equation}
+Every law has mean zero and at most two atoms in $K$.
+
+\subsection{Differentiability, speed, and action}
+
+Put $s_j=\sqrt{a_j(1-a_j)}$. Since $\rho(A_j)=a_j$,
+\[
+ \norm{\ind_{A_j}-a_j}_{L^2(\rho)}=s_j.
+\]
+On a radial piece, \eqref{eq:clock} and \eqref{eq:times} give
+\[
+ \norm{\dot X_t}_\HH\le\frac{3s_j}{2h_j}
+ \le\frac32\,2^{-j}.
+\]
+On a tilt piece the bound is the same:
+\[
+ \norm{\dot X_t}_\HH\le\frac{3a_j s_j}{2\ell_j}
+ \le\frac32\,2^{-j}.
+\]
+The derivative vanishes at every finite join. Both the levelwise map norm and the derivative bound tend to zero as $j\to\infty$.
+
+For completeness, differentiability at the accumulation time follows without interchanging an infinite sum and a derivative. If $t$ is in level $j$, then $X_{t_j}=0$ and
+\[
+ \norm{X_t}_\HH
+ \le\frac32\,2^{-j}(t_j-t)
+ \le\frac32\,2^{-j}(L-t).
+\]
+Thus $(X_t-X_L)/(t-L)\to0$ in $\HH$. The derivatives also converge to zero, proving $X\in C^1([0,1];\HH)$, with $\dot X_L=0$. Globally $\norm{\dot X_t}\le3/4$.
+
+The common-source coupling gives
+\begin{equation}\label{eq:lipschitzlaw}
+ W_2(\mu_t,\mu_u)\le\norm{X_t-X_u}_\HH\le\frac34|t-u|.
+\end{equation}
+On a tilt or a radial piece, label matching is optimal between nearby times, so the metric speed equals $\norm{\dot X_t}_\HH$ almost everywhere. Using \eqref{eq:clock}, its squared action is
+\begin{equation}\label{eq:energy}
+ \int_0^1\norm{\dot X_t}_\HH^2\dd t
+ =\frac{12}{5}\sum_{j\ge1}(1-a_j)
+ \left(2^{-j}\sqrt{a_j}+2^{-3j-6}\right).
+\end{equation}
+The first series is bounded by
+\[
+ \sum_{j\ge1}2^{-j^2-j-2}
+ \le\frac1{16}+\sum_{j\ge2}2^{-3j-2}
+ =\frac{15}{224},
+\]
+and $\sum_{j\ge1}2^{-3j-6}=1/448$. Hence the action is less than
+\begin{equation}\label{eq:energybound}
+ \frac{12}{5}\frac{31}{448}=\frac{93}{560}<\frac16.
+\end{equation}
+
+\subsection{A continuously differentiable accuracy envelope}
+
+Define
+\begin{equation}\label{eq:eta}
+ \eta(t)=
+ \begin{cases}
+  r(t)a_j^2,&\text{on a radial piece of level }j,\\
+  a_j^2,&\text{on a tilt piece of level }j,\\
+  0,&L\le t\le1.
+ \end{cases}
+\end{equation}
+The values and first derivatives match at all joins. On the radial pieces,
+\[
+ |\eta'(t)|\le\frac{3a_j^2}{2h_j}
+ =\frac32\,2^{-j}a_j^{3/2}\longrightarrow0.
+\]
+The same endpoint argument used for $X$ proves $\eta\in C^1([0,1])$.
+
+On a tilt piece, \eqref{eq:fixedcell} shows
+\[
+ \gap_{\mu_t}(X_t)=\frac{(b(t)-a_j/2)^2}{6}
+ \le\frac{a_j^2}{24}=\frac{\eta(t)}{24}.
+\]
+On a radial piece, fixed target moments cancel from excess cost, so the gap scales \emph{linearly} in $r$:
+\begin{equation}\label{eq:radialgap}
+ \gap_{\mu_t}(X_t)=r(t)E_0(A_j)
+ =\frac{r(t)a_j^2}{24}=\frac{\eta(t)}{24}.
+\end{equation}
+This establishes the regular sampler at the critical accuracy budget.
+
+\section{Cubic variation and its intrinsic sharpness}\label{sec:variation}
+
+\subsection{The upper bound}
+
+For any Lipschitz law curve with speed bound $M$, \eqref{eq:input} gives
+\[
+ \norm{T_t-T_u}_\HH\le C M^{1/3}|t-u|^{1/3}.
+\]
+For every partition,
+\[
+ \sum_i\norm{T_{t_i}-T_{t_{i-1}}}_\HH^3
+ \le C^3\sum_i W_2(\mu_{t_i},\mu_{t_{i-1}})
+ \le C^3 M.
+\]
+For the constructed curve $M=3/4$, so $V_3(T)\le3C^3/4$.
+
+\subsection{One path defeats every smaller exponent}
+
+At each half-cycle endpoint the optimal maps alternate between $T_{a_j}^0$ and $T_{a_j}^{a_j}$. By \eqref{eq:marked}, every such increment has norm at least $\sqrt{a_j}/2$. A finite partition containing all the half-cycle endpoints from levels $1$ through $J$ therefore gives
+\begin{align}
+ V_p(T)&\ge\sum_{j=1}^J2N_jD_{a_j}^p\notag\\
+ &\ge\sum_{j=1}^J2^{(3-p)j^2-2j+1-3p}.\label{eq:divergence}
+\end{align}
+For every fixed $p<3$, the summands tend to infinity. This proves $V_p(T)=\infty$ for every such $p$ on the \emph{same} path. Every tail ending at $L$ has the same property. No assertion is needed about arbitrary subintervals inside a single level.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.9\textwidth]{figures/variation_growth.pdf}
+\caption{Certified lower sums from the half-cycle endpoints. Below the cubic exponent their growth eventually becomes unbounded; the quadratic term $(3-p)j^2$ dominates the linear losses in \eqref{eq:divergence}. At $p=3$ the displayed lower sum converges. Finiteness of the full cubic variation is proved separately.}
+\label{fig:variation}
+\end{figure}
+
+\subsection{The direct finite-cubic check}
+
+For this particular example, finiteness of $V_3$ can also be established without \Cref{thm:input}. For $0\le b,c\le a\le1/4$, \eqref{eq:mapdistance} implies
+\[
+ \norm{T_a^b-T_a^c}_\HH^2\le\frac12|b-c|.
+\]
+Since $|b-c|\le a$,
+\[
+ \norm{T_a^b-T_a^c}_\HH^3
+ \le2^{-3/2}\sqrt a\,|b-c|.
+\]
+The total scalar variation of $b$ in a tilt block is $2N_ja_j$, so its cubic variation is at most a constant times $N_ja_j^{3/2}$. On each radial part, $T_t=r(t)T_{a_j}^0$, contributing at most $a_j^{3/2}$. At most two increments of a partition cross the three portions of a level; each is bounded by a constant times $a_j^{3/2}$.
+
+For increments crossing different levels, use the common endpoint $0\in\HH$ and
+\[
+ \norm{u-v}^3\le4(\norm u^3+\norm v^3).
+\]
+Each level supplies at most two endpoints to such crossing increments in an ordered partition. Consequently
+\[
+ V_3(T)\le C_0\sum_j\left(a_j^{3/2}+N_ja_j^{3/2}\right)<\infty,
+\]
+because $N_ja_j^{3/2}=2^{-2j-6}$. This verifies the example's exact variation index independently of the general stability input.
+
+\subsection{No improvement by changing the clock}
+
+An increasing homeomorphism sends partitions bijectively to partitions, so $V_p$ is unchanged by this reparametrization. If a path is $\alpha$-H\"older with $\alpha>1/3$, it has finite $p$-variation for $p=1/\alpha<3$:
+\[
+ \sum_i\norm{f(t_i)-f(t_{i-1})}^p
+ \le H^p\sum_i|t_i-t_{i-1}|=H^p.
+\]
+This contradicts \eqref{eq:divergence}. The roughness cannot therefore be removed by slowing down selected portions of the curve through any increasing homeomorphism.
+
+\section{The exact near-optimality threshold along the curve}\label{sec:robust}
+
+Let $Z_t$ have the correct target law and suppose
+\begin{equation}\label{eq:budgetglobal}
+ \gap_{\mu_t}(Z_t)\le\kappa\eta(t),\qquad 0\le\kappa<1/24.
+\end{equation}
+At each unscaled tilt endpoint in level $j$, $Z_t$ is an assignment map of the form \eqref{eq:assignment}, with rare mass $a_j$. At these times $\eta(t)=a_j^2$. Apply \Cref{cor:budget} to each adjacent pair of endpoint assignments, in the appropriate order. Put
+\[
+ c_\kappa=\frac{1-\tau_\kappa}{2}>0.
+\]
+Then every one of the $2N_j$ endpoint increments in level $j$ has norm at least $c_\kappa\sqrt{a_j}$. Thus
+\begin{equation}\label{eq:robustvariation}
+ V_p(Z)\ge\sum_{j=1}^J2N_jc_\kappa^p a_j^{p/2}
+ =2^{1-2p}c_\kappa^p
+   \sum_{j=1}^J2^{(3-p)j^2-2j}.
+\end{equation}
+This diverges for every $p<3$. It is enough to impose \eqref{eq:budgetglobal} at the marked endpoints; imposing it for all times only strengthens the hypothesis.
+
+At $\kappa=1/24$, \Cref{sec:construction} supplies the $C^1$ path $X$ with the same laws and with the required accuracy at every time. It has finite total variation. Therefore $1/24$ is an exact critical budget for this family, not an artifact of a one-sided estimate.
+
+The transition is particularly explicit at half the critical budget. If
+\[
+ \gap_{\mu_t}(Z_t)\le\eta(t)/48,
+\]
+every marked increment is at least $\sqrt{a_j}/4$. This remains enough to force all the same subcubic variation divergences.
+
+Starting the concatenation at level $J_0$ leaves infinitely many levels and hence leaves the divergence proof unchanged. Meanwhile $\sup\eta\le a_{J_0}^2\to0$. Thus one can make the entire absolute suboptimality allowance as small as desired while retaining the sharp normalized distinction between unavoidable roughness and a $C^1$ realization.
+
+\section{Sharp open fractional Sobolev thresholds}\label{sec:sobolev}
+
+The upper bound follows directly from $1/3$-H\"older continuity. For $0<s<1/3$ and $1\le r<\infty$,
+\[
+ [T]_{W^{s,r}}^r
+ \le C_1\int_0^1h^{r(1/3-s)-1}\dd h<\infty.
+\]
+The $L^r$ norm is finite because all target values lie in a fixed cube.
+
+To prove the lower bound, use subsets of positive time measure, not just marked instants. On an increasing half-cycle of level $j$, take $t$ in its first quarter and $u$ in its last quarter. By \eqref{eq:clock},
+\[
+ \sigma(1/4)=5/32,\qquad \sigma(3/4)=27/32,
+\]
+so $|b(t)-b(u)|\ge a_j/2$. The same holds with the roles reversed on a decreasing half-cycle. Equation \eqref{eq:mapdistance} gives
+\[
+ \norm{T_t-T_u}_\HH^2\ge a_j/8.
+\]
+Each of the two time intervals has length $\ell_j/4$, while $|t-u|\le\ell_j$. Each half-cycle therefore contributes at least
+\[
+ \frac{8^{-r/2}}{16}
+ a_j^{r/2}\ell_j^{1-sr}
+\]
+to \eqref{eq:sobolev}. These rectangles in the $(t,u)$ plane are disjoint for distinct half-cycles. Summing them yields, for a positive constant depending only on $s,r$,
+\begin{align}
+ [T]_{W^{s,r}}^r
+ &\ge c_{s,r}\sum_{j\ge1}N_j a_j^{r/2}\ell_j^{1-sr}\notag\\
+ &=c'_{s,r}\sum_{j\ge1}
+ 2^{r(3s-1)j^2-(1+sr)j}.\label{eq:sobdiv}
+\end{align}
+If $s>1/3$, the summands tend to infinity. This proves the nonmembership assertion for the canonical maps. Neither this argument nor the general H\"older bound resolves the critical spaces $W^{1/3,r}$.
+
+\paragraph{Approximately optimal samplers.}
+Fix $0\le\kappa<1/24$ and choose
+\[
+ \sqrt{24\kappa}<\theta<1.
+\]
+By continuity of $\sigma$ at its endpoints, there is $\varepsilon=\varepsilon(\kappa)\in(0,1/4)$ such that the first and last $\varepsilon$ fractions of every half-cycle satisfy
+\[
+ \delta=|b(t)-b(u)|\ge\theta a_j.
+\]
+On the entire tilt block, $\eta=a_j^2$. Write the two sampler values as $S_A^b,S_B^c$, and put $D=\rho(A\symdiff B)$. Equation \eqref{eq:linearfrontier} gives
+\[
+ 2\kappa a_j^2\ge E_b(A)+E_c(B)
+ \ge\frac{\delta^2}{12}-\delta D.
+\]
+Consequently
+\[
+ D\ge\frac{\delta}{12}-\frac{2\kappa a_j^2}{\delta}
+ \ge a_j\frac{\theta^2-24\kappa}{12\theta}>0.
+\]
+The arbitrary-assignment distance identity gives $\norm{Z_t-Z_u}_\HH^2\ge D$. Each selected time rectangle now has area $\varepsilon^2\ell_j^2$, and its time separation is at most $\ell_j$. For strongly measurable $Z$, its fractional seminorm is therefore bounded below by a positive constant depending on $\kappa,s,r$ times the same divergent series in \eqref{eq:sobdiv}. This proves part (iv)'s Sobolev assertion. The dependence of the endpoint windows on $\kappa$ is necessary as $\kappa$ approaches $1/24$. At the critical budget, the $C^1$ sampler $X$ belongs to every $W^{s,r}$ with $0<s<1$ and $1\le r<\infty$.
+
+\section{Sharp multiplication of arbitrary variation indices}\label{sec:allq}
+
+The cubic phenomenon is not confined to rectifiable target paths.
+
+\begin{theorem}[Exact factor three]\label{thm:allq}
+Fix $q\ge1$ and $d\ge2$. There is a continuous path of centered probability measures with at most two atoms in $[-1,1]^d$ such that
+\[
+ V_q(\mu)<\infty,\qquad V_r(\mu)=\infty\quad(0<r<q),
+\]
+and
+\[
+ V_{3q}(T_{\mu_\bullet})<\infty,\qquad
+ V_p(T_{\mu_\bullet})=\infty\quad(0<p<3q).
+\]
+For $q=1$ the stronger $C^1$-realization theorem above applies.
+\end{theorem}
+
+\begin{proof}
+Keep $a_j=2^{-2j^2-4}$ and replace the number of cycles by
+\[
+ M_j=2^{\lfloor3qj^2-2j\rfloor}.
+\]
+Place level $j$ inside $[1-2^{-(j-1)},1-2^{-j}]$, allocating one quarter of its time to each radial leg and the middle half to its $M_j$ cycles. Each level begins and ends at $\delta_0$. Its laws are within $\sqrt{2a_j}$ of $\delta_0$ in $W_2$, so setting the final law to $\delta_0$ gives continuity.
+
+Within a tilt block, \eqref{eq:w2} identifies the law curve with a scalar triangular wave multiplied by $\sqrt{a_j(1-a_j)}$. Its scalar total variation is $2M_ja_j$ and each increment is at most $a_j$. Hence its $q$-variation is at most
+\[
+ 2M_j[a_j\sqrt{a_j(1-a_j)}]^q.
+\]
+The two radial legs contribute at most $2a_j^{q/2}$. At most two partition increments cross between the radial and tilt portions, adding at most $C_q a_j^{q/2}$. Increments crossing different levels are bounded through $\delta_0$ using
+\[
+ d(u,v)^q\le2^{q-1}[d(u,\delta_0)^q+d(v,\delta_0)^q].
+\]
+Each level supplies at most two endpoints to such crossing increments. Thus
+\[
+ V_q(\mu)\le C_q\sum_j a_j^{q/2}
+       +2\sum_j M_j a_j^{3q/2}<\infty,
+\]
+since $M_ja_j^{3q/2}\le2^{-2j-6q}$.
+
+The half-cycle endpoints give, for $r<q$,
+\[
+ V_r(\mu)\ge\sum_j2M_j[a_j^{3/2}\sqrt{1-a_j}]^r=\infty,
+\]
+because the summands are bounded below by a positive constant times $2^{3(q-r)j^2-2j}$. For $p<3q$, the map endpoints similarly give a lower bound proportional to
+\[
+ \sum_j2^{(3q-p)j^2-2j}=\infty.
+\]
+Finally \eqref{eq:transfer} supplies the finite $3q$-variation upper bound.
+\end{proof}
+
+\section{Interpretation, minimality, and limitations}\label{sec:meaning}
+
+\paragraph{The mechanism.}
+A tilt of size $a$ moves the target random vectors by order $a$ on a population of mass $a$, so their $L^2$ displacement is of order $a^{3/2}$. The optimal assignment changes on a source set of mass of order $a$, between target values separated by order one. Its $L^2$ displacement is therefore of order $a^{1/2}$. These exponents give the cubic relation. Repeating the tilt sufficiently often, while sending its mass rapidly to zero, turns a pairwise instability into an intrinsic single-path obstruction.
+
+\paragraph{Why the accuracy threshold matters.}
+Using the midpoint source cell avoids reassignment entirely during a tilt. It incurs a gap of exactly $(b-a/2)^2/6$. The frontier theorem proves that any smaller normalized worst-case budget forces a definite amount of reassignment, even when both endpoint assignments are optimized jointly. The infinite construction turns that necessary reassignment into unavoidable temporal roughness.
+
+\paragraph{A distinction between regular laws and regular maps.}
+The target curve already has an explicit $C^1$ realization $X$ of finite kinetic action. The irregularity concerns the maps chosen to minimize transport cost from the same fixed reference source at each time. It does not say that the laws lack regular particle realizations. The differentiability assertion is in $L^2(\rho)$; no uniform bound on the pointwise particle velocities in $L^\infty(\rho)$ is asserted.
+
+\paragraph{Minimal dimension.}
+In dimension one, the monotone rearrangement from the uniform interval is the target quantile function. If $Q_\mu,Q_\nu$ are quantiles, their monotone coupling is optimal and
+\[
+ W_2(\mu,\nu)^2=\int_0^1|Q_\mu(s)-Q_\nu(s)|^2\dd s.
+\]
+After the affine change from $[-1,1]$ to $[0,1]$, this is exactly $\norm{T_\mu-T_\nu}_{L^2(\rho)}^2$. Therefore every variation index is preserved, and a Lipschitz law curve has a Lipschitz canonical lift. Dimension two is the first possible dimension for the phenomenon proved here.
+
+\paragraph{Minimal atom count.}
+For a one-atom target $\delta_y$, the only sampler is the constant map $x\mapsto y$. Its $L^2$ distance to another such map is $|y-z|=W_2(\delta_y,\delta_z)$. Thus two atoms are the minimum possible target support size for any loss of this kind. This mathematical minimality does not establish priority for the particular static two-atom construction.
+
+\paragraph{What is not claimed.}
+The targets are atomic and the source is a cube. The theorem does not give the same obstruction for uniformly positive smooth target densities with uniform regularity bounds. It does not settle the critical fractional Sobolev spaces, assign a universal meaning to $1/24$ outside the normalized family, or claim that every approximately optimal path has finite cubic variation. It supplies exact structural examples and bounds, not an efficient numerical algorithm for simulating the extremely numerous cycles at late levels.
+
+\section{Prior work, provenance, and verification}\label{sec:provenance}
+
+\subsection{Relation to the literature}
+
+Loeper established measure-valued time-derivative estimates for polar factorization under bounded target-density and pointwise-velocity assumptions \cite{loeper}. These hypotheses exclude the atomic targets used here; the construction controls particle velocities in $L^2$, rather than uniformly pointwise.
+
+Gigli studied the regularity of transport maps along absolutely continuous target curves and exhibited obstructions to time H\"older exponents above $1/2$ under general circumstances \cite{gigli}. Thus the general observation that optimal maps can lose time regularity is established prior work. The present statements concern exact cubic variation on one curve, a fixed uniform convex source, centered binary targets, a $C^1$ realization, and the sharp near-optimality frontier.
+
+The accepted OpenAI paper establishes the target-uniform one-third stability theorem and its sharpness using a three-atom family \cite{openai374}. Wang and Wang subsequently extend one-third map stability to log-concave sources and study the dimensional constant \cite{wangwang}. Their two-point construction in Proposition 2 concerns weighted potential stability for a conic source; their map sharpness construction in Section 5 uses a different finite target family. These results are credited as antecedents, not presented as discoveries of this manuscript.
+
+A targeted search of the primary material above and related transport regularity literature did not identify the exact single-curve theorem or the frontier \eqref{eq:frontier}. This is a limited novelty assessment. Establishing global priority requires a broader expert literature review. The proofs establish the mathematical statements; they do not by themselves establish that the statements are historically new or constitute a major breakthrough.
+
+\subsection{Pinned repository input}
+
+The GitHub inspection used the following OpenAI snapshot:
+\begin{center}
+\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\end{center}
+The adopted statement is Theorem 1.1 of \emph{Sharp One-Third Stability of Brenier Maps}, family 374. Its exact source path is recorded in \texttt{SOURCE\_MANIFEST.json}. The introductory theorem file has Git blob
+\begin{center}
+\small\texttt{a3f79cd0ba261e054ad3ebb0a5641453788f20ef},
+\end{center}
+and the repository's Lean scope note has blob
+\begin{center}
+\small\texttt{b7babfc1abbf1b258182e7eab91fbdbe469cdb2f}.
+\end{center}
+The new dynamic and optimization results have not been kernel-checked in Lean. The source's reported formalization status is distinct from verification of this manuscript.
+
+The other two requested repositories were also inspected. The source record contains the inspected commits for \texttt{anthropics/formal-math} and \texttt{AxiomMath/erh-totally-real}. Their statements are not additional hypotheses of the proof selected here.
+
+\subsection{Exact computational checks}
+
+The companion program \texttt{code/verify\_geometry.py} uses Python's exact rational arithmetic. It independently clips polygons in the source square, computes areas and first moments by polygon formulas, and calculates map distances by intersecting the four assignment regions. It also evaluates the two endpoints of the two-by-two transport-coupling interval.
+
+The supplied run checks 124 rational block instances and 51 clipped-frontier instances. These checks cover cell masses, moments, exact Wasserstein costs, the factor $1+bc$ in map distance, fixed-cell excess cost, and the attaining frontier sets. They include endpoint values of the clipping parameter. The report also records the explicit level counts, durations, endpoint jump sizes, and finite variation lower sums. The general proofs above, including the infinite limits, remain the justification for all parameter values.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}@{}}
+\toprule
+Artifact & Purpose\\
+\midrule
+\texttt{transport\_regularity.tex} & Complete editable manuscript source.\\
+\texttt{transport\_regularity.pdf} & Compiled and visually inspected paper.\\
+\texttt{code/verify\_geometry.py} & Exact rational geometric verification, standard library only.\\
+\texttt{verification/exact\_checks.json} & Reproducible verification results and level data.\\
+\texttt{code/make\_figures.py} & Regenerates the three explanatory scientific figures.\\
+\texttt{SOURCE\_MANIFEST.json} & Repository pins and primary-source links.\\
+\texttt{formalization\_plan.txt} & A modular plan for a future Lean development.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\appendix
+\section{A local cost-to-map estimate}\label{sec:local}
+
+Although the sharp joint frontier is stronger, the following elementary estimate is useful independently. For a mass-$a$ set $A$, put $m=\rho(A\symdiff H_b)$. Then
+\begin{equation}\label{eq:local}
+ E_b(A)\ge m^2,
+ \qquad
+ \norm{S_A^b-T_a^b}_\HH
+ \le\sqrt{1+b^2}\,E_b(A)^{1/4}.
+\end{equation}
+Indeed, the score $z=x_1+b x_2$ has a density at most $1/2$, being the convolution of the uniform density $1/2$ on $[-1,1]$ with a probability law. The removed and added portions each have mass $s=m/2$. On either side of $q_a$, their first distance moment is at least
+\[
+ \int_0^{2s}(s-t/2)\dd t=s^2.
+\]
+Adding both sides and multiplying by the factor two in \eqref{eq:excess} proves $E_b(A)\ge m^2$. The map-distance identity is $\norm{S_A^b-T_a^b}^2=(1+b^2)m$.
+
+The constant in $E_b\ge m^2$ is sharp for $m\le2a-b$: exchange the score bands $q_a-m<z<q_a$ and $q_a<z<q_a+m$, on which the score density is exactly $1/2$. In particular this holds for every $m\le a$ uniformly over $b\in[0,a]$.
+
+\section{Proof dependencies and a formalization route}
+
+The proof separates into four finite components and two analytic components:
+\begin{enumerate}
+\item binary coupling optimization and finite cell integrals;
+\item exact excess-cost and map-distance identities;
+\item the truncated-layer lower bound and clipped equality cases for the frontier;
+\item the dyadic sequences and elementary series estimates;
+\item gluing $C^1$ Hilbert-space paths with derivatives tending to zero;
+\item variation and positive-measure fractional Sobolev lower bounds.
+\end{enumerate}
+The uniform variation-transfer theorem additionally imports \eqref{eq:input}. The direct finite-cubic calculation in \Cref{sec:variation} allows the exact variation of the explicit example to be checked without that import. A Lean implementation should first establish the finite identities and the generic gluing lemma, then instantiate the sequences. An outline is supplied; no uncompiled file is represented as a completed formal proof.
+
+\clearpage
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{openai374}
+OpenAI, \emph{Sharp One-Third Stability of Brenier Maps}, September 25, 2026, family 374 in the \texttt{openai/math} collection, Theorem 1.1 and the accompanying Lean scope note.\newline
+\href{https://github.com/openai/math/tree/main/preprints/Sharp-One-Third-Stability-of-Brenier-Maps-September-25-2026}{Repository preprint source and PDF.}\newline
+\url{https://github.com/openai/math/blob/main/lean/docs/374.md}
+
+\bibitem{loeper}
+G. Loeper, \emph{On the regularity of the polar factorization for time dependent maps}, Calculus of Variations and Partial Differential Equations \textbf{22}(3) (2005), 343--374.\newline
+\url{https://doi.org/10.1007/s00526-004-0280-y}\newline
+\url{https://arxiv.org/abs/math/0306431}
+
+\bibitem{gigli}
+N. Gigli, \emph{On H\"older continuity-in-time of the optimal transport map towards measures along a curve}, Proceedings of the Edinburgh Mathematical Society \textbf{54} (2011), 401--409.\newline
+\url{https://doi.org/10.1017/S001309150800117X}
+
+\bibitem{wangwang}
+S. Wang and X. Wang, \emph{One-third H\"older stability of optimal transport maps from log-concave sources}, arXiv:2611.05534v1, November 2026, Corollary 5, Proposition 2, and Section 5.\newline
+\url{https://arxiv.org/abs/2611.05534}
+
+\bibitem{anthropic}
+Anthropic, \emph{formal-math}, repository inspected at commit
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.\newline
+\url{https://github.com/anthropics/formal-math}
+
+\bibitem{axiom}
+AxiomMath, \emph{erh-totally-real}, repository inspected at commit
+\texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.\newline
+\url{https://github.com/AxiomMath/erh-totally-real}
+\end{thebibliography}
+\end{document}

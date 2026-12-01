@@ -1,0 +1,89 @@
+\section{Explicit exponents for expanded simplices}\label{sec:finite-examples}
+
+Let $2\le k<r$. Start with the $k$-uniform simplex on $k+1$ vertices, whose
+edges are all its $k$-subsets. Enlarge each edge by $r-k$ private vertices,
+using disjoint sets of new vertices for distinct edges. Denote the resulting
+$r$-graph by $D_{k,r}$. It has $k+1$ edges and is $r$-partite: give the core vertices distinct colours from $[r]$ and, in each enlarged edge, assign its private vertices the missing colours.
+
+\begin{corollary}
+For fixed $k,r$ as above,
+\[
+ c_q(D_{k,r})=q^{-k-1/(r-k)+o(1)}\qquad(q\to\infty).
+\]
+In particular the ratio to the independent-colouring value is
+$q^{-1/(r-k)+o(1)}$.
+\end{corollary}
+\begin{proof}
+Nie and Spiro \cite[Corollary 1.10]{NS} determine the excess of the single-colour exponent
+over the edge count for this expansion. In their notation the excess is
+$s(D_{k,r})=1/(r-k)$, so in our normalization
+$\sigma(D_{k,r})=k+1+1/(r-k)$. Substitution in the multiplicity exponent
+formula gives the claim. Independent uniform colours give $q^{1-(k+1)}$.
+\end{proof}
+
+For $k=2$ and $r=4$ there are three core vertices $a,b,c$ and six private ones. The three edges are
+\[
+ \{a,b,x_1,x_2\},\quad \{b,c,y_1,y_2\},\quad \{c,a,z_1,z_2\}.
+\]
+For this nine-vertex pattern the formula reads $c_q=q^{-5/2+o(1)}$, while independent colouring gives $q^{-2}$. Thus the factor gained is $q^{1/2+o(1)}$.
+
+When $r=k+1$, write $T_r=D_{r-1,r}$. Its $r$ edges are obtained
+from $\{1,\ldots,r\}$ by replacing $j$ with $j'$ for each
+$j=1,\ldots,r$ in turn. The case $T_3$ is the triforce, also called the
+loose triangle. For this subfamily one can distinguish the actual
+multiplicity from a constant times the limiting power.
+
+\begin{corollary}
+For each fixed $r\ge3$,
+\[
+ q^r c_q(T_r)\longrightarrow\infty,\qquad c_q(T_r)=q^{-r+o(1)}.
+\]
+There is an absolute constant $C$ such that, for all sufficiently large $q$,
+\[
+ c_q(T_3)\le q^{-3}\exp\!\bigl(C\sqrt{\log q}\bigr).
+\]
+\end{corollary}
+\begin{proof}
+Let $g_r(\delta)$ be the infimum of the homomorphism density of $T_r$
+in finite $r$-graphs of ordered-edge density at least $\delta$.
+This is a nondecreasing function. Fox, Sah, Sawhney, Stoner and Zhao
+\cite[Theorems 1.4 and 1.5]{FSSSZ} show that
+$g_r(\delta)/\delta^{r+1}\to\infty$ as $\delta\downarrow0$.
+Fix $A>0$ and take $\eta>0$ sufficiently small that
+$g_r(x)\ge A x^{r+1}$ for $0<x\le\eta$.
+In a $q$-colouring of the complete $r$-graph on $n$ vertices let $p_i$
+be the ordered-edge density of colour $i$. If some $p_i\ge\eta$, the
+sum of the colour homomorphism densities is at least $g_r(\eta)>0$.
+Otherwise the sum is at least
+\[
+ A\sum_i p_i^{r+1}\ \ge\ A q^{-r}\Bigl(\sum_i p_i\Bigr)^{r+1}.
+\]
+Here $\sum_i p_i=(n)_r/n^r\to1$, where $(n)_r=n(n-1)\cdots(n-r+1)$.
+Collisions of vertices contribute $O_r(1/n)$, so passage to the multiplicity
+limit gives $c_q(T_r)\ge\min\{g_r(\eta),Aq^{-r}\}$. Taking $q\to\infty$
+and then $A\to\infty$ yields the divergence. The logarithmic exponent was
+computed in the preceding corollary.
+
+For the quantitative upper bound, the construction following Lemma~2.1
+of \cite{FSSSZ} gives
+$g_3(\delta)\le\delta^4\exp(O(\sqrt{\log(1/\delta)}))$.
+For small $\delta$, choose a finite host of density at least $\delta$
+whose triforce density is at most twice this upper bound.
+Give each vertex of a complete triple system $q$ independent uniform
+labels in the host, independently across vertices. A colour $i$ is
+eligible for a triple when the three labels in coordinate $i$ form
+a host edge. Choose a colour uniformly among the eligible ones,
+or uniformly among all $q$ colours when none is eligible.
+For a fixed embedded triforce, the probability that any of its three
+edges lacks an eligible colour is at most $3(1-\delta)^q$.
+If every edge has an eligible colour and the triforce is monochromatic,
+one of the $q$ independent label maps sends the entire triforce into the
+host. A union bound therefore gives
+\[
+ c_q(T_3)\le 2q\delta^4\exp(O(\sqrt{\log(1/\delta)}))
+             +3\exp(-q\delta).
+\]
+Indeed the same bound holds for the expected injective density at every
+finite size. Taking $\delta=5\log(q)/q$ proves the estimate, since
+$(\log q)^4=\exp(o(\sqrt{\log q}))$.
+\end{proof}

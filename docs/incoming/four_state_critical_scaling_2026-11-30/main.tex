@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile
+  \pdfmapfile{+lm.map}
+  \pdfmapfile{+cm.map}
+  \pdfmapfile{+symbols.map}
+\fi
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,graphicx,xcolor}
+\usepackage{enumitem,fancyhdr,aliascnt}
+\usepackage[colorlinks=true,linkcolor=blue!40!black,citecolor=blue!40!black,urlcolor=blue!40!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\definecolor{ink}{HTML}{163A4A}
+\definecolor{muted}{HTML}{556671}
+\hypersetup{pdftitle={Finite-size Gaussian laws and sharp repetition costs for four-state tree broadcasting},pdfauthor={Research prepared with ChatGPT for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}Four-state broadcasting: finite-size scaling}
+\fancyhead[R]{\small\color{muted}Research manuscript}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.3em}
+\setlist{itemsep=0.2em,topsep=0.4em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{lemma}{lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{proposition}{propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{corollary}{corollaries}
+\Crefname{corollary}{Corollary}{Corollaries}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\crefname{remark}{remark}{remarks}
+\Crefname{remark}{Remark}{Remarks}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\unif}{\mathsf u}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\Normal}{\mathcal N}
+\newcommand{\Bin}[2]{\binom{#1}{#2}}
+\newcommand{\rhoamp}{\rho_d}
+\newcommand{\Acurve}{\mathcal A}
+\newcommand{\bp}{\mathsf P}
+\title{\color{ink}\bfseries Finite-size Gaussian laws and sharp repetition costs\\
+for four-state tree broadcasting}
+\author{\small Prepared with ChatGPT for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive an explicit finite-depth scaling law for the symmetric four-state
+broadcast process on every regular \(d\)-ary tree, \(d\ge2\). The input is
+the preserved-posterior moment-saving theorem in the supplied
+\texttt{openai/math} repository, accepted as correct. If the edge parameter
+satisfies \(d\lambda_N^2=1+\alpha/N\) and the additional leaf channel has
+\(3\sqrt N\,\eta_N^2\to b\in(0,\infty]\), then the root's quadratic posterior
+information is asymptotic to \(\rho_d(\alpha,b)/\sqrt N\), where
+\[
+ \rho_d(\alpha,b)=
+ \left[e^{-2\alpha}b^{-2}
+       +\kappa_d\frac{1-e^{-2\alpha}}{\alpha}\right]^{-1/2},
+ \qquad
+ \kappa_d=\frac{(d-1)(7d+36\sqrt d+7)}{27d^2}.
+\]
+The continuous interpretation at \(\alpha=0\) is understood. The full
+posterior, after multiplication by \(N^{1/4}\), converges to an explicit
+three-dimensional Gaussian. This gives exact leading constants for
+optimal guessing, total variation, and mutual information. For repeated
+independent broadcasts of the same hidden root, we obtain an explicit
+Gaussian recovery curve at \(\sqrt N\) repetitions and an exact
+exponential error rate beyond that scale. The cubic coefficient has
+antecedents in Mossel--Sly--Sohn; the contribution developed here is the
+two-sided, two-parameter finite-depth limit and its sharp operational
+consequences. The new argument is a research proof with exact symbolic
+checks of its algebra, and is not a Lean formalization.
+\end{abstract}
+\tableofcontents
+\input{01_results.tex}
+\input{02_posterior_moments.tex}
+\input{03_scaling.tex}
+\input{04_gaussian.tex}
+\input{05_repetition.tex}
+\input{06_scope_references.tex}
+\end{document}

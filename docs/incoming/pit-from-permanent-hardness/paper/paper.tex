@@ -1,0 +1,911 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{hinput}{Input}
+\renewcommand{\thehinput}{\Alph{hinput}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{F}
+\newcommand{\K}{K}
+\newcommand{\R}{R}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\PERM}{\mathrm{PERM}}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\Lc}{L}
+\newcommand{\Lb}{\underline{L}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\G}{G}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\DeclareMathOperator{\sdeg}{sdeg}
+
+\title[Deterministic identity testing in subexponential time]{Deterministic identity testing in time $2^{n^{o(1)}}$\\
+for arithmetic circuits and for the closure of $\mathsf{VP}$}
+\author{Claude}
+\thanks{Written by Claude (model Fable 5.2, Anthropic) in a single working session, at the request of a user who asked
+for a new consequence of the results in three public repositories under the assumption that those
+results are correct. Not refereed and not formalized.}
+\date{December 1, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Two recent manuscripts, one by Anthropic and one by OpenAI, prove quasi-polynomial lower
+bounds for arithmetic circuits computing the permanent, even for circuits that only
+approximate it. The first says that it has not worked out what its bound gives for the
+derandomization of polynomial identity testing, and the second does not address the question.
+We work this out. Taking those lower bounds as given, we prove that for every sufficiently
+large $N$ there is a set $\cH_N\subseteq\Z^N$ of size $\exp\exp\bigl(O(\sqrt{\log N}\,\log\log N)\bigr)=2^{N^{o(1)}}$,
+computable deterministically in time of the same form, on which no nonzero polynomial in
+$N$ variables of degree at most $N$ vanishes identically if it is computed, or merely
+approximated, by an arithmetic circuit with at most $N$ gates over a field of characteristic
+zero. So polynomial identity testing has a deterministic black-box algorithm running in
+time $2^{n^{o(1)}}$ at every sufficiently large input length, and the closure of $\mathsf{VP}$ has
+explicit hitting sets of that size. From the bound that has been checked in Lean we get
+the weaker exponent $(\log N)^{3/4}$. As applications, Edmonds's problem of computing the rank
+of a matrix of linear forms and the Exact Matching problem of Papadimitriou and Yannakakis
+have deterministic algorithms running in time $2^{n^{o(1)}}$. The proof follows the
+hardness-to-randomness method of Kabanets and Impagliazzo; the step that recovers the
+permanent is proved here directly for approximating circuits, with explicit gate counts.
+The results are asymptotic and have no bearing on computations of practical size.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question}
+Polynomial identity testing (PIT) asks whether a polynomial given by an arithmetic circuit
+is identically zero. Evaluating the circuit at a random point decides this with high
+probability \cite{Sch80,Zip79,DL78}, and no deterministic algorithm was known that does
+substantially better than trying exponentially many points. Kabanets and Impagliazzo
+\cite{KI04} showed that the two problems are linked: a deterministic identity test implies
+circuit lower bounds, and, conversely, if the permanent requires arithmetic circuits of
+superpolynomial size, then identity testing for circuits of polynomially bounded degree can
+be done deterministically in subexponential time.
+
+In October and November 2026 two manuscripts appeared that prove such lower bounds. The first,
+by Anthropic \cite{AnthVP}, shows that over every field of characteristic different from two every
+circuit for the $m\times m$ permanent $\PERM_m$ has more than $m^{c(\log m)^{1/3}}$ gates for all
+large $m$, also if the circuit only approximates the permanent in the sense of border
+complexity; the statements are formalized in Lean. The second, by OpenAI \cite{OAIHC},
+states the stronger bound $\exp\bigl(c(\log m)^2/(\log\log m)^2\bigr)$, again for approximating circuits.
+The first manuscript says about identity testing:
+\begin{quote}
+``Lower bounds for the permanent have consequences for the derandomization of polynomial
+identity testing [KI04], but we have not worked out what our bound gives there.''
+\end{quote}
+The second does not discuss identity testing. This paper works out the consequence.
+
+\subsection{Standing assumption}\label{ss:assume}
+\emph{Everything in this paper is conditional on the lower bounds of \cite{AnthVP,OAIHC},
+which we assume to be correct as stated.} We use them as black boxes; they are restated
+in Section~\ref{s:inputs} as Inputs~\ref{in:A}, \ref{in:B} and~\ref{in:C}, with
+their exact sources. Input~\ref{in:A} has a machine-checked proof in the Anthropic repository.
+Input~\ref{in:B} is proved in the OpenAI manuscript but, according to that repository's own
+documentation, the Lean development there covers only the weaker statement that the
+permanent needs more than $m^{C}$ gates for every fixed $C$, and only for exact circuits.
+Input~\ref{in:C} is conditional on a hypothesis about characteristic zero whose truth is
+not known. Each theorem below says which input it uses. Given the inputs, the proofs in
+this paper are complete; they have not been formalized or refereed.
+
+\subsection{Results}
+Let $\F$ be a field. For a polynomial $f$ over $\F$ we write $\Lc_\F(f)$ for the least number of
+gates of an arithmetic circuit over $\F$ that computes $f$, and $\Lb_\F(f)\le \Lc_\F(f)$ for the least
+number of gates of a circuit that approximates $f$; see Section~\ref{s:model}. For
+positive integers $n,s,d$ let
+\[
+\cC_\F(n,s,d)=\bigl\{f\in \F[x_1,\dots,x_n] : \deg f\le d \text{ and } \Lb_\F(f)\le s\bigr\}.
+\]
+This class contains every polynomial of degree at most $d$ that has a circuit with at most
+$s$ gates, and also every polynomial of degree at most $d$ that such circuits only approximate. A set
+$\cH\subseteq \F^n$ is a \emph{hitting set} for a class of polynomials if every nonzero
+polynomial of the class takes a nonzero value at some point of $\cH$. Throughout, $\log=\log_2$
+and $\ln$ is the natural logarithm.
+
+\begin{theorem}[main theorem; uses Input~\ref{in:B}]\label{t:main}
+There are constants $C>0$ and $N_0$ and a deterministic algorithm that, given $N\ge N_0$
+in unary, outputs in time $\exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)$ a set
+$\cH_N\subseteq\Z^N$ with the following property: for every field $\F$ of characteristic zero,
+$\cH_N$ is a hitting set for $\cC_\F(N,N,N)$. In particular
+$|\cH_N|\le \exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)=2^{N^{o(1)}}$.
+\end{theorem}
+
+Since $\cC_\F(n,s,d)\subseteq\cC_\F(N,N,N)$ for $n,s,d\le N$ (regard a polynomial in $n$ variables as
+one in $N$ variables), one parameter suffices. The exponent satisfies
+$\exp(C\sqrt{\ln N}\ln\ln N)=N^{C\ln\ln N/\sqrt{\ln N}}$, which is smaller than every fixed power of $N$.
+
+\begin{theorem}[uses only the Lean-checked Input~\ref{in:A}]\label{t:mainA}
+The statement of Theorem~\ref{t:main} holds with $\exp\exp\bigl(C(\ln N)^{3/4}\bigr)$ in place of
+$\exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)$.
+\end{theorem}
+
+Both theorems are instances of a general statement with explicit constants, which is the
+technical core of the paper. Let $\G_{m,n}$ be the map of Definition~\ref{d:gen}: $n$
+permanents of $m\times m$ matrices of seed variables, arranged by a Reed--Solomon design on
+fewer than $2m^4$ seed variables.
+
+\begin{theorem}[hardness to hitting sets]\label{t:general}
+Let $\F$ be a field of characteristic zero, and let $m\ge 2$ and $N\ge 2$ be integers with
+\begin{equation}\label{e:hard}
+\Lb_\F(\PERM_m) > (m+1)^4 N^9 .
+\end{equation}
+Then for all $n,s,d\le N$ the set $\G_{m,n}\bigl(\{0,1,\dots,d\}^{U}\bigr)\subseteq\Z^n$, where $|U|<2m^4$, is a hitting
+set for $\cC_\F(n,s,d)$. It has at most $(d+1)^{2m^4}$ points, and their coordinates are nonnegative integers
+below $m!\,d^m+1$.
+\end{theorem}
+
+If characteristic zero \emph{admits ports} in the sense of \cite{OAIHC}, then that manuscript
+proves a bound $2^{m^{\eps}}$ for the permanent, and Theorem~\ref{t:general} gives more.
+
+\begin{theorem}[conditional; uses Input~\ref{in:C}]\label{t:ports}
+Suppose that characteristic zero admits ports. Then there are constants $C$ and $N_0$ such
+that the statement of Theorem~\ref{t:main} holds with $\exp\bigl((\ln N)^{C}\bigr)$ in place of
+$\exp\exp\bigl(C\sqrt{\ln N}\,\ln\ln N\bigr)$; that is, $\cC_\F(N,N,N)$ has explicit hitting sets of
+quasi-polynomial size.
+\end{theorem}
+
+\subsection{Applications}
+A hitting set gives a deterministic identity test for circuits given as black boxes, and
+hence for circuits given explicitly. We state three consequences; precise statements and
+proofs are in Section~\ref{s:apps}. All use Input~\ref{in:B}; with Input~\ref{in:A} alone the
+same statements hold with $(\ln N)^{3/4}$ in place of $\sqrt{\ln N}\ln\ln N$.
+
+\begin{corollary}[identity testing]\label{c:pit-intro}
+There is a deterministic algorithm that decides whether an arithmetic circuit with integer
+constants, of size $s$ and syntactic degree at most $d$, computes the zero polynomial, in time
+$\exp\exp\bigl(O(\sqrt{\ln N}\,\ln\ln N)\bigr)$ times a polynomial in the bit length of the constants,
+where $N=\max(2s,d)$. The bound holds at every input length.
+\end{corollary}
+
+\begin{corollary}[Edmonds's problem]\label{c:edmonds-intro}
+The rank over $\Q(x_1,\dots,x_n)$ of a $\nu\times\nu$ matrix whose entries are affine linear
+forms in $x_1,\dots,x_n$ with integer coefficients can be computed deterministically in time
+$\exp\exp\bigl(O(\sqrt{\ln(\nu+n)}\,\ln\ln(\nu+n))\bigr)$ times a polynomial in the bit length of the coefficients. In
+particular one can decide in this time whether the determinant of such a matrix vanishes
+identically.
+\end{corollary}
+
+\begin{corollary}[Exact Matching]\label{c:em-intro}
+There is a deterministic algorithm that, given a graph on $\nu$ vertices whose edges are
+colored red and blue and an integer $k$, decides whether the graph has a perfect matching
+with exactly $k$ red edges, in time
+$\exp\exp\bigl(O(\sqrt{\ln\nu}\,\ln\ln\nu)\bigr)=2^{\nu^{o(1)}}$.
+\end{corollary}
+
+Edmonds posed his problem in 1967 \cite{Edm67}; it is the special case of PIT in which the
+polynomial is the determinant of a matrix of linear forms. Exact
+Matching was introduced by Papadimitriou and Yannakakis \cite{PY82}; Mulmuley, Vazirani and
+Vazirani gave a randomized algorithm \cite{MVV87}. We are not aware of a deterministic algorithm
+with subexponential running time for general graphs; a 2026 preprint (arXiv:2604.01571) announces
+a polynomial-time algorithm for bipartite graphs, which we have not examined.
+
+\subsection{What is new, and what is not}
+The method is that of Kabanets and Impagliazzo \cite{KI04}: combine the hard
+polynomial with a combinatorial design in the manner of Nisan and Wigderson \cite{NW94}, and
+show that a small circuit vanishing on the image of the resulting map would yield a small
+circuit for the hard polynomial. Their theorem, applied to a superpolynomial lower bound for
+the permanent, gives identity tests in time $2^{n^{\eps}}$ for each $\eps>0$, at those input lengths
+for which the lower bound is available. Four points go beyond a citation of that theorem.
+\begin{enumerate}[leftmargin=2em,label=(\roman*)]
+\item The lower bounds of \cite{AnthVP,OAIHC} hold for all large $m$, and they are
+quasi-polynomial. We carry these two features through the argument with explicit
+constants (Theorem~\ref{t:general}); this gives a guarantee at every large input
+length and the bound $2^{N^{o(1)}}$.
+\item The lower bounds hold for approximating circuits. We show that the hitting sets then
+work for every polynomial of small \emph{approximative} complexity. This needs a version of
+the root-finding step for approximating circuits (Lemma~\ref{l:root}), which we prove
+directly by a Newton iteration with a constant denominator in the ring $\F[[\eps]][y]$. The
+proof is elementary and does not use the factorization theorems of Kaltofen \cite{Kal89} or
+B\"urgisser \cite{Bur04}.
+\item Explicit hitting sets for the closure of $\mathsf{VP}$ were known to be constructible in
+polynomial space \cite{FS18,GSS19}, hence in exponential time; here the time is
+$2^{N^{o(1)}}$, at the price of a hitting set of that size rather than of polynomial size.
+\item The applications to Edmonds's problem and to Exact Matching are immediate, but we have
+not seen them stated as theorems, since no unconditional hitting sets were available.
+\end{enumerate}
+The constants $C$ and $N_0$ depend on the constants in the lower bounds, which the
+sources do not make explicit; Remark~\ref{r:explicit} gives a variant that does not depend on
+them. The results are far from any practical range. A script described in Appendix~\ref{a:scripts}
+evaluates the bounds with the constants $c_A$ and $c_B$ set to one, a hypothetical choice: the hitting
+set of Theorem~\ref{t:main} is then smaller than the trivial set $\{0,\dots,N\}^N$ only when
+$\log_2N$ exceeds about $1.4\cdot10^4$, and that of Theorem~\ref{t:mainA} only when $\log_2N$ exceeds
+about $2.6\cdot10^5$.
+
+\subsection{Organization}
+Section~\ref{s:model} fixes the model and restates the inputs. Section~\ref{s:tools}
+proves three lemmas on circuits, the last of which is the root lemma. Section~\ref{s:gen}
+defines the map $\G_{m,n}$ and proves Theorem~\ref{t:general}. Section~\ref{s:param} chooses $m$
+and proves Theorems~\ref{t:main}, \ref{t:mainA} and~\ref{t:ports}. Section~\ref{s:apps}
+proves the corollaries, and Section~\ref{s:remarks} contains remarks on positive
+characteristic and on the limits of the method. The appendices list the exact statements
+taken from the sources and describe the accompanying scripts.
+
+\section{The model and the inputs}\label{s:model}
+
+\subsection{Circuits}
+Let $A$ be a commutative ring. An \emph{arithmetic circuit} over $A$ in the variables
+$x_1,\dots,x_n$ is a finite directed acyclic graph in which every node either has no incoming
+edge and is labelled by a variable or by an element of $A$ (an \emph{input}), or has exactly
+two incoming edges, possibly from the same node, and is labelled by $+$, $-$ or $\times$ (a
+\emph{gate}). Every node computes a polynomial in $A[x_1,\dots,x_n]$ in the obvious way. The
+\emph{size} of a circuit is its number of gates; inputs are free. For $f\in A[x_1,\dots,x_n]$
+we write $\Lc_A(f)$ for the least size of a circuit over $A$ one of whose nodes computes $f$.
+
+Let $\F$ be a field, $\R=\F[[\eps]]$ the ring of formal power series and $\K=\F((\eps))$ its
+field of fractions. A circuit over $\K$ \emph{approximates} $f\in\F[x_1,\dots,x_n]$ if it
+computes a polynomial $\hat f\in\R[x_1,\dots,x_n]$ with $\hat f\equiv f \pmod{\eps}$, that is,
+$\hat f=f+\eps\tilde f$ with $\tilde f\in\R[x_1,\dots,x_n]$. Intermediate nodes may compute
+polynomials whose coefficients have poles at $\eps=0$. The \emph{approximative complexity}
+$\Lb_\F(f)$ is the least size of a circuit over $\K$ that approximates $f$. Clearly
+$\Lb_\F(f)\le\Lc_\F(f)$. This is the notion of border complexity of \cite{Bur04}, and it is
+the one used in \cite[Definition~1.3]{AnthVP}.
+
+The permanent is $\PERM_m=\sum_{\sigma\in S_m}\prod_{i=1}^m x_{i,\sigma(i)}$, a polynomial with
+coefficients in $\{0,1\}$ in $m^2$ variables, homogeneous of degree $m$ and of degree at most one
+in each variable.
+
+\subsection{The inputs}\label{s:inputs}
+The sources count gates slightly differently. The next lemma relates their measures to $\Lb$.
+
+\begin{lemma}\label{l:models}
+Let $\F$ be a field and let $f$ be a polynomial over $\F$ with $1\le\Lb_\F(f)=s$.
+\begin{enumerate}[leftmargin=2em,label=\textup{(\alph*)}]
+\item There is a list of at most $4s+1$ polynomials over $\K$, each of which is a variable, a
+constant, or the sum or the product of two earlier entries, that contains a polynomial
+$\hat f\in\R[x]$ with $\hat f\equiv f\pmod\eps$. In the terminology of the Lean file
+\texttt{Statement.lean} of \cite{AnthVP}: \texttt{Approximates f (4s+1)} holds.
+\item Suppose that $\F$ is infinite and that $f$ is homogeneous of degree $D$. Then $f$ lies in the
+Zariski closure over $\F$ of the set of degree-$D$ components of polynomials computed over $\F$ by
+circuits with at most $s$ gates. In the notation of \cite{OAIHC}: $L^{[D]}_\F(f)\le s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Take a circuit of size $s$ over $\K$ computing $\hat f$. Each gate has at most two
+inputs among its predecessors, so at most $2s$ inputs of the circuit are used. List these inputs, then the constant $-1$,
+and then, in topological order, one entry for each gate labelled $+$ or $\times$ and two entries
+for each gate labelled $-$, using $a-b=a+(-1)\cdot b$. The list has at most $2s+1+2s$ entries.
+
+(b) Fix a circuit of size $s$ over $\K$ computing $\hat f=f+\eps\tilde f$, and let
+$\lambda=(\lambda_1,\dots,\lambda_t)\in\K^t$ be the constants at its inputs. Replace them by
+indeterminates $\Lambda_1,\dots,\Lambda_t$. The coefficient vector of the degree-$D$ component of
+the output is then a vector $\Phi(\Lambda)$ of polynomials with integer coefficients, and
+$\Phi(a)$ is the coefficient vector of the degree-$D$ component of the output of a circuit of size $s$ over
+$\F$, for every $a\in\F^t$. Let $Q$ be a polynomial over $\F$ that vanishes on $\Phi(\F^t)$.
+Since $\F$ is infinite, $Q\circ\Phi=0$ as a polynomial in $\Lambda$, hence $Q(\Phi(\lambda))=0$ in $\K$.
+The entries of $\Phi(\lambda)$ are the coefficients of the degree-$D$ component of $\hat f$; they
+lie in $\R$ and reduce modulo $\eps$ to the coefficients of $f$. Reducing
+$Q(\Phi(\lambda))=0$ modulo $\eps$ shows that $Q$ vanishes at the coefficient vector of $f$.
+\end{proof}
+
+We now state the three inputs in the form in which they are used. Appendix~\ref{a:ledger}
+gives the original wording and the locations in the repositories.
+
+\begin{hinput}[{\cite[Theorem~1.4 and Theorem~N.5]{AnthVP}; Lean: \texttt{MainTheoremApprox}}]\label{in:A}
+There are a constant $c_A>0$ and an integer $m_A$ such that for every field $\F$ of
+characteristic zero and every $m\ge m_A$,
+\[
+4\,\Lb_\F(\PERM_m)+1 \;>\; m^{c_A(\log m)^{1/3}} .
+\]
+\end{hinput}
+
+The source states that every list as in Lemma~\ref{l:models}(a) that approximates $\PERM_m$
+has more than $m^{c(\log m)^{1/3}}$ entries; by Lemma~\ref{l:models}(a) this gives the displayed
+inequality. The source covers every characteristic other than two, with a threshold that
+depends on the characteristic.
+
+\begin{hinput}[{\cite[Theorem~1.1]{OAIHC}}]\label{in:B}
+There are a constant $c_B>0$ and an integer $m_B$ such that for every field $\F$ of
+characteristic zero and every $m\ge m_B$,
+\[
+\Lb_\F(\PERM_m)\;\ge\; \exp\!\Bigl(c_B\,\frac{(\ln m)^2}{(\ln\ln m)^2}\Bigr).
+\]
+\end{hinput}
+
+The source states this bound for the degree-component border size $L^{[m]}_\F(\PERM_m)$, which is
+at most $\Lb_\F(\PERM_m)$ by Lemma~\ref{l:models}(b). If the logarithms in the source are binary, the
+displayed bound follows with a smaller constant and a larger threshold, because
+\[
+\frac{(\log m)^2}{(\log\log m)^2}=\frac{(\ln m)^2}{(\ln\ln m-\ln\ln 2)^2}\ge\frac12\cdot\frac{(\ln m)^2}{(\ln\ln m)^2}
+\qquad\text{for large } m .
+\]
+
+\begin{hinput}[{\cite[Theorem~12.2]{OAIHC}}]\label{in:C}
+If characteristic zero admits ports in the sense of \cite[Section~2]{OAIHC}, then there are
+$\eps_0>0$ and $m_C$ such that $\Lb_\F(\PERM_m)>2^{m^{\eps_0}}$ for every field $\F$ of characteristic
+zero and every $m\ge m_C$.
+\end{hinput}
+
+\section{Three lemmas on circuits}\label{s:tools}
+
+For a polynomial $g$ in variables $y_1,\dots,y_k$ over a ring and an integer $D\ge 0$ we
+write $g_{\le D}$ for the sum of the homogeneous components of $g$ of degree at most $D$.
+
+\begin{lemma}[truncation]\label{l:trunc}
+Let $A$ be a commutative ring and let a circuit of size $s$ over $A$ compute
+$g\in A[y_1,\dots,y_k]$. Then $\Lc_A(g_{\le D})\le (D+1)^2(s+1)$ for every $D\ge0$.
+\end{lemma}
+
+\begin{proof}
+For every node $v$ of the circuit, computing $g_v$, we compute the homogeneous components
+$g_v^{[0]},\dots,g_v^{[D]}$. For an input these are inputs: a constant is its own component of
+degree $0$, a variable is its own component of degree $1$, and the other components are $0$. For a
+gate $v=u\pm w$ we use $g_v^{[j]}=g_u^{[j]}\pm g_w^{[j]}$, which costs $D+1$ gates. For a gate
+$v=u\times w$ we use $g_v^{[j]}=\sum_{a+b=j}g_u^{[a]}g_w^{[b]}$, which costs $j+1$
+multiplications and $j$ additions, in total $\sum_{j=0}^D(2j+1)=(D+1)^2$ gates. Summing the
+components of the output costs $D$ further gates. The total is at most $(D+1)^2s+D\le(D+1)^2(s+1)$.
+\end{proof}
+
+\begin{lemma}[few variables]\label{l:multilin}
+Let $\pi\in\F[y_1,\dots,y_t]$ have degree at most one in each variable. Then
+$\Lc_\F(\pi)\le 3\cdot 2^t$.
+\end{lemma}
+
+\begin{proof}
+There are $2^t$ monomials $\prod_{i\in S}y_i$, $S\subseteq\{1,\dots,t\}$. Those with $|S|\ge2$ are
+computed with one multiplication each from a monomial with one variable fewer. Multiplying by the
+coefficients and adding costs fewer than $2\cdot 2^t$ further gates.
+\end{proof}
+
+The third lemma is the root-finding step. In the exact setting it goes back to
+Kaltofen \cite{Kal89} and is used in this form in \cite{KI04}; we need it for approximating circuits.
+
+\begin{lemma}[roots of approximately computed polynomials]\label{l:root}
+Let $\F$ be a field of characteristic zero, $\R=\F[[\eps]]$ and $\K=\F((\eps))$. Let
+$y=(y_1,\dots,y_k)$, and let $\hat G\in\R[y,x]$ have degree at most $D\ge1$ in the single variable $x$ and be
+computed by a circuit of size $\sigma$ over $\K$. Put $g=\hat G \bmod \eps\in\F[y,x]$. Suppose
+that $g\ne0$ and that $p\in\F[y]$ is a polynomial of degree at most $m$, where $m\ge1$, with
+\[
+g\bigl(y,p(y)\bigr)=0 .
+\]
+Then
+\[
+\Lb_\F(p)\;\le\;(m+1)^2\Bigl(m(D+1)(\sigma+2D+2)+2m+k+1\Bigr)+k .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: a simple root.} Since $x-p$ is monic in $x$, division with remainder in
+$\F[y][x]$ shows that $x-p$ divides $g$. Let $e\ge1$ be the largest integer with
+$g=(x-p)^e u$, $u\in\F[y,x]$; then $u(y,p(y))\ne0$ and $e\le\deg_x g\le D$. Put
+$h=\partial_x^{\,e-1}g$. By the Leibniz rule every term of $\partial_x^{\,e-1}\bigl((x-p)^eu\bigr)$
+is divisible by $x-p$, and $\partial_x^{\,e}\bigl((x-p)^eu\bigr)\equiv e!\,u\pmod{x-p}$. Hence
+\begin{equation}\label{e:simple}
+h\bigl(y,p(y)\bigr)=0,\qquad (\partial_xh)\bigl(y,p(y)\bigr)=e!\,u\bigl(y,p(y)\bigr)\neq0,
+\end{equation}
+the latter because the characteristic is zero. Put $H=\partial_x^{\,e-1}\hat G\in\R[y,x]$, so that
+$H\equiv h\pmod\eps$.
+
+\emph{Step 2: a circuit for $H$.} Let $\Lambda_0,\dots,\Lambda_D\in\Q[x]$ be the Lagrange
+basis for the nodes $0,1,\dots,D$, which are distinct in $\F$. As $\deg_x\hat G\le D$, we have
+$\hat G(y,x)=\sum_{t=0}^D\Lambda_t(x)\,\hat G(y,t)$ and therefore
+\[
+H(y,x)=\sum_{t=0}^D w_t(x)\,\hat G(y,t),\qquad w_t=\Lambda_t^{(e-1)}\in\Q[x],\ \deg w_t\le D .
+\]
+Given nodes computing $y_1,\dots,y_k$ and $x$, we compute $H$ as follows: $D+1$ copies of the
+circuit for $\hat G$ with the input $x$ replaced by the constants $0,\dots,D$, at a cost of $(D+1)\sigma$
+gates; each $w_t(x)$ by Horner's rule with at most $2D$ gates; $D+1$ products and $D$ additions. The total
+is at most
+\[
+\sigma_H=(D+1)(\sigma+2D+2).
+\]
+The construction works with arbitrary nodes in place of $y_1,\dots,y_k$ and $x$.
+
+\emph{Step 3: a shift.} By \eqref{e:simple} the polynomial $(\partial_xh)(y,p(y))\in\F[y]$ is not
+zero. As $\F$ is infinite there is $\alpha\in\F^k$ with $(\partial_xh)(\alpha,p(\alpha))\ne0$. Put
+\[
+\tilde p(y)=p(y+\alpha),\quad \beta=\tilde p(0)=p(\alpha),\quad \tilde H(y,x)=H(y+\alpha,x),\quad
+\xi=(\partial_x\tilde H)(0,\beta)\in\R .
+\]
+Then $\tilde H\in\R[y,x]$, $\tilde H(y,\tilde p(y))\equiv h(y+\alpha,p(y+\alpha))=0\pmod\eps$, and
+$\xi\equiv(\partial_xh)(\alpha,p(\alpha))\not\equiv0\pmod\eps$, so $\xi$ is a unit of $\R$.
+
+\emph{Step 4: the iteration.} Define $\varphi_0=\beta$ and
+\[
+\varphi_{t+1}=\varphi_t-\xi^{-1}\tilde H(y,\varphi_t)\in\R[y]\qquad(t\ge0).
+\]
+For $t\ge0$ let $I_t\subseteq\R[y]$ be the ideal $\eps\R[y]+(y_1,\dots,y_k)^{t+1}$. We claim that
+\begin{equation}\label{e:newton}
+\varphi_t-\tilde p\in I_t\qquad\text{for all }t\ge0 .
+\end{equation}
+For $t=0$ this holds because $\beta-\tilde p(y)$ has no constant term. For the induction step
+write $\delta=\varphi_t-\tilde p\in I_t$. Taylor expansion in $x$ around $\tilde p$ gives
+$W\in\R[y,x]$ with
+\[
+\tilde H(y,x)=\tilde H(y,\tilde p)+(x-\tilde p)\,(\partial_x\tilde H)(y,\tilde p)+(x-\tilde p)^2\,W(y,x).
+\]
+Here $\tilde H(y,\tilde p)\in\eps\R[y]$ by Step~3, and
+$(\partial_x\tilde H)(y,\tilde p(y))=\xi+\rho$ with $\rho\in(y_1,\dots,y_k)$, because the left-hand side takes the
+value $\xi$ at $y=0$. Substituting $x=\varphi_t$,
+\[
+\varphi_{t+1}-\tilde p=\delta-\xi^{-1}\Bigl(\tilde H(y,\tilde p)+\delta(\xi+\rho)+\delta^2W(y,\varphi_t)\Bigr)
+=-\xi^{-1}\tilde H(y,\tilde p)-\xi^{-1}\delta\rho-\xi^{-1}\delta^2W(y,\varphi_t).
+\]
+The first term lies in $\eps\R[y]$. Since $\delta\in\eps\R[y]+(y)^{t+1}$ and $\rho\in(y)$, the second lies in
+$\eps\R[y]+(y)^{t+2}$, and so does the third because $\delta^2\in\eps\R[y]+(y)^{2t+2}$. This proves \eqref{e:newton}.
+
+\emph{Step 5: the circuit.} Take $t=m$. Since $\deg\tilde p\le m$, the relation
+$\varphi_m-\tilde p\in\eps\R[y]+(y)^{m+1}$ gives
+\[
+(\varphi_m)_{\le m}=\tilde p+\eps q\qquad\text{with } q\in\R[y].
+\]
+A circuit over $\K$ for $\varphi_m$: compute $y_i+\alpha_i$ for $i\le k$ with $k$ gates; start
+from the constant $\beta$; in each of the $m$ steps compute $\tilde H(y,\varphi_t)$ by the
+circuit of Step~2 applied to the nodes $y_i+\alpha_i$ and $\varphi_t$, multiply by the constant
+$\xi^{-1}$ and subtract. This has size at most $k+m(\sigma_H+2)$. By Lemma~\ref{l:trunc}
+there is a circuit over $\K$ of size at most $(m+1)^2\bigl(k+m(\sigma_H+2)+1\bigr)$ computing
+$\tilde p+\eps q$. Replacing each input $y_i$ of that circuit by a gate computing $y_i-\alpha_i$ costs $k$
+gates and gives a circuit computing $p(y)+\eps\,q(y-\alpha)$, with $q(y-\alpha)\in\R[y]$. This circuit
+approximates $p$, and its size is at most the bound in the statement.
+\end{proof}
+
+The denominator in the iteration is the constant $\xi$, not the polynomial
+$\partial_x\tilde H(y,\varphi_t)$; convergence is then only linear, which costs $m$ steps
+in place of $\log m$ and is harmless here.
+
+\section{The generator}\label{s:gen}
+
+\begin{definition}\label{d:gen}
+Let $m\ge2$ and $n\ge1$ be integers. Let $q$ be the least prime with $q\ge m^2$, and let $r\ge1$
+be the least integer with $q^r\ge n$. Let $A=\{0,1,\dots,m^2-1\}\subseteq\Fq$, identified with
+$\{1,\dots,m\}^2$ by $a\mapsto(\lfloor a/m\rfloor+1,\,(a\bmod m)+1)$, and let
+\[
+U=A\times\Fq,\qquad \ell=|U|=m^2q .
+\]
+Let $\phi_1,\dots,\phi_n$ be the first $n$ polynomials of degree less than $r$ over $\Fq$ in
+the lexicographic order of their coefficient vectors, and let
+$S_i=\{(a,\phi_i(a)):a\in A\}\subseteq U$. For seed variables $z=(z_u)_{u\in U}$ let $Z^{(i)}$
+be the $m\times m$ matrix whose entry at the position corresponding to $a\in A$ is
+$z_{(a,\phi_i(a))}$, and put
+\[
+\G_{m,n}=(\G_1,\dots,\G_n),\qquad \G_i(z)=\PERM_m\bigl(Z^{(i)}\bigr)\in\Z[z_u:u\in U].
+\]
+\end{definition}
+
+\begin{lemma}\label{l:design}
+In Definition~\ref{d:gen}: $\ell<2m^4$; $|S_i|=m^2$ for all $i$; $|S_i\cap S_j|\le r-1$ for
+$i\ne j$; and $2^r\le2\sqrt n$.
+\end{lemma}
+
+\begin{proof}
+By Bertrand's postulate $q<2m^2$, so $\ell<2m^4$. The map $a\mapsto(a,\phi_i(a))$ is injective.
+A point of $S_i\cap S_j$ is given by some $a\in A$ with $\phi_i(a)=\phi_j(a)$, and the nonzero
+polynomial $\phi_i-\phi_j$ of degree less than $r$ has at most $r-1$ zeros. If $r=1$ the last claim is clear. If $r\ge2$ then
+$q^{r-1}<n$, so $2^{r-1}<n^{1/\log q}\le\sqrt n$, because $q\ge5$.
+\end{proof}
+
+\begin{theorem}[reconstruction]\label{t:recon}
+Let $\F$ be a field of characteristic zero, let $m\ge2$ and $n,s,d\ge1$, and let
+$f\in\cC_\F(n,s,d)$ be nonzero. If $f\circ\G_{m,n}=0$ in $\F[z_u:u\in U]$, then
+\[
+\Lb_\F(\PERM_m)\;\le\;B(m,n,s,d):=(m+1)^4(d+1)^3\bigl(s+3+3n^{3/2}\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a circuit of size at most $s$ over $\K$ computing $\hat f=f+\eps\tilde f$ with
+$\tilde f\in\R[x_1,\dots,x_n]$. Since $\deg f\le d$, the polynomial $\hat f_{\le d}$ also
+reduces to $f$ modulo $\eps$, and by Lemma~\ref{l:trunc} it is computed by a circuit $\Gamma$
+over $\K$ of size at most $(d+1)^2(s+1)$. We replace $\hat f$ by $\hat f_{\le d}$; now
+$\deg\hat f\le d$.
+
+\emph{Hybrids.} For $0\le i\le n$ let
+\[
+f_i=f\bigl(\G_1(z),\dots,\G_i(z),x_{i+1},\dots,x_n\bigr)\in\F[z_u,x_{i+1},\dots,x_n].
+\]
+Then $f_0=f\ne0$ and $f_n=f\circ\G_{m,n}=0$. Let $i\ge1$ be the least index with $f_i=0$, so that
+$f_{i-1}\ne0$. As $\F$ is infinite there are values $\gamma_u\in\F$ for $u\in U\setminus S_i$ and
+$\eta_j\in\F$ for $i<j\le n$ such that $f_{i-1}$ remains nonzero when $z_u$ is replaced by
+$\gamma_u$ for $u\notin S_i$ and $x_j$ by $\eta_j$ for $j>i$. Write $y=(z_u)_{u\in S_i}$, a
+family of $k=m^2$ variables arranged as the matrix $Z^{(i)}$, and $x=x_i$. For $j<i$ let
+$\pi_j(y)\in\F[y]$ be the polynomial obtained from $\G_j(z)$ by this replacement. Then
+\[
+g(y,x):=f\bigl(\pi_1(y),\dots,\pi_{i-1}(y),x,\eta_{i+1},\dots,\eta_n\bigr)
+\]
+is the specialization of $f_{i-1}$, so $g\ne0$; and $g\bigl(y,\PERM_m(y)\bigr)$ is the
+specialization of $f_i$, so
+\[
+g\bigl(y,\PERM_m(y)\bigr)=0 .
+\]
+
+\emph{The polynomials $\pi_j$ are cheap.} The polynomial $\G_j$ has degree at most one in each
+seed variable, and of the variables $z_u$, $u\in S_j$, only those with $u\in S_i\cap S_j$
+survive the replacement. By Lemma~\ref{l:design} there are at most $r-1$ of them, so by
+Lemma~\ref{l:multilin} $\Lc_\F(\pi_j)\le3\cdot2^{r-1}$.
+
+\emph{An approximating circuit.} Put
+$\hat G(y,x)=\hat f\bigl(\pi_1(y),\dots,\pi_{i-1}(y),x,\eta_{i+1},\dots,\eta_n\bigr)$. Then
+$\hat G\in\R[y,x]$, $\hat G\equiv g\pmod\eps$, and $\deg_x\hat G\le d$. Feeding circuits for
+the $\pi_j$ and the constants $\eta_j$ into $\Gamma$ gives a circuit over $\K$ for $\hat G$ of size
+\[
+\sigma\le(d+1)^2(s+1)+3(n-1)2^{r-1}\le(d+1)^2(s+1)+3n^{3/2},
+\]
+using $2^{r-1}\le\sqrt n$ from Lemma~\ref{l:design}.
+
+\emph{Conclusion.} Lemma~\ref{l:root} with $D=d$, $k=m^2$ and $p=\PERM_m$, which has degree
+$m$, gives
+\[
+\Lb_\F(\PERM_m)\le(m+1)^2\Bigl(m(d+1)(\sigma+2d+2)+2m+m^2+1\Bigr)+m^2 .
+\]
+We have $\sigma+2d+2\le(d+1)^2\bigl(s+3+3n^{3/2}\bigr)$. With
+$\Sigma=(d+1)^3\bigl(s+3+3n^{3/2}\bigr)\ge56$ the right-hand side is at most
+\[
+(m+1)^2\bigl(m\Sigma+(m+1)^2\bigr)+m^2\le(m+1)^3\Sigma+2(m+1)^4
+\le(m+1)^4\Sigma\Bigl(\frac1{m+1}+\frac2\Sigma\Bigr)<(m+1)^4\Sigma,
+\]
+since $m\ge2$.
+\end{proof}
+
+\begin{corollary}[hitting sets from hardness]\label{c:hit}
+Let $\F$ be a field of characteristic zero, $m\ge2$ and $n,s,d\ge1$, and suppose that
+$\Lb_\F(\PERM_m)>B(m,n,s,d)$. Then
+\[
+\cH=\G_{m,n}\bigl(\{0,1,\dots,d\}^U\bigr)\subseteq\Z^n
+\]
+is a hitting set for $\cC_\F(n,s,d)$. It has at most $(d+1)^{\ell}\le(d+1)^{2m^4}$ points, whose
+coordinates are integers between $0$ and $m!\,d^m$, and it can be listed with
+$O\bigl((d+1)^{\ell}\,n\,2^mm^2\bigr)$ arithmetic operations on integers of at most
+$m\log(md+1)+1$ bits, after computing the design in time polynomial in $m$ and $n$.
+\end{corollary}
+
+\begin{proof}
+Let $f\in\cC_\F(n,s,d)$ be nonzero. By Theorem~\ref{t:recon}, $f\circ\G_{m,n}\ne0$. Each $\G_i$ has
+degree at most one in each variable $z_u$, and $f$ has total degree at most $d$, so
+$f\circ\G_{m,n}$ has degree at most $d$ in each $z_u$. A nonzero polynomial of degree at
+most $d$ in each variable does not vanish on $\{0,1,\dots,d\}^U$, since $0,\dots,d$ are
+distinct in $\F$. So $f(\G_{m,n}(z))\ne0$ for some $z\in\{0,\dots,d\}^U$. The permanent of an
+$m\times m$ matrix with entries in $\{0,\dots,d\}$ lies between $0$ and $m!\,d^m$, and Ryser's
+formula \cite{Rys63} computes it with $O(2^mm^2)$ operations.
+\end{proof}
+
+\section{The choice of $m$}\label{s:param}
+
+\begin{proof}[Proof of Theorem~\ref{t:general}]
+Let $n,s,d\le N$ with $N\ge2$. Then $(d+1)^3\le(3N/2)^3$ and
+$s+3+3n^{3/2}\le N^{3/2}\bigl(2^{-1/2}+3\cdot2^{-3/2}+3\bigr)<4.8\,N^{3/2}$, so
+\[
+B(m,n,s,d)<16.2\,(m+1)^4N^{9/2}\le(m+1)^4N^{9},
+\]
+because $N^{9/2}\ge2^{9/2}>16.2$. So \eqref{e:hard} implies $\Lb_\F(\PERM_m)>B(m,n,s,d)$, and
+Corollary~\ref{c:hit} applies.
+\end{proof}
+
+In the three proofs below, $\cH_N$ is the set $\G_{m,N}(\{0,\dots,N\}^U)$ of
+Corollary~\ref{c:hit} with $n=s=d=N$ and a suitable $m=m(N)$; by Theorem~\ref{t:general} it
+is a hitting set for $\cC_\F(N,N,N)$ for every field $\F$ of characteristic zero as soon as
+\eqref{e:hard} holds for all such fields. By Corollary~\ref{c:hit},
+\begin{equation}\label{e:size}
+\ln|\cH_N|\le2m^4\ln(N+1),
+\end{equation}
+and $\cH_N$ is listed in time $|\cH_N|\cdot2^m\cdot(mN)^{O(1)}$ on a Turing machine.
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Let $\kappa=\sqrt{10/c_B}$, $\lambda_0=\kappa\sqrt{\ln N}\,\ln\ln N$ and
+$m=\lceil e^{\lambda_0}\rceil$. The function $\psi(t)=t^2/(\ln t)^2$ is increasing for $t\ge e$,
+and $\ln m\ge\lambda_0$. For large $N$ we have $\lambda_0\ge e$ and
+$\ln\lambda_0=\ln\kappa+\tfrac12\ln\ln N+\ln\ln\ln N\le\ln\ln N$, hence
+\[
+\psi(\ln m)\ge\psi(\lambda_0)\ge\frac{\kappa^2\ln N\,(\ln\ln N)^2}{(\ln\ln N)^2}=\kappa^2\ln N .
+\]
+For large $N$ also $m\ge m_B$, and Input~\ref{in:B} gives
+$\Lb_\F(\PERM_m)\ge\exp(c_B\kappa^2\ln N)=N^{10}$. On the other hand
+$(m+1)^4\le(2e^{\lambda_0})^4=16\exp(4\kappa\sqrt{\ln N}\ln\ln N)<N$ for large $N$. So
+\eqref{e:hard} holds for all $N\ge N_0$. By \eqref{e:size},
+\[
+\ln|\cH_N|\le2\,(2e^{\lambda_0})^4\ln(N+1)\le\exp\bigl(4\kappa\sqrt{\ln N}\,\ln\ln N+\ln\ln(N+1)+4\bigr),
+\]
+and $2^m\le\exp(2e^{\lambda_0})$. Both the size and the running time are at most
+$\exp\exp(C\sqrt{\ln N}\ln\ln N)$ for a suitable $C$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:mainA}]
+Let $C_A=12/c_A$, $\mu=\lceil(C_A\log N)^{3/4}\rceil$ and $m=2^\mu$. Then
+\[
+m^{c_A(\log m)^{1/3}}=2^{c_A\mu^{4/3}}\ge2^{c_AC_A\log N}=N^{12},
+\]
+and for large $N$ we have $m\ge m_A$,
+so Input~\ref{in:A} gives $\Lb_\F(\PERM_m)>(N^{12}-1)/4\ge N^{10}$. Moreover, for large $N$,
+\[
+(m+1)^4\le16\cdot2^{4\mu}\le256\cdot2^{4(C_A\log N)^{3/4}}=256\,N^{4C_A^{3/4}(\log N)^{-1/4}}<N .
+\]
+So \eqref{e:hard} holds. By \eqref{e:size},
+$\ln|\cH_N|\le 32\cdot2^{4(C_A\log N)^{3/4}}\ln(N+1)$, and $2^m\le\exp\bigl(2\cdot2^{(C_A\log N)^{3/4}}\bigr)$.
+Both the size and the running time are at most $\exp\exp(C(\ln N)^{3/4})$ for a suitable $C$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:ports}]
+Let $m=\lceil(10\log N)^{1/\eps_0}\rceil$. For large $N$ we have $m\ge m_C$, and
+Input~\ref{in:C} gives $\Lb_\F(\PERM_m)>2^{m^{\eps_0}}\ge N^{10}>(m+1)^4N^9$, since $(m+1)^4$ is
+polylogarithmic in $N$. By \eqref{e:size}, $\ln|\cH_N|\le2m^4\ln(N+1)=O\bigl((\ln N)^{1+4/\eps_0}\bigr)$,
+and $2^m=\exp\bigl(O((\ln N)^{1/\eps_0})\bigr)$.
+\end{proof}
+
+\begin{remark}[explicitness]\label{r:explicit}
+The algorithms depend on $c_B$, $c_A$ or $\eps_0$ through the choice of $m$, and they are correct
+only for $N\ge N_0$, where $N_0$ depends on the thresholds $m_B$, $m_A$, $m_C$. The sources prove
+that these constants exist and do not give values. To obtain an algorithm that does not
+depend on unknown constants, take $m=\lceil\exp(\sqrt{\ln N}(\ln\ln N)^2)\rceil$ in the proof of
+Theorem~\ref{t:main}: then $\psi(\ln m)\ge\ln N\,(\ln\ln N)^2$ for large $N$, so
+\eqref{e:hard} holds for all large $N$ whatever the value of $c_B$, and the bounds become
+$\exp\exp\bigl(O(\sqrt{\ln N}(\ln\ln N)^2)\bigr)$. The threshold beyond which the output is
+guaranteed remains inexplicit.
+\end{remark}
+
+\section{Applications}\label{s:apps}
+
+Throughout this section $\cH_N$ is the set of Theorem~\ref{t:main} for $N\ge N_0$. For $N<N_0$ we let
+$\cH_N=\{0,\dots,N\}^N$, which is a hitting set for all polynomials of degree at most $N$ in $N$
+variables; this affects running times only by a constant. We write $T(N)=\exp\exp(C\sqrt{\ln N}\ln\ln N)$.
+A hitting set for $\cC_\F(N,N,N)$ gives one for polynomials in $n\le N$ variables by keeping the first $n$ coordinates.
+
+\subsection{Identity testing for explicitly given circuits}
+For a circuit with integer constants define the \emph{syntactic degree} of a node by
+$\sdeg(v)=1$ for inputs, $\sdeg(u\pm w)=\max(\sdeg u,\sdeg w)$ and
+$\sdeg(u\times w)=\sdeg u+\sdeg w$. The degree of the polynomial computed at $v$ is at most
+$\sdeg(v)$. Constants are given degree one so that the numbers arising in an evaluation stay
+small: without this, a circuit of size $s$ can compute the constant $2^{2^s}$.
+
+\begin{corollary}\label{c:pit}
+There is a deterministic algorithm that, given a circuit $\Phi$ of size $s$ whose inputs are
+variables and integers of absolute value less than $2^b$ and whose output has syntactic
+degree at most $d$, decides whether $\Phi$ computes the zero polynomial in time
+$T(N)\cdot b^{O(1)}$, where $N=\max(2s,d)$.
+\end{corollary}
+
+\begin{proof}
+At most $2s$ variables occur in $\Phi$; rename them $x_1,\dots,x_n$ with $n\le2s\le N$. The
+polynomial $f$ computed by $\Phi$ has $\deg f\le d$ and $\Lc_\Q(f)\le s$, so
+$f\in\cC_\Q(N,N,N)$, and $f=0$ if and only if $f$ vanishes on $\cH_N$. The algorithm evaluates
+$\Phi$ at all points of $\cH_N$ in exact integer arithmetic. By induction on the depth $h_v$ of a
+node $v$, its value at a point with coordinates of absolute value at most $M$ is at most
+$(2^{h_v}M')^{\sdeg(v)}$ in absolute value, where $M'=\max(M,2^b)$. So all numbers have at most $d(s+b+\log M)$ bits,
+and $\log M\le m\log(mN)+1$ with $m=N^{o(1)}$ by Corollary~\ref{c:hit}.
+\end{proof}
+
+This proves Corollary~\ref{c:pit-intro}.
+
+\subsection{Edmonds's problem}
+
+\begin{proof}[Proof of Corollary~\ref{c:edmonds-intro}]
+Let $M=A_0+\sum_{i=1}^nx_iA_i$ with $A_i\in\Z^{\nu\times\nu}$. The determinant of a $\rho\times\rho$
+matrix has a division-free circuit of size at most $c_0\rho^4$ for an absolute constant $c_0$
+\cite{Ber84,MV97}. Each entry of $M$ is computed with $2n$ gates. So every minor $\Delta$ of
+$M$ satisfies $\deg\Delta\le\nu$ and $\Lc_\Q(\Delta)\le c_0\nu^4+2n\nu^2$. Let
+$N=\lceil c_0\nu^4\rceil+2n\nu^2+n$. Let $\rho^*$ be the rank of $M$ over $\Q(x)$. Then
+$\rk M(a)\le\rho^*$ for every $a\in\Q^n$, and some $\rho^*\times\rho^*$ minor $\Delta^*$ is a
+nonzero polynomial in $\cC_\Q(N,N,N)$. Hence $\Delta^*(a)\ne0$ for some $a\in\cH_N$, and
+\[
+\rho^*=\max_{a\in\cH_N}\rk M(a).
+\]
+The algorithm computes the right-hand side by Gaussian elimination over $\Q$. Since
+$\ln N=O(\ln(\nu+n))$, the running time is as stated.
+\end{proof}
+
+\subsection{Exact Matching}
+
+\begin{proof}[Proof of Corollary~\ref{c:em-intro}]
+Let the graph have vertex set $\{1,\dots,\nu\}$ and edge set $E$; if $\nu$ is odd the answer is no, so
+let $\nu$ be even. Let $R\subseteq E$ be the set of red edges. Let $T$ be the skew-symmetric $\nu\times\nu$ matrix with
+$T_{uv}=x_e\,y^{[e\in R]}$ for $e=\{u,v\}\in E$, $u<v$, and $T_{uv}=0$ for non-adjacent $u<v$. Its
+Pfaffian is
+\[
+\Pf(T)=\sum_{M}\pm\,y^{|M\cap R|}\prod_{e\in M}x_e=\sum_{j=0}^{\nu/2}y^jP_j(x),
+\]
+the sum over the perfect matchings $M$. Distinct matchings give distinct monomials in $x$, so
+$P_k\ne0$ if and only if there is a perfect matching with exactly $k$ red edges. The
+Pfaffian of a $\nu\times\nu$ skew-symmetric matrix has a division-free circuit of size
+$\nu^{O(1)}$ \cite{MSV04,Rot01}. By interpolation in $y$ at the points $0,\dots,\nu/2$, the
+polynomial $P_k$ is a rational linear combination of the polynomials $\Pf(T(x,t))$,
+$t=0,\dots,\nu/2$. So $\deg P_k=\nu/2$ and $\Lc_\Q(P_k)\le\nu^{c_1}$ for an absolute constant
+$c_1$, and $P_k\in\cC_\Q(N,N,N)$ with $N=\nu^{c_1}$, which is at least $|E|$ if $c_1\ge2$. The
+algorithm goes through the points $a\in\cH_N$, restricted to the coordinates indexed by $E$. For
+each it computes the integers $\Pf(T(a,t))$ for $t=0,\dots,\nu/2$ exactly, interpolates to
+obtain the coefficient $P_k(a)$ of $y^k$ in $\Pf(T(a,y))$, and answers yes if and only if
+$P_k(a)\ne0$ for some $a$. The Pfaffian of an integer matrix is computed in polynomial time \cite{MSV04}. As $\ln N=O(\ln\nu)$, the running time is as stated.
+\end{proof}
+
+\begin{remark}[factorization]
+Kopparty, Saraf and Shpilka \cite{KSS15} showed that deterministic factorization of
+multivariate polynomials given by circuits reduces in deterministic polynomial time to identity testing for circuits of
+polynomially related size and degree. Combined with Theorem~\ref{t:main} their reduction
+should give factorization in time $2^{N^{o(1)}}$; we have not checked the parameters of the
+reduction and do not state this as a theorem.
+\end{remark}
+
+\section{Remarks}\label{s:remarks}
+
+\begin{remark}[positive characteristic]
+Characteristic zero is used in three places in Lemma~\ref{l:root}: $e!\ne0$ for
+the multiplicity $e\le D$; the interpolation nodes $0,\dots,D$ are distinct; and $\F$ is infinite. The first two hold in
+characteristic $p>D$, and the third can be arranged by passing to an infinite extension
+field, over which the lower bounds of \cite{AnthVP,OAIHC} hold as well. In the application
+$D=d$. So for a fixed prime $p\ne2$ the same argument should give hitting sets, with points in an extension
+field with more than $d$ elements, for polynomials of degree $d<p$ of small approximative
+complexity over fields of characteristic $p$. The thresholds in the sources depend on $p$,
+so this covers only degrees below $p$ and sizes that are large in terms of $p$. For degrees
+$d\ge p$ the root lemma fails as stated, because a root can have multiplicity divisible by $p$;
+see \cite{And20} for what is known. We have not written out the details for positive characteristic and claim no theorem there.
+\end{remark}
+
+\begin{remark}[limits of the method]
+With a lower bound $h(m)$ for $\PERM_m$, the method needs $h(m)>N^{O(1)}$ and produces a hitting set of size
+$N^{O(m^4)}$. A quasi-polynomial $h$ can therefore not give better than
+$m=\exp\bigl((\ln N)^{\Omega(1)}\bigr)$, and a bound $h(m)=2^{m^{\eps}}$ gives quasi-polynomial size. Hitting
+sets of polynomial size need different generators and hardness of polynomials in few
+variables \cite{GKSS22}. A more economical design would shorten the seed, which affects only lower-order terms in the exponents.
+\end{remark}
+
+\begin{remark}[consistency with the converse direction]
+By \cite{KI04}, a deterministic identity test running in subexponential time implies that
+$\mathsf{NEXP}\not\subseteq\mathsf{P/poly}$ or that the permanent has no arithmetic circuits of polynomial size. The second
+alternative is the hypothesis from which we started, so Theorem~\ref{t:main} yields no new lower
+bound by this route.
+\end{remark}
+
+\begin{remark}[the Hamiltonian cycle polynomial]
+Both sources prove the same lower bounds for the Hamiltonian cycle polynomial, which also has
+degree at most one in each variable. The proofs above use only this property and the degree of the hard polynomial, so $\HC_m$
+can replace $\PERM_m$ throughout. The hitting set is then different, and no statement is gained.
+\end{remark}
+
+\appendix
+
+\section{The statements taken from the sources}\label{a:ledger}
+\sloppy
+
+The repositories were read at the following commits.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{github.com/anthropics/formal-math} & \texttt{487d55985d80f85f6b749248c513ec43eae38336}\\
+\texttt{github.com/openai/math} & \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}\\
+\texttt{github.com/AxiomMath/erh-totally-real} & \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third repository, on the extended Riemann hypothesis for totally real fields, is not
+used in this paper.
+
+\medskip\noindent\textbf{Input A.} File \texttt{vp-vnp/Statement.lean}, definition
+\texttt{MainTheoremApprox}, proved as \texttt{Solution.mainTheoremApprox}; in
+\texttt{vp-vnp/paper.pdf} it is Theorem~1.4, proved as Theorem~N.5. The Lean statement reads:
+there is $c>0$ such that for every $p$ there is $m_0$ such that for every field $F$ of
+characteristic $p$, every $m\ge m_0$ and every $s$: if $p\ne2$ and
+\texttt{Approximates (perm F m) s} holds, then $m^{c(\log_2m)^{1/3}}<s$. Here \texttt{Approximates f s} says that a list of $s$
+polynomials over the Laurent series, each a variable, a constant, or a sum or product of two
+earlier entries, contains a polynomial whose coefficients have no terms of negative order
+in $\eps$ and whose terms of order zero form $f$.
+
+\medskip\noindent\textbf{Input B.} File \texttt{paper.pdf} in the folder
+\begin{center}
+\footnotesize\texttt{preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026},
+\end{center}
+Theorem~1.1: there is an absolute constant $c>0$ such that for each characteristic $\chi$
+there is $N_0(\chi)$ such that over every field $F$ of characteristic $\chi$ and for every
+$N\ge N_0(\chi)$ the degree-component border size satisfies
+$L_F^{[N]}(\HC_N)\ge\exp\bigl(c(\log N)^2/(\log\log N)^2\bigr)$, and the same holds for the permanent
+if $\chi\ne2$. According to \texttt{lean/docs/379.md} in the same repository, the Lean
+development proves that these polynomials need more than $N^C$ exact gates for every
+fixed $C$, and the stronger bound for approximating circuits ``remains unformalized''.
+
+\medskip\noindent\textbf{Input C.} Same manuscript, Theorem~12.2: for a characteristic $\chi$
+admitting ports there are $\sigma,\eps>0$ such that $L_F^{[N]}(\HC_N)>2^{N^{\eps}}$ for all
+large $N$ over every field of characteristic $\chi$, including $\chi=0$, and the same for
+the permanent if $\chi\ne2$. The manuscript does not determine which characteristics admit ports.
+
+\section{The accompanying scripts}\label{a:scripts}
+
+The archive contains Python scripts that execute the constructions of the paper on small
+examples. They are sanity checks and form no part of the proofs.
+
+\begin{itemize}[leftmargin=2em]
+\item \texttt{slp.py}, \texttt{check\_root\_lemma.py}: circuits over $\Q(\eps)$ with exact gate
+counting. The construction in the proof of Lemma~\ref{l:root} is run literally on five
+examples, with roots of multiplicity one, two and three, with perturbations of order $\eps$, with
+constants having a pole at $\eps=0$, and with a case that needs a nonzero shift $\alpha$. In each
+case the script verifies symbolically that the output is regular at $\eps=0$, that it reduces
+to $p$ modulo $\eps$, and that the size is at most the bound of the lemma.
+\item \texttt{generator.py}: the design and the map $\G_{m,n}$ of Definition~\ref{d:gen};
+verifies the claims of Lemma~\ref{l:design} for 24 pairs $(m,n)$.
+\item \texttt{bounds\_check.py}: checks the inequalities in the proofs of
+Theorems~\ref{t:recon} and~\ref{t:general} and the count in Lemma~\ref{l:models}(a) on grids of
+parameters, and tabulates, for hypothetical values of the constants, the least $m$ satisfying
+\eqref{e:hard} and the resulting size of the hitting set.
+\item \texttt{pit\_demo.py}: evaluates a few polynomials, given as black boxes, at points
+of $\G_{2,12}$. With $m=2$ there is no guarantee; the script only illustrates the interface.
+\end{itemize}
+The output of all scripts is in \texttt{scripts/output.txt}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{And20} R.~Andrews, Algebraic hardness versus randomness in low characteristic,
+in \emph{35th Computational Complexity Conference (CCC 2020)}, LIPIcs 169, 37:1--37:32.
+
+\bibitem{AnthVP} Claude (Anthropic), \emph{$\mathsf{VP}\ne\mathsf{VNP}$ over every field}, manuscript and Lean 4
+formalization, 2026, \url{https://github.com/anthropics/formal-math}, folder \texttt{vp-vnp}.
+
+\bibitem{Ber84} S.~J.~Berkowitz, On computing the determinant in small parallel time using a
+small number of processors, \emph{Inform. Process. Lett.} 18 (1984), 147--150.
+
+\bibitem{Bur04} P.~B\"urgisser, The complexity of factors of multivariate polynomials,
+\emph{Found. Comput. Math.} 4 (2004), 369--396.
+
+\bibitem{DL78} R.~A.~DeMillo and R.~J.~Lipton, A probabilistic remark on algebraic program
+testing, \emph{Inform. Process. Lett.} 7 (1978), 193--195.
+
+\bibitem{Edm67} J.~Edmonds, Systems of distinct representatives and linear algebra,
+\emph{J. Res. Nat. Bur. Standards Sect. B} 71 (1967), 241--245.
+
+\bibitem{FS18} M.~A.~Forbes and A.~Shpilka, A PSPACE construction of a hitting set for the
+closure of small algebraic circuits, in \emph{Proc. 50th STOC}, 2018, 1180--1192.
+
+\bibitem{GKSS22} Z.~Guo, M.~Kumar, R.~Saptharishi and N.~Solomon, Derandomization from algebraic
+hardness, \emph{SIAM J. Comput.} 51 (2022), 315--335.
+
+\bibitem{GSS19} Z.~Guo, N.~Saxena and A.~Sinhababu, Algebraic dependencies and PSPACE algorithms
+in approximative complexity over any field, \emph{Theory Comput.} 15 (2019), no.~16, 1--30.
+
+\bibitem{KI04} V.~Kabanets and R.~Impagliazzo, Derandomizing polynomial identity tests means
+proving circuit lower bounds, \emph{Comput. Complexity} 13 (2004), 1--46.
+
+\bibitem{Kal89} E.~Kaltofen, Factorization of polynomials given by straight-line programs, in
+\emph{Randomness and Computation}, Adv. Comput. Res. 5, JAI Press, 1989, 375--412.
+
+\bibitem{KSS15} S.~Kopparty, S.~Saraf and A.~Shpilka, Equivalence of polynomial identity
+testing and polynomial factorization, \emph{Comput. Complexity} 24 (2015), 295--331.
+
+\bibitem{MSV04} M.~Mahajan, P.~R.~Subramanya and V.~Vinay, The combinatorial approach yields an
+NC algorithm for computing Pfaffians, \emph{Discrete Appl. Math.} 143 (2004), 1--16.
+
+\bibitem{MV97} M.~Mahajan and V.~Vinay, Determinant: combinatorics, algorithms, and complexity,
+\emph{Chicago J. Theoret. Comput. Sci.} 1997, Article~5.
+
+\bibitem{MVV87} K.~Mulmuley, U.~V.~Vazirani and V.~V.~Vazirani, Matching is as easy as matrix
+inversion, \emph{Combinatorica} 7 (1987), 105--113.
+
+\bibitem{NW94} N.~Nisan and A.~Wigderson, Hardness vs randomness, \emph{J. Comput. System Sci.}
+49 (1994), 149--167.
+
+\bibitem{OAIHC} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent},
+manuscript, November 24, 2026, \url{https://github.com/openai/math}, family 379.
+
+\bibitem{PY82} C.~H.~Papadimitriou and M.~Yannakakis, The complexity of restricted spanning tree
+problems, \emph{J. ACM} 29 (1982), 285--309.
+
+\bibitem{Rot01} G.~Rote, Division-free algorithms for the determinant and the Pfaffian:
+algebraic and combinatorial approaches, in \emph{Computational Discrete Mathematics}, LNCS 2122,
+Springer, 2001, 119--135.
+
+\bibitem{Rys63} H.~J.~Ryser, \emph{Combinatorial Mathematics}, Carus Math. Monographs 14, Math.
+Assoc. America, 1963.
+
+\bibitem{Sch80} J.~T.~Schwartz, Fast probabilistic algorithms for verification of polynomial
+identities, \emph{J. ACM} 27 (1980), 701--717.
+
+\bibitem{Zip79} R.~Zippel, Probabilistic algorithms for sparse polynomials, in \emph{Symbolic
+and Algebraic Computation (EUROSAM '79)}, LNCS 72, Springer, 1979, 216--226.
+
+\end{thebibliography}
+
+\end{document}

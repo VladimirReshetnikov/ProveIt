@@ -1,0 +1,155 @@
+\section{Interpretation, checks, and scope}
+\label{sec:checks}
+
+\subsection{Why the exponent is one quarter}
+
+At the four-state critical point the quadratic information loss cancels.
+The surviving local drift is cubic:
+\[
+ m_{k+1}=m_k-\kappa_dm_k^3+o(m_k^3).
+\]
+Thus \(m_k^{-2}\) grows linearly and \(m_k\) has order \(k^{-1/2}\).
+The posterior fluctuates on the square root of that information scale,
+giving \(k^{-1/4}\). The Gaussian limit identifies the shape and constants;
+a moment bound alone would not do so.
+
+Inside \(d\lambda_N^2=1+\alpha/N\), linear amplification and cubic loss
+accumulate on the same depth scale. The inverse information approximately
+obeys
+\[
+ y_{k+1}=(1+\alpha/N)^{-2}y_k+2\kappa_d+o(1).
+\]
+Its homogeneous part transports the initial leaf information; its
+inhomogeneous part accumulates nonlinear loss. The explicit sum is
+\cref{eq:rho}. Repetitions accumulate root-conditional evidence until
+the total information \(k_Nm_N\) becomes order one.
+
+\subsection{Numerical interpretation at degree two}
+
+At \(d=2,\alpha=0,b=\infty\), the constants are
+\[
+ \kappa_2\simeq0.6658489652,\qquad
+ \rho_2(0,\infty)\simeq0.8665570055.
+\]
+In particular,
+\[
+ V_N\sim0.3713715537\,N^{-1/4},\qquad
+ B_N(1)-1/4\sim0.2766188170\,N^{-1/4}.
+\]
+The following coefficients evaluate \cref{eq:fixed-success}:
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Target success & \(50\%\)&\(75\%\)&\(90\%\)&\(95\%\)&\(99\%\)\\
+\midrule
+\(K_N(s)/\sqrt N\) limit &
+0.606012&2.449159&5.201786&7.360491&12.477721\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are asymptotic constants, not finite-depth performance guarantees.
+The scale counts full independent broadcasts, each revealing \(2^N\)
+leaves in this example.
+
+\subsection{Verification and reproducibility}
+
+The archive provides the editable \LaTeX{} sources and compiled PDF,
+exact symbolic checks, numerical tables, and the scripts that generate
+the figures. Specifically, \texttt{code/verify\_algebra.py} checks the
+degree-six posterior identities with exact rational arithmetic for two
+and three branches and checks the simplification of \(\kappa_d\).
+\texttt{code/numerics.py} evaluates the formulas, checks \(\mu_4\)
+against independent quadrature, and produces the tables and figures.
+Machine-readable results record the checks and software versions.
+
+The algebra script checks coefficients, not uniform remainder estimates
+or limit exchanges. Those are the proofs in the preceding sections.
+The figures evaluate theorem curves; they are not simulations.
+No new Lean or other proof-assistant verification is claimed, and the
+underlying repository build was not rerun.
+
+\subsection{What the result does and does not assert}
+
+The theorem holds for each fixed regular degree \(d\), symmetric
+ferromagnetic four-state channels, independent leaf noise, and the stated
+shrinking window. It does not assert identical constants for arbitrary
+nonregular trees, random offspring, asymmetric channels, or correlated
+noise. The repeated-experiment theorem explicitly requires independence
+conditional on a shared hidden root.
+
+The proof accepts the repository input under the requested premise.
+The new result is supported by a human-readable mathematical argument,
+exact algebra checks, and internal proof review. The literature audit
+supports a candidate original extension, not an absolute priority claim.
+
+\appendix
+\section{Dependency and verification map}
+
+The central input is Proposition 3.2 in the source file
+\texttt{03-cone.tex}, located in the \texttt{build/sections/}
+directory of the pinned four-state threshold manuscript
+\cite{OpenAIPotts}. Its \texttt{04-tree-decay.tex} also states the
+regular-tree cubic upper inequality. The elementary lower product
+calculus appears in the capacity companion \cite{OpenAICapacity};
+the required identity is independently proved here in \cref{lem:basic}.
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.57\linewidth}}
+\toprule
+Item & Status\\
+\midrule
+Preserved posterior saving & Imported, explicitly accepted premise\\
+Cubic coefficient & Known antecedent; rederived and exactly checked\\
+Uniform noisy-boundary tracking & Proved in \cref{sec:moments,sec:normalform}\\
+Two-parameter scaling & Proved by an inverse-square recurrence\\
+Gaussian posterior limit & Proved by finite-block characteristic functions\\
+Repetition laws & Conditional CLT and separate Hellinger-tilt proof\\
+Historical priority & Targeted search; not certified\\
+New formal verification & Not supplied\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{OpenAIPotts}
+OpenAI.
+\emph{The Reconstruction Threshold for the Ferromagnetic Four-State Potts
+Model}. October 5, 2026. Repository manuscript, \texttt{openai/math},
+commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026}{Pinned source directory}.
+Proposition 3.2 is the accepted input.
+
+\bibitem{OpenAICapacity}
+OpenAI.
+\emph{A Capacity Criterion for Four-State Potts Reconstruction on Trees}.
+October 5, 2026. Same repository and commit.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Capacity-Criterion-for-Four-State-Potts-Reconstruction-on-Trees-October-5-2026}{Pinned source directory}.
+
+\bibitem{MSS}
+E. Mossel, A. Sly, and Y. Sohn.
+\emph{Exact Phase Transitions for Stochastic Block Models and
+Reconstruction on Trees}.
+\href{https://arxiv.org/abs/2212.03362v2}{arXiv:2212.03362v2},
+February 22, 2025. Proposition 4.12 and equation (106).
+
+\bibitem{JKLM}
+V. Jain, F. Koehler, J. Liu, and E. Mossel.
+\emph{Accuracy-Memory Tradeoffs and Phase Transitions in Belief
+Propagation}. Proceedings of Machine Learning Research
+\textbf{99} (2019), 1756--1771.
+\url{https://proceedings.mlr.press/v99/jain19b.html}.
+
+\bibitem{YuPolyanskiy}
+Q. Yu and Y. Polyanskiy.
+\emph{Broadcasting on Trees Near Criticality: Perturbation Theory}.
+IEEE International Symposium on Information Theory, 2021.
+\href{https://people.lids.mit.edu/yp/homepage/data/isit2023_uniqbp.pdf}{Author-hosted manuscript}.
+
+\bibitem{Kang}
+M. Kang.
+\emph{Weighted Capacity for Four-State Reconstruction with Variable Edge
+Channels}. November 17, 2026.
+\href{https://mathdb.com/abs/2611.00119v1}{MathDB 2611.00119v1};
+\href{https://doi.org/10.5281/zenodo.23270742}{doi:10.5281/zenodo.23270742}.
+Conditional extension using the same posterior-saving input.
+\end{thebibliography}

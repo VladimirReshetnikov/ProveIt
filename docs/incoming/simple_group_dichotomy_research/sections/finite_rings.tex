@@ -1,0 +1,72 @@
+% Optional elementary extension of the all-prime theorem.
+\section{Finite characteristic rings and arbitrary finite alphabets}
+\label{sec:finite-rings}
+
+\begin{proposition}\label{prop:finite-characteristic}
+Suppose that a group $S$ has the following property: for every prime $p$,
+there are $a_p,b_p\in\mathbb F_p[S]$ with
+$a_pb_p=1\ne b_pa_p$. Then $R[S]$ is not directly finite for every
+nonzero unital ring $R$ of finite characteristic. In particular,
+$(\mathbb Z/n\mathbb Z)[S]$ is not directly finite for every $n\geq2$.
+\end{proposition}
+
+\begin{proof}
+First fix a prime $p$ and an integer $r\geq1$. Lift the coefficients of
+$a_p,b_p$ arbitrarily to obtain $A_0,B_0\in(\mathbb Z/p^r\mathbb Z)[S]$.
+There is $C$ in the same group algebra with $A_0B_0=1+pC$.
+The element $U=1+pC$ is invertible, with
+\[
+ U^{-1}=\sum_{j=0}^{r-1}(-pC)^j,
+\]
+because $(pC)^r=0$. Set $A=U^{-1}A_0$ and $B=B_0$.
+Then $AB=1$, whereas $BA\ne1$ because reduction modulo $p$ sends
+$BA$ to $b_pa_p\ne1$.
+
+For $n\geq2$, write $n=\prod_{i=1}^t p_i^{r_i}$. The Chinese remainder
+isomorphism extends coefficientwise to
+\[
+ (\mathbb Z/n\mathbb Z)[S]
+   \cong\prod_{i=1}^t(\mathbb Z/p_i^{r_i}\mathbb Z)[S].
+\]
+A counterexample pair in one factor, together with the identity pair
+in each remaining factor, gives a counterexample in the product.
+Finally, if $R$ has characteristic $n$, the map
+$\mathbb Z/n\mathbb Z\to R$ sending $1$ to $1_R$ is injective and has
+central image. It induces an injective unital group-algebra map, so the
+same pair remains a counterexample in $R[S]$.
+\end{proof}
+
+\begin{corollary}\label{cor:every-finite-alphabet}
+Suppose in addition that $S$ is infinite and simple. For each integer
+$n\geq2$, let $X_n=(\mathbb Z/n\mathbb Z)^S$. There is a nonzero
+$(\mathbb Z/n\mathbb Z)$-linear shift of finite type $Z_n\subseteq X_n$
+and an equivariant linear conjugacy
+\[
+ X_n\cong X_n\times Z_n
+\]
+given, in both directions, by finite local rules. The shift $Z_n$ is
+strongly irreducible, has dense finitely supported points, and has zero
+as its only periodic point. Also $X_n$ admits an injective nonsurjective
+linear cellular automaton. Consequently, for every finite alphabet
+$A$ with $|A|\geq2$, the full shift $A^S$ admits an injective
+nonsurjective cellular automaton.
+\end{corollary}
+
+\begin{proof}
+Use the pair $A,B$ from Proposition~\ref{prop:finite-characteristic} over
+the finite commutative ring $\mathbb Z/n\mathbb Z$, and put
+$e=1-BA$. Every step of the proof of
+Theorem~\ref{thm:full-shift-absorption} applies over a finite commutative
+ring: it uses ring identities, finite local rules, and
+$\varepsilon(BA)=\varepsilon(B)\varepsilon(A)=1$, rather than division
+by arbitrary coefficients. The coefficient representation remains
+faithful, since it is detected by the point mass with value $1$.
+This gives all assertions about $X_n$ and $Z_n$. A bijection
+$A\to\mathbb Z/n\mathbb Z$, applied coordinatewise, transports the
+cellular automaton to $A^S$.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(iii)]
+Apply Proposition~\ref{prop:finite-characteristic} to the one group $S$ already constructed. For $n=|A|$, choose its pair $a,b$ over $\mathbb Z/n\mathbb Z$. Set $L=T_a$ and $R=T_b$. Theorem~\ref{thm:full-shift-absorption} gives $LR=\id$ and $RL\ne\id$, the proper finite-type image, and the conjugacy. Since $(RL)^2=R(LR)L=RL$ and $RL$ fixes the image of $R$, it is a retraction. Transport all these maps along any coordinatewise bijection $A\cong\mathbb Z/n\mathbb Z$.
+\end{proof}

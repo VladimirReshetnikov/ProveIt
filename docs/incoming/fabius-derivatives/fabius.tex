@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.02in,top=.87in,bottom=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,urlcolor=teal!65!black,citecolor=teal!65!black,pdfauthor={OpenAI},pdftitle={Three universal derivatives and an obstruction at the fourth}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\clust}{Clust}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape The Fabius--Rvachev function}
+\fancyhead[R]{\small Derivatives at several orders}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}\renewcommand{\headrulewidth}{.25pt}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{teal!70!black} REAL ANALYSIS\quad /\quad DIOPHANTINE APPROXIMATION}
+\vspace{.65em}
+
+\noindent{\LARGE\bfseries Three universal derivatives and an\\[2pt] obstruction at the fourth\par}
+\vspace{.5em}
+\noindent{\large Simultaneous limits for the Fabius--Rvachev function}
+\vspace{.7em}
+
+\noindent{\small Research note \enspace$\cdot$\enspace November 2026}
+\vspace{1em}
+
+\noindent At a fixed point of a familiar smooth bump, how independently can its high derivatives vary? For the compactly supported Fabius--Rvachev function $U$, a dense set of points $x$ realizes every real triple as a subsequential limit of
+\[
+     \bigl(U^{(n)}(x),U^{(2n)}(x),U^{(4n)}(x)\bigr).
+\]
+Yet at no point can the derivatives at orders $n,2n,4n,8n$ all tend to $1$ along a common subsequence. When the fourth derivative in this list stays bounded, the first three nonzero limiting magnitudes obey a discrete multiplicative law. We determine all admissible positive magnitude patterns of every finite length and the Hausdorff dimensions of their sets of realization.
+
+\section{Statements}
+Let $V_1,V_2,\ldots$ be independent uniforms on $[0,1]$. Write
+\[
+  X=\sum_{i\ge1}2^{-i}V_i,\qquad F(t)=\Prob(X\le t),\qquad
+  U(x)=F(1-|x|).
+\]
+The distribution $F$ is the bounded Fabius function \cite{fabius}. Then $U$ is even, supported on $[-1,1]$, infinitely differentiable and normalized by $U(0)=1$. Equivalently, it is the normalized bump satisfying $U'(x)=2U(2x+1)-2U(2x-1)$ \cite{arias,repo}. All dimensions and category statements below are local in $(-1,1)$, meaning that they hold in every nonempty open subinterval. A finite cluster point is a limit in Euclidean space along indices tending to infinity.
+
+\begin{theorem}[Three orders and four orders]\label{th:headline}
+The points where the signed triple at orders $n,2n,4n$ has finite cluster set $\R^3$ form a dense $G_\delta$ set of Hausdorff dimension $1/8$. At every $x$, if the first three derivatives approach nonzero real numbers $a,b,c$ and $U^{(8n)}(x)$ stays bounded on the same subsequence, then
+\begin{equation}\label{eq:lattice}
+       \frac{|a|^2|c|}{|b|^3}\ \in\ \sqrt2\,\exp(4e\Z).
+\end{equation}
+\end{theorem}
+
+In the example $(1,1,1)$ we can predict how fast the fourth magnitude grows. With $M_m=2^{m(m+1)/2}=\max_x|U^{(m)}(x)|$, the exact asymptotic is
+\[
+      |U^{(8n)}(x)|\sim F\!\left(\frac{\log 2}{4e}\right)M_{8n}.
+\]
+The coefficient is positive and is approximately $0.00007808$. The same coefficient occurs for every common positive limiting magnitude. Theorem~\ref{th:prediction} gives the prediction for unequal magnitudes and for every fixed order offset $8n+h$. The factor $\sqrt2$ in \eqref{eq:lattice} comes from a logarithmic displacement of the intervals on which a derivative takes finite nonzero values.
+
+\clearpage
+
+\begin{theorem}[Proportional orders]\label{th:pairs}
+Fix $c>1$ and $m=\lfloor cn\rfloor$. The largest possible finite cluster set of $(U^{(n)}(x),U^{(m)}(x))$, where largest means inclusion, and the Hausdorff dimension of the points realizing it are as follows.
+\[
+\begin{array}{ccl}
+\toprule
+\text{Order ratio}&\text{Cluster set}&\text{Dimension}\\
+\midrule
+1<c<2 & \{0\}\times\R & 1/(2c)\\
+c=2   & \R^2 & 1/4\\
+c>2   & \R^2 & (c-1)/(2c)\\
+\bottomrule
+\end{array}
+\]
+In each case the set of realizing points is a dense $G_\delta$.
+\end{theorem}
+
+Theorem~\ref{th:patterns} below gives the classification for longer strings of doubled orders. Its converse produces an admissible magnitude pattern at a single point along infinitely many orders. In fact one point realizes all admissible patterns of a given length. The pointwise assertions throughout concern the ordinary derivatives with their signs and original scale, except where absolute values are specified.
+
+\section{A finite derivative value inside one cell}
+Write $y=(x+1)/2$, $G_n=2^{-n}\Z$ in the $y$ coordinate, and $M_n=2^{n(n+1)/2}$. Let $\tau(k)=(-1)^{s_2(k)}$ for the binary digit sum $s_2(k)$. In the cell $k\le2^ny\le k+1$, put $v=2^ny-k$. The repository's exact cell identity is
+\begin{equation}\label{eq:cell}
+ U^{(n)}(x)=\tau(k)M_n U(2v-1)=\tau(k)M_nF(2\min(v,1-v)).
+\end{equation}
+Indeed the differential equation for $U$ replaces each cell by two affine copies with signs $+$ and $-$ relative to the parent. Differentiating also supplies a factor $2^{n+1}$ in passing from order $n$ to $n+1$. Induction gives \eqref{eq:cell}, including the zero values at the walls for $n\ge1$. Its Lean counterpart is \texttt{Fabius.iteratedDeriv\_rvachev\_cell} \cite{repo}.
+
+Let $u=2^{2n+1}\dist(y,G_n)$. On either side of a wall, \eqref{eq:cell} gives the exact magnitude $M_nF(2^{-n}u)$. Use natural logarithms and set
+\begin{equation}\label{eq:centering}
+  s=2e,\qquad H_n=\frac{n+\frac12\log n}{2e},\qquad
+  K=\frac{\E e^{-sX}}{\sqrt{2\pi}}\prod_{j=0}^{\infty}(1-e^{-s2^j}),
+  \qquad d(a)=\frac{\log(a/K)}{2e}\quad(a>0).
+\end{equation}
+The product converges to a strictly positive number.
+
+\begin{lemma}[Moving level window]\label{lem:window}
+Uniformly for $d$ in each compact real interval,
+\begin{equation}\label{eq:phase}
+          M_n F\bigl(2^{-n}(H_n+d)\bigr)\longrightarrow K e^{2ed}.
+\end{equation}
+If $M_nF(2^{-n}u_n)\to a\in(0,\infty)$, then $u_n=H_n+d(a)+o(1)$. For $0<a<b$, the interval of distances from a given wall on either side on which the magnitudes lie in $(a,b)$ has length
+\[
+         4^{-n}\left(\frac{\log(b/a)}{4e}+o(1)\right)
+\]
+in the $y$ coordinate. Its location is at distance $(H_n+O_{a,b}(1))/(2\cdot4^n)$ from the wall.
+\end{lemma}
+
+\begin{proof}
+In $2^nX$ the first $n$ summands are independent uniforms on intervals of lengths $1,2,\ldots,2^{n-1}$ (in reverse order), and the tail is an independent copy of $X$. Condition on the tail. The unrestricted positive simplex with coordinate sum at most $v$ has volume $v_+^n/n!$. Inclusion--exclusion on the upper faces of the box subtracts simplices whose offsets are the binary subset sums $k$, with signs $\tau(k)$. Dividing by the box volume $2^{n(n-1)/2}$ gives, for $u>0$,
+\begin{equation}\label{eq:exact}
+ M_nF(2^{-n}u)=\frac{(2u)^n}{n!}
+    \sum_{k=0}^{2^n-1}\tau(k)\,\E\left(1-\frac{k+X}{u}\right)_+^n .
+\end{equation}
+For $u=H_n+d$ and bounded $d$, $n/u\to s$. Each summand without its sign tends to $e^{-sk}\E e^{-sX}$ and is bounded by $e^{-ek}$ for all sufficiently large $n$. The summable bound and uniform convergence for each fixed $k$ yield uniform convergence of the sum. Binary expansion gives $\sum_{k\ge0}\tau(k)e^{-sk}=\prod_{j\ge0}(1-e^{-s2^j})$. Meanwhile Stirling's formula gives
+\[
+  \frac{(2u)^n}{n!}
+  =\frac{1+o(1)}{\sqrt{2\pi n}}
+      \left(1+\frac{\frac12\log n+2ed}{n}\right)^n
+  \longrightarrow \frac{e^{2ed}}{\sqrt{2\pi}}.
+\]
+This proves \eqref{eq:phase}. Monotonicity brackets the inverse between $H_n+d(a)-\varepsilon$ and $H_n+d(a)+\varepsilon$ for every $\varepsilon>0$. Taking the two endpoints and multiplying their difference by $2^{-2n-1}$ proves the length formula. The CDF is continuous and strictly increasing in $(0,1)$ by its uniform-sum representation (the remaining tail can be made arbitrarily short and every open subinterval of the finite sum's support has positive probability).
+\end{proof}
+
+\section{Derivative orders in geometric progression}\label{sec:patterns}
+
+Let $r\ge2$, let $m_j=2^jn$ for $0\le j<r$, and prescribe positive
+magnitudes $a_0,\ldots,a_{r-1}$. Write
+\[
+ d(a)=\frac{\log(a/K)}{2e},\qquad
+ w_j(n)=\frac{H_{m_j}+d(a_j)}2
+ =\frac{2^jn}{4e}+\frac{\log n+j\log 2}{8e}
+                      +\frac{\log(a_j/K)}{4e}.
+\]
+The last derivative in the list can be adjusted within a cell. The preceding
+$r-1$ derivatives must also place the point near walls of successively finer
+grids. This difference explains the range of indices in the theorem.
+
+\begin{theorem}\label{th:patterns}
+There are a point $x\in(-1,1)$ and a sequence $n\to\infty$ such that
+$|U^{(2^jn)}(x)|\to a_j$ for every $0\le j<r$ if and only if
+\begin{equation}\label{eq:ladderlaw}
+ \frac{a_{j+2}a_j^2}{a_{j+1}^3}\in
+       \bigl\{\sqrt{2}\,\exp(4e\ell):\ell\in\mathbb Z\bigr\}
+       \qquad(0\le j\le r-4).
+\end{equation}
+For $2\le r\le4$ every choice of signs of these limits can be prescribed as well.
+
+More precisely, take open neighborhoods of the prescribed magnitudes or, in
+the signed assertion, of the prescribed signed values. There exist $c>0$
+and arbitrarily large $n$ such that each pair
+$[2s/2^n,(2s+2)/2^n]\subset[0,1]$ contains a closed interval in the
+$y=(x+1)/2$ coordinate of length at least $c\,4^{-m_{r-1}}$ on which all the
+requested neighborhood conditions hold.
+\end{theorem}
+
+\begin{lemma}\label{lem:phasepair}
+For arbitrary real $b_0,b_1$ and $L>0$ the pair
+\[
+ \left(\frac{n}{4e}+\frac{\log n}{8e}+b_0,\quad
+       \frac{2n}{4e}+\frac{\log n}{8e}+b_1\right)
+\]
+enters every open box modulo $L$ at arbitrarily large integers $n$, provided
+$1/(4eL)$ is irrational.
+\end{lemma}
+\begin{proof}
+Write $v_0,v_1$ for the coordinates. The difference
+$v_1-2v_0=-\log n/(8e)+b_1-2b_0$ is slowly varying. For prescribed target
+phases $t_0,t_1$, choose real $N\to\infty$ at which this difference equals
+$t_1-2t_0$ modulo $L$. Throughout $[N,N+\sqrt N]$ its change is $o(1)$.
+The term $\log n/(8e)$ in $v_0$ also changes by $o(1)$ there. Irrationality
+implies that some finite initial segment of the rotation by $1/(4e)$ is
+$\varepsilon$-dense modulo $L$ for any chosen $\varepsilon>0$. Every translate
+of that segment has the same property. On all sufficiently late blocks we can
+therefore choose an integer with $v_0$ within $2\varepsilon$ of $t_0$ and
+$v_1$ within $5\varepsilon$ of $t_1$ modulo $L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:patterns}]
+For a level $m$ write $k_m$ for an integer nearest to $2^my$. The endpoint
+coordinate in \eqref{eq:phase} is
+\[
+ u_m(y)=2\,4^m\left|y-\frac{k_m}{2^m}\right|.
+\]
+The phase law and monotonicity show that convergence to a positive magnitude
+$a$ is equivalent to $u_m(y)=H_m+d(a)+o(1)$. Indeed, for any fixed
+$\eta>0$ the phases $d(a)\pm\eta$ give limiting magnitudes on opposite
+sides of $a$. This inversion also holds for points varying with $m$.
+
+Suppose the limits exist. Since the magnitude at $2m_j$ tends to a positive
+finite number for $j<r-1$, we have
+$\left|2^{2m_j}y-k_{2m_j}\right|=O(m_j2^{-2m_j})$.
+Thus $w_j(n)$ differs by $o(1)$ from the integer
+$|k_{2m_j}-2^{m_j}k_{m_j}|$. Direct subtraction gives
+\begin{equation}\label{eq:secondphase}
+ w_{j+2}-3w_{j+1}+2w_j
+  =\frac1{4e}\log\!\left(\frac{a_{j+2}a_j^2}{\sqrt2\,a_{j+1}^3}\right).
+\end{equation}
+All three phases approach integers when $j\le r-4$. Their displayed
+combination is independent of $n$ and hence is itself an integer.
+
+Conversely, fix a small tolerance $\eta>0$. Under \eqref{eq:ladderlaw}
+there are arbitrarily large $n$ and positive integers $b_j$ satisfying
+$|w_j-b_j|<\eta$ for all $0\le j\le r-2$. To see this, apply
+Lemma~\ref{lem:phasepair} modulo $1$ to the first two phases that are needed
+(with a dummy second coordinate when $r=2$). Approximate the initial
+phases to a tolerance sufficiently small in terms of $r$ and $\eta$.
+Generate subsequent integers by the recurrence \eqref{eq:secondphase};
+the errors satisfy the homogeneous recurrence and stay below $\eta$ over
+this fixed finite list. In the signed case $r\le3$, use the lemma modulo $2$
+to require each needed $b_j$ to be odd. Irrationality holds in both
+applications since $e$ is irrational. For $r=4$, let $q=w_2-3w_1+2w_0\in\Z$. Choose odd residues for $b_0,b_1$ modulo $8$ and set $b_2=3b_1-2b_0+q$. For even $q$ this makes $b_2$ odd. For odd $q$, set $b_0\equiv1$ and choose $3b_1\equiv6-q\pmod8$. This makes $b_2\equiv4\pmod8$. Lemma~\ref{lem:phasepair} with $L=8$ realizes the first two chosen residues to any tolerance. Consequently every needed offset in the signed construction has even $2$-adic valuation (zero or two).
+
+Within a prescribed aligned pair of level-$n$ cells choose a left endpoint
+$k_0/2^n$, and set $s_0=+1$. For signed targets choose the cell on which the
+Thue--Morse sign equals the desired first sign. Exactly one of the two cells
+qualifies. Recursively set
+\[
+ k_{j+1}=2^{m_j}k_j+s_j b_j\qquad(0\le j<r-1).
+\]
+At the wall $k_{j+1}/2^{m_{j+1}}$, the side $s_{j+1}\in\{-1,+1\}$ can be
+chosen to realize the desired next sign in the signed assertion. Indeed,
+for large $n$, $v_2(k_{j+1})=v_2(b_j)$ is even. The difference of digit sums $s_2(k_{j+1})-s_2(k_{j+1}-1)=1-v_2(k_{j+1})$ is odd, so the adjacent cells have opposite signs. For absolute values choose the right side at
+each step.
+
+Put $M=m_{r-1}$. The interval is obtained by letting $v\in[-\eta,\eta]$
+in
+\[
+ y=\frac{k_{r-1}}{2^M}
+      +s_{r-1}\frac{H_M+d(a_{r-1})+v}{2\,4^M}.
+\]
+It has length $\eta 4^{-M}$. For each preceding $j$, all subsequent
+displacements after the step $j\to j+1$ have total size
+$O_r(m_{j+1}4^{-m_{j+1}})$. The first displacement has size
+$b_j4^{-m_j}$, with $b_j\asymp m_j$. Hence the interval lies on the chosen
+side of every wall, in particular inside its chosen first cell. Each $k_j$
+is the nearest wall index at its own level, and uniformly on the interval
+\[
+ u_{m_j}(y)=2b_j+O_r(m_{j+1}4^{m_j-m_{j+1}})
+           =H_{m_j}+d(a_j)+O(\eta)+o(1)\qquad(j<r-1).
+\]
+Taking $\eta$ sufficiently small for the given open neighborhoods and using
+\eqref{eq:phase} gives the claimed interval. Finally, repeat this construction
+with tolerances decreasing to zero, each time placing an aligned pair
+strictly inside the previously chosen interval. Compactness gives a single
+point realizing the limits.
+\end{proof}
+
+\begin{theorem}[The fourth derivative magnitude is predicted by the first three]
+\label{th:prediction}
+Suppose that along a subsequence of $n$ the derivative magnitudes at the
+orders $n,2n,4n$ converge to $a,b,c>0$. Set
+\[
+ R=\frac{1}{4e}\log\left(\frac{c a^2}{\sqrt2\,b^3}\right),
+ \qquad \|t\|=\operatorname{dist}(t,\mathbb Z).
+\]
+For every fixed integer $h\ge0$ one then has
+\[
+ \frac{|U^{(8n+h)}(x)|}{M_{8n+h}}\longrightarrow F(2\|2^hR\|).
+\]
+In particular, equal positive limiting magnitudes force $|U^{(8n)}(x)|\sim F(\log 2/(4e))M_{8n}$.
+\end{theorem}
+\begin{proof}
+The first two transitions give $\|w_0\|,\|w_1\|\to0$. Hence
+\eqref{eq:secondphase} gives $w_2\to R$ modulo one. At level $4n$ we
+have $u_{4n}/2=w_2+o(1)$ and
+$2^{8n}y=2^{4n}k_{4n}\pm u_{4n}/2$. The exact folded derivative profile
+at level $8n+h$ is $F(2\|2^{8n+h}y\|)$ after division of the magnitude by
+$M_{8n+h}$. Continuity and the invariance of $\|\cdot\|$ under sign
+give the limit.
+\end{proof}
+
+For comparison, $(a,b,c)=(1,1,\sqrt2)$ gives $R=0$. Here every prescribed finite signed fourth limit is attainable together with these first three positive targets: Theorem~\ref{th:patterns} covers all nonzero fourth limits, and repeated hits in windows decreasing to zero cover the zero limit. Thus changing the third target from $1$ to $\sqrt2$ frees the fourth derivative to approach an arbitrary real number.
+
+\section{Two derivative orders}\label{sec:pairs}
+Write $m=\lfloor cn\rfloor$, and work in the unit coordinate
+$y=(x+1)/2$. The order-$n$ walls are $k2^{-n}$. We use two consequences
+of \eqref{eq:phase}. For any fixed $B>0$, an order-$n$ derivative of
+magnitude at most $B$ lies within $O_B(n4^{-n})$ of a wall. For a fixed
+window of magnitudes $0<a<b$, each half of a sign-compatible cell
+contains one interval of hits. Its length is comparable to $4^{-n}$,
+with constants depending on the window. These statements follow by
+inverting the strictly increasing endpoint profile on either half-cell.
+In particular the interval contains a closed binary cylinder of depth
+$2n+C$, where $C$ depends only on the window. Locations and lengths
+in this section refer to $y$.
+
+\paragraph{When $1<c<2$.}
+Consider any subsequence on which both derivatives stay bounded.
+Their respective walls must coincide for all sufficiently large $n$.
+Indeed, both walls belong to the finer grid, whose spacing $2^{-m}$
+exceeds the sum $O(n4^{-n}+m4^{-m})$ for large $n$.
+Consequently the distance to the common wall is $O(m4^{-m})$.
+For every $a>0$ this is eventually smaller than the distance of the
+first order-$n$ hit of magnitude $a$ from the wall, which is
+comparable to $n4^{-n}$. Thus $U^{(n)}(x)\to0$ on this subsequence.
+Every finite cluster point lies on the vertical axis.
+
+Conversely, fix any open signed window for the higher-order derivative
+whose closure avoids zero. At the old wall $k2^{-n}$ use the
+order-$m$ cell immediately to its right. Its index is
+$k2^{m-n}$ and has the same binary digit sum as $k$.
+Each aligned pair of old cells therefore supplies a wall of the
+desired sign. In that finer cell choose a depth-$(2m+C)$ cylinder
+in the window on the half adjacent to the common wall. Throughout this
+cylinder the lower-order derivative tends uniformly to zero as above.
+The first $n-1$ digits of $y$ are free, the next digit selects the
+sign, and all digits up to $2m+C$ can then be prescribed.
+This construction works inside every fixed parent cylinder for all
+sufficiently large $n$. Cycling through windows gives every point of
+the vertical axis as a cluster point, including the origin by closure.
+The free-digit estimate of Section~\ref{sec:dimensions} gives local
+dimension at least $1/(2c)$. For the reverse inequality it suffices
+to require accumulation at $(0,1)$. When the second component lies in
+$(1/2,2)$ and the first has magnitude at most one, the common-wall
+argument covers the hits by $O(2^n)$ intervals of length $O(4^{-m})$.
+The sum of their $s$-powers over $n$ converges when $2cs>1$.
+
+\paragraph{When $c>2$.}
+Choose open signed windows with closures avoiding zero for both
+components. In each aligned pair of order-$n$ cells choose the cell
+of the first sign, and within its left half choose a window cylinder
+of depth $2n+C_1$. Since $m-2n\to\infty$, every such cylinder
+contains whole aligned pairs of order-$m$ cells. In each pair select
+the second sign and then a depth-$(2m+C_2)$ cylinder realizing the
+second window. Thus the first $n-1$ digits are free. After the first
+choice the digits from $2n+C_1+1$ through $m-1$ are again free.
+The digits fixing each sign and each window account for the rest up
+to $2m+C_2$. At the ends of the two prescribed blocks the free-digit
+proportions in a widely spaced stage construction tend respectively
+to $1/2$ and $(c-1)/(2c)$. The smaller proportion gives the lower
+dimension bound by Section~\ref{sec:dimensions}. The same local
+choices show that arbitrary prescribed open rectangles can be visited
+at arbitrarily large orders inside every open interval. Intersecting
+the corresponding countably many open dense tail unions gives the
+residual assertion. This argument for residuality applies also to
+the subcritical construction with target rectangles meeting the axis.
+
+\paragraph{Upper bound when $c\ge2$.}
+Joint density implies infinitely many visits to $(1,2)\times(1,2)$.
+At order $n$ its first condition selects $O(2^n)$ intervals of length
+$O(4^{-n})$. Each meets $O(1+2^{m-2n})$ finer cells, each of which
+contributes at most two intervals of length $O(4^{-m})$ for the second
+condition. The covering sum is bounded by a constant multiple of
+\[
+  \sum_{n\ge1} 2^n(1+2^{m-2n})2^{-2ms}.
+\]
+It converges for $s>(c-1)/(2c)$, including $s>1/4$ at $c=2$.
+At $c=2$ a first window may be narrower than a single finer cell.
+The signed critical pattern in Section~\ref{sec:patterns}, applied
+to two orders, supplies the matching lower bound and residuality.
+
+\section{How many points realize the patterns?}\label{sec:dimensions}
+
+\begin{theorem}\label{th:dimension}
+For each fixed $r\ge2$, the set of points realizing every admissible positive magnitude pattern of length $r$ is a dense $G_\delta$ of local Hausdorff dimension $2^{-r}$. For $2\le r\le4$ the same holds when all admissible signs at nonzero magnitudes are required. At lengths two and three the resulting signed cluster set is the whole Euclidean space. For a single fixed admissible positive pattern the dimension is again $2^{-r}$.
+\end{theorem}
+\begin{proof}
+For the upper bound fix one admissible strictly positive tuple and small fixed open windows bounded away from zero about its entries. There are $O(2^n)$ choices for the first cell. Within its two halves the first magnitude occurs in at most two intervals of length $O(4^{-n})$. Each interval meets $O(1)$ cells of level $2n$, whose length is exactly $4^{-n}$. Retaining the next window cuts the intervals down to length $O(4^{-2n})$. Repeat a fixed $r-1$ times. The terminal cover has $O_r(2^n)$ intervals of length $O(4^{-2^{r-1}n})$, with constants also depending on the tuple and windows. Their $s$-powers are summable over $n$ for $s>2^{-r}$. Tails of this cover prove the asserted upper bound for the infinitely-often set. For the signed assertion take absolute values. 
+
+For the lower bound work in an arbitrary initial binary cylinder in $(0,1)$ in the $y$ coordinate. A cylinder of depth $q$ specifies the first $q$ binary digits and has length $2^{-q}$. Every interval of length $L$ contains a closed dyadic cylinder of length at least $L/4$ (choose a grid spacing between $L/4$ and $L/2$). In particular the interval supplied by Theorem~\ref{th:patterns} contains a cylinder of depth $2^r n+C$ for an integer $C$ depending only on the windows and $r$.
+
+Take a countable base of open neighborhoods meeting the admissible positive locus and schedule each of them infinitely often. For a single tuple take neighborhoods shrinking to it. For signed targets, take rational open rectangles meeting the admissible signed locus and avoiding all coordinate hyperplanes. For $r=2,3$ the closure of that locus is the whole space. At stage $i$, choose one of the available $n_i$ so late that the previous terminal depth $q_{i-1}$ and the new constant $|C_i|$ are $o(n_i)$; for instance require $q_{i-1}+|C_i|+1<n_i/i$. All digits through depth $n_i-1$ beyond the previous depth are free. For each such prefix use its aligned pair of level-$n_i$ cells and select one permitted descendant at depth $q_i=2^r n_i+C_i$. This fixes the intervening digits as a function of the prefix. The nested construction realizes the required cluster points by closure and the schedule of visits.
+
+For clarity, put fair independent bits at the free positions. If $f(q)$ is the number of free positions among the first $q$, the resulting measure assigns mass at most $2^{-f(q)}$ to every depth-$q$ cylinder. Endpoints have mass zero since there are infinitely many free positions. Every interval of length between $2^{-q-1}$ and $2^{-q}$ meets at most three such cylinders including endpoints. It follows directly by covering that the dimension is at least $\liminf_q f(q)/q$: for each smaller $s$, the mass of every sufficiently short interval is at most a constant times its length to the power $s$. During a stretch of free positions $f(q)/q$ increases; during a prescribed stretch it decreases. Thus the minimum asymptotic proportion comes at a terminal depth. Here $f(q_i)\ge n_i-1-q_{i-1}$ gives the lower bound $2^{-r}$.
+
+The same proof completes the construction of Theorem~\ref{th:pairs}. In its subcritical case the terminal depth is $2m_i+O_i(1)$ with $n_i-o(n_i)$ digits free. In the supercritical case there are two terminal depths, $2n_i+O_i(1)$ and $2m_i+O_i(1)$. The cumulative free counts there are at least $n_i-o(n_i)$ and $m_i-n_i-o(n_i)$, respectively, by the two free stretches in Section~\ref{sec:pairs}. Constants for each target are absorbed by the choice of $n_i$. At the critical ratio the length-two construction above applies.
+
+Finally, hitting a given open window for at least one order beyond any prescribed threshold is an open condition in $x$. The interval constructions make this open set dense. The intersection over the countable base and thresholds is the claimed dense $G_\delta$ by Baire's theorem. Every limit outside the allowed positive locus is already excluded by Theorem~\ref{th:patterns}, when attention is restricted to positive vectors. In the signed length-four case the identical necessity for magnitudes excludes every inadmissible nonzero tuple. The same argument with the vertical axis or all of $\R^2$ proves the exact category assertions of Theorem~\ref{th:pairs}.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{th:headline}.}
+If $|U^{(8n)}(x)|$ stays bounded, its ratio to $M_{8n}$ tends to zero. Theorem~\ref{th:prediction} gives $F(2\|R\|)=0$, hence $R\in\Z$ by strict positivity of $F$ on $(0,1]$. This is \eqref{eq:lattice}. The signed part of Theorem~\ref{th:dimension} with $r=3$ completes Theorem~\ref{th:headline}.
+
+\begin{corollary}
+There is a dense $G_\delta$ of Hausdorff dimension zero on which every admissible positive magnitude pattern of every finite length occurs, and every signed triple occurs.
+\end{corollary}
+\begin{proof}
+Intersect the countably many residual sets in Theorem~\ref{th:dimension}, including the signed triple set. Its dimension is at most $2^{-r}$ for every $r$. Each pattern has its own subsequence.
+\end{proof}
+
+\section{An exact check and further questions}
+At an integer $u$, \eqref{eq:exact} requires only finitely many rational moments of $X$. Its distributional identity $2X\overset{d}=V_1+X'$, with $X'$ an independent copy, gives $p_0=1$ and
+\[
+   p_k=\E X^k=\frac{1}{2^k-1}
+       \sum_{i=0}^{k-1}\binom{k}{i}\frac{p_i}{k-i+1}.
+\]
+For $0\le k<u$ the positive part in $(u-k-X)_+^n$ may be removed, and for $k\ge u$ the term vanishes. The included \texttt{verify.py} evaluates the resulting sum as a rational number and checks reflection symmetry at every internal dyadic grid point through level six. For instance $n=96$, $u=18$ gives $M_{96}F(18\cdot 2^{-96})=0.02530100237\ldots$, compared with $0.02539099796\ldots$ from \eqref{eq:phase}. The integer $u=18$ represents a wall of odd index relative to the preceding wall, so both signs of the next derivative are available. The script also brackets the coefficient in the equal-triple prediction using two dyadic arguments. The asymptotic statements follow from the proofs above.
+
+Two questions concern longer patterns and the boundary of the positive locus. Which signed patterns occur at every length $r\ge5$ on the positive-magnitude locus \eqref{eq:ladderlaw}? Can one also classify the strata with one or more zero coordinates? A separate crossover problem is to characterize joint limits when $m=2n-\lfloor\log_2 n\rfloor+h$ for fixed integer $h$. In this range the finer grid spacing and the distance of the first target from its wall have the same order, while the width of the target is smaller by a factor of order $n$.
+
+\paragraph{Relation to the sources.}
+The repository supplies the derivative cell formula and probability representation. Arias de Reyna's Theorems 3 and 4 give the classical ingredients in human-readable form. We derive the moving-level limit, interpolation, arithmetic restriction and dimension statements here. These extensions have human-readable proofs; the cited Lean declarations cover the inputs. A targeted comparison with the repository and indexed literature located no earlier statement of the three-order universality and four-order restriction. Historical priority remains open.
+
+\begin{thebibliography}{9}\small
+\bibitem{fabius} J. Fabius, A probabilistic example of a nowhere analytic $C^\infty$-function, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{5} (1966), 173--174. \href{https://doi.org/10.1007/BF00536652}{doi:10.1007/BF00536652}.
+\bibitem{arias} J. Arias de Reyna, Definici\'on y estudio de una funci\'on indefinidamente diferenciable de soporte compacto, \emph{Rev. Real Acad. Ciencias} \textbf{76} (1982), 21--38. \href{https://arxiv.org/abs/1702.05442}{English translation, arXiv:1702.05442}.
+\bibitem{repo} V. Reshetnikov, \emph{ProveIt}, \texttt{Analysis/FabiusFunction}, snapshot \texttt{b7d97c7142f0}. See
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b7d97c7142f09a3501704515d62473386c9e8f84/Analysis/FabiusFunction/Lean/FabiusFunction/RvachevDerivativeDistribution.lean}{\texttt{RvachevDerivativeDistribution.lean}} for the cell identity and
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b7d97c7142f09a3501704515d62473386c9e8f84/Analysis/FabiusFunction/Lean/FabiusFunction/Paper05442.lean}{\texttt{Paper05442.lean}} for the original-paper and probability interfaces.
+\end{thebibliography}
+
+\end{document}

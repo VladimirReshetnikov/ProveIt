@@ -1,0 +1,14 @@
+# Sources and dependency audit
+
+Repository content inspected via GitHub on 1 December 2026. The following are file/blob SHAs from retrieval, not claimed repository commit hashes.
+
+1. OpenAI/math, [CONTENTS.md](https://github.com/openai/math/blob/main/CONTENTS.md), SHA `7d4a8770643439016a70f23a4524d0ebacc78900`; [README.md](https://github.com/openai/math/blob/main/README.md), SHA `9dc39b832c0b6d9416c18a9c8d396bcda80ce351`.
+   - Family 206, [Finite congruence lattices: characterization and undecidability](https://github.com/openai/math/tree/main/preprints/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026), PDF blob SHA `8141075329c18cea2e56af1cdb641c2e34c96007`.
+   - [Readable HTML mirror](https://wcook04.github.io/plectis-atlas/papers/Finite-Congruence-Lattices-Characterization-and-Undecidability-September-24-2026.html), section 15, proof of subgroup-interval recognition corollary (rendered as Corollary 3 by this mirror; PDF Corollary 15.4). The explicit bounded replacement for a positive circuit solution is the extra premise needed for the Turing-degree claim. The argument here does not assume that arbitrary nonrecursive r.e. sets are Turing complete.
+   - [Independent formalization scope note](https://octoinform.axiomatic.ai/openai/universal/): the partial Lean coverage does not establish the undecidability theorem itself. We take the manuscript's claim as an input rather than claim independent Lean verification.
+2. AxiomMath/erh-totally-real, [README.md](https://github.com/AxiomMath/erh-totally-real/blob/main/README.md), SHA `45d32957cf2ea12564176713cbfa745dd514d4a5`; [main.lean](https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean), SHA `1c51bd49311f6a23690c9d8a4d2de4bff6c333cc`.
+   - `totallyReal_poleRemovedZeta`, `totallyReal_normTwist`. Used only for the analytic qualification of finite number-field witnesses. The repository specifies three external axioms.
+3. Anthropic/formal-math, [README.md](https://github.com/anthropics/formal-math/blob/main/README.md), SHA `3f0629d9ea71b866bfb52913c78a0309cddea0b1`. Consulted in selecting the problem; no theorem from it is necessary.
+4. Prior work on Northcott property and local degrees: [Checcoli–Fehm, 2021](https://doi.org/10.1090/PROC/15411); [Checcoli–Widmer, 2013](https://arxiv.org/abs/1111.5060). These are precedents for properties of infinite algebraic fields, not claimed precedents for the combined undecidability theorem.
+
+The proof also uses classical Galois correspondence, finite field arithmetic, Hensel's lemma, inertia and Frobenius cycle types, primitive elements, effective algebraic number arithmetic, Minkowski's bound and DPRM. The note proves the new reductions and the construction directly. The computational checks concern only finite polynomial certificates. A targeted literature search is not an exhaustive priority check.

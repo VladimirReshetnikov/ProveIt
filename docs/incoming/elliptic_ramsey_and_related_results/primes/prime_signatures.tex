@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[letterpaper,margin=1.06in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,urlcolor=MidnightBlue,linkcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Small primes with prescribed character values and Hamming errors}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lem}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathcal F}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\bin}{\operatorname{Bin}}
+\newcommand{\phiB}{\varphi}
+\newcommand{\ind}{\mathbf 1}
+\title{Small primes with prescribed character values\protect\\ and Hamming errors}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute Bellaïche's one-sided Fourier invariant exactly for a radius-one ball in every finite Hamming space. In the binary cube of dimension $r$ it is precisely $\binom r{\lfloor r/2\rfloor}$. We exhibit an extremizing function and an extremizing distribution supported outside the ball. Under Dirichlet GRH this gives a prime agreeing with all but one of $r$ prescribed independent quadratic signs below $O(4^r\log^2(2Q)/r)$, for common modulus $Q$. For a fixed relative error allowance, Delsarte code certificates give a different estimate. At a quarter errors the exponent of $2$ in the prime bound drops to $(0.709158+o(1))r$. The low-degree construction also works when the characters have dependencies of sufficiently large support. The arithmetic input follows by specializing the AxiomMath norm-twist theorem to the rational field.
+\end{abstract}
+
+\section{The arithmetic question}
+Let $q\ge2$ be an alphabet size, not necessarily prime, and put
+$G=(\Z/q\Z)^r$. Fix a primitive $q$th root of unity $\zeta$. Given Dirichlet characters $\chi_1,\ldots,\chi_r$ modulo $Q$, of orders dividing $q$, define the signature $s(p)\in G$ for primes $p\nmid Q$ by
+\[
+  \chi_i(p)=\zeta^{s_i(p)}.
+\]
+The characters are \emph{independent of order $q$} if $\prod_i\chi_i^{u_i}$ is nonprincipal for every $u\ne0$ in $G$. Equivalently, the signature map on the units modulo $Q$ has image $G$, by character orthogonality. Denote by $B_R(a)$ the words differing from $a$ in at most $R$ coordinates.
+
+\begin{theorem}\label{t:intro}
+Assume Dirichlet GRH. For any $r\ge2$ independent quadratic characters modulo $Q$ and any $r$ target signs, there is a prime $p\nmid Q$ agreeing with all but at most one sign and satisfying
+\[
+ p\ll \binom r{\lfloor r/2\rfloor}^{\!2}\log^2(2Q).
+\]
+For fixed $0<\rho<1/2$, allowing $\lfloor\rho r\rfloor$ errors gives
+\[
+ p\ \ll\ \log^2(2Q)\,
+  2^{\,\{2H_2(1/2-\sqrt{\rho(1-\rho)})+o(1)\}r}.
+\]
+The $o(1)$ is uniform in $Q$, the characters and the target for fixed $\rho$.
+\end{theorem}
+For instance, take $\chi_i=(\,\cdot\,/\ell_i)$ at distinct odd primes and $Q=\prod\ell_i$. The same set of small primes covers every prescription of which residue tests should pass. The prime may depend on the prescription. The first bound improves the exact-prescription Fourier estimate $O(4^r\log^2(2Q))$ by a factor of order $r$. We prove optimality of the associated Fourier constant. Determining the optimal size of the prime itself is a different extremal problem.
+
+\paragraph{Analytic assumption.} Theorem \texttt{LiteratureERH.totallyReal\_normTwist} in \cite{axiom}, evaluated at $k=\mathbb Q$, supplies zero-freeness for $\Re s>1/2$ for pole-removed Dirichlet $L$-functions. For a primitive character the functional equation, applied also to its conjugate, gives Dirichlet GRH. The principal case supplies RH. The repository uses the averaged Colmez theorem and two Brumer--Stark inputs as named external declarations. We accept its endpoint as stipulated. Sections \ref{s:exact} and the finite-group arguments in \ref{s:proportion} are independent of it.
+\paragraph{Relation to earlier work.} Bellaïche introduced the one-sided invariant and bounded the first prime of a Frobenian set with it \cite[Th.\ 3]{bellaiche}. We use his analytic estimate. The new computations here are an exact Hamming-ball extremum, its dual distribution, and the resulting character-sign bounds. The proportional-radius argument applies classical code bounds \cite{delsarte,mrrw,navon}. Bazzi discusses the related covering problem for exactly limited-independent distributions \cite{bazzi}. Hanson, Vaughan and Zhang studied small integers realizing exact Legendre patterns \cite{hvz}. Our precision statements concern primes and permit errors in the target. We have not located these arithmetic conclusions or the radius-one evaluation in these sources.
+
+\section{From a Fourier witness to primes}\label{s:analytic}
+Use the normalized transform $\widehat f(u)=|G|^{-1}\sum_x f(x)\zeta^{-u\cdot x}$, inversion $f(x)=\sum_u\widehat f(u)\zeta^{u\cdot x}$ and norm $L(f)=\sum_u|\widehat f(u)|$. For a nonempty $D\subset G$ put
+\[
+ \varphi_G(D)=\inf\{L(f)/\widehat f(0): f:G\to\R,\ \widehat f(0)>0,\ f|_{G\setminus D}\le0\}.
+\]
+This is Bellaïche's abelian invariant. Translation preserves it. A witness supported in $D$ is allowed to take either sign on $D$.
+
+\begin{prop}\label{p:prime}
+Let $f$ be such a witness and set $T=L(f)/\widehat f(0)$. Assume that each nonzero frequency in its Fourier support gives a nonprincipal character $\chi^u=\prod_i\chi_i^{u_i}$. Let $F$ be the largest primitive conductor on this support, including conductor $1$ for the trivial term. Under Dirichlet GRH there is an absolute $C$ such that if
+\[
+ x\ge C\left[T^2(1+\log F)^2+T\log(2\rad Q)\right],
+ \tag{1}\label{eq:size}
+\]
+then $\#\{p\le x:p\nmid Q,\ s(p)\in D\}\ge x/(4T\log x)$.
+In particular with full independence one may use $T=\varphi_G(D)$, and the least such prime is $\ll T^2\log^2(2Q)$.
+\end{prop}
+\begin{proof}
+For a primitive Dirichlet character $\psi$ of conductor $b$, the one-dimensional case of Bellaïche's smoothed explicit formula \cite[Lemma 6]{bellaiche} gives, for $x\ge3$,
+\[
+ \sum_{n\le x}\Lambda(n)(1-n/x)\psi(n)
+ =\ind_{\psi=1}\,x/2+O\bigl(\sqrt{x}(1+\log b)\bigr).
+\]
+This follows from the Mellin kernel $1/[s(s+1)]$ and GRH, with an absolute implied constant. Removing all prime powers $p^j$, $j\ge2$, costs $O(\sqrt x)$, since Chebyshev's $\vartheta(t)\ll t$ bounds their total by $O(\sqrt{x}+x^{1/3}\log x)$. Removing primes dividing $Q$ costs at most $\log\rad Q$. Outside this set induced characters agree with their primitive characters. Fourier inversion now gives
+\[
+ \sum_{p\le x,\ p\nmid Q}\log p\,(1-p/x) f(s(p))
+ =\tfrac{x}{2}\widehat f(0)
+ +O\bigl(L(f)[\sqrt x(1+\log F)+\log\rad Q]\bigr).
+\]
+By \eqref{eq:size} the left side is at least $x\widehat f(0)/4$. Each positive term comes from $D$ and is at most $L(f)\log x$. After normalization $\widehat f(0)=1$, a bounded minimizing sequence has a convergent subsequence in finite dimension. This proves attainment and the assertion for the infimum.
+\end{proof}
+
+\section{An exact extremum for one error}\label{s:exact}
+Write $N=q^r$, $u=(q-1)/q$ and $B_1=B_1(0)$. An integer median of a variable $Z$ is a value $m$ for which both $\Pr(Z\le m)$ and $\Pr(Z\ge m)$ are at least $1/2$.
+\begin{theorem}\label{t:exact}
+Take $r\ge2$, let $m$ be a median of $\bin(r-1,u)$ and put $j_0=m+1$. Then
+\[
+ \boxed{\displaystyle
+ \varphi_G(B_1)=\frac{1}{j_0}\sum_{j=0}^{r}\binom rj(q-1)^j|j_0-j|.}
+ \tag{2}\label{eq:exact}
+\]
+For $q=2$ this equals $\binom r{\lfloor r/2\rfloor}$. For fixed $q$ it is asymptotic to $q^r\sqrt{2/[\pi(q-1)r]}$.
+Among probability measures avoiding $B_1$, the smallest possible maximum absolute nontrivial character expectation is exactly $1/(\varphi_G(B_1)-1)$.
+\end{theorem}
+\begin{proof}
+Let $f(0)=qj_0-(q-1)r$, let $f(x)=1$ at weight one, and set $f(x)=0$ elsewhere. Summing the characters along each coordinate line gives
+\[
+  \widehat f(t)=\frac{q}{N}(j_0-\wt(t)),\qquad
+  \widehat f(0)=qj_0/N.
+\]
+This is the upper bound in \eqref{eq:exact}. For its optimality, work on the frequency cube with a real radial function $h$. It takes value $1$ at weights below $j_0$ and $-1$ above $j_0$. At weight $j_0$ give it value
+\[
+ b=\frac{\Pr(Z>m)-\Pr(Z<m)}{\Pr(Z=m)},\qquad Z\sim\bin(r-1,u).
+\]
+The median condition gives $|b|\le1$ and $\E h(Z+1)=0$, where $h(j)$ also denotes the value on shell $j$. The function is nonincreasing with weight. Define $c=\widehat h(0)$. Conditional on a given coordinate being nonzero the other weights have law $Z$ and the conditional average of $h$ is zero. Consequently $\widehat h(x)=c$ for $\wt(x)=1$. More precisely, choose an active coordinate $i$ of any nonzero $x$. Averaging its nontrivial character over this coordinate first gives
+\[
+ \widehat h(x)=\frac1q\E_{t_{-i}}\!
+ \left[\zeta^{-x_{-i}\cdot t_{-i}}
+  \bigl(h(\wt(t_{-i}))-h(\wt(t_{-i})+1)\bigr)\right].
+\]
+The difference is nonnegative, so the absolute value is bounded by its value for a word supported only at $i$, namely $c$. Radiality under negation makes all these coefficients real.
+
+Put $y(x)=c-\widehat h(x)$. This is nonnegative and vanishes on $B_1$, with total $Nc-h(0)=Nc-1$. For every $t\ne0$,
+$\sum_x y(x)\zeta^{t\cdot x}=-h(t)$. Hence any admissible $g$ satisfies
+\[
+ 0\ge\sum_x y(x)g(x)
+  =(Nc-1)\widehat g(0)-\sum_{t\ne0}\widehat g(t)h(t).
+\]
+As $|h(t)|\le1$ this proves $L(g)/\widehat g(0)\ge Nc$.
+For our chosen $f$, $\widehat f(t)h(t)=|\widehat f(t)|$ and $\widehat h(x)=c$ throughout its support. Thus
+\[
+ L(f)=\sum_t\widehat f(t)h(t)=\sum_x f(x)\widehat h(x)=Nc\widehat f(0).
+\]
+These are matching certificates. For $r\ge2$, $B_1$ is proper and $\varphi_G(B_1)>1$ (an admissible function with ratio one would be a positive constant). The probability $y/(Nc-1)$ avoids $B_1$ and has nontrivial biases at most $1/(Nc-1)$. Conversely if a probability avoiding $B_1$ has maximum bias $\epsilon$, integrating $f$ shows $0\ge\widehat f(0)-\epsilon[L(f)-\widehat f(0)]$. This proves the last assertion.
+
+For the binary evaluation, if $r=2s$, choose $j_0=s$, so that $h$ equals $1$ through weight $s$ and $-1$ above it (the median prescription gives $b=1$). Thus $2^r c=\binom{2s}s$. If $r=2s+1$, choose $j_0=s+1$, so that $h$ is $1$ below $s+1$, zero there and $-1$ above. This gives $2^r c=\binom{2s+1}{s+1}$. Finally if $J\sim\bin(r,u)$, \eqref{eq:exact} is $N\E|J-j_0|/j_0$. The central limit theorem and continuity of the limiting distribution at its unique median give $j_0=ur+o(\sqrt r)$. Bounded standardized second moments give uniform integrability, whence $\E|J-j_0|\sim\sqrt{2ru(1-u)/\pi}$.
+\end{proof}
+
+In the radius-one problem the best witness constrained to nonnegative Fourier coefficients has ratio $q^{r-1}$. Indeed, sum such a witness over the zero-coordinate-sum code $C=\{x:\sum_i x_i=0\}$ of size $q^{r-1}$. Distinct codewords have distance at least two, and the character sum over $C$ projects onto its annihilator. Thus $q^{r-1}\widehat f(0)\le\sum_{x\in C}f(x)\le f(0)=L(f)$. The indicator of one coordinate line attains equality. Allowing signed Fourier coefficients therefore changes the arithmetic bound by an unbounded factor. Formula \eqref{eq:exact} measures exactly how much for this error radius.
+
+\section{One error in each block}\label{s:blocks}
+A single global error budget does not guarantee accuracy in each group of tests. For the stronger blockwise requirement, the exact optima multiply.
+\begin{theorem}\label{t:product}
+On a product $G_1\times\cdots\times G_b$, with $G_i=(\Z/q_i\Z)^{r_i}$, let $D=\prod_i B_1^{(i)}$. Write $T_i$ for the value in \eqref{eq:exact} on the $i$th factor. Then
+\[
+  \varphi_{\prod_iG_i}(D)=\prod_i T_i .
+\]
+The optimum with nonnegative Fourier coefficients is $\prod_i q_i^{r_i-1}$. These formulas hold for integer $r_i\ge2$, independently of the alphabet sizes. For translated balls the first formula holds unchanged.
+\end{theorem}
+\begin{proof}
+Use the extremizers $f_i,h_i$ of Theorem~\ref{t:exact}. The product $f=\prod_i f_i$ is identically zero off $D$, has positive mean, and has norm-to-mean ratio $\prod_i T_i$. On the dual side $h=\prod_i h_i$ has $|h|\le1$, $h(0)=1$, and $|\widehat h(x)|\le c:=\prod_i T_i/|G_i|$, with $\widehat h(x)=c$ on $D$. Thus $c-\widehat h(x)$ is nonnegative and vanishes on $D$. The dual summation in Theorem~\ref{t:exact} gives the reverse inequality. The Cartesian product of the zero-sum codes provides the lower bound for nonnegative coefficients by summing over this subgroup. The product of the coordinate-line indicators attains it.
+\end{proof}
+
+\begin{cor}\label{c:quartets}
+Group $4b$ independent quadratic characters modulo $Q$ into $b$ ordered quartets and prescribe all $4b$ signs arbitrarily. Under Dirichlet GRH some prime $p\nmid Q$ with
+\[
+                       p\ll 36^b\log^2(2Q)
+\]
+matches exactly three signs in \emph{every} quartet. For $x\ge C36^b\log^2(2Q)$ at least $x/(4\cdot6^b\log x)$ primes up to $x$ do so.
+\end{cor}
+\begin{proof}
+For a binary block of even length, the primal function in Theorem~\ref{t:exact} has value zero at the origin. It is the indicator of the radius-one sphere. Thus both the ball and the sphere have the same exact invariant. For length four it is six. Translate the product of these sphere indicators by the prescribed word and apply Proposition~\ref{p:prime}.
+\end{proof}
+For the product of the radius-one balls, the exact signed constant is $6^b$, compared with $8^b$ for nonnegative Fourier coefficients. The same signed constant supplies the stronger requirement of exactly one mismatch per block. The general indicator bound $L(\ind_D)/\E\ind_D\le |G|/\sqrt{|D|}$ from Cauchy--Schwarz gives $(16/\sqrt5)^b$. Squaring these constants gives distinct exponential upper bounds for the prime. For just one block of increasing length, Cauchy--Schwarz already supplies the order $q^{2r}/r$ after squaring. The exact constant in Theorem~\ref{t:exact} and the blockwise exponential separation are the extra information.
+
+\section{A positive fraction of errors}\label{s:proportion}
+Let $r$ grow with $q$ fixed. Define the $q$-ary entropy by
+\[
+ H_q(t)=\frac{t\log(q-1)-t\log t-(1-t)\log(1-t)}{\log q}.
+\]
+For $0<\rho<(q-1)/q$ put
+\[
+   a_q(\rho)=q^{-1}\bigl(\sqrt{(q-1)(1-\rho)}-\sqrt\rho\bigr)^2.
+\]
+\begin{theorem}\label{t:prop}
+If the characters are independent of order $q$, each $B_{\lfloor\rho r\rfloor}(a)$ contains the signature of some prime $p\nmid Q$ with
+\[
+             p\ll\log^2(2Q)\ q^{\{2H_q(a_q(\rho))+o(1)\}r}.
+\]
+A more general version applies when every nonzero relation among the characters has weight greater than $2k+1$. Here one may take $k=\lceil (a_q(\rho)+\eta)r\rceil$ for any fixed sufficiently small $\eta>0$, and use the exponent $2H_q(a_q(\rho)+\eta)+o(1)$.
+\end{theorem}
+\begin{proof}
+We give the spectral construction so the support condition is visible. On the frequency group consider the adjacency operator $A$ joining two words when they differ in one coordinate. Its Fourier multiplier is $S(x)=(q-1)r-q\wt(x)$. Restrict $A$ to the ball of radius $k$ by extending functions by zero outside. Let $v$ be its nonnegative top eigenvector, normalized by $\sum_t v(t)^2=1$, and let $\lambda$ be its eigenvalue. The induced graph is connected for $k\ge1$. Uniqueness makes $v$ invariant under negation and all coordinate and symbol permutations fixing zero. The polynomial $P(x)=\sum_t v(t)\zeta^{t\cdot x}$ is real, and orthogonality gives $\E P^2=1$, $\E SP^2=\lambda$.
+
+Put $R=\lfloor\rho r\rfloor$, $d=R+1$, $s=(q-1)r-qd$ and $W=(S-s)P^2$. Then $W\le0$ at weights at least $d$ and its mean is $\lambda-s$. If this is positive, $W$ is a witness. Its Fourier coefficients are nonnegative because those of $(S-s)P$ equal $Av-sv$, equal to $(\lambda-s)v$ on the frequency ball and nonnegative outside it. Convolution with $v$ preserves this. Consequently
+\[
+ \frac{L(W)}{\widehat W(0)}
+   =\frac{W(0)}{\lambda-s}
+   =\frac{qd (\sum_t v(t))^2}{\lambda-s}
+   \le\frac{qd\,V_q(r,k)}{\lambda-s},
+ \quad V_q(r,k)=\sum_{j=0}^k\binom rj(q-1)^j .
+\]
+Only frequencies of weight at most $2k+1$ occur, also after translation. This is a Delsarte witness. More generally, any real radial witness with nonnegative Fourier coefficients for a code of minimum distance $d$ transfers by Proposition~\ref{p:prime}, with exactly its usual Delsarte objective $W(0)/\widehat W(0)$.
+
+For completeness, on the normalized indicators of frequency shells $j=0,\ldots,k$, the tridiagonal matrix of $A$ has diagonal $(q-2)j$ and off-diagonal $\sqrt{(q-1)(j+1)(r-j)}$. The three possibilities for a changed symbol are increasing, preserving, or decreasing the weight, giving the displayed entries by edge counting. For $k/r\to a\in(0,(q-1)/q)$ take a test vector constant on the last $\lfloor\sqrt r\rfloor$ shells in this orthonormal basis and zero elsewhere. Its Rayleigh quotient divided by $r$ tends to
+\[
+        L_q(a)=(q-2)a+2\sqrt{(q-1)a(1-a)}.
+\]
+This function increases up to $a=(q-1)/q$ and solves $L_q(a_q(\rho))=(q-1)-q\rho$ by substitution. Taking $a=a_q(\rho)+\eta$ therefore gives $\lambda-s\gg_{q,\rho,\eta}r$. The binomial estimate $V_q(r,k)=q^{rH_q(a)+o(r)}$ follows from Stirling's formula and monotonicity of the summands up to this shell. Proposition~\ref{p:prime} proves the fixed-$\eta$ bound. Under full independence one takes the limit superior of the uniform normalized exponent and lets $\eta\downarrow0$.
+\end{proof}
+For comparison, if signatures cover the entire cube by radius-$R$ balls, the number of signatures is at least $q^r/V_q(r,R)$. Thus even a bound on the number of available primes faces a volume obstruction. In the binary case the base-two exponents for the prime bound and the counting obstruction are as follows. The logarithmic conductor factor is suppressed.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Error fraction $\rho$ & Spectral upper exponent & Volume lower exponent\\
+\midrule
+$0.10$ & $1.443856$ & $0.531004$\\
+$0.25$ & $0.709158$ & $0.188722$\\
+$0.40$ & $0.162938$ & $0.029049$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For ternary signatures with $\rho=1/2$, the corresponding upper exponent in base three is $0.272428$. The bounds have room for improvement. The truncated-degree version can even cover words lying outside the image of the signature homomorphism. A high-weight relation may preclude exact attainment while the low-degree witness still forces approximation.
+
+\section{Reproducible finite checks and questions}
+The accompanying \texttt{verify.py} checks rational primal and dual certificates and enumerates actual prime signatures. For the eight Legendre tests at $3,5,7,11,13,17,19,23$, every target already lies within one error of a prime signature by $p=937$. To attain every target exactly takes primes through $10651$. If the eight tests are divided into the first and last quartet, allowing one error in each quartet gives cutoff $229$, and requiring exactly one error in each quartet gives cutoff $557$. For six cubic tests at $7,13,19,31,37,43$, the corresponding cutoffs are $1907$ and $36319$. These are exact cutoffs in these examples. They do not enter the proofs.
+
+For a fixed radius $R\ge2$ a natural question is to determine $\varphi_G(B_R)$ exactly. It would also be valuable to know the exponential rate of the signed optimum at proportional radius, and whether arithmetic information about correlations between the errors for different characters can improve the prime bounds from this invariant.
+
+\begin{thebibliography}{9}
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, 2026. \href{https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean}{Pinned theorem declarations}.
+\bibitem{bellaiche} J. Bellaïche, \emph{Théorème de Chebotarev et complexité de Littlewood}, Ann. Sci. Éc. Norm. Supér. \textbf{49} (2016), 579--632. \href{https://doi.org/10.24033/asens.2291}{Journal article}. \href{https://arxiv.org/abs/1308.1022}{preprint with Lemma 6}.
+\bibitem{delsarte} P. Delsarte, \emph{An algebraic approach to the association schemes of coding theory}, Philips Research Reports Supplements, no. 10, 1973.
+\bibitem{mrrw} R. J. McEliece, E. R. Rodemich, H. Rumsey Jr. and L. R. Welch, \emph{New upper bounds on the rate of a code via the Delsarte--MacWilliams inequalities}, IEEE Trans. Inform. Theory \textbf{23} (1977), 157--166. \href{https://doi.org/10.1109/TIT.1977.1055688}{Journal article}.
+\bibitem{navon} M. Navon and A. Samorodnitsky, \emph{Linear programming bounds for codes via a covering argument}, Discrete Comput. Geom. \textbf{41} (2009), 199--207. \href{https://arxiv.org/abs/math/0702425}{Preprint}.
+\bibitem{bazzi} L. Bazzi, \emph{On the tightness of Tietäväinen's bound for distributions with limited independence}, \href{https://arxiv.org/abs/1707.00552}{arXiv:1707.00552}.
+\bibitem{hvz} B. Hanson, R. C. Vaughan and R. Zhang, \emph{The least number with prescribed Legendre symbols and representation by binary quadratic forms of small discriminant}, J. Number Theory \textbf{179} (2017), 3--16. \href{https://doi.org/10.1016/j.jnt.2017.03.004}{Journal article}.
+\end{thebibliography}
+\end{document}

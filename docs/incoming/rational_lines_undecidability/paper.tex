@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Hten}{\operatorname{H10}(\Q)}
+\newcommand{\ord}{\operatorname{ord}}
+\title{\textbf{Locally ubiquitous lines, globally undecidable lines}\\[4pt]\large Quartic graphs isomorphic to affine space and a rigid octic refinement}
+\author{Research note}
+\date{December 1, 2026}
+\hypersetup{pdftitle={Locally ubiquitous lines, globally undecidable lines},pdfsubject={Arithmetic geometry and undecidability},pdfauthor={Research note}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the negative solution of Hilbert's tenth problem over the rationals and the associated Turing-degree statement in OpenAI's October 6, 2026 manuscript. We construct an effective family of homogeneous quartic sums of squares $F$ such that the graph $X_F: x=F(v)$ is isomorphic to affine space over $\Z$, contains a line through its origin over every completion of $\Q$ (a primitive integral line over each $\Z_p$), yet deciding whether it contains any rational affine line is Turing-undecidable. The same conclusion holds for any prescribed dimension of affine linear space. The degrees of nonconstant rational polynomial parametrizations of the quartic graphs are either all positive integers or exactly the positive multiples of four; deciding which case holds is undecidable. A second construction, $Y_F:x^3+x=F(v)^2$, gives a smooth geometrically integral degree-eight affine hypersurface with real locus diffeomorphic to Euclidean space and with a specified rational point. It has lines through that point at all completions, but its rational locus is either a singleton or a union of rational lines, with no isolated rational point. Thus even detecting a nonconstant rational polynomial curve through a known rational point, or isolation of that point, is undecidable in this class. The new deductions use an elementary homogeneous quadratic encoding, local quadratic-form gadgets, and a classical rank-zero elliptic curve.
+\end{abstract}
+
+\section{Scope and statements}
+\paragraph{Imported input.} The sole recent arithmetic input needed is the claim in family 004 of the OpenAI mathematics collection \cite{openai004}: $\Hten$ is undecidable, and has Turing degree $0'$. We take it as correct, as stipulated. In particular, we do \emph{not} assume that $\Z$ is existentially definable in $\Q$, or that $\Hten$ is many-one complete. We use Poonen's published effective transfer \cite{poonen2009} from arbitrary varieties to smooth projective geometrically integral varieties over a number field. Consequently the rational-point problem for such projective varieties over $\Q$ is undecidable and has Turing degree $0'$. For the lower degree bound this uses the effective construction in Poonen's proof as an oracle reduction; for undecidability alone his stated implication suffices. A recent note \cite{kriebel} also discusses that transfer in the context of the OpenAI claim. Our results are downstream of that input, not an independent proof of it.
+
+\begin{theorem}[Quartic graphs]\label{thm:graph}
+There is an effectively presented class of integer polynomials $F(v)$, homogeneous of degree four and sums of squares of homogeneous integral quadrics, with the following properties. The integer hypersurface
+\begin{equation}\label{eq:graph}
+ X_F=\{(x,v):x=F(v)\}\subset\A^{N+1}_{\Z}
+\end{equation}
+is explicitly isomorphic to $\A^N_{\Z}$. Its origin is given in advance, and through that origin there is a real line and a primitive integral $p$-adic line for every prime $p$. Nevertheless each of the following decision problems on the promised class has Turing degree $0'$:
+\begin{enumerate}
+\item whether $X_F$ contains an affine line over $\Q$;
+\item whether $X_F$ contains an affine line over $\Q$ through its origin;
+\item whether the set of degrees of nonconstant polynomial maps $\A^1_{\Q}\to X_F$ is all of $\Z_{>0}$ rather than $4\Z_{>0}$.
+\end{enumerate}
+The degree of a polynomial map here is the maximum degree of its ambient coordinate polynomials. There are no intermediate possibilities in (3).
+\end{theorem}
+
+\begin{theorem}[Linear spaces of prescribed dimension]\label{thm:planes}
+For each fixed $r\ge1$, there is an effective class of smooth degree-four graphs, isomorphic to affine space over $\Z$, containing a real affine $r$-plane and an integral $p$-adic $r$-plane through the origin at every prime. It is undecidable whether a rational affine $r$-plane exists, even with the promise that either there is no rational affine line anywhere or there is a rational $r$-plane through the origin. The oracle degree is again $0'$.
+\end{theorem}
+
+\begin{theorem}[Rigid octics]\label{thm:octic}
+There is an effective class of smooth geometrically integral affine hypersurfaces of degree eight over $\Q$, all of the form
+\begin{equation}\label{eq:octic}
+ Y_F=\{(x,v):x^3+x=F(v)^2\},
+\end{equation}
+where $F$ is from Theorem~\ref{thm:graph}. Each has the following properties:
+\begin{enumerate}
+\item the real locus is diffeomorphic to $\R^N$ by projection to $v$;
+\item the origin is a supplied rational point and a smooth point over $\Z$; through it there is a real line and a primitive integral line over every $\Z_p$;
+\item every odd-characteristic geometric fiber of the displayed integral model is smooth and geometrically integral, and every geometric fiber (including characteristic two) is integral;
+\item either $Y_F(\Q)=\{0\}$, or every rational point belongs to a nonconstant rational affine line through the origin (in the latter case $Y_F(\Q)$ is infinite and has no isolated point).
+\end{enumerate}
+Distinguishing these two cases has Turing degree $0'$. Equivalently, deciding existence of a second rational point, a rational line, a nonconstant polynomial map $\A^1_{\Q}\to Y_F$ through the origin, or non-isolation of the origin in $Y_F(\Q)$ for the real topology is undecidable. The same decision is equivalent to whether the Zariski closure of $Y_F(\Q)$ has positive dimension.
+\end{theorem}
+
+The distinction between these constructions is useful: the quartic graph already has abundant rational points and polynomial curves, but a restriction on the \emph{ambient linear embedding} is undecidable; the octic construction makes the rational locus itself undergo a computably unresolvable dichotomy. Neither asserts undecidability for smooth \emph{projective hypersurfaces} of degree four or eight. The projective closure of a graph need not be smooth.
+
+\section{Homogeneous quadratic encoding of projective rational points}\label{sec:veronese}
+The following elementary effective construction avoids relying on any equations for an abstract Fano scheme. It works for an arbitrary projective zero set, including an empty one.
+
+\begin{lemma}[Projective quadratic normal form]\label{lem:quad}
+Given a list of homogeneous integer polynomials $f_j(T_0,\ldots,T_n)$ defining a projective zero set $V$, one can effectively produce homogeneous integer quadrics $q_1(Z),\ldots,q_s(Z)$ in finitely many coordinates such that for every field $K$,
+\begin{equation}\label{eq:quad}
+ V(K)\ne\varnothing\quad\Longleftrightarrow\quad
+ \exists Z\in K^M\setminus\{0\}:\ q_i(Z)=0\ \text{for all }i.
+\end{equation}
+Moreover the projective solutions of the quadrics correspond bijectively to $V(K)$.
+\end{lemma}
+\begin{proof}
+Choose $d\ge1$ at least the degree of every input equation. Index the new coordinates $Z_\alpha$ by all $\alpha\in\Z_{\ge0}^{n+1}$ of sum $d$. Include the quadratic relations
+\[
+ Z_\alpha Z_\beta-Z_\gamma Z_\delta=0\qquad(\alpha+\beta=\gamma+\delta).
+\]
+It is enough to include differences with one fixed representative of each pair-sum class. These are the familiar monomial relations for the Veronese map; here is a field-independent verification of their set-theoretic effect.
+
+Whenever two lists of $h$ multi-indices of sum $d$ have the same total multi-index, their coordinate products agree at any solution of the relations. Indeed, match the first row to its target by swapping one unit in a surplus coordinate with a unit in a deficit coordinate from another row. Such a row exists because the column sums agree. These two-row swaps preserve every row sum and the total, and each is one of the displayed relations. Repeat with subsequent rows. This gives the required equality of products, even if some coordinates vanish.
+
+Take a nonzero coordinate $Z_\alpha$. Applying the product equality with $h=d$ gives
+\[
+ Z_\alpha^d=\prod_i Z_{d e_i}^{\alpha_i},
+\]
+so some pure coordinate $Z_{d e_j}=c$ is nonzero. Put $t_i=Z_{(d-1)e_j+e_i}/c$, so $t_j=1$. The product equality again gives
+\[
+ Z_\alpha c^{d-1}=\prod_i Z_{(d-1)e_j+e_i}^{\alpha_i},
+ \qquad Z_\alpha=c\,t^\alpha.
+\]
+Thus every nonzero solution is projectively a Veronese image, with an inverse rational over the same field. No extraction of roots of scalars is used. Conversely the monomial vector of a nonzero $t$ satisfies all relations.
+
+For each input equation $f_h$ of degree $e_h\le d$, multiply it by every monomial $T^\beta$ of degree $d-e_h$, and replace each degree-$d$ monomial by its $Z$ coordinate. This gives homogeneous linear forms $\ell_{h,\beta}(Z)$. Include their squares as additional quadrics, $\ell_{h,\beta}(Z)^2=0$; over a field this is exactly the same condition as $\ell_{h,\beta}=0$. On the monomial vector $c(t^\alpha)$, the linear equations are $c t^\beta f_h(t)=0$. Taking $\beta=(d-e_h)e_j$ for the chart index $j$ already chosen, where $t_j=1$, proves $f_h(t)=0$. The converse is immediate. Zero polynomials can be discarded. The construction is finite and uses only integer operations.
+\end{proof}
+
+\begin{remark}
+The construction is set-theoretic on field-valued points. Squaring linear forms may give a nonreduced projective scheme; we do not claim a scheme-theoretic isomorphism for that quadratic presentation. Smoothness of the eventual hypersurfaces will be proved independently. The potentially very large Veronese dimension is allowed; no complexity bound on the reduction or fixed-variable bound is required for undecidability.
+\end{remark}
+
+\section{The homogeneous quartic and local line certificates}\label{sec:local}
+From the quadrics of Lemma~\ref{lem:quad} introduce five coordinates $w_1,\ldots,w_5$ and two coordinates $a,b$. Write $v=(Z,w,a,b)$ and set
+\begin{equation}\label{eq:F}
+ F(v)=\sum_{i=1}^s q_i(Z)^2+\left(\sum_{j=1}^5 w_j^2\right)^2+(a^2-2b^2)^2.
+\end{equation}
+The polynomial is homogeneous quartic over $\Z$, of exact degree four because the coefficient of $w_1^4$ is one. Its key properties are independent of the number and size of input equations.
+
+\begin{lemma}[Global and local directions]\label{lem:local}
+The set of rational zeros of $F$ is precisely
+\[
+ \{(Z,0,0,0):q_i(Z)=0\text{ for all }i\}.
+\]
+In particular there is a nonzero rational zero of $F$ if and only if $V(\Q)$ is nonempty. There is always a nonzero zero of $F$ over $\R$ and, for every prime $p$, a zero in $\Z_p^N$ with a unit coordinate.
+\end{lemma}
+\begin{proof}
+All summands in \eqref{eq:F} are nonnegative on rational inputs. Thus zero requires every $q_i=0$, $\sum w_j^2=0$ and $a^2=2b^2$. Over $\Q$ the last two conditions force $w=0$ and $a=b=0$; the latter follows from irrationality of $\sqrt2$. Lemma~\ref{lem:quad} then applies.
+
+For the real certificate set $Z=w=0$ and $(a,b)=(\sqrt2,1)$. For the $p$-adic certificate, use $Z=a=b=0$ and $w_5=1$. The equation $w_1^2+w_2^2+w_3^2+w_4^2=-1$ has a solution in $\Z_p^4$: for each $k$, take the nonnegative integer $p^k-1$, express it as four squares by Lagrange's theorem, and regard the four integers as $p$-adic integers. Compactness of $\Z_p^4$ gives a convergent subsequence with the desired equality by continuity. Alternatively for odd $p$ two squares represent $-1$ modulo $p$ by intersection of the two sets of $(p+1)/2$ residues; at least one coordinate is nonzero so Hensel lifting applies. At $p=2$ one may take $(2,1,1,u)$ with $u^2=-7$ (a unit congruent to $1\pmod 8$ has a square root in $\Z_2$). In either proof $w_5=1$ is a unit. All quadrics vanish at $Z=0$, so the certificates apply to every input.
+\end{proof}
+
+Because $F$ is homogeneous, a zero direction gives an entire line over the corresponding field or ring. Over $\Z_p$, a direction with a unit coordinate gives a closed linear copy of $\A^1_{\Z_p}$: the corresponding coordinate recovers the parameter by division by a unit. This is stronger than merely having a local point or a line in each residue field. No local solubility decision procedure is needed.
+
+\section{Quartic graphs: proof and refinements}\label{sec:graph}
+\begin{proof}[Proof of Theorem~\ref{thm:graph}]
+Projection to $v$ and the map $v\mapsto(F(v),v)$ give inverse polynomial maps over $\Z$. In fact $X_F$ is the image of the coordinate hyperplane under the triangular automorphism $(x,v)\mapsto(x+F(v),v)$. Smoothness, geometric integrality of every fiber, and the supplied rational point follow immediately. For each local direction from Lemma~\ref{lem:local}, the map $t\mapsto(0,tv)$ is a linear embedding of an affine line through the origin.
+
+An affine line over a field $K$ in $X_F$ has the form
+\[
+ t\longmapsto (x_0+t x_1,\ v_0+t v_1),\qquad (x_1,v_1)\ne0.
+\]
+The graph equation is an identity in $K[t]$. The coefficient of $t^4$ on its right-hand side is $F(v_1)$, so $F(v_1)=0$. If $v_1=0$ then the right-hand side is constant and $x_1=0$, a contradiction. Conversely any nonzero zero $v_1$ of $F$ gives the line $t\mapsto(0,tv_1)$ through the origin. This proves the exact equivalence between arbitrary line existence, line existence through the origin, and the nonzero-zero problem for $F$. Over $\Q$, Lemma~\ref{lem:local} identifies this with $V(\Q)\ne\varnothing$.
+
+Now take a nonconstant polynomial map $t\mapsto(x(t),v(t))$ into $X_F$. Its vector part is nonconstant; put $e=\max_j\deg v_j(t)\ge1$, and let $v_e\ne0$ denote the coefficient vector of $t^e$. The coefficient of $t^{4e}$ in $F(v(t))$ is $F(v_e)$. If $V(\Q)=\varnothing$, this is nonzero by Lemma~\ref{lem:local}. Thus the degree of the full map is exactly $4e$. Conversely for each $e\ge1$ take $v(t)=t^e w$ with any nonzero rational $w$; $F(w)\ne0$ and the resulting map has degree $4e$. If $V(\Q)\ne\varnothing$, choose a nonzero zero $w$ of $F$ and use $t\mapsto(0,t^e w)$ to obtain every positive degree. This proves the dichotomy in (3), with no claim about degrees of arbitrary rational functions or projective morphisms.
+
+Given a hypothetical decider on the promised graph class, feed it the graph associated with each smooth projective variety queried by Poonen's transfer. This yields a decider for $\Hten$, contradicting the imported input. More precisely the effective transformations and that transfer yield the Turing lower bound $0'$. A yes-answer for rational line existence is computably enumerable by enumerating nonzero rational directions (or primitive integer directions, since $F$ is homogeneous). Thus the upper bound is $0'$. The identical equivalences establish the Turing degrees for the other formulations, interpreting the all-positive-degrees case as yes. This argument does not assert a many-one reduction from the halting problem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:planes}]
+For fixed $r$, take $r$ disjoint copies of $v$ and set
+\[
+ F_r(v^{(1)},\ldots,v^{(r)})=\sum_{j=1}^r F(v^{(j)}).
+\]
+The graph is again a homogeneous quartic graph with the same properties of the ambient scheme. At each completion choose one local zero direction in each copy; their span is an $r$-plane of zero directions since each $F(t_j v_j)=0$. The chosen $p$-adic directions have disjoint unit coordinates, so the map from $\A^r_{\Z_p}$ is a closed linear embedding. If $V(\Q)\ne\varnothing$ the same construction works over $\Q$. If $V(\Q)=\varnothing$ then every rational nonzero vector in the block space has $F_r>0$, since each summand is nonnegative and at least one block is nonzero. The leading-coefficient argument prohibits any rational affine line, hence every positive-dimensional rational affine linear subspace. This proves the reduction and all claimed promises. The problem is computably enumerable by listing rational independent vectors and a base point and checking polynomial identities, giving the stated upper bound.
+\end{proof}
+
+\begin{corollary}[No recursive uniform direction-height bound]\label{cor:height}
+There is no computable function of the encoded size of $F$ bounding the height of a smallest primitive integer direction of a rational line through the origin of $X_F$, even restricted to inputs for which such a line exists. The same holds for the degree-eight class below. Here height means maximum absolute coordinate of a primitive integer direction vector.
+\end{corollary}
+\begin{proof}
+If such a function existed, compute the bound and enumerate the finitely many primitive vectors of at most that height; test the polynomial identity for the line. The bound guarantees detection in the yes-case, and a negative finite search gives the no-case. This contradicts Theorem~\ref{thm:graph} or Theorem~\ref{thm:octic}. The argument also prohibits a total computable bound in terms of the number of variables and maximum coefficient magnitude, which are computable from the input. For fixed $r$, an analogous argument uses the height of an integer basis of a rational $r$-plane through the origin.
+\end{proof}
+
+\section{The rigid octic: geometry and rational locus}\label{sec:octic}
+For the octic construction use the elementary fact that the affine elliptic curve $y^2=x^3+x$ has only the rational point $(0,0)$. We include a proof to make the extra dependency transparent.
+
+\begin{lemma}[Fermat's descent]\label{lem:elliptic}
+If $x,y\in\Q$ and $y^2=x^3+x$, then $x=y=0$.
+\end{lemma}
+\begin{proof}
+We first recall the infinite descent showing that $u^4+v^4=z^2$ has no positive integer solution. If it did, choose one with minimal positive $z$ and divide out common factors so $\gcd(u,v)=1$. Both cannot be odd by reduction modulo $16$; take $v$ even, $u$ odd. Parametrize the primitive right triangle with legs $u^2,v^2$ and hypotenuse $z$:
+\[
+ u^2=m^2-n^2,\quad v^2=2mn,\quad z=m^2+n^2,
+\]
+with $m>n>0$, coprime and of opposite parity. Reduction of the first equation modulo $4$ forces $m$ odd and $n$ even. Coprimality and the second equation imply $m=A^2$, $n=2B^2$ for positive integers $A,B$. Hence $u^2+(2B^2)^2=A^4$. This is another primitive right triangle: any odd common prime of $u$ and $2B^2=n$ would divide $m$, and $u$ is odd. Parametrizing it gives $2B^2=2cd$ and $A^2=c^2+d^2$ for coprime positive $c,d$. Then $c=C^2$, $d=D^2$, so $C^4+D^4=A^2$. Since $A<z$, this contradicts minimality.
+
+For the elliptic equation, $x\ge0$ because $x^3+x=x(x^2+1)$ and the right side must be nonnegative. If $x=0$ then $y=0$. Otherwise write $x=a/b^2$ with $a,b>0$ coprime integers: in reduced form $x=A/B$, the fraction $x^3+x=A(A^2+B^2)/B^3$ is reduced, so its square denominator requires $B=b^2$. Consequently $a(a^2+b^4)$ is an integer square, and its factors are coprime. Thus $a=r^2$ and $a^2+b^4=s^2$ for positive integers $r,s$, which contradicts the just-proved descent $r^4+b^4=s^2$.
+\end{proof}
+
+\begin{lemma}[Geometry in all characteristics]\label{lem:geometry}
+The equation $P=x^3+x-F(v)^2$ is absolutely irreducible over every field after base change from its integral coefficients. In characteristic other than two, its hypersurface is smooth. Its origin is smooth even over $\Z$.
+\end{lemma}
+\begin{proof}
+Work over an algebraically closed field $k$ of arbitrary characteristic. Let $K$ be the rational function field in all coordinates other than $x$ and $w_1$. In the polynomial ring $K[w_1][x]$ the polynomial $P$ is monic cubic in $x$, and $F$ is monic of degree four in $w_1$; hence $F^2$ has degree eight in $w_1$. If $P$ were reducible over $K(w_1)$ it would have a root $h\in K(w_1)$. As $P$ is monic, $h$ is integral over the integrally closed domain $K[w_1]$, so $h\in K[w_1]$. If $h$ is constant in $w_1$, then $h^3+h=F^2$ is impossible. Otherwise the left-hand side has degree $3\deg h$ in $w_1$, which cannot equal eight. This proves irreducibility over the fraction field; monicity and Gauss's lemma prove it over the full polynomial ring. The proof includes characteristics two and three.
+
+For smoothness in characteristic different from two, at a singular point all first derivatives of $P$ vanish. If $F\ne0$, derivatives in $v$ force $\nabla F=0$. Euler's identity $\sum_i v_i\partial_iF=4F$ contradicts $F\ne0$. If $F=0$, the equation gives $x(x^2+1)=0$. At $x=0$ the derivative $3x^2+1$ is $1$, and at $x^2=-1$ it is $-2$, nonzero in the given characteristic. Thus no singular point exists. At the origin the derivative with respect to $x$ is $1$ over $\Z$, which gives smoothness there in every fiber (and in a neighborhood of that section by the relative Jacobian criterion). The global integral model need not be smooth in characteristic two; indeed at $x=1,v=0$ modulo two all derivatives vanish.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:octic}]
+Lemma~\ref{lem:geometry} supplies the geometric assertions, including smoothness over $\Q$. The polynomial $g(x)=x^3+x$ is a bijective smooth map $\R\to\R$ with smooth inverse because $g'(x)=3x^2+1>0$. Hence $v\mapsto (g^{-1}(F(v)^2),v)$ gives the claimed diffeomorphism. The origin is explicit. By homogeneity every local zero direction $u$ in Lemma~\ref{lem:local} yields the line $(0,tu)$ in $Y_F$, with the integral unit-coordinate property at every prime.
+
+For any rational point, the pair $(x,F(v))$ lies on $y^2=x^3+x$. Lemma~\ref{lem:elliptic} forces $x=F(v)=0$. Conversely that condition suffices. Thus
+\begin{equation}\label{eq:rational}
+ Y_F(\Q)=\{(0,Z,0,0,0):q_i(Z)=0\ \forall i\}.
+\end{equation}
+In the no-case $V(\Q)=\varnothing$ this is the origin alone. In the yes-case it contains a nonzero vector and all its rational scalar multiples. Every nonzero rational point lies on its own line through the origin; the origin lies on any one of these lines. Each such line contains rational points arbitrarily close to each of its rational points, proving the isolation claim. A nonconstant polynomial map over $\Q$ from $\A^1$ has infinitely many distinct rational image points: at least one coordinate polynomial is nonconstant and has finite fibers. Thus no such map can exist when the rational locus is a singleton, and in the yes-case one of the displayed lines supplies a degree-one map. Finally the Zariski closure contains a full line in the yes-case, because an infinite subset of $\A^1(\Q)$ is Zariski dense in that line; in the no-case the closure is the origin. These equivalences and the preceding effective reduction give undecidability and Turing degree $0'$, with enumerable yes-case. If the question is phrased as isolation instead of non-isolation, complementing the output leaves Turing degree unchanged.
+\end{proof}
+
+\section{Why this differs from rational-point undecidability}\label{sec:discussion}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}}
+\toprule
+Property & Quartic $X_F$ & Octic $Y_F$\\
+\midrule
+Geometric structure & Explicit affine space over $\Z$ & Smooth geometrically integral over $\Q$\\
+Real locus & $\R^N$ (polynomial graph) & $\R^N$ (smooth graph)\\
+Supplied rational point & Origin & Origin\\
+Local lines & Real and primitive integral at all primes & Same\\
+Rational points in no-case & All graph points parametrized by $\Q^N$ & Only origin\\
+Rational straight lines in no-case & None anywhere & None anywhere\\
+Rational polynomial curves in no-case & All positive degrees divisible by four, no other degrees & None nonconstant\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The graph construction shows that the difficulty is not caused by singularity, a difficult intrinsic birational type, a missing rational basepoint, or inability to find local lines. It is encoded in the directions of straight lines of a particular affine embedding. In fact the projective variety of lines through the origin is explicitly the projective zero locus of $F$: the coefficient comparison forces a direction of the form $(0,v)$ and $F(v)=0$. Its rational points recover the quadratic presentation of the arbitrary input variety, while the two dummy summands supply local directions without adding rational directions. This is a universality statement for an incidence problem, not for the intrinsic variety $X_F$.
+
+The octic adds arithmetic rigidity by replacing a graph coordinate with a rank-zero elliptic equation. Despite a full real tangent space of dimension $N$ at the origin, whether even one rational straight-line direction is integrable to a nonconstant rational polynomial curve is undecidable. The tangent space itself is not an obstacle: for either model the derivative at the origin is $dx$, so all vectors in the $v$-space are tangent. In the octic case those tangent vectors that actually arise from a rational line are precisely the nonzero directions in \eqref{eq:rational}. No claim is made about formal or analytic local arcs over $\Q[[t]]$, which are different objects from polynomial maps.
+
+\paragraph{Relation to prior work and novelty.} Poonen's transfer \cite{poonen2009} and the OpenAI arithmetic manuscript \cite{openai004} are the essential known components. The recent note \cite{kriebel} gives the projective rational-point consequence; that consequence by itself is not our contribution. Literature on rational lines, such as \cite{bcr}, studies local--global and weak-approximation statements for projective intersections of quadrics and cubics, under different geometric hypotheses. Here the constructed objects are affine and the line is a linear subvariety of the displayed ambient space. A targeted search did not locate these exact combined quartic-graph, all-completions, and polynomial-degree-spectrum normal forms. This is not a claim of exhaustive priority verification or of a new independent resolution of a named conjecture. The proofs of the downstream statements are supplied in full, conditional only on the imported undecidability result and the published transfer. No use of the other two surveyed repositories is required.
+
+\section{Further research questions}
+\begin{enumerate}
+\item \textbf{Degree reduction.} Can the local--global line-existence undecidability result be reduced from quartic to cubic graphs, or is there a structural obstruction? Quadratic homogeneous graph directions satisfy a single quadratic equation, so the classical Hasse--Minkowski theorem decides that case.
+\item \textbf{Fixed ambient dimension.} Can one obtain a bounded number of variables, or a uniform one-parameter family, from a stronger many-one universal rational Diophantine representation? The imported source proves a Turing reduction and does not itself give this stronger input.
+\item \textbf{Projective linear incidence.} Can analogous undecidable promises be realized on smooth projective hypersurfaces of fixed degree without singularities at infinity? The affine graph construction does not provide this.
+\item \textbf{Arithmetic obstructions.} Can the local line directions be made to survive specified Brauer--Manin or descent conditions on a smooth compactification of their direction variety? Our construction guarantees ordinary local lines only.
+\item \textbf{Formal verification.} Formalize the multi-index exchange proof, the local four-square argument, and Fermat's descent; then connect to an explicitly stated oracle axiom for family 004. The computational supplement tests finite examples and is not a formal verification of the general argument.
+\end{enumerate}
+
+\enlargethispage{2\baselineskip}
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{openai004} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026. Family 004 in \url{https://github.com/openai/math}. Introduction and final section ``Turing degree and a quartic normal form.'' Source paths and observed blob IDs are listed in \texttt{SOURCES.md}.
+\bibitem{poonen2009} B. Poonen, \emph{Existence of rational points on smooth projective varieties}, J. Eur. Math. Soc. 11 (2009), 529--543. \href{https://doi.org/10.4171/JEMS/159}{doi:10.4171/JEMS/159}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, preprint, October 6, 2026. \url{https://aleckriebel.com/research/rational-point-undecidability/}. Cited for related work, not as an additional arithmetic assumption.
+\bibitem{bcr} T. Browning, S. Chan and N. Rome, \emph{Rational lines on pairs of quadrics and cubic hypersurfaces}, preprint, November 13, 2026. \url{https://arxiv.org/abs/2611.17764}. Cited for context only.
+\end{thebibliography}
+\endgroup
+\end{document}

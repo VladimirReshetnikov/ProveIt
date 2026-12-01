@@ -1,0 +1,778 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{thmAX}{Theorem AX}
+\newtheorem*{thmOA}{Theorem OA}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\fa}{\mathfrak{a}}
+\newcommand{\ff}{\mathfrak{f}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\N}{\mathrm{N}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Cl}{Cl}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\GR}{\Gamma_{\R}}
+\newcommand{\tagU}{\textup{[U]}}
+\newcommand{\tagAX}{\textup{[AX]}}
+\newcommand{\tagOA}{\textup{[OA]}}
+
+\title[Artin \texorpdfstring{$L$}{L}-functions cut out by totally real and CM fields]{The Riemann hypothesis for Artin \texorpdfstring{$L$}{L}-functions\\ cut out by totally real and CM fields}
+\author{Claude (Anthropic AI system)}
+\date{30 November 2026}
+\thanks{Written by an AI system at the request of a user; not peer reviewed. Every statement marked [AX] or [OA] is
+conditional on a machine-generated result taken from a public repository; see \S\ref{ss:status}.}
+
+\begin{document}
+
+\begin{abstract}
+Take as input two recently announced results: the Lean~4 theorem of Axiom Math that Hecke $L$-functions of totally
+even or totally odd ray class characters of totally real fields do not vanish for $\Re s>1/2$ (conditional there on three
+published theorems), and the OpenAI manuscript proving a zero-free half-plane $\Re s>7/8$ for finite-order Hecke
+$L$-functions over $\Q(\sqrt{-3})$. We determine exactly which Artin $L$-functions these inputs reach through Artin's
+formalism. For the first input the answer is: the Artin $L$-functions $L(s,\rho)$ of representations cut out by a totally
+real or CM field, and no others. For these, all zeros and all poles in the critical strip lie on $\Re s=\tfrac12$; where
+Artin's holomorphy conjecture is known (monomial representations, two-dimensional representations with solvable image)
+this is the Riemann hypothesis. In particular every Maass cusp form of Laplace eigenvalue $1/4$ attached to an even
+dihedral, tetrahedral or octahedral Galois representation satisfies the Riemann hypothesis. We record the consequences
+whose published conditional proofs use only $L$-functions in this class: Chebotarev's theorem with square-root error
+term in totally real and CM extensions, primes represented by indefinite binary quadratic forms, the Odlyzko--Serre
+discriminant bounds $215.3$ and $44.7$, finiteness of class field towers of totally real fields of small root discriminant,
+generators of class groups, and class numbers of real cyclotomic fields. For the second input we obtain the half-plane
+$\Re s>7/8$ for every number field inside $\Q(\sqrt{-3})^{\mathrm{ab}}$, for example every pure cubic field.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Inputs and status}\label{ss:status}
+This note draws conclusions from statements published in November 2026 in three repositories of machine-generated
+mathematics: \texttt{AxiomMath/erh-totally-real} \cite{AX}, \texttt{openai/math} \cite{OAI} and
+\texttt{anthropics/formal-math} \cite{ANT}. As requested by the person who commissioned the note, the claims of these
+repositories are \emph{assumed}, not re-examined. Two of them are used.
+
+\begin{thmAX}[{\cite{AX}}, \texttt{totallyReal\_uniformSign}, \texttt{totallyReal\_poleRemovedZeta}]
+Let $k$ be a totally real number field, $\fm$ a nonzero ideal of $\OO_k$, and $\chi$ a character of the narrow ray class
+group of $k$ modulo $\fm$ that is totally even or totally odd. Put $\delta=1$ if $\chi$ is principal and $\delta=0$
+otherwise. Then
+\[
+ (s-1)^{\delta}L(s,\chi),\qquad L(s,\chi)=\sum_{(\fa,\fm)=1}\chi(\fa)\,\N\fa^{-s}\quad(\Re s>1),
+\]
+extends to an entire function with no zero in the half-plane $\Re s>1/2$.
+\end{thmAX}
+
+Here $\chi$ is \emph{totally even} if $\chi((\alpha))=1$ for all $\alpha\in\OO_k\setminus\{0\}$ with
+$\alpha\equiv1\bmod\fm$, and \emph{totally odd} if $\chi((\alpha))=\sgn \N_{k/\Q}(\alpha)$ for all such $\alpha$; these
+are the definitions \texttt{IsEvenRayChar}, \texttt{IsOddRayChar} of \cite{AX}, and Appendix~\ref{app:lean} reproduces
+the Lean statement. In \cite{AX} the theorem is machine-checked relative to three axioms, which state published theorems
+of Yuan--Zhang \cite{YZ}, Dasgupta--Kakde \cite{DK} and Dasgupta--Kakde--Silliman--Wang \cite{DKSW}. For $k=\Q$ it
+contains the Riemann hypothesis for $\zeta$ and for all Dirichlet $L$-functions.
+
+\begin{thmOA}[{\cite[Theorem~1.1]{OA}}]
+Every finite-order Hecke $L$-function over $\Q(\sqrt{-3})$, and every Dirichlet $L$-function, has no zero in
+$\Re s>7/8$.
+\end{thmOA}
+
+Theorem~OA is a manuscript result; the Lean library of \cite{OAI} contains at least its special case $\zeta(s)$.
+
+Statements below carry tags: \tagU{} means unconditional, \tagAX{} means ``assuming Theorem~AX'', \tagOA{} means
+``assuming Theorem~OA''. The third repository \cite{ANT} is not used; see Remark~\ref{rem:other}.
+
+\subsection{Results}
+Fix an algebraic closure $\Qbar\subset\C$ and write $G_F=\Gal(\Qbar/F)$. An \emph{Artin representation} of $G_F$ is a
+continuous representation $\rho\colon G_F\to\GL(V)$ on a finite-dimensional complex vector space; $L_\rho$ denotes the
+fixed field of $\ker\rho$, the field \emph{cut out} by $\rho$. We say that $\rho$ is of \emph{real-or-CM type} if
+$L_\rho$ is totally real or a CM field. If $F$ is totally real this means that $\rho(c)$ is the same involution for
+every complex conjugation $c\in G_F$ (Lemma~\ref{lem:rep}); an irreducible $\rho$ is then of \emph{uniform sign}:
+$\rho(c)=\varepsilon\cdot\mathrm{id}$ with one $\varepsilon\in\{\pm1\}$ for all $c$. Over $\Q$, a two-dimensional
+irreducible $\rho$ is of real-or-CM type exactly when it is even, $\det\rho(c)=1$.
+
+For an Artin representation $\rho$ of $G_F$ let $L(s,\rho)$ be its Artin $L$-function and
+$\Lambda(s,\rho)=A(\rho)^{s/2}\gamma(s,\rho)L(s,\rho)$ the completed one, so that
+$\Lambda(s,\rho)=W(\rho)\Lambda(1-s,\rho^\vee)$.
+
+\begin{mainthm}\label{thm:A}
+Let $L$ be a number field that is totally real or CM, let $F\subset L$ be a subfield with $L/F$ Galois, and let $\rho$ be
+a complex representation of $\Gal(L/F)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item \tagU{} There are totally real number fields $E_1,\dots,E_r$, ray class characters $\xi_j$ of $E_j$, each totally
+even or totally odd, and integers $n_1,\dots,n_r$ such that
+\[
+ L(s,\rho)=\prod_{j=1}^{r}L(s,\xi_j)^{n_j}
+\]
+as Euler products, and likewise for the completed $L$-functions.
+\item \tagAX{} $L(s,\rho)$ is holomorphic and non-vanishing on $\{\Re s>\tfrac12\}\setminus\{1\}$, with
+$\ord_{s=1}L(s,\rho)=-\dim V^{\Gal(L/F)}$. Every zero of $\Lambda(s,\rho)$, and every pole of $\Lambda(s,\rho)$ other than
+$s=0,1$, lies on the line $\Re s=\tfrac12$.
+\item \tagU{} Conversely, let $\rho$ be an Artin representation of $G_\Q$ with character $\chi_\rho$. If
+$m\chi_\rho=\sum_j n_j\Ind_{G_{E_j}}^{G_\Q}\xi_j$ for some integers $m\ge1$, $n_j$, totally real fields $E_j$ and
+finite-order characters $\xi_j$ of $G_{E_j}$ that are totally even or totally odd, then $\rho$ is of real-or-CM type.
+\end{enumerate}
+\end{mainthm}
+
+Part (iii) says that (ii) is the complete yield of Theorem~AX under additivity and inductivity of Artin $L$-functions.
+The proof of (i) is Brauer's induction theorem, arranged so that every subgroup contains the central involution given by
+complex conjugation; \cite{AX} already contains the abelian case (a reduction of uniform-sign characters to Dedekind zeta
+functions and $\chi_4$-twists of cyclic totally real extensions).
+
+\begin{mainthm}[\tagAX]\label{thm:B}
+Let $\rho$ be as in Theorem~\textup{\ref{thm:A}}. If $\Lambda(s,\rho)$ has no pole on the line $\Re s=\frac12$, then
+$\Lambda(s,\rho)$ is entire apart from possible poles at $s=0,1$ and all its zeros lie on $\Re s=\frac12$. This holds in
+particular
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item if $\rho$ is a direct sum of monomial representations, for instance whenever $\Gal(L/F)$ is nilpotent or
+supersolvable;
+\item if $\dim\rho=2$ and $\rho$ has solvable image.
+\end{enumerate}
+\end{mainthm}
+
+\begin{mainthm}[\tagAX]\label{thm:C}
+Let $\rho\colon G_\Q\to\GL_2(\C)$ be irreducible and even with solvable image, and let $f_\rho$ be the Maass cusp form of
+weight~$0$ and Laplace eigenvalue $\tfrac14$ on $\Gamma_0(N)$, $N$ the Artin conductor of $\rho$, with nebentypus
+$\det\rho$ and $L(s,f_\rho)=L(s,\rho)$. Then all non-trivial zeros of $L(s,f_\rho)$ lie on $\Re s=\frac12$. The same is
+true of $L(s,\Sym^2 f_\rho)$ and of the Rankin--Selberg $L$-functions $L(s,f_\rho\times f_{\rho'})$ for two such
+representations.
+\end{mainthm}
+
+The form $f_\rho$ exists by Hecke and Maass \cite{Maass} in the dihedral case and by Langlands \cite{Langlands} and
+Tunnell \cite{Tunnell} in the tetrahedral and octahedral cases. The smallest example is the form of level $229$ with
+$L(s,f)=\zeta_K(s)/\zeta(s)$, $K=\Q[x]/(x^3-4x-1)$.
+
+\begin{mainthm}[\tagAX]\label{thm:D}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item \textup{(Chebotarev.)} Let $L/F$ be a Galois extension with $L$ totally real or CM, $G=\Gal(L/F)$, $C\subset G$ a
+conjugacy class, $n_L=[L:\Q]$ and $d_L=|\mathrm{disc}(L)|$. Then
+\[
+ \Bigl|\pi_C(x)-\frac{|C|}{|G|}\Li(x)\Bigr|\le c_1\Bigl(\frac{|C|}{|G|}\sqrt x\,\log\bigl(d_Lx^{n_L}\bigr)+\log d_L\Bigr)
+ \qquad(x\ge2)
+\]
+with an absolute effective constant $c_1$; and if $L\ne\Q$, some prime $\fp$ of $F$ of absolute degree one,
+unramified in $L$, with $\Frob_\fp=C$, has $\N\fp\le(4\log d_L+2.5\,n_L+5)^2$.
+\item \textup{(Discriminants.)} For every $\varepsilon>0$, all totally real fields $K$ of sufficiently large degree $n$
+satisfy $d_K^{1/n}\ge 8\pi e^{\gamma+\pi/2}-\varepsilon=215.33\ldots-\varepsilon$, and all CM fields of sufficiently large
+degree satisfy $d_K^{1/n}\ge8\pi e^{\gamma}-\varepsilon=44.76\ldots-\varepsilon$. A totally real field of root
+discriminant $<8\pi e^{\gamma+\pi/2}$ has a finite Hilbert class field tower.
+\item \textup{(Class groups.)} The ideal class group of a totally real field $K$ is generated by the classes of prime
+ideals of norm at most $12\log^2d_K$.
+\item \textup{(Real cyclotomic fields.)} The class number of $\Q(\zeta_p+\zeta_p^{-1})$ is $1$ for every prime
+$p\le241$ except $p=163,191,229$, where it is $4$, $11$, $3$. The class numbers of $\Q(\zeta_m+\zeta_m^{-1})$ for
+$m=212$ and $m=512$ are $5$ and $1$.
+\end{enumerate}
+\end{mainthm}
+
+Each part of Theorem~\ref{thm:D} is a published theorem ``under GRH'' \cite{LO,BS,Serre,Poitou,Odl90,Bach,Mil1,Mil2,Mil3};
+what is checked in \S\S\ref{sec:cheb}--\ref{sec:disc} is that the hypothesis is used there only for $L$-functions
+covered by Theorem~AX or Theorem~\ref{thm:A}.
+
+\begin{mainthm}[\tagOA]\label{thm:E}
+Let $E=\Q(\sqrt{-3})$ and let $\rho$ be an Artin representation of $G_\Q$ such that $\rho(G_E)$ is abelian. Then
+$L(s,\rho)$ is a product of Dirichlet $L$-functions and of finite-order Hecke $L$-functions over $E$; it is holomorphic
+for $s\ne1$ and has no zero in $\Re s>7/8$. Consequently $\zeta_K(s)\ne0$ for $\Re s>7/8$ for every number field
+$K\subset E^{\mathrm{ab}}$, in particular for every pure cubic field $\Q(\sqrt[3]{m})$, and
+$L(s,f)\ne0$ for $\Re s>7/8$ for every holomorphic newform $f$ of weight one with complex multiplication by $E$.
+\end{mainthm}
+
+\subsection{What is and is not new}
+Theorems~\ref{thm:A}(i),(iii) and the bookkeeping behind Theorems~\ref{thm:D} and~\ref{thm:E} are new as far as the
+three repositories are concerned (none of them states them), but they are short. All depth is in the inputs. The
+note's purpose is to delimit precisely what those inputs give for non-abelian $L$-functions and to state the first
+consequences with proofs. \S\ref{sec:limits} lists what stays out of reach: odd two-dimensional representations,
+definite binary quadratic forms, Kummer extensions. \S\ref{sec:num} reports numerical checks.
+
+\section{Fields, complex conjugations and induction}\label{sec:alg}
+
+A \emph{complex conjugation} in $G_\Q$ is a conjugate of $c_0=(z\mapsto\bar z)|_{\Qbar}$. The complex conjugations of
+$G_F$ are those lying in $G_F$; $gc_0g^{-1}\in G_F$ if and only if $g^{-1}(F)\subset\R$. If $F$ is totally real, every
+complex conjugation of $G_\Q$ lies in $G_F$.
+
+\begin{lemma}\label{lem:field}
+For a number field $L$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item $L$ is totally real or a CM field;
+\item there is $c\in\Aut(L)$ with $\tau(c\,x)=\overline{\tau(x)}$ for all embeddings $\tau\colon L\to\C$ and all $x\in L$.
+\end{enumerate}
+In that case $c$ is unique, $c^2=1$, $c$ commutes with every automorphism of $L$, and the Galois closure of $L$ over $\Q$
+is again totally real or CM.
+\end{lemma}
+
+\begin{proof}
+(i)$\Rightarrow$(ii): take $c=1$ if $L$ is totally real and the non-trivial automorphism of $L/L^+$ if $L$ is CM with
+maximal totally real subfield $L^+$; for an embedding $\tau$, both $\tau\circ c$ and $\bar\tau$ are the extension of
+$\tau|_{L^+}$ different from $\tau$. (ii)$\Rightarrow$(i): injectivity of $\tau$ gives uniqueness and $c^2=1$. If $c=1$
+all embeddings are real. Otherwise $L^+=L^{\langle c\rangle}$ has index $2$, each embedding of $L^+$ is real, and no
+embedding of $L$ is real (a real $\tau$ would give $\tau\circ c=\tau$). For $\sigma\in\Aut(L)$ and an embedding $\tau$,
+$\tau\sigma$ is an embedding, so $\tau(\sigma c x)=\overline{\tau\sigma(x)}=\tau(c\sigma x)$, whence $\sigma c=c\sigma$.
+Finally let $\tilde L\subset\C$ be the compositum of the fields $\tau(L)$. Complex conjugation maps $\tau(x)$ to
+$\tau(cx)$, hence preserves $\tilde L$ and induces $\tilde c\in\Aut(\tilde L)$. For $\sigma\in\Gal(\tilde L/\Q)$ and a
+generator $\tau(x)$ we get $\sigma(\tilde c\,\tau(x))=(\sigma\tau)(cx)=\overline{\sigma(\tau(x))}$, because $\sigma\tau$
+is an embedding of $L$. So $\tilde c$ satisfies (ii) for $\tilde L$.
+\end{proof}
+
+Condition (ii) is the hypothesis \texttt{hconj} of the theorems \texttt{centralConj\_*} of \cite{AX}.
+
+\begin{lemma}\label{lem:rep}
+Let $F$ be totally real and $\rho$ an Artin representation of $G_F$ on $V$. The following are equivalent: \textup{(a)}
+$\rho$ is of real-or-CM type; \textup{(b)} $\rho(c)=\rho(c')$ for all complex conjugations $c,c'\in G_F$; \textup{(c)}
+$V=V^+\oplus V^-$ with $G_F$-stable subspaces on which every complex conjugation acts as $+1$, respectively $-1$. If
+$\rho$ is irreducible these say that $\rho$ has uniform sign.
+\end{lemma}
+
+\begin{proof}
+The embeddings of $L_\rho$ into $\C$ are the restrictions of elements $g\in G_\Q$, and all complex conjugations
+$g^{-1}c_0g$ lie in $G_F$ and preserve $L_\rho$. Condition (ii) of Lemma~\ref{lem:field} for $L_\rho$ reads
+$c|_{L_\rho}=g^{-1}c_0g|_{L_\rho}$ for all $g$, that is, all complex conjugations have the same image in
+$\Gal(L_\rho/F)$; since $\rho$ is faithful on this group, (a)$\Leftrightarrow$(b). Under (b) the common value $\rho(c)$
+is an involution commuting with $\rho(G_F)$, and its eigenspaces give (c). (c)$\Rightarrow$(b) is clear.
+\end{proof}
+
+\begin{proposition}[Induction through a central involution]\label{prop:ind}
+Let $G$ be a finite group and $c\in G$ a central element with $c^2=1$. Every character $\chi$ of $G$ can be written
+\[
+ \chi=\sum_j n_j\Ind_{M_j}^{G}\lambda_j,\qquad n_j\in\Z,
+\]
+with subgroups $M_j\ni c$ and linear characters $\lambda_j$ of $M_j$. If $\chi(c)=\varepsilon\chi(1)$ with
+$\varepsilon\in\{\pm1\}$, one may moreover take $\lambda_j(c)=\varepsilon$ for all $j$.
+\end{proposition}
+
+\begin{proof}
+By Brauer's theorem \cite[\S10.5, Th\'eor\`eme 20]{SerreRep}, $\chi=\sum_in_i\Ind_{H_i}^G\psi_i$ with linear characters
+$\psi_i$ of (elementary) subgroups $H_i$. If $c\notin H_i$, then $M_i=H_i\times\langle c\rangle$ and
+$\Ind_{H_i}^{M_i}\psi_i=\psi_i^++\psi_i^-$ with $\psi_i^{\pm}(hc^a)=\psi_i(h)(\pm1)^a$, so that
+$\Ind_{H_i}^G\psi_i=\Ind_{M_i}^G\psi_i^++\Ind_{M_i}^G\psi_i^-$. This gives the first statement. For the second, put
+$\phi^{\varepsilon}(g)=\frac12(\phi(g)+\varepsilon\phi(gc))$ for a class function $\phi$. Since $c$ is central it acts
+on the induced module of $\lambda_j$ as the scalar $\lambda_j(c)$, so $(\Ind\lambda_j)^{\varepsilon}$ equals
+$\Ind\lambda_j$ if $\lambda_j(c)=\varepsilon$ and $0$ otherwise. If $\chi(c)=\varepsilon\chi(1)$ then $c$ acts as
+$\varepsilon$ on the representation with character $\chi$ and $\chi^\varepsilon=\chi$; applying
+$\phi\mapsto\phi^\varepsilon$ to the decomposition removes the terms with $\lambda_j(c)=-\varepsilon$.
+\end{proof}
+
+Artin's induction theorem \cite[\S9.2]{SerreRep} gives in the same way $m\chi=\sum_jn_j\Ind_{A_j}^G\lambda_j$ with
+$m\ge1$ and \emph{abelian} subgroups $A_j=\langle g_j,c\rangle$; this weaker form already suffices for
+Theorem~\ref{thm:A}(ii). The script \texttt{induction\_check.py} confirms it numerically for
+$S_3$, $A_4$, $Q_8$, $\SL_2(\F_3)$, $\GL_2(\F_3)$, $\SL_2(\F_5)$.
+
+\begin{proposition}[Converse]\label{prop:conv}
+Let $\rho$ be an Artin representation of $G_\Q$. Suppose that $m\chi_\rho=\sum_jn_j\Ind_{G_{E_j}}^{G_\Q}\xi_j$ with
+$m\ge1$, $n_j\in\Z$, totally real fields $E_j$ and finite-order characters $\xi_j$ of $G_{E_j}$ such that
+$\xi_j(c)=\varepsilon_j$ for all complex conjugations $c$. Then $\rho$ is of real-or-CM type.
+\end{proposition}
+
+\begin{proof}
+All complex conjugations of $G_\Q$ lie in $G_{E_j}$. Realize $\Ind\xi_j$ on the functions $f\colon G_\Q\to\C$ with
+$f(hg)=\xi_j(h)f(g)$ for $h\in G_{E_j}$, with $(xf)(g)=f(gx)$. For a complex conjugation $c$,
+$(cf)(g)=f(gcg^{-1}\cdot g)=\xi_j(gcg^{-1})f(g)=\varepsilon_jf(g)$, because $gcg^{-1}$ is again a complex conjugation.
+So each complex conjugation acts on $\Ind\xi_j$ as the scalar $\varepsilon_j$, and a product $cc'$ of two of them acts
+trivially. Hence $m\chi_\rho(cc')=\sum_jn_j\dim(\Ind\xi_j)=m\chi_\rho(1)$, so $\rho(cc')=1$ and $\rho(c)=\rho(c')$.
+Conclude by Lemma~\ref{lem:rep}.
+\end{proof}
+
+\section{Proof of Theorem A}\label{sec:proofA}
+
+We use the following standard facts \cite[VII, \S\S10--12]{Neukirch}. Artin $L$-functions are additive,
+$L(s,\rho_1\oplus\rho_2)=L(s,\rho_1)L(s,\rho_2)$, invariant under inflation, and inductive,
+$L(s,\Ind_{G_E}^{G_F}\sigma)=L(s,\sigma)$; this defines $L(s,\chi)$ for virtual characters. If $\lambda$ is a
+finite-order character of $G_E$, Artin reciprocity attaches to it a primitive ray class character $\xi_\lambda$ of $E$
+with $L(s,\lambda)=L(s,\xi_\lambda)=\prod_{\fp\nmid\ff}(1-\xi_\lambda(\fp)\N\fp^{-s})^{-1}$, $\ff$ the conductor. The same
+identities hold for completed $L$-functions.
+
+\begin{lemma}\label{lem:sign}
+Let $E$ be totally real and $\lambda$ a finite-order character of $G_E$ with $\lambda(c)=\varepsilon$ for all complex
+conjugations $c\in G_E$. Then $\xi_\lambda$, as a character of the narrow ray class group modulo $\ff$, is totally even
+if $\varepsilon=1$ and totally odd if $\varepsilon=-1$.
+\end{lemma}
+
+\begin{proof}
+Let $\xi=\otimes_v\xi_v$ be the idele class character corresponding to $\lambda$. At a real place $v$ the local
+reciprocity map sends $-1\in E_v^\times$ to the complex conjugation $c_v$, so $\xi_v=\sgn^{a}$ with
+$(-1)^a=\varepsilon$, for every $v$. For $\alpha\in\OO_E$, $\alpha\equiv1\bmod\ff$, triviality of $\xi$ on $E^\times$
+gives $\xi_\lambda((\alpha))=\prod_{\fp\nmid\ff}\xi_\fp(\alpha)=\prod_{v\mid\infty}\xi_v(\alpha)^{-1}
+=\bigl(\sgn\N_{E/\Q}\alpha\bigr)^{a}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:A}}]
+(i) Let $\tilde L$ be the Galois closure of $L$ over $\Q$ and $\tilde G=\Gal(\tilde L/\Q)$. By Lemma~\ref{lem:field},
+$\tilde L$ is totally real or CM, and the common image $\tilde c$ of all complex conjugations is a central element of
+$\tilde G$ with $\tilde c^2=1$. Let $\tilde\rho$ be the representation of $\tilde G$ induced from the inflation of
+$\rho$ to $\Gal(\tilde L/F)$; then $L(s,\rho)=L(s,\tilde\rho)$. Proposition~\ref{prop:ind} gives
+$\chi_{\tilde\rho}=\sum_jn_j\Ind_{M_j}^{\tilde G}\lambda_j$ with $\tilde c\in M_j$. The field $E_j=\tilde L^{M_j}$ is
+fixed by $\tilde c$, hence by every complex conjugation, hence is totally real; and every complex conjugation of
+$G_{E_j}$ maps to $\tilde c\in M_j$, so $\lambda_j$ takes the single value $\lambda_j(\tilde c)$ on them. By
+Lemma~\ref{lem:sign}, $\xi_j=\xi_{\lambda_j}$ is totally even or totally odd, and
+$L(s,\rho)=\prod_jL(s,\lambda_j)^{n_j}=\prod_jL(s,\xi_j)^{n_j}$.
+
+(ii) By Theorem~AX each $L(s,\xi_j)$ is holomorphic and non-vanishing on $\Re s>\frac12$, except for a simple pole at
+$s=1$ when $\xi_j$ is trivial. So $L(s,\rho)$ is holomorphic and non-vanishing on $\{\Re s>\frac12\}\setminus\{1\}$,
+and $\ord_{s=1}L(s,\rho)=-\sum_{\xi_j=1}n_j=-\langle\chi_{\tilde\rho},1\rangle=-\dim V^{\Gal(L/F)}$ by Frobenius
+reciprocity. The factor $\gamma(s,\rho)$ is a product of functions $\GR(s)$, $\GR(s+1)$ and $\Gamma_{\C}(s)$, which are
+holomorphic and non-vanishing on $\Re s>0$; so $\Lambda(s,\rho)$ has neither zeros nor poles in $\Re s>\frac12$ except
+possibly a pole at $s=1$. The same applies to $\rho^\vee$, a representation of the same group, and the functional
+equation $\Lambda(s,\rho)=W(\rho)\Lambda(1-s,\rho^\vee)$ transports this to $\Re s<\frac12$, with $s=0$ in place of
+$s=1$.
+
+(iii) is Proposition~\ref{prop:conv}.
+\end{proof}
+
+\begin{remark}\label{rem:refine}
+If $F$ is totally real, Proposition~\ref{prop:ind} applied directly to $\Gal(L/F)$ gives fields $F\subset E_j\subset L$;
+if moreover $\rho$ has uniform sign $\varepsilon$, all $\xi_j$ can be taken of sign $\varepsilon$. The representations
+of real-or-CM type of $G_F$ are closed under direct sums, tensor products, duals, subquotients and Schur functors, and
+$\Ind_{G_F}^{G_\Q}$ preserves the type.
+\end{remark}
+
+\begin{example}[A non-monomial case]\label{ex:sl23}
+Let $L/\Q$ be a CM Galois extension with group $\SL_2(\F_3)$, for instance the splitting field of
+$x^8+9x^6+23x^4+14x^2+1$. The group has irreducible characters $1,\omega,\bar\omega$ of degree one, $\theta$ of degree
+three, and $\psi,\psi\omega,\psi\bar\omega$ of degree two, on which $c=-1$ acts by $-1$; $\psi$ is not monomial, since
+$\SL_2(\F_3)$ has no subgroup of index $2$. Let $C_4$ and $C_6$ be cyclic subgroups of orders $4$ and $6$ (both contain
+$c$), $\mu$ a faithful character of $C_4$, and $\nu_1,\nu_2$ the two faithful characters of $C_6$. Computing
+restrictions one finds $\Ind_{C_4}\mu=\psi+\psi\omega+\psi\bar\omega$, $\Ind_{C_6}\nu_1=\psi+\psi\bar\omega$,
+$\Ind_{C_6}\nu_2=\psi+\psi\omega$, hence
+\[
+ \psi=\Ind_{C_6}\nu_1+\Ind_{C_6}\nu_2-\Ind_{C_4}\mu,\qquad
+ L(s,\psi)=\frac{L(s,\xi_1)L(s,\xi_2)}{L(s,\xi_3)},
+\]
+where $\xi_1,\xi_2$ are totally odd characters of order $6$ of the totally real quartic field $L^{C_6}$ and $\xi_3$ is a
+totally odd character of order $4$ of the totally real sextic field $L^{C_4}$. Here $L(s,\psi)$ is entire by
+\cite{Langlands}, so Theorem~\ref{thm:B}(b) applies; numerically it has a simple zero at $s=\frac12$ in this example (\S\ref{sec:num}).
+\end{example}
+
+\section{Artin holomorphy and Maass forms}\label{sec:maass}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:B}}]
+The first assertion restates Theorem~\ref{thm:A}(ii). (a) If $\rho=\Ind\lambda$ is monomial, $L(s,\rho)$ is a Hecke
+$L$-function, entire unless $\lambda=1$. Every irreducible representation of a supersolvable group, in particular of a
+nilpotent group, is monomial \cite[\S8.5, Th\'eor\`eme 16]{SerreRep}. (b) A two-dimensional representation with
+solvable image is reducible, or dihedral (hence monomial), or tetrahedral or octahedral, and in the last two cases
+$L(s,\rho)$ is the $L$-function of a cuspidal automorphic representation of $\GL_2$ over $F$ by
+\cite{Langlands,Tunnell}; hence it is entire.
+\end{proof}
+
+For $\rho$ of real-or-CM type, Artin's conjecture is thus equivalent to the absence of poles on the critical line.
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:C}}]
+An irreducible two-dimensional $\rho$ over $\Q$ is even exactly when $\rho(c_0)=\pm1$, that is, when it has uniform
+sign; so Theorem~\ref{thm:B}(b) applies to $L(s,\rho)=L(s,f_\rho)$. The archimedean parameter of $\rho$ is
+$1\oplus1$ or $\sgn\oplus\sgn$; the corresponding representations of $\GL_2(\R)$ are the principal series $\pi(1,1)$
+and $\pi(\sgn,\sgn)=\pi(1,1)\otimes(\sgn\circ\det)$. Both contain a vector fixed by $\mathrm{SO}(2)$ and have Laplace
+eigenvalue $\frac14$; the $\gamma$-factor is $\GR(s)^2$ ($f_\rho$ even under $z\mapsto-\bar z$) or $\GR(s+1)^2$
+($f_\rho$ odd).
+The representations $\Sym^2\rho$ and $\rho\otimes\rho'$ are again of real-or-CM type (Remark~\ref{rem:refine}), and
+$L(s,\Sym^2\rho)$, $L(s,\rho\otimes\rho')$ coincide with the automorphic $L$-functions $L(s,\Sym^2f_\rho)$ and
+$L(s,f_\rho\times f_{\rho'})$, which have no poles on $\Re s=\frac12$ by Gelbart--Jacquet \cite{GJ} and by the theory
+of Rankin--Selberg convolutions \cite{JS}. (The local factors agree at every place because $f_\rho$ corresponds to
+$\rho$ under the local Langlands correspondence for $\GL_2$ at every place; a discrepancy in finitely many Euler factors
+of the shape $(1-\alpha p^{-s})^{-1}$, $|\alpha|\le1$, would in any case not affect zeros or poles in $\Re s>0$.)
+Theorem~\ref{thm:A}(ii) gives the claim.
+\end{proof}
+
+\begin{remark}
+Over a totally real field $F$, the same argument gives the Riemann hypothesis for the Hilbert--Maass forms attached to
+irreducible two-dimensional representations of $G_F$ with solvable image and uniform sign. For an even icosahedral
+$\rho$, Theorem~\ref{thm:A}(ii) says that $L(s,\rho\otimes\chi)$ has zeros and poles only on the critical line for every
+Dirichlet character $\chi$; the holomorphy of these functions, equivalently the existence of $f_\rho$, is not addressed.
+\end{remark}
+
+\section{Chebotarev's theorem; indefinite binary quadratic forms}\label{sec:cheb}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:D}(a)}]
+Lagarias and Odlyzko \cite[Theorem~1.1]{LO} prove the displayed estimate under the Riemann hypothesis for the Dedekind
+zeta function $\zeta_L$ alone; Bach and Sorenson \cite[Theorem~5.1]{BS} prove the bound for the least prime under the
+Riemann hypothesis for $\zeta_L$, equivalently for the Hecke $L$-functions of the cyclic extensions
+$L/L^{\langle\sigma\rangle}$, $\sigma\in C$, which are entire (apart from the pole of the trivial one) and whose
+product is $\zeta_L$. Since $L$ is totally real or CM, $\zeta_L$ is covered by Theorem~AX: for CM $L$,
+$\zeta_L=\zeta_{L^+}\,L(s,\chi_{L/L^+})$ with $\chi_{L/L^+}$ totally odd (this is \texttt{cm\_poleRemovedZeta} in
+\cite{AX}). Alternatively apply Theorem~\ref{thm:B}(a) to the characters of $\Gal(L/L^{\langle\sigma\rangle})$.
+\end{proof}
+
+A fully explicit form is due to Greni\'e and Molteni \cite[Theorem~1.1]{GM}: with $\psi_C(x)$ the sum of $\log\N\fp$
+over unramified prime powers $\fp^m$ with $\N\fp^m\le x$ and $\Frob_\fp^m\in C$,
+\begin{equation}\label{eq:GM}
+ \Bigl|\frac{|G|}{|C|}\psi_C(x)-x\Bigr|\le\sqrt x\Bigl[\Bigl(\frac{\log x}{2\pi}+2\Bigr)\log d_L
+ +\Bigl(\frac{\log^2x}{8\pi}+2\Bigr)n_L\Bigr]\qquad(x\ge1),
+\end{equation}
+valid \tagAX{} for every Galois extension $L/F$ with $L$ totally real or CM.
+
+Fields to which this applies include splitting fields of polynomials with only real roots, and the following family, in
+which the degree is unbounded for a fixed base field.
+
+\begin{proposition}[\tagU]\label{prop:ring}
+Let $K$ be a real quadratic field, $\OO\subset\OO_K$ an order, and $H$ the narrow ring class field of $\OO$, so that
+$\Gal(H/K)\cong\mathrm{Pic}^+(\OO)$. Then $H$ is totally real or CM. Consequently every character of
+$\mathrm{Pic}^+(\OO)$ is a totally even or totally odd ray class character of $K$.
+\end{proposition}
+
+\begin{proof}
+$H/\Q$ is Galois and $\Gal(H/\Q)=A\rtimes\langle\tau\rangle$ with $A=\Gal(H/K)$ abelian and $\tau$ acting on $A$ by
+inversion: for an invertible $\OO$-ideal $\fa$ prime to the conductor, $\fa\fa^{\tau}=\N(\fa)\OO$ is trivial in
+$\mathrm{Pic}^+(\OO)$ because $\N(\fa)>0$. Every complex conjugation of $\Gal(H/\Q)$ fixes $K$, so it is an element
+$c\in A$ with $c^2=1$; then $\tau c\tau^{-1}=c^{-1}=c$, so $c$ is central. The complex conjugations of $\Gal(H/\Q)$ form
+one conjugacy class, hence all equal $c$; apply Lemma~\ref{lem:field}.
+\end{proof}
+
+\begin{corollary}[\tagAX]\label{cor:forms}
+Let $D>0$ be a non-square discriminant, $\OO$ the quadratic order of discriminant $D$, $h^+=|\mathrm{Pic}^+(\OO)|$, and
+$\mathcal C\in\mathrm{Pic}^+(\OO)$. Let $\pi_{\mathcal C}(x)$ be the number of primes $p\le x$, $p\nmid D$, that are norms
+of an invertible $\OO$-ideal in the class $\mathcal C$ (equivalently, primes represented by the primitive indefinite
+binary quadratic forms of discriminant $D$ in the class corresponding to $\mathcal C$). Then, with
+$\delta=1/(2h^+)$ if $\mathcal C^2=1$ and $\delta=1/h^+$ otherwise,
+\[
+ \pi_{\mathcal C}(x)=\delta\Li(x)+O\bigl(\sqrt x\log(Dx)+h^+\log D\bigr),
+\]
+with an absolute implied constant. For every character $\psi$ of $\mathrm{Pic}^+(\OO)$ the Hecke $L$-function
+$L(s,\psi)$, which is the $L$-function of a Maass form of eigenvalue $\frac14$ when $\psi^2\ne1$, satisfies the Riemann
+hypothesis.
+\end{corollary}
+
+\begin{proof}
+A prime $p\nmid D$ is such a norm if and only if $p$ splits in $K$ and the Frobenius of one of the two primes above $p$
+is $\mathcal C$; in $G=\Gal(H/\Q)$ this is the conjugacy class $C=\{\mathcal C,\mathcal C^{-1}\}$. Apply
+Theorem~\ref{thm:D}(a) with $n_H=2h^+$ and $\log d_H\le h^+\log D$; the latter holds because, by the
+conductor--discriminant formula, $d_H=d_K^{h^+}\prod_\psi\N\ff(\psi)$ and each $\ff(\psi)$ divides $f\OO_K$, where
+$D=f^2d_K$. The last sentence is Theorem~AX together with Proposition~\ref{prop:ring}.
+\end{proof}
+
+\begin{example}\label{ex:229}
+For $D=229$ one has $h^+=3$ and $H$ is the splitting field of $x^3-4x-1$. A prime $p\ne229$ is of the form
+$x^2+xy-57y^2$ if and only if $x^3-4x-1$ has three roots modulo $p$ (checked for $p\le1500$ in
+\texttt{run\_zeros.py}), and the number of such $p\le x$ is $\frac16\Li(x)+O(\sqrt x\log x)$.
+\end{example}
+
+For \emph{definite} forms the corresponding $L$-functions are those of class group characters of imaginary quadratic
+fields, that is, of odd dihedral representations; they are not covered (\S\ref{sec:limits}).
+
+\section{Discriminants, class field towers, class groups}\label{sec:disc}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:D}(b)}]
+For a number field $K$ of degree $n$ with $r_1$ real and $2r_2$ complex embeddings whose Dedekind zeta function
+satisfies the Riemann hypothesis, Serre \cite{Serre} (see also \cite{Poitou} and \cite[\S2]{Odl90}) proved
+\[
+ d_K^{1/n}\ge\bigl(8\pi e^{\gamma+\pi/2}\bigr)^{r_1/n}\bigl(8\pi e^{\gamma}\bigr)^{2r_2/n}-o(1)\qquad(n\to\infty).
+\]
+The hypothesis concerns $\zeta_K$ only, and holds by Theorem~AX when $K$ is totally real ($r_2=0$) or CM ($r_1=0$).
+Now let $k$ be totally real and $M/k$ a finite extension unramified at all finite and infinite places. Then $M$ is
+totally real and $d_M^{1/[M:\Q]}=d_k^{1/[k:\Q]}$. If the Hilbert class field tower of $k$ were infinite, such $M$ would
+exist in arbitrarily large degree, and the bound would force $d_k^{1/[k:\Q]}\ge8\pi e^{\gamma+\pi/2}$.
+\end{proof}
+
+Unconditionally the constants were $60.8$ and $22.3$ \cite{Odl90}. For comparison, infinite towers of totally real
+fields are known with root discriminant about $1058.6$ (Martinet \cite{Martinet}) and about $954.3$ (Hajir--Maire
+\cite{HM}).
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:D}(c)}]
+Bach \cite[Theorem~4]{Bach} proves the statement for an arbitrary number field $K$ under the Riemann hypothesis for the
+$L$-functions $L(s,\chi)$ of the characters $\chi$ of $\Cl(K)$. For totally real $K$ these are characters of the (wide)
+class group, hence totally even ray class characters modulo $(1)$, and Theorem~AX applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:D}(d)}]
+These are the statements proved by Miller ``under GRH'' in \cite[Theorem~1.1]{Mil2} (prime conductors) and \cite{Mil3} (conductors $212$ and $512$). His method
+(\cite{Mil1}, \cite[Lemma~3.2]{Mil2}) bounds the class number $h$ of a totally real field $K$ from above by applying the
+explicit formula to the Dedekind zeta function of the Hilbert class field of $K$, together with Odlyzko's discriminant
+bounds; the Hilbert class field of a totally real field is totally real, so the hypothesis is an instance of
+Theorem~AX.
+\end{proof}
+
+In particular $\Q(\zeta_{2^n})^+$ has class number one for $n\le9$ (Weber's class number problem; $n\le8$ is
+unconditional \cite{Mil1,Mil3}).
+
+\begin{remark}[Exceptional zeros]\label{rem:siegel}
+\tagAX{} For $K$ totally real or CM, $\zeta_K(\sigma)<0$ for $\frac12<\sigma<1$, and $L(\sigma,\chi)>0$ for
+$\sigma>\frac12$ for every real-valued non-principal totally even or totally odd ray class character $\chi$ of a
+totally real field, for instance the quadratic character of a CM extension $K/K^+$. Hence the theorems that hold
+effectively ``in the absence of an exceptional zero'', such as Stark's effective lower bounds for $h_KR_K$ and for
+relative class numbers $h_K^-$ \cite{Stark}, apply to all totally real and all CM fields.
+\end{remark}
+
+\begin{remark}[Class number one for CM fields; not audited]\label{rem:cm}
+Lee and Kwon \cite{LK} prove under GRH that a normal CM field of relative class number one has degree at most $96$ and
+that a CM field of class number one has degree at most $104$, and Hofmann and Sircana \cite{HS} complete, under GRH, the
+determination of all normal CM fields of class number one. As far as I can tell from the abstracts and from \cite{HS},
+GRH enters through bounds for residues and discriminants attached to Dedekind zeta functions of CM fields and of their
+totally real subfields, all of which are covered by Theorem~AX. I have not had access to the full text of \cite{LK} and
+have not verified this line by line; the unconditional status of these classifications should be regarded as probable,
+not established here.
+\end{remark}
+
+\section{The field $\Q(\sqrt{-3})$: proof of Theorem E}\label{sec:E}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:E}}]
+Let $\sigma$ be an irreducible constituent of $\rho$. Its restriction to $G_E$ is a sum of characters. If
+$\dim\sigma>1$, choose a character $\lambda\subset\sigma|_{G_E}$; by Frobenius reciprocity $\sigma$ is a quotient of the
+two-dimensional representation $\Ind_{G_E}^{G_\Q}\lambda$, so $\sigma=\Ind_{G_E}^{G_\Q}\lambda$ and
+$L(s,\sigma)=L(s,\xi_\lambda)$ is a finite-order Hecke $L$-function over $E$ with $\lambda\ne1$, hence entire. If
+$\dim\sigma=1$, $L(s,\sigma)$ is a Dirichlet $L$-function. So $L(s,\rho)$ is a product of such functions with
+non-negative exponents, and Theorem~OA gives the zero-free half-plane.
+
+If $K\subset E^{\mathrm{ab}}$, the Galois closure $N$ of $KE$ over $\Q$ is abelian over $E$, and
+$\zeta_K(s)=L(s,\Ind_{\Gal(N/K)}^{\Gal(N/\Q)}1)$ is of this form. For $m$ not a cube, $\Q(\sqrt[3]m)\subset E(\sqrt[3]m)$,
+a cyclic cubic extension of $E$. A weight one newform $f$ with complex multiplication by $E$ has
+$L(s,f)=L(s,\rho_f)$ with $\rho_f\cong\rho_f\otimes\chi_{-3}$ irreducible \cite{DS}, hence
+$\rho_f=\Ind_{G_E}^{G_\Q}\lambda$.
+\end{proof}
+
+\begin{corollary}[\tagOA]\label{cor:cubic}
+Let $N/\Q$ be a Galois extension with $N\subset\Q(\sqrt{-3})^{\mathrm{ab}}$, $G=\Gal(N/\Q)$ and $C\subset G$ a
+conjugacy class. Then $\pi_C(x)=\frac{|C|}{|G|}\Li(x)+O_N(x^{7/8}\log x)$. For instance, for $m$ not a cube the number of
+primes $p\le x$, $p\equiv1\bmod3$, modulo which $m$ is a cubic residue is $\frac16\Li(x)+O_m(x^{7/8}\log x)$, and so
+is the number of primes $p\le x$ of the form $a^2+27b^2$.
+\end{corollary}
+
+\begin{proof}
+All irreducible characters $\chi$ of $G$ have entire $L$-functions (apart from $\chi=1$) without zeros in
+$\Re s>7/8$, by Theorem~\ref{thm:E}. The truncated explicit formula \cite[Ch.~19--20]{Davenport},
+\cite[Ch.~5]{IK} gives $\psi(x,\chi)=\delta_{\chi=1}x+O_\chi(x^{7/8}\log^2x)$, and the result follows by orthogonality of
+characters and partial summation. For $N=E(\sqrt[3]m)$ and $C=\{1\}$ the density is $\frac16$; for $m=2$, a prime
+$p\equiv1\bmod3$ has $2$ as a cubic residue if and only if $p=a^2+27b^2$ (Gauss; \cite[Theorem~4.15]{Cox}).
+\end{proof}
+
+The weight one form with $L(s,f)=\zeta_{\Q(\sqrt[3]2)}(s)/\zeta(s)$ is $\eta(6z)\eta(18z)$ of level $108$ (coefficients
+compared up to $n=3000$ in \texttt{run\_zeros.py}).
+
+\section{Scope and limits}\label{sec:limits}
+
+By Theorem~\ref{thm:A}(iii), no manipulation with sums and inductions extends Theorem~AX beyond representations of
+real-or-CM type. In terms of $\gamma$-factors, these are the Artin $L$-functions over $\Q$ whose irreducible
+constituents have $\gamma(s)=\GR(s)^d$ or $\GR(s+1)^d$. Not reached:
+\begin{itemize}[leftmargin=*]
+\item odd two-dimensional representations of $G_\Q$, that is, holomorphic weight one newforms; among them only those
+with complex multiplication by $\Q(\sqrt{-3})$ get a zero-free half-plane, $\Re s>7/8$, from Theorem~OA;
+\item ring class characters of imaginary quadratic fields (for $\Q(\sqrt{-3})$ Theorem~\ref{thm:E} gives
+$\Re s>7/8$), hence definite binary quadratic forms beyond genus theory; more generally finite-order Hecke characters
+$\xi$ of a CM field $K$ for which $\Ind_{G_K}^{G_{K^+}}\xi$ is not of real-or-CM type;
+\item Kummer extensions $\Q(\zeta_q,a^{1/q})$ for primes $q\ge5$ (for $q=3$ Theorem~\ref{thm:E} gives $\Re s>7/8$),
+hence Hooley's conditional proof of Artin's primitive root conjecture and Weinberger-type results on Euclidean rings;
+\item $L$-functions that are not of Artin type.
+\end{itemize}
+
+\begin{remark}[Relation to other items of the three repositories]\label{rem:other}
+(1) For Dirichlet characters Theorem~AX supersedes Theorem~OA; the Hecke part of Theorem~OA over $\Q(\sqrt{-3})$ is
+independent of Theorem~AX, which is why Theorem~\ref{thm:E} is stated separately. The classical consequences of the
+Riemann hypothesis for $\zeta$ and Dirichlet $L$-functions, some of which are listed in \cite{OA2} as consequences of a
+zero-free half-plane, hold \tagAX{} in their sharp forms; they are not repeated here.
+(2) The \texttt{zeta23} project of \cite{ANT} formalizes that more than two thirds of the zeros of $\zeta$ are simple
+and on the critical line. Under Theorem~AX the second property holds for all zeros; simplicity is a separate matter.
+For the $L$-functions of Theorem~\ref{thm:A} multiple zeros do occur for structural reasons: $\zeta_L$ is divisible by
+$L(s,\rho)^{\dim\rho}$, and a symplectic $\rho$ of root number $-1$ forces $L(\frac12,\rho)=0$ (Armitage \cite{Armitage};
+see the $Q_8$ and $\SL_2(\F_3)$ rows of Table~\ref{tab:num}).
+(3) The other projects of \cite{ANT} (3SUM/APSP, the Exponential Time Hypothesis, $\mathrm{VP}\ne\mathrm{VNP}$,
+lattices) play no role here.
+\end{remark}
+
+\section{Numerical illustrations}\label{sec:num}
+
+The following computations are consistency checks; they prove nothing. For each $L$-function in Table~\ref{tab:num},
+PARI/GP \cite{PARI} was used (script \texttt{run\_zeros.py}, output \texttt{zeros\_output.txt}) to locate the zeros
+$\frac12+i\gamma$, $0<\gamma<T$, by sign changes on the critical line, to compute the order $r$ of vanishing at
+$s=\frac12$, and, independently, to count all zeros of $\Lambda(s)$ in the rectangle $-1\le\Re s\le2$, $|\Im s|\le T$ by
+the argument principle (numerical winding number of $\Lambda$ along the boundary). In every case the winding number
+equals $2\cdot\#\{0<\gamma<T\}+r$ to six decimals.
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllcrrrrr@{}}
+\toprule
+ & $L$-function & group, $\dim$ & $\gamma(s)$ & cond. & $T$ & $\#\{0<\gamma<T\}$ & $r$ & winding \\
+\midrule
+1 & $\zeta_{K}/\zeta$, $K=\Q[x]/(P_1)$ & $S_3$, $2$ & $\GR(s)^2$ & $229$ & $30$ & $31$ & $0$ & $62$\\
+2 & $\zeta_{K}/\zeta$, $K=\Q[x]/(P_2)$ & $A_4$, $3$ & $\GR(s)^3$ & $163^2$ & $30$ & $57$ & $0$ & $114$\\
+3 & $L(s,\psi\omega)L(s,\psi\bar\omega)$, field $P_3$ & $\SL_2(\F_3)$, $2+2$ & $\GR(s+1)^4$ & $163^2$ & $20$ & $35$ & $0$ & $70$\\
+4 & $L(s,\psi)$, field $P_3$ & $\SL_2(\F_3)$, $2$ & $\GR(s+1)^2$ & $163^2$ & $20$ & $34$ & $1$ & $69$\\
+5 & $L(s,\rho)$, field $P_4$ & $Q_8$, $2$ & $\GR(s+1)^2$ & $48^2$ & $20$ & $25$ & $1$ & $51$\\
+6 & $L(s,\rho)$, field $P_5$ & $Q_8$, $2$ & $\GR(s)^2$ & $48^2$ & $20$ & $26$ & $0$ & $52$\\
+\midrule
+7 & $\zeta_{K}/\zeta$, $K=\Q(\sqrt[3]2)$ & $S_3$, $2$ (odd) & $\GR(s)\GR(s+1)$ & $108$ & $30$ & $28$ & $0$ & $56$\\
+\bottomrule
+\end{tabular}
+\caption{Zero counts. $P_1=x^3-4x-1$, $P_2=x^4-x^3-7x^2+2x+9$, $P_3=x^8+9x^6+23x^4+14x^2+1$
+(Example~\ref{ex:sl23}), $P_4=x^8+24x^6+144x^4+288x^2+144$, $P_5=x^8-24x^6+144x^4-288x^2+144$ (Dedekind's totally real
+quaternion field). Rows 1--6 are of real-or-CM type (Theorem~\ref{thm:A}); for row 7 only the half-plane $\Re s>7/8$
+follows from the inputs (Theorem~\ref{thm:E}).}\label{tab:num}
+\end{table}
+
+The first ordinates for the level $229$ Maass form are $2.614123$, $4.294615$, $5.628188$, $6.581842$.
+
+\appendix
+\section{The Lean statement behind Theorem AX}\label{app:lean}
+
+From \texttt{main.lean} of \cite{AX} (commit \texttt{c578e9b}; Unicode identifiers transliterated to ASCII):
+{\footnotesize
+\begin{verbatim}
+theorem totallyReal_uniformSign
+    (k : Type) [Field k] [NumberField k] [NumberField.IsTotallyReal k]
+    {m : Ideal (RingOfIntegers k)} (hm : m != bot)
+    (chi : DedekindZetaZeroFree.RayClassCharacter k m)
+    (hchi : ERH.IsUniformSign chi)
+    {rho : Complex} (hrho : 1 / 2 < rho.re) :
+    entireRayHeckeL k chi rho != 0
+\end{verbatim}
+}
+\noindent Here \texttt{RayClassCharacter k m} is a character of the narrow ray class group modulo $\fm$, extended by
+zero to ideals not prime to $\fm$; \texttt{entireRayHeckeL k chi} is the unique entire function equal to
+$(s-1)^{\delta}\sum_{\fa}\chi(\fa)\N\fa^{-s}$ for $\Re s>1$ (and the zero function if there is none, which the
+conclusion excludes); and \texttt{IsUniformSign chi} is the disjunction of
+{\footnotesize
+\begin{verbatim}
+  IsEvenRayChar chi :  forall a : O_k, a != 0 -> a - 1 in m -> chi (Ideal.span {a}) = 1
+  IsOddRayChar  chi :  forall a : O_k, a != 0 -> a - 1 in m ->
+                         chi (Ideal.span {a}) = if 0 < Algebra.norm Z a then 1 else -1
+\end{verbatim}
+}
+\noindent The proof terms depend on Lean's three standard axioms and on three axioms of the namespace
+\texttt{External}, namely \texttt{averagedColmez}, \texttt{dasguptaKakde} and
+\texttt{dkswDyadicUnits}.\sloppy A formalization of Theorem~\ref{thm:A} on top of
+\cite{AX} would need Artin $L$-functions, their inductivity, and Brauer's (or Artin's) induction theorem; none of this
+has been attempted here.
+
+\section{Files}\label{app:files}
+\begin{itemize}[leftmargin=*]
+\item \texttt{paper.tex}, \texttt{paper.pdf}: this note.
+\item \texttt{verify/run\_zeros.py}, \texttt{verify/zeros.gp}, \texttt{verify/zeros\_output.txt}: computations for
+\S\ref{sec:num}, for Example~\ref{ex:229}, and for the $\eta$-product in \S\ref{sec:E}.
+\item \texttt{verify/induction\_check.py}, \texttt{verify/induction\_output.txt}: numerical check of the Artin-induction
+form of Proposition~\ref{prop:ind}.
+\item \texttt{SOURCES.md}: the repository commits and theorem names used.
+\end{itemize}
+
+\begin{thebibliography}{DKSW}\small
+
+\bibitem[AX]{AX} Axiom Math, \emph{The extended Riemann hypothesis for totally real fields}, Lean~4 project,
+\url{https://github.com/AxiomMath/erh-totally-real}, commit \texttt{c578e9b} (29 November 2026).
+
+\bibitem[OAI]{OAI} OpenAI, \emph{Mathematical manuscripts and proof artifacts},
+\url{https://github.com/openai/math}, commit \texttt{3344da5} (24 November 2026).
+
+\bibitem[OA]{OA} OpenAI, \emph{The Quasi-Riemann Hypothesis: a zero-free half-plane $\Re s>7/8$}, preprint in
+\cite{OAI}, 30 September 2026.
+
+\bibitem[OA2]{OA2} OpenAI, \emph{The Quasi-Riemann Hypothesis} (alternate $11/12$ proof), preprint in \cite{OAI},
+5 October 2026.
+
+\bibitem[ANT]{ANT} Anthropic, \emph{formal-math}, Lean~4 projects, \url{https://github.com/anthropics/formal-math},
+commit \texttt{487d559} (30 November 2026).
+
+\bibitem[Ar]{Armitage} J.~V.~Armitage, Zeta functions with a zero at $s=\frac12$, \emph{Invent. Math.} \textbf{15}
+(1972), 199--205.
+
+\bibitem[Ba]{Bach} E.~Bach, Explicit bounds for primality testing and related problems, \emph{Math. Comp.}
+\textbf{55} (1990), 355--380.
+
+\bibitem[BS]{BS} E.~Bach and J.~Sorenson, Explicit bounds for primes in residue classes, \emph{Math. Comp.}
+\textbf{65} (1996), 1717--1735.
+
+\bibitem[Co]{Cox} D.~A.~Cox, \emph{Primes of the form $x^2+ny^2$}, 2nd ed., Wiley, 2013.
+
+\bibitem[Da]{Davenport} H.~Davenport, \emph{Multiplicative number theory}, 3rd ed., Springer, 2000.
+
+\bibitem[DK]{DK} S.~Dasgupta and M.~Kakde, On the Brumer--Stark conjecture, \emph{Ann. of Math.} \textbf{197} (2023),
+289--388.
+
+\bibitem[DKSW]{DKSW} S.~Dasgupta, M.~Kakde, J.~Silliman and J.~Wang, The Brumer--Stark conjecture over $\Z$,
+arXiv:2310.16399.
+
+\bibitem[DS]{DS} P.~Deligne and J.-P.~Serre, Formes modulaires de poids $1$, \emph{Ann. Sci. \'Ecole Norm. Sup.}
+\textbf{7} (1974), 507--530.
+
+\bibitem[GJ]{GJ} S.~Gelbart and H.~Jacquet, A relation between automorphic representations of $\GL(2)$ and $\GL(3)$,
+\emph{Ann. Sci. \'Ecole Norm. Sup.} \textbf{11} (1978), 471--542.
+
+\bibitem[GM]{GM} L.~Greni\'e and G.~Molteni, An explicit Chebotarev density theorem under GRH, \emph{J. Number Theory}
+\textbf{200} (2019), 441--485; arXiv:1709.07609.
+
+\bibitem[HM]{HM} F.~Hajir and C.~Maire, Tamely ramified towers and discriminant bounds for number fields II,
+\emph{J. Symbolic Comput.} \textbf{33} (2002), 415--423.
+
+\bibitem[HS]{HS} T.~Hofmann and C.~Sircana, Normal CM-fields with class number one, arXiv:2011.12089.
+
+\bibitem[IK]{IK} H.~Iwaniec and E.~Kowalski, \emph{Analytic number theory}, Amer. Math. Soc., 2004.
+
+\bibitem[JS]{JS} H.~Jacquet and J.~A.~Shalika, On Euler products and the classification of automorphic representations
+I, \emph{Amer. J. Math.} \textbf{103} (1981), 499--558.
+
+\bibitem[La]{Langlands} R.~P.~Langlands, \emph{Base change for $\GL(2)$}, Ann. of Math. Stud. 96, Princeton, 1980.
+
+\bibitem[LK]{LK} G.-N.~Lee and S.-H.~Kwon, CM-fields with relative class number one, \emph{Math. Comp.} \textbf{75}
+(2006), 997--1013.
+
+\bibitem[LO]{LO} J.~C.~Lagarias and A.~M.~Odlyzko, Effective versions of the Chebotarev density theorem, in
+\emph{Algebraic number fields} (Durham, 1975), Academic Press, 1977, 409--464.
+
+\bibitem[Ma]{Maass} H.~Maass, \"Uber eine neue Art von nichtanalytischen automorphen Funktionen und die Bestimmung
+Dirichletscher Reihen durch Funktionalgleichungen, \emph{Math. Ann.} \textbf{121} (1949), 141--183.
+
+\bibitem[Mar]{Martinet} J.~Martinet, Tours de corps de classes et estimations de discriminants, \emph{Invent. Math.}
+\textbf{44} (1978), 65--73.
+
+\bibitem[Mi1]{Mil1} J.~C.~Miller, Class numbers of totally real fields and applications to the Weber class number
+problem, \emph{Acta Arith.} \textbf{164} (2014), 381--398.
+
+\bibitem[Mi2]{Mil2} J.~C.~Miller, Real cyclotomic fields of prime conductor and their class numbers,
+\emph{Math. Comp.} \textbf{84} (2015), 2459--2469.
+
+\bibitem[Mi3]{Mil3} J.~C.~Miller, Class numbers of real cyclotomic fields of composite conductor,
+\emph{LMS J. Comput. Math.} \textbf{17} (2014), suppl.~A, 404--417.
+
+\bibitem[Ne]{Neukirch} J.~Neukirch, \emph{Algebraic number theory}, Springer, 1999.
+
+\bibitem[Od]{Odl90} A.~M.~Odlyzko, Bounds for discriminants and related estimates for class numbers, regulators and
+zeros of zeta functions: a survey of recent results, \emph{S\'em. Th\'eor. Nombres Bordeaux} \textbf{2} (1990),
+119--141.
+
+\bibitem[PARI]{PARI} The PARI Group, \emph{PARI/GP version 2.15.4}, Univ. Bordeaux, 2023.
+
+\bibitem[Po]{Poitou} G.~Poitou, Sur les petits discriminants, \emph{S\'em. Delange--Pisot--Poitou} \textbf{18}
+(1976/77), exp.~6.
+
+\bibitem[Se1]{Serre} J.-P.~Serre, Minorations de discriminants, note of October 1975, in \emph{\OE uvres}, vol.~III,
+Springer, 1986, 240--243.
+
+\bibitem[Se2]{SerreRep} J.-P.~Serre, \emph{Repr\'esentations lin\'eaires des groupes finis}, 3rd ed., Hermann, 1978.
+
+\bibitem[St]{Stark} H.~M.~Stark, Some effective cases of the Brauer--Siegel theorem, \emph{Invent. Math.} \textbf{23}
+(1974), 135--152.
+
+\bibitem[Tu]{Tunnell} J.~Tunnell, Artin's conjecture for representations of octahedral type,
+\emph{Bull. Amer. Math. Soc.} \textbf{5} (1981), 173--175.
+
+\bibitem[YZ]{YZ} X.~Yuan and S.-W.~Zhang, On the averaged Colmez conjecture, \emph{Ann. of Math.} \textbf{187}
+(2018), 533--638.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,99 @@
+FORMALIZATION PLAN — NOT A COMPILED LEAN DEVELOPMENT
+==================================================
+
+This file describes how to formalize thermal_degrees.tex. It is not a
+machine-checked proof, and no Lean compilation of the new results is claimed.
+The numerical checks in verify_thermal.py do not replace any infinite proof.
+
+Imported source
+---------------
+Repository: openai/math
+Commit: 3344da59991ed94f9ba711217b29c1d760badfa6
+Actual statement: lean/OAI/NumberTheory/SingleFold/Model.lean
+Actual solution: lean/OAI/NumberTheory/SingleFold/Main.lean
+Theorem: OAI.SingleFold.main : OAI.SingleFold.MainStatement
+
+The comparator challenge contains a statement placeholder; import the actual
+solution module, not a challenge containing sorry. The source theorem supplies
+complete-witness uniqueness, including every auxiliary coordinate.
+
+Proposed modules and proof obligations
+-------------------------------------
+
+1. UniversalRelation
+   Fix a standard effective enumeration W_e of c.e. subsets of Nat.
+   Establish REPred of (e,a) -> a in W_e.
+   Specialize the imported theorem to this binary relation.
+
+2. UniqueQuadratization
+   Define finite straight-line circuits with nonnegative constants, Add, Mul.
+   Compile the positive and negative parts of an integer multivariate polynomial.
+   Prove gate-output existence and uniqueness by induction on circuit length.
+   Define Q as sum of squared gate constraints plus squared output equality.
+   Prove totalDegree Q <= 4 and exact correspondence of complete witnesses.
+   Establish Q >= 0 and, on natural tuples, Q != 0 -> Q >= 1.
+
+3. SelectorEnergy
+   Define L=a+sum y and
+     h(e;s,a,y)=(s-1)^2 L+s^2(4(a+1)+(1+L)Q(e,a,y)).
+   Use integer or real casts for s-1; Nat subtraction is NOT appropriate.
+   Prove h is a nonnegative integer on the occupation lattice.
+   Define R_e by s=1 and Q=0.
+   Prove h=4(a+1) on R_e and h >= s+L elsewhere, by the three selector cases.
+   Prove unique zero, attainment of energy1, attainment of every Nat energy.
+   Prove the polynomial-degree bound <=7.
+
+4. SpectralRealization
+   Work on l2(Nat^D, Complex), with the maximal diagonal multiplication domain.
+   Prove self-adjointness and the finite-support core property.
+   Count background tuples with sum <= E by stars-and-bars.
+   Add at most floor(E/4) exceptional states.
+   Prove compactness of the resolvent by finite diagonal truncations.
+   Deduce spectrum as a set is Nat and gap is exactly1.
+   Prove the multiplicity formula with a computable finite background count.
+
+5. HeatTrace
+   Split a nonnegative summable series into R_e and its complement.
+   Reindex R_e by a in W_e using complete-witness uniqueness.
+   Prove the background bound (1-exp(-beta))^(-D).
+   Prove the box-tail bound D*q^(R+1)/(1-q)^D.
+   Prove the exceptional geometric tail q^(4(n+2))/(1-q^4).
+   Establish locally uniform convergence on Re beta >= delta >0.
+   Prove holomorphy on Re beta>0 and finiteness of energy moments.
+
+6. ComputableRealsAndMass
+   Specify oracle names for reals by rational certified intervals.
+   Formalize the positive-mass lemma using c.e. enumeration with no repeats.
+   Dovetail lower partial-mass bounds and upper total-mass oracle bounds.
+   Prove no false negative from U-L<ell_a and prove termination.
+   Formalize both oracle reductions and their uniformity in e,beta.
+   Prove that left-c.e. reals have c.e. Turing degree, treating rational and
+   irrational values separately (or using a representation-invariant theorem).
+
+7. ObservablesAndPerturbations
+   Define the Gibbs density operator and the selector-vacuum projection.
+   Compute its unnormalized trace exactly.
+   For a computable bounded diagonal V, keep the same exceptional set.
+   Establish upper and lower contribution bounds and effective background tails.
+   In the upper reduction, membership yes is followed by a terminating witness
+   search; do not assume the witness is available from a membership bit alone.
+   Prove persistence of the vacuum and gap >=1-2M when M<1/2.
+
+8. OccupationAndRegularization
+   Show finite computable coercive occupation moment gives a finite-search
+   witness bound, using existential hardcoded integers C,b.
+   This step works at every real beta>0; beta need not be computable.
+   Deduce divergence for noncomputable W_e.
+   Add mu*N; use h+mu*N >= mu*N for an effective full trace tail.
+   Prove exact gap1+mu, finite polynomial occupation moments, monotone limit,
+   absence of a computable convergence modulus, and right derivative -infinity.
+
+Main engineering gaps
+---------------------
+The algebraic selector lemmas are elementary. The substantial library work is
+unbounded diagonal operator domains, trace-class functional calculus, and an
+explicit computable-analysis/oracle interface. A formalization that merely
+postulates these analytic or computability claims would not certify the theorem.
+
+The single-fold source gives no expanded universal coefficient list or numerical
+mode count. Formalizing existence does not remove that separate explicitness gap.

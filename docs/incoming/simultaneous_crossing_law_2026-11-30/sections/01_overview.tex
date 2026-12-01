@@ -1,0 +1,137 @@
+\section{The result and its meaning}
+\label{sec:overview}
+
+Let $F$ be a field and let $N,M$ be positive integers. The array
+\begin{equation}\label{eq:crossing-definition}
+ C_{N,M}(i,j,k,\ell)=\ind_{i=\ell}\ind_{j=k},
+ \qquad(i,j,k,\ell)\in[N]\times[M]\times[M]\times[N],
+\end{equation}
+implements two crossing equality wires. A tensor here is simply a
+four-index array over $F$. For an array $Q$ of this format, define
+\begin{equation}\label{eq:rank-definitions}
+ r(Q)=\rank_{(i,j)\mid(k,\ell)} Q,
+ \qquad c(Q)=\rank_{(i,k)\mid(j,\ell)} Q.
+\end{equation}
+Each flattening is an $NM$ by $NM$ matrix. Each flattening of $C_{N,M}$
+is a permutation matrix, so both of its ranks are $NM$.
+
+For a decomposition $C_{N,M}=\sum_{t=1}^K Q_t$, these two ranks
+measure the sizes of factorizations available when the same piece is
+processed in either of two orders. This is precisely the useful
+feature of the pieces in Anthropic's contraction argument
+\cite[Appendix B]{anthropiceth}. The question studied here is how
+small the two ranks can be jointly when the number of pieces is small.
+
+\begin{definition}[Weighted decomposition cost]
+For $0\le\theta\le1$, put
+\[
+ \cost_\theta^F(T)=
+ \inf_{T=\sum_{t=1}^K Q_t}
+       \sum_{t=1}^K r(Q_t)^\theta c(Q_t)^{1-\theta},
+\]
+where the decompositions are finite and zero pieces are omitted.
+The parameter $\theta$ specifies the relative importance of the two
+factorizations. At $\theta=1/2$ the charge for a piece is the geometric
+mean of its two ranks. At either endpoint it is one ordinary matrix rank.
+\end{definition}
+
+For the border version, pass to an algebraic closure $\overline F$.
+A rank budget consists of a finite list of positive integers
+$(r_t,c_t)$. It is feasible for $T$ if $T$ lies in the Zariski closure
+of sums of tensors with ranks at most those budgets. Define
+$\bcost_\theta^F(T)$ as the infimum of
+$\sum_t r_t^\theta c_t^{1-\theta}$ over feasible budgets. This is an
+algebraic limiting notion; no numerical approximation assumption is
+hidden in the definition.
+
+\subsection{The sharp law}
+
+For $a,b\ge0$ and $\theta\in[0,1]$, define $L_\theta(a,b)$ as follows.
+If $a=b=0$, set $L_\theta=0$. Otherwise write
+$A=\max(a,b)>0$, $B=\min(a,b)$, and set
+\begin{equation}\label{eq:main-profile}
+L_\theta(a,b)=
+\begin{cases}
+\sqrt{2(a^2+b^2)\bigl(\theta^2+(1-\theta)^2\bigr)},
+& |2\theta-1|\le B/A,\\[3pt]
+A+B|2\theta-1|,& |2\theta-1|\ge B/A.
+\end{cases}
+\end{equation}
+The branches agree at their common boundary.
+
+\begin{theorem}[Sharp weighted crossing law]
+\label{thm:main-result}
+Fix a field $F$ and $a,b>0$, and suppose
+$\log_2 N_n=an+o(n)$ and $\log_2 M_n=bn+o(n)$.
+\begin{enumerate}[label=(\roman*)]
+\item There is one explicit family of decompositions of $C_{N_n,M_n}$
+into $K_n=O(n^2)$ pieces such that, for every $\theta\in[0,1]$,
+\[
+ \sum_{t=1}^{K_n}r(Q_t)^\theta c(Q_t)^{1-\theta}
+ \le 2^{L_\theta(a,b)n+o(n)}.
+\]
+The error can be chosen uniformly in $\theta$. This statement requires
+no Euclidean-price assumption.
+\item Assume the Euclidean-price package EP stated in
+Section~\ref{sec:lower}. Every finite decomposition satisfies
+\[
+ \sum_t r(Q_t)^\theta c(Q_t)^{1-\theta}
+ \ge 2^{L_\theta(\log_2N,\log_2M)}.
+\]
+The same finite inequality holds for every feasible border rank budget.
+Consequently
+\[
+ \cost_\theta^F(C_{N_n,M_n})
+ =\bcost_\theta^F(C_{N_n,M_n})
+ =2^{L_\theta(a,b)n+o(n)},
+\]
+where equality denotes equality of asymptotic exponents, not equality
+of the two costs at each finite size.
+\end{enumerate}
+\end{theorem}
+
+The finite inequality is stronger than merely a lower bound for a
+largest rank. For equal alphabets it reads
+\begin{equation}\label{eq:headline-finite}
+ \boxed{\quad \sum_t\sqrt{r(Q_t)c(Q_t)}\ \ge\ N^{\sqrt2}.\quad}
+\end{equation}
+Thus, with $K$ pieces, some piece has
+$r(Q_t)c(Q_t)\ge N^{2\sqrt2}/K^2$. The construction matches this
+exponent using only $O((\log N)^2)$ pieces over every fixed field.
+It controls the product for each piece; it does not assert that each
+of the two ranks separately is always at most $N^{\sqrt2+o(1)}$.
+
+\subsection{Why the extension matters}
+
+The characteristic-zero construction in \cite{anthropiceth} normalizes
+its crossing by $h!$. That scalar vanishes in small positive
+characteristic. We replace the ambient polynomial ring by a quotient
+in which the useful monomials have invertible local pairing constants.
+The space loses states, but its logarithmic dimension still grows
+like a constant times the square root of the energy. The same constant
+appears in the input capacity and in the intermediate ranks and cancels
+from the final exponent.
+
+The second ingredient is geometric. OpenAI's compatible price system
+\cite{openaiprice} turns the positions of four indices into a seminorm
+for each fixed tensor. A parallelogram splits as the sum of two
+two-site placements, exactly corresponding to the two matrix
+flattenings. Optimizing its angle gives the square-root expression in
+\eqref{eq:main-profile}. When the weights are strongly unequal, the
+optimal parallelogram becomes collinear, giving the linear branches.
+
+Together these ingredients identify an optimal local parameter in the
+contraction method. They also give a complete weighted cost curve
+for rectangular alphabets, rather than just a single equal-size
+exponent. The optimality is relative to EP; the full source theorem
+underlying EP has not been independently rebuilt in this project.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/weighted_profile.pdf}
+\caption{The proved exponent $L_\theta(a,b)$, conditional on EP for
+the lower bound. The same constructive decomposition attains the
+whole curve. Equal alphabets have a smooth curved profile;
+unequal alphabets have linear outer regimes.}
+\label{fig:weighted-profile}
+\end{figure}

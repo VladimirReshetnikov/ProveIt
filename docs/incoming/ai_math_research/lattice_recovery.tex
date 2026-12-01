@@ -1,0 +1,945 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr}
+\usepackage[unicode,colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Recovering lattice isometries from corrupted modular columns},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Recovering lattice isometries}
+\fancyhead[R]{\small November 30, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist{topsep=3pt,itemsep=2pt,leftmargin=*}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Iso}{\operatorname{Iso}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\transpose}{^{\mathsf T}}
+\newcommand{\sourcecommit}{\texttt{487d55985d80f85f6b749248c513ec43eae38336}}
+
+\begin{document}
+\begin{center}
+{\color{MidnightBlue}\LARGE\bfseries Recovering lattice isometries\\[3pt]
+from corrupted modular columns}\par
+\vspace{0.8em}
+{\large Complete list recovery with logarithmically many damaged columns}\par
+\vspace{0.8em}
+Research note prepared for Vladimir Reshetnikov\par
+November 30, 2026
+\end{center}
+
+\begin{abstract}
+Let $G,H\in\Z^{n\times n}$ be positive definite symmetric matrices. Suppose
+an approximation $R$ to an unknown integral isometry $U$, satisfying
+$U\transpose H U=G$, is given modulo an odd prime $p$. We develop a
+complete list-recovery algorithm when at most $h$ columns of $R$ are
+arbitrarily corrupted. Write $d=\dim\ker(H\bmod p)$. Assuming the recently
+announced quantum algorithm for indecomposable orthogonal decomposition of
+rational lattices, the algorithm returns only genuine isometries and,
+with probability at least $1-\delta$, returns every genuine isometry
+within the prescribed column-error budget. A fully elementary enumeration
+gives running time
+\[
+ \binom nh p^{h(h+1)/2+hd}
+  2^{O(\log^2(n+1))}\poly(\beta+\log(1/\delta)),
+\]
+where $\beta$ is the total binary input length. Thus, for fixed $p$ and
+$h,d=O(\log n)$, list recovery takes quantum quasi-polynomial time.
+The corresponding erasure problem has no $\binom nh$ factor.
+
+The proof separates an elementary modular-completion argument from an
+exact lifting procedure based on the source's gluing construction. The
+lifting procedure is total: residues that do not lift are rejected by
+exact verification, and each residue has at most one integral lift.
+An additional finite-field analysis gives an exact completion formula and
+the sharper list-size bound $3\binom nh p^{dh+h(h-1)/2}$. Numerical checks
+are included for the finite-field enumeration and gluing identities;
+they do not execute the imported quantum algorithm. The contribution is
+a quantitative extension of exact modular lifting to adversarially
+damaged data. Worldwide priority is not asserted on the basis of the
+limited literature check performed here.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\newpage
+
+\section{The result and why the error model matters}
+
+An integral Gram matrix records a Euclidean lattice without recording its
+particular embedding in real coordinate space. In coordinates, an
+isometry between two such lattices is a unimodular integer matrix $U$
+with $U\transpose H U=G$. Entries of $U$ can be large even when the two
+lattices are isometric. A residue class $U\bmod p$ is much shorter
+information, and the recent work of Anthropic gives a quantum
+quasi-polynomial procedure for recovering $U$ from its complete residue
+class modulo any integer at least three \cite{anthropic-details}.
+
+Here we ask what happens when part of that residue information is wrong.
+An error in one column can replace all $n$ entries in that column by
+arbitrary residues. There is no stochastic assumption on the errors,
+and the positions of the damaged columns need not be disclosed.
+Consequently, even $h=\lceil\log n\rceil$ damaged columns can conceal
+$nh$ field elements. Filling them independently would require
+$p^{nh}$ possibilities before any integral lifting is attempted.
+
+Orthogonality changes this count. Every surviving column gives a linear
+pairing equation for every missing column. If the Gram form is
+nondegenerate modulo $p$, $n-h$ surviving independent columns leave only
+$h$ degrees of freedom for the next column. Choosing that column leaves
+only $h-1$ degrees of freedom for the next, and so on. A modular radical
+of dimension $d$ contributes at most $d$ additional degrees of freedom
+at each step. The resulting exponent depends on $h$ and $d$, rather than
+on $nh$.
+
+\subsection{Precise definitions}
+
+Throughout, $n\ge1$, $G,H$ are symmetric positive definite integer
+matrices, and $p\ge3$ is prime. Bars denote reduction modulo $p$.
+Define
+\[
+ \Iso(G,H)=\{U\in\GL_n(\Z):U\transpose H U=G\}.
+\]
+For matrices over $\F_p$, their \emph{column distance} is
+\[
+ \dist_{\col}(A,B)
+ =\#\{j\in\{1,\ldots,n\}:A_{\cdot j}\ne B_{\cdot j}\}.
+\]
+For a received matrix $R\in\F_p^{n\times n}$ and $0\le h\le n$, the
+desired output is the finite set
+\[
+ \mathcal L_h(G,H;R)
+ =\{U\in\Iso(G,H):\dist_{\col}(\bar U,R)\le h\}.
+\]
+No assumption that $R$ itself is invertible or preserves the Gram form is
+made. In particular, the statement includes inconsistent received data.
+
+Let $d=\dim_{\F_p}\ker\bar H$, and put
+\begin{equation}\label{eq:Q}
+ Q(n,h,d,p)=\binom nh p^{h(h+1)/2+hd}.
+\end{equation}
+We use binary encoding, with all matrix entries, $p$ and $h$ included in
+the total input length $\beta$. A dyadic confidence parameter
+$\delta=2^{-\ell}$, $\ell\ge1$, is given separately. An arbitrary desired
+confidence can be rounded down to such a dyadic value within a factor
+of two. Constants hidden in $O(\cdot)$ and
+in polynomial factors are absolute, except that statements explicitly
+fixing a prime permit dependence on that prime.
+
+\begin{theorem}[Robust modular list recovery]\label{thm:main}
+Assume the quantum orthogonal-decomposition input stated in
+Section~\ref{sec:input}. There is a quantum algorithm which, on
+$(G,H,R,p,h,\delta)$, outputs a set $\mathcal A$ with the following
+properties:
+\begin{enumerate}
+\item Every execution is sound:
+      $\mathcal A\subseteq\mathcal L_h(G,H;R)$.
+\item With probability at least $1-\delta$, simultaneously
+      $\mathcal A=\mathcal L_h(G,H;R)$.
+\item The running time is bounded by
+\begin{equation}\label{eq:runtime}
+ Q(n,h,d,p)\,2^{O(\log^2(n+1))}
+       \poly(\beta+\log(1/\delta)).
+\end{equation}
+\item Independently of the quantum computation,
+      $|\mathcal L_h(G,H;R)|\le Q(n,h,d,p)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Logarithmic damage]
+Fix an odd prime $p$ and constants $a,b$. If $h\le a\log(n+1)$ and
+$d\le b\log(n+1)$, then the time in \eqref{eq:runtime} is
+\[
+ 2^{O(\log^2(n+1))}\poly(\beta+\log(1/\delta)).
+\]
+In particular, if $\det H\not\equiv0\pmod3$, one may take $p=3$, $d=0$,
+and recover the complete list from $O(\log n)$ arbitrarily corrupted
+columns in quantum quasi-polynomial time.
+\end{corollary}
+
+\begin{proof}
+The support factor satisfies $\binom nh\le n^h$. Moreover,
+$h(h+1)/2+hd=O(\log^2(n+1))$ under the stated hypotheses. Since $p$ is
+fixed, every exponential factor has exponent $O(\log^2(n+1))$.
+\end{proof}
+
+\begin{corollary}[Known erasures]\label{cor:erasures}
+If the $h$ unavailable column positions are supplied, the same theorem
+holds with $Q$ replaced by $p^{h(h+1)/2+hd}$. The output contains exactly
+the isometries agreeing with all supplied columns, except for the stated
+one-sided probability of omission.
+\end{corollary}
+
+\section{The exact repository input}\label{sec:input}
+
+The source is the \texttt{lattices} project in
+\texttt{anthropics/formal-math}, at commit
+\begin{center}\small\sourcecommit.\end{center}
+The project was added on November 30, 2026. We use two statements from
+the first paper in that project, \emph{Galactic quasi-polynomial quantum
+algorithms for integral and module lattices} \cite{anthropic-paper}.
+
+\begin{description}[style=nextline]
+\item[Algorithmic input: Theorem 31.1.]
+For a positive definite rational Gram matrix of rank $m$, a quantum
+program computes an integral orthogonal decomposition into
+indecomposable summands, with success probability at least $1-\epsilon$,
+in $2^{O(\log^2(m+1))}$ times a polynomial in the input bit length. The
+input contains $\epsilon$, so its bit length contributes
+$O(\log(1/\epsilon))$ for the confidence values used here. The exact
+formal declaration is \texttt{QL.P01.Theorem\_31\_1} in
+\path{PaperDefs/P01/PartFive.lean} \cite{anthropic-main}.
+\item[Structural input: Theorem 33.2.]
+A positive definite rational lattice has a unique collection of
+indecomposable orthogonal summands as actual sublattices. The exact
+declaration is \texttt{QL.P01.Theorem\_33\_2} in
+\path{PaperDetails/P01/PartFive.lean} \cite{anthropic-details}.
+\end{description}
+
+The source's Proposition 42.1 and Remark 42.2 already give the gluing
+construction and recovery of a genuine isometry from its complete
+residue modulo $c\ge3$. We credit that result explicitly. Section
+\ref{sec:lifting} proves the lifting interface we need, including its
+behavior on residues that do not lift. The new argument starts with
+damaged data, enumerates only a controlled number of modular
+completions, and makes simultaneous complete-list guarantees after
+lifting.
+
+All cited repository claims are accepted as mathematical inputs. We
+have not replayed the source's Lean development or executed its quantum
+programs. The results below are mathematical deductions from those
+inputs. They do not depend on the explanatory text of an uncited
+implementation or on an unverified experimental performance claim.
+
+\section{Exact lifting by a graph lattice}\label{sec:lifting}
+
+The lifting procedure must terminate on false modular candidates as well
+as true ones. Otherwise a finite-field search followed by a promise
+algorithm would not establish Theorem~\ref{thm:main}. The construction
+below avoids that issue.
+
+\subsection{A positive definite lattice for every candidate}
+
+Let $c\ge3$ be any integer. Suppose a residue matrix $R\bmod c$ is
+invertible and satisfies
+\begin{equation}\label{eq:modisom}
+ R\transpose H R\equiv G\pmod c.
+\end{equation}
+Choose an integer representative, still denoted $R$, and define
+\[
+ M_R=\{(a,b)\in\Z^n\oplus\Z^n:b\equiv Ra\pmod c\}.
+\]
+Equip the ambient rational vector space with the form
+\begin{equation}\label{eq:glueform}
+ B((a,b),(a',b'))=
+ \frac{a\transpose G a'+(c-1)b\transpose H b'}c.
+\end{equation}
+It is positive definite because $G,H$ are positive definite and $c>1$.
+The map $(a,z)\mapsto(a,Ra+cz)$ gives an integral basis of $M_R$.
+In that basis the Gram matrix is
+\begin{equation}\label{eq:K}
+ K_R=\begin{pmatrix}
+  \bigl(G+(c-1)R\transpose H R\bigr)/c &(c-1)R\transpose H\\
+  (c-1)H R &c(c-1)H
+ \end{pmatrix}.
+\end{equation}
+Equation~\eqref{eq:modisom} makes the upper left block integral, since
+$G+(c-1)R\transpose H R\equiv0\pmod c$.
+
+\begin{lemma}\label{lem:total-input}
+Every modular isometry candidate satisfying \eqref{eq:modisom} gives a
+positive definite integral matrix $K_R$. Its binary length is polynomial
+in the binary lengths of $G,H,R,c$. This conclusion does not require
+that $R$ lift to an integral isometry.
+\end{lemma}
+
+\begin{proof}
+Integrality and positive definiteness were established above. The entries
+in \eqref{eq:K} are obtained using polynomially many integer additions,
+multiplications and exact divisions from the given entries. Their bit
+lengths therefore grow polynomially.
+\end{proof}
+
+\subsection{The hidden graph and its complementary summand}
+
+Suppose $U\in\Iso(G,H)$ and $U\equiv R\pmod c$. Define
+\[
+ \Gamma_U=\{(x,Ux):x\in\Z^n\},\qquad
+ \Delta_U=\{(-(c-1)z,Uz):z\in\Z^n\}.
+\]
+
+\begin{lemma}[Graph splitting]\label{lem:splitting}
+With the form \eqref{eq:glueform},
+\[
+ M_R=\Gamma_U\mathbin{\perp}\Delta_U.
+\]
+The restricted Gram forms are $G$ and $(c-1)G$, respectively.
+\end{lemma}
+
+\begin{proof}
+Both displayed sublattices lie in $M_R$. For example,
+$Uz\equiv Rz\equiv R(-(c-1)z)\pmod c$. If $(a,b)\in M_R$, then
+$U^{-1}b-a\equiv0\pmod c$ and the unique integers
+\[
+ z=\frac{U^{-1}b-a}c,\qquad x=a+(c-1)z
+\]
+satisfy
+$(a,b)=(x,Ux)+(-(c-1)z,Uz)$. This proves the additive direct sum.
+The cross pairing is
+\[
+ \frac{-(c-1)x\transpose Gz+(c-1)(Ux)\transpose H(Uz)}c=0.
+\]
+The self pairings are
+\[
+ B((x,Ux),(x',Ux'))=x\transpose Gx',
+\]
+and
+\[
+ B((-(c-1)z,Uz),(-(c-1)z',Uz'))
+  =(c-1)z\transpose Gz'.
+\]
+\end{proof}
+
+\subsection{Recognizing the graph among all summands}
+
+For a subgroup $L\subseteq\Z^n$, say that $L$ is \emph{primitive} if
+\[
+ L=(\Q L)\cap\Z^n.
+\]
+Equivalently, the quotient of $\Z^n$ by $L$ has no torsion. Primitivity
+can be tested by Smith normal form: all nonzero invariant factors of a
+basis matrix must equal one.
+
+Let
+\[
+ (\Z^n,G)=L_1\perp\cdots\perp L_k
+\]
+be its indecomposable orthogonal decomposition. Every $L_i$ is an
+additive direct summand of $\Z^n$, hence primitive. Multiplication of a
+positive definite form by a positive scalar does not change whether a
+lattice is orthogonally decomposable. Lemma~\ref{lem:splitting} and
+uniqueness of indecomposable decomposition therefore imply that the
+indecomposable summands of $M_R$ are precisely
+\[
+ \Gamma_U(L_1),\ldots,\Gamma_U(L_k),\quad
+ \Delta_U(L_1),\ldots,\Delta_U(L_k).
+\]
+
+Let $\pi_1(a,b)=a$. Then
+\[
+ \pi_1\Gamma_U(L_i)=L_i,\qquad
+ \pi_1\Delta_U(L_i)=-(c-1)L_i.
+\]
+The first lattice is primitive. The second is not, because $c-1\ge2$
+and $L_i$ has positive rank. This yields a canonical distinction even
+when some graph summand and some complementary summand happen to be
+isometric as abstract lattices.
+
+\begin{proposition}[Graph recognition]\label{prop:recognition}
+If $R$ has a genuine lift $U$, then $\Gamma_U$ is the sum of exactly those
+indecomposable summands of $M_R$ whose projection to the first $\Z^n$ is
+injective and primitive. In particular, $R$ has at most one genuine
+integral lift.
+\end{proposition}
+
+\begin{proof}
+The displayed decomposition proves the recognition criterion; projection
+is injective on both types of summands. The construction uses $M_R$ and
+its unique indecomposable summands, so it depends only on $G,H,c,R$.
+Consequently any two genuine lifts have the same graph and are equal.
+\end{proof}
+
+\subsection{A total one-sided lifting algorithm}
+
+Construct $K_R$ and request an indecomposable decomposition with failure
+probability at most $\epsilon$. Convert the returned block bases from
+the $(a,z)$ coordinates to the $(a,b)$ coordinates. For each block, test
+injectivity and primitivity of its first projection. Concatenate the
+selected block bases as
+\[
+ \begin{pmatrix}X\\Y\end{pmatrix}.
+\]
+If $X$ is not square of size $n$, or is not unimodular, reject.
+Otherwise form $U=YX^{-1}$. Return it only after checking
+\begin{equation}\label{eq:verify}
+ U\in\Z^{n\times n},\quad \det U\in\{-1,1\},\quad
+ U\transpose H U=G,\quad U\equiv R\pmod c.
+\end{equation}
+Malformed output of the decomposition program is rejected as well.
+
+\begin{theorem}[Total exact-residue lift]\label{thm:lift}
+For every $G,H,c,R$ as above there is an algorithm taking
+\[
+ 2^{O(\log^2(n+1))}
+ \poly(\operatorname{bits}(G,H,c,R)+\log(1/\epsilon))
+\]
+quantum time which returns either a genuine lift of $R$ or rejection.
+It never returns a false lift. If a lift exists, it returns that unique
+lift with probability at least $1-\epsilon$.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:total-input} puts every candidate within the domain and
+runtime bound of the source algorithm. On the successful event,
+Proposition~\ref{prop:recognition} selects exactly $\Gamma_U$ if a lift
+exists. A basis of $\Gamma_U$ projects to a basis of $\Z^n$, so $X$ is
+unimodular and $YX^{-1}=U$. On any other event, including a false input
+residue, the final checks \eqref{eq:verify} guarantee soundness.
+All remaining steps are polynomial-time exact linear algebra.
+\end{proof}
+
+For completeness, no unusually large output invalidates the bit bound.
+For a genuine $U$, Cauchy--Schwarz in the $H$-inner product gives
+\[
+ |U_{ij}|^2\le G_{jj}(H^{-1})_{ii}.
+\]
+The cofactors of $H$ have polynomial bit length and $\det H\ge1$.
+Thus every entry of every genuine lift has polynomial bit length in
+the original input.
+
+\section{Completing partially known modular isometries}
+
+We now work entirely over $\F_p$. Let $E$ be a set of $h$ erased columns
+and let $S$ be the complementary set. Any candidate completion $T$ must
+satisfy
+\begin{equation}\label{eq:finiteconditions}
+ T\in\GL_n(\F_p),\qquad T\transpose\bar H T=\bar G,
+ \qquad T_{\cdot j}=R_{\cdot j}\quad(j\in S).
+\end{equation}
+These conditions concern all finite-field isometries, including ones
+that do not lift to the integer lattices.
+
+\begin{lemma}[Rank of the pairing equations]\label{lem:rank}
+Let $C\in\F_p^{n\times k}$ have independent columns, and let
+$d=\dim\ker\bar H$. Then
+\[
+ \rank(C\transpose\bar H)\ge k-d.
+\]
+Therefore a consistent system $C\transpose\bar Hx=b$ has an affine
+solution space of dimension at most $n-k+d$.
+\end{lemma}
+
+\begin{proof}
+The rank inequality for a product gives
+\[
+ \rank(C\transpose\bar H)
+ \ge\rank(C\transpose)+\rank(\bar H)-n
+ =k+(n-d)-n.
+\]
+The affine dimension equals $n-\rank(C\transpose\bar H)$.
+\end{proof}
+
+\begin{proposition}[Elementary completion algorithm]\label{prop:enumeration}
+All solutions of \eqref{eq:finiteconditions} can be enumerated in
+\[
+ p^{h(h+1)/2+hd}\poly(n,\log p)
+\]
+time, and their number is at most $p^{h(h+1)/2+hd}$.
+\end{proposition}
+
+\begin{proof}
+First test independence of the supplied columns and their mutual Gram
+pairings. If either test fails there is no completion. Otherwise choose
+an ordering $j_1,\ldots,j_h$ of $E$ and construct missing columns in this
+order. At stage $i$, starting with $i=0$, there are $n-h+i$ independent
+chosen columns. Solve the linear equations prescribing the pairings of
+the next column with all chosen columns. By Lemma~\ref{lem:rank}, their
+solution space has dimension at most $h-i+d$.
+
+Enumerate its elements by Gaussian elimination and free coordinates.
+Retain a vector only if its self pairing equals the required diagonal
+entry of $\bar G$ and it is independent of all earlier columns. If a
+genuine finite-field completion extends the current branch, its next
+column appears in this enumeration and passes both tests. Induction
+therefore proves completeness.
+
+At the end all $n$ columns are independent and every required pairing
+has been checked. Thus each leaf is a solution of
+\eqref{eq:finiteconditions}. The number of leaves is bounded by
+\[
+ \prod_{i=0}^{h-1}p^{h-i+d}
+ =p^{h(h+1)/2+hd}.
+\]
+The number of internal trials is at most a polynomial factor times the
+same product. Each linear algebra operation has polynomial cost in
+$n,\log p$. When the upper bound on a dimension exceeds $n$, using that
+looser bound is harmless. For $h=0$ there is just one candidate and the
+empty product is one.
+\end{proof}
+
+\subsection{Using the norm equation more efficiently}
+
+When $d=0$, the quadratic self-pairing condition saves an additional
+power of $p$ at each nontrivial stage. This sharper construction is not
+needed for the main theorem, but it clarifies the geometry.
+
+\begin{lemma}[Nondegenerate completion]\label{lem:sharp-nondeg}
+If $\bar H$ is nondegenerate, the number of completions of $h$ erased
+columns is at most
+\[
+ 2^h p^{h(h-1)/2}.
+\]
+For fixed $p$, they can be enumerated within this bound times a
+polynomial in $n$.
+\end{lemma}
+
+\begin{proof}
+At a stage where the span $V$ of the chosen columns has codimension $r$,
+the pairing solutions are either empty or an affine space $x_0+V^\perp$
+of dimension $r$. The norm equation on this affine space is a polynomial
+of degree at most two in $r$ coordinates.
+
+If that polynomial vanishes identically, its homogeneous quadratic
+part shows that $V^\perp$ is totally isotropic. Here odd characteristic
+allows polarization. Its linear part shows $x_0\perp V^\perp$.
+Nondegeneracy then gives $V^\perp\subseteq V$ and $x_0\in V$, so the
+whole affine space lies in $V$. No vector in it can extend the independent
+chosen columns, and this branch is discarded.
+
+Otherwise, if the homogeneous quadratic part is nonzero, change the
+free-coordinate basis so that one variable has a nonzero square
+coefficient. Such a direction exists by polarization. Assign the other
+$r-1$ variables arbitrarily; the remaining univariate quadratic has at
+most two roots. If the homogeneous quadratic part is zero, a nonzero
+linear coefficient determines its variable uniquely. A nonzero constant
+polynomial has no roots. Hence at most $2p^{r-1}$ independent candidates
+remain at this stage. Multiplying for $r=h,h-1,\ldots,1$ proves the bound.
+For fixed $p$, root finding in the prime field has constant cost.
+\end{proof}
+
+For variable $p$, Lemma~\ref{lem:sharp-nondeg} is an unconditional
+cardinality bound. Its stated implementation bound deliberately fixes
+$p$; the main algorithm in Proposition~\ref{prop:enumeration} needs no
+fast finite-field square-root routine.
+
+\section{Assembling the complete list}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each $h$-element subset $E\subseteq\{1,\ldots,n\}$, regard those
+columns as erased and apply Proposition~\ref{prop:enumeration} to the
+remaining columns of $R$. Take the union of all completed residue
+matrices and remove duplicates. There are at most $Q=Q(n,h,d,p)$ of
+them.
+
+Every member of $\mathcal L_h(G,H;R)$ differs from $R$ on a set of at
+most $h$ columns. Extend that set to an $h$-element set $E$. Its residue
+then appears in the enumeration for $E$. Conversely, every enumerated
+residue agrees with $R$ outside an $h$-element set.
+
+For each distinct completed residue, apply Theorem~\ref{thm:lift} with
+$c=p$ and $\epsilon=\delta/Q$. Independently verify every returned
+integer matrix as in \eqref{eq:verify} and verify its column distance
+from $R$. Collect the accepted matrices, without duplicates.
+
+The verification proves soundness for every execution. Each desired
+isometry has a unique residue lift and can be omitted only if the
+associated lifting call fails. A union bound over at most $Q$ calls
+gives simultaneous completeness probability at least
+$1-Q(\delta/Q)=1-\delta$. Independence of the quantum executions is
+unnecessary for this union bound; fresh executions with the advertised
+conditional success bound suffice.
+
+Each call takes quasi-polynomial time in rank and polynomial time in
+input length plus $\log Q+\log(1/\delta)$. Since
+\[
+ \log Q\le n\log2+
+ \bigl(h(h+1)/2+hd\bigr)\log p=O(n^2\log p+n),
+\]
+this contribution is polynomially bounded by the encoded input length.
+Combining enumeration and lifting gives \eqref{eq:runtime}. Uniqueness
+of the integral lift for each residue also proves the list-size bound.
+\end{proof}
+
+\subsection{Errors, erasures, and combined information}
+
+Known erasures require a single support and therefore prove
+Corollary~\ref{cor:erasures}. More generally, if $e$ column positions are
+declared erased and at most $t$ of the other $n-e$ columns are corrupted,
+put $h=e+t$. The same proof gives
+\begin{equation}\label{eq:mixed}
+ \binom{n-e}{t}p^{h(h+1)/2+hd}
+ 2^{O(\log^2(n+1))}\poly(\beta+\log(1/\delta)).
+\end{equation}
+The number of unavailable columns enters the completion exponent, while
+only the unknown corruption positions enter the support-selection
+factor.
+
+The algorithm also permits exact additional requirements on an isometry,
+provided they can be checked in polynomial time after lifting. Examples
+include specified determinant sign, prescribed action on extra integer
+vectors, and commutation with given integer endomorphisms. Filtering the
+complete list preserves soundness and completeness for the more
+restricted problem; it does not require modifications to the quantum
+subroutine.
+
+\section{Exact finite-field completion counts}\label{sec:exact-count}
+
+The elementary bound controls the running time of an explicit algorithm.
+A sharper structural count separates the modular radical from the
+nondegenerate orthogonal geometry. The following result is not used to
+justify the faster implementation of any unimplemented group algorithm.
+
+\subsection{An exact count of finite-field completions}
+\label{sec:witt-count}
+
+The following structural result sharpens the size of the possible list. Its
+statement counts completions; the elementary sequential algorithm used above
+has its separately stated running-time bound.
+
+\begin{theorem}[Pointwise stabilizers, including singular forms]
+Let $\mathbb F_q$ have odd cardinality, and let $(V,B)$ be an
+$n$-dimensional symmetric bilinear space. Put $R=\operatorname{rad}(B)$ and
+$d=\dim R$. Let $W\subseteq V$ have codimension $h$, and define
+\[
+ t=d-\dim(W\cap R),\qquad c=h-t,
+ \qquad U=(W+R)/R\subseteq V/R.
+\]
+The quotient $V/R$ is nondegenerate and $U$ has codimension $c$ in it.
+Let $s$ be the radical dimension of the restriction of its form to $U$,
+and put $a=c-s$. These parameters are nonnegative: $t\le h$, and
+$\operatorname{rad}(U)\subseteq U^\perp$ gives $s\le c$.
+There is a nondegenerate quadratic space $H$ of
+dimension $a$ for which the pointwise stabilizer of $W$ has order
+\begin{equation}\label{eq:exact-witt-count}
+ |\operatorname{Stab}(W)|
+ =q^{dc+(d-t)t}|\operatorname{GL}_t(\mathbb F_q)|\,
+  q^{as+s(s-1)/2}|\operatorname O(H)|.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:witt-count-bound}
+ |\operatorname{Stab}(W)|
+ \leq 3q^{dh+c(c-1)/2}
+ \leq 3q^{dh+h(h-1)/2}.
+\end{equation}
+If a prescribed partial isometry on $W$ admits an invertible extension
+between two $n$-dimensional bilinear spaces, the number of extensions is
+given by \eqref{eq:exact-witt-count} for the source space. If no extension
+exists, the number is zero.
+\end{theorem}
+
+\begin{proof}
+Choose a complement $E$ to $R$ in $V$; its restricted form is
+nondegenerate. In coordinates $V=E\oplus R$, every invertible isometry
+has the form
+\[
+ (e,r)\longmapsto(Se,Fe+Ar),
+\]
+where $S\in\operatorname O(E)$, $A\in\operatorname{GL}(R)$, and
+$F:E\to R$ is linear. Fixing $W$ pointwise forces $S$ to fix its image
+$U$ pointwise and $A$ to fix $W\cap R$ pointwise. There are
+$q^{(d-t)t}|\operatorname{GL}_t(\mathbb F_q)|$ possibilities for $A$.
+For each such $A$, if $e+r\in W$, the condition on $F$ is
+$F(e)=(I-A)r$. This prescription is well-defined because $A$ fixes
+$W\cap R$. Its free extensions to all of $E$ number $q^{dc}$.
+
+It remains to count the pointwise stabilizer of $U$ in the nondegenerate
+space $E$. Write $U=U_0\oplus K$, where $U_0$ is nondegenerate and
+$K=\operatorname{rad}(U)$ has dimension $s$. The space $U_0^\perp$ has
+dimension $c+s$. Extend $K$ to a hyperbolic summand, obtaining
+\[
+ U_0^\perp=K\oplus H\oplus K',\qquad \dim H=a=c-s.
+\]
+In suitable bases the Gram matrix is
+\[
+ \begin{pmatrix}0&0&I_s\\0&J&0\\I_s&0&0\end{pmatrix},
+\]
+where $J$ is a nonsingular Gram matrix for $H$. Direct multiplication
+shows that every isometry fixing $K$ pointwise is uniquely of the form
+\[
+ \begin{pmatrix}
+ I_s&-X^{\mathsf T}JQ&Z-\tfrac12X^{\mathsf T}JX\\
+ 0&Q&X\\
+ 0&0&I_s
+ \end{pmatrix},
+ \qquad
+ Q^{\mathsf T}JQ=J,\quad Z^{\mathsf T}=-Z,
+\]
+where $X$ is any $a\times s$ matrix. Conversely, the pairings with $K$,
+$H$, and $K'$ force precisely these blocks. This proves the remaining
+factor $q^{as+s(s-1)/2}|\operatorname O(H)|$.
+
+For completeness, the usual finite orthogonal-group order formulas are
+\[
+ |\operatorname O_{2r+1}(q)|
+ =2q^{r^2}\prod_{i=1}^{r}(q^{2i}-1),
+\]
+and, for $r\geq1$,
+\[
+ |\operatorname O_{2r}^{\varepsilon}(q)|
+ =2q^{r(r-1)}(q^r-\varepsilon)
+   \prod_{i=1}^{r-1}(q^{2i}-1),\qquad \varepsilon\in\{1,-1\}.
+\]
+The dimension-zero group has order one. Dividing these formulas by
+$q^{a(a-1)/2}$ gives a factor at most $2$ in odd dimension and at most
+$2(1+q^{-1})\leq8/3$ in positive even dimension; hence the uniform bound
+$3q^{a(a-1)/2}$ holds. Also $|\operatorname{GL}_t(\mathbb F_q)|\leq q^{t^2}$.
+Using $c+t=h$, $a+s=c$, and
+\[
+ as+\frac{s(s-1)}2+\frac{a(a-1)}2=\frac{c(c-1)}2
+\]
+gives \eqref{eq:witt-count-bound}. Finally, if $T_0$ is one extension,
+all others are exactly $T_0S$ with $S$ fixing $W$ pointwise.
+\end{proof}
+
+\paragraph{Attribution of the standard group formulas.}
+The finite orthogonal-group order formulas used in this proof are
+classical; see Peter J.~Cameron, \emph{Notes on Classical Groups},
+Chapter~6, available at
+\url{https://webspace.maths.qmul.ac.uk/p.j.cameron/class_gps/ch6.pdf}.
+The explicit decomposition above supplies the stabilizer formula needed
+here, including the ambient radical.
+
+\paragraph{Algorithmic scope.}
+Once one extension and the displayed decompositions have been found,
+the radical maps, matrices $X$, and skew-symmetric matrices $Z$ are explicit
+enumeration parameters. This observation alone does not establish
+output-linear enumeration: the isometries of $H$ must also be enumerated.
+For this reason the algorithmic theorem uses the elementary sequential
+completion bound, while \eqref{eq:exact-witt-count} is a sharper structural
+bound on the output list. For fixed $q$, quadratic-space elimination and
+brute-force field operations have polynomial cost in $n$; when $q$ is
+binary input, square-root and form-isometry subroutines require a separate
+complexity justification.
+
+\begin{corollary}[Sharper list-size bound]\label{cor:sharplist}
+The list in Theorem~\ref{thm:main} satisfies
+\[
+ |\mathcal L_h(G,H;R)|
+ \le 3\binom nh p^{dh+h(h-1)/2}.
+\]
+For prescribed erasures the binomial factor is absent. This is a
+cardinality statement; the fully specified general algorithm retains
+the running-time bound \eqref{eq:runtime}.
+\end{corollary}
+
+\begin{proof}
+Fix an erased set and suppose one finite-field completion exists. The
+image of the known coordinate subspace is the span of the $n-h$ supplied
+independent columns. All other completions differ by a pointwise
+stabilizer of that image in the target space $(\F_p^n,\bar H)$.
+Apply \eqref{eq:witt-count-bound}, then sum over supports. Distinct
+integral isometries have distinct residues by
+Proposition~\ref{prop:recognition}.
+\end{proof}
+
+
+\section{Necessity of lists and limits of the result}
+
+\subsection{An unavoidable ambiguity example}
+
+Take $G=H=I_n$ and $R=I_n\bmod p$ for an odd prime $p$. For any subset
+$J\subseteq\{1,\ldots,n\}$, the diagonal matrix which is $-1$ on $J$
+and $+1$ elsewhere is an integral isometry. Its residue differs from $R$
+in exactly $|J|$ columns. Therefore
+\begin{equation}\label{eq:lowerlist}
+ |\mathcal L_h(I_n,I_n;I_n)|
+ \ge\sum_{j=0}^h\binom nj.
+\end{equation}
+Thus unique recovery cannot be promised even from one corrupted column.
+For logarithmic $h$, a quasi-polynomial output list can be genuinely
+necessary. The support dependence is not solely an artifact of the
+proof.
+
+\subsection{When unique recovery is available}
+
+Define the minimum residue column distance among distinct members of
+$\Iso(G,H)$ by
+\[
+ D_p(G,H)=\min_{U\ne V\in\Iso(G,H)}
+           \dist_{\col}(\bar U,\bar V),
+\]
+with $D_p=+\infty$ if there are fewer than two isometries. By exact-lift
+uniqueness this distance is positive whenever the minimum is taken.
+If $2h<D_p(G,H)$, at most one isometry lies within column distance $h$
+of any received matrix: two such isometries would be at distance at most
+$2h$ from each other. Under this additional separation condition, the
+list algorithm is a unique-recovery algorithm whenever a suitable
+isometry exists. This statement is a metric consequence of the theorem;
+it does not claim an efficient general procedure for computing $D_p$.
+
+\subsection{Scope}
+
+The theorem does not provide a quasi-polynomial algorithm for arbitrary
+lattice isometry with no residue information. Taking $h=n$ leaves an
+exponential-in-$n^2$ completion bound. It also does not handle arbitrary
+low-rank additive errors with the same complexity: a rank-$h$ error need
+not be supported on $h$ columns, so the support enumeration would not
+cover that different model.
+
+The quantum running-time statement is asymptotic. The supporting script
+implements finite-field enumeration and checks exact identities; it does
+not implement quantum state preparation, the source's decomposition
+algorithm, or a practical cryptanalytic procedure. The fixed-prime
+condition in the simplest quasi-polynomial corollary is explicit.
+No unconditional assertion about a practical lattice-based system follows
+from these mathematical statements.
+
+\section{Reproducible finite checks}
+
+The archive includes \path{code/check_recovery.py} and its generated
+\path{code/recovery_checks.json}, together with an independent group
+counter \path{code/check_witt_counts.py} and
+\path{code/witt_counts.json}. Run
+\begin{verbatim}
+python3 code/check_recovery.py
+python3 code/check_witt_counts.py
+\end{verbatim}
+from the directory containing this paper. Python 3 and SymPy suffice.
+
+The finite-field code implements the elementary sequential algorithm,
+including Gaussian elimination, self-pairing checks and independence
+checks. Its comparison oracle for integral lifts is deliberately
+independent of the imported quantum algorithm. For diagonal lattices,
+all integral isometries arise by signed permutations between equal
+one-dimensional summands. After a unimodular change of basis $B$, the
+complete known list consists of $PB$ for those signed permutations $P$.
+The script filters that full list directly by the received column data
+and compares it with the enumeration followed by its exact lift table.
+
+\begin{center}
+\begin{tabular}{@{}p{0.63\textwidth}r@{}}
+\toprule
+Check & Count\\
+\midrule
+Damaged-residue cases in ranks three and four & 30\\
+Independent exhaustive rank-two cases over $\F_3$ & 729\\
+Completed residue matrices across the 30 larger cases & 301\\
+Genuine integral lifts across those cases & 78\\
+Affine vectors inspected in the larger cases & 701\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The larger cases use $p=3,5$ and include modular radical dimensions
+$0,1,3$. They verify the gluing Gram identity exactly, check injectivity
+of the odd-prime residue map on the complete known automorphism lists,
+and compare every recovered list with the direct reference list.
+
+The exhaustive rank-two audit enumerates all $3^4$ received matrices for
+each of three Gram forms and all budgets $h=0,1,2$. Its finite-field
+reference set is formed by brute force, independently of the linear
+solver. All $729$ comparisons passed. Finally, the script checks the
+explicit ambiguity count $\sum_{j=0}^2\binom6j=22$ from
+\eqref{eq:lowerlist}.
+
+The separate group counter visits all $11{,}232$ invertible
+$3\times3$ matrices over $\F_3$ and checks $13$ prescribed pointwise
+stabilizers against the formula in Section~\ref{sec:exact-count}.
+The cases include nondegenerate forms with isotropic fixed subspaces,
+a one-dimensional ambient radical, and the zero form. All counts
+agree exactly. This audit directly enumerates matrices rather than
+using the stabilizer parametrization to generate its reference counts.
+
+These checks can reveal implementation errors or mistakes in small
+instances. They are not a substitute for the general proofs, nor do
+they certify the source's quantum running-time theorem.
+
+\section{Further research questions}
+
+\begin{enumerate}
+\item \textbf{Constructive sharp enumeration.} Can the exact stabilizer
+formula in Section~\ref{sec:exact-count} be converted into a carefully
+specified output-sensitive enumeration algorithm, with bit complexity
+polynomial in $n,\log p$ per completion for variable $p$? The elementary
+algorithm already suffices for fixed-prime quasi-polynomial recovery.
+\item \textbf{Larger corruption budgets.} Can arithmetic information from
+failed lifts identify impossible support choices before all
+$\binom nh$ supports are processed? Equation~\eqref{eq:lowerlist}
+precludes a uniform improvement below output size, but asymmetric
+lattices may permit stronger bounds.
+\item \textbf{Rank errors.} Develop a corresponding recovery theorem for
+$\rank(R-\bar U)\le h$. This requires controlling an unknown error
+subspace and is not covered by column support enumeration.
+\item \textbf{Modular radical removal.} The same integral lattices can
+have very different radical dimensions at different primes. Can a
+small collection of residue observations be combined so that the
+algorithm avoids the largest $hd$ contribution without requiring every
+prime to have nonsingular reduction?
+\item \textbf{Distance and rigidity.} Which natural lattice families have
+large $D_p(G,H)$, and can lower bounds on that distance be certified
+from the Gram matrices without enumerating all isometries? Such bounds
+would turn list recovery into certified unique correction.
+\item \textbf{Formal verification.} The finite-field rank lemma,
+sequential enumeration, graph-recognition test and one-sided probability
+composition are suitable targets for a Lean extension of the existing
+source. The present archive provides a proof and executable checks, not
+a completed formalization.
+\end{enumerate}
+
+\section*{Contribution and attribution}
+\addcontentsline{toc}{section}{Contribution and attribution}
+
+The quantum orthogonal-decomposition theorem and the exact-residue
+gluing lift belong to the cited source. Standard finite-field linear
+algebra and orthogonal-group structure supply the remaining background.
+The result developed here is the robust complete-list interface:
+arbitrary corruptions in a small number of residue columns, explicit
+modular-radical dependence, total handling of non-liftable candidates,
+simultaneous probabilistic completeness, and an exact-verification
+guarantee on every output.
+
+This is a rigorous extension conditional only on the explicitly accepted
+repository inputs. Its proof should not be described as an independently
+verified implementation of those inputs, a solution of unrestricted
+lattice isometry, or a certified claim of worldwide priority. The
+limited novelty search found relevant work on modular lifting and hull
+attacks, but no source establishing the specific robust-list theorem
+proved here. A broader literature review remains appropriate before a
+publication-level novelty claim.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{anthropic-paper}
+Anthropic, \emph{Galactic quasi-polynomial quantum algorithms for integral
+and module lattices}, November 2026, Paper 1 of the \texttt{lattices}
+collection, pinned at commit \sourcecommit.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf}{Repository paper PDF}.
+
+\bibitem{anthropic-main}
+Anthropic, formal statements for Paper 1, Part 5,
+\path{lattices/PaperDefs/P01/PartFive.lean}, same pinned commit.
+Especially Theorem 31.1 and Proposition 42.1.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/PaperDefs/P01/PartFive.lean}{Pinned formal statement file}.
+
+\bibitem{anthropic-details}
+Anthropic, further formal statements for Paper 1, Part 5,
+\path{lattices/PaperDetails/P01/PartFive.lean}, same pinned commit.
+Especially Theorem 33.2 and Remark 42.2.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/PaperDetails/P01/PartFive.lean}{Pinned detailed statement file}.
+
+\bibitem{anthropic-readme}
+Anthropic, \emph{Four papers on lattices: a Lean 4 formalization},
+\texttt{lattices/README.md}, same pinned commit.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/README.md}{Scope and verification instructions}.
+
+\bibitem{hull}
+L.~Ducas and S.~Gibbons, \emph{Hull attacks on the lattice isomorphism
+problem}, 2023.
+\href{https://eprint.iacr.org/2023/194}{IACR ePrint 2023/194}.
+Listed as related background; no theorem of this paper is used above.
+\end{thebibliography}
+\end{document}

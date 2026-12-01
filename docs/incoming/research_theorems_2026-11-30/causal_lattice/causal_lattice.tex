@@ -1,0 +1,639 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage{microtype,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{Integer structure and Gaussian causality}\rhead{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Cov}{\operatorname{Cov}}\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\eps}{\varepsilon}\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\sourcecommit}{\texttt{487d55985d80f85f6b749248c513ec43eae38336}}
+\title{Integer Structure Makes Gaussian Causality Identifiable\\[4pt]
+\large Exact polynomial-time discovery, lattice unmixing, and a sharp stability gap}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider an acyclic linear structural model $X=BX+\eps$, where every entry of
+$B$ is an integer in the given measurement units and the errors have positive,
+arbitrary, mutually uncorrelated variances. We prove that its covariance
+determines every coefficient and every error variance. Gaussian errors are
+allowed, unequal variances are allowed, and exact cancellation of causal paths
+is allowed. More strongly, rational covariance matrices admitting such a model
+can be recognized, and their unique models recovered, by a deterministic
+classical algorithm using $O(n^3)$ rational operations and polynomial bit
+complexity. The key characterization is elementary: a variable $r$ is a root
+exactly when every ratio $\Sigma_{ir}/\Sigma_{rr}$ is an integer. Schur
+complements then recover the model recursively.
+
+The result emerged from the orthogonal lattice viewpoint in Anthropic's
+recent lattice work. We also give the direct consequence for arbitrary
+unimodular Gaussian mixtures: exact rational covariances can be unmixed in
+quantum quasipolynomial time using the repository's orthogonal decomposition
+theorem. A separate sharp inequality gives a uniform product-variance gap
+$1+1/\kappa$ between the correct integer source basis and every incorrect one,
+where $\kappa$ is the ratio of source variances. This yields perturbation and
+finite-sample guarantees; a known covariance denominator additionally gives
+polynomial-time recovery after rounding. Complete proofs and an exact
+rational reference implementation are included. The causal theorem is a
+candidate new result; the literature search does not establish global priority.
+\end{abstract}
+
+\section{Scope and main result}
+
+An acyclic coefficient matrix $B\in\R^{n\times n}$ is one that becomes
+strictly lower triangular after applying the same permutation to rows and
+columns. An entry $B_{ij}\ne0$ represents the directed edge $j\to i$.
+We study
+\begin{equation}\label{eq:model}
+ X=BX+\eps,\qquad B\in\Z^{n\times n}\text{ acyclic},\qquad
+ \Cov(\eps)=D=\diag(d_1,\ldots,d_n),\quad d_i>0.
+\end{equation}
+All variables are observed. For a causal interpretation one assumes independent
+exogenous errors; the covariance arguments themselves require only zero
+cross-covariances. The errors may all be Gaussian. Means can be subtracted;
+we use zero means in the sampling results.
+
+Acyclicity gives $B^n=0$ and
+\begin{equation}\label{eq:A}
+ A=(I-B)^{-1}=I+B+\cdots+B^{n-1}\in\GL_n(\Z),\qquad
+ A_{ii}=1,\qquad \Sigma=ADA^{\mathsf T}.
+\end{equation}
+Here $\GL_n(\Z)$ denotes the integer matrices with determinant $\pm1$.
+
+\Needspace{8\baselineskip}
+\begin{theorem}[Exact discovery and recognition]\label{thm:main}
+For every positive definite real covariance matrix $\Sigma$, there is at
+most one pair $(B,D)$ satisfying \eqref{eq:model}--\eqref{eq:A}.
+For rational positive definite $\Sigma$, a deterministic classical algorithm
+recognizes whether such a pair exists and, if it does, returns it exactly.
+The algorithm uses $O(n^3)$ rational arithmetic operations and has polynomial
+bit complexity in the binary length of $\Sigma$.
+\end{theorem}
+
+This is an identifiability theorem within the integer-coefficient model class.
+It does not assert uniqueness among unrestricted real-coefficient Gaussian
+models. Integrality is stated in fixed, known measurement units. It cannot be
+imposed by arbitrary normalization of observed variances.
+
+For comparison, the classical equal-error-variance theorem obtains Gaussian
+identifiability by restricting $D$ \cite{peters}. LiNGAM obtains identifiability
+by requiring non-Gaussian errors \cite{lingam}. The present result instead
+restricts $B$. These are different classes: neither equal variances nor
+non-Gaussianity is required here. The example in Section~\ref{sec:example}
+also shows that faithfulness is unnecessary.
+
+\section{The root characterization}
+
+A root is a variable with no incoming edge, equivalently a zero row of $B$.
+The following arithmetic test is the central observation.
+
+\begin{lemma}[Integral covariance ratios characterize roots]\label{lem:root}
+Suppose \eqref{eq:model} holds. Then, for every index $r$,
+\begin{equation}\label{eq:root-test}
+ r\text{ is a root}\quad\Longleftrightarrow\quad
+ \frac{\Sigma_{ir}}{\Sigma_{rr}}\in\Z\quad\text{for all }i.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $r$ is a root, then $X_r=\eps_r$ and
+$\Sigma_{ir}=A_{ir}d_r$, $\Sigma_{rr}=d_r$. Thus every ratio is an integer.
+
+Conversely, suppose the vector $c=\Sigma e_r/\Sigma_{rr}$ is integral.
+Let $a^{\mathsf T}=e_r^{\mathsf T}A$ be row $r$ of $A$ and put
+$s=\Sigma_{rr}=\sum_j d_j a_j^2$. By \eqref{eq:A},
+\begin{equation}\label{eq:u}
+ u=A^{-1}c=\frac{Da}{s}\in\Z^n.
+\end{equation}
+Since $a_r=A_{rr}=1$, the coordinate $u_r=d_r/s$ is a positive integer.
+But $0<d_r/s\le1$. Hence $s=d_r$, and positivity of all $d_j$ forces
+$a_j=0$ for $j\ne r$. Thus $e_r^{\mathsf T}A=e_r^{\mathsf T}$.
+Multiplying by $I-B$ gives
+$e_r^{\mathsf T}=e_r^{\mathsf T}(I-B)$, so row $r$ of $B$ is zero.
+\end{proof}
+
+\begin{remark}
+The test examines exact rational integrality, not a numerical tolerance.
+With finite samples one must first justify a rounding or statistical
+procedure; Sections~\ref{sec:stability}--\ref{sec:sampling} give two such
+statements with different computational guarantees.
+\end{remark}
+
+\begin{lemma}[Root elimination preserves the model]\label{lem:schur}
+Let $r$ be a root and $R$ the remaining indices. Define
+\begin{equation}\label{eq:schur}
+ d_r=\Sigma_{rr},\quad h=\frac{\Sigma_{Rr}}{d_r},\quad
+ S=\Sigma_{RR}-d_rhh^{\mathsf T}.
+\end{equation}
+Then $h$ is integral, and $S$ is the covariance of the integer acyclic model
+with coefficient matrix $B_{RR}$ and noise covariance $D_{RR}$. Moreover,
+\begin{equation}\label{eq:restore}
+ B_{Rr}=(I-B_{RR})h,\qquad B_{rR}=0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Writing the remaining structural equations gives
+\[
+ X_R=B_{RR}X_R+B_{Rr}X_r+\eps_R.
+\]
+With $A_R=(I-B_{RR})^{-1}$, this is
+$X_R=A_RB_{Rr}X_r+A_R\eps_R$. The errors $\eps_R$ are uncorrelated
+with $X_r=\eps_r$. Consequently
+$h=A_RB_{Rr}$ and $S=A_RD_{RR}A_R^{\mathsf T}$. All entries of $A_R$
+and $B_{Rr}$ are integral. Rearranging $h=A_RB_{Rr}$ proves
+\eqref{eq:restore}.
+\end{proof}
+
+\section{Algorithm, completeness, and bit complexity}
+
+\noindent\fbox{\begin{minipage}{0.94\linewidth}
+\textbf{Integer root elimination}\par\smallskip
+Input: a symmetric positive definite rational matrix $\Sigma$ on labels $V$.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item If $V$ is empty, return the empty model.
+\item Find any $r\in V$ such that $\Sigma_{ir}/\Sigma_{rr}$ is an integer
+for every $i\in V$. If none exists, reject.
+\item Form $h,d_r,S$ as in \eqref{eq:schur}, and run the algorithm on $S$.
+If that call rejects, reject.
+\item If the returned model is $(B_R,D_R)$, insert a zero root row and the
+column $(I-B_R)h$ as in \eqref{eq:restore}; append $d_r$ to the noise variances.
+Return the resulting $(B,D)$ in the original variable labels.
+\end{enumerate}
+\end{minipage}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If a model exists, every nonempty remaining DAG has a root. Lemma~\ref{lem:root}
+finds exactly its roots, and Lemma~\ref{lem:schur} preserves the model after
+every choice. Thus the algorithm cannot reject an instance in the class.
+
+Conversely, suppose the recursion succeeds. Inductively the returned $B_R$ is
+integral and acyclic, and its noise covariance is diagonal positive.
+The inserted $h$ is integral, so $(I-B_R)h$ is integral. Adding a root cannot
+create a cycle. Direct substitution in \eqref{eq:schur} shows that the
+constructed model has covariance $\Sigma$. Thus acceptance certifies
+membership and rejection certifies nonmembership among positive definite
+rational covariances.
+
+For uniqueness, apply the same chosen root $r$ to any two putative models.
+Lemma~\ref{lem:root} makes it a root in both. Both models induce the same
+Schur complement $S$, so induction gives the same $B_R,D_R$.
+Equation~\eqref{eq:restore} and $d_r=\Sigma_{rr}$ recover the same deleted
+column and variance. This proves uniqueness for real $\Sigma$ as well.
+
+At a stage with $m$ remaining variables, testing all possible roots takes
+$O(m^2)$ divisions and integrality checks. Forming the Schur complement and
+restoring the deleted column each take $O(m^2)$ further rational operations.
+Summing over $m\le n$ gives $O(n^3)$.
+
+For bit complexity, let $L$ be the total binary length of the input rationals.
+Clearing all denominators produces an integer matrix with entry bit lengths
+$O(L)$. Determinants of its submatrices have bit lengths
+$O(n(L+\log n))$, by the determinant expansion or Hadamard's inequality.
+Every Schur-complement entry and elimination multiplier is a ratio of such
+minors, with the common denominator included. Coefficients reconstructed by
+triangular inversion have polynomial bit length as well, for example by
+Cramer's rule applied to the integer triangular factors. Exact rational
+arithmetic and integer divisibility tests therefore give polynomial bit
+complexity. No bound on the numerical magnitude of $B$ is assumed.
+\end{proof}
+
+The supplied implementation uses the equivalent integral $LDL^{\mathsf T}$
+factorization. In the discovered order it collects a unit lower triangular
+integer $L$ and positive diagonal $D$, then returns $B=I-L^{-1}$.
+It verifies the covariance identity exactly using rational arithmetic.
+
+\section{A cancellation example and the role of units}\label{sec:example}
+
+Consider
+\begin{align*}
+ X_1&=\eps_1, &\Var(\eps_1)&=1000,\\
+ X_2&=X_1+\eps_2, &\Var(\eps_2)&=1,\\
+ X_3&=X_1-X_2+\eps_3, &\Var(\eps_3)&=1.
+\end{align*}
+The coefficient, mixing, and covariance matrices are
+\[
+ B=\begin{pmatrix}0&0&0\\1&0&0\\1&-1&0\end{pmatrix},\qquad
+ A=\begin{pmatrix}1&0&0\\1&1&0\\0&-1&1\end{pmatrix},\qquad
+ \Sigma=\begin{pmatrix}1000&1000&0\\1000&1001&-1\\0&-1&2\end{pmatrix}.
+\]
+The direct effect $1\to3$ cancels the effect along $1\to2\to3$.
+For Gaussian errors, $X_1$ and $X_3$ are independent despite the direct causal
+edge. Also, the nonroot $X_3$ has the smallest marginal variance. Hence a
+minimum-marginal-variance root heuristic fails on this instance.
+
+The three normalized covariance columns are
+\[
+ \begin{pmatrix}1\\1\\0\end{pmatrix},\quad
+ \begin{pmatrix}1000/1001\\1\\-1/1001\end{pmatrix},\quad
+ \begin{pmatrix}0\\-1/2\\1\end{pmatrix}.
+\]
+Only the first is integral. Eliminating $X_1$ leaves
+$\left(\begin{smallmatrix}1&-1\\-1&2\end{smallmatrix}\right)$, whose first
+variable is detected next. The algorithm recovers every displayed edge,
+including the canceled direct effect.
+
+\paragraph{Why integer coefficients are a substantive restriction.}
+The covariance
+\[
+ \Sigma_0=\begin{pmatrix}1&1\\1&2\end{pmatrix}
+\]
+has both representations
+\[
+ X_1=\eps_1,\quad X_2=X_1+\eps_2,\quad (d_1,d_2)=(1,1),
+\]
+and
+\[
+ X_2=\eta_2,\quad X_1=\tfrac12X_2+\eta_1,\quad
+ (\Var\eta_1,\Var\eta_2)=(\tfrac12,2).
+\]
+Thus replacing integers by arbitrary rationals, or even by half-integers,
+destroys uniqueness. The theorem does not treat the coefficient grid as an
+innocuous choice of units. If known diagonal calibration $T$ makes
+$T^{-1}BT$ integral, the theorem applies to $T^{-1}X$ and
+$T^{-1}\Sigma T^{-\mathsf T}$; unknown calibration is a different problem.
+
+\section{The lattice bridge and general integer mixtures}\label{sec:lattice}
+
+The starting point was the orthogonal decomposition theorem in the
+\path{lattices/} project of \path{anthropics/formal-math}
+\cite{anthropic}. Its formal statement
+\texttt{QL.P01.Theorem\_31\_1} takes a positive definite rational Gram
+matrix $G$, produces an integer unimodular coordinate change and the
+indecomposable orthogonal blocks, and succeeds with probability at least
+$1-\eta$. Its displayed bounds imply
+\begin{equation}\label{eq:quantum}
+ n^{O(\log n)}\operatorname{poly}(L,\log(1/\eta))
+\end{equation}
+quantum time for a rank-$n$ rational Gram matrix of encoding length $L$.
+This source theorem is accepted as a premise, as requested. No quantum
+implementation or new verification of its Lean development is claimed here.
+
+The Gram matrix $\Sigma$ defines an inner product on $\Z^n$ by
+$\langle u,v\rangle_\Sigma=u^{\mathsf T}\Sigma v$.
+A decomposition $\Sigma=ADA^{\mathsf T}$ with $A\in\GL_n(\Z)$
+is precisely an orthogonal integer basis of that lattice. This gives the
+following extension without an acyclicity assumption on the mixing matrix.
+
+\begin{lemma}[Uniqueness of an orthogonal integer basis]\label{lem:rigid}
+If $D,D'$ are positive real diagonal matrices and
+$D=FD'F^{\mathsf T}$ with $F\in\GL_n(\Z)$, then $F$ is a signed
+permutation matrix.
+\end{lemma}
+\begin{proof}
+Because $\det F\ne0$, some permutation $\pi$ has
+$F_{i,\pi(i)}\ne0$ for every $i$. Thus
+\[
+ D_{ii}=\sum_jF_{ij}^2D'_{jj}\ge F_{i,\pi(i)}^2D'_{\pi(i),\pi(i)}
+ \ge D'_{\pi(i),\pi(i)}.
+\]
+The product of the two ends is equal, since
+$\det D=(\det F)^2\det D'=\det D'$. Positivity forces equality in every
+row, hence exactly the matching entry is nonzero and it is $\pm1$.
+\end{proof}
+
+\begin{theorem}[Covariance unmixing for unimodular mixtures]\label{thm:ica}
+Let $X=AZ$, with $A\in\GL_n(\Z)$ and positive diagonal $\Cov(Z)$.
+The covariance of $X$ identifies $A$ up to signed permutation of its columns.
+If that covariance is rational, the imported orthogonal decomposition theorem
+recovers such a matrix $A$ within \eqref{eq:quantum} quantum time, with
+success probability at least $1-\eta$. Gaussian sources are allowed.
+\end{theorem}
+\begin{proof}
+Any two representations are related by Lemma~\ref{lem:rigid}. For the
+algorithm, apply orthogonal lattice decomposition to $\Sigma$.
+Its indecomposable blocks all have rank one. One can use the classical
+uniqueness of orthogonal lattice decomposition for this claim, but here is
+an elementary proof in the present special case. After moving to a diagonal
+Gram matrix $D$, projection $P$ onto any orthogonal direct summand is an
+integer idempotent and is self-adjoint for $D$. The similar matrix
+$D^{1/2}PD^{-1/2}$ is a real orthogonal projector. Its diagonal entries are
+the integers $P_{ii}$ and belong to $[0,1]$, hence are $0$ or $1$.
+An orthogonal projector with such diagonal entries is diagonal: if the
+$i$th diagonal entry is zero its projection of $e_i$ has squared norm zero;
+if it is one the projection fixes $e_i$. Thus every orthogonal summand is
+a sum of coordinate axes, and the indecomposable ones are the axes.
+
+The output $U\in\GL_n(\Z)$ therefore satisfies
+$U^{\mathsf T}\Sigma U=D'$ diagonal positive. Taking
+$\widehat A=U^{-\mathsf T}$ gives an unmixing, and the lemma proves its
+claimed uniqueness. Classical rational postprocessing is polynomial.
+\end{proof}
+
+For a causal mixing matrix $A=(I-B)^{-1}$, the signed column ambiguity can
+also be removed by a unique nonzero perfect matching between rows and columns:
+in a topological order $A$ is unit lower triangular, and its support has only
+the diagonal perfect matching. The matched entries are $\pm1$, fixing signs.
+The root-elimination theorem is stronger for this subclass: it recovers the
+same causal model with a classical polynomial-time algorithm and a
+self-contained proof. General unimodular mixtures need not have a root
+variable, so that refinement does not solve general lattice decomposition.
+
+\section{A sharp quantitative gap}\label{sec:gap}
+
+For a positive definite covariance $\Sigma$ and $W\in\GL_n(\Z)$, define
+the normalized product-variance score
+\begin{equation}\label{eq:score}
+ H_\Sigma(W)=\frac{\prod_{i=1}^n(W\Sigma W^{\mathsf T})_{ii}}
+ {\det\Sigma}.
+\end{equation}
+It is the square of the usual orthogonality defect for the corresponding
+basis. In Gaussian likelihood, its logarithm is the profiled diagonal-noise
+loss, up to constants independent of $W$.
+
+\Needspace{11\baselineskip}
+\begin{theorem}[Sharp integer separation]\label{thm:gap}
+Suppose $\Sigma=ADA^{\mathsf T}$, where $A\in\GL_n(\Z)$,
+$D=\diag(d_i)>0$, and $\kappa=\max_i d_i/\min_i d_i$.
+Then
+\[
+ H_\Sigma(W)=1 \quad\text{if }WA\text{ is a signed permutation},
+\]
+whereas every other $W\in\GL_n(\Z)$ satisfies
+\begin{equation}\label{eq:gap}
+ H_\Sigma(W)\ge1+\frac1\kappa.
+\end{equation}
+For every $\kappa\ge1$ this bound is attained in dimension two.
+\end{theorem}
+\begin{proof}
+Set $F=WA\in\GL_n(\Z)$. Choose a nonzero determinant matching
+$\pi$, so $F_{i,\pi(i)}\ne0$ for all $i$. Expanding
+\[
+ \prod_i\left(\sum_jF_{ij}^2d_j\right)
+\]
+gives nonnegative summands. The matching summand is at least $\prod_jd_j$.
+If $F$ is not a signed permutation, some row $r$ has a second nonzero
+entry $F_{rt}$ with $t\ne\pi(r)$: otherwise the determinant condition would
+make the matching entries all $\pm1$. The distinct summand that uses this
+entry in row $r$ and the matching entries in all other rows is at least
+\[
+ \frac{d_t}{d_{\pi(r)}}\prod_jd_j\ge\frac1\kappa\prod_jd_j.
+\]
+Dividing by $\det\Sigma=\prod_jd_j$ proves \eqref{eq:gap}.
+For sharpness take
+$D=\diag(1,\kappa)$ and
+$F=\left(\begin{smallmatrix}1&0\\1&1\end{smallmatrix}\right)$.
+The product of transformed variances is $1+\kappa$, so its normalized
+value is $1+1/\kappa$.
+\end{proof}
+
+The gap is independent of the entries or condition number of the mixing
+matrix $A$. Its dependence on $\kappa$ cannot be removed, by the sharp
+two-dimensional example.
+
+\section{Perturbation stability and statistical meaning}\label{sec:stability}
+
+Write $M\preceq N$ when $N-M$ is positive semidefinite.
+
+\begin{theorem}[Uniform stability over all integer bases]\label{thm:stable}
+Under the assumptions of Theorem~\ref{thm:gap}, suppose
+\begin{equation}\label{eq:relative}
+ (1-\alpha)\Sigma\preceq\widehat\Sigma\preceq(1+\alpha)\Sigma,
+ \qquad 0<\alpha<1,
+\end{equation}
+and
+\begin{equation}\label{eq:condition}
+ \left(\frac{1+\alpha}{1-\alpha}\right)^n<1+\frac1\kappa.
+\end{equation}
+Then the minimizers of
+$\prod_i(W\widehat\Sigma W^{\mathsf T})_{ii}$ over $W\in\GL_n(\Z)$
+are exactly $W=PA^{-1}$ for signed permutation matrices $P$.
+The sufficient choice $\alpha\le1/(8n\kappa)$ satisfies
+\eqref{eq:condition}.
+\end{theorem}
+\begin{proof}
+For every row vector $w$,
+\[
+ (1-\alpha)w\Sigma w^{\mathsf T}\le
+ w\widehat\Sigma w^{\mathsf T}\le
+ (1+\alpha)w\Sigma w^{\mathsf T}.
+\]
+For an incorrect basis $W$, Theorem~\ref{thm:gap} therefore bounds its
+product of estimated variances from below by
+$(1-\alpha)^n(1+1/\kappa)\det\Sigma$.
+Every correct basis has the same estimated product, and that product is at
+most $(1+\alpha)^n\det\Sigma$. Condition~\eqref{eq:condition} separates
+them strictly. Finally, for $0<\alpha\le1/2$,
+$\log((1+\alpha)/(1-\alpha))\le4\alpha$, while
+$\log(1+1/\kappa)>1/(2\kappa)$ for $\kappa\ge1$.
+\end{proof}
+
+The optimization has a minimizer: positive definiteness gives
+$w\widehat\Sigma w^{\mathsf T}\ge\lambda_{\min}(\widehat\Sigma)\norm{w}^2$,
+and every nonzero integer row has norm at least one. A bound on the product
+therefore bounds every row of $W$, leaving finitely many possibilities.
+
+For a causal model, restrict the search to $W=I-B'$ with $B'$ integral and
+acyclic. The unique minimizer is the true $B$: a second minimizer would be
+a signed permutation of the correct noise coordinates and would yield a
+second integer causal representation of the population covariance,
+contradicting Theorem~\ref{thm:main}. This proves stability of the profiled
+Gaussian maximum-likelihood estimator. It does \emph{not} supply a
+polynomial-time algorithm for this noisy optimization. The polynomial-time
+algorithm of Section~3 requires exact covariance or a justified exact
+rounding step.
+
+\section{Finite samples, with explicit constants}\label{sec:sampling}
+
+\begin{lemma}[A covariance concentration bound]\label{lem:concentration}
+For independent $X^{(1)},\ldots,X^{(M)}\sim N(0,\Sigma)$, let
+$\widehat\Sigma=M^{-1}\sum_tX^{(t)}X^{(t)\mathsf T}$.
+For $0<\alpha<1$ and $0<\delta<1$, condition \eqref{eq:relative}
+holds with probability at least $1-\delta$ whenever
+\begin{equation}\label{eq:sample-general}
+ M\ge\frac{32}{\alpha^2}\left(n\log9+\log\frac2\delta\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Whiten the samples theoretically: $Z^{(t)}=\Sigma^{-1/2}X^{(t)}$ are
+independent standard Gaussian vectors. For every fixed unit vector $u$,
+the variables $(u^{\mathsf T}Z^{(t)})^2$ are independent squares of standard
+Gaussians. Their moment generating function
+$\mathbb E e^{\lambda g^2}=(1-2\lambda)^{-1/2}$ gives, by exponential
+Markov bounds, for $0<t<1$,
+\[
+ \Pr\left(\left|M^{-1}\sum_s(u^{\mathsf T}Z^{(s)})^2-1\right|>t\right)
+ \le2e^{-Mt^2/8}.
+\]
+A $1/4$-net of the unit sphere has at most $9^n$ elements, by the disjoint-ball
+volume argument. For a symmetric matrix $E$, approximating a unit vector by
+this net gives $\norm E_{\mathrm{op}}\le2\max_u|u^{\mathsf T}Eu|$, where
+the maximum is over the net. Apply the union bound with $t=\alpha/2$ to
+$E=M^{-1}\sum_sZ^{(s)}Z^{(s)\mathsf T}-I$. The failure probability is at
+most $2\cdot9^n e^{-M\alpha^2/32}$, proving the claim.
+\end{proof}
+
+\begin{corollary}[Statistical identification without a covariance grid]\label{cor:sample-score}
+In the Gaussian mixture model of Theorem~\ref{thm:ica}, the correct source
+basis is the unique product-variance minimizer up to signed permutation,
+with probability at least $1-\delta$, if
+\[
+ M\ge2048n^2\kappa^2\left(n\log9+\log\frac2\delta\right).
+\]
+In the integer causal subclass, the corresponding acyclic integer
+maximum-likelihood estimator is exactly the true coefficient matrix.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:concentration} with $\alpha=1/(8n\kappa)$ and then
+Theorem~\ref{thm:stable}.
+\end{proof}
+
+This is a statistical existence and separation guarantee. The next result
+adds an assumption permitting exact reconstruction and gives an efficient algorithm.
+
+\Needspace{10\baselineskip}
+\begin{corollary}[Polynomial-time recovery with a known denominator]\label{cor:rounding}
+Suppose the integer causal model is Gaussian, and a known positive integer
+$q$ satisfies $q\Sigma\in\Z^{n\times n}$. Let a known $V$ satisfy
+$V\ge\max_i\Sigma_{ii}$. If
+\begin{equation}\label{eq:sample-round}
+ M\ge512q^2V^2\left(n\log9+\log\frac2\delta\right),
+\end{equation}
+then rounding every entry of $q\widehat\Sigma$ to the nearest integer
+recovers $q\Sigma$ with probability at least $1-\delta$.
+The algorithm of Theorem~\ref{thm:main} then recovers $(B,D)$ exactly in
+polynomial time after the empirical covariance has been computed.
+\end{corollary}
+\begin{proof}
+Since the positive diagonal entries of $q\Sigma$ are positive integers,
+$qV\ge1$. Set $\alpha=1/(4qV)\le1/4$. Lemma~\ref{lem:concentration}
+applies under \eqref{eq:sample-round}. Writing
+$\widehat\Sigma-\Sigma=\Sigma^{1/2}E\Sigma^{1/2}$ with
+$\norm E_{\mathrm{op}}\le\alpha$ gives
+\[
+ |\widehat\Sigma_{ij}-\Sigma_{ij}|
+ \le\alpha\sqrt{\Sigma_{ii}\Sigma_{jj}}
+ \le\alpha V=\frac1{4q}.
+\]
+The rounded entries therefore equal the true integers. There is also room
+for an additional numerical covariance-computation error strictly smaller
+than $1/(4q)$ in every entry.
+\end{proof}
+
+All sample counts use independent centered Gaussian observations and natural
+logarithms. If the mean is unknown, independent pair differences divided by
+$\sqrt2$ have the required distribution, at the cost of twice as many raw
+observations. The first sample bound is independent of the size of $A$;
+the rounding bound can be large when $q$ or the observed variances are large.
+Neither bound promises efficient recovery from arbitrary noisy data without
+its stated assumptions. Finite-precision input also has to achieve the
+displayed covariance accuracy.
+
+\section{What is new here, and what is inherited}
+
+\begin{center}
+\begin{tabular}{p{0.30\linewidth}p{0.59\linewidth}}
+\toprule
+Statement & Status in this note\\\midrule
+Quantum orthogonal lattice decomposition & Imported from Anthropic,
+\texttt{Theorem\_31\_1}; accepted as a premise.\\[3pt]
+General unimodular covariance unmixing & Derived application of that theorem
+and the elementary rigidity lemma.\\[3pt]
+Integral covariance-ratio root test & Proved here directly; main new
+observation of this note.\\[3pt]
+Classical polynomial recognition and recovery & Proved here by root
+elimination; no imported quantum theorem needed.\\[3pt]
+Sharp score gap and stability & Proved here by a determinant matching and
+nonnegative expansion.\\[3pt]
+Finite-sample guarantees & Proved here using an elementary Gaussian
+concentration argument.\\\bottomrule
+\end{tabular}
+\end{center}
+
+The repository analysis first suggested general integer Gaussian unmixing.
+Acyclicity then supplied the stronger root test, eliminating the need for a
+quantum lattice algorithm in the causal subclass. This is a connection to
+the repository's ideas, rather than a claim that its hard theorem is
+necessary for every result in this note.
+
+Targeted primary-literature searches covered integer-coefficient Gaussian
+structural models, integer mixing and independent-component analysis,
+covariance-root integrality, and orthogonal lattice decomposition. The
+closest standard references located were equal-variance Gaussian
+identifiability \cite{peters}, non-Gaussian ICA-based discovery \cite{lingam},
+and lattice orthogonality algorithms \cite{construction,udp}.
+The orthogonality problem has special polynomial-time cases, including
+Construction-A lattices \cite{construction}; this does not by itself provide
+the causal covariance-ratio characterization. No matching statement of the
+root test or the polynomial recognition theorem was found. This bounded
+search cannot certify global novelty or priority. The note therefore treats
+the result as a candidate contribution suitable for expert checking, not
+as an established literature breakthrough.
+
+\section{Reproducibility and formalization status}
+
+\texttt{verify\_examples.py} is a standard-library Python implementation
+using exact fractions. Running it produces \texttt{verification.json}.
+It checks the cancellation example, all three-node ordered DAGs with
+coefficients in $\{-1,0,1\}$ under every relabeling and three variance
+profiles, additional seeded examples, a nonmember covariance, all
+two-dimensional unimodular matrices in a fixed small box against the sharp
+gap, and a relative off-diagonal perturbation. These are checks of the
+implementation and examples; the universal claims rest on the proofs above.
+
+The imported source pin is
+\begin{center}\small\sourcecommit\end{center}
+in \path{anthropics/formal-math}, accessed on 30 November 2026.
+The key source is
+\path{lattices/PaperDefs/P01/PartFive.lean}; the simpler cases file is
+\path{lattices/PaperDefs/P01/Cases.lean}. The repository's lattice project
+pins Lean 4.34.1 and reports independent-kernel comparison of its statements.
+That development has not been rebuilt for this note.
+
+No Lean proof of the new causal theorem is included or claimed. A useful
+formalization order is: nilpotence and integral inversion of an acyclic
+matrix; Lemma~\ref{lem:root}; Schur-complement preservation;
+recursive correctness; and then determinant-matching rigidity and the gap.
+The new proofs use elementary finite-dimensional linear algebra, positivity,
+integer arithmetic, and induction; the sampling results additionally use
+Gaussian integration and finite nets.
+
+\begin{thebibliography}{9}
+\bibitem{anthropic}
+Claude (Anthropic), \emph{Galactic quasi-polynomial quantum algorithms for
+integral and module lattices}, paper 1 and Lean formalization in
+\emph{formal-math}, 2026. Source pin \sourcecommit.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/PaperDefs/P01/PartFive.lean}{Pinned theorem statements};
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf}{paper}.
+
+\bibitem{peters}
+J. Peters and P. B\"uhlmann, \emph{Identifiability of Gaussian structural
+equation models with equal error variances}, Biometrika \textbf{101}(1)
+(2014), 219--228. \href{https://doi.org/10.1093/biomet/ast043}{doi:10.1093/biomet/ast043}.
+\href{https://stat.ethz.ch/Manuscripts/buhlmann/equal-variance.pdf}{Author-hosted manuscript}.
+
+\bibitem{lingam}
+S. Shimizu, P. O. Hoyer, A. Hyv\"arinen, and A. Kerminen,
+\emph{A linear non-Gaussian acyclic model for causal discovery},
+Journal of Machine Learning Research \textbf{7} (2006), 2003--2030.
+\url{https://www.jmlr.org/beta/papers/v7/shimizu06a.html}.
+
+\bibitem{construction}
+K. Chandrasekaran, V. Gandikota, and E. Grigorescu,
+\emph{Deciding orthogonality in Construction-A lattices},
+FSTTCS 2015, LIPIcs \textbf{45}, 151--162.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2015.151}{doi:10.4230/LIPIcs.FSTTCS.2015.151}.
+
+\bibitem{udp}
+C. Hunkenschr\"oder, \emph{Deciding whether a lattice has an orthonormal
+basis is in co-NP}, Mathematical Programming \textbf{208} (2024), 763--775.
+\href{https://doi.org/10.1007/s10107-023-02052-1}{doi:10.1007/s10107-023-02052-1}.
+Used here only for the historical distinction between general lattice
+orthogonality and its special algorithmic cases.
+\end{thebibliography}
+\end{document}

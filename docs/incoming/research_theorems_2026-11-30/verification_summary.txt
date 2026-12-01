@@ -1,0 +1,73 @@
+VERIFICATION SUMMARY
+====================
+
+Mathematical review
+-------------------
+The two manuscripts received separate internal proof reviews by assistant
+workers other than their principal developers, followed by integration review.
+This is not external peer review or a certification of global novelty.
+
+Thermal proof obligations checked:
+- Universal c.e. relation and faithful complete-witness quadratization.
+- Degree <=7 including the index parameter.
+- Exceptional and background energy inequalities.
+- Self-adjoint diagonal domain, core, compactness, and counting bound.
+- Spectrum as a set N_0; exact finite-multiplicity encoding.
+- Effective background tail, all-temperature finiteness and holomorphy.
+- Uniform positive-mass lower reduction and membership-oracle upper reduction.
+- Exact realization of every c.e. Turing degree and converse degree class.
+- One-mode observable and bounded computable diagonal perturbations.
+- Divergence of every computable monotone unbounded occupation penalty.
+- Positive occupation regularization, gap 1+mu, non-effective limit, infinite slope.
+
+Causal proof obligations checked:
+- Integral covariance-ratio characterization of roots.
+- Schur deletion and exact coefficient restoration.
+- Recognition, uniqueness, O(n^3) rational operations, polynomial bit lengths.
+- Orthogonal integer-basis rigidity and the imported quantum application.
+- Sharp product-variance gap 1+1/kappa.
+- Relative perturbation bounds, Gaussian concentration constants, rounding.
+- Distinctions between exact input, noisy optimization, and known-denominator recovery.
+
+Executed checks
+---------------
+Run with Python3 standard library; both scripts completed successfully.
+
+thermal_degrees/verify_thermal.py:
+  81 exact evaluations of an expanded surrogate polynomial;
+  constraint degree4 and occupation-polynomial degree7;
+  6,591 selector/occupation tuples, including gap and perturbation inequalities;
+  123 multiplicity and counting checks through energy40;
+  three certified rational intervals for decidable surrogate heat traces;
+  14 positive-mass decisions under a delayed finite enumeration.
+
+causal_lattice/verify_examples.py:
+  486 exhaustive relabeled three-node models;
+  160 additional seeded exact models;
+  360 unimodular matrices and 1,080 sharp-gap checks;
+  352 relative covariance-perturbation checks;
+  nonmember rejection, rational-coefficient ambiguity, and denominator rounding.
+
+These are finite implementation checks. Universal assertions follow from the
+written proofs, not from the number of numerical examples.
+
+Source boundary
+---------------
+The claimed repository results were accepted as premises. The relevant source
+statements and declarations were inspected and pinned. Their entire Lean
+dependency trees were not rebuilt. No new Lean proof is claimed for either paper.
+
+Document checks
+---------------
+Both PDFs were compiled from the delivered LaTeX sources. Rendered page images
+were inspected for clipping, overlap, unreadable glyphs, table errors, and
+unresolved references. A split section/theorem opening in the thermal paper
+was corrected before delivery. Final build logs contain no overfull boxes or
+undefined references.
+
+Novelty boundary
+----------------
+The literature checks were targeted, not exhaustive. The package proves the
+stated results with their explicit assumptions, and identifies them as candidate
+new contributions. It does not claim an independently established breakthrough,
+an externally refereed paper, or an experimental finite-occupation realization.

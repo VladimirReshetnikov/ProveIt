@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{xcolor,graphicx,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Turing-complete thermodynamics in fixed-degree bosonic systems},pdfauthor={Research note prepared with ChatGPT for Vladimir Reshetnikov}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Turing-complete thermodynamics}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\degT}{\equiv_{\mathrm T}}
+\newcommand{\leT}{\le_{\mathrm T}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{\vspace{-1.3em}\textbf{Turing-complete thermodynamics\\in fixed-degree bosonic systems}\\[0.6em]
+\large A realization theorem from single-fold Diophantine representations}
+\author{Research note prepared for Vladimir Reshetnikov\\
+\small Mathematical derivation and reproducible construction artifacts}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the single-fold Diophantine representation theorem in
+\texttt{openai/math}, we prove a realization theorem for every computably
+enumerable Turing degree. There is one fixed finite number of oscillator
+modes and a computable family of integer polynomials of degree at most five
+in their number operators such that every Hamiltonian has the known vacuum
+as its unique ground state, spectral gap exactly one, compact resolvent,
+and a finite partition function at every positive temperature. Nevertheless,
+at every positive computable inverse temperature, its partition function
+has precisely the Turing degree of a prescribed computably enumerable set.
+For a complete set this gives one fixed Hamiltonian with halting-complete
+thermodynamics. The degree bound is ten in creation and annihilation operators;
+no spin ancilla is required.
+
+The proof uses a parsimonious quadratic compilation and a homogeneous
+selector that preserves a known vacuum. It gives an effective bound on
+the computable part of the heat trace. Consequences include noncomputable
+thermal expectations of a one-mode vacuum measurement, despite computable
+finite-time dynamics; a degree-five polynomial with finite sublevel sets
+whose counting function is noncomputable; and computable thermodynamics after
+adding any positive computable occupation penalty, with no computable
+modulus for removing that penalty. A companion family has an undecidable
+ground energy and a constant-separated heat trace even after bounded
+perturbations, while retaining a unique ground state and a uniform gap.
+\end{abstract}
+
+\noindent\textbf{Status and scope.}
+These are complete mathematical deductions from the accepted single-fold
+theorem. That source supplies an existential polynomial, not numerical
+universal coefficients; our construction is explicit given any such polynomial.
+The programs check the compiler and illustrative finite examples, not a
+Lean formalization of the infinite-dimensional theorems. The precise
+realization package is proposed as a research contribution; the literature
+comparison does not certify priority or establish an accepted breakthrough
+designation.
+
+\clearpage
+\tableofcontents
+\newpage
+\input{sections/core}
+\input{sections/consequences}
+\input{sections/context}
+\end{document}
+

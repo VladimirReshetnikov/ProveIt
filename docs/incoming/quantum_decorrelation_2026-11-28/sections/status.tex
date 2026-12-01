@@ -1,0 +1,130 @@
+\section{Provenance, related work, and verification}\label{sec:status}
+
+\subsection{Precisely what is contributed}
+
+The main contribution of this manuscript is the pair of finite-copy minimax
+laws, Theorems~\ref{thm:minimax} and~\ref{thm:pure-minimax}, with optimization
+over \emph{all} universally marginal-preserving quantum channels. Their
+upper bounds are realized by one concrete family of channels; their lower
+bounds allow arbitrary collective quantum processing and hold in fixed
+finite local dimensions. The exact partition-law coefficient and the
+finite-time quantum entropy profile are additional results.
+
+The method originates in the sharp fractional-cover support constant of
+\cite{ProveItSharp}. The relevant repository file was read at the immutable
+revision
+\begin{center}
+ \small\texttt{b7d97c7142f09a3501704515d62473386c9e8f84}.
+\end{center}
+Its path is
+\begin{quote}\small
+ \src{Combinatorics/Sidorenko/Research/}\\
+ \src{sharp-incidence-stability/article.tex}.
+\end{quote}
+In particular, its theorem labeled \src{thm:cover} and its unit-contraction
+lemma are the mathematical source. That source is a research manuscript;
+the present package does not assert that it is a kernel-checked Lean theorem.
+The proof is included here, and the primary copy-cost result also has the
+independent symmetric proof of Lemma~\ref{lem:chord}.
+
+\subsection{Relation to established literature}
+
+Universal decorrelation while retaining local information is an established
+problem. D'Ariano, Demkowicz-Dobrza\'nski, Perinotti, and Sacchi formulate
+single-copy decorrelation and study the local-noise tradeoff for covariant
+families~\cite{Dariano2007,Dariano2008}. Groisman, Popescu, and Winter give
+an operational interpretation of correlations through asymptotic randomness
+cost~\cite{Groisman}. Here the resource is the fixed number $m$ of
+independently supplied copies, the output is one $n$-partite state, and exact
+preservation is required for every one-site marginal and every input.
+The pure-input result restricts the performance test while leaving this
+channel class unchanged.
+
+Classical recombination and entropy contraction have a substantial earlier
+theory. Caputo and Sinclair compute sharp subadditivity constants for several
+recombination laws and derive entropy-contraction estimates
+\cite[Theorem 1.2 and Corollary 1.3]{CaputoSinclair}. Caputo and Parisi develop
+fragmentation, particle approximations, and entropy-production bounds
+\cite{CaputoParisi}. The binary ancestor description and logarithmic mixing
+scale are also prior work. Caputo, Labb\'e, and Lacoin establish total-variation
+cutoff and monochromatic profiles~\cite{CaputoLabbeLacoin}; Kim and Seo extend
+the discrete-time total-variation theory to finite alphabets and inhomogeneous
+nondegenerate marginals~\cite{KimSeo}. Their statements concern different
+metrics or different resource optimizations from the exact quantum
+entropy-ratio and arbitrary-channel minimax problems above.
+
+A targeted search and comparison against these primary sources located no
+identical finite-copy minimax formula or pure-input counterpart. That is the
+scope of the novelty assessment. Historical priority is not established,
+and the manuscript has not undergone external peer review. The earlier
+no-decorrelation principle, classical recombination models, strong
+subadditivity, and the repository's sharp support inequality are explicitly
+credited rather than presented as new.
+
+\subsection{Checks and their logical role}
+
+The proofs above establish the universal statements. The supplied program
+\src{code/verify.py} independently implements finite partition enumeration,
+partial traces, block routing, entropy evaluation, and rare-state examples.
+Its deterministic results are recorded in \src{results/verification.json}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.70\linewidth}r@{}}
+\toprule
+Check actually performed & Count\\
+\midrule
+Exact rational support comparisons for symmetrized routing, $2\le n\le7$ & 1,589\\
+Exact occupancy identities & 30\\
+Independently enumerated donor-assignment laws & 20\\
+Exact independent-fragmentation composition identities & 8\\
+Density-matrix routing tests on 24 input states & 168\\
+Density-matrix composition comparisons & 24\\
+Rare classical-qubit entropy ratios at 110 decimal digits & 110\\
+Routing tests on 12 additional pure input states & 36\\
+Pure-state averaged-entropy sequence checks & 12\\
+Weak-GHZ entropy ratios at 110 decimal digits & 50\\
+Coherent weak-GHZ outputs compared with their diagonal formula & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The matrix tests include ranks one, two, three, and full rank, as well as
+unequal local dimensions $(2,3,2)$. They are not restricted to commuting
+states: the tested commutator norms $\|[\rho,\pi_\rho]\|_F$ reach about
+$0.313$. The largest trace, marginal, and composition residuals are below
+$7\times10^{-16}$; the largest computed excess over an entropy bound is
+below $2\times10^{-15}$, within the documented floating-point tolerance.
+The exact rational checks are finite certificates; the density-matrix and
+high-precision entropy checks are numerical diagnostics. None proves the
+universal lower bound over channels, which is supplied by the analytic
+argument~\eqref{eq:rare-decomposition}--\eqref{eq:finite-epsilon-lower}.
+
+\subsection{Formalization and reproduction}
+
+This package contains complete written proofs, not a complete Lean proof.
+No Lean compiler or kernel verification is claimed. A separate
+\src{docs/FORMALIZATION.txt} records the natural formalization boundaries:
+finite set-function averaging, the fractional-partition inequality,
+finite-dimensional entropy, channels, and the rare-state limit.
+
+From the package directory, run
+\begin{verbatim}
+python3 code/verify.py
+python3 code/make_figures.py
+python3 code/build_pdf.py
+\end{verbatim}
+The required Python packages are listed in \src{requirements.txt}; the
+recorded environment is also included in the verification output.
+The figure data are derived directly from the exact formulas and saved as CSV.
+The final PDF was rendered and visually inspected after compilation.
+
+\subsection{Assumptions that change the question}
+
+The theorem keeps finite local dimensions fixed, requires independent
+preparations, and preserves ordinary one-site states exactly. It makes no
+claim about preserving correlations with an external reference, allowing
+approximate marginal errors, optimizing at one specified input state,
+or restricting marginal eigenvalues away from zero. In particular, the
+extremizers deliberately use rare events. These distinctions describe the
+optimization being solved; they are not additional unproved hypotheses.

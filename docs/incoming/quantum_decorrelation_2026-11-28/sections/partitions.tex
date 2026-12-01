@@ -1,0 +1,120 @@
+\section{The exact coefficient for every partition law}\label{sec:partitions}
+
+Let $\nu$ be a probability law on the finite set of partitions of $V$ into
+nonempty blocks, and define
+\begin{equation}
+ \RR_\nu(\rho)=\EE_{\mathcal P\sim\nu}
+                  \bigotimes_{B\in\mathcal P}\rho_B.
+ \label{eq:R-nu}
+\end{equation}
+For nonempty $F\subseteq V$, let
+\[
+ N_{\mathcal P}(F)=\#\{B\in\mathcal P:B\cap F\ne\varnothing\}.
+\]
+This is the number of blocks of the partition restricted to $F$.
+
+\begin{theorem}[Sharp quantum partition contraction]\label{thm:partition}
+Put
+\begin{equation}
+ \eta(\nu)=\max_{\substack{F\subseteq V\\ |F|\ge2}}
+       \frac{|F|-\EE N_{\mathcal P}(F)}{|F|-1}.
+ \label{eq:eta-nu}
+\end{equation}
+For every density matrix $\rho$,
+\begin{equation}
+ \TC(\RR_\nu(\rho))\le\eta(\nu)\TC(\rho).
+ \label{eq:partition-bound}
+\end{equation}
+For fixed local dimensions at least two, the constant is optimal:
+\[
+ \sup_{\rho:\TC(\rho)>0}
+ \frac{\TC(\RR_\nu(\rho))}{\TC(\rho)}=\eta(\nu).
+\]
+The same supremum is obtained using only classical binary distributions
+embedded as diagonal density matrices.
+\end{theorem}
+
+\begin{proof}[Upper bound]
+The needed fractional-partition inequality is
+\begin{equation}
+ \EE\sum_{B\in\mathcal P}s(B)-s(V)
+ \ge \kappa(\nu)\left(\sum_i s(\{i\})-s(V)\right),
+ \quad
+ \kappa(\nu)=\min_{|F|\ge2}
+       \frac{\EE N_{\mathcal P}(F)-1}{|F|-1},
+ \label{eq:gap-form}
+\end{equation}
+for every normalized submodular $s$.
+This is the fractional-partition case of the repository's sharp constant,
+written without a reciprocal so it also covers $\kappa=0$.
+Appendix~\ref{app:submodular} proves it independently from the unit-contraction
+argument. In particular, monotonicity of $s$ is not required, which matters
+for quantum entropy.
+
+Apply~\eqref{eq:gap-form} to $s(A)=S(\rho_A)$.
+Every state in the mixture~\eqref{eq:R-nu} has marginals $\rho_i$.
+Using entropy concavity and tensor-product additivity,
+\begin{align*}
+ \TC(\RR_\nu(\rho))
+ &\le \sum_i S(\rho_i)-\EE\sum_{B\in\mathcal P}S(\rho_B)\\
+ &=\TC(\rho)-
+       \left(\EE\sum_{B\in\mathcal P}S(\rho_B)-S(\rho)\right)\\
+ &\le (1-\kappa(\nu))\TC(\rho)=\eta(\nu)\TC(\rho).
+\end{align*}
+\end{proof}
+
+\begin{proof}[Sharpness in fixed qubit dimension]
+Fix $F\subseteq V$, $f=|F|\ge2$. Put a common Bernoulli$(\varepsilon)$ bit on
+the sites in $F$ and fix every other site to zero. The input has total
+correlation $(f-1)h(\varepsilon)$. Given $\mathcal P$, each nonempty block
+of its restriction to $F$ receives an independent copy of that bit. Thus
+the probability that the output on $F$ is nonzero is
+\begin{equation}
+ q_\varepsilon=1-\EE(1-\varepsilon)^{N_{\mathcal P}(F)}
+    =\varepsilon\EE N_{\mathcal P}(F)+O_f(\varepsilon^2).
+ \label{eq:q-rare}
+\end{equation}
+The output is classical. Separating its all-zero outcome from the other
+$2^f-1$ outcomes gives
+\[
+ h(q_\varepsilon)\le S(\RR_\nu(\rho_\varepsilon))
+ \le h(q_\varepsilon)+q_\varepsilon\log(2^f-1).
+\]
+Consequently its joint entropy equals
+\[
+ \bigl(\EE N_{\mathcal P}(F)\bigr)
+       \varepsilon\log(1/\varepsilon)+O_f(\varepsilon),
+\]
+where the law $\nu$ and $f$ are fixed. The $f$ nonconstant marginal entropies
+are still $h(\varepsilon)$. Dividing by $(f-1)h(\varepsilon)$ shows that the
+ratio tends to $(f-\EE N_{\mathcal P}(F))/(f-1)$.
+Take a maximizing $F$ in~\eqref{eq:eta-nu}.
+\end{proof}
+
+\begin{corollary}[Exchangeable partition laws]\label{cor:exchangeable}
+If the distribution of $\mathcal P$ is invariant under all site permutations,
+and $K=|\mathcal P|$, then
+\begin{equation}
+ \eta(\nu)=\frac{n-\EE K}{n-1}.
+ \label{eq:exchangeable}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Let $C_s$ be the number of blocks of size $s$. Invariance makes
+$\PP(B\in\mathcal P)$ the same for every subset $B$ of a given size $s$.
+Thus the expected sum of the block total correlations is
+$\sum_s(\EE C_s)a_s$, where $a_s$ is the subset average from
+Lemma~\ref{lem:chord}. That lemma bounds this sum by
+\[
+ \EE\sum_{B\in\mathcal P}\frac{|B|-1}{n-1}\TC(\rho)
+ =\frac{n-\EE K}{n-1}\TC(\rho).
+\]
+The rare bit on all $n$ sites gives the matching limit, as in the preceding
+proof.
+\end{proof}
+
+The invariance hypothesis cannot be dropped from this simplification.
+For $n=3$, the deterministic partition $\{\{1,2\},\{3\}\}$ has two blocks
+but preserves any dependence supported on $F=\{1,2\}$, so its coefficient
+is one. Uniformly relabeling this partition makes the coefficient $1/2$.
+The complete support formula~\eqref{eq:eta-nu} distinguishes these two cases.

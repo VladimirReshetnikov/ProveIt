@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\T}{\mathbb T}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf 1}
+\title{Undecidable, convergent Lagrangian time averages\\in one smooth forced Navier--Stokes flow}
+\author{Research note and constructive proof}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We adapt the reversible planar processor and spatial-clock construction in OpenAI's \emph{Universal Computation with Eventually Stationary Navier--Stokes Forcing} (September 27, 2026). For every positive computable viscosity, there is a single computably smooth divergence-free mean-zero body force on the flat unit three-torus, stationary after time one, with a unique global classical solution from rest, and a single nonnegative computably smooth scalar observable. On a uniformly computable sequence of rational particle labels on one rational coordinate line, the continuous-time Lagrangian averages all exist and equal exactly zero or one according to the halting set. The input is not encoded in the force. For any finite collection of derivative bounds the force and velocity can be made arbitrarily small. Furthermore, a fixed computable atomic initial probability measure has a convergent ensemble time average of Turing degree $\mathbf 0'$. Its finite-time values are computable, and an associated sequence of computable stroboscopic ensemble measurements increases to the same noncomputable number. The proof replaces terminal configurations by a persistent flag with an indefinitely growing reversible history, then reads the flag only during a smooth phase collar. This is a proposed research extension, not an assertion of historical priority or a machine-checked formalization.
+\end{abstract}
+
+\section{Statements and scope}
+Let $\T^3=(\R/\mathbb Z)^3$ with flat metric, normalized volume, and coordinates $(X,Y,Z)$. The incompressible Navier--Stokes equations with viscosity $\nu>0$ are
+\begin{equation}\label{NS}
+ u_t+(u\cdot\nabla)u=-\nabla p+\nu\Delta u+f,\qquad
+ \diver u=0,\qquad u(0,\cdot)=0.
+\end{equation}
+A classical solution here is smooth on every finite time cylinder; pressure is normalized to zero spatial mean. Write $\Phi_t(a)$ for the particle trajectory with label $a$. Computable smoothness means uniform algorithms for evaluating all mixed derivatives at rational points to any prescribed error, together with effective derivative bounds on compact cylinders. In our construction the bounds are uniform even in time.
+
+Fix an effective numbering $M_e$ of programs with a prescribed blank input and its halting set $K=\{e:M_e\text{ halts}\}$. We take a standard universal interpreter whose acceptance on the finite encoding of $e$ is equivalent to $e\in K$. All choices in the construction below are independent of membership in $K$.
+
+\begin{theorem}[Fixed-flow binary averages]\label{main}
+Fix a positive computable $\nu$, an integer $k\ge0$, and a rational $\eta>0$. One can construct a single computably smooth force $f$, velocity $u$, pressure $p$, observable $h\ge0$ and computable sequence $a_e\in\Q^3/\mathbb Z^3$ with the following properties.
+\begin{enumerate}
+\item The force and velocity are divergence free and mean zero, and are stationary for $t\ge1$. Equation \eqref{NS} has $(u,p)$ as its unique global classical solution from rest. All mixed derivatives are bounded effectively. The maximum over mixed derivatives of order at most $k$ of $\|u\|_\infty+\|f\|_\infty$ (with the derivatives applied to each field) is less than $\eta$.
+\item All $a_e$ lie on a fixed rational coordinate line $X=X_*, Z=0$. For every $e$, the limit
+\begin{equation}\label{avg}
+ A(e)=\lim_{T\to\infty}\frac1T\int_0^T h(\Phi_t(a_e))\,dt
+ =\ind_K(e)
+\end{equation}
+exists. The observable and field are independent of $e$.
+\item There is a fixed rational strip $H=\{1/32<Y<1/8\}$ such that $\Phi_t(a_e)$ enters $H$ if and only if $e\in K$. For negative instances it never has $Y<3/16$ in the chosen coordinate chart; for positive instances there is a visit with distance at least $1/32$ from the strip boundary.
+\end{enumerate}
+In particular no algorithm, even on the promise that the limit is $0$ or $1$, approximates it with error at most $1/3$ on every encoded input.
+\end{theorem}
+
+\begin{theorem}[A noncomputable ensemble limit]\label{ensemble}
+For the same fixed fields and observable there is a computable probability measure $\mu$ on the rational coordinate line (supported on its closure if necessary) such that
+\begin{equation}\label{Omega}
+ \lim_{T\to\infty}\int \frac1T\int_0^T h(\Phi_t(a))\,dt\,d\mu(a)
+ = \Omega_K:=\sum_{e=0}^\infty 3\,4^{-e-1}\ind_K(e).
+\end{equation}
+The real $\Omega_K$ is left-c.e. and has Turing degree $\mathbf 0'$. Every finite-time ensemble integral at a positive rational $T$ is computable uniformly in $T$ and desired accuracy. There are rational times $t_n\to\infty$ and a fixed positive rational $c$ such that $c^{-1}\int h(\Phi_{t_n}(a))\,d\mu(a)$ is a computable, nondecreasing sequence converging to $\Omega_K$.
+\end{theorem}
+
+The construction uses the source's reversible compiler, rectangle-routing lemma, and divergence-free suspension \cite{openai}. We give their relevant mechanisms explicitly, modifying the terminal state convention and state placement. The result is not merely fixed-point reachability, nor a noncomputable equilibrium of a statistical-mechanical model. It concerns actual long-time averages of material trajectories of a fixed smooth classical flow. No assertion is made about unforced Navier--Stokes regularity, generic initial labels, or a noncomputable Eulerian field.
+
+\section{A reversible computation with a persistent bit}
+\subsection{A total running interpreter}
+Start with a fixed one-head two-way infinite-tape universal interpreter $U$. Its input is a finite, injective encoding $w_e$ of $e$ over a fixed finite alphabet $\Gamma$. Modify it so that a fresh state $P$ is entered exactly on simulated halting; for each $a\in\Gamma$ the instruction in $P$ is $(P,a,0)$, i.e. preserve the symbol and stay. Any missing transition elsewhere is filled in consistently with the intended interpreter (on initialized runs it must not spuriously accept). Use a fresh start state which passes to the interpreter without moving. Thus the modified ordinary machine runs forever on all valid inputs, and $P$ is persistent. Its transition table $\tau=(q,a)\mapsto(q^+_\tau,a^+_\tau,d_\tau)$ is fixed and finite, with $d_\tau\in\{-1,0,1\}$.
+
+Ordinary instructions are not invertible. Following the source's compiler, let $\mathcal T$ be the ordinary instruction tags, $\mathcal L=\{\bot,E\}\sqcup\mathcal T$, and $\Sigma=\Gamma\times\{0,1\}\times\mathcal L$. The three tracks are data, marker, and history. The compiled states are $R_q,C_q,L_q$ and $A_\tau,F_\tau$. The ready state $R_{q_{\rm start}}$ starts at head zero, with the input on the data tape, marker bits zero, history frontier $E$ at cell 2, and all other history blank. The partial table is
+\begin{equation}\label{recorder}
+\begin{array}{lll}
+(R_q,(a,0,\ell)) &\to (A_\tau,(a_\tau^+,0,\ell),d_\tau)&\tau=(q,a),\ \ell\ne E,\\
+(A_\tau,(a,0,\ell))&\to(F_\tau,(a,1,\ell),1)&\ell\ne E,\\
+(F_\tau,(a,0,\ell))&\to(F_\tau,(a,0,\ell),1)&\ell\ne E,\\
+(F_\tau,(a,0,E))&\to(C_{q^+_\tau},(a,0,\tau),1),&\\
+(C_q,(a,0,\bot))&\to(L_q,(a,0,E),-1),&\\
+(L_q,(a,0,\ell))&\to(L_q,(a,0,\ell),-1)&\ell\ne E,\\
+(L_q,(a,1,\ell))&\to(R_q,(a,0,\ell),0)&\ell\ne E.
+\end{array}
+\end{equation}
+Here every row is expanded over all listed symbols and states. The dummy terminal state of the source can be omitted because our ordinary table is total.
+
+\begin{lemma}\label{compiler}
+Every initialized run of \eqref{recorder} is infinite and implements the ordinary interpreter. Each destination state fixes its incoming displacement, and the destination state together with the full written symbol identifies the unique incoming expanded rule.
+\end{lemma}
+\begin{proof}
+After $n$ ordinary steps, at ready state $R_q$, the head $j$ satisfies $|j|\le n$, the history tags occupy cells $2,\ldots,n+1$, the frontier is at $n+2$, and all marker bits are zero. The first row writes the new symbol and moves the head to $j'\le n+1$. The second marks that cell and scans right. The next two rows find and replace the frontier, the fifth writes $E$ one cell farther right, and the last two return to the unique marker and erase it. All scans are finite. This proves the invariant and that the next ready checkpoint exists for every $n$, including after entry into $P$.
+
+For injectivity inspect the destination types. Into $A_\tau$ the tag determines the old state, read data and displacement, while the written history letter is retained. Into $F_\tau$ the bit distinguishes marking from scanning and both moves are right. Into $C_q$ the written tag identifies the incoming $\tau$ and the move is right. Into $L_q$ the written $E$ distinguishes the frontier extension from the left scan; both moves are left. Into $R_q$ the move is stationary and the erased marker was $1$. In every case the remaining old symbol data are retained. Thus no two expanded rules have the same destination and written symbol, and the incoming displacement is fixed by the destination. Recovering the old head and restoring its read symbol recovers the whole previous configuration. This property holds on the entire table, not only on initialized runs.
+\end{proof}
+
+Assign a flag $b(i)\in\{0,1\}$ to each compiled state $i$: for $R_q,C_q,L_q$ let $b(i)=\ind_{q=P}$; for $A_\tau,F_\tau$ let $b(i)=\ind_{q^+_\tau=P}$. All initialized runs start with flag zero. All transitions of \eqref{recorder} preserve the flag except possibly an ordinary step into $P$, which changes it from zero to one. Because the ordinary rules out of $P$ return to $P$, no transition changes one to zero. Hence if $i_n(e)$ is the compiled state after $n$ local steps,
+\begin{equation}\label{flag}
+ b_n(e):=b(i_n(e))\quad\text{is nondecreasing in }n,\qquad
+ \lim_n b_n(e)=\ind_K(e).
+\end{equation}
+There is no reset or many-to-one absorbing state: recording persists forever. This is the critical change needed for volume-preserving computation.
+
+\section{A single planar area-preserving processor}
+\subsection{Radix codes and fixed state squares}
+Use the source's gapped radix convention. Set $B=2|\Sigma|+2$, assign distinct odd digits $c(a)\in\{1,3,\ldots,2|\Sigma|-1\}$, and let
+\[
+ C(a_1a_2\cdots)=\sum_{r\ge1}c(a_r)B^{-r},\quad
+ I_a=(c(a)+[0,1])/B,\quad I_{a,b}=(c(a)+I_b)/B.
+\]
+Codes are in $(0,1)$ and lie strictly inside their initial digit intervals; distinct intervals at each fixed depth are separated by positive gaps. At head $j$, use $(x,y)=(C(a_{j-1}a_{j-2}\cdots),C(a_ja_{j+1}\cdots))$.
+
+Let $m$ be the number of compiled states, and $N\ge1$ the number of geometric branches (one for each expanded rule of displacement $0$ or $1$, and $|\Sigma|$ for each rule of displacement $-1$). Put $\lambda=1/[1000(m+N+1)]$. Enumerate the states by indices $1\le i\le m$ and choose
+\begin{equation}\label{squares}
+ \Psi_i(x,y)=(1/4+\lambda x,\ d_i+\lambda y),\qquad
+ d_i=\begin{cases}1/16+i/[64(m+1)],&b(i)=1,\\
+ 1/4+i/[12(m+1)],&b(i)=0.
+ \end{cases}
+\end{equation}
+The closed state squares are disjoint: their vertical separations within either band exceed $\lambda$. Marked squares lie in $[1/16,3/32]$ in the second coordinate, and unmarked squares in $[1/4,1/2]$. All squares have the same first-coordinate interval. The marked band lies inside $H$ with distance at least $1/32$ from its boundary.
+
+For an expanded local rule $(i,a)\to(j,b,d)$, the branch data before applying $\Psi_i,\Psi_j$ are
+\begin{equation}\label{branches}
+\begin{array}{c|c|c|c}
+ d&\text{domain}&(x',y')&\text{image}\\ \hline
+ 1 &[0,1]\times I_a&((c(b)+x)/B,By-c(a))&I_b\times[0,1]\\
+ 0 &[0,1]\times I_a&(x,y+(c(b)-c(a))/B)&[0,1]\times I_b\\
+ -1 & I_e\times I_a&(Bx-c(e),c(e)/B+(c(b)+By-c(a))/B^2)&[0,1]\times I_{e,b}
+\end{array}
+\end{equation}
+In the last row $e$ denotes a letter immediately left of the head, not a program index. These formulas are obtained by removing and prefixing digits. Their determinant is one. Source rectangles are disjoint by determinism and digit gaps. Image rectangles are disjoint by Lemma \ref{compiler}: destination fixes $d$, and different incoming expanded rules have distinct written symbols. In the left-move case the extra left letter distinguishes $I_{e,b}$. Source and image families may overlap each other.
+
+Write actual source and image rectangles as $D_r,H_r$, centers $\mathbf d_r,\mathbf h_r$, and affine map
+\[
+ F_r(w)=\mathbf h_r+\operatorname{diag}(B^{-d},B^d)(w-\mathbf d_r).
+\]
+Each side of either rectangle has length at most $\lambda$. The initialized tape is constant blank on its left half and eventually constant blank on the right, so the two radix codes are rational. More explicitly, for a finite sequence $a_1,\ldots,a_L$ followed by the full blank $a_\emptyset$,
+\[
+ C=\sum_{r=1}^L c(a_r)B^{-r}+\frac{c(a_\emptyset)}{(B-1)B^L}.
+\]
+The first coordinate $X_*=1/4+\lambda c(a_\emptyset)/(B-1)$ is independent of the program. Thus the point $p_e=\Psi_{R_{q_{\rm start}}}(x_e,y_e)$ and label $a_e=(p_e,0)$ are computable rationals on a fixed line. Notice that \eqref{squares} has no dependence on $w_e$, unlike the input-aligned state placement used to fix the source paper's initial particle.
+
+\subsection{Routing whole rectangles and the phase collar}
+We recall the routing construction in \cite{openai}, checking that the modified squares satisfy its geometric hypotheses. Put parking centers
+\[
+ \pi_r=(1/2+r/[4(N+1)],3/4),\qquad 1\le r\le N.
+\]
+Their columns are separated by more than $\lambda$. Divide a unit phase period into $5N$ equal slots. In decreasing order of the source horizontal centers, translate each source to its parking column and then up to its parking center. After all are parked, scale each about its parking center by the reciprocal diagonal matrix in $F_r$. Finally, in increasing order of target horizontal centers, translate down to target height and then left to the target center. Use a fixed branch ordering for ties.
+
+Every swept active rectangle is disjoint from all rectangles being held fixed. Indeed, if two source vertical projections meet, their horizontal intervals are disjoint and the decreasing order extracts the rightmost first. Parked rectangles are above the source band. Vertical motion takes place in separate parking columns. During scaling the side lengths lie between those of the source and target, at most $\lambda$. In insertion the increasing target order puts already inserted rectangles to the left of the active swept rectangle whenever their vertical projections meet. These observations cover ties, since equal centers with intersecting vertical intervals would contradict disjointness. All boxes and clearances are rational and strictly inside the open unit square.
+
+Let $E(v)=e^{-1/v}$ for $v>0$ and $0$ otherwise, and $\beta(v)=E(v)/(E(v)+E(1-v))$. For a slot $[s_0,s_1]$ use $\theta(s)=\beta(3(s-s_0)/(s_1-s_0)-1)$ and a spatial cutoff $\chi$ equal to one on a neighborhood of the swept box, zero near all other rectangles and outside the chart. Such cutoffs are products of translates and rational rescalings of $\beta$. For translation by $(u_1,u_2)$ use $G=u_1Y-u_2X$; for scaling by $\operatorname{diag}(\mu,\mu^{-1})$ about $\pi$ use $G=(\log\mu)(X-\pi_1)(Y-\pi_2)$. The slot velocity is
+\[
+ V(s,X,Y)=\theta'(s)\big(\partial_Y(\chi G),-\partial_X(\chi G)\big).
+\]
+On the active box it generates exactly the translation by $\theta(s)u$ or the scaling by $\operatorname{diag}(\mu^{\theta(s)},\mu^{-\theta(s)})$ about $\pi$. The other tracked rectangles remain fixed. Uniqueness of the smooth ODE verifies these paths. The vector field is planar divergence free and has zero spatial mean. It vanishes near slot endpoints, so periodic repetition defines one smooth $V$ on $\T\times\T^2$ with the prescribed time-one map on all $D_r$.
+
+All tracked paths lie in $J_*=[1/8,7/8]\times[1/32,7/8]$: during translations their coordinate intervals interpolate endpoints, and during scaling the rectangle stays within $\lambda/2$ of its parking center. On a branch whose endpoints are unmarked, the second coordinate remains at least $1/4$ (and in particular $3/16$). These bounds hold continuously, not only at integer phases. The field vanishes for $s\bmod1\in[0,\delta]$ for the rational $\delta=1/(30N)$, which is strictly shorter than the initial slot's zero collar $1/(15N)$. This shared collar will allow a phase-sensitive observable to read the flag without interference from parking excursions.
+
+The field is computably smooth with effective global bounds. All parameters except the computable constants $\log\mu$ are rational. For every derivative, the expression for $E^{(r)}(v)$ on $v>0$ is a polynomial in $1/v$ times $E(v)$, with effective uniform bounds and effective flatness at $0$ (use $z^j e^{-z}\le (j+\ell)!z^{-\ell}$). The denominator of $\beta$ is bounded below by $e^{-2}$ since one of $v,1-v$ is at least $1/2$. Consequently evaluation at seams requires no real equality tests; finite sums of locally supported translates implement periodic evaluation. The finite routing choices, derivative estimates and cutoffs never use a halting oracle.
+
+\section{Autonomous flow and an exact flag observable}
+Choose a smooth planar cutoff $\chi_*$ equal to one near $J_*$ and supported in the open chart. The spatial-clock suspension is
+\begin{equation}\label{W}
+ g(X,Y)=\partial_X(X\chi_*(X,Y)),\qquad
+ W(X,Y,Z)=(V_1(Z,X,Y),V_2(Z,X,Y),g(X,Y)).
+\end{equation}
+Periodic extensions are smooth; each component has zero mean by its derivative representation. The divergence vanishes since $V$ is planar divergence free and $g$ has no $Z$ dependence. On $J_*$, $g=1$. Let $\Gamma_s(a)$ be the autonomous flow of $W$, globally defined on the compact torus by bounded smoothness. From $a_e$, during each full logical phase the planar coordinate follows the corresponding rectangle motion and $Z=s\bmod1$. This follows by differentiating the suspended path and invoking uniqueness; induction gives the conclusion for all phases because the initialized compiled run is infinite. In particular its planar coordinates at integer times encode the successive states $i_n(e)$, and all segments stay in $J_*$. The use of the full phase collar avoids evaluating a discontinuous state decoder.
+
+Choose a smooth periodic cutoff $\zeta(Y)\in[0,1]$ equal to one on $[1/16,3/32]$ and supported in $(1/32,1/8)$; an explicit product of rational rescalings of $\beta$ suffices. Define, for $0\le Z\le1$, the pulse
+\begin{equation}\label{pulse}
+ q(Z)=\frac{2}{\delta}\left[\beta\left(\frac{Z-\delta/4}{\delta/8}\right)
+ -\beta\left(\frac{Z-3\delta/4}{\delta/8}\right)\right].
+\end{equation}
+Extend it periodically. Since $\beta$ is nondecreasing, $q\ge0$; it is supported in $[\delta/4,7\delta/8]$, equals $c=2/\delta$ at $Z=\delta/2$, and has integral one. For the latter claim, the difference of two translated smooth steps has integral equal to the difference of the translations: integrate $\beta'$ over its unit transition interval, then use Fubini, or directly translate an integration interval containing both transitions. The displacement here is $\delta/2$.
+
+Set $h(X,Y,Z)=\zeta(Y)q(Z)$. For every integer $n\ge0$ and $0\le r<1$ we have the exact identity
+\begin{equation}\label{readout}
+ h(\Gamma_{n+r}(a_e))=b_n(e)q(r).
+\end{equation}
+Indeed $q(r)=0$ outside the common zero collar of $V$; within its support the planar position is constant and lies in the state square corresponding to $i_n(e)$. The value of $\zeta$ on that square is exactly its flag. This proves the identity even for a transition that goes to the marked band later in the phase. For nonhalting inputs the observable vanishes identically; for halting inputs it is the same one-periodic pulse after a finite logical time. It also follows from the geometric bounds that the fixed strip is avoided forever in the nonhalting case and entered at a marked checkpoint in the halting case.
+
+\section{Navier--Stokes realization and arbitrarily small forcing}
+Choose a rational $0<\epsilon\le1$ to be specified. Let
+\[
+ a(t)=\epsilon\beta(2t-1),\qquad S(t)=\int_0^t a(r)\,dr,\qquad u(t)=a(t)W.
+\]
+Here $a(t)$ denotes a scalar clock speed, not a particle label. It vanishes near $t=0$ and equals $\epsilon$ for $t\ge1$. Since $\beta(v)+\beta(1-v)=1$, $S(1)=\epsilon/4$ and $S(t)=\epsilon(t-3/4)$ for $t\ge1$. Thus $S$ is onto $[0,\infty)$. The material flow of $u$ is $\Phi_t(a_e)=\Gamma_{S(t)}(a_e)$ by the chain rule and uniqueness.
+
+First define the residual $R=a'W+a^2 N_W-\nu a\Delta W$, where $N_W=(W\cdot\nabla)W$. A solenoidal body force is obtained by projecting only the nonlinear term. Let $Q$ solve $\Delta Q=\diver N_W$ with zero spatial mean. On the torus its Fourier coefficients are
+\[
+ \widehat Q(0)=0,\qquad \widehat Q(\ell)=-\frac{2\pi i\,\ell\cdot\widehat N_W(\ell)}{4\pi^2|\ell|^2}\quad(\ell\in\mathbb Z^3\setminus\{0\}).
+\]
+Set
+\begin{equation}\label{force}
+ f=a'W+a^2(N_W-\nabla Q)-\nu a\Delta W,\qquad p=-a^2 Q.
+\end{equation}
+Then $f$ is divergence free and mean zero: $W,\Delta W$ have zero mean, and $N_W=\diver(W\otimes W)$ has zero integral. The pressure has the correct sign, because $-\nabla p+f=R$. Substitution verifies \eqref{NS}. Both $u$ and $f$ are stationary for $t\ge1$. They and $p$ are smooth and computable with effective derivative bounds: repeated integration by parts gives $|\widehat N_W(\ell)|\le C_j(1+|\ell|)^{-j}$ for every $j$ with effective constants. Choose $j$ larger than any requested derivative order plus 4 to bound Fourier tails by a computable convergent series. Finite Fourier coefficients are computed by effective quadrature using derivative bounds. This also proves the required bounds for the pressure and projected force.
+
+For each fixed $k$, derivatives of \eqref{force} and of $u$ of total order at most $k$ have norm bounded by $C_k(\epsilon+\epsilon^2)$, with a computable rational upper bound $C_k$ depending on $W,\nu,k$ and $\beta$. All temporal derivatives of $a$ are $O(\epsilon)$, those of $a^2$ are $O(\epsilon^2)$. Choose $\epsilon$ rational small enough that this bound is less than $\eta$. In particular the maximum speed divided by $\nu$ can be made as small as prescribed. A smaller $\epsilon$ only delays the computation, never truncates it.
+
+For uniqueness take another classical solution $v,\tilde p$ with the same data and set $w=v-u$. Subtraction, periodic integration by parts and the divergence-free identities give
+\[
+ \tfrac12\tfrac{d}{dt}\|w\|_2^2+\nu\|\nabla w\|_2^2
+ \le \|\nabla u\|_{\infty,\mathrm{op}}\|w\|_2^2.
+\]
+The transport term $(v\cdot\nabla)w$ and the pressure term vanish after integration; Gronwall with zero initial difference yields $w=0$ on each finite interval. Pressure normalization yields uniqueness of $p$ as well. No general PDE existence theorem for arbitrary forcing is needed.
+
+\begin{proof}[Proof of Theorem \ref{main}]
+Only the sequence of rational labels depends on the encoded input. Equations \eqref{flag}, \eqref{readout} and the clock identity give, for nonhalting inputs, $h(\Phi_t(a_e))=0$ at every time. For halting inputs it eventually equals $q(\epsilon(t-3/4)\bmod1)$, a periodic function of physical period $1/\epsilon$ and mean one. Its finite initial segment contributes $o(1)$ to the average, and the bounded last partial period contributes $O(1/T)$. This proves \eqref{avg}. The strip statement follows from the all-time corridor estimates and the onto clock. The solenoidal-force and smallness claims were proved above. An algorithm returning the limit to within $1/3$ would decide $e\in K$ by thresholding at $1/2$, impossible.
+\end{proof}
+
+\section{Effective finite-time measurements and the ensemble}
+Every finite-time measurement is computable. For instance $u$ has an effective global spatial Lipschitz bound $L$ and effective bounds on its time derivative. A rational-step Euler integrator with a certified local truncation error $O(\Delta t^2)$ has global error bounded on $[0,T]$ by $C_T\Delta t$ via the discrete Gronwall estimate, with $C_T$ computable from the derivative bounds and rational $T$. Evaluating the field to a sufficiently small rational error adds another controlled error. Work on a periodic lift to $\R^3$ and reduce modulo one only for interpretation. The smooth observable is effectively Lipschitz, so quadrature of the resulting integrand is computable. Alternatively, on the initialized labels \eqref{readout} reduces the measurement to finitely many ordinary recorder transitions and integrals of fixed smooth pulses.
+
+\begin{proof}[Proof of Theorem \ref{ensemble}]
+Set $w_e=3\,4^{-e-1}$ and $\mu=\sum_{e\ge0}w_e\delta_{a_e}$. These weights sum to one and the mass after index $E$ is $4^{-E-1}$. This gives an effective weak approximation by rational finitely supported probability measures, e.g. by transferring the omitted mass to $a_0$. In particular bounded computable Lipschitz test functions can be integrated effectively. This is a computable probability measure in the usual effective weak topology of a compact computable metric space. It is atomic, not the invariant volume measure.
+
+Write $A_T(e)=T^{-1}\int_0^T h(\Phi_t(a_e))\,dt$. Since $0\le h\le c$, $A_T(e)\le c$. Dominated convergence for the countable probability measure (equivalently split the sum at $E$ and bound the tail by $c4^{-E-1}$) proves \eqref{Omega}. The same tail estimate and finite-time computability give an algorithm to compute each ensemble integral at a specified rational $T>0$.
+
+For $n\ge1$, choose rational $t_n=3/4+(n+\delta/2)/\epsilon$, so $S(t_n)=n+\delta/2$. By \eqref{readout}, $c^{-1}h(\Phi_{t_n}(a_e))=b_n(e)$. Hence the normalized ensemble value is $B_n=\sum_e w_e b_n(e)$. It is computable by truncation, nondecreasing by \eqref{flag}, and tends to $\Omega_K$. The rational sums $\sum_{e\le n}w_e b_n(e)$ also form a monotone computable approximation. This proves that $\Omega_K$ is left-c.e.
+
+Finally $\Omega_K\le_T K$ by the tail bound. Conversely, given an oracle for arbitrary-precision approximations to $\Omega_K$, recover membership bits inductively. Subtract the exact weights of already recovered positive bits with index smaller than $e$. The remaining value is in $[0,4^{-e-1}]$ if $e\notin K$, and in $[3\,4^{-e-1},4\,4^{-e-1}]$ if $e\in K$. Compare an approximation of error less than $\tfrac12 4^{-e-1}$ with $2\,4^{-e-1}$. The separated intervals make the comparison decisive, even at base-four expansion endpoints. Thus $K\le_T\Omega_K$, establishing the exact degree.
+\end{proof}
+
+\begin{corollary}[No effective convergence modulus]\label{modulus}
+There is no computable function $M(e)$ giving a time beyond which all the averages $A_T(e)$ are within $1/3$ of their limits, uniformly on encoded labels. Nor is there a computable modulus of convergence for the sequence $B_n$ or the ensemble integral in \eqref{Omega}.
+\end{corollary}
+\begin{proof}
+If the first modulus existed, compute $A_{\max(1,\lceil M(e)\rceil)}(e)$ to error less than $1/12$ and threshold at $1/2$. If necessary use a strictly larger rational time. This decides $K$. A computable ensemble modulus would similarly give an algorithm for approximating the noncomputable real $\Omega_K$ to arbitrary accuracy using the finite-time evaluator.
+\end{proof}
+
+\section{An arithmetic interface using single-fold representations}
+If one also accepts OpenAI result family 242, every r.e. subset of $\N^d$ has a single-fold Diophantine representation \cite{singlefold}. Applying it to $K$ gives a fixed integer polynomial $P(e,z_1,\ldots,z_s)$ with exactly one nonnegative-integer zero in $z$ when $e\in K$ and none otherwise. The same fixed Navier--Stokes construction then satisfies the literal identity
+\[
+ \lim_{T\to\infty}\frac1T\int_0^T h(\Phi_t(a_e))\,dt
+ =\#\{z\in\N^s:P(e,z)=0\}.
+\]
+The count is always finite and at most one. This arithmetic corollary is a reformulation using an additional assumed result; the main fluid theorems do not require single-fold Diophantine representation. No explicit polynomial coefficients or formalized extension are asserted here.
+
+\section{Significance, comparison and limitations}
+The source paper proves reachability for a fixed particle under a force obtained from a machine and input; its spatial processor implements a whole finite instruction table. Our construction freezes the universal interpreter and state placement, replaces halting by a persistent flag while continuing reversible recording, and introduces an exact phase-gated time-average observable. Reachability alone would not imply convergent averages: a single visit to an open set can have zero asymptotic time density. The identity \eqref{readout} is the additional mechanism. The computable ensemble with the explicit separated radix weights then yields an uncomputable real of a specified Turing degree, not merely an unspecified undecidable predicate.
+
+Related work includes generalized shifts (Moore \cite{moore}), Turing-complete Euler flows \cite{euler}, and stationary Navier--Stokes universality on suitably adapted metrics \cite{dyhr}. The latter concerns particle reachability and does not, by itself, give the exact average in \eqref{avg}. In computable ergodic theory noncomputable convergence and noncomputable invariant measures are known phenomena \cite{computable}; quantum long-time observable undecidability is also known \cite{quantum}. These are important precedents. A targeted search on December 1, 2026 for undecidable Lagrangian/Birkhoff averages in fluid computers did not establish priority for the exact fixed-flat-torus, rational-line, zero-versus-one statement here. This note claims a constructive extension of the supplied source, not the first discovery of undecidable dynamics or time averages. The Anthropic and AxiomMath repository catalogues were consulted but no theorem from them is needed.
+
+\paragraph{Limitations.} The observable is smooth, not claimed analytic; the initial law is computable and atomic, not absolutely continuous. The exact rational labels carry unbounded symbolic information in their later trajectories. The construction is not a robust simulation for an open neighborhood of each label over infinite time; finite-time Lipschitz control is not infinite-time stability. Small forcing is in any prescribed finite $C^k$ norm, not a single nonzero flow simultaneously smaller than all positive tolerances. The force is specifically designed from the velocity, not an arbitrary physical forcing. Incompressibility does not conflict with a persistent flag on coded trajectories, since the reversible recorder never maps a whole invariant volume region into itself irreversibly; no positive-volume basin claim is made. The reference source is assumed correct as requested, and the present extension is a human-readable mathematical proof, not Lean-verified. The included finite tests check symbolic identities and decoding only.
+
+\paragraph{Further research questions.} Can the exact average dichotomy be achieved with a real-analytic force and observable on the same flat torus? Can one obtain an absolutely continuous computable initial law with a noncomputable ensemble limit, subject to the restrictions of volume preservation and effective ergodic theory? Can one use a fixed solenoidal force constant from time zero while retaining zero initial velocity and the same reduction? Is there a corresponding theorem for an unforced flow on a fixed standard metric, or an explicit finite Fourier force? Can the reversible table, rectangle routing, phase gate and real-number decoding be formalized in Lean, using the source project's existing artifacts? These are not claims of this note.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{Universal Computation with Eventually Stationary Navier--Stokes Forcing}, 27 September 2026, family 376. Source: \href{https://github.com/openai/math/tree/main/preprints/Universal-Computation-with-Eventually-Stationary-Navier-Stokes-Forcing-September-27-2026}{GitHub manuscript and TeX directory}. See especially the injective local compiler, planar processor and autonomous spatial clock in \texttt{build/main.tex}.
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026, family 242. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{GitHub manuscript directory}.
+\bibitem{moore} C. Moore, \emph{Generalized shifts: unpredictability and undecidability in dynamical systems}, Nonlinearity 4 (1991), 199--230.
+\bibitem{euler} R. Cardona, E. Miranda, D. Peralta-Salas and F. Presas, \emph{Constructing Turing complete Euler flows in dimension 3}, PNAS 118 (2021), e2026818118. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC8126859/}.
+\bibitem{dyhr} J. Dyhr, A. Gonz\'alez-Prieto, E. Miranda and D. Peralta-Salas, \emph{Turing complete Navier--Stokes steady states via cosymplectic geometry}, PNAS Nexus 5 (2026), pgag131. \url{https://academic.oup.com/pnasnexus/article/5/5/pgag131/8658295}.
+\bibitem{computable} \emph{Realizing semicomputable simplices by computable dynamical systems}, Theoretical Computer Science (2022). \url{https://www.sciencedirect.com/science/article/abs/pii/S030439752200528X}.
+\bibitem{quantum} \emph{Undecidability in quantum thermalization}, Nature Communications (2021). \url{https://www.nature.com/articles/s41467-021-25053-0}.
+\end{thebibliography}
+\end{document}

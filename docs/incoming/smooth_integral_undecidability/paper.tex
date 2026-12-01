@@ -1,0 +1,489 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\A}{\mathbb A}\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\card}[1]{\left|#1\right|}
+\title{Undecidable finite integral-point sets on\protect\\ smooth rational quintic hypersurfaces}
+\author{Research note: a consequence of single-fold Diophantine representations}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem announced in
+OpenAI's mathematical collection (family 242), we prove the existence of a
+fixed-dimensional, fixed-degree polynomial family of smooth affine
+hypersurfaces over $\Z$ for which every integral-point set is finite but
+integral-point existence is undecidable. Every fiber is a principal open
+subset of affine space, has real locus diffeomorphic to Euclidean space,
+has dense rational points in the real locus, and has an integral point over
+every $\Z_p$. A variant has a computably supplied integral point in every
+fiber, yet deciding whether it is the only one is undecidable. The cardinality
+function is Turing equivalent to the halting problem and has no total
+computable majorant, even in the variant with a known point. No total
+computable bound exists for the height of a first additional integral point.
+The construction uses a quadratic gate system, the sum-of-four-squares
+theorem, and a reciprocal graph. It also gives an equivalent smooth complete
+intersection defined entirely by quadrics. We prove the transfer in detail;
+priority of this particular combination of restrictions is not established.
+\end{abstract}
+
+\section{The statement and its significance}
+\label{sec:main}
+Throughout, $\N=\{0,1,2,\ldots\}$. An integral point means a solution with
+all affine coordinates in $\Z$ for the specified integral model; it is not
+a rational point. The height of an integer tuple $v$ is
+$H(v)=\max(1,\max_i |v_i|)$. A total computable majorant is a total recursive
+function that bounds the indicated quantity at every relevant input.
+Fix an effective enumeration of machines run on blank input with halting set
+$K\subseteq\N$; let $T(e)\geq 0$ be the halting time if $e\in K$.
+
+\begin{theorem}[Fixed smooth family with undecidable finite fibers]\label{thm:main}
+Assume the single-fold Diophantine representation theorem. There exist a
+fixed integer $D$, a distinguished coordinate $s$ among $D$ variables $x$,
+and a single polynomial $G\in\Z[E,B,x_1,\ldots,x_D,y]$ of total degree at
+most $5$, with the following properties. Write
+\[
+ X_{e,b}=\{(x,y):G(e,b,x,y)=0\},\qquad e\in\N,\quad b\in\{0,1\}.
+\]
+\begin{enumerate}
+\item The whole family is smooth over $\A^2_{\Z}$. Each fiber is a nonempty
+geometrically integral rational variety of dimension $D$ over its residue
+field, in fact isomorphic to a principal open subset of affine $D$-space.
+Over $\R$, projection onto $x$ is a real-analytic diffeomorphism onto
+$\R^D$. Over $\Q$, the fiber satisfies weak approximation.
+\item For every $e,b$, each $X_{e,b}(\Z_p)$ contains a point with $s=y=1$.
+The same is true over $\Z/m\Z$ for every $m\ge 2$, and local congruence
+solutions are effectively findable. There are real points with $s=1$.
+\item Each $X_{e,b}(\Z)$ is finite. For $b=0$, it is nonempty exactly when
+$e\in K$. For $b=1$, it contains a computably supplied point $a_e$ with
+$s=0$; all other integral points have $s=1$. In fact
+\[
+ X_{e,1}(\Z)=\{a_e\}\ \sqcup\ X_{e,0}(\Z)
+\]
+as subsets of the common ambient integer lattice.
+\item If $e\in K$, then $\card{X_{e,0}(\Z)}\ge T(e)+1$. Consequently,
+for either fixed $b$, the total finite-valued function
+$e\mapsto\card{X_{e,b}(\Z)}$ is Turing equivalent to $K$ and admits no total
+computable majorant. For $b=1$, detecting any point other than the supplied
+$a_e$ is undecidable.
+\item There is no total computable function of $e$ (or of the bit size of
+an equation) bounding the minimum height of a point with $s=1$ on the
+fibers where such a point exists. Nor is there a total computable bound on
+the maximum height of the nonempty finite integral-point sets for $b=1$.
+\item Each $X_{e,b}$ has a uniform alternative presentation as a smooth
+complete intersection of equations of degree at most two, with a
+bijection on integral points preserving the distinguished coordinates.
+\end{enumerate}
+\end{theorem}
+
+This is a simultaneous geometric and computational restriction. Ordinary
+Hilbert's tenth problem supplies undecidability but does not ensure finite
+solution sets, nonsingularity, fixed dimension, real contractibility, or
+local integral solubility. The recent single-fold result supplies the
+finiteness needed to obtain all these properties at once. The local
+solubility assertion is stronger than merely finding rational points or
+showing that a real variety is nonempty. In the $b=1$ variant, even an
+explicitly known integral point does not permit an algorithm to decide
+whether the set has been exhausted.
+
+\section{The sole new external mathematical input}
+\label{sec:input}
+The OpenAI manuscript \emph{Single-fold Diophantine representations}, dated
+24 September 2026, states that each recursively enumerable relation
+$S\subseteq\N^n$ has an integer-polynomial representation
+\begin{equation}\label{eq:sf}
+ \#\{u\in\N^r:P(a,u)=0\}=\begin{cases}1&a\in S,\\0&a\notin S.\end{cases}
+\end{equation}
+See \cite{singlefold,scope,statement}. The scope note says the main
+single-fold statement is formalized. The comparator challenge is a
+statement file, not the proof itself; its placeholder is not evidence of
+an independently verified proof. We use the mathematical statement under
+the stipulated assumption that the claimed upstream results are correct.
+We have not rerun the upstream Lean build. The transfer below also works
+with the weaker finite-fold theorem, but the exact count formula uses
+uniqueness of the complete auxiliary tuple.
+
+We use no other new results from the three supplied collections. The
+Anthropic and AxiomMath repositories were inspected at the README level;
+their stated complexity and analytic-number-theory results are not
+needed in this construction. The classical ingredients are Lagrange's
+four-square theorem, weak approximation for $\Q$, and elementary facts
+about localization and smoothness of affine space. No hypothesis about
+rational Hilbert's tenth problem, GRH, or extended RH enters the proof.
+
+\section{An algebraic transfer for finite recursively enumerable sections}
+\label{sec:transfer}
+We prove a general statement first. Let $S\subseteq\N^2$ be any recursively
+enumerable relation such that every section
+$S_e=\{k\in\N:(e,k)\in S\}$ is finite. Fix $P(E,K,U_1,\ldots,U_r)$ as in
+\eqref{eq:sf}. For each $k\in S_e$, denote its unique witness by
+$u(e,k)$. Neither $k$ nor its witness has any a priori computable bound.
+
+\subsection{A finite-to-one map from signed to natural coordinates}
+For $z=(z_1,z_2,z_3,z_4)$ put $L(z)=\sum_{i=1}^4 z_i^2$. By the
+four-square theorem, $L:\Z^4\to\N$ is surjective, and each fiber is finite
+(each coordinate has absolute value at most $\sqrt{L(z)}$). Let
+\[
+ Z=(z^{(0)},z^{(1)},\ldots,z^{(r)}),\qquad z^{(j)}\in\Z^4,
+\]
+and substitute $K=L(z^{(0)})$, $U_j=L(z^{(j)})$ in $P$ to obtain
+\[
+ Q(E,Z)=P(E,L(z^{(0)}),L(z^{(1)}),\ldots,L(z^{(r)})).
+\]
+Thus, for each $e$, the zero set of $Q(e,Z)$ on the signed integer lattice
+is finite and nonempty exactly when $S_e$ is nonempty. No attempt is made
+to preserve uniqueness in the signed lattice; the four-square fibers are
+finite but generally not singletons.
+
+\subsection{A selectable default point}
+Consider the following polynomial equations with the extra integer variable
+$s$ and switch parameter $b\in\{0,1\}$:
+\begin{equation}\label{eq:selector}
+\begin{split}
+ s(s-1)&=0,\\
+ (1-b)(1-s)&=0,\\
+ (1-s)z^{(j)}_i&=0\quad(0\le j\le r,\ 1\le i\le4),\\
+ sQ(e,Z)&=0.
+\end{split}
+\end{equation}
+Over the integers, $s\in\{0,1\}$. If $s=0$, then $b=1$ and $Z=0$;
+conversely this is a solution when $b=1$. If $s=1$, the first three groups
+of equations are automatically satisfied and the last is precisely
+$Q(e,Z)=0$. The switch $b$ does not affect this latter branch. In particular
+we have built an explicitly known singleton branch, not merely promised
+that there exists an uncomputed solution.
+
+\subsection{Quadratic compilation}
+\begin{lemma}[Parsimonious gate reduction]\label{lem:gate}
+Any fixed finite system of integer polynomial equations in parameters and
+base variables admits a finite system of residual equations $R_i=0$ of
+total degree at most two, using extra gate variables, such that over any
+commutative ring the projection from the new solution set to the old one
+is a bijection. For each assignment of the base variables and parameters,
+there is exactly one assignment satisfying the gate equations, before the
+original output constraints are imposed. If an equation is already of
+degree at most two it can be left untouched.
+\end{lemma}
+\begin{proof}
+Choose a division-free arithmetic circuit for each polynomial using integer
+constants, parameters, input variables, addition, subtraction, and
+multiplication. Introduce a variable $v$ for each noninput gate and impose
+$v-a-b=0$, $v-a+b=0$, or $v-ab=0$, as appropriate (constants and parameters
+may occur as operands). Impose $v=0$ for each required zero output.
+The gate equations are triangular in topological order. Induction over
+that order gives existence and uniqueness of the gate values over every
+commutative ring, and the output constraints are exactly the original
+ones. All residuals are quadratic or linear, even when parameters count
+as variables. The construction is finite and effective from a polynomial
+coefficient list.
+\end{proof}
+
+Apply the lemma to the last equation in \eqref{eq:selector}, leaving the
+first three groups in their displayed quadratic form. Let $V$ be the
+ordered list of gate variables and $R_1(E,B,s,Z,V),\ldots,R_h(E,B,s,Z,V)$
+the residuals. Their common integer zeros are in bijection with the
+solutions of \eqref{eq:selector}. In particular the canonical gate values
+at $s=0,Z=0$ depend on $e$ but not on $b$. (The circuit for $sQ$ does not
+use $B$.) This is useful for identifying the same points in the two
+switch fibers.
+
+\subsection{The reciprocal hypersurface}
+Adjoin four free integer coordinates $w=(w_1,w_2,w_3,w_4)$ and set
+\begin{equation}\label{eq:F}
+ F(E,B,s,Z,V,w)=1+\sum_{i=1}^{h}R_i(E,B,s,Z,V)^2+\sum_{j=1}^4 w_j^2.
+\end{equation}
+Let $x=(s,Z,V,w)$, let $D$ be the length of this tuple, and define
+\begin{equation}\label{eq:G}
+ G(E,B,x,y)=yF(E,B,x)-1.
+\end{equation}
+The total degree is at most five, and $D$ is independent of $e,b$. Both
+follow because the fixed circuit for $P$ is used in every fiber.
+Over $\Z$, the equation $yF=1$ and $F\geq1$ imply
+\begin{equation}\label{eq:int}
+ y=1,\qquad R_1=\cdots=R_h=0,\qquad w=0.
+\end{equation}
+Conversely these conditions imply $G=0$. There is no sign loophole:
+$F=-1$ cannot occur at a real tuple, and a positive integer divisor of
+$1$ must equal $1$. Thus no new global integral points were introduced
+by the reciprocal or the extra four coordinates.
+
+\begin{theorem}[Finite-section transfer and exact fiber size]\label{thm:transfer}
+For every recursively enumerable relation $S\subseteq\N^2$ with finite
+sections, the family \eqref{eq:G} has properties 1, 2, 3 (with $K$ replaced
+by $\{e:S_e\ne\varnothing\}$), and 6 of Theorem~\ref{thm:main}. In addition,
+if $r_4(n)=\#\{z\in\Z^4:L(z)=n\}$, then
+\begin{equation}\label{eq:count}
+ N_b(e):=\card{X_{e,b}(\Z)}
+ =b+\sum_{k\in S_e} r_4(k)\prod_{j=1}^{r}r_4(u_j(e,k)).
+\end{equation}
+The projection $x\mapsto L(z^{(0)})$ maps the $s=1$ integral points
+onto exactly $S_e$.
+\end{theorem}
+\begin{proof}[Proof of the arithmetic assertions]
+Equations \eqref{eq:int} remove $w,y$, and Lemma~\ref{lem:gate} removes the
+gate variables uniquely. Equation \eqref{eq:selector} contributes exactly
+one default solution if $b=1$, none if $b=0$. For $s=1$, each choice of
+$k$ has exactly one natural witness $u(e,k)$ when $k\in S_e$, and none
+otherwise. Independent choices of four-square tuples give precisely the
+product in \eqref{eq:count}. The sum is finite because $S_e$ is finite
+and all factors are finite. Each factor is positive, so every $k\in S_e$
+is attained. The common $s=1$ branch has identical coordinates in both
+switch fibers, since the gate circuit is independent of $b$. The remaining
+geometric and local assertions are proved in Section~\ref{sec:geometry}.
+\end{proof}
+
+\section{Geometry and local solubility}\label{sec:geometry}
+\subsection{Smoothness over the entire base, not just over $\Q$}
+Put $A=\Z[E,B,x_1,\ldots,x_D]$. There is a canonical isomorphism
+\begin{equation}\label{eq:loc}
+ A[y]/(yF-1)\ \cong\ A[F^{-1}],\qquad y\longmapsto F^{-1}.
+\end{equation}
+This follows directly from the universal property of localization, since
+the relation makes $F$ a unit. Consequently the total family is the
+principal open $D(F)$ in $\A^D_{\A^2_\Z}$ and the parameter projection is
+smooth. Over every field $k$ and every specialization of $E,B$, the
+polynomial $F$ is nonzero: the coefficient of $w_1^2$ is $1$ and no
+residual involves $w$. Hence $D(F)$ is nonempty geometrically integral
+of dimension $D$ and rational (birational to $\A_k^D$). It need not have
+a $k$-point just because it is nonempty as a scheme; for the local fields
+and finite residue rings here we separately exhibit points below.
+
+Equivalently, on the hypersurface the derivative $\partial G/\partial y=F$
+is a unit. This is a relative Jacobian certificate for smoothness valid
+in every characteristic. In particular it is not a claim that the
+singular locus of the original Diophantine zero set is empty; that zero
+set is no longer the variety being studied. Only its integer solutions
+are embedded in the new one.
+
+For every real $x$, $F(e,b,x)\geq1$. Thus the map
+$x\mapsto(x,1/F(e,b,x))$ is a global real-analytic inverse to projection.
+This proves the real diffeomorphism and implies that real points are
+connected and contractible. The real coordinate $y$ always lies in
+$(0,1]$. Rational $x$ produce rational $y$ and are dense in real space.
+For weak approximation over $\Q$, take finitely many places and local
+points; their projections lie in the open set where $F\ne0$ in the
+respective local fields. Apply ordinary weak approximation to the $D$
+coordinates, keeping the rational approximation sufficiently close that
+$F\ne0$ at each place. Continuity of $1/F$ gives simultaneous approximation
+on the hypersurface. This is a statement about rational points, not
+about integral points or strong approximation.
+
+\subsection{Four-square local padding}
+\begin{lemma}\label{lem:local}
+For any prime $p$, every element of $\Z_p$ is a sum of four squares in
+$\Z_p$. For every integer $m\ge2$, every element of $\Z/m\Z$ is a sum of
+four squares there.
+\end{lemma}
+\begin{proof}
+For a residue modulo $m$, choose a representative in $\{0,\ldots,m-1\}$
+and apply Lagrange's theorem. For $a\in\Z_p$, let $a_n$ denote its residue
+modulo $p^n$. The closed subsets of the compact space $\Z_p^4$ defined by
+$\sum w_j^2\equiv a_n\pmod {p^n}$ are nonempty by the residue statement and
+nested. Their intersection is nonempty and gives the claimed equality.
+This works also for $p=2$; no odd-prime restriction or nonsingular
+quadratic-form lifting assumption is made.
+\end{proof}
+
+For any $e,b$ and any prime $p$, fix $s=1$, $Z=0$, and, for instance,
+$V=0$. We do \emph{not} require the residuals to vanish on this assignment.
+Compute the integer $C=\sum_i R_i(e,b,1,0,0)^2$. By
+Lemma~\ref{lem:local}, choose $w\in\Z_p^4$ satisfying
+$\sum_jw_j^2=-C$. Then $F=1$, so $y=1$ is an integral $p$-adic solution.
+Likewise modulo every $m$ there is a four-square representation of $-C$
+and hence a solution with $s=y=1$. This argument works even if the
+original Diophantine system is locally insoluble: cancellation between
+squares is allowed modulo $m$ or $p$-adically, whereas it is impossible
+in the integers. In fact, over each such residue ring or $\Z_p$, the
+$y=1$ locus projects surjectively onto \emph{all} choices of $(s,Z,V)$.
+For real solubility one can choose $s=1$ and any real $Z,V,w$ and then
+use the reciprocal formula, not necessarily with $y=1$.
+
+Given a modulus $m$, exhaustive finite search for $w$ is guaranteed to
+terminate. No efficient complexity claim in $\log m$ is needed. If one
+only wants computable $p$-adic points with $s=1$, take any residue
+solution for $w$ modulo $p$, lift $w$ to ordinary integers, and set
+$y=1/F$. This rational number is a $p$-adic integer because $F\equiv1\pmod p$.
+The stronger existence of $p$-adic points with $y=1$ follows from the
+compactness argument, without needing to compute those exact points.
+
+\subsection{Equivalent complete intersection of quadrics}
+Adjoin coordinates $a_1,\ldots,a_h,t$ and use the equations
+\begin{equation}\label{eq:quad}
+ a_i-R_i=0\ (1\leq i\leq h),\qquad
+ t-1-\sum_i a_i^2-\sum_j w_j^2=0,\qquad yt-1=0.
+\end{equation}
+Every equation has total degree at most two. Eliminating $a_i,t$
+recovers \eqref{eq:G} by polynomial substitutions; this is an isomorphism
+of schemes over the parameter base, not only a bijection on points.
+It is a complete intersection: each successive relation $a_i-R_i$ is
+monic in a new variable, as is the relation defining $t$; after eliminating
+these, $yF-1$ is a nonzero divisor in the polynomial domain. The same
+argument applies over every residue field. Its dimension is $D$ and its
+smoothness follows from the isomorphism. Integral counts and the selector
+are unchanged; a height bound in either presentation would yield a
+bound in the hypersurface presentation by projection or polynomial
+evaluation. This proves the remaining geometric parts of
+Theorem~\ref{thm:transfer}.
+
+\section{The undecidable family and quantitative impossibility}\label{sec:undec}
+Take the recursively enumerable relation
+\begin{equation}\label{eq:halt}
+ S=\{(e,k):e\in K,\ 1\leq k\leq T(e)+1\}.
+\end{equation}
+A semidecision procedure simulates machine $e$ until it halts, then checks
+the displayed range. If it never halts there is no pair in the section.
+Each section is finite, including when the machine halts immediately.
+Use the single fixed polynomial for this $S$ in
+Theorem~\ref{thm:transfer}. Since each four-square fiber is nonempty,
+\[
+ N_b(e)=b\quad(e\notin K),\qquad
+ N_b(e)\geq b+T(e)+1\quad(e\in K).
+\]
+For $b=0$, deciding existence decides $K$. For $b=1$, deciding whether
+there is an integral point besides $a_e$ decides $K$. This works even
+when $a_e$ is included as part of the input and all local rings admit
+points with selector $s=1$. The map from $e$ to the coefficient list
+of $G(e,b,x,y)$ and to $a_e$ (when $b=1$) is computable: the polynomial
+$P$ is fixed once and for all, so its finite coefficients can be hardcoded.
+No effectiveness of a search for the universal $P$ is required for the
+nonexistence of an algorithm. We do not give numerical coefficients
+for that particular $P$ here.
+
+\subsection{Exact counting has precisely halting-oracle complexity}
+Given $N_b(e)$ one decides membership in $K$ by testing $N_b(e)>b$.
+Conversely, with oracle $K$, decide whether $e$ halts. If not, output $b$.
+If so, simulate it to recover $T(e)$ and then, for each $k$ in the finite
+range \eqref{eq:halt}, enumerate all natural $r$-tuples until finding the
+unique witness of $P(e,k,u)=0$. This search terminates for each such $k$.
+Compute the factors $r_4(n)$ by finite enumeration and evaluate
+\eqref{eq:count}. Thus $N_b\equiv_T K$. Equivalently, even an algorithm
+which lists all the integer points and terminates would decide $K$.
+
+The cardinality function is lower semicomputable by enumerating all
+integer tuples in increasing boxes and incrementing the count for each
+new point; this produces monotone finite approximations and eventually
+stabilizes, but the stabilization cannot be detected uniformly.
+
+\subsection{No recursive majorant of cardinality}
+Suppose $M(e)$ is total computable with $M(e)\geq N_b(e)$ for every $e$.
+If $e$ halts then $T(e)\leq N_b(e)-b-1\le M(e)$. Simulating machine $e$
+for $M(e)$ steps, checking also the initial configuration, would decide
+whether it ever halts. Contradiction. In particular this obstruction
+holds in the always-nonempty variant with a supplied integral point.
+The same conclusion holds if a purported majorant depends only on the
+binary length of a dense or sparse coefficient representation: composing
+it with the computable map producing $G(e,b)$ would yield $M(e)$.
+There is no claim that $N_b(e)$ is large at every individual input;
+the assertion is absence of any total computable uniform upper bound.
+
+\subsection{No recursive bound for finding a first additional point}
+Suppose $H_*(e)$ is total computable and whenever $X_{e,b}(\Z)$ has an
+$s=1$ point, it has one of height at most $H_*(e)$. Evaluate the polynomial
+on all tuples in the box $[-H_*(e),H_*(e)]^{D+1}$ and check $s=1$.
+This finite computation would decide $K$. Therefore no such bound exists.
+The result also excludes a total computable upper bound on the height
+of the largest integral point for the always-nonempty family $b=1$.
+As before, a bound in terms of input length would imply a bound in terms
+of $e$. In the $b=0$ case this is a statement about height of a smallest
+integral point on the nonempty fibers. In the $b=1$ case the smallest point
+of the entire fiber is not the relevant problem: the known default point
+is easy to find, while the height of a first \emph{additional} point is not
+uniformly bounded.
+
+We also have the concrete estimate on halting inputs
+\[
+ \max_{v\in X_{e,b}(\Z)} H(v)\geq \frac12\sqrt{T(e)+1},
+\]
+because some integral point satisfies $L(z^{(0)})=T(e)+1$ and at least
+one of its four coordinates has absolute value at least
+$\sqrt{T(e)+1}/2$. This is a lower bound on the maximum, not on the minimum.
+The undecidability argument above is what proves the stronger minimum-height
+impossibility. All parts of Theorem~\ref{thm:main} are now established.
+
+\section{Further consequences and limits}
+\begin{corollary}[Undecidable integral local-to-global principle]
+Under the stated input, there is no algorithm to decide whether a member
+of a fixed smooth rational quintic family, promised to have finitely
+many integral points and points over every $\Z_p$ and $\R$, has an integral
+point. Moreover the failure of this principle is co-recursively-enumerable
+complete in the parameter $e$.
+\end{corollary}
+\begin{proof}
+Use $b=0$. The local conditions hold uniformly, and global failure is
+exactly $e\notin K$. Hence its complement is recursively enumerable and
+complete, and the failure set is co-recursively-enumerable complete under
+many-one reductions (for a standard universal enumeration).
+\end{proof}
+
+\begin{corollary}[Arbitrary finite lower semicomputable growth]
+Let $f:\N\to\N$ be any total finite-valued lower semicomputable function.
+There is a family of the same form (with dimension and polynomial allowed
+to depend on $f$) with $b=1$, a known integral point, and at least $1+f(e)$
+integral points. The projection of its $s=1$ integral points onto $L(z^{(0)})$
+is exactly $\{1,\ldots,f(e)\}$.
+\end{corollary}
+\begin{proof}
+Use $S=\{(e,k):1\le k\le f(e)\}$. A computable increasing approximation
+to $f$ semidecides this relation. Every section is finite. Apply
+Theorem~\ref{thm:transfer} and its surjectivity and counting statements.
+\end{proof}
+
+The second corollary is a universality statement about the possible growth
+of finite integral-point sets in geometrically simple families. It does
+not claim exact cardinality $1+f(e)$, since the four-square substitution
+introduces finite multiplicities. Exact cardinality is instead given by
+\eqref{eq:count}. The four local padding variables contribute no integer
+multiplicity.
+
+\paragraph{Comparison with previous results.}
+Matiyasevich's theorem gives undecidability on general integer polynomial
+equations; the single-fold result gives it even for systems with at most
+one natural witness. Our contribution is the simultaneous preservation of
+finite sections, a known point option, local solubility, a uniform smooth
+rational integral model, and a fixed quintic degree bound with an
+alternative quadratic complete intersection. The proof is a transfer,
+not a new proof of the upstream single-fold theorem. A targeted literature
+search did not establish an identical statement, but it was not exhaustive;
+reciprocal graphs, sums of squares, and quadratic gate reductions are
+classical techniques. We therefore present this as a candidate new
+consequence, not as an independently confirmed first or a resolution of
+a named longstanding open problem beyond the stipulated input.
+
+\paragraph{Further research questions.}
+Can the same simultaneous conclusions be obtained for hypersurfaces of
+degree three or four (not merely intersections of quadrics)? Can the
+finite signed-integer multiplicities be made uniformly bounded or exactly
+one without losing smoothness and local solubility? Can an explicit small
+universal single-fold polynomial be extracted from the upstream proof to
+quantify $D$ and the coefficient heights? Can one produce equally strong
+results for integral points on affine varieties whose complex fibers all
+have the same algebraic isomorphism type, rather than just the same real
+topology and rational birational type? These are questions, not claims.
+
+\paragraph{Reproducibility.}
+The accompanying Python compiler takes any polynomial $P$ in sparse
+monomial form, constructs the quadratic residual system and prints a
+symbolic reciprocal graph (or the equivalent quadratic system). Its
+finite tests use simple polynomials with known natural solutions and check
+counting, selector behavior, and congruence solubility. These tests verify
+the reduction implementation on examples, not the upstream single-fold
+theorem, and no Lean formalization of the new theorem is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations},
+24 September 2026. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Manuscript directory}.
+\bibitem{scope} OpenAI Math, \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{Family 242: formalization scope}, accessed 30 November 2026.
+\bibitem{statement} OpenAI Math, \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{SingleFold.lean comparator statement}, accessed 30 November 2026.
+\bibitem{math} OpenAI, \href{https://github.com/openai/math}{Mathematical manuscripts and supporting proof artifacts}, repository.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{formal-math}, repository.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{The extended Riemann hypothesis for totally real fields}, repository.
+\bibitem{matiyasevich} Y. Matiyasevich, \emph{Hilbert's Tenth Problem}, MIT Press, 1993.
+\bibitem{hardy} G. H. Hardy and E. M. Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., Oxford University Press, 2008 (four-square theorem).
+\end{thebibliography}
+\end{document}

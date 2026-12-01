@@ -1,0 +1,160 @@
+\section{An exact greedy algorithm for capacity-optimal sensors}
+\label{sec:greedy-capacity}
+
+The equal terminal attenuation assumption is unnecessary for finding
+an optimal capacity support. The algorithm below applies to arbitrary
+positive edge weights and returns nested supports optimal for every
+cardinality budget.
+
+For a rooted subtree at $v$, let $C_v(S)$ denote its capacity when its
+admissible terminals are $S$. With an unselected leaf assigned capacity
+zero and a selected leaf assigned formal capacity $+\infty$, the
+series--parallel recursion is
+\begin{equation}\label{eq:series-parallel-cap}
+ C_v(S)=\sum_{w\in\operatorname{ch}(v)}
+       T_{a_{vw}}\bigl(C_w(S\cap B_w)\bigr),
+ \qquad T_a(x)=\frac{x}{\sqrt{1+ax^2}} .
+\end{equation}
+Here $T_a(0)=0$ and, for $a>0$, $T_a(+\infty)=a^{-1/2}$.
+This follows by assigning masses to the child branches and equalizing
+their maximum path energies: a branch of unit-flow energy $a+E$
+has capacity $(a+E)^{-1/2}$, and parallel capacities add.
+
+\begin{theorem}[Every greedy prefix is capacity-optimal]
+\label{thm:greedy-exact}
+Suppose all edge weights are strictly positive. Starting with
+$S_0=\varnothing$, choose at step $j$ any previously unselected terminal
+$b$ maximizing
+\[
+                       C_\rho(S_j\cup\{b\})-C_\rho(S_j),
+\]
+and set $S_{j+1}=S_j\cup\{b\}$. Then, for every $0\le k\le |B|$,
+\[
+                  C_\rho(S_k)=\max_{|S|\leq k}C_\rho(S).
+\]
+For $k>|B|$, set $S_k=B$.
+Consequently, under the accepted four-state posterior input, the same
+sets satisfy
+\[
+       \Info(S_k)\geq10^{-6}\max_{|S|\leq k}\Info(S),
+       \qquad \Info(S)=m(S)/3,
+\]
+for arbitrary unequal terminal attenuations.
+\end{theorem}
+
+\begin{proof}
+For a vertex $v$, let $F_v(j)$ be the maximum capacity achievable with
+at most $j$ terminals below $v$. We prove inductively in subtree height
+that $F_v$ is nondecreasing and discretely concave, and that all local
+leaf-greedy runs are optimal at every prefix.
+
+At a terminal the sole available branch, after its positive incoming
+edge of weight $a$, has the two values $0,a^{-1/2}$. Thus the base
+case is finite and immediate at its parent.
+
+For an internal child $w$, the induction hypothesis gives a
+nondecreasing, discretely concave sequence $F_w(j)$. The function
+$T_a$ is increasing and concave:
+\[
+             T_a'(x)=(1+ax^2)^{-3/2}>0,\qquad
+             T_a''(x)=-3ax(1+ax^2)^{-5/2}\leq0.
+\]
+Therefore $G_w(j)=T_{a_{vw}}(F_w(j))$ is discretely concave as well.
+Indeed, a concave increasing function's increment decreases if the
+starting point increases or the added amount decreases; both changes
+occur on moving to the next difference of $F_w$.
+
+For a budget allocation $(j_w)$ to the children, the best parent
+capacity is $\sum_wG_w(j_w)$, by
+\eqref{eq:series-parallel-cap}. Each branch has a nonincreasing list
+of marginal gains
+\[
+                   G_w(j)-G_w(j-1).
+\]
+This is the classical concave resource-allocation principle
+\cite{FedergruenGroenevelt1986}. The optimal allocation of $k$ units is obtained by repeatedly taking
+the largest currently available next marginal. This is exact: sorting
+all marginal lists in nonincreasing order never requires a later
+element of a list before an earlier, larger element of that same
+list. The sum of the first $k$ merged marginals is the maximum.
+It also proves discrete concavity of $F_v$.
+
+It remains to check that actual global leaf-greedy implements this
+allocation, rather than only an abstract greedy rule on budgets.
+For candidates inside one child subtree, all ancestors apply strictly
+increasing functions and add constants from the other branches.
+Hence maximizing the increment at the root among leaves of that
+subtree is equivalent to maximizing its local capacity increment.
+The leaves selected in every child subtree therefore form a local
+greedy prefix. By induction that prefix attains $F_w(j_w)$, and its
+best next leaf attains $F_w(j_w+1)$. At $v$, the actual greedy rule
+thus chooses exactly the largest next $G_w$-marginal. Induction
+completes the optimality proof, including arbitrary ties.
+
+For the information guarantee, let $C_k$ be the maximum capacity.
+The finite comparison gives
+\[
+ m(S_k)\geq\frac1{20000}\frac{C_k}{\sqrt{1+C_k^2}},
+ \qquad
+ \max_{|S|\leq k}m(S)\leq\min\{3,C_k/\sqrt\kappa\}.
+\]
+For every $C>0$,
+\[
+ \min\{3,C/\sqrt\kappa\}
+ \leq\sqrt{\kappa^{-1}+9}\frac C{\sqrt{1+C^2}}
+ <41\frac C{\sqrt{1+C^2}},
+\]
+because $\kappa>1/1600$. Thus the approximation ratio is greater
+than $1/820000$, which implies the stated $10^{-6}$ bound.
+Normalization by three leaves the ratio unchanged. Under equal terminal
+attenuation, this greedy support also attains the lower bound of
+Theorem~\ref{thm:sensor-law}: its capacity is at least that of the
+quantile support used there.
+\end{proof}
+
+Evaluating one candidate support by the recursion takes a number of
+real arithmetic and square-root operations linear in the tree size.
+Testing every remaining terminal at each greedy step therefore gives
+a polynomial arithmetic-operation implementation, and one run gives
+the entire nested sequence of supports. This is not a bit-complexity
+claim about exact comparisons of nested radicals. A faster
+implementation can merge the child marginal lists directly.
+
+For broadcasting, strictly positive weights mean $\lambda_e<1$.
+Perfect edges can be handled separately by contracting their connected
+components. If a contracted vertex contains an observable terminal,
+observing that state dominates every observation strictly below it,
+so those descendant alternatives can be pruned. If this includes the
+root, one sensor reconstructs perfectly. After these reductions the
+remaining nontrivial instance has positive edge weights.
+
+
+\subsection{Capacity optimality is not exact information optimality}
+
+Consider a root with children $u,v$, each with two terminal children.
+All parameters below are exact rational numbers:
+\[
+\begin{array}{c|ccc}
+ & \text{edge from root} & \text{first terminal} & \text{second terminal}\\
+\hline
+u & 867/1000 & 830/1000 & 150/1000\\
+v & 136/1000 & 492/1000 & 736/1000
+\end{array}
+\]
+Call the terminals below $u$ $u_1,u_2$, and those below $v$ $v_1,v_2$.
+At budget two, exhaustive evaluation of the six capacities selects
+$\{u_1,u_2\}$, while
+\[
+\begin{array}{c|cc}
+S & C_S & m(S)\\
+\hline
+\{u_1,u_2\} & 0.615508733 & 1.559583148\\
+\{u_1,v_2\} & 0.615340166 & 1.562178174
+\end{array}
+\]
+(values rounded). Thus the capacity-optimal pair does not maximize
+posterior information. The strict information inequality is checked
+with exact rational arithmetic in the accompanying program. The capacity
+optimum is also certified by disjoint exact rational bounds for the six
+capacities, obtained by integer-square-root interval arithmetic. Neither
+main theorem depends on this example.

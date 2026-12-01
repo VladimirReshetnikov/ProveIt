@@ -1,0 +1,124 @@
+INDEPENDENT REVIEW OF THE MATRIX DENSITY-CURRENT EXTENSION
+Date: 2026-12-01.
+Reviewed: the proof notes underlying nonabelian_spin_current.tex and the pinned
+openai/math introduction.tex equality-classification source at commit
+3344da59991ed94f9ba711217b29c1d760badfa6.
+
+VERDICT
+No mathematical error found in Theorems A, B, C or the noncommuting example,
+provided the hypotheses and conventions in the research notes are retained.
+The regularity assumption A*=S_R^dagger(J) in L^2_loc is needed in the stated
+current-elimination and equality-classification arguments. The main inequality
+does not need it, thanks to approximation by smooth compact connections.
+
+CHECKS
+1. For S_R(A)=(RA+AR)/2, the quadratic form is tr(RA^2), not
+tr(R A R A). In an eigenbasis of R with eigenvalues lambda_i, its coefficients
+are (lambda_i+lambda_j)/2. Consequently
+  A_ij=2J_ij/(lambda_i+lambda_j),
+  Q_R(J)=2 sum_ij |J_ij|^2/(lambda_i+lambda_j)
+on the nonzero support of the denominator. The factors of two are correct.
+
+2. With J=(psi' psi* - psi psi'*)/(2i), the covariant energy expands as
+  T_A=T-2 integral tr(AJ)+integral tr(RA^2).
+For U'=iAU, phi=U*psi has derivative U*(psi'-iApsi), and current
+  J_phi=U*(J-S_R(A))*U.
+Thus both the gauge sign and exact energy subtraction are correct.
+
+3. The spectral constant L=4/(3sqrt(3)pi) at gamma=1 gives kinetic constant
+  K=4/(27L^2)=pi^2/4,
+and optimizing potential W=(2/(3L))^2 R^2=(3pi^2/4)R^2.
+The source equality theorem at gamma=1 indeed gives
+  W=V diag(3a_j^2 sech^2(2a_j(x-b_j)),0) V*,
+one negative eigenvalue -a_j^2 per active channel, in one fixed unitary basis.
+
+4. Let F be the Hilbert-valued function with columns sqrt(nu_j)psi_j.
+Finite particle number and kinetic energy imply F in H^1(R;ell^2(C^m)), so
+rho=tr(R) is bounded. Also ||J||_HS^2 <= rho*tau, where
+tau=sum nu_j ||psi_j'||^2. Therefore J in L^2. This verifies the density and
+current bounds needed to approximate bounded compactly supported measurable
+connection fields by smooth Hermitian fields in ordinary L^2.
+
+5. Pointwise completion of squares gives Q_R(J)<=tau. It both proves
+integrability of Q for represented currents and rules out a nonzero zero-zero
+current block. The measurable pseudoinverse optimizer is legitimate in finite
+matrix dimension. Truncating its spatial support and matrix norm yields
+monotone convergence of the objective to integral Q.
+
+6. In Theorem B explicitly state R is positive semidefinite, J Hermitian, and
+integral Q is finite; the last condition enforces Sylvester solvability almost
+everywhere. The map preserves the spectrum of Gamma. For either direction,
+integral tr(RA^2)=integral Q gives the global L^2 control on the derivative
+term needed to preserve finite kinetic energy, even if A is not globally L^2.
+
+7. For g_a(x)=sqrt(2a/pi)*sech(2a(x-b))^(1/2),
+  integral g_a^2=1,
+  integral |g_a'|^2=a^2/2,
+  integral g_a^6=2a^2/pi^2.
+The equality spinors U(x)V e_j g_{a_j}(x) are orthonormal because their
+pointwise cross inner products vanish. Rotating active channels into empty
+ones is allowed and is captured by off-diagonal current entries.
+
+8. For equality necessity, the chain
+  T >= integral tr(RW)-Tr(H_W)_-
+    >= integral tr(RW)-L integral tr(W^(3/2))=K integral tr(R^3)
+forces equality in both the variational and spectral inequalities when the
+endpoints agree. Equality in the variational principle fills every negative
+eigenstate with occupation 1, permits no positive-energy occupation, and can
+only leave a possible zero-eigenspace contribution. That contribution is zero.
+
+An elementary proof of no L^2 zero modes for the equality potential is useful:
+W is bounded and exponentially decaying, hence an L^2 zero mode u is H^2 and
+bounded. From u''=-Wu, the first-moment integrability gives asymptotically
+affine behavior at +infinity. L^2 forces both affine coefficients to vanish.
+Therefore
+  u(x)=-integral_x^infty (t-x) W(t)u(t) dt.
+For x large, integral_x^infty (t-x)||W(t)||dt<1. Taking a tail supremum forces
+u=0 on that tail; ODE uniqueness forces u=0 everywhere. This avoids relying
+on an unquoted Poeschl--Teller zero-energy formula.
+
+9. The explicit example U=exp(ivx sigma_x), D=diag(g1^2,g2^2) satisfies
+  R=UDU*, J=v(g1^2+g2^2)sigma_x/2,
+  tr J=0, [R,J]!=0 when g1^2!=g2^2 and v!=0,
+  integral Q=2v^2,
+  T=(a1^2+a2^2)/2+2v^2.
+It exactly saturates the inequality. The scalar charge-current term is zero,
+while the matrix-current term records the full extra energy.
+
+OPTIONAL TWO-CHANNEL CLOSED FORM
+For positive definite R=(rho I+r dot sigma)/2 and
+J=(j I+k dot sigma)/2, direct solution of the Sylvester equation gives
+  Q_R(J)=|k|^2/rho + (rho*j-r dot k)^2/[rho*(rho^2-|r|^2)].
+This formula may help compare the theorem with charge/spin conventions in
+the density-functional literature. Singular cases require the pseudoinverse
+definition; do not substitute a zero denominator into this display.
+
+NOVELTY CAUTION AND ADDITIONAL PRIOR ART
+The numerical constant and source equality classification are imported.
+Spectral/kinetic duality, local gauge elimination in one dimension, and quadratic
+optimization are standard ingredients. Scalar current-corrected LT inequalities
+are already in the literature cited by the authoring agent. The possible new
+content is the combined arbitrary-m sharp matrix-current inequality, exact
+constrained-search identity, and complete regular-gauge equality family.
+Historical priority has not been established.
+
+Additional established context (not a matching sharp theorem):
+Pittalis, Vignale and Eich, U(1) x SU(2) Gauge Invariance Made Simple for Density
+Functional Approximations, arXiv:1704.07304 (2017):
+https://arxiv.org/abs/1704.07304
+Huebsch, Tran and Marsman, Capturing spin-torque effects with a semilocal
+exchange-correlation functional, arXiv:2501.04124:
+https://arxiv.org/html/2501.04124v1
+The latter explicitly uses 2x2 matrix spin density,
+kinetic density and current, and a gauge-corrected kinetic density in Eq.23.
+Its expression is not the Sylvester Q or the sharp 1D inequality here, but
+it shows that matrix currents and non-Abelian gauge reasoning themselves are
+established ideas and must not be presented as new.
+
+Other verified primary bibliographic sources:
+Tellgren, Universal lower bounds on the kinetic energy of electronic systems
+with noncollinear magnetism, Phys. Rev. A 97, 022513 (2018):
+https://arxiv.org/abs/1802.04238.
+Csirik, Laestadius and Tellgren, Thermodynamic limit for the magnetic uniform
+electron gas and representability of density-current pairs (2024):
+https://arxiv.org/abs/2401.10885.

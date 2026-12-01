@@ -1,0 +1,623 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\emergencystretch}{3em}
+\hypersetup{pdftitle={Sharp kinetic energy with matrix currents},pdfauthor={OpenAI ChatGPT; prepared for Vladimir Reshetnikov},pdfsubject={A sharp matrix density-current inequality and exact one-dimensional current elimination}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Sharp matrix density--current bounds}
+\fancyhead[R]{\small Research note, 1 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\Herm}{Herm}\DeclareMathOperator{\Ran}{Ran}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathcal Q}\newcommand{\Sop}{\mathcal S}
+\newcommand{\F}{\mathcal F}\newcommand{\dd}{\,dx}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\Ksharp}{\frac{\pi^2}{4}}
+\title{Sharp kinetic energy with matrix currents\\
+\large Exact current elimination, singular densities, and equality cases in one dimension}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the sharp finite-matrix Lieb--Thirring theorem and its equality
+classification in the pinned OpenAI mathematics repository, we prove
+\[
+ T(\Gamma)\ \geq\ \frac{\pi^2}{4}\int_{\R}\tr R(x)^3\dd
+       +\int_{\R}\Q_{R(x)}(J(x))\dd
+\]
+for every finite-energy fermionic one-particle density matrix on
+$L^2(\R;\C^m)$, with any finite number of internal channels. Here $R$ is
+the matrix density, $J$ is the Hermitian matrix current, and $\Q_R$ is
+the quadratic form induced by the inverse of the symmetrized multiplication map
+$A\mapsto(RA+AR)/2$, interpreted by a pseudoinverse at singular $R$.
+Both coefficients are optimal. When the optimal connection is locally
+square integrable, an exact unitary correspondence removes the current
+and identifies the corresponding constrained kinetic-energy infima.
+Within this regularity class all equality cases are local unitary
+rotations of mutually orthogonal scalar solitons. A two-channel example
+has zero charge current everywhere while its matrix-current energy is
+arbitrarily large and exactly accounted for by the inequality.
+
+The gauge mechanism has established antecedents in spin-current density
+functional theory. The contribution developed here is the sharp global
+bound with the imported spectral constant, its singular-density
+extension, and its precise constrained-search and equality consequences.
+Priority for this combined formulation is not certified.
+\end{abstract}
+
+\section{Scope, mathematical input, and provenance}
+
+The distinction between charge current and matrix current matters in a
+system with internal states. The scalar charge current records their
+combined motion. The full matrix current also records relative motion
+and coherence between internal channels. The latter information can
+force a positive kinetic-energy cost even when the charge current is
+identically zero. Our main theorem gives that cost together with a sharp
+fermionic density term.
+
+The sole deep spectral input is the following specialization of the
+repository result to exponent $\gamma=1$. All other statements below
+are derived in this note.
+
+\begin{theorem}[Imported spectral input]\label{thm:input}
+For a measurable positive semidefinite Hermitian $m\times m$ potential
+$W$ satisfying $\int_{\R}\tr W^{3/2}<\infty$, let
+$H_W=-d^2/dx^2-W$ be its quadratic-form realization. Then
+\begin{equation}\label{eq:LT}
+ \Tr(H_W)_-\leq L\int_{\R}\tr W^{3/2}\dd,
+ \qquad L=\frac{4}{3\sqrt3\,\pi}.
+\end{equation}
+Equality holds precisely when, for a constant unitary matrix $V$,
+\begin{equation}\label{eq:Wclass}
+ W(x)=V\diag\bigl(3a_1^2\sech^2(2a_1(x-b_1)),\ldots,
+              3a_k^2\sech^2(2a_k(x-b_k)),0,\ldots,0\bigr)V^*,
+\end{equation}
+where $0\leq k\leq m$, $a_j>0$, and $b_j\in\R$. Each nonzero channel
+has one negative eigenvalue, $-a_j^2$.
+\end{theorem}
+
+We take Theorem~\ref{thm:input} as correct, as requested in the research
+brief. Its source is Theorem 1.1 of the matrix equality manuscript in
+family 262 of \texttt{openai/math}, pinned to commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}
+\cite{OAIeq,OAImatrix}. This note does not reprove that spectral input
+and does not claim to have checked its Lean dependencies.
+
+Several ingredients have clear prior art. Spectral--kinetic duality is
+standard. Abedinpour, Vignale, and Tokatly describe the non-Abelian
+current transformation and the density-inverted velocity connection
+for two internal states \cite{AVT}; in Pauli coordinates their
+equations (18)--(21) contain the connection used below. Scalar
+gauge-invariant Lieb--Thirring bounds appear in
+Csirik--Laestadius--Tellgren \cite{CLT}. Tellgren develops lower bounds
+using noncollinear magnetization \cite{Tellgren}, and
+Franzke--Holzer discuss covariant matrix kinetic densities and local
+current subtraction \cite{FH}. We therefore do not claim novelty for
+gauge covariance, the current quadratic form by itself, or
+spin-sensitive kinetic-energy estimates as a general idea. The precise
+sharp global theorem, its finite-energy extension and the consequences
+proved here are the proposed contribution. A bounded literature search
+does not establish its priority or make it a resolution of a prominent
+open problem.
+
+\section{States, densities, and the matrix current penalty}
+
+Fix a finite positive integer $m$ and
+$\mathcal H=L^2(\R;\C^m)$. An admissible state is a positive trace-class
+operator $\Gamma$ satisfying the fermionic occupation bound
+$0\leq\Gamma\leq I$ and having finite kinetic energy. Write
+\begin{equation}\label{eq:spectral}
+ \Gamma=\sum_{j\geq1}\nu_j|\psi_j\rangle\langle\psi_j|,
+ \quad 0<\nu_j\leq1,\quad \sum_j\nu_j<\infty,
+ \quad T(\Gamma)=\sum_j\nu_j\int_{\R}\norm{\psi_j'}^2\dd<\infty,
+\end{equation}
+with orthonormal $\psi_j\in H^1(\R;\C^m)$. Zero eigenvalues are omitted.
+Our kinetic-energy convention is $-d^2/dx^2$; physical prefactors are
+not included in the definition of $T$ or $J$.
+
+Define the matrix density, matrix current, and scalar kinetic density by
+\begin{align}
+ R(x)&=\sum_j\nu_j\psi_j(x)\psi_j(x)^*,\label{eq:R}\\
+ J(x)&=\frac{1}{2i}\sum_j\nu_j
+       \bigl(\psi_j'(x)\psi_j(x)^*-
+                         \psi_j(x)\psi_j'(x)^*\bigr),\label{eq:J}\\
+ \tau(x)&=\sum_j\nu_j\norm{\psi_j'(x)}^2.\label{eq:tau}
+\end{align}
+These are defined almost everywhere and do not depend on the chosen
+orthonormal eigenbasis. For example, testing $J$ against a smooth
+compactly supported Hermitian matrix $A$ gives the quadratic-form
+expectation of $(Ap+pA)/2$, where $p=-i\,d/dx$, which depends only on
+$\Gamma$. We write $n=\tr R$ and $j=\tr J$ for charge density and
+charge current. Lower-case $\tr$ acts on $\C^m$; upper-case $\Tr$ is
+the trace on $\mathcal H$.
+
+\begin{lemma}[Basic integrability]\label{lem:integrability}
+For an admissible state, $n\in L^1\cap L^\infty$, $J\in L^2$,
+$\tr R^3\in L^1$, and $\tau\in L^1$. More precisely,
+\begin{equation}\label{eq:bounds}
+ \norm{n}_\infty\leq2\sqrt{\Tr(\Gamma)T(\Gamma)},
+ \qquad \norm{J(x)}_{\mathrm{HS}}^2\leq n(x)\tau(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Regard $F(x)=(\sqrt{\nu_j}\psi_j(x))_j$ as a function with values in
+$\ell^2(\C^m)$. It belongs to the Hilbert-valued Sobolev space $H^1$,
+with $\norm{F}_{L^2}^2=\Tr\Gamma$, $\norm{F'}_{L^2}^2=T$, and
+$\norm{F(x)}^2=n(x)$. The fundamental theorem for
+$\norm{F}^2$ and Cauchy--Schwarz give the first bound. If
+$B=\sum_j\nu_j\psi_j'\psi_j^*$, then
+$\norm B_{\mathrm{HS}}\leq\sqrt{n\tau}$ and
+$J=(B-B^*)/(2i)$, which gives the second bound. Finally,
+$\tr R^3\leq(\tr R)^3=n^3\leq\norm n_\infty^2n$.
+\end{proof}
+
+For positive semidefinite $R$ let $\Sop_R$ be the real self-adjoint
+operator on Hermitian matrices
+\begin{equation}\label{eq:S}
+ \Sop_R(A)=\tfrac12(RA+AR).
+\end{equation}
+The inner product here is $\tr(AB)$. Define the extended-valued penalty
+\begin{equation}\label{eq:Qdef}
+ \Q_R(J)=\sup_{A\in\Herm_m}\{2\tr(AJ)-\tr(RA^2)\}.
+\end{equation}
+This variational definition handles singular densities without taking
+an undefined inverse.
+
+\begin{lemma}[Sylvester formula and completion of squares]\label{lem:sylvester}
+Let $R\geq0$ and $J=J^*$, and let $P_0$ project onto $\ker R$.
+If $P_0JP_0\ne0$, then $\Q_R(J)=+\infty$. Otherwise put
+$A_*=\Sop_R^\dagger J$, with $\dagger$ denoting the Moore--Penrose
+pseudoinverse. Then
+\begin{align}
+ \Q_R(J)&=\tr(JA_*)=\tr(RA_*^2),\label{eq:Qid}\\
+ 2\tr(AJ)-\tr(RA^2)
+ &=\Q_R(J)-\tr\bigl(R(A-A_*)^2\bigr).\label{eq:complete}
+\end{align}
+In an eigenbasis of $R$ with eigenvalues $\lambda_1,\ldots,\lambda_m$,
+\begin{equation}\label{eq:Qentries}
+ \Q_R(J)=2\sum_{\lambda_r+\lambda_s>0}
+            \frac{|J_{rs}|^2}{\lambda_r+\lambda_s}.
+\end{equation}
+The optimizer is unique when $R>0$. In general its only freedom is an
+arbitrary Hermitian block on $\ker R$.
+\end{lemma}
+\begin{proof}
+In that basis $\Sop_R$ multiplies entry $(r,s)$ by
+$(\lambda_r+\lambda_s)/2$. Its kernel consists exactly of the
+Hermitian matrices supported on $\ker R$. A nonzero component of $J$
+there gives an unbounded linear objective with zero quadratic cost.
+Otherwise $\Sop_R A_*=J$, and expanding the quadratic form proves
+\eqref{eq:complete}. The entry formula and optimizer statement follow.
+\end{proof}
+
+For a current arising from \eqref{eq:J}, $P_0JP_0=0$ almost everywhere:
+every vector in $\ker R(x)$ is orthogonal to every
+$\sqrt{\nu_j}\psi_j(x)$, so the zero--zero block of each term in
+\eqref{eq:J} vanishes. Also, for every Hermitian $A$, the pointwise
+identity
+\begin{equation}\label{eq:localcomplete}
+ \sum_j\nu_j\norm{\psi_j'-iA\psi_j}^2
+ =\tau-2\tr(AJ)+\tr(RA^2)\geq0
+\end{equation}
+implies
+\begin{equation}\label{eq:Qbounded}
+ 0\leq\Q_R(J)\leq\tau\qquad\text{almost everywhere}.
+\end{equation}
+In particular the penalty is integrable for every admissible state,
+even if the optimal connection $A_*$ is not locally square integrable.
+
+\section{The sharp global inequality}
+
+\begin{theorem}[Sharp matrix density--current bound]\label{thm:main}
+Assume the inequality in Theorem~\ref{thm:input}. Every admissible
+$\Gamma$ satisfies
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+ T(\Gamma)\geq\frac{\pi^2}{4}\int_{\R}\tr R^3\dd
+                   +\int_{\R}\Q_R(J)\dd.}
+\end{equation}
+The constants are independent of $m$, $\Tr\Gamma$, and the rank of
+$\Gamma$. The coefficient $\pi^2/4$ cannot be increased, and the
+coefficient $1$ of the current term cannot be increased while retaining
+the stated density coefficient.
+\end{theorem}
+
+We first record the usual duality calculation with all constants.
+\begin{lemma}[Kinetic form of the imported inequality]\label{lem:kinetic}
+Under the same assumption,
+\begin{equation}\label{eq:kinetic}
+ T(\Gamma)\geq K\int_{\R}\tr R^3\dd,
+ \qquad K=\frac4{27L^2}=\frac{\pi^2}{4}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $W\geq0$ the fermionic variational principle gives
+\[
+ T(\Gamma)\geq\int\tr(RW)-\Tr(H_W)_-
+             \geq\int\tr(RW)-L\int\tr W^{3/2}.
+\]
+Use $W=cR^2$, where $c=(2/(3L))^2=3\pi^2/4$. This is a legitimate
+potential by Lemma~\ref{lem:integrability}. The resulting coefficient
+is $c-Lc^{3/2}=4/(27L^2)$. This also shows directly why an
+unnormalized matrix trace, rather than $\tr/m$, is essential.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}: the inequality]
+First let $A:\R\to\Herm_m$ be smooth and compactly supported. Solve
+\begin{equation}\label{eq:gaugeode}
+ U'=iAU,\qquad U(0)=I.
+\end{equation}
+Hermiticity of $A$ gives $(U^*U)'=0$, so $U(x)$ is unitary.
+Multiplication by $U$ defines a unitary operator on $\mathcal H$.
+If $\widetilde\Gamma=U^*\Gamma U$, then
+\[
+ T(\widetilde\Gamma)=\sum_j\nu_j\int\norm{\psi_j'-iA\psi_j}^2,
+ \qquad R_{\widetilde\Gamma}=U^*RU.
+\]
+Thus \eqref{eq:kinetic}, unitary invariance of $\tr R^3$, and
+\eqref{eq:localcomplete} imply
+\begin{equation}\label{eq:testA}
+ T(\Gamma)\geq K\int\tr R^3
+          +\int\bigl(2\tr(AJ)-\tr(RA^2)\bigr).
+\end{equation}
+
+It remains to justify optimization over $A$ without a hidden
+regularity assumption. The finite-dimensional pseudoinverse gives a
+measurable, finite matrix $A_*(x)=\Sop_{R(x)}^\dagger J(x)$ almost
+everywhere. For positive integers $M$ set
+\[
+ E_M=\{x:|x|\leq M,\ \norm{A_*(x)}_{\mathrm{HS}}\leq M\},
+ \qquad A_M=1_{E_M}A_*.
+\]
+The sets $E_M$ increase to a full-measure set. By
+Lemma~\ref{lem:sylvester}, the objective in \eqref{eq:testA} for
+$A_M$ is exactly $\int_{E_M}\Q_R(J)$.
+For each fixed $M$, approximate the bounded, compactly supported
+Hermitian function $A_M$ in $L^2$ by smooth compactly supported
+Hermitian functions. The linear integral converges because $J\in L^2$;
+the quadratic integral converges because $R$ is bounded and
+\[
+ \left|\int\tr\bigl(R(A^2-B^2)\bigr)\right|
+ \leq\norm R_\infty\norm{A-B}_{L^2}
+                          (\norm A_{L^2}+\norm B_{L^2}).
+\]
+Consequently \eqref{eq:testA} holds with $A_M$. Monotone convergence,
+using \eqref{eq:Qbounded}, now gives \eqref{eq:main}. Explicit
+extremizers in Section~\ref{sec:equality} prove sharpness.
+\end{proof}
+
+\begin{remark}[Scalar charge current loses information]
+Restricting the supremum in \eqref{eq:Qdef} to scalar matrices
+$A=aI$ yields $\Q_R(J)\geq j^2/n$, with value zero when $n=j=0$.
+For $m=1$ this is an equality. For $m>1$ it can be strict even when
+$j=0$. Thus \eqref{eq:main} includes the scalar current correction
+and can detect additional energy from internal motion.
+\end{remark}
+
+\section{Exact elimination of the prescribed current}\label{sec:search}
+
+For measurable $R\geq0$ and $J=J^*$ define the constrained kinetic
+functional
+\begin{equation}\label{eq:F}
+ \F(R,J)=\inf\{T(\Gamma):\Gamma\text{ admissible},\
+                    R_\Gamma=R,\ J_\Gamma=J\},
+\end{equation}
+with $\inf\varnothing=+\infty$. Equalities of prescribed fields are
+understood almost everywhere.
+
+\begin{theorem}[Exact constrained-search identity]\label{thm:search}
+Suppose $R\in L^1\cap L^\infty$ is positive semidefinite,
+$P_0JP_0=0$ almost everywhere, and
+\begin{equation}\label{eq:regular}
+ A_*:=\Sop_R^\dagger J\in L^2_{\mathrm{loc}}(\R;\Herm_m),
+ \qquad E_J:=\int_{\R}\Q_R(J)\dd<\infty.
+\end{equation}
+Let $U$ be the locally absolutely continuous solution of
+$U'=iA_*U$, $U(0)=I$, and put $\widetilde R=U^*RU$. Then
+\begin{equation}\label{eq:search}
+ \boxed{\F(R,J)=E_J+\F(\widetilde R,0).}
+\end{equation}
+Multiplication by $U^*$ gives an energy-preserving-up-to-$E_J$
+bijection between the two admissible classes. It preserves the full
+occupation spectrum, so the same identity holds after fixing particle
+number, imposing the projection condition, or prescribing occupations.
+This theorem does not require Theorem~\ref{thm:input}.
+\end{theorem}
+
+\begin{proof}
+The ODE is well posed locally because $A_*\in L^1_{\mathrm{loc}}$,
+and its solution is unitary. It belongs to $H^1_{\mathrm{loc}}$.
+For $\widetilde\psi_j=U^*\psi_j$, the product rule gives
+\begin{equation}\label{eq:gaugetransforms}
+ \widetilde R=U^*RU,\qquad
+ \widetilde J=U^*\bigl(J-\Sop_R(A_*)\bigr)U=0.
+\end{equation}
+The products have the required local Sobolev regularity. Globally,
+\[
+ \sum_j\nu_j\int\norm{A_*\psi_j}^2
+        =\int\tr(RA_*^2)=E_J<\infty,
+\]
+so the transformed state has finite kinetic energy. Expanding and using
+$\tr(A_*J)=\tr(RA_*^2)=\Q_R(J)$ gives
+\begin{equation}\label{eq:energyshift}
+ T(U^*\Gamma U)=T(\Gamma)-E_J.
+\end{equation}
+
+Conversely, if $\widetilde\Gamma$ has fields $(\widetilde R,0)$,
+then $\Gamma=U\widetilde\Gamma U^*$ has fields $(R,J)$ by the same
+calculation. Its derivative energy is finite by the displayed weighted
+bound, and $T(\Gamma)=T(\widetilde\Gamma)+E_J$. Conjugation preserves
+positivity, the upper bound $I$, trace, and all eigenvalues. It is
+therefore a bijection with the asserted energy shift. Taking infima
+proves \eqref{eq:search}, including when the two classes are empty.
+\end{proof}
+
+\begin{remark}[What changes under current elimination]
+In the scalar case the density is unchanged. In the matrix case
+$\widetilde R$ may differ from $R$, because $U$ need not commute with
+$R$. Replacing $\F(\widetilde R,0)$ in \eqref{eq:search} by
+$\F(R,0)$ without further assumptions is not justified. Also,
+\eqref{eq:search} is an equivalence of representability problems; it
+does not assert that arbitrary prescribed fields are representable.
+\end{remark}
+
+\section{All equality cases with a regular optimal connection}\label{sec:equality}
+
+For $a>0$ and $b\in\R$ introduce the normalized real profile
+\begin{equation}\label{eq:g}
+ g_{a,b}(x)=\sqrt{\frac{2a}{\pi}}\,
+                         \sech^{1/2}(2a(x-b)).
+\end{equation}
+The substitution $t=\tanh(2a(x-b))$ gives
+\begin{equation}\label{eq:gidentities}
+ \int g_{a,b}^2=1,\qquad
+ \int|g_{a,b}'|^2=\frac{a^2}{2},\qquad
+ \int g_{a,b}^6=\frac{2a^2}{\pi^2}.
+\end{equation}
+Moreover $g_{a,b}$ is the positive eigenfunction of
+$-d^2/dx^2-3a^2\sech^2(2a(x-b))$ with eigenvalue $-a^2$.
+
+\begin{theorem}[Rigidity in the regular-connection class]\label{thm:equality}
+Assume both parts of Theorem~\ref{thm:input}. Let $\Gamma$ be admissible
+and suppose its optimal connection $A_*=\Sop_R^\dagger J$ belongs to
+$L^2_{\mathrm{loc}}$. Equality holds in \eqref{eq:main} if and only if
+$\Gamma$ is the orthogonal projection onto the span of
+\begin{equation}\label{eq:extremizers}
+ \psi_j(x)=U(x)V e_j g_{a_j,b_j}(x),\qquad 1\leq j\leq k\leq m,
+\end{equation}
+where $V$ is a constant unitary matrix, $U$ is a locally $H^1$ unitary
+matrix function, $a_j>0$, and the additional derivative energy is finite:
+\begin{equation}\label{eq:finitegauge}
+ \sum_{j=1}^k\int g_{a_j,b_j}^2\norm{U'Ve_j}^2<\infty.
+\end{equation}
+The zero projection is included by allowing $k=0$. There is no claim
+here of an equality classification when $A_*$ fails the stated local
+regularity condition; the inequality itself has no such condition.
+\end{theorem}
+
+\begin{proof}[Sufficiency]
+The orbitals in \eqref{eq:extremizers} are orthonormal: different
+internal directions are orthogonal pointwise, and each scalar profile
+has norm one. Their real, fixed-basis versions have zero matrix current
+and energy $K\int\tr R^3$ by \eqref{eq:gidentities}. Put
+$A=-iU'U^*$, a Hermitian matrix in $L^2_{\mathrm{loc}}$.
+After the local rotation,
+$J=\Sop_R(A)$ and the additional energy is $\int\tr(RA^2)$.
+The canonical optimizer is
+$A_*=A-P_0AP_0$; the removed block acts only on the kernel of $R$.
+Consequently
+$\Q_R(J)=\tr(RA_*^2)=\tr(RA^2)$, proving equality. This also shows
+that these examples belong to the regular-connection class.
+\end{proof}
+
+\begin{proof}[Necessity]
+Theorem~\ref{thm:search} gauges $\Gamma$ to a state
+$\widetilde\Gamma$ with zero current and
+$T(\widetilde\Gamma)=K\int\tr\widetilde R^3$. In the proof of
+Lemma~\ref{lem:kinetic}, use
+$W=(3\pi^2/4)\widetilde R^2$. Equality of the two ends of the chain
+forces both equality in \eqref{eq:LT} and equality in the fermionic
+variational principle. The imported classification puts $W$ in the
+form \eqref{eq:Wclass}.
+
+For completeness, equality in that variational principle makes
+$\widetilde\Gamma$ the identity on the negative spectral subspace
+of $H_W$, zero on its positive spectral subspace, and permits arbitrary
+occupations only on $\ker H_W$. The latter kernel is zero for the
+potentials \eqref{eq:Wclass}. Indeed, each nonzero scalar channel has
+an exponentially decaying potential. A zero-energy $L^2$ solution $f$
+is in $H^2$, hence bounded; integrating $f''=-wf$ at infinity first
+shows that the limiting derivative and limiting value vanish. A second
+integration gives
+\[
+ f(x)=-\int_x^\infty(t-x)w(t)f(t)\,dt.
+\]
+For sufficiently large $x$, the integral of $(t-x)|w(t)|$ is less
+than one. Taking the supremum over the tail forces $f$ to vanish
+there, and ODE uniqueness forces $f=0$. A free channel also has no
+$L^2$ zero-energy solution.
+
+Thus $\widetilde\Gamma$ is exactly the negative spectral projection.
+Its normalized eigenfunctions are $Ve_jg_{a_j,b_j}$ by
+\eqref{eq:g}. Reversing the gauge gives \eqref{eq:extremizers}.
+The finiteness condition follows from
+$\int\tr(RA_*^2)=\int\Q_R(J)<\infty$.
+\end{proof}
+
+\begin{corollary}[Sharpness and occupation rigidity]
+Both coefficients in \eqref{eq:main} are optimal. A nonzero equality
+state in Theorem~\ref{thm:equality} has integer particle number
+$k\leq m$ and every nonzero occupation equals one.
+\end{corollary}
+\begin{proof}
+One scalar profile with $U=I$ attains the density coefficient, so that
+coefficient cannot increase. For $m=1$, use $U(x)=e^{ivx}$ with
+$v\ne0$. Then $J=vR$, $\int\Q_R(J)=v^2$, and the same profile
+saturates \eqref{eq:main}, proving the sharpness of the coefficient
+of the current term. The occupation statement follows from the
+projection classification.
+\end{proof}
+
+\section{Two internal states and a current invisible to charge}\label{sec:two}
+
+For $m=2$, let $\boldsymbol\sigma$ be the three Pauli matrices and write
+\begin{equation}\label{eq:pauli}
+ R=\tfrac12(nI+\mathbf s\cdot\boldsymbol\sigma),\qquad
+ J=\tfrac12(jI+\mathbf q\cdot\boldsymbol\sigma).
+\end{equation}
+Here $n=\tr R$, $j=\tr J$, and all components of $\mathbf s$ and
+$\mathbf q$ are real. On the set $n>|\mathbf s|$, the density is
+positive definite and a direct solution of the Sylvester equation gives
+\begin{align}
+ \Q_R(J)
+ &=\frac{|\mathbf q|^2}{n}
+    +\frac{(nj-\mathbf s\cdot\mathbf q)^2}
+                         {n(n^2-|\mathbf s|^2)},\label{eq:pauliQ}\\
+ \tr R^3&=\tfrac14(n^3+3n|\mathbf s|^2).\label{eq:pauliR}
+\end{align}
+To verify \eqref{eq:pauliQ}, write $A_*=a_0I+\mathbf a\cdot
+\boldsymbol\sigma$. The equations are
+$j=na_0+\mathbf s\cdot\mathbf a$ and
+$\mathbf q=n\mathbf a+a_0\mathbf s$. Solving them and computing
+$\tr(JA_*)=ja_0+\mathbf q\cdot\mathbf a$ gives the formula.
+At singular $R$ one must use \eqref{eq:Qdef} or
+\eqref{eq:Qentries}; division by $n^2-|\mathbf s|^2$ is not prescribed.
+
+For a positive-definite two-channel density, Theorem~\ref{thm:main}
+therefore becomes the explicit inequality
+\begin{equation}\label{eq:twoinequality}
+ T(\Gamma)\geq\frac{\pi^2}{16}\int(n^3+3n|\mathbf s|^2)
+ +\int\left\{\frac{|\mathbf q|^2}{n}
+ +\frac{(nj-\mathbf s\cdot\mathbf q)^2}
+                           {n(n^2-|\mathbf s|^2)}\right\}.
+\end{equation}
+The $\mathbf q$ term can be nonzero with $j=0$. The following exact
+family makes the distinction quantitative.
+
+Choose $g_1=g_{a_1,b_1}$ and $g_2=g_{a_2,b_2}$ with different squared
+profiles, and set
+\[
+ U_v(x)=e^{ivx\sigma_x},\qquad
+ \psi_1=U_ve_1g_1,\quad\psi_2=U_ve_2g_2,
+ \quad\Gamma_v=|\psi_1\rangle\langle\psi_1|
+             +|\psi_2\rangle\langle\psi_2|.
+\]
+With $D=\diag(g_1^2,g_2^2)$, its fields are
+\begin{equation}\label{eq:examplefields}
+ R_v=U_vDU_v^*,\qquad
+ J_v=\frac v2(g_1^2+g_2^2)\sigma_x,
+ \qquad\tr J_v=0.
+\end{equation}
+Since $A=v\sigma_x$ and $A^2=v^2I$,
+\begin{equation}\label{eq:examplecost}
+ \Q_{R_v}(J_v)=v^2(g_1^2+g_2^2),\qquad
+ \int\Q_{R_v}(J_v)=2v^2.
+\end{equation}
+Direct calculation gives
+\begin{equation}\label{eq:exampleenergy}
+ T(\Gamma_v)=\frac{a_1^2+a_2^2}{2}+2v^2,
+ \qquad
+ K\int\tr R_v^3=\frac{a_1^2+a_2^2}{2}.
+\end{equation}
+Every member saturates the theorem. In addition,
+\[
+ \norm{[R_v,J_v]}_{\mathrm{HS}}^2
+   =\frac{v^2}{2}(g_1^2+g_2^2)^2(g_1^2-g_2^2)^2,
+\]
+so density and current do not commute wherever the profiles differ and
+$v\ne0$. This is not merely a pair of scalar currents in a fixed
+density eigenbasis. The charge-current correction $j^2/n$ is zero,
+whereas the exact additional kinetic energy grows as $2v^2$.
+
+\section{Verification, precise limits, and further questions}
+
+The accompanying script \texttt{verification\_spin\_current.py} checks
+the $2\times2$ Sylvester identity, the noncommutative quadratic
+completion, the Pauli-coordinate formula, the spectral--kinetic
+constant, the soliton normalization and moments, and the rotating
+two-channel example. These are reproducible symbolic checks of
+finite-dimensional algebra and elementary integrals. They do not
+verify the imported spectral theorem, the functional-analytic
+approximation argument, or the entirety of this paper in a proof
+assistant.
+
+The results have three distinct scopes. The global inequality holds
+for all finite-energy trace-class $0\leq\Gamma\leq I$ with finite
+internal dimension, including rank-changing matrix densities. The
+exact constrained-search identity additionally requires the optimal
+connection in $L^2_{\mathrm{loc}}$. The complete equality
+classification is asserted in that same regularity class and uses the
+imported equality classification, not only the spectral inequality.
+
+The line $\R$ is essential to the simple current-elimination proof:
+every locally integrable one-dimensional Hermitian connection can be
+removed by an ODE. Periodic boundary conditions can retain holonomy,
+and higher-dimensional connections can have curvature. Those settings
+require separate arguments. Another concrete next question is whether
+every equality state in the unrestricted finite-energy class
+automatically has a sufficiently regular removable optimal connection;
+that assertion is not needed or established here.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{OAIeq}
+OpenAI mathematics collection,
+\emph{Equality cases in the sharp one-dimensional matrix
+Lieb--Thirring inequality}, 5 October 2026, Theorem 1.1.
+Repository commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Equality-cases-in-the-sharp-one-dimensional-matrix-Lieb-Thirring-inequality-October-5-2026/build/sections/introduction.tex}{Pinned theorem source}.
+
+\bibitem{OAImatrix}
+OpenAI mathematics collection,
+\emph{Sharp one-dimensional Lieb--Thirring inequalities for matrix
+potentials}, 5 October 2026, Theorem 1.1, same repository commit.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-one-dimensional-Lieb-Thirring-inequalities-for-matrix-potentials-October-5-2026}{Pinned manuscript directory}.
+
+\bibitem{AVT}
+S.~H.~Abedinpour, G.~Vignale, and I.~V.~Tokatly,
+\emph{Gauge-invariant formulation of spin-current-density functional
+theory}, Physical Review B \textbf{81} (2010), 125123.
+\href{https://doi.org/10.1103/PhysRevB.81.125123}{doi:10.1103/PhysRevB.81.125123};
+\href{https://arxiv.org/abs/0902.0374}{arXiv:0902.0374}.
+
+\bibitem{CLT}
+M.~A.~Csirik, A.~Laestadius, and E.~I.~Tellgren,
+\emph{Thermodynamic limit for the magnetic uniform electron gas and
+representability of density-current pairs}, Journal of Mathematical
+Physics \textbf{65} (2024), 113301, especially Corollary IV.2.
+\href{https://doi.org/10.1063/5.0198786}{doi:10.1063/5.0198786};
+\href{https://arxiv.org/abs/2401.10885}{arXiv:2401.10885}.
+
+\bibitem{Tellgren}
+E.~I.~Tellgren, \emph{Universal lower bounds on the kinetic energy of
+electronic systems with noncollinear magnetism}, Physical Review A
+\textbf{97} (2018), 022513.
+\href{https://doi.org/10.1103/PhysRevA.97.022513}{doi:10.1103/PhysRevA.97.022513};
+\href{https://arxiv.org/abs/1802.04238}{arXiv:1802.04238}.
+
+\bibitem{FH}
+Y.~J.~Franzke and C.~Holzer, \emph{Current-dependent meta-GGA and local
+hybrid functionals for relativistic NMR shifts}, preprint, 23 November
+2026, especially Appendix C.
+\href{https://arxiv.org/html/2611.31432v1}{arXiv:2611.31432v1}.
+\end{thebibliography}
+\end{document}

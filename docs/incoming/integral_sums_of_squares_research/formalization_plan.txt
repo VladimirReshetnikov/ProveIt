@@ -1,0 +1,59 @@
+FORMALIZATION ROADMAP -- NOT A CHECKED LEAN PROOF
+
+This file is a dependency plan. It contains neither a claimed compiled
+formal proof nor axioms disguised as new theorem proofs.
+
+Definitions
+  IntegralGram n: symmetric integer n-by-n matrix positive definite over Q.
+  GramFactor G m: integer B:m-by-n with transpose(B)*B=G.
+  NonzeroRows B; RowSignedPermutationEquivalent B C.
+  GramLength G: least m with a factor, or infinity.
+  DiscriminantGroup Q: Q^{-1}Z^N / Z^N.
+  DiscriminantPairing: Q/Z-valued bilinear pairing induced by Q.
+  IntegralOverlattice Q: full lattice containing Z^N in Q^N, integral for Q.
+
+Classical proof dependency order
+  1. Nonzero rows give m-n+1 distinct nonsingular maximal minors.
+  2. Cauchy-Binet -> nonzeroRowCount <= n+det(G)-1.
+  3. Primitive saturation and complement in a unimodular lattice.
+     Prove restriction to the integral dual is surjective by splitting
+     primitive free abelian subgroups. Deduce equal discriminants.
+  4. Blichfeldt cube estimate -> shortest squared norm <= r*delta^(1/r).
+  5. Recursively shortest projected basis exists and prefixes are primitive.
+     Projected Gram determinant = det(K)/prefix Gram determinant.
+     Integral prefix determinants >=1; size reduction then gives
+     |H_ij| <= k^2 D.
+  6. Integral overlattices <-> bilinearly isotropic discriminant subgroups.
+     index=|T| and det(M)=det(Q)/|T|^2.
+  7. A group of order <=D has <=floor(log2D) generators.
+  8. Exact extraction B=U^{-1}C^{-1}J; prove integral and B^T B=G.
+  9. Aut(Z^N) consists of signed permutations.
+ 10. Fixed-domain completeness: every factor pulls back one enumerated
+     ambient lattice, and all isometries of that ambient lattice give the
+     same signed-row-permutation class.
+ 11. Candidate count <=F(D), independent of the domain rank.
+ 12. Canonical row normalization gives exact orbit deduplication.
+
+Quantum interface
+  Import the pinned source declaration
+    QL.Minimal.UnitVectorsFromGramTheorem
+  from
+    anthropics/formal-math
+    commit 487d55985d80f85f6b749248c513ec43eae38336
+    lattices/PaperDefs/P01/Cases.lean.
+  Match the exact fixed-width input/output encoding in that file.
+  The source returns a list containing all unit directions with probability
+  >=2/3 on every positive-definite integral Gram input, within a fixed bound.
+  Filter exact norm-one outputs, check an integral orthonormal basis,
+  and prove the resulting recognition procedure has no false positives.
+
+Algorithmic proof work still required in a complete formalization
+  - Implement finite Gram-box enumeration and HNF/SNF group arithmetic.
+  - Prove exact bit-size and running-time bounds, including extraction.
+  - Prove independent repetition failure <=3^{-s}.
+  - Use a finite union bound for complete enumeration.
+  - Prove fixed-polynomial classical overhead on the source quantum RAM.
+  - Prove the final quasipolynomial specializations from the parameter bound.
+
+The supplied Python verification is evidence about finite examples and
+implementation conventions; it does not discharge these formalization tasks.

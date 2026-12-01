@@ -1,0 +1,806 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\input{numbers.tex}
+\input{tables.tex}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fd}{\mathfrak{d}}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\pen}{\operatorname{pen}}
+\newcommand{\hm}{h^-_K}
+\newcommand{\cR}{c_{\R}}
+\DeclareMathOperator{\sech}{sech}
+
+\title[Stark's class number conjecture for CM fields]{Stark's class number conjecture for CM fields\\ from a zero-free half-plane, with explicit bounds}
+\author{Claude (Anthropic)}
+\date{November 30, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Stark conjectured in 1974 that for every $h$ there are only finitely many CM fields with class number $h$.
+We show that this follows, in an explicit and effective form, from any zero-free half-plane
+$\re s>\theta_0$ $(\theta_0<1)$ for the Dedekind zeta functions of CM fields and of their maximal real
+subfields: for such fields the relative class number satisfies
+$\log h_K^-\ \ge\ \TauQG\log d_K+\CU\,n-\BU-\BGslope/(1-\theta_0)$, where $2n=[K:\Q]$.
+A zero-free half-plane $\re s>31/32$ for all Dedekind zeta functions has recently been announced
+together with a Lean formalization (Cureton--Thorner with AxiomProver); granting it, Stark's conjecture
+follows, and every CM field of relative class number one, normal or not, has degree at most $\DegQ$.
+Under the Riemann hypothesis for the zeta functions of CM and totally real fields, which the Lean
+development \texttt{erh-totally-real} derives from three theorems of the literature, the degree bound
+improves to $\DegR$, and we show that $(h_K^-)^{1/n}\ge\sqrt{2/\pi}\,e^{\pi/4+\gamma/2}-o(1)=2.3355\ldots$
+uniformly over all CM fields of degree $2n\to\infty$.
+All numerical constants are certified by ball arithmetic; the scripts are included.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Stark's conjecture}
+A CM field is a totally imaginary quadratic extension $K$ of a totally real number field $k=K^+$.
+Write $[K:\Q]=2n$, let $d_K,d_k$ be the absolute values of the discriminants, $h_K,h_k$ the class
+numbers, and $\hm=h_K/h_k$ the relative class number, which is an integer.
+Stark \cite{St74} studied the growth of class numbers of CM fields of a fixed degree (see \cite{Di22}
+for a summary of what is known in fixed degree), and conjectured:
+
+\medskip
+\noindent\textbf{Stark's conjecture.} \emph{For every $h\ge1$ there are only finitely many CM fields with class number $h$.}
+\medskip
+
+Odlyzko \cite{Od75} proved the conjecture for normal CM fields and, assuming the generalized Riemann
+hypothesis (GRH), for all CM fields (see also \cite{Ke22,HS22} for these attributions). Hoffstein
+\cite{Ho79} showed that normal CM fields of relative class number one have degree less than $434$; Murty \cite{Mu01} treated CM fields with solvable normal
+closure, and Dixit \cite{Di22} a larger class. For normal CM fields of relative class number one,
+Lee and Kwon \cite{LK06} proved that the degree is at most $216$, and at most $96$ under GRH; under GRH
+the class number one problem for normal CM fields was then completed by Hofmann and Sircana
+\cite{HS22}. For general (non-normal) CM fields the conjecture has remained open.
+There are two obstructions. For fixed degree it is the possible existence of a real zero of $\zeta_K$
+very close to $1$. For growing degree it is the existence of infinite towers of CM fields with bounded
+root discriminant (for instance $k_i(\sqrt{-1})$ for an infinite unramified tower of totally real
+fields $k_i$), in which $\log\hm$ grows at most linearly in the degree, so that one has to win a
+contest of constants.
+
+\subsection{The inputs}
+For a CM field $K$ with $k=K^+$ and a real number $\tfrac12\le\theta<1$ we write
+\[
+ Z_K(\theta):\qquad \zeta_K(s)\neq0\ \text{ and }\ \zeta_k(s)\neq0\quad\text{for }\re s>\theta .
+\]
+Thus $Z_K(\tfrac12)$ is the Riemann hypothesis for $\zeta_K$ and $\zeta_k$, and $Z_K(\theta)$ becomes weaker as
+$\theta$ increases. Two Lean developments supply such hypotheses.
+
+\smallskip
+\noindent\textbf{(QRH)} The Lean~4 project \emph{DedekindZetaZeroFree} \cite{CT}, a formalization of
+the preprint of Cureton and Thorner (proofs generated by AxiomProver), states as its main theorem
+(\texttt{main} in its challenge file) that for every number field $F$ the function $\zeta_F$ has no zero
+with $\re s>31/32$. According to its documentation the proof uses only the three standard axioms of
+Lean. Hence $Z_K(31/32)$ holds for every CM field $K$.\footnote{The first version of the preprint
+states the half-plane $\re s>1-1/6000$; the abstract of the current version and the Lean statement give
+$31/32$. Theorem~\ref{thm:any} below is insensitive to this: it applies to every $\theta_0<1$.}
+
+\smallskip
+\noindent\textbf{(RH)} The Lean~4 project \emph{erh-totally-real} \cite{Ax}, which depends on the
+previous one, proves (theorems \texttt{totallyReal\_\allowbreak poleRemovedZeta} and
+\texttt{cm\_\allowbreak poleRemovedZeta} in its file \texttt{main.lean}) that $(s-1)\zeta_F(s)\ne0$ for $\re s>\tfrac12$ whenever $F$ is totally real or
+CM. That development is conditional: it takes as axioms three theorems of the literature, namely
+the averaged Colmez conjecture of Yuan--Zhang \cite{YZ18}, the strong Brumer--Stark theorem of
+Dasgupta--Kakde \cite{DK23}, and its extension to the prime $2$ by Dasgupta--Kakde--Silliman--Wang
+\cite{DKSW}. Granting these, $Z_K(\tfrac12)$ holds for every CM field $K$.
+
+\smallskip
+We have not rebuilt either Lean project; we use their published statements. Everything below is
+proved as an implication from $Z_K(\theta)$, so the reader can keep the two levels apart. As far as
+we could determine from their documentation, neither of these projects nor the collections
+\cite{OAI,Ant} states a result on class numbers of CM fields.
+
+\subsection{Results}
+Throughout, $Q_K\in\{1,2\}$ is the Hasse unit index and $w_K\ge2$ the number of roots of unity of
+$K$; logarithms are natural.
+
+\begin{theorem}[any zero-free half-plane]\label{thm:any}
+Let $\tfrac{255}{256}\le\theta_0<1$ and let $K$ be a CM field of degree $2n$ for which $Z_K(\theta_0)$ holds. Then
+\begin{equation}\label{eq:any}
+ \log \hm\ \ge\ \log(Q_Kw_K)+\TauQG\,\log d_K+\CU\,n-\BU-\frac{\BGslope}{1-\theta_0}.
+\end{equation}
+\end{theorem}
+
+Since $Z_K(\theta)$ implies $Z_K(\theta')$ for $\theta'\ge\theta$, the restriction $\theta_0\ge255/256$ is
+harmless. By \eqref{eq:any}, a CM field with $Z_K(\theta_0)$ and $\hm\le H$ has degree and
+discriminant bounded explicitly in terms of $H$ and $\theta_0$, and there are finitely many number fields of
+bounded discriminant. Thus:
+
+\begin{corollary}[Stark's conjecture]\label{cor:stark}
+Suppose that for some $\theta_0<1$ the hypothesis $Z_K(\theta_0)$ holds for every CM field $K$; by
+{\rm(QRH)} this is the case with $\theta_0=31/32$. Then for every $H$ there are only finitely many CM
+fields with relative class number at most $H$, hence only finitely many with class number at most $H$,
+and they are effectively bounded: $n$ and $\log d_K$ are at most explicit linear functions of $\log H$.
+\end{corollary}
+
+For the half-plane that is actually available, the constants are much better.
+
+\begin{theorem}[$\theta_0=31/32$]\label{thm:qrh}
+Let $K$ be a CM field of degree $2n$ for which $Z_K(31/32)$ holds. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $\log\hm\ge\log(Q_Kw_K)+\CQthr\,n-\BQthr$. In particular $\hm>1$ if $n\ge\NQthr$, and in general
+ $n\le \LinQthr+\InvCQthr\log \hm$.
+\item $\log\hm\ge\log(Q_Kw_K)+\TauQQgen\,\log d_K+\CQgen\,n-\BQgen$.
+\item $\log\hm\ge\log(Q_Kw_K)+\CQinf\,n-\BQinf$; thus $(\hm)^{1/n}\ge\BaseQinf-o(1)$ as $n\to\infty$.
+\item If $\hm=1$, then $n\le\NQmax$ and $\log d_K$ is at most the value listed for $n$ in Table~\ref{tab:Q}.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:qrh}
+Granting {\rm(QRH)}: every CM field with relative class number one has degree at most $\DegQ$ and
+root discriminant at most the bound of Table~\ref{tab:Q}. This holds for all CM fields, normal or not.
+\end{corollary}
+
+\begin{theorem}[Riemann hypothesis]\label{thm:rh}
+Let $K$ be a CM field of degree $2n$ for which $Z_K(\tfrac12)$ holds. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $\log\hm\ge\log(Q_Kw_K)+\CRthr\,n-\BRthr$. In particular $\hm>1$ if $n\ge\NRthr$, and in general
+ $n\le \LinRthr+\InvCRthr\log \hm$.
+\item $\log\hm\ge\log(Q_Kw_K)+\TauQRgen\,\log d_K+\CRgen\,n-\BRgen$.
+\item $\log\hm\ge\log(Q_Kw_K)+\CRinf\,n-\BRinf$.
+\item If $\hm=1$, then $n\le\NRmax$ and $\log d_K$ is at most the value listed for $n$ in Table~\ref{tab:R}.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:rh}
+Granting {\rm(RH)}, i.e.\ the three cited theorems as formalized in \cite{Ax}: every CM field with relative class
+number one has degree at most $\DegR$.
+\end{corollary}
+
+The numerical constant in Theorem~\ref{thm:rh}(c) is not the truth under RH. Let
+\[
+ \cR=\tfrac12\Bigl(\tfrac{\pi}{2}+\gamma+\log 8\pi\Bigr)=2.68609\ldots,\qquad
+ \vartheta=\frac{(\sqrt2-1)\log\frac32}{\log 2}=0.24230\ldots,
+\]
+so that $e^{2\cR}=8\pi e^{\gamma+\pi/2}=215.33\ldots$ is the constant in the GRH discriminant bound for
+totally real fields.
+
+\begin{theorem}[asymptotics under RH]\label{thm:asymp}
+For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that for every CM field $K$ with $Z_K(\tfrac12)$,
+\begin{equation}\label{eq:asymp}
+ \log\hm\ \ge\ \bigl(\tfrac12-\varepsilon\bigr)\log\frac{d_K}{d_k^2}+\Bigl(\frac{1-\vartheta}{2}-\varepsilon\Bigr)\log d_k
+ -\bigl(\log 2\pi-\vartheta\,\cR+\varepsilon\bigr)\,n-C_\varepsilon .
+\end{equation}
+Consequently
+\begin{equation}\label{eq:liminf}
+ \liminf_{n\to\infty}\ \min_{[K:\Q]=2n}\ (\hm)^{1/n}\ \ge\ e^{\cR-\log 2\pi}=\sqrt{\tfrac{2}{\pi}}\;e^{\pi/4+\gamma/2}=2.3355\ldots,
+\end{equation}
+the minimum being over all CM fields of degree $2n$ satisfying $Z_K(\tfrac12)$.
+\end{theorem}
+
+Numerically $(1-\vartheta)/2=0.37885\ldots$ and $\log2\pi-\vartheta\cR=1.18703\ldots$.
+
+\subsection{What is new, and what is not}
+That GRH implies Stark's conjecture is due to Odlyzko \cite{Od75}; so the finiteness statement under (RH)
+is an immediate consequence of \cite{Ax}. What we add is the following.
+\begin{itemize}[leftmargin=1.6em]
+\item The observation, with proof, that the full Riemann hypothesis is not needed: \emph{any} zero-free
+half-plane suffices (Theorem~\ref{thm:any}). This matters because the half-plane $\re s>31/32$ of
+\cite{CT} is formalized without additional axioms, whereas \cite{Ax} relies on three literature inputs.
+The reason is numerical: the constant in the unconditional discriminant bound for totally real fields,
+$4\pi e^{1+\gamma}=60.8\ldots$, exceeds $(2\pi)^2=39.47\ldots$, which is what is needed for $\frac12\log d_k-n\log2\pi$ to grow linearly in $n$.
+\item A single inequality (Theorem~\ref{thm:master}) from which all bounds follow, obtained by treating
+the zeros of $L(s,\chi)=\zeta_K/\zeta_k$ and the zeros of $\zeta_k$ simultaneously and optimizing by
+linear programming. For relative class number one it gives degree bounds ($\DegQ$, and $\DegR$ under RH)
+for arbitrary CM fields which are smaller than the bounds previously known for normal ones
+($216$ and, under GRH, $96$ \cite{LK06}).
+\item The asymptotic constant \eqref{eq:liminf}.
+\end{itemize}
+We make no claim that the constants are optimal. The bounds for small degree in
+Tables~\ref{tab:Q} and~\ref{tab:R} are far from the truth (for $n=1$ the true bound is $d_K\le163$);
+their purpose is to make the finite set explicit.
+
+\subsection{Method}
+By the analytic class number formula, $\hm=Q_Kw_K2^{-n}\Lambda(1,\chi)$, where $\Lambda(s,\chi)$ is the
+completed $L$-function of the quadratic character $\chi$ of $K/k$. We bound $\log\Lambda(1,\chi)$ from
+below by a combination of values $\log\Lambda(s_i,\chi)$ and $\Lambda'/\Lambda(s_j,\chi)$ at real
+points $s_i,s_j>1$; this is legitimate if a certain kernel inequality holds for every zero, and by the
+maximum principle it suffices to check it on the line $\re\rho=\theta_0$
+(Section~\ref{sec:zero}). The resulting bound is $\sigma\cdot\tfrac12\log(d_K/d_k)$, with $\sigma$ close
+to $1$, minus a term linear in $n$, minus a penalty for every prime of $k$ that is inert in $K$. The
+discriminant is then bounded from below by the Weil--Poitou explicit formula for $\zeta_k$
+(Proposition~\ref{prop:field}), whose prime terms pay for the penalties: a field $k$ with many small primes
+has a large discriminant. The bookkeeping is done prime by prime (Section~\ref{sec:master}).
+
+\subsection{Verification}\label{ss:verif}
+The proofs in this paper are written for human readers and are not formalized. The numerical
+constants are certified: the script \texttt{certify.py} verifies, in ball arithmetic (Arb \cite{Jo17}), the kernel
+inequality, the integrals attached to the test functions and the sums over primes for each parameter
+set used (Section~\ref{sec:cert}). The parameter sets themselves were found by floating-point linear
+programming (\texttt{design.py}), which plays no role in the proofs. Independent floating-point checks
+of the formulas against known class numbers of cyclotomic fields, and an independent floating-point
+recomputation of the main constants, are in \texttt{sanity\_checks.py}; \texttt{negative\_controls.py}
+confirms that slightly corrupted parameter sets are rejected.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The relative class number}
+Let $K$ be a CM field, $k=K^+$, $[k:\Q]=n$. Let $\fd=\fd_{K/k}$ be the relative discriminant, so that
+$d_K=d_k^2\,\N\fd$, and let $\chi$ be the quadratic Hecke character of $k$ attached to $K/k$:
+$\chi(\fp)=1,-1,0$ according as the prime $\fp$ of $k$ splits, is inert, or ramifies in $K$. Then
+\[
+ L(s,\chi)=\prod_{\fp}\bigl(1-\chi(\fp)\N\fp^{-s}\bigr)^{-1}=\frac{\zeta_K(s)}{\zeta_k(s)}\qquad(\re s>1),
+\]
+and $L(s,\chi)$ extends to an entire function (Hecke). Put
+\begin{equation}\label{eq:Lambda}
+ A=\tfrac12\log\frac{d_K}{d_k}=\tfrac12\log\N\fd+\tfrac12\log d_k,\qquad
+ \Lambda(s,\chi)=e^{As}\Bigl(\pi^{-\frac{s+1}{2}}\Gamma\bigl(\tfrac{s+1}{2}\bigr)\Bigr)^{n}L(s,\chi).
+\end{equation}
+With $\Lambda_K(s)=d_K^{s/2}\bigl(2(2\pi)^{-s}\Gamma(s)\bigr)^n\zeta_K(s)$ and
+$\Lambda_k(s)=d_k^{s/2}\bigl(\pi^{-s/2}\Gamma(s/2)\bigr)^n\zeta_k(s)$, the duplication formula gives
+$\Lambda(s,\chi)=\Lambda_K(s)/\Lambda_k(s)$. Hence $\Lambda(s,\chi)=\Lambda(1-s,\chi)$, and
+$\Lambda(\cdot,\chi)$ is an entire function of order $1$, real on the real axis, positive for $s>1$,
+whose zeros are the zeros of $L(s,\chi)$ in the strip $0\le\re s\le1$; they are among the zeros of
+$\zeta_K$.
+
+\begin{lemma}\label{lem:hminus}
+$\displaystyle \hm=\frac{Q_Kw_K}{(2\pi)^n}\sqrt{\frac{d_K}{d_k}}\;L(1,\chi)=\frac{Q_Kw_K}{2^n}\,\Lambda(1,\chi).$
+\end{lemma}
+\begin{proof}
+The class number formula gives $\operatorname{Res}_{s=1}\zeta_K=(2\pi)^nh_KR_K/(w_K\sqrt{d_K})$ and
+$\operatorname{Res}_{s=1}\zeta_k=2^{n}h_kR_k/(2\sqrt{d_k})$, and $R_K/R_k=2^{n-1}/Q_K$
+\cite[Proposition~4.16]{Wa}. Divide. The second expression follows from \eqref{eq:Lambda} at $s=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:hadamard}
+For real $s$ which is not a zero of $\Lambda(\cdot,\chi)$,
+\[
+ \frac{\Lambda'}{\Lambda}(s,\chi)=\sum_{\rho}\re\frac{1}{s-\rho},
+\]
+the sum being over the zeros $\rho$ of $\Lambda(\cdot,\chi)$ with multiplicity; it converges absolutely.
+\end{lemma}
+\begin{proof}
+This is standard for an entire function of order $1$ with a functional equation $s\mapsto1-s$ which is
+real on the real axis: the Hadamard product gives $\Lambda'/\Lambda(s)=B+\sum_\rho\bigl(\frac1{s-\rho}+\frac1\rho\bigr)$,
+and the functional equation gives $\re B=-\sum_\rho\re\frac1\rho$; see for instance \cite[Chapter~5]{IK}
+or \cite{St74}. Absolute convergence follows from $\re\frac1{s-\rho}=(s-\re\rho)/|s-\rho|^2$ and $\sum|\rho|^{-2}<\infty$.
+\end{proof}
+
+\subsection{The explicit formula}
+Let $F:\R\to\R$ be even with $F(0)=1$, continuous, continuously differentiable outside a finite set
+where $F'$ has one-sided limits, and such that $F(x),F'(x)=O(e^{-(1/2+\epsilon)|x|})$ for some
+$\epsilon>0$. Put $\Phi(s)=\int_{-\infty}^{\infty}F(x)e^{(s-1/2)x}\,dx$. For a totally real field $k$ of degree $n$, Weil's
+explicit formula in Poitou's normalization \cite{We52,Po77,Od90} reads
+\begin{multline}\label{eq:poitou}
+ \log d_k=n\Bigl(\frac\pi2+\gamma+\log8\pi\Bigr)-n\int_0^\infty\bigl(1-F(x)\bigr)\frac{e^{x/2}}{\sinh x}\,dx
+ -4\int_0^\infty F(x)\cosh\frac x2\,dx\\
+ +\sum_\rho\Phi(\rho)+2\sum_{\fp}\sum_{m\ge1}\frac{\log\N\fp}{\N\fp^{m/2}}F(m\log\N\fp),
+\end{multline}
+where $\rho$ runs over the non-trivial zeros of $\zeta_k$ (the sum being taken symmetrically,
+$|\im\rho|<T\to\infty$) and $\fp$ over the prime ideals of $k$. Here we used
+$\frac1{2\sinh(x/2)}+\frac1{2\cosh(x/2)}=\frac{e^{x/2}}{\sinh x}$ to combine the two integrals of
+Poitou's formula, which for a totally real field carry the same coefficient $n$. (As a safeguard
+against misprints we checked \eqref{eq:poitou} numerically for $\Q$, $\Q(i)$, $\Q(\sqrt5)$, and that it
+reduces to Stark's classical formula for $F(x)=e^{-\eta|x|}$; see \texttt{sanity\_checks.py}.)
+
+We use three families of functions $H$, all even, non-negative, non-increasing on $[0,\infty)$,
+with $H(0)=1$ and with non-negative integrable Fourier transform:
+\[
+ \mathrm G_y(x)=e^{-(x/y)^2},\qquad \mathrm X_\eta(x)=e^{-\eta|x|},\qquad
+ \mathrm O_y(x)=\begin{cases}(1-v)\cos\pi v+\frac1\pi\sin\pi v,& v=|x|/y\le1,\\ 0,& |x|\ge y.\end{cases}
+\]
+($\mathrm O_y$ is Odlyzko's function; $\mathrm O_1=2\,\phi*\phi$ with $\phi(x)=\cos(\pi x)\mathbf 1_{[-1/2,1/2]}(x)$,
+so its Fourier transform is $2|\hat\phi|^2\ge0$, and $\mathrm O_1'(v)=-\pi(1-v)\sin\pi v\le0$ on $[0,1]$.)
+For $0\le b_F\le\frac12$ we consider test functions
+\begin{equation}\label{eq:F}
+ F(x)=\frac{H(x)}{\cosh(b_Fx)},\qquad H\in\{\mathrm G_y,\ \mathrm O_y,\ \mathrm X_\eta\ (\eta+b_F>\tfrac12)\},
+\end{equation}
+and define
+\begin{equation}\label{eq:kappaE}
+\begin{gathered}
+ \kappa(F)=\frac\pi2+\gamma+\log8\pi-\int_0^\infty\bigl(1-F(x)\bigr)\frac{e^{x/2}}{\sinh x}\,dx,\\
+ E(F)=4\int_0^\infty F(x)\cosh\frac x2\,dx,\qquad
+ W_F(q)=\sum_{m\ge1}\frac{\log q}{q^{m/2}}F(m\log q)\quad(q\ge2).
+\end{gathered}
+\end{equation}
+
+\begin{proposition}[field side]\label{prop:field}
+Let $k$ be totally real of degree $n$, let $\tfrac12\le\theta_0<1$, and suppose $\zeta_k(s)\ne0$ for
+$\re s>\theta_0$. Let $F$ be as in \eqref{eq:F} with $\theta_0-\frac12\le b_F\le\frac12$. Then
+\[
+ \log d_k\ \ge\ n\,\kappa(F)-E(F)+2\sum_{\fp}W_F(\N\fp).
+\]
+\end{proposition}
+\begin{proof}
+By \eqref{eq:poitou} it suffices to show $\sum_\rho\Phi(\rho)\ge0$. The zeros of $\zeta_k$ in the
+critical strip are permuted by $\rho\mapsto1-\bar\rho$, which preserves $\im\rho$, so
+$\sum_\rho\Phi(\rho)=\frac12\sum_\rho\bigl(\Phi(\rho)+\Phi(1-\bar\rho)\bigr)$. Write $\rho=\frac12+b+i\gamma$;
+by hypothesis and the functional equation $|b|\le\theta_0-\frac12\le b_F$. Then
+\[
+ \Phi(\rho)+\Phi(1-\bar\rho)=2\int_{-\infty}^\infty H(x)\,\frac{\cosh(bx)}{\cosh(b_Fx)}\,e^{i\gamma x}\,dx .
+\]
+If $|b|=b_F$ this is $2\hat H(\gamma)\ge0$. If $|b|<b_F$, the function $\cosh(bx)/\cosh(b_Fx)$ is
+integrable with Fourier transform
+\[
+ \frac{\pi}{b_F}\,\re\,\sech\Bigl(\frac{\pi(\gamma-ib)}{2b_F}\Bigr)
+ =\frac{\pi}{b_F}\cdot\frac{\cosh\frac{\pi\gamma}{2b_F}\,\cos\frac{\pi b}{2b_F}}{\bigl|\cosh\frac{\pi(\gamma-ib)}{2b_F}\bigr|^2}\ >0,
+\]
+and the Fourier transform of a product is $(2\pi)^{-1}$ times the convolution of the Fourier
+transforms, hence non-negative.
+\end{proof}
+
+For $b_F=\frac12$ this is the classical device of Serre, Poitou and Odlyzko for unconditional
+discriminant bounds; for $b_F=0$ it is the GRH bound. Note that $\kappa(F)\to\kappa(\sech(x/2))=\log4\pi+1+\gamma$ when
+$b_F=\frac12$ and $H\to1$, and $\kappa(F)\to2\cR$ when $b_F=0$ and $H\to 1$.
+
+\section{The zero side}\label{sec:zero}
+
+\begin{definition}\label{def:kernel}
+Let $\frac12\le\theta_0<1$. A \emph{kernel datum for $\theta_0$} consists of points $s_i>1$ with weights
+$u_i\ge0$, $\sum_iu_i=1$, and points $s_j>1$ with weights $c_j\ge0$ (finitely many of each), such that
+for all real $\gamma$
+\begin{equation}\label{eq:K}
+ \sum_iu_i\log\Bigl|\frac{s_i-\theta_0-i\gamma}{1-\theta_0-i\gamma}\Bigr|\ \le\ \sum_jc_j\,\re\frac{1}{s_j-\theta_0-i\gamma}.
+\end{equation}
+\end{definition}
+
+With $b=1-\theta_0$ and $t=\gamma^2$, condition \eqref{eq:K} reads
+\begin{equation}\label{eq:Kt}
+ \sum_iu_i\,\tfrac12\log\frac{(s_i-1+b)^2+t}{b^2+t}\ \le\ \sum_jc_j\frac{s_j-1+b}{(s_j-1+b)^2+t}\qquad(t\ge0).
+\end{equation}
+
+\begin{lemma}[maximum principle]\label{lem:max}
+If \eqref{eq:K} holds for all real $\gamma$, then for every complex $\rho$ with $\re\rho\le\theta_0$
+\[
+ \sum_iu_i\log\Bigl|\frac{s_i-\rho}{1-\rho}\Bigr|\ \le\ \sum_jc_j\,\re\frac{1}{s_j-\rho}.
+\]
+\end{lemma}
+\begin{proof}
+For $\re\rho<1$ the number $\frac{s_i-\rho}{1-\rho}=1+\frac{s_i-1}{1-\rho}$ has positive real part, so
+$D(\rho)=\sum_jc_j\re\frac1{s_j-\rho}-\sum_iu_i\re\log\frac{s_i-\rho}{1-\rho}$ is harmonic in the
+half-plane $\re\rho<1$, and $D(\rho)\to0$ as $|\rho|\to\infty$. Given $\epsilon>0$ choose $R$ with
+$|D|\le\epsilon$ for $|\rho|\ge R$. On the boundary of $\{\re\rho<\theta_0,\ |\rho|<R\}$ we have
+$D\ge-\epsilon$ (on the segment by hypothesis, on the arc by the choice of $R$), hence $D\ge-\epsilon$
+inside by the minimum principle. Let $\epsilon\to0$.
+\end{proof}
+
+\begin{proposition}[zero side]\label{prop:zero}
+Let $K$ be a CM field such that $\zeta_K(s)\ne0$ for $\re s>\theta_0$, and let $(s_i,u_i),(s_j,c_j)$ be a
+kernel datum for $\theta_0$. Then
+\[
+ \log\Lambda(1,\chi)\ \ge\ \sum_iu_i\log\Lambda(s_i,\chi)-\sum_jc_j\frac{\Lambda'}{\Lambda}(s_j,\chi).
+\]
+\end{proposition}
+\begin{proof}
+All zeros $\rho$ of $\Lambda(\cdot,\chi)$ are zeros of $\zeta_K$, so $\re\rho\le\theta_0<1$; in particular
+$\Lambda(s,\chi)>0$ for real $s\ge1$. For real $s\ge1$ every term $\re\frac1{s-\rho}=\frac{\partial}{\partial s}\log|s-\rho|$
+in Lemma~\ref{lem:hadamard} is positive, so we may integrate termwise:
+\[
+ \log\Lambda(s_i,\chi)-\log\Lambda(1,\chi)=\int_1^{s_i}\frac{\Lambda'}{\Lambda}(s,\chi)\,ds=\sum_\rho\log\Bigl|\frac{s_i-\rho}{1-\rho}\Bigr|.
+\]
+Multiply by $u_i$, sum over $i$, apply Lemma~\ref{lem:max} to each zero, and use Lemma~\ref{lem:hadamard} again.
+\end{proof}
+
+One kernel datum can be written down in closed form.
+
+\begin{lemma}[two-point kernel]\label{lem:two}
+Let $0<b<a$ and $a_1>0$, and put $c=\max\bigl(a_1\log\frac ab,\ \frac{a^2-b^2}{2a_1}\bigr)$. Then
+\[
+ \tfrac12\log\frac{a^2+t}{b^2+t}\ \le\ c\,\frac{a_1}{a_1^2+t}\qquad\text{for all }t\ge0 .
+\]
+\end{lemma}
+\begin{proof}
+Put $\tau=b^2+t\ge b^2$, $m=a^2-b^2>0$, $r=a_1^2-b^2$. We must show
+$\varphi(\tau):=(\tau+r)\log(1+m/\tau)\le2a_1c$ for $\tau\ge b^2$. Now $\varphi(b^2)=2a_1^2\log\frac ab$,
+$\varphi(\tau)\to m$ as $\tau\to\infty$, and a computation gives
+\[
+ \varphi''(\tau)=\frac{m\bigl((2r-m)\tau+rm\bigr)}{\tau^2(\tau+m)^2}.
+\]
+If $2r\ge m$ then $r>0$ and $\varphi$ is convex, so $\varphi\le\max(\varphi(b^2),m)$. Otherwise the
+numerator is decreasing in $\tau$, so $\varphi''$ changes sign at most once, from $+$ to $-$. On a
+final interval where $\varphi$ is concave, $\varphi'$ decreases to its limit $0$, so $\varphi$ is
+increasing there and bounded by its limit $m$; on the initial interval where $\varphi$ is convex it is
+bounded by the larger of its values at the endpoints, which are $\le\max(\varphi(b^2),m)$.
+\end{proof}
+
+Thus $u=\delta_{s_0}$, $c=c\,\delta_{s_1}$ with $a=s_0-\theta_0$, $a_1=s_1-\theta_0$, $b=1-\theta_0$ is a kernel
+datum. It is used in Sections~\ref{sec:any} and~\ref{sec:asymp}. The data sets of
+Section~\ref{sec:cert} use several points; they are better by a margin that matters for the degree
+bounds.
+
+\section{The master inequality}\label{sec:master}\label{sec:field}
+
+\begin{definition}\label{def:data}
+A \emph{data set} $\mathcal D$ for $\theta_0\in[\frac12,1)$ consists of a kernel datum $(s_i,u_i)$,
+$(s_j,c_j)$ for $\theta_0$; a number $b_F\in[\theta_0-\frac12,\frac12]$; and finitely many test
+functions $F_l=H_l/\cosh(b_Fx)$ as in \eqref{eq:F} with weights $\omega_l\ge0$, such that
+\[
+ \tau:=\sigma-\sum_l\omega_l\ \ge0,\qquad\text{where}\quad \sigma:=\sum_iu_is_i-\sum_jc_j .
+\]
+For such a data set define
+\begin{align*}
+ g&=\sum_iu_i\Bigl(-\tfrac{s_i+1}{2}\log\pi+\log\Gamma\bigl(\tfrac{s_i+1}{2}\bigr)\Bigr)
+ +\sum_j\frac{c_j}{2}\Bigl(\log\pi-\psi\bigl(\tfrac{s_j+1}{2}\bigr)\Bigr),\qquad \psi=\Gamma'/\Gamma,\\
+ \pen(q)&=\sum_iu_i\log\bigl(1+q^{-s_i}\bigr)+\sum_jc_j\frac{\log q}{q^{s_j}+1}\qquad(q\ge2),\\
+ \beta_p&=\sup_{f\ge1}\ \frac1f\,\max\Bigl(0,\ \pen(p^f)-\sum_l\omega_lW_{F_l}(p^f)\Bigr)\qquad(p\text{ prime}),\\
+ C&=\tfrac12\sum_l\omega_l\,\kappa(F_l)+g-\log2-\sum_p\beta_p,\qquad B=\tfrac12\sum_l\omega_l\,E(F_l).
+\end{align*}
+\end{definition}
+The sum $\sum_p\beta_p$ converges because $\beta_p\le\pen(p)$ for $p\ge5$ and $s_i,s_j>1$.
+
+\begin{theorem}[master inequality]\label{thm:master}
+Let $\mathcal D$ be a data set for $\theta_0$ and let $K$ be a CM field of degree $2n$ for which
+$Z_K(\theta_0)$ holds. Then
+\begin{equation}\label{eq:master}
+ \log\hm\ \ge\ \log(Q_Kw_K)+\frac\sigma2\log\N\fd_{K/k}+\frac\tau2\log d_k+C\,n-B
+ \ \ \ge\ \ \log(Q_Kw_K)+\frac\tau4\log d_K+C\,n-B .
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:hminus} and Proposition~\ref{prop:zero},
+\[
+ \log\hm\ \ge\ \log(Q_Kw_K)-n\log2+\sum_iu_i\log\Lambda(s_i,\chi)-\sum_jc_j\frac{\Lambda'}{\Lambda}(s_j,\chi).
+\]
+By \eqref{eq:Lambda}, $\log\Lambda(s,\chi)=As+n\bigl(-\frac{s+1}2\log\pi+\log\Gamma(\frac{s+1}2)\bigr)+\log L(s,\chi)$ and
+$\frac{\Lambda'}{\Lambda}(s,\chi)=A-\frac n2\log\pi+\frac n2\psi(\frac{s+1}2)+\frac{L'}{L}(s,\chi)$. Using the Euler product,
+\[
+ \sum_iu_i\log\Lambda(s_i,\chi)-\sum_jc_j\frac{\Lambda'}{\Lambda}(s_j,\chi)=\sigma A+ng+\sum_{\fp}P_\fp,
+\]
+\[
+ P_\fp=-\sum_iu_i\log\bigl(1-\chi(\fp)\N\fp^{-s_i}\bigr)+\sum_jc_j\frac{\chi(\fp)\log\N\fp}{\N\fp^{s_j}-\chi(\fp)} .
+\]
+Thus $P_\fp>0$ if $\fp$ splits, $P_\fp=0$ if $\fp$ ramifies, and $P_\fp=-\pen(\N\fp)$ if $\fp$ is inert.
+Next, $\sigma A=\frac\sigma2\log\N\fd+\frac\tau2\log d_k+\sum_l\omega_l\cdot\frac12\log d_k$, and by
+Proposition~\ref{prop:field} applied to each $F_l$,
+\[
+ \sum_l\omega_l\cdot\tfrac12\log d_k\ \ge\ \frac n2\sum_l\omega_l\kappa(F_l)-B+\sum_\fp\sum_l\omega_lW_{F_l}(\N\fp).
+\]
+Since $W_{F_l}\ge0$, for every prime $\fp$ of $k$ we get
+$P_\fp+\sum_l\omega_lW_{F_l}(\N\fp)\ge-\max\bigl(0,\pen(\N\fp)-\sum_l\omega_lW_{F_l}(\N\fp)\bigr)\ge-f_\fp\,\beta_p$,
+where $p$ is the rational prime below $\fp$ and $f_\fp$ its residue degree. As
+$\sum_{\fp\mid p}f_\fp\le n$, the sum over all $\fp$ is at least $-n\sum_p\beta_p$. Collecting terms
+gives the first inequality. The second follows from $\sigma\ge\tau\ge0$, $\N\fd\ge1$ and $d_K=d_k^2\N\fd$.
+\end{proof}
+
+\begin{corollary}\label{cor:bounds}
+In the situation of Theorem~\ref{thm:master} let $H\ge\hm$. If $C>0$, then $n\le\bigl(B+\log(H/2)\bigr)/C$.
+If $\tau>0$, then $\log d_K\le\frac4\tau\bigl(B-Cn+\log(H/2)\bigr)$.
+\end{corollary}
+\begin{proof} $Q_Kw_K\ge2$. \end{proof}
+
+\section{Certified data sets}\label{sec:cert}
+
+Given a data set with rational parameters, the script \texttt{certify.py} computes $\tau$ exactly and
+certified bounds $C\ge C_{\mathrm{low}}$, $B\le B_{\mathrm{up}}$. All real numbers are represented by
+balls (Arb, via python-flint, 90 bits); every inequality used is a certified inequality between balls.
+The steps are as follows.
+
+\subsection*{Kernel inequality}
+Both sides of \eqref{eq:Kt} are decreasing functions of $t$. The interval $[0,10^7]$ is subdivided
+adaptively into intervals $[t_1,t_2]$ on which the right side at $t_2$ exceeds the left side at $t_1$.
+For $t\ge T=10^7$ we use $t\cdot\frac12\log\bigl(1+\frac{m}{b^2+t}\bigr)\le\frac m2$ and
+$t\cdot\frac{w}{w^2+t}\ge\frac{w}{1+w^2/T}$. By Lemma~\ref{lem:max} this certifies that the data form a
+kernel datum for $\theta_0$.
+
+\subsection*{Test functions}
+$\kappa(F)$ is bounded from below and $E(F)$ from above by rigorous numerical integration
+(\texttt{acb.integral}) on a compact interval, with explicit bounds for the remaining pieces: near $0$
+we use $1-F(x)\le(1-H(x))+\frac12b_F^2x^2$ with $1-\mathrm G_y\le x^2/y^2$,
+$1-\mathrm O_y\le\pi^2x^2/(2y^2)$, $1-\mathrm X_\eta\le\eta x$, and $\sinh x\ge x$; at infinity,
+$\int_X^\infty\frac{e^{x/2}}{\sinh x}dx=\pi-2\arctan e^{X/2}+\log\frac{e^{X/2}+1}{e^{X/2}-1}$ and elementary
+exponential tails for $E$.
+
+\subsection*{Sums over primes}
+Let $P_1=30000$ and $L=150$ (or larger).
+\begin{itemize}[leftmargin=1.6em]
+\item For $p\le P_1$, $\beta_p$ is bounded by evaluating $\pen(p^f)-\sum_l\omega_lW_{F_l}(p^f)$ for all
+$f\le f_0(p)$, where $p^{f_0+1}\ge e^{36}$ and $W_F$ is bounded from below by finitely many terms of its
+defining series; the remaining $f$ are covered by $\pen(p^f)/f\le\pen(p^{f_0+1})/(f_0+1)$, since
+$\pen$ is decreasing on $[4,\infty)$.
+\item For $P_1<p\le e^L$ we certify $\sum_l\omega_lW_{F_l}(p)\ge\pen(p)$. With $x=\log p$ in an interval
+$[x_1,x_2]$ of a partition of $[\log P_1,L]$ it suffices that
+$\sum_l\omega_l\,x_1e^{-x_2/2}F_l(x_2)\ \ge\ \sum_iu_ie^{-s_ix_1}+\sum_jc_jx_2e^{-s_jx_1}$,
+because the $F_l$ are non-increasing. Hence $\beta_p\le\frac12\pen(p^2)$ for these primes, and
+$\sum_{p>P_1}\frac12\pen(p^2)$ is bounded by an integral.
+\item For $p>e^L$ we use $\beta_p\le\pen(p)+\frac12\pen(p^2)$ and, by partial summation with
+$\pi(x)<1.25506\,x/\log x$ \cite[(3.6)]{RS62},
+\[
+ \sum_{p>e^L}p^{-s}\le\frac{1.25506\,s\,e^{L(1-s)}}{(s-1)L},\qquad \sum_{p>e^L}\frac{\log p}{p^{s}}\le\frac{1.25506\,s\,e^{L(1-s)}}{s-1}.
+\]
+\end{itemize}
+
+\subsection*{The data sets}
+The parameters of the data sets named below are listed in Appendix~\ref{app:data}, and in full
+precision in the files \texttt{results\_*.json}. Running \texttt{certify.py} on them gives:
+
+\begin{center}
+\begin{tabular}{llccc}
+\toprule
+name & $\theta_0$ & $\tau$ & $C\ge$ & $B\le$\\
+\midrule
+Qthr & $31/32$ & $0$ & $\CQthr$ & $\BQthr$\\
+Qgen & $31/32$ & $\TauQgen$ & $\CQgen$ & $\BQgen$\\
+Qinf & $31/32$ & $0$ & $\CQinf$ & $\BQinf$\\
+Rthr & $1/2$ & $0$ & $\CRthr$ & $\BRthr$\\
+Rgen & $1/2$ & $\TauRgen$ & $\CRgen$ & $\BRgen$\\
+Rinf & $1/2$ & $0$ & $\CRinf$ & $\BRinf$\\
+U & $127/128$, $b_F=\frac12$ & $\TauU$ & $\CU$ & $\BU$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In addition there is one data set Qd$n$ for each $1\le n\le\NQmax$ and one data set Rd$n$ for each
+$1\le n\le\NRmax$, all with $\tau>0$; each was chosen to minimize the bound
+$\frac4\tau(B-Cn-\log2)$ of Corollary~\ref{cor:bounds} for that $n$.
+
+\begin{proof}[Proof of Theorems~\ref{thm:qrh} and~\ref{thm:rh}]
+Parts (a), (b), (c) are Theorem~\ref{thm:master} for the data sets Qthr, Qgen, Qinf, respectively
+Rthr, Rgen, Rinf (with $\tau/4$ rounded down). For (a), $\log2+\CQthr\cdot\NQthr-\BQthr>\ValQthr>0$ and
+$\log2+\CRthr\cdot\NRthr-\BRthr>\ValRthr>0$, so $\hm>1$ for $n\ge\NQthr$, respectively $n\ge\NRthr$,
+because the bound increases with $n$; the linear bounds for $n$ are Corollary~\ref{cor:bounds}.
+Part (d) is Corollary~\ref{cor:bounds} with $H=1$ for the data sets Qd$n$ and Rd$n$; the resulting
+values are Tables~\ref{tab:Q} and~\ref{tab:R}.
+\end{proof}
+
+\begin{table}[ht]
+\centering\footnotesize
+\TableQdeg
+\caption{CM fields of degree $2n$ with $\hm=1$ and $Z_K(31/32)$: upper bounds for $\log d_K$ and for the root discriminant $\mathrm{rd}_K=d_K^{1/2n}$. There are none with $n\ge\NQthr$.}\label{tab:Q}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize
+\TableRdeg
+\caption{The same under $Z_K(\tfrac12)$. There are none with $n\ge\NRthr$.}\label{tab:R}
+\end{table}
+
+\section{Any zero-free half-plane: proof of Theorem~\ref{thm:any}}\label{sec:any}
+
+The data set U of Section~\ref{sec:cert} has three special features. Its kernel inequality is certified on the line
+$\re\rho=1-b_1$, $b_1=\frac1{128}$. Its test functions are $H_l/\cosh(x/2)$, i.e.\ $b_F=\frac12$, so that
+Proposition~\ref{prop:field} applies to them for every $\theta_0<1$. And its constant $g$ was computed
+with $\psi(\frac{s_j+1}{2})$ replaced by the larger number $\psi(\frac{s_j+b_1+1}{2})$. Denote its
+data by $(s_i,u_i)$, $(s_j,c_j)$, $(F_l,\omega_l)$ and its constants by $\tau_U,C_U,B_U$.
+
+Let $\theta_0=1-b$ with $0<b\le b_1/2$. We construct a data set $\mathcal D_b$ for $\theta_0$.
+
+\smallskip
+\noindent\emph{Ladder.} Let $m=\lfloor\log_2(b_1/b)\rfloor\ge1$ and $r=(b_1/b)^{1/m}\in[2,4)$, and put
+$b_k=br^k$ $(0\le k\le m)$, so $b_0=b$, $b_m=b_1$. For $1\le k\le m$ let
+\[
+ a_k=b_k\sqrt{\frac{1-r^{-2}}{2\log r}},\qquad c'_k=b_k\sqrt{\frac{(1-r^{-2})\log r}{2}},\qquad s'_k=\theta_0+a_k .
+\]
+Then $c'_k=a_k\log\frac{b_k}{b_{k-1}}=\frac{b_k^2-b_{k-1}^2}{2a_k}$, so by Lemma~\ref{lem:two}
+$\frac12\log\frac{b_k^2+t}{b_{k-1}^2+t}\le c'_k\frac{a_k}{a_k^2+t}$ for $t\ge0$. Moreover
+$a_k\ge a_1=b\sqrt{(r^2-1)/(2\log r)}$, and $(r^2-1)/(2\log r)$ is increasing for $r>1$, so
+\begin{equation}\label{eq:eta}
+ \eta:=a_1-b\ \ge\ \bigl(\sqrt{3/(2\log2)}-1\bigr)b>0.471\,b ,\qquad s'_k\ge s'_1=1+\eta>1 .
+\end{equation}
+Finally $\mu:=\sum_kc'_k\le\lambda(r)\,b_1$ with $\lambda(r)=\sqrt{\tfrac12(1-r^{-2})\log r}\cdot\frac{r}{r-1}$, and
+$\lambda(r)<1.08$ on $[2,4]$ (certified by interval evaluation in \texttt{validate\_ladder.py};
+numerically the maximum is about $1.075$).
+
+\smallskip
+\noindent\emph{The data set $\mathcal D_b$.} Points $(s_i,u_i)$ as in U; points $(s_j+\delta,c_j)$ with
+$\delta=b_1-b$, together with the ladder points $(s'_k,c'_k)$; test functions $(F_l,\omega_l)$ as in
+U, together with $F_e(x)=e^{-\eta|x|}/\cosh(x/2)$ with weight $\mu$.
+
+\smallskip
+\noindent\emph{Kernel inequality.} On the line $\re\rho=\theta_0$, with $t=\gamma^2$, and since $\sum_iu_i=1$,
+\[
+ \sum_iu_i\tfrac12\log\frac{(s_i-1+b)^2+t}{b^2+t}
+ =\sum_iu_i\tfrac12\log\frac{(s_i-1+b)^2+t}{b_1^2+t}+\sum_{k=1}^m\tfrac12\log\frac{b_k^2+t}{b_{k-1}^2+t}.
+\]
+The first sum increases if $b$ is replaced by $b_1$ in the numerators, and is then at most
+$\sum_jc_j\frac{w_j}{w_j^2+t}$ with $w_j=s_j-1+b_1=(s_j+\delta)-\theta_0$, by the certified kernel
+inequality of U. The second sum is at most $\sum_kc'_k\frac{a_k}{a_k^2+t}$. This is \eqref{eq:Kt} for
+$\mathcal D_b$.
+
+\smallskip
+\noindent\emph{Constants.} We have $\sigma(\mathcal D_b)=\sigma_U-\mu$ and
+$\tau(\mathcal D_b)=\tau_U-2\mu\ge\tau_U-2.16\,b_1>\TauG$. Since $E(F_e)=4\int_0^\infty e^{-\eta x}dx=4/\eta$, by \eqref{eq:eta}
+\[
+ B(\mathcal D_b)=B_U+\frac{2\mu}{\eta}\le B_U+\frac{2\cdot1.08\,b_1}{0.471\,b}<\BU+\frac{\BGslope}{1-\theta_0}.
+\]
+For $C$ we compare term by term with $C_U$.
+(i) $g(\mathcal D_b)\ge g_U$: the terms of the points $s_i$ are unchanged; for the shifted points,
+$\psi(\frac{s_j+\delta+1}{2})\le\psi(\frac{s_j+b_1+1}{2})$ because $\psi$ is increasing and
+$\delta\le b_1$; and the terms of the ladder points are positive, since $\psi(\frac{s'_k+1}{2})<0<\log\pi$ for $1<s'_k<1.02$.
+(ii) $\kappa(F_e)\ge0$: indeed $1-F_e(x)\le(1-\sech\frac x2)+\eta x\sech\frac x2$, so
+$\kappa(F_e)\ge\kappa(\sech\frac x2)-\eta\int_0^\infty\frac{2x}{\sinh x}dx=\log4\pi+1+\gamma-\eta\frac{\pi^2}{2}>0$,
+because $\eta<a_1<2.4\,b\le0.01$. (The value $\kappa(\sech\frac x2)=\log4\pi+1+\gamma=4.108\ldots$ is the
+constant of the unconditional discriminant bound; \texttt{validate\_ladder.py} certifies
+$\kappa(\sech\frac x2)>4.108$.)
+(iii) $\beta_p(\mathcal D_b)\le\beta_p(\mathrm U)$ for every prime $p$: at every $q\ge2$ the penalty of
+$\mathcal D_b$ is at most $\pen_U(q)+\mu\,q^{-s'_1}\log q$ (shifting the $s_j$ to the right decreases
+their terms, and $s'_k\ge s'_1$), while the gain of $\mathcal D_b$ is at least the gain of U plus
+$\mu W_{F_e}(q)\ge\mu\,q^{-1/2}\log q\cdot e^{-\eta\log q}/\cosh(\frac12\log q)\ge\mu\,q^{-1-\eta}\log q=\mu\,q^{-s'_1}\log q$.
+Hence $C(\mathcal D_b)\ge C_U>\CU$.
+
+\smallskip
+Theorem~\ref{thm:master} for $\mathcal D_b$, with $\tau/4>\TauQG$, gives \eqref{eq:any}. The numbers
+$\tau_U=\TauU\ldots$, $C_U$, $B_U$ are those certified for U. \qed
+
+\begin{remark}
+As a check, \texttt{validate\_ladder.py} builds $\mathcal D_b$ for $b=\frac1{256},\frac1{1024},\frac1{6000}$ and
+certifies it directly, i.e.\ without using the argument above; the certified constants are consistent
+with, and somewhat better than, the bounds just proved (for $\theta_0=1-\frac1{6000}$:
+$\tau=0.0342$, $C\ge0.1296$, $B\le224.9$).
+\end{remark}
+
+\section{Asymptotics under RH: proof of Theorem~\ref{thm:asymp}}\label{sec:asymp}
+
+Here $\theta_0=\frac12$ and $b_F=0$. Fix $0<\delta\le\frac14$ and take the two-point kernel datum of
+Lemma~\ref{lem:two} with $s_0=1+\delta$, $s_1=1+\frac\delta2$, i.e.\ $a=\frac12+\delta$, $a_1=\frac12+\frac\delta2$, $b=\frac12$:
+\[
+ c=\max\Bigl(\bigl(\tfrac12+\tfrac\delta2\bigr)\log(1+2\delta),\ \delta\Bigr)\in[\delta,\ \delta+\delta^2],
+ \qquad \sigma=s_0-c\in[1-\delta^2,\,1].
+\]
+The corresponding quantities of Definition~\ref{def:data} are
+$g_\delta=-\frac{2+\delta}{2}\log\pi+\log\Gamma(1+\frac\delta2)+\frac c2\bigl(\log\pi-\psi(1+\frac\delta4)\bigr)$, which
+tends to $-\log\pi$ as $\delta\to0$, and
+\[
+ \pen_\delta(q)=\log(1+q^{-1-\delta})+\frac{c\log q}{q^{1+\delta/2}+1}\ \le\ \log\Bigl(1+\frac1q\Bigr)+\frac{2\delta\log q}{q+1}
+ \ \le\ (\vartheta+2\delta)\frac{\log q}{\sqrt q-1}\qquad(q\ge2).
+\]
+For the last step: $r(q)=\log(1+\frac1q)\frac{\sqrt q-1}{\log q}$ equals $\vartheta$ at $q=2$, and for
+$q\ge3$ we have $r(q)\le\frac{\sqrt q-1}{q\log q}$, which is decreasing on $[3,\infty)$ with value
+$0.2221<\vartheta$ at $q=3$.
+
+Let $\varepsilon_1\in(0,\frac12)$ and $Q_0\ge4$. For the Gaussian $F=\mathrm G_y$ we have
+$W_F(q)\uparrow\frac{\log q}{\sqrt q-1}$ and $\kappa(F)\uparrow2\cR$ as $y\to\infty$ (monotone
+convergence), so we can fix $y$ with $W_F(q)\ge(1-\varepsilon_1)\frac{\log q}{\sqrt q-1}$ for all
+integers $2\le q\le Q_0$ and $\kappa(F)\ge2\cR-\varepsilon_1$. Put
+\[
+ \vartheta'=\frac{\vartheta+2\delta}{(1-\delta^2)(1-\varepsilon_1)},
+\]
+and assume $\delta,\varepsilon_1$ so small that $\vartheta'\le1$. Then
+$\vartheta'\sigma W_F(q)\ge\pen_\delta(q)$ for $2\le q\le Q_0$.
+
+We now argue as in the proof of Theorem~\ref{thm:master}, but apply Proposition~\ref{prop:field}
+only to the part $\vartheta'\sigma\cdot\frac12\log d_k$ of $\sigma A$. This gives
+\begin{multline*}
+ \log\hm\ \ge\ \log2+\frac\sigma2\log\N\fd+\frac{\sigma(1-\vartheta')}{2}\log d_k
+ +n\Bigl(\frac{\vartheta'\sigma}{2}\kappa(F)+g_\delta-\log2\Bigr)\\
+ -\frac{\vartheta'\sigma}{2}E(F)-\sum_{\N\fp>Q_0}\pen_\delta(\N\fp),
+\end{multline*}
+the primes with $\N\fp\le Q_0$ contributing non-negatively. For the last sum, group the primes
+$\fp$ by the rational prime $p$ below them; since $\pen_\delta$ is decreasing on $[4,\infty)$ and
+$\sum_{\fp\mid p}f_\fp\le n$, the primes above $p$ contribute at most $n\pen_\delta(p)$ if $p>Q_0$ and at
+most $n\pen_\delta(Q_0)$ if $p\le Q_0$. Hence
+\[
+ \sum_{\N\fp>Q_0}\pen_\delta(\N\fp)\le n\,T(\delta,Q_0),\qquad T(\delta,Q_0)=Q_0\pen_\delta(Q_0)+\sum_{m>Q_0}\pen_\delta(m),
+\]
+and $T(\delta,Q_0)\to0$ as $Q_0\to\infty$ for fixed $\delta$, because $\pen_\delta(m)\le m^{-1-\delta}+2\delta\,m^{-1-\delta/2}\log m$.
+
+Given $\varepsilon>0$, choose first $\delta$, then $Q_0$, then $\varepsilon_1$ and $y$, so that
+$\frac\sigma2\ge\frac12-\varepsilon$, $\frac{\sigma(1-\vartheta')}{2}\ge\frac{1-\vartheta}{2}-\varepsilon$ and
+$\frac{\vartheta'\sigma}{2}\kappa(F)+g_\delta-\log2-T(\delta,Q_0)\ge\vartheta\cR-\log2\pi-\varepsilon$; this is
+possible since the left sides tend to $\frac12$, $\frac{1-\vartheta}2$ and $\vartheta\cR-\log\pi-\log2$.
+With $C_\varepsilon=\frac{\vartheta'\sigma}{2}E(F)$ this is \eqref{eq:asymp}.
+
+For \eqref{eq:liminf}, Proposition~\ref{prop:field} with $F=\mathrm G_y$ and $y$ large gives
+$\log d_k\ge(2\cR-\varepsilon)n-E(\mathrm G_y)$. Insert this into \eqref{eq:asymp} and drop the term with
+$d_K/d_k^2\ge1$: $\log\hm\ge\bigl((1-\vartheta)\cR-\log2\pi+\vartheta\cR-O(\varepsilon)\bigr)n-O_\varepsilon(1)
+=(\cR-\log2\pi-O(\varepsilon))n-O_\varepsilon(1)$. Finally
+$\cR-\log2\pi=\frac\pi4+\frac\gamma2+\frac12\log\frac{8\pi}{4\pi^2}$. \qed
+
+\begin{remark}
+In terms of root discriminants $D_k=d_k^{1/n}$, \eqref{eq:asymp} says roughly
+$(\hm)^{1/n}\gtrsim D_k^{0.3788}/3.277$ times $(\N\fd)^{1/2n}$; the bound \eqref{eq:liminf} is the case of the
+smallest root discriminant $D_k=215.33$ allowed under RH. In towers of CM fields with bounded root
+discriminant one has $\log\hm=O(n)$: by Lemma~\ref{lem:hminus} and $h_k\ge1$,
+$\hm\le Q_Kw_K(2\pi)^{-n}\sqrt{d_K}\,\operatorname{Res}_{s=1}\zeta_K/(2^{n-1}R_k)$, and one uses the bound
+$\operatorname{Res}_{s=1}\zeta_K\le(e\log d_K/(4n-2))^{2n-1}$ of Louboutin \cite{Lo00} and Zimmert's lower bound
+$R_k\ge0.02\,e^{0.46n}$ \cite{Zi81}. So exponential growth in $n$ is the correct order in the worst case.
+We do not know the best constant.
+\end{remark}
+
+\section{Remarks}
+
+\subsection*{Which zeros are used}
+Proposition~\ref{prop:zero} uses the zeros of $\zeta_K$ only, and Proposition~\ref{prop:field} those of
+$\zeta_k$ only. The explicit formula for $\zeta_K$ is never used. If one drops the field side
+($\omega_l=0$) the method still gives $\log\hm\ge\frac\sigma2\log\N\fd+\frac\sigma2\log d_k-O(n)$, which is the
+classical bound for fixed degree; the field side is what removes the dependence on $n$.
+
+\subsection*{Abelian fields}
+For CM fields that are abelian over $\Q$, $\zeta_K$ and $\zeta_k$ are products of Dirichlet
+$L$-functions, so $Z_K(7/8)$ follows already from the zero-free half-plane $\re s>7/8$ of
+\cite[family~003]{OAI}, and Theorem~\ref{thm:qrh} applies. In this case the finiteness statements are
+classical.
+
+\subsection*{Other consequences of {\rm(RH)}}
+Several published theorems assume GRH only for Dedekind zeta functions of totally real or CM fields,
+and therefore lose that hypothesis if (RH) is granted. We mention them without having audited every
+use of GRH in the sources. (i) The discriminant bounds of Odlyzko, Serre and Poitou
+\cite{Od90,Po77}: for totally real fields $d_k^{1/n}\ge215.3-o(1)$, for CM fields
+$d_K^{1/2n}\ge44.7-o(1)$, and the corresponding tables for finite degree. (ii) Miller's determination
+of the class numbers of $\Q(\zeta_p)^+$ for the primes $151<p\le241$ \cite{Mi15} and of the real
+cyclotomic fields of conductor $212$ and $512$ \cite{Mi14}, where GRH is used for the Hilbert class
+field of a totally real field, which is totally real. (iii) The generalized Brauer--Siegel theorem of
+Tsfasman and Vl\u{a}du\c{t} \cite{TV02} for families of totally real or CM fields. On the other hand,
+the Hilbert class field of a CM field is in general not a CM field, so results which use GRH for
+class group characters of CM fields (for instance class group computations with Bach's bound) are not
+covered; in particular we do not claim that the classification of \cite{HS22} becomes unconditional.
+
+\subsection*{Limitations}
+This paper was produced by an AI model in a single working session and has not been refereed. The
+inputs (QRH) and (RH) are taken from the cited repositories; the present text adds no evidence for
+them. The certification scripts are short and are meant to be read, but they are not themselves
+formally verified.
+
+\appendix
+\section{Parameters of the main data sets}\label{app:data}
+Each line lists pairs (point, weight). $\mathrm G_y,\mathrm O_y,\mathrm X_\eta$ denote the functions
+$H$ of Section~\ref{sec:prelim}; the test function is $H(x)/\cosh(b_Fx)$ with $b_F=\theta_0-\frac12$
+unless stated otherwise. Weights are exact decimals. The per-degree data sets Qd$n$, Rd$n$ are in the
+files \texttt{results\_qrh.json} and \texttt{results\_rh.json}.
+
+\medskip
+{\footnotesize\raggedright
+\DataSets
+}
+
+\section{Files}\label{app:files}
+{\small
+\begin{tabular}{@{}ll@{}}
+\texttt{code/certify.py} & certification in ball arithmetic (Section~\ref{sec:cert})\\
+\texttt{code/design.py} & floating-point design of data sets by linear programming\\
+\texttt{code/build\_all.py} & runs design and certification, writes \texttt{results\_*.json}\\
+\texttt{code/certify\_all.py} & certifies all stored data sets; source of the numbers in this paper\\
+\texttt{code/validate\_ladder.py} & direct certification of the data sets of Section~\ref{sec:any}\\
+\texttt{code/negative\_controls.py} & checks that corrupted data sets are rejected\\
+\texttt{code/sanity\_checks.py} & floating-point checks against cyclotomic fields\\
+\texttt{code/gen\_tex.py} & produces \texttt{numbers.tex}, \texttt{tables.tex} from the results\\
+\texttt{code/results\_*.json} & all data sets with their certified constants\\
+\texttt{code/*.log} & output of the runs used for this paper
+\end{tabular}}
+
+\begin{thebibliography}{99}\small
+\bibitem{Ant} Anthropic, \emph{formal-math}, Lean~4 formalizations, \url{https://github.com/anthropics/formal-math}, 2026.
+\bibitem{Ax} Axiom Math, \emph{The extended Riemann hypothesis for totally real fields}, Lean~4 project, \url{https://github.com/AxiomMath/erh-totally-real}, 2026.
+\bibitem{CT} D.~Cureton and J.~Thorner, \emph{A quasi-Riemann hypothesis for Dedekind zeta functions}, preprint 2610.00200, 2026; Lean~4 formalization \emph{DedekindZetaZeroFree}, \url{https://github.com/AxiomMath/DedekindZetaZeroFree}.
+\bibitem{DK23} S.~Dasgupta and M.~Kakde, \emph{On the Brumer--Stark conjecture}, Ann. of Math. (2) \textbf{197} (2023), 289--388.
+\bibitem{DKSW} S.~Dasgupta, M.~Kakde, J.~Silliman and J.~Wang, \emph{The Brumer--Stark conjecture over $\Z$}, arXiv:2310.16399.
+\bibitem{Di22} A.~B.~Dixit, \emph{On Stark's class number conjecture and the generalised Brauer--Siegel conjecture}, Bull. Aust. Math. Soc., published online 2022, doi:10.1017/S0004972721001076.
+\bibitem{HS22} T.~Hofmann and C.~Sircana, \emph{Normal CM-fields with class number one}, arXiv:2011.12089.
+\bibitem{Ho79} J.~Hoffstein, \emph{Some analytic bounds for zeta functions and class numbers}, Invent. Math. \textbf{55} (1979), 37--47.
+\bibitem{IK} H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, Amer. Math. Soc. Colloq. Publ. 53, 2004.
+\bibitem{Jo17} F.~Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{Ke22} K.~S.~Kedlaya, \emph{The relative class number one problem for function fields, I}, arXiv:2202.08382.
+\bibitem{LK06} G.-N.~Lee and S.-H.~Kwon, \emph{CM-fields with relative class number one}, Math. Comp. \textbf{75} (2006), 997--1013.
+\bibitem{Lo00} S.~Louboutin, \emph{Explicit bounds for residues of Dedekind zeta functions, values of $L$-functions at $s=1$, and relative class numbers}, J. Number Theory \textbf{85} (2000), 263--282.
+\bibitem{Mi14} J.~C.~Miller, \emph{Class numbers of real cyclotomic fields of composite conductor}, LMS J. Comput. Math. \textbf{17} (2014), suppl.~A, 404--417.
+\bibitem{Mi15} J.~C.~Miller, \emph{Real cyclotomic fields of prime conductor and their class numbers}, Math. Comp. \textbf{84} (2015), 2459--2469.
+\bibitem{Mu01} V.~K.~Murty, \emph{Class numbers of CM-fields with solvable normal closure}, Compositio Math. \textbf{127} (2001), 273--287.
+\bibitem{Od75} A.~M.~Odlyzko, \emph{Some analytic estimates of class numbers and discriminants}, Invent. Math. \textbf{29} (1975), 275--286.
+\bibitem{Od90} A.~M.~Odlyzko, \emph{Bounds for discriminants and related estimates for class numbers, regulators and zeros of zeta functions: a survey of recent results}, S\'em. Th\'eor. Nombres Bordeaux (2) \textbf{2} (1990), 119--141.
+\bibitem{OAI} OpenAI, \emph{math}, collection of manuscripts and Lean proofs, \url{https://github.com/openai/math}, 2026.
+\bibitem{Po77} G.~Poitou, \emph{Sur les petits discriminants}, S\'eminaire Delange--Pisot--Poitou, 18e ann\'ee (1976/77), Th\'eorie des nombres, Fasc.~1, Exp.~No.~6.
+\bibitem{RS62} J.~B.~Rosser and L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J. Math. \textbf{6} (1962), 64--94.
+\bibitem{St74} H.~M.~Stark, \emph{Some effective cases of the Brauer--Siegel theorem}, Invent. Math. \textbf{23} (1974), 135--152.
+\bibitem{TV02} M.~A.~Tsfasman and S.~G.~Vl\u{a}du\c{t}, \emph{Infinite global fields and the generalized Brauer--Siegel theorem}, Mosc. Math. J. \textbf{2} (2002), 329--402.
+\bibitem{Wa} L.~C.~Washington, \emph{Introduction to Cyclotomic Fields}, 2nd ed., Graduate Texts in Mathematics 83, Springer, 1997.
+\bibitem{We52} A.~Weil, \emph{Sur les ``formules explicites'' de la th\'eorie des nombres premiers}, Comm. S\'em. Math. Univ. Lund (1952), tome suppl\'ementaire, 252--265.
+\bibitem{YZ18} X.~Yuan and S.-W.~Zhang, \emph{On the averaged Colmez conjecture}, Ann. of Math. (2) \textbf{187} (2018), 533--638.
+\bibitem{Zi81} R.~Zimmert, \emph{Ideale kleiner Norm in Idealklassen und eine Regulatorabsch\"atzung}, Invent. Math. \textbf{62} (1981), 367--380.
+\end{thebibliography}
+
+\end{document}

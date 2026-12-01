@@ -1,0 +1,505 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\title{Sharp truncation growth for simultaneous Euclidean couplings}
+\author{Research note}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed dimension $d\ge2$ and power $p>1$, the optimal
+$\eta$-truncated pairwise coupling ratio for the cost
+$\norm{x-y}_2^p$ has order $\eta^{1-1/p}$. In particular, the
+squared-Euclidean quantity introduced by Li and Anantharam has sharp
+order $\sqrt\eta$. One common coupling works for every truncation level
+and every power simultaneously. The upper bound extracts a weak-$L^1$
+estimate from their sequential Poisson coupling; the lower bound adapts
+their two-point cycle obstruction and determines an exact finite-cycle
+minimax value. The construction and obstruction are credited to that
+earlier work. The proposed new contribution is the matching truncated
+order, rather than the existence of sublinear growth or a new coupling
+construction. We also explain the connection with the sharp
+one-third Brenier stability result in OpenAI's mathematical collection.
+\end{abstract}
+
+\section{The question and the result}
+
+A coupling assigns random variables to prescribed probability laws on
+one probability space. Two laws can always be coupled optimally for a
+given transport cost. A \emph{simultaneous} coupling must assign one
+random variable to every law, so all pairwise comparisons use the same
+assignment. Optimal pairwise choices can be incompatible.
+
+Li and Anantharam introduced a truncated measure of this incompatibility
+in Section~8 of \cite{LA}. For squared Euclidean cost in dimension at
+least two, they asked whether the optimal truncated ratio grows
+sublinearly with the truncation level. Their earlier snowflake estimates
+already imply sublinear bounds, as we explain in
+Section~\ref{sec:credit}. The endpoint estimate in their proof gives the
+sharp order.
+
+Write $\cP(\R^d)$ for all Borel probability measures. For $p\ge1$, set
+\[
+ W_p(\mu,\nu)^p
+ :=\inf_{\pi\in\Pi(\mu,\nu)}
+       \int_{\R^d\times\R^d}\norm{x-y}_2^p\dd\pi(x,y),
+\]
+allowing the value $+\infty$. Our statements also hold after restricting
+to $\cP_p(\R^d)$, the laws with finite $p$th moment.
+
+\begin{definition}\label{def:ratio}
+A simultaneous coupling is a family $(X_\mu)_{\mu\in\cP(\R^d)}$
+of measurable random variables on the standard probability space
+$([0,1],\mathcal L,\lambda)$ with $\Law(X_\mu)=\mu$.
+For $\eta\ge0$, define
+\begin{align}
+ R_{d,p}(\eta)
+ :=\inf_{(X_\mu)}\ 
+ \sup_{\substack{\mu,\nu\in\cP(\R^d)\\W_p(\mu,\nu)<\infty}}
+ \E\min\left\{
+       \frac{\norm{X_\mu-X_\nu}_2^p}{W_p(\mu,\nu)^p},\eta
+              \right\}.
+ \label{eq:definition}
+\end{align}
+As in \cite[Definition~37]{LA}, use $0/0=1$ and $a/0=+\infty$
+for $a>0$. Since each law has one assigned variable, coincident laws
+have coincident variables.
+\end{definition}
+
+For $k\ge1$, let $\omega_k$ be the volume of the Euclidean unit ball in
+$\R^k$, and put $\omega_0=1$. Define
+\[
+ \kappa_d:=\frac{\omega_{d-1}}{\omega_d}
+ =\frac{\Gamma(1+d/2)}{\sqrt\pi\,\Gamma((d+1)/2)},
+ \qquad A_d:=36\kappa_d.
+\]
+
+\begin{theorem}[Sharp truncated order]\label{thm:main}
+Let $d\ge2$, $p>1$, and $\eta\ge1$. Then
+\begin{equation}
+ \frac13\eta^{1-1/p}
+ \le R_{d,p}(\eta)
+ \le\min\left\{\eta,\frac{pA_d}{p-1}\eta^{1-1/p}\right\}.
+ \label{eq:main}
+\end{equation}
+More precisely, with
+\begin{equation}
+ m_p(\eta):=
+ \left\lceil\frac{\pi}{2\arctan(\eta^{-1/p})}\right\rceil,
+ \label{eq:mchoice}
+\end{equation}
+the lower bound can be replaced by
+\begin{equation}
+ R_{d,p}(\eta)\ge 1+\frac{\eta-1}{m_p(\eta)}.
+ \label{eq:exactlower}
+\end{equation}
+Consequently
+\[
+ R_{d,p}(\eta)=\Theta_{d,p}(\eta^{1-1/p}),\qquad
+ \liminf_{\eta\to\infty}
+ \frac{R_{d,p}(\eta)}{\eta^{1-1/p}}\ge\frac2\pi.
+\]
+A single simultaneous coupling achieves the upper bound in
+\eqref{eq:main} for all $p>1$ and all $\eta\ge1$.
+The same conclusions hold for $\cP_p(\R^d)$.
+\end{theorem}
+
+The constants in the two bounds do not match. In particular, the theorem
+does not identify the optimal dependence on $d$, or an exact asymptotic
+leading constant. For $0\le\eta\le1$, the value is exactly $\eta$:
+the upper bound is automatic and distinct point masses attain it.
+In dimension one, quantile coupling instead gives
+$R_{1,p}(\eta)=\min\{1,\eta\}$ for $p\ge1$
+\cite[Proposition~5]{LA}.
+
+\section{The endpoint estimate in the earlier coupling}
+\label{sec:tail}
+
+We first record exactly which non-elementary input is used. This also
+separates the common coupling from the pairwise couplings used only to
+analyze it.
+
+\begin{lemma}[Li--Anantharam scale estimate]\label{lem:input}
+There is a simultaneous coupling $(X_\mu)_{\mu\in\cP(\R^d)}$ such that,
+for every $i\in\mathbb Z$ and every auxiliary coupling
+$(\widetilde X,\widetilde Y)$ of $\mu,\nu$,
+\begin{align}
+ \Prob\{\norm{X_\mu-X_\nu}_2>2\,3^{-i}\}
+ &\le 2\sum_{j\le i}(1+\mathbf1_{\{j<i\}})
+ \E\min\left\{
+    \frac32\kappa_d 3^j
+          \norm{\widetilde X-\widetilde Y}_2,\ 1\right\}.
+ \label{eq:input}
+\end{align}
+The coupling on the left is fixed before the auxiliary pair on the
+right is selected.
+\end{lemma}
+
+\begin{proof}[Source and applicability]
+This is \cite[Eq.~(5.14)]{LA}, specialized to Euclidean distance,
+Lebesgue reference measure, scale parameter $\log3$, and phase $0$.
+One may take the phase-discretization parameter to be $l=1$.
+The common variables are those constructed in their
+Eqs.~(5.12)--(5.13). Their Appendix~E verifies the requisite construction
+condition for every probability measure; no moment or absolute
+continuity hypothesis on the target law is imposed.
+
+The geometric parameter in their Eq.~(2.3) can be chosen as
+$\kappa_d$. Indeed, for any radius $r>0$,
+\[
+ \frac{|B_r(x)\setminus B_r(y)|}{|B_r(x)|}
+ \le \frac{\omega_{d-1}r^{d-1}\norm{x-y}_2}{\omega_dr^d}
+ =\kappa_d\frac{\norm{x-y}_2}{r}.
+\]
+To obtain this estimate, slice the ball by lines parallel to $y-x$.
+On each line, translation by $y-x$ removes length at most
+$\norm{x-y}_2$; the orthogonal projection has measure
+$\omega_{d-1}r^{d-1}$.
+The factor $3/2$ in \eqref{eq:input} is
+$(1-e^{-\log3})^{-1}$.
+\end{proof}
+
+\begin{proposition}[A common weak-$L^1$ bound]\label{prop:tail}
+The coupling of Lemma~\ref{lem:input} satisfies, for every $r>0$,
+\begin{equation}
+ \Prob\{\norm{X_\mu-X_\nu}_2>r\}
+ \le \min\left\{1,\frac{A_dW_1(\mu,\nu)}{r}\right\}.
+ \label{eq:tail}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Drop the minimum on the right of \eqref{eq:input}. The geometric sum is
+\[
+ \sum_{j\le i}(1+\mathbf1_{\{j<i\}})3^j
+ =3^i+2\sum_{j<i}3^j=2\,3^i.
+\]
+Taking the infimum over all auxiliary pairwise couplings gives
+\begin{equation}
+ \Prob\{\norm{X_\mu-X_\nu}_2>2\,3^{-i}\}
+ \le 6\kappa_d3^iW_1(\mu,\nu).
+ \label{eq:scaletail}
+\end{equation}
+If $W_1=+\infty$ the desired assertion is trivial. Otherwise the
+infimum argument uses finite-cost approximate couplings and does not
+require selection of an optimizer.
+
+For general $r>0$, choose
+$i=\lceil\log_3(2/r)\rceil$. Then
+$r_i:=2\,3^{-i}\le r<3r_i$. Monotonicity of the tail probability and
+\eqref{eq:scaletail} yield
+\[
+ \Prob\{\norm{X_\mu-X_\nu}_2>r\}
+ \le\frac{12\kappa_dW_1(\mu,\nu)}{r_i}
+ \le\frac{36\kappa_dW_1(\mu,\nu)}r.
+\]
+Probabilities are also at most one.
+\end{proof}
+
+The weak bound permits a logarithmically divergent first-moment integral
+over an unbounded range. It therefore does not assert a bounded
+untruncated ratio for ordinary Euclidean cost.
+
+\section{Integrating the tail: the upper bound}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:main}]
+Fix $\mu,\nu$ with $0<w:=W_p(\mu,\nu)<\infty$, and set
+$D=\norm{X_\mu-X_\nu}_2$. The inequality $W_1\le W_p$ follows by
+H\"older's inequality on each auxiliary coupling, followed by taking
+the infimum. This remains valid when the individual marginal moments
+are infinite but the pairwise cost is finite.
+
+The layer-cake identity and Proposition~\ref{prop:tail} give
+\begin{align*}
+ \E\min\{D^p/w^p,\eta\}
+ &=\int_0^\eta\Prob\{D>w t^{1/p}\}\dd t\\
+ &\le\int_0^\eta\min\{1,A_dt^{-1/p}\}\dd t\\
+ &\le\frac{pA_d}{p-1}\eta^{1-1/p}.
+\end{align*}
+The integral converges at zero because $p>1$. The expectation is also
+at most $\eta$. When $w=0$, the laws coincide and the convention in
+Definition~\ref{def:ratio} gives $\min\{1,\eta\}$, which satisfies the stated
+upper bound for $\eta\ge1$. These estimates hold for every pair in
+the same common coupling. No change of coupling depends on $p$,
+$\eta$, or the chosen pair.
+\end{proof}
+
+The proof gives a more informative pairwise statement:
+\begin{equation}
+ \E\min\{D^p/w^p,\eta\}
+ \le\min\left\{\eta,
+     \frac{pA_d}{p-1}\frac{W_1(\mu,\nu)}{W_p(\mu,\nu)}
+                       \eta^{1-1/p}\right\}
+ \quad(w>0).
+ \label{eq:mixed}
+\end{equation}
+Equivalently, for every physical distance cap $L>0$,
+\begin{equation}
+ \E\min\{D^p,L^p\}
+ \le\frac{pA_d}{p-1}L^{p-1}W_1(\mu,\nu).
+ \label{eq:distancecap}
+\end{equation}
+
+\section{The finite-cycle obstruction and the lower bound}
+\label{sec:lower}
+
+The obstruction in this section is the two-point cycle method of
+\cite[Proposition~35]{LA}. We adapt it to truncated cost and compute
+the edge minimax value exactly.
+
+Fix an integer $m\ge2$. In a fixed coordinate plane of $\R^d$, put
+\[
+ v_j=(\cos(j\pi/m),\sin(j\pi/m),0,\ldots,0),\qquad
+ \mu_j=\tfrac12(\delta_{v_j}+\delta_{-v_j}),
+ \quad 0\le j<m.
+\]
+Write $v_m=-v_0$ and $\mu_m=\mu_0$ to close the cycle. Define
+\[
+ a_m=2\sin\frac\pi{2m},\qquad
+ b_m=2\cos\frac\pi{2m},\qquad
+ K_{m,p}=\left(\frac{b_m}{a_m}\right)^p
+        =\cot^p\frac\pi{2m}.
+\]
+For adjacent laws, every possible paired distance is either $a_m$
+or $b_m$, and coupling equal signs attains the smaller one. Hence
+\begin{equation}
+ W_p(\mu_j,\mu_{j+1})=a_m.
+ \label{eq:edgewp}
+\end{equation}
+
+\begin{proposition}[Exact edge minimax value]\label{prop:cycle}
+For $p>0$, $\eta\ge1$, and $m\ge2$,
+\begin{align}
+ &\inf_{(X_0,\ldots,X_{m-1})}
+ \max_{0\le j<m}
+ \E\min\left\{
+  \frac{\norm{X_j-X_{j+1}}_2^p}{a_m^p},\eta\right\}
+ \nonumber\\
+ &\hspace{25mm}=1+\frac{\min\{K_{m,p},\eta\}-1}{m},
+ \label{eq:cycleexact}
+\end{align}
+where $X_j\sim\mu_j$ and $X_m:=X_0$. This minimax problem concerns
+the $m$ cycle edges; it is not a claim of an exact value for all pairs
+or for \eqref{eq:definition}.
+\end{proposition}
+
+\begin{proof}
+Write $X_j=S_jv_j$ with $S_j\in\{-1,1\}$, and set
+$S_m=-S_0$. Then $X_m=S_mv_m=X_0$ as required. Each outcome has an
+odd, hence positive, number of sign flips along the $m$ edges:
+\begin{equation}
+ \sum_{j=0}^{m-1}\mathbf1_{\{S_j\ne S_{j+1}\}}\ge1.
+ \label{eq:oddflip}
+\end{equation}
+Let $q_j=\Prob(S_j\ne S_{j+1})$. Taking expectations shows
+$\sum_jq_j\ge1$, so at least one $q_j\ge1/m$.
+On a non-flip the normalized cost equals $1$; on a flip it equals
+$K_{m,p}$. Since $K_{m,p}\ge1$,
+\[
+ \E\min\left\{\frac{\norm{X_j-X_{j+1}}_2^p}{a_m^p},\eta\right\}
+ =1+q_j(\min\{K_{m,p},\eta\}-1).
+\]
+This proves the lower bound in \eqref{eq:cycleexact}.
+
+For equality, choose an edge $J$ uniformly from $\{0,\ldots,m-1\}$
+and an independent fair sign $S$. Set $S_j=S$ for $j\le J$ and
+$S_j=-S$ for $j>J$. There is exactly one flip, at edge $J$, including
+the closing-edge convention. Every $S_j$ is a fair sign, so the
+marginals are correct, and every $q_j=1/m$. All edge costs attain
+the displayed value.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Every coupling of all laws restricts to a coupling of the finite family
+above, so Proposition~\ref{prop:cycle} lower-bounds $R_{d,p}(\eta)$.
+Choose $m=m_p(\eta)$ from \eqref{eq:mchoice}. Then
+\[
+ \frac\pi{2m}\le\arctan(\eta^{-1/p}),\qquad
+ K_{m,p}\ge\eta,
+\]
+and \eqref{eq:exactlower} follows.
+
+For $0\le x\le1$, concavity of $\arctan x$ gives
+$\arctan x\ge(\pi/4)x$. Therefore
+\[
+ m_p(\eta)\le 2\eta^{1/p}+1\le3\eta^{1/p}
+ \qquad(\eta\ge1).
+\]
+It follows that
+\[
+ 1+\frac{\eta-1}{m_p(\eta)}
+ \ge\frac\eta{m_p(\eta)}\ge\frac13\eta^{1-1/p}.
+\]
+Finally, $\arctan x\sim x$ as $x\downarrow0$, so
+$m_p(\eta)\sim(\pi/2)\eta^{1/p}$, proving the stated asymptotic
+lower constant. All laws in this construction have bounded support,
+so the same lower bound holds on $\cP_p(\R^d)$.
+\end{proof}
+
+\section{Bounded supports and the connection with Brenier stability}
+
+The same tail estimate has a useful sampling interpretation. This is a
+corollary of the earlier coupling proof, and is included to explain the
+connection to the supplied repository rather than as a separate new
+construction.
+
+\begin{corollary}[Common randomness on a bounded target]
+\label{cor:bounded}
+Let $K\subset\R^d$ be a bounded Borel set of diameter $D_K$, and $p>1$.
+There is a simultaneous coupling of all laws supported on $K$ such that
+\begin{equation}
+ \norm{X_\mu-X_\nu}_{L^p}
+ \le\left(\frac{pA_d}{p-1}D_K^{p-1}W_1(\mu,\nu)\right)^{1/p}
+ \le\left(\frac{pA_d}{p-1}D_K^{p-1}W_p(\mu,\nu)\right)^{1/p}.
+ \label{eq:bounded}
+\end{equation}
+If $K$ contains a nondegenerate planar circle, the exponent $1/p$ of
+$W_p$ cannot be increased in a uniform estimate over all laws on $K$,
+for any simultaneous coupling.
+\end{corollary}
+
+\begin{proof}
+If $D_K=0$, every pair has distance zero and the assertion is immediate.
+Otherwise each pair has distance at most $D_K$ almost surely. Apply
+\eqref{eq:distancecap} with $L=D_K$ and take the $p$th root.
+For sharpness, use the scaled polygon laws from Section~\ref{sec:lower}.
+Some edge has flip probability at least $1/m$, hence
+\[
+ \norm{X_{\mu_j}-X_{\mu_{j+1}}}_{L^p}
+ \ge b_m m^{-1/p},\qquad
+ W_p(\mu_j,\mu_{j+1})=a_m\sim\pi/m.
+\]
+Any uniform exponent $\alpha>1/p$ would require a constant at least
+$b_m m^{-1/p}/a_m^\alpha$, which tends to infinity. Rescaling the
+circle changes constants only.
+\end{proof}
+
+The repository result R374 asserts a sharp exponent $1/3$ for the
+$L^2$ dependence of quadratic Brenier maps on the target's $W_2$
+distance, with uniform source measure on a fixed convex body and targets
+in a fixed compact set \cite{OAI374}. A Brenier map is constrained to
+be the gradient of a convex function and individually optimal from that
+fixed source. Corollary~\ref{cor:bounded} concerns the wider class of
+all simultaneous couplings and yields the optimal exponent $1/2$ when
+$p=2$ and the target contains a planar circle.
+
+Thus the repository result motivates a natural distinction between
+stability under the convex-gradient constraint and stability under
+arbitrary shared randomness. R374 is not a premise of
+Theorem~\ref{thm:main}; the theorem follows from the cited 2019 coupling
+input and the elementary derivations above. No assertion about the other
+two supplied repositories is needed for this proof.
+
+\section{Attribution, scope, and remaining questions}
+\label{sec:credit}
+
+\paragraph{What follows from earlier statements alone.}
+For the intrinsic distance on a circle, \cite[Proposition~38]{LA}
+already proves the upper bound $p\eta^{1-1/p}+1$ for $p\ge1$.
+The issue addressed here is the Euclidean space of all probability laws.
+For every $0<q<1$, Li--Anantharam's snowflake theorem supplies a
+simultaneous coupling with
+\[
+ \E\norm{X_\mu-X_\nu}_2^q
+ \le C_{d,q}\inf_{\pi\in\Pi(\mu,\nu)}
+                 \int\norm{x-y}_2^q\dd\pi.
+\]
+For $p>1$, the pointwise inequality
+$\min\{z^p,\eta\}\le\eta^{1-q/p}z^q$ then gives a bound
+$C_{d,q}\eta^{1-q/p}$ on the truncated ratio. In particular,
+sublinearity already follows from their stated theorem. With their
+bound $C_{d,q}=O_d((1-q)^{-1})$, choosing
+$q=1-1/\log\eta$ for large $\eta$ gives
+$O_{d,p}(\eta^{1-1/p}\log\eta)$.
+
+\paragraph{The sharpened statement here.}
+Extracting the scale estimate before moment integration removes that
+logarithmic loss. The truncated cycle calculation supplies a matching
+lower power and an exact finite-edge minimax formula. The main result
+is therefore the sharp order $\Theta_{d,p}(\eta^{1-1/p})$ for the
+quantity in \cite[Section~8]{LA}, with one coupling valid at all caps.
+The weak-$L^1$ estimate, the bounded-support corollary, and the cycle
+obstruction should be understood as deductions or adaptations of the
+earlier machinery, with that attribution retained.
+
+\paragraph{Novelty status.}
+The proof above is complete relative to the precisely stated input
+\eqref{eq:input}. The exact sharp-order theorem is a proposed new
+statement developed in this note. A targeted literature search did not
+locate that statement, but this is not a certification of worldwide
+priority or independent peer review. In particular, the phrasing
+``first sublinear bound'' would be incorrect in view of the preceding
+snowflake argument.
+
+\paragraph{What is not proved.}
+The theorem is an existence and stability statement, not an efficient
+finite-precision implementation of the infinite coupling. The best
+dimension dependence and leading asymptotic constant remain undetermined.
+At the endpoint $p=1$, the same tail gives a logarithmic upper bound on
+truncated ratios, but the polygon argument here does not furnish a
+matching logarithmic lower bound. Those questions are outside the
+present result.
+
+\appendix
+\section{Finite verification artifact}
+
+The accompanying \texttt{verify\_cycle.py} exhaustively checks all sign
+vectors for $2\le m\le16$. It verifies the odd-flip obstruction with
+$S_m=-S_0$, and checks that the uniform one-cut construction has balanced
+sign marginals and exactly equal flip probabilities on every edge.
+All these checks use integers. Its JSON output records the complete
+flip-count histograms and the one-cut counts.
+
+For comparison, the histogram has the closed form
+\[
+ \#\{(S_0,\ldots,S_{m-1}):\text{exactly }k\text{ flips}\}
+ =\begin{cases}2\binom mk,&k\text{ odd},\\0,&k\text{ even}.
+ \end{cases}
+\]
+An odd flip pattern and the initial sign determine exactly one sign
+vector. This proves the formula for arbitrary $m$; the finite computation
+is a reproducible check of the combinatorial construction, not a
+substitute for the all-$m$ proof or a verification of the analytic
+Poisson-coupling input. No Lean formalization of this new note is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{LA}
+Cheuk Ting Li and Venkat Anantharam,
+\emph{Pairwise Multi-marginal Optimal Transport and Embedding for
+Earth Mover's Distance}, arXiv:1908.01388v2, 2019.
+\href{https://arxiv.org/abs/1908.01388}{arXiv:1908.01388}.
+Relevant locations: Theorem~4; Eqs.~(5.12)--(5.14);
+Proposition~35; Definition~37 and Section~8; Appendix~E.
+
+\bibitem{OAI374}
+OpenAI,
+\emph{Sharp One-Third Stability of Brenier Maps}, September 25, 2026,
+result family R374 in \texttt{openai/math}.
+Repository snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-One-Third-Stability-of-Brenier-Maps-September-25-2026/article.pdf}{Manuscript};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/374.md}{formalization scope note}.
+Used as motivation and comparison, not as a proof dependency.
+\end{thebibliography}
+\end{document}

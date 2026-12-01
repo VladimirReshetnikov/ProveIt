@@ -1,0 +1,396 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[left=0.87in,right=0.87in,top=0.76in,bottom=0.83in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{enumitem}
+\hypersetup{pdftitle={Which splitting laws are independent of Lucas ranks?},pdfsubject={Frobenius classes and ranks of negative-discriminant Lucas sequences}}
+\setlength{\emergencystretch}{2em}
+\setlist{topsep=.35em,itemsep=.16em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\dens}{\operatorname{dens}}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Rep}{\mathrm{TR}}
+\newcommand{\Leg}[2]{\left(\frac{#1}{#2}\right)}
+\title{\bfseries Which splitting laws are independent\\of Lucas ranks?}
+\author{Research note}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a Lucas sequence of negative discriminant, the rank of a prime divides
+$p-(D/p)$. We characterize the finite Galois extensions whose Frobenius
+classes are statistically independent of the resulting index. The criterion
+is that the extension contain no nontrivial totally real abelian subfield.
+It works for every joint index condition on any finite list of such sequences.
+The criterion for finite divisibility tests is unconditional. Its extension to
+arbitrary sets of exact indices uses the Dedekind Riemann hypothesis only for
+a family of totally real fields covered by the recent Axiom Math theorem.
+For the recurrence $U_{n+2}=U_{n+1}-2U_n$, the density of maximal rank is
+$40A/41$, where $A$ is Artin's constant. This same proportion occurs in each
+of the three splitting types of $X^3-2$.
+\end{abstract}
+
+\section{The independence criterion}
+
+Take integers $P,Q$ with $D=P^2-4Q<0$. Let $\alpha,\beta$ be the roots of
+$X^2-PX+Q$ and assume that $\gamma=\alpha/\beta$ has infinite multiplicative
+order. Write $K=\Q(\sqrt D)$ and
+\[
+ U_0=0,\qquad U_1=1,\qquad U_{n+2}=P U_{n+1}-Q U_n.
+\]
+For a prime $p\nmid 2QD$, set $\epsilon_p=(D/p)$.
+Its rank of appearance is $\rho(p)=\min\{n\geq1:p\mid U_n\}$ and its
+residual index is $I(p)=(p-\epsilon_p)/\rho(p)$. The integer $\rho(p)$
+is the order of $\gamma$ at a prime above $p$. Indeed the identity
+$(\alpha-\beta)U_n=\alpha^n-\beta^n$ proves this, and conjugation
+inverts $\gamma$. Reduction gives $\gamma^{p}=\gamma^{\epsilon_p}$,
+so $\rho(p)\mid p-\epsilon_p$.
+
+Fix $r\geq1$ sequences satisfying these assumptions, with any relations
+among them. Write $\mathbf I(p)=(I_1(p),\ldots,I_r(p))$ and ignore the
+finitely many excluded primes. Fix a finite Galois extension $M/\Q$ with
+group $G$ and omit its ramified primes as well. Density throughout means
+natural density relative to all rational primes. For a union $C$ of conjugacy
+classes in $G$, abbreviate $\Frob_p(M/\Q)\subseteq C$ by $\Frob_p\in C$.
+
+\begin{theorem}[Independence criterion]\label{thm:main}
+For finite Boolean combinations $B$ of tests $n\mid I_j(p)$, the joint
+density $\dens(B,\Frob_p\in C)$ exists. The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every such $B$ and every such $C$ satisfy
+$\dens(B,\Frob_p\in C)=\dens(B)|C|/|G|$.
+\item The only totally real abelian extension of $\Q$ contained in $M$ is $\Q$.
+\item The image of a complex conjugation generates $G^{\ab}=G/[G,G]$.
+\end{enumerate}
+Assume in addition that every totally real field has its nontrivial
+Dedekind zeta zeros on $\Re s=1/2$. Then the same equivalence holds when
+$B$ ranges over \emph{every} event $\mathbf I(p)\in S$, $S\subseteq\N^r$,
+and every joint density in this assertion exists. It suffices to assume
+the zeta assertion for the fields $E_{j,\ell}$ of Lemma~\ref{lem:field},
+for prime $\ell$.
+\end{theorem}
+
+Thus for any fixed sequence the list of independent extensions is the
+same. In (iii), $G^{\ab}$ is either trivial or has order two, in which case
+the quadratic subfield fixed by $[G,G]$ is imaginary. The criterion concerns
+independence for \emph{all} index conditions. A particular index condition may
+be independent in additional fields.
+
+Axiom Math \cite{axiom} states the analytic input in the Lean theorem
+{\small\texttt{totallyReal\_poleRemovedZeta}} in the namespace
+{\small\texttt{LiteratureERH}}. The functional equation supplies the reflected
+half-plane.
+The repository gives a Lean deduction from three explicitly declared
+external inputs, namely the averaged Colmez formula of Yuan--Zhang, the
+Brumer--Stark theorem of Dasgupta--Kakde away from two, and a dyadic
+Brumer--Stark input of Dasgupta--Kakde--Silliman--Wang. Our deduction is
+in ordinary mathematics and takes the stated totally real zeta theorem as
+input. The finite criterion requires none of these inputs.
+
+Sanna's theorem \cite[Theorem 1.1]{sanna} gives an individual index density
+under GRH, with an effective asymptotic. J\"arviniemi, Perucca and Sgobba
+\cite{jps} study simultaneous indices in multiplicative residue groups.
+Here the groups being sampled have orders $p-1$ \emph{and} $p+1$ at rational
+primes. The criterion above identifies precisely which auxiliary Galois
+fields preserve independence, and it includes arbitrary sets of index
+vectors. The argument below proves the needed analytic passage directly,
+using prime-ideal estimates only for totally real fields.
+
+\section{The fields that detect divisibility}
+
+\begin{lemma}\label{lem:field}
+For one sequence and $n\geq1$, choose $z^n=\gamma$ and let
+$L_n=K(\zeta_n,z)$. Complex conjugation $c$ is central in
+$\Gal(L_n/\Q)$. The field $E_n=L_n^{\langle c\rangle}$ is Galois, totally
+real and metabelian over $\Q$. It contains $\Q(\zeta_n)^+$, the maximal
+real subfield of the cyclotomic field. For $p\nmid 2QDn$ one has
+\[
+                 n\mid I(p)\quad\Longleftrightarrow\quad
+                     p\ \text{splits completely in } E_n .
+\]
+\end{lemma}
+\begin{proof}
+Since $\bar\gamma=\gamma^{-1}$, each embedding sends $z$ to
+$\zeta_n^a z^{\pm1}$. Thus $L_n$ is normal, and every such conjugate has
+absolute value one. On every generator and its conjugates complex
+conjugation acts as inversion (use $\gamma$ to generate $K$).
+Consequently it commutes with every automorphism. The fixed field $E_n$
+is real and normal, hence totally real. Its intersection with $\Q(\zeta_n)$
+is the fixed field of inversion there. The Galois group of $L_n$ over the
+abelian field $K(\zeta_n)$ embeds in $\mu_n$ by the action on $z$, proving
+metabelianity.
+
+At $p\nmid 2QDn$, $L_n$ is unramified. Both $K$ and $\Q(\zeta_n)$ are
+unramified there and $X^n-\gamma$ reduces to a separable polynomial with
+unit constant term at every prime of their compositum above $p$.
+Take an arithmetic Frobenius $g$ and a prime above $p$ inducing it.
+Its restriction to $K$ sends $\gamma$ to $\gamma^{\epsilon_p}$. If $n\mid
+I(p)$, then $p\equiv\epsilon_p\bmod n$ and $\gamma^{(p-\epsilon_p)/n}=1$
+in the residue field. Hence $g(\zeta_n)=\zeta_n^{\epsilon_p}$ and
+$g(z)/z^{\epsilon_p}$ reduces to $1$. This quotient is an $n$th root of
+unity, so injectivity of reduction on $\mu_n$ gives $g(z)=z^{\epsilon_p}$.
+Thus $g=1$ or $c$. Conversely if $g=1$ or $c$, its restriction to $K$
+determines the sign, so $g(z)=z^{\epsilon_p}$ and
+$g(\zeta_n)=\zeta_n^{\epsilon_p}$. Reduction gives
+$n\mid p-\epsilon_p$ and $\gamma^{(p-\epsilon_p)/n}=1$. This proves the
+claim, including $n=1,2$.
+\end{proof}
+
+This is the negative-discriminant specialization of Sanna's Frobenius
+criterion \cite[Lemma 3.5]{sanna}. The relevant conjugacy set is always the
+two-element subgroup generated by actual complex conjugation.
+For a finite list of tests the field $E$ obtained by taking the compositum
+of their $E_{j,n}$ is again totally real, Galois and metabelian.
+Indeed its Galois group embeds in the product of the individual groups,
+whose second derived groups are trivial. Each Boolean combination of the
+tests is a union of Frobenius classes in $E$.
+
+\begin{proof}[Proof of the finite part of Theorem~\ref{thm:main}]
+Write $F=E\cap M$. It is a totally real Galois metabelian extension. If
+$F\ne\Q$, its group has a nontrivial abelian quotient because a perfect metabelian
+group is trivial. The abelian subfield thereby produced contradicts (ii).
+Therefore (ii) gives $F=\Q$, and
+$\Gal(EM/\Q)=\Gal(E/\Q)\times G$. Chebotarev gives (i); in general
+Chebotarev in $EM$ still gives existence of all finite-test densities.
+
+Conversely, let $F\ne\Q$ be totally real and abelian inside $M$. The
+Kronecker--Weber theorem gives $F\subseteq\Q(\zeta_n)^+$ for some $n$.
+For any one coordinate, the positive-density event $n\mid I_j$ forces
+splitting in $F$ by Lemma~\ref{lem:field}. Splitting in $F$ itself has
+density $1/[F:\Q]<1$. These two events violate (i). Finally, the maximal
+abelian subfield of $M$ is $M^{[G,G]}$, and its real subfield is the fixed
+field of the image of $c$. This gives (ii)$\Leftrightarrow$(iii).
+\end{proof}
+
+\section{The passage to exact indices}
+
+We give the tail estimate because this is where the scope of the recently
+claimed zeta theorem matters. Throughout this section $p$ and $\ell$ denote
+rational primes. Implied constants may depend on the fixed sequence.
+
+\begin{lemma}\label{lem:tail}
+Under the restricted zeta input in Theorem~\ref{thm:main},
+\[
+ \limsup_{x\to\infty}\frac{1}{\pi(x)}
+ \#\{p\le x:\ \ell\mid I(p)\ \text{for some prime }\ell>Y\}\ll \frac1Y
+\]
+for all sufficiently large $Y$.
+\end{lemma}
+\begin{proof}
+Put $d_\ell=[E_\ell:\Q]$ and
+$R_\ell=|\operatorname{disc}(E_\ell)|^{1/d_\ell}$.
+The degree and discriminant estimates for a fixed nontorsion element
+\cite[Lemma 3.2(i),(ii)]{sanna} give
+\[
+ d_\ell\gg \ell(\ell-1),\qquad \log R_\ell\ll \log(2\ell).
+\]
+For the latter inequality use the tower discriminant formula
+$R_\ell\leq |\operatorname{disc}(L_\ell)|^{1/[L_\ell:\Q]}$.
+For any $x\geq3$ and $\ell\leq x$, the count of completely splitting
+primes in $E_\ell$ is at most
+\[
+ \sqrt{x}+\frac{2\psi_{E_\ell}(x)}{d_\ell\log x}
+ \ll \frac{x}{d_\ell\log x}+\sqrt{x}\log(2x).
+\]
+Indeed each splitting prime above $\sqrt x$ contributes
+$d_\ell\log p$ to the prime-ideal Chebyshev function. The Dedekind
+prime-ideal theorem under RH for that field \cite{gm} bounds
+$|\psi_{E_\ell}(x)-x|$ by
+$O(\sqrt{x}\log(2x)(\log|\operatorname{disc} E_\ell|+
+d_\ell\log(2x)))$. Only an upper estimate is used.
+
+Let $u=\sqrt{x}/(\log x)^4$ and $v=\sqrt{x}\log x$.
+For $Y<\ell\leq u$, Lemma~\ref{lem:field} applies whenever
+$\ell\mid I(p)$, since $p\nmid p-\epsilon_p$. Summing the preceding bound
+gives $O(x/(Y\log x)+x/(\log x)^3)$.
+For $u<\ell\leq v$, divisibility requires $p\equiv 1$ or
+$-1\bmod\ell$. Brun--Titchmarsh bounds their number by
+$O(x/(\ell\log x))$ for each such $\ell$. Partial summation using
+$\pi(t)\ll t/\log t$ gives
+\[
+ \sum_{u<\ell\le v}\frac1\ell
+ \ll \frac1{\log v}+\log\!\left(\frac{\log v}{\log u}\right)
+ \ll\frac{\log\log x}{\log x}.
+\]
+For $\ell>v$, the rank satisfies $\rho(p)\le (x+1)/v$.
+All such primes divide $\prod_{1\leq m\leq(x+1)/v}|U_m|$. These integers
+are nonzero by nontorsion and have $\log|U_m|=O(m)$ by the root formula.
+The number of distinct prime divisors is
+$O((x/v)^2)=O(x/(\log x)^2)$. The three ranges and
+$\pi(x)\sim x/\log x$ prove the lemma.
+\end{proof}
+
+\begin{proof}[Proof of the exact-index part of Theorem~\ref{thm:main}]
+For fixed $t\ge1$ and $Y\ge2$, approximate $I_j=t$ by the finite test
+$t\mid I_j$ and $t\ell\nmid I_j$ for every prime $\ell\leq Y$.
+The symmetric difference has upper density $O_j(1/Y)$ by
+Lemma~\ref{lem:tail}. A union bound gives an approximation for every fixed
+vector $\mathbf t$, and intersecting with $\Frob_p\in C$ does not increase the
+error. Thus all point densities exist, by the Cauchy criterion, and finite-test
+independence passes to them under (ii).
+
+To handle arbitrary subsets of $\N^r$, no mass may escape to infinity.
+Fix $Y$ and an integer $k$. If $I_j>\prod_{\ell\le Y}\ell^k$, then
+$I_j$ has a prime factor above $Y$ or is divisible by some $\ell^k$ with
+$\ell\le Y$. The latter alternative has upper density at most
+$\sum_{\ell\le Y}1/[E_{j,\ell^k}:\Q]$. This tends to zero as $k\to\infty$
+because $E_{j,\ell^k}$ contains $\Q(\zeta_{\ell^k})^+$. First choose $Y$
+large, then choose $k$ large, and sum over the fixed number of coordinates.
+Every set $S$ can now be approximated by its intersection with a finite box,
+with arbitrarily small upper density of disagreement. This proves existence
+and the asserted product law. Necessity follows from the same divisibility
+witness as before.
+\end{proof}
+
+\section{The exact common field}
+
+Let $J$ be the compositum of all the $E_{j,n}$, and put $F=M\cap J$ and
+$H=\Gal(M/F)$. For a class function $f$ on $G$ define
+$f_H(g)=|H|^{-1}\sum_{h\in H}f(gh)$.
+
+\begin{theorem}\label{thm:exact}
+For any index event $B$ covered by Theorem~\ref{thm:main}, under the
+corresponding hypotheses,
+\[
+ \lim_{x\to\infty}\frac1{\pi(x)}
+ \sum_{\substack{p\leq x\\p\in B}}
+       \big(f(\Frob_p)-f_H(\Frob_p)\big)=0.
+\]
+The quotient $G/H$ is the smallest Galois quotient through which all these
+conditional averages factor. There exists an integer $N$ such that,
+conditioned on $N\mid I_j$ for every $j$, Frobenius in $M$ is distributed
+as the conjugacy class of a uniform element of $H$. This last statement
+is unconditional.
+\end{theorem}
+\begin{proof}
+For a finite test field $E$ the restriction maps identify $\Gal(EM/\Q)$
+with the pairs of automorphisms of $E$ and $M$ that agree on $E\cap M$.
+With the first component fixed, the second component ranges uniformly
+over a coset of $\Gal(M/E\cap M)$, a union of $H$-cosets. The average
+of $f-f_H$ on such a union is zero. Chebotarev and the finite approximations
+already proved give the limit.
+
+For $m\mid n$, $L_{j,m}\subseteq L_{j,n}$ by taking powers of a radical
+and using the available roots of unity. The fixed fields of conjugation
+inherit these inclusions. Since $F$ is finite, it lies inside a single
+$E=\prod_j E_{j,N}$ (field compositum) for a common $N$, and now
+$E\cap M=F$. The event in the statement is complete splitting in $E$,
+of density $1/[E:\Q]$. The preceding fiber calculation with first
+component the identity gives uniform distribution on $H$. If a normal
+subgroup $H'$ also had the averaging property for every index event, apply
+it to this event and the class function $\mathbf1_H$. Its $H'$-average on
+$H$ is $|H'\cap H|/|H'|$, which must equal one. Hence $H'\subseteq H$.
+\end{proof}
+
+The common field $F$ is totally real and metabelian. Thus $H$ contains
+both the complex conjugations in $G$ and $G''=[[G,G],[G,G]]$. Taking
+$M=\Q(\zeta_m)$ proves that every index condition has equal densities
+in the progressions $a$ and $-a\bmod m$, for $(a,m)=1$. Every perfect
+group $G$ gives full independence, including when $M$ itself is totally real.
+
+\section{An Artin constant and a cubic splitting law}
+
+\begin{corollary}\label{cor:example}
+Let $U_{n+2}=U_{n+1}-2U_n$ with $U_0=0,U_1=1$.
+Under the restricted zeta input, its primes of maximal rank
+$\rho(p)=p-\Leg{-7}{p}$ have density
+\[
+ \frac{40}{41}A,\qquad A=\prod_{\ell\ \mathrm{prime}}
+ \left(1-\frac1{\ell(\ell-1)}\right).
+\]
+Within any of the three splitting types of $X^3-2\bmod p$, the relative
+density is again $40A/41$. Within each of the split and inert primes
+of $\Q(\sqrt{-7})$ the same relative density holds.
+\end{corollary}
+\begin{proof}
+In $K=\Q(\sqrt{-7})$ the characteristic roots
+$\alpha=(1+\sqrt{-7})/2$, $\beta=\bar\alpha$ have norm two.
+The polynomial $X^2-X+2$ has distinct roots modulo two; the discriminant
+$-7$ is fundamental. Therefore $(\alpha)$ and $(\beta)$ are the distinct
+primes above two (their product is $(2)$). Thus $\gamma=\alpha/\beta$
+has valuations $1$ and $-1$ and is nontorsion.
+For squarefree $n$, the cyclotomic field $\Q(\zeta_n)$ is unramified at
+two, since its conductor divides the odd part of $n$. The same holds for
+$K(\zeta_n)$, so a valuation of $\gamma$ over two still equals one.
+Eisenstein's criterion at that valuation gives $[L_n:K(\zeta_n)]=n$,
+including the trivial case $n=1$.
+
+The quadratic Gauss sum places $K$ inside $\Q(\zeta_7)$.
+If $7\nmid n$, ramification at seven rules out inclusion in $\Q(\zeta_n)$.
+As $[L_n:E_n]=2$, this yields
+\[
+ \frac1{[E_n:\Q]}=\frac{1+\mathbf1_{7\mid n}}{n\varphi(n)}
+ \quad(n\ \text{squarefree}).
+\]
+Let $P_Y$ denote the product of primes up to $Y$. Finite
+inclusion--exclusion and Lemma~\ref{lem:field} give
+$\sum_{n\mid P_Y}\mu(n)/[E_n:\Q]$ for the density with no prime
+$\leq Y$ dividing the index. Lemma~\ref{lem:tail} permits passage to the
+limit. The unrestricted sum is $A$, and the part with $7\mid n$ equals
+$-A/(7\cdot 6-1)$. This proves the constant.
+
+The splitting field of $X^3-2$ has group $S_3$ by irreducibility and
+its nonsquare discriminant $-108$. Its unique quadratic subfield is
+$\Q(\sqrt{-3})$. Condition (ii) therefore holds and Chebotarev gives
+proportions $1/6,1/2,1/3$ for cycle types $1+1+1$, $1+2$ and $3$.
+The imaginary quadratic field $\Q(\sqrt{-7})$ also satisfies (ii).
+\end{proof}
+
+For $p\leq 10^6$ the finite proportions compare as follows. The predicted
+common limit is $40A/41\approx0.364835$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Factor degrees & Primes & Maximal rank & Fraction within type\\
+\midrule
+$1+1+1$ & $13\,032$ & $4\,772$ & $0.366176$\\
+$1+2$   & $39\,265$ & $14\,307$ & $0.364370$\\
+$3$     & $26\,198$ & $9\,604$ & $0.366593$\\
+\midrule
+All     & $78\,495$ & $28\,683$ & $0.365412$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The accompanying Python script omits $2,3,7$ and computes each rank by
+divisor tests in $\mathbb F_p[X]/(X^2-X+2)$. It counts roots directly
+and checks ranks by the defining recurrence for $p<1000$.
+
+\paragraph{Further questions.}
+For a fixed sequence and an auxiliary field with a real abelian
+subextension, one can ask precisely how much of the real metabelian
+quotient the joint law detects. The theorem supplies a finite witness to
+dependence; identifying all possible biases requires the intersections
+$M\cap E_n$ and their joint analogues. A second question is whether
+effective convergence rates can be proved uniformly in broad families
+of mixed-signature auxiliary fields while retaining zeta hypotheses only
+for the totally real detection fields.
+
+\begin{thebibliography}{9}
+\bibitem{axiom} Axiom Math, \emph{The extended Riemann hypothesis for totally
+real fields}, Lean repository, commit \texttt{c578e9b}, 2026.
+\href{https://github.com/AxiomMath/erh-totally-real/tree/c578e9b}
+{Repository with \texttt{main.lean} and \texttt{external.lean}}.
+\bibitem{sanna} C. Sanna, \emph{On the index of appearance of a Lucas
+sequence}, Ramanujan J. \textbf{63} (2024), 1199--1223.
+\href{https://doi.org/10.1007/s11139-023-00811-4}{DOI};
+\href{https://arxiv.org/abs/2212.06127}{arXiv:2212.06127}.
+Lemma numbers here refer to the arXiv version.
+\bibitem{gm} L. Greni\'e and G. Molteni, \emph{Explicit versions of the prime
+ideal theorem for Dedekind zeta functions under GRH}, Math. Comp.
+\textbf{85} (2016), 889--906.
+\href{https://arxiv.org/abs/1312.4463}{arXiv:1312.4463}.
+\bibitem{jps} O. J\"arviniemi, A. Perucca and P. Sgobba,
+\emph{Unified treatment of Artin-type problems II}.
+\href{https://arxiv.org/abs/2211.15614}{arXiv:2211.15614}.
+\end{thebibliography}
+\end{document}

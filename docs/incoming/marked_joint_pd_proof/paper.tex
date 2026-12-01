@@ -1,0 +1,419 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,geometry,microtype,booktabs}
+\usepackage[hidelinks,pdftitle={A marked joint Poisson--Dirichlet law for consecutive integers},pdfauthor={Research note (AI-assisted derivation)}]{hyperref}
+\usepackage{enumitem}
+\geometry{margin=1.02in}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Pplus}{P^+}
+\newcommand{\e}{\mathrm e}
+\newcommand{\T}{\mathbb T}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\calZ}{\mathcal Z}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dist}{\mathbb D}
+\title{A marked joint Poisson--Dirichlet law\\for consecutive integers}
+\author{Research note (AI-assisted derivation)}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the correctness of two recent OpenAI mathematics manuscripts, we prove that the complete ranked logarithmic prime-factor sequences of consecutive integers converge jointly in $\ell^1$ to two independent $\PD(1)$ partitions, and that their total prime-factor counts modulo any two fixed moduli converge to independent uniform residues, independent of both partitions. In particular, the joint Dickman law persists inside every pair of prime-factor congruence classes, with the exact expected density. The unsigned bin-independence assertion is already present in the source for the joint Dickman law. The additional result is the uniform cancellation of residue-marked bin characters: we extend the qualitative divisor-graph proof of binary Elliott to scale-dependent multiplicative functions which agree with fixed roots of unity at all primes up to a fixed power of the averaging scale. We also establish a uniform finite-bin total-variation decoupling theorem for any fixed shift. All limits are ordinary, not logarithmic, averages. The new deduction is given as a human-readable proof; it is not a new kernel-checked Lean theorem.
+\end{abstract}
+
+\section{Statements and scope}
+Write $\Omega(m)=\sum_p v_p(m)$, counting prime factors with multiplicity, and $\Pplus(m)$ for the largest prime factor, with $\Pplus(1)=1$. If $m\ge2$, list its prime factors $p_1(m)\ge p_2(m)\ge\cdots$ with multiplicities and pad by ones. Define
+\[
+ \mathbf L(m)=\left(\frac{\log p_j(m)}{\log m}\right)_{j\ge1}\in\ell^1.
+\]
+Set $\mathbf L(1)=0$. Each nonzero sequence has nonnegative decreasing entries of sum one. The law $\PD(1)$ is the distribution of the decreasing rearrangement of the stick-breaking sequence
+\[
+ V_1=U_1,\qquad V_j=U_j\prod_{i<j}(1-U_i)\quad(j\ge2),
+\]
+where the $U_i$ are independent uniform random variables on $(0,1)$.
+The stick lengths sum to one almost surely (e.g. the strong law for $-\log(1-U_i)$).
+
+\begin{theorem}[Marked joint Poisson--Dirichlet law]\label{thm:main}
+For fixed integers $r,s\ge2$, sample $n$ uniformly from $1,\ldots,\lfloor X\rfloor$. Then, as $X\to\infty$,
+\begin{equation}\label{eq:main}
+ \bigl(\mathbf L(n),\mathbf L(n+1),\Omega(n)\bmod r,
+                   \Omega(n+1)\bmod s\bigr)
+ \ \Longrightarrow\ \PD(1)\otimes\PD(1)\otimes\Unif_r\otimes\Unif_s.
+\end{equation}
+The two sequence coordinates have the $\ell^1$ topology; the two residues have the discrete topology. Thus all four limiting coordinates are independent. The conclusion assumes the analytic results identified in Section~\ref{sec:inputs}.
+\end{theorem}
+
+\begin{corollary}[Congruence-refined Dickman law]\label{cor:dickman}
+Let $0<a,b<1$, $i\in\mathbb Z/r\mathbb Z$, and $j\in\mathbb Z/s\mathbb Z$. The ordinary natural density of the integers $n\ge2$ satisfying
+\[
+ \Pplus(n)\le n^a,\quad \Pplus(n+1)\le n^b,\quad
+ \Omega(n)\equiv i\pmod r,\quad \Omega(n+1)\equiv j\pmod s
+\]
+is exactly
+\begin{equation}\label{eq:density}
+ \boxed{\displaystyle \frac{\rho(1/a)\rho(1/b)}{rs}},
+\end{equation}
+where $\rho$ is the Dickman--de Bruijn function. In the case $r=s=2$, the four Liouville sign pairs have equal asymptotic frequency within every such simultaneous smoothness class. The same density formula holds with $n^a,n^b$ replaced by $X^a,X^b$ at cutoff $X$.
+\end{corollary}
+
+The following strengthens the marked part in a direction which does not require a limiting unsigned factor-size law. For a prime set $E$, put $\Omega_E(m)=\sum_{p\in E}v_p(m)$. For fixed $\delta>0$, let $E_{1,N},\ldots,E_{k,N}$ and $F_{1,N},\ldots,F_{l,N}$ be arbitrary subsets of the primes larger than $N^\delta$. The sets may change arbitrarily with $N$ and need not be intervals or disjoint. Use the finite count vector
+\[
+ C_N(n)=( (\Omega_{E_{a,N}}(n))_{a=1}^k,
+              (\Omega_{F_{b,N}}(n+h))_{b=1}^l ).
+\]
+\begin{theorem}[Uniform finite-bin decoupling]\label{thm:tv}
+Fix $h\ge1$, $r,s\ge2$, $\delta>0$, and $k,l\ge0$. With $n$ uniform on $1,\ldots,N$, let $R_N=(\Omega(n)\bmod r,\Omega(n+h)\bmod s)$. Then
+\begin{equation}\label{eq:tv}
+ \sup_{E,F}\big\|\mathcal L(C_N,R_N)-
+     \mathcal L(C_N)\otimes\Unif_r\otimes\Unif_s\big\|_{\mathrm{TV}}
+ \longrightarrow 0.
+\end{equation}
+Here the supremum is over the prime sets above, and total variation is half the sum of the absolute differences of the finite probabilities. In particular, for any such observation, the average conditional total-variation error of the two residues tends to zero. The theorem does not assert a relative error on observations of vanishing probability.
+\end{theorem}
+
+The decisive new step is the scale-dependent cancellation theorem below. A triangular array of multiplicative functions will always mean a sequence of functions on the positive integers indexed by the integer averaging scale $N$. For a root of unity $z_i$, let
+\begin{equation}\label{eq:array}
+ f_{i,N}(p)=z_i w_{i,N}(p),\quad |w_{i,N}(p)|\le1,\quad
+       w_{i,N}(p)=1\quad(p\le N^\delta),
+\end{equation}
+and extend completely multiplicatively, with value one at 1.
+\begin{theorem}[Uniform marked correlation]\label{thm:array}
+Fix $h\ge1$, $\delta>0$, and roots of unity $z_1,z_2$ with at least one different from 1. Uniformly over all the prime weights in \eqref{eq:array},
+\begin{equation}\label{eq:cancel}
+ \frac1N\sum_{n\le N} f_{1,N}(n)f_{2,N}(n+h)=o(1).
+\end{equation}
+No decay rate is asserted. The prime weights and prime sets may be selected afresh at each scale subject to \eqref{eq:array}.
+\end{theorem}
+
+\section{Precise inputs and provenance}\label{sec:inputs}
+The mathematical hypotheses are taken from the user's stipulated correctness of the repository results. In fact, only two OpenAI families are needed. We inspected the three requested repository READMEs through GitHub, and the exact source sections listed below. The Anthropic and AxiomMath results are not used as additional premises. The argument does not claim to reprove the source graph estimates.
+
+\paragraph{Input A: ordinary two-point correlations (family 007).}
+We use the proof-level estimates in \cite{elliott}, not merely its fixed-function headline theorem. The relevant TeX labels are \texttt{prop:graph-estimate},
+\texttt{lem:rough-multiplier}, \texttt{thm:mrt}, and \texttt{sec:localization}. The first two will be stated precisely in Sections~\ref{sec:graph} and \ref{sec:centering}. We also use the real-function pretentious-distance estimate from Matom\"aki--Radziwi\l\l--Tao (MRT), quoted in \cite{elliott} at
+\texttt{lem:affine-liouville-unp} and at equation\nobreakspace\texttt{eq:affine-real-large-height}. These are claimed analytic inputs, not results newly proved here.
+
+\paragraph{Input B: joint Dickman law (family 012).}
+The source \cite{dickman} actually proves more than its headline: for each fixed $J\ge2$, let
+\[
+ \mathcal B_{a,x}=\{p:x^{a/J}<p\le x^{(a+1)/J}\},\qquad 1\le a<J,
+ \quad b_x(m)=(\Omega_{\mathcal B_{a,x}}(m))_{a=1}^{J-1}.
+\]
+For all fixed phase vectors $(\xi_a),(\zeta_a)$ of modulus 1, its mixed decorrelation and finite Fourier inversion prove that the joint law of $b_x(n),b_x(n+1)$, for $1\le n<x$ and integer $x$, tends to the product of the two limiting marginal laws. Its marginal factorial-moment formula is, for $t_a\ge0$, $t=\sum_a t_a$, and $a_1,\ldots,a_t$ listing each $a$ exactly $t_a$ times,
+\begin{equation}\label{eq:sourcefactorial}
+ \lim_{x\to\infty}\E\prod_a (b_x(n)_a)_{t_a}
+ =\int_{\substack{u_i\in(a_i/J,(a_i+1)/J]\\\sum_i u_i\le1}}
+               \prod_{i=1}^t\frac{du_i}{u_i}.
+\end{equation}
+Here $(v)_t=v(v-1)\cdots(v-t+1)$; the empty moment equals 1. The limiting marginal for $n+1$ is the same by a one-term endpoint change. We use \texttt{eq:labels-factorial-limit}, \texttt{prop:mixed} and \texttt{eq:distribution-characters} in its source. The unsigned bin law is thus credited to the source; the newly supplied proof concerns the extra residue marks and the uniform extension, with an explicit $\ell^1$ limit argument.
+
+\paragraph{Classical tools.}
+Mertens' prime harmonic estimates, the prime number theorem in arithmetic progressions for each fixed modulus (with the classical zero-free-region error, allowing the fixed exceptional-zero contribution to be absorbed), elementary Fourier orthogonality, the Chinese remainder theorem, and the corrected MRT short-interval exponential-sum estimate used by Input A. In particular neither a new RH assumption nor any undecidability result is involved. All logarithms are natural.
+
+\section{Uniform pretentious distance}\label{sec:distance}
+For $|f|\le1$, a Dirichlet character $\chi$, real $t$, and $Y\ge2$, put
+\[
+ D(f,\chi n^{it};Y)^2=\sum_{p\le Y}\frac{1-\Re(f(p)\overline{\chi(p)}p^{-it})}{p}.
+\]
+The real-function estimate quoted in Input A states, for real multiplicative $|b|\le1$ and fixed $\chi$,
+\begin{equation}\label{eq:realMRT}
+ D(b,\chi n^{it};Y)\ge \tfrac14\sqrt{\log\log Y}-O_\chi(1)
+ \quad (1\le |t|\le Y).
+\end{equation}
+\begin{lemma}[Nontrivial root marks]\label{lem:root}
+For a fixed root of unity $z\ne1$ and $f_z(n)=z^{\Omega(n)}$, every fixed character $\chi$ satisfies
+\[
+ \inf_{|t|\le Y}D(f_z,\chi n^{it};Y)\to\infty.
+\]
+In fact the squared infimum is $\gg_z\log\log Y$ for sufficiently large $Y$ (threshold depending on $\chi,z$).
+\end{lemma}
+\begin{proof}
+Let $d\ge2$ be the order of $z$. For $|v|=1$, $1-\Re(v^d)\le d^2(1-\Re v)$, by $|1-v^d|\le d|1-v|$; this also holds at $v=0$. Hence
+\[
+ D(1,\chi^d n^{idt};Y)\le d D(f_z,\chi n^{it};Y).
+\]
+For $1/d\le |t|\le Y$, apply \eqref{eq:realMRT} with $b=1$, character $\chi^d$, height $dt$ and cutoff $dY$. Removing primes in $(Y,dY]$ changes the squared distance by $o(1)$, by Mertens. This proves the desired lower bound for these heights.
+
+For $|t|\le1/d$, partial summation of the fixed-modulus prime number theorem gives, uniformly for $|t|\le1$,
+\[
+ \sum_{p\le Y}\frac{\overline{\chi(p)}p^{-it}}p
+ =\one_{\chi\text{ principal}}\int_2^Y\frac{u^{-it}}{u\log u}\,du+O_\chi(1).
+\]
+Indeed the error in the log-weighted prime sum is $O_\chi(u\exp(-c_\chi\sqrt{\log u}))$; differentiating $u^{-1-it}/\log u$ gives an integrable error uniformly at bounded height. In the principal case write the integral as $I(t)=\int_{\log2}^{\log Y}e^{-itv}\,dv/v$. Its imaginary part is uniformly $O(1)$ by the bounded sine integral. Its real part is between $-O(1)$ and $\log\log Y+O(1)$: below $|t|v=1$ the cosine is positive and above that point the oscillatory tail is bounded by integration by parts. The case $t=0$ is immediate. Thus
+\[
+ \Re\left(z\sum_{p\le Y}\frac{\overline{\chi(p)}p^{-it}}p\right)
+ \le \max(0,\Re z)\log\log Y+O_\chi(1).
+\]
+Since $\max(0,\Re z)<1$, subtracting this from Mertens' prime harmonic sum proves the remaining bound.
+\end{proof}
+
+\begin{lemma}[Stability on moving prime tails]\label{lem:stability}
+Suppose $z_i\ne1$ in \eqref{eq:array}. If $Y\asymp N$ with fixed comparison constants and $b_{i,N}$ is a multiplicative $1$-bounded function agreeing with $f_{i,N}$ at all primes outside a fixed finite set $\mathcal P$, then for every fixed $Q\ge1$,
+\begin{equation}\label{eq:Mdiv}
+ \mathcal M(b_{i,N};Y,Q):=\inf_{\substack{|t|\le Y,\ q\le Q\\\chi\pmod q}}
+ D(b_{i,N},\chi n^{it};Y)^2\ \to\infty
+\end{equation}
+uniformly over the weights and the changes at $\mathcal P$.
+\end{lemma}
+\begin{proof}
+Changing a prime value changes the squared distance by at most $2/p$. Thus the difference from the squared distance of $f_{z_i}$ is at most
+\[
+ 2\sum_{p\in\mathcal P}\frac1p+2\sum_{N^\delta<p\le Y}\frac1p=O_{\mathcal P,\delta,Y/N}(1).
+\]
+The second bound follows from Mertens (the sum is zero when $N^\delta\ge Y$). There are only finitely many characters at moduli $q\le Q$, so Lemma~\ref{lem:root} gives uniform divergence.
+\end{proof}
+
+\section{The weighted divisor graph and capture of bias}\label{sec:graph}
+We now prove Theorem~\ref{thm:array}. We spell out the proof-level use of Input A to make the dependence on the two scales unambiguous. Use its fixed graph constants
+\[
+ \eps=10^{-4},\quad\eta=\eps/100,\quad\kappa=400/\eta,
+ \quad A=\exp(2\kappa),\quad c_*=\eps/100,\quad \theta=1/4.
+\]
+For a large auxiliary $B$, fixed before the limit in $N$, define
+\begin{align*}
+ P_0&=\exp(B^{1-\eps}),\\
+ \calC&=\{p:B^{1-\eta}<\log p\le B\},\\
+ \calZ&=\{p:B^{1-\eps}<\log p\le B^{1-\eta}\},\qquad \calS=\calC\cup\calZ,\\
+ v_C&=\sum_{p\in\calC}1/p,\quad v_Z=\sum_{p\in\calZ}1/p,\\
+ L_0&=\prod_{p\in\calC}(1+A/p)\prod_{p\in\calZ}(1+1/p).
+\end{align*}
+In particular $v_C\sim\eta\log B$, $v_Z\sim(\eps-\eta)\log B$, and $L_0\to\infty$. For squarefree $d$ supported on $\calS$, let $d_C=\prod_{p\mid d,\ p\in\calC}p$, and $\omega_C(d)$ be the number of its core primes.
+
+Fix $1<\tau<2$, $T>0$, $C_0\ge1$. An admissible family $\calD$ has $d>1$, $H<d\le\tau H$, $1\le H\le e^{C_0B}$ and $\omega(d)\le J_0=\lceil C_0\log B\rceil$. For $k_d(x)=\sum_{p\in\calC,\ p\nmid d}\one_{p\mid x}$ take a smooth $\phi:\mathbb R\to[0,1]$, supported on $[-T,T]$ and equal to 1 on $[-T/2,T/2]$, and let
+\[
+ w_d(x)=\phi((k_d(x)-v_C)/\sqrt{v_C}).
+\]
+For $y=x+hd$ the graph kernel is
+\begin{equation}\label{eq:kernel}
+ g_d(x,y)=w_d(x)w_d(y)A^{\omega_C(d)}\one_{d_C\mid x}
+       \prod_{\substack{p\mid d\\p\in\calZ}}(\one_{p\mid x}-\theta/p).
+\end{equation}
+The divisor-graph proposition of Input A gives, for $|a_d|\le1$ and arbitrary test sequences $F,G$ of modulus at most one,
+\begin{equation}\label{eq:graphbound}
+ \limsup_{X\to\infty}\frac1X
+ \left|\sum_{x\le X}\sum_{d\in\calD}a_d F(x)G(x+hd)g_d(x,x+hd)\right|
+ \ll L_0B^{-1-c_*/2}.
+\end{equation}
+The constants depend only on fixed graph parameters and $h$, not on the tests or admissible family. The needed order is $\limsup_X\sup_{F,G}$, not $\sup_{F,G}\limsup_X$. Here this stronger order follows directly from the source's localization proof: after discarding exceptional vertices, blocks and boundary-crossing edges, the remaining block matrices have operator norm $\le B^{-1-c_*/2}$, and Cauchy--Schwarz bounds the block contributions by this norm times
+\[
+ \left(\sum_{x\le X}W(x)\right)^{1/2}
+ \left(\sum_{y\le X+\tau hH}W(y)\right)^{1/2},\quad
+ W(x)=(1+A)^{\omega_C(x)}2^{\omega_Z(x)}.
+\]
+The periodic mean of $W$ is $L_0$. The discarded absolute weights in that proof are bounded by periodic functions independent of the tests and are $o_{B\to\infty}(L_0B^{-1-c_*/2})X+o_{X\to\infty;B}(X)$. All cutoffs and coefficients are fixed here. This establishes the stated uniform order; no uniform long-limit claim about varying $B$ is needed.
+
+Suppose \eqref{eq:cancel} is false. There are $N_j\to\infty$, weights selected at those scales and $\gamma>0$ such that, writing $S_j=\sum_{n\le N_j}f_{1,N_j}(n)f_{2,N_j}(n+h)$, we have $|S_j|\ge\gamma N_j$. Choose $\tau$ sufficiently close to 1 and $T$ sufficiently large that
+\[
+ (\tau-1)+32/T^2<\gamma/4.
+\]
+Fix $B$ large. The following divisor selection is independent of $j$.
+\begin{lemma}[Divisor interval]\label{lem:bin}
+With $C_0$ sufficiently large, an admissible family can be chosen such that
+\begin{equation}\label{eq:binmass}
+ \sum_{d\in\calD}\frac{A^{\omega_C(d)}}d\gg_{\tau,A} L_0/B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Give squarefree $\calS$-products probability proportional to $A^{\omega_C(d)}/d$, whose sum is $L_0$. The primes are included independently with probabilities $A_p/(p+A_p)$, where $A_p=A$ on $\calC$ and 1 on $\calZ$. Hence $\E\omega(d)\ll_A\log B$ and $\E\log d\ll_A B$ by prime harmonic estimates. Markov's inequality with large $C_0$ leaves at least $3/4$ of the mass on the two admissible bounds. Discard $d=1$, of mass $L_0^{-1}=o(1)$. The remaining mass is at least $1/2$ and is covered by $O_{C_0,\tau}(B)$ multiplicative bins $(\tau^k,\tau^{k+1}]$. One bin satisfies \eqref{eq:binmass}.
+\end{proof}
+Put $X_j=HN_j$ and choose the fixed coefficients
+\[
+ a_d=\overline{(z_1z_2)^{\omega(d)}}.
+\]
+Since $B$ is fixed, $f_{i,N_j}(d)=z_i^{\omega(d)}$ for all $d\in\calD$ and sufficiently large $j$. Define the raw and centered sums
+\begin{align*}
+ R_j&=\sum_{x\le X_j}\sum_{d\in\calD}a_d A^{\omega_C(d)}
+ f_{1,N_j}(x)f_{2,N_j}(x+hd)w_d(x)w_d(x+hd)\\[-3pt]
+ &\hspace{45mm}\cdot\one_{d\mid x},\\
+ C_j&=\sum_{x\le X_j}\sum_{d\in\calD}a_d
+ f_{1,N_j}(x)f_{2,N_j}(x+hd)g_d(x,x+hd).
+\end{align*}
+For each $d$ the substitution $x=dm$ and complete multiplicativity give the exact phase cancellation
+\[
+ a_d f_{1,N_j}(dm)f_{2,N_j}(d(m+h))= f_{1,N_j}(m)f_{2,N_j}(m+h).
+\]
+The truncated endpoint $X_j/d$ lies between $N_j/\tau$ and $N_j$. Under uniform residues modulo the fixed core primes, the mean of $k_d(dm)$ differs from $v_C$ by at most $J_0/P_0$ and its variance is at most $v_C$. The same holds for $k_d(d(m+h))$. For large $B$, this mean defect is $\le (T/4)\sqrt{v_C}$, so Chebyshev and the union bound show that the cutoffs fail to equal one on at most $32/T^2$ of the residues. Finite-period counting has $o_{j\to\infty;B}(N_j)$ error, uniformly over the finite family. The tests have modulus at most one. Thus, with $V=\sum_{d\in\calD}A^{\omega_C(d)}$,
+\[
+ |R_j-V S_j|\le N_j V\bigl((\tau-1)+32/T^2+o_{j\to\infty;B}(1)\bigr).
+\]
+For all sufficiently large $j$ this is at most $(\gamma/2)N_jV$. Since $V\ge H\sum_{d\in\calD}A^{\omega_C(d)}/d$, Lemma~\ref{lem:bin} yields
+\begin{equation}\label{eq:rawlower}
+ \liminf_{j\to\infty}|R_j|/X_j\gg_\gamma L_0/B.
+\end{equation}
+All constants in the last bound are independent of large $B$.
+
+\section{Uniform centering of the raw sum}\label{sec:centering}
+We prove the required uniform centering estimate rather than using a fixed-function Elliott conclusion. For brevity the subscript $N_j$ on the two multiplicative functions is suppressed in expressions, but not in any limit.
+
+\paragraph{Expansion.} The raw term of \eqref{eq:kernel} uses the divisibility indicator at every center prime. A non-raw term is indexed by $d=uw$, with $w>1$ the product of center primes for which the constant term $-\theta/p$ was selected. Thus all core factors of $d$ are in $u$. For each fixed $u$, set
+\[
+ c_w=a_{uw}(-\theta)^{\omega(w)}
+\]
+when this is an admissible factorization and zero otherwise. It has modulus at most 1, and $M<w\le\tau M$, $M=H/u$. Every contributing $w$ is $P_0$-rough (all its prime factors exceed $P_0$); hence
+\begin{equation}\label{eq:Mrange}
+ P_0/\tau\le M\le e^{C_0B}.
+\end{equation}
+The difference $C_j-R_j$ is the sum of these terms. Use $x=uv$, so the divisibility condition $u\mid x$ is automatic, and $x+hd=u(v+hw)$. Complete multiplicativity extracts $f_1(u)f_2(u)$, of modulus at most one. As $u$ and $d$ have exactly the same core factors, both cutoff arguments become, respectively, $v$ and $v+hw$ in the function
+\[
+ \phi\left(\frac{\sum_{p\in\calC,\ p\nmid u}\one_{p\mid v}-v_C}{\sqrt{v_C}}\right).
+\]
+Fourier inversion in each copy of $\phi$ expresses the cutoffs as an integral over real $t_1,t_2$ of constant phases and multiplicative twists
+\[
+ b_{i,j}(m)= f_{i,N_j}(m)\e\left(\frac{t_i}{\sqrt{v_C}}
+                    \sum_{p\in\calC,\ p\nmid u}\one_{p\mid m}\right),
+ \qquad \e(v)=e^{2\pi i v}.
+\]
+The twists are multiplicative because the prime count is additive on coprime integers. They need not be completely multiplicative, but they are 1-bounded. They change prime values only on the fixed core band. The two inversion integrals have total absolute weight $\|\widehat\phi\|_1^2<\infty$.
+
+With $Y_j=X_j/u$ it suffices to establish the uniform bound
+\begin{equation}\label{eq:roughgoal}
+ \limsup_{j\to\infty}\left|\frac1{Y_j}\sum_{v\le Y_j} b_{1,j}(v)
+           \sum_{M<w\le\tau M}\frac{c_w}{w}b_{2,j}(v+hw)\right|
+ \ll B^{-1-\eps}.
+\end{equation}
+The estimate must be uniform in $t_1,t_2,c_w$ and in $M$ in the range \eqref{eq:Mrange}. Here at fixed $B$ there are only finitely many $u$ and $M$ in use. We prove a common constant and a long-limit error uniform for these choices. Since $Y_j=(H/u)N_j$, Lemma~\ref{lem:stability} applies at this new averaging scale; at least one $z_i$ is nontrivial.
+
+\paragraph{Short exponential sums.} The corrected MRT theorem as quoted in Input A states that for $Y\ge D\ge10$, $|b|\le1$ multiplicative and $Q=\min((\log Y)^{1/125},(\log D)^5)$,
+\begin{align}\label{eq:mrt}
+ &\sup_{\alpha\in\T}\frac1{DY}\int_0^Y
+   \left|\sum_{y<m\le y+D}b(m)\e(\alpha m)\right|\,dy\notag\\
+ &\hspace{18mm}\ll e^{-\mathcal M(b;Y,Q)/20}
+       +\frac{\log\log D}{\log D}+(\log Y)^{-1/700}.
+\end{align}
+For fixed $B$ and $D$, the character family is finite. The distance divergence of Lemma~\ref{lem:stability} is uniform over all Fourier twists and moving prime weights. Thus for the marked index $i$ the upper long limit in \eqref{eq:mrt} is at most a constant times $\log\log D/\log D$, uniformly over frequencies and twists. If $Y$ is not integral, use $\lceil Y\rceil$ and enlarge the integral by positivity. Crucially the supremum over $\alpha$ is outside the integral.
+
+\paragraph{The rough multiplier.} Input A's rough-number lemma (\texttt{lem:rough-multiplier}) gives, for $Q_M(\alpha)=\sum_w(c_w/w)\e(\alpha hw)$ under \eqref{eq:Mrange},
+\begin{align}\label{eq:rough}
+ \|Q_M\|_\infty&\ll B^{-1+\eps}\log B,\notag\\
+ \int_{\T}|Q_M(\alpha)|^4\,d\alpha&\ll M^{-1}B^{-4+4\eps}(\log B)^6.
+\end{align}
+These uniform estimates depend only on the specified rough support and fixed $C_0,\tau,h$; they do not assume multiplicativity of the coefficients.
+
+Let $D_1=\lceil M\rceil$, $D_2=(1+2h)D_1$, and set
+\[
+ A_y(\alpha)=\sum_{y<n\le y+D_1}b_{1,j}(n)\e(\alpha n),\qquad
+ B_y(-\alpha)=\sum_{y<m\le y+D_2}b_{2,j}(m)\e(-\alpha m).
+\]
+By Fourier orthogonality, the integral over $\alpha$ of $Q_M A_y B_y$ imposes $m=n+hw$. Since $hw<2hD_1$, the $y$-interval of length $D_1$ for $n$ is contained in the interval of length $D_2$ for $m$. Integrating $y$ over $[0,Y_j]$ and dividing by $D_1Y_j$ gives the expression in \eqref{eq:roughgoal}, up to $O(D_1/Y_j)$. Indeed the overlap length equals $D_1$ off $O(D_1)$ endpoint integers and is always at most $D_1$; $\sum_w 1/w=O(1)$. This error is uniform over the functions.
+
+On $\T\setminus E_B$, where $E_B=\{|Q_M|>B^{-1-\eps}\}$, Parseval and Cauchy--Schwarz bound the normalized integral in absolute value by
+\[
+ B^{-1-\eps}\sqrt{D_2/D_1}=O_h(B^{-1-\eps}).
+\]
+On $E_B$, \eqref{eq:rough} gives $|E_B|\ll M^{-1}B^{8\eps}(\log B)^6$. For the marked index use \eqref{eq:mrt} at its fixed frequency, integrated in $y$; bound the other short sum by its length. By Fubini the long-limit normalized integral is at most a constant times
+\[
+ \|Q_M\|_\infty |E_B|D_2\frac{\log\log D_i}{\log D_i}
+ \ll B^{-2+10\eps}(\log B)^8=o(B^{-1-\eps}).
+\]
+The bound uses $D_2/M=O_h(1)$ and \eqref{eq:Mrange}. All errors before the long limit are independent of the twists and of the moving weights, as explained following \eqref{eq:mrt}. Thus \eqref{eq:roughgoal} is proved with a uniform limiting bound.
+
+\paragraph{End of centering and contradiction.} Each fixed $u$ contributes, after dividing the original sum by $X_j$, a factor $A^{\omega_C(u)}/u$. Summing these factors costs at most $L_0$, by its Euler product. The uniform bound just proved permits integration against $|\widehat\phi(t_1)\widehat\phi(t_2)|$; alternatively one may bound all finite-$j$ integrands by the common estimates before taking the long limit. Therefore
+\begin{equation}\label{eq:centering}
+ \limsup_{j\to\infty}|C_j-R_j|/X_j\ll L_0B^{-1-\eps}.
+\end{equation}
+There is no coprimality error here because the original $f_{i,N_j}$ are completely multiplicative. The source proof handles a more general multiplicative case, for which it incurs an additional $O(L_0J_0/P_0)$ error. Combining \eqref{eq:graphbound}, \eqref{eq:rawlower} and \eqref{eq:centering} gives
+\[
+ c_\gamma\le C\bigl(B^{-c_*/2}+B^{-\eps}\bigr)
+\]
+for every sufficiently large $B$, with $c_\gamma>0$ independent of $B$. Letting $B\to\infty$ contradicts this. This completes the proof of Theorem~\ref{thm:array}.
+
+\section{From cancellation to marked finite bins}
+\begin{proof}[Proof of Theorem~\ref{thm:tv}]
+For $n\le N$ and fixed $h$, every count of factors larger than $N^\delta$ is bounded by $K=\lceil2/\delta\rceil$ for all sufficiently large $N$, because $N^\delta$ raised to the count is at most $N+h$. Encode the counts modulo $L=K+1$, which is injective on their possible values. Fourier characters of the count vector on $(\mathbb Z/L\mathbb Z)^{k+l}$ have the form
+\[
+ \prod_{a=1}^k\xi_a^{\Omega_{E_{a,N}}(n)}
+ \prod_{b=1}^l\zeta_b^{\Omega_{F_{b,N}}(n+h)},\qquad \xi_a^L=\zeta_b^L=1.
+\]
+Multiply by $z_1^{\Omega(n)}z_2^{\Omega(n+h)}$, where $z_1^r=z_2^s=1$. This is exactly the pair of functions \eqref{eq:array}, with prime weights $\prod_a\xi_a^{\one_{p\in E_{a,N}}}$ and $\prod_b\zeta_b^{\one_{p\in F_{b,N}}}$. They equal one for $p\le N^\delta$, including when the prime sets overlap.
+If the residue character is nontrivial, Theorem~\ref{thm:array} makes the Fourier coefficient $o(1)$ uniformly over the sets. If the residue character is trivial, the coefficient is exactly the same as for the measure $\mathcal L(C_N)\otimes\Unif_r\otimes\Unif_s$. All Fourier coefficients of the difference of the two finite measures thus tend uniformly to zero. There are only $L^{k+l}rs$ coefficients, a fixed number. Fourier inversion, followed by summation over the finite group, proves \eqref{eq:tv}. The interpretation as an average conditional total-variation error follows by factoring out the marginal probability of each count vector (zero-probability vectors can be ignored).
+\end{proof}
+
+In particular we may take each prime set to be an arbitrary union of the macroscopic bins of Input B. This proves a residue refinement of every fixed bin-count event, not only events imposing the largest prime factor. A second direct application of Theorem~\ref{thm:array} is to weights $w_{i,N}(p)=\one_{p\le N^{a_i}}$, with $a_i>0$ fixed. Inverting the residue characters makes the signed smoothness terms vanish. The unmarked term is exactly the joint smoothness count of Input B (at shift one), which already yields \eqref{eq:density} for fixed-scale thresholds. We now prove the stronger partition-valued theorem.
+
+\section{Identification and convergence in \texorpdfstring{$\ell^1$}{l1}}
+\subsection{The stick-breaking factorial moment formula}
+\begin{lemma}\label{lem:pd}
+The ordered-distinct-point factorial moment measure of order $t\ge1$ of the $\PD(1)$ parts has density
+\begin{equation}\label{eq:pdintensity}
+ \one_{u_i>0,\ \sum_i u_i<1}\prod_{i=1}^t\frac{du_i}{u_i}.
+\end{equation}
+In particular the law of its counts in the bins $(a/J,(a+1)/J]$ has the moments \eqref{eq:sourcefactorial}.
+\end{lemma}
+\begin{proof}
+It is enough to test on bounded functions supported where all coordinates are at least some fixed $\delta>0$. The factorial moment measure is the expectation of the sum over ordered distinct indices of stick parts; sorting does not change this measure. Let $\mu_t$ be this measure, $\mu_0=1$, and use the recursive multiset representation $\{U\}\cup (1-U)\mathcal V'$ with $U$ uniform and $\mathcal V'$ an independent copy of the stick sequence. For a tuple of $t$ distinct parts, either it contains no first part, or that part occurs in exactly one specified coordinate. This gives a linear recursion in $\mu_t$ involving $\mu_{t-1}$.
+
+The proposed densities satisfy the recursion: at $u=(u_1,\ldots,u_t)$ with $s=\sum_i u_i<1$, the term not using the first part is the integral over $0<v<1-s$ of the density $\prod_i1/u_i$ after scaling by $1-v$, hence $(1-s)\prod_i1/u_i$. The term with the first part in position $i$ contributes $\prod_{j\ne i}1/u_j$ (the density of the uniform first part is one). Summing the latter contributions gives $s\prod_i1/u_i$. All terms vanish outside the simplex. This includes $t=1$, using $\mu_0=1$.
+
+For uniqueness, induct on $t$. The difference between the true and proposed order-$t$ measures obeys the homogeneous recursion (the lower-order terms agree). Iterating it $m$ times gives the expectation of the difference tested after scaling all arguments by the residual mass $R_m=\prod_{i=1}^m(1-U_i)$. It vanishes on the test when $R_m<\delta$, because both measures are supported in the unit simplex. For the other outcomes the true and proposed masses on coordinates $\ge\delta$ are bounded, respectively, by $\delta^{-t}$ and $(\log(1/\delta))^t$. This is also a bound for the scaled tests, since $R_m\le1$. As $R_m\to0$ almost surely, dominated convergence proves uniqueness. The simplex boundary has Lebesgue measure zero; the factorial measure has no boundary mass by the formula. Taking bin indicators proves the last assertion.
+\end{proof}
+
+Every bin count is bounded by $J$ on the relevant ranges. Products of falling factorials span all functions of this finite vector (univariate Newton interpolation followed by tensor products), so the moments determine the law uniquely. Input B and Lemma~\ref{lem:pd} imply that, as integer $x\to\infty$ and $n$ is uniform on $1,\ldots,x-1$, the two bin count vectors converge to those of two independent $\PD(1)$ partitions. Apply Theorem~\ref{thm:tv} with $N=x-1$, $h=1$ and $\delta=1/J$; the bin primes exceed $x^{1/J}>(x-1)^{1/J}$. The marked count vectors therefore converge jointly to those independent partition bins and independent uniform residues.
+
+\subsection{Quantization, small factors, and the norm topology}
+Define $\mathbf L_x(m)=(\log p_j(m)/\log x)_j$ for $1\le m\le x$, including the zero sequence at $m=1$. Let $Q_J$ on a decreasing sequence replace each part in $(a/J,(a+1)/J]$ by $a/J$ for $1\le a<J$, delete all parts at most $1/J$, and pad by zeros. It preserves ordering, and the result is determined by the count vector. Its $\ell^1$ error satisfies
+\begin{equation}\label{eq:quant}
+ \|v-Q_J(v)\|_1\le\sum_{v_j\le1/J}v_j+J^{-1}\#\{j:v_j>1/J\}.
+\end{equation}
+For a uniform integer $m\le x$, using $\Prob(p^a\mid m)\le p^{-a}$ for integer $x$, we have
+\begin{align*}
+ \E\sum_{\log p_j(m)/\log x\le1/J}\frac{\log p_j(m)}{\log x}
+ &\le\frac1{\log x}\sum_{p\le x^{1/J}}\frac{\log p}{p-1}
+ \le\frac1J+O(1/\log x),\\
+ \E\#\{j:\log p_j(m)/\log x>1/J\}
+ &\le\sum_{x^{1/J}<p\le x}\frac1{p-1}=\log J+o_{x\to\infty;J}(1).
+\end{align*}
+These estimates follow from Mertens; replacing $p$ by $p-1$ in the denominators costs an absolutely summable error (tending to zero in the tail). The marginal uniform samples $n$ and $n+1$ for $1\le n<x$ omit one of the $x$ integers; expectations of nonnegative quantities increase by at most the factor $x/(x-1)$. Consequently the upper limit of the expected error in \eqref{eq:quant} is at most $(1+\log J)/J$ at each coordinate. For $V\sim\PD(1)$ the order-one case of \eqref{eq:pdintensity} gives exactly $\E\sum_{V_j\le1/J}V_j=1/J$ and $\E\#\{j:V_j>1/J\}=\log J$. The first identity follows by monotone convergence of integrals from positive lower cutoffs.
+
+For any bounded Lipschitz test on $\ell^1\times\ell^1$ times the two discrete residue spaces, replace both sequence arguments by $Q_J$. At fixed $J$ the expectation of the quantized test converges by finite marked-bin convergence. The errors on the empirical and limiting sides are at most the Lipschitz constant times the two expected quantization errors on each side. Let $J\to\infty$; the total upper error tends to zero. Bounded Lipschitz functions determine weak convergence on this separable metric space, proving \eqref{eq:main} for $\mathbf L_x$ and sampling $n<x$.
+
+For $m\ge2$ the difference between normalized sequences satisfies
+\[
+ \|\mathbf L(m)-\mathbf L_x(m)\|_1=\left|1-\frac{\log m}{\log x}\right|.
+\]
+For $m\ge\epsilon x$ this tends uniformly to zero as $x\to\infty$ for each fixed $\epsilon>0$; the remaining integers have probability at most $\epsilon+o(1)$. Thus replacing the two sequence coordinates by their individual normalizations changes bounded Lipschitz tests by $o(1)$. Taking $x=\lfloor X\rfloor+1$ proves Theorem~\ref{thm:main} for every real $X$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:dickman}]
+The largest-coordinate marginal has distribution function $a\mapsto\rho(1/a)$, either by the unmarked source's Dickman marginal or by Lemma~\ref{lem:pd} and finite inclusion--exclusion as in Input B. It is continuous on $(0,1)$. Since the residues are discrete, the event with both largest coordinates bounded and both residue values specified is a continuity set for the product limiting law. The normalization $\log(n+1)$ in the second coordinate can be replaced by $\log n$: their ratio tends to 1 and changes the largest part by $o(1)$ in probability. The proof with $\mathbf L_x$ also gives the fixed-scale thresholds, and replacing $x$ by $X$ uses $x/X\to1$ and continuity. The product law gives \eqref{eq:density}.
+\end{proof}
+
+\begin{corollary}[Comparison and symmetry inside residue classes]
+For every pair $i,j$ as in Corollary~\ref{cor:dickman}, the density of $n$ with $\Pplus(n)<\Pplus(n+1)$ and the indicated residues is $1/(2rs)$; the reverse comparison has the same density. More generally any continuity set in the two ranked partitions has conditional limiting probability equal to its independent $\PD(1)$ product probability, in every residue pair.
+\end{corollary}
+\begin{proof}
+The two largest-coordinate limits are identically distributed, independent and continuous, so the diagonal has probability zero and either strict ordering has probability $1/2$. Compare using the common scale $\log x$, and then apply the product law and the continuity-set criterion. The general assertion is another application of that criterion.
+\end{proof}
+
+\section{Significance, limitations, and further questions}
+The classical joint largest-factor conjecture gives an unsigned two-site statistic. The marked law separates two different kinds of information: the macroscopic factorization shape, and the arithmetic congruence of the total number of factors. In particular, for every fixed $a,b>0$ in $(0,1)$, each residue pair occurs on a positive proportion of the simultaneous smoothness event; this applies even when both Dickman factors are extremely small. For $a=b=1/2$ and parity the four densities are $(1-\log2)^2/4$. Appendix material in the archive illustrates the finite-scale counts; no numerical evidence is used in the proof. Also every fixed collection of large-prime counts, with arbitrary scale-dependent bins, is asymptotically irrelevant to the two residue marks in total variation. This is substantially stronger than unmarked smoothness and unconditioned two-point Chowla taken separately.
+
+The unmarked bin factorization is not a new discovery: it is explicitly proved in family 012. The newly derived content is the scale-dependent marked correlation (Theorem~\ref{thm:array}), uniform finite-bin decoupling (Theorem~\ref{thm:tv}), and the combined partition-and-residue law (Theorem~\ref{thm:main}). A targeted public search found related work by Pouly \cite{pouly} on marked cofactor signs in prime-factor windows and by Kang \cite{kang} on residue marks for prime predecessors. Neither abstract states the exact arbitrary-modulus, two-consecutive-integer partition law proved here. This is not an exhaustive literature review, and priority is not certified. It would be inappropriate to claim a new independently established resolution of an older named conjecture beyond these conditional deductions.
+
+The hypotheses are the claimed source estimates, accepted as correct by request, plus classical tools. The graph propositions are taken from the manuscript, not independently machine-checked here. No part of the new proof has been formalized in Lean. The proof is qualitative: the auxiliary scale $B$ is fixed before $N\to\infty$, and the resulting argument does not supply an effective rate, growing-modulus uniformity, shrinking smoothness exponents, or independence on bins which reveal the complete integer. In particular it does not prove higher-order Chowla or the unmarked $h$-shift Poisson--Dirichlet product law for every $h$; the signed decoupling is valid for each fixed $h$ even without that latter input.
+
+\paragraph{Further research questions.}
+Can the quantitative graph method in family 007 provide a useful rate for moving-prime marks? Can the uniform centering be adapted to phases $z_N\to1$ at the Erd\H{o}s--Kac scale, leading to a joint Gaussian/Poisson--Dirichlet law? Can the unmarked bin separation be extended to three or more shifts? Can the uniform graph proof be formalized by expressing the finite-horizon test supremum explicitly before the long-limit argument? These are not claimed as proved here.
+
+\begin{thebibliography}{9}
+\bibitem{elliott} OpenAI, \emph{Ordinary two-point correlations of multiplicative functions}, 24 September 2026, family 007. \href{https://github.com/openai/math/tree/main/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026}{Repository and source}. Relevant sources: \texttt{build/qualitative/graph-setup.tex}, \texttt{analytic-transfer.tex}, \texttt{localization.tex}, \texttt{affine-corollaries.tex}.
+\bibitem{dickman} OpenAI, \emph{The joint Dickman law for consecutive integers}, 24 September 2026, family 012. \href{https://github.com/openai/math/tree/main/preprints/The-joint-Dickman-law-for-consecutive-integers-September-24-2026}{Repository and source}. Relevant sections: \texttt{build/sections/labels.tex}, \texttt{distribution.tex}.
+\bibitem{mrt} K. Matom\"aki, M. Radziwi\l\l, T. Tao, \emph{An averaged form of Chowla's conjecture}, Algebra \& Number Theory 9 (2015), 2167--2196. \href{https://arxiv.org/abs/1503.05121}{arXiv:1503.05121}. We use the corrected estimates as stated in family 007.
+\bibitem{pouly} B. Pouly, \emph{Joint cofactor signs in prime-factor windows on consecutive integers}, 27 November 2026, \href{https://hexagonmath.org/2611.01204v1}{Hexagon 2611.01204v1}. Related-work abstract consulted; no dependence.
+\bibitem{kang} M. Kang, \emph{Factor-count residues and Poisson--Dirichlet limits for prime predecessors}, 17 November 2026, \href{https://mathdb.com/abs/2611.00118}{MathDB 2611.00118}. Related-work abstract consulted; no dependence.
+\end{thebibliography}
+\end{document}

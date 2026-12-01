@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{pdftitle={A degree-three threshold for connected correlations of stationary Gaussian squares},pdfauthor={Research note},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\HC}{HC}
+\DeclareMathOperator{\cum}{cum}
+\title{A degree-three threshold for connected correlations\\of stationary Gaussian squares}
+\author{Research note}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A centered Gaussian process on the integer line may have a spectral density uniformly close to white noise, exponentially decaying covariances, and at most three correlated neighbors per observation among a specified set of sites. The nonzero marked covariances may all lie within constant factors of a fixed exponential envelope at their individual distances. We construct such processes for which the exact joint cumulant of the squared observations encodes the generic directed Hamiltonian-cycle polynomial. Recent circuit lower bounds imply a superpolynomial number of arithmetic gates, even in the coefficientwise border model. Maximum degree two instead permits a single product. For comparable input parameters the same cumulant admits a fully polynomial randomized relative approximation scheme, obtained from a cycle-exposure bound for weighted permutations. With arbitrary positive parameters, fixed-factor relative approximation is NP-hard in the ordinary bit model.
+\end{abstract}
+
+\section{Statement and scope}
+For distinct integers $t_1,\ldots,t_N$ and a stationary mean-zero real Gaussian process $(X_t)_{t\in\mathbb Z}$ of unit variance, set
+\[
+ Y_t=(X_t^2-1)/2,\qquad
+ K_N=\cum(Y_{t_1},\ldots,Y_{t_N}).
+\]
+The marked covariance graph has vertices $1,\ldots,N$ and an edge $ij$ when $\mathbb E X_{t_i}X_{t_j}\ne0$. The bound on degree below concerns these observations. Other sites of the process can have additional correlated neighbors. Write
+\[
+ \HC_m(x)=\sum_{\substack{\sigma\in S_m\\\sigma\text{ consists of one cycle}}}
+                 \prod_{i=1}^{m} x_{i,\sigma(i)}.
+\]
+\begin{theorem}\label{thm}
+For every $m\ge3$ there is a polynomial-time construction of $N=N_m$ sites with $m\le N=O(m^2)$, $0=t_1<\cdots<t_N=D<4N^2$, and a stationary Gaussian covariance $r_x(d)$ depending affinely on $m(m-1)$ parameters $0\le x_{ij}\le1$. For an explicitly computable integer $L\le ND$ set $a_m=16^{-N}4^{-L}$. The following statements hold.
+\begin{enumerate}
+\item $r_x(0)=1$, $r_x(d)=0$ for $|d|>D$, and $0\le r_x(d)\le 4^{-|d|}/16$ for $d\ne0$. The spectral density, normalized to average one, satisfies $|f_x(z)-1|\le1/8$ throughout $|\operatorname{Im}z|\le\log 2$.
+\item The marked covariance graph is bipartite of maximum degree three. On $1/2\le x_{ij}\le1$, each nonzero marked covariance at distance $d$ lies in $[4^{-d}/128,4^{-d}/16]$. For every $x$ in the full cube,
+\[
+                          K_N(x)=a_m\HC_m(x).
+\]
+In particular, every exact real arithmetic circuit for the cumulant even on the open subcube $(1/2,1)^{m(m-1)}$, and every formal coefficientwise border circuit for this polynomial, needs
+\[
+               \exp\!\bigl(\Omega((\log N)^{4/3})\bigr)
+\]
+gates for sufficiently large $m$, by the source theorem of Anthropic~\cite{anthropic}. Using OpenAI's stronger manuscript theorem~\cite{openai}, the bound becomes
+$\exp\!\bigl(\Omega((\log N)^2/(\log\log N)^2)\bigr)$.
+\item For every centered real Gaussian vector with $N\ge3$ and marked covariance graph of maximum degree at most two, $K_N$ vanishes unless this graph is a single cycle of length $N$. On such a cycle it equals the product of its edge covariances.
+\end{enumerate}
+\end{theorem}
+The sites and the possible edges depend only on $m$, and all possible edges are present for $0<x_{ij}\le1$. A finite covariance range $D$ is allowed to grow with the order. The gates perform additions, subtractions, and multiplications with arbitrary real constants. A border circuit may use Laurent-series constants in a formal parameter $\varepsilon$; each output coefficient must be regular at zero and have the required constant term. These assertions concern a polynomial family as the covariance parameters vary. At a single fully specified covariance an arbitrary real constant could encode the answer.
+
+\section{From a cumulant to a weighted cycle}
+Let $R_{ij}=r(t_j-t_i)$ and $T=\operatorname{diag}(u_1,\ldots,u_N)$. Gaussian integration, first near $u=0$, gives
+\[
+ \log\mathbb E\exp\!\left(\sum_j u_jX_{t_j}^2/2\right)
+       =-\tfrac12\log\det(I-RT)
+       =\tfrac12\sum_{k\ge1}\operatorname{tr}((RT)^k)/k .
+\]
+A singular covariance follows by continuity, or by using a rectangular Gaussian factor. Centering changes only the degree-one term. The coefficient of $u_1\cdots u_N$ in the trace expansion comes from $k=N$. Each directed cycle through all the sites occurs $N$ times, one per starting vertex. For $N\ge3$ symmetry of $R$ pairs the two orientations into two distinct directed cycles of identical weight. Consequently
+\begin{equation}\label{cycle}
+       K_N=\sum_{C\text{ undirected Hamiltonian cycle}}\ \prod_{ij\in C}R_{ij}.
+\end{equation}
+The formula is classical~\cite{mccullagh}. If all graph degrees are at most two, a spanning cycle uses the entire graph. This proves the third assertion of Theorem~\ref{thm}.
+
+\section{A weighted reduction to maximum degree three}
+The next construction preserves one monomial per directed input cycle after summing over its lifts. Directed splitting and the passage to undirected triples follow the cycle reductions of Ejov, Haythorpe and Rossomakhine~\cite{ejov}. We include the multiplicities needed for the weighted identity.
+
+\begin{lemma}\label{graph}
+From the complete directed loopless graph of order $m$ with arc weights $x_{ij}$ one can construct a simple bipartite graph $G$ of maximum degree three on $N=O(m^2)$ vertices. Its edge weights $w_e$ belong to $\{1,1/2,1/4\}$ times either $1$ or a single input variable. The sum of the weights of its undirected Hamiltonian cycles equals $\HC_m(x)$.
+\end{lemma}
+\begin{proof}
+At a directed vertex of indegree $d\ge4$ replace the vertex by $a,b,c$. Split the incoming arcs into groups of $2$ and $d-2$ with heads $a$ and $b$. Move all outgoing arcs to $c$ and add unit arcs $a\to b$, $b\to a$, $a\to c$, $b\to c$. A spanning cycle enters once because it must leave and $c$ is its only possible exit. Its internal path is then forced, visiting $a,b,c$ or $b,a,c$. Thus this replacement bijects the cycles and preserves weights. The new indegrees are $3,d-1,2$; $a,b$ have outdegree two. Each step reduces by one the sum of excess indegrees $(d-3)_+$, without increasing the sum of excess outdegrees. Repeat, then apply the reversed operation to outdegrees. There are $O(m^2)$ replacements. Every resulting indegree and outdegree is at most three.
+
+Replace each directed vertex $v$ by a unit-weight undirected path $I_vM_vO_v$. An arc $v\to u$ becomes the edge $O_vI_u$ of its original weight. Both edges at each $M_v$ are forced. Every undirected Hamiltonian cycle has exactly one orientation in which a specified triple is traversed $I,M,O$; this orientation propagates across every linking edge. Contracting the triples gives precisely a directed Hamiltonian cycle. A degree-four vertex in the resulting graph has three linking edges and one forced middle edge.
+
+At each such degree-four vertex use the following bipartite graph. The left vertices are $0,1,2,3,4$, the right vertices are $5,6,7,8,9$, and their neighborhoods are
+\[
+\begin{array}{c|ccccc}
+i&0&1&2&3&4\\ \hline
+N(i)&5,7&5,9&8,9&5,6,8&6,7,8 .
+\end{array}
+\]
+Attach the forced middle edge at right port $6$ and the three linking edges in a fixed order at left ports $0,1,2$. For any global spanning cycle the sum of its internal degrees on the left equals that on the right. The two sides have equal numbers of vertices, so the cycle uses equally many external edges at the two sides. It must meet the outside and it can use at most one external edge on the right. Therefore it uses port $6$ and exactly one input port. Its restriction is a spanning path since an extra internal component would be a disjoint cycle. All internal edge weights are one. The spanning paths from 6 ending at an input port are listed below; they may also be counted by the subset recurrence $h(S,v)=\sum_{u\sim v,\,u\in S\setminus\{v\}}h(S\setminus\{v\},u)$ with $h(\{6\},6)=1$, other singleton values zero, and vertex $6$ fixed as the start.
+\[
+\begin{array}{c|l}
+\text{port} & \text{vertex sequence from 6}\\ \hline
+0&6,3,5,1,9,2,8,4,7,0\\
+1&6,3,5,0,7,4,8,2,9,1\\
+1&6,4,7,0,5,3,8,2,9,1\\
+2&6,3,8,4,7,0,5,1,9,2
+\end{array}
+\]
+Divide each external edge weight by two for each of its endpoints attached to port 1. The number of independent internal path choices for a fixed contracted cycle cancels these divisions exactly. All resulting degrees are at most three.
+
+Finally color the endpoints of all linking edges black on the input side and white on the output side. At a selector this colors its three left ports together, and determines the coloring of its entire bipartite gadget. At an unexpanded input or output endpoint there is just one vertex to color. Each original triple has a forced path between two now-colored terminals (the selector's port 6, when present). Use a path of length two for equal terminal colors and a path of length three for opposite colors; the latter simply inserts one additional degree-two vertex into the forced path. These unit-weight paths complete a global bipartition without changing any cycle weight or multiplicity. Each triple and each subsequent local substitution incurred constant overhead.
+\end{proof}
+
+\section{Realizing the weights along one stationary process}
+Choose an odd prime $N\le p<2N$ and mark the Erd\H{o}s--Tur\'an ruler
+\[
+                    t_{i+1}=2pi+(i^2\bmod p),\qquad 0\le i<N .
+\]
+These sites are increasing with last site $D<2pN<4N^2$. If $t_{i+1}-t_{j+1}=t_{k+1}-t_{\ell+1}>0$, comparing multiples of $2p$ gives $i-j=k-\ell$, since the difference of the residue differences has magnitude strictly less than $2p$. Reducing the equality modulo $p$ and canceling the nonzero common difference yields $i+j\equiv k+\ell\pmod p$. The oddness of $p$ now gives $i=k$, $j=\ell$. A prime in this range can be found by trial division in polynomial time.
+
+List the black vertices of Lemma~\ref{graph} first and the white vertices second, and assign the sites in this order. Put $r_x(0)=1$ and assign to each edge $ij$ of distance $d$ the lag coefficient $r_x(\pm d)=4^{-d}w_{ij}/16$, setting the remaining lags to zero. Unique differences prevent unintended marked edges. For $x_{ij}\in[1/2,1]$ every graph edge has $1/8\le w_e\le1$, which gives the asserted two-sided envelope. Every spanning cycle has the same total spatial length. Indeed each edge runs from a smaller black site to a larger white one, and each vertex occurs twice among the endpoints, so this length is
+\[
+ L=2\left(\sum_{w\ {\rm white}} t_w-\sum_{b\ {\rm black}} t_b\right).
+\]
+There is at least one spanning cycle since the complete directed graph has one. Its $N$ edges each have length at most $D$, yielding $L\le ND$. Thus all cycle weights acquire the same factor $16^{-N}4^{-L}=a_m$, although the individual edge attenuations vary exponentially with their lengths. The finite Fourier series
+\[
+        f_x(z)=1+\sum_{d=1}^D r_x(d)\big(e^{idz}+e^{-idz}\big)
+\]
+satisfies $|f_x(z)-1|\le(2/16)\sum_{d\ge1}2^{-d}=1/8$ on the stated strip. On the real axis $f_x$ is positive. For any finitely supported complex $(a_j)$ its covariance quadratic form is
+\[
+ \sum_{jk}\bar a_j a_k r_x(j-k)
+  =\frac1{2\pi}\int_{-\pi}^{\pi} f_x(\theta)
+                  \left|\sum_j a_j e^{ij\theta}\right|^2d\theta .
+\]
+Hence every finite covariance submatrix has eigenvalues in $[7/8,9/8]$. The induced Gaussian laws are consistent and define a stationary real process on $\mathbb Z$. Collections of sites separated by more than $D$ are independent. Equation~\eqref{cycle}, the common attenuation, and Lemma~\ref{graph} now give $K_N=a_m\HC_m$.
+
+Multiplication by the allowed scalar $a_m^{-1}$ recovers $\HC_m$. Equality of real polynomials on the open parameter cube is a polynomial identity. The same fixed scalar preserves coefficientwise formal limits. Thus the source circuit lower bounds transfer with constant overhead (a subtraction can be implemented by a constant number of addition and multiplication gates). Since $m\le N=O(m^2)$, changing the parameter from $m$ to $N$ only changes the constants in the exponents. This completes the proof of Theorem~\ref{thm}.
+
+\section{Numerical precision}
+A companion statement concerns a Turing algorithm given finitely many rational covariance lags and the list of marked sites in binary.
+\begin{corollary}
+On the subcube $1/2\le x_{ij}\le1$, evaluating the joint cumulant to additive error $a_m 16^{-m}/4$ is \#P-hard under polynomial-time oracle reductions. For each fixed rational $B>1$, producing a number $y$ satisfying $K_N/B\le y\le B K_N$ is NP-hard, even with positive cumulants and with the same marked covariance graph at each fixed $m$.
+\end{corollary}
+\begin{proof}
+Let $A$ be the zero-one adjacency matrix of an input directed graph of order $m$. Set $x_{ij}(s)=(1+sA_{ij})/2$ for $s=0,1/m,\ldots,1$. The leading coefficient of the polynomial $P(s)=a_m^{-1}K_N(x(s))$ of degree at most $m$ is $2^{-m}\HC_m(A)$. The $m$th forward difference with step $1/m$ therefore gives
+\[
+ \HC_m(A)=\frac{2^m m^m}{m!}\sum_{j=0}^{m}(-1)^{m-j}\binom{m}{j}P(j/m).
+\]
+The sum of the absolute multipliers is $4^m m^m/m!\le(4e)^m$. The stated accuracy makes the accumulated error less than $1/4$, allowing nearest-integer rounding. Counting Hamiltonian circuits is \#P-complete~\cite{valiant}; the directed convention follows also by replacing undirected edges by opposite arcs and dividing the resulting count by two when $m\ge3$. All inputs and the requested accuracy have polynomial bit length since $-\log_2 a_m=4N+2L=O(N^3)$.
+
+For the relative assertion choose the parameter $1$ on present arcs and $\delta=1/(4B^2(m-1)!)$ on missing ones. Every cycle now has positive weight. If a Hamiltonian cycle of the input graph exists, $\HC_m\ge1$. Otherwise all of its $(m-1)!$ candidate cycles contain a missing arc, so $\HC_m\le1/(4B^2)$. The intervals of possible outputs are separated by $a_m/(2B)$. All parameters have polynomial bit length and the marked support is fixed. This gives a deterministic polynomial-time reduction from directed Hamiltonian cycle.
+\end{proof}
+The signal in this construction is small in absolute terms. For example $0<K_N\le a_m(m-1)!$ on the positive cube. The numerical corollary specifies the precision that yields a counting or decision oracle. The arithmetic lower bound instead concerns exact symbolic dependence on the parameters.
+
+\section{Relative approximation for comparable parameters}
+The high-precision counting reduction allows a polynomial number of bits of precision. At ordinary relative accuracy the balanced subcube has a different complexity, even though the exact arithmetic circuit lower bound holds throughout its interior.
+
+\begin{theorem}\label{sampling}
+Let $A$ be a positive $m\times m$ matrix. Define its maximum cross ratio
+\[
+ R=\max_{i,k,j,\ell}\frac{A_{ij}A_{k\ell}}{A_{i\ell}A_{kj}}\ge1
+\]
+and put $\mu_A(\sigma)=\prod_i A_{i,\sigma(i)}/\operatorname{per}A$. If $C(\sigma)$ counts cycles, its distribution under $\mu_A$ is stochastically bracketed by
+\[
+ B_{1/R}\ \le_{\rm st}\ C\ \le_{\rm st}\ B_R,\qquad
+ B_\theta=\sum_{q=1}^m B_{q,\theta},\quad
+ B_{q,\theta}\ \text{independent Bernoulli}\!\left(\frac{\theta}{q-1+\theta}\right).
+\]
+In particular
+\begin{equation}\label{ratio}
+ \frac{\HC_m(A)}{\operatorname{per} A}\ge
+           \prod_{j=1}^{m-1}\frac{j}{j+R}.
+\end{equation}
+On positive rational matrices of bounded $R$ there is a fully polynomial randomized relative approximation scheme for $\HC_m(A)$ and, for every fixed positive rational $\alpha$, for the $\alpha$-permanent
+$\operatorname{per}_\alpha A=\sum_{\sigma}\alpha^{C(\sigma)}\prod_i A_{i,\sigma(i)}$.
+\end{theorem}
+\begin{proof}
+Start the first cycle at 1 and expose successive images under $\sigma$. After closing a cycle, start at the smallest unvisited vertex. At each step $q$ unused targets remain, exactly one of which closes the active path. For the current row $i$ and targets $s,t$, exchange the images $s,t$ in every completion using $i\to s$. This bijects it to a completion using $i\to t$ without changing any previously exposed image. Only the weights for $i$ and the other row $k$ carrying $t$ change; their ratio lies between $1/R$ and $R$. Summing weights gives the same bounds for the ratio of the two conditional masses. The closure probability $p_q$ therefore satisfies
+\[
+       \frac{1}{1+(q-1)R}\le p_q\le\frac{R}{q-1+R}.
+\]
+The last step has $q=1$ and is forced. At each step use a fresh independent uniform variable $U_q$ to close when $U_q\le p_q$, using fresh randomness to choose a nonclosing target under its conditional law. Thresholding the same $U_q$ at the two endpoint bounds gives termwise dominating and dominated independent Bernoulli indicators. This proves the stochastic comparison. For a single cycle none of the $q>1$ steps may close. The chance of this event is at least the product in~\eqref{ratio}. In particular for $R\le4$ this is at least
+\[
+           \frac{24}{m(m+1)(m+2)(m+3)} .
+\]
+For fixed $R$ it is $\Omega_R(m^{-R})$, since $\log(1+R/j)\le R/j$.
+
+For rational inputs we can estimate $\operatorname{per} A$ by the randomized algorithm of Jerrum, Sinclair and Vigoda~\cite{jsv}. It also yields approximate samples from $\mu_A$. With rows and columns already fixed, the possible next target $j$ has weight $A_{ij}\operatorname{per}(A_{-i,-j})$ in the remaining matrix. Estimating the positive minor permanents to relative error $O(\eta/m)$ and normalizing gives $O(\eta/m)$ total variation error at this choice. One may use a dyadic approximation to the categorical law with the same tolerance. Amplify each of the $O(m^2)$ estimates to failure probability $O(\eta/m^2)$ by independent repetitions and median selection. Coupling the choices sequentially gives total variation error at most $\eta$ after adjusting the constants. All costs are polynomial in the input bit length and $1/\eta$.
+
+Under exact sampling, the indicator of $C=1$ has mean $p\ge\Omega_R(m^{-R})$. With $O_R(m^R\varepsilon^{-2})$ independent trials, the sample mean has relative error at most $\varepsilon/4$ with failure probability at most $1/16$ by a Chernoff bound. For $M$ trials use approximate samples within $1/(16M)$ in total variation per trial; the entire experiment couples to its exact version except with probability at most $1/16$. An independent estimate of the permanent to relative error $\varepsilon/4$, amplified to failure probability $1/16$, gives an estimate of $\HC_m(A)$ within relative error $\varepsilon$ with probability at least $3/4$, for $0<\varepsilon<1$.
+
+For the $\alpha$-permanent estimate $\mathbb E_{\mu_A}\alpha^C$ instead. If $\alpha\ge1$ its mean is at least one. The stochastic upper bound gives
+\[
+ \mathbb E\,\alpha^{2C}\le
+ \prod_{q=1}^m\left(1+(\alpha^2-1)\frac{R}{q-1+R}\right)
+       =m^{O_{R,\alpha}(1)} .
+\]
+For $0<\alpha<1$ the random variable is at most one and its mean is at least $\alpha\,\Pr(C=1)\ge \Omega_{R,\alpha}(m^{-R})$. In both cases the relative variance is polynomial. Chebyshev's inequality and the same coupling and multiplication argument give the asserted scheme.
+\end{proof}
+
+Take $A_{ij}=x_{ij}$ for $i\ne j$ and set $A_{ii}=1$. The diagonal does not enter a single-cycle weight for $m\ge2$, and $R\le4$ on $[1/2,1]^{m(m-1)}$. Multiplying by $a_m$ therefore gives a fully polynomial randomized relative approximation scheme for the cumulant of this constructed family on the balanced subcube. The matrix $x$ may be given directly. Equivalently one can read each $x_{ij}$ from its unique linking-edge lag after undoing its known attenuation and port divisors, using the prescribed labels. Row and column scalings of $A$ cancel in $R$ and $\mu_A$. Theorem~\ref{sampling} thus also handles matrices with large individual entry ratios when their cross ratios stay bounded.
+
+Barvinok's Theorem 1.2~\cite{barvinok} gives a quasipolynomial-factor lower comparison of the Hamiltonian permanent to the permanent for entries between two fixed positive constants. Equation~\eqref{ratio} gives an inverse-polynomial comparison in that regime. For example it gives order at least $m^{-4}$ on $[1/2,1]$. Earlier randomized approximation results for Hamiltonian cycles in dense unweighted graphs use cycle covers as well~\cite{dfj}. The proof here uses positivity on every entry in the swapping argument.
+
+\section{Source status and further questions}
+McCullagh and M\o ller derived the cyclic-product expression for cumulants of Gaussian intensities~\cite{mccullagh}. Cardin and Quesada established \#P-hardness for photon-number cumulants of Gaussian states through Hamiltonian cycles~\cite{cardin}. The contribution here is the weighted reduction with a sharp degree threshold on the marked graph and a one-dimensional stationary realization with uniform spectral control. The arithmetic bounds use the cited Hamiltonian-cycle theorems as inputs. Anthropic's source provides a Lean formalization of its coefficientwise bound. OpenAI's formalization catalogue explicitly identifies its stronger quantitative bound as a manuscript result; its checked Hamiltonian-cycle statement gives superpolynomial exact complexity. The proofs of the reductions here are mathematical arguments. The supplied Python script independently checks the finite port counts, a directed split, ruler differences, the common spatial attenuation on bipartite cycle lifts, three complete small examples by Gaussian pairing and moment--cumulant inversion, and the cycle-count bounds on all $3\times3$ matrices with entries in $\{1,2\}$.
+
+Can the same circuit lower bound hold at $N$ \emph{consecutive} sites with a comparably sparse lag set? The ruler construction uses distinct differences and does not answer this. For fixed $R$, how close is the worst possible probability of a single cycle to $1/m$, its value when $R=1$? The switching bound gives $\Omega_R(m^{-R})$. An improved exponent would directly reduce the number of samples required for relative approximation.
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{anthropic} Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, repository manuscript and Lean statements, 2026. \href{https://github.com/anthropics/formal-math/tree/main/vp-vnp}{Project}; \href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}{formal statement}.
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, manuscript, November 24, 2026. \href{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Manuscript}; \href{https://github.com/openai/math/blob/main/lean/docs/379.md}{formalization scope}.
+\bibitem{mccullagh} P. McCullagh and J. M\o ller, The permanental process, \emph{Adv. Appl. Probab.} \textbf{38} (2006), 873--888. \href{https://www.stat.uchicago.edu/~pmcc/pubs/permanent.pdf}{Authors' manuscript}.
+\bibitem{cardin} Y. Cardin and N. Quesada, Photon-number moments and cumulants of Gaussian states, \emph{Quantum} \textbf{8} (2024), 1521. \href{https://doi.org/10.22331/q-2024-11-13-1521}{Article}.
+\bibitem{ejov} V. Ejov, M. Haythorpe and S. Rossomakhine, A linear-size conversion of HCP to 3HCP, \emph{Australas. J. Combin.} \textbf{62} (2015), 45--58. \href{https://ajc.maths.uq.edu.au/pdf/62/ajc_v62_p045.pdf}{Article}.
+\bibitem{barvinok} A. Barvinok, Partition functions for dense instances of combinatorial enumeration problems, 2013. \href{https://arxiv.org/abs/1305.2533}{arXiv:1305.2533}, Theorem 1.2.
+\bibitem{dfj} M. Dyer, A. Frieze and M. Jerrum, Approximately counting Hamilton paths and cycles in dense graphs, \emph{SIAM J. Comput.} \textbf{27} (1998), 1262--1272. \href{https://doi.org/10.1137/S009753979426112X}{Article}.
+\bibitem{jsv} M. Jerrum, A. Sinclair and E. Vigoda, A polynomial-time approximation algorithm for the permanent of a matrix with nonnegative entries, \emph{J. ACM} \textbf{51} (2004), 671--697. \href{https://doi.org/10.1145/1008731.1008738}{Article}.
+\bibitem{valiant} L. G. Valiant, The complexity of enumeration and reliability problems, \emph{SIAM J. Comput.} \textbf{8} (1979), 410--421. \href{https://doi.org/10.1137/0208032}{Article}.
+\end{thebibliography}
+\end{document}

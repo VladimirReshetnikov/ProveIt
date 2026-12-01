@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,booktabs,xcolor}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{234C66}
+\hypersetup{colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={A fixed rank-one perturbation of symmetric circulants encodes the permanent}}
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape The permanent on a rank-one translate of symmetric circulants}\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\per}{per}\DeclareMathOperator{\haf}{haf}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}
+\newcommand{\cC}{\mathcal C}
+\setlength{\emergencystretch}{1.5em}
+\title{\textcolor{ink}{A fixed rank-one perturbation of symmetric circulants encodes the permanent}}
+\author{Research note}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+For each sufficiently large dimension \(N\) we specify a single binary vector \(u_N\). The permanent of \(C+u_Nu_N^{\mathsf T}\), as a polynomial in the cyclic diagonals of a symmetric circulant \(C\), requires \(\exp(\Omega((\log N)^{4/3}))\) arithmetic gates over every characteristic-zero field, even in the formal border model. The hafnian has the same bound in even dimensions. The circuit bound uses the generic-permanent theorem of Anthropic as an input. An independent construction places an arbitrary \(n\times n\) matrix in dimension \(O(n^2)\) and recovers its permanent from the lowest homogeneous component. For binary inputs a single exact integer query suffices. Over odd prime characteristic we determine the sharp update rank for this coefficient extraction.
+\end{abstract}
+\section{The polynomial family}
+For \(a,b\in\{0,\ldots,N-1\}\), write \(d(a,b)=\min(|a-b|,N-|a-b|)\). The matrix
+\[
+        C_N(y)_{ab}=y_{d(a,b)},\qquad
+        y=(y_0,\ldots,y_{\lfloor N/2\rfloor})
+\]
+runs over all symmetric circulants. The permanent sums \(\prod_i A_{i,\pi(i)}\) over permutations. In even dimension the hafnian sums \(\prod_{\{i,j\}\in M}A_{ij}\) over partitions \(M\) into unordered pairs. All circuits in this note use arbitrary field constants and binary addition and multiplication, with inputs and constants counted as gates.
+\begin{theorem}\label{t:main}
+For all \(N\ge3\) there is an explicit \(u_N\in\{0,1\}^N\) with the following property. Over any characteristic-zero field \(F\), set
+\[
+P_N(y)=\per(C_N(y)+u_Nu_N^{\mathsf T}),\qquad
+H_N(y)=\haf(C_N(y)+u_Nu_N^{\mathsf T})\quad (N\text{ even}).
+\]
+Assume the generic-permanent border lower bound in \cite{vp}. For all sufficiently large admissible \(N\), each of these polynomials has border circuit size at least \(\exp(a(\log N)^{4/3})\) for an absolute \(a>0\). This also bounds the size of every exact circuit.
+\end{theorem}
+If \(S\) denotes the cyclic shift permutation, the input matrix \(A=C_N(y)+u_Nu_N^{\mathsf T}\) satisfies \(\rank(A-SAS^{\mathsf T})\le2\). Only the cyclic diagonals carry input data. The update, including its magnitude, is fixed before the input is chosen.
+
+\section{Programming and isolating a principal block}
+Let \(n\) be the largest positive integer with \(4n^2-2n+1\le N\). Define two disjoint ordered sets
+\[
+ R=(r_i)_{0\le i<n},\quad r_i=i,\qquad
+ D=(s_j)_{0\le j<n},\quad s_j=n^2+nj .
+\]
+Put \(U=R\cup D\), \(T=U^c\), \(K=N-2n\), and \(u_N=\mathbf1_T\).
+For an \(n\times n\) matrix \(X=(x_{ij})\), assign weight \(x_{ij}\) to the cyclic distance \(s_j-r_i\) and zero to every other distance. Write \(C_X\) for the resulting symmetric circulant.
+\begin{lemma}\label{l:block}
+In the order \((R,D)\), the principal block is
+\[
+(C_X)_{U,U}=\begin{pmatrix}0&X\\X^{\mathsf T}&0\end{pmatrix}.
+\]
+\end{lemma}
+\begin{proof}
+The cross differences \(n^2+nj-i\) are distinct because equality implies that a multiple of \(n\) equals a difference of two integers from \([0,n-1]\). They run from \(n^2-n+1\) through \(2n^2-n<N/2\), and hence are their own cyclic distances. Within either set each ordinary difference has magnitude at most \(n^2-n\) (also when \(n=1\)). Passing to cyclic distance can only decrease it.
+\end{proof}
+\begin{theorem}\label{t:identity}
+Over the integers, and thus over any commutative ring, there are polynomial remainders \(G,L\) satisfying the identities
+\begin{align}
+\per(zC_X+u_Nu_N^{\mathsf T})&=z^{2n}K!\,\per(X)^2+z^{2n+1}G(z,X),\label{eq:per}\\
+\haf(zC_X+u_Nu_N^{\mathsf T})&=z^n(K-1)!!\,\per(X)+z^{n+1}L(z,X)\quad (N\text{ even}).\label{eq:haf}
+\end{align}
+Here \((K-1)!!=1\cdot3\cdots(K-1)\).
+\end{theorem}
+\begin{proof}
+Expand each product in the permanent by coloring a chosen entry either circulant or update. Every row in \(U\) must use a circulant entry, giving at least \(2n\) of them. Equality forces all rows in \(T\) to choose update entries in columns of \(T\), hence to permute \(T\). There are \(K!\) such permutations. The remaining rows permute \(U\). By Lemma~\ref{l:block}, a contributing permutation on \(U\) consists of a bijection \(R\to D\) and an independent bijection \(D\to R\). Their weights sum to \(\per(X)\per(X^{\mathsf T})\).
+
+In a paired partition every vertex in \(U\) must touch a circulant edge. Exactly \(n\) such edges are possible only when they pair all of \(U\) internally, leaving \(T\) paired entirely by update edges. The former pairs have total weight \(\per(X)\), the latter admit \((K-1)!!\) choices of weight one.
+\end{proof}
+For example, take \(n=2,N=14\). Then \(R=(0,1)\), \(D=(4,6)\), and the four distinct distances in row order are \((4,6,3,5)\). With \(X=\left(\begin{smallmatrix}1&2\\3&4\end{smallmatrix}\right)\), the first nonzero coefficients of the permanent and hafnian are respectively \(10!\cdot10^2=362{,}880{,}000\) and \(9!!\cdot10=9{,}450\).
+
+\section{Exact and border circuits}
+The only nonclassical input is the characteristic-zero permanent part of \texttt{MainTheoremApprox} in the namespace \texttt{Statement} in \cite{vp}. It says that a circuit over \(F((\epsilon))\) with output \(q\) satisfying \(q\equiv\per(X)\pmod\epsilon\) coefficientwise and having regular output coefficients needs more than \(n^{c(\log_2 n)^{1/3}}\) gates for all large \(n\). Internal gates can have poles. The approximation concerns polynomial coefficients in a formal parameter, exactly as in that definition.
+
+\begin{lemma}\label{l:jets}
+From a size-\(s\) circuit over a field \(E\) for a polynomial in \(z\) with other variables, a circuit of size \(O((d+1)^2(s+1))\) computes all its coefficients through \(z^d\), given circuit inputs already expressed as coefficient lists. Constructing substituted lists is an additional cost. The construction also applies when \(E=F((\epsilon))\).
+\end{lemma}
+\begin{proof}
+Store a list of \(d+1\) coefficients per gate. Addition acts by components. For a product, its \(k\)-th entry is the sum of \(a_i b_{k-i}\) for \(0\le i\le k\). These are the operations in \(E[z]/(z^{d+1})\), independently of all higher powers of \(z\).
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Start with an approximating circuit of size \(s\) for \(H_N\). Set the programmed distances to \(zx_{ij}\) and all others to zero. Compute its coefficient of \(z^n\) by Lemma~\ref{l:jets}. Substitution and taking this coefficient preserve regularity of the output and commute with reduction modulo \(\epsilon\), since the operations occur on polynomials with regular output coefficients. Divide by the nonzero field constant \((K-1)!!\). Equation~\eqref{eq:haf} gives an approximating circuit for \(\per(X)\).
+
+For \(P_N\), extract the coefficient of \(z^{2n}\) and divide by \(K!\). This computes a polynomial \(Q(X)\) regular in \(\epsilon\) with residue \(\per(X)^2\). Write
+\[
+  \per(I+tX)=\sum_{j=0}^n a_jt^j,\qquad a_0=1,\quad a_n=\per(X).
+\]
+Use Lemma~\ref{l:jets} once more on the substituted circuit for \(Q(I+tX)\) to obtain its coefficients \(b_0,\ldots,b_n\). Set \(A_0=1\) and form
+\[
+ A_j=\tfrac12\Big(b_j-\sum_{i=1}^{j-1}A_i A_{j-i}\Big),\qquad 1\le j\le n .
+\]
+By comparing coefficients in the square and inducting, each \(A_j\) is regular with residue \(a_j\). In particular \(A_n\) approximates the generic permanent. This proof permits approximants of arbitrarily high degree.
+
+Both conversions have size at most \(O((n+1)^4(s+N+1))\), including substitutions. Since \(n=\Theta(\sqrt N)\), a bound \(\exp(c'(\log n)^{4/3})\) on the converted circuit implies the claimed bound on \(s\) after reducing the constant in the exponent. Constant circuits in \(\epsilon\) include the exact case.
+\end{proof}
+
+\paragraph{Reduction types.}
+After specialization of the cyclic variables, \eqref{eq:haf} gives a one-parameter algebraic degeneration, since multiplication by \(z^{-n}/(K-1)!!\) recovers \(\per(X)\) at \(z=0\). Equation~\eqref{eq:per} degenerates to a scalar times its square. The subsequent square recovery uses arithmetic gates. For exact oracle access over a characteristic-zero field one may interpolate in \(z\) at \(N+1\) distinct field elements. In the permanent case interpolate the resulting squares at \(2n+1\) values of \(t\) to implement the recurrence. Thus both families are VNP-hard under polynomial-size arithmetic oracle reductions by the classical completeness of the generic permanent \cite{valalg}. Membership in VNP follows by summing over Boolean incidence descriptions of permutations or pairings. For example, on Boolean incidence variables the test for exactly one selected edge at a vertex is \(\sum_i e_i\prod_{j\ne i}(1-e_j)\). Multiply all vertex tests and all edge weights in the form \(1-e+e w\), then sum. In the permanent use the two parts of the row--column bipartite graph. These operations have polynomial degree and size. Ordinary Valiant projections allow substitution of single variables and field constants. The proof above establishes oracle completeness and the stated degeneration.
+
+\section{A single exact numerical query}
+\begin{corollary}\label{c:numeric}
+Given an \(n\times n\) binary matrix, its permanent can be computed with polynomial-time preprocessing and postprocessing and one exact evaluation of either \(P_N\) or \(H_N\) on nonnegative integers. The circulant weights used in that evaluation take only two values, and the binary rank-one update is fixed.
+\end{corollary}
+\begin{proof}
+Use \(N=4n^2-2n+2\), so the dimension rule selects \(n\). Put \(B=1+2^N N!\). All coefficients in \eqref{eq:per} and \eqref{eq:haf} are nonnegative integers, and their sum at \(z=1\) is at most \(2^N N!<B\) because the entries there are at most two. Query at \(z=B\), using only cyclic weights zero and \(B\). In the permanent case read the digit of the result in position \(2n\) in base \(B\), divide by \(K!\), and take the nonnegative integer square root. In the hafnian case read digit \(n\) and divide by \((K-1)!!\). Theorem~\ref{t:identity} gives the answers. The base has \(O(N\log N)\) bits, and the output has \(O(N^2\log N)\) bits, so digit extraction is polynomial-time in the binary input length.
+\end{proof}
+Thus a polynomial-time exact algorithm for either numerical family would compute the binary permanent in polynomial time. Valiant's counting-hardness theorem \cite{val} supplies the standard \(\#\mathrm P\)-hardness consequence. The single-query claim specifically reduces the binary permanent. Composing it with Valiant's theorem uses the reduction convention of the cited completeness theorem.
+
+\section{The sharp update rank in odd characteristic}
+A rank-one update supplies arbitrarily many vertices in characteristic zero. In characteristic \(p>2\) factorials eventually vanish. We determine how many independent update directions this coefficient extraction requires. Write \([t^j]\) for the coefficient in the polynomial ring, even over finite fields.
+\begin{theorem}\label{t:p}
+Over a field of characteristic \(p>2\), for every square \(A\) and update \(E\) of rank \(r\),
+\[
+ \deg_t\per(A+tE)\le r(p-1).
+\]
+For symmetric \(A,E\) of even order,
+\[
+ \deg_t\haf(A+tE)\le r(p-1)/2 .
+\]
+For the \(K\)-vertex complement of our construction, both bounds permit isolation with the least possible rank \(\lceil K/(p-1)\rceil\). Here isolation means obtaining a nonzero coefficient with \(K\) update factors in the permanent, or \(K/2\) in the hafnian.
+\end{theorem}
+\begin{proof}
+For a single outer product \(ab^{\mathsf T}\), the coefficient of \(t^j\) in the permanent is
+\[
+ j!\sum_{|I|=|J|=j}\Big(\prod_{i\in I}a_i\Big)\Big(\prod_{k\in J}b_k\Big)
+       \per A_{I^c,J^c}.
+\]
+Fix the selected rows and columns to see the factor \(j!\). For a single symmetric update \(\lambda aa^{\mathsf T}\), the coefficient of \(t^j\) in the hafnian is
+\[
+ (2j-1)!!\,\lambda^j\sum_{|I|=2j}\Big(\prod_{i\in I}a_i\Big)\haf A_{I^c,I^c}.
+\]
+Pair the selected vertices to see the double factorial. The first formula vanishes for \(j\ge p\), the second for \(j\ge(p+1)/2\). Decompose \(E\) into \(r\) rank-one terms, using congruence diagonalization of a symmetric bilinear form in the hafnian case. Attach one formal variable to each term. The two identities bound each separate degree, also with all other terms present. Setting all variables equal bounds the total degree as asserted. The permanent rank-vanishing principle is classical \cite{glynn}.
+
+For attainment partition \(T\) into parts of size \(p-1\) with one possible smaller, nonempty final part, and let \(E\) be all ones within each part and zero elsewhere. Disjoint supports give rank \(\lceil K/(p-1)\rceil\). If \(N\) is even, all parts have even size. In the proof of Theorem~\ref{t:identity} the new multipliers are \(\prod_B |B|!\) for the permanent and \(\prod_B (|B|-1)!!\) for the hafnian. They are nonzero in the field. Homogeneity exchanges the lowest \(z\)-coefficient for \(zC_X+E\) with the highest possible update coefficient for \(C_X+tE\). The degree bounds exclude every smaller rank for that coefficient.
+\end{proof}
+For each fixed odd characteristic the transfer in Theorem~\ref{t:main} applies to these explicit block updates, using the corresponding characteristic in \cite{vp}. The recurrence uses only the inverse of two. The required rank is a statement about this extraction. Lower-rank reductions by other mechanisms remain possible.
+
+\section{Context and further questions}
+Bernasconi, Codenotti, Crespi and Resta \cite{bccr} studied arbitrary submatrices inside dense circulants. Their observation addresses the embedding step. Recovering a permanent of a principal block from the full matrix requires an additional step. Our fixed update implements it by forcing the complementary vertices to contribute a known factor at one coefficient. Codenotti and Resta \cite{cr} obtained efficient determinant formulas for special sparse circulants. Codenotti, Shparlinski and Winterhof \cite{csw} related modular approximation of a circulant permanent to exact evaluation within the structured class. Our circuit lower bound uses formal specialization over a Laurent-series field. The candidate contribution comprises the fixed symmetric translate, the two simultaneous reductions, and their border lower bounds. Historical priority remains uncertain after the targeted search.
+
+Can the rank-one update be removed in characteristic zero? A positive answer would require a method of isolating the programmed block while preserving exact cyclic symmetry. Does a fixed-rank update already suffice over an odd finite field by a different reduction? Can the numerical reduction use a single query with polynomially bounded entry magnitudes? Interpolation at \(0,1,\ldots,N\) achieves polynomial magnitudes with several queries over the integers.
+
+The accompanying Python program independently computes full permanents by subset recurrence and full hafnians by a pairing recurrence. It checks the numerical extraction on every binary \(2\times2\) matrix in dimension 14, the displayed example, the recovery of a square at three sizes, and the geometry of 300 layouts. These finite calculations supplement the proof. The proof status of this theorem is a written argument with exact finite checks.
+
+\begin{thebibliography}{9}\small
+\bibitem{vp} Claude (Anthropic), \emph{VP \(\ne\) VNP over every field}, research manuscript and Lean artifact. Pinned \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{\texttt{vp-vnp/Statement.lean}}, lines 43--52, commit \texttt{487d55985d80}.
+\bibitem{bccr} A. Bernasconi, B. Codenotti, V. Crespi and G. Resta, How fast can one compute the permanent of circulant matrices?, \emph{Linear Algebra Appl.} \textbf{292} (1999), 15--37. \href{https://doi.org/10.1016/S0024-3795(99)00012-9}{DOI}.
+\bibitem{cr} B. Codenotti and G. Resta, Computation of sparse circulant permanents via determinants, \emph{Linear Algebra Appl.} \textbf{355} (2002), 15--34. \href{https://doi.org/10.1016/S0024-3795(02)00330-0}{DOI}.
+\bibitem{csw} B. Codenotti, I. E. Shparlinski and A. Winterhof, On the hardness of approximating the permanent of structured matrices, \emph{Comput. Complexity} \textbf{11} (2002), 158--170. \href{https://doi.org/10.1007/s00037-002-0174-3}{DOI}.
+\bibitem{glynn} D. G. Glynn, The factorization of the permanent of a matrix with minimal rank in prime characteristic, \emph{Des. Codes Cryptogr.} \textbf{62} (2012), 175--177. \href{https://doi.org/10.1007/s10623-011-9501-5}{DOI}.
+\bibitem{val} L. G. Valiant, The complexity of computing the permanent, \emph{Theoret. Comput. Sci.} \textbf{8} (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{DOI}.
+\bibitem{valalg} L. G. Valiant, Completeness classes in algebra, in \emph{Proceedings of the 11th Annual ACM Symposium on Theory of Computing} (1979), 249--261. \href{https://doi.org/10.1145/800135.804419}{DOI}.
+\end{thebibliography}
+\end{document}

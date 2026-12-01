@@ -1,0 +1,70 @@
+### python3 check_root_lemma.py
+example 1: sigma=6 D=2 m=2 k=2 multiplicity e=1 alpha=(0, 0)
+    regular at eps=0: True;  output = p mod eps: True;  size 424 <= bound 713: True
+example 2: sigma=15 D=3 m=2 k=2 multiplicity e=2 alpha=(0, 0)
+    regular at eps=0: True;  output = p mod eps: True;  size 1108 <= bound 1721: True
+example 3: sigma=8 D=2 m=3 k=3 multiplicity e=1 alpha=(0, 0, 0)
+    regular at eps=0: True;  output = p mod eps: True;  size 1326 <= bound 2179: True
+example 4: sigma=14 D=3 m=2 k=4 multiplicity e=3 alpha=(0, 0, 0, 0)
+    regular at eps=0: True;  output = p mod eps: True;  size 1044 <= bound 1669: True
+example 5: sigma=9 D=2 m=2 k=2 multiplicity e=1 alpha=(1, 0)
+    regular at eps=0: True;  output = p mod eps: True;  size 586 <= bound 875: True
+ALL CHECKS PASSED
+
+### python3 generator.py
+ m     n     q  r   ell   max |S_i ∩ S_j|   (must be <= r-1)
+ 2     1     5  1    20   0
+ 2     5     5  1    20   0
+ 2     6     5  2    20   1
+ 2    25     5  2    20   1
+ 2    26     5  3    20   2
+ 2   125     5  3    20   2
+ 2   300     5  4    20   3
+ 3    11    11  1    99   0
+ 3    12    11  2    99   1
+ 3   121    11  2    99   1
+ 3   122    11  3    99   2
+ 3   500    11  3    99   2
+ 4    17    17  1   272   0
+ 4   289    17  2   272   1
+ 4   290    17  3   272   2
+ 4   800    17  3   272   2
+ 5    29    29  1   725   0
+ 5   841    29  2   725   1
+ 5  1000    29  3   725   2
+ 6    37    37  1  1332   0
+ 6  1369    37  2  1332   1
+ 6  1500    37  3  1332   2
+ 7    53    53  1  2597   0
+ 7  2000    53  2  2597   1
+design properties verified for all listed parameters
+
+### python3 bounds_check.py
+(1) exact <= B on the grid; max ratio 0.2222
+(2) B <= (m+1)^4 N^9 on the grid; max ratio 0.7111
+(3) translated size <= 4s+1 on 2000 random circuits
+(4) illustration with hypothetical constants (NOT the true ones):
+    hardness A: (m^{c (log2 m)^{1/3}} - 1)/4 with c = 1
+    hardness B: exp(c (ln m)^2/(ln ln m)^2) with c = 1
+    hardness C: 2^{m^eps} with eps = 1/2
+    log2 N | least log2 m (A)   log2 log2 |H| (A) | least log2 m (B)   log2 log2 |H| (B) | least m (C)   log2 log2 |H| (C)
+         10 |        113              456.3 |        141              568.3 |        21931               62.0
+         20 |        146              589.3 |        165              665.3 |        59399               68.8
+         50 |        221              890.6 |        221              890.6 |       275135               78.9
+        100 |        319             1283.6 |        289             1163.6 |       964044               87.2
+       1000 |       1302             5219.0 |        855             3431.0 |     83194461              116.2
+      10000 |       6244            24990.3 |       2915            11674.3 |   8170487883              146.0
+    1000000 |     173745           695000.9 |      36868           147492.9 | 81193028675270              205.8
+    hardness A (c = 1): 2 m^4 < N first holds near log2 N = 257892
+    hardness B (c = 1): 2 m^4 < N first holds near log2 N = 14506
+    (log2 log2 |H| is computed from |H| <= (N+1)^{2 m^4};  for comparison, the trivial
+     hitting set (d+1)^n with n = d = N has log2 log2 = log2 N + log2 log2 N.)
+
+### python3 pit_demo.py
+m=2, n=12: q=5, r=2, seed length ell=20
+  x1*x2 - x3*x4                                 d= 2: NONZERO (witness found)   [as expected]
+  (x1+x2)^2 - x1^2 - 2 x1 x2 - x2^2             d= 2: no nonzero value on the sampled part of the hitting set   [as expected]
+  det of 3x3 matrix of x1..x9                   d= 3: NONZERO (witness found)   [as expected]
+  det(A)det(B) - det(AB), A,B 2x2 in x1..x8     d= 4: no nonzero value on the sampled part of the hitting set   [as expected]
+  prod_{i<j<=5} (x_i - x_j)   (Vandermonde)     d=10: NONZERO (witness found)   [as expected]
+  x_n^3 - x_1 x_2 x_3                           d= 3: NONZERO (witness found)   [as expected]

@@ -1,0 +1,66 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.84in,bottom=.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{xcolor,hyperref}
+\definecolor{ink}{HTML}{173C4A}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Symmetry, entanglement depth, and the cost of a photon coincidence},pdfauthor={OpenAI ChatGPT}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{example}[theorem]{Example}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Sn}{\mathfrak S_n}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\mean}{A_k}
+\newcommand{\floorD}{F_{n,d,k}}
+\newcommand{\floorB}{G_{n,b,k}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Symmetry, entanglement depth, and the cost\\[2pt] of a photon coincidence\par}
+\vspace{.7em}
+{\small Research note \quad$\cdot$\quad 30 November 2026}
+\end{center}
+\begin{abstract}
+For any fixed internal state of $n$ photons we exhibit an exact algebraic restriction of one collision-free output probability to a permanent. For local dimension $d$ and entanglement depth at most $b$, a permanent of order $\lceil n/\min(d,b)\rceil$ always occurs. This order is optimal for the symmetric-subset restriction. Combined with recent arithmetic circuit lower bounds, it rules out polynomial-size exact evaluators for every state family with $\min(d,b)\le n^{1-\delta}$ for fixed $\delta>0$. A deterministic interpolation procedure finds the subset and recovers a zero--one permanent from $O(n^4)$ evaluations of the same detector event at lossless settings, using $O(n\log(2n))$ fractional bits per probability.
+
+We also determine sharp lower bounds on the average symmetric weight of $k$-photon subsets, exhibit states attaining them simultaneously at all orders, and solve a related separability problem. For the maximally mixed state on a Schur--Weyl isotypic component, the allowed entanglement partitions are precisely the ways to group the columns of its Young diagram. This gives its exact entanglement depth and a strongly NP-complete decision problem on Young diagrams.
+\end{abstract}
+
+\section{One event and two kinds of structure}
+A detector that records spatial occupation can ignore the photons' polarization, arrival-time modes, or other internal labels. A single probability then sums amplitudes weighted by overlaps of internal states. Even if some permutation symmetries cancel exactly, a sufficiently large subset can retain a symmetric component. We determine how large this subset must be and how to use it to isolate a permanent.
+
+Throughout, one photon enters each of $n$ distinct input ports. The ports label tensor slots, so an arbitrary internal density matrix $\rho$ on $H^{\otimes n}$, $H=\C^d$, is physically admissible. The interferometer acts identically on every internal level. A state is \emph{$b$-producible} if it is a convex combination of products over blocks of at most $b$ slots. The partition may vary between terms. Its entanglement depth is the least such $b$. We always allow mixed states. Write $[n]=\{1,\ldots,n\}$ and, for nonempty $S\subseteq[n]$, put
+\[
+ \Pi_S=\frac{1}{|S|!}\sum_{\sigma\in\mathfrak S_S}T_\sigma,\qquad
+ p_S=\Tr(\rho\Pi_S),\qquad
+ \kappa(\rho)=\max\{|S|:p_S>0\}.
+\]
+Here $T_\sigma$ permutes slots, and permutations in $\mathfrak S_S$ fix the complement pointwise. The projector $\Pi_S$ tests complete permutation symmetry on $S$. Set
+\[
+ A_k(\rho)=\binom nk^{-1}\sum_{|S|=k}p_S,\qquad
+ M_k(\rho)=\max_{|S|=k}p_S.
+\]
+$A_k$ is the marginal projective indistinguishability in the single-occupancy setting of Shchesnovich \cite{shch26}. It can be related to marginal bunching measurements. A value below any depth-$b$ lower bound in this paper certifies depth at least $b+1$.
+
+Two examples locate the phenomena. With six polarization qubits, every internal state has $A_2\ge 3/5$ and $A_3\ge 1/5$. The product of three singlet pairs attains both averages and has $A_4=0$. With arbitrary internal dimension and six independently prepared photons, the complete six-photon symmetric weight is at least $1/6!$, even if their labels are mutually orthogonal. The same port occupation can therefore encode a permanent in quite different internal states.
+
+Sections~\ref{sec:dimension}--\ref{sec:depth} prove the extremal estimates. Section~\ref{sec:sectors} classifies exact symmetry sectors. Sections~\ref{sec:optics}--\ref{sec:fourier} connect these results to the two repositories' permanent lower bounds and to evaluations on physical interferometers.
+
+\input{dimension}
+\input{depth}
+\input{classification}
+\input{optics}
+\input{physical}
+\input{context}
+\end{document}

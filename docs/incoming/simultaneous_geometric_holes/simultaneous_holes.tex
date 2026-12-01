@@ -1,0 +1,461 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.08in,right=1.08in,top=.96in,bottom=.94in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr,tikz}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,citecolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+\hypersetup{pdftitle={Simultaneous holes in geometric progressions},pdfauthor={ChatGPT},pdfsubject={Finite sets of multipliers, drifting ratios, and the dominating number}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\T}{\mathbb T}
+\newcommand{\G}{\mathcal G}
+\newcommand{\dd}{\mathfrak d}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Haus}{d_{\mathrm H}}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Simultaneous holes in geometric progressions}\fancyhead[R]{\small Research manuscript}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries Simultaneous holes in geometric progressions\par}
+\vspace{.4em}
+{\large Finite sets of multipliers, drifting ratios, and the dominating number\par}
+\vspace{.8em}
+{\small November 30, 2026}
+\end{center}
+\begin{abstract}
+An open one-periodic set of arbitrarily small measure per period can contain all the points $x+q^nF$ at the same exponent, arbitrarily far along the sequence, for every center $x$, ratio $0<q<1$, and finite set of nonzero real multipliers $F$. It can contain arbitrarily long consecutive runs of such configurations. We prove this by requiring joint successes in the finite routing construction for Erd\H os similarity. We then allow the ratio and the finite set of multipliers to change at every step. For decreasing null bounds on their variation, simultaneous avoidance has an exact criterion in the eventual order on rates. The minimum cardinality of an obstructing family of rates is the dominating number $\dd$. Density points supply the converse for a single dyadic sequence. A Fourier estimate shows that the forced gaps coexist with returns of natural density one for almost every center in the compact set and almost every dilation.
+\end{abstract}
+
+\section{A common exponent for every multiplier}
+Write $\T=\R/\mathbb Z$, equip it with normalized Lebesgue measure $m$, and identify its subsets with their one-periodic lifts when using real coordinates. A set of measure $p$ on $\T$ has measure $p$ in every real interval of length one.
+
+\begin{theorem}[Simultaneous finite configurations]\label{thm:finite-alpha}
+For every $0<\eta<1$ there exists an open $H\subset\T$ with $m(H)<\eta$ such that for every $x\in\R$, $0<q<1$, finite nonempty $F\subset\R\setminus\{0\}$, and $h\in\N$, there are arbitrarily large $n$ for which
+\[
+                 x+q^{n+i}F\subset H\qquad (0\le i<h).
+\]
+Thus $E=[0,1]\setminus H$ is compact of measure greater than $1-\eta$.
+\end{theorem}
+For $F=\{-1,1\}$ and $q=1/2$, someone may choose the sign of each displacement after seeing $E$. On the blocks supplied by the theorem, both points $x-2^{-n-i}$ and $x+2^{-n-i}$ lie outside $E$ at every step. The start of the block works for all sign choices. For a general $F$, it follows that no choice of $f_n\in F$ can put $x+q^nf_n$ in $E$ along a whole subsequence whose gaps are eventually bounded.
+
+The construction starts from OpenAI family 084, which supplies an avoiding set for each specified ratio \cite{openai}. Iosevich and Yavicoli give an exposition of its routing method \cite{iy}. A single set avoiding ordinary geometric progressions of every ratio was obtained by Zhang and by Lupini \cite{zhang,lupini}, addressing the question of Burgin, Goldberg, Keleti, MacMahon and Wang \cite{burgin}. Jiang and Xi treat any prescribed countable collection of null sequences with adjacent ratios bounded below \cite{jiang}. Zhang also treats prescribed moduli for perturbations of prescribed profiles, and power-controlled remainders for a continuum of powers \cite{zhangmod,zhang}.
+
+The additional requirement here is that every member of a finite configuration enter the small open set at a common exponent. It gives one and the same compact set for all choices of the multipliers and all bounded-gap thinnings. To see the distinction from finding an exact geometric subsequence, enumerate the infinite arithmetic progressions in $\N$. Remove one exponent from each, at distance at least two from every exponent previously removed. The exponents remaining have gaps at most two and contain no infinite arithmetic progression. Their dyadic powers contain no affine infinite geometric progression, since its limit would have to be zero and its exponents would have to form an arithmetic progression. Theorem~\ref{thm:finite-alpha} applies to all such choices at once.
+
+Section~\ref{sec:drift} proves the corresponding criterion for variable ratios and moving finite configurations. Section~\ref{sec:boundaries} identifies the cardinal threshold and examines two limits on strengthening the result. Section~\ref{sec:frequency} studies how often a typical progression returns, using an averaged Fourier estimate. The accompanying finite certificate illustrates synchronous hitting on the circle.
+\section{Proof of Theorem~\ref{thm:finite-alpha}}
+All logarithms in this section are natural. The ordered tree,
+the choice of its first default vertex, and the local use of descendant
+grids originate in OpenAI's geometric similarity manuscript~\cite{openai}. Here a
+successful trial requires $k$ signed points in one generation to be accepted
+together. A change of index puts all ratios on common grids and a
+$(k+1)$-dimensional arrangement controls all real alphabets.
+
+\paragraph{A compact range of parameters.}
+Fix integers $k,N\ge1$, $R\ge2$ and a sign vector
+$\sigma\in\{-1,1\}^k$. Let $\Theta$ be the compact space of parameters
+$(u,f_1,\ldots,f_k)$ satisfying
+\[
+ R^{-1}\le u\le R,\qquad R^{-1}\le |f_l|\le R,\qquad
+ \operatorname{sgn} f_l=\sigma_l,\qquad |f_l-f_{l'}|\ge R^{-1}\quad(l\ne l').
+\]
+We prove that for each $0<p<1$ there is an open $H_{\Theta,N}$
+of measure at most $6p$ such that, for all $x$ and parameters in
+$\Theta$, some $n\ge N$ satisfies $x+e^{-nu} f_l\in H_{\Theta,N}$ for
+all $l$. Empty parameter ranges may be omitted.
+
+Choose $L>R$ so large that $R e^{-L}< e^{-R}/(2R)$.
+For $j\in\mathbb N$, use the sampled exponent
+\[
+ m_j(u)=\lceil Lj/u\rceil ,\qquad
+                    e^{-R}e^{-Lj}\le e^{-u m_j(u)}\le e^{-Lj}.
+\]
+These exponents strictly increase with $j$. For a fixed parameter the
+displacements $f_l e^{-u m_j(u)}$ have absolute value between
+$e^{-R}e^{-Lj}/R$ and $R e^{-Lj}$. At the same $j$ their mutual
+distances are at least $e^{-R}e^{-Lj}/R$. Between two successive or more
+widely separated $j<j'$ the reverse triangle inequality gives a separation
+at least $c e^{-Lj}$, where $c=e^{-R}/(2R)$. Set
+\[
+             D_b=2^{\lceil\log_2(2c^{-1}e^{Lb})\rceil}.
+\]
+Partition the circle into $D_b$ half-open intervals of equal length, and
+write $J_b$ for the cell index. These partitions are nested.
+Choose $j_0$ such that $m_{j_0}(u)\ge N$ throughout the range and
+$R e^{-Lj_0}<1/8$. For $j$ in any integer interval $[a,b]$ with
+$a\ge j_0$, all $k(b-a+1)$ translated points
+$x+f_l e^{-u m_j(u)}$ and the point $x$ have distinct $J_b$ keys.
+Indeed all lie on an arc of length at most $1/4$ and have mutual circle
+distances at least $c e^{-Lb}$.
+
+\paragraph{The tree and its windows.}
+Take the complete ordered $M$-ary tree of depth $d$, and order its edges by
+preorder, visiting an edge immediately before its child's subtree. The
+integers $M,d$ and a gap $g$ and base length $r_0$ will be fixed below.
+In preorder give each edge $e$ a window $[a_e,b_e]$ of consecutive $j$'s,
+starting at $j_0$, leaving $g$ unused integers between windows.
+An edge out of a vertex of height $h$ receives length $r_h$.
+Write $s_h$ for the integer span of the subtree of height $h$. Take
+\[
+ r_1=r_0,\qquad s_1=Mr_1+(M-1)g,
+\]
+and for $h\ge2$ take
+\[
+ r_h=\max(r_0,g+s_{h-1}),\qquad
+ s_h=M(r_h+g+s_{h-1})+(M-1)g .
+\]
+If $b_e^*$ is the last endpoint of the edge and its child subtree, then
+$b_e^*-a_e+1\le2r_h$. Also $J_{\max}=j_0+s_d-1\le C(1+r_0)$
+once $M,d,g,j_0$ are fixed. 
+
+Call a center stable when its circle distance to the lattice of the
+predecessor grid $D_{b'}^{-1}\mathbb Z$ exceeds $R e^{-La_e}$ for each
+noninitial edge $e$, with immediate predecessor endpoint $b'$.
+Writing $K$ for the number of edges, the unstable set has measure at
+most $8KRc^{-1}e^{-L(g+1)}$. This follows from
+$D_{b'}<4c^{-1}e^{Lb'}$ and $a_e=b'+g+1$. At a stable center all the
+points associated with a window have the same key as $x$ on every
+earlier grid, since those grids are coarser than its predecessor grid.
+
+\paragraph{Random decisions and joint hits.}
+Attach a table of independent fair bits at resolution $D_{b_e}$ to every
+edge $e$ except the last child edge of each vertex. At each leaf attach
+a table of independent Bernoulli-$p$ bits at its incoming edge's
+resolution. All these bits are mutually independent. A point routes from
+each internal vertex to the first child whose addressed bit is one, or
+to the last (default) child if none is one. Its cell in the terminal
+leaf reads the final bit. Let $B$ be the set of accepted points. It is a
+finite union of half-open intervals and $\mathbb E m(B)=p$ by conditioning
+on all selector tables.
+
+At a fixed stable $x$ expose its addressed entry in every selector table,
+including those outside its route. The probability that the route of $x$
+has no default is $(1-2^{1-M})^d$, by independence of fresh vertex
+tables along that route. Fix an exposure in which $U$ is its first
+default, of height $h$, and put $r=r_h$. Let $e_1,\ldots,e_{M-1}$ be its
+nondefault outgoing edges. For $j$ in the window of $e_i$ and
+$1\le l\le k$, put $z_{i,j,l}=x+f_l e^{-u m_j(u)}$. A local
+test at that point requires its selector bit on $e_i$ to be one and the
+terminal bit reached from the child of $e_i$ to be one.
+By stability the point follows $x$ through all earlier ancestor decisions,
+reaches $U$, and rejects every child before $i$. A successful local
+test therefore accepts the point in $B$.
+
+For fixed parameters, condition additionally on all selector entries
+except the tested edge-entry bits
+$S_{e_i}(J_{b_{e_i}}(z_{i,j,l}))$. Within each edge the addresses
+are pairwise distinct and avoid the exposed entry at $x$. Different
+edges have independent tables. Thus all these tested bits remain
+independent fair bits. The hypothetical routes from the respective
+children to their terminal leaves are determined by this conditioning because their subtrees are disjoint and none contains a tested edge.
+The terminal addresses they select are pairwise distinct. For different
+children this follows from disjoint subtrees, and for two tests at one
+child terminating at the same leaf it follows from the finer terminal
+grid and the distinct edge keys (also when the child itself is a leaf).
+All terminal bits therefore remain independent Bernoulli-$p$ variables.
+This proves joint independence of the local tests with success probability
+$p/2$, also after averaging out the additional conditioning.
+Requiring all $k$ local tests at the same pair $(i,j)$ to succeed gives
+$(M-1)r$ independent trials, each with success probability
+$\beta=(p/2)^k$. Consequently the probability that all trials fail is
+at most $\exp[-\beta(M-1)r]$.
+
+\paragraph{All alphabets and all ratios.}
+At the given exposure use coordinates $u,v_l=\log |f_l|$ on parameter
+space. The outcome of each local test on $e_i$ is fixed by the key of
+its point on the grid $D_{b^*_{e_i}}$. For every tested $j$ it suffices
+to record the threshold hyperplanes
+\[
+                         u=Lj/m
+\]
+at integers $1\le m\le 1+LRJ_{\max}$. These fix $m_j(u)$, with equality
+retained. For each possible integer value $m=m_j(u)$, each $l$, and each
+boundary $w\in D_{b^*_{e_i}}^{-1}\mathbb Z$ satisfying
+$0<\sigma_l(w-x)\le R e^{-Lj}$, record also
+\[
+                         v_l-mu=\log|w-x| .
+\]
+Boundaries equal to $x$ cannot be reached, and those outside the displayed
+range cannot change a key on the parameter slice where $m=m_j(u)$.
+The spatial locations are understood on the real line before reduction
+modulo one, so crossings of integer boundaries are included.
+The number of spatial boundaries per $(i,j,l,m)$ is at most
+$1+4Rc^{-1}\exp[L(b_{e_i}^*-j)]\le 1+4Rc^{-1}e^{2Lr}$.
+Hence the total number $A$ of recorded hyperplanes is bounded by
+\[
+                  A\le C_{k,R,L,M}\, r(1+J_{\max})e^{2Lr}.
+\]
+Any two admissible parameters with the same exact sign vector against all
+these hyperplanes produce the same entire vector of finest keys for the
+local tests. This remains true on faces where a grid cell endpoint is
+attained, because equality is a separate sign and the cell convention is
+fixed. From each realized sign vector on $\Theta$ choose an admissible
+representative. Disconnected intersections with $\Theta$ cause no problem.
+
+In dimension $D=k+1$, $A$ affine hyperplanes realize at most
+$\sum_{j=0}^{D}2^j\binom Aj$ sign vectors, including signs equal to zero.
+Indeed, the old arrangement faces split by a new hyperplane each give
+two additional faces, and the split faces inject into the arrangement
+induced on that hyperplane. Induction gives the stated bound, valid also
+with coincident, parallel, or dependent hyperplanes. Thus for fixed
+$x$ and center exposure the probability that some parameter has no
+successful trial is bounded by
+\[
+ C_{k,R,L,M,d,g,j_0}(1+r)^{2(k+1)}
+          \exp\{[2L(k+1)-\beta(M-1)]r\},
+\]
+using $J_{\max}\le C(1+r_0)$ and $r\ge r_0$. These representatives
+depend on the exposure only through its location $U$ and on no unexposed
+random entries.
+
+\paragraph{Parameter choices and repair.}
+Choose $M$ with $\beta(M-1)>2L(k+1)$, then $d$ making the no-default
+probability $<p$, then $g$ making the unstable set's measure $<p$.
+Finally choose $r_0$ large enough that the preceding exponential bound is
+$<p$ for every $r\ge r_0$. This order accounts for the possibly large
+constant in $J_{\max}\le C(1+r_0)$.
+
+For each of the finitely many random outcomes take an open superset $O$
+of its $B$ with $m(O)\le m(B)+p$, for example by enlarging every
+one of its finitely many occupied cells. Put
+$T=\lceil LRJ_{\max}\rceil+1$. Let $P\subset\mathbb T$ consist of
+the centers for which some parameter in $\Theta$ has no whole generation
+inside $O$ at any integer $N\le n\le T$. This is compact. The failure set
+in $\mathbb T\times\Theta$ is a finite intersection over $n$ of finite
+unions over $l$ of closed conditions $x+f_le^{-nu}\notin O$, and
+projection preserves compactness. Also $m(P)$ has expectation at most
+$3p$. In fact for each stable center the probability of belonging to $P$
+is at most the sum of the no-default probability and the conditional
+failure probability, at most $2p$. Every sampled exponent lies between
+$N$ and $T$, and acceptance in $B$ implies membership in $O$. Integrate
+over the center and add the unstable set. It follows that for some
+outcome $m(O)+m(P)\le5p$. Put $H_{\Theta,N}=O\cup V$ where $V$ is
+an open neighborhood of $P$ of measure at most $m(P)+p$.
+Then $m(H_{\Theta,N})\le6p$. For centers outside
+$P$, $O$ supplies an entire generation. For $x\in P$, every point in
+$x+e^{-nu}F$ tends to $x$, so the open neighborhood $V$ contains entire
+generations for every sufficiently large $n$.
+
+Take the union of these open sets over all $k,N,R,\sigma$, with positive
+$p$ chosen to make the sum of the bounds strictly less than $\eta$.
+Every finite set of distinct nonzero multipliers and every $u=-\log q>0$ belong to one of the compact ranges. Taking $N$ arbitrarily large proves the single-exponent assertion. For the block assertion, apply the single-exponent assertion to the finite set $\bigcup_{i=0}^{h-1}q^i F$, removing duplicates. This finishes the proof. \hfill$\square$
+\section{When the ratios and the multipliers move}\label{sec:drift}
+
+Let $\G$ be the set of positive nonincreasing real sequences $\gamma(n)$ tending to zero, with $n\ge1$. Write $v\le^*\gamma$ when $v(n)\le\gamma(n)$ for all sufficiently large $n$. A family $\Gamma\subset\G$ is \emph{cofinal} if every $v\in\G$ satisfies $v\le^*\gamma$ for some $\gamma\in\Gamma$. Allowing a constant factor in this definition gives the same condition. Indeed, applying the condition with a constant to $\sqrt v$ gives $v\le^*\gamma$. For finite nonempty subsets of $\R$, $\Haus$ denotes Hausdorff distance. We use $F+[-u,u]$ for the union of the closed intervals of radius $u$ about the points of $F$.
+
+\begin{theorem}[Exact criterion for prescribed rates]\label{thm:drift}
+For $\Gamma\subset\G$, the following are equivalent.
+\begin{enumerate}
+\item The family $\Gamma$ is not cofinal.
+\item For each $0<\eta<1$ there is a one-periodic open $H\subset\R$ of measure less than $\eta$ per period with the following property.
+
+Choose $x\in\R$, $\gamma\in\Gamma$, $C>0$, a sequence $t_n>0$, and nonempty finite sets $F_n\subset\R$. Suppose that, eventually, for some $0<a\le b<1$, $0<d\le D<\infty$, and $k\in\N$, we have
+\begin{align}
+&r_n=t_{n+1}/t_n\in[a,b],\qquad |r_{n+1}-r_n|\le C\gamma(n),\label{eq:drift}\\
+&|F_n|\le k,\qquad d\le |f|\le D\quad(f\in F_n),\qquad
+\Haus(F_{n+1},F_n)\le C\gamma(n).\label{eq:shape}
+\end{align}
+For every $h\ge1$ there are arbitrarily large $n$ such that
+\[
+ x+t_{n+i}\bigl(F_{n+i}+[-C\gamma(n+i),C\gamma(n+i)]\bigr)
+                \subset H \qquad(0\le i<h).
+\]
+\end{enumerate}
+If $\Gamma$ is cofinal, every measurable set of positive measure contains an entire tail of a perturbed dyadic sequence $x+2^{-n}(1+e_n)$ with $|e_n|\le\gamma(n)$ for some $\gamma\in\Gamma$.
+\end{theorem}
+
+There is no convergence assumption on the $r_n$ or the $F_n$. For instance, set $t_1=1$, let $t_{n+1}=r_nt_n$, and take
+\[
+ r_n=\tfrac12+\tfrac1{10}\sin(\log(n+1)),\qquad
+ F_n=\{-1,\ 2+\tfrac14\cos(\log(n+1))\}.
+\]
+The increments satisfy \eqref{eq:drift}--\eqref{eq:shape} with $\gamma(n)=1/n$. The ratios have subsequences tending to $0.4$ and $0.6$, obtained by rounding $\exp(2\pi j+3\pi/2)$ and $\exp(2\pi j+\pi/2)$ to nearby integers. Thus a single asymptotic geometric ratio would miss this example. The theorem permits either sign branch to be chosen separately at every index.
+
+\begin{lemma}[Finite blocks with a uniform margin]\label{lem:margin}
+For each integer $j\ge3$ and each $\varepsilon>0$ smaller than one there exist an open $U_j\subset\T$, an integer $L_j\ge j+1$, and $\delta_j>0$ such that $m(U_j)<\varepsilon$ and the following holds. For every $y\in\T$, $s\in[1/j,1]$, $q\in[1/j,1-1/j]$ and every nonempty $F$ of size at most $j$ in $[-j,-1/j]\cup[1/j,j]$, there is an $m\ge1$ with $m+j-1\le L_j$ for which
+\[
+ \dist_{\T}(y+s q^{m+i} f,\T\setminus U_j)>\delta_j
+                \qquad(f\in F,\ 0\le i<j).
+\]
+\end{lemma}
+\begin{proof}
+Take $U_j$ from Theorem~\ref{thm:finite-alpha} with budget $\varepsilon$. Parameterize $F$ by a $j$-tuple in the two closed intervals, padding with repetitions. Together with $y,s,q$ this gives a compact parameter space. For each $m$ the minimum of the displayed distances over $i$ and the tuple entries is continuous. The open sets where that minimum is positive cover the parameter space by Theorem~\ref{thm:finite-alpha} applied to $sF$. A finite subcover supplies finitely many $m$'s. The maximum of the associated continuous minima has a strictly positive minimum on the parameter space. Half of that minimum and the largest value of $m+j-1$ (enlarged if necessary) work. Coinciding tuple entries cause no discontinuity.
+\end{proof}
+
+\begin{proof}[Construction for the forward implication]
+Choose $v\in\G$ with $v\not\le^*\gamma$ for every $\gamma\in\Gamma$. For $j\ge3$ apply Lemma~\ref{lem:margin} with $\varepsilon=\eta 2^{-j}$. Choose a decreasing sequence $\tau_j>0$ tending to zero with
+\[
+ \tau_j\le \frac{\delta_j}{2j(1+L_j+jL_j^2)}.
+\]
+Choose strictly increasing integers $T_j\ge j$ so large that $v(n)\le\tau_{j+1}$ whenever $n\ge T_j$. The choice depends on $v$ and the finite blocks, and works for all $\gamma\in\Gamma$. In fact
+\begin{equation}\label{eq:good}
+                  \gamma(T_j)\le\tau_j
+           \quad\text{for infinitely many }j .
+\end{equation}
+If this failed, then for all large $j$ and $T_{j-1}\le n\le T_j$ we would have $v(n)\le\tau_j<\gamma(T_j)\le\gamma(n)$, contradicting the choice of $v$. This is the use of monotonicity in the criterion.
+
+Set $M_j=j^{2T_j}$ and take the open set
+\[
+ H=\bigcup_{j\ge3}\{z\in\T:M_jz\in U_j\}.
+\]
+Integer multiplication on the circle preserves normalized measure, so $m(H)<\eta$. Fix any data in the theorem. The eventual lower bound on $r_n$ gives $t_n\ge c a^n$ for all large $n$ and some $c>0$. The upper bound gives $t_n\to0$. For every sufficiently large $j$, we have $M_jt_{T_j}>1$. Let $v_j$ be the first $n>T_j$ with $M_jt_n\le1$. By the preceding value and the ratio lower bound,
+\[
+                     s=M_jt_{v_j}\in[a,1].
+\]
+Thus for all large $j$, the stage ranges include $s$, $q=r_{v_j}$ and $F=F_{v_j}$.
+
+Restrict to the unbounded set of stages in \eqref{eq:good}, and abbreviate $w=v_j$. Lemma~\ref{lem:margin} at $y=M_j x$ gives the block offsets $l=m,\ldots,m+j-1\le L_j$. For any $f'\in F_{w+l}$ the triangle inequality for Hausdorff distance gives some $f\in F_w$ with
+\[
+ |f'-f|\le Cl\tau_j.
+\]
+For any $|e|\le C\gamma(w+l)$, also $|e|\le C\tau_j$. Put $P_l=t_{w+l}/t_w$. Telescoping the products of $l$ numbers in $[0,1]$ gives
+\[
+ |P_l-q^l|
+ \le \sum_{u=0}^{l-1}|r_{w+u}-r_w|
+ \le \tfrac12 C l(l-1)\tau_j .
+\]
+In the rescaled coordinates the distance between the actual point and its chosen frozen point is therefore at most
+\begin{align*}
+    s\,|P_l(f'+e)-q^l f|
+    &\le |f'-f|+|e|+|f|\,|P_l-q^l|\\
+    &\le C\tau_j(1+L_j+jL_j^2)<\delta_j
+\end{align*}
+for all large $j$. The entire perturbed block belongs to the inverse image of $U_j$. Its length $j$ and its starting index $w+m>T_j$ both tend to infinity along those stages. This proves the forward direction.
+\end{proof}
+
+\begin{lemma}[Uniform approximation at a density point]\label{lem:density}
+If $x$ is a Lebesgue density point of a measurable $E\subset\R$ and $B>0$, then
+\[
+         \sup_{|s|\le B}\frac{\dist(x+ts,E)}t\longrightarrow0
+                       \qquad(t\downarrow0).
+\]
+\end{lemma}
+\begin{proof}
+If the supremum stays above some $\delta>0$ along arbitrarily small $t$, there are intervals of radius $\delta t/2$ disjoint from $E$, centered within $Bt$ of $x$. Each occupies a fixed positive fraction of the interval of radius $(B+\delta)t$ about $x$. This contradicts density one.
+\end{proof}
+\begin{proof}[Converse in Theorem~\ref{thm:drift}]
+Take a density point $x$ of $E$. At each large $n$, choose $y_n\in E$ with $|y_n-x-2^{-n}|$ within $2^{-n}/n$ of $\dist(x+2^{-n},E)$. By Lemma~\ref{lem:density} the numbers $e_n=2^n(y_n-x)-1$ tend to zero. Their absolute values have a positive decreasing-to-zero majorant, for instance $1/n+\sup_{k\ge n}|e_k|$ after filling the finite prefix. Cofinality supplies a $\gamma\in\Gamma$ that dominates this majorant eventually. All subsequent $y_n$ lie in the permitted tubes for $t_n=2^{-n}$ and $F_n=\{1\}$. Taking $E$ to be the complement of a proposed $H$ on $[0,1]$ rules out even a single complete hit sufficiently far out.
+\end{proof}
+\section{The number of rates and the size of the multiplier set}\label{sec:boundaries}
+
+The \emph{dominating number} $\mathfrak d$ is the least cardinality of a family of functions $\N\to\N$ eventually dominating every such function. The next consequence distinguishes the size of a family of rates from the continuum of perturbations allowed for even one rate.
+
+\begin{corollary}\label{cor:dominating}
+The minimum size of a family $\Gamma$ for which simultaneous avoidance in Theorem~\ref{thm:drift} fails is exactly $\dd$.
+\end{corollary}
+\begin{proof}
+It suffices to identify $\operatorname{cof}(\G,\le^*)$. Given a rate $v$, let $A_v(k)$ be the first $n$ with $v(n)\le 2^{-k}$. Given a strictly increasing integer function $g$, put $v_g(n)=2^{-k}$ on $g(k)\le n<g(k+1)$, starting with value $1$ before the first step. A dominating family of functions may be replaced by strictly increasing majorants of the same cardinality. Whenever $g\ge^* A_v$, the step formula gives $v_g\ge^*v$. This proves the upper bound $\dd$.
+
+Conversely, given any increasing $g$, choose $v$ from a cofinal family with $v\ge^*v_g$. For all large $k$, at $n=g(k)-1$ we have $v(n)\ge 2^{-(k-1)}>2^{-k}$, so $A_v(k)\ge g(k)$. Since every function has a strictly increasing majorant, the functions $A_v$ indexed by a cofinal family dominate all functions. This gives the reverse bound.
+\end{proof}
+
+\paragraph{Different rates for different multipliers.}
+Allow any finite number of branches. Suppose a fixed geometric configuration has distinct entries $f_1,\ldots,f_k$, and its $i$th branch carries a tube of relative radius $C_i\gamma_i(n)$ for its own $\gamma_i\in\Gamma$. Let $\Gamma^{\vee}$ consist of the pointwise maxima of all nonempty finite subfamilies of $\Gamma$. There is one near-full compact set with whole blocks of avoidance for all such choices if and only if $\Gamma^{\vee}$ is noncofinal. Sufficiency follows from Theorem~\ref{thm:drift} with the maximum rate and maximum constant. For necessity, fix a density point $x$ of a positive-measure set $E$. By Lemma~\ref{lem:density} choose a positive null rate dominating
+\[
+  1/n+\sup_{1\le s\le2}2^n\dist(x+2^{-n}s,E).
+\]
+If $\Gamma^{\vee}$ is cofinal, some $\max_{i\le k}\gamma_i$ eventually dominates this rate. Pick $k$ distinct multipliers in $[1,2]$. For every large $n$ choose an $i$ attaining the maximum at $n$. That branch's closed tube meets $E$, by the strict margin $1/n$. This prevents a whole-configuration hit at every sufficiently late exponent.
+
+This distinction can occur. Fix $h(n)=1/n$. For each $g\in\G$ choose $1=N_1<N_2<\cdots$ with $g(N_{i+1})<h(N_i)/i$. Define two gauges on $[N_i,N_{i+1})$. One equals $g(n)$ and the other equals the constant $g(N_{i+1})$, interchanging their roles at every boundary. Both are nonincreasing and tend to zero. Each is smaller than $h(N_i)/i$ along its inactive block starts, while their pointwise maximum is $g$. Collecting both gauges for every $g$ gives a noncofinal family whose finite maxima include all of $\G$.
+
+\paragraph{Unrestricted countable multipliers.}
+Finiteness in Theorem~\ref{thm:finite-alpha} has a sharp obstruction. For any $E$ of positive measure, any density point $x$ and any fixed $q\in(0,1)$, Lemma~\ref{lem:density} gives points $x+q^n s_n\in E$ with $s_n\to1$. Discard a finite prefix so that all $s_n$ belong to $[1/2,2]$. Then $F=\{1\}\cup\{s_n:n\ge n_0\}$ is compact and countable with at most one accumulation point. At every sufficiently late exponent at least one choice from $F$ stays inside $E$. Here $F$ can depend on $E$.
+
+\section{Density-one returns despite arbitrarily long gaps}\label{sec:frequency}
+
+Theorem~\ref{thm:finite-alpha} excludes every subsequence with bounded gaps. An index set of natural density one can have unbounded gaps. The distinction already appears for typical dilations of any fixed geometric progression inside the very same compact set. The following more general assertion permits the prescribed multipliers to change with $n$. For background on pointwise convergence of translations, see Parrish and Rosenblatt \cite{pr}.
+
+\begin{theorem}[Frequency of complete returns]\label{thm:frequency}
+Let $E\subset\R$ be measurable and $a_n>0$ satisfy $a_{n+1}\le\rho a_n$ for some $0<\rho<1$. Fix a sequence of nonempty sets $D_n\subset[-B,-b]\cup[b,B]$ of size at most $k$, where $0<b\le B<\infty$ and $k<\infty$. For almost every $(x,t)\in E\times[1,2]$,
+\[
+ \lim_{N\to\infty}\frac1N
+       \#\{1\le n\le N:x+t a_nD_n\subset E\}=1.
+\]
+\end{theorem}
+\begin{proof}
+Pad and enumerate the sets as $D_n=\{d_{n,1},\ldots,d_{n,k}\}$. It suffices to prove the scalar assertion for each column $z_n=a_nd_{n,i}$, since a finite union of index sets of natural density zero has density zero.
+
+First let $E$ have finite measure, put $f=\mathbf1_E$, and define
+\[
+ A_n f(x)=\int_1^2 f(x+s z_n)\,ds,\qquad
+ G_n(x,t)=f(x+t z_n)-A_n f(x).
+\]
+The interval averages $A_n f(x)$ converge to $f(x)$ at each Lebesgue point, even when $z_n$ changes sign. Their mean absolute deviations are bounded by four times the centered mean deviation at radius $2|z_n|$.
+
+Fourier transformation in $x$ gives $\widehat G_n(\xi,t)=\widehat f(\xi)b_n(\xi,t)$ with $b_n(\xi,t)=e^{2\pi i\xi t z_n}-\phi(\xi z_n)$, where $\phi(u)=\int_1^2 e^{2\pi i u s}\,ds$. For $m<n$ set $u=\xi z_m$, $v=\xi z_n$. Then
+\[
+ \int_1^2 b_m(\xi,t)\overline{b_n(\xi,t)}\,dt
+                      =\phi(u-v)-\phi(u)\overline{\phi(v)}.
+\]
+This has magnitude at most $C|v|$ by centering the second factor. When $n-m$ is large enough that $(B/b)\rho^{n-m}\le1/2$, we have $|v|\le |u|/2$. For $u\ne0$, the same covariance is then at most $C/|u|$ since $|\phi(w)|\le\min(1,1/(\pi|w|))$ for $w\ne0$. The geometric mean of these bounds is $O_{b,B}(\rho^{(n-m)/2})$. At frequency zero the covariance vanishes. A constant bound suffices for the finitely many remaining separations. The resulting bounds are summable over separations. Plancherel in $x$ now yields
+\[
+   \int_{\R}\int_1^2\left|\frac1N\sum_{n=1}^N G_n(x,t)\right|^2dt\,dx
+        \le \frac{C_{b,B,\rho}}{N}\|f\|_2^2 .
+\]
+Along $N=j^2$ the squared norms are summable, so the centered averages tend to zero almost everywhere. The bound $|G_n|\le1$ fills the gaps between consecutive squares. Adding the averages of $A_n f$ proves convergence to $f(x)$. For general $E$, restrict $x$ to $[-K,K]$ and truncate $E$ to $[-K-2Ba_1,K+2Ba_1]$, which contains every translated point at issue. Let $K$ range over the positive integers.
+\end{proof}
+
+For the compact set of Theorem~\ref{thm:finite-alpha}, fix any $q$ and finite $F$. Almost every $(x,t)\in E\times[1,2]$ gives whole configurations $x+tq^nF$ inside $E$ at a set of exponents of natural density one. Yet there are arbitrarily long blocks on which every point of those configurations is outside $E$, by applying Theorem~\ref{thm:finite-alpha} to $tF$. Thus a requirement that misses have positive lower frequency would already contradict the density-one theorem.
+\section{A finite certificate and two questions}
+
+Here is a finite instance in which every center can be checked explicitly. Work modulo $61$. The file \texttt{certificate.json} specifies a set $A$ of $30$ residues and, for each residue $u$, one integer $0\le j\le13$ satisfying
+\[
+                 u\pm2^j,\quad u\pm2^{j+1}\in A\pmod{61}.
+\]
+Let $V\subset\T$ be the union of open arcs of radius $51/6100$ about the points $a/61$, $a\in A$. The residues of $A$ form $13$ circular runs, so
+\[
+                        m(V)=\frac{30+13(2/100)}{61}
+                              =\frac{1513}{3050}<\frac12.
+\]
+For every real $x$, there is one index $1\le n\le14$ such that
+\[
+ x+\frac{2^{15}}{61}bq^l\in V\quad(l=n,n+1),\qquad
+       |q-1/2|\le10^{-7},\quad \bigl||b|-1\bigr|\le10^{-7}.
+\]
+Choose $u$ nearest to $61x$ modulo $61$ and put $n=14-j$ for its listed $j$. In grid units the two unperturbed magnitudes are $2^{j+1}$ and $2^j$. Rounding the center costs at most $1/2$. Throughout the box, monotonicity in $q$ and $|b|$ reduces the extra displacement to the two extreme corners. The largest error over the certificate is $30000002/6103515625<1/100$, which leaves all four hits strictly in their arcs. The included Python verifier checks the residue conditions, the arc length, and the entire parameter box in exact rational arithmetic. Section~2 proves existence for arbitrarily small measure per period.
+
+\begin{center}
+\begin{tikzpicture}[x=.234cm,y=.82cm, font=\footnotesize]
+\draw[black!35, line width=.5pt] (-.5,0)--(60.5,0);
+\begin{scope}
+\clip (-.5,-.13) rectangle (60.5,.13);
+\foreach \r in {0,1,2,3,4,8,9,10,12,13,16,21,22,25,27,28,33,34,36,39,40,45,48,49,51,52,57,58,59,60}
+  \fill[teal!68!black] ({\r-.51},-.115) rectangle ({\r+.51},.115);
+\end{scope}
+\draw[black!60] (4,.17)--(4,.66)--(36,.66)--(36,.17);
+\node[fill=white,inner sep=2pt] at (20,.66) {$20\pm16$};
+\draw[black!60] (12,-.16)--(12,-.63)--(28,-.63)--(28,-.16);
+\node[fill=white,inner sep=2pt] at (20,-.63) {$20\pm8$};
+\draw[black!70] (20,-.18)--(20,.18);
+\fill[black] (20,0) circle[radius=1.3pt];
+\node[anchor=west, text=black!75] at (41,.53) {First generation};
+\node[anchor=west, text=black!75] at (41,-.55) {Next generation};
+\end{tikzpicture}
+
+{\footnotesize The shaded arcs form $V$ in grid units. For center $20$, residues $4,36$ land in $V$\par
+at the first generation and $12,28$ at the next.}
+\end{center}
+
+
+\paragraph{Further questions.}
+For a single \emph{prescribed} compact countable $F$ bounded away from zero, what property of its accumulation points determines whether simultaneous hitting is possible? The countable obstruction above chooses $F$ after $E$. Another question concerns distinct geometric ratios on a common set of indices. For $q_1\ne q_2$, can sets of arbitrarily small measure force $x+q_1^nf_1$ and $x+q_2^nf_2$ to enter together, for every $x$ and every pair of nonzero multipliers? The separation and parameter count in Section~2 use a common scale at each generation.
+
+\paragraph{Status and provenance.}
+The manuscript gives human-readable mathematical proofs. The exact finite check concerns the displayed certificate. The new theorems have not been checked in a proof assistant. A search of the cited literature and public manuscripts found the earlier single-configuration and modulus results discussed in Section~1. We found no earlier statement of the simultaneous finite-configuration theorem or its family-of-rates criterion. This comparison leaves open the possibility of other prior work.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI. \emph{The geometric case of the Erd\H os similarity conjecture}. Family 084, October 5, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-geometric-case-of-the-Erdos-similarity-conjecture-October-5-2026}{Manuscript and source at the inspected revision}.
+\bibitem{iy} A. Iosevich and A. Yavicoli. \emph{The geometric case of the Erd\H os similarity conjecture. A human exposition of the OpenAI proof}. 2026. \href{https://arxiv.org/abs/2611.02454}{arXiv:2611.02454}.
+\bibitem{burgin} A. Burgin, S. Goldberg, T. Keleti, C. MacMahon and X. Wang. \emph{Large sets avoiding infinite arithmetic / geometric progressions}. Real Analysis Exchange, 2023. \href{https://arxiv.org/abs/2210.09284}{arXiv:2210.09284}.
+\bibitem{zhang} Y. Zhang. \emph{Large closed sets avoiding a continuum of power asymptotics}. 2026. \href{https://aixiv.online/abs/2610.01480}{aiXiv:2610.01480}.
+\bibitem{lupini} M. Lupini. \emph{Simultaneous avoidance of power families of null sequences}. 2026. \href{https://zenodo.org/records/23451718}{Zenodo, record 23451718}.
+\bibitem{jiang} K. Jiang and L. Xi. \emph{The Erd\H os similarity problem for null sequences with adjacent ratios bounded below}. 2026. \href{https://arxiv.org/abs/2610.11449}{arXiv:2610.11449}.
+\bibitem{zhangmod} Y. Zhang. \emph{Modulus-controlled nonlinear avoidance and a differentiability boundary for null patterns}. 2026. \href{https://github.com/mxym/math/tree/7671b200ab98a5958ecd2fa796da728338519a0e/preprints/006-modulus-nonlinear-similarity}{Versioned manuscripts}.
+\bibitem{pr} A. Parrish and J. Rosenblatt. \emph{Good functions for translations}. New York Journal of Mathematics 28 (2022), 884--916. \href{https://nyjm.albany.edu/j/2022/28-36.html}{Journal version}.
+\end{thebibliography}
+\end{document}

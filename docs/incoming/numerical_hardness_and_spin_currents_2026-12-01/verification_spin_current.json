@@ -1,0 +1,104 @@
+{
+  "all_passed": true,
+  "number_of_checks": 24,
+  "sympy_version": "1.14.0",
+  "scope": "Exact algebra and elementary integrals only; no spectral or Lean verification.",
+  "checks": {
+    "sylvester_inverse": {
+      "passed": true,
+      "description": "The inverse solves (R A + A R)/2 = J."
+    },
+    "current_penalty": {
+      "passed": true,
+      "description": "Entry formula includes the factor four on the independent off-diagonal entry."
+    },
+    "optimizer_energy": {
+      "passed": true,
+      "description": "tr(R A_*^2) = tr(J A_*) = Q_R(J)."
+    },
+    "matrix_completion": {
+      "passed": true,
+      "description": "Exact completion of squares without assuming A, J, and R commute."
+    },
+    "singular_sylvester": {
+      "passed": true,
+      "description": "Pseudoinverse retains current entries joining support and kernel."
+    },
+    "singular_penalty": {
+      "passed": true,
+      "description": "Rank-one penalty with the zero-zero current block set to zero."
+    },
+    "local_current_gauge": {
+      "passed": true,
+      "description": "Differentiating U^* psi removes S_R(A) from the matrix current."
+    },
+    "covariant_energy": {
+      "passed": true,
+      "description": "T_A = T - 2 tr(AJ) + tr(R A^2), with the stated current sign."
+    },
+    "pauli_sylvester": {
+      "passed": true,
+      "description": "Pauli-coordinate solution for positive-definite R."
+    },
+    "pauli_penalty": {
+      "passed": true,
+      "description": "Q = |q|^2/n + (n j - s.q)^2/[n(n^2-|s|^2)]."
+    },
+    "pauli_density_cube": {
+      "passed": true,
+      "description": "tr(R^3) = (n^3 + 3 n |s|^2)/4."
+    },
+    "spectral_kinetic_constant": {
+      "passed": true,
+      "description": "The imported L = 4/(3 sqrt(3) pi) gives K = pi^2/4."
+    },
+    "optimal_potential_constant": {
+      "passed": true,
+      "description": "The optimizing potential is W = (3 pi^2/4) R^2."
+    },
+    "soliton_normalization": {
+      "passed": true,
+      "description": "Integral g_a^2 equals one."
+    },
+    "soliton_kinetic": {
+      "passed": true,
+      "description": "Integral |g_a'|^2 equals a^2/2."
+    },
+    "soliton_density_cube": {
+      "passed": true,
+      "description": "Integral g_a^6 equals 2a^2/pi^2."
+    },
+    "soliton_saturation": {
+      "passed": true,
+      "description": "A normalized sqrt-sech soliton attains the density bound."
+    },
+    "soliton_eigenvalue": {
+      "passed": true,
+      "description": "The soliton solves (-d^2 - 3a^2 sech^2(2ax))g = -a^2 g."
+    },
+    "example_unitarity": {
+      "passed": true,
+      "description": "U = exp(i theta sigma_x) is unitary."
+    },
+    "example_current": {
+      "passed": true,
+      "description": "The rotating two-channel example has J = v(r1+r2)sigma_x/2."
+    },
+    "example_zero_charge": {
+      "passed": true,
+      "description": "Its total charge current is zero."
+    },
+    "example_penalty": {
+      "passed": true,
+      "description": "Its exact matrix-current cost density is v^2(r1+r2)."
+    },
+    "example_noncommutativity": {
+      "passed": true,
+      "description": "Squared Hilbert-Schmidt norm of [R,J] is positive when profiles differ."
+    },
+    "example_energy": {
+      "passed": true,
+      "description": "Local energy is scalar derivative energy plus the matrix-current cost."
+    }
+  }
+}

@@ -1,0 +1,400 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=1.00in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\VP}{\mathsf{VP}}
+\newcommand{\VNP}{\mathsf{VNP}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bc}{\underline{L}}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\girth}{girth}
+\DeclareMathOperator{\diag}{diag}
+\title{\textbf{Arithmetic hardness with fast numerical evaluation\\on logarithmic-girth cubic bipartite graphs}\\[4pt]\large A transfer theorem for the multivariate independence polynomial}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recent Hamiltonian-cycle circuit lower bounds and counting-SAT algorithms in the specified research releases, we construct an explicit family of connected, simple, cubic bipartite graphs $G_n$, with $N_n=n^{O(1)}$ vertices and girth $\Omega(\log N_n)$, whose multivariate independence polynomials have ordinary border arithmetic circuit complexity at least $\exp(\Omega((\log N_n)^2/(\log\log N_n)^2))$ over every field. A uniform signed projection over $\Z$ recovers the directed Hamiltonian-cycle polynomial. The construction combines parsimonious Boolean verification, exact two-terminal hard-core signatures, subdivision, and a high-girth cubic completion using finite matrix groups. On these very same graphs, exact evaluation over any fixed finite ring is possible in deterministic time $2^{O(N_n/\sqrt{\log N_n})}$ and polynomial space (using the sparse counting-SAT bound); exact rational evaluation is subexponential for sufficiently short weights. Over the positive activity box $[0,1]^{N_n}$ we give both a deterministic relative approximation scheme and small division-free circuits for uniform relative approximation. These are different notions of approximation from algebraic border complexity. We prove the transfer, graph construction, and approximation arguments in full, and provide executable finite checks. The recent source theorems are assumed as requested, not independently certified here.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\section{Statement and significance}
+For a finite simple undirected graph $G=(V,E)$ put
+\[
+ Z_G(x)=\sum_{I\subseteq V:\ I\ \mathrm{independent}}\ \prod_{v\in I}x_v\ \in\Z[x_v:v\in V].
+\]
+This is the hard-core partition function with independent vertex activities. It is multiaffine, with coefficients zero or one, constant term one, and total degree at most $|V|$. It is \emph{not} the univariate independence polynomial obtained by identifying all variables. The latter has only linearly many coefficients and is not the object of our circuit bound.
+
+The following statement is the main contribution. All logarithms in asymptotic estimates may be taken natural (a change of base affects constants). For a circuit bound, the constants and variables are free inputs; binary $+,-,\times$ operations count as gates. A projection substitutes each variable by a variable or a scalar. Ordinary border complexity allows coefficientwise formal approximation, or equivalently for our argument membership in the Zariski closure of the appropriate finite-dimensional set of circuit outputs.
+
+\begin{theorem}[High-girth hardness and evaluation]\label{thm:main}
+There is a deterministic polynomial-time construction, on input $n\ge2$ (time polynomial in $n$, not its binary length), of a connected simple 3-regular bipartite graph $G_n$ and a projection $\pi_n$ with the following properties. Write $N=N_n=|V(G_n)|$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $n^2\le N\le n^{O(1)}$ and $\girth(G_n)\ge c_0\log N$ for an absolute $c_0>0$ for all sufficiently large $n$.
+\item $\pi_n(Z_{G_n})=\HC_n$ as a polynomial identity over $\Z$, where $\HC_n$ is the directed Hamiltonian-cycle polynomial. The only scalar substitutions needed are $0,1,-1,-2$. The family and projection do not depend on the characteristic.
+\item Under the November 24 OpenAI lower bound \cite{oa-lb}, there is an absolute $c_1>0$ such that for every characteristic $p$ and every sufficiently large $n$ (threshold depending only on $p$), exact and ordinary border circuit size over every field of characteristic $p$ are at least
+\begin{equation}\label{eq:bound}
+ \exp\left(c_1\frac{(\log N)^2}{(\log\log N)^2}\right).
+\end{equation}
+Under the independently claimed Anthropic bound \cite{anth-lb} alone, exact and formal Laurent-series border size are at least $\exp(\Omega((\log N)^{4/3}))$.
+\item Under the sparse counting-SAT time bound \cite{anth-eth,oa-eth}, evaluation at arbitrary elements of any fixed finite commutative ring $R$ takes deterministic time $2^{O_R(N/\sqrt{\log N})}N^{O_R(1)}$. With the polynomial-space manuscript bound in \cite{oa-eth}, the same time bound is possible in polynomial space. For rational activities with signed numerators and positive denominators of at most $B$ bits each, the exact answer can be computed in time
+\begin{equation}\label{eq:weighttime}
+ (N(B+1))^{O(1)}2^{O\left(N(B+1)/\sqrt{\log(2+N(B+1))}\right)}
+\end{equation}
+and polynomial space under the same source assumption. In particular, $B=o(\sqrt{\log N})$ gives $2^{o(N)}$ time. These evaluation algorithms apply to all graphs of bounded maximum degree, not just the constructed family.
+\item Without these imported results, there is a deterministic relative approximation scheme running in fully polynomial time for rational activities $x_v\in[0,1]$. Moreover, for $0<\eta<1$ there is a uniformly constructible division-free rational-coefficient circuit of size $(N/\eta)^{O(1)}$ whose polynomial $P_{G_n,\eta}$ satisfies, simultaneously for all real $x\in[0,1]^N$,
+\[
+ |P_{G_n,\eta}(x)-Z_{G_n}(x)|\le \eta Z_{G_n}(x).
+\]
+The last assertion also holds for all subcubic graphs.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{What is new in the argument.} The substantive structural conclusion is the simultaneous restriction to connected, exactly cubic, bipartite, logarithmic-girth graphs with binary occupancy states, integer coefficients and a characteristic-independent projection. In particular the high-girth lower bound is not merely a transfer to arbitrary sparse directed Hamiltonian-cycle graphs or to a grid tensor model with growing local dimension. It is obtained by the explicit constructions below, not by treating a counting reduction as an algebraic reduction. A classical VNP-completeness result for $\HC$ is useful for an additional universality consequence, but is not needed for the lower bound itself.
+
+\paragraph{Status.} This is a derived theorem conditional on the correctness of the supplied recent source results, as stipulated in the request. No claim is made that a separate previously named open conjecture is solved, or that the transfer is unprecedented in all its ingredients. A focused literature search found related hardness of sparse counting and VNP-complete weighted constraint polynomials \cite{vadhan,briquel}, and classical correlation-decay approximation \cite{weitz}; it did not establish priority for the joint logarithmic-girth conclusion. The stronger quantitative OpenAI lower bound is stated in the manuscript, not in its current Lean scope. The weaker Anthropic border bound has a corresponding claimed Lean theorem. The new transfer is a mathematical proof, not a completed Lean formalization.
+
+\section{Exact imported hypotheses}\label{sec:inputs}
+\paragraph{Arithmetic lower bound (OpenAI).} For each field characteristic $p$ (including zero), there is a threshold $n_0(p)$ and there is an absolute $c>0$ such that for $n\ge n_0(p)$ the polynomial
+\[
+ \HC_n(X)=\sum_{\sigma\in S_n:\\ \sigma\text{ is an }n\text{-cycle}}\prod_{i=0}^{n-1}X_{i,\sigma(i)}
+\]
+requires at least $\exp(c(\log n)^2/(\log\log n)^2)$ arithmetic gates, even for degree-$n$ component border complexity. This is Theorem 1.1 of \cite{oa-lb}; the exact definition in its introduction is Zariski closure over the algebraic closure of the field of the degree-$n$ components of outputs of size-$s$ circuits. In particular it applies to ordinary border complexity. The formalization scope \cite{oa-scope} explicitly distinguishes the exact eventual superpolynomial Lean theorem from the stronger unformalized quantitative bound. We use the latter under the user's assumption.
+
+\paragraph{Independent fallback (Anthropic).} The declarations \texttt{MainTheorem} and \texttt{MainTheoremApprox} in the namespace \texttt{Statement} of \cite{anth-lb} give a lower bound $n^{c(\log_2n)^{1/3}}$ for exact and Laurent-series coefficientwise approximating circuits over every field, with an absolute positive constant and a characteristic-specific threshold. Its gate convention counts scalar and variable inputs. Replace each subtraction by addition and multiplication by $-1$, using at most two operation gates per original gate. A nontrivial circuit with $s$ binary operation gates uses at most $2s$ input gates after deleting unused inputs. Hence the gate conventions change the bound by at most a constant factor. For the fallback we use the exact formal Laurent-series approximation notion in that statement.
+
+\paragraph{Counting-SAT (Anthropic and OpenAI).} The main theorem in \cite{anth-eth} gives a single deterministic counting machine with time exponent bounded by an absolute constant times
+\[
+ \min\left\{\frac{k m}{\sqrt{\log m}},\frac{k^2 v\log\log v}{\sqrt{\log v}}\right\},
+\]
+for the specified canonical $k$-CNF on $v$ occurring variables with $m$ distinct clauses. In particular, $k=3$ gives $2^{O(m/\sqrt{\log m})}$ time. The OpenAI manuscript \cite{oa-eth} gives a corresponding sparse formula time bound $\operatorname{poly}(v+m)2^{O(v/\sqrt{\log v})}$ when $m=O(v)$ and polynomial space; its Lean scope note \cite{oa-eth-scope} records the slightly weaker uniform $\log\log v$-squared loss for the formalized polynomial-space version. We do not attribute the sharper polynomial-space bound to that Lean statement. The sparse formulas below have both $O(S)$ variables and clauses, with $S$ the stated size parameter. Remove repeated clauses and tautologies, renumber occurring variables, and multiply the answer by $2^f$ for $f$ free variables. The degenerate cases (empty clause, no clauses, one clause or fewer than four occurring variables) can be solved directly. Even if simplification leaves $m/v$ large, one can add fresh uniquely forced variables to ensure $m=O(v)$ with $v=O(S)$; distinct unit clauses force each added variable. This does not change the count. Thus the source statements apply to our encodings without extra sparsity assumptions.
+
+\paragraph{Third repository.} The AxiomMath release \cite{axiom-erh} gives zero-free half-planes for the indicated totally real and CM number-field $L$-functions, conditional on three literature theorems. It was inspected but is not logically used here: no number-theoretic hypothesis is needed for the graph and complexity claims. We deliberately avoid an artificial connection.
+
+\section{From a directed Hamiltonian cycle to a signed hard-core model}
+\subsection{A parsimonious bounded-width verifier}
+\begin{lemma}\label{lem:cnf}
+For every $n\ge2$ one can construct in polynomial time a 3-CNF $\Phi_n$ with $O(n^2\log(2n))$ variables and clauses. It has marked Boolean variables $e_{ij}$ for $0\le i,j<n$. Every satisfying assignment to the marked variables is a directed Hamiltonian cycle, and every such cycle extends to exactly one full satisfying assignment. Consequently
+\begin{equation}\label{eq:weightedcnf}
+ \sum_{a\models\Phi_n}\prod_{i,j:\ a(e_{ij})=1}X_{ij}=\HC_n(X).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Require exactly one outgoing and one incoming selected arc at each vertex. A row or column of $n$ bits can be checked with a linear-size circuit or CNF: use running prefix OR bits, with a false initial bit, require each new bit and previous prefix not both true, and require the final prefix true. The prefix bits are uniquely determined. The selected arcs now define a permutation $\sigma$.
+
+Let $k=\lceil\log_2 n\rceil$ and introduce a $k$-bit rank $r_i$ for each vertex. Require $0\le r_i<n$, $r_0=0$, and, for each pair $(i,j)$,
+\begin{equation}\label{eq:rank}
+ e_{ij}=1\quad\Longrightarrow\quad r_j=(r_i+1)\bmod n.
+\end{equation}
+For each vertex compute the $k$ bits of its modular successor once, using a ripple increment and a test for $r_i=n-1$ that replaces the result by zero. A comparison with the constant $n$ checks the rank range. Both are $O(k)$-gate operations. Impose \eqref{eq:rank} bitwise, using two clauses of width three per bit. Thus the total number of Boolean gates and constraints is $O(n^2 k)$. Convert each Boolean gate to clauses asserting its output equivalence to its inputs (not just implication). For example $z=a\land b$ is expressed by
+\[
+ (\neg z\lor a)\land(\neg z\lor b)\land(z\lor\neg a\lor\neg b).
+\]
+The OR and XOR gates have similarly constant-size encodings of width at most three. Given the marked bits and rank bits, all gate values are unique.
+
+On a cycle of length $\ell$ of the permutation, the rank increases by $\ell$ modulo $n$ upon return. Hence $n\mid\ell$. Because $1\le\ell\le n$, every cycle has length $n$, so there is just one. Conversely the unique $n$-cycle determines each rank by distance along the cycle from vertex zero, and the rank anchor removes the cyclic choice. All auxiliary bits are then fixed. Equation \eqref{eq:weightedcnf} follows, with no factorial or rotation factor.
+\end{proof}
+
+\subsection{A signed graph for a weighted satisfying-assignment sum}
+\begin{lemma}[Signed literal and clause gadgets]\label{lem:satgraph}
+Let $\Phi$ be any width-three CNF, with a subset of its variables marked by indeterminates $X_i$. There is a simple graph $D$ with $O(v+m)$ vertices and edges and a specialization of its vertex variables to $X_i$, $1$ and $-1$, such that
+\[
+ Z_D\big|_{\rm specialization}=\sum_{a\models\Phi}\prod_{i\ \mathrm{marked}:a_i=1} X_i.
+\]
+The identity holds in $\Z[X]$ and in every characteristic.
+\end{lemma}
+\begin{proof}
+For each Boolean variable $i$ introduce three vertices $T_i,F_i,A_i$ forming a triangle. Give $A_i$ activity $-1$, $F_i$ activity $1$, and $T_i$ activity $X_i$ if marked and $1$ otherwise. For every clause add a vertex $C$ of activity $-1$, adjacent exactly to the literal vertices that would satisfy that clause: $T_i$ for a positive occurrence and $F_i$ for a negated occurrence. Repeated occurrences need only one edge. There are no edges between distinct $A_i$ or clause vertices, or between an $A_i$ and a clause vertex.
+
+Fix the choice of all literal vertices. No pair $T_i,F_i$ can both be chosen. If neither is chosen, $A_i$ is free and summing its two choices gives $1+(-1)=0$. If exactly one is chosen, $A_i$ is forced absent and gives factor one. Thus after summing over all $A_i$ only complete truth assignments survive. Similarly, an unsatisfied clause leaves its clause vertex free with factor zero; a satisfied clause forces it absent with factor one. The surviving weight is exactly the product of the marked true variables. All identities are integral; in characteristic two the cancellation is $1+1=0$. This is a signed projection, not a bijection on unweighted independent sets.
+\end{proof}
+
+For connectivity and later scalar correction, add a new vertex $h$ of activity zero and a leaf $s$ of activity $y$, join $h$ to one representative of each connected component of $D$, and join $h$ to $s$. Call the resulting graph $D^+$. It is connected, has $O(v+m)$ vertices and edges, and
+\begin{equation}\label{eq:hub}
+ Z_{D^+}\big|=(1+y)\sum_{a\models\Phi}\prod_{i\ \mathrm{marked}:a_i=1}X_i.
+\end{equation}
+Indeed any independent set containing $h$ contributes zero. The leaf will correct the overall sign after two transformations. It also ensures a degree deficit for the final completion.
+
+\section{Two exact local hard-core signatures}\label{sec:signatures}
+For a path of $L$ edges with endpoints $u,v$, fix occupancy bits $a,b\in\{0,1\}$ at the endpoints. Sum the independent-set weights of internal vertices only; exclude the two endpoint activities from this sum. If each internal activity is $-1$, let $S_L(a,b)$ denote the resulting $2\times2$ matrix. Write
+\[
+ M=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad D_-=\diag(1,-1).
+\]
+Then $M$ is the hard-core compatibility matrix on one edge and by summing over successive internal bits,
+\begin{equation}\label{eq:path}
+ S_L=(MD_-)^{L-1}M,
+ \qquad MD_-=\begin{pmatrix}1&-1\\1&0\end{pmatrix}.
+\end{equation}
+Direct multiplication gives $(MD_-)^3=-I_2$. Two consequences will be used repeatedly:
+\begin{align}
+ S_3&=\begin{pmatrix}-1&0\\0&1\end{pmatrix},\label{eq:eqpath}\\
+ S_{6t+4}&=-M\qquad(t\ge0).\label{eq:edgepath}
+\end{align}
+These formulas are polynomial identities with integer entries; they do not require division or a characteristic restriction. Notice that the equality signature has a sign depending on the common bit. Forgetting this sign would invalidate the graph reduction.
+
+\subsection{Degree reduction with a compensated equality chain}
+\begin{lemma}[Subcubic simulation]\label{lem:split}
+For every simple weighted graph $D^+$, with weights treated as independent symbols or scalar specializations, there is a subcubic simple graph $J$ with $O(|V(D^+)|+|E(D^+)|)$ vertices and edges and a projection such that
+\[
+ Z_J\big|=(-1)^q Z_{D^+},\qquad q=\sum_{v:\deg(v)>3}(\deg(v)-1).
+\]
+The transformation preserves connectivity and every original vertex of degree at most three can be retained. The added activities belong to $\{-1,1\}$.
+\end{lemma}
+\begin{proof}
+Keep vertices of degree at most three. For a vertex $v$ of degree $d>3$, replace it by $d$ copies $v_1,\dots,v_d$, one port per old incident edge. Reattach those edges to their respective ports. Connect each consecutive pair $v_i,v_{i+1}$ by a three-edge path with two fresh internal vertices of activity $-1$. Give $v_1$ the old activity $x_v$ and all later copies activity $-1$.
+
+For fixed port occupancies, sum out the internal vertices of the paths. By \eqref{eq:eqpath}, unequal consecutive occupancies have weight zero. For a common bit $b$, the equality path contributes $-1$ if $b=0$ and $1$ if $b=1$. The extra copy $v_{i+1}$ has activity $-1$, so its occupancy contributes $(-1)^b$. Their product is $-1$ in either case. A whole chain gives $(-1)^{d-1}$ times $x_v^b$. All old edge restrictions now act exactly on the original occupancy bits. Summing them proves the formula.
+
+Each copy has one old edge and at most two path attachments; internal vertices have degree two. The replacement is connected, introduces no loops or parallel edges, and costs $O(d)$ vertices and edges at each replaced vertex. The claimed size follows from the degree sum formula.
+\end{proof}
+
+\subsection{Subdividing to achieve bipartiteness and girth}
+\begin{lemma}\label{lem:subdivision}
+Given a connected simple subcubic graph $J$ and an integer $g\ge3$, choose the smallest $L\ge4$ such that $L\equiv4\pmod6$ and $3L\ge g$. Replace each old edge by a path of length $L$ with new interior activities $-1$. The resulting graph $H$ is connected, bipartite, simple, and subcubic, has girth at least $g$, and satisfies
+\[
+ Z_H\big|=(-1)^{|E(J)|}Z_J.
+\]
+Its size is $O((|V(J)|+|E(J)|)g)$.
+\end{lemma}
+\begin{proof}
+All old vertices can receive the same bipartition color, because $L$ is even. Every simple cycle traverses entire replacement paths: each interior vertex has degree two. Contracting the paths therefore gives a simple cycle in $J$ with at least three edges. Thus every cycle has length at least $3L\ge g$. If $J$ is a tree, the girth is infinite. For the polynomial identity, sum the new interiors conditional on all old occupancies; \eqref{eq:edgepath} gives $-M$ per edge. Connectivity, size and degree assertions are immediate from the path replacement. No cancellations are needed in the underlying graph structure.
+\end{proof}
+
+After applying Lemmas \ref{lem:split} and \ref{lem:subdivision} to $D^+$, put $\delta=(-1)^{q+|E(J)|}\in\{1,-1\}$. We have $Z_H|=\delta(1+y)\HC_n$ for the formula of Lemma \ref{lem:cnf}. Set $y=0$ if $\delta=1$ and $y=-2$ if $\delta=-1$. In either case $\delta(1+y)=1$ over $\Z$. The sign leaf retains degree one, so $H$ is not yet cubic. Its variable survives on that original vertex, no sign needs to be attached to a marked variable, and the substitution set remains $\{0,1,-1,-2\}$.
+
+\section{Explicit logarithmic-girth cubic completion}\label{sec:completion}
+The preceding graph has degree at most three, but not exactly three. Completing it by arbitrary local gadgets could create short cycles, defeating the intended structural restriction. We use a finite high-girth cubic bipartite graph as a degree-completion component, and prove its existence constructively.
+
+\begin{lemma}[A small explicit cubic bipartite graph of large girth]\label{lem:Q}
+For every integer $g\ge3$ one can construct a connected simple cubic bipartite graph $Q_g$ of girth at least $g$, with at most $2(3^g+2)^4$ vertices. Its construction time is $\exp(O(g))$.
+\end{lemma}
+\begin{proof}
+Set
+\[
+ A=\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad
+ B=\begin{pmatrix}1&0\\2&1\end{pmatrix}\in\mathrm{SL}_2(\Z).
+\]
+First these two matrices freely generate a free subgroup. Here is the elementary ping-pong verification. Their fractional linear actions on $\R\cup\{\infty\}$ satisfy, for every nonzero integer $j$,
+\[
+ A^j z=z+2j,\qquad B^j z=\frac{z}{2jz+1}.
+\]
+With $U=\{|z|>1\}$ (including infinity) and $W=\{|z|<1\}$, we have $A^j(W)\subset U$ and $B^j(U)\subset W$. For finite $z$ in $U$ the second inclusion follows from $|2jz+1|\ge2|z|-1>|z|$; at infinity the value is $1/(2j)$. In a reduced word written as alternating nonzero powers, if the first and last powers use the same generator, the word maps the other generator's region into its own region and is not the identity. If the first and last generators differ, conjugate by a nonzero power of the first generator chosen not to cancel the first power. The resulting alternating word begins and ends with that first generator and is not the identity. Thus every nonempty reduced word acts nontrivially. This also excludes a reduced word equal to $-I$.
+
+Let $m=3^g+2$, and let $K$ be the subgroup generated by the reductions $\bar A,\bar B$ in $\mathrm{SL}_2(\Z/m\Z)$. The modulus need not be prime: determinant one implies invertibility over the residue ring. Enumerate $K$ by breadth-first search under right multiplication by the two generators. Since $K$ is finite, this reaches the inverses as powers, and enumerates the whole subgroup. Its size is at most $m^4$.
+
+Use two copies $K_L,K_R$ and join $x_L$ to $(xs)_R$ for $s\in\{1,\bar A,\bar B\}$. The three labels are distinct. Each left and right vertex has degree three, and the graph is simple. It is connected because the two-edge moves using the identity label and a generator implement right multiplication by generators or inverses.
+
+Suppose a simple cycle of length $\ell<g$ exists. It has even length; read its consecutive labels $s_1,\dots,s_\ell$ from $\{1,A,B\}$, starting on the left. The corresponding product
+\[
+ w=s_1s_2^{-1}s_3s_4^{-1}\cdots s_{\ell-1}s_\ell^{-1}
+\]
+is the identity modulo $m$. Adjacent labels are distinct (otherwise the walk immediately reverses the same edge). After deleting identity labels, the word in $A^{\pm1},B^{\pm1}$ is nonempty and freely reduced: adjacent retained letters were either adjacent distinct labels (with opposite signs), or separated by a single identity label (with equal signs). No adjacent retained pair cancels. By freeness $w\ne I$ over $\Z$. Each of $A^{\pm1},B^{\pm1}$ has maximum absolute row sum at most $3$, so every entry of $w-I$ has absolute value at most $3^\ell+1<m$. At least one such entry is nonzero and cannot vanish modulo $m$, a contradiction. The graph has the claimed girth. Enumeration, edge generation and modular arithmetic use time polynomial in $m$ and hence $\exp(O(g))$.
+\end{proof}
+
+\begin{remark}
+For small $g\le6$, the incidence graph of the Fano plane is a much more economical choice of $Q_g$. Use left and right vertices indexed by $\Z/7\Z$, and join line $j$ to the points $j,j+1,j+3$. The six ordered nonzero differences of $\{0,1,3\}$ are distinct modulo seven, so two lines cannot share two points; no 4-cycle exists. The graph is cubic, simple, bipartite and connected. The code uses this small branch.
+\end{remark}
+
+\begin{lemma}[Cubic completion without short cycles]\label{lem:complete}
+Let $H$ be a connected simple bipartite subcubic graph of girth at least $g$, with at least one vertex of degree less than three. Then one can construct a connected simple cubic bipartite graph $G$ of girth at least $g$ with $H$ as an induced subgraph and
+\[
+ |V(G)|=2|V(H)|+|V(Q_g)|\sum_{v\in H}(3-\deg_H(v)).
+\]
+The construction is deterministic given $H,Q_g$. Setting all variables outside the first copy of $H$ to zero projects $Z_G$ to $Z_H$ exactly.
+\end{lemma}
+\begin{proof}
+Make a disjoint mirrored copy $H'$ with its bipartition reversed. Choose any edge $ab$ of $Q_g$. It is not a bridge: if a bridge split a connected cubic bipartite graph, a component of its deletion would have degree-sum difference $3(|L|-|R|)=\pm1$, impossible. Thus $Q_g-ab$ is connected, with just $a,b$ of degree two, in opposite bipartition classes.
+
+For each $v\in H$ with deficit $d_v=3-\deg_H(v)$, take $d_v$ fresh disjoint copies of $Q_g-ab$. In each copy connect $v$ to the endpoint of color opposite to $v$ and its mirror $v'$ to the other endpoint. All vertices now have degree three. The graph is bipartite, simple, and connected (there is at least one completion component and both $H,H'$ are connected). There are no new edges with both endpoints in the first $H$, so it is induced.
+
+A cycle entirely inside $H$, $H'$ or a completion component has length at least $g$. A cycle meeting a completion component and also leaving it must use both of its two attachment edges, since a simple cycle cannot traverse one edge twice. Its internal segment is a path from $a$ to $b$ in $Q_g-ab$ and has length at least $g-1$ (otherwise adjoining $ab$ would give a shorter cycle in $Q_g$). Including the two attachments gives at least $g+1$ edges. Every other cycle is internal to $H$ or $H'$. Hence the girth claim holds. The size is the displayed formula. Finally, setting every activity outside the induced $H$ to zero kills every monomial selecting any of those vertices, leaving exactly $Z_H$.
+\end{proof}
+
+\section{Proof of the lower bound and universality}
+Take $g=g(n)=\max(6,\lceil\log_3 n\rceil)$. Apply Lemmas \ref{lem:cnf}, \ref{lem:satgraph}, \ref{lem:split}, \ref{lem:subdivision}, and \ref{lem:complete} in that order, with the zero hub, correction leaf, and sign correction described above. Compose all projections. They substitute only variables and constants, so the result is the promised single projection
+\begin{equation}\label{eq:projection}
+ \boxed{\pi_n(Z_{G_n})=\HC_n\ \text{in}\ \Z[X_{ij}:0\le i,j<n].}
+\end{equation}
+This proves (ii) of Theorem \ref{thm:main} and also proves characteristic independence. Each $X_{ij}$ has its own retained marked vertex, so $N\ge n^2$. Every step before subdivision uses $O(n^2\log n)$ vertices and edges. Subdivision costs a factor $O(g)$, and $|V(Q_g)|\le2(3^g+2)^4=O(n^4)$ for large $n$. Thus $N=O(n^6(\log n)^2)$. All enumeration and copying is polynomial in $n$, despite large constants. For some fixed $K$ (for example $K=8$ eventually) we have $N\le n^K$ and
+\[
+ \girth(G_n)\ge g\ge\frac{\log n}{\log3}\ge\frac{\log N}{K\log3}.
+\]
+This proves (i).
+
+For exact arithmetic circuits, substituting constants or renaming variables at the inputs increases neither the number nor arity of operation gates. If a circuit of size $s$ computes $Z_{G_n}$, its specialization computes $\HC_n$ at size at most $s$ over the same field. For Laurent-series border circuits the same argument applies to $Z_{G_n}+\epsilon R$ with coefficients of $R$ in $F[[\epsilon]]$: specialization is a ring homomorphism, and $\pi_n(R)$ still has no negative powers of $\epsilon$. No evaluation at a numerical value of the formal parameter is involved.
+
+For the stronger OpenAI degree-component border notion, consider ordinary border circuits of size $s$. Their outputs lie in the finite-dimensional polynomial space of degree at most $2^s$ (and include $Z_{G_n}$ in the closure if $s$ is a border upper bound). Taking the projection $\pi_n$ followed by the degree-$n$ component is a linear map of coefficient spaces over the algebraic closure. It is Zariski continuous. The image of the closure is contained in the closure of the image, so $\HC_n$ belongs to the closure of degree-$n$ components of circuits of size at most $s$. This is exactly the lower-bound setting of \cite{oa-lb}. The same conclusion follows for formal Laurent-series approximations by the preceding substitution argument. We do \emph{not} claim a degree-component-only lower bound for $Z_{G_n}$ itself: setting variables to constants can mix degrees.
+
+Finally, for large $n$, using $n\le N\le n^K$ yields
+\[
+ \frac{(\log n)^2}{(\log\log n)^2}\ge
+ \frac{1}{K^2}\frac{(\log N)^2}{(\log\log N)^2}.
+\]
+This proves \eqref{eq:bound}. The Anthropic fallback follows similarly from $(\log n)^{4/3}\ge K^{-4/3}(\log N)^{4/3}$, absorbing the constant factor for the gate convention. The thresholds are uniform in fields of a fixed characteristic, as in the imported theorems.
+
+\begin{corollary}[Universal graph family]\label{cor:vnp}
+Over every field, the family $(Z_{G_n})$ is VNP-complete under polynomial projections, using the classical VNP-completeness of directed Hamiltonian cycle. This conclusion does not require either recent lower-bound theorem. Consequently the recent lower bounds give explicit VNP witnesses of the form of a multiaffine hard-core polynomial on connected cubic bipartite logarithmic-girth graphs.
+\end{corollary}
+\begin{proof}
+For a Boolean occupancy vector $b$, the verifier polynomial
+\[
+ \prod_{uv\in E(G_n)}(1-b_ub_v)\ \prod_{v\in V(G_n)}(1-b_v+b_vx_v)
+\]
+has polynomial degree and circuit size in $n$. Summing over all $b\in\{0,1\}^{V(G_n)}$ gives $Z_{G_n}$ over every field, proving VNP membership. Hardness follows by composing the standard polynomial projection to $\HC_n$ (Valiant \cite{valiant}; also recalled in \cite{oa-lb}) with \eqref{eq:projection}. The graph index is polynomial in the index of any family in VNP.
+\end{proof}
+
+\begin{corollary}[Determinants and algebraic branching programs]
+For these $Z_{G_n}$, under the same OpenAI source assumption, ordinary border determinantal complexity and ordinary border affine-linear algebraic branching-program size are each at least $\exp(\Omega((\log N)^2/(\log\log N)^2))$ in every characteristic.
+\end{corollary}
+\begin{proof}
+A determinant of order $r$ of affine-linear forms in $N$ variables has a division-free circuit of size polynomial in $r$ and $N$ over every field (for example Berkowitz's algorithm \cite{berkowitz}); evaluating its entries costs $O(r^2N)$ gates. A finite acyclic branching program with $r$ vertices and edges and affine-linear labels can likewise be evaluated by dynamic programming with $\operatorname{poly}(r,N)$ operations. Both simulations preserve coefficients under formal approximation, and the Zariski-closure formulation follows because each exact representation of budget $r$ yields a circuit with the fixed polynomial budget. Thus $\operatorname{poly}(r,N)$ must exceed \eqref{eq:bound}. Since $\log N=o((\log N)^2/(\log\log N)^2)$, absorbing the polynomial exponent and the $N$ factor gives the claimed bound for $r$. For branching programs we count vertices plus edges, allowing arbitrary acyclic depth and affine-linear labels.
+\end{proof}
+
+\section{Fast exact numerical evaluation}\label{sec:evaluation}
+The evaluation algorithms in this section are for numerical inputs; they do not compute the polynomial coefficients. They work for arbitrary bounded-degree graphs and hence also for the graph family above.
+
+\subsection{Signed rational activities}
+Suppose $x_v=a_v/b_v$ with $a_v\in\Z$, $b_v\in\Z_{>0}$, and $|a_v|,b_v<2^B$. The common denominator $D=\prod_v b_v$ has at most $NB+1$ bits, and
+\begin{equation}\label{eq:numerator}
+ D Z_G(x)=\sum_{I\,\mathrm{independent}}\prod_{v\in I}a_v\prod_{v\notin I}b_v.
+\end{equation}
+Introduce a selection bit $t_v$ for each vertex and clauses $\neg t_u\lor\neg t_v$ on each edge. Give each vertex $B$ further free bits encoding a number $j_v\in[0,2^B-1]$. Require $j_v<|a_v|$ when $t_v=1$ and $j_v<b_v$ otherwise. Each comparison with a constant has an $O(B)$ Boolean circuit, with all gates encoded by equivalences as in Lemma \ref{lem:cnf}. The conditions are enforced by two implications per vertex. In particular, a zero numerator permits no witness if the corresponding vertex is selected.
+
+For each fixed selection $I$ there are exactly $\prod_{v\in I}|a_v|\prod_{v\notin I}b_v$ witnesses, including the uniquely determined auxiliary gates. Compute the parity of the selected vertices whose numerator is negative by a chain of XOR gates. Make two formulas by requiring this parity respectively zero and one. If their model counts are $C_+$ and $C_-$, then
+\[
+ Z_G(x)=\frac{C_+-C_-}{D}.
+\]
+There are $O(N(B+1)+|E|)$ variables and clauses in each 3-CNF; both counts have $O(N(B+1))$ bits. With the preprocessing in Section \ref{sec:inputs}, the imported counting bound gives \eqref{eq:weighttime}; constructing the input, computing $D$, subtracting and reducing a rational by a gcd are polynomial in the same size. The manuscript polynomial-space bound implies polynomial space for the whole computation; the formalized polynomial-space alternative has the stated logarithmic loss and still gives $2^{o(N)}$ for fixed $B$. If $B=o(\sqrt{\log N})$, the time exponent in \eqref{eq:weighttime} is $o(N)$ and the polynomial factor is also $2^{o(N)}$. This includes all fixed finite alphabets of rational activities, including negative activities and zero.
+
+\subsection{Evaluation over a fixed finite ring}
+Let $R$ be a fixed finite commutative ring with identity, including any fixed finite field. Encode its elements by a fixed number of bits. Given input weights $w_1,\ldots,w_N$, for each selection bit $t_i$ compute the product state recursively:
+\[
+ s_0=1_R,\qquad s_i=\begin{cases}s_{i-1}w_i,&t_i=1,\\s_{i-1},&t_i=0.\end{cases}
+\]
+Because $R$ is fixed, multiplication and conditional selection are constant-size Boolean lookup circuits; the initial state is fixed and all subsequent states are uniquely determined by the occupancy bits. Again enforce independence with one clause per edge. For each $r\in R$, fix the final state to $r$ and count satisfying assignments of the resulting 3-CNF. The count $C_r$ is the number of independent sets of weight product $r$. Consequently $Z_G(w)=\sum_{r\in R} C_r r$ in $R$ (integer multiplication means repeated addition, computed by binary doubling). Each of the constantly many formulas uses $O_R(N+|E|)=O_R(N)$ variables and clauses. The preceding counting bound proves $2^{O_R(N/\sqrt{\log N})}N^{O_R(1)}$ time and, with the manuscript bound, polynomial space. This is not an algorithm of the same cost uniformly over growing ring sizes. It is exact in all fixed characteristics, including characteristic two, without a sign or division restriction.
+
+\section{Positive-box approximation, even by small circuits}\label{sec:fptas}
+This section is independent of the recent research assumptions. The approximation scheme is related to Weitz's general correlation-decay method \cite{weitz}; we include an elementary proof on the smaller activity box needed here, and then obtain uniform division-free approximating circuits. It is important not to conflate such circuits with algebraic border approximations.
+
+For an induced subgraph $H$ and a vertex $v\in H$, set
+\[
+ R(H,v)=x_v\frac{Z_{H-N_H[v]}(x)}{Z_{H-v}(x)}.
+\]
+At real activities in $[0,1]$ the denominator is at least one, and $0\le R(H,v)\le1$ by nonnegativity. The deletion recurrence gives $Z_H=Z_{H-v}(1+R(H,v))$. Order the neighbors of $v$ in $H$ as $u_1,\dots,u_d$ and put $H_i=H-v-u_1-\cdots-u_{i-1}$. Telescoping gives
+\begin{equation}\label{eq:ratio}
+ R(H,v)=x_v\prod_{i=1}^d\frac{1}{1+R(H_i,u_i)}.
+\end{equation}
+In a subcubic graph the root of this recursion has at most three children; every other node has at most two, because its parent vertex has been deleted. Thus a truncation at depth $L$ has at most $1+3(2^L-1)$ nodes. At the truncation boundary put $R=0$.
+
+\begin{lemma}[Two-level contraction]\label{lem:contract}
+For a root of degree at most three the error in $\log(1+R)$ caused by this depth-$L$ truncation is at most
+\begin{equation}\label{eq:contract}
+ \frac32\log 2\left(\frac45\right)^{\lfloor(L-1)/2\rfloor},\qquad L\ge1.
+\end{equation}
+The bound is uniform in the graph, neighbor order, and the activity vector in $[0,1]^N$.
+\end{lemma}
+\begin{proof}
+Use the coordinates $s=\log(1+R)\in[0,\log2]$. At a node with activity $\lambda\in[0,1]$ the update is
+\[
+ s=\log\left(1+\lambda\exp(-\textstyle\sum_i s_i)\right).
+\]
+The absolute derivative with respect to each child coordinate is $\alpha=R/(1+R)\le1/2$. Thus the one-step Lipschitz bound in the sup norm is $3/2$ at a root, and at most one elsewhere. For a non-root node consider its update across two levels, with child ratios $R_i$ and child derivative factors $\alpha_i=R_i/(1+R_i)$. If child $i$ has $d_i\le2$ children, the sum of absolute partial derivatives in the grandchild coordinates is
+\[
+ \alpha\sum_i d_i\alpha_i.
+\]
+If some $R_i\ge1/2$, then $R\le1/(1+R_i)\le2/3$, so $\alpha\le2/5$ and $\sum_i d_i\alpha_i\le2$. The product is at most $4/5$. Otherwise each $\alpha_i\le1/3$, so $\alpha\sum_i d_i\alpha_i\le(1/2)(4/3)=2/3$. Nodes with no children are constant and contribute zero derivatives. These estimates hold throughout the coordinate cube; the mean-value inequality gives a two-level contraction of at most $4/5$ in the sup norm. At the depth-$L$ boundary the difference between true and zero messages is at most $\log2$. Apply the root one-step bound and successive two-level bounds below it (and a one-step bound of one if necessary). This yields \eqref{eq:contract}.
+\end{proof}
+
+\subsection{A deterministic bit-model FPTAS}
+Order the graph vertices $v_1,\ldots,v_N$, put $G_j=G-\{v_1,\ldots,v_{j-1}\}$, and telescope the deletion identity:
+\begin{equation}\label{eq:telescoping}
+ Z_G=\prod_{j=1}^N(1+R(G_j,v_j)).
+\end{equation}
+Take $L=O(\log(N/\eta))$ large enough that the bound in \eqref{eq:contract} is at most $\eta/(2N)$. Compute the truncated ratios by rational arithmetic and substitute them into \eqref{eq:telescoping}, obtaining $\widehat Z$. The sum of the $N$ log errors is at most $\eta/2$, so
+\[
+ e^{-\eta/2}\le\widehat Z/Z_G\le e^{\eta/2},\qquad
+ |\widehat Z-Z_G|\le\eta Z_G\quad(0<\eta<1).
+\]
+For example $e^{-\eta/2}\ge1-\eta/2$, and $e^{\eta/2}\le1+\eta$ follows from $\log(1+\eta)\ge\eta/2$ on this interval. Each recursion tree has $T=O(2^L)=(N/\eta)^{O(1)}$ nodes. It can be generated by maintaining induced vertex sets in polynomial work per node. For rational inputs of bit length at most $B$, the numerator and denominator at any node can be bounded in bit length by $O((B+1)$ times the size of its subtree$)$, since the formula multiplies a local activity by child denominators divided by sums of child numerators and denominators. This is an additive bound across disjoint child subtrees. The final product has at most $O(NT(B+1))$ bits. Thus the full scheme uses polynomial bit time in $N,B,1/\eta$; no logarithms or real exponentials have to be evaluated by the algorithm.
+
+\subsection{Uniform division-free circuits on the same box}
+The preceding rational recursion has divisions. To obtain polynomial circuits rather than rational functions, fix a positive integer $K_0$ and approximate each reciprocal by the polynomial
+\begin{equation}\label{eq:reciprocal}
+ p_{K_0}(r)=\frac12\sum_{j=0}^{K_0-1}\left(\frac{1-r}{2}\right)^j.
+\end{equation}
+On $0\le r\le1$ we have $0<p_{K_0}(r)\le 1/(1+r)\le1$, and the error is at most $2^{-K_0}$ by the geometric series. Replace each inverse in the depth-$L$ tree by \eqref{eq:reciprocal} and keep the same zero boundary. The resulting message is a polynomial in the activities, is in $[0,1]$ pointwise, and is computed by a circuit with $O(K_0)$ operations per tree node (or fewer using a geometric-sum circuit).
+
+Compare a polynomial message to its exactly evaluated truncated counterpart. At each node the difference is at most the sum of child errors plus $d\,2^{-K_0}$: products of factors in $[0,1]$ satisfy the telescoping product inequality, and $r\mapsto1/(1+r)$ is 1-Lipschitz on $[0,1]$. Induction over the tree bounds the root error by the number of tree edges times $2^{-K_0}\le T2^{-K_0}$. Since $\log(1+r)$ is 1-Lipschitz, the same bounds hold for log messages.
+
+Choose $L$ for truncation error $\eta/(4N)$, and choose $K_0$ so that $T2^{-K_0}\le\eta/(4N)$. Both are $O(\log(N/\eta))$. Multiply the $N$ resulting factors in \eqref{eq:telescoping}, obtaining the polynomial $P_{G,\eta}$. Its total log error is at most $\eta/2$ on the whole box, proving the promised relative approximation. The circuit size is $O(NTK_0)=(N/\eta)^{O(1)}$, with rational constants (only small fixed constants are needed) and no division. The construction is independent of the activity input; the neighbor orders and truncated trees can be generated from the graph alone. This proves (v) of Theorem \ref{thm:main}.
+
+\paragraph{No contradiction.} The coefficients of $P_{G,\eta}$ need not be close to those of $Z_G$ at useful precision. In particular the degree of the constructed approximants need not stay fixed, and the circuit budget is allowed to increase as $\eta\to0$. Border complexity requires arbitrarily accurate formal coefficient approximation with a fixed budget for each graph. The exact and border lower bounds are therefore compatible with polynomial-size circuits giving even inverse-polynomial relative error on a continuum of real points. The negative constants in the hardness projection are also outside the positive box.
+
+\section{Validation and limitations}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Constructed example & $n=2$ & $n=3$\\
+\midrule
+Verifier Boolean variables & 23 & 76\\
+Verifier clauses & 74 & 252\\
+Connected signed base vertices & 145 & 482\\
+After degree reduction & 760 & 2,669\\
+After even subdivision & 3,328 & 11,738\\
+Final cubic graph vertices & 50,560 & 177,896\\
+Final cubic graph edges & 75,840 & 266,844\\
+Verified girth lower bound & 6 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The companion Python program \texttt{construction.py} builds the Boolean verifier, literal and clause graph, equality chains, subdivisions and cubic completion, and exports the graph and full projection as JSON. It also implements the signed rational counting-CNF reduction and a rational approximation scheme. The archived \texttt{verification.txt} records successful finite tests:
+\begin{itemize}
+\item Exhaustive two-terminal signatures at path lengths 3, 4, 10 and 16 (integer identities).
+\item 7,056 input cases for the cycle verifier (including all permutations and all candidate ranks at $n=2,3,4$ and nonpermutation checks at $n=2,3$).
+\item Direct signed independent-set sums on small satisfiable and unsatisfiable formulas, and small graph-level tests of the degree and subdivision gadgets.
+\item Direct comparison of a rational signed counting-CNF example with its true independent-set sum; three small cubic-graph relative approximation tests.
+\item Full structural checks of the two displayed graphs (regularity, simplicity by graph representation, bipartiteness, connectivity, absence of cycles below six, and valid marked projection variables).
+\end{itemize}
+These are checks of finite identities and construction behavior, not a substitute for the proofs. A first less economical implementation timed out during larger full-graph tests; it was replaced by the component hub, splitting only high-degree vertices, and shorter subdivisions. We did not enumerate all independent sets on the final examples, run the large modular Cayley branch, run the imported counting-SAT algorithm, or independently rebuild the imported Lean projects. The final artifact's exact numerical routines are small-instance tests and reductions, not an implementation of the recent subexponential SAT machine. The large-girth branch is asymptotically polynomial in $n$ but has enormous constants. The graph construction is explicit rather than practical.
+
+\section{Further research questions}
+\begin{enumerate}
+\item \textbf{Size efficiency.} Obtain a nearly linear blow-up from the sparse Hamiltonian-cycle lower bound in \cite{oa-lb} while preserving a graph family independent of the field characteristic. Optimize the completion, not just the Boolean verifier. A stronger quantitative constant in \eqref{eq:bound} would follow.
+\item \textbf{Expansion.} Can one demand expansion in addition to cubic bipartiteness and logarithmic girth? Our completion inserts many two-attachment gadgets and does not establish any expansion guarantee. A replacement respecting expansion would yield a stronger structural transfer.
+\item \textbf{Numerical algorithms.} Can weighted exact evaluation with arbitrary polynomial-bit rational weights be made subexponential in the number of vertices, with only polynomial dependence on the bit length? The present counting reduction pays a factor proportional to the weight bit length in the exponent. A weighted tensor-contraction generalization of the ETH algorithm might remove it, but it is not assumed here.
+\item \textbf{Approximation complexity.} Determine how the smallest division-free circuit approximating $Z_G$ uniformly on $[0,1]^N$ depends on the error. In particular, polynomial dependence on $\log(1/\eta)$ rather than $1/\eta$ would be interesting. It does not automatically imply a border upper bound.
+\item \textbf{Formalization.} Formalize the integral graph signatures, the degree-splitting projection, the free-group girth proof, and the completion in Lean; then import the exact declared Anthropic lower bound and prove the weaker quantitative result inside a single project. The sharper OpenAI manuscript bound would need its own formal counterpart first. The local signed identities avoid all field-characteristic case splits.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{oa-lb} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, 24 Nov. 2026, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Repository and manuscript}. The source introduction gives the precise degree-component border definition.
+\bibitem{oa-scope} OpenAI, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, \href{https://github.com/openai/math/blob/main/lean/docs/379.md}{Lean formalization scope (family 379)}.
+\bibitem{anth-lb} Anthropic, \emph{VP $\ne$ VNP over every field}, Nov. 2026. \href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}{Exact and approximate formal statements}; \href{https://github.com/anthropics/formal-math/tree/main/vp-vnp}{project}.
+\bibitem{anth-eth} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, Nov. 2026, \href{https://github.com/anthropics/formal-math/blob/main/eth/Challenge.lean}{Main theorem and ETH statement}; \href{https://github.com/anthropics/formal-math/tree/main/eth}{project}.
+\bibitem{oa-eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, 25 Oct. 2026. \href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Manuscript and artifacts}.
+\bibitem{oa-eth-scope} OpenAI, \href{https://github.com/openai/math/blob/main/lean/docs/378.md}{Lean scope for counting-SAT (family 378)}. Records the sparse manuscript bound and the formalized polynomial-space bound.
+\bibitem{axiom-erh} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, 29 Nov. 2026, \href{https://github.com/AxiomMath/erh-totally-real}{repository}. Inspected but not used in this proof.
+\bibitem{valiant} L. G. Valiant, Completeness classes in algebra, \emph{Proc. 11th ACM STOC}, 1979, 249--261. The directed Hamiltonian-cycle family is VNP-complete over every field.
+\bibitem{berkowitz} S. J. Berkowitz, On computing the determinant in small parallel time using a small number of processors, \emph{Information Processing Letters} 18 (1984), 147--150.
+\bibitem{briquel} I. Briquel and P. Koiran, A dichotomy theorem for polynomial evaluation, \emph{MFCS 2009}, \href{https://perso.ens-lyon.fr/pascal.koiran/Publis/mfcs09.dichotomy_theorem.pdf}{author copy}. Related signed weighted graph and constraint-counting reductions.
+\bibitem{vadhan} S. P. Vadhan, The complexity of counting in sparse, regular, and planar graphs, \emph{SIAM J. Comput.} 31 (2001), 398--427. \href{https://doi.org/10.1137/S0097539797321602}{DOI}.
+\bibitem{weitz} D. Weitz, Counting independent sets up to the tree threshold, \emph{Proc. 38th ACM STOC}, 2006, 140--149. \href{https://doi.org/10.1145/1132516.1132538}{DOI}.
+\end{thebibliography}
+\end{document}

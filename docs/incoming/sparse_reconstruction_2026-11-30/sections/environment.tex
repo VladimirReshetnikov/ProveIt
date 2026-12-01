@@ -1,0 +1,277 @@
+\section{A sharp iterated-logarithm boundary in a common random environment}
+\label{sec:environment}
+
+Here the tree is the complete $d$-ary tree, with $d\ge2$ fixed.  The
+environment changes from generation to generation and is shared by every
+edge in the same generation.  Conditional on the environment, the edge
+transmissions are independent.  The environment is known to the observer
+and independent of the uniformly distributed root colour.  These are
+quenched reconstruction statements: the reconstruction question is asked
+after fixing the entire environment.
+
+For sufficiently large real $t$, write
+\[
+ L_1(t)=\log t,\qquad L_{j+1}(t)=\log L_j(t).
+\]
+All logarithms in this section are natural.  For fixed $c,b\in\mathbb R$,
+define
+\begin{equation}
+ H_{c,b}(t)=
+ \sqrt{2t\bigl(L_2(t)+cL_3(t)+bL_4(t)\bigr)}.
+ \label{eq:environment-H}
+\end{equation}
+The expression is positive and increasing for all sufficiently large
+$t$.  Fix $0<\sigma<\log d$.  Choose an integer $n_0$ large enough that
+$H_{c,b}$ is defined on $[n_0,\infty)$ and
+\[
+ 0\le \sigma H_{c,b}'(t)
+ \le \eta:=\frac{\log d-\sigma}{2}
+ \qquad(t\ge n_0).
+\]
+Such a choice exists since $H_{c,b}'(t)\to0$.  Put
+\begin{equation}
+ h(n)=\sigma\bigl(H_{c,b}(n+n_0)-H_{c,b}(n_0)\bigr),
+ \qquad n\ge0.
+ \label{eq:environment-h}
+\end{equation}
+Let $(\xi_j)_{j\ge1}$ be independent random variables with
+$\Pr(\xi_j=1)=\Pr(\xi_j=-1)=1/2$, and set
+\begin{equation}
+ S_n=\sum_{j=1}^n\xi_j,
+ \qquad
+ \lambda_j=d^{-1/2}
+ \exp\!\left(\frac{h(j)-h(j-1)+\sigma\xi_j}{2}\right).
+ \label{eq:environment-channel}
+\end{equation}
+Every edge from level $j-1$ to level $j$ uses the four-state symmetric
+channel $P_j(a,b)=\lambda_j\mathbf1_{a=b}+(1-\lambda_j)/4$.
+The construction has the deterministic bounds
+\begin{equation}
+ 0<d^{-1/2}e^{-\sigma/2}
+ \le\lambda_j
+ \le\exp\!\left(-\frac{\log d-\sigma}{4}\right)<1.
+ \label{eq:environment-uniform-bounds}
+\end{equation}
+Thus this example needs neither unbounded degrees nor channels approaching
+zero or one.
+
+\begin{theorem}[Sharp environmental phase boundary]
+\label{thm:environment-phase}
+Under Assumption~\ref{ass:repository}, fix any $c,b\in\mathbb R$.
+For the model \eqref{eq:environment-channel}, reconstruction holds for
+almost every environment if and only if
+\begin{equation}
+ c>\frac32
+ \quad\hbox{or}\quad
+ \left(c=\frac32\ \hbox{and}\ b>1\right).
+ \label{eq:environment-phase}
+\end{equation}
+For every other pair $(c,b)$ it fails for almost every environment.
+In particular, both equality cases are resolved: $c=3/2,b=1$ belongs to
+the nonreconstruction phase.
+\end{theorem}
+
+The capacity criterion is an imported input, and the probability theorem
+below is classical.  The contribution of this section is their explicit
+combination into the phase boundary \eqref{eq:environment-phase}, with
+the channel model, equality cases and observation-cost consequences
+specified.
+
+\subsection{Reduction to an exponential random-walk series}
+
+For a fixed environment let
+\[
+ A_n=\prod_{j=1}^n\lambda_j^2,
+ \qquad B_n=d^n A_n.
+\]
+Telescoping \eqref{eq:environment-channel} gives the exact identity
+\begin{equation}
+ B_n=\exp\bigl(h(n)+\sigma S_n\bigr).
+ \label{eq:environment-B}
+\end{equation}
+The weighted cost of a depth-$j$ edge is
+\[
+ a_j=A_j^{-2}-A_{j-1}^{-2}
+     =(1-\lambda_j^4)A_j^{-2}.
+\]
+On the tree through level $n$, the uniform unit flow assigns mass
+$d^{-j}$ to every depth-$j$ edge. Its maximum path energy is
+\begin{equation}
+ E_n=\sum_{j=1}^n (1-\lambda_j^4)B_j^{-2}.
+ \label{eq:environment-E}
+\end{equation}
+This unit flow is optimal. Indeed, average the energy of any other unit
+flow over all $d^n$ root-to-level-$n$ paths. The mean flow at level $j$
+is $d^{-j}$, so
+\[
+ \frac1{d^j}\sum_{|v|=j}\theta(v)^2\ge d^{-2j},
+ \qquad
+ \max_\gamma\sum_{e\in\gamma}a_{|e|}\theta(e)^2
+ \ge\sum_{j=1}^n a_jd^{-2j}=E_n.
+\]
+Consequently the finite capacity is exactly $E_n^{-1/2}$.
+By \eqref{eq:environment-uniform-bounds}, the factors
+$1-\lambda_j^4$ are bounded below by a deterministic positive constant
+and above by one. The finite comparison
+\eqref{eq:finite-comparison}, followed by $n\to\infty$, therefore gives
+\begin{equation}
+ \text{reconstruction}
+ \quad\Longleftrightarrow\quad
+ \sum_{n=1}^{\infty}
+   \exp\bigl(-2h(n)-2\sigma S_n\bigr)<\infty.
+ \label{eq:environment-series}
+\end{equation}
+Here reconstruction means a positive limit of full-level information;
+that information is nonincreasing by data processing. This spherical
+capacity reduction is an existing principle \cite{Long2026,Kang2026};
+the explicit environmental family and the following application are
+the claims studied here.
+
+\subsection{The upper/lower-class input and its exact integral}
+
+We use the Erd\H{o}s--Feller--Kolmogorov--Petrowsky test in the following
+standard special case.  If $S_n$ is the simple symmetric random walk and
+$\psi$ is eventually positive, nondecreasing and continuous, with
+$\psi(n)^3/\sqrt n=O(1)$, then
+\begin{equation}
+ \Pr\{ -S_n\ge \sqrt n\,\psi(n)\ \text{infinitely often}\}
+ =
+ \begin{cases}
+ 0,&\displaystyle I(\psi):=
+       \int^\infty \psi(t)e^{-\psi(t)^2/2}\,\frac{dt}{t}<\infty,\\[2mm]
+ 1,&I(\psi)=\infty.
+ \end{cases}
+ \label{eq:environment-EFKP}
+\end{equation}
+This follows directly from \cite[Theorem~1.1]{SMT2019}: apply it to
+$-S_n$, whose increment bound is $1$ and whose self-normalizing squared
+variation is exactly $n$.  Altering $\psi$ on an initial compact interval
+has no effect.  In particular the theorem already concerns integer
+times; no Brownian discretization argument is needed.
+
+Take
+\[
+ \psi_{c,b}(t)=\sqrt{2\bigl(L_2(t)+cL_3(t)+bL_4(t)\bigr)}.
+\]
+This function satisfies all the preceding conditions and
+$\psi_{c,b}(t)\sim\sqrt{2L_2(t)}$.  Its integral has the same convergence
+as
+\begin{align}
+ \int^\infty
+ \frac{dt}{t\log t\,(\log\log t)^{c-1/2}
+                    (\log\log\log t)^b}
+ &=\int^\infty u^{1/2-c}(\log u)^{-b}\,du,
+ \quad u=\log\log t.
+ \label{eq:environment-integral}
+\end{align}
+The last integral converges exactly in
+\eqref{eq:environment-phase}.  This computation explains the constants
+$3/2$ and $1$; they are the classical upper/lower-class thresholds,
+transported here to a reconstruction problem.
+
+\begin{proof}[Proof of Theorem~\ref{thm:environment-phase}]
+First note that the finite shift creates only a bounded error:
+\begin{equation}
+ h(n)=\sigma H_{c,b}(n)+O(1).
+ \label{eq:environment-offset}
+\end{equation}
+Indeed, $H_{c,b}(n+n_0)-H_{c,b}(n)\to0$ because
+$H_{c,b}'(t)\to0$ and $n_0$ is fixed.
+
+Suppose that the integral in \eqref{eq:environment-integral} diverges.
+By \eqref{eq:environment-EFKP}, almost surely
+$-S_n\ge H_{c,b}(n)$ for infinitely many $n$.  Along these indices,
+\eqref{eq:environment-offset} bounds $h(n)+\sigma S_n$ above by a fixed
+constant.  Thus the summands in \eqref{eq:environment-series} are bounded
+away from zero infinitely often.  The series diverges, giving
+nonreconstruction.  This includes the two boundary equalities and is
+unaffected by the finite shift.
+
+Now suppose $c>3/2$.  Choose $c'$ strictly between $3/2$ and $c$.
+The integral for $(c',b)$ converges, so almost surely
+$-S_n<H_{c',b}(n)$ for all sufficiently large $n$.  Rationalizing the
+difference of square roots gives
+\[
+ H_{c,b}(n)-H_{c',b}(n)
+ =\frac{2n(c-c')L_3(n)}{H_{c,b}(n)+H_{c',b}(n)}
+ \asymp\frac{\sqrt n\,L_3(n)}{\sqrt{L_2(n)}}.
+\]
+This difference divided by $\log n$ tends to infinity.  By
+\eqref{eq:environment-offset}, almost surely
+$h(n)+\sigma S_n\ge 2\log n$ eventually.  The series in
+\eqref{eq:environment-series} is then bounded in its tail by
+$\sum_n n^{-4}$ and converges.
+
+Finally suppose $c=3/2$ and $b>1$.  Choose $1<b'<b$.
+The same argument, now using the convergent upper class $(3/2,b')$,
+applies because
+\[
+ H_{3/2,b}(n)-H_{3/2,b'}(n)
+ =\frac{2n(b-b')L_4(n)}{H_{3/2,b}(n)+H_{3/2,b'}(n)}
+ \asymp\frac{\sqrt n\,L_4(n)}{\sqrt{L_2(n)}}
+ \gg\log n.
+\]
+This proves convergence and completes the proof.
+\end{proof}
+
+\subsection{Why exponential averages miss the transition}
+
+The strong law gives $S_n/n\to0$ almost surely, and $h(n)=o(n)$.
+Therefore every member of this two-parameter family has the same
+zero exponential growth rate:
+\begin{equation}
+ \lim_{n\to\infty}\frac1n\log B_n=0
+ \qquad\text{almost surely}.
+ \label{eq:environment-zero-Lyapunov}
+\end{equation}
+Nevertheless, independence of the environmental increments gives
+\begin{equation}
+ \mathbb E_{\rm env} B_n=e^{h(n)}(\cosh\sigma)^n,
+ \qquad
+ \lim_{n\to\infty}\frac1n\log\mathbb E_{\rm env} B_n
+ =\log\cosh\sigma>0.
+ \label{eq:environment-annealed}
+\end{equation}
+The quantity $B_n$ is the number of leaves multiplied by the squared
+root-to-leaf channel eigenvalue.  Thus its expectation grows exponentially
+in both phases, while actual reconstructibility separates at the
+iterated-logarithm thresholds.  This is a statement about the inadequacy
+of this averaged scalar diagnostic, not a claim about an unobserved-
+environment reconstruction problem.
+
+\begin{corollary}[Critical observation cost]
+\label{cor:environment-sensors}
+In the reconstruction region of Theorem~\ref{thm:environment-phase},
+the optimal nonadaptive observation count for preserving some fixed
+positive posterior information is, for almost every fixed environment,
+\begin{equation}
+ \Theta_{\rm env}\!\left(A_n^{-1}\right)
+ =\Theta_{\rm env}\!\left(
+ d^n e^{-h(n)-\sigma S_n}\right).
+ \label{eq:environment-sensors}
+\end{equation}
+More precisely, the finite-budget theorem of this paper gives
+$\Info_n^*(k)\asymp\min\{\Info_n^{\rm full},kA_n\}$, with the universal
+constants of Theorem~\ref{thm:sensor-law}.  Hence a sequence of budgets has a
+positive limiting lower bound on achievable information exactly when
+$\liminf_n k_nA_n>0$.  Any budget $o(A_n^{-1})$ gives information tending
+to zero.
+\end{corollary}
+
+\begin{proof}
+The capacity criterion gives $\inf_n \Info_n^{\rm full}>0$ in the
+reconstruction region.  Substitute $A_n=d^{-n}B_n$ and
+\eqref{eq:environment-B} into the finite-budget comparison.
+For the positive constant in the phrase ``some fixed positive posterior
+information'', and for the implicit constants in
+\eqref{eq:environment-sensors}, dependence on the realized environment
+is allowed.  The statement does not require a uniform positive advantage
+over every environment.
+\end{proof}
+
+Since convergence of \eqref{eq:environment-series} implies $B_n\to\infty$,
+the observation fraction $A_n^{-1}/d^n=B_n^{-1}$ tends to zero in this
+phase.  At the same time \eqref{eq:environment-zero-Lyapunov} implies
+$\log(A_n^{-1})/n\to\log d$: the improvement is in a subexponential
+factor, not in the leading exponential rate.
+

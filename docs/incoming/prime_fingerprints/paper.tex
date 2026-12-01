@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\Tr}{\operatorname{Tr}}\newcommand{\disc}{\operatorname{disc}}\newcommand{\Fix}{\operatorname{Fix}}\newcommand{\Frob}{\operatorname{Frob}}\newcommand{\one}{\mathbf 1}\newcommand{\N}{\operatorname{N}}
+\title{\textbf{Small primes distinguish number fields in prescribed progressions}\\[4pt]\large A normal-closure-free quantitative theorem from totally real ERH}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the claimed norm-twist extended Riemann hypothesis in AxiomMath's repository, we prove a polynomial bound for the first prime at which two totally real number fields have different numbers of degree-one prime ideals, even inside a specified reduced residue class whenever such a prime exists. More generally, every integral polynomial identity of bounded degree in the degree-one counts of a finite list of such fields admits a bounded prime test in every reduced progression. The bound depends on the degrees, discriminants, polynomial coefficients and modulus, not the discriminant or degree of any normal closure. The key is an integral, nonnegative conditional second moment: it is the trace of a cyclic action on a virtual permutation representation of the kernel of the cyclotomic quotient. Products of fixed-point characters are realized by tensor products of finite étale algebras, so the required analytic estimates use only small-degree Dedekind/Hecke functions. We give an explicit (deliberately conservative) cutoff, a dyadic abundance estimate, and a computational illustration. The result also applies to CM fields and mixtures of totally real and CM fields. The unrestricted density bound is known; the contribution proposed here is the effective progression-local version, the normal-closure-free bound and the polynomial-identity extension.
+\end{abstract}
+
+\section{Statement and scope}
+For a number field $F$ let $d_F=[F:\Q]$, $D_F=|\disc(F)|$ and let
+\[
+ a_F(p)=\#\{\mathfrak p\subset\mathcal O_F:\N\mathfrak p=p\}.
+\]
+For a finite étale $\Q$-algebra (a finite product of number fields), use additive degrees and counts and multiplicative discriminants. All logarithms are natural. Let $q\ge1$, $a\in(\Z/q\Z)^\times$ (the trivial class if $q=1$).
+
+\paragraph{Analytic input (E).} For each totally real or CM field $F$ and each Dirichlet character $\chi$ modulo $q$, the Hecke $L$-function for $\chi\circ\N_{F/\Q}$, with its possible principal pole removed, has no zeros in $\Re s>1/2$. This is precisely the scope of \texttt{LiteratureERH.totallyReal\_normTwist} and \texttt{LiteratureERH.cm\_normTwist} in \cite{axiom}. The repository uses three named literature axioms (averaged Colmez, and two Brumer--Stark inputs). We accept the claimed results as requested; we do not reprove or independently certify their formalization. Classical Hecke functional equations imply the corresponding critical-line statement for primitive twists. No Artin holomorphy conjecture is used.
+
+\begin{theorem}[Progression-local prime test]\label{thm:pair}
+Let $K,L$ be totally real or CM fields. Write $N=d_K+d_L$, $D=D_KD_L$, and let $B$ be a positive integer divisible by every prime dividing $D$. Put
+\begin{equation}\label{eq:pairU}
+ U=2N\log D+N^2\log(3q)+N\log B,
+ \qquad X=(2\cdot10^6\varphi(q)U)^2.
+\end{equation}
+Assume (E). Exactly one of the following holds:
+\begin{enumerate}[label=(\roman*)]
+\item $a_K(p)=a_L(p)$ for every prime $p\nmid Bq$ with $p\equiv a\pmod q$;
+\item for every real $x\ge X$, there is such a prime $x/2<p<x$ with $a_K(p)\ne a_L(p)$.
+\end{enumerate}
+In case (ii) the number of these distinguishing primes in $(x/2,x)$ is at least
+\begin{equation}\label{eq:count}
+ \frac{x}{8\varphi(q)\max(d_K,d_L)^2\log x}.
+\end{equation}
+Consequently the first distinguishing prime outside $Bq$, if any, is less than $X$.
+\end{theorem}
+In particular, for $q=1$, take $B=D$; the cutoff is
+\[
+ O\bigl(N^2(\log D+N)^2\bigr).
+\]
+The constants are absolute, even as degrees grow. If two fields are not arithmetically equivalent (their Dedekind zeta functions differ), a distinguishing prime exists. Compare this with the general strategy of using a normal closure, whose degree can be factorial in the original degrees. The improvement concerns the parameters, not a claim of better numerical constants for small fields.
+
+\begin{corollary}[Finite polynomial-time prime fingerprints]\label{cor:algorithm}
+Let $f,g\in\Z[T]$ be monic irreducible polynomials with nonzero discriminants defining totally real or CM fields. Put $D'=|\disc(f)\disc(g)|$ and $N=\deg f+\deg g$. To test arithmetic equivalence it suffices to compare
+\[
+ \deg\gcd(f\bmod p,T^p-T),\qquad\deg\gcd(g\bmod p,T^p-T)
+\]
+for every prime $p\nmid D'$ less than $(2\cdot10^6(3N\log D'+N^2\log 3))^2$.
+For a prescribed class modulo $q$, the same test with the cutoff $(2\cdot10^6\varphi(q)(3N\log D'+N^2\log(3q)))^2$ decides equality of the counts at all good primes in that class. The procedure is deterministic and polynomial in the dense coefficient input length and the numerical modulus $q$; in particular it is polynomial for fixed $q$. It is not claimed to be polynomial in $\log q$ alone.
+\end{corollary}
+
+The proof will establish a more general theorem for arbitrary integral polynomial identities, as well as exact moment recovery. The arithmetic-equivalence decision problem itself already has algebraic algorithms via rational polynomial factorization and tensor products; the point here is a uniform finite certificate consisting only of small-prime data.
+
+\section{The integral conditional moment}
+Take fields $F_1,\ldots,F_r$ as above. Choose a finite Galois extension $M/\Q$ containing their normal closures and $\Q(\zeta_q)$. Set
+\[
+ G=\Gal(M/\Q),\quad A=(\Z/q\Z)^\times,\quad
+ \pi:G\twoheadrightarrow A,\quad H=\ker\pi.
+\]
+Write $X_i=\operatorname{Hom}_{\Q}(F_i,M)$ as a $G$-set and $u_i(g)=|\Fix_{X_i}(g)|$. At primes unramified in $M$, $a_{F_i}(p)=u_i(\Frob_p)$. We may choose $M$ as the compositum of the indicated normal closures and cyclotomic field; it is unramified outside the primes dividing $q\prod_iD_{F_i}$. Indeed, unramified extensions of a local field remain unramified under conjugation and compositum.
+
+\begin{lemma}[Coset Burnside lemma]\label{lem:coset}
+For any finite $G$-set $Y$, the conditional average
+\[
+ T_a(Y)=\frac1{|H|}\sum_{\pi(g)=a}|\Fix_Y(g)|
+\]
+is the number of $H$-orbits in $Y$ fixed by $a$ under the quotient action of $A$ on $H\backslash Y$. In particular it is an integer.
+\end{lemma}
+\begin{proof}
+Choose a lift $g_0$ of $a$. For a point $y$ in an $H$-orbit $O$, an element $h g_0$ fixes $y$ if and only if $h g_0y=y$. There are no such $h$ if $g_0O\ne O$. Otherwise their number is $|H_y|=|H|/|O|$. Sum over $y\in O$ and divide by $|H|$. Each stable orbit contributes one. Normality of $H$ makes the quotient action well-defined.
+\end{proof}
+
+For $P\in\Z[t_1,\ldots,t_r]$, let $v(g)=P(u_1(g),\ldots,u_r(g))$. Form the conditional moment
+\begin{equation}\label{eq:m}
+ m_a=\frac{1}{|H|}\sum_{\pi(g)=a} v(g)^2.
+\end{equation}
+Products of fixed-point characters are characters of Cartesian products of the corresponding $G$-sets. Consequently $v^2$ is an integral linear combination of permutation characters (negative coefficients allowed), and Lemma~\ref{lem:coset} gives $m_a\in\Z_{\ge0}$. Crucially,
+\begin{equation}\label{eq:dichotomy}
+ m_a=0\quad\Longleftrightarrow\quad v(g)=0\ \text{for all }g\in\pi^{-1}(a),
+ \qquad m_a>0\Longrightarrow m_a\ge1.
+\end{equation}
+This avoids a factor $1/|G|$ in a naive least-prime argument. Neither the group nor its order needs to be computed.
+
+\begin{remark}[An algebraic formula for the moment]
+For a transitive $G$-set $Y=G/J$, the orbit space $H\backslash Y$ is $A/\pi(J)$. Translation by $a$ fixes every element or none, according as $a\in\pi(J)$ or not. If $E=M^J$, this says
+\[
+ T_a(G/J)=[E\cap\Q(\zeta_q):\Q]\,\one_{a|_{E\cap\Q(\zeta_q)}=1}.
+\]
+This gives an exact expression for the conditional moment using only cyclotomic intersections of tensor-product field factors. One may use this alternative algebraic route to compute the moment. It does not by itself locate a prime witness.
+\end{remark}
+
+\section{An explicit smoothed prime estimate}
+We record a proof, including conservative absolute constants, to specify the dependence on the degree. Put $(1-t)_+=\max(1-t,0)$. All standard analytic facts about Hecke $L$-functions in the proof (Euler product, analytic continuation, finite-order completion, functional equation and order-one Hadamard product) are classical; see, for example, \cite{ik,neukirch}. The only nonclassical input is (E).
+
+\begin{lemma}[Uniform norm-twist estimate]\label{lem:analytic}
+Let $F$ have degree $d$, absolute discriminant $D_F$, and satisfy (E) for a character $\chi$ modulo $q$ and its conjugate. For any positive integer $B$ and $x\ge2$,
+\begin{align}
+ S_{F,\chi}(x;B)&=\sum_{p\nmid Bq} a_F(p)\chi(p)\log p\,(1-p/x)_+,\notag\\
+ \left|S_{F,\chi}(x;B)-\delta_{F,\chi}\frac{x}{2}\right|
+ &\le 10^4\sqrt{x}\bigl(\log D_F+d\log(3q)\bigr)+d\log(Bq),\label{eq:smooth}
+\end{align}
+where $\delta_{F,\chi}=1$ if the primitive Hecke character associated to $\chi\circ\N_{F/\Q}$ is trivial, and $0$ otherwise. In particular a nonprincipal Dirichlet character can have $\delta_{F,\chi}=1$.
+\end{lemma}
+\begin{proof}
+Let $L(s)$ be the primitive Hecke $L$-function inducing the norm twist. Its analytic conductor at height zero is controlled by $Q=D_F\N\mathfrak f\le D_F q^d$: the finite conductor divides $q\mathcal O_F$, by the norm congruence on ray classes. Finite omitted Euler factors are nonzero on $\Re s>0$, so (E) applies to the primitive function there. With $\delta=\delta_{F,\chi}$ the completion
+\[
+ \Xi(s)=(s(s-1))^\delta Q^{s/2}
+ \prod_{j=1}^d\Gamma_{\Q}(s+\kappa_j)L(s),
+ \quad \Gamma_{\Q}(s)=\pi^{-s/2}\Gamma(s/2),
+\]
+is entire of order at most one and obeys $\Xi(s)=\epsilon\overline{\Xi(1-\bar s)}$, $|\epsilon|=1$. Here $\kappa_j\in\{0,1\}$ (a complex place supplies one of each). All its zeros are $\rho=1/2+i\gamma$, counted with multiplicities, by (E), functional equation and the standard analytic properties. There are no endpoint zeros: in the nonprincipal case use nonvanishing at $1$ and the functional equation, and in the principal case the simple poles of the completion are canceled. Let
+\[
+ A(t)=\log Q+d\log(|t|+3).
+\]
+We first show
+\begin{equation}\label{eq:zerobound}
+ \sum_\rho\frac1{1+(t-\gamma)^2}\le40A(t).
+\end{equation}
+Indeed the Hadamard logarithmic derivative is a constant plus $\sum_\rho((s-\rho)^{-1}+\rho^{-1})$. The real constant after collecting $\Re\rho^{-1}$ is zero: evaluate at any point of the critical line that is not a zero, where the functional equation makes the real part of $\Xi'/\Xi$ vanish. The sum of the real parts of $\rho^{-1}$ converges absolutely by order one and $\Re\rho=1/2$. Thus at $s_0=2+it$,
+\[
+ \Re\frac{\Xi'}{\Xi}(s_0)=\sum_\rho\frac{3/2}{9/4+(t-\gamma)^2}.
+\]
+The absolute value of $\Xi'/\Xi(s_0)$ is at most $25A(t)$. Here $|L'/L(2+it)|\le d\sum_{m\ge2}(\log m)m^{-2}<2d$, the pole-removal contribution is at most $3/2$, and the gamma terms each have logarithmic derivative bounded by $20\log(|t|+3)$. For the last elementary bound, use
+\[
+ \frac{\Gamma'}{\Gamma}(z)=-\gamma_E+\sum_{k\ge0}\left(\frac1{k+1}-\frac1{k+z}\right).
+\]
+For $1/8\le\Re z\le3/2$, split at $M=\lceil|z|\rceil+1$. The initial sum is bounded by $10+2\log(M+1)$ (bound the $k=0$ reciprocal by $8$ and the other terms by harmonic sums); the tail by $(|z|+1)/M\le1$. Including $|\gamma_E|<1$, this is at most $12+2\log(M+1)$. For $z=(s+\kappa_j)/2$, $1/4\le\Re s\le2$, we have $M+1\le2(|t|+3)$, and including the factor $1/2$ and $-\frac12\log\pi$ gives the stated bound. Since $(3/2)/(9/4+u^2)\ge(2/3)/(1+u^2)$, (\ref{eq:zerobound}) follows.
+
+On the vertical line $s_1=1/4+it$ compare the Hadamard derivatives at $s_1,s_0$. Their difference has absolute value at most
+\[
+ \sum_\rho\frac{7/4}{|s_1-\rho||s_0-\rho|}\le7\sum_\rho\frac1{1+(t-\gamma)^2}\le280A(t).
+\]
+Subtracting the conductor, gamma and pole-removal terms (the last at most $6$ on this line) yields $|L'/L(s_1)|\le400A(t)$.
+
+Write $b_m$ for the coefficients of $-L'/L(s)$. They vanish except at rational prime powers and $|b_{p^k}|\le d\log p$ (sum the residue degrees of the relevant prime ideals of $F$). Mellin inversion gives
+\[
+ \sum_{m\ge1} b_m(1-m/x)_+
+ =\frac1{2\pi i}\int_{2-i\infty}^{2+i\infty}-\frac{L'}{L}(s)\frac{x^s}{s(s+1)}\,ds.
+\]
+Shift to $\Re s=1/4$. The crossed poles are the principal pole at $1$ with contribution $\delta x/2$, and zeros $\rho$ with contribution $-x^\rho/(\rho(\rho+1))$ including multiplicity. For justification of the shift, (\ref{eq:zerobound}) bounds the number of zeros in any unit interval by $O(A(t))$. Choose upper and lower horizontal sides at heights tending to $\pm\infty$ at distance $\gg1/A(t)$ from all zeros. Comparing Hadamard derivatives with $2+it$ as above bounds $L'/L(s)$ by $O(A(t)^2)$ on these sides, since nearby zeros contribute at most $O(A(t)^2)$ and distant zeros at most $O(A(t))$. Their integrals tend to zero by the denominator $s(s+1)$. This argument needs no unproved uniform estimate at zero ordinates.
+
+Since $|\rho(\rho+1)|\ge(1+\gamma^2)/2$, the zero contribution is at most $80\sqrt x A(0)$. Since $|s_1(s_1+1)|\ge(1+t^2)/4$, the remaining vertical integral is bounded by
+\[
+ \frac{1600x^{1/4}}{2\pi}\int_{\mathbb R}\frac{A(t)}{1+t^2}\,dt
+ \le\frac{12800}{2\pi}x^{1/4}(\log Q+d).
+\]
+Here $\int_{\mathbb R}\log(|t|+3)/(1+t^2)\,dt<8$ follows by splitting at $|t|=1$ and bounding the tail by $(\log4+\log |t|)/t^2$. The total error is less than $3000\sqrt x(\log Q+d)$.
+
+To pass from prime powers to primes, use the elementary Chebyshev bound $\vartheta(y)=\sum_{p\le y}\log p\le4y$ (obtained from binomial coefficients and dyadic summation). Thus
+\[
+ \sum_{k\ge2}\vartheta(x^{1/k})\le4\sqrt x+4x^{1/3}\log_2 x\le20\sqrt x.
+\]
+For the last inequality maximize $(\log x)x^{-1/6}$, whose maximum is $6/e$. The removed prime powers cost at most $20d\sqrt x$. At first powers $p\nmid q$ the primitive coefficient is $a_F(p)\chi(p)\log p$; deleting first powers dividing $Bq$ costs at most $d\log(Bq)$. Finally $\log Q+d\le\log D_F+d\log(3q)$. These bounds prove (\ref{eq:smooth}) with room to spare.
+\end{proof}
+
+\section{Products of fields and the small-prime theorem}
+We use the elementary discriminant inequality for finite étale algebras $E,F$:
+\begin{equation}\label{eq:disc}
+ \log D_{E\otimes F}\le d_F\log D_E+d_E\log D_F.
+\end{equation}
+Indeed the tensor product of the maximal orders is an order of full rank in $E\otimes_\Q F$; its trace form is the tensor of the trace forms. Its discriminant equals $D_E^{d_F}D_F^{d_E}$ in absolute value, and equals the maximal-order discriminant times the square of the index. The associated embedding set of the product is the Cartesian product of the embedding sets.
+
+Each field factor of a tensor product of totally real fields is totally real. The class of totally real and CM fields is likewise closed under such factors. To see this, take a compositum of normal closures of the input fields. Complex conjugation is central there: for a CM field $F$ every complex embedding intertwines its intrinsic CM involution with complex conjugation; this property holds on all conjugate copies, which generate the normal closure. For totally real copies conjugation is the identity. Hence on the compositum it commutes with all automorphisms. On every subfield it acts intrinsically and either fixes the subfield pointwise (totally real) or gives a quadratic extension of its totally real fixed field with no real embeddings (CM). In particular every tensor-product factor satisfies (E). The cyclotomic auxiliary field need not be included in any analytic tensor product.
+
+\begin{theorem}[Virtual permutation character test]\label{thm:virtual}
+Let $E_1,\ldots,E_s$ be finite étale algebras whose field factors are totally real or CM. Let $c_i\in\Z$, not all zero, omitting zero coefficients. Define
+\[
+ v(p)=\sum_i c_i a_{E_i}(p),\quad
+ N=\sum_i|c_i|d_{E_i},\quad L=\sum_i|c_i|\log D_{E_i}.
+\]
+Let $B$ contain all ramified primes of all $E_i$, and set
+\begin{equation}\label{eq:generalU}
+ U=2NL+N^2\log(3q)+N\log B,\qquad X=(2\cdot10^6\varphi(q)U)^2.
+\end{equation}
+Assume (E). For each reduced class $a$, the integer $m_a$ of (\ref{eq:m}), with $v(g)=\sum_i c_i|\Fix_{X_i}(g)|$, is zero exactly when $v(p)=0$ for every $p\nmid Bq$ in that class. If $m_a>0$, then for every $x\ge X$,
+\begin{equation}\label{eq:dyadiccount}
+ \#\{x/2<p<x:p\nmid Bq,\ p\equiv a\pmod q,\ v(p)\ne0\}
+ \ \ge\ \frac{m_a x}{8\varphi(q)M_0^2\log x},
+\end{equation}
+where $M_0$ is any positive bound for $|v(g)|$ (one may use $M_0=N$). Moreover the integer $m_a$ can be recovered exactly by rounding the normalized smoothed prime sum in (\ref{eq:rounding}) below.
+\end{theorem}
+\begin{proof}
+Expand $v(p)^2$ as $\sum_{i,j}c_ic_j a_{E_i\otimes E_j}(p)$ at all good primes by the Cartesian-product rule. For each field factor of each tensor product, apply Lemma~\ref{lem:analytic} and Dirichlet character orthogonality to restrict to $p\equiv a\pmod q$. The character average does not increase the error. The total degree budget, counting absolute coefficients, is $N^2$. By (\ref{eq:disc}) the sum of the logarithmic discriminants with these coefficients is at most $2NL$.
+
+It follows that for some real constant $b_a$,
+\begin{align}
+ W_a(x)&=\sum_{\substack{p\nmid Bq\\p\equiv a\ (q)}}v(p)^2\log p\,(1-p/x)_+,\notag\\
+ \left|W_a(x)-b_a\frac{x}{2\varphi(q)}\right|
+ &\le10^4\sqrt x\bigl(2NL+N^2\log(3q)\bigr)+N^2\log(Bq).\label{eq:raw}
+\end{align}
+The constant $b_a$ is precisely $m_a$. One way to identify it without any assumptions about individual Artin $L$-functions is classical Chebotarev density: for each conjugacy class $C\subset G$ the natural density of its unramified primes is $|C|/|G|$. Partial summation gives the same asymptotic with weight $\log p(1-p/x)_+$ and main scale $x/2$. Since $v(g)^2\one_{\pi(g)=a}$ is a class function and $|G|=|H|\varphi(q)$, this gives $W_a(x)\sim m_a x/(2\varphi(q))$ if $m_a>0$, and $W_a(x)=o(x)$ otherwise. Comparing limits identifies $b_a=m_a$. This use of Chebotarev is qualitative only; its effective constants do not enter the bound. Alternatively, class field theory identifies the principal norm twists with the characters trivial on the corresponding cyclotomic intersection.
+
+When $x\ge\max(2,N^2)$, the last term in (\ref{eq:raw}) is absorbed using $N^2\log B\le\sqrt x N\log B$ and $N^2\log q\le U$. Thus
+\begin{equation}\label{eq:basic}
+ \left|W_a(x)-\frac{m_a x}{2\varphi(q)}\right|\le20000\sqrt x U.
+\end{equation}
+For dyadic localization use the nonnegative triangular weight
+\[
+ w(t)=(1-t)_+-\tfrac32(1-4t/3)_++\tfrac12(1-2t)_+.
+\]
+It is zero outside $(1/2,1)$, equals $t-1/2$ on $[1/2,3/4]$ and $1-t$ on $[3/4,1]$, and has integral $1/16$. Consequently
+\begin{align}
+ V_a(x)&=W_a(x)-\tfrac32 W_a(3x/4)+\tfrac12W_a(x/2)\notag\\
+ &=\sum_{\substack{p\nmid Bq\\p\equiv a\ (q)}} v(p)^2\log p\, w(p/x),\notag\\
+ \left|V_a(x)-\frac{m_a x}{16\varphi(q)}\right|&\le60000\sqrt x U\label{eq:dyadic}
+\end{align}
+for $x\ge 2\max(2,N^2)$, by (\ref{eq:basic}). At $x\ge X$, the error is at most $x/(32\varphi(q))$, since $2\cdot10^6>32\cdot60000$. In particular,
+\[
+ V_a(x)\ge\frac{m_a x}{32\varphi(q)}\quad(m_a\ge1).
+\]
+Each nonzero summand is at most $M_0^2\log(x)/4$, proving (\ref{eq:dyadiccount}). If $m_a=0$, (\ref{eq:dichotomy}) already forces every good prime in the class to have $v(p)=0$. Conversely if $m_a>0$ the bound gives a witness.
+
+For exact moment recovery, (\ref{eq:basic}) at $x\ge X$ shows
+\begin{equation}\label{eq:rounding}
+ m_a=\operatorname{nearestInteger}\left(\frac{2\varphi(q)}{x}W_a(x)\right),
+ \quad\left|\frac{2\varphi(q)}{x}W_a(x)-m_a\right|\le0.02.
+\end{equation}
+This also works with certified rational approximations to the logarithms to total normalized error less than $0.1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pair} and Corollary~\ref{cor:algorithm}]
+Apply Theorem~\ref{thm:virtual} with $E_1=K,E_2=L,c_1=1,c_2=-1$. Since both counts are nonnegative, $|v(g)|\le\max(d_K,d_L)$, giving (\ref{eq:count}). The equality of the permutation characters at all group elements is equivalent to isomorphism of their complex permutation representations. This implies equality of their Artin $L$-functions, which are precisely the Dedekind zeta functions, including at ramified primes (use the inertia-invariant Euler factors). Conversely equal zeta functions give equal prime coefficients, and Chebotarev then gives equality of characters. Thus the $q=1$ case detects arithmetic equivalence. For monic defining polynomials, Dedekind factorization applies away from the polynomial discriminants and gives the stated modular root count by the squarefree polynomial $T^p-T$. Field discriminants divide polynomial discriminants, so $B=D'$ and the larger bound are valid. Trial division or an ordinary sieve enumerates the primes up to this polynomial cutoff. Compute $T^p\bmod f$ and its counterpart by binary powering over $\mathbb F_p$, then take polynomial gcds. These operations are polynomial in $\log p$, the degrees and coefficient bit sizes. The logarithm of a nonzero polynomial discriminant is polynomial in the input length by the resultant determinant bound; its integer value is computed in polynomial time using fraction-free linear algebra. An integer upper bound on $U$ is obtained by replacing logs of positive integers by their bit lengths (and $\varphi(q)$ by $q$ if desired). Thus there is no need for numerical logarithms in the stopping rule. The number of primes tested is polynomial in the asserted parameters.
+\end{proof}
+
+\section{Polynomial identities and joint statistics}
+\begin{corollary}[Bounded-degree identities]\label{cor:poly}
+Let $P(t_1,\ldots,t_r)=\sum_\alpha b_\alpha t^\alpha$ be a nonzero integral polynomial, and $F_i$ totally real or CM fields. Write $d_i=d_{F_i}$, $D_i=D_{F_i}$. Define
+\[
+ n_\alpha=\prod_i d_i^{\alpha_i},\quad
+ N_P=\sum_\alpha |b_\alpha|n_\alpha,\quad
+ L_P=\sum_\alpha |b_\alpha|n_\alpha\sum_i\frac{\alpha_i\log D_i}{d_i}.
+\]
+Let $B$ contain the primes dividing $\prod_i D_i$. Use the cutoff in (\ref{eq:generalU}) with $N=N_P,L=L_P$. For each reduced residue class, the equality $P(a_{F_1}(p),\ldots,a_{F_r}(p))=0$ holds at every good prime if and only if it holds at every good prime up to that cutoff in the class. If false, it fails at many primes in every subsequent dyadic interval. For fixed degree of $P$, and coefficients of polynomially bounded total absolute value, this is a polynomial bound in the degrees, log discriminants, number of monomials and numerical modulus. For arbitrary binary coefficients it can be pseudopolynomial in their magnitudes.
+\end{corollary}
+\begin{proof}
+Each monomial corresponds to the embedding set of $E_\alpha=\bigotimes_i F_i^{\otimes\alpha_i}$, with the empty tensor product $\Q$. By (\ref{eq:disc}) iterated, $\log D_{E_\alpha}\le n_\alpha\sum_i\alpha_i\log D_i/d_i$. Apply Theorem~\ref{thm:virtual}, increasing $U$ to the displayed bound if necessary. The degree of all analytic field factors is at most the maximum of $n_\alpha n_\beta$ over terms of $P$; for fixed degree of $P$ this is polynomial in the original field degrees. The claims follow.
+\end{proof}
+This gives more than pairwise distinction. It certifies any proposed integral linear relation, bilinear relation or fixed-degree polynomial relation among Frobenius fixed-point statistics. By taking $P=u_i$, $u_i+u_j$, or $u_i-u_j$, (\ref{eq:rounding}) recovers all entries of the conditional moment matrix $\mathbb E[u_i u_j\mid\pi(g)=a]$ as integers (polarize the square identities). The normalization is an expectation over group elements, not over conjugacy classes of equal weight. There is no claim of a polynomial bound for reconstructing a full distribution when the interpolation degree grows with the field degrees.
+
+\section{Relation to earlier work and limitations}
+\paragraph{Density, without ERH.} From (\ref{eq:dichotomy}), if two root counts differ somewhere in a reduced class then the relative density of differences in that class is at least $1/\max(d_K,d_L)^2$, by Chebotarev and $v(g)^2\le\max(d_K,d_L)^2$. For $q=1$ and equal degrees $n$, the moment is $\langle u_K-u_L,u_K-u_L\rangle_G$. A nonzero difference has squared norm at least $2$: its coefficients in the irreducible-character basis are integers, and norm $1$ would force it to be plus or minus one irreducible character, impossible because its value at the identity is zero. This gives density at least $2/n^2$. The latter result is \emph{not new}: Yang \cite{yang} proved the density conjecture of Mantilla-Soler in 2026. This note neither claims its priority nor resolves an open density conjecture already settled there. The progression-local integer moment is purely algebraic; the finite bound and dyadic abundance depend on (E).
+
+\paragraph{Effective arithmetic equivalence.} Mantilla-Soler \cite[Theorem 5.7]{mantilla} gives a finite prime bound under GRH in terms of the degree and discriminant of a common normal closure. Our result is expressed directly in the degrees and discriminants of the input fields, works without knowing a common normal closure and handles a fixed residue class, with a count of witnesses on every sufficiently large dyadic interval. These features are the proposed advance over the cited work. The literature search located Yang's density theorem and Mantilla-Soler's finite-test theorem; it was not exhaustive. Similar effective estimates may exist in the general Artin-character literature, and novelty/priority of the full package remains subject to specialist review. This is a rigorous deduction from the specified input, not an independently verified major breakthrough on an established open conjecture.
+
+\paragraph{Repository provenance.} We inspected the top-level catalogue of \cite{openai} and the README of \cite{anthropic}. Neither is required for the proof; in particular, the deterministic polynomial-factorization result in the OpenAI catalogue is unnecessary because root counts can be computed by modular gcds. The decisive new input is the AxiomMath norm-twist theorem \cite{axiom}. We have not compiled the upstream Lean development or formalized the present theorem. The analytic lemma has been supplied with a mathematical proof; the accompanying Python tests illustrate finite-group identities and small-prime examples only.
+
+\paragraph{Further research questions.} Can one obtain a competitive explicit constant or a bound with better dependence on the modulus? Can one exploit cancellation in the character average to improve the threshold in most classes? Can a sparse set of primes, with a rigorous deterministic selection rule, certify arbitrary simultaneous identities at once? Can an analogous result be obtained for mixed-signature fields without assuming full Dedekind ERH? Finally, a Lean implementation of the orbit argument and the étale discriminant inequality would isolate the remaining analytic formalization.
+
+\section{Example: two quadratic fields}
+For $K=\Q(\sqrt2)$ and $L=\Q(\sqrt3)$, outside primes dividing $24$, $a_K(p)=1+(2/p)$ and $a_L(p)=1+(3/p)$. In each reduced class modulo $24$ the counts are constant, and $m_a$ is either zero or four. The elementary quadratic-character computation gives:
+\begin{center}
+\begin{tabular}{@{}rrrrrrrrr@{}}\toprule
+$a$ & 1 & 5 & 7 & 11 & 13 & 17 & 19 & 23\\\midrule
+$a_K$ & 2&0&2&0&0&2&0&2\\
+$a_L$ & 2&0&0&2&2&0&0&2\\
+$m_a$ & 0&0&4&4&4&4&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+Modulo $8$, by contrast, each class contains one agreeing and one disagreeing reduced class modulo $24$, so $m_a=2$ in each class. This illustrates why a progression-local test must allow identically vanishing classes even for globally inequivalent fields. The included script also checks the coset Burnside formula on symmetric groups, and computes modular root counts without enumerating all field elements.
+
+\begin{thebibliography}{9}
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, Lean repository, \url{https://github.com/AxiomMath/erh-totally-real}, accessed 30 Nov. 2026. Public theorem file \texttt{main.lean}, blob \texttt{1c51bd49311f6a23690c9d8a4d2de4bff6c333cc}. In particular \texttt{LiteratureERH.totallyReal\_normTwist} and \texttt{LiteratureERH.cm\_normTwist}.
+\bibitem{mantilla} G. Mantilla-Soler, Density questions on arithmetic equivalence, \emph{Proc. Amer. Math. Soc.} \textbf{151} (2023), 2783--2794. \href{https://doi.org/10.1090/proc/16171}{doi:10.1090/proc/16171}; \url{https://arxiv.org/abs/2106.01166}.
+\bibitem{yang} J. Yang, Density problems related to the ideal counting functions of number fields, \emph{Acta Arith.} \textbf{224} (2026), 353--362. \href{https://doi.org/10.4064/aa251014-28-4}{doi:10.4064/aa251014-28-4}.
+\bibitem{perlis} R. Perlis, On the equation $\zeta_K(s)=\zeta_{K'}(s)$, \emph{J. Number Theory} \textbf{9} (1977), 342--360.
+\bibitem{ik} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, AMS Colloquium Publications 53, 2004 (general $L$-functions and explicit formulae).
+\bibitem{neukirch} J. Neukirch, \emph{Algebraic Number Theory}, Springer, 1999 (Hecke $L$-functions, Artin formalism and Chebotarev).
+\bibitem{openai} OpenAI, \emph{Mathematics manuscript collection}, \url{https://github.com/openai/math}, catalogue \texttt{CONTENTS.md}, blob \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}, accessed 30 Nov. 2026.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, \url{https://github.com/anthropics/formal-math}, \texttt{README.md}, blob \texttt{3f0629d9ea71b866bfb52913c78a0309cddea0b1}, accessed 30 Nov. 2026.
+\end{thebibliography}
+\end{document}

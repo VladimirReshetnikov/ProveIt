@@ -1,0 +1,934 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+urlcolor=blue!45!black,pdftitle={Prime progressions whose common difference generates every residue group},
+pdfauthor={ChatGPT, research note prepared for Vladimir Reshetnikov}}
+\setlist{leftmargin=*,itemsep=3pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\srcroot}{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6}
+\title{Prime progressions whose common difference\\generates every residue group\\[5pt]
+\large Uniform multiplicative orders for growing families of rational numbers}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive a uniform extension of the primitive-root results in the supplied
+repositories. Put $L=\log x$ and
+$H=\lfloor e^{L^{1/10}/2}/\sqrt L\rfloor$.
+For at least $c x/L^2$ primes $p\in(x,2x)$, every positive rational
+different from $1$ whose reduced numerator and denominator are at most $H$ has order either
+$(p-1)/2$ or $p-1$ modulo $p$, exactly as determined by its quadratic
+character. Consequently, all power maps on $\{1,\ldots,H\}$ are
+simultaneously injective except at multiples of $(p-1)/2$, where their
+collisions have an explicit two-case description.
+Combining this result with the repository's quantitative progression theorem
+gives, for every fixed $k$, at least $c_k x/L^2$ disjoint $k$-term prime
+progressions in $(x,2x)$ whose positive common difference is a primitive
+root modulo every term. Each progression has diameter
+$\exp(O_k((\log\log x)^{A_k}))$, and every pair of its prime terms has
+reciprocal orders equal to the full group order in one direction and half
+the group order in the other. The essential new step is a uniform estimate
+for a growing family of rational Kummer extensions; applying a fixed-base
+bound with its original quantifiers would not suffice.
+\end{abstract}
+
+\paragraph{Source convention and status.}
+As requested, the claimed repository results are accepted as correct.
+Section~\ref{sec:inputs} specifies every nonclassical input; the deductions
+from them are proved in this note. The main inputs are OpenAI families
+R029 and R159, pinned to the commit recorded in the references and source
+manifest. The results below are proposed as research extensions. A targeted
+literature comparison is included in Section~\ref{sec:novelty}; it does not
+establish priority. This package contains a human-readable proof and exact
+finite certificates, together with a formalization plan. It does not claim
+a completed Lean formalization of the new theorems.
+
+\paragraph{Reading guide.}
+The main statements are in Section~\ref{sec:results}, and the accepted
+inputs in Section~\ref{sec:inputs}. Sections~\ref{sec:kummer}
+and~\ref{sec:counting} prove the uniform order law;
+Section~\ref{sec:ap-proof} proves the progression theorem.
+The finite certificates and literature comparison are in
+Sections~\ref{sec:certificates} and~\ref{sec:novelty}.
+Appendix~\ref{app:general} records a reusable family-size estimate.
+\newpage
+
+\section{The results and their meaning}
+\label{sec:results}
+
+For a prime $p$ and $t\in\Q^\times$ whose numerator and denominator are
+coprime to $p$, let $\ord_p(t)$ be the multiplicative order of its reduction
+in $\F_p^\times$. A primitive root has order $p-1$: its powers run through
+every nonzero residue. A quadratic residue cannot have order greater than
+$(p-1)/2$. All logarithms in this note are natural.
+
+Here is the most directly stated consequence.
+
+\begin{theorem}[Prime progressions with a common primitive-root step]
+\label{thm:progressions}
+For each fixed integer $k\ge2$, there are positive constants
+$\eta_k,C_k,A_k,x_k$ such that every real $x\ge x_k$ admits at least
+$\eta_k x/(\log x)^2$ arithmetic progressions
+\[
+               p_0,p_0+d,\ldots,p_0+(k-1)d
+\]
+with pairwise disjoint sets of terms, satisfying all of the following:
+\begin{enumerate}
+\item Every term is a prime in $(x,2x)$ congruent to $3$ modulo $8$.
+\item $d>0$ and $\ord_{p_i}(d)=p_i-1$ for every term $p_i$.
+\item Their diameters obey
+\[
+ (k-1)d\le \exp\!\left(C_k(\log\log x)^{A_k}\right)=x^{o(1)}.
+\]
+\item For any two different terms $p_i,p_j$,
+\[
+ \left(\frac{\ord_{p_i}(p_j)}{p_i-1},
+       \frac{\ord_{p_j}(p_i)}{p_j-1}\right)
+ \in\left\{\left(1,\frac12\right),
+             \left(\frac12,1\right)\right\}.
+\]
+\end{enumerate}
+The constants depend on $k$, which is fixed before $x$ tends to infinity.
+\end{theorem}
+
+Thus the number used to space out the primes also generates the entire
+multiplicative group modulo each of them. There is additional coordination
+between the primes themselves: each pair consists of a primitive root in
+one direction and a generator of the quadratic residues in the reverse
+direction. Quadratic reciprocity explains which type of coordination is
+possible; the proof supplies the maximal orders simultaneously.
+
+The growing-family theorem underlying this consequence is useful in its
+own right. For $x>e$ put
+\begin{equation}
+ \begin{split}
+ L&=\log x,\qquad Y=\exp(L^{1/10}),\qquad Z=\exp(L^{3/10}),\\
+ H=H(x)&=\left\lfloor\sqrt{Y/L}\right\rfloor,
+ \qquad B=B(x)=\left\lfloor Y/L\right\rfloor.
+ \end{split}
+ \label{eq:parameters}
+\end{equation}
+For every fixed $A>0$, both $H(x)/(\log x)^A$ and
+$B(x)/(\log x)^A$ tend to infinity. They are nevertheless $x^{o(1)}$.
+
+\begin{theorem}[A growing family with only the quadratic obstruction]
+\label{thm:uniform}
+There are absolute constants $c>0$ and $x_0$ such that for every real
+$x\ge x_0$ there is a set $\G_x$ of at least $c x/L^2$ primes in $(x,2x)$
+with the following properties. Each $p\in\G_x$ is $3$ modulo $8$; put
+$m_p=(p-1)/2$. Then:
+\begin{enumerate}
+\item For every two distinct integers $1\le a,b\le H$,
+\begin{equation}
+ \ord_p(a/b)=
+ \begin{cases}
+ m_p,&\leg{ab}{p}=1,\\
+ 2m_p,&\leg{ab}{p}=-1.
+ \end{cases}
+ \label{eq:ratio-order}
+\end{equation}
+\item For every integer $a$ with $2\le |a|\le B$,
+\begin{equation}
+ \ord_p(a)=
+ \begin{cases}
+ m_p,&\leg{a}{p}=1,\\
+ 2m_p,&\leg{a}{p}=-1.
+ \end{cases}
+ \label{eq:integer-order}
+\end{equation}
+\end{enumerate}
+The rational conclusion also holds for $-a/b$ when $a\ne b$, with its
+own quadratic character. The excluded rationals $1$ and $-1$ have their
+usual exceptional orders.
+\end{theorem}
+
+This theorem concerns all the indicated numbers on one and the same set
+of primes. In particular, its growing rational family has order $H^2$
+members. Neither a theorem for each fixed base nor a theorem for each
+fixed finite family gives these quantifiers without additional work.
+
+\begin{corollary}[Exact classification of all power-map collisions]
+\label{cor:powers}
+For $p\in\G_x$, $m=(p-1)/2$, and every integer exponent $j$, the map
+$F_j:\{1,\ldots,H\}\to\F_p^\times$, $F_j(a)=a^j$, satisfies
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Condition on $j$ & Complete description of $F_j$\\
+\midrule
+$m\nmid j$ & Injective\\
+$j\equiv m\pmod{2m}$ & $F_j(a)=\leg{a}{p}$\\
+$j\equiv0\pmod{2m}$ & $F_j(a)=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, $1^j,2^j,\ldots,H^j$ are pairwise distinct modulo $p$
+simultaneously for every $1\le j<(p-1)/2$. For $H\ge4$, the first
+positive exponent with a collision is exactly $(p-1)/2$.
+\end{corollary}
+
+\begin{proof}
+If $a\ne b$ and $a^j=b^j$, then $\ord_p(a/b)$ divides $j$.
+Equation~\eqref{eq:ratio-order} implies $m\mid j$. If $m\mid j$, reduction
+modulo $2m=p-1$ and Euler's criterion give the two remaining rows,
+including negative exponents. At $j=m$, the inputs $1$ and $4$ collide
+when they belong to the interval.
+\end{proof}
+
+\begin{corollary}[Every pair gives a generator of the square subgroup]
+\label{cor:squares}
+For $p\in\G_x$, every ratio of two distinct members of
+$\{1^2,2^2,\ldots,H^2\}$ generates the full group
+$(\F_p^\times)^2$ of quadratic residues.
+\end{corollary}
+
+\begin{proof}
+Here $m=(p-1)/2$ is odd. An element of order $m$ or $2m$ has square of
+order $m$, by $\ord(t^2)=\ord(t)/\gcd(2,\ord(t))$.
+\end{proof}
+
+\section{Accepted repository inputs and dependency scope}
+\label{sec:inputs}
+
+The three requested repositories were inspected. The proof developed here
+uses two families from \texttt{openai/math}; it does not require the
+Anthropic complexity results or any extension of AxiomMath's stated ERH
+scope. The inspected commits are recorded in the source manifest.
+Using only the precise inputs needed keeps the dependency chain explicit.
+
+\subsection{A fixed class of primes with controlled predecessors}
+
+OpenAI R029, Proposition 2.1~\cite{OAI029}, states that if $M$ is a fixed
+positive multiple of $8$, $c\in\{2,4\}$, and
+\[
+ \gcd(u,M)=1,\qquad c\mid u-1,\qquad
+ \gcd((u-1)/c,M/c)=1,
+\]
+then for all sufficiently large $x$ there are
+$\gg_{M,c,u}x/L^2$ distinct primes $p\in(x,2x)$ with
+\[
+ p\equiv u\pmod M,\qquad p-1=cRQ,\qquad Q>x^{9/10}\text{ prime},
+\]
+where every prime factor of the positive integer $R$ lies in $(Y,Z)$.
+The integer $R$ may be composite and may have repeated prime factors.
+The case $R=1$ is allowed by the wording of the input.
+
+We use just the fixed triple $(M,c,u)=(8,2,3)$, whose coprimality
+conditions hold. Thus there is an absolute $c_0>0$ and a set
+$\mathcal R_x$ of at least $c_0x/L^2$ primes satisfying
+\begin{equation}
+ p\equiv3\pmod8,\quad p-1=2RQ,\quad Q>x^{9/10},\quad
+ q\mid R\Longrightarrow Y<q<Z\quad(q\text{ prime}).
+ \label{eq:reservoir}
+\end{equation}
+No modulus grows with $x$ in this invocation.
+
+\subsection{A common zero-free region}
+
+OpenAI R029, Theorem 1.2, asserts that for every cyclotomic field $F$
+containing the twelfth roots of unity and every finite-order Hecke
+character $\chi$ of $F$, the associated $L$-function has no zeros in
+\begin{equation}
+                  \Re s>1-\delta,\qquad \delta=10^{-6}.
+ \label{eq:zero-free-input}
+\end{equation}
+The pole of the principal character at $1$ is permitted. The width is
+common to all fields and characters, without a conductor or height
+restriction. It is the resulting global nonvanishing assertion, rather
+than the intermediate constants in its proof, that is used below.
+
+\subsection{A field-uniform smoothed estimate}
+
+OpenAI R029, Lemma 9.2, supplies the following estimate. Fix a
+nonnegative $f\in C_c^\infty((0,\infty))$. If $K$ has degree $n$,
+absolute discriminant $D$, and Dedekind zeta function zero-free in
+\eqref{eq:zero-free-input}, then
+\begin{equation}
+ \sum_{\mathfrak p}\sum_{j\ge1}
+ \log N\mathfrak p\,
+ f\!\left(\frac{(N\mathfrak p)^j}{x}\right)
+ \ll_f x+x^{1-\delta}(\log D+n).
+ \label{eq:smooth-input}
+\end{equation}
+The constant is independent of $K$ and $x\ge2$. We fix one $f$ that
+is at least $1$ on $[1,2]$. If a rational prime $p\in(x,2x]$ splits
+completely in $K$, its $n$ prime ideals of norm $p$ contribute at least
+$nL$. Positivity therefore gives the uniform consequence
+\begin{equation}
+ S_K(x):=\#\{x<p\le2x:p\text{ splits completely in }K\}
+ \ll \frac{x}{nL}
+       +\frac{x^{1-\delta}(\log D+n)}{nL}.
+ \label{eq:field-splitting}
+\end{equation}
+
+The fixed-base statement in R029, Proposition 2.2, has a base-dependent
+implied constant. We do not sum that statement over the growing family.
+Instead, Section~\ref{sec:kummer} derives the dependence needed here
+directly from \eqref{eq:field-splitting}.
+
+\subsection{Quantitative arithmetic progressions}
+
+OpenAI R159, Theorem 1.1~\cite{OAI159}, states that for every fixed
+$\ell\ge3$ there exist $C_\ell,\beta_\ell,\varepsilon_\ell>0$ such that
+\begin{equation}
+ r_\ell(N)\le C_\ell N
+      \exp\bigl(-\beta_\ell(\log N)^{\varepsilon_\ell}\bigr)
+ \quad(N\ge2).
+ \label{eq:szemeredi}
+\end{equation}
+Here $r_\ell(N)$ is the largest size of a subset of $\{1,\ldots,N\}$
+with no nonconstant $\ell$-term arithmetic progression. This input is
+used only for Theorem~\ref{thm:progressions}; the uniform order theorem
+and the power-map corollaries use R029 alone.
+
+\section{Uniform splitting for moving rational bases}
+\label{sec:kummer}
+
+The point of this section is to retain every dependence on the rational
+base, rather than hiding it in an implied constant.
+
+\begin{lemma}[Degree, discriminant, and zero-free descent]
+\label{lem:kummer}
+Let $h\ge2$, let $t=u/v\ne1$ with coprime positive integers
+$u,v\le h$, and let $q>h$ be prime. Put
+\[
+ E=\Q(\mu_q),\qquad K=E(t^{1/q}),\qquad n=[K:\Q],\quad D=|\operatorname{disc}K|.
+\]
+Then
+\begin{equation}
+ n=q(q-1),\qquad
+ \frac{\log D+n}{n}\le1+2\log q+q\log h.
+ \label{eq:disc-rational}
+\end{equation}
+Every prime outside $uvq$ is unramified in $K$, and $\zeta_K$ has no
+zeros in \eqref{eq:zero-free-input}.
+\end{lemma}
+
+\begin{proof}
+Choose a prime $\lambda\mid uv$. Since $u/v\ne1$ and $(u,v)=1$,
+some such prime exists and has nonzero valuation on $t$. Also
+$\lambda\le h<q$, so $\lambda$ is unramified in $E$. At a prime of
+$E$ above $\lambda$, the valuation of $t$ remains the nonzero integer
+$v_\lambda(u)-v_\lambda(v)$, whose absolute value is at most
+$\log h/\log2<q$. It is not divisible by $q$, so $t$ cannot be a
+$q$th power in $E$.
+
+Because $E$ contains $\mu_q$, adjoining one $q$th root gives a Galois
+extension whose Galois group embeds in $\mu_q$. Its degree is a
+nontrivial divisor of the prime $q$, hence is $q$. This proves the
+degree assertion.
+
+The element $\beta=v t^{1/q}$ is integral and satisfies
+\[
+             \beta^q=A:=uv^{q-1},\qquad K=E(\beta).
+\]
+The relative field discriminant divides the discriminant ideal of
+the integral power basis. The binomial discriminant and discriminant
+tower formula, as used in R029, Lemma 9.1, give
+\begin{equation}
+ D\le q^{q(q-2)}\bigl(q^qA^{q-1}\bigr)^{q-1}.
+ \label{eq:discriminant-product}
+\end{equation}
+Dividing its logarithm by $n=q(q-1)$ gives
+\[
+ \frac{\log D}{n}
+ \le\left(1+\frac{q-2}{q-1}\right)\log q
+     +\frac{q-1}{q}\log A
+ \le2\log q+\log A\le2\log q+q\log h.
+\]
+It also proves unramifiedness away from $uvq$.
+
+For nonvanishing, let $F=\Q(\mu_{12q})$ and $\widetilde K=KF$.
+The extension $\widetilde K/F$ is cyclic. The extension
+$\widetilde K/K$ is abelian, since restriction embeds its Galois
+group into the abelian group $\Gal(F/\Q)$. The abelian Artin
+factorizations identify
+\[
+ \zeta_{\widetilde K}(s)
+    =\prod_{\chi\in\widehat{\Gal(\widetilde K/F)}}L_F(s,\chi),
+ \qquad
+ \frac{\zeta_{\widetilde K}(s)}{\zeta_K(s)}
+    =\prod_{\substack{\chi\in\widehat{\Gal(\widetilde K/K)}\\\chi\ne1}}
+         L_K(s,\chi).
+\]
+The first product is zero-free in the common half-plane by the accepted
+Hecke theorem. Every factor in the second product is an entire
+nonprincipal Hecke $L$-function. A zero of $\zeta_K$ there would
+therefore give a zero of $\zeta_{\widetilde K}$. The simple pole at
+$1$ is not a zero. This proves the claimed descent, with the same
+absolute $\delta$ for every $t$ and $q$.
+\end{proof}
+
+\begin{lemma}[Uniform rational splitting estimate]
+\label{lem:uniform-split}
+With the notation of Lemma~\ref{lem:kummer}, for every $x\ge2$,
+\begin{equation}
+ S_{t,q}(x)\ll
+ \frac{x}{q(q-1)\log x}
+ +\frac{x^{1-\delta}}{\log x}
+           \bigl(1+2\log q+q\log h\bigr),
+ \label{eq:rational-splitting}
+\end{equation}
+with an absolute constant, independent of $t,q,h,x$.
+If $p\nmid uvq$, complete splitting is equivalent to
+\begin{equation}
+       q\mid p-1\quad\hbox{and}\quad t^{(p-1)/q}=1\text{ in }\F_p.
+ \label{eq:splitting-test}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The estimate follows by inserting \eqref{eq:disc-rational} into
+\eqref{eq:field-splitting}. Its constant is independent of the field.
+For the splitting test, apply the binomial Frobenius test of R029,
+Lemma 2.3, to $X^q-A$. If $q\mid p-1$, then
+\[
+ A^{(p-1)/q}=(t v^q)^{(p-1)/q}
+       =t^{(p-1)/q}v^{p-1}=t^{(p-1)/q}\quad\text{in }\F_p.
+\]
+This gives exactly \eqref{eq:splitting-test}.
+\end{proof}
+
+\begin{remark}[An integer specialization]
+\label{rem:integer-split}
+For an integer $a$ with $2\le a\le b<q$, the same argument uses
+the integral generator $a^{1/q}$ directly. The corresponding
+discriminant bound improves to
+\[
+       \frac{\log D+n}{n}\le1+2\log q+\log b.
+\]
+Thus in \eqref{eq:rational-splitting} one may replace $q\log h$
+by $\log b$ for this integer family.
+\end{remark}
+
+\section{Removing all odd index obstructions simultaneously}
+\label{sec:counting}
+
+Write $i_p(t)=(p-1)/\ord_p(t)$ for the index. For the primes in
+\eqref{eq:reservoir}, every odd prime factor of this index belongs
+either to $(Y,Z)$ or equals the large prime $Q$. We bound the number
+of primes that are bad for at least one member of the whole family.
+
+\begin{lemma}[A prime tail]
+\label{lem:prime-tail}
+For $Y\ge3$,
+\begin{equation}
+ \sum_{\substack{q>Y\\q\ {m prime}}}\frac1{q(q-1)}
+                  \ll\frac1{Y\log Y}.
+ \label{eq:prime-tail}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The elementary Chebyshev bound $\pi(T)\ll T/\log T$ bounds the
+number of primes in $(2^jY,2^{j+1}Y]$ by
+$O(2^jY/\log Y)$. On this interval,
+$1/[q(q-1)]\le2/(2^jY)^2$. Summing the resulting geometric series
+proves the assertion. The logarithm in this estimate is retained in
+the choice of height.
+\end{proof}
+
+\subsection{The medium prime factors}
+
+There are at most $H^2$ ordered ratios $a/b$, $1\le a,b\le H$,
+$a\ne b$. Reducing a ratio preserves its height bound. For large $x$,
+$H<Y<Z<x$, so all hypotheses of Lemma~\ref{lem:uniform-split} hold
+for $Y<q<Z$, and the primes $p\in(x,2x)$ do not divide $uvq$.
+
+If a prime $q\mid R$ divides $i_p(a/b)$, then
+$\ord_p(a/b)\mid(p-1)/q$. Equation~\eqref{eq:splitting-test} applies.
+A union bound over all ratios and all such $q$ gives
+\begin{align}
+ E_{\rm med}
+ &\ll \frac{H^2x}{L Y\log Y}
+   +\frac{H^2x^{1-\delta}}{L}
+        \bigl[Z(1+2\log Z)+Z^2\log H\bigr]\notag\\
+ &\ll \frac{H^2x}{L Y\log Y}
+        +\frac{H^2Z^2x^{1-\delta}\log(2H)}{L}.
+ \label{eq:medium-loss}
+\end{align}
+The elementary estimates $\#\{q<Z\}\le Z$ and $\sum_{q<Z}q\le Z^2$
+are sufficient for the error terms. Since $H^2\le Y/L$, the main
+term is
+\begin{equation}
+            O\!\left(\frac{x}{L^2\log Y}\right)
+                  =O(x/L^{21/10})=o(x/L^2).
+ \label{eq:medium-main}
+\end{equation}
+The ratio of the second term in \eqref{eq:medium-loss} to $x/L^2$
+is at most a constant times
+\begin{equation}
+ x^{-\delta}Y Z^2\log(2H)
+ =\exp\bigl(-\delta L+L^{1/10}+2L^{3/10}+O(\log L)\bigr)
+ \longrightarrow0.
+ \label{eq:medium-error-limit}
+\end{equation}
+This is where the common positive width of the zero-free region
+absorbs the growing family and the dependence on its heights.
+
+\subsection{The large prime factor}
+
+If $Q\mid i_p(a/b)$, then
+\[
+  (a/b)^j=1\pmod p\quad\text{for }j=(p-1)/Q<2x^{1/10}.
+\]
+After exchanging numerator and denominator, assume $a>b$. Set
+$J=\lfloor2x^{1/10}\rfloor$ and form the positive integer
+\begin{equation}
+       \mathcal B=\prod_{1\le b<a\le H}\ \prod_{1\le j\le J}(a^j-b^j).
+ \label{eq:large-product}
+\end{equation}
+Every factor is nonzero. Every prime bad in this case divides
+$\mathcal B$, while
+\[
+ \log\mathcal B\le\sum_{b<a}\sum_{j\le J}j\log H
+                    \ll H^2x^{1/5}\log H.
+\]
+A distinct prime $p>x$ contributes at least $L$ to this logarithm.
+Consequently
+\begin{equation}
+ E_{\rm large}\ll\frac{H^2x^{1/5}\log H}{L}=o(x/L^2),
+ \label{eq:large-loss}
+\end{equation}
+since its ratio to $x/L^2$ is bounded by
+$O(Yx^{-4/5}\log H)$.
+
+\subsection{The stronger integer interval on the same primes}
+
+For all positive integers $2\le a\le B=\lfloor Y/L\rfloor$, use
+Remark~\ref{rem:integer-split} and sum over at most $B$ bases.
+The medium-prime loss is
+\begin{equation}
+ \ll\frac{Bx}{L Y\log Y}
+   +\frac{BZx^{1-\delta}(1+\log Z+\log B)}{L}
+                 =o(x/L^2).
+ \label{eq:integer-medium}
+\end{equation}
+The large-prime argument uses
+$\prod_{2\le a\le B}\prod_{j\le J}(a^j-1)$ and costs
+\begin{equation}
+                  O(Bx^{1/5}\log B/L)=o(x/L^2).
+ \label{eq:integer-large}
+\end{equation}
+All these estimates are uniform in the bases. Adding the losses in
+\eqref{eq:medium-loss}, \eqref{eq:large-loss},
+\eqref{eq:integer-medium}, and \eqref{eq:integer-large} still gives
+$o(x/L^2)$.
+
+\subsection{Completion of the order theorem}
+
+Remove these exceptional primes from $\mathcal R_x$. For sufficiently
+large $x$, at least $(c_0/2)x/L^2$ remain. For every remaining prime
+and every rational or positive integer in the asserted families,
+$i_p(t)$ has no odd prime divisor. Because $p\equiv3\pmod8$,
+$v_2(p-1)=1$, and so
+\begin{equation}
+                       i_p(t)\in\{1,2\}.
+ \label{eq:index-two}
+\end{equation}
+Repeated prime factors in $R$ cause no difficulty: any nontrivial
+odd part of the index would still have an odd prime divisor.
+
+Put $m=(p-1)/2$. Euler's criterion states that
+$t^m=\leg{t}{p}$. Combining this with \eqref{eq:index-two} gives
+order $m$ when the character is $1$ and order $2m$ when it is $-1$.
+For a ratio, $\leg{a/b}{p}=\leg{ab}{p}$.
+
+Finally, for every odd $q\mid p-1$ the exponent $(p-1)/q$ is even.
+Hence $(-t)^{(p-1)/q}=t^{(p-1)/q}$. Negating a member of either
+positive family introduces no odd index obstruction. Its order is
+again determined by its own quadratic character. This proves all
+parts of Theorem~\ref{thm:uniform}.
+
+\begin{remark}[What is and is not sharp]
+The universal lower order $(p-1)/2$ is optimal for an interval containing
+$4$, because $4$ is a square. The exponent cutoff in
+Corollary~\ref{cor:powers} is also exact. No optimality is claimed for
+$H$ or the count $x/L^2$. For example, the same estimates allow
+\[
+ H=o\!\left(\sqrt{Y\log Y/L}\right),
+\]
+or a sufficiently small absolute constant times that boundary. The
+displayed $H$ in \eqref{eq:parameters} avoids an unspecified leading
+constant in the height.
+\end{remark}
+
+\section{Short prime progressions and the primitive-root step}
+\label{sec:ap-proof}
+
+There are two separate ingredients here: concentrating the progressions
+into a short enough interval, and making their common difference a
+quadratic nonresidue at every term. The first uses R159; the second is
+an elementary consequence of quadratic reciprocity and $p\equiv3\pmod8$.
+
+\begin{lemma}[Short, disjoint progression extraction]
+\label{lem:packing}
+Fix $\ell\ge3$ and $c>0$. Suppose that
+$A_x\subset(x,2x)\cap\Z$ has size at least $c x/L^2$ for all large $x$.
+Under \eqref{eq:szemeredi}, there are at least
+$c x/(2\ell L^2)$ disjoint $\ell$-term progressions in $A_x$, each
+contained in an interval of $D=D_\ell(x)$ consecutive integers, where
+\begin{equation}
+ D_\ell(x)=\left\lceil
+ \exp\left(\left(\frac4{\beta_\ell}\log L\right)^{1/\varepsilon_\ell}\right)
+ \right\rceil.
+ \label{eq:block-length}
+\end{equation}
+The assertion holds for all sufficiently large $x$, with $\ell$ fixed.
+\end{lemma}
+
+\begin{proof}
+Partition the integer points of $(x,2x)$ into consecutive blocks of
+at most $D$ points. There are at most $x/D+2$ blocks. In each block
+successively remove $\ell$-term progressions as long as one exists.
+Each residual block is progression-free, and translation and padding
+embed it in $[D]$. The total residual size is at most
+\[
+ \left(\frac xD+2\right)r_\ell(D)
+ \le C_\ell(x+2D)\exp\bigl(-\beta_\ell(\log D)^{\varepsilon_\ell}\bigr)
+ \le C_\ell(x+2D)L^{-4}.
+\]
+Since $D=x^{o(1)}$, this is $o(x/L^2)$, and eventually at most
+$c x/(2L^2)$. At least $c x/(2L^2)$ elements were removed, in
+disjoint groups of $\ell$. The stated count follows.
+\end{proof}
+
+\begin{lemma}[Constancy of the step's quadratic character]
+\label{lem:step-sign}
+Let $n\ge2$ and let $p_i=a+id$, $0\le i<n$, be odd primes all congruent to $3$
+modulo $8$, with $0<d<\min_i p_i$. Then $\leg{d}{p_i}$ is
+independent of $i$.
+\end{lemma}
+
+\begin{proof}
+Here $8\mid d$. For every odd prime $\lambda\mid d$, the residues
+$p_i\bmod\lambda$ are constant and nonzero. Quadratic reciprocity
+expresses $\leg{\lambda}{p_i}$ as $\leg{p_i}{\lambda}$ times a
+sign depending only on $p_i\bmod4$, so this symbol is constant.
+The supplementary law gives $\leg{2}{p_i}=-1$ for all $i$.
+Factoring $d$ and multiplying these symbols proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:progressions}]
+Fix $k\ge2$ and set $\ell=2k-1$. Apply Lemma~\ref{lem:packing}
+to $A_x=\G_x$ from Theorem~\ref{thm:uniform}. It produces
+$\gg_k x/L^2$ disjoint progressions of length $2k-1$, each lying
+in an interval of $D_\ell(x)$ consecutive integers. For this fixed
+$\ell$,
+\begin{equation}
+       D_\ell(x)=o(H(x)),\qquad D_\ell(x)=o(B(x)).
+ \label{eq:scale-comparison}
+\end{equation}
+Indeed $\log D_\ell(x)=O_\ell((\log L)^{1/\varepsilon_\ell})$,
+whereas $\log H(x)=\tfrac12L^{1/10}-\tfrac12\log L+o(1)$.
+
+Consider one such progression, with common difference $d_0$. Its
+terms have one common step character $\sigma=\leg{d_0}{p_i}$ by
+Lemma~\ref{lem:step-sign}. If $\sigma=-1$, retain its first $k$
+terms and set $d=d_0$. If $\sigma=1$, retain terms numbered
+$0,2,4,\ldots,2k-2$ and set $d=2d_0$. The supplementary law
+$\leg{2}{p_i}=-1$ makes $\leg{d}{p_i}=-1$ in this second case too.
+Both choices give a $k$-term progression whose diameter is less
+than $D_\ell(x)$. In particular $2\le d\le B(x)$ for large $x$.
+The integer order law \eqref{eq:integer-order} now gives
+$\ord_{p_i}(d)=p_i-1$ at every retained term.
+
+Different original progressions had disjoint sets of terms, so their
+selected progressions still do. Formula~\eqref{eq:block-length}
+has the required diameter form after adjusting the constants.
+
+For two distinct retained primes, the integer $p_j-p_i$ has
+absolute value between $8$ and $D_\ell(x)$, hence belongs to the
+signed integer family in \eqref{eq:integer-order}. It represents
+$p_j$ modulo $p_i$. Thus $\ord_{p_i}(p_j)$ is either $p_i-1$ or
+$(p_i-1)/2$, determined by $\leg{p_j}{p_i}$. Both primes are $3$
+modulo $4$, and quadratic reciprocity says
+\[
+                    \leg{p_j}{p_i}\leg{p_i}{p_j}=-1.
+\]
+Exactly one direction therefore has full order and the other has
+half order, as asserted.
+\end{proof}
+
+\begin{corollary}[A directed cycle in every three consecutive terms]
+\label{cor:cycle}
+In any progression supplied by Theorem~\ref{thm:progressions}, three
+consecutive terms $a,a+d,a+2d$ satisfy
+\[
+ \ord_a(a+d)=a-1,\quad
+ \ord_{a+d}(a+2d)=a+d-1,\quad
+ \ord_{a+2d}(a)=a+2d-1.
+\]
+Every reverse order is half the corresponding maximum.
+\end{corollary}
+
+\begin{proof}
+The first two assertions follow by reducing the larger term modulo the
+preceding term: the residue is the primitive root $d$. For the third,
+$a\equiv-2d\pmod{a+2d}$. At this prime the three Legendre symbols
+of $-1$, $2$, and $d$ are all $-1$. Their product is $-1$, so the
+maximal-order law gives the third assertion: the triple has span
+$2d<D_{2k-1}(x)<B(x)$, so the signed integer order law applies.
+The reverse statements
+follow from Theorem~\ref{thm:progressions}(4).
+\end{proof}
+
+\begin{remark}[Deletion tolerance]
+The same argument works after deleting any fixed fraction less than
+one of the primes in $\G_x$: only the positive constant in its
+lower count changes. Thus the progression conclusion is supported
+by a substantial family of primes inside each dyadic interval.
+It is not a claim that $\G_x$ has positive relative density in all
+primes; the established lower bound is $x/(\log x)^2$.
+\end{remark}
+
+\section{Finite certificates and reproducibility}
+\label{sec:certificates}
+
+The code in this archive uses integer arithmetic and Python's standard
+library. It verifies examples of the order laws and the progression
+conclusion independently of the asymptotic arguments. Its tests include
+primality, complete factorization of $p-1$, exact orders with minimality
+witnesses, the two quadratic-character cases, and direct power-map
+collision counts for the designated smaller examples.
+
+\begin{center}
+\begin{tabular}{rrl}
+\toprule
+Height $h$ & Prime $p$ & Factorization of $p-1$\\
+\midrule
+5 & 3\,539 & $2\cdot29\cdot61$\\
+10 & 36\,563 & $2\cdot101\cdot181$\\
+20 & 433\,883 & $2\cdot401\cdot541$\\
+50 & 16\,034\,219 & $2\cdot2503\cdot3203$\\
+10 & 5\,488\,139 & $2\cdot101^2\cdot269$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each row, every ratio of distinct integers in $[1,h]$ has order
+$m=(p-1)/2$ or $2m$ according to its quadratic character. The last
+row explicitly tests a repeated odd prime factor.
+
+A small example of the progression theorem's structural conclusion is
+\begin{equation}
+                 27779,\quad27803,\quad27827,\quad27851,
+                 \qquad d=24.
+ \label{eq:numerical-ap}
+\end{equation}
+The step $24$ has exact orders $27778,27802,27826,27850$ at the four
+respective primes. The code also checks the reciprocal full/half-order
+law for all six unordered pairs.
+
+These finite heights are selected for illustration. They are not obtained
+by substituting these small primes into the asymptotic formula for $H(x)$,
+and do not verify the ``sufficiently large'' threshold of the theorem.
+The published input constants are not evaluated here; no useful numerical
+onset for the asymptotic count is asserted.
+
+\paragraph{Reproduction.}
+From the archive root, run
+\begin{verbatim}
+python3 code/verify_examples.py
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+\end{verbatim}
+The machine-readable certificates and the verification summary are in
+\texttt{data/}. The exact source revisions, theorem labels, and relevant
+paths are in \texttt{sources/source\_manifest.json}. The separate
+\texttt{formalization\_plan.md} identifies the finite group lemmas and
+analytic interfaces needed for a later Lean development. No numerical
+test is used as a substitute for the uniform estimates in the proof.
+
+\section{Relation to earlier results and the novelty claim}
+\label{sec:novelty}
+
+The fixed-base primitive-root theorem and the common zero-free region are
+inputs from R029, not claims of this note. The fixed-family simultaneous
+prime-base companion is also already in the repository~\cite{OAI029S}.
+The quantitative progression estimate is the input R159. We do not
+restate any of these as a new result.
+
+The proposed contribution has three linked parts. First, the rational
+Kummer estimate \eqref{eq:rational-splitting} tracks field degree and
+discriminant uniformly in a growing numerator-and-denominator box.
+Second, the two exceptional-set estimates leave one set of many primes
+that works for the entire box, yielding the exact all-exponent collision
+classification. Third, the short-block extraction and the choice between
+the original step and twice that step produce prime progressions whose
+spacing itself is a simultaneous primitive root, with the reciprocal
+order law for their terms.
+
+Several relevant comparisons were checked. Moree's work on
+near-primitive roots fixes a rational number and its target index and
+computes GRH-conditional densities~\cite{Moree}. Fan and Pollack prove a
+GRH-conditional asymptotic uniform in a single varying base~\cite{FanPollack}.
+Agrawal and Pollack study finite sets in which some member has very large
+order for almost all primes~\cite{AgrawalPollack}. Vojdanovski's recent
+Artin--Matthews manuscript treats a prescribed fixed finite family with
+its arithmetic obstructions~\cite{Vojdanovski}. These are useful comparisons
+of quantifiers and conclusions; none of those statements alone supplies
+the growing simultaneous rational family above.
+
+Baker and Pollack obtain bounded clusters of consecutive primes, each
+admitting a primitive root from a fixed finite set~\cite{BakerPollack}.
+Bourgain, Konyagin, and Shparlinski estimate how many small integers and
+Farey fractions can lie in cosets of small multiplicative
+subgroups~\cite{BKS}. The theorem here selects primes simultaneously
+excluding every odd-index obstruction for a growing rational box,
+and makes the common difference of an exact arithmetic progression
+a primitive root at every term.
+
+A targeted search did not locate the exact growing-height theorem,
+the complete power-map trichotomy on such intervals, or the combined
+prime-progression theorem stated here. This is evidence for considering
+the result as a candidate new extension, not a certification of global
+priority or an established assessment of its significance. No named
+open problem is claimed solved beyond the source results accepted for
+this task. The sharp claims in this note concern the order floor and
+the first possible power collision; the height and prime-count bounds
+are not claimed best possible.
+
+\appendix
+\section{A general estimate behind the height choice}
+\label{app:general}
+
+The proof gives a flexible finite-family statement that can be reused.
+Let $\mathcal T_x$ contain $N_x$ nontrivial positive reduced rationals
+of height at most $h_x$, with $2\le h_x<Y$, and let $\mathcal R_x$
+be the fixed-class prime set in \eqref{eq:reservoir}. Then the number
+of its primes for which at least one $t\in\mathcal T_x$ has an odd
+prime factor in its index is at most a constant times
+\begin{equation}
+ \frac{N_xx}{L Y\log Y}
+ +\frac{N_xZ^2x^{1-\delta}\log(2h_x)}{L}
+ +\frac{N_xx^{1/5}\log(2h_x)}{L}.
+ \label{eq:general-family}
+\end{equation}
+For the last term, apply the nonzero product argument to each reduced
+ratio after ordering its numerator and denominator. Duplicate ratios
+only reduce the number of exceptional primes. All constants in
+\eqref{eq:general-family} are independent of the particular family.
+
+Thus a sufficient set of conditions for retaining $\gg x/L^2$ primes is
+\begin{align*}
+ &\frac{N_xL}{Y\log Y}\longrightarrow0,\\
+ &N_xZ^2x^{-\delta}L\log(2h_x)\longrightarrow0,\\
+ &N_xx^{-4/5}L\log(2h_x)\longrightarrow0.
+\end{align*}
+The main rational theorem uses $N_x\le H^2\le Y/L$ and $h_x=H$.
+This formulation displays the simultaneous family size as an explicit
+parameter and makes clear which losses would have to improve to enlarge it.
+
+\section{Proof-checking checklist}
+
+The following points were checked independently during development:
+\begin{enumerate}
+\item The cofactor $R$ in \eqref{eq:reservoir} may be composite or have
+repeated prime factors. Removing prime divisors of the index still proves
+\eqref{eq:index-two}; squarefreeness is never used.
+\item The fixed-base implied constant is not treated as uniform. The
+field-uniform input is combined with \eqref{eq:discriminant-product}.
+\item Clearing a rational denominator gives $A=uv^{q-1}$, whose height
+depends on $q$. The factor $q\log h$ is retained through the error sum.
+The degree proof uses valuations of the reduced rational, not a false
+assumption that $q>\log A$.
+\item The prime tail retains $\log Y$. Dropping it would not prove
+the stated $H=\lfloor\sqrt{Y/L}\rfloor$ with a negligible main loss.
+\item The large-factor product has no zero factor, since numerator
+and denominator are unequal positive integers.
+\item The common-difference character is constant along the whole
+progression. Doubling the step changes that character because every
+term is $3$ modulo $8$.
+\item The short-block length is smaller than both height cutoffs for
+each fixed progression length. The argument claims no uniform bound
+when the length grows with $x$.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{OAI029}
+OpenAI, \emph{Primitive roots for every admissible integer base},
+October 4, 2026, family R029. Theorem 1.2, Proposition 2.1,
+Lemma 2.3, and Lemmas 9.1--9.2.
+Repository commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Primitive-roots-for-every-admissible-integer-base-October-4-2026}{Pinned manuscript and sources}.
+
+\bibitem{OAI159}
+OpenAI, \emph{Quasipolynomial Bounds for Arithmetic Progressions},
+September 23, 2026, family R159, Theorem 1.1, source label
+\texttt{ap:main}. Same pinned commit.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026}{Pinned manuscript and sources}.
+
+\bibitem{OAI029S}
+OpenAI, \emph{Simultaneous primitive roots: a conditional lower bound
+for prime bases}, October 4, 2026, companion to R029. Same pinned commit.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Simultaneous-primitive-roots-a-conditional-lower-bound-for-prime-bases-October-4-2026}{Pinned companion}.
+
+\bibitem{Moree}
+P. Moree, \emph{Near-primitive roots},
+Funct. Approx. Comment. Math. \textbf{48} (2013), 133--145.
+\href{https://arxiv.org/abs/1112.5090}{arXiv:1112.5090}.
+
+\bibitem{FanPollack}
+S. Fan and P. Pollack, \emph{Counting primes with a given primitive
+root, uniformly}, 2025.
+\href{https://arxiv.org/abs/2505.05601}{arXiv:2505.05601}.
+
+\bibitem{AgrawalPollack}
+K. Agrawal and P. Pollack, \emph{Finite sets containing near-primitive
+roots}, J. Number Theory \textbf{225} (2021), 360--373.
+\href{https://www.pollack-math.net/research.html}{Author's research list and paper link}.
+
+\bibitem{Vojdanovski}
+V. Vojdanovski, \emph{An Unconditional Artin--Matthews Theorem for
+Simultaneous Primitive Roots}, November 2026.
+\href{https://hexagonmath.org/pdf/2611.00341v1}{Hexagon 2611.00341v1}.
+
+\bibitem{BakerPollack}
+R. C. Baker and P. Pollack, \emph{Bounded gaps between primes with a
+given primitive root, II}, 2014.
+\href{https://arxiv.org/abs/1407.7186}{arXiv:1407.7186}.
+
+\bibitem{BKS}
+J. Bourgain, S. Konyagin, and I. Shparlinski,
+\emph{Distribution on elements of cosets of small subgroups and
+applications}, 2011.
+\href{https://arxiv.org/abs/1103.0567}{arXiv:1103.0567}.
+
+\bibitem{Anthropic}
+Anthropic, \emph{formal-math}, inspected commit
+{\small\texttt{487d55985d80f85f6b749248c513ec43eae38336}}.
+\href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336}{Repository snapshot}.
+Background survey only; not an input to the proofs above.
+
+\bibitem{Axiom}
+AxiomMath, \emph{The extended Riemann hypothesis for totally real fields},
+inspected commit \texttt{c578e9b1b80b7d649bde82eb8f0ff02d176ae301}.
+\href{https://github.com/AxiomMath/erh-totally-real/tree/c578e9b1b80b7d649bde82eb8f0ff02d176ae301}{Repository snapshot}.
+Background survey only; not an input to the proofs above.
+\end{thebibliography}
+\end{document}

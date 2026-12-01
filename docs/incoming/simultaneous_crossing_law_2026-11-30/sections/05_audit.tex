@@ -1,0 +1,124 @@
+\section{Relationship to prior work, dependencies, and verification}
+\label{sec:audit}
+
+\subsection{What is inherited and what is proved here}
+
+The starting operator identity, its characteristic-zero use, and the
+square-root partition-growth mechanism are due to the Anthropic
+manuscript \cite{anthropiceth}. Our positive-characteristic passage
+uses the restricted polynomial quotient, unit-normalized pairing,
+and cumulative-energy construction in Section~\ref{sec:restricted-fock}.
+The quotient itself is the standard rank-one modular Heisenberg
+quotient of Li and Mu \cite{limu}, not a new algebraic object.
+Appendix~\ref{sec:locality-proof} gives the underlying local algebra
+explicitly. Only ordinary algebra, elementary probability, and the
+classical evaluation $\sum_{m\ge1}m^{-2}=\pi^2/6$ enter that upper proof.
+
+The finite lower bound is derived from OpenAI's Euclidean-price
+package \cite{openaiprice}. The needed package is stronger than
+the existence of one spectral point giving the desired prices to
+individual wires. Joint convexity and homogeneity of a compatible
+placement system are used in \eqref{eq:two-cut-price}; they supply
+the seminorm inequality. These properties are stated in the source's
+\texttt{build/hilbert.tex}, theorem labeled \texttt{thm:hilbert},
+and the following seminorm paragraph. Wire values, grouping of
+coincident sites, and spectral normalization are in
+\texttt{build/intro.tex} and \texttt{build/prices.tex}.
+
+No claim is made here that the whole source price theorem has been
+independently proved or that either full upstream Lean project has
+been rebuilt. The repository's own scope document
+\cite{oaiscope} distinguishes its finite-dimensional formal results
+from the manuscript's Hilbert-space extension. Our argument uses
+only a Euclidean plane, but the exact compatible seminorm package is
+still listed explicitly as EP instead of attributing a fresh kernel
+check to it.
+
+\subsection{Nearby results and the novelty boundary}
+
+The common numerical exponent $\sqrt2$ is already present in
+several recent results. It is not by itself a novelty claim.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.70\linewidth}@{}}
+\toprule
+Source & Relevant prior assertion\\
+\midrule
+Anthropic, Appendix B & Polynomially many simultaneous pieces over
+the rationals, with sum of rank logarithms at most
+$2\sqrt2\lambda+O(\log\lambda)$ for equal alphabets.\\[4pt]
+OpenAI tensor geometry & Shifted rectangular crossing as two grouped
+summands, each bounded on its designated cut; sharp common exponent
+for those two rank budgets.\\[4pt]
+Khoruzhii \cite{khoruzhii} & Integral fermionic crossing identities
+over all fields, including characteristic two, and noncommutative
+circuit consequences.\\[4pt]
+Pokutta \cite{pokutta} & Exact-energy refinement of the separate-cut
+construction, with explicit polylogarithmic savings and balanced
+fusion of many wires.\\[4pt]
+Sra \cite{sra} & Euclidean-norm exponents for partial-transpose rank
+and multiquadratic composition, conditional on the stated price and
+crossing inputs.\\[4pt]
+Peng \cite{peng} & Restricted partition-rank statements; its account
+already records the ordinary four-variable crossing exponent.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The candidate contribution here is the combination of:
+\begin{enumerate}
+\item a prime-characteristic construction with only quadratically
+many pieces in the logarithmic input size, where every same piece
+has both rank bounds;
+\item the exact finite inequality
+$\sum r_t^\theta c_t^{1-\theta}\ge2^{L_\theta(\log_2N,\log_2M)}$,
+including fixed-budget border limits;
+\item a matching closed formula for every weight and aspect ratio,
+and the resulting optimality of the simultaneous rank parameter.
+\end{enumerate}
+
+The arbitrary-field aspect alone is already in earlier separate-cut
+work. The source arguments cannot simply be combined by calling
+each summand ``low rank'': the two ranks must belong to the same
+summand, and a decomposition with $N^{\sqrt2+o(1)}$ separate rank-one
+terms has exponentially many terms in $\log N$. Our construction
+keeps only $O((\log N)^2)$ pieces while controlling their rank products.
+
+Targeted searches covered both repositories and primary papers using
+phrases such as ``crossing rank product'', ``simultaneous crossing
+rank'', ``restricted Fock crossing'', and ``crossing characteristic
+two''. The sources above were inspected specifically to avoid claiming
+their results again. Those searches did not locate the exact weighted
+simultaneous statement proved here. This is a bounded novelty check,
+not a guarantee of priority, independent expert acceptance, or the
+resolution of a previously named open conjecture.
+
+\subsection{Exact checks and their role}
+
+Two independent implementations verify the finite algebra in
+characteristics $2,3,5$.
+
+The recursive checker computes modes through the
+creation/annihilation identity; its file is
+\path{code/verify_recursive.py}.
+The direct checker, \path{code/verify_direct.py}, expands the
+normal-ordered monomials, keeping newly created variables separate
+from the input on which derivatives act. The two programs do not
+import each other's mode implementation.
+
+Across thirteen runs, including six exact-energy and seven cumulative
+cases, the programs verify the sum of the pieces entry by entry,
+the equality of the two operator orders, support and grading where
+tested, actual ranks by exact modular Gaussian elimination, and the
+declared rank bounds. The largest cumulative case uses characteristic
+two, $H=E=8$: an $8$ by $9$ pair of alphabets, $33$ pieces, and
+$72$ by $72$ flattened matrices. The JSON logs record every computed
+rank. These finite checks support implementation correctness;
+the general theorem follows from the displayed algebraic and
+asymptotic proofs.
+
+The present archive contains no asserted complete Lean proof of the
+new theorem. A precise formalization plan identifies the quotient,
+integral-mode descent, cumulative dimensions, geometric price
+contract, and border passage that would have to be formalized.

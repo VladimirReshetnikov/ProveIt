@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{17324A}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={ChatGPT},pdftitle={Ramsey multiplicity from the Sidorenko exponent}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Ramsey multiplicity from the Sidorenko exponent}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\la}{\boldsymbol\lambda}
+\newcommand{\profile}{A_{\sigma}}
+\newcommand{\mono}{\mathrm{mono}}
+\setlength{\emergencystretch}{1.5em}
+\title{\color{ink}\bfseries Ramsey multiplicity from the Sidorenko exponent}
+\author{ChatGPT}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed $r$-partite $r$-uniform hypergraph $F$, let $\sigma$ be the supremum, over finite hosts, of the ratio of its log homomorphism density to the log edge density. We prove that the minimum asymptotic fraction of monochromatic labelled copies in $q$ colours is $q^{1-\sigma+o(1)}$. For patterns with at least two edges and prescribed unequal colour proportions $\lambda_i$, the logarithm of the optimum is asymptotic to $\log\sum_i\lambda_i^\sigma$ whenever $\max_i\lambda_i\to0$. One construction satisfies a simultaneous upper bound for each colour, and the proportions can be imposed at every vertex in the limit. The proof assigns an edge to the winner of a competition between independent sequences of maps into a single host. The Sidorenko counterexample in the OpenAI mathematics collection consequently has a strict polynomial saving over random colouring. An unconditional application gives exponent $5/2$ for the 4-uniform loose triangle. For the 3-uniform loose triangle the exponent is $3$, with a necessarily divergent correction factor.
+\end{abstract}
+
+\section{The counting problem}
+A random colouring makes a particular copy of an $e$-edge pattern monochromatic with probability $q^{1-e}$. How much smaller can this probability be in a colouring designed to avoid monochromatic copies? A single colour class can have very few copies at its own density. Using that observation to compute an optimum requires fitting \emph{all} the colour classes together: each edge must receive exactly one colour.
+
+Let $F$ be a finite simple $r$-uniform hypergraph with $v$ vertices and $e\ge1$ edges, where $r\ge2$. We discard isolated vertices, which do not affect densities. Unless otherwise specified $F$ is $r$-partite, meaning that its vertices have a partition into $r$ parts meeting every edge once. Graphs correspond to $r=2$. For a nonempty finite simple host $G$ of the same uniformity put
+\[
+ p(G)=\frac{r!\,|E(G)|}{|V(G)|^r},\qquad
+ t(F,G)=\frac{\operatorname{hom}(F,G)}{|V(G)|^v},\qquad
+ \sigma(F)=\sup_{G:\ 0<p(G)<1}\frac{\log t(F,G)}{\log p(G)} .
+\]
+A homomorphism sends every edge to an edge. The probability of success for one random vertex map is $t(F,G)$. An $r$-partite $F$ maps to a single edge, so $t(F,G)>0$ in the supremum. We use the exponent convention of Lee \cite{Lee}. Nie and Spiro use $s(F)=\sigma(F)-e$ \cite{NS}.
+
+Write $c_q(F)$ for the limiting minimum fraction of monochromatic labelled \emph{injective} copies of $F$ in the complete $r$-graph on $n$ vertices as $n\to\infty$ with $q$ fixed. The denominator is $(n)_v=n(n-1)\cdots(n-v+1)$. Restriction to a random subset shows that the minimum fraction is nondecreasing in $n$, so the limit exists. The copy need not be induced.
+
+\begin{theorem}[Many colours]\label{thm:main}
+For every such $F$,
+\[
+ \lim_{q\to\infty}\frac{\log(1/c_q(F))}{\log q}=\sigma(F)-1 .
+\]
+For all $q\ge2$ one has $c_q(F)\ge q^{1-\sigma(F)}$. Each single finite host $G$ with ratio $\alpha=\log t(F,G)/\log p(G)$ gives a constant $C_G$ independent of $q$ such that $c_q(F)\le C_G q^{1-\alpha}$.
+\end{theorem}
+
+For a graph, Kr\'al', Noel, Norin, Volec and Wei \cite[Theorem 2]{KNNVW} proved that equality with the random benchmark for every palette size is equivalent to Sidorenko's property. This implication has quantitative force already. If a $q_0$-colouring beats the benchmark, taking independent products and using colour tuples raises its deficit ratio to successive powers. This gives some power saving along palette sizes $q_0^j$, and monotonicity extends it to large $q$. Theorem~\ref{thm:main} identifies the \emph{best exponent}. Its proof will also prescribe each colour's density. The single-colour exponent and its role in random Tur\'an theory were studied in \cite{Lee,NS}. The graph application invokes precisely the repository theorem identified in Section~\ref{sec:openai}.
+
+\section{Palettes with prescribed proportions}
+A palette $\la=(\lambda_1,\ldots,\lambda_q)$ consists of positive numbers with sum one. Define $c(F;\la)$ by taking the infimum of the $\liminf$ of the monochromatic fraction over sequences of finite complete colourings with orders tending to infinity and edge proportions tending to $\lambda_i$. This definition covers irrational proportions. Write $A_s(\la)=\sum_i\lambda_i^s$.
+
+\begin{theorem}[Prescribed proportions]\label{thm:weighted}
+Let $\sigma=\sigma(F)>1$. For every sequence of finite palettes with $\max_i\lambda_i\to0$,
+\[
+ \frac{\log c(F;\la)}{\log A_\sigma(\la)}\longrightarrow 1 .
+\]
+The same conclusion holds if, for each fixed palette, each vertex must have asymptotic incident colour proportions $\lambda_i$, with convergence uniform over vertices.
+\end{theorem}
+
+The statements for an unrestricted and an equal-density palette have different feasible sets. Both have the same exponent. At any prescribed palette the independent colouring gives $c(F;\la)\le A_e(\la)$. We give the complementary lower bound and then construct the upper bound that uses the host $G$.
+
+\paragraph{Range of the exponent.}
+One has $e\le\sigma<\infty$. For the first inequality, take a random large simple $r$-graph of fixed edge probability $p_0\in(0,1)$. Its density pair converges in probability to $(p_0,p_0^e)$: collisions have probability $O_F(1/n)$, and disjoint labelled copies use independent edges. For the upper bound, put $F$ inside the complete $r$-partite $r$-graph $K$ with its given part sizes $a_1,\ldots,a_r$. One has $t(F,G)\ge t(K,G)\ge p(G)^{a_1\cdots a_r}$. For the last inequality start with one vertex in each part and clone that vertex $a_j$ times in part $j$, successively for $j=1,\ldots,r$. Conditional on all other parts, the factor involving that part has conditional mean $Z\in[0,1]$, and the cloned density is $\E Z^{a_j}\ge(\E Z)^{a_j}$. At each step all edges contain exactly one vertex of the part being cloned. A single-edge pattern has $\sigma=1$ and monochromatic fraction identically one.
+
+\paragraph{Lower bound.}
+In a finite colouring, write $G_i$ for colour $i$. Then $t(F,G_i)\ge p(G_i)^\sigma$, including empty classes. The monochromatic probability under sampling with replacement is $\sum_i t(F,G_i)$, since $F$ contains an edge. Conditional on the $v$ sampled vertices being distinct, the same experiment counts the injective monochromatic fraction. The two probabilities differ by at most $\binom v2/n$. Also $\sum_i p(G_i)=(n)_r/n^r\to1$. Taking $n\to\infty$ gives $c(F;\la)\ge A_\sigma(\la)$, and Jensen's inequality gives $c_q(F)\ge q^{1-\sigma}$ directly, without prescribing class sizes.
+
+\section{From a single host to all colours}
+The construction can be sampled on demand. For any finite colouring it examines finitely many layers almost surely, since each individual run terminates with probability one.
+
+Fix a finite host $G$. Abbreviate $p=p(G)$, $t=t(F,G)$ and $\alpha=\log t/\log p$, so $t=p^\alpha$. Since the success of all edges implies the success of any one edge, $t\le p$ and $\alpha\ge1$.
+
+\begin{proposition}[Simultaneous bounds for individual colours]\label{prop:sim}
+For any finite palette $\la$ there is a random colouring of complete $r$-graphs of every order, consistent under restriction to vertex subsets, such that each edge has colour $i$ with probability $\lambda_i$, and for any fixed injective copy of $F$
+\[
+ \Prob(\text{all its edges have colour }i)\ \le\ C(p,\alpha)\lambda_i^\alpha,\qquad
+ C(p,\alpha)=\Gamma(1+\alpha)(2/p)^\alpha.
+\]
+Counts on disjoint sets of vertices are independent. The resulting limiting proportions and per-colour bounds are attainable simultaneously by deterministic sequences of colourings.
+\end{proposition}
+
+\begin{proof}
+For each host vertex $x$ of the complete graph being coloured, give $x$ a sequence of independent uniform labels in $V(G)$ for each colour. Denote them by $X_{x,i,j}$ where $j=1,2,\ldots$. All labels are mutually independent. On an $r$-edge $a$ and for colour $i$, layer $j$ succeeds when the labels $\{X_{x,i,j}:x\in a\}$ form an edge of $G$. Let $L_{i,a}$ be the number of consecutive successes starting at layer one. For one edge
+\[
+ \Prob(L_{i,a}\ge l)=p^l.
+\]
+For the edges of one injective $F$-copy, requiring every run to last at least $l$ means that the first $l$ vertex maps are all homomorphisms. Consequently
+\begin{equation}
+ \Prob\!\left(\min_{a\in E(F)} L_{i,a}\ge l\right)=t^l.\label{eq:joint}
+\end{equation}
+This equality keeps the dependence between overlapping edges within a layer.
+
+Given $L_{i,a}=l$, sample $U_{i,a}$ uniformly in $[p^{l+1},p^l]$, with independent auxiliary randomness at each edge and colour. The interval has length $(1-p)p^l$, exactly the probability of that run length. Thus $U_{i,a}$ is uniform on $[0,1]$ for a fixed edge. Put $Y_{i,a}=-\log(1-U_{i,a})$. Assign edge $a$ to the colour minimizing $Y_{i,a}/\lambda_i$. For this edge the variables being minimized are independent exponentials of rates $\lambda_i$. Integration of $\lambda_i e^{-\lambda_i x}\prod_{j\ne i}e^{-\lambda_j x}$ shows that colour $i$ wins with probability $\lambda_i$. Ties have probability zero.
+
+Fix one colour $i$ and one copy of $F$. Put $M=\max_{a\in E(F)}Y_{i,a}$. For $0<u\le1$ choose $l\ge0$ with $p^{l+1}<u\le p^l$. If $M\le u$, then each $U_{i,a}\le1-e^{-u}\le u\le p^l$, so every run lasts at least $l$ almost surely. Equation~\eqref{eq:joint} gives
+\begin{equation}
+ \Prob(M\le u)\le t^l=(p^l)^\alpha\le p^{-\alpha}u^\alpha.\label{eq:smallball}
+\end{equation}
+The bound also holds for $u>1$ by the trivial bound one.
+
+Condition on all randomness of colour $i$ on the copy. Choose the first edge $a_*$ attaining the maximum $M$, according to a fixed ordering. If $i$ wins the entire copy, all competing clocks at $a_*$ must exceed $M/\lambda_i$. Those clocks remain independent with their original laws because the choice of $a_*$ used only colour $i$. Thus, with $h=(1-\lambda_i)/\lambda_i$,
+\[
+ \Prob(i\text{ wins }F)\le\E e^{-hM}
+ =h\int_0^\infty e^{-hu}\Prob(M\le u)\,du
+ \le p^{-\alpha}\Gamma(1+\alpha)h^{-\alpha}.
+\]
+For $\lambda_i\le 1/2$ this proves the asserted bound. For larger $\lambda_i$ the bound follows from probability at most one (and covers the one-colour case). All prescribed events on disjoint vertex sets use disjoint randomness. Each normalized count has variance $O_F(1/n)$, since two random injections have intersecting images with probability $O_F(1/n)$. For fixed $q$ this gives simultaneous convergence in probability of the edge proportions and all the copy counts to their expectations. Taking one suitable realization at each sufficiently large order proves the last claim.
+\end{proof}
+
+\paragraph{Computing the exponent.}
+For the equal palette Proposition~\ref{prop:sim} gives $c_q(F)\le C(p,\alpha)q^{1-\alpha}$. Taking logarithms, then a limit inferior in $q$, then the supremum over finite $G$ proves Theorem~\ref{thm:main}. The order of the operations matters: the constant need not stay bounded as $G$ changes.
+
+For a prescribed palette, summing the proposition gives $c(F;\la)\le C(p,\alpha) A_\alpha(\la)$. Whenever $1<\alpha\le\sigma$, Jensen's inequality under the size-biased distribution $\Prob(I=i)=\lambda_i$ gives
+\[
+ A_\alpha(\la)=\E\big[(\lambda_I^{\sigma-1})^{(\alpha-1)/(\sigma-1)}\big]
+ \le A_\sigma(\la)^{(\alpha-1)/(\sigma-1)}.
+\]
+Since $A_\sigma(\la)\le(\max_i\lambda_i)^{\sigma-1}\to0$, the fixed constant disappears on the log scale. Combining with the lower bound and choosing host exponents arbitrarily close to $\sigma$ proves the first assertion of Theorem~\ref{thm:weighted}. In particular an attained single-host exponent would give multiplicative-constant bounds at every palette. Section~\ref{sec:finite-examples} illustrates why such a conclusion requires more information.
+
+\paragraph{Different patterns in different colours.}
+The same construction can bound colour $i$ on a pattern $F_i$ using a host $G_i$ of its own (all patterns have uniformity $r$). One uses the corresponding $p_i=p(G_i)$ in the interval defining $U_{i,a}$. Each competing clock on a fixed edge still has the specified exponential law. The proof for the focal colour then gives $\Prob(F_i\text{ entirely in }i)\le C(p_i,\alpha_i)\lambda_i^{\alpha_i}$ with $\alpha_i=\log t(F_i,G_i)/\log p_i$. These bounds hold simultaneously. For a fixed finite list of pattern--host pairs, their constants have a common upper bound independent of palette size.
+
+\input{regularity}
+
+\section{The 35-vertex bipartite graph}\label{sec:openai}
+Let $B$ be the incidence graph on thirteen points $0,\ldots,12$ and the following twenty-two faces, with an edge for each containment:
+\[
+\begin{array}{llll}
+(0,1,3)&(0,1,9)&(0,2,3)&(0,2,9)\\
+(1,3,10)&(1,7,10)&(1,7,12)&(1,9,12)\\
+(2,3,4)&(2,4,9)&(3,4,11)&(3,10,11)\\
+(4,8,9)&(4,8,11)&(5,6,7)&(5,6,11)\\
+(5,7,10)&(5,10,11)&(6,7,12)&(6,8,11)\\
+(6,8,12)&(8,9,12)&&
+\end{array}
+\]
+The OpenAI manuscript \cite[Table 1 and Theorem 1.1]{OpenAI} supplies a finite host $G_*$ with $t(B,G_*)<p(G_*)^{66}$. We use this strict inequality as a premise. Its single-colour tensor amplification is already Corollary 1.2(i) there. The estimates below concern simultaneous edge-colour classes.
+
+\begin{corollary}\label{cor:graph}
+There is a real $0<\Delta\le10$ such that
+\[
+ c_q(B)=q^{-65-\Delta+o(1)},\qquad \Delta=\sigma(B)-66.
+\]
+For a diffuse prescribed palette the logarithm of the optimum is asymptotic to $\log\sum_i\lambda_i^{66+\Delta}$, even under the vertex degree condition of Theorem~\ref{thm:weighted}.
+\end{corollary}
+\begin{proof}
+Since $0<p(G_*)<1$, the strict repository inequality gives $\sigma(B)>66$. To bound it above, join one face to the ten points it misses. This makes a bipartite graph $B^+$ with $76$ edges and a vertex adjacent to the entire opposite part. Conlon, Fox and Sudakov \cite{CFS} proved Sidorenko's inequality for exactly this structural condition. Consequently $t(B,G)\ge t(B^+,G)\ge p(G)^{76}$ for every $G$, giving $\sigma(B)\le76$. Apply the two theorems.
+\end{proof}
+
+The independent colouring gives $q^{-65}$. A single strict repository witness already gives a bound $C_*q^{-65-\delta_*}$ without an $o(1)$ in the exponent, with $\delta_*=\log(t(B,G_*)/p(G_*)^{66})/\log p(G_*)>0$. The optimal saving $\Delta$ is the supremum of these witness savings. Neither its numerical value nor a threshold on $q$ is needed for the strict separation. The result concerns $q\to\infty$ and leaves the two-colour multiplicity open here.
+
+\input{examples}
+
+\section{Further questions and verification}
+\begin{enumerate}
+\item For the incidence graph $B$, can one exhibit a small host whose homomorphism counts certify a numerical positive lower bound on $\Delta$? The transitive reduction gives a class of hosts in which to look. Improving the upper bound $10$ is a separate one-colour problem.
+\item For triforces, what is the order of $q^3c_q$ between divergence and the subpolynomial upper bound? It would be useful to relate this factor to the full one-colour extremal function at densities comparable to $1/q$.
+\item For which patterns does $c_q(F)$ stay within a constant factor of $q^{1-\sigma(F)}$? Attaining the optimal exponent in one finite host suffices. The triforce rules out an affirmative answer for all partite patterns.
+\end{enumerate}
+
+The proof of the transfer theorem is given above in ordinary mathematics. The accompanying Python program checks finite combinatorial and probabilistic calculations. The repository's Lean comparator concerns the single-colour input for $B$ \cite{OpenAIlean}. No formalization of the transfer theorem is claimed. The cited works distinguish the prior qualitative commonness theorem, the established single-colour exponents, and the multicolour conclusions derived here. A targeted literature search did not locate the exponent identity or its prescribed-proportion version. Priority remains to be established.
+
+\begin{thebibliography}{9}
+\bibitem{CFS} D. Conlon, J. Fox and B. Sudakov. \emph{An approximate version of Sidorenko's conjecture}. \href{https://arxiv.org/abs/1004.4236}{arXiv:1004.4236}.
+\bibitem{FSSSZ} J. Fox, A. Sah, M. Sawhney, D. Stoner and Y. Zhao. \emph{Triforce and Corners}. \href{https://arxiv.org/abs/1903.04863}{arXiv:1903.04863}, Theorems 1.4 and 1.5 and Section 2.
+\bibitem{KNNVW} D. Kr\'al', J. A. Noel, S. Norin, J. Volec and F. Wei. \emph{Non-bipartite $k$-common graphs}. Combinatorica 42 (2022), 87--114. \href{https://arxiv.org/abs/2006.09422}{arXiv:2006.09422}, Theorem 2.
+\bibitem{Lee} H. Lee. \emph{On Sidorenko exponents of hypergraphs}. \href{https://arxiv.org/abs/2509.08680}{arXiv:2509.08680}.
+\bibitem{NS} J. Nie and S. Spiro. \emph{Sidorenko hypergraphs and random Tur\'an numbers}. Combinatorial Theory 5 (2025). \href{https://doi.org/10.5070/C65465676}{doi:10.5070/C65465676}, Corollary 1.10.
+\bibitem{OpenAI} OpenAI. \emph{A counterexample to Sidorenko's conjecture}. September 23, 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/paper.pdf}{Manuscript at pinned revision}, Theorem 1.1, Corollary 1.2 and Table 1.
+\bibitem{OpenAIlean} OpenAI. \emph{Scope of formalization for family 161}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/161.md}{Comparator documentation}.
+\bibitem{Szegedy} B. Szegedy. \emph{Sparse graph limits, entropy maximization and transitive graphs}. \href{https://arxiv.org/abs/1504.00858}{arXiv:1504.00858}.
+\end{thebibliography}
+\end{document}

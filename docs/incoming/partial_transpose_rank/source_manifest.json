@@ -1,0 +1,142 @@
+{
+  "manuscript": "Sharp partial-transpose rank tradeoffs",
+  "review_date": "2026-11-30",
+  "review_date_timezone": "America/Los_Angeles",
+  "status": "Complete mathematical deductions relative to two accepted repository inputs; candidate historical novelty; not formally verified in Lean.",
+  "repositories": [
+    {
+      "repository": "https://github.com/openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "role": "Direct theorem inputs",
+      "files": [
+        {
+          "path": "preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex",
+          "label": "thm:main",
+          "role": "Accepted Euclidean spectral-price input (EP)",
+          "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex",
+          "inspected_local_copy_sha256": "6ac829c83130dd8b6f484e51a07853a002e043eb81b0e327bfeb9ecce2b06800",
+          "redistributed": false
+        },
+        {
+          "path": "preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/curvature.tex",
+          "label": "thm:crossing",
+          "role": "Accepted shifted-crossing input (SC)",
+          "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/curvature.tex",
+          "inspected_local_copy_sha256": "97527cee004c8a127a636267bddd403d4c958b310bc23ea946902d82ea8f6584",
+          "redistributed": false
+        },
+        {
+          "path": "preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/crossing-appendix.tex",
+          "label": null,
+          "role": "Integral finite construction underlying shifted crossing",
+          "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/crossing-appendix.tex",
+          "inspected_local_copy_sha256": "b704528371b192ae82cb3ce578c2c232c2b619c299b2ba05529d7bab18f91b4f",
+          "redistributed": false
+        },
+        {
+          "path": "preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex",
+          "label": "lem:spectral-closure",
+          "role": "Source closure argument, also proved in this manuscript",
+          "url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex",
+          "inspected_local_copy_sha256": "46a1abf2986c72353b12d2d1dd821b3d2237cdb192c318a786f4fa819bbcf3f3",
+          "redistributed": false
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/anthropics/formal-math",
+      "commit": "487d55985d80f85f6b749248c513ec43eae38336",
+      "role": "Earlier crossing construction lineage; the selected proof uses the stronger shifted form from OpenAI",
+      "path": "eth"
+    },
+    {
+      "repository": "https://github.com/AxiomMath/erh-totally-real",
+      "commit": "c578e9b1b80b7d649bde82eb8f0ff02d176ae301",
+      "role": "Investigated as an alternative research direction; not a dependency of the delivered theorem"
+    }
+  ],
+  "comparison_sources": [
+    {
+      "author": "Suvrit Sra",
+      "title": "Euclidean Tensor Prices and Sharp Multiquadratic Composition Bounds",
+      "version": "2611.01066v1",
+      "url": "https://hexagonmath.org/2611.01066v1",
+      "pdf_url": "https://hexagonmath.org/pdf/2611.01066v1",
+      "relevant_parts": [
+        "Theorem 1.1",
+        "Theorem 3.2",
+        "Section 4"
+      ],
+      "role": "Known unrestricted fixed-arity optimum and finite/border bounds"
+    },
+    {
+      "author": "Xuyang Peng",
+      "title": "Restricted partition rank of products of diagonal tensors",
+      "version": "2611.01470v1",
+      "url": "https://hexagonmath.org/2611.01470v1",
+      "pdf_url": "https://hexagonmath.org/pdf/2611.01470v1",
+      "relevant_parts": [
+        "Appendix A, Lemma A.1"
+      ],
+      "role": "Known variable-direction vector lower-bound mechanism"
+    },
+    {
+      "author": "Kirill Khoruzhii",
+      "title": "Crossing decomposition for subquadratic noncommutative circuits",
+      "url": "https://lemmata.iol.berlin/crossing-decomposition",
+      "role": "Crossing construction lineage"
+    },
+    {
+      "author": "Sebastian Pokutta",
+      "title": "Exact-energy crossing decompositions and balanced fusion",
+      "url": "https://lemmata.iol.berlin/energy-shell-crossings",
+      "role": "Existing finite crossing refinements and balanced fusion"
+    },
+    {
+      "authors": [
+        "Benjamin Rossman",
+        "Davidson Zhu"
+      ],
+      "title": "Multi-Quadratic Sum-Of-Squares Lower Bounds Imply VNC^1 != VNP",
+      "doi": "10.4230/LIPIcs.ITCS.2026.113",
+      "url": "https://doi.org/10.4230/LIPIcs.ITCS.2026.113",
+      "role": "Definition and complexity context for partial-transpose rank"
+    },
+    {
+      "authors": [
+        "Ky Fan",
+        "Alan J. Hoffman"
+      ],
+      "title": "Lower bounds for the rank and location of the eigenvalues of a matrix",
+      "publication": "NBS Applied Mathematics Series 39 (1954), pages 117-130",
+      "role": "Classical diagonal-mass/rank inequality; original attribution checked through Lavi, not a page-by-page audit of the original volume"
+    },
+    {
+      "author": "Yair Lavi",
+      "title": "Vector Packing and Sharp Bounds for Matrices of Bounded Rank",
+      "version": "2611.00449v1",
+      "url": "https://hexagonmath.org/2611.00449v1",
+      "pdf_url": "https://hexagonmath.org/pdf/2611.00449v1",
+      "relevant_parts": [
+        "Discussion preceding Theorem 5.4"
+      ],
+      "role": "Modern presentation and attribution of the classical diagonal-mass inequality"
+    }
+  ],
+  "claimed_new_derivations": [
+    "Exact one-versus-three rank-exponent region",
+    "Matching construction with one forbidden transpose type",
+    "Sharp restricted family with local rates (u,u,v)",
+    "Complete two-type rectangular budget region",
+    "Explicit finite geometric inequalities",
+    "Cancellation and total-variation applications with an affine refinement"
+  ],
+  "limitations": [
+    "Literature search is bounded and does not certify priority",
+    "The rank results are asymptotic, not exact finite-dimensional minima",
+    "Algebraic border rank is not fixed-error numerical approximation",
+    "Finite Python checks do not prove the general theorems",
+    "No completed Lean formalization is supplied"
+  ],
+  "source_redistribution": "External source documents are referenced, not bundled. Section 2 of paper.tex states the exact accepted mathematical inputs."
+}

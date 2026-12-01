@@ -1,0 +1,56 @@
+\section{Transporting defects and proving the characteristic dichotomy}
+\label{sec:dichotomy}
+
+\begin{lemma}[Two faithful transports]\label{lem:transport}
+If $i:G\hookrightarrow S$ is a group embedding and $k\hookrightarrow K$ is a field extension, the induced maps
+\[
+ k[G]\longrightarrow k[S]\longrightarrow K[S]
+\]
+are injective unital algebra homomorphisms. In particular, a pair with $ab=1\ne ba$ retains both properties under either map.
+\end{lemma}
+\begin{proof}
+Distinct group basis elements remain distinct under $i$, and a nonzero coefficient remains nonzero under the field inclusion. Both maps preserve multiplication on basis elements and hence on finite sums. Their units map to the group identity with coefficient one. Applying either injection to $ba-1$ preserves its nonvanishing.
+\end{proof}
+
+\begin{proposition}[All positive characteristics on one group]\label{prop:positive}
+Let $S$ be the simple $\Finf$ group of Corollary~\ref{cor:universal-hyperbolic-simple}. For every prime $p$ choose an embedding $G_p\hookrightarrow S$ using part (i). Then there are $\alpha_p,\beta_p\in\F_p[S]$ with
+\begin{equation}\label{eq:pairS}
+ \alpha_p\beta_p=1,\qquad \beta_p\alpha_p\ne1.
+\end{equation}
+Thus $k[S]$ is not directly finite for every field $k$ of positive characteristic.
+\end{proposition}
+\begin{proof}
+Transport the pair from Input Theorem~\ref{input:allprime} through the subgroup embedding. If $\Char k=p$, the prime subfield gives a canonical injection $\F_p\hookrightarrow k$, so Lemma~\ref{lem:transport} transports the same pair to $k[S]$. A ring that is not directly finite is not stably finite, since the case of $1\times1$ matrices is already a failure.
+\end{proof}
+
+\begin{proposition}[The characteristic-zero side]\label{prop:zero}
+For every group $G$ and every field $k$ of characteristic zero, $k[G]$ is stably finite.
+\end{proposition}
+\begin{proof}
+We recall the classical argument \cite{Montgomery1969}. First let $k=\C$. The left regular representation faithfully embeds $\C[G]$ in the finite group von Neumann algebra $\mathcal N(G)$, which has its faithful finite trace. Its matrix algebras are finite von Neumann algebras as well.
+
+For completeness, in a finite von Neumann algebra suppose $AB=I$. The operator $B$ is bounded below, since $\|x\|=\|ABx\|\le\|A\|\,\|Bx\|$. Its polar decomposition $B=V|B|$ therefore has $V^*V=I$ and invertible $|B|$. The trace identity
+\[
+ \tau(VV^*)=\tau(V^*V)=\tau(I)
+\]
+and faithfulness imply $VV^*=I$. Hence $V$, and then $B$, is invertible, and $BA=I$. This proves direct finiteness at every matrix size over $\C[G]$.
+
+Now take matrices $A,B\in\Mat_n(k[G])$ with $AB=I$. Their finitely many coefficients generate a finitely generated extension $k_0/\Q$. Such a field embeds in $\C$: map a finite transcendence basis to algebraically independent complex numbers and extend across the resulting finite algebraic extension. Thus $\Mat_n(k_0[G])$ embeds in $\Mat_n(\C[G])$. The complex case yields $BA=I$ there, and injectivity gives the same equality in $\Mat_n(k[G])$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(i)--(ii)]
+Corollary~\ref{cor:universal-hyperbolic-simple} supplies one simple $\Finf$ group containing every hyperbolic group. It is infinite because it contains $\Z$. Propositions~\ref{prop:positive} and~\ref{prop:zero} give exactly the equivalences in \eqref{eq:dichotomy}. The same $S$ is retained throughout.
+\end{proof}
+
+\begin{corollary}\label{cor:noquotients}
+The group $S$ has a decidable word problem and no nontrivial finite quotient. Every finite-orbit configuration in $A^S$, for any finite alphabet $A$, is constant.
+\end{corollary}
+\begin{proof}
+Type $\Finf$ supplies a finite presentation. In an infinite simple finitely presented group, run two enumerations on a word $w$: enumerate proofs that $w=1$, and enumerate proofs that every fixed generator lies in the normal closure of $w$. If $w=1$, the first succeeds and the second does not. If $w\ne1$, simplicity implies that its normal closure is the whole group, so the second succeeds. This decides the word problem.
+
+A homomorphism from $S$ to a finite group has normal kernel. Simplicity makes it either trivial or injective, and an infinite group cannot inject into a finite one. A finite orbit of a configuration defines a homomorphism from $S$ to the finite symmetric group on that orbit; it is therefore trivial. A shift-invariant configuration is constant because the shift action on its coordinate set $S$ is transitive.
+\end{proof}
+
+\begin{remark}[What is not transferred]
+Subgroup inclusion transfers the group-algebra defect, not geometric properties of the ambient group. We do not assert that $S$ is hyperbolic, CAT$(0)$, or torsion-free. In fact it contains every finite group, since finite groups are word-hyperbolic; in particular it has torsion of arbitrarily large order. Type $\Finf$ must not be confused with a finite-dimensional classifying space.
+\end{remark}

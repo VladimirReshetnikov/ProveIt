@@ -1,0 +1,878 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,fancyhdr}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Sharp common-core stability: optimal repair of near-extremal subspace arrangements},pdfauthor={ChatGPT; prepared for Vladimir Reshetnikov},pdfsubject={Sharp incidence inequalities, common information, and exact dimension deletion}}
+\definecolor{ink}{HTML}{19324D}
+\definecolor{core}{HTML}{335C81}
+\definecolor{shared}{HTML}{D08C35}
+\definecolor{private}{HTML}{39877B}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink} Sharp common-core stability}
+\fancyhead[R]{\small Research report}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Ent}{\operatorname{H}}
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pin}{\texttt{b7d97c7142f09a3501704515d62473386c9e8f84}}
+
+\title{\color{ink}\bfseries Sharp common-core stability\\[5pt]
+\large Optimal repair of near-extremal subspace arrangements}
+\author{Research report prepared for Vladimir Reshetnikov\\with ChatGPT}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a sharp answer to the research question ``Stability of sharp equality,
+not merely directness'' in the ProveIt manuscript on incidence-span
+inequalities. A family of subspaces indexed by a strictly balanced uniform
+hypergraph satisfies the sharp inequality $R\le\mu\Delta$, where $R$ measures
+total linear redundancy and $\Delta$ measures excess local span. Equality
+means that all dependence is a single common subspace. We prove that the exact
+minimum number of dimensions that must be deleted to reach this equality
+structure is
+\[
+ D=R-(m-1)\dim\bigcap_e H_e
+ \ \le\ \frac{\mu_*}{\mu-\mu_*}(\mu\Delta-R),
+\]
+where $\mu_*$ is the largest density of a proper edge support. The coefficient
+is optimal over every field, even for equal-dimensional nonzero spaces with
+an arbitrarily large common intersection. The repair preserves both the entire
+common intersection and the entire collective span. The proof constructs
+quotient flags that never create an artificial common intersection.
+We also prove a sharp form without balance assumptions, a fractional-partition
+extension, and a finite-field information theorem: local linear records can
+be compressed without any collective information loss until their remaining
+dependence is exactly shared information. For the repository's 13-vertex,
+33-edge graph, the new bound is $11R\le31\Delta+11c$.
+\end{abstract}
+
+\noindent\textbf{Status and scope.}
+The universal statements are proved below using finite-dimensional linear
+algebra. Exact computational checks accompany the proofs. The result resolves
+the stated question in the inspected repository source; historical priority
+beyond the targeted literature comparison is not certified. This is a research
+manuscript with mathematical review, not a completed Lean formalization.
+
+\section{What the result says, and where it comes from}
+\label{sec:introduction}
+
+Suppose a collection of people each holds a collection of linear
+measurements. Their records may overlap in many complicated ways. There is one
+particularly simple pattern: everyone knows the same common information, and
+each person's remaining information is private and independent of all the
+other private information. How much must be removed from the individual
+records to obtain this pattern? Can all collectively known information survive
+the removal?
+
+For the linear model, this report answers both questions exactly and gives a
+sharp stability bound. The amount removed is controlled by how nearly an
+optimal incidence inequality is attained. The bound does not depend on the
+ambient dimension or on the size of the common information. In particular,
+millions of redundant common coordinates need not be deleted.
+
+The starting point is ProveIt's manuscript
+\emph{Sharp Stability Constants for Fractional Covers and Incidence Spans}
+\cite{ProveIt}, at repository commit \pin. Its Section 4 proves a sharp
+incidence-span inequality, a directness-repair theorem, and a classification of
+the equality cases for strictly balanced hypergraphs. Its later question
+headed \emph{Stability of sharp equality, not merely directness} asks whether
+small slack forces proximity, under a specified dimension-edit distance, to
+the common-core equality configurations, with a bound using the density gap.
+The exact coefficient in this report supplies that bound.
+
+The previous directness repair removes all redundancy, including a possibly
+large common subspace. Here an optimal repair keeps the common subspace
+intact. The extra argument is a choice of quotient flag that prevents new
+common directions from appearing in intermediate quotients. Sections
+\ref{sec:flag}--\ref{sec:proof} prove this without importing any unproved
+geometric, number-theoretic, or probabilistic claim from the repository.
+
+\section{Definitions and the main theorem}
+\label{sec:main}
+
+Let $\mathcal H=(V,E)$ be a finite simple $a$-uniform hypergraph: every edge
+$e\in E$ is an $a$-element subset of $V$, and distinct edges are distinct
+subsets. Assume $a\ge1$, $m=|E|\ge3$, and that there are no isolated vertices.
+Write $v=|V|$. Ordinary simple graphs are the case $a=2$.
+
+For an edge support $F\subseteq E$, put
+\[
+ V(F)=\bigcup_{e\in F}e,
+ \qquad
+ \rho(F)=\frac{|F|-1}{|V(F)|-a}\quad (|F|\ge2).
+\]
+The denominator is positive: two distinct $a$-element edges have a union
+larger than $a$. Define the full-support density and the largest proper-support
+density by
+\begin{equation}
+ \mu=\frac{m-1}{v-a},\qquad
+ \mu_* = \max_{\substack{F\subsetneq E\\ |F|\ge2}}\rho(F).
+ \label{eq:densities}
+\end{equation}
+Both are positive. The hypergraph is \emph{strictly $a$-balanced} exactly when
+$\mu>\mu_*$, meaning that its full support has strictly larger density than
+every proper support. We reserve $\mu$ for the full-support value even when
+balance is not assumed; in that case it need not be the largest density.
+
+Assign a finite-dimensional vector subspace $H_e$ to each edge, over an
+arbitrary field $\F$. All spaces lie in one vector space; calculations can be
+restricted to their finite-dimensional sum. Set
+\begin{equation}
+ \begin{gathered}
+ U=\sum_{e\in E}H_e,\qquad U_x=\sum_{e\ni x}H_e,\qquad
+ C=\bigcap_{e\in E}H_e,\qquad c=\dim C,\\
+ R=\sum_{e\in E}\dim H_e-\dim U,\qquad
+ \Delta=\sum_{x\in V}\dim U_x-a\dim U.
+ \end{gathered}
+ \label{eq:parameters}
+\end{equation}
+Here $R$ is the dimension of the kernel of the addition map
+$\bigoplus_e H_e\to U$. It counts all linear relations, including relations
+that cannot be seen in pairwise intersections.
+
+\begin{definition}[Deletion distance to a common-core arrangement]
+A repaired family consists of subspaces $H'_e\subseteq H_e$ such that, for
+some subspaces $C'$ and $P_e$,
+\[
+ H'_e=C'\oplus P_e,
+ \qquad \sum_e H'_e=C'\oplus\bigoplus_e P_e.
+\]
+The deletion cost is $\sum_e(\dim H_e-\dim H'_e)$. Let $D$ be the minimum
+cost over all such families. This definition permits both a smaller common
+subspace and a smaller collective span.
+\end{definition}
+
+\newpage
+\begin{theorem}[Exact repair and sharp incidence bound]
+\label{thm:main}
+For every family above,
+\begin{equation}
+ \boxed{D=R-(m-1)c.}
+ \label{eq:exactcost}
+\end{equation}
+An optimal repair can preserve both $C$ and $U$: one can choose
+\begin{equation}
+ C\subseteq H'_e\subseteq H_e,\qquad
+ H'_e=C\oplus P_e,\qquad U=C\oplus\bigoplus_eP_e.
+ \label{eq:repair}
+\end{equation}
+Without any balance assumption,
+\begin{equation}
+ \boxed{D\le\mu_*\bigl(\Delta-(v-a)c\bigr),}
+ \label{eq:unbalanced}
+\end{equation}
+or equivalently,
+\begin{equation}
+ \boxed{R\le\mu_*\Delta+\bigl(m-1-\mu_*(v-a)\bigr)c.}
+ \label{eq:refined}
+\end{equation}
+The coefficient $\mu_*$ in \eqref{eq:unbalanced} is the smallest possible
+uniform coefficient, over every field.
+
+If the hypergraph is strictly $a$-balanced, define the extremal slack
+$S=\mu\Delta-R$. Then $S\ge0$ and
+\begin{equation}
+ \boxed{D\le \frac{\mu_*}{\mu-\mu_*}\,S.}
+ \label{eq:stability}
+\end{equation}
+The coefficient in \eqref{eq:stability} is optimal. It remains optimal when
+all $H_e$ are required to have the same positive dimension, with a common
+intersection of any prescribed finite dimension.
+\end{theorem}
+
+The quantity $\Delta_0=\Delta-(v-a)c$ is itself nonnegative. Both $D$ and
+$\Delta_0$ are defects of the quotient family $H_e/C$ in $U/C$. Thus
+\eqref{eq:unbalanced} compares the two defects after the genuine common
+information has been removed from the calculation, while keeping that
+information in the repaired spaces.
+
+For $m=2$, put $\mu_*=0$. Any pair of subspaces already has the common-core
+form: $R=c$ and $\Delta=(v-a)c$. Hence $D=S=0$. The substantive stability
+problem starts with three spaces.
+
+\section{The quotient choice that makes the proof work}
+\label{sec:flag}
+
+\begin{lemma}[Preserving zero total intersection]
+\label{lem:zero}
+Let $A_1,\ldots,A_m$ be subspaces spanning a nonzero finite-dimensional space
+$W$, with $\bigcap_i A_i=0$. There is a line $L$ contained in at least one
+$A_i$ such that the images $(A_i+L)/L$ in $W/L$ still have zero total
+intersection.
+\end{lemma}
+
+\begin{proof}
+If some $A_i=0$, choose a line in any nonzero member; the zero member stays
+zero in the quotient. Otherwise, order the spaces and put
+$I_j=\bigcap_{i=1}^j A_i$. Since $I_1\ne0$ and $I_m=0$, there is a least
+$j\ge2$ with $I_j=0$. Choose a line $L\subseteq I_{j-1}$.
+
+All of $A_1,\ldots,A_{j-1}$ contain $L$, so the intersection of their images
+is $I_{j-1}/L$. Since $L\subseteq I_{j-1}$, the modular identity gives
+\[
+ I_{j-1}\cap(A_j+L)=(I_{j-1}\cap A_j)+L=I_j+L=L.
+\]
+Its quotient by $L$ is zero. Therefore the intersection of the first $j$
+images, and hence the intersection of all the images, is zero.
+\end{proof}
+
+\begin{corollary}[A complete flag with only genuine full-support steps]
+\label{cor:flag}
+For $H_1,\ldots,H_m$ spanning $U$, there is a sequence of one-dimensional
+quotients reducing $U$ to zero such that every quotient line lies in at least
+one current $H_i$, and exactly $c=\dim\bigcap_i H_i$ of the lines lie in
+every current $H_i$. These are the first $c$ steps.
+\end{corollary}
+
+\begin{proof}
+First quotient along a basis of $C$. Because $C$ is contained in every space,
+the intersection of the images after these steps is $C/C=0$. Now apply
+Lemma~\ref{lem:zero} repeatedly. Every step reduces the ambient dimension by
+one, and its quotient images still span that ambient quotient. The procedure
+therefore terminates at zero. No later selected nonzero line can lie in every
+member, since their intersection is zero.
+\end{proof}
+
+\begin{example}[Why an arbitrary flag is insufficient]
+In $\F^2$, let
+\[
+ A_1=\F^2,\qquad A_2=\Span(e_1),\qquad A_3=\Span(e_2).
+\]
+The total intersection is zero. Nevertheless the admissible line
+$L=\Span(e_1+e_2)\subset A_1$ makes all three quotient images equal to the
+same nonzero line. Thus quotienting can manufacture a common intersection.
+The restriction in Lemma~\ref{lem:zero} is essential to the argument.
+\end{example}
+
+There is also a direct implementation of the flag. Set
+$J_i=H_1\cap\cdots\cap H_i$ and choose a basis adapted to the nested chain
+\[
+ C=J_m\subseteq J_{m-1}\subseteq\cdots\subseteq J_1=H_1.
+\]
+Eliminate that basis in this order, then eliminate the rest of $U$. If
+$J_{i+1}\subseteq W\subsetneq W'\subseteq J_i$ is a one-dimensional
+extension, then
+\[
+ J_i\cap(H_{i+1}+W)=J_{i+1}+W=W.
+\]
+Consequently the new line in $W'/W$ is absent from the image of $H_{i+1}$.
+After $H_1$ has been eliminated, its zero image prevents every remaining step
+from having full support. This is the version implemented by the verifier.
+
+\section{Proof of the sharp theorem}
+\label{sec:proof}
+
+\subsection{The exact one-dimensional increments}
+
+Work at a current stage of a quotient flag. Let $L$ be its selected line,
+and write primes for the images after quotienting. Define
+\[
+ F_L=\{e\in E:L\subseteq H_e\},\qquad
+ T_L=\{x\in V:L\subseteq U_x\}.
+\]
+The support $F_L$ is nonempty, and $V(F_L)\subseteq T_L$. A subspace loses
+one dimension precisely when it contains $L$; otherwise it loses none. The
+ambient span loses one dimension. Rank-nullity therefore gives
+\begin{equation}
+ R-R'=|F_L|-1,
+ \qquad \Delta-\Delta'=|T_L|-a.
+ \label{eq:increments}
+\end{equation}
+In particular $|T_L|\ge a$, so the second increment is nonnegative.
+These are the exact line-quotient identities used in the repository source.
+
+If $F_L=E$, the increments in \eqref{eq:increments} are $m-1$ and $v-a$.
+If $2\le|F_L|<m$, then
+\begin{equation}
+ |F_L|-1\le\mu_*(|V(F_L)|-a)
+             \le\mu_*(|T_L|-a).
+ \label{eq:properstep}
+\end{equation}
+For singleton support, the first increment is zero, so the same comparison
+holds. Sum these inequalities over the special flag of
+Corollary~\ref{cor:flag}. There are exactly $c$ full-support steps and only
+proper steps afterward. At termination both defects are zero, so
+\begin{equation}
+ R-(m-1)c\le\mu_*\bigl(\Delta-(v-a)c\bigr).
+ \label{eq:corequotient}
+\end{equation}
+This proves the incidence part of the theorem. The argument also proves
+$\Delta_0\ge0$ by summing its nonnegative increments.
+
+\subsection{The exact deletion cost}
+
+For a repaired family, write $U'=\sum_eH'_e$ and let $C'$ be its common
+component. Since the private components and $C'$ form a direct sum,
+\[
+ \sum_e\dim H'_e=\dim U'+(m-1)\dim C'.
+\]
+Also $U'\subseteq U$ and $C'\subseteq C$. Hence any repair deletes at least
+\[
+ \sum_e\dim H_e-\dim U-(m-1)c=R-(m-1)c
+\]
+dimensions, even if it is allowed to reduce the common component or the
+collective span.
+
+To attain that bound, pass to $U/C$. Choose a basis of each $H_e/C$ and scan
+the union of these bases, retaining a vector exactly when it enlarges the
+span of previously retained vectors. The retained vectors form a basis of
+$U/C$. Assign each retained vector to the edge from which it was selected,
+lift it to $H_e$, and let $P_e$ be the span of that edge's lifts. The selected
+lifts together with a basis of $C$ form a basis of $U$, so
+\[
+ U=C\oplus\bigoplus_eP_e,
+ \qquad H'_e=C\oplus P_e\subseteq H_e.
+\]
+The total retained dimension is $\dim U+(m-1)c$, giving exactly the lower
+bound. This proves \eqref{eq:exactcost} and \eqref{eq:repair}.
+
+\subsection{Converting the bound into extremal stability}
+
+Let $D=R-(m-1)c$ and $\Delta_0=\Delta-(v-a)c$. Since
+$m-1=\mu(v-a)$,
+\begin{equation}
+ S=\mu\Delta-R=\mu\Delta_0-D.
+ \label{eq:slackidentity}
+\end{equation}
+Under strict balance, \eqref{eq:corequotient} implies
+$D\le\mu_*\Delta_0\le\mu\Delta_0$, so $S\ge0$. Multiplying
+$D\le\mu_*\Delta_0$ by $\mu$ and using
+$\mu\Delta_0=S+D$ gives
+\[
+ (\mu-\mu_*)D\le\mu_*S.
+\]
+Division by the positive density gap proves \eqref{eq:stability}.
+We also obtain the useful companion bound
+\begin{equation}
+ \Delta_0\le\frac{S}{\mu-\mu_*}.
+ \label{eq:delta0}
+\end{equation}
+Thus small extremal slack controls both residual defects after the common
+component is removed from the dimension count.
+
+\begin{corollary}[Equality and an integer threshold]
+Under strict balance, $S=0$ if and only if the original family already has
+the common-core-plus-private form. More generally,
+\[
+ S<\frac{\mu-\mu_*}{\mu_*}\quad\Longrightarrow\quad D=0.
+\]
+\end{corollary}
+\begin{proof}
+The first assertion follows from $D=0$ and the attained deletion minimum;
+the converse follows from $R=(m-1)c$, $\Delta=(v-a)c$. For the second,
+\eqref{eq:stability} gives $D<1$, while $D$ is a nonnegative integer.
+\end{proof}
+
+\section{Sharpness, including equal positive dimensions}
+\label{sec:sharpness}
+
+Choose a proper support $F$ attaining $\mu_*$. Let $L$ be a line, and for
+each edge outside $F$ choose a private line $L_e$, all these lines being
+independent. Set
+\[
+ H_e=L\ (e\in F),\qquad H_e=L_e\ (e\notin F).
+\]
+Every space has dimension one, and $C=0$ because $F$ is proper. A private
+line contributes one to the total edge dimension and one to the collective
+dimension; it appears in exactly $a$ vertex spans. Its contributions to
+both $R$ and $\Delta$ are therefore zero. The line on $F$ gives
+\[
+ D=R=|F|-1,\qquad \Delta=|V(F)|-a.
+\]
+Consequently $D/\Delta=\mu_*$, proving optimality in
+\eqref{eq:unbalanced} without balance assumptions. Under strict balance,
+\[
+ \frac{D}{S}
+ =\frac{|F|-1}{\mu(|V(F)|-a)-(|F|-1)}
+ =\frac{\mu_*}{\mu-\mu_*}.
+\]
+No smaller stability coefficient works.
+
+Now adjoin an independent $c_0$-dimensional common space to every $H_e$.
+All dimensions become $c_0+1$. The values of $D$ and $S$ are unchanged,
+whereas $R$ increases by $(m-1)c_0$ and $\Delta$ by $(v-a)c_0$. Thus the
+same exact extremizer can have any prescribed common-core dimension and
+arbitrarily small relative slack $S/R$. Sharpness is not an artifact of
+zero spaces or of staying far from equality.
+
+Taking independent direct sums of this construction multiplies $D$ and $S$
+by any positive integer. The sharp line is attained at every such scale.
+
+\section{Concrete graph consequences}
+\label{sec:examples}
+
+\subsection{Cycles and complete graphs}
+
+For a cycle $C_\ell$, $\ell\ge3$, every proper edge support is a forest.
+If it has $k\ge2$ edges and $t\ge1$ nonempty components, then it has $k+t$
+vertices, and its density is
+$(k-1)/(k+t-2)\le1$. A two-edge path attains one. Therefore
+\begin{equation}
+ \mu=\frac{\ell-1}{\ell-2},\qquad \mu_*=1,
+ \qquad R\le\Delta+c,
+ \qquad D\le(\ell-2)S.
+ \label{eq:cycles}
+\end{equation}
+
+For the complete graph $K_n$, $n\ge3$, write $m=\binom n2$. A support on
+$s$ vertices has at most $\binom s2$ edges. For $s<n$ its density is at most
+$(s+1)/2\le n/2$. A proper support using all $n$ vertices has at most $m-1$
+edges. For $n\ge4$,
+$n/2\le(m-2)/(n-2)$; for $n=3$ the only relevant proper supports are
+two-edge paths. Deleting one edge attains the proper maximum. Hence
+\begin{equation}
+ \begin{gathered}
+ \mu=\frac{n+1}{2},\qquad
+ \mu_* = \frac{m-2}{n-2}
+        =\frac{n+1}{2}-\frac1{n-2},\\
+ R\le\frac{m-2}{n-2}\Delta+c,
+ \qquad D\le(m-2)S.
+ \end{gathered}
+ \label{eq:complete}
+\end{equation}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pattern & $\mu$ & $\mu_*$ & Sharp coefficient $D/S$\\
+\midrule
+$C_\ell$ & $(\ell-1)/(\ell-2)$ & $1$ & $\ell-2$\\[3pt]
+$K_n$ & $(n+1)/2$ & $(\binom n2-2)/(n-2)$ & $\binom n2-2$\\[3pt]
+$K_4$ & $5/2$ & $2$ & $4$\\[3pt]
+3-uniform tetrahedron & $3$ & $2$ & $2$\\[3pt]
+Repository graph $G_*$ & $32/11$ & $31/11$ & $31$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the 3-uniform tetrahedron, the four edges are the four 3-subsets of a
+4-set. A proper support of three edges gives $\mu_*=2$; two edges give one.
+
+\subsection{An explicit sharp six-record example}
+
+Index six spaces by the edges of $K_4$. Let $A,B,P$ be three independent
+coordinate directions. Give five edges $\Span(A,B)$ and the remaining edge
+$\Span(A,P)$. Then
+\[
+ c=1,\quad \dim U=3,\quad R=6\cdot2-3=9.
+\]
+Two vertex spans have dimension three and two have dimension two. Thus
+$\Delta=10-2\cdot3=4$, $S=(5/2)4-9=1$, and
+\[
+ D=9-5=4=4S.
+\]
+Keep $(A,B)$ at one of the five first edges, keep $(A,P)$ at the last edge,
+and reduce each of the other four records to $A$. Exactly four dimensions
+are removed; $A,B,P$ are all still present collectively. The repaired private
+directions are $B$ and $P$ at different records.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.40cm,font=\small]
+ \node[anchor=west] at (0,1.1) {Original records};
+ \node[anchor=west] at (6.2,1.1) {Optimal repair};
+ \foreach \j in {0,...,5}{
+   \node[anchor=east] at (-0.1,-\j) {$\j$};
+   \fill[core] (0,-\j-0.32) rectangle (2,-\j+0.32);
+   \node[white] at (1,-\j) {$A$};
+   \fill[core] (6.2,-\j-0.32) rectangle (8.2,-\j+0.32);
+   \node[white] at (7.2,-\j) {$A$};
+ }
+ \foreach \j in {0,...,4}{
+   \fill[shared] (2.05,-\j-0.32) rectangle (3.25,-\j+0.32);
+   \node[white] at (2.65,-\j) {$B$};
+ }
+ \fill[private] (2.05,-5.32) rectangle (3.25,-4.68);
+ \node[white] at (2.65,-5) {$P$};
+ \fill[shared] (8.25,-0.32) rectangle (9.45,0.32);
+ \node[white] at (8.85,0) {$B$};
+ \fill[private] (8.25,-5.32) rectangle (9.45,-4.68);
+ \node[white] at (8.85,-5) {$P$};
+ \draw[->,thick,ink] (3.7,-2.5)--(5.6,-2.5);
+ \node[align=center,font=\footnotesize] at (4.65,-4.0) {delete four\\local copies};
+\end{tikzpicture}
+\caption{A sharp $K_4$ example. The common block $A$ can have any dimension.
+Every original record can have the same positive dimension. The repair loses
+no collective information.}
+\label{fig:repair}
+\end{figure}
+
+\subsection{The repository's 13-vertex, 33-edge graph}
+
+The graph $G_*$ used for the repository's incidence calculation has vertices
+$0,\ldots,12$ and edges given by all pairs in the following 22 triples:
+\begin{equation}
+\begin{array}{rrrr}
+013&019&023&029\\
+1\,3\,10&1\,7\,10&1\,7\,12&1\,9\,12\\
+234&249&3\,4\,11&3\,10\,11\\
+489&4\,8\,11&567&5\,6\,11\\
+5\,7\,10&5\,10\,11&6\,7\,12&6\,8\,11\\
+6\,8\,12&8\,9\,12&&
+\end{array}
+\label{eq:triples}
+\end{equation}
+Here $013$ means $\{0,1,3\}$. This is the point graph of the source complex,
+not its separate 35-vertex bipartite incidence pattern.
+
+The verifier enumerates all $2^{13}=8192$ vertex subsets, including the
+8100 subsets of size at least three. The largest induced edge counts are
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Vertices $s$&3&4&5&6&7&8&9&10&11&12&13\\
+Maximum edges&3&5&8&11&13&16&19&22&26&29&33\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $s<13$, every $(\text{maximum edges}-1)/(s-2)$ is strictly less than
+$31/11$. A proper support using all 13 vertices has at most 32 edges and
+therefore density at most $31/11$. Deleting any one edge attains this value;
+all vertices remain present because the minimum degree is four. Thus
+\begin{equation}
+ \mu=\frac{32}{11},\qquad \mu_* =\frac{31}{11}.
+ \label{eq:sourceconstants}
+\end{equation}
+The old incidence inequality is $11R\le32\Delta$. The new one is
+\begin{equation}
+ \boxed{11R\le31\Delta+11c,\qquad
+ D=R-32c\le31\left(\frac{32}{11}\Delta-R\right).}
+ \label{eq:sourcebound}
+\end{equation}
+In particular, if the total intersection is zero, the coefficient $32$
+improves to $31$, and $31$ is best possible.
+
+For a concrete sharp example, take a common space $C$ of dimension $N$, give
+32 edges the space $C\oplus L$, and give the remaining edge $C\oplus P$,
+where $C,L,P$ are independent and $L,P$ are lines. All 33 spaces have
+dimension $N+1$, while
+\[
+ R=32N+31,\qquad \Delta=11N+11,\qquad S=1,\qquad D=31.
+\]
+The repair deletes exactly 31 copies of $L$. The size of the genuinely shared
+space has no effect on the cost.
+
+\section{Extension to fractional partitions}
+\label{sec:fractional}
+
+The argument depends on the incidence weights rather than on uniform edges.
+Let $E$ be any finite index set with $m\ge3$, and let $(S_j,\gamma_j)$ be a
+finite family of nonempty subsets $S_j\subseteq E$ with positive real weights
+satisfying
+\begin{equation}
+ \sum_{j:e\in S_j}\gamma_j=1\quad(e\in E).
+ \label{eq:partition}
+\end{equation}
+This is a fractional partition. Put
+\[
+ b(F)=\sum_{j:S_j\cap F\ne\varnothing}\gamma_j-1.
+\]
+Assume $b(F)>0$ whenever $|F|\ge2$, and define
+\[
+ A=\frac{m-1}{b(E)},\qquad
+ A_* =\max_{\substack{F\subsetneq E\\|F|\ge2}}\frac{|F|-1}{b(F)}.
+\]
+For the same family of subspaces, let
+\[
+ G=\sum_j\gamma_j\dim\left(\sum_{e\in S_j}H_e\right)-\dim U.
+\]
+
+\begin{theorem}[Sharp weighted repair]
+\label{thm:fractional}
+The exact deletion distance remains $D=R-(m-1)c$, and
+\begin{equation}
+ \boxed{D\le A_*\bigl(G-b(E)c\bigr).}
+ \label{eq:weighted}
+\end{equation}
+The coefficient is optimal. If $A>A_*$, then $S_\gamma=AG-R\ge0$ and
+\[
+ \boxed{D\le\frac{A_*}{A-A_*}S_\gamma.}
+\]
+This coefficient is also optimal, including for equal-dimensional nonzero
+spaces with an arbitrarily prescribed common core.
+\end{theorem}
+
+\begin{proof}
+At a quotient line $L$ of edge support $F_L$, write
+$T_L=\{j:L\subseteq\sum_{e\in S_j}H_e\}$. Rank-nullity gives
+\[
+ G-G'=\sum_{j\in T_L}\gamma_j-1.
+\]
+Every group meeting $F_L$ belongs to $T_L$, so the increment is at least
+$b(F_L)$. If $F_L$ is a singleton, $b(F_L)=0$ by
+\eqref{eq:partition}, and the redundancy increment is zero. A proper support
+of size at least two satisfies
+$|F_L|-1\le A_* b(F_L)\le A_*(G-G')$.
+On a full-support step every nonempty group contains $L$, so the increments
+are $m-1$ and $b(E)$. Sum over the special flag with exactly $c$ full-support
+steps to prove \eqref{eq:weighted}. The stability rearrangement is identical
+to \eqref{eq:slackidentity}. For optimality, place one common line on a proper
+support attaining $A_*$ and independent private lines on its complement.
+Their defects are $R=|F|-1$ and $G=b(F)$. Adjoining a full common core
+preserves both sharpness ratios.
+\end{proof}
+
+Hypergraph stars $S_x=\{e:x\in e\}$ with weights $1/a$ recover the main
+theorem: $G=\Delta/a$, $A=a\mu$, and $A_*=a\mu_*$. The condition
+$b(F)>0$ is substantive. If $b(F)=0$ for a support with at least two indices,
+a common line on that support has positive redundancy but zero weighted
+defect, so a finite coefficient of this form is impossible.
+
+\section{A lossless collective information theorem}
+\label{sec:information}
+
+Let $Z$ be uniform on $\F_q^n$ and let record $X_e=M_eZ$ be a finite list of
+linear observations. Let $H_e$ be the row space of $M_e$ in $(\F_q^n)^*$.
+Choose a matrix with row space $C=\bigcap_eH_e$, and write $Y$ for its value
+on $Z$. Entropies below use a fixed logarithm base; thus a uniform
+$d$-dimensional vector has entropy $d\log q$.
+
+\begin{lemma}[The entire deterministic common information is linear]
+\label{lem:commoninfo}
+Every random variable that is a deterministic function of every $X_e$ is a
+deterministic function of $Y$.
+\end{lemma}
+\begin{proof}
+Viewed as a function of $Z$, such a variable is invariant under translation
+by every kernel $H_e^\perp$. It is therefore invariant under the sum of those
+kernels. Finite-dimensional duality gives
+$\sum_eH_e^\perp=(\bigcap_eH_e)^\perp=C^\perp$. The cosets of $C^\perp$
+are precisely the fibers of $Y$. Hence the variable factors through $Y$.
+\end{proof}
+
+\begin{corollary}[Optimal compression to shared and private information]
+\label{cor:information}
+There are linear summaries $X'_e$ of the records $X_e$ with the following
+properties:
+\begin{enumerate}
+\item Each summary retains all the common information $Y$.
+\item The summaries are mutually independent conditioned on $Y$.
+\item Taken together, the summaries determine all the original records.
+\item The total local conditional entropy removed is exactly
+\[
+ \sum_e\Ent(X_e\mid X'_e)=D\log q.
+\]
+\end{enumerate}
+For a strictly balanced hypergraph this is at most
+$\dfrac{\mu_*}{\mu-\mu_*}S\log q$, with the best possible coefficient.
+The exact loss $D\log q$ is minimal among linear summaries retaining $Y$
+and conditionally independent given $Y$, even if collective information
+preservation is not demanded of competitors.
+\end{corollary}
+
+\begin{proof}
+Use the optimal repaired spaces $H'_e=C\oplus P_e$. A row basis for $H'_e$
+produces a linear summary of $M_eZ$, since its rows belong to $H_e$.
+The union of a basis of $C$ with bases of all $P_e$ is linearly independent.
+Applied to uniform $Z$, these independent rows give independent uniform
+coordinates. Thus the private coordinates are mutually independent and
+independent of $Y$; conditional independence follows. Their row spaces span
+$U$, so all original observation rows are linear combinations of the retained
+rows. This proves collective information preservation.
+
+For a deterministic linear summary with row space $H'_e$, uniformity gives
+\[
+ \Ent(X_e\mid X'_e)=(\dim H_e-\dim H'_e)\log q.
+\]
+Summing yields $D\log q$. Conversely, for linear summaries retaining $Y$,
+conditional independence is equivalent to
+\[
+ \dim\sum_eH'_e-c=\sum_e(\dim H'_e-c).
+\]
+That equality says exactly that the quotient spaces $H'_e/C$ form a direct
+sum. The deletion lower bound from Section~\ref{sec:proof} applies, proving
+optimality.
+\end{proof}
+
+For the six-record example in Figure~\ref{fig:repair}, take $A,B,P$ to be
+independent uniform bits. The original records are five copies of $(A,B)$
+and one copy of $(A,P)$. Four local bits are deleted, but the joint entropy
+stays equal to three bits. All six summaries still retain $A$, and their
+nonconstant private pieces are $B$ and $P$ at separate records. The same
+interpretation applies to the 33-record example with a common block of any
+size.
+
+\subsection{Why arbitrary random variables require a different theorem}
+
+The linear hypothesis is essential. Let $B$ be a uniform bit and let $N$
+be an independent Bernoulli bit with $0<\varepsilon=\Pr(N=1)<1/2$. On the
+three edges of a triangle put
+\[
+ X_1=B,\qquad X_2=B,\qquad X_3=B\mathbin{\oplus}N.
+\]
+Let $h=h_2(\varepsilon)$ be the binary entropy, so $0<h<1$. The entropy
+analogues of the defects are
+\[
+ R_{\rm ent}=2-h,\qquad \Delta_{\rm ent}=1,\qquad
+ S_{\rm ent}=2\Delta_{\rm ent}-R_{\rm ent}=h.
+\]
+There is no nonconstant exact deterministic common information between $B$
+and $B\oplus N$: their joint distribution has full support. Substituting
+zero common information into the proposed nonlinear analogue of
+\eqref{eq:refined} would give $2-h\le1$, which is false. Moreover
+$S_{\rm ent}\to0$ as $\varepsilon\to0$. Thus no argument based only on
+small entropy slack can recover the same exact deterministic common-core
+conclusion for general distributions. The linear-information corollary is a
+precise application of the subspace theorem, not a claim about arbitrary
+entropy models.
+
+\section{Construction, certificates, and reproducibility}
+\label{sec:verification}
+
+The repair itself needs no search over subfamilies. Given row bases for the
+$H_e$, compute $C$ by linear algebra, initialize a retained basis with a
+basis of $C$, and scan the row bases of the $H_e$. Whenever a row increases
+the retained span, assign it to that edge's private list. At termination the
+common basis together with all private lists is a basis of $U$. The repaired
+space at edge $e$ is the span of the common basis and its private list.
+
+This uses polynomially many field operations in the supplied matrix size.
+Computing the optimal coefficient for an arbitrary large incidence pattern
+is a separate finite optimization problem; no polynomial-time algorithm for
+that problem is claimed. For the named graphs the formulas above or the
+explicit finite certificate determine the coefficients exactly.
+
+The archive's \src{code/verify.py} uses Python's standard library and exact
+arithmetic. Its reusable \src{optimal_repair(hs,p,n)} routine accepts row
+bases over a prime field; the mathematical theorem allows arbitrary fields.
+The code also constructs the adapted flag, checks both dimension increments,
+and verifies that exactly $c$ steps have full support. The recorded run checks:
+\begin{center}
+\begin{tabular}{@{}p{0.68\linewidth}r@{}}
+\toprule
+Exact finite check & Count\\
+\midrule
+Every triangle arrangement from all subspaces of $\F_2^2$ and $\F_2^3$&4,221\\
+Seeded hypergraph arrangements over $\F_2$, $\F_3$, $\F_5$&900\\
+Rational fractional-partition arrangements&600\\
+Proper-support sharpness witnesses&32\\
+Vertex subsets traversed for the source graph&8,192\\
+\bottomrule
+\end{tabular}
+\end{center}
+The 900 hypergraph checks use $K_4$, $C_5$, and the 3-uniform tetrahedron.
+The record also includes a concrete optimal $K_4$ repair with its actual row
+bases. The checks are supplementary evidence and reproducible examples.
+The general theorems follow from the proofs, not from the number of tested
+instances.
+
+Run \src{python3 code/verify.py} from the package directory. It rewrites the
+two JSON outputs in \src{data/}. The report compiles with
+\src{latexmk -pdf sharp_common_core.tex}; no external bibliography database
+or generated image is required.
+
+\section{Relationship to prior work and formalization status}
+\label{sec:novelty}
+
+Fractional information inequalities and submodular covering inequalities have
+substantial antecedents. Madiman and Tetali \cite{MadimanTetali} give a broad
+framework of fractional inequalities and gap duality. Jakhar, Kurri,
+Chillara, and Prabhakaran \cite{Jakhar} prove approximate modularity from a
+small fractional-subadditivity gap and characterize equality. Their later
+work \cite{Jakhar2026} develops convex-functional extensions. These results
+are credited antecedents, as are the source's sharp support constants and
+line-quotient identities.
+
+The quantity controlled here is different: $S=\mu\Delta-R$ is the slack
+in the \emph{optimal ratio} inequality, and it can vanish when the common
+intersection is arbitrarily large. Ordinary directness repair costs $R$;
+our exact cost is $R-(m-1)c$. The new proper-support coefficient arises from
+the flag that preserves zero total intersection after quotienting the
+original common core. The result gives an affirmative answer, with the best
+possible coefficient and a natural deletion distance, to the question
+explicitly left in the inspected ProveIt manuscript.
+
+The targeted comparison found no identical theorem in the inspected
+references. This is evidence for a specific contribution, not proof of
+global priority or a claim to have resolved a famous independently established
+open conjecture. The relevant source is an AI-assisted research manuscript;
+the present proof is self-contained and does not depend on the status of its
+surrounding research program.
+
+A Lean formalization should proceed through four modules of mathematical
+content: submodule quotient/intersection identities; an admissible-line
+induction preserving zero intersection; exact finrank accounting; and the
+greedy basis repair with the scalar density-gap rearrangement. The finite-field
+examples can then become checked certificates. The accompanying formalization
+plan specifies these obligations. No Lean compiler was run for this package,
+and no theorem-prover verification of the main theorem is asserted.
+
+\appendix
+\section{A compact proof ledger}
+\label{app:ledger}
+
+\begin{center}
+\begin{tabular}{@{}p{0.28\linewidth}p{0.62\linewidth}@{}}
+\toprule
+Claim & Proof boundary\\
+\midrule
+One-line increments & Rank-nullity, equation~\eqref{eq:increments}; also present in the repository source.\\[4pt]
+Proper-support flag & Lemma~\ref{lem:zero} and Corollary~\ref{cor:flag}; handles the possible creation of common directions.\\[4pt]
+Refined incidence bound & Sum the increments along that flag; no balance needed.\\[4pt]
+Optimal repair cost & Dimension lower bound and a basis of $U/C$.\\[4pt]
+Stability coefficient & Positive density-gap rearrangement plus a proper-support line extremizer.\\[4pt]
+Weighted extension & Same flag with weighted visible-group increments.\\[4pt]
+Information theorem & Uniform linear entropy equals rank times $\log q$; row-space independence and duality.\\[4pt]
+Source graph constants & Explicit 13-vertex input and exhaustive induced-subgraph certificate.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begingroup
+\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{ProveIt}
+Vladimir Reshetnikov and ProveIt contributors,
+\emph{Sharp Stability Constants for Fractional Covers and Incidence Spans:
+Ramsey density, equality structure, and singular Lagrangian counts}.
+Research memorandum prepared with ChatGPT, dated October 7, 2026.
+Repository path
+\src{Combinatorics/Sidorenko/Research/sharp-incidence-stability/article.tex}.
+Inspected at commit \pin; Git blob
+\texttt{454437f9aef3298b353fe88c9da5fedca41be3ae}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b7d97c7142f09a3501704515d62473386c9e8f84/Combinatorics/Sidorenko/Research/sharp-incidence-stability/article.tex}{Pinned repository source}.
+
+\bibitem{MadimanTetali}
+M.~Madiman and P.~Tetali,
+\emph{Information inequalities for joint distributions, with interpretations
+and applications}, IEEE Transactions on Information Theory \textbf{56}
+(2010), 2699--2713.
+\href{https://doi.org/10.1109/TIT.2010.2046253}{doi:10.1109/TIT.2010.2046253}.
+\url{https://arxiv.org/abs/0901.0044}.
+
+\bibitem{Jakhar}
+G.~Jakhar, G.~R.~Kurri, S.~Chillara, and V.~M.~Prabhakaran,
+\emph{Fractional subadditivity of submodular functions: equality conditions
+and their applications}, arXiv:2501.12058, inspected version 2.
+\url{https://arxiv.org/html/2501.12058v2}.
+
+\bibitem{Jakhar2026}
+G.~Jakhar, G.~R.~Kurri, S.~Chillara, and V.~M.~Prabhakaran,
+\emph{Generalized information inequalities via submodularity, and two
+combinatorial problems}, arXiv:2601.15723v1 (2026).
+\url{https://arxiv.org/abs/2601.15723}.
+\end{thebibliography}
+\endgroup
+\end{document}

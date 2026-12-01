@@ -1,0 +1,940 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!50!black,
+ pdftitle={Binary convolution under arbitrary nuisance},pdfauthor={Research note prepared with ChatGPT}}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Binary convolution under arbitrary nuisance}
+\fancyhead[R]{\small November 30, 2026}\fancyfoot[C]{\thepage}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}\newcommand{\I}{\mathrm I}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dist}{\operatorname{dist}}\newcommand{\atanh}{\operatorname{atanh}}
+\newcommand{\supp}{\operatorname{supp}}\newcommand{\Span}{\overline{\operatorname{span}}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\ddmu}{\,\frac{dt}{2\pi}}
+\newcommand{\eps}{\varepsilon}
+\title{\vspace{-1em}\textbf{Binary convolution under arbitrary nuisance}\\[0.4em]
+\large Sharp noise loss, determinant asymptotics, and boundary estimates\\from real ultraflat polynomials}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the all-length real-ultraflat Littlewood theorem in the supplied
+\texttt{openai/math} repository. We derive a simultaneous design theorem:
+one binary word at each sufficiently large length gives nearly isometric
+full convolution for every signal length, and for every larger cyclic
+length with every unitary boundary phase. After eliminating any collection
+of nuisance coefficients, even an infinite collection, each target
+coefficient has relative variance at most $1+O(\eps^2)$, with no dependence
+on the number of nuisance coefficients. For bilateral convolution the exact
+worst-case factor is $\nu=\int n/|p|^2$, and
+$(\nu-1)F\to1$, where $F$ is the binary merit factor. We also prove uniform
+second-order determinant and information formulas, explicit exponential
+boundary estimates, and the all-order asymptotic
+$\log D_{\rm circ}(n)=\tfrac n2\log n-o(n)$ for binary circulant determinants.
+A 13-sign example has a fully rational certificate proving worst-case
+variance inflation at most $43/39$ for every finite signal support.
+
+The hard existence input is imported, as requested. The Fourier reduction,
+inverse-matrix inequalities, and their statistical interpretations have
+classical precedents. The contribution developed here is the combined
+quantitative theorem and its proof. Publication novelty and breakthrough
+status have not been established; no full Lean verification is claimed.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{Input, contribution, and the main conclusion}
+
+\subsection{The single imported theorem}
+
+The repositories named in the request were surveyed. The actual
+mathematical dependency of this note is one result from family 076 of
+\texttt{openai/math}, rather than an artificial combination of all three
+repositories. We use the following theorem exactly as a premise.
+
+\begin{theorem}[Imported real-ultraflat existence theorem]\label{thm:input}
+For every $\eps\in(0,1)$ there is $n_0$ such that every integer $n\ge n_0$
+admits a polynomial
+\[
+ p(z)=\sum_{j=0}^{n-1}s_jz^j,\qquad s_j\in\{-1,1\},
+ \qquad
+ (1-\eps)\sqrt n\le |p(z)|\le(1+\eps)\sqrt n\quad(|z|=1).
+\]
+\end{theorem}
+
+This is Theorem 1, label \texttt{thm:main}, of \emph{Ultraflat real
+Littlewood polynomials}, dated October 5, 2026 \cite{ultraflat}. The source
+is pinned to commit
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+The signs are chosen independently at each length. They need not be
+prefixes of one infinite word. We assume this theorem is correct, in
+accordance with the request. We neither reprove nor independently certify
+its repository implementation.
+
+For one fixed polynomial define
+\begin{equation}\label{eq:g}
+ g(t)=\frac{|p(e^{it})|^2}{n},\qquad
+ r_h=\sum_{j=0}^{n-1-h}s_js_{j+h},\qquad
+ F(p)=\frac{n^2}{2\sum_{h=1}^{n-1}r_h^2}.
+\end{equation}
+Here $F$ is the usual aperiodic binary merit factor. For $n>1$ it is finite,
+since $r_{n-1}=s_0s_{n-1}\ne0$. For $n=1$ set $F=\infty$ and $1/F=0$;
+the corresponding Gram operators are identities. Put
+\begin{align}
+ a&=(1-\eps)^2,& b&=(1+\eps)^2,\label{eq:ab}\\
+ K(\eps)&=\frac{a+b-1}{ab}
+ =1+\frac{4\eps^2-\eps^4}{(1-\eps^2)^2},\label{eq:K}\\
+ \Delta(\eps)&=-\log(1-\eps^2)+\eps\atanh\eps.\label{eq:Delta}
+\end{align}
+All logarithms in this note are natural.
+
+\subsection{What is proved here}
+
+\begin{theorem}[Simultaneous binary convolution theorem]\label{thm:main}
+There are real sign polynomials $p_n$ through every sufficiently large
+integer length and numbers $\eps_n\to0$ for which the following hold.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textbf{All lengths and boundary phases.}
+Normalized full linear convolution by $p_n/\sqrt n$, on every finite
+input support, has all singular values in $[1-\eps_n,1+\eps_n]$.
+The same assertion holds for $p_n(U_{M,\theta})/\sqrt n$, simultaneously
+for every $M\ge n$ and every $\theta\in\R$, where
+$U_{M,\theta}^M=e^{i\theta}\I$ is the unitary cyclic shift.
+
+\item \textbf{Arbitrary nuisance.}
+Select finitely many target columns, indexed by $S$, and any disjoint
+nuisance columns, indexed by $T$. Infinite $T$ is allowed in bilateral
+linear convolution. Let $H$ be the Gram matrix of the target columns
+after orthogonal projection away from the closed span of the nuisance
+columns. Then, with $r=|S|$,
+\begin{equation}\label{eq:main-nuisance}
+ 1\le(H^{-1})_{jj}\le K(\eps_n),\qquad
+ K(\eps_n)^{-r}\le\det H\le1.
+\end{equation}
+In particular the individual variance penalty and the log-volume loss
+per target are $O(\eps_n^2)$, uniformly in all choices of $S,T,M,\theta$.
+
+\item \textbf{Exact worst-case loss for linear convolution.}
+For bilateral convolution, $K(\eps_n)$ in \eqref{eq:main-nuisance} can be
+replaced by
+\begin{equation}\label{eq:nu}
+ \nu_n=\int_0^{2\pi}\frac{1}{g_n(t)}\ddmu.
+\end{equation}
+This is the exact worst-case single-target factor, attained when every
+other bilateral coefficient is nuisance, and approached by finite
+nuisance sets. Moreover,
+\begin{equation}\label{eq:merit-main}
+ \frac1{b_nF(p_n)}\le\nu_n-1\le\frac1{a_nF(p_n)},
+ \qquad (\nu_n-1)F(p_n)\longrightarrow1.
+\end{equation}
+
+\item \textbf{Asymptotically maximal circulant determinants.}
+If $D_{\rm circ}(n)$ is the maximum absolute determinant of a real
+$n\times n$ sign circulant, then
+\begin{equation}\label{eq:det-main}
+ \log D_{\rm circ}(n)=\frac n2\log n-o(n),\qquad
+ \frac{D_{\rm circ}(n)^{2/n}}n\longrightarrow1.
+\end{equation}
+The constructed circulants have condition number tending to one.
+\end{enumerate}
+\end{theorem}
+
+The finite-word estimates proved below are unconditional statements about
+any polynomial satisfying the displayed spectral bounds. Only the
+existence of an all-length family with $\eps_n\to0$ uses
+Theorem~\ref{thm:input}. Sections~\ref{sec:merit}--\ref{sec:boundary}
+give sharper determinant, information, and finite-boundary estimates.
+
+\subsection{Position relative to existing work}
+
+Steinerberger \cite{steinerberger} already proved that constant-flat
+Littlewood polynomials produce bounded-condition-number sign circulants;
+the Fourier mechanism is therefore established. Alexeev, Jasper, and
+Mixon \cite{ajm} prove condition number tending to one in every dimension
+for unrestricted sign matrices, with a quantitative rate. Their theorem
+does not impose the simultaneous convolution structure used here.
+Brent and Yedidia \cite{brent} study binary circulant determinants and
+their convolution interpretation. Inverse Toeplitz Gram criteria in
+binary channel estimation go back at least to Tellambura, Guo, and
+Barton \cite{tellambura}; merit factor and deconvolution are also connected
+in \cite{jeon}. Exponential decay of inverses of band matrices is classical
+\cite{demko}.
+
+Accordingly, the novelty candidate is the precise simultaneous result:
+one word, arbitrary signal length, arbitrary nuisance set, all cyclic
+phases, sharp worst-nuisance constant, and explicit second-order and
+boundary formulas. A targeted literature search did not locate this
+combined statement. That observation does not certify global originality.
+This note does not claim a new proof of the imported existence theorem,
+or present the standard Fourier or matrix inequalities as new discoveries.
+
+\section{A correlation-operator lemma}
+\label{sec:matrix}
+
+We first work with general spectral endpoints $0<a\le1\le b$.
+Let $G$ be a bounded self-adjoint operator on $\ell^2(I)$, where $I$ is
+finite or countable, and assume
+\begin{equation}\label{eq:correlation}
+ a\I\preceq G\preceq b\I,\qquad \ip{Ge_i}{e_i}=1\quad(i\in I).
+\end{equation}
+The symbol $\preceq$ denotes order of quadratic forms. A principal
+compression $G_J$ acts on $\ell^2(J)$ and inherits
+\eqref{eq:correlation}. All such operators are boundedly invertible.
+
+\begin{lemma}[Inverse diagonal and finite determinant]\label{lem:chord}
+Under \eqref{eq:correlation},
+\begin{equation}\label{eq:inverse-chord}
+ 1\le(G^{-1})_{ii}\le K(a,b):=\frac{a+b-1}{ab}.
+\end{equation}
+For finite $J$, $r=|J|$, and $a<b$,
+\begin{equation}\label{eq:det-chord}
+ e^{-r\Delta(a,b)}\le\det G_J\le1,
+ \qquad
+ \Delta(a,b)=-\frac{b-1}{b-a}\log a
+             -\frac{1-a}{b-a}\log b.
+\end{equation}
+When $a=b=1$, both statements hold with $K=1$ and $\Delta=0$.
+\end{lemma}
+\begin{proof}
+For $a\le x\le b$,
+\[
+ \frac{a+b-x}{ab}-\frac1x
+   =\frac{(x-a)(b-x)}{abx}\ge0.
+\]
+Functional calculus gives
+$G^{-1}\preceq((a+b)\I-G)/(ab)$. Taking its $i$th diagonal proves
+the upper bound. Cauchy--Schwarz gives the lower bound:
+\[
+ 1=|\ip{G^{1/2}e_i}{G^{-1/2}e_i}|^2
+   \le \ip{Ge_i}{e_i}\ip{G^{-1}e_i}{e_i}
+   =(G^{-1})_{ii}.
+\]
+For the determinant, the eigenvalues $\lambda_1,\ldots,\lambda_r$ of
+$G_J$ belong to $[a,b]$ and sum to $r$. Concavity puts $\log x$ above
+the chord joining its endpoint values. Summing that chord at the
+$\lambda_i$ proves the lower bound. Jensen's inequality gives
+$\sum_i\log\lambda_i\le r\log1=0$, proving the upper bound.
+\end{proof}
+
+Substitution of \eqref{eq:ab} gives exactly \eqref{eq:K} and
+\eqref{eq:Delta}, with expansions
+\begin{equation}\label{eq:expansions}
+ K=1+4\eps^2+7\eps^4+O(\eps^6),\quad
+ \log K=4\eps^2-\eps^4+O(\eps^6),\quad
+ \Delta=2\eps^2+\tfrac56\eps^4+O(\eps^6).
+\end{equation}
+The fixed unit diagonal cancels the first-order losses that one would
+obtain using the smallest eigenvalue alone.
+
+\begin{lemma}[Eliminating arbitrary nuisance columns]\label{lem:schur}
+Suppose $G=V^*V$ satisfies \eqref{eq:correlation}. Let $S$ be finite and
+$T$ an arbitrary disjoint subset of $I$. The span
+$W_T=\Span\{Ve_j:j\in T\}$ is closed, and the residual target Gram
+$H=V_S^*(\I-P_{W_T})V_S$ satisfies
+\begin{equation}\label{eq:schur-form}
+ H=G_{SS}-G_{ST}G_T^{-1}G_{TS},\qquad
+ H^{-1}=(G_{S\cup T}^{-1})_{SS}.
+\end{equation}
+For $T=\varnothing$ the product being subtracted is zero. Consequently,
+\begin{equation}\label{eq:schur-bounds}
+ a\I\preceq H\preceq b\I,\quad
+ 1\le(H^{-1})_{jj}\le K(a,b),\quad
+ K(a,b)^{-|S|}\le\det H\le1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The restriction $V_T$ is bounded below by $\sqrt a$, hence has closed
+range. Its orthogonal projection is
+$P_{W_T}=V_TG_T^{-1}V_T^*$. This proves the first identity.
+Block multiplication yields the bounded-operator factorization
+\[
+ G_{S\cup T}=
+ \begin{pmatrix}\I&G_{ST}G_T^{-1}\\0&\I\end{pmatrix}
+ \begin{pmatrix}H&0\\0&G_T\end{pmatrix}
+ \begin{pmatrix}\I&0\\G_T^{-1}G_{TS}&\I\end{pmatrix}.
+\]
+Inverting it proves the second identity, including for infinite $T$.
+Compression of $b^{-1}\I\preceq G_{S\cup T}^{-1}\preceq a^{-1}\I$
+and inversion yield the bounds on $H$. Lemma~\ref{lem:chord} gives the
+diagonal bounds on $H^{-1}$. Hadamard's determinant inequality applied
+to $H^{-1}$ then gives $\det H\ge K^{-|S|}$. Finally
+$H\preceq G_{SS}$, so its diagonal entries are at most one; Hadamard
+applied to $H$ gives $\det H\le1$.
+\end{proof}
+
+When $|T|=t<\infty$, one additional bound is
+\begin{equation}\label{eq:finite-nuisance}
+ \det H\ge
+ \max\{K^{-|S|},\exp[-(|S|+t)\Delta(a,b)]\}.
+\end{equation}
+Indeed $\det H=\det G_{S\cup T}/\det G_T$, and $\det G_T\le1$.
+Thus the leading determinant loss interpolates between
+$2|S|\eps^2$ with no nuisance and at most $4|S|\eps^2$ with
+unrestricted nuisance.
+
+\begin{remark}[The leading constants in the abstract lemma]
+For $r=2\eps-\eps^2$ the matrix
+$\left(\begin{smallmatrix}1&r\\r&1\end{smallmatrix}\right)$ satisfies
+\eqref{eq:correlation} with \eqref{eq:ab}. Its inverse diagonal is
+$1/(1-r^2)=1+4\eps^2+O(\eps^3)$, and its negative log determinant
+per coordinate is $2\eps^2+O(\eps^3)$. The leading constants in
+\eqref{eq:expansions} cannot be decreased using only the spectral and
+unit-diagonal assumptions. This is not an attainment claim for binary
+convolution matrices. Also, a coordinatewise $O(\eps^2)$ variance
+bound does not imply an $O(\eps^2)$ operator-norm covariance bound.
+\end{remark}
+
+\section{One word for every convolution geometry}
+\label{sec:geometry}
+
+\subsection{Bilateral and full finite convolution}
+
+Let $Le_j=e_{j+1}$ be the bilateral shift on $\ell^2(\Z)$ and put
+\[
+ A=\frac{p(L)}{\sqrt n},\qquad G=A^*A.
+\]
+The unitary Fourier transform identifies $A$ with multiplication by
+$p(e^{it})/\sqrt n$ and $G$ with multiplication by $g(t)$. Thus
+$a\I\preceq G\preceq b\I$. Each column of $A$ is a translate of the
+same normalized sign word, so $G_{jj}=1$.
+
+For a finite support $J\subset\Z$, retain all output coordinates in
+$J+\{0,\ldots,n-1\}$. The resulting finite design has Gram exactly
+$G_J$. If $J=\{0,\ldots,m-1\}$, this design has $m+n-1$ rows and
+$m$ columns. Lemmas~\ref{lem:chord} and \ref{lem:schur} now apply
+simultaneously to every support and every nuisance configuration.
+Nothing is discarded at the endpoints of the output.
+
+\subsection{Every cyclic size and boundary phase}
+
+For $M\ge n$, define
+\[
+ U_{M,\theta}e_j=e_{j+1}\quad(0\le j<M-1),\qquad
+ U_{M,\theta}e_{M-1}=e^{i\theta}e_0,
+ \qquad A_{M,\theta}=\frac{p(U_{M,\theta})}{\sqrt n}.
+\]
+The shift is unitary and has eigenvalues
+\[
+ z_k=\exp\!\left(\frac{i(\theta+2\pi k)}M\right),\qquad 0\le k<M.
+\]
+It follows that the singular values of $A_{M,\theta}$ are
+$|p(z_k)|/\sqrt n$, and its Gram spectrum belongs to $[a,b]$.
+The $n$ powers $U^0,\ldots,U^{n-1}$ send a basis vector to distinct
+coordinates, so every column again has squared norm one.
+
+For $M=n$, $p(U_{n,0})$ is a real sign circulant and $p(U_{n,\pi})$
+is a real sign negacyclic matrix. For $M>n$ there are zeros as well
+as the $n$ nonzero entries per column. General $\theta$ produces complex
+wraparound phases. These distinctions matter: not every matrix in this
+simultaneous family is a dense real binary matrix.
+
+\subsection{Statistical meaning}
+
+For a finite real design $A_J$ consider
+$y=A_Jx+\xi$, where the independent centered noise has covariance
+$\sigma^2\I$. The least-squares estimator is unbiased with covariance
+$\sigma^2G_J^{-1}$. With target set $S$ and nuisance set $T$, its target
+covariance is $\sigma^2H^{-1}$. An orthonormal unit-column design has
+variance $\sigma^2$ in every coordinate. Therefore
+\eqref{eq:schur-bounds} gives the stated relative penalties. Gaussian
+noise makes this also the usual Fisher-information interpretation.
+
+For the unnormalized binary pulse the column energy is $n$, and every
+variance is divided by $n$; the relative factors are unchanged. Infinite
+nuisance is stated as a Hilbert-space projection theorem. One need not,
+and should not, treat infinite white noise as an $\ell^2$-valued random
+vector to justify it.
+
+\section{Exact worst nuisance and autocorrelation energy}
+\label{sec:merit}
+
+\begin{theorem}[Sharp waveform-specific nuisance constant]\label{thm:nu}
+Assume $a\le g\le b$ with $a>0$. In bilateral convolution define
+$\nu=\int g^{-1}\ddmu$. Then
+\begin{equation}\label{eq:nu-exact}
+ \sup_{\substack{J\subset\Z\text{ finite}\\0\in J}}
+ (G_J^{-1})_{00}=(G^{-1})_{00}=\nu.
+\end{equation}
+It is also the maximum when arbitrary nuisance subsets are permitted.
+For every finite target set $S$ and disjoint possibly infinite $T$,
+\begin{equation}\label{eq:nu-schur}
+ 1\le(H^{-1})_{jj}\le\nu\le K(a,b),\qquad
+ \nu^{-|S|}\le\det H\le1.
+\end{equation}
+Finally,
+\begin{equation}\label{eq:nu-identity}
+ \nu-1=\int\frac{(g-1)^2}{g}\ddmu,
+ \qquad \frac1{bF}\le\nu-1\le\frac1{aF}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fourier multiplication gives $(G^{-1})_{jj}=\int g^{-1}\ddmu$ for
+every $j$. For any positive invertible $B$ and unit vector $e$,
+completion of the square gives
+\begin{equation}\label{eq:variational}
+ \ip{B^{-1}e}{e}
+ =\sup_v\bigl(2\operatorname{Re}\ip{v}{e}-\ip{Bv}{v}\bigr).
+\end{equation}
+Restricting $v$ to a coordinate subspace proves
+$(G_J^{-1})_{jj}\le(G^{-1})_{jj}$. Finite-support vectors are dense
+in $\ell^2(\Z)$, and the expression in \eqref{eq:variational} is
+continuous, so finite $J$ exhaust the supremum. With all other
+coordinates nuisance, the Schur identity gives exactly $(G^{-1})_{jj}$.
+The same compression comparison and Lemma~\ref{lem:schur} prove
+\eqref{eq:nu-schur}.
+
+The autocorrelation expansion and Parseval are
+\begin{equation}\label{eq:parseval}
+ g(t)=1+\frac2n\sum_{h=1}^{n-1}r_h\cos(ht),\qquad
+ \int g\ddmu=1,\qquad
+ \int(g-1)^2\ddmu=\frac2{n^2}\sum_{h=1}^{n-1}r_h^2=\frac1F.
+\end{equation}
+Since $(g-1)^2/g=g-2+g^{-1}$, integration gives the first identity
+in \eqref{eq:nu-identity}. Bounding $1/g$ between $1/b$ and $1/a$
+and using \eqref{eq:parseval} proves the inequalities.
+\end{proof}
+
+This theorem identifies the exact worst case, rather than only an upper
+bound that might increase with the number of unknowns. The familiar
+reciprocal-spectrum expression is used here together with the uniform
+existence theorem and quantitative bounds; it is not claimed as a new
+formula in isolation.
+
+\begin{proposition}[The determinant bound is the exact infimum]
+\label{prop:sharp-volume}
+For a fixed word whose polynomial has no zero on the unit circle,
+and every positive integer $s$,
+\begin{equation}\label{eq:sharp-volume}
+ \inf_{\substack{S,T\subset\Z\text{ finite, disjoint}\\|S|=s}}
+ \det\bigl(G_{SS}-G_{ST}G_T^{-1}G_{TS}\bigr)=\nu^{-s}.
+\end{equation}
+Thus the waveform-specific volume bound is sharp at every target size,
+even when the infimum is restricted to finite nuisance sets.
+\end{proposition}
+\begin{proof}
+The lower bound is \eqref{eq:nu-schur}. For the reverse inequality,
+take $S_R=\{0,R,\ldots,(s-1)R\}$ and initially allow all other integers
+as nuisance. The inverse residual Gram is $(G^{-1})_{S_R}$. The entries
+of $G^{-1}$ are Fourier coefficients of the continuous function $1/g$;
+its diagonal is $\nu$ and its off-diagonal coefficients tend to zero
+at infinity. Therefore $(G^{-1})_{S_R}\to\nu\I_s$ as $R\to\infty$,
+and the residual determinant tends to $\nu^{-s}$.
+
+For each fixed $S_R$, exhaust $\Z$ by finite sets $J$ containing $S_R$.
+The variational identity \eqref{eq:variational}, applied to every vector
+supported in $S_R$, shows convergence of the compressed inverse quadratic
+forms to those of $(G^{-1})_{S_R}$. Polarization gives entrywise
+convergence, and inversion and determinant are continuous on positive
+definite $s\times s$ matrices. The same limiting determinant is therefore
+approached with finite $T=J\setminus S_R$. Taking these two limits in
+order proves the asserted infimum.
+\end{proof}
+
+\begin{proposition}[Local correlation-energy bounds]\label{prop:local}
+Let $J$ be finite or countable and let $E_J=G_J-\I$. For $j\in J$,
+\begin{equation}\label{eq:local-var}
+ \frac1b\sum_{k\in J\setminus\{j\}}|G_{jk}|^2
+ \le (G_J^{-1})_{jj}-1
+ \le\frac1a\sum_{k\in J\setminus\{j\}}|G_{jk}|^2.
+\end{equation}
+For finite $J$,
+\begin{equation}\label{eq:local-det}
+ \frac{\tr E_J^2}{2b}\le-\log\det G_J
+ \le\frac{\tr E_J^2}{2a}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The identity
+$G_J^{-1}=\I-E_J+E_JG_J^{-1}E_J$ follows by multiplication with
+$\I+E_J$. Its $j$th diagonal, and $(E_J)_{jj}=0$, give
+$(G_J^{-1})_{jj}-1=\ip{G_J^{-1}E_Je_j}{E_Je_j}$.
+The inverse spectral bounds prove \eqref{eq:local-var}.
+
+For $h>-1$,
+\begin{equation}\label{eq:log-identity}
+ h-\log(1+h)=h^2\int_0^1\frac{u}{1+uh}\,du.
+\end{equation}
+If $a\le1+h\le b$, the denominator inside the integral is between
+$a$ and $b$, because $a\le1\le b$. Thus the expression lies between
+$h^2/(2b)$ and $h^2/(2a)$. Apply this to the eigenvalues of $E_J$;
+their sum is zero. This proves \eqref{eq:local-det}.
+\end{proof}
+
+For consecutive $J=\{0,\ldots,m-1\}$ there is the exact formula
+\begin{equation}\label{eq:toeplitz-energy}
+ \tr E_J^2=\frac2{n^2}
+ \sum_{h=1}^{\min(n-1,m-1)}(m-h)r_h^2.
+\end{equation}
+For any finite support, $\tr E_J^2\le |J|/F$ and the sum in
+\eqref{eq:local-var} is at most $1/F$. Thus the merit-factor upper
+bound in Theorem~\ref{thm:nu} also follows directly from finite matrices.
+The sharper constant $\nu$ requires the full inverse-compression argument.
+
+\section{Determinants and information across all cyclic lengths}
+\label{sec:det}
+
+Let $g_k=g((\theta+2\pi k)/M)$ be the Gram eigenvalues of
+$A_{M,\theta}$. Root-of-unity averaging kills a nonconstant Laurent
+monomial $z^h$ whenever $0<|h|<M$. Since $g$ has Laurent degree at
+most $n-1$,
+\[
+ \frac1M\sum_{k=0}^{M-1}g_k=1\quad(M\ge n).
+\]
+Since $(g-1)^2$ has degree at most $2n-2$,
+\begin{equation}\label{eq:noalias}
+ \frac1M\sum_{k=0}^{M-1}(g_k-1)^2=\frac1F
+ \qquad(M\ge2n-1),
+\end{equation}
+uniformly in the phase $\theta$. This second threshold cannot simply
+be reduced to $M=n$: cyclic aliasing then changes the energy.
+
+\begin{theorem}[Uniform cyclic determinant and inverse formulas]
+\label{thm:cycle}
+For $M\ge2n-1$ and every $\theta$,
+\begin{align}
+ \frac1{4bF}&\le
+ -\frac1M\log|\det A_{M,\theta}|\le\frac1{4aF},\label{eq:cycle-det}\\
+ \frac1{bF}&\le\nu_{M,\theta}-1\le\frac1{aF},\qquad
+ \nu_{M,\theta}:=\frac1M\sum_{k=0}^{M-1}g_k^{-1}.
+ \label{eq:cycle-nu}
+\end{align}
+Every diagonal entry of $(A_{M,\theta}^*A_{M,\theta})^{-1}$ equals
+$\nu_{M,\theta}$. All principal-column nuisance bounds hold with
+this number in place of $K(a,b)$.
+\end{theorem}
+\begin{proof}
+The eigenvectors of a unitary twisted shift have entries of equal modulus
+$M^{-1/2}$. Therefore the inverse diagonal is the average reciprocal
+eigenvalue. Inverse compression and Schur complement give the nuisance
+statement. The identity used in \eqref{eq:nu-identity} and
+\eqref{eq:noalias} prove \eqref{eq:cycle-nu}.
+Finally
+$\log|\det A_{M,\theta}|=\tfrac12\sum_k\log g_k$.
+Apply \eqref{eq:log-identity} and \eqref{eq:noalias} to obtain
+\eqref{eq:cycle-det}.
+\end{proof}
+
+For an ultraflat all-length family, Theorem~\ref{thm:cycle} gives the
+uniform asymptotic
+\begin{equation}\label{eq:sharp-det}
+ -\frac1M\log|\det A_{M,\theta}|
+   =\frac{1+o(1)}{4F(p_n)}
+ \quad\text{uniformly for }M\ge2n-1,\ \theta\in\R.
+\end{equation}
+The same words therefore have noise penalty asymptotic to $1/F$ and
+normalized log-determinant loss asymptotic to $1/(4F)$.
+
+\begin{corollary}[A uniform Gaussian information formula]\label{cor:info}
+Define
+\[
+ I_{M,\theta}(\rho)=\frac1{2M}\log\det(\I+\rho A_{M,\theta}^*A_{M,\theta}),
+ \qquad I_0(\rho)=\tfrac12\log(1+\rho).
+\]
+For $M\ge2n-1$, $\rho\ge0$, and $t=\rho/(1+\rho)$, put
+$a_\rho=1+t(a-1)$ and $b_\rho=1+t(b-1)$. Then
+\begin{equation}\label{eq:capacity}
+ \frac{t^2}{4b_\rho F}
+ \le I_0(\rho)-I_{M,\theta}(\rho)
+ \le\frac{t^2}{4a_\rho F}.
+\end{equation}
+For the real cyclic/negacyclic models this is the per-coordinate mutual
+information loss for an isotropic Gaussian input with signal-to-noise
+ratio $\rho$. It is not a claim about optimized power allocation.
+\end{corollary}
+\begin{proof}
+The rescaled eigenvalues $(1+\rho g_k)/(1+\rho)=1+t(g_k-1)$ have
+mean one, variance $t^2/F$, and range $[a_\rho,b_\rho]$. Apply
+\eqref{eq:log-identity} and divide by two.
+\end{proof}
+The bounds are uniform even as $\rho\to0$ or $\rho\to\infty$.
+For general complex phases the displayed quantity is still a precisely
+defined normalized log determinant; the real-channel interpretation
+does not assert a convention for complex noise.
+
+\subsection{The all-order binary circulant consequence}
+
+At $M=n$, \eqref{eq:noalias} need not hold, but the chord estimate always
+does. With $C_n=p_n(U_{n,0})$ and normalized Gram $G_n=C_n^*C_n/n$,
+\[
+ \det G_n=\frac{|\det C_n|^2}{n^n},\qquad
+ e^{-n\Delta(\eps_n)}\le\det G_n\le1.
+\]
+It follows that
+\begin{equation}\label{eq:circulant-quant}
+ n^{n/2}e^{-n\Delta(\eps_n)/2}
+ \le |\det C_n|\le D_{\rm circ}(n)\le n^{n/2}.
+\end{equation}
+The last inequality is Hadamard's bound. As $\eps_n\to0$,
+\eqref{eq:det-main} follows by taking logarithms. The same lower bound
+holds for every unitary twist at $M=n$. The condition number bound
+is $(1+\eps_n)/(1-\eps_n)$.
+
+The conclusion concerns the $n$th-root scale of the determinant.
+It does not say $D_{\rm circ}(n)/n^{n/2}\to1$, which would require
+additional quantitative control such as $n\eps_n^2\to0$.
+It also asserts no exact circulant Hadamard matrices at new orders.
+
+\section{Exponential control of boundary effects}
+\label{sec:boundary}
+
+The reciprocal average $\nu$ can be approximated with a uniform error
+bound using finite cycles or finite convolution windows. We include
+the proof rather than invoking a general theorem about inverses of band
+matrices. The approximation-theoretic method has classical antecedents
+\cite{demko}.
+
+Assume $n\ge2$ and $0<a<b$. Set
+\begin{equation}\label{eq:boundary-constants}
+ d=n-1,\qquad
+ q=\frac{\sqrt b-\sqrt a}{\sqrt b+\sqrt a}\in(0,1),\qquad
+ B=\frac4{\sqrt{ab}(1-q)}.
+\end{equation}
+For the ultraflat endpoints \eqref{eq:ab}, $q=\eps$ and
+$B=4/[(1-\eps)^2(1+\eps)]$.
+
+\begin{theorem}[Uniform boundary convergence]\label{thm:boundary}
+For every $M\ge n$ and every $\theta$,
+\begin{equation}\label{eq:cycle-boundary}
+ |\nu_{M,\theta}-\nu|\le Bq^{\lceil M/d\rceil}.
+\end{equation}
+For $J=\{0,\ldots,m-1\}$, $j\in J$, and
+$D=\min(j+1,m-j)$, the distance to the omitted coordinates,
+\begin{equation}\label{eq:linear-boundary}
+ 0\le\nu-(G_J^{-1})_{jj}
+ \le Bq^{2\lceil D/d\rceil}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $c=(a+b)/2$, $h=(b-a)/2$, and $X=(c\I-G)/h$.
+Then $\norm X\le1$. The Poisson-kernel identity, written with
+Chebyshev polynomials $T_k$, gives an operator-norm convergent series
+\begin{equation}\label{eq:cheby}
+ G^{-1}=\frac1{\sqrt{ab}}
+ \left[\I+2\sum_{k=1}^{\infty}q^k T_k(X)\right].
+\end{equation}
+To verify it, write $c/h=(1+q^2)/(2q)$ and use
+\[
+ \frac{1-q^2}{1-2qx+q^2}
+  =1+2\sum_{k=1}^{\infty}q^kT_k(x),\qquad -1\le x\le1.
+\]
+Uniform convergence and continuous functional calculus justify
+\eqref{eq:cheby}. Its tail beginning at degree $k_0$ has norm at most
+$2q^{k_0}/[\sqrt{ab}(1-q)]$.
+
+For a cycle, any polynomial of degree $k$ in the Gram operator has
+Laurent degree at most $kd$. Its normalized twisted cyclic trace equals
+the bilateral diagonal if $kd<M$. Thus the series for
+$\nu_{M,\theta}$ and $\nu$ have identical moments for
+$k<\lceil M/d\rceil$. Each remaining difference of moments has
+absolute value at most two, because $\norm{T_k(X)}\le1$.
+Summing the remaining geometric series proves
+\eqref{eq:cycle-boundary}.
+
+For the finite interval, the compressed Gram and the bilateral Gram
+have bandwidth $d$. A product of $k$ matrix entries contributing to
+the $j$th diagonal is a closed walk with step sizes at most $d$.
+If it exits $J$ and returns, it requires at least $\lceil D/d\rceil$
+steps to exit and at least as many to return. Hence diagonal moments,
+and therefore Chebyshev moments, agree for $k<2\lceil D/d\rceil$.
+The same tail argument gives the absolute error bound in
+\eqref{eq:linear-boundary}. Its sign follows from inverse compression,
+as in \eqref{eq:variational}.
+\end{proof}
+
+This result shows how a growing central finite nuisance set approaches
+the infinite worst case. For a target a fixed number of pulse lengths
+from the boundary, the difference decreases as a power of the flatness
+error. The theorem concerns boundary effects in the Gram inverse; it is
+not a stability claim after arbitrary output-row deletion.
+
+\section{A fully certified 13-sign example}
+\label{sec:example}
+
+Consider the explicit word
+\begin{equation}\label{eq:word13}
+ (s_0,\ldots,s_{12})=(1,1,1,1,1,-1,-1,1,1,-1,1,-1,1).
+\end{equation}
+This is used as a small demonstrator, not as a new binary sequence or
+evidence proving the asymptotic existence theorem. Direct integer
+arithmetic gives
+\[
+ (r_1,\ldots,r_{12})=(0,1,0,1,0,1,0,1,0,1,0,1),
+ \qquad F=\frac{169}{12}.
+\]
+Writing $x=\cos(2t)$ and using the Chebyshev identities yields
+\begin{equation}\label{eq:examplepoly}
+ |p(e^{it})|^2=Q(x)
+ =64x^6+32x^5-80x^4-32x^3+24x^2+6x+11.
+\end{equation}
+The upper bound $Q(x)\le25$ follows from
+$|p(e^{it})|^2=13+2\sum_{k=1}^6\cos(2kt)$.
+
+For the lower bound, the included standard-library Python program
+\texttt{verify\_certificate.py} expands $Q(x)-9$ in the Bernstein basis
+on each of the sixteen intervals
+$[-1+j/8,-1+(j+1)/8]$, $0\le j<16$. Every Bernstein coefficient is
+positive; the smallest among all 112 coefficients is exactly $1/16$.
+Because Bernstein basis functions are nonnegative and sum to one,
+this is a rational certificate that $Q(x)\ge9+1/16>9$ on $[-1,1]$.
+No numerical sampling of the unit circle is used for this certification.
+Appendix~\ref{app:certificate} gives the verification identity.
+
+We may therefore take
+\begin{equation}\label{eq:example-constants}
+ a=\frac9{13},\quad b=\frac{25}{13},\quad F=\frac{169}{12},\quad
+ K=\frac{91}{75},\quad q=\frac14,\quad B=\frac{208}{45}.
+\end{equation}
+The sharp bilateral factor obeys
+\begin{equation}\label{eq:example-nu}
+ \frac{337}{325}\le\nu\le\frac{43}{39}.
+\end{equation}
+In particular, for every finite input support and every target/nuisance
+partition, the raw binary-pulse estimator has
+\[
+ \frac{\sigma^2}{13}\le\operatorname{Var}(\widehat x_j)
+ \le\frac{43}{39}\,\frac{\sigma^2}{13}.
+\]
+The same factor controls arbitrary infinite nuisance geometrically.
+The relative variance increase is at most $4/39$, about $10.26\%$.
+The constant is an upper bound, not the exact value of $\nu$.
+
+There is also an exact period-13 calculation. The unnormalized circulant
+$C$ from \eqref{eq:word13} satisfies
+\[
+ C^{\mathsf T}C=12\I+\boldsymbol1\boldsymbol1^{\mathsf T},\qquad
+ \left(\frac{C^{\mathsf T}C}{13}\right)^{-1}
+ =\frac{13}{12}\left(\I-\frac1{25}
+       \boldsymbol1\boldsymbol1^{\mathsf T}\right).
+\]
+Every inverse diagonal is $26/25$, and
+\[
+ |\det C|=5\cdot12^6=14{,}929{,}920.
+\]
+The certificate program verifies these identities using exact rational
+matrix multiplication and an integer Bareiss determinant.
+
+\begin{figure}[tbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/convolution_example.pdf}
+ \caption{Numerical illustration for the certified 13-sign word.
+ The spectral bounds are certified independently by rational arithmetic.
+ Finite-window inverse diagonals approach the reciprocal-spectrum
+ constant from below, as proved in Theorem~\ref{thm:boundary}.
+ These plots illustrate finite examples and are not an asymptotic proof.}
+ \label{fig:example}
+\end{figure}
+
+\section{Completing the asymptotic theorem and effective selection}
+\label{sec:selection}
+
+For completeness, the quantifier passage from the imported theorem is
+explicit. At each length $n$ minimize
+\[
+ d_n=\min_{s_j\in\{-1,1\}}
+       \max_t\left|\frac{|p(e^{it})|^2}{n}-1\right|.
+\]
+There are finitely many words, so the minimum exists.
+Theorem~\ref{thm:input} implies $d_n\to0$ through all integer lengths.
+For sufficiently large $n$, $d_n<1$; choose a minimizing word and set
+$\eps_n=1-\sqrt{1-d_n}$. Then $\eps_n\to0$ and
+$(1-\eps_n)^2\le g_n\le(1+\eps_n)^2$. The upper inequality follows
+because $\sqrt{1+d_n}-1\le1-\sqrt{1-d_n}$.
+
+Sections~\ref{sec:geometry} and \ref{sec:matrix} prove parts (i) and
+(ii) of Theorem~\ref{thm:main}. Theorem~\ref{thm:nu}, Parseval, and
+$a_n,b_n\to1$ prove part (iii), including $F(p_n)\to\infty$.
+Equation~\eqref{eq:circulant-quant} proves part (iv). This completes
+the proof of the main theorem.
+
+This selection can be made algorithmic, without a claim of efficiency.
+For each finite word, $g(t)$ is a rational-coefficient polynomial in
+$x=\cos t$ expressed in Chebyshev polynomials. Its extrema on $[-1,1]$
+occur at endpoints or algebraic roots of its derivative. Real-algebraic
+root isolation and comparison determine the maximum exactly. Enumerate
+all words and choose a minimizer, with a fixed lexicographic tie rule.
+This is a terminating finite procedure for each $n$.
+The argument supplies neither a practical polynomial-time construction
+nor a numerical convergence rate for $d_n$ or $\eps_n$.
+
+\section{What the result does and does not assert}
+
+The central gain is uniformity: the number of unknown coefficients is
+not a hidden constant, and the word need not be redesigned when the
+signal length, target set, nuisance set, or cyclic phase changes.
+The sharp scalar penalty is reciprocal spectral energy, with the
+asymptotic conversion $(\nu-1)F\to1$. Finite-window and cyclic boundary
+corrections have the explicit estimates of
+Theorem~\ref{thm:boundary}.
+
+Several boundaries of the statement are mathematically essential.
+\begin{itemize}
+\item The hard all-length real-ultraflat theorem is a premise. The new
+      derivations here are complete human-readable proofs, not an
+      independently rebuilt Lean proof of that input.
+\item The determinant asymptotic is at exponential scale; it does not
+      establish convergence of the unrooted Hadamard ratio to one.
+\item Full finite convolution retains the output tail. Arbitrary square
+      submatrices of the design need not be invertible. The proved
+      statements concern principal Gram compressions and Schur complements.
+\item The quadratic variance claim is coordinatewise. Arbitrary linear
+      combinations of parameters can still have first-order variance
+      perturbations in operator norm.
+\item The inverse is bilateral or uses a full finite output block.
+      No causal minimum-phase inverse is claimed. Indeed, a nonconstant
+      sign polynomial with no unit-circle roots has product of root
+      moduli one, so it cannot have all roots strictly on one side of
+      the unit circle.
+\item The all-cycle merit-factor identities require $M\ge2n-1$.
+      The general spectral and chord bounds require only $M\ge n$.
+\item The 13-sign example is an exact small certificate. It does not
+      provide a numerical threshold for asymptotic ultraflatness.
+\end{itemize}
+
+The individual techniques have substantial prior art, recorded above.
+This manuscript offers a rigorously derived research contribution and
+an explicit testable example. It does not certify that no equivalent
+theorem exists elsewhere, and it does not claim resolution of a named
+open conjecture beyond the consequences explicitly proved.
+
+\appendix
+\section{Exact certificate and reproducibility}
+\label{app:certificate}
+
+For a polynomial $R(x)=\sum_{j=0}^dc_jx^j$ and an interval $[l,r]$, put
+\[
+ u_k=\sum_{j=k}^dc_j\binom jk l^{j-k}(r-l)^k,\qquad
+ b_i=\sum_{k=0}^iu_k\frac{\binom ik}{\binom dk}.
+\]
+Then
+\[
+ R(l+(r-l)t)=\sum_{i=0}^db_i\binom di t^i(1-t)^{d-i}.
+\]
+To verify the identity, expand $R(l+(r-l)t)$ in powers of $t$ and
+use
+$t^k=\sum_{i=k}^d[\binom ik/\binom dk]\binom di
+t^i(1-t)^{d-i}$. The latter follows by factoring $t^k$ and applying
+the binomial theorem to $(t+(1-t))^{d-k}$.
+The coefficients therefore give a rigorous range enclosure on $[l,r]$.
+All operations used in the example are rational.
+
+\begin{center}
+\begin{tabular}{@{}p{0.32\textwidth}p{0.61\textwidth}@{}}
+\toprule
+Artifact & Purpose\\\midrule
+\texttt{binary\_convolution.tex} & Complete source of this manuscript.\\
+\texttt{binary\_convolution.pdf} & Compiled and visually inspected manuscript.\\
+\texttt{verify\_certificate.py} & Standard-library exact proof certificate for
+the explicit word and its period-13 matrix.\\
+\texttt{certificate.json} & All rational interval coefficients and exact outputs.\\
+\texttt{experiments.py} & Floating-point checks of finite instances and figure generation.\\
+\texttt{numerical\_results.json} & Recorded numerical verification results;
+not a formal proof certificate.\\
+\texttt{NOVELTY\_AND\_SCOPE.md} & Source distinctions and limits of the novelty assessment.\\
+\texttt{sources.json} & Repository pins and primary-source provenance.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+From the archive directory, run
+\begin{verbatim}
+python3 verify_certificate.py
+python3 experiments.py
+latexmk -pdf -interaction=nonstopmode binary_convolution.tex
+\end{verbatim}
+The exact certificate requires only Python's standard library.
+The numerical script lists its additional scientific-Python dependencies
+in its header. Its deterministic checks can reveal implementation errors,
+but finite experiments do not replace the universal proofs.
+
+\section{Proof dependencies and a formalization plan}
+
+There is one imported research dependency: Theorem~\ref{thm:input}.
+The new proof reduces to the following standard components, each proved
+or explicitly used in the body:
+\begin{enumerate}
+\item Fourier diagonalization of the bilateral shift and unitary cyclic shifts.
+\item Scalar chord inequalities for $\log x$ and $1/x$, followed by spectral
+      functional calculus and a trace-one-per-coordinate condition.
+\item Bounded Schur complements and orthogonal projection onto the closed
+      range of a bounded-below synthesis operator.
+\item The variational identity \eqref{eq:variational}, density of finite-support
+      vectors, and Parseval for a finite trigonometric polynomial.
+\item Exact root-of-unity averaging with the degree threshold $M>2n-2$.
+\item The uniformly convergent Chebyshev expansion \eqref{eq:cheby} and
+      equality of moments before a banded walk reaches a boundary.
+\end{enumerate}
+For a future Lean development, the finite matrix lemmas can be formalized
+first, with the imported ultraflat theorem supplied as a named hypothesis.
+The bilateral Fourier and infinite-nuisance results should be separate
+modules, so the finite circulant consequence does not depend on a proof
+of infinite-dimensional projection machinery. No uncompiled Lean stub
+is presented as a verified artifact.
+
+\begin{thebibliography}{9}
+\bibitem{ultraflat}
+OpenAI, \emph{Ultraflat real Littlewood polynomials}, October 5, 2026,
+Theorem 1, family 076. Repository commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/build/sections/introduction.tex}{Pinned theorem source};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf}{manuscript}.
+
+\bibitem{steinerberger}
+S. Steinerberger, \emph{A note on approximate Hadamard matrices},
+Designs, Codes and Cryptography \textbf{92} (2024), 3125--3131.
+\href{https://arxiv.org/abs/2402.13202}{arXiv:2402.13202};
+\href{https://doi.org/10.1007/s10623-024-01430-w}{doi:10.1007/s10623-024-01430-w}.
+
+\bibitem{ajm}
+B. Alexeev, J. Jasper, and D. G. Mixon,
+\emph{Asymptotically optimal approximate Hadamard matrices},
+version 2, August 18, 2026.
+\href{https://arxiv.org/abs/2511.14653v2}{arXiv:2511.14653v2};
+\href{https://doi.org/10.1112/blms.70525}{doi:10.1112/blms.70525}.
+
+\bibitem{brent}
+R. P. Brent and A. B. Yedidia, \emph{Computation of maximal determinants
+of binary circulant matrices}, Journal of Integer Sequences \textbf{21}
+(2018), Article 18.5.6.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL21/Brent/brent11.html}{Journal page};
+\href{https://arxiv.org/abs/1801.00399}{arXiv:1801.00399}.
+
+\bibitem{tellambura}
+C. Tellambura, Y. J. Guo, and S. K. Barton,
+\emph{Channel estimation using aperiodic binary sequences},
+IEEE Communications Letters \textbf{2}(5) (1998), 140--142.
+\href{https://doi.org/10.1109/4234.673660}{doi:10.1109/4234.673660}.
+
+\bibitem{jeon}
+H.-G. Jeon, J.-Y. Lee, Y. Han, S. J. Kim, and I. S. Kweon,
+\emph{Generating fluttering patterns with low autocorrelation for coded
+exposure imaging}, International Journal of Computer Vision
+\textbf{123} (2017), 269--286.
+\href{https://doi.org/10.1007/s11263-016-0976-4}{doi:10.1007/s11263-016-0976-4}.
+
+\bibitem{demko}
+S. Demko, W. F. Moss, and P. W. Smith,
+\emph{Decay rates for inverses of band matrices},
+Mathematics of Computation \textbf{43} (1984), 491--499.
+\href{https://doi.org/10.1090/S0025-5718-1984-0758197-9}{doi:10.1090/S0025-5718-1984-0758197-9}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\setlength{\emergencystretch}{1em}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\F}{\mathbb F}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Li}{\operatorname{Li}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\ord}{\operatorname{ord}}\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\ind}{\operatorname{ind}}\newcommand{\rad}{\operatorname{rad}}
+\title{Simultaneous primitive roots on compact rational tori\\\large Exact densities from the extended Riemann hypothesis for totally real and CM fields}
+\author{Research note}\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the zero-free theorem for Dedekind zeta functions of totally real and CM fields in the AxiomMath repository as established, we prove a simultaneous Artin-type asymptotic for any fixed finite collection of nontorsion norm-one points of imaginary quadratic fields, allowing different fields and prescribed splitting signs. The main term is an absolutely convergent, effectively approximable series of reciprocal field degrees with compatibility factors. For Gaussian rotations arising from distinct rational primes $q_j\equiv1\pmod4$, we evaluate the series as a strictly positive Euler product, and prove equal densities in the split and inert primes. The error is $O(x\log\log x/\log^2x)$ for fixed points. The argument uses a CM property of the entire radical tower, not a conjecture for arbitrary number fields. We distinguish this deduction from the established conditional literature and make no claim of verified priority or of formal verification of the new proof.
+\end{abstract}
+\section{Results and scope}
+\paragraph{Imported theorem (A).} The source \cite{axiom} asserts that $(s-1)\zeta_E(s)$ is nonzero for $\Re s>1/2$ for every totally real or CM number field $E$. In particular, by the Dedekind zeta functional equation, all its nontrivial zeros lie on $\Re s=1/2$. The source's README identifies the relevant Lean statements as \texttt{LiteratureERH.totallyReal\_poleRemovedZeta} and \texttt{LiteratureERH.cm\_poleRemovedZeta}. We use (A) under the explicit instruction to accept the repository's claimed results. The original proof imports three published theorems as axioms; we neither reverify them nor rerun Lean. No GRH for arbitrary fields is assumed. The present argument is classical and is not a formal Lean proof.
+
+Let $K_j/\Q$ be imaginary quadratic, $1\le j\le r$, and let $u_j\in K_j^\times$ have norm $1$ and infinite multiplicative order. Write $\chi_j$ for the associated quadratic character. Outside a finite set of bad primes (ramified primes and primes at which a point is not a unit), let
+\[
+ T_{j,p}=\ker\big((\mathcal O_{K_j}/p\mathcal O_{K_j})^\times\xrightarrow{\Nm}\F_p^\times\big),\quad
+ I_j(p)=\frac{p-\chi_j(p)}{\ord_{T_{j,p}}(u_j)}.
+\]
+For split primes the group identifies with $\F_p^\times$ through either coordinate, and for inert primes it is the norm-one subgroup of $\F_{p^2}^\times$. In both cases it is cyclic of order $p-\chi_j(p)$; $I_j(p)=1$ means that $u_j$ generates it.
+
+For squarefree positive integers $n_j$ (including $1$), put
+\[
+ H_{j,n_j}=K_j(\zeta_{n_j},u_j^{1/n_j}),\quad
+ H_{\boldsymbol n}=\prod_{j=1}^r H_{j,n_j},\qquad
+ B_{\boldsymbol n}=\prod_{j=1}^r H_{j,n_j}^+,
+\]
+where products of fields denote composita in $\mathbb C$, roots are chosen in $\mathbb C$, and $+$ denotes the maximal real subfield. All the fields in the first compositum are Galois CM, as proved below. For a sign vector $\boldsymbol\epsilon\in\{+1,-1\}^r$, define $b_{\boldsymbol\epsilon}(\boldsymbol n)$ to be $1$ if some automorphism of $H_{\boldsymbol n}/\Q$ restricts to the identity on $H_{j,n_j}$ for $\epsilon_j=+1$ and to complex conjugation for $\epsilon_j=-1$, and $0$ otherwise. Such an automorphism is unique if it exists.
+
+\begin{theorem}[Simultaneous Artin law]\label{thm:general}
+Under (A), the number of good rational primes $p\le x$ such that all $I_j(p)=1$ and all $\chi_j(p)=\epsilon_j$ is
+\begin{align*}
+ N_{\boldsymbol\epsilon}(x)&=\delta_{\boldsymbol\epsilon}\Li(x)
+       +O_{K_j,u_j}\left(\frac{x\log\log x}{\log^2x}\right),\\
+ \delta_{\boldsymbol\epsilon}&=\sum_{\boldsymbol n\text{ squarefree}}
+ \frac{b_{\boldsymbol\epsilon}(\boldsymbol n)\prod_j\mu(n_j)}{[H_{\boldsymbol n}:\Q]}.
+\end{align*}
+Without a sign restriction the same asymptotic holds with density
+\[
+ \delta=\sum_{\boldsymbol n\text{ squarefree}}\frac{\prod_j\mu(n_j)}{[B_{\boldsymbol n}:\Q]}.
+\]
+Both series converge absolutely. Truncating either to tuples with all prime factors at most $y$ incurs $O_{K_j,u_j}(1/y)$ error. The constants are for a fixed collection; no uniformity as $r$ or the heights grow is claimed. The densities can vanish.
+\end{theorem}
+
+\begin{theorem}[Explicit simultaneous Gaussian rotations]\label{thm:gaussian}
+Let $q_1,\ldots,q_r$ be distinct rational primes congruent to $1\pmod4$, and choose Gaussian primes $\pi_j=a_j+ib_j$ with $\Nm(\pi_j)=q_j$. Set $u_j=\pi_j/\overline{\pi_j}$ and $Q=\prod_j q_j$. The density of rational primes at which every rotation $u_j$ generates the entire norm-one group is
+\begin{equation}\label{eq:product}
+ \boxed{\displaystyle \delta_r(Q)=2^{-r}
+ \prod_{\substack{\ell\text{ prime}\\\ell\nmid 2Q}}
+ \left(1-\frac{1-(1-1/\ell)^r}{\ell-1}\right)>0.}
+\end{equation}
+For either residue class $\epsilon=\pm1$ modulo $4$, the number of these primes $p\le x$, $p\equiv\epsilon\pmod4$, is
+\[
+ \frac{\delta_r(Q)}2\Li(x)+O_{q_1,\ldots,q_r}\left(\frac{x\log\log x}{\log^2x}\right).
+\]
+The asymptotic counts all good primes up to $x$, rather than a selected subsequence.
+\end{theorem}
+
+\begin{corollary}[Maximal-order rational rotation matrices]
+For each such list of Gaussian primes, the rational matrices
+\[
+ R_j=\frac1{q_j}\begin{pmatrix}a_j^2-b_j^2&-2a_jb_j\\2a_jb_j&a_j^2-b_j^2\end{pmatrix}
+\]
+simultaneously generate $\mathrm{SO}_2(\F_p)$ for a positive proportion $\delta_r(Q)$ of rational primes. Each individual matrix generates the group; the result is stronger than merely saying their joint subgroup is the whole group. In every sufficiently large dyadic interval there are $\sim\delta_r(Q)x/\log x$ such primes. The same statement with density halved holds with either specified splitting sign.
+\end{corollary}
+\begin{proof}
+The map $x+iy\mapsto\left(\begin{smallmatrix}x&-y\\y&x\end{smallmatrix}\right)$ identifies the norm-one group of the quadratic algebra $\F_p[i]$ with $\mathrm{SO}_2(\F_p)$ for odd $p$, and takes $u_j$ to $R_j$. Subtract the two counting asymptotics at $2x$ and $x$.
+\end{proof}
+
+\section{The radical towers are CM}
+\begin{lemma}[Central conjugation]\label{lem:cm}
+For every $j,n$, $H_{j,n}/\Q$ is Galois and CM. Every compositum of finitely many such fields is again Galois CM. Each $H_{j,n}^+$ is Galois totally real, and their compositum is Galois totally real. Any subfield of the Galois CM compositum is either totally real or CM.
+\end{lemma}
+\begin{proof}
+Suppress $j$. The nontrivial automorphism of $K/\Q$ sends $u$ to $u^{-1}$. Since $|u|=1$, all $n$-th roots of $u$ have modulus one. Under any embedding, $\alpha=u^{1/n}$ is sent to $\zeta_n^k\alpha$ or $\zeta_n^k\alpha^{-1}$. The roots of unity and both types of images are in $H$, so $H/\Q$ is normal and separable. Complex conjugation $c$ acts on $\alpha$ and $\zeta_n$ by inversion. For any automorphism $g$, the image of each such generator also has modulus one, hence $cg(\alpha)=g(\alpha)^{-1}=gc(\alpha)$, and similarly for $\zeta_n$. The restrictions to the quadratic base commute as well. These generators establish centrality. In a compositum, centrality follows from the same restriction argument on each field. The conjugation is nontrivial because $H$ contains an imaginary quadratic field. Its fixed field is totally real, since for any embedding into $\mathbb C$ (which extends to an automorphism of the normal field), $g(x)$ is fixed by conjugation whenever $x$ is. The field $H$ is totally imaginary and quadratic over that fixed field, which proves it is CM.
+
+For a subfield $E$ of the normal compositum, centrality makes $c(E)=E$ by the Galois correspondence. If $c$ acts trivially, all embeddings of $E$ have real image. Otherwise $E/E^{\langle c\rangle}$ is quadratic; all embeddings of $E^{\langle c\rangle}$ are real and none of $E$ are real (any real embedding would force $c|_E=1$). Thus $E$ is CM. The compositum of the real fixed fields is itself Galois and totally real.
+\end{proof}
+
+\begin{lemma}[Index divisibility equals splitting]\label{lem:frob}
+Let $p$ be good and $p\nmid n$. It is unramified in $H_{j,n}$. If $g$ is its Frobenius element at any prime above $p$, then
+\begin{equation}\label{eq:frob}
+ n\mid I_j(p)\quad\Longleftrightarrow\quad
+ g=\begin{cases}1&\chi_j(p)=+1,\\ c_j&\chi_j(p)=-1.\end{cases}
+\end{equation}
+In particular $n\mid I_j(p)$ if and only if $p$ splits completely in $H_{j,n}^+$.
+\end{lemma}
+\begin{proof}
+At $p$ the cyclotomic extension is unramified, and the local unit $u_j$ has an $n$-th root in an unramified extension: its defining polynomial has distinct nonzero roots in the algebraic closure of the residue field, which lift by Hensel's lemma. This proves unramifiedness. In a cyclic group of order $M$, $n\mid M/\ord(u)$ is equivalent to $n\mid M$ and $u$ having an $n$-th root in that group (write $u$ as a power of a generator). Thus the required test is $p\equiv\epsilon\pmod n$ with $\epsilon=\chi_j(p)$, and a root in the appropriate norm-one group.
+
+If $\epsilon=1$, Frobenius fixes $K_j$, and the congruence is equivalent to its fixing $\zeta_n$. Once this holds, all roots of the reduced polynomial are in $\F_p$ if one is. Equivalently Frobenius fixes the reduction of $\alpha$. It fixes $\alpha$ itself because two possible images differ by an $n$-th root of unity, and reduction is injective on these roots at $p\nmid n$. This gives $g=1$.
+
+If $\epsilon=-1$, Frobenius restricts to conjugation on $K_j$, and the congruence says that it inverts $\zeta_n$. All reduced roots differ by roots of unity in the norm-one group. A nonzero root $z$ lies in that group exactly when $z^p=z^{-1}$: this also implies $z^{p^2}=z$. As in the split case, this relation on the reduction holds exactly when $g(\alpha)=\alpha^{-1}$. Thus $g=c_j$. The equivalence remains valid for $n=1$ and $2$. Since $c_j$ is central, the test is independent of the chosen prime. Complete splitting in $H_{j,n}^+$ is exactly $g\in\{1,c_j\}$.
+\end{proof}
+
+\section{Uniform analytic estimates}
+\begin{lemma}[Uniform complete splitting estimate]\label{lem:split}
+If $E/\Q$ is Galois and satisfies Dedekind RH, $d=[E:\Q]$, $D=|\operatorname{disc}(E)|$, and $R$ is the number of rational primes ramifying in $E$, then, for $x\ge 3$,
+\[
+ \pi_{\mathrm{sp}}(x;E)=\frac{\Li(x)}d+
+ O\left(\sqrt{x}\log x\left(\log x+\frac{\log D}{d}\right)+R\log x\right),
+\]
+with an absolute constant. Here complete splitting counts only unramified primes. The same bound, with at most an additional $R$ in the error, holds for counting one nontrivial central involution of $\Gal(E/\Q)$ if its fixed field satisfies Dedekind RH, with main term $\Li(x)/d$.
+\end{lemma}
+\begin{proof}
+The standard prime ideal theorem under Dedekind RH, in the uniform degree/discriminant form of Greni\'e and Molteni \cite{gm}, implies
+\[
+ \psi_E(x)=x+O\big(\sqrt{x}\log x(\log D+d\log x)\big).
+\]
+For an unramified rational prime with residue degree $f$, its contribution to $\psi_E(x)/d$ is $\sum_{k\ge1:p^{fk}\le x}\log p$. The $f=k=1$ terms are exactly the complete-splitting Chebyshev sum. Other terms have $p\le\sqrt{x}$ and total $O(\sqrt{x}\log x)$, by bounding each rational prime's contribution by $\log x$. A ramified rational prime contributes at most $\log x$ after normalization (the factor is $1/e$). Partial summation yields the stated, deliberately loose, error for the prime count. One may use the bound for $x\ge100$ from \cite{gm}; the bounded initial range is covered by a uniform constant using $\psi_E(x)/d\le\psi_\Q(x)$.
+
+If $g$ is a nontrivial central involution, $E^{\langle g\rangle}/\Q$ is Galois, and counting Frobenius $g$ is the difference of the two complete-splitting counts for $E^{\langle g\rangle}$ and $E$, except at at most $R$ primes. The root discriminant cannot increase on passing to a subfield by the relative discriminant formula. The main term is $(2/d-1/d)\Li(x)$.
+\end{proof}
+
+Fix the collection of points, and let $S_0$ be a finite set containing $2$, all ramified primes of the $K_j$, and all primes below the nonunit valuations of the $u_j$. Put $A=\prod_{p\in S_0}p$. For squarefree tuples put $m=\operatorname{lcm}(n_1,\ldots,n_r)$. Then all the fields of Lemma \ref{lem:cm} attached to these tuples are unramified outside $Am$ and have degree at most $2^r\varphi(m)m^r$. Indeed over $K_1\cdots K_r(\zeta_m)$ the radicals increase degree by at most $\prod_j n_j\le m^r$. The ramification assertion is the local argument of Lemma \ref{lem:frob}.
+
+\begin{lemma}[Root discriminant control]\label{lem:disc}
+For any Galois subfield $E$ of $H_{\boldsymbol n}$,
+\[
+ \frac{\log |\operatorname{disc}(E)|}{[E:\Q]}\ll_{S_0,r}1+\log m.
+\]
+\end{lemma}
+\begin{proof}
+For a Galois number field of degree $d$, the local different bound $v_p(D)/d\le 1+v_p(d)$ at a ramified prime follows from the inequality $v_L(\mathfrak D_{L/\Q_p})\le e-1+e v_p(e)$ for a local extension of ramification index $e$. For completeness, over its maximal unramified subextension a local field is generated by a uniformizer with Eisenstein minimal polynomial $f$ of degree $e$; the term $e\pi^{e-1}$ in $f'(\pi)$ has valuation $e v_p(e)+e-1$. The other nonzero derivative terms have distinct valuations modulo $e$, so the smallest valuation cannot cancel. This proves the bound; the unramified part has trivial different. In a Galois field $e\mid d$. Therefore
+\[
+ \frac{\log D}{d}\le \sum_{p\mid Am}\log p+\sum_{p\mid Am}v_p(d)\log p
+ \le\log(Am)+\log d.
+\]
+Use the preceding degree upper bound, or the relative discriminant formula for subfields.
+\end{proof}
+
+\section{Absolute convergence and the simultaneous sieve}
+\begin{lemma}[Lower bound for degrees]\label{lem:degrees}
+There exists a fixed finite set of rational primes $S_1$ such that
+\[
+ [H_{\boldsymbol n}:\Q]\ge\varphi(m)\prod_{\substack{\ell\mid m\\\ell\notin S_1}}\ell,
+ \qquad [B_{\boldsymbol n}:\Q]\ge 2^{-r}[H_{\boldsymbol n}:\Q].
+\]
+\end{lemma}
+\begin{proof}
+For each $j$, choose a finite prime of $K_j$ with $v(u_j)\ne0$. Such a valuation exists because the only units of an imaginary quadratic number field are roots of unity. Enlarge $S_1$ to contain $2,3$ and all primes dividing any of the chosen nonzero valuations. The field $F=K_1\cdots K_r(\zeta_m)$ is abelian over $\Q$. For $\ell\mid m$, $\ell\notin S_1$, choose $j$ with $\ell\mid n_j$. If $u_j$ had an $\ell$-th root $b$ in $F$, then $[K_j(b):K_j]=\ell$: the extension ramification index at the chosen valuation is divisible by $\ell$ and the degree is at most $\ell$. As a subextension of the abelian extension $F/K_j$, it would be Galois. All the roots of $X^\ell-u_j$ would then lie in it, so it would contain $\zeta_\ell$. But $[K_j(\zeta_\ell):K_j]$ is $\ell-1$ or $(\ell-1)/2$, neither dividing the prime $\ell$ for $\ell\ge5$. This is impossible. Over $F$, which contains $\zeta_\ell$, adjoining the root is consequently a cyclic extension of degree $\ell$. It lies in $H_{\boldsymbol n}$. The degree $[H_{\boldsymbol n}:F]$ is divisible by each such $\ell$, hence by their product, proving the first bound. An automorphism of $H_{\boldsymbol n}$ fixing $B_{\boldsymbol n}$ restricts on each $H_{j,n_j}$ to either identity or conjugation. The restriction map is injective, so $[H_{\boldsymbol n}:B_{\boldsymbol n}]\le2^r$.
+\end{proof}
+
+The number of squarefree tuples of lcm $m$ is $(2^r-1)^{\omega(m)}$, since each prime of $m$ is assigned a nonempty subset of the $r$ indices. The absolute value of each density coefficient is bounded by $2^r/[H_{\boldsymbol n}:\Q]$. Thus the total absolute sum is bounded by a finite constant times
+\[
+ \prod_{\ell\notin S_1}\left(1+\frac{2^r-1}{\ell(\ell-1)}\right).
+\]
+The omitted primes of $S_1$ contribute only finitely many choices, with finite factors $1+(2^r-1)/(\ell-1)$. The displayed product converges; the sum restricted to tuples having any prime factor $>y$ is $O(\sum_{\ell>y}1/(\ell(\ell-1)))=O(1/y)$ for $y>\max S_1$. This proves absolute convergence and the stated tail bound.
+
+\begin{proof}[Proof of Theorem \ref{thm:general}]
+For $y=\log x$, let $P(y)=\prod_{\ell\le y}\ell$. First count primes for which no prime $\ell\le y$ divides any $I_j(p)$. Exact inclusion--exclusion uses $\boldsymbol n$ with $n_j\mid P(y)$, weights $\prod_j\mu(n_j)$, and tests $n_j\mid I_j(p)$ for each $j$. Temporarily omit the bad primes and primes $p\le y$, changing the count by $O(y+|S_0|)$. By Lemma \ref{lem:frob} the combined test without sign restrictions is complete splitting in $B_{\boldsymbol n}$. With prescribed signs it is Frobenius equal to the unique element defining $b_{\boldsymbol\epsilon}$; if no such element exists there are no primes. When it exists, this element is central of order at most two, since each restriction has these properties and restrictions determine the element. All fields needed in Lemma \ref{lem:split} satisfy Dedekind RH by Lemma \ref{lem:cm} and (A).
+
+There are $2^{r\pi(y)}=x^{o(1)}$ tuples, by the elementary bound $\pi(y)\ll y/\log y$. For every tuple, $\log m\le\sum_{\ell\le y}\log\ell\ll y$, and the number of possibly ramified primes is $O(1+y)$. Lemmas \ref{lem:split}--\ref{lem:disc} give error $O(\sqrt{x}\log^2 x)$ per term. Omitting small primes from each splitting count costs at most $O(y+|S_0|)$ per term. The total error is $x^{1/2+o(1)}$ times polylogarithmic factors, in particular $o(x/\log^2 x)$. By absolute convergence the finite main term can be replaced by the full density at cost $O(\Li(x)/y)=O(x/\log^2x)$.
+
+It remains to bound the primes counted by this small sieve for which some $I_j(p)$ has a prime factor $\ell>y$. It suffices to bound all such primes without sign restrictions, summing over the fixed $r$ points. Set
+\[
+ z=\frac{\sqrt{x}}{(\log x)^5},\qquad w=\sqrt{x}(\log x)^5.
+\]
+All inequalities below are for sufficiently large $x$ depending on the fixed points.
+
+\emph{Range I: $y<\ell\le z$.} For each such prime, $p\ne\ell$ since $\ell\mid p-\chi_j(p)$. Lemma \ref{lem:frob} says that $p$ splits completely in $H_{j,\ell}^+$. By Lemma \ref{lem:degrees} its degree is at least $\ell(\ell-1)/2$ (indeed equal to $\ell(\ell-1)$ outside the finite exceptional set). Lemmas \ref{lem:split} and \ref{lem:disc}, with $\log\ell\le\log x$, bound the total by
+\[
+ O\left(\Li(x)\sum_{\ell>y}\frac1{\ell(\ell-1)}+ z\sqrt{x}\log^2x\right)
+ =O(x/\log^2x).
+\]
+
+\emph{Range II: $z<\ell\le w$.} Divisibility implies $p\equiv 1$ or $-1\pmod\ell$. The Brun--Titchmarsh inequality \cite{mv} bounds the number for each sign by $2x/((\ell-1)\log(x/\ell))\ll x/(\ell\log x)$, since $\ell\le w<x$ and $\log(x/w)\gg\log x$. Partial summation with $\pi(t)\ll t/\log t$ gives
+\[
+ \sum_{z<\ell\le w}\frac1\ell\ll \frac1{\log w}+\log\frac{\log w}{\log z}
+ \ll \frac{\log\log x}{\log x}.
+\]
+Thus this range costs $O(x\log\log x/\log^2x)$.
+
+\emph{Range III: $\ell>w$.} The order of $u_j$ at $p$ is at most $(x+1)/w$. Write $u_j=a/b$ with nonzero algebraic integers $a,b\in K_j$ and exclude the finite set of primes dividing their norms (this is harmless). For $1\le k\le M=\lfloor (x+1)/w\rfloor$, the integer $\Nm_{K_j/\Q}(a^k-b^k)$ is nonzero, because $u_j$ is nontorsion. Its logarithmic absolute value is $O_{u_j,K_j}(k+1)$ by the archimedean triangle inequality. Each prime in this range divides one of these norms, at $k=\ord(u_j\bmod p)$. The product of their absolute values has logarithm $O(M^2+M)$, hence at most $O(M^2+M)$ distinct prime divisors. This is $O(x/\log^{10}x)$ as $x\to\infty$. The argument applies to either splitting sign.
+
+Adding the three errors and summing over $j$ proves both asymptotic formulas. Since the counts are nonnegative, each density is nonnegative even when not visibly so from its series.
+\end{proof}
+
+\section{Evaluation for Gaussian rotations}
+
+Write $K=\Q(i)$, $\pi_j=a_j+ib_j$ and $u_j=\pi_j/\overline{\pi_j}$ as in Theorem \ref{thm:gaussian}. At the prime of $K$ generated by $\pi_j$, the valuation of $u_j$ is $1$, while that of every other $u_k$ is zero. These valuations will be used to establish independence of the odd radical extensions.
+
+\begin{lemma}[The quadratic obstruction]\label{lem:quadratic}
+For good $p$, $2\nmid I_j(p)$ if and only if $\left(\frac{q_j}{p}\right)=-1$. If this holds, then $q_j\nmid p-\chi(p)$, where $\chi(p)=\left(\frac{-1}{p}\right)$.
+\end{lemma}
+\begin{proof}
+An algebraic square root of $u_j$ is $\pi_j/\sqrt{q_j}$. Thus $H_{j,2}=K(\sqrt{q_j})$ and $H_{j,2}^+=\Q(\sqrt{q_j})$. Lemma \ref{lem:frob} proves the first statement. For the second, quadratic reciprocity gives $(q_j/p)=(p/q_j)$ since $q_j\equiv1\pmod4$. If $q_j\mid p-\chi(p)$, then $p\equiv\pm1\pmod{q_j}$, and both $1$ and $-1$ are quadratic residues modulo $q_j$. This contradicts $(q_j/p)=-1$.
+\end{proof}
+
+Consequently the small sieve can first require every quadratic character $(q_j/p)$ to be $-1$, then sieve only odd primes not dividing $Q$. The conditions for primes dividing $Q$ are automatically satisfied for all the points once the quadratic tests hold. This removes the entanglement at those primes exactly, not approximately.
+
+For a finite set of odd primes $\ell\nmid Q$, choose subsets $J_\ell\subseteq\{1,\ldots,r\}$ (possibly empty), and set $m=\prod_{J_\ell\ne\varnothing}\ell$. Define
+\[
+ F=K(\zeta_m),\qquad
+ L=F(u_j^{1/\ell}:\ell\mid m,\ j\in J_\ell),\qquad
+ W=K(\sqrt{q_1},\ldots,\sqrt{q_r}).
+\]
+The field $L$ is the compositum of the $H_{j,\ell}$ appearing in the chosen tests, together with $K$. For an empty selection it is just $K$.
+
+\begin{lemma}[Exact degrees and disjointness]\label{lem:exact}
+For these selections,
+\[
+ [L:\Q]=2\varphi(m)\prod_{\ell\mid m}\ell^{|J_\ell|},\qquad
+ [LW:L]=2^r.
+\]
+\end{lemma}
+\begin{proof}
+The odd integer $m$ ensures $K\cap\Q(\zeta_m)=\Q$: otherwise the quadratic field ramified at $2$ would be a subfield of an extension unramified at $2$. Thus $[F:\Q]=2\varphi(m)$.
+
+For each $\ell\mid m$, we claim the classes of $u_j$, $j\in J_\ell$, are independent in $F^\times/F^{\times\ell}$. If $u=\prod_{j\in J_\ell}u_j^{e_j}$ with $0\le e_j<\ell$ and some $e_j\ne0$, the valuation of $u$ at $(\pi_j)$ is $e_j$. Were an $\ell$-th root $b$ in $F$, the valuation argument in Lemma \ref{lem:degrees} would force $[K(b):K]=\ell$. The extension is Galois because $F/K$ is abelian, so $K(b)$ contains $\zeta_\ell$. But $[K(\zeta_\ell):K]=\ell-1$, which does not divide the odd prime $\ell$. (The equality follows from the same ramification-at-$2$ argument.) This contradiction proves the claim. Kummer theory over $F$ now gives degree $\ell^{|J_\ell|}$ for the $\ell$-radical field. The extensions for distinct $\ell$ are Galois of relatively prime degrees, so the degree of their compositum is the product. This establishes the first formula.
+
+The square classes of the distinct $q_j$ are independent over $K$, by valuations at $(\pi_j)$, and $[W:K]=2^r$. They remain independent over $F$: since $m$ is coprime to $Q$, the extension $F/K$ is unramified at every $(\pi_j)$. Thus the valuation of any nonempty product of the $q_j$ at a prime of $F$ above a selected $(\pi_j)$ is $1$ and cannot be that of a square. Hence $[FW:F]=2^r$. The degree $[L:F]$ is odd, so $L$ and $FW$ have relatively prime degrees over $F$ and are linearly disjoint there. Therefore $[LW:L]=[FW:F]=2^r$.
+\end{proof}
+
+\begin{lemma}[A joint finite-level probability]\label{lem:joint}
+For either $\epsilon\in\{+1,-1\}$, the density of primes with $\chi(p)=\epsilon$, $(q_j/p)=-1$ for every $j$, and $\ell\mid I_j(p)$ for each selected pair $(\ell,j)$, is
+\begin{equation}\label{eq:prob}
+ \frac{1}{2^{r+1}\varphi(m)\prod_{\ell\mid m}\ell^{|J_\ell|}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Ignore the finitely many primes dividing $2Qm$. By Lemma \ref{lem:frob}, the imposed odd index divisibilities and sign condition together require Frobenius on $L$ to be $1$ for $\epsilon=1$, and complex conjugation $c_L$ for $\epsilon=-1$. This uses that the restrictions on all generating fields agree with that one automorphism. On $W$, Frobenius must restrict to $\epsilon$ on $K$ (meaning identity for $+1$ and conjugation for $-1$) and negate all $\sqrt{q_j}$. This specifies an automorphism of $W$ because its quadratic radicals are independent over $K$.
+
+The equality $[LW:L]=[W:K]$ gives $L\cap W=K$ and the restriction map identifies $\Gal(LW/\Q)$ with the compatible pairs of automorphisms of $L$ and $W$. The specified pair agrees on $K$ and therefore determines exactly one automorphism $g$ of $LW$. Its restrictions to $L$ and $W$ are central, so $g$ is central and has order two (it negates all square roots, since $r\ge1$). The field $LW$ is Galois CM: $W$ is itself a CM multiquadratic field, with central conjugation, and $L$ is Galois CM. The centrality also follows directly on the combined generators. Thus its fixed field under $g$ satisfies (A), and Lemma \ref{lem:split} gives the density $1/[LW:\Q]$. Lemma \ref{lem:exact} gives exactly \eqref{eq:prob}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:gaussian}]
+For $y>\max_j q_j$, impose the quadratic conditions and exclude the bad odd pairs $(\ell,j)$ for $\ell\le y$ and $\ell\nmid Q$. For fixed $y$, inclusion--exclusion over all the subsets $J_\ell$ and Lemma \ref{lem:joint} yield density
+\begin{align*}
+ d_\epsilon(y)
+ &=2^{-(r+1)}\prod_{\substack{\ell\le y\\\ell\nmid2Q}}
+ \left(1+\frac{1}{\ell-1}\sum_{k=1}^r\binom rk\frac{(-1)^k}{\ell^k}\right)\\
+ &=2^{-(r+1)}\prod_{\substack{\ell\le y\\\ell\nmid2Q}}
+ \left(1-\frac{1-(1-1/\ell)^r}{\ell-1}\right).
+\end{align*}
+For $y$ as above these are exactly the small-sieve conditions of Theorem \ref{thm:general}, by Lemma \ref{lem:quadratic}. Thus its limiting density is the limit of these finite products, with the stated asymptotic error. Alternatively, the same uniform estimates of Section 4 apply to $LW$ with the ramification set enlarged by the fixed $Q$, so $y=\log x$ works directly.
+
+For every prime $\ell\ge3$ the local decrement $a_\ell=(1-(1-1/\ell)^r)/(\ell-1)$ satisfies $0<a_\ell<1$ and $a_\ell\le r/(\ell(\ell-1))$. Hence $\sum_\ell a_\ell<\infty$ and the product is strictly positive. Its value does not depend on $\epsilon$. Adding the two sign counts proves \eqref{eq:product}.
+\end{proof}
+
+\section{Examples, reproducibility, and interpretation}
+For one point the result simplifies to a rational multiple of Artin's constant
+\[
+ \mathcal A=\prod_\ell\left(1-\frac{1}{\ell(\ell-1)}\right),\qquad
+ \delta_1(q)=\frac{\mathcal A}{1-1/(q(q-1))}.
+\]
+In particular for $q=5$, the rotation $(3+4i)/5$ has maximal possible order at density $20\mathcal A/19$ of all rational primes, with the same relative density among split primes and among inert primes. For two points with $q_1=5$, $q_2=13$, the rotations $(3+4i)/5$ and $(5+12i)/13$ are each generators at the same positive-density set of primes; the signs of the imaginary parts can be reversed without changing order.
+
+The companion script \texttt{verify\_rotations.py} computes local factors and finite prime counts by direct modular arithmetic in $\F_p[i]$, whether split or inert. It also checks the quadratic obstruction and the binomial identity in the finite sieve. These checks are not a proof of the analytic asymptotic. For numerical evaluation of the product through all primes $\ell\le B$, its omitted tail has the rigorous bounds
+\[
+ 1-\frac{r}{B}\ \le\prod_{\substack{\ell>B\\\ell\nmid2Q}}(1-a_\ell)\le1
+ \qquad(B\in\Z,\ B>r),
+\]
+by the union bound for products and the telescoping sum $\sum_{n>B}1/(n(n-1))=1/B$. The script uses exact rational arithmetic for a modest cutoff to obtain a certified interval and uses floating-point arithmetic at a much larger cutoff for a numerical estimate. See \texttt{numerical\_results.txt} for actual runs. The following values compare the product estimate (cutoff $10^6$) with direct counts through $200{,}000$; the latter exclude $2,5,13,17,29$ throughout for comparability.
+\begin{center}
+\begin{tabular}{@{}r l r r r@{}}\toprule
+$r$ & $q_j$ & Product estimate & Count & Frequency \\\midrule
+1 & $5$ & 0.393637725 & 7,104 & 0.39512765 \\
+2 & $5,13$ & 0.163943439 & 2,944 & 0.16374659 \\
+3 & $5,13,17$ & 0.071268331 & 1,287 & 0.07158351 \\
+4 & $5,13,17,29$ & 0.031920679 & 606 & 0.03370599 \\
+\bottomrule\end{tabular}
+\end{center}
+ The general density series can likewise be approximated to any precision by computing degrees of finitely many explicit number fields and the compatibility factors (standard exact algorithms for algebraic number fields suffice); the proof gives computable tail constants from the finite set of exceptional valuations and the displayed absolute majorant.
+
+\paragraph{Relationship to prior work and the supplied repositories.}
+Chen \cite{chen} proved a conditional Artin theorem for a single point on a one-dimensional torus over $\Q$. Roskam \cite{roskam} established conditional maximal-order density results in quadratic fields. Classical Artin--Hooley arguments also supply the analytic sieve architecture \cite{hooley}. The argument here uses those familiar methods, but isolates the CM nature of the radical composita and evaluates a simultaneous positive-density family in closed form, including the split/inert balance. The OpenAI mathematical repository's manuscripts on Artin-type problems motivated the choice of topic \cite{openai}; they are not logical inputs. The Anthropic formal mathematics repository was surveyed \cite{anthropic}, but no theorem from it is needed for this proof. The essential new external input is precisely (A), not an assumption of full GRH for arbitrary Kummer fields. In particular the analogous towers for a rational integer base such as $2$ need not be CM, and we make no claim about deriving the classical full Artin asymptotic for that case from (A).
+
+The conditional one-point case and related Kummer techniques were already known. We have not established that the general simultaneous statement or the explicit Euler product has never appeared in the conditional literature. The contribution is a proved deduction from the supplied zero-free theorem, with independent algebraic and analytic details and an explicit simultaneous family. Calling it an unconditional theorem in the usual literature sense requires accepting (A) as proved; throughout this note this is an express premise. The proof is not independently peer reviewed or machine verified. The numerical artifacts are supplementary, not substitutes for the proof.
+
+\paragraph{Further questions.}
+\begin{enumerate}
+\item Classify positivity of the general signed density series by finitely many local obstructions, and obtain effective uniform lower bounds in terms of the heights and the number of points.
+\item Extend the CM reduction to norm-one tori over totally real number fields and formulate the prime-ideal version with uniform dependence on degree and discriminant.
+\item Study simultaneous maximal-order rational rotations in arithmetic progressions, by adjoining a cyclotomic field and tracking central Frobenius constraints.
+\item Formalize the finite-field Frobenius equivalence, the central-conjugation lemma, and the density product in Lean; import a suitably uniform prime ideal theorem as a separately identified dependency.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{axiom} AxiomMath, \emph{Extended Riemann hypothesis for totally real fields}, repository \url{https://github.com/AxiomMath/erh-totally-real}. In particular, \texttt{main.lean}, statements \texttt{totallyReal\_poleRemovedZeta} and \texttt{cm\_poleRemovedZeta}, and README describing the imported published theorems. Accessed 30 November 2026.
+\bibitem{chen} Y.-M. J. Chen, \emph{On primitive roots of one-dimensional tori}, J. Number Theory \textbf{93} (2002), 23--33. \url{https://doi.org/10.1006/jnth.2001.2706}.
+\bibitem{roskam} H. Roskam, \emph{Artin's primitive root conjecture for quadratic fields}, J. Th\'eorie des Nombres de Bordeaux \textbf{14} (2002), 287--324. \url{https://www.numdam.org/item/JTNB_2002__14_1_287_0/}.
+\bibitem{hooley} C. Hooley, \emph{On Artin's conjecture}, J. Reine Angew. Math. \textbf{225} (1967), 209--220.
+\bibitem{gm} L. Greni\'e and G. Molteni, \emph{Explicit versions of the prime ideal theorem for Dedekind zeta functions under GRH}, Math. Comp. \textbf{85} (2016), 889--906. \url{https://doi.org/10.1090/mcom3031}.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, \emph{The large sieve}, Mathematika \textbf{20} (1973), 119--134 (Brun--Titchmarsh inequality).
+\bibitem{openai} OpenAI, mathematical research repository, \url{https://github.com/openai/math}. Consulted for topic selection, 30 November 2026.
+\bibitem{anthropic} Anthropic, formal mathematics repository, \url{https://github.com/anthropics/formal-math}. Consulted for topic selection, 30 November 2026.
+\end{thebibliography}
+\end{document}

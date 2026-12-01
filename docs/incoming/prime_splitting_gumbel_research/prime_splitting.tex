@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\F}{\mathbb F}\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\C}{\mathcal C}\newcommand{\I}{\mathrm I}\newcommand{\dd}{\mathrm D}\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\disc}{\operatorname{disc}}\newcommand{\rad}{\operatorname{rad}}
+\title{A Gumbel law for collecting all simultaneous prime-splitting patterns\\[4pt]\large An explicit squarefree-discriminant family of totally real quartic fields}
+\author{Research note prepared with AI assistance}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently claimed squarefree-values theorem for irreducible quartics and the extended Riemann hypothesis for totally real number fields. We construct an explicit positive-density family of totally real monogenic $S_4$-fields with squarefree discriminants. For almost every ordered $r$-tuple in this family the Galois closures have compositum group $S_4^r$. The least prime realizing each of the $5^r$ simultaneous splitting patterns has an explicit limiting law given by independent, prime-dependent local experiments. We prove convergence of all moments, and even of stretched exponential moments of order below $1/2$. If $J_{r,T}$ is the index of the prime by which every pattern has occurred for a uniformly sampled independent tuple of parameters at most $T$, then
+\[
+\lim_{r\to\infty}\lim_{T\to\infty}\PP\!\left(\frac{3J_{r,T}}{24^r}-\log r\le x\right)=\exp(-e^{-x}).
+\]
+The corresponding normalized moments converge, including mean $\gamma$ and variance $\pi^2/6$. The extremal phenomenon is driven not by the unique rarest pattern, but by the $r$ patterns with exactly one double transposition and otherwise complete splitting. The proof uses squarefree specialization, geometric monodromy, effective Chebotarev, a uniform CRT tail bound, and a nonuniform coupon-collection argument.
+\end{abstract}
+
+\section{Statement and scope}
+Write $p_j$ for the $j$th rational prime. Set
+\begin{align*}
+f_n(X)&=X^4-6nX^2+X+1,\\
+D(t)&=16t^4+4t^3-128t^2-144t+229,\qquad F(n)=D(6n),\\
+S_T&=\{n\in\mathbb Z:1\le n\le T,\ F(n)\text{ is squarefree}\}.
+\end{align*}
+For $n\in S_T$, let $K_n=\Q[X]/(f_n)$ and $N_n$ be its splitting field. A squarefree positive integer is called independent of others here if its class in $\Q^\times/(\Q^\times)^2$ is linearly independent of their classes over $\F_2$. Sample uniformly from the ordered tuples
+\[
+\mathcal U_{r,T}=\{(n_1,\dots,n_r)\in S_T^r:\ [F(n_1)],\dots,[F(n_r)]\text{ independent}\}.
+\]
+We always let $T\to\infty$ with $r$ fixed before allowing $r\to\infty$. The sample space is nonempty for sufficiently large $T$.
+
+\Needspace{1.6in}
+The five unramified splitting types and their class sizes in $S_4$ are
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+Symbol & Residue degrees & Class size $s_C$ & $w_C=s_C/24$\\
+\midrule
+$I$ & $1,1,1,1$ & 1 & $1/24$\\
+$T$ & $1,1,2$ & 6 & $1/4$\\
+$D$ & $2,2$ & 3 & $1/8$\\
+$R$ & $1,3$ & 8 & $1/3$\\
+$Q$ & $4$ & 6 & $1/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $\C=\{I,T,D,R,Q\}$. A prime realizes $\mathbf c=(c_1,\ldots,c_r)\in\C^r$ if it is unramified in every field and has these splitting types in the specified order. Let $L_{\mathbf c}$ be its least such prime, $M_{r,T}=\max_{\mathbf c} L_{\mathbf c}$, and $J_{r,T}=\pi(M_{r,T})$. These are random variables on $\mathcal U_{r,T}$.
+
+\paragraph{Imported results.} The proof treats the following two recent claims as correct, as stipulated. The precise dependencies are:
+\begin{enumerate}
+\item[(SF)] OpenAI/math family 020 \cite{sf}: for any irreducible quartic $P\in\mathbb Z[n]$ having no fixed prime-square divisor, the proportion of squarefree values is the positive Euler product $\prod_p(1-\rho_P(p^2)/p^2)$. We use the theorem also for each fixed affine substitution in $P$; irreducibility and local admissibility will be verified.
+\item[(TR)] AxiomMath/erh-totally-real \cite{tr}: the Dedekind zeta function of each totally real number field has no nontrivial zero with real part greater than $1/2$. By its functional equation this gives the usual GRH for that Dedekind zeta function. The repository reports dependence on three published results (averaged Colmez, Brumer--Stark, and the dyadic unit theorem). We do not reprove these inputs or inspect their entire formal dependency closure.
+\end{enumerate}
+The remaining proof uses classical algebraic number theory, the Weil bound for curves, effective Chebotarev under Dedekind-zeta GRH \cite{lo,akw}, and elementary probability. No general Artin holomorphy assumption is required. In particular, the composita to which (TR) is applied are totally real. The Anthropic repository was surveyed, but none of its results is needed in this argument.
+
+\begin{theorem}[Arithmetic sampling and limiting local law]\label{th:local}
+Under (SF) and (TR), the following hold.
+\begin{enumerate}
+\item $|S_T|\sim cT$ for an explicit $c>0$. Every $K_n$ for $n\in S_T$ is a totally real quartic $S_4$-field with ring of integers $\mathbb Z[X]/(f_n)$ and discriminant $F(n)$. Distinct parameters give nonisomorphic fields. Moreover $|\mathcal U_{r,T}|=|S_T|^r+O_r(|S_T|^{r-1})$, and for each independent tuple the compositum $N=N_{n_1}\cdots N_{n_r}$ is totally real with $\Gal(N/\Q)\cong S_4^r$.
+\item Define
+\begin{align*}
+\rho_p&=\#\{a\bmod p^2:F(a)\equiv0\pmod{p^2}\},\\
+B_{p,C}&=\#\{a\bmod p:F(a)\not\equiv0\pmod p,\ f_a\bmod p\text{ has type }C\},\\
+q_{p,C}&=\frac{p B_{p,C}}{p^2-\rho_p},\qquad
+q_{p,*}=1-\sum_{C\in\C}q_{p,C}.
+\end{align*}
+Here $*$ denotes ramification. In the limit $T\to\infty$, every fixed finite collection of splitting labels is independent across primes and coordinates, with probabilities $q_{p,C}$ or $q_{p,*}$. For large $p$,
+\begin{equation}\label{eq:localapprox}
+q_{p,C}=w_C+O(p^{-1/2})\quad(C\in\C).
+\end{equation}
+\item In the independent limiting model, put $q_{p,\mathbf c}=\prod_i q_{p,c_i}$. Denote the resulting completion prime and index by $M_r$ and $J_r=\pi(M_r)$. The joint law of all least primes $L_{\mathbf c}$ converges to that model, with convergence of every fixed mixed polynomial moment. In fact, for fixed $r$, every $a>0$, and $0<\theta<1/2$,
+\begin{equation}\label{eq:stretched}
+\EE e^{a M_{r,T}^{\theta}}\longrightarrow\EE e^{a M_r^{\theta}}<\infty.
+\end{equation}
+Explicitly, for $k\ge 0$,
+\begin{equation}\label{eq:cdf}
+\PP(J_r\le k)=\sum_{A\subseteq\C^r}(-1)^{|A|}\prod_{j=1}^k\left(1-\sum_{\mathbf c\in A}q_{p_j,\mathbf c}\right).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Extreme-value law]\label{th:gumbel}
+Under the same inputs, put $b_r=24^r/3$. For each real $x$,
+\begin{equation}\label{eq:main}
+\lim_{r\to\infty}\lim_{T\to\infty}\PP(J_{r,T}/b_r-\log r\le x)=e^{-e^{-x}}.
+\end{equation}
+For every nonnegative integer $m$, the iterated $m$th moments of the normalized variable converge to those of a standard Gumbel variable. In particular,
+\begin{align*}
+\lim_{T\to\infty}\EE J_{r,T}&=b_r(\log r+\gamma+o(1)),\\
+\lim_{T\to\infty}\operatorname{Var}(J_{r,T})&=b_r^2(\pi^2/6+o(1)),
+\end{align*}
+where $o(1)$ is as $r\to\infty$. In iterated probability,
+\[
+\frac{M_{r,T}}{(24^r/3)\,r\log 24\,\log r}\longrightarrow 1.
+\]
+\end{theorem}
+The logarithmic factor is $\log r$, not $\log(5^r)$: the rarest group of coupons with growing multiplicity consists of the $r$ patterns with one $D$ and otherwise $I$. The unique all-$I$ pattern is three times rarer than one such pattern, but there is only one of it. It is collected before the critical window with probability tending to one.
+
+\section{An explicit family and its Galois composita}
+\begin{lemma}\label{lem:family}
+For every positive integer $n$, $f_n$ has four distinct real roots and Galois group $S_4$. Its polynomial discriminant is $F(n)>1$, strictly increasing in $n$. The polynomial $F$ is irreducible over $\Q$ and has no fixed prime-square divisor.
+\end{lemma}
+\begin{proof}
+Put $t=6n\ge6$. The signs of $X^4-tX^2+X+1$ at $-1,0,1$ are negative, positive, negative; both limits at infinity are positive. The intermediate value theorem gives four distinct real roots. A resultant calculation gives $\disc_X(X^4-tX^2+X+1)=D(t)$. Here $D(6)=16357$ and $D'(t)=64t^3+12t^2-256t-144>0$ for $t\ge6$ (use $64t(t^2-4)+12t^2-144>0$).
+
+Modulo $2$, $f_n$ is $X^4+X+1$, irreducible: there are no roots and the sole irreducible quadratic $X^2+X+1$ has remainder $1$. Modulo $3$, the polynomial factors as $(X-1)(X^3+X^2+X+2)$ with the cubic irreducible by its three evaluations. Both reductions are squarefree. Thus the Galois group contains a 4-cycle and a 3-cycle, and the polynomial is irreducible over $\Q$. The group has order divisible by $12$ and divides $24$. An index-two subgroup of $S_4$ is necessarily $A_4$ (transpositions generate and are conjugate), which contains no 4-cycle. Hence the group is $S_4$.
+
+Modulo $3$, $D(t)$ is $t^4+t^3+t^2+1$, with no roots, and remainders $1-t,t,-1$ modulo the three monic irreducible quadratics $t^2+1,t^2+t+2,t^2+2t+2$ respectively. It is irreducible. Since its leading coefficient is nonzero modulo $3$, Gauss's lemma gives irreducibility over $\Q$. The change $t=6n$ preserves irreducibility over $\Q$. Finally $F(0)=229$ is prime; for any prime $p$, choosing a positive multiple of $p^2$ gives $F(n)\equiv229\pmod{p^2}$, not zero. This checks admissibility on positive parameters.
+\end{proof}
+
+By (SF), $c=\prod_p(1-\rho_p/p^2)>0$ and $|S_T|\sim cT$. If $n\in S_T$, the identity $\disc(f_n)=[\mathcal O_{K_n}:\mathbb Z[\alpha_n]]^2\disc(K_n)$ forces the index to be one. Also $F(n)\equiv1\pmod4$, $F(n)>1$ and is positive squarefree; it is the fundamental discriminant of the quadratic subfield $\Q(\sqrt{F(n)})=N_n^{A_4}$ (use the Vandermonde of the four roots). Monotonicity of $F$ distinguishes fields and their quadratic subfields. All roots are real, so $N_n$ is totally real: every embedding permutes the roots.
+
+\begin{lemma}\label{lem:disjoint}
+For fixed $r$, at most $(2^r-1)|S_T|^{r-1}$ tuples in $S_T^r$ have dependent squareclasses. Independent tuples have Galois group $S_4^r$ in their compositum.
+\end{lemma}
+\begin{proof}
+For a nonempty subset $A$ of coordinates a relation is $\prod_{i\in A}F(n_i)\in (\Q^\times)^2$. Fix all coordinates except one in $A$. There is at most one value of its positive squarefree $F(n_i)$ satisfying the relation, and at most one $n_i$ by strict increase. Sum over subsets.
+
+Induct on the number of fields. If $N_{n_r}$ intersects the previous compositum $N'$ nontrivially, the intersection is Galois and has a nontrivial Galois group that is a quotient of $S_4$. Every nontrivial quotient of $S_4$ admits $C_2$ as quotient: the proper normal subgroups are $1,V_4,A_4$, each contained in $A_4$. Consequently the intersection contains the unique quadratic subfield of $N_{n_r}$. By induction $\Gal(N'/\Q)=S_4^{r-1}$; all its quadratic subfields correspond to nontrivial products of the coordinate sign characters, and thus to products of the preceding discriminant squareclasses. This contradicts independence. Trivial intersection of finite Galois extensions gives the direct product, as desired.
+\end{proof}
+
+\begin{lemma}[Discriminant and least-prime bound]\label{lem:least}
+For independent tuples the discriminant of the compositum is
+\[
+|\disc(N)|=\left(\rad\prod_{i=1}^r F(n_i)\right)^{24^r/2}.
+\]
+In particular $M_{r,T}\ll_r(\log(T+2))^2$ uniformly on $\mathcal U_{r,T}$.
+\end{lemma}
+\begin{proof}
+Neither $2$ nor $3$ divides any $F(n)$, by the reductions above. A prime outside the discriminant of a monic polynomial with integral coefficients is unramified in its splitting field (its roots lift in an unramified extension of $\Q_p$). At a prime dividing $F(n)$, ramification is tame because $p\ge5$ and $p\nmid24$. The tame discriminant exponent of a degree-four field is four minus the number of orbits of inertia on the four embeddings, equivalently $\sum_{\mathfrak p\mid p}(e_{\mathfrak p}-1)f_{\mathfrak p}$. Squarefreeness makes this exponent one. Thus inertia is generated by a single transposition, and has order two in the splitting field. In $N$, inertia projects onto inertia in each Galois constituent (restriction surjects for a Galois local tower). It is cyclic, since $p\nmid24^r$, and all its projections have order at most two. Hence its order is two at every prime dividing some $F(n_i)$, and one elsewhere. The tame Galois discriminant formula gives exponent $24^r(1-1/2)$ exactly. The extension is totally real since composita of totally real fields are totally real.
+
+The discriminant formula gives $\log|\disc(N)|\ll_r\log(T+2)$. By (TR), $\zeta_N$ satisfies GRH. The least-prime form of the Lagarias--Odlyzko theorem (or Bach--Sorenson's bound) gives a rational unramified prime in each conjugacy class with $p\ll(\log|\disc(N)|)^2$; see \cite{lo,akw}. Each tuple of types is a conjugacy class of $S_4^r$, so the bound holds for their maximum. The constant may depend on $r$; nothing here asserts uniformity for $r$ growing with $T$.
+\end{proof}
+
+\section{Exact local law and geometric monodromy}
+\begin{lemma}\label{lem:crt}
+For a finite prime set $P$, the reductions of a uniformly chosen $n\in S_T$ modulo $p^2$, $p\in P$, converge jointly to the product of uniform laws on the $p^2-\rho_p$ locally allowed residues. The same holds in every coordinate of a uniformly chosen $\mathbf n\in\mathcal U_{r,T}$, independently.
+\end{lemma}
+\begin{proof}
+Put $Q=\prod_{p\in P}p^2$ and fix a residue $a\pmod Q$ that is allowed at all these primes. The quartic $F(a+Qm)$ is irreducible and has no fixed prime-square divisor: for $p\in P$ all values are admissible, and for $p\notin P$ the affine substitution is bijective modulo $p^2$. Apply (SF) to this quartic with $m$ ranging up to $T/Q+O(1)$. The density of squarefree values in that range is $\prod_{p\notin P}(1-\rho_p/p^2)$, since the local factors at $p\in P$ are one. Thus the limiting proportion relative to $S_T$ is
+\[
+\frac{1}{Q\prod_{p\in P}(1-\rho_p/p^2)}=\prod_{p\in P}\frac{1}{p^2-\rho_p}.
+\]
+Forbidden residues have no squarefree specialization. This is exactly the product of uniform laws. Independent sampling from $S_T^r$ gives coordinate independence. By Lemma~\ref{lem:disjoint}, conditioning on independence of the squareclasses changes any event probability by $O_r(1/|S_T|)$. Dedekind's factorization theorem applies without index exceptions because the discriminants are squarefree. Each unramified residue modulo $p$ has all $p$ of its lifts modulo $p^2$ admissible, giving the stated $q_{p,C}$ and $q_{p,*}$.
+\end{proof}
+
+\begin{lemma}[Uniform vertical Chebotarev estimate]\label{lem:vertical}
+For all sufficiently large primes $p$ and $C\in\C$,
+\[
+B_{p,C}=w_C p+O(\sqrt p),\qquad \rho_p\le 4.
+\]
+The constants are absolute. Furthermore $\sup_p q_{p,I}<1$.
+\end{lemma}
+\begin{proof}
+For $p>31$, $6$ is invertible, so we may work with the parameter $t=6n$. The rational map
+\[
+R:\mathbb P^1_x\longrightarrow\mathbb P^1_t,
+\qquad t=R(x)=x^2+x^{-1}+x^{-2},
+\]
+has degree four and is separable. Its poles at $0,\infty$ have order two. The numerator of its derivative after multiplication by $x^3$ is $2x^4-x-2$. The discriminants in the two variables are
+\begin{align*}
+\disc_x(2x^4-x-2)&=-2^2\cdot7\cdot19\cdot31,\\
+\disc_t D(t)&=-2^8\cdot7^3\cdot19^3\cdot31^3.
+\end{align*}
+They can be computed directly by resultants (the companion script checks them). Thus the four finite critical points are distinct and nonzero, and their critical values are distinct: every root of $D$ corresponds to a repeated root of $x^4-tx^2+x+1$, necessarily a critical point of $R$, and $D$ has four distinct roots. Each finite branch has one ramification point of index two, because the derivative has a simple zero there and the characteristic exceeds two. At infinity the cycle type is $(2,2)$.
+
+Over $\overline{\F}_p$, the Galois closure of the degree-four function-field extension has transitive group $G\subseteq S_4$ and is tame ($p>31$). Let $H$ be the normal subgroup generated by all finite-branch inertia groups, which are transpositions. The quotient cover of degree $m=[G:H]$ is unramified away from infinity and tame there. If $m>1$, Riemann--Hurwitz gives $2g-2\le -2m+(m-1)<-2$, impossible. Hence $G=H$, a transitive subgroup generated by transpositions, so $G=S_4$ (the graph of generating transpositions is connected). The arithmetic Galois group over $\F_p(t)$ is also contained in $S_4$ and contains the geometric group. It equals $S_4$, and the constant field is $\F_p$. The Galois closure curve has genus $7$: all five geometric branch points have inertia order two, so $2g-2=24(-2)+5\cdot12=12$.
+
+For completeness, the finite-field Chebotarev estimate follows from twisting this geometrically connected Galois cover by a representative $g$ of class $C$. In the twisted curve, a rational unramified base point with Frobenius conjugate to $g$ has exactly $|Z_{S_4}(g)|$ rational lifts, and every other unramified point has none. Indeed the geometric fiber is a group torsor; after choosing a point in the fiber, the twisted Frobenius fixed-point equation is the conjugacy equation, whose solution count is the centralizer size. One may choose the inverse twist convention to realize this equation; inversion does not change an $S_4$ class. Twisting by the Frobenius action is ordinary finite-field descent, and the twist is isomorphic to the original smooth projective curve over $\overline{\F}_p$. Its rational-point count is $p+1+O(14\sqrt p)$ by the Weil bound. At most $5\cdot24$ points lie above the deleted branch points including infinity. Dividing by the centralizer order gives $p|C|/24+O(\sqrt p)$ for the number of finite unramified parameters of type $C$. Hensel's lemma gives $\rho_p\le4$ since $D$ is separable modulo $p$. This proves the asymptotic and hence \eqref{eq:localapprox}.
+
+For the last assertion, $q_{2,I}=q_{3,I}=0$. At $p=5$ the parameter $n=0$ gives unramified type $(1,3)$ (factorization can be checked directly). For $p\ge7$, there are at least $p-4$ unramified parameters, since $D$ has degree four and nonzero leading coefficient. If all these had type $I$, there would be at least $4(p-4)$ pairs $(x,t)$ with $x\in\F_p^\times$ and $R(x)=t$. But there are exactly $p-1$ such pairs in total; $4(p-4)>p-1$. Thus at least one unramified parameter has a type other than $I$, and its admissible lifts have positive mass. All $q_{p,I}<1$ individually, and the asymptotic limit $1/24$ supplies a uniform upper bound $\eta<1$.
+\end{proof}
+
+\section{Uniform tails: from local convergence to moments}
+Finite-prime convergence alone does not justify averaging least primes. The role of (TR) is to control the exceptional tail uniformly over arithmetic samples.
+
+\begin{lemma}[Tail estimate]\label{lem:tail}
+For each fixed $r$ there are positive constants $a_r,A_r$ such that for large $T$ and $2\le y\le y_0(T)=\tfrac14\log T$,
+\begin{equation}\label{eq:tail}
+\PP(M_{r,T}>y)\le A_r\exp\left(-a_r\frac{y}{\log(2+y)}\right).
+\end{equation}
+For $y>y_0(T)$ the same probability is bounded by the right side evaluated at $y_0(T)$; it vanishes once $y>K_r(\log(T+2))^2$, for a constant $K_r$.
+\end{lemma}
+\begin{proof}
+Take $p_0$ large enough that $B_{p,C}/p\ge 1/48$ for all $p>p_0$ and all $C$, using Lemma~\ref{lem:vertical}. Fix a tuple $\mathbf c$. Among all residue vectors modulo $p$, at least a fraction $\beta_r=48^{-r}$ realize $\mathbf c$. To have $L_{\mathbf c}>y$ no success is allowed at any prime $p_0<p\le y$. Put $Q_y=\prod_{p_0<p\le y}p$ and $m_y=\pi(y)-\pi(p_0)$. By CRT at most $Q_y^r(1-\beta_r)^{m_y}$ residue vectors modulo $Q_y$ survive. Each vector is represented in $[1,T]^r$ at most $(T/Q_y+1)^r$ times. We count all integer tuples as an upper bound, not only squarefree-discriminant tuples.
+
+By the prime number theorem $\log Q_y\le 2y$ for all sufficiently large $y$, so $Q_y\le T^{1/2}$ when $y\le y_0(T)$ (small $y$ is absorbed by constants). The denominator $|\mathcal U_{r,T}|\sim c^r T^r$ is positive. Thus the proportion surviving is at most a constant depending on $r$ times $(1-\beta_r)^{m_y}$. The prime number theorem and a union bound over $5^r$ patterns give \eqref{eq:tail}. The final two assertions follow from monotonicity and Lemma~\ref{lem:least}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:local}]
+Part (1) follows from Lemmas~\ref{lem:family}--\ref{lem:disjoint}. Part (2) follows from Lemmas~\ref{lem:crt} and \ref{lem:vertical}. In the independent limiting model every pattern is eventually seen almost surely because its per-prime probability has a positive limit. For fixed finitely many primes the joint experiment converges by Lemma~\ref{lem:crt}. In particular all finite-cutoff events for the least-prime vector converge. Inclusion-exclusion over the set of missing patterns proves \eqref{eq:cdf}; for an individual pattern the survival function is $\prod_{p\le y}(1-q_{p,\mathbf c})$.
+
+We check uniform integrability. Let $g(y)=e^{a y^\theta}$, $a>0$, $0<\theta<1/2$. Use the identity for a nonnegative variable $V$,
+\[
+\EE[g(V)\,\mathbf 1_{V>R}]=g(R)\PP(V>R)+\int_R^\infty g'(y)\PP(V>y)\,dy.
+\]
+For $R\le y\le y_0(T)$, the bound \eqref{eq:tail} makes both tail terms tend to zero as $R\to\infty$, uniformly in large $T$; the function $g'(y)\exp(-a_r y/\log(2+y))$ is integrable. For $y>y_0(T)$, the integral is bounded by
+\[
+A_r\exp\left(aK_r^\theta(\log(T+2))^{2\theta}-a_r\frac{y_0(T)}{\log(2+y_0(T))}\right)=o(1),
+\]
+since $2\theta<1$. The limiting model itself has the bound \eqref{eq:tail} for every fixed $y$ by passage to the limit. Truncation at $R$, finite-prime convergence, and the tail bounds prove \eqref{eq:stretched}. The absolute values of all fixed mixed polynomial moments of the least primes and their indices are dominated by powers of $M_{r,T}$, so their convergence follows by the same truncation. This establishes all claims.
+\end{proof}
+
+\section{The coupon collector with product probabilities}
+We now work entirely in the limiting experiment of Theorem~\ref{th:local}. Write $w(\mathbf c)=24^{-r}\prod_i s_{c_i}$. At a prime $p$, a pattern has probability $q_{p,\mathbf c}$. At most one pattern can be observed; a ramified coordinate produces no coupon. The estimates above give, uniformly in all patterns and all primes $p>r^6$ for sufficiently large $r$,
+\begin{equation}\label{eq:relative}
+q_{p,\mathbf c}=w(\mathbf c)(1+O(r^{-2})).
+\end{equation}
+Indeed each $q_{p,C}/w_C=1+O(p^{-1/2})$ since $w_C\ge1/24$, and a product of $r$ such factors has relative error $O(rp^{-1/2})=O(r^{-2})$. We refer to primes at most $r^6$ as early primes. Their count is at most $r^6$.
+
+Define the critical set $\mathcal B_r\subseteq\C^r$ to consist of the $r$ patterns having one $D$ and otherwise $I$. Each has $w=3/24^r=1/b_r$. At any prime, the actual probability of each such pattern is at most $\eta^{r-1}$ by Lemma~\ref{lem:vertical}. Therefore the probability that any critical coupon is observed at an early prime is at most $r^7\eta^{r-1}=o(1)$. This bound is essential: uniform asymptotics for large primes alone would not exclude an early-prime bias.
+
+Fix $x\in\mathbb R$ and put $k_r(x)=\lfloor b_r(\log r+x)\rfloor$. Let $Z_r(x)$ count critical coupons missing at the first $k_r(x)$ primes. For fixed $j\ge1$ and any $j$ distinct critical patterns, the probability they are all missing is the product over these primes of one minus the sum of their individual probabilities. The factor from early primes is $1-o(1)$ uniformly over choices. For each late prime the sum is $(j/b_r)(1+O(r^{-2}))$ by \eqref{eq:relative}. The logarithm of the late-prime product is
+\[
+-\frac{j}{b_r}\big(k_r(x)-O(r^6)\big)(1+O(r^{-2}))+O_j(k_r(x)/b_r^2)
+=-j(\log r+x)+o(1).
+\]
+Hence their joint missing probability is $r^{-j}e^{-jx}(1+o(1))$, uniformly. Taking falling-factorial moments gives
+\[
+\EE[(Z_r(x))_j]=(r)_j r^{-j}e^{-jx}(1+o(1))\longrightarrow e^{-jx}.
+\]
+It follows in particular that $\PP(Z_r(x)=0)\to\exp(-e^{-x})$: apply the upper and lower Bonferroni truncations of inclusion-exclusion and let the truncation order tend to infinity, using the exponential series. This is also the Poisson limit of the critical missing count.
+
+\paragraph{All noncritical coupons are already present.}
+If a pattern has $h$ nonidentity coordinates, its class-size product is at least $3^h$. Using only late primes and \eqref{eq:relative}, its probability of being missing by time $k_r(x)$ is at most
+\[
+\exp\left(-\frac{\prod_i s_{c_i}}{3}\,(0.9\log r)\right)
+\]
+for all sufficiently large $r$, at fixed $x$. The all-identity pattern contributes at most $r^{-0.3}$. The $3r$ patterns with exactly one nonidentity coordinate other than $D$ have class-size product at least $6$, contributing at most $3r\cdot r^{-1.8}=o(1)$. For $h\ge2$, the number of patterns is at most $(4r)^h$; since $3^{h-1}\ge1.5h$, their total contribution is bounded by
+\[
+\sum_{h=2}^r (4r)^h r^{-0.9\cdot3^{h-1}}\le \sum_{h=2}^r(4r^{-0.35})^h=o(1).
+\]
+Thus the absence of any noncritical pattern at the critical time has probability tending to zero. The limiting completion CDF is $\exp(-e^{-x})$. Combining this with the fixed-$r$ finite-cutoff convergence proves \eqref{eq:main}.
+
+\section{Moment convergence in the extreme-value window}
+We strengthen the distributional limit to moment convergence. Let $Y_r=J_r/b_r-\log r$. For sufficiently large $r$ write $\delta_r=O(r^{-2})\ge0$ for the relative error bound in \eqref{eq:relative}. For every $x\ge0$,
+\[
+(1-\delta_r)\frac{k_r(x)-r^6}{b_r}\ge \log r-1+x/2.
+\]
+For each coupon its missing probability at this cutoff is therefore at most $\exp[-(\prod_i s_{c_i}/3)(\log r-1+x/2)]$. Summing over the critical patterns gives at most $e e^{-x/2}$. For the others, the sum at $x=0$ is uniformly bounded by the same counting estimates as above (use $\log r-1\ge0.9\log r$). Each pattern has class-size product at least $1$. Extracting the factor $e^{-x/6}$, the union bound yields
+\begin{equation}\label{eq:right}
+\PP(Y_r>x)\le C e^{-x/6}\quad (x\ge0)
+\end{equation}
+with an absolute constant $C$ for all sufficiently large $r$.
+
+For the lower tail take $0\le x\le\log r$ and $k=\lfloor b_r(\log r-x)\rfloor$. Let $Z$ count critical patterns missing at time $k$. Each such missing probability is bounded below by the product of the early-prime factor $1-o(1)$ and the bound for at most $k$ late primes with individual success probabilities at most $(1+\delta_r)/b_r$. Consequently uniformly in this range,
+\[
+\EE Z\ge r(1-o(1))\left(1-\frac{1+\delta_r}{b_r}\right)^k\gg e^x,
+\]
+since $\delta_r\log r=o(1)$ and $(\log r)/b_r=o(1)$. The missing indicators are pairwise negatively correlated: for two distinct patterns of probabilities $u_p,v_p$, their joint missing probability is $\prod_p(1-u_p-v_p)\le\prod_p(1-u_p)\prod_p(1-v_p)$. Thus $\operatorname{Var} Z\le\EE Z$. Completion by time $k$ implies $Z=0$, so Chebyshev gives $\PP(Y_r\le-x)\le 1/\EE Z\ll e^{-x}$. If $x>\log r$, the event is impossible. Together with \eqref{eq:right} this proves uniform integrability of every fixed power of $|Y_r|$ and hence convergence of all fixed moments to the Gumbel moments. For a standard Gumbel $G$, $e^{-G}$ is exponential of mean one, giving $\EE G=\gamma$, $\operatorname{Var}G=\pi^2/6$ by the derivatives of the gamma function at one. The fixed-$r$ moment convergence from Theorem~\ref{th:local} transfers these to the iterated arithmetic limits.
+
+Finally $J_r/(b_r\log r)\to1$ in probability, because $Y_r$ is tight. The prime number theorem gives $p_j\sim j\log j$ and $\log(b_r\log r)\sim r\log24$. This gives the completion-prime asymptotic in Theorem~\ref{th:gumbel}, again with the specified order of limits.
+
+\section{An arithmetic corollary and numerical checks}
+\begin{corollary}
+For every $n$ of squarefree $F(n)$, the real quadratic field $\Q(\sqrt{F(n)})$ admits an everywhere unramified Galois extension of group $A_4$. There are $\gg X^{1/4}$ distinct such real quadratic discriminants at most $X$ in the displayed family. For every fixed $r$ and every prescribed finite collection of admissible prime/coordinate labels, tuples satisfying those labels and having group $S_4^r$ occur with the positive product density whenever each individual required label has positive local probability.
+\end{corollary}
+\begin{proof}
+Inertia at finite ramified primes in $N_n/\Q$ is generated by a transposition, hence intersects $A_4$ trivially. The extension over the quadratic fixed field is unramified there and elsewhere, including the real places because it is totally real. Since $F(n)\asymp n^4$, the count follows from (SF) and monotonicity. The last assertion is Lemma~\ref{lem:crt} for simultaneous labels, with Lemma~\ref{lem:disjoint}; contradictory labels at the same prime and coordinate are excluded by admissibility.
+\end{proof}
+This $A_4$ corollary is not claimed as new: squarefree-discriminant constructions with stronger counting bounds were known (e.g. Kedlaya \cite{ked}). Its utility here is to describe the arithmetic structure of the particular family supporting the extreme-value law.
+
+The companion script independently verifies the polynomial discriminant, reduction certificates, branch discriminants and conjugacy class sizes, and computes exact local probabilities and the finite-cutoff $r=1$ CDF by \eqref{eq:cdf}. Selected counts are below. The unusual bad primes $7,19,31$ are included; no asymptotic estimate is substituted for their exact local probabilities.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$p$ & $\rho_p$ & $B_{p,I}$ & $B_{p,T}$ & $B_{p,D}$ & $B_{p,R}$ & $B_{p,Q}$\\\midrule
+2&0&0&0&0&0&2\\
+3&0&0&0&0&3&0\\
+5&0&0&1&0&2&2\\
+7&7&0&1&0&2&3\\
+11&2&0&1&1&6&1\\
+13&0&1&1&1&6&4\\
+17&1&0&4&2&7&3\\
+19&21&0&3&1&6&6\\
+23&2&0&3&3&10&5\\
+29&0&1&6&4&12&6\\
+31&31&0&9&4&10&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the limiting probability for $r=1$ that all five types have appeared by prime $101$ is about $0.46199904$, and by $251$ about $0.83132704$. These are evaluations of finite rational expressions, not simulations or assumptions of identically distributed primes. They are not estimates of a finite-$T$ arithmetic population, for which the squarefree-values theorem as used here supplies no quantitative convergence rate.
+
+\section{Significance, provenance and limitations}
+The conclusion connects two recently claimed breakthroughs in a way that neither theorem alone immediately provides: (SF) supplies an exact prime-dependent product model on an unusually thin, monogenic squarefree-discriminant family, and (TR) eliminates the exceptional contribution of large least primes. The new argument then identifies the precise nonuniform extreme-value window for simultaneous splitting across fields. In particular, there is a deterministic worst-case bound for fixed $r$ (Lemma~\ref{lem:least}), explicit limiting local laws, and an asymptotic fluctuation law with its exact normalization. The Gumbel distribution itself is classical, as is Chebotarev; the contribution is the arithmetic realization and its normalization and moment analysis.
+
+Related work: Martin and Pollack \cite{mp} studied averages of least primes with specified splitting behavior in cubic fields, with some results conditional on GRH. Pollack also studied least inert and split primes in cyclic fields. Viglino \cite{vig} studies average Chebotarev and a central limit law in polynomial families. A targeted literature search did not establish that the precise simultaneous pattern-collection law in this note is already known, but it is not a comprehensive priority search. The construction of squarefree-discriminant fields, the effective Chebotarev theorem, and nonuniform coupon-collector methods are established tools. The Gumbel law as a probability-model statement follows from (SF) and geometric local estimates without using (TR); (TR) is crucial here for convergence of arithmetic moments and the uniform worst-case bound. We therefore claim a proved candidate extension under the stipulated results, not resolution of an independently identified famous open conjecture or certified publication priority.
+
+The proof is human-readable and not newly formalized in Lean. The script checks finite arithmetic identities only. It does not verify (SF), (TR), Chebotarev, the Weil bound, or the asymptotic steps. No joint $r,T\to\infty$ rate is claimed. In particular, writing $r$ as a specified growing function of $T$ would require quantitative uniform squarefree-specialization estimates not provided by (SF) in the form used here.
+
+\paragraph{Further research questions.} Can the local independence be made uniform for a growing number of primes using quantitative versions of (SF)? Can one classify extreme-value windows for arbitrary transitive Galois groups in squarefree-discriminant polynomial families in terms of their smallest conjugacy class sizes and multiplicities? Can the moment bounds be strengthened to order $\theta=1/2$ without losing the exponential factor? Can one obtain a comparable theorem when sampling all totally real $S_4$-fields ordered by discriminant rather than this one-parameter family? These are not claimed results.
+
+\begin{thebibliography}{9}
+\bibitem{sf} OpenAI/math, family 020, \emph{Squarefree values of quartics and power-free values of polynomials}, 24 September 2026. Formalization scope: \url{https://github.com/openai/math/blob/main/lean/docs/020.md}; comparator: \url{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/PowerFreeValues.lean}. Scope document blob SHA: \texttt{a7375a7bfb57399b2ae594429ab921269f1f2405}.
+\bibitem{tr} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, theorem \texttt{LiteratureERH.totallyReal\_poleRemovedZeta}, \url{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}. Main file blob SHA: \texttt{1c51bd49311f6a23690c9d8a4d2de4bff6c333cc}. See the repository README and \texttt{external.lean} for the three literature inputs.
+\bibitem{lo} J. C. Lagarias and A. M. Odlyzko, Effective versions of the Chebotarev density theorem, in \emph{Algebraic Number Fields}, Academic Press, 1977, pp. 409--464.
+\bibitem{akw} J.-H. Ahn and S.-H. Kwon, An explicit upper bound for the least prime ideal in the Chebotarev density theorem, \emph{Annales de l'Institut Fourier} 69 (2019), 1411--1458, Theorem A (GRH bound, citing Lagarias--Odlyzko), \url{https://doi.org/10.5802/aif.3274}.
+\bibitem{mp} G. Martin and P. Pollack, The average least character non-residue and further variations on a theme of Erd\H{o}s, \emph{J. London Math. Soc.} 87 (2013), 22--42, \url{https://doi.org/10.1112/jlms/jds036}.
+\bibitem{vig} I. Viglino, An average version of the Chebotarev density theorem for families of Galois extensions, 2026, \url{https://doi.org/10.5772/intechopen.1013824}.
+\bibitem{ked} K. S. Kedlaya, A construction of polynomials with squarefree discriminants, \emph{Proc. Amer. Math. Soc.} 140 (2012), 3025--3033, Corollaries 1.3--1.4.
+\end{thebibliography}
+\end{document}

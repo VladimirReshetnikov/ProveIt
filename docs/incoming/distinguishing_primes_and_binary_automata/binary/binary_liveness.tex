@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=0.94in,top=0.82in,bottom=0.85in]{geometry}
+\usepackage{xcolor,tikz}
+\definecolor{ink}{HTML}{173850}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Two-way state complexity}
+\fancyhead[R]{\small\color{ink}Binary cycle automata}\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{1.25em}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Lang}{\mathcal L}
+\newcommand{\Live}{\operatorname{Live}}
+\newcommand{\Id}{I}
+\hypersetup{pdftitle={Exponential two-way state complexity on a binary cycle with one branching transition}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{ink} AUTOMATA THEORY}
+\par\vspace{0.7em}
+\noindent{\LARGE\bfseries Exponential two-way state complexity on a binary cycle with one branching transition\par}
+\vspace{0.7em}
+\noindent\textbf{Abstract.}
+On the cycle of length $4h+2$, one binary letter advances one site. The other letter fixes every site with four exceptions among the first eight sites. The resulting one-way nondeterministic automaton has a single start and final state and a unique branching transition row. We prove that an equivalent unrestricted two-way deterministic automaton, or a two-way nondeterministic automaton for the complement, needs $2^{\Omega(h)}$ states. The proof compiles arbitrary Boolean relations using one spare site on the even half of the cycle and applies the two relation-liveness lower bounds of OpenAI. We also determine the exact one-way deterministic and nondeterministic state costs by elementary arguments.
+\section{The binary family}
+Fix $h\ge2$ and write $d=2h+1$ and $N=2d=4h+2$. The states are the residues modulo $N$. The automaton $A_h$ starts at $0$ and accepts if some run is back at $0$ after the entire input. Reading $0$ sends $x$ to $x+1$. Reading $1$ normally fixes $x$, with precisely the following replacements.
+\[
+\begin{array}{c|cccc}
+x&0&2&3&5\\ \hline
+\text{successor set}&\{2\}&\{0\}&\varnothing&\{5,7\}
+\end{array}
+\]
+Write $L_h=L(A_h)$. This defines a language on all binary strings. With loops discarded, directions forgotten and parallel edges suppressed, the transition graph is the $N$-cycle with two disjoint chords $\{0,2\}$ and $\{5,7\}$. These chords do not cross in the cyclic order, so the graph is outerplanar and has maximum degree three.
+\begin{center}
+\begin{tikzpicture}[x=0.54cm,y=0.54cm, every node/.style={font=\footnotesize},>=stealth]
+\foreach \i in {0,...,9}{\node[draw,circle,inner sep=2pt,fill=white] (p\i) at (2.55*\i,0) {\i};}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,8}{\draw[->,gray] (p\i) -- (p\j);}
+\draw[->,gray] (p9.south) -- ++(0,-0.6) -| (p0.south);
+\draw[<->,ink,thick] (p0) to[bend left=20] node[above] {$1$} (p2);
+\draw[->,ink,thick] (p5) to[bend left=20] node[above] {$1$} (p7);
+\end{tikzpicture}\\[-1pt]
+{\small The ten-state case. Gray arrows read $0$. Chords read $1$.\\
+The table specifies the loops and the missing transition.}
+\end{center}
+\begin{theorem}\label{thm:main}
+If an $s$-state two-way deterministic automaton recognizes $L_h$ and a $t$-state two-way nondeterministic automaton recognizes $\{0,1\}^*\setminus L_h$, then
+\[
+ 4(2s+3)^2\ \ge\ 2^{\lfloor(h-2)/31\rfloor},
+ \qquad
+ 4(t+1)\ \ge\ 2^{\lfloor(h-2)/127\rfloor}.
+\]
+Both optimal two-way costs are $2^{\Theta(N)}$. The exact numbers of states needed by an ordinary one-way NFA and a complete one-way DFA for $L_h$ are $N$ and $2^{N/2+1}-3$, respectively.
+\end{theorem}
+For the two-way targets we count every state and allow arbitrary reversals, stays, partial transitions, and infinite computations. A finite run reaching an accepting state, including initially, accepts. Two distinct endmarkers enclose the tape. A one-way NFA here has the usual whole-word acceptance convention.
+\newpage
+\section{Programming the two letters}
+Work first on the even sites. Identify $2i$ with $i\in D=\{0,\ldots,d-1\}$. Words that preserve parity induce relations on $D$. All products below act in reading order. The word $00$ induces the cyclic permutation $i\mapsto i+1\pmod d$, while $1$ induces the transposition $(0\ 1)$. Conjugating gives all adjacent transpositions, so every permutation of $D$ has a binary program. Negative powers of $0$ are shorthand for ordinary positive powers using $0^N=\Id$.
+\begin{lemma}\label{lem:gate}
+For any three distinct labels $k,p,q\in D$, a parity-preserving binary word induces
+\[
+ T(k;p,q)=\big(\Id_D\setminus\{(k,k)\}\big)\ \cup\ \{(p,q)\}
+\]
+on the even sites.
+\end{lemma}
+\begin{proof}
+The word $0\,1\,0^{N-1}$ takes each even site to its odd neighbor, applies the odd-site action of $1$, and returns to the even sites. Physical site $3$ corresponds to label $1$, and sites $5,7$ to labels $2,3$. Thus this word acts as $T(1;2,3)$. Choose a permutation $\pi$ of $D$ sending $(k,p,q)$ to $(1,2,3)$. Read a program for $\pi$, the displayed word, and then a program for $\pi^{-1}$.
+\end{proof}
+Let $H=\{0,\ldots,h-1\}$. Write the even-site labels as two copies $A=\{a_i:i\in H\}$, $B=\{b_i:i\in H\}$, together with one spare label $w$. Use $a_i=i$, $b_i=h+i$ and $w=2h$. Reading a word acts on a subset by taking the union of the successors of its members.
+\begin{lemma}\label{lem:compile}
+To each relation $R\subseteq H^2$ one can assign a nonempty binary word $c_R$ such that, for every $S\subseteq H$, its action on $\{a_i:i\in S\}$ has precisely the endpoints
+\[
+ \{a_j:(\exists i\in S)\ (i,j)\in R\}.
+\]
+\end{lemma}
+\begin{proof}
+Begin with the occupied labels in $A$. For each $(i,j)\in R$, run $T(w;a_i,b_j)$. During this stage $w$ remains empty, all occupied labels in $A$ persist, and a label of $B$ can be added only from its specified source in $A$. Thus the occupied part of $B$ is the desired image. Run $T(a_i;w,b_0)$ for each $i\in H$. Each command deletes its input label $a_i$. Its extra arrow has empty source $w$ and adds nothing. Finally interchange the two banks by a permutation fixing $w$. All resulting states are in $A$ and have the claimed indices. The deletion stage is present even for the empty relation.
+\end{proof}
+In particular there is a single program for $R$ that works for every choice of current endpoints. One elementary implementation writes permutations as $O(d^2)$ adjacent transpositions, each realized with $O(d)$ binary letters. The resulting bound $O(h^5)$ on the block length suffices for a uniform, explicit compiler.
+\newpage
+\section{Transferring the two-way lower bounds}
+Use all relations on $H$ as a finite alphabet $\Sigma_h$. Its liveness language $\Live_h$ consists of the words $R_1\cdots R_m$ whose relation product is nonempty. The product of the empty word is the identity on $H$. Put $J=H\times H$ and let
+\[
+ F(R_1\cdots R_m)=c_J c_{R_1}\cdots c_{R_m}c_J.
+\]
+The first $c_J$ gives all possible initial points of a relation path, starting from $a_0=0$. The last $c_J$ produces $a_0$ whenever some path survived. Lemma~\ref{lem:compile} therefore gives
+\begin{equation}\label{eq:reduction}
+ F^{-1}(L_h)=\Live_h,\qquad
+ F^{-1}(\{0,1\}^*\setminus L_h)=\Sigma_h^*\setminus\Live_h.
+\end{equation}
+For $m=0$ the program $c_Jc_J$ accepts. Binary inputs outside the image of $F$ have their usual whole-word acceptance under $A_h$.
+\begin{lemma}\label{lem:macro}
+Let $M$ be a one-head, two-way automaton with $u$ states in the model of Theorem~\ref{thm:main}. For nonempty fixed replacement blocks and fixed binary prefix and suffix, the inverse image of $L(M)$ is recognized by a two-way automaton with $2u+1$ states. Determinism is preserved.
+\end{lemma}
+\begin{proof}
+On the new tape, a relation cell stands for its binary block. The new left marker stands for the original left marker followed by the prefix, and the right marker stands for the suffix followed by the original right marker. These two blocks are adjacent when the new input is empty.
+\par Use states $(q,L),(q,R)$ for entering a block at its leftmost or rightmost position in an original state $q$. Initially enter the left-marker block at its leftmost position with $q=q_0$. For each symbol and entry, precompute finite first outcomes on its fixed interval. A visit can reach acceptance while still in the interval, or can first leave it, moving left or right into an adjacent block in some state $q'$. Stop a visit upon acceptance, and allow a zero-step accepting visit. A finite exit departs with a single crossing step. Acceptance first attained at the destination of that step is tested on entry to the next block. The original endmarker rules forbid exits outside the tape.
+\par A possible accepting visit gives a stay move to one fresh accepting state. A possible exit gives one move across the corresponding macro boundary, with the destination state recording the side of entry. With deterministic transitions each entry has at most one first outcome. A visit that loops forever without accepting or exiting contributes no move. For nondeterministic targets, all finite first outcomes are found by reachability on the finite interval configuration graph. Every finite accepting run breaks into such visits. Conversely finite witness visits for a macro run concatenate because states and entry sites match at every crossing.
+\end{proof}
+\newpage
+\section{Quantitative and exact bounds}
+For the relation alphabet above, the two source theorems give the following inequalities, with $u$ the size of the indicated target.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Target & Lower-bound inequality & Source\\
+\midrule
+2DFA for $\Live_h$ & $4(u+2)^2\ge 2^{\lfloor(h-2)/31\rfloor}$ & \cite[Thm.~1.1]{det}\\
+2NFA for $\Sigma_h^*\setminus\Live_h$ & $2(u+1)\ge 2^{\lfloor(h-2)/127\rfloor}$ & \cite[Thm.~1.1]{comp}\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the second source, its parameter $n$ is $h+2$. Applying Lemma~\ref{lem:macro} to \eqref{eq:reduction}, substitute $u=2s+1$ and $u=2t+1$, respectively. This proves both displayed inequalities of Theorem~\ref{thm:main}. Since $N=4h+2$, both lower bounds are exponential in $N$. The ordinary subset construction gives complete DFAs of size at most $2^N$ for the language and its complement. A two-way target in the marker convention can run either DFA to the right marker and test acceptance there with constant extra states. This gives the matching exponential order.
+\begin{lemma}
+The smallest ordinary one-way NFA for $L_h$ has $N$ states, and the smallest complete one-way DFA for it has $2^{d+1}-3$ states.
+\end{lemma}
+\begin{proof}
+Reading $0$ follows a single $N$-cycle. For $0\le i<N$, the word $0^i0^{N-i}$ accepts. For $i\ne j$ the cross word $0^i0^{N-j}$ rejects, since its length is not divisible by $N$. In any equivalent one-way NFA choose an accepting run for each diagonal word and a state at its indicated cut. Equal cut states for distinct indices would allow a cross word to accept. This gives $N$ distinct states, a bound attained by construction.
+\par Every reachable subset consists entirely of one parity of physical sites. It is also proper in that parity class. Indeed $0$ permutes the classes, $1$ permutes the even class, and the image of the odd class under $1$ misses site $3$. Starting from a singleton therefore preserves the asserted bound on size.
+\par Every nonempty proper subset of the even labels can be reached. From size $r\le d-2$, choose an occupied $p$ and two distinct unoccupied $q,k$. The operation $T(k;p,q)$ increases the size by one. Permutations reach all subsets of a given size. A sole occupied $k$ can be deleted by choosing two other distinct labels as $p,q$. One $0$ obtains all corresponding odd subsets.
+\par To distinguish two different even subsets, choose a label in their symmetric difference and apply a permutation sending that label to $0$. Only one subset then accepts. For odd subsets apply $0$ first. Distinct nonempty parity classes are separated by an even-class permutation sending an occupied even label to $0$, since the odd subset remains odd. The empty subset differs from any nonempty subset by a word bringing an occupied point to $0$. Thus every reachable subset gives a separate residual language. Their number is $1+2(2^d-2)$.
+\end{proof}
+\newpage
+\section{Precedents and finite verification}
+The two exponential inputs are the repository's family 129. Their respective theorems concern the alphabet of all relations, whose size is $2^{h^2}$. They originate in the state-complexity program of Sakoda and Sipser~\cite{ss}. Here the same explicit partial binary transition at the same sites serves for every size, and both two-way lower bounds hold for this family. On restoring the missing loop at $3$ and removing the extra arrow $5\to7$, letter $1$ becomes the transposition $(0\ 2)$ on the full state set. Thus all loss of reversibility of its transition relation comes from two edge edits.
+\par Kriebel~\cite{kriebel} previously gave a binary transfer of both exponential source inequalities. Its strict adjacency-block language has one-way NFA size $\Theta(h^3)$ and yields two-way lower bounds $2^{\Omega(N^{1/3})}$ as a function of that size. TheoremDB's record R816~\cite{r816} gives a linear-size binary decoder and deterministic first-exit simulation for a different binary language. Substituting the repository's stronger deterministic bound into that earlier construction already implies a binary exponential deterministic lower bound. The distinctive assertion proved here is the simultaneous tight exponential separation on the displayed two-chord cycle, with one branching row, one missing row and fixed defect locations, together with the exact one-way state costs. The literature comparison establishes no worldwide priority claim.
+\par The accompanying \texttt{check\_liveness.py} synthesizes literal binary words and applies the four exceptional transition rows. It checks all ordered triples and all relation programs for $h=2,3$, and tests every two-relation word with both padding blocks for $h=2$. Its separate subset construction and partition refinement find $61,253,1021,4093$ minimal DFA states for $h=2,3,4,5$. The exponential source inequalities are used as mathematical hypotheses as requested. The finite computations check the compiler and small automata.
+\begin{thebibliography}{5}\small
+\bibitem{det} OpenAI, \emph{An exponential two-way deterministic state lower bound for one-way liveness}, September 25, 2026, Thm.~1.1.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-exponential-two-way-deterministic-state-lower-bound-for-one-way-liveness-September-25-2026}{Pinned manuscript and sources}.
+\bibitem{comp} OpenAI, \emph{An exponential state lower bound for two-way nondeterministic complementation}, September 25, 2026, Thm.~1.1.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-exponential-state-lower-bound-for-two-way-nondeterministic-complementation-September-25-2026}{Pinned manuscript and sources}.
+\bibitem{ss} W. J. Sakoda and M. Sipser, \emph{Nondeterminism and the size of two way finite automata}, STOC, 1978, pp.~275--286. \href{https://doi.org/10.1145/800133.804357}{Publisher record}.
+\bibitem{kriebel} A. Kriebel, \emph{Binary consequences of relation-liveness automata lower bounds}, October 6, 2026. \href{https://doi.org/10.5281/zenodo.23202966}{Deposited preprint}.
+\bibitem{r816} TheoremDB, \emph{The one-way-liveness bound transfers to a fixed binary alphabet}, record R816. \href{https://www.theoremdb.org/records/R816/}{Construction and recorded scope}.
+\end{thebibliography}
+\end{document}

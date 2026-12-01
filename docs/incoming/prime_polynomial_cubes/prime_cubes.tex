@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Polynomial cubes of splitting primes}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}\newcommand{\ZZ}{\mathbb Z}\newcommand{\QQ}{\mathbb Q}\newcommand{\NN}{\mathbb N}
+\newcommand{\card}[1]{\lvert #1\rvert}\newcommand{\cube}{\mathcal S}
+\title{\textbf{Growing-dimensional polynomial Hilbert cubes\\of completely split primes in short intervals}\\[5pt]\large A power-saving recurrence transfer from pairs to proper cubes}
+\author{Research note (AI-assisted derivation)}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently announced power-saving theorem for polynomial differences at prime arguments and the extended Riemann hypothesis for totally real and CM fields, as in the specified research repositories. We prove a quantitative transfer principle: a polynomial upper bound on the independence number of a translation-invariant difference graph, together with a power bound on the number of allowed differences, forces proper Hilbert cubes of doubly logarithmically growing dimension, with many common translates and short diameter. In particular, every sufficiently large interval $(X,X+\lceil\sqrt X(\log X)^3\rceil]$ contains a proper cube of dimension $\gg_h\log\log X$ whose vertices are rational primes completely split in any fixed Galois totally real or CM field, and whose edge directions are $h(p_i)$ at distinct rational primes. A single choice of directions works for $X^{1/2-o(1)}$ pairwise disjoint translates inside that interval. The diameter can be made $\exp(O_{K,h,\theta}((\log X)^\theta\log\log X))$ for any fixed $0<\theta<1$, or polylogarithmic for fixed dimension. This is a consequence of the stipulated source theorems, not a new proof of either source theorem. Novelty of the precise quantitative synthesis is proposed, not certified.
+\end{abstract}
+\section{Main statements and dependencies}
+For $r\geq 1$, a \emph{proper Hilbert cube} in $\ZZ$ is a set
+\begin{equation}\label{eq:cube}
+ b+\cube_r,\qquad \cube_r=\left\{\sum_{i=1}^r\varepsilon_i d_i:\varepsilon_i\in\{0,1\}\right\},\qquad \card{\cube_r}=2^r,
+\end{equation}
+where the $d_i$ are positive integers. In particular the directions are distinct. The diameter is $\sum_i d_i$. This is a cube with independent edge parameters, not a polynomial progression with a common parameter.
+
+A polynomial $h\in\ZZ[T]$ is \emph{prime-intersective} if for every positive integer $q$ there is an $a\in\ZZ$ such that $(a,q)=1$ and $h(a)\equiv0\pmod q$. Throughout, $h$ has degree $k\geq2$ and positive leading coefficient. For example $h(T)=(T-1)^k$ qualifies.
+
+\begin{theorem}[Splitting-prime cubes in every short interval]\label{thm:split}
+Let $K/\QQ$ be a fixed finite Galois extension that is totally real or CM. Let $h$ be as above. Assume Inputs P and Z below. There is a constant $\lambda_h\geq2$ such that for any fixed $0<\theta<1$, all sufficiently large integers $X$ admit distinct primes $p_1,\ldots,p_r$ with $d_i=h(p_i)>0$, where
+\[
+ r=\left\lfloor\frac{\theta\log\log X}{\log\lambda_h}\right\rfloor,
+\]
+with the following properties. Put $H=\lceil\sqrt X(\log X)^3\rceil$. There is a set $B$ of at least $X^{1/2-o(1)}$ integers such that:
+\begin{enumerate}
+\item For every $b\in B$, the $2^r$ integers in $b+\cube_r$ are distinct primes in $(X,X+H]$, all completely split in $K$.
+\item The cubes $b+\cube_r$, $b\in B$, are pairwise disjoint.
+\item The diameter of each cube is at most
+\[
+ \exp\bigl(O_{K,h,\theta}((\log X)^\theta\log\log X)\bigr).
+\]
+\end{enumerate}
+For each fixed $r$, the same conclusion holds with diameter $(\log X)^{O_{K,h,r}(1)}$ and at least $H/(\log X)^{O_{K,h,r}(1)}$ disjoint translates. All implicit constants and the large-$X$ threshold may depend on the displayed fixed parameters.
+\end{theorem}
+
+\begin{corollary}[Simultaneous congruences]\label{cor:cong}
+For any fixed integer $M\geq1$ and $h(T)=(T-1)^k$, Theorem~\ref{thm:split} can additionally require that every vertex prime be $1\pmod{M^k}$ and every direction prime $p_i$ be $1\pmod M$.
+\end{corollary}
+
+The required inputs are stated separately to make the logical dependence precise.
+\begin{description}
+\item[Input P (OpenAI, family 182).] For each prime-intersective polynomial $h$ of degree at least two with positive leading coefficient there are $C_h\geq1$ and $c_h>0$ such that, for every $N\geq1$, if $A\subseteq[1,N]$ and
+\[
+ (A-A)\cap\{h(p):p\in\PP\}\subseteq\{0\},
+\]
+then $\card A\leq C_hN^{1-c_h}$. This is Theorem 1.1 of \cite{primepoly}. The repository's Lean scope note \cite{leanscope} covers the ordinary square-difference theorem, not the full prime-argument result; we assume the latter as requested.
+\item[Input Z (AxiomMath).] For every totally real or CM number field $K$, $(s-1)\zeta_K(s)$ has no zeros for $\Re s>1/2$. The relevant declarations are \texttt{totallyReal\_poleRemovedZeta} and \texttt{cm\_poleRemovedZeta} in \cite{axiom}. They are stated using the pole-removed principal norm-twist Hecke function. The repository's formal proof invokes three external literature axioms (averaged Colmez, Dasgupta--Kakde, and Dasgupta--Kakde--Silliman--Wang); we accept the stated consequence, not claim to discharge these axioms here.
+\end{description}
+The Anthropic catalogue \cite{anthropic} was also surveyed; no theorem from it is required in the proof. There is no assumption about general Artin $L$-functions or ERH for arbitrary mixed-signature fields. The analytic tools beyond P and Z are the classical functional equation and the GRH prime ideal theorem.
+
+\section{A local-to-global transfer lemma}
+We isolate the only features of polynomial differences used in the combinatorial argument. Let $D\subseteq\NN_{>0}$ and let $\alpha_D(L)$ denote the maximum size of $A\subseteq[1,L]$ for which no two distinct elements have absolute difference in $D$. Suppose there are constants $C,B_0\geq1$, $0<c\leq a\leq1$ such that for all positive integers $L$,
+\begin{equation}\label{eq:assumptions}
+ \alpha_D(L)\leq C L^{1-c},\qquad \card{D\cap[1,L]}\leq B_0 L^a.
+\end{equation}
+Set $\lambda=1+a/c$. The sparsity assumption on $D$ permits a popular allowed shift to be found at a much shorter scale than the original interval. A naive averaging over all differences up to $N$ would lose $N^a$ at each step and would not suffice for this theorem when the saving $c$ is small.
+
+\begin{lemma}[Popular short shift after deleting forbidden directions]\label{lem:popular}
+Let $A\subseteq[1,N]$, $\delta=\card A/N>0$, and $F\subseteq\NN_{>0}$ be a finite set with $f=\card F$. If
+\[
+ L=\left\lceil\left(\frac{8C(2f+1)}{\delta}\right)^{1/c}\right\rceil\leq N,
+\]
+then there is $d\in D\setminus F$ with $1\leq d\leq L$ and
+\begin{equation}\label{eq:pop}
+ \card{A\cap(A-d)}\geq \frac{\delta N}{4B_0L^a}.
+\end{equation}
+Here $A-d=\{x\in\ZZ:x+d\in A\}$.
+\end{lemma}
+\begin{proof}
+Partition $[1,N]$ into $\lceil N/L\rceil\leq 2N/L$ consecutive blocks of length at most $L$. In each block form a graph on its vertices in $A$, with an edge precisely when their absolute difference lies in $D\setminus F$. Let $I$ be an independent set in this graph. On $I$, any edge whose difference lies in $D$ must have difference in $F$. The graph of these edges has maximum degree at most $2f$ (for each forbidden positive difference there are at most two neighbors). Greedy coloring uses at most $2f+1$ colors. Each color class avoids $D$-differences and lies in an interval of length at most $L$, so
+\[
+ \card I\leq (2f+1) C L^{1-c}.
+\]
+Choose a maximal matching in each block. Its unmatched vertices form an independent set. The total number of unmatched vertices is at most
+\[
+ \frac{2N}{L}(2f+1)CL^{1-c}\leq\frac{\delta N}{4}.
+\]
+Thus at least $3\delta N/8\geq\delta N/4$ edges have been selected. Each difference belongs to $D\cap[1,L]\setminus F$, which has at most $B_0 L^a$ elements. Some difference $d$ occurs in at least $\delta N/(4B_0 L^a)$ selected edges. Their smaller endpoints are distinct elements of $A\cap(A-d)$, as desired.
+\end{proof}
+
+\section{Iterating without subset-sum collisions}
+\begin{theorem}[Quantitative proper-cube transfer]\label{thm:transfer}
+Suppose \eqref{eq:assumptions} holds. Define
+\begin{align*}
+ \lambda&=1+a/c,\quad b_0=\log(4B_0)+a\log2+(a/c)\log(8C),\quad q_0=(a/c)\log3,\\
+ K_0&=\frac{b_0}{\lambda-1}+\frac{q_0}{(\lambda-1)^2},\\
+ K_1&=K_0+\log(8C)+\frac{\log3}{\lambda-1}+c\log2.
+\end{align*}
+Let $A\subseteq[1,N]$ have density $\delta>0$, and set $V=\log(1/\delta)+K_1$. For every integer $r\geq1$ such that
+\begin{equation}\label{eq:condition}
+ \lambda^{r-1}V\leq c\log N,
+\end{equation}
+there are $d_1,\ldots,d_r\in D$ giving a proper cube and a set $T\subseteq[1,N]$ of common bases with
+\begin{align}
+ \card T&\geq N\exp\bigl(-\lambda^r(\log(1/\delta)+K_0)\bigr),\label{eq:base}\\
+ d_i&\leq \exp(\lambda^{i-1}V/c)\qquad(1\leq i\leq r),\label{eq:step}\\
+ t+\cube_r&\subseteq A\qquad(t\in T).\label{eq:all}
+\end{align}
+The diameter is at most $r\exp(\lambda^{r-1}V/c)$, and at least $\card T/3^r$ of the translates may be chosen pairwise disjoint.
+\end{theorem}
+\begin{proof}
+Put $A_0=A$, $S_0=\{0\}$ and $\delta_j=\card{A_j}/N$, $x_j=\log(1/\delta_j)$ when $A_j$ has been defined. The invariant after $j$ steps is
+\begin{equation}\label{eq:inv}
+ S_j=\left\{\sum_{i=1}^j\varepsilon_i d_i:\varepsilon_i\in\{0,1\}\right\},\quad
+ \card{S_j}=2^j,\quad A_j=\bigcap_{s\in S_j}(A-s)\subseteq[1,N].
+\end{equation}
+To extend the cube, forbid every positive difference between two elements of $S_j$:
+\[
+ F_j=(S_j-S_j)\cap\NN_{>0}.
+\]
+The set $S_j-S_j$ consists of signed sums $\sum_i\eta_i d_i$ with $\eta_i\in\{-1,0,1\}$. By symmetry, $2\card{F_j}+1\leq3^j$. If $d>0$ is not in $F_j$, then $S_j\cap(S_j+d)=\varnothing$: an intersection would express $d$ as a positive difference. This is the step that ensures a genuinely proper cube rather than merely distinct generators.
+
+Apply Lemma~\ref{lem:popular} to $A_j,F_j$ when the corresponding $L_j\leq N$. Define $d_{j+1}=d$ from that lemma, $S_{j+1}=S_j\cup(S_j+d)$ and $A_{j+1}=A_j\cap(A_j-d)$. This establishes \eqref{eq:inv} for $j+1$ and yields
+\begin{equation}\label{eq:local}
+ L_j\leq 2\left(8C3^j/\delta_j\right)^{1/c},\qquad
+ \delta_{j+1}\geq \frac{\delta_j}{4B_0 L_j^a}.
+\end{equation}
+In particular, whenever this step is possible, $A_{j+1}$ is nonempty. The first bound in \eqref{eq:local} uses the ceiling inequality $\lceil y\rceil\leq2y$ for $y\geq1$. Taking logs gives
+\begin{equation}\label{eq:recur}
+ x_{j+1}\leq\lambda x_j+b_0+q_0j.
+\end{equation}
+Iterating and summing the nonnegative geometric series, using
+\[
+ \sum_{j\geq0}\lambda^{-j-1}=\frac1{\lambda-1},\qquad
+ \sum_{j\geq0}j\lambda^{-j-1}=\frac1{(\lambda-1)^2},
+\]
+we obtain $x_j\leq\lambda^j(x_0+K_0)$ for every completed step. The needed scale for the next step therefore satisfies
+\begin{align*}
+ c\log L_j&\leq x_j+\log(8C)+j\log3+c\log2\\
+ &\leq \lambda^j(x_0+K_1)=\lambda^j V.
+\end{align*}
+The last inequality follows from $j\leq\lambda^j/(\lambda-1)$, which is a consequence of Bernoulli's inequality, and $\lambda^j\geq1$. By \eqref{eq:condition}, the right side is at most $c\log N$ for $0\leq j<r$. This closes the induction: every invocation has $L_j\leq N$. With $T=A_r$ we obtain \eqref{eq:base}--\eqref{eq:all}.
+
+Finally, for two translates to meet, the difference of their bases must belong to $S_r-S_r$, a set of size at most $3^r$ including zero. Greedily retain a base and discard all bases whose translates intersect it. At most $3^r$ bases are discarded at each selection, proving the disjointness assertion.
+\end{proof}
+
+\begin{corollary}[Polynomially sparse sets still contain cubes]\label{cor:sparse}
+Under \eqref{eq:assumptions}, fix $r\geq1$ and $0<\eta<c/\lambda^{r-1}$. For all sufficiently large $N$, every $A\subseteq[1,N]$ with $\card A\geq N^{1-\eta}$ contains a proper $r$-cube with all directions in $D$. In particular every coloring of $[1,N]$ with at most $\lfloor N^\eta\rfloor$ colors has a monochromatic such cube. For any $s>1-c/\lambda^{r-1}$, every set $A\subseteq\NN$ for which $\sum_{n\in A}n^{-s}=\infty$ contains such a cube.
+\end{corollary}
+\begin{proof}
+Here $V\leq\eta\log N+K_1$, so \eqref{eq:condition} follows for sufficiently large $N$. The coloring assertion is pigeonhole. For the series assertion choose $\eta$ with $\max(0,1-s)<\eta<c/\lambda^{r-1}$. If $A$ avoided the cube, then $\card{A\cap[1,N]}=O(N^{1-\eta})$. Splitting into dyadic blocks bounds the series by a constant times $\sum_{j\geq0}2^{j(1-\eta-s)}$, which converges, a contradiction.
+\end{proof}
+
+\section{Polynomial directions at prime arguments}
+\begin{proposition}\label{prop:polynomial}
+Assume Input P. For a prime-intersective polynomial $h$ as above, the set
+\[
+ D_h=\{h(p):p\in\PP,\ h(p)>0\}
+\]
+satisfies \eqref{eq:assumptions} with $a=1/k$ and some $0<c\leq1/k$. In particular, Theorem~\ref{thm:transfer} and Corollary~\ref{cor:sparse} apply with $\lambda_h=1+1/(kc)\geq2$.
+\end{proposition}
+\begin{proof}
+Since $h$ has positive leading coefficient, there are only finitely many primes with $h(p)<0$. Let $E$ be the finite set of their absolute values. On any $D_h$-avoiding set, the graph of edges with difference in $E$ has maximum degree at most $2\card E$. Greedy coloring splits the set into at most $2\card E+1$ classes, each of which avoids every nonzero value of $h(p)$ as a signed difference. Input P on each class yields $\alpha_{D_h}(L)\leq (2\card E+1)C_h L^{1-c_h}$. Replace $c_h$ by $c=\min(c_h,1/k)$. Finally $h(t)\gg_h t^k$ for sufficiently large $t$, so any positive $h(p)\leq L$ has $p\ll_h L^{1/k}$ and hence $\card{D_h\cap[1,L]}\leq B_0 L^{1/k}$ for a suitable constant. The same argument bounds the prime arguments of each selected direction. Properness implies $d_i\neq d_j$ for $i\neq j$, so any chosen witnessing primes are distinct.
+\end{proof}
+
+The two-point theorem alone does not assert that prime-argument differences can be imposed on all edges of an arbitrary multi-vertex pattern. Here every axis of the proper cube is an allowed difference and the same axis appears across all $2^{r-1}$ parallel edges. No claim is made about diagonal differences, which generally are not polynomial values, or about a one-parameter polynomial progression of length three or more.
+
+\section{The short-interval splitting-prime input}
+\begin{lemma}[Density of splitting primes]\label{lem:split}
+Under Input Z, for a fixed finite Galois extension $K/\QQ$ that is totally real or CM, writing $n=[K:\QQ]$, one has
+\[
+ \theta_{\mathrm{split},K}(x):=\sum_{\substack{p\leq x\\p\,\mathrm{splits\ completely\ in}\ K}}\log p
+ =\frac{x}{n}+O_K(\sqrt x\log^2 x).
+\]
+Consequently, for $H=\lceil\sqrt X(\log X)^3\rceil$ and all sufficiently large $X$,
+\[
+ \card{\{p\in\PP:X<p\leq X+H,\ p\text{ splits completely in }K\}}
+ \geq\frac{H}{4n\log X}.
+\]
+\end{lemma}
+\begin{proof}
+The functional equation of the Dedekind zeta function and Input Z imply that all its nontrivial zeros lie on $\Re s=1/2$. Apply the classical GRH prime ideal theorem (the explicit-formula estimate of Lagarias--Odlyzko \cite{lo}; only the fixed-field estimate is used):
+\[
+ \psi_K(x)=\sum_{\mathfrak p,m\geq1\, :\, (N\mathfrak p)^m\leq x}\log N\mathfrak p
+ =x+O_K(\sqrt x\log^2 x).
+\]
+For clarity, this estimate follows from the truncated explicit formula for $-\zeta'_K/\zeta_K$, with the zero sum bounded using the critical-line condition and $N_K(T)=O_K(T\log(T+2))$; the sum of $1/|\rho|$ for zeros up to height $T$ is $O_K(\log^2(T+2))$. The standard explicit formula with height comparable to $x$ (avoiding zero ordinates), and the usual endpoint handling, give the displayed prime ideal theorem. We invoke this classical theorem rather than require a new zero-density bound.
+
+An unramified rational prime has a degree-one prime ideal above it exactly when it splits completely in the Galois field; in that case there are $n$ degree-one ideals. All other unramified terms (residue degree times exponent at least two) lie over rational primes $p\leq\sqrt x$. For each such rational prime the total contribution of its prime ideals and their powers is at most $n\log x$, since each prime ideal contributes at most $\log x$ and there are at most $n$. Thus the other terms are $O_K(\sqrt x\log x)$. Ramified primes form a fixed finite set and contribute at most $O_K(\log x)$. It follows that
+\[
+ \psi_K(x)=n\theta_{\mathrm{split},K}(x)+O_K(\sqrt x\log x),
+\]
+which proves the weighted estimate. Subtract at the endpoints of the short interval: its weighted count is $H/n+O_K(\sqrt X\log^2 X)$, at least $H/(2n)$ for large $X$. Since each weight is at most $\log(X+H)\leq2\log X$, the unweighted lower bound follows.
+\end{proof}
+
+\section{Proof of the arithmetic main theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:split}]
+Use Proposition~\ref{prop:polynomial} to fix $C,B_0,c,a,\lambda=\lambda_h,K_0,K_1$. By Lemma~\ref{lem:split} the set
+\[
+ A=\{t\in[1,H]:X+t\text{ is a prime completely split in }K\}
+\]
+has density $\delta\geq 1/(4n\log X)$. Thus $V=O_{K,h}(\log\log X)$, and $\log H\sim\tfrac12\log X$. For $r$ as in the statement,
+\[
+ \lambda^r\leq(\log X)^\theta,\qquad
+ \lambda^{r-1} V=O_{K,h}((\log X)^\theta\log\log X)=o(\log H).
+\]
+Hence \eqref{eq:condition} holds eventually. The transfer theorem gives proper directions and a set of common bases satisfying
+\[
+ \card T\geq H\exp(-O_{K,h}((\log X)^\theta\log\log X)).
+\]
+Taking the disjoint subcollection and translating the bases by $X$, its size is at least
+\[
+ \frac{H\exp(-O_{K,h}((\log X)^\theta\log\log X))}{3^r}
+ =X^{1/2-o(1)}\ \text{as a lower bound}.
+\]
+The diameter bound follows from \eqref{eq:step}, absorbing the factor $r$ into the exponential. For fixed $r$, the same argument gives $\lambda^{r-1}V=O_{K,h,r}(\log\log X)$, so every direction and the diameter are polylogarithmic, while the lower bound on disjoint translates is $H/(\log X)^{O_{K,h,r}(1)}$.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:cong}]
+Replace $K$ by $L=K\QQ(\zeta_{M^k})$. The compositum is Galois. Under its restriction embedding into the product of the two Galois groups, complex conjugation is central because it is central in both factors. If it is trivial, $L$ is totally real; otherwise its fixed field is totally real of index two and $L$ is totally imaginary, hence CM. Input Z applies to $L$. Splitting completely in $L$ forces each vertex prime to split in $K$ and to be $1\pmod{M^k}$ (for sufficiently large $X$ the primes dividing $M$ do not occur). In particular, both $b$ and $b+(p_i-1)^k$ are $1\pmod{M^k}$, so $M^k\mid(p_i-1)^k$. Prime valuations then imply $M\mid p_i-1$.
+\end{proof}
+
+\section{Concrete examples and a computational certificate}
+The archive includes a standard-library Python program \texttt{cube\_search.py} and three JSON certificates. The program greedily chooses the direction maximizing the number of surviving bases using exact bitset intersections, excluding positive differences of existing subset sums. For a finite certificate, it separately checks distinct subset sums, primality by trial division, and splitting by a direct criterion. No floating point or heuristic primality test enters the verification. Greedy search is not guaranteed to succeed at a chosen finite interval or dimension; the proof supplies an asymptotic guarantee under the hypotheses, not a practical numerical threshold.
+
+\paragraph{A nonabelian totally real example.} Let $K$ be the splitting field of $f(T)=T^3-4T+1$. The cubic is irreducible by the rational-root test; its discriminant is $229>0$ and nonsquare, so its three roots are real and its splitting field has Galois group $S_3$. For $p\neq229$, complete splitting in $K$ is equivalent to $f$ factoring into three distinct linear factors over $\mathbb F_p$, or $T^p\equiv T\pmod f$. The program searches using this congruence and checks the displayed examples by counting roots directly modulo each vertex prime.
+\[
+ d_1=(211-1)^2=44100,\qquad d_2=(157-1)^2=24336.
+\]
+For base $263167$, the cube consists of the four primes
+\[
+ 263167,\quad287503,\quad307267,\quad331603.
+\]
+A second base $407521$ gives another completely split cube with these directions; both lie in $[100000,500000]$.
+
+\paragraph{An eight-vertex cube in the Gaussian field.} For $K=\QQ(i)$, use the direction primes $211,331,79$ and differences $44100,108900,6084$. Base $153589$ gives the following eight distinct primes, all $1\pmod4$:
+\[
+\begin{array}{rrrr}
+153589&159673&197689&203773\\
+262489&268573&306589&312673.
+\end{array}
+\]
+The same directions support 17 bases in the searched interval $[100000,1000000]$; the JSON lists five for independent verification. The rational-field example lists five among 31 bases found for these same directions. These small examples illustrate the structure, not the growing-dimension or short-interval asymptotic bound.
+
+\section{Significance, comparison, and open questions}
+The new argument is the transfer from a uniform two-point extremal bound to a quantified proper cube with prime-polynomial edges, many common translates, and a controlled diameter. In the arithmetic application, the two source theorems address different obstacles: the first gives a supply of allowed popular differences even in sparse sets, and the second supplies enough split primes in every square-root-scale interval. No use of full prime-tuple asymptotics, effective general Chebotarev for arbitrary Frobenius classes, or higher-order prime correlations is needed.
+
+Classical Hilbert--Szemer\'edi cube lemmas give large cubes with unrestricted directions; see the related arithmetic-set literature \cite{dietmann}. The recent paper of Krause, Mousavi, Tao and Ter\"av\"ainen \cite{kmt} concerns configurations governed by a common shifted-prime parameter and gives quantitative bounds of a different form. Our directions are independent prime arguments, but the shape must be a cube. Accordingly neither theorem automatically subsumes the other. A targeted search of these topics and the source catalogues did not identify the exact growing-dimension, common-translate, split-prime short-interval statement above. This is not a systematic priority review, and the localized matching idea is elementary once the assumed pair bound is available; it would be inappropriate to assert that a major independent conjecture is settled or that the result has established novelty.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can a sharper local supersaturation theorem for $D_h$ improve $\lambda_h$ toward the unrestricted cube value $2$, or give an asymptotically optimal dimension in splitting primes?
+\item Can the direction primes themselves be required to split completely in an arbitrary totally real or CM Galois field? The present proof only imposes congruence conditions on them; a prime-polynomial difference theorem restricted to Chebotarev sets would be needed.
+\item Can one obtain the same short-interval conclusion for specified nonidentity Frobenius conjugacy classes, using suitable zero-free hypotheses and the corresponding effective Chebotarev theorem?
+\item Can the diameter be reduced to a prescribed fixed polylogarithmic scale while retaining dimension $\gg\log\log X$? The present density recurrence yields a subpower diameter for growing dimension, not polylogarithmic.
+\item Can collision avoidance and the matching lemma be formalized directly in Lean, and the whole transfer connected to a verified prime-argument input? Only a human-readable proof and finite certificates are provided here.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{primepoly} OpenAI, \emph{A Power Saving for Polynomial Differences at Prime Arguments}, 5 October 2026, family 182, Theorem 1.1. \href{https://github.com/openai/math/blob/main/preprints/A-Power-Saving-for-Polynomial-Differences-at-Prime-Arguments-October-5-2026/prime-argument-polynomial-differences.pdf}{Manuscript}; \href{https://wcook04.github.io/plectis-atlas/papers/A-Power-Saving-for-Polynomial-Differences-at-Prime-Arguments-October-5-2026.html}{readable TeX rendering}. The repository README gives its citation metadata.
+\sloppy
+\bibitem{leanscope} OpenAI, \emph{Power savings for intersective polynomial differences and prime arguments}, Lean scope documentation, \href{https://github.com/openai/math/blob/main/lean/docs/182.md}{lean/docs/182.md}, read 30 November 2026. Blob \texttt{a45c46f701d1428a9006f9082fa583f7093af5db}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \href{https://github.com/AxiomMath/erh-totally-real}{repository} and \href{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}{main.lean}, read 30 November 2026. Main Lean source blob \texttt{1c51bd49311f6a23690c9d8a4d2de4bff6c333cc}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, \href{https://github.com/anthropics/formal-math}{repository}, read 30 November 2026. Surveyed, not used as a proof input.
+\bibitem{lo} J. C. Lagarias and A. M. Odlyzko, Effective versions of the Chebotarev density theorem, in \emph{Algebraic Number Fields: L-functions and Galois Properties}, Academic Press, 1977, pp. 409--464. Classical GRH prime ideal estimate.
+\bibitem{dietmann} R. Dietmann and C. Elsholtz, Hilbert cubes in arithmetic sets, \emph{Rev. Mat. Iberoam.} 32 (2016), \href{https://doi.org/10.4171/RMI/877}{doi:10.4171/RMI/877}.
+\bibitem{kmt} B. Krause, H. Mousavi, T. Tao and J. Ter\"av\"ainen, Quantitative bounds for sets lacking polynomial progressions with shifted prime difference, 20 August 2026, \href{https://arxiv.org/abs/2608.19525}{arXiv:2608.19525}.
+\end{thebibliography}
+\end{document}

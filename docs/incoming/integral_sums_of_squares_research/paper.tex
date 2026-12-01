@@ -1,0 +1,544 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\hypersetup{pdftitle={A determinant-parameter quantum algorithm for integral sums of squares},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Integral sums of squares}\fancyhead[R]{December 1, 2026}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}
+\newcommand{\GL}{\operatorname{GL}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{len}}
+\newcommand{\bits}{\operatorname{bits}}\newcommand{\NONE}{\mathsf{NONE}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\transpose}{\mathsf T}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,breaklines=true,frame=single,rulecolor=\color{black!20}}
+\title{A determinant-parameter quantum algorithm\\for integral sums of squares}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $G$ be a positive-definite symmetric integral matrix of rank $n$ and Gram determinant $D$. Accepting the recently released quantum algorithm that lists the unit vectors of an integral lattice from its Gram matrix, we give an algorithm that lists every factorization $G=B^{\transpose}B$ over the integers, up to row signs and permutations and after deleting zero rows. Its running time is
+\[
+  2^{O(\log^2(n+D+2)+D^2\log(D+2))}\,
+  \poly(\bits(G)+\log(1/\varepsilon)).
+\]
+Every returned factor is correct, and the list is complete with probability at least $1-\varepsilon$. In particular, representability and the minimum number of integral linear squares are computable with arbitrarily small bounded error in quantum quasipolynomial time when $D$ is polylogarithmic in the input length. The same proof gives a separate bound for prescribed excess dimension and a classical, rank-independent upper bound $2^{O(D^2\log(D+2))}$ on the number of factorization classes. The reduction combines a Cauchy--Binet support bound, a small complementary lattice, and explicit bilinear discriminant-group gluing. No primitive-embedding promise or bound on the condition number of $G$ is required.
+\end{abstract}
+\noindent\textbf{Status and scope.} The new assertions in this note are proved below relative to the precisely identified repository theorem. They are not accompanied by a complete Lean formalization. The accompanying Python program is a classical exact-arithmetic reference implementation for small examples; it does not implement the quantum subroutine or demonstrate its running time. Integral Gram factorization and unimodular completion are classical subjects. The proposed contribution is the quantified determinant-dependent complexity and counting result, not a first decidability theorem. A targeted literature search found no matching bound, but does not establish priority or a community assessment of significance.
+
+\section{The problem and the results}
+\label{sec:results}
+
+For a positive-definite symmetric matrix $G\in\Z^{n\times n}$ with $n\geq1$, write
+\[
+ q_G(x)=x^{\transpose}Gx.
+\]
+We ask whether $q_G$ can be written as a sum of squares of integral linear forms:
+\begin{equation}\label{eq:sos}
+ q_G(x)=\sum_{i=1}^{m}(b_i\cdot x)^2,
+ \qquad b_i\in\Z^n.
+\end{equation}
+Equivalently, the matrix $B$ with rows $b_i$ satisfies $B^{\transpose}B=G$. The coefficients of the linear forms must be integers; a real Cholesky factorization does not answer this question. In lattice terminology, this is $1$-integrability \cite{YY22}. The minimum such $m$ is denoted $\ell(G)$, with $\ell(G)=\infty$ when no factor exists.
+
+Two factors are equivalent if one is obtained from the other by permuting rows and changing their signs. We delete zero rows before comparing them. Thus a representation is a multiset of nonzero integral linear forms, each taken up to sign. The basis in the domain of $G$ is kept fixed; we do not quotient by changes of variables in $q_G$.
+
+Throughout, $D=\det G$ is the \emph{Gram determinant}, or squared covolume, and $\beta=\bits(G)$ is the total binary input length, including dimensions. Accuracy is specified by an integer $p\geq2$, with $\varepsilon=2^{-p}$; thus the displayed factor $\poly(\beta+\log(1/\varepsilon))$ means $\poly(\beta+p)$. All logarithms in running-time estimates have base two. Constants implicit in $O(\cdot)$ and polynomial degrees are absolute. The source quantum result is used exactly as stipulated in the research request: its mathematical claims are accepted.
+
+\begin{theorem}[All representations and minimum length]\label{thm:main}
+For every $G$ as above and accuracy parameter $p\geq2$, with $\varepsilon=2^{-p}$, there is a quantum algorithm that outputs a finite list of pairwise inequivalent integer factors of $G$ with the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every factor in the list satisfies $B^{\transpose}B=G$, on every run.
+\item With probability at least $1-\varepsilon$, the list contains every factorization class after removal of zero rows.
+\item Its running time is
+\begin{equation}\label{eq:main-time}
+2^{O(\log^2(n+D+2)+D^2\log(D+2))}\,
+\poly(\beta+\log(1/\varepsilon)).
+\end{equation}
+\end{enumerate}
+An empty list gives a bounded-error nonexistence decision. Taking the smallest row count in a nonempty list gives $\ell(G)$ with probability at least $1-\varepsilon$, together with a factor attaining it.
+\end{theorem}
+
+The distinction between a valid factor and a complete list is essential. A false factor can never be returned, because it is checked by exact integer multiplication. An unsuccessful quantum call can omit a factorization class. Thus nonexistence, completeness and minimality do not have deterministic certificates supplied by this algorithm. A reported finite minimum can be too large on an unsuccessful run, but can never be smaller than the true minimum.
+
+\begin{theorem}[Prescribed excess dimension]\label{thm:fixedk}
+Let $k\geq0$ and $N=n+k$. Deciding and constructing an integer matrix $B\in\Z^{N\times n}$ with $B^{\transpose}B=G$ can be done, with no false positive and failure probability at most $\varepsilon$ on a positive instance, in time
+\begin{equation}\label{eq:fixed-time}
+2^{O(\log^2(N+2)+\log^2(D+2)+k^2\log((k+2)(D+2)))}
+\poly(\beta+k+\log(1/\varepsilon)).
+\end{equation}
+Zero rows are allowed in this fixed-size question. The same bound enumerates all classes with at most $N$ nonzero rows when $k\leq D-1$, by scanning the smaller excess dimensions as well. Its output is always sound and is complete with probability at least $1-\varepsilon$.
+\end{theorem}
+
+The final assertion follows because the exponent and polynomial prefactor can be made nondecreasing in $k$, and the extra factor $k+1$ is absorbed. The proof also works if $k>D-1$; for existence alone one can instead compute all representations by Theorem~\ref{thm:main} and pad a returned factor with zeros.
+
+The purely classical part has an additional consequence. Put
+\begin{equation}\label{eq:F}
+ t_D=\lfloor\log_2D\rfloor,
+ \qquad
+ F(D)=D^{1+2t_D}(2D^3+1)^{D(D-1)/2}.
+\end{equation}
+This convention gives $F(1)=1$.
+
+\begin{theorem}[Ambiguity bounded by the determinant]\label{thm:count}
+For every rank $n$ and every positive-definite integral $G$ with determinant $D$, the number of inequivalent integral Gram factorizations without zero rows is at most $F(D)$. In particular it is $2^{O(D^2\log(D+2))}$, independently of $n$ and of the sizes of the coefficients of $G$.
+\end{theorem}
+
+\begin{corollary}[Quasipolynomial regimes]\label{cor:regimes}
+Fix the error tolerance, or more generally allow $p\leq\beta^{O(1)}$. For every fixed $A>0$, Theorem~\ref{thm:main} runs in quantum quasipolynomial time in $\beta$ on inputs satisfying
+\[
+ D\leq \bigl(\log_2(\beta+2)\bigr)^A.
+\]
+For every fixed excess dimension $k$ and fixed $A>0$, Theorem~\ref{thm:fixedk} is quantum quasipolynomial on $D\leq\beta^A$.
+\end{corollary}
+\begin{proof}
+The first exponent is $O((\log(\beta+2))^2+(\log(\beta+2))^{2A}\log\log(\beta+4))$, since $n\leq\beta$ and $D$ is polylogarithmic. For fixed $k$ and $D\leq\beta^A$, every term in \eqref{eq:fixed-time} is $O(\log^2(\beta+2))$. The assumed bound on $p$ makes the accuracy factor polynomial in $\beta$.
+\end{proof}
+
+These are bounds in the full binary input length. They do not presume that the entries of $G$ are bounded by a polynomial in $n$. A change of integral basis may make those entries and the condition number arbitrarily large while leaving $D$ unchanged.
+
+\section{The exact repository input}
+\label{sec:oracle}
+
+The proof uses one result from the November 30 lattice release in \texttt{anthropics/formal-math}, pinned at commit
+\begin{center}\small\texttt{487d55985d80f85f6b749248c513ec43eae38336}.\end{center}
+The other two requested repositories were surveyed, but are not logical dependencies of the final theorem. The needed declaration is
+\begin{center}\small\texttt{QL.Minimal.UnitVectorsFromGramTheorem}\end{center}
+in \texttt{lattices/PaperDefs/P01/Cases.lean} \cite{AnthropicCases}. Its underlying paper result is the orthogonal-decomposition theorem numbered 31.1 \cite{Anthropic31}.
+
+In ordinary mathematical language, the source says that one quantum program, on every positive-definite integral $r\times r$ Gram matrix $Q$, returns $r$ integer candidate vectors which, with probability at least $2/3$, contain every vector satisfying $v^{\transpose}Qv=1$, up to sign. Its time is
+\begin{equation}\label{eq:oracle-time}
+ 2^{O(\log^2(r+2))}\poly(\bits(Q)),
+\end{equation}
+and the output length is polynomial in the padded input length. Additional nonunit candidate rows are permitted by the specification. The hypothesis is \emph{every integral positive-definite Gram matrix}, not only matrices promised to represent the standard lattice.
+
+\begin{lemma}[Checked recognition of the standard lattice]\label{lem:recognize}
+The source result yields a bounded-time quantum procedure which, on an integral positive-definite $Q$, either returns $U\in\GL_r(\Z)$ with
+\begin{equation}\label{eq:unitbasis}
+ U^{\transpose}QU=I_r,
+\end{equation}
+or returns $\NONE$. Every returned $U$ is valid. If such a $U$ exists, $s$ independent trials fail with probability at most $3^{-s}$.
+\end{lemma}
+\begin{proof}
+Filter the candidate vectors by the exact condition $v^{\transpose}Qv=1$ and remove repetitions up to sign. Two distinct unit directions in an integral lattice are orthogonal: their inner product is an integer, Cauchy--Schwarz places it in $[-1,1]$, and equality at either endpoint forces equality up to sign. Hence there are at most $r$ such directions.
+
+If there are $r$, place their representatives in the columns of $U$ and check \eqref{eq:unitbasis} and $\det U=\pm1$ by exact arithmetic. Accept only when both checks pass. In fact, \eqref{eq:unitbasis} with integral $Q,U$ already implies unimodularity, since $1=\det(U)^2\det Q$ and both nonzero determinants are integers.
+
+If $Q$ is the Gram matrix of the standard lattice in some integral basis, it has exactly $r$ unit directions. On the source-success event all appear in the output, so the check succeeds. On a nonstandard lattice no false witness can pass. Independence and the source failure bound $1/3$ give $3^{-s}$.
+\end{proof}
+
+The bounded-time, all-input formulation matters. A promise-only rotation theorem would require an explicit timeout when applied to arbitrary candidates. The chosen source statement avoids that issue. The source is a theorem about a quantum word RAM and its finite gate implementation; this note uses the same model. Classical exact integer operations have their usual polynomial bit cost, which can be simulated with polynomial overhead in that model.
+
+\section{The determinant bounds the number of rows}
+\label{sec:rows}
+
+\begin{lemma}[Support bound]\label{lem:rows}
+If $B\in\Z^{m\times n}$ has rank $n$ and no zero row, then
+\begin{equation}\label{eq:rowbound}
+ m\leq n+\det(B^{\transpose}B)-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a set $J$ of $n$ linearly independent rows. For each index $i\notin J$, express its nonzero row in the basis of rows indexed by $J$. At least one coefficient is nonzero. Replacing the corresponding basis row by row $i$ produces a nonsingular $n\times n$ minor.
+
+The resulting $m-n$ minors have distinct index sets: each has its own single index outside $J$. Together with the original minor on $J$, at least $m-n+1$ maximal minors are nonzero. Every such minor is an integer with square at least one. Cauchy--Binet now gives
+\[
+ \det(B^{\transpose}B)
+ =\sum_{\substack{I\subseteq[m]\\ |I|=n}}\det(B_I)^2
+ \geq m-n+1.
+\]
+\end{proof}
+
+Consequently, every factorization without zero rows has $n\leq m\leq n+D-1$. This bounds all representations, not just a specially chosen minimal one. The statement is elementary; it is not presented as a new version of Cauchy--Binet.
+
+The bound for arbitrary representations is sharp. For
+$G=\diag(1,\ldots,1,D)$, take $n-1$ coordinate rows and $D$ copies of the final coordinate row. There are $n+D-1$ nonzero rows. This example does \emph{not} assert that the minimum length is $n+D-1$: scalar decompositions of $D$ can use fewer squares.
+
+\section{A complementary lattice of controlled determinant}
+\label{sec:complement}
+
+A positive-definite integral lattice means a free abelian group with an integer-valued positive-definite symmetric inner product. Its determinant is the determinant of any basis Gram matrix. The standard lattice $\Z^N$ has determinant one.
+
+\begin{lemma}[Primitive complement]\label{lem:complement}
+Suppose $L=(\Z^n,G)$ embeds isometrically into $V=\Z^{n+k}$. Let
+\[
+ P=V\cap\operatorname{span}_{\Q}(L),\qquad
+ K=V\cap\operatorname{span}_{\Q}(L)^{\perp},\qquad
+ a=[P:L].
+\]
+Then $K$ has rank $k$ and
+\begin{equation}\label{eq:compdet}
+ \det K=\det P=\frac{D}{a^2}\leq D.
+\end{equation}
+Moreover $L\perp K$ is a full-rank sublattice of the integral unimodular lattice $V$.
+\end{lemma}
+\begin{proof}
+Both intersections are lattices in rational subspaces, and their ranks are $n$ and $k$. The saturation $P$ is primitive in $V$, so $V/P$ is free abelian. Every homomorphism $P\to\Z$ therefore extends to $V$. Unimodularity identifies $V$ with its integral dual, so restriction of the inner product is a surjection
+\[
+ V\longrightarrow P^*,
+ \qquad v\longmapsto\langle v,\,\cdot\,\rangle|_P,
+\]
+with kernel $K$. After quotienting by the image of $P$ it follows that
+\[
+ V/(P\perp K)\cong P^*/P.
+\]
+The order is $\det P$. The lattice $K$ is primitive for the same intersection reason, and its rational orthogonal complement is the span of $P$. Repeating the argument with $K$ gives the same quotient order $\det K$. Thus these determinants agree. Finally, the index--determinant formula gives $\det L=a^2\det P$.
+
+When $k=0$, $K$ is the zero lattice with determinant one, $P=V$, and the same conclusion is $D=a^2$. The direct-sum assertion follows from orthogonality and equality of ranks.
+\end{proof}
+
+The original embedding need not be primitive. Passing to $P$ is precisely what keeps the determinant estimate valid for nonprimitive factors, including square factors with determinant larger than one.
+
+\subsection{An explicit box containing a basis of every complement}
+
+\begin{lemma}[Reduced Gram bound]\label{lem:grambox}
+Every positive-definite integral lattice of rank $k\geq1$ and determinant $d\leq D$ has a basis with Gram matrix $H$ satisfying
+\begin{equation}\label{eq:box}
+ |H_{ij}|\leq M_k(D):=k^2D.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first recall the elementary cube form of Minkowski's bound: a rank-$r$ Euclidean lattice of squared covolume $\delta$ has a nonzero vector of squared norm at most $r\delta^{1/r}$. To see the volume argument, a cube of side $a$ with $a^r$ larger than the covolume contains two distinct points congruent modulo the lattice. This follows by translating its intersections with fundamental domains into one domain and comparing volumes. Their difference is a nonzero lattice vector in $[-a,a]^r$, of squared norm at most $ra^2$. Let $a$ decrease to $\delta^{1/(2r)}$; discreteness gives the non-strict bound.
+
+Construct a basis recursively: at stage $i$, take a shortest nonzero vector in the projection of the lattice perpendicular to the first $i-1$ chosen vectors, and lift it to a lattice vector $b_i$. A shortest projected vector is primitive. Inductively, the chosen prefix is a primitive sublattice and extends to a basis, so the projected image is a lattice and the construction can continue. Size-reduce each lift by the earlier vectors, so its Gram--Schmidt coefficients satisfy $|\mu_{ij}|\leq1/2$. This does not change its projection or the lattice in the next quotient.
+
+Let $u_i=\|b_i^*\|^2$, and let $\Delta_{i-1}$ be the Gram determinant of the prefix $b_1,\ldots,b_{i-1}$, with $\Delta_0=1$. The prefix Gram matrix is integral and positive definite, so $\Delta_{i-1}\geq1$. The projected lattice at stage $i$ has rank $r=k-i+1$ and squared covolume $d/\Delta_{i-1}$, by the Gram--Schmidt determinant formula. The cube bound gives
+\[
+ u_i\leq r\left(\frac{d}{\Delta_{i-1}}\right)^{1/r}
+      \leq kD.
+\]
+Consequently
+\[
+ \|b_i\|^2=u_i+\sum_{j<i}\mu_{ij}^{2}u_j
+ \leq kD\left(1+\frac{i-1}{4}\right)\leq k^2D.
+\]
+Cauchy--Schwarz gives the same bound on every Gram entry.
+\end{proof}
+
+Thus, for a prescribed $k\geq1$, enumerate all symmetric integral matrices in the box \eqref{eq:box}, keeping those which are positive definite and have $1\leq\det H\leq D$. There are at most
+\begin{equation}\label{eq:Hcount}
+ (2k^2D+1)^{k(k+1)/2}
+ =2^{O(k^2\log((k+2)(D+2)))}
+\end{equation}
+matrices before filtering. Different bases for the same lattice may occur; uniqueness is unnecessary. For $k=0$, use exactly one empty Gram matrix, of determinant one. The optional additional filter that $D/\det H$ is an integer square is valid by \eqref{eq:compdet}, although not required for the proof.
+
+Only existence of the recursively shortest basis is needed. The algorithm does not compute an HKZ basis or invoke an efficient exact shortest-vector routine: it enumerates the finite box containing a suitable basis. A simpler LLL argument gives the exponential bound $2^{k-1}D$, proved in Appendix~\ref{app:lll}; the projected-shortest-vector argument improves the asymptotic determinant exponent in the final running time. The small-instance reference code uses the exponential box for $k\leq2$, where it is smaller, and exact LLL \cite{LLL82} for its classical unit-vector search.
+
+\section{All integral unimodular completions form a finite search}
+\label{sec:gluing}
+
+Fix a retained $H$ of rank $k$, put $N=n+k$, and set
+\[
+ Q=\diag(G,H),\qquad d=\det H,\qquad q=\det Q=Dd\leq D^2.
+\]
+Let $S=(\Z^N,Q)$. Its dual and discriminant group are
+\[
+ S^*=Q^{-1}\Z^N,\qquad A_Q=S^*/S,
+\]
+and $|A_Q|=q$. There is a well-defined bilinear pairing
+\begin{equation}\label{eq:pairing}
+ b_Q:A_Q\times A_Q\longrightarrow\Q/\Z,
+ \qquad b_Q(\bar x,\bar y)=x^{\transpose}Qy\pmod\Z.
+\end{equation}
+
+\begin{lemma}[Integral gluing]\label{lem:gluing}
+The integral lattices $M$ with $S\subseteq M\subseteq S\otimes\Q$ correspond bijectively to subgroups $T\leq A_Q$ satisfying $b_Q(T,T)=0$. The correspondence is
+\[
+ M_T=\{x\in S^*:x+S\in T\}.
+\]
+For this lattice
+\begin{equation}\label{eq:glueddet}
+ [M_T:S]=|T|,
+ \qquad \det M_T=\frac{q}{|T|^2}.
+\end{equation}
+Hence the integral unimodular completions are exactly the bilinearly isotropic subgroups with $|T|^2=q$.
+\end{lemma}
+\begin{proof}
+If an integral lattice $M$ contains $S$, then $\langle M,S\rangle\subseteq\Z$, so $M\subseteq S^*$. Thus $M/S$ is a subgroup of $A_Q$. Pairwise integrality in $M$ is exactly vanishing of \eqref{eq:pairing} on that subgroup. Conversely the inverse image of a subgroup with this property is a full lattice, contains $S$, and has integral pairings. These operations are inverse. The index is the subgroup order, and changing a lattice by index $|T|$ divides its Gram determinant by $|T|^2$.
+\end{proof}
+
+The isotropy condition is \emph{bilinear}, modulo $\Z$. We do not impose evenness, or use the quadratic discriminant form modulo $2\Z$. The target $\Z^N$ is an odd integral lattice. Imposing evenness would discard the intended solutions.
+
+\begin{lemma}[Enumeration bound]\label{lem:subgroups}
+For every candidate $Q$, all its integral unimodular overlattices can be found using at most $D^{2t_D}$ generator tuples, where $t_D=\lfloor\log_2D\rfloor$. Additional arithmetic work is polynomial in $q$, $N$ and the bit length of $Q$.
+\end{lemma}
+\begin{proof}
+Skip $Q$ if $q$ is not a square. A subgroup of order $\sqrt q\leq D$ has a generating set of size at most $\lfloor\log_2\sqrt q\rfloor\leq t_D$: adjoining an element outside the subgroup already generated at least doubles its order. Pad the generating set with zeros to obtain a tuple of length $t_D$.
+
+Enumerate all such tuples from $A_Q$. Their number is $q^{t_D}\leq D^{2t_D}$. Form the generated subgroup, test its size and test bilinear isotropy on the generators. By bilinearity that is sufficient for the whole subgroup. Each closure has at most $q$ elements. Smith normal form, or direct arithmetic with representatives in $Q^{-1}\Z^N/\Z^N$, supplies the finite-group operations in polynomial bit time per operation. For $D=1$ there is just the empty tuple and the trivial group.
+\end{proof}
+
+The proof deliberately uses exhaustive finite enumeration; it does not assume an efficient classification of discriminant forms or solve an integer-factorization subproblem.
+
+\subsection{Constructing the matrix and extracting the factor}
+
+Choose lifts of subgroup generators with coordinates in $[0,1)$. Since $Q^{-1}=\operatorname{adj}(Q)/q$, their denominators divide $q$. The lattice $qM_T$ is generated by $qI_N$ and the integral numerator columns of these lifts. Compute an integer column-Hermite basis $A_0$ for this generated lattice and put
+\[
+ C=A_0/q,\qquad Q_T=C^{\transpose}QC.
+\]
+The columns of $C$ form a rational basis of $M_T$. For a retained subgroup, $Q_T$ is integral positive definite with determinant one; check those statements exactly before using the quantum subroutine.
+
+The inclusion $S\subseteq M_T$ implies $C^{-1}\Z^N\subseteq\Z^N$. Let $J$ be the $N\times n$ matrix comprising the first $n$ columns of $I_N$. If Lemma~\ref{lem:recognize} returns $U$ with $U^{\transpose}Q_TU=I_N$, define
+\begin{equation}\label{eq:extract}
+ B=U^{-1}C^{-1}J.
+\end{equation}
+This matrix is integral. Moreover, $Q_T=U^{-\transpose}U^{-1}$, so
+\begin{align*}
+ B^{\transpose}B
+ &=J^{\transpose}C^{-\transpose}U^{-\transpose}U^{-1}C^{-1}J\\
+ &=J^{\transpose}C^{-\transpose}Q_TC^{-1}J
+ =J^{\transpose}QJ=G.
+\end{align*}
+The implementation verifies integrality and $B^{\transpose}B=G$ once again before accepting the output.
+
+\section{Completeness, counting, and the quantum running time}
+\label{sec:proof}
+
+\subsection{Every factorization is represented by a candidate}
+
+Suppose first that $B^{\transpose}B=G$ with $B$ having $N=n+k$ rows. It embeds $L$ into $\Z^N$. Lemma~\ref{lem:complement} supplies a complementary integral lattice $K$ of rank $k$ and determinant at most $D$. Lemma~\ref{lem:grambox} supplies a basis of $K$ whose matrix is one of the enumerated $H$.
+
+Use the given embedding on $L$ and this basis isometry on $H$ to identify $S=L\perp H$ with its full-rank image in $\Z^N$. Pulling back $\Z^N$ gives an integral unimodular overlattice $M$ of $S$. Lemmas~\ref{lem:gluing} and \ref{lem:subgroups} enumerate this lattice through its subgroup $T$. Its Gram matrix $Q_T$ is isometric to the standard lattice, so the checked recognition procedure can find it.
+
+For the stronger claim about all classes, the chosen isometry from $M$ to $\Z^N$ need not reproduce the original coordinates exactly. Any two such isometries differ by an automorphism of $\Z^N$. An integral orthogonal matrix is a signed permutation matrix, because each of its columns is an integral unit vector. Therefore every successful recognition of this candidate produces the original factorization class. The domain $L$ remained fixed throughout, so this argument does not identify inequivalent changes of variables.
+
+\subsection{Proof of the determinant-only count}
+
+By Lemma~\ref{lem:rows}, every factorization without zero rows has some $0\leq k\leq D-1$. For each $k$ there are at most the number \eqref{eq:Hcount} of complement matrices, and at most $D^{2t_D}$ subgroup tuples. Each candidate lattice yields at most one factorization class: all its isometries to the standard lattice differ by row signs and permutations. For $k\leq D-1$ the Gram box count is at most $(2D^3+1)^{D(D-1)/2}$, and there are $D$ possible values of $k$. Hence the number of classes is bounded by \eqref{eq:F}, proving Theorem~\ref{thm:count}.
+
+For completeness, its logarithm obeys
+\begin{equation}\label{eq:Fgrowth}
+ \log_2 F(D)
+ \leq \log_2D+2(\log_2D)^2
+       +\frac{D(D-1)}2\log_2(2D^3+1).
+\end{equation}
+This also holds at $D=1$. Thus $F(D)=2^{O(D^2\log(D+2))}$.
+
+The count is classical and does not depend on the quantum theorem. The quantum result makes testing the high-rank candidate lattices inexpensive enough in the rank parameter to obtain Theorem~\ref{thm:main}.
+
+\subsection{Bit lengths}
+
+All complement entries have $O(\log(k+2)+\log(D+2))$ bits. Exact positive-definiteness tests, determinants, inverses, and integer Hermite or Smith normal forms have polynomial bit complexity in the matrix dimension and encoding size.
+
+In the construction of $M_T$, all numerator generators can be chosen between $0$ and $q-1$, and $qI_N$ is also included. Therefore a Hermite basis and its rational inverse have polynomial bit length in $N$ and $\log(q+2)$. Combining this with the original $G$, the bit length of $Q_T$ is polynomial in $\beta+k+\log(D+2)$. Its magnitude need not be numerically small, but its binary description is controlled.
+
+The source unit-vector algorithm has a fixed polynomial output-length bound. Inversion of a checked unimodular $U$ and the multiplication in \eqref{eq:extract} thus have polynomial bit cost. Independently, every final factor obeys
+\begin{equation}\label{eq:outputbound}
+ |B_{ij}|\leq\sqrt{G_{jj}},
+\end{equation}
+because $G_{jj}=\sum_iB_{ij}^2$. Thus a final factor with $N$ rows has a polynomial number of bits in $N$ and $\beta$.
+
+\subsection{Soundness, amplification, and time}
+
+For fixed $k$, combine \eqref{eq:Hcount}, Lemma~\ref{lem:subgroups}, polynomial finite-group overhead in $q\leq D^2$, and \eqref{eq:oracle-time}. This gives \eqref{eq:fixed-time}. One can amplify the recognition probability by independently repeating the source procedure and accepting any verified witness.
+
+For a decision or minimum-length search, a union bound over all candidates is unnecessary: fix one candidate representing a true minimum. Smaller row counts cannot yield a false witness; if the fixed candidate is recognized, the minimum is found. Repeating each checked recognition $\lceil\log_3(1/\varepsilon)\rceil$ times suffices for this version.
+
+For the all-representations theorem, every relevant candidate must succeed. The number of candidate tuples is at most $F(D)$. Repeat the checked recognition procedure
+\begin{equation}\label{eq:repetitions}
+ s=\left\lceil\log_3\frac{F(D)}{\varepsilon}\right\rceil
+\end{equation}
+times for each retained candidate. By a union bound, the probability that any standard candidate is missed is at most $F(D)3^{-s}\leq\varepsilon$. Nonstandard candidates can never create a false factor. Duplicate candidates and duplicate factors do not affect this conclusion.
+
+Canonicalize a factor by removing zero rows, making the first nonzero coordinate of each row positive, and sorting the rows lexicographically, retaining multiplicity. This is a complete and efficiently computable invariant for the chosen equivalence. Store only distinct canonical factors. They always form a sound list, and on the success event they form the complete list.
+
+Finally scan $k=0,\ldots,D-1$. In this range,
+\[
+ k^2\log((k+2)(D+2))+\log^2(D+2)
+     =O(D^2\log(D+2)),
+\]
+and $N\leq n+D-1$. The scan length, the finite-group polynomial overhead, and the amplification factor $O(D^2\log(D+2)+\log(1/\varepsilon))$ are absorbed into \eqref{eq:main-time}. This proves Theorems~\ref{thm:main} and \ref{thm:fixedk}.
+
+\section{Explicit examples and what the result adds}
+\label{sec:examples}
+
+\subsection{An arbitrarily ill-conditioned family with determinant two}
+
+For any integer $T$, consider
+\[
+ G_T=\begin{pmatrix}1&T\\T&T^2+2\end{pmatrix},
+ \qquad \det G_T=2.
+\]
+It has the exact representation
+\begin{equation}\label{eq:shear}
+ q_{G_T}(x,y)=(x+Ty)^2+y^2+y^2,
+ \qquad
+ B_T=\begin{pmatrix}1&T\\0&1\\0&1\end{pmatrix}.
+\end{equation}
+A two-row factor would have determinant satisfying $(\det B)^2=2$, impossible over $\Z$. Thus $\ell(G_T)=3$.
+
+There is exactly one factorization class. In any factor the first column has squared norm one, so it has a single nonzero entry, equal to $\pm1$. After row signs and a permutation, this row must be $(1,T)$, by the off-diagonal inner product. Every remaining row is $(0,c_i)$, and $\sum_i c_i^2=2$. Hence precisely two remaining nonzero entries have magnitude one. This family illustrates that coefficient magnitude and geometric conditioning are not the search parameter. The input length still enters the theorem, as it must.
+
+\subsection{A nonprimitive embedding}
+
+For $G=(4)$, the two classes are
+\[
+ 4x^2=(2x)^2
+ \qquad\text{and}\qquad
+ 4x^2=x^2+x^2+x^2+x^2.
+\]
+The first has $n=1,k=0,D=4$ and nonprimitive image $2\Z\subset\Z$. It is recovered by an index-two unimodular overlattice of $L$. A method that required the input embedding to be primitive would miss the minimum.
+
+\subsection{Positive definite does not imply representable}
+
+Let $G_{E_8}$ be the $8\times8$ matrix with diagonal entries two and off-diagonal entries $-1$ on the edges
+\[
+ (1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(3,8),
+\]
+and zero otherwise. This is positive definite, even, and has determinant one; these properties can also be checked directly by exact arithmetic. If it had any integral factor, Lemma~\ref{lem:rows} would force exactly eight nonzero rows. The factor would be unimodular, so $G_{E_8}$ would have an integral vector of norm one, by taking the preimage of a coordinate vector. But every value $x^{\transpose}G_{E_8}x$ is even. Hence no factor exists, with any number of rows.
+
+This example also shows why reaching an integral unimodular completion is not enough: an additional test for isometry to the standard lattice is necessary.
+
+\subsection{Source of the improvement}
+
+The old problem already has exact finite algorithms. Plesken studied $XX^{\transpose}=A$ over the integers \cite{Plesken95}; GAP's \texttt{OrthogonalEmbeddings} implements all integral Gram factorizations and allows a maximum target dimension \cite{GAP}. Yang and Yoshino discuss both integrability and embedding into unimodular lattices \cite{YY22}. Consequently neither the factorization problem nor the gluing method is new.
+
+The proof here organizes them so that the number of candidates depends only on $D$ (or on $D,k$ in the fixed-dimension version), while the only remaining high-rank task is the precise unit-vector problem solved in the cited repository. That separation yields the displayed quantum bounds and the rank-independent count. It does not imply a fast algorithm for every determinant, a practical quantum speedup at small sizes, or a classical quasipolynomial algorithm.
+
+\section{Reproducibility and formalization status}
+\label{sec:repro}
+
+The archive contains this source and its compiled PDF, exact-arithmetic Python code, reproducible example checks, a source manifest with immutable Git identifiers, and a proof-audit record. The code uses a finite classical enumeration of unit vectors in place of the quantum algorithm. That substitution is useful for validating gluing, basis conventions, extraction and sample identities, but does not have the quantum running time.
+
+For a positive-definite rational matrix $Q$, a unit vector $z\in\Z^N$ satisfies
+\[
+ |z_i|^2\leq(Q^{-1})_{ii}.
+\]
+Indeed, apply Cauchy--Schwarz in the $Q$-inner product to $z$ and $Q^{-1}e_i$. Thus an exact bounded box enumeration is a complete small-instance replacement for the unit-vector oracle. The implementation may reject a requested example as too large rather than label an incomplete enumeration as a negative answer.
+
+The supplied verification covers specific finite examples and algebraic identities. It is not a proof of the asymptotic quantum theorem. The proof is the argument in Sections~\ref{sec:oracle}--\ref{sec:proof}, using the accepted source theorem and classical exact integer linear algebra.
+
+There is no new compiled Lean proof in this archive. A formalization plan records the required definitions and lemmas without disguising missing formal work as checked code. The exact upstream declaration is identified in Section~\ref{sec:oracle}; the large upstream project was inspected, not rebuilt in this session.
+
+\subsection*{Novelty and limitations of the search}
+
+The literature audit checked the exact integral factorization problem, known embedding and completion algorithms, the recent lattice-enumeration literature, and the three requested repositories. In particular, the positive-definite isometry-class enumeration in \cite[Remark 1.4]{ACGW26} is distinct from the discriminant-controlled recognition reduction here. No matching bound for complete integral Gram factorization was located in this targeted search. This is evidence for further investigation, not a certificate of historical originality. The theorem is presented as a fully argued research extension; calling it a major breakthrough would require an independent assessment of its significance and priority.
+
+\clearpage
+\appendix
+\section{Complete algorithm at the mathematical level}
+
+\begin{lstlisting}
+ALL-INTEGRAL-FACTORS(G, p)
+  verify that G is symmetric, integral and positive definite
+  verify that p is an integer and p >= 2; epsilon := 2^(-p)
+  n := number of rows of G; D := det(G)
+  t := floor(log2(D))
+  s := ceil(log_3(F(D)/epsilon))
+  output_set := empty
+  for k = 0,...,D-1:
+    for each symmetric H in the proven Gram box:
+      # k=0 has one empty H, det(H)=1
+      keep H only if positive definite and 1 <= det(H) <= D
+      Q := diag(G,H); q := det(Q)
+      if q is not a square: continue
+      construct A := Q^(-1) Z^(n+k) / Z^(n+k)
+      for each t-tuple of elements of A:
+        T := subgroup generated by the tuple
+        keep only if |T|^2=q and the bilinear pairing vanishes
+        C := rational basis of the corresponding overlattice
+        Q_T := C^T Q C
+        verify Q_T integral positive definite, det(Q_T)=1
+        repeat s times with independent source randomness:
+          run the bounded-time unit-vector algorithm on Q_T
+          filter and assemble a candidate integral unit basis U
+          if det(U)=+-1 and U^T Q_T U=I:
+            B := U^(-1) C^(-1) J
+            verify B integral and B^T B=G
+            delete zero rows; canonicalize row signs and order
+            insert B into output_set
+            break
+  return output_set
+\end{lstlisting}
+
+For a prescribed $k$, use only that excess dimension, and allow padding with zero rows. For a minimum-only algorithm, examine $k$ in increasing order and stop at the first checked factor. The mathematical repetition count can be computed from integer upper bounds for $F(D)$; no numerical logarithm is required in an exact implementation.
+
+\section{The alternative LLL Gram box used by the reference code}
+\label{app:lll}
+
+An integral lattice of rank $k\geq1$ and determinant $d\leq D$ also has a basis satisfying $|H_{ij}|\leq2^{k-1}D$. Take a $3/4$-LLL-reduced basis, with squared Gram--Schmidt lengths $u_i$ and $|\mu_{ij}|\leq1/2$. The Lov\'asz condition gives $u_i\leq2u_{i+1}$. The determinant of the first $k-1$ basis vectors is a positive integer, so
+\[
+ u_k=\frac{d}{\det\operatorname{Gram}(b_1,\ldots,b_{k-1})}\leq D,
+ \qquad u_i\leq2^{k-i}D.
+\]
+Here the empty-prefix determinant for $k=1$ is one. Consequently
+\[
+ \|b_i\|^2\leq 2^{k-i}D+\frac D4\sum_{j<i}2^{k-j}
+ =D\left(2^{k-2}+2^{k-i-1}\right)\leq2^{k-1}D.
+\]
+Cauchy--Schwarz bounds the off-diagonal entries. This estimate is convenient for the reference implementation in ranks $k=1,2$; Lemma~\ref{lem:grambox} gives the asymptotically better bound used in the main theorem.
+
+\section{Dependency and trust table}
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+Component & Status in this note\\
+\midrule
+Quantum unit-vector algorithm & Imported from the pinned Anthropic declaration; accepted as requested.\\
+Support and complement bounds & Proved in Sections~\ref{sec:rows} and \ref{sec:complement}.\\
+Reduced Gram bound & Proved by primitive shortest projections, a cube volume bound, and size reduction.\\
+Bilinear gluing and extraction & Proved in Section~\ref{sec:gluing}; no evenness restriction.\\
+Counting and completeness & Proved for the fixed domain basis in Section~\ref{sec:proof}.\\
+Integer linear algebra & Standard polynomial-time exact HNF/SNF and rational matrix arithmetic.\\
+Example calculations & Checked by the included classical program.\\
+New Lean formalization & Not supplied; a roadmap is included.\\
+Priority or breakthrough label & Not established by the targeted literature audit.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AnthropicCases}
+Anthropic, \emph{Four papers on lattices: a Lean 4 formalization},
+\texttt{lattices/PaperDefs/P01/Cases.lean}, especially
+\texttt{UnitVectorsFromGramTheorem}, repository commit
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}, 2026.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/PaperDefs/P01/Cases.lean}{Immutable source link}.
+
+\bibitem{Anthropic31}
+Anthropic, \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}, 2026, Theorem 31.1;
+formal statement \texttt{lattices/PaperDefs/P01/PartFive.lean} at the same commit.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/PaperDefs/P01/PartFive.lean}{Immutable formal statement}.
+
+\bibitem{LLL82}
+A.~K. Lenstra, H.~W. Lenstra, Jr., and L. Lov\'asz,
+\emph{Factoring polynomials with rational coefficients},
+Math. Ann. \textbf{261} (1982), 515--534, Section 1.
+\href{https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1982f/art.pdf}{Author-hosted paper}.
+
+\bibitem{Plesken95}
+W. Plesken, \emph{Solving $XX^{\transpose}=A$ over the integers},
+Linear Algebra Appl. \textbf{226--228} (1995), 331--344.
+\href{https://doi.org/10.1016/0024-3795(95)00156-L}{doi:10.1016/0024-3795(95)00156-L}.
+
+\bibitem{GAP}
+The GAP Group, \emph{GAP Reference Manual}, Chapter 25,
+Section 25.6, \texttt{OrthogonalEmbeddings}, consulted December 1, 2026.
+\url{https://docs.gap-system.org/doc/ref/chap25.html}.
+
+\bibitem{YY22}
+Q. Yang and K. Yoshino, \emph{Embedding theory of lattices and its application to 2-integrable lattices},
+Integers \textbf{22} (2022), A57.
+\url{https://math.colgate.edu/~integers/w57/w57.pdf}.
+
+\bibitem{ACGW26}
+E. Assaf, V. Chen, R. Garg, and B. Wang,
+\emph{Efficient enumeration of quadratic lattices}, arXiv:2601.18990v1 (2026), especially Remark 1.4.
+\url{https://arxiv.org/html/2601.18990v1}.
+\end{thebibliography}
+\end{document}

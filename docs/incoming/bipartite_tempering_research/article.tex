@@ -1,0 +1,569 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{graphicx,xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{
+  pdftitle={Uniform entropy barriers for graph-pattern penalties},
+  pdfauthor={Research note prepared with ChatGPT},
+  pdfsubject={A bipartite first-order transition that survives replica exchange}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Uniform entropy barriers for graph penalties}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\W}{\mathcal W}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cut}{\square}
+\newcommand{\TV}{\mathrm{TV}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmax}{argmax}
+\title{\textbf{Uniform entropy barriers for graph-pattern penalties}\\[5pt]
+\large A bipartite first-order transition that survives replica exchange}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every finite simple graph $H$ and every graphon $W$ of edge density
+$0<p\le1/2$, we prove
+\[
+ \bigl(p^{e(H)}-t(H,W)\bigr)_+
+ \le\frac{\|W-p\|_2^3}{(1-p)^3}.
+\]
+The constant is independent of the size of $H$. This is a weighted
+refinement of the known cubic expansion about a constant graphon.
+It gives a common entropy barrier for every bounded nonnegative
+combination of ordinary homomorphism-density penalties.
+Taking the claimed $35$-vertex, $66$-edge bipartite Sidorenko
+counterexample in OpenAI's mathematics repository as an input theorem,
+we obtain a fixed rational edge density with a first-order transition,
+an explicit positive jump in motif deficit, and exponential trapping
+for local exact samplers. More generally, for arbitrary finite families
+of auxiliary patterns, allowed to vary with $n$ and with the replica
+without any bound on their number or size, any nonnegative interaction
+ladder of total strength at most $B$, and $\exp(o(n^2))$ replicas, arbitrary
+replica permutations combined with uniformly $o(n^2)$ edge edits per
+replica still satisfy
+\[
+ \liminf_{n\to\infty}\frac{\log t_{\rm mix}^{(n)}(1/4)}{n^2}
+ \ge \frac{4(1-p)^6}{27B^2}\ge\frac1{432B^2},
+\]
+provided one level has strictly positive centered limiting free energy.
+Only stationarity is required of the sampler; reversibility is not.
+We give complete proofs of the transfer, identify its imported results,
+and include exact finite checks. The proposed new contribution is the
+uniform quantitative bound and its bipartite, multi-interaction sampling
+application. Global priority and breakthrough status are not certified.
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{The result and its meaning}
+\label{sec:overview}
+
+Fix the total number of edges in a large graph. A penalty for a pattern
+$H$ makes graphs containing many copies of $H$ less likely. Uniform
+random graphs are the natural unstructured reference. A
+\emph{Sidorenko violation} means that a graph can have fewer copies of
+a bipartite pattern than this reference at the same edge density.
+The source theorem supplies one such pattern. Our question is what
+that violation forces in a probability distribution that gradually
+increases the penalty.
+
+We prove an abrupt departure from the uniform phase and a quantitative
+sampling obstruction. The departure cannot occur by a sequence of
+optimal states with arbitrarily small positive motif deficits. There
+is an intervening set whose probability is exponentially smaller, on
+the scale $n^2$, than the probability of the unstructured region.
+Increasing the number of replicas and exchanging them across penalty
+strengths does not remove this set. The same conclusion holds when
+the intermediate distributions penalize other patterns, even if their
+number and size grow arbitrarily with $n$, provided all penalties are
+nonnegative and their total strength stays bounded.
+
+The precise scope matters. The graphs have a fixed positive limiting
+edge density, rather than a sparse density tending to zero. The
+statistics are ordinary homomorphism counts, not induced counts.
+The lower bound concerns stationary Markov sampling algorithms with
+the stated restrictions on updates. It is not a complexity lower bound
+for every possible sampling algorithm.
+
+\subsection{Main quantitative statements}
+
+For a symmetric measurable $W:[0,1]^2\to[0,1]$, write
+\[
+ t(H,W)=\int_{[0,1]^{V(H)}}\prod_{uv\in E(H)}W(x_u,x_v)
+                \prod_{v\in V(H)}dx_v.
+\]
+The integral includes all maps in its finite-graph analogue. Suppose
+$\int W=p$, and define
+\begin{align}
+ \Delta_H(W)&=p^{e(H)}-t(H,W),\label{eq:deficit}\\
+ D_p(W)&=\frac12\int_{[0,1]^2}
+ \left[W\log\frac Wp+(1-W)\log\frac{1-W}{1-p}\right].
+ \label{eq:entropy}
+\end{align}
+The convention is $0\log0=0$. All logarithms are natural.
+
+The basic inequality, proved in Section~\ref{sec:cubic}, is
+\begin{equation}\label{eq:mainentropy}
+ \boxed{\quad D_p(W)\ge(1-p)^2\bigl(\Delta_H(W)_+\bigr)^{2/3}.
+ \quad}
+\end{equation}
+Its constant is independent of $e(H)$ and $|V(H)|$.
+Let $\mathcal H$ contain one representative of every isomorphism class
+of finite simple graphs with at least one edge and no isolated vertices.
+Put
+\begin{equation}\label{eq:q}
+ q(W)=\sup_{J\in\mathcal H}\bigl(\Delta_J(W)\bigr)_+.
+\end{equation}
+The same bound holds with $q(W)$ in place of $\Delta_H(W)_+$.
+Consequently, for any finitely supported family $\theta_J\ge0$ with
+$\sum_J\theta_J\le B$,
+\begin{equation}\label{eq:vectorenvelope}
+ \sum_{J\in\mathcal H}\theta_J\Delta_J(W)-D_p(W)
+ \le Bq(W)-(1-p)^2q(W)^{2/3}.
+\end{equation}
+This one-dimensional upper bound produces the common barrier
+\begin{equation}\label{eq:abintro}
+ a_B=\frac{8(1-p)^6}{27B^3},\qquad
+ b_B=\frac{4(1-p)^6}{27B^2}.
+\end{equation}
+At $q=a_B$, the right side of~\eqref{eq:vectorenvelope} equals $-b_B$.
+Section~\ref{sec:tempering} converts this into the mixing bound stated
+in the abstract, including the full quantifiers on the sampler.
+
+\subsection{Dependencies and research status}
+
+The only new repository theorem used in the final argument is OpenAI
+family 161, the explicit bipartite Sidorenko counterexample
+\cite{openai161}. The Anthropic and AxiomMath repositories were
+examined for alternative directions, but no theorem from them is
+needed in this proof. We use the exact-edge graphon large-deviation
+principle of Dembo and Lubetzky~\cite{dembo-lubetzky}, as well as
+standard graphon compactness and continuity, recalled below.
+
+The cubic expansion method, first-order graph transitions, and
+tempering bottlenecks have substantial precedents. In particular,
+Chin's Lemma 3.1, attributed there to Sam van der Poel, gives a
+cubic estimate with a pattern-dependent constant~\cite{chin}.
+We refine that estimate by retaining the expansion weights.
+Section~\ref{sec:related} gives a precise comparison with the closest
+sources. This manuscript contains a proof of its stated extension;
+it does not claim an independently established research priority,
+a newly resolved named conjecture, or a compiled Lean formalization.
+
+\section{The imported bipartite counterexample}
+\label{sec:source}
+
+\begin{theorem}[Source input: OpenAI family 161]\label{thm:source}
+Let $H$ be the incidence graph of the $22$ triples on $13$ points
+listed in Appendix~\ref{app:pattern}. Then $H$ is connected and
+bipartite, has $35$ vertices and $66$ edges, and there exists a finite
+simple graph $G_0$ with at least one edge such that
+\[
+ \frac{\hom(H,G_0)}{|V(G_0)|^{35}}
+ <\left(\frac{2|E(G_0)|}{|V(G_0)|^2}\right)^{66}.
+\]
+\end{theorem}
+
+We accept Theorem~\ref{thm:source} under the premise of the request.
+The source's Lean scope document states that this finite-host
+counterexample is formalized; its separate forcing-conjecture
+consequence is outside that comparator statement. Neither source
+formalization nor source proof is rebuilt here.
+
+\begin{corollary}\label{cor:smallp}
+There are a rational $p\in(0,1/2)$ and a finite step graphon $W_0$
+of mean $p$ for which $\Delta_H(W_0)>0$.
+\end{corollary}
+\begin{proof}
+Let $N=|V(G_0)|$, let $V_0$ be its adjacency graphon, and set
+\[
+ p=\frac{|E(G_0)|}{N^2},\qquad W_0=\frac12V_0.
+\]
+The source gives $p>0$, and simplicity gives $p<1/2$. Both sides of
+the source inequality scale by $2^{-66}$ when the kernel is halved.
+Thus $\int W_0=p$ and $t(H,W_0)<p^{66}$.
+\end{proof}
+
+The density $p$ is fixed independently of the number $n$ of sampled
+vertices. Its numerical value is not extracted from the source's
+existence proof. If a canonical specification is wanted, enumerate
+finite labelled simple graphs in increasing order and choose the first
+strict witness; the source theorem proves that this finite search
+eventually terminates. This specifies $p$ but is not a practical
+method for computing it. The present archive does not contain a
+numerical witness host or an evaluated transition point.
+
+\section{A size-independent cubic deficit bound}
+\label{sec:cubic}
+
+The next theorem applies to every finite simple graph, not only to the
+source pattern or to bipartite graphs.
+
+\begin{theorem}[Weighted cubic bound]\label{thm:cubic}
+Let $H$ be a finite simple graph, $m=e(H)$, and let $W$ be a graphon
+with mean $0<p\le1/2$. Then
+\begin{equation}\label{eq:cubic}
+ t(H,W)\ge p^m-\frac{\|W-p\|_2^3}{(1-p)^3}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $U=W-p$, $M=1-p$, and $s=\|U\|_2$. Then
+$\int U=0$ and $|U|\le M$. Expanding over edge subsets gives
+\begin{equation}\label{eq:expansion}
+ t(H,W)=\sum_{F\subseteq E(H)}p^{m-|F|}t(F,U),
+\end{equation}
+where $F$ retains the original vertex set; isolated vertices do not
+affect the integral. The empty subset contributes $p^m$.
+A subset consisting of one edge contributes zero, as does a subset
+of two disjoint edges.
+
+We first group every subset of at least two edges which is a star.
+Such a subset has a unique center. If vertex $v$ has degree $d\ge2$
+in $H$, and $f(x)=\int U(x,y)\,dy$, its entire star contribution is
+\begin{align}
+ &\sum_{k=2}^{d}\binom dk p^{m-k}\int_0^1 f(x)^k\,dx\notag\\
+ &\quad=p^{m-d}\int_0^1
+ \bigl[(p+f(x))^d-p^d-dp^{d-1}f(x)\bigr]dx\ge0.
+ \label{eq:stars}
+\end{align}
+Indeed, $p+f(x)=\int W(x,y)\,dy\ge0$, and the function $z\mapsto z^d$
+is convex on $[0,\infty)$. This is an exact grouping, with no
+double-counting of star subsets.
+
+Every remaining subset with $j\ge3$ edges contains a three-edge
+subgraph $J$ isomorphic to one of
+\[
+ K_3,\qquad P_4,\qquad P_3\sqcup K_2,\qquad 3K_2,
+\]
+where $P_k$ denotes a path on $k$ vertices. To see this, first delete
+isolated vertices. A connected
+nonstar graph contains a triangle or a path of length three. In a
+disconnected graph, take two incident edges in one component and an
+edge in another; if all components are single edges, take three of
+them.
+
+Let $A=|U|$ and $d_A(x)=\int A(x,y)\,dy$. Cauchy--Schwarz gives
+$\|d_A\|_2\le s$ and $\int A\le s$. It follows that
+\begin{align*}
+ t(P_4,A)&=\int A(x,y)d_A(x)d_A(y)\,dx\,dy\le s^3,\\
+ t(P_3\sqcup K_2,A)&=\|d_A\|_2^2\int A\le s^3,\\
+ t(3K_2,A)&=(\int A)^3\le s^3.
+\end{align*}
+For a triangle, define $A^{(2)}(x,y)=\int A(x,z)A(z,y)\,dz$.
+Another application of Cauchy--Schwarz shows
+$\|A^{(2)}\|_2\le s^2$, and hence
+\[
+ t(K_3,A)=\int A(x,y)A^{(2)}(x,y)\,dx\,dy\le s^3.
+\]
+Retaining the three factors of $J$ and bounding the other $j-3$
+factors by $M$ therefore yields
+\begin{equation}\label{eq:weightedterm}
+ |t(F,U)|\le M^{j-3}s^3.
+\end{equation}
+
+The possible negative contribution in~\eqref{eq:expansion} is bounded
+by the sum of~\eqref{eq:weightedterm} over the remaining subsets.
+Enlarging that nonnegative sum to all edge subsets gives
+\begin{align*}
+ p^m-t(H,W)
+ &\le s^3\sum_{F\text{ remaining}}p^{m-|F|}M^{|F|-3}\\
+ &\le M^{-3}s^3\sum_{F\subseteq E(H)}p^{m-|F|}M^{|F|}\\
+ &=M^{-3}s^3(p+M)^m=M^{-3}s^3.
+\end{align*}
+This proves the assertion. Cases $m<3$ have no negative remainder
+and are included.
+\end{proof}
+
+\begin{remark}[What improves on the known cubic argument]
+Using $|U|\le1$ and bounding each coefficient by one would give
+$2^m s^3$, the general constant stated in Chin's
+Lemma~3.1~\cite{chin}. Retaining the factors $p^{m-j}M^{j-3}$
+lets the binomial identity sum them to $M^{-3}$, because
+$p+M=1$ when $p\le1/2$. The expansion and star grouping are credited
+to their predecessors; the retained-weight estimate is the quantitative
+refinement developed here. We do not claim its constant is optimal.
+\end{remark}
+
+\begin{proposition}[Entropy cost]\label{prop:entropy}
+Under the same assumptions,
+\begin{equation}\label{eq:entropychain}
+ D_p(W)\ge\|W-p\|_2^2
+ \ge(1-p)^2\bigl(\Delta_H(W)_+\bigr)^{2/3}.
+\end{equation}
+Moreover, $D_p(W)=0$ if and only if $W=p$ almost everywhere.
+\end{proposition}
+\begin{proof}
+For $0<x<1$, the second derivative of
+\[
+ x\log(x/p)+(1-x)\log((1-x)/(1-p))-2(x-p)^2
+\]
+is $1/[x(1-x)]-4\ge0$. The expression and its first derivative
+vanish at $p$, so it is nonnegative, including at the endpoints by
+continuity. Integrating and dividing by two proves the first bound.
+The second is Theorem~\ref{thm:cubic} rearranged. The equality
+assertion follows from the first bound.
+\end{proof}
+
+\section{A common barrier for many repulsive interactions}
+\label{sec:barrier}
+
+Fix $0<p\le1/2$ and $B>0$, and retain this convention below.
+The index set $\mathcal H$ and the supremum $q$ are as
+in~\eqref{eq:q}. Isolated vertices may always be deleted without
+changing a homomorphism density. Set $M=1-p$ and put
+\begin{align*}
+ \Theta_B=\left\{\theta\in[0,\infty)^{\mathcal H}:
+       |\supp\theta|<\infty,\ \sum_J\theta_J\le B\right\},\\
+ F_\theta(W)=\sum_J\theta_J\Delta_J(W)-D_p(W).
+\end{align*}
+The constant graphon has $F_\theta(p)=0$. There is no common bound on
+the support size or on the size of its patterns.
+
+For reference, the cut norm and the standard counting bound are
+\begin{align}
+ \|V\|_\cut&=\sup_{S,T\subseteq[0,1]}
+       \left|\int_{S\times T}V\right|,\notag\\
+ |t(J,W)-t(J,V)|&\le4e(J)\|W-V\|_\cut.
+ \label{eq:counting}
+\end{align}
+
+\begin{lemma}[Controlling all finite patterns at once]\label{lem:allpatterns}
+The function $q$ is bounded and continuous in cut distance on graphon
+space. Moreover, for every integer $K\ge1$ and every graphon $W$,
+\begin{equation}\label{eq:uniformpatterns}
+ R_p(W):=\sup_{J\in\mathcal H}|t(J,W)-p^{e(J)}|
+ \le p^K+4K\|W-p\|_\cut.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every positive deficit satisfies
+$0\le(\Delta_J)_+\le p^{e(J)}$.
+There are only finitely many isomorphism classes in $\mathcal H$
+with at most $K$ edges, since each has at most $2K$ vertices.
+Consequently the finite maximum $q_K$ over those classes satisfies
+\[
+ 0\le q(W)-q_K(W)\le p^{K+1}
+\]
+uniformly in $W$. Each $q_K$ is cut-continuous by the counting bound,
+and uniform convergence proves continuity of $q$.
+
+To prove~\eqref{eq:uniformpatterns}, patterns with fewer than $K$
+edges satisfy the bound $4K\|W-p\|_\cut$ directly. For a pattern
+$J$ with at least $K$ edges, retain any $K$ of its edges, producing
+$J'$. Since all kernel factors lie in $[0,1]$,
+\[
+ 0\le t(J,W)\le t(J',W)\le p^K+4K\|W-p\|_\cut,
+ \qquad 0\le p^{e(J)}\le p^K.
+\]
+The absolute difference of these two nonnegative quantities is
+therefore at most $p^K+4K\|W-p\|_\cut$.
+\end{proof}
+
+\begin{proposition}[Common barrier]\label{prop:barrier}
+For every $\theta\in\Theta_B$ and every mean-$p$ graphon,
+\[
+ F_\theta(W)\le f_B(q(W)),\qquad
+ f_B(x)=Bx-M^2x^{2/3}.
+\]
+The function $f_B$ has its unique minimum on $[0,\infty)$ at
+$a_B=8M^6/(27B^3)$, with value $-b_B=-4M^6/(27B^2)$.
+On the region $q(W)\le a_B$, the constant graphon is the unique
+maximizer of $F_\theta$, with maximum zero.
+\end{proposition}
+\begin{proof}
+Each positive deficit is at most $s^3/M^3$; taking the supremum gives
+$D_p(W)\ge M^2q(W)^{2/3}$. Since every $\theta_J\ge0$,
+$\sum_J\theta_J\Delta_J(W)\le Bq(W)$.
+Differentiating $f_B$ proves the location and depth of its minimum.
+Equivalently, put $z=B x^{1/3}/M^2$ and use the exact identity
+\begin{equation}\label{eq:barrieridentity}
+ z^3-z^2+\frac4{27}=(z-\tfrac23)^2(z+\tfrac13).
+\end{equation}
+For $0<q\le a_B<M^6/B^3$, one has $f_B(q)<0$. If $q=0$, all
+deficits are nonpositive, and $F_\theta(W)\le-D_p(W)<0$ unless
+$W=p$ almost everywhere. This proves uniqueness in the region.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\textwidth]{figures/barrier_envelope.pdf}
+\caption{The proved scalar upper envelope. The horizontal coordinate
+is $x=q/d_B$, where $d_B=M^6/B^3$. The centered variational objective,
+divided by $M^6/B^2$, is at most $x-x^{2/3}$. Every continuous local
+route out of the common basin must cross the threshold $x=8/27$.
+This is an analytic bound, not a simulated or computed phase diagram.}
+\label{fig:barrier}
+\end{figure}
+
+The region $q\le a_B$ contains a cut-norm neighborhood of $p$.
+For an explicit radius, choose an integer $K\ge1$ with
+$p^{K+1}\le a_B/2$. Patterns with more than $K$ edges have positive
+deficit at most $a_B/2$, and the others obey the counting bound.
+Thus radius $a_B/(4K)$ suffices, independently of the patterns
+appearing in the interaction. The constant state is a strict local
+maximizer for every bounded nonnegative interaction vector, including
+at a transition where it ceases to be globally optimal.
+
+There is also a direct infinitesimal check. For a bounded symmetric
+direction $U$ with $\int U=0$, let $d_U(x)=\int U(x,y)dy$ and
+$A_H=\sum_{v\in V(H)}\binom{\deg_H(v)}2$. In the one-pattern model,
+\begin{equation}\label{eq:hessian}
+ \left.\frac{d^2}{dt^2}\right|_{t=0}
+ \bigl[\beta\Delta_H(p+tU)-D_p(p+tU)\bigr]
+ =-\frac{\|U\|_2^2}{2p(1-p)}
+   -2\beta A_Hp^{m-2}\|d_U\|_2^2.
+\end{equation}
+It is strictly negative for every nonzero direction and $\beta\ge0$.
+The transition below is therefore not caused by a change of sign of
+this Hessian.
+
+\section{A first-order transition from any deficit witness}
+\label{sec:transition}
+
+We use the standard space of graphons modulo zero cut distance.
+This quotient is compact; fixed homomorphism densities are continuous
+on it, and $D_p$ is lower semicontinuous. The mean-$p$ slice is closed.
+These facts, and the exact-edge large-deviation principle used later,
+are stated together in~\cite{dembo-lubetzky}.
+
+Fix a pattern $H$ with $m$ edges and a witness $W_0$ of mean $p$
+with $\Delta_H(W_0)>0$. Abbreviate $\Delta=\Delta_H$, and define
+\begin{equation}\label{eq:critical}
+ \beta_c=\inf_{\substack{\int W=p\\\Delta(W)>0}}
+       \frac{D_p(W)}{\Delta(W)},\qquad
+ \Psi(\beta)=\max_{\int W=p}\{\beta\Delta(W)-D_p(W)\}.
+\end{equation}
+
+\begin{theorem}[Threshold, coexistence, and jump]\label{thm:transition}
+The critical parameter is finite and positive, and satisfies
+\begin{equation}\label{eq:criticalbounds}
+ (1-p)^2p^{-m/3}\le\beta_c
+ \le\frac{D_p(W_0)}{\Delta(W_0)}.
+\end{equation}
+The following statements hold.
+\begin{enumerate}[label=(\roman*)]
+\item For $0\le\beta<\beta_c$, the constant graphon is the unique
+maximizer and $\Psi(\beta)=0$.
+\item At $\beta_c$, the maximum is zero and is attained both by the
+constant graphon and by at least one nonconstant graphon $W_*$. Every
+nonconstant maximizing graphon at this point has
+\begin{equation}\label{eq:latent}
+ \Delta(W_*)\ge\frac{(1-p)^6}{\beta_c^3},\qquad
+ \delta_\cut(W_*,p)\ge\frac{(1-p)^6}{4m\beta_c^3}.
+\end{equation}
+\item For $\beta>\beta_c$, $\Psi(\beta)>0$ and every maximizer has
+\begin{equation}\label{eq:abovegap}
+ \Delta(W)>\frac{(1-p)^6}{\beta^3}.
+\end{equation}
+\item If $\mathcal M_c$ is the set of maximizers at $\beta_c$, then
+\begin{equation}\label{eq:cusp}
+ \Psi'_-(\beta_c)=0,\qquad
+ \Psi'_+(\beta_c)=\max_{W\in\mathcal M_c}\Delta(W)
+ \ge\frac{(1-p)^6}{\beta_c^3}>0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\Delta>0$, Proposition~\ref{prop:entropy} gives
+\begin{equation}\label{eq:ratiobound}
+ \frac{D_p(W)}{\Delta(W)}\ge M^2\Delta(W)^{-1/3}
+ \ge M^2p^{-m/3}.
+\end{equation}
+This proves the lower bound; the witness proves the upper bound.
+
+To show that the infimum is attained, choose a sequence whose ratios
+converge to $\beta_c$ and are bounded by some finite $L$.
+Equation~\eqref{eq:ratiobound} implies
+$\Delta(W_j)\ge M^6/L^3$. Pass to a cut-convergent subsequence.
+Its limit $W_*$ has the same mean, and its deficit is positive by
+continuity. Lower semicontinuity gives
+\[
+ D_p(W_*)\le\liminf_jD_p(W_j)=\beta_c\Delta(W_*).
+\]
+The definition of $\beta_c$ forces equality. Thus a nonconstant
+coexisting maximizer exists.
+
+If $\Delta\le0$, the centered objective is nonpositive, and is
+strictly negative away from the constant whenever equality could
+otherwise occur. If $\Delta>0$, its sign is the sign of
+$\beta-D_p(W)/\Delta(W)$. This proves (i) and (ii), and using
+$W_*$ at $\beta>\beta_c$ gives
+\begin{equation}\label{eq:positivepressure}
+ \Psi(\beta)\ge(\beta-\beta_c)\Delta(W_*)>0.
+\end{equation}
+At a nonconstant tie, $D_p=\beta_c\Delta$; combining with
+$D_p\ge M^2\Delta^{2/3}$ yields the first bound in~\eqref{eq:latent}.
+Equation~\eqref{eq:counting} yields the second. For a positive
+maximizer at $\beta>\beta_c$, the strict inequality
+$D_p<\beta\Delta$ yields~\eqref{eq:abovegap}.
+
+Finally, $\Psi$ is convex and Lipschitz, as a supremum of affine
+functions with bounded slopes. It is zero to the left of $\beta_c$.
+Every $W\in\mathcal M_c$ gives
+$\Psi(\beta_c+h)\ge h\Delta(W)$ for $h>0$.
+Conversely, for a maximizer $W_h$ at $\beta_c+h$,
+\[
+ \Psi(\beta_c+h)
+ =F_{\beta_c}(W_h)+h\Delta(W_h)\le h\Delta(W_h).
+\]
+Along any sequence $h\downarrow0$, compactness supplies a limiting
+maximizer in $\mathcal M_c$: indeed
+$F_{\beta_c}(W_h)\to0$, and upper semicontinuity preserves its
+maximal value. Continuity of $\Delta$ proves the right-derivative
+formula. This completes (iv).
+\end{proof}
+
+\begin{remark}[Meaning of coexistence]
+Coexistence here means that distinct graphons maximize the limiting
+variational functional. It does not by itself assert that both phases
+have limiting probabilities bounded away from zero at exactly
+$\beta_c$. Subexponential finite-size corrections may select unequal
+weights. Nothing in the sampling proof assumes equal phase weights.
+\end{remark}
+
+At fixed $p$, this also gives a useful equivalence. The inequality
+$t(H,W)\ge p^m$ for every mean-$p$ graphon holds if and only if the
+constant graphon is the unique maximizer for every $\beta\ge0$.
+If the inequality fails, Theorem~\ref{thm:transition} gives its
+finite first-departure threshold. Later transitions among different
+structured phases are not excluded or classified.
+
+For the source pattern, Corollary~\ref{cor:smallp} supplies the needed
+witness. Thus this is an instance with a connected bipartite penalty,
+not merely the familiar triangle penalty. The value of $\beta_c$
+and the geometry of its nonconstant maximizers remain unspecified.
+
+\input{finite_and_discussion}
+\end{document}
+

@@ -1,0 +1,178 @@
+% Proof fragment. Requires amsmath, amssymb, amsthm and theorem environments.
+% The algebraic identities are standard consequences of a one-sided inverse.
+% The new application, if verified against the literature, is to the group
+% constructed in the main paper, not these identities in isolation.
+\section{Absorbing a nontrivial finite-type shift into a full shift}
+\label{sec:dynamics}
+
+Let $k$ be a nonzero finite commutative ring (in particular, a finite field), and let $S$ be a countable group. Write
+$X=k^S$, with its product topology and left shift action
+$(s\cdot x)(g)=x(s^{-1}g)$. For $c=\sum_{h\in S}c_hh\in k[S]$, put
+\[
+ (T_cx)(g)=\sum_{h\in S}c_hx(gh).
+\]
+The sum is finite. Each $T_c$ is continuous, $k$-linear, and
+$S$-equivariant, and is specified by a finite local rule. Our convention
+gives $T_cT_d=T_{cd}$: indeed, the coefficient in the composite at the
+coordinate $gh\ell$ is $c_hd_\ell$. The representation $c\mapsto T_c$
+is faithful, since $T_c\delta_{1_S}(g)=c_{g^{-1}}$.
+
+For clarity, a subshift $Z\subseteq k^S$ is \emph{strongly irreducible}
+if some finite set $\Delta\subseteq S$ has the following property:
+whenever $A,B\subseteq S$ are finite and $A\Delta\cap B=\varnothing$,
+and $z_1,z_2\in Z$, there is $z\in Z$ with
+$z|_A=z_1|_A$ and $z|_B=z_2|_B$. A point is \emph{periodic} here if
+its orbit under $S$ is finite.
+
+\begin{theorem}\label{thm:full-shift-absorption}
+Suppose $S$ is infinite and simple, and that $a,b\in k[S]$ satisfy
+\[
+ ab=1,\qquad ba\ne1.
+\]
+Set $e=1-ba$ and
+\[
+ Z=\operatorname{im}T_e=\ker T_{ba}\subseteq X.
+\]
+Then the following assertions hold.
+\begin{enumerate}
+\item $Z$ is a nonzero linear shift of finite type. It is strongly
+irreducible, its finitely supported points are dense, and its only
+periodic point is the zero configuration.
+\item There is a finite-local-rule, equivariant, linear topological
+isomorphism
+\[
+ \Phi:X\longrightarrow X\times Z,
+ \qquad \Phi(x)=(T_ax,T_ex),
+\]
+whose inverse is
+\[
+ \Psi(u,z)=T_bu+z.
+\]
+\item The endomorphism $T_b:X\to X$ is injective and nonsurjective,
+and its image is a proper shift of finite type. More generally,
+\[
+ X_n=\operatorname{im}T_{b^n}
+     =\{x\in X:T_{b^na^n}x=x\},\qquad n\geq0,
+\]
+is a strictly descending sequence of shifts of finite type, each
+equivariantly conjugate to the full shift by finite local maps.
+\end{enumerate}
+In particular, when $k=\mathbb F_2$, all these assertions concern the
+binary alphabet, the smallest possible alphabet for an injective
+nonsurjective map of a full shift.
+\end{theorem}
+
+\begin{proof}
+The equation $ab=1$ gives
+\[
+ e^2=e,\qquad eb=0,\qquad ae=0,\qquad ba+e=1.
+\]
+Also $(ba)e=e(ba)=0$. Thus $\operatorname{im}T_e\subseteq\ker T_{ba}$;
+conversely, if $T_{ba}z=0$, then $T_ez=z$, proving equality.
+The kernel is specified by the finite linear local equation
+\[
+ \sum_{h\in\operatorname{supp}(ba)}(ba)_h z(gh)=0
+ \qquad\text{for every }g\in S.
+\]
+Since $k$ is finite, this is a finite-type condition in the usual
+forbidden-pattern sense. Because $e\ne0$ and $c\mapsto T_c$ is faithful,
+$T_e\ne0$, so $Z\ne\{0\}$.
+
+To prove strong irreducibility, choose
+$D=\operatorname{supp}(e)\cup\{1_S\}$ and
+$\Delta=DD^{-1}$. Suppose $A\Delta\cap B=\varnothing$.
+Then $AD\cap BD=\varnothing$: an equality $ad_1=bd_2$ would give
+$b=ad_1d_2^{-1}\in A\Delta\cap B$.
+For $z_1,z_2\in Z$, choose $x_1,x_2\in X$ with $T_ex_i=z_i$.
+Define $x\in X$ to agree with $x_1$ on $AD$ and with $x_2$ on $BD$,
+and set its other coordinates arbitrarily. The disjointness makes this
+well defined. Then $z=T_ex\in Z$ has the two prescribed restrictions.
+
+The finitely supported configurations $k^{(S)}$ are dense in $X$.
+Moreover, for $x\in k^{(S)}$,
+\[
+ \operatorname{supp}(T_ex)
+       \subseteq \operatorname{supp}(x)D^{-1},
+\]
+so $T_ex$ is finitely supported. Since $T_e:X\to Z$ is a continuous
+surjection, $T_e(k^{(S)})$ is dense in $Z$. This proves the asserted
+density. In fact, every finitely supported $z\in Z$ belongs to this
+image, because $T_ez=z$.
+
+Now let $z\in Z$ have finite orbit. The action on that orbit gives a
+homomorphism from $S$ to a finite symmetric group. Its kernel is normal.
+Simplicity and infinitude force the homomorphism to be trivial:
+an injective homomorphism into a finite group is impossible. Therefore
+$z$ is fixed by every shift, and hence is constant, say $z(g)=t\in k$.
+Let $\varepsilon:k[S]\to k$ be the augmentation homomorphism.
+Since $\varepsilon(a)\varepsilon(b)=\varepsilon(ab)=1$,
+\[
+ \varepsilon(ba)=1,
+ \qquad (T_{ba}z)(g)=\varepsilon(ba)t=t.
+\]
+But $z\in\ker T_{ba}$, so $t=0$. Conversely, the zero configuration
+is fixed, proving the periodic-point assertion.
+
+The algebraic identities at the beginning give
+\[
+ \Psi\Phi(x)=T_{ba}x+T_ex=x.
+\]
+For $z\in Z$ we have $T_ez=z$ and $T_az=T_{ae}z=0$.
+Consequently
+\[
+ \Phi\Psi(u,z)
+   =\bigl(T_{ab}u+T_az,\,T_{eb}u+T_ez\bigr)=(u,z).
+\]
+Both maps are continuous and equivariant and have finite memory,
+so they give the stated conjugacy.
+
+Since $T_aT_b=I$, the map $T_b$ is injective. Its image is
+$\ker T_e$: one inclusion follows from $eb=0$, and the reverse follows
+from $x=T_{ba}x=T_b(T_ax)$ whenever $T_ex=0$.
+This image is proper because $T_e\ne0$, and it is of finite type by
+its finite local kernel equation.
+For every $n$, $a^nb^n=1$, so $T_{b^n}$ gives a conjugacy
+$X\to X_n$ with inverse $T_{a^n}|_{X_n}$.
+The endomorphism $T_{b^na^n}$ is the projection onto $X_n$, which proves
+the displayed finite-type description. Finally,
+$X_{n+1}=T_{b^n}(X_1)$ is a proper subset of
+$X_n=T_{b^n}(X)$ because $T_{b^n}$ is injective and $X_1\subsetneq X$.
+
+A full shift on a one-point alphabet has only one configuration,
+and hence no injective nonsurjective self-map. This proves the final
+minimal-alphabet assertion.
+\end{proof}
+
+\begin{corollary}[Orthogonal defects and identical periodic data]
+\label{cor:orthogonal-defects}
+Under the hypotheses of Theorem~\ref{thm:full-shift-absorption}, put
+\[
+ e_j=b^j e a^j\quad(j\ge0),\qquad E_{ij}=b^i e a^j\quad(i,j\ge0).
+\]
+The $e_j$ are nonzero pairwise orthogonal idempotents, and
+\[
+ E_{ij}E_{k\ell}=\begin{cases}E_{i\ell},&j=k,\\0,&j\ne k,\end{cases}
+ \qquad
+ \sum_{j=0}^{r-1}e_j=1-b^r a^r\quad(r\ge1).
+\]
+Every subshift $X_r$ in the strictly descending sequence has exactly the same periodic configurations as the full shift: all constant configurations.
+\end{corollary}
+\begin{proof}
+Cancel adjacent $ab$ pairs. If $j<k$ in the first product, the remaining factor $eb^{k-j}$ is zero; if $j>k$, the remaining factor $a^{j-k}e$ is zero. If $j=k$, use $e^2=e$. Also $a^j e_j b^j=e\ne0$, proving nonvanishing. The sum telescopes because
+$e_j=b^ja^j-b^{j+1}a^{j+1}$.
+
+Simplicity shows that every periodic point of the full shift is constant. Conversely, $T_{b^r}$ maps constants bijectively to constants: on their values it acts by multiplication by $\varepsilon(b)^r$, a unit because $\varepsilon(a)\varepsilon(b)=1$ in the commutative coefficient ring. Thus every constant belongs to $X_r$. This proves the equality of periodic data despite all the proper inclusions.
+\end{proof}
+
+\paragraph{Scope of the novelty claim.}
+The theorem is an elementary consequence of the one-sided inverse pair;
+its force here is the simultaneous choice of $S$ with the finiteness,
+simplicity, and coefficient-field properties established in the main
+construction. In particular, the adjectives attached to $Z$ in part~(1)
+alone should not be claimed as new. For example, if an infinite simple
+group contains an element $h$ of order three, then
+$h+h^2\in\mathbb F_2[S]$ is already a nonzero augmentation-zero
+idempotent; its image shift has those same adjectives by the corresponding
+parts of the proof. The additional absorption
+$\mathbb F_2^S\cong\mathbb F_2^S\times Z$, with $Z\ne\{0\}$, uses the
+one-sided inverse and is the relevant structural conclusion.

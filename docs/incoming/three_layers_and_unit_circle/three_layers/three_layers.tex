@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,tikz,fancyhdr}
+\definecolor{ink}{HTML}{183E55}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={The support of depth-three linear optics},pdfauthor={ChatGPT}]{hyperref}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Three layers of balanced beam splitters}\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{1.3em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PH}{\mathsf{PH}}
+\newcommand{\CP}{\mathsf{C}_{=}\mathsf P}
+\newcommand{\GapP}{\mathsf{GapP}}
+\newcommand{\cNP}{\mathsf{coNP}}
+\newcommand{\Hgate}{\mathsf H}
+\title{\color{ink}\bfseries The support of depth-three linear optics}
+\author{ChatGPT}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A signed bipartite perfect-matching sum can be encoded, up to a known power of $\sqrt2$, in a collision-free transition of three layers of disjoint balanced beam splitters. Every gate in the discrete construction is the same real Hadamard matrix. Deciding whether the transition has zero probability is $\CP$-complete. A uniform worst-case polynomial-time classical algorithm that merely generates the right support would collapse $\PH$ to its second level. Together with Brod's simulation at depth two, this settles the depth threshold for the worst-case exact-sampling question posed in his 2015 paper, subject to the stated complexity assumption. For the continuously tunable version of the same architecture, the permanent circuit lower bound in Anthropic's \texttt{formal-math} gives a separate $N^{\Omega((\log N)^{1/3})}$ lower bound for exact arithmetic computation of a single probability, where $N$ is the number of photons. The same wiring with complex tunable gates transfers OpenAI's $\Omega(m^3)$ bound for border determinantal complexity to an $\Omega(N^{3/2})$ lower bound. The Boolean sampling theorem follows from the matching construction and classical counting complexity alone.
+\end{abstract}
+
+\section{Results and model}
+A layer consists of independent real orthogonal two-mode gates on disjoint pairs of labeled modes. Unused modes pass through that layer. The pairs may differ between layers. Inputs have one indistinguishable photon on each mode in a specified set $I$, and vacuum elsewhere. All modes are measured in the photon-number basis after the third layer. If $O$ is a set of the same size as $I$, the event of one photon at each mode in $O$ and vacuum elsewhere has probability
+\[
+    p(O\mid I)=\bigl|\per U_{O,I}\bigr|^2,\qquad U=L_3L_2L_1.
+\]
+This formula follows by expanding the product of the transformed creation operators and collecting assignments of distinct outputs to distinct inputs \cite{aa}. No factorial is needed for this event. A generator has \emph{correct support} if it outputs a pattern with positive probability exactly when that pattern has positive optical probability. Classical algorithms in the sampling implications are uniform randomized Turing machines whose running time is bounded by a polynomial on every random tape.
+
+\begin{theorem}\label{th:main}
+For depth-three real linear-optical circuits with collision-free input, deciding whether a specified collision-free output is suppressed is $\CP$-complete under polynomial-time many-one reductions when the gate alphabet consists of
+\[
+\Hgate=2^{-1/2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+\]
+and bypass wires. Hardness already holds with at most four modes per input photon. A polynomial-time classical generator of the correct support for this family implies $\PH=\Sigma_2^{\mathsf P}$.
+\end{theorem}
+Here the completeness assertion concerns the specified finite gate alphabet. The proof of membership below even allows arbitrary three-layer circuits with that alphabet. In the restricted hard family the designated probability is a dyadic rational with a particularly simple numerator.
+
+\begin{theorem}\label{th:algebra}
+Assume the real-field permanent circuit bound in \emph{VP $\ne$ VNP over every field} \cite{anthropic}. There is an explicit sequence of fixed depth-three architectures, with $N=12m^2-9m$ photons and $O(N)$ modes, for which any real division-free arithmetic circuit computing the designated probability exactly for every permitted tuning has size $N^{\Omega((\log N)^{1/3})}$. The circuit may use arbitrary real constants and receives the entries of all the optical gates. Only $m^2$ middle-layer gates vary. They may each be restricted to any open interval of tunings about its designated zero-amplitude setting.
+\end{theorem}
+The two assertions concern distinct computational models. The first uses finitely described, exactly equal beam splitters. The second measures nonuniform arithmetic computation on a continuous domain of physical gate entries.
+
+\section{From signed matchings to two-port groups}
+For a balanced bipartite graph $G=(A,B,E)$ with edge weights $w$, write $Z(G)$ for the sum over its perfect matchings of the products of the chosen weights. This is the permanent of its weighted biadjacency matrix. Zero entries can be omitted. An isolated vertex forces $Z(G)=0$.
+
+\begin{lemma}\label{lm:graph}
+For every balanced weighted bipartite graph $G$ without isolated vertices, one can construct a balanced bipartite graph $J$ of maximum degree three with $Z(J)=Z(G)$. Its edges admit a partition into singletons and two-edge stars such that each vertex belongs to at most two groups. Each original edge weight occurs on its own singleton group, and every other edge has weight one. The size and construction time are polynomial in the input.
+\end{lemma}
+\begin{proof}
+First replace each degree-$d$ vertex by a path on $2d-1$ vertices. The $d$ odd positions are ports of the original vertex's color. Put one original incident edge at each port, in any prescribed order, and give the new path edges weight one. A perfect matching must use exactly one external edge at this path, since the two color classes differ in size by one and all external edges meet the larger class. Conversely, deleting the port of any chosen external edge leaves two even paths, each with a unique perfect matching. Doing this for every vertex yields a weight-preserving matching bijection and a graph of maximum degree three.
+
+Next replace each edge of this graph by a path with five edges, retaining its weight only on the middle (third) edge. The two original endpoints are either both matched along this path or neither is. In the former case the matching uses edges $1,3,5$, and in the latter it uses edges $2,4$. These are the only completions. Thus this operation also preserves $Z$ and balance. Finally, at each degree-three vertex group any two incident edges together. Distinct degree-three vertices are separated by at least five edges. Hence the chosen pairs are disjoint as edge sets and the center edge of every subdivision remains ungrouped. Make each remaining edge a singleton. Every degree-three vertex belongs to two groups, and every vertex of smaller degree belongs to at most two.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.61cm,every node/.style={font=\small},
+port/.style={circle,draw=ink,fill=white,inner sep=2.1pt},
+rightvertex/.style={circle,draw=ink,fill=ink,inner sep=2.1pt}]
+\foreach \y/\name in {0/Used,-1.25/Unused}{
+  \node[anchor=east] at (-.45,\y){\name};
+  \draw[black!32,line width=.7pt] (0,\y)--(5,\y);
+  \foreach \j in {0,2,4}{\node[port] at (\j,\y) {};}
+  \foreach \j in {1,3,5}{\node[rightvertex] at (\j,\y) {};}
+}
+\foreach \j in {0,2,4}{\draw[ink,line width=2.5pt,shorten >=3pt,shorten <=3pt] (\j,0)--(\j+1,0);}
+\foreach \j in {1,3}{\draw[ink,line width=2.5pt,shorten >=3pt,shorten <=3pt] (\j,-1.25)--(\j+1,-1.25);}
+\node[above] at (2.5,0.01){$w$};
+\node[below] at (2.5,-1.26){$w$};
+\node[anchor=west] at (5.35,0){weight $w$};
+\node[anchor=west] at (5.35,-1.25){weight $1$};
+\end{tikzpicture}
+\caption{The two completions of a five-edge path. Bold segments are matched. If the original matching uses the edge, the completion picks up its weight on the middle segment. White and filled vertices mark the two parts of the graph.}
+\label{fig:paths}
+\end{figure}
+
+\section{Realizing each group in one middle-layer gate}
+Write $N$ for the size of either part of $J$, $g(v)\in\{1,2\}$ for the number of groups meeting $v$, and
+\[
+ h=\#\{v\in V(J):g(v)=2\},\qquad k=N+h.
+\]
+Use two physical wires for every group, indexed within the group by $0,1$. The middle layer acts on precisely these pairs. At the input to a group gate reserve one active port for each left vertex in the group. At its output reserve one active port for each right vertex in the group. Describe port assignments separately on the input and output faces of each gate. The same physical wire index can play different roles on its two faces.
+
+\begin{itemize}
+\item In a two-edge star centered on the left, reserve input port 0 and both outputs. Both active connections of $\Hgate$ have entry $+2^{-1/2}$.
+\item In a star centered on the right, reserve both inputs and output 0. Again both active entries are $+2^{-1/2}$.
+\item In a singleton of sign $+1$, reserve input 0 and output 0. For a singleton of sign $-1$, reserve input 1 and output 1. Its active entry is then $-2^{-1/2}$. Every nonunit weight is available on a singleton by Lemma~\ref{lm:graph}.
+\end{itemize}
+
+For each left vertex $u$, pair its two reserved group inputs in layer one if $g(u)=2$. Occupy the first input of this $\Hgate$ so that both its outputs receive amplitude $+2^{-1/2}$. If $g(u)=1$, occupy its sole wire and bypass layer one. All unused inputs are vacuum. Construct layer three in reverse for every right vertex $v$. If $g(v)=2$, pair its two reserved group outputs and designate the first output of a Hadamard as the measured single-photon mode. Otherwise designate the bypassed wire. Every layer is a matching of physical wires. No active wiring permutation layer is required: the gate pairs in layers one and three specify the wiring directly.
+
+Let $a_v=2^{-1/2}$ if $g(v)=2$ and $a_v=1$ otherwise. For $u$ on the left and $v$ on the right, a single-particle path between their designated modes exists precisely for an edge $uv$. It passes through the unique middle gate corresponding to its group. Even for a two-edge star, every pair of active input and output ports corresponds to an intended edge. Inactive inputs receive no amplitude from designated modes, and inactive outputs have no path to a designated output. Thus the single-particle block from designated inputs to designated outputs is the transpose of the signed biadjacency matrix multiplied on its two sides by the corresponding diagonal matrices of $a_v$, with a common scalar $2^{-1/2}$. We obtain the exact identity
+\begin{equation}\label{eq:key}
+    p(O\mid I)=2^{-k}Z(J)^2=2^{-k}Z(G)^2.
+\end{equation}
+As a small cancellation example, take the signed biadjacency matrix
+$\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$.
+The two original perfect matchings acquire weights $-1$ and $+1$.
+All path completions are unique, so the optical amplitude vanishes.
+Making the bottom-right sign positive preserves the wiring groups and scale
+and changes the output probability to $4\cdot 2^{-k}$.
+
+Write $d_j$ for the number of degree-$j$ vertices of $J$. Each of its $d_3$ paired stars reduces the number of groups by one. The number of modes is therefore
+\[
+  M=2(|E(J)|-d_3)=4N-d_1-d_3\le 4N .
+\]
+Here the degree sum gives $2|E(J)|=4N-d_1+d_3$. Only a degree-one vertex belongs to a single group, so the exponent in \eqref{eq:key} is $k=3N-d_1$. If the initial graph has an isolated vertex, return a one-photon identity circuit with different input and output, in two modes. It has the required zero probability.
+
+The hard instances even admit an exact finite-fair-coin sampler without a time bound.
+To see this for every output occupation vector $s=(s_v)$, including collisions,
+let $f_u$ and $g_v'$ indicate whether input $u$ and output $v$ traverse a
+Hadamard in their respective outer layers. Every single-particle path
+from $u$ to $v$ has the same number $1+f_u+g_v'$ of Hadamards, since
+every middle wire traverses one. Thus
+$U_{vu}=2^{-(1+f_u+g_v')/2}D_{vu}$ with $D_{vu}\in\mathbb Z$.
+Repeat row $v$ exactly $s_v$ times to obtain $D_{s,I}$. The general
+Fock-state formula gives probability
+\[
+  2^{-N-\sum_{u\in I}f_u-\sum_v s_vg_v'}
+  \frac{\per(D_{s,I})^2}{\prod_v s_v!}.
+\]
+The permanent of this integer matrix is divisible by $\prod_v s_v!$:
+permuting the labeled, identical rows within each block acts freely on
+the summands' permutation indices and preserves their weights. Hence
+all probabilities are integer multiples of $2^{-3N}$. Enumeration and
+$3N$ fair bits suffice for exact sampling if running time is unrestricted.
+
+\section{The support test and the polynomial hierarchy}
+A language belongs to $\CP$ when it is the zero set of a GapP function. Saluja's permanent-value theorem \cite{saluja} gives $\CP$-completeness for the zero permanent of a signed $\{0,1,-1\}$ matrix. Equation~\eqref{eq:key} is a polynomial-time many-one reduction to optical suppression. Different signs occur coherently in the same output amplitude, so the zero case includes exact cancellation.
+
+For completeness the reduction can start directly with Saluja's product reduction to binary-encoded integer matrices. A negative or positive entry $w\ne0$ can be implemented with unit and signed-unit edges as follows. Build an acyclic directed graph with source $s$, sink $t$, and exactly $|w|$ paths from $s$ to $t$. Starting with one arc, prepend two internally disjoint two-step routes from a new source to the old source to double the count. Add a direct arc from the new source to $t$ when the next binary digit is one. This uses $O(1+\log|w|)$ vertices. Replace the weighted edge $uv$ by a gadget with left and right copies of every directed vertex, identity edges between corresponding copies, and edges $a_L b_R$ for the directed arcs $a\to b$. Attach $u$ to $s_R$ with sign $\operatorname{sgn}(w)$ and $t_L$ to $v$ with weight one. A matching that uses neither attachment consists entirely of identity edges, since a nontrivial permutation cycle would be a directed cycle. Balance forces both attachments to be used whenever either one is used. The remaining nonidentity edges then trace one $s$--$t$ path, with all other vertices paired by identity edges. The two terminal states thus have total weights $1$ and $w$. Gluing these gadgets gives the signed-matrix reduction at polynomial cost.
+
+For membership even on unrestricted three-layer Hadamard/bypass wiring with a collision-free input and designated collision-free output, expand the permanent over permutations and over the at most eight single-particle paths from each input. Each term is a sign times $2^{-j/2}$, where $0\le j\le 3N$ counts the traversed gates. Multiplying by $2^{3N}$ puts every term in $\mathbb Z[\sqrt2]$. Its coefficient of $1$ or $\sqrt2$ is a signed, polynomial-bit power of two. Guess the permutation and paths with one canonical encoding per choice. Sum their signed contributions to obtain two GapP functions $a,b$; each integer weight can be generated as a signed number of polynomial-bit branches. Since $\sqrt2$ is irrational and GapP is closed under sums and products, the amplitude vanishes exactly when the GapP function $a^2+b^2$ is zero. This proves membership.
+
+If a polynomial-time sampler has correct support, nonsuppression is in $\NP$: guess its polynomial-length random tape and verify that it outputs the designated pattern. Completeness now gives $\CP\subseteq\cNP$. For any $f\in\#\mathsf P$, the question $f(x)=b$ lies in $\CP$ when $b$ is a nonnegative binary integer, since it is the vanishing of the gap $f(x)-b$. A nondeterministic polynomial-time machine with a coNP oracle can therefore simulate any deterministic polynomial-time machine with a $\#\mathsf P$ oracle. Guess each answer in binary, check equality with the oracle, and continue along the verified transcript. Count values have polynomially many bits. Toda's theorem \cite{toda} gives
+\[
+ \PH\ \subseteq\ \mathsf P^{\#\mathsf P}\ \subseteq\ \NP^{\cNP}
+     =\Sigma_2^{\mathsf P}\ \subseteq\ \PH .
+\]
+This proves Theorem~\ref{th:main}. The argument also applies to any sampler with a finite pointwise multiplicative distortion, since it preserves the support. Its hypothesis concerns all outputs, including very rare events.
+
+\section{The arithmetic lower bound on the same wiring}
+Begin with $K_{m,m}$ and designate every one of its $m^2$ edges as a variable. The first path replacement yields $2m^2-m$ vertices per side and $5m^2-4m$ edges. The five-edge replacements add two vertices of each color per edge. Consequently $N=12m^2-9m$. In the circuit of the preceding section reserve port 0 on both faces of each variable singleton. In that middle gate replace $\Hgate$ by
+\[
+ R(b)=
+ \begin{pmatrix}b&\sqrt{1-b^2}\\ \sqrt{1-b^2}&-b\end{pmatrix},
+ \qquad b=x_{ij}/\sqrt2 .
+\]
+For real $x_{ij}$ sufficiently close to zero these matrices are real orthogonal. All the other gates stay fixed. The same path count gives
+\begin{equation}\label{eq:continuous}
+             p(X)=2^{-k}\per(X)^2.
+\end{equation}
+Although the output is polynomial in the active entries, an evaluator sees the complementary square roots as well. We account for that extra information explicitly.
+
+Suppose a circuit of size $s$ in the full list of gate entries computes this probability on the indicated intervals. Substitute $x_{ij}=tX_{ij}$ and calculate over the truncated polynomial ring $\mathbb R[X][t]/(t^{2m+1})$. Each complementary entry comes from the degree-$2m$ Taylor expansion of $(1-t^2X_{ij}^2/2)^{1/2}$. All its coefficients have straight-line programs of size polynomial in $m$, simultaneously for the $m^2$ gates. Simulate each addition and multiplication on coefficient lists at a cost $O(m^2)$ per gate. For every real $X$, analytic equality on a neighborhood of $t=0$ forces equality of all these coefficients. Taking $[t^{2m}]$ in \eqref{eq:continuous} gives a circuit for $\per(X)^2$ of size $(s+1)m^{O(1)}$.
+
+To recover $\per(X)$ by arithmetic operations, run that circuit on $I_m+zX$ modulo $z^{m+1}$. Set $B(z)=\per(I_m+zX)^2$ in this ring, so $B(0)=1$. The truncated binomial polynomial
+\[
+ \sum_{j=0}^m {1/2\choose j}(B(z)-1)^j
+\]
+is the unique square root with constant term one, by coefficient recursion over $\mathbb R$. It equals $\per(I_m+zX)$ to the required order. Its coefficient of $z^m$ is $\per(X)$. This entire extraction again costs a factor polynomial in $m$. The lower bound $m^{c(\log m)^{1/3}}$ for all large $m$ from \cite{anthropic} therefore forces $s\ge m^{\Omega((\log m)^{1/3})}=N^{\Omega((\log N)^{1/3})}$. This proves Theorem~\ref{th:algebra}. The proof uses only the exact circuit bound in the repository.
+
+\input{complex_projection}
+
+\section{Relation to the depth question}
+Brod \cite[Secs.~IV--V]{brod} proved efficient classical simulation for at most two layers in the single-photon/vacuum input model and a polynomial-hierarchy obstruction to exact simulation at depth four. He explicitly singled out depth three. The construction here realizes signed matchings directly with three layers. At the middle layer, representing two incident edges by one star is what makes two ports per end vertex sufficient. For the finite gate alphabet one can also see why depth two is compatible with bounded fair-coin sampling. Connect one vertex per first-layer gate to one vertex per last-layer gate by each intermediate mode, using one-port vertices for bypasses. This graph has maximum degree two. To compute a marginal probability for fixed occupancies on any chosen output modes, sum the ket and bra occupations along its paths and cycles. The pair of occupations on a middle mode lies in $\{0,1,2\}^2$. The vertex factors are the two-mode transition amplitudes and their conjugates with unobserved final occupancies summed out. Paths and cycles contract in polynomial time with constant state dimension. The fixed gate alphabet and bounded local occupancy give a fixed algebraic number field and polynomial bit lengths for these computations, since only exponentially many bounded-weight terms with denominators dividing a fixed constant to the circuit size are added. Every full probability at depth two is a multiple of $2^{-2N}$ by the same endpoint-factor and row-divisibility proof used above, now without a middle Hadamard. One can unrank a uniform integer in $[0,2^{2N})$ by exact prefix marginals to generate an outcome in bounded polynomial time. Arbitrary pairings between modes are allowed, as in the original depth question. Spatially local layouts in a fixed dimension require a separate routing analysis.
+
+Related results include the general permanent-based sampling obstruction of Aaronson and Arkhipov \cite{aa}, the unrestricted support reduction of Dalzell, Harrow, Koh and La Placa \cite[Sec.~3.2 and App.~A]{dalzell}, Grier and Schaeffer's hardness for permanents of real orthogonal matrices \cite{grier}, and logarithmic-depth average-case results of Go, Oh and Jeong \cite{go}. The literature search found no earlier proof for these three-layer support instances. A total-variation approximation may discard a rare output, and the argument gives no corresponding lower bound in that approximation model. The new reductions are proved here in ordinary mathematics. The upstream Lean developments concern the two permanent lower bounds. An exact-arithmetic checker constructs the physical gate lists and multiplies the layers on every occupied input. It verifies the full designated submatrix and independently computes its matching sum for all 81 signed or zero $2\times2$ inputs and for selected larger matrices. A second checker enumerates all 1,760 occupation probabilities in eight small examples, including collisions, and checks normalization.
+
+Two further questions concern the circuit geometry and the error model. How small a spatial dimension or routing overhead suffices for the same transition reduction? Can one make cancellation detectable on an event carrying enough probability mass to survive a prescribed total-variation error?
+
+\begin{thebibliography}{9}
+\bibitem{brod} D. J. Brod, The complexity of simulating constant-depth BosonSampling, \emph{Phys. Rev. A} \textbf{91} (2015), 042316.
+\href{https://doi.org/10.1103/PhysRevA.91.042316}{doi:10.1103/PhysRevA.91.042316}.
+\bibitem{aa} S. Aaronson and A. Arkhipov, The computational complexity of linear optics, \emph{Theory Comput.} \textbf{9} (2013), 143--252.
+\href{https://doi.org/10.4086/toc.2013.v009a004}{doi:10.4086/toc.2013.v009a004}.
+\bibitem{saluja} S. Saluja, A note on the permanent value problem, \emph{Inform. Process. Lett.} \textbf{43} (1992), 1--5.
+\href{https://doi.org/10.1016/0020-0190(92)90021-M}{doi:10.1016/0020-0190(92)90021-M}.
+\bibitem{toda} S. Toda, PP is as hard as the polynomial-time hierarchy, \emph{SIAM J. Comput.} \textbf{20} (1991), 865--877.
+\href{https://doi.org/10.1137/0220053}{doi:10.1137/0220053}.
+\bibitem{anthropic} Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, paper and Lean development, 2026.
+\href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}{anthropics/formal-math, vp-vnp}.
+\bibitem{grier} Daniel Grier and Luke Schaeffer, New hardness results for the permanent using linear optics, \emph{CCC 2018}, LIPIcs 102, 19:1--19:29.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2018.19}{doi:10.4230/LIPIcs.CCC.2018.19}.
+\bibitem{dalzell} A. M. Dalzell, A. W. Harrow, D. E. Koh and R. L. La Placa, How many qubits are needed for quantum computational supremacy?, \emph{Quantum} \textbf{4} (2020), 264.
+\href{https://doi.org/10.22331/q-2020-05-11-264}{doi:10.22331/q-2020-05-11-264}.
+\bibitem{go} B. Go, C. Oh and H. Jeong, On computational complexity and average-case hardness of shallow-depth boson sampling, \emph{Quantum} \textbf{10} (2026), 2026.
+\href{https://doi.org/10.22331/q-2026-03-13-2026}{doi:10.22331/q-2026-03-13-2026}.
+\bibitem{oai-border} OpenAI, \emph{A cubic lower bound for border determinantal complexity of the permanent}, September 24, 2026, Theorem~1.1.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-cubic-lower-bound-for-border-determinantal-complexity-of-the-permanent-September-24-2026}{OpenAI Math Release, family 108}.
+
+\end{thebibliography}
+\end{document}

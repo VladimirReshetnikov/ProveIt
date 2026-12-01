@@ -1,0 +1,156 @@
+\section{The exact profile of repeated binary recombination}\label{sec:profile}
+
+The uniform two-copy rule is
+\begin{equation}
+ \RR(\rho)=2^{-n}\sum_{A\subseteq V}\rho_A\otimes\rho_{V\setminus A}.
+ \label{eq:binary}
+\end{equation}
+The empty and full sets are included; both corresponding terms are $\rho$.
+Every site independently chooses copy one or copy two with equal probability.
+Iterating this map describes independently preparing two outputs of the
+preceding round and applying the same operation to them.
+
+\begin{lemma}[Ancestor labels]\label{lem:ancestors}
+After $t\ge0$ integer rounds, the output is
+$\RR_{\nu_{n,M}}(\rho)$, where $M=2^t$ and $\nu_{n,M}$ is the partition
+law obtained by assigning each site an independent uniform label in
+$\{1,\ldots,M\}$ and grouping equal labels.
+\end{lemma}
+\begin{proof}
+At depth zero all sites descend from one copy. In the next round, each site
+chooses one of two independent intermediate copies. Within each chosen
+copy, the preceding-round construction gives independent uniform labels
+among its $2^t$ original ancestors. The pair consisting of the new choice
+and the old label is uniform among $2^{t+1}$ possibilities, independently
+for every site. Conditional on these labels, sites with a common ancestor
+retain their joint original marginal; groups with different ancestors are
+independent. This proves the claimed state identity. Formally, it is an
+induction using the linearity of partial trace and the distributivity of
+tensor products over the finite mixtures. No classical commutativity
+assumption on $\rho$ occurs.
+\end{proof}
+
+This ancestor description is familiar from classical recombination
+theory~\cite{CaputoLabbeLacoin,KimSeo}. The same identity holds for density
+matrices, and the sharp entropy theorem now evaluates it exactly.
+
+\begin{theorem}[Finite-time quantum entropy profile]\label{thm:profile}
+For $n\ge2$ and every integer $t\ge0$, the exact coefficient is
+\begin{equation}
+ \sup_{\rho:\TC(\rho)>0}
+ \frac{\TC(\RR^t(\rho))}{\TC(\rho)}
+ =\eta_n(t)=
+ \frac{n-M\bigl[1-(1-1/M)^n\bigr]}{n-1},\qquad M=2^t.
+ \label{eq:eta-profile}
+\end{equation}
+The supremum is unchanged if it is restricted to classical $n$-bit states.
+\end{theorem}
+\begin{proof}
+The label partition is exchangeable. Each of its $M$ possible labels is
+occupied with probability $1-(1-1/M)^n$, so its expected number of nonempty
+blocks is
+\[
+ \EE K=M\bigl[1-(1-1/M)^n\bigr].
+\]
+Combine Lemma~\ref{lem:ancestors} with Corollary~\ref{cor:exchangeable}.
+The rare common-bit family~\eqref{eq:rare-bit} supplies sharpness.
+\end{proof}
+
+\subsection{Scale, limiting shape, and the effect of coordination}
+
+Two useful bounds follow without asymptotic analysis:
+\begin{equation}
+ \frac{(n-M)_+}{n-1}\le\eta_n(t)
+ \le\min\left\{1,\frac{n}{2M}\right\}.
+ \label{eq:profile-sandwich}
+\end{equation}
+For the lower bound, $K\le\min\{n,M\}$. For the upper bound, an occupied box
+holding $r\ge1$ sites contributes $r-1\le\binom r2$ to $n-K$. The expected number of
+pairs sharing a donor is $\binom n2/M$. Dividing by $n-1$ proves the bound.
+
+At fixed $n$ and large $M$, the binomial theorem gives
+\begin{equation}
+ \eta_n(t)=\frac{n}{2M}-\frac{n(n-2)}{6M^2}+O_n(M^{-3}).
+ \label{eq:late-time}
+\end{equation}
+For a joint limit $n,M\to\infty$ with $n/M\to\lambda\in(0,\infty)$,
+\begin{equation}
+ \eta_n(t)\longrightarrow
+ g(\lambda):=1-\frac{1-e^{-\lambda}}{\lambda}.
+ \label{eq:occupancy-profile}
+\end{equation}
+Indeed $(1-1/M)^n\to e^{-\lambda}$ and $M/n\to1/\lambda$.
+Thus the transition takes place around $t=\log_2 n$, on a window of
+bounded numbers of rounds. Along any sequence with $t-\log_2n\to s$,
+the limiting value is $1-2^s(1-e^{-2^{-s}})$.
+The sequence qualification accommodates the integer nature of $t$.
+
+At $M=n$, the limit is $g(1)=e^{-1}$. This does not contradict the exact
+$n$-copy construction: independent donor assignments repeatedly choose some
+copies and leave others unused, whereas the optimal construction coordinates
+the choices. Figure~\ref{fig:profiles} compares both rules.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\linewidth]{figures/copy_cost_and_profile.pdf}
+ \caption{Exact analytical coefficients. Left: for $n=64$, the best possible
+ mixed-input and pure-input worst-case guarantees against all quantum channels,
+ compared with uniform independent donor selection. Right: repeated binary
+ recombination, centered at $\log_2n$, compared with the limiting occupancy
+ curve. The pure-input coefficient at one copy is one; the line for $m\ge2$
+ has a distinct endpoint. These plots are consequences of the proved formulas,
+ not fitted numerical estimates.}
+ \label{fig:profiles}
+\end{figure}
+
+Iterating only the one-round estimate gives
+$\TC(\RR^t\rho)\le\eta_n(1)^t\TC(\rho)$, with
+$\eta_n(1)=1-(1-2^{1-n})/(n-1)$. That estimate has an order-$n$ relaxation
+scale. The exact formula~\eqref{eq:eta-profile} instead reveals the order-$\log n$
+scale, because it keeps the partition geometry through all rounds.
+The classical logarithmic scale itself is prior work; the point here is the
+closed, sharp entropy-ratio formula and its validity for entangled inputs.
+
+\subsection{One family approaches the entire profile}
+
+Sharpness need not be interpreted as unrelated extremizers at different times.
+The following uniform statement makes that precise.
+
+\begin{proposition}[A common family of near-extremizers]\label{prop:uniform-witness}
+For $n\ge2$, take~\eqref{eq:rare-bit} with $\varepsilon_n=e^{-n^2}$.
+The following explicit estimate holds:
+\begin{equation}
+ 0\le\eta_n(t)-
+ \frac{\TC(\RR^t(\rho_{\varepsilon_n}))}{\TC(\rho_{\varepsilon_n})}
+ \le\frac{\log2+1/n}{n-1}\le\frac3n
+ \qquad\text{for every integer }t\ge0.
+ \label{eq:uniform-witness}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The argument holds for every exchangeable partition law. Write
+$L=n^2$, $\varepsilon=e^{-L}$, $a=\EE K\in[1,n]$, and
+$q=1-\EE(1-\varepsilon)^K$. Then
+$\varepsilon\le q\le a\varepsilon\le n\varepsilon$.
+The output entropy $H$ is at most $h(q)+q n\log2$.
+Since $0\le-(1-x)\log(1-x)\le x$ and $\log(1/q)\le L$,
+\[
+ h(q)\le qL+q\le a\varepsilon L+a\varepsilon,
+ \qquad a h(\varepsilon)\ge a\varepsilon L.
+\]
+Entropy concavity gives $H\ge a h(\varepsilon)$, because each conditional
+block-product state has entropy $K h(\varepsilon)$. Thus
+\[
+ 0\le H-a h(\varepsilon)
+ \le n\varepsilon+n^2\varepsilon\log2.
+\]
+Divide by $(n-1)h(\varepsilon)\ge(n-1)\varepsilon n^2$.
+This yields the displayed estimate, independently of the partition law
+and therefore uniformly in $t$.
+\end{proof}
+
+The near-extremizers have vanishing initial total correlation as $n$ grows.
+The result is therefore about the \emph{fraction} retained, with no lower
+bound imposed on the initial correlation or the marginal eigenvalues.
+It should not be conflated with an absolute trace-distance cutoff at fixed
+nondegenerate marginals.

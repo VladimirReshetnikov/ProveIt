@@ -1,0 +1,537 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{microtype,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{url}
+\hypersetup{pdftitle={Quintic Gibbs ensembles with prescribed computability},pdfauthor={Research note prepared with ChatGPT for Vladimir Reshetnikov}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Quintic Gibbs ensembles}
+\fancyhead[R]{\small Research note / 30 November 2026}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\degt}{\operatorname{deg}_{\mathrm T}}
+\newcommand{\ce}{\text{c.e.}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\vzero}{\boldsymbol 0}
+\newcommand{\nsum}{\mathcal N}
+\newcommand{\Psf}{\mathsf{SF}}
+\newcommand{\sourcecommit}{\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}}
+\title{\vspace{-1.3em}\textbf{Quintic Gibbs ensembles with prescribed computability}\\[0.45em]
+\large Known ground states, an exact spectral gap, and halting-complete thermal probabilities}
+\author{Research note prepared with ChatGPT\\for Vladimir Reshetnikov}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Using the single-fold Diophantine representation theorem stated in the OpenAI mathematics repository, we construct one integer polynomial of total degree at most five, with one integer parameter and a fixed finite number of occupation variables. For every parameter value, the associated diagonal bosonic Hamiltonian has compact resolvent, spectrum exactly $\N$ as a set, the vacuum as its unique ground state, and a known unique first excited state at energy one. Its partition function is finite at every positive inverse temperature. Nevertheless, the Turing degrees of its thermal traces realize exactly all computably enumerable degrees; the same degree occurs at every positive computable inverse temperature. A single fixed member has halting-complete vacuum and one-mode thermal probabilities. Adding any positive computable multiple of total occupation makes the partition function computable while changing the gap exactly from $1$ to $1+\varepsilon$. Convergence at zero penalty has no computable modulus. Every positive occupation moment diverges in the nonrecursive cases, although every Hamiltonian-energy moment is finite. The proof isolates the imported arithmetic theorem and proves the subsequent algebraic, operator, and computability steps in full.
+\end{abstract}
+
+\noindent\textbf{Status and scope.}
+This is a source-dependent research result and a candidate new synthesis, not a certified priority claim. The only nonstandard imported theorem is stated precisely in Section~\ref{sec:source}. Its repository proof was not independently rebuilt here. The source does not supply numerical coefficients of its universal polynomial; consequently our universal Hamiltonian and mode count are existential. The accompanying compiler is effective once that polynomial is supplied. The included numerical examples are explicitly decidable demonstrations. Earlier Diophantine Hamiltonians and noncomputable algorithmic partition functions are credited in Section~\ref{sec:prior}.
+
+\tableofcontents
+\newpage
+
+\section{Main results}
+\label{sec:main}
+
+Throughout, $\N=\{0,1,2,\ldots\}$. A set is \emph{computably enumerable} if a program can list its elements. Fix a standard effective enumeration $(W_a)_{a\in\N}$ of these sets. An oracle for a real number supplies rational approximations with any requested error $2^{-r}$. Saying that a real has the same Turing degree as $W_a$ means both that a $W_a$-oracle computes the real and that approximating the real to arbitrary certified accuracy permits membership in $W_a$ to be decided. The halting degree is denoted $0'$.
+
+\begin{theorem}[Universal polynomial realization, relative to $\Psf$]
+\label{thm:main}
+Assume the single-fold representation theorem $\Psf$ of Section~\ref{sec:source}. There are a finite integer $M$ and one polynomial
+\[
+ h\in\Z[A,X_0,\ldots,X_{M-1}],\qquad \deg h\le5,
+\]
+with the following properties. For every $a\in\N$, put $h_a(\mathbf n)=h(a,\mathbf n)$ and let $H_a$ act diagonally on $\ell^2(\N^M)$ with eigenvalue $h_a(\mathbf n)$ at $\ket{\mathbf n}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $h_a(\mathbf n)\in\N$, the sole zero is $\mathbf n=\vzero$, and
+\[
+ h_a(j,0,\ldots,0)=j\quad(j\in\N).
+\]
+\item $H_a$ is self-adjoint on its natural maximal domain, has compact resolvent, and $\spec(H_a)=\N$ as a set. The vacuum and the first excited state are unique and explicitly known. In particular, $\gap(H_a)=1$.
+\item For every real $\beta>0$,
+\[
+ Z_a(\beta)=\Tr(e^{-\beta H_a})<\infty.
+\]
+For every positive computable $\beta$,
+\begin{equation}\label{eq:degree}
+ \degt Z_a(\beta)=\degt W_a.
+\end{equation}
+\item The vacuum probability in the Gibbs state $e^{-\beta H_a}/Z_a(\beta)$, its free energy $-\beta^{-1}\log Z_a(\beta)$, and the thermal expectation of one fixed one-mode projection all have degree $\degt W_a$ at every positive computable $\beta$.
+\end{enumerate}
+The integers in the polynomial, its mode count, and its expression are independent of $a$ and $\beta$.
+\end{theorem}
+
+Choose $a_*$ with $W_{a_*}$ equal to a halting-complete set. Then \emph{one fixed} finite-mode Hamiltonian has noncomputable thermal probabilities at every positive computable temperature, even though its ground state, gap, and entire set of spectral values are known. This is a statement about a single real-valued partition function, not merely the difficulty of selecting a member of a varying family.
+
+\begin{corollary}[Exact range of thermal degrees]
+\label{cor:classification}
+Under $\Psf$, the possible Turing degrees of finite partition functions of computable polynomial lattice energies at positive computable inverse temperatures are exactly the c.e. degrees. All of them already occur within the family in Theorem~\ref{thm:main}, with its common finite mode count, quintic degree bound, known vacuum, and spectrum $\N$.
+\end{corollary}
+
+The forward restriction follows because any convergent sum of nonnegative computable terms is a left-c.e. real. Its lower rational cut is c.e.; for an irrational real this cut and its approximation oracle are Turing equivalent. A rational real has degree zero. The reverse inclusion is~\eqref{eq:degree}. This classifies \emph{degrees}, not the exact real numbers obtainable as partition values.
+
+\begin{theorem}[Regularization and occupation]
+\label{thm:regularization-summary}
+For the same family, let $\widehat N$ be total occupation and put
+\[
+ H_{a,\varepsilon}=H_a+\varepsilon\widehat N,\qquad \varepsilon\ge0.
+\]
+Then $\gap(H_{a,\varepsilon})=1+\varepsilon$. For positive computable $\varepsilon$ and $\beta$, its partition function and Gibbs state are computable. As $\varepsilon\downarrow0$, the heat operators converge in trace norm, the normalized Gibbs states converge in trace norm, and the Hamiltonians converge in norm resolvent. If $W_a$ is nonrecursive, norm-resolvent convergence has no computable modulus; the thermal convergences have no computable modulus at any positive computable $\beta$. In that case, for every $\beta,p>0$,
+\[
+ \Tr(\widehat N^p e^{-\beta H_a})=\infty,
+ \qquad
+ \Tr(H_a^k e^{-\beta H_a})<\infty\quad(k\in\N).
+\]
+\end{theorem}
+
+The perturbation $\varepsilon\widehat N$ has a small \emph{coefficient}. It is an unbounded operator; it is not a small bounded perturbation in operator norm. The model uses finitely many modes but unbounded occupation numbers. Its divergent occupation moments are a substantive feature, not an omitted regularity condition.
+
+\section{Arithmetic input and its verification boundary}
+\label{sec:source}
+
+The selected input is family 242 in \texttt{openai/math}, \emph{Single-fold Diophantine representations}~\cite{OpenAISingleFold2026}, pinned at
+\begin{center}\small\sourcecommit.\end{center}
+Both repositories named in the request were inspected. The proof below uses this arithmetic theorem; the complexity results in \texttt{anthropics/formal-math} are not dependencies of the construction.
+
+\begin{definition}[Imported theorem $\Psf$]
+For every c.e. set $S\subseteq\N^r$, $r\ge1$, there are a finite $d\ge1$ and an integer polynomial $P(\mathbf u,\mathbf x)$ such that
+\begin{equation}\label{eq:sf}
+ \#\{\mathbf x\in\N^d:P(\mathbf u,\mathbf x)=0\}=\ind_S(\mathbf u).
+\end{equation}
+All auxiliary coordinates are included in the tuple whose uniqueness is asserted.
+\end{definition}
+
+Apply $\Psf$ to the universal c.e. relation
+\[
+ U=\{(a,e):e\in W_a\}.
+\]
+This yields a fixed $P(A,E,\mathbf X)\in\Z[A,E,\mathbf X]$. We use no growth, size, or numerical effectiveness assertion about its witnesses.
+
+The source explicitly leaves certain fixed arithmetic constants and the resulting numerical coefficient list unspecified. That does not invalidate an existence theorem about computability: once any one finite integer polynomial $P$ is fixed, its finite encoding can be included in a program. It does mean that this archive does not provide a numerical universal Hamiltonian ready for evaluation. The transformation from supplied $P$ to $h$ is explicit and implemented; selecting the underlying universal $P$ is the imported existential step.
+
+The inspected Lean artifacts include the comparator statement, its configuration, the scope note, and the solution entry point. The configuration names \texttt{OAI.NumberTheory.SingleFold.Main} as the solution module. The \texttt{sorry} in \texttt{ComparatorChallenges/SingleFold.lean} is the expected placeholder in the comparison statement; it is not the submitted solution proof. The actual entry point supplies a proof through \texttt{RecursiveEnumeration}. We did not rebuild that transitive library or run its comparator. Thus the present proof establishes the implication $\Psf\Rightarrow$ Theorems~\ref{thm:main} and~\ref{thm:regularization-summary}; it does not provide an independent proof of $\Psf$ or an end-to-end Lean certificate of the new theorems.
+
+\section{A quartic equation with completely controlled zeros}
+\label{sec:compiler}
+
+Write the occupation coordinates initially as $(j,t,e,\mathbf x)$. The letter $t$ is a nonnegative integer selector, not time; $a$ is an external integer parameter and is not counted as an occupation. Consider the equations
+\begin{align}
+ t(t-1)&=0, & t(j-3-2e)&=0,\label{eq:selector}\\
+ tP(a,e,\mathbf x)&=0,\label{eq:polynomial}\\
+ (1-t)e&=0, & (1-t)x_i&=0\quad(1\le i\le d).\label{eq:inactive}
+\end{align}
+Their solutions have exactly two forms. At $t=0$, all of $e,\mathbf x$ vanish and $j$ is arbitrary. At $t=1$, $j=3+2e$ and $P(a,e,\mathbf x)=0$, so a solution exists precisely for $e\in W_a$ and its entire $\mathbf x$ is unique.
+
+\subsection{Quadratization without extra witnesses}
+Expand $P$ into integer-coefficient monomials. A monomial contribution to $tP$ can be written
+\[
+ c\,t\,v_1\cdots v_\ell,
+ \qquad v_i\in\{a,e,x_1,\ldots,x_d\}.
+\]
+If $\ell\le1$, leave it unchanged. If $\ell\ge2$, introduce $\ell-1$ fresh occupation variables and impose
+\begin{equation}\label{eq:gates}
+ z_1=tv_1,\qquad z_k=z_{k-1}v_k\quad(2\le k\le\ell-1).
+\end{equation}
+Replace the monomial by $c z_{\ell-1}v_\ell$. Every gate equation is quadratic. The final replacement of~\eqref{eq:polynomial} is also quadratic. Signed integer coefficients occur only as coefficients in that residual; every intermediate product is of nonnegative integers. Hence no signed-variable encoding or extra choice is needed.
+
+Each original assignment has exactly one extension satisfying all gate equations. Moreover, every chain starts with $t$, so all gate variables vanish when $t=0$, even when $a\ne0$. This last property preserves the entire explicit baseline of occupation states.
+
+Let $r_1,\ldots,r_s$ denote the residuals of all these equations, including~\eqref{eq:selector} and~\eqref{eq:inactive}, and set
+\begin{equation}\label{eq:Q}
+ Q(a,j,\mathbf y)=\sum_{\nu=1}^s r_\nu(a,j,\mathbf y)^2,
+ \qquad \mathbf y=(t,e,\mathbf x,\mathbf z).
+\end{equation}
+The degree is at most four, jointly in the external parameter and the occupation variables. All coefficients are integers.
+
+\begin{lemma}[Exact zero fibers]\label{lem:zeros}
+For every $a,j\in\N$, $Q(a,j,\mathbf y)=0$ has the baseline solution $\mathbf y=\vzero$. If $j=3+2e$ with $e\in W_a$, it has exactly one further solution, denoted $\mathbf y_{a,e}$, whose selector is $t=1$. There are no other solutions.
+\end{lemma}
+\begin{proof}
+A sum of real squares vanishes precisely when each summand vanishes. Equation~\eqref{eq:selector} makes the selector zero or one. The two branches described above are exhaustive. The gate extensions are unique, and the imported property~\eqref{eq:sf} gives uniqueness in the branch $t=1$. At $t=0$,~\eqref{eq:inactive} forces the original witness variables to zero, and the product chains force every auxiliary to zero.\end{proof}
+
+If the monomials of $P$ have lengths $\ell_\alpha$ when the parameter is counted as a variable, this construction uses
+\[
+ G=\sum_\alpha\max\{0,\ell_\alpha-1\},\qquad M=d+3+G
+\]
+occupation variables. Both numbers are fixed once $P$ is fixed. Sharing repeated product prefixes can reduce $G$ but is unnecessary. Because the parameter is included in the product gates, the degree bound remains a total-degree bound for one joint polynomial $h(A,\mathbf n)$, not merely a separate bound after specializing $A$.
+
+\section{The quintic energy and its spectrum}
+\label{sec:energy}
+
+For $\mathbf n=(j,\mathbf y)\in\N^M$, define total occupation and energy by
+\begin{equation}\label{eq:energy}
+ \nsum(\mathbf n)=j+\sum_i y_i,
+ \qquad
+ \boxed{\ h_a(\mathbf n)=j+(1+\nsum(\mathbf n))Q(a,\mathbf n).\ }
+\end{equation}
+This polynomial has total degree at most five, including $a$.
+
+Call the states with $Q>0$ \emph{regular}. Lemma~\ref{lem:zeros} splits the zero states into the baseline $(j,\vzero)$ and the exceptional states $(3+2e,\mathbf y_{a,e})$, $e\in W_a$. The three cases give the entire proof its structure:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+State class & Energy & Number at the stated label \\
+\midrule
+Baseline $(j,\vzero)$ & $j$ & One for each $j\ge0$ \\
+Exceptional state indexed by $e$ & $3+2e$ & One iff $e\in W_a$ \\
+Regular state $Q>0$ & $\ge1+\nsum$ & Effectively bounded at fixed energy \\
+\bottomrule
+\end{tabular}
+\end{center}
+The inequality in the last row follows from the integer implication $Q>0\Rightarrow Q\ge1$.
+
+\begin{proposition}[Properness on the lattice]\label{prop:proper}
+Every sublevel set $\{\mathbf n:h_a(\mathbf n)\le L\}$ is finite. The sole state of energy zero is $\vzero$, and the sole state of energy one is $(1,0,\ldots,0)$.
+\end{proposition}
+\begin{proof}
+For an integer $L\ge0$, the baseline contributes $L+1$ states. There are at most $\max\{0,\lfloor(L-1)/2\rfloor\}$ exceptional states of energy at most $L$. Every regular state in the sublevel satisfies $\nsum\le L-1$, giving finitely many states. If $L\ge1$, their number is at most $\binom{L-1+M}{M}$. The baseline contains the asserted states of energies zero and one. Exceptions have energy at least three. A regular state is not the vacuum, so $\nsum\ge1$ and its energy is at least two.\end{proof}
+
+The finite sublevel sets need not lie in a \emph{computably} bounded occupation box. This distinction will account for all the undecidability.
+
+\subsection{Self-adjointness and bosonic interpretation}
+Define
+\[
+ \mathcal D(H_a)=\left\{\psi\in\ell^2(\N^M):
+ \sum_{\mathbf n}h_a(\mathbf n)^2|\psi_{\mathbf n}|^2<\infty\right\},
+ \quad (H_a\psi)_{\mathbf n}=h_a(\mathbf n)\psi_{\mathbf n}.
+\]
+Real multiplication on this maximal domain is self-adjoint and nonnegative. Truncating a vector to finite subsets converges in the graph norm, so finite-support vectors form a core. This specifies the self-adjoint closure of the polynomial initially defined on that core.
+
+Proposition~\ref{prop:proper} makes the diagonal entries of $(H_a+1)^{-1}$ tend to zero, with finitely many exceeding any positive threshold. Thus this resolvent is compact. The attained values of $h_a$ are exactly $\N$, since the baseline attains every integer and every energy is a nonnegative integer. These are all spectral values: they have finite multiplicity and no finite accumulation point. The gap is one.
+
+On $M$ bosonic modes, the number operators have the joint Fock basis $\ket{\mathbf n}$ and eigenvalues $n_i$. Hence $H_a=h_a(N_0,\ldots,N_{M-1})$. The degree is at most five in number operators, at most ten in creation and annihilation operators, and at most ten in ordered quadrature words after using $N_i=(q_i^2+p_i^2-1)/2$. The construction is diagonal and already defines a classical Gibbs ensemble on $\N^M$; interference is not the source of its noncomputability.
+
+\subsection{Where the halting information resides}
+Define the computable integer function
+\[
+ r_a(k)=\#\{\mathbf n:Q(a,\mathbf n)>0,\ \nsum(\mathbf n)\le k-1,
+ \ h_a(\mathbf n)=k\},
+\]
+with $r_a(0)=0$. It is computable by finite enumeration. The exact multiplicity is
+\begin{equation}\label{eq:multiplicity}
+ \operatorname{mult}_a(k)=1+r_a(k)+
+ \begin{cases}
+ \ind_{W_a}(e),&k=3+2e,\ e\in\N,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Thus the multiplicity function has exactly degree $\degt W_a$. All spectral \emph{sets} coincide; their multiplicities need not. In particular, these operators should not be called isospectral in the convention that includes multiplicity.
+
+\section{Finite heat traces and an effective remainder}
+\label{sec:trace}
+
+Fix $\beta>0$ and write $q=e^{-\beta}\in(0,1)$. The three state classes give
+\begin{equation}\label{eq:decomposition}
+ \boxed{\ Z_a(\beta)=\frac1{1-q}+R_a(\beta)
+       +\sum_{e\in W_a}q^{3+2e},\ }
+\end{equation}
+where
+\[
+ R_a(\beta)=\sum_{\mathbf n:\,Q(a,\mathbf n)>0}e^{-\beta h_a(\mathbf n)}.
+\]
+Since $h_a\ge1+\nsum$ on the regular set,
+\begin{equation}\label{eq:tracebound}
+ 0\le R_a(\beta)\le\frac{q}{(1-q)^M},\qquad
+ Z_a(\beta)\le\frac1{1-q}+\frac{q}{(1-q)^M}+\frac{q^3}{1-q^2}.
+\end{equation}
+This proves trace-class finiteness for every real $\beta>0$.
+
+\begin{lemma}[Effective regular trace]\label{lem:remainder}
+At positive computable $\beta$, $R_a(\beta)$ is computable, uniformly in $a$ and a positive computable name for $\beta$, once the fixed polynomial is supplied.
+\end{lemma}
+\begin{proof}
+Membership in the regular set is decidable by integer polynomial evaluation. In the finite box $B_L=\{0,\ldots,L\}^M$, every summand is computable. The omitted tail is bounded by
+\begin{align}
+ \sum_{\substack{\mathbf n\notin B_L\\Q>0}}q^{h_a(\mathbf n)}
+ &\le q\sum_{\mathbf n\notin B_L}q^{\nsum(\mathbf n)}
+ \le \frac{M q^{L+2}}{(1-q)^M}.\label{eq:box-tail}
+\end{align}
+The last estimate sums the $M$ coordinate tails and may overcount. A positive lower bound for a positive computable $\beta$ can be found effectively, giving an effective geometric decay bound. Choose $L$ to make~\eqref{eq:box-tail} smaller than half the requested error; approximate the finitely many included terms within the remaining error budget.\end{proof}
+
+The global numerical upper bound~\eqref{eq:tracebound} does not give a computable occupation cutoff for the whole trace. Exceptional states at a fixed small energy can lie beyond any proposed computable uniform cutoff. Their possible contribution cannot be dropped using~\eqref{eq:box-tail}, which applies only to $Q>0$.
+
+\subsection{Analyticity and energy moments}
+The series for $Z_a(z)$ converges locally uniformly on $\Re z>0$: on a compact subset, all terms are dominated by the finite positive trace at any lower positive real bound for $\Re z$. Thus $Z_a$ is holomorphic there. For every integer $k\ge0$,
+\begin{equation}\label{eq:energy-moment}
+ (-1)^k Z_a^{(k)}(\beta)=\Tr(H_a^k e^{-\beta H_a})<\infty.
+\end{equation}
+For example, the bound
+\[
+ u^k e^{-\beta u}\le k!\left(\frac2\beta\right)^k e^{-\beta u/2}
+ \quad(u\ge0)
+\]
+justifies termwise differentiation and gives an effective regular-tail bound for each derivative. The Gibbs state has finite mean Hamiltonian energy and finite von Neumann entropy, with
+\[
+ S(\rho_{a,\beta})=\log Z_a(\beta)+
+ \beta\,\frac{\Tr(H_a e^{-\beta H_a})}{Z_a(\beta)}<\infty.
+\]
+No exact Turing-degree assertion for this normalized entropy or mean energy is needed.
+
+\section{Why every computable temperature retains the same degree}
+\label{sec:computability}
+
+The following elementary lemma avoids restrictions such as a base larger than two or separated expansion digits.
+
+\begin{lemma}[Positive weighted c.e. sums]\label{lem:positive}
+Let $A\subseteq\N$ be c.e., and let $(w_e)$ be a uniformly computable sequence of strictly positive reals. Suppose $S_A=\sum_{e\in A}w_e<\infty$. Then $A\le_{\mathrm T}S_A$. If the total series $\sum_{e\ge0}w_e$ has a computable tail bound, then $S_A\le_{\mathrm T}A$ and the degrees are equal.
+\end{lemma}
+\begin{proof}
+For the first direction, fix an input $e$ and effectively choose a rational $\delta$ with $0<\delta<w_e$. Enumerate finite sets $A_s\uparrow A$. Using an oracle for $S_A$, compute upper rational bounds $U_s\ge S_A$ with error tending to zero. Compute lower rational bounds
+\[
+ L_s\le\sum_{i\in A_s}w_i
+\]
+whose approximation errors tend to zero. If $e$ appears in $A_s$, answer yes. If it has not appeared and $U_s-L_s<\delta$, answer no. The second answer is safe: an unseen member $e$ would contribute the full weight $w_e$ to the residual, forcing $U_s-L_s\ge w_e>\delta$. If $e\notin A$, the residual tends to zero, so the second test eventually succeeds. If $e\in A$, enumeration eventually succeeds. This is a decision procedure relative to $S_A$.
+
+For the reverse reduction, use the computable tail bound to restrict to finitely many indices, query their memberships in $A$, and approximate the resulting finite sum.\end{proof}
+
+Apply the lemma with $A=W_a$ and
+\[
+ w_e=q^{3+2e},\qquad
+ \sum_{e>J}w_e=\frac{q^{2J+5}}{1-q^2}.
+\]
+The weights are positive computable reals whenever $\beta$ is positive and computable. The geometric tail is effective. Equation~\eqref{eq:decomposition} and Lemma~\ref{lem:remainder} prove~\eqref{eq:degree}.
+
+At the illustrative temperature $\beta=\log2$ the noncomputable part is simply
+\[
+ \sum_{e\in W_a}2^{-3-2e}=\frac18\sum_{e\in W_a}4^{-e}.
+\]
+Its separated base-four digits make the encoding visible. The lemma, rather than this special expansion, proves the result at \emph{every} positive computable inverse temperature.
+
+\begin{corollary}[All unnormalized energy moments]\label{cor:derivatives}
+For every $k\in\N$ and every positive computable $\beta$, the finite quantity $\Tr(H_a^k e^{-\beta H_a})$ has degree $\degt W_a$.
+\end{corollary}
+\begin{proof}
+The baseline and regular contributions are computable, using the derivative bound after~\eqref{eq:energy-moment}. The exceptional contribution has positive weights $(3+2e)^kq^{3+2e}$ with a computable exponentially decaying tail. Apply Lemma~\ref{lem:positive}. For $k=0$ interpret $H_a^0$ as the identity.\end{proof}
+
+This establishes more than the noncomputability of an unspecified approximation algorithm: for the chosen halting-complete member, computing any one fixed-temperature trace to arbitrary certified accuracy is exactly as powerful as the halting oracle.
+
+\section{A local thermal probability and computable dynamics}
+\label{sec:local}
+
+Let $\Pi_0$ be the vacuum projector of the selector mode, tensored with the identity on all other modes. Its unnormalized thermal weight is
+\[
+ C_a(\beta)=\Tr(\Pi_0 e^{-\beta H_a})
+ =\sum_{\mathbf n:\,t=0}e^{-\beta h_a(\mathbf n)}.
+\]
+On this entire slice, $h_a\ge\nsum$: the only zero-residual states are the baseline, where equality holds, while regular states satisfy the stronger bound $h_a\ge1+\nsum$. Hence this sum has a computable geometric tail on $M-1$ coordinates. At computable positive $\beta$, $C_a(\beta)$ is computable and strictly positive. Therefore
+\begin{equation}\label{eq:local}
+ \Tr(\Pi_0\rho_{a,\beta})=\frac{C_a(\beta)}{Z_a(\beta)}
+ \quad\text{has degree }\degt W_a.
+\end{equation}
+The vacuum probability is $1/Z_a(\beta)$. Reciprocal and logarithm are computable with computable inverses on their relevant positive domains, proving the other claims in Theorem~\ref{thm:main}(iv).
+
+\begin{proposition}[Strong computability]\label{prop:dynamics}
+For computable real time $\tau$, the unitary $e^{-i\tau H_a}$ is strongly computable. For computable $\beta>0$, the contraction $e^{-\beta H_a}$ is strongly computable. Neither statement requires a computable trace.
+\end{proposition}
+\begin{proof}
+A computable $\ell^2$ vector comes with finite rational approximations and certified norm errors. Approximate the input by one such finite vector. On its finite support, the integer energies and the required phases or exponentials are computable. The unitary has norm one, and the heat operator has norm at most one, so the input approximation error cannot increase. Approximate the finitely many output coefficients within the remaining norm-error budget.\end{proof}
+
+Thus computable finite-time evolution and computable action of the unnormalized heat operator do not imply computability of Gibbs normalization. This assertion concerns bounded operators acting on computable vectors; it is not a claim that the unbounded $H_a$ is computable on vectors supplied only with an $\ell^2$ name and an unverified domain promise.
+
+\section{Positive occupation penalties and a non-effective limit}
+\label{sec:regularization}
+
+For $\varepsilon\ge0$, define
+\[
+ h_{a,\varepsilon}(\mathbf n)=h_a(\mathbf n)+\varepsilon\nsum(\mathbf n),
+ \qquad Z_{a,\varepsilon}(\beta)=\sum_{\mathbf n}e^{-\beta h_{a,\varepsilon}(\mathbf n)}.
+\]
+Every nonvacuum state has $h_a\ge1$ and $\nsum\ge1$, while the known first baseline excitation has both values equal to one. Consequently
+\begin{equation}\label{eq:reg-gap}
+ \gap(H_{a,\varepsilon})=1+\varepsilon\quad\text{for all }\varepsilon\ge0.
+\end{equation}
+For $\varepsilon>0$, the coercive lower bound $h_{a,\varepsilon}\ge\varepsilon\nsum$ gives
+\[
+ \sum_{\mathbf n\notin B_L}e^{-\beta h_{a,\varepsilon}(\mathbf n)}
+ \le \frac{M r^{L+1}}{(1-r)^M},\qquad r=e^{-\beta\varepsilon}<1.
+\]
+This proves computability of $Z_{a,\varepsilon}(\beta)$ at positive computable parameters. It also gives a computable trace-norm approximation of the unnormalized and normalized Gibbs operators by finite diagonal matrices.
+
+\begin{proposition}[Convergence without a computable modulus]\label{prop:no-modulus}
+Fix $a$ with $W_a$ nonrecursive and a positive computable $\beta$. Then
+\[
+ Z_{a,\varepsilon}(\beta)\uparrow Z_a(\beta)
+ \quad(\varepsilon\downarrow0),
+\]
+but there is no computable convergence modulus, even along $\varepsilon=2^{-k}$. The corresponding heat operators and Gibbs states converge in trace norm without a computable modulus.
+\end{proposition}
+\begin{proof}
+Monotone convergence proves the scalar limit. Since all operators are diagonal and the heat-operator difference is positive,
+\[
+ \norm{e^{-\beta H_a}-e^{-\beta H_{a,\varepsilon}}}_1
+ =Z_a(\beta)-Z_{a,\varepsilon}(\beta).
+\]
+A computable modulus together with computability at positive $\varepsilon$ would compute $Z_a(\beta)$, contradicting~\eqref{eq:degree}. For normalized states,
+\[
+ \norm{\rho_{a,\beta}-\rho_{a,\varepsilon,\beta}}_1
+ \le 2\,\frac{Z_a(\beta)-Z_{a,\varepsilon}(\beta)}{Z_a(\beta)},
+\]
+so convergence holds. A computable modulus for those states would compute the limiting vacuum matrix element $1/Z_a(\beta)$, again a contradiction.\end{proof}
+
+\subsection{Norm-resolvent convergence is also non-effective}
+\begin{proposition}\label{prop:resolvent}
+For every $a$,
+\[
+ \norm{(H_a+1)^{-1}-(H_{a,\varepsilon}+1)^{-1}}\longrightarrow0
+ \quad(\varepsilon\downarrow0).
+\]
+If $W_a$ is nonrecursive, this convergence has no computable modulus along $\varepsilon=2^{-k}$.
+\end{proposition}
+\begin{proof}
+Outside the finite set $h_a\le L$, the difference of the two positive resolvent entries is at most $1/(L+1)$. On that finite set, every entry tends to zero, proving norm convergence.
+
+Suppose a computable modulus existed. For an input $e$, let $E_e=3+2e$ and $A_e=E_e+1$. Use the modulus to find a positive dyadic $\varepsilon_e$ at which the norm difference is at most $1/(2A_e)$. If the exceptional witness exists and has total occupation $N_e$, its resolvent entry difference is
+\[
+ \frac{\varepsilon_e N_e}{A_e(A_e+\varepsilon_e N_e)}.
+\]
+The stated norm bound implies $\varepsilon_e N_e\le A_e$. Hence any existing witness has every original coordinate at most $A_e/\varepsilon_e$, a computable bound. Searching $P(a,e,\mathbf x)=0$ in that finite box decides $W_a$, a contradiction.\end{proof}
+
+These are convergence statements for unbounded positive operators with specified domains. For $\varepsilon>0$, the maximal diagonal domain is $\mathcal D(H_a)\cap\mathcal D(\widehat N)$; positivity gives this equality directly. No bounded-perturbation theorem is being invoked.
+
+\section{The necessary occupation pathology}
+\label{sec:occupation}
+
+The impossibility of a computable cutoff has a strong quantitative expression.
+
+\begin{theorem}[All computable unbounded occupation penalties diverge]\label{thm:occupation}
+Let $W_a$ be nonrecursive. If $g:\N\to[0,\infty)$ is computable, nondecreasing, and unbounded, then for every real $\beta>0$,
+\begin{equation}\label{eq:g-diverge}
+ \Tr\bigl(g(\widehat N)e^{-\beta H_a}\bigr)=\infty.
+\end{equation}
+In particular, every positive real power of occupation has infinite expectation in the normalized Gibbs state.
+\end{theorem}
+\begin{proof}
+Suppose the trace were finite, bounded by an integer $C>0$. For an exceptional state with index $e\in W_a$, let $N_e$ be its total occupation. Its individual term gives
+\[
+ g(N_e)\le C\exp\bigl(\beta(3+2e)\bigr).
+\]
+Choose an integer $B>\beta$. Since $\mathrm e<4$,
+\[
+ g(N_e)\le C\,2^{2B(3+2e)}.
+\]
+Computability and unboundedness of $g$ allow us to find effectively a natural $L(e)$ with $g(L(e))>C\,2^{2B(3+2e)}$. For computable real-valued $g$, search by dovetailing strict lower-bound certifications; unboundedness ensures termination. Monotonicity gives $N_e<L(e)$. All original witness coordinates are bounded by $L(e)$, so finite search for $P(a,e,\mathbf x)=0$ decides $W_a$. The constants $C,B$ need not be known uniformly: their existence would supply a single finite program with those fixed integers, contradicting nonrecursiveness.
+
+For any real $p>0$, choose a positive rational $r<p$. The computable monotone unbounded function $g(n)=n^r$ is bounded by $n^p$ for $n\ge1$, so~\eqref{eq:g-diverge} implies the assertion for $p$. Normalization divides by a positive finite number and does not change divergence.\end{proof}
+
+The theorem requires effective growth in the \emph{occupation coordinates}. Merely asking a computable observable to have finite sublevel sets would be insufficient: $H_a$ itself has that property and finite thermal moments.
+
+\begin{corollary}[Singular response at zero penalty]
+For nonrecursive $W_a$ and every $\beta>0$,
+\[
+ \lim_{\varepsilon\downarrow0}
+ \frac{Z_a(\beta)-Z_{a,\varepsilon}(\beta)}{\varepsilon}=+\infty.
+\]
+Thus the right derivative with respect to the penalty coefficient is $-\infty$ at zero, although the partition function is continuous there and the spectral gap stays at least one.
+\end{corollary}
+\begin{proof}
+The difference quotient is the positive sum
+\[
+ \sum_{\mathbf n}e^{-\beta h_a(\mathbf n)}
+ \frac{1-e^{-\beta\varepsilon\nsum(\mathbf n)}}{\varepsilon}.
+\]
+As $\varepsilon\downarrow0$, its terms increase to $\beta\nsum(\mathbf n)e^{-\beta h_a(\mathbf n)}$. Apply monotone convergence and Theorem~\ref{thm:occupation}.\end{proof}
+
+These facts delimit the physical interpretation. The Gibbs state is a legitimate trace-one operator with finite energy and entropy, but it has infinite mean bare boson number. A finite occupation truncation is a computable finite system; recovering the untruncated equilibrium to arbitrary certified accuracy is the noncomputable operation. The theorem gives no procedure for preparing the Gibbs state or solving halting by laboratory measurements.
+
+\section{An explicit five-variable demonstration}
+\label{sec:example}
+
+The universal coefficient list is not available, so the executable example deliberately uses the decidable set of squares. Take $P(e,x)=e-x^2$. One product auxiliary $z=tx$ suffices. With variables $(j,t,e,x,z)$, set
+\begin{align*}
+ Q={}&[t(t-1)]^2+[t(j-3-2e)]^2+[te-zx]^2\\
+ &+[(1-t)e]^2+[(1-t)x]^2+[z-tx]^2,\\
+ h={}&j+(1+j+t+e+x+z)Q.
+\end{align*}
+The baseline is $(j,0,0,0,0)$ for every $j$. The exceptional states are exactly
+\[
+ (j,t,e,x,z)=(3+2k^2,1,k^2,k,k),\qquad k\in\N.
+\]
+At $\beta=\log2$,
+\[
+ Z_{\mathrm{square}}=2+R_{\mathrm{square}}
+       +\sum_{k\ge0}2^{-3-2k^2}.
+\]
+Here both terms beyond the baseline are computable. The example tests the compiler and spectral decomposition; it is not an example of noncomputability or divergent occupation moments.
+
+The archive also includes $P(a,e,x)=e-a-x^2$, demonstrating an external parameter that enters the gate equations but is excluded from total occupation. A separate higher-degree symbolic input tests reduction to quartic $Q$ and quintic $h$ even with negative coefficients and a nonzero constant term.
+
+\subsection{Reproducible verification}
+The code carries out symbolic substitution of the gate definitions, independent bounded enumeration that varies auxiliary variables freely, exact integer gap checks, and exact rational partition calculations at $\beta=\log2$. It checks a positive-sum decoder using successive weights with ratio $9/16>1/2$, so that separated base digits cannot explain its success. The recorded output is in \texttt{code/verification\_results.json}.
+
+The bounded calculations check the algebraic implementation, not the infinitary theorem. In particular, they neither verify that an arbitrary supplied polynomial is single-fold nor implement an oracle for a halting set. The included examples and their enumeration oracles are decidable.
+
+\section{Relation to earlier work and novelty assessment}
+\label{sec:prior}
+
+The correspondence between integer polynomials and polynomials of number operators is established prior art. Kieu used this relation in a quantum reformulation of Hilbert's tenth problem~\cite{Kieu2004}. Smith's analysis identified problems with the proposed decision procedure and discussed unique-ground-state constructions using more general Diophantine functions and noncomputable cooling bounds~\cite{Smith2006}. Our proof uses the spectral correspondence and makes no hypercomputation claim.
+
+Chabaud, Joseph, Mehraban, and Motamedi prove undecidability of bosonic ground-energy estimation for bounded-degree polynomial Hamiltonians; Theorem 5.6 of their full version gives degree-eight hardness in their quadrature convention~\cite{ChabaudEtAl2026}. Here the ground state and gap are known, and the information appears in finite-temperature normalization of one fixed Hamiltonian. Our degree-five bound is in number operators, or degree ten in quadrature words; it is not an improvement of their degree-eight ground-energy result.
+
+Noncomputable halting partition sums also predate this note. Tadaki studies generalized halting probabilities and their statistical interpretation~\cite{Tadaki2002,Tadaki2008}. Baez and Stay study Gibbs ensembles on halting programs and explain both noncomputable partition values and recovery of computability by a positive runtime penalty~\cite{BaezStay2012}. The weighted-sum mechanism and the broad idea of computable regularization therefore require no novelty claim here.
+
+Calude and Tadaki investigate spectral representations of computably enumerable sets through bosonic polynomial observables~\cite{CaludeTadaki2013}. The spectral-gap undecidability theorem for spin systems concerns a different setting of families in a thermodynamic limit~\cite{CubittEtAl2015}; the present construction uses a fixed finite number of infinite-dimensional modes and has a prescribed gap.
+
+The candidate contribution is the \emph{simultaneous algebraic realization}: a single quintic polynomial template with a common finite number of modes, a prescribed set of spectral values, known unique lowest states, compact resolvent, all-temperature trace finiteness, exact realization of all c.e. degrees, and the coefficient-regularization theorems. The single-fold input controls the number of low-energy exceptional witnesses. Ordinary unrestricted Diophantine representation would allow infinitely many witnesses at a single label, destroying the compact-resolvent and trace-class arguments.
+
+The primary-source searches performed for this note did not locate this exact conjunction. That finding is not a priority certificate. The appropriate status is a proved consequence relative to the named arithmetic input, with a candidate novelty claim requiring specialist review. We do not present it as an independently certified major breakthrough or as a solution to a previously named open problem.
+
+\section{What remains to be established for a stronger claim}
+\label{sec:limits}
+
+Three tasks would materially strengthen the result. First, independently rebuild and audit the imported single-fold representation proof, including agreement of its formal statement with~\eqref{eq:sf}. Second, extract actual numerical coefficients for a universal $P$, making the fixed mode count and universal Hamiltonian numerical rather than existential. Third, obtain a specialist priority review of the simultaneous constraints and the c.e.-degree classification. None is replaced by the finite checks in this archive.
+
+The argument here does already settle the transfer from the exact arithmetic hypothesis to the stated analytic and computability conclusions. It also gives a reusable compiler. Any future numerical single-fold universal polynomial can be inserted without changing the proofs of the trace decomposition, all-temperature degree theorem, or regularization results.
+
+\appendix
+\section{Dependency and artifact ledger}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.67\textwidth}@{}}
+\toprule
+Component & Status in this archive \\
+\midrule
+\endhead
+Single-fold Diophantine theorem & Imported from the pinned OpenAI source. Exact statement inspected; no independent transitive Lean build. \\
+Quadratic residual compiler & Explicit construction and proof in Section~\ref{sec:compiler}; implementation with symbolic and exhaustive finite checks. \\
+Spectral and thermal assertions & Complete proofs relative to the imported theorem; not machine formalized here. \\
+Positive weighted-sum lemma & Complete oracle-reduction proof; a decidable numerical demonstration exercises strict residual bounds. \\
+Universal coefficients & Existential in the source; not fabricated or supplied as numerical data. \\
+Novelty & Closest primary predecessors compared; priority unverified. \\
+\bottomrule
+\end{longtable}
+
+\noindent Files include the TeX source and compiled PDF, a generic compiler, two explicit decidable examples, generated polynomial descriptions, exact verification output, a bibliography, a novelty audit, and a source manifest containing pinned paths and content hashes. Build and verification commands are in \texttt{README.md} and \texttt{code/README.md}.
+
+\section{A prospective formalization boundary}
+
+A formal proof should isolate $\Psf$ at the interface: from a proof that $P$ represents the universal relation with unique complete witnesses, derive the exact zero-fiber theorem for $Q$. The first independently useful targets are the finite algebraic compiler semantics, the regular-state inequality $h\ge1+\nsum$, the explicit baseline identities, and formula~\eqref{eq:multiplicity}. The next layer requires computable analysis for positive-series tail bounds and Lemma~\ref{lem:positive}. Operator claims can then be stated for diagonal multiplication on $\ell^2(\N^M)$ before introducing Fock terminology. This is a plan for additional verification, not an accompanying formal certificate.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

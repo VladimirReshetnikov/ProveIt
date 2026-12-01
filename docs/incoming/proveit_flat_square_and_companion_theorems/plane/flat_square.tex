@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={A flat square that escapes every Hilbert-Schmidt ellipsoid},pdfsubject={A planar counterexample to Shklyaev's enclosure question}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\cost}{\mathcal E_2}
+\newcommand{\lip}{\operatorname{Lip}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Q}{Q}
+\title{A flat square that escapes every Hilbert--Schmidt ellipsoid}
+\author{Research note accompanying the ProveIt geometry collection}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a $C^1$ embedding of the Euclidean unit square into a real Hilbert space that preserves its first fundamental form exactly. Every translated Hilbert--Schmidt ellipsoid meets the surface in area zero. The embedding can be arbitrarily close in $C^1$ to the ordinary planar inclusion. This answers negatively the planar question following Proposition 4 of Shklyaev (2025). The proof computes the exact least Hilbert--Schmidt norm of an ellipsoid containing a trigonometric image. In target dimension $m$ the worst cost for a $1$-Lipschitz image of the square is of order $\sqrt{\log(2+m)}$. For maps with Dini-continuous first derivative, containment in a Hilbert--Schmidt ellipsoid always holds.
+\end{abstract}
+
+\section{The question at dimension two}
+
+In a real Hilbert space $H$, consider sets $z+T(B_U)$, where $U$ is a real Hilbert space, $B_U$ its closed unit ball, and $T:U\to H$ is Hilbert--Schmidt. Their semiaxes are the singular values of $T$, and the sum of the squares of the semiaxes is $\|T\|_{\HS}^2$. Such ellipsoids are compact, since $B_U$ is weakly compact and $T$ is compact. Allowing the centre, orientation and auxiliary space to vary, write
+\[
+ \cost(K)=\inf\{\|T\|_{\HS}:K\subset z+T(B_U)\},\qquad \inf\varnothing=+\infty .
+\]
+We use normalized Lebesgue measure on $Q=[0,1]^2$, denoted by $|\cdot|$.
+
+Shklyaev proved that every Lipschitz image of a compact subset of the line in a Hilbert space lies in a Hilbert--Schmidt ellipsoid. He identified the two-dimensional domain as an open case and observed that the extension fails in dimensions at least three \cite[Prop.~4 and following paragraph]{shk}. His later paper addresses density of sums of elements of a planar Lipschitz image \cite{later}. The question here concerns containment of the image itself.
+
+The problem arose here by following the ProveIt geometry notes on rigid enclosures for a curve of prescribed length. Their three-dimensional argument charges repeated excursions between support planes against the length of the curve \cite{repo}. The companion paper on harmonic ellipsoids develops this idea in all dimensions. The present paper asks what happens when a second parameter is added. Its proofs are independent of those in the companion paper.
+
+\begin{theorem}\label{main}
+For every $\varepsilon>0$ there is a $C^1$ embedding $G:Q\to\R^2\oplus\ell^2$ such that
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item $\|G-\iota\|_{C^1}<\varepsilon$, where $\iota(x)=(x,0)$,
+\item $\langle DG(x)v,DG(x)w\rangle=\langle v,w\rangle$ everywhere,
+\item for every Hilbert--Schmidt ellipsoid $E$, $|G^{-1}(E)|=0$.
+\end{enumerate}
+In particular, countably many such ellipsoids cannot cover the image. On the embedded surface, Riemannian area is exactly area in the parameter square.
+\end{theorem}
+
+Here $C^1$ maps on the square are restrictions of maps defined in a neighborhood. Property (ii) preserves the length of paths and the induced intrinsic distance. Chord lengths in the ambient space can be smaller. The map we construct has a linear first projection, so it is also globally bi-Lipschitz for chord distances.
+
+\section{An exact computation on a trigonometric image}
+
+Let $I$ consist of one representative of each pair $\{k,-k\}$ of nonzero frequencies $k\in\Z^2$. For definiteness take the first coordinate positive, or zero with second coordinate positive. For $b_k\geq0$, $\sum b_k^2<\infty$, put
+\[
+ F_b(x)=\big(b_k\cos(2\pi k\cdot x),\,b_k\sin(2\pi k\cdot x)\big)_{k\in I}.
+\]
+The series converges uniformly in Hilbert norm. Each pair traces a circle of fixed radius and the different frequencies are orthogonal in $L^2(Q)$.
+
+\begin{theorem}\label{exact}
+The least enclosing cost is $\cost(F_b(Q))=\sqrt2\sum_{k\in I} b_k$ in the extended nonnegative reals. If the sum diverges, then $F_b^{-1}(E)$ has measure zero for every translated Hilbert--Schmidt ellipsoid $E$.
+\end{theorem}
+\begin{proof}
+For finite $J\subset I$, form $v_J(x)$ by placing $(\sqrt2\cos(2\pi k\cdot x),\sqrt2\sin(2\pi k\cdot x))$ in the $k$th pair for $k\in J$, with zeros elsewhere. Its nonzero coordinate functions are orthonormal and have mean zero. For every $x$,
+\[
+ \langle F_b(x),v_J(x)\rangle=\sqrt2\sum_{k\in J}b_k .
+\]
+Suppose $F_b(A)\subset z+T(B_U)$ for a measurable $A\subset Q$. The support bound for the ellipsoid gives
+$\langle F_b(x)-z,v_J(x)\rangle\leq\|T^*v_J(x)\|$ on $A$. Orthogonality, with $e$ running over the selected coordinate unit vectors, gives
+\[
+ \int_Q\|T^*v_J\|^2=\sum_e\|T^*e\|^2\leq\|T\|_{\HS}^2,
+ \qquad \int_Q |\langle z,v_J\rangle|^2\leq\|z\|^2 .
+\]
+Integrating over $A$ and applying Cauchy--Schwarz yields
+\begin{equation}\label{subset}
+ |A|\sqrt2\sum_{k\in J} b_k
+ \leq |A|^{1/2}(\|T\|_{\HS}+\|z\|).
+\end{equation}
+This proves the null-set assertion. For $A=Q$ the centre term integrates to zero, yielding the precise lower bound $\sqrt2\sum b_k\leq\|T\|_{\HS}$.
+
+Conversely, let $S=\sum b_k<\infty$. If $S>0$, use the diagonal operator whose two axes at frequency $k$ both equal $\sqrt{S b_k}$. Each $F_b(x)$ belongs to its image of the unit ball, since the sum of its squared normalized coordinates is $\sum_{b_k>0}b_k/S=1$. The squared Hilbert--Schmidt norm is $2S^2$. The zero map handles $S=0$.
+\end{proof}
+
+\section{Construction of the square}
+
+For $k\in I$ take $s=\|k\|_\infty$ and
+\begin{equation}\label{coeff}
+ b_k=\frac{1}{s^2\log(2+s)} .
+\end{equation}
+Exactly $4s$ representatives lie on shell $s$, and $s^2\leq |k|^2\leq2s^2$. Thus
+\[
+ \sum_{k\in I} b_k=4\sum_{s\geq1}\frac1{s\log(2+s)}=\infty,
+ \qquad
+ \sum_{k\in I}|k|^2 b_k^2\leq8\sum_{s\geq1}\frac1{s\log^2(2+s)}<\infty .
+\]
+The second estimate ensures uniform convergence of the first derivatives in operator norm: the squared norm of any derivative tail in any unit direction is at most $(2\pi)^2\sum_{\rm tail}|k|^2 b_k^2$. The function series and the derivative series therefore define a $C^1$ map on all of $\R^2$.
+
+There is a further identity. Differentiating both members of each sine--cosine pair gives
+\[
+ \langle DF_b(x)v,DF_b(x)w\rangle
+ =(2\pi)^2\sum_{k\in I} b_k^2(k\cdot v)(k\cdot w)
+ =\lambda^2\langle v,w\rangle,\quad
+ \lambda^2=2\pi^2\sum_{k\in I} |k|^2 b_k^2 .
+\]
+Indeed each rank-one matrix $kk^{\mathsf T}$ is unchanged by reversing $k$. The full sum is invariant under coordinate reflections and interchange, which make its off-diagonal entries zero and its diagonal entries equal.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $\delta>0$ set
+\[
+ G_\delta(x)=\frac{(x,\delta F_b(x))}{\sqrt{1+\delta^2\lambda^2}} .
+\]
+The identity above proves (ii). The first coordinate projection gives a Lipschitz inverse on the image, and $G_\delta\to\iota$ in $C^1(Q)$ as $\delta\downarrow0$. Finally, projecting an ellipsoid onto the second summand and rescaling gives a Hilbert--Schmidt ellipsoid, since composition with a bounded operator preserves the Hilbert--Schmidt property. Equation~\eqref{subset} proves (iii).
+\end{proof}
+
+The same frequencies give an example without boundary. The map $F_b/\lambda$ descends to the flat torus $\R^2/\Z^2$. The pairs for $(1,0)$ and $(0,1)$ recover both coordinates modulo one, so this map is an injective immersion. Compactness makes it an embedding. Theorem~\ref{exact} shows that every Hilbert--Schmidt ellipsoid meets this intrinsically flat torus in area zero as well.
+
+\section{The finite-dimensional price}
+
+For positive integers $p,m$, define
+\[
+ M_p(m)=\sup\{\cost(f([0,1]^p)): f:[0,1]^p\to\R^m,\ \lip(f)\leq1\},
+\]
+with Euclidean metrics. The next theorem quantifies the dimension change. The constants in $\asymp_p$ depend only on $p$.
+\begin{theorem}\label{rate}
+For all $m\geq1$,
+\[
+ M_1(m)=\tfrac12,\qquad
+ M_2(m)\asymp\sqrt{\log(2+m)},\qquad
+ M_p(m)\asymp_p m^{1/2-1/p}\quad (p\geq3).
+\]
+\end{theorem}
+
+\paragraph{The line.}
+For a $1$-Lipschitz $f:[0,1]\to\R^m$ define $Tu=\int_0^1f'(s)u(s)\dd s$ on real $L^2[0,1]$. By Parseval (or by computing $T^*$ on the coordinate basis), $\|T\|_{\HS}^2=\int_0^1|f'|^2\leq1$. Now
+\[
+ f(t)-\tfrac12(f(0)+f(1))=T(\mathbf1_{[0,t]}-\tfrac12).
+\]
+The input has norm $1/2$ for every $t$. A unit line segment requires an axis of at least $1/2$, proving equality. The same integral argument applies to Hilbert-valued absolutely continuous curves parametrized by arclength, by the Hilbert-space fundamental theorem of calculus. In particular, the image under $G_\delta$ of every straight segment of length $L$ lies in an ellipsoid of cost at most $L/2$, even though every positive-area subset of the same surface has infinite cost. This links the curve and surface statements directly.
+
+\paragraph{The planar lower bound.}
+Restrict to shells $1\leq s\leq n$, now using $b_k=s^{-2}$ on those shells. There are $m_n=(2n+1)^2-1$ real coordinates. The Lipschitz constant is at most $C\sqrt{\log(2+n)}$ by the derivative formula, while $\cost(F_b(Q))=4\sqrt2\sum_{s=1}^n1/s$. Dividing by the Lipschitz bound proves $M_2(m_n)\geq c\sqrt{\log(2+n)}$. Isometric inclusion into more coordinates leaves $\cost$ unchanged, by orthogonal projection back. The successive $m_n$ are within a fixed factor, and a segment handles small $m$.
+
+\paragraph{The lower bound for $p\geq3$.}
+Set $n=\lfloor m^{1/p}\rfloor$. At the centres of the $n^p$ grid cubes of side $1/n$, put disjoint open balls of radius $r=1/(3n)$. Associate an orthogonal coordinate to each ball and set that coordinate to $(r-|x-c|)_+$ for centre $c$. Along every line segment the resulting path has speed at most one almost everywhere, by disjointness, and it is piecewise Lipschitz there. Thus the map is $1$-Lipschitz. Every selected coordinate has range $r$; for an enclosing ellipsoid this implies $2\|T^*e_j\|\geq r$. Summing squares gives $\cost\geq r n^{p/2}/2\gtrsim_p m^{1/2-1/p}$.
+
+\paragraph{Upper bounds by a periodic grid.}
+Fix $p\geq2$ and take $n=\lceil m^{1/p}\rceil$, $q=2n$. On the finite torus $D=(\Z/q\Z)^p$ use uniform probability measure. Fold each coordinate $i\in\{0,\dots,q-1\}$ to $\min(i,q-i)/n$, and let $u$ be $f$ sampled at the resulting grid points. Neighbours map to points at most $1/n$ apart. A real orthonormal Fourier basis of $L^2(D)$ consists of the constant and real sine/cosine modes (including the real self-conjugate characters). Each basis function has absolute value at most $\sqrt2$. Let $\psi_\nu$ be its nonconstant members, $a_\nu\in\R^m$ the corresponding coefficient vectors and $\bar u$ the mean. Their graph Laplacian eigenvalues, counted with multiplicity, are
+\[
+ \lambda(k)=4\sum_{j=1}^p\sin^2(\pi k_j/q),\qquad k\in D\setminus\{0\}.
+\]
+Parseval applied to the forward differences in each coordinate gives
+\[
+ \sum_\nu\lambda_\nu\|a_\nu\|^2
+ =\sum_{j=1}^p q^{-p}\sum_{x\in D}\|u(x+e_j)-u(x)\|^2\leq p/n^2 .
+\]
+Define $Ae_\nu=\sqrt{\lambda_\nu}a_\nu$. Then $u(x)-\bar u=Av(x)$ with $v_\nu(x)=\psi_\nu(x)/\sqrt{\lambda_\nu}$ and $\|v(x)\|\leq R=(2\sum_{k\ne0}1/\lambda(k))^{1/2}$.
+
+Represent each $k_j$ by an integer of magnitude $\leq q/2$. The chord bound on sine gives $\lambda(k)\geq16\|k\|_\infty^2/q^2$. There are at most $C_p s^{p-1}$ representatives with $\|k\|_\infty=s$, hence
+\[
+ R^2\leq C_p q^2\sum_{s=1}^{q/2}s^{p-3}.
+\]
+The sampled image lies in an ellipsoid of cost at most $R\sqrt p/n$. Each point of $f([0,1]^p)$ is within $h=\sqrt p/n$ of the sampled image. The whole image therefore lies in the ellipsoid given by centre $\bar u$ and the block operator $\sqrt2[RA,\, h I_m]$ on a Hilbert direct sum: the two independent unit-ball inputs have joint norm at most $\sqrt2$. Its cost is at most $\sqrt2(R\sqrt p/n+h\sqrt m)$. With the stated choice of $n$, this is $O(\sqrt{\log(2+m)})$ for $p=2$ and $O_p(m^{1/2-1/p})$ for $p>2$. This completes the proof of Theorem~\ref{rate}.\hfill$\square$
+
+\section{A positive result with more regularity}
+
+\begin{proposition}\label{dini}
+Let $f:Q\to H$ be $C^1$ and suppose the modulus of continuity $\omega$ of $Df$ satisfies $\int_0^1\omega(t)\dd t/t<\infty$. Then $\cost(f(Q))<\infty$. In particular every $C^{1,\alpha}$ square, $\alpha>0$, lies in some Hilbert--Schmidt ellipsoid.
+\end{proposition}
+\begin{proof}
+Use nested dyadic triangulations obtained by dividing each grid square along the same diagonal. Write $P_jf$ for nodal piecewise affine interpolation on the mesh $2^{-j}$. Taylor's formula and cancellation of affine functions give
+\[
+ \|f-P_j f\|_\infty\leq\sqrt2\,2^{-j}\omega(\sqrt2\,2^{-j}).
+\]
+Indeed the linear parts cancel after barycentric averaging at the three vertices of the containing triangle. Put $\eta_j=\omega(\sqrt2\,2^{-j})$; the Dini assumption gives $\sum_j\eta_j<\infty$. The increment $P_{j+1}f-P_j f$ interpolates its nodal defects $d_{j,v}=f(v)-P_j f(v)$ on the finer grid. At any $x$ its barycentric coefficient vector $\beta_j(x)$ has nonnegative entries summing to one, hence norm at most one. There are $O(4^j)$ vertices, so $\sum_v\|d_{j,v}\|^2\leq C\eta_j^2$.
+
+Omit zero levels and define an operator with columns $d_{j,v}/\sqrt{\eta_j}$. Its Hilbert--Schmidt norm squared is at most $C\sum_j\eta_j$. The direct sum of inputs $\sqrt{\eta_j}\beta_j(x)$ has squared norm at most $\sum_j\eta_j$. Their image equals $f(x)-P_0f(x)$ by uniform convergence of the interpolants. Append the finitely many columns of the level-zero interpolant and its barycentric inputs to the same operator. A fixed rescaling now gives the desired ellipsoid.
+\end{proof}
+
+The positive result leaves a finer question: which derivative moduli force a common upper bound for the enclosing cost of all maps with that modulus and bounded $C^1$ norm? The Dini integral is a sufficient condition. Another quantitative question is whether $M_2(m)/\sqrt{\log m}$ has a limit and, if so, what its value is.
+
+\paragraph{Provenance and checks.}
+The main counterexample is an answer to the question on p.~872 of \cite{shk}. We have not established historical priority over every later treatment. The new results in this note are human-readable proofs. The accompanying \texttt{check\_spectrum.py} checks finite-dimensional instances of the spectral formulas. The infinite-series and universal statements follow from the proofs above.
+
+\begin{thebibliography}{9}
+\bibitem{shk} K.~S.~Shklyaev, On the density of the additive semigroup generated by a subset of a Hilbert--Schmidt ellipsoid, \emph{Sb. Math.} \textbf{216} (2025), 864--875. \href{https://doi.org/10.4213/sm10132e}{DOI 10.4213/sm10132e}, especially Section 4.
+\bibitem{later} K.~S.~Shklyaev, Density of sums of elements of a Lipschitz image of a two-dimensional compact set in a Hilbert space, \emph{Izv. Math.} \textbf{90} (2026), 1049--1062. \href{https://doi.org/10.4213/im9719}{DOI 10.4213/im9719}.
+\bibitem{repo} V.~Reshetnikov, \emph{ProveIt}, geometry notes on enclosures for unit-length space curves. See \href{https://github.com/VladimirReshetnikov/ProveIt/blob/06f515036a46eec66ed1302fd297899c1359391e/Logic/PrimitiveRecursiveArithmetic/docs/proofs/geometry/space_worm_bounds_2026-11-20/prism.tex}{Reducing a curve to a prism}, revision \texttt{06f515036a46}.
+\end{thebibliography}
+\end{document}

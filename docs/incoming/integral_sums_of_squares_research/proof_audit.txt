@@ -1,0 +1,68 @@
+PROOF AUDIT -- DECEMBER 1, 2026
+
+Scope: independent mathematical review within this research session.
+This is not external peer review and not a Lean kernel certificate.
+
+CORE CHECKS
+1. Source scope. The chosen UnitVectorsFromGramTheorem is total on all
+   positive-definite integral Gram inputs. The promise-only RotationTheorem
+   was not used unqualified on non-promised candidates.
+2. Unit vectors. In an integral positive-definite lattice distinct unit
+   directions are orthogonal. Filtering the source output and checking
+   U^T Q U=I supplies a sound positive witness.
+3. Cauchy-Binet row bound. Each extra nonzero row produces a distinct
+   single-exchange nonzero minor, giving m<=n+D-1.
+4. Nonprimitive inputs. Saturation of the image was explicitly included.
+   Complement determinant is D/a^2, not automatically D.
+5. Complement enumeration. Primitive shortest projections and integral
+   prefix determinants justify the k^2 D Gram-entry bound. No fast HKZ
+   computation is assumed; the reduced basis is used only for existence.
+6. Gluing. The pairing is bilinear modulo Z, permitting odd unimodular
+   lattices. An even-only discriminant condition would be incorrect.
+7. Cubic recognition. An integral unimodular completion need not be Z^N.
+   Exact standard-lattice recognition is retained after gluing.
+8. Coordinates. With basis C of the overlattice and U^T(C^T Q C)U=I,
+   B=U^{-1}C^{-1}J is integral and B^T B=G.
+9. All orbits. The inclusion of the fixed domain lattice is preserved.
+   Different isometries of one ambient completion differ only by signed
+   coordinate permutations. One verified isometry per completion suffices.
+10. Counting. Needed isotropic subgroups have order<=D, so at most
+    floor(log2D) generators suffice, drawn from a group of size<=D^2.
+11. Probability. Positive witnesses never fail verification. All-orbit
+    completeness uses a union bound over at most F(D) candidate tuples.
+    Negative answers/minimality are bounded-error, not deterministic
+    nonexistence/optimality certificates from the quantum implementation.
+12. Bit cost. Rational lifts, HNF bases, source outputs and coordinate
+    extraction have polynomial encoding length. Large coefficients and
+    conditioning are not silently treated as unit-cost real arithmetic.
+13. Accuracy input. An integer p>=2 specifies epsilon=2^(-p); time is
+    polynomial in beta+p. The quasipolynomial corollary fixes p or assumes
+    p is polynomially bounded in beta, not merely short to encode.
+
+CHANGES MADE DURING REVIEW
+  - Replaced a promise-only rotation input with the total unit-vector input.
+  - Added the nonprimitive saturation step and the square-factor test case.
+  - Strengthened the initial complement box from an exponential-in-k bound
+    to k^2 D, improving the final exponent to D^2 log(D+2).
+  - Strengthened minimum-only search to all signed-row-permutation orbits.
+  - Distinguished always-valid factors from probabilistic completeness.
+  - Recognized Plesken/GAP as prior all-factorization algorithms; restricted
+    the novelty claim to the displayed quantitative bounds.
+  - Made accuracy encoding explicit and corrected the corollary's precision
+    condition. Added the alternative LLL bound used by the reference code.
+
+COMPUTATIONAL CHECKS
+  code/verification_results.json records 20 completed exact checks.
+  Scalar minima were cross-checked by independent direct enumeration.
+  A2 and a unimodular shear by 10^6 give explicit minimum three-row factors.
+  E8 is correctly rejected despite being positive definite and unimodular.
+  D8 has three computed integral unimodular overlattices, exactly one cubic;
+  the two even completions are correctly rejected by cubic recognition.
+  Explicit resource-limit exceptions do not become false negative answers.
+  These checks validate examples, not the asymptotic quantum algorithm.
+
+PRIORITY
+  The targeted search did not locate the same determinant-uniform bound.
+  That finding does not prove novelty, independent acceptance, or historical
+  priority. The paper contains a proved extension under its stated input;
+  its ultimate significance is for further mathematical assessment.

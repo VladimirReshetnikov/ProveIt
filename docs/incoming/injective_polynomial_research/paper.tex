@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\height}{\operatorname{ht}}
+\newcommand{\cE}{\mathcal E}
+\title{\textbf{Polynomial injections with undecidable images}\\[5pt]\large Single-fold universality, efficient inversion off powers, and noncomputable inverse growth}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem announced in OpenAI's mathematics repository, we prove that every computably enumerable set $S\subseteq\N$ is the exact trace of the range of a fixed injective integer polynomial on the perfect squares. More precisely, there are $m$ and $P\in\Z[A,W_1,\dots,W_m]$ with $P:\N^{m+1}\to\N$ injective, $a^2\in\im P$ precisely when $a\in S$, and deterministic polynomial-bit-time membership and inversion on every nonsquare input. The range satisfies an explicit $O(\sqrt X\log(2+X))$ counting bound. Analogous results hold on $r$th powers for any fixed $r\ge2$. For a suitable complete halting set, the maximum input height at output at most $X$ eventually exceeds every total computable function, and has exactly the Turing degree of the halting problem. A separate construction gives cubic polynomial injections into a fixed-dimensional integer lattice with the same universality on a coordinate line. We also show that the square-trace assertion is logically equivalent to the single-fold theorem itself. All new deductions have elementary, explicit proofs; the existence of the underlying single-fold polynomial is the imported premise.
+\end{abstract}
+
+\section{Premise and main result}
+Throughout $\N=\{0,1,2,\ldots\}$. All polynomial coefficients are integers unless otherwise specified. Computability is ordinary Turing computability and bit complexity is measured in binary encodings. A polynomial map is injective on its indicated \emph{integer} domain; we make no claim of injectivity on a real or rational domain.
+
+We use the following theorem, as requested taking the repository's claimed results to be correct. In the source it is Theorem 1.1 of \emph{Single-fold Diophantine representations}, family 242 of OpenAI's repository~\cite{singlefold,scope}. Its comparator statement~\cite{comparator} expresses existence and uniqueness of the entire natural-number witness vector.
+
+\medskip
+\noindent\textbf{Single-fold hypothesis (SF).} For every $n\ge1$ and every computably enumerable (c.e.) set $S\subseteq\N^n$, there are $k\ge1$ and $D\in\Z[A_1,\ldots,A_n,W_1,\ldots,W_k]$ such that for every $a\in\N^n$,
+\[
+ \#\{w\in\N^k:D(a,w)=0\}=\begin{cases}1&a\in S,\\0&a\notin S.\end{cases}
+\]
+\medskip
+The source's formalization scope covers this theorem. We have inspected the published statement, not rebuilt the original Lean project. The new theorems below are proved in ordinary mathematics using (SF).
+
+\begin{theorem}[Universal square-trace injection]\label{thm:main}
+Assume (SF). For every c.e. $S\subseteq\N$, there exist a positive integer $m$ and an integer polynomial $P:\N^{m+1}\to\N$ of degree at most $2m+18$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $P$ is injective on its entire domain, not just on a Diophantine subset.
+\item For every $a\in\N$, $a^2\in\im P$ if and only if $a\in S$. If so, the unique preimage has first coordinate $a$.
+\item There is a deterministic algorithm which, given a nonsquare $y\in\N$, decides whether $y\in\im P$, and if so produces its unique preimage, in time polynomial in $\log(2+y)$.
+\item Writing $U=\lfloor\sqrt X\rfloor$, for every integer $X\ge1$,
+\[
+ \#(\im P\cap[0,X])\le U+1+2U(1+\log U).
+\]
+In particular the image has asymptotic density zero.
+\item For each fixed $P$ constructed here, $\im P\equiv_T S$. For nonempty proper $S$, the equivalence holds under polynomial-time many-one reductions.
+\end{enumerate}
+\end{theorem}
+The degree bound is in terms of the number $m$ of witness variables after quadratic circuit normalization. The theorem is existential in the coefficients and dimension; it does not assert a numerical bound on $m$ or supply the hard-set coefficients.
+
+The important point is not merely that a polynomial equation can have a unique solution. The same fixed polynomial is injective everywhere, and its image is undecidable exactly on an explicitly recognizable sparse subset of potential outputs. Off that subset even the inverse is efficiently computable. In particular there is no conflict with the familiar decidability of evaluating a fixed polynomial.
+
+\section{Two elementary ingredients}
+\begin{lemma}[Single-fold quadratic normalization]\label{lem:quad}
+Under (SF), for each c.e. $S\subseteq\N$ there are finitely many degree-at-most-two polynomials $q_1,\ldots,q_\ell\in\Z[A,W_1,\ldots,W_m]$ such that the common zero fiber over $a$ has exactly one natural witness $w$ if $a\in S$, and none otherwise. Consequently
+\[
+ F(a,w)=\sum_{i=1}^{\ell}q_i(a,w)^2
+\]
+has degree at most four, is nonnegative everywhere on the real domain, and has the same natural zero fibers.
+\end{lemma}
+\begin{proof}
+Take $D$ from (SF). Split its coefficients into positive and negative parts so $D=D_+-D_-$ and both parts have nonnegative integer coefficients. Evaluate $D_+$ and $D_-$ by finite arithmetic circuits with natural constants and binary addition and multiplication. Give every internal gate its own new natural variable $z$. The gate constraints have forms $z-c=0$, $z-x-y=0$ and $z-xy=0$ (inputs can be original coordinates or earlier gate variables). Include equality of the two final output values. For fixed original inputs every gate is uniquely forced in topological order and its value is natural. The resulting conjunction is satisfiable exactly when $D=0$, with one and only one extension of every original witness. Rename the full witness tuple $w$. Squaring and adding the constraints does not change their common zeros, by nonnegativity of integer squares. This also proves the degree assertion.
+\end{proof}
+
+\begin{lemma}[Efficient integer-coefficient packing]\label{lem:pack}
+For every fixed $m\ge1$ there is a degree-$m$ polynomial $C_m\in\Z[W_1,\ldots,W_m]$ mapping $\N^m$ injectively into $\N_{>0}$. Membership in its range and inversion on its range take time polynomial in the binary length of the argument.
+\end{lemma}
+\begin{proof}
+Let $b_i=w_1+\cdots+w_i+i-1$ for $1\le i\le m$. These are precisely all tuples of strictly increasing nonnegative integers. Define
+\[
+ C_m(w)=1+m!\sum_{i=1}^m\binom{b_i}{i},\qquad
+ \binom{b}{i}=\frac{b(b-1)\cdots(b-i+1)}{i!}.
+\]
+Because $i!$ divides $m!$, this expression has integer coefficients and degree $m$. The rank $R=\sum_i\binom{b_i}{i}$ is the usual combinatorial number-system rank. For completeness, to decode $R\ge0$, choose the largest $b_m\ge m-1$ with $\binom{b_m}{m}\le R$ and subtract that binomial. Pascal's identity bounds the remainder strictly below $\binom{b_m}{m-1}$. Repeat in descending order. This gives $b_{m-1}<b_m$, and the same argument at every step gives a strictly increasing tuple. At $i=1$ the remainder is exhausted. Conversely, the sum of the first $i-1$ terms for any strictly increasing tuple with last entry $b_i$ is at most $\binom{b_i}{i-1}-1$ by the hockey-stick identity (including zero when $b_i=i-1$). Thus greedy decoding recovers the original tuple. This proves bijectivity of the rank. Recover $w_1=b_1$ and $w_i=b_i-b_{i-1}-1$ for $i\ge2$.
+
+For an input $c$, first reject unless $c\ge1$ and $m!\mid c-1$. Decode $R=(c-1)/m!$. At step $i$ the search for $b_i$ can use binary search in $[i-1,R+ i+1]$ with $R$ the current remainder: $\binom{R+i+1}{i}>R$. Each binomial is computed by a fixed number of integer multiplications and an exact division, of bit length polynomial in the input length. There are $m$ steps. This gives the asserted bit complexity, including writing the recovered tuple.
+\end{proof}
+
+\section{Construction and proof of the square-trace theorem}
+Fix the nonnegative quartic $F$ from Lemma~\ref{lem:quad} and $C=C_m$ from Lemma~\ref{lem:pack}. Define
+\begin{align}
+ v(a,w)&=(a+1)F(a,w)^2,\
+ u(a,w)&=a+v(a,w)C(w),\
+ \boxed{P(a,w)=u(a,w)^2+v(a,w).}\label{eq:P}
+\end{align}
+These are integer polynomials and take nonnegative values on the natural domain. Their degrees are at most $9$, $m+9$, and $2m+18$, respectively. No branching or partial function appears in the polynomial.
+
+\paragraph{Recovering the two shell coordinates.}
+For all inputs $0\le v\le u$: if $v=0$, this is immediate; otherwise $C\ge1$. Thus
+\[
+ u^2\le P=u^2+v\le u^2+u<(u+1)^2.
+\]
+Every possible output therefore determines $u=\lfloor\sqrt P\rfloor$ and $v=P-u^2$ uniquely. In particular $P$ is a square if and only if $v=0$, equivalently $F=0$.
+
+\paragraph{The exceptional shell boundary.}
+When $v=0$, we have $u=a$ and $P=a^2$. Lemma~\ref{lem:quad} gives exactly one $w$ for each $a\in S$, and none otherwise. Distinct inputs with $v=0$ cannot have equal outputs. Nor can one of these inputs collide with an input having $v>0$.
+
+\paragraph{The ordinary shell interior.}
+When $v>0$, $F$ is a nonzero integer, so $v\ge a+1$. It follows that
+\[
+ a=u\bmod v,\qquad C(w)=\frac{u-a}{v}.
+\]
+The first coordinate is uniquely recovered by the remainder, and the witness tuple by Lemma~\ref{lem:pack}. This proves global injectivity.
+
+Here is a full decoder for a nonsquare query $y$ (so its computed remainder is positive):
+\begin{enumerate}[leftmargin=*]
+\item Compute $u=\lfloor\sqrt y\rfloor$ and $v=y-u^2$. Reject if $v>u$.
+\item Compute $a=u\bmod v$ and $c=(u-a)/v$. Reject if $c$ is not in $\im C$.
+\item Recover the unique $w$ with $C(w)=c$. Evaluate $P(a,w)$ and accept with preimage $(a,w)$ exactly if this value equals $y$; otherwise reject.
+\end{enumerate}
+Correctness follows from the decoding identities; verification is essential for inputs that satisfy shell conditions but not the original defining relation for $v$. All integers manipulated have bit length polynomial in $\log(2+y)$: $a,v,c\le y+1$ and the recovered coordinates have polynomially bounded bit length by the packing lemma. Since the coefficients and dimension of $P$ are fixed, evaluation uses only a fixed number of integer arithmetic operations. Square roots, divisions, and the packing decoder all run in polynomial bit time. This is a total algorithm on nonsquares, including those not in the image.
+
+\paragraph{Sparsity.}
+Let $X\ge1$ be integral and $U=\lfloor\sqrt X\rfloor\ge1$. Outputs not exceeding $X$ have $u\le U$. At most $U+1$ are squares. Otherwise put $t=F(a,w)\ge1$. For fixed $a,t$, every admissible $w$ satisfies
+\[
+ 1\le C(w)\le \frac{U}{(a+1)t^2}.
+\]
+The packing is injective. Counting all potential positive codes, even those inconsistent with $F=t$, gives an upper bound. Also $a+1\le U$ when $v>0$. Hence the number of nonsquare outputs at most $X$ is at most
+\begin{align*}
+ \sum_{a=0}^{U-1}\sum_{t=1}^{\infty}
+ \left\lfloor\frac{U}{(a+1)t^2}\right\rfloor
+ &\le U\sum_{j=1}^U\frac1j\sum_{t=1}^\infty\frac1{t^2}\\
+ &\le 2U(1+\log U),
+\end{align*}
+using elementary integral estimates. The resulting range counting bound proves density zero.
+
+\paragraph{Computability degree.}
+The map $a\mapsto a^2$ reduces $S$ to $\im P$ in polynomial bit time. For the other direction, a square query reduces to its square root in $S$; on nonsquares use the decoder. This gives a Turing reduction. If $S$ is nonempty and proper, fix a member $s_1$ and a nonmember $s_0$; on nonsquare inputs output $s_1$ or $s_0$ according to the decoder. This gives a polynomial-time many-one reduction as well. The two fixed integers exist and can be hardcoded; no uniform computation of them from a c.e. enumeration is asserted. This completes Theorem~\ref{thm:main}.
+
+\begin{corollary}[Arbitrarily sparse universal polynomial images]\label{cor:power}
+For each fixed integer $r\ge2$, replace \eqref{eq:P} by $P_r=u^r+v$. All conclusions of Theorem~\ref{thm:main} hold with squares replaced by $r$th powers, degree at most $r(m+9)$, and $U=\lfloor X^{1/r}\rfloor$ in the counting bound. In particular, for any fixed $\epsilon>0$ there is a polynomial injection with c.e.-complete image having $O(X^\epsilon)$ values at most $X$.
+\end{corollary}
+\begin{proof}
+For $u\ge0$, $u^r+u<(u+1)^r$ for $r\ge2$. Hence the exact integer $r$th root recovers $u$ and the remainder recovers $v$. All proofs are otherwise identical. Pick $r>1/\epsilon$ to absorb the logarithm into $X^\epsilon$.
+\end{proof}
+
+\section{Low-degree vector-valued polynomial embeddings}
+The scalar map trades degree for packing. A cubic vector-valued map avoids this cost completely.
+\begin{theorem}[Cubic universal line-trace embedding]\label{thm:cubic}
+For every c.e. $S\subseteq\N$, assuming (SF), there exist fixed $m,\ell\ge1$ and an injective polynomial map
+\[
+ G:\N^{m+1}\longrightarrow\Z^{1+\ell+\ell m}
+\]
+of total degree at most three such that $G$ has the exact trace $\{(a,0,\ldots,0):a\in S\}$ on the nonnegative first-coordinate axis. Membership and inversion away from that axis are polynomial-time in the full binary query length. Its image has the same Turing degree as $S$.
+\end{theorem}
+\begin{proof}
+Using Lemma~\ref{lem:quad}, set
+\[
+ G(a,w)=\left(a,(q_i(a,w))_{i=1}^{\ell},(q_i(a,w)w_j)_{\substack{1\le i\le\ell\\1\le j\le m}}\right).
+\]
+Given the output $(a,b,c)$, with $b\ne0$, choose an $i$ with $b_i\ne0$. All witness coordinates must be $w_j=c_{ij}/b_i$. Reject nonintegral or negative quotients or negative $a$, then evaluate the entire vector and verify equality. This takes polynomial bit time and yields the unique preimage if it exists. If $b=0$, a valid output must have $c=0$; reject other outputs. On the nonnegative axis, the preimage exists uniquely exactly when all $q_i=0$, that is, $a\in S$. This proves injectivity, trace, the decision bound, and the degree equivalence by the same two reductions as before. The maximal coordinate degree is three.
+\end{proof}
+\begin{corollary}[Nonnegative vector outputs]\label{cor:nat}
+A similar line-trace theorem with codomain $\N^{m+2}$ and degree at most five holds, using $G_+(a,w)=(a,F(a,w),F(a,w)w_1,\ldots,F(a,w)w_m)$.
+\end{corollary}
+\begin{proof}
+If the second coordinate is positive, divide all remaining coordinates by it and verify. If zero, the output must be on the axis and the single-fold property applies. Each coordinate is nonnegative, and its degree is at most five.
+\end{proof}
+
+\section{An inverse modulus larger than every computable function}
+\begin{definition}
+For an injective polynomial $P:\N^d\to\N$, define the (total) inverse-height modulus
+\[
+ H_P(X)=\max\bigl(\{0\}\cup\{\|z\|_\infty:z\in\N^d,\ P(z)\le X\}\bigr).
+\]
+\end{definition}
+The set in the maximum is finite, because at most $X+1$ inputs can have output at most $X$. Thus the polynomial is proper on the discrete natural lattice in the sense that $P(z)\to\infty$ whenever $\|z\|_\infty\to\infty$. This fact does not imply that the convergence has a computable rate.
+
+\begin{proposition}[Exact degree of the inverse modulus]\label{prop:degree}
+For the polynomial constructed for $S$ in Theorem~\ref{thm:main}, $H_P\equiv_T S$ (the same statement holds for $P_r$).
+\end{proposition}
+\begin{proof}
+With an oracle for $S$, decide membership in $\im P$ for each $y\le X$. For each accepted $y$, enumerate all natural tuples until its unique preimage is found. Taking the finite maximum computes $H_P(X)$. In the opposite direction, compute $H_P(a^2)$ with the modulus oracle and search the finite witness box $[0,H_P(a^2)]^m$ for $F(a,w)=0$. If $a\in S$ the unique solution is in that box because its output is $a^2$; otherwise none exists. Thus the search decides $S$. The same proof uses $a^r$ for $P_r$.
+\end{proof}
+
+The exact Turing degree gives noncomputability for an undecidable $S$. The next theorem is stronger: there is a single such polynomial for which the modulus eventually beats every total computable function, not just infinitely often.
+
+\begin{theorem}[Eventual Busy-Beaver growth]\label{thm:bb}
+Assume (SF). There exists a fixed injective integer polynomial $P:\N^d\to\N$ satisfying Theorem~\ref{thm:main}, with c.e.-complete image and with the following property:
+\[
+ \forall g:\N\to\N\text{ total computable},\quad
+ \exists X_0\ \forall X\ge X_0,\qquad H_P(X)>g(X).
+\]
+The same property can be arranged for every fixed $P_r$ in Corollary~\ref{cor:power}, using the same underlying $F$.
+\end{theorem}
+\begin{proof}
+Use the integer-coefficient pairing injection
+\[
+ B(e,x)=(e+x)^2+e.
+\]
+Its image is decidable and its inverse is computable: the integer square root gives $e+x$ and the remainder gives $e$; reject if the remainder exceeds the root. Fix an ordinary effective enumeration $(M_e)$ of all Turing programs on one natural input, and use the c.e.-complete set
+\[
+ K=\{B(e,x): M_e(x)\text{ halts}\}.
+\]
+Completeness follows from the usual universal halting problem and the computable pairing. Take $S=K$ in the main construction, and fix its polynomial $F$ once and for all.
+
+Let $g$ be an arbitrary total computable function. Consider the following particular program on an input $x$. If $x$ fails to decode as $B(e',k)$, it may halt immediately. Otherwise set
+\[
+ a=B(e',x),\qquad T(k)=\max_{0\le j\le 2^{k+1}}g(j).
+\]
+Compute $T(k)$ (a finite terminating computation) and test every $w\in[0,T(k)]^m$ for $F(a,w)=0$. If a zero is found, loop forever; otherwise halt. This is an ordinary program, since $g$ and the fixed coefficients of $F$ can be hardcoded. Let $e$ be its index in the chosen enumeration. There is no need for an effective map from $g$ to the single-fold polynomial, nor for the program to know its own index internally.
+
+For each $k$, run this program on $x_k=B(e,k)$, so that the decoded $e'$ is $e$, and put $a_k=B(e,x_k)$. If a zero were found in the searched box, the program would not halt, implying $a_k\notin K$, contrary to the existence of that zero. Hence no zero is found, the program halts, $a_k\in K$, and there is a unique witness $w_k$ outside the box. Thus
+\[
+ P(a_k,w_k)=a_k^2,\qquad \|w_k\|_\infty>T(k).
+\]
+For fixed $e$, $a_k$ is polynomial in $k$ of degree at most four. Consequently $a_k^2\le 2^k$ for every sufficiently large $k$. Given any sufficiently large $X$, take $k=\lfloor\log_2 X\rfloor$. Then $a_k^2\le 2^k\le X<2^{k+1}$, so
+\[
+ H_P(X)\ge\|w_k\|_\infty>T(k)\ge g(X).
+\]
+The threshold depends on $g$ via the chosen program index, which is allowed by the quantifiers. For $P_r$, replace $a_k^2$ by $a_k^r$, which is still polynomial in $k$, and use the same argument. Finally Proposition~\ref{prop:degree} gives the exact halting degree of the modulus, while Theorem~\ref{thm:main} gives a c.e.-complete range.
+\end{proof}
+
+\begin{corollary}[No effective discrete properness]\label{cor:proper}
+For the polynomial in Theorem~\ref{thm:bb}, there is no total computable $b$ such that $P(z)\le X$ implies $\|z\|_\infty\le b(X)$. In fact no total computable $b$ bounds this height for all sufficiently large $X$.
+\end{corollary}
+\begin{proof}
+Such a bound would give $H_P(X)\le b(X)$, contradicting Theorem~\ref{thm:bb}.
+\end{proof}
+
+\begin{remark}[Continuous properness is different]
+The same polynomial cannot be proper on the real orthant $\R_{\ge0}^d$. Indeed, if every real sublevel set there were bounded, for each integer $X$ one could search for an integer $B$ and decide, by effective quantifier elimination for real closed fields, whether all real nonnegative $z$ with $P(z)\le X$ have coordinates at most $B$. Termination would give a computable integer height bound, impossible by Corollary~\ref{cor:proper}. This is a distinction between discrete and continuous properness, not a counterexample to effective real algebraic geometry.
+\end{remark}
+
+\section{Characterization and further consequences}
+\begin{theorem}[Equivalence with the single-fold theorem]\label{thm:equiv}
+Over ordinary classical computability and elementary polynomial arithmetic, the following assertions are equivalent:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item (SF), in every positive arity.
+\item For every c.e. $S\subseteq\N$, there exists an injective integer polynomial $P:\N^d\to\N$ with $a^2\in\im P\iff a\in S$.
+\item The full assertion of Theorem~\ref{thm:main}, for every c.e. $S\subseteq\N$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The implication (a)$\Rightarrow$(c) is the construction; (c)$\Rightarrow$(b) is immediate. For (b)$\Rightarrow$(a), given any c.e. $T\subseteq\N^n$, use $C_n$ from Lemma~\ref{lem:pack} to define the c.e. set $S=C_n(T)$. Apply (b) to $S$ and consider the integer polynomial
+\[
+ D(a,z)=P(z)-C_n(a)^2.
+\]
+For $a\in T$ it has exactly one natural witness $z$ because $P$ is injective and the prescribed square belongs to its image. For $a\notin T$, injectivity of $C_n$ and the trace condition imply that there is no witness. This is precisely (SF) in arity $n$.
+\end{proof}
+
+\begin{corollary}[Completeness of range counting]
+For each fixed $P$ from Theorem~\ref{thm:main}, the counting function $N_P(X)=\#\{z:P(z)\le X\}$ has the same Turing degree as $S$. In particular it can be noncomputable despite its finite values and explicit sublinear upper bound.
+\end{corollary}
+\begin{proof}
+Since $P$ is injective, an oracle for $S$ decides membership at every $y\le X$ and allows us to count. Conversely $a\in S$ exactly when $N_P(a^2)-N_P(a^2-1)=1$, with the convention $N_P(-1)=0$. This decides $S$ with a counting oracle.
+\end{proof}
+
+\begin{corollary}[Fixed-polynomial promise problem]
+For a fixed polynomial $P$ as in Theorem~\ref{thm:bb}, the input-only-in-the-target problem of deciding whether $P(z)=y$ has a natural solution is c.e.-complete, even under the promise that $y$ is a square and that every target has at most one preimage. Its restriction to nonsquares is in deterministic polynomial time.
+\end{corollary}
+\begin{proof}
+The square reduction is polynomial time and maps the halting set to valid promised instances. Existence is c.e. by enumeration. The remaining assertions follow from Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Relation to earlier work and limitations}
+The three supplied repositories were inspected at the README/catalogue level. Anthropic's projects include results in algebraic complexity, exact SAT counting, zeta zeros and lattice algorithms~\cite{anthropic}; the AxiomMath project gives zero-free theorems for totally real and CM fields~\cite{axiommath}. Neither is a dependency of the result developed here. Family 242 supplies the exact uniqueness property needed: replacing it by ordinary MRDP representability would permit multiple inputs to collapse at a square and destroy injectivity. Thus the new statement is not just the classical negative solution of Hilbert's tenth problem in another notation, as the equivalence theorem makes precise.
+
+Polynomial packing and residual masking are established techniques. In particular, a 2013 MathOverflow discussion~\cite{mo} gives a reduction for undecidability of testing whether an input polynomial is injective over the integers, using multiplication by a polynomial residual and a packing injection. That problem is different: here injectivity is guaranteed for a single fixed polynomial, and the decision input is a target value, not the coefficients. We make no priority claim for the masking idea or combinatorial ranking. The shell construction with an exact trace, efficient inversion on the complement, degree/counting bounds, and the eventual inverse-growth theorem are the deductions presented in this note. A limited search did not locate this combined statement; this is not an exhaustive literature or patent search. We do not assert that a previously named open problem has been settled, or claim publication-level novelty without specialist review.
+
+There are three main limitations. First, the work is conditional on accepting (SF) as the user stipulates. Second, no numerical universal polynomial coefficients are supplied by the construction without an explicit instance of the imported theorem. The preprint itself notes that some constants are existential rather than numerically displayed. Third, this note has not been formalized in Lean; the accompanying Python checks exercise only the elementary encoding and decoding on explicit decidable examples, and cannot certify the imported theorem or unbounded halting behavior. The construction is fully algebraic once any single-fold polynomial is supplied.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*]
+\item Find a numerically explicit single-fold halting polynomial and instantiate \eqref{eq:P}; optimize its dimension and degree.
+\item Can the cubic lattice embedding be made quadratic while retaining global injectivity and polynomial-time inversion off an axis? Can a nonnegative vector-valued construction improve the degree-five bound?
+\item Can analogous results be established over $\Z^d$ rather than $\N^d$, with unique witness conversion and no sign ambiguities? The present proof does not resolve this question.
+\item Is there a scalar integer polynomial of small fixed degree (e.g. degree four) with c.e.-complete range under a global injectivity promise? Packing raises the degree, so the present result gives no such small absolute bound.
+\item Can the square-shell construction be translated to a canonical Lean theorem parameterized by the source's exact \texttt{OAI.SingleFold.Represents} statement, with formal verification of the counting and computability bounds?
+\item Study the precise real sublevel geometry of these discretely proper but not continuously proper polynomials; can the lack of effective lattice bounds be tied to a low-complexity algebraic curve at infinity?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026, family 242, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Manuscript directory}. PDF blob: \texttt{b9c253ce472a} (prefix; full SHA in source notes).
+\bibitem{scope} OpenAI, \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{Formalization scope for family 242}. Blob: \texttt{bd25e975fa48} (prefix).
+\bibitem{comparator} OpenAI, \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{SingleFold comparator challenge statement}. Blob: \texttt{1ca4b4e2c4aa} (prefix). This is the challenge specification, not the proof implementation.
+\bibitem{mo} S. Kohl (question), answers by community contributors, \emph{Are surjectivity and injectivity of polynomial functions from $\mathbb Q^n$ to $\mathbb Q$ algorithmically decidable?}, MathOverflow, 29 July 2013. \url{https://mathoverflow.net/questions/138106}.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{formal-math}, repository README, inspected 30 November 2026.
+\bibitem{axiommath} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{The extended Riemann hypothesis for totally real fields}, repository README, inspected 30 November 2026.
+\end{thebibliography}
+\end{document}

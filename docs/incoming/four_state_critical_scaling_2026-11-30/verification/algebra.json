@@ -1,0 +1,62 @@
+{
+  "scope": "Exact polynomial identities only; not a formal proof audit.",
+  "python": "3.12.14",
+  "sympy": "1.14.0",
+  "script_sha256": "8350bc3722a8b353cde42e957fd8fbb85f4de240fd831ba1dd64ac3cdf944b45",
+  "branches": {
+    "2": {
+      "quadratic": {
+        "actual": "2*a4*m + 4*b4*m - 8*m*tau + 2*m + 6*tau**2",
+        "expected": "-8*m*tau + 2*m*(3*a4 + 6*b4)/3 + 2*m + 6*tau**2",
+        "residual": "0",
+        "passed": true
+      },
+      "third": {
+        "actual": "2*m**2/3 + 2*tau",
+        "expected": "2*m**2/3 + 2*tau",
+        "residual": "0",
+        "passed": true
+      },
+      "fourth": {
+        "actual": "6*a4 + 12*b4 + 10*m**2/3",
+        "expected": "6*a4 + 12*b4 + 10*m**2/3",
+        "residual": "0",
+        "passed": true
+      }
+    },
+    "3": {
+      "quadratic": {
+        "actual": "6*a4*m + 12*b4*m - 14*m**3/9 - 24*m*tau + 3*m + 18*tau**2",
+        "expected": "-14*m**3/9 - 24*m*tau + 2*m*(3*a4 + 6*b4) + 3*m + 18*tau**2",
+        "residual": "0",
+        "passed": true
+      },
+      "third": {
+        "actual": "2*m**2 + 3*tau",
+        "expected": "2*m**2 + 3*tau",
+        "residual": "0",
+        "passed": true
+      },
+      "fourth": {
+        "actual": "9*a4 + 18*b4 + 10*m**2",
+        "expected": "9*a4 + 18*b4 + 10*m**2",
+        "residual": "0",
+        "passed": true
+      }
+    }
+  },
+  "critical_coefficient": {
+    "parameterization": "d=s^2, lambda=1/s, s>1",
+    "third_ratio": "(s + 1)/(3*s)",
+    "fourth_ratio": "5/3",
+    "negative_cubic_coefficient": "-(s - 1)*(s + 1)*(7*s**2 + 36*s + 7)/(27*s**4)",
+    "kappa": "(s - 1)*(s + 1)*(7*s**2 + 36*s + 7)/(27*s**4)",
+    "residuals": {
+      "third_ratio": "0",
+      "fourth_ratio": "0",
+      "cubic_coefficient": "0"
+    },
+    "passed": true
+  },
+  "all_checks_passed": true
+}

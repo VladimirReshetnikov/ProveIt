@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\Zp}{\mathbb Z_p}
+\newcommand{\Qp}{\mathbb Q_p}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\card}{card}
+\title{\textbf{Universal integral-point complexity on smooth quartics with weak approximation}\\[4pt]\large Finite fibers, noncomputable bounds, and $\Sigma^0_2$-complete finiteness}
+\author{Research note}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem asserted in OpenAI's September 24, 2026 manuscript, we construct smooth geometrically integral affine quartic hypersurfaces over $\Q$ with a much stronger property than undecidability of integral-point existence. Every recursively enumerable relation is the coordinate projection of the integral points of a computable family of such hypersurfaces, with finite nonempty fibers over exactly the members of the relation. Each hypersurface has two explicit rational points whose denominators are coprime, nonsingular integral points over every $\Zp$, and satisfies rational weak approximation. In a fixed ambient dimension, integral-point existence is therefore undecidable even under a finiteness promise; no computable bound on the number or height of integral points exists even with a supplied integral point and a finiteness promise. Integral-point finiteness is $\Sigma^0_2$-complete even in a family with a supplied integral point. All conclusions persist for smooth affine complete intersections of quadrics. The reduction uses a quartic selector and a four-square smoothing construction. The imported theorem is assumed as requested, and the new reduction is proved in full below.
+\end{abstract}
+\section{Main statements and scope}
+Throughout $\N=\{0,1,2,\ldots\}$. A recursively enumerable (r.e., or computably enumerable) relation is one whose members are accepted by a Turing machine. For an integer polynomial $F$ we use the indicated integral model $\mathcal X=\Spec\Z[z]/(F)$, not merely the abstract rational variety $X=\mathcal X_{\Q}$. In particular, $\mathcal X(\Z)$ means solutions in integer coordinates. Rational weak approximation means that the diagonal $X(\Q)$ is dense in every finite product of the local spaces $X(\Q_v)$, including $\R$ at the infinite place. It does not mean strong approximation for integral points.
+
+\begin{theorem}[Finite-fiber transfer]\label{thm:main}
+Assume the single-fold representation theorem (Theorem~\ref{thm:input}). For every r.e. relation $S\subseteq\N^d\times\N^k$, $d,k\ge1$, there is an integer $N$ and a total computable map $a\mapsto F_a\in\Z[z_1,\ldots,z_N]$ of total degree exactly four, such that, writing $\mathcal X_a=V(F_a)$ over $\Z$ and $X_a=(\mathcal X_a)_{\Q}$:
+\begin{enumerate}[label=\textnormal{(\roman*)},itemsep=2pt]
+\item $X_a$ is smooth and geometrically integral;
+\item $X_a(\Q)$ contains explicit rational points and $X_a$ satisfies weak approximation;
+\item for every prime $p$, $\mathcal X_a(\Zp)$ contains a point whose reduction modulo $p$ has a unit partial derivative of $F_a$;
+\item the projection $\pi$ to the first $k$ coordinates satisfies
+\[
+ \pi(\mathcal X_a(\Z))=S_a:=\{b\in\N^k:(a,b)\in S\},
+\]
+and each fiber over $S_a$ is nonempty and finite. In particular the integral set is finite if and only if $S_a$ is finite.
+\end{enumerate}
+The same assertions hold for a computable family of smooth affine complete intersections of quadrics in a fixed ambient dimension, with an isomorphism of the integral models.
+\end{theorem}
+
+\begin{theorem}[Computability consequences]\label{thm:consequences}
+Under the same assumption there is a fixed ambient dimension and a computable family of quartics satisfying (i)--(iii) of Theorem~\ref{thm:main}, in which:
+\begin{enumerate}[label=\textnormal{(\alph*)},itemsep=2pt]
+\item integral-point existence is $\Sigma^0_1$-complete even when every input has finitely many integral points;
+\item no total computable function of the defining polynomial bounds the number of integral points, or their maximum coordinate height, even when a specific integral point is supplied and the integral set is promised finite;
+\item deciding whether the integral-point set is finite is $\Sigma^0_2$-complete (and infinitude is $\Pi^0_2$-complete), even with an explicitly supplied integral point.
+\end{enumerate}
+The fixed dimension may be chosen common to all the reductions, by using a universal r.e. relation. Completeness for promise problems here means many-one hardness by reductions whose outputs satisfy the promise, together with the stated arithmetic-hierarchy upper bound on the ambient encoding problem.
+\end{theorem}
+
+The key distinction from ordinary Hilbert's tenth problem is the finite-fiber property. Ordinary Diophantine representability could give infinitely many auxiliary witnesses for just one accepted output. That would invalidate the finiteness reduction. A single-fold representation prevents it. The geometric construction independently ensures that local solvability and rational weak approximation hold even when there are no integral points.
+
+\section{Imported theorem and quadratic coding}
+\begin{theorem}[Single-fold representation, assumed]\label{thm:input}
+For every r.e. set $T\subseteq\N^r$ with $r\ge1$, there exist $m\ge1$ and $P\in\Z[A_1,\ldots,A_r,W_1,\ldots,W_m]$ such that, for every $c\in\N^r$,
+\[
+ \#\{w\in\N^m:P(c,w)=0\}=\begin{cases}1&c\in T,\\0&c\notin T.\end{cases}
+\]
+\end{theorem}
+This is Theorem 1.1 in \emph{Single-fold Diophantine representations} \cite{singlefold}, family 242 of the OpenAI mathematics catalogue. The repository's Lean scope note \cite{scope} explicitly identifies this assertion as the formalized result. We use it as a premise, rather than attempting to validate its proof. The other two repositories supplied with the request were reviewed at the catalogue level; their results are not needed in this argument. No extended Riemann hypothesis, Hilbert's tenth problem over $\Q$, or physical undecidability claim is used.
+
+Fix $S$ and apply Theorem~\ref{thm:input} with $c=(a,b)$. Fix one resulting polynomial $P(a,b,w)$ permanently. The existence of this finite polynomial suffices to prove the existence of a computable reduction: the polynomial is hard-coded. We do not extract numerical coefficients of a universal $P$ in this note.
+
+\begin{lemma}[Finite-fiber quadratic coding]\label{lem:quad}
+There is a fixed number $n$ of variables $x$, starting with $b$, and a fixed finite list of polynomials $Q_{a,1},\ldots,Q_{a,L}\in\Z[x]$ of degree at most two, effectively computed from $a$, such that the integer solutions of
+\[
+ Q_{a,1}(x)=\cdots=Q_{a,L}(x)=0
+\]
+project onto $S_a$. Above every $b\in S_a$ the fiber is finite and nonempty. More precisely, if $w$ is its unique single-fold witness, the fiber has cardinality
+\begin{equation}\label{eq:r4}
+ \prod_{j=1}^k r_4(b_j)\prod_{i=1}^m r_4(w_i),\qquad
+ r_4(v):=\#\{s\in\Z^4:\textstyle\sum_{h=1}^4s_h^2=v\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $P$ as a finite sum of monomials. In each monomial, compute products of factors by successive multiplication gates, introducing a new variable $g$ for each gate and an equation $g-uv=0$. Constants and the parameter $a$ are treated as given inputs. At the end impose the linear equation expressing that the coefficient-weighted sum of the monomial outputs is zero. This system has degree at most two in all its unknowns. Build the list of gates for the fixed symbolic polynomial before specializing $a$, so its number does not depend on $a$. Since the arithmetic circuit is acyclic, for every choice of $b,w$ the gate values are uniquely determined in $\Z$, and the final equation holds precisely when $P(a,b,w)=0$.
+
+For each original variable $v$ in $b,w$ add four new integer variables and the equation
+\[
+ v-s_1^2-s_2^2-s_3^2-s_4^2=0.
+\]
+This forces $v\ge0$, and Lagrange's four-square theorem guarantees a representation for every $v\in\N$. The representations of a fixed $v$ form a finite nonempty set, since $|s_h|\le\sqrt v$. Gate variables need not be nonnegative. The assumed single-fold property now gives exactly one possible tuple $w$ for each accepted $b$, and none for rejected $b$. The four-square coordinates are independent, giving \eqref{eq:r4}. All added coordinates and equations are fixed in number. The claim follows.
+\end{proof}
+\begin{remark}
+The use of four squares is finite-fold, not single-fold, over $\Z$. It is incorrect to assert that this construction preserves uniqueness of the entire signed integer tuple. It preserves uniqueness of the original natural-number witness and finiteness of the integer lifts, which is precisely what is needed.
+\end{remark}
+
+\section{An explicit quartic selector and smoothing}
+The following lemma works for arbitrary finite quadratic systems, without the single-fold assumption. We suppress the parameter $a$ for readability.
+\begin{lemma}[Quartic transfer]\label{lem:smooth}
+Let $Q_1,\ldots,Q_L\in\Z[x_1,\ldots,x_n]$ have degree at most two. There is a computably constructed quartic $F\in\Z[x,t,u_1,\ldots,u_4]$ with smooth geometrically integral rational zero locus, and with a canonical bijection
+\[
+ \{x\in\Z^n:Q_i(x)=0\ \forall i\}
+ \longrightarrow V(F)(\Z),\qquad x\longmapsto (x,0,0,0,0,0).
+\]
+The hypersurface has explicit nonsingular integral local points at every prime and satisfies rational weak approximation.
+\end{lemma}
+\begin{proof}[Construction and integer solutions]
+Define
+\begin{align}
+ R(t)&=(2t-1)(3t-1),\\
+ G(t)&=t(4t-1)R(t),\\
+ \widetilde Q_i(x,t)&=Q_i(x)+Q_i(0)\bigl(R(t)-1\bigr),\\
+ h(x,t)&=\sum_{i=1}^L\widetilde Q_i(x,t)^2+G(t).
+\end{align}
+For an integer $A\ge2$ to be selected, set
+\begin{equation}\label{eq:F}
+ \boxed{F(x,t,u)=h(x,t)+\sum_{j=1}^4(Au_j^2-u_j).}
+\end{equation}
+All coefficients are integers and the degree is at most four. In fact the coefficient of $t^4$ is $24+36\sum_i Q_i(0)^2>0$, so the degree is exactly four.
+
+For any integer $t\ne0$, either $t\ge1$ and all four factors in $G(t)$ are positive, or $t\le-1$ and all four are negative. Thus $G(t)\ge0$ on $\Z$ with equality exactly at $t=0$. Likewise $Au^2-u=u(Au-1)$ is nonnegative on $\Z$ and vanishes there only for $u=0$ when $A\ge2$. The summands in \eqref{eq:F} are therefore nonnegative on integral tuples. Their sum is zero exactly when $t=u_1=\cdots=u_4=0$ and all the squares vanish. Since $R(0)=1$, this means exactly $Q_i(x)=0$ for all $i$. The claimed bijection follows, regardless of the eventual choice of $A$.
+\end{proof}
+\begin{proof}[Rational points and local integral points]
+For $\tau\in\{1/2,1/3\}$ we have $R(\tau)=G(\tau)=0$ and $\widetilde Q_i(0,\tau)=0$ for every $i$. Hence
+\[
+ P_2=(0,1/2,0,0,0,0),\qquad P_3=(0,1/3,0,0,0,0)
+\]
+are rational points (the first zero denotes the $n$-tuple). At $p\ne2$ use $P_2$; at $p=2$ use $P_3$. The chosen point belongs to $\mathcal X(\Zp)$ and
+\[
+ \frac{\partial F}{\partial u_1}(P_2)=
+ \frac{\partial F}{\partial u_1}(P_3)=-1.
+\]
+In particular its reduction is nonsingular at every such prime. This proves local integral solvability by explicit points, not merely by asymptotic estimates or a local search. It does not assert that the entire model is smooth over $\Z$.
+\end{proof}
+\begin{lemma}[Critical values]\label{lem:critical}
+A polynomial $h\in\Q[z_1,\ldots,z_d]$ takes only finitely many values on its complex critical locus $\{\partial h/\partial z_i=0\ \forall i\}$.
+\end{lemma}
+\begin{proof}
+The critical locus is an affine algebraic set and has finitely many irreducible components. On any component $C$ its differential vanishes in the function field $\C(C)$, since $dh=\sum_i (\partial h/\partial z_i)dz_i$ and all coefficients vanish there. In characteristic zero, the kernel of the universal differential on a finitely generated field extension of $\C$ consists of elements algebraic over $\C$; these are just constants. Indeed a transcendental element can be included in a transcendence basis, and its differential is nonzero in the finite separable extension of the resulting rational function field. Thus $h$ is constant on each component. There are finitely many components, as required.
+\end{proof}
+\begin{proof}[Smoothness and geometric integrality in Lemma~\ref{lem:smooth}]
+The $u$-partial derivatives of $F$ are $2Au_j-1$. Over $\C$ a singular point must therefore satisfy $u_j=1/(2A)$ for all $j$, and all partials of $h$ must vanish. Substituting this value into $F$ gives $h-1/A$. Conversely any critical point of $h$ with value $1/A$ produces a singular point. By Lemma~\ref{lem:critical}, all but finitely many integers $A\ge2$ avoid singularities. We select the first such $A$ by exact Groebner basis computation: the ideal
+\begin{equation}\label{eq:ideal}
+ (\partial_{x_1}h,\ldots,\partial_{x_n}h,\partial_t h,Ah-1)
+ \subseteq\Q[x,t]
+\end{equation}
+must be the unit ideal. By the Nullstellensatz this is equivalent to having no complex zeros (unit ideal membership is unchanged by extension from $\Q$ to $\C$). The search is effective and terminates. The Jacobian criterion proves smoothness over $\Q$.
+
+For geometric integrality let $K=\C(x,t)$. Viewed over $K$, the polynomial $F$ has degree two in four variables $u$ and its highest homogeneous part is $A\sum_j u_j^2$, of rank four. A nontrivial factorization over $K$ would be into two affine-linear polynomials; the product of their homogeneous linear parts has rank at most two, an impossibility. The polynomial is primitive in $\C[x,t][u]$ because a coefficient of $u_1^2$ is the nonzero constant $A$. Gauss's lemma gives irreducibility in $\C[x,t,u]$. This polynomial ring is a UFD, so the principal ideal is prime. Thus the hypersurface is geometrically integral. This proof works even if all the original $Q_i$ are constant or identically zero.
+\end{proof}
+
+\section{Rational weak approximation}\label{sec:wa}
+It remains to verify the stronger approximation claim. We give the argument because the existence of a rational point alone would not justify weak approximation.
+
+Write $z=(x,t)$ and use the invertible rational affine change of variables $Y_j=2Au_j-1$. Equation \eqref{eq:F} becomes
+\begin{equation}\label{eq:fibration}
+ \sum_{j=1}^4Y_j^2=B(z),\qquad B(z)=4-4Ah(z).
+\end{equation}
+The choice of $A$ implies $dB\ne0$ at every complex zero of $B$. The same assertion holds over all characteristic-zero extensions of $\Q$, since \eqref{eq:ideal} has unit ideal certificate. This is a quadric fibration over affine $z$-space, with possibly singular fibers at $B=0$ but smooth total space.
+
+\begin{lemma}[Weak approximation for the fibration]\label{lem:wa}
+The rational hypersurface \eqref{eq:fibration} satisfies weak approximation.
+\end{lemma}
+\begin{proof}
+Let $V$ be a finite set of places of $\Q$, and prescribe local points $(z_v,Y_v)$ and arbitrary open neighborhoods of them. Enlarge $V$ to include the real place if it is absent, with any neighborhood of the rational point from Section 3. We will produce a rational point in all the neighborhoods.
+
+\emph{First perturb away from the zero vector.} If $Y_v=0$, then $B(z_v)=0$ and some derivative of $B$ at $z_v$ is nonzero. By the implicit function theorem over the local field $\Q_v$, we can change one coordinate of $z_v$ slightly to solve $B(z)=\sum_jY_j^2$ for any $Y$ sufficiently close to zero. Choose a nonzero such $Y$. This changes the point within its prescribed neighborhood. Consequently we may assume that $Y_v\ne0$ for each place. At the real place this also ensures $B(z_\infty)>0$.
+
+\emph{Next approximate the base.} At each chosen local point, some partial derivative with respect to $Y_j$ is $2Y_{v,j}\ne0$. The local implicit function theorem gives a neighborhood of $z_v$ such that each base in it has a fiber point arbitrarily close to the chosen $Y_v$ (shrink the neighborhood to ensure membership in the original open set). At the real place we can also demand $B(z)>0$. By weak approximation for affine space over $\Q$, choose one rational base $z_*$ in all these neighborhoods. Its value $b=B(z_*)$ is a strictly positive rational number. Each local fiber now has a point in the desired original neighborhood.
+
+\emph{Finally approximate on the fiber.} The affine quadric
+\[
+ Q_b:\quad Y_1^2+Y_2^2+Y_3^2+Y_4^2=b
+\]
+is smooth and geometrically integral since $b\ne0$. It has a rational point: write $b=m/n$ with positive integers $m,n$, write $mn$ as a sum of four integer squares, and divide their coordinates by $n$. Any smooth affine quadric of dimension at least one with a rational point is rational, by projection from that point on its projective closure (here the projective closure is smooth). In particular $Q_b$ has a dense open subvariety isomorphic to a nonempty open of $\A^3_\Q$. Such an open is dense in each $Q_b(\Q_v)$: on a smooth geometrically integral variety over a local field a proper algebraic closed subset has empty analytic interior. For instance, this follows by using local analytic coordinates at a smooth point and the injectivity of its regular local ring into its completed local ring. A nonzero regular function cannot vanish on an entire neighborhood there. Hence we can perturb the local fiber points into this common rational chart while staying in the desired neighborhoods. Weak approximation for affine three-space, transported by the chart, gives a rational fiber point satisfying every local condition. Together with $z_*$ this is the required rational point on \eqref{eq:fibration}.
+\end{proof}
+
+This completes the proof of Lemma~\ref{lem:smooth}. Note that the real condition on $B$ is important: four squares represent all nonnegative rational numbers, not all rational numbers. The real place was included precisely to guarantee positivity of the chosen fiber value. Also, the argument only imposes conditions at finitely many places. It does not give an integral point by approximating at all primes simultaneously.
+
+\section{Proof of the finite-fiber transfer theorem}
+Apply Lemma~\ref{lem:quad} to the fixed single-fold polynomial and then Lemma~\ref{lem:smooth} to the resulting specialized quadratic system. The ambient number of variables is $N=n+5$; it is independent of $a$. By the bijection in Lemma~\ref{lem:smooth}, the integer solutions of the quartic are exactly the integer solutions of the quadratic system with five zero coordinates appended. The first $k$ coordinates still project to $S_a$, and the fiber cardinality is exactly \eqref{eq:r4}. The geometric and local properties follow from Lemmas~\ref{lem:smooth} and \ref{lem:wa}. This proves (i)--(iv) of Theorem~\ref{thm:main}.
+
+\begin{corollary}[Quadratic complete intersections]\label{cor:quad}
+The transfer can be realized by a smooth affine complete intersection of quadrics, isomorphic to the quartic over $\Z$.
+\end{corollary}
+\begin{proof}
+Introduce $y_1,\ldots,y_L,v,w$ and impose the equations
+\begin{align*}
+ y_i-\widetilde Q_i(x,t)&=0 \quad(1\le i\le L),\\
+ v-t(4t-1)&=0,\\
+ w-R(t)&=0,\\
+ \sum_i y_i^2+vw+\sum_{j=1}^4(Au_j^2-u_j)&=0.
+\end{align*}
+Each equation has degree at most two (an equation which happens to be linear is allowed). Projection eliminating the new coordinates and its graph inverse are defined over $\Z$. Substitution in the last equation gives exactly $F$. The graph equations successively eliminate independent variables with unit leading coefficient, forming a regular sequence; after eliminating them, the last equation is the nonzero polynomial $F$ in a polynomial ring, hence is a non-zero-divisor. The displayed equations thus define a complete intersection, and smoothness of its generic fiber, geometric integrality, the approximation property, and integral counts are preserved. At the indicated local points the graph equations have an identity Jacobian block in the new variables, and the last equation has $u_1$-derivative $-1$. So the local nonsingularity assertion also persists. The number of variables and equations is fixed for fixed $P$.
+\end{proof}
+
+\section{Computability consequences}\label{sec:computability}
+Let $(M_e)_{e\in\N}$ be an effective enumeration of Turing machines, with each machine run on blank input. Denote its halting time by $T_e$ when it halts. All reductions below can use the same single-fold polynomial for the universal relation $\{(i,b): b\in W_i\}$, where $W_i$ ranges over r.e. subsets of $\N$. The parameter passed to that polynomial is the index of the enumerator described in each reduction. Producing that index from $e$ is effective by the usual parameter theorem of computability theory (equivalently, compile $e$ as a constant into a fixed program template). Thus the ambient dimension in the next results can be chosen common.
+
+\subsection{Existence under a finiteness promise}
+For each $e$ enumerate no output until $M_e$ halts, then output the integers $0,1,\ldots,T_e$. The resulting set is
+\[
+ S_e=\begin{cases}\{0,1,\ldots,T_e\}&M_e\text{ halts},\\\varnothing&\text{otherwise}.\end{cases}
+\]
+This is a uniform r.e. relation and every fiber is finite. By the transfer theorem every resulting quartic has finitely many integer points, and it has one if and only if $M_e$ halts. Thus existence is halting-hard under the stated promise. Existence of an integral point is r.e. for every integer polynomial: enumerate integer tuples and test exact polynomial equality. This proves $\Sigma^0_1$-completeness.
+
+\subsection{No effective upper bound, even with a known point}
+Use instead the uniform r.e. relation
+\[
+ S'_e=\begin{cases}\{0,1,\ldots,T_e+1\}&M_e\text{ halts},\\\{0\}&\text{otherwise}.\end{cases}
+\]
+Each fiber is finite and contains $0$. In this family one can uniformly supply an actual integral point projecting to $0$: compute the quartic, then enumerate integer tuples with first coordinate $0$ until one solves its equation. Termination is guaranteed by the theorem. This search does not decide whether $M_e$ halts.
+
+If $M_e$ halts, the integral-point set has at least $T_e+2$ distinct points, because the projection takes that many distinct values. Its maximum coordinate height $\max_{z\in\mathcal X(\Z)}\|z\|_\infty$ is at least $T_e+1$. Suppose a total computable upper bound on either quantity existed, as a function of the polynomial and even of the supplied point. Construct the polynomial and point for $e$ and compute the bound $B_e$. If $M_e$ halts then $T_e\le B_e$. Simulate it for $B_e$ steps; if it has not halted, it never will. This contradicts undecidability of the halting problem.
+
+In particular no computable bound as a function of coefficient height and fixed dimension and degree can hold for all finite integral-point sets in the constructed class. Such a bound would be computable on the defining polynomial, contrary to the preceding argument. The same holds for a bound by bit length of its coefficient encoding. The conclusion is stronger than just uncomputability of the exact counting function: even an arbitrarily loose total computable upper bound is impossible. The finite set can nevertheless be enumerated, without a computable stopping certificate that works uniformly.
+
+\subsection{Finiteness and infinitude at the second level}
+For arbitrary integer polynomials the assertion of finitely many integral solutions is
+\begin{equation}\label{eq:Sigma2}
+ \exists B\in\N\ \forall z\in\Z^N\quad
+ (\|z\|_\infty>B\ \Longrightarrow\ F(z)\ne0).
+\end{equation}
+Using any effective coding of signed integer tuples, the matrix is decidable. This is a $\Sigma^0_2$ predicate, and its complement is $\Pi^0_2$.
+
+For hardness we reduce directly from an arbitrary $\Sigma^0_2$ subset $D$ of $\N$. Write
+\[
+ e\in D\quad\Longleftrightarrow\quad\exists i\in\N\ \forall j\in\N\ R(e,i,j)
+\]
+with $R$ decidable. At stage $s$, compute the smallest $i\le s$ for which $R(e,i,j)$ holds for all $j\le s$, or let $i_s=s+1$ if none exists. Enumerate $0$ immediately and enumerate $1+i_s$ at every stage. Let $S''_e$ be the set enumerated. If $e\in D$, its least true witness $i_*$ eventually survives every test and all smaller candidates have been permanently eliminated; the sequence $i_s$ is eventually constant at $i_*$. Hence $S''_e$ is finite. If $e\notin D$, every fixed finite set of candidates is eventually permanently eliminated, and $i_s$ tends to infinity. Hence $S''_e$ is infinite. This proves
+\[
+ e\in D\quad\Longleftrightarrow\quad S''_e\text{ is finite}.
+\]
+The enumeration is uniform, and the transfer theorem maps each enumerator to a quartic with finite integral fibers over exactly the enumerated set. Therefore $e\in D$ if and only if the quartic has finitely many integral points. Each quartic also has a point projecting to $0$, which can be found and supplied by the same terminating search as before. This gives the required many-one hardness even with a supplied point. The upper bound \eqref{eq:Sigma2} establishes $\Sigma^0_2$-completeness, and taking complements gives $\Pi^0_2$-completeness of infinitude. This completes Theorem~\ref{thm:consequences}.
+
+\begin{remark}[What the local data cannot decide]
+For the existence reduction, every $\mathcal X_e$ is everywhere locally integral and has rational points. On nonhalting indices it has no integral points. The set of indices exhibiting failure of the integral local-to-global implication in this family is $\Pi^0_1$-complete. In particular, even though the local conditions are uniformly explicit and positive, there is no uniform algorithm certifying all negative instances with finite certificates from a recursively enumerable, sound proof system. This last assertion concerns an effective complete certificate system for this family, not the absence of proofs for individual negative instances.
+\end{remark}
+
+\section{Comparison with earlier work and limits of the claim}
+\begin{tabular}{@{}p{0.30\linewidth}p{0.61\linewidth}@{}}
+\toprule
+Earlier or new ingredient & Role and distinction\\
+\midrule
+Classical DPRM theorem & Undecidability for integer polynomial equations; does not generally give finite auxiliary fibers.\\[3pt]
+Poonen (2011), Lemma 4.1 & Smoothing an integer polynomial by adding a nonnegative quadratic term; already proves undecidability for smooth geometrically integral affine hypersurfaces.\\[3pt]
+OpenAI family 242 & Supplies finite (indeed unique natural-number) witnesses for every r.e. relation; this is essential to the second-level finiteness classification.\\[3pt]
+Present construction & Preserves integer solutions exactly after smoothing, supplies explicit points integral at each prime, enforces rational weak approximation, and retains quartic degree and fixed dimension.\\
+\bottomrule
+\end{tabular}
+
+Poonen's paper \cite{poonen} gives a particularly close antecedent: it uses a polynomial of the shape $c(y^2-y)+f(x)^2$ to obtain smooth geometrically integral hypersurfaces and then proves a version with smooth projective closure. Consequently smoothness alone, or fixed degree and dimension alone, is not a novelty claim here. The contribution of this note is the simultaneous finite-fiber, everywhere locally integral, rational weak-approximation, and uniform low-degree conditions, together with their computability consequences. The selector $R(t)$ creates two rational branches with coprime denominators that are inaccessible to integer values of $t$; the four square variables then make weak approximation available while preserving the exact integer bijection. The second-level classification uses the new single-fold result rather than ordinary DPRM.
+
+A targeted literature search located the cited smoothing antecedent and work on effective height bounds for finite Diophantine sets \cite{tyszka}. It did not establish global priority for the combined theorem. The result is a proved implication of the supplied premise, not a claim of independent peer review or confirmed first discovery. No assertion is made about decidability of rational points, which always exist here, or about a smooth projective closure of these specific quartics. The construction does not give a numerical value for the fixed ambient dimension without extracting a universal single-fold polynomial. The new proof is not machine-checked in Lean; the accompanying exact symbolic implementation checks the reduction on small examples and implements its effective steps, not the imported deep theorem.
+
+\section{Further research questions}
+\begin{enumerate}[itemsep=2pt]
+\item Extract an explicit universal single-fold polynomial from the upstream construction and optimize $N$, the number of gate equations, and coefficient heights.
+\item Determine whether the simultaneous properties in Theorem~\ref{thm:main} can be realized by cubic hypersurfaces, or by complete intersections of a uniformly small number of quadrics.
+\item Study whether finite-fiber coding is possible with additional restrictions on the integral model, such as smoothness at every point of every special fiber. Our nonsingular local points are a weaker requirement.
+\item Investigate whether the integral fibers can be made single-fold over $\Z$ itself. The signed four-square lifts in this proof do not establish that stronger property.
+\item Formalize the transfer lemma, its critical-value search and local approximation argument in Lean, using the upstream single-fold theorem as the sole new mathematical input.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, manuscript, 24 September 2026, Theorem 1.1, family 242. \href{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}{Repository manuscript directory}.
+\bibitem{scope} OpenAI, \emph{Single-fold Diophantine representations and undecidability under an at-most-one-solution promise}, \href{https://github.com/openai/math/blob/main/lean/docs/242.md}{Lean scope note 242}, blob \texttt{bd25e975fa489a857799fe63e10890a3de33e9a7}, accessed 30 November 2026. See also the \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}{comparator statement}.
+\bibitem{poonen} B. Poonen, with an appendix by M. Aschenbrenner, \emph{Automorphisms mapping a point into a subvariety}, Journal of Algebraic Geometry \textbf{20} (2011), 785--794. Lemma 4.1, Corollary 4.3. \href{https://doi.org/10.1090/S1056-3911-2011-00543-2}{DOI}.
+\bibitem{tyszka} A. Tyszka, \emph{Does there exist an algorithm which to each Diophantine equation assigns an integer which is greater than the modulus of integer solutions, if these solutions form a finite set?}, Fundamenta Informaticae (2013), \href{https://doi.org/10.3233/FI-2013-854}{DOI}.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{\emph{formal-math}}, README, accessed 30 November 2026; reviewed, not a logical dependency.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{\emph{The extended Riemann hypothesis for totally real fields}}, README, accessed 30 November 2026; reviewed, not a logical dependency.
+\end{thebibliography}
+\end{document}

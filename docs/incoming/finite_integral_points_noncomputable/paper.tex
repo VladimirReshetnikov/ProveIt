@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\N}{\mathbb N}\newcommand{\R}{\mathbb R}\newcommand{\A}{\mathbb A}\newcommand{\Spec}{\operatorname{Spec}}\newcommand{\Hal}{\mathsf{HALT}}\newcommand{\cX}{\mathcal X}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{Finite Integral Point Sets of Noncomputable Size\\[3pt]\large A smooth geometrically rational family with weak approximation and local integral sections}
+\author{Research note: a consequence of single-fold Diophantine representation}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem announced in OpenAI's September 2026 manuscript collection, we construct a fixed smooth affine family over the integer affine line, cut out by a quartic and a quadratic equation. Every geometric fiber is integral and rational. Each integral specialization has rational points satisfying weak approximation and has integral sections over both $\Z[1/2]$ and $\Z[1/3]$. Nevertheless, its set of integral points is finite for every nonnegative integer parameter, and deciding whether that set is empty is recursively enumerable complete. There is no computable upper bound on either the cardinalities or the coordinate heights of these finite sets. More generally, an arbitrary partial computable function can be recovered from the common distinguished coordinate of the integral points of such a family. The construction uses an arithmetic circuit, a switch with two different denominators, a sum of squares, and an invertible Jacobian minor. The new deductions are proved directly; the asserted single-fold theorem is the sole nonclassical input.
+\end{abstract}
+
+\section{Statements and scope}
+Throughout $\N=\{0,1,2,\ldots\}$. An integral point of an affine $\Z$-scheme is a morphism from $\Spec\Z$; for the displayed equations it is exactly a tuple of integers satisfying them. Weak approximation for a $\Q$-variety $X$ means density of the diagonal $X(\Q)$ in $\prod_{v\in S}X(\Q_v)$ for every finite set $S$ of places of $\Q$, with the usual local topologies. It does not require the approximating rational point to be integral at the other places.
+
+\begin{theorem}[Universal finite-point compiler]\label{thm:universal}
+Assume the single-fold Diophantine theorem of \cite{singlefold}. For any partial computable function $f:\N\rightharpoonup\N$ there exist a fixed integer $N_0$ and a closed affine scheme
+\[
+\cX\subset\A^{N_0}_{\Z[a]}
+\]
+cut out by two polynomials of total degrees at most $4$ and $2$ (also counting the parameter $a$), with the following properties.
+\begin{enumerate}
+\item The morphism $\cX\to\Spec\Z[a]$ is smooth of relative dimension $N_0-2$, and all geometric fibers are integral and rational.
+\item It has sections after base change to $\Z[1/2,a]$ and to $\Z[1/3,a]$. Consequently, for each $n\in\N$, the specialization $X_n$ has points over $\R$, $\Q$, and every $\Z_p$, and in fact over every $\Z/m\Z$.
+\item For every $n\in\N$, $X_{n,\Q}$ satisfies weak approximation.
+\item $X_n(\Z)$ is finite and is nonempty precisely when $f(n)$ is defined. There is a distinguished coordinate $h$ which equals $f(n)$ at every integral point of $X_n$.
+\item More precisely, there are fixed auxiliary natural-number coordinates $x_2,\dots,x_r$ such that, on a nonempty fiber, the projection onto $(h,x_2,\ldots,x_r)$ is a singleton $(h_n,x_{2,n},\ldots,x_{r,n})$. The number of integral points is exactly
+\begin{equation}\label{eq:count-main}
+\#X_n(\Z)=r_4(h_n)\prod_{i=2}^{r}r_4(x_{i,n}),
+\end{equation}
+where $r_4(b)=\#\{u\in\Z^4:\sum_{j=1}^4u_j^2=b\}$ (so $r_4(0)=1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[One fixed family with noncomputable finite point counts]\label{thm:busy}
+There is a family as in Theorem~\ref{thm:universal} for which $\{n:X_n(\Z)\ne\varnothing\}$ is many-one complete among recursively enumerable subsets of $\N$. Moreover neither of the functions
+\[
+C(n)=\#X_n(\Z),\qquad
+H(n)=\max\bigl(\{0\}\cup\{\|P\|_\infty:P\in X_n(\Z)\}\bigr)
+\]
+has a total computable majorant. In particular, there is no algorithm deciding the integral local-to-global implication on these promised inputs, no computable bound on the heights of solutions, and no computable bound on the finite cardinalities of the integral point sets, even for this one fixed family.
+\end{theorem}
+Here $\|P\|_\infty$ is the maximum absolute value of the displayed affine coordinates (not an intrinsic projective height). The impossibility of a computable bound also holds for the bit length of the coordinates, since such a bound would give a computable bound on their absolute values.
+
+The novel target of this note is the conjunction of fixed low degree, smoothness in all characteristics, geometric rationality, two explicit integral-local sections, rational weak approximation, finiteness, and the uncomputable point counts. Classical undecidability of arbitrary integer equations alone does not give the finiteness or the count formula. No claim is made to priority over all unpublished or concurrent work. In particular we do not claim to settle an independently named open conjecture here.
+
+\section{The imported theorem and its precise use}
+\begin{theorem}[Single-fold representation, imported]\label{thm:sf}
+For every recursively enumerable subset $S\subseteq\N^k$, there is an integer polynomial $P(A_1,\ldots,A_k,W_1,\ldots,W_m)$ such that for each $a\in\N^k$ the equation $P(a,w)=0$ has one solution $w\in\N^m$ if $a\in S$, and none otherwise.
+\end{theorem}
+This is Theorem 1.1 of \cite{singlefold}, described in family 242 of \cite{catalogue} and its Lean scope note \cite{scope}. We take this theorem as true, following the problem's premise. The scope note says that the representation theorem is formalized, but the promise-undecidability corollary is not separately formalized. We do not re-run the upstream Lean proof and do not formalize the present note in Lean. The other two repositories were surveyed via their README files \cite{anthropic,axiom}; neither is needed in this deduction. In particular the conditional analytic axioms in the totally-real ERH project play no role.
+
+For a partial computable $f$, its graph $S=\{(n,h):f(n)\text{ is defined and equals }h\}$ is recursively enumerable. Apply Theorem~\ref{thm:sf} to $S$. Write the resulting polynomial as
+\begin{equation}\label{eq:source}
+P(a,x_1,\ldots,x_r),\qquad x_1=h,
+\end{equation}
+with $r=m+1$. For each $n\in\N$, the full natural tuple $x$ solving $P(n,x)=0$ is unique or absent. Indeed, the graph specifies at most one output and the imported theorem specifies exactly one auxiliary tuple for that output. This distinction is essential: a finite number of auxiliary tuples for each output would not by itself control an arbitrary relation with infinitely many outputs.
+
+\section{The two-equation construction}\label{sec:compiler}
+The following construction works for any fixed integer polynomial $P(a,x)$, even without single-foldness. It preserves the natural solution set after projecting integral points, with explicitly finite fibers above each natural solution.
+
+\subsection{Quadratic gate equations and natural-number witnesses}
+Compute $P$ by a fixed straight-line arithmetic circuit using integer constants, addition, subtraction and multiplication, with inputs $(a,x)$. For each gate add a coordinate $c_j$ and an equation
+\[
+q_j=c_j-E_j(a,x,c_1,\ldots,c_{j-1})=0,
+\]
+where $E_j$ is constant, an input or earlier gate, a sum, difference, or product of two such quantities. If necessary add an output-copy gate so the final coordinate $c_\ell$ always exists. These equations are of degree at most two. For every commutative ring and input tuple the gate equations uniquely prescribe the circuit values, including $c_\ell=P(a,x)$, by induction in topological order. No sign condition is imposed on gates.
+
+For every natural witness coordinate $x_i$, introduce four independent coordinates $u_{i1},\ldots,u_{i4}$ and the quadratic polynomial
+\begin{equation}\label{eq:squares}
+q_i^{\mathrm{nat}}=x_i-\sum_{j=1}^4u_{ij}^2.
+\end{equation}
+Over $\Z$ its vanishing forces $x_i\ge0$, and every nonnegative integer occurs by Lagrange's four-square theorem. For fixed $x_i$, there are exactly $r_4(x_i)$ ordered signed choices for its four coordinates; this number is finite since $|u_{ij}|\le\sqrt{x_i}$.
+
+\subsection{A two-denominator switch}
+Use two more coordinates $z,b$ and append the three quadratic residuals
+\begin{equation}\label{eq:switch}
+q^{\mathrm{sw}}_1=b-(2z-1)(3z-1),\qquad
+q^{\mathrm{sw}}_2=bz,\qquad
+q^{\mathrm{sw}}_3=bc_\ell.
+\end{equation}
+If these vanish at an integral tuple, $z(2z-1)(3z-1)=0$. Its only integer root is $z=0$, and then $b=1$ and $c_\ell=0$. Conversely, a zero of $P$ extends to a zero of these three residuals with $(z,b)=(0,1)$.
+
+In contrast, $z=1/2$ or $z=1/3$ gives $b=0$ and satisfies the switch regardless of the circuit output. Thus there are dummy branches over $\Z[1/2]$ and $\Z[1/3]$, but neither dummy branch supplies an integral tuple.
+
+\subsection{The smooth envelope}
+Let $B$ denote the entire block $(x,u,c,z,b)$, of length $M=5r+\ell+2$. Define the degree-at-most-four polynomial
+\begin{equation}\label{eq:F}
+F(a,B)=\sum_{j=1}^{\ell}q_j^2+\sum_{i=1}^{r}(q_i^{\mathrm{nat}})^2+\sum_{j=1}^{3}(q_j^{\mathrm{sw}})^2.
+\end{equation}
+Introduce four fresh coordinates $v=(v_1,\ldots,v_4)$ and two more coordinates $t,w$. The family is cut out by precisely
+\begin{equation}\label{eq:family}
+\boxed{\begin{aligned}
+E_1&=F(a,B)+\sum_{j=1}^4v_j^2+t(2t-1)=0,\\
+E_2&=(4t-1)w-1=0.
+\end{aligned}}
+\end{equation}
+The ambient relative dimension is $N_0=M+6=5r+\ell+8$. All coefficients are integers. The degrees are at most four and two in all variables, including $a$. The first equation actually has degree four over $\Z$ when $r\ge1$, since $u_{11}^4$ occurs with coefficient one. The second equation realizes the principal open set where $4t-1$ is invertible as a closed affine presentation. This open condition is crucial to uniform smoothness.
+
+\section{Geometric and local properties}
+\begin{proposition}[Smoothness in all characteristics]\label{prop:smooth}
+The family \eqref{eq:family} is smooth over $\Spec\Z[a]$ of relative dimension $M+4=N_0-2$.
+\end{proposition}
+\begin{proof}
+The Jacobian matrix in the two coordinates $(t,w)$ is
+\[
+\begin{pmatrix}4t-1&0\\4w&4t-1\end{pmatrix}.
+\]
+Its determinant $(4t-1)^2$ is a unit in the coordinate ring, with inverse $w^2$ by $E_2=0$. The standard smooth-presentation criterion over the base ring $\Z[a]$ therefore applies everywhere, with two equations and $M+6$ relative variables. This proves smoothness, not merely smoothness over $\Q$; it also proves the asserted relative dimension. In characteristic two the determinant is simply one.
+\end{proof}
+
+\begin{proposition}[Geometric integrality and rationality]\label{prop:rational}
+Every geometric fiber of $\cX\to\Spec\Z[a]$ is integral and rational.
+\end{proposition}
+\begin{proof}
+Let $k$ be an algebraically closed field and fix any $a\in k$. If $\operatorname{char}k=2$, $t(2t-1)=-t$ and $4t-1=-1$. Hence the equations eliminate $t$ and $w$ uniquely, leaving an affine space with coordinates $(B,v)$. This also covers every geometric fiber over the prime two, not just integer parameters.
+
+If $\operatorname{char}k\ne2$, work first in $k[B,t,v]$. Over $k(B,t)$ the polynomial $E_1$ is a quadratic in $v_1,\ldots,v_4$ whose degree-two part is the rank-four form $\sum_jv_j^2$. A reducible degree-two polynomial over this field would be a product of affine-linear polynomials and its leading quadratic form would have rank at most two. Thus $E_1$ is irreducible. Its coefficients are primitive over $k[B,t]$ (one coefficient is one), so Gauss's lemma makes it irreducible in the polynomial ring. In that unique factorization domain it is prime. The element $4t-1$ has nonzero image in the quotient, since $E_1$ cannot divide a nonzero linear polynomial. Eliminating $w$ identifies the coordinate ring with the localization of this domain at $4t-1$. It is a nonzero domain.
+
+Choose $i\in k$ with $i^2=-1$ and set $A=v_1+iv_2$, $D=v_1-iv_2$. This is an invertible linear change, and $E_1=0$ becomes
+\[
+AD=-F(a,B)-v_3^2-v_4^2-t(2t-1).
+\]
+On the additional nonempty open set $A\ne0$, solve for $D$, and solve for $w$ using $E_2$. This identifies that open set with the open subset of affine $(M+4)$-space with coordinates $(B,t,A,v_3,v_4)$ on which $A(4t-1)\ne0$. It is dense by integrality and nonempty since the indicated coordinate ring localization is nonzero (or by the displayed parametrization). Therefore the fiber is rational over $k$.
+\end{proof}
+\begin{remark}
+Geometric rationality is the conclusion; rationality over $\Q$ itself is not asserted. The explicit parametrization in odd characteristic generally needs a square root of $-1$. Smooth affine schemes here are not assumed proper.
+\end{remark}
+
+\begin{proposition}[Explicit local integral sections]\label{prop:local}
+The family admits sections over $\Z[1/2,a]$ and $\Z[1/3,a]$, and every specialization admits integral points modulo every positive integer and over every $\Z_p$.
+\end{proposition}
+\begin{proof}
+Take $x=0,u=0$, evaluate the circuit at $(a,0)$ for $c$, take $(z,b)=(1/d,0)$ for $d=2$ or $3$, and set $(v,t,w)=(0,0,-1)$. All residuals vanish, so both equations hold identically in $a$. These assignments lie in $\Z[1/d,a]$. The principal open subsets $D(2)$ and $D(3)$ cover $\Spec\Z[a]$ since $2$ and $3$ generate the unit ideal. Thus the map even has Zariski-local sections over a cover of its entire base. No agreement of these two sections on their overlap is claimed.
+
+For an integer specialization $n$, at a prime $p\ne2$ take the section with $d=2$ in $\Z_p$, and at $p=2$ use $d=3$. For any $m>1$, reduce these points modulo each prime power dividing $m$ and assemble the coordinate tuples by the Chinese remainder theorem. The equations have integer coefficients so their values vanish modulo $m$. For $m=1$ the assertion is automatic. Either section also gives a rational and a real point.
+\end{proof}
+The construction therefore has no obstruction detectable by any collection of congruence solvability tests, even if the tests range over all moduli. This assertion concerns existence of congruence solutions, not the Brauer--Manin obstruction or other global obstructions.
+
+\section{Rational weak approximation}\label{sec:weak}
+We prove weak approximation without invoking a conjectural local-to-global theorem. The use of four extra squares in \eqref{eq:family}, rather than two or three, makes the proof especially direct.
+
+\begin{lemma}[A rational sphere]\label{lem:sphere}
+For any $R\in\Q$ with $R>0$, the affine sphere
+\[
+Q_R:\quad v_1^2+v_2^2+v_3^2+v_4^2=R
+\]
+has a rational point and satisfies weak approximation.
+\end{lemma}
+\begin{proof}
+Write $R=A/B$ with positive integers $A,B$. Represent $AB$ as a sum of four integer squares and divide the four coordinates by $B$. This gives a rational point $p\in Q_R(\Q)$. For the usual bilinear dot product, write $p^\perp=\{u:p\cdot u=0\}$. The stereographic map
+\begin{equation}\label{eq:stereo}
+ u\longmapsto \frac{R-u\cdot u}{R+u\cdot u}p+\frac{2R}{R+u\cdot u}u
+\end{equation}
+identifies the open subset $R+u\cdot u\ne0$ of this three-dimensional vector space with $U=\{v\in Q_R:R+p\cdot v\ne0\}$. Its inverse is $u=(Rv-(p\cdot v)p)/(R+p\cdot v)$. Both formulas are checked by substitution using $p\cdot p=R$ and $u\cdot p=0$.
+
+For each completion $k=\Q_v$, $U(k)$ is dense in $Q_R(k)$. To see this even at an excluded point $q$, use the same stereographic formula centered at $q\in Q_R(k)$, which is defined near $u=0$ and maps $0$ to $q$. The original chart condition becomes a nonzero rational function of $u$ because the chart centered at $q$ is Zariski dense in the integral quadric. Nonzero polynomials over $\R$ or $\Q_p$ cannot vanish on an open ball (induct on the number of variables using the univariate root bound). Thus points satisfying the original chart condition approximate $q$. Integrality of the quadric follows from its rank-four quadratic part, as in Proposition~\ref{prop:rational}.
+
+Given finitely many local target points, perturb them into $U(k)$ within the desired neighborhoods. Apply the inverse stereographic map, use weak approximation for the three coordinates of the rational vector space $p^\perp$, and apply \eqref{eq:stereo}. The rational approximant can be chosen with nonzero denominator, since this condition is open and holds at the local targets. This proves the lemma.
+\end{proof}
+
+\begin{proposition}[Weak approximation for the envelope]\label{prop:weak}
+For every integer $n$, the $\Q$-variety $X_{n,\Q}$ defined by \eqref{eq:family} satisfies weak approximation.
+\end{proposition}
+\begin{proof}
+Fix a finite set of places $S$, local points of $X_{n,\Q}$ at those places, and open neighborhoods of the points. If the real place is not included, append it with any real point supplied by Proposition~\ref{prop:local} and any neighborhood. Denote the resulting set by $S'$. Define the rational polynomial in the base coordinates
+\[
+R(B,t)=-F(n,B)-t(2t-1).
+\]
+The first equation is $v\cdot v=R(B,t)$, and the second is $w=(4t-1)^{-1}$.
+
+At each local target with $v=0$, choose an arbitrarily small nonzero $\epsilon$ in the local field, replace $v$ by $(\epsilon,0,0,0)$, and solve $t'(2t'-1)=t(2t-1)-\epsilon^2$ near $t$. The local inverse function theorem applies because $4t-1\ne0$. The corresponding $w'$ remains defined and close to the original $w$. This provides a perturbed target in the prescribed neighborhood with $v\ne0$. If $v$ is already nonzero no perturbation is needed. At the real target we consequently have $R(B,t)>0$.
+
+At each perturbed point at least one $v_j\ne0$. The derivative of $v\cdot v-R(B,t)$ with respect to that coordinate is $2v_j\ne0$ in the local field (including $\Q_2$, of characteristic zero). Holding the other $v$ coordinates fixed, the local implicit function theorem gives a solution close to the target for every $(B,t)$ in a sufficiently small neighborhood. Shrink these neighborhoods so that $4t-1\ne0$ and $w=(4t-1)^{-1}$ is close to the target. At the real place also require $R(B,t)>0$.
+
+By weak approximation on affine space over $\Q$, choose a single rational $(B_*,t_*)$ in all these neighborhoods. Put $R_*=R(B_*,t_*)\in\Q_{>0}$. At each $v\in S'$ the local lifting just constructed gives a point on the same rational sphere $Q_{R_*}$ in the prescribed neighborhood of the original target (with the fixed base coordinates). Lemma~\ref{lem:sphere} gives a rational four-tuple on this sphere simultaneously approximating those local lifts. Adjoin $(B_*,t_*,(4t_*-1)^{-1})$ to get the desired rational point of $X_n$. No global integrality requirement is imposed on this approximation. Since the neighborhoods were arbitrary, weak approximation follows.
+\end{proof}
+
+\section{Integral point classification and exact counts}
+\begin{proposition}[All integral points, without exceptions]\label{prop:points}
+For each integer $n$ the set of integral points of \eqref{eq:family} is in bijection with
+\[
+\coprod_{\substack{x\in\N^r\\P(n,x)=0}}
+\prod_{i=1}^{r}\left\{(u_{i1},\ldots,u_{i4})\in\Z^4:\sum_{j=1}^4u_{ij}^2=x_i\right\}.
+\]
+The bijection preserves the projected tuple $x$.
+\end{proposition}
+\begin{proof}
+At an integral point $F$ and all $v_j^2$ are nonnegative. For every integer $t$, $t(2t-1)\ge0$, with equality only at $t=0$: for $t\ge1$ both factors are positive, for $t\le-1$ both are negative. Thus $E_1=0$ forces $F=0$, $v=0$ and $t=0$. The second equation gives $w=-1$. Since $F$ is a sum of squares of integers, all individual residuals vanish. The switch argument gives $z=0,b=1$ and $c_\ell=0$. The gate induction gives $P(n,x)=0$, and the four-square residuals give $x\in\N^r$ and exactly the four-square choices appearing on the right.
+
+Conversely, given any tuple on the right, fill in the uniquely determined circuit, choose $(z,b)=(0,1)$ and $(v,t,w)=(0,0,-1)$. All residuals vanish and both equations hold. These operations are mutual inverses, including every auxiliary coordinate; there are no additional choices from the circuit, switch or envelope.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:universal}]
+Use the polynomial \eqref{eq:source} from the single-fold theorem for the graph of $f$. Propositions~\ref{prop:smooth}--\ref{prop:weak} prove the geometric and approximation assertions. Proposition~\ref{prop:points} and single-foldness leave either zero summands or one summand in the disjoint union, with finite nonempty factors in the latter case. The formula \eqref{eq:count-main} follows by taking cardinalities. The distinguished coordinate is $h=x_1$.
+\end{proof}
+\begin{remark}[Why single-foldness matters]
+Ordinary DPRM representation would still give undecidability of nonemptiness of the same type of smooth family. It might produce infinitely many $x$ in a single positive fiber, however. The stronger 2026 input is exactly what proves finiteness and a singleton projection. Finite-fold representation would suffice for the existence and finiteness claims, but not the exact singleton projection. The theorem deliberately does not assert at most one integral point: signed ordered four-square representations typically give multiple points.
+\end{remark}
+
+\section{Computability consequences and cardinality growth}
+Fix an effective universal program numbering by natural numbers, and let $T(n)$ be the number of steps until program $n$ halts on blank input, undefined for nonhalting programs. The numbering is chosen so that its halting set $\Hal$ is recursively enumerable complete under computable many-one reductions. The graph of the partial function $f(n)=2T(n)+1$ is recursively enumerable: simulate the program, count its steps, and output the indicated odd integer if it halts. Use this $f$ in Theorem~\ref{thm:universal}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:busy}]
+The equality $\{n:X_n(\Z)\ne\varnothing\}=\Hal$ is immediate from Theorem~\ref{thm:universal}. In particular, this set is not decidable. Its many-one completeness also follows directly, not just Turing undecidability. Given a parameter, brute force enumeration of all integer tuples is a semidecision procedure for nonemptiness.
+
+When program $n$ halts, the distinguished coordinate is the odd integer $h_n=2T(n)+1$. Hence $H(n)\ge h_n$. The classical Jacobi formula \cite{jacobi,dlmf} for positive odd $h$ is
+\[
+r_4(h)=8\sum_{d\mid h}d\ge 8h.
+\]
+All other factors in \eqref{eq:count-main} are at least one by the four-square theorem. Thus
+\begin{equation}\label{eq:bound}
+C(n)\ge 8h_n=16T(n)+8,\qquad H(n)\ge 2T(n)+1
+\end{equation}
+on all halting inputs, and $C(n)=H(n)=0$ otherwise. If there were a total computable function $g$ bounding either $C$ or $H$ on all $n$ (even just on halting inputs), compute $g(n)$ and simulate program $n$ for that many steps. By \eqref{eq:bound}, it must halt within that time if it ever halts. This would decide $\Hal$, a contradiction. These are statements about finite actual cardinalities and finite maxima, not about a divergent count or a supremum over an infinite fiber.
+
+The local-to-global decision statement follows because all local points exist, by Proposition~\ref{prop:local}. Testing whether local solubility implies integral solubility on this promised family is exactly testing $X_n(\Z)\ne\varnothing$. This completes the proof.
+\end{proof}
+
+\begin{corollary}[Busy-beaver envelopes]\label{cor:bb}
+For a standard programming language with a universal interpreter and programs that can contain binary integer constants with $O(\log L)$ encoding length, let $\ell(n)$ be the bit length of a program code and set
+\[
+C^*(L)=\max_{\ell(n)\le L}C(n),\qquad H^*(L)=\max_{\ell(n)\le L}H(n),
+\]
+with empty maxima interpreted as zero. Both functions eventually exceed every total computable function $b:\N\to\N$.
+\end{corollary}
+\begin{proof}
+For each $L$ compile a program with the binary constant $L$ embedded, which computes $b(L)$ and then executes at least $b(L)+1$ steps before halting. For fixed $b$ its code length is $O_b(1)+O(\log L)\le L$ for all sufficiently large $L$. Its runtime exceeds $b(L)$. Equation \eqref{eq:bound} applies, so the maxima exceed $b(L)$. Fix this conventional numbering from the start in the construction of $f$ if the length statement is desired. No assertion about arbitrary pathological program numberings is needed.
+\end{proof}
+
+\begin{corollary}[Exact computability degree]
+Both $C$ and $H$ in Theorem~\ref{thm:busy} have Turing degree $\mathbf{0}'$. Moreover both have computable increasing approximations by finite boxes, but no computable convergence modulus.
+\end{corollary}
+\begin{proof}
+Each function decides $\Hal$ by its positivity, since $h_n\ge1$ on nonempty fibers. Conversely, for a given $n$ and $B\in\N$, existence of an integral point outside the box $[-B,B]^{N_0}$ is recursively enumerable by direct enumeration and hence decidable with a halting oracle. Finiteness guarantees that searching for a $B$ with a negative answer terminates. Exhaustive search in that finite box now computes both $C(n)$ and $H(n)$. Without an oracle, simply count the points in each increasing box, or take the maximum norm found so far with zero as default. Both sequences increase and eventually stabilize at the desired functions. A computable modulus for stabilization would compute the corresponding function, contradicting its degree.
+\end{proof}
+
+\begin{corollary}[No complete effective finite-point enumerator]\label{cor:enum}
+There is no algorithm which, given $n$, outputs the complete finite list of $X_n(\Z)$ and halts, even when supplied the promises and the two section formulas. Nor is there an algorithm deciding whether this finite set is empty, or computing its cardinality.
+\end{corollary}
+\begin{proof}
+Each of these algorithms would decide the halting set by checking whether the finite list or its cardinality is nonzero. The promises hold for every input, so a promise algorithm cannot avoid the reduction by rejecting some input. Individual points remain verifiable by polynomial evaluation.
+\end{proof}
+\begin{corollary}[A fixed uniform family of local--global counterexamples]
+The set $\{n:X_n(\Z)=\varnothing\}$ is co-recursively-enumerable complete. In each such case $X_n$ has points in $\Z_p$ for every prime and in $\R$, and its rational variety has weak approximation. In particular no effective criterion with recursively enumerable certificates for all and only these failures can exist.
+\end{corollary}
+\begin{proof}
+This is the complement of the complete halting set. A recursively enumerable complete set with recursively enumerable complement would be decidable. The local and rational assertions have already been proved uniformly, and a complete recursively enumerable sound certificate scheme for failures would enumerate that complement.
+\end{proof}
+
+\section{Worked example and reproducibility}
+A toy single-fold polynomial, not a universal one, is
+\[
+P(a,h,s)=(h-2a-1)^2+(2s-a)^2.
+\]
+For even nonnegative $n$ its unique natural solution is $(h,s)=(2n+1,n/2)$; for odd $n$ there is none. For $n=0$ this gives $(1,0)$, so there are $r_4(1)r_4(0)=8$ integral points. For $n=2$ it gives $(5,1)$, hence $48\cdot8=384$ integral points. For $n=4$ it gives $(9,2)$, hence $104\cdot24=2496$ points. In each case the two section formulas are valid; odd $n$ are explicit integral local-to-global failures. These examples are decidable and are only illustrations of the compiler, not evidence for the undecidability theorem.
+
+The accompanying Python/SymPy program \texttt{compiler.py} builds the two equations from an arbitrary input polynomial via a deterministic straight-line circuit. It produces the equations for the toy example, verifies the section identities symbolically, checks the Jacobian minor, and compares small exact four-square counts with Jacobi's formula. It checks integral lifts for selected toy solutions. The executable checks are regression tests of the construction, not a formal verification of the general proof. The existence of the universal source polynomial follows from the imported theorem; a concrete coefficient list for that polynomial has not been extracted here. Therefore the archive is a generic compiler with an explicit toy instance and a mathematical existence proof for a single universal family, not a numerically instantiated halting polynomial.
+
+\section{Significance, limitations and further research}
+\paragraph{What is added to the source.} The original single-fold theorem concerns arbitrary polynomial zero sets over nonnegative integers. The transformation above replaces such a set by a smooth all-characteristic complete intersection whose rational geometry is flexible, but whose integral point set is finite and exactly controlled. The local sections, the rational approximation proof, and the point-count amplification using an odd runtime are separate ingredients. In particular, even if a geometric classification guarantees a smooth geometrically rational fiber and rational weak approximation, it cannot by itself supply a computable bound on finite integral point counts.
+
+\paragraph{Literature and novelty.} A targeted public search on 30 November 2026 considered single-/finite-fold representation, undecidability of integral points, smooth affine varieties, weak approximation and local-to-global obstructions. The closest source was the single-fold theorem itself \cite{singlefold,scope}, which does not state the geometric compiler proved here. Older literature surveys the finite-fold problem \cite{cantone}. Separate work on rational-point undecidability for smooth projective varieties (for example \cite{kriebel}) concerns different points and a different promise, and is not an input to this note. Jacobi's identity and rational approximation on rational quadrics are classical; the novelty candidate is their explicit combination with the all-characteristic smooth switch construction and the finite-count Busy Beaver conclusion. This limited search cannot establish historical priority, and no new named conjecture is claimed resolved. The result is conditional only on the imported single-fold theorem in the sense specified above.
+
+\paragraph{Limits.} Weak approximation concerns rational points only. We do not claim strong approximation, the integral Hasse principle, rationality over $\Q$, a uniform numerical ambient dimension, projectivity, or a unique integral point on every nonempty fiber. We use the affine embedding explicitly. The source polynomial and its variable count remain abstract; the quartic/quadratic degree bound is unconditional as a statement about the compiler applied to a polynomial. The proof of the general compiler and its geometric properties is a classical argument independent of the correctness of the new source theorem; its finite universal instantiation is where single-foldness is used.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can one replace the pair of equations by a single smooth quartic hypersurface while preserving smoothness over every prime, the two local sections and finite-point universality? The invertible Jacobian condition currently accounts for the second equation.
+\item Can one achieve at most one actual integral point rather than a singleton natural-coordinate projection? The four-square encoding has finite but generally nontrivial multiplicity. A unique-witness encoding of nonnegativity over $\Z$ would help; it is not provided here.
+\item Can the generic compiler be optimized by extracting a concrete universal single-fold polynomial from the source proof and minimizing the number of gates and variables? A numerical dimension bound would make the theorem more explicit.
+\item Can a similar construction be made with $\Q$-rational generic fibers, or with specified stronger geometric or arithmetic approximation properties? Geometric rationality is insufficient to assert rationality over the ground field. A proper model introduces boundary issues that require separate control.
+\item Can the compiler and exact point correspondence be formalized in Lean, reusing the single-fold theorem and a formal Jacobi four-square identity, and can the algebraic-geometric and local-topology arguments be checked against existing Mathlib infrastructure?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026, Theorem 1.1. \url{https://github.com/openai/math/tree/main/preprints/Single-fold-Diophantine-representations-September-24-2026}.
+\bibitem{catalogue} OpenAI, \emph{Mathematics manuscript collection}, family 242. \url{https://github.com/openai/math/blob/main/CONTENTS.md}.
+\bibitem{scope} OpenAI, \emph{Lean scope note for family 242}, retrieved 30 November 2026. \url{https://github.com/openai/math/blob/main/lean/docs/242.md}; statement: \url{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SingleFold.lean}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, README. \url{https://github.com/anthropics/formal-math}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, README. \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{jacobi} M. D. Hirschhorn, A simple proof of Jacobi's four-square theorem, \emph{J. Austral. Math. Soc. Ser. A} 32 (1982), 61--67. \url{https://doi.org/10.1017/S144678870002440X}.
+\bibitem{dlmf} NIST Digital Library of Mathematical Functions, \S27.13(iv), sums of squares. \url{https://dlmf.nist.gov/27.13}.
+\bibitem{cantone} D. Cantone, A. Casagrande, F. Fabris and E. Omodeo, The quest for Diophantine finite-fold-ness, \emph{Le Matematiche} 76 (2021). \url{https://lematematiche.dmi.unict.it/index.php/lematematiche/article/view/2044}.
+\bibitem{kriebel} A. Kriebel, \emph{Rational-point undecidability for smooth projective varieties over the rational numbers}, 2026 research note. \url{https://aleckriebel.com/research/rational-point-undecidability/}.
+\end{thebibliography}
+\end{document}

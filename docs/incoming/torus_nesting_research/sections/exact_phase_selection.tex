@@ -1,0 +1,328 @@
+\section{Exact collective phase selection near a transition}
+\label{sec:exact-phase-selection}
+
+The geometric incompatibility of the minimizing shapes has a stronger
+consequence than strictness of the independent isoperimetric lower bound.
+Near either transition, the entire nested variational problem has an exact
+formula.  All levels must select one common shape family, and the selected
+family minimizes the total weighted perimeter of the stack.
+
+Write
+\[
+ f_B(v)=(36\pi)^{1/3}v^{2/3},\qquad
+ f_T(v)=2\sqrt{\pi v},\qquad f_S(v)=2.
+\]
+These formulas describe the canonical ball, tube, and slab branches continued
+through a transition.  A continued branch need not be globally isoperimetric.
+The two transitions are
+\[
+ \alpha=\frac{4\pi}{81},\qquad \beta=\frac1\pi.
+\]
+For a set $A$ and an arbitrary measurable set $F$, put
+\[
+ d_1(F,[A])=\min_{t\in M}|F\mathbin{\triangle}(A+t)|,
+ \qquad M=\mathbb R^3/\mathbb Z^3.
+\]
+The translation orbit $[A]$ is compact in $L^1$, so this minimum is attained.
+
+\subsection{A fixed neighborhood for a continued shape branch}
+
+The following lemma supplies the needed uniformity in volume.  It does not
+assert uniform global isoperimetric stability across a transition.
+
+\begin{lemma}[Local minimality along a canonical branch]
+\label{lem:branch-local}
+Let $A_0$ be a ball, coordinate tube, or coordinate slab which minimizes
+perimeter at one of the two transition volumes $v_*$, and let $A(v)$ be the
+centered continuation of its shape family with volume $v$.  Put
+$f(v)=P(A(v))$.
+There exist $\eta>0$ and $\rho>0$ such that
+\[
+ |v-v_*|<\eta,\quad |F|=v,\quad d_1(F,[A_0])<\rho
+ \quad\Longrightarrow\quad P(F)\geq f(v).
+\]
+Equality holds precisely for translates of $A(v)$, up to null sets.
+The competitor $F$ is only required to have finite perimeter.
+\end{lemma}
+
+\begin{proof}
+We use three standard analytic facts: the local stability theorem of
+Acerbi--Fusco--Morini, regularity for uniformly perimeter quasiminimizing
+sets, and the implicit function theorem for the constant-mean-curvature
+equation.  We give the compactness and uniformity argument explicitly.
+The relevant perimeter regularity and volume-fixing results are described
+in \cite{Maggi}; the exact periodic results used below are Corollary~1.2,
+Proposition~2.7, and Theorem~4.2 of \cite{AFM}.
+
+\paragraph{Isolation at the fixed volume.}
+All three canonical transition shapes have strictly positive
+volume-constrained second variation after translations are removed; the
+spectrum verification is given below.  Consequently, the fixed-volume
+theorem in \cite[Corollary~1.2]{AFM} gives $\delta,C>0$ such that
+\begin{equation}
+ P(F)\geq P(A_0)+C\,d_1(F,[A_0])^2
+ \quad\text{if }|F|=v_*,\ d_1(F,[A_0])<\delta.
+ \label{eq:fixed-volume-isolation}
+\end{equation}
+Choose $0<\rho<\delta/4$.  For $v$ sufficiently close to $v_*$, consider
+\begin{equation}
+ J(v)=\min\{P(F): |F|=v,\ d_1(F,[A_0])\leq2\rho\}.
+ \label{eq:restricted-branch-min}
+\end{equation}
+The canonical competitor $A(v)$ is admissible.  BV compactness on the
+compact torus and lower semicontinuity of perimeter give a minimizer.
+
+Suppose $v_j\to v_*$ and choose any minimizers $F_j$ of
+\eqref{eq:restricted-branch-min}.  Their perimeters satisfy
+$P(F_j)\leq f(v_j)\to P(A_0)$.  A subsequential $L^1$ limit $F$ has
+volume $v_*$, lies in the closed $2\rho$ neighborhood, and has
+$P(F)\leq P(A_0)$.  Equation~\eqref{eq:fixed-volume-isolation} forces
+$F$ to be a translate of $A_0$.  After translation, $F_j\to A_0$ in $L^1$.
+This argument applies to every such sequence of minimizers.  In particular,
+their artificial distance constraint is eventually inactive, with the
+fixed margin $\rho$.
+
+\paragraph{Uniform perimeter regularity.}
+We explain why the resulting local minimizers have a common
+quasiminimality constant, rather than assume this from a pointwise theorem.
+Choose two small patches of $\partial A_0$ with disjoint ambient
+neighborhoods, and smooth vector fields $X_1,X_2$ supported in those
+neighborhoods, such that
+\[
+ \int_{A_0}\operatorname{div}X_\ell>0\qquad(\ell=1,2).
+\]
+The same integrals over $F_j$ stay uniformly positive.  Choose a radius
+$r_*>0$ such that every ball of radius less than $r_*$ misses at least one
+of the two supports.  If $G$ differs from $F_j$ only in such a ball, the
+volume error has magnitude at most the ball's volume.  Flowing $G$ along
+the field in the untouched patch corrects this error with flow time
+$O(|\,|G|-|F_j|\,|)$.  The volume derivative has a uniform positive lower
+bound, and the perimeter change under the fixed smooth flow is bounded by
+a constant times that flow time times $P(G)$.
+
+Only competitors with $P(G)\leq P(F_j)$ need consideration; all others
+already satisfy the desired inequality.  Thus $P(G)$ is uniformly bounded.
+The correction changes $G$ in $L^1$ by $O(r^3)$, so for small fixed $r_*$
+the corrected competitor remains inside the inactive distance constraint.
+Its volume equals $|F_j|$.  Applying restricted minimality yields
+\[
+ P(F_j;B_r(x))\leq P(G;B_r(x))+\Lambda r^3
+\]
+with $\Lambda$ independent of $j$.  Increasing $\Lambda$ handles
+$r\geq r_*$ using the uniform total-perimeter bound.  This is the usual
+volume-fixing argument underlying \cite[Proposition~2.7]{AFM}; its
+varying-volume use also appears in the proof of that paper's Theorem~5.3.
+
+The regularity theorem \cite[Theorem~4.2]{AFM} now makes $\partial F_j$
+global normal graphs over $\partial A_0$, with graph functions tending to
+zero in $C^{1,\theta}$ for every $0<\theta<1/2$.
+Since the distance constraint is inactive, each $F_j$ has one constant
+mean curvature $H_j$, including across both boundary components in the
+slab case.  These constants are uniformly bounded: for a fixed smooth
+field $X$ with nonzero limiting volume derivative, first variation gives
+\[
+ H_j=
+ \frac{\displaystyle\int_{\partial F_j}\operatorname{div}_{\tau}X}
+      {\displaystyle\int_{F_j}\operatorname{div}X}.
+\]
+The numerator is bounded by a fixed multiple of $P(F_j)$ and the
+denominator stays away from zero.  Graph convergence in this identity
+gives $H_j\to H_0$.  The uniformly elliptic constant-mean-curvature graph
+equation then improves the convergence to $C^{2,\theta'}$ for some
+$\theta'>0$, and subsequently to smooth convergence.
+
+\paragraph{The only nearby CMC branch.}
+Put $\Sigma=\partial A_0$.  Let $T$ be the span of its nonzero
+translation-normal fields $\nu\cdot e_k$.  A small translation puts any
+nearby graph function $\varphi$ into the $L^2$-orthogonal slice
+$T^\perp$: the derivative of the centering equations is the nonsingular
+Gram matrix of the independent fields.  Let $\Pi$ be orthogonal
+projection onto $T^\perp$.  On this slice consider
+\[
+ (\varphi,h)\longmapsto
+ \bigl(\Pi(H(\varphi)-h),\,V(\varphi)\bigr).
+\]
+Here the mean curvature is pulled back to $\Sigma$ and $V$ is enclosed
+volume.  Its derivative at $(0,H_0)$ is, with a consistent choice of
+normal sign,
+\begin{equation}
+ (\varphi,k)\longmapsto
+ \left(L\varphi-k,\ \int_\Sigma\varphi\right),
+ \qquad L=-\Delta_\Sigma-|B_\Sigma|^2.
+ \label{eq:augmented-cmc-operator}
+\end{equation}
+The canonical shapes have constant $|B_\Sigma|^2$.  The volume equation
+fixes the constant part of $\varphi$; the mean-zero part of $T^\perp$ is
+invertible under $L$; and the remaining constant equation fixes $k$.
+For clarity, the required spectra are as follows.
+
+For a sphere of radius $r$, the eigenvalues of $L$ are
+$[\ell(\ell+1)-2]/r^2$.  Degree zero is the volume mode, degree one
+contains translations, and the remaining eigenvalues are at least
+$4/r^2$.  For a tube of radius $R$, the boundary is
+$S^1_R\times S^1_1$ and its eigenvalues are
+\[
+ \frac{m^2-1}{R^2}+(2\pi k)^2,
+ \qquad (m,k)\in\mathbb Z^2.
+\]
+After the volume mode $(0,0)$ and the transverse translation modes
+$(\pm1,0)$ are removed, all are positive whenever
+$R>1/(2\pi)$.  Both transition tube radii, $2/9$ and $1/\pi$, satisfy
+this strict inequality.  For a slab, $L$ is the negative Laplacian on two flat
+unit two-tori.  The volume condition and the opposite-sign constant
+translation mode remove both constant modes; the remaining eigenvalues
+are at least $4\pi^2$.
+
+Thus \eqref{eq:augmented-cmc-operator} is an isomorphism between the
+appropriate H\"older spaces.  The implicit function theorem gives a
+unique centered projected-CMC graph of each nearby volume.  The explicit
+canonical continuation $A(v)$ is such a graph.  Every genuine CMC graph
+also satisfies the projected equation, so $F_j$ must be a translate of
+$A(v_j)$ for all sufficiently large $j$.
+
+If the lemma failed arbitrarily close to $v_*$, a corresponding sequence
+of restricted minimizers in \eqref{eq:restricted-branch-min} would
+contradict the preceding conclusion.  Hence $J(v)=f(v)$ and its only
+minimizers are canonical translates for every sufficiently nearby $v$.
+Every competitor in the smaller $\rho$ neighborhood has perimeter at
+least $J(v)$; if equality holds, it is itself a restricted minimizer.
+This proves both assertions.
+\end{proof}
+
+\subsection{The exact formula for arbitrary finite stacks}
+
+For ordered volumes $0<v_1\leq\cdots\leq v_m<1$ and positive weights
+$\mathbf w=(w_1,\ldots,w_m)$, define
+\[
+ \mathcal N_{\mathbf w}(\mathbf v)
+ =\min\left\{\sum_{i=1}^m w_iP(E_i):
+ E_1\subseteq\cdots\subseteq E_m,\ |E_i|=v_i\right\}.
+\]
+Inclusions are understood modulo null sets.  The minimum exists by
+simultaneous BV compactness: for a fixed positive weight vector, a
+bounded objective bounds each perimeter, and $L^1$ limits preserve both
+volumes and nesting.
+
+\begin{theorem}[Exact collective phase selection]
+\label{thm:phase-selection}
+Fix $v_*\in\{\alpha,\beta\}$.  Let $(f_-,f_+)=(f_B,f_T)$ when
+$v_*=\alpha$, and $(f_-,f_+)=(f_T,f_S)$ when $v_*=\beta$.
+There exists $\eta>0$ such that, for every $m\geq1$, every positive
+weight vector $\mathbf w$, and every nondecreasing volume list satisfying
+$|v_i-v_*|<\eta$,
+\begin{equation}
+ \boxed{\quad
+ \mathcal N_{\mathbf w}(\mathbf v)
+ =\min\left\{\sum_iw_if_-(v_i),\ \sum_iw_if_+(v_i)\right\}.
+ \quad}
+ \label{eq:exact-phase-selection}
+\end{equation}
+The neighborhood radius can be chosen independently of $m$ and
+$\mathbf w$.  Every minimizing stack consists of translates of shapes
+from one common branch.  Common centers always give an attaining stack,
+although other nested placements may also attain the minimum.
+\end{theorem}
+
+\begin{proof}
+Each continued canonical branch is a nested family under the common-center
+placement.  These competitors prove the upper bound.  Normalize
+$\sum_iw_i=1$, which does not change the claim.
+
+Suppose that no uniform neighborhood gives the lower bound.  Then there
+are stacks indexed by $j$, whose numbers of levels and weights may vary,
+with every volume within $1/j$ of $v_*$ and weighted perimeter strictly
+below both branch sums.  Their objective values are bounded above by
+$I(v_*)+o(1)$.  In each finite stack choose one level whose perimeter is
+at most the weighted average perimeter.  This representative sequence
+has bounded perimeter and volume tending to $v_*$.  A subsequence
+converges in $L^1$ to a set $E_0$ with
+\[
+ |E_0|=v_*,\qquad P(E_0)\leq I(v_*).
+\]
+Consequently $E_0$ is an isoperimetric minimizer at the transition.
+
+Nesting now provides the decisive uniform control.  Any two levels of
+the same stack satisfy
+\[
+ |E_i\mathbin{\triangle}E_k|=|v_i-v_k|\leq 2/j.
+\]
+Thus \emph{all} levels converge to $E_0$ in $L^1$, uniformly in their
+index, regardless of how many there are or how small their weights become.
+The source classification makes $E_0$ a translate, with a fixed allowed
+orientation, of one of the two transition shapes.  Lemma~\ref{lem:branch-local}
+applied at $E_0$ therefore gives, for every level of every sufficiently
+late stack,
+\[
+ P(E_i)\geq f_{\mathrm{branch}}(v_i).
+\]
+Summing with the normalized positive weights contradicts the assumed
+strict inequality below both branch sums.  This proves
+\eqref{eq:exact-phase-selection} with one radius for all finite stacks.
+
+For the equality description, the same compactness argument shows,
+after decreasing the radius if necessary, that every minimizing stack
+lies uniformly inside the local neighborhood of one of the two
+transition shape families.  Otherwise a sequence of counterexamples
+would coalesce to a transition minimizer and enter its neighborhood.
+Within that neighborhood every term is bounded below by the same
+branch value.  The total equals the smaller branch sum, so positivity
+of the weights forces equality term by term.  The equality assertion
+of Lemma~\ref{lem:branch-local} completes the proof.
+\end{proof}
+
+\begin{remark}
+The theorem gives an exact formula on an open neighborhood, but the
+compactness and implicit-function proof does not provide a numerical
+value of $\eta$.  No finite numerical interval is asserted to lie within
+that neighborhood.  Uniformity here concerns local minimality along a
+single continued branch.  It does not make the global quadratic
+isoperimetric stability constant uniform across a phase transition.
+\end{remark}
+
+\subsection{Exact excess and sharp first-order coefficients}
+
+Shrink $\eta$ so that only the two adjacent branches can minimize the
+single-volume profile.  The independent isoperimetric lower bound is
+$\sum_iw_i I(v_i)=\sum_iw_i\min\{f_-(v_i),f_+(v_i)\}$.
+Theorem~\ref{thm:phase-selection} evaluates its exact shortfall:
+\begin{equation}
+ \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
+ =\min\left\{\sum_iw_if_-(v_i),\sum_iw_if_+(v_i)\right\}
+   -\sum_iw_i\min\{f_-(v_i),f_+(v_i)\}.
+ \label{eq:exact-phase-excess}
+\end{equation}
+It is strictly positive whenever positive-weight levels occur strictly
+on both sides of $v_*$: each common branch then incurs a strict loss on
+at least one level.  The collective switching surface is exactly
+\[
+ \sum_iw_i\bigl(f_-(v_i)-f_+(v_i)\bigr)=0.
+\]
+
+\begin{corollary}[First-order coupling penalty]
+\label{cor:sharp-phase-slope}
+Fix a finite nondecreasing real list $(a_i)$ and positive weights $(w_i)$,
+and put $v_i=v_*+t a_i$ for $t>0$.  As $t\downarrow0$,
+\begin{align*}
+ \mathcal N_{\mathbf w}(\mathbf v)-\sum_iw_iI(v_i)
+ ={}&t\,\kappa_*\min\left\{
+       \sum_{a_i>0}w_i a_i,
+       \sum_{a_i<0}w_i(-a_i)\right\}+O(t^2),\\
+ &\kappa_*=\begin{cases}
+  3/2,&v_*=4\pi/81,\\
+  \pi,&v_*=1/\pi.
+ \end{cases}
+\end{align*}
+The constants in the remainder may depend on the fixed list and weights.
+\end{corollary}
+
+\begin{proof}
+At the first transition,
+$f_B'(\alpha)=6$ and $f_T'(\alpha)=9/2$; at the second,
+$f_T'(\beta)=\pi$ and $f_S'(\beta)=0$.
+Thus the difference of the two branch derivatives is respectively
+$3/2$ or $\pi$.  Below the transition the left branch is preferred,
+and above it the right branch is preferred.  Taylor expansion in
+\eqref{eq:exact-phase-excess} gives the formula: choosing the left
+branch loses, to first order, only on the positive $a_i$; choosing the
+right branch loses only on the negative $a_i$.
+\end{proof}

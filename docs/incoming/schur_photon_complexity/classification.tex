@@ -1,0 +1,188 @@
+\section{Which entanglement partitions occur at a Schur--Weyl vertex?}
+\label{sec:sectors}
+
+The Schur--Weyl decomposition of $H^{\otimes n}$, for $H=\mathbb C^d$,
+is
+\[
+ H^{\otimes n}=\bigoplus_{\lambda\vdash n,\ \ell(\lambda)\le d}
+                  V_\lambda\otimes [\lambda].
+\]
+Here $V_\lambda$ is the polynomial irreducible representation of
+$\mathrm{GL}_d(\mathbb C)$ of highest weight $\lambda$ and $[\lambda]$
+is the corresponding irreducible representation of $S_n$. Write
+$P_\lambda$ for the orthogonal projector onto this summand and
+$\omega_\lambda=P_\lambda/\Tr P_\lambda$. These states are the
+vertices of the simplex of states invariant under both collective
+unitaries and permutations. A state is \emph{$m$-separable} for
+$m=(m_1,\ldots,m_s)\vdash n$ if it is a convex combination of pure
+block products whose block sizes are $m_1,\ldots,m_s$. The parties in
+each block may vary between terms. This is the partition convention of
+Rico, Grinko, Krebs and Zaw~\cite{rico26}. They study the relation
+between the Schur label and the separability partition, including
+three- and four-party systems and a general result for the partition
+$(n-1,1)$. At a vertex, the answer for every partition reduces to
+grouping integers.
+
+\begin{theorem}[Column criterion]\label{thm:column-class}
+For every $d\ge\ell(\lambda)$ the following are equivalent.
+\begin{enumerate}
+\item The state $\omega_\lambda$ is $m$-separable.
+\item The range of $P_\lambda$ contains a nonzero pure tensor
+  $v_1\otimes\cdots\otimes v_s$ across blocks of sizes $m_j$.
+\item The column heights $\lambda'_1,\ldots,\lambda'_{\lambda_1}$
+  can be grouped into $s$ disjoint sets of columns whose height sums
+  are $m_1,\ldots,m_s$, respectively.
+\end{enumerate}
+\end{theorem}
+
+The representation-theoretic input is the nonvanishing of a Cartan
+projection on product vectors~\cite{cartan}. We include an argument
+which also applies when the block factors have multiplicities.
+
+\begin{lemma}[Cartan projection]\label{lem:cartan-product}
+Let $a_j\ne0$ lie in $V_{\alpha_j}$ for $1\le j\le s$. The
+projection of $\bigotimes_j a_j$ onto the irreducible summand of
+highest weight $\alpha_1+\cdots+\alpha_s$ is nonzero.
+\end{lemma}
+\begin{proof}
+Choose highest-weight vectors $h_j$ and unitary-invariant inner
+products, linear in the second argument. The vector
+$h=\bigotimes_j h_j$ generates the irreducible Cartan summand of
+the indicated weight by highest-weight theory~\cite{weyl}. For
+$g\in\mathrm{GL}_d(\mathbb C)$, every function
+$g\mapsto\langle a_j,g h_j\rangle$ is regular and nonzero as a
+function, since the orbit of $h_j$ spans its irreducible module.
+The product of these functions is nonzero because
+$\mathrm{GL}_d(\mathbb C)$ is an irreducible variety. At a point
+where this product is nonzero, $g h$ belongs to the Cartan summand
+and has nonzero inner product with $\bigotimes_j a_j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:column-class}]
+If $\omega_\lambda$ is a mixture of block-product vectors $v$,
+then $\Tr((I-P_\lambda)\omega_\lambda)=0$ is an average of
+the nonnegative quantities $\|(I-P_\lambda)v\|^2$. Every component
+of positive weight lies in the specified range. Conversely, normalize
+one such vector and twirl its projector by $U(d)$ acting collectively
+and by $S_n$. Each integrand remains a block product of the given
+shape. Their average is $m$-separable by compactness of the convex
+hull in finite dimension. The representation of $U(d)\times S_n$
+on $V_\lambda\otimes[\lambda]$ is irreducible, so Schur's lemma
+identifies this average with $\omega_\lambda$.
+
+For necessity of the column condition, reorder the slots so that the
+blocks are consecutive. In each block choose a nonzero Schur
+component of $v_j$, of type $\alpha_j\vdash m_j$. The product of
+these local projections commutes with $P_\lambda$. Indeed, the local
+projections lie in the group algebra of
+$S_{m_1}\times\cdots\times S_{m_s}$ and $P_\lambda$ is central in
+the image of $\mathbb C[S_n]$. The projected product is still nonzero
+and has global type $\lambda$. Each local factor now lies in
+$V_{\alpha_j}\otimes[\alpha_j]$. Choose on $[\alpha_j]$ a linear
+functional giving a nonzero contraction $a_j\in V_{\alpha_j}$.
+The tensor of these contractions intertwines the diagonal
+$\mathrm{GL}_d(\mathbb C)$ actions. The resulting product
+$\bigotimes_j a_j$ therefore has only global type $\lambda$.
+Lemma~\ref{lem:cartan-product} forces
+\[
+                  \lambda=\alpha_1+\cdots+\alpha_s
+                  \qquad\text{(row by row).}
+\]
+For any partition $\alpha$, the difference
+$\alpha_i-\alpha_{i+1}$ counts its columns of height exactly $i$.
+The displayed identity therefore says exactly that the column
+multisets of the $\alpha_j$ partition the column multiset of
+$\lambda$. Their sizes are the prescribed $m_j$.
+
+Conversely, group the columns as specified and form the corresponding
+partitions $\alpha_j$. Each has at most $d$ rows. Choose a highest-
+weight vector of type $\alpha_j$ in $H^{\otimes m_j}$. One explicit
+choice tensors, over its columns of heights $h$, the vectors
+$e_1\wedge\cdots\wedge e_h$, using the same ordered orthonormal
+basis of $H$ throughout and regarding each wedge as an alternating
+tensor. The product over the blocks is a highest-weight vector of
+weight $\sum_j\alpha_j=\lambda$ and hence belongs to the isotypic
+component $P_\lambda H^{\otimes n}$.
+\end{proof}
+
+\begin{corollary}\label{cor:vertex-depth}
+The entanglement depth of $\omega_\lambda$ is $\ell(\lambda)$.
+The largest number of blocks in a separability partition of
+$\omega_\lambda$ is $\lambda_1$.
+\end{corollary}
+\begin{proof}
+Keeping each column separate gives blocks of maximum size
+$\lambda'_1=\ell(\lambda)$ and exactly $\lambda_1$ blocks.
+Grouping columns can only increase the maximum block size and
+decrease the block count. For the depth lower bound even a mixture
+allowing different shapes in different terms must have every
+positive-weight component in the sector, as in the theorem.
+\end{proof}
+
+\begin{center}
+\begin{minipage}[c]{.21\linewidth}\centering
+\newcommand{\ya}{\textcolor[HTML]{256276}{\rule{1.05em}{1.05em}}}
+\newcommand{\yb}{\textcolor[HTML]{A6612B}{\rule{1.05em}{1.05em}}}
+\setlength{\tabcolsep}{.7pt}
+\begin{tabular}{@{}ccccc@{}}
+\ya&\ya&\yb&\yb&\yb\\[-1pt]
+\ya&\ya&\yb&\yb&\yb\\[-1pt]
+\ya&\ya&&&
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{.75\linewidth}\small
+The sector $\lambda=(5,5,2)$ has column heights $3,3,2,2,2$.
+The two colors give a $(6,6)$ decomposition, since $3+3=2+2+2=6$.
+A $(4,4,4)$ decomposition is impossible: each height-three column would require a height-one partner. The depth is three.
+\end{minipage}
+\end{center}
+
+\begin{corollary}[Which faces meet a separability class?]
+\label{cor:sector-faces}
+Let $A$ be a nonempty set of permissible Schur labels. The face
+$\operatorname{conv}\{\omega_\lambda:\lambda\in A\}$ contains
+an $m$-separable state if and only if some $\lambda\in A$ satisfies
+the column criterion for $m$. Equivalently, this condition decides
+whether \emph{any} $m$-separable state has its entire support in
+$\bigoplus_{\lambda\in A}P_\lambda H^{\otimes n}$.
+\end{corollary}
+\begin{proof}
+An admissible vertex itself proves sufficiency. For necessity,
+let $P_A=\sum_{\lambda\in A}P_\lambda$. Positivity of $I-P_A$
+puts every positive-weight product component of an $m$-separable
+state supported in $P_A$ into the same subspace. Apply the local
+Schur projections and the multiplicity contractions from the proof
+of Theorem~\ref{thm:column-class} to one component. The projections
+commute with $P_A$, and the contractions preserve the allowed set of
+global types by equivariance. Lemma~\ref{lem:cartan-product} gives
+a nonzero component of type $\sum_j\alpha_j$. Thus this type belongs
+to $A$, and its columns group according to $m$.
+\end{proof}
+
+In particular, a face whose vertices all fail the test contains no
+mixture of those vertices that is $m$-separable. On a face that passes
+the test, the corollary proves existence, and individual mixtures
+can have different separability properties.
+
+\begin{corollary}[Complexity of deciding a specified partition]
+\label{cor:vertex-npc}
+Given $\lambda$ by its list of column heights, $d\ge\ell(\lambda)$,
+and $m$ by its list of block sizes, deciding whether $\omega_\lambda$
+is $m$-separable is strongly NP-complete, even when all block sizes
+are equal.
+\end{corollary}
+\begin{proof}
+A certificate assigns each column to a block, and its block sums
+can be checked in polynomial time. Reduce from the strongly
+NP-complete problem \textsc{3-Partition}~\cite{gjs}. Given $3s$
+positive integers $a_i$ with
+$B/4<a_i<B/2$ and $\sum_i a_i=sB$, take the $a_i$ in nonincreasing
+order as the column heights of $\lambda$, set $d=\max_i a_i$, and
+take $s$ blocks of size $B$. In any grouping with those sums, a
+block contains exactly three columns. The column criterion gives
+equivalence in both directions. The reduction still has polynomial
+size on the strongly bounded instances if one writes out all $sB$
+boxes of the diagram. The input to this decision problem consists
+of representation labels and block sizes, with the state specified
+exactly by its label.
+\end{proof}

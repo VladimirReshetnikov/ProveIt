@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\definecolor{linkblue}{RGB}{25,70,115}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,pdftitle={Exponential SDP lower bounds for matching on a line and three-distance Euclidean TSP}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rankpsd}{rank_{psd}}
+\DeclareMathOperator{\OPT}{OPT}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Splus}{\mathbb S_+}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\match}{\mathcal M}
+\newcommand{\odd}{\mathcal O}
+\newcommand{\cuts}{\delta}
+\setlength{\emergencystretch}{2em}
+\title{Exponential SDP lower bounds for matching on a line\texorpdfstring{\\}{ }and a one-unit transition for Euclidean TSP}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the shifted perfect-matching positive semidefinite rank theorem of OpenAI and the quantitative estimates in its proof. We show that, for every sufficiently large even number $N$ of vertices, a single real semidefinite relaxation for minimum-weight perfect matching in one-dimensional Euclidean space requires matrix order $2^{\Omega(N)}$ even to guarantee a factor $2^{\gamma N}$ approximation, for an absolute $\gamma>0$. The objective family consists merely of relabellings of one set of $N$ distinct integers of $O(N)$ bits; for fixed approximation factors the coordinates have magnitude $O(N^2)$. Yet sorting and matching adjacent points solves the problem exactly. The reduction averages permutations within two odd clusters and embeds the entire odd-cut matrix by padding with fixed pairs. We also construct a family of Euclidean travelling-salesman objectives with distances exactly in $\{3,4,5\}$. A common SDP achieving additive error below one by any fixed positive amount, or even by a suitable exponentially small amount, requires exponential order; at error one a quadratic-size LP suffices. These are geometric and quantitative refinements of prior matching-based formulation lower bounds, not lower bounds for general optimization algorithms.
+\end{abstract}
+
+\section{Statements and formulation model}
+
+Let $E_N=\binom{[N]}2$. For a collection $\mathcal F\subseteq\R^{E_N}$ of feasible incidence vectors, a \emph{common real SDP relaxation of order $r$} means a set
+\[
+ Q=\pi(L\cap\Splus^r)\supseteq\operatorname{conv}(\mathcal F),
+\]
+where $L\subseteq\mathbb S^r$ is an affine subspace, $\pi$ is affine, and $\Splus^r$ is the cone of real symmetric positive semidefinite matrices of order $r$. Neither $L$ nor $\pi$ may depend on the cost vector $c$. The SDP value is $v_Q(c)=\inf_{x\in Q}c\cdot x$, with the value $-\infty$ allowed. The true optimum is $\OPT(c)=\min_{z\in\mathcal F}c\cdot z$.
+
+For a minimization problem, a factor $A\ge1$ guarantee means $v_Q(c)\ge\OPT(c)/A$; an additive error $\rho\ge0$ means $v_Q(c)\ge\OPT(c)-\rho$. The other inequalities follow from containment. We count total PSD matrix order, with multiple blocks counted by their sum. Arbitrary affine equations, real coefficients, nonclosed projections and unbounded relaxations are allowed. We do not assume a priori that the given slice is strictly feasible or that the infimum is attained.
+
+\begin{theorem}[Line matching, even exponentially large factors]\label{thm:line}
+There are absolute constants $\gamma,c>0$ and $N_0$ with the following property. For every even $N\ge N_0$ and every integer $1\le A\le 2^{\gamma N}$, there is a fixed set $S_{N,A}$ of $N$ distinct integers of magnitude $O(AN^2)$ such that any common real SDP relaxation of perfect matchings on $[N]$ guaranteeing factor $A$ for every bijection $p:[N]\to S_{N,A}$, with costs $c_{ij}=|p(i)-p(j)|$, has order at least $2^{cN}$.
+
+Consequently, even an approximation factor $2^{\gamma' N}$, for some absolute $\gamma'>0$, on one-dimensional Euclidean instances with $O(N)$-bit coordinates requires order $2^{\Omega(N)}$. For every fixed factor the same conclusion holds on an integer grid of diameter $O(N^2)$, and it requires only the headline fixed-shift theorem of \cite{openai}.
+\end{theorem}
+
+\begin{theorem}[A one-unit TSP transition]\label{thm:tsp}
+There are absolute constants $\eta,b>0$ such that for every sufficiently large $N$ divisible by four, an explicit family of $N$-city Euclidean metrics with all nonzero distances in $\{3,4,5\}$ has the following properties. The metrics admit realizations in affine dimension $N/2+1$, with half-integral coordinates in an ambient dimension $N+4$. Each has TSP optimum $7N/2+1$.
+\begin{enumerate}[label=(\roman*),nosep]
+\item Any common SDP relaxation of Hamiltonian cycles guaranteeing additive error $\rho\le 1-2^{-\eta N}$ has order at least $2^{bN}$.
+\item A common LP with $O(N^2)$ inequalities guarantees additive error $1$ for this family. In particular it admits an SDP of order $O(N^2)$.
+\end{enumerate}
+The fixed-error part of (i), for each fixed $0\le\rho<1$, also follows from the headline theorem in \cite{openai} alone.
+\end{theorem}
+
+The new ingredients are an exact finite averaging construction on a single line point set, a quantitative reading of the source proof uniform near its critical shift, and an explicit geometric realization of a matching-to-tour reduction. The principal asymptotic lower bound is inherited from \cite{openai}; we do not claim an independent PSD-rank lower-bound technique. The two theorems are conditional on the stated source results, which are accepted as correct for this note.
+
+\section{The black box and its uniform version}\label{sec:input}
+For even $n$, let $\match_n$ be the perfect matchings of $K_n$ and $\odd_n$ the odd subsets of $[n]$. Define
+\[
+ k(U,M)=|M\cap\cuts(U)|,\qquad
+ B_n(\varepsilon)_{U,M}=k(U,M)-\varepsilon,
+ \quad 0\le\varepsilon\le1.
+\]
+Here $\cuts(U)$ is the edge cut of $U$. Every matching has an odd, positive number of cut edges, since $|U|=2|M\cap E(U)|+k(U,M)$. The real PSD rank of a nonnegative matrix $B$ is the least $r$ for which $B_{ij}=\tr(F_iG_j)$ with $F_i,G_j\in\Splus^r$.
+
+\begin{theorem}[Source theorem, fixed shift; OpenAI \cite{openai}]\label{thm:input}
+There is an absolute $c_0>0$ such that for every fixed $0<\varepsilon<1$, $\rankpsd B_n(\varepsilon)\ge 2^{c_0n}$ for all sufficiently large even $n$ (the threshold can depend on $\varepsilon$).
+\end{theorem}
+The source denotes this matrix by $A_n(\rho)$, where $\rho=1-\varepsilon$. Its endpoint $\varepsilon=0$ has PSD rank at most $\binom n2$ by a diagonal factorization using edges. Thus approaching that endpoint is a substantive issue: Theorem~\ref{thm:input} alone is not sufficient for an $n$-dependent shift.
+
+\begin{lemma}[Uniform near-endpoint bound from the source proof]\label{lem:uniform}
+There are absolute constants $\kappa>0$ and $n_*$ such that for every even $n\ge n_*$ and every $\varepsilon\in[2^{-\kappa n},1)$,
+\[
+ \rankpsd B_n(\varepsilon)>2^{\kappa n}.
+\]
+At $\varepsilon=1$ the bound holds with $\ge$ instead of $>$.
+\end{lemma}
+\begin{proof}
+We explicitly use the internal estimates of the source proof, not just Theorem~\ref{thm:input}. In its source file \texttt{sections/matching.tex}, the proof of the main theorem fixes an even cell size $k_0$ independently of $n$ and $\rho$, sets $t$ to the largest even integer with $k_0t\le n$, and takes $L_0=2^{99}$. If the shifted matrix has a PSD factorization of order at most $2^t$, the proof constructs a low-degree sum of squares $f_*$ and a linear functional $\mathcal D$ satisfying
+\[
+ \mathcal D(f)=-\varepsilon,\qquad \mathcal D(f_*)\ge0,
+ \qquad
+ |\mathcal D(f-f_*)|\le 2n4^{-t}+n(16L_0)^{-t}.
+\]
+The first two conditions force $|\mathcal D(f-f_*)|\ge\varepsilon$. All estimates preceding this comparison are uniform in $0<\varepsilon<1$: the factor normalization uses only the entry bound $n$, and the cell and Fourier constants are chosen independently of $\rho$. This is exactly the last displayed bound of the source's main proof. Its right-hand side is at most $3n4^{-t}<2^{-t}$ for all sufficiently large $n$, since $t\ge n/(2k_0)$ for $n\ge4k_0$. We may therefore exclude all factorizations of order at most $2^t$ as soon as $\varepsilon\ge2^{-t}$.
+
+Set $\kappa=1/(2k_0)$. For $n$ large, $t\ge\kappa n$. Thus $\varepsilon\ge2^{-\kappa n}$ implies $\varepsilon\ge2^{-t}$, and $\rankpsd B_n(\varepsilon)>2^t\ge2^{\kappa n}$ as claimed. At $\varepsilon=1$, adding scalar row and column blocks yields $\rankpsd B_n(1/2)\le\rankpsd B_n(1)+1$, and the integer-valued rank bound $\rankpsd B_n(1/2)>2^t$ proves $\rankpsd B_n(1)\ge2^t$. No explicit numerical value of $k_0$ is needed.
+\end{proof}
+
+\paragraph{Dependency and audit.} The source's \texttt{main.tex} and \texttt{sections/matching.tex} were retrieved from the public repository. Their Git blob SHAs are recorded in \texttt{sources.md}. The final inequality above is the sole additional quantitative input beyond the headline theorem. If one accepts only the fixed-shift theorem, discard the variable-shift assertions; all fixed-factor and fixed-error consequences remain valid. The repository's Lean scope note \cite{scope} states that its formalization covers superpolynomial unshifted bounds, not the exponential positive-shift theorem. Neither that stronger theorem nor the new results are claimed here to be machine-checked in Lean.
+
+\section{A general transfer lemma for arbitrary affine slices}
+
+\begin{lemma}[Valid objective inequalities give exact PSD slack factors]\label{lem:slack}
+Let $Q=\pi(L\cap\Splus^r)$ contain a finite set of points $z_j$. Let $c_i\cdot x\ge h_i$ be finitely many inequalities valid on $Q$. Then the nonnegative matrix $S_{ij}=c_i\cdot z_j-h_i$ satisfies $\rankpsd S\le r+1$.
+\end{lemma}
+\begin{proof}
+Choose $X_j\in L\cap\Splus^r$ with $\pi(X_j)=z_j$. A feasible matrix $X_0$ of maximum rank exists, because attainable ranks are a nonempty finite set. For any feasible $X$, the average of $X$ and $X_0$ is feasible and its kernel is $\ker X\cap\ker X_0$: for PSD matrices the zero set of the quadratic form is the kernel. Maximality implies $\ker X_0\subseteq\ker X$, so every feasible matrix is supported on $W=(\ker X_0)^\perp$.
+
+Compress to the face supported on $W$, of size $s=\dim W\le r$. The compressed affine slice can be written $\mathcal A(Y)=b$ for a linear map $\mathcal A$, with a feasible $Y_0\succ0$; here the restriction of $\pi$ is affine. If $s=0$ the feasible set is a point and the conclusion follows from a one-dimensional factorization of the constant-per-row slack. Otherwise write $c_i\cdot\pi(Y)=d_i+\tr(C_iY)$. The infimum $\beta_i$ is finite because the inequality is valid and the feasible set is nonempty. By standard finite-dimensional SDP strong duality under strict primal feasibility (e.g. \cite{boyd}), there exists a dual optimizer $y_i$ such that
+\[
+ Z_i=C_i-\mathcal A^*(y_i)\succeq0,\qquad
+ \beta_i=d_i+b\cdot y_i.
+\]
+For all feasible $Y$, $c_i\cdot\pi(Y)-h_i=\tr(Z_iY)+\beta_i-h_i$. Since $\beta_i\ge h_i$, this is a PSD factorization using $F_i=\operatorname{diag}(Z_i,\beta_i-h_i)$ and $G_j=\operatorname{diag}(Y_j,1)$, of order $s+1\le r+1$. No primal optimum or closedness of the projection is needed.
+\end{proof}
+
+\begin{remark}
+Rows may be positive averages of objective inequalities, even if the averaged cost is not itself a permitted geometric metric. The same conclusion holds after positive row scaling. This is crucial: replacing costs by approximately equal costs would only yield an approximately factored matrix, whereas our averaging gives exact equality. Lemma~\ref{lem:slack} also applies to arbitrary block-diagonal lifts by representing their blocks as a single PSD matrix with zero off-block entries.
+\end{remark}
+
+\section{A single hard line configuration}\label{sec:line}
+
+\subsection{Two odd clusters and exact optimal value}
+Write $N=2m$ with $m\ge3$, and let $d=0$ for odd $m$, $d=1$ for even $m$. Set
+\[
+ h_1=m-d,\qquad h_2=m+d,\qquad D=A m^2.
+\]
+The cluster sizes $h_1,h_2$ are both odd and at least three. Define
+\begin{align*}
+ S_1&=\{-\tfrac{h_1-1}{2},-\tfrac{h_1-1}{2}+1,\ldots,\tfrac{h_1-1}{2}\},\\
+ S_2&=D+\{-\tfrac{h_2-1}{2},-\tfrac{h_2-1}{2}+1,\ldots,\tfrac{h_2-1}{2}\},\\
+ S_{N,A}&=S_1\cup S_2.
+\end{align*}
+All points are distinct integers; $D>m-1$ separates the clusters. The minimum distance between clusters is $D-(m-1)$. Every matching has $m$ edges, at least one crossing between clusters, and every other edge has distance at least one. Hence every matching costs at least $D-(m-1)+(m-1)=D$. Pair adjacent points in sorted order: all but the middle crossing have length one and the middle crossing has length $D-(m-1)$ (the left cluster has odd size). This attains $D$. The optimum is therefore exactly $D$, for every relabelling of $S_{N,A}$.
+
+For completeness, on any even set of distinct real points $x_1<\cdots<x_{2m}$, the adjacent pairing is optimal: each gap $x_{j+1}-x_j$ with odd $j$ is crossed by at least one matching edge; the sum of lengths of the matching counts each gap with its crossing multiplicity; the adjacent pairing crosses exactly the odd gaps once. Thus the algorithm is sorting followed by a linear scan.
+
+\subsection{Averaging label permutations}
+Fix a subset $V\subseteq[N]$ of size $h_1$. Assign the labels of $V$ bijectively to $S_1$ uniformly at random and those of $V^c$ independently to $S_2$. Denote the average cost vector by $\bar c^V$. For two different uniformly selected points of a consecutive integer interval of length $h\ge2$, the expected distance is
+\[
+ \frac{2}{h(h-1)}\sum_{j=1}^{h-1} j(h-j)=\frac{h+1}{3}.
+\]
+Put $a_i=(h_i+1)/3$ and $a=(a_1+a_2)/2=(m+1)/3$. The expected distance across clusters is exactly $D$, since their mean positions are $0$ and $D$ and all points of $S_2$ are to the right. Therefore
+\[
+ \bar c^V_{ij}=\begin{cases}
+ a_1 & i,j\in V,\\
+ a_2 & i,j\notin V,\\
+ D & \text{otherwise}.
+ \end{cases}
+\]
+If $M'$ is a perfect matching on $[N]$ and $q=k(V,M')$, the number of its internal edges on the two sides is respectively $(h_1-q)/2$ and $(h_2-q)/2$. Thus
+\begin{equation}\label{eq:avgcost}
+ \bar c^V\cdot\ones_{M'}=C+\lambda q,\qquad
+ C=\frac{h_1a_1+h_2a_2}{2}=\frac{m^2+m+d^2}{3},\qquad
+ \lambda=D-a>0.
+\end{equation}
+The averaging is finite and exact, with rational weights. Only relabellings of one point set are used. No limiting or coincident-point argument is needed.
+
+Any common $A$-approximate relaxation $Q$ for these objectives satisfies $\bar c^V\cdot x\ge D/A=m^2$ for all $x\in Q$, by averaging the individual inequalities. For $m\ge3$,
+\begin{equation}\label{eq:threshold}
+ C\le\frac{m^2}{2},\qquad
+ C+\frac{\lambda}{2A}\le\frac{m^2}{2}+\frac{D}{2A}=m^2.
+\end{equation}
+The first inequality is $2m+2d^2\le m^2$, which holds for $m\ge3$. This proves validity on $Q$ of $\bar c^V\cdot x\ge C+\lambda/(2A)$.
+
+\subsection{Padding odd cuts to one cardinality}
+We next embed the entire odd-cut matrix of a smaller complete graph, not just its balanced rows. Let $n=h_1-1$, even, so $n\ge N/2-2$. Identify $[n]$ with the first $n$ labels and partition the remaining $N-n$ labels into a fixed list of disjoint pairs. Extend every $M\in\match_n$ to $M'$ by adding these pairs, independent of the row. For each odd $U\subseteq[n]$, extend $U$ to $V(U)$ by adding the first $(h_1-|U|)/2$ of these entire pairs. This number is a nonnegative integer and at most $(N-n)/2$: the maximum requirement occurs at $|U|=1$, where $h_1-1=n\le N-n$. The resulting set has size $h_1$, and
+\begin{equation}\label{eq:pad}
+ k(V(U),M')=k(U,M),
+\end{equation}
+since no fixed padding pair crosses the extended cut. The extension of columns is independent of the row and vice versa.
+
+\subsection{Rank transfer and quantitative conclusion}
+Apply Lemma~\ref{lem:slack} to the padded matching incidence vectors and the valid inequalities from \eqref{eq:threshold}. Divide each slack by $\lambda$. Equations \eqref{eq:avgcost}--\eqref{eq:pad} give exactly
+\begin{equation}\label{eq:line-transfer}
+ \frac{\bar c^{V(U)}\cdot\ones_{M'}-C-\lambda/(2A)}{\lambda}
+ = k(U,M)-\frac1{2A}= B_n(1/(2A))_{U,M}.
+\end{equation}
+In particular, for every $N=2m\ge6$ and integer $A\ge1$, the finite lower bound is
+\begin{equation}\label{eq:line-finite}
+ \boxed{\quad r+1\ge\rankpsd B_{h_1-1}(1/(2A)).\quad}
+\end{equation}
+For fixed $A$, Theorem~\ref{thm:input} applies immediately. For variable $A$, let $\kappa$ be as in Lemma~\ref{lem:uniform}. For sufficiently large $N$ we have $n\ge N/3$. If $A\le2^{\kappa N/8}$, then
+\[
+ \frac1{2A}\ge2^{-1-\kappa N/8}\ge2^{-\kappa n}.
+\]
+Thus $r+1>2^{\kappa n}$, so $r\ge2^{\kappa n}-1\ge2^{\kappa N/4}$ for sufficiently large $N$. This proves Theorem~\ref{thm:line} with, for example, $\gamma=\kappa/8$ and $c=\kappa/4$. For a real approximation factor $2^{\gamma N/2}$ take $A=\lceil2^{\gamma N/2}\rceil\le2^{\gamma N}$ for large $N$. The bit length of the largest coordinate is $O(\log A+\log N)=O(N)$ in the exponential-factor regime; it is $O(\log N)$ for fixed $A$.
+
+\begin{corollary}[Exponential worst-case gap for small common formulations]\label{cor:gap}
+For any sequence of common SDP relaxations of order $2^{o(N)}$ containing all perfect matchings, for every sufficiently large even $N$ there is a relabelling of $S_{N,\lfloor2^{\gamma N}\rfloor}$ on which the factor-$\lfloor2^{\gamma N}\rfloor$ guarantee fails. The optimal integer solution is obtainable by sorting. In particular, this applies to common polynomial-size LPs and SDPs. The failure can be an unbounded relaxation, or a finite lower bound below the specified threshold; no positive relaxation value is presumed.
+\end{corollary}
+
+\begin{remark}[Sharp order, variants and interpretation]
+Edmonds's exact perfect-matching polytope description \cite{edmonds} uses nonnegativity, degree equations and at most $2^{N-1}$ odd-cut inequalities. Introducing their slacks and diagonal PSD variables yields an exact lift of order $O(2^N)$, so the exponential scale in $N$ is sharp for the common-relaxation model. The lower bound also extends to minimum-cost $V$-joins with these line costs: any edge set of odd degree at every vertex has at least $m$ edges and crosses either odd cluster at least once, hence costs at least $D$; the adjacent matching attains it. Perfect matching columns remain feasible and the transfer is unchanged. This variant permits edge multiplicities as well, if they are counted in cost and degree.
+\end{remark}
+
+\section{A three-distance Euclidean TSP family}\label{sec:tsp}
+
+\subsection{The two-layer construction}
+Let $n\ge4$ be even and $N=2n$. The labelled cities are $p_i,q_i$ for $i\in[n]$. For each odd subset $U\subseteq[n]$, put $s_i=+1$ for $i\in U$ and $s_i=-1$ otherwise. Let $e_i$ be the standard basis of $\R^n$. The points
+\begin{align*}
+ p_i&=(2e_i,2e_i,\tfrac32s_i,\tfrac32,\tfrac32,\tfrac32),\\
+ q_i&=(2e_i,2e_i,0,0,0,0)
+\end{align*}
+lie in $\R^{2n+4}$ and are distinct. Their affine span has dimension $n+1$: the common first two blocks have dimension $n-1$ in differences, while the last four coordinates contribute two independent directions (both signs occur). Multiplying all coordinates by two gives integer coordinates and distances $6,8,10$; throughout we use the unscaled distances. Direct subtraction gives the entire distance table:
+\begin{center}
+\begin{tabular}{llc}
+\toprule
+Edge type & Condition & Distance\\
+\midrule
+Vertical & $p_iq_i$ & $3$\\
+Same layer & $q_iq_j$, $i\ne j$ & $4$\\
+Same layer & $p_ip_j$, $s_i=s_j$, $i\ne j$ & $4$\\
+Cut in $p$ layer & $p_ip_j$, $s_i\ne s_j$ & $5$\\
+Off-diagonal cross layer & $p_iq_j$, $i\ne j$ & $5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the common first blocks contribute squared distance $16$ for different indices; the nonzero last-block difference for a cut edge or an off-diagonal cross edge contributes $9$. A vertical edge has only the latter contribution. Let $c^U$ denote this Euclidean cost vector. Only the sign of one coordinate in each $p_i$ varies with the row.
+
+\subsection{Canonical tours and the true optimum}
+For any Hamiltonian cycle $T$, let $v(T)$ be its number of vertical edges and $h_U(T)$ its number of length-five edges. Since there are $2n$ edges of the cycle, the cost is
+\begin{equation}\label{eq:tourcost}
+ c^U\cdot\ones_T=8n-v(T)+h_U(T).
+\end{equation}
+If $v(T)<n$ this is at least $7n+1$. If $v(T)=n$ and $h_U(T)=0$, every remaining edge lies within one layer, and the remaining edges incident to the $p$ layer would form a perfect matching avoiding the odd cut $U$, which is impossible. Thus $h_U(T)\ge1$ when $v(T)=n$, and the same lower bound holds.
+
+Now for every matching $M\in\match_n$, write its pairs in any fixed order $(a_1,b_1),\ldots,(a_{n/2},b_{n/2})$ (e.g. lexicographic order with each pair sorted). Form the following tour, where the index on $a$ is cyclic:
+\[
+ p_{a_1},p_{b_1},q_{b_1},q_{a_2},p_{a_2},p_{b_2},q_{b_2},q_{a_3},\ldots,
+ p_{a_{n/2}},p_{b_{n/2}},q_{b_{n/2}},q_{a_1},p_{a_1}.
+\]
+It visits all cities exactly once before returning to its start, includes all vertical edges, uses precisely $M$ in the $p$ layer, and has no off-diagonal cross-layer edges. Its cost is
+\begin{equation}\label{eq:tour-exact}
+ c^U\cdot\ones_{T(M)}=7n+k(U,M).
+\end{equation}
+The tour depends only on $M$, not on $U$. For each odd $U$, there is a matching with exactly one crossing: select one vertex from each side to pair, and pair the remaining even-sized sides internally. Such a tour attains $7n+1$, proving $\OPT(c^U)=7n+1$ for every row.
+
+\subsection{Exponential lower bound and a polynomial endpoint}
+Suppose a common relaxation $Q$ for all Hamiltonian cycles guarantees additive error $\rho\in[0,1)$. The inequalities $c^U\cdot x\ge7n+1-\rho$ are valid on $Q$. On canonical tours, \eqref{eq:tour-exact} gives slacks
+\[
+ c^U\cdot\ones_{T(M)}-(7n+1-\rho)=k(U,M)-1+\rho=B_n(1-\rho)_{U,M}.
+\]
+Lemma~\ref{lem:slack} proves the finite transfer
+\begin{equation}\label{eq:tsp-finite}
+ \boxed{\quad r+1\ge\rankpsd B_n(1-\rho).\quad}
+\end{equation}
+For fixed $0<\rho<1$, the headline theorem gives $r\ge2^{\Omega(n)}$; for $\rho=0$ use monotonicity of approximation guarantees (or the scalar padding argument). If $\rho\le1-2^{-\kappa n}$, Lemma~\ref{lem:uniform} applies with $\varepsilon=1-\rho$ (and the endpoint is handled as above). This gives Theorem~\ref{thm:tsp}(i), for example with $\eta=\kappa/2$ and $b=\kappa/4$ after increasing the threshold in $N=2n$.
+
+At $\rho=1$ consider the same LP for every objective:
+\[
+ Q_{\mathrm{deg}}=\left\{x\in\R^{E_N}:0\le x_e\le1,\quad
+ \sum_{e\ni w}x_e=2\quad(w\in[N])\right\}.
+\]
+It contains every Hamiltonian cycle. Summing degrees shows $\sum_e x_e=N=2n$. The sum $v(x)$ of vertical edge coordinates is at most $n$ and the sum $h_U(x)$ of length-five coordinates is nonnegative, so \eqref{eq:tourcost} extends linearly and gives $c^U\cdot x\ge7n$. Thus $v_{Q_{\mathrm{deg}}}(c^U)\ge\OPT(c^U)-1$. Its box inequalities number $2\binom N2$. It can be encoded as a diagonal PSD matrix of this order using $x_e$ and $1-x_e$ and affine equalities. This proves (ii).
+
+\begin{corollary}[Relative approximation for this Euclidean TSP family]
+A common SDP with multiplicative guarantee $1+1/(7N+1)$ requires exponential order. Indeed, writing $L=7N/2+1$ for the true optimum, $L/(1+1/(7N+1))=L-1/2$. At the slightly weaker factor $1+2/(7N)$ the degree LP suffices, since $L/(L-1)=1+2/(7N)$. These are relative guarantees for the displayed family, not guarantees for arbitrary Euclidean TSP instances.
+\end{corollary}
+
+\section{Significance, prior work, and limitations}
+
+\paragraph{Prior matching work.} Braun and Pokutta \cite{braun} proved exponential nonnegative rank for shifted matching matrices. Pokutta's November 27, 2026 note \cite{pokutta} uses OpenAI's PSD theorem to transfer the fixed-shift lower bound to constant-factor approximations of minimum-cost perfect matching and $V$-join with positive metric costs, and to minimum odd cut. Its matching metrics are two-star tree metrics. The present line result is a refinement: a single fixed set of distinct line points with all its relabellings suffices, with polynomial coordinate diameter for constant factors. Moreover, the allowed factor grows exponentially, using the source proof's uniform estimate, not merely its fixed-shift statement. The finite averaging and padding steps are needed to realize genuine one-dimensional distances while preserving all odd-cut rows exactly.
+
+\paragraph{Prior TSP work.} Yannakakis's matching-to-TSP face construction and Rothvo\ss's matching bound already give strong linear extension-complexity results \cite{rothvoss}. Lee, Raghavendra and Steurer established superpolynomial exact semidefinite extension lower bounds \cite{lrs}. Kriebel's October 6, 2026 note \cite{kriebel} derives the exponential exact TSP bound from the same source matching theorem, including a two-layer contraction. We do not claim that exact TSP implication or the two-layer idea as new. Our contribution here is the explicit Euclidean distance realization of a nonzero shifted slack and the matching upper bound at the one-unit threshold. The upper bound is specific to this family. It does not imply a general TSP approximation scheme.
+
+\paragraph{Scope of novelty.} A targeted public search for shifted matching, approximation SDP size, line matching and Euclidean TSP surfaced the related papers cited above, but no identical statement for one fixed line point set, exponentially growing factors, or the three-distance one-unit transition. This is not an exhaustive priority search. The note is an independently developed extension conditional on the assumed source results; it is not a claim of established firstness or a solution of another named major conjecture. The exponential source theorem is much deeper than the transfers here. The Anthropic and AxiomMath repositories were inspected at catalogue level, but no theorem from them is necessary for these proofs.
+
+\paragraph{Model boundary.} The results do not imply computational hardness of matching on a line, or exponential time for any algorithm. They concern linear evaluation of objectives on a single affine SDP relaxation containing all feasible solutions, with a cost-independent lift and projection. A formulation constructed after sorting, a cost-dependent SDP, or an algorithm with nonlinear preprocessing can avoid this restriction. In particular, no conclusion about general SDP-based algorithms, arbitrary approximation matrices with entrywise errors, finite precision, or complex Hermitian cone lifts is needed or claimed. The line instance family is large but finite, and the proof averages over a finite subset of permitted rows. We do not require symmetry of the relaxation even though the objectives are relabellings of one set.
+
+\section{Further research questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.35em]
+\item \textbf{Optimal quantitative shift.} For what $\varepsilon(n)$ does $\rankpsd B_n(\varepsilon(n))$ drop from exponential to polynomial? At $\varepsilon=0$ a polynomial factorization exists. The proof examined here gives a sufficient exponential-scale distance from zero, not a matching necessary bound.
+\item \textbf{Geometry versus formulation size.} Can the three-distance TSP transition be achieved in dimension $O(\log N)$, or with fixed-dimensional distinct Euclidean points? A metric approximation via dimension reduction is not by itself sufficient, since the exact shifted slack identity matters.
+\item \textbf{Smaller line objective family.} Can the intra-cluster averaging in Section~\ref{sec:line} be implemented for arbitrary sizes by an explicit polynomial-sized family of bijections with exactly pairwise uniform images? For prime-power cluster sizes affine permutations give such a family; arbitrary sizes or alternative balanced padding deserve investigation.
+\item \textbf{Dependence on coordinate diameter.} Determine the best possible approximation factor for polynomial-size common relaxations when the integer coordinates are restricted to a given polynomial or exponential diameter. Our two-cluster construction ties diameter to the desired factor; it is not an optimal tradeoff theorem.
+\item \textbf{Formal verification.} Formalize the finite constructions, exact averages and affine certificate transfer in Lean, keeping the quantitative source lower bound as an explicit hypothesis until the full source theorem is formalized.
+\end{enumerate}
+
+\section*{Reproducibility}
+The accompanying \texttt{verify.py} uses only Python's standard library. It checks the exact rational average against explicit permutations, validates the padded-cut and tour identities for finite orders, checks every Hamiltonian cycle at $n=4$ for the optimum, and checks the Euclidean squared distances using integer coordinates. These tests are finite sanity checks and are not the proof of the asymptotic statements. The manuscript is the complete mathematical argument relative to the source input and standard SDP duality. See \texttt{README.md}, \texttt{verification.txt} and \texttt{sources.md} for build, testing and provenance details.
+
+\begin{thebibliography}{10}
+\bibitem{openai} OpenAI. \emph{Exponential PSD rank of positively shifted matching matrices}. OpenAI Math Release, October 5, 2026. \href{https://github.com/openai/math/tree/main/preprints/Exponential-PSD-rank-of-positively-shifted-matching-matrices-October-5-2026}{Repository and manuscript}. In particular, Theorem 1.1 and the final estimate of its proof in \href{https://github.com/openai/math/blob/main/preprints/Exponential-PSD-rank-of-positively-shifted-matching-matrices-October-5-2026/build/source/sections/matching.tex}{\texttt{sections/matching.tex}}.
+\bibitem{scope} OpenAI. \emph{Exponential semidefinite complexity of perfect matching: Lean scope note}, result family 126. \href{https://github.com/openai/math/blob/main/lean/docs/126.md}{Repository note}.
+\bibitem{pokutta} S. Pokutta. \emph{SDP hardness of approximation via shifted matching reductions}. Lemmata, 2026, v1 November 27. \url{https://lemmata.iol.berlin/sdp-hardness-in-p}.
+\bibitem{kriebel} A. Kriebel. \emph{Exact semidefinite complexity of the symmetric traveling-salesman polytope}. Unrefereed preprint, October 6, 2026. \url{https://aleckriebel.com/research/exact-semidefinite-tsp/}.
+\bibitem{braun} G. Braun and S. Pokutta. The matching problem has no fully polynomial size linear programming relaxation schemes. \emph{IEEE Transactions on Information Theory} 61 (2015), 5754--5764. \href{https://arxiv.org/abs/1403.6710}{Preprint}.
+\bibitem{rothvoss} T. Rothvo\ss. The matching polytope has exponential extension complexity. \emph{J. ACM} 64 (2017), Article 41. \url{https://doi.org/10.1145/3127497}.
+\bibitem{lrs} J. R. Lee, P. Raghavendra and D. Steurer. Lower bounds on the size of semidefinite programming relaxations. \emph{STOC}, 2015, 567--576. \url{https://arxiv.org/abs/1411.6317}.
+\bibitem{edmonds} J. Edmonds. Maximum matching and a polyhedron with 0,1-vertices. \emph{J. Res. Nat. Bur. Standards B} 69B (1965), 125--130.
+\bibitem{boyd} S. Boyd and L. Vandenberghe. \emph{Convex Optimization}. Cambridge University Press, 2004, Section 5.2.3 (Slater's condition and dual attainment). \url{https://web.stanford.edu/~boyd/cvxbook/}.
+\end{thebibliography}
+\end{document}

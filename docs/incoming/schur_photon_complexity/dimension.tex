@@ -1,0 +1,124 @@
+\section{How much symmetric weight does a finite label space force?}
+\label{sec:dimension}
+
+The first extremum depends only on how many internal levels the photons occupy. Both the minimum average and the minimum possible largest subset weight have the same value.
+
+\begin{theorem}[Sharp finite-dimensional floor]\label{thm:dim}
+Let $1\le k\le n$, $d\ge1$, and write $n=qd+r$ with $0\le r<d$.
+With the convention $\binom ak=0$ for $0\le a<k$, set
+\[
+ L_{n,d,k}=
+ \frac{\binom{d+k-1}{k}}{d\binom nk}
+ \left((d-r)\binom qk+r\binom{q+1}k\right).
+\]
+Then $\min_\rho A_k(\rho)=\min_\rho M_k(\rho)=L_{n,d,k}$.
+A single mixed state attains both minima for every $k$. In particular,
+$L_{n,d,k}>0$ exactly for $k\le\lceil n/d\rceil$.
+\end{theorem}
+
+\begin{proof}
+Measure every slot in the same orthonormal basis $u_1,\ldots,u_d$.
+For a measurement outcome let $N_a$ be the number of occurrences of
+label $a$. The number of monochromatic $k$-subsets is
+$\sum_a\binom{N_a}{k}$. Among integer vectors with sum $n$ this
+quantity is minimized by $d-r$ entries equal to $q$ and $r$ entries
+equal to $q+1$. Indeed, moving one unit from an entry $h$ to an entry
+$\ell\le h-2$ decreases the sum by
+$\binom{h-1}{k-1}-\binom{\ell}{k-1}\ge0$. Iterating terminates
+because each move decreases the sum of squares of the entries.
+
+Now choose the common basis by Haar measure. For a single Haar unit
+vector $u$,
+\[
+ \mathbb E_u\big[(|u\rangle\langle u|)^{\otimes k}\big]
+     =\frac{\Pi_{\mathrm{sym}}}{D},
+ \qquad D=\dim\Sym^k H=\binom{d+k-1}{k}.
+\]
+The average has trace one, is supported on $\Sym^k H$, and commutes
+with its irreducible $U(d)$ action. Summing over the $d$ basis vectors
+therefore makes the probability that a fixed $S$ is monochromatic
+equal to $(d/D)p_S$ after averaging over the basis and the measurement.
+Summing over $S$ and applying the pointwise count gives
+$A_k(\rho)\ge L_{n,d,k}$. Also $M_k(\rho)\ge A_k(\rho)$.
+
+For equality, divide the slots into $q$ groups of size $d$ and, if
+$r>0$, one group of size $r$. Put a normalized alternating tensor on
+each group and take their tensor product. In any common basis a
+repeated label within one group has zero amplitude by antisymmetry.
+Thus each full group contains each label once and the last group
+contains $r$ distinct labels. Every outcome with positive probability
+has the minimizing counts, for every basis and every $k$. This proves
+equality for $A_k$. Average the state over permutations of its $n$
+slots. The resulting state keeps each $A_k$ and gives the same $p_S$
+to all $S$ of each size, so it also attains equality for $M_k$.
+\end{proof}
+
+For example, with two-dimensional labels and $n=2q$, the floor is
+$(k+1)\binom qk/\binom{2q}k$. At the largest guaranteed order
+$k=q$ it is $(q+1)/\binom{2q}q$. The symmetric weight in a block
+of linear size can therefore be exponentially small. For fixed $d$
+and $k$, as $n\to\infty$ the floor tends to
+$\binom{d+k-1}k/d^k$.
+
+\paragraph{Young diagrams and equality.}
+Let $f^\lambda$ denote the number of standard tableaux of shape
+$\lambda$, and let $f^{\lambda/(k)}$ count standard tableaux after
+deleting $k$ boxes from the first row, with value zero if the row is
+too short. The operator $\binom nk^{-1}\sum_{|S|=k}\Pi_S$ commutes
+with the actions of $U(d)$ and the symmetric group. On the Schur--Weyl
+sector indexed by $\lambda\vdash n$ with at most $d$ rows its scalar
+is $f^{\lambda/(k)}/f^\lambda$. Indeed, all $k$-slot subgroups are
+conjugate, and branching down to $S_k$ gives
+$f^{\lambda/(k)}$ copies of the trivial representation. This is
+also the probability that $1,\ldots,k$ lie in the first row of a
+uniform standard tableau of shape $\lambda$. Related formulas for
+marginals of symmetric Werner states appear in \cite{definetti}.
+The balanced diagram
+\[
+ \lambda_*=(\underbrace{q+1,\ldots,q+1}_{r},
+              \underbrace{q,\ldots,q}_{d-r})
+\]
+minimizes this scalar. Its extremal position already follows from the
+stochastic monotonicity theorem of Bufetov and Gorin \cite{bufetov}.
+Every allowed diagram dominates $\lambda_*$ and the singleton
+$\{(k)\}$ is increasing in dominance order at level $k$ of the
+Young graph. The common-basis proof evaluates the minimum directly.
+
+\begin{proposition}[Rigidity of the averaged minimum]\label{prop:dimrigidity}
+For $2\le k\le\lceil n/d\rceil$, a state satisfies
+$A_k(\rho)=L_{n,d,k}$ if and only if it is supported on the
+Schur--Weyl sector $\lambda_*$.
+\end{proposition}
+\begin{proof}
+An unbalanced vector of occupation counts has largest entry
+$h\ge\lceil n/d\rceil\ge k$ and smallest entry $\ell\le h-2$.
+For $k\ge2$ the first transfer in the proof of Theorem~\ref{thm:dim}
+is strictly improving. A highest-weight vector in a sector
+$\lambda\ne\lambda_*$ has counts $\lambda$ with probability one in
+the defining basis. The expected count of monochromatic subsets is
+continuous in the basis and strictly exceeds its minimum at that
+basis. It therefore exceeds the minimum after Haar averaging. The
+averaged operator is scalar on this entire sector, so the same
+strictness holds throughout it. Existence of an attaining state and
+positivity of all spectral weights now force the scalar on $\lambda_*$
+to equal the floor. The spectral decomposition gives the assertion for
+all mixed states.
+\end{proof}
+
+\begin{corollary}[A common label mode suffices]\label{cor:commonmode}
+Let the common label Hilbert space have arbitrary dimension. Let
+$\rho_i$ be the one-slot marginals and $R=\sum_{i=1}^n\rho_i$.
+Then some subset $S$ of size $\lceil\|R\|\rceil$ has $p_S>0$.
+\end{corollary}
+\begin{proof}
+The positive trace-class operator $R$ has a unit eigenvector $u$ for
+its largest eigenvalue. Measure the projection onto $u$ on every slot.
+The number of positive outcomes has expectation $\|R\|$, so with
+positive probability at least $\lceil\|R\|\rceil$ slots succeed.
+Some particular subset of this size thus has positive joint success
+probability. Its all-$u$ projector is dominated by $\Pi_S$.
+\end{proof}
+For example, a single mode of population $\alpha$ in the averaged
+one-particle marginal $R/n$ certifies a block of at least
+$\lceil\alpha n\rceil$ slots independently of the total number of
+label modes.

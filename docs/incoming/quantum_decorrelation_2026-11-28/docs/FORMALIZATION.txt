@@ -1,0 +1,54 @@
+FORMALIZATION BOUNDARY AND ROADMAP
+
+Current status: complete written proofs; no Lean kernel check of the new
+theorems has been performed. The Python checks are not a formal proof.
+No .lean file with unproved assertions is presented as a certified theorem.
+
+Natural order of formalization
+
+1. Finite set-function core.
+   On Finset (Fin n), define submodular and supermodular functions, normalized
+   values, and average over subsets of a fixed cardinality. Prove that the
+   averages of a supermodular function have increasing first differences.
+   Prove the chord bound with zero singleton values. This is the complete
+   combinatorial ingredient of the main upper bound.
+
+2. Fractional partitions.
+   Define nonnegative finite weights whose cover multiplicities are exactly
+   one. Prove the integer unit-contraction lemma, track the two defect
+   increments, and induct on the full-set rank. Prove rational approximation
+   using the explicit strictly submodular cardinality function. Remove
+   monotonicity by a modular correction. This layer establishes the sharp
+   arbitrary partition-law coefficient independently of quantum theory.
+
+3. Finite-dimensional quantum interfaces.
+   Density matrices, tensor products, partial trace, von Neumann entropy,
+   entropy concavity, mixture upper bound, and strong subadditivity are the
+   explicit dependencies. They must be genuine proved interfaces, not axioms
+   relabelled as the main theorem. Define a completely positive trace-preserving
+   map on m copies, with universal one-site marginal preservation on iid input.
+
+4. Main upper bound.
+   Formalize block routing as a channel, then average over site-labelled
+   partitions. It is essential to distinguish linearity on the m-copy input
+   from nonlinearity of rho |-> Phi(rho tensor-power m).
+
+5. Main lower bound.
+   Prove that pure one-site marginals imply a pure product state. Construct
+   the rare rank-two state, its m-copy convex decomposition, the entropy cap,
+   and the limit h(1-(1-epsilon)^m)/h(epsilon) -> m. Take the supremum over
+   positive-total-correlation inputs and then the infimum over channels.
+
+6. Pure-input theorem.
+   Prove complement equality for subsystem entropies of a pure state and the
+   symmetric concave sequence bound. For the lower bound use the adjoint
+   channel effect E=Phi*(P0), E>=P_vacuum, and pinching entropy. At one copy,
+   pure product projectors span the full operator space, forcing identity.
+
+7. Recombination profile.
+   Establish finite mixture composition through partial trace and tensor
+   products. Count occupied labels by indicator sums. Derive the exact
+   coefficient and its asymptotic profile using elementary limits.
+
+This archive deliberately makes no claim that the source repository has
+already formalized its research manuscript on sharp incidence stability.

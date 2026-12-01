@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\diam}{diam}
+\title{Almost-complete packings by growing polynomial-difference grids\thanks{Research deduction from the stated results in the OpenAI Math and AxiomMath repositories. The imported results are taken as correct, as stipulated; priority and independent formal verification of the new deductions are not claimed.}}
+\author{Research manuscript}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently announced power-saving bound for prime-argument intersective polynomial differences and the quasipolynomial Szemer\'edi bound. We prove a general amplification theorem for sparse difference sets with polynomially small independence numbers. It gives proper additive cubes of dimension $\Omega(\log\log N)$, with an abundance of common base points, and arithmetic progressions of disjoint translates of those cubes. In particular, for each fixed progression length $k\ge3$ and each fixed $0<\theta<1$, every subset of an interval of length $X$ can be packed into disjoint grids of $k2^r$ points, with $r=\lfloor\lambda\log\log X\rfloor$, leaving at most $O(X\exp(- (\log X)^\gamma))$ points uncovered. Every grid has diameter at most $\lceil\exp((\log X)^\theta)\rceil$; all its binary steps are of the form $(q-1)^2$, $q$ prime. Here $\lambda,\gamma>0$ depend only on the fixed parameters. Hence almost all primes in a dyadic interval admit such a packing. Using the asserted extended Riemann hypothesis for totally real and CM fields, the conclusion holds uniformly and separately in every Frobenius conjugacy class of suitable growing Galois fields, and simultaneously for arbitrary quadratic-character sign patterns of a growing multiquadratic family. No undecidability result is involved.
+\end{abstract}
+
+\section{Statements and inputs}
+Write $[N]=\{1,\ldots,N\}$, and let $\Pp$ denote the positive primes. All logarithms are natural. For $r\ge0$, a \emph{proper cube} with steps $d_1,\ldots,d_r>0$ has $2^r$ distinct subset sums
+\[
+S_r=\left\{\sum_{i=1}^r\eps_i d_i:\eps_i\in\{0,1\}\right\},\qquad
+W_r=\sum_{i=1}^r d_i.
+\]
+A \emph{separated $k$-layer grid} is the set
+\begin{equation}\label{eq:grid}
+G(a,t;\boldsymbol d)=\{a+jt+s:0\le j<k,\ s\in S_r\},\qquad t>W_r.
+\end{equation}
+It has exactly $k2^r$ points, because the intervals supporting the layers are disjoint. In particular, its binary steps are not required to be equally spaced or to come from one polynomial parameter.
+
+\begin{theorem}[Local packing]\label{thm:packing}
+Let $h\in\Z[x]$ have degree at least two, positive leading coefficient, and a root in $(\Z/m\Z)^\times$ for every $m\ge1$. Fix $k\ge3$ and $0<\theta<1$. There are constants $\lambda,\gamma>0$ and $X_0$ such that, for every integer $X\ge X_0$ and every subset $A$ of any interval of $X$ consecutive integers, there is a collection of pairwise disjoint separated grids contained in $A$ with
+\[
+ r=\lfloor\lambda\log\log X\rfloor,\qquad
+ d_i=h(q_i)>0,\quad q_i\in\Pp,
+\]
+where all $q_i$ within a grid are distinct. Every grid lies within a subinterval of length $L=\lceil\exp((\log X)^\theta)\rceil$. The uncovered set $R$ satisfies
+\begin{equation}\label{eq:left}
+ |R|\le X\exp(- (\log X)^\gamma)+L.
+\end{equation}
+The constants are independent of the interval and the subset. In particular the number of points in each grid is at least $(k/2)(\log X)^{\lambda\log 2}$.
+\end{theorem}
+
+\begin{theorem}[Uniform Frobenius packing]\label{thm:frob}
+For $h(x)=(x-1)^2$, fix $k,\theta$ as above and take the resulting $\lambda,\gamma$. Fix $0<\tau<\gamma$. Let $E/\Q$ be a finite Galois extension, either totally real or CM, with degree $n$ and absolute discriminant $\Delta$. For each integer $X$ sufficiently large, uniformly in such $E$, assume
+\begin{equation}\label{eq:fieldbound}
+ n\le\exp((\log X)^\tau),\qquad
+ \log\Delta+n\log(2X)\le\frac{\sqrt X}{(\log X)^2}.
+\end{equation}
+Then, simultaneously for every conjugacy class $\mathcal C\subset\Gal(E/\Q)$, all but an $o(1)$ fraction of the primes $X<p\le2X$ unramified in $E$ with $\Frob_p=\mathcal C$ can be partitioned into grids \eqref{eq:grid} with steps $(q_i-1)^2$ and $r,L$ as in Theorem~\ref{thm:packing}. The fraction left out is
+\[
+ O\bigl(n\log X\exp(- (\log X)^\gamma)\bigr)=o(1),
+\]
+with an absolute implied constant for sufficiently large $X$ (threshold depending on the fixed parameters). Packings for distinct classes are disjoint. The generator primes $q_i$ need not have the specified Frobenius class.
+\end{theorem}
+
+\paragraph{Inputs and status.} The only nonclassical inputs are the following statements, used under the requested assumption of correctness.
+\begin{enumerate}
+\item[(P)] OpenAI family 182, prime-argument manuscript \cite{primepoly}: if $h$ has the hypotheses of Theorem~\ref{thm:packing}, there exist $C_h\ge1$ and $c_h>0$ such that any $B\subset[N]$ with $(B-B)\cap h(\Pp)\subset\{0\}$ has $|B|\le C_hN^{1-c_h}$. The source treats each fixed $h$; it does not assert a uniform exponent in the coefficients. The repository's documented Lean comparator for family 182 covers ordinary square differences, not this full prime-argument statement.
+\item[(S)] OpenAI family 159, quantitative progression manuscript \cite{sz}: for each fixed $k\ge3$ there exist $C_k,a_k,\eps_k>0$ such that every $k$-term-progression-free $B\subset[N]$ has
+\begin{equation}\label{eq:sz}
+ |B|\le C_kN\exp(-a_k(\log N)^{\eps_k})\quad(N\ge2).
+\end{equation}
+The documented Lean comparator covers the reciprocal-sum consequence rather than the displayed full quantitative bound. We can decrease $\eps_k$ to at most one and increase $C_k$ to at least one (if necessary for $N=2$).
+\item[(E)] AxiomMath's \texttt{totallyReal\_poleRemovedZeta} and \texttt{cm\_poleRemovedZeta} \cite{erh} assert nonvanishing of the pole-removed Dedekind zeta functions for $\Re s>1/2$. The functional equation gives GRH for nontrivial zeros. The upstream proof is conditional on three stated literature inputs, namely averaged Colmez, Brumer--Stark, and its dyadic unit theorem. We accept these declarations as specified by the task.
+\end{enumerate}
+We also use the classical effective Chebotarev theorem under GRH for the Dedekind zeta function of the top field, in the explicit form of Greni\'e--Molteni \cite[Corollary 1.2]{gm}. This does not require a separate assumption of Artin holomorphy. The Anthropic repository \cite{anthropic} was inspected for possible connections; no theorem from it is required in this proof.
+
+\section{An abstract amplification lemma}
+Let $\D\subset\N$ be any allowed set of positive differences. Suppose there are $C,K\ge1$, $0<c\le1$, and $0<\beta\le1$ such that for every $M\ge1$,
+\begin{align}
+ \alpha_D(M)&:=\max\{|B|:B\subset[M],\ (B-B)\cap\D=\varnothing\}\le CM^{1-c},\label{eq:indep}\\
+ |\D\cap[M]|&\le KM^\beta.\label{eq:sparse}
+\end{align}
+Set $b=1+\beta/c>1$. In fact $c\le\beta$ follows by the greedy bound on the independence number of a graph with maximum degree $2KM^\beta$, but it is not needed below. All constants in this section depend only on $C,K,c,\beta$.
+
+\begin{lemma}[Popular allowed shift avoiding collisions]\label{lem:popular}
+Let $B\subset[N]$ with $|B|\ge\delta N$, $0<\delta\le1$, and let $F\subset\N$ be finite. Put $f=|F|$ and
+\[
+ M=\left\lceil\left(\frac{4C(2f+1)}{\delta}\right)^{1/c}\right\rceil.
+\]
+If $M\le N$, there is $d\in(\D\setminus F)\cap[M]$ such that
+\begin{equation}\label{eq:popular}
+ |B\cap(B-d)|\ge \frac{\delta N}{2KM^\beta}.
+\end{equation}
+Here $B-d=\{x-d:x\in B\}$.
+\end{lemma}
+\begin{proof}
+On any block of at most $M$ consecutive integers, join vertices of $B$ whose positive difference belongs to $\D\setminus F$. If $U$ is independent in this graph, every pair of points of $U$ whose positive difference belongs to $\D$ must have difference in $F$. The graph on $U$ with these latter edges has maximum degree at most $2f$. A greedy coloring with $2f+1$ colors decomposes $U$ into $\D$-free sets, each of size at most $CM^{1-c}$ by translation and \eqref{eq:indep}. Thus the independence number of the modified graph is at most $C(2f+1)M^{1-c}$ on each block.
+
+Partition $[N]$ into consecutive blocks of length $M$, except perhaps the last. In the graph retaining only within-block edges, the independence number is at most
+\[
+ \left\lceil\frac NM\right\rceil C(2f+1)M^{1-c}
+ \le 2NC(2f+1)M^{-c}\le\frac{\delta N}{2}.
+\]
+For any finite graph with $v$ vertices and $e$ edges, $\alpha\ge v-e$: delete one endpoint of each edge. Hence the modified graph has at least $\delta N/2$ edges. There are at most $KM^\beta$ distinct positive edge differences, so one such difference occurs at least $\delta N/(2KM^\beta)$ times. Each corresponding edge is a different pair $(x,x+d)$ of points of $B$. This proves \eqref{eq:popular}.
+\end{proof}
+
+\begin{lemma}[Many translates of a proper cube]\label{lem:cube}
+Under \eqref{eq:indep}--\eqref{eq:sparse}, there exist constants $U,V\ge1$ such that, if $B\subset[N]$, $|B|\ge\delta N$, $r\ge0$, and
+\begin{equation}\label{eq:sizecond}
+ \exp(V b^r(\log(1/\delta)+U))\le N,
+\end{equation}
+then one can choose $r$ steps in $\D$ making a proper cube $S_r$ and a common base set
+\[
+ B_r=\{x\in\Z:x+S_r\subset B\}
+\]
+with
+\begin{equation}\label{eq:cubebounds}
+ |B_r|\ge N\exp(-b^r(\log(1/\delta)+U)),\qquad
+ 1+W_r\le\exp(V b^r(\log(1/\delta)+U)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Start with $S_0=\{0\}$ and $B_0=B$. If $S_j$ is proper, define the collision set
+\[
+ F_j=(S_j-S_j)\cap\N.
+\]
+Every signed difference of subset sums has a representation by a vector in $\{-1,0,1\}^j$. Pair a vector with its negative to obtain
+\begin{equation}\label{eq:forbidden}
+ 2|F_j|+1\le 3^j.
+\end{equation}
+If $d>0$ is outside $F_j$, then $S_j\cap(S_j+d)=\varnothing$. Consequently $S_{j+1}=S_j\cup(S_j+d)$ is proper; and its exact common base set is $B_{j+1}=B_j\cap(B_j-d)$. The chosen steps must be distinct, since every earlier step belongs to $F_j$.
+
+For a precise induction, set $\delta_0=\delta$ and
+\[
+ A_*=2^{1+\beta}K(4C)^{\beta/c},\quad
+ \delta_{j+1}=A_*^{-1}3^{-j\beta/c}\delta_j^{b},\quad
+ M_j=\left\lceil(4C3^j/\delta_j)^{1/c}\right\rceil.
+\]
+The proof of Lemma~\ref{lem:popular} applies with $3^j$ in place of $2|F_j|+1$, since \eqref{eq:forbidden} holds. If $M_j\le N$, it gives $d\le M_j$ and $|B_{j+1}|/N\ge\delta_j/(2KM_j^\beta)\ge\delta_{j+1}$; the last inequality uses $\lceil y\rceil\le2y$ for $y\ge1$.
+
+Writing $u_j=\log(1/\delta_j)$, the recurrence is exactly
+\[
+ u_{j+1}=b u_j+\log A_*+j(\beta/c)\log3.
+\]
+The geometric series and its derivative give
+\[
+ u_j\le b^j\left(u_0+\frac{\log A_*}{b-1}
+                      +\frac{(\beta/c)\log3}{(b-1)^2}\right).
+\]
+Take $U=1+\log A_* /(b-1)+(\beta/c)\log3/(b-1)^2$ and $T=u_0+U\ge1$. For every $j\ge0$, $j\le b^j/(b-1)$ by Bernoulli's inequality, hence
+\begin{align*}
+ \log M_j&\le\log2+c^{-1}(\log(4C)+j\log3+u_j)\\
+ &\le V_0 b^jT,\qquad
+ V_0=\log2+c^{-1}\bigl(\log(4C)+\log3/(b-1)+1\bigr).
+\end{align*}
+Choose $V=1+V_0+1/(b-1)$. Then \eqref{eq:sizecond} guarantees $M_j\le N$ for all $j<r$. For $r\ge1$, $1+W_r\le (r+1)\exp(V_0b^rT)$, and $\log(r+1)\le r\le b^r/(b-1)$. This proves both bounds \eqref{eq:cubebounds}; for $r=0$ they hold directly. The induction never loses the exact common-base interpretation, since $0\in S_j$ implies $B_j\subset B\subset[N]$.
+\end{proof}
+
+\begin{remark}
+The locality is important: applying a single global independence bound and dividing by the number of available shifts would lose a fixed power of $N$ at every stage. Instead, the block size is adapted to the current density, giving a power of the density rather than a fixed loss in the ambient exponent. The factor $3^j$ ensures true injectivity of the final cube rather than merely distinct individual steps.
+\end{remark}
+
+\section{From a proper cube to separated arithmetic layers}
+\begin{proposition}[Grid threshold]\label{prop:threshold}
+Assume \eqref{eq:indep}--\eqref{eq:sparse} and \eqref{eq:sz}. For each fixed $k\ge3$, there exist $\eta>0$ and $N_0$ such that whenever $N\ge N_0$, $|B|\ge\delta N$ and
+\begin{equation}\label{eq:threshold}
+ b^r(\log(1/\delta)+U)\le\eta(\log N)^{\eps_k},
+\end{equation}
+$B\subset[N]$ contains a separated $k$-layer grid with $r$ proper steps in $\D$.
+\end{proposition}
+\begin{proof}
+Choose $\eta>0$ with $V\eta\le1/4$ and $\eta\le a_k3^{-\eps_k}/4$. Write $Z=b^r(\log(1/\delta)+U)$. Since $\eps_k\le1$ and $\log N\ge1$, \eqref{eq:threshold} implies $\exp(VZ)\le N^{1/4}$. By Lemma~\ref{lem:cube}, obtain the common-base set $B_r$ with density at least $e^{-Z}$ and let $Q=1+W_r\le N^{1/4}$.
+
+Partition $[N]$ into residue classes modulo $Q$. Some class has $B_r$-density at least $e^{-Z}$ relative to its full length $m$. Every class has length at least $\lfloor N/Q\rfloor\ge N^{1/2}/2$ for large $N$, so $\log m\ge(\log N)/3$. Identifying the class with $[m]$, the relative density satisfies
+\[
+ e^{-Z}\ge\exp(-\eta(\log N)^{\eps_k})
+ > C_k\exp(-a_k(\log m)^{\eps_k})
+\]
+for $N$ sufficiently large, using the choice of $\eta$ and absorbing the fixed constant $\log C_k$. Thus \eqref{eq:sz} gives a nonconstant $k$-term progression of base points $a,a+t,\ldots,a+(k-1)t$ in the original class. Its step is a positive multiple of $Q$, hence $t\ge Q>W_r$. All translated cubes are in $B$, and their supporting intervals are disjoint. This proves \eqref{eq:grid}.
+\end{proof}
+
+\section{Application to polynomial steps and packing}
+To apply the abstract theorem, define $\D_h=\{h(q):q\in\Pp,\ h(q)>0\}$. Since $h$ has positive leading coefficient, the set $F_-=\{-h(q):q\in\Pp,\ h(q)<0\}$ is finite. A $\D_h$-free subset can be greedily colored into at most $2|F_-|+1$ classes avoiding all nonzero signed polynomial values: use edges with positive difference in $F_-$. By (P), each class has size at most $C_hM^{1-c_h}$. Thus \eqref{eq:indep} holds for $\D_h$, with $C=(2|F_-|+1)C_h$ and $c=\min(c_h,1)$.
+
+If $h$ has degree $d$ and leading coefficient $a>0$, then $h(u)\ge(a/2)u^d$ for all sufficiently large positive integers $u$. Counting all possible arguments (not only primes) yields $|\D_h\cap[M]|\le K_h M^{1/d}$ for $M\ge1$, with a fixed constant $K_h\ge1$. This gives \eqref{eq:sparse} with $\beta=1/d$. Every selected step belongs to $\D_h$; choose any prime preimage. Distinct step values have distinct preimages. In the main example $h(x)=(x-1)^2$, the unit root is $1$ modulo every modulus, and there are no negative values at primes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:packing}]
+Choose positive $\lambda,\gamma$ satisfying
+\begin{equation}\label{eq:params}
+ \lambda\log b+\gamma<\theta\eps_k.
+\end{equation}
+For instance $\lambda=\theta\eps_k/(4\log b)$ and $\gamma=\theta\eps_k/4$. In particular $\gamma<1$. Take $r=\lfloor\lambda\log\log X\rfloor$ and set $\delta_X=\exp(- (\log X)^\gamma)$. Split the given interval into blocks of length $L=\lceil\exp((\log X)^\theta)\rceil$, ignoring at most one final partial block. For large $X$, $L<X$ and $L\ge N_0$. In each full block, whenever the current unused subset has density at least $\delta_X$, condition \eqref{eq:threshold} with $N=L$ holds because
+\[
+ b^r\bigl((\log X)^\gamma+U\bigr)
+ =O\bigl((\log X)^{\lambda\log b+\gamma}\bigr)
+ =o\bigl((\log L)^{\eps_k}\bigr).
+\]
+Remove one grid supplied by Proposition~\ref{prop:threshold} and repeat. Each removal strictly decreases the finite number of unused points. At termination each full block has fewer than $\delta_X L$ unused points. The final partial block has at most $L$ points. Summing gives \eqref{eq:left}. The grids all have the same $r,k$ and are pairwise disjoint. Their diameter is at most $L-1$. Finally $2^r\ge\tfrac12(\log X)^{\lambda\log2}$, as claimed.
+\end{proof}
+
+\begin{corollary}[Almost all primes]
+For each fixed $k\ge3$, $0<\theta<1$, almost all primes in $(X,2X]$ can be partitioned into grids of size $k2^{\lfloor\lambda\log\log X\rfloor}$, of diameter at most $L$, with binary steps $(q_i-1)^2$. More generally the same holds for every subset of those primes of relative density bounded below by a positive constant. The leftover estimate is uniform over subsets.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:packing} to the subset; by the prime number theorem the total prime count is asymptotic to $X/\log X$. Both terms in \eqref{eq:left} are $o(X/\log X)$, since $\theta,\gamma<1$. Divide the leftover estimate by the cardinality of the subset.
+\end{proof}
+
+\begin{corollary}[An amplified reciprocal-sum theorem]\label{cor:harmonic}
+Fix $h,k,\theta$ as above. For every $A\subset\N$ there is a disjoint collection of separated grids in $A$ with $r=\lfloor\lambda\log\log X\rfloor$ in the dyadic interval $(X,2X]$, $X=2^m$, such that the exceptional set $R$ satisfies, for every fixed $B\ge0$,
+\[
+ \sum_{n\in R}\frac{(\log(2+n))^B}{n}<\infty.
+\]
+In particular, if the corresponding weighted reciprocal sum for $A$ diverges, then infinitely many of the grids occur, with unbounded dimension, and the union of the grids still has divergent weighted reciprocal sum.
+\end{corollary}
+\begin{proof}
+Apply the packing independently on each sufficiently large dyadic interval. There are only finitely many small exceptions. By \eqref{eq:left}, the contribution of the residual set in $(2^m,2^{m+1}]$ is at most a fixed constant times
+\[
+ m^B\bigl(e^{-(m\log2)^\gamma}+2^{-m}\lceil e^{(m\log2)^\theta}\rceil\bigr),
+\]
+which is summable. If the original weighted sum diverges, the finite-weight remainder cannot account for it. Each bounded union of dyadic intervals contains finitely many integers, so infinitely many grids occupy unbounded dyadic scales.
+\end{proof}
+
+\section{Chebotarev amplification and arithmetic examples}
+\begin{proof}[Proof of Theorem~\ref{thm:frob}]
+By (E) and the functional equation, the Dedekind zeta function of $E$ satisfies GRH. For $\mathcal C\subset\Gal(E/\Q)$ a conjugacy class, let $\pi_{\mathcal C}(x)$ count unramified rational primes up to $x$ with Frobenius class $\mathcal C$. The effective Chebotarev bound of Greni\'e--Molteni \cite[Corollary 1.2]{gm} implies, with an absolute constant and for $x\ge3$,
+\begin{equation}\label{eq:cheb}
+ \left|\pi_{\mathcal C}(x)-\frac{|\mathcal C|}{n}\li(x)\right|
+ \ll \frac{|\mathcal C|}{n}\sqrt x\bigl(\log\Delta+n\log x\bigr),
+\end{equation}
+where $\li(x)=\int_2^x dt/\log t$. Only GRH for the top field is required. In particular the difference of the two counting functions at $2X$ and $X$ gives, uniformly,
+\begin{align*}
+ |A_{\mathcal C}|&:=\pi_{\mathcal C}(2X)-\pi_{\mathcal C}(X)\\
+ &=\frac{|\mathcal C|}{n}\left(\int_X^{2X}\frac{du}{\log u}
+       +O\bigl(\sqrt X(\log\Delta+n\log(2X))\bigr)\right)\\
+ &=\frac{|\mathcal C|}{n}\frac{X}{\log X}
+   \left(1+O\left(\frac1{\log X}\right)\right)
+\end{align*}
+by \eqref{eq:fieldbound}. In particular $|A_{\mathcal C}|\ge X/(2n\log X)$ for all sufficiently large $X$ independently of the field and the class.
+
+Apply Theorem~\ref{thm:packing} to $A_{\mathcal C}$. The term $L$ in the remainder is at most $X\delta_X$ for large $X$, since $\log L=O((\log X)^\theta)$ and $\gamma<1$. Hence
+\[
+ \frac{|R_{\mathcal C}|}{|A_{\mathcal C}|}
+ \le4n\log X\exp(- (\log X)^\gamma)
+ \le4\log X\exp((\log X)^\tau-(\log X)^\gamma)\to0.
+\]
+Different classes partition the unramified primes. Therefore their packings may be taken simultaneously, without intersection between any two classes; their union leaves out the same upper bound on the fraction of all unramified primes. No assumption on the GRH of non-totally-real non-CM fields has been used.
+\end{proof}
+
+\begin{corollary}[Growing modulus]
+With the same parameters and $0<\tau<\gamma$, for every integer modulus $1\le m\le\exp((\log X)^\tau)$, simultaneously in every reduced residue class modulo $m$, almost all primes in $(X,2X]$ in that class can be partitioned into separated grids with shifted-prime-square steps, with the uniform bound of Theorem~\ref{thm:frob} (using $n=\varphi(m)$).
+\end{corollary}
+\begin{proof}
+Take $E=\Q(\zeta_m)$, which is CM for $m>2$ and $\Q$ for $m\le2$. The degree is $\varphi(m)\le m$, and the standard cyclotomic discriminant formula gives $\Delta\le m^{\varphi(m)}$ (including $m=1$). Therefore $\log\Delta+n\log(2X)=X^{o(1)}$ uniformly. This is stronger than the second bound of \eqref{eq:fieldbound}. Frobenius classes in the abelian Galois group correspond exactly to reduced residue classes modulo $m$.
+\end{proof}
+
+\begin{corollary}[Many independent quadratic restrictions]\label{cor:quad}
+Fix $M>0$ and $0<\tau<\gamma$. Let $s=s(X)$ be an integer with $s\log2\le(\log X)^\tau$. Let $d_1,\ldots,d_s$ be positive squarefree integers at most $X^M$, independent modulo $(\Q^\times)^2$. For each sign vector $\boldsymbol\sigma\in\{-1,1\}^s$, simultaneously, almost all primes $p\in(X,2X]$ satisfying
+\[
+ p\nmid 2\prod_i d_i,\qquad \left(\frac{d_i}{p}\right)=\sigma_i\quad(1\le i\le s)
+\]
+can be packed into grids with $k2^r$ distinct primes, as above. Every sign vector has asymptotically $X/(2^s\log X)$ such primes, uniformly. In particular one may impose a growing number of independent quadratic residue or nonresidue conditions on every vertex of the grid.
+\end{corollary}
+\begin{proof}
+Let $E=\Q(\sqrt{d_1},\ldots,\sqrt{d_s})$. Independence gives $n=2^s$ and a totally real Galois group isomorphic to $\{-1,1\}^s$. The products $u_J=\prod_{i\in J}\sqrt{d_i}$ form a rational basis of algebraic integers. Their trace matrix is diagonal because for $J\ne J'$ there is an automorphism negating $u_Ju_{J'}$; the diagonal entry for $J$ is $n\prod_{i\in J}d_i$. Its determinant is $n^n\prod_i d_i^{n/2}$ for $s\ge1$ (for $s=0$, $E=\Q$ directly). The field discriminant divides this determinant, since the integral span is a full lattice in the ring of integers. Hence
+\[
+ \log\Delta\le n\log n+(n/2)\sum_i\log d_i
+          \le n\log n+\tfrac12 ns M\log X=X^{o(1)}
+\]
+uniformly. This verifies \eqref{eq:fieldbound}. For odd primes outside $2\prod_i d_i$, the Frobenius sign on $\sqrt{d_i}$ is the Legendre symbol. All such primes are unramified (the computed order discriminant has no other prime factors). At most $1+\sum_i\log d_i/\log2=O(1+s\log X)$ primes are excluded by the extra condition. Their count is negligible relative to $X/(n\log X)$; alternatively apply the packing theorem directly to the sign class after these exclusions. The stated uniform asymptotic and packing then follow from the preceding proof. The argument permits the quadratic fields and the sign vector to vary with $X$.
+\end{proof}
+
+\section{Finite witnesses, scope, and further research}
+The following is one explicit $k=3,r=2$ grid of primes, all congruent to $1$ modulo $8$. Its parameters are $a=2473$, $t=7224$, $q_1=37$, $q_2=61$, and $d_1=1296$, $d_2=3600$. The step $t$ exceeds $d_1+d_2=4896$.
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+$j$ & $a+jt$ & $a+jt+d_1$ & $a+jt+d_2$ & $a+jt+d_1+d_2$\\\midrule
+0 & 2473 & 3769 & 6073 & 7369\\
+1 & 9697 & 10993 & 13297 & 14593\\
+2 & 16921 & 18217 & 20521 & 21817\\\bottomrule
+\end{tabular}
+\end{center}
+All twelve entries are distinct primes, verified by an exact sieve. The included \texttt{verify\_examples.py} and \texttt{examples.json} also contain a second grid in the residue class $1\pmod{24}$, 256 finite induced-graph checks, and 1710 finite collision-criterion checks. A bounded heuristic search for a three-dimensional prime cube with three separated layers did not produce a witness in the tested interval; this neither refutes nor proves the asymptotic theorem. The finite data are only sanity checks, not verification of (P), (S), or (E).
+
+\paragraph{What is new in the deduction.} Neither the existence of ordinary Hilbert cubes in dense sets nor effective Chebotarev is new. The contribution here is the specific quantitative transfer from a power-saving two-point avoidance theorem to proper cubes with \emph{each} generator restricted to prime polynomial values; the subsequent layered, subpolynomial-diameter, nearly exhaustive packing; and the uniform version for growing Frobenius classes. The proofs after the imported statements are elementary. The combination produces a stronger conclusion than applying a progression theorem or a two-point theorem separately. A limited search of related literature found classical work on Hilbert cubes in arithmetic sets \cite{de,cmy} and quantitative progressions with shifted-prime difference \cite{kmt}; the latter addresses configurations controlled by a single shifted-prime parameter, not the independent-step packing above. These are different problems. No exhaustive priority search, referee review, or Lean checking of the new transfer is asserted.
+
+\paragraph{Limitations.} The constants and threshold are not numerical because the imported power-saving exponent and the quasipolynomial exponent were used existentially. The result does not produce $k$ equally spaced points with a common shifted-prime-square step (unless additional information is supplied). It also does not require the generator primes themselves to lie in the Frobenius class. The packing allows different shapes from one grid to another and has no claim of optimality. For an explicitly given finite set and allowed shifts, the combinatorial construction can be implemented by enumerating shifts and base intersections and searching the surviving base set for a progression; this is not an efficient algorithm in the bit length of $X$.
+
+\paragraph{Further research questions.} Can one improve the growth constant in $r$ by a stronger popular-shift lemma or by retaining many shapes rather than one? Can the quasipolynomial Szemer\'edi input be replaced by a prime-polynomial progression bound allowing the layer step also to be a polynomial value at a prime? Is there a sharp lower bound for the number of different grid shapes in dense sets, or a theorem with one common shape covering nearly all vertices? Finally, can one obtain numerical exponents from the upstream analytic proofs and formalize the finite graph-to-cube transfer and packing in Lean?
+
+\begin{thebibliography}{9}
+\bibitem{primepoly} OpenAI. \emph{A Power Saving for Polynomial Differences at Prime Arguments}. October 5, 2026, family 182, main theorem in the introduction. \href{https://github.com/openai/math/blob/main/preprints/A-Power-Saving-for-Polynomial-Differences-at-Prime-Arguments-October-5-2026/build/sections/introduction.tex}{Source statement}.
+\bibitem{sz} OpenAI. \emph{Quasipolynomial Bounds for Arithmetic Progressions}. September 23, 2026, family 159, main theorem in the introduction. \href{https://github.com/openai/math/blob/main/preprints/Quasipolynomial-Bounds-for-Arithmetic-Progressions-September-23-2026/build/sections/00-introduction.tex}{Source statement}.
+\bibitem{erh} AxiomMath. \emph{The extended Riemann hypothesis for totally real fields}. \href{https://github.com/AxiomMath/erh-totally-real/blob/main/main.lean}{Lean theorem statements}; \href{https://github.com/AxiomMath/erh-totally-real/blob/main/README.md}{dependency documentation}. Retrieved December 1, 2026.
+\bibitem{gm} L. Greni\'e and G. Molteni. An explicit Chebotarev density theorem under GRH. \emph{J. Number Theory} 200 (2019), 441--485. \href{https://doi.org/10.1016/j.jnt.2018.12.005}{DOI: 10.1016/j.jnt.2018.12.005}; Corollary 1.2.
+\bibitem{anthropic} Anthropic. \emph{formal-math}, repository catalogue. \href{https://github.com/anthropics/formal-math}{GitHub}. Retrieved December 1, 2026 (surveyed, not a logical dependency).
+\bibitem{de} R. Dietmann and C. Elsholtz. Hilbert cubes in arithmetic sets. \emph{Rev. Mat. Iberoam.} 31 (2015), 1477--1498. \href{https://doi.org/10.4171/RMI/877}{DOI: 10.4171/RMI/877}.
+\bibitem{cmy} E. Croot, J. Mao, and C. H. Yip. Hilbert cubes in sets with arithmetic properties. \href{https://arxiv.org/abs/2603.14654}{arXiv:2603.14654}, 2026.
+\bibitem{kmt} B. Krause, H. Mousavi, T. Tao, and J. Ter\"av\"ainen. Quantitative bounds for sets lacking polynomial progressions with shifted prime difference. \href{https://arxiv.org/abs/2608.19525}{arXiv:2608.19525}, 2026.
+\end{thebibliography}
+\end{document}

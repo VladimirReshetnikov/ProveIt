@@ -1,0 +1,149 @@
+\section{A distinguishing prime of polynomial size}
+\label{sec:effective}
+
+Let $K$ and $L$ be number fields of the same degree $n\ge 2$. Write
+$D_K=|\operatorname{disc}(K)|$, $D_L=|\operatorname{disc}(L)|$ and
+\[
+ H=\log(D_KD_L),\qquad B=n(n+H).
+\]
+For a rational prime $p$, let $a_K(p)$ count the prime ideals of $K$ of norm $p$.
+Write $\chi_K,\chi_L$ for the permutation characters on the embeddings of
+the two fields, computed in a common finite Galois extension, and put
+$u=\langle\chi_K-\chi_L,\chi_K-\chi_L\rangle$.
+Thus $u\ge 2$ for arithmetically inequivalent fields of the same degree.
+
+\begin{theorem}\label{thm:effective}
+Assume the Dedekind zeta functions of the field factors of
+\[
+ K\otimes_{\mathbb Q} K,\qquad K\otimes_{\mathbb Q} L,\qquad
+ L\otimes_{\mathbb Q} L
+\]
+satisfy the Riemann hypothesis. If $K,L$ are arithmetically inequivalent,
+some rational prime $p\nmid D_KD_L$ satisfies
+\begin{equation}
+ a_K(p)\ne a_L(p),\qquad p < (128B)^2.
+ \label{eff:prime-cutoff}
+\end{equation}
+The repository theorem supplies the stated zero hypothesis whenever each
+of $K$ and $L$ is totally real or CM. Their Galois closures may be different.
+In particular, the degree-one prime counts of the good primes below
+\eqref{eff:prime-cutoff} determine whether the two Dedekind zeta functions coincide.
+\end{theorem}
+
+Mantilla-Soler's earlier cutoff for fields sharing a Galois closure depends on the degree and discriminant of that closure \cite[Theorem~5.7]{MS}. The present cutoff uses the two field discriminants and controls the first discrepancy in the prime coefficients. The tensor-product method is related to the effective comparison of irreducible Artin representations by Rouse and Thorne \cite[Proposition~4.1]{RT}. Here all positive terms in the comparison are permutation representations, so their analytic estimates come directly from Dedekind zeta functions.
+
+The proof also gives a finite version of the discrepancy-density estimate.
+Let $R$ be a squarefree positive integer, allowing $R=1$, put $T=\log R$,
+and sum over primes $p\nmid RD_KD_L$. For every $x\ge3$,
+\begin{align}
+\bigg|\sum_{p\le x,\,p\nmid RD_KD_L}
+ \left(1-\frac{p}{x}\right)\log p\,(a_K(p)-a_L(p))^2
+ -\frac{ux}{2}\bigg|
+ &\le (40nH+108n^2)\sqrt{x} \notag\\
+ &\quad +4n^2(H+T).
+\label{eff:finite-moment}
+\end{align}
+Dividing the lower bound by $n^2$ bounds the sum of the same weights
+over primes at which the two counts differ. Prescribing the exclusion of
+the primes dividing $R$ replaces the cutoff in \eqref{eff:prime-cutoff}
+by $(128B+4n\sqrt{T})^2$.
+
+\subsection*{A uniform prime sum for an \'etale algebra}
+For a field $F$ of degree $d$, write $\widetilde\Lambda_F(m)$ for the
+coefficient of $m^{-s}$ in $-\zeta_F'(s)/\zeta_F(s)$.
+Greni\'e and Molteni's first smoothed prime-ideal theorem
+\cite[Theorem~1.1]{GMsmoothed}, divided by $x$, gives under RH for $\zeta_F$
+\begin{equation}
+\left|\sum_{m\le x}\left(1-\frac m x\right)\widetilde\Lambda_F(m)
+             - \frac{x}{2}\right|
+\le 10(\log D_F+d)\sqrt{x}\qquad(x\ge3).
+\label{eff:gm}
+\end{equation}
+For clarity about constants, for $d\ge2$ the published bound after division
+by $x\sqrt{x}$ is at most
+\[
+ (0.5375+1.0155x^{-1/2}+x^{-3/2})\log D_F
+ +5.3879+d\frac{\log x}{\sqrt{x}}+
+   8.3419x^{-1/2}+4x^{-3/2},
+\]
+where negative terms were dropped. The coefficient of $\log D_F$ is below
+$2$ and the remaining terms are at most $10d$ for $x\ge3$.
+The separate bound in that theorem for $F=\mathbb Q$ gives
+$0.0462+1.838/\sqrt{x}$ after the same division.
+
+At a rational prime power,
+\[
+ \widetilde\Lambda_F(p^j)=
+ (\log p)\sum_{\substack{\mathfrak p\mid p\\ f(\mathfrak p/p)\mid j}}
+                 f(\mathfrak p/p)
+ \ \le\ d\log p.
+\]
+For $j=1$ this coefficient is $a_F(p)\log p$.
+The elementary bound $\vartheta(y)=\sum_{p\le y}\log p\le4y$ follows by
+summing $\vartheta(2^h)-\vartheta(2^{h-1})\le
+\log\binom{2^h}{2^{h-1}}\le 2^h\log 2$ over dyadic intervals and
+rounding $y$ up. Hence
+\[
+ \sum_{\substack{j\ge2\\p^j\le x}}\log p
+ \le 4\sqrt{x}+4x^{1/3}\frac{\log x}{\log2}
+ \le 17\sqrt{x},
+\]
+where $(\log x)x^{-1/6}\le 6/e$. Removing higher powers in
+\eqref{eff:gm} thus contributes at most $17d\sqrt{x}$.
+
+For a finite \'etale algebra $A=\prod_i F_i$, let $r_A$ be the number of
+field factors, $d_A=\sum_i [F_i:\mathbb Q]$,
+$D_A=\prod_i D_{F_i}$, and $a_A(p)=\sum_i a_{F_i}(p)$.
+All sums of error terms add with total degree $d_A$ and logarithmic
+discriminant $\log D_A$. Deleting the primes dividing any positive
+integer $M$ removes weight at most $d_A\log(\operatorname{rad} M)$, since
+$a_A(p)\le d_A$. Consequently
+\begin{equation}
+\left|\sum_{p\le x,\,p\nmid M}\left(1-\frac p x\right)\log p\,a_A(p)
+             -\frac{r_A x}{2}\right|
+\le (10\log D_A+27d_A)\sqrt{x}+d_A\log(\operatorname{rad} M).
+\label{eff:etale}
+\end{equation}
+
+\subsection*{Recovering the second moment}
+Write $A_{EF}=E\otimes_{\mathbb Q}F$, for $E,F$ drawn from $K,L$.
+Its geometric points are ordered pairs of embeddings, with diagonal Galois
+action. A field factor is a Galois orbit on these pairs. Burnside's
+lemma and the Frobenius description of residue degrees therefore give
+\[
+ r_{A_{EF}}=\langle\chi_E,\chi_F\rangle,\qquad
+ a_{A_{EF}}(p)=a_E(p)a_F(p)\quad(p\nmid D_ED_F).
+\]
+The latter identity follows also by counting the fixed ordered pairs.
+Each $A_{EF}$ has degree $n^2$. Its product of field discriminants divides
+$D_E^n D_F^n$ because the tensor product of integral bases spans an order
+whose trace matrix is the Kronecker product of the two trace matrices.
+The discriminant of this order is the discriminant of the full ring
+of integers times the square of its lattice index.
+
+Apply \eqref{eff:etale} with $M=RD_KD_L$ and coefficients $1,-2,1$ to
+$A_{KK},A_{KL},A_{LL}$. The main terms combine to $ux/2$.
+With absolute coefficients $1,2,1$, the degrees sum to $4n^2$ and the
+logarithmic discriminants sum to at most $4nH$. This proves
+\eqref{eff:finite-moment}. If $u\ge2$, its main term is at least $x$.
+As $40nH+108n^2\le108B$ and $n^2H\le B^2$, it suffices that
+\[
+ x>108B\sqrt{x}+4B^2+4n^2T .
+\]
+Substitution shows strict inequality when $\sqrt{x}=128B+4n\sqrt{T}$.
+The weights vanish at $p=x$, so a positive sum gives a prime strictly
+below the claimed cutoff.
+
+Finally, suppose each input field is totally real or CM. In the common
+Galois closure $P$ of their conjugates, complex conjugation is central.
+Indeed, it acts trivially on totally real generators, and every embedding
+of a CM generator field intertwines its intrinsic conjugation with
+ordinary complex conjugation. These generators and their conjugates
+generate $P$. Consequently every subfield of $P$ is stable under complex
+conjugation. Each is totally real when its restriction is trivial,
+and otherwise is a totally imaginary quadratic extension of its totally
+real fixed field. This applies to every field factor used above.
+The repository's zero-free half-plane for the pole-removed Dedekind zeta
+function, together with the classical functional equation, supplies RH
+for each factor. This is the only use of the repository's analytic
+theorem in the finite-prime estimate.

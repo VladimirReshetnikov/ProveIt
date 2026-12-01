@@ -1,0 +1,1009 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor,microtype,enumitem}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={Nested optimal shapes on the cubic three-torus},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\T}{\mathbb T^3}
+\newcommand{\R}{\mathbb R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\sym}{\mathbin{\triangle}}
+\newcommand{\ess}{\operatorname{ess}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Nw}{\mathcal N_{\mathbf w}}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{.2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Nested shapes and sharpness of profile bounds}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{15mm}
+{\small\sffamily GEOMETRIC VARIATION \quad / \quad SPECTRAL INEQUALITIES\par}
+\vspace{10mm}
+{\LARGE\bfseries Nested optimal shapes on the\\[3mm] cubic three-torus\par}
+\vspace{6mm}
+{\Large Exact phase selection, quantitative incompatibility,\\[2mm]
+and a sharp spectral threshold\par}
+\vspace{12mm}
+{\large Prepared for Vladimir Reshetnikov\par}
+\vspace{3mm}
+{November 30, 2026\par}
+\vspace{13mm}
+\begin{minipage}{.91\textwidth}
+\begin{abstract}
+We accept the complete cubic-torus isoperimetric classification in the
+OpenAI mathematics repository and investigate what happens when several
+optimal regions must be nested. Near either of its two phase transitions,
+we prove an exact formula for every finite positively weighted stack:
+all levels select one common geometric branch, and the minimum is the
+smaller of the two corresponding branch sums. The neighborhood is
+independent of the number of levels and their weights. This yields explicit
+transition penalties with coefficients $3/2$ and $\pi$. We also compute
+the exact geometric defect between every pair of minimizing regions,
+derive a quadratic perimeter penalty, and prove a spectral sharpness
+criterion for every $1<p<\infty$: the scalar-isoperimetric-profile
+relaxation is exact precisely for volumes at most $4\pi/81$, and has a
+strictly positive gap at every larger volume below one. The BV endpoint
+remains exact at every volume. Full proofs, reproducible algebraic checks,
+and numerical illustrations are included.
+\end{abstract}
+\vspace{5mm}
+\noindent\textbf{Status and attribution.}
+The repository theorem is an accepted input, as requested. The results
+proved here are deductions from that theorem and explicitly cited
+classical geometric-measure and variational results. The literature
+search did not establish historical priority or justify certifying a
+``significant breakthrough.'' The general nesting obstruction is already
+known; the proposed contribution is the exact formulas and sharp cutoff
+proved below. This note has not been formalized or checked in Lean.
+\end{minipage}
+\vfill
+{\small Source snapshot: \texttt{openai/math}, commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\par}
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\section{The accepted input and the new questions}
+
+The space is the unit cubic flat three-torus
+$\T=\R^3/\mathbb Z^3$, with total volume one. Equivalently, opposite faces
+of a unit cube are identified. All containments and identities of sets are
+understood modulo null sets. We write $|E|$ for volume and $P(E)$ for De
+Giorgi perimeter. Standard BV and Sobolev facts used below can be found in
+\cite{AFP,Maggi}; the individual arguments needed for the new deductions
+are spelled out.
+
+Put
+\begin{equation}\label{eq:transitions}
+\alpha=\frac{4\pi}{81},\qquad \beta=\frac1\pi,
+\qquad r(v)=\left(\frac{3v}{4\pi}\right)^{1/3},
+\qquad R(v)=\sqrt{\frac v\pi}.
+\end{equation}
+Define the three smooth geometric branches
+\begin{equation}\label{eq:branches}
+f_B(v)=(36\pi)^{1/3}v^{2/3},\qquad
+f_T(v)=2\sqrt{\pi v},\qquad f_S(v)=2.
+\end{equation}
+For the nearby-volume continuations used in this paper, these are the
+perimeters of an embedded round ball, a circular tube around a shortest
+coordinate geodesic, and a slab between two coordinate tori. A branch
+remains a valid competitor on both sides of a transition, whether or not
+it minimizes there.
+
+\begin{theorem}[Accepted repository input]\label{thm:input}
+For $0<v<1$, set $z=\min(v,1-v)$. The isoperimetric profile of $\T$ is
+\begin{equation}\label{eq:profile}
+I(v)=\min\{f_B(z),f_T(z),2\}.
+\end{equation}
+For $0<v\le1/2$, all minimizers, up to isometry and null sets, are the
+following regions:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Volume & Shape & Parameter\\
+\midrule
+$0<v<\alpha$ & Ball & radius $r(v)$\\
+$v=\alpha$ & Ball or tube & both classes, no others\\
+$\alpha<v<\beta$ & Coordinate tube & radius $R(v)$\\
+$v=\beta$ & Tube or slab & both classes, no others\\
+$\beta<v\le1/2$ & Coordinate slab & width $v$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $v>1/2$, the minimizers are complements of the minimizers of volume
+$1-v$. Minimizers exist at every volume.
+\end{theorem}
+
+This is family 354 of \texttt{openai/math}, including its equality
+classification \cite{OAI}. The accompanying scope note identifies
+\texttt{OAI.CubicTorus.unit\_cubic\_isoperimetric} as its Lean statement.
+We do not reprove the input or claim a fresh kernel check. The two other
+repositories in the request were examined as alternative sources; none
+of their arithmetic or complexity theorems is needed for the results
+selected here. This makes the mathematical dependency precise.
+
+Let $\M_v$ be the full family of minimizers at volume $v$. In particular,
+both classes belong to $\M_v$ at a transition. Given positive weights
+$\mathbf w=(w_1,\ldots,w_m)$ and nondecreasing volumes
+$\mathbf v=(v_1,\ldots,v_m)$, define
+\begin{equation}\label{eq:nested-problem}
+\Nw(\mathbf v)=
+\min_{\substack{E_1\subset\cdots\subset E_m\\|E_i|=v_i}}
+\sum_{i=1}^m w_iP(E_i).
+\end{equation}
+This is the interface energy of a scalar function with prescribed finitely
+many levels: for nested sets, BV coarea gives
+$\TV(\sum_iw_i\one_{E_i})=\sum_iw_iP(E_i)$.
+It counts a shared boundary with each applicable weight. It is a different
+functional from the ordinary double-bubble perimeter, which counts each
+interface once.
+
+The immediate lower bound $\Nw\ge\sum_iw_iI(v_i)$ optimizes each level
+independently. Our questions are whether equality is possible, what
+penalty is unavoidable, and whether the same loss affects spectral
+inequalities built from $I$ alone.
+
+\section{Exact geometric incompatibility}
+
+\begin{definition}
+For $0<a<b<1$, define
+\begin{equation}\label{eq:D}
+D(a,b)=\min_{A\in\M_a,\,B\in\M_b}|A\setminus B|.
+\end{equation}
+Thus $D(a,b)=0$ exactly when some two independently optimal regions can
+be nested. At a fixed volume $\M_v$ is a finite union of compact
+translation orbits, so this minimum exists.
+\end{definition}
+
+\begin{lemma}[Alignment on a product of circles]\label{lem:alignment}
+Suppose nonnegative functions $f,g$ on a product of unit circles are even
+and nonincreasing in the circular distance of each coordinate, with all
+other coordinates held fixed. Then
+\[
+\int f(x)g(x-t)\dd x\le\int f(x)g(x)\dd x
+\]
+for every translation $t$.
+\end{lemma}
+\begin{proof}
+On one circle, layer cake reduces the claim to intersections of arcs.
+Two centered arcs are nested, so their intersection has the smaller of
+their lengths, the largest possible value under arbitrary translation.
+Tonelli proves the function version. In a product, hold all but one
+coordinate fixed and remove that translation coordinate using the circle
+inequality. Integrate and repeat for the remaining coordinates. This
+proves the result on the torus itself, without an assumption that only
+one periodic lift contributes to a translated intersection.
+\end{proof}
+
+\begin{theorem}[Exact defect below half volume]\label{thm:defect}
+For $0<a<b\le1/2$, and for each permitted choice of minimizing types at
+$a,b$, the defect is given by the following formulas. Same-type pairs
+have defect zero. For the mixed pairs,
+\begin{align}
+D_{BT}(a,b)&=\frac{4\pi}{3}
+\pos{r(a)^2-R(b)^2}^{3/2},\label{eq:BT}\\
+D_{BS}(a,b)&=
+\begin{cases}
+0,&b\ge2r(a),\\
+a-\pi r(a)^2b+\pi b^3/12,&b<2r(a),
+\end{cases}\label{eq:BS}\\
+D_{TS}(a,b)&=
+\begin{cases}
+0,&b\ge2R(a),\\
+2R(a)^2\arccos\!\dfrac{b}{2R(a)}
+-b\sqrt{R(a)^2-b^2/4},&b<2R(a).
+\end{cases}\label{eq:TS}
+\end{align}
+The all-minimizer defect $D(a,b)$ is the minimum over every allowed type
+choice, including both choices at a transition.
+\end{theorem}
+\begin{proof}
+Centered balls, tubes, and slabs satisfy Lemma~\ref{lem:alignment}.
+After alignment their bounded cross-sections lie in a centered
+fundamental cube, so the integrals are ordinary Euclidean integrals.
+For a ball of radius $r$ and tube of radius $R<r$, cylindrical coordinates
+give the volume outside the tube as
+\[
+\int_R^r4\pi\rho\sqrt{r^2-\rho^2}\dd\rho
+=\frac{4\pi}{3}(r^2-R^2)^{3/2}.
+\]
+If $R\ge r$, there is containment. Coordinate permutations account for
+every tube direction.
+
+For a centered slab of width $b=2h<2r$, the missing part of a ball is two
+spherical caps. Integrating their cross-sectional areas gives
+\[
+\frac{4\pi r^3}{3}-2\pi r^2h+\frac{2\pi h^3}{3}
+=\frac{2\pi}{3}(r-h)^2(2r+h),
+\]
+which is \eqref{eq:BS}.
+
+For a tube, a slab with normal perpendicular to its axis cuts a centered
+width-$b$ strip through its cross-sectional disk. The missing area is
+the circular-segment expression \eqref{eq:TS}. The other relative
+orientation, with the normal parallel to the axis, captures only the
+fraction $b$ of the tube and has missing volume $a(1-b)$. To compare,
+let $C(b)$ be the fraction of a radius-$R$ disk captured by the centered
+strip. On $[0,2R]$ it is concave, with $C(0)=0$ and $C(2R)=1$, whence
+$C(b)\ge b/(2R)\ge b$ because $2R<1$. For $b\ge2R$, $C(b)=1$.
+The strip orientation therefore always does at least as well. These
+are all coordinate orientations allowed by the input theorem.
+
+Same-type concentric, coaxial, or parallel centered representatives nest.
+Taking the minimum over the finite allowed choices proves the assertion,
+including endpoints.
+\end{proof}
+
+Away from transition ambiguities, the compatibility criterion is
+particularly simple:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Inner type & Outer type & Necessary and sufficient condition\\
+\midrule
+Same type & Same type & Always\\
+Ball & Tube & $b\ge\pi r(a)^2$\\
+Ball & Slab & $b\ge2r(a)$\\
+Tube & Slab & $b\ge2R(a)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, a ball from the minimizing ball branch can fit in some
+minimizing tube only if $a\le4/(3\pi^2)$; a minimizing ball can fit in
+a minimizing slab of volume at most $1/2$ only if $a\le\pi/48$.
+A minimizing tube can fit in such a slab only if $a\le\pi/16$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.83\textwidth]{figures/compatibility_map.pdf}
+\caption{The exact geometric defect, sampled away from the boundary
+lines. A zero defect means some two minimizers nest. At a transition one
+must use the minimum over both allowed types; these special lines are
+not resolved by a finite raster. The lower triangle $a\ge b$ is omitted.}
+\end{figure}
+
+\subsection{A concrete unavoidable mismatch}
+Take
+\begin{equation}\label{eq:example}
+a=\frac{9\pi}{250},\qquad b=\frac\pi{16}.
+\end{equation}
+The unique types are a radius-$3/10$ ball and a radius-$1/4$ tube. No
+positioning can put the entire smaller-volume ball inside the larger-volume
+tube. The exact unavoidable missing volume is
+\begin{equation}\label{eq:example-D}
+D(a,b)=\frac{11\sqrt{11}\,\pi}{6000}
+=0.01910238747\ldots,
+\end{equation}
+which is $16.8902\ldots\%$ of the ball's volume.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.69\textwidth]{figures/exact_example.pdf}
+\caption{A central planar section of the optimally aligned three-dimensional
+example. The apparent strip is a section of a tube that wraps around a
+periodic direction. The missing volume in \eqref{eq:example-D} is a
+three-dimensional integral, not the shaded planar area.}
+\end{figure}
+
+\subsection{Finite chains and endpoint consistency}
+For a strictly increasing list of volumes at most $1/2$, choose an
+allowed type at each volume. If every adjacent chosen-type pair passes
+the table above, all levels can be simultaneously nested: use one center,
+tubes along the third coordinate, and slabs with first-coordinate normal.
+Conversely any nested minimizing chain supplies a consistent sequence
+of such type choices. Thus existence reduces to a finite path problem
+with at most two states at each transition. The supplied code implements
+this check. One must keep the same choice at an intermediate level;
+independently resolving its left and right ties can produce an invalid
+answer.
+
+\section{A quantitative perimeter cost}
+
+Define distance to the entire minimizing family by
+\begin{equation}\label{eq:asymmetry}
+d_v(E)=\min_{A\in\M_v}|E\sym A|\qquad (|E|=v).
+\end{equation}
+The following uses a classical theorem in addition to the accepted input.
+
+\begin{proposition}[Fixed-volume quadratic stability]\label{prop:stability}
+For each fixed $0<v<1$ there is a constant $c_v>0$ such that
+\begin{equation}\label{eq:stability}
+P(E)-I(v)\ge c_v d_v(E)^2
+\end{equation}
+for every finite-perimeter set of volume $v$. Both minimizing classes
+are included at a transition.
+\end{proposition}
+\begin{proof}
+Corollary 1.2 of Acerbi--Fusco--Morini \cite{AFM} gives quadratic local
+$L^1$ perimeter minimality, modulo translations, for a smooth CMC set
+whose volume-constrained second variation is positive away from
+translations. We verify this hypothesis for every minimizing class.
+The second variation is
+\[
+Q(\phi)=\int_{\partial E}
+\bigl(|\nabla_\tau\phi|^2-|B_{\partial E}|^2\phi^2\bigr)\dd\mathcal H^2.
+\]
+For a radius-$r$ sphere, its eigenvalues are
+$[\ell(\ell+1)-2]/r^2$. The volume constraint removes degree zero,
+translations remove degree one, and the remaining eigenvalues are at
+least $4/r^2$.
+For a coordinate tube of radius $R$, the eigenvalues are
+\begin{equation}\label{eq:tube-spectrum}
+\frac{j^2-1}{R^2}+4\pi^2k^2,\qquad (j,k)\in\mathbb Z^2.
+\end{equation}
+Remove the volume mode $(0,0)$ and the two real translation modes
+$(\pm1,0)$. All remaining modes are positive when $R>1/(2\pi)$.
+Every minimizing tube has $2/9\le R\le1/\pi$, so this holds strictly.
+For a slab, the boundary consists of two flat unit two-tori. Of their
+two constant modes, one is removed by volume and the other by normal
+translation. All other eigenvalues are at least $4\pi^2$.
+Complementation preserves these conclusions.
+
+At a fixed $v$, the family $\M_v$ has finitely many translation orbits.
+The cited local theorem supplies common positive constants after taking
+their minimum. Away from these local neighborhoods the deficit has a
+positive infimum: otherwise a sequence with deficit tending to zero has,
+by BV compactness, a volume-$v$ limit of perimeter $I(v)$ outside the
+neighborhoods, a contradiction. Since $d_v(E)\le1$, this positive
+infimum also bounds a constant times $d_v(E)^2$. Combine the near and
+far estimates.
+\end{proof}
+
+\begin{theorem}[Quadratic cost of incompatible nesting]\label{thm:penalty}
+For $E\subset F$, $|E|=a$, $|F|=b$, and $\lambda,\mu>0$,
+\begin{align}
+&\lambda P(E)+\mu P(F)-\lambda I(a)-\mu I(b)\notag\\
+&\hspace{8mm}\ge
+\frac{4\lambda\mu c_ac_b}{\lambda c_a+\mu c_b}\,D(a,b)^2.
+\label{eq:penalty}
+\end{align}
+The constrained minimum is attained and equals the separate-profile
+bound if and only if $D(a,b)=0$.
+\end{theorem}
+\begin{proof}
+Choose nearest $A\in\M_a$ and $B\in\M_b$. Equal volumes give
+$|A\setminus E|=|A\sym E|/2$ and
+$|F\setminus B|=|F\sym B|/2$. Inclusion implies
+\[
+A\setminus B\subset(A\setminus E)\cup(F\setminus B),
+\qquad d_a(E)+d_b(F)\ge2D(a,b).
+\]
+For positive $p,q$,
+\[
+px^2+qy^2\ge\frac{pq}{p+q}(x+y)^2,
+\]
+as follows by subtracting the right side and obtaining
+$(px-qy)^2/(p+q)$. Apply this with
+$p=\lambda c_a$, $q=\mu c_b$ and use Proposition~\ref{prop:stability}.
+Attainment follows from simultaneous BV compactness. If $D=0$, use a
+nested optimal pair; if equality holds, both positively weighted
+deficits vanish, giving a nested optimal pair.
+\end{proof}
+
+The constants $c_v$ are positive existence constants, not numerical
+values computed here. In particular \eqref{eq:example-D} is an explicit
+volume defect; it is not by itself an explicit numerical perimeter gap.
+There is generally no uniform positive $c_v$ across a phase transition
+when distance is measured only to the minimizing classes at that volume:
+the losing branch approaches equal energy while staying separated in
+$L^1$ from the winning branch. The next section proves a different,
+local-in-shape uniformity statement and does not assume that false
+global uniformity.
+
+\input{sections/exact_phase_selection.tex}
+
+\subsection{An exact total-variation formula for continuous distributions}
+
+The independence of the neighborhood from the number of levels has a
+useful consequence. Let $H>0$ and let $\mu:(0,H)\to(0,1)$ be a
+right-continuous nonincreasing function with every value inside the
+neighborhood from Theorem~\ref{thm:phase-selection}. Consider measurable
+$u:\T\to[0,H]$ with prescribed distribution
+$|\{u>t\}|=\mu(t)$ for almost every $t\in(0,H)$.
+Then
+\begin{equation}\label{eq:histogram}
+\inf_{u\text{ with this distribution}}|Du|(\T)
+=\min\left\{\int_0^H f_-(\mu(t))\dd t,
+              \int_0^H f_+(\mu(t))\dd t\right\}.
+\end{equation}
+Here the infimum is over BV functions and is attained. To prove the
+lower bound, coarea gives $|Du|=\int_0^H P(\{u>t\})\dd t$.
+If this integral is finite, approximate simultaneously the integrals of
+the three integrable functions $P(\{u>t\})$,
+$f_-(\mu(t))$, and $f_+(\mu(t))$ by finite positive quadrature sums.
+Such sums exist by approximation of an integrable vector-valued function
+by simple functions, choosing representatives in their value cells.
+Sort the chosen levels; their superlevel sets form a nested stack.
+The finite theorem bounds each quadrature sum by the smaller branch sum,
+and passage to the limit gives the claim. Infinite energy is immediate.
+Conversely, for either branch choose its common-center nested regions
+at volumes $\mu(t)$. The function having these superlevel sets has the
+required distribution and, by coarea, the corresponding branch integral
+as its total variation. Choosing the better branch proves attainment.
+
+\section{Sharp cost at the two transitions}\label{sec:asymptotic}
+
+Fix $m$, positive weights $w_i$, and increasing real offsets
+$c_1<\cdots<c_m$. For sufficiently small $\varepsilon>0$, let
+$v_i=v_*+c_i\varepsilon$, where $v_*\in\{\alpha,\beta\}$, and put
+\[
+A=\sum_{c_i<0}w_i(-c_i),\qquad
+B=\sum_{c_i>0}w_ic_i.
+\]
+\begin{corollary}[Explicit transition coefficients]\label{cor:slopes}
+As $\varepsilon\downarrow0$,
+\begin{equation}\label{eq:main-slope}
+\Nw(\mathbf v)-\sum_iw_iI(v_i)
+=\begin{cases}
+\dfrac32\min(A,B)\,\varepsilon+O(\varepsilon^2),&v_*=\alpha,\\[2mm]
+\pi\min(A,B)\,\varepsilon+O(\varepsilon^2),&v_*=\beta.
+\end{cases}
+\end{equation}
+The implicit constants may depend on the fixed weights and offsets.
+\end{corollary}
+\begin{proof}
+The branch derivatives are
+\[
+f'_B(v)=\frac2{r(v)},\qquad
+f'_T(v)=\frac1{R(v)},\qquad f'_S(v)=0.
+\]
+At $\alpha$, the adjacent derivatives are $(6,9/2)$; at $\beta$ they
+are $(\pi,0)$. Write these as $H_->H_+$ and set
+$W=\sum_iw_i$, $S=\sum_iw_ic_i=B-A$, and $I_*=I(v_*)$.
+The exact phase formula gives
+\[
+\Nw(\mathbf v)=WI_*+\varepsilon\min(H_-S,H_+S)
++O(\varepsilon^2).
+\]
+The separate-profile sum is
+$WI_*+(-H_-A+H_+B)\varepsilon+O(\varepsilon^2)$.
+Subtracting gives $(H_--H_+)\min(A,B)$, with the stated constants.
+\end{proof}
+
+For two layers with weights $w_1=w_2=1$ at $v_*\pm\varepsilon$, the extra
+perimeter is therefore $\tfrac32\varepsilon+O(\varepsilon^2)$ or
+$\pi\varepsilon+O(\varepsilon^2)$. Positively weighted levels on both
+sides incur a positive cost. If all levels lie on one side, nested
+representatives of the winning phase achieve their individual minima.
+
+\begin{corollary}[Symmetric pairs select tubes at both transitions]
+For all sufficiently small $\varepsilon>0$, two levels with weights $w_1=w_2=1$
+at $v_*\pm\varepsilon$ both select the tube branch, for either
+$v_*\in\{\alpha,\beta\}$. Their exact total minimum is
+\[
+2\sqrt\pi\bigl(\sqrt{v_*-\varepsilon}
+                  +\sqrt{v_*+\varepsilon}\bigr).
+\]
+At the tube--slab transition the exact excess over separate optimization is
+$2(\sqrt{1+\pi\varepsilon}-1)$.
+\end{corollary}
+\begin{proof}
+At $\beta$, strict concavity of $f_T$ makes its symmetric sum smaller
+than $2f_T(\beta)=4$, the slab sum. At $\alpha$, the ball and tube
+symmetric sums agree at $\varepsilon=0$ and have zero first derivative
+there, but
+\[
+f_B''(\alpha)=-\frac2\alpha,\qquad
+f_T''(\alpha)=-\frac9{4\alpha}.
+\]
+Thus the tube sum is strictly smaller for sufficiently small nonzero
+$\varepsilon$. Apply the exact phase theorem. At $\beta$ subtract
+$f_T(\beta-\varepsilon)+2$ to obtain the displayed excess.
+\end{proof}
+
+\subsection{An independent first-order proof}
+
+The leading coefficient has a shorter proof that does not use the
+local regularity and implicit-function argument of the exact phase
+theorem. We give it to expose the first-order mechanism independently.
+
+\begin{lemma}[Volume correction along strict BV convergence]\label{lem:flow}
+Suppose $G$ is a smooth isoperimetric region of volume $v_*$, perimeter
+$I_*$, and constant mean curvature $H$, with curvature defined as the
+sum of principal curvatures. If
+\[
+\one_{F_j}\to\one_G\text{ in }L^1,\quad
+P(F_j)\to P(G),\quad
+|F_j|=v_*+c\varepsilon_j,\quad \varepsilon_j\downarrow0,
+\]
+then $P(F_j)\ge I_*+Hc\varepsilon_j+o(\varepsilon_j)$.
+\end{lemma}
+\begin{proof}
+Choose a smooth vector field $X$ whose volume flux through $\partial G$
+equals one, and let $\Phi_t$ be its flow. Uniformly on the compact torus,
+\begin{align*}
+|\Phi_t(F)|&=|F|+t\int_F\Div X+O(t^2),\\
+P(\Phi_t(F))&=P(F)+t\mathcal B_X(F)+O(t^2P(F)),\\
+\mathcal B_X(F)&=\int_{\partial^*F}
+\bigl(\Div X-\nu_F\cdot DX\nu_F\bigr)\dd\mathcal H^2.
+\end{align*}
+The perimeter expansion follows by expanding the cofactor Jacobian of
+the flow. Strict BV convergence and Reshetnyak continuity \cite{AFP}
+give $\mathcal B_X(F_j)\to\mathcal B_X(G)=H$, while
+$\int_{F_j}\Div X\to1$. Correct the volume exactly by a time
+$t_j=-c\varepsilon_j+o(\varepsilon_j)$; the inverse exists because
+the volume derivative stays bounded away from zero. Global minimality
+at $v_*$ gives
+\[
+I_*\le P(\Phi_{t_j}(F_j))
+=P(F_j)-Hc\varepsilon_j+o(\varepsilon_j).
+\]
+The volume corrections need not preserve nesting: they are used only
+to estimate the perimeter of each individual layer.
+\end{proof}
+
+For any sequence of minimizing stacks with fixed weights and offsets,
+the common-phase competitors give total perimeter tending to $WI_*$.
+The separate lower bounds force every individual perimeter to tend to
+$I_*$. BV compactness gives nested limits, all of volume $v_*$, hence
+one common limit $G\in\M_{v_*}$. Every layer converges strictly in BV
+to $G$. Lemma~\ref{lem:flow} supplies a lower slope $HS$, where $H$ is
+one of $H_-,H_+$. The common-phase upper bounds match its minimum.
+This independently proves \eqref{eq:main-slope} with $o(\varepsilon)$
+instead of $O(\varepsilon^2)$; the sharper remainder follows from the
+exact phase formula.
+
+\section{An exact sharpness threshold for every \texorpdfstring{$p>1$}{p greater than one}}\label{sec:spectral}
+
+For $1<p<\infty$ and $0<V<1$, define
+\begin{equation}\label{eq:Lambda}
+\Lambda_p(V)=
+\inf_{\substack{u\in W^{1,p}(\T)\setminus\{0\}\\|\{u\ne0\}|\le V}}
+\frac{\int_\T|\nabla u|^p}{\int_\T|u|^p}.
+\end{equation}
+The support restriction is the measure of the essential nonzero set,
+not the topological support of a particular representative. For $p=2$,
+this includes the optimization of first Dirichlet eigenvalues over
+admissible regions; using the functional formulation avoids unnecessary
+boundary regularity assumptions on an optimal region.
+
+Define the weighted form domain
+\begin{equation}\label{eq:X}
+X_{p,V}=\left\{g\in AC_{\rm loc}((0,V]):\ g(V)=0,
+\ \int_0^V\bigl(|g|^p+I(s)^p|g'|^p\bigr)\dd s<\infty\right\},
+\end{equation}
+with no imposed value at zero, and the scalar-profile relaxation
+\begin{equation}\label{eq:lambda-model}
+\lambda_{I,p}(V)=\inf_{g\in X_{p,V}\setminus\{0\}}
+\frac{\int_0^V I(s)^p|g'(s)|^p\dd s}{\int_0^V|g(s)|^p\dd s}.
+\end{equation}
+
+\begin{theorem}[Sharp volume cutoff]\label{thm:spectral}
+For every $1<p<\infty$ and $0<V<1$, both minima are attained and
+\begin{equation}\label{eq:cutoff}
+\Lambda_p(V)=\lambda_{I,p}(V)
+\quad\Longleftrightarrow\quad 0<V\le\alpha=\frac{4\pi}{81}.
+\end{equation}
+In the equality range their common value is
+\begin{equation}\label{eq:ball-p}
+\lambda_{1,p}(B_1)\left(\frac{4\pi}{3V}\right)^{p/3},
+\end{equation}
+where $\lambda_{1,p}(B_1)$ is the first Dirichlet $p$-eigenvalue of the
+unit Euclidean three-ball. In particular,
+\begin{equation}\label{eq:ball2}
+\Lambda_2(V)=\pi^2\left(\frac{4\pi}{3V}\right)^{2/3}
+\qquad(0<V\le\alpha).
+\end{equation}
+For each fixed $\alpha<V<1$, the gap
+$\Lambda_p(V)-\lambda_{I,p}(V)$ is strictly positive.
+\end{theorem}
+
+\subsection{Compactness and the model ground state}
+
+For fixed $V<1$, the ratio $I(s)/s^{2/3}$ is bounded above and below by
+positive constants on $(0,V]$. Under
+\begin{equation}\label{eq:radial}
+s=\frac{4\pi r^3}{3},\qquad h(r)=g(4\pi r^3/3),
+\end{equation}
+the model norm is equivalent to the radial $W^{1,p}_0(B_{r(V)})$ norm:
+\begin{align*}
+\int_0^V|g|^p\dd s&=4\pi\int_0^{r(V)}|h|^pr^2\dd r,\\
+\int_0^V I^p|g'|^p\dd s
+&=4\pi\int_0^{r(V)}|h'|^pr^2
+\left(\frac{I(4\pi r^3/3)}{4\pi r^2}\right)^p\dd r.
+\end{align*}
+The standard radial Sobolev characterization handles the center point;
+no zero boundary value is imposed there. Reflexivity, Rellich compactness,
+and Poincar\'e give an attained positive model minimum. On $\T$, the same
+direct method gives attainment of \eqref{eq:Lambda}: strong $L^p$
+convergence preserves normalization, and almost-everywhere convergence
+with Fatou preserves $|\{u\ne0\}|\le V$. A zero-energy limit would be
+a nonzero constant, which is excluded by $V<1$.
+
+Choose a nonnegative normalized model minimizer $g$. Its Euler equation is
+\begin{equation}\label{eq:flux-weak}
+\int_0^V I^p|g'|^{p-2}g'\phi'\dd s
+=\lambda_{I,p}(V)\int_0^Vg^{p-1}\phi\dd s
+\qquad(\phi\in X_{p,V}).
+\end{equation}
+With $q=I^p|g'|^{p-2}g'$, we have $q'=-\lambda g^{p-1}$.
+Since the right side is integrable, $q(0+)$ exists. Testing with a
+function equal to one near zero and zero near $V$, and integrating by
+parts, proves $q(0+)=0$. This variational argument is needed for all
+$p$; finite energy alone would not justify it when $p>3$.
+Consequently
+\begin{equation}\label{eq:p-flux}
+I(s)^p|g'(s)|^{p-2}g'(s)
+=-\lambda_{I,p}(V)\int_0^s g(t)^{p-1}\dd t.
+\end{equation}
+It follows that $g$ is nonincreasing. A nonzero nonnegative minimizer
+cannot vanish on an initial interval, because monotonicity would make
+it identically zero. It cannot vanish at an interior point either:
+it would then vanish on a final interval, where the left flux is zero
+but the right flux is negative. Thus
+\begin{equation}\label{eq:strict-g}
+g(s)>0,\qquad g'(s)<0\qquad(0<s<V).
+\end{equation}
+The inverse $p$-power relation in \eqref{eq:p-flux} also gives a locally
+$C^1$ representative. No simplicity assumption is needed for this
+argument.
+
+\subsection{Rearrangement and its equality case}
+
+Let $u\ge0$ belong to $W^{1,p}(\T)$ and let
+$W=|\{u>0\}|\le V<1$. Its decreasing rearrangement $g=u^*$ is a
+function of volume $s\in(0,W)$. Coarea, H\"older, and the exact profile
+give
+\begin{equation}\label{eq:rearrangement}
+\int_\T|\nabla u|^p\ge
+\int_0^W I(s)^p|g'(s)|^p\dd s.
+\end{equation}
+For clarity about the form domain, coarea on disjoint level bands whose
+quantiles lie in a compact subinterval of $(0,W)$ bounds the sum of
+oscillations of $g$ by a constant times the total quantile length to
+power $(p-1)/p$. This proves local absolute continuity. Since $I$ is
+bounded below near $W$, the right side gives an ordinary Sobolev trace
+$\ell=g(W-)$. If $\ell>0$, then $u$ is a.e. either zero or at least
+$\ell$. Its Lipschitz truncation $\min(u/\ell,1)$ is the indicator of
+its nonzero set and has weak gradient zero, by the Sobolev chain rule
+and vanishing of gradients on level sets. Connectedness makes that
+indicator constant, contradicting $0<W<1$. Hence $\ell=0$.
+Zero extension from $W$ to $V$ lies in $X_{p,V}$ and preserves the
+$L^p$ norm. This proves $\Lambda_p(V)\ge\lambda_{I,p}(V)$.
+
+Suppose equality holds, and take an attained torus minimizer. Its
+zero-extended rearrangement must be a model minimizer. By
+\eqref{eq:strict-g} it is positive on all of $(0,V)$, so $W=V$, and it
+is strictly decreasing. The distribution
+$\mu(t)=|\{u>t\}|$ is its inverse on the interior range; it is locally
+$C^1$ and $0<-\mu'(t)<\infty$.
+
+For a.e. such level, write $E_t=\{u>t\}$ and use Sobolev coarea to get
+\begin{align}
+\int_{\partial^*E_t}|\nabla u|^{p-1}\dd\mathcal H^2
+&\ge\frac{P(E_t)^p}
+{\left(\int_{\partial^*E_t}|\nabla u|^{-1}\dd\mathcal H^2\right)^{p-1}}
+\notag\\
+&\ge\frac{P(E_t)^p}{(-\mu'(t))^{p-1}}
+\ge\frac{I(\mu(t))^p}{(-\mu'(t))^{p-1}}.
+\label{eq:level-chain}
+\end{align}
+Here the distribution derivative can have additional contribution from
+critical points; it satisfies
+$-\mu'(t)\ge\int_{\partial^*E_t}|\nabla u|^{-1}$, which has precisely
+the needed sign. Coarea integrates the first member to the $p$-energy;
+the change of variables $s=\mu(t)$ integrates the last to the model
+energy. Under equality, every nonnegative intervening deficit vanishes.
+Thus $P(E_t)=I(\mu(t))$ for a.e. interior level. The inverse maps are
+locally $C^1$ with nonzero derivative, so for a.e. volume $s\in(0,V)$
+the corresponding superlevel set is isoperimetric.
+
+\subsection{Why equality fails above the threshold}
+
+If $V>\alpha$, choose an open interval of volumes
+$b\in(\alpha,\min(V,\beta))$, and then an open interval of volumes
+$a<\alpha$ sufficiently close to $\alpha$ so that
+\begin{equation}\label{eq:radius-obstruction}
+r(a)>R(b)
+\end{equation}
+throughout the product of the intervals. This is possible because
+$r(\alpha)=1/3$ whereas $R(b)\le R(\beta)=1/\pi<1/3$.
+The equality conclusion above supplies good levels in both intervals.
+They are nested superlevel sets, yet the input classification and
+\eqref{eq:BT} say that their minimizing ball and tube cannot be nested.
+This contradiction proves strictness. Attainment of both minima makes
+it a positive gap at each fixed $V$, rather than merely nonattainment
+by a smooth domain.
+
+If $V\le\alpha$, the radial substitution \eqref{eq:radial} makes the
+model exactly the Euclidean radial Dirichlet problem in $B_{r(V)}$.
+The first ball $p$-eigenfunction is radial, by Euclidean symmetrization
+(or uniqueness and rotation invariance). The ball embeds in $\T$
+because $r(V)\le1/3$. Extending that eigenfunction by zero proves
+equality and the scaling formula \eqref{eq:ball-p}. For $p=2$, its
+radial form is proportional to $\sin(\pi r/r(V))/r$, with the continuous
+value at the center, giving \eqref{eq:ball2}. This completes the proof
+of Theorem~\ref{thm:spectral}.
+
+\subsection{The endpoint \texorpdfstring{$p=1$}{p equals one} behaves differently}
+
+\begin{proposition}[Exact BV endpoint at every volume]\label{prop:BV}
+With total variation in place of the Sobolev energy,
+\begin{equation}\label{eq:BV-endpoint}
+\inf_{\substack{u\in BV(\T)\setminus\{0\}\\|\{u\ne0\}|\le V}}
+\frac{|Du|(\T)}{\int_\T|u|}
+=\frac{I(V)}V\qquad(0<V<1).
+\end{equation}
+\end{proposition}
+\begin{proof}
+The explicit profile is concave on $[0,1]$ with $I(0)=0$.
+This follows directly from its concave branches and decreasing slopes
+at each junction; the positive-side slope jumps are $6$ to $9/2$ and
+$\pi$ to zero, with reflected negative jumps above half volume.
+Thus $I(s)\ge sI(V)/V$ for $0\le s\le V$. Coarea and layer cake yield
+\[
+|Du|(\T)\ge|D|u||(\T)
+\ge\int_0^\infty I(|\{|u|>t\}|)\dd t
+\ge\frac{I(V)}V\int_\T|u|.
+\]
+An indicator of a volume-$V$ isoperimetric region attains equality.
+\end{proof}
+
+This endpoint explains the structural difference. A BV extremizer can
+use one interface. For every $p>1$, a model ground state must pass through
+all intermediate volumes, so incompatible minimizing levels become an
+obstruction. If one defines a scalar BV model, its endpoint jump to zero
+must be charged; assigning a point value $g(V)=0$ alone would omit that
+boundary cost.
+
+\section{Computation, reproducibility, and limits}
+
+The script \texttt{scripts/verify\_and\_plot.py} checks the exact example
+and transition slopes symbolically, compares all three defect formulas
+with independent cross-section quadrature, verifies complement symmetry
+at sampled points, and produces the figures and a JSON record. These
+checks corroborate formulas; they are not proofs of the geometric-measure
+arguments or of the accepted repository theorem.
+
+For $p=2$ the model equation is
+$-(I^2g')'=\lambda g$, with natural zero flux at zero and $g(V)=0$.
+The numerical routine starts with the exact radial spherical solution,
+then integrates the two-dimensional state $(g,q)$, where $q=I^2g'$,
+across the profile junctions. It locates the first positive shooting
+root. The computation is illustrative floating-point analysis, not a
+certified interval enclosure.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$V$ & Model $\lambda_{I,2}(V)$ & Trial-shape upper bound & Status\\
+\midrule
+$0.10$ & $119.039790$ & $119.039790$ & Exact analytically\\
+$4\pi/81$ & $88.826440$ & $88.826440$ & Exact analytically\\
+$0.20$ & $74.429516$ & $74.990369$ & Strict lower relaxation\\
+$0.30$ & $54.321512$ & $57.228362$ & Strict lower relaxation\\
+$0.40$ & $41.438337$ & $45.421036$ & Strict lower relaxation\\
+$0.50$ & $31.317552$ & $36.336829$ & Strict lower relaxation\\
+\bottomrule
+\end{tabular}
+\end{center}
+The upper column is the minimum of the Rayleigh values for embedded
+balls, coordinate tubes, and slabs:
+\[
+\pi^2\left(\frac{4\pi}{3V}\right)^{2/3},\qquad
+\frac{\pi j_{0,1}^2}{V},\qquad \frac{\pi^2}{V^2},
+\]
+where $j_{0,1}$ is the first positive zero of $J_0$. In this table
+$V\le1/2$, so all three are legitimate embedded trial shapes.
+For $V>\alpha$, neither numerical column is asserted to be the true
+$\Lambda_2(V)$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.91\textwidth]{figures/spectral_relaxation.pdf}
+\caption{Numerical values of the scalar model and explicit trial-shape
+upper bounds. Connecting segments are visual guides. The shaded interval
+contains the unknown genuine minimum. The theorem proves a strict
+inequality above the lower curve for each $V>\alpha$, without computing
+the gap size.}
+\end{figure}
+
+The exact local phase theorem gives an existential neighborhood of each
+transition, independent of stack size and weights. It does not give a
+numerical radius for that neighborhood. The general incompatibility
+formula is valid at every stated volume, but the positive weighted
+minimum away from transition neighborhoods is not determined here.
+The spectral theorem identifies the exact validity range of a relaxation;
+it does not classify optimal Dirichlet regions above the threshold.
+
+\section{Prior work and the precise novelty claim}
+
+Nonnested isoperimetric minimizers and their effect on rearrangement are
+established ideas. Milman's work explicitly discusses the obstruction in
+profile reductions \cite{Milman}, and the accepted cubic-torus paper
+itself uses a quantitative nesting argument for planar sections.
+Steinerberger treats the role of nested minimizers in graph
+rearrangements \cite{Steinerberger}. Leoni--Murray explain why a scalar
+profile can fail to capture transition-layer costs \cite{LeoniMurray}.
+These antecedents rule out presenting the underlying principle as new.
+
+Earlier torus Faber--Krahn estimates already connect isoperimetry with
+Dirichlet eigenvalues; see, for example, L\'ena \cite{Lena}. Our
+contribution is the exact cutoff obtained from the new equality
+classification, rather than the symmetrization method itself.
+
+The specific proposed contributions of this note are:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item the exact local two-branch formula for arbitrary finite positively
+weighted nested stacks, with a neighborhood independent of stack size
+and weights;
+\item the complete explicit cubic-torus pair-defect formulas and the
+resulting fixed-volume quantitative perimeter penalty;
+\item the explicit weighted transition coefficients $3/2$ and $\pi$;
+\item the exact volume cutoff $4\pi/81$ for profile-based Dirichlet
+$p$-energy sharpness for every $1<p<\infty$, together with the
+all-volume BV contrast.
+\end{enumerate}
+Targeted searches did not locate these exact combined formulations.
+That is a limited search finding, not proof of historical novelty.
+The note is a candidate research contribution with proofs under the
+accepted premises; it is not represented as a certified major
+breakthrough or a resolution of the general double-bubble or torus
+Faber--Krahn classification problems. The requested exclusion of
+noncomputable thermal-equilibrium problems is respected throughout.
+
+\appendix
+\section{Extending the defect to all volumes}\label{app:allvol}
+
+For $1/2\le a<b<1$, complementation reverses the order and gives
+\[
+D(a,b)=D(1-b,1-a).
+\]
+If $a\le1/2\le b$, put $c=1-b$. Write the outer minimizer as $C^c$,
+where $C\in\M_c$. The defect is now the smallest overlap $|A\cap C|$
+of two small minimizers. For each permitted type choice:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Types of $A,C$ & Minimum overlap & Placement or formula\\
+\midrule
+Ball, ball & $0$ & Opposite centers in three coordinates\\
+Ball, tube & $0$ & Maximal transverse separation\\
+Tube, tube & $0$ & Parallel axes, maximal separation\\
+Slab, slab & $0$ & Disjoint parallel slabs\\
+Ball, slab & Cap loss & Use \eqref{eq:BS} with width $1-w$\\
+Tube, slab & Segment loss & Use \eqref{eq:TS} with width $1-w$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $w$ is the slab's width and the radius is that of the other region.
+For the first three rows the available separating distances are
+$\sqrt3/2,\sqrt2/2,\sqrt2/2$, whereas the relevant sums of radii are
+at most $2/3$, $1/3+1/\pi$, and $2/\pi$, respectively. All are
+strictly smaller. The slab widths sum to $a+c<1$. The last two rows
+follow because the complement of a slab of width $w$ is a translated
+slab of width $1-w$. As always, take the minimum over both classes at
+any transition. This completes the all-volume pair diagram.
+
+\section{Many-level quantitative certificates}
+
+For nested sets $E_i$ of fixed volumes $v_i$ and weights $w_i>0$, write
+$x_i=d_{v_i}(E_i)$, $p_i=w_ic_{v_i}$, and $D_{ij}=D(v_i,v_j)$.
+The equal-volume argument in Theorem~\ref{thm:penalty} gives
+$x_i+x_j\ge2D_{ij}$ for every pair. Consequently
+\begin{equation}\label{eq:QP}
+\sum_iw_i[P(E_i)-I(v_i)]\ge
+\min_{\substack{x_i\ge0\\x_i+x_j\ge2D_{ij}}}\sum_i p_ix_i^2.
+\end{equation}
+This is a finite strictly convex program in the stated stability
+constants. It has the dual
+\[
+\max_{y_{ij}\ge0}
+\left\{2\sum_{i<j}D_{ij}y_{ij}
+-\frac14\sum_i\frac{(\sum_{j\ne i}y_{\min(i,j),\max(i,j)})^2}{p_i}\right\}.
+\]
+Indeed minimization over each $x_i\ge0$ in the Lagrangian yields
+$-s_i^2/(4p_i)$, where $s_i$ is its incident multiplier sum.
+Strict feasibility gives strong duality. Any nonnegative multiplier
+choice is a lower certificate. It is not a numerical certificate until
+numerical values of the stability constants are supplied.
+
+\section{Proof dependencies and formalization boundary}
+
+\begin{center}
+\begin{tabular}{p{.27\textwidth}p{.64\textwidth}}
+\toprule
+Conclusion & Inputs beyond elementary calculation\\
+\midrule
+Exact pair defect & Repository classification; compact translation orbits\\
+Positive nested gap & Classification; BV compactness and lower semicontinuity\\
+Quadratic gap & Above; AFM Corollary 1.2; Jacobi spectra\\
+Exact local phase formula & Above local stability; uniform volume fixing;
+quasi-minimizer regularity; CMC implicit function theorem\\
+First-order transition law & Classification; BV compactness; smooth-flow
+perimeter formula; Reshetnyak continuity\\
+Spectral cutoff for $p>1$ & Classification; Rellich compactness; Sobolev
+coarea and H\"older; weighted one-dimensional variation\\
+BV endpoint & Exact profile; concavity; BV coarea\\
+\bottomrule
+\end{tabular}
+\end{center}
+An eventual formalization should separate the imported classification
+from the elementary circle-alignment and integral lemmas, the abstract
+compactness arguments, and the spectral equality lemma. The supplied
+Python checks verify selected algebraic identities and computations.
+There is no Lean file purporting to prove these analytic results and no
+claim that the new dependency chain has been kernel checked.
+
+\begin{thebibliography}{99}
+\bibitem{OAI}
+OpenAI, \emph{The Isoperimetric Conjecture for the Cubic Flat Three-Torus},
+September 24, 2026, family 354 of the OpenAI mathematics release.
+Snapshot:\par\noindent
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\par\noindent
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Isoperimetric-Conjecture-for-the-Cubic-Flat-Three-Torus-September-24-2026}{Repository manuscript and source};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/354.md}{Lean scope note}.
+
+\bibitem{AFM}
+E.~Acerbi, N.~Fusco, and M.~Morini,
+\emph{Minimality via second variation for a nonlocal isoperimetric problem},
+Commun. Math. Phys. \textbf{322} (2013), 515--557.
+Corollary 1.2 and Theorem 4.2.
+\href{https://cvgmt.sns.it/media/doc/paper/540/Acerbi-Fusco-Morini.FINAL.pdf}{Author manuscript}.
+
+\bibitem{AFP}
+L.~Ambrosio, N.~Fusco, and D.~Pallara,
+\emph{Functions of Bounded Variation and Free Discontinuity Problems},
+Oxford Mathematical Monographs, Oxford University Press, 2000.
+
+\bibitem{Maggi}
+F.~Maggi, \emph{Sets of Finite Perimeter and Geometric Variational
+Problems: An Introduction to Geometric Measure Theory},
+Cambridge University Press, 2012. Chapters 21 and 26, especially
+the improved-convergence theorem in Section 26.4.
+\href{https://www.cambridge.org/core/books/sets-of-finite-perimeter-and-geometric-variational-problems/F8D0DABFFFB0D444C5AD5D37B3E3DBC1}{Publisher page}.
+
+\bibitem{Milman}
+E.~Milman, \emph{Isoperimetric inequalities on slabs with applications
+to cubes and Gaussian slabs}, Commun. Pure Appl. Math. \textbf{79},
+1012--1072; first published online November 27, 2025.
+\href{https://doi.org/10.1002/cpa.70020}{doi:10.1002/cpa.70020}.
+See the discussion of the nesting obstruction around Corollary 2.8.
+
+\bibitem{Steinerberger}
+S.~Steinerberger, \emph{Discrete rearrangements and the P\'olya--Szeg\H{o}
+inequality on graphs}, Studia Math. \textbf{274} (2024), 269--286.
+\href{https://arxiv.org/abs/2209.06765}{arXiv:2209.06765}.
+
+\bibitem{LeoniMurray}
+G.~Leoni and R.~Murray, \emph{A note regarding second-order
+$\Gamma$-limits for the Cahn--Hilliard functional}, 2017.
+\href{https://arxiv.org/abs/1705.00606}{arXiv:1705.00606}.
+
+\bibitem{Lena}
+C.~L\'ena, \emph{Courant-sharp eigenvalues of the three-dimensional
+square torus}, 2016. Proposition 6 gives an earlier
+Faber--Krahn-type bound derived from a torus isoperimetric inequality.
+\href{https://iris.unito.it/retrieve/e27ce429-eb8f-2581-e053-d805fe0acbaa/Torus3D.pdf}{Institutional manuscript}.
+\end{thebibliography}
+\end{document}

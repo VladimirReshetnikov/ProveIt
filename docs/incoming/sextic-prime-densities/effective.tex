@@ -1,0 +1,113 @@
+\section{Finite-scale separation in totally real fields}
+Let $K,L$ be totally real fields of degree $n$, put
+$D=|\operatorname{disc}K\operatorname{disc}L|$, and let the observation
+at an unramified prime be either its full splitting type or its number
+of degree-one factors. More generally, choose any function
+$b$ on partitions of $n$ and observe $b$ of the splitting type. Write
+$S_b$ for the set of primes $p\nmid D$ where the observations differ,
+and $\delta_b$ for its natural density. Fix $w\in C^2_c((1,2))$,
+nonnegative with integral one and explicitly known derivative bounds. One
+concrete choice is $w(t)=17920(t-5/4)^3(7/4-t)^3$ for
+$5/4\le t\le7/4$, and zero elsewhere. The totally real Dedekind-zeta theorem of
+the AxiomMath repository~\cite{ERH}, with its stated inputs accepted, implies
+\begin{equation}
+ \sum_{p\in S_b}w(p/X)\log p
+ =\delta_b X+O_w\!\left(B_b\sqrt X(1+\log D)\right)\quad(X\ge2).
+ \label{eq:finite-discrepancy}
+\end{equation}
+The constant implicit in $O_w$ is effective and independent of $n$.
+For degree six we may take $B_b=149686$ for full types and $B_b=292246$
+for degree-one counts. These are upper bounds for the character expansion
+below. The error depends on the
+two input discriminants.
+
+\paragraph{Expanding an exact type.}
+Write $P=S_n$, let $C=\langle c\rangle\subset P$ have order $h$,
+and write $\mathcal C$ for the conjugacy class of $c$. For $d\mid h$
+let $C_d$ be the subgroup of $C$ of order $d$. Define $u_d$ as the
+permutation character of the action of $P$ on $P/C_d$, divided by its
+dimension. For $g\in P$,
+$u_d(g)=|C_d\cap g^P|/|g^P|$, by counting conjugators. M\"obius
+inversion removes the elements of $C$ lying in a proper subgroup.
+All generators of $C$ have the same cycle type as $c$, since they
+are powers of $c$ with exponent coprime to $h$. It follows that
+\[
+ {\bf1}_{\mathcal C}(g)=
+ \frac{|\mathcal C|}{\varphi(h)}
+ \sum_{d\mid h}\mu(h/d)u_d(g).
+\]
+The sum of the absolute coefficients in this normalized expansion is
+$A_{\mathcal C}=|\mathcal C|2^{\omega(h)}/\varphi(h)$ (also for $h=1$).
+Sum the expansions within each observation value $t$, and denote the
+resulting indicator by $I_t$. The mismatch indicator on $P\times P$ is
+$1-\sum_t I_t(g_1)I_t(g_2)$. Products of normalized permutation
+characters are normalized permutation characters of product sets. Thus
+the total absolute coefficient is bounded by
+\[
+ B_b=1+\sum_t\left(\sum_{\mathcal C:\ b(\mathcal C)=t}
+                      A_{\mathcal C}\right)^2 .
+\]
+For instance, for the partitions
+$(6),(5,1),(4,2),(4,1^2),(3^2),(3,2,1),(3,1^3),
+(2^3),(2^2,1^2),(2,1^4),(1^6)$ the respective $A_{\mathcal C}$
+are $240,72,90,90,40,240,40,30,90,30,1$.
+
+\paragraph{Prime sums for a normalized permutation character.}
+Restrict the permutation actions to the joint Galois group
+$G\subset P\times P$. For a resulting $G$-set $T$ of size $N$, each
+orbit is the embedding set of a totally real fixed field $E$ in the joint
+normal closure. Its Frobenius fixed-point count counts degree-one primes
+of $E$. For such a field write $d_E=[E:\mathbb Q]$, $D_E=|\operatorname{disc} E|$,
+and let $\Lambda_E(m)$ be the coefficients of $-\zeta'_E/\zeta_E$.
+The assumed zero-free theorem and the functional equation give GRH
+for $\zeta_E$. Theorem~1.1 of Greni\'e and Molteni~\cite{GM},
+\emph{Explicit smoothed prime ideals theorems under GRH}
+(arXiv:1312.4465), implies
+\[
+ \sum_{m\le y}(y-m)\Lambda_E(m)=\tfrac12 y^2+
+ O\!\left(y^{3/2}(\log D_E+d_E)\right)\qquad(y\ge2).
+\]
+Here terms involving $y\log y$ are absorbed in $y^{3/2}$. Integrating
+against $X^{-2}w''(y/X)\,dy$ gives the smoothed prime-power sum with
+main term $X$ and error $O_w(\sqrt X(\log D_E+d_E))$.
+Removing higher rational prime powers costs $O_w(d_E\sqrt X)$, by
+$0\le\Lambda_E(p^k)\le d_E\log p$ and the Chebyshev bound
+$\sum_{k\ge2,\,p^k\le2X}\log p\ll\sqrt X$.
+Removing primes dividing $D$ costs $O_w(d_E\log D)$.
+
+For each element of any subgroup $J$ of $G$, the fraction of $T$
+moved is at most the sum of the numbers of embedding points moved in
+the two input actions. Indeed, if both actions fix every point, the
+element is the identity in $G$. Averaging over $J$ and applying
+Burnside's lemma bounds $N^{-1}\operatorname{codim}\mathbb C[T]^J$
+by the sum of the two input invariant codimensions. Apply this to the
+ramification subgroups in the Artin conductor formula, using its
+nonnegative weights. The conductor--discriminant formula applied orbit
+by orbit gives $\sum_E\log D_E\le N\log D$. Since also
+$\sum_E d_E=N$, the normalized character contributes error
+$O_w(\sqrt X(1+\log D))$. Its main coefficient is the number of
+orbits divided by $N$, its average over $G$. Combining the character
+expansion, the triangle inequality and Chebotarev proves
+\eqref{eq:finite-discrepancy}.
+
+In particular, for the sextic minima $c=1/9$ for degree-one counts and
+$c=1/8$ for full types, every arithmetically inequivalent totally real
+sextic pair satisfies a weighted lower bound $(c-\varepsilon)X$ when
+$0<\varepsilon<c$ and
+$X\ge C_w B_b^2\varepsilon^{-2}(1+\log D)^2$ with a sufficiently
+large effective $C_w$. This gives an unramified distinguishing prime in
+each such interval $(X,2X)$. The extremal realizations show that the
+leading coefficient $c$ is sharp as $X\to\infty$.
+
+There is also an exact recovery statement. Let $H=(n!)^2$.
+The common group embeds in $S_n\times S_n$, so every joint splitting
+density is an integral multiple of $1/H$. For a prescribed ordered pair
+of conjugacy classes $(\mathcal C_1,\mathcal C_2)$ use the product of
+their two indicators in the same proof. The resulting coefficient bound
+is $A_{\mathcal C_1}A_{\mathcal C_2}$. Write
+$A_{\max}=\max_{\mathcal C}A_{\mathcal C}$.
+If $X>C'_w H^2 A_{\max}^4(1+\log D)^2$, all the normalized weighted
+prime counts for ordered pairs have errors strictly less than $1/(2H)$.
+Rounding each to the nearest multiple of $1/H$ recovers the entire
+joint splitting distribution from the factorizations in this one interval.
+For $n=6$ one can take $H=518400$ and $A_{\max}=240$.

@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\degf}{\operatorname{deg}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\Hfun}{H}
+\DeclareMathOperator{\Var}{Var}
+\title{\bfseries Beyond the square-root barrier:\\exact-degree coin discrimination and\\noise-resistant Boolean renormalization}
+\author{Research note: deductions from the OpenAI mathematics release}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the reported arbitrary-factor counterexamples to the Gopalan--Servedio square-root degree bound (OpenAI, September 2026), we prove that distinguishing two product distributions of opposite small bias with a genuinely Boolean output is possible with exact real degree $O(\delta^{-2+\varepsilon})$ for a fixed $\varepsilon>0$. We give a characterization of the optimal degree exponent by a supremum over single balanced, odd Boolean gates. This exponent is unchanged if every gate, including the output gate, suffers any fixed independent symmetric noise, for every attainable fixed target error. The upper bound is attained to arbitrary exponent precision by a fixed-gate recursive tree with a constant-size majority readout; the converse uses a random-restriction identity that transfers a uniform-cube derivative bound to biased cubes. In addition, the recursive mean profiles admit an entire-function scaling limit of order strictly below two and exhibit superlinear growth of output Fisher information relative to degree. All deductions are proved below; the upstream existence theorem is an explicit assumption. Priority and a concrete small truth-table witness are not established.
+\end{abstract}
+
+\section{Problem, scope, and main result}
+Let $X_1,\ldots,X_n$ be independent signs with $\Pp_t(X_i=1)=(1+t)/2$, where $-1\le t\le1$. The parameter $t$ is the \emph{mean} of a sign; the usual coin-probability bias is $t/2$. For a sign-valued Boolean function $f$ write
+\[
+ \widehat f(S)=\E_0\left[f(X)\prod_{i\in S}X_i\right],\qquad
+ d(f)=\max\{|S|:\widehat f(S)\ne0\}.
+\]
+The exact real multilinear polynomial representing $f$ is $\sum_S\widehat f(S)\prod_{i\in S}x_i$. This is neither threshold degree nor approximate degree. Put
+\[
+ L(f)=\sum_i\widehat f(\{i\}),\qquad A(f)=\sum_i|\widehat f(\{i\})|,
+ \qquad h_f(t)=\E_t f(X)=\sum_S\widehat f(S)t^{|S|}.
+\]
+In particular $h_f'(0)=L(f)$, and $|h_f(t)|\le1$ on $[-1,1]$. A gate is \emph{odd} if $f(-x)=-f(x)$; its diagonal mean polynomial is odd and it is balanced at $t=0$.
+
+\paragraph{Input theorem (assumed).} The source theorem of \cite{OAI} states that for every real $C>0$ there is a nonconstant Boolean function with
+\begin{equation}\label{eq:source}
+ L(f)>C\sqrt{d(f)}.
+\end{equation}
+The repository's Lean comparator specifies the signed inequality and the unbounded absolute version; the proof module is \texttt{OAI.Combinatorics.BooleanFunctions.Main}. We take the claimed theorem as correct, as requested, and do not claim an independent Lean replay. The other two supplied repositories \cite{Anthropic,Axiom} concern different topics. They were surveyed, but neither is used as a premise here. This choice keeps the deduction independent of number-theoretic or algebraic complexity assumptions.
+
+\begin{definition}[Optimal gate exponent]\label{def:beta}
+Define
+\[
+ \beta=\sup_{\substack{g\text{ odd Boolean},\ d(g)\ge2\\L(g)>1}}
+      \frac{\log L(g)}{\log d(g)}.
+\]
+Only finite sign cubes are allowed. The definition allows arbitrary arities.
+\end{definition}
+
+For fixed $0<\rho\le1$, consider finite rooted trees. Each leaf is a separate independent input sign; each internal node applies a deterministic Boolean gate to its children, then independently multiplies its output by a noise sign with mean $\rho$. Write $\eta=(1-\rho)/2$ for the flip probability. We allow a one-leaf tree (no gate). For a fixed realization $\omega$ of all noise signs, the tree computes a Boolean function $F_\omega$ of the leaves. Its \emph{leaf-degree budget} is
+\[
+ \mathcal D(F)=\max_{\omega\text{ in the noise support}} d(F_\omega).
+\]
+At $\rho=1$ this is simply exact degree. This choice measures Boolean degree, not the number of coins, gates, queries or physical energy. Let $D_{\rho,e}(\delta)$ be the least leaf-degree budget among trees such that, for both signs $s\in\{-1,1\}$,
+\[
+ \Pp_{s\delta}(F=s)\ge 1-e.
+\]
+Probability includes all gate noise. A tree may depend on the known magnitude $\delta$ but not on $s$. We take $\eta<e<1/2$; this avoids an unattainable accuracy demand on a noisy final gate. When $\rho=1$, any Boolean function is allowed as a one-gate tree, so this is the ordinary exact-degree optimization.
+
+\begin{theorem}[Degree exponent and noise invariance]\label{thm:main}
+Under \eqref{eq:source}, one has $1/2<\beta\le1$. For every fixed $0<\rho\le1$ and $(1-\rho)/2<e<1/2$,
+\begin{equation}\label{eq:exponent}
+ \boxed{\lim_{\delta\downarrow0}\frac{\log D_{\rho,e}(\delta)}{\log(1/\delta)}=\frac1\beta<2.}
+\end{equation}
+For every $\zeta>0$ the upper bound $D_{\rho,e}(\delta)=O(\delta^{-1/\beta-\zeta})$ can be realized by repeating a single finite odd gate on disjoint blocks for $O(\log(1/\delta))$ levels, with a fixed final odd majority gate. More strongly, for each fixed $\rho$ there is a gate with degree $D$ and effective slope $\lambda>\sqrt D$ giving an upper bound $O(\delta^{-\log D/\log\lambda})$ with exponent strictly less than two.
+\end{theorem}
+The exponent $\beta$ is characterized variationally, not numerically evaluated. In the noiseless case the theorem gives success $2/3$, or any other fixed success below one. The dimension of a witness may be very large. In particular, no claim of using fewer than $\Theta(\delta^{-2})$ independent tosses is made or implied.
+
+\section{The uniform slope and oddization}
+\begin{lemma}[Universal linear bound]\label{lem:linear}
+For every Boolean $f$, $|L(f)|\le A(f)\le d(f)$.
+\end{lemma}
+\begin{proof}
+For $i$, write $\partial_i f(x_{-i})=(f(x_{-i},1)-f(x_{-i},-1))/2$. Its values are $-1,0,1$. Therefore
+\[
+ |\widehat f(\{i\})|=|\E_0\partial_i f|\le\E_0(\partial_i f)^2=\Inf_i(f).
+\]
+Fourier orthogonality gives $\sum_i\Inf_i(f)=\sum_S |S|\widehat f(S)^2\le d(f)\sum_S\widehat f(S)^2=d(f)$, since $f^2=1$.
+\end{proof}
+
+\begin{lemma}[Oddization with one extra variable]\label{lem:odd}
+For every Boolean $f$ of degree $d$, there is an odd Boolean $g$ on one more variable such that $d(g)\le d+1$ and $L(g)\ge A(f)$. Consequently for every Boolean $f$ of degree at most $d$,
+\begin{equation}\label{eq:uniform}
+ A(f)\le(d+1)^\beta.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First multiply $f$ by a constant sign to make its uniform mean nonnegative; next independently reverse input coordinates to make every singleton coefficient nonnegative. These operations preserve degree and absolute singleton sum. Call the result $u$, with $m=\widehat u(\varnothing)\ge0$ and $L(u)=A(f)$. Define
+\[
+ g(x,z)=\frac{u(x)-u(-x)}2+z\frac{u(x)+u(-x)}2.
+\]
+For $z=1$ this is $u(x)$; for $z=-1$ it is $-u(-x)$. Thus $g$ is Boolean and odd. Odd-degree terms of $u$ are retained; even-degree terms are multiplied by $z$. Its degree is at most $d+1$ and $L(g)=A(f)+m$. If $A(f)\le1$, \eqref{eq:uniform} is immediate once $\beta>0$. Otherwise $L(g)>1$, so by Lemma~\ref{lem:linear} its degree is at least two; the definition of $\beta$ implies $L(g)\le d(g)^\beta$. This proves the claimed inequality. The input theorem with $C=2$ supplies $f$ with $L(f)>2\sqrt{d(f)}\ge\sqrt{d(f)+1}$, hence an odd gate with $L(g)>\sqrt{d(g)}$. In particular the set defining $\beta$ is nonempty and $\beta>1/2$. Lemma~\ref{lem:linear} gives $\beta\le1$.
+\end{proof}
+
+\begin{lemma}[Exact block composition]\label{lem:comp}
+Let $g$ and $u$ be nonconstant Boolean gates with degrees $D,E$. Feed each input of $g$ an independent disjoint copy of $u$, forming $v=g\circ u^{\otimes n}$. Then
+\[
+ d(v)=DE,\qquad h_v=h_g\circ h_u.
+\]
+If both gates are odd then $v$ is odd and $L(v)=L(g)L(u)$.
+\end{lemma}
+\begin{proof}
+Substitution proves the upper bound on degree. Fix a nonzero Fourier term of $g$ of degree $D$, and a nonzero Fourier term of $u$ of degree $E$. The monomial consisting of the latter term in each of the $D$ chosen disjoint blocks has degree $DE$ and nonzero coefficient: no other outer term can use all those blocks unless it has the same support, and within that term no other choices of inner monomials give the same variables. This proves equality. Independence gives the identity for the means. Oddness gives $h_u(0)=0$, so the derivative formula follows by the chain rule.
+\end{proof}
+
+In particular, \eqref{eq:source} upgrades to a genuine power-law violation even on balanced, odd gates: for some $\kappa>0$ and a single fixed gate $g$, its $k$-fold composition $g^{\circ k}$ satisfies
+\begin{equation}\label{eq:power}
+ L(g^{\circ k})=d(g^{\circ k})^{1/2+\kappa}
+\end{equation}
+for all $k\ge1$. This is a different amplification from the observation-based construction in \cite{OAI}, which establishes the input bound.
+
+\section{A random-restriction converse}
+The next identity is useful because $L(f)$ is defined at zero bias, whereas testing opposite biases concerns an interval of biases.
+
+\begin{lemma}[Slope transfer]\label{lem:restriction}
+If $f$ is Boolean of degree at most $d$, then for every $|t|<1$,
+\begin{equation}\label{eq:deriv}
+ |h_f'(t)|\le\frac{(d+1)^\beta}{1-|t|}.
+\end{equation}
+The same inequality holds for a convex mixture of the diagonal means of Boolean functions of degree at most $d$.
+\end{lemma}
+\begin{proof}
+Write $u=|t|$. Independently leave coordinate $i$ free with probability $1-u$, and otherwise fix it to $\sgn(t)$, choosing the sign arbitrarily at $t=0$. Denote the random restriction by $\mathcal R$, and the resulting Boolean function by $f_\mathcal R$. Conditional on $i$ being free, averaging its uniform-cube singleton coefficient over the other restrictions is exactly $\E_t[\partial_i f(X_{-i})]$: the mixture of a uniform free sign and the fixed sign has mean $t$, independently in the other coordinates. For a coordinate that is fixed, its contribution to the singleton sum is zero. Summing over $i$ gives the exact identity
+\begin{equation}\label{eq:identity}
+ \E_{\mathcal R}L(f_\mathcal R)=(1-|t|)\sum_i\E_t[\partial_i f]=(1-|t|)h_f'(t).
+\end{equation}
+The last equality follows by differentiating the finite product measure (or its multilinear expectation with a common parameter). Restrictions never increase degree. Apply \eqref{eq:uniform} to each $f_\mathcal R$ and take absolute values. Mixtures preserve the bound by linearity and the triangle inequality.
+\end{proof}
+
+\begin{proposition}[Lower bound for arbitrary randomized Boolean maps]\label{prop:lb}
+If $F$ is a random Boolean map, with randomness independent of the inputs and supported on functions of degree at most $d$, distinguishing $\pm\delta$ with error at most $e<1/2$, then
+\begin{equation}\label{eq:lb}
+ d+1\ge\left(\frac{1-2e}{-\log(1-\delta)}\right)^{1/\beta}.
+\end{equation}
+In particular $D_{\rho,e}(\delta)=\Omega(\delta^{-1/\beta})$ as $\delta\downarrow0$.
+\end{proposition}
+\begin{proof}
+For the unconditional mean $H(t)=\E_t F$, success implies $H(\delta)\ge1-2e$ and $H(-\delta)\le-(1-2e)$. Integrate \eqref{eq:deriv} from $-\delta$ to $\delta$:
+\[
+ 2(1-2e)\le H(\delta)-H(-\delta)
+ \le 2(d+1)^\beta[-\log(1-\delta)].
+\]
+This proves \eqref{eq:lb}. For a finite noisy tree its random gate signs specify just such a mixture. As $-\log(1-\delta)\sim\delta$, the asymptotic follows. No restriction on the number of inputs or on the structure of the random Boolean map was needed.
+\end{proof}
+
+\section{Recursive upper bound at any fixed noise level}
+\begin{lemma}[Escape from a repelling bias]\label{lem:escape}
+Let $h$ be an odd real polynomial mapping $[-1,1]$ to itself, with $h'(0)=\lambda>1$. There are constants $a>1$, $b>\lambda$, and $\tau>0$ with $b\tau<1$ such that, for $0<\delta<\tau$, the first $k$ with $h^{\circ k}(\delta)\ge\tau$ is finite and
+\begin{equation}\label{eq:time}
+ h^{\circ k}(\delta)\in[\tau,b\tau],\qquad
+ k=\frac{\log(1/\delta)}{\log\lambda}+O_h(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Oddness and Taylor expansion yield $h(t)=\lambda t(1+O(t^2))$. Choose a sufficiently small positive $\tau$ such that $at\le h(t)\le bt$ for $0<t\le\tau$, where $1<a<\lambda<b$, $b\tau<1$, and $|\log(h(t)/(\lambda t))|\le Kt^2$ on that interval. Then the iterates $t_j=h^{\circ j}(\delta)$ increase by at least the factor $a$ until their first crossing. For $j<k$, $t_j\le\tau a^{-(k-1-j)}$. Thus
+\[
+ \left|\log(t_k/\delta)-k\log\lambda\right|
+ \le K\sum_{j=0}^{k-1}t_j^2\le\frac{K\tau^2}{1-a^{-2}}.
+\]
+Since $t_k\in[\tau,b\tau]$, the estimate follows. Oddness implies the corresponding negative-input statement with reversed signs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} (upper bound)]
+Choose any odd gate $g$ of degree $D_0\ge2$ and $L_0=L(g)>1$. A deterministic $m$-fold disjoint-block composition $G=g^{\circ m}$ is itself a single finite gate with degree $D=D_0^m$ and slope $L_0^m$ (Lemma~\ref{lem:comp}). Treat $G$ as one primitive gate, not as $m$ physical noisy levels. Its noisy mean map is
+\[
+ h(t)=\rho h_G(t),\qquad \lambda=h'(0)=\rho L_0^m.
+\]
+Since $\rho>0$, we may take $m$ so large that $\lambda>1$. If $L_0>\sqrt{D_0}$, then we can ensure $\lambda>\sqrt D$ as well. The key ratio is
+\begin{equation}\label{eq:ratio}
+ \frac{\log\lambda}{\log D}=
+ \frac{\log L_0}{\log D_0}+\frac{\log\rho}{m\log D_0}
+ \longrightarrow \frac{\log L_0}{\log D_0}.
+\end{equation}
+Build a complete recursive tree of $G$-gates, with independent symmetric noise of mean $\rho$ at each physical node, and disjoint independent leaves. At each level the outputs of different subtrees are independent signs of common mean $h^{\circ j}(t)$. In particular, at depth $k$ selected by Lemma~\ref{lem:escape}, the mean at $t=\delta$ is at least $\tau$, and at $t=-\delta$ is at most $-\tau$. The degree of each deterministic noise realization is at most $D^k$ by block substitution (indeed exactly $D^k$ by Lemma~\ref{lem:comp}, applying it with possibly different signed inner gates).
+
+Take $M$ independent copies of this tree, with $M$ a sufficiently large odd integer depending only on $\tau,\rho,e$. Let a final majority gate take these $M$ signs, again followed by independent noise of mean $\rho$. Before that last noise, Chebyshev's inequality bounds the sign error by $1/(M\tau^2)$: the signed mean of the sum is at least $M\tau$ and its variance is at most $M$. Thus the actual error is at most
+\[
+ \eta+\frac{\rho}{M\tau^2}\le e,
+\]
+which is possible exactly because $e>\eta$. The final gate has degree at most $M$, so the leaf-degree budget is at most
+\[
+ M D^k=O_{G,\rho,e}(\delta^{-\log D/\log\lambda})
+\]
+by \eqref{eq:time}. For $L_0>\sqrt{D_0}$ and $m$ large, this exponent is strictly less than two. For any $\zeta>0$, select $g$ with $\log L_0/\log D_0$ sufficiently close to $\beta$ from below, then select a sufficiently large fixed $m$ in \eqref{eq:ratio}; this makes $\log D/\log\lambda<1/\beta+\zeta$. Proposition~\ref{prop:lb} gives the opposite exponent inequality. Taking $\zeta\downarrow0$ proves \eqref{eq:exponent}.
+\end{proof}
+
+\begin{remark}[What the noise model does and does not say]
+There is no claim that a noisy implementation of every elementary AND/OR gate inside the truth table of $G$ realizes this bound. The primitive gate $G$ has a fixed (possibly enormous) arity and is subject to one output flip. At all physical nodes of the recursive tree, including majority, noise is present. If the model instead restricts primitive arity, constrains energy, or charges separately for internal implementation, the theorem does not settle it. If $e<\eta$, a noisy output gate cannot meet the demand, irrespective of the preceding computation; the one-leaf exception cannot meet a fixed $e<1/2$ as $\delta\downarrow0$ either.
+\end{remark}
+
+\section{Analytic scaling and information growth}
+The same construction yields more than an existence bound for tests: it gives a universal shape for the transition near zero bias for each fixed gate.
+
+\begin{theorem}[Entire scaling profile]\label{thm:entire}
+Let $G$ be an odd Boolean gate of degree $D$ with $\lambda=\rho L(G)>\sqrt D$ and $h=\rho h_G$. Let $q=\degf h$. There is a unique entire function $\Phi:\C\to\C$ satisfying
+\[
+ \Phi(0)=0,\quad\Phi'(0)=1,\qquad \Phi(\lambda z)=h(\Phi(z)).
+\]
+It is odd, takes real values in $[-1,1]$ on the real axis, and
+\begin{equation}\label{eq:limit}
+ h^{\circ k}(z/\lambda^k)\longrightarrow\Phi(z)
+\end{equation}
+locally uniformly on $\C$. Its entire-function order is exactly $\log q/\log\lambda<2$.
+\end{theorem}
+\begin{proof}
+For small complex $w$, $h(w)=\lambda w+O(w^3)$. Fix $r>0$ so small that for $|w|\le4r$,
+\[
+ |h(w)|\le\lambda|w|(1+C|w|^2),\quad
+ |h'(w)|\le\lambda(1+C|w|^2),\quad
+ \exp\!\left(\frac{16Cr^2}{1-\lambda^{-2}}\right)\le2.
+\]
+For $|u|\le2r\lambda^{-k}$, induction and the first inequality give $|h^{\circ j}(u)|\le4r\lambda^{j-k}$ for $0\le j\le k$: multiply the successive factors $1+C|h^{\circ i}(u)|^2$ and bound their product by the exponential above. This argument is valid inductively up to any first putative violation, so no bound on a later iterate is assumed. The chain rule and the second inequality similarly give $|(h^{\circ k})'(u)|\le2\lambda^k$ on that starting disk.
+
+Put $H_k(z)=h^{\circ k}(z/\lambda^k)$. For $|z|\le r$, the two starting arguments $h(z/\lambda^{k+1})$ and $z/\lambda^k$ both lie in $|u|\le2r\lambda^{-k}$ and differ by $O(|z|^3\lambda^{-3k-3})$. Integrating the derivative along the line segment gives
+\[
+ |H_{k+1}(z)-H_k(z)|=O_r(\lambda^{-2k}).
+\]
+Hence the sequence converges uniformly on that disk to a holomorphic function with value zero and derivative one at zero (each $H_k'(0)=1$). On a smaller disk, $H_{k+1}(\lambda z)=h(H_k(z))$ yields the functional equation. Extend the function to all $z$ by defining $\Phi(z)=h^{\circ j}(\Phi(z/\lambda^j))$ for sufficiently large $j$. The functional equation ensures consistency on overlapping disks, giving an entire extension. For any fixed disk, $H_k(z)=h^{\circ j}(H_{k-j}(z/\lambda^j))$ for $k\ge j$ and fixed sufficiently large $j$, proving local uniform convergence globally. Any normalized entire solution has Taylor coefficients uniquely determined by comparing coefficients in the functional equation, since $\lambda^m\ne\lambda$ for integers $m\ge2$; this proves uniqueness. Oddness passes to the limit. For any fixed real $z$, the initial $z/\lambda^k$ lies in $[-1,1]$ for large $k$, so the whole iterate lies there.
+
+We include the growth calculation to make the order assertion precise. The polynomial $h$ has degree $q\le D$ and $q\ge2$: a degree-one polynomial with slope $\lambda>1$ cannot map $[-1,1]$ into itself. Define $M(R)=\max_{|z|\le R}|\Phi(z)|$. Choose $B\ge1$ with $\max(1,|h(w)|)\le B\max(1,|w|)^q$. With $U(R)=\log\max(1,M(R))$, the functional equation gives $U(\lambda R)\le qU(R)+\log B$. Iteration and monotonicity imply $U(R)=O(R^{\log q/\log\lambda})$ for large $R$. Conversely, since $\Phi$ is nonconstant entire it is unbounded by Liouville's theorem. For large $|w|$, $|h(w)|\ge b_0|w|^q$ for some $b_0>0$. Take $z_0$ with $|\Phi(z_0)|$ so large that successive iterates stay in this range and $\log|\Phi(z_0)|+\log b_0/(q-1)>0$. Then
+\[
+ \log|\Phi(\lambda^j z_0)|\ge q^j\left(\log|\Phi(z_0)|+\frac{\log b_0}{q-1}\right)-\frac{\log b_0}{q-1}.
+\]
+The upper and lower estimates give order $\limsup_{R\to\infty}\log\log M(R)/\log R=\log q/\log\lambda$. Since $q\le D<\lambda^2$, this is strictly below two.
+\end{proof}
+
+\begin{corollary}[Superlinear Fisher information]\label{cor:fi}
+Let $Y_k$ be the output of the depth-$k$ homogeneous noisy tree of Theorem~\ref{thm:entire}, before any majority readout, and let $\mathcal I_k(0)$ denote the Fisher information about the common leaf mean at zero. Then
+\[
+ \mathcal I_k(0)=\lambda^{2k}= (D^k)^{\log(\lambda^2)/\log D},
+ \qquad \frac{\log(\lambda^2)}{\log D}>1.
+\]
+The transition scale of $\E_tY_k$ is $t\asymp\lambda^{-k}$ and its scaled local profile is $\Phi$ from Theorem~\ref{thm:entire}.
+\end{corollary}
+\begin{proof}
+The probability of a positive output is $(1+H(t))/2$ with $H=h^{\circ k}$. For a sign with differentiable mean $H$, its Fisher information is $(H')^2/(1-H^2)$ whenever $|H|<1$, as follows by summing the two outcomes' squared score functions. Oddness gives $H(0)=0$ and $H'(0)=\lambda^k$. The degree bound for every noise pattern is $D^k$, and the profile convergence is \eqref{eq:limit}. For a fixed sufficiently small nonzero scaled $z$, $\Phi(z)\ne0$ because $\Phi'(0)=1$; for scaled $z$ tending to zero, local uniform convergence gives a vanishing output mean. This specifies the local transition scale without any claim of global monotonicity.
+\end{proof}
+
+\section{Interpretation, verification, and further questions}
+\paragraph{Why the degree barrier is meaningful.} If the original conjectured estimate $A(f)\le C\sqrt{d(f)}$ held for every Boolean function, \eqref{eq:identity} would give $|h_f'(t)|\le C\sqrt{d(f)}/(1-|t|)$, and integration would force $d=\Omega_e(\delta^{-2})$ for exact Boolean coin discrimination, even allowing an input-independent random choice of Boolean map. Conversely any $O(\delta^{-2+\varepsilon})$ construction for a fixed $\varepsilon>0$ contradicts every such constant $C$. Thus the new theorem turns a static Fourier-degree violation into a strict change in a statistical complexity exponent. The variational formula also provides a converse, so this is not merely an isolated recursive example.
+
+\paragraph{Degree versus the number of observations.} There is no violation of classical coin-testing information bounds \cite{BrodyVerbin}. Indeed if $g$ has $n$ inputs, Cauchy--Schwarz and Parseval imply $L(g)^2\le n$. In fact, for our noisy gate $G$, $\lambda^2\le N$ where $N$ is its arity. Hence $N^k$ is at least $\lambda^{2k}$, in accordance with the information content of independent signs. Classical total variation or KL arguments still require $\Omega(\delta^{-2})$ input samples for fixed success. Degree can be strictly smaller than the number of samples; this is precisely the distinction being exploited. The theorem does not provide a faster query algorithm, nor a quantum algorithm or a bounded-error polynomial approximation result.
+
+\paragraph{Effectivity.} The source asserts existence, and does not provide a useful small arity bound in its introduction. Nevertheless one can find a finite gate with $L(g)>C\sqrt{d(g)}$ for any rational $C$ by exhaustive enumeration of all truth tables on increasing finite cubes, computing their Walsh transforms using exact integers and comparing squares. The termination proof is \eqref{eq:source}, not an empirical search. The included Python program implements this test, oddization, exact block composition on small examples and symbolic rational mean calculations. Its default run checks identities on all small Boolean tables indicated in the report. It does not claim to have found a source-level violating witness. This is a mathematical existence construction rather than a practical design.
+
+\paragraph{Research status.} The two other repositories' readmes were inspected and OpenAI's catalogue, family 192 scope note, comparator statement and proof entry point were read. The result is conditional on the requested assumed theorem; no new axiom beyond that result and standard finite Fourier analysis and complex analysis is used. A targeted literature search on exact-degree coin discrimination and bias amplification found background on the coin problem, but did not establish priority for the noise-invariant exponent formula. The note is an original derivation, not a claim to have resolved a recognized named open problem or to have obtained a peer-reviewed breakthrough. The new argument has not been formalized in Lean. The exponent is strictly subquadratic but no explicit numerical value of the improvement is asserted.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Determine $\beta$ numerically or analytically. Is $\beta=1$, or is there a universal $A(f)\le C d(f)^{1-\epsilon}$? Our result makes this exactly a question about the limiting exact-degree coin-testing exponent.
+\item Find a finite, reasonably small odd Boolean truth table witnessing $L(g)>\sqrt{d(g)}$. An explicit witness would turn the existence exponent into a concrete numerical exponent and make the noisy formulas directly executable.
+\item Quantify the cost if primitive arity is fixed or if every elementary gate of a finite implementation is noisy. The supergate trick is not a solution to that more restrictive model.
+\item Investigate the real dynamics of the profile $\Phi$: number of attracting fixed points, sign preservation, and whether a single tree can distinguish all $|t|\ge\delta$ with unknown magnitude without increasing the degree exponent. The present proof uses the known magnitude to choose its depth.
+\item Formalize Lemmas~\ref{lem:odd}--\ref{lem:restriction} in Mathlib and instantiate the exact block composition with the upstream Lean theorem; then formalize the asymptotic argument and the independent gate-noise recursion.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{OAI} OpenAI, \emph{Unbounded Violations of the Square-Root Degree Bound}, 26 September 2026, theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/Unbounded-Violations-of-the-Square-Root-Degree-Bound-September-26-2026}{Manuscript and source}; \href{https://github.com/openai/math/blob/main/lean/docs/192.md}{Lean scope}; \href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/SquareRootDegree.lean}{comparator}; \href{https://github.com/openai/math/blob/main/lean/OAI/Combinatorics/BooleanFunctions/Main.lean}{proof entry point}. Comparator blob SHA \texttt{ff65933e4d424357a4c233ad4a215049a80f0757}.
+\bibitem{Anthropic} Anthropic, \emph{formal-math}, \url{https://github.com/anthropics/formal-math}, repository overview consulted 30 November 2026; not used as an assumption.
+\bibitem{Axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \url{https://github.com/AxiomMath/erh-totally-real}, repository overview consulted 30 November 2026; not used as an assumption.
+\bibitem{BrodyVerbin} J. Brody and E. Verbin, \emph{The Coin Problem, and Pseudorandomness for Branching Programs}, FOCS 2010, \href{https://www.cs.swarthmore.edu/~brody/papers/CoinProblemFullVersion.pdf}{full version}. Classical sample benchmark and coin problem background.
+\end{thebibliography}
+\end{document}

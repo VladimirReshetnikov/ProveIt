@@ -1,0 +1,39 @@
+\section{Attribution, novelty, and the limits of the result}
+\label{sec:audit}
+
+The request motivating this note was to obtain a significant new result from the recent AI-assisted repositories. A proof can establish a consequence of stated inputs; it cannot by itself certify that nobody has previously stated the same consequence. The search and source inspection underlying this note found no occurrence of the complete same-simple-group characteristic dichotomy together with the explicit numerical support bound. This is a bounded literature check, not a certificate of worldwide priority. The appropriate status is a rigorously proved extension and synthesis, with priority unconfirmed.
+
+\subsection{What the proof adds and what it imports}
+
+\begin{center}
+\begin{tabular}{p{0.40\linewidth}p{0.52\linewidth}}
+\toprule
+Statement or mechanism & Status in this note\\
+\midrule
+Simple $\Finf$ overgroups of groups with decidable word problem & Imported from OpenAI family 250, Input Theorem~\ref{input:embedding}.\\[5pt]
+Hyperbolic scalar counterexamples in every prime characteristic & Imported from Jaikin-Zapirain, Input Theorem~\ref{input:allprime}; independently strengthened by Mghirbi--Douglas.\\[5pt]
+One simple $\Finf$ group containing all hyperbolic groups & Derived using effective enumeration and a fully proved classical embedding construction.\\[5pt]
+Exact characteristic dichotomy and all-alphabet absorption on that same group & Derived in Sections~\ref{sec:dichotomy}--\ref{sec:finite-rings}.\\[5pt]
+Explicit universal support bound \eqref{eq:quantitative-s} & Derived from quadratic equations and the classical arithmetic Nullstellensatz. Independent of the recent conjecture counterexamples.\\[5pt]
+Qualitative finite-prime transfer and finite product patterns & Established background; see \cite{CeccheriniCoornaertPhung2025,MghirbiDouglas2026}. The effective certificates and locality consequences are spelled out here.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Close precedents that must not be erased}
+
+The characteristic-two OpenAI manuscript already constructs a nonsurjunctive group of type $\Finf$ in Corollary~7.4. Its Proposition~7.2 already obtains a finite-memory left inverse and a proper finite-type image from a scalar one-sided inverse \cite{OpenAICharacteristicTwo}. Therefore neither ``type $\Finf$'' alone nor the existence of a proper finite-type copy of a full shift alone is an originality claim of this note. The selected structural strengthening retains \emph{simplicity, universality for hyperbolic subgroups, all positive characteristics, and all finite alphabet sizes in one group}.
+
+The inverse-pair algebra $e=1-ba$, the orthogonal idempotents constructed from it, and the associated direct-sum decomposition are elementary ring-theoretic mechanisms. The stronger descriptive properties of the image shift are proved explicitly in Section~\ref{sec:dynamics}; those adjectives individually can occur in easier examples. Their use here is the absorption statement on the particular single group.
+
+The all-prime conclusion is not inferred from the OpenAI odd-characteristic paper, which treats a specified odd prime \cite{OpenAIOddCharacteristic}. It uses the later primary theorem \cite{Jaikin2026}. This extension beyond the three supplied repositories is essential to the chosen proof route and is made visible throughout the source ledger.
+
+For the support obstruction, Ceccherini-Silberstein--Coornaert--Phung already formulate bounded-support matrix inverse pairs as first-order field sentences and recall the characteristic-zero/large-characteristic transfer principle \cite{CeccheriniCoornaertPhung2025}. Mghirbi--Douglas use finitely many product patterns in a varying-group zero-divisor argument \cite[Proposition~8.3]{MghirbiDouglas2026}. We claim no invention of these transfer methods. The contribution assessed here is their explicit quadratic arithmetic estimate, together with the simultaneous group construction and effective locality conclusions. The displayed bound is a lower bound on necessary complexity; no optimality claim is made.
+
+\subsection{Constructivity and verification}
+
+The proof defines $S$ through a sequence of effective group constructions followed by the source overgroup theorem. It establishes that a finite presentation exists and that a word-problem algorithm exists. It does not print a small presentation for $S$, provide an implementable numerical word solver for it, or list short elements $a_p,b_p$ for every prime. The computability statements about $r_X(p)$ are mathematical existence statements relative to a fixed finite presentation and the resulting solver; they are not claims of a practical computation performed for this particular group.
+
+The argument is an ordinary mathematical proof relative to its named inputs. The supporting Python computations check finite algebraic identities and the sparse-support arithmetic, as detailed in Appendix~\ref{sec:checks}. They do not reprove the recent input theorems, replace the infinite-group arguments, or constitute a Lean formalization. Assuming the source results as requested is distinct from asserting that this entire synthesis has been checked by a proof assistant.
+
+The \texttt{anthropics/formal-math} and \texttt{AxiomMath/erh-totally-real} repositories were examined when selecting a route. None of their theorems is needed for the final proof, so no artificial dependency on them is asserted. The accompanying ledger records the exact OpenAI revision and the external primary sources used.
