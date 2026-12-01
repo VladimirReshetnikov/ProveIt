@@ -1,0 +1,179 @@
+INDEPENDENT MATHEMATICAL REVIEW
+Date: 2026-12-01
+Scope: Fixed-dimensional, covariance-normalized reverse entropy-power
+inequality; optimal finite-summand correction; extremizing arrays.
+
+Status
+------
+No mathematical gap was found in the argument described below. This is a
+separate mathematical review, not a Lean proof, kernel check, or independent
+verification of the repository premise. The sharp log-concave entropy bound
+and its equality classification are accepted as instructed. The proof also
+uses classical log-concave compactness/continuity and the published entropic
+Edgeworth theorem of Bobkov--Chistyakov--Goetze.
+
+1. Definitions and exact identity
+--------------------------------
+Fix dimension d. Independent Y_i are centered isotropic log-concave vectors;
+lambda_i>0, sum lambda_i=1; S=sum sqrt(lambda_i)Y_i. Define
+
+  C=2*pi/e, c=(1/2)log C,
+  delta_i=(h(Y_i)-d)/d in [0,c],
+  a=sum lambda_i delta_i, rho=sum lambda_i^2.
+
+For the entropy-power ratio R after determinant-one covariance normalization,
+
+  log(C/R)=2D(S||G_d)/d+log(sum lambda_i exp(2delta_i)).
+
+This identity and every normalization factor were checked. In particular
+log(C/R)>=2D/d+2a.
+
+2. A full-class finite-summand gap
+--------------------------------
+Put q(Y)=E|Y|^4-d(d+2). Jensen gives q(Y)>=-2d. Fixed-dimensional
+isotropic log-concave compactness, entropy continuity, moment continuity,
+and the source equality characterization imply some epsilon_d>0 satisfies
+
+  delta(Y)<=epsilon_d => q(Y)>=3d.
+
+Indeed every normalized equality case is O(E-1) for an orthogonal O and
+independent standard exponentials, and has q=6d. An independent expansion
+of fourth moments confirms
+
+  Delta=E|S|^4-d(d+2)=sum lambda_i^2 q(Y_i)
+       >=3d rho-(5d/epsilon_d)a.
+
+If a>=3epsilon_d rho/10, the source term alone bounds log(C/R) below
+by (3epsilon_d/5)rho^2. Otherwise Delta>=3d rho/2. Factoring
+p-g=(sqrt(p)-sqrt(g))(sqrt(p)+sqrt(g)), applying Cauchy--Schwarz,
+and using squared Hellinger distance <= relative entropy gives
+
+  Delta^2<=2D(S||G_d)(E|S|^8+E|G_d|^8).
+
+Uniform eighth moments of fixed-dimensional isotropic log-concave vectors
+therefore imply log(C/R)>=b_d rho^2>=b_d/m^2, for some b_d>0.
+This applies to all the log-concave inputs, not only exact equality cases.
+The compactness constant epsilon_d is nonexplicit.
+
+3. Exact asymptotic lower coefficient
+------------------------------------
+For approximate optimal arrays with log-deficit O(m^-2), the previous bound
+implies rho=O(m^-1), and the identity gives a=O(m^-2). Thus
+lambda_max<=sqrt(rho)=O(m^-1/2).
+
+Uniform continuity at the equality class gives q(Y)->6d as delta(Y)->0.
+For fixed epsilon, the total quadratic weight of inputs with delta>epsilon
+is <=lambda_max*a/epsilon=O(m^-5/2)/epsilon. Taking m to infinity and
+then epsilon to zero proves
+
+  Delta=6d rho+o(m^-1)>=6d/m+o(m^-1).
+
+The radial fourth Gaussian Hermite polynomial
+
+  H(x)=|x|^4-2(d+2)|x|^2+d(d+2)
+
+has E_G H=0, E_G H^2=8d(d+2), and E_S H=Delta. These constants were
+checked against Gaussian radial moments. Use H_m=H*1_{|x|<=K_d log m}
+in the variational formula for relative entropy. Uniform exponential tails
+give E_S H_m=Delta+o(m^-1). With t=Delta/[8d(d+2)]=O(m^-1),
+t*sup|H_m|=O(log^4(m)/m)->0. Gaussian Taylor expansion with a bounded
+third-moment remainder yields
+
+  D(S||G_d)>=Delta^2/[16d(d+2)]+o(m^-2).
+
+Consequently the logarithmic deficit has leading coefficient at least
+9/[2(d+2)] times m^-2. The truncation is essential: the positive quartic
+Gaussian exponential without truncation is not integrable.
+
+4. Matching asymptotic construction
+----------------------------------
+Pair rotations O and -O of independent centered product exponentials to
+cancel third cumulants. Average finitely many paired orientations so that
+their fourth cumulant tensor approximates its Haar average. For
+
+  J_abcd=delta_ab delta_cd+delta_ac delta_bd+delta_ad delta_bc,
+
+the Haar average of sum_j(Oe_j)^{tensor4} is J/(d+2), and
+||J||_F^2=3d(d+2). The limiting squared norm of the averaged fourth
+cumulant is 108d/(d+2).
+
+Fix the finite block before taking the number of copies to infinity.
+For an isotropic fixed block B with zero third cumulants,
+Bobkov--Chistyakov--Goetze gives
+
+  D((B_1+...+B_k)/sqrt(k)||G_d)
+    =||kappa_4(B)||_F^2/(48k^2)+o(k^-2).
+
+The block is full-dimensional log-concave with finite entropy and all
+moments, so the theorem's hypotheses hold. This produces the matching
+coefficient 9/[2(d+2)] in the logarithmic deficit. For at most m inputs,
+take k=floor(m/block_size); total inputs divided by m tends to one.
+Only after the m limit is taken is the finite Haar approximation improved.
+No uniform Edgeworth theorem for increasing block sizes is assumed.
+
+Primary reference: S. G. Bobkov, G. P. Chistyakov, F. Goetze, Rate of
+convergence and Edgeworth-type expansion in the entropic central limit
+theorem, Ann. Probab. 41(4) (2013), 2479-2512,
+DOI 10.1214/12-AOP780, https://arxiv.org/pdf/1104.3994.
+The multivariate statement is Corollary 6.2, pp. 23-24 of the arXiv copy;
+the scalar statement is Corollary 1.2. A moment order greater than
+max(8,d+2) suffices for the required remainder and is available here.
+
+5. Extremizing arrays
+--------------------
+At fixed d, R_k tends to C if and only if max_i lambda_ki tends to zero
+and sum_i lambda_ki delta_ki tends to zero. Necessity follows from the
+identity and the rho^2 bound. Sufficiency follows from Lindeberg using
+uniform moments, then entropy convergence for isotropic log-concave sums.
+
+Reference for the Gaussian entropy-convergence upgrade: E. S. Meckes and
+M. W. Meckes, On the equivalence of modes of convergence for log-concave
+measures, arXiv:1312.3094; LNM 2116 (2014), 385-394.
+
+6. Essential boundaries and novelty qualification
+------------------------------------------------
+* Dimension is fixed in the finite-m asymptotic and array characterization.
+* The finite-m optimum concerns isotropic/covariance-normalized inputs.
+  It is not the different sup-inputs/inf-all-SL-transformations problem.
+* Independence is used in cumulant addition and the central limit theorem.
+* The scalar constant C=2*pi/e is already in Corollary 2.3 of Melbourne,
+  Nayar and Roberto, Minimum entropy of a log-concave variable with fixed
+  variance, PTRF 2026, DOI 10.1007/s00440-025-01431-3. Their Corollary 2.2
+  also states the scalar Gaussian channel-capacity gap.
+* The claimed new contribution is the full finite-summand asymptotic and
+  its extremizing structure, not that old scalar constant.
+* A literature search can fail to locate a prior result without proving
+  priority. Novelty remains a qualified claim pending specialist review.
+
+7. Fresh novelty search (2026-12-01)
+----------------------------------
+Queries covered sharp finite-summand reverse entropy-power constants,
+finite-sum entropy deficits, m^-2 corrections, the coefficient
+9/[2(d+2)], and recent entropy maximization results. No source matching
+the full-class fixed-output-dimension asymptotic was located.
+
+The closest recent primary work located was:
+
+* Zhen Fu and Jiange Li, A reverse entropy power inequality for i.i.d.
+  log-concave random variables, arXiv:2510.09206v4 (2026-11-09).
+  https://arxiv.org/abs/2510.09206
+  Its proved comparison concerns Renyi entropy of order infinity. It does
+  not establish the present Shannon finite-summand asymptotic.
+
+* Zhekai Pang, Entropy maximization for cube projections,
+  arXiv:2611.13533v2 (2026-11-13).
+  https://arxiv.org/abs/2611.13533
+  It treats scalar sums of uniform interval variables, with sharp
+  finite-summand reverse-EPI constants inside that restricted family.
+
+* Vu Khac Ky, A proof of the Eskenazis--Nayar--Tkocz conjecture on entropy
+  maximization for cube projections, arXiv:2611.18798 (2026-11-13).
+  https://arxiv.org/pdf/2611.18798
+  Theorem 1.3 obtains coefficient 3/50 in a stability estimate for scalar
+  uniform summands. The PDF's definitions and theorem statements were
+  inspected. This differs from optimizing over all log-concave source
+  distributions and from the coefficient 9/[2(d+2)] here, while sharing
+  the classical entropic Edgeworth tool.
+
+These sources should be acknowledged as nearby work if the result is
+circulated. Search coverage is incomplete and cannot certify novelty.

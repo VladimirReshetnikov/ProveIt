@@ -1,0 +1,203 @@
+\section{Matching upper bound by rotated exponential products}
+\label{upper:section}
+
+We construct independent sums that attain the lower asymptotic constant.
+The construction uses only equality distributions of the imported sharp
+entropy theorem \cite{OpenAI101}; the limiting calculation uses the classical
+multivariate entropic Edgeworth expansion \cite{BCG2013}.
+
+\subsection{Averaging the fourth cumulant}
+\label{upper:tensor}
+
+Let \(\xi=(E_1-1,\ldots,E_n-1)\), where the \(E_j\) are independent
+exponential random variables of mean one.  Then
+\(\E\xi=0\), \(\operatorname{Cov}(\xi)=\Id\), and \(h(\xi)=n\).
+For an orthogonal matrix \(O\), with columns \(u_1,\ldots,u_n\), define
+the symmetric fourth-order tensor
+\[
+ B(O)=\sum_{j=1}^n u_j^{\otimes4}.
+\]
+The fourth cumulant tensor of \(O\xi\) is \(6B(O)\).  Indeed, a centered
+mean-one exponential has fourth cumulant \(6\), and mixed cumulants of
+independent coordinates vanish.
+
+We use the Frobenius norm on fully indexed tensors:
+\[
+ \|A\|_{\mathrm F}^2
+   =\sum_{a,b,c,d=1}^n A_{abcd}^2.
+\]
+Write
+\[
+ P_{abcd}
+   =\delta_{ab}\delta_{cd}
+     +\delta_{ac}\delta_{bd}
+     +\delta_{ad}\delta_{bc}.
+\]
+Averaging \(O\) over normalized Haar measure on the orthogonal group gives
+\begin{equation}
+ \E_{\mathrm{Haar}}B(O)=\frac{P}{n+2},
+ \qquad
+ \left\|\frac{P}{n+2}\right\|_{\mathrm F}^2
+     =\frac{3n}{n+2}.
+ \label{upper:haar}
+\end{equation}
+For completeness, every column is uniform on the unit sphere and has
+fourth moment tensor \(P/[n(n+2)]\).  Rotation invariance gives the
+form of this tensor; contracting the first two and last two indices
+and using \(|u|^4=1\) gives its coefficient.  Summing over the \(n\)
+columns proves the first identity.  Each of the three pairing tensors
+in \(P\) has squared norm \(n^2\), and the inner product of two
+distinct pairing tensors is \(n\).  Thus
+\(\|P\|_{\mathrm F}^2=3n^2+6n\), proving the second identity.
+
+For every \(\eta>0\), there are finitely many orthogonal matrices
+\(O_1,\ldots,O_r\) such that
+\begin{equation}
+ A=\frac1r\sum_{j=1}^r B(O_j),
+ \qquad
+ \|A\|_{\mathrm F}^2
+       \le \frac{3n}{n+2}+\eta.
+ \label{upper:finite-average}
+\end{equation}
+This follows by approximating the Haar integral in the finite-dimensional
+tensor space.  For example, first use a finite partition of the compact
+orthogonal group and representatives in its cells, then approximate the
+cell probabilities by rational numbers and repeat representatives to
+obtain equal weights.
+
+\subsection{A fixed symmetric block and its entropy expansion}
+\label{upper:block}
+
+Fix matrices satisfying \eqref{upper:finite-average}, and put \(m_0=2r\).
+Take independent copies \(\xi_1,\xi'_1,\ldots,\xi_r,\xi'_r\) of \(\xi\),
+and form the block
+\[
+ Z=\frac1{\sqrt{m_0}}\sum_{j=1}^r O_j(\xi_j-\xi'_j).
+\]
+This is a normalized sum of \(m_0\) independent isotropic
+exponential-product vectors, using the paired orientations \(O_j,-O_j\).
+It is centered and isotropic.  Its distribution is symmetric, so all
+third cumulants vanish.  Fourth-cumulant additivity gives
+\begin{equation}
+ K_4(Z)=\frac{6}{m_0}A.
+ \label{upper:block-cumulant}
+\end{equation}
+Each summand has a log-concave bounded density and moments of every
+order.  Convolution and invertible scaling therefore give \(Z\) a
+log-concave bounded density, finite entropy, and moments of every
+order.
+
+Let \(Z_1,Z_2,\ldots\) be independent copies of this fixed block and set
+\[
+ T_k=\frac{Z_1+\cdots+Z_k}{\sqrt{k}}.
+\]
+Corollary~6.2 of \cite{BCG2013}, with the third cumulants zero and a
+sufficiently high finite moment order, implies
+\begin{equation}
+ \KL(T_k\Vert G_n)
+    =\frac{\|K_4(Z)\|_{\mathrm F}^2}{48k^2}
+      +o(k^{-2}).
+ \label{upper:edgeworth}
+\end{equation}
+In dimension one, the same statement is the specialization of
+Theorem~1.1 and Corollary~1.2 in that paper.
+
+We spell out the normalization in \eqref{upper:edgeworth}.  The cited
+multivariate coefficient is
+\[
+ \frac1{2k^2}
+   \sum_{|\nu|=4}\frac{\kappa_\nu(Z)^2}{\nu!}.
+\]
+Symmetry of the fully indexed cumulant tensor gives
+\[
+ \|K_4(Z)\|_{\mathrm F}^2
+     =4!\sum_{|\nu|=4}\frac{\kappa_\nu(Z)^2}{\nu!},
+\]
+which yields the factor \(1/48\).  One may choose an integer moment
+order at least \(\max\{8,n+2\}\); the stated remainder is then
+\(o(k^{-2})\).  The block distribution satisfies all these assumptions.
+
+When expanded into its original summands, \(T_k\) uses \(m=m_0k\)
+independent isotropic exponential-product vectors, each with variance
+share \(1/m\).  Their entropy gaps \(h(X_i)/n-1\) all vanish.  Consequently,
+if \(R_k\) denotes the reverse entropy-power ratio for this family,
+the exact deficit identity reduces to
+\[
+ \log\frac{2\pi/e}{R_k}=\frac2n\KL(T_k\Vert G_n).
+\]
+Combining \eqref{upper:block-cumulant} and
+\eqref{upper:edgeworth} therefore gives
+\begin{equation}
+ \lim_{k\to\infty}(m_0k)^2
+       \log\frac{2\pi/e}{R_k}
+   =\frac{3}{2n}\|A\|_{\mathrm F}^2
+   \le \frac{9}{2(n+2)}+\frac{3\eta}{2n}.
+ \label{upper:block-limit}
+\end{equation}
+
+\subsection{The summand budget and the order of limits}
+\label{upper:quantifiers}
+
+Let \(\Delta_{n,m}\) be the infimum of the logarithmic deficit
+\(\log((2\pi/e)/R)\) over admissible families with at most \(m\)
+nonzero summands.  For an arbitrary large \(m\), use
+\(k=\lfloor m/m_0\rfloor\) copies of the fixed block.  This construction
+uses \(m_0k\le m\) summands, and \(m/(m_0k)\to1\).  Thus
+\eqref{upper:block-limit} gives
+\[
+ \limsup_{m\to\infty}m^2\Delta_{n,m}
+ \le \frac{9}{2(n+2)}+\frac{3\eta}{2n}.
+\]
+The block is held fixed while \(m\) tends to infinity.  Only after
+taking this limit do we let \(\eta\) decrease to zero.  We obtain
+\begin{equation}
+ \limsup_{m\to\infty}m^2\Delta_{n,m}
+       \le \frac{9}{2(n+2)}.
+ \label{upper:main}
+\end{equation}
+No Edgeworth estimate uniform in the choice or size of the block is
+needed.  Together with the lower bound, this proves the exact leading
+constant.
+
+\subsection{An explicit four-term block in the plane}
+\label{upper:plane}
+
+For \(n=2\), a block of four summands realizes the Haar fourth tensor
+exactly.  Set
+\[
+ O_1=\Id,\qquad
+ O_2=\frac1{\sqrt2}
+       \begin{pmatrix}1&-1\\1&1\end{pmatrix},
+\]
+and use orientations \(O_1,-O_1,O_2,-O_2\).
+For \(x=(x_1,x_2)\),
+\[
+ \langle B(O_1),x^{\otimes4}\rangle=x_1^4+x_2^4,
+\]
+whereas
+\[
+ \langle B(O_2),x^{\otimes4}\rangle
+ =\frac{(x_1+x_2)^4+(x_2-x_1)^4}{4}
+ =\frac{x_1^4+x_2^4}{2}+3x_1^2x_2^2.
+\]
+Hence their average satisfies
+\[
+ \langle A,x^{\otimes4}\rangle
+   =\frac34(x_1^2+x_2^2)^2
+   =\left\langle\frac P4,x^{\otimes4}\right\rangle.
+\]
+Equality of these homogeneous polynomials implies equality of the
+symmetric tensors, so \(A=P/4\) and \(\|A\|_{\mathrm F}^2=3/2\).
+
+Explicitly, take four independent copies of \(\xi\) and define
+\[
+ Z=\frac{\xi_1-\xi_2+O_2\xi_3-O_2\xi_4}{2}.
+\]
+Repeating this block \(k\) times uses \(m=4k\) summands and yields
+\[
+ \log\frac{2\pi/e}{R_m}
+       =\frac{9}{8m^2}+o(m^{-2}).
+\]
+Thus the planar leading constant requires neither an infinite rotation
+average nor an approximate design.
+

@@ -1,0 +1,182 @@
+\section{Barycentric laws and realization with logarithmic overhead}
+\label{sec:upper}
+
+\subsection{Positive integer laws from the optimal dual}
+
+Fix $k\ge4$, $m=k-3$, a minimizing interval in \eqref{eq:Lambda}, and
+the $m$ dual atoms from Lemma~\ref{lem:dual}.  For every large integer
+$n$, choose remote integer nodes $r_i$ with
+\begin{equation}\label{eq:rounding}
+ r_i-3/2=nt_i+O(1)
+\end{equation}
+so that the sorted list containing these nodes and the four core nodes
+$0,1,2,3$ has alternating parities.  Such rounding is always possible:
+first assign the required parity to each remote position in that list,
+then round to an integer of that parity.  The displacement is bounded,
+and the nonzero, distinct limiting nodes ensure the required ordering
+for all sufficiently large $n$.
+
+After translating the smallest node to zero, write the complete list as
+$u_0<\cdots<u_k$, with span $d\le n+O_k(1)$.  Put
+\begin{equation}\label{eq:barycentric}
+ D_j=\prod_{h\ne j}|u_j-u_h|,\qquad
+ w_j=D_j^{-1}.
+\end{equation}
+Give $u_j$ probability proportional to $w_j$.  The leading-coefficient
+identity in Lagrange interpolation says
+\[
+ \sum_{j=0}^k\frac{f(u_j)}{\prod_{h\ne j}(u_j-u_h)}=0
+ \qquad(\deg f<k).
+\]
+Since the node parities alternate, the signs of the denominators agree
+with $(-1)^{u_j}$ up to one common sign.  Hence this is precisely the
+alternating moment condition \eqref{eq:alternating} for a positive
+rational probability law.
+
+\begin{lemma}[The variance of the barycentric law]\label{lem:bary-variance}
+The preceding law satisfies
+\begin{equation}\label{eq:bary-variance}
+ 4\Var(Y)=3+\frac{3\Lambda_m}{n}+O_k(n^{-2}).
+\end{equation}
+It has an integer weight vector with each entry at most $d^{k^2}$.
+\end{lemma}
+\begin{proof}
+Center the unshifted core at $3/2$, writing $z=y-3/2$ and
+$z_i=r_i-3/2$.  Let $C_n=\prod_i|z_i|^{-1}$.
+At a core node $z\in\{-3/2,-1/2,1/2,3/2\}$, expansion of the remote
+factors gives
+\[
+ w(z)=C_n\frac{\binom3{z+3/2}}6
+       \left(1+z\sum_i z_i^{-1}+O_k(n^{-2})\right).
+\]
+The unperturbed core weights have total $4/3$, mean zero, and normalized
+second moment $3/4$.  Their odd first and third moments vanish.
+It follows that the total core weight is
+$(4/3)C_n(1+O_k(n^{-2}))$ and its normalized contribution to the second
+moment is $3/4+O_k(n^{-2})$.  In particular it has no correction of
+order $1/n$ in that second moment.
+
+For remote node $i$, its four distances from the core contribute
+$z_i^4(1+O_k(n^{-2}))$.  Its probability after normalization is
+\[
+ \frac{3}{4n^3}
+ \frac{|\prod_jt_j|}{t_i^4\prod_{j\ne i}|t_i-t_j|}
+       +O_k(n^{-4}).
+\]
+Its contribution to the second moment is therefore
+$3|v_i|/(4n)+O_k(n^{-2})$, by \eqref{eq:dual-weights}.
+The full mean is $O_k(n^{-1})$, whose square affects only the error term.
+Summing and using $\sum_i|v_i|=\Lambda_m$ proves
+\eqref{eq:bary-variance}.
+
+For integer masses take $A_j=(\prod_hD_h)/D_j$.
+There are $k+1$ nodes and $D_h\le d^k$, so
+$1\le A_j\le d^{k^2}$.  These masses are proportional to $w_j$.
+\end{proof}
+
+\subsection{Why ordinary full-layer symmetrization is insufficient}
+
+Alternating weight moments are necessary for a cube cell, but do not
+automatically cancel every signed coordinate monomial.  Symmetrizing
+over the full Hamming layer fixes this at the cost of denominators
+involving $\binom dr$.  For remote weights proportional to $d$, that
+can create exponentially large multiplicities and a linear number of
+auxiliary coordinates.  A linear overhead would change the leading
+coefficient we are trying to determine.
+
+The following precise classical theorem removes that obstacle.
+
+\begin{theorem}[Kuperberg--Lovett--Peled; imported]\label{thm:KLP}
+There is an absolute constant $c$ such that for every $d\ge1$ and
+$1\le t\le d$, a set $T\subset S_d$ exists with $|T|\le(cd)^{ct}$ and
+the following property: for any two ordered lists of distinct coordinates
+$i_1,\ldots,i_t$ and $j_1,\ldots,j_t$, exactly $|T|/(d)_t$ permutations
+in $T$ send every $i_s$ to $j_s$.  Here $(d)_t=d(d-1)\cdots(d-t+1)$.
+\end{theorem}
+
+This is \cite[Theorem 1.6]{klp}.  Its assertion is exact, not approximate,
+and $T$ need not be a subgroup.  It gives existence; an efficient search
+for $T$ is not part of the theorem used here.
+
+\begin{lemma}[Small-overhead realization]\label{lem:small-realization}
+Let $P(z)=\sum_{r=0}^d A_rz^r$ have nonnegative integer coefficients,
+not all zero, with $(1+z)^k\mid P(z)$ and $d\ge k$.
+There is a cell $C\subseteq Q_{d+2s}$ of degree at most $d+2s-k$ whose
+weight enumerator is a positive integer multiple of $z^sP(z)$, where
+\begin{equation}\label{eq:overhead}
+ s=O\!\left(k^2\log(d+2)+k\log(1+\max_r A_r)
+                         +k^2\right).
+\end{equation}
+In particular, for the barycentric law above, $s=O_k(\log d)$.
+\end{lemma}
+\begin{proof}
+Take an exact $(k-1)$-wise uniform set $T\subset S_d$ from
+Theorem~\ref{thm:KLP}.  For every occupied weight $r$, choose one
+weight-$r$ word, take its orbit multiset under $T$, and repeat this
+multiset $A_r$ times.  Let $M_x$ be the resulting multiplicity of
+$x\in Q_d$.  Then
+\[
+ M_x\le |T|\max_r A_r.
+\]
+For any fixed coordinate set $S$ with $|S|<k$, the orbit average of
+$\prod_{i\in S}x_i$ is $(r)_{|S|}/(d)_{|S|}$, the full-layer average.
+This follows from exact permutation uniformity, also at fewer than
+$k-1$ coordinates by marginalization.  The expression is a polynomial
+in $r$ of degree $|S|$, divided by a fixed nonzero constant.
+The divisibility of $P$ by $(1+z)^k$ is equivalent to all its alternating
+moments of order less than $k$ vanishing, using falling factorials or
+ordinary powers.  Hence the multiset has every cancellation in
+\eqref{eq:signed-coordinate}.  Its enumerator is $|T|P(z)$.
+
+Set $\ell=\lceil\log_2\max_xM_x\rceil$ and $s=k\ell$.
+Partition an auxiliary word $z\in Q_s$ into $\ell$ blocks of $k$ bits.
+Let $h(z)\in\{0,\ldots,2^\ell-1\}$ be the label whose bits are the
+block parities.  Define the ordinary set
+\begin{equation}\label{eq:cell-lift}
+ C=\{(x,z,\mathbf1-z):h(z)<M_x\}.
+\end{equation}
+Each label has $2^{s-\ell}$ preimages, and the auxiliary coordinates
+always contribute weight $s$.  The enumerator is consequently
+$2^{s-\ell}|T|z^sP(z)$.
+
+It remains to check the degree for possibly nonuniform $M_x$ within
+one Hamming layer.  A coordinate monomial of degree less than $k$
+involves fewer than $k$ raw auxiliary bits.  Fixing those bits leaves
+at least one free bit in each parity block, so the expectation of its
+auxiliary factor is identical on every label fiber.  This remains true
+if both a bit and its complement occur.  Also total parity is
+$(-1)^{|x|+s}$.  Summing the monomial over the labels $h<M_x$ therefore
+gives a constant, independent of $x$, times $M_x$.  The remaining signed
+sum over $x$ vanishes by the multiset cancellation.  Thus
+\eqref{eq:signed-coordinate} holds for $C$ and its degree is at most
+$d+2s-k$.
+
+Finally $\log_2|T|=O(k\log(d+2)+k)$, which gives
+\eqref{eq:overhead}.  The case $\ell=0$ uses an empty auxiliary word
+and the unique empty label, with the same argument.
+\end{proof}
+
+\subsection{Fitting every ambient dimension}
+
+Combine Lemmas~\ref{lem:bary-variance} and \ref{lem:small-realization}.
+For every large $n$ we obtain a cell in dimension at most
+$n+B_k\log(n+2)+B_k$ whose conditional sign-sum variance is
+$3+3\Lambda_m/n+O_k(n^{-2})$.  For a target dimension $N$, choose an
+integer $n=N-B'_k\log(N+2)-O_k(1)$ with a sufficiently large fixed
+$B'_k$.  Fix any remaining coordinates to zero.  This leaves the variance
+unchanged and increases the indicator degree by at most the number of
+added coordinates, preserving the degree constraint.
+Since $1/n=1/N+O_k(\log N/N^2)$, we obtain
+\[
+ a_k(N)\le3+\frac{3\Lambda_m}{N}
+                    +O_k\!\left(\frac{\log N}{N^2}\right).
+\]
+Together with Theorem~\ref{thm:lower}, this proves \eqref{eq:main}.
+
+The same construction gives polynomial cardinality for fixed $k$.
+Indeed
+$|C|=2^{(k-1)\ell}|T|\sum_rA_r$,
+$|T|=d^{O_k(1)}$, $\ell=O_k(\log d)$, and there are only $k+1$
+occupied weights, each with $A_r\le d^{k^2}$.  Padding with fixed
+coordinates does not change cardinality.  This proves the last assertion
+of Theorem~\ref{thm:main}.

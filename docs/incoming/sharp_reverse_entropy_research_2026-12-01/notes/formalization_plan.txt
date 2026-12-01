@@ -1,0 +1,60 @@
+FORMALIZATION OUTLINE -- NO MACHINE-CHECKED PROOF IS CLAIMED
+
+Objects
+-------
+1. Finite-dimensional Euclidean space R^n, n>=1.
+2. Log-concave probability laws with densities, finite entropy, mean0,
+   covariance identity; the compact law class L_n.
+3. Entropy power N, relative entropy D, source gap g=(h-n)/n.
+4. A finite independent family, covariance shares lambda, weighted sum T,
+   source average a, quadratic share rho, ratio R and log deficit L.
+5. C(n,m) as the supremum of R over length<=m, and Delta(n,m).
+
+Named imported facts
+--------------------
+A. The accepted OpenAI family101 entropy minimum, including the complete
+   affine product-exponential equality classification.
+B. Gaussian entropy maximization and the covariance-matching KL identity.
+C. Log-concavity under linear images/convolution; weak closure; density
+   convergence and exponential envelopes (Cule--Samworth Proposition2).
+D. Classical triangular-array Lindeberg CLT and Cramer--Wold.
+E. Scalar/multivariate entropic Edgeworth expansion (Bobkov--Chistyakov--Goetze
+   Corollaries1.2/6.2), under checked finite-entropy and moment hypotheses.
+F. Existence and elementary integration properties of Haar probability on O(n).
+
+New proof chain
+---------------
+1. Algebra: N(X_i)=C_*^-1 exp(2g_i), N(T)=exp(-2D(T||G)/n).
+   Derive L=2D/n+log sum lambda exp(2g_i) and L>=2D/n+2a.
+2. Scalar log-concave survival + Chebyshev -> uniform exponential tails;
+   all moment bounds; isotropic weak compactness and entropy continuity.
+3. Source equality class -> q(X)=E|X|^4-n(n+2)=6n at g=0.
+   Compactness -> omega_n(epsilon)->0 and some positive epsilon_n.
+4. Fourth tensor cumulant additivity -> q(T)=sum lambda_i^2 q(X_i).
+5. Hellinger Cauchy--Schwarz -> moment difference squared <=
+   2D(P||Q)(E_P F^2+E_Q F^2).
+6. Split good/bad source gaps -> L>=b_n rho^2>=b_n/m^2.
+7. Near optimal sequences: a=O(m^-2),rho=O(m^-1),lambda_max=O(m^-1/2).
+   Bad quadratic weight <=lambda_max*a/epsilon; obtain q(T)=6n*rho+o(m^-1).
+8. Gaussian radial Hermite H and exact variance8n(n+2). Truncate at K_n logm.
+   Bounded entropy variational inequality + Taylor remainder ->
+   D>=q(T)^2/[16n(n+2)]+o(m^-2). This proves the lower coefficient.
+9. Paired orthogonal exponential blocks -> third cumulants0; fourth tensor
+   (6/blocksize)A. Approximate Haar A=P/(n+2), norm squared3n/(n+2).
+   Apply imported entropic Edgeworth to repetitions of a FIXED block.
+   Floor(m/blocksize) and successive limits yield the upper coefficient.
+10. Combine: lim m^2Delta(n,m)=9/[2(n+2)]. Keep dimension fixed.
+11. L>=b_n rho^2 gives necessity of vanishing largest share. Uniform
+    moments + CLT + entropy continuity gives sufficiency with a->0.
+
+Formalization priorities
+------------------------
+The finite identities in steps1,4,5 and the tensor contractions in step9
+are suitable first targets. The difficult infrastructure is density-level
+log-concave compactness/entropy continuity and the imported entropic
+Edgeworth theorem. Finite algebra output is supplied but is not a substitute
+for checking these analytic dependencies in a theorem prover.
+
+The paper's bounded test must not be replaced by exp(t|x|^4) under Gaussian
+measure: that positive quartic exponential is not integrable.
+

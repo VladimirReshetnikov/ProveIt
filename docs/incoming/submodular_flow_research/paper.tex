@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{22,49,77}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Approximate counting and sampling of optimal integral submodular flows},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb Z_{\geq 0}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Pcal}{\mathcal P}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\FPRAS}{\textsc{Fpras}}
+\title{\vspace{-1.3em}\textbf{Approximate counting and sampling of optimal\\ integral submodular flows}\\[0.5em]\large Binary capacities, convex costs, and a two-constraint hardness boundary}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently released binary-capacity common-polymatroid-base counting theorem, we establish a fully polynomial randomized approximation scheme for the number of bounded integral submodular flows, including those specified by finite-valued crossing-submodular functions. The reduction preserves every flow exactly once and uses only two ports per arc, not one per unit of capacity. A second reduction shows that even the number of minimizers of an arbitrary separable discrete-convex cost admits such a scheme. This uses an exact polynomial-bit dual certificate to replace a convex optimization problem by two exposed polymatroid faces and coordinate intervals. Both families admit almost-uniform sampling in worst-case polynomial bit time. We also obtain a different count: the number of distinct realizable imbalance vectors, ignoring the number of routes realizing each vector, and extend it to simultaneous routability in two networks. Finally, adding a second independent imbalance base constraint makes feasibility NP-complete, even for unit capacities and partition-matroid data. The counting theorems are conditional on one explicitly identified recent manuscript; the reductions and hardness proof are independent of its proof. No priority claim is made beyond the source and literature checks described below.
+\end{abstract}
+
+\section{Results and significance}
+Submodular flow unifies capacitated circulations, prescribed balances, and many submodular constraints on net flow. Efficient optimization and integrality are classical \cite{edmonds,giles,schrijver}. However, exact feasibility or the ability to optimize a linear function does not directly give a relative approximation to the number of integer solutions. Capacities may have exponential magnitude in their binary input length. Expanding them into unit-capacity edges not only increases the problem size exponentially; it typically counts a single integral flow many times.
+
+We use as a black box a theorem from result family 114 of the OpenAI mathematical manuscript collection \cite{parent,catalog}. Our central contribution is a pair of count-preserving reductions: first from submodular flows to common polymatroid bases, then from optimal integer solutions of separable convex problems to common polymatroid bases. We use the following oracle model throughout.
+
+Let $G=(V,A)$ be a finite directed multigraph with labeled arcs, including parallel arcs and loops. For an arc $e$, let $t(e),h(e)$ denote its tail and head. For $f\in\R^A$ put
+\[
+ (Df)_v=\sum_{h(e)=v}f_e-\sum_{t(e)=v}f_e,\qquad
+ y(S)=\sum_{v\in S}y_v.
+\]
+Let $l_e\le u_e$ be finite integers given in binary (negative lower bounds are allowed). Let $g:2^V\to\Z$ be finite-valued, with $g(\varnothing)=g(V)=0$. The oracle for $g$ returns exact integers, and a bound on their bit lengths is part of the input size. We allow $g$ to be \emph{crossing submodular}: $g(S)+g(T)\ge g(S\cap T)+g(S\cup T)$ whenever all four regions $S\cap T,S\setminus T,T\setminus S,V\setminus(S\cup T)$ are nonempty. Fully submodular functions obey the inequality for all pairs. Define
+\begin{equation}\label{eq:flows}
+ \mathcal F=\{f\in\Z^A:l\le f\le u,\ (Df)(S)\le g(S)\ \forall S\subseteq V\}.
+\end{equation}
+A separable discrete-convex cost is $C(f)=\sum_e\phi_e(f_e)$, where each $\phi_e$ is rational-valued on $[l_e,u_e]\cap\Z$ and its successive differences are nondecreasing. We assume exact value oracles with polynomially bounded answer bit lengths (or take that bound as a size parameter). The functions need not be nonnegative, and their domains may be exponentially large. We use exact rational arithmetic; no numerical convex optimization tolerance is assumed.
+
+\begin{theorem}[Flow counting and optimization]\label{thm:main}
+Under Input Theorem~\ref{thm:input}, there are uniform algorithms with the following properties for \eqref{eq:flows}:
+\begin{enumerate}[label=(\roman*),nosep]
+\item For every $0<\epsilon,\delta<1$, approximate $|\mathcal F|$ within relative error $\epsilon$ with failure probability at most $\delta$, returning zero on every execution if $\mathcal F=\varnothing$.
+\item For a separable discrete-convex cost $C$, compute the exact minimum when feasible, and approximate $|\argmin_{f\in\mathcal F} C(f)|$ with the same guarantees, taking the count to be zero when infeasible.
+\item When the respective family is nonempty, sample a member of it with total variation distance at most $\eta$ from the uniform law, for any rational $0<\eta<1$.
+\end{enumerate}
+The counting algorithms have polynomial worst-case bit cost and oracle-call count in the binary input length, $\epsilon^{-1}$ and $\log(\delta^{-1})$. Sampling has polynomial worst-case cost in the input length and $\eta^{-1}$. Every returned sample is feasible (and optimal in the optimal case). Oracle evaluation time is excluded, but reading and writing the oracle arguments is included.
+\end{theorem}
+
+\begin{theorem}[Distinct realizable imbalances]\label{thm:patterns}
+With the same assumptions, let $\mathcal Y=\{Df:f\in\mathcal F\}$. The number $|\mathcal Y|$ admits an FPRAS and almost-uniform sampling with the guarantees of Theorem~\ref{thm:main}. This counts distinct vectors, regardless of how many different integral flows realize them. The same holds for minimum-cost imbalance vectors under a separable discrete-convex cost on the vertex coordinates, and for the set of integer imbalance vectors realizable in each of two networks on the same vertex set (with separate binary bounds, and without any additional submodular constraint). Each sampled vector can be lifted to an actual integral flow in polynomial time in each relevant network.
+\end{theorem}
+
+\begin{theorem}[A hardness boundary]\label{thm:hard}
+Replace the single imbalance condition by $Df\in B(g_1)\cap B(g_2)$, where each $g_i$ is an integral fully submodular function, and $B$ is the base polyhedron defined below. Feasibility is NP-complete for explicit simple instances with $l=0,u=1$, even when each constraint individually has an integral feasible flow. In this subclass the two functions are direct sums of modular functions and partition-matroid ranks. Counting the flows is parsimoniously at least as hard as counting perfect three-dimensional matchings. An FPRAS for this two-constraint class would imply $\mathsf{RP}=\mathsf{NP}$.
+\end{theorem}
+
+These statements distinguish three tasks: counting routes, counting distinct outputs of a routing system, and counting optima. The second does not follow from the first by simply discarding duplicate samples. The third does not follow by filtering uniformly sampled feasible flows: optimal solutions can form an exponentially small fraction of the family. The reductions solve both problems directly. The boundary theorem explains why the result is not an unrestricted approximate-counting theorem for intersections of submodular systems.
+
+\section{Inputs and polyhedral preliminaries}
+For a normalized set function $r$ on a finite set $E$, write
+\[
+ B(r)=\{x\in\R^E:x(E)=r(E),\ x(S)\le r(S)\ (S\subseteq E)\}.
+\]
+A \emph{rank function} here means an integer-valued, normalized, nondecreasing, fully submodular function. Then $B(r)\subseteq\R_{\geq0}^E$: indeed $x_e\ge r(E)-r(E\setminus\{e\})\ge0$. We use ordinary integral polymatroids, not merely matroids. If $r$ is fully submodular but not monotone, the usual greedy theorem still optimizes a linear objective over $B(r)$ by differences along a sorted chain.
+
+\begin{theorem}[Imported input, OpenAI family 114]\label{thm:input}
+Let $r_1,r_2$ be rank functions on an explicitly enumerated set $E$, with equal total rank $R$ given in binary. Given exact value oracles, there is a uniform FPRAS for
+\[
+ Z=|B(r_1)\cap B(r_2)\cap\Z^E|.
+\]
+It returns zero on every execution if $Z=0$ and its oracle calls and additional bit operations are bounded on every execution by a polynomial in $|E|$, the binary input length, $\epsilon^{-1}$ and $\log(\delta^{-1})$.
+\end{theorem}
+This is precisely the main theorem of the binary-capacity manuscript \cite{parent}, not the weaker explicitly enumerated matroid-base theorem. The latter has a Lean comparator entry in the repository, but the binary-capacity result is taken as a hypothesis as requested. We have inspected the source statement, not rechecked the full proof or supplied a new Lean verification.
+
+The other imported ingredients are classical: Edmonds' greedy theorem and polymatroid intersection integrality \cite{edmonds,schrijver}, polynomial oracle-time submodular function minimization (SFM) \cite{iff}, polynomial-bit exact rational linear optimization/feasibility from strong separation for well-described polyhedra \cite{gls}, the crossing-submodular full truncation theorem \cite{frankkiraly}, and the NP-completeness of perfect three-dimensional matching \cite{karp}. We spell out how the oracle algorithms are used so that the binary-size assertion is not hidden in an exponential enumeration.
+
+\subsection{Two rank transformations}
+\begin{lemma}[Monotone closure]\label{lem:mono}
+Let $h:2^E\to\Z$ be fully submodular, $h(\varnothing)=0$, and $h(S)\ge0$ for all $S$. Then
+\[
+ \bar h(S)=\min_{T\supseteq S} h(T)
+\]
+is a rank function with $\bar h(E)=h(E)$, and $B(\bar h)=B(h)\cap\R_{\ge0}^E$. Its oracle is implementable by SFM on the complement of $S$.
+\end{lemma}
+\begin{proof}
+Normalization uses $h\ge0$ and $h(\varnothing)=0$. Monotonicity follows from the shrinking minimization domain. For minimizing supersets $T,U$ of $S,W$, respectively, their intersection and union are supersets of $S\cap W,S\cup W$. Submodularity of $h$ proves the inequality for $\bar h$. If $x\ge0$ and $x\in B(h)$ then $x(S)\le x(T)\le h(T)$ for every $T\supseteq S$, so $x\in B(\bar h)$. Conversely $\bar h(S)\le h(S)$ and the rank property implies nonnegativity of every base. The restriction $K\mapsto h(S\cup K)$ is submodular on $E\setminus S$.
+\end{proof}
+
+\begin{lemma}[Box restriction]\label{lem:box}
+Let $r$ be a rank function on $E$, and let $a,b\in\N^E$, $a\le b$. There is an oracle-polynomial procedure which either certifies $B(r)\cap[a,b]=\varnothing$ or produces a rank function $q$ with
+\[
+ B(r)\cap[a,b]=a+B(q),\qquad q(E)=r(E)-a(E).
+\]
+\end{lemma}
+\begin{proof}
+Let $h(S)=r(S)-a(S)$. If $\min_S h(S)<0$, any nonnegative translated base is impossible. Otherwise use Lemma~\ref{lem:mono} to form $s=\bar h$, and put $d=b-a$. Define
+\begin{equation}\label{eq:caprank}
+ q(T)=\min_{W\subseteq T}\bigl(s(W)+d(T\setminus W)\bigr).
+\end{equation}
+The function is normalized and nonnegative. For $T\subseteq U$, restrict a minimizer for $U$ to $T$ and use monotonicity of $s$ and $d\ge0$ to obtain $q(T)\le q(U)$. For minimizers $W\subseteq T$, $Z\subseteq U$, use $W\cup Z$ and $W\cap Z$ as competitors and note the modular identity
+\begin{align*}
+ d(T\setminus W)+d(U\setminus Z)
+ &=d((T\cup U)\setminus(W\cup Z))\\
+ &\quad+d((T\cap U)\setminus(W\cap Z)).
+\end{align*}
+This proves submodularity. The nonnegative independent-vector inequalities $y(T)\le q(T)$ are equivalent to $y(T)\le s(T)$ for all $T$ and $y\le d$: one direction uses the candidates $W=T$ and $W=\varnothing$ for singletons; the other uses $y(T)=y(W)+y(T\setminus W)$. Consequently a vector of total $h(E)$ exists iff $q(E)=h(E)$, since $q(E)\le s(E)=h(E)$ and a greedy base of $q$ exists. This gives the claimed identity and infeasibility certificate. Every minimization in \eqref{eq:caprank} is SFM on the restricted ground set after subtraction of a modular function. Its evaluations use SFM for $s$; there are only a fixed number of nested polynomial oracle layers.
+\end{proof}
+
+\begin{lemma}[Exposed face]\label{lem:face}
+For a rational weight vector $w$, the minimizing face of $B(r)$ is a base polytope of a rank function computable by $O(|E|)$ rank queries per evaluation.
+\end{lemma}
+\begin{proof}
+Group equal weights into blocks $D_1,\ldots,D_k$ in increasing order, and put $S_j=D_1\cup\cdots\cup D_j$, $S_0=\varnothing$. The telescoping formula for $w\cdot x$ and the greedy theorem imply that a base minimizes it exactly when $x(S_j)=r(S_j)$ for all $j$. The rank of the direct sum of contracted restrictions is
+\begin{equation}\label{eq:face}
+ r^w(T)=\sum_{j=1}^k\bigl[r(S_{j-1}\cup(T\cap D_j))-r(S_{j-1})\bigr].
+\end{equation}
+Each summand is a rank function on its block. For a tight-chain base, the inequalities of each contracted restriction follow by considering $S_{j-1}\cup(T\cap D_j)$ and subtracting the tight prefix. Conversely a direct-sum base has the required prefix totals. Its inequality for arbitrary $T$ follows by summing the block inequalities and using diminishing returns to bound the right side of \eqref{eq:face} by $r(T)$: add the blocks of $T$ in order, using $T\cap S_{j-1}\subseteq S_{j-1}$. Thus the two polytopes agree.
+\end{proof}
+
+\section{The two-port reduction for integral flows}
+We first reduce crossing to fully submodular imbalance constraints.
+\begin{lemma}[Effective full truncation]\label{lem:cross}
+For the finite-valued crossing-submodular $g$ above, there is a polynomial-bit oracle algorithm which tests $B(g)$ for emptiness and, if nonempty, evaluates the integral fully submodular function $g^*(S)=\max_{y\in B(g)}y(S)$ with $B(g)=B(g^*)$.
+\end{lemma}
+\begin{proof}
+The structural full truncation theorem for crossing-submodular functions \cite[Theorem 1.1 and preceding discussion]{frankkiraly} gives the unique fully submodular representation when the base polyhedron is nonempty; its values are integral for integer input. The greedy theorem identifies its value at $S$ with the indicated support maximum.
+For the computational claim, a rational test vector $y$ must have total zero. To find a violated proper-set inequality, minimize $g(T)-y(T)$ over nonempty proper $T$. For every ordered pair $i\ne j$ in $V$, restrict to $i\in T,j\notin T$. On this interval the function is fully submodular: any incomparable pair crosses, and for comparable pairs the inequality is equality. It can therefore be minimized by SFM. The $|V|(|V|-1)$ minima cover all nonempty proper sets; the trivial sets are checked directly. This gives strong separation including the violated inequality. Each coordinate is bounded between $-g(V\setminus\{v\})$ and $g(\{v\})$, and the constraint coefficients are $0,1$ with polynomial-bit right sides. Exact rational LP via separation tests feasibility and computes the support maximum in polynomial bit time. Cases $|V|\le1$ are immediate. This construction avoids enumerating the subsets or the truncation certificates.
+\end{proof}
+
+Henceforth replace $g$ by $g^*$ if necessary, and return zero if the imbalance base is empty. Write
+\[
+ c_e=u_e-l_e,\quad R=\sum_e c_e,\quad b_v=\sum_{t(e)=v}c_e,
+ \qquad H(S)=g(S)-(Dl)(S)+b(S).
+\]
+Then $H$ is normalized and fully submodular, $H(V)=R$. Introduce the \emph{port set} $E=\{e^+,e^-:e\in A\}$ with incidence map $\pi(e^+)=h(e)$, $\pi(e^-)=t(e)$. Even for a loop the two ports are distinct. Encode $f$ by
+\begin{equation}\label{eq:ports}
+ x_{e^+}=f_e-l_e,\qquad x_{e^-}=c_e-(f_e-l_e).
+\end{equation}
+The port totals $z_v=\sum_{\pi(i)=v}x_i$ satisfy $z=Df-Dl+b$. Thus $Df\in B(g)$ is equivalent to $z\in B(H)$. Each $x$ is nonnegative with total $R$ and $z$ is nonnegative. If $\min_S H(S)<0$ no feasible flow exists. Otherwise form the rank $s=\bar H$ from Lemma~\ref{lem:mono}. Define on ports
+\begin{align}
+ r_1(T)&=\sum_{e:\,T\cap\{e^+,e^-\}\ne\varnothing}c_e,\label{eq:r1}\\
+ r_2(T)&=s(\pi(T)),\qquad \pi(T)=\{\pi(i):i\in T\}.\label{eq:r2}
+\end{align}
+The first is a weighted coverage rank. The second is monotone and submodular since $\pi(T\cup U)=\pi(T)\cup\pi(U)$, $\pi(T\cap U)\subseteq\pi(T)\cap\pi(U)$, and $s$ is monotone. Both are normalized and integral. The first has total $R$; if $r_2(E)<R$, return zero. (Isolated vertices can cause this case.) Otherwise the ranks agree.
+
+\begin{proposition}[Exact bijection]\label{prop:bijection}
+Equations \eqref{eq:ports} give an affine bijection, with integral inverse, between the real flow polytope in \eqref{eq:flows} and $B(r_1)\cap B(r_2)$, and hence a bijection of their integral points.
+\end{proposition}
+\begin{proof}
+The base condition for $r_1$ says exactly $x\ge0$ and $x_{e^+}+x_{e^-}=c_e$ for each arc: the pair inequalities and the total force equality in each pair, and conversely imply every rank inequality. A nonnegative port vector of total $R$ belongs to $B(r_2)$ exactly when its aggregation $z$ belongs to $B(s)$. Indeed $x(T)\le z(\pi(T))\le s(\pi(T))$ in one direction. In the other direction, for $S\subseteq V$, set $T=\pi^{-1}(S)$; then $z(S)=x(T)\le s(\pi(T))\le s(S)$. Total rank is $R$. By Lemma~\ref{lem:mono}, $z\in B(s)$ is equivalent to $z\in B(H)$ with $z\ge0$. The latter is the imbalance condition after the displayed translation. Recover $f_e=l_e+x_{e^+}$, proving both surjectivity and uniqueness. If $r_2(E)<R$, every feasible $z$ would give $R=z(\pi(E))\le s(\pi(E))$, a contradiction, justifying the early exit.
+\end{proof}
+
+All oracle answers for $r_1,r_2$ lie in $[0,R]$. The bit length of $R$ is logarithmic in the sum of binary capacities, and $|E|=2|A|$. Computing $s$ uses polynomially many SFM queries to $H$, which uses the polynomial-time oracle of Lemma~\ref{lem:cross} if applicable. The depth of this composition is constant. Applying Input Theorem~\ref{thm:input} establishes Theorem~\ref{thm:main}(i), including the exact-zero guarantee. This also proves feasibility of the corresponding real polytope iff its integer family is nonempty, by classical polymatroid intersection integrality. Empty ground sets and $R=0$ are covered by the same formulas (there is at most one possible flow).
+
+\section{Counting convex-cost minimizers}
+The crucial additional argument is a generic optimization-to-counting reduction. It avoids imposing an arbitrary knapsack equality for the optimal objective, which in general would no longer be a polymatroid constraint.
+
+\begin{theorem}[Counting minimizers of separable convex polymatroid intersection]\label{thm:convex}
+Let $r_1,r_2$ be equal-total-rank integer polymatroid functions on $E$ with polynomial-bit rank oracles. Let $U_i\in\N$ be binary bounds on all coordinates of their common bases (e.g. $U_i=\min(r_1(\{i\}),r_2(\{i\}))$). For each $i$, let $\psi_i:[0,U_i]\cap\Z\to\Q$ be discrete convex with exact polynomial-bit value oracles. Under Input Theorem~\ref{thm:input}, there is an FPRAS for the number of minimizers of $\sum_i\psi_i(x_i)$ over integral common bases. An exact optimal value and a minimizing integral point, if nonempty, can be computed deterministically in polynomial oracle-bit time. The counting reduction produces an integer translate of another common-base instance.
+\end{theorem}
+\begin{proof}
+Let $P_j=B(r_j)$ and $P=P_1\cap P_2$. First decide feasibility of $P$ by strong separation: for a rank constraint, minimize $r_j(T)-x(T)$ using SFM; check totals and coordinates. If nonempty, Edmonds' theorem gives integral vertices. Let $\widetilde\psi_i$ denote piecewise-linear interpolation of $\psi_i$ on $[0,U_i]$. These are convex. The continuous minimum
+\begin{equation}\label{eq:opt}
+ M=\min_{x\in P}\sum_i\widetilde\psi_i(x_i)
+\end{equation}
+exists and equals the integral minimum. To see equality, for any real minimizer $x$ restrict $P$ to the box $[\lfloor x\rfloor,\lceil x\rceil]$. By Lemma~\ref{lem:box} with the same translation for both ranks, this box intersection is a translate of an integral polymatroid intersection. On the box the interpolated objective is affine, so an integer vertex minimizes it. This gives an integral minimizer attaining $M$; the converse inequality is immediate.
+
+\paragraph{An exact dual certificate.} Let $V_j$ be the finite set of vertices of $P_j$. Consider the rational linear program in $2|E|$ weight variables $a,b$ and $|E|+2$ scalar variables $s_1,s_2,t_i$:
+\begin{align}
+ \max\ &s_1+s_2+\sum_i t_i,\label{eq:dual}\\
+ s_1&\le a\cdot v\quad(v\in V_1),\notag\\
+ s_2&\le b\cdot v\quad(v\in V_2),\notag\\
+ t_i&\le \psi_i(k)-(a_i+b_i)k\quad(0\le k\le U_i,\ k\in\Z).\notag
+\end{align}
+Its optimum equals $M$ by ordinary finite LP duality: represent $x^{(1)}\in P_1$, $x^{(2)}\in P_2$ by convex combinations of the vertices of the respective polytopes, and $z_i\in[0,U_i]$ by a convex combination of integer breakpoints $(k,\psi_i(k))$. Impose $x^{(1)}=x^{(2)}=z$ and minimize the weighted sum of breakpoint costs. At fixed $z_i$ the minimum breakpoint combination is exactly the convex interpolation, so the primal optimum is \eqref{eq:opt}. The dual of the convex-combination normalization and coupling constraints is \eqref{eq:dual}. This conceptual LP may have exponentially many constraints or variables; it is not constructed explicitly.
+
+Separation in \eqref{eq:dual} is polynomial. The first two groups use Edmonds' greedy minimization over $P_j$. For the last, the adjusted cost $k\mapsto\psi_i(k)-(a_i+b_i)k$ is discrete convex; binary search on the monotone successive differences gives a minimizing integer $k$ in $O(1+\log(U_i+1))$ evaluations. All coefficients in the implicit LP have polynomial bit length: vertices are integral nonnegative with total rank $R$, breakpoint positions have binary length $O(\log(U_i+1))$, and cost values have the promised bit bound. The LP has only $3|E|+2$ variables, is feasible, and has an attained finite optimum. The exact rational separation--optimization theorem for well-described polyhedra \cite{gls} therefore gives a polynomial-bit optimal dual certificate. In particular, one may restrict to a polynomial-bit bounding box containing an optimum using the usual small rational solution determinant bound; no numerical accuracy or enumeration of breakpoints is required.
+
+\paragraph{All minimizers, not just one.} For an optimal certificate, every feasible $x\in P$ satisfies
+\begin{align}
+ \sum_i\widetilde\psi_i(x_i)-M
+ &=(a\cdot x-s_1)+(b\cdot x-s_2)\notag\\
+ &\quad+\sum_i[\widetilde\psi_i(x_i)-(a_i+b_i)x_i-t_i].\label{eq:gap}
+\end{align}
+Every summand is nonnegative. At any optimum every term vanishes. Thus $s_j$ is the corresponding minimum linear value, and $t_i$ is the minimum adjusted coordinate cost (over the interval, equivalently over the breakpoints). At integer points the adjusted coordinate minimizers form an interval $[L_i,H_i]\cap\Z$, with integer endpoints computable by two binary searches on the successive differences: the first index with nonnegative slope and the first with positive slope, using the right endpoint when no such slope occurs. This includes a singleton and the constant-cost case. Equation \eqref{eq:gap} now implies the exact set identity
+\begin{equation}\label{eq:optset}
+ \argmin_{x\in P\cap\Z^E}\sum_i\psi_i(x_i)
+ = B(r_1^a)\cap B(r_2^b)\cap[L,H]\cap\Z^E.
+\end{equation}
+Use Lemma~\ref{lem:face} for the exposed ranks and Lemma~\ref{lem:box} for both with common lower translation $L$. The new ranks have total $R-L(E)$ and their common bases are in bijection with \eqref{eq:optset}. The instance is nonempty by the integrality argument. This is the desired counting reduction. One can find an integral minimizing point via exact LP vertex optimization of the new integral intersection (choose a vertex by successive coordinate minimization if necessary), and evaluate its rational objective, or obtain the value from \eqref{eq:dual}. Input Theorem~\ref{thm:input} finishes the proof.
+\end{proof}
+
+To apply Theorem~\ref{thm:convex} to flows, assign cost $\psi_{e^+}(k)=\phi_e(l_e+k)$ on the head port and zero cost on the tail port. Use $U_{e^+}=U_{e^-}=c_e$ as coordinate bounds, which are valid by $r_1$. Equation \eqref{eq:ports} preserves the cost exactly. This proves Theorem~\ref{thm:main}(ii). For example $\phi_e(k)=w_e(k-d_e)^2$ with rational $w_e\ge0,d_e$, or $\phi_e(k)=w_e|k-d_e|$, is covered, including binary-encoded $u_e$ of enormous magnitude. The result also applies to arbitrary rational linear costs and to the zero cost case. There is no need to impose or count a near-optimal energy shell.
+
+\section{Almost-uniform sampling with binary intervals}
+We give the sampler explicitly because iterating over the possible values of a coordinate may take exponential time. Consider the nonempty family of feasible flows, or optimal flows at the previously computed optimal value $M$. In the latter case a subbox is handled by minimizing over the restricted flow problem and comparing its exact optimum with $M$: the desired count is zero if infeasible or if the optimum has increased, and otherwise is precisely its new optimal count. Equivalently use the common-base representation \eqref{eq:optset} and box restrictions directly. Exact feasibility in either case follows from the reductions and integral LP. Thus for every binary subbox there are both a deterministic zero test and an FPRAS for its count.
+
+Bisect one unresolved integer coordinate interval at a time until all coordinates are fixed. The maximal number of decisions is
+\[
+ D_0=\sum_{e\in A}\left\lceil\log_2(u_e-l_e+1)\right\rceil,
+\]
+which is polynomial in the binary input length. If $D_0=0$, return the unique point. At a node, let $Z_0,Z_1$ be the counts of its two child boxes. Exact uniform sampling would choose child $j$ with probability $Z_j/(Z_0+Z_1)$. Test emptiness and skip an empty child. For two nonempty children, approximate each count with relative tolerance $\alpha=\eta/(16D_0)$ and failure probability $\beta=\eta/(16D_0)$. On success let $\widehat p=\widehat Z_0/(\widehat Z_0+\widehat Z_1)$. If either estimated value is not positive, use probability $1/2$ instead; this can occur only on a failed estimate. On the joint success event,
+\[
+ |\widehat p-p|\le \frac{2\alpha}{1-\alpha}\le 4\alpha.
+\]
+For instance, this follows by bounding the numerator and denominator perturbations in the ratio separately. Use a uniform $k$-bit integer to realize a dyadic probability within $2^{-k}$ of $\widehat p$, where $2^{-k}\le\eta/(4D_0)$. Either child remains nonempty, independent of estimate accuracy. The actual one-step transition probability differs from the ideal one by at most $4\alpha+2\beta+2^{-k}$, averaging over the conditional randomness of the counts. This holds for every possible current box and past history by using fresh randomness. Couple the two samplers step by step until they diverge, with disagreement probability at most this bound per decision. A union bound gives total variation distance at most $D_0(4\alpha+2\beta+2^{-k})\le \eta$. The sampler uses bounded random bits, polynomially many counting calls and deterministic feasibility tests, and no unbounded rejection loop. Every path ends at a feasible point (an optimum in the second case), even on failure of the FPRAS. This proves Theorem~\ref{thm:main}(iii).
+
+\section{Counting distinct imbalance vectors}
+We now prove Theorem~\ref{thm:patterns}. For the same ports as in Section 3, define the vertex rank
+\begin{equation}\label{eq:k}
+ k(S)=\sum_{e:\{t(e),h(e)\}\cap S\ne\varnothing}c_e.
+\end{equation}
+It is a weighted coverage function, with $k(V)=R$. The vectors $z$ obtainable by splitting each budget $c_e$ between its two endpoints are exactly $B(k)$. Necessity follows by summing the contributions incident to $S$. For sufficiency use a bipartite capacitated network: each arc-node has supply $c_e$, its allowed destinations are its endpoints, and vertex $v$ demands $z_v$. The total demands are $R$ and they are nonnegative. The max-flow/min-cut criterion says that a routing exists exactly when every set of destinations $S$ demands at most the combined supply of its incident arc-nodes, which is \eqref{eq:k}. For integer $z$ and capacities, integral max flow realizes it by integer port allocations. Loops can assign their full capacity to the single vertex; either split of their two ports realizes the same $z$.
+
+The relation $z=Df-Dl+b$ now yields an exact bijection of \emph{distinct} vectors
+\begin{equation}\label{eq:pattern}
+ \mathcal Y\longleftrightarrow B(k)\cap B(s)\cap\Z^V,
+ \qquad y\mapsto y-Dl+b,
+\end{equation}
+where $s=\bar H$ is as in Section 3, and the empty cases there apply as appropriate. In this section both ranks have total $R$ without an isolated-port check. If an isolated vertex needs a positive allocation the intersection is empty, as required. Theorem~\ref{thm:input} counts the right side once per vector, not once per possible allocation. Theorem~\ref{thm:convex} optimizes any separable discrete-convex objective on $y$, by translating the coordinate costs (the domains can be restricted to the box implied by singleton rank bounds). The bisection sampler of Section 5 applies to the vertex coordinates; the common-base box transformation in Lemma~\ref{lem:box} provides the restricted counts and exact feasibility tests. Each sampled vector lifts to an integral route by the max-flow construction. The lifted routes are not claimed to be uniform; the \emph{vectors} are.
+
+\paragraph{Two networks, common imbalance.} There is a useful variant where one counts balance vectors routable in \emph{both} of two different networks, possibly by very different routes. For network $j$, with its own lower bounds and capacities, the image of its box is the base polytope of the fully submodular function
+\begin{equation}\label{eq:cut}
+ q_j(S)=(Dl^{(j)})(S)+\sum_{e:\,h(e)\in S,\ t(e)\notin S} c^{(j)}_e.
+\end{equation}
+Indeed this is the translation of \eqref{eq:k} by $Dl^{(j)}-b^{(j)}$, because $k_j(S)-b^{(j)}(S)$ is the incoming cut capacity. The above max-flow proof also gives integral lifts of every integer base. Since $q_j(V)=0$, choose the common modular vector
+\[
+ a_v=\max\{0,q_1(V\setminus\{v\}),q_2(V\setminus\{v\})\}.
+\]
+The functions $q_j+a$ are rank functions: by diminishing returns the smallest marginal of adding $v$ is $q_j(V)-q_j(V\setminus\{v\})$, and the chosen $a_v$ makes this nonnegative. Both total ranks are $a(V)$. Common routable vectors $y$ correspond bijectively to integral common bases $y+a$. Apply the same counting, convex optimization and sampling theorems, and recover a route separately in each network. An extra independent submodular condition on $y$ would introduce a third rank and is not covered by this argument.
+
+\section{Hardness with two imbalance constraints}
+Let $X,Y,Z$ be three disjoint sets of equal size $q$ and $T\subseteq X\times Y\times Z$ a labeled triple set. The perfect three-dimensional matching problem asks for $q$ triples covering each element of each part once, a classical NP-complete problem \cite{karp}.
+
+Make one vertex for every $x\in X$ and one for every triple $\tau\in T$. For each $\tau=(x,y,z)$ put one arc from $x$ to $\tau$, with capacity interval $[0,1]$. There are no parallel arcs in this reduction. Let $T_y=\{\tau:\tau_Y=y\}$ and $T_z=\{\tau:\tau_Z=z\}$. Instances having an empty part class may be rejected in advance. On the resulting vertex set define
+\begin{align*}
+ g_1(S)&=-|S\cap X|+\sum_{y\in Y}\mathbf1\{S\cap T_y\ne\varnothing\},\\
+ g_2(S)&=-|S\cap X|+\sum_{z\in Z}\mathbf1\{S\cap T_z\ne\varnothing\}.
+\end{align*}
+Each is fully submodular (a modular function plus a coverage rank) and has total zero. The base of each is the direct sum of fixed coordinates $-1$ on $X$ and the partition-matroid base on the triples. This follows from the pair of block upper bounds and total equality, or directly by applying the singleton and complement inequalities to each modular coordinate and using the rank inequalities on the triples. Thus $Df\in B(g_1)$ says that one triple is selected for each $x$ and each $y$, and $Df\in B(g_2)$ says the same for $x$ and $z$. In detail, $(Df)_x=-\sum_{\tau:\tau_X=x}f_\tau$ and $(Df)_\tau=f_\tau$. Integral flows satisfying both conditions are therefore exactly perfect 3D matchings. This is a parsimonious reduction, and membership in NP in this explicit subclass is immediate.
+
+Even the promise that each of the two constraints separately has a feasible integral flow does not remove hardness. It can be checked for the above construction by testing perfect matching in each bipartite projection $X$--$Y$ and $X$--$Z$. If either test fails, the original 3D matching instance is a no-instance; replace it by the following fixed no-instance with both projections feasible: use parts of size two and triples
+\[
+ (1,1,1),\quad (1,2,2),\quad(2,1,2),\quad(2,2,1).
+\]
+No two triples with different first coordinates differ in both remaining coordinates; nevertheless both projections are complete bipartite graphs. If both projection tests succeed, retain the original instance. This proves NP-completeness under the promise. The replacement also preserves the count (both counts are zero in that branch).
+
+Finally a standard FPRAS for the count would allow randomized self-reduction for perfect 3D matching: visit each triple once, deleting it if the estimated count after deletion is positive, and otherwise retaining it, using relative error $1/2$ and individual failure probability inverse polynomial in the number of decisions. With all estimates correct, the final triple set is inclusion-minimal among feasible sets and hence is itself a perfect matching. Verify this deterministically. If the FPRAS were only guaranteed on instances with feasible individual projections, test those projections first and return zero for failure. At each step a positive count stays positive with high probability, and any wrong path is rejected by final verification. The success probability on yes-instances can be made at least $1/2$ by a union bound (or amplified); no-instances never pass verification. Thus NP is contained in RP, and $\mathsf{RP}=\mathsf{NP}$. This proves Theorem~\ref{thm:hard} independently of Input Theorem~\ref{thm:input}.
+
+\section{Scope, examples, and further research}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.43\linewidth}p{0.47\linewidth}@{}}
+\toprule
+Problem & Result assuming Input Theorem~\ref{thm:input}\\
+\midrule
+Bounded integral submodular flows & FPRAS, exact feasibility, almost-uniform sampling\\
+Integral minimizers of separable convex costs & FPRAS, exact optimum, almost-uniform sampling\\
+Distinct routable imbalance vectors & FPRAS, almost-uniform sampling, integral witnesses\\
+Common balance vectors of two networks & FPRAS, almost-uniform sampling, separate witnesses\\
+Two independent imbalance constraints on a flow & NP-complete feasibility (unconditional); no FPRAS unless RP=NP\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{A binary-capacity example.} On two vertices take two parallel arcs from $s$ to $t$, each with capacity $N$, and fix the net imbalance by $Df=(-N,N)$. Then the feasible set consists of $(j,N-j)$, $0\le j\le N$: there are $N+1$ flows and exactly one balance vector. The port set has four elements, independently of $N$. With quadratic cost $(f_1-f_2)^2$ (equivalently minimizing $f_1^2+f_2^2$ on the fixed total), there is one optimal integral flow if $N$ is even and two if it is odd. The theorem handles $N=2^{1000}$ with no unit expansion. This example is not evidence about the running time constant of the imported FPRAS; it exhibits the size and counting distinction.
+
+\paragraph{Why the result is more than an optimization corollary.} The known reduction between various submodular optimization models does not by itself guarantee preservation of integer multiplicities. Our explicit two-port map has a unique inverse, and the optimization reduction cuts out all minimizers by common polymatroid faces rather than an arbitrary additional equality. Similarly \eqref{eq:pattern} counts the image without counting witnesses. These properties are the substantive new deductions, while the hard counting work is the assumed family-114 theorem.
+
+\paragraph{Verification and novelty status.} The companion Python script exhaustively checks small flow instances, weighted-coverage rank transformations, crossing-function truncation examples, the exact face/box description, convex-cost dual certificates, distinct imbalance vectors and the 3D matching reduction. It is a finite test suite, not a proof of the asymptotic FPRAS or a polynomial-time implementation of the black box. The proof above uses classical oracle algorithms as cited and does not require their implementation. The repository survey inspected the three public README files, the OpenAI manuscript catalogue, the source statement of family 114 and the names of the ProveIt incoming archives. A targeted search for approximate counting of submodular flows revealed classical optimization and base-polyhedron results rather than an explicit matching theorem. The incoming binary archives were not comprehensively unpacked or searched, and the literature search is not exhaustive. The theorem is a candidate research advance under the stipulated source assumption; independent novelty and the imported manuscript's correctness remain to be checked. Neither the Anthropic nor the AxiomMath theorem is needed for this particular construction.
+
+\paragraph{Further research questions.} (1) Does an analogous FPRAS hold for weighted Gibbs partition functions with arbitrary discrete-convex costs, rather than only their minimizing states? (2) Can one obtain an expected-polynomial \emph{exact} uniform sampler, not just a total-variation approximation, without assuming a certified deterministic count oracle? (3) Can the reduction accommodate crossing families presented implicitly rather than finite-valued functions on all subsets? (4) Which structured pairs of imbalance constraints avoid the 3D matching obstruction? (5) Is there a direct, more practical counting chain for the two-port representation? (6) Can the exact reductions, including the convex-cost duality argument, be formalized in Lean with a reusable oracle complexity library?
+
+\begingroup\small\begin{thebibliography}{10}\setlength{\itemsep}{2pt}
+\bibitem{parent} Unnamed OpenAI research model, \emph{An FPRAS for Common Integer Polymatroid Bases with Binary Capacities}, October 5, 2026, main theorem in the introduction. \href{https://github.com/openai/math/blob/main/preprints/An-FPRAS-for-Common-Integer-Polymatroid-Bases-with-Binary-Capacities-October-5-2026/build/sections/introduction.tex}{Source statement}; \href{https://github.com/openai/math/tree/main/preprints/An-FPRAS-for-Common-Integer-Polymatroid-Bases-with-Binary-Capacities-October-5-2026}{manuscript directory}. Source blob SHA \texttt{c74bce3869be3469749091b6f3ab60dbf61a81fa}. Assumed here.
+\bibitem{catalog} OpenAI, \emph{Mathematics manuscript collection}, \href{https://github.com/openai/math/blob/main/CONTENTS.md}{catalogue}, family 114; \href{https://github.com/openai/math/blob/main/lean/docs/114.md}{scope of associated Lean formalization} (common matroid bases). Consulted 1 December 2026.
+\bibitem{edmonds} J. Edmonds, Submodular functions, matroids, and certain polyhedra, in \emph{Combinatorial Structures and Their Applications}, Gordon and Breach, 1970, pp. 69--87.
+\bibitem{giles} J. Edmonds and R. Giles, A min-max relation for submodular functions on graphs, \emph{Annals of Discrete Mathematics} 1 (1977), 185--204.
+\bibitem{schrijver} A. Schrijver, \emph{Combinatorial Optimization: Polyhedra and Efficiency}, Springer, 2003 (polymatroid intersection and submodular flows).
+\bibitem{iff} S. Iwata, L. Fleischer and S. Fujishige, A combinatorial strongly polynomial algorithm for minimizing submodular functions, \emph{J. ACM} 48 (2001), 761--777. \href{https://arxiv.org/abs/math/0004089}{Preprint}.
+\bibitem{gls} M. Gr\"otschel, L. Lov\'asz and A. Schrijver, \emph{Geometric Algorithms and Combinatorial Optimization}, Springer, 1988.
+\bibitem{frankkiraly} A. Frank and C. Kir\'aly, Tree-compositions and orientations, \emph{Operations Research Letters} 41 (2013), 336--342. \href{https://doi.org/10.1016/j.orl.2013.03.009}{DOI}.
+\bibitem{karp} R. M. Karp, Reducibility among combinatorial problems, in \emph{Complexity of Computer Computations}, Plenum Press, 1972, pp. 85--103.
+\end{thebibliography}\endgroup
+\end{document}

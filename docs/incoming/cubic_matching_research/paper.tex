@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{xcolor,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{22,46,67}
+\pagestyle{fancy}\fancyhf{}\lhead{\small High-girth cubic perfect matching}\rhead{\small\thepage}\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}\newcommand{\F}{\mathbb F}\newcommand{\Z}{\mathbb Z}\newcommand{\PM}{\mathcal M}\newcommand{\Splus}{\mathbb S_+}\newcommand{\rankpsd}{\operatorname{rank}_{\rm psd}}\newcommand{\Per}{\operatorname{per}}\newcommand{\girth}{\operatorname{girth}}\newcommand{\OPT}{\operatorname{OPT}}
+\setlist{nosep,leftmargin=*}\setlength{\emergencystretch}{2em}
+\title{\textbf{Hard perfect matching on logarithmic-girth cubic graphs}\\[5pt]\large Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation}
+\author{Research note}\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recent permanent circuit lower bounds, positive-shift matching PSD-rank theorem and matching counting algorithms from the specified research releases, we construct a deterministic polynomial-time family of connected, bridgeless, simple cubic graphs $G_n$ on exactly $N=n(2n-3)$ vertices, for even $n\ge32$, with girth at least $\lfloor\log_2 n\rfloor-2$. A face supported on a spanning subgraph of the perfect-matching polytope is linearly isomorphic to that of $K_n$; the isomorphism preserves all odd-cut slack entries. The same graph gives a zero-one projection from its matching generating polynomial to the permanent of order $n/2$. Thus its real shifted odd-cut matrix has PSD rank $2^{\Omega(\sqrt N)}$ for any fixed shift $0<\rho<1$; every common SDP relaxation obeying $x(\delta U)\ge1-\rho$ has this order lower bound, whereas at $\rho=1$ a linear-size LP suffices. Over fields of characteristic different from two the graph's matching polynomial has superpolynomial border arithmetic circuit complexity, with the stronger manuscript-level bound $\exp(\Omega((\log N)^2/(\log\log N)^2))$. Nevertheless its nonnegative rational weighted partition function has an FPRAS, and exact evaluation on zero-one weights takes $2^{O(N/\sqrt{\log N})}$ deterministic time under the cited counting-SAT theorem. The structural advance is a pair of local switch algorithms that boost girth and complete all degree-two vertices, without adding any vertices, preserving both algebraic and polyhedral universality. We prove the transfers and supply exact finite checks. Priority is not established.
+\end{abstract}
+
+\section{Main statements and inputs}
+For a finite simple graph $G=(V,E)$ with $|V|$ even, let $\PM(G)$ denote its perfect matchings and set
+\[
+ Z_G(x)=\sum_{M\in\PM(G)}\prod_{e\in M}x_e,\qquad
+ P(G)=\operatorname{conv}\{\mathbf1_M:M\in\PM(G)\}.
+\]
+Write $\delta_G(U)$ for the edges with exactly one endpoint in $U$. The elementary parity identity $|U|=2|M\cap E(G[U])|+|M\cap\delta_G(U)|$ shows that $x(\delta_G(U))\ge1$ on $P(G)$ whenever $|U|$ is odd. For $\rho\ge0$, define the nonnegative matrix
+\[
+ T_G(\rho)_{U,M}=|M\cap\delta_G(U)|-1+\rho
+ \quad (|U|\text{ odd},\ M\in\PM(G)).
+\]
+The real PSD rank of a nonnegative matrix $T$ is the least $r$ such that $T_{i,j}=\operatorname{tr}(A_i B_j)$ for real symmetric $r$-by-$r$ PSD matrices $A_i,B_j$. No restrictions on their entries or symmetry are imposed.
+
+\begin{theorem}[Structural transfer, independent of the recent claims]\label{th:structure}
+For every even $n\ge32$ there is a deterministic, polynomial-in-$n$ algorithm producing a simple connected bridgeless cubic graph $G_n$ on $N=n(2n-3)$ vertices with
+\[
+ \girth(G_n)\ge g_n:=\lfloor\log_2 n\rfloor-2.
+\]
+There is a spanning subgraph $H_n\subset G_n$, a partition of the vertices into $n$ odd paths $V_i$ of size $2n-3$, and one distinguished edge $e_{ij}$ between each pair $V_i,V_j$, with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item Each $M\in\PM(K_n)$ has exactly one lift $\widehat M\in\PM(H_n)$, and these are all the perfect matchings of $H_n$. The restriction of the edge-incidence vector to the coordinates $e_{ij}$ gives a linear isomorphism of the face $\{x\in P(G_n):x_e=0\ (e\notin H_n)\}$ onto $P(K_n)$.
+\item With $\widehat U=\bigcup_{i\in U}V_i$, for every $U\subseteq[n]$ and every $M\in\PM(K_n)$,
+\[
+ |\widehat M\cap\delta_{G_n}(\widehat U)|=|M\cap\delta_{K_n}(U)|,\qquad
+ |\widehat U|\equiv |U|\pmod2.
+\]
+Consequently $T_{K_n}(\rho)$ is a submatrix of $T_{G_n}(\rho)$ for every $\rho\ge0$.
+\item Set the path weights to $1$, the added-edge weights to $0$, and the $e_{ij}$ weights to independent $y_{ij}$. Then $Z_{G_n}$ becomes $Z_{K_n}(y)$ as an identity over $\Z$. Setting the $y_{ij}$ within either half of $[n]$ to zero gives $\Per_{n/2}$. All substitutions are $0$, $1$ or variables.
+\end{enumerate}
+\end{theorem}
+
+A \emph{common SDP relaxation of order $r$} means $Q=\pi(L\cap\Splus^r)$, with $L$ an affine subspace of symmetric matrices and $\pi$ affine, containing $P(G)$. The slice and map are independent of the costs to be optimized. Multiple PSD blocks are counted by the sum of their orders. We allow arbitrary real coefficients, unbounded sets and nonclosed projections.
+
+\begin{theorem}[Complexity separation]\label{th:main}
+Use the graphs in Theorem~\ref{th:structure}. Assume the inputs listed below. As even $n\to\infty$:
+\begin{enumerate}[label=(\alph*)]
+\item For each fixed $0\le\rho<1$, every common SDP relaxation satisfying $x(\delta_{G_n}(U))\ge1-\rho$ for all odd $U$ has order $2^{\Omega_\rho(\sqrt N)}$. It suffices to require these inequalities only for odd unions of the paths $V_i$. At $\rho=1$, the fractional perfect-matching polytope gives a common relaxation of order $3N/2$.
+\item Over every field of characteristic other than two, the Laurent-series border arithmetic circuit size of $Z_{G_n}$ is at least
+\[
+ \exp\!\left(\Omega\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right).
+\]
+The stronger quantitative input is manuscript-level; using just Anthropic's stated formal theorem gives $\exp(\Omega((\log N)^{4/3}))$. The same bounds apply to approximation of only the homogeneous component of degree $N/2$ (with possibly smaller constants).
+\item For binary-encoded nonnegative rational weights, $Z_{G_n}(w)$ admits a uniform fully polynomial randomized approximation scheme (FPRAS), including exact detection of zero. There is also a polynomial-time randomized algorithm sampling a perfect matching within any prescribed total-variation error of its weighted Gibbs distribution, when the partition function is positive.
+\item On zero-one edge weights, exact deterministic evaluation takes $2^{O(N/\sqrt{\log N})}$ bit time using the sparse counting-SAT input. There is no asserted polynomial exact algorithm.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Imported statements and their status.} We use four explicitly separated inputs, taking the releases' claims as true at the user's request. We do not reprove or certify them here.
+\begin{enumerate}[label=\textbf{I\arabic*.}]
+\item OpenAI family 126 \cite{psd}: for each fixed $0<\rho<1$, $\rankpsd T_{K_n}(\rho)\ge2^{c_\rho n}$ for all sufficiently large even $n$. This is the paper-level claim. The repository's Lean scope note explicitly records a weaker superpolynomial statement for selected unshifted matrices and exact affine lifts, not the exponential positive-shift theorem.
+\item Anthropic's \texttt{vp-vnp} \cite{anthropic}: over fields of characteristic $\ne2$, the permanent of order $m$ needs more than $m^{c(\log_2 m)^{1/3}}$ gates even for approximating circuits over Laurent series. Its statement counts input gates as well as addition/multiplication gates; subtraction changes this by at most a constant factor. OpenAI family 379 \cite{strong}: the November 24 manuscript gives the stronger $\exp(c(\log m)^2/(\log\log m)^2)$ bound even for approximation of the degree-$m$ coefficients. The latter quantitative claim is not in the corresponding Lean scope; we distinguish the fallback throughout.
+\item OpenAI family 113 \cite{fpras}: unweighted perfect matching count in every finite simple graph admits an FPRAS in worst-case bit time polynomial in input length, inverse relative error, and the log of inverse failure probability, returning zero with certainty if no perfect matching exists.
+\item Anthropic's \texttt{eth} \cite{eth}: a uniform deterministic machine counts satisfying assignments of fixed-width $k$-CNFs in time $2^{O(\min\{k^2 v\log\log v/\sqrt{\log v},\, k m/\sqrt{\log m}\})}$, for $v\ge4$ occurring variables and $m\ge2$ clauses. Only the sparse $k=3$, $m=O(v)$ case is used.
+\end{enumerate}
+The first three properties are independent of I4; the structural theorem is independent of all four. No arithmetic or analytic number theory premise is used. In particular, the AxiomMath ERH source \cite{erh} was surveyed but is not a dependency.
+
+\section{A matching-preserving path replacement}
+For each $i\in[n]$, take a disjoint path $V_i=(v_{i,1},\ldots,v_{i,2n-3})$. Its $n-1$ vertices of odd index are called ports. Assign the labels $j\ne i$ bijectively to the ports of $V_i$; call the port with label $j$ $p_{ij}$. Connect $p_{ij}$ and $p_{ji}$ by an external edge $e_{ij}$ for every unordered pair $\{i,j\}$. Call the resulting graph $H$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.72cm,y=0.72cm,>=stealth, every node/.style={font=\small}]
+\foreach \j in {0,...,8}{\fill[ink] (\j,0) circle (2pt);}
+\draw[gray] (0,0)--(8,0);
+\foreach \j in {0,2,4,6,8}{\draw[gray,dashed] (\j,0)--(\j,0.7);\node[above] at (\j,0.7) {port};}
+\draw[blue!70!black,very thick] (0,0)--(1,0) (2,0)--(3,0) (5,0)--(6,0) (7,0)--(8,0) (4,0)--(4,0.7);
+\node[below=4pt] at (4,0) {selected port};
+\end{tikzpicture}
+\par\small Figure 1. A path with five ports. One external edge is selected; the remaining path edges are forced.
+\end{center}
+
+Every path has odd cardinality. A perfect matching of $H$ therefore uses at least one external edge at its ports. If at least two ports are selected, two consecutive selected ports in path order have indices differing by a positive even integer. The open interval between them contains an odd number of vertices, none matched externally. Their induced path cannot be perfectly matched. Hence exactly one port is selected. Conversely, deleting any one odd-indexed vertex leaves two paths of even length in vertices. Each has a unique perfect matching, by induction using its endpoint. Thus a choice of external edges is feasible precisely when it is a perfect matching on the $n$ labels, and its completion is unique. This works for \emph{every} assignment of labels to ports.
+
+The graph is simple: the external edges go between different paths, and there is exactly one per pair. Its minimum degree is two and maximum degree three. For each path there are $n-3$ interior ports of degree three, $n-2$ nonports of degree two, and two endpoint ports of degree two. Consequently
+\[
+ |V(H)|=N=n(2n-3),\qquad \#\{v:\deg_H v=2\}=n^2=:D.
+\]
+The number $D$ is even. All path assignments give a connected graph. It is bridgeless: an external edge can be bypassed along the two other edges of a triangle of labels, traversing the appropriate paths. Deleting an internal path edge leaves both parts with at least one port; their distinct port labels lead to distinct other paths, connected by an external edge. This also gives a bypass. A triangle of labels lifts to an odd cycle because the internal port-to-port distances are even. In particular $H$ is not bipartite. We will preserve the path skeleton and external-edge labeling throughout.
+
+\section{Girth amplification without subdivisions}
+We first record a switch lemma. In a graph of maximum degree three, the radius-$h$ ball about a vertex has cardinality at most
+\[
+ b_h=1+3(1+2+\cdots+2^{h-1})=3\cdot2^h-2.
+\]
+This follows by counting nonbacktracking paths. The union of two such balls contains at most $2b_h$ vertices.
+
+\begin{lemma}[Port switch]\label{lem:switch}
+Suppose $H$ has girth at least $h\ge3$ and has a cycle of length $h$. If $n-1>2b_h$, one can change only two port labels at one path to destroy at least one $h$-cycle and create no cycle of length at most $h$.
+\end{lemma}
+\begin{proof}
+The cycle contains an external edge, say $pq$ between paths $V_i,V_j$, since the disjoint path edges form a forest. Among the $n-1$ external edges incident to $V_i$, the endpoints are all distinct (they use distinct ports at $V_i$ and belong to distinct other paths). At most $2b_h$ of these edges have an endpoint in the union of the radius-$h$ balls about $p,q$. Choose an edge $rs$ disjoint from that union, with $r\in V_i$ and $s\in V_k$, where $k\notin\{i,j\}$. Delete $pq$ and $rs$, and insert $ps$ and $rq$. This simply exchanges the labels $j,k$ on the two ports $p,r$ of $V_i$. Simplicity and degrees are preserved.
+
+Let $H^-$ be the graph after the two deletions. Every path between $\{p,q\}$ and $\{r,s\}$ in $H^-$ has length greater than $h$, since it is also a path in the old graph. Every path in $H^-$ from $p$ to $q$, or from $r$ to $s$, has length at least $h-1$: adding the respective deleted edge to a shortest such path would otherwise create a cycle shorter than $h$ in the old graph.
+
+A new simple cycle using only one inserted edge must contain an old cross-pair path, hence has length greater than $h$. A new simple cycle using both inserted edges decomposes, after removing them, into two old paths. The endpoints are paired either as $(p,r),(q,s)$ or as $(p,q),(r,s)$. In the first case both paths have length greater than $h$; in the second each has length at least $h-1$, giving a cycle of length at least $2h>h$. This exhausts the possibilities. The chosen $h$-cycle is removed because its edge $pq$ is gone. No cycle of length at most $h$ is added.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.7cm,every node/.style={font=\small}]
+\foreach \x/\s in {0/p,2/r}{\fill[ink] (\x,1) circle(2pt);\node[above] at (\x,1) {$\s$};}
+\foreach \x/\s in {0/q,2/s}{\fill[ink] (\x,-1) circle(2pt);\node[below] at (\x,-1) {$\s$};}
+\draw[gray,dotted,thick] (0,1)--(2,1);\draw[thick] (0,1)--(0,-1) (2,1)--(2,-1);
+\node at (1,-1.75) {before};
+\draw[->,thick] (2.7,0)--(3.5,0);
+\foreach \x/\s in {4.2/p,6.2/r}{\fill[ink] (\x,1) circle(2pt);\node[above] at (\x,1) {$\s$};}
+\foreach \x/\s in {4.2/q,6.2/s}{\fill[ink] (\x,-1) circle(2pt);\node[below] at (\x,-1) {$\s$};}
+\draw[gray,dotted,thick] (4.2,1)--(6.2,1);
+\draw[blue!70!black,thick] (4.2,1)--(6.2,-1) (6.2,1)--(4.2,-1);
+\node at (5.2,-1.75) {after};
+\end{tikzpicture}
+\par\small Figure 2. The two upper ports lie on the same path. The other pair is chosen far from the first pair in the current graph. The crossing in the drawing is not a vertex.
+\end{center}
+
+\paragraph{Iterating the switch.} Set $g=\lfloor\log_2 n\rfloor-2$. For $n\ge32$, $g\ge3$, and for every $3\le h<g$,
+\[
+ 2b_h=6\cdot2^h-4\le6\cdot2^{g-1}-4\le 3n/4-4<n-1.
+\]
+Starting at $h=3$, remove all $h$-cycles using Lemma~\ref{lem:switch}; once finished, increase $h$ by one. Throughout the stage the number of $h$-cycles strictly decreases, with no shorter cycles introduced. Therefore the final path graph $H_n$ has girth at least $g$.
+
+This is a \emph{deterministic polynomial-time} algorithm, not just an existence proof. Fix lexicographic choices. At stage $h$, search the external edges: a shortest path between the endpoints after deleting that edge of length $h-1$ witnesses a cycle of length $h$. Breadth-first search decides this. At most $N\cdot3\cdot2^{h-1}$ directed nonbacktracking walks of length $h$ can start in the graph, bounding the number of its $h$-cycles. As $2^g\le n/4$, the total number of switches over all stages is $O(N2^g)=O(n^3)$ (a geometric sum). Each search and switch is polynomial in $n$. The invariant of all previous arguments is maintained, and no additional vertices have been introduced.
+
+\section{Cubic completion at the same girth and size}
+It remains to add a disjoint matching of new edges on the set of degree-two vertices. We give an explicit greedy-and-switch completion, rather than attaching large high-girth graphs.
+
+\begin{lemma}[Completion by switching]\label{lem:completion}
+Let $J$ be a simple graph of girth at least $g\ge3$, with degrees two or three, and let $D$ be its even number of degree-two vertices. If $(D-b_{g-2})/2>2b_g$, then there is a polynomial-time algorithm completing $J$ to a simple cubic graph on the same vertices, still of girth at least $g$, by adding a matching of edges on the original degree-two vertices.
+\end{lemma}
+\begin{proof}
+Maintain the original edges and a partial matching $A$ of added edges. A vertex in the deficiency set is uncovered if it is not incident to $A$. There are an even number of uncovered vertices. Pick an uncovered $u$. If there is another uncovered $v$ at distance at least $g-1$ (including infinite distance), add $uv$; this cannot create a cycle of length below $g$.
+
+Otherwise all uncovered vertices lie in the radius-$g-2$ ball around $u$, hence their number is at most $b_{g-2}$. Pick any other uncovered vertex $v$. There are more than $2b_g$ edges in $A$ by the assumed inequality. Their endpoints are pairwise disjoint, so there is an edge $xy\in A$ both of whose endpoints lie outside the radius-$g$ balls about $u$ and $v$. Remove $xy$ and add $ux$ and $vy$. This increases the cardinality of the partial matching by one.
+
+After the removal, any path from $x$ to $y$ has length at least $g-1$, since the old graph had girth at least $g$. All paths from either $x$ or $y$ to either $u$ or $v$ have length greater than $g$. A cycle using exactly one of $ux,vy$ uses a long cross path. A cycle using both consists of the two new edges and two old paths, either pairing $u$ with $v$ and $x$ with $y$, or pairing $u$ with $y$ and $v$ with $x$. In the former case the $x$--$y$ path alone has length at least $g-1$; in the latter both paths are longer than $g$. Neither case gives a cycle shorter than $g$. The added edges are between nonadjacent distinct vertices. Degrees remain at most three and original edges are not changed.
+
+Each step covers two more vertices, so after $D/2$ iterations the completion is cubic. Distances and the far-edge search use breadth-first search and finite scans, taking polynomial time in the graph size.
+\end{proof}
+
+For $H_n$, $D=n^2$, $2^g\le n/4$, $b_{g-2}\le 3n/16$, and $2b_g\le 3n/2$. The inequality of Lemma~\ref{lem:completion} follows for $n\ge32$. Let $G_n$ be the completed graph. It has the same $N$ vertices and girth at least $g$. It is connected because it contains $H_n$. It is bridgeless because each old edge already belongs to a cycle and each new edge joins vertices connected by an old path. This proves the graph-construction part of Theorem~\ref{th:structure}.
+
+\section{Simultaneous algebraic and odd-cut universality}
+Let $A=E(G_n)\setminus E(H_n)$ be the added matching. On $P(G_n)$ the functional $\sum_{e\in A}x_e$ is nonnegative and its minimum is zero, achieved by any lifted matching. Its zero face is exactly the convex hull of incidence vectors of matchings avoiding $A$. The path argument gives a bijection from these matchings to $\PM(K_n)$. Projection onto the external-edge coordinates thus gives $P(K_n)$.
+
+In fact the inverse is linear on this face: for an internal edge $f$ of a path $V_i$, its incidence in the lift is one exactly for a fixed subset $J_f$ of choices of the externally matched port (determined by the two forced path matchings). For $z\in P(K_n)$, the coordinate of $f$ is therefore $\sum_{j\in J_f}z_{ij}$. The external coordinates are $z_{ij}$ and the added coordinates are zero. These formulas, verified on all matching vertices and hence on their convex hull, provide the linear inverse. This proves (i).
+
+For $U\subseteq[n]$, the union $\widehat U=\bigcup_{i\in U}V_i$ has parity $|U|$ because each path has odd size. No path edge crosses this union; an external edge $e_{ij}$ crosses exactly when $\{i,j\}$ crosses $U$. The lift uses no added edges. Thus the odd-cut counts agree entry by entry, proving (ii), including the shifted matrices for all $\rho$.
+
+The same bijection proves the polynomial identity: zero the added-edge weights, assign path weights $1$, and external weights $y_{ij}$. A unique monomial for each $M\in\PM(K_n)$ remains, with weight $\prod_{ij\in M}y_{ij}$. Splitting $[n]$ into equal halves and zeroing all same-half external edges leaves exactly the matchings of the complete bipartite graph. Their monomial sum is $\Per_{n/2}$. This proves (iii). In particular, all reductions are literal projections, not interpolation, division, or exponential summation. The vertex count $\Theta(n^2)$ is optimal in order for any bounded-degree graph whose edge-variable polynomial projects to a permanent of order $n/2$: the latter depends on $(n/2)^2$ distinct variables, so at least that many host edge variables are needed. This is an optimality assertion for this reduction model, not an upper bound on arbitrary SDP hardness.
+
+\section{Semidefinite lower bounds and the one-unit threshold}
+Taking a submatrix cannot increase PSD rank. Thus I1 and (ii) give, for fixed $0<\rho<1$,
+\[
+ \rankpsd T_{G_n}(\rho)\ge \rankpsd T_{K_n}(\rho)\ge 2^{c_\rho n}=2^{\Omega_\rho(\sqrt N)}.
+\]
+The same follows for $\rho=0$: a PSD factorization of the unshifted matrix yields one of its positive shift by adjoining a scalar block of size one. We now establish the formulation lower bound, allowing degenerate affine slices.
+
+\begin{lemma}[Nonnegative affine functions on a PSD lift]\label{lem:factor}
+Suppose $Q=\pi(L\cap\Splus^r)$ is nonempty. Let $z_j\in Q$ and let $\ell_i$ be affine functions nonnegative throughout $Q$. The finite nonnegative matrix $S_{ij}=\ell_i(z_j)$ has real PSD rank at most $r+1$.
+\end{lemma}
+\begin{proof}
+First reduce to the smallest face of $\Splus^r$ containing the feasible slice. Explicitly, let $W$ be the span of ranges of all feasible PSD matrices. A finite number suffice to span $W$, and their average is positive definite on $W$. Compress all matrices to $W$. The compressed affine slice has a strictly feasible point, in dimension $r'\le r$, and gives the same $Q$. If $r'=0$, then $Q$ is a point and the claimed bound is immediate.
+
+Write $\ell_i(\pi(Y))=\langle C_i,Y\rangle+d_i$ and the affine equations as $\mathcal A(Y)=b$. The infimum $\beta_i$ of this objective is finite and nonnegative: all values are nonnegative and a feasible point exists. By finite-dimensional SDP strong duality (strict primal feasibility and finite infimum), the dual attains the same value: there is a multiplier $\lambda_i$ with $C_i-\mathcal A^*\lambda_i=:A_i\succeq0$ and $\beta_i=d_i+\langle b,\lambda_i\rangle$. Hence on feasible $Y$, $\ell_i(\pi(Y))=\operatorname{tr}(A_iY)+\beta_i$. Choose a feasible lift $Y_j$ of each $z_j$. The factors $\operatorname{diag}(A_i,\beta_i)$ and $\operatorname{diag}(Y_j,1)$ are PSD and have trace product $S_{ij}$. Their order is $r'+1\le r+1$. No primal optimizer or closedness of $Q$ is required.
+\end{proof}
+
+Apply Lemma~\ref{lem:factor} to the lifted matching vectors and functions $\ell_U(x)=x(\delta_{G_n}(\widehat U))-1+\rho$. All these functions are nonnegative on the hypothesized $Q$, and their value matrix is exactly $T_{K_n}(\rho)$. Therefore $r+1\ge2^{c_\rho n}$ for fixed $0<\rho<1$. If $\rho=0$, use the same argument with, for example, $\rho'=1/2$, since the stronger unshifted constraints imply the shifted ones. This proves (a)'s lower bound, including exact lifts. It proves it even for the restricted family of odd unions of paths.
+
+At $\rho=1$, every odd-cut condition reduces to nonnegativity of a sum of edge variables. The fractional perfect-matching polytope
+\[
+ Q_{\rm frac}=\{x\in\R^{E(G_n)}:x\ge0,\ \sum_{e\ni v}x_e=1\ (v\in V(G_n))\}
+\]
+contains $P(G_n)$, satisfies these conditions, and has an SDP lift with one diagonal PSD matrix of order $|E(G_n)|=3N/2$. This establishes a sharp constant-additive threshold for odd-cut feasibility (not a claim for $\rho$ depending on $N$ and tending to $1$).
+
+\begin{corollary}[All constant approximation factors]
+Fix $\alpha\ge1$. A common SDP relaxation containing $P(G_n)$ and giving, for every nonnegative rational edge-cost vector $c$,
+\[
+ \inf_{x\in Q}c\cdot x\ge\frac{1}{\alpha}\min_{M\in\PM(G_n)}c\cdot\mathbf1_M
+\]
+requires order $2^{\Omega_\alpha(\sqrt N)}$. This holds even if the guarantee is required only for strictly positive rational costs.
+\end{corollary}
+\begin{proof}
+For the zero-one indicator of an odd cut, the true minimum is at least one, so the guarantee yields the condition with $\rho=1-1/\alpha$. If the guarantee is restricted to positive costs, replace the cut indicator $c$ by $c+\eta\mathbf1$ for positive rational $\eta\to0$. For each fixed $x\in Q$ the guarantee bounds its linear objective from below. Taking the limit is valid pointwise because the minimum over finitely many matchings is continuous. The same cut inequality follows without assuming $Q$ bounded. Apply (a).
+\end{proof}
+This is a representation lower bound, not a runtime lower bound for optimizing matching objectives. In fact ordinary matching optimization is polynomial-time solvable even on arbitrary graphs. The unshifted LP hardness already follows from Rothvo\ss's classical complete-graph lower bound \cite{roth}; the robust PSD claim uses I1.
+
+\section{Border circuit lower bounds}
+A size-$s$ Laurent-series approximating circuit over a field $F$ is a division-free circuit over $F((t))$ with polynomial output $q$ whose coefficients are regular at $t=0$ and reduce to those of the target. Negative powers of $t$ in intermediate gates are permitted. Under a substitution of variables by $0,1$ or other variables, the circuit size does not increase (up to at most constant overhead for a convention counting inputs), and coefficientwise reduction commutes with the substitution, since $q$ is a finite polynomial in its variables. Therefore the border size of $Z_{G_n}$ is at least the permanent lower bound of I2 at $m=n/2$.
+
+Since $N=n(2n-3)$, $\log m=\tfrac12\log N+O(1)$ and $\log\log m=\log\log N+O(1)$. The claimed manuscript bound and the weaker formal-statement fallback in (b) follow, for every fixed characteristic other than two. A lower bound for circuits approximating only the degree-$m$ coefficients of the permanent applies in particular to full coefficientwise approximation of it. We make no claim in characteristic two.
+
+For completeness, suppose the approximating circuit for the host polynomial is required to match only the degree-$d$ component, where $d=N/2$. The output's $d$-component has regular coefficients reducing to $Z_{G_n}$ (which is homogeneous of degree $d$). Compute it by truncating each gate to homogeneous components of degrees $0,\ldots,d$. Addition is componentwise; multiplication uses the convolution sum $\sum_{i+j=k}a_i b_j$. This constructs the desired component with $O((d+1)^2s+d)$ gates. Then apply the full projection. The polynomial overhead is absorbed in either superpolynomial bound by reducing the absolute constant in the exponent. This proves the degree-component claim.
+
+\paragraph{Why the restriction is substantive.} The full family is multiaffine with one variable per edge, degree $N/2$, and coefficients zero or one. It is in VNP by an explicit Boolean witness on edges: for $b_e\in\{0,1\}$ the product over vertices of
+\[
+ \sum_{e\ni v} b_e\prod_{f\ni v,\ f\ne e}(1-b_f)
+\]
+is the indicator that the witness is a perfect matching. Multiply by $\prod_e(1-b_e+b_ex_e)$ and sum over the $b_e$. This uses a polynomial-size verifier even over finite fields. The permanent projection gives VNP-completeness under the usual polynomial projections in characteristic different from two, using the classical completeness of permanent \cite{valiant}. Thus all of the algebraic hardness is compatible with bounded degree and tree-like neighborhoods of radius up to roughly $g/2$.
+
+\section{Bit-efficient weighted approximate counting}
+The cited FPRAS is for unweighted graphs. A naive multiplicity gadget of size proportional to an integer weight is not polynomial in its binary length. We therefore prove a logarithmic-size gadget, so that (c) uses only I3 as stated.
+
+\begin{lemma}[Binary-weight matching gadget]\label{lem:weights}
+For every nonnegative integer $w$, there is a finite simple bipartite graph $B_w$ with two terminals $s'$ and $t'$ in opposite parts and $O(1+\log(1+w))$ vertices and edges, whose numbers of perfect matchings after deleting terminals are
+\begin{center}
+\begin{tabular}{ccccc}\toprule
+Deleted terminals & none & $s'$ only & $t'$ only & both\\\midrule
+Number & $1$ & $0$ & $0$ & $w$\\\bottomrule
+\end{tabular}
+\end{center}
+The construction is deterministic in time polynomial in the bit length of $w$.
+\end{lemma}
+\begin{proof}
+Construct a simple directed acyclic graph $D$ with distinct source $s$ and sink $t$ and exactly $w$ directed $s$--$t$ paths. For $w=0$ use two isolated vertices. For $w\ge1$, start with $s$ carrying the trivial path count one. Reading the binary expansion after its leading one, replace current vertex $v$ by a new vertex $v'$ reached from $v$ through two distinct new intermediate vertices, and add the arc $s\to v'$ if the next bit is one. Then the path count at $v'$ is twice the old count plus the bit. After all bits, append a new sink $t$ by a single arc. All arcs go forward, are simple, and there are $O(1+\log(1+w))$ vertices and arcs.
+
+Replace each $u\in V(D)$ by a left vertex $L_u$ and right vertex $R_u$ and an identity edge $L_u R_u$. For each arc $u\to v$ add $L_u R_v$. Set $s'=R_s$, $t'=L_t$. With neither terminal deleted, a matching of the equal parts defines a bijection of labels. Nonidentity edges would form directed cycles, impossible in a DAG. Thus the identity matching is unique. Deleting exactly one terminal makes the part sizes unequal, giving zero. Deleting both yields a bijection from the remaining left labels (all except $t$) to right labels (all except $s$). Its nonidentity edges form one directed path from $s$ to $t$, plus possible directed cycles. Acyclicity excludes cycles; the path is forced to start at $s$ (no available $R_s$) and end at $t$ (no available $L_t$). Conversely each directed $s$--$t$ path, together with identities off the path, gives one such matching. There are $w$ of these.
+\end{proof}
+
+For integer weights $w_e\ge0$ on any simple graph, replace each edge $uv$ by its own gadget $B_{w_e}$, adding connectors $u s'$ and $v t'$ and deleting the original edge. Use a fixed orientation of the endpoints merely to name the connectors. Gadgets are disjoint from each other and from original vertices. By Lemma~\ref{lem:weights}, each gadget uses either neither or both connectors; the used edges at original vertices form a perfect matching. The number of extensions of $M$ is $\prod_{e\in M}w_e$. The new graph is simple, and its unweighted count equals the integer-weighted partition function exactly.
+
+For rational nonnegative weights $w_e=a_e/b_e$, with integer $a_e\ge0,b_e\ge1$, set $B=\prod_e b_e$ and $W_e=Bw_e\in\Z_{\ge0}$. Every perfect matching has exactly $N/2$ edges, hence $Z_G(w)=B^{-N/2}Z_G(W)$. If $L$ is total binary input length (including the graph), then each $W_e$ has $O(L)$ bits, the entire transformed graph has $O(L^2)$ vertices and edges, and $B^{N/2}$ has polynomial bit length. Run I3 on this graph and rescale by $B^{-N/2}$. Relative error, failure probability and exact zero detection are unchanged. The result is a true bit-complexity FPRAS, not a pseudopolynomial parallel-edge construction. The auxiliary counting graph need not be cubic or high-girth; the input graph $G_n$ is.
+
+\paragraph{Sampling consequence.} If $Z_G(w)>0$, choose a vertex $v$ and recursively select its partner $u$ among the remaining neighbors with probabilities proportional to $w_{uv}Z_{G-\{u,v\}}(w)$. Exact weights would give exactly the Gibbs distribution by partitioning all matchings according to their edge at $v$. With FPRAS estimates of all these values at each step, of relative error $\eta$, positive true entries remain positive on successful calls, and zero entries are exactly zero. The normalized estimated probabilities differ from the true ones by a factor in $[(1-\eta)/(1+\eta),(1+\eta)/(1-\eta)]$, hence total variation at most $2\eta/(1-\eta)$. Take $\eta=\varepsilon/(16N)$ and failure probability per call at most $\varepsilon/(8N^2)$ for $0<\varepsilon<1$. There are at most $N^2$ calls, even on adaptive execution, so the probability of any failed call is at most $\varepsilon/8$ by conditional union bound. Approximate the rational probabilities by a distribution on a dyadic grid to variation at most $\varepsilon/(8N)$ at each step (round cumulative sums on a grid of size polynomial in $N/\varepsilon$). Use fresh bounded random bits to sample it. On impossible prefixes or all-zero estimates return any fixed output or failure symbol. Coupling stepwise while estimates are successful gives total variation less than $\varepsilon$ after at most $N/2$ steps, including failure mass. If a perfect matching output is required on every execution, replace failure or invalid outputs by a fixed positive-weight matching found by ordinary maximum matching on positive-weight edges. This preserves the error bound. All operations have worst-case polynomial bit cost in $L,\varepsilon^{-1}$. The FPRAS and sampler are numerical randomized algorithms, not Laurent-series circuits or common PSD representations.
+
+\section{Exact subexponential evaluation on binary weights}
+For zero-one weights delete the edges of weight zero, leaving maximum degree at most three. If a vertex is isolated the answer is zero. Otherwise introduce one Boolean variable $b_e$ for each remaining edge. At each vertex put one at-least-one clause and the at-most-one clauses for every pair of its incident edges. Since the degree is at most three, this is a 3-CNF (clauses of length at most three) with at most $3N/2$ variables and $4N$ clauses. Every variable occurs. Its satisfying assignments are exactly the perfect matchings: there is no multiplicity from auxiliary variables. For finitely many very small formulas count directly. Input I4 with the clause term in its bound gives deterministic exact time $2^{O(N/\sqrt{\log N})}$: $m\le4N$ and $m/\sqrt{\log m}$ is eventually increasing, and encoding/preprocessing costs are polynomial. The count has at most $O(N)$ bits since at most $2^{3N/2}$ edge sets exist. This proves (d). No time bound for large rational weights as a function of $N$ alone is asserted.
+
+\section{Significance, comparison, and checks}
+\paragraph{What is gained.} Dense complete graphs are not locally tree-like and have $\Theta(n^2)$ edges at $n$ vertices. The construction uses exactly the same order of edge variables in a genuinely cubic host, with growing girth, and preserves two very different witnesses of hardness simultaneously. The quantitative SDP lower bound loses only the square-root factor in the vertex parameter that is inherent to this quadratic-size projection approach. The additive relaxation threshold is fixed at one despite the high girth. Together with approximate counting and sampling, the result separates algebraic representation, common convex representation, and numerical computational efficiency in one sparse family.
+
+\paragraph{Related work and priority.} The user-supplied ProveIt incoming folder \cite{incoming} contains related research. We inspected the central-directory listings and manuscript introductions of \texttt{logarithmic\_girth\_hardcore\_circuits.zip}, \texttt{checkerboard-permanent.zip}, and \texttt{geometric\_sdp\_lower\_bounds.zip}. The first treats independence polynomials on cubic \emph{bipartite} graphs, with polynomial-size (not the present exact quadratic-size) gadgets and finite-group completion; the second treats a vertex-weighted matching polynomial on a planar square grid, and direct spectrahedral representations; the third gives different matching and TSP SDP bounds for geometric cost families. We do not claim novelty for degree splitting, the two-switch technique in general, or the already-known complete-graph hardness. The candidate new contribution is the exact quadratic-size, girth-preserving matching-face and odd-cut embedding, and its combination with the stated circuit, rank and approximation consequences. A targeted search also identified prior constant-factor metric matching SDP lower bounds \cite{pokutta}. None of the inspected related items provides this same high-girth cubic odd-cut transfer. This was not an exhaustive literature or archive review, so firstness and breakthrough status are not established.
+
+\paragraph{Executable checks.} The included \texttt{construction.py} independently generates the labeled graphs, verifies the edge partition, cubicity and girth by breadth-first search, enumerates small matching sets and compares every odd-cut matrix entry, and verifies the integer-weight gadget by exact enumeration. On the deliberately stronger-than-guaranteed small instance $n=32$, target girth $10$, it executed 30 port switches and two completion switches, giving $N=1952$. The following results are actual finite runs; see \texttt{verification.txt} for the transcript.
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+$n$ & $N$ & girth at least & port switches & completion switches\\\midrule
+4 & 20 & 3 & 0 & 0\\
+6 & 54 & 4 & 0 & 0\\
+8 & 104 & 5 & 0 & 1\\
+16 & 464 & 8 & 0 & 1\\
+32 & 1952 & 10 & 30 & 2\\
+64 & 8000 & 6 & 0 & 1\\
+128 & 32384 & 5 & 0 & 1\\\bottomrule
+\end{tabular}
+\end{center}
+For $n=4,6,8$, respectively, the program checked all $3,15,105$ lifted matchings, and $24,480,13440$ odd-cut/matching pairs. It also checked signed integer specializations and all four terminal signatures for every integer $0\le w\le64$, and a weighted $K_4$ instance of count $28$. These are finite sanity checks, not a substitute for the proofs or a Lean formalization. The external circuit, PSD rank and FPRAS algorithms are not run or independently verified.
+
+\paragraph{Further research questions.}
+Can a direct sparse PSD-rank proof improve $2^{\Omega(\sqrt N)}$ to $2^{\Omega(N)}$ on cubic expanders of logarithmic girth, rather than using a complete-graph face? Can one impose expansion, large cyclic edge-connectivity or a prescribed embedding while retaining the odd-cut isomorphism? Is there a logarithmic-girth cubic family with a larger quantitative border lower bound through a smaller-variable hard polynomial? Can the weighted FPRAS be made deterministic on these graphs, or extended to controlled signed/complex weights without a sign problem? Finally, the switch arguments and the gadget identities are suitable for separate Lean formalization; the stronger imported quantitative statements would still have to be supplied as hypotheses until formalized.
+
+\begin{thebibliography}{9}\small
+\bibitem{psd} OpenAI, \emph{Exponential PSD rank of positively shifted matching matrices}, Oct. 5, 2026. \href{https://github.com/openai/math/tree/main/preprints/Exponential-PSD-rank-of-positively-shifted-matching-matrices-October-5-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/126.md}{Lean scope note}.
+\bibitem{anthropic} Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, 2026. \href{https://github.com/anthropics/formal-math/tree/main/vp-vnp}{Project}; \href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}{exact Lean statement}.
+\bibitem{strong} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, Nov. 24, 2026. \href{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/379.md}{Lean scope note}.
+\bibitem{fpras} OpenAI, \emph{A fully polynomial randomized approximation scheme for perfect matchings in general graphs}, Sept. 23, 2026. \href{https://github.com/openai/math/tree/main/preprints/A-Fully-Polynomial-Randomized-Approximation-Scheme-for-Perfect-Matchings-in-General-Graphs-September-23-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/113.md}{Lean scope note}.
+\bibitem{eth} Claude (Anthropic), \emph{A $2^{o(n)}$ time algorithm for 3-SAT}, 2026. \href{https://github.com/anthropics/formal-math/tree/main/eth}{Project}; \href{https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean}{Lean statement}.
+\bibitem{erh} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, Nov. 2026. \url{https://github.com/AxiomMath/erh-totally-real}. Surveyed, not used.
+\bibitem{incoming} VladimirReshetnikov/ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}{Incoming research archives}, inspected Dec. 1, 2026; specific archives identified above and in \texttt{sources.md}.
+\bibitem{roth} T. Rothvo\ss, \emph{The matching polytope has exponential extension complexity}, J. ACM 64(6), 2017. \href{https://doi.org/10.1145/3127497}{DOI: 10.1145/3127497}.
+\bibitem{pokutta} S. Pokutta, \emph{SDP hardness of approximation via shifted matching reductions}, Lemmata, Nov. 27, 2026. \href{https://lemmata.iol.berlin/t/extended-formulations}{Topic listing}. Related formulation results, not a dependency.
+\bibitem{valiant} L. G. Valiant, \emph{Completeness classes in algebra}, Proceedings of the 11th ACM Symposium on Theory of Computing, 1979, pp. 249--261.
+\end{thebibliography}
+\end{document}

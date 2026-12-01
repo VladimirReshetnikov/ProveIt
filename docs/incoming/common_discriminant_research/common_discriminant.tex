@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\F}{\mathbb F}
+\newcommand{\Cl}{\operatorname{Cl}}\newcommand{\Disc}{\operatorname{disc}}
+\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\OO}{\mathcal O}
+\title{Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers}
+\author{Research note developed with AI assistance}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently claimed squarefree-value theorem for separable products of integer polynomials of degrees at most four, we construct an explicit positive-density parameter family of negative fundamental discriminants $D$. Each $D$ is the minimal discriminant of an elliptic curve of conductor $|D|$ over $\Q$ with three independent rational points and no rational torsion; it is also the discriminant of a complex cubic field whose ideal class group has $2$-rank at least two. Consequently, at least three distinct quartic $S_4$-fields with the same cubic resolvent have discriminant $D$, and $\Q(\sqrt D)$ has an everywhere-unramified Galois extension with group $(C_2)^4\rtimes C_3$ of order $48$, where $C_3$ acts without nonzero fixed vectors. A subprogression guarantees an infinite $2$-class field tower as well. The number of distinct qualifying discriminants of absolute value at most $X$ supplied by the construction is $\gg X^{1/8}$, with an asymptotic for each fixed progression. All finite algebraic and local certificates are small and reproducible. The novel contribution proposed here is the simultaneous construction and its quantitative count, not the classical descent or class-field correspondences used in the proof. Publication priority is not established.
+\end{abstract}
+\tableofcontents
+
+\section{Statement and imported input}
+Set
+\begin{align*}
+ t&=8u+3, & h&=64u^2+50u+11, & q&=h/2,\\
+ B&=(h^2-1)/4=1024u^4+1600u^3+977u^2+275u+30,\\
+ D(u)&=65-73B-432B^2=-(16B-5)(27B+13),\\
+ E_u&:\quad y^2+xy=x^3-x+B,\\
+ g_u(Z)&=Z^3+Z^2-16Z+64B.
+\end{align*}
+The integer parameter is $u\equiv2\pmod {M}$, where $M=3720=8\cdot3\cdot5\cdot31$ and $u\ge2$. For a squarefree value $D=D(u)$, put $F_u=\Q[Z]/(g_u)$ and $K_u=\Q(\sqrt D)$.
+
+\begin{theorem}[Main construction]\label{thm:main}
+Assume Input~1. For a positive proportion of the integers $n\ge1$, with $u=2+Mn$, the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item $D(u)<0$ is squarefree, $D(u)\equiv1\pmod8$, and is a fundamental discriminant. The curve $E_u$ is globally minimal and semistable, has conductor $|D|$, every finite local Tamagawa number equal to one, and $E_u(\Q)_{\rm tors}=0$. The three points
+\[
+ P_1=(1,q-1/2),\quad P_2=(-1,q+1/2),\quad P_3=(t,q+t/2-1)
+\]
+are independent even modulo $2E_u(\Q)$.
+\item $F_u$ is a cubic field of signature $(1,1)$ with $\Disc(F_u)=D$, Galois closure $L_u$ of group $S_3$, and $\dim_{\F_2}\Cl(F_u)[2]\ge2$.
+\item There are at least three pairwise nonisomorphic quartic $S_4$-fields of signature $(2,1)$, discriminant $D$, and cubic resolvent $F_u$.
+\item There is an everywhere-unramified Galois extension $N/K_u$ with
+\[
+ \Gal(N/K_u)\simeq (C_2)^4\rtimes C_3,
+\]
+where the action is the direct sum of two copies of the unique irreducible two-dimensional $\F_2[C_3]$-module. In particular $[N:K_u]=48$. The cyclic cubic extension $L_u/K_u$ is unramified, so $3\mid\#\Cl(K_u)$.
+\end{enumerate}
+Writing $A=432\cdot1024^2$, the number of distinct discriminants supplied by this progression with $|D|\le X$ is
+\[
+ c_M\,(A M^8)^{-1/8}X^{1/8}+o(X^{1/8}),\qquad
+ c_M=\prod_p\left(1-\frac{\rho_{D(2+M\cdot)}(p^2)}{p^2}\right)>0.
+\]
+\end{theorem}
+
+\begin{corollary}[Infinite towers and arbitrarily large central part]\label{cor:tower}
+For every fixed integer $s\ge0$ there is a fixed progression contained in $u\equiv2\pmod M$ on which a positive proportion of parameters meet Theorem~\ref{thm:main}, and in addition $\dim_{\F_2}\Cl(K_u)[2]\ge s$. On that progression $K_u$ has an everywhere-unramified Galois extension with group
+\[
+ (C_2)^s\times\bigl((C_2)^4\rtimes C_3\bigr).
+\]
+For $s\ge5$ the $2$-class field tower of $K_u$ is infinite. Each fixed progression again supplies $\gg_s X^{1/8}$ distinct discriminants up to absolute value $X$. In particular, a single explicit progression forcing the infinite tower is $u\equiv2\pmod{M\,D(2)^2}$.
+\end{corollary}
+
+\begin{corollary}[Simultaneous blocks]\label{cor:blocks}
+For every fixed $r\ge1$ there is a positive integer $M_r$ divisible by $M D(2)^2$ such that a positive proportion of $n\ge1$ give $r$ successive parameters $2+M_r(n+j)$, $0\le j<r$, all satisfying the conclusions of Theorem~\ref{thm:main} and having infinite $2$-class towers. Their discriminants are distinct.
+\end{corollary}
+
+\paragraph{Imported theorem.} We use the requested assumption that the claimed results of the named repositories are correct. The only nonclassical input needed here is the following precise result in the source of OpenAI/math family 020, \emph{Squarefree values of quartics and power-free values of polynomials} \cite{quartics}, Introduction, Corollary \texttt{cor:separable-products}. The original source includes the degree-two and degree-three cases and the simultaneous-product version.
+
+\begin{quote}
+\textbf{Input 1.} Let $H_1,\ldots,H_r\in\Z[X]$ be a fixed finite family of nonzero separable polynomials, each of whose nonconstant irreducible factors has degree at most four. For each prime $p$, let $\Omega_p$ be the residues modulo $p^2$ on which at least one $H_i$ is divisible by $p^2$. If $|\Omega_p|<p^2$ for every $p$, then the number of positive integers $n\le T$ on which all $H_i(n)$ are squarefree is
+\[
+ T\prod_p(1-|\Omega_p|/p^2)+o(T),
+\]
+with strictly positive product.
+\end{quote}
+For a polynomial $H$, write $\rho_H(p^2)=\#\{a\bmod p^2:p^2\mid H(a)\}$. Here separable means no repeated nonconstant irreducible factor over $\Q$. The input is applied only for fixed polynomials, fixed shifts, and fixed progressions; no uniform error or power saving is assumed. In particular we use the product version, not an unjustified independence assumption between the factors of $D$.
+
+\section{Construction of the family and squarefree density}
+\begin{lemma}[Factorization and local admissibility]\label{lem:sieve}
+The polynomial $D(u)$ is separable with irreducible factor degrees $2,2,4$. For every positive integer $m$ divisible by $M$, $D(2+mn)$ satisfies the local hypothesis of Input~1.
+\end{lemma}
+\begin{proof}
+Using the definitions, one obtains the exact factorization
+\begin{align*}
+ -D(u)={}&(128u^2+100u+19)(128u^2+100u+25)\\
+ &\quad\cdot(27648u^4+43200u^3+26379u^2+7425u+823).
+\end{align*}
+The two quadratic discriminants are $272$ and $-2800$, neither a rational square. The quartic, normalized to be monic modulo $11$, is
+\[
+ X^4+5X^3-2X^2+4.
+\]
+It has no divisor of degree one or two modulo $11$ (the finite certificate in \texttt{verify.py} checks the 11 linear and 121 monic quadratic candidates). Consequently it is irreducible over $\Q$, since its leading coefficient is a unit modulo $11$. The factors are distinct, hence separable in characteristic zero. The affine substitution $u=2+mn$ preserves these facts. Finally
+\begin{equation}\label{eq:baseD}
+ -D(2)=489805606279=11\cdot17\cdot43\cdot67\cdot757\cdot1201,
+\end{equation}
+a product of distinct primes. For every $p$, the residue $n=0\pmod{p^2}$ therefore survives. Input~1 proves the density assertion.
+\end{proof}
+
+For completeness, the squarefree density can also be obtained by combining the individual factor densities with the finite set of primes dividing their resultants and using the large-prime tails. The product corollary in the cited source already performs that step.
+
+Since all coefficients of $B(u)$ are positive and $u\ge2$, $B$ and $|D|$ strictly increase, and $|D(u)|\sim Au^8$. For each fixed progression $u=2+mn$ this gives the asymptotic in Theorem~\ref{thm:main} with $m$ replacing $M$. In particular there are no repeated discriminants within the progression. Distinct squarefree fundamental discriminants distinguish the quadratic fields, the cubic fields, and the elliptic curves up to $\Q$-isomorphism.
+
+\section{Three rational points and a local independence certificate}
+For $u\equiv2\pmod M$, we have $B\equiv0\pmod8$ and $t$ odd, so $D\equiv1\pmod8$. The standard Weierstrass invariants of $E_u$ are
+\[
+ b_2=1,\quad b_4=-2,\quad b_6=4B,\quad b_8=B-1,\qquad c_4=49.
+\]
+The discriminant formula yields $\Delta(E_u)=D$. If $D$ is squarefree then at each prime $v_p(\Delta)\le1$, so the equation is minimal there; valuation zero gives good reduction, and valuation one gives type $I_1$ multiplicative reduction (the additive types have discriminant exponent at least two). Thus the conductor is $|D|$ and every finite Tamagawa factor is one. This uses the usual integral minimal-model and reduction theory, as in \cite{silverman}.
+
+Completing the square with $Y=y+x/2$, put
+\[
+ f(x)=x^3+x^2/4-x+B,\qquad E_u:\ Y^2=f(x).
+\]
+Write $f_0(x)=x^3+x^2/4-x$. Then
+\[
+ f_0(x)-1/4=(x-1)(x+1)(x+1/4),\qquad B=q^2-1/4.
+\]
+The two constant $x$-coordinates $1,-1$ have $Y=q$. For the third point, let $a=t-1$ and $b=(t+1)(t+1/4)$. Direct expansion gives $b-a=t^2+t/4+5/4=2q$. Therefore $f(t)=q^2+ab=(q+a)^2$. Converting back to $y$ gives exactly the three stated integral points.
+
+\begin{lemma}[Torsion and irreducibility]\label{lem:torsion}
+For every $u\equiv2\pmod M$, the reductions at 3, 5 and 31 are good, $E_u(\Q)$ has trivial torsion, and $g_u$ is irreducible over $\Q$.
+\end{lemma}
+\begin{proof}
+All relevant coefficients reduce to their values at $u=2$, where $t=19$, $h=367$, $B=33672$. The finite checks give
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$p$ & $B\bmod p$ & $D\bmod p$ & $\#E_u(\F_p)$\\
+\midrule
+3&0&2&6\\
+5&2&1&7\\
+31&6&9&28\\
+\bottomrule
+\end{tabular}
+\end{center}
+Prime-to-$p$ rational torsion injects into good reduction at $p$. At $3,5$ the group orders 6 and 7 exclude every prime torsion order: for $\ell=3$ use $p=5$, for $\ell=5$ use $p=3$, and otherwise use both. Also $f$ modulo 5 takes values $2,1,4,2,1$ at $0,1,2,3,4$, respectively, so has no root. As $g_u(Z)=64f(Z/4)$ and $4$ is invertible modulo 5, $g_u$ is an irreducible monic cubic modulo 5, hence irreducible over $\Q$.
+\end{proof}
+
+Let $F=\Q(\theta)$, where $g_u(\theta)=0$. For a rational point with affine coordinate $x$, define
+\[
+ \delta(P)=[4x-\theta]\in F^\times/F^{\times2},\qquad \delta(O)=1.
+\]
+This is the classical elliptic $2$-descent map: here the normalization $4x-\theta=4(x-\theta/4)$ changes no squareclass. We need only its homomorphism property. For a nonvertical rational line or tangent $Y=mx+b$, substitute into $f(x)-(mx+b)^2=\prod_{i=1}^3(x-x_i)$ and evaluate at $x=\theta/4$. The product $\prod_i(x_i-\theta/4)$ is a square in $F$. The chord-and-tangent rule gives the claimed homomorphism, including multiplicity in tangent cases. Vertical lines give a square product and map to $O$; inversion leaves $x$ unchanged. Irreducibility excludes a rational point with $Y=0$. Thus the map kills $2E_u(\Q)$.
+
+\begin{lemma}[Three independent squareclasses]\label{lem:indep}
+The elements $\alpha_i=4x(P_i)-\theta$ for $i=1,2,3$ are linearly independent in $F^\times/F^{\times2}$.
+\end{lemma}
+\begin{proof}
+At each listed simple root $r$ of $f$ modulo $p$, Hensel's lemma provides a $p$-adic embedding of $F$ sending $\theta$ to a root congruent to $4r$. Each of the three $\alpha_i$ is a unit at that embedding. A square unit reduces to a square modulo $p$. The following table records the reductions $x(P_i)-r$ and their quadratic-character bits (0 means nonzero square, 1 means nonsquare). The harmless factor 4 is itself a square.
+\begin{center}
+\begin{tabular}{rrccc|ccc}
+\toprule
+$p$ & $r$ & $x_1-r$ & $x_2-r$ & $x_3-r$ & bit 1 & bit 2 & bit 3\\
+\midrule
+3 & 0 & 1 & 2 & 1 &0&1&0\\
+31 & 11 & 21 & 19 & 8 &1&0&0\\
+31 & 24 & 8 & 6 & 26 &0&1&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $3\times3$ bit matrix is invertible over $\F_2$. If $\alpha_1^{e_1}\alpha_2^{e_2}\alpha_3^{e_3}$ were a square, all three row dot products would vanish, forcing every $e_i=0\pmod2$.
+\end{proof}
+
+By the homomorphism property, the three rational points are independent in $E_u(\Q)/2E_u(\Q)$. The Mordell--Weil theorem and Lemma~\ref{lem:torsion} imply that their Mordell--Weil rank is at least three. More explicitly, any nonzero integral relation would force its coefficients to be even; dividing by two is valid since there is no 2-torsion, and iteration contradicts a nonzero coefficient. Importantly, this certificate works for all parameters in the progression, not just a generic point or an exceptional finite range.
+
+\section{The cubic discriminant and an ideal-class descent}
+\begin{lemma}[Exact discriminant and splitting at two]\label{lem:discriminant}
+If $D=D(u)$ is squarefree, then $\Disc(F)=D$ and 2 splits completely in $F$. In particular $F$ has signature $(1,1)$ and its normal closure $L$ has Galois group $S_3$.
+\end{lemma}
+\begin{proof}
+The elliptic discriminant is $16\Disc(f)$, and scaling the three roots by 4 multiplies the cubic discriminant by $4^6$. Hence
+\[
+ \Disc(g_u)=256D.
+\]
+The index-discriminant formula shows that the index of $\Z[\theta]$ in $\OO_F$ has no odd prime divisor, because $D$ is squarefree. At 2, the reduction $g_u(Z)=Z^2(Z+1)\pmod2$ has a simple unit root, so $g_u$ factors over $\Q_2$ as a linear times a separable quadratic. The squareclass of the discriminant of that quadratic is the squareclass of $\Disc(g_u)$ (the resultant between the factors contributes a square). But $D\equiv1\pmod8$ is a square in $\Q_2$. Thus the quadratic splits as well and $F\otimes\Q_2=\Q_2^3$. The field discriminant is odd, forcing $\Disc(F)=D$. Its sign and nonsquare value imply the signature and the $S_3$ Galois group.
+\end{proof}
+
+\begin{lemma}[Even ideal valuations]\label{lem:even}
+For every $i$, $\alpha_i=4x(P_i)-\theta$ has even valuation at every finite prime of $F$ and its rational norm is a square.
+\end{lemma}
+\begin{proof}
+The norm is
+\[
+ \Nm_{F/\Q}(\alpha_i)=g_u(4x(P_i))=64 f(x(P_i))=(8Y(P_i))^2.
+\]
+For an odd prime $p$, Lemma~\ref{lem:discriminant} gives $\OO_F\otimes\Z_p=\Z_p[\theta]$. A prime above $p$ dividing $\alpha_i$ has $\theta\equiv4x(P_i)$ in its residue field. The quotient of $\F_p[Z]/(g_u)$ by $Z-4x(P_i)$ is $\F_p$ if this root occurs, and zero otherwise. Hence at most one prime above $p$ divides $\alpha_i$, and its residue degree is one. This assertion remains valid for a repeated root of the reduced polynomial: there is still only one maximal ideal for that root. Taking $p$-adic valuations of the norm shows that the corresponding ideal exponent is even.
+
+At 2, use the three embeddings into $\Q_2$. Exactly one root of $g_u$ is a unit. For either nonunit root $z$, write $v=v_2(z)>0$. If $v<4$, then in
+\[
+ z^3+z^2-16z+64B=0
+\]
+the term $z^2$ has uniquely smallest valuation: $2v<3v$, $2v<4+v$, and $2v<6+v_2(B)$ because $B\equiv0\pmod8$. This is impossible by the ultrametric inequality. Thus both nonunit roots have valuation at least four. (Here $B>0$ so the constant coefficient is nonzero.) Each $x(P_i)$ is an odd integer. The valuations of $4x(P_i)-z$ at the three roots are therefore $0,2,2$, respectively. This proves the claim at two.
+\end{proof}
+
+Let $S$ be the subgroup of $F^\times/F^{\times2}$ consisting of classes with all finite valuations even and norm a rational square. For $[\alpha]\in S$ write the unique fractional ideal $\mathfrak a$ satisfying $(\alpha)=\mathfrak a^2$. The map
+\[
+ S\longrightarrow\Cl(F)[2],\qquad [\alpha]\longmapsto [\mathfrak a]
+\]
+is well defined, since multiplying $\alpha$ by a square multiplies $\mathfrak a$ by a principal ideal. Its kernel consists of squareclasses of units of norm $+1$: if $\mathfrak a=(\beta)$ then $\alpha=\epsilon\beta^2$, and conversely. A square root in $F$ of a unit is again a unit. Dirichlet's unit theorem and the signature $(1,1)$ give a two-dimensional unit squareclass group (one free generator and $-1$); the norm of $-1$ is $-1$, so its norm-square subgroup has dimension one. By Lemmas~\ref{lem:indep} and \ref{lem:even}, $S$ contains a three-dimensional subspace. Its image in $\Cl(F)[2]$ has dimension at least two. This proves Theorem~\ref{thm:main}(ii).
+
+\begin{remark}
+This is an explicit instance of the general classical relationship between 2-descent on elliptic curves and the 2-torsion of class groups; see, for example, Brumer--Kramer \cite{bk} and Li \cite{li}. We do not require that every Mordell--Weil class satisfy the unramified-ideal condition: we check it for our three specified classes, including the delicate prime 2. Nor do we identify the exact class number or exact Mordell--Weil rank.
+\end{remark}
+
+\section{From cubic class groups to common-discriminant quartics}
+This section gives the needed class-field correspondence with an explicit group argument. It also proves the simultaneous degree-$48$ extension, rather than only three separate degree-$12$ extensions.
+
+\begin{lemma}[Cyclic cubic unramified extension]\label{lem:cyclic}
+Let $F$ be as in Lemma~\ref{lem:discriminant}, $L$ its normal closure, and $K=\Q(\sqrt D)$. Then $L/K$ is everywhere unramified, whereas $L/F$ ramifies at some finite prime.
+\end{lemma}
+\begin{proof}
+The primes 2 and 3 do not divide $D$; at any prime not dividing $D$, the cubic field is unramified and its normal closure is unramified as well. At every prime $p\mid D$ (so $p\ge5$), inertia in $L/\Q$ is tame. The discriminant exponent one of the degree-three permutation representation is the index of an inertia generator, so that generator is a transposition: its orbits on three letters have sizes 1 and 2. It maps nontrivially to $S_3/A_3$, hence inertia intersects $\Gal(L/K)=A_3$ trivially. There is no real place of $K$. This proves that $L/K$ is everywhere unramified.
+
+There is at least one prime dividing $D$. Conjugating a prime of $L$ above it, its inertia can be made the particular order-two subgroup $\Gal(L/F)$. At that prime $L/F$ ramifies. In particular $L$ is not contained in the ordinary Hilbert class field of $F$.
+\end{proof}
+
+\begin{proposition}[General simultaneous extension lemma]\label{prop:group}
+Suppose a complex cubic $S_3$-field $F$ has odd squarefree discriminant $D$ prime to 3, and let $r\le\dim_{\F_2}\Cl(F)[2]$. Then the imaginary quadratic field $K=\Q(\sqrt D)$ has an everywhere-unramified Galois extension with group $(C_2)^{2r}\rtimes C_3$, with $r$ copies of the irreducible two-dimensional action. There are at least $2^r-1$ pairwise nonisomorphic quartic $S_4$-fields of discriminant $D$ with cubic resolvent $F$.
+\end{proposition}
+\begin{proof}
+Class field theory for the ordinary ideal class group provides an elementary abelian unramified extension $H/F$ of degree $2^r$, in which the real place of $F$ splits. Choose independent quadratic generators $H=F(\sqrt{\beta_1},\ldots,\sqrt{\beta_r})$. Each $\beta_j\in F^\times$ has even valuations at all finite primes (an odd valuation would ramify a quadratic extension), and is positive at the real embedding. Thus $\Nm_{F/\Q}(\beta_j)$ is a positive rational square. The normal closure $L$ of $F$ satisfies Lemma~\ref{lem:cyclic} by the same discriminant argument; $H\cap L=F$ because $L/F$ is ramified. In particular, the classes of the $\beta_j$ remain independent in $L^\times/L^{\times2}$.
+
+Let $\tau$ be the transposition with fixed field $F$. In the squareclass group of $L$, let $W_j$ be the span over $\F_2$ of the three conjugates of $[\beta_j]$ under $S_3$. They sum to zero because their product is the norm, a square. None is zero, and if two coincided the third would be zero. Hence $W_j$ is two-dimensional, with $S_3$ acting as the permutation group of its three nonzero vectors. It is irreducible, and its $\tau$-fixed subspace is the line generated by $[\beta_j]$.
+
+We claim $W=\sum_j W_j$ is a direct sum. Induct on $j$. If $W_j$ met the preceding direct sum nontrivially, irreducibility would imply containment in it. Its fixed generator $[\beta_j]$ would then be a combination of the previous fixed generators: the fixed subspace of a direct sum is the direct sum of fixed subspaces. This contradicts independence of the original classes over $L$. Thus $\dim W=2r$.
+
+Let $N$ be obtained by adjoining to $L$ square roots of representatives of all classes in $W$. It is Galois over $\Q$. By Kummer theory $\Gal(N/L)$ is dual to $W$, with order $2^{2r}$. Each conjugate of $H/F$ is everywhere unramified; base change to $L$ and taking composita preserve unramifiedness at finite primes. So $N/L$ and then $N/K$ are unramified. There are no real primes in $K$.
+
+The exact sequence over $K$ has kernel $(C_2)^{2r}$ and quotient $C_3$. Cauchy's theorem supplies a subgroup of order 3 mapping isomorphically onto the quotient, hence the extension splits. The order-three action is fixed-point-free on each two-dimensional module and likewise on its dual. This proves the first assertion.
+
+For the second, take any nonzero class $[\beta]$ in the span of $[\beta_j]$ over $F$. Its three conjugate classes span a two-dimensional module $W_\beta$ as above. Write $N_\beta=L(\sqrt{\beta^{(1)}},\sqrt{\beta^{(2)}},\sqrt{\beta^{(3)}})$. The three conjugate elements have product $a^2\in\Q^\times$; choose square roots whose product is $a\in\Q^\times$. The Galois group of $N_\beta/\Q$ acts faithfully by permuting these roots up to an even number of sign changes. Faithfulness follows since the conjugate elements generate $L$ (a nontrivial norm-square class cannot be represented by a rational element $\beta$) and the roots generate $N_\beta$ over $L$. The even signed permutation group on three coordinates has order $4\cdot6=24$ and acts faithfully on the four sign triples of product one, identifying it with $S_4$. The order of $\Gal(N_\beta/\Q)$ is exactly 24, so the action is onto. The field fixed by a stabilizer of a sign triple is quartic, with cubic resolvent $F$ up to isomorphism (the quotient of $S_4$ by its Klein four subgroup is $S_3$).
+
+At $p\mid D$, inertia in $N_\beta/\Q$ has order two since $N_\beta/L$ is unramified. It projects to a transposition in $S_3$, so it is a transposition in $S_4$, not a double transposition, the latter lying in the Klein four kernel. In the degree-four representation a transposition has index one. Since $p$ is odd and tame, the quartic discriminant exponent is one. All other finite primes are unramified. Complex conjugation likewise has order two, projects to a transposition in $S_3$, and is a transposition in $S_4$. The quartic signature is $(2,1)$, so its discriminant is negative and exactly $D$.
+
+For distinct nonzero classes $[\beta]$ in the chosen span, their $W_\beta$ cannot coincide: each has $\tau$-fixed line spanned by its own restricted class, and restriction is injective on the chosen span. The corresponding normal fields $N_\beta$ are different by Kummer theory. Two isomorphic quartic fields would have the same normal closure inside a fixed algebraic closure of $\Q$, so the quartic fields are pairwise nonisomorphic. This supplies $2^r-1$ of them.
+\end{proof}
+
+Taking $r=2$ completes parts (iii)--(iv) of Theorem~\ref{thm:main}. The quartic conclusion is also a special case of Heilbronn's correspondence between unramified quadratic extensions of cubic fields and nowhere-overramified quartic $S_4$-fields \cite{heilbronn}; the above proof makes the joint extension and its order explicit.
+
+\section{Stronger progressions and infinite towers}
+\begin{proof}[Proof of Corollary~\ref{cor:tower}]
+In the explicit progression $u=2+M D(2)^2 n$, every one of the six primes in \eqref{eq:baseD} has valuation exactly one in $D(u)$, since $D(u)\equiv D(2)\pmod{p^2}$. Lemma~\ref{lem:sieve} gives positive density of squarefree values even on this progression. Gauss genus theory for an odd fundamental discriminant gives
+\[
+ \dim_{\F_2}\Cl(K)[2]=\omega(|D|)-1\ge5,
+\]
+where $\omega$ counts distinct prime factors. The Golod--Shafarevich criterion for imaginary quadratic fields of 2-class rank at least five implies that their $2$-class towers are infinite \cite{gs}.
+
+More generally, for a given $s$ choose at least $s+1$ distinct primes not dividing $M$ at which $D$ has a simple root modulo $p$. There are infinitely many such primes: a nonconstant integral polynomial has infinitely many prime divisors of its values (Schur), and outside the finitely many primes dividing its leading coefficient or its polynomial discriminant any root is simple. For a proof of the former assertion, if a finite set $S$ contained every prime divisor, choose $a$ with $D(a)\ne0$ and consider $D(a+kD(a)\prod_{p\in S}p)/D(a)$. This is an integer congruent to one at every $p\in S$, but has absolute value greater than one for large $k$, a contradiction.
+
+For each chosen $p$, choose a lift of its root modulo $p^2$ which is not a root modulo $p^2$; exactly one lift is excluded. Impose these congruences and $u\equiv2\pmod M$ by CRT, obtaining $u=a+mn$ with $m=M\prod p^2$ and positive $a\equiv2\pmod M$. At primes dividing $m$, the chosen congruences ensure $p^2\nmid D(u)$ (at primes dividing $M$, $D(2)$ is a unit). At other primes the affine substitution is invertible modulo $p^2$, so the residue with $u\equiv2\pmod{p^2}$ provides the required local witness. The factor degrees are unchanged. Input~1 thus supplies positive density. Genus theory gives $2$-rank at least $s$; if $s\ge5$ use the same tower criterion.
+
+Let $J/K$ be an unramified elementary abelian 2-extension of degree $2^s$, provided by class field theory. The group $(C_2)^4\rtimes C_3$ has abelianization $C_3$, because the order-three action has no nonzero fixed vector and its difference from the identity is invertible. Hence its only elementary abelian 2-quotient is trivial. The intersection $J\cap N$ is Galois over $K$ and gives such a quotient; it must equal $K$. The compositum is unramified and its group is the indicated direct product. The asymptotic count follows exactly as in Section 2, for the fixed progression $a+mn$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:blocks}]
+Take $M_r=M D(2)^2\prod_{p\le8r}p^2$ (product over primes). For each $0\le j<r$ put $H_j(n)=D(2+M_r(n+j))$. Every $H_j$ is separable with factors of degrees $2,2,4$. If $p\le8r$ or $p\mid D(2)$ then all values are congruent to the squarefree integer $D(2)$ modulo $p^2$. If $p\mid M_r$ but is not one of those primes, then $p\mid M$ and $D(2)$ is a unit modulo $p$. Thus these primes have no forbidden residue. For every other prime, $p>8r$, and $H_j$ is a nonzero polynomial modulo $p$ of degree at most eight: $D$ itself is not identically zero modulo any prime, since $\gcd(D(0),D(2))=1$, and $M_r$ is invertible modulo $p$. The union of their roots modulo $p$ has size at most $8r<p$. A residue outside the union avoids all the bad classes modulo $p^2$. The simultaneous version of Input~1 now gives a positive proportion of $n$. Every discriminant has the six designated prime factors, and the monotonicity of $|D|$ makes the $r$ discriminants distinct.
+\end{proof}
+
+\section{Numerical certificates and interpretation}
+The initial squarefree witness $u=2$ gives the integral model and the three points
+\[
+ E_2:y^2+xy=x^3-x+33672,\qquad
+ (1,183),\ (-1,184),\ (19,192).
+\]
+It has discriminant $-489805606279$, conductor $489805606279$, and cubic polynomial $Z^3+Z^2-16Z+2155008$. Its imaginary quadratic field has at least five independent 2-class characters by genus theory, and the proof gives the degree-$48$ unramified extension and three quartic fields without computing class groups numerically. The companion script checks the exact algebraic identities, finite-field irreducibility, prime factorization, and the squareclass matrix; it also computes finite Euler products as illustrations. It does not certify the analytic input, compute explicit defining equations for the unramified extensions, or formalize the whole proof in Lean. No numerical assertion is used in place of the density theorem.
+
+\paragraph{What is new in this construction?} The key design is a square leading expression $B=q^2-1/4$ with two fixed $x$-coordinates, together with a difference-of-squares identity for a third moving $x$-coordinate. The choice $c_4=49=7^2$ splits the discriminant into factors of degree at most four. The congruence at 2 controls the index of the cubic order and ensures that the three descent classes have square ideals even at the dyadic primes. The prime certificates show independence uniformly, not by invoking a specialization theorem or guessing a rank from sample curves. These ingredients are assembled to obtain a positive-density parameter family with all the common-discriminant properties, and a fixed-progression asymptotic.
+
+The relationships between cubic 2-class groups and elliptic rank, between cubic fields and quadratic 3-class groups, and between cubic and quartic fields are classical. We found related work in \cite{bk,li,heilbronn,gs}; we have not established that this exact family or its combined quantitative conclusion is absent from all earlier literature. The $X^{1/8}$ exponent is the order for this particular polynomial construction, not a claimed optimal counting exponent or positive density among all fundamental discriminants. This is a proved extension relative to the imported result, not a claim to have resolved a separately named open conjecture.
+
+\paragraph{Repository scope and assumptions.} We inspected the README catalogues of the three external research repositories and the incoming directory of ProveIt \cite{anthropic,axiom,proveit}. The latter contains binary archives whose contents were not inspected here, so overlap with an existing incoming manuscript cannot be excluded. The selected source is OpenAI family 020 (the introduction and its exact product corollary were inspected). No claimed general Riemann hypothesis or complexity result is needed. In particular, the ERH statement for totally real/CM fields does not imply the corresponding statement for the complex cubic and $S_4$ fields constructed here, and is not used. The result is conditional only on the specified new squarefree-polynomial theorem in addition to standard mathematics; under the premise of the question this input is accepted. No claim of independent verification of that input or of the entire new argument by a proof assistant is made.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Find a rank-four or higher family with squarefree discriminant factored into distinct polynomials of degree at most four; an extra independent unramified descent class would force larger cubic 2-class rank and an unramified group of order $192$ or more.
+\item Determine the maximal possible counting exponent for this combination of properties, perhaps using two-parameter families and a uniform squarefree-value theorem.
+\item Produce explicit quartic defining polynomials for the three unramified quadratic extensions of $F_u$, and certify class groups and exact Mordell--Weil ranks for illustrative parameters. The square-ideal classes in the proof need not directly be unramified Kummer extensions at 2; the class-field step, not an unverified identification of those extensions, supplies the quartic fields.
+\item Study prescribed local splitting conditions, class tower root discriminants, and the occurrence of exact 2-class ranks inside the family. Seek a Lean formalization of the finite certificate and the global transfer lemmas.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{quartics} OpenAI, \emph{Squarefree values of quartics and power-free values of polynomials}, manuscript dated 24 September 2026, family 020. Introduction, theorem \texttt{thm:density}, corollary \texttt{cor:separable-products}. \href{https://github.com/openai/math/tree/main/preprints/Squarefree-values-of-quartics-and-power-free-values-of-polynomials-September-24-2026}{Repository manuscript directory}. Source introduction Git blob \texttt{342efd84d3e2172d78b8bce570a6760761af522c}, retrieved 1 December 2026.
+\bibitem{silverman} J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Springer, 2009. Standard Weierstrass invariants, minimal models, good reduction and Mordell--Weil theory.
+\bibitem{bk} A. Brumer and K. Kramer, The rank of elliptic curves, \emph{Duke Math. J.} 44 (1977), 715--743. Proposition 7.1 (class groups and elliptic curve ranks).
+\bibitem{li} C. Li, 2-Selmer groups, 2-class groups and rational points on elliptic curves, \emph{Trans. Amer. Math. Soc.} 371 (2019), 4631--4653. \href{https://doi.org/10.1090/TRAN/7373}{doi:10.1090/TRAN/7373}.
+\bibitem{heilbronn} H. Heilbronn's correspondence, as stated in the discussion of nowhere-overramified quartic fields in \emph{Error estimates for the Davenport--Heilbronn theorems}, Lemma 5.1, \href{https://math.dartmouth.edu/~carlp/BBPnew23.pdf}{manuscript}. The needed special case is proved directly in Proposition~\ref{prop:group}.
+\bibitem{gs} E. Golod and I. Shafarevich, On the class field tower; the rank-five imaginary quadratic criterion is stated in \emph{On imaginary quadratic number fields with 2-class group of rank 4 and infinite 2-class field tower}, \emph{Pacific J. Math.} 201 (2001), 257 ff., \href{https://msp.org/pjm/2001/201-2/pjm-v201-n2-p01-s.pdf}{article}.
+\bibitem{anthropic} Anthropic, \href{https://github.com/anthropics/formal-math}{formal-math}, README, consulted 1 December 2026.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{erh-totally-real}, README, consulted 1 December 2026.
+\bibitem{proveit} V. Reshetnikov, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}{ProveIt/docs/incoming}, directory listing, consulted 1 December 2026.
+\end{thebibliography}
+\end{document}

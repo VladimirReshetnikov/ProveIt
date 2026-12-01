@@ -1,0 +1,811 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx,booktabs,array,enumitem,xcolor,fancyhdr}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,citecolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+\hypersetup{pdftitle={Sharp Finite-Sum Reverse Entropy Power},pdfauthor={Research note prepared for Vladimir Reshetnikov},pdfsubject={Exact finite-summand asymptotics under the accepted repository entropy theorem}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sharp finite-sum reverse entropy power}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Id}{I}
+\newcommand{\Npower}{\mathsf N}
+\newcommand{\KL}{D}
+\newcommand{\Cstar}{C_*}
+\newcommand{\Lc}{\mathcal L_n}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Exp}{Exp}
+\DeclareMathOperator{\dist}{dist}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\title{\vspace{-1.3em}\textbf{Sharp Finite-Sum Reverse Entropy Power}\\[0.5em]
+\large Exact asymptotics and the structure of extremizing arrays}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\begin{abstract}
+Take as input the sharp log-concave entropy minimum and its equality
+classification in family 101 of \texttt{openai/math}. For fixed dimension
+$n$, let $C_{n,m}$ be the largest entropy-power ratio
+$\Npower(\sum_i\sqrt{\lambda_i}X_i)/\sum_i\lambda_i\Npower(X_i)$ over
+at most $m$ independent, centered, isotropic log-concave random vectors and
+positive weights summing to one. We prove
+\[
+ C_{n,m}=\frac{2\pi}{e}
+ \exp\!\left(-\frac{9}{2(n+2)m^2}+o_n(m^{-2})\right).
+\]
+Thus the finite-sum correction has both an optimal order and an exact leading
+coefficient. The lower bound combines rigidity of entropy minimizers with
+a truncated fourth-order Gaussian Hermite test. The matching construction
+uses oppositely oriented exponential products, rotational averaging, and the
+published multivariate entropic Edgeworth expansion. We also characterize
+all arrays that approach $2\pi/e$, prove a positive gap for every finite
+number of summands, and give explicit covariance-based affine placements.
+A companion section treats additive channels with log-concave noise.
+The scalar $2\pi/e$ bound is prior work; the finite-sum asymptotic is the
+research contribution developed here. The proof is a mathematical argument
+with exact algebra checks, not a Lean formalization. Historical priority
+remains subject to further literature review.
+\end{abstract}
+
+\section{The result and its scope}
+
+Adding independent random quantities often makes their distribution more
+Gaussian. A Gaussian has the greatest differential entropy at fixed
+covariance. In the log-concave class, the accepted source theorem identifies
+the opposite extreme: affine images of independent one-sided exponentials.
+This note asks how efficiently a finite collection of low-entropy inputs can
+produce a nearly Gaussian sum.
+
+A density is log-concave if it has the form $f=e^{-V}$, where $V$ is convex
+and may take the value $+\infty$. This includes uniform densities on convex
+bodies, Gaussian densities, and products of exponential densities. Write
+\[
+ h(X)=-\int_{\R^n}f\log f,\qquad
+ \Npower(X)=\frac1{2\pi e}\exp\!\left(\frac{2h(X)}n\right).
+\]
+The logarithm is natural. Entropy power has the units of a variance, and
+$\Npower(G_n)=1$ for $G_n\sim N(0,\Id_n)$. An isotropic vector has mean zero
+and covariance $\Id_n$. Let $\Lc$ denote the class of its full-dimensional
+log-concave laws.
+
+\begin{assumption}[The repository entropy theorem]\label{input:entropy}
+For a log-concave density on $\R^n$ with covariance $\Sigma\succ0$,
+\begin{equation}\label{eq:source}
+ h(X)\ge n+\frac12\log\det\Sigma.
+\end{equation}
+Equality holds exactly for invertible affine images of
+$(E_1,\ldots,E_n)$, where the $E_j$ are independent $\Exp(1)$ variables.
+\end{assumption}
+
+This is the theorem labeled \texttt{intro:entropy} in the pinned family-101
+manuscript \cite{OpenAI101}. It is accepted here in accordance with the
+research brief. Its isotropic equality class is
+\begin{equation}\label{eq:extremal-class}
+ \mathcal E_n=\{\mathcal L(O(E-\boldsymbol1)):O\in O(n)\}.
+\end{equation}
+The scalar inequality is also a published theorem of
+Melbourne--Nayar--Roberto \cite{MNR2025}. The present note does not reprove the
+repository theorem or certify its formalization.
+
+\begin{definition}[The finite-sum optimum]\label{def:optimum}
+For $1\le r\le m$, let $X_1,\ldots,X_r\in\Lc$ be independent and let
+$\lambda_i>0$ with $\sum_i\lambda_i=1$. Put
+\begin{align}
+ T&=\sum_{i=1}^r\sqrt{\lambda_i}\,X_i,\label{eq:T}\\
+ R(\lambda,X)&=\frac{\Npower(T)}{\sum_i\lambda_i\Npower(X_i)},
+ &C_{n,m}&=\sup_{r\le m,\lambda,X}R(\lambda,X).\label{eq:constant}
+\end{align}
+Set $\Cstar=2\pi/e$, $c=\tfrac12\log\Cstar$, and
+$\Delta_{n,m}=\log(\Cstar/C_{n,m})$.
+\end{definition}
+
+\begin{theorem}[Exact finite-sum correction]\label{thm:main}
+Under Accepted input~\ref{input:entropy}, for every fixed $n\ge1$,
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+ \lim_{m\to\infty}m^2\Delta_{n,m}=\frac9{2(n+2)}.}
+\end{equation}
+Equivalently,
+\begin{equation}\label{eq:main-exp}
+ C_{n,m}=\frac{2\pi}{e}
+ \exp\!\left[-\frac9{2(n+2)m^2}+o_n(m^{-2})\right].
+\end{equation}
+For every finite $m$, the supremum in \eqref{eq:constant} is attained and
+$1\le C_{n,m}<2\pi/e$. Moreover, there exists $b_n>0$ such that every
+admissible family satisfies
+\begin{equation}\label{eq:coarse-main}
+ \log\frac{\Cstar}{R(\lambda,X)}
+ \ge b_n\left(\sum_i\lambda_i^2\right)^2
+ \ge\frac{b_n}{m^2}.
+\end{equation}
+\end{theorem}
+
+The assertion is about the precise optimization in
+Definition~\ref{def:optimum}: the summands have matching covariance. In
+particular, it determines the optimal bound after the explicit covariance
+normalization described below. Allowing an adversary to choose arbitrary
+separate volume-preserving maps \emph{after} the input laws are specified is
+a different optimization problem. No finite-$m$ identification with that
+minimax problem is asserted. Dimension stays fixed in every asymptotic.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+Dimension $n$ & 1 & 2 & 3 & 4 & 10\\
+\midrule
+Coefficient $9/[2(n+2)]$ & $3/2$ & $9/8$ & $9/10$ & $3/4$ & $3/8$\\
+\bottomrule
+\end{tabular}
+\caption{The leading coefficient in the logarithmic deficit. These values
+are exact; they are not fitted from numerical experiments.}
+\end{table}
+
+\subsection{What is inherited and what is developed here}
+
+Bobkov--Madiman established the general affine reverse entropy-power
+framework \cite{BobkovMadiman2012}. The scalar $2\pi/e$ inequality, including
+uncorrelated inputs, is Corollary 2.3 of Melbourne--Nayar--Roberto
+\cite{MNR2025}. Gaussian entropy maximization, log-concave compactness, and
+the entropic Edgeworth theorem are classical ingredients.
+
+The main result here is the optimization over \emph{all} isotropic
+log-concave input laws and all positive covariance shares with a finite
+summand budget, including the exact $9/[2(n+2)]$ coefficient. Its proof also
+gives a full classification of arrays approaching the universal constant.
+The repository's nine manuscript source files were checked for these
+statements; they were not found. Targeted literature searches also did not
+locate the theorem. This is evidence for a new result, not a certification
+of worldwide priority or independent peer review.
+
+\section{An exact identity and the affine consequence}
+
+For $X\in\Lc$, define its normalized source entropy gap by
+\[
+ g(X)=\frac{h(X)-n}{n}.
+\]
+The accepted minimum and the Gaussian maximum give
+\begin{equation}\label{eq:gap-range}
+ 0\le g(X)\le c=\frac12\log\frac{2\pi}{e}.
+\end{equation}
+For an admissible family, abbreviate
+\begin{equation}\label{eq:basic-params}
+ g_i=g(X_i),\qquad
+ a=\sum_i\lambda_i g_i,\qquad
+ \rho=\sum_i\lambda_i^2,\qquad
+ L=\log\frac{\Cstar}{R(\lambda,X)}.
+\end{equation}
+The sum $T$ is isotropic and log-concave. Since its covariance matches the
+standard Gaussian,
+$\KL(T\Vert G_n)=h(G_n)-h(T)$.
+
+\begin{lemma}[Exact deficit decomposition]\label{lem:identity}
+Every admissible family satisfies
+\begin{equation}\label{eq:identity}
+ \boxed{\displaystyle
+ L=\frac{2\KL(T\Vert G_n)}n+
+       \log\left(\sum_i\lambda_i e^{2g_i}\right).}
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:identity-lower}
+ L\ge\frac{2\KL(T\Vert G_n)}n+2a,
+ \qquad R(\lambda,X)\le\frac{2\pi}{e}.
+\end{equation}
+The second term in \eqref{eq:identity} tends to zero along a sequence if
+and only if $a$ tends to zero.
+\end{lemma}
+
+\begin{proof}
+The definitions give $\Npower(X_i)=\Cstar^{-1}e^{2g_i}$ and
+$\Npower(T)=e^{-2\KL(T\Vert G_n)/n}$. Dividing proves the identity.
+Jensen's inequality gives the lower bound. For the last assertion,
+convexity on $[0,c]$ gives
+\[
+ 2a\le\log\sum_i\lambda_i e^{2g_i}
+ \le\log\left(1+\frac{e^{2c}-1}{c}a\right).
+\]
+\end{proof}
+
+The two terms have separate meanings. Each input should have almost the
+smallest possible entropy, and the sum should have almost the largest
+possible entropy. The main theorem quantifies the obstruction to satisfying
+both requirements with only finitely many inputs.
+
+\begin{corollary}[Explicit affine placements]\label{cor:affine}
+Let $Z_i$ be independent full-dimensional log-concave vectors with covariance
+$\Sigma_i$, and let $u_i$ be real coefficients, not all zero. Define
+\[
+ s_i=(\det\Sigma_i)^{1/n},\quad
+ A_i=\sqrt{s_i}\,\Sigma_i^{-1/2},\quad
+ V=\sum_i u_i^2s_i.
+\]
+Then $\det A_i=1$. If there are at most $m$ nonzero coefficients, then
+\begin{equation}\label{eq:affine}
+ \Npower\!\left(\sum_i u_iA_iZ_i\right)
+ \le C_{n,m}\sum_i u_i^2\Npower(Z_i)
+ \le\frac{2\pi}{e}\sum_i u_i^2\Npower(Z_i).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Discard zero coefficients and center the variables. Put
+$X_i=\operatorname{sgn}(u_i)\Sigma_i^{-1/2}Z_i$ and
+$\lambda_i=u_i^2s_i/V$. Then $X_i\in\Lc$ and
+$\sum_i u_iA_iZ_i=\sqrt V\sum_i\sqrt{\lambda_i}X_i$.
+Also $\Npower(X_i)=\Npower(Z_i)/s_i$. These identities reduce the first
+inequality to Definition~\ref{def:optimum}; the second follows from
+Lemma~\ref{lem:identity}.
+\end{proof}
+
+The universal $2\pi/e$ inequality alone needs only pairwise zero cross
+covariances, provided the sum has a well-defined differential entropy:
+the Gaussian upper bound uses only its covariance, and the individual lower
+bounds use only the marginals. Independence is essential to the finite-sum
+analysis below, where cumulants add and a central limit theorem is used.
+
+\section{Compactness and fourth moments}
+
+\begin{lemma}[Fixed-dimensional compactness]\label{lem:compactness}
+For fixed $n$, the class $\Lc$ is compact for weak convergence. Every moment
+of fixed order is uniformly bounded on this class and is continuous under
+weak convergence in the class. Differential entropy is also continuous.
+If $X_j\in\Lc$ converges weakly to $G_n$, then
+$\KL(X_j\Vert G_n)\to0$.
+\end{lemma}
+
+\begin{proof}
+Isotropic log-concave laws have uniformly exponentially decaying tails in
+fixed dimension. For completeness, a simple version follows from scalar
+marginals. If $U$ is centered, variance one, and log-concave, its survival
+function $F(t)=\Pr(U\ge t)$ is log-concave. Chebyshev gives
+$F(2)\le1/4$ and $F(-2)\ge3/4$. Concavity of $\log F$ bounds, for $t\ge2$,
+\[
+ F(t)\le\frac14\exp\left[-\frac{\log3}{4}(t-2)\right].
+\]
+Apply the same argument to $-U$ and enlarge constants for $0\le t<2$.
+A convenient weaker bound is
+\begin{equation}\label{eq:scalar-tail}
+ \Pr(|U|>t)\le e^{1/2}e^{-t/4}\qquad(t\ge0).
+\end{equation}
+For $X\in\Lc$, a union bound on the coordinates gives
+$\Pr(|X|>t)\le n e^{1/2}e^{-t/(4\sqrt n)}$.
+This supplies tightness and uniform integrability of all fixed moments.
+Weak limits remain log-concave, and moment continuity preserves mean zero
+and covariance $\Id_n$; in particular, limits are full-dimensional and
+have log-concave densities. This proves compactness and moment continuity.
+
+For entropy, use the log-concave density convergence theorem of
+Cule--Samworth \cite[Proposition 2 and its proof]{CuleSamworth2010}: weak
+convergence to a full-dimensional log-concave law gives almost-everywhere
+density convergence and a common exponential envelope. The densities
+are also uniformly bounded along the convergent sequence. On the tail,
+$|u\log u|\le C\sqrt u$ for $0\le u\le1$; on a bounded density range the
+positive part of $u\log u$ is bounded. The common envelope and dominated
+convergence therefore give entropy convergence. The last assertion follows
+from $\KL(X_j\Vert G_n)=h(G_n)-h(X_j)$; it is also an explicit result of
+Meckes--Meckes \cite{MeckesMeckes2014}.
+\end{proof}
+
+One useful completely explicit moment bound from \eqref{eq:scalar-tail} is
+\begin{equation}\label{eq:eighth-bound}
+ \sup_{X\in\Lc}\E|X|^8\le n^4B_8,
+ \qquad B_8=e^{1/2}8!\,4^8.
+\end{equation}
+Indeed $\E|U|^8=8\int_0^\infty t^7\Pr(|U|>t)\,dt\le B_8$ and
+$(\sum_jx_j^2)^4\le n^3\sum_jx_j^8$.
+
+Define the radial fourth-cumulant trace
+\begin{equation}\label{eq:q}
+ q(X)=\E|X|^4-n(n+2),\qquad X\in\Lc.
+\end{equation}
+Since $\E|X|^2=n$, Jensen gives $q(X)\ge-2n$. Every member of
+$\mathcal E_n$ has $q(X)=6n$: centered unit exponentials have variance one
+and fourth moment nine, so
+\[
+ \E|E-\boldsymbol1|^4=9n+n(n-1)=n(n+2)+6n.
+\]
+
+\begin{lemma}[Rigidity transfers to the fourth moment]\label{lem:moment-rigidity}
+There is $\varepsilon_n>0$ such that
+\begin{equation}\label{eq:near-source}
+ g(X)\le\varepsilon_n\quad\Longrightarrow\quad q(X)\ge3n.
+\end{equation}
+More precisely, with
+\[
+ \omega_n(\varepsilon)=
+ \sup\{|q(X)-6n|:X\in\Lc,\ g(X)\le\varepsilon\},
+\]
+one has $\omega_n(\varepsilon)\to0$ as $\varepsilon\downarrow0$.
+\end{lemma}
+
+\begin{proof}
+If the conclusion failed, compactness would give a weakly convergent
+sequence with source gaps tending to zero but fourth moments bounded away
+from $n(n+2)+6n$. Entropy continuity and the accepted equality classification
+put the limit in $\mathcal E_n$; moment continuity is a contradiction.
+\end{proof}
+
+\begin{lemma}[Fourth moments add with squared covariance shares]\label{lem:q-add}
+For the sum in \eqref{eq:T},
+\begin{equation}\label{eq:q-add}
+ Q:=q(T)=\sum_i\lambda_i^2q(X_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a centered isotropic vector, its fourth cumulant tensor has coordinates
+\[
+ \kappa_{abcd}(X)=\E(X_aX_bX_cX_d)
+ -(\delta_{ab}\delta_{cd}+\delta_{ac}\delta_{bd}
+   +\delta_{ad}\delta_{bc}).
+\]
+Independent cumulants add, and scaling by $\sqrt\lambda$ multiplies a fourth
+cumulant by $\lambda^2$. Contracting $\sum_{a,b}\kappa_{aabb}$ gives
+\eqref{eq:q-add}.
+\end{proof}
+
+\begin{lemma}[A moment bound for relative entropy]\label{lem:hellinger}
+For laws $P,Q$ and a real measurable $F$ with finite second moments under
+both, if $P\ll Q$, then
+\begin{equation}\label{eq:hellinger}
+ |\E_PF-\E_QF|^2
+ \le2\KL(P\Vert Q)(\E_PF^2+\E_QF^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+With densities relative to a common dominating measure, factor
+$p-q=(\sqrt p-\sqrt q)(\sqrt p+\sqrt q)$ and apply Cauchy--Schwarz.
+Use $(\sqrt p+\sqrt q)^2\le2(p+q)$ and
+$\int(\sqrt p-\sqrt q)^2\le\KL(P\Vert Q)$.
+\end{proof}
+
+\section{A positive finite-sum gap}
+
+\begin{proposition}[A uniform fourth-moment obstruction]\label{prop:coarse}
+There is $b_n>0$ for which \eqref{eq:coarse-main} holds.
+\end{proposition}
+
+\begin{proof}
+Call index $i$ bad if $g_i>\varepsilon_n$, with
+$\varepsilon_n$ from Lemma~\ref{lem:moment-rigidity}. Since
+$\sum_{\mathrm{bad}}\lambda_i^2\le\sum_{\mathrm{bad}}\lambda_i
+\le a/\varepsilon_n$, Lemma~\ref{lem:q-add} gives
+\begin{equation}\label{eq:coarse-Q}
+ Q\ge3n\rho-5n\sum_{\mathrm{bad}}\lambda_i^2
+ \ge3n\rho-\frac{5n}{\varepsilon_n}a.
+\end{equation}
+If $a\ge3\varepsilon_n\rho/10$, then
+$L\ge2a\ge(3\varepsilon_n/5)\rho^2$, since $\rho\le1$.
+Otherwise $Q\ge3n\rho/2$. Apply Lemma~\ref{lem:hellinger} with
+$F(x)=|x|^4$, $P=\mathcal L(T)$, and $Q=\mathcal L(G_n)$ (using $Q$ for the
+fourth-moment excess elsewhere). Put
+\[
+ M_n=n^4B_8+n(n+2)(n+4)(n+6).
+\]
+The Gaussian term is its exact eighth radial moment. Thus
+\[
+ \KL(T\Vert G_n)\ge\frac{(3n\rho/2)^2}{2M_n},\qquad
+ L\ge\frac{9n}{4M_n}\rho^2.
+\]
+Take
+\begin{equation}\label{eq:bn}
+ b_n=\min\left\{\frac{3\varepsilon_n}{5},\frac{9n}{4M_n}\right\}>0.
+\end{equation}
+Finally, $1=(\sum_i\lambda_i)^2\le r\sum_i\lambda_i^2\le m\rho$.
+\end{proof}
+
+The constant $\varepsilon_n$, hence $b_n$, is nonexplicit. The main
+asymptotic coefficient below is nevertheless explicit: compactness is used
+only to obtain a preliminary scale and a vanishing error.
+
+\begin{proposition}[Existence of an optimizer]\label{prop:attainment}
+For fixed $n,m$, $C_{n,m}$ is attained.
+\end{proposition}
+
+\begin{proof}
+Use exactly $m$ indexed laws and allow zero weights. The probability simplex
+and $\Lc^m$ are compact. If weights and marginal laws converge, their
+independent weighted sums converge weakly; the sums stay isotropic and
+log-concave, so entropy is continuous by Lemma~\ref{lem:compactness}.
+The denominator in \eqref{eq:constant} is bounded below by $e/(2\pi)>0$.
+The ratio is therefore continuous on this compact parameter space. Zero
+weights may be discarded from a maximizer.
+\end{proof}
+
+\section{The sharp asymptotic lower bound}
+
+The matching constructions of Section~\ref{upper:section} imply
+$\Delta_{n,m}=O_n(m^{-2})$. For the lower bound, it is enough to consider
+families indexed by $m$ whose deficit obeys $L_m=O_n(m^{-2})$: a subsequence
+on which $m^2L_m\to\infty$ cannot lower the desired limit inferior. Write $a_m,\rho_m$
+and $Q_m$ for their parameters. Lemma~\ref{lem:identity} and
+Proposition~\ref{prop:coarse} give
+\begin{equation}\label{eq:scales}
+ a_m=O_n(m^{-2}),\qquad \rho_m=O_n(m^{-1}),\qquad
+ \lambda_{\max,m}\le\sqrt{\rho_m}=O_n(m^{-1/2}).
+\end{equation}
+
+\begin{lemma}[The fourth excess of a nearly optimal sum]\label{lem:Q-sharp}
+For every such sequence,
+\begin{equation}\label{eq:Q-sharp}
+ Q_m=6n\rho_m+o_n(m^{-1}).
+\end{equation}
+In particular $\liminf mQ_m\ge6n$.
+\end{lemma}
+
+\begin{proof}
+Fix $\varepsilon>0$ and call $g_i>\varepsilon$ bad. Uniform fourth moments
+give a finite $K_n$ bounding $|q(X)-6n|$ on $\Lc$. Hence
+\begin{align*}
+ |Q_m-6n\rho_m|
+ &\le\omega_n(\varepsilon)\rho_m
+       +K_n\sum_{\mathrm{bad}}\lambda_i^2\\
+ &\le\omega_n(\varepsilon)\rho_m
+       +\frac{K_n\lambda_{\max,m}a_m}{\varepsilon}.
+\end{align*}
+By \eqref{eq:scales}, the second term is
+$O_n(m^{-5/2}/\varepsilon)$. Multiply by $m$, first let $m\to\infty$, and
+then let $\varepsilon\downarrow0$. This proves \eqref{eq:Q-sharp}.
+The final assertion uses $\rho_m\ge1/m$.
+\end{proof}
+
+The sharp constant emerges from a radial fourth-order Hermite polynomial:
+\begin{equation}\label{eq:H}
+ H(x)=|x|^4-2(n+2)|x|^2+n(n+2).
+\end{equation}
+For $G_n$ and isotropic $T$, direct Gaussian moments give
+\begin{equation}\label{eq:H-moments}
+ \E H(G_n)=0,\qquad
+ V_n:=\E H(G_n)^2=8n(n+2),\qquad
+ \E H(T)=q(T).
+\end{equation}
+For example, these follow by using
+$\E|G_n|^{2j}=n(n+2)\cdots(n+2j-2)$ for $j\le4$.
+
+\begin{lemma}[A sharp entropy cost for the fourth excess]\label{lem:variational}
+For the nearly optimal sequence above,
+\begin{equation}\label{eq:sharp-entropy-cost}
+ \KL(T_m\Vert G_n)\ge\frac{Q_m^2}{16n(n+2)}+o_n(m^{-2}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The positive exponential of the untruncated quartic $H$ is not Gaussian
+integrable. We therefore use an explicit bounded test. Fix a sufficiently
+large $A_n$ and set
+\[
+ R_m=A_n\log(m+1),\qquad
+ H_m(x)=H(x)\mathbf1_{\{|x|\le R_m\}}.
+\]
+The uniform exponential tails proved in Lemma~\ref{lem:compactness} imply,
+upon enlarging $A_n$ if necessary,
+\begin{equation}\label{eq:cutoff-errors}
+ \E H_m(T_m)=Q_m+o(m^{-1}),\quad
+ \E H_m(G_n)=o(m^{-1}),\quad
+ \Var(H_m(G_n))=V_n+o(1).
+\end{equation}
+Also $\sup_m\E|H_m(G_n)|^3<\infty$.
+By \eqref{eq:q-add} and uniform fourth moments, $Q_m=O(m^{-1})$; it is
+positive for all large $m$ by Lemma~\ref{lem:Q-sharp}. Take
+$t_m=Q_m/V_n$. Then
+$|t_m|\|H_m\|_\infty=O(m^{-1}\log^4(m+1))\to0$.
+Taylor expansion with its exponentially bounded remainder gives
+\[
+ \log\E e^{t_mH_m(G_n)}
+ =t_m\E H_m(G_n)+\frac{t_m^2}2 V_n+o(m^{-2}).
+\]
+For a bounded measurable $F$, the entropy variational inequality is
+$\KL(P\Vert Q)\ge\E_PF-\log\E_Qe^F$; it follows by comparing $P$ to
+the tilted law with density $e^F/\E_Qe^F$ relative to $Q$.
+Use $F=t_mH_m$ and \eqref{eq:cutoff-errors} to get
+\[
+ \KL(T_m\Vert G_n)
+ \ge t_mQ_m-\frac{t_m^2}2V_n+o(m^{-2})
+ =\frac{Q_m^2}{2V_n}+o(m^{-2}).
+\]
+This is \eqref{eq:sharp-entropy-cost}.
+\end{proof}
+
+\begin{proposition}[Lower coefficient]\label{prop:liminf}
+For fixed $n$,
+\begin{equation}\label{eq:liminf}
+ \liminf_{m\to\infty}m^2\Delta_{n,m}\ge\frac9{2(n+2)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Take maximizing families, whose existence was proved above. The upper
+construction supplies $L_m=O(m^{-2})$. Combining the exact identity with
+\eqref{eq:sharp-entropy-cost} and \eqref{eq:Q-sharp} gives the stronger form
+\begin{equation}\label{eq:strong-lower}
+ L_m\ge\frac9{2(n+2)}\rho_m^2+2a_m+o(m^{-2}).
+\end{equation}
+Multiplying by $m^2$ and using $m\rho_m\ge1$ proves the proposition.
+\end{proof}
+
+\begin{corollary}[Necessary structure at the sharp rate]\label{cor:sharp-shape}
+If $m^2L_m\to9/[2(n+2)]$, then
+\begin{equation}\label{eq:necessary-sharp}
+ m\rho_m\to1,\qquad m^2a_m\to0.
+\end{equation}
+In particular, the number $r_m$ of active summands satisfies $r_m/m\to1$.
+After padding with zero weights to length $m$,
+$m\sum_{i=1}^m(\lambda_{m,i}-1/m)^2\to0$.
+\end{corollary}
+
+\begin{proof}
+Retain both nonnegative terms in \eqref{eq:strong-lower}; $m\rho_m\ge1$
+forces both conclusions. Since $\rho_m\ge1/r_m$ and $r_m\le m$, the
+summand-count conclusion follows. The last identity is
+$m\sum_i(\lambda_i-1/m)^2=m\rho_m-1$.
+\end{proof}
+
+These conditions are necessary at the sharp rate. They are not presented
+as sufficient: third cumulants must also be canceled, and the fourth
+cumulant tensor must be distributed efficiently across directions.
+
+\input{sections/upper}
+
+\section{All arrays approaching the universal constant}
+
+\begin{theorem}[Complete saturation criterion]\label{thm:arrays}
+Fix $n$. Let row $k$ consist of finitely many independent $X_{k,i}\in\Lc$
+and positive weights summing to one. Let $R_k$ be its entropy-power ratio.
+Then
+\begin{equation}\label{eq:array-iff}
+ R_k\longrightarrow\frac{2\pi}{e}
+ \quad\Longleftrightarrow\quad
+ \max_i\lambda_{k,i}\longrightarrow0
+ \quad\hbox{and}\quad
+ \sum_i\lambda_{k,i}g(X_{k,i})\longrightarrow0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $R_k\to\Cstar$, the exact deficit identity gives $a_k\to0$.
+Proposition~\ref{prop:coarse} gives $\rho_k\to0$, so
+$\max_i\lambda_{k,i}\le\sqrt{\rho_k}\to0$.
+
+Conversely, uniform third moments give the Lyapunov bound
+\[
+ \sum_i\E|\sqrt{\lambda_{k,i}}X_{k,i}|^3
+ \le C_n\sum_i\lambda_{k,i}^{3/2}
+ \le C_n\sqrt{\lambda_{\max,k}}\longrightarrow0.
+\]
+The multivariate Lindeberg central limit theorem (or the scalar theorem
+in every direction, followed by Cramer--Wold) gives $T_k\Rightarrow G_n$.
+Every $T_k$ is isotropic and log-concave, so
+Lemma~\ref{lem:compactness} upgrades this to
+$\KL(T_k\Vert G_n)\to0$. Finally $a_k\to0$ makes the other term of
+\eqref{eq:identity} tend to zero.
+\end{proof}
+
+There is a geometric form of the second condition. Let $W_2$ be the
+quadratic Wasserstein distance between probability laws and define
+\[
+ d_{\mathcal E}(X)=\inf_{\nu\in\mathcal E_n}W_2(\mathcal L(X),\nu).
+\]
+Compactness and entropy continuity show that for any sequence of rows,
+\begin{equation}\label{eq:geometric-condition}
+ \sum_i\lambda_{k,i}g(X_{k,i})\to0
+ \quad\Longleftrightarrow\quad
+ \sum_i\lambda_{k,i}\min\{1,d_{\mathcal E}(X_{k,i})^2\}\to0.
+\end{equation}
+To justify this, continuous nonnegative functions $g$ and
+$\min(1,d_{\mathcal E}^2)$ on the compact class $\Lc$ have precisely the
+same zero set. On the complement of any neighborhood of that set, each has
+a positive minimum; within a small neighborhood, each has a uniformly small
+maximum. Splitting the weighted sums between these regions proves both
+directions. Moment continuity identifies weak and $W_2$ convergence here.
+
+Thus saturation requires many individually negligible inputs, with almost
+all covariance weight carried by laws close to rotated exponential
+products. It is compatible with considerable variation in their
+orientations and individual laws.
+
+\section{Explicit checks and numerical illustrations}
+
+\subsection{An explicit bound for exact source extremizers}
+
+For inputs $X_i=O_i(E_i-\boldsymbol1)$, every $g_i=0$ and $Q=6n\rho$.
+In this subclass a numerical lower constant requires no compactness.
+Every coordinate of $T$ is a sum $U=\sum_jc_j(E_j-1)$ with
+$\sum_jc_j^2=1$. For $r\ge2$ its cumulants satisfy
+\[
+ |\kappa_r(U)|=(r-1)!\left|\sum_jc_j^r\right|\le(r-1)!.
+\]
+The moment--cumulant polynomial has nonnegative coefficients. Therefore
+$\E U^8$ is at most the eighth centered moment of a unit exponential,
+namely $!8=14833$. Applying Lemma~\ref{lem:hellinger} gives
+\begin{equation}\label{eq:explicit-extremal}
+ \boxed{\displaystyle
+ L\ge
+ \frac{36n\rho^2}{14833n^4+n(n+2)(n+4)(n+6)}.}
+\end{equation}
+This explicit bound is deliberately coarse. The exact asymptotic coefficient
+requires the sharper variational argument.
+
+\subsection{Balanced and unbalanced scalar witnesses}
+
+For even $m=2k$, take $k$ centered unit exponentials and $k$ independent
+reflected copies, all with weight $1/m$. Then
+\[
+ T_m=\frac{\Gamma_k-\widetilde\Gamma_k}{\sqrt{2k}},
+\]
+where the two gamma variables have shape $k$ and rate one. The standardized
+Laplace variable $(E-\widetilde E)/\sqrt2$ has fourth cumulant three and
+vanishing third cumulant. The scalar entropic Edgeworth theorem gives
+\begin{equation}\label{eq:balanced}
+ L_m=2\KL(T_m\Vert G_1)=\frac3{2m^2}+o(m^{-2}).
+\end{equation}
+At $m=2$, the ratio is exactly $R=2$. For comparison, $m$ exponentials with
+the same orientation give a standardized gamma sum, for which
+\begin{equation}\label{eq:gamma}
+ L_m=\frac2{3m}+\frac1{6m^2}+O(m^{-3}).
+\end{equation}
+Here one can use the exact gamma entropy
+$h(\Gamma_m)=m+\log\Gamma(m)+(1-m)\psi(m)$ and Stirling's expansion.
+Pairing signs improves the approach to the universal constant from order
+$m^{-1}$ to order $m^{-2}$. In higher dimension, rotational averaging further
+improves the leading coefficient from $3/2$ to $9/[2(n+2)]$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/entropy_gap.pdf}
+\caption{Numerical scalar illustrations from direct integration of the
+gamma-difference density. Left: the logarithmic gap for balanced and
+same-sign inputs. Right: its balanced value multiplied by $m^2$, approaching
+$3/2$. These are values of explicit witness families, not numerical
+optimizations of $C_{1,m}$. Floating-point quadrature is not used in the
+proof.}
+\label{fig:numerics}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$m$ & Balanced ratio $R_m$ & $m^2L_m$ & Same-sign $mL_m$\\
+\midrule
+2 & 2.000000 & 0.578920 & 0.753186\\
+8 & 2.276803 & 0.966720 & 0.687813\\
+32 & 2.308554 & 1.285970 & 0.671896\\
+128 & 2.311252 & 1.435142 & 0.667970\\
+256 & 2.311403 & 1.466284 & 0.667318\\
+\midrule
+Limit & $2\pi/e\approx2.311455$ & $3/2$ & $2/3$\\
+\bottomrule
+\end{tabular}
+\caption{Rounded numerical values generated by the accompanying script.
+Finite values illustrate convergence and are not claimed to attain the
+finite-$m$ optimum.}
+\end{table}
+
+The exact verification script checks the Gaussian Hermite variance, the
+centered exponential moments, all tensor contractions in dimensions one
+through eight, cancellation of third cumulants, and the exact planar
+four-summand construction. Its separate numerical branch checks mass,
+variance, and entropy integrals for nine scalar witness sizes. The archive
+includes the generated JSON and CSV outputs and the plot source.
+
+\input{sections/capacity}
+
+\section{Provenance, limitations, and formalization}
+
+The four repositories in the research brief were surveyed. The mathematical
+input used in this paper is specifically family 101 of \texttt{openai/math};
+the Anthropic, AxiomMath, and ProveIt materials informed the direction search
+and avoidance of earlier work. No dependency on their unrelated theorems is
+introduced. In particular, no undecidability result is used.
+
+The exact theorem is limited to fixed $n$ and independent, full-dimensional
+log-concave inputs after covariance matching. The proof provides an
+asymptotic, not a closed formula for $C_{n,m}$ at every finite $m$, a uniform
+estimate when $n$ grows with $m$, or a sharp remainder. The compactness
+constant in the preliminary bound is not made effective. The paired-block
+construction proves sharpness by first fixing an approximation to Haar
+averaging and then taking the number of independent block copies to infinity.
+It does not need a uniform Edgeworth expansion with a growing block size.
+
+For formalization, the principal new obligations are the exact deficit
+identity, fourth-cumulant contraction, the compactness transfer to moment
+rigidity, the bounded entropy-variational test, and the tensor construction.
+The source entropy theorem, log-concave compactness/continuity, triangular
+array CLT, and multivariate entropic Edgeworth theorem would be named
+imported results. A detailed proof-dependency outline is included in the
+archive. No \texttt{sorry}-containing file is presented as a completed
+formal proof.
+
+The proof received separate mathematical reviews of the lower and upper
+bounds, their constants, and their limit order. The algebraic computations
+were executed. Neither those checks nor the source assumption establishes
+historical novelty. The candidate contribution requiring external review is
+the exact finite-sum asymptotic \eqref{eq:main}, together with the array
+classification and sharp-rate structural consequences.
+
+\begin{thebibliography}{20}
+\raggedright
+\bibitem{OpenAI101}
+OpenAI mathematics repository,
+\emph{A sharp entropy bound and the simplex inequality for isotropic constants},
+October 5, 2026, family 101. Commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+Accepted theorem \texttt{intro:entropy} and equality classification in
+\texttt{build/manuscript/introduction.tex}; proof in
+\texttt{build/manuscript/rigidity.tex}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-sharp-entropy-bound-and-the-simplex-inequality-for-isotropic-constants-October-5-2026}.
+
+\bibitem{BobkovMadiman2012}
+S. G. Bobkov and M. Madiman,
+\emph{Reverse Brunn--Minkowski and reverse entropy power inequalities for convex measures},
+Journal of Functional Analysis \textbf{262} (2012), 3309--3339.
+\url{https://doi.org/10.1016/j.jfa.2012.01.011}.
+\url{https://arxiv.org/abs/1109.5287}.
+
+\bibitem{MNR2025}
+J. Melbourne, P. Nayar, and C. Roberto,
+\emph{Minimum entropy of a log-concave variable with fixed variance},
+Probability Theory and Related Fields, published online 2025.
+Theorem 1.1 and Corollaries 2.2--2.3.
+\url{https://doi.org/10.1007/s00440-025-01431-3}.
+\url{https://perso.pages.math.cnrs.fr/users/cyril.roberto/Articles/Melbourne-Nayar-Roberto.pdf}.
+
+\bibitem{CuleSamworth2010}
+M. Cule and R. Samworth,
+\emph{Theoretical properties of the log-concave maximum likelihood estimator
+of a multidimensional density},
+Electronic Journal of Statistics \textbf{4} (2010), 254--270.
+\url{https://arxiv.org/abs/0908.4400}.
+
+\bibitem{MeckesMeckes2014}
+E. S. Meckes and M. W. Meckes,
+\emph{On the equivalence of modes of convergence for log-concave measures},
+Geometric Aspects of Functional Analysis, Lecture Notes in Mathematics
+\textbf{2116} (2014), 385--394.
+\url{https://arxiv.org/abs/1312.3094}.
+
+\bibitem{BCG2013}
+S. G. Bobkov, G. P. Chistyakov, and F. G\"otze,
+\emph{Rate of convergence and Edgeworth-type expansion in the entropic central
+limit theorem}, Annals of Probability \textbf{41} (2013), 2479--2512.
+Corollary 1.2 (scalar) and Corollary 6.2, equation (6.11) (vectors).
+\url{https://doi.org/10.1214/12-AOP780}.
+\url{https://arxiv.org/abs/1104.3994}.
+
+\bibitem{Ihara1978}
+S. Ihara, \emph{On the capacity of channels with additive non-Gaussian noise},
+Information and Control \textbf{37} (1978), 34--39.
+\url{https://doi.org/10.1016/S0019-9958(78)90413-8}.
+
+\bibitem{DiggaviCover2001}
+S. N. Diggavi and T. M. Cover,
+\emph{The worst additive noise under a covariance constraint},
+IEEE Transactions on Information Theory \textbf{47} (2001), 3072--3081.
+\url{https://doi.org/10.1109/18.959289}.
+\end{thebibliography}
+\end{document}

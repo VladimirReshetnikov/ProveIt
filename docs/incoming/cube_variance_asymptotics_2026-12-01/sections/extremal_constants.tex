@@ -1,0 +1,291 @@
+% Appendix fragment.  Uses the theorem/proof environments and amsmath.
+% No external result is needed for the exact cubic computation.
+\section{Exact constants and their growth}
+\label{app:cubic-constant}
+
+\subsection{The linear and quadratic cases}
+For $m=1$, the norm of $bt$ on $[-a,1-a]$ is
+$|b|\max(a,1-a)$.  Thus $\Lambda_1=1$, attained when zero is an endpoint.
+For $m=2$, write $I=[-a,b]$ with $a+b=1$ and reflect so that $b\ge a$.
+Set $v=(b-a)/(a^2+b^2)$; then $0\le v\le1$.
+The quadratic $t-vt^2$ has endpoint values $\pm ab/(a^2+b^2)$,
+whose magnitudes are at most $1/2$.  If its vertex is inside $I$,
+then $1/(2v)\le b\le1$, so its maximum $1/(4v)$ is also at most $1/2$.
+Consequently $p(t)=2(t-vt^2)$ has norm at most one and derivative two
+at zero.  At the centered interval the odd part of any quadratic
+has the same derivative and is linear, so that derivative norm is exactly
+two.  Hence $\Lambda_2=2$.  These recover the previously determined
+$c_4=3$ and $c_5=6$ without importing their proofs.
+
+\subsection{A global cubic certificate}
+
+For $m\geq1$ and $x\in[-1,1]$, put
+\[
+ E_m(x)=\sup\{|Q'(x)|:Q\in\mathbb R[y],\ \deg Q\leq m,
+                 \ Q(x)=0,\ \|Q\|_{[-1,1]}\leq1\}.
+\]
+The unit ball here is compact in a finite dimensional polynomial space, so
+the supremum is attained.  Reflection gives $E_m(-x)=E_m(x)$.
+For an interval $[-a,1-a]$ of length one, the change of variable
+$y=2z+2a-1$ gives
+\begin{equation}\label{eq:lambda-E-normalization}
+ \Lambda_m:=\min_{0\leq a\leq1}
+ \sup_{\substack{\deg P\leq m,\ P(0)=0\\
+                  \|P\|_{[-a,1-a]}\leq1}}|P'(0)|
+       =2\min_{-1\leq x\leq1}E_m(x).
+\end{equation}
+In particular the factor $2$ in this normalization must be retained.
+
+\begin{theorem}[Exact cubic constant]\label{thm:exact-cubic-constant}
+Let $r_*$ be the unique root in $(1/9,1/2)$ of
+\begin{equation}\label{eq:cubic-quintic}
+ 54r^5+81r^4-360r^3-682r^2-198r+81=0.
+\end{equation}
+Then
+\begin{equation}\label{eq:exact-lambda-three}
+ \Lambda_3=
+ \frac{216\sqrt{r_*}(1-r_*)(1+r_*)^2(3r_*+5)}
+      {(9r_*^2+14r_*+9)^2}
+       =4.251812405050133\ldots.
+\end{equation}
+The only minimizing evaluation points in $[-1,1]$ are
+$x=\pm\sqrt{r_*}$.  Thus the two minimizing intervals of length one are
+$[-(1+x)/2,(1-x)/2]$, with $x=\pm\sqrt{r_*}$.
+Consequently, whenever the variance constants are normalized by
+$c_k=3\Lambda_{k-3}$, one has
+\begin{equation}\label{eq:exact-c-six}
+ c_6=\frac{648\sqrt{r_*}(1-r_*)(1+r_*)^2(3r_*+5)}
+      {(9r_*^2+14r_*+9)^2}
+      =12.755437215150399\ldots.
+\end{equation}
+\end{theorem}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/cubic_extremizer.pdf}
+\caption{The cubic certificate and its signed interpolation measure.
+The extremal polynomial has three contact points with the norm bound and
+an asymmetric prescribed root.  Mapping the contact points to the optimal
+length-one interval gives three remote nodes with total absolute weight
+$\Lambda_3$.  The figure displays the explicit formulas; the proof below
+certifies their global optimality.}
+\label{fig:cubic}
+\end{figure}
+
+\begin{proof}
+We give an elementary interpolation certificate for the inner maximum,
+then minimize its exact value.
+
+For $-1/3\leq t\leq0$, define
+\begin{equation}\label{eq:Qt-cubic}
+ Q_t(y)=1-
+       \frac{2(1-y^2)(1-3t^2+2ty)}{(1-t^2)^2}.
+\end{equation}
+Its derivative factors as
+\begin{equation}\label{eq:Qt-derivative}
+ Q_t'(y)=\frac{4(y-t)(1+3ty)}{(1-t^2)^2}.
+\end{equation}
+The factor $1+3ty$ is nonnegative throughout $[-1,1]$ and is positive
+in its interior.  Since
+\[
+ Q_t(-1)=Q_t(1)=1,\qquad Q_t(t)=-1,
+\]
+the polynomial decreases to $-1$ on $[-1,t]$ and then increases to $1$
+on $[t,1]$.  Thus $\|Q_t\|_{[-1,1]}=1$.
+There is a unique root $x(t)\in(t,1)$; it is positive because
+$Q_t(0)<0$ for this range of $t$.
+
+Differentiating with respect to the parameter gives
+\[
+ \partial_tQ_t(y)=
+ -\frac{4(y-t)(1+3t^2)(1-y^2)}{(1-t^2)^3}.
+\]
+Consequently implicit differentiation of $Q_t(x(t))=0$ gives
+\begin{equation}\label{eq:root-monotonicity}
+ x'(t)=
+ \frac{(1+3t^2)(1-x(t)^2)}
+      {(1-t^2)(1+3t x(t))}>0.
+\end{equation}
+At the endpoints $x(-1/3)=1/3$ and $x(0)=1/\sqrt2$.
+Therefore $t\mapsto x(t)$ is a bijection from $[-1/3,0]$ onto
+$[1/3,1/\sqrt2]$.
+
+Fix such $t$ and write $x=x(t)$.
+For every polynomial $Q$ of degree at most three with $Q(x)=0$, the
+polynomial $R(y)=Q(y)/(y-x)$ has degree at most two and $R(x)=Q'(x)$.
+Lagrange interpolation of $R$ at $-1,t,1$ gives
+\begin{equation}\label{eq:cubic-dual-weights}
+ Q'(x)=A_-Q(-1)+A_tQ(t)+A_+Q(1),
+\end{equation}
+where
+\begin{align*}
+ A_-&=\frac{(x-t)(1-x)}{2(1+t)(1+x)}>0,\\
+ A_t&=-\frac{1-x^2}{(1-t^2)(x-t)}<0,\\
+ A_+&=\frac{(1+x)(x-t)}{2(1-t)(1-x)}>0.
+\end{align*}
+It follows that $|Q'(x)|\leq A_- -A_t+A_+$ whenever
+$\|Q\|_{[-1,1]}\leq1$.
+The polynomial $Q_t$ attains equality because its values at the three
+nodes are $1,-1,1$.  Hence
+\begin{equation}\label{eq:exact-E-on-middle}
+ E_3(x(t))=D(t):=Q_t'(x(t)).
+\end{equation}
+This is an upper certificate as well as an admissible construction; no
+discretization of the interval is involved.
+
+The middle interval contains every global minimizer.
+For $0\leq x\leq1/3$, the polynomial
+\[
+ Q(y)=-T_3\!\left(\frac{y-x}{1+x}\right)
+\]
+has norm at most one on $[-1,1]$, vanishes at $x$, and has derivative
+$3/(1+x)\geq9/4$ there.
+For $1/\sqrt2\leq x\leq1$, set $c=1/\sqrt2$ and use
+\[
+ Q(y)=T_2\!\left(-1+\frac{1+c}{1+x}(y+1)\right).
+\]
+Its argument stays in $[-1,1]$, its value at $x$ is $T_2(c)=0$, and
+\[
+ Q'(x)=\frac{4c(1+c)}{1+x}\geq1+\sqrt2>\frac94.
+\]
+The function $D$ has a strict interior minimum below $9/4$, as the next
+calculation shows.  These two constructions therefore exclude the
+complement of the middle interval without requiring an exact formula
+for $E_3$ there.
+
+Combining \eqref{eq:Qt-derivative} and
+\eqref{eq:root-monotonicity}, direct differentiation gives
+\begin{equation}\label{eq:Dprime-cubic}
+ D'(t)=
+ \frac{4(x-t)(1+3t^2)}{(1-t^2)^3(1+3tx)}
+       \bigl(3t(1+x^2)+2x\bigr),\qquad x=x(t).
+\end{equation}
+The prefactor is positive.  The final factor equals $-4/9$ at
+$(t,x)=(-1/3,1/3)$ and $\sqrt2$ at $(t,x)=(0,1/\sqrt2)$.
+A stationary point must therefore satisfy
+\begin{equation}\label{eq:tstar-xstar}
+ t=-\frac{2x}{3(1+x^2)}.
+\end{equation}
+The equation $Q_t(x)=0$ is equivalent to
+\[
+ F(t,x):=t^4-6t^2x^2+4t^2+4tx^3-4tx+2x^2-1=0.
+\]
+On substituting \eqref{eq:tstar-xstar}, it becomes
+\[
+ F\!\left(-\frac{2x}{3(1+x^2)},x\right)
+ =-\frac{f(x^2)}{81(1+x^2)^4}=0,
+\]
+where $f$ is the polynomial in \eqref{eq:cubic-quintic}.
+For $1/9\leq r\leq1/2$,
+\begin{align*}
+ f'(r)&=270r^4+324r^3-1080r^2-1364r-198\\
+ &\leq-\frac{1701}{2}r^2-1364r-198<0.
+\end{align*}
+Also $f(1/9)=109568/2187>0$ and $f(1/2)=-907/4<0$.
+Thus $f$ has exactly one root in this interval.  The sign change in
+\eqref{eq:Dprime-cubic} guarantees a stationary point, while uniqueness
+of the root and strict monotonicity of $x(t)$ guarantee that there is
+only one.  The derivative is negative before it and positive after it.
+This proves strict global minimality, with
+$D(-1/3)=9/4$ and $\min D<9/4$.
+
+Finally substitute \eqref{eq:tstar-xstar} into $Q_t'(x)$ to obtain
+\[
+ D(t_*)=
+ \frac{108x_*(1-x_*^2)(1+x_*^2)^2(3x_*^2+5)}
+      {(9x_*^4+14x_*^2+9)^2},\qquad x_*=\sqrt{r_*}.
+\]
+Multiplication by two proves \eqref{eq:exact-lambda-three};
+multiplication by six gives \eqref{eq:exact-c-six}.
+Reflection accounts for the second minimizing point.
+\end{proof}
+
+\paragraph{Exact isolating intervals.}
+The following strict bounds use rational endpoints:
+\begin{align*}
+ \frac{221489230947463}{10^{15}}
+ &<r_*<\frac{221489230947465}{10^{15}},\\
+ \frac{470626423979214}{10^{15}}
+ &<x_*<\frac{470626423979216}{10^{15}},\\
+ \frac{4251812405050}{10^{12}}
+ &<\Lambda_3<\frac{4251812405051}{10^{12}},\\
+ \frac{12755437215150}{10^{12}}
+ &<3\Lambda_3<\frac{12755437215151}{10^{12}}.
+\end{align*}
+The accompanying exact-arithmetic script checks the signs of $f$ at
+the first two pairs of endpoints (squaring in the $x_*$ case), then
+uses rational interval arithmetic in the displayed formula for
+$3\Lambda_3$.  These computations certify the decimal presentation;
+the extremal proof above is independent of them.
+
+\subsection{The constants have asymptotic slope two}
+
+\begin{theorem}[Growth of the extremal constants]\label{thm:lambda-growth}
+For every $m\geq1$,
+\begin{equation}\label{eq:lambda-growth}
+ 2m-2\pi\leq\Lambda_m\leq
+ \begin{cases}
+  2m,&m\text{ odd},\\
+  2m-2,&m\text{ even}.
+ \end{cases}
+\end{equation}
+In particular, $\Lambda_m=2m+O(1)$ and
+$\lim_{m\to\infty}\Lambda_m/m=2$.
+Under the variance normalization $c_k=3\Lambda_{k-3}$, this yields
+$c_k=6(k-3)+O(1)$ and $\lim_{k\to\infty}c_k/k=6$.
+\end{theorem}
+
+\begin{proof}
+Fix $x\in[0,1]$, and let $r$ be the greatest zero of the Chebyshev
+polynomial $T_m$ with $r\leq x$.  Such a zero exists, including when
+$m=1$.  Its zeros have the form
+$\cos((2j-1)\pi/(2m))$; since cosine is $1$-Lipschitz, adjacent zeros
+are at distance at most $\pi/m$, and the distance from the largest
+zero to $1$ is at most $\pi/m$ as well.  It follows that
+$0\leq x-r\leq\pi/m$.
+Put
+\[
+ a=\frac{1+r}{1+x},\qquad Q(y)=T_m(a(y+1)-1).
+\]
+Here $0<a\leq1$, so the argument maps $[-1,1]$ into $[-1,1]$.
+Thus $\|Q\|\leq1$ and $Q(x)=T_m(r)=0$.
+At a Chebyshev zero $|T_m'(r)|=m/\sqrt{1-r^2}$, whence
+\[
+ E_m(x)\geq\frac{am}{\sqrt{1-r^2}}\geq am
+   =m\left(1-\frac{x-r}{1+x}\right)\geq m-\pi.
+\]
+Reflection gives the same bound on the negative half of the interval,
+and \eqref{eq:lambda-E-normalization} proves the lower bound.
+
+For completeness, the upper bound at the center can be obtained
+without invoking a general Bernstein inequality.  Let $n$ be the
+largest odd integer not exceeding $m$.  The odd part of any admissible
+$Q$ still has norm at most one, has degree at most $n$, and has the
+same derivative at zero.  We claim that for every real polynomial
+$P$ of degree at most odd $n$,
+\[
+ |P'(0)|\leq n\|P\|_{[-1,1]}.
+\]
+Use the Chebyshev extremal nodes $y_j=\cos(j\pi/n)$ for $0\leq j\leq n$,
+and put $W(y)=(y^2-1)T_n'(y)$.  None of the nodes is zero, $W'(0)=0$,
+and the derivative at zero of the $j$th Lagrange cardinal polynomial
+is
+\[
+ \ell_j'(0)=\frac{-W(0)}{W'(y_j)y_j^2}.
+\]
+One has $W(0)=-n(-1)^{(n-1)/2}$ and
+$W'(y_j)=n^2(-1)^j$ at interior nodes, with twice that value at the
+endpoints.  Hence the signs of $\ell_j'(0)$ agree with the values
+of $(-1)^{(n-1)/2}T_n$ at those nodes.  Interpolation of this particular
+polynomial shows
+$\sum_j|\ell_j'(0)|=n$; interpolation of arbitrary $P$ proves the
+claim.  Equality is attained by this signed Chebyshev polynomial,
+which vanishes at zero.  Thus $E_m(0)=n$ and $\Lambda_m\leq2n$.
+\end{proof}
+
+% Literature note for the editor, not a priority claim:
+% Pointwise polynomial derivative extremals, Chebyshev interpolation,
+% Bernstein inequalities, and Zolotarev polynomials are classical.
+% The proof above is self-contained and does not claim novelty for those
+% ingredients.  The intended new contribution is their exact connection
+% to the Boolean-cube variance constants and the resulting all-k limits.

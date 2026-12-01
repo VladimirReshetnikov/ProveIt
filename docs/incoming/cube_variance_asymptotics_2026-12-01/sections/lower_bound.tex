@@ -1,0 +1,96 @@
+\section{The sharp lower bound from a residual identity}
+\label{sec:lower}
+
+\begin{theorem}[Lower bound for all parity-matched laws]\label{thm:lower}
+Fix $k\ge4$ and write $m=k-3$.  Every finite integer law of span at most
+$N$ satisfying \eqref{eq:alternating} obeys
+\begin{equation}\label{eq:lower}
+ 4\Var(Y)\ge3+\frac{3\Lambda_m}{N}-O_k(N^{-2}).
+\end{equation}
+The constant in the error is uniform over these laws.
+\end{theorem}
+
+\begin{proof}
+Use the normalization of Lemma~\ref{lem:core}, and set
+$\varepsilon=\delta+h^2$.  In particular,
+\begin{equation}\label{eq:eps-h}
+ \varepsilon\ge h,\qquad
+ \E z^2=3/4+\varepsilon,\qquad
+ \E_\ee q_\ee+\E_\oo q_\oo=2\varepsilon.
+\end{equation}
+The support of $z/N$ fits in a length-one interval $I$ containing zero.
+Indeed the even law, whose mean lies in $[1/2,1]$, must have a site at
+most zero and a site at least two, so the support of $z$ straddles zero.
+The span bound permits extension of its containing interval to length $N$.
+
+Choose a maximizing polynomial in \eqref{eq:Lambda-I}, and write
+\[
+ p(t)=A t+t^2q(t),\qquad A=\Lambda_m(I)\ge\Lambda_m.
+\]
+For $m=1$ take $q=0$.  Define polynomials in $z$ by
+\begin{align*}
+ P_\oo(z)&=Az+N^{-1}q_\ee(z)q(z/N),\\
+ P_\ee(z)&=-Az-N^{-1}q_\oo(z)q(z/N).
+\end{align*}
+The key polynomial identity is
+\begin{equation}\label{eq:bezout-residual}
+ q_\oo P_\oo+q_\ee P_\ee=2Az^2.
+\end{equation}
+The cross terms cancel.  Each product on the left has degree at most
+$m+2=k-1$, exactly the degree allowed by the matching moments.
+Consequently \eqref{eq:matching} and \eqref{eq:bezout-residual} give
+\begin{equation}\label{eq:identity-expectation}
+ \E_\oo[q_\oo P_\oo]+\E_\ee[q_\ee P_\ee]
+       =2A(3/4+\varepsilon).
+\end{equation}
+
+With $t=z/N$, the same polynomials can be written
+\begin{align*}
+ P_\oo(z)&=Np(t)-(t+3/(4N))q(t),\\
+ P_\ee(z)&=-Np(t)-(t-3/(4N))q(t).
+\end{align*}
+The points $t$ lie in $I\subseteq[-1,1]$.  Lemma~\ref{lem:attainment}
+bounds the coefficients of $q$ uniformly in $I$, so
+\begin{equation}\label{eq:P-bound}
+ P_\oo(z),P_\ee(z)\le N+B_m
+\end{equation}
+on the support, for a constant depending only on $m$.
+The corresponding residuals $q_\oo,q_\ee$ are nonnegative on their
+parity classes.  Applying \eqref{eq:P-bound} to
+\eqref{eq:identity-expectation}, and then using $A\ge\Lambda_m$, yields
+\[
+ (N+B_m)\varepsilon\ge\Lambda_m(3/4+\varepsilon).
+\]
+For sufficiently large $N$, put
+\[
+ s_N=\frac{3\Lambda_m/4}{N+B_m-\Lambda_m}.
+\]
+We have $\varepsilon\ge s_N$ and $\varepsilon\ge h$.  Since
+$0\le h\le1/2$ and $s_N\le1/2$ eventually,
+\[
+ \delta=\varepsilon-h^2
+       \ge\max(s_N,h)-h^2\ge s_N-s_N^2.
+\]
+For the last inequality, the expression decreases up to $h=s_N$ and
+then increases on $[s_N,1/2]$.  Expanding the fixed-parameter rational
+expression for $s_N$ proves \eqref{eq:lower}.
+\end{proof}
+
+For a cube cell, the weight span is at most $N$ and
+$\Var(H_N\mid C)=4\Var(Y\mid C)$.  Lemma~\ref{lem:cube-parity}
+therefore transfers Theorem~\ref{thm:lower} directly to the lower half
+of Theorem~\ref{thm:main}.  Notice that the argument did not assume in
+advance that a minimizing sequence has small variance error.
+
+\paragraph{A second interpretation of the identity.}
+The signed measure $N(q_\oo\mu_\oo-q_\ee\mu_\ee)$, pushed forward under
+$z\mapsto z/N$, has total variation $2N\varepsilon$ and moments
+\[
+ \int t^j\,d\nu_N=2N^{1-j}\E z^{j+1}\qquad(1\le j\le m).
+\]
+Near the minimum its first moment tends to $3/2$ and its higher displayed
+moments tend to zero.  Thus its limiting task is to represent a multiple
+of differentiation at zero with minimum total variation.  This explains
+why the derivative norm in \eqref{eq:Lambda} is the right constant.
+The direct polynomial identity above supplies the quantitative proof
+without needing to pass to a limiting measure.

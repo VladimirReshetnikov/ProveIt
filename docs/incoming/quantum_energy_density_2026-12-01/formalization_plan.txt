@@ -1,0 +1,53 @@
+FORMALIZATION ROADMAP (NO FORMAL PROOF IS CLAIMED)
+===============================================
+
+The complete proof is in quantum_energy_density.tex. A future Lean development
+could separate four interfaces, without importing all of the upstream counting
+construction into the analytic files.
+
+1. Finite quantum systems
+   Use finite tensor products of complex two-dimensional spaces, Hermitian
+   matrices, support predicates, operator norm, positive definiteness, trace,
+   spectrum, exponential and logarithmic functional calculus. Represent local
+   supports explicitly and prove greedy coloring of their intersection graph.
+   Establish m <= D*n and commutation for disjoint supports.
+
+2. Uniform local product estimates
+   Prove the nested-commutator support and counting bound. Define the finite
+   rational palindrome recursion. Formal power-series coefficients establish
+   consistency, symmetry and order, independently of analytic convergence.
+   Prove a uniform disk bound for the logarithmic derivative of
+   E(z)=exp(zH/2)Q(z), cancellation of its Hermitian Taylor coefficients,
+   the Cauchy tail bound, and the vector-norm differential inequality.
+   Use positive-order congruence and operator monotonicity of log to obtain
+   the effective-Hamiltonian bound. Do not assert monotonicity of exp.
+
+3. Exact arithmetic compilation
+   Formalize Gaussian rationals, Boolean tensor networks, fixed-arity lookup,
+   magnitude witnesses, phase addition modulo four, and Tseitin equivalences.
+   Prove the exact model-count identity and linear clause bound. Handle unused
+   variables, duplicate clauses and small cases when matching the source's
+   MainResults.MainTheorem interface. The Python compiler is a reference
+   implementation, not a certified extraction.
+
+4. Analytic-to-finite algorithm
+   Formalize dyadic approximation of fixed-size exponentials, rational
+   inverses, and the use of one base matrix for every occurrence of a term.
+   Prove generator perturbation by the logarithm integral. Assemble the
+   positive rational product, exact trace normalization and matrix-unit
+   energy insertions. Prove the Gibbs entropy bound and certified logarithm
+   arithmetic. Finally connect the clause count to the accepted deterministic
+   machine-time theorem and derive the stated asymptotic rates.
+
+Important invariants
+--------------------
+- All terms retain their declared support after rounding.
+- Mirrored gates reuse the identical rational matrices.
+- Every negative step is an exact inverse of a rational positive matrix.
+- Model-count encodings have unique auxiliary extensions.
+- Input coefficient precision is kept outside the exponential counting size.
+- A tensor-state description is not interpreted as a physical preparation circuit.
+
+The exact order tests in this archive cover two free generators through degree
+six. The analytic theorem and arbitrary-order induction remain mathematical
+proofs in the manuscript, not statements verified by those tests.

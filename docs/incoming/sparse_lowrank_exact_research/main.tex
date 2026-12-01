@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\haf}{\operatorname{haf}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\F}{\mathcal F}
+\DeclareMathOperator{\supp}{supp}
+\title{Subexponential exact permanents and hafnians\\of sparse-plus-low-rank matrices}
+\author{Research note \textemdash{} derived from the Anthropic tensor-network theorem}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We establish a deterministic exact algorithm for the hafnian of a rational symmetric matrix $A=S+UCU^{\mathsf T}$, with $N$ vertices, a supplied rank-$r$ factorization, and cycle rank $\beta$ of the off-diagonal support of $S$. Its bit complexity is
+\[
+ L^{O(1)}2^{O(\beta/\sqrt{\log(2+\beta)}+r\log(2+N/r))},
+\]
+where $L$ is the binary input length and the second summand is zero at $r=0$. The same bound, with $N$ replaced by $n$, holds for the permanent of $A=S+UV^{\mathsf T}$ of order $n$, using the bipartite support of $S$. The proof combines exact tensor contraction at the clique levels of Anthropic's ETH-refutation project, a cycle-rank kernel, and a multivariate matching polynomial evaluated by a formal Wick functional. In particular, the result gives subexponential exact counting for dense matrices with $r=o(n)$ and a correction of cycle rank $O(n)$, even when the full matrix has rank $n$. The external tensor-contraction theorem is accepted as a premise, not independently re-proved here. The reductions are explicit and independent of positivity.
+\end{abstract}
+\tableofcontents
+
+\section{Statements and scope}
+All logarithms are base two. For an undirected graph or multigraph $G$ let
+\[b(G)=|E(G)|-|V(G)|+c(G),\]
+where $c$ is the number of connected components, including isolated vertices. This is the dimension of the cycle space, or the minimum number of edges that must be removed to obtain a forest. We use explicit binary encodings of rational numbers and matrices (sparse support can be an edge list), with dimensions and vertex labels explicitly represented. The input length $L$ includes the list of vertices or an equivalent explicit representation of all rows, so $L\ge N$ for a nonempty $N$-vertex instance. The bit model is a deterministic multitape Turing machine; polynomial simulation overheads will not affect our bounds.
+
+\begin{theorem}[Hafnian with a sparse correction]\label{thm:haf}
+Let $N$ be even, $S\in\Q^{N\times N}$ symmetric, $U\in\Q^{N\times r}$, and $C\in\Q^{r\times r}$ symmetric. Put $A=S+UCU^{\mathsf T}$, and let $\beta=b(G_S)$ for the simple graph $G_S$ with edge $ij$, $i<j$, precisely when $S_{ij}\ne0$. Under the clique-contraction input theorem in Section~\ref{sec:input}, one uniform deterministic algorithm computes $\haf(A)$ exactly in
+\begin{equation}\label{eq:main}
+ L^{O(1)}2^{O(\F(\beta)+\log D(N,r))},\qquad
+ \F(t)=\frac{t}{\sqrt{\log(2+t)}},\qquad D(N,r)=\binom{N+r}{r}.
+\end{equation}
+In particular $\log D(N,r)=O(r\log(2+N/r))$ for $r>0$, and $D(N,0)=1$. Constants are absolute once the upstream algorithm is fixed.
+\end{theorem}
+\begin{theorem}[Permanent with a sparse correction]\label{thm:per}
+Let $A=S+UV^{\mathsf T}\in\Q^{n\times n}$, with $U,V\in\Q^{n\times r}$. Let $\beta$ be the cycle rank of the graph on two copies of $[n]$ with an edge $i_Lj_R$ if and only if $S_{ij}\ne0$. There is a uniform deterministic exact algorithm, under the same premise, with bit time
+\[
+ L^{O(1)}2^{O(\F(\beta)+\log D(2n,2r))}
+ =L^{O(1)}2^{O(\F(\beta)+r\log(2+n/r))}.
+\]
+The rank term is zero at $r=0$.
+\end{theorem}
+Here the supplied decomposition is part of the problem. We make no promise about finding a sparse-plus-low-rank decomposition from an arbitrary dense matrix. The hafnian ignores the diagonal, uses the empty hafnian $1$, and is zero on odd order if that case is admitted. A rational result is output as an exact numerator/denominator pair, which can be reduced by gcd. The algorithm has no nonnegativity assumptions, no numerical tolerances, and no dependence exponential in the bit-length of a weight.
+
+\begin{corollary}[New asymptotic regime]\label{cor:regime}
+For $\beta=O(n)$ and $r=o(n)$, Theorem~\ref{thm:per} gives time $L^{O(1)}2^{o(n)}$. The analogous assertion holds with $N$ for hafnians. More generally $\beta=o(n\sqrt{\log n})$ and $r=o(n)$ suffice. For $\beta=O(n)$ and $r=O(n/(\sqrt{\log n}\log\log n))$, the permanent bound is $L^{O(1)}2^{O(n/\sqrt{\log n})}$.
+\end{corollary}
+\begin{proof}
+For $r=o(n)$, writing $x=r/n$, $x\log(2+1/x)\to0$. For $\beta\le n$ use monotonicity (up to constants) of $\F$; if $\beta\ge n$, the denominator is at least $\sqrt{\log n}$. In the last regime the function $r\log(2+n/r)$ is increasing, and at the stated upper bound it is $O(n/\sqrt{\log n})$.
+\end{proof}
+
+\section{External input and its exact role}\label{sec:input}
+The sole nonclassical black box is the clique tensor-contraction algorithm in Anthropic's \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, specifically Theorem A(b), Theorem B and Theorem D(b) (see \cite{anthropic,paperindex}). The repository's Lean index records a uniform algorithm for all the clique levels, not merely a family of algorithms chosen separately for each fixed accuracy. We use the following consequence of its stated bounds.
+
+\begin{theorem}[Clique input theorem, assumed]\label{thm:input}
+There is an increasing computable sequence $K_0,K_1,\ldots$ of integers, with $K_0\ge2$, $\log K_\ell=\Theta(2^\ell)$, and one uniform procedure for the following problem. For $K=K_\ell$, put one $\lambda$-bit label $z_{ij}=z_{ji}$ on every unordered pair $i,j$ of $[K]$. Given query access to integer functions $W_i$ of the $(K-1)\lambda$ incident bits, with $|W_i|<2^B$, compute the integer
+\begin{equation}\label{eq:clique}
+ \sum_{(z_{ij})}\prod_{i=1}^{K} W_i((z_{ij})_{j\ne i}).
+\end{equation}
+The bound on operations and state size is at most
+\begin{equation}\label{eq:upstream}
+ T=2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+B+1)\bigr)^{O(K^2)}.
+\end{equation}
+The operations are queries or steps computable in polynomial time in the state size; the largest admissible level below an input bound can be found in polynomial time in that bound (with unary level sizes).
+\end{theorem}
+\noindent The formulation allows polynomial-time steps instead of unit-cost arithmetic because a fixed polynomial overhead on $T$ preserves the exponent. The sequence and the single procedure are both essential. The following Lean index aliases describe these assertions:
+\begin{quote}\small\ttfamily
+cliquesOfAllLevelsInCountedOperations\\
+theRecursionMeetsTheHypothesis\\
+oneLog.PairsToBound.thetaOfThePairs\\
+oneLogFromLevels.QueryMachines.Bridge.pickOfFacts
+\end{quote}
+In particular the recorded estimate is $e_\ell\le a/\sqrt{\log K_\ell}$. The supplied README also states the variable- and clause-count bounds for counting CNFs. We do not deduce Theorem~\ref{thm:input} just from a refutation of ETH or from a SAT decision algorithm. Rather, we use the stronger underlying tensor result. The user instructed us to assume the claimed repository results correct. The rest of the paper proves the consequences from this explicit premise. The AxiomMath ERH theorem and OpenAI's other results are not needed by this proof.
+
+\section{A bit-complexity transfer for cubic tensor networks}\label{sec:tensor}
+A closed binary tensor network is a finite loopless multigraph with integer tensor $T_v:\{0,1\}^{\deg v}\to\Z$ at each vertex, where parallel edges have distinct labels. Its scalar is
+\begin{equation}\label{eq:network}
+ Z_G=\sum_{x\in\{0,1\}^{E(G)}}\prod_{v\in V(G)} T_v(x|_{E(v)}).
+\end{equation}
+Incident legs have an explicit order. All tensors below have maximum arity three and are listed as tables of at most eight entries.
+
+\begin{lemma}[Uniform contraction transfer]\label{lem:transfer}
+Under Theorem~\ref{thm:input}, a closed binary tensor network of maximum degree three on $v$ vertices, encoded in $H$ bits, has its scalar computed exactly in
+\[
+ H^{O(1)}2^{O(\F(v))}.
+\]
+\end{lemma}
+\begin{proof}
+First consider a sufficiently large $v$ and choose the largest clique level $K=K_\ell\le v^{1/20}$. Because $\log K_\ell=\Theta(2^\ell)$, successive log sizes have bounded ratio, so $\log K=\Theta(\log v)$ and $K\ge v^c$ for an absolute $c>0$ at all sufficiently large $v$. For smaller $v$, exhaustive contraction has a constant exponential factor and polynomial bit complexity. This cutoff does not depend on $H$. Choose $g=3K^8\le v$ at the large values of $v$ and distribute the vertices arbitrarily into $g$ initial clusters, of size at most $\lceil v/g\rceil$. Let $c_{ab}=c_{ba}$ count edges between clusters $a,b$ ($a\ne b$), and $c_{aa}=0$. With $P=3\lceil v/g\rceil$, we have $\sum_b c_{ab}\le P$ and $U_0=\sum_{a,b}c_{ab}\le gP\le 6v$.
+
+Assign the $g$ clusters independently and uniformly to $K$ groups. For distinct groups $i,j$ let $Y_{ij}=\sum_{a,b}c_{ab}1_{a\mapsto i,b\mapsto j}$; it counts the cross edges once, and $Y_{ij}=Y_{ji}$. The mean is $U_0/K^2$. Indicators for disjoint cluster pairs are independent, and for each ordered pair $(a,b)$ the total weight of ordered pairs meeting it is at most $4P$. Bounding the covariance in absolute value by one gives
+\[
+ \operatorname{Var}(Y_{ij})\le4P U_0\le4gP^2.
+\]
+Chebyshev's inequality at threshold $gP/K^3$ gives failure probability at most $4K^6/g$ for each pair. A group size $X_i$ has mean $g/K$ and variance at most $g/K$, so the probability it exceeds $2g/K$ is at most $K/g$. A union bound over the unordered pairs and all groups gives failure probability at most
+\[
+ \frac{2K^8}{g}+\frac{K^2}{g}<1\qquad(K\ge2).
+\]
+There is thus a grouping satisfying both conditions. Find one deterministically by enumerating all $K^g$ assignments and checking the integer bounds. The time, including checks, is $H^{O(1)}2^{O(K^8\log K)}=H^{O(1)}2^{O(\F(v))}$, since $K\le v^{1/20}$.
+
+Each final group contains at most $2g\lceil v/g\rceil/K=O(v/K)$ vertices. Every cross group pair has at most
+\[
+ U_0/K^2+gP/K^3=O(v/K^2)
+\]
+edges. Choose $\lambda$ as the maximum of these actual counts and $1$, and pad each pair to $\lambda$ bits. Order the actual edges first, and require all dummy bits to be zero at both endpoints; this is important, since leaving dummy bits free would multiply the answer. For fixed incident external labels, contract the induced subnetwork within group $i$ by enumerating its $O(v/K)$ internal edges. This yields its integer function $W_i$ and the identity~\eqref{eq:clique} by distributing products over the inner sums. It takes $2^{O(v/K)}$ elementary arithmetic operations per entry, with at most $2^{(K-1)\lambda}=2^{O(v/K+K)}$ entries per group. The same formula works for empty groups, which impose the zero dummy bits and otherwise have weight $1$.
+
+To prevent the $B$-dependent exponent in~\eqref{eq:upstream} from introducing a nonconstant power of $H$, do the construction modulo small primes. Set
+\[
+ Q=1+|E(G)|+\sum_v \lceil\log(1+\max_x |T_v(x)|)\rceil.
+\]
+Then $|Z_G|<2^Q$ and $Q=O(H)$. Take the first $Q+2$ primes (generate by a sieve; the elementary bound $p_j=O(j\log(j+2))$ suffices). Their product exceeds $2^{Q+1}$ and each has $O(\log(H+2))$ bits. For a prime $p$, compute each $W_i$ modulo $p$ and present its representative in $[0,p)$ to the integer clique algorithm. Reducing the resulting scalar modulo $p$ gives $Z_G\bmod p$. This is valid because the entire computation of~\eqref{eq:network} uses only additions and multiplications. The clique algorithm need not operate in a finite field. The input parameter $B=\lceil\log p\rceil+1=O(\log(H+2))$ suffices for the query tables.
+
+We can explicitly tabulate the $W_i$, or compute them on demand; explicit tables cost $H^{O(1)}2^{O(v/K+K)}$. Simulation of a query by scanning these tables costs at most this bound. The source's polynomial-time steps and polynomial overhead in its bounded state size can thus be simulated in a fixed power of the product of this bound and $T$. To bound $T$, note that $K^2\lambda=O(v+K^2)$, which is $O(v)$. Thus the first exponent is $O(\F(v))$. The logarithm of the second factor is
+\[
+ O\bigl(K^2[\log(v+2)+\log\log(H+3)]\bigr).
+\]
+The first term is $O(\F(v))$. For the other, use $a\log(1+x)\le O(a\log(2+a)+x)$ for $a\ge1$, $x\ge0$ (split at $x=a$ and use $\log y\le O(y)$ for $y\ge1$), with $a=K^2$ and $x=\log(H+3)$. It is $O(\F(v)+\log(H+3))$. Also $v/K=O(\F(v))$. Hence each prime costs $H^{O(1)}2^{O(\F(v))}$ bit operations. The number of primes, their generation, and signed Chinese remainder reconstruction cost polynomial in $H$ outside the calls. The residue in the centered interval uniquely determines $Z_G$ because the product exceeds twice the bound. This proves the claim. The algorithm is uniform: it selects the level, grouping, primes and tables effectively and uses the one upstream procedure.
+\end{proof}
+
+\section{Cycle-rank kernel for weighted matching sums}\label{sec:kernel}
+For any simple undirected graph $G$ with rational edge weights $s_e$ and vertex weights $a_i$, define the monomer--dimer sum
+\begin{equation}\label{eq:md}
+ M_G(a)=\sum_{M\text{ matching in }G}\prod_{e\in M}s_e\prod_{i\notin V(M)}a_i.
+\end{equation}
+The empty matching is included. No sign restrictions are imposed.
+\begin{lemma}[Cycle-rank parameter]\label{lem:kernel}
+If $H$ is the binary input length of a graph and integer weights in~\eqref{eq:md}, the sum is computed exactly under Theorem~\ref{thm:input} in $H^{O(1)}2^{O(\F(b(G)))}$ bit time. In particular a forest requires only polynomial time.
+\end{lemma}
+\begin{proof}
+Place one binary edge variable on each edge, with value $1$ meaning selected. At a vertex $i$ of degree $d$, choose an ordering of the edge variables $x_1,\ldots,x_d$ and insert binary states $t_0,\ldots,t_d$. The initial state is forced to $0$, each transition tensor has value $1$ if $t_j=t_{j-1}+x_j$ as ordinary integers and zero otherwise, and the final unary tensor is $a_i$ at state $0$ and $1$ at state $1$. Multiply the transition value by $s_e^{x_j}$ at precisely one endpoint of each original edge (interpret the factor as $1$ when $x_j=0$, including zero weights). This creates a closed degree-at-most-three binary tensor network. For an isolated vertex use a scalar $a_i$. For a fixed set of edge bits there is exactly one legal sequence of states when the set is a matching and none otherwise. Therefore~\eqref{eq:network} equals~\eqref{eq:md}. Replacing an original vertex by a path of transition tensors and two endpoint tensors replaces a vertex by a tree; the added vertex and edge counts agree, and connectivity is unchanged. Thus the network graph has the same cycle rank as $G$ and size polynomial in $H$.
+
+Repeatedly eliminate degree-zero tensors as scalar factors. If a vertex $u$ has degree one or two, choose a neighbor $v$ and contract the tensors at $u,v$ along \emph{all} their common edges, summing the binary labels of those edges. The resulting tensor has degree at most $\deg(u)+\deg(v)-2\le3$; it has no self-loop, and parallel edges to other vertices are allowed. The contraction does not change the scalar. Contracting $h\ge1$ parallel common edges decreases $|V|$ by one and $|E|$ by $h$, so the cycle rank decreases by $h-1$. Removing isolated vertices changes neither cycle rank nor the remaining component structure. Each step reduces the number of vertices. Any nonempty remaining graph is cubic (degrees counted with multiplicities); for $v'$ vertices and $c'$ nonempty components, $b'=v'/2+c'\le b(G)$. Consequently $v'\le2b(G)$. If no graph remains, return the accumulated scalar.
+
+All preprocessing has polynomial bit complexity. To see that integer entries cannot grow excessively, each intermediate tensor is the contraction of a disjoint block of original tensors, with internal edges summed and external bits fixed. Each entry is bounded in magnitude by $2^{|E_0|}\prod_{w\in V_0}\max(1,\max|T_w|)$, using the original network as subscript $0$. Its binary length is polynomial in $H$, and the same bound applies to the scalar accumulated from whole components. Local contractions have constant arity, so each requires a constant number of integer operations. Lemma~\ref{lem:transfer} on the remaining network costs $H^{O(1)}2^{O(\F(2b(G)))}$, which is the desired bound; multiply by the scalar factors to finish. The zero and small cases are covered by direct computation.
+\end{proof}
+\begin{remark}
+The method improves the usual enumerate-feedback-edge-bits bound $2^{b(G)}\operatorname{poly}(H)$ without requiring a degree bound on the original graph. Parallel edges created during reduction pose no difficulty. The polynomial-time preprocessing alone is classical; the logarithmic saving in the exponent uses the recent clique algorithm.
+\end{remark}
+
+\section{Adding a dense low-rank matrix by a formal moment functional}\label{sec:wick}
+For a symmetric $r\times r$ rational matrix $C$, define a linear functional $\mathcal W_C:\Q[x_1,\ldots,x_r]\to\Q$ by the following rule on monomials. If $\alpha\in\N^r$, regard $x^\alpha$ as a product of $|\alpha|$ labeled factors, with $\alpha_j$ copies of $x_j$. Then $\mathcal W_C(x^\alpha)$ is the sum over all perfect pairings of these factors of the product of the corresponding entries $C_{ij}$. It equals $1$ at the empty monomial and $0$ in odd total degree. There is no actual probability distribution or positive-semidefiniteness requirement. Write $m_\alpha=\mathcal W_C(x^\alpha)$. For $\alpha_i\ge1$,
+\begin{equation}\label{eq:mom}
+ m_\alpha=\sum_{j:\,\alpha_j-\delta_{ij}>0}(\alpha_j-\delta_{ij})C_{ij}\,m_{\alpha-e_i-e_j}.
+\end{equation}
+Indeed choose one distinguished factor of color $i$, then choose its partner of color $j$. This defines all moments in increasing total degree. For any row vectors $u_i$, expanding the linear forms before applying this definition proves the formal Wick identity
+\begin{equation}\label{eq:wick}
+ \mathcal W_C\!\left(\prod_{i\in I}u_i x\right)
+ =\sum_{P\text{ perfect matching of }I}\prod_{ij\in P}u_i C u_j^{\mathsf T}.
+\end{equation}
+Each perfect pairing of the labeled factors is counted once; summing their color assignments factorizes over the pairs. The empty and odd cases obey the same identity.
+
+For the matrix decomposition in Theorem~\ref{thm:haf}, let $u_i$ denote row $i$ of $U$. Form the polynomial
+\begin{equation}\label{eq:polynomial}
+ P(x)=\sum_{M\text{ matching in }G_S}\left(\prod_{ij\in M}S_{ij}\right)\prod_{i\notin V(M)} (u_i x).
+\end{equation}
+\begin{proposition}[Mixed hafnian identity]\label{prop:identity}
+\[\haf(S+UCU^{\mathsf T})=\mathcal W_C(P).\]
+\end{proposition}
+\begin{proof}
+Expand the product of the sums $S_{ij}+u_i C u_j^{\mathsf T}$ in each term of the hafnian. The set of edges for which the sparse summand is chosen forms a matching $M$ in $G_S$ (terms with zero sparse summands vanish). The remaining vertices are paired using only the dense summand. Conversely, a matching $M$ and a perfect pairing of its complement specify exactly one term of this expanded hafnian. Sum first over the complementary pairings and use~\eqref{eq:wick}, then linearity. This also handles edges present in both summands: they are distinguished by which summand is chosen, not by their endpoints.
+\end{proof}
+The degree of $P$ is at most $N$, even when $S$ has cycles or high degree. Every numerical value $P(y)$ is precisely the monomer--dimer sum~\eqref{eq:md} with vertex weights $u_i y$. The cycle rank of its support graph does not depend on $y$. This observation permits fast exact evaluation without listing any matching.
+
+\section{Interpolation and completion of the algorithms}
+\begin{lemma}[Simplex interpolation]\label{lem:interp}
+A polynomial of total degree at most $N$ in $r$ variables over $\Q$ is determined by its values at
+\[\mathcal A=\{\alpha\in\N^r:|\alpha|\le N\},\qquad |\mathcal A|=D(N,r).\]
+Given these integer values of bit length at most $h$, one can compute $\mathcal W_C(P)$ in $\operatorname{poly}(D,N,r,h,\bits(C))$ bit time for integer $C$.
+\end{lemma}
+\begin{proof}
+Use the Newton basis $B_\alpha(x)=\prod_i\binom{x_i}{\alpha_i}$ of the total-degree space. Its leading monomial is $x^\alpha/\prod_i\alpha_i!$, so the basis is invertible. If $\gamma\in\mathcal A$, $B_\alpha(\gamma)=0$ unless $\alpha\le\gamma$ coordinatewise, and $B_\gamma(\gamma)=1$. The values determine the Newton coefficients uniquely in increasing total degree, or explicitly by differences:
+\begin{equation}\label{eq:diff}
+ c_\alpha=\sum_{\gamma\le\alpha}(-1)^{|\alpha|-|\gamma|}\left(\prod_i\binom{\alpha_i}{\gamma_i}\right)P(\gamma),\qquad P=\sum_\alpha c_\alpha B_\alpha.
+\end{equation}
+The coefficient formula follows by taking $\alpha_i$ forward differences in each coordinate at zero; on a Newton basis vector it vanishes except at $\alpha$ (where it equals one). There are at most $D^2$ ordered pairs. Also $|c_\alpha|\le2^N\max_\gamma|P(\gamma)|$ by the binomial theorem, and $\bits(c_\alpha)=O(h+N)$.
+
+Compute $m_\gamma$ for all $\gamma\in\mathcal A$ by~\eqref{eq:mom}, requiring $O(rD)$ arithmetic operations after indexing. For integer $C$ each such moment has bit length $O(N\log(N+2)+N\max_{ij}\bits(C_{ij}))$: there are at most $N!$ pairings, each with at most $N/2$ factors. For each $B_\alpha$ expand the product of falling factorials $\prod_i\prod_{j=0}^{\alpha_i-1}(x_i-j)$ and divide by $\prod_i\alpha_i!$. Only monomials $\gamma\le\alpha$ occur, at most $D$. Integer numerator coefficients have $O(N\log(N+2))$ bits, by bounding the sum of their absolute values by a product of factorials. The denominator divides $N!$ by the multinomial identity (and $|\alpha|\le N$). Thus all sums can use the common denominator $N!$; numerator bit lengths are bounded by a polynomial in $N,r,h,\bits(C),\log D$. Apply the precomputed moments termwise and sum over $\alpha$. A direct algorithm with at most a polynomial number of operations in $D,N,r$ suffices. The case $r=0$ is a constant polynomial and uses the empty moment.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:haf}]
+First suppose all input matrices are integral. Enumerate $\mathcal A$, which is possible in $D\operatorname{poly}(N,r)$ time by a recursion on the coordinates with remaining degree budget (handle $r=0$ separately). At each $y\in\mathcal A$, compute all integer $u_i y$ and evaluate~\eqref{eq:polynomial} via Lemma~\ref{lem:kernel}. Their bit lengths are polynomial in $L$, since $|y_i|\le N$ and there are $r$ terms per linear form. The input size for every evaluation is polynomial in $L$. Each integer evaluation has bit length polynomial in $L$: there are at most $2^{|E(G_S)|}$ candidate matchings, with at most $N$ factors per term. Thus all evaluations together cost $D L^{O(1)}2^{O(\F(\beta))}$. Lemma~\ref{lem:interp} and Proposition~\ref{prop:identity} then compute the answer in additional $D^{O(1)}L^{O(1)}$ time. This is~\eqref{eq:main}. The elementary estimate $\binom{N+r}{r}\le(e(N+r)/r)^r$ gives the stated rank term for $r\ge1$.
+
+For rational matrices choose $d_S,d_U,d_C$ equal to products of the positive denominators of all entries of each matrix (empty products equal one). Put $q=d_S d_U^2 d_C$, $\widetilde S=qS$, $\widetilde U=d_U U$, and $\widetilde C=d_S d_C C$. They are integral, and
+\[qA=\widetilde S+\widetilde U\widetilde C\widetilde U^{\mathsf T}.\]
+The products and scaled entries have polynomial bit length in $L$ and $q\ne0$, so the support graph is unchanged. By homogeneity, $\haf(A)=q^{-N/2}\haf(qA)$. Compute the integer hafnian and divide exactly, using polynomial bit work to write and reduce the fraction. This proves the rational case.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:per}]
+Form the symmetric bipartite block matrix
+\[
+ \begin{pmatrix}0&A\\A^{\mathsf T}&0\end{pmatrix}
+ =\begin{pmatrix}0&S\\S^{\mathsf T}&0\end{pmatrix}
+ +\begin{pmatrix}U&0\\0&V\end{pmatrix}
+ \begin{pmatrix}0&I_r\\I_r&0\end{pmatrix}
+ \begin{pmatrix}U&0\\0&V\end{pmatrix}^{\mathsf T}.
+\]
+Its hafnian equals $\per(A)$, since each nonzero matching pairs the two sides and corresponds to one permutation, with the identical weight. Its sparse support has exactly the asserted cycle rank, and the supplied symmetric factor has $2r$ columns. Apply Theorem~\ref{thm:haf} to $N=2n$. The block representation increases input size only polynomially; this also works for $r=0$ and signed or zero entries.
+\end{proof}
+
+\section{Consequences and boundaries}
+\paragraph{Dense and full rank.} Take for example $S=I_n$ and $U=V$ consisting of $r$ columns of positive integers of full column rank, with $1\le r\le n$. Then $A=I_n+UU^{\mathsf T}$ is positive definite and entrywise positive, so $A$ has full rank and dense support. The sparse support of $I_n$ is a disjoint union of single edges in the bipartite graph, so $\beta=0$. This example illustrates why the rank of the full matrix is the wrong parameter. More generally, if $S$ is a sparse matrix with linearly many arbitrary weighted entries, $\beta\le |E|=O(n)$ without any planarity or separator restriction. The theorem includes dense rank-$o(n)$ corrections to such matrices. With fixed $r$, the cost is $L^{O(1)}2^{O(\F(\beta))}$ even if $n$ is much larger than $\beta$; if both $r$ is fixed and $\beta=0$ it is polynomial time. A rank-one perturbation of an arbitrary bounded-degree bipartite graph can produce a dense matrix and still has the $2^{O(n/\sqrt{\log n})}$ bound.
+
+\paragraph{Comparison.} Standard general-matrix exact algorithms are exponential in half the order for the hafnian or in the order for the permanent. Li's ICALP 2026 paper gives a general-matrix bound $2^{n-\Omega(\sqrt n)}$ (up to polynomial factors) for a hafnian of order $2n$ with polynomial-bit weights \cite{li}. Earlier sparse permanent algorithms achieve $(2-\epsilon)^n$ at linear support size \cite{sparseperm}. Fixed or low-rank exact hafnian/permanent computation via moment polynomials is classical \cite{walrus,barvinok}; it is not the innovation of this note. The cycle-rank kernel by itself, followed by exhaustive contraction, would give $2^{O(\beta)}$ rather than $2^{O(\F(\beta))}$. Our combination yields a simultaneous sublinear exponential dependence on $\beta$ and an entropy-scale dependence on $r$. Neither a low-rank algorithm applied to the full $A$ nor a sparsity algorithm applied to its dense support gives that conclusion. We do not claim a new general-matrix permanent exponent, a lower bound, or polynomial space. The cited comparisons are historical baselines, not an exhaustive current best-bound survey.
+
+\paragraph{Exact versus approximate.} OpenAI's catalogue family 113 claims an FPRAS for counting perfect matchings in arbitrary graphs; this is an approximate, nonnegative setting and does not supply exact signed weighted counts. Family 378 claims a subexponential counting SAT algorithm. Our proof uses Anthropic's more general clique tensor theorem rather than a weight-expanding SAT reduction, whose variable blowup could destroy the exponent for binary weights. Family 108 is a determinantal complexity lower bound, not an obstacle to a general-purpose bit algorithm. See \cite{openai}. The ERH result in \cite{axiom} is not relevant to this particular argument.
+
+\paragraph{Novelty assessment.} This is a proposed new consequence with a complete mathematical reduction from the assumed clique theorem. The search found the classical low-rank moment method, sparse permanent algorithms, and recent general hafnian algorithms, but did not establish priority for the combined cycle-rank/low-rank exponent. The ProveIt incoming directory \cite{proveit} was inspected at the filename level; its binary research archives were not individually unpacked. In particular there is a \texttt{checkerboard-permanent.zip} archive, so overlap with unpublished notes remains possible. No claim of a globally first result is made. Neither the source Lean development nor this extension was independently machine-checked in this session. The included Python implementation uses deliberately exhaustive tensor and clique backends for small verification cases, rather than the upstream fast backend; its runtime is not the theorem's runtime. In all, 215 exact finite checks passed, including signed rational hafnians and permanents against independent subset and permutation enumeration, kernel size bounds, and modular clique grouping with dummy bits. These tests validate the implementation on small cases, not the asymptotic claim.
+
+\section{Further research questions}
+The general tensor transfer suggests several next steps. Can an analogous reduction preserve the parameter for graph kernels with a few nonbinary edges, with complexity in the sum of their log-dimensions? Can one replace interpolation by a direct contraction over a truncated multivariate algebra to improve the polynomial in $D$ or reduce storage? Is there a substantially different exact algorithm when $r$ is linear but the dense factor is itself sparse in a basis? Can a supplied decomposition be found efficiently under additional structural promises? Finally, the small-tensor kernel, group balancing, formal Wick identity and simplex interpolation have elementary finite proofs and are plausible targets for a separate Lean formalization, with the clique theorem imported as an explicit assumption.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{anthropic} Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, repository \url{https://github.com/anthropics/formal-math/tree/main/eth}, especially Theorems A, B, D; retrieved December 1, 2026.
+\bibitem{paperindex} Anthropic, \emph{PaperIndex.lean}, \url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}. Blob SHA \texttt{feb17e702ea525781ea3bb4755c3a9d5223e79b5}. See the alias names in Section~\ref{sec:input} and the Theorem D(b) comments.
+\bibitem{openai} OpenAI, \emph{Mathematical research collection}, catalogue families 108, 113, 378, \url{https://github.com/openai/math/blob/main/CONTENTS.md}, blob SHA \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \url{https://github.com/AxiomMath/erh-totally-real} (repository README).
+\bibitem{proveit} V. Reshetnikov, ProveIt, incoming research archives, \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}.
+\bibitem{li} Baitian Li, \emph{Counting Perfect Matchings and Hamiltonian Cycles Faster}, ICALP 2026, LIPIcs 374, 138:1--138:16. \url{https://doi.org/10.4230/LIPIcs.ICALP.2026.138}.
+\bibitem{sparseperm} \emph{Computing Sparse Permanents Faster}, Theorem 1.1, \url{https://www.cs.columbia.edu/~atw12/papers/perm.pdf}.
+\bibitem{walrus} N. Quesada, \emph{The algorithms}, The Walrus documentation, low-rank hafnian algorithm and its cited references, \url{https://hafnian.readthedocs.io/en/latest/algorithms.html}.
+\bibitem{barvinok} A. Barvinok, \emph{Integration and optimization of multivariate polynomials by restriction onto a random subspace}, Found. Comput. Math.; see the Wick formula in Section 2 of \url{https://sites.lsa.umich.edu/barvinok/wp-content/uploads/sites/1434/2025/05/foc.pdf}.
+\end{thebibliography}
+\endgroup
+\end{document}

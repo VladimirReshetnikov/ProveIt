@@ -1,0 +1,203 @@
+# Capacity companion: exact covariance deficits and sharp asymptotic constants
+
+Prepared as an independent mathematical check for the parent agent. This is an intermediate research note, not a claim of independent novelty of the classical capacity comparison.
+
+## Input and notation
+
+Use natural logarithms. The accepted family-101 input is
+
+\[
+h(Z)\ge n+\tfrac12\log\det\Sigma
+\]
+
+for a full-dimensional log-concave random vector with covariance \(\Sigma\succ0\). Let
+
+\[
+c=\tfrac12\log(2\pi/e)=0.4189385332\ldots,
+\qquad d_Z=D(Z\Vert G_\Sigma)=h(G_\Sigma)-h(Z).
+\]
+
+Centering is harmless. Thus \(0\le d_Z\le nc\). Independent centered unit exponentials attain \(d_Z=nc\).
+
+For any PSD \(K\), define
+
+\[
+C_Z(K)=\sup_{\operatorname{Cov}X\preceq K,\;X\perp Z}I(X;X+Z),
+\qquad C_G(K)=\tfrac12\log\det(I+\Sigma^{-1/2}K\Sigma^{-1/2}).
+\]
+
+## Theorem 1: exact deficit formula and Gaussian signaling
+
+Put \(S=\Sigma+K\). Then
+
+\[
+\boxed{C_Z(K)=C_G(K)+d_Z-
+\inf_{\operatorname{Cov}X=K}D(X+Z\Vert G_S).}
+\tag{1}
+\]
+
+The infimum includes all centered inputs independent of the noise. Gaussian input satisfies the exact identity
+
+\[
+I(G_K;G_K+Z)=C_G(K)+d_Z-D(G_K+Z\Vert G_S).
+\tag{2}
+\]
+
+Consequently
+
+\[
+C_G(K)\le I(G_K;G_K+Z)\le C_Z(K)\le C_G(K)+d_Z\le C_G(K)+nc.
+\tag{3}
+\]
+
+**Proof.** An input with covariance \(L\preceq K\) can be replaced by \(X+G_{K-L}\), independently. Conditioning on the added Gaussian shows that output entropy cannot decrease. Therefore one can restrict the capacity supremum to covariance exactly \(K\). For such an input the output covariance is exactly \(S\), and
+\(h(X+Z)=h(G_S)-D(X+Z\Vert G_S)\), giving (1). Equation (2) is its specialization. The Gaussian convolution channel sends \(Z\) and \(G_\Sigma\) to \(Z+G_K\) and \(G_S\); relative-entropy data processing gives \(D(Z+G_K\Vert G_S)\le d_Z\). The remaining inequalities are immediate.
+
+For readers wishing to retain covariance slack explicitly, the formula before filling slack is
+
+\[
+I(X;X+Z)=C_G(K)+d_Z-D(X+Z\Vert G_S)
+-\tfrac12\operatorname{tr}\bigl[S^{-1}(K-\operatorname{Cov}X)\bigr].
+\]
+
+### Strictness at finite covariance
+
+If \(Z\) is non-Gaussian and \(K\) is fixed and finite, the infimum in (1) is strictly positive. Otherwise choose inputs whose output KL divergence tends to zero. Pinsker gives convergence of the outputs to \(G_S\). The inputs have bounded second moments, so a subsequence converges weakly to an input \(X_\infty\). Independence and weak continuity of convolution imply \(X_\infty+Z\) is Gaussian. Cramér's theorem forces \(Z\) to be Gaussian, a contradiction. No claim that an optimizer exists is needed. Thus the universal entropy-deficit upper bound is an asymptotic bound, not attained by non-Gaussian noise at finite covariance.
+
+## Theorem 2: uniform high-SNR rate and sharpness for every full-rank direction
+
+For \(K\succ0\), conditioning on \(Z\) yields \(h(G_K+Z)\ge h(G_K)\), and therefore
+
+\[
+D(G_K+Z\Vert G_{\Sigma+K})
+\le\tfrac12\log\det(I+K^{-1/2}\Sigma K^{-1/2}).
+\tag{4}
+\]
+
+Combining (1), (2), and (4),
+
+\[
+0\le C_Z(K)-I(G_K;G_K+Z)
+\le\min\left\{d_Z,\tfrac12\log\det(I+K^{-1/2}\Sigma K^{-1/2})\right\}.
+\tag{5}
+\]
+
+In particular, for each fixed \(K\succ0\),
+
+\[
+C_Z(tK)-C_G(tK)\longrightarrow d_Z,
+\quad
+C_Z(tK)-I(G_{tK};G_{tK}+Z)
+\le\frac{\operatorname{tr}(K^{-1}\Sigma)}{2t}.
+\tag{6}
+\]
+
+The last estimate follows from \(\log\det(I+A)\le\operatorname{tr}A\). It is uniform over all noise distributions having covariance \(\Sigma\) and finite entropy. For independent centered exponential coordinates, affine-transformed to covariance \(\Sigma\), \(d_Z=nc\), so the constant \(nc\) in (3) is asymptotically sharp along **every** fixed positive-definite covariance direction \(tK\).
+
+### Optional finite-SNR improvement via ordinary EPI
+
+For \(K\succ0\), ordinary EPI improves the bound on the output deficit to
+
+\[
+D(G_K+Z\Vert G_{\Sigma+K})\le
+\tfrac12\log\det(\Sigma+K)
+-\tfrac n2\log\!\left((\det K)^{1/n}
++(\det\Sigma)^{1/n}e^{-2d_Z/n}\right).
+\tag{7}
+\]
+
+Since \(d_Z\le nc\), replace \(e^{-2d_Z/n}\) by \(a=e/(2\pi)\) for a distribution-free bound. In the covariance-matched case \(K=t\Sigma\), this gives
+
+\[
+C_Z(t\Sigma)-I(G_{t\Sigma};G_{t\Sigma}+Z)
+\le\frac n2\log\frac{1+t}{a+t},
+\quad a=e/(2\pi).
+\tag{8}
+\]
+
+This tends to \(n(1-a)/(2t)\), sharper than the elementary \(n/(2t)\). Neither (7) nor (8) claims an exact finite-SNR optimum across all log-concave noises.
+
+## Theorem 3: weighted power constraints and MIMO
+
+Let \(Y=HX+Z\), with output dimension \(n\), and impose \(E[X^{\mathsf T}WX]\le P\), where \(W\succ0\). Define
+
+\[
+C_G(P)=\max_{Q\succeq0,\;\operatorname{tr}(WQ)\le P}
+\tfrac12\log\det(I+\Sigma^{-1/2}HQH^{\mathsf T}\Sigma^{-1/2}).
+\]
+
+If \(Q_*\) is a Gaussian maximizer (ordinary weighted water filling), the same data-processing proof shows
+
+\[
+C_G(P)\le I(G_{Q_*};HG_{Q_*}+Z)\le C_Z(P)\le C_G(P)+d_Z\le C_G(P)+nc.
+\tag{9}
+\]
+
+To compute \(Q_*\), diagonalize \(W^{-1/2}H^{\mathsf T}\Sigma^{-1}HW^{-1/2}\), with nonzero eigenvalues \(\lambda_i\). Allocate \(p_i=(\mu-1/\lambda_i)_+\), with \(\sum p_i=P\), and transform back by \(W^{-1/2}\). For a full-row-rank \(H\), its output covariance under these inputs grows in every direction at high power, so the gap in (9) tends to \(d_Z\), and Gaussian signaling regret tends to zero.
+
+## Theorem 4: singular signal spaces and why output dimension matters
+
+Whiten the noise to covariance \(I_n\), then use an orthogonal basis splitting its coordinates as \(Z=(A,B)\), where the signal occupies the \(r\)-dimensional \(A\) subspace. An input has the form \((X,0)\). Define
+
+\[
+d_{A\mid B}=h(G_{I_r})-h(A\mid B)
+=d_Z-D(B\Vert G_{I_{n-r}})\ge0.
+\]
+
+For covariance budget \(tK\succ0\) on the active subspace,
+
+\[
+C_Z^A(tK)-\tfrac12\log\det(I_r+tK)
+\longrightarrow d_{A\mid B}.
+\tag{10}
+\]
+
+Moreover, Gaussian-input regret is at most \(\tfrac12\log\det(I_r+(tK)^{-1})\). To prove this, apply the KL chain rule to \((X+A,B)\). The inactive marginal remains \(B\), so its KL contribution is unavoidable. For Gaussian input, the remaining conditional KL contribution is nonnegative and at most \(h(G_{I_r+tK})-h(G_{tK})\), using \(h(G_{tK}+A\mid B)\ge h(G_{tK})\). This squeezes both capacity and Gaussian-input information to the same limit. The family-101 input gives \(d_{A\mid B}\le nc\), but it does **not** justify replacing \(n\) by \(r\).
+
+### Explicit rank-one exponential example
+
+Let \(E_1,\ldots,E_n\) be independent \(\operatorname{Exp}(1)\), and transmit
+
+\[
+Y_i=X/\sqrt n+(E_i-1),\qquad \operatorname{Var}X\le P.
+\]
+
+The noise covariance is \(I_n\), and the signal covariance has rank one and total variance \(P\). Set
+
+\[
+T=\sqrt n\,\bigl(\min_iY_i+1\bigr)
+=X+\sqrt n\min_iE_i.
+\]
+
+Here \(\min_iE_i\sim\operatorname{Exp}(n)\). The minimum is independent of the residual vector \((E_i-\min_jE_j)_i\), by the exponential memoryless property (including the uniformly distributed minimizing index). The observed vector is a measurable bijective function of \(T\) and this ancillary residual vector; the residual is independent of \((X,T)\). Consequently the entire vector channel has **exactly** the mutual information of
+
+\[
+T=X+E'/\sqrt n,\qquad E'\sim\operatorname{Exp}(1).
+\]
+
+Scalar bounds and high-SNR asymptotics give
+
+\[
+\tfrac12\log(1+nP)\le C_Z(P)\le\tfrac12\log(1+nP)+c,
+\]
+
+and, compared with Gaussian noise of the original covariance \(I_n\),
+
+\[
+\lim_{P\to\infty}\left[C_Z(P)-\tfrac12\log(1+P)\right]
+=\tfrac12\log n+c.
+\tag{11}
+\]
+
+Thus a bound of \(rc\), with \(r\) the signal rank, is false already for \(r=1,n>1\). The exact conditional entropy in this example is \(h(A\mid B)=1-\tfrac12\log n\).
+
+## Prior work and attribution
+
+The generic comparison \(C_G\le C_Z\le C_G+d_Z\) is classical, not new. Primary sources:
+
+* S. Ihara, “On the Capacity of Channels with Additive Non-Gaussian Noise,” Information and Control 37 (1978), 34–39. DOI https://doi.org/10.1016/S0019-9958(78)90413-8 . The abstract explicitly includes second-moment constraints and the same-covariance Gaussian/relative-entropy bound.
+* S. N. Diggavi and T. M. Cover, “The Worst Additive Noise Under a Covariance Constraint,” IEEE Transactions on Information Theory 47 (2001), 3072–3081. Author-hosted paper: https://www-isl.stanford.edu/~cover/papers/diggavi_cover_01.pdf .
+* J. Melbourne, P. Nayar, C. Roberto, “Minimum entropy of a log-concave variable with fixed variance,” Probability Theory and Related Fields 194 (2026), 2173–2191; DOI 10.1007/s00440-025-01431-3; arXiv:2309.01840. Author-hosted paper https://perso.pages.math.cnrs.fr/users/cyril.roberto/Articles/Melbourne-Nayar-Roberto.pdf explicitly applies the sharp one-dimensional entropy minimum to capacity.
+* M. Madiman, P. Nayar, T. Tkocz, “Sharp Moment-Entropy Inequalities and Capacity Bounds for Symmetric Log-Concave Distributions,” IEEE TIT 67 (2021), arXiv:1811.00345. This treats the symmetric scalar constant, about 0.254 bits, rather than the unrestricted scalar constant \(c/\log2\approx0.6044\) bits.
+
+Recommended scope wording: “A sharp all-dimensional capacity application of the accepted entropy minimum, with an exact covariance-deficit formula and high-SNR characterization.” Do not call the underlying capacity inequality new. The singular-direction example is a useful exact caution; novelty was not established.

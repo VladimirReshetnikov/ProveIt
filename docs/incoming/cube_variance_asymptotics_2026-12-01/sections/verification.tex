@@ -1,0 +1,108 @@
+\section{Verification, reproducibility, and scope}
+\label{sec:verification}
+
+\subsection{What the finite checks establish}
+
+The archive contains the full \LaTeX{} source, compiled PDF, source
+ledger, exact verification scripts, recorded JSON results, and the
+reproducible figure. The checks use integers and rational numbers for
+every pass/fail decision. Decimal values are presentation aids.
+
+\begin{center}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.60\linewidth}@{}}
+\toprule
+Check & Recorded result\\
+\midrule
+Six-level algebraic constant & Rational isolation of the unique quintic
+root and rational interval evaluation of $c_6$.\\
+Barycentric laws & All alternating moments checked exactly for 21 laws:
+$k=4,\ldots,10$ and three scales for each order.\\
+Signed interpolation & The derivative-representation moments and
+alternating signs checked exactly for each supplied rational configuration.\\
+Permutation symmetrization & Complete orbit calculations with $S_6$ and
+$S_7$, checking full-layer low-degree averages and signed cancellations.\\
+Ordinary cube lifts & Entire 384-point and 1,536-point cells enumerated
+in dimensions 13 and 16; all 378 and 2,517 forbidden Walsh coefficients
+respectively vanish.\\
+Symmetric lift & Entire 98,304-point cell enumerated in dimension 25;
+its complete sparse Walsh expansion has 1,024 nonzero terms and exact
+degree 18. All 245,506 forbidden coefficients are absent.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first two cube lifts use base multiplicities $M_x=1+x_0$, which
+vary within a weight layer. They check the stronger realization argument
+actually used in the proof. The symmetric example verifies complement
+invariance, constant auxiliary weight, and the even-block mechanism.
+The ambient $2^{25}$-point cube is not exhaustively enumerated; the
+complete sparse Fourier polynomial is computed algebraically and checked
+against the explicitly enumerated cell data. These small cells are
+mechanism checks, not claimed variance minimizers.
+
+The higher-order rational configurations in the numerical tables are
+not automatically optimal. The scripts label their coefficients as
+configuration-specific. Global optimality of $c_6$ comes from the
+interpolation and minimization proof, not from the convergence tables.
+The exact interval certificate gives, for example,
+\[
+ 12.75543721515039<c_6<12.75543721515040.
+\]
+
+\subsection{How to reproduce the artifacts}
+
+From the extracted archive directory, run
+\begin{verbatim}
+python3 code/run_checks.py
+\end{verbatim}
+The exact checks require only the Python standard library. To regenerate
+the figure, install the optional packages listed in
+\texttt{requirements-figures.txt} and run
+\begin{verbatim}
+python3 code/make_figures.py
+\end{verbatim}
+To compile the article with a conventional TeX installation, run
+\begin{verbatim}
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  cube_variance_asymptotics.tex
+\end{verbatim}
+The included figure PDF lets the article compile without running the
+plotting script. File checksums are recorded in \texttt{SHA256SUMS.txt}.
+
+\subsection{What is and is not established}
+
+The all-order formula, the growth law, the six-level algebraic constant,
+and the symmetry penalty are established by the mathematical arguments
+in this manuscript, using the stated classical KLP theorem. Independent
+internal reviews checked the lower bound, discrete dual, asymptotic
+expansion, realization cost, cubic global minimization, and symmetry
+construction. Such reviews are not external peer review.
+
+The following boundaries are part of the statements.
+\begin{enumerate}
+\item The asymptotic in $N$ keeps $k$ fixed. No joint regime for arbitrary
+growing $k$ is asserted.
+\item A cell is a single conditioned event. The theorem is not a bound
+on average conditional variance over an arbitrary partition or every
+outcome of an observation.
+\item The KLP input is an existence theorem. The proof does not furnish
+an efficient algorithm for constructing all near-optimal large cells.
+Finite exhaustive search is possible in principle, but no useful search
+bound is claimed.
+\item Effective algebraicity of each coefficient is proved by real
+quantifier elimination. The archive does not implement a general
+quantifier-elimination solver; it supplies the full exact calculation
+for $k=6$ and finite checks for other configurations.
+\item The new argument has not been formalized in Lean or another proof
+assistant. No uncompiled skeleton is presented as a verified theorem.
+\item The specific open question in the supplied incoming manuscript is
+resolved. Historical novelty and broader mathematical significance
+remain subject to expert assessment.
+\end{enumerate}
+
+The remaining natural problems are finer than the one settled here:
+remove the logarithm from the upper remainder in every order; determine
+closed forms for further individual coefficients; classify all sequences
+of asymptotically extremal cells; and find explicit small permutation
+families or another realization that makes the construction practical.
+The proof identifies precisely where each of these issues enters.

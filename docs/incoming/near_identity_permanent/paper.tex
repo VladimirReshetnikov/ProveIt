@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\bs}{\underline{\operatorname{size}}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\setlength{\emergencystretch}{3em}
+\title{Permanent Hardness Arbitrarily Close to the Identity\\[4pt]\large A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct an explicit affine family of $N\times N$ symmetric doubly stochastic matrices with fixed diagonal $1-r$, all off-diagonal entries between $r/(2(N-1))$ and $3r/(2(N-1))$, spectrum in $[1-2r,1]$, and $0<r\le1/8$. Their permanents are within relative error $18r^2$ of the input-independent value $(1-r)^N$. Nonetheless, accepting the recent unrestricted permanent circuit lower bound of \cite{oa}, exact arithmetic and degree-component border complexity on this family are at least $\exp(\Omega((\log N)^2/(\log\log N)^2))$, for arbitrary choices of $r=r_N>0$. A four-vertex signed, row-balanced auxiliary block makes the leading coefficient of the restricted permanent a nonzero multiple of a generic permanent squared. A truncated square-root polynomial recovers the generic permanent, with polynomial overhead and without singular operations on approximants. Independently of the imported lower bound, exact evaluation, and absolute approximation at an explicit precision of $O(N(h+\log N))$ bits when $r=2^{-h}$, are \#P-hard under polynomial-time Turing reductions. Thus $r=2^{-N}$ gives near-unit condition number, exponentially small error from a constant answer, and high-precision counting hardness on the very same family. The proof is human-readable; a bounded literature audit and reproducible exact rational checks accompany it. Historical priority is not certified.
+\end{abstract}
+
+\section{Statement and significance}
+For $X=(x_{ij})\in\R^{n\times n}$, write
+\[
+ P_n(X)=\per(X)=\sum_{\sigma\in S_n}\prod_{i=1}^{n}x_{i,\sigma(i)}.
+\]
+For $N\ge6$ and $0<r\le1/8$ let $\mathcal S_{N,r}$ consist of the real symmetric matrices $B$ satisfying
+\begin{equation}\label{eq:class}
+ B\one=\one,\qquad B_{ii}=1-r,\qquad
+ \frac{r}{2(N-1)}\le B_{ij}\le\frac{3r}{2(N-1)}\quad(i\ne j).
+\end{equation}
+These are strictly positive doubly stochastic matrices. Their spectral condition number refers to the usual Euclidean matrix norm, not a condition number for the permanent as a function of its data.
+
+\begin{theorem}[Near-identity hardness]\label{thm:main}
+For every $N\ge6$, set $n=\lfloor(N-4)/2\rfloor$. There is an explicitly given affine map $B_{N,r}(X,t)$ of $n^2+1$ real variables, mapping $[-1,1]^{n^2+1}$ into $\mathcal S_{N,r}$, with the following properties.
+\begin{enumerate}
+\item Every $B\in\mathcal S_{N,r}$ has $\operatorname{spec}(B)\subset[1-2r,1]$, $\|B-I\|_2\le2r$, $\kappa_2(B)\le(1-2r)^{-1}$, and
+\begin{equation}\label{eq:constant}
+ 0\le \per(B)-(1-r)^N\le18r^2(1-r)^N.
+\end{equation}
+\item Assuming \cite[Theorem 1.1]{oa}, there are absolute $c>0,N_0$ such that for all $N\ge N_0$ and all $r\in(0,1/8]$, every exact real arithmetic circuit for the permanent on $\mathcal S_{N,r}$ has size at least
+\begin{equation}\label{eq:lb}
+ \exp\!\left(c\frac{(\log N)^2}{(\log\log N)^2}\right).
+\end{equation}
+In fact the degree-$D$ component of $F_{N,r}(X,t)=\per(B_{N,r}(X,t))$, with $D=2n+4$, has this lower bound on complex degree-component border size. Here $r$ may depend arbitrarily on $N$, and the bound is independent of $r$.
+\item For $r=2^{-h}$ with integer $h\ge3$, computing the permanent of rational matrices in $\mathcal S_{N,r}$ is \#P-hard under polynomial-time Turing reductions whenever $h=h(N)$ is polynomially bounded and polynomial-time computable. The same is true of producing rational outputs with additive error at most $2^{-L}$, where
+\begin{equation}\label{eq:L}
+ L=D\bigl(h+1+3\lceil\log_2N\rceil\bigr)+6n+10.
+\end{equation}
+The reduction makes at most $5(2n+1)$ oracle queries of matrix order $N=2n+4$ (or $2n+5$). Each queried entry has bit length $O(h+\log N)$.
+\end{enumerate}
+\end{theorem}
+
+The statement distinguishes three models. The exact and border bounds are algebraic gate lower bounds even with arbitrary constants. The counting hardness statement concerns uniform bit computation and uses Valiant's classical \#P-completeness theorem, not the newly claimed arithmetic lower bound. Equation \eqref{eq:constant} is a numerical error estimate, not a lower bound for constant-error approximation. In particular the result is compatible with approximation algorithms for nonnegative or diagonally dominant matrices \cite{jsv,barvinok}.
+
+For example take $r=2^{-N}$. The condition number is $1+O(2^{-N})$ and an input-independent answer has relative error at most $18\cdot4^{-N}$. Nevertheless the exact circuit lower bound is superpolynomial, and additive accuracy of $2^{-O(N^2)}$ is sufficient for the \#P-hard reduction. Taking $h=\lceil a\log_2N\rceil+3$ instead (for a fixed positive integer $a$) gives error $O(N^{-2a})$ from the constant answer and a sufficient hard precision of $O(N\log N)$ bits. The error scales and the precision threshold are explicit, not a claim of optimality.
+
+\section{The balancing construction}
+Put $m=2n$, $D=m+4$, and $e=N-D\in\{0,1\}$. Order the vertices as $m$ original vertices, four auxiliary vertices, and $e$ dummy vertices. Let
+\[
+ A(X)=\begin{pmatrix}0&X\\X^{\mathsf T}&0\end{pmatrix},\quad
+ s=A(X)\one,\quad S=\one^{\mathsf T}s=2\sum_{ij}x_{ij}.
+\]
+On the auxiliary vertices define two symmetric zero-diagonal matrices
+\[
+ R(S)=\begin{pmatrix}
+ 0&S/2&S/2&0\\ S/2&0&-S/2&0\\ S/2&-S/2&0&0\\0&0&0&0
+ \end{pmatrix},\qquad
+ H=\begin{pmatrix}0&1&0&-1\\1&0&-1&0\\0&-1&0&1\\-1&0&1&0\end{pmatrix}.
+\]
+With $v=(1,0,0,0)^{\mathsf T}$, define a symmetric $N\times N$ matrix $E(X,t)$ by the following block on the first $D$ vertices, padding by zero rows and columns if $e=1$:
+\begin{equation}\label{eq:E}
+ E(X,t)=\begin{pmatrix} A(X)&-sv^{\mathsf T}\\-vs^{\mathsf T}&R(S)+tH\end{pmatrix}\oplus 0_e.
+\end{equation}
+The signed cross-edges cancel the original row sums. Since $R(S)\one=Sv$, $H\one=0$, the auxiliary row sums cancel too. Thus $E(X,t)\one=0$ and its diagonal vanishes identically. If all $|x_{ij}|,|t|\le1$, each entry of $E$ has absolute value at most $n^2+1$: this uses $|s_i|\le n$ and $|S/2|\le n^2$.
+
+Write $d=1-r$, $b=r/(N-1)$, and $\lambda=b/(2(n^2+1))>0$. The promised family is
+\begin{equation}\label{eq:family}
+ B_{N,r}(X,t)=dI_N+b(J_N-I_N)+\lambda E(X,t).
+\end{equation}
+Its row sums are one, its diagonal is $d$, and its off-diagonal entries lie in $[b/2,3b/2]$ on the cube. It is injective in the parameters: $X$ is recovered from the original cross-block, and $t$ from, for example, auxiliary entry $(1,4)$ of $E$. All matrix entries are affine linear. The signed quantities in \eqref{eq:E} are perturbations of a positive baseline; no oracle evaluation will use a negative matrix entry.
+
+\begin{lemma}[Four auxiliary vertices]\label{lem:coeff}
+In $F(X,t)=\per(B_{N,r}(X,t))$ one has $\deg_t F\le4$ and
+\begin{equation}\label{eq:extract}
+ [z^{m}t^4]F(zX,t)=4\lambda^{D}d^e P_n(X)^2.
+\end{equation}
+Moreover $\deg F\le D$, and $[t^4]F(zX,t)$ has degree at most $m$ in $z$.
+\end{lemma}
+\begin{proof}
+The only entries depending on $t$ are in the four auxiliary rows and columns. A permutation term of degree four in $t$ must use the $tH$ term once in each of those four rows, exhausting the four auxiliary columns. The remaining rows must permute the remaining columns. Hence
+\[
+ [t^4]F(X,t)=\lambda^4\per(H)\,\per(C(X)),
+\]
+where $C(X)$ is the principal block on the original and dummy vertices. Reorder the four vertices of $H$ as $(1,3,2,4)$. Its diagonal $2\times2$ blocks vanish and its cross-block is $\left(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\right)$, of permanent $2$. Thus $\per(H)=4$.
+
+Only the $m$ original rows of $C(X)$ contain $X$-dependent terms. Selecting $z$ from each of them in $C(zX)$ exhausts the $m$ original columns, leaving the $e$ dummy rows and columns. This gives leading coefficient $\lambda^m d^e\per(A(X))$. In a permutation contributing to $\per(A(X))$, each of the first $n$ rows must choose a different column in the second $n$ columns, and each of the last $n$ rows must choose a different column in the first $n$ columns. These choices are independent. Thus $\per(A(X))=P_n(X)P_n(X^{\mathsf T})=P_n(X)^2$. Combining the factors proves \eqref{eq:extract}. Only $D$ rows of the full matrix depend on any parameter; consequently $\deg F\le D$. The asserted degree bound in $z$ follows from the block $C$ argument.
+\end{proof}
+
+\section{Transfer of the arithmetic lower bound}
+\subsection{Imported input and model}
+For a homogeneous polynomial $f$ of degree $q$ over $\C$, define $\bs^{[q]}(f)$ to be the least $s$ for which $f$ belongs to the Zariski closure of the degree-$q$ components of outputs of circuits of size at most $s$. The gates are binary addition, subtraction and multiplication; scalar constants and inputs are free. Intermediate degrees are unrestricted. We use exactly this model from \cite{oa}. That manuscript asserts, in characteristic zero in particular,
+\begin{equation}\label{eq:input}
+ \bs^{[n]}(P_n)\ge \exp\!\left(c_0\frac{(\log n)^2}{(\log\log n)^2}\right)
+\end{equation}
+for an absolute $c_0>0$ and all sufficiently large $n$. We accept this assertion as an explicit hypothesis. Anthropic's \texttt{vp-vnp/Statement.lean} independently states exact and Laurent-series border bounds of the weaker form $n^{c(\log_2n)^{1/3}}$ \cite{anthropic}. We do not conflate its formal statement with the stronger bound \eqref{eq:input}.
+
+\subsection{Extracting a square root without an analytic branch}
+\begin{lemma}[Polynomial square recovery]\label{lem:root}
+Let $Q(X)=P_n(X)^2$. For polynomials $q$ of degree at most $2n$, the map
+\begin{equation}\label{eq:root}
+ \Phi(q)(Y)=[u^n]\sum_{j=0}^{n}\binom{1/2}{j}\bigl(q(I_n+uY)-1\bigr)^j
+\end{equation}
+is polynomial in the coefficients of $q$, takes values in degree-$n$ forms, and satisfies $\Phi(Q)=P_n(Y)$. Given a division-free circuit of size $s$ for $q$, a division-free circuit of size $O((n+1)^2(s+n^2+1)+(n+1)^3)$ computes $\Phi(q)$.
+\end{lemma}
+\begin{proof}
+Every coefficient of $u^k$ in $q(I_n+uY)$ is homogeneous of degree $k$ in $Y$; products retain the property. The finite sum therefore defines a polynomial map on coefficient spaces. For $q=Q$, put $p(u)=P_n(I_n+uY)$; its constant coefficient is $1$. Then $p(u)^2-1$ has zero constant coefficient, and the binomial series for $(1+w)^{1/2}$ truncated at $w^n$ gives $p(u)$ modulo $u^{n+1}$. For clarity, the series squares to $1+w$ in characteristic zero; the solution with constant coefficient $1$ is unique, since the coefficient of order $k>0$ in its square is twice its order-$k$ coefficient plus previously determined terms. The coefficient $[u^n]p(u)$ is $P_n(Y)$ by homogeneity. No square-root oracle is used. For general $q$ the same finite expression is defined even if $q(I_n)\ne1$; it need not then be a square root. This is essential for continuity on degenerating circuits.
+
+To compute \eqref{eq:root}, substitute $I_n+uY$ and keep arrays of coefficients up to $u^n$ at each gate. A multiplication costs at most $(n+1)^2$ binary operations using truncated convolution, and an addition at most $n+1$. Generate the $n$ successive truncated powers with $O((n+1)^3)$ additional operations. The binomial numbers are fixed scalar constants. This proves the bound.
+\end{proof}
+
+\subsection{Border transfer and exact circuits}
+Let $G=[F]_{D}$ denote the homogeneous degree-$D$ component of $F$. Lemma \ref{lem:coeff} says
+\[
+ \frac{[t^4]G}{4\lambda^D d^e}=P_n(X)^2.
+\]
+Suppose $G$ belongs to the Zariski closure of the degree-$D$ outputs of size-$s$ circuits in $(X,t)$. On the space of degree-$D$ forms apply the linear map $g\mapsto [t^4]g/(4\lambda^D d^e)$ and then the polynomial map $\Phi$ of Lemma \ref{lem:root}. Their composite sends $G$ to $P_n$. For every circuit in the defining set, compute its degree-$D$ component by truncating homogeneous components through $D$, at cost $O((D+1)^2(s+1))$. Compute $[t^4]$ of that component by truncating in $t$ through degree four (constant-factor overhead). The output is homogeneous of degree $m=2n$ in $X$. Apply Lemma \ref{lem:root}; the resulting circuit has size at most
+\begin{equation}\label{eq:overhead}
+ C_1(N+1)^4(s+1)
+\end{equation}
+for an absolute $C_1$. The output is a degree-$n$ form. Polynomial maps are Zariski-continuous, so $P_n$ belongs to the closure of those outputs. Explicitly, every Zariski closed set containing the image of the approximants pulls back to a closed set containing their closure. This avoids any assumption about bounded scalar parameters or convergent intermediate gates. Hence
+\[
+ C_1(N+1)^4(s+1)\ge \bs^{[n]}(P_n).
+\]
+By \eqref{eq:input} and $n=\lfloor(N-4)/2\rfloor$, absorbing polynomial factors by reducing $c_0$ proves \eqref{eq:lb} for $\bs^{[D]}(G)$. The constants in the gate bound do not depend on the magnitude of $\lambda$ or $d$; scalar constants are unrestricted.
+
+If a real circuit on matrix entries computes the permanent on $\mathcal S_{N,r}$, substitute \eqref{eq:family} at cost $O(N^3)$ (indeed the row sums can be shared to achieve $O(N^2)$). The resulting polynomial agrees with $F$ on an entire parameter cube. A real polynomial vanishing on a cube with nonempty interior vanishes identically, by induction on the variables using the univariate root bound. Therefore its degree-$D$ component is $G$. Equation \eqref{eq:lb}, with another possible constant reduction, yields the exact circuit lower bound on matrix inputs. This argument does not require the promise set to be full-dimensional in the ambient space of all matrices.
+
+\begin{corollary}[Determinantal representations]\label{cor:det}
+Under \eqref{eq:input}, no polynomial-order affine-linear determinant represents $F$ exactly or approaches $F$ coefficientwise. In either case the required order is at least of the form \eqref{eq:lb}, with a possibly smaller constant $c$.
+\end{corollary}
+\begin{proof}
+A determinant of order $k$ over a field has a division-free circuit of size polynomial in $k$ (e.g. the Berkowitz algorithm). Supplying its affine entries in $n^2+1$ variables costs $O(k^2(n^2+1))$ further gates. Coefficientwise approximation implies degree-$D$ Zariski closure membership. Polynomial losses in $k,N$ can be absorbed in the exponent of \eqref{eq:lb}.
+\end{proof}
+
+\begin{corollary}[Exact adaptive arithmetic]\label{cor:adaptive}
+Assume \eqref{eq:input}. The same type of lower bound holds on the parameter cube for worst-case operation count of exact real arithmetic decision programs with $+,-,\times,/$ and three-way comparisons, even with arbitrary real constants. This also holds for randomized programs with a uniform worst-case operation budget and positive probability of exact success on a set of inputs of positive measure, provided the seed is independent of the input and the events are measurable.
+\end{corollary}
+\begin{proof}
+Unroll a program with budget $s$ to a finite tree. On every valid execution path its output is a rational expression of at most $s$ arithmetic operations. Some path agrees with $F$ on a set of positive measure if the program is exact everywhere, or has positive-measure success. For random seeds use Fubini to select a fixed seed with positive-measure success first. A nonzero real polynomial has a null zero set (induction and Fubini), so clearing the rational denominator proves a polynomial identity with $F$. Choose a point on the successful path where all its divisions are valid. Substitute $a+u(Y-a)$ for the parameter vector, with $a$ that point. Evaluate the path in truncated series through degree $D$. Division by a series with nonzero scalar constant term is implemented by coefficient recurrence, using the inverse of that constant as a scalar input. Each operation costs $O((D+1)^2)$ gates, and the input substitution costs $O(N^2)$. Summing the coefficient arrays at $u=1$ yields $F$, since $F$ has degree at most $D$. The resulting polynomial circuit has size polynomial in $N$ times $s+1$, so the lower bound follows. This proof does not imply a fixed-error lower bound for adaptive numerical programs; the distinct compactness-based numerical result in \cite{incoming} concerns that issue.
+\end{proof}
+
+\section{Why the numerical problem can be easy}
+Write $B=dI+W$ for a matrix satisfying \eqref{eq:class}, with $W$ symmetric, nonnegative and zero diagonal. The row sums of $W$ are $r$. Gershgorin's theorem (or the row-sum norm bound and symmetry) gives $\operatorname{spec}(W)\subset[-r,r]$, and $W\one=r\one$. Thus $\operatorname{spec}(B)\subset[1-2r,1]$, its largest eigenvalue is $1$, and it is positive definite. The bounds on $\|B-I\|_2$ and the condition number follow.
+
+The identity permutation contributes $d^N$ to the permanent. All other permutations move at least two vertices. If exactly $k$ vertices move, there are $\binom Nk {!k}$ such permutations, where ${!k}$ is the derangement number. Each term divided by $d^N$ is at most $(3b/(2d))^k$. Since ${!k}\le k!$ and $\binom Nk k!\le N^k$, we obtain
+\[
+ 0\le \frac{\per(B)}{d^N}-1\le \sum_{k=2}^N q^k,
+ \qquad q=\frac{3Nr}{2(N-1)d}.
+\]
+For $N\ge6$, $r\le1/8$, we have $q\le3r\le3/8$. Therefore the right side is at most $q^2/(1-q)\le18r^2$. This proves \eqref{eq:constant}. In particular the relative error of $d^N$ with respect to $\per(B)$ is no larger than $18r^2$. It takes $O(\log N)$ scalar multiplications to compute $d^N$ from $d$; if constants are free it is simply one fixed scalar for each dimension and $r$.
+
+The adjective ``well-conditioned'' here describes $B$ as a linear operator. It does not assert that all digits of its permanent are insensitive to data perturbations. The exact complexity survives because the hard coefficients occur at very small scales rather than because all numerical approximation is hard.
+
+\section{Explicit high-precision \#P-hardness}
+Let $X$ be any $n\times n$ zero-one matrix. For $m=2n$, define
+\[
+ f(z,t)=F(zX,t),\qquad z_j=j/m\ (0\le j\le m),\quad t_k=k/4\ (0\le k\le4).
+\]
+All queried matrices $B(z_j X,t_k)$ are in the promise class. Their entries are rational with bit length $O(h+\log N)$ when $r=2^{-h}$. Indeed the denominators divide a common product of $2^{h+1}$, $N-1$, $n^2+1$, $m$, and $4$ (the factor $S/2$ is the sum of $X$ entries). Thus an exact rational permanent has numerator and denominator of polynomial bit length, by expanding its $N!$ terms with a common denominator of at most this product to the $N$th power. The entries can be constructed in polynomial bit time.
+
+\begin{lemma}[Leading finite differences]\label{lem:diff}
+If $p$ is a polynomial of degree at most $a\ge1$, then
+\[
+ [x^a]p(x)=\frac{a^a}{a!}\sum_{i=0}^a(-1)^{a-i}\binom ai p(i/a).
+\]
+\end{lemma}
+\begin{proof}
+A forward difference of step $1/a$ sends a monomial of degree $j>0$ to one of degree $j-1$ with leading coefficient $j/a$; it kills constants. Iterating $a$ times kills lower-degree terms and maps $x^a$ to $a!/a^a$. The binomial formula for the iterated difference gives the sum.
+\end{proof}
+
+Apply Lemma \ref{lem:diff} in $t$ first, using $\deg_t f\le4$, and then in $z$, using $\deg_z[t^4]f\le m$. The order matters: $f$ itself may have $z$-degree greater than $m$. The coefficient is
+\begin{equation}\label{eq:fd}
+ T=\frac{4^4m^m}{4!m!}\sum_{k=0}^4\sum_{j=0}^m
+ (-1)^{4-k+m-j}\binom4k\binom mj\,f(z_j,t_k).
+\end{equation}
+By Lemma \ref{lem:coeff}, $T=4\lambda^D d^e P_n(X)^2$. Division by this known nonzero rational factor and integer square root recover $P_n(X)$, since it is a nonnegative integer. This establishes exact \#P-hardness using the \#P-completeness of the zero-one permanent \cite{valiant}. No imported 2026 lower bound is required here.
+
+For additive error, the sum of absolute weights in \eqref{eq:fd} is
+\[
+ W_m=\frac{4^4 m^m}{4!m!}\,2^{m+4}.
+\]
+If every oracle answer differs from the true value by at most $\delta$, the error in $T$ is at most $W_m\delta$. Taking
+\begin{equation}\label{eq:delta}
+ \delta\le\frac{\lambda^D d^e}{2W_m}
+\end{equation}
+ensures the recovered squared permanent has error at most $1/8$ after dividing by $4\lambda^D d^e$. Round to the nearest integer and take its integer square root. The operations use polynomially many bits if $h$ is polynomially bounded (the standard approximation task outputs a polynomial-length dyadic approximation, or one may charge the length of a rational oracle output). To check \eqref{eq:L}, $m!\ge(m/\mathrm e)^m$ follows by integrating $\log x$ from $1$ to $m$; thus $W_m\le2^{8+3m}$, using $2\mathrm e<8$ and $4^4 2^4/4!<2^8$. Also $\lambda^{-1}=2^{h+1}(N-1)(n^2+1)$, so
+\[
+ \log_2\lambda^{-1}\le h+1+3\lceil\log_2N\rceil,\qquad d^e\ge1/2.
+\]
+These estimates give $2^{-L}\le\lambda^D d^e/(2W_m)$, as required. The reduction is deterministic and uses $5(m+1)$ legal queries, with both the requested accuracy and each entry size polynomial in the input size. This completes Theorem \ref{thm:main}.
+
+\section{Scope, related work, and research directions}
+The algebraic mechanism is a reduction, not a new proof of the unrestricted permanent lower bound. It localizes the full imported exponent to a thin, uniformly positive affine slice. The four-vertex block is the part of the construction that permits both symmetry and exact row balancing while preserving access to the square of the generic permanent. The explicit finite-difference formula additionally gives a bit-model precision scale, rather than a merely existential accuracy threshold.
+
+Known hardness of PSD permanent evaluation and approximation \cite{psd} is relevant prior art, as are Barvinok's approximation results for diagonally dominant matrices \cite{barvinok}. Neither is being claimed here as a new result. The incoming ProveIt report \cite{incoming} obtains a different transfer from border hardness to numerical anti-concentration for arbitrary precision on full-dimensional positive cubes. We inspected its README and proof source excerpt; it does not claim the particular fixed-diagonal stochastic slice or explicit bit precision reduction developed here. The upstream OpenAI paper already has a sparse-support hardness corollary; the present statement instead uses fully positive, dense inputs with simultaneous symmetry, stochasticity and near-identity spectrum. A bounded search did not locate this exact combination, but unsearched papers and archives may contain it. In particular, we do not claim priority for the generic square-root trick, finite differences, or the implication from polynomial identity on an open set. The full repository collection has not been exhaustively reviewed.
+
+The AxiomMath ERH repository \cite{axiom} was surveyed for scope but is not needed. No number-theoretic hypothesis is introduced. The alternative Anthropic bound is enough for a weaker superpolynomial gate result; the displayed exponent uses the stronger OpenAI manuscript, whose proof was not rebuilt. The new reduction itself is not Lean-formalized. The accompanying tests check identities and the reduction at finite sizes, not the universal theorem or the imported bound.
+
+\paragraph{Further research questions.} (i) Can the input-independent approximation in \eqref{eq:constant} be refined with a few explicit statistics, and how large a precision gap remains? (ii) Can the exact high-precision reduction be made many-one, rather than using $O(N)$ oracle calls? (iii) What is the sharp dependence of the hard precision on $h$ and $N$? (iv) Can a similar four-vertex balancing gadget transfer Hamiltonian cycle or other immanant lower bounds, without cancellations that eliminate the target? (v) Can the border transfer and exact finite-difference proof be formalized in Lean and checked against the upstream permanent theorem? (vi) Can the input be restricted further, for example to bounded-description graph Laplacians or covariance matrices with prescribed additional moments?
+
+\begin{thebibliography}{10}
+\bibitem{oa} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, 24 Nov. 2026, Theorem 1.1 and model definition in \texttt{build/intro.tex}. \href{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}{Repository manuscript and source}. Imported as assumed correct.
+\bibitem{anthropic} Anthropic, \emph{Superpolynomial lower bounds for the permanent and the Hamiltonian cycle polynomial}, \href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}{vp-vnp/Statement.lean}, \texttt{MainTheorem}, \texttt{MainTheoremApprox}. Read for comparison.
+\bibitem{incoming} V. Reshetnikov, ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/incoming/numerical_hardness_and_spin_currents_2026-12-01.zip}{numerical\_hardness\_and\_spin\_currents\_2026-12-01.zip}, \emph{Border Hardness Forces Numerical Anti-Concentration}, 1 Dec. 2026. Related incoming research note.
+\bibitem{axiom} AxiomMath, \href{https://github.com/AxiomMath/erh-totally-real}{The extended Riemann hypothesis for totally real fields}, repository README, Nov. 2026.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}.
+\bibitem{jsv} M. Jerrum, A. Sinclair and E. Vigoda, A polynomial-time approximation algorithm for the permanent of a matrix with nonnegative entries, \emph{J. ACM} 51 (2004), 671--697.
+\bibitem{barvinok} A. Barvinok, Computing permanents of complex diagonally dominant matrices and tensors, \emph{Israel J. Math.} 232 (2019), 931--945. \href{https://arxiv.org/abs/1801.04191}{arXiv:1801.04191}.
+\bibitem{psd} \emph{Inapproximability of Positive Semidefinite Permanents and Quantum State Tomography}, \emph{Algorithmica}, \href{https://doi.org/10.1007/s00453-023-01169-1}{doi:10.1007/s00453-023-01169-1}.
+\end{thebibliography}
+\end{document}

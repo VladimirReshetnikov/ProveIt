@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles},pdfauthor={AI-assisted research note}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\rank}{rank}
+\title{Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication}
+\author{AI-assisted research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the rectangular matrix multiplication exponent reported in OpenAI's November 24, 2026 research release, we construct an exact deterministic data structure for weighted two-edge paths with independently chosen orthogonal restrictions on both edges. For any fixed $0<r\le1$, preprocessing takes $O_\eps(n^{4-2r+r^2/4+\eps})$ word operations, space is $\softO(n^{4-2r})$ words, and a query takes $\softO(n^r)$ time. Consequently, one arbitrary query per ordered pair of vertices takes $O_\eps(n^{8-2\sqrt7+\eps})$ time, improving on $n^3$ enumeration and on the $n^{11/4+\eps}$ bound obtained by square tiling within the same construction. A separate shared-threshold index supports all-pairs exact bottleneck quantiles in $O_\eps(n^{21/8+\eps})$ time and $\softO(n^{19/8})$ space. Both indices can answer queries chosen after preprocessing; fixed-dimensional attributes and polynomially bounded signed integer weights are supported. We show explicitly how the assumed nonuniform arithmetic exponent yields a uniform bounded-word algorithm, including coefficient reduction modulo a prime power. The accompanying executable tests check the combinatorial reductions, not the imported fast multiplication theorem. Novelty is a research claim to be independently assessed, not an assertion of priority.
+\end{abstract}
+
+\section{Problem and results}
+Consider a directed two-layer network, or equivalently two matrices of edges from a left set to an intermediate set and from the intermediate set to a right set. All three sets have size $n$. For every $(i,k)$ and $(k,j)$ let $a_{ik}\in\Z^{d_A}$ and $b_{kj}\in\Z^{d_B}$ denote edge attributes and let $u_{ik},v_{kj}\in\Z$ be edge weights. Here $d_A,d_B\ge1$ are fixed. For two independently specified closed axis-aligned boxes $R,S$, define
+\begin{equation}\label{eq:query}
+ F(i,j,R,S)=\sum_{k=1}^n u_{ik}v_{kj}\ind[a_{ik}\in R]\ind[b_{kj}\in S].
+\end{equation}
+An empty box gives zero. Unit weights count the admissible paths; zero weights can represent missing edges. Negative weights are permitted for sums. The attributes, finite query endpoints and weights have $O(\log(n+2))$ bits, with fixed polynomial magnitude bounds; unbounded endpoints are also allowed. The answer fits in $O(\log(n+2))$ bits. The computational model is a deterministic word RAM with sufficiently large $\Theta(\log(n+2))$-bit words, or a fixed number of such words per integer. Polylogarithmic overheads are absorbed into $n^\eps$ when explicitly indicated. Space counts stored words. The notation $\softO$ suppresses powers of $\log(n+2)$ depending on the fixed dimensions.
+
+\begin{theorem}[Independent range-intersection oracle]\label{thm:range}
+Assume the rectangular exponent theorem stated in Section~\ref{sec:source}. For every fixed rational $r\in(0,1]$ and every $\eps>0$, there is a uniform deterministic algorithm that preprocesses the input of \eqref{eq:query} in
+\[
+ O_\eps(n^{4-2r+r^2/4+\eps})
+\]
+word operations, retains $\softO(n^{4-2r})$ words and answers each subsequent query exactly in $\softO(n^r)$ worst-case word operations. Peak space during construction is $O_\eps(n^{4-2r+\eps})$ words. The preprocessing is independent of the queries.
+\end{theorem}
+
+\begin{corollary}[All-pairs queries]\label{cor:batch}
+For one independently specified box pair per $(i,j)$, the total running time is
+\[
+ O_\eps(n^{8-2\sqrt7+\eps})=O_\eps(n^{2.7084973778\ldots+\eps}),
+\]
+with peak space $O_\eps(n^{4\sqrt7-8+\eps})$. The same time bound holds for $n^2\operatorname{polylog}(n)$ queries, including adaptive ones.
+\end{corollary}
+
+The second result exploits a restriction that is particularly useful for bottleneck paths. Suppose each edge has a scalar capacity, denoted $a_{ik},b_{kj}$. Let
+\begin{equation}\label{eq:threshold}
+ C_{ij}(t)=\sum_{k=1}^n u_{ik}v_{kj}\ind[a_{ik}\ge t]\ind[b_{kj}\ge t].
+\end{equation}
+This is the weighted cumulative count of bottleneck capacities $\min(a_{ik},b_{kj})$ in descending order. Reversing both inequalities gives the cumulative count of $\max(a_{ik},b_{kj})$ in ascending order.
+
+\begin{theorem}[Shared scalar threshold oracle]\label{thm:threshold}
+Under the same assumption, for fixed rational $0<r\le1$ one can preprocess either shared-threshold query family in $O_\eps(n^{13/4-r+\eps})$ time, retaining $O(n^{3-r})$ words, with peak space $O_\eps(n^{3-r+\eps})$. Each query is exact and takes $O(n^r+\log(n+2))$ worst-case time. The signed-weight setting is allowed.
+\end{theorem}
+
+\begin{corollary}[Bottleneck quantiles]\label{cor:quantile}
+If the weights $u_{ik}v_{kj}$ are nonnegative integers (in particular if $u,v$ are nonnegative), an arbitrary valid descending rank of the bottleneck multiset can be selected for each pair $(i,j)$ in total time $O_\eps(n^{21/8+\eps})$ and peak space $O_\eps(n^{19/8+\eps})$. Multiplicities are the weights. The algorithm reports invalid ranks; it also handles ascending ranks for the corresponding max statistic. With additional fixed-dimensional orthogonal filters on both edges, all-pairs quantile selection is possible in $O_\eps(n^{8-2\sqrt7+\eps})$ time instead.
+\end{corollary}
+
+\paragraph{Contribution and scope.} The general oracle combines canonical orthogonal decompositions with an asymmetric multiplication of two weighted incidence matrices. A shared threshold permits a more economical, synchronized bucket scheme, including arbitrary post-preprocessing ranks. The classical all-pairs max--min extremum already has a bound of $\softO(n^{(3+\omega)/2})$ by Duan and Pettie~\cite{duanpettie}; substituting $\omega=9/4$ gives $21/8$. Thus we do not claim to beat the existing extremum exponent. The broader query problem, the explicit tradeoff and the multidimensional exponent are the focus here.
+
+\section{Imported theorem and uniform arithmetic}\label{sec:source}
+The imported result is the exact rectangular exponent formula from family 379 of the OpenAI mathematics repository~\cite{family379,challenge379}. In the paper's notation, if $x\ge y\ge z>0$ are the sorted exponents of the three wire dimensions of a matrix multiplication, the formula is
+\begin{equation}\label{eq:omega}
+ \omega(x,y,z)=x+y+\frac{\max(0,(x+y)z-xy)^2}{4xyz}.
+\end{equation}
+We only need the upper bound over $\Q$. In particular, for $1\le x\le2$, multiplication of an $N^x\times N$ matrix by an $N\times N^x$ matrix has arithmetic exponent
+\begin{equation}\label{eq:tau}
+ \tau(x)=2x+\frac{(2-x)^2}{4}.
+\end{equation}
+The square case is $\tau(1)=9/4$. The source specifies formal polynomial correctness, not merely evaluation on a finite set of input values. We assume the source theorem exactly as requested; we do not reprove it or certify its Lean build. A formal arithmetic circuit bound alone does not automatically establish a uniform integer word-RAM bound. The next lemma supplies this bridge.
+
+\begin{lemma}[Uniform exact rectangular product]\label{lem:uniform}
+Fix rational $x\in[1,2]$, constants $K,C\ge0$ and $\eps>0$. Assume \eqref{eq:omega} over $\Q$. Given integer matrices with inner dimension $n$, outer dimensions at most $O(n^x\log^C(n+2))$, and entries of absolute value at most $n^K$, their exact product can be computed by one deterministic word-RAM algorithm in $O_\eps(n^{\tau(x)+\eps})$ time and $O_\eps(n^{2x+\eps})$ working words. The constants may depend on $x,K,C,\eps$.
+\end{lemma}
+\begin{proof}
+Choose a small positive slack $\eta$, to be fixed relative to $\eps$. The definition of the arithmetic exponent implies that for arbitrarily large integer $N_0$ there is a finite division-free rational circuit for the format $(a,b,a)$ where $a=\lceil N_0^x\rceil$ and $b=N_0$, with $S=O(N_0^{\tau(x)+\eta/4})$ gates. Indeed the set of admissible exponents is upward closed, so one may take an admissible exponent strictly below $\tau(x)+\eta/8$ and allow further slack in the bound. Constants do not depend on $N_0$.
+
+Convert this circuit to a bilinear formula for the outputs: retain the bihomogeneous components of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input blocks. Each multiplication gate introduces at most two new products of a linear form in the first block and a linear form in the second block. The $(1,1)$ component is a linear combination of these products and earlier $(1,1)$ components. Addition, subtraction and scalar multiplication preserve this representation. Induction therefore gives $R\le2S$ bilinear products and fixed rational coefficients such that every output is a rational linear combination of those products. This is the usual rank decomposition of the multiplication tensor. Equality of coefficients in the formal polynomial identity ensures that the same scheme is valid on matrix blocks: multiply each first-block linear form on the left of each second-block linear form, respecting order. Commutativity of blocks is not required.
+
+Put $D=\max(ab,a^2)=a^2$ and $R'=\max(R,D)$. Choose one sufficiently large $N_0$ so that
+\[
+ R'\le N_0^{\tau(x)+\eta},\qquad D\le N_0^{2x+\eta}.
+\]
+This is possible by the preceding bounds and rounding, since $\tau(x)\ge2x$. Hardcode this one finite scheme, not a different circuit for every input size. Recursively apply the scheme to block matrices of dimensions $a^h\times b^h$ and $b^h\times a^h$. Linear combinations of input blocks and accumulation into output blocks cost $O_{N_0}(D^{h-1})$ operations per call. The recurrence
+\[
+ T(h)\le R T(h-1)+c_0D^{h-1}
+\]
+gives $T(h)=O_{N_0}((h+1)(R')^h)$. Sequential evaluation of the $R$ recursive calls with immediate accumulation uses at most $O_{N_0}(D^h)$ scalar storage: at each level the total live buffers outside the recursive call are bounded by a constant times $D^{h-1}$, and the geometric series converges relative to $D^h$.
+
+To pad the requested dimensions, take $h=\lceil\log_{N_0}(c n\log^{C'}(n+2))\rceil$ for sufficiently large fixed $c,C'$. Then $b^h\ge n$ and $a^h\ge c^x n^x\log^{xC'}(n+2)$. Zero-padding adds no error. The resulting scalar time and space are respectively $O(n^{\tau(x)+\eta}\operatorname{polylog}(n+2))$ and $O(n^{2x+\eta}\operatorname{polylog}(n+2))$.
+
+To avoid growth of rational intermediates, choose once and for all a prime $p$ not dividing any denominator of the finitely many rational scheme coefficients. For the input size $n$, compute modulo the smallest power $M=p^e$ strictly larger than $2n^{2K+1}$ (increase the bound by a fixed constant if needed). All rational coefficients are well-defined in $\Z/M\Z$ by modular inversion, and the multiplication identity, being polynomial over $\Z[1/d]$ for a common denominator $d$ coprime to $p$, survives reduction. The integer output entry has absolute value at most $n^{2K+1}$. Its unique centered representative modulo $M$ is therefore exactly the desired integer. Each residue has $O(\log(n+2))$ bits; modular arithmetic and the finitely many inverses can be computed with polylogarithmic overhead per operation. There is no need to find a different prime for each input or assume unit-cost arbitrarily large arithmetic. Taking $\eta<\eps/2$ proves the lemma.
+
+Uniformity here is in $n$, with the fixed parameters built into the program. If an effective choice of the base scheme is desired, enumerate rational circuits at increasing base sizes by dovetailing and verify their polynomial identities symbolically and the desired gate bound. With fixed rational slack and rational upper estimates of the target exponent, a suitable scheme eventually occurs under the assumption. No cost of this once-for-all search is charged as a function of $n$; the constant may be enormous.
+\end{proof}
+
+\section{Independent multidimensional restrictions}
+\subsection{Canonical sets}
+For each left row $i$, build a range tree on the $n$ points $a_{ik}$ labeled by $k$. Similarly for each right column $j$ build one on $b_{kj}$. A one-dimensional tree is a balanced binary tree on points sorted by coordinate, breaking ties by label. A closed interval is represented by a contiguous interval of the sorted positions, so it decomposes into $O(\log(n+2))$ disjoint node sets. For dimension $d>1$, build a first-coordinate tree, and at every node attach a $(d-1)$-dimensional tree on that node's points. Recursively decompose the remaining coordinates in each chosen node. The resulting canonical sets are pairwise disjoint for a fixed query, and there are $O(\log^d(n+2))$ of them. A point belongs to $O(\log^d(n+2))$ stored canonical sets because at each coordinate it lies in only $O(\log(n+2))$ ancestors. Explicit point lists at terminal trees thus have total membership $O(n\log^d(n+2))$ per endpoint. Straightforward sorting and copying at each recursion constructs the trees and lists in $\softO(n)$ time and space per endpoint. Ties cause no ambiguity: both lower and upper bound searches include exactly the appropriate coordinate values.
+
+Let $s=\lceil n^r\rceil$. Call a canonical set large when it contains at least $s$ labels; otherwise call it small. Across the $n$ left endpoints, the number $P$ of large sets is at most
+\[
+ P=O(n^2\log^{d_A}(n+2)/s),
+\]
+by counting memberships. Similarly, the $n$ right endpoints have $Q=O(n^2\log^{d_B}(n+2)/s)$ large sets. A large set always carries its endpoint identity, even if its underlying label set is equal to that of another endpoint.
+
+\subsection{Precomputation of all large intersections}
+Assign identifiers to the large left and right sets. If $A$ is a left set at endpoint $i$ and $B$ a right set at endpoint $j$, define two integer incidence matrices
+\[
+ X_{A,k}=u_{ik}\ind[k\in A],\qquad
+ Y_{k,B}=v_{kj}\ind[k\in B].
+\]
+Compute their product $H=XY$. It stores precisely
+\begin{equation}\label{eq:H}
+ H_{A,B}=\sum_{k\in A\cap B}u_{ik}v_{kj}.
+\end{equation}
+If either side has no large sets the table is empty and the corresponding computation is skipped. Since $P,Q=\softO(n^{2-r})$, Lemma~\ref{lem:uniform} with $x=2-r$ proves the preprocessing exponent
+\begin{equation}\label{eq:prep}
+ \tau(2-r)=4-2r+r^2/4.
+\end{equation}
+Initializing dense incidence matrices costs $\softO(n^{3-r})$, and all tree operations cost $\softO(n^2)$. Both are dominated by \eqref{eq:prep}, since $1-r+r^2/4>0$ for $0<r\le1$. The retained table occupies $PQ=\softO(n^{4-2r})$ words, which dominates the original input and tree storage. The workspace bound follows from the same lemma. Empty rows or columns in the incidence matrices may be padded with zeros.
+
+\subsection{Query algorithm and correctness}
+Given $i,j,R,S$, obtain the canonical decompositions for the labels in the two boxes. Write their disjoint unions as $A=A_L\sqcup A_S$ and $B=B_L\sqcup B_S$, with large canonical pieces making up $A_L,B_L$ and small pieces making up $A_S,B_S$. The answer is the sum of three disjoint contributions:
+\begin{equation}\label{eq:split}
+ \begin{split}
+ F(i,j,R,S)={}&\sum_{A'\subseteq A_L,\ B'\subseteq B_L}^{\text{canonical pieces}}H_{A',B'}\\
+ &+\sum_{k\in A_S} u_{ik}v_{kj}\ind[b_{kj}\in S]\\
+ &+\sum_{k\in B_S} u_{ik}v_{kj}\ind[a_{ik}\in R]\ind[k\notin A_S].
+ \end{split}
+\end{equation}
+Indeed the intersection $A\cap B$ is the disjoint union of $A_L\cap B_L$, $A_S\cap B$, and $A_L\cap B_S$. Formula~\eqref{eq:H} handles the first part without enumerating its labels. The second and third parts inspect at most $O(s\log^{d_A}(n+2)+s\log^{d_B}(n+2))$ labels, with constant-time box membership tests in the input arrays. For the exclusion test in the third sum, sort the labels of $A_S$ and use deterministic binary searches. This costs at most another logarithmic factor. The table lookups cost $O(\log^{d_A+d_B}(n+2))$. This proves the query and storage claims in Theorem~\ref{thm:range}. Negative signs and repeated attribute values do not affect the disjointness argument.
+
+\subsection{Balancing the exponents}
+For $T$ queries the overall bound is
+\begin{equation}\label{eq:T}
+ O_\eps(n^{4-2r+r^2/4+\eps})+\softO(Tn^r).
+\end{equation}
+For $T=n^2\operatorname{polylog}(n)$ the first exponent decreases on $(0,1]$ and the second increases. Equality requires
+\[
+ 4-2r+r^2/4=2+r\quad\Longleftrightarrow\quad r^2-12r+8=0.
+\]
+The unique root in $(0,1]$ is $r_*=6-2\sqrt7$. The balanced exponent is $2+r_*=8-2\sqrt7$, and the storage exponent is $4-2r_*=4\sqrt7-8$. Choose a fixed rational $r$ sufficiently close to $r_*$ to absorb the discrepancy in the arbitrarily small slack in Corollary~\ref{cor:batch}. Thus there is no assumption that the machine computes arbitrary real powers at unit cost. For rational $r$, the integer cutoff $s$ may be computed by integer power comparisons in polylogarithmic time.
+
+If we instead partition the incidence matrices into outer blocks of side length $n$ and use only the square exponent $9/4$, their product takes $O_\eps(n^{4-2r+1/4+\eps})$. Balancing with $2+r$ yields $r=3/4$ and exponent $11/4$. Hence the rectangular formula improves the exponent within this construction by
+\[
+ \frac{11}{4}-(8-2\sqrt7)=2\sqrt7-\frac{21}{4}=0.0415026221\ldots.
+\]
+This comparison is not a lower bound on other algorithms using square products.
+
+\section{Synchronized buckets for a shared threshold}
+\subsection{Preprocessing}
+Sort all $2n^2$ scalar edge occurrences in decreasing capacity order, breaking ties deterministically by occurrence identity. Assign distinct global ranks $1,\ldots,2n^2$. Every threshold $t$ selects a prefix ending at the rank of the last occurrence of capacity at least $t$. Repeated capacities are handled by including the complete equality class. For increasing-order max queries, reverse the sort direction and use the corresponding prefix. We prove the claim in terms of an arbitrary prefix length $p$, which is slightly more general than a threshold.
+
+Divide the ranks into consecutive buckets, each of at most $ns$ occurrences, with $s=\lceil n^r\rceil$. There are $O(n/s)$ buckets. For a bucket $D$ and left row $i$, let $L_i$ be the list of that row's labels $k$ whose occurrences lie in $D$, in global rank order. For each $\ell=0,1,\ldots,\lfloor|L_i|/s\rfloor$, make a coarse prefix set consisting of all row-$i$ labels in earlier buckets together with the first $\ell s$ labels of $L_i$. Make the analogous sets for every right column $j$. Include the $\ell=0$ set even if a row has no occurrence in this bucket. The number of such left sets in one bucket is at most
+\[
+ \sum_i(1+\lfloor|L_i|/s\rfloor)\le n+ns/s=2n.
+\]
+The same bound holds on the right. Crucially, this bound is per bucket even if one endpoint contributes an unusually large fraction of the bucket's entries.
+
+Use these coarse prefix sets in the same weighted incidence construction as before. For each bucket store one table of their pairwise weighted intersection sums, using a padded square multiplication of dimension at most $2n$. Construction of dense incidence matrices and updating earlier bucket prefix sets costs $O(n^2)$ time per bucket; the lists and global ranks may be obtained from the initial sorting in $O(n^2\log(n+2))$ time. Lemma~\ref{lem:uniform}, now with $x=1$, gives total time
+\begin{equation}\label{eq:buckettime}
+ O_\eps((n/s)n^{9/4+\eps})=O_\eps(n^{13/4-r+\eps}).
+\end{equation}
+The $O(n/s)$ tables, lookup indices, and lists occupy $O(n^{3-r})$ retained words. Multiplication of one bucket at a time needs $O_\eps(n^{2+\eps})$ additional workspace, which implies the stated peak bound. Earlier-bucket label sets used only to build matrices need not be retained for queries.
+
+\subsection{Queries}
+For prefix length $p=0$, return zero. Otherwise let $D$ be the bucket containing rank $p$. Binary search each of its two endpoint lists to obtain the number $q_A,q_B$ of occurrences of those endpoints that have rank at most $p$. Divide each number by $s$ with remainder, or obtain the quotient by binary search on multiples of $s$. The coarse prefix set $A_0$ uses $s\lfloor q_A/s\rfloor$ of the current bucket's labels; its residual $A_1$ consists of the next $q_A\bmod s$ labels. Likewise define $B_0,B_1$. Then $|A_1|,|B_1|<s$. If $c_A$ is the rank of the last occurrence from the left endpoint included in the coarse part of the current bucket (or the preceding bucket's last global rank if the coarse part is empty), $k\in A_0$ exactly when the rank of $(i,k)$ is at most $c_A$.
+
+Retrieve $H_{A_0,B_0}$ from this bucket's table and add
+\begin{equation}\label{eq:residual}
+ \sum_{k\in A_1}u_{ik}v_{kj}\ind[\rank_B(k,j)\le p]
+ +\sum_{k\in B_1}u_{ik}v_{kj}\ind[\rank_A(i,k)\le c_A].
+\end{equation}
+The terms account for $A_0\cap B_0$, $A_1\cap(B_0\cup B_1)$ and $A_0\cap B_1$ respectively, which partition the valid labels. They require only two binary searches, one lookup and fewer than $2s$ residual visits (plus a threshold-to-prefix search if needed). This proves Theorem~\ref{thm:threshold}. Threshold ties crossing bucket boundaries are harmless because the chosen $p$ is the end of the equality class. The scheme never assumes capacities are distinct.
+
+\section{Quantiles, filters and examples}
+For a pair with nonnegative multiplicities, $C_{ij}(t)$ counts how many bottleneck capacities are at least $t$. The predicate $C_{ij}(t)\ge q$ for a positive rank $q$ is monotone when thresholds run in descending order. The set of possible capacities is contained in the global sorted list of $2n^2$ edge capacities. Check the total at the last threshold, report invalid if it is smaller than $q$ (also report $q\le0$), and binary search for the first threshold in descending order with count at least $q$. Its capacity is exactly the $q$th largest bottleneck, with repetitions. The ascending max statistic is analogous. Thus $O(\log(n+2))$ queries suffice per pair. For $n^2$ pairs, the exponent is the maximum of $13/4-r$ and $2+r$, balanced at $r=5/8$; the exponent is $21/8$, storage exponent $3-r=19/8$.
+
+For the independently filtered case, augment the attributes by one capacity coordinate on each edge if needed. In the general oracle intersect the query boxes with the condition that both capacities are at least the trial threshold. This is again an orthogonal box on each edge. Binary search as above, using the count with the original boxes as the total. All dimensions remain fixed. Corollary~\ref{cor:batch} applies to the resulting $O(n^2\log(n+2))$ adaptive queries. The same method gives the ascending max quantile. One can recover an intermediate label witnessing a selected quantile by adding the label as an extra attribute and binary searching a prefix of labels, using the difference between the cumulative counts at the selected capacity and the next stricter threshold. That difference counts precisely equal-capacity paths within the prefix. Nonnegative weights make the predicate monotone; no witness is asserted for a signed cancellation.
+
+\paragraph{Example.} Suppose a particular pair has four intermediate vertices with capacities $(a_{ik},b_{kj})=(9,3),(5,7),(8,8),(4,10)$, all with weight one. Their bottleneck capacities are $3,5,8,4$. Descending rank two is $5$: the count at threshold $8$ is one and at threshold $5$ is two. If a separate attribute on the first edge excludes the second intermediate vertex, the descending rank two becomes $4$. The independent-box oracle computes either filtered count without rebuilding its multiplication table.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Problem, $n^2$ requests & Time exponent & Retained space exponent\\
+\midrule
+Direct scan per request & $3$ & $2$\\
+Independent boxes, square tiling & $11/4$ & $5/2$\\
+Independent boxes, rectangular product & $8-2\sqrt7$ & $4\sqrt7-8$\\
+Shared threshold / scalar quantile & $21/8$ & $19/8$\\
+\bottomrule
+\end{tabular}
+\caption{Derived exponent comparisons. Polylogarithmic factors and arbitrarily small positive time slack are suppressed. Space is retained after preprocessing, with corresponding arbitrarily small slack in peak construction space; irrational tuning is approached with fixed rational cutoffs. Direct quantile selection uses linear-time selection, not sorting, per pair.}
+\end{table}
+
+\section{Verification, related work and limitations}
+\paragraph{Source survey.} The four repositories supplied in the question were surveyed through their accessible GitHub descriptions, READMEs, relevant files and directory listings. Anthropic's repository includes recent exact counting and fine-grained algorithm results~\cite{anthropic}; the AxiomMath repository concerns the extended Riemann hypothesis~\cite{axiom}; the ProveIt incoming directory contains numerous research archives~\cite{proveit}. The exact rectangular theorem in OpenAI family 379 was selected because it directly controls the bottleneck of this reduction. None of the other three repositories is an additional mathematical assumption. Binary research archives in the ProveIt listing were not exhaustively unpacked. The source notes and blob identifiers are recorded in \texttt{sources.md}.
+
+\paragraph{Related work.} Vassilevska, Williams and Yuster developed fast max--min products and all-pairs bottleneck paths~\cite{vwy}. Duan and Pettie's subsequent exponent already yields the scalar extremum case under the imported square bound~\cite{duanpettie}. Heavy/light set intersection indices and matrix products are established algorithmic ideas, as are orthogonal range trees; see, for example,~\cite{setintersection}. Uzna\'nski's October 2026 rectangular multiplication upper bound~\cite{uznanski} is also sufficient for the arithmetic exponent used here: applying $\omega(1,k,1)\le 1+k+1/(4k)$ at $k=1/x\ge1/2$ and rescaling gives $x+1+x^2/4=\tau(x)$. Our use of \eqref{eq:omega} is through its upper bound, not its optimality; the exact November formula is not logically necessary for the reduction. The present contribution is the combination of independent endpoint filters, signed exact intersection sums, explicit integer-machine complexity, adaptive rank queries and the optimized rectangular and synchronized-bucket tradeoffs. A targeted literature search did not establish priority for that combination; the manuscript is not a certificate that no comparable data structure was previously published. In particular, it does not prove a new lower bound or an improvement over the known extremal bottleneck exponent.
+
+\paragraph{Computational verification.} The archive supplies \texttt{reference.py} and \texttt{test\_reference.py}. They implement both combinatorial data structures with ordinary exact integer multiplication loops as the matrix-product engine. Seeded randomized tests compare range sums, threshold counts and valid and invalid quantile ranks with direct enumeration for small instances, with negative weights where allowed, ties and multiple dimensions. The recorded run passed 61,574 equality/invalid-rank checks. These are finite tests of the reductions, not a proof of the asymptotic theorem, and not a benchmark or implementation of the imported matrix multiplication circuits. The mathematical proofs above establish the asymptotic result relative to the source theorem. No new Lean formalization is asserted.
+
+\paragraph{Further research questions.} Can synchronized preprocessing be extended to several independently chosen thresholds without losing the $21/8$ exponent? Can the independent-box index be made space-efficient while preserving its batch time, or can its rectangular products be made output-sensitive? Can actual uniform fast bilinear schemes be extracted from the imported formalization to determine concrete constants? Can a lower bound for a specified computational model distinguish arbitrary quantile queries from the extremal case? Finally, a full comparison with the range-searching and offline dominance-product literature, followed by machine verification of the reductions, would strengthen the claim of novelty.
+
+\begin{thebibliography}{9}
+\bibitem{family379} OpenAI, \emph{Mathematical research repository, family 379: The matrix multiplication exponent is nine fourths}, November 2026. \url{https://github.com/openai/math/blob/main/lean/docs/379.md}. Source theorem accepted as a premise.
+\bibitem{challenge379} OpenAI, \emph{MatrixExponent.lean}, ComparatorChallenges, November 2026. \url{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/MatrixExponent.lean}. Statement file, not an independent proof check.
+\bibitem{duanpettie} R. Duan and S. Pettie, Fast algorithms for $(\max,\min)$-matrix multiplication and bottleneck shortest paths, SODA 2009. \url{https://doi.org/10.1137/1.9781611973068.43}.
+\bibitem{vwy} V. Vassilevska, R. Williams and R. Yuster, All-pairs bottleneck paths and max-min matrix products in truly subcubic time, \emph{Theory of Computing} 5 (2009), 173--189. \url{https://doi.org/10.4086/toc.2009.v005a009}.
+\bibitem{setintersection} T. Kopelowitz and V. Vassilevska Williams, \emph{Towards Optimal Set-Disjointness and Set-Intersection Data Structures}, ICALP 2020. \url{https://doi.org/10.4230/LIPIcs.ICALP.2020.74}.
+\bibitem{uznanski} P. Uzna\'nski, \emph{Rectangular matrix multiplication from shared-leg entropy}, arXiv:2610.10494, 2026. \url{https://arxiv.org/abs/2610.10494}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository. \url{https://github.com/anthropics/formal-math}.
+\bibitem{axiom} AxiomMath, \emph{erh-totally-real}, repository. \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{proveit} V. Reshetnikov, \emph{ProveIt}, incoming research directory. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}.
+\end{thebibliography}
+\end{document}

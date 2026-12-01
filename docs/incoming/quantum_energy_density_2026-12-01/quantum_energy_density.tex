@@ -1,0 +1,1289 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{microtype,booktabs,array,longtable,enumitem,graphicx,xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Subexponential approximation of quantum energy density from exact counting},pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Quantum energy density from exact counting}
+\fancyhead[R]{\small Research draft, 1 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlist{topsep=4pt,itemsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\title{\vspace{-8mm}\textbf{Subexponential approximation\\of quantum energy density\\from exact counting}\\[5pt]
+\large Arbitrary bounded-degree interactions, vanishing density error,\\and explicit positive tensor states}
+\author{AI-assisted research prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We accept the exact counting theorem in the supplied
+\texttt{anthropics/formal-math} repository. We prove that for every fixed
+$k,D$ and every $0<a<1/2$, the ground energy of an $n$-qubit Hamiltonian
+with rational Hermitian $k$-local terms of norm at most one and at most
+$D$ incident terms per qubit can be enclosed in an interval of width
+$n/(\log(2+n))^a$ in deterministic classical time $2^{o(n)}$, apart from
+a polynomial dependence on the binary input length. The interaction graph
+is arbitrary and the terms may be noncommuting and have complex entries.
+The algorithm also outputs a rational tensor description of a positive
+density operator whose energy is the upper endpoint.
+
+For every fixed even product-formula order $2p$, the more precise
+exponential parameter is
+$S=O_{k,D,p}(n\eps^{-1-1/(2p)}(1+\log(1/\eps)))$, with time
+$\poly(B+S)2^{O(S/\sqrt{\log(2+S)})}$ for additive error $\eps n$.
+At every fixed positive rational inverse temperature, free-energy density can
+be estimated to error $(\log n)^{-a}$ in subexponential time for
+\emph{every} fixed $a>0$, by choosing a suitable fixed order.
+
+The proof supplies a uniform extensive bound for the logarithm of
+positive imaginary-time products, rational compositions of arbitrary fixed
+even order, and a parsimonious reduction of complex rational contractions
+to four $3$-CNF model counts. A common rational approximation for every
+occurrence of a local term preserves the high-order identities exactly.
+The accompanying exact and numerical checks validate finite instances;
+they do not constitute a Lean formalization or implement the imported
+fast counting algorithm. A targeted search found no identical theorem,
+but priority and the description ``breakthrough'' remain subject to
+independent mathematical assessment.
+\end{abstract}
+\newpage
+\tableofcontents
+\newpage
+
+\section{The result and its scope}
+\label{sec:main}
+
+The question addressed here is whether recently announced exact classical
+counting algorithms can estimate the energy of general quantum spin
+systems beyond the familiar setting of short unitary circuits. The
+answer proved below is affirmative at the scale of energy density. The
+essential analytic point is that a short imaginary-time product can
+approximate the \emph{Hamiltonian per spin} even though approximating
+the whole Gibbs operator in additive norm would require a much smaller
+step.
+
+\begin{definition}[Input convention]
+An instance consists of $n\ge2$ qubits and a list
+\[
+ H=\sum_{u=1}^{m} h_u
+ \quad\hbox{on }(\C^2)^{\otimes n}.
+\]
+The matrix $h_u$ acts on a specified nonempty set $X_u$ of at most $k$
+qubits, has entries in $\Q+i\Q$, is Hermitian, and satisfies
+$\norm{h_u}\le1$ in operator norm. Each qubit belongs to at most $D$
+sets $X_u$. The integers $k,D$ are fixed; $B$ denotes the total binary
+length of the matrices and their supports. Isolated qubits are allowed.
+Scalar constant terms may be removed and their sum added to the answer.
+The empty list is handled directly. Since supports are nonempty,
+$m\le Dn$.
+\end{definition}
+
+Write
+\[
+ E_0(H)=\lambda_{\min}(H),\qquad
+ Z_H(\beta)=\Tr e^{-\beta H},\qquad
+ F_H(\beta)=-\beta^{-1}\log Z_H(\beta).
+\]
+Logarithms in thermodynamic expressions are natural. Changing the base
+of logarithms in asymptotic bounds changes constants only.
+
+\begin{theorem}[Ground-energy density and a variational state]
+\label{thm:ground}
+Accept the source counting theorem stated in Section~\ref{sec:four-counts}.
+For every fixed $k,D,p\ge1$ there is a deterministic classical algorithm
+which, on an input as above and rational $0<\eps\le1$, returns rational
+numbers $L,U$ and a finite positive tensor-state description $\sigma$
+such that
+\begin{equation}\label{eq:ground-output}
+ L\le E_0(H)\le U,\qquad U-L\le\eps n,\qquad
+ \Tr(H\sigma)=U,\quad \sigma\succeq0,\quad\Tr\sigma=1.
+\end{equation}
+With
+\[
+ S=n\eps^{-1-1/(2p)}\bigl(1+\log(1/\eps)\bigr),
+\]
+its time is
+\begin{equation}\label{eq:ground-runtime}
+ \poly_{k,D,p}(B+n+\operatorname{bits}(\eps)+S)
+ \;2^{O_{k,D,p}(S/\sqrt{\log(2+S)})}.
+\end{equation}
+The tensor description uses
+$O_{k,D,p}(n\eps^{-1-1/(2p)})$ bounded-arity rational gates, whose
+entries have $O_{k,D,p}(1+\log(1/\eps))$ bits, together with an exact
+positive rational normalization. It is a compact description of a state,
+not a promise of efficient physical preparation.
+\end{theorem}
+
+\begin{corollary}[Vanishing ground-energy density error]
+\label{cor:vanishing}
+For every fixed $0<a<1/2$, the interval width in
+\eqref{eq:ground-output} can be at most
+\[
+ \frac{n}{(\log(2+n))^a}
+\]
+with running time $\poly(B)2^{o(n)}$. In particular, for every fixed
+$0<\delta<1/2$, accuracy $n/(\log(2+n))^{1/2-\delta}$ is attainable
+in time
+\[
+ \poly(B)\;2^{O_{k,D,\delta}
+ (n\log\log(3+n)/(\log(2+n))^{\delta/2})}.
+\]
+For computable exponents, use a rational dyadic tolerance within a factor
+of two and below the displayed target. For an arbitrary fixed real
+exponent, first fix a slightly larger rational exponent; the resulting
+stronger accuracy satisfies the stated target.
+\end{corollary}
+
+\begin{proof}[Deduction from Theorem~\ref{thm:ground}]
+For $\eps=(\log(2+n))^{-a}$ and fixed $p$,
+\[
+ \frac{S}{\sqrt{\log(2+S)}}
+ =O\left(
+ n(\log(2+n))^{a(1+1/(2p))-1/2}\log\log(3+n)
+ \right).
+\]
+Choose $p>a/(1-2a)$ to make the exponent of the logarithm negative.
+For the displayed bound with $a=1/2-\delta$, fix a rational
+$b\in(a,a+\delta/4)$ and then a fixed integer $p$ such that
+$b/(2p)<\delta/4$. Use the stronger tolerance with exponent $b$;
+then $b+b/(2p)-1/2<-\delta/2$. This also avoids any computability
+assumption on a fixed real $a$ or $\delta$. The polynomial factor in $S$ is absorbed
+into $2^{o(n)}$. If the original input has superexponential bit length,
+reading it still costs at least that length; the explicit $\poly(B)$
+factor is therefore necessary.
+\end{proof}
+
+\begin{theorem}[Free energy at arbitrary specified temperature]
+\label{thm:free}
+Under the same source assumption, for every fixed $k,D,p$ and rational
+$\beta>0$, $0<\eps\le1$, a deterministic algorithm returns a certified
+rational interval for $F_H(\beta)$ of width at most $\eps n$. Its time
+has the form \eqref{eq:ground-runtime}, with the exponential parameter
+replaced by
+\begin{equation}\label{eq:free-parameter}
+ S_\beta=
+ n(1+\beta\eps^{-1/(2p)})
+ \bigl(1+\log(1/\eps)+\log^+(1/\beta)\bigr),
+\end{equation}
+and with $\operatorname{bits}(\beta)$ included in the polynomial factor.
+Here $\log^+(x)=\max\{0,\log x\}$.
+Consequently, for each fixed rational $\beta>0$ and each fixed $a>0$, free-energy
+density error $(\log(2+n))^{-a}$ is attainable in
+$\poly(B)2^{o(n)}$ time. One can take any fixed order parameter $p>a$.
+\end{theorem}
+
+The accuracy scale is essential. For the ground-energy corollary the
+\emph{total} error still tends to infinity, although its quotient by $n$
+tends to zero. For the partition function the conclusion controls
+$\log Z_H$, or equivalently free energy; it does not give a fixed
+relative error for $Z_H$ itself. Nothing here identifies QMA with a
+classical complexity class or resolves the quantum PCP conjecture.
+The constants can grow very rapidly with $p,k,D$. The statement is an
+asymptotic theorem, not a claim that the supplied code is competitive
+for large physical systems.
+
+\subsection{Accepted inputs and attribution}
+
+The only recent theorem used as a complexity input is the clause-sensitive
+exact $\#3$SAT bound in Anthropic's repository, pinned to commit
+\texttt{487d5598\allowbreak 5d80f85f\allowbreak 6b749248\allowbreak c513ec43\allowbreak eae38336}
+\cite{anthropic}. It is accepted as requested. The file
+\texttt{MainResults.lean} gives the mathematical statement; it contains
+definitions, and the proof is supplied elsewhere in that development.
+We did not rerun its Lean build.
+
+All four requested repositories were inspected. The OpenAI catalogue and
+the 88 archives then in ProveIt's \texttt{docs/incoming} were screened
+for related results. AxiomMath's totally-real/CM assertions were examined
+as an alternative arithmetic direction. No further theorem from those repositories is needed in the proof below. The source manifest
+records all inspected revisions and the limits of this screening.
+
+Exact counting transfers to weighted classical models and short quantum
+circuits already appear in Bhattacharjee, Tulsyan, and Gheorghiu--Gupte
+\cite{weighted,tulsyan,gupte}. Product-formula and multiplicative-error
+methods, including imaginary-time spectral comparisons, have substantial
+precedents \cite{childs}. We give full proofs of the local estimates and
+reduction needed here. The proposed contribution is the resulting
+\emph{complete quantum energy-density theorem}, especially its shrinking
+accuracy guarantees on arbitrary bounded-degree interaction graphs.
+
+
+
+\section{An extensive imaginary-time product estimate}
+\label{sec:extensive-product}
+
+The following lemma is the analytic step that keeps the eventual counting
+instance linear in the number of spins, at fixed accuracy. Its constants
+do not depend on the number of spins or on inverse temperature. No
+global Baker--Campbell--Hausdorff convergence assertion is used.
+
+\begin{lemma}[An extensive symmetric product bound]
+\label{lem:extensive-product}
+Let $H=\sum_{a=1}^M h_a$ act on $n$ qubits. Each $h_a$ is Hermitian,
+has nonempty support on at most $k$ qubits, and satisfies $\|h_a\|\le1$.
+Suppose each qubit belongs to at most $D$ supports, where $k,D\ge1$.
+Partition the terms into $L\le k(D-1)+1$ layers of pairwise disjoint
+supports and write $H_j$ for the sum in layer $j$. Put
+\[
+ Q(t)=e^{-tH_1/2}\cdots e^{-tH_L/2},\qquad P(t)=Q(t)Q(t)^*.
+\]
+There are constants $t_0,C>0$, depending only on $k,D$, such that for
+$0<t\le t_0$,
+\begin{align}
+ e^{-Cnt^3}e^{-tH}&\preceq P(t)\preceq e^{Cnt^3}e^{-tH},
+ \label{eq:product-order}\\
+ \left\| -t^{-1}\log P(t)-H\right\|&\le Cnt^2.
+ \label{eq:product-log}
+\end{align}
+Consequently, if $\beta>0$, $r$ is a positive integer, and
+$t=\beta/r\le t_0$, then
+\begin{equation}\label{eq:product-pressure}
+ \left|\log\operatorname{Tr}P(t)^r
+       -\log\operatorname{Tr}e^{-\beta H}\right|
+ \le \beta Cnt^2.
+\end{equation}
+One explicit, nonoptimized choice is
+\begin{gather*}
+ N=Lk^{L+1},\qquad s_*=k^{L+1}+k+Dk^2,\qquad a=D(s_*+k),\\
+ t_0=\min\{(4a)^{-1},(2N)^{-1}\},\qquad
+ B=2a^2+2Dka+2N^2,\qquad C=DB/3.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+The support-intersection graph of the terms has maximum degree at most
+$k(D-1)$, so greedy coloring supplies the stated layers. Since supports
+are nonempty, $M\le Dn$.
+
+First we record a local conjugation estimate. If $O$ is supported on
+at most $s$ qubits, expansion into ordered commutators gives
+\[
+ \|\operatorname{ad}_H^m(O)\|
+ \le (2D)^m\prod_{u=0}^{m-1}(s+(k-1)u)\,\|O\|
+ \le m!\,[2D(s+k)]^m\|O\|.
+\]
+Indeed, after $u$ nonzero commutators the union of supports has size
+at most $s+(k-1)u$, and at most $D(s+(k-1)u)$ terms can meet it. Every
+commutator contributes a norm factor at most two. With
+$\Phi_t(O)=e^{tH/2}Oe^{-tH/2}$ and $a_s=D(s+k)$, the absolutely
+convergent commutator series therefore implies, whenever $a_s|t|<1$,
+\begin{align*}
+ \|\Phi_t(O)\|&\le\frac{\|O\|}{1-a_s|t|},\\
+ \|\Phi_t(O)-O\|&\le\frac{a_s|t|}{1-a_s|t|}\|O\|,\\
+ \|\Phi_t(O)-O-\tfrac t2[H,O]\|
+ &\le\frac{(a_s|t|)^2}{1-a_s|t|}\|O\|.
+\end{align*}
+These estimates use local support counts rather than the extensive
+global norm of $H$.
+
+For a term $h$ in layer $j$, define
+\[
+ C_j(t)=e^{-tH_1/2}\cdots e^{-tH_{j-1}/2},\qquad
+ B_{j,h}(t)=C_j(t)hC_j(t)^{-1},\qquad
+ K_{j,h}=\sum_{i<j}[H_i,h].
+\]
+When conjugating a supported operator by a disjoint layer, all terms
+whose supports miss its support commute with it and can be removed.
+There are at most as many remaining terms as supported qubits, and
+the union of supports grows by a factor at most $k$. Applying the
+layers from right to left shows that $B_{j,h}(t)$ has support size at
+most $k^{L+1}$ and is a composition of at most $N$ local
+conjugations. Each such conjugation has superoperator generator
+$-\operatorname{ad}_{h_a}/2$ of norm at most one. Expanding their finite
+product gives
+\[
+ B_{j,h}(t)=h-\tfrac t2K_{j,h}+R_{j,h}(t),\qquad
+ \|R_{j,h}(t)\|\le\tfrac12(Nt)^2e^{N|t|}.
+\]
+Also $\|K_{j,h}\|\le2Dk$, and its support size is at most
+$k+Dk(k-1)$. The support of the remainder is contained in the union
+of these supports and that of $B_{j,h}(t)$, hence has size at most
+$s_*$. Combining this expansion with the local conjugation estimates,
+for $0\le t\le t_0$, yields
+\[
+ \Phi_t(B_{j,h}(t))
+ =h+\tfrac t2[H,h]-\tfrac t2K_{j,h}+E_{j,h}(t),
+ \qquad \|E_{j,h}(t)\|\le Bt^2.
+\]
+The three error contributions are bounded, respectively, by
+$2a^2t^2$, $2Dkat^2$, and $2N^2t^2$. Here
+$(1-at)^{-1}\le2$ and $e^{Nt}/2\le1$.
+
+Now set $E(t)=e^{tH/2}Q(t)$ and $G(t)=E'(t)E(t)^{-1}$.
+Direct differentiation gives
+\[
+ G(t)=\tfrac12H-\tfrac12\sum_{j,h\text{ in layer }j}
+          \Phi_t(B_{j,h}(t)).
+\]
+The constant terms cancel. The sum of the terms $[H,h]$ is
+$[H,H]=0$. Thus
+\[
+ G(t)=\frac t4\sum_{i<j}[H_i,H_j]+R(t),\qquad
+ \|R(t)\|\le\tfrac12MBt^2.
+\]
+The displayed first-order term is anti-Hermitian, which is precisely
+the cancellation needed for the symmetric product. In particular,
+$\|G(t)+G(t)^*\|\le MBt^2$.
+
+For every vector $v$,
+\[
+ \frac{d}{dt}\|E(t)v\|^2
+ =\langle E(t)v,(G(t)+G(t)^*)E(t)v\rangle.
+\]
+Since $E(0)=I$, integration gives
+\[
+ e^{-MBt^3/3}\|v\|^2\le\|E(t)v\|^2
+                         \le e^{MBt^3/3}\|v\|^2.
+\]
+The same eigenvalue bounds hold for $E(t)E(t)^*$, because $E(t)$ is
+square and invertible. As
+$E(t)E(t)^*=e^{tH/2}P(t)e^{tH/2}$, congruence and $M\le Dn$ give
+\eqref{eq:product-order}. Applying the operator-monotone matrix
+logarithm to both order inequalities gives
+\[
+ -tH-Cnt^3I\preceq\log P(t)\preceq -tH+Cnt^3I,
+\]
+which proves \eqref{eq:product-log}. Finally let
+$H_{\rm eff}=-t^{-1}\log P(t)$. Eigenvalue min--max implies that the
+ordered eigenvalues of $H_{\rm eff}$ and $H$ differ by at most
+$Cnt^2$. Summing their exponentials at inverse temperature $\beta$
+proves \eqref{eq:product-pressure}.
+\end{proof}
+
+\paragraph{Rational gates.}
+The lemma is stable under rational approximation at the level of the
+local Hamiltonians. Approximate $e^{-th_a/2}$ by a Hermitian
+positive definite matrix $R_a$ with rational real and imaginary parts.
+Define $h'_a=-(2/t)\log R_a$ solely for the analysis. The logarithm is
+Lipschitz in operator norm on any fixed positive spectral interval, so
+the local matrix approximation can ensure $\|h'_a-h_a\|\le\eta$.
+Supports are unchanged and $\|\sum_a h'_a-H\|\le Dn\eta$.
+Apply the lemma to $h'_a$, rescaling the norm bound from one to
+$1+\eta$ if necessary. The actual product uses only the rational
+matrices $R_a$; it does not require computing any logarithm.
+
+
+\section{Every fixed even order, with rational coefficients}
+\label{sec:higher-order}
+
+The second-order estimate extends to every fixed even order. The following
+rational version of the symmetric composition recursion is convenient
+because it allows all occurrences of one local term to be represented
+exactly by integer powers of one rational positive matrix.
+
+\begin{lemma}[Rational symmetric compositions]
+\label{lem:rational-compositions}
+For each integer $p\ge1$ there is a finite symmetric product
+$S_{2p}(t)$ of layer exponentials $e^{ctH_j}$, with rational coefficients
+$c$, such that
+\begin{enumerate}
+\item $S_{2p}(t)$ is Hermitian positive definite for every real $t$;
+\item $S_{2p}(-t)=S_{2p}(t)^{-1}$;
+\item as a formal noncommutative power series,
+$S_{2p}(t)=e^{-tH}+O(t^{2p+1})$.
+\end{enumerate}
+The number of factors and all coefficients depend only on $p$ and the
+number of layers. They are produced by an explicit terminating recursion.
+\end{lemma}
+
+\begin{proof}
+Take $S_2(t)=Q(t)Q(t)^*$ as in Lemma~\ref{lem:extensive-product}; when
+flattened into layer exponentials this is an odd-length palindrome with
+middle factor $e^{-tH_L}$. Its formal logarithm begins with $-tH$ and
+has only odd powers, so its error is $O(t^3)$.
+
+Suppose $p\ge2$ and $S_{2p-2}$ has been constructed. Set
+\[
+ q=2^{2p-2},\qquad a=\frac1{2^{2p-1}-2},\qquad
+ S_{2p}(t)=S_{2p-2}(at)^q\,S_{2p-2}(-2at)\,S_{2p-2}(at)^q.
+\]
+This remains a palindrome of layer exponentials with rational
+coefficients. If $A=S_{2p-2}(at)$ and $B=S_{2p-2}(-2at)$, its
+positivity follows from $A^qBA^q\succ0$. Reversing the palindrome proves
+the inverse identity. By the inductive order and symmetry,
+\[
+ \log S_{2p-2}(t)=-tH+t^{2p-1}B_0+O(t^{2p+1})
+\]
+as a formal series. The linear coefficients in the composition add to
+one since $2qa-2a=1$. Its coefficient of $t^{2p-1}B_0$ vanishes since
+$2qa^{2p-1}-(2a)^{2p-1}=0$. Commutators involving $H$ and $B_0$
+first have degree $2p$; the formal logarithm of the new symmetric
+product has no even-degree terms. Hence
+$\log S_{2p}(t)=-tH+O(t^{2p+1})$, as required. This use of formal
+series proves identities between finitely many coefficients; it makes
+no claim of convergence at a system-size-independent radius.
+\end{proof}
+
+\begin{lemma}[Uniform extensive bound at every fixed order]
+\label{lem:high-order-extensive}
+Under the support, norm, and degree hypotheses of
+Lemma~\ref{lem:extensive-product}, for each fixed $p\ge1$ there are
+computable constants $t_p,C_p>0$ depending only on $p,k,D$ such that
+\[
+ e^{-C_pnt^{2p+1}}e^{-tH}\preceq S_{2p}(t)
+       \preceq e^{C_pnt^{2p+1}}e^{-tH},\qquad 0<t\le t_p.
+\]
+In particular,
+\[
+ \left\|-t^{-1}\log S_{2p}(t)-H\right\|\le C_pnt^{2p}.
+\]
+For norm bound $J_0>0$ instead of one, the error becomes
+$C_pnJ_0^{2p+1}t^{2p}$ and the permissible step size becomes $t_p/J_0$.
+\end{lemma}
+
+\begin{proof}
+Flatten the odd-length palindrome $S_{2p}(z)$ into layer
+exponentials. Splitting the middle exponential into two equal factors
+gives
+\[
+ S_{2p}(z)=Q_p(z)Q_p^\sharp(z),\qquad
+ Q_p(z)=\prod_{\ell=1}^{J}e^{zd_\ell H_{j_\ell}},
+\]
+where $d_\ell\in\mathbb Q$ and
+$Q_p^\sharp(z):=Q_p(\bar z)^*$ is an analytic matrix-valued function.
+Here $J$ and the coefficients depend only on the fixed order and the
+layer count. Put $c=\max\{1,|d_1|,\ldots,|d_J|\}$,
+\[
+ s_0=k^{J+1},\quad N=Jk^{J+1},\quad a=D(s_0+k),\quad
+ \rho=\min\{(4a)^{-1},(4cN)^{-1}\},\quad
+ K=D(\tfrac12+4cJ).
+\]
+These deliberately generous constants are finite and explicit.
+
+Let
+\[
+ E(z)=e^{zH/2}Q_p(z),\qquad G(z)=E'(z)E(z)^{-1}.
+\]
+Differentiation writes $G(z)$ as $H/2$ plus at most $J$ sums of local
+terms, each multiplied by a coefficient of magnitude at most $c$,
+conjugated by a prefix of the layer product and then by $e^{zH/2}$.
+Exactly as in the preceding proof, a prefix conjugation of one local
+term has support size at most $s_0$ and involves at most $N$ local
+conjugations. Its norm is at most $e^{2cN|z|}$. The local
+commutator-series bound then shows, for $|z|\le\rho$,
+\[
+ \|e^{zH/2}B(z)e^{-zH/2}\|
+ \le \frac{e^{2cN|z|}}{1-a|z|}<4.
+\]
+It follows that $\|G(z)\|\le Kn$ on this disk. This bound uses only
+locality and finite circuit depth, and is uniform in the matrix dimension.
+
+Define $F(z)=G(z)+G^\sharp(z)$. It is analytic and has norm at most
+$2Kn$ on $|z|\le\rho$. We claim that its coefficients of degrees
+less than $2p$ vanish. Indeed the formal order condition gives
+\[
+ R(z):=E(z)E^\sharp(z)
+       =e^{zH/2}S_{2p}(z)e^{zH/2}=I+O(z^{2p+1}).
+\]
+Differentiation gives $R'=GR+RG^\sharp$, and hence
+$F=O(z^{2p})$. Cauchy's coefficient estimate, applied to this
+dimension-independent norm bound, therefore yields for
+$0\le t\le\rho/2$,
+\[
+ \|G(t)+G(t)^*\|=\|F(t)\|
+ \le4Kn\rho^{-2p}t^{2p}.
+\]
+For example this follows by summing the geometric majorant for the
+Taylor coefficients of degrees $2p,2p+1,\ldots$.
+
+Integrating the derivative of $\|E(t)v\|^2$ as before gives
+\[
+ e^{-\delta(t)}I\preceq E(t)E(t)^*\preceq e^{\delta(t)}I,
+ \qquad
+ \delta(t)=\frac{4K}{(2p+1)\rho^{2p}}nt^{2p+1}.
+\]
+Congruence by $e^{-tH/2}$ followed by operator monotonicity of the
+logarithm proves the claim with
+\[
+ t_p=\rho/2,\qquad C_p=\frac{4K}{(2p+1)\rho^{2p}}.
+\]
+Rescaling $H$ proves the last assertion.
+\end{proof}
+
+\paragraph{A single rational approximation per local term.}
+Choose a positive integer $\ell_p$ divisible by every denominator
+of the flattened layer coefficients. For each original local term
+$h_a$, approximate the constant-size positive matrix
+$e^{-\tau h_a/(2\ell_p)}$ by a Hermitian positive definite matrix
+$R_a$ with rational real and imaginary entries, and define
+\[
+ h'_a=-\frac{2\ell_p}{\tau}\log R_a.
+\]
+The approximation can guarantee $\|h'_a-h_a\|\le\eta$. Every layer
+factor in $S_{2p}(\tau)$ for the perturbed Hamiltonian
+$H'=\sum_a h'_a$ is then exactly a product of integer powers of the
+$R_a$: the exponent is an integer because of the denominator choice.
+Negative powers are permitted. They are positive definite rational
+matrices, since the inverse of a nonsingular rational matrix is
+rational. The mirrored occurrences use the same matrices, preserving
+the positive palindrome exactly. Thus rational approximation does not
+spoil the high-order cancellation: the resulting circuit is the exact
+formal product formula for the single nearby Hamiltonian $H'$.
+
+At fixed $p,k,D$, inverse entries have bit length bounded by a
+constant multiple of the local approximation bit length. The required
+bit length is $O_p(\log(1/(\tau\eta)))$. This follows from the
+operator-Lipschitz bound for log on a fixed positive spectral interval
+and the factor $2\ell_p/\tau$; matrix dimension is at most $2^k$.
+Using rational entries with general denominators rather than only
+dyadic entries therefore has no asymptotic cost beyond a fixed-order
+constant.
+
+
+% Self-contained proof notes for incorporation in the main manuscript.
+% Parent manuscript should supply amsmath, amssymb, amsthm, and theorem environments.
+\section{Exact contraction of rational circuits by four model counts}
+\label{sec:four-counts}
+
+The sole complexity-theoretic input needed here is the clause-count
+branch of the main theorem in Anthropic's \texttt{formal-math/eth}.
+At commit
+\texttt{487d5598\allowbreak 5d80f85f\allowbreak 6b749248\allowbreak c513ec43\allowbreak eae38336}, the file
+\texttt{eth/MainResults.lean} defines \texttt{MainTheorem} to assert
+the existence of one deterministic finite-alphabet machine and one
+absolute constant $C$ such that the number of satisfying assignments
+of a $k$-CNF on $N\geq4$ occurring variables and $M\geq2$ distinct
+clauses is computed in time
+\[
+ 2^{C\min\{kM/\sqrt{\log_2 M},\,
+ k^2N\log_2\log_2N/\sqrt{\log_2N}\}}.
+\]
+We use only $k=3$ and the first term.  The source's restrictions on
+small instances, unused variables, and repeated clauses can be met by
+direct preprocessing: delete repeated clauses, remove unused variables
+while multiplying the result by the corresponding power of two, and
+evaluate the remaining finitely many small instances directly.  The
+resulting bound may be written
+\begin{equation}\label{eq:source-count}
+ \operatorname{poly}(L+1)\,
+ 2^{O(M/\sqrt{\log(2+M)})},
+\end{equation}
+where $L$ is the input length.  Polynomial preprocessing and padding
+are absorbed by this bound when $M$ grows.
+
+\begin{theorem}[Four-count contraction]
+\label{thm:four-count}
+Fix an integer $k\geq1$.  Consider a tensor contraction described by
+$G$ gates of arity at most $k$ on Boolean wires, with fixed boundary
+conditions or with selected input and output wires identified for a
+trace.  Suppose every matrix entry has the form
+\[
+ D_g^{-1}(a+ic),\qquad a,c\in\mathbb Z,
+ \qquad |a|,|c|<2^B,
+\]
+where each $D_g$ is a positive integer and $B\geq0$ is given.  Write
+$\mathcal D=\prod_gD_g$.  Let $w$ be the number of Boolean
+wire segments, including free boundary segments, and let
+$S=(w+G+1)(B+1)$.  There are four parsimoniously constructed
+$3$-CNF formulas of size $O_k(S)$ whose model counts $C_0,C_1,C_2,C_3$
+satisfy
+\begin{equation}\label{eq:four-count-value}
+ \mathcal D Z=(C_0-C_2)+i(C_1-C_3).
+\end{equation}
+Their construction takes time polynomial in the input length and
+$S$.  Consequently, under \eqref{eq:source-count}, $Z$ is computed
+exactly in deterministic time
+\begin{equation}\label{eq:contraction-cost}
+ \operatorname{poly}(L+S+1)\,
+ 2^{O_k(S/\sqrt{\log(2+S)})}.
+\end{equation}
+For bounded-arity circuits, $w=O_k(G+n)$, where $n$ is the number of
+qubits.  Identity wires may be suppressed, so this estimate includes
+circuits with many idle qubits.
+\end{theorem}
+
+\begin{proof}
+Expand the contraction in the computational basis.  Each assignment
+to its $w$ wire bits selects one Gaussian-integer entry
+$a_g+ic_g$ for each gate $g$.  For each gate introduce a selector bit
+$u_g$: $u_g=0$ selects $a_g$, and $u_g=1$ selects $c_g$.  The selected
+integer is denoted $d_g$.  Introduce also a $B$-bit unsigned integer
+$v_g$ and require
+\[
+ 0\leq v_g<|d_g|.
+\]
+Thus a fixed wire assignment and fixed selectors have precisely
+$\prod_g|d_g|$ extensions in these variables.  A zero selected entry
+has no extensions.
+
+The phase contributed by gate $g$, in $\mathbb Z/4\mathbb Z$, is
+\[
+ p_g=u_g+2\,\mathbf 1_{d_g<0}.
+\]
+Maintain a two-bit running sum of these phases and require its final
+value to equal $j\in\{0,1,2,3\}$.  For any fixed values of the wire,
+selector, and magnitude-choice bits, every running phase is uniquely
+determined.  The corresponding weighted complex term is exactly
+$i^j$.  Summing over all assignments therefore gives
+\eqref{eq:four-count-value}.
+
+For completeness, the predicates above admit linear-size Boolean
+circuits in $B$, with constants depending only on $k$.  A selected
+matrix entry is obtained from the at most $2^{2k}$ possible local
+input/output patterns by a constant-size tree of $B$-bit multiplexers,
+costing $O(4^kB)$ gates.  The sign and magnitude are stored as constants
+in this table.  Comparison of a $B$-bit integer with a selected
+$B$-bit constant is a ripple comparison with $O(B)$ gates.  Phase
+addition modulo four needs $O(1)$ gates.  All fixed boundary and trace
+identifications are equalities between bits.  No exponentially large
+truth table in $B$ is introduced.
+
+Use fan-in-two Boolean gates.  Introduce one Tseitin variable per
+gate, and encode the equivalence between that variable and the gate's
+Boolean function by at most four clauses of width at most three.
+Force the final predicate to be true.  For each setting of the free
+wire, selector, and magnitude bits, every Tseitin variable has a
+unique value.  This is a parsimonious transformation, not merely a
+satisfiability-preserving one.  It gives $O_k(S)$ variables and
+clauses.  Apply \eqref{eq:source-count} four times and perform the
+integer arithmetic in \eqref{eq:four-count-value}.  A count has
+$O_k(S)$ bits, so the latter operations are polynomial-time.
+\end{proof}
+
+\paragraph{Complex phases and positivity.}
+The theorem permits negative and nonreal entries.  In a positive
+operator trace, exact arithmetic yields $C_1=C_3$ and $C_0>C_2$.
+The proof does not replace a signed or complex sum by a nonnegative
+one, and it incurs no cancellation-dependent accuracy requirement.
+These identities provide implementation checks but are not hypotheses
+needed by the counting reduction.
+
+\paragraph{General rational entries and inverses.}
+For a Gaussian-rational local matrix, clear a positive common
+denominator in that one matrix.  If its dimension is at most $2^k$
+and its entries have at most $b$ numerator and denominator bits, the
+resulting $D_g$ and integer numerators have $O_k(b)$ bits: the product
+of the at most $2\cdot4^k$ denominators is already sufficient.
+The denominator $\mathcal D$ has $O_k(Gb)$ bits.  The same estimates hold after
+any fixed number of rational matrix multiplications and inversions
+of nonsingular local matrices, by the adjugate formula.  The inverse
+need not be dyadic; the reduction uses only the positive integer
+denominators and integer numerators.  This permits higher-order
+symmetric formulas with negative rational time coefficients.
+
+\paragraph{Exact local energy from polynomially many contractions.}
+Let $P$ be a positive definite rational circuit operator and
+$\sigma=P^r/\operatorname{Tr}(P^r)$.  Its full $2^n$ by $2^n$ matrix
+is never output.  For every support $X$ of size at most $k$, compute
+the numbers
+\[
+ N_{X,a,b}=\operatorname{Tr}\bigl((|a\rangle\langle b|_X\otimes I)
+ P^r\bigr),\qquad a,b\in\{0,1\}^X,
+\]
+by inserting a single matrix-unit tensor.  There are at most $4^k$
+such contractions per local term.  They give the local reduced
+matrix of $\sigma$ exactly.  For
+$H=\sum_{j=1}^m h_j$ with rational Hermitian local terms,
+\[
+ \operatorname{Tr}(H\sigma)
+ =\frac{\sum_j\sum_{a,b}(h_j)_{a,b}N_{X_j,a,b}}
+ {\operatorname{Tr}(P^r)}.
+\]
+Here the ordering is correct because
+$\operatorname{Tr}(h_jP^r)=\sum_{a,b}(h_j)_{a,b}(P^r)_{b,a}$ and
+$N_{X,a,b}$ is the corresponding partial matrix element $(b,a)$.
+Only polynomially many additional contractions are required.  The
+precision of the original rational entries of $h_j$ appears only in
+the polynomial-time arithmetic outside the counting calls.  In
+particular, arbitrary input precision does not enlarge the exponential
+parameter if the circuit gates themselves have the controlled
+precision specified below.
+
+\paragraph{Computing the logarithm.}
+For a positive rational contraction $Z$, a certified rational
+approximation to $\log Z$ with absolute error $\eta$ is obtainable in
+time polynomial in the bit length of $Z$ and $\log(1/\eta)$.  One
+elementary method scales $Z=2^e u$, $1\leq u<2$, and uses
+\[
+ \log u=2\sum_{j\geq0}\frac{z^{2j+1}}{2j+1},
+ \qquad z=\frac{u-1}{u+1}\in[0,1/3),
+\]
+whose tail after $J$ terms is at most
+$2|z|^{2J+1}/((2J+1)(1-z^2))$.  The same series at $z=1/3$ computes
+$\log2$.  The integer $e$ has polynomial bit length; tightening the
+error for $\log2$ by $|e|+1$ preserves polynomial running time.
+
+\subsection{Positive dyadic gate rounding}
+\label{subsec:rounding}
+
+Suppose $h=h^*$ is a $d\times d$ matrix, $d\leq2^k$, with
+$\|h\|\leq1$, and $0<t\leq1$.  Let
+$A=\exp(-th/2)$ and compute a Hermitian Gaussian-dyadic matrix $B$
+such that
+\[
+ \|B-A\|\leq\zeta\leq\tfrac14.
+\]
+Rounding conjugate pairs of entries together and keeping the diagonal
+real preserves Hermiticity.  Since $A\succeq e^{-1/2}I$,
+$B\succeq(e^{-1/2}-1/4)I\succeq I/4$.  Thus $B$ is positive
+definite.  The integral formula for the logarithm gives
+\begin{align*}
+ \log B-\log A
+ &=\int_0^\infty\bigl((A+sI)^{-1}-(B+sI)^{-1}\bigr)\,ds,\\
+ \|\log B-\log A\|
+ &\leq\|B-A\|\int_0^\infty(s+1/4)^{-2}\,ds
+ \leq4\zeta.
+\end{align*}
+Consequently
+\begin{equation}\label{eq:rounding-generator}
+ \widehat h=-\frac2t\log B,
+ \qquad B=e^{-t\widehat h/2},
+ \qquad\|\widehat h-h\|\leq\frac{8\zeta}{t}.
+\end{equation}
+The operator $\widehat h$ is used only in the proof; the algorithm
+stores the rational matrix $B$.  It has exactly the same support as
+$h$.
+
+For a Hamiltonian with at most $Dn$ terms, taking
+$\zeta\leq t\varepsilon/(128D)$ gives
+\[
+ \|\widehat H-H\|
+ \leq \sum_j\|\widehat h_j-h_j\|
+ \leq\varepsilon n/16.
+\]
+The numerator and denominator bit lengths of each entry of $B$ are
+\begin{equation}\label{eq:gate-bits}
+ B,b=O_k\bigl(1+\log D+\log(1/\varepsilon)+\log(1/t)\bigr).
+\end{equation}
+To justify the computation without invoking a matrix-exponential
+oracle, truncate the Taylor series for $e^{-th/2}$ at degree $p$.
+For $\|th/2\|\leq1/2$, the operator-norm remainder is at most
+$e^{1/2}2^{-p-1}/(p+1)!$, hence $p=O(1+\log(1/\zeta))$ is more than
+sufficient.  Fixed-dimensional rational matrix arithmetic computes
+the truncation in time polynomial in the input bit length and
+$\log(1/\zeta)$.  Round it entrywise finely enough that its extra
+operator-norm error is at most $\zeta/2$; the elementary estimate
+$\|E\|\leq d\max_{a,b}|E_{a,b}|$ suffices.  The computed matrix
+therefore meets the stated operator-norm bound.
+
+\paragraph{Identical half steps.}
+Use the same rounded $B_j$ each time a local half-step
+$e^{-th_j/2}$ occurs.  A forward pass and its reverse then have
+exactly the form
+$P=CC^*$, so $P$ is positive definite.  More importantly, they are
+an exact symmetric product formula for the single perturbed
+Hamiltonian $\widehat H=\sum_j\widehat h_j$.  Rounding independently
+every occurrence would unnecessarily obscure this property.
+
+For a formula whose rational coefficients have common denominator
+$L$, round one base matrix
+$R_j\approx\exp(-t h_j/(2L))$.  Define
+$\widehat h_j=-(2L/t)\log R_j$ and realize every local exponential
+$\exp(-a t\widehat h_j)$ as the exact integer power
+$R_j^{2La}$, using its rational inverse for negative exponents.
+For fixed formula order, $L$ and the exponents are constants; hence
+all local entries still have $O_{k,L}(1+\log(1/\varepsilon)
++\log(1/t))$ bits.  To obtain a perturbation at most
+$\varepsilon/(16D)$ per local term, choose the base rounding error
+at most $t\varepsilon/(128LD)$.  All occurrences now correspond to
+one and the same perturbed Hamiltonian, including the negative steps.
+
+
+
+\section{Proof of the energy-density theorems}
+\label{sec:algorithm}
+
+We now combine the analytic and counting statements, keeping the
+approximation of the input matrices separate from the precision of the
+final tensor contraction. This separation is needed for a bit-complexity
+statement valid even when the input rational coefficients have many bits.
+
+\subsection{Uniform choice of parameters}
+
+Fix $k,D,p$, and let $t_p,C_p$ be the computable constants in
+Lemma~\ref{lem:high-order-extensive}. Set
+\[
+ \overline C_p=2^{2p+1}C_p,\qquad
+ \eta=\frac{\eps}{16D},\qquad \delta=\frac\eps8.
+\]
+Choose a rational dyadic number $t_*>0$ within a factor of two below
+\begin{equation}\label{eq:target-step}
+ \min\left\{\frac{t_p}{2},1,
+             \left(\frac{\eps}{16\overline C_p}\right)^{1/(2p)}\right\}.
+\end{equation}
+The constants from the lemma are rational when the finite layer word is
+fixed, so this choice can be made by integer comparisons of powers;
+no algebraic-number oracle is necessary. In particular,
+$t_*=\Theta_{k,D,p}(\eps^{1/(2p)})$ for $0<\eps\le1$.
+For a chosen rational inverse temperature $\beta>0$, put
+\begin{equation}\label{eq:step-selection}
+ r=2\left\lceil\frac{\beta}{2t_*}\right\rceil,
+ \qquad \tau=\frac\beta r.
+\end{equation}
+Then $r$ is a positive even integer, $\tau\le t_*$, and
+\begin{equation}\label{eq:r-bounds}
+ r\le\frac\beta{t_*}+2,
+ \qquad \frac1\tau\le\frac1{t_*}+\frac2\beta.
+\end{equation}
+Requiring $r$ to be even is optional for estimation; it makes the
+purification description below especially simple.
+
+Color the local terms into disjoint layers. Flatten the order-$2p$
+formula into factors $e^{-c\tau H_j}$ with rational, possibly negative
+$c$, and choose an integer $\ell_p\ge1$ divisible by their
+denominators. For each input term $h_u$, compute one Hermitian dyadic
+matrix $R_u$ approximating
+$e^{-\tau h_u/(2\ell_p)}$, with operator-norm error at most
+\begin{equation}\label{eq:rounding-budget}
+ \zeta=\frac{\tau\eps}{128\ell_pD}.
+\end{equation}
+The positive rounding construction in
+Section~\ref{subsec:rounding} ensures $R_u\succ0$. Define, only for
+the analysis,
+\[
+ h'_u=-\frac{2\ell_p}{\tau}\log R_u,
+ \qquad H'=\sum_u h'_u.
+\]
+Equations~\eqref{eq:rounding-generator} and
+\eqref{eq:rounding-budget} give
+\begin{equation}\label{eq:input-round-bound}
+ \norm{h'_u-h_u}\le\frac\eps{16D},\qquad
+ \norm{h'_u}\le2,\qquad
+ \norm{H'-H}\le\frac{\eps n}{16}.
+\end{equation}
+All supports are unchanged. Each local factor
+$e^{-c\tau h'_u}$ in the formula is represented exactly as
+$R_u^{2\ell_pc}$. Negative integer powers are computed by rational
+matrix inversion. The algorithm never calculates $h'_u$ or its
+matrix logarithm. It reuses the same $R_u$ in every occurrence,
+including mirrored occurrences and negative substeps.
+
+Let $P$ be the resulting rational circuit. By construction it is
+\emph{exactly} $S_{2p}(\tau)$ for $H'$, so $P\succ0$. The
+operator
+\[
+ \widetilde H=-\tau^{-1}\log P
+\]
+obeys, using the norm-two version of the product lemma,
+\begin{align}
+ \norm{\widetilde H-H}
+ &\le \norm{\widetilde H-H'}+\norm{H'-H} \notag\\
+ &\le \overline C_p n\tau^{2p}+\frac{\eps n}{16}
+ \le \frac{\eps n}{8}=\delta n.
+ \label{eq:effective-total-error}
+\end{align}
+This estimate is uniform in $n$ and $\beta$. It is the point at
+which consistent rational approximation and the local analytic bound
+meet.
+
+\subsection{Exact contraction and the energy enclosure}
+
+Set
+\begin{equation}\label{eq:state}
+ Z=\Tr P^r>0,\qquad
+ \sigma=\frac{P^r}{Z}
+       =\frac{e^{-\beta\widetilde H}}{\Tr e^{-\beta\widetilde H}}.
+\end{equation}
+All gates and $Z$ are Gaussian rational, and $Z$ is real positive.
+Use Theorem~\ref{thm:four-count} to compute $Z$ exactly. Insert local
+matrix units to compute the exact rational number
+$U=\Tr(H\sigma)$. The original input coefficients appear only in
+the final polynomial-time rational linear combination, not as
+high-precision tensors inside the counting instance.
+
+Here is the elementary thermodynamic estimate used to certify the
+answer. For any Hermitian matrices $A,B$ on a space of dimension $d$,
+\begin{equation}\label{eq:free-lipschitz}
+ \norm{A-B}\le q
+ \quad\Longrightarrow\quad
+ |F_A(\beta)-F_B(\beta)|\le q.
+\end{equation}
+Indeed, the min--max principle gives
+$|\lambda_i(A)-\lambda_i(B)|\le q$ for the ordered eigenvalues;
+summing their scalar exponentials sandwiches the two partition
+functions by factors $e^{\pm\beta q}$. No matrix monotonicity of
+the exponential is asserted.
+
+Let $S(\sigma)=-\Tr(\sigma\log\sigma)$ be von Neumann entropy.
+For the Gibbs state in \eqref{eq:state},
+\begin{equation}\label{eq:gibbs-identity}
+ \Tr(\widetilde H\sigma)
+ =-\beta^{-1}\log Z+\beta^{-1}S(\sigma),
+ \qquad 0\le S(\sigma)\le n\log2.
+\end{equation}
+Since $F_{\widetilde H}(\beta)\le E_0(\widetilde H)$, equations
+\eqref{eq:effective-total-error}--\eqref{eq:gibbs-identity} imply
+\begin{equation}\label{eq:variational-guarantee}
+ E_0(H)\le U
+ \le E_0(H)+2\delta n+\frac{n\log2}{\beta}.
+\end{equation}
+The first inequality is the variational principle, using positivity
+and normalization of $\sigma$.
+
+For Theorem~\ref{thm:ground}, choose the rational
+\begin{equation}\label{eq:ground-beta}
+ \beta=\frac8\eps.
+\end{equation}
+Compute a certified rational interval $[f_-,f_+]$ for
+$-\beta^{-1}\log Z$ of width at most $\eps n/8$, by the convergent
+logarithm series described above. Define
+\begin{equation}\label{eq:lower-output}
+ L=f_--\delta n.
+\end{equation}
+Equation~\eqref{eq:free-lipschitz} and $F_H(\beta)\le E_0(H)$
+give $L\le E_0(H)$. Moreover,
+\begin{align*}
+ U-L
+ &=U+\beta^{-1}\log Z+\delta n
+       +\bigl(-\beta^{-1}\log Z-f_-\bigr)\\
+ &\le 2\delta n+\frac{n\log2}{\beta}+\frac{\eps n}{8}
+ <\frac{\eps n}{2}\le\eps n.
+\end{align*}
+Thus the construction has slack in its advertised error budget.
+The requested energy guarantee, interval enclosure, and positive
+state description are all proved.
+
+For a purification, let
+$\ket{\Omega}=\sum_{x\in\{0,1\}^n}\ket{x}\ket{x}$ be the
+unnormalized maximally entangled vector. Since $r$ is even,
+\[
+ \ket{\Psi}=Z^{-1/2}(P^{r/2}\otimes I)\ket{\Omega}
+\]
+has norm one, and its first-register reduced state is $\sigma$.
+The rational circuit and the positive rational $Z$ give a finite
+exact description. Its gates are generally nonunitary. The
+construction supplies neither a lower bound on postselection
+probability nor an efficient physical preparation procedure.
+
+\subsection{Running time and arbitrary input precision}
+
+The order-$2p$ layer word has a fixed number of factors depending
+only on $k,D,p$. Repeating it $r$ times uses
+\[
+ G=O_{k,D,p}(nr)
+ =O_{k,D,p}(n\eps^{-1-1/(2p)})
+\]
+local rational gates in the ground-energy construction. The positive
+base matrices and every fixed power or inverse have entries of bit
+length
+\[
+ b=O_{k,D,p}(1+\log(1/\eps)+\log(1/\tau))
+   =O_{k,D,p}(1+\log(1/\eps)).
+\]
+The last equality uses \eqref{eq:r-bounds} and \eqref{eq:ground-beta}.
+Rational Taylor evaluation and local inversions have time polynomial
+in the original input bit length, the gate count, and the target
+precision. The use of high-bit input matrices during this
+preprocessing does not increase the size of the rounded matrices.
+
+The four-count construction produces $3$-CNF instances with
+\[
+ O_{k,D,p}((G+n)(b+1))
+ =O_{k,D,p}\!\left(n\eps^{-1-1/(2p)}
+                        (1+\log(1/\eps))\right)
+\]
+clauses. Computing all required local matrix-unit traces introduces
+only $O(m4^k)$ further contractions of the same size. The source
+counting time therefore gives \eqref{eq:ground-runtime}; the number
+of contractions is absorbed in its polynomial factor. Exact
+normalizations, counts, and output energy numerators and denominators
+have bit lengths polynomial in $B+S$. This completes the proof of
+Theorem~\ref{thm:ground}.
+
+\subsection{Free energy and lower temperatures}
+
+For Theorem~\ref{thm:free}, retain the requested rational $\beta>0$
+in \eqref{eq:step-selection}. Equation~\eqref{eq:effective-total-error}
+still holds, and \eqref{eq:free-lipschitz} gives
+\[
+ \left|F_H(\beta)+\beta^{-1}\log Z\right|\le\delta n.
+\]
+An interval for $-\beta^{-1}\log Z$ of width at most $\eps n/4$,
+expanded at both ends by $\delta n$, has width at most $\eps n/2$.
+Only the normalization contraction is needed for this output.
+Now \eqref{eq:r-bounds} gives
+\[
+ G=O_{k,D,p}(n(1+\beta\eps^{-1/(2p)})),\quad
+ b=O_{k,D,p}(1+\log(1/\eps)+\log^+(1/\beta)),
+\]
+which proves \eqref{eq:free-parameter} and
+Theorem~\ref{thm:free}.
+
+For fixed $\beta$ and $\eps=(\log(2+n))^{-a}$,
+\[
+ \frac{S_\beta}{\sqrt{\log(2+S_\beta)}}
+ =O\left(n(\log(2+n))^{a/(2p)-1/2}\log\log(3+n)\right).
+\]
+Taking any fixed $p>a$ proves the asserted subexponential regime for
+every fixed computable $a>0$. For an arbitrary fixed real $a$, use a
+larger rational exponent first and choose $p$ larger than that exponent. More generally, if
+$\beta=O((\log n)^b)$ with fixed $b\ge0$, the same method is
+subexponential whenever
+$b+a/(2p)<1/2$. This last condition is a sufficient condition for
+this construction; no optimality or endpoint assertion is intended.
+
+\section{What the theorem adds, and what remains unclaimed}
+\label{sec:comparison}
+
+The result applies to every support hypergraph with the stated fixed
+degree bound, including expanders. No spatial embedding, correlation
+decay, common eigenbasis, or restriction on signs of the matrix entries
+is assumed. The signed contraction is evaluated exactly, so the
+argument does not require favorable cancellation or a Monte Carlo
+variance bound. These features distinguish the complete statement
+from transferring the counting theorem to classical commuting
+partition functions.
+
+The closest recent counting consequences concern weighted classical
+models and sparse quantum circuit amplitudes or samples
+\cite{weighted,tulsyan,gupte}. In earlier Hamiltonian algorithms,
+additive approximation schemes exploit dense, low-threshold-rank,
+or minor-excluded structure \cite{bergamaschi}; high-temperature
+partition-function algorithms use an appropriate temperature regime
+\cite{mann}. The present theorem permits every fixed positive inverse
+temperature and arbitrary bounded-degree topology, with a weaker
+partition-function accuracy scale and a larger running time than a
+polynomial-time high-temperature scheme.
+
+Imaginary-time spectral comparison itself is established prior work.
+In particular, Section~4.3 of Childs et al.\ \cite{childs} treats
+multiplicative product errors and partition functions. The argument
+here proves the particular uniform extensive logarithmic estimate
+needed to use only a number of slices independent of $n$ at fixed
+accuracy. We do not claim priority for the general product-formula,
+commutator, or spectral-comparison methods. The explicit rational
+recursion serves to keep a bit-exact representation of one perturbed
+Hamiltonian throughout every high-order substep.
+
+The following distinctions are part of the theorem's scope.
+\begin{enumerate}
+\item \textbf{Source dependence.} The subexponential algorithm uses the
+accepted repository counting theorem. The product estimates and
+reductions proved here are ordinary finite-dimensional statements
+independent of that recent input.
+\item \textbf{Accuracy.} The error $n/(\log n)^a$ is small compared with
+the system size, but not small as a total energy. The result does not
+provide the fine precision considered in general Local Hamiltonian
+hardness results \cite{chia}.
+\item \textbf{Partition functions.} An error at most $\eps n$ in free
+energy corresponds to a possible factor $e^{\beta\eps n}$ in $Z$.
+A fixed relative approximation to $Z$ is a different task.
+\item \textbf{States.} A compact positive tensor description with an
+exactly evaluated energy is supplied. No efficient sampling, unitary
+preparation, spectral gap, or fidelity with a particular ground state
+is proved.
+\item \textbf{Resources.} The result is a deterministic time bound.
+Polynomial working space is not asserted from the chosen source.
+At very small $\eps$ the stated output length and running time grow
+as shown; they are not polynomial in $\operatorname{bits}(\eps)$.
+\item \textbf{Novelty.} The literature search and incoming-corpus screen
+did not locate the complete theorem. They do not certify worldwide
+priority, independent peer review, or resolution of a named open
+problem. The manuscript presents a candidate new research result with
+a complete proof relative to the accepted input.
+\end{enumerate}
+
+\section{Reproducible checks and proof status}
+\label{sec:checks}
+
+The archive contains three kinds of checks, deliberately separated
+from the asymptotic proof.
+
+\paragraph{Exact Boolean compilation.}
+The standard-library program \texttt{gaussian\_tensor\_cnf.py}
+implements the actual four-formula reduction, including general
+rational denominators, complex phases, magnitude comparisons,
+modulo-four accumulation, and uniquely determined Tseitin variables.
+Its 24 deterministic test cases compare independent DPLL model
+counts with direct exact tensor contraction and exhaustive enumeration
+of the free inputs. They include zero entries, unused wires, repeated
+ports, negative and imaginary entries, non-dyadic denominators, and
+a positive complex matrix multiplied by its rational inverse. Every
+case passes. The included DIMACS example has contraction
+$(1+i)/4$, reconstructed from phase counts $(4,2,2,0)$
+and common denominator $8$.
+The DPLL routine is a small-instance verifier; it is not the source's
+subexponential counting engine.
+
+\paragraph{Exact order checks.}
+The program \path|verify_rational_compositions.py| works in a
+free noncommutative algebra with rational coefficients. It checks
+all word coefficients in two abstract generators through degrees
+$2,4,6$, respectively
+$7,31,127$ coefficients, for the order-two, order-four, and order-six
+formulas. All 165 comparisons agree with the exponential series.
+These finite checks corroborate the recursive proof; the proof, not
+the test, covers arbitrary order.
+
+\paragraph{Matrix sanity checks.}
+The program \texttt{validate\_trotter.py} uses dense small matrices
+for genuinely complex noncommuting examples on two through six
+qubits. Across 25 step-size instances, the maximum observed ratio
+$\|H_{\rm eff}-H\|/(n\tau^2)$ is approximately $0.1991$, and the
+corresponding relative-sandwich logarithm ratio is approximately
+$0.1995$. Gibbs variational bounds, free-energy comparisons, and
+positivity of rounded gates all pass the recorded checks. These are
+floating-point consistency checks, not rigorous universal constants.
+The explicit constants in the proof are much more conservative.
+Additional fourth-order checks verify the expected order and
+consistent positive rationalization. The observed convergence orders
+range from $3.9697$ to $3.9989$ on the tested step sizes. Exact rational
+inverse identities and positive Gershgorin certificates are checked
+for the base matrices.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.76\linewidth]{figures/higher_order_scaling.pdf}
+\caption{Small-instance numerical check of the fourth-order effective-energy
+error. This plot illustrates the proved order; it is not a certification
+of universal constants or a test of the fast counting engine.}
+\label{fig:fourth-order}
+\end{figure}
+
+\paragraph{Formalization status.}
+No new Lean or Rocq proof is claimed. The archive supplies a full
+human-readable proof, exact code for the finite counting reduction,
+exact symbolic coefficient checks, and numerical matrix examples.
+It does not run the imported counting algorithm, solve a large
+Hamiltonian using that algorithm, or revalidate the upstream
+repository proofs. A formalization roadmap lists the analytic,
+linear-algebraic, and model-counting lemmas that would need to be
+connected in a proof assistant.
+
+\appendix
+\section{Implementation-facing algorithm specification}
+
+The following steps describe a terminating algorithm behind
+Theorem~\ref{thm:ground}; each mathematical subroutine has been
+justified in the text.
+\begin{enumerate}
+\item Read the local matrices and supports. Remove scalar-only terms,
+record their sum, and color the support-intersection graph.
+\item Build the fixed rational order-$2p$ composition word and compute
+the safe rational constants $t_p,C_p$, and a common denominator
+$\ell_p$. They depend only on the fixed parameters and the number of
+layers.
+\item Choose $\beta=8/\eps$, $t_*$, $r$, and $\tau$ from
+\eqref{eq:target-step}--\eqref{eq:step-selection}.
+\item For each local term compute one certified positive dyadic base
+matrix $R_u$. Replace every substep by its exact prescribed integer
+power or inverse. Store the positive palindrome $P$.
+\item Compile the trace network for $P^r$ into four $3$-CNFs, invoke
+the accepted exact counting machine, and reconstruct $Z$.
+\item Insert each needed local matrix unit, compile and count its
+network, and combine the answers with the original rational input
+entries to obtain $U=\Tr(H\sigma)$ exactly.
+\item Compute a certified logarithm interval, set
+$L=f_--\eps n/8$, restore the removed scalar shift, and return
+$(L,U)$ and the tensor description $(P,r,Z)$.
+\end{enumerate}
+For the free-energy theorem, use the requested $\beta$, omit the
+local energy insertions, and enlarge the certified free-energy
+interval by the proved perturbation allowance.
+
+\section{Verification boundaries and source provenance}
+
+The source statement in Anthropic's
+\texttt{eth/MainResults.lean} has Git blob SHA
+\texttt{1c62a550\allowbreak fa1e4cbe\allowbreak c65bb711\allowbreak 2f92ad67\allowbreak 589afddc} at the pinned
+commit. Its definition asserts a single uniform machine, including
+the clause-sensitive bound used here. The public theorem name is
+\texttt{MainResults.mainTheorem}; the definitions-only statement
+file should not itself be mistaken for the proof.
+
+The other inspected revisions were:
+\begin{itemize}
+\item OpenAI \texttt{math}:
+\texttt{3344da59\allowbreak 991ed94f\allowbreak 9ba71121\allowbreak 7b29c1d7\allowbreak 60badfa6}.
+\item AxiomMath \texttt{erh-totally-real}:
+\texttt{c578e9b1\allowbreak b80b7d64\allowbreak 9bde82eb\allowbreak 8f0ff02d\allowbreak 176ae301}.
+\item ProveIt:
+\texttt{74201e70\allowbreak 459433b8\allowbreak f3b5f080\allowbreak 5a66bcc6\allowbreak c14d041d}.
+\end{itemize}
+The machine-readable manifest also records paths, hashes, retrieval
+date, and the role of each source. The novelty-audit note records
+the search scope and references, including limitations of negative
+search results. Unfinished arithmetic leads explored during the
+search are not included as theorems.
+
+\begin{thebibliography}{99}
+\bibitem{anthropic}
+Anthropic, Claude. \emph{A $2^{o(n)}$ Time Algorithm for $3$-SAT}.
+Research manuscript and Lean development, 2026.
+\url{https://github.com/anthropics/formal-math/tree/main/eth}.
+Pinned revision and statement hash are recorded above.
+
+\bibitem{openai}
+OpenAI. \emph{Mathematical manuscripts and supporting proof artifacts}.
+Research collection, 2026. \url{https://github.com/openai/math}.
+
+\bibitem{axiom}
+AxiomMath. \emph{The extended Riemann hypothesis for totally real fields}.
+Research repository, 2026.
+\url{https://github.com/AxiomMath/erh-totally-real}.
+
+\bibitem{proveit}
+Vladimir Reshetnikov. \emph{ProveIt, incoming research archives}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}.
+
+\bibitem{weighted}
+Deep Bhattacharjee. \emph{Subexponential Weighted Counting and Exact
+Optimisation}. Hexagon 2610.00594v1, 2026.
+\url{https://hexagonmath.org/2610.00594v1}.
+
+\bibitem{tulsyan}
+Vaibhav Tulsyan. \emph{Exact amplitudes of sparse quantum circuits in
+subexponential time, assuming the new \#SAT algorithms}.
+Hexagon 2611.00090v1, 2026.
+\url{https://hexagonmath.org/2611.00090v1}.
+
+\bibitem{gupte}
+Alexandru Gheorghiu and Aparna Gupte.
+\emph{Subexponential-Time Classical Sampling of Quantum Circuits from
+Not ETH}. Hexagon 2611.01287v1, 2026.
+\url{https://hexagonmath.org/2611.01287v1}.
+
+\bibitem{childs}
+Andrew M. Childs, Yuan Su, Minh C. Tran, Nathan Wiebe, and Shuchen Zhu.
+\emph{Theory of Trotter Error with Commutator Scaling}.
+Physical Review X \textbf{11}, 011020 (2021).
+\url{https://doi.org/10.1103/PhysRevX.11.011020}.
+Enhanced author version:
+\url{https://yuansu.me/publication/trotter_error/trotter_error.pdf}.
+
+\bibitem{bergamaschi}
+Thiago Bergamaschi. \emph{Improved Product-State Approximation
+Algorithms for Quantum Local Hamiltonians}. ICALP 2023,
+LIPIcs \textbf{261}, 20:1--20:18.
+\url{https://doi.org/10.4230/LIPIcs.ICALP.2023.20}.
+\url{https://arxiv.org/abs/2210.08680}.
+
+\bibitem{mann}
+Ryan L. Mann and Tyler Helmuth. \emph{Efficient algorithms for
+approximating quantum partition functions}.
+Journal of Mathematical Physics \textbf{62}, 022201 (2021).
+\url{https://doi.org/10.1063/5.0013689}.
+\url{https://arxiv.org/abs/2004.11568}.
+
+\bibitem{chia}
+Nai-Hui Chia, Atsuya Hasegawa, Fran\c{c}ois Le Gall, and Yu-Ching Shen.
+\emph{Fine-Grained Complexity for Quantum Problems from
+Size-Preserving Circuit-To-Hamiltonian Constructions}.
+CCC 2026, LIPIcs \textbf{383}, Article 12.
+\url{https://doi.org/10.4230/LIPIcs.CCC.2026.12}.
+\end{thebibliography}
+\end{document}

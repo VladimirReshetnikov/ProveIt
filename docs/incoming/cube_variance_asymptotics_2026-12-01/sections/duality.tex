@@ -1,0 +1,100 @@
+\section{The finite-dimensional extremal problem}
+\label{sec:duality}
+
+The constants in \eqref{eq:Lambda} involve degree $m=k-3$, independently
+of the ambient cube dimension.  This section proves attainment,
+an exact discrete dual, and effective algebraicity.
+
+\begin{lemma}[Attainment and uniform coefficient bounds]\label{lem:attainment}
+The maximum in \eqref{eq:Lambda-I} and the minimum in \eqref{eq:Lambda}
+are attained.  The function $a\mapsto\Lambda_m([-a,1-a])$ is continuous.
+There is $B_m<\infty$ such that every polynomial of degree at most $m$
+with norm at most one on any of these intervals has every coefficient
+bounded in absolute value by $B_m$.
+\end{lemma}
+\begin{proof}
+Interpolate at the $m+1$ points $-a+j/m$, $0\le j\le m$, for $m\ge1$.
+Their mutual spacings are independent of $a$, all points lie in $[-1,1]$,
+and their Vandermonde determinant is a fixed nonzero number.  The
+Lagrange coefficient formula therefore gives the uniform coefficient
+bound.  The feasible sets are closed and bounded, so the maxima exist.
+
+If $a_n\to a$, a subsequence of maximizing coefficient vectors converges;
+the limiting polynomial is feasible at $a$, giving upper semicontinuity.
+Conversely, take a maximizing polynomial at $a$.  Its norm on the moving
+interval converges to its norm at $a$.  Dividing it by the larger of one
+and that moving norm makes it feasible at $a_n$ and changes its derivative
+by a factor tending to one.  This proves lower semicontinuity.  Compactness
+of $[0,1]$ now gives the minimum.
+\end{proof}
+
+\begin{lemma}[Optimal signed interpolation]\label{lem:dual}
+For each length-one interval $I\ni0$, there are exactly $m$ distinct
+nonzero points $t_1<\cdots<t_m$ in $I$ and nonzero real weights $v_i$
+such that
+\begin{align}
+ \sum_i v_it_i&=1,&
+ \sum_i v_it_i^j&=0\quad(2\le j\le m),&
+ \sum_i|v_i|&=\Lambda_m(I).\label{eq:dual-moments}
+\end{align}
+The weights are
+\begin{equation}\label{eq:dual-weights}
+ v_i=\frac{(-1)^{m-1}\prod_{j=1}^m t_j}
+            {t_i^2\prod_{j\ne i}(t_i-t_j)}.
+\end{equation}
+Their signs alternate in the displayed ordering.
+\end{lemma}
+\begin{proof}
+Let $w(t)=(t,t^2,\ldots,t^m)$ and
+$K=\operatorname{conv}\{\pm w(t):t\in I\}\subset\R^m$.
+The set is compact, symmetric, and has nonempty interior, since the
+monomials are linearly independent on $I$.  The norm duality for the
+coefficient vector of a polynomial vanishing at zero says that
+$e_1/\Lambda_m(I)$ is a boundary point of $K$.  To see the normalization
+directly, the polar of $K$ is precisely the coefficient vectors with
+$\norm p_I\le1$, and maximizing $e_1\cdot\operatorname{coeff}(p)$
+is the gauge of $e_1$ in $K$.
+
+Take a supporting hyperplane at this boundary point.  Caratheodory's
+theorem inside its affine span of dimension at most $m-1$ expresses
+the point using at most $m$ signed evaluations.  Multiplying their
+convex weights by $\Lambda_m(I)$ gives a signed measure representing
+the derivative functional, with total variation $\Lambda_m(I)$.
+Its support cannot contain zero, because the supporting polynomial has
+absolute value one at each contact and vanishes at zero.
+
+If the support had $s<m$ distinct points, the polynomial
+$t\prod_{i=1}^s(t-t_i)$ would have degree at most $m$, would vanish on
+that support, and would have a nonzero derivative at zero.  This
+contradicts the representing identity.  There are consequently exactly
+$m$ points.  Finally apply Lagrange interpolation at the $t_i$ to
+$p(t)/t$, whose degree is at most $m-1$.  Evaluating at zero proves
+\eqref{eq:dual-weights}.  The squared factor $t_i^2$ is positive; the
+signs of $\prod_{j\ne i}(t_i-t_j)$ alternate.  This proves the last claim.
+\end{proof}
+
+\begin{proposition}[Algebraic and effective specification]\label{prop:algebraic}
+For every fixed $m$, the number $\Lambda_m$ is real algebraic and can be
+computed to any prescribed accuracy with a certified rational error bound.
+\end{proposition}
+\begin{proof}
+The condition
+\[
+ 0\le a\le1,\qquad
+ \forall t\ \bigl(-a\le t\le1-a\ \Longrightarrow\
+       -1\le b_1t+\cdots+b_mt^m\le1\bigr)
+\]
+is a first-order formula over the ordered real field with rational
+coefficients.  Maximality of $b_1$ at a given $a$, and then minimality of
+that maximum over $a$, are expressed by additional quantifiers of the
+same kind.  Attainment was proved in Lemma~\ref{lem:attainment}.
+Effective real quantifier elimination \cite[Chapter 14]{bpr} thus defines the singleton
+$\{\Lambda_m\}$ by a rational semialgebraic formula.  A singleton so
+defined is a real algebraic number, and standard real-root isolation
+specifies it by an integer polynomial and an isolating interval.
+This is an effective procedure; no useful running-time bound is asserted.
+\end{proof}
+
+The definition in \eqref{eq:Lambda} is therefore an exact finite-dimensional
+answer, rather than a new limit problem.  The cubic case is evaluated
+explicitly below without using quantifier elimination.

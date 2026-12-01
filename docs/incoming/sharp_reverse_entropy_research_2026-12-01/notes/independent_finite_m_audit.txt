@@ -1,0 +1,135 @@
+INDEPENDENT AUDIT OF THE FINITE-SUM ASYMPTOTIC
+
+Statement audited (fixed dimension n):
+Let C_{n,m} be the supremum of N(T)/(sum_i lambda_i N(Y_i)),
+where Y_i are independent centered isotropic full-dimensional log-concave
+vectors, T=sum_i sqrt(lambda_i) Y_i, lambda_i>0, sum_i lambda_i=1,
+and the number of summands is at most m. With C*=2pi/e, the claimed limit is
+
+  lim_{m->infinity} m^2 log(C*/C_{n,m}) = 9/[2(n+2)].
+
+Audit conclusion: the constants, normalization, moment reduction, and
+matching construction check. The indispensable source inputs are the
+all-dimensional entropy minimum and its equality characterization (needed
+for fourth-moment convergence of entropy-minimizing isotropic sequences),
+plus standard compactness/uniform tails of isotropic log-concave densities.
+The entropic Edgeworth theorem needed for the construction has been verified
+in a primary published source, as detailed below. No gap was identified in
+the outlined argument once these dependencies are stated explicitly.
+
+1. Exact deficit identity
+
+Write d_i=(h(Y_i)-n)/n, a=sum lambda_i d_i, rho=sum lambda_i^2,
+and D_T=D(T||G_n). Then
+
+  delta = log(C*/R) = 2D_T/n + log(sum lambda_i exp(2d_i)).
+
+In particular a<=delta/2. The n-dimensional entropy maximum also gives
+0<=d_i<=c=0.5 log(2pi/e), a uniform bound useful for equivalences.
+
+2. Fourth moments and bad summands
+
+For each isotropic vector put q_i=E|Y_i|^4-n(n+2). A centered product of n
+unit exponentials has E|Y_i|^4=n^2+8n and hence q_i=6n. Rotation leaves this
+unchanged. Under the source equality classification and compactness, d_i->0
+forces q_i->6n uniformly over the isotropic log-concave class.
+
+The lower bound q_i>=-2n is universal: E|Y_i|^4>=n^2. Uniform upper fourth
+and eighth moments are standard in fixed dimension for isotropic log-concave
+laws. Independence and covariance normalization give exactly
+
+  q_T = sum lambda_i^2 q_i.
+
+If a near-optimal sequence has delta=O(m^-2), the coarse estimate
+delta>=b_n rho^2 gives rho=O(m^-1), hence lambda_max=O(m^-1/2).
+For fixed epsilon>0, the bad indices d_i>epsilon satisfy
+
+  sum_bad lambda_i^2 <= lambda_max a/epsilon = O(m^-5/2)/epsilon.
+
+Thus q_T=6n rho+o(m^-1) after taking m->infinity and then epsilon->0.
+Since there are at most m positive weights, rho>=1/m. Consequently
+q_T>=6n/m+o(m^-1), while uniform moments also give q_T=O(m^-1).
+
+3. Radial Hermite lower bound
+
+For H(x)=|x|^4-2(n+2)|x|^2+n(n+2), one has
+E_G H=0 and E_G H^2=8n(n+2). For isotropic T, E H(T)=q_T.
+Truncate H at radius R=K log m. Fixed-dimensional log-concave exponential
+tails make the truncation error o(m^-1) if K is large enough. Use the
+variational KL inequality with t=q_T/[8n(n+2)]. Since t=O(m^-1) and the
+truncated H is O(log^4 m), the Gaussian log-mgf has a uniform second-order
+Taylor expansion, with remainder O(t^3). This gives
+
+  D_T >= q_T^2/[16n(n+2)] + o(m^-2).
+
+Therefore
+
+  delta >= 2D_T/n >= 9/[2(n+2)m^2]+o(m^-2).
+
+The truncation is essential: the Gaussian mgf of a positive multiple of an
+untruncated quartic is infinite. The proposed truncation correctly avoids
+that pitfall.
+
+4. Matching block construction
+
+Let m0 be even and choose rotations in +/- pairs. Set
+B=m0^-1/2 sum_{i=1}^{m0} R_i(E_i-1), with independent exponential-product
+vectors. The distribution of B is symmetric, isotropic and log-concave;
+all third cumulants vanish. Let
+
+  A=(1/m0) sum_i R_i^{tensor4}(sum_j e_j^{tensor4}).
+
+Then the fourth cumulant tensor is exactly kappa4(B)=6A/m0. The Haar average
+is A0=(delta_ab delta_cd+delta_ac delta_bd+delta_ad delta_bc)/(n+2), with
+
+  ||A0||_F^2 = 3n/(n+2).
+
+Finite +/- paired rotation averages approximate A0 as closely as desired.
+For k iid copies of B, the standardized sum uses r=m0 k original summands.
+The verified entropic Edgeworth expansion gives
+
+  D(k^-1/2 sum_j B_j || G_n)
+      = ||kappa4(B)||_F^2/(48k^2)+o(k^-2).
+
+Because every original summand has d_i=0, delta=2D/n. Hence
+
+  r^2 delta -> (3/(2n))||A||_F^2.
+
+Let A approach A0 to obtain the desired upper coefficient. For arbitrary
+m, use r=m0 floor(m/m0)<=m; r/m->1. The at-most-m convention is sufficient,
+and the double limit (fixed approximation first, m->infinity second, then
+improve the rotation approximation) is legitimate.
+
+5. Verified primary Edgeworth reference
+
+Sergey G. Bobkov, Gennadiy P. Chistyakov, Friedrich Goetze,
+"Rate of convergence and Edgeworth-type expansion in the entropic central
+limit theorem," Annals of Probability 41(4), 2479-2512 (2013),
+DOI 10.1214/12-AOP780, arXiv:1104.3994.
+
+Author-hosted PDF:
+https://www-users.cse.umn.edu/~bobko001/papers/2013_AOP_BCG_Entropic.CLT.pdf
+
+Theorem 6.1 (p2498) is explicitly multidimensional. Corollary 6.2 (p2502,
+PDF page24) states that if the first nonzero cumulants beyond covariance are
+of order ell, the leading entropy term is
+
+  [1/(2 k^(ell-2))] sum_{|nu|=ell} gamma_nu^2/nu!.
+
+For ell=4 this equals ||kappa4||_F^2/(48k^2), because a symmetric rank-four
+tensor has ||kappa4||_F^2=4! sum_{|nu|=4} gamma_nu^2/nu!.
+The hypotheses require identity covariance, sufficiently high finite
+moments, and finite relative entropy of some normalized convolution. Here
+B is log-concave with exponential tails, so all are satisfied already at
+one block. Arbitrarily high moment order can be used to make its remainder
+o(k^-2) in every fixed dimension. For n=1, use Corollary 1.2 in the same
+paper. No stronger unproved entropic CLT rate is required.
+
+6. Scope cautions
+
+This audits the covariance-normalized finite-sum supremum written above.
+It does not identify it with a minimax quantity in which separate
+volume-preserving affine maps are themselves optimized adversarially.
+Dimension n stays fixed throughout; no uniform-in-dimension remainder is
+established. Exact finite-m maximizers and exact finite-m values are not
+proved by this asymptotic theorem.

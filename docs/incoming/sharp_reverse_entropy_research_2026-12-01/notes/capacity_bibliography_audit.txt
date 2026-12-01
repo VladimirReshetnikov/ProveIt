@@ -1,0 +1,48 @@
+CAPACITY REFERENCES AND MEASURE-THEORETIC AUDIT
+
+Ihara:
+S. Ihara, "On the capacity of channels with additive non-Gaussian noise,"
+Information and Control 37(1), April 1978, 34-39.
+Correct DOI: 10.1016/S0019-9958(78)90413-8.
+The draft's 10.1016/S0019-9958(78)90326-8 was incorrect.
+Publisher record:
+https://www.sciencedirect.com/science/article/pii/S0019995878904138
+The publisher's indexed result explicitly supplied volume, issue, date,
+page range, title, and correct DOI. Direct article opening returned 403,
+but the primary publisher result was accessible in search.
+
+Diggavi-Cover:
+Suhas N. Diggavi and Thomas M. Cover,
+"The Worst Additive Noise Under a Covariance Constraint,"
+IEEE Transactions on Information Theory 47(7), November 2001, 3072-3081.
+DOI: 10.1109/18.959289.
+Published paper hosted by the author:
+https://isl.stanford.edu/~cover/papers/diggavi_cover_01.pdf
+The first and final pages directly verify the journal, volume, issue,
+month, year, author names, title and pages. The DOI resolves to IEEE
+document 959289; the IEEE page itself presented an automated-access wall.
+DOI/title pairing is additionally confirmed by publisher-supplied indexed
+metadata in CiNii and other bibliographic databases; it was not guessed.
+The paper's Lemma II.2 is exactly the Gaussian worst-additive-noise
+comparison, and attributes the earlier result to Ihara.
+
+Section review:
+All core results are correct. One convention was made explicit in the
+LaTeX section: inputs in suprema and infima are centered, which is harmless
+for capacity but necessary when writing h(G_S)-h(Y)=D(Y||G_S). Auxiliary
+Gaussians are explicitly independent. Outputs have densities bounded by
+the essential supremum of the noise density, and finite second moments;
+their differential entropies are finite. Thus the entropy identities
+involving arbitrary input laws, including discrete or singular inputs,
+are legitimate. Relative entropy data processing also applies to singular
+Gaussian convolution kernels.
+
+For the replicated exponential example, let J be the unique minimizing
+index (ties have probability zero), M=min E_i, and R_i=E_i-M. Conditional
+on J=j, M has Exp(n) law, R_j=0 and the other R_i are independent Exp(1),
+independently of M. Also J is uniform and independent of M. Therefore
+R is independent of M and of the input X, hence independent of (X,T)
+where T=X+sqrt(n)M. The observation Y is a measurable bijective function
+of (T,R), with inverse R_i=Y_i-min_jY_j. It follows directly for mutual
+information, without assigning a differential entropy to the singular
+residual vector, that I(X;Y)=I(X;T,R)=I(X;T).

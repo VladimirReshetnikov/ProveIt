@@ -1,0 +1,147 @@
+\section{A sharp channel-capacity application}
+\label{sec:capacity}
+
+The general comparison between additive-noise capacity and Gaussian capacity is
+classical \cite{Ihara1978,DiggaviCover2001}.  The scalar log-concave constant is
+also known \cite{MNR2025}.  This section records what the accepted
+all-dimensional entropy minimum \cite{OpenAI101} gives through that standard
+method: a sharp constant for arbitrary covariance budgets, an exact deficit
+formula, and a uniform bound on the loss from Gaussian signaling.  These are
+companion applications, rather than the novelty claim of the main theorem.
+
+All logarithms are natural.  Let $Z$ be a centered, full-dimensional log-concave
+random vector in $\R^n$, with covariance $\Sigma\succ0$.  Write $G_M$ for a
+centered Gaussian of covariance $M$, allowing a singular Gaussian when
+$M\succeq0$, and set
+\[
+ c=\frac12\log\frac{2\pi}{e},\qquad
+ d_Z=D(Z\Vert G_\Sigma)=h(G_\Sigma)-h(Z).
+\]
+Here $D$ denotes relative entropy.  The accepted entropy minimum says precisely
+that $0\le d_Z\le nc$.  For a covariance budget $K\succeq0$, define
+\[
+ C_Z(K)=\sup_{\substack{X\perp Z\\\operatorname{Cov}X\preceq K}}
+ I(X;X+Z),\qquad
+ C_G(K)=\frac12\log\det(\Id+\Sigma^{-1/2}K\Sigma^{-1/2}).
+\]
+One may center $X$ without changing its mutual information; all inputs in the
+suprema and infima below are understood to be centered.  Auxiliary Gaussians
+are independent of the variables to which they are added.  The noise density
+is bounded, so every admissible output has a bounded density and finite
+entropy (the covariance bound supplies the finite upper entropy bound).
+
+\begin{proposition}[Exact capacity deficit]
+\label{prop:capacity-deficit}
+For $S=\Sigma+K$,
+\begin{equation}
+ C_Z(K)=C_G(K)+d_Z-
+ \inf_{\substack{X\perp Z\\\operatorname{Cov}X=K}}
+ D(X+Z\Vert G_S).
+ \label{eq:capacity-exact}
+\end{equation}
+In particular,
+\begin{equation}
+ C_G(K)\le I(G_K;G_K+Z)\le C_Z(K)
+ \le C_G(K)+d_Z\le C_G(K)+nc.
+ \label{eq:capacity-chain}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If $X$ has covariance $L\preceq K$, add an independent $G_{K-L}$ to the input.
+Conditioning on that Gaussian shows that the output entropy cannot decrease.
+Thus the supremum can be restricted to covariance exactly $K$.  For such an
+input, $X+Z$ has covariance $S$, so
+\[
+ I(X;X+Z)=h(G_S)-h(Z)-D(X+Z\Vert G_S)
+ =C_G(K)+d_Z-D(X+Z\Vert G_S).
+\]
+This proves \eqref{eq:capacity-exact}.  The Gaussian convolution channel maps
+$Z$ and $G_\Sigma$ to $Z+G_K$ and $G_S$, respectively.  Relative-entropy data
+processing therefore gives
+\[
+ D(Z+G_K\Vert G_S)\le D(Z\Vert G_\Sigma)=d_Z.
+\]
+Substitution in the preceding identity proves the lower bound in
+\eqref{eq:capacity-chain}; its other bounds follow from nonnegativity of
+relative entropy and $d_Z\le nc$.
+\end{proof}
+
+\begin{proposition}[Uniform high-signal asymptotics]
+\label{prop:capacity-asymptotic}
+If $K\succ0$, then, for every $t>0$,
+\begin{align}
+ 0\le C_Z(tK)-I(G_{tK};G_{tK}+Z)
+ &\le \frac12\log\det\!\left(\Id+
+       \frac{K^{-1/2}\Sigma K^{-1/2}}{t}\right)
+ \label{eq:capacity-regret}\\
+ &\le \frac{\operatorname{tr}(K^{-1}\Sigma)}{2t},\notag\\
+ \lim_{t\to\infty}\bigl(C_Z(tK)-C_G(tK)\bigr)&=d_Z.
+ \label{eq:capacity-limit}
+\end{align}
+Consequently the constant $nc$ in \eqref{eq:capacity-chain} is asymptotically
+sharp along every fixed positive-definite budget direction $tK$.
+\end{proposition}
+
+\begin{proof}
+Conditioning on $Z$ gives $h(G_{tK}+Z)\ge h(G_{tK})$.  Since the output covariance
+is $\Sigma+tK$, its relative entropy from the matching Gaussian is at most
+\[
+ h(G_{\Sigma+tK})-h(G_{tK})
+ =\frac12\log\det\!\left(\Id+
+       t^{-1}K^{-1/2}\Sigma K^{-1/2}\right).
+\]
+The exact identity for Gaussian input and the upper bound in
+\eqref{eq:capacity-chain} now squeeze both its information and capacity between
+$C_G(tK)+d_Z$ minus this quantity and $C_G(tK)+d_Z$.  The trace bound uses
+$\log\det(\Id+A)\le\operatorname{tr}A$ for $A\succeq0$.
+For sharpness, take independent centered unit exponentials and apply the
+linear map $\Sigma^{1/2}$.  Their entropy is
+$n+\tfrac12\log\det\Sigma$, so $d_Z=nc$, and
+\eqref{eq:capacity-limit} applies to every $K\succ0$.
+\end{proof}
+
+The same constant applies to weighted power constraints and a linear channel
+$Y=HX+Z$.  Indeed, maximize
+\[
+ \frac12\log\det(\Id+\Sigma^{-1/2}HQH^{\mathsf T}\Sigma^{-1/2})
+ \quad\text{over }Q\succeq0,\quad\operatorname{tr}(WQ)\le P,
+\]
+where $W\succ0$.  A Gaussian input with a maximizing covariance gives the
+Gaussian capacity lower bound by the same data-processing argument.  The
+maximum-entropy upper bound gives at most $d_Z\le nc$ additional nats.
+The maximizing Gaussian covariance is the usual weighted water-filling
+covariance; the argument imposes no log-concavity requirement on the input.
+
+\paragraph{A caution about singular signal spaces.}
+The output dimension $n$ in the bound cannot simply be replaced by the rank of
+the signal covariance.  Consider independent $E_i\sim\operatorname{Exp}(1)$ and
+the rank-one channel
+\[
+ Y_i=X/\sqrt n+(E_i-1),\qquad i=1,\ldots,n,
+ \qquad\operatorname{Var}X\le P.
+\]
+Its noise covariance is $\Id_n$.  Exponential memorylessness says that
+$M=\min_iE_i\sim\operatorname{Exp}(n)$ is independent of the residual vector
+$(E_i-M)_i$, including its minimizing index.  Therefore
+\[
+ T=\sqrt n\,\bigl(\min_iY_i+1\bigr)=X+E'/\sqrt n,
+ \qquad E'\sim\operatorname{Exp}(1),
+\]
+is sufficient for $X$: the remaining observations form an ancillary vector
+independent of $(X,T)$.  The vector channel is exactly equivalent in mutual
+information to this scalar channel.  Its capacity consequently satisfies
+\[
+ \frac12\log(1+nP)\le C_Z(P)\le\frac12\log(1+nP)+c,
+\]
+and Proposition~\ref{prop:capacity-asymptotic}, applied to the scalar channel,
+gives
+\[
+ \lim_{P\to\infty}
+ \left(C_Z(P)-\frac12\log(1+P)\right)
+ =\frac12\log n+c.
+\]
+The subtracted term is the capacity of the original rank-one channel with
+Gaussian noise of covariance $\Id_n$.  Thus its advantage over that Gaussian
+benchmark is unbounded as the number of observed coordinates grows, despite
+the signal having rank one.

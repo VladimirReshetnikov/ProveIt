@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-01",
+  "sources": [
+    {
+      "repository": "openai/math",
+      "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "role": "Mathematical input: family 101 sharp log-concave entropy minimum and equality classification; full source audit in source_audit.json.",
+      "url": "https://github.com/openai/math"
+    },
+    {
+      "repository": "anthropics/formal-math",
+      "commit": "487d55985d80f85f6b749248c513ec43eae38336",
+      "role": "Surveyed for possible extensions. No final proof dependency.",
+      "url": "https://github.com/anthropics/formal-math"
+    },
+    {
+      "repository": "AxiomMath/erh-totally-real",
+      "commit": "c578e9b1b80b7d649bde82eb8f0ff02d176ae301",
+      "role": "Surveyed ERH and Artin-transfer possibilities; no final proof dependency.",
+      "url": "https://github.com/AxiomMath/erh-totally-real"
+    },
+    {
+      "repository": "VladimirReshetnikov/ProveIt",
+      "commit": "7ee13f3298e4548af0084fa046c4ffcffd0112fe",
+      "role": "Incoming index and selected recent archive texts reviewed for prior work and duplication. Not an exhaustive review of every archive.",
+      "path": "docs/incoming",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/tree/7ee13f3298e4548af0084fa046c4ffcffd0112fe/docs/incoming"
+    }
+  ],
+  "accepted_premise": "h(X) >= n + (1/2) log det Cov(X) for full-dimensional log-concave densities; equality exactly invertible affine images of independent Exp(1) coordinates.",
+  "new_result": "For fixed n, lim_{m->infinity} m^2 log[(2*pi/e)/C(n,m)] = 9/[2(n+2)], for the covariance-matched optimization explicitly defined in the paper.",
+  "verification_status": {
+    "mathematical_review": "Separate proof reviews found no gap under the declared inputs.",
+    "formal_proof": "No Lean or other kernel check performed.",
+    "algebra": "Exact symbolic checks executed.",
+    "numerical": "Floating-point quadrature only, illustrative.",
+    "novelty": "No matching theorem located; historical priority unestablished."
+  }
+}

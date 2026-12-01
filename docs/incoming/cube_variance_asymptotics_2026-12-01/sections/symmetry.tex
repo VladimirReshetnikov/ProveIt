@@ -1,0 +1,110 @@
+\section{A sharp cost of complement symmetry}
+\label{sec:symmetry}
+
+For $N\ge6$, let $a_6^{\mathrm{sym}}(N)$ be the minimum in
+\eqref{eq:ak-definition} restricted to cells invariant under bitwise
+complementation: $C=\mathbf1-C$.
+
+\begin{theorem}[Symmetry penalty]\label{thm:symmetry}
+Along odd dimensions,
+\begin{align}
+ a_6^{\mathrm{sym}}(N)
+     &=3+\frac{18}{N}+O\!\left(\frac{\log N}{N^2}\right),
+       \label{eq:sym-asymptotic}\\
+ a_6^{\mathrm{sym}}(N)-a_6(N)
+     &=\frac{18-c_6}{N}+O\!\left(\frac{\log N}{N^2}\right).
+       \label{eq:sym-gap}
+\end{align}
+The gap coefficient is
+$18-c_6=5.24456278484960098\ldots>0$.
+For every even $N\ge6$, one instead has
+$a_6^{\mathrm{sym}}(N)>4$.
+\end{theorem}
+
+\begin{proof}
+Complement symmetry makes the weight law symmetric about $N/2$.
+For odd $N$, translate the weight by $(N-1)/2$ to give mean $1/2$.
+In the notation of the lower-bound proof, $h=0$ and the scaled support
+of $z$ lies in $[-1/2,1/2]$.
+The explicit polynomial
+\[
+ p(t)=6t-32t^3=-T_3(2t)
+\]
+has norm one on that interval and derivative six at zero.
+Use this particular polynomial in \eqref{eq:bezout-residual}--
+\eqref{eq:P-bound}.  It gives
+$(N+B)\delta\ge6(3/4+\delta)$ and hence
+$4\Var(Y)\ge3+18/N-O(N^{-2})$.
+
+For the upper bound, the signed measure at
+$(-1/2,-1/4,1/4,1/2)$ with weights
+\begin{equation}\label{eq:sym-atoms}
+ (1/3,-8/3,8/3,-1/3)
+\end{equation}
+represents differentiation at zero through degree four on polynomials
+vanishing at zero.  Its total variation is six.  This follows by checking
+its moments of orders one through four; the oddness makes the even
+moments zero.  Together with $p$, it certifies derivative norm six
+both in degrees three and four at the centered interval.
+
+Use the four remote scaled nodes in \eqref{eq:sym-atoms} and the central
+nodes $0,1,2,3$.  Choose
+\[
+ r_3=3/2+n/4+O(1)\quad\text{even},\qquad
+ r_4=3/2+n/2+O(1)\quad\text{odd},
+\]
+and put $r_2=3-r_3$, $r_1=3-r_4$.
+For large $n$ the eight ordered nodes alternate in parity and are
+invariant under $y\mapsto3-y$.  Their span $d=2r_4-3$ is odd.
+After translation their positive barycentric law is symmetric about
+$d/2$, annihilates alternating moments through degree six, and by the
+calculation in Lemma~\ref{lem:bary-variance} satisfies
+\[
+ 4\Var(Y)=3+18/n+O(n^{-2}).
+\]
+The integer masses can be chosen with $A_{d-r}=A_r$, since reflection
+preserves their barycentric denominators.
+
+In the realization choose paired base words
+$w_{d-r}=\mathbf1-w_r$, and apply the same six-wise uniform permutation
+set to all of them.  This ensures $M_{\mathbf1-x}=M_x$ exactly.
+In the label construction use blocks of length eight instead of seven:
+put $s=8\ell$.  Because the block length is even,
+$h(\mathbf1-z)=h(z)$.  The cell
+\[
+ C=\{(x,z,\mathbf1-z):h(z)<M_x\}
+\]
+is therefore complement invariant.  Every test monomial of degree less
+than seven leaves a free bit in each block, so its indicator degree is
+at most $D-7$, where $D=d+2s$ is odd.  The overhead remains $O(\log d)$.
+
+Choose $n=N-B'\log N-O(1)$ so that $D\le N$ for the target odd $N$.
+Both dimensions are odd, so the unused coordinates can be filled with
+free complementary pairs, each taking values $(0,1)$ or $(1,0)$.
+A pair adds constant weight one, has indicator degree two, and is
+preserved by complementation.  Padding therefore preserves variance
+and symmetry, while retaining degree at most $N-7\le N-6$.
+This proves the upper bound for every large odd $N$, and hence
+\eqref{eq:sym-asymptotic}.  Equation~\eqref{eq:sym-gap} follows from
+Theorem~\ref{thm:main}.
+
+For even $N$, translate the mean $N/2$ to zero.  Both parity classes
+have that mean and the same second and fourth moments.  The odd class
+has $Y^2\ge1$, so $\Var(Y)\ge1$.  If equality held, the odd law would
+be supported on $\{-1,1\}$ and have fourth moment one.  The even
+lattice obeys $Y^4\ge4Y^2$, forcing its fourth moment to be at least
+four.  This contradicts moment matching.  Thus $4\Var(Y)>4$.
+The class of cells is finite, so its minimum also exceeds four.
+\end{proof}
+
+For a complement-invariant cell, all odd Walsh degrees vanish.
+When $N$ is odd, the requirement $\deg\one_C\le N-6$ is therefore
+equivalent to $\deg\one_C\le N-7$.  The additional cancellation in
+the symmetric construction reflects the exact feasible class.
+
+This result identifies a genuine optimization effect: at order six,
+the two reflected asymmetric placements from the cubic certificate
+have a strictly smaller first-order variance cost than any
+complement-invariant cell in odd dimension.  It does not classify all
+near-extremal cells, and it does not assert an even-dimensional
+symmetry-restricted asymptotic beyond the strict lower bound proved above.
