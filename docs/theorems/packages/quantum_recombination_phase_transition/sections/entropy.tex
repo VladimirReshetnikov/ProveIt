@@ -1,0 +1,353 @@
+\section{Entropy cutoff and full tail spectrum}
+\label{sec:entropy}
+Fix a full-support donor law $p$ as above and an integer $t\ge0$. Let
+$w=p^{\otimes t}$, with its single entry one when $t=0$. From the accepted
+source identity \eqref{eq:import}, write
+\begin{equation}\label{eq:source}
+ \eta_n(t)=\frac{n-K_n(t)}{n-1},\qquad
+ K_n(t)=\sum_{v\in[r]^t}[1-(1-w_v)^n].
+\end{equation}
+Here $K_n(t)$ is an expected occupied-box count, not a random variable.
+The following analysis transfers classical occupancy and information-spectrum
+methods to this exact quantum coefficient; these probability mechanisms
+have substantial antecedents in trie theory \cite{Park,Knessl}.
+
+Put
+\[
+ Y=-\log p_J\quad(J\sim p),\qquad
+ H=\E Y,\quad V=\operatorname{Var}Y,\qquad
+ S_t=Y_1+\cdots+Y_t.
+\]
+Thus choosing a word with its own probability $w_v$ gives
+$w_v=e^{-S_t}$. Write $L=\log n$ and $x_+=\max(x,0)$.
+
+\subsection{An exact kernel and estimates that survive small tails}
+
+\begin{lemma}[Exact information kernel and uniform comparisons]
+For $u\in(0,1]$ set
+\[
+ k_n(u)=\frac1{n-1}\sum_{j=1}^{n-1}\bigl[1-(1-u)^j\bigr],
+ \qquad g(x)=1-\frac{1-e^{-x}}x\quad(x>0).
+\]
+Then
+\begin{equation}\label{eq:kernel}
+ \eta_n(t)=\E k_n(e^{-S_t}),\qquad
+ \left|\eta_n(t)-\E g(e^{L-S_t})\right|\le\frac1{n-1}.
+\end{equation}
+With $a_0=(1-e^{-1})/2$, one has, for every $n\ge2$,
+\begin{equation}\label{eq:comparison}
+ a_0\min(1,nu)\le k_n(u)\le\min(1,nu/2).
+\end{equation}
+There are constants $0<b_p\le B_p<\infty$ depending only on $p$ such that,
+for all $n\ge2$ and all integers $t\ge1$,
+\begin{equation}\label{eq:deficit-comparison}
+ b_p\E e^{-(L-S_t)_+}\le1-\eta_n(t)
+ \le B_p\E e^{-(L-S_t)_+}.
+\end{equation}
+One may take $B_p=2$ and
+$b_p=(1-e^{-1})(1-Z_2)/(2-Z_2)$, where $Z_2=\sum_i p_i^2<1$.
+\end{lemma}
+
+\begin{proof}
+The finite geometric sum gives
+\[
+ \frac{n}{n-1}\left(1-\frac{1-(1-u)^n}{nu}\right)=k_n(u).
+\]
+Multiplication by the size-biased word mass and summation proves the exact
+identity in \eqref{eq:kernel}. Let
+$d_n(u)=[e^{-nu}-(1-u)^n]/(nu)\ge0$. Since
+$e^{-u}-(1-u)\le u^2/2$, telescoping the difference of powers yields
+\[
+ d_n(u)\le \frac u2e^{-(n-1)u}
+ \le\frac1{2e(n-1)}.
+\]
+Consequently
+$k_n(u)-g(nu)=g(nu)/(n-1)-n d_n(u)/(n-1)$.
+As $0\le g\le1$ and $n\le2e(n-1)$ for $n\ge2$, its absolute value is at
+most $1/(n-1)$.
+
+The upper bound in \eqref{eq:comparison} follows from
+$1-(1-u)^j\le\min(1,ju)$ and
+$\sum_{j=1}^{n-1}j=n(n-1)/2$. For the lower bound, use
+\[
+ 1-(1-u)^j\ge1-e^{-ju}
+ \ge(1-e^{-1})\min(1,ju)
+ \ge(1-e^{-1})\frac jn\min(1,nu),
+\]
+then sum.
+
+For the deficit define
+$f_n(u)=[1-(1-u)^n]/(nu)$. Its bounds are
+\[
+ (1-e^{-1})\min(1,(nu)^{-1})\le f_n(u)
+ \le\min(1,(nu)^{-1}),\qquad K_n(t)/n=\E f_n(e^{-S_t}).
+\]
+The occupied-box count is at least the count after the first two draws, so
+$K_n(t)\ge2-Z_2^t\ge2-Z_2$. It follows that
+\[
+ \frac{1-Z_2}{2-Z_2}\le\frac{K_n(t)-1}{K_n(t)}\le1.
+\]
+Combine these inequalities with
+$1-\eta_n(t)=[n/(n-1)]\,[K_n(t)/n]\,[K_n(t)-1]/K_n(t)$.
+\end{proof}
+
+\paragraph{Why a multiplicative comparison is needed.}
+The additive error $O(1/n)$ in \eqref{eq:kernel} suffices for cutoff profiles.
+It does not justify a tail exponent larger than one. The two-sided
+comparisons \eqref{eq:comparison}--\eqref{eq:deficit-comparison} handle all
+tail exponents.
+
+\subsection{The Shannon cutoff}
+
+\begin{theorem}[Gaussian cutoff at Shannon entropy]\label{thm:clt}
+Suppose $p$ is nonuniform, equivalently $V>0$. If integers $t=t_n$ satisfy
+\[
+ t=\frac{L}{H}+z\sqrt{\frac{VL}{H^3}}+o(\sqrt L)
+\]
+for a fixed real $z$, then $\eta_n(t)\to\Phi(-z)$, where $\Phi$ is the
+standard normal distribution function. Integer rounding by a bounded
+amount has no effect.
+
+More explicitly, let $M_3=\E|Y-H|^3$, and let $C_{\rm BE}$ be any valid
+absolute constant in the iid Berry--Esseen theorem. For every $n\ge2,t\ge1$,
+\begin{equation}\label{eq:BE}
+ \left|\eta_n(t)-\Phi\left(\frac{L-tH}{\sqrt{tV}}\right)\right|
+ \le\frac1{n-1}+
+ \frac1{\sqrt t}\left(\sqrt{\frac2{\pi V}}+
+       \frac{3C_{\rm BE}M_3}{V^{3/2}}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For real $y$,
+$|g(e^y)-\boldsymbol1_{\{y\ge0\}}|\le e^{-|y|}$.
+Berry--Esseen bounds the difference between
+$\Prob(S_t\le L)$ and the normal distribution function in \eqref{eq:BE}
+by $C_{\rm BE}M_3/(V^{3/2}\sqrt t)$. The same theorem implies
+\[
+ \Prob(|S_t-L|\le a)
+ \le\frac{2a}{\sqrt{2\pi tV}}+
+       \frac{2C_{\rm BE}M_3}{V^{3/2}\sqrt t},\quad a\ge0.
+\]
+This also holds for atomic laws, by taking left limits at an interval
+endpoint. Integrating against $e^{-a}\,da$ gives the desired bound on
+$\E e^{-|S_t-L|}$. Add \eqref{eq:kernel}. Finally
+$(L-tH)/\sqrt{tV}\to-z$ under the displayed scaling.
+\end{proof}
+
+\subsection{Complete logarithmic exponents}
+
+\begin{theorem}[Full logarithmic tail exponents]\label{thm:LD}
+Let $t_n$ be integers with $t_n/\log n\to c\in(0,\infty)$. For every
+full-support $p$ with at least two entries,
+\begin{align}
+ -\frac{\log\eta_n(t_n)}{\log n}&\longrightarrow I_+(c)
+   :=\max_{0\le s\le1}\left\{-s-c\log\sum_i p_i^{1+s}\right\},\label{eq:late-rate}\\
+ -\frac{\log(1-\eta_n(t_n))}{\log n}&\longrightarrow I_-(c)
+   :=\max_{0\le s\le1}\left\{s-c\log\sum_i p_i^{1-s}\right\}.
+   \label{eq:early-rate}
+\end{align}
+In particular, $I_+(c)=0$ for $c\le1/H$ and $I_-(c)=0$ for $c\ge1/H$.
+\end{theorem}
+
+\begin{proof}
+We give an elementary method-of-types argument, including matching
+polynomial factors. Set
+\[
+ J_+(L,t)=\max_{0\le s\le1}\{-sL-t\log Z_{1+s}\},\quad
+ J_-(L,t)=\max_{0\le s\le1}\{sL-t\log Z_{1-s}\},\quad
+ Z_a=\sum_i p_i^a.
+\]
+There is a constant $C_p>0$ such that for all $n\ge2,t\ge1$,
+\begin{align}
+ C_p(t+1)^{-r}e^{-J_+(L,t)}&\le\eta_n(t)\le e^{-J_+(L,t)},\label{eq:finite-LD-plus}\\
+ C_p(t+1)^{-r}e^{-J_-(L,t)}&\le1-\eta_n(t)\le2e^{-J_-(L,t)}.
+ \label{eq:finite-LD-minus}
+\end{align}
+The upper bounds follow from the kernel comparisons and
+$\min(1,x)\le x^s$ for $s\in[0,1]$.
+
+For completeness, for a probability vector $q$ define
+$y(q)=\sum_iq_i(-\log p_i)$ and
+$D(q\Vert p)=\sum_iq_i\log(q_i/p_i)$, with $0\log0=0$.
+For a type $q$ with denominator $t$, its probability under $p^{\otimes t}$
+lies between $(t+1)^{-r}e^{-tD(q\Vert p)}$ and $e^{-tD(q\Vert p)}$.
+The variational identities are
+\begin{align*}
+ J_+(L,t)&=\min_q\{tD(q\Vert p)+(ty(q)-L)_+\},\\
+ J_-(L,t)&=\min_q\{tD(q\Vert p)+(L-ty(q))_+\}.
+\end{align*}
+To verify the first, use the tilted law
+$q_s(i)=p_i^{1+s}/Z_{1+s}$. The identity
+\[
+ D(q\Vert p)=D(q\Vert q_s)-s y(q)-\log Z_{1+s}
+\]
+and $(y-a)_+\ge s(y-a)$ prove the lower bound for any $s$.
+Equality follows by choosing the maximizing $s$: in the interior it has
+$y(q_s)=a=L/t$; at $s=0$ it has $y(q_s)\le a$; at $s=1$ it has
+$y(q_s)\ge a$. The second identity follows in the same way with
+$q_s(i)=p_i^{1-s}/Z_{1-s}$ and $(a-y)_+\ge s(a-y)$.
+
+Both families of tilted laws, with $s\in[0,1]$, lie in a fixed compact
+subset of the interior of the simplex. A minimizing tilted law can
+therefore be rounded to a type with denominator $t$, changing its
+$tD$ and $ty$ by $O_p(1)$. The hinge function is 1-Lipschitz. Keeping just
+that type in the expectation and applying the lower kernel comparisons
+proves \eqref{eq:finite-LD-plus}--\eqref{eq:finite-LD-minus} for all large
+$t$; reducing $C_p$ handles the finitely many smaller $t$ uniformly in
+$L\ge\log2$. Division by $L$, using $\log(t+1)=o(L)$, proves the limits.
+The assertions about zero rates follow by differentiating the concave
+functions at $s=0$, or directly from the variational identities.
+\end{proof}
+
+\subsection{Tilted distributions and the outer transition windows}
+
+\begin{theorem}[Escort thresholds and Gaussian endpoint windows]
+For $a\in\{0,1,2\}$ define
+\[
+ q_a(i)=\frac{p_i^a}{Z_a},\qquad
+ h_a=\sum_iq_a(i)(-\log p_i),\qquad
+ v_a=\operatorname{Var}_{q_a}(-\log p_i).
+\]
+If $p$ is nonuniform, then $h_2<H=h_1<h_0$ and all three variances are
+positive. The rate functions in Theorem~\ref{thm:LD} have the following
+three-branch descriptions:
+\[
+ I_+(c)=
+ \begin{cases}
+ 0,&c\le1/H,\\
+ -s-c\log Z_{1+s},\quad h_{1+s}=1/c,
+      &1/H<c<1/h_2,\\
+ c(-\log Z_2)-1,&c\ge1/h_2,
+ \end{cases}
+\]
+where the middle branch has a unique $s\in(0,1)$, and
+\[
+ I_-(c)=
+ \begin{cases}
+ 1-c\log r,&c\le1/h_0,\\
+ s-c\log Z_{1-s},\quad h_{1-s}=1/c,
+      &1/h_0<c<1/H,\\
+ 0,&c\ge1/H.
+ \end{cases}
+\]
+There are also exact leading constants and endpoint crossover profiles.
+For integers $t_n$ with $t_n/\log n\to c$,
+\begin{align}
+ \eta_n(t_n)&\sim \frac n2 Z_2^{t_n},&&c>1/h_2,\label{eq:collision-leading}\\
+ 1-\eta_n(t_n)&\sim \frac{r^{t_n}}n,&&0<c<1/h_0.
+ \label{eq:saturation-leading}
+\end{align}
+For every fixed real $z$, the sharper integer scalings give
+\begin{align}
+ t_n&=\frac L{h_2}+z\sqrt{\frac{v_2L}{h_2^3}}+o(\sqrt L)
+ &&\Longrightarrow&
+ \frac{\eta_n(t_n)}{(n/2)Z_2^{t_n}}&\longrightarrow\Phi(z),
+ \label{eq:collision-window}\\
+ t_n&=\frac L{h_0}+z\sqrt{\frac{v_0L}{h_0^3}}+o(\sqrt L)
+ &&\Longrightarrow&
+ \frac{1-\eta_n(t_n)}{r^{t_n}/n}&\longrightarrow\Phi(-z).
+ \label{eq:saturation-window}
+\end{align}
+In particular the leading constants at $t=L/h_2+o(\sqrt L)$ and
+$t=L/h_0+o(\sqrt L)$ are, respectively, $nZ_2^t/4$ and $r^t/(2n)$.
+\end{theorem}
+
+\begin{proof}
+For real $a$, direct differentiation gives $d h_a/da=-v_a<0$ in the
+nonuniform case. This proves the entropy ordering, uniqueness in the
+middle branches, and the branch descriptions by maximizing the concave
+functions in \eqref{eq:late-rate}--\eqref{eq:early-rate}.
+
+Write $S_t^{(a)}$ for a sum of $t$ independent copies of
+$-\log p_J$ with $J\sim q_a$. Exact change of measure in
+\eqref{eq:kernel} gives
+\begin{equation}\label{eq:escort-collision}
+ \frac{\eta_n(t)}{(n/2)Z_2^t}
+ =\E_{q_2^{\otimes t}}
+    \frac{2k_n(e^{-S_t^{(2)}})}{n e^{-S_t^{(2)}}}.
+\end{equation}
+The integrand lies in $[0,1]$. If $nu\to0$, it tends to one, by
+\[
+ 0\le\frac{nu}2-k_n(u)
+ \le\frac{n(n-2)}6u^2,
+\]
+which follows by summing
+$0\le ju-[1-(1-u)^j]\le\binom j2u^2$.
+If $nu\to\infty$, the integrand is at most $2/(nu)$ and tends to zero.
+Thus it is a smoothed indicator of $S_t^{(2)}>L$. The law of large numbers
+proves \eqref{eq:collision-leading}. Under the scaling in
+\eqref{eq:collision-window}, the central limit theorem gives
+$(t h_2-L)/\sqrt{t v_2}\to z$; the expectation converges to $\Phi(z)$.
+For a fully formal smoothing argument, outside $|S_t^{(2)}-L|\le A$ the
+integrand differs from its limiting indicator by $O(e^{-A})$ uniformly
+in $n$, while the probability of that interval tends to zero for every
+fixed $A$. Let first $n\to\infty$ and then $A\to\infty$.
+
+Under the uniform law $q_0$, every word has probability $r^{-t}$, so
+\begin{equation}\label{eq:escort-saturation}
+ \frac{K_n(t)}{r^t}
+ =\E_{q_0^{\otimes t}}
+       \bigl[1-(1-e^{-S_t^{(0)}})^n\bigr].
+\end{equation}
+This integrand lies in $[0,1]$, tends to one when $S_t^{(0)}-L\to-\infty$,
+and tends to zero when $S_t^{(0)}-L\to+\infty$. The law of large numbers
+and the same CLT smoothing argument prove the assertions for $K_n(t)/r^t$.
+Finally
+\[
+ \frac{1-\eta_n(t)}{r^t/n}
+ =\frac n{n-1}\frac{K_n(t)}{r^t}-\frac{n}{(n-1)r^t},
+\]
+whose last term tends to zero in the stated regimes because $t\to\infty$.
+\end{proof}
+
+\paragraph{Uniform routing is a separate case.}
+If $p_i=1/r$ then $H=\log r$ and $V=0$. The Gaussian claims do not apply.
+Instead
+\[
+ \eta_n(t)=\frac{n-r^t[1-(1-r^{-t})^n]}{n-1}.
+\]
+Whenever integers $t_n$ obey $t_n-\log_r n\to a\in\mathbb R$,
+$\eta_n(t_n)\to g(r^{-a})$. Thus the transition width is bounded; its
+integer-time phase can oscillate if no convergent offset is specified.
+The rate formulas remain valid, reducing to
+$I_+(c)=(c\log r-1)_+$ and $I_-(c)=(1-c\log r)_+$.
+
+\subsection{A common classical witness}
+
+\begin{proposition}[A common classical witness for all polynomial tails]\label{prop:classicalwitness}
+For $n\ge2$, let
+\[
+ \rho_{n,\varepsilon}
+  =(1-\varepsilon)|0^n\rangle\langle0^n|
+    +\varepsilon|1^n\rangle\langle1^n|,\qquad0<\varepsilon<1.
+\]
+For any random partition routing with expected block count $K$, its output
+$\sigma$ satisfies
+\[
+ 0\le\frac{n-K}{n-1}
+       -\frac{\TC(\sigma)}{\TC(\rho_{n,\varepsilon})}
+ \le \frac{n(1+n\log2)}{(n-1)\log(1/\varepsilon)}.
+\]
+Consequently $\varepsilon_n=\exp(-e^n)$ gives one sequence of classical
+binary states attaining all the preceding fixed-$c$ polynomial tail
+exponents and cutoff profiles, with error $O(ne^{-n})$ uniformly in $t$.
+\end{proposition}
+
+\begin{proof}
+The input total correlation is $(n-1)h(\varepsilon)$. Conditional on a
+partition with $k$ blocks, its output entropy is $kh(\varepsilon)$;
+entropy concavity therefore gives $H(\sigma)\ge K h(\varepsilon)$.
+Let $q$ be the probability of a nonzero output string. Then
+$\varepsilon\le q\le K\varepsilon\le n\varepsilon$ and
+\[
+ H(\sigma)\le h(q)+qn\log2
+ \le K\varepsilon\log(1/\varepsilon)+n\varepsilon+n^2\varepsilon\log2.
+\]
+Here $h(q)\le q\log(1/q)+q$ and $q\ge\varepsilon$ were used.
+Subtract $Kh(\varepsilon)\ge K\varepsilon\log(1/\varepsilon)$ and divide
+by $(n-1)h(\varepsilon)\ge(n-1)\varepsilon\log(1/\varepsilon)$.
+All one-site marginals are preserved, so this entropy difference is
+exactly the stated contraction-coefficient gap.
+\end{proof}
+

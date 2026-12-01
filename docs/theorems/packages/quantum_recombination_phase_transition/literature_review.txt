@@ -1,0 +1,266 @@
+NOVELTY AND ANTECEDENT AUDIT: QUANTUM DONOR RECOMBINATION
+Targeted search completed: 2026-12-01 (America/Los_Angeles date).
+
+Scope and limits
+----------------
+This is a targeted public-literature audit, not a certification of priority or
+an exhaustive mathematical bibliography. The searches checked the stated
+quantum donor-recombination model, generalized GHZ entanglement lifetimes,
+X-state genuine multipartite concurrence, classical recombination entropy and
+cutoff results, and the related occupancy/trie asymptotics. No located paper
+states the proposed donor-multiplicity-dependent two-contribution asymptotic
+for the genuine-entanglement death time, or the resulting alpha=log(4)
+transition when the largest donor probability is unique. This negative search
+finding does not prove those results are new, nor establish that they qualify
+as a significant breakthrough. Their correctness must be established by the
+mathematical proof, and their priority/significance by expert review.
+
+Precise candidate being compared
+--------------------------------
+The dynamics routes each of n output sites independently to one of several
+independent input copies, with donor probabilities p. Iteration produces
+product donor weights p^{tensor t}. For a fixed nonuniform p, let
+ a=max_j p_j, m=#{j:p_j=a}, h=-log(a), b=h-log(m)>0.
+The input is the generalized GHZ state with rare population
+ epsilon_n=exp(-alpha*n^2).
+For the output one-coherence X-state, let z be its surviving corner coherence
+and D the sum over unordered, nontrivial complementary bitstrings of
+sqrt(d_x*d_{complement(x)}). The proposed analysis gives, around t=alpha*n/h,
+ D/z ~ exp[(n*h/2)*(t-tau_B)]
+       +exp[((n*h+b)/2)*(t-tau_E)],
+ tau_B=(alpha*n^2-2*(n-1)*log(2))/(n*h),
+ tau_E=(alpha*n^2-2*log(n))/(n*h+b).
+The two terms arise from central binomial cut sizes and singleton cut sizes.
+Their competition has leading transition alpha_c=2*h*log(2)/b; for m=1 this
+reduces to alpha_c=log(4). The underlying X-state criterion itself is known.
+The proof must specify the uniformity of the approximation and the exact
+integer-time formulation; the real-valued centers are not integer death times.
+
+1. Exact genuine multipartite entanglement criterion: known input
+----------------------------------------------------------------
+S. M. Hashemi Rafsanjani, M. Huber, C. J. Broadbent, J. H. Eberly,
+"Genuinely multipartite concurrence of N-qubit X matrices,"
+Physical Review A 86, 062303 (2012).
+DOI: https://doi.org/10.1103/PhysRevA.86.062303
+Primary full text: https://arxiv.org/pdf/1208.2706
+Primary abstract: https://journals.aps.org/pra/abstract/10.1103/PhysRevA.86.062303
+
+Equation (5) gives the exact genuine multipartite concurrence of an N-qubit
+X-matrix. For a state with just one nonzero corner coherence z, its
+specialization is C_GM=2*max(0,|z|-D). In particular |z|>D is necessary and
+sufficient for genuine multipartite entanglement, and |z|<=D is equivalent to
+biseparability. Their appendix proves the formula through decompositions.
+
+The paper also applies the criterion to generalized GHZ states subjected to
+independent local amplitude-damping channels. It studies finite-time death,
+dependence on N and on the initial state, and entanglement half-life.
+
+Difference from the candidate: those channels are linear local noise acting
+on one input state. The donor-recombination operation is a nonlinear
+multi-copy marginal-product map. The new claim would be the sharp asymptotic
+evaluation of D/z in that different model and rare-population regime, not the
+criterion, the idea of exact GHZ lifetime analysis, or the existence of
+entanglement sudden death. A self-contained proof of the specialized
+criterion is useful exposition but must not be called a new criterion.
+
+2. Earlier balanced-versus-singleton cut behavior under local noise
+------------------------------------------------------------------
+L. Aolita, R. Chaves, D. Cavalcanti, A. Acin, L. Davidovich,
+"Scaling laws for the decay of multiqubit entanglement,"
+Physical Review Letters 100, 080501 (2008).
+DOI: https://doi.org/10.1103/PhysRevLett.100.080501
+Primary full text: https://arxiv.org/pdf/0801.1305
+Primary metadata: https://arxiv.org/abs/0801.1305
+
+This paper studies generalized GHZ states under independent reservoirs,
+including depolarization, dephasing and generalized amplitude damping. It
+discusses the disappearance of entanglement across different bipartitions.
+Under local depolarization, balanced and singleton cuts already have
+different lifetimes. It also distinguishes exact disappearance from a
+quantitative entanglement measure having already become very small.
+
+Difference from the candidate: bipartite negativity across each cut is not
+the same observable as genuine multipartite concurrence (which involves a
+sum over cuts). The dynamics is again local linear noise, not independent
+donor routing. No located statement gives the proposed two-term asymptotic,
+donor-maximum multiplicity, or alpha_c=2*h*log(2)/b. Thus a careful paper may
+claim a specific new competition between cut-size contributions in donor
+recombination, while acknowledging that contrasting different cut sizes and
+different notions of entanglement lifetime are longstanding ideas.
+
+Also relevant:
+W. Dur and H.-J. Briegel, "Entanglement properties of multipartite entangled
+states under the influence of decoherence," Physical Review A 71, 032350
+(2005), https://arxiv.org/abs/quant-ph/0408165 and
+https://doi.org/10.1103/PhysRevA.71.032350.
+This gives GHZ distillability/full-separability lifetime calculations and
+graph-state comparisons under independent local decoherence. It is
+background, not a match to donor routing.
+
+3. Classical recombination entropy: biased donor model already studied
+----------------------------------------------------------------------
+P. Caputo and A. Sinclair, "Entropy production in nonlinear recombination
+models," Bernoulli 24(4B), 3246-3282 (2018).
+DOI: https://doi.org/10.3150/17-BEJ959
+Primary full text: https://arxiv.org/pdf/1609.06897
+
+The introductory Bernoulli(q) model selects each coordinate independently
+for one parent with probability q. This is precisely biased binary donor
+routing in the classical setting. Their Theorem 1.2 computes the sharp
+one-step averaged marginal-entropy constant
+ [1-q^n-(1-q)^n]/(n-1).
+Corollary 1.3 obtains exponential relative-entropy contraction bounds by
+iteration; the paper also gives continuous-time entropy production estimates.
+
+Difference from the candidate: this is not an exact sharp finite-time
+occupancy profile for arbitrary weighted donors in the quantum setting, nor
+a GHZ entanglement theorem. Nonetheless biased classical recombination,
+entropy-based convergence, and sharp one-step constants must not be presented
+as new model features.
+
+P. Caputo and D. Parisi, "Nonlinear recombinations and generalized random
+transpositions," primary full text https://arxiv.org/pdf/2207.04775
+(version 2, 23 December 2024).
+Published record: https://ahl.centre-mersenne.org/articles/10.5802/ahl.219/
+
+Theorem 1.12 gives continuous-time entropy production bounds; Theorem 1.13
+gives the bound
+ H(p_t|pi) <= [n(n-1)/2] exp[-(1-r(nu))*t] H(p_0|pi).
+The paper explicitly explains how uniform short-time contraction and faster
+large-time decay can coexist because of the prefactor and a slow initial
+stage. It does not supply the proposed GHZ threshold or a sharp biased-donor
+Gaussian entropy profile. Its existence makes a broad claim that slow-start
+versus fast-long-time entropy behavior is new inappropriate.
+
+4. Classical total-variation cutoff: nearby, but different observable
+-------------------------------------------------------------------
+P. Caputo, C. Labbe, H. Lacoin, "Cutoff phenomenon in nonlinear
+recombinations," Annals of Applied Probability 35(2), 1164-1197 (2025).
+Primary full text: https://arxiv.org/html/2402.11396v2
+Primary metadata: https://arxiv.org/abs/2402.11396
+
+The discrete-time model uses uniform binary donors. The main theorem gives
+worst-case total-variation cutoff near log_2(n) with a bounded window for
+balanced one-site marginals. The continuous-time version has a different
+cutoff scale and profile; it is not merely a Poissonization of the
+discrete-time iteration.
+
+J. Kim and I. Seo, "Cutoff Phenomenon for Inhomogeneous Nonlinear
+Recombination in Arbitrary Finite Product Spaces," arXiv:2510.02136v2.
+Primary full text: https://arxiv.org/html/2510.02136v2
+Primary metadata: https://arxiv.org/abs/2510.02136
+
+The inhomogeneity is in the stationary one-coordinate marginals, not in the
+donor probabilities. Equations defining the collision operation still use
+the uniform average 2^{-n} over subsets, so every coordinate chooses one of
+two parents with equal probability. Their main assumptions include uniform
+nondegeneracy of the marginals.
+
+Difference from the candidate: total variation, fixed/nondegenerate
+marginals, and uniform donor choice differ from a sharp relative-total-
+correlation contraction supremum and rare GHZ states. Epsilon_n=exp(-alpha
+*n^2) violates uniform marginal nondegeneracy. Results should therefore be
+compared by stating their hypotheses and observables, without implying that
+one is a direct strengthening of every conclusion of the other.
+
+5. Occupancy and information-spectrum asymptotics: strong trie antecedents
+-------------------------------------------------------------------------
+G. Park, H.-K. Hwang, P. Nicodeme, W. Szpankowski,
+"Profiles of Tries," SIAM Journal on Computing 38(5), 1821-1880 (2009).
+Author-hosted primary full text:
+ https://www.cs.purdue.edu/homes/spa/papers/siam09.pdf
+Earlier author-hosted version:
+ https://www.cs.purdue.edu/homes/spa/papers/siam07.pdf
+
+This analyzes profiles of tries built from memoryless-source strings,
+including asymmetric/symmetric differences, logarithmic depths, central
+limit laws, precise profile asymptotics and polynomial-scale regimes.
+The Shannon entropy and varentropy govern the depth center and Gaussian
+width for fixed biased donors. Hence the probability mechanism behind a
+log(n)/H(p) threshold with sqrt(log(n)) width is established background.
+
+Exact relationship: if n independent strings have word-prefix probabilities
+w_j at depth t, the number of occupied prefixes has expectation
+ kappa_n(w)=sum_j [1-(1-w_j)^n].
+The sharp contraction coefficient assumed from ProveIt is
+ eta_n(w)=[n-kappa_n(w)]/(n-1).
+The usual chosen-key uniqueness probability is
+ sum_j w_j*(1-w_j)^{n-1}.
+These are distinct observables but depend on the same size-biased word
+information -log(w_J), so their common Shannon threshold is not an
+independent newly discovered probability principle.
+
+C. Knessl, "A Note on the Asymptotic Behavior of the Depth of Tries,"
+Algorithmica 22(4), 547-560 (1998).
+DOI: https://doi.org/10.1007/PL00009239
+Primary abstract:
+ https://link.springer.com/article/10.1007/PL00009239
+
+The primary abstract explicitly includes fixed nonsymmetric, symmetric, and
+nearly symmetric p-q -> 0 regimes, and says it derives an interpolating
+normal/extreme-value limiting distribution. The full text was not available
+through the public sources accessed in this audit. Consequently its exact
+scaling and formula were not verified. It is a direct warning against
+claiming that the near-uniform normal-to-occupancy crossover mechanism is
+new. The specialized quantum contraction observable and its exact smoothing
+kernel may still be distinct; that should be stated conservatively and
+compared against the full Knessl text before a priority claim.
+
+6. Source repository inputs and likely incremental contribution
+---------------------------------------------------------------
+The ProveIt quantum_decorrelation_2026-11-28 source already supplies the
+exact weighted donor contraction coefficient, its composition law, a common
+rare-bit near-extremizer, and a sufficient GHZ entanglement-persistence
+condition. Those are inputs, not contributions of a new manuscript.
+Repository section:
+ https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/quantum_decorrelation_2026-11-28
+
+The proposed substantial extension is to replace the sufficient persistence
+bound by an exact criterion plus uniform asymptotics that determine loss of
+genuine entanglement on the same trajectory, including competition of
+central and singleton cuts and the maximum-donor multiplicity effect.
+This is materially more specific than observing some entanglement surviving
+for every finite time after tuning the initial rare population.
+
+Interpretive limits and proof checks
+-----------------------------------
+* GME death is different from full separability and different from losing
+  entanglement across a single fixed bipartition. Use the exact term proved.
+* The rare GHZ input has vanishingly small initial entanglement. A long
+  nonzero lifetime therefore does not assert protection of a uniformly
+  positive, operationally useful amount of entanglement. The separation is a
+  precise mathematical statement about relative correlation relaxation and
+  exact membership in the biseparable set.
+* Biseparability is preserved by THIS routing map: each nontrivial donor
+  partition produces a tensor product across a nontrivial cut of output
+  sites, and the one-block event contributes the unchanged input. Thus a
+  convex mixture is biseparable whenever the input is biseparable. Generic
+  tensor-stability of arbitrary biseparable states is neither needed nor
+  asserted. For GHZ-X trajectories one can also see monotonicity from
+  d_k(t+1)>=s_n*d_k(t) and z(t+1)=s_n*z(t), s_n=sum_j p_j^n.
+* The asymptotic analysis should control the error in the entire weighted
+  sum of cuts, not merely each fixed k, and should distinguish m>1 from m=1.
+* At alpha=alpha_c the polynomial factor n in the singleton contribution
+  affects which finite-size center wins. Leading exponential equality alone
+  does not settle the critical regime.
+
+Representative targeted queries
+--------------------------------
+"quantum recombination" entropy; "quantum" "recombinator" entanglement;
+"recombination" "biseparable"; "GHZ" "decorrelation" lifetime;
+"multipartite entanglement" "recombination"; GHZ entanglement lifetime
+bipartition transition; "entanglement" "log 4" GHZ;
+"Genuinely multipartite concurrence" "X-matrices";
+biased donor recombination entropy cutoff; inhomogeneous recombination;
+"Knessl" "nearly symmetric" tries; "Profiles of Tries".
+
+Recommended novelty wording
+---------------------------
+"We derive a sharp asymptotic GME death threshold for a rare-GHZ family under
+weighted donor recombination, exhibiting a competition between central and
+singleton bipartitions and a dependence on the multiplicity of the largest
+donor weight. A targeted literature search did not locate this result. The
+X-state separability criterion, the source repository's contraction theorem,
+and the information-theoretic/trie asymptotic background are explicitly
+credited. This is a research claim requiring independent review, not a
+certified priority or breakthrough claim."

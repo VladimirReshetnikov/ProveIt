@@ -1,0 +1,64 @@
+PROOF MAP
+=========
+
+Direct mathematical inputs
+--------------------------
+Finite-dimensional density matrices, entropy concavity, computational
+basis dephasing, the fact that partial transpose preserves positivity
+of separable states, Cauchy-Schwarz, finite binomial sums, LLN,
+Berry-Esseen, and multinomial type bounds.
+
+One explicitly accepted repository input
+----------------------------------------
+ProveIt weighted-donor identity:
+  sup TC(R_w rho)/TC(rho) = (n - sum_j[1-(1-w_j)^n])/(n-1).
+This is assumed for quantum entropy interpretations only.
+
+Main entanglement chain (no nonstandard imported theorem)
+--------------------------------------------------------
+1. Expand the routing map. All proper GHZ marginals are diagonal.
+2. Obtain the only surviving coherence z=(sum w_j^n)*sqrt(eps*(1-eps)).
+3. Compute individual Hamming-weight diagonals as E[T^k(1-T)^(n-k)],
+   T=sum_j w_j Bernoulli_j(eps).
+4. Prove the known one-coherence X criterion constructively:
+   biseparable iff z <= 1/2 sum_k C(n,k) sqrt(d_k*d_(n-k)).
+5. Prove a uniform relative approximation d_k~eps*(sum p_i^k)^t
+   for every k simultaneously when eps=exp(-alpha*n^2), t/n bounded
+   above and bounded away from zero.
+6. Decompose the binomial sum into central, intermediate, and fixed
+   edge ranges. The first and singleton ranges give the two terms;
+   all intermediate and other fixed-edge contributions are negligible.
+7. Compare z with their sum. Keep the factor n at alpha=alpha_c.
+8. Translate real centers into rigorous integer-round classifications
+   with +/-delta/n margins. Biseparability invariance excludes reentrance.
+
+Additional entanglement deductions
+----------------------------------
+The same positive-weight estimates imply a total-variation logistic
+mixture for cut sizes. Log-convexity of d_k makes one-site cuts the
+largest fixed-cut PPT threshold. The exact three-qubit example is
+verified by rational inequalities and an explicit decomposition rule.
+
+Entropy chain
+-------------
+Accepted source identity -> exact size-biased information kernel.
+Additive Poisson comparison -> quantitative Gaussian cutoff.
+Multiplicative kernel comparisons -> all tail exponents by types.
+Power-biased changes of measure -> outer Gaussian windows and constants.
+Classical rare-bit entropy estimate + dephasing -> common pure-GHZ
+near-extremizers. Uniform small-word Taylor estimate -> exponential
+relative decorrelation at linear times while GME remains present.
+
+Review corrections incorporated
+-------------------------------
+* The singleton branch formula is restricted to t=alpha*n/h+O(1).
+* Approximate boundary centers never decide rounds inside o(1/n) bands.
+* The biseparable/all-cut-NPT interval includes explicit +/-delta/n margins.
+* Late exponents use multiplicative bounds, not an additive O(1/n) error.
+* Uniform donors and fixed nonuniform donors are treated separately.
+* Fixed-p limits are not claimed uniform near ties of the maximal weight.
+
+Formalization status
+--------------------
+No Lean/Rocq file in this archive is claimed to verify the main theorem.
+The exact rational scripts verify finite algebraic certificates only.

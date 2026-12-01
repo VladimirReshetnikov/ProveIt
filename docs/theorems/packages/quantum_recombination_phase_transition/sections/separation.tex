@@ -1,0 +1,88 @@
+\section{One state family and two sharply separated time scales}
+\label{sec:separation}
+
+The entanglement and entropy theorems can be compared on the same input
+sequence; one need not change the input to select a new entropy extremizer
+at each time. Let $h_{\rm bin}(x)=-x\log x-(1-x)\log(1-x)$.
+
+\begin{theorem}[Uniform approximation by the pure rare-GHZ family]
+\label{thm:samefamily}
+Fix $\alpha>0$, $\e_n=e^{-\alpha n^2}$, and
+$\rho_n=|\psi_n\rangle\langle\psi_n|$ from \eqref{eq:rareGHZ}.
+Assuming Proposition~\ref{prop:import}, for every finite donor law $w$,
+\begin{equation}\label{eq:pure-witness}
+ 0\le\eta_n(w)-\frac{\TC(\R_w\rho_n)}{\TC(\rho_n)}
+ \le\frac1n+\frac{1+n\log2}{\alpha n(n-1)}.
+\end{equation}
+This holds uniformly in $w$, hence simultaneously at all integer times
+for every fixed donor law $p$. In particular, the same pure-GHZ sequence
+has the Gaussian relative-correlation profile \eqref{eq:introclt} and
+the GME thresholds in Corollary~\ref{cor:phase}.
+\end{theorem}
+
+\begin{proof}
+Let $\bar\rho_n=(1-\e_n)|0^n\rangle\langle0^n|+
+\e_n|1^n\rangle\langle1^n|$. Computational-basis dephasing of
+$\R_w\rho_n$ is $\R_w\bar\rho_n$. Dephasing does not decrease entropy,
+and both outputs have the same one-site marginals. Therefore
+\[
+ \TC(\R_w\rho_n)\ge\TC(\R_w\bar\rho_n).
+\]
+The common classical witness estimate from Section~\ref{sec:entropy} gives
+\[
+ \frac{\TC(\R_w\bar\rho_n)}{(n-1)h_{\rm bin}(\e_n)}
+ \ge\eta_n(w)-B_n,\qquad
+ B_n=\frac{1+n\log2}{\alpha n(n-1)}.
+\]
+Since $\TC(\rho_n)=nh_{\rm bin}(\e_n)$, division yields
+$\TC(\R_w\rho_n)/\TC(\rho_n)\ge(1-1/n)(\eta_n(w)-B_n)$.
+Use $0\le\eta_n(w)\le1$ and the defining supremum in
+Proposition~\ref{prop:import} to obtain \eqref{eq:pure-witness}.
+\end{proof}
+
+\begin{corollary}[Exponential relative decorrelation before GME loss]
+\label{cor:separation}
+Write $Z_2=\sum_i p_i^2$ and $H_2(p)=-\log Z_2$.
+For every fixed $c>0$ and integers $t_n=cn+O(1)$,
+\begin{equation}\label{eq:linear-time-eta}
+ \eta_n(p^{\otimes t_n})=(1+o(1))\frac n2 Z_2^{t_n}
+ =\exp[-cH_2(p)n+O(\log n)].
+\end{equation}
+If $c<\alpha/H_\infty(p)$, then the outputs of \eqref{eq:rareGHZ}
+are still GME for all sufficiently large $n$.
+Consequently a single pure input family can remain genuinely entangled
+after every state's retained fraction of total correlation has become
+exponentially small in $n$.
+\end{corollary}
+
+\begin{proof}
+For every donor word, $w_v\le a^{t_n}$, and $na^{t_n}\to0$. The exact
+kernel in Section~\ref{sec:entropy} obeys
+\[
+ \frac{nu}{2}-\frac{n(n-2)u^2}{6}\le k_n(u)\le\frac{nu}{2}.
+\]
+Thus its leading approximation is uniform over the donor words, and
+$\eta_n=(1+o(1))(n/2)\sum_vw_v^2=(1+o(1))(n/2)Z_2^{t_n}$.
+The entanglement statement follows from the location of the first
+biseparable round and the invariance of the biseparable set under routing.
+\end{proof}
+
+\begin{remark}[The three different entropy parameters]
+Shannon entropy $H(p)$ determines the logarithmic cutoff. The collision
+entropy $H_2(p)$ controls the far-tail decay. The maximum-weight entropy
+$H_\infty(p)$ controls the leading linear GME lifetime. One must not
+replace these parameters by each other. The full tail rates in
+Theorem~\ref{thm:LD} interpolate through all powers $\sum_i p_i^q$ with
+$0\le q\le2$.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/entropy_profiles.pdf}
+\caption{Exact finite-size entropy coefficients for $p=(3/4,1/4)$,
+computed from the binomially grouped donor formula. The horizontal variable
+is the rounded time standardized by the Shannon center and window.
+The limiting curve is $\Phi(-z)$. Convergence is slow at the displayed
+sizes; the plotted values are not fitted to the limit.}
+\label{fig:entropy}
+\end{figure}

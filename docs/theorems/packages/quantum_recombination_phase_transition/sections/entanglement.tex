@@ -1,0 +1,247 @@
+\section{Output state and an exact biseparability criterion}
+
+Let $w=(w_1,\ldots,w_M)$ be a probability vector. Recombination chooses, independently for every site, one of $M$ independent copies of the input with probabilities $w$. For
+\[
+ |\psi_\e\rangle=\sqrt{1-\e}|0^n\rangle+\sqrt\e|1^n\rangle,
+ \qquad 0<\e<1,
+\]
+let $\sigma=\R_w(|\psi_\e\rangle\langle\psi_\e|)$ and
+\[
+ q=\sum_{j=1}^M w_j^n,\qquad z=q\sqrt{\e(1-\e)}.
+\]
+Every proper marginal of the input is diagonal. Thus the only off-diagonal entries of $\sigma$ are its two corners, of magnitude $z$. If $B_1,\ldots,B_M$ are independent Bernoulli$(\e)$ variables and $T=\sum_jw_jB_j$, the diagonal entry of each individual word of Hamming weight $k$ is
+\begin{equation}\label{eq:dk}
+ d_k=\E[T^k(1-T)^{n-k}],\qquad 0\le k\le n.
+\end{equation}
+Indeed, conditioning on all donor bits makes the output bits independent Bernoulli$(T)$ variables. This computes the diagonal even for routings that retain coherence.
+
+\begin{lemma}[Known one-coherence criterion, with a constructive proof \cite{Rafsanjani}]\label{lem:x}
+Let $\rho$ be an $n$-qubit density matrix that is diagonal except for entries $z,\bar z$ between $0^n$ and $1^n$. Let $d_x=\rho_{x,x}$ and let $\mathcal C$ contain one representative of each complementary pair $\{x,\bar x\}$ except $\{0^n,1^n\}$. Then $\rho$ is biseparable if and only if
+\begin{equation}\label{eq:exact}
+ |z|\le\sum_{x\in\mathcal C}\sqrt{d_xd_{\bar x}}.
+\end{equation}
+In particular, the recombined GHZ state is genuinely $n$-partite entangled if and only if
+\begin{equation}\label{eq:D}
+ z>D,\qquad D=\frac12\sum_{k=1}^{n-1}\binom nk\sqrt{d_kd_{n-k}}.
+\end{equation}
+Equality belongs to the biseparable side.
+\end{lemma}
+
+\begin{proof}
+For a pure state product across a nontrivial cut $A\mid A^c$, the modulus of its corner entry equals the square root of the product of its diagonal entries at $x=1_A0_{A^c}$ and $\bar x$. In a biseparable ensemble, first group terms by their cut, then apply the triangle inequality and Cauchy--Schwarz within each group. The total diagonal mass contributed by a group at either word is at most the corresponding diagonal mass of $\rho$. This proves necessity, even without the one-coherence assumption.
+
+For sufficiency, remove the phase of $z$ by a local diagonal unitary. If $z=0$, the matrix is fully separable. Otherwise write the complementary diagonal pairs as $(c_i,d_i)$ and choose $z_i\ge0$ with
+\[
+ \sum_i z_i=z,\qquad z_i\le\sqrt{c_id_i}.
+\]
+Let $a=\rho_{0^n,0^n}$, $b=\rho_{1^n,1^n}$, and allocate $a_i=(z_i/z)a$, $b_i=(z_i/z)b$. Positivity gives $z\le\sqrt{ab}$, hence $z_i\le\sqrt{a_ib_i}$.
+
+Consider the block supported on $\{0^n,x_i,\bar x_i,1^n\}$, identified with two logical qubits across the associated cut. It has diagonal $(a_i,c_i,d_i,b_i)$ and sole corner coherence $z_i$. When $z_i=0$ it is diagonal. Otherwise define
+\[
+ a'=z_i\sqrt{a_i/b_i},\quad b'=z_i\sqrt{b_i/a_i},\quad
+ c'=z_i\sqrt{c_i/d_i},\quad d'=z_i\sqrt{d_i/c_i}.
+\]
+These are no larger than their assigned diagonal masses, and $a'b'=c'd'=z_i^2$. Consequently
+\[
+ v_\theta=\sqrt{a'}|00\rangle+e^{-i\theta}\sqrt{c'}|01\rangle
+           +e^{i\theta}\sqrt{d'}|10\rangle+\sqrt{b'}|11\rangle
+\]
+is a product vector: its $2\times2$ coefficient determinant is zero. Averaging $v_\theta v_\theta^*$ over $\theta\in\{0,\pi/2,\pi,3\pi/2\}$ leaves precisely the diagonal $(a',c',d',b')$ and corner coherence $z_i$. Add the unused diagonal masses, which are separable. Summing the resulting blocks proves biseparability and gives an explicit decomposition.
+\end{proof}
+
+\section{Uniform estimates in the rare-input regime}
+
+Fix a donor law $p=(p_1,\ldots,p_r)$ with all entries positive, $r\ge2$. Set
+\[
+ a=\max_i p_i<1,\quad h=-\log a,\quad
+ m=\#\{i:p_i=a\},\quad b=h-\log m=\log\frac1{ma}.
+\]
+Here $b=0$ exactly for the uniform law on its support. After $t$ integer rounds the donor law is $w=p^{\otimes t}$, with $M=r^t$.
+
+\begin{lemma}[Uniform diagonal estimate]\label{lem:rare}
+For $S_k=\sum_jw_j^k$ and $1\le k\le n-1$,
+\begin{equation}\label{eq:rare-bound}
+ (1-\e)^{M-1}(1-a^t)^n
+ \le\frac{d_k}{\e S_k}
+ \le\exp(\e M2^{n-1}).
+\end{equation}
+If $\e=e^{-\alpha n^2}$, with $\alpha$ and $t/n$ in fixed compact subsets of $(0,\infty)$, then $d_k=(1+o(1))\e S_k$ uniformly in $k$ and in these parameters.
+\end{lemma}
+
+\begin{proof}
+For the lower bound retain only outcomes with exactly one active donor in \eqref{eq:dk}. Their contribution is
+\[
+ \e(1-\e)^{M-1}\sum_jw_j^k(1-w_j)^{n-k}
+ \ge \e S_k(1-\e)^{M-1}(1-a^t)^n.
+\]
+For the upper bound, if $K=\sum_j B_j$, convexity implies
+\[
+ T^k\le K^{k-1}\sum_jB_jw_j^k.
+\]
+Conditioning on $B_j=1$ shows $\E T^k\le\e S_k\E(1+L)^{k-1}$, where $L\sim\mathrm{Bin}(M-1,\e)$. Since $1+\ell\le2^\ell$ for nonnegative integers $\ell$,
+\[
+ \E(1+L)^{k-1}\le\E 2^{(n-1)L}
+ =(1-\e+\e2^{n-1})^{M-1}\le e^{\e M2^{n-1}}.
+\]
+This also bounds $d_k\le\E T^k$. In the indicated regime $\log M=O(n)$, $\e=e^{-\Theta(n^2)}$, and $a^t=e^{-\Theta(n)}$, so both factors in \eqref{eq:rare-bound} tend to one uniformly.
+\end{proof}
+
+\begin{lemma}[Two-term binomial asymptotic]\label{lem:two}
+Let $s_k=\sum_i p_i^k$. Uniformly when $t/n$ lies in a fixed compact subset of $(0,\infty)$,
+\begin{equation}\label{eq:two}
+ \sum_{k=1}^{n-1}\binom nk(s_ks_{n-k})^{t/2}
+ =(1+o(1))m^ta^{nt/2}\bigl(2^n+2n e^{tb/2}\bigr).
+\end{equation}
+Also $s_n^t=(1+o(1))m^ta^{nt}$.
+\end{lemma}
+
+\begin{proof}
+Write $s_k=ma^ke^{A_k}$, where
+\[
+ A_k=\log\left(1+\frac1m\sum_{p_i<a}(p_i/a)^k\right).
+\]
+For a nonuniform law, $A_k$ decreases strictly to zero exponentially, and $A_1=b>0$. If the law is uniform, all $A_k=0$, so the sum on the left of \eqref{eq:two} equals $m^ta^{nt/2}(2^n-2)$ and the assertion is immediate.
+
+Assume nonuniformity, and choose $0<c\le t/n\le C<\infty$. It suffices to estimate
+\[
+ F_{n,t}=\sum_{k=1}^{n-1}\binom nk e^{t(A_k+A_{n-k})/2}.
+\]
+Choose a fixed integer $K\ge3$ large enough and $\delta\in(0,1/2)$ small enough that
+\[
+ h_{\rm bin}(\delta)+\frac C2 A_K<\log2,
+ \qquad h_{\rm bin}(x)=-x\log x-(1-x)\log(1-x).
+\]
+For $\delta n\le k\le(1-\delta)n$, the exponential factor is $1+o(1)$ uniformly, and the binomial mass is $(1+o(1))2^n$. For $K\le k<\delta n$, we have $A_k\le A_K$ and $tA_{n-k}=o(1)$, so the sum is at most
+\[
+ \exp\left(nh_{\rm bin}(\delta)+\frac t2 A_K+o(1)\right)=o(2^n).
+\]
+The symmetric upper intermediate range has the same bound. For the finitely many $2\le k<K$, the sum is at most a fixed polynomial in $n$ times $e^{tA_2/2+o(1)}$, and hence is $o(ne^{tb/2})$ because $A_2<b$ and $t\ge cn$. The corresponding upper edge behaves identically. Finally, the terms $k=1,n-1$ sum to $(1+o(1))2n e^{tb/2}$. This proves \eqref{eq:two}. The last assertion follows from $tA_n=o(1)$.
+\end{proof}
+
+\section{Phase transition in the dominating bipartitions}
+
+\begin{theorem}[Unified asymptotic]\label{thm:unified}
+Fix $\alpha>0$, let $\e_n=e^{-\alpha n^2}$, and take integer $t$ with $t/n$ in a fixed compact subset of $(0,\infty)$. Then
+\begin{align}
+ z&=(1+o(1))\sqrt{\e_n}\,m^ta^{nt},\\
+ D&=(1+o(1))\e_n m^ta^{nt/2}
+                 \bigl(2^{n-1}+n e^{tb/2}\bigr),\label{eq:mainD}\\
+ \log\frac zD
+ &=\frac{\alpha n^2-nht}{2}
+    -\log\bigl(2^{n-1}+n e^{tb/2}\bigr)+o(1).\label{eq:mainratio}
+\end{align}
+All errors are uniform when $\alpha$ and $t/n$ range in fixed compact subsets of $(0,\infty)$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:rare} to $S_k=s_k^t$, then Lemma~\ref{lem:two} to \eqref{eq:D}. The formula for $z$ follows from $q=s_n^t$ and $\sqrt{1-\e_n}=1+o(1)$. Taking logarithms is justified by the relative errors.
+\end{proof}
+
+\begin{corollary}[Balanced-cut and one-site-cut regimes]\label{cor:phase}
+If $p$ is nonuniform, set
+\[
+ \alpha_c=\frac{2h\log2}{b}.
+\]
+For a uniform law set $\alpha_c=+\infty$.
+
+\begin{enumerate}
+\item If $0<\alpha<\alpha_c$, then uniformly for $t=\alpha n/h+O(1)$,
+\[
+ \log(z/D)=\frac n2(\alpha n-ht-2\log2)+\log2+o(1).
+\]
+The threshold is governed by the exponentially many balanced cuts, with candidate boundary
+\[
+ t_B(n)=\frac{\alpha n-2\log2}{h}+\frac{2\log2}{nh}.
+\]
+For every fixed $\delta>0$, all sufficiently large $n$ have GME at every integer $t\le t_B(n)-\delta/n$, and biseparability at every integer $t\ge t_B(n)+\delta/n$.
+
+\item If $p$ is nonuniform and $\alpha\ge\alpha_c$, then uniformly for $t=\alpha n/h+O(1)$,
+\[
+ \log(z/D)=\frac{\alpha n^2-(nh+b)t}{2}-\log n+o(1).
+\]
+The threshold is governed by the $n$ one-site cuts, with candidate boundary
+\[
+ t_E(n)=\frac{\alpha n^2-2\log n}{nh+b}
+ =\frac{\alpha n}{h}-\frac{\alpha b}{h^2}+o(1).
+\]
+For every fixed $\delta>0$, all sufficiently large $n$ have GME at every integer $t\le t_E(n)-\delta/n$, and biseparability at every integer $t\ge t_E(n)+\delta/n$.
+\end{enumerate}
+The candidate boundaries are real numbers used to locate integer rounds; no noninteger tensor power channel is asserted. In particular the first biseparable round is $t_B(n)+O(1)$ or $t_E(n)+O(1)$, respectively.
+\end{corollary}
+
+\begin{proof}
+The ratio of the one-site term to the balanced term in \eqref{eq:mainD} is
+\[
+ 2n\exp\left(\frac{tb}2-n\log2\right).
+\]
+If $t=\alpha n/h+O(1)$, this tends to zero when $\alpha<\alpha_c$ and tends to infinity when $\alpha>\alpha_c$. At $\alpha=\alpha_c$ it is a bounded positive factor times $n$, so the one-site term still dominates. Substitution gives the formulas. Moving $\delta/n$ from either candidate boundary changes the leading log-ratio by a nonzero limiting amount of sign $\pm$, while its error is $o(1)$.
+
+Finally, biseparability is preserved by recombination. For each donor assignment that uses at least two donors the output is a tensor product across a nontrivial partition. An assignment using a single donor outputs the input. Consequently, if the input is biseparable, so is every routing and their mixture. Thus the local threshold statements imply their versions for all earlier and later integer rounds.
+\end{proof}
+
+\paragraph{Unique maximum.} If the largest donor probability is unique, $m=1$, so $b=h$ and the phase boundary is the universal number $\alpha_c=2\log2=\log4$, independent of the donor bias. If several entries share the maximum, $\alpha_c=2h\log2/(h-\log m)>\log4$. For $\alpha=1$, balanced cuts always dominate, including all nonuniform laws, because $b\le h$ implies $\alpha_c\ge\log4>1$.
+
+\begin{proposition}[Logistic profile for the cut-size contributions]
+Suppose $p$ is nonuniform. Normalize the summands of $D$ to a probability law on $\{1,\ldots,n-1\}$:
+\[
+ \nu_{n,t}(k)=\frac{\binom nk\sqrt{d_kd_{n-k}}}{2D}.
+\]
+Let $\beta_n$ be the law of a Binomial$(n,1/2)$ variable conditioned to lie in $\{1,\ldots,n-1\}$, and set
+\[
+ u_{n,t}=\frac{tb}2-n\log2+\log(2n),\qquad
+ \ell(u)=\frac{e^u}{1+e^u}.
+\]
+In the regime of Theorem~\ref{thm:unified},
+\[
+ \left\|\nu_{n,t}-\left[(1-\ell(u_{n,t}))\beta_n
+  +\ell(u_{n,t})\frac{\delta_1+\delta_{n-1}}2\right]\right\|_{\rm TV}
+ \longrightarrow0.
+\]
+Thus the cut-size phase change has width $O(1)$ in integer rounds and is centered at
+\[
+ \frac{2}{b}\bigl(n\log2-\log(2n)\bigr).
+\]
+If $u_{n,t}$ converges to $u$ along an integer sequence, the limiting branch weight is $\ell(u)$; the formula with $u_{n,t}$ itself requires no convergence or noninteger time convention.
+\end{proposition}
+
+\begin{proof}
+The proof of Lemma~\ref{lem:two} gives more than convergence of the total sum. On the central range the individual weights are uniformly $1+o(1)$ times binomial weights. The two edge weights are uniformly $1+o(1)$ times $n e^{tb/2}$ each, and all remaining mass is $o(2^n+2ne^{tb/2})$. Lemma~\ref{lem:rare} preserves these relative estimates. Normalize them, noting that the edge-to-central mass ratio is $e^{u_{n,t}}$. The negligible binomial mass outside the central range, including at the edge atoms, does not affect total variation.
+\end{proof}
+
+\section{Biseparability and entanglement across fixed cuts}
+
+Partial transpose across a cut of size $k$ moves the sole coherence into the $2\times2$ block with diagonal $d_k,d_{n-k}$. Therefore the state is NPT across that cut exactly when $z>\sqrt{d_kd_{n-k}}$. The sequence $k\mapsto\log d_k$ is convex, by Cauchy--Schwarz applied to the integral representation \eqref{eq:dk}. Thus $\log d_k+\log d_{n-k}$ is convex and symmetric, and its maximum over $1\le k\le n-1$ is at $k=1,n-1$. Hence the state is NPT across \emph{every} nontrivial cut if and only if $z>\sqrt{d_1d_{n-1}}$.
+
+Loss of this property is permanent along the trajectory. Put $s_n=\sum_i p_i^n$. The one-donor event in the next round contributes $s_n$ times the current state; all other diagonal contributions are nonnegative. Thus $d_k(t+1)\ge s_nd_k(t)$ and $z(t+1)=s_nz(t)$, so every ratio $\sqrt{d_kd_{n-k}}/z$ is nondecreasing.
+
+In the rare-input regime,
+\[
+ \log\frac z{\sqrt{d_1d_{n-1}}}
+   =\frac{\alpha n^2-(nh+b)t}{2}+o(1).
+\]
+The all-cut NPT boundary is therefore $t_N(n)=\alpha n^2/(nh+b)$, up to the same $o(1/n)$ classification band and integer rounding. In the balanced regime, the separation between the candidate GME-loss and all-cut-NPT-loss times tends to
+\[
+ \frac{2\log2}{h}-\frac{\alpha b}{h^2}>0.
+\]
+For every fixed $\delta>0$ and all sufficiently large $n$, every integer round satisfying $t_B(n)+\delta/n\le t\le t_N(n)-\delta/n$ is explicitly biseparable by Lemma~\ref{lem:x}, while remaining NPT across every fixed bipartition. The claim concerns those integer rounds only; it makes no assertion inside either vanishing boundary band. This distinction is familiar in multipartite entanglement theory; the new statement here is its precise recombination boundary.
+
+\section{An exact three-qubit certificate}\label{sec:certificate}
+
+Take $n=3$, the uniform binary donor law $p=(1/2,1/2)$, $t=4$ rounds, and $\e=1/10000$. Thus the effective law has $M=16$ equal weights and $q=1/256$. For $L\sim\mathrm{Bin}(16,\e)$, equation~\eqref{eq:dk} reads $d_k=\E[(L/16)^k(1-L/16)^{3-k}]$. Direct rational arithmetic gives
+\[
+ (d_0,d_1,d_2,d_3)
+ =\frac1{25600000000000}
+ \bigl(25592790674979,\;2249565021,\;150194979,\;10045021\bigr),
+\]
+where $d_k$ is the probability of each individual word of weight $k$, and
+\[
+ z^2=q^2\e(1-\e)=\frac{9999}{6553600000000}.
+\]
+Multiplying the comparisons by $(25600000000000)^2$ reduces them to
+\[
+ \underbrace{337873371088229559}_{d_1d_2\text{ numerator}}
+ <\underbrace{999900000000000000}_{z^2\text{ numerator}}
+ <\underbrace{3040860339794066031}_{9d_1d_2\text{ numerator}}.
+\]
+Therefore $\sqrt{d_1d_2}<z<3\sqrt{d_1d_2}$. By the exact criterion, the state is biseparable; by partial transpose, it is NPT across each of its three bipartitions. This is an exact output of the specified recombination process, with no asymptotic or numerical tolerance involved. Lemma~\ref{lem:x} constructs its biseparable ensemble by assigning coherence $z/3$ to each cut. The generic phenomenon of biseparability together with entanglement across every fixed cut is known; this example is an exact certificate for this process.
+

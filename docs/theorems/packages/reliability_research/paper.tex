@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\Rel}{\operatorname{Rel}}
+\newcommand{\EC}{\operatorname{EC}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Arithmetic Hardness of Highly Reliable Cubic Networks\\\large Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently announced Hamiltonian-cycle arithmetic and Laurent-series border lower bounds, we prove that an explicit family of connected simple cubic bipartite graphs of logarithmic girth has multivariate residual node reliability polynomials requiring $N^{\Omega((\log N)^{1/3})}$ gates, over every field, where $N$ is the number of vertices. In particular, characteristic two is included. Over the reals the same exact lower bound holds on every open box of physical survival probabilities, including boxes on which reliability is uniformly arbitrarily close to one. For fixed circuit size below the bound, even pointwise convergence on such a box is impossible. The proof uses a characteristic-free transformation from weighted Boolean sums to independent sets, a reciprocal edge-cover identity implemented without divisions, a bounded-degree connectivity gadget, and a polynomial-size logarithmic-girth cubic completion. On a specified boundary specialization of the same networks, the ProveIt Boolean-contraction input gives deterministic exact weighted counting and the entire survivor-count profile in time $2^{O(S/\sqrt{\log(S+2)})}\poly(N+S)$ and polynomial space, where $S$ is the total active probability bit budget. All new reductions are proved here; imported research results are explicitly separated. No unconditional resolution of $\mathsf P$ versus $\mathsf{NP}$ is asserted.
+\end{abstract}
+\tableofcontents
+
+\section{Statement and provenance}
+For a finite simple graph $G=(V,E)$, define the multivariate residual node reliability polynomial
+\begin{equation}\label{eq:rel}
+\Rel_G(\boldsymbol p)=\sum_{\substack{U\subseteq V\\U\ne\varnothing,\ G[U]\text{ connected}}}\prod_{u\in U}p_u\prod_{v\notin U}(1-p_v)\in\Z[\boldsymbol p].
+\end{equation}
+For independent node survival with probabilities $p_v\in[0,1]$, this is the probability that the surviving nodes form a nonempty connected induced graph. Over other fields we mean the polynomial obtained by reducing its integer coefficients, not a probability. The edges are perfectly reliable. The empty graph is counted as failure.
+
+\paragraph{Imported input A (arithmetic hardness).} We adopt the statement \texttt{MainTheoremApprox} and its exact companion \texttt{MainTheorem} in Anthropic's \texttt{vp-vnp/Statement.lean} \cite{anthropic}. They assert that there is an absolute $c>0$ and, for each characteristic, a threshold such that the generic directed Hamiltonian-cycle polynomial
+\[
+\HC_n(X)=\sum_{\substack{\sigma\in S_n\\\sigma\text{ is an }n\text{-cycle}}}\prod_{i=1}^n X_{i,\sigma(i)}
+\]
+requires more than $n^{c(\log_2 n)^{1/3}}$ gates. The bound applies over every field, and also to Laurent-series circuits: the output is a polynomial over $F((\epsilon))$ whose coefficients have no negative powers of $\epsilon$ and whose constant coefficients in $\epsilon$ give the target. The arithmetic model has variable and constant gates and binary sum/product gates; subtraction costs a constant number of gates. All constants from the base field (or Laurent-series field in the approximate case) are permitted. We do not assume a characteristic-two permanent bound. OpenAI family 379 reports related circuit results \cite{openai}; it is not a second assumption for the lower bound.
+
+\paragraph{Imported input B (exact Boolean contractions).} We adopt the imported Boolean-contraction theorem stated in ProveIt's degree-constrained forest packet, indexed in its theorem catalogue \cite{proveit}. For fixed constants $C,A,b$, a bipartite Boolean-edge tensor network with at most $Cs$ edges, polynomially many vertices, maximum degree at most $\lceil s^{9/10}\rceil$, and entries in
+\[
+R_{p,\ell}=(\Z/2^p\Z)[Z]/(Z^\ell),\qquad 1\le p,\ell\le Cs,
+\]
+can be contracted in deterministic time $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ and polynomial working space, provided a uniform entry evaluator uses at most $(s+\mathcal L)^b2^{A s^{9/10}}$ time and polynomial space. Here $\mathcal L$ is the encoding length. This packet in turn imports an OpenAI family 378 contraction input. The published Anthropic \texttt{eth} project independently states a subexponential \#CNF algorithm \cite{eth}; we give an alternate counting reduction using that input. Input B is accepted as stated, not independently re-proved or kernel-checked here.
+
+\begin{theorem}[Main lower bound]\label{thm:main}
+Under input A there is a uniformly constructible sequence $G_n$ of connected simple 3-regular bipartite graphs with $N_n=|V(G_n)|=n^{O(1)}$, $N_n\ge n$, and girth $\Omega(\log N_n)$ such that, for each field $F$ and all sufficiently large $n$ (threshold may depend on the characteristic),
+\[
+\boxed{\quad L_F(\Rel_{G_n}),\ \underline L_F(\Rel_{G_n})\ \ge\ N_n^{c_0(\log N_n)^{1/3}}\quad}
+\]
+for an absolute $c_0>0$. Here $L$ is division-free circuit size and $\underline L$ is the Laurent-series approximation size in input A. The graph sequence is independent of $F$. It can be generated in time polynomial in $n$ (with a large absolute exponent). The reliability family belongs to $\mathsf{VNP}$ over every field.
+\end{theorem}
+
+\begin{corollary}[Near-certain reliability]\label{cor:box}
+Over $\R$, for every nonempty open rectangular box $B\subset(0,1)^{N_n}$, the exact circuit lower bound of Theorem~\ref{thm:main} holds for a circuit required to compute $\Rel_{G_n}$ only on $B$. For any fixed integer $s$ below that theorem's border lower bound, no sequence of size-at-most-$s$ real arithmetic circuits converges pointwise to $\Rel_{G_n}$ throughout $B$. On each compact rectangular subbox $K\subset B$ with nonempty interior there is a positive (not explicitly estimated) uniform error gap for such circuits.
+
+In particular, for any $0<\eta<1$, the conclusions hold on
+\[
+B_\eta=\left(1-\frac{\eta}{N_n},1\right)^{N_n},
+\qquad \Rel_{G_n}(\boldsymbol p)>1-\eta\quad(\boldsymbol p\in B_\eta).
+\]
+\end{corollary}
+
+The main contribution is a transfer of a quantitative lower bound, not the original proof of the Hamiltonian-cycle lower bound. Older work shows \#P-completeness of counting connected induced subgraphs, even on bipartite graphs \cite{sutner}; that is a distinct assertion. Our restrictions concern a \emph{fixed explicit topology} with independent probability variables, not a circuit that receives an arbitrary graph as Boolean input. AxiomMath's totally real/CM extended Riemann-hypothesis repository \cite{axiom} was reviewed at the README level; it is not needed for this construction. The choice of topic was made to avoid the substantial overlap with existing arithmetic, optical, and partition-function results in ProveIt's theorem catalogue. We do not assert exhaustive literature priority.
+
+\section{The characteristic-free algebraic reduction}
+\subsection{Weighted Boolean sums as independence polynomials}
+Let $J=(W,E_J)$ be a finite simple graph and put
+\[
+\Ind_J(y)=\sum_{I\subseteq W\text{ independent}}\prod_{v\in I}y_v.
+\]
+For a Boolean CNF $\Phi$ with $k$ variables $b_i$ and $q$ clauses define the weighted satisfying-assignment polynomial
+\[
+Z_\Phi(a)=\sum_{b:\Phi(b)=1}\prod_{i=1}^k a_{i,b_i}.
+\]
+The two weights per variable are indeterminates or prescribed constants/polynomials.
+
+\begin{lemma}[Single-marker cancellation]\label{lem:cnf}
+There is a simple graph $J_\Phi$ on $2k+q$ vertices, constructible from the formula, for which
+\[
+Z_\Phi(a)=[t^k]\Ind_{J_\Phi}\big((t a_{i,0},t a_{i,1})_{i=1}^k,(-1)_{j=1}^q\big).
+\]
+The identity holds over $\Z$, hence over every field, including characteristic two.
+\end{lemma}
+\begin{proof}
+For every variable make two adjacent literal-choice vertices $v_{i,0},v_{i,1}$, with the indicated activities. For each clause make one clause vertex $c_j$ of activity $-1$; no two clause vertices are adjacent. Join $c_j$ to $v_{i,b}$ precisely if setting variable $i$ to $b$ satisfies at least one literal in clause $j$. Repeated literals give just one edge. An independent set contains at most one choice per variable, so its marker degree is at most $k$. A degree-$k$ term chooses exactly one per variable and specifies a unique assignment. For a satisfied clause, its clause vertex is forbidden by an adjacent chosen literal. For an unsatisfied clause, its vertex is optional and summing its two choices gives $1+(-1)=0$. Clause choices are independent of one another. The surviving assignments have exactly the displayed weight. No division or characteristic assumption enters.
+\end{proof}
+
+\begin{lemma}[Hamiltonian-cycle instance]\label{lem:hc}
+For every $n\ge3$ there is an explicitly constructible polynomial-size CNF $\Phi_n$ and weights $a_{i,b}\in\{1\}\cup\{X_{u,v}:u,v\in[n]\}$ such that $Z_{\Phi_n}(a)=\HC_n(X)$ identically over $\Z$.
+\end{lemma}
+\begin{proof}
+Use Boolean inputs $z_{j,v}$ for $0\le j<n$ and $v\in[n]$. Require one vertex per position and one position per vertex, and $z_{0,1}=1$. These are Boolean tests implemented, for instance, by OR gates and pairwise exclusion tests. For every ordered pair $(u,v)$, compute a gate output
+\[
+e_{u,v}=\bigvee_{j=0}^{n-1}(z_{j,u}\wedge z_{(j+1)\bmod n,v}).
+\]
+Use binary gates for the ORs, ANDs and all constraints, and require the final constraint output to be true. Translate the circuit into 3-CNF: each gate output gets one fresh variable, and the clauses enforce equivalence with its Boolean operation. For example, $y=a\wedge b$ is enforced by $(\neg y\lor a),(\neg y\lor b),(y\lor\neg a\lor\neg b)$. Negations and OR gates have analogous clauses. Thus all auxiliary variables, including $e_{u,v}$, extend a legal input uniquely. Set the weight of $e_{u,v}=1$ to $X_{u,v}$; all other weights are one. Legal inputs are exactly rooted enumerations of directed Hamiltonian cycles, each once because position zero is fixed to vertex 1. The weight product is precisely the product of the cycle's directed edge variables. There are polynomially many gates and clauses (a direct implementation is $O(n^3)$), and no multiplicity factor such as $n$ or $n!$ is introduced.
+\end{proof}
+
+\subsection{Edge covers with singleton edges}
+We permit a finite incidence system $H$ whose demand vertices are $W$ and whose labelled selectable edges $D$ each have one or two distinct endpoints in $W$. A singleton edge covers its unique endpoint; it is not a loop contributing twice. Let
+\[
+\EC_H(x)=\sum_{C\subseteq D:\,\cup_{e\in C}e=W}\prod_{e\in C}x_e.
+\]
+Given a simple graph $J$, form $H(J)$ by taking its ordinary edges and one singleton edge $d_v=\{v\}$ for each $v\in W$. This guarantees that every demand has at least one incident edge.
+
+\begin{lemma}[Reciprocal independence identity]\label{lem:ec}
+Over every field,
+\begin{equation}\label{eq:ec}
+\EC_H(x)=\sum_{S\subseteq W}(-1)^{|W|-|S|}\prod_{e\subseteq S}(1+x_e).
+\end{equation}
+Consequently, with $H=H(J)$,
+\[
+\Ind_J(y)=(-1)^{|W|}\EC_H\big(x_e=-1\ (e\in E_J),\ x_{d_v}=-1-y_v\big).
+\]
+\end{lemma}
+\begin{proof}
+For each choice $C$, inclusion--exclusion for the set of uncovered demands gives its coefficient in the right-hand side: it is
+$\sum_{S\supseteq \cup_{e\in C}e}(-1)^{|W|-|S|}$, which is one if the union is $W$ and zero otherwise. This proves \eqref{eq:ec}. At $x_e=-1$ for ordinary edges, every $S$ containing an ordinary edge has zero contribution. Remaining $S$ are independent sets, and each included singleton contributes $-y_v$. Their total sign is $(-1)^{|W|-|S|}(-1)^{|S|}=(-1)^{|W|}$, as desired. These are integer identities; cancellation is valid even if $-1=1$.
+\end{proof}
+
+\section{From edge covers to physical node reliability}
+\subsection{A subcubic bipartite graph}
+\begin{lemma}[Connectivity gadget]\label{lem:gadget}
+For every nonempty incidence system $H=(W,D)$ as above, with $M=|D|$ and all demands incident to at least one edge, there is a connected simple bipartite graph $B(H)$ of maximum degree three and $O(M)$ vertices. Its vertices are partitioned into mandatory vertices and $M$ selector vertices $s_e$. When all mandatory vertices survive, the selected subset $C=\{e:s_e\text{ survives}\}$ gives a nonempty connected induced surviving graph if and only if $C$ covers $W$. Thus the specialized reliability is
+\begin{equation}\label{eq:probcover}
+Q_H(p)=\sum_{C\text{ covers }W}\prod_{e\in C}p_e\prod_{e\notin C}(1-p_e).
+\end{equation}
+\end{lemma}
+\begin{proof}
+First make one root center and one demand center for each $v\in W$. For each $e\in D$ make a selector $s_e$ adjacent to the root center and to the one or two demand centers in $e$. The centers are mandatory. Each selector has degree at most three. The root center and the demand centers are in the same side of a bipartition; the selectors are in the other side.
+
+Replace each center of degree $d\ge1$ by a path of $2d-1$ mandatory vertices, with ports at positions $1,3,\ldots,2d-1$. Attach its $d$ former selector neighbors bijectively to the ports. All ports have the same bipartition color, and their new degree is at most three; the nonports have degree two. The graph is simple and connected since all demands have incident selectors. The sum of center degrees is at most $3M$, so the number of new mandatory vertices is at most $6M$, and the total size is at most $7M$. A surviving selector joins the root path to every demand path incident to that selector. An uncovered demand path is a separate component. No other connections exist. The root survives, so nonemptiness holds. This proves both the characterization and \eqref{eq:probcover}.
+\end{proof}
+
+\subsection{Cubic completion at logarithmic girth}
+We next regularize without compromising the specialization. For precision we give a self-contained, albeit inefficient, explicit high-girth cap construction.
+
+\begin{lemma}[A polynomial-size cap]\label{lem:cap}
+For any integer $g\ge4$ there exists a connected simple cubic bipartite graph $C_g$ with girth at least $g$, size at most $2(2\cdot3^g+1)^4$, constructible in $\exp(O(g))$ time. Removing one designated edge leaves a connected graph with two opposite-color degree-two ports, all other degrees three. Every path between the ports in the resulting graph has length at least $g-1$.
+\end{lemma}
+\begin{proof}
+Let
+\[
+A=\begin{pmatrix}1&2\\0&1\end{pmatrix},\quad B=\begin{pmatrix}1&0\\2&1\end{pmatrix},\quad m=2\cdot3^g+1.
+\]
+The matrices $A,B$ generate a free group in $\operatorname{SL}_2(\Z)$. For completeness, on nonzero real vectors use the disjoint regions $U=\{|x|>|y|\}$ and $V=\{|y|>|x|\}$. For every nonzero integer $r$, $A^r(V)\subset U$ and $B^r(U)\subset V$ by the triangle inequality. Any nontrivial reduced word in alternating nonzero powers, after conjugation if needed, is a pure power or begins and ends in powers of the same generator: when the initial and final types differ, conjugate by a suitable nonzero power of the first generator, chosen to avoid cancellation of its initial block. Such an alternating word starting and ending in $A$ sends $V$ into $U$; the analogous $B$ word sends $U$ into $V$. Pure nonzero powers are not identity. This proves freeness.
+
+Let $\Gamma$ be the subgroup generated by the reductions of $A,B$ modulo $m$ in $\operatorname{SL}_2(\Z/m\Z)$. It has at most $m^4$ elements and can be enumerated by breadth-first search under generators and inverses using exact modular arithmetic. Make vertices $(h,0),(h,1)$ for $h\in\Gamma$, and edges from $(h,0)$ to $(hs,1)$ for $s\in\{1,A,B\}$. The three labels are distinct, so this is simple cubic bipartite. It is connected: moving through an identity-labelled edge and a generator-labelled edge realizes multiplication by a generator or its inverse.
+
+A nonbacktracking closed cycle of length $r$ would give a word $s_1s_2^{-1}s_3s_4^{-1}\cdots s_r^{-1}=1$ modulo $m$, with consecutive labels distinct (including cyclically). Delete identity labels. Two resulting consecutive nonidentity factors either were adjacent, in which case their labels differ, or were separated by one identity, in which case their exponents have the same sign. Hence there is no cancellation in the resulting word, which is nonempty. In $\operatorname{SL}_2(\Z)$ the word is nontrivial by freeness. The maximum absolute row-sum norm of each $A^{\pm1},B^{\pm1}$ is at most three; thus the norm of the word is at most $3^r$. If $r<g$, some entry of its difference from identity is a nonzero integer of absolute value at most $3^r+1<m$, contradicting the congruence. This proves the girth claim. Each of the three edge-label classes is a perfect matching. The union of any two classes is a disjoint union of cycles, so every edge belongs to a cycle and deleting any edge leaves the connected graph connected. Its endpoints have opposite colors, and a shorter path between them would produce a cycle of length less than $g$ in $C_g$.
+\end{proof}
+
+\begin{lemma}[Induced high-girth completion]\label{lem:completion}
+For every connected simple bipartite graph $B$ of maximum degree three with at least one edge, and every $g\ge4$, first subdivide each edge into an odd number $L$ of edges with $g\le L\le g+1$, forming $B'$. There is a connected simple cubic bipartite graph $G$ of girth at least $g$ containing $B'$ as an induced subgraph, with
+\[
+|V(G)|\le O(g|V(B)|)\exp(O(g)).
+\]
+The construction takes time polynomial in $|V(G)|$.
+\end{lemma}
+\begin{proof}
+The subdivision preserves bipartiteness, and any cycle has length at least $L$. Make a disjoint copy $\widetilde B'$ with colors reversed. For every $v\in B'$, pair its $3-\deg(v)$ missing incidences with the identical number at the corresponding $\tilde v$. For each pair, attach a fresh copy of the edge-deleted cap of Lemma~\ref{lem:cap}, joining $v$ and $\tilde v$ to the two opposite-colored available ports, respectively. All edges are between opposite colors, no parallel edges are introduced, and the resulting graph is cubic. There is at least one pair, since subdivision creates degree-two vertices. Connectivity follows from that of the two base copies and every cap. The old copy $B'$ is induced. A simple cycle either stays in a base or cap, or enters a cap via one external edge and exits via the other; in the latter case it has at least $g-1+2$ edges. Hence the girth is at least $g$. The cap count is at most $3|V(B')|$ and $|V(B')|=O(g|V(B)|)$, proving the size and construction bounds.
+\end{proof}
+
+For the graph of Lemma~\ref{lem:gadget}, set every new subdivision vertex to survive (probability one), and every vertex outside $B'$ to fail (probability zero). This specializes $\Rel_G$ to exactly $Q_H$: every edge of $B$ either has two mandatory endpoints or one mandatory endpoint and one selector endpoint. When a selector fails, the new subdivision path still attaches to its mandatory endpoint; it cannot introduce an isolated component. When a selector survives, the path realizes the original connection. All mandatory center paths remain connected. This is why subdividing arbitrary edges of an arbitrary reliability instance without checking the endpoint types would not be justified.
+
+\section{Polynomial overhead without field-size assumptions}
+The basic relationship between \eqref{eq:probcover} and edge covers is
+\begin{equation}\label{eq:odds}
+\EC_H(x)=\left(\prod_{e\in D}(1+x_e)\right)Q_H\left(\frac{x_e}{1+x_e}:e\in D\right).
+\end{equation}
+The apparent divisions are not allowed in the circuit model, and at $x_e=-1$ the denominators even vanish. We handle this algebraically \emph{before} specializing to those values.
+
+\begin{lemma}[Truncated-ring simulation]\label{lem:trunc}
+Let $F$ be any field. If $Q_H$ has a size-$s$ arithmetic circuit, $\EC_H$ has a circuit of size $\poly(M)(s+1)$. The same assertion holds for Laurent-series approximation size, with the same polynomial overhead. Coefficient extraction $[t^d]$ after polynomial substitutions of polynomial degree and size also has polynomial overhead in the truncation order and circuit size, for exact and Laurent-series circuits.
+\end{lemma}
+\begin{proof}
+Introduce a fresh variable $u$ and simulate the given circuit in $F[x][u]/(u^{M+1})$. Each gate is stored as $M+1$ coefficient polynomials in $x$. Addition is componentwise and multiplication is truncated convolution, requiring $O((M+1)^2)$ scalar arithmetic gates. For a probability input $p_e$, use the truncated vector
+\[
+\frac{ux_e}{1+ux_e}\equiv\sum_{j=1}^M(-1)^{j-1}u^j x_e^j\pmod{u^{M+1}}.
+\]
+Multiply the simulated output by $\prod_e(1+ux_e)$ in the same ring. By \eqref{eq:odds}, the result is $\EC_H(ux)$ mod $u^{M+1}$. The latter has $u$-degree at most $M$. Sum its $M+1$ coefficients, i.e. set $u=1$ only \emph{after} truncation, recovering $\EC_H(x)$ exactly. All operations are polynomial in $M$, even over finite fields. No interpolation at distinct field elements is needed.
+
+For Laurent-series circuits, carry out the same finite operations over $F((\epsilon))$. The output operation is a fixed linear map on the input polynomial $Q_H$ (substitute, multiply by the fixed polynomial, truncate, sum). Such maps with coefficients in $F$ take coefficientwise $O(\epsilon)$ to coefficientwise $O(\epsilon)$; each polynomial is finite in its variables. In particular intermediate gates may have poles, but no pole is created in the final error by this operation. The same truncated-convolution simulation modulo $t^{d+1}$ gives the extraction claim, taking the requested coefficient. Fixed polynomial substitutions preserve the approximation definition as well.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $n\ge3$, form $J=J_{\Phi_n}$ from Lemmas~\ref{lem:cnf} and \ref{lem:hc}. Set $H=H(J)$, form $B(H)$ and its cubic completion with $g=\max(4,\lceil\log_2(n+2)\rceil)$. Call this $G_n$. Its size is between $n$ and a fixed polynomial in $n$: the formula, independence graph and incidence system all have polynomial size, and $\exp(O(g))=n^{O(1)}$. Its girth is at least $g$, which is $\Omega(\log N_n)$ because $N_n\le n^K$ for an absolute $K$ and sufficiently large $n$. All constructions are deterministic and field-independent. Small indices can be defined arbitrarily.
+
+A size-$s$ circuit for $\Rel_{G_n}$, exact or approximate, specializes by setting mandatory and deleted vertices to one and zero, respectively, to a circuit for $Q_H$. Lemma~\ref{lem:trunc} gives $\EC_H$, Lemma~\ref{lem:ec} gives $\Ind_J$, and the substitution and marker coefficient in Lemma~\ref{lem:cnf} give $Z_{\Phi_n}=\HC_n$. The transformations multiply circuit size by at most a fixed polynomial in $n$ and add a polynomial in $n$. They preserve Laurent-series approximation. Consequently input A implies
+\[
+ n^{c(\log_2 n)^{1/3}}<n^{K'}(s+1)
+\]
+for an absolute $K'$ after increasing the threshold. Since $N_n\le n^K$, the right-hand bound forces $s\ge N_n^{c_0(\log N_n)^{1/3}}$ for a sufficiently small absolute $c_0>0$. For example, the factor $n^{K'}$ is absorbed by halving the exponent $c(\log_2 n)^{1/3}$ for large $n$, and the change of size costs at most another constant factor in $c_0$.
+
+For membership in $\mathsf{VNP}$, use $N_n$ Boolean variables $b_v$ for the surviving set, and a polynomial-size Boolean circuit deciding whether the induced graph is nonempty and connected (ordinary graph reachability suffices). Introduce a Boolean variable for each auxiliary gate and impose its truth-table relation by a constant-degree polynomial indicator, with value one exactly on the valid tuples and zero on all other Boolean tuples. Such an indicator is a sum of products of literals $z$ or $1-z$, valid over any field. The product of these indicators and the output bit accepts exactly one auxiliary assignment for each connected nonempty surviving set. Multiply by $\prod_v(b_vp_v+(1-b_v)(1-p_v))$. This is a polynomial-size circuit of polynomial formal degree. Summing over all Boolean inputs and auxiliary assignments yields \eqref{eq:rel}, as required.
+\end{proof}
+
+\section{Real approximation on an arbitrary physical box}
+\begin{proof}[Proof of Corollary~\ref{cor:box}]
+An exact division-free circuit computes a real polynomial. Two polynomials agreeing on an open box are identical, giving the exact assertion. For the pointwise assertion, fix a gate limit $s$. Every output has degree at most $D=2^s$. There are only finitely many circuit shapes with at most $s$ gates, counting variable labels as part of the shape but treating constants as parameters. If a sequence converges pointwise to the target on $B$, select an infinite subsequence of a single shape. The coefficient vector of its output is a polynomial map $f(a)$ of the real gate-constant parameters $a$. Since a tensor-product grid of $D+1$ distinct points per coordinate can be chosen inside $B$, convergence on that finite grid implies convergence of all coefficient coordinates by invertible Vandermonde evaluation. If the target degree exceeds $D$, convergence is already impossible: evaluating the interpolation polynomials at arbitrary further points shows that the limit must have degree at most $D$. Otherwise write its coefficient vector $v$ in the same space.
+
+Here is the standard real algebraic curve-selection argument making contact with the precise imported approximation model. If $v$ is in the Euclidean closure of the image of the polynomial map $f$, the semialgebraic sets $\{a:\|f(a)-v\|^2<t^2\}$ are nonempty for every $t>0$. By semialgebraic choice there is a semialgebraic choice $a(t)$ on a sufficiently small positive interval. A one-variable real semialgebraic function admits, after restricting the interval, a convergent Puiseux expansion at zero with only finitely many negative powers (this is the standard algebraic Puiseux/curve-selection theorem; see \cite{bcr}). Substituting $t=\epsilon^q$ with a common denominator $q$ for the finitely many expansions yields gate constants in $\R((\epsilon))$. Every output coefficient tends to its corresponding target coefficient as $t\downarrow0$, so its Laurent series has no negative powers and the correct constant term. This is a size-$s$ approximating circuit in the sense of input A, contradicting Theorem~\ref{thm:main}. The argument is qualitative and does not estimate the necessary Puiseux ramification or error gap.
+
+If the infimum of uniform error on a compact subbox with interior were zero, there would be a sequence converging pointwise on its interior, already ruled out. Finally, $G_n$ is connected and if all vertices survive the outcome succeeds, so
+\[
+\Rel_{G_n}(p)\ge\prod_vp_v\ge1-\sum_v(1-p_v)>1-\eta
+\]
+on $B_\eta$, proving the claimed near-certainty. This does not exclude an approximation algorithm at a fixed nonzero tolerance, a circuit family whose size grows with inverse tolerance, or Monte Carlo estimation. It concerns exact computation and arbitrarily accurate approximation at fixed gate budget.
+\end{proof}
+
+\section{An exact algorithm on a specified face}
+The lower bound already holds for the boundary specialization $Q_H$, since the proof starts with that polynomial. Nevertheless a nonuniform arithmetic-circuit bound and a bit-time counting algorithm are different notions. We show an algorithm for the whole class of edge-cover specializations, not only the hard sequence. Probabilities at mandatory and deleted vertices are fixed to one and zero. At selector $e$ let $p_e=a_e/b_e$ for integers $b_e\ge1$, $0\le a_e\le b_e$. Define
+\begin{align*}
+S&=M+\sum_{e\in D}\lceil\log_2(b_e+1)\rceil,\\
+P_H(Z)&=\sum_{C\text{ covers }W}Z^{|C|}\prod_{e\in C}a_e\prod_{e\notin C}(b_e-a_e).
+\end{align*}
+The integer coefficient of $Z^j$, divided by $\prod_e b_e$, is the joint probability of success and exactly $j$ surviving selectors. In particular $Q_H(p)=P_H(1)/\prod_e b_e$.
+
+\begin{theorem}[Exact profile]\label{thm:algorithm}
+Under input B, given $H$ and these rational probabilities, all $M+1$ coefficients of $P_H$ are computable deterministically in
+\[
+\boxed{\quad \poly(N+S)\,2^{O(S/\sqrt{\log(S+2)})}\quad}
+\]
+bit operations, with polynomial working space. Here $N$ may include the size of the constructed network or its padded topology, if explicitly supplied. With bounded bit-length probabilities the bound is $\poly(N+M)2^{O(M/\sqrt{\log(M+2)})}$. The same asymptotic bound up to polynomial factors gives exact success-conditioned sampling, when success has positive probability, using an expected polynomial number of random bits.
+\end{theorem}
+\begin{proof}
+A selector bit $\sigma_e\in\{0,1\}$ says whether $e$ survives. For each demand $v$ enforce $\bigvee_{e\ni v} \sigma_e=1$. The sum of all clause lengths is at most $2M$. Replace each large OR by a binary OR tree, with auxiliary gate-output variables and the final bit forced to one. Use truth-table clauses or the standard three equivalence clauses for each OR gate. This is a 3-CNF $\Psi$ of size $O(M)$, with a unique extension to auxiliary variables for each satisfying assignment of the selectors. An original bit occurs in at most two OR trees (each selector has at most two endpoints); each auxiliary bit is consumed at most once. Thus every variable occurs in $O(1)$ clauses after the equivalence encoding, including one- and two-literal clauses. An uncovered demand with no incident edge is handled separately by returning zero.
+
+Take a bipartite network with variable vertices and clause vertices, and an edge for each literal occurrence. At a clause vertex return the indicator of its satisfaction. At a variable vertex force all incident bits equal, returning zero otherwise. On an equality assignment to an auxiliary variable return one; at selector $e$ return $a_e Z$ for bit one and $b_e-a_e$ for bit zero. A variable with no occurrences can be summed as an isolated scalar $a_e Z+b_e-a_e$ (or two for a genuinely unconstrained unweighted bit; here all selectors have at least one endpoint). The contraction is precisely $P_H(Z)$, because the legal extensions are unique. The graph has $O(M)$ edges, polynomially many vertices, and constant maximum degree. Its entry evaluator uses only polynomial time and space.
+
+Use the coefficient ring of input B with $\ell=M+1$ and $p=1+\sum_e\lceil\log_2(b_e+1)\rceil$. Every coefficient is nonnegative and at most $\prod_e b_e<2^p$: summing the weights of \emph{all} choices gives $\prod_e b_e$. The degree is at most $M$. Therefore no coefficient is lost to the modulus or truncation. Both ring parameters are $O(S)$, so input B with $s=\max(S,s_0)$ for a fixed constant $s_0$ meets all its hypotheses, including the degree bound. Encoding and decoding use polynomial time. This proves the stated bit complexity and space guarantee.
+
+For sampling, compute the integer weights of the two branches at each selector by fixing it to zero or one, leaving its multiplicative factor in the corresponding branch. Repeated calls to the same contraction method handle the residual constraints and weights, with no increased asymptotic parameter. Alternatively set the unwanted branch weight to zero while keeping the denominator. Draw an exact integer uniformly below the sum of the two branch weights using unbiased bits and rejection from a power-of-two range; this costs an expected $O(S)$ bits per step. Choose the branch proportional to its weight, then continue. The telescoping product of conditional branch probabilities gives the exact conditional distribution. There are $M$ stages; no sampler is promised when the successful weight is zero.
+\end{proof}
+
+\begin{remark}[Independent fallback using \#3SAT]
+Even without input B, the exact value (and each fixed cardinality coefficient, via the method below) admits a subexponential algorithm using Anthropic's \texttt{eth} theorem or OpenAI family 378. Introduce an independent $\lceil\log_2 b_e\rceil$-bit integer $r_e$ for each selector. Require $r_e<b_e$ and set $b_e^{\rm sel}=1$ iff $r_e<a_e$. Binary comparisons with a constant have linear-size Boolean circuits in the number of bits (scan from the most significant bit, maintaining less-than/equality flags). Handle $b_e=1$ by a fixed selector. Impose all demand ORs. Tseitin equivalences give a unique extension and $O(S)$ variables; the number of satisfying assignments is $P_H(1)$. For all coefficients, a binary carry-save adder tree computes the sum of the $M$ selector bits with $O(M)$ gates: repeatedly use full adders to replace three same-weight bits by one of that weight and one of twice the weight, reducing bit count by one per full adder, then add the two residual rows using $O(\log M)$ gates. Fix the output to each desired $j$. The \#CNF theorem of Anthropic then yields time $\poly(N+S)2^{O(S\log\log(S+4)/\sqrt{\log(S+2)})}$ for all coefficients; OpenAI family 378 also states a polynomial-space subexponential counting bound. The stronger displayed estimate in Theorem~\ref{thm:algorithm} uses exactly the ring-valued contraction input B.
+\end{remark}
+
+\section{Scope, audit, and further research}
+\paragraph{What is actually proved.} The new transfer is a chain of polynomial-overhead, characteristic-independent operations:
+\[
+\HC_n\ \longleftarrow\ Z_{\Phi_n}\ \longleftarrow\ \Ind_J\ \longleftarrow\ \EC_H\ \longleftarrow\ Q_H\ \longleftarrow\ \Rel_{G_n}.
+\]
+The last graph can be made cubic, bipartite, simple, connected and of logarithmic girth without adding field-dependent choices. In characteristic different from two there is a simpler permanent reduction: use an incidence system with ordinary edges of $K_{n,n}$ only. A cover of size $n$ is a perfect matching. Therefore $[t^n]Q_H((t x_e)_e)=\operatorname{perm}_n(x)$, since all covers have size at least $n$. This directly proves the lower bound there, but not in characteristic two. The independent-set cancellation and truncated odds transform are what give the all-field theorem.
+
+\paragraph{Novelty and limits.} The older node-reliability hardness theorem concerns counting complexity \cite{sutner}. Work on reliability roots often considers a single common probability \cite{brown}. Our claim concerns multivariate polynomials, not one common probability; a fixed univariate degree-$N$ polynomial has an $O(N)$-gate circuit with arbitrary constants. The near-certain statement is only a qualitative approximation barrier. For comparison, on a boundary face with all selector probabilities bounded below by a fixed positive constant, classical weighted edge-cover approximation results \cite{weighted} are consistent with easy numerical approximation; no such FPTAS is required for our proof. The high-girth regularization is deliberately polynomial-size rather than practical. The exact bit-time algorithm is for the indicated face, not for arbitrary probabilities on every vertex of the padded graph. The catalogue was retrieved through the GitHub connector; the indexed ProveIt results file was subsequently fetched by its recorded Git blob SHA after its branch-path request returned a 404. None of the results establishes a Turing-machine lower bound for general node reliability or a separation of $\mathsf P$ and $\mathsf{NP}$. We have not formally verified the new reductions in Lean. Tests in the archive are finite sanity checks, not a substitute for the proofs.
+
+\paragraph{Further research questions.} (1) Can the construction be made planar, or can high-girth cubic hosts be made expanders while preserving the specialization with only a near-linear overhead? (2) Can one quantify the error gap on an explicit real physical box at a prescribed finite precision, with a circuit model that also allows division or adaptivity? (3) Can the exact contraction algorithm be extended to general sparse node reliability without fixing mandatory vertices, perhaps by a characteristic-free connectivity encoding with linear Boolean-edge budget? (4) Can the cubic completion be compressed to linear or nearly linear size? (5) Can the reductions be formalized in Lean and attached directly to the imported Hamiltonian-cycle statement and a verified Boolean-contraction theorem?
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{anthropic} Anthropic, \emph{VP $\ne$ VNP over every field}, \texttt{formal-math/vp-vnp}, in particular \texttt{Statement.lean}, definitions \texttt{MainTheorem} and \texttt{MainTheoremApprox}, blob \texttt{e64db90a929defe35d5b76d6eaa9bc0c87843ad3}. \url{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}.
+\bibitem{eth} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, \texttt{formal-math/eth/README.md}. \url{https://github.com/anthropics/formal-math/tree/main/eth}.
+\bibitem{openai} OpenAI, mathematical manuscript catalogue, families 378 and 379, \texttt{CONTENTS.md}, blob \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}. \url{https://github.com/openai/math/blob/main/CONTENTS.md}.
+\bibitem{proveit} ProveIt, \emph{Rank-compressed signed tensor networks for exact degree-constrained forest counting}, imported Boolean contraction theorem \texttt{thm:import} in theorem index, blob \texttt{2de748a0f750e9f895324a3c88a4c7b1b6e5fd89}. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/results-02.md}. The index is a catalogue of research packets, not an independent formal validation.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, README, blob \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}. \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{sutner} K. Sutner, A. Satyanarayana, C. Suffel, The complexity of the residual node connectedness reliability problem, \emph{SIAM J. Comput.} 20 (1991), 149--155. \url{https://doi.org/10.1137/0220009}.
+\bibitem{brown} J. I. Brown, L. Mol, On the roots of the node reliability polynomial, \emph{Networks} 68 (2016), 238--246. \url{https://arxiv.org/abs/1607.08496}.
+\bibitem{weighted} J. Liu, P. Lu, C. Zhang, FPTAS for counting weighted edge covers, \emph{ESA 2014}, LNCS 8737, 654--665. \url{https://dblp.org/rec/conf/esa/LiuLZ14.html}.
+\bibitem{bcr} J. Bochnak, M. Coste, M.-F. Roy, \emph{Real Algebraic Geometry}, Springer, 1998 (semialgebraic choice, curve selection, and Puiseux parametrization).
+\end{thebibliography}
+\end{document}

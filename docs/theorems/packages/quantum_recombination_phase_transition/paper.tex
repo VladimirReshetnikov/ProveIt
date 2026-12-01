@@ -1,0 +1,72 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=0.9in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,xcolor,enumitem,fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+ urlcolor=blue!45!black,pdftitle={Two scales of quantum decorrelation},
+ pdfauthor={Research manuscript prepared with ChatGPT}}
+\urlstyle{same}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parskip}{3pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Two scales of quantum decorrelation}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\e}{\varepsilon}
+\newcommand{\bs}{\mathrm{bisep}}
+\DeclareMathOperator{\supp}{supp}
+\title{\vspace{-1.2em}\textbf{Two scales of quantum decorrelation}\\[6pt]
+ \large A sharp entanglement threshold, a universal cut-size transition,\\
+ and the entropy spectrum of weighted recombination}
+\author{Research manuscript prepared with ChatGPT}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study independent donor recombination, which forms an output by routing each
+subsystem to one of several independent copies of a quantum state. Starting from
+the weighted-donor identities in the ProveIt theorem catalog, we determine the
+sharp loss of genuine multipartite entanglement for generalized GHZ states with
+rare-branch probability $e^{-\alpha n^2}$. The exact separability criterion has
+two asymptotically exhaustive contributions: exponentially many balanced cuts
+and the $n$ one-site cuts. Their competition yields an explicit phase boundary
+depending on the multiplicity of the largest donor weight. When that weight is
+unique, the boundary is the universal value $\alpha=\log4$, independent of the
+donor bias. We give a constructive biseparable decomposition, a logistic law for
+cut sizes, and a finite rational example that is biseparable while having
+negative partial transpose across every cut. In parallel, the accepted sharp
+entropy coefficient yields a Gaussian cutoff at $\log n/H(p)$ and complete
+logarithmic tail exponents. The same rare-GHZ family nearly attains the entropy
+profile while remaining genuinely entangled for order $n$ rounds. The
+entanglement theorem is proved directly; the entropy transfer uses the stated
+repository input. Priority and significance are assessed separately from
+the mathematical proofs.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\input{sections/introduction}
+\input{sections/entanglement}
+\input{sections/entropy}
+\input{sections/separation}
+\input{sections/verification}
+\input{sections/references}
+\end{document}

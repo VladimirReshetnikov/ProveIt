@@ -1,0 +1,65 @@
+VALIDATION RECORD
+=================
+Manuscript: Two scales of quantum decorrelation
+Date: December 1, 2026
+
+Mathematical review
+-------------------
+The written proof was read independently against the stated definitions.
+The final integrated review found no material theorem/proof contradiction.
+Two boundary formulations were tightened during review: the one-site branch
+is stated near t=alpha*n/h+O(1), and the biseparable/all-cut-NPT interval
+uses explicit +/-delta/n margins. These changes are present in the final PDF.
+
+Exact finite checks
+-------------------
+code/verify_entanglement.py:
+  30 rational cases compare cumulant formulas with independent enumeration
+  of donor bits. Trace, positivity, and one-site marginals also verified.
+  The three-qubit biseparable/all-cut-NPT certificate is checked exactly.
+
+code/gme_three_qubit_certificate.py:
+  Independently evaluates the full Binomial(16, 1/10000) expectation.
+  Both strict rational classification inequalities pass.
+
+Asymptotic diagnostics
+----------------------
+65 finite entanglement evaluations at n=16,32,64,128.
+Selected 80-versus-150-digit precision stability check passed.
+27 additional cut-profile evaluations used by the figure.
+Entropy calculations: 50 Shannon-window points, 32 logarithmic-rate points,
+and 24 tilted-window points at 90-digit precision. Kernel bounds and
+eta + deficit = 1 checks passed. Numerical agreement is diagnostic;
+the paper's proofs, not finite sampling, establish the limits.
+
+PDF validation
+--------------
+18 pages. Compiled with pdfTeX/TeX Live 2025 and all cross-references resolved.
+No overfull-box warnings or undefined references in the final compilation.
+All pages rendered and visually inspected, with the main theorem and
+rational certificate also inspected at full resolution.
+Figures are vector PDFs; PNG previews and generation code are included.
+
+Computational environment
+-------------------------
+Python 3.12.14
+mpmath 1.3.0
+numpy 2.3.5
+matplotlib 3.10.8
+scipy 1.17.0
+PyMuPDF 1.26.6 (used for PDF inspection, not required for reproduction)
+
+Recorded outputs
+----------------
+results/exact_certificates.json
+results/gme_three_qubit_certificate.json
+results/entanglement_diagnostics.json
+results/entropy_checks.json
+results/cut_profile_diagnostics.json
+
+Status
+------
+Ordinary written mathematical proofs plus exact finite computational
+certificates. No machine-checked formalization, external peer review, or
+certified priority is claimed. The entropy interpretation uses only the
+explicitly accepted repository theorem identified in source_manifest.json.

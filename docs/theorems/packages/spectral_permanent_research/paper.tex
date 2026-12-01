@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\circuit}{\mathcal C}
+\title{Permanent Hardness on Fixed Spectral Orbits\\\large A constant-overhead orthogonal filter, local border lower bounds,\\and almost perfectly conditioned correlation matrices}
+\author{Research note prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently claimed exact and border arithmetic circuit lower bounds for the permanent in Anthropic's \texttt{vp-vnp} project. We transfer the bound $\exp(\Omega((\log N)^{4/3}))$ to the permanent restricted to a neighborhood of a fixed, explicitly specified real symmetric orthogonal matrix of even order $N$. Every input has zero diagonal and the same balanced spectrum $\{+1,-1\}$. The transfer uses a three-mode orthogonal filter: from a $2n$-mode matrix $U$, it extracts the permanent of its leading $n\times n$ block as the full permanent of a $4n$-mode matrix, preserving orthogonality. A Cayley curve, symmetrization, and two truncated-series operations yield a polynomial-overhead reduction. We then prove the same exact and border lower bounds on fixed-spectrum, positive definite, unit-diagonal matrices with eigenvalues $1\pm\alpha$, for every fixed transcendental $0<\alpha<1$; indeed at each sufficiently large dimension all but finitely many $\alpha$ work. The condition number can be arbitrarily close to one. Finally, without invoking any new lower-bound claim, we prove \#P-hardness under polynomial-time reductions for exact permanent evaluation on rational symmetric orthogonal inputs in a fixed-radius neighborhood of the same base points. The imported lower bound is accepted as stipulated; the reductions are proved here. No claim of verified historical priority is made.
+\end{abstract}
+
+\section{Results and scope}
+Write $\per A=\sum_{\sigma\in S_d}\prod_{i=1}^d A_{i,\sigma(i)}$ for a $d\times d$ matrix. All circuit sizes count input variables, scalar constants, and binary $+$ and $\times$ gates. Subtraction is simulated with $-1$. Constants are arbitrary real numbers, as in the source theorem. The object is a polynomial circuit in the entries of the supplied matrix, required to agree with the permanent only on the promised input set. The circuit need not compute the permanent off that set.
+
+\paragraph{Imported input (P).} There are $a>0$ and $n_0$ such that, for every $n\ge n_0$, the generic $n\times n$ permanent over $\R$ requires more than
+\[
+ L(n)=n^{a(\log_2 n)^{1/3}}
+\]
+gates even in the Laurent-series approximation model. In that model a circuit over $\R((\varepsilon))$ computes a polynomial whose coefficients have no negative powers of $\varepsilon$ and whose constant coefficients are the coefficients of the target. This is the claimed \texttt{MainTheoremApprox} in \cite{anthropicstatement}, and the exact version follows as well. We take (P) as an assumption in accordance with the research brief, rather than independently verifying the upstream formal proof.
+
+For $Q\in O(m)$ put
+\[
+ S(Q)=\begin{pmatrix}0&Q\\Q^T&0\end{pmatrix}.
+\]
+Thus $S(Q)^2=I_{2m}$, $S(Q)^T=S(Q)$ and its trace is zero. Its eigenvalues are $+1$ and $-1$, each with multiplicity $m$. For a center $Q_m^0\in O(m)$ and $r>0$ define the promise set
+\[
+ \mathcal S_{m,r}=\{S(Q):Q\in O(m),\ \|Q-Q_m^0\|_{\Frob}<r\}.
+\]
+For $0<\alpha<1$, let $\mathcal M_{m,r,\alpha}=I_{2m}+\alpha\mathcal S_{m,r}$. We specify $Q_m^0$ in Section~\ref{sec:cayley}; it has algebraic entries. Here and below ``local'' means the entire relative neighborhood, not a finite set of test points.
+
+For a promise set $D$ define its \emph{Laurent border complexity} as the minimum size of a circuit over $\R((\varepsilon))$ with polynomial output $q_\varepsilon$ such that, at every real $A\in D$, $q_\varepsilon(A)\in\R[[\varepsilon]]$ and its constant term is $\per A$. Negative powers may occur in the polynomial away from $D$. This is more permissive than requiring coefficientwise convergence on the full space. We also consider ordinary real circuits of bounded size that approximate the permanent pointwise on $D$.
+
+\begin{theorem}[Local hardness on symmetric involutions]\label{thm:main}
+Assume (P). There are explicit algebraic centers $Q_m^0$ and constants $b>0,m_0$ such that for every $m\ge m_0$ and every $r>0$, the exact and Laurent border complexities of $\per$ on $\mathcal S_{m,r}$ exceed
+\[
+ \exp\bigl(b(\log(2m))^{4/3}\bigr).
+\]
+The same bound holds for pointwise approximation by sequences of real circuits of that bounded size. The constants in the bound are independent of $r$, which can depend arbitrarily on $m$. The exact and Laurent border statements also hold if only rational inputs in the promise set are required.
+\end{theorem}
+
+\begin{theorem}[Positive definite, fixed spectrum]\label{thm:spd}
+Assume (P). With the same centers and some absolute $b'>0$, for every sufficiently large $m$ and every $r>0$, at most $m$ parameters $\alpha\in(0,1)$ can have Laurent border complexity of $\per$ on $\mathcal M_{m,r,\alpha}$ at most $\exp(b'(\log(2m))^{4/3})$. Moreover, every fixed transcendental $\alpha\in(0,1)$ satisfies the lower bound for all sufficiently large $m$ and all $r>0$. Both statements apply also to exact circuits and ordinary pointwise approximations. Every promised matrix has diagonal $1$, spectrum $1-\alpha,1+\alpha$ with equal multiplicities, and condition number $(1+\alpha)/(1-\alpha)$.
+\end{theorem}
+In particular, for any prescribed $\eta>0$, choose a positive rational $h<\min(1,\eta/(2+\eta))$ and set $\alpha=h/e$. Then $\alpha$ is transcendental, and the matrices have condition number $<1+\eta$. Their spectral distance to $I$ is exactly $\alpha$; choosing $h$ small makes this arbitrarily small. This is not a uniform lower bound for all fixed rational $\alpha$, nor a lower bound for approximation to a fixed finite numerical tolerance.
+
+\begin{theorem}[Rational bit-model hardness, without (P)]\label{thm:bit}
+Fix any rational $r>0$. Exact permanent evaluation on rational inputs in $\mathcal S_{m,r}$ is \#P-hard under polynomial-time Turing reductions. More precisely, one oracle evaluation at order $8n$, followed by polynomial-time rational arithmetic and integer square root, recovers the permanent of any $n\times n$ zero--one matrix, for all sufficiently large $n$. The rational oracle inputs have polynomial bit length.
+\end{theorem}
+The rational hardness statement does not imply (P); the models are distinct. In particular, the arithmetic lower bounds do not establish Boolean circuit lower bounds, $\mathsf P\ne\mathsf{NP}$, or a bound on the time of arbitrary bit algorithms.
+
+\section{The three-mode orthogonal filter}\label{sec:filter}
+Use the elementary squarefree coefficient identity
+\begin{equation}\label{eq:coeff}
+ \per A=[x_1\cdots x_d]\prod_{j=1}^d\left(\sum_{i=1}^d A_{ij}x_i\right).
+\end{equation}
+It describes matrix multiplication as successive linear substitutions. We use two fixed orthogonal matrices. On intermediate modes labelled $s,a,b$ define
+\[
+ R=\begin{pmatrix}
+ 1/\sqrt2&-1/\sqrt2&0\\
+ 1/\sqrt2&1/\sqrt2&0\\
+ 0&0&1
+ \end{pmatrix}.
+\]
+The squarefree input monomial $sab$ is transformed into
+\begin{equation}\label{eq:pre}
+ \frac12(a^2-s^2)b.
+\end{equation}
+For the output filter put $W=(u\ v\ w)$, where
+\[
+ u=\frac{(1,2,3)^T}{\sqrt{14}},\qquad
+ v=\frac{(33,3,-13)^T}{\sqrt{1267}},\qquad
+ w=\frac{(-5,16,-9)^T}{\sqrt{362}}.
+\]
+These are orthonormal: the three unnormalized dot products are $0$, and the squared norms are the displayed denominators squared. Write $u\cdot x=\sum_i u_ix_i$, and similarly for $v,w$. Direct expansion gives
+\begin{align}
+ [x_1x_2x_3](u\cdot x)^2(w\cdot x)
+ &=\frac{2(-30+48-18)}{14\sqrt{362}}=0,\label{eq:kill}\\
+ [x_1x_2x_3](v\cdot x)^2(w\cdot x)
+ &=\frac{2(195-6864-891)}{1267\sqrt{362}}=2c,\label{eq:pass}\\
+ c&=-\frac{7560}{1267\sqrt{362}}\ne0.\nonumber
+\end{align}
+In particular, $c^2$ is rational and $|c|>1/4$ (use $\sqrt{362}<20$).
+
+\begin{lemma}[Exact filtering identity]\label{lem:filter}
+Let $U$ be any $2n\times 2n$ matrix, whose first $n$ indices are wanted signals and last $n$ indices are unwanted signals. There is an explicit $4n\times4n$ matrix $F(U)$, linear in the entries of $U$ up to fixed constants, such that
+\begin{equation}\label{eq:filter}
+ \per F(U)=c^n\per U_{[n],[n]}.
+\end{equation}
+If $U$ is real orthogonal, then $F(U)$ is real orthogonal.
+\end{lemma}
+\begin{proof}
+Adjoin $2n$ idle modes, two for each unwanted signal. In the order consisting of the $2n$ signal modes and then the idle pairs, let $\widetilde R$ and $\widetilde W$ act as $R$ and $W$ respectively on each disjoint triple (unwanted signal, its two idle modes); they act as the identity on the wanted signals. Define
+\[
+ F(U)=\widetilde W\,(U\oplus I_{2n})\,\widetilde R.
+\]
+Orthogonality is immediate. For the permanent, use \eqref{eq:coeff}. In each triple the pre-substitution gives \eqref{eq:pre}. The middle matrix acts only on signals, so the idle exponents remain either $(2,1)$ or $(0,1)$. After the middle substitution, the final squarefree coefficient requires total degree three in each triple, because $\widetilde W$ only mixes variables inside that triple. If the idle exponents are $(0,1)$, the signal exponent must be two, and \eqref{eq:kill} annihilates that contribution. If they are $(2,1)$, the signal exponent must be zero, and \eqref{eq:pass}, together with the pre-factor $1/2$, contributes $c$. Therefore all unwanted signals are forced absent in both the input and the output of the middle substitution. Only the leading $n\times n$ block of $U$ remains, with the product of the $n$ factors $c$. This proves \eqref{eq:filter} for arbitrary $U$.
+\end{proof}
+
+The useful feature is that the filter works with the \emph{full} permanent, rather than requiring a permanent of a submatrix as the oracle output. The two idle modes per unwanted signal account for the constant overhead. The filter is a polynomial coefficient identity; no physical implementation or postselection assumption is needed.
+
+\section{Cayley embedding and exact circuit reduction}\label{sec:cayley}
+Let $X$ be a generic real $n\times n$ matrix and let
+\[
+ K(X)=\begin{pmatrix}0&X\\-X^T&0\end{pmatrix},\qquad
+ J=\begin{pmatrix}0&I_n\\I_n&0\end{pmatrix}.
+\]
+Define
+\begin{equation}\label{eq:cayley}
+ U(t,X)=(I+tK)(I-tK)^{-1}J.
+\end{equation}
+The matrix $I-tK$ is invertible for every real $t$ because $K$ is skew-symmetric; indeed $(I-tK)^T(I-tK)=I-t^2K^2\succeq I$. The Cayley factor is orthogonal, so $U(t,X)\in O(2n)$. The series at $t=0$ is
+\[
+ U(t,X)=\left(I+2\sum_{j\ge1}t^jK^j\right)J,
+\qquad U(t,X)_{[n],[n]}=2tX+O(t^2).
+\]
+For arbitrary $m\ge4$, set $n=\lfloor m/4\rfloor$, $\ell=m-4n$, and write
+\begin{align*}
+ Q(t,X)&=F(U(t,X))\oplus I_\ell\in O(m),\\
+ Q_m^0&=F(J)\oplus I_\ell,\\
+ A(t,X)&=S(Q(t,X)).
+\end{align*}
+These are the promised explicit centers. For fixed real $X$, $Q(t,X)\to Q_m^0$ as $t\to0$. By Lemma~\ref{lem:filter} and the block form of $S$,
+\begin{equation}\label{eq:key}
+ [t^{2n}]\per A(t,X)=c^{2n}2^{2n}(\per X)^2.
+\end{equation}
+To see the block step, each permutation contributing to $\per S(Q)$ sends all first-block rows to second-block columns and conversely. The choices are independent, giving $\per S(Q)=\per Q\,\per Q^T=(\per Q)^2$. Padding with identity leaves the permanent unchanged.
+
+\begin{lemma}[Polynomial-overhead extraction]\label{lem:extract}
+Suppose a size-$s$ circuit over $\R$ agrees with $\per$ on $\mathcal S_{m,r}$. There is a circuit for the generic $n\times n$ permanent of size at most $C(n^6+n^4s)$, where $C$ is independent of $m,r,s$. The construction also gives the Laurent border version when the input circuit is a Laurent approximation on $\mathcal S_{m,r}$.
+\end{lemma}
+\begin{proof}[Exact case]
+Substitute the entries of $A(t,X)$ into the circuit, keeping series coefficients through degree $2n$. The coefficient of $t^j$ in the Cayley factor is $2K^j$ for $j\ge1$, and the constant is $I$. The necessary matrix powers and fixed linear substitutions take $O(n^4)$ gates using ordinary cubic matrix multiplication. Represent each series by its first $2n+1$ coefficients; addition costs $O(n)$ scalar gates and multiplication $O(n^2)$. A circuit of size $O(n^4+n^2s)$ therefore produces the left side of \eqref{eq:key}, divided by the fixed nonzero constant $c^{2n}2^{2n}$.
+
+Why is the output the polynomial $(\per X)^2$ even though the original circuit is promised correct only locally? For each real $X$, the two rational functions of $t$ agree for all sufficiently small real $t$, by the definition of $Q_m^0$. Their series agree at zero. Since the extracted coefficients are polynomials in $X$, equality at all real $X$ is a polynomial identity.
+
+To remove the square, substitute $I_n+zX$ for $X$ in the recovered circuit for $(\per X)^2$ and compute coefficients through degree $n$ in $z$. This costs $O(n^6+n^4s)$ gates by the same series simulation. Write the resulting coefficients as $g_j$. The polynomial $H(z)=\per(I_n+zX)$ has $H(0)=1$. Thus its coefficients satisfy
+\[
+ h_0=1,\qquad h_j=\frac12\left(g_j-\sum_{i=1}^{j-1}h_i h_{j-i}\right)
+ \quad(1\le j\le n).
+\]
+This recursion uses $O(n^2)$ gates and yields $h_n=\per X$. All divisions are by fixed nonzero constants and can be implemented as multiplication. This proves the exact assertion.
+\end{proof}
+
+\section{Border complexity and local promises}\label{sec:border}
+\begin{proof}[Proof of the Laurent part of Lemma~\ref{lem:extract}]
+Let $q_\varepsilon$ be the output polynomial of a size-$s$ Laurent circuit, with the stated pointwise constant term on the promise set. Substitute $A(t,X)$ before extracting in $t$. This is a rational function of $t,X$ with coefficients in $\R((\varepsilon))$, with a common denominator $D(t,X)$ independent of $\varepsilon$ and satisfying $D(0,X)=1$ (a sufficiently high power of $\det(I-tK)$ suffices). Each of its finitely many negative Laurent coefficient functions, after clearing the denominator, vanishes on a nonempty real open set in $(t,X)$: choose a bounded open box of $X$ and a sufficiently small interval of $t$, on which the matrices lie in the promise set. Hence every negative coefficient is identically zero. Its constant Laurent coefficient is identically $\per A(t,X)$ by the same argument.
+
+The expansion at $t=0$ of $D^{-1}$ has coefficients polynomial in $X$ and independent of $\varepsilon$. It follows that truncation in $t$ gives a polynomial in $X$ over $\R[[\varepsilon]]$ with constant Laurent coefficient exactly the right side of \eqref{eq:key}. In particular there is no exchange of analytic limits here: the coefficient statement follows from multiplication by a fixed formal denominator inverse. Run the square-removal recursion from the exact proof with $h_0=1$; it is a polynomial operation in the extracted coefficients, so its Laurent residue gives exactly $\per X$. The same gate count applies, now over $\R((\varepsilon))$. This is an approximation in precisely the sense of (P).
+\end{proof}
+
+For completeness we relate the Laurent promise model to ordinary pointwise real approximation; this also provides the finite-parameter definability needed later. Only elementary facts about finite-dimensional polynomial spaces and the standard transfer principle for real closed fields are used.
+
+\begin{lemma}[Equivalence of border models on bounded sets]\label{lem:border}
+Let $D\subseteq\R^d$ be bounded, and $f$ a polynomial. For fixed $s$ the following are equivalent:
+\begin{enumerate}
+\item a size-$s$ Laurent circuit has no negative powers and has residue $f(x)$ at each $x\in D$;
+\item a sequence of size-at-most-$s$ real circuits converges pointwise to $f$ on $D$;
+\item for every $\delta>0$ there is a real circuit of size at most $s$ with $|q(x)-f(x)|<\delta$ for all $x\in D$.
+\end{enumerate}
+If $D$ is defined by a first-order formula over the reals with algebraic coefficients and real parameters, condition 3 is likewise first-order in those parameters with algebraic coefficients.
+\end{lemma}
+\begin{proof}
+All size-$s$ outputs have degree at most $2^s$. Together with $f$ they lie in a fixed finite-dimensional vector space of polynomials. The restrictions to $D$ form a finite-dimensional quotient space. Finitely many evaluations at points of $D$ separate this space (choose them successively to reduce the common kernel). Consequently pointwise convergence implies convergence of all coefficients in a basis of restrictions. These basis functions are bounded on $D$, so convergence is uniform. This proves 2 implies 3, and the reverse follows by taking $\delta=1/k$.
+
+For 1 implies 3, there are finitely many Laurent constants in the circuit. The output has finite degree as a polynomial in those constants and in $x$. Truncate all constants at sufficiently high positive order so that every coefficient of the output at powers $\varepsilon^j$ with $j\le0$ is unchanged; this is possible since their valuations and the degree in the constants are finite. The result is a Laurent polynomial in $\varepsilon$ with polynomial coefficient functions. Negative coefficient functions vanish on $D$ and the constant one equals $f$ there. The positive coefficient functions are bounded on $D$, so evaluating at a sufficiently small positive real $\varepsilon$ gives uniform error $<\delta$, with no increase in circuit size.
+
+For 3 implies 1, there are finitely many circuit topologies with at most $s$ gates and $d$ variables, including the possible positions of constant gates. At least one topology attains arbitrarily small uniform errors. On that topology output coefficients are polynomial functions of the finitely many constants. Choose the finite separating evaluations just described for the space spanned by all degree-at-most-$2^s$ polynomials and $f$. The assertion that for every $\delta>0$ some choice of constants has errors $<\delta$ at those finitely many points is a first-order statement in real closed fields with real coefficients. It holds over $\R$, and hence over the real closed Puiseux field $\bigcup_{k\ge1}\R((\varepsilon^{1/k}))$ by real closed field transfer \cite{bcr}. Take $\delta=\varepsilon$. The finite tuple of constants belongs to a common Puiseux extension $\R((\varepsilon^{1/k}))$. Their output errors at the separating points have strictly positive valuation. Evaluation is an invertible linear coordinate map on the restriction space (after choosing a minimal separating set), with real coefficients. Thus at every point of $D$ the output error has strictly positive valuation. Rename $\varepsilon^{1/k}$ as the formal variable to obtain the required Laurent circuit. The first-order definability in the last assertion follows directly by quantifying over $\delta$, the constant gates of each of the finitely many topologies, and the input points of $D$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:extract} and (P) give
+\[
+ C(n^6+n^4s)>L(n).
+\]
+Therefore $s>\exp(b(\log(2m))^{4/3})$ for some $b>0$ and all sufficiently large $m$, since $n=\lfloor m/4\rfloor$ and polynomial factors are absorbed into the exponent. The proof holds for every $r>0$. The real approximation statement follows from Lemma~\ref{lem:border}, since orthogonal entries are bounded by one.
+
+For rational inputs, $O(m,\Q)$ is dense in $O(m,\R)$. One proof uses the Cayley parametrization on the component near identity: approximate a real skew-symmetric parameter by a rational skew-symmetric matrix. More generally for $Q\in O(m,\R)$ some diagonal sign matrix $D$ makes $I+DQ$ invertible; the multilinear polynomial $\det(I+\diag(z_i)Q)$ has constant term $1$ and hence cannot vanish on every sign vector. Apply the rational Cayley approximation to $DQ$ and multiply by $D$. This density persists inside an open relative ball. Exact polynomial identities and each Laurent coefficient identity extend from the rational points to the real points by continuity. This proves the rational-promise claims.
+\end{proof}
+
+\section{A fixed two-point spectrum with condition number near one}\label{sec:spd}
+The key interpolation uses a single scalar, while each individual circuit is promised a \emph{fixed} spectrum. For fixed $S=S(Q)$ the polynomial
+\[
+ P_S(z)=\per(I_{2m}+zS)
+\]
+is even and has degree at most $2m$. Indeed, conjugation by $\diag(I_m,-I_m)$ changes $S$ to $-S$ and leaves the permanent unchanged: every row and corresponding column are multiplied by the same sign. The leading coefficient $[z^{2m}]P_S(z)$ is $\per S$. For any distinct $\alpha_0,\dots,\alpha_m\in(0,1)$, Lagrange interpolation in $z^2$ yields
+\begin{equation}\label{eq:interp}
+ \per S=\sum_{i=0}^m\frac{\per(I+\alpha_i S)}{\prod_{j\ne i}(\alpha_i^2-\alpha_j^2)}.
+\end{equation}
+There is no need to approximate the interpolation weights, which are allowed real constants.
+
+\begin{proof}[Proof of Theorem~\ref{thm:spd}]
+Suppose $m+1$ distinct parameters admit Laurent circuits of size at most $s$ on their respective fixed-spectrum promises. In each one substitute the affine entries of $I+\alpha_iS$ in the variable matrix $S$ and combine the outputs by \eqref{eq:interp}. The result is a Laurent circuit on $\mathcal S_{m,r}$ of size $O((m+1)(s+m^2))$; the bound is also valid for exact circuits. The constant terms agree by interpolation and the negative powers vanish pointwise. Theorem~\ref{thm:main} rules this out when $s\le \exp(b'(\log(2m))^{4/3})$ for any sufficiently small fixed $b'>0$, and $m$ sufficiently large. Consequently the set of such easy parameters has cardinality at most $m$.
+
+To eliminate the finite exceptional set for transcendental parameters, first take $r$ rational. For fixed $m,r,s$, the set of easy parameters is semialgebraic over the field of real algebraic numbers. Indeed by Lemma~\ref{lem:border} it is described by the formula that for every $\delta>0$ some real size-$s$ circuit approximates uniformly to error $<\delta$ on $\mathcal M_{m,r,\alpha}$. The promise can be expressed with real variables $Q$ satisfying $Q^TQ=I$, the strict polynomial squared-distance inequality, and $M=I+\alpha S(Q)$. All coefficients of the center are algebraic. Quantification over circuit constants and the finite disjunction of topologies introduces no nonalgebraic coefficient. Quantifier elimination for real closed fields therefore proves the semialgebraicity. A finite semialgebraic subset of $\R$ defined over the real algebraic numbers contains only algebraic points: otherwise its defining polynomial signs would be constant on a small interval about a transcendental member. Since this set is finite, every transcendental parameter is hard. For arbitrary $r>0$ choose a positive rational $r'<r$; a circuit on the larger promise would also be a circuit on the smaller one. This proves the transcendental assertion for all radii, with the same lower bound. Lemma~\ref{lem:border} handles ordinary pointwise convergence.
+
+Finally $I+\alpha S(Q)$ is real symmetric, has diagonal $1$, and eigenvalues $1\pm\alpha$, both positive. The stated condition number follows. Its determinant $(1-\alpha^2)^m$ and trace $2m$ are fixed throughout the promise set.
+\end{proof}
+
+\section{A single rational oracle call}\label{sec:bit}
+\begin{proof}[Proof of Theorem~\ref{thm:bit}]
+Let $X$ be zero--one of size $n$, take $m=4n$, and use $t=2^{-10(n+1)^2}$. The top-left block of \eqref{eq:cayley} is exactly
+\[
+ 2tB,\qquad B=X(I+t^2X^TX)^{-1}.
+\]
+This follows by multiplying the inverse block matrix, or from the odd terms in the Cayley series. As $\|X\|_2\le n$, we have $\|B-X\|_2\le n^3t^2$. In particular its entries have absolute value at most $2$. The elementary telescoping bound for permanents gives
+\[
+ |\per B-\per X|\le n!\,n\,2^{n-1}n^3t^2.
+\]
+Using $|\per B|\le n!2^n$ and $|\per X|\le n!$, the difference between their squares is bounded by
+\[
+ 2(n!2^n)^2n^4t^2<1/8.
+\]
+Here the final inequality follows from the choice of $t$, $n!\le n^n$, and $\log_2 n\le n$. Lemma~\ref{lem:filter} and symmetrization give
+\[
+ \per A(t,X)=\kappa(\per B)^2,\qquad
+ \kappa=c^{2n}(2t)^{2n}\in\Q_{>0}.
+\]
+We have $\kappa> 2^{-2n}t^{2n}$, so its inverse requires only polynomial bit length. The ideal orthogonal matrix $A(t,X)$ may have algebraic irrational entries because the fixed filters do. We now approximate it by an exactly orthogonal rational input.
+
+Choose positive rational $\delta=\kappa/(16(8n)!\,8n)$. Approximate the constant-size matrices $R,W$ by exactly orthogonal rational matrices $R',W'$ within operator norm $\delta/2$ each (or any smaller accuracy). This is possible in polynomial bit time by the sign-matrix/Cayley construction in the proof of Theorem~\ref{thm:main}: the inverse Cayley parameters of these fixed algebraic matrices are fixed algebraic numbers, which can be rounded to dyadic rationals to the requisite precision. The Cayley transform of real skew matrices $H,H'$ satisfies
+\[
+ \|(I+H)(I-H)^{-1}-(I+H')(I-H')^{-1}\|_2\le2\|H-H'\|_2,
+\]
+by the inverse-difference identity and $\|(I-H)^{-1}\|_2\le1$. Thus the approximation is polynomial in the requested bit precision. The rational signal matrix $U(t,X)$ can be computed by exact rational linear algebra in polynomial bit time. Replacing the filters by $R',W'$ gives a rational orthogonal $Q'$, and hence an exactly symmetric rational orthogonal $S'=S(Q')$. The product of orthogonal matrices is norm-preserving, and the disjoint filters have operator norm error equal to the maximum of the block errors. It follows that $\|Q'-Q(t,X)\|_2\le\delta$, and the entrywise error of $S'$ is at most $\delta$.
+
+For sufficiently large $n$, the promised radius is respected: from the Cayley identity, $\|U(t,X)-J\|_{\Frob}\le2t\|K\|_{\Frob}\le2\sqrt2 nt$. The filter approximation contributes at most $\sqrt m\,\delta$ to the Frobenius distance, so $\|Q'-Q_m^0\|_{\Frob}<r$. Both $S'$ and $A(t,X)$ have entries of absolute value at most one. Another telescoping estimate gives
+\[
+ |\per S'-\per A(t,X)|\le(8n)!\,8n\,\delta=\kappa/16.
+\]
+Combining the two errors, $\per S'/\kappa$ lies within $1/8+1/16<1/2$ of the nonnegative integer $(\per X)^2$. Round to that integer and take its exact integer square root. This uses one rational oracle call. The bit length of each constructed entry is polynomial in $n$: the requested precision is $O(n^3+n\log n)$, the filters have constant size, and the signal inverse is a polynomial-size rational linear algebra operation. The exact rational oracle answer has polynomial bit length as well, by taking a common denominator equal to the product of entry denominators and using $|\per S'|\le(8n)!$. The postprocessing is polynomial. The finite remaining small values of $n$ can be handled directly. Valiant's \#P-completeness theorem for the zero--one permanent \cite{valiant} now gives the stated hardness.
+\end{proof}
+
+\section{Relation to the supplied research and limitations}
+The central imported theorem is Anthropic's exact and border permanent lower bound, stated in \texttt{vp-vnp/Statement.lean} \cite{anthropicstatement,anthropicreadme}. The OpenAI catalogue and the ProveIt theorem index were inspected to select a restricted permanent problem rather than redoing a generic complexity lower bound. The ProveIt index already lists work on near-identity stochastic permanents, local optical probabilities, and other structured permanent problems \cite{proveit}; some later attempts to retrieve detailed ProveIt result files returned a GitHub 404, so the comparison is catalogue-level rather than a comprehensive manuscript comparison. This note instead constrains the entire matrix to a balanced two-point spectral orbit and uses a full-permanent filter. AxiomMath's totally real/CM extended Riemann hypothesis \cite{axiom} is not needed: the new transfer is algebraic, not number theoretic. The OpenAI collection \cite{openai} is contextual rather than a logical dependency.
+
+Grier and Schaeffer proved \#P-hardness of real orthogonal permanents and exact positive semidefinite permanents \cite{grier}. Thus generic hardness of orthogonal or positive semidefinite permanents is not a new claim. The distinguishing assertions here are the explicit constant-overhead full-permanent reduction, exact and Laurent-border arithmetic lower bounds on a single local zero-diagonal symmetric involution orbit, and a transfer to fixed, arbitrarily well-conditioned two-eigenvalue correlation matrices. A targeted literature search did not establish whether these particular consequences or equivalent filters have appeared elsewhere. They are candidate research contributions with supplied proofs, not a certified first-in-literature claim.
+
+\paragraph{Verification status.} The new proofs are ordinary mathematical proofs, not a completed Lean formalization. The accompanying Python script checks the gadget's orthogonality and coefficient identities exactly, verifies the full filter for a symbolic $2\times2$ input, and tests small Cayley, symmetrization and interpolation examples at high precision. These computations are supplemental; the asymptotic conclusions rely on the symbolic arguments above and, for the arithmetic claims, (P). The real-closed-field transfer and quantifier elimination are standard classical mathematics. The proof does not use the unverified source assumptions other than (P).
+
+\paragraph{Further research questions.} Can the finite exceptional set in Theorem~\ref{thm:spd} be eliminated for every fixed rational $\alpha$, in particular $\alpha=1/2$? Can a rational constant-size filter replace the algebraic filter, giving an entirely rational exact identity instead of a precision-assisted rational reduction? Does a comparable construction give lower bounds on the permanent of rank-half orthogonal projections ($\alpha=1$), or on an isospectral orbit with every off-diagonal entry nonnegative? Can the local border reduction be formalized by reusing the source's \texttt{Approximates} definition? Can meaningful finite-error lower bounds follow from the same filter with a controlled rate of convergence? None of these stronger questions is claimed resolved here.
+
+\begin{thebibliography}{9}
+\bibitem{anthropicstatement} Anthropic, \emph{VP $\ne$ VNP over every field}, Lean statements, \texttt{vp-vnp/Statement.lean}, blob \texttt{e64db90a929defe35d5b76d6eaa9bc0c87843ad3}. \url{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}.
+\bibitem{anthropicreadme} Anthropic, \emph{VP $\ne$ VNP over every field}, project README and research manuscript, README blob \texttt{20bb96a82948c9e04ebba09a7b3ee46929cbda8b}. \url{https://github.com/anthropics/formal-math/tree/main/vp-vnp}; \url{https://hexagonmath.org/2611.00954v1}.
+\bibitem{openai} OpenAI, \emph{Mathematical research manuscripts and supporting proof artifacts}, catalogue \texttt{CONTENTS.md}, blob \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}. \url{https://github.com/openai/math}.
+\bibitem{proveit} V. Reshetnikov, \emph{ProveIt theorem catalogue}, \texttt{docs/theorems/README.md}, blob \texttt{4eaf49f4818886c0ca84ac6b6f68bf952c666d07}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, README blob \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}. \url{https://github.com/AxiomMath/erh-totally-real}.
+\bibitem{grier} D. Grier and L. Schaeffer, New Hardness Results for the Permanent Using Linear Optics, \emph{33rd Computational Complexity Conference}, LIPIcs 102 (2018), 19:1--19:29. \url{https://doi.org/10.4230/LIPIcs.CCC.2018.19}.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \url{https://doi.org/10.1016/0304-3975(79)90044-6}.
+\bibitem{bcr} J. Bochnak, M. Coste and M.-F. Roy, \emph{Real Algebraic Geometry}, Springer, 1998. Standard real closed field transfer, quantifier elimination and Puiseux series.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,102 @@
+\section{Computation, reproducibility, and remaining scope}
+\label{sec:verification}
+
+\subsection{Finite evaluation without enumerating the donor copies}
+
+There may be exponentially many donors, but the diagonal sequence needed
+for the exact criterion can be computed from $n$ power sums. This is useful
+both for checking examples and for reproducing the figures. For
+$T=\sum_jw_jB_j$ with independent Bernoulli$(\e)$ variables, write $c_\ell$
+for its cumulants and $M_k=\E T^k$, with $M_0=1$. The identity
+\[
+ \log\E e^{sT}=\sum_j\log(1+\e(e^{sw_j}-1))
+\]
+and the exponential generating function for Stirling numbers give
+\begin{align}
+ c_\ell&=s_\ell^t\sum_{j=1}^{\ell}(-1)^{j-1}(j-1)!
+             \left\{\begin{matrix}\ell\\j\end{matrix}\right\}\e^j,
+ \qquad s_\ell=\sum_i p_i^\ell,\label{eq:cumulants}\\
+ M_k&=\sum_{j=1}^k\binom{k-1}{j-1}c_jM_{k-j},\label{eq:moments}\\
+ d_k&=\sum_{j=0}^{n-k}(-1)^j\binom{n-k}{j}M_{k+j}.
+ \label{eq:numeric-d}
+\end{align}
+Equation~\eqref{eq:moments} follows by differentiating the moment generating
+function as a formal power series. Equation~\eqref{eq:numeric-d} is the
+binomial expansion of \eqref{eq:dk}. These are exact algebraic identities.
+A direct implementation uses polynomially many arithmetic operations in
+$n$, in addition to powering the $s_\ell$; it does not enumerate $r^t$
+donors. The bit complexity and the precision required by cancellation are
+separate issues. We claim no uniform fast bit-complexity theorem here.
+
+\subsection{What was actually checked}
+
+The package contains the complete proof, all figure sources, and recorded
+computational outputs. Exact rational checks compare
+\eqref{eq:cumulants}--\eqref{eq:numeric-d} with an independent enumeration
+over donor bits for 30 small cases. They also verify positivity, trace one,
+and preservation of the one-site marginals. The three-qubit example in
+Section~\ref{sec:certificate} has a separate exact verification based on
+the full binomial distribution of its 16 donor bits.
+
+The high-precision diagnostics evaluate the entanglement criterion in 65
+cases, at $n=16,32,64,128$, for both unique and tied donor maxima and for
+uniform donors. A selected nontrivial case was cross-checked at 80 and 150
+decimal digits. The cut-profile figure adds 27 finite evaluations.
+The entropy script checks 50 points in the Shannon window, 32 logarithmic
+tail points, and 24 tilted-window points, using 90-digit arithmetic. It
+checks the exact identity $\eta_n+(1-\eta_n)=1$ and the proved kernel bounds.
+All recorded checks passed. These are diagnostics and exact finite
+certificates, not a numerical proof of an asymptotic theorem.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/entanglement_phase.pdf}
+\caption{Left: the limiting constant correction to the real entanglement
+transition center, before rounding to an integer round. A unique maximum
+gives the universal kink at $\alpha=\log4$; tied maxima shift it.
+Right: the normalized one-site contribution in the exact GME criterion,
+computed from moments, against the logistic law. The plotted parameter
+$u$ includes the necessary $\log(2n)$ finite-size shift.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Interpretation and limits of the result}
+
+The limit holds for each fixed donor vector. The errors are not claimed
+uniform as two donor probabilities approach a tie. Thus the discontinuity
+of the asymptotic phase boundary when the multiplicity $m$ changes does
+not contradict continuity of every finite-$n$, finite-$t$ state in $p$.
+Likewise, the exact uniform law has bounded-width entropy profiles, while
+fixed nonuniform laws have a Gaussian window of order $\sqrt{\log n}$.
+The nearly uniform joint limit is a different problem, with classical
+trie antecedents \cite{Knessl}; it is not claimed as a new result here.
+
+The first biseparable time is an integer. Our real centers locate it to
+vanishing boundary bands, but do not decide a sequence of integer rounds
+that lies inside those bands. Biseparability, full separability, and
+positive partial transpose are distinct properties. Only the properties
+expressly identified in the statements are asserted.
+
+The source packet provides a sufficient GHZ survival inequality. At
+$\e=e^{-n^2}$, the estimate obtained from its bound by using
+$b_n\le n$ and $q_n\ge a^{nt}$ guarantees survival up to roughly
+$n/(2h)$. The theorem here locates the actual boundary near $n/h$,
+including the constant correction and the new change of cut-size regime.
+It also gives a constructive biseparable certificate after the boundary.
+
+\subsection{Research status and further questions}
+
+The entanglement proof is complete in ordinary finite-dimensional
+mathematics. The entropy interpretation uses precisely
+Proposition~\ref{prop:import}, accepted as requested. The common kernel
+and large-deviation arguments are supplied in full. No Lean compilation
+or external peer review is claimed. The dated literature comparison in
+\texttt{literature\_review.txt} records the sources checked and the exact
+novelty boundary. It does not turn a negative search result into proof of
+priority or into an established breakthrough designation.
+
+Three natural questions remain outside the theorem: uniform joint limits
+when the donor law approaches a tie; entanglement lifetimes with a
+nonvanishing initial resource or bounded-below local eigenvalues; and
+copy-efficient physical implementations of the multi-round map. They
+are research directions, not claims proved by the present argument.

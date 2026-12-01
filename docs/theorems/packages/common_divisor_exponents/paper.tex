@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks,pdftitle={The three-to-four transition for common divisor exponents},pdfauthor={Research note (AI-assisted derivation)}]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\Leb}{\operatorname{Leb}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\dimH}{\dim_{\mathrm H}}
+\newcommand{\dimB}{\overline{\dim}_{\mathrm B}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calK}{\mathcal K}
+\DeclareMathOperator{\diam}{diam}
+\title{\textbf{The three-to-four transition for common divisor exponents}\\[5pt]\large Exact dimensions of intersections of Poisson--Dirichlet subsum sets, and arithmetic limit theorems}
+\author{Research note (AI-assisted derivation)}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For independent partitions $P_1,\ldots,P_k$ of law $\PD(1)$, let $K_i$ be the compact set of all subsums of $P_i$. We prove that their common intersection has almost surely Hausdorff dimension $\max\{1-k(1-\log2),0\}$. For $k=2,3$ this dimension is attained in every neighborhood of both endpoints; for $k\ge4$ the intersection is exactly $\{0,1\}$. We also prove the interior upper packing estimate for approximate intersections, and a mixed-parameter version for independent $\PD(\theta_i)$ partitions away from the critical boundary. The proof uses a first-stick transversality argument for upper bounds and a regenerative amplification of generic affine slicing for lower bounds. Under the accepted prime-predecessor Poisson--Dirichlet theorem (OpenAI Math, family 011), the result gives a sharp macroscopic transition for simultaneous divisor exponents of independent random prime predecessors. The accepted joint limit for consecutive integers in ProveIt yields the corresponding two-integer law, even conditional on any fixed pair of prime-factor-count residues. The geometric theorem is independent of these analytic inputs. The continuum dimension result is distinguished from the classical discrete three-versus-four results for random permutations; priority is not asserted without further literature review.
+\end{abstract}
+\tableofcontents
+
+\section{Main theorem and interpretation}
+All logarithms are natural. For $\theta>0$ let $U_1,U_2,\ldots$ be independent with density $\theta(1-u)^{\theta-1}$ on $(0,1)$ and set
+\[
+ R_0=1,\quad R_j=\prod_{h=1}^j(1-U_h),\quad B_j=R_{j-1}U_j.
+\]
+Then $\sum B_j=1$ almost surely; the decreasing rearrangement has law $\PD(\theta)$ (in the one-parameter convention). Its subsum set
+\[
+ K=K(B)=\left\{\sum_{j\ge1}b_jB_j:b_j\in\{0,1\}\right\}
+\]
+is unchanged by rearrangement. It is compact, contains $0,1$, and satisfies $1-K=K$. Let $K_i$ be independent sets from parameters $\theta_i>0$, and define
+\[
+ d_i=\min\{1,\theta_i\log2\},\qquad D=\sum_{i=1}^k d_i-(k-1),\qquad J=\bigcap_{i=1}^k K_i.
+\]
+For a compact interval $I\subset[0,1]$ and $\eps>0$, define $M_\eps(\mathbf K;I)$ to be the maximum number of points of $I$, separated pairwise by at least $\eps$, whose distances from every $K_i$ are at most $\eps$. The empty maximum is zero. This definition counts separated \emph{locations}, not choices of divisor tuples.
+
+\begin{theorem}[Mixed-parameter intersection law]\label{thm:mixed}
+For fixed $k\ge2$, almost surely the following hold.
+\begin{enumerate}
+\item If $D>0$, then $\dimH J=D$, and for every $a\in(0,1)$,
+\[
+ \dimH(J\cap(0,a))=\dimH(J\cap(1-a,1))=D.
+\]
+\item If $D<0$, then $J=\{0,1\}$. If $D=0$, then $\dimH J=0$; whether there are additional common points at the critical boundary is not settled here.
+\item For every compact interval $I\subset(0,1)$ and every $\eta>0$, for all sufficiently small $\eps$ (depending on the realization, $I$ and $\eta$),
+\[
+ M_\eps(\mathbf K;I)\le \eps^{-\max(D,0)-\eta}.
+\]
+If $D<0$, the stronger conclusion $M_\eps(\mathbf K;I)=0$ holds for all sufficiently small $\eps$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[The sharp threshold at parameter one]\label{cor:one}
+For independent $\PD(1)$ partitions,
+\[
+ \boxed{\quad \dimH J=\max\{1-k(1-\log2),0\}.\quad}
+\]
+The values for $k=1,2,3$ are $\log2$, $2\log2-1$, and $3\log2-2$, respectively. If $k\ge4$, $J=\{0,1\}$ almost surely. For $k=2,3$, the common exponents accumulate at both endpoints in a set of the stated positive Hausdorff dimension.
+\end{corollary}
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+$k$ & dimension & structure \\
+\midrule
+1 & $0.693147\ldots$ & one subsum set \\
+2 & $0.386294\ldots$ & positive-dimensional common set \\
+3 & $0.079442\ldots$ & positive-dimensional common set \\
+4 or more & $0$ & endpoints only \\
+\bottomrule
+\end{tabular}
+\end{center}
+The endpoint assertion is essential: for any realization $J$ is nonempty, so a generic-codimension heuristic alone cannot justify the theorem. Likewise the three-set lower bound is not an implication of a convolution being absolutely continuous. A proof must control the particular fixed diagonal where all normalized exponents agree, not a typical translate of it.
+
+\section{Single-set geometry: a self-contained proof}\label{sec:single}
+Write $N_\eps(E)$ for the minimum number of intervals of length $\eps$ covering a compact subset of the line, or the analogous cube covering number in higher dimensions. Constant factors in scale do not affect box dimension.
+
+\begin{lemma}[Dimension of one subsum set]\label{lem:single}
+Almost surely, for a $\PD(\theta)$ subsum set $K$,
+\[
+ \dimH K=\dimB K=\min(1,\theta\log2).
+\]
+The Bernoulli subsum measure $\mu_B$ (fair independent bits, conditional on $B$) has finite $s$-energy almost surely for each $0<s<\min(1,\theta\log2)$.
+\end{lemma}
+\begin{proof}
+The variables $-\log(1-U_j)$ are independent exponentials of rate $\theta$, so $-\log R_j/j\to1/\theta$ almost surely by the strong law. Given the first $j$ bits, the remaining sum lies in an interval of length $R_j$; hence $N_{R_j}(K)\le 2^j$. Taking the least $j$ with $R_j\le\eps$, the strong law implies $j/\log(1/\eps)\to\theta$. Together with $K\subset[0,1]$, this gives the upper bound.
+
+For the lower bound, draw two independent bit sequences $b,c$ and condition on the sticks. With probability $2^{-j}$ their first differing coordinate is $j$. Let $Z_j$ be the difference of their normalized independent tail subsums, with values in $[-1,1]$. The sign at $j$ is symmetric and independent of the tail bits. Conditional on the environment, write
+\[
+ Q_j=\EE_{\sigma,Z_j}\left|\sigma U_j+(1-U_j)Z_j\right|^{-s},\qquad
+ \sigma\in\{-1,1\}\text{ uniform}.
+\]
+Their distance on this event is $R_{j-1}$ times the absolute value inside the expectation. Thus by nonnegative integration the $s$-energy is
+\begin{equation}\label{eq:energy}
+ I_s(\mu_B)=\sum_{j\ge1}2^{-j}R_{j-1}^{-s}Q_j.
+\end{equation}
+For $s<1$, $\EE Q_j\le C_{\theta,s}$ uniformly in $j$. To check this, by symmetry it is enough to integrate $|u+(1-u)z|^{-s}$ over $u$ with the beta density for a fixed $z\in[-1,1]$. For $z\ge1/2$ the integrand is bounded. For $z<1/2$ the slope $1-z$ is at least $1/2$; on $0<u<3/4$ the beta density is bounded and integration across a possible simple zero gives a bound uniform in $z$. On $u\ge3/4$ the expression is at least $2u-1\ge1/2$. Independence of $U_j$ from all later sticks justifies averaging first over it.
+
+For each $\delta>0$, Markov's inequality and Borel--Cantelli give $Q_j\le e^{\delta j}$ eventually almost surely (and each $Q_j<\infty$). By the strong law, $R_{j-1}^{-s}\le e^{(s/\theta+\delta)j}$ eventually. Choose $\delta>0$ with $s/\theta+2\delta<\log2$; then \eqref{eq:energy} is finite by geometric summation. The standard energy criterion for Hausdorff dimension gives $\dimH K\ge s$. Taking countably many $s$ increasing to the desired value finishes the proof.
+\end{proof}
+
+This is also a proof of the dimension assertion in the parameter-one ProveIt packet \cite{relation}, independent of its arithmetic premise. For products we use the standard Frostman lemma: if compact $E_i$ have Hausdorff dimensions $d_i$, choose measures with ball bounds $C_i r^{t_i}$ for $t_i<d_i$. Their product satisfies the bound with exponent $\sum_i t_i$; hence $\dimH(\prod_i E_i)\ge\sum_i d_i$. Covering products with cubes proves the matching upper bound when the upper box dimensions are $d_i$. Thus both dimensions of the products of the sets in Lemma~\ref{lem:single} equal $\sum_i d_i$.
+
+\section{Upper bound: conditioning on the first sticks}\label{sec:upper}
+We prove the packing statement, which is stronger than an upper bound for exact-intersection dimension on interior intervals. Fix $I=[a,b]\subset(0,1)$ and choose $0<\rho<\min(a,1-b)/4$. The recursive identity for each subsum set is
+\begin{equation}\label{eq:first}
+ K_i=(1-U_i)K'_i\ \cup\ \bigl(U_i+(1-U_i)K'_i\bigr),
+\end{equation}
+where $U_i$ is its first stick fraction and $K'_i$ an independent fresh copy built from the normalized remainder. Condition on $K_1,K'_2,\ldots,K'_k$. These sets, and all of their covering numbers, are independent of $U_2,\ldots,U_k$. The random vector of first fractions has a product density on $(0,1)^{k-1}$, bounded on each compact interior cube. For $\theta_i=1$ it is bounded globally.
+
+For $\eps<\rho$, a point $t$ counted by $M_\eps$ admits points $x\in K_1$, $z_i\in K_i$ with $|x-t|,|z_i-t|\le\eps$. By \eqref{eq:first}, write $z_i=b_iU_i+(1-U_i)y_i$, $b_i\in\{0,1\}$, $y_i\in K'_i$. Since $z_i\in[2\rho,1-2\rho]$, if $b_i=0$ then $y_i\ge2\rho$, and if $b_i=1$ then $1-y_i\ge2\rho$. For a fixed branch vector $\mathbf b=(b_2,\ldots,b_k)$, restrict the product $E=K_1\times K'_2\times\cdots\times K'_k$ to the compact set $E_{\mathbf b}$ on which $|b_i-y_i|\ge2\rho$. Define
+\[
+ F_{\mathbf b}(x,y_2,\ldots,y_k)
+   =\left(\frac{x-y_i}{b_i-y_i}\right)_{i=2}^k.
+\]
+It is Lipschitz there, with constant depending only on $k,\rho$. Our point satisfies
+\begin{equation}\label{eq:close}
+ \|F_{\mathbf b}(x,y_2,\ldots,y_k)-(U_2,\ldots,U_k)\|_\infty
+ \le \eps/\rho.
+\end{equation}
+
+Fix $\zeta>0$ and let $h=2^{-n}$. Almost surely the conditioned product $E$ is covered by at most $C h^{-\sum_i d_i-\zeta}$ cubes of side $h$, by Lemma~\ref{lem:single}. We may use the standard dyadic grid with at most a constant factor increase, and keep only the cubes meeting $E_{\mathbf b}$. From each retained cube choose one point of $E_{\mathbf b}$, for example its lexicographically least point in the closed cube. If \eqref{eq:close} holds with $\eps=h$ anywhere in that cube, $U=(U_2,\ldots,U_k)$ belongs to a cube of side $C_{k,\rho}h$ about the image of the selected point. For $U$ restricted to $[1/L,1-1/L]^{k-1}$, the conditional probability of that event is at most $C_{L,k,\rho,\boldsymbol\theta}h^{k-1}$. Summing over all cubes and all $2^{k-1}$ branches, the expected number $Z_h$ of flagged cubes, with this restriction on $U$, is at most
+\begin{equation}\label{eq:cubes}
+ \EE[Z_h\mid K_1,K'_2,\ldots,K'_k]
+ \le C' h^{-(D+\zeta)}.
+\end{equation}
+Here the constant may depend on the conditioned sets but is finite and independent of $h$. A flagged cube projects on its first coordinate to an interval of length $h$; every corresponding $t$ lies in its $h$-neighborhood. At most four $h$-separated points can lie in an interval of length $3h$. Consequently, on the restricted cube of first fractions, $M_h\le4 Z_h$.
+
+If $D<0$, choose $0<\zeta<-D$. The sum of the conditional probabilities that $Z_h\ge1$ is finite over dyadic scales by \eqref{eq:cubes}. Conditional Borel--Cantelli shows $M_h=0$ eventually on the restriction. If $D\ge0$, choose $\zeta<\eta/4$. The conditional probabilities of $Z_h>h^{-D-\eta/2}$ are summable. Eventually $M_h\le4h^{-D-\eta/2}$. Integrating the conditional probability-one conclusion, then taking the countable union over $L\ge3$, removes the restriction because $U\in(0,1)^{k-1}$ almost surely.
+
+For arbitrary small $\eps$, choose $h$ dyadic with $\eps\le h<2\eps$. The candidate set at tolerance $\eps$ is contained in that at tolerance $h$. A maximal $h$-separated subset of the latter covers it by intervals of radius $h$; each interval contains at most five $\eps$-separated points. This gives $M_\eps\le5 M_h$ (or zero if $M_h=0$), and absorbs the constant into the spare $\eta/2$ exponent. Taking rational intervals and rational $\eta>0$ gives a single event of probability one on which the conclusions hold for every interior compact interval and every $\eta>0$.
+
+If $D<0$, no exact common point lies in $(0,1)$, and $0,1$ are always common. If $D\ge0$, on each interior compact interval the exact common set has upper box dimension at most $D$ by the packing bound. Hausdorff dimension is stable under countable unions, so adding endpoints and exhausting $(0,1)$ proves $\dimH J\le D$, including the critical case $D=0$.
+
+\section{Lower bound: affine slicing at regenerative scales}\label{sec:lower}
+The proof of the lower bound for $D>0$ cannot follow solely from the preceding transversality or from an almost-everywhere statement about translated intersections. We first obtain a positive probability of a good intersection at a randomized scale and then amplify it to probability one near the fixed shared endpoint.
+
+\begin{lemma}[Positive-probability affine intersection]\label{lem:affine}
+Let $E_i\subset[0,1]$ be nonempty compact sets with $\dimH E_i=d_i$, with $D=\sum_i d_i-(k-1)>0$. Independently sample pairs $(A_i,C_i)$ with a joint density strictly positive almost everywhere on the triangle
+\[
+ \mathcal T=\{(a,c):a>0,\ c>0,\ a+c<1\}
+\]
+and zero outside it. For every $0<s<D$,
+\[
+ \PP\left(\dimH\bigcap_{i=1}^k(A_i+C_i E_i)>s\right)>0.
+\]
+\end{lemma}
+\begin{proof}
+The product $E=\prod_i E_i$ has Hausdorff dimension at least $\sum_i d_i$, by Frostman's lemma as above. We invoke the classical generic slicing theorem in the following standard form: if compact $E\subset\R^k$ has $\dimH E>k-1+s$, then for almost every line direction (with respect to rotation-invariant measure), the set of perpendicular offsets for which the line meets $E$ in Hausdorff dimension greater than $s$ has positive $(k-1)$-dimensional Lebesgue measure. To see why this version is valid without assuming finite Hausdorff measure at the critical dimension, take a Frostman measure with finite $t$-energy for some $k-1+s<t<\dimH E$. Its generic $(k-1)$-dimensional orthogonal projection has an absolutely continuous density, and its generic slices have finite $(t-k+1)$-energy for Lebesgue almost every offset. The density is positive on a set of positive measure. Nonzero sliced measures are supported on the respective slices and give the claimed dimension. These are the standard projection and slicing energy theorems (Mattila \cite[Theorems 9.7, 10.7 and proof of 10.10]{mattila}).
+
+The line describing equal values in the affine images is
+\begin{equation}\label{eq:line}
+ y_i=m_i y_1+q_i,\quad m_i=C_1/C_i>0,\quad q_i=(A_1-A_i)/C_i,\qquad i\ge2.
+\end{equation}
+Line directions with strictly positive coordinates form an open patch of positive measure in the space of unoriented lines, and the slope parameters $m\in(0,\infty)^{k-1}$ give a smooth coordinate chart on it. At fixed slope the $q$-coordinates are an invertible linear parametrization of the offsets. Thus the good line parameters in this patch have positive $2(k-1)$-dimensional Lebesgue measure, by Fubini and the slicing theorem.
+
+The random parameters in \eqref{eq:line} have a density positive almost everywhere on the entire slope-offset domain. Indeed, the change of variables from $(A_1,C_1,m,q)$ to the affine parameters is
+\[
+ C_i=C_1/m_i,\qquad A_i=A_1-q_i C_1/m_i\quad(i\ge2).
+\]
+Its Jacobian is nonzero for positive scales, as is clear from its smooth inverse. For any fixed finite $(m,q)$ with positive slopes, take $A_1$ near $1/2$ and $C_1$ sufficiently small and positive. Then every pair belongs to $\mathcal T$, with strict inequalities holding on an open two-dimensional set of $(A_1,C_1)$. Integrating the strictly positive density over that set proves the asserted positivity (up to null sets). The good line set therefore has positive probability. The map from the slice of $E$ on this line to its common affine value $A_1+C_1y_1$ is a bijective similarity along the line up to a constant factor: all its coordinates are affine in $y_1$ and $C_1>0$. Hence it preserves Hausdorff dimension. This proves the lemma.
+\end{proof}
+
+\begin{remark}[Measurability]
+The random sets are measurable compact-valued maps (the finite prefix sets converge in Hausdorff metric). The intersection of finitely many compact sets, allowing the empty set, is measurable for closed-set tests: existence of a common point in a fixed closed interval is a closed condition. Tests for Hausdorff dimension are measurable using finite covers by open rational intervals and a countable sequence of scales, with the empty set handled separately. The same facts apply to affine images and to line slices restricted to the compact product. Thus all conditional-probability and tail-event statements used here are measurable.
+\end{remark}
+
+\begin{lemma}[Regeneration at a common logarithmic scale]\label{lem:regen}
+With the random stick model of Section 1, if $D>0$ and $0<s<D$, then with probability one, for every $a>0$ the common intersection in $(0,a)$ has Hausdorff dimension greater than $s$.
+\end{lemma}
+\begin{proof}
+For each $i$ define the partial sums $T_{i,j}=-\log R_{i,j}$. Since the increments are independent exponentials of rate $\theta_i$, the times $T_{i,j}$ are the points of an independent rate-$\theta_i$ Poisson process on $(0,\infty)$. For an integer $n\ge0$ let $j_i(n)$ be the index of the first point strictly after $n$. The copy of the tail starting after this index gives the inclusion
+\begin{equation}\label{eq:tail}
+ R_{i,j_i(n)} K_i^{(j_i(n))}\subset K_i,
+\end{equation}
+obtained by setting every preceding bit to zero. Here $K_i^{(j)}$ is the normalized subsum set of sticks numbered greater than $j$.
+
+Multiplying by $e^n$, the scale of this copy becomes
+\[
+ L_i=e^{-(T_{i,j_i(n)}-n)}.
+\]
+The overshoot is exponential of rate $\theta_i$ and independent of the subsequent Poisson gaps. Thus $L_i$ has density $\theta_i l^{\theta_i-1}$ on $(0,1)$, independent of the normalized tail. Let $V_i$ be the first fraction of that tail and $E_i$ the subsum set after this additional fraction. Then $E_i$ is an independent fresh $\PD(\theta_i)$ subsum set, independent of $(L_i,V_i)$, and the first-one branch of the scaled copy contains exactly
+\[
+ A_i+C_i E_i,\qquad A_i=L_i V_i,\quad C_i=L_i(1-V_i).
+\]
+The map $(l,v)\mapsto(lv,l(1-v))$ is a smooth bijection onto $\mathcal T$ with nonzero Jacobian for $l>0$. The input densities are positive on $(0,1)^2$, so the affine parameters have a density positive almost everywhere on $\mathcal T$. They are independent across $i$ and independent of the $E_i$. By Lemmas~\ref{lem:single} and \ref{lem:affine}, the probability $p_s$ that the scaled affine branches have common intersection of dimension greater than $s$ is strictly positive. The law is the same at every $n$; we do not assert independence across $n$.
+
+Let $G_n$ denote this event at scale $n$. It is measurable from the Poisson points strictly after $n$: the overshoot, every subsequent gap, and all normalized tail sticks are determined by those points. For each integer $N$, $\PP(\bigcup_{n\ge N}G_n)\ge p_s$. By continuity from above, $\PP(\limsup_n G_n)\ge p_s>0$. But $\limsup_n G_n$ belongs to the tail sigma-field of the independent Poisson configurations on unit intervals (for all $N$ it depends only on times after $N$). Kolmogorov's zero-one law gives probability one. This step avoids a false independence assumption between successive normalized tails.
+
+On $G_n$, multiplying back by $e^{-n}$ puts the common affine intersection inside $J\cap(0,e^{-n})$, by \eqref{eq:tail} and $0<A_i<A_i+C_i<1$. Similarity preserves dimension, so infinitely many such $n$ imply the result for every $a>0$.
+\end{proof}
+Taking countably many $s\uparrow D$ in Lemma~\ref{lem:regen}, combining with the upper bound, and reflecting via $1-J=J$ proves Theorem~\ref{thm:mixed}. For equal parameter one, $d_i=\log2$ and $D=1-k(1-\log2)$; $D$ is strictly positive for $k\le3$ and strictly negative for $k\ge4$. This completes the geometric proof.
+
+\section{Arithmetic transfer}\label{sec:arith}
+For an integer $m\ge2$ write
+\[
+ W(m)=\left(\frac{\log p_j(m)}{\log m}\right)_{j\ge1},\qquad
+ \calK(m)=\left\{\frac{\log d}{\log m}:d\mid m\right\},
+\]
+where the prime factors $p_j(m)$ are decreasing with multiplicity and padded by ones. Exactly $\calK(m)=K(W(m))$: repeated prime factors cause no problem because every exponent between zero and the full multiplicity can be obtained by a selection of occurrences. We need sets, not a claim that the Bernoulli measure is the uniform divisor law.
+
+\paragraph{Accepted arithmetic inputs.} The following are used under the requested assumption of correctness of the repositories.
+\begin{enumerate}
+\item[(P)] OpenAI Math family 011 \cite{openaiPD}: for a uniformly sampled odd prime $p\le X$, $W(p-1)$ converges in every finite coordinate distribution to $\PD(1)$.
+\item[(C)] ProveIt packet \cite[Theorem (Arithmetic and geometric transition)]{transition}, based on the proof-level mixed-decorrelation result of OpenAI family 012: if $N_X$ is uniform on $\{2,\ldots,\lfloor X\rfloor\}$, then $(W(N_X),W(N_X+1))$ converges in $\ell^1\times\ell^1$ to two independent $\PD(1)$ partitions. We use the full partition theorem, not merely independence of the largest factors.
+\item[(M)] ProveIt packet \cite[Theorem (Marked joint Poisson--Dirichlet law)]{marked}, based on OpenAI families 007 and 012: the limit in (C) holds jointly with $\Omega(N_X)\bmod r$, $\Omega(N_X+1)\bmod s$ for fixed $r,s\ge2$, and both limiting residues are uniform and independent of each other and of the partitions.
+\end{enumerate}
+No further number-theoretic hypothesis is required. In particular, (C) and (M) are used as stated in the supplied corpus, and are not independently established here. The result for independently sampled ordinary integers can also use the classical Billingsley--Donnelly--Grimmett limit \cite{DG} instead of (P). No joint law for three or more \emph{consecutive} integers is assumed or claimed.
+
+\begin{lemma}[Continuous transfer to compact divisor sets]\label{lem:transfer}
+Under (P), the law of $\calK(p-1)$ converges weakly in Hausdorff metric to $K$ of parameter one. Independent sampling of any fixed $k$ primes gives joint convergence to independent copies. The corresponding joint convergence for consecutive integers follows from (C), also conditional on any fixed residue pair in (M).
+\end{lemma}
+\begin{proof}
+For nonnegative sequences $v,w$ of sum one, coupling the same bit choices proves, in both directions,\[d_{\mathrm H}(K(v),K(w))\le\|v-w\|_1.\] Finite-coordinate convergence in (P) upgrades to $\ell^1$ convergence in distribution: truncate at $j$, test against bounded Lipschitz functions, and bound the expected error by the expected tail mass. At fixed $j$ the expected empirical tail tends to that of the limiting partition, and the limiting expected tail tends to zero as $j\to\infty$. Independence of the prime samples (with replacement) gives product weak convergence. Apply continuity of the set map. The consecutive and marked cases follow in the same way, since conditioning on a discrete residue pair of limiting probability $1/(rs)>0$ preserves the limiting partition law by (M).
+\end{proof}
+
+Let $\mathbf K_X$ denote the $k$ compact divisor sets of these sampled inputs. Below the consecutive case has $k=2$; the prime and independent-integer cases permit any fixed $k$. Let $D_k=1-k(1-\log2)$.
+
+\begin{theorem}[Macroscopic abundance and exclusion]\label{thm:arith}
+Under the indicated arithmetic inputs:
+\begin{enumerate}
+\item For $k=2,3$, for every $a\in(0,1)$ and $0<\eta<D_k$,
+\begin{equation}\label{eq:abundance}
+ \lim_{\eps\downarrow0}\liminf_{X\to\infty}
+ \PP\left(M_\eps(\mathbf K_X;[0,a])\ge
+           \left\lceil\eps^{-D_k+\eta}\right\rceil\right)=1.
+\end{equation}
+In addition, the interval can be kept away from zero at arbitrarily high limiting probability: for every $\gamma>0$ there is a fixed $\delta\in(0,a)$ such that the liminf in \eqref{eq:abundance}, with $[\delta,a]$ in place of $[0,a]$, is at least $1-\gamma$.
+\item For $k=2,3$, any fixed compact $I\subset(0,1)$ and any $\eta>0$ satisfy
+\[
+ \lim_{\eps\downarrow0}\limsup_{X\to\infty}
+ \PP\left(M_\eps(\mathbf K_X;I)\ge
+          \left\lceil\eps^{-D_k-\eta}\right\rceil\right)=0.
+\]
+\item If $k\ge4$, then for every compact $I\subset(0,1)$ and \emph{every} deterministic sequence $\eps_X>0$ tending to zero,
+\[
+ \boxed{\quad \lim_{X\to\infty}\PP(M_{\eps_X}(\mathbf K_X;I)>0)=0.\quad}
+\]
+Equivalently, with probability tending to one there is no $t\in I$ and no tuple of divisors $d_i\mid m_i$ satisfying $m_i^{t-\eps_X}\le d_i\le m_i^{t+\eps_X}$ simultaneously for all $i$.
+\end{enumerate}
+In the marked consecutive case all applicable conclusions hold conditional on every prescribed pair of residues. In (1) there also exists a deterministic tolerance $\eps_X\downarrow0$, possibly arbitrarily slowly, for which the unconditional or conditional probability in \eqref{eq:abundance} tends to one along the single limit $X\to\infty$.
+\end{theorem}
+\begin{proof}
+For fixed $\eps$ and integer $m$, the event $M_\eps(\mathbf K;I)\ge m$ is closed in the product Hausdorff metric: choose witnessing points in the compact interval $I$, pass to a subsequence, and use continuity of distances and separations. The event with distances strictly less than $\eps$ and separation strictly greater than $\eps$ is open, as witnesses remain valid under small perturbations of the sets. The compactness and strictness distinction is needed because taking intersections is not a continuous operation in the Hausdorff metric.
+
+If $D_k>0$, almost surely the common exact intersection in $(0,a)$ has Hausdorff dimension $D_k$ by Corollary~\ref{cor:one}. A set of Hausdorff dimension greater than $\alpha$ has at least $\eps^{-\alpha}$ points separated by more than $\eps$ at all sufficiently small scales: choose $\alpha'$ strictly between $\alpha$ and the dimension, and use the lower bound on covering numbers implied by positive $\alpha'$-dimensional Hausdorff content at small scales. A maximal separated family covers the set by intervals of diameter $2\eps$. This argument gives the ceiling in (1) by the spare exponent. Use such points from the exact intersection as witnesses of the open event, then apply the open-set Portmanteau inequality to Lemma~\ref{lem:transfer}. The probability of the limiting open event tends to one as $\eps\downarrow0$. For the refinement away from zero, let $\delta\downarrow0$ through a countable sequence. Countable stability of Hausdorff dimension shows that with probability one some $J\cap[\delta,a]$ has dimension greater than $D_k-\eta/2$. The events are increasing as $\delta\downarrow0$, so choose deterministic $\delta$ with probability at least $1-\gamma$ and repeat the proof on it.
+
+For (2), use the closed-set Portmanteau inequality and Theorem~\ref{thm:mixed} with exponent allowance $\eta/2$. The limiting event has probability tending to zero. For (3), the limiting intersection is exactly $\{0,1\}$. Since $I$ is compact and disjoint from these endpoints, $\min_{t\in I}\max_i\dist(t,K_i)>0$ almost surely. For any fixed $\eps>0$, eventually $\eps_X\le\eps$, so the limsup of the probabilities is bounded by the limiting probability of the closed event at tolerance $\eps$. Let $\eps\downarrow0$ to get zero. This argument works for arbitrary shrinking deterministic tolerances and does not require a rate of convergence of (P) or (C).
+
+For the single-limit existence in (1), select fixed $\eps_j\downarrow0$ such that the liminf probabilities at $\eps_j$ are at least $1-1/j$. Choose increasing cutoffs $X_j\to\infty$ so that for all $X\ge X_j$ the corresponding probability is at least $1-2/j$. Put $\eps_X=\eps_j$ on $[X_j,X_{j+1})$. The resulting deterministic tolerance gives the claimed probability limit. No explicit rate is claimed, and a given arbitrary tolerance need not satisfy (1). All arguments hold with the conditional weak convergence of Lemma~\ref{lem:transfer} as well.
+\end{proof}
+
+\begin{corollary}[Consecutive integers of either Liouville sign]\label{cor:sign}
+For every $a\in(0,1)$ and $0<\eta<2\log2-1$, there is a deterministic $\eps_X\downarrow0$ such that, for a density tending to one within each of the four classes of $(\lambda(n),\lambda(n+1))$, the two divisor sets of $n,n+1$ admit at least $\lceil\eps_X^{-2\log2+1+\eta}\rceil$ separated common approximate exponents in $[0,a]$. The tolerance can be chosen common to all four classes. Here density within a class means the ratio of the number satisfying the property to the number in that class up to $X$; $\lambda(m)=(-1)^{\Omega(m)}$.
+\end{corollary}
+\begin{proof}
+Use (M) with $r=s=2$ and apply Theorem~\ref{thm:arith} conditional on each class; the diagonal selection of the cutoffs can use the maximum of the four cutoffs at each stage. The limiting class frequencies are $1/4$, so the denominators are nonzero for sufficiently large $X$.
+\end{proof}
+
+\section{Significance, limitations, and related work}
+\paragraph{What is new in this derivation.} The existing ProveIt packets \cite{relation,transition,marked} give single-set dimensions, sumset/convolution laws, and joint partition limits. The intersection theorem addresses an entirely different operation. The first-stick bound controls approximate coincidences along a fixed diagonal. The regenerative slicing argument produces exact intersections of dimension $3\log2-2>0$ for three independent limiting sets, although no independence of successive scale events is available. The negative-dimensional regime yields exclusion of every interior common exponent, not just a zero-dimensional set. The mixed-parameter extension gives a geometric codimension rule with a sharp sign transition for heterogeneous independent partitions. The arithmetic consequences include the accepted prime-predecessor theorem, not just the classical random-integer model.
+
+\paragraph{Precedent and priority.} Pemantle--Peres--Rivin \cite{ppr} identified the three-versus-four phenomenon and the exponent $1-\log2$ in their study of common invariant subset sizes of independent random permutations and discrete logarithmic Poisson sumsets. Eberhard--Ford--Green \cite{efg} subsequently proved that three random permutations do not suffice for invariable generation with probability tending to one. These are important precedents, not consequences claimed here. The present assertion is for normalized continuum $\PD$ subsums and gives the Hausdorff dimension at the fixed common endpoints, together with approximate arithmetic exponents. Exact discrete intersections at unit resolution do not follow from weak convergence in Hausdorff metric. Ford--Green--Koukoulopoulos \cite{fgk} studied multiple representations of sums in one random set and close divisors of a single integer, likewise distinct from the independent environments here. A targeted literature check did not identify the exact mixed-parameter continuum formula and its prime-predecessor transfer; this is not an exhaustive priority investigation or proof that the geometric statement was previously unknown.
+
+\paragraph{Limitations.} The geometric proof is a human-readable mathematical argument using standard measure theory, energy and slicing results; it has not been kernel-checked. The arithmetic statements are conditional on the supplied research corpus in the sense of logical implication. No independently verified proof of those recent inputs is asserted. The two-sided packing estimates apply in the stated order of limits, and in the positive regime the upper bound is interior while the lower bound holds near endpoints or with a small fixed interior cutoff with high probability. We do not claim a power-rate tolerance in $X$, common exponents in every fixed interior interval almost surely, an exact common integer divisor, or a theorem on three consecutive integers. The mixed-parameter critical boundary $D=0$ remains open here beyond its zero Hausdorff dimension. The separate Anthropic and AxiomMath results were surveyed but are not premises; combining unrelated theorems would not strengthen the proof.
+
+\paragraph{Further research questions.} (i) Determine whether the critical mixed-parameter case has nontrivial intersection points. (ii) Quantify the regenerative argument to estimate the random scale of the first substantial common fractal. (iii) Establish a quantitative rate of convergence for the arithmetic inputs, to replace the diagonal existence of tolerances by a specified power or logarithmic scale. (iv) Extend the full-partition joint law to more consecutive integers, which would immediately transfer the geometric threshold. (v) Determine the distribution of the interior covering exponent and whether the common intersection has a natural exact Hausdorff gauge; the dimension alone does not decide the critical Hausdorff measure. (vi) Compare the continuum theorem with exact discrete intersection phenomena in the permutation and prime-factor models, without conflating the respective limits.
+
+\section*{Provenance and reproducibility}
+\addcontentsline{toc}{section}{Provenance and reproducibility}
+The GitHub connector was used to read the four requested catalogues and inspect the precise ProveIt source statements. The inspected source blob identifiers are recorded below (identifiers are blob SHAs, not commit SHAs). The accompanying \texttt{README.md} records the proof dependency graph, and \texttt{finite\_prefix\_demo.py} illustrates rigorous finite-prefix inner and outer bounds on a rational grid. The numerical demonstration is not evidence sufficient for the infinite-scale theorem.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Source & Git blob SHA \\
+\midrule
+Anthropic README & \texttt{3f0629d9ea71b866bfb52913c78a0309cddea0b1}\\
+OpenAI README & \texttt{9dc39b832c0b6d9416c18a9c8d396bcda80ce351}\\
+AxiomMath README & \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}\\
+ProveIt theorem index & \texttt{4eaf49f4818886c0ca84ac6b6f68bf952c666d07}\\
+Divisor relation laws & \texttt{8f60653e42b964728aa2c24b9423767eefb7ee81}\\
+Divisor phase transition & \texttt{434cb0074c6f3071e681723bd8ba46881bdf5025}\\
+Marked joint PD law & \texttt{a8a93d22c7e5f18a84f5ec5e5a8570b2c6c76665}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{openaiPD} OpenAI Math, \emph{The Poisson--Dirichlet law for prime predecessors}, 24 September 2026, family 011. Catalogue: \url{https://github.com/openai/math/blob/main/CONTENTS.md}; manuscript directory: \url{https://github.com/openai/math/tree/main/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026}.
+\bibitem{relation} ProveIt, \emph{A relation spectrum and a random fractal limit for divisors of prime predecessors}, 30 November 2026, theorem \texttt{thm:fractal}, source \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/divisor_relation_laws/paper.tex}.
+\bibitem{transition} ProveIt, \emph{A singular-to-absolutely-continuous transition for logarithmic divisors of consecutive integers}, 30 November 2026, theorem \texttt{thm:main}, source \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/divisor_phase_transition/divisor_phase_transition.tex}.
+\bibitem{marked} ProveIt, \emph{A marked joint Poisson--Dirichlet law for consecutive integers}, 1 December 2026, theorem \texttt{thm:main}, source \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/marked_joint_pd_proof/paper.tex}.
+\bibitem{mattila} P. Mattila, \emph{Geometry of Sets and Measures in Euclidean Spaces: Fractals and Rectifiability}, Cambridge University Press, 1995, Chapters 8--10 (in particular Theorems 9.7, 10.7, 10.10).
+\bibitem{DG} P. Donnelly and G. Grimmett, On the asymptotic distribution of large prime factors, \emph{J. London Math. Soc.} 47 (1993), 395--404.
+\bibitem{ppr} R. Pemantle, Y. Peres and I. Rivin, Four random permutations conjugated by an adversary generate $S_n$ with high probability, \emph{Random Structures Algorithms} 49 (2016), 409--428, \url{https://doi.org/10.1002/rsa.20632}.
+\bibitem{efg} S. Eberhard, K. Ford and B. Green, Invariable generation of the symmetric group, \emph{Duke Math. J.} 166 (2017), 1573--1590.
+\bibitem{fgk} K. Ford, B. Green and D. Koukoulopoulos, Equal sums in random sets and the concentration of divisors, \emph{Invent. Math.} 232 (2023), 1027--1160, \url{https://doi.org/10.1007/s00222-022-01177-y}.
+\bibitem{anthropic} Anthropic, \emph{formal-math}, repository catalogue, \url{https://github.com/anthropics/formal-math} (surveyed, not a mathematical premise).
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \url{https://github.com/AxiomMath/erh-totally-real} (surveyed, not a mathematical premise).
+\end{thebibliography}
+\end{document}

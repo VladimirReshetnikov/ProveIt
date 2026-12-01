@@ -1,0 +1,160 @@
+\section{Main conclusions and their relation to the source}
+\label{sec:introduction}
+
+How long can a quantum state retain genuine entanglement after repeated
+recombination of independent copies? The answer depends on a different
+information scale from the time needed to remove a fixed fraction of its total
+correlation. This paper makes that distinction exact and identifies a further
+transition in the bipartitions responsible for entanglement loss.
+
+The motivating packet in the supplied ProveIt catalog proves an exact
+weighted-donor total-correlation formula and a sufficient entanglement
+persistence condition \cite{ProveIt}. Our main contribution replaces that
+sufficient condition, for a specified asymptotic family, with a sharp
+two-sided threshold. The underlying one-coherence separability criterion is
+known \cite{Rafsanjani}; we give its explicit constructive proof because both
+sides of the threshold matter here.
+
+\subsection{The operation and the two observables}
+
+Let $\rho$ be a state on $n\ge2$ finite-dimensional subsystems. For a finite
+probability vector $w=(w_1,\ldots,w_M)$, independent donor recombination is
+\begin{equation}\label{eq:operation}
+ \R_w(\rho)=\sum_{a\in[M]^n}\left(\prod_{i=1}^n w_{a_i}\right)
+ \bigotimes_{\substack{j\in[M]\\a^{-1}(j)\ne\varnothing}}
+ \rho_{a^{-1}(j)}.
+\end{equation}
+The tensor factors are placed at their original output sites. This is a
+physical channel on $M$ independent input copies. As a function of one state
+$\rho$, it is nonlinear. Every one-site marginal is preserved exactly.
+For a fixed donor law $p=(p_1,\ldots,p_r)$, repeated application satisfies
+\begin{equation}\label{eq:composition}
+ \R_p^t=\R_{p^{\otimes t}},\qquad t\in\mathbb Z_{\ge0}.
+\end{equation}
+Indeed, a site acquires an independent length-$t$ donor word; equal words
+identify the same original copy. Expanding the finite sums proves the identity
+also for entangled inputs. There is no noninteger-time channel in this paper.
+
+Write $S(\rho)=-\Tr\rho\log\rho$ and
+\[
+ \TC(\rho)=\sum_{i=1}^n S(\rho_i)-S(\rho).
+\]
+All logarithms are natural. We use the following accepted source result, with
+the exact hypotheses stated.
+
+\begin{proposition}[Imported weighted-donor identity]\label{prop:import}
+Assume the weighted-donor theorem of the ProveIt packet \cite{ProveIt}.
+If every local dimension is at least two, then
+\begin{equation}\label{eq:import}
+ \eta_n(w):=\sup_{\rho:\TC(\rho)>0}
+ \frac{\TC(\R_w\rho)}{\TC(\rho)}
+ =\frac{n-\kappa_n(w)}{n-1},\qquad
+ \kappa_n(w)=\sum_j[1-(1-w_j)^n].
+\end{equation}
+The supremum is unchanged on restricting to classical diagonal binary states.
+\end{proposition}
+
+This proposition is the only nonstandard imported theorem used below. Its
+exact statement and source are separated from the new arguments. The
+entanglement threshold itself follows directly from \eqref{eq:operation}
+and standard finite-dimensional quantum mechanics.
+
+A state is \emph{biseparable} if it is a convex combination of states
+separable across nontrivial bipartitions; the cut may vary between terms.
+It is \emph{genuinely multipartite entangled} (GME) if it is not biseparable.
+This differs from being entangled across every fixed cut. For $n=2$, GME
+means ordinary bipartite entanglement.
+
+\subsection{The sharp new entanglement law}
+
+For a fixed donor law with positive entries, define
+\begin{equation}\label{eq:parameters}
+ a=\max_i p_i,\qquad h=-\log a=H_\infty(p),\qquad
+ m=\#\{i:p_i=a\},\qquad b=h-\log m.
+\end{equation}
+Thus $h>0$, and $b=0$ exactly for uniform donors on their support. Start with
+\begin{equation}\label{eq:rareGHZ}
+ |\psi_n\rangle=\sqrt{1-e^{-\alpha n^2}}\,|0^n\rangle
+                    +e^{-\alpha n^2/2}|1^n\rangle,
+ \qquad \alpha>0.
+\end{equation}
+Theorems~\ref{thm:unified} and \ref{cor:phase} prove the following conclusions.
+For nonuniform donors, set
+\[
+ \alpha_c=\frac{2h\log2}{b}.
+\]
+For uniform donors put $\alpha_c=\infty$. The first biseparable integer round
+lies at the appropriate real center below, subject to integer rounding:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rarity regime & Real transition center & Dominant contributions\\
+\midrule
+$0<\alpha<\alpha_c$
+ & $\displaystyle\tau_B=\frac{\alpha n^2-2(n-1)\log2}{nh}$
+ & Balanced cuts\\[10pt]
+$\alpha\ge\alpha_c$, $b>0$
+ & $\displaystyle\tau_E=\frac{\alpha n^2-2\log n}{nh+b}$
+ & One-site cuts\\[5pt]
+\bottomrule
+\end{tabular}
+\end{center}
+More precisely, for every fixed $\delta>0$, integer times at least
+$\delta/n$ below the selected center are GME for all sufficiently large $n$;
+integer times at least $\delta/n$ above it are biseparable. The vanishing
+boundary band is essential when a center approaches an integer.
+
+\begin{equation}\label{eq:universal-alpha}
+ \boxed{\quad m=1\quad\Longrightarrow\quad\alpha_c=\log4.\quad}
+\end{equation}
+Thus any fixed, uniquely largest donor probability produces the same
+rarity threshold. The donor bias still determines the time scale through $h$.
+If the maximum is attained more than once, the transition moves to a larger
+value; it disappears for exactly uniform donors.
+
+For the particularly simple family $\alpha=1$, balanced cuts always dominate,
+and the first biseparable round is
+\[
+ \frac{n}{H_\infty(p)}-\frac{2\log2}{H_\infty(p)}+O(1).
+\]
+Here the $O(1)$ includes the unavoidable rounding of integer rounds. The
+stronger $\delta/n$ formulation above identifies the real boundary far more
+precisely than that shorthand does.
+
+\subsection{Entropy loss and the meaning of the separation}
+
+Put $H(p)=-\sum_i p_i\log p_i$ and
+$V(p)=\operatorname{Var}_{J\sim p}(-\log p_J)$. For fixed nonuniform $p$,
+Theorem~\ref{thm:clt} gives the exact worst-case relative-correlation cutoff:
+\begin{equation}\label{eq:introclt}
+ t=\frac{\log n}{H(p)}+
+ z\sqrt{\frac{V(p)\log n}{H(p)^3}}+o(\sqrt{\log n})
+ \quad\Longrightarrow\quad \eta_n(p^{\otimes t})\longrightarrow\Phi(-z).
+\end{equation}
+Theorem~\ref{thm:samefamily} shows that the pure states \eqref{eq:rareGHZ}
+approach this entire contraction profile uniformly in time to additive
+error $O_\alpha(1/n)$. They remain GME until order $n$ rounds, when the
+universal relative-correlation coefficient is already exponentially small
+in $n$.
+
+The initial total correlation of these states is itself tiny:
+$\TC(|\psi_n\rangle\langle\psi_n|)\sim\alpha n^3e^{-\alpha n^2}$.
+The theorem concerns exact entanglement and relative entropy contraction.
+It does not assert persistence of a uniformly positive usable resource.
+At $t$ rounds the direct implementation also uses $r^t$ independent copies;
+we make no claim of an efficient preparation protocol at linear times.
+
+\subsection{Novelty boundary}
+
+The main research claim is the sharp two-term entanglement law, its
+donor-multiplicity dependence, and its cut-size phase diagram. The X-state
+criterion \cite{Rafsanjani}, classical biased recombination
+\cite{CaputoSinclair}, and the logarithmic information scales of random
+tries \cite{Park} are prior work. Classical total-variation cutoff results
+\cite{CLL,KimSeo} concern a different observable and hypotheses. Different
+cut-size entanglement lifetimes under local noise are also established
+\cite{Aolita}; the dynamics here is the multi-copy operation
+\eqref{eq:operation}. A targeted search did not locate the specific
+two-term theorem proved here. This is a proposed new result with a complete
+written proof, not a certification of priority, external peer review,
+or a machine-checked formalization.
