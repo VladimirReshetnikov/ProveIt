@@ -2,7 +2,7 @@
 
 This ledger tracks the Lean formalization, inside this library, of the iPRA proof of
 Dirichlet GRH planned in the research report
-[`Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation`](../../../Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/)
+[`Logic/PrimitiveRecursiveArithmetic/docs/grh_ipra_translation`](../docs/grh_ipra_translation/)
 (`report.tex`, with the obligation table `provenance/obligations.tsv`). The target is the
 closed judgment
 
@@ -106,9 +106,9 @@ The three premises are quantifier-free, so derivations in classical PRA also suf
 ## The translation report's own derivations
 
 The translation report
-([`docs/ipra_translation`](../../../Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/))
+([`docs/grh_ipra_translation`](../docs/grh_ipra_translation/))
 contains object derivations of its own. Its later material, merged from six continuation reports, cites
-them under [`artifacts/part-1` … `part-6`](../../../Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/artifacts/).
+them under [`artifacts/part-1` … `part-6`](../docs/grh_ipra_translation/artifacts/).
 They are standalone Lean files in the namespace `GRHPort`, either over a pinned reconstruction of the
 calculus or with their own reading layer over the library's calculus. Some are built against the
 root project. They are not library modules, so they are not counted as checked here. Their relation

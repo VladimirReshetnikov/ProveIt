@@ -19,6 +19,7 @@ The parts have different verification statuses.
 | [`Derivations/`](Derivations/README.md) | Derivations in `ConciseIPRA`'s `Prf PRAAx` of theorems from the packets, with a reusable arithmetic library | Lean library, checked by the kernel |
 | [`Bridge/`](Bridge/README.md) | Transport between the Foundation iPRA used by Busy Beaver and ConciseIPRA’s ordinary `Prf PRAAx` | Lean library, checked by the kernel |
 | [`docs/proofs/`](docs/proofs/README.md) | Delivered research packets giving finitary proofs of classical theorems, meant to be expressed in iPRA | Filed as delivered; nothing rerun, checked or compiled |
+| [`docs/grh_ipra_translation/`](docs/grh_ipra_translation/README.md) | The research report reconstructing an iPRA proof of Dirichlet GRH, with the object-derivation bundles of its continuation reports | Finite checks and bundle replays run by its `verify.py`; the closed GRH judgment is open |
 
 ## ConciseIPRA
 
