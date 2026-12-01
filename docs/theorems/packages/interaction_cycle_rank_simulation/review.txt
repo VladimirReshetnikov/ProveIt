@@ -1,0 +1,116 @@
+Independent mathematical review
+Reviewer: anthropic_candidates subagent
+Reviewed: research/openai_axiom/precision_lifting_audit.md;
+research/sources/quantitative-contraction.tex;
+research/sources/quantitative-reduction.tex.
+Date: 2026-12-01.
+
+VERDICT
+The sparse tensor precision lift is valid relative to the supplied OpenAI contraction proof. The arbitrary integer precision / composite-modulus reconstruction is sound. No unresolved mathematical gap was found in that reduction. This is a paper-level review, not machine verification of the source theorem or extension.
+
+1. ROOT PRECISION
+The exact source's only use of P0 <= Cs is the induction base in the precision-bound paragraph. Its general invariant is
+p <= s lambda^{O(1)} 2^{a_{d-1}},
+where lambda=ceil(log2 s). Replacing P0 by C s lambda^c for fixed c changes only the fixed exponent hidden in lambda^{O(1)}. At every active call M>H>=s/sqrt(lambda), u_d>=lambda^{4/5}, and D_t>=2^{a_{d-1}+u_d}. Consequently
+p/(M D_t/u_d) <= lambda^{O(1)} 2^{-u_d} = o(1).
+The bound p_t=O(MD_t/u_d), and hence the source mode count exp(O(M/sqrt(u_d))), remain unchanged. Constants and the finite-size threshold may depend on c; c=1 is all the application needs. Precisions remain polynomial in s.
+
+2. TRUNCATED POLYNOMIAL DEGREE
+The source's V-truncation length ell does not affect the graph recursion, packets, number of interpolation points in its separate deformation variable, or mode enumeration. Arithmetic is coefficientwise in V, and all inversions/divisions are scalar operations in the auxiliary U-extension, not inversions of V-polynomials. Thus ell <= s^d for fixed d changes only polynomial arithmetic, input-description, and storage overhead. ell=O(E^2) suffices in the application. Stating only this smaller extension is cleaner than an unnecessary general ell <= poly(s+description_length).
+
+3. ENTRY ROUTINES AND SPACE
+The source explicitly tags each tensor with its creation precision and retains immutable descriptions; recursive entry routines do not compose across all prior levels. Root digit-polynomial table lookup is polynomial time and space. Modified coefficient vectors have polynomial dimension and bit length. The depth-first traversal, accumulated sums, Taylor data, mode indices, and current graph descriptions therefore remain polynomial space. The polynomial in input length is a fixed per-call factor, not a polynomial raised at every depth. This is explicitly addressed in the source cost proof.
+
+4. INTEGER PRECISION REDUCTION
+After removing isolated scalar vertices, N<=2E. Let L include the graph and all signed integer table entries. If L>=2^E, direct summation is polynomial in L and uses polynomial space. Otherwise L<2^E.
+
+For any positive modulus m=O(H), where H=O(E+L) is a bit bound for the answer, let b=ceil(log2 m)=O(E). Replace each nonnegative residue r<m by its binary-digit polynomial A_r(V). The contraction F(V) has degree <=N(b-1), and every coefficient is nonnegative and <=2^E b^N. Thus
+P0=E+N ceil(log2(b+1))+2=O(E log E),
+ell=N(b-1)+1=O(E^2)
+suffice. Ring contraction modulo 2^P0 recovers each coefficient as its actual nonnegative integer; evaluation at V=2 followed by reduction modulo m gives the desired answer modulo m. There is no operation in characteristic m until that final reduction. Composite m and zero divisors therefore cause no difficulty.
+
+5. GENERALIZED CRT WITHOUT PRIMES
+Use every modulus 2,3,...,2H+2 and let M=lcm(1,...,2H+2). Put q=H+1. For every prime p,
+v_p binom(2q,q)
+ = sum_{a>=1} (floor(2q/p^a)-2 floor(q/p^a))
+ <= floor(log_p(2q))
+ = v_p M.
+Each summand is 0 or 1, and it vanishes for p^a>2q. Therefore binom(2q,q) divides M.
+For q>=2,
+binom(2q,q)=product_{i=1}^q (q+i)/i > 2^q
+since every factor is at least 2 and at least one is strictly larger.
+Hence M>2^{H+1}. In particular |Z|<2^H is enough for unique signed reconstruction.
+
+All residues are consistent because they come from the same true integer Z. Merge a residue modulo m with the current residue modulo M_old using g=gcd(M_old,m), check the guaranteed divisibility by g, and invert M_old/g modulo m/g. The new modulus is lcm(M_old,m). Every intermediate modulus has at most sum_{j<=2H+2} log2 j=O(H log(H+2)) bits. There are O(H) calls. This is polynomial time and space in E+L, with no analytic number-theory input.
+
+6. RATIONAL TABLES AND NUMBER FIELDS
+Clearing denominators separately at each vertex causes at most a polynomial input-length increase; multiply the denominators outside the contraction and divide at the end. For a fixed number field in an integral power basis, the fixed integer structure constants can be implemented by a coordinate-index multiplication chain. Encoding each fixed-size index by O(1) bits adds O(N) wires and bounded arity. Subdivision makes the network bipartite. No bad prime or bad modulus exclusion is needed.
+
+7. QUANTUM APPLICATION
+Long one-qubit chains can be multiplied exactly in polynomial time and bit length. At most 2G qubits touch the G two-qubit gates. After independently handling untouched qubits, the amplitude network has O(G) wires. The doubled Born-rule network for any SPECIFIED output marginal also has O(G) wires. This establishes exact amplitudes and any specified marginal with the same parameter-dependent exponent and polynomial space. It does not promise simultaneous output of exponentially many marginals.
+
+8. SAMPLING CORRECTION
+My earlier message's unqualified 'exact sampling in polynomial space' was too strong and is withdrawn. A fair-coin sampler with a fixed worst-case finite space bound has only finitely many configurations; its absorption probabilities are rational. Thus it cannot in general sample an irrational algebraic probability exactly under that model.
+
+Safe headline: for epsilon>0, use b>=ceil(log2(n/epsilon)) random bits at each successive conditional step, round the conditional probability to a dyadic grid with absolute error <=2^{-b}, and obtain total variation error <=n*2^{-b}<=epsilon. This has polynomial worst-case space in L+log(1/epsilon) and the claimed subexponential time with a polynomial prefactor.
+
+Optional exact sampler: reveal unbiased bits until a dyadic interval is wholly on one side of the exact algebraic conditional probability. Tail probability of needing more than r bits is <=2^{1-r}. This gives expected polynomial arithmetic overhead and expected polynomial workspace, but no uniform worst-case polynomial-space bound. Label expected space explicitly.
+
+9. CLAIM BOUNDARIES
+This theorem does not yield unrestricted T-count subexponential simulation or the sharp arbitrary-density weighted #kSAT bound. Dense parity lifts acquire additional wires when their 2-adic precision increases. The user's earlier sparse_lowrank note already claims the robust TIME bound via CRT and explicitly excludes a polynomial-space claim. The new axis is the simultaneous time-and-space guarantee and its circuit consequences.
+
+10. ADDITIONAL CYCLE-RANK STRENGTHENING: APPROVED
+For a multigraph tensor network with fixed maximum arity Delta and bond dimensions at most a fixed D, let beta=E-V+c, where c counts all connected components, including isolated vertices. Exact contraction over the integers, rationals, or a fixed number field has the stronger time bound
+poly(L) exp(O(beta/sqrt(log(beta+2))))
+and polynomial space, relative to the precision-robust contraction theorem.
+
+Preprocessing must precede binary bond encoding and number-field coordinate lifting. Work over the original fixed coefficient field with constant-dimensional bonds.
+- Isolated vertex: multiply its scalar into an outside accumulator, then delete it. This does not change beta.
+- Self-loop: sum the tensor over the equal values of its two loop ports. Remove the loop. The tensor arity decreases by two; beta decreases by one.
+- Degree-one vertex: absorb its unary vector into its neighbor, summing the connecting bond. Remove the vertex and that edge. Arity decreases; beta is preserved, apart from eventual removal of an isolated scalar component.
+- Degree-two vertex with distinct neighbors: absorb its matrix into one neighboring tensor, summing one incident bond, and reconnect the other incident bond directly to that neighbor. The remaining bond dimension is the dimension of the second original bond, at most D. No new higher-dimensional index is formed. V and E both decrease by one, so beta is preserved.
+- If the degree-two vertex has the same neighbor twice, the preceding operation creates a self-loop; trace it next. A component which is a cycle thereby reduces to a scalar.
+Keep parallel edges as distinct ports; do not fuse several indices into a larger super-bond. At every step the arity is at most the original fixed Delta and every bond dimension at most D. Repeating the reductions leaves a loopless minimum-degree-three core, or no edges.
+
+For a nonempty core, 2E_c>=3V_c, hence
+beta_c=E_c-V_c+c_c>=E_c/3+c_c,
+and E_c<=3(beta_c-c_c)<=3 beta. Reductions never increase beta. Scalar-only and empty cores are handled directly.
+
+Bit complexity has a clean invariant: associate each surviving tensor with a disjoint set of original vertices. Its entries are exactly partial contractions of that subnetwork with its surviving boundary indices fixed. An entry is bounded, in the integer case, by D^{E_original} product_v max(1,max|T_v|). Thus its bit length is O(E_original log D + sum_v bitbound(T_v)), polynomial in L. The fixed-field coordinate analogue incurs only a fixed multiplication-constant factor per original tensor. Denominators can be cleared first and tracked outside. Hence all local reductions take polynomial bit time and space. Only after obtaining the O(beta)-edge core should one binary-encode constant-size bonds, introduce any fixed-field multiplication chain, and subdivide to a bipartite Boolean graph. Each adds O(beta) edges and bounded arity. The robust primitive then gives the claimed rate.
+
+11. QUANTUM CYCLE-RANK PARAMETER: APPROVED
+Let the spatial interaction multigraph have one vertex for each active qubit (a total), one edge for each two-qubit gate (G total, with repeated qubit pairs giving parallel edges), and c connected components. A temporal amplitude network after absorbing input/output vectors has G gate vertices. Qubit q with d_q incidences contributes d_q-1 internal gate-to-gate segments. Therefore
+V_temporal=G,
+E_temporal=sum_q(d_q-1)=2G-a,
+c_temporal=c,
+beta_temporal=G-a+c=beta_spatial.
+The equality of component counts follows because all gates incident to a qubit are joined by its temporal path; gate connectivity is exactly edge connectivity inside each nontrivial spatial component. For G=0, handle all qubits independently.
+
+For a specified marginal, pair the ket and bra bits on EACH existing segment into ONE dimension-four bond. At the last output on a measured qubit the boundary vector fixes both coordinates to the requested bit; at an unmeasured output it is delta_{ket,bra}, summing over the shared final bit. This is local boundary contraction and introduces no new graph edge. Initial basis inputs similarly give a local density vector, and a one-qubit chain gives a dimension-four transfer matrix. Consequently the doubled Born-rule contraction lives on the SAME temporal graph with the SAME beta and fixed maximum degree at most four. It is essential to perform core reduction on these dimension-four bonds before binary splitting: splitting first would create parallel-edge cycles even for a tree.
+
+The resulting safe strengthening is deterministic exact amplitude and any specified marginal, and epsilon-approximate sampling, in
+poly(L+log(1/epsilon)) exp(O(beta/sqrt(log(beta+2))))
+time and polynomial space, with epsilon omitted for exact evaluation. This retains the earlier expected-space qualification for optional exact sampling. Many gates with small interaction cycle rank are allowed; the polynomial input factor pays for reading and multiplying all gate entries.
+
+12. SIMPLER FIXED-FIELD REDUCTION BY BALANCED RADIX: APPROVED
+After core reduction, one may avoid the coordinate-index multiplication chain entirely. Let K=Q(theta), with fixed integral theta and monic minimal polynomial f of fixed degree d. Clear a positive common denominator separately at each tensor vertex. Write every resulting entry as A_v(W)=sum_{j<d} a_{v,j}W^j with integer coordinates, and let M_v=max(1,max over entries and coordinates |a_{v,j}|).
+
+The unreduced polynomial contraction P(W)=sum_edge_assignments product_v A_v(W) has degree at most D=N(d-1). For Boolean bonds every coefficient has absolute value at most
+M=2^E d^N product_v M_v.
+For bonds of dimensions at most D_bond before binary encoding, use D_bond^E in place of 2^E. Pick a power of two B>2M and substitute W=B in every local tensor entry. The integer contraction is exactly P(B), even though substitution is not a homomorphism from the number field itself. The polynomial P is deliberately not reduced modulo f before this step.
+
+All local substituted entries have polynomial bit length: log B=O(E+N+sum_v log(M_v+1)), and each A_v has fixed degree d-1. The contracted integer P(B) has polynomial bit length as well, bounded by O(D log B+log M). Apply the arbitrary-bit integer contraction theorem.
+
+Recover the coefficients of P by repeated balanced-radix extraction. Set z=P(B); at each step let a be the centered residue of z modulo B in [-B/2,B/2), output a, and replace z by (z-a)/B. Because every true coefficient satisfies |a_j|<B/2, induction proves that these are exactly its coefficients, including when the value z or coefficients are negative. After D+1 steps the quotient is zero. Reduce the recovered polynomial modulo the fixed f, divide by the outside denominator product, and multiply by any scalar components removed during the core reduction. Reduction modulo f takes polynomial bit time and space because d is fixed and D is polynomial in L.
+
+This route preserves the graph without additional field-coordinate wires and has no bad-modulus condition. The required order is still: reduce the graph over the original fixed field; form local integer-coordinate polynomials on the small core; substitute the large radix; invoke integer contraction; decode every polynomial coefficient; only then reduce modulo f. A direct substitution K->Z or premature reduction would be invalid, but the stated procedure makes neither mistake.
+
+13. FINAL ASSEMBLED MANUSCRIPT REVIEW
+Reviewed paper.tex sections covering all theorem statements, the source precision extension, arbitrary-bit contraction, field conversion, graph kernel, circuit identification, exact comparisons, approximate sampling, and the finite-state obstruction to exact bounded-space sampling. No substantive mathematical gap was found beyond the explicitly accepted source premise. Two local wording/normalization clarifications were requested: conditioning events should be coordinate patterns on a subset of output bits, and any scalar vertices created by loop tracing should be removed before asserting N<=2E for the normalized graph.
+
+The manuscript's stronger allowance ell<=(s+description_length+2)^d is also valid: ell affects only coefficient-vector arithmetic and storage, and every occurrence is charged to a fixed polynomial per generated term. Section 2 above preferred the smaller sufficient ell<=s^d solely to minimize scope, not because the stronger coefficient-module statement fails.
+
+The parameter function F(t)=t/sqrt(log2(t+2)) is increasing for t>=0. Its derivative has the sign of ln(t+2)-t/(2(t+2)), which is at least ln 2-1/2>0. Replacing the kernel parameter by a larger upper bound or a fixed multiple therefore preserves the asserted O(F(beta)) exponent.
+
+The finite-state sampler proposition is correct in the standard sequential independent fair-coin model with a fixed finite output and bounded work space. Fixing the input gives finitely many reachable configurations; almost-sure termination gives rational absorbing probabilities as solutions of a finite rational linear system. The HTH example has irrational output-zero probability (2+sqrt(2))/4. The manuscript consequently distinguishes worst-case polynomial-space approximate sampling from expected-space exact sampling correctly.
+

@@ -1,0 +1,1005 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\hypersetup{
+  pdftitle={Subexponential Exact Quantum Simulation in Interaction Cycle Rank},
+  pdfauthor={Research derivation prepared for Vladimir Reshetnikov},
+  pdfsubject={Arbitrary coefficient precision and polynomial workspace},
+  pdfkeywords={tensor networks, exact quantum simulation, cycle rank, bit complexity}
+}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact contraction with polynomial space}
+\fancyhead[R]{\small Research derivation}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\cost}{\mathfrak f}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\sourcepath}{\path{quantitative-contraction.tex}}
+\title{\textbf{Subexponential Exact Quantum Simulation\\
+in Interaction Cycle Rank}\\[5pt]
+\large Arbitrary coefficient precision and polynomial workspace}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Accept the Boolean tensor-contraction argument in the supplied OpenAI
+repository. We prove that a bounded-degree tensor network of fixed bond
+dimension, with arbitrary binary-encoded rational entries or entries in a
+fixed number field, can be contracted exactly in
+\[
+ (L+1)^{O(1)}
+ 2^{O\left(\beta/\sqrt{\log_2(\beta+2)}\right)}
+\]
+bit operations and $(L+1)^{O(1)}$ bits of workspace. Here $L$ is the full
+input length and $\beta=|E|-|V|+c$ is the cycle rank of the underlying
+multigraph. The polynomial exponents are fixed and do not depend on
+$\beta$ or the coefficient precision.
+
+For a quantum circuit, form the multigraph on its qubits with one edge
+for each two-qubit gate, counting repeated pairs separately. The same
+bound, with this graph's cycle rank, computes any specified amplitude
+and any specified computational-basis marginal exactly. It also gives
+sampling within total variation $\epsilon$ in worst-case time
+$(L+\log(1/\epsilon)+1)^{O(1)}2^{O(\beta/\sqrt{\log(\beta+2)})}$
+and polynomial workspace, including sampling conditioned on a specified
+positive-probability output event. There is no bound on the number of
+one-qubit gates or their coefficient bit lengths beyond their inclusion
+in $L$.
+
+The main arithmetic step replaces a large-precision scalar contraction
+by polynomially many small-modulus contractions of binary-digit
+polynomials. The latter require only $O(s\log s)$ two-adic precision
+and polynomial ring dimension. We prove that the source recursion
+retains its time and space bounds at those parameters. A constant-bond
+cycle-rank kernel and a paired-index probability construction provide
+the structural improvement. This is a mathematical extension of
+accepted source results, with exact reference checks; it is not a new
+Lean formalization or a practical implementation of the fast backend.
+\end{abstract}
+
+\section{The result and its scope}
+
+All logarithms in complexity estimates have base two. Put
+\[
+ \cost(t)=\frac{t}{\sqrt{\log_2(t+2)}}\qquad(t\ge0).
+\]
+The bounds below concern deterministic bit computation, except where a
+sampling algorithm is explicitly randomized. All field descriptions,
+degree bounds and bond-dimension bounds are fixed before the input.
+
+\begin{definition}[Network and cycle rank]
+A tensor network consists of an undirected multigraph, with each edge
+$e$ carrying an index in a finite alphabet of size $d_e$, and a tensor
+$T_v$ at each vertex. The ports of a tensor are ordered. Its contraction is
+\[
+ Z_{\mathcal N}=
+ \sum_{x\in\prod_{e\in E}[d_e]}
+ \prod_{v\in V}T_v(x|_{\delta(v)}).
+\]
+A loop uses the same index at its two ports. The input explicitly lists
+the tensors and graph. Its cycle rank is
+$\beta(\mathcal N)=|E|-|V|+c$, where $c$ counts connected components,
+including isolated vertices.
+\end{definition}
+
+\begin{theorem}[Exact contraction in cycle rank]\label{thm:network}
+Fix integers $d_0,D\ge2$ and a number field $K$ with a fixed embedding
+into $\C$. For networks of maximum degree at most $d_0$, bond dimensions
+at most $D$, and explicitly represented entries in $K$, there is a
+deterministic exact contraction algorithm with
+\begin{align}
+ T(\mathcal N)&\le (L+1)^a\,2^{C\cost(\beta(\mathcal N))},\label{eq:main-time}\\
+ S(\mathcal N)&\le (L+1)^a,\label{eq:main-space}
+\end{align}
+for constants $a,C$ depending only on the fixed data. Rational entries
+are the special case $K=\Q$. Arbitrarily large numerators and
+denominators are allowed. The algorithm follows from the source
+contraction argument specified in Section~\ref{sec:source}.
+\end{theorem}
+
+The constants are asymptotic and may be extremely large. The theorem
+asserts an algorithm and a bit-complexity bound; it supplies no practical
+crossover point.
+
+\begin{definition}[Interaction cycle rank of a circuit]
+For an explicitly listed circuit $U$ on $n$ qubits, let $G$ be the
+number of two-qubit gates. Its interaction multigraph has the qubits as
+vertices and one edge per two-qubit gate, in its listed occurrence.
+One-qubit gates add no edges. If $c$ is the number of components,
+including idle qubits, define
+\[
+ \beta(U)=G-n+c.
+\]
+Equivalently, if $a$ qubits participate in two-qubit gates and their
+induced interaction graph has $c_{\rm act}$ components, then
+$\beta(U)=G-a+c_{\rm act}$. The parameter is nonnegative and at most $G$.
+\end{definition}
+
+The definition counts a listed SWAP or a product two-qubit gate as a
+two-qubit gate. It does not assume that every listed two-qubit matrix
+creates entanglement.
+
+\begin{theorem}[Quantum simulation]\label{thm:quantum}
+Fix a number field $K\subseteq\C$ closed under complex conjugation.
+Let $U$ be a circuit of one- and two-qubit unitary matrices whose entries
+are explicitly given in $K$, with full binary input length $L$. The
+initial computational-basis string is included in the input.
+Then each of the following quantities is computable exactly in
+$(L+1)^{O(1)}2^{O(\cost(\beta(U)))}$ bit time and polynomial workspace:
+\begin{enumerate}
+\item any specified amplitude $\bra{y}U\ket{x}$;
+\item any specified marginal
+$p(z_A)=\Pr[Y|_A=z_A]$ for a subset $A$ of the output qubits;
+\item a conditional marginal given a specified positive-probability
+event that fixes values on a subset of output bits; a zero conditioning probability
+is detected exactly.
+\end{enumerate}
+For an integer accuracy parameter $p\ge1$, put $\epsilon=2^{-p}$.
+There is also a fair-coin sampler within total variation $\epsilon$
+of the output law, or of such a conditional output law,
+with worst-case time
+\[
+ (L+\log(1/\epsilon)+1)^{O(1)}
+ 2^{O(\cost(\beta(U)))}
+\]
+and workspace polynomial in $L+\log(1/\epsilon)$.
+\end{theorem}
+
+The field $\Q(\zeta_8)$, $\zeta_8=e^{i\pi/4}$, includes the usual
+Clifford+$T$ gates. The theorem also permits input-dependent exact gate
+matrices in a fixed field; a finite gate alphabet is unnecessary.
+It computes one specified marginal per call. Printing all marginal
+tables would, of course, require time proportional to their output size.
+
+\paragraph{Algorithmic significance.}
+Exhaustive evaluation of a cycle-rank kernel gives a
+$2^{O(\beta)}\poly(L)$ algorithm with polynomial space. The new result
+replaces that parameter dependence by $2^{O(\beta/\sqrt{\log\beta})}$
+while retaining polynomial space at arbitrary coefficient precision.
+In particular, for every fixed $\delta>0$ there is a constant
+$C_\delta$ such that the time is at most
+$C_\delta\poly(L)2^{\delta\beta}$ on every instance. The degree of the
+polynomial in $L$ is independent of $\delta$.
+When $\beta=0$, the local elimination alone is polynomial time.
+One-qubit chains can have any length; they affect the polynomial input
+factor and do not enter the subexponential parameter.
+
+\section{Source premise, comparison, and novelty status}\label{sec:source}
+
+We accept the claimed repository results as requested. The actual
+nonclassical input to this proof is the Boolean tensor-contraction
+argument in OpenAI's \emph{The Exponential Time Hypothesis is False},
+Appendix D, at commit
+\[
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\]
+Its interface and proof are in
+\path{build/quantitative-reduction.tex} and
+\path{build/quantitative-contraction.tex} \cite{openai}.
+We use the proof's precision recurrence, rather than infer a theorem
+for arbitrary weights from its unweighted counting statement.
+
+\begin{proposition}[Imported contraction interface]\label{prop:source}
+Fix positive constants $C,A,b$. A bipartite Boolean tensor network with
+at most $Cs$ edges, maximum degree at most $\lceil s^{9/10}\rceil$ and
+polynomially many vertices can be contracted over
+\[
+ \mathcal B_{P_0,\ell}
+   =(\Z/2^{P_0}\Z)[V]/(V^\ell)
+\]
+in time $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ and
+$(s+\mathcal L)^{O(1)}$ space, provided $P_0,\ell\le Cs$.
+Here $\mathcal L$ is the description length, and entry evaluation is
+allowed time $(s+\mathcal L)^b2^{A s^{9/10}}$ and polynomial space.
+\end{proposition}
+
+For this extension, we also import the explicit recursion properties
+proved with that interface, listed in Section~\ref{sec:precision}.
+The new argument proves that the restrictive bounds on $P_0$ and
+$\ell$ can be relaxed far enough to handle arbitrary input precision.
+
+\paragraph{What was already known in the inspected material.}
+Tulsyan \cite{tulsyan} already derives sparse-circuit strong simulation.
+His Theorem 1.1 has a general input factor
+$(L+2)^{O((G+2)^{1/15})}$ and states the simple subexponential rate
+under a relation between $\log L$ and $G$. His polynomial-space
+Theorem 1.2 uses
+$s=\max\{4G,k(U),4\}$, with $k(U)$ counting the relevant Hadamard-type
+gates. Gheorghiu and Gupte \cite{gg} give further sampling results for
+linear total gate count and for specified low-Hadamard, diagonal-gate
+families. Meichanetzidis and collaborators \cite{quantinuum} also give
+fixed-gate-set transfers parameterized by total circuit size.
+These are substantial prior quantum consequences.
+
+The ProveIt incoming manuscript on sparse-plus-low-rank permanents and
+hafnians \cite{proveit} already repairs arbitrary coefficient precision
+for a time-only contraction transfer using the Anthropic clique
+algorithm, and already uses cycle-rank elimination for matching
+polynomials. It explicitly leaves polynomial space unclaimed.
+Thus neither CRT alone, nor cycle-rank elimination alone, nor
+subexponential sparse-circuit simulation alone is presented here as new.
+
+\paragraph{The derived contribution.}
+The contribution established here is the simultaneous combination:
+fixed-polynomial input overhead, polynomial workspace, arbitrary
+coefficient precision, and the interaction-cycle-rank parameter for
+both exact quantum marginals and controlled-error sampling.
+Pairing the two probability indices \emph{before} reducing the graph
+is essential to the last point.
+The targeted comparison found no statement with this full combination.
+This establishes a concrete extension of the inspected bounds; it does
+not certify worldwide priority or settlement of a separately named
+open conjecture.
+
+The Anthropic, AxiomMath and ProveIt repositories were inspected as
+requested. The AxiomMath ERH theorem is not a dependency of the proof.
+No repository was changed.
+
+\section{Increasing precision without increasing the exponential rate}
+\label{sec:precision}
+
+\begin{lemma}[Precision and coefficient-module extension]\label{lem:lift}
+The source algorithm of Proposition~\ref{prop:source} retains its time
+and space bounds if, for any fixed $c,d>0$, the restrictions on the
+coefficient ring are replaced by
+\[
+ P_0\le Cs(\log_2(s+2))^c,
+ \qquad
+ \ell\le(s+\mathcal L+2)^d.
+\]
+The constants in the bounds may depend on $c,d$.
+\end{lemma}
+
+\begin{proof}
+We audit the quantities that determine the source recursion's number
+of branches. Write $\lambda=\lceil\log_2s\rceil$ and
+$J=\lceil s/\lfloor\sqrt{\lambda}\rfloor\rceil$.
+For a fixed sufficiently small positive constant $\eta$, at depth $j$
+the source uses
+\[
+ u_j=\left\lfloor\frac{\eta\lambda}{2^j}\right\rfloor,
+ \qquad a_j=2\sum_{i=0}^j u_i,\qquad a_{-1}=0 .
+\]
+An active call with $M$ edges has
+\begin{equation}\label{eq:active}
+ J<M\le Cs8^{-j},\qquad
+ u_j\ge\lambda^{4/5},\qquad
+ a_j\le4\eta\lambda.
+\end{equation}
+These inequalities hold beyond a fixed threshold; the remaining
+finite range is handled by exhaustive contraction. Each child has
+at most $M/8$ edges, and there are $O(\log\lambda)$ active depths.
+
+At a retained interpolation node $t$, put
+$i=v_2(t)<u_j$ and $D_t=2^{a_j-i}$. The source's tapered Hermite
+recovery asks the children for precision
+\begin{equation}\label{eq:precision}
+ p_t=p+8hD_t+8M(a_j+1),\qquad
+ h=\lceil3M/u_j\rceil\le4M/u_j .
+\end{equation}
+Its original proof establishes
+\begin{equation}\label{eq:precision-bound}
+ p\le s\lambda^{O(1)}2^{a_{j-1}},
+ \qquad p_t=O(MD_t/u_j).
+\end{equation}
+The original cap $P_0=O(s)$ is used only to initiate the first bound.
+With $P_0=O(s\lambda^c)$ the same induction holds after increasing
+the fixed power of $\lambda$. For example, summing
+\eqref{eq:precision} over all earlier depths gives
+$p\le C's\lambda^{c+4}2^{a_{j-1}}$, with a larger fixed $C'$.
+
+The step that matters for the running time is the second inequality.
+Since $i<u_j$,
+\[
+ D_t\ge 2^{a_{j-1}+u_j}.
+\]
+Using $M>J\ge s/\sqrt\lambda$ and $u_j=O(\lambda)$, the ratio of
+the inherited precision to the desired scale is at most
+\[
+ \frac{p}{MD_t/u_j}
+ \le
+ C''\,\frac{\lambda^{c+11/2}}{2^{\lambda^{4/5}}}
+ =o(1).
+\]
+The term $8M(a_j+1)$ has the same harmless comparison.
+The term $8hD_t$ is at most $32MD_t/u_j$ directly.
+Therefore $p_t=O(MD_t/u_j)$ remains valid.
+
+In the source algorithm, a mode of weight $w$ has a coefficient
+divisible by $2^w$, and there are at most $6M/D_t$ modes of each
+weight. Only exponent tuples with total weighted degree below $p_t$
+need be enumerated. For any $\theta>0$, their number is at most
+\[
+ \exp\!\left(
+  \theta p_t+\frac{6M}{D_t}
+       \sum_{h\ge1}-\ln(1-e^{-\theta h})\right).
+\]
+The sum is at most
+$\theta^{-1}\sum_{q\ge1}q^{-2}$. Optimizing $\theta$ gives
+\[
+ \exp\!\left(O\!\left(\sqrt{Mp_t/D_t}\right)\right)
+ =\exp(O(M/\sqrt{u_j})).
+\]
+The total exponent along a recursion path is thus bounded by
+\[
+ O\!\left(\frac{s}{\sqrt\lambda}
+  \sum_{j\ge0}\left(\frac{\sqrt2}{8}\right)^j\right)
+ =O(s/\sqrt{\log s}).
+\]
+The polynomially many interpolation choices at each depth add only
+$O(\lambda\log\lambda)$ to the exponent, which is smaller.
+Leaf enumeration also costs $2^{O(s/\sqrt{\log s})}$.
+
+It remains to audit the coefficient-module size. The source works in
+\[
+ \mathcal A_p=
+  (\Z/2^p\Z)[U,V]/(f(U),V^\ell),
+ \qquad\deg f=O(\log s),
+\]
+where the reduction of $f$ modulo two is irreducible. Arithmetic,
+scalar-unit inversion and Hermite reconstruction take polynomial
+time and space in $s,p,\ell$. The inverse scalars belong to the
+$U$ extension; the auxiliary variable $V$ does not determine
+packets, interpolation nodes, graph sizes, or mode weights.
+Thus increasing $\ell$ to a fixed polynomial changes only
+polynomial arithmetic and storage factors.
+
+Finally, $p\le s^{1+4\eta}\lambda^{O(c+1)}$ is polynomial in $s$.
+The source retains immutable tensor descriptions by reference;
+it does not nest a fresh entry-evaluation recursion into every
+new tensor. A depth-first traversal stores polynomially many
+coefficient vectors at each of $O(\log\log s)$ levels.
+Consequently the description-dependent cost remains one fixed
+polynomial factor, and the workspace is polynomial.
+\end{proof}
+
+\begin{remark}
+This is an extension of the \emph{proved recursion}, not a
+black-box use of the original theorem outside its hypotheses.
+The supporting source audit identifies the exact locations of every
+precision and truncation dependence.
+\end{remark}
+
+\section{Arbitrary-bit integer entries}\label{sec:integer}
+
+\begin{theorem}[Precision-robust Boolean contraction]\label{thm:integer}
+A bounded-degree Boolean tensor network with explicit signed integer
+tables, $E$ edges and binary description length $L$ can be contracted
+exactly in $(L+1)^{O(1)}2^{O(\cost(E))}$ time and polynomial space.
+The same is true for a bipartite network satisfying the source
+degree bound, with $E+\!L$ in place of $L$ if needed.
+\end{theorem}
+
+\begin{proof}
+First trace loops locally and multiply every resulting isolated scalar
+tensor separately. A zero scalar settles the answer; otherwise at most
+$N\le2E$ vertices remain. A bounded-degree nonbipartite network
+is made bipartite by subdividing each edge with an equality tensor,
+at most doubling $E$. Small fixed $E$ is handled directly.
+We therefore prove the result for the normalized bipartite network.
+In the rest of this proof $E,N,L$ refer to that network. Normalization
+changes the original edge count by a constant factor and the input
+length by a polynomial factor.
+
+If $L\ge2^E$, exhaustive summation over the $2^E$ assignments is
+already polynomial in $L$, using a running sum and polynomial-bit
+integers. Suppose henceforth that $L<2^E$.
+
+For vertex $v$, put
+$M_v=\max(1,\max_x|T_v(x)|)$ and define
+\[
+ H=E+\sum_v\bits(M_v)+2,
+ \qquad R=2H+2.
+\]
+Here $\bits(m)=\lfloor\log_2m\rfloor+1$ for positive $m$.
+Then $H=O(E+L)$ and
+\begin{equation}\label{eq:Zbound}
+ |Z|\le2^E\prod_v M_v<2^{H-2}.
+\end{equation}
+We compute $Z$ modulo the integers $m=2,\ldots,R$ and reconstruct
+the signed answer. No primality hypothesis is needed.
+
+\paragraph{One modular computation.}
+Reduce each table entry to $r\in\{0,\ldots,m-1\}$ and let
+$b=\lceil\log_2m\rceil$. Write its binary digits as the polynomial
+\[
+ B_r(V)=\sum_{j=0}^{b-1}r_jV^j,\qquad r_j\in\{0,1\}.
+\]
+Let $F(V)$ be the contraction of the network with these polynomial
+entries. It satisfies
+\[
+ \deg F\le N(b-1),\qquad F(2)\equiv Z\pmod m.
+\]
+Every coefficient of $F$ is a nonnegative integer at most
+\begin{equation}\label{eq:coefbound}
+ 2^E b^N.
+\end{equation}
+Indeed there are $2^E$ edge assignments and at most $b^N$ digit
+choices in the product associated with one assignment.
+
+Choose
+\begin{equation}\label{eq:digits}
+ P_0=E+N\lceil\log_2(b+1)\rceil+2,
+ \qquad \ell=N(b-1)+1.
+\end{equation}
+The coefficient bound is strictly below $2^{P_0}$ and the degree is
+below $\ell$. A contraction over
+$(\Z/2^{P_0}\Z)[V]/(V^\ell)$ therefore recovers every coefficient
+of $F$ exactly as its least nonnegative representative.
+
+Because $m\le2H+2$ and $L<2^E$, we have $b=O(E)$.
+Together with $N\le2E$, this gives
+\[
+ P_0=O(E\log(E+2)),\qquad \ell=O(E^2).
+\]
+Lemma~\ref{lem:lift} applies with $s=E$. Constructing the lifted
+tables and evaluating the returned polynomial at $2$ modulo $m$
+take polynomial time and space. Each modular call has the claimed
+subexponential factor, independent of the original entry precision.
+
+\paragraph{Why the small moduli suffice.}
+Put $q=H+1$, so $R=2q$. For every prime $p$, Legendre's formula gives
+\[
+ v_p\binom{2q}{q}
+  =\sum_{j\ge1}
+  \left(\left\lfloor\frac{2q}{p^j}\right\rfloor
+           -2\left\lfloor\frac q{p^j}\right\rfloor\right)
+  \le\lfloor\log_p(2q)\rfloor.
+\]
+Each summand is zero or one and vanishes for $p^j>2q$.
+It follows that
+\[
+ \binom{2q}{q}\mid\operatorname{lcm}(1,\ldots,2q).
+\]
+For $q\ge2$, the product
+$\binom{2q}{q}=\prod_{i=1}^q(q+i)/i$ is greater than $2^q$:
+every factor is at least two and at least one is larger.
+Thus the combined modulus is larger than $2^{H+1}$, amply
+sufficient for \eqref{eq:Zbound}.
+
+For completeness, residues $z\bmod M$ and $r\bmod m$ are combined
+by setting $g=\gcd(M,m)$ and solving
+\[
+ \frac{M}{g}\,t\equiv\frac{r-z}{g}\pmod{m/g}.
+\]
+The right side is integral because the residues are compatible.
+The two coefficients are coprime, so the extended Euclidean algorithm
+gives $t$. The new residue is $z+Mt$ modulo
+$\operatorname{lcm}(M,m)$. Center the final residue to recover $Z$.
+
+There are $O(H)$ modular calls. The accumulated modulus, all exact
+answers, and all CRT data have polynomial bit length in $E+L$.
+Process the calls sequentially and discard each polynomial after
+recovering its residue. This preserves polynomial workspace and
+a fixed polynomial factor in the time bound.
+\end{proof}
+
+\paragraph{Why a direct precision increase is insufficient.}
+Lifting small residues to integers without digit polynomials would
+require precision on the scale of $E+N\log m$, which may be quadratic
+in $E$. The source mode count depends on that precision.
+The digit-polynomial construction instead places large bit positions
+in the coefficient-module dimension, while each coefficient needs only
+$O(E\log E)$ bits. Lemma~\ref{lem:lift} shows that this allocation
+preserves the exponential rate.
+
+\section{Rational and fixed algebraic entries}\label{sec:field}
+
+\begin{lemma}[Rational denominator clearing]\label{lem:rational}
+Theorem~\ref{thm:integer} holds for rational entries at a polynomial
+change in input length and with polynomial workspace.
+\end{lemma}
+\begin{proof}
+At each vertex choose the least common multiple of the positive
+denominators of all table entries and multiply that table by it.
+The product of these vertex denominators is kept outside the
+contraction. Its bit length is at most the sum of their bit lengths.
+Every new numerator, the whole new input and the final denominator
+have polynomial bit length in the original $L$. Run the integer
+algorithm, divide by the saved denominator, and reduce the fraction.
+\end{proof}
+
+\begin{lemma}[Fixed number fields]\label{lem:field}
+The same result holds for entries in any fixed number field.
+\end{lemma}
+\begin{proof}
+Choose an algebraic integer $\alpha$ generating the field, with
+fixed monic minimal polynomial $f(W)$ of degree $d$, and use the
+basis $1,\alpha,\ldots,\alpha^{d-1}$. Clear rational denominators
+at each vertex as above. Write each resulting entry as
+$A_v(W)=\sum_{j<d}a_{v,j}W^j$.
+The formal network contraction is an integer polynomial
+\[
+ P(W)=\sum_x\prod_v A_v(x|_{\delta(v)};W),
+ \qquad \deg P\le N(d-1).
+\]
+If $M_v=\max(1,\max|a_{v,j}|)$, every coefficient of $P$ has
+absolute value at most $2^E d^N\prod_v M_v$.
+
+Choose a power of two $B$ greater than twice this bound.
+Its binary length is $O(E+N+\sum_v\bits(M_v))$, since $d$ is fixed.
+Substitute $W=B$ in every local table and use
+Theorem~\ref{thm:integer} to compute the integer $P(B)$.
+Each substituted entry has polynomial bit length in the original
+input. The possibly very large \emph{value} $B$ therefore causes
+only a polynomial increase in encoding length.
+
+Recover the coefficients by balanced radix decoding. At each step
+take the unique residue of the current integer modulo $B$ lying
+in $[-B/2,B/2)$, subtract it and divide by $B$.
+The coefficient bound proves that this residue is the next coefficient,
+even when coefficients are negative. Repeat through degree $N(d-1)$.
+Reduce the recovered $P(W)$ modulo $f(W)$, evaluate at $\alpha$,
+and restore the saved denominator.
+All polynomial degrees and coefficient lengths in this procedure
+are polynomially bounded. There is only one large-integer contraction
+call, and the procedure preserves polynomial space.
+\end{proof}
+
+This reduction is performed after the graph kernel in the next section.
+Adding auxiliary scalar-coordinate networks earlier would change the
+graph parameter unnecessarily.
+
+\section{The cycle-rank kernel}\label{sec:kernel}
+
+\begin{lemma}[Constant-bond kernel]\label{lem:kernel}
+A bounded-degree network of bond dimensions at most $D$ over a fixed
+number field can be reduced in polynomial bit time to a scalar times
+a loopless network whose maximum degree is no larger than the original,
+whose minimum degree is at least three, and whose number of edges is
+at most $3\beta$. Bond dimensions stay at most $D$, all tables remain
+explicit, and their total bit length is polynomial in the input.
+\end{lemma}
+
+\begin{proof}
+Use the following local operations until none applies.
+\begin{enumerate}
+\item Multiply an isolated vertex into the accumulated scalar.
+\item Trace a self-loop: sum the tensor over the common value at its
+two ports. This removes one edge and two tensor ports.
+\item Eliminate a degree-one vertex by contracting its single bond
+with the adjacent tensor.
+\item Eliminate a degree-two vertex. If its neighbors are distinct,
+regard its two-port tensor as a matrix, absorb it along one of its
+bonds into the adjacent tensor, and keep the other bond. The adjacent
+tensor loses one port and gains one port, of the other bond's
+dimension. If both bonds lead to the same neighbor, contract both
+at once; that neighbor loses two ports.
+\end{enumerate}
+Every operation uses only a bounded number of field operations because
+the arity and all bond dimensions are fixed. In particular, suppressing
+a two-port tensor does not form a growing product alphabet.
+Parallel edges are kept as separate bonds.
+
+Each step removes a vertex or an edge. The cycle rank is unchanged by
+ordinary leaf elimination or degree-two suppression with distinct
+neighbors, and it decreases under a trace or elimination of a
+two-edge cycle. Removing an isolated component leaves it unchanged.
+Thus the final cycle rank is at most the original $\beta$.
+
+In the remaining graph, with $v'$ vertices, $e'$ edges and $c'$
+components, the minimum-degree condition gives $3v'\le2e'$.
+Consequently
+\[
+ \beta'=e'-v'+c'\ge e'/3+c',
+ \qquad e'\le3(\beta'-c')\le3\beta.
+\]
+An empty core is allowed.
+
+For bit complexity, first clear all original denominators.
+At every stage each current tensor is a partial contraction of a
+disjoint set of original tensors, with its remaining boundary indices
+fixed. If that set has $E_0$ internal edges, each entry is bounded by
+\[
+ D^{E_0}\prod_{v\in V_0}\max(1,\max|T_v|)
+\]
+for rational integer entries. For a fixed number field the same
+coordinate bound gains only a fixed factor to a power $O(|V_0|)$,
+from its fixed multiplication constants. Hence all coordinate
+bit lengths are polynomial in the original input.
+The accumulated scalar has the same type of bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:network}]
+Apply Lemma~\ref{lem:kernel} over the original field and original
+constant-dimensional bonds. If the core is empty, return its scalar.
+Otherwise encode each core bond by at most
+$\lceil\log_2D\rceil$ Boolean bits, padding unused alphabet values
+with zero tensor entries. Subdivide each Boolean edge by an equality
+tensor to make the network bipartite. It now has $O(\beta)$ edges
+and fixed maximum degree. The field conversion and
+Theorem~\ref{thm:integer} give the result.
+Replacing $\beta$ by a constant multiple changes $\cost(\beta)$
+by only a constant factor. Every preprocessing and postprocessing
+step uses polynomial workspace.
+\end{proof}
+
+\paragraph{Order of operations.}
+The elimination must precede conversion of a dimension-four bond
+into two Boolean bonds. A tree with doubled parallel Boolean edges
+has artificial cycles. Eliminating on the original bond graph
+retains the correct cycle-rank parameter.
+
+\section{Quantum circuits and the paired probability network}
+\label{sec:quantum}
+
+\subsection{Compressing local chains}
+
+Fix the initial basis string. Between consecutive two-qubit gates
+on one qubit, multiply all one-qubit matrices into one exact
+$2\times2$ matrix. The initial and final one-qubit stretches are
+treated in the same way. A qubit that never participates in a
+two-qubit gate contributes an independent scalar to an amplitude
+and an independent one-qubit distribution to a marginal.
+
+These products have polynomial coefficient length in the original
+input. To see this, clear the denominators of the original matrices.
+A product entry is a sum of at most exponentially many products,
+but the \emph{logarithm} of their number is linear in the chain
+length. The logarithm of a product's magnitude is bounded by the
+sum of input coefficient lengths plus a linear term for the fixed
+field's multiplication constants. This is a bit-length bound, not
+an enumeration algorithm: ordinary $2\times2$ multiplication
+computes the chain in polynomial time.
+
+\subsection{Counting the graph parameter}
+
+There are $a$ active qubits, and the sum of their two-qubit gate
+occurrences is $2G$. Construct one degree-four tensor vertex per
+two-qubit gate. Give each internal one-qubit segment a degree-two
+matrix vertex, and give each input/output segment a unary boundary
+vertex after fixing the initial and final bits.
+There are $2G-a$ internal segments and $2a$ boundary segments.
+Thus
+\[
+ |E_{\rm temp}|=4G,\qquad
+ |V_{\rm temp}|=G+(2G-a)+2a=3G+a.
+\]
+The temporal tensor graph has $c_{\rm act}$ components: each qubit's
+occurrences form a connected path, and a two-qubit gate connects the
+two such paths. Therefore
+\[
+ \beta_{\rm temp}
+ =4G-(3G+a)+c_{\rm act}
+ =G-a+c_{\rm act}
+ =\beta(U).
+\]
+Equivalently, absorb segment matrices and boundary vectors into gate
+tensors. The resulting graph has $G$ gate vertices and $2G-a$
+internal segment bonds, giving the same identity.
+
+\subsection{Amplitudes}
+
+The usual sum over internal basis labels is precisely the contraction
+of this constant-degree, dimension-two network. Applying
+Theorem~\ref{thm:network} proves the amplitude assertion.
+The scalar contributions of idle qubits are computed separately.
+
+\subsection{Marginals without an artificial cycle increase}
+
+For a marginal probability, use a ket index and a bra index on each
+original bond, but keep the pair as \emph{one} alphabet-four index.
+Replace each internal tensor by its product with its complex
+conjugate. Replace a local chain matrix $A$ by the transfer matrix
+whose entries are $A_{ij}\overline{A_{i'j'}}$.
+At a measured final boundary fixed to $z$, use
+$A_{zj}\overline{A_{zj'}}$; at an unmeasured final boundary use
+\[
+ \sum_{y\in\{0,1\}}A_{yj}\overline{A_{yj'}}.
+\]
+The initial boundary uses the prescribed initial bit on both copies.
+Expanding this contraction gives exactly
+$\sum_{y:\,y|_A=z_A}|\bra{y}U\ket{x}|^2$.
+
+Its graph, components and cycle rank are the \emph{same} as those
+of the amplitude network. Only the constant alphabet size changes
+from two to four. Applying the cycle-rank kernel at that alphabet
+size and only then converting bonds to bits gives the claimed bound.
+This avoids the extra graph cycles introduced by separating the
+ket and bra into two graphs and subsequently joining their outputs.
+
+\subsection{Conditional probabilities}
+
+For a specified output event $B$ fixing values on a subset of output
+bits, compute $p(B)$ exactly.
+If it is zero, the conditional distribution is undefined and the
+algorithm reports this. Otherwise
+$p(A\mid B)=p(A\cap B)/p(B)$ is obtained by fixed-degree field
+arithmetic. The two events merely change local boundary tensors.
+The parameter $\beta(U)$ is unchanged.
+Even a very small $p(B)$ creates no rejection-sampling factor
+$1/p(B)$; the algorithm computes the ratio directly.
+Its bit length remains polynomial because the field degree is fixed.
+This proves the deterministic assertions of
+Theorem~\ref{thm:quantum}.
+
+\section{Sampling, exact arithmetic, and the space distinction}
+\label{sec:sampling}
+
+\begin{lemma}[Exact comparisons]\label{lem:sign}
+Real elements of a fixed number field with $B$-bit rational coordinates
+can be compared exactly in polynomial time and space in $B$.
+\end{lemma}
+\begin{proof}
+Clear denominators and use a fixed integral generator $\alpha$.
+Zero is decided by checking its basis coordinates. For a nonzero
+algebraic integer $x$, its field norm is a nonzero integer.
+All conjugates have magnitude at most $2^{O_K(B)}$, so
+$|x|\ge2^{-O_K(B)}$ at the chosen embedding.
+Restoring the denominator changes only the constant in that bound.
+Approximating the fixed algebraic generator to $O_K(B)$ bits,
+with rigorous rational intervals, therefore determines the sign of
+a real nonzero element. Fixed-degree root isolation and bisection
+perform this using polynomially many bit operations.
+For Clifford+$T$, a real element is $a+b\sqrt2$; opposite signs of
+$a,b$ are resolved by comparing $a^2$ with $2b^2$.
+\end{proof}
+
+\begin{proof}[Sampling assertion of Theorem~\ref{thm:quantum}]
+Generate output bits in a fixed order, retaining the chosen prefix.
+At a reachable prefix compute its exact probability $p$ and the
+joint probability $p_0$ of extending it by zero, optionally intersected
+with the fixed conditioning event. The next-bit probability is
+$q=p_0/p$. Use
+\[
+ b=\left\lceil\log_2\frac{\max(1,n)}{\epsilon}\right\rceil,
+ \qquad \widetilde q=2^{-b}\lfloor2^b q\rfloor.
+\]
+Lemma~\ref{lem:sign} computes the integer floor by $O(b)$ exact
+comparisons. Draw $b$ fair bits and compare their integer to
+$2^b\widetilde q$. Each step then samples the dyadic conditional
+law exactly.
+
+At each prefix its distance from the desired binary conditional
+law is less than $2^{-b}$. Couple the two processes one bit at a
+time. Until their prefixes differ, their next bits can disagree
+with probability at most $2^{-b}$. The union bound therefore gives
+total variation at most $n2^{-b}\le\epsilon$.
+Zero-probability branches remain zero under this rounding; a branch
+of probability one remains one. Hence every generated prefix has
+positive true probability and divisions are legitimate.
+
+There are $O(n)$ marginal computations, each on the same
+topology, and their arithmetic descriptions have polynomial length.
+They are performed sequentially. The dyadic sampling overhead is
+polynomial in $L+\log(1/\epsilon)$. This proves both worst-case
+bounds.
+\end{proof}
+
+\paragraph{Exact sampling with expected bounds.}
+It is also possible to sample exactly. For each conditional
+probability $q$, reveal successive bits of a uniform $U\in[0,1)$
+until its current dyadic interval lies wholly below or above $q$.
+The probability that more than $j$ bits are required is at most
+$2^{-j}$, since at most one dyadic interval of length $2^{-j}$
+straddles $q$. Exact comparisons at precision $j$ cost
+$\poly(L+j)$. Summing against this geometric tail gives the same
+expected-time bound and expected polynomial workspace.
+
+\begin{proposition}[Why exact sampling has a different space statement]
+Under the usual sequential fair-coin model, an almost-surely halting
+sampler with a fixed worst-case work-space bound on a fixed input
+has rational output probabilities. Consequently an exact sampler
+for all Clifford+$T$ output laws cannot have a worst-case polynomial
+workspace bound.
+\end{proposition}
+\begin{proof}
+Fix the input and a finite space bound. The sampler has finitely many
+internal configurations, and each one-step transition probability is
+rational. Its eventual absorption probabilities are the solution of
+a finite rational linear system on the reachable transient states,
+and are rational. But the one-qubit circuit $HTH$ on $\ket0$ has
+probability $(2+\sqrt2)/4$ of output zero. This is irrational.
+\end{proof}
+
+Thus the bounded-time sampler in the main theorem has explicitly
+controlled error. The optional exact sampler has expected, rather
+than worst-case, workspace. These are separate claims.
+
+\section{Examples and asymptotic consequences}\label{sec:examples}
+
+\paragraph{A forest of interactions.}
+Suppose every connected component of the interaction multigraph is a
+tree. Then $\beta(U)=0$, even if a qubit has high interaction degree
+or the one-qubit stretches are very long. The temporal network still
+has maximum tensor degree four. Local elimination alone computes
+amplitudes and specified marginals in polynomial bit time and space.
+This special case explains why the parameter measures independent
+interaction cycles rather than qubit count.
+
+\paragraph{A forest with $r$ additional interactions.}
+If removing $r$ gate occurrences makes the interaction graph a forest,
+then $\beta(U)\le r$. The theorem gives
+\[
+ \poly(L)\,2^{O(r/\sqrt{\log(r+2)})}
+\]
+time and polynomial space. No forest or deletion set need be supplied:
+the cycle rank and the contraction kernel are found directly.
+
+\paragraph{Polynomially long local processing.}
+Let the circuit have $G=\Theta(n)$ two-qubit gates but $n^{10}$
+one-qubit gates, all from a fixed exact gate set. For
+$\beta=\Theta(n)$, the new bound is
+$2^{O(n/\sqrt{\log n})}\poly(L)$ with polynomial workspace.
+The older precision-limited polynomial-space substitution
+$s=\max\{4G,k(U),4\}$ can instead put $n^{10}$ into its exponent
+when many local gates are Hadamard-type. This comparison concerns
+the published bounds; a particular local chain might also simplify
+by other methods.
+
+\paragraph{Subexponential dependence on a larger size parameter.}
+For any family with $L=n^{O(1)}$, $\beta=O(n)$ gives time
+$2^{O(n/\sqrt{\log n})}$. More generally
+$\beta=o(n\sqrt{\log n})$ gives $2^{o(n)}$.
+The claim concerns this structural regime. It does not place
+unrestricted quantum computation in classical polynomial time.
+
+\paragraph{Postselection.}
+Fix any output pattern on a subset of qubits with nonzero Born
+probability. All remaining bits can be sampled within variation
+error $\epsilon$ using the same bound. The cost has no explicit
+inverse-probability factor, including for very rare events.
+Its coefficient arithmetic and exact sign computations have already
+been charged to the polynomial input factor.
+
+\section{Verification, reproducibility, and formalization status}
+
+The archive contains the LaTeX source and compiled paper, exact
+standard-library Python references, their recorded verification
+results, source provenance and an independent mathematical review.
+The references deliberately use exhaustive contraction or elementary
+variable elimination. They verify the finite reductions:
+binary-digit polynomials, signed cancellation, generalized CRT,
+rational denominator clearing, exact $\Q(\zeta_8)$ arithmetic,
+local-chain compression, probabilities, and graph reduction.
+
+These checks do not implement the imported subexponential recursion
+and are not runtime benchmarks for the theorem. In particular, their
+exponential backend is not evidence for the asserted fast asymptotic
+bound; that bound is proved above using the accepted source argument.
+The extension has not been compiled in Lean, and no source Lean
+build is claimed here.
+
+\paragraph{Suggested formalization boundary.}
+A formal development should separate four interfaces:
+(i) the source recursion with a generalized root-precision invariant;
+(ii) a finite commutative-ring network contraction and digit-polynomial
+identity; (iii) graph elimination preserving contraction and bounding
+the core by cycle rank; and (iv) the paired circuit-network identity.
+CRT reconstruction, coordinate bounds and the sampling coupling
+then become separate finite arithmetic and probability lemmas.
+The precision extension is the main additional obligation beyond
+the source's original theorem.
+
+\paragraph{Limitations of the claim.}
+The results are proved relative to the stated source premise.
+The fixed field and fixed bond/arity bounds are essential to the
+uniform polynomial overhead in this presentation. The parameter
+counts interaction cycles, not $T$ gates. Dense residual stabilizer
+forms are not covered by a bound depending only on their number of
+non-Clifford phases. No lower bound or practical speed advantage is
+proved. The novelty assessment is a targeted comparison, with the
+closest inspected antecedents credited in
+Section~\ref{sec:source}.
+
+\appendix
+\section{Dependency and source audit}
+
+The source premise is pinned to OpenAI commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+Within the directory
+\path{preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/},
+the following dependencies were read directly.
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}}
+\toprule
+Source location & Role in this extension\\
+\midrule
+\path{quantitative-reduction.tex}, Boolean tensor-contraction theorem
+& Original interface, degree condition, input factor and polynomial space.\\
+\sourcepath, coefficient-ring subsection
+& Polynomial cost in precision and coefficient-module dimension;
+scalar inverses and coordinatewise reconstruction.\\
+\sourcepath, parameters and packing
+& $M\le Cs8^{-j}$, $u_j\ge(\log s)^{4/5}$,
+and the size of child networks.\\
+\sourcepath, tapered Hermite recovery
+& Precision recurrence \eqref{eq:precision};
+the original root cap is used only at the induction base.\\
+\sourcepath, modes and costs
+& The mode count, geometric summation, immutable descriptions
+and depth-first polynomial workspace.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original precision calculation is the only place where the
+extension modifies a source asymptotic estimate. The bit-length
+case split, composite-modulus reconstruction and digit-polynomial
+encoding are given in full in Section~\ref{sec:integer}.
+The other three repositories supply context and overlap checks,
+as recorded in the accompanying source manifest.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{openai}
+OpenAI, \emph{The Exponential Time Hypothesis is False},
+revised October 25, 2026. Appendix D and its source,
+repository snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
+
+\bibitem{anthropic}
+Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT},
+2026. Repository snapshot
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+\url{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/eth}.
+
+\bibitem{tulsyan}
+V. Tulsyan, \emph{Exact amplitudes of sparse quantum circuits in
+subexponential time, assuming the new \#SAT algorithms},
+Hexagon 2611.00090v1, November 4, 2026.
+\url{https://hexagonmath.org/2611.00090v1}.
+
+\bibitem{gg}
+A. Gheorghiu and A. Gupte,
+\emph{Subexponential-Time Classical Sampling of Quantum Circuits
+from Not ETH}, Hexagon 2611.01287v1, November 2026.
+\url{https://hexagonmath.org/2611.01287v1}.
+
+\bibitem{proveit}
+ProveIt incoming research note,
+\emph{Subexponential exact permanents and hafnians of
+sparse-plus-low-rank matrices}, December 1, 2026.
+Repository snapshot
+\texttt{07b3e6b677f33fa089e16d33ba914615db1dbe5b}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/07b3e6b677f33fa089e16d33ba914615db1dbe5b/docs/incoming/sparse_lowrank_exact_research}.
+
+\bibitem{quantinuum}
+K. Meichanetzidis, T. Laakkonen, R. Yeung, M. Benedetti and H. Buhrman,
+\emph{Implications of Sub-Exponential Counting for Quantum Advantage},
+arXiv:2611.41566v1, November 30, 2026.
+\url{https://arxiv.org/abs/2611.41566v1}.
+
+\bibitem{axiom}
+AxiomMath, \emph{The extended Riemann hypothesis for totally real
+fields}, repository inspected December 1, 2026.
+\url{https://github.com/AxiomMath/erh-totally-real}.
+Inspected for possible dependencies; not used in the proof.
+
+\end{thebibliography}
+\endgroup
+\end{document}

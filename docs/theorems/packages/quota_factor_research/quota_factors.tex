@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Approximate Counting of Optimal Quota-Constrained Graph Factors},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PM}{\mathcal M}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Opt}{\operatorname{opt}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\NP}{\mathsf{NP}}
+\title{Approximate Counting of Optimal Quota-Constrained Graph Factors\\[4pt]\large A multiplicity-normalized matching reduction and a two-partition hardness boundary}
+\author{Research note prepared for ProveIt}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the general-graph perfect-matching FPRAS in OpenAI Math family 113, we prove an FPRAS for weighted edge subsets of arbitrary simple graphs in which each vertex has at most three consecutive admissible degrees (any of the three may be forbidden). Arbitrarily many disjoint groups of vertices may each prescribe the exact number attaining the middle degree. We also allow arbitrary binary-encoded additive costs on edges and local degree states, and give an FPRAS for the total weight of the \emph{minimum-cost} feasible subsets and a polynomial-time sampler of their weighted law to any prescribed total-variation tolerance. Two ingredients are an exact local factorial normalization and a bounded-integral penalty obtained from the complementary-slackness certificate of weighted perfect matching. The latter avoids exponentially large Boltzmann weights for binary costs. As applications, one can approximately count and sample vertex-disjoint path-and-cycle packings with prescribed numbers of nontrivial path components and regional endpoint quotas. With two independently overlapping partitions, feasibility is NP-complete even when the host graph is a matching and the only allowed degrees are zero and one. The proofs below are relative to the stated upstream FPRAS; novelty beyond the surveyed sources remains to be independently assessed.
+\end{abstract}
+
+\section{Scope and main statements}
+
+Let $G=(V,E)$ be a finite simple undirected graph. The edges and vertices are explicitly represented and all numerical inputs below are binary encoded. For each vertex $v$, choose an integer $a_v\ge 0$ and three nonnegative rational activities $w_{v,0},w_{v,1},w_{v,2}$. Each edge $e$ has nonnegative rational activity $\lambda_e$. Zero activity forbids the corresponding state. Let $V=V_1\sqcup\cdots\sqcup V_g$ be an arbitrary partition and let $t_i\in\Z_{\ge0}$ be its middle-degree quotas.
+
+For an edge subset $F\subseteq E$ write $j_v(F)=\deg_F(v)-a_v$. The family $\F$ consists of the subsets for which
+\begin{align}
+ j_v(F)&\in\{0,1,2\}, &w_{v,j_v(F)}&>0,\\
+ \lambda_e&>0\quad(e\in F), &\#\{v\in V_i:j_v(F)=1\}&=t_i\quad(1\le i\le g).
+\end{align}
+Set
+\begin{equation}\label{eq:weight}
+ W(F)=\prod_{e\in F}\lambda_e\prod_{v\in V}w_{v,j_v(F)},\qquad Z=\sum_{F\in\F}W(F).
+\end{equation}
+In addition, allow signed integer edge costs $c_e$ and signed integer degree-state costs $h_{v,j}$. Define
+\begin{equation}\label{eq:cost}
+ C(F)=\sum_{e\in F}c_e+\sum_{v\in V}h_{v,j_v(F)}.
+\end{equation}
+For $\F\ne\varnothing$, let $C_* =\min_{F\in\F}C(F)$ and $Z_* =\sum_{C(F)=C_*}W(F)$. On an empty family define $Z_*=0$; its optimum cost is undefined.
+
+\begin{theorem}[Counting, optimization, and sampling]\label{thm:main}
+Assume the unweighted general-graph perfect-matching FPRAS of \cite{OAI113}. There are uniform randomized algorithms with the following properties.
+\begin{enumerate}
+\item For $Z$ or $Z_*$, given rational $0<\eps,\delta<1$, the output is a nonnegative rational $\widehat Z$ (respectively $\widehat Z_*$) with relative error at most $\eps$ with probability at least $1-\delta$. On an empty family every execution returns zero. Every execution uses time polynomial in the total binary input length, $\eps^{-1}$, and $\log(\delta^{-1})$.
+\item On a nonempty family, given rational $0<\tau<1$, a sampler always produces a feasible $F$ and has total-variation distance at most $\tau$ from $W(F)/Z$. The analogous sampler always produces a minimum-cost feasible $F$ and approximates $W(F)/Z_*$ on the minimizers. Every execution uses time polynomial in the input length and $\tau^{-1}$.
+\item Feasibility and the minimum cost, with a witness on nonempty inputs, are deterministically computable in polynomial bit time, independently of the imported FPRAS.
+\end{enumerate}
+All statements remain valid with arbitrary laminar families of exact middle-degree quotas instead of a partition, including an unconstrained remainder. Maximum-cost objectives follow by negation.
+\end{theorem}
+
+\begin{theorem}[A boundary for overlapping quotas]\label{thm:hardness}
+If exact middle-degree quotas may be specified on two partitions of $V$ simultaneously, deciding feasibility is NP-complete, even on graphs consisting of disjoint single edges, with $a_v=0$, $w_{v,0}=w_{v,1}=1$, $w_{v,2}=0$, and unit edge activities. Consequently an FPRAS for this generalization would imply $\RP=\NP$. This holds even if the FPRAS does not promise zero output on every unsuccessful random tape.
+\end{theorem}
+
+The first theorem extends the fixed-degree and fixed-cardinality consequences recorded in the upstream manuscript, which already uses a constant factorial fibre in Tutte's fixed-degree reduction. The issue addressed here is different: the fibre must be normalized for each of three degrees, independently of the entire degree profile, and the middle-degree state must also export a unique quota token. The construction then permits optimization at binary cost scale without a pseudo-polynomial dependence on the cost magnitudes.
+
+\section{The exact local gadget}
+
+\subsection{Ports, internal vertices, and quota tokens}
+
+Reject immediately if any $a_v>\deg_G(v)$ or $t_i>|V_i|$. The empty vertex set and empty group constraints are interpreted in the usual way, with empty products equal to one. Let $d_v=\deg_G(v)$, $D_v=\max(d_v,a_v+2)$ and $r_v=D_v-a_v-2\ge0$. At $v$ create $D_v$ ports: one port for each incident original edge and $D_v-d_v$ padding ports that have no external edge. For every original $e=uv$, join its two incidence ports by a cross edge of activity $\lambda_e$ and cost $c_e$. Omit this edge when $\lambda_e=0$.
+
+Create $r_v$ ordinary internal vertices and two distinguished internal vertices $p_v,q_v$. Join every port to each ordinary vertex and to $p_v$, with unit activity and zero cost. Join every port to $q_v$ with activity $w_{v,0}/(r_v+2)!$ and cost $h_{v,0}$. Join $p_v$ to $q_v$ with activity $w_{v,2}/r_v!$ and cost $h_{v,2}$. For group $V_i$, create $t_i$ labelled dummy vertices and join each of them to $q_v$ for every $v\in V_i$, with activity $w_{v,1}/(r_v+1)!$ and cost $h_{v,1}$. There are no edges between dummy vertices. Every zero-activity edge is omitted. All vertices just introduced are distinct; the lifted graph $H$ is simple.
+
+Fix the selected cross edges at $v$ and suppose their count is $k$. The $D_v-k$ unconsumed ports must all be matched to internal vertices. Exactly three possibilities exist, listed in Table~\ref{tab:states}. Write $r=r_v$ for brevity.
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cclcc@{}}
+\toprule
+$k$ & ports left & partner of $q_v$ & bijections & special activity\\
+\midrule
+$a_v$ & $r+2$ & a port & $(r+2)!$ & $w_{v,0}/(r+2)!$\\
+$a_v+1$ & $r+1$ & a group dummy & $(r+1)!$ & $w_{v,1}/(r+1)!$\\
+$a_v+2$ & $r$ & $p_v$ & $r!$ & $w_{v,2}/r!$\\
+\bottomrule
+\end{tabular}
+\caption{Local completions, conditional on the identity of a dummy when one is used. A forbidden state has zero activity and no completions.}
+\label{tab:states}
+\end{table}
+
+\begin{lemma}[Local normalization]\label{lem:local}
+For any fixed set of $k$ selected real ports and any fixed choice of a dummy partner if required, the sum of the activities of all local completions is $w_{v,k-a_v}$ if the corresponding state is admissible, and zero otherwise. A dummy is used if and only if $k=a_v+1$. All completions of an admissible state have the same local cost $h_{v,k-a_v}$.
+\end{lemma}
+\begin{proof}
+The ordinary internal vertices have no neighbors outside the ports. The vertex $p_v$ is either matched to a port or to $q_v$. The vertex $q_v$ must be matched to a port, $p_v$, or a group dummy. If it is matched to a port, all $r+2$ internal vertices must be paired bijectively with unconsumed ports, so their number is $r+2$ and $k=a_v$. If it is matched to a dummy, the $r+1$ other internal vertices must be paired with $r+1$ remaining ports, hence $k=a_v+1$. If it is matched to $p_v$, exactly the $r$ ordinary vertices remain, hence $k=a_v+2$. The indicated factorial numbers count all bijections, including $0!=1$. In each case precisely one chosen edge carries the nonunit local activity and the degree-state cost. Multiplication by that activity cancels the factorial. Removing a zero-activity type of edge forbids the associated case. Padding ports are always among the unconsumed ports, so they do not change the real selected degree.
+\end{proof}
+
+\subsection{Global fibre identity}
+
+Write $\PM(H)$ for the set of perfect matchings of $H$. For $M\in\PM(H)$, let $\pi(M)$ retain only the original edges whose cross edges belong to $M$. Put $\Lambda(M)=\prod_{f\in M}\lambda'_f$ and $K(M)=\sum_{f\in M}c'_f$ for the activities and costs of the lifted graph. Let
+\begin{equation} A=\prod_{i=1}^g t_i!. \end{equation}
+
+\begin{lemma}[Exact weighted projection]\label{lem:fibre}
+The map $\pi:\PM(H)\longrightarrow\F$ is surjective. For every $F\in\F$,
+\begin{equation}\label{eq:fibre}
+ \sum_{\pi(M)=F}\Lambda(M)=A W(F),\qquad K(M)=C(F)\quad\text{for every }M\text{ in the fibre}.
+\end{equation}
+In particular, if $P(H)$ is the weighted perfect-matching partition function and $P_*(H)$ its restriction to minimum-cost matchings, then
+\begin{equation}\label{eq:global}
+ P(H)=AZ,\qquad P_*(H)=AZ_*.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A perfect matching fixes the cross edges. The local analysis shows that each degree state is allowed and that the middle-state vertices in group $V_i$ must match bijectively to its $t_i$ dummies. This proves feasibility of the projection. Conversely, for a feasible $F$, choose any bijection between middle-state vertices and group dummies independently in every group, and then choose any of the local completions in Table~\ref{tab:states}. These choices are independent across vertex gadgets once the cross edges are fixed. The number of dummy bijections is $A$. Conditional on any such collection, Lemma~\ref{lem:local} gives the weight factor $\prod_v w_{v,j_v(F)}$; the cross edges contribute $\prod_{e\in F}\lambda_e$. The cost claim follows by the same decomposition, now additively. This proves \eqref{eq:fibre}. Since all fibres are nonempty and costs are constant on fibres, minimizers correspond exactly, giving both identities in \eqref{eq:global}.
+\end{proof}
+
+\paragraph{Encoding size.}
+The total number of ports is at most $2|E|+2|V|$. The total number of internal vertices is no larger than the number of ports. There are at most $|V|$ quota dummies. Thus $H$ has $O(|E|+|V|)$ vertices and at most $O((|E|+|V|)^2)$ edges. Since $\log_2(r!)=O(r\log(r+2))$, all local rational activities, their denominators, and $A$ have polynomial binary length. Costs are unchanged input integers or zero. The graph and every number in the reduction can be constructed exactly in polynomial bit time. Feasibility and optimal cost follow immediately from deterministic perfect-matching and min-cost perfect-matching algorithms.
+
+\section{From rational weights to an unweighted simple graph}
+
+We include an exact construction so that the proof uses only the unweighted FPRAS statement, not a stronger weighted algorithm. This is important because directly replacing a binary weight by that many parallel edges would be exponentially expensive.
+
+\begin{lemma}[Binary path-count gadget]\label{lem:binary}
+For every positive integer $b$, there is a simple two-terminal graph $J_b(u,v)$ with $O(\log(b+1))$ internal vertices and $O(\log^2(b+1))$ edges. The number of perfect matchings of its internal vertices when both terminals are omitted is one. When both terminals are present and must be matched inside the gadget, the number is $b$. When exactly one terminal is present the number is zero. The graph is constructible in polynomial time in $\log(b+1)$.
+\end{lemma}
+\begin{proof}
+Put $\ell=\lfloor\log_2 b\rfloor+1$. Create directed auxiliary nodes $i=0,\dots,\ell-1$, source $u$ and sink $v$. Draw an arc $i\to v$ and all arcs $i\to j$ for $0\le j<i$. Draw $u\to i$ exactly when bit $i$ of $b$ equals one. This acyclic graph has $2^i$ directed paths from $i$ to $v$ by induction and hence exactly $b$ paths from $u$ to $v$.
+
+Replace each internal node $i$ by two vertices $L_i,R_i$ joined by a default edge. Replace the arc $i\to j$ by $L_iR_j$, $i\to v$ by $L_iv$, and $u\to i$ by $uR_i$. Edges are undirected in the resulting graph. With the terminals omitted, a matching that uses a nondefault edge at one internal node must use nondefault incoming and outgoing edges there, thereby giving a directed cycle. Acyclicity rules this out, so only the default matching is possible. With both terminals present, the nondefault edges describe a single source-to-sink path, possibly together with cycles, and the cycles are again impossible. Conversely any path gives one matching by using default edges off the path. With just one terminal, the vertex count is odd. This proves the three claims and the size bounds.
+\end{proof}
+
+\begin{lemma}[Weighted FPRAS transfer]\label{lem:weighted}
+Under the imported unweighted perfect-matching FPRAS, the weighted perfect-matching partition function of any finite simple graph with binary-encoded nonnegative rational activities has an FPRAS with the same type of worst-case bit complexity and exact zero detection. Furthermore, a perfect matching in the integerized unweighted lift projects to a weighted matching with constant global scaling of its fibre weight.
+\end{lemma}
+\begin{proof}
+Remove zero-activity edges. Handle odd order or the empty graph separately. On an even-order graph $J$ with $N$ vertices, take $D$ to be the product of all remaining activity denominators (the least common multiple would also suffice). Then $b_f=D\lambda_f$ is a positive integer and the weighted count after scaling is $D^{N/2}P(J)$, since every perfect matching uses exactly $N/2$ edges.
+
+Replace each edge $uv$ by a fresh gadget $J_{b_f}(u,v)$ from Lemma~\ref{lem:binary}, with internal vertices disjoint across edges. In any perfect matching of the result, each gadget uses zero or two of its terminals, and every original vertex must be matched in exactly one incident gadget. Thus the selected gadgets form a perfect matching of $J$. The fibre has exactly $\prod_{f\in M} b_f$ matchings: one independent default mode for every unselected edge and $b_f$ choices for each selected edge. Consequently the unweighted count is $D^{N/2}P(J)$. All weights, the scale $D^{N/2}$, and the constructed graph have polynomial size in the original binary input. Apply the assumed FPRAS (reducing the requested failure probability to at most $1/4$ if necessary) and divide the output by this explicit positive factor. The division preserves relative error and exact zero. Uniform unweighted matchings, when they exist, push forward to the desired weighted law.
+\end{proof}
+
+\section{Counting an optimum face without exponential costs}
+
+The preceding argument counts all feasible objects. One might try to count optimal objects by weighting a matching by $B^{-K(M)}$ for a large base $B$. This is not a polynomial-bit reduction if $K(M)$ is an arbitrary binary integer: representing $B^{2^L}$ requires exponentially many bits. We instead replace the objective by a small integral penalty with exactly the same optimum face.
+
+\subsection{A compressed penalty from the matching dual}
+
+Let $J=(U,L)$ be a simple graph of even order $N$ with positive rational activities and integer costs $c_f$, and suppose it admits a perfect matching. The case $N=0$ has count one. We use the classical polynomial-time primal--dual weighted blossom algorithm and Edmonds' perfect-matching polytope theorem \cite{Edmonds,Schrijver,Vondrak}. If necessary add the same integer to every edge cost to make them nonnegative; the optimum face is unchanged. The minimum-cost primal LP is
+\begin{align*}
+ \min\quad &\sum_{f\in L} c_fx_f\\
+ \text{s.t.}\quad &x(\delta(u))=1\quad(u\in U),\qquad
+ x(\delta(S))\ge1\quad(|S|\text{ odd},\ |S|\ge3),\qquad x\ge0.
+\end{align*}
+Here $\delta(S)$ is the cut of $S$ in $J$. Its dual has free vertex variables $y_u$, nonnegative odd-cut variables $z_S$, and edge inequalities
+\begin{equation}\label{eq:dual}
+ y_u+y_v+\sum_{S:f\in\delta(S)}z_S\le c_f,\qquad
+ \max\left(\sum_u y_u+\sum_S z_S\right).
+\end{equation}
+A standard exact weighted blossom implementation can output a primal optimum and a rational dual optimum with polynomial bit length supported on a laminar family of $O(N)$ nontrivial odd sets. Only this standard certificate output is needed; an alternative polynomial-size optimal support obtained by polyhedral optimization would also suffice. The sign convention here is for \emph{minimum} cost and lower cut inequalities. It is equivalent to the frequently used internal-edge upper-inequality convention for maximum weight.
+
+Let $\mathcal B=\{S:z_S>0\}$, $s=|\mathcal B|$, and
+\begin{equation}
+ \sigma_f=c_f-y_u-y_v-\sum_{S:f\in\delta(S)}z_S\ \ge0.
+\end{equation}
+Define the new nonnegative integer edge penalty
+\begin{equation}\label{eq:p}
+ p_f=\ind_{\{\sigma_f>0\}}+\#\{S\in\mathcal B:f\in\delta(S)\}.
+\end{equation}
+
+\begin{lemma}[Optimality penalty]\label{lem:penalty}
+For any perfect matching $M$ of $J$,
+\begin{equation}\label{eq:P}
+ P_0(M)=\sum_{f\in M}p_f-s
+ =\sum_{f\in M}\ind_{\{\sigma_f>0\}}+\sum_{S\in\mathcal B}(|M\cap\delta(S)|-1)
+\end{equation}
+is a nonnegative integer, zero precisely when $M$ minimizes the original cost. Each $p_f$ is at most $s+1=O(N)$ and is computable in polynomial bit time even if the original costs are exponentially large.
+\end{lemma}
+\begin{proof}
+The expression is obtained by summing \eqref{eq:p}. For any odd vertex set $S$, a perfect matching uses an odd positive number of crossing edges, as $|S|=2|M\cap E(S)|+|M\cap\delta(S)|$. Therefore every summand on the right of \eqref{eq:P} is nonnegative. By primal--dual optimality the cost gap of $M$ is exactly
+\begin{equation}\label{eq:gap}
+ K(M)-K_* = \sum_{f\in M}\sigma_f+\sum_{S\in\mathcal B}z_S(|M\cap\delta(S)|-1).
+\end{equation}
+All terms are nonnegative. A gap of zero is equivalent to each selected edge having zero slack and every positively weighted cut being crossed exactly once. These are exactly the conditions for $P_0(M)=0$. Exact rational comparison with zero and membership tests in the explicitly represented sets suffice to compute the bounded penalties. This proof does not round dual variables numerically.
+\end{proof}
+
+\subsection{Positive-weight suppression of nonoptimal matchings}
+
+\begin{theorem}[Optimal weighted perfect-matching FPRAS]\label{thm:optpm}
+Under the imported perfect-matching FPRAS, the total activity of the minimum-cost perfect matchings of a finite simple graph with nonnegative rational activities and arbitrary binary-encoded integer costs has an FPRAS. Its running time is polynomial on every random tape in the input length, $\eps^{-1}$ and $\log(\delta^{-1})$. Here minimum cost is taken over matchings of positive activity. Zero is detected on every execution when no such matching exists.
+\end{theorem}
+\begin{proof}
+Remove zero-activity edges, test existence exactly, and handle the empty graph separately. Integerize the activities as in Lemma~\ref{lem:weighted}, writing $b_f=D\lambda_f\in\Z_{>0}$. Let $Q_*$ be the sum of the products $b(M)=\prod_{f\in M}b_f$ over cost-minimal perfect matchings, and let $Q$ be the corresponding unrestricted sum. Then $Q_*\ge1$, and with $b_{\max}=\max_f b_f$ we have the explicit upper bound
+\begin{equation} Q\le R=2^{|L|}b_{\max}^{N/2}. \end{equation}
+This is an integer of polynomial bit length; no estimate of $Q_*$ is needed.
+
+Obtain $p_f,s$ as in Lemma~\ref{lem:penalty}. Choose a power of two $B\ge8R/\eps$ with bit length polynomial in the input and $\log(1/\eps)$. Give edge $f$ the new rational activity $b_fB^{-p_f}$. Let $T$ be the unrestricted partition function with these activities. Then
+\begin{align}
+ B^sT &=\sum_{M\in\PM(J)} b(M)B^{-P_0(M)}=Q_*+E_0,\\
+ 0\le E_0&\le Q/B\le \eps/8\le (\eps/8)Q_* .\label{eq:tail}
+\end{align}
+Every nonoptimal matching has integer penalty at least one. Every new rational activity has polynomial encoding length because $p_f=O(N)$, so Lemma~\ref{lem:weighted} applies with relative tolerance $\eps/4$ and failure probability $\min(\delta,1/4)$. Multiply its estimate by $B^sD^{-N/2}$. With the indicated probability, the resulting estimate lies between
+\[
+ (1-\eps/4)\,Q_*D^{-N/2}\quad\text{and}\quad
+ (1+\eps/4)(1+\eps/8)\,Q_*D^{-N/2}.
+\]
+For $0<\eps<1$ the upper multiplier is at most $1+\eps$ and the lower multiplier is at least $1-\eps$. The desired optimum partition function is $Q_*D^{-N/2}$. All arithmetic and graph construction is polynomial in bit length. The deterministic feasibility test handles exact zero before the approximation step.
+\end{proof}
+
+\begin{remark}
+The bounded-penalty lemma is a useful transfer principle in its own right: it isolates an arbitrary optimum face of the matching polytope using positive rational activities whose bit lengths are polynomial, without identifying or enumerating the face's perfect matchings. The new contribution is the reduction and its quantitative encoding analysis; the optimization polytope and its primal--dual certificates are classical inputs.
+\end{remark}
+
+\section{Completing the counting and sampling proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for partition quotas]
+Construct $H,A$ from Section~2. Lemma~\ref{lem:weighted} gives an FPRAS for $P(H)$, and Theorem~\ref{thm:optpm} gives one for $P_*(H)$. Divide by $A$ in \eqref{eq:global}. All preprocessing and arithmetic has polynomial binary complexity. Feasibility and an optimal witness are available from deterministic weighted matching, followed by projection. For the maximum objective negate the input costs. The sampling part follows from Lemma~\ref{lem:sampler} below and the pushforward identity \eqref{eq:fibre}.
+\end{proof}
+
+\begin{lemma}[Almost-exact weighted optimum sampler]\label{lem:sampler}
+Given a positive-activity graph $J$ with a perfect matching, its rational edge activities and integer costs, and $0<\tau<1$, there is a sampler on its cost-minimal perfect matchings whose law is within $\tau$ in total variation of the normalized product-activity law. Every output is cost-minimal, even on random tapes on which the approximate count calls fail. Every execution has polynomial bit time in the input length and $\tau^{-1}$.
+\end{lemma}
+\begin{proof}
+Use the usual deletion self-reduction but enforce exact feasibility and optimality at each step. If the residual graph $J'$ is empty, stop. Otherwise pick its first vertex $u$. Compute its minimum perfect-matching cost $k'$ exactly. For each incident edge $uv$, compute the minimum residual cost in $J'-\{u,v\}$, or determine that it is infeasible. Retain only the edges for which $c_{uv}$ plus that residual optimum equals $k'$. The retained set is nonempty. The exact probability of selecting a retained edge is proportional to
+\[
+ \lambda_{uv}P_*(J'-\{u,v\}).
+\]
+Indeed the optimum matchings through distinct edges at $u$ partition the current optimum family. Conditional on the selected edge, the target law on the remainder is precisely the optimum law of the smaller graph. This is valid also when all costs are zero, giving the unrestricted weighted law.
+
+Let $N=\max(2,|V(J)|)$, $\rho=\tau/(16N)$ and $q=\tau/(16N^2)$. Use Theorem~\ref{thm:optpm} for each retained branch with relative tolerance $\rho$ and failure probability $q$. On the event that all estimates at this step are correct, normalization of the nonnegative estimated branch weights changes their distribution by total variation at most $\rho/(1-\rho)$. To see this, the sum of estimates is between $1-\rho$ and $1+\rho$ times the true sum, so every normalized probability ratio differs from one by at most $2\rho/(1-\rho)$; summing gives the bound. The probability that at least one estimate fails is at most $Nq$, conditional on any past history. If the estimated sum is zero, use the first retained edge as a deterministic fallback.
+
+For finite-bit sampling, round cumulative probabilities to a dyadic grid of denominator $2^b$, taking the endpoints to be exactly zero and one, with $2^b\ge16N^2/\tau$. A single uniform $b$-bit integer selects a branch. The change in total variation is at most $N/2^b\le\tau/(16N)$; this follows by summing the at-most-$2/2^b$ absolute error of each probability. Only retained edges are ever chosen, so the recursion always stays feasible and optimal. The one-step distribution error is at most
+\[
+ Nq+\rho/(1-\rho)+N/2^b < \tau/(4N).
+\]
+The standard sequential coupling (or repeated triangle inequality for probability kernels) bounds the full matching-law error by the sum of the conditional step errors, at most $N/2$ times this bound. The runtime is polynomial: there are at most $N/2$ stages, at most $N$ branches per stage, polynomial exact optimization, and count estimates with polynomial accuracy and confidence parameters. There is no unbounded rejection loop.
+\end{proof}
+
+For the original factor law, apply this sampler to $H$. The pushforward of the weighted matching law on $H$ is $W(F)/Z$, or $W(F)/Z_*$ on minimizers, by Lemma~\ref{lem:fibre}. A deterministic projection cannot increase total variation. Hence the sampler always returns an admissible factor and attains the claimed error and complexity. No assumption of an exact sampler is made.
+
+\subsection{Laminar quotas and an unconstrained remainder}
+
+\begin{proposition}[Laminar extension]\label{prop:laminar}
+The assertions of Theorem~\ref{thm:main} hold if a laminar family $\mathcal L$ of subsets of $V$ prescribes exact middle-state counts $t(S)$, leaving vertices outside the maximal sets unconstrained.
+\end{proposition}
+\begin{proof}
+A family is laminar if two of its sets are disjoint or one contains the other. For every $S\in\mathcal L$, let $S_1,\ldots,S_k$ be its maximal strict subsets in $\mathcal L$. Form the atom $R_S=S\setminus\bigcup_j S_j$ and prescribe
+\[
+ t(R_S)=t(S)-\sum_j t(S_j).
+\]
+The atoms, with empty ones removed, partition the union of the maximal sets. Reject an impossible difference (negative, greater than the atom size, or nonzero on an empty atom). Induction up the inclusion forest proves equivalence between these disjoint exact quotas and the original laminar ones. The complementary set $R$ outside all maximal sets is unconstrained. It is a single remaining group whose middle count ranges from zero to $|R|$. For each possible count, use Theorem~\ref{thm:main} with fully specified partition quotas. The resulting families are disjoint; their weighted counts sum to the original count. Use error tolerance $\eps$ and failure $\delta/(|R|+1)$ per call. For optimal counts first compute the minimum costs of the feasible slices, then sum the optimum counts only over slices with global minimum cost. Deterministic feasibility and optimization are obtained by the same enumeration. For sampling choose a slice in proportion to its count (or optimum count), approximating these probabilities by the normalization and dyadic rounding argument of Lemma~\ref{lem:sampler}, using at most $|R|+1$ counts with error and total failure each bounded by $\tau/8$, and use a within-slice sampler with tolerance $\tau/2$. The triangle inequality gives total error less than $\tau$. Every chosen slice can be required feasible and, for optimization, optimal by exact checks. The extra factor $|R|+1$ is polynomial.
+\end{proof}
+
+\section{Consequences and a limitation}
+
+\begin{corollary}[Path-and-cycle packings with endpoint quotas]\label{cor:paths}
+On an arbitrary finite simple graph, there is an FPRAS and an almost-exact polynomial-time sampler for weighted vertex-disjoint packings of nontrivial paths and cycles with any prescribed exact number of path components and, more generally, exact endpoint counts on arbitrary disjoint vertex groups or a laminar family. Vertices may be required to be absent, used as endpoints, or used as degree-two vertices. Arbitrary nonnegative rational edge and vertex-state activities and binary costs are allowed, including restriction to optimal packings.
+\end{corollary}
+\begin{proof}
+Set $a_v=0$. An edge subset of maximum degree at most two consists of isolated vertices, nontrivial paths and simple cycles. The degree-one vertices are exactly the endpoints of the nontrivial path components; every such component has two endpoints. Set the relevant degree-state activities to zero for forbidden vertex roles. Prescribe the global middle-degree count $2k$ to enforce exactly $k$ nontrivial paths, along with any compatible disjoint or laminar regional endpoint quotas (adding $V$ keeps laminarity for laminar quotas). Apply Theorem~\ref{thm:main}. The correspondence is by edge sets, with no orientation or cycle-rotation multiplicities.
+\end{proof}
+
+For example, one may count weighted cycle packings with required vertices and prescribed local roles by forbidding degree one throughout. No connectivity condition on the union of cycles is imposed. This does \emph{not} yield an FPRAS for Hamiltonian cycles, a single prescribed connected path, or general forests. Such global connectivity constraints do not follow from degree and endpoint counts. Exact counting of the present class is already \#P-hard: set the only allowed degree to one at every vertex, take the single quota $|V|$, and all activities one. The result is exactly the number of perfect matchings, which includes the permanent of a zero-one matrix \cite{Valiant}. Thus the theorem concerns efficient approximation rather than exact polynomial counting.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hardness}]
+Reduce from the classical three-dimensional matching problem \cite{Karp}. Given disjoint sets $X,Y,Z$ each of cardinality $k$ and triples $T\subseteq X\times Y\times Z$, ask whether there are $k$ triples covering every element once. For each triple $t=(x,y,z)$ introduce a separate edge $u_tv_t$ of the host graph. The host is a matching, and allowed degrees at every vertex are zero and one. Selecting its edge makes both vertices attain the middle degree one, and not selecting it makes both degree zero.
+
+The first partition has groups $U_x=\{u_t:t_1=x\}$ for each $x\in X$ and $V_y=\{v_t:t_2=y\}$ for each $y\in Y$. Require quota one in every such group. The second partition has groups $U_z'=\{u_t:t_3=z\}$ for each $z\in Z$ and the group $V'=\{v_t:t\in T\}$. Require quota one on each $U_z'$ and quota $k$ on $V'$. If an element never appears in a triple, the source is immediately a no-instance and can be mapped to a fixed infeasible quota instance. Thus empty groups do not present a technical issue.
+
+Every feasible edge subset corresponds to a set of triples covering each $x,y,z$ exactly once. Conversely each such triple matching yields precisely that edge subset and satisfies both partitions, including the redundant quota on $V'$. This is a parsimonious polynomial reduction. Membership in NP follows by checking the degrees and quotas. Hence feasibility is NP-complete in the restricted class.
+
+If a general FPRAS existed, with $\eps=1/2$ and sufficiently small constant failure probability, it would give a BPP decision for nonemptiness by testing its output against zero. More strongly it yields an RP decision: run the usual edge-deletion self-reduction, trying to construct a witness using approximate nonzero tests, decreasing their individual failure probabilities by a union bound. At each step query the two cases for the first unresolved original edge. The class is closed under fixing edge selections: for a host matching, delete an excluded edge and its two isolated endpoints; for an included edge delete its endpoints and subtract their middle counts from all corresponding quotas. Check inconsistent quotas deterministically. A successful sequence of tests finds a feasible witness if one exists with probability at least $2/3$; on a no-instance no verified witness can ever be accepted. Therefore $\NP\subseteq\RP$, and $\RP\subseteq\NP$ is standard. In the exact-zero convention of Theorem~\ref{thm:main}, a single FPRAS call already gives the RP decision.
+\end{proof}
+
+\section{Research context, audit, and further questions}
+
+\paragraph{Upstream dependence.} We surveyed the named repositories: Anthropic's formalization catalogue \cite{Anthropic}, the OpenAI catalogue and selected family-113 source \cite{OAI113,OAICatalog}, AxiomMath's totally-real/CM ERH statement and dependencies \cite{Axiom}, and ProveIt's incoming packet inventory \cite{ProveIt}. This proof imports one new mathematical theorem only: the unweighted general-graph perfect-matching FPRAS in family 113. It uses standard weighted matching and elementary combinatorics thereafter. The other named repositories informed the choice of problem and the search for overlap, but are not mathematical dependencies. No ERH or ETH premise is needed. The upstream scope file identifies the Lean comparator statement and specifies worst-case finite-bit running time. We accept that statement, in accordance with the research request; no independent Lean build of it was performed here.
+
+\paragraph{What is added.} The family-113 manuscript explicitly covers fixed degrees and fixed-cardinality matchings; its Tutte-gadget proof supplies a constant factorial fibre for fixed degree. Known matching reductions for interval/parity degree constraints concern existence and optimization, and are not by themselves count preserving (see \cite{Szabo,GeneralFactor}). There is also earlier approximation work for graphs with near-regular degree intervals \cite{AmanatidisKleer}. Our claimed extension is the combination of the three-state weighted normalization, an arbitrary disjoint or laminar exact quota system on the middle states, optimal weighted counting with binary costs, and the two-partition feasibility boundary. A targeted literature search did not identify this full combination. This is not a comprehensive priority check, and the elementary ingredients may be known in other contexts. We do not claim a separately established resolution of a named open conjecture.
+
+\paragraph{Computational checks.} The accompanying Python script uses exact rational arithmetic to verify the gadget identities on 280 local cases; 521 small global quota, weight and cost instances (including 204 nonempty cases); 49 binary path-count gadgets; and 12 rational weighted graph expansions. It also verifies an explicit positive odd-cut primal--dual certificate and checks that its compressed penalties are unchanged when the costs are scaled to 513-bit integers. These tests compare direct enumeration with exact perfect-matching enumeration. They are sanity checks, not substitutes for the general proofs or a machine-checked formalization. The script deliberately does not implement the imported FPRAS or the polynomial-time blossom certificate extractor. The proofs above specify how these algorithms are used as subroutines; a production implementation must supply them.
+
+\paragraph{Further research questions.} Can the three consecutive degrees be replaced by arbitrary degree intervals while preserving exactly normalized fibres with polynomial-size nonnegative matching gadgets? The naive Tutte expansion does not do this because its factorials depend on the degree profile. Can the quota structure be extended beyond laminar families to tractable crossing systems, given Theorem~\ref{thm:hardness}? What is the precise approximation complexity for width-three or larger degree windows with no quota restrictions? Can one obtain sparse or near-linear-size counting gadgets without losing exact multiplicities? Finally, the compressed dual-penalty argument suggests a broader optimum-face transfer theorem for zero-one combinatorial polytopes with polynomially describable dual certificates and polynomially bounded integral slacks.
+
+\begin{thebibliography}{99}\small
+\bibitem{OAI113} OpenAI, \emph{A Fully Polynomial Randomized Approximation Scheme for Perfect Matchings in General Graphs}, September 23, 2026. See the \href{https://github.com/openai/math/tree/main/preprints/A-Fully-Polynomial-Randomized-Approximation-Scheme-for-Perfect-Matchings-in-General-Graphs-September-23-2026}{manuscript directory}, especially the TeX section ``Prescribed-degree subgraphs and fixed-cardinality matchings'', and the \href{https://github.com/openai/math/blob/main/lean/docs/113.md}{Lean scope statement, family 113}. Source blobs inspected: TeX \texttt{4af2d19d7c5da08e9c30b953bef0c088b8945323}; scope \texttt{1d8966739519f3b75c8aaa44b4570492137999ce}.
+\bibitem{OAICatalog} OpenAI, \emph{Math research collection}, \href{https://github.com/openai/math/blob/main/CONTENTS.md}{catalogue} and \href{https://github.com/openai/math}{repository}, accessed December 1, 2026.
+\bibitem{Anthropic} Anthropic, \emph{formal-math}, \href{https://github.com/anthropics/formal-math}{repository catalogue}, accessed December 1, 2026.
+\bibitem{Axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, \href{https://github.com/AxiomMath/erh-totally-real}{repository and assumptions}, accessed December 1, 2026.
+\bibitem{ProveIt} V. Reshetnikov, \emph{ProveIt incoming research packets}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/incoming}{directory} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/incoming/README.md}{inventory}, accessed December 1, 2026.
+\bibitem{Edmonds} J. Edmonds, Maximum matching and a polyhedron with 0,1-vertices, \emph{J. Res. Natl. Bur. Standards B} \textbf{69B} (1965), 125--130.
+\bibitem{Schrijver} A. Schrijver, \emph{Combinatorial Optimization: Polyhedra and Efficiency}, Springer, 2003; chapters on weighted matching and the matching polytope.
+\bibitem{Vondrak} J. Vondr\'ak, \emph{Polyhedral techniques in combinatorial optimization}, Math 233B, Stanford, Lecture 6, 2017, \href{https://theory.stanford.edu/~jvondrak/MATH233B-2017/lec6.pdf}{lecture notes} (primal--dual minimum-cost perfect matching and laminar support).
+\bibitem{Szabo} J. Szab\'o, Good characterizations for some degree constrained subgraphs, \emph{J. Combin. Theory Ser. B} \textbf{99} (2009), \href{https://www.sciencedirect.com/science/article/pii/S0095895608001032}{article}.
+\bibitem{GeneralFactor} \emph{Real-weighted general factors on subcubic graphs}, \emph{Mathematical Programming} (2026), \href{https://doi.org/10.1007/s10107-026-02416-3}{doi:10.1007/s10107-026-02416-3}; matching-gadget realizability for interval/parity-interval constraints.
+\bibitem{AmanatidisKleer} G. Amanatidis and P. Kleer, Approximate sampling and counting of graphs with near-regular degree intervals, \emph{SIAM J. Comput.} (2024), \href{https://doi.org/10.1137/23M1553121}{doi:10.1137/23M1553121}.
+\bibitem{Valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoret. Comput. Sci.} \textbf{8} (1979), 189--201.
+\bibitem{Karp} R. M. Karp, Reducibility among combinatorial problems, in \emph{Complexity of Computer Computations}, Plenum, 1972, 85--103.
+\end{thebibliography}
+\end{document}

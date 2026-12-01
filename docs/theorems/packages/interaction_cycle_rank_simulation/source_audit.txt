@@ -1,0 +1,136 @@
+SOURCE AND NOVELTY AUDIT
+Prepared December 1, 2026
+
+Scope and premise
+-----------------
+The requested repositories were inspected at the pinned snapshots in
+source_manifest.json. The user instructed that their claimed results be
+assumed correct. The proof in paper.tex relies mathematically on the Boolean
+tensor-contraction argument in OpenAI's ETH manuscript, including its explicit
+precision recurrence and coefficient arithmetic. The Anthropic, AxiomMath and
+ProveIt repositories were inspected for alternative routes and prior overlap;
+the AxiomMath ERH result is not a dependency of the delivered theorem.
+
+OpenAI source inspection
+-----------------------
+Repository: https://github.com/openai/math
+Commit: 3344da59991ed94f9ba711217b29c1d760badfa6
+Source directory:
+preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/
+
+The following source locations were read and checked against the extension:
+  quantitative-reduction.tex, lines 25-49:
+    original Boolean contraction interface, root precision/truncation caps,
+    maximum degree, allowed entry evaluation, and polynomial space.
+  quantitative-contraction.tex, lines 10-72:
+    the coefficient ring, exact arithmetic, scalar-unit inversion, and
+    canonical lifts at creation precision.
+  quantitative-contraction.tex, lines 78-110:
+    size parameters and active recursion depth.
+  quantitative-contraction.tex, lines 348-368:
+    inherited precision and the scale p_t = O(M D_t/u_d).
+  quantitative-contraction.tex, lines 454-479:
+    weighted mode counting and branching exponent.
+  quantitative-contraction.tex, lines 529-618:
+    entry routines, immutable descriptions, total cost and space.
+
+Line numbers refer to the retrieved source snapshot, not to the new paper.
+The manifest records SHA256 digests of the original source bytes and of the
+local retrieval copies. Each local copy contains one additional final newline;
+removing exactly that byte reproduces the Git blob SHA1 verified from GitHub
+metadata. These source files are not redistributed in this archive.
+
+The new arithmetic proof does not invoke the original theorem outside its
+hypotheses as a black box. It extends the proved precision recurrence to
+P_0 = O(s polylog(s)) and permits a polynomial coefficient-module dimension.
+Binary-digit polynomials then separate coefficient precision from digit
+positions. Generalized CRT over small composite moduli recovers the signed
+integer answer; rational denominator clearing and balanced-radix decoding
+handle rational and fixed-number-field entries. Degree-two elimination is
+performed at the original constant bond dimension before Boolean encoding.
+
+Closest inspected prior results
+-------------------------------
+1. Vaibhav Tulsyan, Exact amplitudes of sparse quantum circuits in
+   subexponential time, assuming the new #SAT algorithms, 2611.00090v1:
+   https://hexagonmath.org/2611.00090v1
+   https://hexagonmath.org/pdf/2611.00090v1
+
+   This paper already gives sparse-circuit amplitudes, marginals and sampling.
+   Its general time bound includes an input-length factor whose exponent
+   grows with the two-qubit gate parameter. Its polynomial-space theorem uses
+   a parameter including the Hadamard-type count. Therefore this archive does
+   not claim the first subexponential simulation of sparse quantum circuits.
+
+2. Alexandru Gheorghiu and Aparna Gupte, Subexponential-Time Classical
+   Sampling of Quantum Circuits from Not ETH, 2611.01287v1:
+   https://hexagonmath.org/2611.01287v1
+   https://hexagonmath.org/pdf/2611.01287v1
+
+   The inspected paper covers linear total gate count for fixed finite
+   algebraic gate sets, and additional low-Hadamard diagonal-gate families.
+   Its exact and approximate sampling distinctions informed the comparison.
+
+3. ProveIt, sparse_lowrank_exact_research/main.tex:
+   https://github.com/VladimirReshetnikov/ProveIt/blob/07b3e6b677f33fa089e16d33ba914615db1dbe5b/docs/incoming/sparse_lowrank_exact_research/main.tex
+
+   This incoming manuscript already combines cycle-rank elimination and
+   arbitrary-precision contraction transfer, with applications to permanents
+   and hafnians of sparse-plus-low-rank matrices. It uses the Anthropic clique
+   theorem and explicitly does not claim polynomial space. Consequently
+   neither CRT alone nor cycle-rank elimination alone is presented as new.
+   The incoming inventory covered 98 folders; selected README files and TeX
+   manuscripts were read, including quantum and weighted-counting overlaps.
+
+4. Meichanetzidis, Laakkonen, Yeung, Benedetti and Buhrman, Implications of
+   Sub-Exponential Counting for Quantum Advantage, arXiv:2611.41566v1:
+   https://arxiv.org/abs/2611.41566
+   https://arxiv.org/html/2611.41566v1
+
+   The full text was inspected by the coordinating reviewer. Its quantum
+   bounds use total gate count and fixed finite gate sets. The review did not
+   locate the interaction-cycle-rank, arbitrary-precision, polynomial-space
+   combination proved in this archive.
+
+5. Deep Bhattacharjee, Subexponential Weighted Counting and Exact
+   Optimisation, 2610.00594v1:
+   https://hexagonmath.org/2610.00594v1
+   https://hexagonmath.org/pdf/2610.00594v1
+
+   This was inspected while considering a broader weighted-counting route.
+   It already supplies weighted sparse counting and multiple applications.
+   The delivered theorem does not claim the first subexponential weighted
+   counting algorithm or the sharp dense weighted #kCNF bound.
+
+The claimed extension
+---------------------
+The target combination is a fixed-polynomial overhead in full input length,
+arbitrary binary coefficient precision in a fixed number field, deterministic
+polynomial workspace for exact contractions and quantum marginals, and a
+subexponential exponent in interaction cycle rank. Pairing ket and bra indices
+locally preserves that graph parameter for marginals. Controlled-error
+sampling has worst-case polynomial workspace; optional exact fair-coin
+sampling has only an expected-workspace claim when probabilities are
+irrational. Conditioning means a specified output pattern on a subset of
+qubits, represented by local boundary constraints.
+
+Verification and limitations
+----------------------------
+The new derivation and code are not Lean formalizations. No source Lean build
+or independently certified reconstruction of the upstream theorem is claimed.
+The reference programs implement exact finite reductions using exhaustive
+contraction or elementary elimination. Their tests check arithmetic identities,
+negative and large coefficients, generalized CRT, rational denominators,
+fixed-field decoding, local quantum-chain compression, paired probability
+networks and graph kernels. They do not implement or benchmark the imported
+subexponential contraction engine.
+
+The assembled mathematical proof was reviewed for the precision recurrence,
+polynomial input overhead, signed reconstruction, fixed-field conversion,
+kernel bit lengths, quantum topology, event scope and sampling space model.
+The review found no remaining material proof/model error at delivery. This is
+a mathematical review, not a formal proof certificate.
+
+The literature and repository comparison is targeted, not exhaustive. No
+worldwide priority certification or claim of resolving an independently
+established open conjecture is made. No external repository was modified.

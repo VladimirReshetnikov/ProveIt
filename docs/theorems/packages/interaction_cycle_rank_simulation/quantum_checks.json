@@ -1,0 +1,80 @@
+{
+  "arithmetic": "exact rational coefficients in Q(zeta_8)",
+  "counts": {
+    "circuits": 43,
+    "events": 409,
+    "exact_postselection_checks": 1,
+    "field_checks": 63,
+    "idle_wire_circuits": 30,
+    "nonempty_kernels": 10,
+    "normalization_checks": 43,
+    "paired_kernel_checks": 409,
+    "unitarity_checks": 10,
+    "zero_entangler_circuits": 16,
+    "zero_rank_scalar_kernels": 361
+  },
+  "examples": [
+    {
+      "active_qubits": 0,
+      "entangling_gates": 0,
+      "label": "irrational zero-entangler probability",
+      "network_edges": 0,
+      "original_gates": 3,
+      "probability_wire0_zero_basis_1_z_z2_z3": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          4
+        ]
+      ],
+      "qubits": 1
+    },
+    {
+      "active_qubits": 2,
+      "entangling_gates": 1,
+      "label": "long local chains, one entangler",
+      "network_edges": 4,
+      "original_gates": 161,
+      "probability_wire0_zero_basis_1_z_z2_z3": [
+        [
+          15262031,
+          33554432
+        ],
+        [
+          4843161,
+          67108864
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -4843161,
+          67108864
+        ]
+      ],
+      "qubits": 2
+    }
+  ],
+  "kernel_identity": "q=4 retained before reduction; core edges<=3*cycle_rank",
+  "max_active_qubits": 6,
+  "max_compressed_coefficient_bit_length": 240,
+  "max_network_edges": 24,
+  "max_original_gate_count": 161,
+  "paired_structural_identity": "vertices=G, edges=2G-a, components=c, cycle_rank=G-a+c, bond_dimension=4, max_degree<=4; gate occurrences are multigraph edges",
+  "scope": "Finite exact checks of local-chain compression, removal of idle wires, and doubled projected probability networks against an independent paired-label network preserving spatial cycle rank and an independent full state-vector implementation. The network solver uses elementary variable elimination with exponential worst case. No fast contraction engine, asymptotic bound, or Lean proof was run.",
+  "seed": 20261201,
+  "status": "passed",
+  "unpaired_reference_network_identity": "Separate ket and bra gate vertices with final measurement tensors: edges=4G, tensors=2G+a, a<=2G, max_degree<=4. This is the independent unpaired reference, not the temporal graph used for the paper's cycle-rank bound."
+}

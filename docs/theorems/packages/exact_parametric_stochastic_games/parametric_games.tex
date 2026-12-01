@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\QQ}{\mathbb Q}\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\norm}[1]{\lVert #1\rVert_1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ext}{\operatorname{ext}}
+\title{Exact Parametric Stochastic Games with Polynomial Delay\\\large An output-sensitive continuation theorem from a polynomial-time game solver}
+\author{Research note}\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the claimed deterministic polynomial-bit-time algorithm for turn-based stochastic games in Theorem 11 of the November 24, 2026 OpenAI manuscript \emph{Strongly polynomial linear programming}, we prove an output-sensitive symbolic extension. Consider a finite perfect-information zero-sum game whose Bellman action scores are affine in the value vector, with coefficients rational functions of a single real parameter $x\in(0,1)$. Assume every continuation row is nonnegative and has sum strictly less than one at every interior parameter. Let $L$ be the binary length of the explicit dense polynomial data and let $B$ count the maximal open intervals on which the entire value vector has a single rational-function expression. We give a deterministic algorithm computing all $B$ pieces, their exact algebraic endpoints, and globally optimal pure stationary policies, in $(B+1)L^{O(1)}$ bit operations, with polynomial delay and polynomial workspace excluding the output. One numerical game solve per piece suffices. A certificate consisting of polynomial Bellman inequalities is independently checkable in polynomial time in the input and output length. The algorithm handles isolated ties, arbitrarily small positive discount gaps, and rational transition perturbations. We give an acyclic family with $O(k)$ states and $O(k\log(k+2))$ encoded bits (under explicit sparse graph encoding) having at least $2^k$ pieces. A weaker quasipolynomial-delay version follows from the October 5 stochastic mean-payoff theorem alone. This is a conditional mathematical extension, not a claim of verified global priority.
+\end{abstract}
+\section{Result and precise computational model}
+The upstream results are unusually strong. The October 5 manuscript \cite{qp} claims a deterministic quasipolynomial zero-threshold algorithm for expected pathwise liminf stochastic mean payoff. More recently, Theorem 11 of \cite{sp} claims polynomial bit complexity for exact values and pure positional policies of discounted and priority mean-payoff games on explicitly encoded finite turn-based arenas. Proposition 10 and Section 9 of that manuscript already discuss rational value expressions and Blackwell policies near a vanishing parameter. We assume these claims as stipulated in the research question. Our result is not a new proof of either pointwise theorem or of Blackwell optimality. The question here is global: can one recover the entire one-parameter value diagram without an exponential enumeration of policies, even if coefficients change with the parameter?
+
+\begin{definition}[Parametric contracting game]\label{def:game}
+There are $n\ge1$ states, each owned by Max or Min, and nonempty finite action sets $\mathcal A_i$. With every action associate $b_{ia},q_{ia1},\ldots,q_{ian}\in\QQ(X)$, represented by integer numerator and denominator polynomials in dense coefficient-list form. Zero entries may be omitted. Denominators have no zeros on $(0,1)$ (cancel common polynomial factors first if necessary). The promise is that, for every $0<x<1$,
+\begin{equation}\label{eq:promise}
+q_{iaj}(x)\ge0,\qquad \sum_j q_{iaj}(x)<1.
+\end{equation}
+The value $v(x)\in\mathbb R^n$ is the fixed point of the Shapley map
+\begin{equation}\label{eq:bellman}
+T_i(x,z)=\ext_{a\in\mathcal A_i}\left(b_{ia}(x)+\sum_j q_{iaj}(x)z_j\right),
+\end{equation}
+where $\ext$ is maximum at Max states and minimum at Min states. Let $L$ be the complete input bit length. Degrees are charged through coefficient lists, not encoded in binary alone. A policy pair $p$ is one choice $p(i)\in\mathcal A_i$ at every state.
+\end{definition}
+
+This representation includes state-dependent and outcome-dependent discounted games: for each outcome $e$ with destination $j(e)$, probability $P_e$, discount $\beta_e$, and immediate reward $r_e$, use $b_{ia}=\sum_e P_e r_e$ and $q_{iaj}=\sum_{j(e)=j}P_e\beta_e$. If $P_e,\beta_e,r_e$ are rational functions and all discounts are in $[0,1)$ on the interval, the promise holds. It also includes stopping games with terminal rewards: $q$ is the live transition row and $b$ the expected reward from the terminal outcomes of the action. Immediate rewards in the Bellman representation may have poles at 0 or 1; no boundedness uniform up to those endpoints is required.
+
+\begin{theorem}[Global symbolic continuation]\label{thm:main}
+Assume an algorithm that computes the exact value vector of any rational instance of \eqref{eq:bellman} satisfying \eqref{eq:promise} in $S(L)$ deterministic bit operations, where $S$ is polynomial (or quasipolynomial). There is a deterministic algorithm which returns a partition
+\[
+0=\alpha_0<\alpha_1<\cdots<\alpha_B=1
+\]
+with the following properties.
+\begin{enumerate}
+\item On $(\alpha_{h-1},\alpha_h)$, the vector $v(x)$ is a vector of rational functions in $\QQ(X)$, explicitly computed, and a single pure stationary policy pair is optimal from every initial state against arbitrary opposing strategies. At each interior endpoint, either adjacent pair and value expression is valid.
+\item The partition is minimal: adjacent pieces have different rational-function vectors (not merely different selected policies). Each interior endpoint is represented by a nonzero integer polynomial and a rational isolating interval containing exactly one distinct real root of that polynomial.
+\item The algorithm makes exactly $B$ calls to the numerical value solver, each on an input of length $L^{O(1)}$. Its total bit cost is
+\begin{equation}\label{eq:cost}
+(B+1)\bigl(L^{O(1)}+S(L^{O(1)})\bigr).
+\end{equation}
+With a polynomial solver it has polynomial delay, including before its first and after its last output, and polynomial working storage if the pieces are streamed. The oracle workspace may be included; a polynomial-time solver uses polynomial space.
+\item All globally optimal deterministic stationary action choices at any interior parameter can be recovered from the reported polynomial residuals, without enumerating policy pairs. The entire output, including absence of redundant boundaries, has an independently polynomial-time checkable certificate.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Consequence of the November 24 result]\label{cor:poly}
+Under Theorem 11 of \cite{sp}, the complexity in \eqref{eq:cost} is $(B+1)L^{O(1)}$. The output is exact; in particular there is no precision assumption, no promise of an isolated optimal strategy, and no dependence on the inverse of the smallest positive stopping probability other than its encoded bit length.
+\end{corollary}
+\begin{corollary}[Earlier premise alone]\label{cor:qp}
+Under the October 5 theorem \cite{qp} alone, the same symbolic output and certificates can be computed in $(B+1)2^{O((\log(L+2))^2)}$ bit operations using polynomially many threshold calls per piece. Here we claim quasipolynomial delay, not polynomial delay or polynomial oracle workspace.
+\end{corollary}
+
+\section{The numerical game and its polynomial certificates}
+For each fixed interior $x$ let $\gamma(x)=\max_{ia}\sum_jq_{iaj}(x)<1$. Equation \eqref{eq:bellman} contracts the sup norm by $\gamma(x)$, because a maximum or minimum of finitely many numbers is 1-Lipschitz in the sup norm. It has a unique fixed point. One can interpret an action as moving to live state $j$ with probability $q_{iaj}$, or stopping with probability $h_{ia}=1-\sum_jq_{iaj}>0$ and paying the terminal reward $b_{ia}/h_{ia}$. The expected terminal reward has exactly the affine action score in \eqref{eq:bellman}. For any history-dependent randomized strategies the probability of surviving $m$ actions is at most $\gamma(x)^m$; all terminal rewards at fixed $x$ are finite.
+
+At the fixed point choose an attaining action at each state. For Max's selected action and any Min strategy, the value vector evaluated at the current live state, or the final reward after stopping, is a submartingale: at Max the conditional next expectation is equal, and at Min it is at least the current value. The reverse holds for Min's attaining policy. The bounded terminal-reward process at fixed $x$ converges almost surely after absorption. Taking expectations gives the two saddle guarantees against all history-dependent randomized strategies. With both selected policies, the expected payoff equals the unique fixed point. The same argument applies to ordinary discounted play by summing expected affine scores with the discounted continuation factors. Thus a numerical solver need only return $v$; scanning actions using exact rational comparisons obtains a pair optimal from every state.
+
+\paragraph{Reduction to the upstream numerical solver.} At a rational sample $x$ of polynomial bit length, all $q,b,h,b/h$ can be evaluated as polynomial-bit rational numbers. Introduce a terminal for each action, with a self-loop paying $b_{ia}/h_{ia}$. The other edges have reward zero. An action is chosen by the owner and the outcome distribution is the given $q$ and $h$. The pathwise mean payoff equals the terminal self-loop reward almost surely, irrespective of the finite time before absorption. Consequently Theorem 11 of \cite{sp} supplies the exact value vector and policies in polynomial bit time. The transformation has polynomial binary length; a very long expected absorption time causes no simulation overhead. For \cite{qp}, an action node of chance type with a deterministic edge from its owner state realizes the same outcome distribution. To test $v_i\ge c$, subtract the rational $c$ from every terminal reward and multiply those rewards by a positive common denominator to obtain integers; finite prefix rewards remain zero. The upstream zero-threshold oracle returns the answer including equality.
+
+\section{Uniform determinant and residual bounds}\label{sec:bounds}
+Use a common denominator $Q(X)$ equal to the product of the nonzero denominator polynomials of every input rational function (including constant denominators). Thus $Q$ does not vanish in the interior. Put $U_{iaj}=Qq_{iaj}$ and $W_{ia}=Qb_{ia}$, integer polynomials. To clear denominators by a strictly positive multiplier define the integer rows
+\begin{equation}\label{eq:rows}
+M_{ia,j}=Q^2\delta_{ij}-Q U_{iaj},\qquad C_{ia}=QW_{ia}.
+\end{equation}
+For integer polynomials $f=\sum_k f_k X^k$ put $\norm f=\sum_k|f_k|$. It is submultiplicative. Define $d\ge1$ to be the maximum of 1 and all degrees in \eqref{eq:rows}, and $H\ge2$ the maximum of 2 and their coefficient $\ell_1$ norms. The rows can be computed in polynomial bit time: the product of polynomially many explicitly listed polynomials has degree bounded by the sum of degrees and log norm bounded by the sum of log norms. Even very coarse estimates give $d,\log H\le L^{O(1)}$. Zero polynomials count as degree 0 for upper bounds. The arrays may be padded with zero entries, which takes polynomial space.
+
+For a fixed policy pair $p$, let $M_p$ and $C_p$ be the matrix and column obtained by selecting its action at each state. Let $D_p=\det M_p$ and $N_{p,i}$ be the determinant replacing column $i$ of $M_p$ by $C_p$. For all interior $x$, $M_p(x)=Q(x)^2(I-P_p(x))$, where $P_p$ is the nonnegative selected continuation matrix. Since its row sums are strictly less than 1, $I-tP_p(x)$ is nonsingular for every $0\le t\le1$. Its real determinant is 1 at $t=0$, so its determinant at $t=1$ is positive. This proves $D_p(x)>0$ throughout the interval. The policy value is
+\begin{equation}\label{eq:cramer}
+v_{p,i}(x)=N_{p,i}(x)/D_p(x).
+\end{equation}
+All these polynomials have degree at most $nd$ and norm at most $J=n!H^n$, by expansion into $n!$ products and submultiplicativity. We never expand into permutations algorithmically: evaluating the matrix at $nd+1$ distinct small integers, computing integer determinants there by fraction-free elimination, and interpolating recovers each determinant in polynomial bit time. Evaluation points have logarithmic bit length, and evaluation, determinant, and interpolation bit costs are polynomial by the degree and height bounds (or standard exact rational elimination). This constructs all $n+1$ polynomials for a selected pair.
+
+Let $\eta_i=+1$ at Max and $-1$ at Min. For every action define the oriented residual
+\begin{equation}\label{eq:residual}
+F_{p,ia}=\eta_i\left(\sum_j M_{ia,j}N_{p,j}-C_{ia}D_p\right)\in\ZZ[X].
+\end{equation}
+It has degree at most $m=(n+1)d$ and norm at most $A=(n+1)HJ$; selected-action residuals are identically zero by Cramer's identity. Crucially, these bounds are uniform over \emph{all} policy pairs, even pairs never visited by the algorithm.
+\begin{lemma}[Certificate of optimality]\label{lem:certificate}
+At an interior parameter $x$, the pair $p$ is a globally optimal policy pair if and only if $F_{p,ia}(x)\ge0$ for every state and action. In that case $v(x)=v_p(x)$, and all action choices with $F_{p,ia}(x)=0$ are precisely the attaining actions for the corresponding owner. All combinations of attaining actions are globally optimal pairs.
+\end{lemma}
+\begin{proof}
+Divide \eqref{eq:residual} by the positive $Q(x)^2D_p(x)$. It is the signed slack in the Bellman inequality for $v_p(x)$. The selected action is tight at every state, so all slacks nonnegative is equivalent to $v_p=T(x,v_p)$, hence $v_p=v$. The fixed-point argument proves the saddle guarantees. Conversely if a pair is globally optimal its value is $v$, and the Bellman inequalities hold. Attaining actions give optimal policies by the same submartingale argument. If a globally optimal pair chose a strict nonattaining action at state $i$, fixing that pair and starting at $i$ would give a strict inequality in its own policy equation evaluated at $v$, a contradiction. This statement concerns simultaneous global optimality, not the set of policies optimal from only a specified initial state.
+\end{proof}
+
+\section{A uniform sample length without enumerating policies}
+Define $\mathcal R$ to be the conceptual set of all real roots in $[0,1]$ of all nonzero residual polynomials of all policy pairs, together with 0 and 1. This finite set is used only for analysis. Even when it is exponentially large, two distinct points of $\mathcal R$ have a uniform polynomial-bit separation.
+\begin{lemma}[Global root separation]\label{lem:sep}
+Let $m\ge1$, $A\ge2$, and let $\ell=\lceil\log_2(A+1)\rceil$. For any two distinct real roots of integer polynomials of degree at most $m$ and norm at most $A$ (possibly the same polynomial), their distance is strictly larger than
+\begin{equation}\label{eq:sep}
+\delta=2^{-K},\qquad K=8(2m+2)^2(\ell+1).
+\end{equation}
+The bound includes 0 and 1 by using $X$ and $X-1$.
+\end{lemma}
+\begin{proof}
+Let $f,g$ be nonzero witness polynomials. The product $fg$ has degree at most $2m$ and norm at most $A^2$. Let $S$ be the product of the distinct primitive irreducible integer factors of $fg$, chosen with positive leading coefficients. By Gauss's lemma its leading coefficient $a$ is a positive integer at most $A^2$. Its $k\le2m$ complex roots are distinct, and all have modulus at most $1+A^2$ by the Cauchy bound for $fg$. If $\Delta$ denotes the distance between the two particular roots, the nonzero integer discriminant gives
+\[
+1\le |\operatorname{disc}S|\le a^{2k-2}\Delta^2\big(2(1+A^2)\big)^{k(k-1)-2}.
+\]
+Here $k\ge2$. Taking logarithms, using $\log_2 a\le2\ell$ and $\log_2(2(1+A^2))\le 2\ell+2$, gives $-\log_2\Delta<K$, with ample slack. The argument does not use the number of policy pairs. Applying it to the polynomials \eqref{eq:residual} and $X,X-1$ proves the asserted separation for $\mathcal R$.
+\end{proof}
+Because $m$ and $\log A$ are polynomial in $L$, $K$ is polynomial in $L$. We compute $\delta$ by binary encoding; there is no need to iterate $2^K$ times.
+
+We use standard univariate integer-polynomial real-root isolation (e.g. \cite{bpr,vzg}). For completeness, on $[0,1]$ the relevant polynomial bit bound follows by taking squarefree parts, using signed subresultant/Sturm sequences for exact root counts on dyadic subintervals, and repeatedly bisecting only intervals containing a root. Roots at a dyadic endpoint are recorded exactly and excluded from further interior counts. Every level has $O(m)$ active intervals. After $O(K)$ levels each interval contains at most one distinct root and has width less than $\delta/16$. Subresultant coefficient sizes and evaluations at polynomial-bit rationals are polynomial in degree, input bit size, and requested refinement bits. Constants and identically zero polynomials are handled separately. For a polynomial set of residuals, roots from different polynomials can be sorted and deduplicated by overlaps of their closed isolating intervals: intervals containing distinct roots cannot meet by Lemma~\ref{lem:sep}; intervals containing the same root meet. Rational endpoints 0,1 are excluded from the interior root list. Signs between consecutive distinct roots are obtained by evaluation at an exact rational point between isolators. Alternatively use the separation sample described next. These operations are polynomial in $L$ for each policy pair, not in $|\mathcal R|$.
+
+\section{Continuation algorithm and proof}\label{sec:walk}
+Maintain a left boundary $\alpha\in\mathcal R$ and either its rational exact value (0 initially) or a witness polynomial and closed rational isolator $[l,u]$ of width $<\delta/16$. Set $u=0$ at initialization. For each piece execute:
+\begin{enumerate}
+\item Take $s=u+\delta/8$. If $\alpha<1$, then $\alpha<s<\alpha+\delta/4<1$, using Lemma~\ref{lem:sep} for the root 1. No point of $\mathcal R$ lies in $(\alpha,s]$. Evaluate the game at $s$, solve it exactly using the numerical algorithm, and pick attaining actions $p$. All numbers have polynomial bit length.
+\item Compute $D_p,N_{p,i}$ and all $F_{p,ia}$ using \eqref{eq:rows}--\eqref{eq:residual}. Isolate their nonzero real roots in $(s,1)$. Determine the first root $\beta$ to the right of which some residual becomes strictly negative. If no such root exists, set $\beta=1$. To decide this, evaluate every residual in each open gap after a candidate root (the sample $u_\beta+\delta/8$ works for each interior root). Since all residuals are continuous polynomials and there are no roots in the gaps, these signs are definitive. Identically zero residuals impose no restriction. A root with a tie but no loss of optimality is skipped.
+\item Output $(\alpha,\beta)$, the rational vector $N_p/D_p$, policy pair $p$, and the polynomial data for the certificate. If $\beta=1$ stop; otherwise set $\alpha=\beta$ and reuse its isolating interval for the next step.
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the selected policy at $s$, Lemma~\ref{lem:certificate} gives nonnegative residuals. Lemma~\ref{lem:sep} ensures no change between the previous boundary and $s$. By construction the residuals stay nonnegative until $\beta$, including every isolated zero, hence the policy and rational value vector are correct on $(\alpha,\beta)$. If $\beta<1$, continuity gives nonnegative residuals at $\beta$, and $D_p(\beta)>0$. Thus the left expression and pair remain valid at the breakpoint itself. The same applies to the right expression and pair once computed. In particular the values there agree, with no need to solve a separate game at an algebraic parameter.
+
+When $\beta<1$, there is an open interval immediately to its right where a residual of $p$ is negative. Suppose the actual value were represented there by the same rational-function vector $N_p/D_p$. This vector would satisfy all Bellman inequalities since it would equal the unique fixed point, contradicting that negative residual. A rational vector defined on an open interval is uniquely determined as an element of $\QQ(X)^n$: any two rational functions agreeing there have zero cross-difference polynomial. Therefore the boundary is a genuine change of rational expression, not a gratuitous change of policy. Conversely no genuine change is missed because the old rational expression is valid everywhere until $\beta$. As each iteration strictly increases the boundary within the finite set $\mathcal R\cup\{1\}$, termination follows, and exactly $B$ intervals are output. The argument also establishes that the minimal rational partition exists and that there are no additional isolated-value exceptions in the interior.
+
+The numerical sample bits, polynomial determinants, residuals, root isolation, and all comparisons are bounded polynomially in $L$ independently of which interval is being visited. There is one numerical game solve per piece, plus polynomial bit overhead. If the pointwise solver returns values only, the attaining-action scan is polynomial. This establishes \eqref{eq:cost} and the delay bound. Only the last boundary and current policy, polynomial data, and local root list need be retained, in addition to the numerical solver's own workspace. If the solver is polynomial time this is polynomial space. At any interior point, tight residuals recover exactly the globally attaining action choices, including additional actions at isolated ties.
+
+For verification, recompute the polynomial data from the supplied policies, check endpoint isolators and adjacency, verify all residuals are nonnegative on each piece by real-root isolation and sign tests (the certificate's endpoints may be algebraic, ordered by their isolators and the same separation argument), and check adjacent rational vectors differ by cross multiplication. At internal endpoints positivity of the denominators and continuity extend the certificates. All these operations take polynomial time in $L$ and total output length. In particular the verifier does not call the upstream solver. If desired the input promise itself can be checked by univariate polynomial sign tests of all denominators, all $Q^2q_{iaj}$, and $Q^2(1-\sum_jq_{iaj})$. This yields an exact rejection test for invalid instances as well. \end{proof}
+
+\section{Recovering exact values from a threshold oracle}
+For Corollary~\ref{cor:qp}, at a sample $s=p_0/q_0$ in lowest terms, where $q_0>0$, the numerical value is the ratio of the selected policy determinants from \eqref{eq:cramer}, as such a pair exists by the fixed-point argument. Multiplying numerator and denominator by $q_0^{nd}$ clears denominators. Since $0<s<1$, both resulting integers have absolute value at most $Jq_0^{nd}$. Hence every reduced denominator is at most $U=Jq_0^{nd}$, a positive integer of polynomial bit length. A bounding interval $[-R,R]$ comes from the terminal rewards $b_{ia}(s)/h_{ia}(s)$, with $R\ge1$ the ceiling of their largest absolute value, or 1 if larger. This too has polynomial bit length.
+
+For each state binary search using the nonnegative threshold oracle for the shifted terminal rewards described above. Keep a closed bracket for $v_i(s)$; if equality occurs the answer is yes and the lower endpoint may be moved to the query. After $O(\log R+\log U)$ queries its width is less than $1/(4U^2)$. Two distinct reduced rationals of denominators at most $U$ differ by at least $1/U^2$. The midpoint of the interval is within $1/(2q^2)$ of the unique answer with denominator $q\le U$, so by the continued-fraction approximation theorem that answer is a convergent of the midpoint (shift by the integer $R$ for nonnegative arguments). Enumerate convergents, retain the one in the interval with denominator at most $U$, then subtract the shift. All queries have polynomial encoding length. Exact arithmetic gives an attaining policy pair after the values are recovered. This proves the earlier-premise bound in Corollary~\ref{cor:qp}, because polynomial blowups of the query length preserve the quasipolynomial exponent form. Corollary~\ref{cor:poly} follows directly from the numerical reduction to Theorem 11 of \cite{sp}.
+
+\section{An exponential lower bound on explicit output}\label{sec:lower}
+The following example rules out a polynomial bound in $L$ on the number of pieces, even for acyclic continuation graphs, constant positive stopping gaps and nearly all probabilities constant. This is an output-length lower bound, not a lower bound for evaluating a value at a single parameter.
+\begin{proposition}[Tent-map family]\label{prop:tent}
+For every $k\ge1$ there is a game with $3(k+1)$ live states, two actions at most per state, and three possible terminal rewards $-1,0,1$. Its continuation graph is acyclic, every continuation row has sum at most $3/4$, and the only nonconstant primitive probabilities are $x$ and $1-x$ in the initial-layer stopping rows. Under the natural sparse encoding it has length $O(k\log(k+2))$. Its value vector has at least $2^k$ distinct maximal open rational pieces.
+\end{proposition}
+\begin{proof}
+Let $f_0(x)=x$, $f_{j+1}(x)=\min(2f_j(x),2-2f_j(x))$ on $(0,1)$. Introduce states $u_j,v_j,c_j$ for $0\le j\le k$. Base states stop immediately: $u_0$ pays 1 with probability $x$ and 0 otherwise; $v_0$ pays 1 with probability $1-x$ and 0 otherwise; $c_0$ pays $-1$. Thus their values are $x,1-x,-1$.
+
+At $u_{j+1}$ (Min), choose either $u_j$ or $v_j$, moving there with probability $1/2$, else stop for 0. At $v_{j+1}$ (Max), choose either $u_j$ or $v_j$, move there with probability $1/2$, move to $c_j$ with probability $1/4$, and otherwise stop for 0. At $c_{j+1}$ the sole action moves to $c_j$ with probability $1/4$, otherwise stops for 0. These use the same constant-size action templates at each level. Write the state names also for their values. Induction gives
+\[
+ c_j=-4^{-j},\qquad u_j=4^{-j}f_j(x),\qquad v_j=4^{-j}(1-f_j(x)).
+\]
+Indeed $u_{j+1}=\tfrac12\min(u_j,v_j)$ and $v_{j+1}=\tfrac12\max(u_j,v_j)+\tfrac14c_j=4^{-(j+1)}-u_{j+1}$. This proves the identities. The tent map sends each of its two affine halves monotonically onto $[0,1]$. Induction shows that $f_k$ is affine on each of the $2^k$ dyadic open intervals of length $2^{-k}$, maps each onto $(0,1)$, and has alternating slopes $+2^k,-2^k$. Every interior dyadic boundary between adjacent halves is a kink. Hence $u_k$, and thus the full vector, requires at least $2^k$ pieces: no single rational function equal to an affine function on one open interval can equal a different affine function on an adjacent interval. In fact all lower-layer kinks are among these endpoints, so the full vector has exactly $2^k$ pieces. The graph has $O(k)$ edges and constant-size rational probabilities except the two linear stopping probabilities. State indices cost $O(\log(k+2))$ bits each. In the affine-score representation the base offsets are $x,1-x,-1$, other offsets zero. This proves the claimed encoded-size bound. Dense storage of explicit zero entries would still have polynomial size in $k$, and would still give a superpolynomial output lower bound.
+\end{proof}
+
+\section{Applications, distinctions, and further questions}
+\paragraph{Weighted priority mean payoff.} For fixed probabilities, state weights $w_i>0$, rewards $r_i$, and priorities $p_i$, rank-compress priorities to $1,\ldots,n$ (only their ordering matters). Normalize weights by a common positive factor so $w_i\le1$ and put $h_i(x)=w_i x^{p_i}$, $q_{iaj}=(1-h_i)P_{iaj}$, $b_{ia}=h_i r_i$. The game satisfies the promise on $(0,1)$. Its first policy pair is optimal for all sufficiently small $x>0$, and its value function on the first piece yields the exact limit by lowest nonzero coefficients of numerator and denominator. Theorem 6 of Gimbert--Zielonka \cite{gz} identifies the limit and Blackwell policies with those of weighted priority mean payoff (limsup; interchange players and negate rewards for liminf). This is a consistency check and a concrete application, not an improvement over the priority-game portion of \cite{sp}. Parity is obtained by taking rewards 0 or 1 according to the parity of the original, uncompressed priorities. The global diagram gives additional information at finite discounts. In particular it reveals all changes of value formulas, whereas an endpoint-only algorithm need not do so.
+
+\paragraph{Exact parametric synthesis.} Given a rational threshold function $t(x)$ without interior poles, the set of parameters for which $v_i(x)\ge t(x)$ is obtained by adding roots of the cross-difference numerator on each reported piece and testing signs. Algebraic endpoints and singleton ties can be represented exactly. More generally, any explicitly supplied univariate polynomial inequalities in $(x,v(x))$ can be pulled back to polynomial sign tests, with polynomial overhead in the representation sizes per piece when the predicates are dense explicit polynomials of polynomial degree. This is useful for exact threshold verification and robustness analysis of turn-based models. It does not assert that every such set has only polynomially many components.
+
+\paragraph{Relationship to existing literature.} The 2010 Blackwell theorem \cite{gz} and later explicit threshold estimates \cite{gck} are important predecessors of the root-stability argument. The 2025 direct reduction of stochastic parity to simple stochastic games \cite{bkz} already shows how sufficiently small stopping hazards can preserve optimal policies. The 2026 November manuscript \cite{sp}, Proposition 10 and Sections 9.1--9.3, already obtains symbolic solutions near an endpoint and polynomial-time priority-game algorithms. The new contribution claimed here is the global continuation theorem with delay bounded by a polynomial in the input alone and total work controlled by the \emph{minimal value partition}, not by all possible policies or all candidate roots. The determinant formulas, Sturm isolation and contraction verification are classical tools. The main synthesis is the combination of a pointwise solver, a uniform cross-policy root gap, and a local residual exit rule. Parametric Markov-model synthesis is also a substantial existing literature; see, e.g., \cite{parameter}. A targeted source and literature check did not establish that this exact global output-sensitive theorem was already present, but it is not an exhaustive novelty search and no priority or peer-reviewed breakthrough status is asserted.
+
+\paragraph{Scope and limitations.} The algorithm assumes a single real parameter, explicitly listed polynomial coefficients, strict contraction at every interior point, perfect information and turn-based choices. Interior zeros in individual probabilities are allowed; interior loss of strict contraction is not. The proof gives no polynomial-in-$L$ bound on the entire output, as Proposition~\ref{prop:tent} prohibits one. For sparse polynomials with binary-encoded huge exponents, the degree bound and hence the current proof are not polynomial in the encoding length. Simultaneous-move games can have nonrational algebraic value functions even at fixed parameters; the Cramer argument does not apply. Mean-payoff conjoined with parity is a distinct objective, not identified with priority mean payoff. The upstream polynomial theorem is used as a premise, not independently verified here; no new Lean proof is claimed. The code tests the finite continuation construction with a deliberately exhaustive numerical policy-pair solver and is not an implementation of the polynomial-time upstream solver.
+
+\paragraph{Further research questions.} (1) Can output-sensitive continuation be extended to non-stopping reachability or mean-payoff games with interior degeneracies, while keeping exact strategy certificates? (2) Can one avoid dense degrees for succinct sparse rational transitions? (3) For two or more parameters, can a chamber-complexity analogue be obtained without exploring exponentially many unrealized policy combinations? (4) Can one bound the number of pieces for monotone one-parameter families or special graph classes, despite the general tent-map construction? (5) Can the root-gap bound and symbolic determinant computation be sharpened to practical certificate sizes? (6) Can the proof be formalized modularly using the existing Lean game and polynomial libraries?
+
+\begin{thebibliography}{9}
+\bibitem{sp} OpenAI, \emph{Strongly polynomial linear programming}, November 24, 2026, Theorem 11, Proposition 10 and Section 9. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf}{Pinned manuscript}.
+\bibitem{qp} OpenAI, \emph{Turn-Based Stochastic Mean-Payoff Games in Deterministic Quasipolynomial Time}, October 5, 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Turn-Based-Stochastic-Mean-Payoff-Games-in-Deterministic-Quasipolynomial-Time-October-5-2026/stochastic-mean-payoff-games.pdf}{Pinned manuscript}.
+\bibitem{gz} H. Gimbert and W. Zielonka, \emph{Blackwell-Optimal Strategies in Priority Mean-Payoff Games}, EPTCS 25 (2010), 7--21, especially Theorems 5--6. \href{https://arxiv.org/abs/1006.1402}{arXiv:1006.1402}, doi:10.4204/EPTCS.25.5.
+\bibitem{gck} S. Gaubert, J. Grand-Cl\'ement and R. Katz, \emph{Thresholds for sensitive optimality and Blackwell optimality in stochastic games}, NeurIPS 2025. \href{https://arxiv.org/abs/2506.18545}{arXiv:2506.18545}.
+\bibitem{bkz} R. Berthon, J.-P. Katoen and Z. Zhou, \emph{A Direct Reduction from Stochastic Parity Games to Simple Stochastic Games}, CONCUR 2025, article 9. \href{https://doi.org/10.4230/LIPIcs.CONCUR.2025.9}{doi:10.4230/LIPIcs.CONCUR.2025.9}.
+\bibitem{bpr} S. Basu, R. Pollack and M.-F. Roy, \emph{Algorithms in Real Algebraic Geometry}, 2nd ed., Springer, 2006.
+\bibitem{vzg} J. von zur Gathen and J. Gerhard, \emph{Modern Computer Algebra}, 3rd ed., Cambridge University Press, 2013.
+\bibitem{parameter} \emph{Parameter synthesis for Markov models: covering the parameter space}, International Journal on Software Tools for Technology Transfer, \href{https://doi.org/10.1007/s10703-023-00442-x}{doi:10.1007/s10703-023-00442-x}. See the definitions of parametric stochastic games and rational-function transitions.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\newcommand{\poly}{\operatorname{poly}}
+\title{Subexponential exact Hamiltonian-cycle sums\\for sparse-plus-low-rank matrices}
+\author{AI-assisted research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a deterministic bit-complexity bound for the directed weighted Hamiltonian-cycle polynomial on matrices $A=S+UV^{\mathsf T}$ with a supplied factorization: if $m$ is the number of nonzero entries of $S$, $r$ the number of columns of $U,V$, $n$ the matrix order, and $L$ the binary input length, then the exact value can be computed in
+\[
+ L^{O(1)}2^{O\left(m/\sqrt{\log(2+m)}+r\log(2+n/r)\right)}.
+\]
+The rank term is zero for $r=0$. In particular, $m=O(n)$ and $r=o(n)$ give subexponential time even when the matrix is dense and full rank. The sole new external algorithmic premise is the clique tensor-contraction theorem underlying Anthropic's claimed refutation of ETH. The construction combines signed cycle cancellation, rank-truncated determinant expansion, a factorial functional on a polynomial encoding partial permanent matchings, and a block factorization of permutation signs. It extends the sparse-plus-low-rank permanent/hafnian result in ProveIt to a global connectivity condition, and is distinct from the earlier sparse Hamiltonicity algorithm of Tulsyan. The proof allows signed rational entries; no exponentially large word operations are used. This is a conditional research result with a complete mathematical reduction, not a priority certification or a new machine-checked theorem.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\section{Statement, model and implications}
+All logarithms are base two. For $n\ge1$ and $A\in\Q^{n\times n}$, set
+\begin{equation}\label{eq:hc}
+ \HC(A)=\sum_{\substack{\pi\in\mathfrak S_n\\\pi\text{ consists of one cycle}}}\prod_{i=1}^n A_{i,\pi(i)}.
+\end{equation}
+For $n=1$ this is $A_{11}$; for $n\ge2$ diagonal entries are irrelevant. On a directed graph with zero-one adjacency this counts directed Hamiltonian cycles up to cyclic rotation, with opposite orientations counted separately when both exist. The support of a matrix is its set of nonzero entries. Rational numbers are encoded as binary signed numerators and positive denominators. Dimensions and rows are explicitly represented (in particular $L\ge n$), and the sparse matrix may be supplied as a list of entries. All stated times are deterministic multitape Turing machine bit times. Polynomial factors have absolute exponent after the upstream procedure has been fixed.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $A=S+UV^{\mathsf T}$, with $S\in\Q^{n\times n}$ and $U,V\in\Q^{n\times r}$ explicitly supplied. Let $m=|\supp S|$ and
+\[
+ f(m)=\frac{m}{\sqrt{\log(2+m)}},\qquad
+ D(n,r)=\binom{n+r}{r}.
+\]
+Assume the clique input theorem in Section~\ref{sec:source}. There is one uniform deterministic algorithm computing \eqref{eq:hc} in bit time
+\begin{equation}\label{eq:bound}
+ L^{O(1)}2^{O(f(m)+\log D(n,r))}.
+\end{equation}
+For $r>0$, $\log D(n,r)=O(r\log(2+n/r))$; $D(n,0)=1$. There are no sign, positivity, symmetry, or numerical-precision restrictions on the entries. The bound applies to $m=0$ as written.
+\end{theorem}
+\begin{corollary}[Dense instances]\label{cor:dense}
+If $m=O(n)$ and $r=o(n)$, the time is $L^{O(1)}2^{o(n)}$. For fixed $r$ it is $L^{O(1)}2^{O(n/\sqrt{\log(2+n)})}$ when $m=O(n)$. More generally $m=o(n\sqrt{\log n})$ and $r=o(n)$ suffice. If $m=0$ and $r$ is fixed, the theorem gives polynomial time.
+\end{corollary}
+\begin{proof}
+Use $\binom{n+r}{r}\le(e(n+r)/r)^r$ for $r\ge1$, and the fact that $x\log(2+1/x)\to0$ as $x\to0^+$. For $m\le n$, $f(m)=O(f(n))$ by monotonicity up to a constant; for $m>n$, $\sqrt{\log(2+m)}\ge\sqrt{\log n}$. For fixed $r$, the binomial factor is polynomial.
+\end{proof}
+\begin{corollary}[Complements and dense full-rank weights]\label{cor:complement}
+Given a list of $m$ forbidden directed arcs on $n\ge2$ vertices, the number of Hamiltonian cycles avoiding all forbidden arcs can be computed in $L^{O(1)}2^{O(f(m))}$ bit time. For an undirected forbidden graph, replace every forbidden edge by its two orientations and divide the result by two when $n\ge3$. Furthermore the main theorem applies to every matrix $I_n+UV^{\mathsf T}$, even with all entries positive and rank $n$.
+\end{corollary}
+\begin{proof}
+Take $A=\mathbf1\mathbf1^{\mathsf T}-F$, where $F$ is the zero-one matrix of forbidden arcs; its diagonal may be left equal to one because \eqref{eq:hc} ignores loops for $n\ge2$. The decomposition has $r=1$, $S=-F$, so $D(n,1)=n+1$. An undirected Hamiltonian cycle has two directed orientations. The last assertion is a direct application; e.g. $I_n+UU^{\mathsf T}$ with strictly positive integral $U$ has dense support and is positive definite. For an unweighted loopless example, take odd $n\ge5$ and let $P_n$ be the permutation matrix of an $n$-cycle. The matrix $A=\mathbf1\mathbf1^{\mathsf T}-I_n-P_n$ has $r=1$, $m=2n$, and $n(n-2)$ ones. On the all-ones direction its eigenvalue is $n-2$; on the other eigenspaces of $P_n$ its eigenvalues are $-1-\zeta$ for nontrivial $n$th roots of unity $\zeta$. None is zero because $n$ is odd. Thus even loopless zero-one instances can have dense support and full rank.
+\end{proof}
+For a pure sparse matrix ($r=0$) the result recovers an edge-count rate of the same kind as the prior sparse Hamiltonicity theorem \cite{tulsyan}. The advance sought here is the simultaneous low-rank and sparse structure, rather than a new sparse Hamiltonicity exponent. On nonnegative matrices, zero testing decides Hamiltonicity of the positive support; this assertion would be false for arbitrary signed weights. We do not claim an algorithm for finding the decomposition, arbitrary dense matrices, or binary-weight TSP optimization.
+
+\section{The imported clique algorithm}\label{sec:source}
+We use the following explicit version of Theorems A(b), B and D(b) from the Anthropic ETH project \cite{anthropic,index}. The same formulation is used in the incoming sparse-plus-low-rank permanent/hafnian manuscript \cite{perhaf}.
+\begin{theorem}[Assumed input]\label{thm:input}
+There is a computable sequence $K_0<K_1<\cdots$ with $K_0\ge2$ and $\log K_\ell=\Theta(2^\ell)$, and one uniform procedure which, for $K=K_\ell$, computes
+\begin{equation}\label{eq:clique}
+ \sum_{(z_{ij})}\prod_{i=1}^K W_i((z_{ij})_{j\ne i})
+\end{equation}
+for one shared $\lambda$-bit label $z_{ij}=z_{ji}$ on each unordered pair, given query access to integer-valued tables $W_i$ whose magnitudes are less than $2^B$. Its operation count and maximum state size are bounded by
+\begin{equation}\label{eq:timeinput}
+ 2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+B+1)\bigr)^{O(K^2)}.
+\end{equation}
+An operation is a table query or a step computable in a fixed polynomial in the state size. The largest available level below a bound can be found in polynomial time in the bound (with the level and size represented in unary).
+\end{theorem}
+The source Lean index identifies the following aliases for the clique algorithm, exponent, and uniform level choice:
+\begin{quote}\small\ttfamily
+cliquesOfAllLevelsInCountedOperations\\
+theRecursionMeetsTheHypothesis\\
+oneLog.PairsToBound.thetaOfThePairs\\
+oneLogFromLevels.QueryMachines.Bridge.pickOfFacts
+\end{quote}
+In particular the last two give $e_\ell=O(1/\sqrt{\log K_\ell})$ and effective level selection. We accept this claimed theorem as instructed; we neither infer it merely from ETH being false nor rerun the source Lean development. OpenAI's related fixed-width counting SAT result (family 378) is a corroborating research direction but is not by itself the needed tensor premise. The AxiomMath totally real/CM ERH result is unrelated to this proof. The algebraic and combinatorial reductions below are proved independently of the correctness of the imported theorem.
+
+\section{A signed filter for one cycle}\label{sec:filter}
+Fix a distinguished root vertex $o\in[n]$; all sets of blue vertices exclude $o$. For a principal submatrix indexed by the empty set, both determinant and permanent equal one.
+\begin{lemma}[Signed cycle cancellation]\label{lem:cancel}
+For every matrix $A$ over a commutative ring,
+\begin{equation}\label{eq:cancel}
+ \HC(A)=\sum_{B\subseteq[n]\setminus\{o\}} (-1)^{|B|}\det(A_{B,B})\per(A_{R,R}),\qquad R=[n]\setminus B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand each determinant and permanent. For each permutation $\pi$ of $[n]$, the admissible choices of $B$ are unions of its cycles excluding the cycle containing $o$. Its coefficient relative to $\prod_i A_{i,\pi(i)}$ is the sum of $(-1)^{|B|}\sgn(\pi|_B)$ over these choices. Since a cycle of length $s$ has sign $(-1)^{s-1}$, the contribution is $-1$ for each chosen blue cycle. If $c$ is the number of cycles of $\pi$, the coefficient equals $(1-1)^{c-1}$, interpreted as $1$ at $c=1$. This proves the polynomial identity, including the $n=1$ case.
+\end{proof}
+The cancellation is exact, not probabilistic. It is a signed cycle-cover filter closely related to determinant/permanent and connectivity sieves. The difficult part is evaluating the sum without enumerating its $2^{n-1}$ subsets, especially when both principal submatrices have dense support.
+
+\section{Removing dense edges algebraically}\label{sec:algebra}
+For now assume all matrices integral and write $D_0=UV^{\mathsf T}$. Let $I,J\subseteq B$ be equally sized. Denote by $\iota_{I,J}:I\to J$ the order-preserving bijection under the natural order of vertex labels. Given a bijection $\tau:B\setminus I\to B\setminus J$, the union $\tau\cup\iota_{I,J}$ is a permutation of $B$. Write $s(\tau;I,J)$ for its sign.
+\begin{lemma}[Rank-truncated blue expansion]\label{lem:blue}
+For each $B$,
+\begin{equation}\label{eq:blue}
+ \det(A_{B,B})=\sum_{\substack{I,J\subseteq B\\|I|=|J|\le r}}\det((D_0)_{I,J})\sum_{\tau:B\setminus I\overset{\sim}{\to}B\setminus J}
+ s(\tau;I,J)\prod_{i\in B\setminus I} S_{i,\tau(i)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In each determinant monomial, expand each entry as $S+D_0$. Let $I$ be the rows taking $D_0$, $J$ their image columns, and $\tau$ the remaining sparse bijection. Every dense bijection $\nu:I\to J$ differs from the canonical one by a permutation $\sigma$ of $J$. The sign of $\tau\cup\nu$ is $s(\tau;I,J)\sgn(\sigma)$; this follows by composing with the permutation of $B$ that is $\sigma$ on $J$ and identity outside $J$. Summing over $\nu$ yields precisely the ordered minor $\det((D_0)_{I,J})$. Minors larger than $r$ vanish since $\operatorname{rank}D_0\le r$. Empty sets obey the stated conventions. In particular, no enumeration of dense permutations is necessary.
+\end{proof}
+
+For red vertices we use a different expansion. Let $x_1,\ldots,x_r,y_1,\ldots,y_r$ be commuting indeterminates, and let
+\[
+ u_i(x)=\sum_{a=1}^r U_{ia}x_a,\qquad v_j(y)=\sum_{a=1}^r V_{ja}y_a.
+\]
+Define a linear functional $\Phi$ on polynomials by
+\begin{equation}\label{eq:phi}
+ \Phi(x^\alpha y^\gamma)=\begin{cases}\prod_{a=1}^r\alpha_a!&\alpha=\gamma,\\0&\alpha\ne\gamma.\end{cases}
+\end{equation}
+For $r=0$ the polynomial space consists of constants, the linear forms are zero, and $\Phi(1)=1$. A partial matching on $R\times R$ is a set $M$ of ordered pairs using each row and each column at most once; row and column copies are separate. Denote by $\operatorname{row}M$ and $\operatorname{col}M$ the used vertices.
+\begin{lemma}[Factorial functional for red matchings]\label{lem:red}
+Let
+\begin{equation}\label{eq:red}
+ P_R(x,y)=\sum_{M\subseteq\supp(S)\cap(R\times R)\text{ partial matching}}
+ \left(\prod_{ij\in M} S_{ij}\right)
+ \prod_{i\in R\setminus\operatorname{row}M}u_i(x)
+ \prod_{j\in R\setminus\operatorname{col}M}v_j(y).
+\end{equation}
+Then $\Phi(P_R)=\per(A_{R,R})$.
+\end{lemma}
+\begin{proof}
+Fix the selected sparse pairs $M$ in an expanded permanent. A completion using $D_0$ pairs each remaining row with one remaining column. Expanding the low-rank entries assigns one color $a\in[r]$ to each paired row and column. For fixed color assignments to rows and columns, a completion exists exactly when each color has equal multiplicity on both sides; in that case the number of bijections is $\prod_a\alpha_a!$. Every completion has the corresponding product of $U$ and $V$ entries. This is exactly the action of \eqref{eq:phi} on the two products of linear forms. The empty matching and empty completion are allowed, and the argument also holds for $r=0$.
+\end{proof}
+
+\begin{proposition}[One polynomial to evaluate]\label{prop:poly}
+Define
+\begin{equation}\label{eq:P}
+ P(x,y)=\sum_{\substack{I,J\subseteq[n]\setminus\{o\}\\|I|=|J|\le r}}\det((D_0)_{I,J})\, Q_{I,J}(x,y),
+\end{equation}
+where
+\begin{equation}\label{eq:Q}
+ Q_{I,J}=\sum_{\substack{B\subseteq[n]\setminus\{o\}\\I\cup J\subseteq B}}(-1)^{|B|}
+ \sum_{\tau:B\setminus I\overset{\sim}{\to}B\setminus J}
+ s(\tau;I,J)\left(\prod_{i\in B\setminus I}S_{i,\tau(i)}\right)P_{[n]\setminus B}(x,y).
+\end{equation}
+Then $\HC(A)=\Phi(P)$, and $P$ has degree at most $n$ in the entire $x$ block and at most $n$ in the entire $y$ block.
+\end{proposition}
+\begin{proof}
+Substitute Lemmas~\ref{lem:blue} and \ref{lem:red} into \eqref{eq:cancel} and use linearity. Only the unmatched red vertices contribute variables, with one linear factor for each unmatched red row or column. Thus the stated degree bounds hold even when cancellation occurs.
+\end{proof}
+
+The number of $(I,J)$ choices is at most $D(n,r)^2$: a subset of $[n]$ of size at most $r$ injects into a multiset of size $r$ on $[n]\cup\{0\}$ by padding with zeros. This estimate is valid for $r>n$ as well; in the actual enumeration $|I|$ and $|J|$ need not exceed $n-1$. For fixed $I,J$, the dense blue edges have been replaced by at most $r$ \emph{fixed} artificial arcs, while dense red edges have become local monomer weights. Only sparse arcs carry free edge labels. This is the key separation of sparsity and rank.
+
+\section{Factoring the permutation sign}\label{sec:sign}
+Partition vertices into ordered groups $G_1,\ldots,G_K$ (groups may be empty). Give all arcs distinct IDs, including artificial arcs $i\to\iota_{I,J}(i)$; a fixed artificial arc may have the same endpoints as a sparse arc without identifying their IDs. The sign of a permutation of blue vertices is independent of the common ordering used on its domain and codomain. Use the order by group then vertex label on both. For a completed blue permutation $\pi$, define $h_{ij}$ to be the number modulo two of its arcs from group $i$ to group $j$.
+
+For each group $i$, let $a_i$ be the sign of the reordering of its blue outgoing arcs from increasing source vertex to increasing (target group, arc ID). Let $b_i$ be the sign of the reordering of its blue incoming arcs from increasing (source group, arc ID) to increasing target vertex. Empty lists have sign one. Write
+\begin{equation}\label{eq:shuffle}
+ \sigma(h)=(-1)^{\sum_{i<i',\ j>j'} h_{ij}h_{i'j'}}.
+\end{equation}
+\begin{lemma}[Block transpose sign]\label{lem:sign}
+\begin{equation}\label{eq:sign}
+ \sgn(\pi)=\sigma(h)\prod_{i=1}^K a_i b_i.
+\end{equation}
+Each factor $a_i,b_i$ is computable using only selected blue arcs incident to group $i$.
+\end{lemma}
+\begin{proof}
+The sign of the permutation is the sign of the reordering of the full arc list from source order to target order. First sort locally by target group and arc ID, giving row-major order on the blocks of arcs with group pair $(i,j)$. Next transpose to column-major block order, preserving arc-ID order within blocks. Two distinct blocks reverse order exactly if $i<i'$ and $j>j'$, or vice versa. Reversing blocks with sizes $s,t$ requires $st$ pairwise swaps; their sign depends only on $s,t$ modulo two. This gives exactly \eqref{eq:shuffle}. Finally sort locally within target groups by target vertex. The first and last rearrangements have signs $\prod_i a_i$ and $\prod_i b_i$, respectively. All arcs have one source and one target, and the blue permutation has one outgoing and incoming arc per blue vertex, so these orders are well-defined even with loops and artificial arcs.
+\end{proof}
+This argument uses just a $K\times K$ binary matrix of additional global information. It avoids storing a full permutation, or a connectivity partition of all boundary vertices. For fixed $h$ the row of parity constraints for group $i$ can be checked at the source group, and the factor $\sigma(h)$ is applied outside the tensor contraction. The extra $2^{K^2}$ choices will fit within the promised exponent.
+
+\section{Fast evaluation of the polynomial}\label{sec:eval}
+We show how to evaluate $Q_{I,J}(x,y)$ at any supplied integer point in the product simplex (all coordinates nonnegative, each block sum at most $n$). The algorithm is initially described modulo a prime $p$ of polynomial magnitude in $L$. Section~\ref{sec:bits} handles exact recovery and all bit costs. Set $\mathcal E=\supp S$, viewed as labeled directed arcs; loops count twice toward total incident degree. A vertex is active if incident to any arc of $\mathcal E$. There are at most $2m$ active vertices. Each free sparse arc is labeled absent, red, or blue (two bits, with one invalid code).
+
+\subsection{Local constraints and weights}
+Fix $I,J$. Include the artificial blue arcs given by $\iota_{I,J}$; they are always selected and have weight one. A vertex has a color, red or blue, with $o$ red and $I\cup J$ blue. At each endpoint a selected sparse arc must have the endpoint's color. At a blue vertex require exactly one outgoing and one incoming selected blue arc, counting the fixed artificial arcs. At a red vertex require at most one selected outgoing and at most one selected incoming sparse arc; multiply by $u_i(x)$ if it has no outgoing sparse arc and by $v_i(y)$ if it has no incoming sparse arc. A red vertex has no artificial arc. For every selected sparse arc multiply by $S_{ij}$ at its source only. Give each blue vertex an additional factor $-1$.
+
+These local constraints exactly encode the terms of \eqref{eq:Q}: a blue permutation is the union of the fixed artificial arcs and the sparse bijection, while red selected arcs are a partial matching. Each such term is represented once, even if an artificial arc has the same endpoints as a sparse arc (the degree rule prohibits selecting them in the same direction at the same vertex). The product of all local weights is the term except for $s(\tau;I,J)$; Lemma~\ref{lem:sign} supplies that sign. Vertex colors must be explicitly summed where not fixed: a red vertex with no sparse selection can have monomer weights, whereas a blue vertex may be covered by artificial arcs. We do not infer a color from a missing edge.
+
+An inactive vertex has no sparse arc. If it belongs to exactly one of $I,J$ the entire contribution is zero: a blue vertex would lack an incoming or outgoing arc. If it belongs to both it must be blue; otherwise it must be red and contributes its two monomer weights. The root is never in $I\cup J$. Hence inactive vertices are never free color variables. They can all be assigned to $G_1$ and processed in polynomial time even when $n\gg m$.
+
+\subsection{Conditioning high-degree vertices}
+For all sufficiently large $m$, let $d_*=\lceil\log^2(m+2)\rceil$. A high vertex has incident degree greater than $d_*$. Assign every high vertex to $G_1$. For each one branch on its color, its choice of zero or one selected outgoing sparse arc, and its choice of zero or one selected incoming sparse arc. These are at most $2(d_v+1)^2$ possibilities, where $d_v$ is its incident degree. If a loop is selected in one direction but not the other, discard that choice; if an arc has two high endpoints, their specified labels must agree. All labels of arcs incident to high vertices are now fixed (including absent labels). For each branch the remaining variable arcs join low active vertices. Their statuses are independent of the artificial arc labels, which were already fixed.
+
+Every globally valid configuration determines exactly one such branch. If $d>d_*$, the function $\log(d+1)/d$ is decreasing up to an absolute constant, so
+\begin{equation}\label{eq:high}
+ \log_2\left(\prod_{v:d_v>d_*}2(d_v+1)^2\right)
+ =O\left(\frac{m\log(d_*+2)}{d_*}\right)=O(f(m)),
+\end{equation}
+using $\sum_v d_v=2m$. No high-degree cost is hidden in the subsequent local enumeration. The fixed colors of high vertices and all constraints on fixed edges are still checked, including arcs with both ends in a group, and all selected fixed blue arcs contribute to signs.
+
+\subsection{A deterministic balanced grouping}\label{sec:group}
+Choose the largest level $K=K_\ell\le m^{1/20}$ from Theorem~\ref{thm:input}. For all sufficiently large $m$, $\log K=\Theta(\log m)$: the next level exceeds $m^{1/20}$, and the ratios of consecutive logarithms are bounded. Thus $K\ge m^c$ for an absolute constant $c>0$. Let $g=3K^8$. Partition low active vertices into $g$ initial clusters by repeatedly placing a vertex into a cluster of least total incident degree. As every such vertex has degree between one and $d_*$, total weight at most $2m$, and $d_*\le m/g$ for large $m$, every cluster has degree weight at most
+\[
+ P_*=2m/g+d_* = O(m/g).
+\]
+In particular the number of low active vertices in each cluster is at most $P_*$. Let $c_{ab}=c_{ba}$ count variable arcs between distinct clusters $a,b$, treating each directed arc as an undirected edge for this count, and set $c_{aa}=0$. Parallel arcs and opposite directions count separately. Each row sum of $c$ is at most $P_*$; $U_0=\sum_{a,b}c_{ab}\le gP_*$. The grouping is independent of the high branch and $I,J$: we use all low-low arcs as possible variable arcs.
+
+Assign the $g$ clusters independently to $K$ final groups uniformly. For $i\ne j$ let
+\[
+ Y_{ij}=\sum_{a,b} c_{ab}\,\mathbf1[\phi(a)=i,\phi(b)=j].
+\]
+It counts the crossing arcs between groups once each. Its mean is $U_0/K^2$. Two summands with disjoint cluster endpoint sets are independent; for any ordered $(a,b)$ the total coefficient of ordered pairs sharing an endpoint with it is at most $4P_*$. Bounding covariance by one in absolute value gives
+\[
+ \operatorname{Var}(Y_{ij})\le 4P_*U_0\le4gP_*^2.
+\]
+Chebyshev's inequality gives probability at most $4K^6/g$ that $Y_{ij}>U_0/K^2+gP_*/K^3$. For the number $X_i$ of clusters assigned to group $i$, the mean is $g/K$, variance at most $g/K$, and probability of $X_i>2g/K$ at most $K/g$. A union bound over unordered group pairs and groups is at most
+\[
+ 2K^8/g+K^2/g<1.
+\]
+There therefore exists a grouping satisfying both bounds simultaneously. Find it deterministically by enumerating all $K^g$ assignments, using integer/rational comparisons for the inequalities. This costs $L^{O(1)}2^{O(K^8\log K)}=L^{O(1)}2^{O(f(m))}$. Every group has total low incident degree $O(m/K)$, and every distinct pair has $O(m/K^2)$ free crossing arcs. Adding the high and inactive vertices to group 1 changes neither bound on free choices.
+
+For $m$ below the fixed cutoff where these inequalities or the level selection are unavailable, enumerate all $3^m$ sparse labels and at most $2^{2m}$ active vertex colors and check directly. This adds only an absolute constant to the exponential factor and polynomial work in $L$, including at $m=0$.
+
+\subsection{Clique tables}
+For a chosen high branch and $h\in\{0,1\}^{K\times K}$, put the same $\lambda=\max(1,2\max_{i<j}Y_{ij})$-bit label on each group pair, listing the states of its crossing arcs in a fixed common order. Require every unused bit to be zero at both endpoints, and reject invalid states. Thus $\lambda=O(1+m/K^2)$ and each assignment to real crossing labels has exactly one padded representation.
+
+For given incident labels at group $i$, compute $W_i$ as follows. Enumerate the free internal sparse arc states and colors of low active vertices in $G_i$, and combine them with the incident crossing states, fixed sparse arc states, fixed artificial arcs, and fixed colors. Reject any local degree, root, endpoint-color, or dummy-bit violation. Check that the outgoing blue arc counts by destination group have the parities of row $i$ of $h$. For each remaining configuration multiply the local weights from the first subsection by $a_i b_i$ of Lemma~\ref{lem:sign}. Sum these terms modulo $p$, and return the residue in $[0,p)$. In particular every factor $S_{ij}$ is assigned exactly once, even on crossing arcs. Both local signs use the full incident blue lists, including fixed artificial arcs and fixed sparse arcs. The factor $(-1)^{|B|}$ is exactly the product of the blue-vertex factors in the groups.
+
+The number of free internal labels and colors is $O(m/K)$, so one table query costs $L^{O(1)}2^{O(m/K)}$ bit operations. High or inactive vertices cause only polynomial work. Alternatively tabulate all $W_i$ in $L^{O(1)}2^{O(m/K+K)}$ time and use scanning access; the number of entries per group is $2^{(K-1)\lambda}$. In either implementation the clique computation uses \eqref{eq:clique}, interpreted as an integer computation on these nonnegative residue representatives, and its result reduced modulo $p$ is the correct residue of the contraction.
+
+\begin{proposition}[Evaluation modulo a small prime]\label{prop:eval}
+For each fixed $I,J$, sum the clique contractions for all high branches and all $h$, multiplying each contraction by $\sigma(h)$, modulo $p$. The result equals $Q_{I,J}(x,y)\bmod p$ and costs $L^{O(1)}2^{O(f(m))}$ bit time for primes of polynomial magnitude in $L$.
+\end{proposition}
+\begin{proof}
+Expanding the products of local table entries is exactly summing over the sparse arc and vertex-color configurations described above. Cross-edge labels enforce common states at the two endpoints; fixed choices are shared by construction. Each valid configuration contributes in precisely its high branch and its parity matrix $h$. By Lemma~\ref{lem:sign}, the external factor $\sigma(h)$ combines with local $a_i b_i$ to give the sign in \eqref{eq:Q}. Thus the equality holds as an integer identity before reduction, and hence modulo $p$. No sign is computed from a guessed color or from a nonselected arc. Since the local weights are polynomial evaluations, reduction modulo $p$ commutes with every sum and product.
+
+For the cost, $K^2\lambda=O(m+K^2)=O(m)$, $\log K=\Theta(\log m)$, and $B=O(\log(L+2))$ for representatives modulo $p$. The first exponential in \eqref{eq:timeinput} is $2^{O(f(m))}$. The logarithm of the other factor is bounded by
+\[
+ O\bigl(K^2(\log(m+2)+\log\log(L+3))\bigr).
+\]
+For $a\ge1,x\ge0$ one has $a\log(1+x)=O(a\log(2+a)+x)$ (if $x\le a$ the first term suffices; otherwise write $x=ay$ and use $\log y=O(y)$). Taking $a=K^2$ and $x=\log(L+3)$ proves that this logarithm is $O(f(m)+\log(L+3))$. Because $K\ge m^c$, local query costs and table costs are also within $L^{O(1)}2^{O(f(m))}$. Any fixed polynomial simulation overhead in the operation count and state size preserves this bound. The $2^{K^2}$ parity matrices, high branches \eqref{eq:high}, and grouping search have the same exponential scale. Their product still has that scale. This establishes the deterministic uniform bit bound for each $I,J,p$.
+\end{proof}
+
+\section{Exact arithmetic and interpolation}\label{sec:bits}
+We complete the bit-complexity audit. For integral inputs let $M_0\ge2$ bound the absolute values of all supplied entries, and use $r'=\max(1,r)$. At each interpolation point, every linear form is bounded by $n r'M_0$ in absolute value, and every entry of $D_0$ by $r'M_0^2$. An ordered minor has magnitude at most $n!(r'M_0^2)^n$ by its determinant expansion. There are at most $4^n$ choices of $(I,J)$, at most $2^n$ vertex colorings, and at most $3^m$ sparse labelings. Each term has at most $n$ selected sparse arc factors, at most $2n$ monomer factors, and one minor. Hence a conservative bound, valid even without cancellation, is
+\begin{equation}\label{eq:magnitude}
+ |P(x,y)|\le 8^n3^m n!(r'M_0^2)^n(1+n r'M_0+M_0)^{3n}.
+\end{equation}
+Its logarithm is polynomial in $L$. Take a computable integer $b$ of polynomial size in $L$ with the right side of \eqref{eq:magnitude} strictly less than $2^b$ (e.g. sum rounded-up logarithms of the factors, plus two, using bit lengths). The first $b+2$ primes have product greater than $2^{b+1}$ and each has $O(\log(L+2))$ bits, by the classical bound $p_j=O(j\log(j+2))$. They can be generated by sieving or trial division in polynomial time in $L$. For each prime evaluate \eqref{eq:P} using Proposition~\ref{prop:eval}; compute each minor modulo $p$ by ordinary field elimination. Sum with its minor factor. Chinese remaindering and choosing the unique centered representative returns the exact integer value $P(x,y)$; the prime loop and reconstruction cost only polynomial factors. Notice that it is not necessary to recover the much larger unreduced clique sum, beyond what the upstream algorithm itself computes. Moduli are kept small to avoid a factor of $L^{O(K^2)}$ in the clique exponent.
+
+\begin{lemma}[Product-simplex factorial interpolation]\label{lem:interp}
+A polynomial $P(x,y)$ of degree at most $n$ separately in each block of $r$ variables is determined by its values at
+\[
+ \mathcal A\times\mathcal A,\qquad \mathcal A=\{\alpha\in\N^r:|\alpha|\le n\},\quad |\mathcal A|=D(n,r).
+\]
+From these exact integer values of bit length polynomial in $L$, the scalar $\Phi(P)$ can be computed in $D(n,r)^{O(1)}L^{O(1)}$ bit time.
+\end{lemma}
+\begin{proof}
+Use the product Newton basis $N_\alpha(x)N_\gamma(y)$, where $N_\alpha(x)=\prod_j\binom{x_j}{\alpha_j}$. Its leading monomials have nonzero coefficients and every other monomial is coordinatewise lower, so the bases in the two blocks are invertible. For evaluation at $\beta\in\mathcal A$, $N_\alpha(\beta)$ is zero unless $\alpha\le\beta$ coordinatewise, and equals one at $\beta=\alpha$. The Newton coefficient $c_{\alpha,\gamma}$ is given by the two-block forward differences
+\[
+ c_{\alpha,\gamma}=\sum_{\substack{\beta\le\alpha\\\delta\le\gamma}}(-1)^{|\alpha|-|\beta|+|\gamma|-|\delta|}
+ \binom{\alpha}{\beta}\binom{\gamma}{\delta}P(\beta,\delta),
+\]
+where the binomial symbols are products over coordinates. This follows by applying each forward difference at zero: it annihilates a Newton basis vector unless the difference multi-index equals its index, when it equals one. Its absolute coefficient sum is $2^{|\alpha|+|\gamma|}\le2^{2n}$, so each $c_{\alpha,\gamma}$ has polynomial bit length. The $D^2$ coefficients can be computed in at most $D^4\poly(L)$ elementary bit work with the stated size bounds.
+
+Expand $N_\alpha(x)$ and $N_\gamma(y)$ as products of falling factorials divided by $\prod_j\alpha_j!$ and $\prod_j\gamma_j!$. Their numerator coefficients have $O(n\log(n+2))$ bits (bound their absolute sums by products of factorials). Each has at most $D$ monomials. Their denominators divide $n!$ separately, by the multinomial formula and $|\alpha|,|\gamma|\le n$, so a common denominator $(n!)^2$ suffices for all terms of the entire computation. The multiplier in \eqref{eq:phi} is at most $n!$ and requires polynomial bit work. The number of operations is polynomial in $D,L$ and $\log D\le\poly(L)$, so summing cannot cause a superpolynomial bit length. This also handles $r=0$ with a one-point grid.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For integral inputs enumerate the product simplex (by recursion on each coordinate with remaining degree budget) and all $I,J$ choices as above. Each set enumeration takes time polynomial in its output size and $L$. Each of the $D^2$ evaluation points and at most $D^2$ minor choices costs $L^{O(1)}2^{O(f(m))}$ including the prime loop. Lemma~\ref{lem:interp} and Proposition~\ref{prop:poly} finish in $D^{O(1)}L^{O(1)}$ additional time. The resulting total time is exactly \eqref{eq:bound}; the procedure is uniform in $n,m,r,L$. It computes the signed integer sum without rounding.
+
+For rational input let $d_S,d_U,d_V$ be products of all positive denominators in the respective matrices (empty products are one). Put $q=d_Sd_Ud_V$ and
+\[
+ S'=qS,\qquad U'=d_U U,\qquad V'=d_Sd_V V.
+\]
+Then $qA=S'+U'(V')^{\mathsf T}$ is integral with unchanged sparse support and the same supplied rank parameter. All scaled entries and $q$ have polynomial bit length in $L$. Homogeneity gives $\HC(A)=\HC(qA)/q^n$. The final fraction can be reduced by gcd in polynomial bit time; its bit length is polynomial in $L$ by the direct bound $n!\max(1,\|qA\|_\infty)^n$. This proves the result over $\Q$.
+\end{proof}
+
+\section{What is new, what is not, and further questions}\label{sec:novelty}
+\paragraph{Relation to prior work.} The relevant AI-assisted results are distinct. Anthropic's ETH project supplies clique tensor contraction, not simply a fast SAT decision oracle. OpenAI's catalogue includes a fixed-width counting SAT theorem, an FPRAS for general perfect matchings, and matrix-multiplication bounds; none of those statements alone is used to establish the main theorem here. ProveIt's incoming \emph{Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices} \cite{perhaf} obtains a related rank term, and even a cycle-rank parameter for its sparse part, through a matching polynomial and a Wick functional. That result counts all matching completions, without enforcing that the induced permutation is one cycle. Our additional ingredients are the signed one-cycle filter, rank truncation of its determinant side, the red/blue partial matching system, and the source-to-target block shuffle. We deliberately do not assert that its stronger cycle-rank parameter also transfers to Hamiltonicity.
+
+Tulsyan's October 31 paper \cite{tulsyan} already gives subexponential exact Hamiltonicity on sparse graphs conditional on the Anthropic result, with stronger dependence on average degree in some regimes. It uses a Grassmann matrix-tree filter and blob signs, and reports machine-checked results including directed Hamiltonicity. Our sign-factorization approach has a related purpose, and our $r=0$ case is not claimed novel. The cited work explicitly does not cover arbitrary dense graphs; our theorem covers dense structured matrices, not arbitrary dense graphs either. Li's ICALP 2026 paper \cite{li} gives a general integer-matrix $2^{n-\Omega(\sqrt n)}\poly(\log M)$ bound. In the subexponential regime of Corollary~\ref{cor:dense}, the exponent in this manuscript is asymptotically smaller, for polynomial-length inputs. This is not a comparison of numerical constants or practical crossover points.
+
+\paragraph{Novelty audit.} We inspected the root catalogues of all four requested repositories using the GitHub connector, read the relevant ProveIt sparse-low-rank manuscript and Anthropic's theorem index, and searched ProveIt for ``Hamiltonian sparse low-rank'', ``Hamiltonian cycle low-rank'', and ``sparse-plus-low-rank''. We also searched public literature for sparse exact Hamiltonicity and low-rank Hamiltonian-cycle sums. The sparse case is established prior work, as noted above; we did not find the combined sparse-support/low-rank exponent for the connected cycle polynomial in the sources inspected. A finite search cannot establish priority, especially for unpublished notes or binary archives not individually unpacked. We therefore present the result as a candidate new consequence with a detailed proof, not a globally certified first.
+
+\paragraph{Verification.} The accompanying \texttt{verify.py} implements independent small-instance enumerations of the Hamiltonian polynomial, the determinant/permanent expansion, the grouped signed contraction, and the factorial interpolation. The tests include negative weights, zero rank, empty sparse supports, loops, coincident sparse/artificial arcs, arbitrary group partitions, high-vertex branches, and exact rational inputs. The verification run recorded 878 passing exact checks (see \texttt{verification.txt}). The executable uses an exhaustive backend for small grouped sums and does not implement the imported fast solver or the asymptotic balanced-group search. Passing the tests is not a proof of the asymptotic theorem; the preceding argument provides the reduction and bit bounds. No new Lean development or upstream kernel replay is claimed.
+
+\paragraph{Research questions.} (1) Can one reduce the sparse parameter from support size to an appropriate cycle-rank or feedback-edge parameter while retaining the low-rank term? Artificial blue arcs complicate a leaf-elimination proof. (2) Can one replace the $I,J$ enumeration by a direct exterior-power contraction or reduce the polynomial overhead in $D$ by faster multivariate interpolation? (3) Can a rank-encoded crossing label construction (as in \cite{tulsyan}) yield a bound in terms of the degree entropy of $S$ instead of $m$? (4) What are the best algorithms for discovering a useful sparse-plus-low-rank decomposition, and what approximation of a decomposition preserves exact zero-one Hamiltonicity? (5) Can the signed cancellation and block shuffle be machine-checked in Lean and connected to the source query-machine interface? (6) Can the identity be extended to count configurations with several distinguished cycles without a linear-in-$n$ blowup in the label alphabet? These are not claimed theorems.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{anthropic} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, ETH project, Theorems A(b), B and D(b). \url{https://github.com/anthropics/formal-math/tree/main/eth}.
+\bibitem{index} Anthropic, \emph{PaperIndex.lean}, blob SHA \texttt{feb17e702ea525781ea3bb4755c3a9d5223e79b5}; theorem aliases identified in Section~\ref{sec:source}. \url{https://github.com/anthropics/formal-math/blob/main/eth/proof/PaperIndex.lean}.
+\bibitem{perhaf} ProveIt, \emph{Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices}, 1 Dec. 2026, \texttt{docs/incoming/sparse\_lowrank\_exact\_research/main.tex}. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/f566fb0f3fb7e8f0e80596261050d1291b9aecb5/docs/incoming/sparse_lowrank_exact_research/main.tex}.
+\bibitem{tulsyan} V. Tulsyan, \emph{Counting Hamiltonian cycles in sparse graphs in subexponential time, assuming the new \#SAT algorithms}, 31 Oct. 2026, hexagon:2610.00672v1. \url{https://hexagonmath.org/2610.00672v1}.
+\bibitem{li} B. Li, \emph{Counting Perfect Matchings and Hamiltonian Cycles Faster}, ICALP 2026, LIPIcs 374, 138:1--138:16. \url{https://doi.org/10.4230/LIPIcs.ICALP.2026.138}.
+\bibitem{openai} OpenAI, mathematical manuscript catalogue, families 107, 113, 378, blob SHA \texttt{7d4a8770643439016a70f23a4524d0ebacc78900}. \url{https://github.com/openai/math/blob/main/CONTENTS.md}.
+\bibitem{axiom} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, README, blob SHA \texttt{45d32957cf2ea12564176713cbfa745dd514d4a5}. \url{https://github.com/AxiomMath/erh-totally-real}.
+\end{thebibliography}
+\end{document}

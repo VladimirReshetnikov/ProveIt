@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\CNF}{\mathrm{CNF}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\one}{\mathbf 1}
+\title{Subexponential Relative Counting of Connected Vertex Sets\\\large Modular cancellation, multiaffine fingerprints, and sparse hash buckets}
+\author{Research note --- AI-assisted derivation}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the recently announced exact bounded-width model-counting algorithms of Anthropic and OpenAI, we give a randomized relative approximation algorithm for the number of nonempty connected induced vertex sets in an arbitrary explicitly represented $n$-vertex graph, in time
+\[
+2^{O(n(\log\log n)^{3/2}/(\log n)^{1/4})}
+\poly(n,\varepsilon^{-1},\log(1/\delta)).
+\]
+The method also handles connected dominating sets, inclusion-minimal dominating sets inducing connected subgraphs, connected vertex covers, connected bipartitions and cardinality constraints, without a sparsity promise. The proof has three parts: a modular projection that imposes connectivity using only $O(n\log p)$ Boolean variables over a prime modulus $p$; a small-alphabet polynomial identity test with subexponentially small but usable success probability; and a relative counting reduction using sparse parity hashes, bounded bucket enumeration and a Hamming-ball second-moment estimate. The exact counting of general connected sets over the integers is not obtained. The result is conditional on the stipulated imported algorithms; novelty is a research candidate rather than a certified priority claim.
+\end{abstract}
+
+\section{Statements and imported result}
+All logarithms without a subscript are to base two. For small arguments use
+\[
+\lambda=\lceil\log(n+2)\rceil,\qquad
+\ell=\lceil\log(\lambda+2)\rceil,\qquad
+f(n)=\frac{n\ell^{3/2}}{\lambda^{1/4}}.
+\]
+Here and throughout, numerical constants in big-O notation are independent of the accuracy and confidence parameters. The essential premise is the following theorem, not reproved in this note.
+
+\begin{theorem}[Imported bounded-width model counting \cite{anthropic,openai}]
+For any fixed width $a$, a Boolean $a$-CNF with $N$ variables and explicit bit length $L'$ can be counted exactly by a uniform deterministic algorithm in time
+\[
+(L'+1)^{O_a(1)}2^{O_a(N\log\log N/\sqrt{\log N})}.
+\]
+The OpenAI manuscript additionally claims polynomial space for this bound. The Anthropic formal statement supplies the time bound, even uniformly for growing width with the stated width dependence.
+\end{theorem}
+The imported formal statement requires all variables to occur, at least four variables and at least two distinct clauses. Remove tautological/duplicate clauses, count unused variables by their free factor, handle empty or clause-free formulas directly, and add four fresh forced variables otherwise. Canonical relabeling and encoding are polynomial time. All reductions below use a fixed width. The polynomial-space claim uses the OpenAI manuscript's sharper stated theorem, not a claim about the space of the Anthropic machine. If only the documented OpenAI Lean bound is used, its extra $\log\log N$ factor changes the final bound to $2^{O(n\ell^{5/2}/\lambda^{1/4})}$ with the same choice of parameters, still subexponential.
+
+\begin{definition}[Solution family]\label{def:family}
+A description of $S\subseteq\bits^n$ has $n$ witness bits $x$ and $O(n)$ extra visible Boolean bits $u$. It specifies a fixed-width CNF of hard constraints on $(x,u)$, $O(n)$ forbidden CNFs $F_j$ of bounded width (require $F_j$ to be false), and a fixed number of explicit undirected graphs with $O(n)$ vertices in total. Each graph vertex is associated with a literal of $(x,u)$ and the selected vertices must induce a nonempty connected graph. All CNFs and graphs are given explicitly. For each $x$ there is at most one $u$ satisfying all the requirements; $x\in S$ if one exists. The description length is $L$. The constants in $O(n)$, the width and the number of graphs are fixed independently of the input.
+\end{definition}
+One may include any $O(n)$ bounded-fan-in circuit gates with unique extension in the hard constraints, using ordinary truth-table clauses. The forbidden CNFs allow arbitrarily long OR clauses, and gates for certain large conjunctions, without charging per incidence in the variable count. Witness pins are hard unit clauses. Graph edges need not be sparse. Auxiliary visible bits are not part of the witness count or hash.
+
+\begin{theorem}[Main transfer]\label{thm:main}
+Given such a family and rational $0<\varepsilon\le1$, $0<\delta\le1/2$, there is a bounded-running-time randomized algorithm returning a nonnegative rational $\widehat C$ with
+\[
+\Prb[(1-\varepsilon)|S|\le\widehat C\le(1+\varepsilon)|S|]\ge 1-\delta.
+\]
+If $S=\varnothing$ it always returns zero. Its time is
+\[
+(L+1)^{O(1)}\poly(\varepsilon^{-1},\log(1/\delta),b_0)\,2^{O(f(n))},
+\]
+where $b_0$ is the binary input length of the two accuracy parameters. It uses polynomial space in $L+n+b_0$ under the imported polynomial-space manuscript claim. For fixed parameters, $f(n)=o(n)$. The same assertions hold with additional witness pins.
+\end{theorem}
+\begin{corollary}[Dense graph problems]\label{cor:graph}
+Theorem~\ref{thm:main} applies to counting nonempty connected induced vertex sets, connected dominating sets, connected vertex covers, inclusion-minimal dominating sets that induce connected subgraphs, connected vertex sets containing specified terminals, and ordered connected bipartitions. Any of these can be restricted to a prescribed cardinality. For explicitly given simple graphs the input factor is polynomial in $n$ (and the parameter encoding lengths).
+\end{corollary}
+The count of minimum-cardinality feasible sets is a further application: first determine the minimum via the one-sided decision oracle in Section~\ref{sec:finger}, then count with that cardinality restriction, dividing the error budget. This is not an exact integer-counting theorem or a polynomial-time FPRAS in the usual terminology.
+
+\section{Modular compilation without a density penalty}\label{sec:compile}
+For prime $p\ge2$, let $b=\lceil\log p\rceil$. We use $b$ Boolean bits for a number in $[0,p-1]$ and impose the range by a comparator of $O(b)$ two-input gates. Its uniquely determined gate bits are encoded by constant-width truth-table clauses. A conditional comparator or a fixed-value test costs the same. For weights $a_i\in\F_p$, identify each with its representative in $[0,p-1]$ and define the multiaffine polynomial
+\[
+P_S(a)=\sum_{x\in S}\prod_{i=1}^n a_i^{x_i}\in\F_p,
+\]
+with exponent zero giving $1$ even at $a_i=0$.
+\begin{lemma}[Modular projection]\label{lem:compiler}
+Suppose we additionally pin witness bits and impose at most $n$ parity equations on the witnesses, each of support at most $w$. We can compute the weighted sum over the restricted family modulo $p$ using at most $O((n+1)^t)$ exact fixed-width CNF counts, where $t$ is the fixed number of connectivity graphs. Every formula uses $N=O(n(1+b+w))$ Boolean variables, and its length and construction time are polynomial in $L+n+b+w$. With no parities the bound is $N=O(n(1+b))$.
+\end{lemma}
+\begin{proof}
+Retain the hard clauses. For each forbidden CNF $F_j$, add a selector $z_j$ in $[0,p-1]$. For each bit of $z_j$ and each clause $C$ of $F_j$, add the clause $(\neg z_{j,h}\lor C)$. If $F_j(x,u)$ is true, all $p$ selector values are possible; if false, only $0$ is possible. Thus its contribution to the extension multiplicity modulo $p$ is respectively $0$ or $1$. In particular a required long OR $\bigvee_i l_i$ is encoded by forbidding the conjunction of the unit clauses $\neg l_i$. No new variable is needed per literal occurrence. Empty clauses and empty conjunctions obey the same identity.
+
+For every graph separately, enumerate a root vertex $r$ that is the least selected vertex in a fixed labeling; add unit clauses requiring it selected and all earlier vertices unselected. If a graph has no vertices or there is no selected vertex, no such root exists. For the root tuple under consideration give each graph vertex a color $c_v\in[0,p-1]$, represented by $b$ bits, and force the root and unselected vertices to have color $0$. If $l_v$ is the selection literal, then for each edge $\{v,z\}$ and color coordinate $h$, impose
+\begin{align*}
+(\neg l_v\lor\neg l_z\lor\neg c_{v,h}\lor c_{z,h}),\\
+(\neg l_v\lor\neg l_z\lor c_{v,h}\lor\neg c_{z,h}).
+\end{align*}
+For a fixed assignment whose selected graph has $c\ge1$ connected components, there are exactly $p^{c-1}$ color assignments: the component of $r$ has color $0$, each other component an independent color. This equals the connectedness indicator modulo $p$. When several graphs are present, multiply the factors, then sum over root tuples. Every nonempty selection has exactly one legal root per graph. The encoding uses $O(b)$ variables per vertex but only extra clauses per edge.
+
+For each witness bit $x_i$, add an integer $y_i\in[0,p-1]$. If $x_i=0$ force $y_i=0$; if $x_i=1$ require $y_i<a_i$. This contributes exactly $1$ or $a_i$ respectively. The gate bits of all comparators are uniquely determined by their inputs. Encode parity equations via chains of XOR gates with uniquely determined outputs, then pin each last output to the target bit. Duplicate occurrences may be canceled first. Add pins on witnesses as needed.
+
+Consequently the integer count for each fixed $(x,u)$ is the product of the weights, the selector multiplicities, and the color multiplicities, or zero if a hard requirement fails. Reduction modulo $p$ removes all invalid $(x,u)$, and uniqueness of the valid $u$ gives precisely one weighted contribution per valid witness. Summing counts and reducing modulo $p$ proves the identity. The range and weight comparators, forbidden-CNF selectors and graph colorings need $O(nb)$ bits and gates; XORs cost $O(nw)$, all other visible or gate bits $O(n)$. The clause width is at most the maximum of $4$ and the original fixed width plus one. Even dense graphs and large forbidden CNFs only enlarge the explicit clause list polynomially. The number of root tuples is polynomial because $t$ is fixed. Every integer count has at most $N+1$ bits.
+\end{proof}
+\begin{corollary}[Deterministic fixed-modulus counting]\label{cor:mod}
+For every fixed prime $p$, $|S|\bmod p$ is computable deterministically in $(L+1)^{O(1)}2^{O(n\ell/\sqrt\lambda)}$ time by setting all weights to $1$ and omitting parities. All size coefficients can be obtained with the same exponential factor.
+\end{corollary}
+This gives exact parity and other small prime residues. No bounded list of such residues recovers an arbitrary $n$-bit count. In particular, computing many residues by choosing primes of size polynomial in $n$ would make the $O(n\log p)$ variable blowup too large for this time argument to remain subexponential.
+
+\section{A one-sided nonemptiness oracle}\label{sec:finger}
+Over any field a nonempty family has a nonzero polynomial $P_S$: distinct witnesses yield distinct monomials with coefficient $1$. This remains true under pins and hash constraints, since witness exponents are not removed. The usual high-probability Schwartz--Zippel bound would demand an alphabet of size $\Omega(n)$; we instead exploit multiaffinity and allow a small success probability.
+\begin{lemma}[Small-alphabet fingerprint]\label{lem:fp}
+If $Q$ is a nonzero multiaffine polynomial in $n$ variables over a field and $A$ is a set of $R\ge2$ distinct field elements, then
+\[
+\Prb_{a\in A^n}[Q(a)\ne0]\ge(1-1/R)^n\ge2^{-3n/R}.
+\]
+\end{lemma}
+\begin{proof}
+Induct on $n$. Write $Q=Q_0+x_nQ_1$. If $Q_1=0$, apply induction to $Q_0$. Otherwise induction gives probability at least $(1-1/R)^{n-1}$ that $Q_1$ evaluates nonzero, and a nonconstant affine polynomial has at most one root in $A$. The second inequality uses $\ln(1-1/R)\ge-2/R$ and $2/\ln2<3$.
+\end{proof}
+Choose the power of two $R=2^{\lfloor\log\lambda\rfloor}$, so $\lambda/2<R\le\lambda$. Bertrand's postulate gives a prime $R<p<2R$ (for $R=2$, use $3$). Find one by deterministic trial division, costing polynomial in $\lambda$. Sample independent uniform weights from $\{0,\ldots,R-1\}$ using exactly $\log R$ fair bits each. Evaluate $P_S(a)$ by Lemma~\ref{lem:compiler}. Repeat independently
+\[
+J(\zeta)=2^{\lceil3n/R\rceil}\max(1,\lceil\log(1/\zeta)\rceil)
+\]
+times, stopping on a nonzero value. If the restricted family is empty the result is always NO. Otherwise the failure probability is at most $\exp(-2^{-3n/R}J(\zeta))\le\zeta$. No unbounded random-bit sampling is involved. With $w$ bounded as in Section~\ref{sec:hash}, the time is
+\begin{equation}\label{eq:oracle}
+(L+1)^{O(1)}\poly(\log(1/\zeta))\,2^{O(n/R+n(1+\ell+w)\ell/\sqrt\lambda)}.
+\end{equation}
+This uses $b=O(\ell)$ and $\log N=\Theta(\lambda)$ after padding and taking the variable-count upper bound (or monotonicity up to an absolute constant). With no hash constraints, the time is $2^{O(n\ell^2/\sqrt\lambda)}$ times polynomial factors. Testing each size $0,\ldots,n$, and fixing witness bits by self-reduction with amplified tests, gives exact optimum cardinality and a witness with any prescribed confidence, without false positive decision answers. For the graph applications a returned witness can also be checked directly in polynomial time.
+
+\section{Sparse hashing: near pairs and far pairs}\label{sec:hash}
+Pad $n$ to a power of two by forcing added witness bits to zero, so the solution count is unchanged and $n$ grows by less than a factor two. Use $n$ for the padded length. The finite small cases can be handled directly. Set
+\[
+ w=\lceil(\lambda\ell^2)^{1/4}\rceil,\qquad
+ D=\min(n+1,\lceil4n\ell/w\rceil),\qquad
+ B=\sum_{j=0}^{D-1}\binom{n}{j},
+\]
+where binomial coefficients outside $[0,n]$ are zero. Define
+\[
+ G=2^{\lceil 2n\,2^{-4\ell}\rceil+1},\qquad H=B+G.
+\]
+For each $k\in\{0,\ldots,n\}$, independently generate $k$ hash rows: a row makes $w$ independent draws of a uniformly chosen coordinate $i$ and a fair bit $a$; its value on $x$ is the XOR of $a x_i$ across the draws. Sampling with replacement gives parity support at most $w$; repeated coordinates can cancel. Choose an independent uniform target in $\bits^k$. Let $X$ be the number of witnesses in the target bucket, $C=|S|$, $\mu=C2^{-k}$.
+\begin{lemma}[Sparse bucket moment]\label{lem:moment}
+For every family $S\subseteq\bits^n$, every $k\le n$ and the above hash distribution,
+\[
+\E X=\mu,\qquad \E X^2\le B\mu+G\mu^2.
+\]
+\end{lemma}
+\begin{proof}
+A given witness hits the uniform target with probability $2^{-k}$. If $d$ is the Hamming distance between two witnesses, for one draw the expectation of $(-1)^{a(x_i\oplus y_i)}$ is $1-d/n$. Independence gives
+\[
+\Prb[h_j(x)=h_j(y)]=\tfrac12(1+(1-d/n)^w).
+\]
+This formula includes $x=y$. If $d\ge D$, then $(1-d/n)^w\le e^{-wd/n}\le2^{-4\ell}$. When $D=n+1$ there are no far pairs. Independence of rows and target implies the joint hitting probability for far pairs is at most
+\[
+2^{-2k}(1+2^{-4\ell})^k\le 2^{-2k}G,
+\]
+using $(1+u)^n\le e^{nu}\le2^{2nu}$. For near pairs, including the diagonal, the joint hitting probability is at most $2^{-k}$, and every $x$ has at most $B$ possible near neighbors. Summing the ordered pairs gives $CB2^{-k}+C^2G2^{-2k}$.
+\end{proof}
+\begin{lemma}[Size of the collision penalty]\label{lem:penalty}
+$\log H=O(f(n))$, and $w=O(\lambda^{1/4}\sqrt\ell)$.
+\end{lemma}
+\begin{proof}
+The assertion about $w$ is immediate. As $n\to\infty$, $4\ell/w=O(\sqrt\ell/\lambda^{1/4})=o(1)$, so $D-1\le n/2$ eventually. For $r=D-1>0$, the standard Hamming-ball bound $\sum_{j\le r}\binom nj\le(en/r)^r$ follows by applying $(1+z)^n$ at $z=r/(n-r)$, then using the binary entropy bound (or the inequality $-(1-q)\ln(1-q)\le q$). Also $r=\Theta(n\ell/w)$ and $\log(en/r)=O(\ell)$. Hence
+\[
+\log B=O((n\ell/w)\ell)=O(n\ell^{3/2}/\lambda^{1/4}).
+\]
+The finite initial range is absorbed by constants. Since $2^\ell\ge\lambda+2$, $\log G=O(1+n/\lambda^4)$, and the bound on $H$ follows.
+\end{proof}
+Unlike pairwise-independent dense XOR hashing, we do not demand a constant collision penalty: $H$ can be subexponentially large. This relaxation permits short rows, and it is essential to the variable ledger.
+
+\section{Relative counting with bounded bucket enumeration}\label{sec:approx}
+Define the cap, additive tolerance, and number of independent bucket samples per $k$ as
+\begin{align*}
+ M&=\lceil32H/\varepsilon\rceil,\quad \eta=\varepsilon/64,\\
+ s&=M^2\lceil\eta^{-2}\rceil\lceil\log(4(n+1)/\delta)\rceil.
+\end{align*}
+For a bucket, compute $Y=\min(X,M)$ via depth-first search through witness prefixes. At a node test whether the bucket and prefix contain a witness using the oracle in Section~\ref{sec:finger}. Prune NO nodes; count a leaf if YES; stop at $M$ leaves. With correct tests this takes at most $q_0=4(n+1)(M+1)$ oracle calls: each expanded viable prefix is an ancestor of a returned leaf, and each such prefix has at most two children tested, including empty children. The root of an empty bucket costs just one call. Impose this call cap on every run (abort with output zero if exceeded); this also bounds time under oracle errors. Use a global budget $Q=(n+1)sq_0$, with each test having error at most $\delta/(2Q)$. These choices are computable from the input parameters, including binomial sums and ceilings of binary logarithms by integer arithmetic. Each oracle uses fresh coins. Even for adaptive prefixes, conditional on the history the failure bound is valid, so the union bound gives total test failure probability at most $\delta/2$.
+
+For each $k=n,n-1,\ldots,0$, sample $s$ independent hashes and targets and average the capped counts to obtain $\bar Y_k$. Choose the largest $k$ for which $\bar Y_k\ge1/4$, returning $2^k\bar Y_k$; if none exists return zero. One may stop at the first qualifying $k$ in the descending order. For analysis, imagine generating all samples in advance and use exact ideal bucket counts even when the actual procedure has oracle failures. This avoids conditioning the Hoeffding bound on correctness of the adaptive oracle.
+
+\begin{lemma}[Truncation and selection]\label{lem:selection}
+With probability at least $1-\delta/2$ over the ideal samples, if $C>0$ the largest qualifying $k$ exists and the returned estimate is within relative error $\varepsilon$.
+\end{lemma}
+\begin{proof}
+Because $0\le Y\le M$, Hoeffding gives
+\[
+\Prb[|\bar Y_k-\E Y_k|>\eta]\le2e^{-2s\eta^2/M^2}\le\frac{\delta}{2(n+1)}.
+\]
+Union bound over the $n+1$ levels. Work on the resulting good event. Let $k_0=\lceil\log C\rceil$; $0\le k_0\le n$ and $1/2<\mu_{k_0}=C2^{-k_0}\le1$. For any $k\ge k_0$, $\mu\le1$. By Lemma~\ref{lem:moment},
+\begin{align*}
+0\le\mu-\E Y
+&=\E[(X-M)_+]\le\E[X^2]/M\\
+&\le (B\mu+G\mu^2)/M\le H\mu/M\le\varepsilon\mu/32.
+\end{align*}
+At $k_0$, $\bar Y_{k_0}\ge(1-\varepsilon/32)\mu_{k_0}-\eta>1/4$, so the selected largest $k$ is at least $k_0$. For it, $\mu\ge\E Y\ge\bar Y-\eta\ge1/4-1/64=15/64$. Therefore
+\[
+|\bar Y-\mu|\le\varepsilon\mu/32+\varepsilon/64
+\le (1/32+1/15)\varepsilon\mu<\varepsilon\mu.
+\]
+Multiplying by $2^k$ proves the claim. If $C=0$, every bucket is empty and all ideal counts vanish; the actual oracle has no false positives, so zero is always returned.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The two failure probabilities add to at most $\delta$, including under adaptive enumeration. For the time bound, each formula has $N=O(n(1+\ell+w))=O(nw)$ variables (asymptotically $w\ge\ell$). Thus the exponent in the imported count is bounded by
+\[
+O(nw\ell/\sqrt\lambda)=O(f(n)).
+\]
+The fingerprint repetition exponent $n/R=O(n/\lambda)$ is smaller. By Lemma~\ref{lem:penalty}, $\log M=O(f(n)+\log(1/\varepsilon))$. The number of samples, call budget, and all logarithms of individual failure reciprocals consequently contribute at most $2^{O(f(n))}\poly(n,\varepsilon^{-1},\log(1/\delta),b_0)$ to total time, including construction of each CNF. Polynomial factors from serial root enumerations are absorbed. All quantities used by the algorithm have polynomial bit lengths: for example $\log H=O(n)$ also follows directly from $B\le2^n$, $\log G=O(n)$. Depth-first enumeration uses only a stack of depth $n$, not a list of previously seen witnesses. Sample sums, counters, weights and hash descriptions have polynomial lengths. Sequential calls to the imported polynomial-space counter imply the claimed space bound. The padding changes $f(n)$ by at most a constant factor. Finally, $\ell^{3/2}/\lambda^{1/4}\to0$.
+\end{proof}
+
+\section{Applications and a stronger projection for minimal domination}\label{sec:apps}
+We verify that the corollary is not based on a reduction with $\Theta(n^2)$ variables. The following are variable ledgers, not clause-count bounds.
+\begin{center}
+\begin{tabular}{@{}p{.39\linewidth}p{.50\linewidth}@{}}
+\toprule
+Problem & Additional requirements before modular compilation\\
+\midrule
+Connected induced sets & One graph, selection literals $x_v$.\\
+Connected dominating sets & One graph and $n$ ORs $\bigvee_{v\in N[u]}x_v$.\\
+Connected vertex covers & One graph and hard clauses $x_v\lor x_z$ for each edge.\\
+Vertex Steiner sets & One graph and unit terminal pins.\\
+Ordered connected bipartitions & Two copies of the graph, selection literals $x_v$ and $\neg x_v$.\\
+Cardinality restriction & $O(n)$ ordinary binary-adder gates, fixed target.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For unordered connected bipartitions of a nonempty graph, pin the first vertex to one side (or divide the ordered count by two), without changing the complexity. In Steiner applications the objects counted are vertex sets, not distinct spanning trees or edge subsets. For cardinality, use a balanced binary tree of additions: at height $j$ there are $O(n/2^j)$ adders of $O(j)$ bits; $\sum_{j\ge1}j/2^j<\infty$ gives $O(n)$ gates. Pin final sum bits. This is the same useful ledger observation as in ProveIt's signed multicover note \cite{proveit}.
+
+\begin{proposition}[Minimal dominating sets with connectedness]\label{prop:minimal}
+The family of inclusion-minimal dominating sets of $G$ whose induced graph is connected fits Definition~\ref{def:family}, even if $G$ is dense. Theorem~\ref{thm:main} gives a relative approximation to its count and Corollary~\ref{cor:mod} gives its exact residue modulo each fixed prime.
+\end{proposition}
+\begin{proof}
+Require domination by $n$ long ORs, as above. Introduce one visible bit $t_j$ for each closed neighborhood $N[j]$, denoting that it contains exactly one selected vertex. Under domination this is equivalent to the fixed-width CNF
+\[
+F_j(x)=\bigwedge_{\{a,b\}\subseteq N[j]}(\neg x_a\lor\neg x_b).
+\]
+Enforce $t_j=1\Rightarrow F_j$ by hard width-three clauses. Enforce $t_j=0\Rightarrow\neg F_j$ by forbidding the CNF $\neg t_j\land F_j$. Thus the $t$ bits are uniquely determined by $x$ for dominating $x$. Inclusion-minimality is equivalent to every selected vertex having a private neighbor: for each $i$ require the OR
+\[
+\neg x_i\lor\bigvee_{j:\,i\in N[j]}t_j.
+\]
+Indeed, if a selected $i$ is the unique selected neighbor of some $j$, deleting $i$ leaves $j$ uncovered; if not, deleting $i$ preserves domination. For any selected $i$, the displayed OR exactly expresses this condition. If every single-vertex deletion fails then no proper subset dominates, by monotonicity. All these are $O(n)$ forbidden-CNF constraints (plus hard clauses), $n$ extra visible bits, and one connectivity graph. Clause construction is at most polynomial, even though the pair lists can total $\Theta(n^3)$. The hypotheses of the transfer theorem are met.
+\end{proof}
+This is specifically inclusion-minimal \emph{among all dominating sets}, with induced connectivity required in addition. It is not minimality among connected dominating sets, which is a different notion. It gives a partial answer (modular and approximate, not exact over the integers) to the research question in \cite{proveit} about combining linear-variable signed projections with connectivity.
+
+\begin{corollary}[Almost-uniform generation]
+For a nonempty solution family, an algorithm returns a witness with distribution within total variation distance $\varepsilon$ of uniform (allowing a failure symbol), in time $2^{O(f(n))}\poly(L,n,1/\varepsilon)$ and polynomial space under the space premise.
+\end{corollary}
+\begin{proof}
+At each prefix, estimate the two extension counts with relative tolerance $\theta=\varepsilon/(16n)$ and failure probability $\varepsilon/(8n)$ each. If their sum is zero return failure; otherwise sample the next bit according to their ratio, rounding to a dyadic probability within $\varepsilon/(8n)$ using a fixed number of fair bits. For true counts $A,B$ with $A+B>0$ and simultaneous good estimates, the ratio error is at most $2\theta/(1-\theta)$: subtract the ratios and use $|\widehat A-A|\le\theta A$ and $|\widehat A+\widehat B-A-B|\le\theta(A+B)$. Conditional on any valid prefix, the transition distribution differs from the ideal uniform-prefix transition by at most this error plus the two failure budgets and dyadic rounding. Couple the chains sequentially while their prefixes agree. The union bound on the first disagreement over $n$ steps is below $\varepsilon$. Choose rounding that preserves probabilities $0$ and $1$. Since an empty branch always receives estimate zero, no infeasible prefix can be reached unless the algorithm has already returned failure. Thus even on a bad approximation event the output is a valid witness or failure. The ideal process never fails. Each prefix invokes the same theorem with pins and inverse accuracy polynomial in $n/\varepsilon$.
+\end{proof}
+
+\section{Context, limitations, and research directions}
+The ingredients have distinct precedents. Cut\&Count uses consistent cuts and parity to remove disconnected objects \cite{cutcount}; our color extension count is the corresponding modulus-$p$ identity. ProveIt's signed multicover result \cite{proveit} supplies the dense-instance strategy of charging per assertion rather than per literal or edge. Sparse XOR hashing and bucket-based approximate model counting are established techniques \cite{sparsehash}. Our proposed contribution is the quantitative combination: tolerate subexponential collision inflation, use capped counting instead of a constant-size bucket assumption, and balance the Hamming-ball penalty against the improved fixed-width model counter. The small-alphabet multiaffine fingerprint handles modular cancellation without using a linear-size field alphabet.
+
+Recent work on exact sparse Hamiltonian cycle counting \cite{tulsyan} and on feedback vertex sets and related induced subgraphs \cite{wuwang} exploits the new SAT results. These are relevant comparators, not claims that our approximation solves their exact counting problems. In particular, the latter work identifies exact counting of general connected vertex sets as an outstanding direction. Our bound is for relative approximation on arbitrary graphs, and may also apply to families with very few solutions, where uniform vertex-subset sampling is inadequate. It does not give a lower bound on competing algorithms or establish best-known status. A focused source and literature check was undertaken, not an exhaustive priority search.
+
+The imported theorem is accepted exactly as requested, not independently verified here. No new Lean formalization is claimed. The included reference compiler and finite exact tests check the projection identity, sparse-hash moments, and capped enumeration on small instances; they do not implement or benchmark the imported asymptotic counter. Constants in the bound are large, and the proof is asymptotic, not a practical algorithm recommendation.
+
+\paragraph{Further research questions.}
+Can one remove the Hamming-ball penalty by an adaptive hash distribution or a different low-variable compression? Can the estimate be derandomized using explicit hitting sets that preserve the variable ledger? Can exact integer counts be recovered by cancellation/interpolation with small alphabets and without $n\log n$ variables? Can minimality among connected dominating sets, rather than among all dominating sets, be represented with the same overhead? Can the compiler and quantitative sparse-hash argument be formalized in Lean, and can the time/space bounds be improved under stronger source assumptions?
+
+\begin{thebibliography}{9}\small
+\bibitem{anthropic} Anthropic, \emph{Formal Math}, ETH formalization, \texttt{eth/MainResults.lean}, theorem statement \texttt{MainResults.MainTheorem}. \href{https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean}{GitHub source}. Inspected blob \texttt{1c62a550fa1e4cbec65bb7112f92ad67589afddc}.
+\bibitem{openai} OpenAI, \emph{The Exponential-Time Hypothesis is False}, October 25, 2026, theorem \texttt{thm:main}. \href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/lean/docs/378.md}{formalization scope}. Inspected manuscript source blob \texttt{f7af85e623b58e0ca9f4b9416916d442defa963a}.
+\bibitem{proveit} ProveIt, \emph{Signed multicover research}, \texttt{docs/incoming/signed\_multicover\_research/paper.tex}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/83204ea8d6c97859f51253b5ee5174fd51cf9942/docs/incoming/signed_multicover_research/paper.tex}{Inspected source at commit}. Blob \texttt{28fa7eac036158646674a2b9b1743a9b84950c82}.
+\bibitem{cutcount} M. Cygan et al., \emph{Solving Connectivity Problems Parameterized by Treewidth in Single Exponential Time}, FOCS 2011. \href{https://arxiv.org/abs/1103.0534}{arXiv:1103.0534}.
+\bibitem{sparsehash} \emph{On the Sparsity of XORs in Approximate Model Counting}. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC7326560/}{Open-access article}.
+\bibitem{tulsyan} Tulsyan, \emph{Counting Hamiltonian cycles in sparse graphs in subexponential time, assuming the new \#SAT algorithms}, October 31, 2026. \href{https://hexagonmath.org/2610.00672v1}{Research note}.
+\bibitem{wuwang} Wu and Wang, \emph{Counting Feedback Vertex Sets of All Sizes in Subexponential Time, Conditionally}, November 2026. \href{https://arxiv.org/abs/2611.02548}{arXiv:2611.02548}.
+\end{thebibliography}
+\end{document}
