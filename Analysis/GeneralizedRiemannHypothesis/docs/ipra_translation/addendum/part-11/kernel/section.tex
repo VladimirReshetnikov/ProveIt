@@ -1,0 +1,99 @@
+\section{Passing a later factor through a literal quotient}\label{sec:carry}
+Fix the modulus $p=2+t$. Write $[d,c]_p$ for the monic polynomial whose degree is $d$ and whose lower coefficients are the first $d$ base-$p$ digits of $c$. Let $\operatorname{hit}_p(f,a;D,c)$ say that the compiled \texttt{divides} bit for $[f,a]_p$ and $[D,c]_p$ is one. When it is one, the repository's bounded search returns a specific lower quotient word $q_p(f,a;D,c)$ at degree $D-f$. All arithmetic in the program uses natural numbers, including truncated subtraction. The proof of a positive bit already yields $f\le D$.
+
+\paragraph{The closed local theorem.}
+Take a common old dividend $P=[D,c]_p$ and two marked factors $G=[f,a]_p$, $H=[e,b]_p$. Let $U,V$ be any two strings of $D+1$ coefficients in $\{0,\ldots,p-1\}$, encoded by natural-number words. Suppose
+\[
+ \operatorname{hit}_p(f,a;D,c),\qquad
+ \operatorname{hit}_p(e,b;D,c),\qquad UG+VH\equiv1\pmod p
+\]
+coefficientwise. Then
+\[
+ \operatorname{hit}_p\bigl(e,b;D\mathbin{\dot-} f,q_p(f,a;D,c)\bigr).
+\]
+The declaration \texttt{markedTransferClosed} in \texttt{kernel/CarryBudget.lean}
+has type $[\,]\vdash_{\mathrm{PRAAx}}\forall^9\Phi$. Its variables are $t,D,c,f,a,e,b$ and the two codes for $U,V$. The formula has exactly the three displayed premises. The Bézout premise is the bounded digit comparison in the wide base specified below. The tested quotient in the conclusion is exactly the word returned by \texttt{divideElim} for the first mark. The theorem applies at every $p\ge2$. Primality and distinct irreducibility become necessary when deriving its third premise for arbitrary marks in the F2 scan.
+
+\paragraph{An explicit base.}
+For a word $z$ write $D_j(z)=\lfloor z/B^j\rfloor\bmod B$. Choose
+\[
+ J=2(D+1),\quad K=3(D+1),\quad M=Kp,\quad E=Kp^2,\quad F=M^2,
+ \qquad B=5+p+2E+3F+3pF .
+\]
+Promote $G,H$ and both extracted monic cofactors into base $B$ through $K$ places.
+Recode the first $D+1$ base-$p$ digits of the two lower words into base $B$ to obtain the ordinary integer encodings of $U,V$. Let $R$ be the extracted quotient by $G$ and $W$ the extracted quotient by $H$. The letters below denote these wide integers. For any integer $z$ let $Q(z)$ be the word with digit $\lfloor D_j(z)/p\rfloor$ and $C(z)$ the word with digit $D_j(z)\bmod p$, at $j<K$. Define
+\[
+ A=UG+VH,\qquad Y=GR,\qquad Z=HW,\qquad T=UW+VR.
+\]
+Write $\mathrm{cap}(z,L)$ when every digit through $K-1$ is at most $L$. It is represented by the quantifier-free equation
+$\sum_{j<K}(D_j(z)\mathbin{\dot-}L)=0$.
+
+The digit bounds have short proofs at variable $K$. If the caps on $x,y$ are $L_1,L_2$ and $KL_1L_2<B$, then the cap on $xy$ is $KL_1L_2$. For each $j<K$, truncate $x$ after $j+1$ digits without changing $D_j(xy)$. The existing prefix product bound gives $(j+1)L_1L_2$ at this digit. For ordinary addition, $L_1+L_2<B$ implies the cap $L_1+L_2$ on $x+y$ by the carry-free digit identity. If $z$ has cap $pL$, then $Q(z)$ has cap $L$ by monotonicity of integer division and $\lfloor pL/p\rfloor=L$. Reencoding a shorter word preserves a cap tested at any greater horizon because its extra digits are zero. These arguments are object derivations with arithmetical conclusions.
+
+All six inputs have cap $p$. Consequently $A,T$ have cap $2E$ and $Y,Z$ have cap $E$. Thus $Q(A),Q(T)$ have cap $2M$ and $Q(Y),Q(Z)$ have cap $M$. The quotient digits of the word $1$ vanish since $p\ge2$. The following are componentwise caps on the two sides of the signed transfer.
+\[
+\begin{array}{c|cc}
+  &\text{ordinary term}&\text{term subsequently multiplied by }p\\ \hline
+  \text{left}& H C(T): E & H Q(T)+U Q(Y)+Q(1)R: 3F\\
+  \text{right}& R: p & Q(A)R+U Q(Z):3F
+\end{array}
+\]
+All products before the final scaling cost at most $2F$ in the quotient terms, and their sums at most $3F$. Both $E+3pF$ and $p+3pF$ are strictly below $B$. This proves the two entire families of carries needed by Addendum X in one call to \texttt{commonGuards}. Since the original words have length at most $D+1$, each two-product sum is below $2B^{2(D+1)}\le B^{J+1}$. Also $e+J<K$ and $J+1\le K$. These facts pay all the whole-word size hypotheses of the earlier receiver.
+
+\paragraph{Where the second polynomial identity comes from.}
+The literal masks for $G,H$ initially compare coefficients of their products through degree $D$. The signed transfer needs $Y\equiv Z$ throughout $j<K$. A monic promoted word $X$ of degree $v$ satisfies $X<2B^v$. In fact $X<B^{v+1}$, so its quotient by $B^v$ is below $B$ and agrees with the leading digit $1$. Euclidean division yields the assertion. If two monic degrees sum to $D$, their ordinary product is therefore strictly below $4B^D\le B^{D+1}$. Every higher digit is zero. For $j\le D$ the existing \texttt{markedColumn} identifies both products with the same coefficient of $P$ modulo $p$. The new \texttt{markedBalance} combines the two ranges. It is essential to apply the width argument to the two specific monic quotients produced by the packet.
+
+For the final implication, use $A\equiv1$ and $Y\equiv Z$. In polynomials these equations give $H(UW+VR)\equiv R$. The preceding digit estimates legitimize this substitution on the packed integers and permit coefficientwise reduction of $T$. Addendum X's \texttt{bezoutDivides} then infers the degree of the normalized cofactor, restores its implicit leading digit, and supplies the accepted literal divisor bit. The second closed theorem \texttt{transferClosed} is also available for callers supplying two original polynomial congruences and the degrees of $H,R$ bounded by $D$. This form uses arbitrary plain words for $G,W$.
+
+\paragraph{A check and a necessary hypothesis.}
+Over $\mathbb F_3$ take $G=X+1$, $H=X^2+1$, $S=X+2$, $P=GHS=X^4+2$ and $(U,V)=(X+2,2)$. The procedure gives $K=15$, $B=24578$, old lower word $2$ and lower quotient word $23$ after removing $G$. All fifteen columns accept. The lower word of the final quotient $S$ is $2$. At modulus $8$, both $X-1$ and $X-3$ divide $X^2-1$, yet $X-3$ fails the divisor test on the residual $X+1$. Evaluating at $X=1$ in $\mathbb F_2$ rules out a Bézout row. Both examples are reproduced by \texttt{kernel/marked\_example.py}.
+
+\paragraph{The remaining supplier.}
+For two distinct marked monic irreducibles over a prime field, Addendum X gives a bounded search for $U$ of degree $<e$ with $UG\equiv1\bmod H$, then $V=(1-UG)/H$ with $\deg V<f$ or $V=0$. Both outputs fit the universal receiver's coefficient strings. Equivalently the caller can search both lower words below $p^{D+1}$ and verify its one congruence at $B$ and $K$. Proving this bounded search always succeeds from the source's actual prime and irreducibility bits is the outstanding local production theorem. The code above closes the width and carry axioms previously proposed for that interface, and discharges the second congruence directly from the literal marks. It does not assume correctness of a polynomial factorization library.
+
+\subsection{A fixed later label and the outer induction}
+\texttt{kernel/OuterSurvival.lean} takes a further step towards the literal degree budget. Two proof constructors accept arbitrary fixed object terms of two variables for a state sequence and its associated labels, weights or witnesses. The four object variables for the first closure are $t$, the packed input, a fixed later label $L$ and the endpoint $j$. For each supplied set of program terms, both constructors return empty-context universal derivations. The terms are parameters of the construction outside iPRA. The formulas themselves quantify exclusively over numbers.
+
+Write $S_i=(D_i,c_i)$ for the residual state at position $i$. A valid transition for the fixed candidate $L$ either leaves the state equal or supplies three facts. The removed label $G_i$ has a positive divisor bit on $S_i$, the next state equals the degree and specific quotient word returned by this removal, and the recorded pair of words certifies the Bézout identity of $G_i$ with $L$ at the base for $D_i$. The initial hypothesis says the literal divisor bit for $L$ on $S_0$ is one. Then \texttt{survivorClosed} proves that its bit on $S_j$ is one.
+
+The induction formula is just the equation $\operatorname{hit}(L,S_i)=1$. The later label is a free, fixed parameter during induction. The bounded universal statement about the transition records sits among the hypotheses. In the skip case, congruence transfers the old bit. In the removal case, \texttt{markedTransfer} transfers it to the exact returned quotient. Thus no induction on a formula quantifying over future labels is needed. Instantiating $L$ at the original marked candidate in position $j$ gives the membership required to charge that candidate.
+
+There is also an exact accounting identity. A valid charge record either leaves $S_{i+1}=S_i$ and records zero or removes a current marked divisor of degree $f_i$, stores its returned quotient, and records weight $f_i$. Under those bounded hypotheses \texttt{budgetClosed} proves
+\[
+            \sum_{i<j}\mathrm{weight}_i + D_j = D_0 .
+\]
+The literal divisor bit implies $f_i\le D_i$, so the charge increment equals
+$f_i+(D_i\mathbin{\dot-}f_i)=D_i$. The induction formula is again one equation. Both results hold for every prefix, including $j=0$.
+
+For the original nested scan, order the pairs $(e,a)$ by increasing $e=1,\ldots,D_0$ and then $a=0,\ldots,p^e-1$. A direct primitive-recursive state program skips a label unless its original irreducibility, divisibility and layer guards all hold and it divides the current residual. On removal it returns the literal extracted quotient. At a marked candidate, the first theorem, applied to the preceding prefix, supplies current divisibility from the earlier Bézout rows. The second theorem then identifies the total charge with the difference of degrees. To finish this specific route in the object calculus requires instantiating the program terms, proving that their two nested loops and weights read the source's exact sum, and supplying the Bézout rows from the actual prime and irreducibility masks. The two prefix inductions and the one-step transfer now have checked derivations.
+
+The native module \texttt{GRH/PacketDivides.lean} connects the same masks
+to its own polynomial words. Its theorem \texttt{word\_of\_divides}
+extracts a word identity. The converse is \texttt{divides\_of\_word}.
+The theorem \texttt{irred\_no\_div} excludes a proper monic divisor.
+\texttt{GRH/DivUnique.lean} proves uniqueness of the monic division remainder
+under the recorded width hypotheses. Thus a native construction of the supplier
+can use checked factor and irreducibility readbacks on its own words. Passing
+the resulting rows to the receiver here requires identifying their reduced
+digits with the two base-$p$ coefficient strings at $D+1$ places.
+
+\subsection{A bounded induction for the uniform prime budget}\label{sec:uniform-budget}
+
+There is a shorter paper derivation of the algebraic premise (S) in Section~\ref{sec:assembly}. It applies to every monic input $F$ of degree $m\ge1$. It avoids constructing the splitting field and gives a witness for each prefix, including when $F$ has repeated factors. We give the induction predicate and bounds so this route can be implemented independently of the packed carry argument.
+
+List the original scan positions $(e,a)$ in lexicographic order, $1\le e\le m$, $0\le a<p^e$. There are $N=\sum_{e=1}^m p^e\le mp^m$ positions. Decode $G$ at a position as its unique monic polynomial. Its acceptance bit $b$ is the product of the original \texttt{irred} and \texttt{divides} bits for $F$. The saturated degree mask is one. For any prefix $j$, define $U_j$ to be the product of its accepted $G$, initially one, and $D_j$ the sum of their degrees, initially zero. These definitions use the original bits at every position. Define $V_j$ by monic division of $F$ by $U_j$, giving a total quotient even if a remainder is present. The induction predicate is
+\[
+       U_jV_j=F,\qquad U_j,V_j\text{ monic},\qquad
+       \deg U_j=D_j,\qquad D_j+\deg V_j=m .
+\]
+At the empty prefix $V_0=F$. A rejected position preserves the state. Suppose the next accepted polynomial is $H$. Each earlier accepted $G$ is distinct from $H$ by uniqueness of the (degree, word) label. A nonconstant monic gcd of $G,H$ would be a proper divisor forbidden by at least one irreducibility bit, unless $G=H$. The monic Euclidean algorithm therefore gives $a_GG\equiv1\pmod H$. Normalize and reduce $a_G$ to degree $<\deg H$. On a second scan through the same earlier positions, multiply these inverses for accepted positions and reduce modulo $H$ after each multiplication. For each subprefix $i$ the product $A_i$ satisfies $A_i U_i\equiv1\pmod H$. This second induction starts at $1$ and uses a single polynomial congruence as its invariant.
+
+The original bit for $H$ gives $F\equiv0\pmod H$. Multiply $U_jV_j\equiv0$ by $A_j$ to get $V_j\equiv0$. Since $V_j$ is a nonzero monic, its exact quotient $W=V_j/H$ is monic with $\deg V_j=\deg H+\deg W$. The next product is $U_jH$ and $F=(U_jH)W$. Uniqueness of monic division identifies $W$ with the quotient defining $V_{j+1}$. Nonzero leading coefficients give $\deg(U_jH)=D_j+\deg H$. This proves the induction step, including the case $W=1$. At $j=N$ we obtain $D_N\le m$. The two sums defining \texttt{factorSum} read this exact $D_N$ by induction on the inner and outer scan lengths. Specializing the original input to the lower word $p-1$ gives (S).
+
+\paragraph{Strength of the induction.}
+Here all quantification needed inside an induction can be replaced by finite tests on words. The guard \texttt{primeCode} rejects divisibility by $2,\ldots,p-1$. For $0<c<p$ the integer Euclidean algorithm gives $\gcd(c,p)=1$ and a multiplicative inverse modulo $p$; alternatively search the $p$ residues after this proof of existence. Nonzero polynomial leading coefficients can therefore be normalized. For inputs of degree at most $m$ the successive monic Euclidean remainders strictly decrease in degree. At most $m+2$ divisions are needed including any initial swap. The extended coefficient rows start at degree zero and gain at most $m$ per division, so their degrees are bounded by $m(m+2)$. An optional bounded scan of the $p^{\deg H}$ residue words for $a_G$ will find the reduced inverse.
+
+Even before establishing the invariant, each raw $U_i$ has degree at most $mN$. To code all these operations use canonical coefficients in $[0,p)$ after each arithmetic step. For example $J=2(m+2)^2+2(m+1)(N+2)$ bounds the degrees of the temporary products, and a polynomial of degree at most $J$ fits in a full coefficient word $<p^{J+1}$. Inverses stay below $p^{\deg H}$ in the inner residue scan. The saturated argument satisfies $m!\le2^{m^2}$. Prefixes can be recomputed from their index; if stored, the $U,V,D$ values and bits require only a fixed number of such words per position. Bounded search for a proper factor or quotient reads exactly the canonical monic words in the source definition. The two nested inductions are thus bounded inductions on elementary coded data. In PRA each bounded test can be replaced by a primitive-recursive Boolean fold and the corresponding induction is quantifier-free. These bounds give a paper-level weak-arithmetic derivation of the prime degree budget. A complete \texttt{Prf} term still has to implement the polynomial Euclidean invariants and connect the folds to the compiled masks. The finite implementation is in \texttt{spectrum/product\_prefix.py}.
+
+\paragraph{An independent degree check.}
+For each accepted $G_i$, let $a_i$ be the largest exponent for which $G_i^{a_i}\mid F$, found by at most $m$ successful monic divisions. Put $R_i=F/G_i^{a_i}$. The residue of $R_i$ modulo $G_i$ is nonzero and invertible. For $\ell\ne i$, $G_\ell$ is a unit modulo $G_i$, so $G_\ell^{a_\ell}R_\ell=F$ forces $R_\ell=0\bmod G_i$. Thus the family $T^jR_i$, $0\le j<\deg G_i$, is linearly independent: reduce a proposed relation modulo each $G_i$ to force its coefficient polynomial of degree $<\deg G_i$ to vanish. Every member has degree below $m$. These vectors belong to the $m$-dimensional space of polynomials of degree $<m$, giving the same degree budget. Removing the full multiplicity in $R_i$ is essential for this check at repeated factors.

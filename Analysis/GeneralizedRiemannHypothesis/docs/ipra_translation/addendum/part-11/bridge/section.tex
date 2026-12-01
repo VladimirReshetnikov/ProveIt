@@ -1,0 +1,173 @@
+\section{Testing a terminal determinant over its field of definition}\label{sec:heightfield}
+
+At a single scale let $E=K^v$ be a marked space of terminal values over a number field $K$ of degree $d$. The short columns span a plane $W$ of dimension $n$, possibly defined only over a finite extension. Use the squared height of Addenda IX and X. The short-span argument asks for
+\[
+                       h(W)\ \ge\ n(H-10U)+2\Delta ,
+\]
+where $\Delta$ is the index charge on these same columns. We give two lower bounds that can be evaluated on data over $K$. The first uses all ranks and detects every affine lower bound on heights. The second works directly at rank $n$ by counting nonzero determinants of value rows. Both apply before the coefficient field of $W$ is known.
+
+Give each embedding $\sigma:K\hookrightarrow\mathbb C$ a positive definite Hermitian Gram matrix $G_\sigma$, and each finite place $w$ a lattice gauge $x\mapsto\|A_wx\|_\infty$, with $A_w$ invertible. An injective rectangular presentation suffices after choosing a square presentation of its induced lattice. All but a presented finite set of gauges are standard. Assume these data give the requisite terminal metrics after pullback at every prolongation. For $F/K$ finite, $D=[F:\mathbb Q]$ and any nonzero Pl\"ucker vector $z$ for $W$, write
+\[
+ h(W)=D^{-1}\sum_{\tau:F\hookrightarrow\mathbb C}\log\|z\|_\tau^2
+    +2D^{-1}\sum_p\sum_{u\mid p}[F_u:\mathbb Q_p]\log\|z\|_u .
+\]
+Use the induced exterior norms, count both embeddings of a complex pair, and use $|p|_u=p^{-1}$. Set $h(0)=0$. A common scalar multiplying $z$ cancels by the product formula. Height is preserved under enlarging its field of computation because the local degrees above a place sum to the expected multiple.
+
+\subsection{An exact descent for affine bounds}
+
+\textbf{Theorem.} Fix real $a,b$. The assertion $h(W)\ge a\dim W+b$ for all subspaces over every finite extension of $K$ is equivalent to the same assertion on $K$-subspaces, including ranks $0$ and $v$. Write $c_j$ for the least $h(W)$ in rank $j$ over $K$. Every $n$-plane over every extension satisfies
+\[
+      h(W)\ge P(n),\qquad
+      P=\text{lower convex envelope of }\{(j,c_j):0\le j\le v\}.
+\]
+This is the entire lower convex polygon over the algebraic closure. Its vertices are attained over $K$. Between vertices its value at an integer rank can be strictly smaller than the least height of that rank.
+
+\emph{Proof.}
+For any $X,Y$ the compatible exterior norms satisfy
+\[
+ h(X\cap Y)+h(X+Y)\le h(X)+h(Y).
+\]
+Choose a basis of the intersection and complete it separately in $X$ and $Y$. At infinity, project off the common basis, then use the fact that further orthogonal projection decreases exterior volume. At a finite place use a lattice basis adapted to the intersection, project off those coordinates and expand the remaining minors of the joined columns. The ultrametric inequality bounds each minor by the product of the two exterior sup norms. The volume of the intersection receives the same total multiplicity on both sides. Summation gives the claim. This is the submodularity inequality of Addendum IX.
+
+Given any $W$, take a finite normal extension $L/K$ containing its coordinates. Minimize $f(X)=h(X)-a\dim X$ on the $L$-subspaces, breaking ties by greatest dimension. A minimum exists because $f(0)=0$ and the finite search below, applied over $L$, contains every plane with $f(X)\le0$. Let $X_0$ be a minimizer of greatest dimension. A Galois automorphism $g$ permutes the prolongations of each marked place, so $f(gX_0)=f(X_0)$. Dimension is modular for sums and intersections, hence
+\[
+ f(X_0+gX_0)+f(X_0\cap gX_0)\le 2 f(X_0).
+\]
+Each term on the left is at least $f(X_0)$. Both equal it. The dimension tie-break forces $X_0+gX_0=X_0$, so $gX_0=X_0$. Uniqueness of the reduced echelon matrix makes all its entries fixed by $\operatorname{Gal}(L/K)$. Thus $X_0$ descends to $K$, and $f(W)\ge f(X_0)\ge b$. Apply this result to each supporting affine function of the finite convex polygon. Conversely every base-field minimizing point is present after extension, so the two lower convex envelopes coincide. This argument is an effective specialization of base-change invariance for the Harder--Narasimhan polygon, with the sign reversed for our height. See
+\href{https://webusers.imj-prg.fr/~vincent.maillot/Arakelov/0036/BostKuennemann-07-01-11.pdf}{Bost and K\"unnemann, \emph{Hermitian vector bundles and extension groups on arithmetic schemes I}, \S3.1}.
+
+\paragraph{A search bound over the fixed field.}
+Let $h_0$ be the same squared height for Euclidean and standard finite metrics. Choose an integer $C\ge1$ such that $h(X)\ge h_0(X)-r\log C$ at rank $r$. For example take $u_\sigma\ge\max(1,\|G_\sigma^{-1}\|_{\rm op})$ and $v_w\ge\max(1,\|A_w^{-1}\|_\infty)$, with $v_w=1$ at standard places. It suffices that $C^d\ge\prod_\sigma u_\sigma\prod_w v_w^{2[K_w:\mathbb Q_p]}$. Exterior powers incur at most the $r$th power of each loss. For each rank take an upper bound $T_r$ on the height of one coordinate $r$-plane. To compute $c_r$, enumerate all planes with $h_0\le T_r+r\log C$ in a superset as follows. Choose an integer $B\ge1$ with $B^2\ge e^{T_r}C^r$. The candidate set also works for testing an affine line directly if one takes $B^2\ge e^{ar+b}C^r$ instead. Include strict and equal endpoints.
+
+Use each $r$-row pivot chart in turn. Normalize those rows of a basis matrix to the identity. Each remaining entry $x$ is a signed ratio $z_J/z_I$ of two minors. Its usual absolute multiplicative height satisfies $H(1,x)\le e^{h_0(W)/2}\le B$ by bounding both minors at each place and cancelling the pivot by the product formula. If $\mathfrak d=\{y\in\mathcal O_K:yx\in\mathcal O_K\}$ and $t=N\mathfrak d$, then
+\[
+       t\prod_\sigma\max(1,|\sigma x|)=H(1,x)^d\le B^d .
+\]
+Indeed at each finite place the denominator norm contributes the corresponding power of the residue cardinality. The integer $t$ annihilates the finite additive group $\mathcal O_K/\mathfrak d$, so $tx$ is integral. Given a marked integral basis $e_i$ and its trace-dual basis $e_i^*$, choose an integer $S\ge\max_{i,\sigma}(1,|\sigma e_i^*|)$. Then
+\[
+ x=t^{-1}\sum_{i=1}^d n_i e_i,\qquad
+ 1\le t\le B^d,\quad |n_i|=|\operatorname{Tr}(txe_i^*)|\le dSB^d .
+\]
+Enumerate this box for each of the $r(v-r)$ nonpivot entries. Extra matrices and repetitions do no harm. For algebraic input metrics and exact finite gauges the comparison of squared prices to algebraic thresholds is decidable by taking products and clearing positive powers. Minima and supporting segments then require only bounded lists, arithmetic on the presented fields and real algebraic comparisons. For example, at $i<j<k$ the middle point with price $p_j=e^{c_j}$ lies on or above the chord exactly if $p_j^{k-i}\ge p_i^{k-j}p_k^{j-i}$. The enumeration clocks are primitive recursive in the stated marked bounds. This use of bounded coordinates over $K$ requires no degree bound for a field supporting a short tuple.
+
+For certified approximations to $G_\sigma$, take algebraic lower matrices $G'_\sigma\preceq G_\sigma$. If $G_\sigma\succeq\lambda I$ and a Hermitian rational approximation has entrywise error at most $e$, subtract $veI$ from that approximation. Its result lies between $(1-2ve/\lambda)G_\sigma$ and $G_\sigma$. With $2ve<\lambda$, checking the lower metrics is sound and costs at most $-r\log(1-2ve/\lambda)$ in height. A positive reserve gives a finite precision in advance. Equality for arbitrary real names need not be decidable.
+
+\subsection{A rank-specific bound from the value rows}
+
+Fix a full-column-rank list of $m$ global row forms $B_i\in (K^v)^*$ and positive local constants satisfying
+\[
+ G_\sigma\succeq B_\sigma^*\operatorname{diag}(a_{\sigma i})B_\sigma,
+ \qquad |B_i x|_w\le C_{wi}\|A_wx\|_\infty .
+\]
+Use $C_{wi}=1$ outside the known support where each row is integral. Put
+\[
+  g_i=\left(\prod_\sigma a_{\sigma i}\prod_w
+                C_{wi}^{-2[K_w:\mathbb Q_p]}\right)^{1/d}.
+\]
+A positive rational lower bound can replace any $g_i$. For a basis matrix $X$ of the selected $n$-plane, denote $f_I=\det (BX)_I$ for $|I|=n$. Then
+\begin{equation}
+       e^{h(W)}\ \ge\ \sum_{I:\, f_I\ne0}\ \prod_{i\in I} g_i .
+       \label{eq:bridge-support}
+\end{equation}
+Indeed Cauchy--Binet gives $\|z\|_\tau^2\ge\sum_I |\tau f_I|^2\prod_{i\in I}a_{\sigma i}$. At each finite place the minor expansion of the row forms in gauge coordinates gives $|f_I|_u\le\|z\|_u\prod_{i\in I}C_{wi}$. The geometric mean of the archimedean sums is at least the sum of the geometric means of their individual terms. To see this, divide each row of terms by its positive row sum, apply arithmetic--geometric mean down each column, and sum the resulting bounds. Multiply by the common finite-place factor and apply the product formula separately to every nonzero $f_I$. This proves \eqref{eq:bridge-support}. It retains all the nonzero minors in the same normalization.
+
+There is a uniform lower bound for the right-hand side before $W$ is supplied. For $1\le h\le n$ calculate
+\[
+   d_h=\min_{S\subseteq\{1,\ldots,m\}:\ \mathrm{rank}(B_S)\le v-h}
+                  \sum_{i\notin S}g_i .
+\]
+These are weighted generalized Hamming weights of the value code $x\mapsto Bx$. Ranks and the finite list of weights belong to the marked base. The sum of the weights of rows nonzero on any $h$-plane is at least $d_h$, since the other rows have a common kernel of dimension at least $h$. Conversely an $h$-plane in the kernel for a minimizing $S$ attains this minimum. Row rank is unchanged by field extension.
+
+Count ordered independent choices of the rows restricted to $W$, giving each choice weight equal to the product of its row weights. After $j$ choices, the common kernel inside $W$ has dimension $n-j$. All the rows nonzero there extend the choice, and their weights sum to at least $d_{n-j}$. Multiplying these lower bounds from $j=0$ to $n-1$ bounds the final ordered count below by $\prod_{h=1}^n d_h$. Every unordered basis was counted $n!$ times. Consequently
+\[
+        e^{h(W)}\ \ge\ \frac{1}{n!}\prod_{h=1}^n d_h .
+\]
+When $g_i=1$ the sum in \eqref{eq:bridge-support} counts minors and the right side may be rounded up to the next integer. For arbitrary positive rational weights one can round to the next multiple of any common unit dividing every $n$-fold product. The test is finite even for repeated or proportional rows. For a known $W$ the support sum itself can be larger.
+
+
+\paragraph{A certificate that avoids the subset enumeration.}
+Work at any one faithful archimedean embedding of $K$. Give the rows arbitrary positive rational working weights $t_i$, form $M=\sum_i t_i B_i^*B_i$, and put $\ell_i=t_i B_iM^{-1}B_i^*$. The numbers $\ell_i$ are the diagonal entries of an orthogonal projection, so they belong to $[0,1]$ and sum to $v$. For any $h$-plane $V$ in this embedding, the vectors $u_i=\sqrt{t_i}M^{-1/2}B_i^*$ satisfy $\sum_i u_iu_i^*=I$. With $Q$ the projector onto $M^{1/2}V$, one obtains
+\[
+        h=\sum_i\|Q u_i\|^2
+           \le \sum_{i:\,B_i|_V\ne0}\ell_i .
+\]
+Thus a lower bound $\kappa$ with $g_i\ge\kappa\ell_i$ for every row gives $d_h\ge\kappa h$ at every rank and $e^{h(W)}\ge\kappa^n$. More generally sort the nonzero rows by increasing $g_i/\ell_i$, fill successive intervals of lengths $\ell_i$ up to total length $h$, and charge that rate on each interval. The total is a lower bound for $d_h$: the indicator of the active rows is feasible for the linear relaxation $0\le x_i\le1$, $\sum_i\ell_ix_i\ge h$, and moving mass to cheaper intervals minimizes its cost. Certified upper bounds on the $\ell_i$ and lower prices $g_i$ still give a valid relaxation. Only one matrix inverse in dimension $v$ and a sort are required once the marked inputs are available. These calculations at a single embedding certify support; the weights $g_i$ used for the height still include every place.
+
+\paragraph{An exact codimension-one calculation.}
+Over $\mathbb Q$, take identity finite gauges and $G=B^{\mathsf T}B$, where the rows of $B$ are $(1,0,0),(0,1,0),(1,1,0),(0,0,1)$. Thus
+\[
+    G=\begin{pmatrix}2&1&0\\1&2&0\\0&0&1\end{pmatrix}.
+\]
+In this frame Addendum X's local bound gives squared price $1$ for all two-planes, from the two smallest eigenvalues. Over $\mathbb Q$, primitive exterior words have squared price given by the integral quadratic form $\bigwedge^r G$. The minima in ranks $0,1,2,3$ are $1,1,2,3$. For rank two the form is $3s^2+2t^2+2tu+2u^2$ in the ordered minor coordinates $12,13,23$, which gives the stated minimum. The lower log polygon has vertices at ranks $0,1,3$, giving squared price at least $\sqrt3$ at rank two over every extension. For the value rows, all $g_i=1$. Three rows lie in a plane and no two are proportional, giving $d_1=1,d_2=3$. At least $\lceil3/2\rceil=2$ minors are nonzero. This proves price at least $2$ over \emph{every} finite extension, attained on $\langle e_1,e_3\rangle$. It also proves that the polygon can lie strictly below the absolute rank minimum.
+
+\subsection{The actual normalization of the terminal value rows}
+
+Let $F$ denote the source's integral \texttt{fillingMatrix} at the final Weyl weight, and $g_c$ its chosen representative of a final adelic class. For the trivial twist and a target form $y$, put $\xi_c(y)=(\Theta_1y)(g_c)$. The actual rows to use are
+\[
+                    B_{c,T}(y)=(F\xi_c(y))_T ,
+\]
+where $T$ is a column filling. Indeed \texttt{weylGramOver\_eq\_transpose\_mul} proves $G_{\rm Weyl}=F^{\mathsf T}F$ and \texttt{valueMetric} is $I\otimes G_{\rm Weyl}$. The source proves that every class stabilizer for the last residue level is trivial. Thus the class weights are exactly one. With $y$ in a marked terminal model the identity is
+\[
+          \|y\|_\sigma^2=\sum_{c,T}|\sigma B_{c,T}(y)|^2
+\]
+for the source's trivial-lift squared value norm. All the archimedean weights $a_{\sigma,cT}$ in the preceding theorem are one. This uses neither a choice of a square root of the Weyl Gram nor an estimated formal degree. The integer left inverse of $F$ also shows that $\|Fz\|_\infty=\|z\|_\infty$ in the ordinary integral coordinates at every finite place. The source's adelic coordinates at a general $g_c$ require the additional matrix below.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/GLn/SchurModule/WeylKernel.lean#L415-L422}{Weyl Gram factorization}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/GLn/SchurModule/TensorModel.lean#L265-L269}{Integral splitting}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Adelic/AutomorphicForms/PAdicGauge.lean#L755-L805}{Value coordinates and inner product}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/IntegralTargetForms.lean#L47-L110}{Last-level stabilizers, trivial-lift norm and allowed twists}.
+
+At a marked $w\mid p$ write $R_{w,c}$ for the matrix of \texttt{weylRep} on $g_c^{-1}$ at the source's weight embeddings for the terminal columns and last entries. The Weyl gauge at this representative is $\|R_{w,c}\xi_c\|_\infty$. Multiplication by $FR_{w,c}^{-1}$ gives the explicit safe row constant
+\[
+ C_{w,cT}\ \ge\ \max_j |(FR_{w,c}^{-1})_{Tj}|_w ,
+       \qquad
+ |B_{c,T}(y)|_w\le C_{w,cT}\|R_{w,c}\xi_c(y)\|_\infty .
+\]
+Use positive constants for retained nonzero rows. At a place where $g_c$ is integral above $p$, the source proves that right multiplication by $g_c$ preserves the gauge. Thus $C_{w,cT}=1$ suffices at all such places. There are finitely many exceptions for a fixed finite list of adelic representatives. The source also constructs representatives integral above any \emph{one} prescribed prime. The scalar in the product formula must use the same global value row at all places. Changing $g_c$ independently at each prime would require transporting that row and charging its new matrix. Direct row bounds on $FR_{w,c}^{-1}$ keep the original row through all changes of place.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms.lean#L121-L128}{Weyl gauge with the inverse finite adelic action}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Adelic/AutomorphicForms/PAdicGauge.lean#L128-L154}{Integral right action}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/Adelic/AutomorphicForms/PAdicGauge.lean#L226-L235}{Prime-dependent representatives}.
+
+For example, in the local rank-two Weyl representation with two height-one columns, one infinite place and trivial determinant twist, the filling polynomials in the monomial basis are $x_1^2,x_1x_2,x_1x_2,x_2^2$. The three distinct monomials form an integral basis and the four ordered fillings index the rows. The Gram is therefore $\operatorname{diag}(1,2,1)$. In this local computation the factor $2$ in the middle squared norm counts two different filling rows. At the identity finite representative the two middle rows each have local cost one. This is a specialization of the source's representation normalization. It gives no rank or height estimate for the actual unbounded family of terminal levels.
+
+\paragraph{A multiplicity supplied by the actual diagram.}
+The source gives $\kappa_{\tau h}$ at the terminal $Y_m$ as its kept-column count at $h$ plus the truncated difference between its $X_m$ column count and its kept count at $h+1$. For a filling $T$ record, for each increasing $h$-subset $A$ of the rows, the number $m_{\tau h A}$ of columns of that type. Permuting the columns at fixed $(\tau,h)$ leaves their product of minors unchanged. The defining coordinates of \texttt{fillingMatrix} for this product are therefore identical, integrally, on each such orbit. Its multiplicity is exactly
+\[
+       M_T=\prod_{\tau,h}
+              \frac{\kappa_{\tau h}!}{\prod_A m_{\tau h A}!}.
+\]
+The formula also covers height zero, with its unique empty subset and multiplicity one. Keep one row per class and orbit; distinct orbits whose rows happen to agree may remain separate. In the squared norm each retained row now has archimedean weight $M_T$ at every embedding. A nonzero minor uses at most one representative of an orbit, and all its $\prod_{i\in I}M_{T_i}$ lifts are distinct minors with the same finite comparison. Thus grouping preserves the entire support sum. The middle coefficient in the two-column calculation is the case $M_T=2$.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/UpperBound/Objects/Weights.lean#L73-L83}{Terminal column counts}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/Lib/GLn/SchurModule/TensorModel.lean#L94-L112}{Filling indices and their products of minors}.
+
+For the selected forms $y_1,\ldots,y_n$, put $P_I=\det[B_i(y_j)]_{i\in I,1\le j\le n}$ and
+$\lambda_i=(2/d)\sum_p\sum_{w\mid p}[K_w:\mathbb Q_p]\log C_{wi}$.
+The original short-span index comparison applies on the same columns with the untwisted terminal gauges. To use the displayed constants with a different norm, verify the pointwise inequality bounding the relevant representative gauge by that norm and retain the separately proved index inequality. Subject to these identifications, an explicit sufficient arithmetic-geometric input at each required scale is
+\begin{equation}
+      \sum_{I:P_I\ne0}\exp\!\left(-\sum_{i\in I}\lambda_i\right)
+                   \ \ge\ \exp\!\left(n(H-10U)+2\Delta\right).
+      \label{eq:bridge-native-budget}
+\end{equation}
+Here $I$ indexes the original ungrouped rows. Equivalently sum over orbit representatives and multiply each summand by $\prod_{i\in I}M_{T_i}$. In particular, suppose a list of $v$ independent grouped rows on the marked target has prices $p_i=M_{T_i}e^{-\lambda_i}$. Their restrictions span the dual of every $n$-plane in the target, hence some $n$ of them give a nonzero minor. The product of the $n$ smallest prices on that list is a universal lower bound for the left side of \eqref{eq:bridge-native-budget}. A single rank certificate and the factorial multiplicities can thus pay part of the determinant cost. Some orbits have multiplicity one, so uniform success still depends on which rows remain independent. If $\lambda_i\le\Lambda$ on a retained list and at least $N$ minors on that list survive, it is sufficient that
+$\log N\ge n(H-10U+\Lambda)+2\Delta$. With $M$ retained rows, $N\le\binom{M}{n}$ gives an immediate feasibility check on this coarser counting route. For unequal costs one can use the weighted generalized supports or their leverage relaxation directly. Formula~\eqref{eq:bridge-native-budget} specifies which uniform estimate is still needed: at every level selected by the scale construction, produce global algebraic value data or a faithful rank description, enclose the exceptional-place row costs, and prove enough weighted nonzero minors for the \emph{same} tuples whose index and shortness are available. For a synthetic frame the preceding examples prove such determinant bounds exactly. The price in \eqref{eq:bridge-native-budget} for the unbounded automorphic family has not been established.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-7/flags/section.tex}{Untwisted short-span comparison}.
+
+\paragraph{A sufficient test using only the ambient Weyl matrices.}
+The trivial lift is injective. Class evaluations determine a level form and $F$ has an integral left inverse. The resulting map into the direct sum of one Weyl value space per final class therefore preserves the dimension of every short span. This removes the target basis from one sufficient version of \eqref{eq:bridge-native-budget}. Write $r$ for the number of columns of the native matrix $F$. Fix thresholds $0<t_0<t_1<\cdots<t_s$, with every retained grouped row priced at least $t_0$ and the retained rows spanning the full ambient value dual. Compute
+\[
+ e_j=\sum_c\bigl(r-\operatorname{rank}F_{c,j}\bigr),\qquad
+ F_{c,j}=\bigl[F_T:\ M_T e^{-\lambda_{c,T}}\ge t_j\bigr],
+\]
+where the bracket collects rows of $F$. A proved subset of rows meeting the cutoff in each class is enough for this calculation. The common kernel of the collected block rows in the ambient space has dimension $e_j$, since the class blocks act in disjoint coordinates. On any $n$-plane the rank of these restrictions is therefore at least $(n-e_j)_+$. Select a basis of the restrictions greedily by decreasing prices. At each threshold it contains a maximal independent subset of the rows above that threshold. Multiplying its prices, using the threshold ratios once for each selected row that clears them, gives the explicit sufficient test
+\begin{equation}
+    n\log t_0+\sum_{j=1}^s(n-e_j)_+\log(t_j/t_{j-1})
+                 \ \ge\ n(H-10U)+2\Delta .\label{eq:bridge-ambient}
+\end{equation}
+Only integer Weyl matrices enter the rank computations in $e_j$, regardless of the degree of definition of the short columns. In particular, write $C_{\rm cl}$ for the number of final classes. If all $\lambda_{c,T}\le\Lambda$ and $1=m_0<m_1<\cdots<m_s$ are multiplicity thresholds, use $t_j=m_je^{-\Lambda}$ and
+\[
+ e_j=C_{\rm cl}\left(r-\operatorname{rank}\bigl[F_T:M_T\ge m_j\bigr]\right).
+\]
+The term $n\log t_0$ is then exactly $-n\Lambda$. This test needs the genuine shape, an upper bound for the number of classes when it multiplies a nonzero deficiency, and a bound on the exceptional-place losses in the same global class coordinates. The algebraicity and compatibility required for the earlier product formula and index must still hold for the actual short forms. The full ambient space can have dimension much greater than the short span, so the displayed ranks can leave a large unpaid cost. The source's lift-injectivity theorem supplies the dimension step only.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/Lean/grh/src/New/Reduction/IntegralTargetForms.lean#L112-L120}{Injectivity of the terminal lift}.
+
+\paragraph{Verification.}
+The companion programs compute exact rank minima and row weights on small marked frames. The minimum search exploits $z_i^2\le (\bigwedge^r G)^{-1}_{ii}\,z^{\mathsf T}(\bigwedge^r G)z$ and checks primitive, decomposable integer words. The Lean declaration \texttt{maximalMinimizerClosed} proves the positive rational cost and rank equality step of descent in \texttt{Prf PRAAx []} after clearing denominators. Its numerical core is $a,b\ge1$, $a\le x$, $b\le y$, $xy\le ab\Rightarrow x=a,\ y=b$. It also applies the rank tie-break on the resulting sum. The descent, bounded enumeration, local metric comparisons and global support theorems above are mathematical proofs. They are separate from this checked arithmetic declaration.

@@ -1,0 +1,124 @@
+\section{A smaller precision budget and an algebraic box test}\label{sec:box11}
+
+Let $F=L(s,\chi)$ for a nonprincipal Dirichlet character of level $q$, and let $F=(s-1)L(s,\chi)$ with the removable value for a principal character. Two aspects of obligations Z0, Z3 and Z4 can be separated. A proof excluding zeros on a slightly larger box would imply a specific precision for certifying every point of the target box. Once a rational approximating polynomial of that accuracy is supplied, there is an integer sign test for the interior margin. We give an improved precision bound and run the sign test on actual character models.
+
+\subsection{Precision from the number of nearby zeros}
+
+\noindent\textbf{Proposition.} Let $0<\delta\le1/2$ be rational, $H\ge1$ an integer, $M=256(q+1)(H+8)^2$ and $B=\lceil\log_2(2M)\rceil$. Assume that $F$ has no zeros on
+\[
+ [1/2+\delta/2,\ 7/2]+i[-H-2,H+2].
+\]
+On $[1/2+\delta,2]+i[-H,H]$ one then has
+\[
+  |F(s)|\ge 2^{-K},\qquad
+  K=B\bigl(13+11\lceil\log_2(8/\delta)\rceil\bigr).                 \tag{B1}
+\]
+This has logarithmic dependence on $1/\delta$ for fixed $M$. Several boundary zeros can coalesce, and no simplicity or zero separation constant appears.
+
+\begin{proof}
+Fix $s$ in the small box, set $a=2+i\Im s$, $z=s-a$, $R=15/8$ and $r=7/4$. Write $f(v)=F(a+v)$. The large disk $|v|\le R$ reaches $\Re(a+v)=1/8$. On it we still have $|f|\le M$. Indeed $B_\chi(t)=\sum_{n\le t}\chi(n)-\mu t$ satisfies $|B_\chi|\le2q$ for the character mean $\mu$. With $I(s)=\int_1^\infty B_\chi(t)t^{-s-1}\,dt$ we have $|I|\le16q$. The two formulas $sI(s)$ and $\mu s+s(s-1)I(s)$ give the asserted bound, respectively, since $|a+v|,|a+v-1|<H+8$. Also $|f(0)|\ge1/2$ by the reciprocal Euler series at real part 2 and $\sum n^{-2}<2$. The principal regularizer at $a$ has absolute value at least one.
+
+List the zeros $\alpha$ of $f$ in $|v|\le r$ with multiplicity. Their number $N$ is finite because $f(0)\ne0$ and the large disk strictly contains that compact disk. For each zero remove one factor
+\[
+   b_\alpha(v)=\frac{R(v-\alpha)}{R^2-\overline\alpha v}.
+\]
+The resulting $g=f/\prod b_\alpha$ is holomorphic on the large disk, has $|g|\le M$ there by its boundary values, and is zero-free throughout $|v|\le r$. At the centre, $1/2\le |f(0)|\le M(r/R)^N$. Consequently $N\le 11B$: $(15/14)^{11}>2$, as is already seen by keeping the first three binomial terms. For the nonnegative harmonic function $\log(M/|g|)$, the Poisson kernel on the disk of radius $r$ is at most $(r+|z|)/(r-|z|)\le13$ times its value at the centre. Since $|g(0)|\ge|f(0)|\ge1/2$, this gives $|g(z)|\ge M(2M)^{-13}\ge2^{-13B}$.
+
+If $|z-\alpha|<\delta/2$, then $a+\alpha$ belongs to the assumed zero-free rectangle, by the real and imaginary clearances of $s$. Thus every removed factor has $|z-\alpha|\ge\delta/2$ and
+\[
+  |b_\alpha(z)|\ge\frac{|z-\alpha|}{R+r|z|/R}\ge\frac{\delta}{8}.
+\]
+Multiplication proves (B1). The large disk is used for the modulus majorant only. Its left side may contain zeros, all of which are allowed in this argument.
+\end{proof}
+
+For the endpoint offset $\delta=1/(16L)$ in Addendum X, that addendum's height and conductor bounds give $B\le80+8L$ throughout its remaining range. Hence a single sufficient precision exponent is
+\[
+ K_{\mathrm{all}}=(80+8L)\bigl(13+11\lceil\log_2(128L)\rceil\bigr).
+\]
+The earlier exponent was $96L(80+8L)$. The new estimate is $O(L\log L)$ bits for this input family. A polynomial sup-norm error at most $2^{-K-3}$ gives polynomial modulus at least $7\cdot2^{-K-3}$ on the target. Strict boundary comparison with $2^{-K-1}$ and zero winding must then pass, by the homotopy to $F$. All bit lengths here refer to uniform absolute error of the finished model. A producer has to budget its own rounding error and intermediate precision. The result is a conditional classical analysis lemma. It uses finite zero removal and the Poisson formula. Independently proving the assumed zero exclusion for all input boxes, and transferring the lemma to an allowable calculus, are separate tasks.
+
+\paragraph{A direct logarithmic-derivative estimate.} With the same assumptions a related quantity used by contour integration admits a simpler bound:
+\[
+ \left|\frac{F'(s)}{F(s)}\right|\le (78+22/\delta)B.                      \tag{B3}
+\]
+Indeed choose a holomorphic branch of $\log(M/g(v))$ in the disk of radius $r$. Its real part $u(v)$ is nonnegative. Differentiating the Schwarz integral of $u(re^{i\theta})$ gives an integrand bounded by $2r\,u(re^{i\theta})/(r-|z|)^2$. Its average is at most $56u(0)\le56\log(2M)$. Equivalently one can work first on slightly smaller disks and then pass to the stated radius. Each removed factor contributes $1/(z-\alpha)+\overline\alpha/(R^2-\overline\alpha z)$ of absolute value at most $2/\delta+2$, since $r/(R^2-3r/2)<2$. Summing at most $11B$ factors proves (B3). In particular a contour estimate requiring only the logarithmic derivative on this box need not divide an independent derivative upper bound by the small modulus in (B1). Estimates elsewhere on the contour and its truncation error still enter the prime-number endpoint.
+
+\paragraph{A consequence using published zero counts.} For every nonprincipal primitive character of conductor $3\le f\le400000$, the published computation of D.~Platt verifies the critical-line location at least to height $10^8/f\ge250$. Take $H=247$ and $\delta=1/128$, so the larger test rectangle extends only to height 249 and $2M\le 512(400001)(255)^2<2^{44}$. Combining that zero-location result with (B1) gives
+\[
+  |L(s,\chi)|\ge2^{-5412}\qquad
+ (65/128\le\Re s\le2,\ |\Im s|\le247).
+\]
+The zero-free line at real part one and the Euler product to its right supply the right end of the enlarged box. For a character at arbitrary level $q$ induced from one of these primitive characters the further loss is at most a factor $2q$: $1-p^{-1/2}\ge1/p$ for $p\ge3$, and $1-2^{-1/2}>1/4$. This corollary imports the published zero-location theorem in ordinary mathematics. Our archive independently replays only the smaller calculation below. See \href{https://arxiv.org/abs/1305.3087}{D.~J.~Platt, \emph{Numerical Computations Concerning the GRH}}.
+
+\subsection{A sign test without a boundary mesh}
+
+Let $P\in\mathbb Q(i)[Z]$ be an approximant on a rational rectangle $D$, and suppose a proved estimate gives $\sup_D|F-P|\le e<b$, where $b$ is a positive rational. The proposed test first proves $|P|>b$ on each of the four edges. Parameterize the edge in the positive orientation by $0\le t\le1$ and clear common positive denominators to write $P=(A+iC)/u$, $u>0$. Test the integer multiple of
+\[
+             G(t)=A(t)^2+C(t)^2-u^2 b^2
+\]
+for positivity at both endpoints and absence of roots in the open interval. If $G$ is nonconstant, the number of distinct roots is the Cauchy index $\operatorname{Ind}_0^1(G'/G)$, with the jump from $-\infty$ to $+\infty$ counted positively. A repeated root of $G$ is still detected: $G'/G$ has a simple pole with positive residue at every real root. For constant $G$ its sign suffices.
+
+For the next step choose $k\in\{0,1,2,3,4\}$ so $C+kA$ does not vanish at any corner. The preceding test guarantees that each of four corners forbids at most one $k$. On each oriented edge use the same rotation by the nonzero scalar $1+ik$. Compute
+\[
+       N_D=\frac12\sum_{\text{four edges}}
+             \operatorname{Ind}_0^1\frac{A-kC}{C+kA}.                     \tag{B2}
+\]
+At an odd crossing of the real axis the index is the crossing direction times the sign of the rotated real part. Even contacts contribute zero. The signed crossings of the whole real axis sum to zero along a closed path, since the rotated imaginary part returns to its initial nonzero sign. Half the signed sum weighted by the real sign is therefore the winding obtained by counting only positive-ray crossings. Formula (B2) applies even when the edge is tangent to the ray. The two components have no common root on the edge. In particular $N_D$ counts the interior roots of $P$ with multiplicity. The polynomial version of this argument is the Sturm--Cauchy root count; see \href{https://arxiv.org/abs/0808.0097}{M.~Eisermann, \emph{The Fundamental Theorem of Algebra Made Effective}}.
+
+Both indices use the same signed remainder routine. Start the chain with denominator and numerator. Append the negative Euclidean remainder while the divisor is nonzero, dividing each polynomial by positive content if desired. The index is the variation at 0 minus the variation at 1, dropping zero entries at evaluation. At a zero of an intermediate entry its neighbors have opposite signs, so the local variation is constant. At a denominator root the variation jump gives the index of the pole after cancelling the common polynomial factor. If this factor has a root where both polynomials vanish, cancelling it first gives the same endpoint variations here since the denominator is nonzero at both endpoints. These observations yield the usual signed-remainder formula. The implementation cancels a leading coefficient after a positive integer rescaling, preserving the signs used in the proof. If the input degree is at most $n$, each division needs at most $n+1$ leading-term cancellations and there are at most $n+3$ divisions, including the possible first swap. From a common coefficient bound $H_0\ge2$ each cancellation can use $H_{i+1}=2H_i^2$. This is a primitive-recursive storage bound. The loop checks require no numerical root separation.
+
+\paragraph{A checked local Sturm rule.} The archive's \texttt{SturmSigns.lean} supplies an empty-context iPRA judgment for the neighbor-sign step of this argument. Write $U=p-m$, $W=r-s$ using natural words. At a zero of the middle entry, the signed pseudo-remainder identity, including any positive content removed, gives
+\[
+      dp+er=dm+es,\qquad 1\le d,e.
+\]
+The theorem \texttt{signs\_closed} universally quantifies all six words and proves both $m<p\ \Leftrightarrow\ r<s$ and $p<m\ \Leftrightarrow\ s<r$ from these premises. To see the first implication, if $s\le r$ and $m<p$ then $dm+es<dp+er$, a contradiction. Interchanging the two coefficients and the two sides gives the converse, and exchanging the components of both differences gives the negative case. The derivation uses decidable natural order in the object calculus. Connecting the general Euclidean chain, its evaluations, and its endpoint variations to this rule still requires a formal derivation.
+
+If $N_D=0$, then $|P|\ge b$ throughout $D$. Indeed for any complex $|w|<b$, $P-w$ has the same boundary winding as $P$ and hence has zero roots inside. Thus $|F|\ge b-e$ on all of $D$ by the uniform approximation. This implication uses the polynomial winding theorem and avoids an argument-principle application to the transcendental $F$. If $N_D>0$ and $F$ is holomorphic, Rouch\'e's theorem gives its interior zero count from $e<b$. This additional analytic input is needed for the simplicity claim below. None of these general correctness assertions has been serialized as an object judgment here.
+
+\subsection{An exact finite replay through height 32}
+
+We applied the sign test to every character of levels $1,3,4,5,8$, in the two rectangles with real intervals $[1/4,3/4]$ and $[3/4,2]$ and imaginary interval $[j,j+1]$ for $0\le j<32$. We use regularization for principal characters. The two parts of the certificate, a uniform norm error and a full-edge sign test, are separately reproducible. The accompanying code regenerates the character tables from their multiplication law and does not take numerical zeros as input.
+
+\paragraph{The approximation.} We adapted Addendum X's \href{https://github.com/VladimirReshetnikov/ProveIt/blob/c1fcbc2065fd8d0efd922218dfa88ef6eda1459a/Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-9/boundary/critical_strip.py}{character evaluator} (blob \texttt{d6bbc2d7a7bc}) to height 32. Put $N=256q$, $s_0=1+ij$, $w=s-s_0$, and $U=1$ unless the character is principal, when $U=s-1$. In both rectangles $|w|\le\sqrt2<3/2$, $|w|_1\le2$, and $|s|,|s-1|<33$. For $p=22$ and $b_k=\sum_{a=1}^q\chi(a)B_k(a/q)/k!$, the model before exponential approximation is
+\[
+ U\sum_{n\le N}\chi(n)n^{-s}+
+ N^{-ij-w}\left[\mu+U\sum_{k=1}^p
+      \frac{(-1)^k b_k q^{k-1}(s)_{k-1}}{N^k}\right].
+\]
+Here $(s)_m$ is the rising factorial and $\mu=q^{-1}\sum_a\chi(a)$. Shifted Euler--Maclaurin on the common endpoint bounds the Euclidean error by $33N(55q/N)^{22}$: integrate the $p$th derivative against the periodic Bernoulli remainder, use $|B_p(x)|/p!\le1$ on a period and bound $|s+k|\le33+p$. The common logarithm grid has denominator $S=2^{320}$. The error of each rounded logarithm is $e_\ell=S^{-1}+3(h+1)9^{-80}$ with $h=1+\lfloor\log_2N\rfloor$, by the 80-term atanh series with argument at most $1/3$. For $e^{-ij\log n}$ use 52 Taylor terms at $-ij\ell_n/512$, of modulus less than one, then nine squarings. The initial error is bounded by $3/52!+312/S$, each squaring updates $v\mapsto3v+2/S$ for $v<1$, and the log error costs at most $32e_\ell$.
+
+For $e^{-w\log n}$ use degree 128, with coefficient rounding after each recurrence. Its uniform error is bounded by
+\[
+ \frac{2(2h)^{129}}{129!}+\frac{129N\,2^{128}}S+8N^2e_\ell.
+\]
+The first term is the geometric majorant for the Taylor tail, the second follows by summing coefficient errors bounded by $N/S$, and the last bounds the exponential perturbation when $|w|e_\ell\le1/2$. The program sums the product errors over the head and through the exact rational Bernoulli endpoint, including rounding, and checks a total below $2^{-20}$ for every model. For fast Sturm chains we round retained real and imaginary coefficients down to $2^{-64}$ and drop a high-degree tail. For coefficients $c_k$ before compression and $d_k$ after (zero beyond truncation), the program checks $\sum_k|c_k-d_k|_1(3/2)^k\le2^{-20}$. Hence the compressed polynomial approximates $F$ uniformly to $e=2^{-19}$. All computations in these checks are integer or rational.
+
+\paragraph{Result.} All $832$ rectangles pass the strict boundary test with $b=2^{-14}$. All $416$ right rectangles have zero winding, and every left rectangle has winding zero or one. The compressed degrees range from 8 to 23. The table counts positive-height zeros with multiplicity across the indicated character tables. Digits encode exponents of $i$ on units in increasing residue order, with residue 0 at modulus 1.
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$q$ & Phases & $0<\Im s<16$ & $16<\Im s<32$\\\midrule
+1 & 0 & 1 & 3\\
+3 & 00 & 1 & 3\\
+3 & 02 & 3 & 6\\
+4 & 00 & 1 & 3\\
+4 & 02 & 3 & 7\\
+5 & 0000 & 1 & 3\\
+5 & 0132 & 4 & 7\\
+5 & 0220 & 3 & 8\\
+5 & 0312 & 4 & 8\\
+8 & 0000 & 1 & 3\\
+8 & 0022 & 5 & 9\\
+8 & 0202 & 3 & 7\\
+8 & 0220 & 5 & 9\\
+\midrule
+\multicolumn{2}{r}{Total} & 35 & 76\\\bottomrule
+\end{tabular}
+\end{center}
+Indeed Rouch\'e transfers the counts to $F$. The reflection $\rho\mapsto1-\bar\rho$ preserves the zeros in the left rectangle for each primitive character by its functional equation and conjugation. For induced characters the extra Euler factors are nonzero for $\Re s>0$, and the principal regularizer has no zero at the removed pole. A unique zero must therefore be on the critical line, and its counted multiplicity is one. Conjugate character tables give the result for negative heights. These $111$ occurrences include the same primitive zero at different induced levels. The list of occupied unit cells is recorded in \texttt{replay.txt}. See \href{https://dlmf.nist.gov/25.15}{DLMF, section 25.15} for the functional equation and induction formulas.
+
+On a zero-free cell $|F|\ge b-e$. On a winding-one cell let $\rho$ be the certified simple zero. The holomorphic nonvanishing quotient $F(s)/(s-\rho)$ has boundary modulus at least $(b-e)/\operatorname{diam}D$, hence the same interior bound. Here $\operatorname{diam}D=\sqrt5/2<3/2$. Since $b-e=(31/32)b$, we obtain throughout the whole tabulated family
+\[
+ \boxed{\quad |F(s)|\ge 2^{-15}\delta\qquad
+  (0<\delta\le1,\quad 1/2+\delta\le\Re s\le2,\quad |\Im s|\le32).\quad}
+\]
+For a character induced from a primitive character of conductor $f$ in the table, append the factor $\prod_{p\mid q,\,p\nmid f}(1-p^{-1/2})$ to the lower bound. It follows directly by comparing the missing Euler factors. For the original $13$ character tables the boxed bound already includes all their factors. This extends the verified height from 16 to 32. It gives a finite input where the validity of the boundary certificate is established; the contour heights needed for the unrestricted arithmetic sentence grow without bound.

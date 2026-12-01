@@ -1,0 +1,96 @@
+\section{A single exponent that bounds every positive layer}\label{sec:spectrum}
+
+Let $p\ge2$ be an integer base and $F$ any of the packet's monic polynomials of degree $d$. Its leading coefficient is implicit. Write $w$ for the base-$p$ word of lower coefficients and $C_F(k)$ for the literal \texttt{rootDegree} evaluated with these data. For $k>0$ the outer scan ranges over $1\le e\le d$. The inner scan counts all lower words $a<p^e$ for which the degree-$e$ monic has both the \texttt{irred} and the \texttt{divides} bits set. Denote this count by $N_e$. The exponent occurs only in the outer guard. The separate branch at $k=0$ returns $d$.
+
+\begin{theorem}[Two closed object derivations]\label{th:spectrum}
+For all packet inputs, $p\ge2$ and $k\ge1$, the repository's intuitionistic object calculus proves
+\[
+ C_F(k)=C_F\bigl(\gcd(k,d!)\bigr),\qquad C_F(k)\le C_F(d!).
+\]
+Both statements have empty-context derivations closed over the six input variables. They hold at composite bases and include degree zero, with $0!=1$.
+\end{theorem}
+
+The maximum in the second statement is attained at $d!$. Thus the unrestricted budget $C_F(k)\le d$ on the positive layers is equivalent to the single test $C_F(d!)\le d$. The choice of $d!$ uses an existing object theorem for all of its small divisors.
+
+\begin{proof}
+The compiled inner sum has an unused $k$ in its environment. Unroll the source expressions for the two masks, then use quantifier-free induction on the length of the inner prefix to identify its value for any two exponents. This gives the same $N_e$ in both scans. Let
+\[
+  D_d(k,l)\ \Longleftrightarrow\
+  \forall t\,[t+1\le d\ \Longrightarrow\ (t+1\mid k\ \Longrightarrow\ t+1\mid l)].
+\]
+Under $D_d(k,l)$ the $e$th contribution for $k$ is at most its contribution for $l$. The packet's modular reduction agrees with the stock remainder at the positive divisor $e$. Decide whether the remainder at $k$ is zero. In the zero branch the implication supplies a zero remainder at $l$, and both contributions equal $eN_e$. In the successor branch the first contribution is zero. The outer induction has the quantifier-free invariant that, if $j\le d$, the prefix of length $j$ at $k$ is at most the prefix at $l$. The premise $D_d(k,l)$ stays outside the induction formula.
+
+The stock factorial proof gives $e\mid d!$ for $1\le e\le d$. The Euclidean invariant therefore gives
+\[
+ e\mid k\quad\Longleftrightarrow\quad e\mid\gcd(k,d!)\qquad(1\le e\le d).
+\]
+Apply the prefix inequality in both directions and apply it once with $l=d!$. Read the compiled positive branch again at the two arguments. The factorial is positive. A zero value of $\gcd(k,d!)$ would force $k=0$ by the stock Euclidean invariant. Closing the six quantifiers gives \texttt{rootProjectionClosed} and \texttt{rootMaximumClosed} in \texttt{spectrum/DegreeSpectrum.lean}.
+\end{proof}
+
+\paragraph{A universal conclusion from one ground computation.}
+For fixed numerical $d,H,u,v,p$, one calculation of the truncated difference $C_F(d!)\mathbin{\dot-}b$ suffices for an object proof of $\forall j\ C_F(j+1)\le b$ if its value is zero. Apply the repository's ground evaluation theorem to this literal term and compose with Theorem~\ref{th:spectrum}. For $p=2$, $F=X^2-1$, the kernel checked that the single calculation gives $b=1$. The earlier lower bound for the cyclotomic packet then gives
+\[
+                 \vdash_{\mathrm{iPRA}}\ \forall j\quad C_{X^2-1}(j+1)=1
+                 \qquad (p=2).
+\]
+The separate branch at zero returns $2$. Using zero as the maximum layer in \texttt{rootDegree} would miss this distinction. This specialization fixes the base and dividend before the computation. The two theorems of Section~\ref{sec:spectrum} themselves quantify over those parameters.
+
+\section{An orbit certificate for the complete degree profile}\label{sec:orbit}
+
+For $F=X^m-1$, a single coefficient field describes the whole list of factor degrees, including at primes dividing $m$. The merged report derives the gcd reading by testing each irreducible in its own quotient field against $X^{p^k}-X$. The construction below labels every factor simultaneously in a field independent of $k$. Its verifier can work entirely with polynomials of degrees bounded in $m$.
+
+\begin{theorem}[Complete degree profile]\label{th:orbit}
+Let $p$ be prime, $m=p^a s\ge1$ and $(s,p)=1$. Write $h=\operatorname{ord}_s(p)$, using $\operatorname{ord}_1(p)=1$ throughout. There is a finite-field presentation by a degree-$h$ monic and an element $\zeta$ of order $s$. For the orbits $O$ of $i\mapsto pi\bmod s$, the polynomials
+\[
+       G_O(T)=\prod_{i\in O}(T-\zeta^i)
+\]
+are precisely the distinct irreducible monics accepted on $T^m-1$. Each has degree $|O|$. In particular the exact maximum of $C_{T^m-1}(k)$ over $k\ge1$ is $s$, first attained at $k=h$. The function depends only on $\gcd(k,h)$. For $e\ge1$,
+\[
+       eN_e=\sum_{\substack{r\mid s\\ \operatorname{ord}_r(p)=e}}\varphi(r),
+       \qquad C_{T^m-1}(k)=\gcd(s,p^k-1)=\gcd(m,p^k-1)\quad(k>0).
+\]
+\end{theorem}
+
+\paragraph{Constructing the field.}
+Use monic division over $\mathbb F_p$ to define $Q_r$ for $r\mid s$ in ascending order. Divide $T^r-1$ by the product of the $Q_t$ for proper divisors $t\mid r$. To justify exact division, induct simultaneously on the list of divisors. Each earlier $Q_t$ divides $T^r-1$ when $t\mid r$. Pairwise coprime monics dividing one polynomial have a product dividing it, by the polynomial Euclidean identity. Also $T^r-1$ is squarefree, since $r\ne0$ in $\mathbb F_p$ and $T$ does not divide its constant term. Hence the new cofactor is coprime to every factor removed. For an earlier $t$ not dividing $r$, any common factor of the new cofactor and $Q_t$ divides $T^{\gcd(t,r)}-1$. Its exponent is a proper divisor of $t$, whose factors were removed in constructing $Q_t$. The binomial gcd identity follows by repeatedly using $T^u-1=T^{u-v}(T^v-1)+(T^{u-v}-1)$ for $u\ge v$, with $T^0-1=0$. Since $\sum_{t\mid r}\varphi(t)=r$ by counting integers of each gcd with $r$, induction gives $\deg Q_r=\varphi(r)>0$.
+
+Select a positive-degree monic divisor $f$ of $Q_s$ of smallest degree, resolving ties by least word. The search succeeds since $Q_s$ qualifies. A proper factor of $f$ would be a smaller candidate. Work in $K=\mathbb F_p[T]/f$. A nonzero reduced word $u$ has $\gcd(u,f)=1$, and extended division returns $v$ with $uv=1\bmod f$. Every element of this field has exactly $\deg f$ base-$p$ digits after padding. Now $\zeta=T\bmod f$ satisfies $\zeta^s=1$. Its order cannot be a proper divisor $r\mid s$, since $Q_s$ is coprime to $T^r-1$. This construction includes $Q_1=T-1$.
+
+\paragraph{Identifying the accepted words.}
+The $s$ powers $\zeta^i$ are distinct and are all roots of $T^s-1$. Repeated linear division gives its monic product formula. In characteristic $p$, $T^m-1=(T^s-1)^{p^a}$. Frobenius acts on the root list by multiplication by $p$ on indices. Its fixed coefficients in $K$ are exactly $\mathbb F_p$, since $X^p-X$ has at most $p$ roots and every element of the base field is a root. Each orbit product therefore has base coefficients. A nonconstant base-field factor of $G_O$ has a root on the orbit, and its roots are closed under Frobenius. It must contain the whole orbit, proving $G_O$ irreducible. More explicitly, a positive-degree monic divisor $U$ of a product of marked linear factors must vanish at a listed root. Otherwise evaluating $UV=\prod_j(T-r_j)$ at $r_1$ forces $V(r_1)=0$. Divide $V$ by $T-r_1$, cancel the monic and iterate to an impossible degree equation. This reasoning permits repeated roots.
+
+Conversely, a monic irreducible divisor $U$ of $T^m-1$ has a root $\zeta^i$ by that argument. Its Frobenius conjugates are also roots. Divide $U$ over the base field by $G_O$ for the orbit of $i$. The remainder has degree $<|O|$ and vanishes at all $|O|$ orbit points, hence is zero. Irreducibility gives $U=G_O$. For $i=1\bmod s$, both $f$ and $G_O$ are monic irreducibles vanishing at $\zeta$. Division in the defining quotient gives $f\mid G_O$, hence $\deg f=h$. The case $s=1$ gives one root and one orbit.
+
+Each polynomial divisibility used for acceptance gives the monic quotient word of degree $m-e$ in $[0,p^{m-e})$. Conversely each accepting \texttt{divides} witness supplies exactly those coefficient identities. The \texttt{irred} mask tests all the positive degrees strictly below $e$ and all their canonical lower words. This identifies the algebraic list with the actual two masks. At $H=u=0,v=1$, the source's \texttt{residueWord} has constant coefficient $p-1$ and its other lower coefficients vanish.
+
+\paragraph{Counting the cycles.}
+An index of additive order $r$ in $\mathbb Z/s$ has orbit size $\operatorname{ord}_r(p)$, and there are $\varphi(r)$ such indices. The points in cycles whose lengths divide $k$ are exactly the solutions of $(p^k-1)i=0\bmod s$. Euclidean division counts $\gcd(s,p^k-1)$ solutions. Since $p\nmid p^k-1$, adjoining the factor $p^a$ does not change this gcd. All cycle lengths divide $h$ and the orbit at $1$ has length $h$, proving the first attainment assertion. For $m=84$ and $p=2$ one obtains $s=21,h=6$ and
+\[
+           C(k)=1+2[2\mid k]+6[3\mid k]+12[6\mid k].
+\]
+The maximum is $21$ even though the target degree is $84$.
+
+\paragraph{Bounds for a first-order implementation.}
+\begin{itemize}
+\item Trial division through $m$ supplies $s$, its divisor list and each order. Canonical base-field factors have degree at most $m$, and the scan at degree $e$ has bound $p^e$. After the existence proof, the implementation may scan only degree $h$ for a divisor of $Q_s$. The argument works for every irreducible divisor of $Q_s$, so every such divisor has degree $h$. A degree-$h$ divisor is consequently irreducible.
+\item In monic division normalize each coefficient after subtraction and cancel one leading term at a time. In extended division update two coefficient rows alongside the polynomial remainders. Each nonzero remainder has smaller degree. At most $m+1$ divisions are needed for input degrees at most $m$. Each quotient has degree at most $m$, so B\'ezout entries starting at the identity have degree at most $m(m+1)$ even under this coarse estimate. Normalize nonzero leading scalars by $c^{p-2}$. Polynomial equalities are bounded conjunctions of digit equalities.
+\item Field multiplication needs at most $2h-1$ base coefficients before reduction. An orbit polynomial uses at most $s+1$ field words below $p^h$. Each orbit loop has length at most $s$. The root bound uses induction on a finite list of marked distinct roots, and the inverse of a nonzero element is supplied by the bounded extended division. For $s>1$, computing $p^k\bmod s$ uses only stored residues below $s$ between multiplications.
+\item A bounded quantifier over a decidable digit predicate is represented by a primitive-recursive product or a clipped sum of bits. Its recursion proves its prefix rule by quantifier-free induction. Use a least qualifying index with a separate failure bit for each bounded search. The preceding proof establishes success on the specified inputs for the field presentation and orbit decomposition.
+\end{itemize}
+This finite-algebra proof gives an alternative to preserving divisibility at every step of the original residual scan. An object derivation along the orbit route still requires the coefficient identities for division and the correspondence between the constructed lists and the literal boolean programs for variable $m,p$. The previous section and the next section give object proofs for different parts of that interface.
+
+\paragraph{Replay.}
+The file \texttt{spectrum/orbits.py} reconstructs the field, forms every $G_O$, checks coefficient descent and the exact factorization of $T^s-1$. For sixteen small pairs it independently runs the literal monic-quotient and irreducibility searches and compares the two sets of words. Ten additional examples include degree-$12$ fields and repeated factors. For each example it tests the gcd count across two complete periods and at exponent $1{,}234{,}567$.
+
+\subsection{Supplying the two short B\'ezout rows from the orbit list}
+There is a direct connection between this certificate and the native quotient proof below. For two distinct orbit factors $G,H$, put $M=T^s-1$. The certified list gives $M=GHB$ by multiplying the other orbit factors to obtain $B$. In $\mathbb F_p[T]$ one has
+\[
+                 (T/s) M'-M=1 .
+\]
+Apply the product rule after setting $D=HB$. The two polynomials
+\[
+          U_0=(T/s)D'-D,\qquad V_0=(T/s)G'B
+\]
+satisfy $U_0G+V_0H=1$. Take the monic division $U_0=QH+U$ and set $V=V_0+QG$. Then $UG+VH=1$ with $\deg U<\deg H$ when $U\ne0$. If $V\ne0$, the equality $VH=1-UG$ implies $\deg V<\deg G$ since $G,H$ have positive degree. These bounds allow both coefficient words to fit \emph{the current residual degree} whenever it admits the two marked factors, even at a late stage of peeling. The original degree $m$ can be much larger than that current degree. The only field inverse in this construction after the master factorization is the scalar $s^{-1}\bmod p$. Using $m^{-1}$ here would fail exactly at the primes of repeated reduction.
+
+For a marked pair this gives the premise used in Section~\ref{sec:carry} from the global orbit certificate by multiplication, differentiation and a single monic division. The code \texttt{spectrum/orbit\_rows.py} verifies both coefficient identities and the sharp bounds on every ordered pair in seven examples. It supplies local witnesses over the base field. A uniform object proof on this route must still obtain and verify the master factorization for variable $p,m$ and derive the polynomial differentiation identity with the compiled coefficient operations.
