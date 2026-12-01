@@ -1302,6 +1302,80 @@ Packet notes: [`README.md`](packages/common_discriminant_research/README.md).
 
 <sub>Also in `common_discriminant.tex`, not listed: 6 lemmas, 1 remark.</sub>
 
+## common_divisor_exponents
+
+**The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems** — [`paper.tex`](packages/common_divisor_exponents/paper.tex)
+
+Packet notes: [`README.md`](packages/common_divisor_exponents/README.md).
+
+**Theorem** (Mixed-parameter intersection law) · `thm:mixed`
+
+> For fixed $`k\ge2`$, almost surely the following hold.
+>
+> **1\.** If $`D\gt 0`$, then $`\dim_{\mathrm H} J=D`$, and for every $`a\in(0,1)`$,
+>
+> ```math
+> \dim_{\mathrm H}(J\cap(0,a))=\dim_{\mathrm H}(J\cap(1-a,1))=D.
+> ```
+>
+> **2\.** If $`D\lt 0`$, then $`J=\lbrace 0,1\rbrace`$. If $`D=0`$, then $`\dim_{\mathrm H} J=0`$; whether there are additional common points at the critical boundary is not settled here.
+>
+> **3\.** For every compact interval $`I\subset(0,1)`$ and every $`\eta\gt 0`$, for all sufficiently small $`\varepsilon`$ (depending on the realization, $`I`$ and $`\eta`$),
+>
+> ```math
+> M_\varepsilon(\mathbf K;I)\le \varepsilon^{-\max(D,0)-\eta}.
+> ```
+>
+> If $`D\lt 0`$, the stronger conclusion $`M_\varepsilon(\mathbf K;I)=0`$ holds for all sufficiently small $`\varepsilon`$.
+
+**Corollary** (The sharp threshold at parameter one) · `cor:one`
+
+> For independent $`\mathop{\mathrm{PD}}(1)`$ partitions,
+>
+> ```math
+> \boxed{\quad \dim_{\mathrm H} J=\max\lbrace 1-k(1-\log2),0\rbrace .\quad}
+> ```
+>
+> The values for $`k=1,2,3`$ are $`\log2`$, $`2\log2-1`$, and $`3\log2-2`$, respectively. If $`k\ge4`$, $`J=\lbrace 0,1\rbrace`$ almost surely. For $`k=2,3`$, the common exponents accumulate at both endpoints in a set of the stated positive Hausdorff dimension.
+
+**Theorem** (Macroscopic abundance and exclusion) · `thm:arith`
+
+> Under the indicated arithmetic inputs:
+>
+> **1\.** For $`k=2,3`$, for every $`a\in(0,1)`$ and $`0\lt \eta\lt D_k`$,
+>
+> ```math
+> \lim_{\varepsilon\downarrow0}\liminf_{X\to\infty}
+>  \mathbb P\left(M_\varepsilon(\mathbf K_X;[0,a])\ge
+>            \left\lceil\varepsilon^{-D_k+\eta}\right\rceil\right)=1.
+> ```
+>
+> In addition, the interval can be kept away from zero at arbitrarily high limiting probability: for every $`\gamma\gt 0`$ there is a fixed $`\delta\in(0,a)`$ such that the liminf in [eq:abundance], with $`[\delta,a]`$ in place of $`[0,a]`$, is at least $`1-\gamma`$.
+>
+> **2\.** For $`k=2,3`$, any fixed compact $`I\subset(0,1)`$ and any $`\eta\gt 0`$ satisfy
+>
+> ```math
+> \lim_{\varepsilon\downarrow0}\limsup_{X\to\infty}
+>  \mathbb P\left(M_\varepsilon(\mathbf K_X;I)\ge
+>           \left\lceil\varepsilon^{-D_k-\eta}\right\rceil\right)=0.
+> ```
+>
+> **3\.** If $`k\ge4`$, then for every compact $`I\subset(0,1)`$ and *every* deterministic sequence $`\varepsilon_X\gt 0`$ tending to zero,
+>
+> ```math
+> \boxed{\quad \lim_{X\to\infty}\mathbb P(M_{\varepsilon_X}(\mathbf K_X;I)\gt 0)=0.\quad}
+> ```
+>
+> Equivalently, with probability tending to one there is no $`t\in I`$ and no tuple of divisors $`d_i\mid m_i`$ satisfying $`m_i^{t-\varepsilon_X}\le d_i\le m_i^{t+\varepsilon_X}`$ simultaneously for all $`i`$.
+>
+> In the marked consecutive case all applicable conclusions hold conditional on every prescribed pair of residues. In (1) there also exists a deterministic tolerance $`\varepsilon_X\downarrow0`$, possibly arbitrarily slowly, for which the unconditional or conditional probability in [eq:abundance] tends to one along the single limit $`X\to\infty`$.
+
+**Corollary** (Consecutive integers of either Liouville sign) · `cor:sign`
+
+> For every $`a\in(0,1)`$ and $`0\lt \eta\lt 2\log2-1`$, there is a deterministic $`\varepsilon_X\downarrow0`$ such that, for a density tending to one within each of the four classes of $`(\lambda(n),\lambda(n+1))`$, the two divisor sets of $`n,n+1`$ admit at least $`\lceil\varepsilon_X^{-2\log2+1+\eta}\rceil`$ separated common approximate exponents in $`[0,a]`$. The tolerance can be chosen common to all four classes. Here density within a class means the ratio of the number satisfying the property to the number in that class up to $`X`$; $`\lambda(m)=(-1)^{\Omega(m)}`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
+
 ## connected_counting_research
 
 **Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets** — [`paper.tex`](packages/connected_counting_research/paper.tex)
@@ -6832,6 +6906,257 @@ Packet notes: [`README.txt`](packages/quantum_energy_density_2026-12-01/README.t
 
 <sub>Also in `quantum_energy_density.tex`, not listed: 1 definition, 3 lemmas.</sub>
 
+## quantum_recombination_phase_transition
+
+**Two scales of quantum decorrelation — A sharp entanglement threshold, a universal cut-size transition, and the entropy spectrum of weighted recombination** — [`paper.tex`](packages/quantum_recombination_phase_transition/paper.tex)
+
+Packet notes: [`README.txt`](packages/quantum_recombination_phase_transition/README.txt).
+
+Imported inputs, stated below but not proved in the packet: Proposition (Imported weighted-donor identity) `prop:import`.
+
+**Theorem** (Unified asymptotic) · `thm:unified`
+
+> Fix $`\alpha\gt 0`$, let $`\varepsilon_n=e^{-\alpha n^2}`$, and take integer $`t`$ with $`t/n`$ in a fixed compact subset of $`(0,\infty)`$. Then
+>
+> ```math
+> \begin{aligned}
+> z&=(1+o(1))\sqrt{\varepsilon_n}\,m^ta^{nt},\\
+>  D&=(1+o(1))\varepsilon_n m^ta^{nt/2}
+>                  \bigl(2^{n-1}+n e^{tb/2}\bigr),\\
+>  \log\frac zD
+>  &=\frac{\alpha n^2-nht}{2}
+>     -\log\bigl(2^{n-1}+n e^{tb/2}\bigr)+o(1).
+> \end{aligned}
+> ```
+>
+> All errors are uniform when $`\alpha`$ and $`t/n`$ range in fixed compact subsets of $`(0,\infty)`$.
+
+**Corollary** (Balanced-cut and one-site-cut regimes) · `cor:phase`
+
+> If $`p`$ is nonuniform, set
+>
+> ```math
+> \alpha_c=\frac{2h\log2}{b}.
+> ```
+>
+> For a uniform law set $`\alpha_c=+\infty`$.
+>
+> **1\.** If $`0\lt \alpha\lt \alpha_c`$, then uniformly for $`t=\alpha n/h+O(1)`$,
+>
+> ```math
+> \log(z/D)=\frac n2(\alpha n-ht-2\log2)+\log2+o(1).
+> ```
+>
+> The threshold is governed by the exponentially many balanced cuts, with candidate boundary
+>
+> ```math
+> t_B(n)=\frac{\alpha n-2\log2}{h}+\frac{2\log2}{nh}.
+> ```
+>
+> For every fixed $`\delta\gt 0`$, all sufficiently large $`n`$ have GME at every integer $`t\le t_B(n)-\delta/n`$, and biseparability at every integer $`t\ge t_B(n)+\delta/n`$.
+>
+> **2\.** If $`p`$ is nonuniform and $`\alpha\ge\alpha_c`$, then uniformly for $`t=\alpha n/h+O(1)`$,
+>
+> ```math
+> \log(z/D)=\frac{\alpha n^2-(nh+b)t}{2}-\log n+o(1).
+> ```
+>
+> The threshold is governed by the $`n`$ one-site cuts, with candidate boundary
+>
+> ```math
+> t_E(n)=\frac{\alpha n^2-2\log n}{nh+b}
+>  =\frac{\alpha n}{h}-\frac{\alpha b}{h^2}+o(1).
+> ```
+>
+> For every fixed $`\delta\gt 0`$, all sufficiently large $`n`$ have GME at every integer $`t\le t_E(n)-\delta/n`$, and biseparability at every integer $`t\ge t_E(n)+\delta/n`$.
+>
+> The candidate boundaries are real numbers used to locate integer rounds; no noninteger tensor power channel is asserted. In particular the first biseparable round is $`t_B(n)+O(1)`$ or $`t_E(n)+O(1)`$, respectively.
+
+**Proposition** (Logistic profile for the cut-size contributions)
+
+> Suppose $`p`$ is nonuniform. Normalize the summands of $`D`$ to a probability law on $`\lbrace 1,\ldots,n-1\rbrace`$:
+>
+> ```math
+> \nu_{n,t}(k)=\frac{\binom nk\sqrt{d_kd_{n-k}}}{2D}.
+> ```
+>
+> Let $`\beta_n`$ be the law of a Binomial$`(n,1/2)`$ variable conditioned to lie in $`\lbrace 1,\ldots,n-1\rbrace`$, and set
+>
+> ```math
+> u_{n,t}=\frac{tb}2-n\log2+\log(2n),\qquad
+>  \ell(u)=\frac{e^u}{1+e^u}.
+> ```
+>
+> In the regime of Theorem [thm:unified],
+>
+> ```math
+> \left\|\nu_{n,t}-\left[(1-\ell(u_{n,t}))\beta_n
+>   +\ell(u_{n,t})\frac{\delta_1+\delta_{n-1}}2\right]\right\|_{\rm TV}
+>  \longrightarrow0.
+> ```
+>
+> Thus the cut-size phase change has width $`O(1)`$ in integer rounds and is centered at
+>
+> ```math
+> \frac{2}{b}\bigl(n\log2-\log(2n)\bigr).
+> ```
+>
+> If $`u_{n,t}`$ converges to $`u`$ along an integer sequence, the limiting branch weight is $`\ell(u)`$; the formula with $`u_{n,t}`$ itself requires no convergence or noninteger time convention.
+
+**Theorem** (Gaussian cutoff at Shannon entropy) · `thm:clt`
+
+> Suppose $`p`$ is nonuniform, equivalently $`V\gt 0`$. If integers $`t=t_n`$ satisfy
+>
+> ```math
+> t=\frac{L}{H}+z\sqrt{\frac{VL}{H^3}}+o(\sqrt L)
+> ```
+>
+> for a fixed real $`z`$, then $`\eta_n(t)\to\Phi(-z)`$, where $`\Phi`$ is the standard normal distribution function. Integer rounding by a bounded amount has no effect.
+>
+> More explicitly, let $`M_3=\mathbb E|Y-H|^3`$, and let $`C_{\rm BE}`$ be any valid absolute constant in the iid Berry–Esseen theorem. For every $`n\ge2,t\ge1`$,
+>
+> ```math
+> \left|\eta_n(t)-\Phi\left(\frac{L-tH}{\sqrt{tV}}\right)\right|
+>  \le\frac1{n-1}+
+>  \frac1{\sqrt t}\left(\sqrt{\frac2{\pi V}}+
+>        \frac{3C_{\rm BE}M_3}{V^{3/2}}\right).
+> ```
+
+**Theorem** (Full logarithmic tail exponents) · `thm:LD`
+
+> Let $`t_n`$ be integers with $`t_n/\log n\to c\in(0,\infty)`$. For every full-support $`p`$ with at least two entries,
+>
+> ```math
+> \begin{aligned}
+> -\frac{\log\eta_n(t_n)}{\log n}&\longrightarrow I_+(c)
+>    :=\max_{0\le s\le1}\left\lbrace -s-c\log\sum_i p_i^{1+s}\right\rbrace ,\\
+>  -\frac{\log(1-\eta_n(t_n))}{\log n}&\longrightarrow I_-(c)
+>    :=\max_{0\le s\le1}\left\lbrace s-c\log\sum_i p_i^{1-s}\right\rbrace .
+> \end{aligned}
+> ```
+>
+> In particular, $`I_+(c)=0`$ for $`c\le1/H`$ and $`I_-(c)=0`$ for $`c\ge1/H`$.
+
+**Theorem** (Escort thresholds and Gaussian endpoint windows) · ``
+
+> For $`a\in\lbrace 0,1,2\rbrace`$ define
+>
+> ```math
+> q_a(i)=\frac{p_i^a}{Z_a},\qquad
+>  h_a=\sum_iq_a(i)(-\log p_i),\qquad
+>  v_a=\mathop{\mathrm{Var}}_{q_a}(-\log p_i).
+> ```
+>
+> If $`p`$ is nonuniform, then $`h_2\lt H=h_1\lt h_0`$ and all three variances are positive. The rate functions in Theorem [thm:LD] have the following three-branch descriptions:
+>
+> ```math
+> I_+(c)=
+>  \begin{cases}
+>  0,&c\le1/H,\\
+>  -s-c\log Z_{1+s},\quad h_{1+s}=1/c,
+>       &1/H\lt c\lt 1/h_2,\\
+>  c(-\log Z_2)-1,&c\ge1/h_2,
+>  \end{cases}
+> ```
+>
+> where the middle branch has a unique $`s\in(0,1)`$, and
+>
+> ```math
+> I_-(c)=
+>  \begin{cases}
+>  1-c\log r,&c\le1/h_0,\\
+>  s-c\log Z_{1-s},\quad h_{1-s}=1/c,
+>       &1/h_0\lt c\lt 1/H,\\
+>  0,&c\ge1/H.
+>  \end{cases}
+> ```
+>
+> There are also exact leading constants and endpoint crossover profiles. For integers $`t_n`$ with $`t_n/\log n\to c`$,
+>
+> ```math
+> \begin{aligned}
+> \eta_n(t_n)&\sim \frac n2 Z_2^{t_n},&&c\gt 1/h_2,\\
+>  1-\eta_n(t_n)&\sim \frac{r^{t_n}}n,&&0\lt c\lt 1/h_0.
+> \end{aligned}
+> ```
+>
+> For every fixed real $`z`$, the sharper integer scalings give
+>
+> ```math
+> \begin{aligned}
+> t_n&=\frac L{h_2}+z\sqrt{\frac{v_2L}{h_2^3}}+o(\sqrt L)
+>  &&\Longrightarrow&
+>  \frac{\eta_n(t_n)}{(n/2)Z_2^{t_n}}&\longrightarrow\Phi(z),
+>  \\
+>  t_n&=\frac L{h_0}+z\sqrt{\frac{v_0L}{h_0^3}}+o(\sqrt L)
+>  &&\Longrightarrow&
+>  \frac{1-\eta_n(t_n)}{r^{t_n}/n}&\longrightarrow\Phi(-z).
+> \end{aligned}
+> ```
+>
+> In particular the leading constants at $`t=L/h_2+o(\sqrt L)`$ and $`t=L/h_0+o(\sqrt L)`$ are, respectively, $`nZ_2^t/4`$ and $`r^t/(2n)`$.
+
+**Proposition** (A common classical witness for all polynomial tails) · `prop:classicalwitness`
+
+> For $`n\ge2`$, let
+>
+> ```math
+> \rho_{n,\varepsilon}
+>   =(1-\varepsilon)|0^n\rangle\langle0^n|
+>     +\varepsilon|1^n\rangle\langle1^n|,\qquad0\lt \varepsilon\lt 1.
+> ```
+>
+> For any random partition routing with expected block count $`K`$, its output $`\sigma`$ satisfies
+>
+> ```math
+> 0\le\frac{n-K}{n-1}
+>        -\frac{\mathop{\mathrm{TC}}(\sigma)}{\mathop{\mathrm{TC}}(\rho_{n,\varepsilon})}
+>  \le \frac{n(1+n\log2)}{(n-1)\log(1/\varepsilon)}.
+> ```
+>
+> Consequently $`\varepsilon_n=\exp(-e^n)`$ gives one sequence of classical binary states attaining all the preceding fixed-$`c`$ polynomial tail exponents and cutoff profiles, with error $`O(ne^{-n})`$ uniformly in $`t`$.
+
+**Theorem** (Uniform approximation by the pure rare-GHZ family) · `thm:samefamily`
+
+> Fix $`\alpha\gt 0`$, $`\varepsilon_n=e^{-\alpha n^2}`$, and $`\rho_n=|\psi_n\rangle\langle\psi_n|`$ from [eq:rareGHZ]. Assuming Proposition [prop:import], for every finite donor law $`w`$,
+>
+> ```math
+> 0\le\eta_n(w)-\frac{\mathop{\mathrm{TC}}(\mathcal R_w\rho_n)}{\mathop{\mathrm{TC}}(\rho_n)}
+>  \le\frac1n+\frac{1+n\log2}{\alpha n(n-1)}.
+> ```
+>
+> This holds uniformly in $`w`$, hence simultaneously at all integer times for every fixed donor law $`p`$. In particular, the same pure-GHZ sequence has the Gaussian relative-correlation profile [eq:introclt] and the GME thresholds in Corollary [cor:phase].
+
+**Corollary** (Exponential relative decorrelation before GME loss) · `cor:separation`
+
+> Write $`Z_2=\sum_i p_i^2`$ and $`H_2(p)=-\log Z_2`$. For every fixed $`c\gt 0`$ and integers $`t_n=cn+O(1)`$,
+>
+> ```math
+> \eta_n(p^{\otimes t_n})=(1+o(1))\frac n2 Z_2^{t_n}
+>  =\exp[-cH_2(p)n+O(\log n)].
+> ```
+>
+> If $`c\lt \alpha/H_\infty(p)`$, then the outputs of [eq:rareGHZ] are still GME for all sufficiently large $`n`$. Consequently a single pure input family can remain genuinely entangled after every state's retained fraction of total correlation has become exponentially small in $`n`$.
+
+Stated in the paper but not proved there:
+
+**Proposition** (Imported weighted-donor identity) · `prop:import`
+
+> Assume the weighted-donor theorem of the ProveIt packet [ProveIt]. If every local dimension is at least two, then
+>
+> ```math
+> \eta_n(w):=\sup_{\rho:\mathop{\mathrm{TC}}(\rho)\gt 0}
+>  \frac{\mathop{\mathrm{TC}}(\mathcal R_w\rho)}{\mathop{\mathrm{TC}}(\rho)}
+>  =\frac{n-\kappa_n(w)}{n-1},\qquad
+>  \kappa_n(w)=\sum_j[1-(1-w_j)^n].
+> ```
+>
+> The supremum is unchanged on restricting to classical diagonal binary states.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
+
 ## quartic_integral_points
 
 **Universal integral-point complexity on smooth quartics with weak approximation — Finite fibers, noncomputable bounds, and $`\Sigma^0_2`$\-complete finiteness** — [`paper.tex`](packages/quartic_integral_points/paper.tex)
@@ -7534,6 +7859,45 @@ Packet notes: [`README.md`](packages/reconstruction_and_bath_research_2026-12-01
 > The same right-hand side is a lower bound on worst-case maximal error.
 
 <sub>Also in `companion/correlated_baths.tex`, not listed: 5 lemmas.</sub>
+
+## reliability_research
+
+**Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation** — [`paper.tex`](packages/reliability_research/paper.tex)
+
+Packet notes: [`README.md`](packages/reliability_research/README.md).
+
+**Theorem** (Main lower bound) · `thm:main`
+
+> Under input A there is a uniformly constructible sequence $`G_n`$ of connected simple 3-regular bipartite graphs with $`N_n=|V(G_n)|=n^{O(1)}`$, $`N_n\ge n`$, and girth $`\Omega(\log N_n)`$ such that, for each field $`F`$ and all sufficiently large $`n`$ (threshold may depend on the characteristic),
+>
+> ```math
+> \boxed{\quad L_F(\mathop{\mathrm{Rel}}_{G_n}),\ \underline L_F(\mathop{\mathrm{Rel}}_{G_n})\ \ge\ N_n^{c_0(\log N_n)^{1/3}}\quad}
+> ```
+>
+> for an absolute $`c_0\gt 0`$. Here $`L`$ is division-free circuit size and $`\underline L`$ is the Laurent-series approximation size in input A. The graph sequence is independent of $`F`$. It can be generated in time polynomial in $`n`$ (with a large absolute exponent). The reliability family belongs to $`\mathsf{VNP}`$ over every field.
+
+**Corollary** (Near-certain reliability) · `cor:box`
+
+> Over $`\mathbb R`$, for every nonempty open rectangular box $`B\subset(0,1)^{N_n}`$, the exact circuit lower bound of Theorem [thm:main] holds for a circuit required to compute $`\mathop{\mathrm{Rel}}_{G_n}`$ only on $`B`$. For any fixed integer $`s`$ below that theorem's border lower bound, no sequence of size-at-most-$`s`$ real arithmetic circuits converges pointwise to $`\mathop{\mathrm{Rel}}_{G_n}`$ throughout $`B`$. On each compact rectangular subbox $`K\subset B`$ with nonempty interior there is a positive (not explicitly estimated) uniform error gap for such circuits.
+>
+> In particular, for any $`0\lt \eta\lt 1`$, the conclusions hold on
+>
+> ```math
+> B_\eta=\left(1-\frac{\eta}{N_n},1\right)^{N_n},
+> \qquad \mathop{\mathrm{Rel}}_{G_n}(\boldsymbol p)\gt 1-\eta\quad(\boldsymbol p\in B_\eta).
+> ```
+
+**Theorem** (Exact profile) · `thm:algorithm`
+
+> Under input B, given $`H`$ and these rational probabilities, all $`M+1`$ coefficients of $`P_H`$ are computable deterministically in
+>
+> ```math
+> \boxed{\quad \mathop{\mathrm{poly}}(N+S)\,2^{O(S/\sqrt{\log(S+2)})}\quad}
+> ```
+>
+> bit operations, with polynomial working space. Here $`N`$ may include the size of the constructed network or its padded topology, if explicitly supplied. With bounded bit-length probabilities the bound is $`\mathop{\mathrm{poly}}(N+M)2^{O(M/\sqrt{\log(M+2)})}`$. The same asymptotic bound up to polynomial factors gives exact success-conditioned sampling, when success has positive probability, using an expected polynomial number of random bits.
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
 ## research_theorems_2026-11-30
 
@@ -9086,6 +9450,32 @@ Packet notes: [`README.md`](packages/sparse_reconstruction_2026-11-30/README.md)
 > More precisely, the finite-budget theorem of this paper gives $`\mathcal I_n^*(k)\asymp\min\lbrace \mathcal I_n^{\rm full},kA_n\rbrace`$, with the universal constants of Theorem [thm:sensor-law]. Hence a sequence of budgets has a positive limiting lower bound on achievable information exactly when $`\liminf_n k_nA_n\gt 0`$. Any budget $`o(A_n^{-1})`$ gives information tending to zero.
 
 <sub>Also in `paper.tex`, not listed: 1 assumption.</sub>
+
+## spectral_permanent_research
+
+**Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices** — [`paper.tex`](packages/spectral_permanent_research/paper.tex)
+
+Packet notes: [`README.md`](packages/spectral_permanent_research/README.md).
+
+**Theorem** (Local hardness on symmetric involutions) · `thm:main`
+
+> Assume (P). There are explicit algebraic centers $`Q_m^0`$ and constants $`b\gt 0,m_0`$ such that for every $`m\ge m_0`$ and every $`r\gt 0`$, the exact and Laurent border complexities of $`\mathop{\mathrm{per}}`$ on $`\mathcal S_{m,r}`$ exceed
+>
+> ```math
+> \exp\bigl(b(\log(2m))^{4/3}\bigr).
+> ```
+>
+> The same bound holds for pointwise approximation by sequences of real circuits of that bounded size. The constants in the bound are independent of $`r`$, which can depend arbitrarily on $`m`$. The exact and Laurent border statements also hold if only rational inputs in the promise set are required.
+
+**Theorem** (Positive definite, fixed spectrum) · `thm:spd`
+
+> Assume (P). With the same centers and some absolute $`b'\gt 0`$, for every sufficiently large $`m`$ and every $`r\gt 0`$, at most $`m`$ parameters $`\alpha\in(0,1)`$ can have Laurent border complexity of $`\mathop{\mathrm{per}}`$ on $`\mathcal M_{m,r,\alpha}`$ at most $`\exp(b'(\log(2m))^{4/3})`$. Moreover, every fixed transcendental $`\alpha\in(0,1)`$ satisfies the lower bound for all sufficiently large $`m`$ and all $`r\gt 0`$. Both statements apply also to exact circuits and ordinary pointwise approximations. Every promised matrix has diagonal $`1`$, spectrum $`1-\alpha,1+\alpha`$ with equal multiplicities, and condition number $`(1+\alpha)/(1-\alpha)`$.
+
+**Theorem** (Rational bit-model hardness, without (P)) · `thm:bit`
+
+> Fix any rational $`r\gt 0`$. Exact permanent evaluation on rational inputs in $`\mathcal S_{m,r}`$ is #P-hard under polynomial-time Turing reductions. More precisely, one oracle evaluation at order $`8n`$, followed by polynomial-time rational arithmetic and integer square root, recovers the permanent of any $`n\times n`$ zero–one matrix, for all sufficiently large $`n`$. The rational oracle inputs have polynomial bit length.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ## split_prime_cubes
 

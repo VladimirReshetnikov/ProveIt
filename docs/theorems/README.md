@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 113 research packages as delivered, one
+- [`packages/`](packages/) holds 117 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -23,21 +23,21 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (767 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (787 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 727 results have a proof in their paper.
+- 746 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
-- 37 are imported inputs: published or upstream results that a package
+- 38 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (585 results). The other 145 results
+statement or names its label (602 results). The other 147 results
 were checked by reading the paper. That check also recorded whether the proof
 uses one of the package's imported inputs, and it did for 111 of them. A
 note under the result names the input.
@@ -86,6 +86,7 @@ authoritative rendering.
 | [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
 | [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
+| [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
 | [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
 | [cube_variance_asymptotics_2026-12-01](RESULTS.md#cube_variance_asymptotics_2026-12-01) | All-order variance asymptotics on the Boolean cube — An exact polynomial duality, an algebraic six-level constant, and a sharp symmetry penalty | 8 |
 | [cubic_class_number_clusters](RESULTS.md#cubic_class_number_clusters) | Arbitrary class-number contrasts in clusters of almost identical totally real cubic fields — Explicit fundamental units, disjoint ramification, and a smooth full-support joint law | 4 |
@@ -144,6 +145,7 @@ authoritative rendering.
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
 | [quantum_decorrelation_2026-11-28](RESULTS.md#quantum_decorrelation_2026-11-28) | The exact copy cost of erasing quantum correlations — A sharp minimax theorem and the finite-time profile of random recombination | 11 |
 | [quantum_energy_density_2026-12-01](RESULTS.md#quantum_energy_density_2026-12-01) | Subexponential approximation of quantum energy density from exact counting — Arbitrary bounded-degree interactions, vanishing density error, and explicit positive tensor states | 4 |
+| [quantum_recombination_phase_transition](RESULTS.md#quantum_recombination_phase_transition) | Two scales of quantum decorrelation — A sharp entanglement threshold, a universal cut-size transition, and the entropy spectrum of weighted recombination | 10 |
 | [quartic_integral_points](RESULTS.md#quartic_integral_points) | Universal integral-point complexity on smooth quartics with weak approximation — Finite fibers, noncomputable bounds, and $`\Sigma^0_2`$\-complete finiteness | 4 |
 | [quota_factor_research](RESULTS.md#quota_factor_research) | Approximate Counting of Optimal Quota-Constrained Graph Factors — A multiplicity-normalized matching reduction and a two-partition hardness boundary | 5 |
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
@@ -154,6 +156,7 @@ authoritative rendering.
 | [rational_point_universality](RESULTS.md#rational_point_universality) | Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces — Degree eight, contractible real locus, and integral points everywhere locally | 5 |
 | [rational_point_universality_2](RESULTS.md#rational_point_universality_2) | Effective universality of rational and integral points on smooth affine schemes with everywhere good reduction | 9 |
 | [reconstruction_and_bath_research_2026-12-01](RESULTS.md#reconstruction_and_bath_research_2026-12-01) | Gamma universality and infinite mean observation cost in disordered tree reconstruction — A weak-disorder theorem for four-state broadcasting / A sharp correlation threshold for communication through thermal qubit baths | 7 |
+| [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
 | [research_theorems_2026-11-30](RESULTS.md#research_theorems_2026-11-30) | Integer Structure Makes Gaussian Causality Identifiable — Exact polynomial-time discovery, lattice unmixing, and a sharp stability gap / Computably Enumerable Degrees in Finite-Mode Thermal Equilibrium — A degree-seven polynomial realization with a fixed vacuum, fixed energy levels, and unit spectral gap | 14 |
 | [schur_photon_complexity](RESULTS.md#schur_photon_complexity) | Symmetry, entanglement depth, and the cost of a photon coincidence | 14 |
 | [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
@@ -171,6 +174,7 @@ authoritative rendering.
 | [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
 | [sparse_rational_points](RESULTS.md#sparse_rational_points) | Parsimonious smoothification of rational Diophantine problems — Undecidability for sparse quadratic complete intersections with surjective local projections | 4 |
 | [sparse_reconstruction_2026-11-30](RESULTS.md#sparse_reconstruction_2026-11-30) | Sparse observations on noisy trees — Sharp budgets, exact capacity selection, and an iterated-logarithm phase boundary | 6 |
+| [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
 | [split_prime_cubes](RESULTS.md#split_prime_cubes) | Prime-polynomial Hilbert cubes of completely split primes at quadratic logarithmic discriminant height | 5 |
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
