@@ -26,8 +26,11 @@ certificates, and a finite Euler--Maclaurin computation reaching $\Re s=1/2$
 at bounded height for the moduli $1,3,4,5,8$ and the characters they induce.
 Boundary winding certificates for the same model extend this through height
 $16$, with margins proportional to the distance from the critical line and
-$35$ simple zeros at positive height certified on it, and an a priori precision
-bound for such certificates under a wider zero-free hypothesis.
+$35$ simple zeros at positive height certified on it; an exact integer
+Sturm--Cauchy sign test on a compressed model, which needs no boundary mesh,
+extends it through height $32$ with $111$ such zeros. An a priori precision
+bound for such certificates under a wider zero-free hypothesis is also given, with an
+$O(L\log L)$ precision exponent at the endpoint parameters.
 The chapter closes with a primitive recursive
 Cauchy name for a zero, built from an accepted disk by successively nested
 accepted certificates without weak K\"onig's lemma, and with the
@@ -1581,18 +1584,30 @@ at $1$. Section~\ref{sec:wholebox} obtained a constant margin on a box through
 height $3$ for each character of the moduli $1$, $3$, $4$, $5$ and $8$
 \eqref{eq:box-cover}. A larger box touching the line actually contains zeros.
 Its interior margin is obtained here from one-dimensional boundary certificates
-and the reflection symmetry of each primitive character.
+and the reflection symmetry of each primitive character. Two boundary tests are
+used: a ball test along subdivided edges through height $16$
+(Sections~\ref{dsk:zeros-polygon} and~\ref{dsk:zeros-evaluator}), and an exact
+integer sign test on whole edges through height $32$
+(Sections~\ref{dsk:zeros-sturm} and~\ref{dsk:zeros-32}).
 
 \begin{theorem}[A uniform margin on the indicated finite-height family]\label{thm:winding}
 For all thirteen characters of the moduli $1,3,4,5,8$ and for $0<\delta\le1$,
 \[
  \tfrac12+\delta\le\Re s\le2,\quad |\Im s|\le16
-       \quad\Longrightarrow\quad |F_\chi(s)|\ge\frac5{32768}\,\delta.
+       \quad\Longrightarrow\quad |F_\chi(s)|\ge\frac5{32768}\,\delta,
 \]
-The same inequality, multiplied by $\prod_{p\mid q,\,p\nmid f}(1-p^{-1/2})$,
-holds for every character modulo $q$ induced by one of the primitive characters
+and
+\[
+ \tfrac12+\delta\le\Re s\le2,\quad |\Im s|\le32
+       \quad\Longrightarrow\quad |F_\chi(s)|\ge2^{-15}\,\delta.
+\]
+The same inequalities, multiplied by $\prod_{p\mid q,\,p\nmid f}(1-p^{-1/2})$,
+hold for every character modulo $q$ induced by one of the primitive characters
 of conductor $f$ in the table of Section~\ref{dsk:zeros-polygon}.
 \end{theorem}
+The first bound is proved in Section~\ref{dsk:zeros-polygon} and the second in
+Section~\ref{dsk:zeros-32}. Through height $16$ the first has the larger
+constant.
 
 \subsubsection{From a boundary polygon to an interior lower bound}\label{dsk:zeros-polygon}
 For $0\le j<16$ use two closed rectangles of height one with imaginary
@@ -1662,7 +1677,7 @@ portion. Negative ordinates follow by using the conjugate table. For an induced
 character, the extra factors $1-\chi^*(p)p^{-s}$ give the explicit multiplier in
 Theorem~\ref{thm:winding}. A simpler bound for that multiplier is
 $4^{-\omega(q)}\ge q^{-2}$, since $1-2^{-1/2}>1/4$. The ordinary one-sided
-contour at a general cutoff requires heights much larger than $16$
+contour at a general cutoff requires heights much larger than $32$
 (Subsection~\ref{tgt:common-box}).
 \refs{\href{https://dlmf.nist.gov/25.15}{DLMF, \S25.15, induction and functional equation};
 \rsrc{\pinJ}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-8/analytic/section.tex}{earlier box and regularization} (Section~\ref{sec:wholebox})}
@@ -1744,15 +1759,232 @@ Negative heights follow by conjugating the character. The argument principle,
 functional equation, and analytic interpretation of this finite program are
 mathematical inputs. They have not been serialized in \code{Prf PRAAx}.
 
-\subsubsection{A boundary certificate at arbitrary height and its precision}\label{dsk:zeros-precision}
+\subsubsection{A sign test without a boundary mesh}\label{dsk:zeros-sturm}
+Let $P\in\mathbb Q(i)[Z]$ be an approximant on a rational rectangle $D$, and
+suppose a proved estimate gives $\sup_D|F_\chi-P|\le e<b$, where $b$ is a
+positive rational ($P$, $D$, $e$, $b$ and $A$, $C$, $u$, $G$, $k$ below are
+local to this subsubsection and the next). The test first proves $|P|>b$ on
+each of the four edges. Parameterize the edge in the positive orientation by
+$0\le t\le1$ and clear common positive denominators to write $P=(A+iC)/u$,
+$u>0$. Test the integer multiple of
+\[
+             G(t)=A(t)^2+C(t)^2-u^2 b^2
+\]
+for positivity at both endpoints and absence of roots in the open interval. If
+$G$ is nonconstant, the number of distinct roots is the Cauchy index
+$\operatorname{Ind}_0^1(G'/G)$, with the jump from $-\infty$ to $+\infty$
+counted positively. A repeated root of $G$ is still detected: $G'/G$ has a
+simple pole with positive residue at every real root. For constant $G$ its sign
+suffices.
+
+For the next step choose $k\in\{0,1,2,3,4\}$ so that $C+kA$ does not vanish at
+any corner. The preceding test guarantees that each of the four corners forbids
+at most one $k$. On each oriented edge use the same rotation by the nonzero
+scalar $1+ik$. Compute
+\begin{equation}
+       N_D=\frac12\sum_{\text{four edges}}
+             \operatorname{Ind}_0^1\frac{A-kC}{C+kA}.        \label{dsk:eq-sturm-winding}
+\end{equation}
+At an odd crossing of the real axis the index is the crossing direction times
+the sign of the rotated real part. Even contacts contribute zero. The signed
+crossings of the whole real axis sum to zero along a closed path, since the
+rotated imaginary part returns to its initial nonzero sign. Half the signed sum
+weighted by the real sign is therefore the winding obtained by counting only
+positive-ray crossings. Formula \eqref{dsk:eq-sturm-winding} applies even when
+the edge is tangent to the ray. The two components have no common root on the
+edge. In particular $N_D$ counts the interior roots of $P$ with multiplicity.
+The polynomial version of this argument is the Sturm--Cauchy root count.
+\refs{\href{https://arxiv.org/abs/0808.0097}{M.~Eisermann, \emph{The Fundamental Theorem of Algebra Made Effective}}}
+
+Both indices use the same signed remainder routine. Start the chain with
+denominator and numerator. Append the negative Euclidean remainder while the
+divisor is nonzero, dividing each polynomial by positive content if desired.
+The index is the variation at $0$ minus the variation at $1$, dropping zero
+entries at evaluation. At a zero of an intermediate entry its neighbours have
+opposite signs, so the local variation is constant. At a denominator root the
+variation jump gives the index of the pole after cancelling the common
+polynomial factor. If this factor has a root where both polynomials vanish,
+cancelling it first gives the same endpoint variations here, since the
+denominator is nonzero at both endpoints. These observations yield the usual
+signed-remainder formula. The implementation cancels a leading coefficient
+after a positive integer rescaling, preserving the signs used in the proof. If
+the input degree is at most $n$, each division needs at most $n+1$
+leading-term cancellations and there are at most $n+3$ divisions, including the
+possible first swap. From a common coefficient bound $H_0\ge2$ each
+cancellation can use $H_{i+1}=2H_i^2$. This is a primitive recursive storage
+bound. The loop checks require no numerical root separation.
+
+\paragraph{A checked local Sturm rule.}
+The module \codepath{artifacts/part-11/obligations/SturmSigns.lean} supplies an
+empty-context iPRA judgment for the neighbour-sign step of this argument, and
+for that step only. Write $U=p-m$, $W=r-s$ using natural words. At a zero of the
+middle entry, the signed pseudo-remainder identity, including any positive
+content removed, gives
+\[
+      dp+er=dm+es,\qquad 1\le d,e.
+\]
+Here $d,e$ are the positive cleared coefficients, not the approximation error $e$.
+The theorem \code{GRHPort.SturmSigns.signs_closed}, an object derivation under
+\code{PRAAx} with empty hypothesis list of the universal closure
+(\code{univ 6}) of this statement, quantifies all six words and
+proves both $m<p\Leftrightarrow r<s$ and $p<m\Leftrightarrow s<r$ from these
+premises. To see the first implication, if $s\le r$ and $m<p$ then
+$dm+es<dp+er$, a contradiction. Interchanging the two coefficients and the two
+sides gives the converse, and exchanging the components of both differences
+gives the negative case. The derivation uses decidable natural order in the
+object calculus; the module imports only
+\code{IPRADerivations.Core.CommonLemmas} of the pinned repository. The combined
+Lean replay \codepath{artifacts/part-11/kernel/verify_lean.py} compiles the
+module with Lean~4.32.0 at the pinned revision, and the audit lists the host
+axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound} for
+\code{signs_closed} (\codepath{artifacts/part-11/kernel/lean-replay.txt}).
+Connecting the general Euclidean chain, its evaluations, and its endpoint
+variations to this rule still requires a formal derivation.
+
+\paragraph{From the winding to a margin.}
+If $N_D=0$, then $|P|\ge b$ throughout $D$. Indeed for any complex $|w|<b$,
+$P-w$ has the same boundary winding as $P$ and hence has no roots inside. Thus
+$|F_\chi|\ge b-e$ on all of $D$ by the uniform approximation. This implication
+uses the polynomial winding theorem and avoids an argument-principle
+application to the transcendental $F_\chi$. If $N_D>0$, Rouch\'e's theorem
+for the holomorphic $F_\chi$ gives its interior zero count from $e<b$. This
+additional analytic input is needed for the simplicity claim of
+Section~\ref{dsk:zeros-32}. None of these general correctness assertions has
+been serialized as an object judgment.
+
+\subsubsection{An exact finite replay through height 32}\label{dsk:zeros-32}
+The sign test of Section~\ref{dsk:zeros-sturm} was applied to every character
+of the levels $1,3,4,5,8$, in the two rectangles with real intervals
+$[1/4,3/4]$ and $[3/4,2]$ and imaginary interval $[j,j+1]$ for $0\le j<32$,
+with the regularization $F_\chi$ for principal characters. The two parts of the
+certificate, a uniform norm error and a full-edge sign test, are separately
+reproducible. The code regenerates the character tables from their
+multiplication law and does not take numerical zeros as input.
+
+\paragraph{The approximation.}
+The model \codepath{artifacts/part-11/obligations/model32.py} adapts the
+character evaluator of Section~\ref{dsk:zeros-evaluator}
+(\rsrc{\pinK}{Analysis/GeneralizedRiemannHypothesis/docs/ipra_translation/addendum/part-9/boundary/critical_strip.py}{\code{critical_strip.py}},
+blob \code{d6bbc2d7a7bc}) to height $32$. It is the approximant
+\eqref{eq:box-em} of Section~\ref{dsk:em-endpoint} with Euler--Maclaurin order
+$p=22$ and $N=256q$, expanded about $s_0=1+ij$ in $w=s-s_0$. In both rectangles
+$|w|\le\sqrt2<3/2$, $\|w\|_1\le2$, and $|s|,|s-1|<33$. Shifted Euler--Maclaurin
+on the common endpoint bounds the Euclidean error by $33N(55q/N)^{22}$:
+integrate the $p$th derivative against the periodic Bernoulli remainder, use
+$|B_p(x)|/p!\le1$ on a period and bound $|s+k|\le33+p$. The common logarithm
+grid has denominator $S=2^{320}$. The error of each rounded logarithm is
+$e_\ell=S^{-1}+3(h+1)9^{-80}$ with $h=1+\lfloor\log_2N\rfloor$, by the 80-term
+atanh series with argument at most $1/3$. For $e^{-ij\log n}$ use $52$ Taylor
+terms at $-ij\ell_n/512$, of modulus less than one, then nine squarings. The
+initial error is bounded by $3/52!+312/S$, each squaring updates
+$v\mapsto3v+2/S$ for $v<1$, and the logarithm error costs at most $32e_\ell$.
+For $e^{-w\log n}$ use degree $128$, with coefficient rounding after each
+recurrence. Its uniform error is bounded by
+\[
+ \frac{2(2h)^{129}}{129!}+\frac{129N\,2^{128}}S+8N^2e_\ell .
+\]
+The first term is the geometric majorant for the Taylor tail, the second
+follows by summing coefficient errors bounded by $N/S$, and the last bounds the
+exponential perturbation when $|w|e_\ell\le1/2$. The program sums the product
+errors over the head and through the exact rational Bernoulli endpoint,
+including rounding, and checks a total below $2^{-20}$ for every model. For fast
+Sturm chains it rounds retained real and imaginary coefficients down to
+$2^{-64}$ and drops a high-degree tail. For coefficients $c_k$ before
+compression and $d_k$ after (zero beyond truncation), the program checks
+$\sum_k|c_k-d_k|_1(3/2)^k\le2^{-20}$. Hence the compressed polynomial
+approximates $F_\chi$ uniformly to $e=2^{-19}$. All computations in these checks
+are integer or rational.
+
+\paragraph{Result.}
+All $832$ rectangles pass the strict boundary test with $b=2^{-14}$. All $416$
+right rectangles have zero winding, and every left rectangle has winding zero
+or one. The compressed degrees range from $8$ to $23$. The table counts
+positive-height zeros with multiplicity across the indicated character tables.
+Digits encode exponents of $i$ on units in increasing residue order, as in
+Section~\ref{dsk:zeros-polygon}. The counts below height $16$ agree with the
+table there.
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$q$ & Unit exponents & $0<\Im s<16$ & $16<\Im s<32$\\\midrule
+1 & 0 & 1 & 3\\
+3 & 00 & 1 & 3\\
+3 & 02 & 3 & 6\\
+4 & 00 & 1 & 3\\
+4 & 02 & 3 & 7\\
+5 & 0000 & 1 & 3\\
+5 & 0132 & 4 & 7\\
+5 & 0220 & 3 & 8\\
+5 & 0312 & 4 & 8\\
+8 & 0000 & 1 & 3\\
+8 & 0022 & 5 & 9\\
+8 & 0202 & 3 & 7\\
+8 & 0220 & 5 & 9\\
+\midrule
+\multicolumn{2}{r}{Total} & 35 & 76\\\bottomrule
+\end{tabular}
+\end{center}
+Rouch\'e's theorem transfers the counts to $F_\chi$. The reflection
+$\rho\mapsto1-\bar\rho$ preserves the zeros in the left rectangle for each
+primitive character by its functional equation and conjugation. For induced
+characters the extra Euler factors are nonzero for $\Re s>0$, and the principal
+regularizer has no zero at the removed pole. A unique zero must therefore be on
+the critical line, and its counted multiplicity is one. Conjugate character
+tables give the result for negative heights. These $111$ occurrences include
+the same primitive zero at different induced levels. The list of occupied unit
+cells is recorded in \codepath{artifacts/part-11/obligations/replay.txt}, which
+also gives the tallies ($832$ cells, $111$ zeros) and the histogram of
+compressed degrees.
+
+On a zero-free cell $|F_\chi|\ge b-e$. On a winding-one cell let $\rho$ be the
+certified simple zero. The holomorphic nonvanishing quotient
+$F_\chi(s)/(s-\rho)$ has boundary modulus at least $(b-e)/\operatorname{diam}D$,
+hence the same interior bound. Here $\operatorname{diam}D=\sqrt5/2<3/2$. Since
+$b-e=(31/32)b$, one obtains throughout the whole tabulated family
+\[
+ |F_\chi(s)|\ge 2^{-15}\delta\qquad
+  (0<\delta\le1,\quad 1/2+\delta\le\Re s\le2,\quad |\Im s|\le32),
+\]
+the second bound of Theorem~\ref{thm:winding}. For a character induced from a
+primitive character of conductor $f$ in the table, append the factor
+$\prod_{p\mid q,\,p\nmid f}(1-p^{-1/2})$ to the lower bound. It follows directly
+by comparing the missing Euler factors. For the original $13$ character tables
+the bound already includes all their factors. This extends the verified height
+from $16$ to $32$. It gives a finite input where the validity of the boundary
+certificate is established; the contour heights needed for the unrestricted
+arithmetic sentence grow without bound (Subsection~\ref{tgt:common-box}).
+
+The script \codepath{artifacts/part-11/obligations/sturm_boxes.py} recomputes
+every model and prints the occupied cells and totals (Python~3.10 or later,
+standard library only, run without \code{-O} so that the assertions enforcing
+the exact comparisons are active); its option \code{--quick} checks three
+ordinate cells of the zeta factor in both horizontal ranges. Integer
+coefficients and the positive denominator of the compressed polynomial are
+computed from the character and the height; no floating-point data, stored root
+lists or adaptive boundary meshes are inputs. The aggregate run of
+\codepath{artifacts/part-11/verify.py} matched the complete transcript of this
+script, among seven finite replays
+(\codepath{artifacts/part-11/evidence/finite-replay.txt}). The analytic
+results that give the replay its meaning (the uniform approximation, the
+polynomial winding theorem, Rouch\'e's theorem, the functional equation and
+induction) are paper inputs and are not serialized in \code{Prf PRAAx}.
+\refs{\href{https://dlmf.nist.gov/25.15}{DLMF, \S25.15, functional equation and induction formulas}}
+
+\subsubsection{A boundary certificate at arbitrary height and its precision}\label{dsk:zeros-precision}\label{sec:box11}
 A right-hand rectangle suffices for the one-sided contour route of
 Section~\ref{ch:endpoint}. The checker can certify the boundary modulus and
 winding zero on that rectangle, then transfer the boundary lower bound to the
 entire interior using $1/F_\chi$. This version does not require simplicity of
 any zero on the critical line. A successful finite certificate is an input to
-the paper contour theorem. The following bound specifies in advance the
+the paper contour theorem. The following two bounds specify in advance the
 arithmetic precision that will suffice under a qualitative hypothesis on a
-slightly larger region.
+slightly larger region. Lemma~\ref{lem:harnack} depends linearly on $1/\delta$;
+Proposition~\ref{dsk:prop-zerocount} depends logarithmically on $1/\delta$ for
+fixed $M$ and gives the smaller budget used at the endpoint. Once a rational
+approximating polynomial of that accuracy is supplied, the integer sign test of
+Section~\ref{dsk:zeros-sturm} checks the interior margin without a boundary
+mesh. This separates two aspects of obligations Z0, Z3 and Z4
+(Section~\ref{ch:status}): zero exclusion on a slightly larger box, and the
+precision needed to certify every point of the target box.
 
 \begin{lemma}[Precision from a wider zero-free box]\label{lem:harnack}
 Let $0<\delta\le1/2$, $H\ge1$ an integer and $q\ge1$. Suppose $F_\chi$ has no
@@ -1797,11 +2029,77 @@ precision estimate. The proof uses ordinary Poisson and Cauchy formulas. An
 internal derivation requires their coded versions or corresponding
 finite-polynomial estimates.
 
-At the offset $\delta=\tau=1/(16L)$ of Theorem~\ref{end:thm-oneside} the margin
-exponent is $k=96L\lceil\log_2(2M)\rceil$. The endpoint tolerance is
-$2^{-(k+4)}$; internal guard digits depend on the evaluator. At polynomially
-bounded conductors and heights the required absolute accuracy is $O(L^2)$ bits.
-The number of mesh points can be exponential in that bit count. This budget
+\begin{proposition}[Precision from the number of nearby zeros]\label{dsk:prop-zerocount}
+Let $0<\delta\le1/2$ be rational, $H\ge1$ an integer, $q\ge1$,
+$M=256(q+1)(H+8)^2$ and $\beta=\lceil\log_2(2M)\rceil$ ($\beta$ and $K$ are local
+to this subsubsection). Assume that $F_\chi$ has no zeros on
+\[
+ [1/2+\delta/2,\ 7/2]+i[-H-2,H+2].
+\]
+Then
+\begin{equation}
+  |F_\chi(s)|\ge 2^{-K},\qquad
+  K=\beta\bigl(13+11\lceil\log_2(8/\delta)\rceil\bigr)
+  \qquad(1/2+\delta\le\Re s\le2,\ |\Im s|\le H).      \label{dsk:eq-zerocount}
+\end{equation}
+\end{proposition}
+Several boundary zeros may coalesce; no simplicity or zero separation constant
+appears.
+\begin{proof}
+Fix $s$ in the small box, set $a=2+i\Im s$, $z=s-a$, $R=15/8$ and $r=7/4$, and
+write $f(v)=F_\chi(a+v)$. The large disk $|v|\le R$ reaches $\Re(a+v)=1/8$. On it
+still $|f|\le M$. Indeed $B_\chi(t)=\sum_{n\le t}\chi(n)-\mu t$ satisfies
+$|B_\chi|\le2q$ for the character mean $\mu$. With
+$I(s)=\int_1^\infty B_\chi(t)t^{-s-1}\,dt$ one has $|I|\le16q$. The two formulas
+$sI(s)$ and $\mu s+s(s-1)I(s)$ (nonprincipal and principal) give the asserted
+bound, since $|a+v|,|a+v-1|<H+8$. Also $|f(0)|\ge1/2$ by the reciprocal Euler
+series at real part $2$ and $\sum n^{-2}<2$. The principal regularizer at $a$
+has absolute value at least one.
+
+List the zeros $\alpha$ of $f$ in $|v|\le r$ with multiplicity. Their number $N$
+is finite because $f(0)\ne0$ and the large disk strictly contains that compact
+disk. For each zero remove one factor
+\[
+   b_\alpha(v)=\frac{R(v-\alpha)}{R^2-\overline\alpha v}.
+\]
+The resulting $g=f/\prod b_\alpha$ is holomorphic on the large disk, has
+$|g|\le M$ there by its boundary values, and is zero-free throughout $|v|\le r$.
+At the centre, $1/2\le|f(0)|\le M(r/R)^N$. Consequently $N\le11\beta$:
+$(15/14)^{11}>2$, as is already seen by keeping the first three binomial terms.
+For the nonnegative harmonic function $\log(M/|g|)$, the Poisson kernel on the
+disk of radius $r$ is at most $(r+|z|)/(r-|z|)\le13$ times its value at the
+centre. Since $|g(0)|\ge|f(0)|\ge1/2$, this gives
+$|g(z)|\ge M(2M)^{-13}\ge2^{-13\beta}$.
+
+If $|z-\alpha|<\delta/2$, then $a+\alpha$ belongs to the assumed zero-free
+rectangle, by the real and imaginary clearances of $s$. Thus every removed
+factor has $|z-\alpha|\ge\delta/2$ and
+\[
+  |b_\alpha(z)|\ge\frac{|z-\alpha|}{R+r|z|/R}\ge\frac{\delta}{8}.
+\]
+Multiplication proves \eqref{dsk:eq-zerocount}. The large disk is used for the
+modulus majorant only. Its left side may contain zeros, all of which are allowed
+in this argument.
+\end{proof}
+
+For a polynomial model, a sup-norm error at most $2^{-K-3}$ gives polynomial
+modulus at least $7\cdot2^{-K-3}$ on the target. Strict boundary comparison with
+$2^{-K-1}$ and zero winding must then pass, by the homotopy to $F_\chi$. All bit
+lengths here refer to the uniform absolute error of the finished model; a
+producer has to budget its own rounding error and intermediate precision.
+Proposition~\ref{dsk:prop-zerocount} is a conditional classical analysis lemma,
+using finite zero removal and the Poisson formula. Independently proving the
+assumed zero exclusion for all input boxes, and transferring the lemma to an
+allowable calculus, are separate tasks.
+
+At the offset $\delta=\tau=1/(16L)$ of Theorem~\ref{end:thm-oneside},
+Lemma~\ref{lem:harnack} gives the margin exponent $k=96L\lceil\log_2(2M)\rceil$,
+with endpoint tolerance $2^{-(k+4)}$ for the mesh above (internal guard digits
+depend on the evaluator); at polynomially bounded conductors and heights this is
+$O(L^2)$ bits of absolute accuracy, and the number of mesh points can be
+exponential in that bit count. Proposition~\ref{dsk:prop-zerocount} lowers the
+exponent to $K=\beta(13+11\lceil\log_2(128L)\rceil)$, that is, $O(L\log L)$
+bits at such conductors and heights. This budget
 addresses precision conditional on qualitative exclusion in the wider region. It
 does not establish that exclusion. Together with the regularized continuation on
 the right of $\Re s=3/2$ it supplies the kind of margin needed at the two
@@ -1812,20 +2110,63 @@ at the inflated modulus.
 In particular a single precision exponent suffices throughout the remaining
 paper range of Section~\ref{sec:sieve}:
 \[
-                     k_{\rm all}=96L(80+8L).
+     K_{\rm all}=(80+8L)\bigl(13+11\lceil\log_2(128L)\rceil\bigr),
 \]
+replacing the exponent $k_{\rm all}=96L(80+8L)$ that Lemma~\ref{lem:harnack}
+gives on the same range.
 Here $n=t+100$ is the packet's cutoff parameter, as in
 Section~\ref{dsk:forward-coverage}, and $L=1+\lfloor\log_2(2n)\rfloor$. Indeed
 take $H=J_*$, the integer common height of Subsection~\ref{tgt:common-box}. Its bound
 in Section~\ref{sec:sieve} implies $H+8\le2^{35}n^{7/2}$ for $n\ge100$. Every individual modulus here
 satisfies $q\le m\le n$, whence $2M\le2^{80}n^8$. Taking the ceiling of its
-binary logarithm gives at most $80+8L$. Thus qualitative exclusion on the wider
-box separately for the original characters implies $|F_\chi|\ge2^{-k_{\rm all}}$
+binary logarithm gives $\beta\le80+8L$, and $\delta=1/(16L)$ gives
+$\log_2(8/\delta)=\log_2(128L)$. Thus qualitative exclusion on the wider
+box separately for the original characters implies $|F_\chi|\ge2^{-K_{\rm all}}$
 on the narrower left-hand part of each contour box, with no dependence on a
 chosen twist, a root separation or a previously computed determinant height in
 the exponent. The premise is still a uniform zero-exclusion theorem for the
 needed boxes. On $\Re s\ge3/2$ the direct reciprocal Euler series gives the
 complementary margin $1/6$ for the regularized function.
+
+\paragraph{A direct logarithmic-derivative estimate.}
+Under the hypotheses of Proposition~\ref{dsk:prop-zerocount} a related quantity
+used by contour integration admits a simpler bound on the same small box:
+\begin{equation}
+ \left|\frac{F_\chi'(s)}{F_\chi(s)}\right|\le (78+22/\delta)\beta.   \label{dsk:eq-logderiv}
+\end{equation}
+Indeed, in the notation of that proof, choose a holomorphic branch of
+$\log(M/g(v))$ in the disk of radius $r$. Its real part $u(v)$ is nonnegative.
+Differentiating the Schwarz integral of $u(re^{i\theta})$ gives an integrand
+bounded by $2r\,u(re^{i\theta})/(r-|z|)^2$. Its average is at most
+$56u(0)\le56\log(2M)$. Equivalently one can work first on slightly smaller
+disks and then pass to the stated radius. Each removed factor contributes
+$1/(z-\alpha)+\overline\alpha/(R^2-\overline\alpha z)$ of absolute value at
+most $2/\delta+2$, since $r/(R^2-3r/2)<2$. Summing at most $11\beta$ factors
+proves \eqref{dsk:eq-logderiv}. In particular a contour estimate requiring only
+the logarithmic derivative on this box need not divide an independent
+derivative upper bound by the small modulus in \eqref{dsk:eq-zerocount}.
+Estimates elsewhere on the contour and its truncation error still enter the
+prime-number endpoint (Section~\ref{ch:endpoint}).
+
+\paragraph{A consequence using published zero counts.}
+For every nonprincipal primitive character of conductor $3\le f\le400000$, the
+published computation of D.~Platt verifies the critical-line location of the
+zeros at least to height $10^8/f\ge250$. Take $H=247$ and $\delta=1/128$, so the
+larger test rectangle extends only to height $249$ and
+$2M\le512(400001)(255)^2<2^{44}$. Combining that zero-location result with
+\eqref{dsk:eq-zerocount} gives
+\[
+  |L(s,\chi)|\ge2^{-5412}\qquad
+ (65/128\le\Re s\le2,\ |\Im s|\le247).
+\]
+The zero-free line at real part one and the Euler product to its right supply
+the right end of the enlarged box. For a character at arbitrary level $q$
+induced from one of these primitive characters the further loss is at most a
+factor $2q$: $1-p^{-1/2}\ge1/p$ for $p\ge3$, and $1-2^{-1/2}>1/4$. This
+corollary imports the published zero-location theorem in ordinary mathematics.
+The archive independently replays only the smaller calculation of
+Section~\ref{dsk:zeros-32}.
+\refs{\href{https://arxiv.org/abs/1305.3087}{D.~J.~Platt, \emph{Numerical Computations Concerning the GRH}}}
 
 % ---------------------------------------------------------------------------
 \subsection{An accepted disk forces a failure at its own modulus}\label{sec:reverse}\label{dsk:reverse}
@@ -2447,12 +2788,32 @@ induce, and certify $35$ simple zeros at positive height, counted across the
 thirteen tables, each with real part $1/2$ (Theorem~\ref{thm:winding}); the
 windings and margins are an exact finite replay, while the argument principle,
 the functional equation and the analytic interpretation of the program are
-paper inputs not serialized in \code{Prf PRAAx}. Under qualitative zero
-exclusion on a slightly wider box, Lemma~\ref{lem:harnack} fixes in advance the
-margin $2^{-k_{\rm all}}$, $k_{\rm all}=96L(80+8L)$, and with it the arithmetic
-precision of such a certificate, throughout the remaining paper range; it does not establish that exclusion,
-and uniform success at the prescribed heights and conductors is open
-(Section~\ref{sec:zeros}). Both implications between the disk sentence and the literal packet have
+paper inputs not serialized in \code{Prf PRAAx}. An exact integer
+Sturm--Cauchy sign test on whole edges of a compressed polynomial model extends
+this to $|F_\chi|\ge2^{-15}\delta$ through height $32$ for the same thirteen
+characters, again with the explicit multiplier for induced characters: all
+$832$ rectangles pass the strict boundary test, and $111$ simple zeros at
+positive height, counted across the thirteen tables, are certified on the
+critical line (Section~\ref{dsk:zeros-32}); the boundary tests, windings and
+numerical totals of the model error budgets are an exact finite replay, and the polynomial winding
+theorem, Rouch\'e's theorem, the functional equation and the uniform
+approximation are paper inputs. Of the sign test only the local neighbour-sign
+rule of the signed remainder chain is a closed object derivation
+(\code{GRHPort.SturmSigns.signs_closed}, Section~\ref{dsk:zeros-sturm}); the
+general chain, its evaluations and endpoint variations have no formal
+derivation. Under qualitative zero exclusion on a slightly wider box,
+Proposition~\ref{dsk:prop-zerocount} fixes in advance the margin
+$2^{-K_{\rm all}}$, $K_{\rm all}=(80+8L)(13+11\lceil\log_2(128L)\rceil)$, that
+is $O(L\log L)$ bits (Lemma~\ref{lem:harnack} gave $96L(80+8L)$), and with it
+the arithmetic precision of such a certificate, throughout the remaining paper
+range; under the same hypothesis the logarithmic derivative obeys
+\eqref{dsk:eq-logderiv}. These are conditional paper lemmas: they do not
+establish that exclusion, and uniform success at the prescribed heights and
+conductors is open (Section~\ref{sec:zeros}). Combined with D.~Platt's
+published zero-location computation, imported in ordinary mathematics and not
+replayed, Proposition~\ref{dsk:prop-zerocount} gives $|L(s,\chi)|\ge2^{-5412}$ on $65/128\le\Re s\le2$,
+$|\Im s|\le247$ for nonprincipal primitive characters of conductor
+$3\le f\le400000$. Both implications between the disk sentence and the literal packet have
 bounded witness transformations in ordinary mathematics
 (Corollary~\ref{cor:forward}, Theorem~\ref{thm:reverse}), explicit object terms
 with checked receivers and paper clock dominance
