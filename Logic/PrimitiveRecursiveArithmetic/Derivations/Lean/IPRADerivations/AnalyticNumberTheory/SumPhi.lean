@@ -23,54 +23,46 @@ open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot quo_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (pw_two_inj prod_pw_two)
+open LeanProofs.IPRA.AnalyticNumberTheory.Euler (lift3 at_pair shift_pair)
 open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (div_eq eqb_iff gB inst3_gB shift_pos gcd_fiber_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Two-parameter sums -/
 
-/-- Variables: `0 = N`, `1 = p`, `2 = q`. -/
-private abbrev p2F (e : PTm 3) : Fm PTm 3 :=
-  ap3 (prod2F (pw two e)) (var 0) (var 1) (var 2) ≐ pw two (ap3 (sum2F e) (var 0) (var 1) (var 2))
-
-private theorem prod2_pw_two₀ (e : PTm 3) : ([] : List (Fm PTm 3)) ⊢[PRAAx] p2F e := by
-  ipra_ind [subst_ap2, subst_ap3]
-  · exact (prod2_zero _ _ _).eqTrans ((pw_zero _).eqSymm.eqTrans (congrAp2 powF (sum2_zero _ _ _).eqSymm (.eqRefl _)))
-  · refine (prod2_succ _ (var 0) _ _).eqTrans ?_
-    have ee : inst3 (pw two e) (var 0 : PTm 3) (var 1) (var 2) = pw two (inst3 e (var 0) (var 1) (var 2)) := by
-      simp [inst3]
-    rw [ee]
-    refine (congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((pw_add _ _ _).eqSymm.eqTrans ?_)
-    exact congrAp2 powF (sum2_succ _ _ _ _).eqSymm (.eqRefl _)
-
-theorem prod2_pw_two (e : PTm 3) (N p q : PTm n) :
-    Γ ⊢[PRAAx] ap3 (prod2F (pw two e)) N p q ≐ pw two (ap3 (sum2F e) N p q) := by
-  have h := inst (Γ := Γ) (prod2_pw_two₀ e) (![N, p, q] : Fin 3 → PTm n)
-  simpa using h
-
 theorem sum2_eq_sum (F : PTm 2) (N p x : PTm n) :
     Γ ⊢[PRAAx] ap3 (sum2F (Syn.subst ![var 0, var 2] F)) N p x ≐ ap2 (sumF F) N x :=
   sum2_eq_sum_ignore_parameter F N p x
 
-/-- Variables: `0 = N`, `1 = p`, `2 = q`. -/
-private abbrev zF : Fm PTm 3 := ap3 (sum2F zero) (var 0) (var 1) (var 2) ≐ zero
+/-- Pack the two fixed parameters of a sum into one pair. -/
+theorem sum2_eq_packed_sum (f : PTm 3) (N p q : PTm n) :
+    Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ ap2 (sumF (lift3 f)) N (pairT p q) := by
+  refine (sum2_congr_bounded f (Syn.subst ![var 0, var 2] (lift3 f)) p q p (pairT p q) N (.allI (.impI ?_))).eqTrans
+    (sum2_eq_sum _ _ _ _)
+  rw [inst3_ignore_parameter, shift_pair]
+  exact (at_pair f _ _ _).eqSymm
 
-private theorem sum2_zero_body₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] zF := by
-  ipra_ind [subst_ap3]
-  · exact sum2_zero _ _ _
-  · refine (sum2_succ _ _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
-    have e : inst3 (zero : PTm 3) (var 0 : PTm 3) (var 1) (var 2) = zero := by simp [inst3]
-    rw [e]; exact .eqRefl _
+private theorem prod2_lift (f : PTm 3) (N p q : PTm n) :
+    Γ ⊢[PRAAx] ap3 (prod2F f) N p q ≐ ap2 (prodF (lift3 f)) N (pairT p q) := by
+  refine (prod2_congr_bounded f (Syn.subst ![var 0, var 2] (lift3 f)) p q p (pairT p q) N (.allI (.impI ?_))).eqTrans
+    (prod2_eq_prod_ignore_parameter _ _ _ _)
+  rw [inst3_ignore_parameter, shift_pair]
+  exact (at_pair f _ _ _).eqSymm
+
+theorem prod2_pw_two (e : PTm 3) (N p q : PTm n) :
+    Γ ⊢[PRAAx] ap3 (prod2F (pw two e)) N p q ≐ pw two (ap3 (sum2F e) N p q) := by
+  have factors := prod2_lift (Γ := Γ) (pw two e) N p q
+  rw [show lift3 (pw two e) = pw two (lift3 e) by simp [lift3]] at factors
+  exact factors.eqTrans ((prod_pw_two (lift3 e) N (pairT p q)).eqTrans
+    (congrAp2 powF (sum2_eq_packed_sum e N p q).eqSymm (.eqRefl _)))
 
 /-- A two-parameter sum whose terms vanish below the bound is zero. -/
 theorem sum2_zero_of_bounded (f : PTm 3) {N p q : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst3 f (var 0) (Syn.shift p) (Syn.shift q) ≐ zero))) :
     Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ zero := by
-  refine (sum2_congr_bounded f zero p q p q N ?_).eqTrans ?_
-  · have e : inst3 (zero : PTm 3) (var 0 : PTm (n + 1)) (Syn.shift p) (Syn.shift q) = zero := by simp [inst3]
-    rw [e]; exact h
-  · have h' := inst (Γ := Γ) sum2_zero_body₀ (![N, p, q] : Fin 3 → PTm n)
-    simpa using h'
+  refine (sum2_eq_packed_sum f N p q).eqTrans (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))
+  rw [shift_pair]
+  exact (at_pair f _ _ _).eqTrans (.impE h.allOpen.wk Prf.hyp0)
 
 theorem sum_ones (N x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF one) N x ≐ N :=
   sum_one_body N x

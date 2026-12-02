@@ -144,11 +144,8 @@ theorem block_sum {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (lift3 inst2_lift3 at_pair shift_pair shift_cop)
 
 theorem sum2_lift (f : PTm 3) (N p q : PTm n) :
-    Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ ap2 (sumF (lift3 f)) N (pairT p q) := by
-  refine (sum2_congr_bounded f (Syn.subst ![var 0, var 2] (lift3 f)) p q p (pairT p q) N (.allI (.impI ?_))).eqTrans
-    (sum2_eq_sum _ _ _ _)
-  rw [inst3_ignore_parameter, shift_pair]
-  exact (at_pair f _ _ _).eqSymm
+    Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ ap2 (sumF (lift3 f)) N (pairT p q) :=
+  SumPhi.sum2_eq_packed_sum f N p q
 
 theorem term_le_sum2 (f : PTm 3) {i N p q : PTm n} (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] le (inst3 f i p q) (ap3 (sum2F f) N p q) :=
