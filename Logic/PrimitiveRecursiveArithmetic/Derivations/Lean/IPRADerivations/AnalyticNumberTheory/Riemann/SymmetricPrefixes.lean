@@ -34,16 +34,6 @@ def passes (k : Test) (n : Nat) : Prop := match k with
   | .exponential => expSum E B n ≤ n * (n+1)^height B n
   | .characteristic => 0 < gridProduct E B n
 
-private theorem member_le_total (f : Nat → Nat) {i n : Nat} (h : i < n) :
-    f i ≤ total f n := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [total]
-    by_cases he : i = n
-    · subst i; omega
-    · have := ih (by omega); omega
-
 private theorem total_cap (f : Nat → Nat) (c n : Nat) (h : ∀ i < n, f i ≤ c) :
     total f n ≤ n*c := by
   induction n with
@@ -52,20 +42,22 @@ private theorem total_cap (f : Nat → Nat) (c n : Nat) (h : ∀ i < n, f i ≤ 
     rw [total, Nat.succ_mul]
     exact Nat.add_le_add (ih (fun i hi => h i (by omega))) (h n (by omega))
 
+private theorem total_detects_cap (x f : Nat → Nat) (n cap : Nat) (hf : Monotone f)
+    (gap : n * f cap < f (cap + 1)) :
+    total (fun i => f (x i)) n ≤ n * f cap ↔ ∀ i < n, x i ≤ cap := by
+  refine ⟨?_, fun h => total_cap _ _ n (fun i hi => hf (h i hi))⟩
+  intro h i hi
+  refine (le_or_gt (x i) cap).resolve_right fun hx => ?_
+  exact (not_lt_of_ge h)
+    ((gap.trans_le (hf (Nat.succ_le_of_lt hx))).trans_le (le_total_of_lt (fun j => f (x j)) hi))
+
 private theorem product_pos (f : Nat → Nat) (n : Nat) :
     0 < product f n ↔ ∀ i < n, 0 < f i := by
   induction n with
   | zero => simp [product]
   | succ n ih =>
-    have hp : ∀ a b : Nat, 0 < a*b ↔ 0 < a ∧ 0 < b := fun _ _ =>
-      ⟨fun h => ⟨Nat.pos_of_mul_pos_right h, Nat.pos_of_mul_pos_left h⟩, fun h => Nat.mul_pos h.1 h.2⟩
-    rw [product, hp, ih]
-    constructor
-    · rintro ⟨hp, hf⟩ i hi
-      by_cases he : i = n
-      · simpa [he] using hf
-      · exact hp i (by omega)
-    · intro h; exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
+    simp only [product, Nat.pos_iff_ne_zero, Nat.mul_ne_zero_iff, Nat.forall_lt_succ_right] at ih ⊢
+    rw [ih]
 
 /-- Integral binomial lower bound. Its proof needs only monotone multiplication. -/
 private theorem bernoulli (M r : Nat) :
@@ -92,7 +84,7 @@ private theorem amplify (M n : Nat) (hp : 0 < M) :
 
 private theorem level_iff {n i : Nat} (h : i < n) :
     level E B n i ≤ height B n ↔ E i ≤ B i := by
-  have hb := member_le_total B h
+  have hb := le_total_of_lt B h
   unfold level height
   omega
 
@@ -101,38 +93,17 @@ theorem finite_iff (k : Test) (n : Nat) :
     passes E B k n ↔ ∀ i < n, E i ≤ B i := by
   cases k with
   | moment =>
-    constructor
-    · intro h i hi
-      by_cases hg : E i ≤ B i
-      · exact hg
-      · have hl : height B n + 1 ≤ level E B n i := by
-          have := level_iff E B hi; omega
-        have ha := amplify (height B n) n (by simp [height])
-        have hb := Nat.pow_le_pow_left hl (order B n)
-        have hc := member_le_total (fun j => (level E B n j)^(order B n)) hi
-        change total _ n ≤ n*height B n ^ order B n at h
-        change n*height B n ^ order B n < (height B n+1)^order B n at ha
-        omega
-    · intro h
-      exact total_cap _ _ n (fun i hi =>
-        Nat.pow_le_pow_left ((level_iff E B hi).mpr (h i hi)) _)
+    refine (total_detects_cap (level E B n) (fun x => x ^ order B n) n (height B n)
+      (fun _ _ h => Nat.pow_le_pow_left h _) (amplify _ _ (by simp [height]))).trans ?_
+    exact forall_congr' fun i => forall_congr' fun hi => level_iff E B hi
   | exponential =>
-    constructor
-    · intro h i hi
-      by_cases hg : E i ≤ B i
-      · exact hg
-      · have hl : height B n+1 ≤ level E B n i := by
-          have := level_iff E B hi; omega
-        have hb := Nat.pow_le_pow_right (by omega : 0 < n+1) hl
-        have hc := member_le_total (fun j => (n+1)^(level E B n j)) hi
-        have ha : n*(n+1)^height B n < (n+1)^(height B n+1) := by
-          rw [Nat.pow_succ, Nat.mul_comm ((n+1)^height B n)]
-          exact Nat.mul_lt_mul_of_pos_right (by omega) (Nat.pow_pos (by omega))
-        change total _ n ≤ n*(n+1)^height B n at h
-        omega
-    · intro h
-      exact total_cap _ _ n (fun i hi => Nat.pow_le_pow_right (by omega)
-        ((level_iff E B hi).mpr (h i hi)))
+    have hbase : 0 < n + 1 := Nat.succ_pos n
+    have gap : n * (n + 1) ^ height B n < (n + 1) ^ (height B n + 1) := by
+      rw [Nat.pow_succ, Nat.mul_comm ((n+1)^height B n)]
+      exact Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self n) (Nat.pow_pos hbase)
+    refine (total_detects_cap (level E B n) (fun x => (n + 1) ^ x) n (height B n)
+      (fun _ _ h => Nat.pow_le_pow_right hbase h) gap).trans ?_
+    exact forall_congr' fun i => forall_congr' fun hi => level_iff E B hi
   | characteristic =>
     change 0 < product _ _ ↔ _
     rw [product_pos]
@@ -140,7 +111,7 @@ theorem finite_iff (k : Test) (n : Nat) :
     · intro h i hi
       by_cases hg : E i ≤ B i
       · exact hg
-      · have he := member_le_total E hi
+      · have he := le_total_of_lt E hi
         let j := E i - B i - 1
         have hj : j < total E n := by dsimp [j]; omega
         have hz := (product_pos _ _).mp (h j hj) i hi
@@ -195,12 +166,8 @@ def statement (s : Family) (k : Test) : Fm PTm 0 := s.close (matrix k)
 
 private theorem sum_eval {c : List String} (j : String) (n : PacketLanguage.E c)
     (f : PacketLanguage.E (j::c)) (e) :
-    denote (sumTo j n f) e = total (fun i => denote f (Fin.cases i e)) (denote n e) := by
-  change overRange 0 (fun i a => a + denote f (Fin.cases i e)) (denote n e) = _
-  generalize denote n e = k
-  induction k with
-  | zero => rfl
-  | succ k ih => exact congrArg (· + denote f (Fin.cases k e)) ih
+    denote (sumTo j n f) e = total (fun i => denote f (Fin.cases i e)) (denote n e) :=
+  overRange_total _ _
 
 private theorem prod_eval {c : List String} (j : String) (n : PacketLanguage.E c)
     (f : PacketLanguage.E (j::c)) (e) :

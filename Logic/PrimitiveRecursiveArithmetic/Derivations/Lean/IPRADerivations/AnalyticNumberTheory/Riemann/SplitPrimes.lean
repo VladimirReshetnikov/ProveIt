@@ -119,10 +119,8 @@ theorem readIte {c} (t a b : E c) (e) :
     denote (iteE t a b) e = (if denote t e=0 then denote b e else denote a e) :=
   ev_ite t a b e
 private theorem readSum {c} (j : String) (N : E c) (s : E (j::c)) (e) :
-    denote (sumTo j N s) e = total (fun i => denote s (Fin.cases i e)) (denote N e) := by
-  change overRange 0 _ _ = _
-  generalize denote N e = n
-  induction n with | zero => rfl | succ n ih => exact congrArg (·+_) ih
+    denote (sumTo j N s) e = total (fun i => denote s (Fin.cases i e)) (denote N e) :=
+  overRange_total _ _
 
 def prod (f : Nat → Nat) : Nat → Nat
   | 0 => 1
@@ -158,18 +156,12 @@ theorem split_reading (d H u v p : Nat) :
   unfold polynomialSplit; rw [value_program,readZero]
   simp only [readSum,times,minus,plus,power,apply3,apply5]; rfl
 
-private theorem total_zero (f : Nat → Nat) (n : Nat) :
-    total f n = 0 ↔ ∀ i < n, f i = 0 := by
-  induction n with
-  | zero => simp [total]
-  | succ n ih => rw [total, Nat.add_eq_zero_iff, ih, Nat.forall_lt_succ_right]
-
 theorem split_iff (d H u v p : Nat) : value polynomialSplit (packetArgs d H u v p) = 1 ↔
     ∀ j < d-1, ∀ a < p^(j+2), obstruction d H u v p j a = 0 := by
   rw [split_reading]; unfold localBit
   have test (z : Nat) : (if z = 0 then 1 else 0 : Nat) = 1 ↔ z = 0 := by cases z <;> simp
   rw [test]
-  simp only [total_zero]
+  simp only [total_eq_zero_iff]
 
 def primeBit (p : Nat) := value primeCode (fun _ => p)
 theorem primeBit_iff (p : Nat) : primeBit p = 1 ↔

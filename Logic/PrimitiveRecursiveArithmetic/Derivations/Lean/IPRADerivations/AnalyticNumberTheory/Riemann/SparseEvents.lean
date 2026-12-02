@@ -78,23 +78,6 @@ def powerCount : PR 1 := program ["x"] <|
   sumTo "p" (v "x"+1) (iteE (call primeCode [v "p"])
     (sumTo "j" (v "x") (eqB (powE (v "p") (v "j"+1)) (v "x"))) 0)
 
-private theorem sum_pos (f : Nat → Nat) (n : Nat) :
-    sumF f n ≠ 0 ↔ ∃ i, i < n ∧ f i ≠ 0 := by
-  induction n with
-  | zero => simp [sumF, overRange]
-  | succ n ih =>
-    change sumF f n + f n ≠ 0 ↔ _
-    constructor
-    · intro h
-      by_cases z : f n = 0
-      · obtain ⟨i,hi,hf⟩ := ih.mp (by omega)
-        exact ⟨i, by omega, hf⟩
-      · exact ⟨n, by omega, z⟩
-    · rintro ⟨i, hi, hf⟩
-      by_cases e : i = n
-      · subst i; omega
-      · have := ih.mpr ⟨i, by omega, hf⟩; omega
-
 def count (x : Nat) := value powerCount (fun _ => x)
 
 theorem count_ok (x : Nat) : count x ≠ 0 ↔ HasPower x := by
@@ -103,12 +86,13 @@ theorem count_ok (x : Nat) : count x ≠ 0 ↔ HasPower x := by
   simp only [denSum, plus, ev_ite, ev_call1, ev_eq, power]
   change sumF (fun p => if pBit p = 0 then 0 else sumF (fun j =>
     if p^(j+1) = x then 1 else 0) x) (x+1) ≠ 0 ↔ _
-  rw [sum_pos]; unfold HasPower
+  simp only [sumF, overRange_total, total_ne_zero_iff]
+  unfold HasPower
   apply exists_congr; intro p
   apply and_congr_right; intro _
   by_cases h : pBit p = 0
   · simp [h]
-  · simp only [h, if_false, ne_eq, not_false_eq_true, true_and, sum_pos]
+  · simp only [h, if_false, ne_eq, not_false_eq_true, true_and, total_ne_zero_iff]
     apply exists_congr; intro j
     apply and_congr_right; intro _
     split <;> simp_all

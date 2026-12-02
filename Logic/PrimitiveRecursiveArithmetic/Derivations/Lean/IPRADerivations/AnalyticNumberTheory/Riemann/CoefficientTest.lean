@@ -72,15 +72,6 @@ private theorem eval_root (a b : Nat → Nat) {n i : Nat} (hi : i < n) :
     · subst i; ring
     · rw [ih (by omega)]; simp
 
-private theorem le_total (a : Nat → Nat) {n i : Nat} (hi : i < n) : a i ≤ total a n := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [total]
-    by_cases he : i=n
-    · subst i; omega
-    · have := ih (by omega); omega
-
 /-- Signed evaluations on the finite integer grid give a sufficient and
 necessary condition. -/
 theorem grid_iff (a b : Nat → Nat) (n : Nat) :
@@ -90,7 +81,7 @@ theorem grid_iff (a b : Nat → Nat) (n : Nat) :
   · intro h i hi
     by_cases hg : a i ≤ b i
     · exact hg
-    · have hu := le_total a hi
+    · have hu := le_total_of_lt a hi
       have hp := h (a i - b i) (by omega) (by omega)
       have he : ((a i-b i : Nat) : Int) = (a i : Int)-b i := by omega
       rw [he, eval_root a b hi] at hp

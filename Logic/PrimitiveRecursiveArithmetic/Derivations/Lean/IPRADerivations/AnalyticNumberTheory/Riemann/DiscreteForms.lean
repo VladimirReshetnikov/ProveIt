@@ -173,6 +173,37 @@ def total (a : Nat → Nat) : Nat → Nat
   | 0 => 0
   | t+1 => total a t + a t
 
+theorem overRange_total (f : Nat → Nat) (n : Nat) :
+    overRange 0 (fun i a => a + f i) n = total f n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact congrArg (· + f n) ih
+
+theorem le_total_of_lt (f : Nat → Nat) {i n : Nat} (h : i < n) : f i ≤ total f n := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    rw [total]
+    by_cases he : i = n
+    · subst i; omega
+    · have := ih (by omega); omega
+
+theorem total_eq_zero_iff (f : Nat → Nat) (n : Nat) :
+    total f n = 0 ↔ ∀ i < n, f i = 0 := by
+  induction n with
+  | zero => simp [total]
+  | succ n ih => rw [total, Nat.add_eq_zero_iff, ih, Nat.forall_lt_succ_right]
+
+theorem total_ne_zero_iff (f : Nat → Nat) (n : Nat) :
+    total f n ≠ 0 ↔ ∃ i, i < n ∧ f i ≠ 0 := by
+  have add_nonzero (a b : Nat) : a + b ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 := by
+    cases a <;> cases b <;> simp
+  induction n with
+  | zero => simp [total]
+  | succ n ih =>
+    change total f n + f n ≠ 0 ↔ _
+    exact (add_nonzero _ _).trans ((or_congr ih Iff.rfl).trans Nat.exists_lt_succ_right.symm)
+
 def Data.energy (p : Data) (t : Nat) := p.gap (t+100)^2
 def Data.budget (p : Data) (t : Nat) := p.cost (t+100)
 
