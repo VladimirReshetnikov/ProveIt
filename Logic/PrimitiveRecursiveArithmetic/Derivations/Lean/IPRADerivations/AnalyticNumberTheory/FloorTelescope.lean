@@ -47,19 +47,19 @@ theorem cube_sum (N x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF cB) N x ≐ N * N * N :
 /-! ## Floor telescoping -/
 
 theorem sq_pos (N : PTm n) : Γ ⊢[PRAAx] succ N * succ N ≐ succ (pred (succ N * succ N)) :=
-  pos_of_lt_zero (le_of_eq_add (d := N * N + two * N) (by ipra_ring))
+  Common.pos_mul (Common.succ_pos N) (Common.succ_pos N)
 
 /-- `⌊x/(N+1)²⌋ + ⌊x/(N+1)⌋ ≤ ⌊x/N⌋` for `N ≥ 1`. -/
 theorem floor_step {N : PTm n} (x : PTm n) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] le (quo x (succ N * succ N) + quo x (succ N)) (quo x N) := by
-  refine le_quo_of_mul_le hN ?_
-  have f1 := le_scale N (quo_mul_le (x := x) (sq_pos (Γ := Γ) N))
-  have f2 := le_scale (N * succ N) (quo_mul_le (x := x) (congrSucc (pred_succ N).eqSymm : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N))))
-  refine mul_le_cancel (d' := N * N + two * N) ?_
-  have c : Γ ⊢[PRAAx] le (succ (N * N + two * N) * (N * (quo x (succ N * succ N) + quo x (succ N))))
-      (succ (N * N + two * N) * x) := by
-    ipra_le sl f1 + sl f2 + 𝔞 x
-  exact c
+  have squarePos := sq_pos (Γ := Γ) N
+  refine le_quo_of_mul_le hN (Common.mul_cancel_le (Common.one_le_of_pos squarePos) ?_)
+  have squareBound := le_scale N (quo_mul_le (x := x) squarePos)
+  have linearBound := le_scale (N * succ N) (quo_mul_le (Γ := Γ) (x := x) (Common.succ_pos N))
+  have budget := le_congr (add_comm _ _) (succ_mul N (succ N)).eqSymm
+    (add_le_add_left (N * succ N) (le_succ_self (Γ := Γ) N))
+  have scaled := le_congr (add_mul _ _ _) (.eqRefl _) (mul_le_mul_right x budget)
+  exact le_congr (by ipra_ring) (.eqRefl _) (le_trans (Common.add_le_add squareBound linearBound) scaled)
 
 /-- The body `⌊x/(j+1)²⌋`. -/
 abbrev qB : PTm 2 := quo (var 1) (succ (var 0) * succ (var 0))
@@ -76,7 +76,9 @@ theorem floor_square_sum (k x : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF qB) (succ k
   have qFirst := (congrAp2 quoF (.eqRefl x) (one_mul (Γ := Γ) one)).eqTrans (quo_one' x)
   have sumWithFirst := sum_shift (Γ := Γ) qB k x
   rw [inst2_qB] at sumWithFirst
-  ipra_le sl h + sl (zero_le (Γ := Γ) (inst2 g k x)) with
-    natEq sumWithFirst + natEq qFirst + natEq first
+  have tailBound := le_congr (.eqRefl _) first (le_trans (le_add_right _ _) h)
+  have sumRead := sumWithFirst.eqTrans (congrAdd qFirst (.eqRefl _))
+  have twice := (succ_mul (Γ := Γ) one x).eqTrans (congrAdd (one_mul x) (.eqRefl x))
+  exact le_congr sumRead.eqSymm twice.eqSymm (Common.add_le_add (le_refl x) tailBound)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.FloorTelescope
