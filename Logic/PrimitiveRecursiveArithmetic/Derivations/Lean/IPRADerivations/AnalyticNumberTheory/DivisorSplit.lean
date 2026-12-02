@@ -107,74 +107,52 @@ theorem pass_dvd {d m N a b : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h
   refine withEq em fun h1 => withEq eN fun h2 => withEq hab fun h3 => ?_
   ipra_lc 𝔞 N * h1 + 𝔞 a * 𝔞 (quo m a) * h2 + 𝔞 (quo m a) * 𝔞 (quo N b) * h3
 
+private abbrev all_one (a b c : PTm n) : Fm PTm n :=
+  (a ≐ one) ⋏ ((b ≐ one) ⋏ (c ≐ one))
+
+private theorem product_one {a b c : PTm n} (h : Γ ⊢[PRAAx] all_one a b c) :
+    Γ ⊢[PRAAx] a * b * c ≐ one :=
+  (congrMul ((congrMul h.andE₁ h.andE₂.andE₁).eqTrans (one_mul _)) h.andE₂.andE₂).eqTrans (one_mul _)
+
+/-- Products of three indicators agree when the passing tests are equivalent. -/
+private theorem tri_congr {a b c x y z : PTm n}
+    (lhs : Γ ⊢[PRAAx] (a * b * c ≐ zero) ⋎ all_one a b c)
+    (rhs : Γ ⊢[PRAAx] (x * y * z ≐ zero) ⋎ all_one x y z)
+    (forward : Γ ⊢[PRAAx] all_one a b c ⟶ all_one x y z)
+    (backward : Γ ⊢[PRAAx] all_one x y z ⟶ all_one a b c) :
+    Γ ⊢[PRAAx] a * b * c ≐ x * y * z := by
+  refine .orE lhs ?_ ?_
+  · refine .orE rhs.wk (Prf.hyp1.eqTrans Prf.hyp0.eqSymm) ?_
+    exact succ_ne_zero' _ ((product_one (.impE backward.wk.wk Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
+  · exact (product_one Prf.hyp0).eqTrans (product_one (.impE forward.wk Prf.hyp0)).eqSymm
+
 /-- `[a ∣ m][b ∣ N][ab = d] = [d ∣ mN][a = gcd(d,m)][b = d/gcd(d,m)]` for `d, m, N ≥ 1`, `gcd(m, N) = 1`. -/
 theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (a b : PTm n) :
     Γ ⊢[PRAAx] eqb (rem m a) zero * eqb (rem N b) zero * eqb (a * b) d ≐
       eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) := by
-  let X : PTm n := eqb (rem m a) zero * eqb (rem N b) zero * eqb (a * b) d
-  let Pass : Fm PTm n := (eqb (rem m a) zero ≐ one) ⋏ ((eqb (rem N b) zero ≐ one) ⋏ (eqb (a * b) d ≐ one))
-  have tr : Γ ⊢[PRAAx] (X ≐ zero) ⋎ Pass := tri (eqb_cases _ _) (eqb_cases _ _) (eqb_cases _ _)
-  -- the facts behind a passing test
-  have facts : ∀ {Δ : List (Fm PTm n)}, (Δ ⊢[PRAAx] Pass) →
-      (Δ ⊢[PRAAx] dvd a m) ∧ (Δ ⊢[PRAAx] dvd b N) ∧ (Δ ⊢[PRAAx] a * b ≐ d) := fun h =>
-    ⟨eq_of_eqb (Prf.andE₁ h), eq_of_eqb (Prf.andE₁ (Prf.andE₂ h)), eq_of_eqb (Prf.andE₂ (Prf.andE₂ h))⟩
-  -- the right side is zero ⇒ so is the left side, given a passing test is impossible
-  have zero_case : ∀ {Δ : List (Fm PTm n)}, (Γ ⊆ Δ) →
-      (Δ ⊢[PRAAx] eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) ≐ zero) →
-      ((Pass :: Δ) ⊢[PRAAx] (one : PTm n) ≐ zero) →
-      (Δ ⊢[PRAAx] X ≐ eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m)))) := by
-    intro Δ s hr hp
-    refine .orE (tr.weaken s) ?_ ?_
-    · exact Prf.hyp0.eqTrans hr.wk.eqSymm
-    · exact succ_ne_zero' _ hp
-  refine .orE (eqb_cases (Γ := Γ) (rem (m * N) d) zero) ?_ ?_
-  · -- `d ∤ mN`
-    let C : List (Fm PTm n) := (eqb (rem (m * N) d) zero ≐ zero) :: Γ
-    have hr : C ⊢[PRAAx] eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) ≐ zero :=
-      mul_eq_zero_of_left Prf.hyp0
-    refine zero_case (List.subset_cons_self _ _) hr ?_
-    obtain ⟨fa, fb, fab⟩ := facts (Δ := Pass :: C) Prf.hyp0
-    have dv := pass_dvd hd.wk.wk hm.wk.wk hN.wk.wk fa fb fab
-    exact (eqb_of_eq dv).eqSymm.eqTrans Prf.hyp1
-  · -- `d ∣ mN`: the factorization `(a₀, b₀)`
-    let C : List (Fm PTm n) := (eqb (rem (m * N) d) zero ≐ one) :: Γ
-    have hdv : C ⊢[PRAAx] dvd d (m * N) := eq_of_eqb Prf.hyp0
-    obtain ⟨h0a, h0b, h0e⟩ := split_exists hd.wk hc.wk hdv
-    have uniq : ∀ {Δ : List (Fm PTm n)}, (C ⊆ Δ) → (Δ ⊢[PRAAx] Pass) →
-        (Δ ⊢[PRAAx] a ≐ gcd d m) ∧ (Δ ⊢[PRAAx] b ≐ quo d (gcd d m)) := by
-      intro Δ s hp
-      obtain ⟨fa, fb, fab⟩ := facts hp
-      exact split_unique (hm.weaken (fun _ hx => s (List.mem_cons_of_mem _ hx)))
-        (hN.weaken (fun _ hx => s (List.mem_cons_of_mem _ hx))) (hc.weaken (fun _ hx => s (List.mem_cons_of_mem _ hx)))
-        fa fb (h0a.weaken s) (h0b.weaken s) (fab.eqTrans (h0e.weaken s))
-    refine .orE (eqb_cases (Γ := C) a (gcd d m)) ?_ ?_
-    · let C' : List (Fm PTm n) := (eqb a (gcd d m) ≐ zero) :: C
-      have hr : C' ⊢[PRAAx] eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) ≐ zero :=
-        mul_eq_zero_of_right (mul_eq_zero_of_left Prf.hyp0)
-      refine zero_case (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)) hr ?_
-      have u := uniq (Δ := Pass :: C') (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)) Prf.hyp0
-      exact (eqb_of_eq u.1).eqSymm.eqTrans Prf.hyp1
-    · let C' : List (Fm PTm n) := (eqb a (gcd d m) ≐ one) :: C
-      refine .orE (eqb_cases (Γ := C') b (quo d (gcd d m))) ?_ ?_
-      · let C'' : List (Fm PTm n) := (eqb b (quo d (gcd d m)) ≐ zero) :: C'
-        have hr : C'' ⊢[PRAAx] eqb (rem (m * N) d) zero * (eqb a (gcd d m) * eqb b (quo d (gcd d m))) ≐ zero :=
-          mul_eq_zero_of_right (mul_eq_zero_of_right Prf.hyp0)
-        refine zero_case (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))) hr ?_
-        have u := uniq (Δ := Pass :: C'')
-          (fun _ hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))) Prf.hyp0
-        exact (eqb_of_eq u.2).eqSymm.eqTrans Prf.hyp1
-      · -- `(a, b) = (a₀, b₀)`: everything is `1`
-        let C'' : List (Fm PTm n) := (eqb b (quo d (gcd d m)) ≐ one) :: C'
-        have ea : C'' ⊢[PRAAx] a ≐ gcd d m := eq_of_eqb Prf.hyp1
-        have eb : C'' ⊢[PRAAx] b ≐ quo d (gcd d m) := eq_of_eqb Prf.hyp0
-        have t1 : C'' ⊢[PRAAx] eqb (rem m a) zero ≐ one := eqb_of_eq (dvd_congr_left ea.eqSymm h0a.wk.wk)
-        have t2 : C'' ⊢[PRAAx] eqb (rem N b) zero ≐ one := eqb_of_eq (dvd_congr_left eb.eqSymm h0b.wk.wk)
-        have t3 : C'' ⊢[PRAAx] eqb (a * b) d ≐ one := eqb_of_eq ((congrMul ea eb).eqTrans h0e.wk.wk.eqSymm)
-        have r0 : C'' ⊢[PRAAx] eqb (rem (m * N) d) zero ≐ one := Prf.hyp1.wk
-        refine (congrMul (congrMul t1 t2) t3).eqTrans (Prf.eqTrans ?_
-          (congrMul r0 (congrMul Prf.hyp1 Prf.hyp0)).eqSymm)
-        apply deriveNat; ipra_simps; try ring
+  let lhs := all_one (eqb (rem m a) zero) (eqb (rem N b) zero) (eqb (a * b) d)
+  let rhs := all_one (eqb (rem (m * N) d) zero) (eqb a (gcd d m)) (eqb b (quo d (gcd d m)))
+  have forward : Γ ⊢[PRAAx] lhs ⟶ rhs := by
+    refine .impI ?_
+    have h : (lhs :: Γ) ⊢[PRAAx] lhs := Prf.hyp0
+    have ha := eq_of_eqb h.andE₁
+    have hb := eq_of_eqb h.andE₂.andE₁
+    have hab := eq_of_eqb h.andE₂.andE₂
+    have divisor := pass_dvd hd.wk hm.wk hN.wk ha hb hab
+    obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk divisor
+    obtain ⟨ea, eb⟩ := split_unique hm.wk hN.wk hc.wk ha hb ha₀ hb₀ (hab.eqTrans split)
+    exact .andI (eqb_of_eq divisor) (.andI (eqb_of_eq ea) (eqb_of_eq eb))
+  have backward : Γ ⊢[PRAAx] rhs ⟶ lhs := by
+    refine .impI ?_
+    have h : (rhs :: Γ) ⊢[PRAAx] rhs := Prf.hyp0
+    obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk (eq_of_eqb h.andE₁)
+    have ea := eq_of_eqb h.andE₂.andE₁
+    have eb := eq_of_eqb h.andE₂.andE₂
+    exact .andI (eqb_of_eq (dvd_congr_left ea.eqSymm ha₀)) (.andI
+      (eqb_of_eq (dvd_congr_left eb.eqSymm hb₀)) (eqb_of_eq ((congrMul ea eb).eqTrans split.eqSymm)))
+  exact (tri_congr (tri (eqb_cases _ _) (eqb_cases _ _) (eqb_cases _ _))
+    (tri (eqb_cases _ _) (eqb_cases _ _) (eqb_cases _ _)) forward backward).eqTrans (mul_assoc _ _ _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit
 

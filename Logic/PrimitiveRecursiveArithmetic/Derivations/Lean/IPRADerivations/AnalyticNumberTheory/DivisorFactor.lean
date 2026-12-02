@@ -20,7 +20,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le' one_le_of_pos coprime_dvd_left gcd_comm_one)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Probability.Lotus (cmB inst2_cmB sum_const_mul)
+open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 
@@ -122,39 +122,27 @@ theorem rB_at (a m N y : PTm n) :
   have e2 : Γ ⊢[PRAAx] sndT (fstT (Xp m N y)) ≐ N := Prf.sndE (fst_pair _ _)
   exact congrMul (congrEqb' (congrAp2 remF e1 (.eqRefl _)) (.eqRefl _)) (congrAp2 _ (congrSucc e2) (.eqRefl _))
 
+theorem shift_K (m a : PTm n) : Syn.shift (eqb (rem m a) zero) = eqb (rem (Syn.shift m) (Syn.shift a)) zero := by
+  simp [Syn.shift]
+
 /-! ## Step A: the delta sum, for fixed `a, b` -/
 
 /-- `[a ∣ m] ([b ∣ N] g(ab)) = Σ_{d<mN+1} [a ∣ m][b ∣ N][ab = d] g(d)` for `a ≤ m`, `b ≤ N`. -/
 theorem step_a {a b m N y : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ m)) (hb : Γ ⊢[PRAAx] lt b (succ N)) :
     Γ ⊢[PRAAx] eqb (rem m a) zero * (eqb (rem N b) zero * inst2 g (a * b) y) ≐
       ap2 (sumF (rowB (aIn g))) (succ (m * N)) (pairT b (pairT a (Xp m N y))) := by
-  have hab : Γ ⊢[PRAAx] lt (a * b) (succ (m * N)) := by
-    have l := le_mul_mono (by ipra_le sl ha : Γ ⊢[PRAAx] le a m) (by ipra_le sl hb : Γ ⊢[PRAAx] le b N)
-    ipra_le sl l
-  have dl := sum_delta (Γ := Γ) g (x := y) hab
-  have cm := sum_const_mul (Γ := Γ) (dB g) (succ (m * N)) (eqb (rem m a) zero * eqb (rem N b) zero) (pairT (a * b) y)
-  refine Prf.eqTrans ?_ (Prf.eqTrans cm.eqSymm ?_)
-  · refine (by ipra_ring :
-      Γ ⊢[PRAAx] eqb (rem m a) zero * (eqb (rem N b) zero * inst2 g (a * b) y) ≐
-        eqb (rem m a) zero * eqb (rem N b) zero * inst2 g (a * b) y).eqTrans ?_
-    exact congrMul (.eqRefl _) dl.eqSymm
-  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [inst2_cmB, inst2_rowB, inst2_dB, shift_pairT]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ (m * N))) :: Γ.map Fm.shift
-    let weight := Syn.shift (eqb (rem m a) zero * eqb (rem N b) zero)
-    let params := pairT (Syn.shift (a * b)) (Syn.shift y)
-    have weight_eq := fst_pair (Γ := Λ) weight params
-    have params_eq := snd_pair (Γ := Λ) weight params
-    refine (congrMul weight_eq (congrMul (congrEqb' params_eq.fstE (.eqRefl _))
-      (congrInst2 g (.eqRefl _) params_eq.sndE))).eqTrans ?_
-    refine .eqTrans ?_ ((congrInst3 (aIn g) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-      (aIn_at g _ _ _ _ _ _)).eqSymm
-    dsimp only [weight]
-    have s1 : Syn.shift (eqb (rem m a) zero * eqb (rem N b) zero) =
-        eqb (rem (Syn.shift m) (Syn.shift a)) zero * eqb (rem (Syn.shift N) (Syn.shift b)) zero := by simp [Syn.shift]
-    have s2 : Syn.shift (a * b) = Syn.shift a * Syn.shift b := by simp [Syn.shift]
-    rw [s1, s2]
-    ipra_ring
+  have hab : Γ ⊢[PRAAx] lt (a * b) (succ (m * N)) :=
+    Order.lt_succ_of_le (le_mul_mono (Order.le_of_lt_succ ha) (Order.le_of_lt_succ hb))
+  have delta := sum_delta (Γ := Γ) g (x := y) hab
+  have scaled := sum_scale (Γ := Γ) (rowB (aIn g)) (dB g) (succ (m * N))
+    (eqb (rem m a) zero * eqb (rem N b) zero) (pairT (a * b) y)
+    (pairT b (pairT a (Xp m N y))) (.allI (.impI (by
+      simp only [shift_pairT, inst2_dB, SumPhi.shift_mul', shift_K]
+      refine (Probability.Independence.row_pt (aIn g) _ _ _).eqTrans ((aIn_at g _ _ _ _ _ _).eqTrans ?_)
+      refine .eqTrans (mul_assoc _ _ _) ?_
+      exact (congrMul (.eqRefl _) (congrMul (congrEqb' (fst_pair _ _) (.eqRefl _))
+        (congrInst2 g (.eqRefl _) (snd_pair _ _)))).eqSymm)))
+  exact (mul_assoc _ _ _).eqSymm.eqTrans ((congrMul (.eqRefl _) delta.eqSymm).eqTrans scaled.eqSymm)
 
 /-! ## Shifting the hypotheses under a binder -/
 
@@ -187,39 +175,30 @@ alias lt_sh := Multiplicative.shift_lt
 theorem shift_succ_mul (m N : PTm n) : Syn.shift (succ (m * N)) = succ (Syn.shift m * Syn.shift N) := by
   simp [Syn.shift]
 
-theorem shift_K (m a : PTm n) : Syn.shift (eqb (rem m a) zero) = eqb (rem (Syn.shift m) (Syn.shift a)) zero := by
-  simp [Syn.shift]
-
 /-! ## Step B: one row `a` -/
 
 /-- `[a ∣ m] Σ_{b<N+1} [b ∣ N] g(ab) = Σ_{d<mN+1} Σ_{b<N+1} [a ∣ m][b ∣ N][ab = d] g(d)` for `a ≤ m`. -/
 theorem step_b {a m N y : PTm n} (ha : Γ ⊢[PRAAx] lt a (succ m)) :
     Γ ⊢[PRAAx] inst2 (rB g) a (Xp m N y) ≐ ap2 (sumF (rowB (aOut g))) (succ (m * N)) (pairT a (Xp m N y)) := by
-  refine (rB_at g _ _ _ _).eqTrans ?_
-  refine (sum_const_mul (riB g) (succ N) (eqb (rem m a) zero) (pairT a (Xp m N y))).eqSymm.eqTrans ?_
-  -- each term is a delta sum over `d`
-  have r1 : Γ ⊢[PRAAx] ap2 (sumF (cmB (riB g))) (succ N) (pairT (eqb (rem m a) zero) (pairT a (Xp m N y))) ≐
-      ap2 (sumF (oB (aIn g))) (succ N) (pairT (succ (m * N)) (pairT a (Xp m N y))) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [inst2_cmB, shift_pairT, shift_K, shift_succ_mul]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift
-    have hb : Λ ⊢[PRAAx] lt (var 0) (succ (Syn.shift N)) := by
-      rw [← shift_succ'' N]
-      exact Prf.hyp0
-    have ha' : Λ ⊢[PRAAx] lt (Syn.shift a) (succ (Syn.shift m)) := by
-      rw [← shift_succ'' m]
-      exact (lt_sh ha).wk
-    have e1 : Λ ⊢[PRAAx] fstT (pairT (eqb (rem (Syn.shift m) (Syn.shift a)) zero)
-        (pairT (Syn.shift a) (Xp (Syn.shift m) (Syn.shift N) (Syn.shift y)))) ≐
-        eqb (rem (Syn.shift m) (Syn.shift a)) zero := fst_pair _ _
-    refine (congrMul e1 ((congrInst2 (riB g) (.eqRefl _) (snd_pair _ _)).eqTrans (riB_at g _ _ _ _ _))).eqTrans ?_
-    exact (step_a g ha' hb).eqTrans (oB_at (aIn g) _ _ _).eqSymm
-  refine r1.eqTrans ((fubini (aIn g) (succ N) (succ (m * N)) (pairT a (Xp m N y))).eqTrans ?_)
+  have scaled := sum_scale (Γ := Γ) (oB (aIn g)) (riB g) (succ N) (eqb (rem m a) zero)
+    (pairT a (Xp m N y)) (pairT (succ (m * N)) (pairT a (Xp m N y))) (.allI (.impI (by
+      simp only [shift_pairT, shift_K, shift_succ_mul]
+      have hb : (lt (var 0) (Syn.shift (succ N)) :: Γ.map Fm.shift) ⊢[PRAAx]
+          lt (var 0) (succ (Syn.shift N)) := by
+        rw [← shift_succ'' N]
+        exact Prf.hyp0
+      have ha' := (lt_sh ha).wk (ψ := lt (var 0) (Syn.shift (succ N)))
+      rw [shift_succ''] at ha'
+      exact (oB_at (aIn g) _ _ _).eqTrans ((step_a g ha' hb).eqSymm.eqTrans
+        (congrMul (.eqRefl _) (riB_at g _ _ _ _ _).eqSymm)))))
+  refine (rB_at g _ _ _ _).eqTrans (scaled.eqSymm.eqTrans
+    ((fubini (aIn g) (succ N) (succ (m * N)) (pairT a (Xp m N y))).eqTrans ?_))
   -- the columns are the outer body `aOut`
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [inst2_pB, inst2_rowB, inst3_aOut, shift_pairT, shift_succ'']
-  refine congrAp2 _ ((fst_pair _ _).eqTrans (congrSucc (Prf.sndE (Prf.fstE (snd_pair _ _)))).eqSymm) (congrPairT (.eqRefl _) ((snd_pair _ _).eqTrans ?_))
-  exact (congrPairT (fst_pair _ _) (snd_pair _ _)).eqSymm
+  simp only [shift_pairT, shift_succ'']
+  refine (pB_at (aIn g) _ _ _).eqTrans (.eqTrans ?_ (Probability.Independence.row_pt (aOut g) _ _ _).eqSymm)
+  rw [inst3_aOut]
+  exact congrAp2 _ (congrSucc (Prf.sndE (fst_pair _ _))).eqSymm (.eqRefl _)
 
 /-! ## Step D: one column `d` -/
 
