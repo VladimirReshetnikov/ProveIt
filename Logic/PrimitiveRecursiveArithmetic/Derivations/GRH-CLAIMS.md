@@ -40,6 +40,11 @@ Dirichlet characters modulo `r` controls; both are open. It is reached through t
 
     largeRange ⟶ ratioForward,  largeRange ⟶ ratioBackward   ⊢   Prf PRAAx [] RiemannIPRA.GRH
 
+A per-modulus form is also checked (`GRH/ModulusEndpoint.grh_of_modulus_bounds`): it suffices that for
+every divisor `r ∣ m`, `P(2n; r) ≤ P(n; r)²·2^B` and `P(n; r)² ≤ P(2n; r)·2^B` with
+`B = 1000·isqrt(n)·(m+1)³·(1 + b(2n))²`, the dyadic form of `θ(2y; r, 1) − 2θ(y; r, 1) = O(√y log² y)`; both
+premises are open.
+
 The two premises are quantifier-free, so derivations in classical PRA also suffice
 (`grh_of_classical_ratio_bounds_wide`). The algebraic premise of the earlier endpoint
 `GRH/ResidueWord.grh_of_word_and_ratio_bounds_wide` is now derived in the empty context
@@ -116,6 +121,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/ProductPhi`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ProductPhi.lean) | `A_m(x) = (Π_{r ∣ m} P(x; r)^φ(r)) · H_m(x)` for `m ≥ 1`, `x ≥ 2` (`prime_product_phi`). |
 | [`GRH/HigherBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HigherBound.lean) | `degreeBound` is closed (`degree_bound_closed`), so `TrivialRange.primeProduct_le` and `bits_le` hold unconditionally (`primeProduct_le_closed`, `bits_le_closed`). The higher layers are small: only primes `p ≤ isqrt(x)` contribute, so `H_m(x) ≤ (x^m)^(b(x)(isqrt(x) + 1))` (`higher_layers_le`, binary-log form `higher_bits_le`). |
 | [`GRH/ProgressionEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ProgressionEndpoint.lean) | GRH from bounds on primes in progressions: the two ratio premises follow from `progForward` (`2·F_m(2n)·E_m(2n) ≤ F_m(n)²·2^(hA)`) and `progBackward` (`F_m(n)²·E_m(n)² ≤ F_m(2n)·2^(hA)`), with `F_m(y) = Π_{r ∣ m} P(y; r)^φ(r)` and the explicit error `E_m(y)` of the higher layers (`ratio_forward_of_prog`, `ratio_backward_of_prog`); hence `grh_of_progression_bounds` and its classical form. |
+| [`GRH/ModulusEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/ModulusEndpoint.lean) | GRH from one dyadic bound per modulus: for every `r ∣ m`, `P(2n; r) ≤ P(n; r)²·2^B` and `P(n; r)² ≤ P(2n; r)·2^B` with `B = 1000·isqrt(n)·(m+1)³·(1 + b(2n))²` (`modForward`, `modBackward`, open) give `progForward` and `progBackward` (`prog_forward_of_mod`, `prog_backward_of_mod`), hence `grh_of_modulus_bounds`. Uses `Σ_{r ∣ m} φ(r) = m` (`sum_phi_div`) and products of bounds (`prod_le_prod_pw`). |
+| [`GRH/RootWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RootWeight.lean) | The evaluator weights of `dsk:group-evaluator`: `rootWeight k a b n = ⌊2^k n^(−a/b)⌋`, the largest `j ≤ 2^k` with `j^b n^a ≤ 2^(kb)` (`rw_spec_le`, `rw_spec_gt`, `rw_unique`), at most `2^k`, equal to `2^k` at `n = 1`, antitone in `n` (`rw_le`, `rw_one`, `rw_anti`). |
+| [`GRH/QuadraticCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/QuadraticCharacter.lean) | Real characters as pairs of bodies `(χ⁺, χ⁻)` with five hypotheses (multiplicativity of both parts, `χ⁺ + χ⁻ ≤ 1`, the values at `1`). The principal character modulo `q` and the quadratic character modulo an odd prime satisfy them (`prin_*`, `quad_*`, from `ResidueCharacter.rb_mul`). |
+| [`GRH/QuadraticOrthogonality`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/QuadraticOrthogonality.lean) | The quadratic character has mean zero: `Σ_{c<p} χ⁺(c) = Σ_{c<p} χ⁻(c) = ⌊p/2⌋` (`quad_orth`), from the pointwise count `χ⁺(c) = #{x ∈ [1, h] : x² ≡ c}` (`quad_hits`); no nonresidue is needed. |
+| [`GRH/RealCharClosure`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/RealCharClosure.lean) | Real characters are closed under lifting from `q₁` to `q₁·M` (`lift_*`) and under products (`mul_*`); the twisted characters `κ·χ₀` modulo `dQ` of `dsk:group-twist` are real characters (`twist_char`). |
+| [`GRH/CrtTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/CrtTwist.lean) | Sums are invariant under the Chinese remainder map (`crt_transport`, from the proof of `Multiplicative.phi_mul_at`); the fibers of a residue class modulo `Q` in `[0, Qd)` read every residue modulo `d` once (`crt_fiber_sum`); so the twisted tables of `dsk:group-twist` have mean zero (`twist_mean_zero`). |
+| [`GRH/GroupAlgebra`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/GroupAlgebra.lean) | The group algebra of `(Z/q)^×` of `dsk:group-algebra`, without roots of unity: elements are bodies read at residues, the product is the convolution `gaMul`; unit, commutativity, mass `Σ (f ∗ g) = (Σ f)(Σ g)`, translation by a unit (`ga_id_left`, `ga_mul_comm`, `ga_mul_mass`, `ga_norm_translate`). |
+| [`GRH/GroupAlgebraAssoc`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/GroupAlgebraAssoc.lean) | Associativity of the group-algebra product (`ga_mul_assoc`). |
+| [`GRH/GroupAlgebraSigned`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/GroupAlgebraSigned.lean) | Signed elements (pairs of bodies), the ℓ¹ norm `gaNorm`, the signed product and difference; the norm is submultiplicative (`ga_norm_mul_le`) and the unit has norm `1` (`ga_norm_unit`). |
+| [`GRH/GroupAlgebraAverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/GroupAlgebraAverage.lean) | The averaging element `S = Σ_g [g]` (`= vE`): `S ∗ f = (Σ f)·S` for `f` supported on the units (`ga_avg`), `S ∗ S = φ(q)·S` (`ga_avg_sq`). |
+| [`GRH/GroupAlgebraEval`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/GroupAlgebraEval.lean) | Evaluation at a real character is multiplicative (`ga_eval_mul_pos`, `ga_eval_mul_neg`) and bounded by the ℓ¹ norm (`ga_eval_le_norm`); the group certificate inequality of `dsk:group-algebra`, `1 ≤ (the absolute value of Û(χ))·‖V‖₁ + ‖e − U∗V‖₁`, for every real character (`ga_certificate`). Complex characters are not covered. |
+| [`GRH/EvaluatorTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/EvaluatorTable.lean) | The rational evaluator of `dsk:group-evaluator`, scaled to integers: the table `A_N` evaluates to the weighted truncated character sum (`tab_eval`); the regularized vector `b q v·U` has eigenvalue `b q v·Â_N` at a mean-zero real character (`reg_eval_mean_zero`) and `b q v·((u − 1) ΣA + μ N w_N)` at the principal character (`reg_eval_principal_*`); `E ∗ A = (ΣA/v)·S` (`tab_avg`). |
 
 ## Obligations
 
@@ -127,7 +144,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | F2 | Factor count equals the exponent gcd; character identity | **Partly checked.** The compiled product, the prime and power tests and `rootDegree` are read inside iPRA. The exponent bound `degreeBound` is reduced to `factorBound` and then, through the coefficient word `residue_eq`, to `factorWordBound`, the finite-field count for `X^m − 1` over `F_p`. That count is now derived in the empty context (`factor_word_bound`), so the degree budget needed by the endpoint is checked at every layer. The exact identity `rootDegree = gcd(m, p^k − 1)` is checked for `k = 1` (`root_degree_one`) and open for `k ≥ 2`; the character identity is open. The direct route needs neither. |
 | F3 | Ordinary split primes imply the literal sentence | Not needed on the direct route. |
 | E0 | One-sided contour bound for the character sums | **Open** (paper proof in the report). |
-| Z0–Z4 | Evaluator, margin at `s = 1`, auxiliary prime, zero-free rectangles, disk equation | **Open** (paper proofs; Z4 is optional). |
+| Z0–Z4 | Evaluator, margin at `s = 1`, auxiliary prime, zero-free rectangles, disk equation | **Open** (paper proofs; Z4 is optional). The exact arithmetic of the evaluator and of the group certificates is checked for real characters: the group inequality (`GroupAlgebraEval.ga_certificate`), the weights (`RootWeight`), the table and the eigenvalues of the regularized vector (`EvaluatorTable`), orthogonality and the mean-zero twisted tables (`QuadraticOrthogonality`, `CrtTwist`). The analytic error bounds are open. |
 | S0–S2 | Admissible scales, central comparison, eventual one-sided prime bound | **Open** (paper proofs; the S2 bound is open in the report itself). |
 | A, B, C0–C2 | Theta-lift inputs: columns, translates, projection, twists, heights | **Open** (partly proved on paper; the common determinant estimate is open in the report itself). |
 | F4 | Closed proof in a PRA-conservative system | **Open.** |
@@ -198,3 +215,11 @@ to this formalization (part numbers refer to the artifact bundles):
    `GRH/RootCount.root_degree_one`, a native proof; `k ≥ 2` is open) and the character identity
    (the reading of `A_m` used by the analytic route). For `k = 1` the report's artifacts (part 4) give the
    route: the root-indicator identity, then the count `gcd(m, p − 1)` by two root bounds.
+4. The character layer of the disk certificates (`dsk:group-algebra`, `dsk:group-evaluator`,
+   `dsk:group-twist`), **done for real characters**: the group algebra of `(Z/q)^×` with its product, norm and
+   averaging element (`GroupAlgebra`, `GroupAlgebraAssoc`, `GroupAlgebraSigned`, `GroupAlgebraAverage`),
+   evaluation at real characters and the certificate inequality (`GroupAlgebraEval`), the principal,
+   quadratic and twisted characters with orthogonality (`QuadraticCharacter`, `QuadraticOrthogonality`,
+   `RealCharClosure`, `CrtTwist`), and the evaluator (`RootWeight`, `EvaluatorTable`). Open: complex
+   characters, the bridge from the unit-weighted mean-zero hypothesis of `reg_eval_mean_zero` to
+   `quad_orth`, and the analytic bounds `|Û(χ) − F_χ(u)| ≤ ε`.
