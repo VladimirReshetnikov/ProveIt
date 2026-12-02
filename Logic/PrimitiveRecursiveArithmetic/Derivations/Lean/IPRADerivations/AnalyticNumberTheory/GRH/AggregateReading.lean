@@ -49,26 +49,37 @@ theorem pair_vec (a b : PTm k) : (pair a b : Fin 2 → PTm k) = ![a, b] := by
 theorem vec2_cases (a b : PTm k) : (![a, b] : Fin 2 → PTm k) = Fin.cases a ![b] := by
   funext i; rcases casesTwo i with h | h <;> subst i <;> rfl
 
+private theorem readUnaryApp {m : Nat} (f : PR 1) (g : Fin 1 → PR m) (w : Fin m → PTm k)
+    {x : PTm k} (h : Γ ⊢[PRAAx] app (g 0) w ≐ x) :
+    Γ ⊢[PRAAx] app (.comp f g) w ≐ ap1 f x := by
+  refine (PRA.comp f g w).eqTrans (congrApp (us := ![x]) f ?_)
+  intro i; rcases casesOne i with e; subst i; exact h
+
+private theorem readBinaryApp {m : Nat} (f : PR 2) (g : Fin 2 → PR m) (w : Fin m → PTm k)
+    {x y : PTm k} (hx : Γ ⊢[PRAAx] app (g 0) w ≐ x) (hy : Γ ⊢[PRAAx] app (g 1) w ≐ y) :
+    Γ ⊢[PRAAx] app (.comp f g) w ≐ app f (pair x y) := by
+  refine (PRA.comp f g w).eqTrans (congrApp f ?_)
+  intro i; rcases casesTwo i with e | e <;> subst i
+  · exact hx
+  · exact hy
+
 /-- A compiled binary combination `binary f x y` is `f` applied to the two values. -/
 theorem readBinary {m : Nat} (f : PR 2) (x y : PR m) (w : Fin m → PTm k) :
-    Γ ⊢[PRAAx] app (binary f x y) w ≐ app f (pair (app x w) (app y w)) := by
-  refine (PRA.comp f _ w).eqTrans (congrApp f ?_)
-  intro i; rcases casesTwo i with h | h <;> subst i <;> exact .eqRefl _
+    Γ ⊢[PRAAx] app (binary f x y) w ≐ app f (pair (app x w) (app y w)) :=
+  readBinaryApp f _ w (.eqRefl _) (.eqRefl _)
 
 /-- A one-argument call. -/
 theorem readCall1 (g : PR 1) {a : E ctx} {w} {x : PTm k} (ha : Reads (Γ := Γ) a w x) :
-    Reads (Γ := Γ) (call g [a]) w (ap1 g x) := by
-  refine (PRA.comp g _ _).eqTrans (congrApp (us := ![x]) g ?_)
-  intro i; rcases casesOne i with e; subst i; exact ha
+    Reads (Γ := Γ) (call g [a]) w (ap1 g x) :=
+  readUnaryApp g _ w ha
 
 /-- A two-argument call. -/
 theorem readCall2 (g : PR 2) {a b : E ctx} {w} {x y : PTm k}
     (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) :
     Reads (Γ := Γ) (call g [a, b]) w (ap2 g x y) := by
-  refine (PRA.comp g _ _).eqTrans (congrApp (us := ![x, y]) g ?_)
-  intro i; rcases casesTwo i with e | e <;> subst i
-  · exact ha
-  · exact hb
+  show Γ ⊢[PRAAx] _ ≐ app g ![x, y]
+  rw [← pair_vec]
+  exact readBinaryApp g _ w ha hb
 
 /-! ## Clipping and the zero test -/
 
@@ -138,6 +149,13 @@ theorem leBit_of_lt {x y : PTm k} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] leB
     (congrMonus e (.eqRefl y)).eqTrans (add_monus _ _)
   exact (congrMonus (.eqRefl _) m).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
 
+/-- A positive comparison bit gives the comparison itself. -/
+theorem le_of_leBit_pos {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (leBit x y)) :
+    Γ ⊢[PRAAx] le x y :=
+  .orE (lt_or_le y x)
+    (lt_irrefl zero _ (le_congr (.eqRefl _) (leBit_of_lt Prf.hyp0) h.wk))
+    Prf.hyp0
+
 /-! ## Powers -/
 
 private abbrev powEqF : Fm PTm 2 := ap2 powAux (var 0) (var 1) ≐ ap2 powF (var 0) (var 1)
@@ -169,12 +187,8 @@ theorem powR_eq (x y : PTm k) : Γ ⊢[PRAAx] app powR (pair x y) ≐ pw x y := 
 
 theorem readPow {a b : E ctx} {w} {x y : PTm k}
     (ha : Reads (Γ := Γ) a w x) (hb : Reads (Γ := Γ) b w y) :
-    Reads (Γ := Γ) (powE a b) w (pw x y) := by
-  refine (PRA.comp powR _ _).eqTrans ?_
-  refine (congrApp (us := pair x y) powR ?_).eqTrans (powR_eq x y)
-  intro i; rcases casesTwo i with e | e <;> subst i
-  · exact ha
-  · exact hb
+    Reads (Γ := Γ) (powE a b) w (pw x y) :=
+  (readBinaryApp powR _ w ha hb).eqTrans (powR_eq x y)
 
 /-! ## Bounded aggregates -/
 
@@ -260,45 +274,37 @@ theorem readAcc {L : Nat} (j acc : PTm k) (w : Fin L → PTm k) :
     Γ ⊢[PRAAx] app (.proj (1 : Fin (L + 2))) (Fin.cases j (Fin.cases acc w)) ≐ acc :=
   PRA.proj _ _
 
+private theorem readAggBinary {L : Nat} (f : PR 2) (b : R (L + 1)) (j acc : PTm k)
+    (w : Fin L → PTm k) :
+    Γ ⊢[PRAAx] app (binary f (.proj 1) (atStepR b)) (Fin.cases j (Fin.cases acc w)) ≐
+      app f (pair acc (app b (Fin.cases j w))) :=
+  readBinaryApp f _ _ (readAcc j acc w) (readAtStep b j acc w)
+
 theorem maxCore (u : Fin 2 → PTm k) : Γ ⊢[PRAAx] app maxR u ≐ u 0 + monus (u 1) (u 0) := by
   refine (readBinary addR _ _ u).eqTrans ((addCore _).eqTrans (congrAdd (PRA.proj 0 u) ?_))
   exact (readBinary subR _ _ u).eqTrans ((subCore _).eqTrans (congrMonus (PRA.proj 1 u) (PRA.proj 0 u)))
 
 theorem agg_sum_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     Γ ⊢[PRAAx] aggAt .total body (succ j) w ≐ aggAt .total body j w + bodyAt body j w := by
-  refine (PRA.precSucc _ _ j w).eqTrans ?_
-  exact (readBinary addR _ _ _).eqTrans ((addCore _).eqTrans
-    (congrAdd (readAcc _ _ _) (readAtStep _ _ _ _)))
+  refine (PRA.precSucc _ _ j w).eqTrans ((readAggBinary addR _ j _ w).eqTrans (addCore _))
 
 theorem agg_prod_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     Γ ⊢[PRAAx] aggAt .product body (succ j) w ≐ aggAt .product body j w * bodyAt body j w := by
-  refine (PRA.precSucc _ _ j w).eqTrans ?_
-  exact (readBinary mulR _ _ _).eqTrans ((mulCore _).eqTrans
-    (congrMul (readAcc _ _ _) (readAtStep _ _ _ _)))
+  refine (PRA.precSucc _ _ j w).eqTrans ((readAggBinary mulR _ j _ w).eqTrans (mulCore _))
 
 theorem agg_max_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     Γ ⊢[PRAAx] aggAt .maximum body (succ j) w ≐
       aggAt .maximum body j w + monus (bodyAt body j w) (aggAt .maximum body j w) := by
-  refine (PRA.precSucc _ _ j w).eqTrans ?_
-  refine (readBinary maxR _ _ _).eqTrans ((maxCore _).eqTrans ?_)
-  exact congrAdd (readAcc _ _ _) (congrMonus (readAtStep _ _ _ _) (readAcc _ _ _))
+  refine (PRA.precSucc _ _ j w).eqTrans ((readAggBinary maxR _ j _ w).eqTrans (maxCore _))
 
 theorem agg_any_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     Γ ⊢[PRAAx] aggAt .someBit body (succ j) w ≐ sg (aggAt .someBit body j w + bodyAt body j w) := by
-  refine (PRA.precSucc _ _ j w).eqTrans ?_
-  refine (PRA.comp clipR _ _).eqTrans ?_
-  refine (congrApp (us := ![aggAt .someBit body j w + bodyAt body j w]) clipR ?_).eqTrans (clip_eq_sg _)
-  intro i; rcases casesOne i with e; subst i
-  exact (readBinary addR _ _ _).eqTrans ((addCore _).eqTrans
-    (congrAdd (readAcc _ _ _) (readAtStep _ _ _ _)))
+  refine (PRA.precSucc _ _ j w).eqTrans ((readUnaryApp clipR _ _ ?_).eqTrans (clip_eq_sg _))
+  exact (readAggBinary addR _ j _ w).eqTrans (addCore _)
 
 theorem agg_all_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     Γ ⊢[PRAAx] aggAt .everyBit body (succ j) w ≐ aggAt .everyBit body j w * sg (bodyAt body j w) := by
-  refine (PRA.precSucc _ _ j w).eqTrans ?_
-  refine (readBinary mulR _ _ _).eqTrans ((mulCore _).eqTrans (congrMul (readAcc _ _ _) ?_))
-  refine (PRA.comp clipR _ _).eqTrans ?_
-  refine (congrApp (us := ![bodyAt body j w]) clipR ?_).eqTrans (clip_eq_sg _)
-  intro i; rcases casesOne i with e; subst i
-  exact readAtStep _ _ _ _
+  refine (PRA.precSucc _ _ j w).eqTrans ((readBinaryApp mulR _ _ (readAcc j _ w) ?_).eqTrans (mulCore _))
+  exact (readUnaryApp clipR _ _ (readAtStep _ j _ w)).eqTrans (clip_eq_sg _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

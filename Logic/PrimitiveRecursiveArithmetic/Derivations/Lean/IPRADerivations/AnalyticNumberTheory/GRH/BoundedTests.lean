@@ -32,7 +32,26 @@ variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
 
 /-- `sg x = 1` for a positive `x`. -/
 theorem sg_of_pos {x : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) x) : Γ ⊢[PRAAx] sg x ≐ succ zero :=
-  (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) (Common.pos_of_one_le h))).eqTrans (sg_succ _)
+  Common.sg_of_one_le h
+
+/-- Positive signum forces a positive argument. -/
+theorem pos_of_sg {x : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (sg x)) : Γ ⊢[PRAAx] le (succ zero) x :=
+  .orE (zero_or_succ x)
+    (lt_irrefl zero _ (le_congr (.eqRefl _) ((Common.congrSg Prf.hyp0).eqTrans sg_zero) h.wk))
+    (Common.one_le_of_pos Prf.hyp0)
+
+/-- A signum value of `1` comes from a positive term. -/
+theorem one_le_of_sg {x : PTm k} (h : Γ ⊢[PRAAx] sg x ≐ succ zero) : Γ ⊢[PRAAx] le (succ zero) x :=
+  pos_of_sg (le_congr (.eqRefl _) h.eqSymm (le_refl _))
+
+/-- A positive product has two positive factors. -/
+theorem mul_pos_elim {a b : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (a * b)) :
+    Γ ⊢[PRAAx] le (succ zero) a ⋏ le (succ zero) b := by
+  have left {x y : PTm k} (e : Γ ⊢[PRAAx] le (succ zero) (x * y)) : Γ ⊢[PRAAx] le (succ zero) x :=
+    .orE (zero_or_succ x)
+      (lt_irrefl zero _ (le_congr (.eqRefl _) (mul_eq_zero_of_left Prf.hyp0) e.wk))
+      (Common.one_le_of_pos Prf.hyp0)
+  exact .andI (left h) (left (le_congr (.eqRefl _) (mul_comm a b) h))
 
 /-- The compiled body at two equal counters. -/
 theorem bodyAt_congr {name : String} (body : E (name :: ctx)) {i i' : PTm k}
@@ -44,6 +63,12 @@ theorem bodyAt_congr {name : String} (body : E (name :: ctx)) {i i' : PTm k}
   · exact .eqRefl _
 
 /-! ## `allTo` -/
+
+private theorem all_step_elim {a b : PTm k} (h : Γ ⊢[PRAAx] a * sg b ≐ succ zero) :
+    Γ ⊢[PRAAx] (a ≐ succ zero) ⋏ le (succ zero) b := by
+  have hb := (mul_pos_elim (le_congr (.eqRefl _) h.eqSymm (le_refl _))).andE₂
+  have hs := le_antisymm (Common.sg_le_one b) hb
+  exact .andI (((congrMul (.eqRefl _) hs).eqTrans (Common.mul_one_right _)).eqSymm.eqTrans h) (pos_of_sg hb)
 
 /-- If the universal test is `1`, every body below the bound is positive. -/
 theorem all_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) {J i : PTm k}
@@ -71,32 +96,10 @@ theorem all_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     have hlt : Δ ⊢[PRAAx] lt (Syn.shift i) (succ (var 0)) := Prf.hyp0
     have hE : Δ ⊢[PRAAx] aggAt .everyBit body (succ (var 0)) ws ≐ succ zero := Prf.hyp1
     have ih : Δ ⊢[PRAAx] P := .hyp (by simp [Δ])
-    have hrec := (agg_all_succ (Γ := Δ) body (var 0) ws).eqSymm.eqTrans hE
-    refine .orE (zero_or_succ (bodyAt body (var 0) ws)) ?_ ?_
-    · -- A zero body makes the test `0`, against `E(J' + 1) = 1`.
-      have hb : ((bodyAt body (var 0) ws ≐ zero) :: Δ) ⊢[PRAAx] bodyAt body (var 0) ws ≐ zero := Prf.hyp0
-      have h0 : ((bodyAt body (var 0) ws ≐ zero) :: Δ) ⊢[PRAAx]
-          aggAt .everyBit body (var 0) ws * sg (bodyAt body (var 0) ws) ≐ zero :=
-        (congrMul (.eqRefl _) ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hb)).eqTrans sg_zero)).eqTrans
-          (mul_zero _)
-      exact succ_ne_zero' _ (hrec.wk.eqSymm.eqTrans h0)
-    · have hb : ((bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ) ⊢[PRAAx]
-          bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws)) := Prf.hyp0
-      have hs : ((bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ) ⊢[PRAAx]
-          sg (bodyAt body (var 0) ws) ≐ succ zero :=
-        (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hb)).eqTrans (sg_succ _)
-      have hE' : ((bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ) ⊢[PRAAx]
-          aggAt .everyBit body (var 0) ws ≐ succ zero :=
-        ((congrMul (.eqRefl _) hs).eqTrans
-          ((mul_succ _ _).eqTrans ((congrAdd (mul_zero _) (.eqRefl _)).eqTrans (zero_add _)))).eqSymm.eqTrans
-          hrec.wk
-      refine .orE (Order.lt_succ_cases hlt.wk) ?_ ?_
-      · exact .impE (.impE ih.wk.wk hE'.wk) Prf.hyp0
-      · have he : ((Syn.shift i ≐ var 0) ::
-            (bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ) ⊢[PRAAx]
-            Syn.shift i ≐ var 0 := Prf.hyp0
-        exact le_congr (.eqRefl _) (bodyAt_congr body ws he).eqSymm
-          (le_congr (.eqRefl _) hb.wk.eqSymm (Order.succ_le_succ (zero_le _)))
+    have read := all_step_elim ((agg_all_succ (Γ := Δ) body (var 0) ws).eqSymm.eqTrans hE)
+    refine .orE (Order.lt_succ_cases hlt) ?_ ?_
+    · exact .impE (.impE ih.wk read.andE₁.wk) Prf.hyp0
+    · exact le_congr (.eqRefl _) (bodyAt_congr body ws Prf.hyp0).eqSymm read.andE₂.wk
   have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial, trivial⟩ base step
   simp only [P, ws, aggAt, bodyAt, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt, subst_cases_app,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
@@ -165,10 +168,7 @@ theorem any_intro {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       exact le_congr (.eqRefl _) (congrAdd h1.eqSymm (.eqRefl _)) (le_add_right _ _)
     · -- `i = J'`: the new body is positive.
       have he : ((Syn.shift i ≐ var 0) :: Δ) ⊢[PRAAx] Syn.shift i ≐ var 0 := Prf.hyp0
-      have hb' : ((Syn.shift i ≐ var 0) :: Δ) ⊢[PRAAx] le (succ zero) (bodyAt body (var 0) ws) :=
-        le_congr (.eqRefl _) (bodyAt_congr body ws he)
-          (hbs.weaken (List.subset_cons_of_subset _ (List.subset_cons_of_subset _
-            (List.subset_cons_of_subset _ (List.subset_cons_of_subset _ (List.Subset.refl _))))))
+      have hb' := le_congr (.eqRefl _) (bodyAt_congr body ws he) hbs.wk.wk.wk.wk
       exact le_trans hb' (le_add_left _ _)
   have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial⟩ base step
   simp only [P, ws, aggAt, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cases_app,

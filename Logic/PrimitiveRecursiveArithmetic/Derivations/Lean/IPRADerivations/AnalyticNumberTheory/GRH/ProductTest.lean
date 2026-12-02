@@ -43,17 +43,8 @@ theorem eqBit_of_eq {x y : PTm k} (h : Γ ⊢[PRAAx] x ≐ y) :
 
 theorem eq_of_eqBit {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (leBit x y * leBit y x)) :
     Γ ⊢[PRAAx] x ≐ y := by
-  have hxy : Γ ⊢[PRAAx] le x y := by
-    refine .orE (lt_or_le y x) ?_ Prf.hyp0
-    have hz : (lt y x :: Γ) ⊢[PRAAx] leBit x y * leBit y x ≐ zero :=
-      (congrMul (leBit_of_lt Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
-    exact lt_irrefl zero _ (le_congr (.eqRefl _) hz h.wk)
-  have hyx : Γ ⊢[PRAAx] le y x := by
-    refine .orE (lt_or_le x y) ?_ Prf.hyp0
-    have hz : (lt x y :: Γ) ⊢[PRAAx] leBit x y * leBit y x ≐ zero :=
-      (congrMul (.eqRefl _) (leBit_of_lt Prf.hyp0)).eqTrans (mul_zero _)
-    exact lt_irrefl zero _ (le_congr (.eqRefl _) hz h.wk)
-  exact le_antisymm hxy hyx
+  have factors := mul_pos_elim h
+  exact le_antisymm (le_of_leBit_pos factors.andE₁) (le_of_leBit_pos factors.andE₂)
 
 theorem one_le_of_eq_one {x : PTm k} (h : Γ ⊢[PRAAx] x ≐ succ zero) : Γ ⊢[PRAAx] le (succ zero) x :=
   le_congr (.eqRefl _) h.eqSymm (le_refl _)

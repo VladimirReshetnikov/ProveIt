@@ -45,16 +45,6 @@ theorem readWit {name : String} (body : E (name :: ctx)) (i : PTm k) (w : Fin ct
     Γ ⊢[PRAAx] bodyAt (witBody body) i w ≐ i * sg (bodyAt body i w) :=
   readMul (readVar _ _) ((readCall1 clipR (.eqRefl _)).eqTrans (clip_eq_sg _))
 
-/-- `sg x ≥ 1` gives `x ≥ 1`. -/
-theorem pos_of_sg {x : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (sg x)) : Γ ⊢[PRAAx] le (succ zero) x := by
-  refine .orE (zero_or_succ x) ?_ ?_
-  · have hx : ((x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    have h0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] sg x ≐ zero :=
-      (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hx)).eqTrans sg_zero
-    exact lt_irrefl zero _ (le_congr (.eqRefl _) h0 h.wk)
-  · exact le_congr (.eqRefl _) (Prf.hyp0 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] x ≐ succ (pred x)).eqSymm
-      (Order.succ_le_succ (zero_le _))
-
 /-! ## `anyTo` elimination -/
 
 /-- If the existential test is positive, the witness lies below the bound and passes the test. -/
@@ -90,15 +80,14 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       let Δ0 := (bodyAt body (var 0) ws ≐ zero) :: Δ
       have hb : Δ0 ⊢[PRAAx] bodyAt body (var 0) ws ≐ zero := Prf.hyp0
       have hsg : Δ0 ⊢[PRAAx] sg (bodyAt body (var 0) ws) ≐ zero :=
-        (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hb)).eqTrans sg_zero
+        (Common.congrSg hb).eqTrans sg_zero
       have eM : Δ0 ⊢[PRAAx] witAt body (succ (var 0)) ws ≐ witAt body (var 0) ws := by
         refine recM.wk.eqTrans ?_
         refine (congrAdd (.eqRefl _) (congrMonus (rw0.wk.eqTrans
-          ((congrMul (.eqRefl _) hsg).eqTrans (mul_zero _))) (.eqRefl _))).eqTrans ?_
+          (mul_eq_zero_of_right hsg)) (.eqRefl _))).eqTrans ?_
         exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (add_zero _)
       have eS : Δ0 ⊢[PRAAx] aggAt .someBit body (succ (var 0)) ws ≐ sg (aggAt .someBit body (var 0) ws) :=
-        recS.wk.eqTrans (congrMonus (.eqRefl _) (congrMonus (.eqRefl _)
-          ((congrAdd (.eqRefl _) hb).eqTrans (add_zero _))))
+        recS.wk.eqTrans (Common.congrSg (add_eq_of_right_zero hb))
       refine .andI (le_congr eM.eqSymm (.eqRefl _) (le_trans hM.wk (le_succ_self _))) (.impI ?_)
       have hS : (le (succ zero) (aggAt .someBit body (succ (var 0)) ws) :: Δ0) ⊢[PRAAx]
           le (succ zero) (aggAt .someBit body (var 0) ws) :=
@@ -111,17 +100,16 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       let Δ1 := (bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws))) :: Δ
       have hb : Δ1 ⊢[PRAAx] bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws)) := Prf.hyp0
       have hsg : Δ1 ⊢[PRAAx] sg (bodyAt body (var 0) ws) ≐ succ zero :=
-        (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hb)).eqTrans (sg_succ _)
+        (Common.congrSg hb).eqTrans (sg_succ _)
       have eM : Δ1 ⊢[PRAAx] witAt body (succ (var 0)) ws ≐ var 0 := by
         refine recM.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus (rw0.wk.eqTrans ((congrMul (.eqRefl _) hsg).eqTrans
-          ((mul_succ _ _).eqTrans ((congrAdd (mul_zero _) (.eqRefl _)).eqTrans (zero_add _)))))
+        refine (congrAdd (.eqRefl _) (congrMonus (rw0.wk.eqTrans ((congrMul (.eqRefl _) hsg).eqTrans (Common.mul_one_right _)))
           (.eqRefl _))).eqTrans ?_
         exact (eq_add_of_le hM.wk).eqSymm
       refine .andI (le_congr eM.eqSymm (.eqRefl _) (le_succ_self _)) (.impI (.andI ?_ ?_))
       · exact lt_congr eM.wk.eqSymm (.eqRefl _) (le_refl _)
       · exact le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm
-          (le_congr (.eqRefl _) hb.wk.eqSymm (Order.succ_le_succ (zero_le _)))
+          (Common.one_le_of_pos hb.wk)
   have h := qfIndAtMost (P := P) (le_refl J) ⟨trivial, trivial, trivial, trivial⟩ base step
   simp only [P, ws, witAt, aggAt, bodyAt, Fm.subst_and, Fm.subst_imp, subst_le, subst_lt,
     subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
@@ -141,21 +129,9 @@ theorem div_elim (e5 : Fin 5 → PTm k)
       (lt (quotWord e5) (pw (e5 0) (monus (e5 3) (e5 1))) ⋏
         le (succ zero) (app PacketPolynomial.productEquals
           (six (e5 0) (e5 1) (e5 2) (monus (e5 3) (e5 1)) (quotWord e5) (e5 4)))) := by
-  have hprod := (readDivides (Γ := Γ) e5).eqSymm.eqTrans hdiv
-  -- Both factors of a product equal to `1` are positive.
-  have hed : Γ ⊢[PRAAx] le (e5 1) (e5 3) := by
-    refine .orE (lt_or_le (e5 3) (e5 1)) ?_ Prf.hyp0
-    have hz : (lt (e5 3) (e5 1) :: Γ) ⊢[PRAAx]
-        leBit (e5 1) (e5 3) * aggAt .someBit divBody (pw (e5 0) (monus (e5 3) (e5 1))) e5 ≐ zero :=
-      (congrMul (leBit_of_lt Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _)
-    exact succ_ne_zero' _ (hprod.wk.eqSymm.eqTrans hz)
-  have hS : Γ ⊢[PRAAx] le (succ zero) (aggAt .someBit divBody (pw (e5 0) (monus (e5 3) (e5 1))) e5) := by
-    have e1 : Γ ⊢[PRAAx] leBit (e5 1) (e5 3) * aggAt .someBit divBody (pw (e5 0) (monus (e5 3) (e5 1))) e5 ≐
-        aggAt .someBit divBody (pw (e5 0) (monus (e5 3) (e5 1))) e5 :=
-      (congrMul (leBit_of_le hed) (.eqRefl _)).eqTrans (one_mul _)
-    exact one_le_of_eq_one (e1.eqSymm.eqTrans hprod)
-  have hw := any_elim divBody e5 hS
-  exact .andI hed (.andI (Prf.andE₁ hw)
-    (le_congr (.eqRefl _) (readDivBody _ e5) (Prf.andE₂ hw)))
+  have factors := mul_pos_elim (one_le_of_eq_one ((readDivides (Γ := Γ) e5).eqSymm.eqTrans hdiv))
+  have hw := any_elim divBody e5 factors.andE₂
+  exact .andI (le_of_leBit_pos factors.andE₁) (.andI hw.andE₁
+    (le_congr (.eqRefl _) (readDivBody _ e5) hw.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

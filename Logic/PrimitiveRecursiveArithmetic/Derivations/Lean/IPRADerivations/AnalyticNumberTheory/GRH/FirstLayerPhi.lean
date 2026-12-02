@@ -100,13 +100,6 @@ theorem apB_pos (p r : PTm k) : Γ ⊢[PRAAx] le (succ zero) (inst2 apB p r) := 
 
 /-! ## The prime bit -/
 
-/-- A prime bit `1` comes from a positive prime test. -/
-theorem one_le_of_sg {x : PTm k} (h : Γ ⊢[PRAAx] sg x ≐ succ zero) : Γ ⊢[PRAAx] le (succ zero) x := by
-  refine .orE (zero_or_succ x) ?_ ?_
-  · have h0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] sg x ≐ zero := (Common.congrSg Prf.hyp0).eqTrans sg_zero
-    exact succ_ne_zero' _ (h.wk.eqSymm.eqTrans h0)
-  · exact Common.one_le_of_pos Prf.hyp0
-
 theorem shf_bit (p : PTm k) : Syn.shift (sg (ap1 primeCode p)) = sg (ap1 primeCode (Syn.shift p)) := by
   simp only [sg, sh_monus, shift_succ'', shf_zero, shf_ap1]
 
