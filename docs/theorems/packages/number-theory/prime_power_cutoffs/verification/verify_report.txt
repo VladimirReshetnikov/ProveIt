@@ -1,0 +1,79 @@
+
+== A. fifth powers: the list of exceptions
+PASS  A1 list has 10457 entries, strictly increasing, largest 135795660
+PASS  A2 largest exception equals 14 * 19#
+PASS  A3 stored least nondividing primes are right
+PASS  A4 group sizes by least nondividing prime   [[(2, 25), (3, 211), (5, 1798), (7, 2964), (11, 4121), (13, 1002), (17, 297), (19, 35), (23, 4)]]
+PASS  A5 no listed integer is a prime plus a multiple of a prime fifth power (sieve lookup)
+PASS  A6 n+1 is representable for every listed n > 200 (a test of the test)
+PASS  A7 restriction to fourth powers: 811 exceptions, largest 1561560
+PASS  A8 restriction to cubes: 62 exceptions, largest 10500
+PASS  A9 restriction to squares: 1,2,3,4,5,8,24
+PASS  A10 second enumeration of the candidates B_q t <= M_q for q = 17..31   [[(17, 9883, 297), (19, 1040, 35), (23, 152, 4), (29, 26, 0), (31, 1, 0)]]
+PASS  A11 M_17 = 315336761 is the least prime in its class modulo 17^5
+PASS  A11 M_19 = 560465671 is the least prime in its class modulo 19^5
+PASS  A11 M_23 = 1534004347 is the least prime in its class modulo 23^5
+PASS  A11 M_29 = 5895392441 is the least prime in its class modulo 29^5
+PASS  A11 M_31 = 8415330947 is the least prime in its class modulo 31^5
+PASS  A12 B_29 = 223092870, B_31 = 6469693230
+PASS  A14 counts up to 10^2, ..., 10^8 are 72, 337, 1373, 4180, 7460, 10226, 10456
+   certificate for n = 135795660 (least prime factor of each n - j r^5):
+     r=23: 1459 2 3 2 5 2 7 2 3 2 11 2 13 2 3 2 17 2 19 2 3
+     r=29: 181 2 3 2 5 2
+     r=31: 2003 2 3 2
+     r=37: 389
+     r=41: 23
+PASS  A13 certificate for the largest exception
+
+== B. fifth powers: multiples of B_q below the conditional bound
+PASS  B q=59: all 6 multiples of B_q up to 205309008010283255813 have a smaller prime in their class
+PASS  B q=53: all 105 multiples of B_q up to 66343523195487203215 have a smaller prime in their class
+PASS  B q=47: all 1397 multiples of B_q up to 18672105561189420224 have a smaller prime in their class
+PASS  B q=43: all 23409 multiples of B_q up to 7291873329108553366 have a smaller prime in their class
+PASS  B' M_q < B_q for q = 37, 41, 43, 47
+PASS  B' M_37 = 22799254441 is the least prime in its class modulo 37^5
+PASS  B' M_41 = 38517849079 is the least prime in its class modulo 41^5
+PASS  B' M_43 = 56204596381 is the least prime in its class modulo 43^5
+PASS  B' M_47 = 84549881357 is the least prime in its class modulo 47^5
+PASS  B'' f_5(53) < 6.64e19, f_5(59) < 2.06e20, 59# = 1922760350154212639070 > 1.92e21
+PASS  B'' q=53: all 3068 multiples of B_q below 59# = 1922760350154212639070 have a smaller prime in their class
+PASS  B'' q=59: all 58 multiples of B_q below 59# = 1922760350154212639070 have a smaller prime in their class
+
+== C. fifth powers: B_q > 25 q^10 log^2 q for q >= 61
+PASS  C1 exact comparison for all primes 61 <= q <= 1399
+PASS  C2 f_5(q) <= 25 q^10 log^2 q and B_59 <= f_5(59)
+PASS  C3 induction constant 1024 (log 2q/log q)^2 <= q at q = 1301   [1231.53]
+
+== D. growth: conditional upper bounds
+PASS  D1 thresholds Q_k determined without ambiguity, k = 2..12
+PASS  D2 Q_k = 23, 37, 43, 59, 71, 79, 97, 103, 109, 131, 149 for k = 2..12
+PASS  D3 theta(x) > x(1 - 1/log x) confirmed for 41 <= x <= 2*10^6   [min difference 1.215]
+PASS  D4 derivative bound 3/4 - (2k+1)/x - 2/(x log x) > 0 at x = 4k+4, k = 2..200
+
+== E. growth: unconditional exceptions
+PASS  E1 sum over primes of p^-2 < 1/2   [0.452247]
+PASS  E2 the integers of Theorem 1.2 are exceptions, k = 2..12   [[(2, 24), (3, 1260), (4, 60060), (5, 2042040), (6, 446185740)]]
+PASS  E3 the good multiplier lies within 2 pi(y) of the top (k >= 3)
+
+== F. explicit exceptions for k = 6..10
+PASS  F k=6: n = 36587230680 = 164 * B_29 has no representation
+PASS  F k=7: n = 1304200918020 = 5846 * B_29 has no representation
+PASS  F k=8: n = 422982073684170 = 57 * B_41 has no representation
+PASS  F k=9: n = 45029039002027080 = 148 * B_43 has no representation
+PASS  F k=10: n = 7378677391061896920 = 12 * B_53 has no representation
+
+== growth table
+  k   Q_k   tail from   conditional upper bound U(k)        unconditional exception (Thm 1.2)
+  2    23       43   10068692                             24  (y=3)
+  3    37       44   285029386873                         1260  (y=7)
+  4    43       57   2523958318350176                     60060  (y=13)
+  5    59       70   205309008010283255813                2042040  (y=17)
+  6    71       84   10433920073090225516389396           446185740  (y=23)
+  7    79       98   336328369668124033408747792453       25878772920  (y=29)
+  8    97      112   80584968880746931537207982582233218  7420738134810  (y=37)
+  9   103      126   2904889696418895509182363101094605938823 326512477931640  (y=37)
+ 10   109      141   121093198761071446543626788631049718484944385 52331045326680120  (y=43)
+ 11   131      156   107666943653700036792098852741346910078835244837741 9223346738827371150  (y=47)
+ 12   149      171   51004572260200349855963850618323343288549252377758803651 1922760350154212639070  (y=59)
+
+45 checks, 0 failed

@@ -1,0 +1,759 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{graphicx,microtype,enumitem,needspace,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\lhead{Integer Gaussian source recovery}\rhead{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\Ph}{\Phi}
+\newcommand{\Signed}{\mathcal P_n^{\pm}}
+\newcommand{\rhok}{\rho_\kappa}
+\newcommand{\snap}{56e6db45775ae9f89aa70c3a2a6f68da11a805c8}
+\title{Optimal Sample Complexity for Integer Gaussian Source Recovery\\[5pt]
+\large A sharp stability radius, a complete minimax rate,\\and efficient recovery with a known causal order}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $X=AZ$, where $A\in\GL_n(\Z)$ is unknown and $Z$ has independent centered
+Gaussian coordinates with positive variances whose largest-to-smallest ratio
+is at most $\kappa$. We prove that the number of independent observations
+needed to recover $A$ exactly, up to signed permutation of its columns, with
+uniform error probability at most $\delta$, is
+\[
+ \Theta\!\left(n+\kappa\log\frac n\delta\right)
+ \qquad(n\ge2,\ \kappa\ge1,\ 0<\delta\le1/8).
+\]
+The upper bound is achieved by the profiled Gaussian maximum-likelihood
+estimator over integer unimodular bases. The converse applies to every
+estimator, even when the variances and a compatible causal order are known.
+The coefficient magnitudes are unrestricted. For a known causal order,
+successive regression on recovered source coordinates and integer rounding
+attain the same rate in $O(Mn^2+n^3)$ real arithmetic operations.
+
+We also determine the exact adversarial relative-covariance stability
+radius of the product-variance criterion:
+$\rho_\kappa=(1+4\kappa)^{-1/2}$.
+The correct basis is uniquely optimal inside this radius, remains optimal
+at its boundary, and can lose immediately beyond it, already in dimension
+two. A graded score gap controls how many source components an approximate
+optimizer can miss. These results strengthen the integer Gaussian covariance
+paper in the pinned ProveIt catalog. All proofs of the new assertions are
+given here and do not require any conjectural or newly imported theorem.
+The accompanying exact-arithmetic computations check finite examples;
+they are not a formal verification of the general proofs.
+\end{abstract}
+
+\tableofcontents
+
+\section{Results, scope, and relation to the catalog}\label{sec:intro}
+
+The starting point is the ProveIt paper \emph{Integer Structure Makes
+Gaussian Causality Identifiable}~\cite{source}. It connects integer
+structural equations with orthogonal decompositions of lattices, drawing
+on the lattice material catalogued in the requested \texttt{web}
+subdirectory~\cite{web}. That paper proves population identifiability,
+an exact rational-covariance algorithm for acyclic models, and a
+product-variance separation. The present work addresses the statistical
+question left by that separation: how many observations are really needed?
+
+Throughout, $n\ge2$ and $\kappa\ge1$. Write $\Signed$ for the signed
+permutation matrices. Let $\mathcal G_{n,\kappa}$ be the class
+\begin{equation}\label{eq:model}
+ X=AZ,\qquad A\in\GL_n(\Z),\qquad
+ Z\sim N(0,D),\qquad D=\diag(d_1,\ldots,d_n)>0,
+ \qquad\frac{\max_i d_i}{\min_i d_i}\le\kappa.
+\end{equation}
+Here $\GL_n(\Z)$ means integer matrices with determinant $\pm1$.
+The target is the equivalence class $[A]=\{AP:P\in\Signed\}$, or,
+equivalently, the row basis $A^{-1}$ modulo signed row permutations.
+The continuous variance parameters are not asserted to be exactly
+recoverable from finitely many samples.
+
+For $M$ independent observations put
+\begin{equation}\label{eq:sample}
+ S_X=\frac1M\sum_{t=1}^M X^{(t)}X^{(t)\mathsf T},\qquad
+ \Ph_S(W)=\prod_{i=1}^n (WSW^{\mathsf T})_{ii},
+ \quad W\in\GL_n(\Z).
+\end{equation}
+Let $M_*(n,\kappa,\delta)$ denote the smallest sample size for which an
+estimator has error probability at most $\delta$ uniformly over
+\eqref{eq:model}. No restriction on computation is imposed in this
+definition.
+
+\begin{theorem}[Optimal sample order]\label{thm:headline}
+For $n\ge2$, $\kappa\ge1$, and $0<\delta\le1/8$,
+\begin{equation}\label{eq:minimax}
+ \frac16\left(n+\kappa\log\frac n\delta\right)
+ \le M_*(n,\kappa,\delta)
+ \le
+ \left\lceil\max\left\{
+ 128\left(n\log9+\log\frac4\delta\right),\,
+ 14\kappa\log\frac{16n^2}{\delta}
+ \right\}\right\rceil.
+\end{equation}
+The upper bound is attained by minimizing \eqref{eq:sample} and applies
+for every $0<\delta<1$. The same sample order holds for exact recovery of
+the integer coefficient matrix $B$ in acyclic models
+$X=BX+\varepsilon$ with diagonal Gaussian error covariance of ratio at
+most $\kappa$. The lower bound remains valid when the source variances
+and the topological order of this acyclic model are supplied to the
+estimator.
+\end{theorem}
+
+Sections~\ref{sec:upper} and~\ref{sec:lower} prove the upper and lower
+bounds. Section~\ref{sec:known-order} gives an efficient estimator for the
+known-order case. The statistical improvement is more than a refinement
+of a concentration constant: the dimension and variance-ratio costs add
+instead of multiplying.
+
+\begin{theorem}[Sharp stability radius]\label{thm:radius_intro}
+Suppose $\Sigma=ADA^{\mathsf T}$ satisfies \eqref{eq:model}, and
+\begin{equation}\label{eq:relative}
+ (1-\alpha)\Sigma\preceq S\preceq(1+\alpha)\Sigma,
+ \qquad 0\le\alpha<1.
+\end{equation}
+If $\alpha<\rhok=(1+4\kappa)^{-1/2}$, then
+\[
+ \operatorname*{argmin}_{W\in\GL_n(\Z)}\Ph_S(W)
+ =\{PA^{-1}:P\in\Signed\}.
+\]
+At $\alpha=\rhok$ every correct basis still minimizes the score, but
+incorrect minimizers can tie. For every $\rhok<\alpha<1$ there is a
+two-dimensional instance with variance ratio exactly $\kappa$ for which
+an incorrect basis has strictly smaller score. These examples also lie
+in the acyclic integer causal class.
+\end{theorem}
+
+This is an exact radius for the stated criterion and relative-error
+geometry. It is not claimed to be an optimal robustness radius for every
+possible estimator under every possible observation model.
+
+\subsection{What has improved}
+
+All comparisons in Table~\ref{tab:comparison} are to the pinned paper
+\cite{source}, rather than a claim about every prior result in the
+literature. The old sample expression is quoted exactly.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.22\linewidth}p{.33\linewidth}p{.37\linewidth}@{}}
+\toprule
+Question & Pinned source & This paper\\
+\midrule
+Sufficient relative error & $\alpha\le1/(8n\kappa)$ & Exact threshold
+$\alpha<(1+4\kappa)^{-1/2}$\\[4pt]
+Samples for exact basis recovery &
+$2048n^2\kappa^2(n\log9+\log(2/\delta))$ &
+$O(n+\kappa\log(n/\delta))$\\[4pt]
+Statistical converse & No matching converse stated &
+$\Omega(n+\kappa\log(n/\delta))$ for all estimators\\[4pt]
+Efficient noisy recovery & Exact covariance or justified denominator rounding &
+Known order: $O(Mn^2+n^3)$ arithmetic operations at the optimal sample order\\
+\bottomrule
+\end{tabular}
+\caption{New statements relative to the motivating catalog paper. The
+general unknown-order optimizer has no polynomial-time guarantee here.}
+\label{tab:comparison}
+\end{table}
+
+The model restricts the mixing matrix in fixed measurement units. It
+allows Gaussian sources and unequal variances; it does not make
+unrestricted Gaussian independent-component analysis identifiable.
+Arbitrary rescaling of the observed coordinates need not preserve
+integrality. The entries of $A$ can be arbitrarily large, so sample
+complexity and the number of bits needed for accurate measurements are
+different issues.
+
+\subsection{Proof and novelty status}
+
+The catalog snapshot is commit \texttt{56e6db45775a} of ProveIt. Its
+\texttt{RESULTS.md} contains 1,402 statements from 188 packages, and its
+\texttt{web} catalog indexes the external result families. The directly
+relevant source paper was read in full, and its statements were compared
+with the new results. Targeted literature searches also examined integer
+regression, lattice-based estimation, and Gaussian identifiability.
+These checks support presenting this as a new extension of the inspected
+catalog, but do not establish global priority or external acceptance.
+
+The proofs below are self-contained apart from elementary Gaussian
+integration, linear algebra, and explicitly proved entropy inequalities.
+No claim in Theorems~\ref{thm:headline} or~\ref{thm:radius_intro}
+depends on accepting the recent quantum lattice algorithms, RH, or GRH.
+The role of the external lattice work is conceptual motivation, not an
+unverified premise silently used in a deduction.
+
+\section{The objective, identifiability, and finite attainment}\label{sec:objective}
+
+\subsection{Profile likelihood and invariance}
+
+For fixed $W\in\GL_n(\Z)$ and positive diagonal variance matrix $D'$,
+the Gaussian negative log likelihood, after constants independent of
+$W,D'$ are omitted and after division by $M/2$, is
+\[
+ \sum_{i=1}^n\left(\log d_i'+\frac{(WS_XW^{\mathsf T})_{ii}}{d_i'}\right).
+\]
+There is no nonconstant Jacobian term because $|\det W|=1$.
+When $S_X$ is positive definite, minimizing over $D'$ gives
+$d_i'=(WS_XW^{\mathsf T})_{ii}$ and hence minimizing $\Ph_{S_X}(W)$.
+The optimizer may range over all positive diagonal $D'$, even though
+the true $D$ obeys the ratio bound.
+
+Set $S_Z=A^{-1}S_XA^{-\mathsf T}$ and $U=WA$. Then
+\begin{equation}\label{eq:invariance}
+ \Ph_{S_X}(W)=\Ph_{S_Z}(U),\qquad
+ W\longmapsto U\text{ is a bijection of }\GL_n(\Z).
+\end{equation}
+This exact identity removes the unknown mixing coefficients from the
+probability analysis. The source samples are used only in the proof;
+the general estimator observes $X$.
+
+\begin{lemma}[A determinant matching]\label{lem:matching}
+If $U$ is an invertible integer matrix, some permutation $\pi$ satisfies
+$U_{i,\pi(i)}\ne0$ for every $i$. If $U$ is unimodular, each row is
+primitive, and a row with only one nonzero entry is a signed coordinate
+vector.
+\end{lemma}
+\begin{proof}
+The determinant expansion has a nonzero summand, which supplies $\pi$.
+The greatest common divisor of a row's entries divides the determinant;
+for determinant $\pm1$ this divisor is one. The singleton assertion follows.
+\end{proof}
+
+\begin{lemma}[Population rigidity]\label{lem:rigid}
+For positive diagonal $D$ and $U\in\GL_n(\Z)$,
+\[
+ \prod_i (UDU^{\mathsf T})_{ii}\ge\prod_jd_j,
+\]
+with equality exactly for signed permutation matrices. Consequently,
+\eqref{eq:model} identifies $[A]$ from its population covariance.
+\end{lemma}
+\begin{proof}
+Choose the matching of Lemma~\ref{lem:matching}. In row $i$,
+\[
+ \sum_jU_{ij}^2d_j\ge d_{\pi(i)}.
+\]
+Equality holds exactly when the row is $\pm e_{\pi(i)}^{\mathsf T}$.
+Multiply over $i$. For identifiability, any second orthogonal integer
+basis has score equal to $\det\Sigma$; equality in this inequality
+makes its change of source basis a signed permutation.
+\end{proof}
+
+\begin{proposition}[Finite exact search]\label{prop:finite}
+For every positive definite $S$, the minimum of $\Ph_S$ on
+$\GL_n(\Z)$ is attained. If $S$ is rational, a terminating exact
+algorithm finds all minimizers modulo signed row permutations.
+Specifically, put
+\begin{equation}\label{eq:finitebound}
+ L=\frac1{\tr(S^{-1})},\qquad P=\prod_iS_{ii},\qquad R^2=P/L^n.
+\end{equation}
+Every $W\in\GL_n(\Z)$ with score at most $P$ has every row $w$ in the finite set
+$\{w\in\Z^n:\norm w_2^2\le R^2\}$.
+\end{proposition}
+\begin{proof}
+$L\le\lambda_{\min}(S)$, because $\tr(S^{-1})$ is at least the
+largest eigenvalue of $S^{-1}$. A nonzero integer row has squared norm
+at least one, so $w^{\mathsf T}Sw\ge L\norm w_2^2\ge L$.
+If the product of $n$ row variances is at most $P$, every one is at most
+$P/L^{n-1}$, proving \eqref{eq:finitebound}. The identity has score $P$.
+Thus all minimizers lie in a finite set. For rational $S$, enumerate
+these rows, keep primitive representatives up to sign, enumerate
+independent $n$-tuples, test determinant $\pm1$, and compare scores using
+rational arithmetic. Row ordering can be fixed to remove permutation
+duplicates. For real $S$, a fixed enumeration supplies a measurable
+choice of minimizer whenever $S$ is positive definite.
+\end{proof}
+
+This proposition is an existence and computability statement, not an
+efficient algorithm in general dimension. The supplied code implements
+the finite search for small rational examples.
+
+\subsection{The causal subclass}
+
+An integral acyclic $B$ is a matrix that becomes strictly lower triangular
+after simultaneously permuting its rows and columns. Then
+\begin{equation}\label{eq:causal}
+ C=I-B\in\GL_n(\Z),\qquad A=C^{-1}=I+B+\cdots+B^{n-1}.
+\end{equation}
+In a topological order both $C$ and $A$ are unit lower triangular.
+The support of an invertible lower triangular matrix has only the
+diagonal perfect matching: its first row forces column one, and induction
+forces the others. Therefore the support of a row-signed, row-permuted
+copy of $C$ has a unique perfect matching. Assign each row to its matched
+column and change its sign to make the matched entry one. This recovers
+$C$ and hence $B$.
+
+Equivalently, if $C'=PC$ for a signed permutation $P$ and both $C,C'$
+have diagonal entries one, the diagonal of $C'$ describes a nonzero
+matching in the support of $C$. Its uniqueness forces the row permutation
+to be the identity, and then the signs are positive. Thus the signed
+ambiguity disappears in the causal class. The proof permits exact
+cancellation of directed paths and requires no faithfulness assumption.
+
+\section{Exact adversarial stability}\label{sec:robust}
+
+\subsection{A rank-two comparison}
+
+\begin{lemma}[Row comparison]\label{lem:row}
+Let $S=D^{1/2}(I+E)D^{1/2}$ with $D>0$ diagonal, $E=E^{\mathsf T}$,
+and $\norm E_{\mathrm{op}}\le\alpha<1$. Let $b\in\Z^n$ and choose
+$j$ with $b_j\ne0$. Put
+\[
+ t=b_j^2,\quad s=\sum_{\ell\ne j}b_\ell^2d_\ell,\quad
+ q=td_j+s,\quad \Delta=q-d_j=(t-1)d_j+s.
+\]
+Then
+\begin{equation}\label{eq:rowbound}
+ b^{\mathsf T}Sb-S_{jj}\ge
+ \Delta-\alpha\sqrt{\Delta^2+4d_js}.
+\end{equation}
+If $b$ has at least two nonzero entries and
+$d_{\max}/d_{\min}\le\kappa$, then
+\begin{equation}\label{eq:rowuniform}
+ b^{\mathsf T}Sb-S_{jj}\ge
+ (1-\alpha\sqrt{1+4\kappa})\Delta,
+ \qquad \Delta\ge d_{\min}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $x=D^{1/2}b$, $y=D^{1/2}e_j$, and $K=xx^{\mathsf T}-yy^{\mathsf T}$.
+Its rank is at most two and its trace is $\Delta$. When $s>0$, the
+product of its two nonzero eigenvalues is $-d_js$; they have opposite
+signs. Its nuclear norm, the sum of their absolute values, is therefore
+\[
+ \norm K_* =\sqrt{\Delta^2+4d_js}.
+\]
+If $s=0$, the same formula holds because $\Delta\ge0$. For any
+symmetric $K$, diagonalizing $K$ and using
+$|v^{\mathsf T}Ev|\le\alpha$ for unit $v$ gives
+$\tr(EK)\ge-\alpha\norm K_*$.
+Since $b^{\mathsf T}Sb-S_{jj}=\tr K+\tr(EK)$, this proves
+\eqref{eq:rowbound}.
+
+For a nonsingleton integer row, $s\ge d_{\min}$ and $\Delta\ge s$.
+Hence
+\[
+ \frac{d_js}{\Delta^2}\le\frac{d_j}{s}\le\kappa,
+\]
+which yields \eqref{eq:rowuniform}.
+\end{proof}
+
+The small rank in this lemma is the reason a dimension factor is
+unnecessary. Bounding all $n$ factors of the score separately by a
+global multiplicative error loses the exact cancellation available here.
+
+\begin{theorem}[Stability with a graded score gap]\label{thm:graded}
+Under \eqref{eq:relative}, suppose $\alpha<\rhok$. For $U=WA$, let
+$k(U)$ be its number of rows with at least two nonzero entries. Define
+\begin{equation}\label{eq:eta}
+ \eta=\frac{1-\alpha\sqrt{1+4\kappa}}{\kappa(1+\alpha)}>0.
+\end{equation}
+Then
+\begin{equation}\label{eq:graded}
+ \frac{\Ph_S(W)}{\Ph_S(A^{-1})}\ge (1+\eta)^{k(U)}.
+\end{equation}
+At $\alpha=\rhok$, the non-strict assertion
+$\Ph_S(W)\ge\Ph_S(A^{-1})$ still holds.
+\end{theorem}
+\begin{proof}
+Pull $S$ back by $A^{-1}$, so the true covariance is $D$, without
+changing the score comparison. Choose a determinant matching $\pi$
+for $U$. A singleton row is exactly $\pm e_{\pi(i)}$ and its ratio
+to $S_{\pi(i),\pi(i)}$ is one. In every nonsingleton row,
+Lemma~\ref{lem:row}, $\Delta\ge d_{\min}$, and
+$S_{\pi(i),\pi(i)}\le(1+\alpha)d_{\max}$ give a ratio at least
+$1+\eta$. Multiplication cancels the $n$ matched diagonal factors
+exactly. At the endpoint use \eqref{eq:rowuniform} without strictness.
+\end{proof}
+
+Every incorrect unimodular basis has $k(U)\ge1$, which proves the
+positive assertion of Theorem~\ref{thm:radius_intro}. A useful
+consequence for approximate optimization is the following.
+
+\begin{corollary}[A score certificate for component recovery]\label{cor:approx}
+If a candidate $W$ satisfies
+$\Ph_S(W)\le F\min_V\Ph_S(V)$, where $F\ge1$, then at most
+\[
+ \left\lfloor\frac{\log F}{\log(1+\eta)}\right\rfloor
+\]
+of its output rows fail to equal a true source row up to sign.
+In particular, $F<1+\eta$ forces exact source-basis recovery.
+\end{corollary}
+
+The true source rows appearing among the singleton rows are distinct,
+because $U$ is invertible. At $\alpha=0$, the graded factor $1+1/\kappa$
+is attained for each $k=0,\ldots,n-1$: take
+$D=\diag(1,\kappa,\ldots,\kappa)$ and
+$U=I+\sum_{i=2}^{k+1}e_ie_1^{\mathsf T}$.
+We do not assert that \eqref{eq:eta} is the best quantitative gap away
+from $\alpha=0$.
+
+\subsection{An exact two-dimensional boundary witness}
+
+Put $r=\sqrt{1+4\kappa}$ and
+\begin{equation}\label{eq:witness}
+ D=\begin{pmatrix}1&0\\0&\kappa\end{pmatrix},\quad
+ E_\alpha=-\frac\alpha r
+ \begin{pmatrix}1&2\sqrt\kappa\\2\sqrt\kappa&-1\end{pmatrix},\quad
+ U=\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\end{equation}
+The displayed matrix multiplying $-\alpha/r$ squares to $r^2I$.
+Thus $\norm{E_\alpha}_{\mathrm{op}}=\alpha$ and
+$S_\alpha=D^{1/2}(I+E_\alpha)D^{1/2}$ is positive definite for
+$\alpha<1$. Explicitly,
+\[
+ S_\alpha=
+ \begin{pmatrix}
+ 1-\alpha/r&-2\alpha\kappa/r\\
+ -2\alpha\kappa/r&\kappa(1+\alpha/r)
+ \end{pmatrix}.
+\]
+A direct calculation gives
+\begin{equation}\label{eq:witnessgap}
+ \Ph_{S_\alpha}(U)-\Ph_{S_\alpha}(I)
+ =(S_\alpha)_{11}(1-\alpha r).
+\end{equation}
+The sign changes exactly at $\alpha=1/r=\rhok$. At that point both
+bases are global minimizers by Theorem~\ref{thm:graded}. Beyond it the
+incorrect basis strictly wins. The true matrix $I$ and the competing
+$U=I-B'$ with $B'_{21}=-1$ both belong to the acyclic integer model.
+Appending diagonal coordinates proves sharpness in every $n\ge2$.
+
+For exact rational verification, set $u=\alpha/r$. Then
+\[
+ S(u)=\begin{pmatrix}1-u&-2\kappa u\\-2\kappa u&\kappa(1+u)\end{pmatrix},
+ \quad
+ \Ph_{S(u)}(U)-\Ph_{S(u)}(I)=(1-u)\bigl(1-(1+4\kappa)u\bigr).
+\]
+For rational $\kappa$, the boundary $u=(1+4\kappa)^{-1}$ and the
+entire witness matrix are rational. The supplied code checks the
+boundary and both sides using exact fractions.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/sharpness_and_samples.pdf}
+\caption{Left: the exact score ratio for the explicit two-dimensional
+shear witness, crossing one at the proved radius. Right: the explicit
+old sufficient bound, new sufficient bound, and new necessary bound at
+fixed $\kappa=4$ and $\delta=0.05$. These are evaluations of proved
+formulas, not measured running times or empirical sample thresholds.}
+\label{fig:bounds}
+\end{figure}
+
+\section{The optimal statistical upper bound}\label{sec:upper}
+
+A direct use of the sharp robustness radius and an operator-norm
+covariance estimate would give $O(\kappa(n+\log(1/\delta)))$ samples.
+To obtain the additive rate in Theorem~\ref{thm:headline}, we use a
+coarse spectral estimate only to discard very long integer vectors.
+The remaining vectors are counted by a convergent Gaussian lattice sum.
+
+\begin{lemma}[One-row reversal probability]\label{lem:chernoff}
+Let $Z^{(1)},\ldots,Z^{(M)}$ be independent $N(0,D)$, and put
+$S=M^{-1}\sum_tZ^{(t)}Z^{(t)\mathsf T}$. If $b_j=1$ and
+$s=\sum_{\ell\ne j}b_\ell^2d_\ell>0$, then
+\begin{equation}\label{eq:chernoff}
+ \Prob\{b^{\mathsf T}Sb\le S_{jj}\}
+ \le\left(1+\frac{s}{4d_j}\right)^{-M/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For one observation write $V=Z_j$ and
+$T=\sum_{\ell\ne j}b_\ell Z_\ell$. These are independent centered
+Gaussians of variances $d_j$ and $s$. The difference of squared
+projections is $Q=(V+T)^2-V^2=T^2+2VT$.
+For $\lambda=1/(4d_j)$, first integrating $V$ and then $T$ gives
+\begin{align*}
+ \E e^{-\lambda Q}
+ &=\E_T\exp\bigl((-\lambda+2\lambda^2d_j)T^2\bigr)\\
+ &=(1+2\lambda s-4\lambda^2d_js)^{-1/2}
+ =\left(1+\frac{s}{4d_j}\right)^{-1/2}.
+\end{align*}
+Apply Markov's inequality to $\exp(-\lambda\sum_tQ_t)$ on the
+event $\sum_tQ_t\le0$, and use independence over observations.
+\end{proof}
+
+\begin{lemma}[A coarse covariance event]\label{lem:coarse}
+For the samples of Lemma~\ref{lem:chernoff},
+\begin{equation}\label{eq:coarse}
+ \Prob\left\{\tfrac12D\npreceq S\text{ or }S\npreceq\tfrac32D\right\}
+ \le2\cdot9^n e^{-M/128}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+After diagonal whitening, a fixed unit projection is standard Gaussian.
+Its squared empirical mean satisfies, for $0<t<1$,
+\[
+ \Prob\left\{\left|\frac1M\sum_{r=1}^Mg_r^2-1\right|>t\right\}
+ \le2e^{-Mt^2/8}.
+\]
+For completeness, the Gaussian integral gives
+$\E e^{\lambda(g^2-1)}=e^{-\lambda}(1-2\lambda)^{-1/2}$.
+For $|\lambda|\le1/4$, the power series for the logarithm bounds its
+logarithm by $2\lambda^2$. Exponential Markov with
+$\lambda=\pm t/4$ proves the displayed inequality.
+A maximal $1/4$-separated subset of the unit sphere is a $1/4$-net
+with at most $9^n$ points: disjoint radius-$1/8$ balls fit in the
+radius-$9/8$ ball. If $F$ is symmetric, approximation of a unit vector
+by that net gives
+$\norm F_{\mathrm{op}}\le2\max_{v\text{ in net}}|v^{\mathsf T}Fv|$.
+Use $t=1/4$ and a union bound. Then the whitened empirical covariance
+is within $1/2$ of the identity in operator norm.
+\end{proof}
+
+\begin{theorem}[Uniform exact recovery from samples]\label{thm:upper}
+In \eqref{eq:model}, let $0<\delta<1$. If
+\begin{equation}\label{eq:upper}
+ M\ge\max\left\{
+ 128\left(n\log9+\log\frac4\delta\right),\,
+ 14\kappa\log\frac{16n^2}{\delta}\right\},
+\end{equation}
+then, with probability at least $1-\delta$, $S_X$ is positive definite
+and its product-variance minimizers are exactly $PA^{-1}$,
+$P\in\Signed$.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:invariance}, work in the true source coordinates and
+write their empirical covariance as $S$. We will establish, simultaneously
+for every integer $b$ and every $j$ with $b_j\ne0$,
+\begin{equation}\label{eq:allrows}
+ b^{\mathsf T}Sb>S_{jj}\quad\text{unless }b=\pm e_j.
+\end{equation}
+
+Let $\mathcal E$ be the event $D/2\preceq S\preceq3D/2$.
+The first bound in \eqref{eq:upper} and Lemma~\ref{lem:coarse}
+give $\Prob(\mathcal E^c)\le\delta/2$. On $\mathcal E$, if
+$q=b^{\mathsf T}Db\ge4d_j$, then
+\[
+ b^{\mathsf T}Sb\ge q/2\ge2d_j>3d_j/2\ge S_{jj}.
+\]
+The remaining possibilities have $q<4d_j$, which forces $b_j=\pm1$.
+Change the sign of the whole row to take $b_j=1$. The non-coordinate
+case has $0<s=q-d_j<3d_j$.
+
+For $0<s<3d_j$, the inequality
+$\log(1+x)\ge x/(1+x)$ yields
+$\log(1+s/(4d_j))\ge s/(7d_j)$. By
+Lemma~\ref{lem:chernoff}, the probability of a reversal for this
+fixed row is at most
+\[
+ \exp\left(-\frac{Ms}{14d_j}\right)
+ \le \exp\left(-\frac{M}{14\kappa}\norm{b_{-j}}_2^2\right).
+\]
+Here $b_{-j}$ is the vector with coordinate $j$ deleted. Put
+$t=M/(14\kappa)$ and
+\[
+ \vartheta(t)=\sum_{m\in\Z}e^{-tm^2}.
+\]
+Extending the sum over competing rows to all
+$b_{-j}\in\Z^{n-1}\setminus\{0\}$, and then summing over $j$,
+bounds their total reversal probability by
+\begin{equation}\label{eq:theta}
+ n\bigl(\vartheta(t)^{n-1}-1\bigr).
+\end{equation}
+This sum concerns the deterministic short-row set before conditioning
+on $\mathcal E$; the coarse event is combined by a union bound, so no
+conditional-independence assumption has been introduced.
+
+Set $a=e^{-t}\le\delta/(16n^2)$. Since $m^2\ge m$ for positive
+integers,
+$\vartheta(t)\le1+2a/(1-a)\le1+4a$.
+Moreover $4na\le1$. Consequently
+\[
+ n\bigl(\vartheta(t)^{n-1}-1\bigr)
+ \le n(e^{4na}-1)\le8n^2a\le\delta/2.
+\]
+Combining this with $\mathcal E$ proves \eqref{eq:allrows} with
+probability at least $1-\delta$; $S$ is then positive definite as well.
+For every unimodular $U$, multiply these inequalities along a determinant
+matching. All rows of a signed permutation have equality, and every
+other $U$ has a nonsingleton row with strict inequality. This proves the
+claimed set of minimizers, whose existence follows from
+Proposition~\ref{prop:finite}.
+\end{proof}
+
+The summation in \eqref{eq:theta} is essential: it controls an infinite
+set of integer competitors without a coefficient-height parameter.
+No union bound over a preset finite set of mixing matrices is being
+substituted for the actual unbounded model class.
+
+\input{notes/lower_bounds.tex}
+
+\input{notes/known_order.tex}
+
+\section{Further consequences and computational scope}\label{sec:consequences}
+
+\begin{corollary}[Unknown means cost one observation]\label{cor:mean}
+Suppose $X\sim N(\mu,\Sigma)$ with unknown $\mu$, and take $N=M+1$
+independent observations. If $M$ meets \eqref{eq:upper}, the conclusions
+of Theorem~\ref{thm:upper} hold for the centered sample covariance
+\[
+ S_c=\frac1{N-1}\sum_{t=1}^N(X^{(t)}-\overline X)
+ (X^{(t)}-\overline X)^{\mathsf T}.
+\]
+The known-order algorithm also has its stated guarantee after the same
+replacement of sample degrees of freedom by $N-1$.
+\end{corollary}
+\begin{proof}
+Apply an orthogonal change of basis to the sample index space
+$\R^N$, taking its first basis vector to be
+$(1,\ldots,1)/\sqrt N$. The mean affects only the first transformed
+observation. The remaining $N-1$ observations are independent
+$N(0,\Sigma)$, by Gaussianity and the orthogonality of the change of
+basis, and their sum of outer products equals the centered scatter
+matrix. This proves the asserted distributional identity. Centered
+regression is equivalent to applying the same transformation and
+discarding its first row. The likelihood convention using denominator
+$N$ instead of $N-1$ multiplies every score by one common positive
+factor, so the minimizing basis is unchanged.
+\end{proof}
+
+\begin{corollary}[Variance estimates after exact source recovery]\label{cor:variance}
+Suppose the sample-size condition of Theorem~\ref{thm:upper} holds,
+and use its recovered source rows to form empirical source variances.
+For $0<\epsilon<1$ and $0<\gamma<1$, if additionally
+\[
+ M\ge8\epsilon^{-2}\log(2n/\gamma),
+\]
+then, simultaneously with exact basis recovery, their relative errors
+are at most $\epsilon$ with probability at least $1-\delta-\gamma$.
+The pairing with the true variances uses the same signed permutation
+as the recovered basis.
+\end{corollary}
+\begin{proof}
+For each true source coordinate,
+$S_{jj}/d_j$ is the mean of $M$ independent squared standard Gaussians.
+The one-dimensional tail bound in Lemma~\ref{lem:coarse}, followed
+by a union bound, gives total failure probability at most $\gamma$.
+Intersect with the exact-recovery event, whose failure probability
+is at most $\delta$. No conditioning on selection of the basis is needed.
+\end{proof}
+
+\paragraph{What the runtime statements mean.}
+The unrestricted profiled-likelihood minimization is a finite integer
+search for rational positive definite covariance, but its search region
+can be very large. The recent exact orthogonal-lattice-decomposition
+algorithms in \texttt{web} do not directly optimize a generic noisy
+covariance: exact orthogonal decomposability has normally disappeared.
+The known-order procedure is a separate classical arithmetic algorithm;
+it succeeds because previously recovered source columns allow exact
+integer rounding without amplification by earlier causal coefficients.
+
+Neither result gives a number of measurement bits depending only on
+$n$ and $\kappa$. Since mixing coefficients are unbounded, the observed
+covariance can be arbitrarily ill-conditioned. Finite-precision
+implementations require sufficient precision for the stated relative
+covariance bounds or rounding margins. The exact rational examples and
+floating-point simulations in the archive are labeled separately.
+
+\paragraph{Related work and the meaning of the dimension lower bound.}
+Zadik and Gamarnik~\cite{zg} give lattice-based recovery of rational
+regression coefficients under small-noise assumptions, including
+one-observation regimes. Our dimension lower bound is uniform over
+unbounded integer coefficients at fixed positive noise; its proof takes
+the coefficient height to infinity. Thus it neither contradicts such
+small-noise results nor says that every fixed bounded family needs
+$n$ observations. Mixed-integer likelihood methods also appear in
+known-design models such as Tucker, Zhao, and Potter~\cite{tzp}.
+The unknown unimodular mixing and arbitrary diagonal source variances
+in \eqref{eq:model} specify a different statistical problem.
+
+\section{Reproducibility and proof audit}\label{sec:repro}
+
+The archive contains this LaTeX source and its compiled PDF, exact
+rational verification code, an exact finite optimizer for small
+covariance matrices, a known-order estimator, reproducible numerical
+examples, and a source manifest with pinned repository paths and
+checksums. The central computational checks are the two-dimensional
+boundary identity, global optimality on rational examples on both sides
+of the boundary, and recovery after a nontrivial integral change of
+coordinates. Numerical experiments illustrate the Gaussian row bound
+and the known-order algorithm. Finite searches and simulations are
+evidence about those examples; the general claims are justified by
+the proofs in this paper.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.31\linewidth}p{.58\linewidth}@{}}
+\toprule
+Claim & Proof components\\
+\midrule
+Sharp radius & Rank-two nuclear norm, determinant matching, explicit shear\\[3pt]
+Optimal sample upper bound & Coarse Gaussian covariance event, exact row Chernoff bound,
+integer Gaussian sum\\[3pt]
+Minimax converse & Integer star regression, finite-set information inequality,
+unbounded-height limit, binary testing\\[3pt]
+Efficient known-order recovery & Oracle regressions on true sources, Gaussian coordinate tails,
+induction after integer rounding\\[3pt]
+Finite exact optimizer & Rational lower eigenvalue bound and finite row enumeration\\
+\bottomrule
+\end{tabular}
+\caption{Logical dependencies. No imported frontier theorem is needed
+for the new results.}
+\end{table}
+
+The proofs were developed and checked through independent reasoning
+passes. No Lean or Rocq kernel verification has been performed, and no
+claim of publication or independent human peer review is made.
+The main unresolved algorithmic question exposed by the result is whether
+the optimal sample order can be achieved efficiently with an unknown
+causal order or for arbitrary unimodular mixing.
+
+\begin{thebibliography}{9}
+
+\bibitem{source}
+ProveIt research package, \emph{Integer Structure Makes Gaussian Causality
+Identifiable: Exact polynomial-time discovery, lattice unmixing, and a
+sharp stability gap}, 30 November 2026. Pinned at ProveIt commit
+\texttt{56e6db45775ae9f89aa70c3a2a6f68da11a805c8}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/probability-and-statistical-mechanics/research_theorems_2026-11-30/causal_lattice/causal_lattice.tex}{Pinned complete source}.
+Relevant source labels: \texttt{thm:ica}, \texttt{thm:gap},
+\texttt{thm:stable}, \texttt{cor:sample-score}.
+
+\bibitem{web}
+ProveIt, \emph{Web theorem catalog: lattice algorithms and lattice-based
+cryptography}, especially Paper 1, Part Five, the orthogonal decomposition
+statement \texttt{Theorem\_31\_1}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/paper-1-galactic-quasi-polynomial-quantum/README.md}{Pinned catalog overview}.
+The catalog links Anthropic's source snapshot
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+This work is background and motivation, not a premise of our proofs.
+
+\bibitem{zg}
+I. Zadik and D. Gamarnik, \emph{High Dimensional Linear Regression using
+Lattice Basis Reduction}, Advances in Neural Information Processing
+Systems 31, 2018.
+\href{https://proceedings.neurips.cc/paper/2018/hash/ccc0aa1b81bf81e16c676ddb977c5881-Abstract.html}{Official proceedings record}.
+
+\bibitem{tzp}
+D. Tucker, S. Zhao, and L. C. Potter, \emph{Maximum Likelihood Estimation
+in Mixed Integer Linear Models}, IEEE Signal Processing Letters 30
+(2023), 1557--1561. DOI: \href{https://doi.org/10.1109/LSP.2023.3324833}{10.1109/LSP.2023.3324833}.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC10655770/}{Author manuscript}.
+
+\end{thebibliography}
+\end{document}

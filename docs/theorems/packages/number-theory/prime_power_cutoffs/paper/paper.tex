@@ -1,0 +1,512 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,graphicx,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\unc}{\textup{unconditional}}
+\newcommand{\grh}{\textup{uses Dirichlet GRH}}
+\newcommand{\prim}[1]{#1\#}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+
+\title{A prime plus a multiple of a prime $k$-th power:\\
+the fifth-power census and the growth of the largest exception}
+\author{}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $k\ge2$ let $\X_k$ be the set of positive integers that are not of the form
+$p+mr^k$ with $p,r$ prime and $m\ge1$, and let $E(k)=\max\X_k$. The cases $k=2,3,4$ are
+known relative to the Riemann hypothesis for Dirichlet $L$-functions (Dirichlet GRH):
+$E(2)=24$, $E(3)=10500$, $E(4)=1\,561\,560$. We settle the next case and the question of
+how $E(k)$ grows. (1)~Under Dirichlet GRH, $\X_5$ has exactly $10457$ elements and
+$E(5)=135\,795\,660$; unconditionally, these are the only elements of $\X_5$ below
+$\prim{59}\approx1.92\cdot10^{21}$. (2)~Unconditionally
+$E(k)\ge\bigl((1-o(1))k\log k\bigr)^{k}$, by an explicit family of exceptions whose
+obstruction is purely $r$-adic. (3)~Under Dirichlet GRH
+$E(k)\le\bigl((2+o(1))k\log k\bigr)^{2k}$, with an explicit bound for every $k$;
+unconditionally $E(k)\le\bigl((L+o(1))k\log k\bigr)^{Lk}$ for any admissible Linnik
+exponent $L$; and under the conjectural least-prime bound $P(a,m)\ll\varphi(m)\log^2m$
+one has $E(k)=\bigl((1+o(1))k\log k\bigr)^{k}$. Explicit members of $\X_k$ for
+$6\le k\le10$ are given. All computations are reproducible from the accompanying files.
+\end{abstract}
+
+\section{Introduction and results}
+
+\begin{definition}
+Let $k\ge2$. A positive integer $n$ is \emph{representable at exponent $k$} if
+$n=p+mr^k$ with primes $p,r$ and an integer $m\ge1$. Write $\X_k$ for the set of positive
+integers that are not representable at exponent $k$, and $E(k)=\max\X_k$.
+\end{definition}
+
+Since $n=p+mr^k$ with $m\ge1$ means $r^k\mid n-p$ and $p<n$, the set $\X_k$ consists of
+the integers $n$ such that $n-p$ is $k$-th-power-free for every prime $p<n$. For example
+$24-p$ runs through $22,21,19,17,13,11,7,5,1$, all squarefree. A multiple of $r^{k+1}$ is a
+multiple of $r^k$, so
+$\X_2\subseteq\X_3\subseteq\X_4\subseteq\cdots$. Lee and O'Clarey~\cite{LO} proved
+under GRH that $\X_2=\{1,2,3,4,5,8,24\}$, and Campbell~\cite{Ca} reports an unconditional
+proof. The article~\cite{Art} (Section ``Dirichlet $L$-functions'', subsection ``A prime
+plus a multiple of a prime cube or fourth power'') proves, relative to Dirichlet GRH,
+that $\abs{\X_3}=62$ with $E(3)=10500$ and $\abs{\X_4}=811$ with $E(4)=1\,561\,560$, and
+asks:
+\begin{quote}
+What controls the growth with $k$ of the largest exception, which is $24$, $10500$ and
+$1\,561\,560$ for $k=2,3,4$?
+\end{quote}
+A remark there observes that for each fixed exponent the same argument leaves finitely
+many checks. This note carries out the case $k=5$, makes the remark quantitative in $k$,
+and answers the question: $\log E(k)$ is $k\log k$ up to a
+factor that lies between $1$ and $2$ under Dirichlet GRH, and equals $1+o(1)$ under the
+standard conjecture on the least prime in an arithmetic progression. The lower bound is
+unconditional and comes from integers that are divisible by every prime whose $k$-th
+power is small enough to be used.
+
+\paragraph{Status marks.} As in~\cite{Art}, each statement is marked \emph{\unc} or
+\emph{\grh}. ``Dirichlet GRH'' is the Riemann hypothesis for $\zeta$ and for all
+Dirichlet $L$-functions; \cite{Art} takes it as given from the Lean development
+\texttt{lsernau/grh-lean} (commit \texttt{72fead1}), and so do we. It enters only through
+the bound of Lamzouri, Li and Soundararajan~\cite[Corollary~1.2]{LLS}: for every modulus
+$m>3$ and every $a$ coprime to $m$, the least prime $P(a,m)\equiv a\pmod m$ satisfies
+\begin{equation}\label{eq:LLS}
+ P(a,m)\le\bigl(\varphi(m)\log m\bigr)^2 .
+\end{equation}
+
+\paragraph{Notation.} Letters $p,q,r,\ell,y$ denote primes. For a prime $q$,
+$B_q=\prod_{\ell<q}\ell$; for a prime $y$, $\prim y=\prod_{\ell\le y}\ell$ and $y^+$ is the
+next prime after $y$, so that $B_{y^+}=\prim y$. For $n\ge1$, $q(n)$ is the least prime
+not dividing $n$. We write $\theta(x)=\sum_{\ell\le x}\log\ell$ and
+\[
+ f_k(q)=\bigl(\varphi(q^k)\,k\log q\bigr)^2,
+\]
+the right-hand side of \eqref{eq:LLS} for $m=q^k$.
+
+\begin{theorem}[Fifth powers]\label{thm:fifth}
+Let $\cL_5$ be the set of $10457$ integers in the file \texttt{exceptions\_k5.txt}; its
+largest element is $135\,795\,660=14\cdot\prim{19}$, and it has $72$, $337$, $1373$, $4180$,
+$7460$, $10226$, $10456$ elements up to $10^2,10^3,\dots,10^8$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textup{(\unc)} $\cL_5\subseteq\X_5$ and $\X_5\cap[1,\prim{59})=\cL_5$; here
+ $\prim{59}=1\,922\,760\,350\,154\,212\,639\,070$.
+ Every element of $\X_5\setminus\cL_5$ has least nondividing prime at least $53$.
+\item \textup{(\grh)} $\X_5=\cL_5$. Thus exactly $10457$ positive integers are not a prime
+ plus a positive multiple of a prime fifth power, and every integer
+ $n>135\,795\,660$ is. Equivalently, $135\,795\,660$ is the largest $n$ such that $n-p$ is
+ fifth-power-free for every prime $p<n$.
+\end{enumerate}
+Grouped by the least nondividing prime $q=2,3,5,7,11,13,17,19,23$, the elements of
+$\cL_5$ number $25$, $211$, $1798$, $2964$, $4121$, $1002$, $297$, $35$, $4$; the last four
+are $\prim{19}\cdot\{1,2,4,14\}$. Restricting $\cL_5$ to exponents $4,3,2$ returns the
+published sets of sizes $811$, $62$, $7$.
+\end{theorem}
+
+\begin{theorem}[Lower bound]\label{thm:lower}
+Let $k\ge2$ and let $y$ be a prime.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textup{(\unc)} If $n\le(y^+)^k+1$, $\prim y\mid n$, and $r^k\nmid n-r$ for every
+ prime $r\le y$, then $n\in\X_k$.
+\item \textup{(\unc)} Let $k\ge3$. Every run of $2\pi(y)$ consecutive multiples of $\prim y$
+ contains an $n$ with $r^k\nmid n-r$ for all primes $r\le y$. Consequently, if
+ $2\pi(y)\,\prim y\le(y^+)^k+1$, then
+ \[
+ E(k)>(y^+)^k+1-2\pi(y)\,\prim y .
+ \]
+\item \textup{(\unc)} As $k\to\infty$,
+ \[
+ \log E(k)\ \ge\ k\log k+k\log\log k-o(k),
+ \qquad\text{that is,}\qquad E(k)\ge\bigl((1-o(1))\,k\log k\bigr)^{k}.
+ \]
+\end{enumerate}
+\end{theorem}
+
+For $k=2$ and $y=3$, part~(a) gives $24\in\X_2$, which is $E(2)$. The explicit members of
+$\X_k$ obtained from part~(a) for $k\le12$ are in Table~\ref{tab:growth}.
+
+\begin{theorem}[Upper bounds]\label{thm:upper}
+Let $k\ge2$, let $n\in\X_k$ and $q=q(n)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textup{(\grh)} $B_q\le n\le f_k(q)$. Hence, with $Q_k$ the largest prime $q$ such that
+ $B_q\le f_k(q)$,
+ \[
+ E(k)\le U(k):=f_k(Q_k),\qquad
+ \log E(k)\le 2k\log k+2k\log\log k+(2\log2+o(1))\,k,
+ \]
+ that is, $E(k)\le\bigl((2+o(1))\,k\log k\bigr)^{2k}$.
+\item \textup{(\unc)} $\X_k$ is finite. If $C,L$ are constants with $P(a,m)\le Cm^{L}$ for
+ all coprime $a,m$, then $\log E(k)\le(L+o(1))\,k\log k$; more precisely
+ $E(k)\le\bigl((L+o(1))\,k\log k\bigr)^{Lk}$.
+\item \textup{(conditional on \eqref{eq:LP} below)} If there is a constant $C$ with
+ \begin{equation}\label{eq:LP}
+ P(a,m)\le C\,\varphi(m)\log^2m\qquad\text{for all prime powers $m\ge4$ and all $a$ coprime to $m$,}
+ \end{equation}
+ then $\log E(k)=k\log k+k\log\log k+o(k)$, that is,
+ $E(k)=\bigl((1+o(1))\,k\log k\bigr)^{k}$.
+\end{enumerate}
+\end{theorem}
+
+Linnik's theorem supplies the constants in~(b); $L=5.18$ is admissible by
+Xylouris~\cite{Xy}, and $L=5$ by his dissertation. The bound \eqref{eq:LP} is the usual
+conjecture for the size of the largest least prime (see the discussion in~\cite{LPS});
+Table~\ref{tab:fifth} shows that for the eleven moduli $m=q^5$, $11\le q\le47$, the
+maximum of $P(a,m)$ over reduced classes is between $0.94$ and $1.18$ times
+$\varphi(m)\log^2m$.
+
+\begin{corollary}[Growth of the largest exception]\label{cor:growth}
+\[
+ 1\ \le\ \liminf_{k\to\infty}\frac{\log E(k)}{k\log k}
+ \ \le\ \limsup_{k\to\infty}\frac{\log E(k)}{k\log k}\ \le\
+ \begin{cases}2&\text{\textup{(\grh)}},\\ L&\text{\textup{(\unc)}, $L$ a Linnik exponent,}\end{cases}
+\]
+and the limit exists and equals $1$ if \eqref{eq:LP} holds.
+\end{corollary}
+
+So the growth is controlled by two competing quantities: the primorial $B_q$, which an
+exception with least nondividing prime $q$ must divide, and the largest least prime
+modulo $q^k$, which such an exception cannot exceed. The crossover is at
+$q\approx ck\log k$ with $c=1$ for the true size of least primes and $c=2$ for what GRH
+proves, and $E(k)$ is about $q^{ck}$ there. The integers of Theorem~\ref{thm:lower}
+reach the crossover with $c=1$ without any information on primes in progressions.
+
+\section{Two reductions}
+
+\begin{lemma}[\unc]\label{lem:reduction}
+Let $k\ge2$, $n\in\X_k$ and $q=q(n)$. Then $B_q\mid n$, $q\nmid n$, and
+$n\le P(n,q^k)$.
+\end{lemma}
+\begin{proof}
+The first two statements are the definition of $q$. If $p=P(n,q^k)<n$, then $n-p$ is a
+positive multiple of $q^k$ and $n=p+mq^k$ is a representation.
+\end{proof}
+
+\begin{lemma}[\unc]\label{lem:divides}
+Let $r$ be a prime dividing $n$. Then $n$ has a representation $n=p+mr^k$ with this $r$
+if and only if $n>r$ and $r^k\mid n-r$; the prime summand is then $p=r$.
+\end{lemma}
+\begin{proof}
+From $r\mid n$ and $r\mid mr^k$ we get $r\mid p$, so $p=r$.
+\end{proof}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tab_growth}
+\caption{Members of $\X_k$ and conditional upper bounds. Column 2: the largest known
+element of $\X_k$; ``$=$'' marks $E(k)$ (relative to Dirichlet GRH for $k=3,4,5$, see
+\cite{Art} and Theorem~\ref{thm:fifth}; unconditional for $k=2$ as reported in~\cite{Ca}), ``$\ge$''
+a lower bound from Proposition~\ref{prop:search}. Column 3: its least nondividing prime
+$q$ and the cofactor $t$ in $n=tB_q$. Column 4: the element of $\X_k$ given by
+Theorem~\ref{thm:lower}(a), maximised over $y$ (unconditional). Columns 5--6: $Q_k$ and
+$U(k)=f_k(Q_k)$ of Theorem~\ref{thm:upper}(a) and Proposition~\ref{prop:explicit}.}
+\label{tab:growth}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_growth.png}
+\caption{$\log_{10}$ of the quantities in Table~\ref{tab:growth}: the conditional upper
+bound $U(k)$, the largest known element of $\X_k$ (exact value of $E(k)$ for $k\le5$,
+relative to Dirichlet GRH for $k=3,4,5$), and the unconditional exception of
+Theorem~\ref{thm:lower}(a). The two curves are $2k\log_{10}(2k\log k)$ and
+$k\log_{10}(k\log k)$, the leading terms of Theorems~\ref{thm:upper}(a)
+and~\ref{thm:lower}(c); the terms of lower order are still large in this range.}
+\label{fig:growth}
+\end{figure}
+
+\section{The lower bound: proof of Theorem~\ref{thm:lower}}
+
+\emph{Part} (a). Suppose $n=p+mr^k$. Then $r^k\le n-p\le n-2\le(y^+)^k-1$, so $r<y^+$,
+that is, $r\le y$. Then $r\mid\prim y\mid n$, and Lemma~\ref{lem:divides} gives
+$r^k\mid n-r$, contrary to the hypothesis.
+
+\emph{Part} (b). Write $n=t\,\prim y$ and fix a prime $r\le y$. Since
+$n-r=r\bigl(t\,\prim y/r-1\bigr)$ and $\prim y/r$ is prime to $r$, the condition $r^k\mid n-r$
+confines $t$ to one residue class modulo $r^{k-1}$. A run of $N$ consecutive integers
+contains fewer than $N/r^{k-1}+1$ elements of a given class. With $N=2\pi(y)$ and
+$k-1\ge2$, the number of $t$ in the run that fail for some $r\le y$ is therefore less than
+\[
+ N\sum_{r}\frac1{r^{2}}+\pi(y)<\frac N2+\frac N2=N,
+\]
+because $\sum_r r^{-2}<\tfrac14+\tfrac19+\tfrac1{25}+\tfrac1{49}
++\int_{9/2}^\infty\frac{dx}{(2x+1)^2}<0.4716$ (the integral bounds the sum of $j^{-2}$ over
+odd $j\ge11$ by convexity). So some $t$ in the run has $r^k\nmid t\,\prim y-r$ for all
+$r\le y$. For the consequence, let $T=\lfloor((y^+)^k+1)/\prim y\rfloor\ge N$ and apply this
+to $t\in\{T-N+1,\dots,T\}$: the resulting $n=t\,\prim y$ satisfies $n\le(y^+)^k+1$, hence
+$n\in\X_k$ by part~(a), and $n\ge(T-N+1)\prim y>(y^+)^k+1-N\prim y$.
+
+\emph{Part} (c). Let $y=y(k)$ be the largest prime with $4\pi(y)\,\prim y\le(y^+)^k$; it
+exists for $k\ge3$ since $y=2$ qualifies and $\prim y$ eventually exceeds every power of
+$y^+$. By part~(b), $E(k)>\tfrac12(y^+)^k$. Put $z=y^+$. By maximality,
+$4\pi(z)\,\prim z>(z^+)^k>z^k$, that is,
+\[
+ \theta(z)+\log\bigl(4\pi(z)\bigr)>k\log z .
+\]
+As $k\to\infty$ we have $z\to\infty$, and $\theta(z)=(1+o(1))z$ by the prime number
+theorem, so $z/\log z\ge(1-o(1))k$ and therefore $z\ge(1-o(1))\,k\log k$. Hence
+$\log E(k)\ge k\log z-\log2\ge k\log\bigl((1-o(1))k\log k\bigr)-\log 2$, which is the
+claim. \qed
+
+\begin{remark}
+For $k=2$ the bad residue classes in part~(b) are classes modulo $r$, whose densities
+$\sum1/r$ diverge, and the count fails; part~(a) still applies and gives $24\in\X_2$.
+A multiple of $(\prim y)^2$ satisfies the hypothesis of~(a) for every $k\ge2$, so
+$s(\prim y)^2\in\X_k$ whenever $s(\prim y)^2\le(y^+)^k+1$; this already yields
+$\log E(k)\ge k\log k+k\log\log k-(\log2+o(1))k$.
+\end{remark}
+
+\section{Upper bounds: proof of Theorem~\ref{thm:upper}}
+
+\emph{Part} (a). By Lemma~\ref{lem:reduction} and \eqref{eq:LLS} with $m=q^k>3$,
+$B_q\le n\le P(n,q^k)\le f_k(q)$. Since $\log B_q=\theta(q)-\log q$ grows like $q$ and
+$\log f_k(q)<2k\log q+2\log k+2\log\log q$, only finitely many primes satisfy
+$B_q\le f_k(q)$; $q=2$ does. So $Q_k$ exists, $q\le Q_k$, and $n\le f_k(q)\le f_k(Q_k)$
+because $f_k$ is increasing.
+
+For the asymptotics write $Q=Q_k$. For fixed $q_0$, $f_k(q_0)\to\infty$ with $k$, so
+$Q\to\infty$. From $B_Q\le f_k(Q)$,
+\[
+ \theta(Q)-\log Q<2k\log Q+2\log k+2\log\log Q ,
+\]
+and $\theta(Q)=(1+o(1))Q$ gives $Q/\log Q\le(2+o(1))k$, hence $Q\le(2+o(1))\,k\log k$
+and $\log Q\le\log k+\log\log k+\log2+o(1)$. Then
+$\log U(k)<2k\log Q+2\log k+2\log\log Q
+\le2k\log k+2k\log\log k+(2\log2+o(1))k$.
+
+\emph{Part} (b). Now $B_q\le n\le Cq^{kL}$. Again only finitely many $q$ are possible, so
+$\X_k$ is finite, and for the largest admissible $q$ we get $\theta(q)-\log q\le\log C+kL\log q$,
+hence $q\le(L+o(1))\,k\log k$ and
+$\log n\le\log C+kL\log q\le kL\log\bigl((L+o(1))k\log k\bigr)$. (The largest admissible
+$q$ tends to infinity with $k$, as in part~(a).)
+
+\emph{Part} (c). Now $B_q\le n\le Ck^2q^{k}\log^2q$, so
+$\theta(q)-\log q\le k\log q+2\log k+2\log\log q+\log C$, hence $q\le(1+o(1))\,k\log k$ and
+$\log n\le k\log q+O(\log k)\le k\log k+k\log\log k+o(k)$. The matching lower bound is
+Theorem~\ref{thm:lower}(c). \qed
+
+\medskip
+The threshold $Q_k$ is computable. The only analytic input is the estimate of Rosser and
+Schoenfeld~\cite[(3.16)]{RS}:
+\begin{equation}\label{eq:RS}
+ \theta(x)>x\Bigl(1-\frac1{\log x}\Bigr)\qquad(x\ge41).
+\end{equation}
+
+\begin{lemma}[\unc]\label{lem:tail}
+Let $k\ge2$ and
+$h_k(x)=x\bigl(1-\tfrac1{\log x}\bigr)-(2k+1)\log x-2\log\log x-2\log k$. If
+$x_0\ge\max(43,4k+4)$ and $h_k(x_0)>0$, then $B_q>f_k(q)$ for every prime $q\ge x_0$.
+\end{lemma}
+\begin{proof}
+For a prime $q\ge43$, \eqref{eq:RS} gives
+$\log B_q=\theta(q)-\log q>q(1-1/\log q)-\log q$, while
+$\log f_k(q)<2\log k+2k\log q+2\log\log q$; the difference exceeds $h_k(q)$. Moreover
+$h_k'(x)=1-\frac1{\log x}+\frac1{\log^2x}-\frac{2k+1}{x}-\frac{2}{x\log x}
+\ge\frac34-\frac{2k+1}{4k+4}-\frac{2}{12\log12}>0$ for $x\ge4k+4\ge12$, since
+$1-u+u^2\ge\frac34$. So $h_k(q)\ge h_k(x_0)>0$.
+\end{proof}
+
+\begin{proposition}[Explicit conditional bounds; \grh]\label{prop:explicit}
+For $2\le k\le12$ the thresholds are
+\[
+ Q_k=23,\ 37,\ 43,\ 59,\ 71,\ 79,\ 97,\ 103,\ 109,\ 131,\ 149,
+\]
+and $E(k)\le U(k)=f_k(Q_k)$ with the values in Table~\ref{tab:growth}; in particular
+$E(6)<1.05\cdot10^{25}$.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:tail} applies with $x_0=43,44,57,70,84,98,112,126,141,156,171$. For the
+primes $q<x_0$ the comparison of the integer $B_q$ with $f_k(q)$ is made exactly, with
+$\log q$ enclosed to $70$ digits; no comparison is close. (\texttt{verify.py}, section D.)
+\end{proof}
+
+\section{Fifth powers: proof of Theorem~\ref{thm:fifth}}
+
+For a prime $q$ let $M_q=\max_{\gcd(a,q)=1}P(a,q^5)$. By Lemma~\ref{lem:reduction}, an
+element of $\X_5$ with least nondividing prime $q$ is a multiple of $B_q$, prime to $q$,
+and at most $M_q$.
+
+\begin{table}[t]
+\centering\small
+\input{tab_fifth}
+\caption{Fifth powers. $M_q$ is the exact maximum over reduced classes $a$ modulo $q^5$ of
+the least prime $P(a,q^5)$; $\rho_q=M_q/(\varphi(q^5)\log^2q^5)$. ``Candidates'' are the
+multiples of $B_q$ that are prime to $q$ and at most $M_q$; the last two columns give the
+number of them in $\X_5$ and the largest. For $q\ge37$ there are no candidates because
+$M_q<B_q$.}
+\label{tab:fifth}
+\end{table}
+
+\paragraph{Step 1: exact maxima of least primes \textup{(\unc)}.} A segmented sieve of
+Eratosthenes passes through the primes in increasing order and, for each $q\le47$, records
+in a bit set the reduced classes modulo $q^5$ already met; $M_q$ is the prime that
+completes the set. The sieve ran to $8.5\cdot10^{10}$ and gave the values in
+Table~\ref{tab:fifth}. A second program recomputes each $M_q$ without a sieve, by walking
+up every reduced class $a,a+q^5,a+2q^5,\dots$ to its first prime with a deterministic
+Miller--Rabin test (\texttt{classes\_report.txt}).
+
+\paragraph{Step 2: $q\le31$ \textup{(\unc)}.} For each $q\le31$ every multiple $n$ of $B_q$
+with $q\nmid n$ and $n\le M_q$ is tested: for each prime $r$ with $r^5\le n-2$, if $r\mid n$
+the only possible prime summand is $r$ (Lemma~\ref{lem:divides}), and otherwise each
+$n-jr^5\ge2$ is tested for primality. There are $172\,913$ candidates in all and $10457$
+of them have no representation; they form $\cL_5$. For $q=29$ and $q=31$ there are $26$
+candidates and one candidate, all representable.
+
+\paragraph{Step 3: $37\le q\le47$ \textup{(\unc)}.} Here $M_q<B_q$ (Table~\ref{tab:fifth}),
+so no element of $\X_5$ has least nondividing prime $37$, $41$, $43$ or $47$.
+
+\paragraph{Step 4: $q\in\{53,59\}$ below $\prim{59}$ \textup{(\unc)}.} For each of the
+$3068$ multiples $n<\prim{59}$ of $B_{53}=\prim{47}$ with $53\nmid n$, and each of the $58$
+multiples $n<\prim{59}$ of $B_{59}=\prim{53}$ with $59\nmid n$, a prime $p<n$ with
+$p\equiv n\pmod{q^5}$ is exhibited. So none of them is in $\X_5$.
+
+\paragraph{Proof of \textup{(a)}.} Each element of $\cL_5$ is in $\X_5$ by the exhaustive
+test of Step~2. Let $n\in\X_5$ with $n<\prim{59}=B_{61}$ and $q=q(n)$. Then
+$B_q\le n<B_{61}$, so $q\le59$, and Steps~2--4 show $n\in\cL_5$. The same steps show that
+an element of $\X_5\setminus\cL_5$ cannot have $q(n)\le47$.
+
+\paragraph{Proof of \textup{(b)}.} Let $n\in\X_5$, $n\ge\prim{59}$, and $q=q(n)$. By
+Steps~2 and~3, $q\ge53$, and by Theorem~\ref{thm:upper}(a), $n\le f_5(q)$. If
+$q\in\{53,59\}$ this is impossible, because
+\[
+ f_5(53)<6.64\cdot10^{19},\qquad f_5(59)<2.06\cdot10^{20},\qquad \prim{59}>1.92\cdot10^{21}.
+\]
+If $q\ge61$ we use $f_5(q)<g(q):=25\,q^{10}\log^2q$ and show $B_q>g(q)$, which contradicts
+$B_q\le n\le f_5(q)$. Exact comparison gives $B_q>g(q)$ for every prime
+$61\le q\le1301$. If $B_q>g(q)$ for a prime $q\ge1301$, then by Bertrand's postulate
+$q^+<2q$ and
+\[
+ B_{q^+}=qB_q>q\,g(q)\ \ge\ 25\,(2q)^{10}\log^2(2q)>g(q^+),
+\]
+where the middle inequality is $q\ge1024\,(\log2q/\log q)^2$; the right side decreases
+in $q$ and is below $1231.6$ at $q=1301$. \qed
+
+\paragraph{Independent checks.}
+(i)~A direct computation marks, for every prime $r$ with $r^5<10^9$ and every
+$n\le10^9$, whether a prime smaller than $n$ lies in the class of $n$ modulo $r^5$; the
+unmarked integers up to $10^9$ are exactly the $10457$ elements of $\cL_5$. This check
+uses neither $M_q$ nor the reduction to multiples of $B_q$, and covers all of $\cL_5$
+since $E(5)<10^9$.
+(ii)~The same programs, run at exponents $3$ and $4$, reproduce the tables of $M_q$, the
+group counts and the sets of~\cite{Art} ($62$ and $811$ exceptions).
+(iii)~A separate implementation in Python (standard library, primality by sieve lookup)
+confirms that no element of $\cL_5$ is representable, that restricting $\cL_5$ to
+exponents $4$, $3$, $2$ leaves $811$, $62$ and $7$ integers with maxima $1\,561\,560$,
+$10500$, $24$, and re-enumerates the candidates for $17\le q\le31$.
+(iv)~Redundantly with Steps~3 and~4, for $q=37,41,43$ every multiple of $B_q$ prime to
+$q$ up to $f_5(q)$ ($7\,198\,623$, $579\,086$ and $23\,409$ inputs) has a smaller prime in
+its class modulo $q^5$; likewise for $q=47,53,59$ ($1397$, $105$, $6$ inputs).
+
+\paragraph{The largest exception by hand.} Let $n=135\,795\,660=14\cdot\prim{19}$. The
+primes $r$ with $r^5\le n-2$ are those up to $41$. Those up to $19$ divide $n$, and
+$r^5\nmid n-r$ for each of them. For $r=23,29,31,37,41$ there are $21,6,4,1,1$ positive
+differences $n-jr^5$, all greater than $19$. If $j>1$ then $j\le21$ has a prime factor
+$\ell\le19$, and $\ell$ divides both $n$ and $jr^5$, so the difference is composite. The
+five differences with $j=1$ are
+\begin{gather*}
+ n-23^5=1459\cdot88663,\qquad n-29^5=181\cdot636931,\qquad n-31^5=2003\cdot53503,\\
+ n-37^5=389\cdot170827,\qquad n-41^5=23\cdot866933 .
+\end{gather*}
+The same remark shortens every test of a multiple of $B_q$: only multipliers $j$ prime
+to $B_q$ need a primality test.
+
+\section{Exponents six to ten}
+
+\begin{proposition}[\unc]\label{prop:search}
+The following integers have no representation $p+mr^k$:
+\[
+\begin{aligned}
+ k=6:&\quad 36\,587\,230\,680=164\cdot\prim{23}, &
+ k=7:&\quad 1\,304\,200\,918\,020=5846\cdot\prim{23},\\
+ k=8:&\quad 422\,982\,073\,684\,170=57\cdot\prim{37}, &
+ k=9:&\quad 45\,029\,039\,002\,027\,080=148\cdot\prim{41},\\
+ k=10:&\quad 7\,378\,677\,391\,061\,896\,920=12\cdot\prim{47}. &&
+\end{aligned}
+\]
+Hence $E(6)>3.6\cdot10^{10}$, $E(7)>1.3\cdot10^{12}$, $E(8)>4.2\cdot10^{14}$,
+$E(9)>4.5\cdot10^{16}$ and $E(10)>7.3\cdot10^{18}$.
+\end{proposition}
+\begin{proof}
+Each claim is a finite check: for every prime $r$ with $r^k\le n-2$, either $r\mid n$ and
+$r^k\nmid n-r$, or all the integers $n-jr^k\ge2$ are composite. It is carried out by the
+C program for $k\le9$ and independently in Python for all five (\texttt{verify.py},
+section~F).
+\end{proof}
+
+\begin{remark}[How the integers were found]
+For each $k$ and each prime $q$ in a range, every multiple of $B_q$ prime to $q$ below
+$4q^k(k\log q)^2$ was tested; the ranges are $17\le q\le41$ for $k=6$, $19\le q\le43$ for
+$k=7$, $31\le q\le47$ for $k=8$, $37\le q\le53$ for $k=9$ and $43\le q\le61$ for $k=10$
+(beyond the upper end there are no such multiples; for $k=9$, $q=53$ the test stops at
+$9\cdot10^{18}$). The proposition lists the largest exception found. These are lower bounds only: an exception with a smaller $q$, or one
+above $4q^k(k\log q)^2$, is not excluded by the search.
+\end{remark}
+
+\begin{remark}[What an exact value of $E(6)$ would need]
+By Proposition~\ref{prop:explicit}, $Q_6=71$. The method of Section~5 at exponent $6$
+needs the exact maxima of least primes modulo $q^6$ for $q\le37$, a sieve to about
+$1.3\cdot10^{12}$, and the direct test of the multiples of $B_q$ up to $f_6(q)$ for
+$41\le q\le71$, about $1.5\cdot10^{9}$ integers below $1.1\cdot10^{25}$, most of them for
+$q=41$. This is a finite computation of moderate size that we have not run.
+\end{remark}
+
+\begin{remark}[Where GRH is used]
+In Theorem~\ref{thm:fifth}, Dirichlet GRH is used only to bound $P(n,q^5)$ for the
+moduli $q^5$ with $q\ge53$, through \eqref{eq:LLS}. An unconditional proof of
+$\X_5=\cL_5$ would follow from $P(a,q^5)<B_q$ for all $q\ge53$ and all reduced classes
+$a$ that contain a multiple of $B_q$.
+\end{remark}
+
+\section{Files and reproduction}
+
+\begin{itemize}[leftmargin=2em]
+\item \texttt{census.c}: sieve for $M_q$; candidate enumeration; marking of all
+ $n\le N$; test of multiples of $B_q$ up to the bound \eqref{eq:LLS}; class-by-class
+ recomputation of $M_q$; searches. Integers below $2^{64}$; primality by
+ Miller--Rabin with prime bases, deterministic by~\cite{Ja,SW}.
+\item \texttt{verify.py}: the checks (iii), (iv) for $q\ge43$, Step~4, the primorial
+ inequality of the proof of Theorem~\ref{thm:fifth}(b), Lemma~\ref{lem:tail} and
+ Proposition~\ref{prop:explicit}, the integers of Theorem~\ref{thm:lower}(a) in
+ Table~\ref{tab:growth}, and Proposition~\ref{prop:search}. Standard library only;
+ integers are exact, logarithms are enclosed with $80$-digit decimal arithmetic.
+\item \texttt{run\_all.sh} runs everything; its output is in \texttt{c\_report.txt} and
+ \texttt{verify\_report.txt}. With the option \texttt{--classes} it writes
+ \texttt{classes\_report.txt}.
+\item \texttt{exceptions\_k5.txt}: the set $\cL_5$, one integer per line with its least
+ nondividing prime.
+\end{itemize}
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{Art} ProveIt Contributors, \emph{Beyond the Riemann hypothesis for Dirichlet
+$L$-functions: consequences, transfers and limits}, merged article in the repository
+\texttt{VladimirReshetnikov/ProveIt}, directory
+\texttt{Analysis/GeneralizedRiemannHypothesis/Article} (commit \texttt{b04ea03},
+2 December 2026).
+\bibitem{Ca} Campbell, arXiv:2609.14714v2 (24 November 2026).
+\bibitem{Ja} G.~Jaeschke, On strong pseudoprimes to several bases, \emph{Math.\ Comp.}
+61 (1993), 915--926.
+\bibitem{LLS} Y.~Lamzouri, X.~Li, K.~Soundararajan, Conditional bounds for the least
+quadratic non-residue and related problems, \emph{Math.\ Comp.} 84 (2015), 2391--2412;
+corrigendum 86 (2017), 2551--2554; corrected version arXiv:1309.3595v3.
+\bibitem{LO} Lee, O'Clarey, doi:10.1007/s00013-026-02275-6; arXiv:2605.02426v1
+(Theorem~1.3).
+\bibitem{LPS} J.~Li, K.~Pratt, G.~Shakan, A lower bound for the least prime in an
+arithmetic progression, arXiv:1607.02543.
+\bibitem{RS} J.~B.~Rosser, L.~Schoenfeld, Approximate formulas for some functions of
+prime numbers, \emph{Illinois J.\ Math.} 6 (1962), 64--94.
+\bibitem{SW} J.~Sorenson, J.~Webster, Strong pseudoprimes to twelve prime bases,
+\emph{Math.\ Comp.} 86 (2017), 985--1003.
+\bibitem{Xy} T.~Xylouris, On the least prime in an arithmetic progression and estimates
+for the zeros of Dirichlet $L$-functions, \emph{Acta Arith.} 150 (2011), 65--91.
+\end{thebibliography}
+
+\end{document}

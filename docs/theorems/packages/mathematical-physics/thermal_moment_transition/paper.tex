@@ -1,0 +1,218 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor,xurl,hyperref}
+\hypersetup{pdftitle={Computable thermal equilibrium with halting-complete moments},pdfauthor={Research note prepared with AI assistance},colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\degT}{\operatorname{deg}_{\rm T}}
+\newcommand{\SF}{\mathsf{SF}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\title{Computable thermal equilibrium with halting-complete moments\\[5pt]
+\large Exact temperature thresholds, noncomputable response derivatives,\\and a quintic bosonic realization}
+\author{Research note prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem in OpenAI family 242, we construct a fixed finite-mode, integer-polynomial bosonic Hamiltonian of degree at most five with a known simple vacuum, exact unit gap, compact resolvent, and effectively enumerable finite energy sublevels. Its Gibbs state is computable in trace norm at every positive computable inverse temperature, as are all its energy moments. Yet for one designated number operator $N$, every positive integer moment has a sharp threshold at $\beta=k\log 2$: the $k$th moment is infinite below, finite of halting degree at, and computable above this threshold. The same Hamiltonian realizes all thresholds. More generally the critical values realize every c.e. Turing degree with a common polynomial architecture. A two-parameter partition function is computable even at zero confining field, but its $k$th one-sided field derivative at $\beta=k\log2$ has the corresponding noncomputable degree. At criticality the weighted heat operator is a strongly computable trace-class contraction without a computable trace-norm name, and every computable coercive energy reweighting has infinite trace in the nonrecursive cases. A second compiler realizes any left-c.e. real in $[0,1]$ as the exact excess critical first moment above a computable background. The deductions are explicit; the imported arithmetic theorem and historical priority are not independently certified.
+\end{abstract}
+
+\section{Main statements and scope}
+Write $\N=\{0,1,\ldots\}$. Fix an effective enumeration $(W_a)_{a\in\N}$ of c.e. subsets of $\N$, with uniformly computable increasing finite stage sets $W_{a,s}$, $s\ge0$, and $W_{a,-1}=\varnothing$. Computability of reals means arbitrary certified rational approximation. A trace-class operator is computable in trace norm if finite rational matrices in the specified number basis can approximate it in that norm to any requested accuracy. Strong computability of a bounded operator means computable action on computable Hilbert-space vectors, not computability in trace or operator norm.
+
+We work on $\ell^2(\N^D)$ with standard occupation basis $|n\rangle$, number operators $N_i|n\rangle=n_i|n\rangle$, and a diagonal Hamiltonian defined by an integer polynomial $h(a,n)$. Each specialization is the self-adjoint multiplication operator on its natural maximal domain. The degree bound is in number operators, not in creation/annihilation operators (the latter word degree is at most ten). All logarithms are natural.
+
+\begin{theorem}[A simultaneous critical-moment hierarchy]\label{thm:main}
+Assume $\SF$, the single-fold theorem specified in Section~\ref{sec:input}. There are a fixed $D$ and a joint integer polynomial $h(A,n)$ of total degree at most five, with one designated occupation coordinate $z$, such that for every $a\in\N$:
+\begin{enumerate}
+\item $H_a=h(a,N_1,\ldots,N_D)$ is nonnegative, with spectrum exactly $\N$, compact resolvent, unique vacuum and unique first excited state at energy one. All finite energy sublevels can be listed effectively, uniformly in $a$ and the cutoff. The energy can be written as a sum of nonnegative commuting terms each involving at most four occupation modes.
+\item $Z_a(\beta)=\Tr(e^{-\beta H_a})$ and $\rho_a(\beta)=e^{-\beta H_a}/Z_a(\beta)$ are uniformly computable (the latter in trace norm) for $\beta>0$. Every nonnegative integer energy moment is finite and computable. The heat operator is trace-norm holomorphic on $\Re\beta>0$ with effective approximations on closed right half-planes bounded away from zero.
+\item Let $N=N_z$ and $k\ge1$ be an integer. Put $F_{a,k}(\beta)=\Tr(N^k e^{-\beta H_a})$ and $M_{a,k}=F_{a,k}/Z_a$. Then
+\begin{equation}\label{eq:phase}
+\begin{array}{c|c|c}
+\text{Inverse temperature}&\text{Finiteness of }M_{a,k}&\text{Computability at computable }\beta\\\hline
+0<\beta<k\log2&\infty&\text{divergent}\\
+\beta=k\log2&\text{finite}&\degT M_{a,k}=\degT W_a\\
+\beta>k\log2&\text{finite}&\text{computable}
+\end{array}
+\end{equation}
+The equality of degrees is uniform in $a,k$. In particular a single fixed specialization with $W_a$ halting-complete has the degree $0'$ at every critical moment temperature.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Noncomputable response of a computable partition function]\label{thm:response}
+For the same family set
+\[
+ Z_a(\beta,\lambda)=\Tr\exp(-\beta H_a-\lambda N),\qquad \beta>0,\quad\lambda\ge0.
+\]
+This function and the corresponding Gibbs state are jointly computable, including at $\lambda=0$. At $\beta=k\log2$, the function of $\lambda$ has continuous right derivatives through order $k$ on $[0,\infty)$; its derivatives of orders $0,\ldots,k-1$ at zero are computable, while its $k$th derivative there has degree $\degT W_a$. The difference quotient of its $k$th derivative at zero has infinite magnitude and sign $(-1)^{k+1}$.
+
+If $W_a$ is nonrecursive, the critical raw moment cannot be approached with a computable modulus, either by truncating the energy or occupation cutoff, by letting $\beta\downarrow k\log2$ from above, or by letting $\lambda\downarrow0$ in the $k$th derivative. In particular the last two approaches have no positive H\"older rate, even with unspecified real constants.
+\end{theorem}
+
+\begin{theorem}[A strongly computable trace-class obstruction]\label{thm:tilt}
+At $\beta=k\log2$, the positive operator $T_{a,k}=N^k e^{-\beta H_a}$ is a trace-class contraction with uniformly computable action on Hilbert-space vectors. Its trace-norm name and its normalized state $T_{a,k}/\Tr T_{a,k}$ each have exactly the Turing degree of $W_a$. If $W_a$ is nonrecursive, then for every computable nonnegative nondecreasing unbounded function $g:\N\to\R$,
+\[
+ \Tr\bigl(g(H_a)T_{a,k}\bigr)=\infty.
+\]
+Thus even a logarithmically slow computable coercive improvement of integrability is impossible for the critical tilted state.
+\end{theorem}
+
+\begin{theorem}[Exact excess-moment realization]\label{thm:values}
+Under $\SF$ there is another joint polynomial Hamiltonian family of degree at most five, with all the spectral and effective equilibrium properties of Theorem~\ref{thm:main}(1)--(2). For each left-c.e. real $\alpha\in[0,1]$ there is a parameter $a$ for which, at $\beta=\log2$,
+\[
+ \Tr(N e^{-\beta H_a})=C_a+\alpha,
+\]
+where the nonnegative real $C_a$ is uniformly computable from $a$. The family is indexed by all enumeration programs; no totality promise on those programs is needed. All first moments above $\log2$ are uniformly computable.
+\end{theorem}
+
+These theorems concern a finite number of bosonic modes of infinite-dimensional local Hilbert spaces, with unbounded observables. They are not claims about finite-dimensional Gibbs states, finite-spin translation-invariant lattice models, or physical hypercomputation. The construction places the algorithmic information in rare large occupations rather than in the normalizing trace. For a nonrecursive parameter, the impossibility is arbitrary-precision computation of a fixed real; it is not impossibility at every single fixed error tolerance.
+
+\section{Arithmetic input and comparison}\label{sec:input}
+The theorem catalog \cite{catalog,web} distinguishes statements, proof dependencies, and independent verification. The sole nonstandard premise of this note is the following statement as catalogued in family 242 \cite{sf}:
+\begin{quote}
+$\SF$: for every c.e. relation $S\subseteq\N^r$ there exist $m\ge1$ and $P\in\Z[U_1,\ldots,U_r,X_1,\ldots,X_m]$ such that the equation $P(u,x)=0$ has exactly one solution $x\in\N^m$ for $u\in S$, and no solution otherwise.
+\end{quote}
+Uniqueness includes the entire witness tuple. The web catalog pins the OpenAI source at commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. The source explicitly says that numerical values of some arithmetic constants and thus the full coefficient list are not supplied. We do not reconstruct these constants or rerun the formalization. All the theorems below are implications of $\SF$; the operator and computability deductions from it are proved here. Once any suitable $P$ is fixed, its finite coefficient list may be built into algorithms, so their existential computability conclusions are meaningful. There is no claim of a numerically instantiated universal Hamiltonian.
+
+The polynomial penalty compiler is adapted from the repository's quintic Gibbs ensembles \cite{gibbs,noncomp} and programmable Hagedorn temperatures \cite{hagedorn}. The earlier ensembles put a c.e. set in energy multiplicities, producing a noncomputable partition function and divergent occupation moments, or program the domain of convergence of that partition function. The present construction instead uses a \emph{decidable clocked relation}. This makes the low-energy fibers effectively listable while occupation sizes, not multiplicities, retain undecidable information at a moment boundary. The relaxation spectra package \cite{relax} gives a different separation between computable equilibrium and undecidable dynamical spectral information.
+
+The broader fact that a computable probability distribution may have a finite noncomputable mean is classical; see Example 2.3 of \cite{lln}. Algorithmic thermodynamics \cite{baez} also studies program observables and computability transitions of partition functions. Our proposed contribution is not either general fact: it is the simultaneous exact hierarchy for a fixed-degree polynomial Hamiltonian, a known gap, effective finite spectral fibers, and a jointly computable partition function with noncomputable boundary derivatives. The repository index was screened for related thermal results, including the \texttt{web} subdirectory. A targeted external search found the related works above, not this precise conjunction; this is a limited novelty assessment, not a priority certificate. No result from Dirichlet GRH or AxiomMath's ERH is needed.
+
+\section{An effective spectral-fiber compiler}\label{sec:compiler}
+The useful abstraction is a uniformly decidable relation $R(a,j,u)$ with $j\in\N$, $u\in\N^r$, such that there is a uniform terminating procedure listing all $u$ with $R(a,j,u)$ for each $a,j$, no such tuples for $j=0,1$, and at most $j+1$ tuples for every $j$. We will designate one coordinate $z$ of $u$ as the observable. Other coordinates may be arbitrarily large. These conditions are stronger than decidability alone; the listing procedure is essential.
+
+\begin{lemma}[Clocked polynomial compiler]\label{lem:compiler}
+Under $\SF$, such a relation admits a fixed joint integer polynomial energy $h(a,n)$ of degree at most five with the following description. For each energy $j$, its valid configurations consist of one baseline configuration of energy $j$ with $z=0$, plus exactly one configuration for each $u$ with $R(a,j,u)$, with the specified $z$ coordinate. Invalid configurations have energy at least $2(1+|n|_1)$. Its finite energy sublevels are uniformly effectively listable, with multiplicities $d_{a,m}\le3(m+1)^D$. The spectrum, positivity, locality and gap assertions in Theorem~\ref{thm:main}(1) hold.
+\end{lemma}
+\begin{proof}
+Apply $\SF$ to $R(a,j,u)$, obtaining $P(a,j,u,w)=0$ with unique full witness $w$ for every valid tuple. Use coordinates $j,s,u,w$ plus gate variables. Here $s$ is an activity selector, constrained by $s(s-1)=0$. Impose $(1-s)u_i=(1-s)w_i=0$ for each coordinate. Introduce masked inputs $a'=sa$, $j'=sj$ via two quadratic residuals. To evaluate $P$, split it as $P_+-P_-$ with nonnegative coefficient polynomials. Use addition and multiplication circuits for both sides, with constant gates $v=cs$ (for $c\in\N$); the other gates have residuals $v-v_1-v_2$ or $v-v_1v_2$. The inputs are $a',j',u,w$; require equality of the two outputs. Each gate residual is integer, quadratic or lower, and involves at most three occupation coordinates. For a given input and selector, all wires are uniquely determined by the acyclic circuit. At $s=0$, all masked inputs, witnesses and wires are zero, so only $j$ is unrestricted. At $s=1$, the gate evaluation is exactly $P$ and its equality condition is $P=0$. All coordinates are natural, so no signed-witness convention is necessary.
+
+Let $r_\nu$ denote these residuals, $Q=\sum_\nu r_\nu^2$, and $L=\sum_i n_i$, including $j$ and all gate coordinates. Define
+\begin{equation}\label{eq:h}
+ \boxed{\qquad h(a,n)=j+2(1+L)Q(a,n).\qquad}
+\end{equation}
+The degree is at most five jointly in parameter and occupations. The summands $j$, $2r_\nu^2$, $2n_i r_\nu^2$ are nonnegative on the number basis and involve at most four occupation modes. At $Q=0$ the two branches above are exhaustive. At $Q>0$, integrality gives $Q\ge1$, hence $h\ge2(1+L)$. In particular invalid configurations cannot have energies zero or one; the unique baseline configurations at those energies are the vacuum and a single $j$-particle.
+
+To list $h\le E$, first enumerate all $n$ with $L\le E$ and keep precisely those with $Q>0$ and $h\le E$. Then list the baseline states and the finite supplied lists of $u$ for $0\le j\le E$. For each such tuple, search natural witnesses in order of increasing sum until $P(a,j,u,w)=0$; this halts by $\SF$. Evaluate all gates to obtain its unique configuration. These branches are disjoint and complete. Invalid states at energy $m$ number at most $(m+1)^D$ since each coordinate is at most $m$; baseline and active states number at most $1+(m+1)$, so the claimed bound follows for $D\ge1$. The diagonal self-adjoint operator has pure point spectrum exactly $\N$: every integer appears in the baseline, the finite multiplicity bound excludes finite accumulation, and its resolvent is the norm limit of finite-rank spectral truncations. This proves the lemma.
+\end{proof}
+
+\subsection{Effective thermal sums}
+For each $\beta>0$ and nonnegative integer $p$, the spectral tail is bounded by
+\begin{equation}\label{eq:tail}
+ \sum_{m>E}d_{a,m}m^p e^{-\beta m}
+ \le 3\sum_{m>E}(m+1)^{D+p}q^m,
+\end{equation}
+where $q$ is any rational satisfying $e^{-\beta}<q<1$. Such $q$ can be found effectively from a computable positive $\beta$. The right side has a computable geometric tail bound: choose rational $b$ with $q<b<1$ and an integer $E_0$ so that $q(1+1/(m+1))^{D+p}\le b$ for $m\ge E_0$; the tail from $E+1$ is at most $3(E+2)^{D+p}q^{E+1}/(1-b)$ for $E\ge E_0$. The search for $E_0$ terminates by monotonicity and convergence to $q$.
+
+Combining the finite-list algorithm of Lemma~\ref{lem:compiler} with this bound proves trace-norm computability of $H_a^p e^{-\beta H_a}$ and its trace. Normalization is effective because the vacuum gives $Z_a\ge1$. For complex $\beta$, the same bound on $\Re\beta\ge b_0>0$ yields locally uniform convergence in trace norm of the finite-rank entire heat operators, and also of all their complex derivatives. The standard Banach-space uniform convergence theorem proves holomorphy, with the same effective truncation estimates. This proves Theorem~\ref{thm:main}(2) for any clocked relation.
+
+For invalid configurations $z\le L\le h$; hence every nonnegative integer occupation moment of their contribution is bounded by \eqref{eq:tail} with $p=k$. Moreover the finite list algorithm makes the split into valid and invalid states computable. Define
+\begin{equation}\label{eq:regular}
+ C_{a,k}(\beta)=\sum_{n:Q(a,n)>0}z(n)^k e^{-\beta h(a,n)}.
+\end{equation}
+This is uniformly computable and finite for all positive computable $\beta$. In all subsequent moment calculations, baseline states contribute zero. The invalid background need not be zero or explicitly summable; \eqref{eq:tail} is an algorithm for it, not merely a convergence assertion.
+
+\section{A clock encoding with all moment thresholds}\label{sec:clock}
+Define a decidable event relation $E_a(e,s)$ by
+\begin{align*}
+ E_a(2i,s)&\iff s=0,\\
+ E_a(2i+1,s)&\iff i\in W_{a,s}\setminus W_{a,s-1}.
+\end{align*}
+For each $e$ there is at most one event, with all even events guaranteed. Define $R(a,j,e,t,z)$ by the existence of $s=t-e^2\ge0$ satisfying $E_a(e,s)$, and the two exact identities
+\begin{equation}\label{eq:clock}
+ t=e^2+s,\qquad j=t+2(e+1),\qquad z=2^t.
+\end{equation}
+This is a decidable relation: the stage simulation is bounded by the supplied $s$ and all displayed arithmetic is effective. For a given $j$, enumerate $e\le j$ and set $t=j-2(e+1)$, discarding negative $t$ or $t<e^2$; check the stage condition and compute $2^t$. This gives at most $j+1$ tuples, with $j\ge2$. Thus the compiler applies. The padding by even events makes the divergence side hold for every $W_a$, including the empty set. The crucial clock is $t$; omitting it from energy would reproduce a noncomputable normalizing trace rather than the desired separation.
+
+For $k\ge1$, the active part of $F_{a,k}(\beta)$ is
+\begin{equation}\label{eq:moment}
+ \sum_{e\text{ with an event}}\exp\bigl((k\log2-\beta)t_e-2\beta(e+1)\bigr),
+\end{equation}
+where $t_e=e^2+s_e$ and $s_e$ is the unique event stage. The total raw moment is \eqref{eq:moment} plus $C_{a,k}(\beta)$.
+
+\paragraph{Below the threshold.} If $0<\beta<k\log2$, the even-index terms have $t_e=e^2$. Their logarithms are $(k\log2-\beta)e^2-2\beta(e+1)$, which tend to $+\infty$ along even $e$. Hence the sum diverges (even its terms fail to tend to zero). The denominator is finite and at least one.
+
+\paragraph{Above the threshold.} Since $z=2^t\le2^j$ on active states, the contribution at energy $m$ is bounded by $(m+1)\exp(- (\beta-k\log2)m)$. For $\beta>k\log2$ this is effectively summable, with the algorithm of \eqref{eq:tail} applied to the positive difference. Combined with finite lists and \eqref{eq:regular}, it computes $F_{a,k}$ uniformly on that open domain.
+
+\paragraph{At the threshold.} Put $B=4^k$ and $\beta_k=k\log2$. All clock factors cancel, giving the exact identity
+\begin{equation}\label{eq:critical}
+ \boxed{\quad F_{a,k}(\beta_k)=C_{a,k}(\beta_k)+\frac{B}{B^2-1}
+       +\sum_{i\in W_a}(B^2)^{-(i+1)}.\quad}
+\end{equation}
+Indeed the even-index series is $\sum_{i\ge0}B^{-(2i+1)}=B/(B^2-1)$ and the odd-index term is $B^{-(2i+2)}$. The entire active trace is bounded above by $1/(B-1)$. Both terms outside the last series are computable. The last series is a separated base-$B^2$ code.
+
+\begin{lemma}[Exact degree of a separated digit code]\label{lem:digit}
+For an integer $b\ge3$ and $S\subseteq\N$, the real $x_S=\sum_{i\in S}b^{-(i+1)}$ has the same Turing degree as $S$, uniformly in $b\ge3$ (use a strictly interior threshold when $b=3$).
+\end{lemma}
+\begin{proof}
+The $S$-oracle gives partial sums and a geometric error bound. Conversely suppose membership of $i'<i$ has been recovered. After subtraction of these terms, the residual lies in $[0,u/(b-1)]$ if $i\notin S$, and in $[u,u+u/(b-1)]$ if $i\in S$, with $u=b^{-(i+1)}$. The gap has length at least $u/2$. Approximate the residual to $u/8$ and compare with the midpoint of the gap. The decision is correct and inductively recovers each bit in finitely many queries.
+\end{proof}
+Here $b=B^2\ge16$. Subtract the computable terms in \eqref{eq:critical} and apply Lemma~\ref{lem:digit}. Multiplication and division by the positive computable $Z_a(\beta_k)$ preserve degree. This proves Theorem~\ref{thm:main}(3) and all assertions of Theorem~\ref{thm:main}. The resulting phase transition is exact, not only an asymptotic lower bound. The argument does not require any bound on the numerical witnesses of $P$.
+
+\section{Response, effective integrability and tilted states}\label{sec:response}
+\subsection{A computable partition function with a noncomputable derivative}
+Since $N$ commutes with $H_a$, the two-parameter heat operator has diagonal entries $e^{-\beta h-\lambda z}$. For $\lambda\ge0$ its absolute tail outside $h\le E$ is bounded by \eqref{eq:tail} with $p=0$, uniformly in $\lambda$. Computability of the finite entries and $Z\ge1$ gives joint computability of the trace and the normalized state, including the boundary $\lambda=0$. For $\lambda>0$ and fixed $r\ge0$, $z^r e^{-\lambda z}$ has a computable uniform bound (for $r>0$, maximize over real $z\ge0$ at $r/\lambda$), so all field derivatives in the interior are computed by the same spectral tail bound. They equal the termwise differentiated sums, by uniform convergence locally away from $\lambda=0$.
+
+Fix $\beta=\beta_k$. For $r\le k$, the sums $\sum_n z^r e^{-\beta_k h}$ are finite: for $r=0$ this is $Z_a$, and otherwise use \eqref{eq:phase}, or $z^r\le1+z^k$. Dominated convergence extends the derivative of order $r$ continuously to zero with value $(-1)^r F_{a,r}(\beta_k)$ (define $F_{a,0}=Z_a$). To verify these are actual successive right derivatives at zero, for $r<k$ use $0\le(1-e^{-\lambda z})/\lambda\le z$ and dominate the difference quotient by $z^{r+1}e^{-\beta_k h}$. The lower orders are computable, the $k$th has degree $\degT W_a$, by Theorem~\ref{thm:main}. For the next difference quotient, the same expression increases to $z$ as $\lambda\downarrow0$; monotone convergence gives magnitude $F_{a,k+1}(\beta_k)=\infty$ with the stated sign. Thus the singularity is a response singularity at a boundary in field, not a singularity of the ordinary trace in the positive-temperature domain.
+
+In particular at $\beta=\log2$ the function of $\lambda\ge0$ is computable and Lipschitz, even with a computable upper bound on the Lipschitz constant: use the computable invalid first-moment contribution plus $1/3$ for the active part. Nevertheless the finite derivative at zero can be noncomputable. More generally the derivatives through order $k-1$ are Lipschitz on the field half-line, using the finite next moments with computable bounds (for order $k-1$, use \eqref{eq:critical}).
+
+\subsection{No computable convergence rate}
+For nonrecursive $W_a$, the critical trace $F_{a,k}(\beta_k)$ is noncomputable. Its finite energy truncations are computable by the spectral list algorithm. Its finite total-occupation truncations are computable by enumeration; the same holds for truncations on just $z\le R$, using the energy tail estimate times $R^k$. All three converge monotonically to the critical trace. A computable error modulus for any one would compute the trace, a contradiction. Likewise the values $F_{a,k}(\beta_k+2^{-l})$ are uniformly computable and converge to the critical value by monotone convergence. The field-regularized values $\sum_n z^k e^{-\beta_k h-2^{-l}z}$ are uniformly computable and converge to the same value. A computable rate on either dyadic sequence is impossible. In particular if a bound $C\delta^\gamma$ with constants $C,\gamma>0$ held for all sufficiently small $\delta>0$, one could hardcode an integer upper bound on $C$, a positive rational lower bound on $\gamma$, and a dyadic neighborhood of validity, yielding a computable rate. This contradiction proves the no-H\"older assertion. This reasoning is nonuniform in $a$, as appropriate for a fixed noncomputable real; it does not presume that unspecified constants are effectively supplied. Theorem~\ref{thm:response} follows.
+
+\subsection{Trace-class without a computable trace-norm name}
+At $\beta=\beta_k$, define $T=T_{a,k}$. Its entries on active states are $B^{-(e+1)}\le1$. On invalid states, $z\le h$ and $h\le2^h$ for integer $h\ge1$, so $z^k2^{-kh}\le1$; on baseline states the entries are zero. Thus $T$ is a positive contraction with rational diagonal entries and finite trace. To compute $Tv$ for a computable vector, approximate $v$ by a finite rational vector and multiply its entries exactly by the diagonal; the contraction preserves the error bound. Its trace-norm name would compute the trace because trace is 1-Lipschitz in trace norm. Conversely with a trace oracle, compute finite energy truncations until their trace differs from the supplied trace by less than a requested tolerance; the discarded positive diagonal operator has trace norm equal to the trace difference. This proves equality of degrees by \eqref{eq:critical}. The same upper reduction computes its normalized state. For the reverse reduction, take the explicitly guaranteed active event $e=0,t=0,j=2,z=1$. A finite search finds its unique complete witness. Its $T$-entry is $2^{-2k}>0$, so the corresponding entry of $T/\Tr T$ recovers $\Tr T$ by division. This proves the degree assertion for the normalized tilted state.
+
+Finally suppose $g:\N\to\R_{\ge0}$ is computable, nondecreasing and unbounded and $\Tr(g(H_a)T)<\infty$. Choose a fixed integer $K$ exceeding this finite sum. Given precision $2^{-r}$, search for an energy cutoff $E$ at which $g(E)>K2^{r+1}$. The search terminates by unboundedness and can certify a strict inequality using computable approximations. By monotonicity, the trace tail of $T$ beyond $E$ is at most $K/g(E)<2^{-r-1}$. Finite energy lists compute the rest to error $2^{-r-1}$. This computes $\Tr T$ even without an effective way to find $K$ from $a,g$, because a suitable integer can be hardcoded. If $W_a$ is nonrecursive, this is impossible. Theorem~\ref{thm:tilt} follows. For instance $g(m)=m^\epsilon$ for any positive computable $\epsilon$, $\log(2+m)$, or any fixed finite iterated logarithm (shifted to be defined and unbounded) gives divergence. By contrast all energy moments of the original Gibbs state are computable.
+
+\section{Arbitrary left-c.e. critical excess moments}\label{sec:real}
+Here the same abstract compiler is applied to a different relation. Enumerate programs producing rational outputs, with finitely many outputs at each stage. Define $r_{a,t}$ as the maximum of zero and all outputs through stage $t$ clamped to $[0,1]$. Use bounded simulation at stage $t$, so $r_{a,t}$ is uniformly computable rational, increasing, and bounded by one, even for nonterminating programs. Set
+\[
+ b_{a,-1}=0,\qquad b_{a,t}=2^{-t}\lfloor2^t r_{a,t}\rfloor\quad(t\ge0).
+\]
+Dyadic refinement and monotonicity of $r_{a,t}$ show $b_{a,t}\ge b_{a,t-1}$, and $0\le r_{a,t}-b_{a,t}<2^{-t}$ (also when the difference is zero). Thus $\alpha_a=\lim_t b_{a,t}$ ranges exactly over the left-c.e. reals of $[0,1]$ as $a$ varies.
+
+The new active graph relation at energy $j=t+2$ has exactly one tuple $(t,z)$ with
+\begin{equation}\label{eq:excess}
+ z=2^{t+2}(b_{a,t}-b_{a,t-1}).
+\end{equation}
+This is a nonnegative integer because both terms of the difference have denominator dividing $2^t$. It is at most $2^{t+2}$. The graph is decidable uniformly, with a terminating list of exactly one tuple per energy $j\ge2$ and none at zero or one. Apply Lemma~\ref{lem:compiler}. At $\beta=\log2$, the active contribution to the first raw moment is exactly
+\[
+ \sum_{t\ge0}2^{-(t+2)}z=\sum_{t\ge0}(b_{a,t}-b_{a,t-1})=\alpha_a.
+\]
+The invalid background is $C_{a,1}(\log2)$, uniformly computable as in \eqref{eq:regular}; baseline is zero. For any computable $\beta>\log2$, the bound $z\le2^j$ proves effective convergence. This proves Theorem~\ref{thm:values}. The exact value realization concerns the \emph{excess unnormalized} moment; we do not assert that the total normalized moment is exactly $\alpha_a$. Every finite unnormalized moment of a computable diagonal nonnegative observable in this model is left-c.e. by summing computable nonnegative entries (for computable $\beta$), so this excess construction reaches the natural general class of lower-semicomputable reals, after a computable background is subtracted.
+
+\section{Checks, limitations, and further research}
+The included Python artifact performs exact finite checks of the clock identity, the separated-digit decoding with bounded tails, the dyadic excess-moment identity, and the selector/quadratic-residual penalty compiler on a small explicit polynomial relation. The sample relations are deliberately decidable and not claimed to be universal. The code cannot certify $\SF$, nor does it substitute for the analytic proofs above. The universal coefficient list and mode count depend on the imported theorem and are not supplied. No new Lean or Rocq proof is claimed. The proof does not require GRH, any assumption on a witness growth rate, or a thermodynamic limit.
+
+\paragraph{Why this is a stronger separation than a noncomputable partition function.}
+Here every bounded computable observable with a supplied norm bound can be evaluated against the computable Gibbs state by finite trace-norm approximants. All energy-truncated expectations are effectively computable, and all thermodynamic functions obtained from energy derivatives of the zero-field partition function have effective positive-temperature tails. Nonetheless the single unbounded observable has a finite noncomputable expectation at an explicitly known temperature. No general algorithm for converting a trace-norm name into arbitrary unbounded moments can hold even with the strong polynomial, gap, spectral-count and effective-sublevel promises here. A physically motivated coercivity bound $N^k\le C(1+H)^p$ would rule out this behavior, and cannot hold at the critical construction for nonrecursive parameters.
+
+\paragraph{Further research questions.}
+Can the degree bound five be reduced to four while preserving effective sublevels and locality? Can the same separation be implemented by differential operators with polynomial potentials rather than diagonal number operators? Can critical moments of multiple observables be programmed with independent c.e. degrees, or can a continuous family of rational moment orders be given independently specified critical values? Is there a useful effective coercivity condition weaker than domination by a power of energy that exactly characterizes computable thermal expectations? These are not proved here. Another useful direction is to formally verify the compiler and computability arguments in Lean independently of the arithmetic premise.
+
+\begin{thebibliography}{9}\small
+\bibitem{catalog} ProveIt theorem collection, \emph{README and result index}, inspected December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{web} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{sf} OpenAI family 242, \emph{Single-fold Diophantine representations}, September 24, 2026, Theorem \texttt{thm:main}, pinned source: \url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex}. Catalog: \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations}.
+\bibitem{gibbs} ProveIt package, \emph{Quintic Gibbs ensembles with prescribed computability}, November 30, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/mathematical-physics/polynomial_gibbs_trace_2026-11-30}.
+\bibitem{noncomp} ProveIt package, \emph{Noncomputable thermal equilibrium in a fixed gapped polynomial system}, November 30, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/mathematical-physics/noncomputable_thermal_equilibrium}.
+\bibitem{hagedorn} ProveIt package, \emph{Programmable Hagedorn temperatures with computable spectra}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/mathematical-physics/programmable_hagedorn_temperatures}.
+\bibitem{relax} ProveIt package, \emph{Arithmetically universal relaxation spectra}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/mathematical-physics/arithmetically_universal_relaxation_spectra}.
+\bibitem{lln} \emph{A constructive law of large numbers}, Example 2.3 and Proposition 4.1. \url{https://cs-web.bu.edu/faculty/gacs/papers/constr-prob.pdf}.
+\bibitem{baez} J. C. Baez and M. Stay, Algorithmic thermodynamics, \emph{Mathematical Structures in Computer Science} 22 (2012), 771 ff. \href{https://doi.org/10.1017/S0960129511000521}{doi:10.1017/S0960129511000521}.
+\end{thebibliography}
+\end{document}

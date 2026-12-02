@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,geometry,booktabs,microtype,xcolor,xurl,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\cl}{\operatorname{cl}}\newcommand{\aff}{\operatorname{aff}}\newcommand{\supp}{\operatorname{supp}}\newcommand{\norm}[1]{\lVert#1\rVert}
+\title{The Four-Player Threshold for Rational Welfare Optimization\\[5pt]\large Effective cubic closures, quartic universality, and undecidability with a known rational optimum}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We establish a sharp distinction between rational symmetric Nash equilibrium and rational welfare optimization in anonymous common-payoff games. For at most three players, one can decide whether there is a rational symmetric global maximizer, a rational local maximizer, or a rational second-order stationary point of the diagonal welfare on the simplex; moreover, the Euclidean closure of each rational locus is effectively semialgebraic, including when the locus meets the simplex boundary. For four players, we construct games with arbitrarily small payoff variation and all symmetric Nash equilibria near uniformity. A rational welfare maximizer is supplied, but whether there is any other rational symmetric equilibrium, global maximizer, local maximizer, or second-order stationary point is equivalent to rational quadratic feasibility. All four rational loci coincide, and the extra points, if any, are separated from the supplied optimum by a computable gap in one coordinate. Thus even on nonempty instances, computing their rational closures to a prescribed Hausdorff accuracy or optimizing a rational linear observable over them has Turing degree $0'$ if the degree assertion of the catalogued solution to Hilbert's tenth problem over $\Q$ is accepted. The cubic algorithm uses a convexity theorem on fixed critical faces, including degenerate boundary points, followed by effective rational affine descent. The quartic construction adapts the catalog's elliptic gate and compactification with a new isolated rational switch. All reduction and decidability statements are proved independently of the claimed arithmetic undecidability input; only the hardness consequences depend on it. No claim of historical priority is made.
+\end{abstract}
+\tableofcontents
+
+\section{Statements and provenance}
+For a rational symmetric $k$-tensor $A$ on $[N]^k$, every player receives $A_{i_1\ldots i_k}$ at the pure outcome $(i_1,\ldots,i_k)$. Symmetry means invariance under all permutations of the $k$ indices. Set
+\[
+ \Delta_N=\{p\in\R^N:p_i\ge0,\ H(p):=\textstyle\sum_i p_i=1\},\qquad
+ F(p)=\sum_{i_1,\ldots,i_k} A_{i_1\ldots i_k}p_{i_1}\cdots p_{i_k}.
+\]
+This is expected common welfare on diagonal (symmetric) profiles. In this paper all optimization is over diagonal profiles, not over the product of independently chosen strategies. Define $G(F)$ to be the global maximizers of $F$ on $\Delta_N$, $L(F)$ the (not necessarily strict) local maximizers relative to $\Delta_N$, and $S(F)$ the second-order stationary points for \emph{diagonal} welfare. More precisely, put
+\[
+ T_p=\{h:\textstyle\sum_i h_i=0,\ h_i\ge0\text{ when }p_i=0\}.
+\]
+The condition $p\in S(F)$ means $DF(p)[h]\le0$ for all $h\in T_p$ and $D^2F(p)[h,h]\le0$ for all $h\in T_p$ with $DF(p)[h]=0$. Denote the first-order stationary set by $E(F)$. For a symmetric tensor, $E(F)$ is exactly its symmetric Nash equilibria, since $\partial_iF=kU(e_i,p,\ldots,p)$, where $U$ is the multilinear expected payoff. Euler's identity gives $\sum p_i\partial_iF=kF$. Thus
+\begin{equation}\label{eq:chain}
+ G(F)\subseteq L(F)\subseteq S(F)\subseteq E(F).
+\end{equation}
+The first two inclusions follow from Taylor expansion along feasible rays. For any set $B$, write $B_{\Q}=B\cap\Q^N$.
+
+\begin{theorem}[Effective cubic welfare loci]\label{thm:cubic}
+Given any rational polynomial $F$ of degree at most three on a rational simplex, one can compute exact semialgebraic descriptions of $\cl(G(F)_{\Q})$, $\cl(L(F)_{\Q})$, and $\cl(S(F)_{\Q})$. One can decide whether each rational locus is empty, find a rational member when nonempty, and decide whether there is a rational member different from a specified rational point. For every rational linear functional one can compute the supremum on each nonempty rational locus as a real algebraic number. Each nonempty closure admits effective finite rational Hausdorff nets.
+\end{theorem}
+
+\begin{theorem}[Quartic switch with known rational optimum]\label{thm:switch}
+Given a nonempty list of rational polynomials $q_1,\ldots,q_s$ of degree at most two in $n\ge1$ variables, and rationals $0<\epsilon\le1$, $0<\eta\le1/4$, one can compute a four-player anonymous common-payoff game with all entries in $[1/2-\eta,1/2+\eta]$, satisfying:
+\begin{enumerate}
+\item Every real symmetric Nash equilibrium is fully supported and satisfies $\max_i|Np_i-1|<\epsilon$.
+\item A rational symmetric global maximizer $p^0$ is explicitly supplied. The diagonal maximum is $1/2$. A second real global maximizer $p^*$ over $\Q(\sqrt2)$ is also supplied, independent of the coefficients for fixed dimensions and tolerance.
+\item The four rational loci in \eqref{eq:chain} coincide. They consist of $p^0$ together with an effectively decodable family mapping onto the rational common zero set of the $q_j$, with infinitely many lifts of each rational zero.
+\item For a designated action $j$ and a known rational $r>0$, $p^0_j=1/N$ and every other rational member has $p_j=1/N+r/2$. In particular $p^0$ is isolated in the rational-locus closure, and the two possible values of the coordinate supremum are separated by $r/2$.
+\end{enumerate}
+The compiler has polynomial bit complexity in the explicit quadratic-list encoding and the tolerance bit lengths. The construction does not assume any undecidability theorem.
+\end{theorem}
+
+\begin{corollary}[Sharp player threshold]\label{cor:threshold}
+Accept the undecidability of rational quadratic feasibility as catalogued in OpenAI family 004 \cite{h10}. Then the minimum number of players for undecidability of rational symmetric global or local maximizer existence, or second-order stationary-point existence is four. Even with a known rational optimum it is undecidable whether another rational point of any of these types exists, or whether any other rational symmetric Nash equilibrium exists. Accepting also the degree refinement of family 004, all these decision problems have Turing degree $0'$ (promise-oracle interpretation when the additional promises are imposed). Computing finite rational Hausdorff nets of any of the nonempty rational closures in Theorem~\ref{thm:switch}, or their marked coordinate suprema, to arbitrary precision is uniformly of Turing degree $0'$ in the oracle sense specified in Section~\ref{sec:computability}.
+\end{corollary}
+
+\noindent\textbf{Comparison with the repository.} The ProveIt package \cite{three} gives a three-player threshold for rational symmetric Nash equilibrium (first-order stationarity); its cubic multiplier gadget does not imply local or global optimality. The related three-player package \cite{threeother} already proves that two distinct interior cubic global maxima force a boundary equilibrium. Our cubic result removes the all-real-interior hypothesis, and decides rational local and second-order optimality even with boundary degeneracy. The package \cite{four} supplies a four-player universal equilibrium construction with an inward-pointing estimate and an elliptic-curve gate. We adapt that construction to isolate an explicit rational point while preserving a separate universal rational branch. The new lower-degree side proves effective closures for \emph{all} three higher-order notions on the closed simplex, not merely full-support points. The convexity of unconstrained cubic local minima and the rational-point algorithm for convex semialgebraic sets have precedents in Ahmadi--Zhang \cite{az} and Safey El Din--Zhi \cite{sz}; we give the needed proofs and extend the argument to critical faces with arbitrary active inequalities. The web catalog \cite{catalog} explicitly distinguishes statements from independently checked proofs. We use its family 004 claim as an identified premise, not as a newly verified solution of H10($\Q$). No GRH input is needed.
+
+\section{A rational affine descent lemma}\label{sec:descent}
+Let $\R_{\mathrm{alg}}$ be the field of real algebraic numbers, with exact root-isolation representations. We use effective quantifier elimination over real closed fields (including algebraic parameters), and exact arithmetic and linear algebra in finite number fields. The following algorithm can be applied to nonclosed convex sets, including strict inequalities.
+\begin{lemma}[Rational core of a convex set]\label{lem:core}
+Given a convex semialgebraic $C\subseteq\R^d$ over $\R_{\mathrm{alg}}$, one can either certify $C_{\Q}=\varnothing$ or find a rational affine subspace $B\subseteq\R^d$ such that $C_{\Q}=(C\cap B)_{\Q}$ and $C_{\Q}$ is dense in $C\cap B$. In the latter case $\aff(C\cap B)=B$.
+\end{lemma}
+\begin{proof}
+Start with $B=\R^d$. At each step test nonemptiness of $D=C\cap B$ by real quantifier elimination. If empty, return the empty certificate. Compute $A=\aff(D)$ by choosing algebraic points successively outside the affine span of the previous points, using real algebraic sampling. At most $d+1$ independent points are needed. Existence of such samples follows from quantifier elimination and the real closedness of $\R_{\mathrm{alg}}$. Write $A$ by affine equations with algebraic coefficients. Choose one finite number field containing those coefficients and a basis over $\Q$. Expand each equation in that basis. For \emph{rational} coordinates, the original equation holds if and only if all its rational component equations hold. Let $B'$ be the solution space over $\R$ of all component equations, intersected with $B$. It is a rational affine space (or empty), $B'\subseteq A\subseteq B$, and $B'\cap\Q^d=A\cap\Q^d$ since $A\subseteq B$. In particular no rational point of $D$ is lost.
+
+If $B'$ is empty stop. If $B'=B$, then $A=B$. A nonempty convex set with affine hull $B$ contains a relatively open simplex in $B$. Its relative interior is dense in it: for any $y\in D$ and relative interior $z\in D$, the points $(1-t)y+tz$ for $t>0$ lie in the relative interior and tend to $y$. Rational points are dense in the rational affine space $B$, so $D_{\Q}$ is dense in $D$. Otherwise the dimension of $B'$ is strictly smaller than the dimension of $B$. Iterate with $B'$. There are at most $d+1$ strict drops, and the invariant $C_{\Q}\subseteq B$ has been maintained. This proves the claim.
+\end{proof}
+
+\begin{corollary}[Open filtering]\label{cor:open}
+For any effectively semialgebraic open set $O\subseteq\R^d$, the rational closure of $C\cap O$ is computable by real quantifier elimination. Indeed it is empty if the rational core is empty, and otherwise
+\[
+ \cl((C\cap O)_{\Q})=\cl(C\cap B\cap O).
+\]
+\end{corollary}
+\begin{proof}
+The inclusion from left to right follows from $C_{\Q}\subseteq B$. For any $x\in C\cap B\cap O$, the density in Lemma~\ref{lem:core} and openness of $O$ give rational points of $C\cap B\cap O$ arbitrarily close to $x$. Take closures. The closure of a semialgebraic set is definable by the first-order formula $\forall e>0\,\exists y\in D:\norm{x-y}^2<e^2$, so it is effective.
+\end{proof}
+
+\section{Cubic optimization on all critical faces}\label{sec:cubic}
+We work in the standard simplex; affine rational parametrization gives the result on any rational simplex. For nonempty $I\subseteq K\subseteq[N]$ write $\Delta_K$ for the face supported on $K$, $V_K=\{h:h_i=0\ (i\notin K),\sum h_i=0\}$ for its tangent vector space, and
+\[
+ C_{I,K}^{\rm tan}=\{h\in V_K:h_j\ge0\ (j\in K\setminus I)\}.
+\]
+At points in the relative interior of $\Delta_I$, this is the tangent cone within $\Delta_K$. It spans $V_K$ and its lineality space contains $V_I$. Define the following two semialgebraic sets in the relative interior of $\Delta_I$:
+\begin{align*}
+ C^{(2)}_{I,K}&=\{p: DF(p)|_{V_K}=0,\ D^2F(p)[h,h]\le0\ (h\in C_{I,K}^{\rm tan})\},\\
+ C^{(L)}_{I,K}&=\{p: DF(p)|_{V_K}=0,\ p\text{ is a local maximizer on }\Delta_K\}.
+\end{align*}
+Both are effective by quantifier elimination: for local optimality use $\exists\rho>0\,\forall y\in\Delta_K$ with $\norm{p-y}^2<\rho^2$, $F(y)\le F(p)$. Quantifiers in the quadratic-form test are also real. The first-order equalities are imposed even for the directions that are only one-sided feasible.
+
+\begin{lemma}[Critical-face convexity for cubic welfare]\label{lem:convex}
+If $\deg F\le3$, both $C^{(2)}_{I,K}$ and $C^{(L)}_{I,K}$ are convex.
+\end{lemma}
+\begin{proof}
+Take $p,q$ in either set and $d=q-p\in V_I$. In either case both points are stationary on $V_K$ and their Hessian quadratic forms are nonpositive on the common cone $C_{I,K}^{\rm tan}$. Consider $g(t)=F(p+td)$. Its derivative, a polynomial of degree at most two, vanishes at 0 and 1. Hence $g'(t)=a t(t-1)$ for some $a\in\R$. Since $d$ is feasible in both signs, $g''(0)=-a\le0$ and $g''(1)=a\le0$. Therefore $a=0$, $g$ is constant, and $D^2F(p)[d,d]=D^2F(q)[d,d]=0$.
+
+For any $h\in C_{I,K}^{\rm tan}$ and any $\lambda\in\R$, $h+\lambda d$ remains in the cone. Its Hessian form at $p$ is nonpositive, and the coefficient of $\lambda^2$ is zero. Nonpositivity for all $\lambda$ forces $D^2F(p)[h,d]=0$. Since the cone spans $V_K$, the equality holds for all $h\in V_K$ by linearity. The same holds at $q$. The Hessian of a cubic is affine in the point, so for $p_t=p+td$ with $0\le t\le1$,
+\[
+ D^2F(p_t)[h,d]=0\quad(h\in V_K).
+\]
+Integrate the derivative of $DF(p_t)[h]$ in $t$ to obtain $DF(p_t)|_{V_K}=0$. Nonpositivity of the Hessian on the fixed cone is preserved by convex combination. This proves convexity for $C^{(2)}_{I,K}$.
+
+For $C^{(L)}_{I,K}$, let $h\in V_K$ be sufficiently small with $p_t+h\in\Delta_K$. Then $h_j\ge0$ on $K\setminus I$. By choosing $\norm h$ smaller than every positive coordinate of $p,q$ and their respective local-optimality radii, both $p+h$ and $q+h$ lie in $\Delta_K$ and have welfare at most that at $p,q$. Exact cubic Taylor expansion, using the vanishing first derivatives, the affine Hessian, and the constant third derivative, gives
+\begin{align*}
+ F(p_t+h)-F(p_t)&=(1-t)\big(F(p+h)-F(p)\big)\\
+ &\quad+t\big(F(q+h)-F(q)\big)\le0.
+\end{align*}
+This proves local optimality at $p_t$ within $\Delta_K$; stationarity was already established. The singleton case and polynomials of lower degree are included.
+\end{proof}
+
+\begin{lemma}[Exact boundary decomposition]\label{lem:decomp}
+Fix any $i_0\in I$ and let $O_{I,K}$ be the open set in $\R^N$ given by $\partial_j F(p)<\partial_{i_0}F(p)$ for every $j\notin K$. For every polynomial $F$, of any degree,
+\begin{align*}
+ S(F)&=\bigcup_{\varnothing\ne I\subseteq K\subseteq[N]} C^{(2)}_{I,K}\cap O_{I,K},\\
+ L(F)&=\bigcup_{\varnothing\ne I\subseteq K\subseteq[N]} C^{(L)}_{I,K}\cap O_{I,K}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+At a first-order stationary point let $I=\supp p$ and $K=\{j:\partial_jF(p)=\partial_{i_0}F(p)\}$. The supported derivatives agree and all outside derivatives are at most that value by considering the directions $e_j-e_{i_0}$. Conversely these relations imply stationarity. For $h\in T_p$ the derivative equals $\sum_{j\notin K}(\partial_jF-\partial_{i_0}F)h_j$. Each term is nonpositive; equality holds exactly when $h_j=0$ for every $j\notin K$. Thus the critical cone is $C_{I,K}^{\rm tan}$, proving the first equality. A local maximizer satisfies the first-order condition and is a local maximizer on the critical face, which proves one inclusion of the second equality.
+
+For the converse, suppose $p\in C^{(L)}_{I,K}\cap O_{I,K}$. For any $y\in\Delta_N$ near $p$, form $y'$ by moving all its mass outside $K$ to coordinate $i_0$. Then $y'\in\Delta_K$ and $y'$ is near $p$. Along the segment from $y'$ to $y$, the derivative in the forward direction is a sum of $y_j(\partial_jF-\partial_{i_0}F)$ for $j\notin K$. By strict negativity at $p$ and continuity it is nonpositive for every sufficiently nearby segment, so $F(y)\le F(y')\le F(p)$. This proves local optimality on the full simplex, including points with arbitrarily many tied missing actions.
+\end{proof}
+
+\begin{lemma}[Global face convexity]\label{lem:global}
+If $\deg F\le3$, $G(F)\cap\operatorname{relint}\Delta_I$ is convex for every nonempty $I$.
+\end{lemma}
+\begin{proof}
+Let $M$ be the maximum and $p,q$ two such maximizers. Both are stationary in $V_I$. Along the segment, the polynomial $F(p+t(q-p))-M$ has a double root at both 0 and 1. Its degree is at most three, so it vanishes identically. The entire segment stays in the relative interior of the same face.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cubic}]
+The global set and its face intersections are effectively semialgebraic by the formula $p\in\Delta_N,\ \forall y\in\Delta_N:F(y)\le F(p)$. Apply Lemma~\ref{lem:core} to the convex pieces in Lemma~\ref{lem:global}. For local and second-order loci, apply Lemma~\ref{lem:core} and Corollary~\ref{cor:open} to the convex pieces in Lemma~\ref{lem:convex} with the open filters of Lemma~\ref{lem:decomp}. The closure of the finite union equals the union of the closures. All descriptions are effective. To decide whether there is a point other than $a\in\Q^N$, add the open filter $\norm{p-a}^2>0$ to every piece before computing its closure. Emptiness of the resulting semialgebraic union is decidable by quantifier elimination and is equivalent to absence of rational members. When the rational set is nonempty, enumerate rational simplex points and test the relevant real-closed-field formula with rational parameters to produce one.
+
+The nonempty closures are compact, being closed subsets of $\Delta_N$. Maximize the requested rational linear functional over the closure by quantifier elimination and algebraic root isolation; its maximum equals the rational-locus supremum by continuity. A finite rational Hausdorff net of prescribed radius can be computed by partitioning a bounding rational cube into small rational boxes and testing each for intersection with the closure. The centers of intersecting boxes form a net (not necessarily inside the closure); choose the mesh so the box diameter is smaller than the requested radius. Alternatively, enumerate rational members and use quantifier elimination to check coverage of the closure by the open balls around those members; compactness and density ensure termination. This proves all claims.
+\end{proof}
+
+\begin{remark}[Why it is necessary to use critical faces]
+The local maximizers on a fixed support need not form a convex set. For instance, on the triangle with affine coordinates $x,y\ge0$, $x+y\le1$, take $F(x,y)=y(x(1-x)-1/8)$. Near $x=0$ and $x=1$ along $y=0$, the first derivative in the outward $y$-direction is negative, giving local maximizers. At $x=1/2,y=0$ it is positive, so that point is not a local maximizer. The correct convex objects are the stationary-on-$K$ pieces before imposing the strict derivative filters.
+\end{remark}
+
+\section{A compact quadratic switch}\label{sec:switch}
+We construct a unit-sphere quadratic system with a rational isolated anchor and an alternate arithmetic branch. Let
+\[
+ X=(\beta,t,h,w,z,c),\quad h\in\R^n,\quad w,c\in\R^4,
+ \quad \beta,t,z\in\R,
+\]
+so $d=n+11$. Write $\widetilde q_j(t,h)=t^2q_j(h/t)$ by polynomial homogenization, including at $t=0$. Let $c^0=(1,0,0,0)$. Use the following $m=s+7$ quadratic residuals, collectively denoted $L_1,\ldots,L_m$:
+\begin{equation}\label{eq:residuals}
+ \begin{aligned}
+ &\widetilde q_j(t,h)\ (1\le j\le s),\qquad \beta(2\beta-1),\\
+ &t-\norm h^2-\norm w^2,\qquad 2t+2z^2-2\beta,\\
+ &(1-2\beta)(c_i-c_i^0)\ (1\le i\le4).
+ \end{aligned}
+\end{equation}
+Define $C=\{X:\norm X^2=1,\ L_i(X)=0\text{ for all }i\}$. The notation $\norm h^2$ means $\norm{h}^2$, and similarly for other vectors.
+\begin{lemma}[Compact switch]\label{lem:switch}
+$C$ contains the rational anchor $X^0=(0,0,0,0,0,c^0)$ and the explicit algebraic point $X^*=(1/2,0,0,0,1/\sqrt2,(1/2,0,0,0))$. The branch $\beta=0$ consists only of $X^0$, even over the reals. On the rational branch $\beta=1/2$, projection $h/t$ is well defined and maps onto the common rational zero set of the $q_j$ with infinitely many lifts per point.
+\end{lemma}
+\begin{proof}
+The selector equation forces $\beta=0$ or $1/2$. If $\beta=0$, then $t=\norm h^2+\norm w^2\ge0$ and $t+z^2=0$, so $t=h=w=z=0$. The last residuals force $c=c^0$. Every homogenized residual vanishes at $t=h=0$ and the unit norm holds. For $X^*$, $\norm X^*{}^2=1/4+1/2+1/4=1$ and all residuals vanish.
+
+On the rational $\beta=1/2$ branch, $t+z^2=1/2$ and $t\ge0$. If $t=0$, then $z^2=1/2$, impossible in $\Q$. Thus $t>0$ and $q_j(h/t)=0$. Conversely fix a rational common zero $Y$. Choose a rational $z$ with $0<z<1/\sqrt2$ sufficiently close to $1/\sqrt2$ that $t=1/2-z^2>0$ and $t\norm Y^2\le1$. Set $h=tY$. The nonnegative rational $t-t^2\norm Y^2$ is a sum of four rational squares by Lagrange's four-square theorem (for $a/b\ge0$, express $ab$ as four integer squares and divide by $b^2$). Choose $w$ accordingly. The partial norm of all coordinates except $c$ is
+\[
+ \tfrac14+t^2+t+z^2=\tfrac34+t^2<1.
+\]
+Fill the positive deficit by four rational squares $c_i$. The selector makes the last four residuals vacuous. There are infinitely many choices of rational $z$; all choices are effective by enumeration given $Y$. This proves the lemma.
+\end{proof}
+
+\section{A quartic gate and interiority estimate}\label{sec:gate}
+We reproduce the gate and inward estimate of \cite{four} to certify the strengthened result without relying on its correctness as a black box.
+\begin{lemma}[Arithmetic gate]\label{lem:elliptic}
+If $a,b\in\Q$ and $b^2=a^3+a$, then $a=b=0$.
+\end{lemma}
+\begin{proof}
+First recall the descent for $U^4+V^4=W^2$ with positive integers. Choose a solution of least $W$; it is primitive, since a common divisor of $U,V$ can be removed. Reduction modulo 16 shows exactly one of $U,V$ is even, say $V$. The primitive Pythagorean triple $(U^2,V^2,W)$ gives coprime $P>Q>0$, of opposite parity, with $U^2=P^2-Q^2$, $V^2=2PQ$, $W=P^2+Q^2$. If $P$ were even then $P^2-Q^2$ would be $3$ modulo 4, so $P$ is odd. Coprimality in $2PQ=V^2$ yields $P=S^2$ and $Q=2T^2$. The primitive triple $(U,2T^2,S^2)$ now gives $U=L^2-J^2$, $T^2=LJ$, $S^2=L^2+J^2$, with $L,J$ coprime and positive. Hence $L=I^2,J=K^2$, and $I^4+K^4=S^2$ with $S<W$, a contradiction.
+
+In the stated equation, $a(a^2+1)\ge0$ implies $a\ge0$. If $a=A/B>0$ in lowest terms, $A(A^2+B^2)/B^3$ is a reduced rational square. The two numerator factors are coprime, and the denominator is a square; thus $A=D^2$, $B=C^2$, and $D^4+C^4$ is a square. The descent rules this out. If $a=0$ then $b=0$.
+\end{proof}
+
+Let $N=d+2(m+1)+1=n+2s+28$. Use the first $N-1$ centered probabilities $p_i-1/N$ as affine coordinates $\xi=(x,a,b)$, with $x\in\R^d$ and $a,b\in\R^{m+1}$ indexed by $0,\ldots,m$. The last probability is $1/N-\sum_{j<N}\xi_j$. Set
+\[
+ \delta=\frac{\epsilon}{4N^2},\qquad r=\delta/4,\qquad
+ \lambda_0=\frac{\delta}{10(d+1)},\qquad Q_0(x)=\lambda_0(\norm x^2-r^2).
+\]
+For $1\le i\le m$ take $Q_i(x)=\lambda_i L_i(x/r)$, where $\lambda_i=\lambda_0r^2/(10m\max(1,C_i^{\rm raw}))$ and $C_i^{\rm raw}$ is the absolute coefficient sum of $L_i(x/r)$. Let $C_i$ be the absolute coefficient sum of $Q_i$. Then
+\begin{equation}\label{eq:coeff}
+ C_0\le\delta/10,\qquad C_i\le\lambda_0 r^2/(10m)\quad(1\le i\le m).
+\end{equation}
+Define the degree-four affine polynomial
+\begin{equation}\label{eq:quartic}
+ W(\xi)=\sum_{i=0}^m\left[-\frac{a_i^2}{2}-\frac{a_i^4}{4}+(a_i-16)b_i^2-(b_i-Q_i(x))^2\right].
+\end{equation}
+Throughout the simplex $|a_i|,|b_i|,|x_j|\le1$. Each summand is nonpositive, and equality holds exactly when $a_i=b_i=Q_i=0$ for every $i$. Thus $W$ has maximum zero, attained at the anchor $\xi^0=(rX^0,0,0)$ and at $\xi^*=(rX^*,0,0)$, both in the relative interior. In fact any $\norm\xi<\delta$ lies in the simplex interior because $|\xi_j|<\delta$ and $|\sum\xi_j|\le\sqrt{N-1}\norm\xi<\sqrt{N-1}\delta<1/N$.
+
+\begin{lemma}[Rational critical points are global maxima]\label{lem:stationary}
+A rational point $\xi$ is a critical point of $W$ if and only if $\xi=(rX,0,0)$ for some $X\in C_{\Q}$.
+\end{lemma}
+\begin{proof}
+The partial derivatives are $\partial_{a_i}W=b_i^2-a_i^3-a_i$ and $\partial_{b_i}W=2(a_i-17)b_i+2Q_i$. Lemma~\ref{lem:elliptic} forces $a_i=b_i=0$ at rational critical points; the second equations give $Q_i=0$. Since all scales are positive, $\norm{x/r}^2=1$ and all $L_i(x/r)=0$. Conversely these equations kill both displayed derivatives and $\partial_xW=2\sum_i(b_i-Q_i)\partial_xQ_i$. The points lie in the simplex interior and attain zero welfare. The converse also holds over the reals for points of the displayed form.
+\end{proof}
+
+\begin{lemma}[Uniform inward derivative]\label{lem:inward}
+At every simplex point with $\norm\xi\ge\delta$, the derivative of $W$ towards the uniform point is strictly positive.
+\end{lemma}
+\begin{proof}
+Put $E_x=x\cdot\nabla_x$ and $E=\xi\cdot\nabla_\xi$. Write $D=-EW=\sum_i D_i$. A direct differentiation yields
+\begin{align*}
+ D_i&=a_i^4+a_i^2+(32-3a_i)b_i^2+2(b_i-Q_i)(b_i-E_xQ_i)\\
+ &\ge a_i^2+31b_i^2-2b_i(Q_i+E_xQ_i)+2Q_iE_xQ_i\\
+ &\ge a_i^2+15b_i^2+2Q_iE_xQ_i-\frac{(Q_i+E_xQ_i)^2}{16}.
+\end{align*}
+The last estimate uses $2|b_i S|\le16b_i^2+S^2/16$. On the coordinate cube, $|Q_i|\le C_i$ and $|E_xQ_i|\le2C_i$, because the degree is at most two. Consequently
+\begin{equation}\label{eq:generalD}
+ D_i\ge a_i^2+15b_i^2-5C_i^2.
+\end{equation}
+When $\norm x\ge2r$, the radial residual $Q_0\ge3\lambda_0r^2$ is positive and $2\le E_xQ_0/Q_0\le8/3$. Thus
+\begin{equation}\label{eq:radialD}
+ D_0\ge a_0^2+15b_0^2+3Q_0^2\ge a_0^2+15b_0^2+27\lambda_0^2r^4,
+\end{equation}
+since $4-(11/3)^2/16>3$. The possible loss from the other residuals in \eqref{eq:generalD} is at most
+\[5m(\lambda_0r^2/(10m))^2=\lambda_0^2r^4/(20m),\]
+smaller than the radial gain. Hence $D>0$.
+
+When $\norm x<2r=\delta/2$ and $\norm\xi\ge\delta$, one has $\sum(a_i^2+b_i^2)>3\delta^2/4$. Use \eqref{eq:generalD} for every index. By \eqref{eq:coeff}, $5\sum_i C_i^2\le\delta^2/20+\lambda_0^2r^4/(20m)<\delta^2/10$, using $r<1$ and $\lambda_0\le\delta/10$. Thus $D>0$ in this case as well. The direction $-\xi$ is the feasible direction toward uniformity, completing the proof.
+\end{proof}
+
+\section{From the polynomial to a game}\label{sec:game}
+\begin{proof}[Proof of Theorem~\ref{thm:switch}]
+Homogenize $W$ into a degree-four rational polynomial $P$ in $p_1,\ldots,p_N$ by the substitution $\xi_j=p_j-H(p)/N$ for $j<N$, multiplying each degree-$\ell$ term by $H(p)^{4-\ell}$. Then $P|_{\Delta_N}=W$. For any ordered pure outcome with multiplicity vector $\alpha$, $|\alpha|=4$, assign payoff $[p^\alpha]P/\binom4\alpha$. The symmetric tensor so obtained has diagonal welfare $P$. Take any rational $B\ge\max(1,\sum_{|\alpha|=4}|[p^\alpha]P|)$, and positively affinely rescale each entry $v$ to $1/2+\eta v/B$. The new welfare is $F=1/2+\eta W/B$ on the simplex; all entries lie in the required interval. All four loci in \eqref{eq:chain} are invariant under this rescaling.
+
+By Lemma~\ref{lem:inward}, no first-order stationary point has $\norm\xi\ge\delta$. Therefore all symmetric equilibria are interior, and
+\[
+ \max_i|Np_i-1|\le N\sqrt{N-1}\norm\xi<N\sqrt{N-1}\delta<\epsilon.
+\]
+Every rational equilibrium is an affine critical point and hence by Lemma~\ref{lem:stationary} a global maximizer, with converse by \eqref{eq:chain}. The four rational sets all equal the image of $C_{\Q}$ under $X\mapsto (1/N+rX_j)_{j\le d}$, with the $a,b$ coordinates fixed at $1/N$ and the last probability chosen by normalization. The switch Lemma~\ref{lem:switch} supplies all assertions, including the two given witnesses. In particular $j=1$ (the $\beta$ coordinate) distinguishes the anchor from every other rational point by exactly $r/2$.
+
+For the complexity statement, the number of residuals and variables is linear in the explicit input dimensions and the number of equations. Expansions of degree at most four in $N$ variables have $O(N^4)$ monomials. Coefficient sums and scales are rational and have polynomial bit length: only a fixed number of layers of fixed-degree expansions, sums of polynomially many terms, and reciprocals of nonzero rationals are used. There are $N^4$ ordered pure outcomes, so the dense output tensor is polynomial size and can be computed in polynomial time. Neither rational feasibility nor a search for a rational input solution is needed in the compiler.
+\end{proof}
+
+\section{Exact computability consequences}\label{sec:computability}
+\begin{proof}[Proof of Corollary~\ref{cor:threshold}]
+For the existence problem without a known rational witness, remove the inactive branch by adjoining the residual $2\beta-1$ to \eqref{eq:residuals}; retain the sphere, alternate real witness $X^*$, and all other residuals. The same proof applies with $m$ incremented by one. Then each rational locus is nonempty exactly when the original rational system is feasible. This proves hardness for four players with an explicit real optimum and known rational optimal value, and Theorem~\ref{thm:cubic} proves decidability for at most three. For the second-point problem retain the inactive branch; the existence of any other rational point is exactly rational feasibility. Both are effective many-one reductions from quadratic-list feasibility. Family 004 \cite{h10} states the source has Turing degree $0'$; we do not assume its many-one completeness. Membership in each of the rational loci is decidable for a rational candidate, by real quantifier elimination (or directly for $E(F)$). Enumerating rational candidates gives a semidecision, also after excluding a supplied point. Thus the halting oracle suffices and the claimed degree follows in the promise-oracle sense.
+
+For approximation, let $D$ denote any of the four rational-locus closures, nonempty in the anchored construction. Its coordinate supremum is exactly
+\[
+ M_j(D)=\begin{cases}1/N,&\text{if the input has no rational zero},\\1/N+r/2,&\text{otherwise}.\end{cases}
+\]
+An approximation to $M_j(D)$ with error less than $r/8$ distinguishes these cases. A finite rational set at Hausdorff distance less than $r/8$ from $D$ also approximates the coordinate supremum within $r/8$ because a coordinate is 1-Lipschitz for the Euclidean norm. This gives the lower oracle bound even when the input includes a rational optimum and the exact global welfare value.
+
+Conversely, on any nonempty rational locus of a finite rational game (of any fixed degree), the halting oracle decides whether a rational member lies in each rational box: enumerate rationals and test the box inequalities and the membership formula. Partition a bounding cube into finitely many closed rational boxes with diameter smaller than the requested error. Retain the boxes with a rational member. Their centers approximate the closure in Hausdorff distance by the requested error, since the finite union of retained closed boxes contains every rational member and hence its closure. The supremum is approximated from the same nets. Thus $0'$ is sufficient. The degree statement concerns uniform computation on encoded inputs, not the individual computability of each fixed game's closure.
+\end{proof}
+
+\begin{corollary}[No recursive second-point height bound]\label{cor:height}
+Under the undecidability premise, even on the anchored family of Theorem~\ref{thm:switch}, there is no total computable function of the explicit input length (including the anchor) bounding the least common denominator of a second rational maximizer whenever one exists. The same applies to any of the coincident rational loci.
+\end{corollary}
+\begin{proof}
+If such a bound were given, finitely enumerate rational simplex vectors of denominator at most the bound, exclude the anchor, and test membership exactly. This would decide the second-point problem, contradicting Corollary~\ref{cor:threshold}.
+\end{proof}
+
+\begin{remark}[Strict optima are different]
+At every polynomial degree the strict local maximizer locus on a compact simplex is a finite semialgebraic set. Indeed it is definable by real quantifier elimination. If it had positive dimension, it would contain a continuous injective semialgebraic arc (by semialgebraic cell decomposition). Restriction of $F$ to the arc would be a continuous function with a strict local maximum at every interior parameter, which is impossible: choose two unequal function values and a level strictly between them, then the last crossing of that level before the larger value contradicts local maximality (reverse the parameter if necessary). If the function is constant, strictness fails directly. A zero-dimensional semialgebraic set is finite, and algebraic sampling with exact rationality tests decides whether it contains a rational point. Thus the quartic obstruction necessarily concerns non-strict optimization; a unique real optimum can also be tested for rationality by real algebraic methods.
+\end{remark}
+
+\section{Scope, limitations, and research questions}
+The distinction is between first-order equilibrium and higher-order diagonal optimization. The known three-player rational equilibrium theorem in \cite{three} is not contradicted: a stationary point of a cubic may be a saddle, and no convexity claim was made for all first-order points. The four-player compiler is a modification of the earlier elliptic gate, not a new proof of the arithmetic premise. The additional isolated rational branch is important: hardness of approximation is not inferred merely from having to detect an empty set. The lower-degree closure algorithm is exact but no small complexity bound is asserted; its face enumeration and real quantifier elimination can be expensive. Neither Lean nor Rocq verification was performed. The accompanying exact symbolic checks verify the compiler identities and example lifts, not the general mathematical proofs.
+
+Further research questions: Can the cubic critical-face convexity theorem be generalized from rational simplices to arbitrary rational polytopes with more efficient handling of faces? Can one obtain practical algorithms and explicit height bounds for the rational local maximizers of cubic welfare? Is the number of actions in the quartic compiler reducible while retaining the isolated anchor and all-real interiority? Can fixed-action undecidability be obtained from a fixed-variable form of the arithmetic premise? Can a comparable threshold be shown for genuine mixed-strategy optimization on a non-diagonal constraint set, where the potential is multilinear rather than a polynomial on one simplex? These are not resolved here.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems} and \emph{Web theorem catalog}, snapshot described as December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems} and \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{h10} OpenAI family 004, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026, catalogued statement (theorem \texttt{thm:main} and corollary \texttt{thm:degree-normal-form}). \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}. Upstream pinned commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{three} ProveIt package, \emph{The Three-Player Threshold for Rational Symmetric Nash Equilibria}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/three_player_equilibrium/paper.tex}.
+\bibitem{threeother} ProveIt package, \emph{The Three-Player Threshold for Rational Symmetric Nash Equilibria: Cubic team-game universality with rational interiority and nearly uniform real equilibria}, December 1, 2026, section on rigidity. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/three_player_team_games/paper.tex}.
+\bibitem{four} ProveIt package, \emph{Undecidable Rational Symmetric Equilibria in Four-Player Team Games}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rational_team_games/paper.tex}.
+\bibitem{az} A. A. Ahmadi and J. Zhang, Complexity aspects of local minima and related notions, \emph{Advances in Mathematics} 397 (2022), 108119. \url{https://doi.org/10.1016/j.aim.2021.108119}.
+\bibitem{sz} M. Safey El Din and L. Zhi, Computing rational points in convex semialgebraic sets and sum of squares decompositions, \emph{SIAM Journal on Optimization} 20 (2010), 2876--2889. \url{https://doi.org/10.1137/090772459}.
+\end{thebibliography}
+\end{document}

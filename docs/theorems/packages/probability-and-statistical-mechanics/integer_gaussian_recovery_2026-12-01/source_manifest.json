@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-01",
+  "review_timezone": "America/Los_Angeles",
+  "repository": {
+    "name": "VladimirReshetnikov/ProveIt",
+    "url": "https://github.com/VladimirReshetnikov/ProveIt",
+    "commit": "56e6db45775ae9f89aa70c3a2a6f68da11a805c8"
+  },
+  "sources": [
+    {
+      "path": "docs/theorems/packages/probability-and-statistical-mechanics/research_theorems_2026-11-30/causal_lattice/causal_lattice.tex",
+      "git_blob_sha": "4ee5a1ac935fa62a760c49e70fd7110922435136",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/probability-and-statistical-mechanics/research_theorems_2026-11-30/causal_lattice/causal_lattice.tex",
+      "role": "Primary motivating paper; population identifiability, product-variance gap, and prior robustness/sample guarantees."
+    },
+    {
+      "path": "docs/theorems/README.md",
+      "git_blob_sha": "8a9c4b84b53ee170be4884ce77315c18c4b4fe55",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/README.md",
+      "role": "Repository package index and proof-status conventions; screened."
+    },
+    {
+      "path": "docs/theorems/RESULTS.md",
+      "git_blob_sha": "140f5c2dd170716772dcee1e528f4371352bcfe9",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/RESULTS.md",
+      "role": "Full package-result catalog; screened for overlapping claims."
+    },
+    {
+      "path": "docs/theorems/web/README.md",
+      "git_blob_sha": "985b403abcdc6749a166aefe6a974b19fb85d911",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/README.md",
+      "role": "External theorem catalog overview and source-snapshot conventions; examined."
+    },
+    {
+      "path": "docs/theorems/web/openai/README.md",
+      "git_blob_sha": "e84ae7fcba24a0c52f416bd52dd1fcea0909170d",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/openai/README.md",
+      "role": "OpenAI family index; screened during candidate selection."
+    },
+    {
+      "path": "docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/README.md",
+      "git_blob_sha": "9a405c41d22b6186a7a18166f603968d0935cd0f",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/README.md",
+      "role": "Anthropic lattice project overview; conceptual background only."
+    },
+    {
+      "path": "docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/paper-1-galactic-quasi-polynomial-quantum/README.md",
+      "git_blob_sha": "4d27da388147ad85f21c823320f4afb9e66debd2",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/anthropic/theoretical-computer-science/lattice-cryptography/paper-1-galactic-quasi-polynomial-quantum/README.md",
+      "role": "Paper 1 overview, including PartFive Theorem_31_1; conceptual background only."
+    }
+  ],
+  "catalogued_upstream_context": {
+    "repository": "anthropics/formal-math",
+    "commit_reported_by_catalog": "487d55985d80f85f6b749248c513ec43eae38336",
+    "catalogued_declaration": "QL.P01.Theorem_31_1",
+    "scope": "Orthogonal lattice decomposition motivated the earlier ProveIt paper. No quantum algorithm or frontier theorem is a premise of this manuscript; no upstream Lean build was run."
+  },
+  "related_work": [
+    {
+      "title": "High Dimensional Linear Regression using Lattice Basis Reduction",
+      "year": 2018,
+      "urls": [
+        "https://proceedings.neurips.cc/paper/2018/hash/ccc0aa1b81bf81e16c676ddb977c5881-Abstract.html",
+        "https://proceedings.neurips.cc/paper_files/paper/2018/file/ccc0aa1b81bf81e16c676ddb977c5881-Paper.pdf"
+      ],
+      "scope": "Known-design rational regression with bounded coefficient height and noise assumptions; relevant to interpretation of the uniform dimension lower bound."
+    },
+    {
+      "title": "Maximum Likelihood Estimation in Mixed Integer Linear Models",
+      "year": 2023,
+      "urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10655770/",
+        "https://doi.org/10.1109/LSP.2023.3324833"
+      ],
+      "scope": "Known-design mixed real/integer parameter estimation; related lattice-likelihood methodology."
+    },
+    {
+      "title": "Identifiability of Gaussian structural equation models with equal error variances",
+      "year": 2014,
+      "urls": [
+        "https://stat.ethz.ch/Manuscripts/buhlmann/equal-variance.pdf",
+        "https://doi.org/10.1093/biomet/ast043"
+      ],
+      "scope": "Background comparison: identifies Gaussian causal models through an equal-variance assumption rather than integer mixing coefficients."
+    }
+  ],
+  "proof_and_novelty_scope": {
+    "novelty": "Candidate new extension of the inspected ProveIt catalog. Targeted searches did not establish global priority; no claim of exhaustive literature coverage or external acceptance.",
+    "main_proofs": "All main proofs are self-contained, using elementary linear algebra, Gaussian integration, and entropy inequalities proved or explained in the manuscript.",
+    "imported_frontier_assumptions": [],
+    "formal_verification": "No Lean or Rocq kernel verification performed. Finite exact computations and numerical examples are supplemental checks, not proofs of the general theorems.",
+    "computational_scope": "The unrestricted noisy optimizer is a finite search for rational covariance, without a polynomial-time guarantee. Efficient recovery assumes a supplied causal order and uses real arithmetic; no coefficient-independent precision bound is claimed.",
+    "review_coverage": "The motivating causal_lattice paper was read in full; theorem indexes and selected web entries were examined. The entire repository and all catalogued proofs were not audited."
+  },
+  "hash_convention": "git_blob_sha values are original GitHub blob identifiers returned for the pinned commit, not hashes of newline-normalized working copies."
+}

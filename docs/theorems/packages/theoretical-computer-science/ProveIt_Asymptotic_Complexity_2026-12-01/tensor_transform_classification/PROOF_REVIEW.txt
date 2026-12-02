@@ -1,0 +1,82 @@
+INDEPENDENT AGENT PROOF REVIEW
+Bounded-arity tensor transforms and singular extension
+
+This review was performed within the same research session. It is not external peer review.
+
+# Audit of the bounded-arity transform theorem
+
+This audit accepts the pinned ProveIt binary_kernel_complexity/paper.tex (see ../source_manifest.json), especially its robust zeta/binary-kernel direct-sum lower bound, as a premise. It checks the proposed new reductions. All complexity statements below use binary weighted linear gates/states and free scaled-coordinate output readouts.
+
+## 1. Isolating a shear
+
+Let A be invertible and nonmonomial. It has a column u=Ae_k with at least two nonzero entries. Set v^T=e_k^T A^{-1}. Since v^T u=1, some index j has u_j v_j != 0. Choose another index i with u_i != 0. Then u_i v_j != 0 and i != j.
+
+Set w_i=0, w_j=2, and w_a=1 at every other index. For D(t)=diag(t^{w_a}),
+
+    D(t) A (I+t^2 E_kk) A^{-1} D(t)^{-1}
+      = I + (t^{2+w_a-w_b} u_a v_b)_{a,b}.
+
+Every exponent is nonnegative, and exponent zero occurs only at (a,b)=(i,j). Thus specialization at zero is I+(u_i v_j)E_ij. The central diagonal is invertible on a nonempty open parameter set. The construction is valid in every characteristic, after scalar extension when necessary.
+
+Tensoring these identities has no dimension-dependent call overhead: the global expression uses one T, one T^{-1}, and three monomial interfaces. The limit is a tensor of one shear on each active axis and identities on inactive axes.
+
+## 2. Inverse feedback systems
+
+An s-state binary linear feedback system for invertible T on N coordinates gives N+s equations for its old inputs x and old states z, treating its old outputs y as new inputs. Original state rows contain at most three unknowns and no y; output rows contain one unknown and one y. Unique solvability of the original state system and invertibility of T make this square coefficient matrix invertible.
+
+A nonzero determinant term gives a perfect matching of rows to unknowns, with nonzero matched coefficients. Solve each row for its matched unknown. Original state rows then have at most two unknown sources; output rows have only one y source. This is a valid N+s-state binary feedback system for T^{-1}. No acyclic inversion lemma is asserted or needed.
+
+## 3. Rank corrections and borders
+
+If M is computed with s states, M+delta I is computed with s+N states. A generic delta makes M+delta I invertible. It also makes X=M+B+delta I invertible. This preserves rank B and ensures invertible approximants are dense enough for a target invertible T.
+
+For an invertible diagonal E and invertible M,X=M+B,
+
+    X E X^{-1} - M E M^{-1}
+      = B E X^{-1} + M E (X^{-1}-M^{-1}),
+
+and rank(X^{-1}-M^{-1}) <= rank B. Hence the new correction has rank at most twice the old correction. The uncorrected commutator is computed with at most (s+N)+(s+2N)=2s+3N states.
+
+For each nonzero degeneration parameter, the conjugation is a rational map regular on GL_N. After applying the transformation, take the closure in the matrix space and then specialize the parameter to zero. This properly separates the target degeneration from the regularization of circuit approximants.
+
+## 4. A constant fraction of hard binary blocks
+
+Each q-dimensional shear is monomially equivalent to Z_1 direct-sum I_{q-2}. In the tensor product, the dimension-weighted binary active count K is a sum of independent Bernoulli variables with success probabilities 2/q_i. If every q_i <= Q and there are r active axes, E K >= 2r/Q and K <= r.
+
+For r >= Q, at least N/Q of the total dimension lies in blocks with K >= floor(r/Q). For example, this follows from the elementary bound E K <= u + r Pr(K >= u), with u=floor(r/Q), giving Pr(K >= u) >= 1/Q. A sharper constant or a half-mass claim is unnecessary.
+
+The robust binary threshold theorem therefore gives c_Q N sqrt(r) <= 2s+3N for large r. Choose the original rank-error fraction small enough relative to Q and the binary theorem's fraction.
+
+## 5. Small r and the closure detail
+
+Choose a mixed row of an active q-dimensional factor. Fix that output coordinate in T and choose two different input coordinates on that axis. This yields one row set R of size d=N/q and two disjoint column sets C_1,C_2 of size d. Both T[R,C_j] have full rank d.
+
+For a fixed output-readout pattern of an s-state circuit M, let a and b count rows in R whose free input readouts belong to C_1 and C_2. Then a+b <= d. State-readout contributions have rank at most s, so rank M[R,C_1] <= s+a and rank M[R,C_2] <= s+b. Adding a rank-e error raises each bound by at most e. Therefore d <= s+a+e and d <= s+b+e, and s >= d/2-e.
+
+For a border, the readout pattern must be handled explicitly: there are finitely many patterns for fixed N,s. For each pattern the corresponding rank inequalities define a closed determinantal condition. The closure of the union is contained in the finite union of those closed conditions. Thus the same inequality holds at the target. This supplies Omega_Q(N) for small positive r and absorbs the additive 3N loss in the large-r argument.
+
+## 6. Upper bound
+
+Gaussian elimination factors each q <= Q invertible matrix into O_Q(1) elementary shears with monomial interfaces. Align stages across axes. Every stage is a tensor product of shears and identities, hence a direct sum of binary transforms, with at most r active bits in every block. Applying the source upper bound blockwise costs O_{Q,alpha}(N r^alpha) for any alpha>1/2. The number of stages depends only on Q. This uses only the original field for the upper bound.
+
+## 7. Formal rational circuits
+
+At a generic regular point over the algebraic closure, differentiation of an arithmetic circuit computing the formal linear map T gives one binary weighted linear gate for each original arithmetic gate. Multiplication and division differentiate to weighted sums of two differentials. Characteristic p causes no problem because the output Jacobian is exactly T. This transfers the lower bound to formal rational circuits, including finite base fields.
+
+## 8. Singular extension
+
+Assume there is at least one singular local factor, every local dimension is at most Q, and every local factor has no zero columns. Let rho_i be singular-factor ranks, N the original tensor dimension, H=rank T=N product_i(rho_i/q_i), and r the number of nonmonomial invertible factors.
+
+Upper bound: factor each singular B_i=L_i R_i through rho_i coordinates. Apply all contractions first, then the invertible factors as an H-dimensional batch, then all expansions. Each contraction shrinks the current dimension by at most 1-1/Q. Their operation counts form a geometric series of total O_Q(N); the reverse expansion series has the same bound. The middle stage costs O_{Q,alpha}(H(1+r)^alpha). Thus C(T)=O_{Q,alpha}(N+H(1+r)^alpha).
+
+For the hard-part lower bound, no O(N)-cost extraction is necessary. Choose a nonsingular rho_i-by-rho_i coordinate minor C_i from each singular factor. Coordinate restriction of the full tensor gives an invertible H-dimensional tensor of the original invertible factors and the C_i. It has at least r nonmonomial factors, so the bounded-arity theorem directly gives C(T)>=c_Q H sqrt(r) for r>=1.
+
+For the input-reading lower bound, at most 2s old input variables can occur in s binary state equations. Every unused input must occur in a direct output readout, since T has no zero columns. Those distinct input readouts force rank T >= N-2s. Hence s >= (N-H)/2. Since at least one factor is singular and q_i<=Q, H <= (1-1/Q)N and therefore s>=N/(2Q).
+
+Combining yields C(T)=Omega_Q(N+H sqrt(r)). The all-monomial, full-rank case is excluded: its free-readout complexity is zero. If there are no singular factors but r>=1, the invertible theorem applies directly.
+
+For fixed singular dimensions q and ranks rho, with s_sing=floor(a ln r), H/N=Theta(r^{-a ln(q/rho)}). The normalized exponent is max(0,1/2-a ln(q/rho)). Above the critical a=1/(2 ln(q/rho)), the bounds imply actual Theta_Q(N) complexity. At the critical point only exponent zero is proved: the upper bound is N r^epsilon for every epsilon>0, not necessarily O(N).
+
+## Verdict and scope
+
+No mathematical obstruction was found in these reductions relative to the stated binary-kernel premises. The bounded-arity generalization and singular-rank dilution law appear distinct from the existing catalog results. This is an independent conventional proof audit, not a formal verification or an exhaustive literature-priority assessment. Kernel entries are fixed circuit constants; the theorem is not a uniform bit-complexity or numerical-stability statement.

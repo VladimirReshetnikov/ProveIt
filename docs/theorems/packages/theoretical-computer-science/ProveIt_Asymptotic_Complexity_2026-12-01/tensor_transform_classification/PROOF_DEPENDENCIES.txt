@@ -1,0 +1,82 @@
+PROOF DEPENDENCIES
+
+Accepted upstream premise
+------------------------
+Binary zeta direct-sum theorem over every field, from ProveIt
+binary_kernel_complexity/paper.tex at commit
+56e6db45775ae9f89aa70c3a2a6f68da11a805c8:
+
+  For Z_d = [[1,0],[1,1]]^(tensor d), a batch of J copies of total dimension
+  h = J 2^d has a robust lower bound c h sqrt(d) for binary feedback state
+  count, including algebraic border and a correction of rank <= beta h.
+
+  Z_d has acyclic weighted-linear circuits of size
+  O_alpha(2^d d^alpha) for each alpha > 1/2, over the original field.
+
+These are the precise statements restated as Accepted Input 2.1 in the paper
+(numbering may shift if the paper is revised). The upstream source itself
+depends on the spectral plane, characteristic-two phase degeneration, and fast
+Fourier/grid results catalogued under web entry 379.4. Those deeper statements
+are inherited through the accepted binary theorem, not re-proved here.
+
+New main proof chain
+--------------------
+1. Feedback inversion: write original gate and output equations as a square
+   invertible linear system; a nonzero determinant term supplies an equation-
+   variable matching; solving each row gives at most two sources per state.
+
+2. Rank correction: regularize M by M+delta I, invert it with the preceding
+   lemma, and use rank(X E X^-1 - M E M^-1) <= 2 rank(X-M).
+
+3. Local degeneration: for any invertible nonmonomial A, select a mixed column
+   u and a row v of A^-1. Diagonal weights 0,2,1,... isolate one off-diagonal
+   entry of u v^T in D(t) A (I+t^2 E_kk) A^-1 D(t)^-1.
+
+4. Tensor and direct-sum synchronization: the local constructions combine into
+   one use of T and one use of T^-1 globally, without a factor equal to the
+   number of axes.
+
+5. Dimension aggregation: the shear product splits into binary zeta blocks.
+   Their dimension-weighted active count is a sum of Bernoulli variables with
+   probabilities 2/q_i. A variance bound retains at least half the total
+   dimension when enough axes are active.
+
+6. Equalize retained blocks: erase surplus binary shears by diagonal
+   degeneration, producing one batch of the same Z_u. Apply the accepted
+   robust binary lower bound.
+
+7. Bounded active-count cases: two globally disjoint input-column unions have
+   full-row-rank target restrictions. A readout partition and a finite union
+   of determinantal closed sets supply a linear lower bound at the border.
+
+8. Upper bound: Gaussian elimination gives a bounded number of shear stages.
+   Each stage decomposes into binary transforms. Apply the accepted upper
+   bound and sum the dimensions.
+
+New singular proof chain
+------------------------
+1. No zero columns implies N <= 2g + rank(T): external inputs either enter a
+   state equation or appear in independent nonzero direct output readouts.
+2. One bounded-size singular factor ensures rank(T) <= (1-1/Q) N, yielding
+   an Omega_Q(N) lower bound.
+3. Nonsingular coordinate minors of the singular factors restrict T to an
+   invertible tensor product of dimension H retaining the original r active
+   invertible factors. Apply the main theorem for Omega_Q(H sqrt(r)).
+4. Rank factorizations contract singular axes first. Their dimensions shrink
+   geometrically, so all contractions cost O_Q(N). Mix the remaining H
+   coordinates, then expand in reverse order at another O_Q(N) cost.
+5. Substitute H/N = (rho/q)^m to obtain the phase formula.
+
+Classical elementary ingredients
+--------------------------------
+Gaussian elimination, rank factorization, existence of a nonsingular rank-size
+coordinate minor, multiplicativity of matrix rank under tensor products,
+the determinant expansion, finite sums of independent Bernoulli variables,
+the variance/Markov inequality, and the basic topology of regular maps on the
+invertible locus. Fourier applications additionally use the split semisimple
+Fourier decomposition of a finite group with invertible group order. No new
+assumption is introduced for that classical linear-algebraic application.
+
+The finite verification program checks selected algebraic steps. It is not a
+replacement for these proof dependencies or an independent validation of the
+accepted asymptotic source theorem.

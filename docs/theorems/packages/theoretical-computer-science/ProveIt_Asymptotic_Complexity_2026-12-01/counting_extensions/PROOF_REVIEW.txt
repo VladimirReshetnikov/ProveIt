@@ -1,0 +1,176 @@
+INDEPENDENT REASONING AUDIT OF THE COUNTING COMPANION
+All-Length Simple Paths and Exact Sampling in Sparse-Plus-Low-Rank Matrices
+
+Scope and verdict
+-----------------
+The new reduction identities, parameter bounds, finite-state extension,
+and sampling/order arguments were examined separately from their
+presentation. No unresolved mathematical obstruction was found in these
+steps. The fast asymptotic bound is a consequence of the accepted source
+interface below. This review is a mathematical reasoning audit, not a
+machine-checked proof, an implementation of the fast backend, or a claim
+of publication priority.
+
+Reviewed final manuscript:
+  paper.tex SHA-256:
+  88164418c939d78c9e4e0ef3ea56d8ad9858fdb016c8bdf91156fa3c0ec157d0
+
+Accepted-source boundary
+------------------------
+The only nonclassical algorithmic premise is the signed routing
+contraction lemma (label lem:solver), with its stated network interface,
+in the ProveIt package:
+
+  docs/theorems/packages/theoretical-computer-science/
+  hamiltonian_feedback_rank_2026-12-01/main.tex
+
+Pinned revision: 56e6db45775ae9f89aa70c3a2a6f68da11a805c8.
+
+The source interface was read and compared with the companion's use:
+constant-state bonds, capacity nodes, degree-two routing tables, and a
+factor -1 for each closed blue route. Its fast exact evaluation theorem
+is assumed, as authorized by the research question. The weaker claim
+that ETH is false would not by itself supply this interface. The source
+backend, its derivation from its own accepted input, and any source Lean
+development were not independently re-proved or rebuilt in this audit.
+
+The advertised bound uses rational input bit length L, supplied low-rank
+width r, and the feedback edge number beta of the simple undirected
+off-diagonal support of S in A = S + U V^T. Opposite directed entries
+count as one undirected edge; diagonals do not contribute to beta.
+Counting allows signed rational weights. Probability claims require the
+actual entries of A, and the applicable endpoint weights, to be
+nonnegative. The supplied decomposition itself may have signs.
+
+Audited new steps
+-----------------
+1. Inactive-vertex determinant-permanent filter (Lemma 2.1).
+   Expanding the determinant marks disjoint blue cycles, each carrying
+   sign -1; the permanent supplies red cycles with sign +1 and optional
+   inactive vertices. Every cycle not containing the distinguished root
+   cancels. The surviving configurations are one root-containing simple
+   cycle with all other vertices inactive, or the completely inactive
+   configuration. The argument includes loops. Setting the root's
+   inactive weight to zero removes the latter configuration. Setting
+   inactive weights to zero at mandatory vertices enforces their use.
+
+2. Low-rank completion (Lemma 3.1 and equations (3)-(4)).
+   After choosing a sparse partial matching and inactive vertices, the
+   remaining row and column copies are paired through U V^T. The linear
+   functional on color-count monomials is zero for unequal counts and
+   multiplies matching counts by the product of their factorials. This
+   counts precisely the color-preserving completions. The determinant
+   expansion's sign is the sign of the sparse bijection completed by the
+   increasing bijection between the remaining row and column sets.
+   Minors larger than r vanish. These facts yield the stated formula
+   without enumerating the selected vertex subset separately.
+
+3. Exact fit to the routing interface (Section 4).
+   The inactive choice modifies only a local scalar weight. It adds no
+   boundary channel, no blue endpoint, and no new blue routing. For a
+   red vertex with sparse occupancies s_o,s_i the local completion is
+   u_v^(1-s_o) v_v^(1-s_i) + 1_{s_o=s_i=0} d_v.
+   Constant-size boundary records retain the incoming-to-outgoing blue
+   bijection, so joining pieces accounts for every closed blue route
+   exactly once. Red connectivity is immaterial; its degree capacities
+   suffice. Pendant-tree absorption and degree-two corridor suppression
+   therefore preserve the precise accepted node types.
+
+   Protecting the root and the low-rank minor endpoints leaves an
+   O(beta+r+1)-bond kernel. Degree excess bounds branching vertices;
+   isolated unprotected degree-two components use at most beta anchors.
+   Added artificial arcs have protected endpoints and remain distinct.
+   Polynomial-time local evaluators and polynomial rational bit lengths
+   are retained. Arbitrarily extending a general tensor-network solver
+   would not justify this step; the explicit interface check does.
+
+4. Diagonal handling and coefficient recovery.
+   Removing the sparse diagonal changes the filtered answer only by
+   S_oo times the product of the inactive weights away from the root.
+   Other sparse loops cancel. This correction is explicitly retained.
+   Interpolation on nonnegative integer multi-indices of total degree
+   at most n recovers all needed coefficients in polynomial overhead in
+   binomial(n+r,r). Rational numerators, denominators, factorials, and
+   evaluation coordinates have polynomial bit length. Rank compression
+   permits r <= n; the extra exponential dependence on r in the kernel
+   is absorbed by a fixed power of binomial(n+r,r).
+
+5. All lengths, paths, and unrooted cycles.
+   Row fugacities record the number of selected original vertices and
+   allow ordinary polynomial interpolation. The dummy-root block
+   reduction gives every nonempty simple path exactly once, adds at
+   most two low-rank columns, and leaves the sparse feedback parameter
+   unchanged. Singleton paths and root loops are accounted for.
+   Summing rooted length-k counts over all roots and dividing by k gives
+   the unrooted cycle profile. The same 1/k correction gives the stated
+   weighted sampling distribution after the chosen root is forgotten.
+
+6. Prescribed-path contraction and feedback stability (Lemmas 6.1-6.2).
+   Contracted entries use the tail row of one path object and the head
+   column of the next. This is a row/column restriction of the low-rank
+   factors, so the low-rank width does not increase. Expansion is a
+   weight-preserving bijection after multiplication by the fixed path
+   edge product. Contracted loops represent legitimate path closures.
+   Original lengths are recovered using the known sizes of path objects.
+
+   Delete internal vertices and unusable directed incidences first.
+   Each subsequent endpoint identification increases cycle rank by at
+   most one; deleting loops and merging parallel edges cannot increase
+   it. Thus q nontrivial disjoint paths cost at most q feedback edges,
+   independently of their lengths. A single growing prefix costs at
+   most one additional edge. Fixed path edges need not belong to S.
+
+7. Sampling, search, ranking, and unranking (Section 7).
+   Prefix completions partition into termination and the possible next
+   vertices. Their exact masses satisfy the displayed recurrence.
+   Conditional branch probabilities therefore telescope to the desired
+   object weight divided by total weight. The zero-total case is
+   detected. A zero fixed-edge product is checked before sampling; a
+   positive contracted total cannot make such a condition feasible.
+   Only polynomially many counting calls are required, with preserved
+   rank and the proved feedback bound.
+
+   Exact rational sampling from fair bits has expected polynomial
+   overhead by rejection from a power-of-two range. Capping rejections
+   supplies the stated total-variation approximation. Deterministic
+   cumulative counts give ranking and unranking in zero-one instances.
+   For a root internal to a prescribed path, the termination branch is
+   ordered by the first original vertex of its remaining fixed segment;
+   otherwise it uses the end marker. This preserves the declared order
+   on expanded original tuples rather than an arbitrary object order.
+   The target original length is tracked by path-object sizes.
+
+8. Unconditional structural alternative (Corollary 1.4).
+   Enumerating the constant-alphabet states and local routing choices
+   of the constructed kernel uses 2^O(beta+r+1) polynomial work.
+   Closed blue routes can then be counted directly. Absorbing 2^O(r)
+   into binomial(n+r,r)^O(1) gives the stated 2^O(beta) alternative,
+   without the fast source premise. In particular fixed-rank forest
+   corrections have the asserted polynomial-time consequence.
+
+Amendments resolved during the audit
+-----------------------------------
+The final manuscript explicitly checks zero prescribed-path weight
+before sampling; it preserves the original length budget after path
+contraction; and it handles lexicographic termination correctly when
+the chosen root is internal to a prescribed path. These issues were
+raised during review and are resolved in the reviewed version.
+
+Finite verification boundary
+----------------------------
+The saved verification.json reports PASS with seed 20261201 for 2,186
+finite checks: 336 prefix identities, 84 path-cover identities, 420
+feedback bounds, 288 all-length filters, 252 prefix partition identities,
+302 rank/unrank checks, 252 conditioned all-length profiles, and 252
+all-length prefix partitions. These are independent small-instance
+regression checks of the new identities and parameter bounds. They do
+not establish the asymptotic theorem, exercise the fast contraction
+backend, or replace the proofs. No global novelty claim was certified.
+
+Final assessment
+----------------
+The companion's new conclusions follow from the explicitly accepted
+signed-routing premise, with the stated computational model and
+probability restrictions. The new local-state and conditioning steps
+have substantive arguments rather than an unexplained oracle extension.
+No outstanding proof defect was identified by this review.

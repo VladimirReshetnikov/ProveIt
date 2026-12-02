@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.91in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\operatorname{deg}}
+\title{\bfseries Exact degree versus statistical information:\\a finite certificate, optimal unknown-bias estimation,\\and sequential simulation lower bounds}
+\author{Research note extending the ProveIt theorem collection}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an elementary, explicit family of finite Boolean observations whose cell degree is $b^2$ but whose Fisher information at the fair coin strictly exceeds $b^2$, for every integer $b\ge4$. The first member uses only 20 signs, has exact cell degree 16, and has information $16+9/34816$. For its exceptional cell alone, and for the entire output law, the minimum fixed number of biased tosses required for exact simulation is 20, even with independent randomness and adaptive stopping under a fixed cap. More generally that minimum is $b(b+1)$. These finite results are unconditional and exploit the cancellation mechanism of OpenAI mathematics family 192, replacing its Gaussian choice with a finite lattice calculation. Taking the reported family-192 existence theorem as an explicit input, we also resolve the unknown-magnitude question posed in ProveIt's coin-degree report: the optimal degree exponent for estimating an unknown signed bias to fixed relative precision, uniformly down to a resolution $\delta$, is the same strictly subquadratic exponent as for testing a known pair $\pm\delta$. The construction incurs no logarithmic loss at a fixed gate exponent. Finally we obtain superlinear fair-coin expected sample lower bounds for exact and approximate sequential simulation of these low-degree laws. The finite calculations have accompanying exact-arithmetic verification; the asymptotic conclusions are proved here, conditional only on the stated upstream existence input.
+\end{abstract}
+
+\section{Models, dependencies, and scope}
+Let $X_i$ be independent signs with $\Pp_t(X_i=1)=(1+t)/2$, $-1\le t\le1$. Write $p=(1+t)/2$ when using the ordinary heads probability. For a function on a sign cube, its exact degree is the degree of its unique multilinear real polynomial. For a finite-valued observation $F$, define its \emph{cell degree}
+\[
+ d(F)=\max_{y\in\mathrm{range}(F)}\dd\ind_{\{F=y\}}.
+\]
+Every real function of $F$ then has degree at most $d(F)$. The probabilities $P_y(t)=\Pp_t(F=y)$ are ordinary polynomials of degree at most $d(F)$. A separate quantity is the number of coins needed by an algorithm to simulate this family of laws when $t$ is unknown. Simulation is not required to reproduce $F$ on a particular input, only to reproduce its output distribution. Algorithms may use independent randomness. We do not charge for that randomness.
+
+The \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem catalog} and its \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web subdirectory} distinguish asserted statements, external inputs, and formalization scope. Our principal source is family 192, \emph{Unbounded Violations of the Square-Root Degree Bound} \cite{OAI}. Its reporting construction retains more conditional variance than its cell degree using Gaussian inputs and averaging. Section~\ref{sec:finite} below uses its reporting identity, but supplies a new exact discrete parameter choice and proves the needed inequalities directly. No claim of the upstream theorem is needed for Sections~\ref{sec:finite}--\ref{sec:sequential}.
+
+The ProveIt package \texttt{coin\_degree\_research} \cite{prior} already establishes the optimal known-magnitude testing exponent, fixed primitive-output noise invariance, entire scaling profiles, and Fisher-information growth conditional on family 192. In particular its further question 4 asks whether one can handle all $|t|\ge\delta$ with unknown magnitude without a degree-exponent penalty. Section~\ref{sec:unknown} answers this question and proves the stronger estimation assertion. We restate the short variational lower-bound argument for completeness, rather than claiming it as new. Section~\ref{sec:sim} connects the information growth to actual sequential simulation lower bounds, including a constant-error version.
+
+\paragraph{Only nonclassical existence input.} The following reported statement is assumed for the asymptotic strict-exponent conclusions, not for the finite construction:
+\begin{equation}\label{eq:input}
+ \forall C>0\ \exists f:\{-1,1\}^n\to\{-1,1\}\text{ nonconstant},\qquad
+ \sum_i\widehat f(\{i\})>C\sqrt{\dd f}.
+\end{equation}
+Here $\widehat f(S)=\E_0[f(X)\prod_{i\in S}X_i]$. We inspected the source statements and manuscript sections on the reporting construction, not a fresh Lean build. All new arguments are ordinary mathematical proofs; no claims of formal verification or bibliographic priority are made.
+
+\section{An exact finite information certificate}\label{sec:finite}
+Write $H=\sum_i X_i$. At $t=0$ the score of the full product experiment is $H$: differentiating the likelihood $2^{-n}\prod_i(1+tX_i)$ gives
+\begin{equation}\label{eq:score}
+ P_y'(0)=\E_0[H\ind_{F=y}],\qquad
+ \mathcal I_F(0)=\sum_y\frac{P_y'(0)^2}{P_y(0)}
+ =\Var_0(\E_0[H\mid F]).
+\end{equation}
+Only nonempty cells occur in the sum. The variance decomposition gives $\mathcal I_F(0)=n-\E_0\Var_0(H\mid F)$. In particular, a deterministic readout of at most $d$ independent signs has information at most $d$. The same assertion holds for randomized or adaptive readouts with expected at most $d$ signs at zero; see Section~\ref{sec:sequential}. Cell degree alone does not impose this bound.
+
+\begin{theorem}[Explicit family]\label{thm:finite}
+For each integer $b\ge4$ there is a finite observation $F_b$ on $n=b(b+1)$ independent signs, with exact cell degree $b^2$, satisfying
+\begin{equation}\label{eq:gain}
+ \mathcal I_{F_b}(0)=b^2+4Q\frac{S(1-4/b)+1/b}{S+1/b-1}>b^2,
+ \qquad S=(b+1)\sum_{j=1}^b\frac1j-b,
+ \quad Q=2^{-b^2}\prod_{j=1}^b\binom bj.
+\end{equation}
+The member $b=4$ has $n=20$, $d(F_4)=16$, and
+\begin{equation}\label{eq:20}
+ \boxed{\mathcal I_{F_4}(0)=16+\frac9{34816}.}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Split the signs into $b+1$ blocks of $b$ signs. Let $U$ be the sum of the central block and $Z_1,\ldots,Z_b$ the sums of the remaining blocks. At zero bias these variables are independent, centered, and have variance $b$. The possible values are $v_k=2k-b$ for $0\le k\le b$, with probabilities $q_k=2^{-b}\binom bk$. For leaf $j$ the singleton pass test is $Z_j=v_j$ ($1\le j\le b$). Select the leaf
+\[
+ i(v_k)=\begin{cases}k+1,&k<b,\\ b-1,&k=b.\end{cases}
+\]
+Let $B$ be the event that all leaves pass; let $P$ be the event that all \emph{unselected} leaves pass; let $A=P\setminus B$. The observation is the following tagged report:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Event & Report\\\midrule
+$B$ & tag $B$ only\\
+$A$ & tag $A$ only\\
+$P^c$ & tag $O$, $U$, selected index, all unselected leaf sums\\\bottomrule
+\end{tabular}
+\end{center}
+The $A$-indicator obeys the pointwise identity
+\begin{equation}\label{eq:cancel}
+ \ind_A=\sum_{i=1}^b\ind_{\{i(U)=i\}}\prod_{j\ne i}\ind_{\{Z_j=v_j\}}
+       -\prod_{j=1}^b\ind_{\{Z_j=v_j\}}.
+\end{equation}
+Each summand uses only $b$ blocks, hence has degree at most $b^2$. Tag $B$ has that bound as well. Each attained ordinary report fixes the central sum and $b-1$ leaf sums, with at least one of those leaf tests failing. Those reported values already force the ordinary report regardless of the omitted leaf. Its indicator therefore has degree at most $b^2$. To see equality for the cell degree, the highest-degree Fourier coefficient of the singleton test $Z_j=v_j$ on its $b$ signs is $(-1)^{b-j}q_j\ne0$; their product is a nonzero coefficient of degree $b^2$ in the $B$-indicator.
+
+For the information calculation, it is useful to prove a more general formula. Consider $m\ge1$ leaf blocks of $b$ signs each, singleton targets $a_i$ from the support (not necessarily distinct), and any selector $i(U)$. Retain the same report, let $M=\sum_{j=1}^m a_j$, $Q=\prod_j\Pp_0(Z_j=a_j)>0$, and for $u$ in the central support put
+\[
+ w_u=\frac{\Pp_0(U=u)}{\Pp_0(Z_{i(u)}=a_{i(u)})},\quad e_u=u-a_{i(u)},\quad
+ W=\sum_u w_u,\quad B_1=\sum_u w_u e_u,\quad C_2=\sum_u w_u e_u^2.
+\]
+Conditional on $U=u$ and $P$, the unselected leaf sums are fixed and the selected leaf remains unrestricted, independent, with mean zero and variance $b$. Thus $\Pp_0(P\mid U=u)=Q/\Pp_0(Z_{i(u)}=a_{i(u)})$ and $H-M$ on this event has mean $e_u$ and second moment $b+e_u^2$. On $B$, $H-M=U$. Subtracting the $B$-contributions from the $P$-contributions yields
+\begin{align*}
+ \Pp_0(A)&=Q(W-1),\\
+ \E_0[(H-M)\ind_A]&=QB_1,\\
+ \E_0[(H-M)^2\ind_A]&=Q[b(W-1)+C_2].
+\end{align*}
+When $W>1$, it follows that
+\begin{equation}\label{eq:general}
+ \Var_0(H\mid A)=b+\frac{C_2}{W-1}-\frac{B_1^2}{(W-1)^2},\qquad
+ \mathcal I_F(0)=mb+Q\left(\frac{B_1^2}{W-1}-C_2\right).
+\end{equation}
+The last identity uses the fact that every ordinary report, and tag $B$, has residual variance exactly $b$ (the omitted block is unrestricted). If $W=1$ the exceptional cell is empty and the information is $mb$.
+
+In our construction, for $k<b$ we have $e_{v_k}=-2$ and $w_{v_k}=q_k/q_{k+1}=(k+1)/(b-k)$. At $k=b$, $e_{v_b}=2$ and $w_{v_b}=1/b$. Consequently
+\[
+ W=S+1/b,\qquad B_1=-2S+2/b,\qquad C_2=4(S+1/b),
+\]
+and $S=\sum_{k=0}^{b-1}(k+1)/(b-k)$ equals the harmonic expression in \eqref{eq:gain}. Substituting in \eqref{eq:general} gives exactly \eqref{eq:gain}; its numerator is strictly positive for $b\ge4$. For $b=4$, $Q=3/2048$, $W=20/3$, $B_1=-37/3$, $C_2=80/3$, so the bracket in \eqref{eq:general} equals $3/17$. This gives \eqref{eq:20}. In addition,
+\[
+ \Pp_0(A)=\frac{17}{2048},\quad \E_0[H\mid A]=\frac{31}{17},\quad
+ \Var_0(H\mid A)=4-\frac9{289}.
+\]
+Every quantity in this calculation is a rational number.
+\end{proof}
+
+\paragraph{Size of the certificate.} The included \texttt{checks.py} verifies the first witness independently by summing the $5^5=3125$ possible block-sum tuples with binomial weights, accounting for all $2^{20}$ bit strings. It finds 622 nonempty report cells and verifies \eqref{eq:cancel} pointwise. It also exhausts 26,829 pairs of distinct singleton target sets and selectors with $b(m+1)\le20$, $m\ge2$, using the exact rational formula \eqref{eq:general}. No positive gain occurs with fewer than 20 signs in this particular equal-block singleton-selector family, and at 20 the maximum positive gain is $9/34816$. This restricted optimality is computational, not a claim about all Boolean partitions. Duplicated or unselected targets cannot affect the sign of the bracket in \eqref{eq:general}: retain just the distinct selected target values, since the weights and errors depend only on the selected value. Extra targets change the positive product $Q$ by factors at most one. The case $m=1$ reports only whether the sole leaf passes and has information at most $b$ by \eqref{eq:score}. This explains the scope of the finite enumeration and why it covers duplicate targets for that scope.
+
+\section{Exact fixed-budget simulation needs every input}\label{sec:fixed}
+A polynomial can have small algebraic degree but fail to be the probability of an event decided by that many coin tosses. This classical distinction is called coin-flipping degree \cite{Wastlund}. Here we obtain an exact separation for the same explicit Boolean event that participates in the information certificate, and it persists with arbitrary randomized adaptive decisions under a fixed cap.
+
+\begin{theorem}[Exact fixed horizon]\label{thm:fixed}
+For $b\ge4$, the binary event $A$ in Theorem~\ref{thm:finite} has exact multilinear degree $b^2$ and its probability as a polynomial in $p$ has ordinary degree $b^2$. Any simulator that reproduces the law of $\ind_A$ for all $p$ in a nonempty open interval and uses at most $N$ biased coins almost surely must satisfy $N\ge b(b+1)$. The same holds for simulation of $F_b$. Both bounds are attained by the original deterministic observations.
+\end{theorem}
+\begin{proof}
+Put $d=b^2$, $K=b(b+1)/2$ and $C=\prod_{j=1}^b\binom bj$. The probability of a singleton leaf sum $v_j$ is $\binom bj p^j(1-p)^{b-j}$. In the first term of \eqref{eq:cancel}, when the central block has $k<b$ heads, the selected leaf has target $k+1$ heads, leaving total target exponent $k+K-(k+1)=K-1$ among the $b$ tested blocks. The coefficient is $C\binom bk/\binom b{k+1}$. When $k=b$, the selected target is $b-1$, giving exponent $K+1$ and coefficient $C/b$. The subtracted all-pass event gives exponent $K$ and coefficient $C$. Thus
+\begin{equation}\label{eq:bern}
+ \Pp_p(A)=C\left[S p^{K-1}(1-p)^{d-K+1}-p^K(1-p)^{d-K}
+       +\frac1b p^{K+1}(1-p)^{d-K-1}\right].
+\end{equation}
+The coefficient of $p^d$ is nonzero: the three highest-degree contributions have the same sign, since the exponents $K-1,K,K+1$ alternate parity and the middle coefficient is negative. So the ordinary degree is $d$, and together with \eqref{eq:cancel} this forces exact multilinear degree $d$ for $\ind_A$.
+
+If a simulator uses at most $N$ biased tosses, pad its transcript to exactly $N$ (unused tosses can be ignored). Given a particular length-$N$ string, the conditional success probability over independent randomness lies in $[0,1]$. Grouping strings by number of heads, the output probability must have the form
+\[
+ \sum_{j=0}^N c_j p^j(1-p)^{N-j},\qquad 0\le c_j\le\binom Nj.
+\]
+The basis is linearly independent: divide by $(1-p)^N$ on $(0,1)$ and use the variable $p/(1-p)$. This gives a necessary condition even for a randomized simulator, and equality on an open interval suffices for polynomial equality. If $N<d$ the degree already rules it out. If $N=d+r$ with $0\le r<b$, elevate \eqref{eq:bern} by multiplying every term by $(p+(1-p))^r$. The coefficient of $p^{K+r}(1-p)^{N-K-r}$ is exactly
+\[
+ C\left(-1+\frac rb\right)<0,
+\]
+because the $K-1$ term cannot reach that exponent and the $K+1$ term contributes $r$ times its coefficient (zero when $r=0$). This contradicts nonnegativity. Therefore $N\ge d+b$, as claimed. Simulation of the full report implies simulation of $\ind_A$ by a deterministic tag test.
+\end{proof}
+For example, $b=4$ gives $616p^9(1-p)^7-96p^{10}(1-p)^6+24p^{11}(1-p)^5$. At horizon 19 its forbidden coefficient is $-24$. The included exact checker also verifies all Hamming-layer counts at horizon 20 against the elevated polynomial. Unlike the general phenomenon of a coin-flipping-degree gap, this result explicitly realizes the same separation with an information-rich partition and an exact degree certificate on its underlying Boolean cube.
+
+\section{Expected sample lower bounds for arbitrary stopping}\label{sec:sequential}
+We need a local information inequality that allows an arbitrary randomized, variable-length simulator, without requiring an exponentially decaying stopping tail. It follows from stopped likelihood ratios. The related sequential Cram\'er--Rao bound for fast binary Bernoulli factories appears in Mendo \cite{Mendo}; the elementary relative-entropy version below also handles finite alphabets and approximate simulation.
+
+\begin{lemma}[Stopped relative entropy]\label{lem:KL}
+Suppose a single algorithm is given an unlimited sequence of signs of unknown mean $t$ and independent randomness. It stops almost surely at both means $0$ and $t\in(-1,1)$ and returns an output with law $R_0$ or $R_t$. Let $T$ be its number of input signs. If $\E_0 T<\infty$, then
+\begin{equation}\label{eq:KL}
+ \KL(R_0\Vert R_t)\le \E_0 T\left[-\frac12\log(1-t^2)\right].
+\end{equation}
+If $R_t$ agrees near zero with a finite probability family $P_t$ having twice continuously differentiable, strictly positive cell probabilities, then $\E_0 T\ge \mathcal I_P(0)$.
+\end{lemma}
+\begin{proof}
+Include all independent randomness in a seed $R$. Condition on this seed; the stopping rule and output become deterministic functions of the revealed signs. On a stopped transcript $(R,T,X_1,\ldots,X_T)$ the likelihood ratio of mean zero to mean $t$ is $\prod_{j=1}^T(1+tX_j)^{-1}$: the stopping condition and seed law are identical under the two means. This follows by integrating over the seed on each finite stopped-string cylinder; both laws stop almost surely. For fixed $t$ the log increments are bounded, so finite $\E_0 T$ permits exchanging expectation and the infinite sum of stopped increments. The event $\{T\ge j\}$ depends only on the seed and the first $j-1$ signs and hence is independent of $X_j$ under the fair law. Each increment has expectation $-\frac12\log(1-t^2)$. Thus the divergence of the stopped transcripts is exactly the right side of \eqref{eq:KL}. Data processing proves the displayed inequality for outputs. Finally, for a positive finite probability family a Taylor expansion gives
+\[
+ \KL(P_0\Vert P_t)=\tfrac12 t^2\sum_y\frac{P_y'(0)^2}{P_y(0)}+o(t^2),
+\]
+using $\sum_yP_y'(0)=\sum_yP_y''(0)=0$. Divide by $t^2/2$ and let $t\to0$. The input divergence factor tends to one after the same division. The result is trivial if $\E_0T=\infty$.
+\end{proof}
+
+\begin{corollary}[Unconditional fair-coin separation]
+Every sequential simulator of $F_4$ that is exact in a neighborhood of the fair coin uses at least $16+9/34816$ biased coins in expectation at the fair coin. Thus even distributional simulation with a mean budget equal to the exact degree is impossible. The analogous lower bound \eqref{eq:gain} holds for $F_b$.
+\end{corollary}
+The fixed-budget lower bound of Theorem~\ref{thm:fixed} and the expected-budget lower bound are distinct: we do not claim that the optimal expected count is $b(b+1)$.
+
+\section{Optimal degree for an unknown bias}\label{sec:unknown}
+For an odd Boolean gate $g$ define its mean polynomial $h(t)=\E_t g(X)$ and slope $L(g)=h'(0)$. Odd means $g(-x)=-g(x)$, so $h$ is odd and $h(0)=0$. Following \cite{prior}, put
+\begin{equation}\label{eq:beta}
+ \beta=\sup_{\substack{g\text{ odd Boolean},\ \dd g\ge2,\ L(g)>1}}
+               \frac{\log L(g)}{\log \dd g}.
+\end{equation}
+Conditionally on \eqref{eq:input}, $1/2<\beta\le1$. Here and below the arity of a primitive gate is allowed to be an arbitrary fixed finite integer. No efficiency of its truth-table construction or elementary implementation is asserted.
+
+\begin{theorem}[Uniform signed relative estimation]\label{thm:est}
+Fix an odd Boolean gate $g$ of degree $D\ge2$ with $\lambda=L(g)>1$. For $0<\delta<1$, $0<\epsilon<1/2$, $0<\alpha<1/2$, there exists a deterministic finite-valued estimator $E$ of an unknown common sign mean $t\in[-1,1]$, using independent signs, such that simultaneously for every $t$,
+\begin{equation}\label{eq:err}
+ \Pp_t\bigl(|E-t|\le\max\{\delta,\epsilon|t|\}\bigr)\ge1-\alpha,
+ \quad
+ \Pp_t\bigl(|E-t|\le\epsilon|t|\bigr)\ge1-\alpha\quad (|t|\ge\delta).
+\end{equation}
+The cell degree obeys
+\begin{equation}\label{eq:bound}
+ d(E)\le C_g\epsilon^{-2}\log(2/\alpha)\,\delta^{-s_g},\qquad
+ s_g=\frac{\log D}{\log\lambda}.
+\end{equation}
+In particular no factor growing like $\log\log(1/\delta)$ or $\log(1/\delta)$ is needed at this gate exponent. The same assertion holds for a recursive primitive gate with independent output-flip noise of fixed mean $0<\rho\le1$, with $\lambda=\rho L(g)>1$, measuring cell degree uniformly over noise realizations and using a noiseless final numerical readout.
+\end{theorem}
+
+\begin{lemma}[Uniform inverse scaling]\label{lem:inverse}
+Let $h$ be an odd polynomial mapping $[-1,1]$ into itself with $h'(0)=\lambda>1$. There exist $r>0$, $1<a<\lambda<b_0$ and $A_0\ge1$ such that $a\le h'(x)\le b_0$ on $[-r,r]$, and the local inverse $\psi$ is defined on $[-r,r]$, maps it into itself, and satisfies for every $k\ge0$ and $y\in[-r,r]$,
+\begin{equation}\label{eq:inverse}
+ A_0^{-1}\lambda^{-k}\le (\psi^k)'(y)\le A_0\lambda^{-k},\qquad
+ A_0^{-1}\lambda^{-k}|y|\le |\psi^k(y)|\le A_0\lambda^{-k}|y|.
+\end{equation}
+Here $\psi^k$ denotes $k$-fold composition, with $k=0$ the identity.
+\end{lemma}
+\begin{proof}
+Take $r\in(0,1)$ small enough for the derivative bounds. The range of $h$ on $[-r,r]$ contains $[-r,r]$ by $a>1$. Its inverse on the latter interval is a contraction, $|\psi(y)|\le |y|/a$. Oddness gives $h'(x)=\lambda+O(x^2)$ near zero, so shrink $r$ if needed to obtain $|\log(h'(x)/\lambda)|\le Cx^2$. Put $x_j=\psi^j(y)$; then $|x_j|\le ra^{-j}$. The inverse derivative is the product of $1/h'(x_j)$ for $1\le j\le k$. The sum of the absolute logarithmic discrepancies from $\lambda^{-k}$ is at most $Cr^2/(a^2-1)$, uniformly in $k$. Exponentiating proves the first estimate with $A_0=\exp(Cr^2/(a^2-1))$. The second follows by integrating the derivative between zero and $y$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:est}]
+Take the constants of Lemma~\ref{lem:inverse}; use $h=\E_t g$ in the noiseless model or $h=\rho\E_t g$ with independent symmetric output flips. Choose a fixed threshold $\tau>0$ so small that $\tau\le r/4$ and $b_0(5\tau/4)\le r/2$. Set
+\[
+ \eta=\min\{\tau/4,\epsilon\tau/(2A_0^2)\},\qquad
+ K=\max\left\{0,\left\lceil\frac{\log(2A_0\tau/\delta)}{\log\lambda}\right\rceil\right\}.
+\]
+For $j=0,\ldots,K$, use $M_j$ independent depth-$j$ recursive copies of the gate, all with disjoint input blocks. Depth zero means a raw sign. The outputs at depth $j$ are independent signs of mean $y_j=h^j(t)$, by the product structure and independent gate noise. Take their empirical mean $\widetilde y_j$, with
+\[
+ M_j=\left\lceil 2\eta^{-2}\log\left(\frac{2^{K-j+2}}\alpha\right)\right\rceil.
+\]
+By Hoeffding's inequality, $\Pp_t(|\widetilde y_j-y_j|>\eta)\le \alpha 2^{-(K-j+1)}$. The sum over $j$ is less than $\alpha$, so the event of \emph{all} estimates being accurate has probability at least $1-\alpha$, uniformly in $t$.
+
+Read the estimates in increasing order of depth. If none has magnitude at least $\tau$, return zero. Otherwise let $k$ be the first crossing index, and return $\widetilde y_0$ if $k=0$, or $\psi^k(\widetilde y_k)$ if $k>0$ and $|\widetilde y_k|\le r$. For arbitrary inputs off the accuracy event, in the last case where $|\widetilde y_k|>r$ simply return zero. This is a well-defined finite-valued map of the depth outputs; the inverse is only evaluated inside its domain.
+
+On the accuracy event, if $k=0$ then $|t|\ge\tau-\eta\ge3\tau/4$ and $|\widetilde y_0-t|\le\eta\le\epsilon|t|$. If $k>0$, all $|y_j|<\tau+\eta\le5\tau/4$ for $j<k$, and $|y_k|\le b_0(\tau+\eta)\le r/2$. Moreover $|y_k|\ge\tau-\eta\ge3\tau/4$. Every previous true iterate lies in the interval of invertibility, so $t=\psi^k(y_k)$. Both $y_k$ and $\widetilde y_k$ lie in $[-r,r]$. By \eqref{eq:inverse}, the relative estimation error is bounded by
+\[
+ \frac{|\psi^k(\widetilde y_k)-\psi^k(y_k)|}{|\psi^k(y_k)|}
+ \le\frac{A_0^2\eta}{|y_k|}\le\epsilon.
+\]
+If no crossing occurs, all $|y_j|<\tau+\eta\le r$ and again $t=\psi^K(y_K)$ (including $K=0$). Hence
+\[
+ |t|\le A_0\lambda^{-K}|y_K|<2A_0\tau\lambda^{-K}\le\delta.
+\]
+This proves \eqref{eq:err}. Notice why the first crossing matters: no assumption about the sign or monotonicity of $h$ outside its local inverse interval is necessary.
+
+Every depth-$j$ gate output is a Boolean polynomial of degree at most $D^j$ by block substitution, also after fixing any noise signs. Every function of the total collection of gate outputs expands as a multilinear polynomial in those signs. Substitution therefore bounds the cell degree of the estimator by $\sum_{j=0}^K M_jD^j$. The confidence allocation makes
+\begin{align*}
+ \sum_{j=0}^K M_j D^j
+ &\le C\eta^{-2}D^K\sum_{\ell=0}^K D^{-\ell}\bigl(\ell+1+\log(2/\alpha)\bigr)\\
+ &\le C_D\eta^{-2}\log(2/\alpha)D^K.
+\end{align*}
+Since $D^K\le C_g\delta^{-s_g}$ and $\eta\ge c_g\epsilon$, this is \eqref{eq:bound}. All constants may depend on the fixed gate (and on $\rho$ in the noisy version). The number of original coins can be larger: if the gate has $n$ inputs, the same estimate with $n$ instead of $D$ bounds the number by $C_g\epsilon^{-2}\log(2/\alpha)\delta^{-\log n/\log\lambda}$. No claim of subquadratic sample complexity is made.
+\end{proof}
+
+\begin{corollary}[Sharp exponent for the composite problem]\label{cor:optimal}
+Assume \eqref{eq:input}. Fix $0<\epsilon,\alpha<1/2$. Let $d_*(\delta)$ be the minimum cell degree of a finite deterministic estimator satisfying \eqref{eq:err}, or of a randomized estimator satisfying it and with degree bounded uniformly over its independent randomness. In either case,
+\[
+ \boxed{\lim_{\delta\downarrow0}\frac{\log d_*(\delta)}{\log(1/\delta)}=\frac1\beta<2.}
+\]
+The same exponent is optimal for uniform sign testing for all $|t|\ge\delta$, with any fixed error $\alpha<1/2$. In the fixed-output-noise model of Theorem~\ref{thm:est}, with noiseless readout, the exponent remains unchanged for every fixed $0<\rho\le1$.
+\end{corollary}
+\begin{proof}
+For clarity we give the converse from the prior known-magnitude theory. Let $A(f)=\sum_i|\widehat f(\{i\})|$. The inequality $A(f)\le\dd f$ follows because the derivative $(f(x_{-i},1)-f(x_{-i},-1))/2$ takes values $0,\pm1$, so the absolute first Fourier coefficient is at most the influence of coordinate $i$, and the sum of influences is $\sum_S|S|\widehat f(S)^2\le\dd f$. Reverse coordinate signs and, if necessary, reverse the output sign so that all linear coefficients and the mean of the resulting $u$ are nonnegative (do the output reversal first). The oddization
+\[
+ g(x,z)=\tfrac12(u(x)-u(-x))+\tfrac z2(u(x)+u(-x))
+\]
+is Boolean, odd, of degree at most $\dd f+1$, and $L(g)=A(f)+\E_0u\ge A(f)$. Consequently \eqref{eq:input} gives $\beta>1/2$, the influence bound gives $\beta\le1$, and for any Boolean $f$ of degree at most $d$ we have $A(f)\le(d+1)^\beta$ (if $A(f)\le1$ this is automatic).
+
+Write $h_f(t)=\E_t f$. Independently fix each coordinate to $\operatorname{sign}(t)$ with probability $|t|$ and leave it free otherwise. If $f_{\mathcal R}$ is the restricted function, differentiation of the product mean and averaging its free singleton coefficients give the exact identity
+\[
+ \E_{\mathcal R} L(f_{\mathcal R})=(1-|t|)h_f'(t).
+\]
+Indeed each coordinate survives with probability $1-|t|$, and the mixture of fixed and uniformly free signs in the other coordinates has mean $t$ and product law. Restrictions do not increase degree, so $|h_f'(t)|\le(d+1)^\beta/(1-|t|)$. The same derivative bound holds for independent random choices of Boolean maps of degree at most $d$: integrate the deterministic difference bound first and then take expectations, which avoids any differentiation issue for mixtures.
+
+The sign readout of any estimator as stated (with ties assigned either sign) has the same degree bound as the estimator's cells and distinguishes $\pm\delta$ with error at most $\alpha$. Thus its two mean values differ by at least $2(1-2\alpha)$. Integrating the preceding bound yields
+\[
+ d+1\ge\left(\frac{1-2\alpha}{-\log(1-\delta)}\right)^{1/\beta}.
+\]
+The argument also applies to any uniform sign test. For the upper bound, choose gates in \eqref{eq:beta} arbitrarily close to the supremum and apply Theorem~\ref{thm:est}. With fixed noise mean $\rho$, take a deterministic depth-$m$ composition as a single primitive supergate, then apply one flip to each such supergate. The exact degree is $D^m$: a highest-degree outer monomial and highest-degree inner monomials on its distinct blocks produce a noncanceling term of that degree. Its noisy slope is $\rho L(g)^m$, so $\log(\rho L(g)^m)/\log D^m$ tends to $\log L(g)/\log D$ as $m\to\infty$. This gives every exponent above $1/\beta$ even with that noise. The lower bound allows independent randomization and still applies. A final noisy \emph{sign} readout can be allowed when the desired error exceeds its flip probability by adjusting the pre-readout error; no real-valued readout noise model is claimed.
+\end{proof}
+
+\section{Superlinear fair-coin simulation separation}\label{sec:sim}
+The previous coin-degree note already obtained a superlinear Fisher-information exponent from iterated gates. The following deduction makes it a lower bound against \emph{arbitrary} sequential distributional simulators, including simulators which need only constant-accuracy approximation at two means. This is distinct from lower bounds on evaluating a gate on the original input string.
+
+\begin{theorem}[Exact and robust sequential obstruction]\label{thm:sim}
+Assume \eqref{eq:input}. There is a fixed odd Boolean gate of degree $D$ and slope $\lambda>\sqrt D$ such that its depth-$k$ composition $G_k$ has exact degree $d_k=D^k$. Any exact simulator of the law of $G_k$ near zero needs at least
+\[
+ \boxed{\E_0 T\ge \lambda^{2k}=d_k^{\,2\log\lambda/\log D}}
+\]
+input signs in expectation at zero. There exist constants $c,\xi>0$ and means $t_k\asymp_g\lambda^{-k}$ such that even a simulator whose output laws are within total variation $\xi$ of the true laws at just $0$ and $t_k$ needs $\E_0 T\ge c\lambda^{2k}$. The exponent in these lower bounds can be made arbitrarily close to $2\beta$ from below by selecting the fixed gate.
+\end{theorem}
+\begin{proof}
+Oddization and \eqref{eq:input} give the gate. Exact block composition multiplies degree, by the noncancellation argument above. Its depth-$k$ mean polynomial is $h^k$ by independence and its slope is $\lambda^k$ by the chain rule. For a sign-valued observation with mean $u(t)$, the information at a point with $|u(t)|<1$ is $u'(t)^2/(1-u(t)^2)$, directly from the two probabilities. At zero, $u(0)=0$, so information is $\lambda^{2k}$. Apply Lemma~\ref{lem:KL}.
+
+For the robust claim, take $r$ and $\psi$ from Lemma~\ref{lem:inverse}, choose a fixed $0<v<r$, and set $t_k=\psi^k(v)$. Then $t_k\asymp\lambda^{-k}$ by \eqref{eq:inverse} and $h^k(t_k)=v$. The two output laws differ in total variation by $v/2$. If each is approximated within $\xi=v/8$, the two simulated laws differ by at least $v/4$ by the triangle inequality. Pinsker's inequality gives divergence at least $2(v/4)^2$. Applying \eqref{eq:KL}, and using $-\frac12\log(1-t_k^2)=O_g(\lambda^{-2k})$, proves the asserted lower bound. The gate exponent can approach $\beta$ by definition. The proof only requires almost-sure termination at the two means; if the fair expectation is infinite the bound is automatic.
+\end{proof}
+
+\begin{corollary}[Uniform estimators also resist cheap simulation]
+Under the same input, for fixed $\epsilon,\alpha<1/2$ the estimators in Theorem~\ref{thm:est} have $d(E)=O_g(\delta^{-s_g})$, $s_g<2$, but any sequential simulator of their output law at $0,\delta,-\delta$ within sufficiently small fixed total variation needs $\E_0 T=\Omega_{\alpha}(\delta^{-2})$.
+\end{corollary}
+\begin{proof}
+Their sign readouts distinguish $\delta$ from $-\delta$ with error at most $\alpha$, so the two true output laws have total variation at least $1-2\alpha$. At least one of them has total variation at least $(1-2\alpha)/2$ from the true output law at zero. If the simulator error is at most $(1-2\alpha)/8$ at each of the three means, the analogous separation for simulated laws is at least $(1-2\alpha)/4$. Use Pinsker and \eqref{eq:KL} at the corresponding nonzero mean, yielding the claimed bound. For fixed gate this is in particular $\Omega(d(E)^{2/s_g})$, because $d(E)\le C_g\delta^{-s_g}$.
+\end{proof}
+
+\section{Interpretation and further questions}
+The finite family supplies an exact, fully specified small multivalued counterexample to the heuristic that degree controls retained information with constant one. Its binary exceptional event has a strict fixed-horizon obstruction even when the simulator only needs to reproduce the diagonal law. It is \emph{not} a 20-variable Boolean counterexample to the original Gopalan--Servedio inequality: an observation can retain a large second moment without any single Boolean readout having correlation above the square-root bound. The proof does not require that stronger claim. The strict asymptotic exponent and uniform estimation rely on the upstream Boolean existence theorem. They solve a question posed in the catalog, not an independently identified famous open problem. The sequential bounds reinforce, rather than contradict, the usual $\delta^{-2}$ information requirement for physical coin tosses. Low degree does not give a low-sample algorithm.
+
+The most promising next questions are: (1) find a smaller unconditional finite partition witness outside the singleton-selector family, or a concrete one-bit fair-coin witness; (2) determine the exact minimum expected simulation budget for the explicit report $F_4$ and characterize equality in the stopped information inequality; (3) determine $\beta$, or give numerical upper and lower bounds on it; (4) quantify the degree and arity cost with elementary-gate rather than primitive-supergate noise; (5) seek comparable joint-degree results for estimating a vector of unknown biases. A targeted literature search located the classical coin-flipping-degree distinction and sequential information lower bounds, but did not establish priority for the finite lattice certificate, the no-loss unknown-bias estimator, or the robust combined separation. The finite exact checks are reproducible; they do not substitute for the asymptotic proofs. No Lean formalization was produced.
+
+\begin{thebibliography}{9}
+\bibitem{OAI} OpenAI, \emph{Unbounded Violations of the Square-Root Degree Bound}, 26 September 2026, family 192. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Unbounded-Violations-of-the-Square-Root-Degree-Bound-September-26-2026}{Pinned source}, especially Sections 2--4 (reporting identity and amplification); \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/192-boolean-functions-violate-the-square}{ProveIt statement and Lean-scope catalog}.
+\bibitem{prior} ProveIt, \emph{Beyond the Square-Root Barrier: Exact-Degree Coin Discrimination and Noise-Resistant Boolean Renormalization}, 30 November 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/coin_degree_research}{research package}, especially Theorem 1.2, the random-restriction converse, and further question 4.
+\bibitem{Wastlund} J. W\"astlund, \emph{Functions arising by coin flipping}, 1999, \url{https://www.math.chalmers.se/~wastlund/coinFlip.pdf}, Section 4.
+\bibitem{Mendo} L. Mendo, \emph{An asymptotically optimal Bernoulli factory for certain functions that can be expressed as power series}, \url{https://arxiv.org/abs/1612.08923}, Theorem 3.
+\end{thebibliography}
+\end{document}

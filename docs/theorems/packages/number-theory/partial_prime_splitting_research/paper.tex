@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\Q}{\mathbb Q}
+\newcommand{\I}{\mathsf I}\newcommand{\D}{\mathsf D}\newcommand{\C}{\mathcal C}
+\newcommand{\Pois}{\operatorname{Pois}}\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\e}{\mathrm e}\newcommand{\Var}{\operatorname{Var}}
+\setlength{\emergencystretch}{2em}
+\title{\textbf{A common-shock phase transition for arithmetic covering arrays}\\[5pt]\large Partial prime-splitting patterns in growing families of totally real quartic fields}
+\author{AI-assisted research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Starting from the arithmetic sampling theorem in ProveIt, we study the first prime index at which every splitting pattern on every $t$-subset of an ordered family of $r$ totally real $S_4$-fields has been observed. Write $t=r-s$, $w=1/24$, $H=\log\binom rs$ and $c_r=w^sH$. If $s\le r^{1/3}$ and $c_r\to c\in(0,\infty)$, then the normalized completion index converges to $\max(1/3,\min(E_c,1))$, where $E_c$ is exponential of rate $c$. Thus the limit has two atoms and a continuous component. The upper atom is resolved on a finer scale by the distribution function $1-\e^{-c}+\e^{-c}\exp(-\e^{c-x})$, on the extended real line. When $c_r\to0$, the fine-scale law is standard Gumbel. The common shock is a prime splitting in all $r$ fields, whereas the lower endpoint is forced by patterns with exactly one double transposition. We prove the probability theorem for an inhomogeneous independent-prime model by rare-row Poissonization and overlap estimates, then transfer it to the arithmetic family in the iterated height limit. The probability theorem is unconditional; its arithmetic application is conditional on the stated upstream sampling theorem. Priority beyond the surveyed sources is not certified.
+\end{abstract}
+
+\section{Arithmetic input and the new question}
+We use the family studied in the ProveIt note \cite{gumbel}. For positive integers $n$, put
+\begin{align*}
+f_n(X)&=X^4-6nX^2+X+1,\\
+F(n)&=16(6n)^4+4(6n)^3-128(6n)^2-144(6n)+229,\\
+S_T&=\{1\le n\le T:F(n)\text{ is squarefree}\},\\
+\mathcal U_{r,T}&=\{(n_1,\ldots,n_r)\in S_T^r:\ [F(n_i)]_{i=1}^r
+\text{ are independent in }\Q^\times/\Q^{\times2}\}.
+\end{align*}
+We sample uniformly from $\mathcal U_{r,T}$ and write $K_i=\Q[X]/(f_{n_i})$. The input theorem states that $S_T$ has positive density, that each such field is totally real with Galois closure of group $S_4$, and that the compositum of the closures for an independent tuple has group $S_4^r$. In particular every full splitting word, hence every partial word, occurs at infinitely many primes by Chebotarev. The source establishes these statements under the recent squarefree-quartic theorem \cite{sf} and totally real ERH \cite{tr}. We do not establish those upstream results here.
+
+Write $p_j$ for the $j$th rational prime. Label the unramified types by the following alphabet:
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+Label & Residue degrees & Class size & Limiting probability\\
+\midrule
+$\I$ & $1,1,1,1$ & $1$ & $1/24$\\
+$\mathsf T$ & $1,1,2$ & $6$ & $1/4$\\
+$\D$ & $2,2$ & $3$ & $1/8$\\
+$\mathsf R$ & $1,3$ & $8$ & $1/3$\\
+$\mathsf Q$ & $4$ & $6$ & $1/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The symbol $*$ denotes ramification. We take as our precise arithmetic input the following part of the sampling theorem and its vertical Chebotarev lemma.
+
+\paragraph{Input (A).} For each fixed $r$ and finite set of primes, as $T\to\infty$ the joint labels converge to independent rows, with independent, identically distributed coordinates within row $p$. The coordinate probabilities satisfy
+\begin{equation}\label{eq:input}
+q_{p,b}=w_b+O(p^{-1/2})\quad(b\in\C),\qquad
+\eta:=\sup_p q_{p,\I}<1,
+\end{equation}
+where $w_b$ are the five probabilities above and $q_{p,*}=1-\sum_b q_{p,b}$. The constant in the estimate is independent of $r$; the probabilities themselves do not depend on $r$. Explicitly, if $B_{p,b}$ counts parameters modulo $p$ of unramified type $b$ and $\rho_p$ counts roots of $F$ modulo $p^2$, then $q_{p,b}=pB_{p,b}/(p^2-\rho_p)$. The source also proves the stated field-theoretic assertions. We use only finite-dimensional convergence, the probability bounds in \eqref{eq:input}, and the existence of the family.
+
+For a subset $A\subseteq[r]:=\{1,\ldots,r\}$ of size $t$, and a word $b:A\to\C$, call $(A,b)$ a \emph{requirement}. It is satisfied at prime $p$ if the splitting labels agree with $b$ on $A$. Labels outside $A$ are unrestricted, including ramification. The completion index $J_{r,t,T}$ is the least $N$ such that every one of the $\binom rt5^t$ requirements has been satisfied by some $p_j$ with $j\le N$. Write $J_{r,t}$ for the same variable in the independent-row experiment (A). We use $\PP$ for the latter unless explicitly indicated otherwise. For every fixed $r,t,N$,
+\begin{equation}\label{eq:transfer}
+\lim_{T\to\infty}\PP_T(J_{r,t,T}\le N)=\PP(J_{r,t}\le N),
+\end{equation}
+because the event is a finite-label event. No uniform-in-height rate is needed. Each word has eventually positive row probability for fixed $r$, so completion is almost surely finite in the limiting model.
+
+The previous full-word result \cite{gumbel} treats $t=r$: its leading Gumbel scale is $24^r\log r/3$, caused by the $r$ words with a single $\D$. The repeated-coverage extension \cite{repeat} also treats full words. Here $t<r$ and different requirements can be satisfied by the same row. One cannot substitute the number of partial requirements into an independent coupon-collector formula: a single fully split prime simultaneously satisfies all completely split partial requirements.
+
+\section{Statements of the limit laws}
+In the remainder of the paper let $r\to\infty$, set $t=r-s$ and assume
+\begin{equation}\label{eq:range}
+1\le s\le r^{1/3},\quad M=\binom rs,\quad H=\log M,
+\quad w=1/24,\quad c_r=w^sH.
+\end{equation}
+All logarithms are natural. In particular $H\le s\log r=o(r)$, and if $s\to\infty$ then $H/\log r\to\infty$.
+
+\begin{theorem}[Fine-scale common-shock law]\label{thm:fine}
+Assume \eqref{eq:range} and $c_r\to c\in[0,\infty)$. Then for every $x\in\mathbb R$,
+\begin{equation}\label{eq:fine}
+\PP\left(w^t J_{r,t}-H\le x\right)
+\longrightarrow 1-\e^{-c}+\e^{-c}\exp(-\e^{c-x}).
+\end{equation}
+The same holds for $J_{r,t,T}$ in the iterated limit $T\to\infty$ followed by $r\to\infty$. For $c=0$ this is an ordinary standard Gumbel distribution. For $c>0$ it is a distribution on the extended real line, with mass $1-\e^{-c}$ at $-\infty$. At the fine cutoff $N=\lfloor w^{-t}(H+x)\rfloor$, conditional on no row up to $N$ splitting in all $r$ fields, the probability of completion tends to $\exp(-\e^{c-x})$. In this conditioning statement the arithmetic version also uses the iterated limit.
+\end{theorem}
+
+\begin{theorem}[Coarse-scale law with two endpoints]\label{thm:coarse}
+Under the same hypotheses, if $c>0$, let $E_c$ be an exponential random variable of rate $c$. Then
+\begin{equation}\label{eq:coarse}
+\frac{w^t J_{r,t}}{H}\ \xrightarrow{d}\
+Y_c=\max\left(\frac13,\min(E_c,1)\right).
+\end{equation}
+The limiting distribution has atoms of masses $1-\e^{-c/3}$ and $\e^{-c}$ at $1/3$ and $1$, respectively, and density $c\e^{-cy}$ on $1/3<y<1$. For $c=0$, the left side converges in probability to $1$. These conclusions hold in the same iterated arithmetic limit. If $P_{r,t,T}=p_{J_{r,t,T}}$ is the completion prime, then
+\begin{equation}\label{eq:prime}
+\frac{P_{r,t,T}}{24^t\,t\log 24\,\log\binom rs}\ \xrightarrow{d}\ Y_c
+\end{equation}
+in the iterated limit, with $Y_0=1$.
+\end{theorem}
+
+\begin{corollary}[Location of the transition]\label{cor:window}
+For a nonzero finite limit $c$ in \eqref{eq:range}, necessarily
+\begin{equation}\label{eq:window}
+s=\frac{\log\log r+\log\log\log r-\log\log24-\log c}{\log24}+o(1).
+\end{equation}
+Every $c>0$ is attained along some integer subsequence $(r,s)$. If $c_r\to0$ (for example $s\ge(1+\epsilon)\log\log r/\log24$ for a fixed $\epsilon>0$), then the shared-shock effect disappears at the fine scale. The theorem makes no assertion about the fine completion law when $c_r\to\infty$.
+\end{corollary}
+The nondegenerate coarse distribution in Theorem~\ref{thm:coarse} is different from both the ordinary Gumbel law and the Gaussian--Gumbel competition in \cite{repeat}. The fine distribution in Theorem~\ref{thm:fine} resolves the mass of the upper endpoint. The lower atom is a separate competition with a family of one-$\D$ patterns. A limit law on the finer scale near that lower endpoint is not derived here.
+
+\section{Rare-row Poissonization}\label{sec:poisson}
+We develop the probability argument for any independent-row model satisfying \eqref{eq:input}. Its theorem is independent of arithmetic. The restrictions $s\le r^{1/3}$ and $c_r=O(1)$ will remain in force; the former makes the forthcoming error estimates transparent and is not claimed optimal. Since $c_r=O(1)$, necessarily $s\to\infty$: if $s$ stayed bounded along a subsequence, $w^sH$ would tend to infinity there.
+
+For any fixed $C>0$ we consider cutoffs $N\le C w^{-t}H$. For each prime row let $q_j=q_{p_j,\I}$ and $d_j=q_{p_j,\D}$. We track a row if it contains at least $t-1$ occurrences of $\I$. This captures every row satisfying any completely split requirement, as well as every row satisfying a requirement with exactly one $\D$ and all other specified coordinates $\I$. Let $b_j$ be the probability that row $j$ is tracked. By a union bound,
+\begin{equation}\label{eq:tracked}
+b_j\le \binom r{s+1}q_j^{t-1}.
+\end{equation}
+For $j\le r^4$, the sum of the right side is at most $r^4\binom r{s+1}\eta^{t-1}=o(1)$, because $\log\binom r{s+1}=o(r)$ and $t\sim r$. For $j>r^4$ we have $p_j\ge j$ and $q_j=w+O(r^{-2})$, hence $q_j^{t-1}\le 2w^{t-1}$ for large $r$. It follows that
+\begin{equation}\label{eq:sum}
+\sum_{j=1}^N b_j^2\le o(1)+4C H w^{t-2}\binom r{s+1}^2=o(1).
+\end{equation}
+The final exponential decay follows from $\log\binom r{s+1}=o(r)$ and $\log H=O(\log r)$.
+
+\begin{lemma}[Poisson coupling]\label{lem:poisson}
+For every cutoff $N\le Cw^{-t}H$, the joint counts of exact tracked row words up to $N$ differ in total variation by $o(1)$ from independent Poisson variables, one for each tracked word $u\in(\C\cup\{*\})^r$, of mean $\lambda_u=\sum_{j\le N}\PP(\text{row }j=u)$. The error is uniform in this range of $N$.
+\end{lemma}
+\begin{proof}
+At row $j$, the count of tracked words is Bernoulli of parameter $b_j$ and, conditional on one tracked word, its label has probabilities $\PP(u)/b_j$. Compare this with a $\Pois(b_j)$ count and independently sampled labels with those same probabilities. The totals have total variation distance at most $b_j^2$ (the elementary Bernoulli--Poisson coupling), so the labelled counts do too. Poisson splitting yields independent Poisson counts for the different labels; the $b_j=0$ case is trivial. Couple independently across rows, use a union bound, then sum the counts over the rows. The resulting variables are independent Poisson with the advertised means. Apply \eqref{eq:sum}.
+\end{proof}
+
+For $h\in[t,r]$ put
+\begin{equation}\label{eq:means}
+L_h^{(1)}=\sum_{j\le N}q_j^h,\qquad
+L_h^{(3)}=\sum_{j\le N}d_jq_j^{h-1}.
+\end{equation}
+The second mean counts rows with $h$ specified coordinates, one specified coordinate of type $\D$ and the other $h-1$ of type $\I$. In the Poisson model these are exactly the means of the corresponding row-count sums.
+\begin{lemma}[Uniform intensity comparison]\label{lem:means}
+For $\beta\in\{1,3\}$, uniformly in $t\le h\le r$ and $N\le Cw^{-t}H$,
+\begin{equation}\label{eq:uniform}
+L_h^{(\beta)}=\beta Nw^h+o(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first $r^4$ summands, both actual and homogeneous, have sum $O(r^4(\eta^{t-1}+w^{t-1}))=o(1)$. For the remaining summands, \eqref{eq:input} gives relative errors $O(j^{-1/2})$ in each positive limiting letter probability. Since $rj^{-1/2}=O(1/r)$, a product of at most $r$ such factors has relative error $O(rj^{-1/2})$, by telescoping the product or expanding its logarithm. The sum of absolute errors is $O(r w^h\sqrt N)$, at most $O(r\sqrt{w^t H})=o(1)$. The constants are uniform in $h$ and $N$ as asserted.
+\end{proof}
+
+\section{The conditional missing-subset process}\label{sec:missing}
+There are two cases of the same missing-set process. In the first, $\beta=1$, a requirement is completely split on $[r]\setminus S$, where $|S|=s$. In the second, $\beta=3$, fix a marked coordinate $i\in[r]$ and take a requirement with $\D$ at $i$ and $\I$ elsewhere on $[r]\setminus S$, where $S\subseteq[r]\setminus\{i\}$ and $|S|=s$. The possible omissions form the $s$-subsets of a universe of size $n=r$ or $n=r-1$, respectively. Denote their number by $M_n=\binom ns$; in the second case $M_n=M(r-s)/r\sim M$.
+
+In either case the \emph{global row} is the exact word that is $\I$ everywhere (first case), or $\D$ at $i$ and $\I$ everywhere else (second case). Its Poisson count $G$ has mean $L_r^{(\beta)}$. Every requirement in the case considered is satisfied if $G>0$. Conditional on $G=0$ in the Poissonized experiment, all other exact row counts remain independent Poisson with unchanged means. Let $X_S$ be the indicator that the requirement with omission set $S$ has not been satisfied, and $W=\sum_S X_S$. In this conditioning,
+\begin{equation}\label{eq:meanW}
+p:=\PP(X_S=1\mid G=0)=\exp(-L_t^{(\beta)}+L_r^{(\beta)}),\qquad
+\mu:=\EE(W\mid G=0)=M_n p.
+\end{equation}
+
+For disjoint omissions $S,T$ the sets of non-global exact row words that can satisfy the two requirements are disjoint: a row satisfying both must satisfy the corresponding marked or unmarked requirement on the entire universe $[r]$. Consequently the indicators are independent, and $X_S$ is independent of the entire family of indicators with omissions disjoint from $S$. This is a dependency graph after conditioning, not before conditioning.
+
+If $|S\cap T|=k$ and $S\ne T$, write $j=s-k\ge1$. A row satisfying both requirements has $t+j=r-k$ specified coordinates, with the same marker if applicable. Inclusion--exclusion of the two sets of admissible row words, after deleting the global word, therefore gives
+\begin{equation}\label{eq:ratio}
+R_{S,T}:=\frac{\PP(X_S=X_T=1\mid G=0)}{p^2}
+=\exp(L_{t+j}^{(\beta)}-L_r^{(\beta)}).
+\end{equation}
+In particular the ratio is exactly $1$ for disjoint omissions.
+
+\begin{lemma}[Uniform overlap suppression]\label{lem:overlap}
+Suppose in addition that $\beta Nw^t\le H+O(1)$. For a fixed $S$ and a uniformly sampled $s$-subset $T$ of the same universe, the following estimates hold uniformly in $S$ and the choice of case:
+\begin{align}
+\PP_T(S\cap T\ne\varnothing)&=O(s^2/r)=o(1),\label{eq:dep}\\
+\EE_T\big[\mathbf1_{\{1\le |S\cap T|<s\}}R_{S,T}\big]&=O(r^{-1/4}).\label{eq:over}
+\end{align}
+Here $\PP_T,\EE_T$ in this lemma denote uniform sampling of the subset $T$, not the arithmetic height parameter.
+\end{lemma}
+\begin{proof}
+For $1\le k\le s$, the probability of at least $k$ common elements is at most
+\[
+\binom sk\left(\frac{s}{n-k+1}\right)^k
+\le\left(\frac{s^2}{n-s+1}\right)^k
+\le (2r^{-1/3})^k
+\]
+for sufficiently large $r$. The first inequality is a union bound over fixed $k$-subsets of $S$; their containment probabilities are ratios of falling factorials. The $k=1$ bound gives \eqref{eq:dep}.
+For $1\le k<s$, put $j=s-k$. By Lemma~\ref{lem:means}, dropping the nonnegative global intensity and using $H\le s\log r$,
+\[
+\log R_{S,T}\le w^{j}(H+O(1))+o(1)
+\le \frac{k}{12}\log r+O(1).
+\]
+Indeed $s/k=1+j/k\le1+j$ and $(j+1)24^{-j}\le 2/24$ for integers $j\ge1$. Thus \eqref{eq:over} follows by summing a constant times $(2r^{-1/4})^k$ over $1\le k<s$.
+\end{proof}
+
+\begin{proposition}[Conditional Poisson and divergence laws]\label{prop:missing}
+Under the assumptions of Lemma~\ref{lem:overlap}, if $\mu$ stays bounded, the total variation distance between $W$ conditional on $G=0$ and $\Pois(\mu)$ tends to zero. If $\mu\to\infty$, the conditional probability $\PP(W=0\mid G=0)$ tends to zero.
+\end{proposition}
+\begin{proof}
+For the bounded-mean case apply the standard dependency-graph Stein--Chen bound \cite{agG} to the conditional indicators. With neighborhoods comprising omissions meeting $S$ (including $S$), its two sums are
+\begin{align*}
+b_1&=\sum_S\sum_{T:T\cap S\ne\varnothing}p^2
+=\mu^2 O(s^2/r),\\
+b_2&=\sum_S\sum_{T\ne S:T\cap S\ne\varnothing}\EE(X_SX_T\mid G=0)
+=\mu^2 O(r^{-1/4}).
+\end{align*}
+The independence just established makes the third dependency term zero. The total variation error is bounded by a universal constant times $b_1+b_2$, which tends to zero.
+For the divergent-mean case, expand the variance; disjoint pairs have covariance zero, individual variances sum to at most $\mu$, and for the remaining pairs the covariance is at most the joint probability. Hence
+\[
+\frac{\Var(W\mid G=0)}{\mu^2}\le \mu^{-1}+O(r^{-1/4})\longrightarrow0.
+\]
+Chebyshev's inequality proves the claim. This also explains why the argument works for the lower-scale competition despite an unbounded conditional mean.
+\end{proof}
+
+\section{Other splitting words finish early}\label{sec:other}
+\begin{lemma}[Suppression of all non-completely-split words]\label{lem:other}
+For a fixed $\theta>1/3$, at cutoff $N$ with $Nw^t/H\to\theta$, the probability that any requirement having at least one specified letter other than $\I$ remains unsatisfied tends to zero.
+\end{lemma}
+\begin{proof}
+If there are $k\ge1$ such letters, the homogeneous probability of the word is at least $3^k w^t$. For rows with $j>r^4$, the relative error in each of the $t$ factors from \eqref{eq:input} is $O(r^{-2})$ uniformly in the letter. Thus the actual probability is at least $(1-o(1))3^kw^t$ uniformly in all such rows, words and $k$. Since $N$ grows exponentially in $r$, removing the first $r^4$ rows changes the scale negligibly. Choose $1/3<\theta'<\theta$. Independence of the rows and $1-z\le\e^{-z}$ give a uniform upper bound $\exp(-\theta' 3^k H)$ for the probability of missing a given word for large $r$. A union bound over all $M$ omissions and possible words yields
+\begin{equation}\label{eq:other}
+\sum_{k=1}^t M\binom tk4^k\e^{-\theta'3^k H}
+\le\sum_{k=1}^t\exp(H+k\log(4r)-\theta'3^k H).
+\end{equation}
+As $s\to\infty$, $\log(4r)=o(H)$. Choose $\epsilon=(3\theta'-1)/2>0$, so eventually $\log(4r)\le\epsilon H$. Since $3^k\ge3k$ for all $k\ge1$, each summand is at most $\exp(-\epsilon k H)$. The geometric sum tends to zero.
+\end{proof}
+
+\begin{lemma}[Non-split words force the lower endpoint]\label{lem:lower}
+If $0<\theta<1/3$, at cutoff $N=\lfloor\theta w^{-t}H\rfloor$ the probability of completion tends to zero.
+\end{lemma}
+\begin{proof}
+Fix any positive integer $L$, independent of $r$, and choose distinct coordinates $i=1,\ldots,L$. Work in the Poisson model of Lemma~\ref{lem:poisson}. For each $i$ consider the $\beta=3$ process of Section~\ref{sec:missing}, and let $G_i$ count its global row (a single $\D$ at $i$). These are counts of distinct exact row words, hence independent, each of mean
+\[
+L_r^{(3)}=3Nw^r+o(1)\longrightarrow 3\theta c
+\]
+by Lemma~\ref{lem:means}. For each fixed $i$, conditional on $G_i=0$ the missing count has mean
+\[
+M_n\exp(-L_t^{(3)}+L_r^{(3)})
+=\exp((1-3\theta)H+O(1))\longrightarrow\infty.
+\]
+Here $M_n/M\to1$, rounding $N$ contributes $o(1)$, and $L_r^{(3)}$ is bounded. Also $3Nw^t\le H$; Proposition~\ref{prop:missing} shows that the conditional probability of no missing requirement in that family tends to zero. For fixed $L$, the probability of completion with any $G_i=0$ is therefore $o(1)$, by a union bound; no assertion of independence between the different missing families is needed. Consequently
+\[
+\limsup_{r\to\infty}\PP(J_{r,t}\le N)
+\le (1-\e^{-3\theta c})^L.
+\]
+The passage back from the Poisson model uses Lemma~\ref{lem:poisson}; every event used in this bound depends only on tracked row counts. Let $L\to\infty$ and use $c<\infty$ to obtain zero. The proof also applies if $c=0$.
+\end{proof}
+
+\section{Proof of the main theorems}
+\begin{proof}[Proof of Theorem~\ref{thm:fine}]
+Let $N=\lfloor w^{-t}(H+x)\rfloor$. Since $Nw^t/H\to1$, Lemma~\ref{lem:other} says that all non-completely-split requirements have been satisfied with probability $1-o(1)$ in the original independent-row model. Hence it suffices to compute the probability of satisfying all completely split requirements. By Lemma~\ref{lem:poisson} we may do this in the Poissonized model with $o(1)$ error. Use the $\beta=1$ process of Section~\ref{sec:missing}. Lemma~\ref{lem:means} gives
+\[
+L_t^{(1)}=H+x+o(1),\qquad L_r^{(1)}=w^s(H+x)+o(1)=c+o(1).
+\]
+The last equality uses $s\to\infty$. Thus $\PP(G=0)\to\e^{-c}$ and the conditional mean of missing requirements tends to $\e^{c-x}$. Proposition~\ref{prop:missing} gives $\PP(W=0\mid G=0)\to\exp(-\e^{c-x})$. If $G>0$, all completely split requirements are satisfied. Adding the two disjoint possibilities gives \eqref{eq:fine}. The conditional assertion survives the coupling and the $o(1)$ probability of a missing non-split word because $\PP(G=0)$ stays bounded away from zero. Equation~\eqref{eq:transfer} transfers the result to the iterated arithmetic limit, including the conditional statement (by transferring its numerator and denominator separately).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coarse}]
+Fix $\theta>0$ and put $N=\lfloor\theta w^{-t}H\rfloor$. Lemma~\ref{lem:lower} gives limiting completion probability zero for $0<\theta<1/3$. Suppose $1/3<\theta<1$. The non-completely-split words are all collected with high probability by Lemma~\ref{lem:other}. In the Poisson model, $\PP(G=0)\to\e^{-\theta c}$ for the completely split global count. Conditional on its absence, the completely split missing count has mean
+\[
+\mu=M\exp(-L_t^{(1)}+L_r^{(1)})
+=\exp((1-\theta)H+O(1))\to\infty.
+\]
+Because $Nw^t\le H$, Proposition~\ref{prop:missing} shows that these requirements are not all collected with conditional probability $1-o(1)$. If the global row has occurred they are all collected. Hence the completion probability tends to $1-\e^{-\theta c}$ for $1/3<\theta<1$. If $\theta>1$, Lemma~\ref{lem:other} still applies and a union bound for the completely split requirements gives probability of failure at most $M\exp(-\sum_{j\le N}q_j^t)=\exp((1-\theta)H+o(1))=o(1)$ by Lemma~\ref{lem:means}. This proves convergence at all continuity points of the asserted distribution, with no need to assign limiting pointwise probabilities at its atoms. For $c=0$ the same argument shows convergence in probability to $1$. Equation~\eqref{eq:transfer} transfers all cutoff probabilities.
+
+For the completion prime in the limiting experiment, the convergence already proved implies that $J_{r,t}$ lies between positive constant multiples of $w^{-t}H$ with probability tending to one (choose constants strictly below $1/3$ and above $1$). Since $t\sim r$, $\log H=O(\log r)=o(t)$, and thus $\log J_{r,t}/(t\log24)\to1$ in probability. The prime number theorem $p_n/(n\log n)\to1$ and $J_{r,t}\to\infty$ in probability give \eqref{eq:prime} in the limiting model by Slutsky's theorem. For fixed $r,t$, the event $p_{J_{r,t,T}}\le u$ is the finite cutoff $J_{r,t,T}\le\pi(u)$, so the same prime limit transfers to the arithmetic experiment.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:window}]
+For $1\le s\le r^{1/3}$, the standard binomial bounds $(r/s)^s\le\binom rs\le r^s$ give $s\log(r/s)\le H\le s\log r$. If $w^sH\to c>0$, then $s\log24=\log H-\log c+o(1)\le\log s+\log\log r+O(1)$. Because $s\to\infty$ and $\log s=o(s)$, this implies $s=O(\log\log r)$. Now $H\sim s\log r$ and
+\[
+s\log24=\log\log r+\log s-\log c+o(1),
+\qquad s\sim\frac{\log\log r}{\log24}.
+\]
+Substitute the latter asymptotic into $\log s$ to obtain \eqref{eq:window}. For any fixed $c>0$ choose $r_s=\lfloor\exp(c24^s/s)\rfloor$ as $s\to\infty$. Then $H\sim s\log r_s$ gives the desired limit. For the displayed sufficient condition for $c_r\to0$, use $w^s H\le s24^{-s}\log r$ and the fact that $s24^{-s}$ decreases for $s\ge1$; at the lower bound on $s$ this tends to zero. Integer rounding matters: there need not be a positive finite limit along every sequence of consecutive integers $r$.
+\end{proof}
+
+\section{Interpretation, novelty and limitations}
+The two scales have different origins. At index $N\sim\theta 24^t H$, a global split row has limiting mean $\theta c$, and it completes every all-$\I$ requirement at once. Without that row, the missing-subset count has the conditional mean approximately $\exp((1-\theta)H+\theta c)$ and remains large below $\theta=1$. This gives the clipped exponential law from above. The family of one-$\D$ words for each marked coordinate has about $M$ omission choices and probability three times as large per row. Its threshold is $\theta=1/3$. Each fixed marked family also has a global row, but the global rows for distinct marked coordinates are independent in the Poisson limit. The argument with arbitrarily many fixed marks forces the lower endpoint. All words with more common types are excluded by the uniform union bound.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Regime & Normalization & Limit\\
+\midrule
+$c_r\to0$ & $24^{-t}J-H$ & Standard Gumbel\\
+$c_r\to c>0$ & $24^{-t}J/H$ & $\max(1/3,\min(E_c,1))$\\
+$c_r\to c>0$ & $24^{-t}J-H$ & Shifted, defective Gumbel mixture\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Relation to prior work.} The ProveIt full-pattern Gumbel result \cite{gumbel} and the repeated full-pattern phase transition \cite{repeat} motivated this question but use different requirements. Random covering arrays and Poisson approximation for missing words are classical: see Godbole--Skipper--Sunley \cite{cover} (uniform alphabet, fixed strength in the asymptotic framework discussed there), and Godbole--Janson \cite{design} for random covering designs. The present argument uses standard Stein--Chen and Poisson splitting, not a new Poisson approximation theorem. The candidate new contribution is the explicit near-full-strength arithmetic phase transition with the global-row conditioning, two endpoint masses, and the shifted fine-scale law. A targeted search did not establish that this exact result is already in the literature; that is not a priority certificate. The theorem collection is very large, and we did not exhaustively check every report or independently verify all imported theorem proofs.
+
+\paragraph{Dependencies and scope.} The probability result is a proof from the independent-row assumptions \eqref{eq:input}, standard probability theorems, and elementary estimates. The quartic-field application is conditional on (A), which is reported under the recent squarefree-values and totally real ERH inputs. The squarefree input is a fixed-polynomial asymptotic, not a quantitative growing-CRT estimate. AxiomMath's catalog reports three external literature axioms (averaged Colmez, Brumer--Stark and a dyadic unit theorem). We do not need the stronger Dirichlet GRH claims of the ProveIt GRH article. No simultaneous limit with $r$ growing as a function of $T$, no independent formal proof in Lean, and no resolution of a separately named open conjecture are asserted. The code accompanying the paper checks finite combinatorial identities and the limiting distribution formulas, not the analytic input or the asymptotic proof.
+
+\paragraph{Further research questions.} Determine the fine fluctuation law at the lower endpoint $1/3$, where the number of marked families also grows. Analyze $c_r\to\infty$, especially fixed $s$, when the previous fine centering is no longer appropriate. Extend the theorem to complements larger than $r^{1/3}$ and to other Galois groups (including several equally rare nonidentity types). Obtain an explicit height $T$ sufficient for the iterated law from quantitative squarefree specialization. Compare the resulting prime-index thresholds with optimal deterministic covering arrays. These questions are not claimed resolved.
+
+\begin{thebibliography}{9}
+\bibitem{gumbel} ProveIt, \emph{A Gumbel law for collecting all simultaneous prime-splitting patterns}, 30 Nov. 2026. Source: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/prime_splitting_gumbel_research/prime_splitting.tex}{prime\_splitting.tex}; blob \texttt{41d0ab9b1e8bf820622dd57994916fe9cfb1dba2}.
+\bibitem{repeat} ProveIt, \emph{A Gaussian--Gumbel phase transition in repeated prime-splitting patterns}, 1 Dec. 2026. Source: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/prime_splitting_transition/paper.tex}{paper.tex}; blob \texttt{e8e135682e665b8cf0a840eb2d8474e405d48a93}.
+\bibitem{sf} OpenAI/math, \emph{Squarefree values of quartics and power-free values of polynomials}, theorem \texttt{thm:density}, 24 Sept. 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Squarefree-values-of-quartics-and-power-free-values-of-polynomials-September-24-2026}{Pinned source}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/020-squarefree-quartics-and-power-free}{ProveIt web catalog, family 020}.
+\bibitem{tr} AxiomMath, \emph{The extended Riemann hypothesis for totally real fields}, pole-removed Dedekind-zeta theorem. \href{https://github.com/AxiomMath/erh-totally-real/tree/c578e9b1b80b7d649bde82eb8f0ff02d176ae301}{Pinned source}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{ProveIt web catalog, AX-2}.
+\bibitem{agG} R. Arratia, L. Goldstein, L. Gordon, Two moments suffice for Poisson approximations: the Chen--Stein method, \emph{Annals of Probability} 17 (1989), 9--25. \href{https://doi.org/10.1214/aop/1176991491}{DOI}.
+\bibitem{cover} A. P. Godbole, D. E. Skipper, R. A. Sunley, $t$-Covering arrays: upper bounds and Poisson approximations, \emph{Combinatorics, Probability and Computing} 5 (1996), 105--117. \href{https://doi.org/10.1017/S0963548300001905}{DOI}.
+\bibitem{design} A. P. Godbole, S. Janson, Random covering designs, \emph{Journal of Combinatorial Theory, Series A} 75 (1996), 85--98. \href{https://doi.org/10.1006/jcta.1996.0065}{DOI}.
+\end{thebibliography}
+\end{document}

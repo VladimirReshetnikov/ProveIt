@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Exponential Adaptivity Gaps in Ordered Matrix Property Testing},pdfauthor={Research note for the ProveIt theorem collection}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\N}{\mathbb N}
+\newcommand{\q}{\varepsilon}
+\title{Exponential Adaptivity Gaps in Ordered Matrix Property Testing\\[3pt]\large From rare forbidden copies to arbitrary nonadaptive queries}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a general transfer principle from a sparse transversal of all forbidden ordered matrix copies to a query-complexity lower bound for arbitrary nonadaptive one-sided testers. Unlike the usual canonical sampling bound, the argument permits arbitrary index choices, arbitrary correlations among queries, and rejection by logical inference from a partial transcript. Applying the principle to the fixed $66\times66$ pattern of OpenAI family 190, we obtain a lower bound $\exp(\Omega(\varepsilon^{-1/2}))$ on the number of nonadaptive queries for testing freeness of this pattern, along an explicit sequence of proximity parameters and at arbitrarily large matrix orders. We also give an explicit promise problem for the same pattern on which adaptive one-sided query complexity is $\Theta(\varepsilon^{-1/2})$, whereas nonadaptive one-sided complexity is $\exp(\Theta(\varepsilon^{-1/2}))$. A quantitative bound on transcript-dependent query plans yields an intermediate adaptivity tradeoff. The extension uses the published pinning and edit-distance theorems as inputs; all transfer arguments are proved here. Neither the upstream claims nor the new arguments have been independently peer-reviewed in this project.
+\end{abstract}
+\tableofcontents
+
+\section{Result and scope}
+The ordered matrix removal problem asks how the density of a fixed forbidden binary submatrix controls the number of edits needed to eliminate every occurrence. The recent manuscript \cite{upstream}, cataloged as family 190 in ProveIt \cite{catalog}, constructs a single $66\times66$ pattern $H$ and matrices $A_h$ with the following parameters:
+\begin{equation}\label{eq:parameters}
+ m_h=2^h,\qquad d_h=386h+2,\qquad n_h=d_hm_h,\qquad \varepsilon_h=d_h^{-2}.
+\end{equation}
+The matrices are $\varepsilon_h$-far from $H$-free, although all their ordered copies of $H$ intersect a specified set of only $m_h$ cells. In the upstream manuscript this is used to rule out a polynomial removal bound and to lower-bound the sample size of a canonical tester that chooses uniform row and column subsets and rejects only when it sees a copy.
+
+The distinction between this canonical model and arbitrary querying matters: a tester may choose highly nonuniform, correlated indices and can reject on a partial assignment that logically precludes every $H$-free completion, even if it has not explicitly seen a copy. Order prevents the arbitrary relabeling symmetry of unordered graph testing. We therefore use random \emph{translations}, not random permutations, and prove a completion lemma instead of assuming that a rejection must exhibit a copy.
+
+\begin{theorem}[Main result]\label{thm:main}
+Assume the pinning and repair-distance propositions of \cite{upstream}. There is an explicit $66\times66$ binary pattern $H$ with the following properties. Define
+\[
+ \eta_h=\frac{1}{9(386h+2)^2},\qquad h\ge1.
+\]
+For every $h$ and every positive integer $L$, at order $N=3n_hL$:
+\begin{enumerate}
+\item Every randomized nonadaptive one-sided tester for $H$-freeness at distance $\eta_h$, with soundness at least $\rho\in(0,1)$ and worst-case $Q$ cell queries, satisfies
+\begin{equation}\label{eq:mainbound}
+ Q\ge \sqrt{\rho}\,(386h+2)2^{h/2}.
+\end{equation}
+For expected query count the corresponding bound is $Q\ge\rho(386h+2)2^{h/2}$, provided the expectation bound holds on the inputs in question.
+\item There is an explicitly described negative promise family, every member of which is $\eta_h$-far from $H$-free. The positive promise class consists of \emph{all} $H$-free matrices of order $N$. On this promise problem, for soundness $2/3$ the optimal worst-case randomized nonadaptive one-sided query complexity is $\exp(\Theta(h))$, whereas the optimal randomized adaptive one-sided query complexity is $\Theta(h)$. Both bounds are uniform in $L$.
+\item More generally, for any one-sided tester using at most $Q$ cells on each execution and at most $B$ distinct complete query plans per fixed random seed, soundness on the negative promise family requires
+\begin{equation}\label{eq:planmain}
+ BQ^2\ge\rho\,d_h^2 2^h.
+\end{equation}
+A complete plan records all cell indices queried along an execution. The bound applies even if the decision is adaptive and even if rejection uses arbitrary computation on the answers.
+\end{enumerate}
+\end{theorem}
+
+Thus the exponent scale is $h=\Theta(\eta_h^{-1/2})$. In particular, the first part is a lower bound in the ordinary nonadaptive cell-query model, not merely for independently uniform sampling. The second part is a promise-problem separation, not a polynomial adaptive upper bound for testing $H$-freeness on every far matrix. The proof does not give a two-sided-error lower bound.
+
+\section{Definitions and a completion principle}
+For a binary matrix $M$ of order $N$, an ordered copy of a $k\times k$ pattern $P$ is given by strictly increasing indices $r_1<\cdots<r_k$ and $c_1<\cdots<c_k$ such that $M(r_i,c_j)=P(i,j)$ for all $i,j$. Both binary values must agree. The property $\mathcal P_P$ of $P$-free matrices is hereditary under taking ordered submatrices. We use normalized Hamming distance
+\[
+ \dist_P(M)=\frac{1}{N^2}\min_{F\in\mathcal P_P,\,F\text{ of order }N}\#\{(r,c):M(r,c)\ne F(r,c)\}.
+\]
+We assume $P$ has no all-zero row or column, so the all-zero matrix is always a valid positive input.
+
+A randomized one-sided tester must accept every positive input with probability one. At a specified proximity parameter its soundness $\rho$ means that it rejects every negative input at that distance or farther with probability at least $\rho$. In the promise setting only the specified far negative family must be rejected. A nonadaptive tester fixes all cell indices using its random seed, the order and proximity parameter, but not oracle answers. There is no restriction on its final decision or computational time. Adaptive testers may select later indices based on earlier answers. The model counts repeated queries if made; allowing caching only helps the tester.
+
+\begin{lemma}[Zero completion]\label{lem:completion}
+Let $P$ have no all-zero row or column. Let $M$ be an $N\times N$ binary matrix, and let $R,C\subseteq[N]$ be row and column sets. If $M[R,C]$ is $P$-free, the full matrix
+\[
+ F(r,c)=\begin{cases}M(r,c),&(r,c)\in R\times C,\\0,&\text{otherwise}\end{cases}
+\]
+is $P$-free. In particular, an arbitrary transcript of queries with row and column sets $R,C$ has a $P$-free completion whenever the induced rectangle $M[R,C]$ is $P$-free.
+\end{lemma}
+\begin{proof}
+Every row outside $R$ and every column outside $C$ is zero. A copy of $P$ cannot use such a row or column, so it would have to lie entirely in $R\times C$, a contradiction. No requirement is imposed on which cells inside this rectangle the algorithm actually queried.
+\end{proof}
+
+\begin{lemma}[One-sided rejection requires an uncompletable transcript]\label{lem:transcript}
+Fix $N$, proximity, and a randomized one-sided tester. Except on a null set of random seeds, every execution that rejects has a transcript inconsistent with every $P$-free matrix of order $N$. In particular it rejects only if the induced rectangle on the queried row and column sets contains a copy of $P$.
+\end{lemma}
+\begin{proof}
+There are finitely many positive inputs at order $N$. The union of their individual null sets of rejecting seeds is null. Fix any seed outside that union. If a rejecting transcript has a positive completion, the deterministic algorithm with this seed takes the same path on that completion, by induction on its queries. This contradicts acceptance of all positive inputs. The rectangle claim now follows from Lemma~\ref{lem:completion}.
+\end{proof}
+This lemma applies without assuming that a tester has found a fully queried copy. It accounts for inference from constraints on unqueried cells and will be essential below.
+
+\section{A general transfer theorem}
+\subsection{Guarded, translated, expanded matrices}
+Assume now that every row and column of $P$ contains both symbols, and that no two consecutive rows and no two consecutive columns of $P$ coincide. The latter condition is automatic if all rows and all columns are pairwise distinct.
+
+Let $A$ be a binary $n\times n$ matrix. A cell set $Z\subseteq[n]^2$ is a \emph{copy transversal} if every ordered copy of $P$ in $A$ contains a cell of $Z$. We do not assume that changing the cells of $Z$ produces a free matrix. Suppose
+\begin{equation}\label{eq:generalhyp}
+ \dist_P(A)\ge\delta>0,\qquad |Z|=s.
+\end{equation}
+The positivity of the distance implies $s\ge1$.
+
+For $a,b\in\{0,\ldots,n-1\}$ define a coarse matrix $M_{a,b}$ of order $3n$ using zero-based coordinates $0,\ldots,3n-1$. Its active rectangle is
+\[
+ [a,a+2n)\times[b,b+2n),
+\]
+where interval endpoints are integers. Inside that rectangle, its upper $n$ rows and left $n$ columns have all entries one; the bottom-right $n\times n$ block is $A$. All cells outside the active rectangle are zero. Equivalently, inside the active rectangle its block matrix is
+\[
+ \begin{pmatrix}\one_{n\times n}&\one_{n\times n}\\
+                 \one_{n\times n}&A\end{pmatrix}.
+\]
+Here and below $A$ and $Z$ can be indexed from zero for translation. For a positive integer $L$ replace every coarse cell by an $L\times L$ constant block, obtaining $M^{(L)}_{a,b}$ of order $N=3nL$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=1.1cm,font=\small]
+\fill[gray!8] (0,0) rectangle (6,6);
+\draw[thick] (0,0) rectangle (6,6);
+\fill[blue!13] (1.3,1) rectangle (3.3,5);
+\fill[blue!13] (3.3,3) rectangle (5.3,5);
+\fill[orange!12] (3.3,1) rectangle (5.3,3);
+\draw[thick] (1.3,1) rectangle (5.3,5);
+\draw (1.3,3)--(5.3,3) (3.3,1)--(3.3,5);
+\node at (2.3,4) {ones};\node at (4.3,4) {ones};\node at (2.3,2) {ones};
+\node at (4.3,2) {$A$};
+\node[gray!70!black] at (0.65,3.9) {$0$};\node[gray!70!black] at (4.5,5.55) {$0$};
+\draw[<->] (0,5.2)--(1.3,5.2) node[midway,above] {$b$};
+\draw[<->] (0.95,5)--(0.95,6) node[midway,left] {$a$};
+\draw[<->] (1.3,.7)--(3.3,.7) node[midway,below] {$n$};
+\draw[<->] (3.3,.7)--(5.3,.7) node[midway,below] {$n$};
+\draw[red!75!black,fill=red!75!black] (3.65,2.65) circle (.045) (4.2,2.15) circle (.045) (4.75,1.55) circle (.045);
+\node[align=left,anchor=west] at (6.2,4.5) {Coarse order $3n$\\Independent offsets $a,b$};
+\draw[->,red!75!black] (6.2,2.6)--(4.75,1.55);
+\node[anchor=west,align=left] at (6.2,2.9) {Translated\\copy transversal};
+\end{tikzpicture}
+\caption{The guard construction (schematic, not to scale). A forbidden copy must avoid both the zero exterior and the all-one guard rows and columns. The dots illustrate the translated transversal, not the exact positions in a particular tree matrix.}
+\label{fig:guards}
+\end{figure}
+
+\begin{lemma}[Localization and distance]\label{lem:localized}
+Every copy of $P$ in $M^{(L)}_{a,b}$ projects onto an ordered copy in $A$. In particular, it meets the union of the $s$ expanded cells corresponding to the translated set $Z$. Moreover,
+\begin{equation}\label{eq:far}
+ \dist_P(M^{(L)}_{a,b})\ge \delta/9.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every row or column outside the active rectangle is all zero. Every copy must lie inside the active rectangle because $P$ has no all-zero row or column. Inside the rectangle, every guard row or column is all one, so the absence of constant-one rows and columns in $P$ excludes those as well. A copy therefore lies in the expanded block of $A$.
+
+If two selected rows project to the same coarse row, their entries on all selected columns are identical. The selected indices in any coarse block occur consecutively in the selected order, so two consecutive rows of $P$ would coincide. This is excluded by hypothesis. The same argument applies to columns. Hence coarse projection is injective on each axis, preserves both orders and all entries, and gives a copy in $A$. Such a copy meets $Z$.
+
+For the distance claim, take any free matrix $F$ of order $3nL$ obtained by editing $M^{(L)}_{a,b}$. Choose one row uniformly and independently from each of the $n$ expanded row blocks of $A$ and likewise one column from each expanded column block. The induced restriction of $F$ is free by heredity; the same restriction of the unedited matrix is precisely $A$. Thus each choice has at least $\delta n^2$ discrepancies. If there are $D$ discrepancies in the expanded $A$ block, their expected number in the restriction is $D/L^2$, since each cell is selected with probability $L^{-2}$. It follows that $D\ge\delta n^2L^2$, even if edits also occur elsewhere. Dividing by $(3nL)^2$ proves \eqref{eq:far}.
+\end{proof}
+
+\subsection{Hiding the copy transversal from arbitrary query plans}
+Choose $a,b$ independently and uniformly from $\{0,\ldots,n-1\}$. For a fixed fine cell $(r,c)$ let $(\bar r,\bar c)=(\lfloor r/L\rfloor,\lfloor c/L\rfloor)$. A given original transversal cell $(u,v)\in Z$ can correspond to that fine cell only if
+\[
+ a=\bar r-n-u,\qquad b=\bar c-n-v.
+\]
+These two equations identify at most one offset pair. Consequently
+\begin{equation}\label{eq:hit}
+ \Prob_{a,b}((r,c)\text{ lies in an expanded translated transversal cell})\le \frac{s}{n^2}.
+\end{equation}
+This calculation is independent of $L$ and does not require the cell set $Z$ to be random, spread out or a matching.
+
+\begin{theorem}[Transversal-to-testing transfer]\label{thm:transfer}
+Under \eqref{eq:generalhyp} and the stated conditions on $P$, every nonadaptive randomized one-sided tester with worst-case $Q$ queries satisfies, on the uniform translated family,
+\begin{equation}\label{eq:reject}
+ \Prob(\text{reject})\le \min\{1,Q^2s/n^2\}.
+\end{equation}
+More precisely, for each nonadaptive fixed query plan with $r$ distinct row indices and $c$ distinct column indices, its rejection probability over translations is at most $\min\{1,rcs/n^2\}$. Thus a one-sided tester with soundness $\rho$ at distance $\delta/9$ must satisfy $Q\ge n\sqrt{\rho/s}$. If the nonadaptive number of queries is random with mean at most $Q$, it must satisfy $Q\ge\rho n/\sqrt{s}$.
+\end{theorem}
+\begin{proof}
+Fix a random seed for which Lemma~\ref{lem:transcript} holds. Since the plan is nonadaptive, the row and column sets $R,C$ are fixed. If it rejects, its rectangle $R\times C$ must contain a copy. By Lemma~\ref{lem:localized} the rectangle then contains some expanded translated transversal cell. A union bound over $R\times C$ using \eqref{eq:hit} proves the sharper bound with $r,c$. Since $r,c\le Q$, averaging over the seed proves \eqref{eq:reject}. Soundness on every member implies soundness on the uniform average, which gives the claimed worst-case lower bound.
+
+For the expected bound let $X$ be the number of queries fixed by the seed. The sharper probability estimate gives
+\[
+ \Prob(\text{reject})\le\E\min\{1,sX^2/n^2\}\le (\sqrt{s}/n)\E X,
+\]
+using $\min\{1,t^2\}\le t$ for $t\ge0$. The expectation is over seeds; nonadaptivity makes the plan length independent of the chosen matrix. This proves the claim.
+\end{proof}
+
+\begin{theorem}[Query-plan tradeoff]\label{thm:plans}
+An arbitrary randomized one-sided tester whose executions use at most $Q$ cell queries and whose deterministic algorithm at each fixed seed has at most $B$ complete plans satisfies
+\[
+ \Prob(\text{reject on a uniform translation})\le \min\{1,BQ^2s/n^2\}.
+\]
+Thus $BQ^2\ge\rho n^2/s$ is necessary for soundness $\rho$ on the translated family. In particular, if at most $b_0$ binary answer bits can influence the choice of the complete plan (so $B\le 2^{b_0}$), then
+\begin{equation}\label{eq:bits}
+ b_0+2\log_2 Q\ge\log_2(n^2/s)+\log_2\rho.
+\end{equation}
+For unrestricted adaptive worst-case $Q$-query algorithms one can take $B\le2^Q$.
+\end{theorem}
+\begin{proof}
+For each fixed good seed, a rejecting execution follows one of the deterministic algorithm's possible plans. For each plan separately form the Cartesian rectangle of its indices. If that plan is followed and rejects, the rectangle hits the transversal. We may drop the condition that the plan is actually followed and union-bound the hit event over at most $B$ fixed rectangles. This proves the bound after averaging. A binary decision tree of depth at most $Q$ has at most $2^Q$ leaves, hence at most that many complete plans; the corresponding statement for $b_0$ bits follows from the bound on the number of distinct plans, not from an assumption of independence of answers and offsets.
+\end{proof}
+\begin{remark}
+For a multiround algorithm whose query plan for its last batch is determined after at most $b_0$ prior answer bits, the whole plan is determined by a leaf of the prior decision tree (including any earlier queries), so the same tradeoff applies. A bound merely on the number of rounds, without a bound on the number of branching bits, does not imply an exponential lower bound.
+\end{remark}
+
+\section{Application to the explicit family 190 pattern}
+\subsection{Exact pattern and upstream propositions}
+The pattern is the following matrix from \cite[\S2]{upstream}. For $0\le a<32$, $1\le b\le5$, set $\eta_b(a)=\lfloor a/2^{5-b}\rfloor\bmod2$. Define $S\in\{0,1\}^{64\times64}$ by
+\[
+ S(u,v)=\begin{cases}
+ \eta_{v-59}(u-33),&33\le u\le64,\quad60\le v\le64,\\
+ \one[u\ne v],&\text{otherwise}.
+ \end{cases}
+\]
+Let $e_i$ be the $i$th standard basis vector of length 64. Then
+\begin{equation}\label{eq:pattern}
+ H=\begin{pmatrix}S&e_1&e_2\\e_1^{\mathsf T}&1&0\\e_2^{\mathsf T}&1&1\end{pmatrix}.
+\end{equation}
+\begin{lemma}[Pattern conditions]\label{lem:pattern}
+All 66 rows and all 66 columns of $H$ are pairwise distinct and nonconstant.
+\end{lemma}
+\begin{proof}
+For rows 1 through 59, the first 59 entries have exactly one zero, at the diagonal position. Rows 60 through 64 have all ones in these positions and distinct five-bit words in columns 60 through 64. Every anchor row contains ones and also a zero: for the last five anchor rows the two appended columns are zero. The appended rows each have only one one in the first 64 positions, are distinct, and are nonconstant. They cannot coincide with the anchor rows, which each contain at least 58 ones among the first 59 entries.
+
+Columns 1 through 59 have one zero among their first 64 entries, at distinct diagonal positions. Columns 60 through 64 have distinct bit columns in rows 33 through 64, each with 16 zeros and 16 ones. The appended two columns are distinct with one one each among the first 64 entries; neither is an anchor column. Each column contains both values. This proves the lemma.
+\end{proof}
+
+We use exactly two upstream quantitative statements. The first, labeled \texttt{prop:copy-count}, states that every copy of $H$ in $A_h$ maps a designated pattern entry to one of the $m_h=2^h$ diagonal leaf cells. The proposition \texttt{prop:distance} states that any binary $H$-free repair of $A_h$ changes at least $m_h^2$ entries, in either direction. The order is $n_h=d_hm_h$. These are stronger inputs than the aggregate nonpolynomial-removal conclusion. Their exact locations are linked in the bibliography and \texttt{SOURCES.md}. The formalization scope document for family 190 reports a Lean proof of the nonpolynomial-removal theorem. We have not rerun it, nor separately checked the upstream pinning and distance arguments here.
+
+\begin{corollary}[Exponential lower bound on ordinary nonadaptive testing]\label{cor:nonadaptive}
+For $\eta_h$ in Theorem~\ref{thm:main} and every $L\ge1$, any one-sided randomized nonadaptive tester on $3n_hL$ square matrices at distance $\eta_h$ with soundness $\rho$ must make at least
+\[
+ \sqrt{\rho}\,d_h2^{h/2}
+\]
+worst-case cell queries. The expected-query lower bound is $\rho\,d_h2^{h/2}$. For all sufficiently small $\varepsilon>0$, the worst-case number of queries, uniformly over arbitrarily large orders, is at least $\exp(\Omega(\varepsilon^{-1/2}))$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:transfer} with $A=A_h$, $s=m_h$ and $\delta=d_h^{-2}$. Lemma~\ref{lem:pattern} verifies the pattern hypotheses, and Lemma~\ref{lem:localized} verifies the distance promise for every translation and expansion. Since $n_h/\sqrt{m_h}=d_h2^{h/2}$, the explicit bound follows. For arbitrary sufficiently small $\varepsilon$, choose the largest integer $h\ge1$ with $\eta_h\ge\varepsilon$. Then $h=\Theta(\varepsilon^{-1/2})$, and these same negative inputs are also $\varepsilon$-far. As $L$ is unrestricted, there are arbitrarily large orders at each such distance.
+\end{proof}
+
+The plan bound specializes to
+\begin{equation}\label{eq:tradeoff}
+ BQ^2\ge\rho\,(386h+2)^2 2^h.
+\end{equation}
+Equivalently, if $B\le2^{b_0}$, then $b_0+2\log_2 Q\ge h+2\log_2 d_h+\log_2\rho$. In particular, if $Q$ is polynomial in $h$ and soundness is constant, $b_0\ge h-O(\log h)$. This is an information-theoretic necessity for the number of possible query plans, not a Shannon-entropy claim for their actual distribution.
+
+\section{An exponential promise-problem adaptivity gap}
+Fix $h$ and $L$, known to the tester (or supplied as parameters of the promise problem). The positive inputs are every $H$-free binary matrix of order $3n_hL$. The negative inputs are the guarded matrices $M_{a,b}^{(L)}$ built from $A_h$ for all $0\le a,b<n_h$. By Lemma~\ref{lem:localized} every negative input is $\eta_h$-far. No claim is made about the behavior required on matrices outside these classes.
+
+\subsection{An explicit witness in every \texorpdfstring{$A_h$}{A_h}}
+We give the exact roles of a witness so that the adaptive upper bound does not rely on solving an unbounded search problem. In the notation of \cite[\S2]{upstream}, choose any leaf $p\in\{0,\ldots,2^h-1\}$ and mode $W^-_{h,p\bmod2}$. Take the first representative of each of its 64 anchor groups on each axis. Append the leaf row $R_h^-(p)$ followed by a dummy row $R_*$, and the leaf column $C_h^-(p)$ followed by a column of the minus block $C_{h-1}^-(\lfloor p/2\rfloor)$. The source's recursive column order places the leaf before its parent's minus block, and the dummy row follows the variable rows. All anchors precede variable positions. The anchor and cross entries are precisely those of \eqref{eq:pattern}, by the mode-incidence rules. The body is
+\[
+ \begin{pmatrix}1&0\\1&1\end{pmatrix}:
+\]
+its top left is the leaf comparison $p\le p$; its top right is the strict parent comparison $\lfloor p/2\rfloor<\lfloor p/2\rfloor$, which is false; and its bottom row is all one by the dummy rule. This proves that the indicated ordered indices form $H$. Choosing $p=0$ gives a deterministic witness with indices computable from $h$ using the tree block sizes. The accompanying script reproduces those formulas and verifies them on examples.
+
+\subsection{Adaptive search using the guard bands}
+For this section abbreviate $n=n_h$ and $k=66$. A query at coarse coordinates $(r,c)$ means reading the first fine representative of the corresponding block, at coordinates $(Lr,Lc)$ in zero-based indexing. This is a legitimate cell query on any input, whether it is a block expansion or not.
+
+\begin{proposition}[Adaptive upper bound]\label{prop:adaptiveupper}
+There is a one-sided adaptive tester with rejection probability at least $1-(8/9)^t$ on every negative promise input, using at most
+\begin{equation}\label{eq:upper}
+ t\bigl(1+2\lceil\log_2(3n)\rceil+66^2\bigr)
+\end{equation}
+cell queries, for any positive integer $t$. The algorithm always accepts every $H$-free matrix of order $3nL$.
+\end{proposition}
+\begin{proof}
+Each of $t$ independent trials proceeds as follows.
+\begin{enumerate}
+\item Draw coarse coordinates $r,c$ independently and uniformly from $\{0,\ldots,3n-1\}$. If the observed value is zero, abort this trial.
+\item In row $r$, use binary search on $[0,c]$ with the rule for a monotone binary word ending in one to find a candidate first one $b'$. Similarly use column $c$ on $[0,r]$ to obtain a candidate first one $a'$. If either candidate is outside $\{0,\ldots,n-1\}$, abort this trial. Each search takes at most $\lceil\log_2(3n)\rceil$ additional queries, regardless of whether the monotonicity assumption is true.
+\item Translate the known witness of $A_h$ by $(a'+n,b'+n)$ in coarse indices, query its $k^2$ entries, and reject only if the observed entries give an exact ordered copy of $H$.
+\end{enumerate}
+If no trial rejects, accept. All tested witness coordinates are in range because $a',b'<n$ and the base witness has coordinates less than $n$. They are strictly increasing on each axis. A rejection therefore certifies a true copy on every input, including inputs for which the binary search had no monotonicity guarantee.
+
+On a negative promise input, with probability $1/9$ we select $r$ in the top guard interval $[a,a+n)$ and $c$ in the left guard interval $[b,b+n)$. On this event the initial cell is one. The row $r$ is exactly the indicator of $[b,b+2n)$ and the column $c$ is exactly the indicator of $[a,a+2n)$. The restrictions ending at the chosen one are monotone zero-then-one words, so both binary searches return the exact offsets. The translated witness is then a true copy and the trial rejects. Independent repetitions prove the soundness bound. For $t=10$, $(8/9)^{10}<1/3$. The query estimate follows directly.
+\end{proof}
+
+\subsection{Matching asymptotic classification on the promise problem}
+\begin{theorem}[Promise adaptivity separation]\label{thm:gap}
+For fixed soundness $2/3$, uniformly in $L\ge1$, the minimum worst-case number of queries on the promise problem is $\Theta(h)$ for adaptive randomized one-sided testers and $\exp(\Theta(h))$ for nonadaptive randomized one-sided testers.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:adaptiveupper} proves the adaptive upper bound, since $\log_2(3n_h)=h+O(\log h)$. For an arbitrary adaptive tester with worst-case $Q$ queries, Theorem~\ref{thm:plans} applies with $B\le2^Q$. Necessarily
+\[
+ 2^Q Q^2\ge (2/3)d_h^2 2^h.
+\]
+If $Q\le h$, the left side divided by $d_h^2 2^h$ is at most $h^2/d_h^2<1/386^2$, contradicting the inequality. Hence $Q>h$, establishing the matching order of growth. (This lower bound uses only one-sided completeness and the decision-tree count.)
+
+For nonadaptive testers, Corollary~\ref{cor:nonadaptive} gives $Q\ge\sqrt{2/3}d_h2^{h/2}=\exp(\Omega(h))$. A nonadaptive upper bound is obtained by querying all $(3n_h)^2$ coarse representative cells and checking the resulting ordered matrix for $H$. Every positive input gives a free representative restriction; every negative input gives a coarse guarded matrix containing the explicit witness. This uses $\exp(O(h))$ queries, independent of $L$. These estimates establish the result.
+\end{proof}
+
+\begin{remark}[Expected adaptive queries]
+The adaptive lower bound remains $\Omega(h)$ if a uniform expected-query bound is substituted for the worst-case bound at fixed soundness. Indeed, truncate at $\lceil 6Q\rceil$ queries and accept on truncation; by Markov's inequality the new soundness on each negative input is at least $2/3-1/6=1/2$. The same plan-count argument with $\rho=1/2$ forces the truncation level to exceed $h$. The displayed theorem concerns worst-case query bounds, and the stronger expected version does not alter its conclusion.
+\end{remark}
+
+\section{What is new, and what is not}
+\begin{center}
+\begin{tabular}{@{}p{.35\linewidth}p{.58\linewidth}@{}}
+\toprule
+Input or conclusion & Scope and dependency\\
+\midrule
+Upstream family 190 & Explicit matrix, sparse diagonal-leaf transversal, and $m_h^2$ edit-distance lower bound. Imported, not reproved.\\[3pt]
+Theorem~\ref{thm:transfer} & General translation-and-completion reduction. Controls arbitrary nonadaptive one-sided cell-query plans, including inference-based rejection.\\[3pt]
+Theorem~\ref{thm:plans} & Quantitative branching tradeoff for adaptive one-sided algorithms.\\[3pt]
+Corollary~\ref{cor:nonadaptive} & Nonadaptive exponential lower bound for one fixed explicit forbidden binary pattern, even at arbitrarily large orders for a fixed proximity parameter.\\[3pt]
+Theorem~\ref{thm:gap} & Explicit promise class with matching adaptive order $\Theta(h)$ and exponential nonadaptive order. Does not assert a general adaptive upper bound.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The primary earlier works on ordered matrix testability and efficient removal are Alon--Ben-Eliezer--Fischer \cite{abf} and Alon--Ben-Eliezer \cite{ab}. The classical canonicalization results for unordered graph testing \cite{gt} exploit permutation invariance; they do not by themselves establish our ordered-model transfer. General adaptivity separations in property testing exist \cite{cg}; our result concerns one particular hereditary ordered binary matrix property and the specific promise above. Family 190's original lower bound concerns uniform canonical row--column sampling with direct copy detection. It is not a statement about arbitrary nonadaptive cell-query algorithms. The completion and random-translation steps bridge that gap.
+
+The ProveIt main package index and web catalog were inspected, together with the relevant family-190 manuscript sections. A targeted literature search on ordered-matrix canonicalization, property testing and adaptivity gaps was performed; no identical transfer-and-guard argument was located in those sources. This is not a comprehensive priority search. The proof establishes the stated mathematical implications, but the originality and ultimate significance of these extensions remain subject to specialist review. The GRH material is not used; this note is combinatorial and does not depend on RH or GRH.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can a two-sided-error nonadaptive lower bound be derived for this fixed pattern? The completion lemma is insufficient: a two-sided tester may reject a transcript that has a free completion. One would need a quantitative indistinguishability construction or a stronger reduction.
+\item Can one obtain exponential lower bounds for unrestricted adaptive testing of the full hereditary property, rather than its translated promise? Our explicit guards are deliberately easy to locate adaptively. Conversely, can all far inputs be tested adaptively with polynomial dependence on $\varepsilon^{-1}$?
+\item Determine the optimal exponential constant in $\log Q$ for the nonadaptive promise problem. Our lower bound is $\log_2 Q\ge h/2+\log_2 d_h+O(1)$ and the simple upper bound is $\log_2 Q\le 2h+O(\log h)$. These need not be sharp.
+\item Find sharper transfer inequalities that exploit the geometry of the transversal or the graph of queried cells, rather than just the Cartesian rectangle of queried indices. Such bounds could improve the exponent or characterize limited-round models.
+\item Extend the construction to patterns with constant or repeated rows and columns, using padding gadgets or a weighted transversal that tracks copies after block expansion. Formalize the completion and shift-counting lemmas and import the relevant upstream pinning and distance statements as separately checked Lean theorems.
+\end{enumerate}
+
+\section*{Reproducibility and verification}
+The archive contains \texttt{check\_construction.py}, a standard-library implicit oracle for $A_h$, the guard reduction and the adaptive trial. It checks the pattern hypotheses, exact witness entries, inverse coordinate formulas and guard search on instances with depths up to 32, including large expansion factors. \texttt{checks.txt} records the output. These are computational sanity checks, not proofs of the upstream pinning or edit-distance propositions and not a machine-checked proof of the new results. The mathematical proofs in this note stand separately from those checks.
+
+\begin{thebibliography}{9}
+\bibitem{upstream} OpenAI, \emph{Polynomial removal fails for ordered binary matrices}, September 25, 2026. Family 190, source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Polynomial-removal-fails-for-ordered-binary-matrices-September-25-2026}{Manuscript source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Polynomial-removal-fails-for-ordered-binary-matrices-September-25-2026/build/sections/03b-count.tex}{copy-count proposition}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Polynomial-removal-fails-for-ordered-binary-matrices-September-25-2026/build/sections/04-distance.tex}{distance proposition}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/190.md}{Lean scope}.
+\bibitem{catalog} ProveIt, \emph{Theorems and Web theorem catalog}, snapshot accessed December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Main index}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/190-polynomial-removal-fails-for-ordered}{family 190}.
+\bibitem{abf} N. Alon, O. Ben-Eliezer, E. Fischer, \emph{Testing hereditary properties of ordered graphs and matrices}, 2017, \href{https://arxiv.org/abs/1704.02367}{arXiv:1704.02367}.
+\bibitem{ab} N. Alon, O. Ben-Eliezer, \emph{Efficient removal lemmas for matrices}, Order 37 (2020), 83--101. \href{https://arxiv.org/abs/1609.04235}{arXiv:1609.04235}.
+\bibitem{gt} O. Goldreich, L. Trevisan, \emph{Three theorems regarding testing graph properties}, Random Structures \& Algorithms 23 (2003), 23--57. \href{https://theory.stanford.edu/~trevisan/pubs/gt03.pdf}{Author-hosted article}.
+\bibitem{cg} C. L. Canonne, T. Gur, \emph{An adaptivity hierarchy theorem for property testing}, \href{https://www.repository.cam.ac.uk/items/73b70279-d662-43f0-b591-98afd3ce529c}{accepted version and publication record}.
+\end{thebibliography}
+\end{document}

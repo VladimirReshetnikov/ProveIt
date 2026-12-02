@@ -1,0 +1,637 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,hyperref,xurl,graphicx}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Universal Square-Root Complexity of Tensor Transforms and a Rank-Loss Phase Transition}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}[theorem]{Accepted input}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\K}{\overline K}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cl}{\overline}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\ZZ}{\mathsf Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\supp}{\operatorname{supp}}
+\title{\textbf{Universal Square-Root Complexity of Tensor Transforms}\\[4pt]
+\large Bounded local dimension, robust lower bounds, and a sharp rank-loss phase transition}
+\author{Research developed from the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We extend the catalogued binary-transform lower bound to tensor products of arbitrary invertible matrices of bounded dimension, over every field. Let $T=\bigotimes_i A_i$, let $N$ be its dimension, and let $r$ count its nonmonomial factors. For every fixed dimension bound $Q$ and every $\eps>0$, its exact binary linear-circuit complexity lies between $c_QN\sqrt r$ and $C_{Q,\eps}Nr^{1/2+\eps}$. The lower bound holds for batches, cross-instance mixing, uniquely solvable binary feedback, algebraic border limits, and a free correction of small fixed fractional rank. The central reduction turns any nonmonomial local matrix into an elementary shear by a two-use diagonal degeneration; a perfect-matching argument implements the inverse of a linear feedback system with linear additional state count.
+
+We then admit singular local factors. If every local matrix has no zero column, at least one is singular, and $H$ is the rank of the full tensor product, the corresponding bounds become
+\[
+ c_Q\bigl(N+H\sqrt r\bigr)
+ \ \le\ C_K(T)\ \le\
+ C_{Q,\eps}\bigl(N+Hr^{1/2+\eps}\bigr),
+\]
+where $r$ now counts the nonmonomial invertible factors. This yields an explicit phase transition: only logarithmically many rank-deficient factors can change the complexity from $N(\log N)^{1/2+o(1)}$ to $\Theta(N)$. Applications include Fourier transforms on powers of fixed nonabelian groups, arbitrary bounded Cartesian interpolation grids, product-poset zeta transforms, and fixed coding kernels. The proofs take the ProveIt binary-transform theorem as an accepted premise; the new arguments and their precise computational model are given in full.
+\end{abstract}
+
+\tableofcontents
+
+\section{Main results and their significance}
+
+A matrix is \emph{monomial} if it is a permutation matrix times an invertible diagonal matrix. Such a matrix only reorders and rescales coordinates. All other invertible matrices mix coordinates. The question considered here is how much work remains necessary when a fixed local mixing operation is repeated on the axes of a large array.
+
+The usual axis-by-axis implementation of a tensor product of fixed-size matrices uses $O(Nr)$ operations when $r$ axes mix coordinates. The accepted binary result in ProveIt improves this to $Nr^{1/2+o(1)}$ for binary axes and supplies a matching logarithmic exponent \cite{binary}. We show that the same exponent is universal for every bounded local dimension. The local matrices may vary from axis to axis and may depend on the total input size. They need not be Fourier matrices, geometric Vandermonde matrices, triangular matrices, or identical copies of one kernel.
+
+\begin{theorem}[Invertible tensor products and batches]\label{thm:main}
+Fix an integer $Q\ge2$. Over a field $K$, let
+\[
+ T_j=\bigotimes_{i=1}^{d_j} A_{ji},\qquad
+ A_{ji}\in\GL_{q_{ji}}(K),\qquad 2\le q_{ji}\le Q,
+ \qquad 1\le j\le J.
+\]
+Suppose each $T_j$ has exactly $r\ge1$ nonmonomial factors. Put
+\[
+ N_j=\prod_iq_{ji},\qquad h=\sum_jN_j,
+ \qquad T=\bigoplus_{j=1}^J T_j.
+\]
+There are constants $c_Q,\beta_Q>0$, depending only on $Q$, such that
+\begin{equation}\label{eq:robust-main}
+ T\in\overline{\{M+B:M\in\CC_g(h),\ \rank B\le\beta_Qh\}}
+ \quad\Longrightarrow\quad g\ge c_Qh\sqrt r.
+\end{equation}
+The closure and feedback class in \eqref{eq:robust-main} are over the algebraic closure of $K$. For every $\eps>0$, an ordinary acyclic binary linear circuit over $K$ computes $T$ with at most
+\begin{equation}\label{eq:main-upper}
+ C_{Q,\eps}h r^{1/2+\eps}
+\end{equation}
+gates. The constants are uniform in $K$, the number of blocks, their dimensions, and all matrix entries. If $r=0$, the map is monomial and its linear-gate cost is zero.
+\end{theorem}
+
+Here $\CC_g(h)$ allows at most $g$ scalar states, each a weighted sum of at most two inputs or states, with a unique solution for every input. Outputs select and scale individual inputs or states. This includes ordinary linear circuits, and also allows cycles in the defining equations. The correction $B$ is free and may mix all blocks. The border permits simultaneous algebraic limits of both the feedback system and its correction.
+
+For one fixed nonmonomial $q$-by-$q$ invertible matrix $A$ and $N=q^n$, Theorem~\ref{thm:main} says
+\begin{equation}\label{eq:fixed-kernel}
+ c_qN\sqrt{\log N}\ \le\ C_K(A^{\otimes n})
+ \ \le\ C_{q,\eps}N(\log N)^{1/2+\eps}.
+\end{equation}
+Thus
+\[
+ \lim_{n\to\infty}
+ \frac{\log\bigl(C_K(A^{\otimes n})/q^n\bigr)}{\log n}
+ =\frac12.
+\]
+This is a statement about the exponent: it does not settle whether the upper endpoint $O(N\sqrt{\log N})$ is attained.
+
+The behavior changes when some local factors lose rank. Write $C_K(T)$ for ordinary acyclic linear-circuit complexity with the readout convention above.
+
+\begin{theorem}[Rank loss determines the remaining overhead]\label{thm:singular}
+Fix $Q\ge2$ and matrices $A_i\in K^{q_i\times q_i}$ with $2\le q_i\le Q$. Suppose every $A_i$ has no zero column and at least one $A_i$ is singular. Set
+\[
+ T=\bigotimes_i A_i,\qquad
+ N=\prod_iq_i,\qquad H=\rank T=\prod_i\rank A_i.
+\]
+Let $r$ be the number of nonmonomial \emph{invertible} factors. For every $\eps>0$,
+\begin{equation}\label{eq:singular-bounds}
+ c_Q\bigl(N+H\sqrt r\bigr)
+ \ \le\ C_K(T)\ \le\
+ C_{Q,\eps}\bigl(N+Hr^{1/2+\eps}\bigr),
+\end{equation}
+with the powers of $r$ taken as zero at $r=0$. The lower bound also applies to exact binary feedback realizations. The upper circuit is acyclic and stays over $K$.
+\end{theorem}
+
+The assumption on zero columns says that every input coordinate matters. It is essential for the linear $N$ term: a tensor product of coordinate projections can discard almost every input without reading it. The factor $H$ measures the number of independent coordinates that survive the singular local maps. The cost of the subsequent invertible mixing is proportional to this surviving dimension.
+
+\begin{corollary}[An explicit complexity phase transition]\label{cor:phase}
+Fix a nonmonomial $A\in\GL_q(K)$ and a singular $B\in K^{q\times q}$ with no zero column and rank $1\le\rho<q$. For integers $r\to\infty$ and $m\ge1$, put
+\[
+ T_{r,m}=A^{\otimes r}\otimes B^{\otimes m},
+ \quad N=q^{r+m},\quad \lambda=\log(q/\rho)>0.
+\]
+Here and in the phase formula, $\log$ is natural. If $m=\lfloor a\log r\rfloor$ for fixed $a>0$, then
+\begin{equation}\label{eq:phase}
+ \lim_{r\to\infty}
+ \frac{\log\bigl(C_K(T_{r,m})/N\bigr)}{\log r}
+ =\max\left\{0,\frac12-a\lambda\right\}.
+\end{equation}
+For every $a>1/(2\lambda)$ the stronger conclusion $C_K(T_{r,m})=\Theta(N)$ holds. At $a=1/(2\lambda)$ the proved conclusion is $N r^{o(1)}$, together with an $\Omega(N)$ lower bound; an exact linear upper bound is not asserted at the endpoint.
+\end{corollary}
+
+For example, take over any field
+\[
+ A=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
+ B=\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\]
+Then $q=2$, $\rho=1$. With $m=\lfloor b\log_2r\rfloor$, the relative exponent in \eqref{eq:phase} is $\max\{0,1/2-b\}$. More than $(1/2)\log_2r$ rank-one axes, by any fixed proportional margin, reduce the circuit cost to linear in the full input dimension. Without singular axes the exponent is $1/2$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.88\textwidth]{figures/singular_phase.pdf}
+\caption{The proved exponent of the cost per input coordinate for the binary example, with $m=\lfloor b\log_2 r\rfloor$ rank-one axes. The curve is the analytic formula $\max\{0,1/2-b\}$, not a runtime benchmark. For $b>1/2$ the cost is $\Theta(N)$; at $b=1/2$ the theorem determines the exponent but does not prove an exact linear upper bound.}
+\label{fig:phase}
+\end{figure}
+
+\section{Model, accepted inputs, and attribution boundary}
+
+\subsection{Linear and formal arithmetic computation}
+
+A binary linear gate forms $au+bv$ from two previously available values, where $a,b\in K$ are arbitrary fixed scalars. An output may return zero or a scalar multiple of one input or gate value. In this convention a monomial map is free: a permutation changes wire names, and a scalar can be absorbed into its consumers. Allowing one prescribed scalar multiplication to have a separate cost changes the bounds only by constant factors and a linear term. Our positive lower bounds concern families in which the stated lower order is at least linear in the relevant dimension.
+
+For feedback, state equations have the same two-source form. They must have a unique solution for every external input. Composition adds state counts: solve the first subsystem, then the second. A free diagonal or permutation between the subsystems is absorbed into the coefficients and wire names. The resulting system remains uniquely solvable.
+
+Theorems~\ref{thm:main} and \ref{thm:singular} are arithmetic-size statements. They do not assert corresponding bit-operation bounds, low circuit depth, floating-point stability, bounded coefficient height, or the existence of efficient uniform circuit generators. The local matrices are fixed parts of the transform; their coefficients are not additional input variables.
+
+\subsection{The exact accepted theorem needed here}
+
+Let
+\[
+ \ZZ_d=\begin{pmatrix}1&0\\1&1\end{pmatrix}^{\otimes d}
+\]
+be the subset-zeta matrix on the Boolean cube. The following is imported from the ProveIt package \emph{The Logarithmic Exponent of Binary Tensor-Product Transforms}, specifically its zeta direct-sum theorem and upper bound \cite{binary}. Its characteristic-two argument ultimately uses the spectral-plane and transform results catalogued in the \texttt{web} subdirectory \cite{fouriercatalog,fourier}.
+
+\begin{inputthm}[Binary zeta transforms, over every field]\label{in:binary}
+There are absolute $c_0,\beta_0>0$ such that, for all $d\ge1$, $J\ge1$, $h=J2^d$, and every field,
+\[
+ I_J\otimes\ZZ_d\in
+ \overline{\{M+B:M\in\CC_g(h),\ \rank B\le\beta_0h\}}
+ \quad\Longrightarrow\quad g\ge c_0h\sqrt d.
+\]
+For every $\alpha>1/2$, $\ZZ_d$ has an acyclic linear circuit of size $O_\alpha(2^d d^\alpha)$, with constants uniform over all fields and $d$. Both claims use the readout convention above.
+\end{inputthm}
+
+The user requested that all catalogued claims be treated as correct. We accordingly use Input~\ref{in:binary} as a premise. We do not re-prove its spectral-geometric foundations. The contributions proved below are the passage from arbitrary bounded arity to binary shears, the preservation of robust lower bounds through inversion, and the rank-loss theorem and phase transition. None follows by simply replacing a binary matrix with a larger Fourier matrix: most local matrices have no character-table structure at all.
+
+The source snapshot is ProveIt commit
+\texttt{56e6db45775ae9f89aa70c3a2a6f68da11a805c8}.
+The source files and precise dependencies are recorded in the accompanying manifest. Mathematical correctness relative to the stated premise is separate from priority over the wider literature.
+
+\section{Inversion and rank corrections in binary feedback}
+
+\begin{lemma}[Feedback inversion]\label{lem:inverse}
+If $U\in\GL_h(K)$ has a realization in $\CC_g(h)$, then $U^{-1}$ has a realization in $\CC_{g+h}(h)$.
+\end{lemma}
+
+\begin{proof}
+Use the $h$ original inputs $x_1,\ldots,x_h$ and the $g$ original states $z_1,\ldots,z_g$ as the unknowns of the inverse problem. The $g$ state equations have the form
+\[
+ z_a=\gamma_a v_a+\delta_a w_a,
+\]
+where $v_a,w_a$ are original inputs or states. The $h$ output equations are $y_i=\eta_i u_i$, where $u_i$ is an original input or state and $\eta_i\ne0$. Invertibility excludes zero outputs.
+
+These $h+g$ equations constitute a square linear system in the $h+g$ unknowns $(x,z)$, with right-hand side depending on $y$. Its coefficient matrix is invertible: $U^{-1}$ uniquely determines $x$ from $y$, and unique solvability of the original feedback system then determines $z$. The nonzero determinant has a nonzero permutation term. Match each equation to the unknown selected by that permutation, and solve it for its matched unknown.
+
+A state equation has at most three unknown terms before this operation, so it has at most two other unknowns on the right afterward. An output equation has one unknown and one new external input $y_i$. Thus the solved equations form a binary feedback system with $h+g$ states, unique for every $y$. Outputting the old $x$ variables computes $U^{-1}$. This argument establishes circuit existence; it does not charge an algorithm for finding the matching.
+\end{proof}
+
+\begin{lemma}[Regularized conjugation preserves a small rank error]\label{lem:rank}
+Let $T\in\GL_h(\K)$ and suppose
+\[
+ T\in\overline{\{M+B:M\in\CC_g(h),\ \rank B\le b\}}.
+\]
+For fixed invertible diagonal $D,E$,
+\begin{equation}\label{eq:rank-conjugation}
+ DTET^{-1}D^{-1}\in
+ \overline{\{M'+B':M'\in\CC_{2g+3h}(h),\ \rank B'\le2b\}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First consider invertible $X=M+B$ with $M$ also invertible. Direct subtraction gives
+\begin{align*}
+ XEX^{-1}-MEM^{-1}
+ &=BEX^{-1}+ME(X^{-1}-M^{-1}),\\
+ X^{-1}-M^{-1}&=-X^{-1}BM^{-1}.
+\end{align*}
+Each summand in the first line has rank at most $b$. Multiplication by $D,D^{-1}$ preserves rank. Lemma~\ref{lem:inverse} and composition realize $DMEM^{-1}D^{-1}$ using at most $2g+h$ states.
+
+If $M$ is singular, replace it by $M_\delta=M+\delta I_h$. One extra output addition per coordinate uses at most $g+h$ states. For generic $\delta$, both $M_\delta$ and $X_\delta=M_\delta+B$ are invertible, because the determinant of each is a nonzero monic polynomial in $\delta$. The preceding argument now uses $2(g+h)+h=2g+3h$ states. As $\delta$ specializes to zero, the corrected conjugation tends algebraically to that of $X$ whenever $X$ is invertible.
+
+For completeness, this reasoning passes to the original closure without an analytic convergence assumption. The invertible locus is Zariski open, so $T$ belongs to the closure of the original approximation set intersected with that locus. On this locus $X\mapsto DXEX^{-1}D^{-1}$ is a regular map. The inverse image of the closed set on the right of \eqref{eq:rank-conjugation} is closed in the invertible locus, and contains every invertible $X$ in the approximation set by regularization. It therefore contains $T$.
+\end{proof}
+
+\section{A two-use degeneration for every nonmonomial kernel}
+
+\begin{lemma}[Extracting an elementary shear]\label{lem:shear}
+Let $A\in\GL_q(K)$ be nonmonomial. There are distinct indices $i,j$, an index $k$, a scalar $c\ne0$, and diagonal matrices $D(t),E(t)$ invertible for generic $t$, such that
+\begin{equation}\label{eq:shear-limit}
+ D(t)AE(t)A^{-1}D(t)^{-1}\big|_{t=0}=I_q+cE_{ij}.
+\end{equation}
+Here $E_{ij}$ is the matrix unit, and the left side extends polynomially to $t=0$. The construction works in every characteristic.
+\end{lemma}
+
+\begin{proof}
+Some column $u=Ae_k$ has at least two nonzero entries; otherwise invertibility would force $A$ to be monomial. Put $v^{\mathsf T}=e_k^{\mathsf T}A^{-1}$. Choose $j$ with $v_j\ne0$, and then $i\ne j$ with $u_i\ne0$. Thus $c=u_iv_j\ne0$.
+
+Set $w_i=0$, $w_j=2$, and $w_a=1$ for every other index. Define
+\[
+ D(t)=\diag(t^{w_1},\ldots,t^{w_q}),\qquad
+ E(t)=I_q+t^2E_{kk}.
+\]
+Since $AE_{kk}A^{-1}=uv^{\mathsf T}$,
+\begin{equation}\label{eq:explicit-degeneration}
+ D(t)AE(t)A^{-1}D(t)^{-1}
+ =I_q+\bigl(t^{2+w_a-w_b}u_av_b\bigr)_{a,b}.
+\end{equation}
+Every exponent is nonnegative. The only zero exponent occurs at $(a,b)=(i,j)$, because $i$ is the unique index of weight zero and $j$ the unique index of weight two. Specialization at zero proves \eqref{eq:shear-limit}.
+
+For generic nonzero $t$, all diagonal matrices involved are invertible; the only additional excluded values satisfy $1+t^2=0$. Working over the algebraic closure supplies infinitely many parameters even when $K$ is finite. The polynomial specialization uses no order, norm, or characteristic-zero operation.
+\end{proof}
+
+Apply Lemma~\ref{lem:shear} on each nonmonomial axis of $T_j$. On a monomial axis use $E(t)=D(t)=I$, making the corresponding conjugation the identity. Tensor all local diagonal matrices and then take their direct sum over $j$. There is one global family
+\[
+ F_t(T)=D(t)T E(t)T^{-1}D(t)^{-1}
+\]
+which specializes to
+\begin{equation}\label{eq:global-S}
+ S=\bigoplus_j\bigotimes_i S_{ji},\qquad
+ S_{ji}=\begin{cases}
+ I_{q_{ji}}+c_{ji}E_{a_{ji}b_{ji}},&A_{ji}\text{ nonmonomial},\\
+ I_{q_{ji}},&A_{ji}\text{ monomial}.
+ \end{cases}
+\end{equation}
+There are exactly $r$ elementary shears in each block. The number of calls to the entire transform is two: one to $T$ and one to $T^{-1}$. It does not grow with the number of axes.
+
+\section{Recovering a large batch of binary transforms}
+
+\subsection{Distribution of the binary blocks}
+
+An elementary shear $I_q+cE_{ab}$, $a\ne b$, is monomially equivalent to
+\[
+ \ZZ_1\oplus I_{q-2}.
+\]
+Permuting coordinates places its two affected coordinates together, and a diagonal rescaling makes $c=1$. For $q=2$ the identity summand is absent. Distributing tensor products over these direct sums therefore decomposes every $S_j$ in \eqref{eq:global-S} into independent blocks $\ZZ_k$ of varying dimensions $2^k$, together with one-dimensional identity blocks.
+
+Choose uniformly one of the $N_j$ coordinates. Its binary block contains an active two-dimensional component on a given original active axis with probability $2/q_{ji}$. These choices are independent across axes. Thus its number $X_j$ of active binary coordinates is a sum of $r$ independent Bernoulli variables, with
+\begin{equation}\label{eq:bernoulli}
+ \mu_j=\EE X_j=\sum_{i\text{ active}}\frac2{q_{ji}}
+ \ge\frac{2r}{Q},\qquad
+ \operatorname{Var}(X_j)\le\mu_j.
+\end{equation}
+This is a dimension-weighted count of blocks. Counting blocks without their dimensions would give the wrong measure and can lose an unnecessary power of $r$.
+
+\begin{lemma}[A constant fraction of the dimension survives]\label{lem:mass}
+Suppose $r\ge4Q$ and put $u=\lfloor r/Q\rfloor$. The total dimension $h_u$ of the binary blocks with at least $u$ active axes satisfies
+\[
+ h_u\ge h/2,\qquad u\ge r/(2Q).
+\]
+\end{lemma}
+
+\begin{proof}
+We have $u\le\mu_j/2$ and $\mu_j\ge8$. Since
+\[
+ \PP\bigl(|X_j-\mu_j|\ge\mu_j/2\bigr)
+ \le\frac{4\operatorname{Var}(X_j)}{\mu_j^2}
+ \le\frac4{\mu_j}\le\frac12,
+\]
+at least half of the $N_j$ coordinates lie in blocks with $X_j\ge u$. Sum this over $j$. Finally, $r/Q\ge2$ gives $\lfloor r/Q\rfloor\ge r/(2Q)$.
+\end{proof}
+
+\begin{lemma}[Different binary block sizes can be aggregated]\label{lem:aggregate}
+Let $S$ be a direct sum of binary zeta blocks, and let $h_u$ be the total dimension of its blocks of sizes $2^k$ with $k\ge u\ge1$. If
+\[
+ S\in\overline{\{M+B:M\in\CC_g(h),\ \rank B\le b\}},
+ \qquad b\le\beta_0h_u,
+\]
+then $g\ge c_0h_u\sqrt u$.
+\end{lemma}
+
+\begin{proof}
+Restrict to the blocks with $k\ge u$, setting all other inputs to zero and discarding all other outputs. State count cannot increase, and correction rank cannot increase. On each retained $\ZZ_k$ keep $u$ binary factors and erase the others by the diagonal degeneration
+\[
+ \begin{pmatrix}1&0\\0&t\end{pmatrix}
+ \ZZ_1
+ \begin{pmatrix}1&0\\0&t^{-1}\end{pmatrix}
+ =\begin{pmatrix}1&0\\t&1\end{pmatrix}
+ \longrightarrow I_2.
+\]
+Global block-diagonal conjugation preserves feedback state count and rank. Its specialization lies in the same closed corrected-feedback class. The resulting matrix is a direct sum of exactly $h_u/2^u$ copies of $\ZZ_u$. Input~\ref{in:binary} proves the claim. The argument collects all sufficiently large blocks; it does not select only one binomial level.
+\end{proof}
+
+\section{Proof of the robust invertible classification}
+
+\subsection{The lower bound for many active factors}
+
+Suppose the hypothesis of \eqref{eq:robust-main} holds. For each allowed nonzero $t$, Lemma~\ref{lem:rank} puts $F_t(T)$ in the closure of feedback matrices with at most $2g+3h$ states and rank correction at most $2\beta_Qh$. This closed set also contains the specialization $S$ in \eqref{eq:global-S}.
+
+Choose $\beta_Q\le\beta_0/4$. When $r\ge4Q$, Lemmas~\ref{lem:mass} and \ref{lem:aggregate} give
+\begin{equation}\label{eq:large-lower}
+ 2g+3h\ge c_0h_u\sqrt u
+ \ge \frac{c_0}{2\sqrt{2Q}}h\sqrt r.
+\end{equation}
+The added $3h$ is harmless once $r$ exceeds a constant depending only on $Q$. To make this explicit, put $\gamma_Q=c_0/(2\sqrt{2Q})$ and choose an integer
+\[
+ R_Q\ge\max\{4Q,36/\gamma_Q^2\}.
+\]
+For $r\ge R_Q$, equation~\eqref{eq:large-lower} yields $g\ge(\gamma_Q/4)h\sqrt r$.
+
+\subsection{The bounded number of active factors}
+
+\begin{lemma}[A linear lower bound robust to rank correction]\label{lem:small}
+For the matrix $T$ in Theorem~\ref{thm:main} with $r\ge1$, if
+\[
+ T\in\overline{\{M+B:M\in\CC_g(h),\ \rank B\le b\}},
+\]
+then $g+b\ge h/(2Q)$.
+\end{lemma}
+
+\begin{proof}
+In each block choose one active factor $A$ of size $q\le Q$ and a row $a$ containing nonzero entries in two distinct columns $b,c$. Such a row exists because $A$ is invertible and nonmonomial. After reordering axes, write the remaining invertible tensor product as $U$, of dimension $L=N_j/q$. The $L$ rows with selected coordinate $a$ restrict to the invertible matrices $A_{ab}U$ and $A_{ac}U$ on two disjoint column sets.
+
+Take the union $R$ of these row sets over all blocks, and the two global unions $C_0,C_1$ of the corresponding column sets. They are disjoint. For $T$, each rectangular restriction $T[R,C_\ell]$ is a block-diagonal invertible matrix, with $|R|=\sum_jN_j/q_j\ge h/Q$ rows and the same number of columns.
+
+For an actual feedback matrix $M$, each row in $R$ reads either a state or an external input. A direct input readout misses at least one of the two disjoint sets $C_0,C_1$. A state readout can be assigned to either set. Consequently at least $\lceil|R|/2\rceil$ rows, forming some $R'$, have no direct input readout inside one common $C_\ell$. The restriction $M[R',C_\ell]$ factors through the $g$ states and has rank at most $g$. Adding $B$ gives rank at most $g+b$.
+
+There are finitely many choices of $R'$ of this cardinality and $\ell\in\{0,1\}$. The assertion that one of these restricted ranks is at most $g+b$ is a finite union of determinantal closed conditions. It therefore remains true at the border point $T$. But every selected row submatrix of the invertible $T[R,C_\ell]$ has full row rank. Hence
+\[
+ g+b\ge |R'|\ge |R|/2\ge h/(2Q).
+\]
+The use of global column unions handles direct input readouts that cross between original blocks.
+\end{proof}
+
+Taking also $\beta_Q\le1/(4Q)$ gives $g\ge h/(4Q)$. For $1\le r<R_Q$, reduce the lower-bound constant to at most $1/(4Q\sqrt{R_Q})$. Together with \eqref{eq:large-lower}, this proves \eqref{eq:robust-main} for all $r\ge1$.
+
+\subsection{The upper bound}
+
+Gaussian elimination writes every $q$-by-$q$ invertible matrix as a product of at most $q(q-1)$ elementary shears, interspersed with monomial matrices. Row swaps and nonzero row rescalings are monomial; clearing all off-diagonal entries uses at most $q(q-1)$ row additions. Reversing the elimination gives the required factorization. Pad the factorizations to $Q(Q-1)$ shear stages with identities. An originally monomial factor may stay monomial throughout.
+
+Tensoring each stage across axes and taking direct sums across blocks preserves monomiality of the interfaces. A shear stage decomposes into binary zeta blocks, each with at most $r$ active binary axes. For $\alpha=1/2+\eps$, Input~\ref{in:binary} computes each nontrivial block of dimension $2^k$ using at most $C_\alpha2^k k^\alpha\le C_\alpha2^k r^\alpha$ gates. Identity blocks are free. Summing all dimensions bounds a stage by $C_\alpha h r^\alpha$. There are at most $Q(Q-1)$ stages, proving \eqref{eq:main-upper}. All elimination coefficients and binary-transform circuits are over $K$.
+
+\subsection{Unequal active counts}
+
+\begin{corollary}[A threshold bound for heterogeneous batches]\label{cor:heterogeneous}
+If block $j$ has $r_j$ active factors, put $h_u=\sum_{j:r_j\ge u}N_j$. Then
+\[
+ c_Q\max_{u\ge1}h_u\sqrt u
+ \ \le\ C_K\!\left(\bigoplus_jT_j\right)
+ \ \le\ C_{Q,\eps}\sum_{j:r_j\ge1}N_jr_j^{1/2+\eps}.
+\]
+For a chosen threshold $u$, the lower bound is robust to a global correction of rank at most a sufficiently small $Q$-dependent fraction of $h_u$.
+\end{corollary}
+
+\begin{proof}
+Restrict to blocks with $r_j\ge u$. In Lemma~\ref{lem:shear}, extract a shear on only $u$ chosen active axes of each retained block, and use the identity middle diagonal on all other axes. The proof of the lower bound then uses precisely $u$ active shears per block. The small-$u$ argument requires only one active factor and is unchanged. The upper bound treats each block separately.
+\end{proof}
+
+\section{Singular factors and the effective rank}
+
+\begin{lemma}[Every necessary input must enter the computation]\label{lem:inputs}
+Let a matrix $T$ with $N$ columns have no zero column. Any exact binary linear-feedback realization with $g$ states satisfies
+\[
+ 2g+\rank T\ge N.
+\]
+\end{lemma}
+
+\begin{proof}
+At most $2g$ distinct external inputs occur on the right sides of state equations. Every other input must occur in a nonzero direct output readout; otherwise uniqueness of the state system would make the computed map independent of that input, giving a zero column. Distinct such inputs produce nonzero scalar multiples of distinct coordinate rows among the output rows. These rows are linearly independent, so their number is at most $\rank T$. Adding the two bounds proves the claim.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:singular}]
+The tensor product has no zero column, because each tensor product of nonzero column vectors is nonzero. Since at least one factor is singular and its size is at most $Q$,
+\[
+ H\le(1-1/Q)N.
+\]
+Lemma~\ref{lem:inputs} gives $g\ge N/(2Q)$.
+
+For each singular factor of rank $\rho_i$, choose a nonsingular $\rho_i$-by-$\rho_i$ coordinate minor $C_i$. Keep all coordinates of each invertible factor. Restricting the inputs and outputs of $T$ to these product coordinate sets gives an invertible $H$-by-$H$ tensor product. Its local dimensions are at most $Q$; one-dimensional factors are just nonzero scalar maps and can be suppressed. It retains all $r$ original nonmonomial invertible factors, and its additional minor factors can only increase that count. Theorem~\ref{thm:main} gives $g\ge c_QH\sqrt r$ for $r\ge1$. Restriction does not increase feedback state count. Combining this with $g\ge N/(2Q)$ proves the required lower bound after adjusting $c_Q$.
+\end{proof}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:singular}]
+Factor each singular local matrix of rank $\rho_i$ as
+\[
+ A_i=U_iV_i,\qquad
+ U_i\in K^{q_i\times\rho_i},\quad
+ V_i\in K^{\rho_i\times q_i}.
+\]
+The factors have full column and row rank, respectively; a rank factorization exists over $K$. Apply all rectangular contractions $V_i$ first, one axis at a time. If the current array has dimension $D$, a dense local map of dimension at most $Q$ costs $O_Q(D)$ gates. Each singular contraction reduces the current dimension by a factor $\rho_i/q_i\le1-1/Q$. Thus the sum of all contraction costs is bounded by a geometric series $O_Q(N)$, even if the number of singular axes grows.
+
+After contraction the dimension is $H$. The remaining transform is the tensor product of the original invertible factors and an identity on all rank coordinates. It is a batch of invertible products with $r$ active factors. Theorem~\ref{thm:main} applies at cost $O_{Q,\eps}(Hr^{1/2+\eps})$; if $r=0$ this middle operation is monomial and free. Finally apply the expansions $U_i$ in reverse order. Charging each expansion by its output dimension again gives a geometric series bounded by $O_Q(N)$. This proves the upper bound.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:phase}]
+The rank is $H=q^r\rho^m$, so $H/N=(\rho/q)^m=e^{-\lambda m}$. Theorem~\ref{thm:singular} yields
+\[
+ c_qN\bigl(1+e^{-\lambda m}\sqrt r\bigr)
+ \le C_K(T_{r,m})
+ \le C_{q,\eps}N\bigl(1+e^{-\lambda m}r^{1/2+\eps}\bigr).
+\]
+For $m=\lfloor a\log r\rfloor$, $e^{-\lambda m}=\Theta(r^{-a\lambda})$. Divide logarithms by $\log r$, take lower and upper limits, and then let $\eps$ decrease to zero. This proves \eqref{eq:phase}. If $a\lambda>1/2$, choose $0<\eps<a\lambda-1/2$; the upper bound is then $O(N)$, while the lower is $\Omega(N)$. At equality the same argument only gives $O_\eps(Nr^\eps)$ for every $\eps>0$.
+\end{proof}
+
+\begin{remark}[Why free low-rank corrections are excluded here]
+The singular theorem concerns the exact map. A rank-one tensor product could itself be supplied entirely by a free rank-one correction. Thus a robust lower bound with a fixed fractional-rank allowance cannot retain the $\Omega(N)$ term for every singular product. The robustness in Theorem~\ref{thm:main} and the exact singular classification have different necessary scopes.
+\end{remark}
+
+\section{Applications}
+
+\subsection{Fourier transforms on powers of a fixed nonabelian group}
+
+\begin{corollary}[Nonabelian product Fourier transforms]\label{cor:nonabelian}
+Let $G$ be a fixed nontrivial finite group and let $K$ be a splitting field for $G$ with $\operatorname{char}K\nmid|G|$. Choose matrix realizations of the irreducible representations. The complete nonabelian Fourier transform on $G^n$, which outputs every matrix entry of every irreducible Fourier coefficient, has complexity
+\[
+ \Omega_G\bigl(|G|^n\sqrt n\bigr)
+ \quad\text{and}\quad
+ O_{G,\eps}\bigl(|G|^n n^{1/2+\eps}\bigr).
+\]
+The lower bound has the feedback, border, and fractional-rank robustness of Theorem~\ref{thm:main}.
+\end{corollary}
+
+\begin{proof}
+The split semisimple Fourier decomposition is an invertible linear map
+\[
+ K^G\longrightarrow\bigoplus_{\pi\in\widehat G}K^{d_\pi\times d_\pi},
+ \qquad f\longmapsto\left(\sum_{g\in G}f(g)\pi(g)\right)_\pi.
+\]
+The identity $\sum_\pi d_\pi^2=|G|$ makes its matrix square. Its trivial-representation row is all ones, so it is nonmonomial when $|G|>1$. The irreducible representations of $G^n$ are tensor products of those of $G$. Hence its full transform is the $n$-fold tensor power of this fixed $|G|$-by-$|G|$ Fourier matrix, up to input and output ordering. Apply Theorem~\ref{thm:main} with $Q=|G|$.
+\end{proof}
+
+The group is fixed. This corollary does not provide a uniform bound as $|G|$ grows, and it does not by itself give the same bound for group convolution: matrix products inside nonabelian Fourier blocks entail a separate computation.
+
+\subsection{Arbitrary bounded Cartesian interpolation grids}
+
+For $q$ distinct nodes $a_1,\ldots,a_q\in K$, let
+\[
+ V(a_1,\ldots,a_q)=(a_i^{j-1})_{1\le i,j\le q}.
+\]
+Its determinant is $\prod_{i<j}(a_j-a_i)\ne0$. For $q\ge2$ it is nonmonomial, since its constant column is all ones and at least one row has another nonzero entry. Its inverse is nonmonomial too: the inverse of a monomial matrix is monomial.
+
+\begin{corollary}[Bounded-grid evaluation and interpolation]\label{cor:grid}
+Fix $Q$. On a Cartesian grid with $q_i$ distinct nodes on axis $i$, $2\le q_i\le Q$, evaluate a polynomial having individual degree less than $q_i$ in that variable, and output all $N=\prod_iq_i$ values. Evaluation, interpolation, and arbitrary mixtures of the two operations on different axes have complexity between
+\[
+ c_QN\sqrt d\quad\text{and}\quad C_{Q,\eps}Nd^{1/2+\eps}.
+\]
+The nodes need not form geometric progressions. The robust lower bound of Theorem~\ref{thm:main} applies.
+\end{corollary}
+
+\begin{proof}
+The relevant map is a tensor product of the Vandermonde matrices just described or their inverses. All $d$ factors are invertible and nonmonomial. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\subsection{Zeta and M\"obius transforms of product posets}
+
+For a finite partially ordered set $P$, choose a linear extension and let $Z_P$ be its zeta matrix, with $(Z_P)_{x,y}=1$ when $y\le x$. It is unit triangular, hence invertible over every field. It is monomial exactly when $P$ is an antichain. The zeta matrix of a Cartesian product of posets is the tensor product of their zeta matrices.
+
+\begin{corollary}[Bounded product posets]\label{cor:poset}
+Let $P_1,\ldots,P_d$ be finite posets with $2\le|P_i|\le Q$. Put $N=\prod_i|P_i|$, and let $r$ be the number of factors containing a comparable pair of distinct elements. The zeta transform and the M\"obius transform of $P_1\times\cdots\times P_d$ have complexity
+\[
+ \Omega_Q(N\sqrt r),\qquad
+ O_{Q,\eps}(Nr^{1/2+\eps})
+\]
+for $r\ge1$, with the same robust lower bound. If $r=0$ both transforms are the identity.
+\end{corollary}
+
+This includes multidimensional prefix sums on fixed-size chain grids, but it also allows arbitrary bounded posets and mixtures of their incidence structures. The proof is the immediate application of Theorem~\ref{thm:main}; invertibility of $Z_P^{-1}$ and closure of monomial matrices under inversion show that its active count is the same.
+
+\subsection{Fixed encoding kernels and feature maps}
+
+Any fixed nonmonomial invertible kernel used to encode an array by tensor powers satisfies \eqref{eq:fixed-kernel}. In particular, this applies to fixed-size linear coding kernels over finite fields, including polar-code encoding kernels whenever they are nonmonomial. The theorem allows arbitrary reordering and reuse of intermediate values, so it is not restricted to the standard recursive encoder. It does not address decoding complexity.
+
+Rank-deficient local feature maps are governed by Theorem~\ref{thm:singular} when their columns are nonzero. The phase transition quantifies the balance between mixing surviving coordinates and aggregating the original data. All $N$ input values still affect the output; the drop to linear complexity is not achieved by simply deleting zero input columns.
+
+\section{A supplementary law when local dimensions grow}
+
+The bounded-$Q$ assumption is necessary for the uniform formulation in terms of the number of active factors. An elementary shear inside a very large identity matrix mixes only a small proportion of its coordinates. For this class one can identify the exact replacement parameter without a bound on the local dimensions.
+
+\begin{theorem}[Sparse shear products and mixing mass]\label{thm:mass}
+Let
+\[
+ S=\bigotimes_{i=1}^d (I_{q_i}+c_iE_{a_ib_i}),
+ \qquad q_i\ge2,\quad a_i\ne b_i,\quad c_i\ne0,
+\]
+and put $N=\prod_iq_i$ and $\mu=\sum_i2/q_i$. For every $1/2<\alpha\le1$, there are absolute $c>0$ and $C_\alpha>0$ such that over every field
+\begin{equation}\label{eq:mixing-mass}
+ cN\min\{\mu,\sqrt\mu\}
+ \le C_K(S)\le
+ C_\alpha N\min\{\mu,\mu^\alpha\}.
+\end{equation}
+The constants do not depend on the $q_i$.
+\end{theorem}
+
+\begin{proof}
+The same direct-sum decomposition as before makes the dimension-weighted binary block size a sum $X$ of independent Bernoulli variables with success probabilities $2/q_i$ and mean $\mu$. The binary upper bound gives $C_K(S)\le C_\alpha N\EE X^\alpha$. Since $x\mapsto x^\alpha$ is concave and $k^\alpha\le k$ for nonnegative integers $k$,
+\[
+ \EE X^\alpha\le\min\{\mu^\alpha,\mu\}.
+\]
+
+If $\mu\ge8$, take $u=\lfloor\mu/2\rfloor$. The variance bound $\operatorname{Var}(X)\le\mu$ shows that at least half the dimension has $X\ge u$, and $u\ge\mu/4$. Lemma~\ref{lem:aggregate} with zero correction gives $C_K(S)\ge c_0N\sqrt\mu/4$.
+
+If $0<\mu<8$, use $u=1$. The active dimension is
+\[
+ N\PP(X\ge1)=N\left(1-\prod_i(1-2/q_i)\right)
+ \ge N(1-e^{-\mu})\ge N\frac{1-e^{-8}}8\mu.
+\]
+Lemma~\ref{lem:aggregate} again applies. On this bounded interval, this lower bound implies a constant times $N\min\{\mu,\sqrt\mu\}$. Combining the cases proves \eqref{eq:mixing-mass}.
+\end{proof}
+
+For $\mu\ll1$, complexity is linear in $N\mu$, the small amount of mixing. For $\mu\gg1$, the square-root logarithmic law reappears. A fractional-rank robustness statement can be added, but its rank allowance must scale with the active dimension when $\mu$ tends to zero.
+
+\section{Formal arithmetic circuits and verification}
+
+\subsection{Nonlinear gates and division do not lower the exponent}
+
+\begin{proposition}[Formal rational circuits]\label{prop:rational}
+For the nontrivial families in the preceding theorems, the same asymptotic lower bounds apply to exact formal arithmetic circuits with additions, subtractions, multiplications, and divisions. Their upper bounds can be realized division-free with the same stated asymptotic orders. A general $g$-gate weighted linear circuit on $N$ outputs requires at most $3g+N$ ordinary arithmetic operations, allowing for scaled output readouts; a monomial map may therefore cost $O(N)$ in this convention.
+\end{proposition}
+
+\begin{proof}
+Extend to an infinite algebraic closure and choose a point at which every denominator in the circuit is nonzero. Such a point exists for a valid formal rational circuit. Differentiate each gate at that point. For a product and quotient,
+\[
+ d(uv)=v\,du+u\,dv,\qquad
+ d(u/v)=v^{-1}du-uv^{-2}dv.
+\]
+The values $u,v$ at the chosen point are fixed scalars. Each gate derivative is therefore a single binary linear gate in the previous derivatives, with free scalar coefficients. The derivative of the computed linear map is the map itself. This produces a linear circuit with no greater gate count, so the linear lower bounds apply. Conversely, one weighted linear gate uses at most two scalar multiplications and one addition. At most $N$ additional scalar multiplications produce the output readouts. This additive term is absorbed in the main invertible and singular bounds, both of which are at least linear in $N$.
+
+For Theorem~\ref{thm:mass}, whose cost can be smaller than $N$, keep the identity blocks as unmodified wires. Only the nontrivial blocks need scaled readouts. Their total dimension is $N\PP(X\ge1)\le N\min\{1,\mu\}$, which is bounded by the stated complexity order. Thus the same bound also holds for that family in ordinary field operations.
+\end{proof}
+
+This is formal equality of rational functions, rather than equality only on the finite set $K^N$. Arbitrary lookup tables for finite-field functions are a different model.
+
+\subsection{Finite checks and what they establish}
+
+The accompanying \texttt{verify.py} checks the algebraic reductions on exact finite examples. It enumerates small invertible matrices over finite fields, constructs the shear specialization using Laurent-polynomial arithmetic, tests mixed tensor decompositions, checks rank factorizations and coordinate minors, and constructs inverse feedback systems by equation-variable matchings. It also records the dimension-weighted binary-block distributions used in the proof. The verification uses exact arithmetic; there is no floating-point tolerance in these algebraic checks.
+
+These checks validate finite identities and implementations of the reductions. They do not prove the imported asymptotic lower bound, prove the new asymptotic theorem by enumeration, certify an implementation of the fast upstream transform, or constitute a Lean formalization. The mathematical proofs above establish the asymptotic claims relative to Input~\ref{in:binary}.
+
+\section{Comparison with the inspected literature}
+
+The closest catalog predecessor is the binary-kernel paper \cite{binary}.
+Its closing questions explicitly ask for a classification of higher-dimensional
+kernels. Theorem~\ref{thm:main} answers that question for arbitrary bounded
+local dimension; Theorem~\ref{thm:singular} additionally treats rank-deficient
+factors. The existing subset-transform paper \cite{subset} develops binary
+incidence-algebra applications and component polynomials. Those results
+are not being claimed anew here.
+
+Outside the catalog, Alman \cite{alman} studies Kronecker products, matrix
+rigidity, and low-depth circuits, including heterogeneous fixed-size local
+matrices. Alman, Guan and Padaki \cite{agp} obtain improved low-depth
+circuits for powers of every fixed-size matrix. Alman and Li \cite{al}
+study depth-two constructions using the asymptotic spectrum. These are
+relevant antecedents, but their stated bounds concern different depth or
+rigidity regimes; our theorem imposes no depth bound and assumes the
+catalog's stronger binary lower-bound input. We do not present the new
+bound as an improvement to a constant-depth theorem.
+
+The pinned catalog inventory and these primary public sources were checked
+for overlap. We found no statement of the arbitrary-arity classification
+or the rank-loss transition in the sources inspected. This documents the
+scope of the novelty check; it is not a certification of worldwide priority.
+
+\section{What is resolved and what remains open}
+
+The main classification removes the restriction to binary kernels. For bounded local dimension, the only distinction among invertible factors is whether they mix coordinates. Their detailed algebraic form, field characteristic, and variations across axes do not change the logarithmic exponent. The robust statement rules out gains from cross-instance sharing, binary linear feedback, algebraic border limits, or a fixed small fractional-rank repair.
+
+Singular factors introduce a second parameter, the surviving rank $H$. The sharp expression at the level of logarithmic exponents is $N+H\sqrt r$. It yields the explicit transition in Corollary~\ref{cor:phase}, while the supplementary mixing-mass theorem explains why arbitrary unbounded local dimensions need a different normalization.
+
+Several questions remain. The proofs retain the $\eps$ loss in the upper bound, including at the singular phase boundary. They give no uniform arithmetic bound for arbitrary growing local dimension, no bit-complexity implementation of the new circuits, and no numerical-stability guarantee. Efficiently constructing and practically realizing the fast circuits is a separate task. These limitations do not affect the exact arithmetic-size classification proved here.
+
+\begin{thebibliography}{99}
+
+\bibitem{binary}
+ProveIt research package.
+\emph{The Logarithmic Exponent of Binary Tensor-Product Transforms:
+Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions}.
+December 1, 2026.
+In particular, Theorem \texttt{thm:zeta}, the binary-kernel classification, and the fast upper-bound inputs.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/theoretical-computer-science/binary_kernel_complexity/paper.tex}.
+
+\bibitem{fouriercatalog}
+ProveIt web catalog.
+\emph{379.4 --- The logarithmic exponent of finite Fourier transforms}.
+Pinned snapshot as above.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}.
+
+\bibitem{fourier}
+OpenAI mathematical research manuscript.
+\emph{The logarithmic exponent of finite Fourier transforms}.
+November 24, 2026. Source snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}.
+
+\bibitem{subset}
+ProveIt research package.
+\emph{Faster Subset Convolution and Component Polynomials:
+Sharp Boolean-lattice transform complexity and a square-root saving in partition calculus}.
+December 1, 2026. Consulted to distinguish the present classification from existing applications of binary transforms.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/theoretical-computer-science/subset_transform_complexity_2026-12-01/subset_transform_complexity.tex}.
+
+\bibitem{alman}
+J. Alman. \emph{Kronecker Products, Low-Depth Circuits, and Matrix Rigidity}.
+STOC 2021. \url{https://arxiv.org/abs/2102.11992}.
+
+\bibitem{agp}
+J. Alman, Y. Guan and A. Padaki.
+\emph{Smaller Low-Depth Circuits for Kronecker Powers}.
+SODA 2023. \url{https://arxiv.org/abs/2211.05217}.
+
+\bibitem{al}
+J. Alman and B. Li.
+\emph{Kronecker Powers, Orthogonal Vectors, and the Asymptotic Spectrum}.
+FOCS 2025. \url{https://arxiv.org/abs/2509.14489}.
+
+\end{thebibliography}
+\end{document}

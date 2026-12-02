@@ -1,0 +1,136 @@
+PROOF AND IMPLEMENTATION AUDIT
+Integer Gaussian recovery: stability, minimax sampling, and a known order
+
+STATUS AND METHOD
+
+This note records the checks actually performed by a separate AI research
+agent during preparation of the package. The agent examined the mathematical
+arguments independently of the drafting agent, reviewed the supplied Python
+implementations, and reproduced the finite checks identified below. This is
+not proof-assistant verification, independent human peer review, or a
+certificate of historical novelty. The general mathematical claims are
+proved in the paper; computational tests check examples only.
+
+The model is essential: the mixing matrix is integer unimodular; the source
+covariance is diagonal and positive; samples are independent Gaussian
+observations; and source variances have ratio at most kappa. General source
+basis recovery is modulo signed column permutations. The efficient causal
+algorithm additionally receives a correct topological order. Exact recovery
+of the integer coefficients does not mean exact recovery of arbitrary real
+source variances from finitely many samples.
+
+MATHEMATICAL CHECKS
+
+1. Integer identifiability and infinite search.
+   Checked the determinant-matching argument and the invariance under the
+   unknown mixing matrix: W -> WA bijects GL_n(Z), so analysis in true source
+   coordinates establishes a uniform statement over unbounded A. Neither
+   whitening in the proof nor the estimator assumes knowledge of A. A bound
+   on a positive-definite product score bounds every integer row, so an
+   optimum exists. A fixed countable tie-breaking rule supplies a measurable
+   statistical estimator.
+
+2. Sharp deterministic stability.
+   Checked the rank-two nuclear-norm calculation behind the row comparison.
+   With delta=(b_j^2-1)d_j+s and s=sum_{i != j} d_i b_i^2, the squared nuclear
+   norm is delta^2+4d_j s. Integer support and the variance ratio give the
+   radius 1/sqrt(1+4 kappa). A two-coordinate unit shear supplies sharpness.
+   Multiplying row comparisons along a determinant matching establishes the
+   product-score assertion. Sharpness concerns this criterion and the stated
+   relative covariance geometry; it is not a universal robustness lower
+   bound for every conceivable estimator.
+
+3. Statistical upper bound.
+   Independently checked the exact Gaussian moment-generating-function
+   calculation giving one-row reversal probability at most
+       (1+s/(4d_j))^(-M/2).
+   Reviewed the final paper's coarse-covariance split q >= 4d_j versus
+   q < 4d_j, its consequent constant 14 in the short-row exponent, and the
+   theta-series sum over all integer competitors. The infinite union is
+   legitimate and introduces no coefficient-height parameter. The coarse
+   covariance event is combined by a union bound, rather than by incorrectly
+   conditioning the Gaussian calculation on that event.
+
+4. Minimax lower bounds.
+   Checked the integer star-regression subclasses, their pairwise Gaussian
+   KL divergence, and distinctness of their signed-column equivalence
+   classes. The finite cube b in {0,...,H}^{n-1}, followed by H -> infinity,
+   gives the dimension term through an entropy bound and Fano's inequality.
+   Unit-coordinate alternatives give the kappa log n term; binary testing
+   gives the high-confidence term. The manuscript states the combined
+   constant bound on its explicit confidence range. These subclasses already
+   have a known natural topological order and fixed source variances, so
+   supplying that additional information does not evade the converse.
+
+5. Efficient recovery with a known order.
+   Checked successive regression on recovered source columns, nearest-integer
+   rounding, and the deterministic induction recovering all remaining source
+   samples. The probability proof correctly defines oracle regressions on
+   the true sources. Each Gaussian tail is conditioned only on its own design
+   matrix, not on earlier algorithmic success or the full covariance event.
+   Incremental Gram updates and triangular inversion give
+   O(M n^2+n^3) real arithmetic operations.
+
+6. Deterministic stability of the efficient procedure.
+   Checked the normalized regression bound. If c=1-alpha^2 and the spectrum
+   of T lies in [1-alpha,1+alpha], then T^2 <= 2T-cI. For unit y and
+   r=y^T T y, (r-c)^2 >= 0 yields r^2 >= c ||Ty||^2. Applying this to
+   y proportional to (-T_PP^(-1)T_Pj,1) bounds the regression error by
+   sqrt(kappa) alpha/sqrt(1-alpha^2). The same strict sharp radius therefore
+   guarantees all rounding steps. The paper's two-variable witness crosses
+   a rounding boundary immediately beyond that radius.
+
+The new bounds use standard finite-dimensional linear algebra, Gaussian
+integration and concentration, integer-lattice summation, entropy, and
+testing inequalities. The source catalog motivates the problem and supplies
+the previous comparison point. No new bound here requires the optional GRH
+collection or the imported quantum lattice-decomposition theorem.
+
+EXACT AND NUMERICAL ARTIFACT CHECKS
+
+* exact_integer_basis.py: reviewed the complete finite enumeration. For
+  rational SPD S, L=1/tr(S^(-1)) <= lambda_min(S), P=product_i S_ii, and every
+  competitive basis row satisfies ||row||^2 <= P/L^n. The integer radius is
+  computed exactly. Primitive rows, sign canonicalization, and unordered row
+  combinations lose no unimodular basis class. Determinants and comparisons
+  use rational arithmetic. Resource guards raise an error instead of silently
+  returning an incomplete answer.
+
+* Independently reran the supplied exact solver on all four recorded main
+  cases: below, at, and above the sharp boundary, and a nontrivially mixed
+  covariance. Their minimum scores, complete minimizer lists, rational row
+  bounds, row counts, and combination counts match verification.json. This
+  was an independent execution and mathematical code review, not a second
+  separately implemented exhaustive solver.
+
+* Reviewed the 35 rational star examples (dimensions 2 through 8, all listed
+  support sizes) and their recorded outputs. Their graded gap
+  (5/4)^(changed rows) also follows directly by multiplying the displayed
+  row variances. The recorded exact assertions passed.
+
+* known_order_recovery.py: reviewed the block inverse update, integer
+  triangular inversion, centering convention, and operation count.
+  Independently regenerated all four seeded cases: cancellation, large
+  coefficient cancellation, the dense eight-variable model, and unknown
+  mean with centering. All recovered A and B matrices and maximum source
+  residual errors match known_order_verification.json. Centering loses one
+  Gaussian covariance degree of freedom, as the implementation documents.
+
+* Reviewed the optional Monte Carlo generator and its stated interpretation.
+  The recorded run comprises 15 single-row reversal scenarios with 30,000
+  trials each. It illustrates that event and its Chernoff bound; it is not a
+  test of every integer basis or a proof of the minimax theorem. The audit
+  did not independently rerun the Monte Carlo portion.
+
+LIMITATIONS AND REMAINING QUESTIONS
+
+The exact enumeration is intentionally expensive and is suitable only for
+small examples. There is no polynomial-time guarantee here for unrestricted
+unknown-order integer basis recovery. The efficient algorithm requires the
+supplied causal order. Its NumPy implementation uses floating-point
+arithmetic: large coefficients can amplify cancellation and require more
+precision. Only the final inversion of its recovered integer triangular
+matrix is exact. A coefficient-independent finite-precision bit-complexity
+bound is not claimed. Tests on rational covariances or finitely many seeded
+samples cannot establish the universal theorems. Historical priority and
+broader computational optimality remain separate questions.

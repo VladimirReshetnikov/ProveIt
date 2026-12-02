@@ -1,0 +1,169 @@
+\section{An efficient estimator when the causal order is known}\label{sec:known-order}
+The general product-variance minimization theorem is a statistical statement.
+A supplied topological order permits an efficient estimator at the same
+sample scale, without a bound on the integer coefficient heights.
+
+\begin{theorem}[Successive source regression]\label{thm:known-order}
+Let \(n\ge2\). Suppose \(X=(I-B)^{-1}\varepsilon\), where \(B\) is an integer strictly
+lower triangular matrix in a supplied ordering and
+\(\varepsilon\sim N(0,D)\) with \(d_{\max}/d_{\min}\le\kappa\).
+There is a sequential estimator recovering \(B\) exactly with probability
+at least \(1-\delta\), using \(O(Mn^2+n^3)\) real arithmetic operations
+and nearest-integer operations,
+provided
+\[
+ M\ge\max\left\{
+ 128\left(n\log9+\log\frac4\delta\right),
+ 16\kappa\log\frac{2n(n-1)}{\delta}
+ \right\}.
+\]
+The procedure does not require \(D\) or \(\kappa\) as input. Its sample
+guarantee is uniform in the integer coefficients. The arithmetic statement
+does not promise a coefficient-independent finite-precision bit bound.
+\end{theorem}
+
+\begin{proof}
+Write \(A=(I-B)^{-1}\), which is unit lower triangular and integer.
+For each observed sample \(t\),
+\[
+ X_j^{(t)}
+ =\sum_{i<j}A_{ji}\varepsilon_i^{(t)}+\varepsilon_j^{(t)}.
+\]
+Begin with the recovered sample vector
+\(\widehat\varepsilon_1=X_1\).
+At stage \(j\), regress the sample vector \(X_j\) by ordinary least squares
+on the previously recovered vectors
+\(\widehat\varepsilon_1,\ldots,\widehat\varepsilon_{j-1}\).
+If a design Gram matrix is singular, declare failure.
+Round every regression coefficient to the nearest integer, call the
+rounded values \(\widehat A_{ji}\), and set
+\[
+ \widehat\varepsilon_j
+ =X_j-\sum_{i<j}\widehat A_{ji}\widehat\varepsilon_i.
+\]
+Set the diagonal entries of \(\widehat A\) to one and the upper triangular
+entries to zero. Return \(\widehat B=I-\widehat A^{-1}\).
+
+For the probability analysis, define oracle regressions at each stage
+using the true previous source samples, without conditioning on success
+of the algorithm. Let \(E_j\) be the \(M\)-by-\((j-1)\) matrix with these
+source samples as columns and \(D_{<j}\) their diagonal covariance.
+Conditional on \(E_j\), the oracle regression error is Gaussian with
+covariance
+\[
+ d_j(E_j^\mathsf TE_j)^{-1}.
+\]
+On the event
+\(E_j^\mathsf TE_j\succeq(M/2)D_{<j}\), each coordinate error has variance
+at most \(2\kappa/M\). The Gaussian tail bound therefore yields
+\[
+ \Pr\bigl(
+ |\widetilde A_{ji}-A_{ji}|\ge\tfrac12
+ \,\bigm|\,E_j\bigr)
+ \le 2\exp[-M/(16\kappa)]
+\]
+for each \(i<j\), whenever this design event holds.
+
+The full source empirical covariance being between \(D/2\) and \(3D/2\)
+implies every design event. A \(1/4\)-net covariance bound gives failure
+probability at most
+\[
+ 2\,9^n e^{-M/128}.
+\]
+When bounding a stage's bad coefficient together with the full covariance
+event, first enlarge that event to the stage's own design event; the latter
+is measurable with respect to \(E_j\), so the conditional Gaussian tail
+bound is legitimate. Summing over all \(n(n-1)/2\) coefficients shows
+that the probability of any failed oracle rounding, or failed covariance
+event, is at most
+\[
+ 2\,9^n e^{-M/128}
+ +n(n-1)e^{-M/(16\kappa)}
+ \le\delta.
+\]
+On the complementary event, induction gives
+\(\widehat\varepsilon_j=\varepsilon_j\) and
+\(\widehat A_{ji}=A_{ji}\) at every stage. Thus the estimator returns the
+exact coefficient matrix \(B\). To obtain the stated operation count,
+maintain the Gram matrix and a triangular factorization of the recovered
+source columns. At stage \(j\), forming the target inner products and
+the new source-column inner products costs \(O(Mj)\), while the
+triangular solves and the factorization update cost \(O(j^2)\).
+Summing over the stages gives \(O(Mn^2+n^3)\); inversion of the final
+unit lower triangular matrix adds \(O(n^3)\) operations.
+\end{proof}
+
+This procedure regresses each variable on recovered independent source
+coordinates. Direct regression on the original preceding observed variables
+can amplify error by the condition number of their integer mixing matrix;
+the source-coordinate procedure avoids that amplification.
+
+\subsection{The efficient procedure has the same sharp stability radius}
+
+The preceding algorithm can also be expressed using only covariance
+inner products. The same sharp radius as the global criterion controls
+all of its rounding steps, even for adversarial covariance error.
+
+\begin{lemma}[A sharp normalized regression bound]\label{lem:regression-angle}
+Let a positive definite matrix $T$ have all eigenvalues in
+$[1-\alpha,1+\alpha]$, where $0\le\alpha<1$. Partition its coordinates
+into a set $P$ and one additional coordinate $j$, and write
+$v=T_{PP}^{-1}T_{Pj}$. Then
+\[
+ \norm v_2\le\frac{\alpha}{\sqrt{1-\alpha^2}}.
+\]
+\end{lemma}
+\begin{proof}
+Restrict to the indicated principal submatrix, whose eigenvalues satisfy
+the same bounds. Put $c=1-\alpha^2$. The eigenvalue interval gives
+$T^2\preceq2T-cI$. For every unit vector $y$, put $r=y^{\mathsf T}Ty$.
+Since $(r-c)^2\ge0$,
+\[
+ r^2\ge c(2r-c)\ge c\norm{Ty}_2^2.
+\]
+Choose $y=(-v,1)/\sqrt{1+\norm v_2^2}$. Then $Ty$ is a nonzero
+multiple of the last coordinate vector. Consequently
+\[
+ \frac{(y^{\mathsf T}Ty)^2}{\norm{Ty}_2^2}
+ =\frac1{1+\norm v_2^2}\ge1-\alpha^2,
+\]
+which is the claimed bound.
+\end{proof}
+
+\begin{theorem}[Sharp algorithmic stability with a known order]\label{thm:order-robust}
+Let $B$ be integer and strictly lower triangular in a supplied order,
+let $\Sigma=(I-B)^{-1}D(I-B)^{-\mathsf T}$ with variance ratio at most
+$\kappa$, and let $S$ satisfy \eqref{eq:relative}. If
+$\alpha<(1+4\kappa)^{-1/2}$, successive source regression using the
+covariance inner products from $S$, followed by nearest-integer rounding,
+recovers $B$ exactly. The threshold cannot be enlarged for this algorithm.
+\end{theorem}
+\begin{proof}
+Transform theoretically to the true source coordinates, so their
+covariance inner product is $D^{1/2}TD^{1/2}$ with
+$(1-\alpha)I\preceq T\preceq(1+\alpha)I$.
+If all earlier rows have been recovered, the next regression error equals
+\[
+ D_P^{-1/2}T_{PP}^{-1}T_{Pj}\sqrt{d_j}.
+\]
+Lemma~\ref{lem:regression-angle} bounds the absolute value of each
+coordinate by
+\[
+ \sqrt\kappa\,\frac{\alpha}{\sqrt{1-\alpha^2}}<\frac12.
+\]
+Thus every next coefficient rounds to its true integer value, and
+induction completes recovery. All covariance regressions are well-defined
+because $S$ is positive definite.
+
+For sharpness take the true two-dimensional matrix $B=0$ and the
+covariance witness \eqref{eq:witness}. In the given order the second
+variable's regression coefficient on the first is
+\[
+ \frac{(S_\alpha)_{12}}{(S_\alpha)_{11}}
+ =-\frac{2\alpha\kappa}{\sqrt{1+4\kappa}-\alpha}.
+\]
+It equals $-1/2$ at the threshold and is strictly smaller immediately
+above it, so nearest-integer rounding then fails to return the true
+coefficient zero. The strict sufficient threshold is therefore sharp.
+\end{proof}
+

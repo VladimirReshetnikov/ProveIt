@@ -1,0 +1,100 @@
+{
+  "research_date": "2026-12-01",
+  "repository": "VladimirReshetnikov/ProveIt",
+  "inspected_commit": "56e6db45775ae9f89aa70c3a2a6f68da11a805c8",
+  "claim_policy": "Recent catalogue theorems are treated as accepted inputs, as requested. The wrapper and derived bounds are proved in paper.tex. No claim of exhaustive priority verification.",
+  "sources": [
+    {
+      "id": "thin",
+      "kind": "accepted_recent_input",
+      "statements": [
+        "AF-F14 (Corollary 26)",
+        "AF-F12 (Theorem 24)"
+      ],
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md",
+      "underlying_source": "https://arxiv.org/abs/2610.06783",
+      "vendor_snapshot": "487d55985d80f85f6b749248c513ec43eae38336",
+      "used_for": "Preprocessing/query bounds P=N^2/D^.063, Q=D^.437 and general epsilon/q/gamma tradeoff"
+    },
+    {
+      "id": "peeling",
+      "kind": "classical_primary_source",
+      "authors": [
+        "Yonatan Aumann",
+        "Moshe Lewenstein",
+        "Noa Lewenstein",
+        "Dekel Tsur"
+      ],
+      "title": "Finding Witnesses by Peeling",
+      "url": "https://www.cs.bgu.ac.il/~dekelts/publications/peeling.pdf",
+      "used_for": "Universal bounded k-peeler with O(k polylog D) masks, polylog D occurrence, O(D polylog D) construction; Theorem 3 attributed to Indyk"
+    },
+    {
+      "id": "alon-naor",
+      "kind": "classical_primary_source",
+      "authors": [
+        "Noga Alon",
+        "Moni Naor"
+      ],
+      "title": "Derandomization, witnesses for Boolean matrix multiplication and construction of perfect hash functions",
+      "year": 1996,
+      "url": "https://www.wisdom.weizmann.ac.il/~naor/PAPERS/deran.pdf",
+      "doi": "10.1007/BF01940874",
+      "used_for": "Prior art; deterministic full-product witness computation"
+    },
+    {
+      "id": "multiwitness",
+      "kind": "classical_primary_source",
+      "authors": [
+        "Leszek Gasieniec",
+        "Miroslaw Kowaluk",
+        "Andrzej Lingas"
+      ],
+      "title": "Faster multi-witnesses for Boolean matrix multiplication",
+      "year": 2009,
+      "url": "https://doi.org/10.1016/j.ipl.2008.10.012",
+      "used_for": "Prior-art positioning"
+    },
+    {
+      "id": "bounded-universe",
+      "kind": "classical_primary_source",
+      "authors": [
+        "Isaac Goldstein",
+        "Moshe Lewenstein",
+        "Ely Porat"
+      ],
+      "title": "On the Hardness of Set Disjointness and Set Intersection with Bounded Universe",
+      "year": 2019,
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ISAAC.2019.7",
+      "used_for": "Positioning and warning against parameter mismatch"
+    },
+    {
+      "id": "optimal-intersection",
+      "kind": "classical_primary_source",
+      "authors": [
+        "Tsvi Kopelowitz",
+        "Virginia Vassilevska Williams"
+      ],
+      "title": "Towards Optimal Set-Disjointness and Set-Intersection Data Structures",
+      "year": 2020,
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2020.74",
+      "used_for": "Positioning; online intersection tradeoffs use total incidence size"
+    },
+    {
+      "id": "factor",
+      "kind": "accepted_recent_input_optional_alternative",
+      "title": "Deterministic Polynomial Factorization over Prime Fields",
+      "url": "https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/openai/theoretical-computer-science/142-deterministic-polynomial-factorization/142.1-deterministic-polynomial-factorization.md",
+      "vendor_snapshot": "3344da59991ed94f9ba711217b29c1d760badfa6",
+      "used_for": "Alternative Newton moment decoder only, with degree/log-characteristic exponent 10^12"
+    }
+  ],
+  "new_derived_statements": [
+    "Generic capped full-witness transfer: preprocessing ~O(K(P+ND)+D), query ~O((s+1)Q+s) for s<=K, exact overflow otherwise",
+    "Concrete ~O(K N^2/D^.063) deterministic index, ~O((s+1)D^.437) adaptive query",
+    "All witness lists for M<=N^2/sqrt(D), each size<=K, in ~O(K N^2/D^.063)",
+    "D=floor(N^(1/18)), K=polylog(N): ~O(N^1.9965) preprocessing and sparse batch reporting",
+    "Fixed-envelope arbitrary semiring weight updates without rebuilding index; O(1) storage updates for word-sized coefficients"
+  ],
+  "verification_scope": "Reference tests validate wrapper and semantics on small exact instances; they do not implement the imported asymptotic entry oracle or efficient Indyk selector construction."
+}

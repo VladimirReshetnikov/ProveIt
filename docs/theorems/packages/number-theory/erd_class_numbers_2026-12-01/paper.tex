@@ -1,0 +1,371 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{remarks}{Remarks}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\pp}{\mathfrak p}
+\newcommand{\stG}{uses Dirichlet GRH}
+\newcommand{\stU}{unconditional}
+
+\title[ERD-type real quadratic fields of class number at most six]{Real quadratic fields of
+extended Richaud--Degert type with class number at most six}
+\date{1 December 2026}
+
+\begin{document}
+\begin{abstract}
+A squarefree integer $d>1$ is of extended Richaud--Degert (ERD) type if $d=n^2+r$ with
+$r\mid 4n$. Mollin and Williams determined the ERD-type real quadratic fields of class
+number one, and those of class number two, up to one possible exceptional field in each
+case, whose existence would contradict the generalized Riemann hypothesis. Taking the
+Riemann hypothesis for Dirichlet $L$-functions as given, as in the article \emph{Beyond the
+Riemann hypothesis for Dirichlet $L$-functions} of the ProveIt repository, we prove that an
+ERD-type field of discriminant $D\ge10^{10}$ has class number at least $183$, and we
+determine all ERD-type fields of class number at most six: there are
+$43$, $107$, $59$, $227$, $62$ and $195$ of them with class number $1,\dots,6$, the largest
+being $\Q(\sqrt{207917})$. Below $10^{10}$ the census is unconditional. The finite part
+rests on an elementary bound for generators of principal ideals, which turns
+``the class of a prime above $p$ has order at most $H$'' into a short search, and on an
+exact count of continued-fraction cycles; both are carried out by one script that runs in
+about ninety seconds.
+\end{abstract}
+\maketitle
+
+\section{Results}
+
+\subsection*{Setting}
+Throughout, $d>1$ is a squarefree integer, $K=\Q(\sqrt d)$, $D$ is the discriminant of $K$
+($D=d$ if $d\equiv1\pmod4$ and $D=4d$ otherwise), $\chi_D$ is the Kronecker character,
+$h(d)$ is the class number of $K$ and $R$ its regulator. We say that $d$ is of \emph{ERD type}
+if
+\[
+ d=n^2+r\qquad\text{with integers } n\ge1,\ r\ne0,\ r\mid 4n .
+\]
+This is the definition of Mollin and Williams \cite{MW90,MW95}, with no condition on the
+size of $r$. Degert's normalization asks in addition for $-n<r\le n$; it loses only
+representations with $r=\pm4n/3$, such as $13=3^2+4$. Indeed, the divisors of $4n$ of
+absolute value at least $n$ other than $n$ are $-n$, $\pm2n$, $\pm4n$ and $\pm4n/3$, and
+\[
+ n^2-n=(n-1)^2+(n-1),\qquad n^2\pm2n=(n\pm1)^2-1,\qquad n^2\pm4n=(n\pm2)^2-4 ,
+\]
+where the right-hand sides are normalized representations except for $5=3^2-4$, which is
+again of the form $r=-4n/3$. The script of Section~\ref{sec:finite} enumerates all pairs
+$(n,r)$ with $r\mid4n$ and records, for each field, whether it has a normalized
+representation.
+
+\subsection*{The input}
+We use one analytic input, marked ``\stG'' below: for every fundamental discriminant $D>0$
+the function $L(s,\chi_D)$ has no zero with real part greater than $1/2$. This is a special
+case of the theorem stated in the Lean development \texttt{lsernau/grh-lean}, which the
+ProveIt article \cite{Art} takes as given (its Theorem \texttt{src:thm:dgrh}); we take it as
+given in the same way and have not verified it. It enters only through the following
+published bound.
+
+\begin{theorem}[Lamzouri, Li and Soundararajan {\cite[Theorem~1.5]{LLS}}]\label{thm:lls}
+Assume the Riemann hypothesis for $L(s,\chi)$, where $\chi$ is a primitive character
+modulo $q\ge10^{10}$. Then
+\[
+ \frac1{|L(1,\chi)|}\le B(q):=\frac{12e^{\gamma}}{\pi^2}\Bigl(\log\log q-\log2+\frac12
+ +\frac1{\log\log q}+\frac{14\log\log q}{\log q}\Bigr).
+\]
+\end{theorem}
+
+\subsection*{Statements}
+
+\begin{theorem}[Large discriminants; \stG]\label{thm:large}
+Let $d$ be of ERD type with discriminant $D\ge10^{10}$. Then
+\[
+ h(d)\ \ge\ \frac{\sqrt D}{4\log(2\sqrt d+3)\,B(D)}\ \ge\ 183 .
+\]
+\end{theorem}
+
+\begin{theorem}[Census; \stG]\label{thm:census}
+The real quadratic fields of ERD type with class number at most six are exactly the
+$693$ fields $\Q(\sqrt d)$ with $d$ in the lists of Section~\ref{sec:tables}. Their
+distribution is given in Table~\ref{tab:counts}. In particular the largest ERD-type $d$
+with $h(d)=1,2,3,4,5,6$ is $1757$, $14405$, $20733$, $59597$, $94853$, $207917$
+respectively.
+\end{theorem}
+
+\begin{theorem}[Finite part; \stU]\label{thm:finite}
+Every squarefree $d$ of ERD type with discriminant $D<10^{10}$ and $h(d)\le6$ is in the
+lists of Section~\ref{sec:tables}, and every $d$ in those lists has the class number stated
+there.
+\end{theorem}
+
+\begin{table}[ht]
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$h$ & fields & with $-n<r\le n$ & with $|r|\in\{1,4\}$ & largest $d$\\
+\midrule
+1 & 43 & 38 & 16 & 1757\\
+2 & 107 & 103 & 28 & 14405\\
+3 & 59 & 56 & 14 & 20733\\
+4 & 227 & 215 & 49 & 59597\\
+5 & 62 & 60 & 15 & 94853\\
+6 & 195 & 190 & 30 & 207917\\
+\midrule
+total & 693 & 662 & 152 &\\
+\bottomrule
+\end{tabular}
+\caption{ERD-type real quadratic fields of class number at most six. The third column
+counts the fields that have a representation $d=n^2+r$ with $-n<r\le n$; the others arise
+only from $r=\pm4n/3$. The fourth column counts those of narrow Richaud--Degert type.}
+\label{tab:counts}
+\end{table}
+
+Theorem~\ref{thm:census} is the conjunction of Theorems~\ref{thm:large}
+and~\ref{thm:finite}. For $h=1$ the list is the list of $43$ fields of Mollin and Williams
+\cite{MW90}; they proved it complete with one possible exception, which the generalized
+Riemann hypothesis excludes. The same authors treated $h=2$ in the same way
+\cite{MW91,MW95}, and the count of $107$ fields found here agrees with the number quoted
+in \cite{Mo}. Unconditionally, only subfamilies have been settled, beginning with Bir\'o's
+proofs of the conjectures of Yokoi and Chowla \cite{Bi03a,Bi03b}. We have not found
+lists for $h=3,4,5,6$ in the literature available to us; \cite{Mo} mentions lists ``of
+various class numbers'' made in the 1980s and refers to the monograph \cite{MoQ}, which
+we could not consult, so for these class numbers we claim the proof and the tables, not
+priority. The argument for the finite part differs from that of \cite{MW90}, which rests
+on Tatuzawa's theorem: here a field is discarded by Corollary~\ref{cor:witness} alone,
+and the analytic input is the explicit bound of Theorem~\ref{thm:lls}.
+
+Theorem~\ref{thm:large} shows more: for every $H\le182$ the ERD-type fields of class number
+at most $H$ have $D<10^{10}$, so each such class number problem is a finite computation.
+The bound grows quickly; it exceeds $532$ at $D=10^{11}$ and $1557$ at $D=10^{12}$.
+
+\section{Units and generators}
+
+\begin{lemma}[The unit; \stU]\label{lem:unit}
+Let $d=n^2+r$ be of ERD type. Then
+\[
+ \eta=\frac{(n+\sqrt d)^2}{|r|}
+\]
+is a unit of $\OO_K$ of norm $1$ with $\eta>1$,
+\[
+ \eta+\eta^{-1}=\frac{4n^2}{|r|}+2\,\mathrm{sgn}(r),\qquad
+ \eta\le(2\sqrt d+3)^2 .
+\]
+Consequently $R\le\log\eta\le2\log(2\sqrt d+3)$.
+\end{lemma}
+
+\begin{proof}
+The conjugate of $\eta$ is $\eta'=(n-\sqrt d)^2/|r|$. Then
+$\eta\eta'=(n^2-d)^2/r^2=1$ and $\eta+\eta'=(2n^2+2d)/|r|=(4n^2+2r)/|r|$, an integer
+because $r\mid4n$. So $\eta$ is a root of a monic integer polynomial with constant term
+$1$, hence a unit of norm $1$, and $\eta^{-1}=\eta'$. Since $n+\sqrt d>|n-\sqrt d|$ we have
+$\eta>\eta'>0$, so $\eta>1$. From $|r|\le4n$ we get $d\ge n^2-4n$, that is
+$n\le2+\sqrt{d+4}$. For $d\ge3$ this gives $n\le3+\sqrt d$, because
+$\sqrt{d+4}-\sqrt d=4/(\sqrt{d+4}+\sqrt d)\le1$; for $d=2$ it gives $n\le4<3+\sqrt2$.
+Hence $\eta\le(n+\sqrt d)^2\le(2\sqrt d+3)^2$. Finally $\eta$ is a power of the
+fundamental unit with positive exponent, so $R\le\log\eta$.
+\end{proof}
+
+\begin{lemma}[Generators with small coefficients; \stU]\label{lem:generator}
+Let $K$ be a real quadratic field of discriminant $D$, let $\eta>1$ be a unit of $\OO_K$
+and put $T=\eta+\eta^{-1}+2$. Every nonzero principal ideal $\mathfrak a$ of norm $m$ has
+a generator
+\[
+ \beta=\frac{x+y\sqrt D}2,\qquad x,y\in\Z,\quad y\ge0,\quad Dy^2\le mT .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\mathfrak a=(\alpha)$. Since $\eta>1$ there is $k\in\Z$ with
+$\sqrt m\,\eta^{-1/2}\le|\alpha\eta^k|<\sqrt m\,\eta^{1/2}$. Put $\beta=\pm\alpha\eta^k$,
+with the sign chosen below, and write $s=|\beta|$. Then $|\beta'|=m/s$, and
+$y\sqrt D=\beta-\beta'$ gives $|y|\sqrt D\le s+m/s$. The function $s\mapsto s+m/s$ is
+convex, so on the interval $[\sqrt m\,\eta^{-1/2},\sqrt m\,\eta^{1/2}]$ it is at most its
+common value $\sqrt m(\eta^{1/2}+\eta^{-1/2})$ at the endpoints. Squaring gives
+$Dy^2\le m(\eta+2+\eta^{-1})$. Replacing $\beta$ by $-\beta$ if necessary makes $y\ge0$.
+\end{proof}
+
+\begin{corollary}[A test for the order of a prime class; \stU]\label{cor:witness}
+Let $K$, $\eta$, $T$ be as in Lemma~\ref{lem:generator}, let $p$ be a prime that splits in
+$K$, $\pp$ a prime ideal above $p$, and $j\ge1$. If $\pp^j$ is principal, then there are
+integers $x,y$ with
+\begin{equation}\label{eq:pell}
+ x^2-Dy^2=\pm4p^j,\qquad 1\le y\le\sqrt{p^jT/D},
+\end{equation}
+such that $(x+y\sqrt D)/2$ is not divisible by $p$ in $\OO_K$. For odd $p$ this means
+$p\nmid y$; for $p=2$ it means that $y$ is odd or $x\not\equiv y\pmod4$.
+
+Consequently, if for some $H\ge1$ and every $j\in\{1,\dots,H\}$ there is no such pair
+$(x,y)$, then the class of $\pp$ has order greater than $H$, and $h(K)>H$.
+\end{corollary}
+
+\begin{proof}
+Take the generator $\beta=(x+y\sqrt D)/2$ of $\pp^j$ from Lemma~\ref{lem:generator}; its
+norm is $\pm p^j$, which is the equation in \eqref{eq:pell}. If $y=0$ then
+$\beta\in\Q$ and $\pp^j=(\beta)$ equals its conjugate $\bar\pp^{\,j}$, which is false
+because $p$ splits. Since $\pp^j$ is not divisible by $(p)=\pp\bar\pp$, the element
+$\beta$ is not divisible by $p$. Let $p$ be odd. If $p\mid y$ then $p\mid x^2$, so
+$p\mid x$, and $\beta/p=(x/p+(y/p)\sqrt D)/2$ lies in $\OO_K$ because $x/p\equiv x$ and
+$y/p\equiv y$ modulo $2$; conversely $p\nmid y$ implies $p\nmid\beta$. Let $p=2$. Then
+$D\equiv1\pmod8$ and $x\equiv y\pmod2$. If $y$ is odd then $\beta/2\notin\OO_K$. If $y$
+is even then $\beta/2=(x/2+(y/2)\sqrt D)/2$ lies in $\OO_K$ exactly when
+$x/2\equiv y/2\pmod2$. The last assertion follows because the order of the class of
+$\pp$ divides $h(K)$.
+\end{proof}
+
+For a field of ERD type we use the unit of Lemma~\ref{lem:unit}, for which
+$T=4n^2/|r|+2+2\,\mathrm{sgn}(r)$. Then $p^jT/D$ is about $4p^j/|r|$ or $p^j/|r|$, so the
+range of $y$ in \eqref{eq:pell} does not grow with $d$.
+
+\section{The analytic bound: proof of Theorem 1.2}
+
+Dirichlet's class number formula for a real quadratic field is
+$h(d)\,R=\tfrac12\sqrt D\,L(1,\chi_D)$, and $L(1,\chi_D)>0$. The character $\chi_D$ is
+primitive modulo $D$, so for $D\ge10^{10}$ Theorem~\ref{thm:lls} and the input give
+$L(1,\chi_D)\ge1/B(D)$. With $R\le2\log(2\sqrt d+3)$ from Lemma~\ref{lem:unit},
+\[
+ h(d)=\frac{\sqrt D\,L(1,\chi_D)}{2R}\ \ge\ \frac{\sqrt D}{4\log(2\sqrt d+3)\,B(D)}
+ \ \ge\ g(D):=\frac{\sqrt D}{4\log(2\sqrt D+3)\,B(D)} .
+\]
+At $D=10^{10}$ one has $12e^\gamma/\pi^2=2.16552\ldots$, $B(D)=11.1944\ldots$ and
+$g(D)=182.96\ldots$. (These values, and the monotonicity proved next, are also checked
+numerically by \path{verify/analytic_bound.py}.) It remains to see that $g$ is increasing for $D\ge10^{10}$. Write
+$\ell=\log D\ge23$ and $B(D)=c\,b(\ell)$ with $c=12e^\gamma/\pi^2$ and
+$b(\ell)=\log\ell-\log2+\tfrac12+1/\log\ell+14\log\ell/\ell$. Then
+$b(\ell)>\log\ell-0.2>2.9$ and
+\[
+ b'(\ell)=\frac1\ell-\frac1{\ell\log^2\ell}+\frac{14(1-\log\ell)}{\ell^2}<\frac1\ell<0.05,
+\]
+so that, using $\log(2\sqrt D+3)>12$,
+\[
+ \frac{d}{d\ell}\log g=\frac12-\frac{\sqrt D}{(2\sqrt D+3)\log(2\sqrt D+3)}-\frac{b'(\ell)}{b(\ell)}
+ \ \ge\ \frac12-\frac1{2\cdot12}-\frac{0.05}{2.9}>0 .
+\]
+So $h(d)\ge g(D)\ge g(10^{10})>182.9$, and $h(d)$ is an integer. \qed
+
+\section{The finite computation: proof of Theorem 1.4}\label{sec:finite}
+
+The proof is a finite computation, carried out by the script
+\path{verify/erd_census.py}; its output is \path{verify/outputs/erd_census.txt}, and
+the full data are in \path{verify/outputs/erd_census.json}.
+
+\subsection*{Enumeration}
+If $d=n^2+r$ is of ERD type with $D<10^{10}$ then $n\le2+\sqrt{d+4}\le100002$. The script
+lists all pairs $(n,r)$ with $1\le n\le100003$, $r\mid4n$, $r\ne0$, $d=n^2+r\ge2$,
+$4\nmid d$ and $D<10^{10}$, where $D=d$ or $4d$ according to $d\bmod4$. There are
+$1\,819\,414$ pairs. Squarefreeness of $d$ is not tested at this stage.
+
+\subsection*{The filter}
+For each pair and each prime $p\le89$ with $\chi_D(p)=1$, the script searches for a
+solution of \eqref{eq:pell} satisfying the divisibility condition of
+Corollary~\ref{cor:witness}, for $j=1,\dots,6$. If for some $p$ there is none for any $j$,
+the pair is discarded: when $d$ is squarefree, Corollary~\ref{cor:witness} with $H=6$ shows
+$h(d)>6$, and when $d$ is not squarefree the pair is irrelevant. A pair is kept whenever
+the test is inconclusive, so the filter can only err by keeping too much. The range of $y$
+is taken one unit longer than in \eqref{eq:pell}, which is harmless. The numbers $Dy^2$
+exceed $2^{63}$ for the larger primes; the script locates the candidate $x$ in floating
+point, where the error is far below $1$, and verifies $x^2-Dy^2\mp4p^j=0$ in $64$-bit
+integer arithmetic modulo $2^{64}$, which decides the equation because the left side is
+smaller than $2^{63}$ in absolute value for $x$ within $1$ of the square root. The filter
+discards all but $3025$ pairs. They represent $2527$ values of $d$, of which $1836$ are
+squarefree.
+
+\subsection*{Exact class numbers}
+For a fundamental discriminant $D>0$ call $\gamma=(b+\sqrt D)/(2a)$, with integers $a>0$,
+$b$ and $4a\mid D-b^2$, \emph{reduced} if $\gamma>1$ and $-1<\gamma'<0$. The
+continued-fraction map $\gamma\mapsto1/(\gamma-\lfloor\gamma\rfloor)$ permutes the finite
+set of reduced numbers of discriminant $D$. Its cycles correspond bijectively to the
+ideal classes of $K$ (in the wide sense), the cycle of $\gamma$ going to the class of
+$a\Z+\tfrac12(b+\sqrt D)\Z$, and the product of the numbers in the principal cycle, the
+one containing the reduced number with $a=1$, is the fundamental unit; see
+\cite[Chapter~5]{Co93} and \cite{BV07}. For $1821$ of the $1836$ squarefree survivors the
+script enumerates the reduced numbers and counts the cycles. The other $15$ have
+$D>3\cdot10^7$ and a discriminant with $t\ge5$ prime divisors; for them genus theory gives
+$2^{t-2}\mid h(d)$, hence $h(d)\ge8$. The class numbers found are
+\begin{gather*}
+\begin{array}{r|rrrrrrrrrrr}
+h & 1&2&3&4&5&6&8&9&12&16&18\\ \hline
+\text{fields} & 43&107&59&227&62&195&232&3&261&180&13
+\end{array}\\[4pt]
+\begin{array}{r|rrrrrrrrrrr}
+h & 24&25&32&36&48&64&72&96&128&144&640\\ \hline
+\text{fields} & 199&3&56&29&67&24&29&14&1&16&1
+\end{array}
+\end{gather*}
+The fields with $h\le6$ are those of Section~\ref{sec:tables}. This proves
+Theorem~\ref{thm:finite}.
+
+\subsection*{Checks}
+The script makes three checks that are not part of the proof. First, for each of the
+$1821$ fields it recomputes $h$ in floating point from the class number formula, with $R$
+read off the principal cycle and
+\[
+ L(1,\chi_D)=\sum_{n\ge1}\chi_D(n)\Bigl(\frac{\operatorname{erfc}(n\sqrt{\pi/D})}{n}
+ +\frac{E_1(\pi n^2/D)}{\sqrt D}\Bigr);
+\]
+the largest deviation from the cycle count is $1.2\cdot10^{-13}$. Secondly, it confirms
+for each field that $\log\eta/R$ is a positive integer and that
+$\log\eta\le2\log(2\sqrt d+3)$, as in Lemma~\ref{lem:unit}. Thirdly, the cycle count
+reproduces the classical table of class numbers for all squarefree $d<100$. In addition,
+the list for $h=1$ agrees with the published list \cite{MW90}.
+
+\begin{remarks}
+(i) In each of the $1128$ survivors with $h>6$, every prime $p\le89$ that splits has a
+class of order at most six: a solution of \eqref{eq:pell} that is not divisible by $p$
+generates $\pp^j$ or its conjugate. All of them have class number of the form $2^a3^b$
+or $25$, with one exception, $d=2144893967=46313^2-2$ with $h=640$. In that field no
+prime $p\le89$ splits ($2$ and $41$ ramify, the other $22$ are inert), so the filter is
+vacuous for it, and $L(1,\chi_D)=0.3065\ldots$ .
+
+(ii) The method extends to larger $H$ as long as the search \eqref{eq:pell}, whose length
+is about $p^{H/2}$, stays feasible, or after replacing it by a reduction of the ideal
+$\pp^j$. By Theorem~\ref{thm:large} no new analytic input is needed up to $H=182$.
+
+(iii) The hypothesis is used for real primitive characters only, and only for
+$D\ge10^{10}$. Without it, Theorem~\ref{thm:finite} still holds: an ERD-type field of
+class number at most six outside the lists has $D\ge10^{10}$ and
+$L(1,\chi_D)<6/(183\,B(D))$, so $L(s,\chi_D)$ violates the Riemann hypothesis. We have
+not tried to bound the number of such fields unconditionally; Tatuzawa's theorem, as
+used in \cite{MW90}, would be the natural tool.
+\end{remarks}
+
+\section{The lists}\label{sec:tables}
+Each list gives the squarefree $d$ of ERD type with the stated class number $h=h(d)$.
+\input{tables}
+
+\begin{thebibliography}{MW90}\small
+\bibitem[Art]{Art} \emph{Beyond the Riemann hypothesis for Dirichlet $L$-functions:
+consequences, transfers and limits}, ProveIt repository,
+\path{Analysis/GeneralizedRiemannHypothesis/Article/article.pdf}, 2026.
+\bibitem[Bi03a]{Bi03a} A.~Bir\'o, Yokoi's conjecture, \emph{Acta Arith.} 106 (2003), 85--104.
+\bibitem[Bi03b]{Bi03b} A.~Bir\'o, Chowla's conjecture, \emph{Acta Arith.} 107 (2003), 179--194.
+\bibitem[BV07]{BV07} J.~Buchmann and U.~Vollmer, \emph{Binary quadratic forms: an
+algorithmic approach}, Springer, 2007.
+\bibitem[Co93]{Co93} H.~Cohen, \emph{A course in computational algebraic number theory},
+Graduate Texts in Math. 138, Springer, 1993.
+\bibitem[LLS]{LLS} Y.~Lamzouri, X.~Li and K.~Soundararajan, Conditional bounds for the least
+quadratic non-residue and related problems, \emph{Math. Comp.} 84 (2015), 2391--2412;
+statements as in arXiv:1309.3595v3.
+\bibitem[MW90]{MW90} R.~A.~Mollin and H.~C.~Williams, Solution of the class number one
+problem for real quadratic fields of extended Richaud--Degert type (with one possible
+exception), in \emph{Number Theory} (R.~A.~Mollin, ed.), de Gruyter, 1990, 417--425.
+\bibitem[Mo]{Mo} R.~A.~Mollin, Class number two for real quadratic fields of
+Richaud--Degert type, \emph{Serdica Math. J.}; \url{https://core.ac.uk/download/62662072.pdf}.
+\bibitem[MoQ]{MoQ} R.~A.~Mollin, \emph{Quadratics}, CRC Press, 1996.
+\bibitem[MW91]{MW91} R.~A.~Mollin and H.~C.~Williams, On a solution of a class number two
+problem for a family of real quadratic fields, in \emph{Computational Number Theory},
+de Gruyter, 1991, 95--101.
+\bibitem[MW95]{MW95} R.~A.~Mollin and H.~C.~Williams, Proof, disproof and advances
+concerning certain conjectures on real quadratic fields, \emph{Canad. J. Math.} 47 (1995),
+1023--1036.
+\end{thebibliography}
+\end{document}

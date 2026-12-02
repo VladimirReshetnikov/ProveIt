@@ -1,0 +1,958 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,microtype,enumitem,graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,breaklinks=true]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Low-rank Gaussian arithmetic complexity}
+\fancyhead[R]{\small Conditional research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Id}{I}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ph}{\Phi}
+\newcommand{\Ps}{\Psi}
+\newcommand{\jet}[2]{[t^{#1}]\,#2}
+\newcommand{\srccommit}{\texttt{56e6db45775ae9f89aa70c3a2a6f68da11a805c8}}
+\hypersetup{pdftitle={Exact arithmetic complexity of low-rank Gaussian normalization},pdfauthor={Research note prepared for Vladimir Reshetnikov},pdfsubject={Conditional exact arithmetic exponents and finite-jet reductions}}
+\title{Exact arithmetic complexity of low-rank Gaussian normalization\\[0.4em]
+\large A curved rank law, a square-root threshold for full inversion,\\and lower bounds arbitrarily close to the identity}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the exact rectangular matrix-multiplication exponents recorded in the
+ProveIt theorem catalog, we determine the exact arithmetic exponents of several
+basic computations for a matrix supplied as $Q=I_n+XX^T$, where
+$X\in\RR^{n\times r}$ and $r=\lfloor n^\rho\rfloor$, $0\le\rho\le1$.
+The scalar determinant, its reciprocal, the latent posterior covariance
+$(I_r+X^TX)^{-1}$, and the entire score factor $X(I_r+X^TX)^{-1}$ have exponent
+$\Phi(\rho)=1+\rho+\rho^2/4$.
+Writing the entire inverse $Q^{-1}$ instead has exponent
+$\Psi(\rho)=2$ for $\rho\le1/2$ and
+$\Psi(\rho)=1+\rho+1/(4\rho)$ for $\rho\ge1/2$.
+The lower bounds hold even when every eigenvalue of $Q$ lies in
+$[1,1+\eta_n)$ for an arbitrarily prescribed positive sequence $\eta_n$.
+The new reduction extracts a rectangular matrix product from the quadratic
+Taylor coefficient of a gradient of a single scalar determinant.
+Automatic differentiation and truncated arithmetic incur constant overhead;
+there is no interpolation with a number of evaluations growing with rank.
+The same scalar exponent also holds for the actual Gaussian normalizer and
+the log determinant when smooth elementary scalar gates are allowed.
+All statements concern exact, unit-cost straight-line programs defined
+throughout the promised input neighborhood. They do not assert
+bit-complexity or numerical approximation lower bounds.
+\end{abstract}
+\vspace{0.5em}
+\noindent\textbf{Status.} This is a conditional mathematical derivation from a
+source theorem accepted as a premise at the user's request. The reduction
+lemmas and consequences are proved here. The imported exponent theorem is
+not reproved or independently certified here. The accompanying computations
+check finite identities and exponent algebra; they are not a formal proof.
+
+\begingroup\footnotesize\tableofcontents\endgroup
+\newpage
+
+\section{The result and its significance}
+\label{sec:intro}
+
+Low-rank covariance models are commonly represented by a rectangular factor
+rather than an $n\times n$ array. For a factor $X\in\RR^{n\times r}$, consider
+\begin{equation}\label{eq:targets}
+ Q(X)=I_n+XX^T,\qquad
+ D(X)=\det Q(X),\qquad
+ H(X)=(I_r+X^TX)^{-1},\qquad
+ S(X)=XH(X).
+\end{equation}
+The factor contains $nr$ numbers. The determinant is one number, the latent
+covariance $H$ contains $r^2$ numbers, and the full inverse $Q^{-1}$ contains
+$n^2$ numbers. These different output sizes turn out to have genuinely
+different optimal arithmetic exponents.
+
+For $r=\lfloor n^\rho\rfloor$, define
+\begin{align}
+ \Ph(\rho)&=1+\rho+\frac{\rho^2}{4}, &&0\le\rho\le1,\label{eq:phi}\\
+ \Ps(\rho)&=\begin{cases}
+ 2,&0\le\rho\le\tfrac12,\\
+ 1+\rho+\dfrac1{4\rho},&\tfrac12\le\rho\le1.
+ \end{cases}\label{eq:psi}
+\end{align}
+Here and throughout, an ``exact exponent $a$'' means upper bounds
+$O_\eps(n^{a+\eps})$ for every fixed $\eps>0$, together with the impossibility
+of a family of programs of cost $O(n^{a-\eps})$ for any fixed $\eps>0$.
+It does not mean that an $O(n^a)$ algorithm is supplied.
+
+\begin{theorem}[Main exponent theorem]\label{thm:main}
+Assume the catalogued rectangular exponent law, Assumption~\ref{ass:rect}.
+Fix $0\le\rho\le1$, put $r=\lfloor n^\rho\rfloor$, and let $\eta_n>0$ be
+any prescribed sequence. In the arithmetic model of
+Definition~\ref{def:model}, on the promise
+\begin{equation}\label{eq:promise}
+ \norm X_2<\sqrt{\eta_n},
+\end{equation}
+each of the four problems
+\[
+ D(X),\qquad D(X)^{-1},\qquad H(X),\qquad S(X)
+\]
+has exact exponent $\Ph(\rho)$. Explicitly producing all entries of
+$Q(X)^{-1}$ has exact exponent $\Ps(\rho)$.
+The same conclusions hold without the promise. Every upper bound is attained
+by programs whose divisions are defined for all real $X$.
+\end{theorem}
+
+The conditioning restriction in this theorem is unusually strong. Under
+\eqref{eq:promise},
+\begin{equation}\label{eq:spectrum}
+ 1\le\lambda_i(Q)<1+\eta_n,\qquad \kappa_2(Q)<1+\eta_n.
+\end{equation}
+Thus the bounds persist when $\eta_n$ tends to zero, even very quickly.
+There is no ill-conditioned inverse hidden in the input family.
+The source of the lower bound is exact algebraic information in arbitrarily
+small perturbations, not numerical instability.
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$\rho$ & Rank scale & Input exponent & $\Ph(\rho)$ & $\Ps(\rho)$\\
+\midrule
+$0$ & $1$ & $1$ & $1$ & $2$\\
+$1/4$ & $n^{1/4}$ & $5/4$ & $81/64=1.265625$ & $2$\\
+$1/2$ & $\sqrt n$ & $3/2$ & $25/16=1.5625$ & $2$\\
+$3/4$ & $n^{3/4}$ & $7/4$ & $121/64=1.890625$ & $25/12$\\
+$1$ & $n$ & $2$ & $9/4$ & $9/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.91\linewidth]{figures/exponent_curves.pdf}
+\caption{The exact exponents under the catalogued premise. The scalar
+determinant and latent tasks follow $\Phi$; a fully written inverse follows
+$\Psi$. Input size and full-matrix output size are shown for comparison.}
+\label{fig:curves}
+\end{figure}
+
+\begin{corollary}[Two distinct thresholds]\label{cor:thresholds}
+Under Assumption~\ref{ass:rect}:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item The scalar determinant has a strictly larger exponent than its input
+size for every fixed $\rho>0$. The gap is exactly $\rho^2/4$.
+\item Full inversion has exponent $2$ exactly for $0\le\rho\le1/2$.
+For $\rho>1/2$, its excess over output size is
+\[
+ \Ps(\rho)-2=\frac{(2\rho-1)^2}{4\rho}>0.
+\]
+\item The scalar determinant has exponent below $2$ exactly when
+$\rho<2\sqrt2-2$. Consequently, throughout
+\[
+ \frac12<\rho<2\sqrt2-2=0.828427\ldots,
+\]
+normalization is strictly subquadratic in $n$ while full inversion is
+strictly superquadratic in $n$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Subtract $1+\rho$ from \eqref{eq:phi}; subtract $2$ from the second branch
+of \eqref{eq:psi}; and solve $1+\rho+\rho^2/4<2$.
+\end{proof}
+
+\section{Source premise and computation model}
+\label{sec:premise}
+
+\subsection{The imported rectangular law}
+
+For nonnegative real $a,b,c$, let $\omega_{\RR}(a,b,c)$ be the exponent
+for multiplying an $\lceil N^a\rceil\times\lceil N^b\rceil$ matrix by an
+$\lceil N^b\rceil\times\lceil N^c\rceil$ matrix over $\RR$ using formally
+correct division-free arithmetic programs. The catalog records an exact formula for these
+exponents. The package \emph{The exact asymptotic sum formula for matrix
+multiplication} states the corresponding asymptotic-rank premise and
+explains its equivalence to arithmetic exponents in its appendix
+\cite{ProveItSum}. The catalog's \texttt{web} entry for family 379.6 and
+its associated Lean-declaration file identify the upstream comparator
+declaration \texttt{rectangular\_exponent}, its proof-source file, and
+the scope note for family 379
+\cite{ProveItWeb379,OpenAIComparator,OpenAIScope}.
+
+\begin{assumption}[Catalogued rectangular exponent law]\label{ass:rect}
+For every $a,b,c>0$,
+\begin{equation}\label{eq:omega}
+ \omega_{\RR}(a,b,c)=\Omega(a,b,c)
+ =\begin{cases}
+ \dfrac{(ab+bc+ca)^2}{4abc},
+ &\text{if }\mathcal T(a,b,c),\\[0.7em]
+ a+b+c-\min\{a,b,c\},&\text{otherwise},
+ \end{cases}
+\end{equation}
+where $\mathcal T(a,b,c)$ means that $a^{-1},b^{-1},c^{-1}$ satisfy
+the triangle inequalities.
+The continuous boundary values are used when a parameter vanishes.
+In particular,
+\begin{align}
+ \Omega(1,\rho,\rho)&=1+\rho+\rho^2/4,&&0\le\rho\le1,\label{eq:smallgram}\\
+ \Omega(1,\rho,1)&=\Ps(\rho),&&0\le\rho\le1,\label{eq:largegram}\\
+ \Omega(\rho,\rho,\rho)&=9\rho/4.\label{eq:square}
+\end{align}
+\end{assumption}
+
+These are assumptions here, including their lower-bound direction.
+The proof below does not infer an exact exponent from an upper-bound-only
+matrix-multiplication theorem. Nor does it use a numerical value for a
+currently established matrix-multiplication exponent in place of the
+specified premise.
+
+\subsection{Exact arithmetic and promises}
+
+\begin{definition}[Arithmetic model]\label{def:model}
+A program is a finite straight-line computation over $\RR$ using inputs,
+real constants, and gates $+,-,\times,/$.
+Each arithmetic gate has cost one; explicit output writes are also counted.
+Constants may depend on the dimensions and on the prescribed promise.
+A program valid on a promise must compute the required function and have
+every division defined at every input in that promise.
+Programs are nonuniform: a program is allowed for each input dimension.
+\end{definition}
+
+The output-write convention matters for the $n^2$ entries of a full inverse.
+For all other targets here, the output size is no greater than the claimed
+arithmetic exponent. Counting input reads as well leaves every exponent
+unchanged, because $nr\le n^{\Ph(\rho)}$.
+
+The promise in \eqref{eq:promise} is an open subset of $\RR^{nr}$.
+A rational program equal to a specified rational function on this open set
+is equal to it as a rational function: after clearing denominators, a real
+polynomial vanishes on an open set and is therefore identically zero.
+Derivatives taken below are consequently derivatives of the target
+function, not just derivatives of a coinciding numerical value.
+
+Requiring the program to be defined throughout its promise also makes
+the Taylor computations below legitimate. Every denominator has a nonzero
+constant term at the chosen center. This paper does not claim a lower bound
+for arbitrary comparison-based or branching algebraic decision trees, or
+for circuits permitted to have poles at points of the stated promise.
+
+\begin{remark}[Meaning of a shrinking neighborhood]\label{rem:shrinking}
+The sequence $\eta_n$ is fixed before choosing the family of programs.
+It is not an extra input to be read in binary. Arithmetic complexity counts
+multiplication by very small or very large nonzero constants at unit cost.
+Thus the conclusion for rapidly shrinking $\eta_n$ is an exact-arithmetic
+statement; it supplies no bound on the number of bits needed to represent
+the constants, intermediate results, or answers.
+\end{remark}
+
+\section{Two constant-overhead tools}
+\label{sec:tools}
+
+\subsection{Reverse differentiation}
+
+\begin{lemma}[All first derivatives at constant overhead]\label{lem:ad}
+If a scalar rational function $f$ is computed by a program with $s$ gates,
+then $f$ and all its input derivatives can be computed with $O(s)$
+arithmetic gates, with a universal implicit constant.
+The differentiated program is defined wherever the original one is.
+Unused input derivatives may be represented by the constant zero.
+\end{lemma}
+\begin{proof}
+Record the original intermediate values in a forward pass. Give the output
+adjoint value one and the other adjoints zero. Process the gates in reverse
+order, accumulating the chain-rule contributions. If a gate is $z=u+v$,
+its adjoint contributes itself to both input adjoints. If $z=uv$, its
+adjoint contributes $v\bar z$ and $u\bar z$. If $z=u/v$, it contributes
+$\bar z/v$ and $-u\bar z/v^2$.
+Each gate introduces a constant number of operations and at most two
+accumulations. Existing denominators are only multiplied or squared, so no
+new zero denominator arises. This is the reverse-mode construction of
+Baur and Strassen \cite{BaurStrassen}; the argument also proves the
+constant-overhead statement in the all-operations model used here.
+\end{proof}
+
+\subsection{Second-order truncated arithmetic}
+
+\begin{lemma}[Quadratic coefficients without interpolation]\label{lem:jet}
+Let a rational program with $s$ gates be defined at a fixed input $x_0$.
+Substitute input paths of the form $x_0+t v$, where each coordinate of $v$
+is a variable, a constant, or zero. Every coefficient through degree two
+in its outputs can be computed by a division-free program in the entries
+of $v$ using $O(s)$ arithmetic gates, apart from output selection and
+scaling costs. The implicit constant is independent of the number of
+inputs and of the degrees of the output rational functions.
+\end{lemma}
+\begin{proof}
+Evaluate the program in $\RR[t]/(t^3)$, representing a value by its three
+coefficients $(a_0,a_1,a_2)$. Addition is coordinatewise, and multiplication
+uses
+\[
+ (ab)_0=a_0b_0,\quad
+ (ab)_1=a_0b_1+a_1b_0,\quad
+ (ab)_2=a_0b_2+a_1b_1+a_2b_0.
+\]
+If $b_0\ne0$, division $c=a/b$ is computed by
+\[
+ c_0=a_0/b_0,\quad
+ c_1=(a_1-b_1c_0)/b_0,\quad
+ c_2=(a_2-b_1c_1-b_2c_0)/b_0.
+\]
+Each original gate therefore costs a bounded number of gates.
+Every constant coefficient is its value at $x_0$, independent of $v$;
+in particular each $b_0$ is a nonzero real constant. The divisions in
+these coefficient computations are thus multiplication by fixed real
+constants, so the resulting program in $v$ is division-free.
+\end{proof}
+
+\begin{remark}[Why the coefficient argument is essential]
+An attempt to extract the coefficient by evaluating a determinant polynomial
+at many scalar points would generally require a number of evaluations
+growing with $r$. That additional factor would alter the exponent.
+Lemma~\ref{lem:jet} accesses the known program gate by gate; it is not a
+black-box oracle reduction. It retains only three coefficients at every
+gate, irrespective of the determinant's degree.
+\end{remark}
+
+\section{Matching upper bounds}
+\label{sec:upper}
+
+The determinant identity and the inverse identity needed here are
+\begin{align}
+ \det(I_n+XX^T)&=\det(I_r+X^TX),\label{eq:sylvester}\\
+ (I_n+XX^T)^{-1}&=I_n-X(I_r+X^TX)^{-1}X^T.\label{eq:woodbury}
+\end{align}
+For completeness, \eqref{eq:sylvester} follows by computing the determinant
+of the block matrix $\left(\begin{smallmatrix}I_n&X\\-X^T&I_r\end{smallmatrix}\right)$
+using either diagonal block as the pivot. Multiplying the right side of
+\eqref{eq:woodbury} by $I_n+XX^T$ verifies \eqref{eq:woodbury} directly.
+
+\begin{lemma}[Positive definite determinant and inverse]\label{lem:spd}
+Under Assumption~\ref{ass:rect}, the determinant and inverse of a real
+positive definite $q\times q$ matrix can be computed in
+$O_\eps(q^{9/4+\eps})$ operations by straight-line programs whose divisions
+are defined on every such matrix.
+\end{lemma}
+\begin{proof}
+Split the matrix into two nearly equal square diagonal blocks:
+$A=\left(\begin{smallmatrix}B&C\\C^T&E\end{smallmatrix}\right)$.
+Both $B$ and its Schur complement $T=E-C^TB^{-1}C$ are positive definite.
+Recursively compute their determinants and inverses, using
+\[
+ \det A=\det B\det T
+\]
+and the usual block inverse, which follows by multiplying block triangular
+elimination matrices. Every scalar division at a leaf divides by a
+strictly positive pivot. Matrix products use the division-free programs of
+Assumption~\ref{ass:rect}; at size $q$ they cost
+$O_\eps(q^{9/4+\eps})$ by the premise; the recurrence is
+$T(q)\le2T(\lceil q/2\rceil)+O_\eps(q^{9/4+\eps})$.
+Its solution has the asserted bound. The splitting schedule is fixed by
+$q$ and involves no pivot search or comparison.
+\end{proof}
+
+\begin{proposition}[Upper bounds for the latent tasks]\label{prop:latentupper}
+The four latent tasks in Theorem~\ref{thm:main} have upper exponent
+$\Ph(\rho)$, without a norm restriction.
+\end{proposition}
+\begin{proof}
+First form $K=X^TX$, at exponent
+$\Omega(\rho,1,\rho)=\Ph(\rho)$. Then $A=I_r+K$ is positive definite.
+Lemma~\ref{lem:spd} computes $\det A$ and $A^{-1}$ at exponent $9\rho/4$.
+This is no greater than $\Ph(\rho)$, since
+\begin{equation}\label{eq:comparison}
+ \Ph(\rho)-\frac{9\rho}{4}
+ =\frac{(\rho-1)(\rho-4)}4\ge0\qquad(0\le\rho\le1).
+\end{equation}
+One further scalar division gives $D^{-1}$. The product $XA^{-1}$ has
+exponent $\Omega(1,\rho,\rho)=\Ph(\rho)$ and gives $S$.
+At $\rho=0$, the same algorithm reduces to a sum of squares and scalar
+operations, with linear cost.
+\end{proof}
+
+\begin{proposition}[Upper bound for full inversion]\label{prop:inverseupper}
+Producing all entries of $Q^{-1}$ has upper exponent $\Ps(\rho)$.
+\end{proposition}
+\begin{proof}
+After the preceding computation, form $SX^T$ and use
+\eqref{eq:woodbury}. This last matrix multiplication has exponent
+$\Omega(1,\rho,1)=\Ps(\rho)$. It dominates the previous work:
+if $\rho\le1/2$, then $\Ph(\rho)\le25/16<2$;
+if $1/2\le\rho\le1$, then
+\[
+ \Ps(\rho)-\Ph(\rho)=\frac{1-\rho^3}{4\rho}\ge0.
+\]
+Writing the $n^2$ answers costs $O(n^2)$, also within the bound.
+\end{proof}
+
+\section{A rectangular product inside one scalar determinant}
+\label{sec:detlower}
+
+This section supplies the main new reduction. A determinant's gradient
+contains an inverse, but directly inverting that inverse would introduce
+additional matrix work. Instead, a quadratic coefficient of a carefully
+chosen gradient contains the desired product immediately.
+
+\begin{lemma}[The determinant gradient identity]\label{lem:gradient}
+Let $U\in\RR^{m\times R}$ and $Y\in\RR^{R\times R}$, and define
+\[
+ F(U,Y)=\det(I_R+U^TU+Y^TY).
+\]
+For a nonzero real $\delta$, put $a=1+\delta^2$ and $G=U^TU$.
+Then, as a formal Taylor expansion at $t=0$,
+\begin{equation}\label{eq:gradientjet}
+ \nabla_Y F(tU,\delta I_R)
+ =2\delta\left[a^{R-1}I_R+
+ t^2a^{R-2}\bigl((\tr G)I_R-G\bigr)\right]+O(t^4).
+\end{equation}
+In particular, for $i\ne j$,
+\begin{equation}\label{eq:offdiag}
+ \jet2{\frac{\partial F}{\partial Y_{ij}}(tU,\delta I_R)}
+ =-2\delta a^{R-2}(U^TU)_{ij}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $M=I_R+U^TU+Y^TY$, the determinant differential is
+$d\det M=\det M\,\tr(M^{-1}dM)$. Since $M^{-1}$ is symmetric,
+\[
+ \nabla_Y F=2\det(M)Y M^{-1}.
+\]
+At $(tU,\delta I_R)$ we have $M=aI_R+t^2G$, and hence
+\[
+ \det M=a^R\left(1+\frac{t^2}{a}\tr G+O(t^4)\right),\qquad
+ M^{-1}=a^{-1}I_R-t^2a^{-2}G+O(t^4).
+\]
+Multiply these two expansions and $2\delta I_R$ to obtain
+\eqref{eq:gradientjet}. The trace term is diagonal, which gives
+\eqref{eq:offdiag}.
+\end{proof}
+
+\begin{proposition}[Finite reduction from determinant to a rectangular product]
+\label{prop:finitedet}
+Suppose a program with $s$ arithmetic gates computes $D(X)$ for all
+$X\in\RR^{n\times r}$ with $\norm X_2<\sqrt\eta$, where $\eta>0$.
+Let
+\[
+ R=\min\{r,\lfloor n/2\rfloor\},\qquad
+ k=\lfloor R/2\rfloor,\qquad m=n-R,
+\]
+and suppose $R\ge2$. There is a formally correct, division-free program
+for multiplying an arbitrary $k\times m$ matrix by an arbitrary
+$m\times k$ matrix with cost $O(s+R^2)$.
+The constant is universal and independent of $n,r,\eta$.
+\end{proposition}
+\begin{proof}
+Choose a fixed real $0<\delta<\sqrt\eta/2$. In the first $R$ columns
+of $X$, put the block matrix
+\[
+ \begin{pmatrix}tU\\Y\end{pmatrix},\qquad
+ U\in\RR^{m\times R},\quad Y\in\RR^{R\times R},
+\]
+and put zero in any remaining columns. The base input
+$X_0=\left(\begin{smallmatrix}0\\\delta I_R\end{smallmatrix}\right)$
+(with the same zero columns) lies strictly inside the norm ball.
+The restriction of $D$ to these inputs is $F(tU,Y)$ from
+Lemma~\ref{lem:gradient}.
+
+Apply Lemma~\ref{lem:ad} to the scalar program, retaining the derivatives
+with respect to the bottom $R\times R$ input block. Then set
+$Y=\delta I_R$ and apply Lemma~\ref{lem:jet} to the resulting programs.
+All divisions have nonzero constant terms because the original program
+is defined at $X_0$. The degree-two coefficient of each off-diagonal
+derivative gives the corresponding entry of $U^TU$ after multiplication
+by the nonzero fixed scalar $(-2\delta a^{R-2})^{-1}$.
+
+For arbitrary $A\in\RR^{k\times m}$ and $B\in\RR^{m\times k}$ choose
+\begin{equation}\label{eq:Uembed}
+ U=\begin{pmatrix}A^T&B&0\end{pmatrix},
+\end{equation}
+where the final zero block is present only if $R$ is odd.
+The submatrix of $U^TU$ in rows $1,\ldots,k$ and columns
+$k+1,\ldots,2k$ is exactly $AB$. Every one of its entries is
+off-diagonal. Wire substitutions require no arithmetic; the derivative
+and coefficient computations cost $O(s)$; the output scalings cost
+$O(k^2)\le O(R^2)$.
+
+The coefficient expressions are polynomials in the arbitrary entries of
+$A,B$. For every finite choice of those entries the path remains inside
+the promise for sufficiently small real $t$, so the identities proved
+there apply as formal polynomial identities. The resulting program is
+division-free by Lemma~\ref{lem:jet}.
+\end{proof}
+
+\begin{corollary}[Scalar determinant lower exponent]\label{cor:detlower}
+Under Assumption~\ref{ass:rect}, $D$ and $D^{-1}$ each have lower
+exponent $\Ph(\rho)$ on the promise of Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+If $0<\rho\le1$, then $R=\Theta(n^\rho)$, $k=\Theta(n^\rho)$,
+and $m=\Theta(n)$. Constant factors in matrix dimensions do not change
+exponents: padding and partitioning into a constant number of blocks
+relate these products to the ceiling dimensions in the definition of
+$\omega$. Proposition~\ref{prop:finitedet} thus gives
+\[
+ \MM(\Theta(n^\rho),\Theta(n),\Theta(n^\rho))
+ \le O\bigl(s+n^{2\rho}\bigr).
+\]
+By the premise, this product has exponent
+$\Omega(\rho,1,\rho)=\Ph(\rho)$. Moreover
+\[
+ \Ph(\rho)-2\rho=1-\rho+\rho^2/4>0
+ \qquad(0<\rho\le1).
+\]
+An exponent smaller than $\Ph(\rho)$ for $s$ would contradict the
+matrix-multiplication lower exponent. This includes $\rho=1$:
+the choice $R=\lfloor n/2\rfloor$ leaves $m\asymp n$ and avoids
+a disappearing top block.
+
+When $\rho=0$, $r=1$ and $D=1+\sum_{i=1}^nX_i^2$ depends on all
+$n$ inputs. A scalar-output fan-in-two program depending on $n$ inputs
+needs at least $n-1$ arithmetic gates in its output's dependency graph.
+Finally, reciprocal is one division and $D>0$, so a program for either
+$D$ or $D^{-1}$ produces the other at constant additional cost.
+\end{proof}
+
+\section{Posterior covariance and the entire score factor}
+\label{sec:latentlower}
+
+The scalar reduction is the most striking because its output has size
+one. Closely related reductions identify the exact cost of two useful
+matrix outputs without requiring a determinant at all.
+
+\begin{proposition}[Latent covariance and score lower exponents]
+\label{prop:latentlower}
+Under Assumption~\ref{ass:rect}, $H$ and $S$ each have lower exponent
+$\Ph(\rho)$ under \eqref{eq:promise}.
+\end{proposition}
+\begin{proof}
+First consider $H$. Substitute $X=tU$, where $U\in\RR^{n\times r}$.
+At $X=0$ every promised program is defined, and
+\begin{equation}\label{eq:Hjet}
+ H(tU)=I_r-t^2U^TU+O(t^4).
+\end{equation}
+Choose the first $2\lfloor r/2\rfloor$ columns of $U$ as
+$[A^T\ B]$. Lemma~\ref{lem:jet} recovers the corresponding arbitrary
+rectangular product in $O(s+r^2)$ cost. The same exponent comparison
+as in Corollary~\ref{cor:detlower} applies.
+
+For $S$, use the padded input from Proposition~\ref{prop:finitedet}.
+Its bottom active block is
+\begin{equation}\label{eq:Sjet}
+ S_{\rm bottom}(t)=\delta(aI_R+t^2U^TU)^{-1}
+ =\delta a^{-1}I_R-t^2\delta a^{-2}U^TU+O(t^4).
+\end{equation}
+Again Lemma~\ref{lem:jet}, followed by constant rescaling, recovers
+the product in \eqref{eq:Uembed} at cost $O(s+R^2)$.
+
+For $r=1$, $H=(1+\sum X_i^2)^{-1}$ depends on all $n$ inputs,
+which gives the linear lower bound. The vector $S$ has $n$ explicitly
+written entries and therefore has cost at least $n$ in our model.
+\end{proof}
+
+\begin{corollary}[Additional Gaussian information within the same bound]
+\label{cor:extras}
+The determinant, latent posterior covariance, score factor, every diagonal
+entry of $Q^{-1}$, and the gradient $\nabla_X\log D$ can all be produced
+together with upper exponent $\Ph(\rho)$. The combined task has exact
+exponent $\Ph(\rho)$.
+\end{corollary}
+\begin{proof}
+The first three outputs have already been computed. By
+\eqref{eq:woodbury},
+\[
+ (Q^{-1})_{ii}=1-\sum_{j=1}^rS_{ij}X_{ij},
+\]
+so all inverse diagonal entries cost $O(nr)$ more.
+The determinant differential gives $\nabla_X\log D=2S$.
+Although $\log D$ itself is not an arithmetic rational function, its
+gradient is the rational matrix $2S$ and requires no logarithm operation.
+The lower bound for the combined task follows because its output includes
+$D$.
+\end{proof}
+
+\section{The square-root threshold for full inversion}
+\label{sec:inverselower}
+
+\begin{proposition}[Finite reduction from a full inverse]\label{prop:finiteinverse}
+Suppose a program with $s$ arithmetic gates computes every entry of
+$Q(X)^{-1}$ on the norm promise for $X\in\RR^{n\times r}$.
+Put $k=\lfloor n/2\rfloor$. Multiplication of an arbitrary
+$k\times r$ matrix by an arbitrary $r\times k$ matrix admits a
+division-free program of cost $O(s+n^2)$.
+\end{proposition}
+\begin{proof}
+For arbitrary $A\in\RR^{k\times r}$ and $B\in\RR^{r\times k}$,
+put $U=\left(\begin{smallmatrix}A\\B^T\\0\end{smallmatrix}\right)$,
+where the last row is used only if $n$ is odd. At the valid base point
+$X=0$,
+\begin{equation}\label{eq:inversejet}
+ Q(tU)^{-1}=I_n-t^2UU^T+O(t^4).
+\end{equation}
+The degree-two coefficient in the block consisting of the first $k$ rows
+and next $k$ columns is $-AB$. Extract it by
+Lemma~\ref{lem:jet} and negate it.
+\end{proof}
+
+\begin{corollary}[Full inverse lower exponent]\label{cor:inverselower}
+Under Assumption~\ref{ass:rect}, producing the full inverse has lower
+exponent $\Ps(\rho)$ under the norm promise.
+\end{corollary}
+\begin{proof}
+The $n^2$ output writes give the lower exponent $2$ for every $\rho$.
+If $\rho>1/2$, then
+$\Omega(1,\rho,1)=\Ps(\rho)>2$, and
+Proposition~\ref{prop:finiteinverse} gives a product of that exponent
+in cost $O(s+n^2)$. Any smaller exponent for $s$ would contradict
+Assumption~\ref{ass:rect}. At $\rho=1/2$, the output lower bound
+already agrees with the upper bound.
+\end{proof}
+
+This proves the full-inverse part of Theorem~\ref{thm:main}.
+Propositions~\ref{prop:latentupper} and \ref{prop:latentlower}, together
+with Corollary~\ref{cor:detlower}, prove its remaining parts.
+
+\section{Conditioning, full column rank, and Gaussian interpretation}
+\label{sec:gaussian}
+
+\subsection{Arbitrary closeness to the identity}
+
+Every reduction above takes Taylor coefficients at an interior point of
+the promise. In the determinant and score reductions, choose
+$\delta_n>0$ with $\delta_n^2<\eta_n/4$. The operator norm of the base
+factor is $\delta_n$, independently of its number of columns.
+For each fixed perturbation direction $U$, sufficiently small $t$ keeps
+the entire path inside the norm ball. The recovery scalars may depend
+on $n$ and on $\eta_n$, but are nonzero.
+
+This proves persistence under a shrinking promise directly. No compactness
+argument, finite precision argument, or limiting circuit family is being
+used. Only coefficients at a finite order are extracted from the given
+finite program.
+
+\begin{proposition}[The obstruction persists at full column rank]
+\label{prop:fullrank}
+Let $2\le r\le n/2$ and choose $0<\delta<\sqrt\eta/2$.
+The determinant and score reductions are valid even if inputs are
+restricted to a sufficiently small open neighborhood of
+$X_0=\left(\begin{smallmatrix}0\\\delta I_r\end{smallmatrix}\right)$.
+Every factor in this neighborhood has full column rank, and the $r$
+nonzero eigenvalues of $XX^T$ are bounded away from zero.
+A full-inverse reduction on this same neighborhood extracts arbitrary
+products of dimensions
+$\lfloor(n-r)/2\rfloor\times r$ by
+$r\times\lfloor(n-r)/2\rfloor$ with constant gate overhead.
+\end{proposition}
+\begin{proof}
+Full column rank and the spectral assertions follow from continuity of
+singular values at a matrix whose $r$ singular values equal $\delta$.
+The previous determinant and score proofs take coefficients at precisely
+this base point.
+For full inversion, let $m=n-r$ and put
+$X(t)=\left(\begin{smallmatrix}tU\\\delta I_r\end{smallmatrix}\right)$.
+The upper-left $m\times m$ block of the Woodbury identity gives
+\[
+ [Q(X(t))^{-1}]_{1:m,1:m}
+ =I_m-t^2U(aI_r+t^2U^TU)^{-1}U^T
+ =I_m-\frac{t^2}{a}UU^T+O(t^4).
+\]
+Split the rows of $U$ into $A$ and $B^T$ as in
+Proposition~\ref{prop:finiteinverse}. The cross block yields $AB$.
+\end{proof}
+
+For each $0<\rho<1$, the condition $r\le n/2$ holds eventually.
+For the endpoint exponent $\rho=1$, one may take $r=\lfloor n/2\rfloor$;
+constant factors do not change any exponent. Proposition~\ref{prop:fullrank}
+therefore shows that rank deficiency of the factor is not responsible
+for the lower bounds. The main theorem permits rank at most $r$ and
+does not need this additional restriction.
+
+\subsection{An algebraic Gaussian normalizer}
+
+To connect the scalar target with normalization without introducing an
+unpriced transcendental operation, define
+\begin{equation}\label{eq:gaussianintegral}
+ Z(X)=(2\pi)^{-n/2}\int_{\RR^n}
+ \exp\!\left(-\tfrac12z^TQ(X)z\right)\,dz.
+\end{equation}
+An orthogonal change of variables and one-dimensional Gaussian integration
+give $Z(X)=D(X)^{-1/2}$. Consequently the \emph{squared relative
+normalizer} is the rational function
+\begin{equation}\label{eq:Zsquared}
+ Z(X)^2=D(X)^{-1}.
+\end{equation}
+Theorem~\ref{thm:main} identifies the exact arithmetic exponent of
+\eqref{eq:Zsquared}. It does not count a square root as a field operation.
+Section~\ref{sec:smooth} explicitly enlarges the model to allow smooth
+elementary scalar gates and proves a matching lower bound for $Z$ itself,
+as well as for $\log D$.
+
+The matrix $H$ is also the latent posterior covariance in the elementary
+linear Gaussian model with latent vector $u$ of covariance $I_r$,
+observations $y=Xu+\xi$, and independent noise $\xi$ of covariance $I_n$.
+Completing the square in
+$\norm u_2^2+\norm{y-Xu}_2^2$ gives the posterior precision
+$I_r+X^TX$ and hence covariance $H$.
+These interpretations require no extra hypotheses for the algebraic
+theorems.
+
+\section{Actual normalization and log determinants with smooth scalar gates}
+\label{sec:smooth}
+
+Exact Gaussian calculations often use square roots and logarithms directly.
+The finite-order nature of the lower-bound proof lets us include those
+operations without weakening the exponent.
+
+\begin{definition}[Smooth scalar model]\label{def:smooth}
+Enlarge Definition~\ref{def:model} by a fixed collection of scalar gates
+whose arities are bounded by a constant independent of $n$.
+Each gate costs one operation and is three times continuously
+differentiable on an open domain. Every argument tuple attained at
+every promised input must lie in that open domain. The program remains
+a straight-line program, defined and correct throughout the promised neighborhood.
+Real constants are allowed as before.
+\end{definition}
+
+The palette can include $\log$, $\exp$, and positive square root on their
+usual smooth domains. It cannot include a single gate taking an
+unbounded-size matrix as input, and the differentiability requirement
+excludes a nonsmooth branch at the expansion point.
+
+\begin{lemma}[Smooth programs still yield algebraic coefficients]
+\label{lem:smoothjet}
+In the smooth scalar model, the degree-two Taylor coefficients of all
+outputs, and of all first input derivatives of one scalar output, admit
+division-free arithmetic programs in the perturbation directions with
+cost $O(s)$, apart from output costs. The constant depends only on the
+arity bound.
+\end{lemma}
+\begin{proof}
+At every node the constant input tuple $z_0$ is independent of the
+perturbation directions. If
+$z(t)=z_0+t z_1+t^2z_2+o(t^2)$, the forward coefficients of $g(z(t))$ are
+\[
+ g(z_0),\qquad Dg(z_0)z_1,\qquad
+ Dg(z_0)z_2+\tfrac12D^2g(z_0)(z_1,z_1).
+\]
+They require a bounded number of arithmetic operations. For reverse
+differentiation, each local partial derivative has expansion
+\begin{align*}
+ \partial_i g(z(t))={}&\partial_i g(z_0)
+  +tD(\partial_i g)(z_0)z_1\\
+ &+t^2\left(D(\partial_i g)(z_0)z_2
+  +\tfrac12D^2(\partial_i g)(z_0)(z_1,z_1)\right)+o(t^2).
+\end{align*}
+These coefficients use derivatives of $g$ through order three.
+Every derivative value at $z_0$ is a fixed real constant. Propagate
+forward value jets, then reverse adjoint jets, using polynomial
+coefficient arithmetic exactly as in Lemmas~\ref{lem:ad} and
+\ref{lem:jet}. Bounded arity makes the cost per original gate bounded.
+The resulting programs use only additions and multiplications in the
+perturbation variables. This is a nonuniform lower-bound construction:
+it uses derivative values as constants and does not assume the original
+gate interface supplies a derivative oracle.
+\end{proof}
+
+\begin{theorem}[Exact Gaussian normalizers and log determinants]
+\label{thm:smooth}
+Assume Assumption~\ref{ass:rect}. In a smooth scalar model containing
+the arithmetic gates and $\log$, the exact exponent of $\log D(X)$ is
+$\Ph(\rho)$. In a smooth scalar model containing the arithmetic gates
+and positive square root, the exact exponent of the Gaussian normalizer
+$Z(X)=D(X)^{-1/2}$ is $\Ph(\rho)$.
+All lower bounds in Theorem~\ref{thm:main} also remain valid in either
+enlarged model, including on arbitrarily shrinking norm balls.
+\end{theorem}
+\begin{proof}
+Computing $D$ and then taking one logarithm, or a positive square root
+and a reciprocal, gives the upper bounds.
+For the scalar lower bound write $f(X)=h(D(X))$ with $h(u)=\log u$
+or $h(u)=u^{-1/2}$. Use the base and path from
+Proposition~\ref{prop:finitedet}. For $i\ne j$, the constant and linear
+coefficients of the bottom-block determinant derivative are zero.
+The chain rule and \eqref{eq:offdiag} therefore give
+\begin{equation}\label{eq:smoothcoefficient}
+ \jet2{\frac{\partial f}{\partial Y_{ij}}(tU,\delta I_R)}
+ =-2\delta a^{R-2}h'(a^R)(U^TU)_{ij}.
+\end{equation}
+Here $h'(a^R)$ is nonzero: it equals $a^{-R}$ for $h=\log$ and
+$-\tfrac12a^{-3R/2}$ for $h(u)=u^{-1/2}$.
+Lemma~\ref{lem:smoothjet} and multiplication by a nonzero fixed scalar
+recover the arbitrary product $AB$ in $O(s+R^2)$ cost.
+The exponent comparison is unchanged. At $\rho=0$, bounded fan-in
+and dependence on all $n$ inputs give the linear lower bound.
+Finally, every original lower-bound reduction only used forward jets
+or first-derivative jets. Replace the corresponding lemma by
+Lemma~\ref{lem:smoothjet} to obtain the same lower bounds for the
+rational targets even when smooth gates are available.
+\end{proof}
+
+\begin{corollary}[Exact Gaussian log likelihood without a full inverse]
+\label{cor:likelihood}
+Under Assumption~\ref{ass:rect}, in the smooth scalar model containing
+arithmetic gates and $\log$, the Gaussian log likelihood up to its
+dimension-dependent constant,
+\[
+ \ell_X(y)=-\tfrac12\log D(X)-\tfrac12 y^TQ(X)^{-1}y,
+ \qquad X\in\RR^{n\times r},\quad y\in\RR^n,
+\]
+has exact exponent $\Ph(\rho)$. The assertion continues to hold under
+the arbitrarily shrinking norm promise on $X$.
+\end{corollary}
+\begin{proof}
+Compute $D$ and $H$ as before. With $v=X^Ty$, the Woodbury identity gives
+\[
+ y^TQ^{-1}y=y^Ty-v^THv.
+\]
+Computing $v$ and this expression costs $O(nr+r^2)$ operations, within
+exponent $\Ph(\rho)$. Thus no $n\times n$ inverse is produced.
+Conversely, restrict a likelihood program to $y=0$ and multiply its
+answer by $-2$ to compute $\log D$. Theorem~\ref{thm:smooth} gives
+the matching lower bound.
+\end{proof}
+
+\section{Scope, provenance, and reproducibility}
+\label{sec:scope}
+
+\subsection{What is new in the derivation}
+
+The source package already gives the exact rectangular law and its
+consequences for asymptotic tensor sums and semisimple algebras
+\cite{ProveItSum}. Baur--Strassen differentiation and the elementary
+determinant and Woodbury identities are classical.
+The specific contribution developed here is their finite, rank-sensitive
+combination: a quadratic coefficient of the bottom-block determinant
+gradient retrieves an arbitrary rectangular matrix product at constant
+overhead. It gives matching lower bounds for a scalar Gaussian
+normalization problem on a neighborhood of a well-conditioned matrix.
+The resulting curves distinguish small Gram computation from large Gram
+computation and expose both the square-root threshold and the interval
+of subquadratic normalization with superquadratic full inversion.
+
+The claims of novelty are scoped to this derivation and comparison with
+the inspected catalog. This note does not establish priority over all
+mathematical literature, and it does not describe the assumed
+matrix-multiplication theorem as a new theorem proved here.
+
+\subsection{Source snapshot}
+
+The inspected ProveIt source snapshot is commit
+\begin{center}\small\srccommit.\end{center}
+The main source path is
+\begin{quote}\small\ttfamily
+docs/theorems/packages/theoretical-computer-science/\\
+asymptotic\_sum\_formula/paper/paper.tex.
+\end{quote}
+Its Theorem ``Imported input R'', Corollary ``Closed forms'', and appendix
+``From arithmetic exponents to asymptotic rank'' contain the precise
+premise used here. The broader catalog and its \texttt{web} subtree are
+listed in the bibliography, as are the cited upstream comparator and
+scope-note paths.
+
+\subsection{What the bounds do not cover}
+
+The basic lower bounds are for exact arithmetic programs in
+Definition~\ref{def:model}; Theorem~\ref{thm:smooth} explicitly extends
+them to the smooth scalar model. They do not give bit-operation lower bounds,
+finite-precision numerical lower bounds, sampling lower bounds, or
+lower bounds for relative or additive approximation.
+The matching upper bounds assert the existence of arithmetic programs
+under the imported premise. The verification code accompanying the note
+uses ordinary exact matrix operations on small inputs; it does not
+implement the imported fast multiplication families or demonstrate their
+asymptotic running time empirically.
+
+The requirement that divisions be defined on the entire promise is
+substantive and explicit. It permits derivative and coefficient
+extraction at the indicated centers. The upper programs satisfy this
+requirement because all their inversion pivots arise from positive
+definite matrices. Extending the lower bound to unrestricted branching
+models would require an additional argument.
+
+\subsection{Verification plan and artifacts}
+
+The associated exact-arithmetic checks verify the following finite claims
+independently of the asymptotic premise:
+\begin{enumerate}[leftmargin=2em]
+\item $\det(I+XX^T)=\det(I+X^TX)$ and the Woodbury inverse identity;
+\item the gradient identity \eqref{eq:gradientjet}, including its trace
+term and the sign and scalar in \eqref{eq:offdiag};
+\item rectangular product extraction in the block embeddings
+\eqref{eq:Uembed} and \eqref{eq:inversejet};
+\item the posterior and score coefficient identities
+\eqref{eq:Hjet} and \eqref{eq:Sjet};
+\item the closed forms, comparisons, and thresholds for $\Ph$ and $\Ps$.
+\end{enumerate}
+The proofs above establish the claims for arbitrary dimensions. The
+finite checks provide reproducible error detection for the algebra and
+implementation, not a substitute for the quantified arguments.
+The recorded run passes 24 determinant-gradient extraction cases,
+32 full-inverse extraction cases, 24 posterior/score coefficient cases,
+21 determinant-identity and Woodbury cases, and 101 exact rational
+exponent-curve checks. The verification script uses only Python's standard
+library and rational arithmetic. The vector figure is generated from the
+closed-form exponent functions.
+
+\clearpage
+\begin{thebibliography}{9}\small
+\bibitem{ProveItCatalog}
+V.~Reshetnikov, \emph{ProveIt theorem catalog}, source snapshot
+\texttt{56e6db4}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems}{Pinned catalog directory}.
+
+\bibitem{ProveItWeb}
+V.~Reshetnikov, \emph{Public-repository theorem catalog, web subtree},
+source snapshot \texttt{56e6db4},
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web}{pinned web directory}.
+
+\bibitem{ProveItSum}
+\emph{The exact asymptotic sum formula for matrix multiplication:
+A curved-simplex duality for rectangular exponents, with applications to
+semisimple algebras, group-theoretic constructions and uniquely solvable
+puzzles}, ProveIt research package, 2026. Imported input R,
+Corollary ``Closed forms'', and arithmetic-exponent appendix.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{ProveItWeb379}
+\emph{The matrix multiplication exponent is nine fourths},
+ProveIt \texttt{web} catalog, family 379.6; accompanying
+\texttt{lean.md} records the rectangular exponent declaration.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Pinned theorem entry};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{pinned declaration catalog}.
+
+\bibitem{OpenAIComparator}
+OpenAI, \emph{Matrix exponent comparator statements},
+\texttt{lean/ComparatorChallenges/MatrixExponent.lean},
+upstream commit \texttt{3344da5}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Pinned comparator};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{pinned proof-source file}.
+
+\bibitem{OpenAIScope}
+OpenAI, \emph{Exact square and rectangular matrix multiplication exponents},
+scope note \texttt{lean/docs/379.md}, upstream commit \texttt{3344da5}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/379.md}{Pinned scope note}.
+
+\bibitem{BaurStrassen}
+W.~Baur and V.~Strassen, \emph{The complexity of partial derivatives},
+Theoretical Computer Science \textbf{22} (1983), 317--330.
+\url{https://doi.org/10.1016/0304-3975(83)90110-X}.
+Accessible copy:
+\url{https://web.vu.lt/mif/s.jukna/tropical/Baur-Strassen.pdf}.
+\end{thebibliography}
+\end{document}

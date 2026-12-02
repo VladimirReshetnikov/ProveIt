@@ -1,0 +1,797 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\hypersetup{pdftitle={Complete witnesses below quadratic preprocessing},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{inputthm}[theorem]{Imported theorem}
+\newcommand{\tO}{\widetilde O}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Overflow}{\mathsf{OVERFLOW}}
+\newcommand{\Empty}{\varnothing}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calK}{\mathcal K}
+\newcommand{\calS}{\mathcal S}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{1em}
+\setlist{itemsep=0.2em,topsep=0.35em}
+\title{\textbf{Complete witnesses below quadratic preprocessing}\\[0.4em]
+\large Deterministic thin-product reporting, output-sensitive queries,\\
+and dynamic weights on a fixed support envelope}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A thin matrix-product entry oracle can be converted into an index that reports
+every contributing coordinate, provided a chosen ambiguity cap is respected.
+The conversion preserves deterministic adaptive queries and costs only a
+factor $\widetilde O(K)$ in preprocessing for cap $K$; a query with $s\le K$
+witnesses costs $\widetilde O((s+1)Q)$ when the original entry-query cost is $Q$.
+The proof combines the accepted thin-product theorem catalogued in
+ProveIt with classical universal peeling families.
+
+Concretely, for two families of $N$ subsets of $[D]$, $D\le N^{1/18}$,
+we obtain preprocessing time and space
+$\widetilde O(KN^2/D^{0.063})$ and complete intersection reporting in
+$\widetilde O((s+1)D^{0.437})$ time.  A query exceeding the cap returns its
+exact size and a certified overflow indicator.  With
+$D=\lfloor N^{1/18}\rfloor$, a polylogarithmic cap, and at most
+$N^2/\sqrt D$ queried pairs each having at most $K$ witnesses,
+every witness is listed in
+$\widetilde O(N^{1.9965})$ total time.
+A further consequence permits constant-time changes to word-sized weights
+inside a fixed support envelope, with the same query index.
+The reconstruction ingredients are classical; the proved contributions are
+the oracle transfer, its precise online contract, the resulting exponents,
+and the dynamic-weight consequence.
+\end{abstract}
+
+\section{Problem and main result}
+
+Let
+\[
+ A_1,\ldots,A_N,\quad B_1,\ldots,B_N\subseteq[D],
+ \qquad [D]=\{1,\ldots,D\}.
+\]
+A query supplies $(i,j)\in[N]^2$ and concerns the witness set
+\[
+ S_{ij}=A_i\cap B_j,\qquad s_{ij}=|S_{ij}|.
+\]
+Equivalently, $A$ and $B$ are the supports of an $N$ by $D$
+matrix and a $D$ by $N$ matrix, and a witness is a coordinate that can
+contribute to their $(i,j)$ product entry.  In a tripartite graph, witnesses
+are the middle vertices of length-two paths with the specified endpoints.
+
+A count of these paths does not identify their middle vertices.
+This distinction matters when an algorithm needs provenance, a list of
+triangles, or reevaluation with new numerical weights.
+The theorem below supplies complete lists without first materializing
+the full $N$ by $N$ product.
+
+We use a word RAM with $O(\log(N+D+2))$-bit words, allowing a fixed
+constant number of words for polynomially bounded integers.
+All algorithms are deterministic.  A tilde suppresses fixed powers of
+$\log(N+D+2)$, including those in the classical selector construction.
+The supplied recent theorem is accepted as an input, as requested.
+No implementation or independent formal verification of that theorem is
+claimed here.
+
+\begin{theorem}[Concrete complete-witness index]\label{thm:concrete}
+Suppose $N\ge D^{18}$ and $1\le K\le D$.  The two set families admit a
+deterministic data structure with preprocessing time and space
+\[
+ \tO\!\left(\frac{KN^2}{D^{0.063}}\right).
+ \tag{1}\label{eq:concrete-pre}
+\]
+For any subsequently supplied query $(i,j)$, let $s=|A_i\cap B_j|$.
+The data structure returns:
+\begin{enumerate}[label=(\roman*)]
+ \item the complete list $A_i\cap B_j$, in arbitrary order, if $s\le K$;
+ \item the pair $(\Overflow,s)$, with $s$ exact, if $s>K$.
+\end{enumerate}
+The query time is $\tO((s+1)D^{0.437})$ in case (i), and
+$O(D^{0.437})$ in case (ii).
+The query sequence may depend arbitrarily on all earlier answers.
+\end{theorem}
+
+The cap is part of a useful and explicit contract.  It is checked by the
+data structure; it is not a promise whose violation could silently
+produce an incomplete list.  In particular, the theorem does not say
+that an overflowing query returns its first $K$ witnesses.
+
+For a batch of $M$ accepted queries, write $T$ for the total number of
+reported witnesses, with repeated queries counted repeatedly.
+The theorem gives
+\[
+ \tO\!\left(
+ \frac{KN^2}{D^{0.063}}+(M+T)D^{0.437}
+ \right).
+ \tag{2}\label{eq:batch}
+\]
+This is an output-sensitive bound: the query contribution uses the
+actual output $T$, rather than the upper bound $KM$.
+The preprocessing expense is shared by all queries.
+
+\paragraph{Source snapshot.}
+The recent inputs are taken from the theorem catalogue at ProveIt
+commit \texttt{56e6db45775ae9f89aa70c3a2a6f68da11a805c8}.
+The underlying Anthropic catalogue is pinned to commit
+\texttt{487d55985d80f85f6b749248c513ec43eae38336}.
+The companion \texttt{sources.json} records exact paths and URLs.
+The central source is the Anthropic fine-grained algorithms entry in
+\texttt{web}; we use its AF-F14 and AF-F12 statements \cite{thin}.
+
+\section{The two imported ingredients}
+
+\begin{inputthm}[Thin-product entry queries, AF-F14]\label{input:thin}
+For $N\ge D^{18}\ge1$, let $X\in\mathbb Z^{N\times D}$ and
+$Y\in\mathbb Z^{D\times N}$ have entries of magnitude $N^{O(1)}$.
+There is deterministic preprocessing in time and space
+\[
+ P(N,D)=O(N^2/D^{0.063})
+\]
+after which an individual entry $(XY)_{ij}$ can be returned in
+\[
+ Q(N,D)=O(D^{0.437})
+\]
+time.  The queried entries need not be specified at preprocessing time.
+\end{inputthm}
+
+Every use of this input below has matrix entries between $0$ and $D$.
+Thus its coefficient-size restriction is automatically satisfied.
+We do not use this theorem over an arbitrary semiring: all its calls
+are ordinary exact integer products.
+
+The second ingredient is a classical construction used in deterministic
+witness recovery.  We state precisely the property required.
+
+\begin{definition}[Universal bounded peeler]\label{def:peeler}
+A family $\calF$ of subsets of $[D]$ is a universal bounded $k$-peeler
+if every nonempty $R\subseteq[D]$ of size at most $k$ has a member
+$C\in\calF$ with $|C\cap R|=1$.
+Its maximum occurrence is
+\[
+ \Delta(\calF)=\max_{x\in[D]}|\{C\in\calF:x\in C\}|.
+\]
+\end{definition}
+
+The name reflects the fact that the property can be reapplied after
+one recovered element is removed.  This also explains the equivalence
+with universal $k$-selectivity.
+
+\begin{inputthm}[Classical universal peeling families]\label{input:peeler}
+There is a deterministic construction, for every $1\le k\le D$,
+of a universal bounded $k$-peeler $\calF_k$ such that
+\[
+ |\calF_k|=O(k\polylog(D+2)),\qquad
+ \Delta(\calF_k)=O(\polylog(D+2)).
+ \tag{3}\label{eq:peel-size}
+\]
+The construction takes $O(D\polylog(D+2))$ time.
+Membership lists, including the list of masks containing each element,
+have total size $O(D\polylog(D+2))$.
+\end{inputthm}
+
+This is the construction attributed to Indyk in Theorem 3 of
+Aumann, Lewenstein, Lewenstein, and Tsur \cite{peeling}.
+Their general reconstruction framework is a classical antecedent of
+the present transfer.  The present paper proves how to preserve a
+thin-product index's preprocessing and adaptive-entry-query bounds.
+
+\section{An entry-oracle transfer theorem}
+
+It is helpful to separate the conversion from the numerical exponents.
+Suppose a deterministic integer product-entry oracle is available for
+the shapes $N\times D$ and $D\times N$.  Let $P$ bound its preprocessing
+time and storage and let $Q\ge1$ bound its entry-query time.
+Assume it accepts entries of magnitude at most $D$.
+The oracle's construction and query routines must be uniform algorithms.
+
+\begin{theorem}[Generic reporting transfer]\label{thm:transfer}
+For $1\le K\le D$, the two set families can be preprocessed in time
+and space
+\[
+ \tO\bigl(K(P+ND)+D\bigr)
+ \tag{4}\label{eq:general-pre}
+\]
+to satisfy the query contract of Theorem~\ref{thm:concrete}.
+A query with $s\le K$ costs
+\[
+ \tO\bigl((s+1)Q+s\bigr),
+ \tag{5}\label{eq:general-query}
+\]
+and a query with $s>K$ costs $O(Q)$.
+The data structure permits arbitrary adaptive queries.
+\end{theorem}
+
+\subsection{Construction before any queries arrive}
+
+Let $U_{i\ell}=\ind_{\{\ell\in A_i\}}$ and
+$V_{\ell j}=\ind_{\{\ell\in B_j\}}$.
+Build one unmasked count index for $(U,V)$.
+It returns $s_{ij}$ exactly.
+
+Use the set of capacities
+\[
+ \calK=\{2^r: r\ge0,\ 2^r<K\}\cup\{K\}.
+ \tag{6}\label{eq:caps}
+\]
+Duplicates are discarded.  We have
+\[
+ |\calK|=O(\log(D+2)),\qquad
+ \sum_{k\in\calK} k<3K.
+ \tag{7}\label{eq:cap-sum}
+\]
+For each $k\in\calK$, construct $\calF_k$ using
+Imported Theorem~\ref{input:peeler}.
+
+For each mask $C\in\calF_k$, define
+\[
+ U^C_{i\ell}=\ind_{\{\ell\in A_i\cap C\}},\qquad
+ \widehat U^C_{i\ell}=\ell\,\ind_{\{\ell\in A_i\cap C\}}.
+ \tag{8}\label{eq:masked}
+\]
+Build product-entry indices for $(U^C,V)$ and
+$(\widehat U^C,V)$.
+Their answers on $(i,j)$ are
+\[
+ c_C=|S_{ij}\cap C|,\qquad
+ u_C=\sum_{\ell\in S_{ij}\cap C}\ell.
+ \tag{9}\label{eq:statistics}
+\]
+The weights in \eqref{eq:masked} are known labels, not numerical
+application coefficients.
+The answer $c_C$ is at most $D$ and the answer $u_C$ is at most
+$D(D+1)/2$.  Both use $O(\log(N+D+2))$ bits.
+
+All mask families and all product-entry indices are now fixed.
+In particular, choosing a capacity or a mask during a later query
+does not entail building a new product index.
+
+\subsection{The query algorithm}
+
+Read $s=(UV)_{ij}$ from the unmasked index.
+If $s=0$, return the empty list.
+If $s>K$, return $(\Overflow,s)$.
+Otherwise choose the smallest $k\in\calK$ with $k\ge s$.
+For $s\ge1$,
+\[
+ k<2s\quad\text{unless }s=k=1,
+ \tag{10}\label{eq:near-cap}
+\]
+and in either case $k\le2s$.
+
+Query both statistics in \eqref{eq:statistics} for every
+$C\in\calF_k$.  These statistics are copied into query-local work arrays;
+the stored product-entry indices are never modified.
+Initialize a queue with all masks whose count is $1$.
+Repeat the following operation until the queue is empty:
+\begin{enumerate}
+ \item Pop a mask $C$.  If its \emph{current} count is not $1$,
+       discard this stale queue entry.
+ \item Set $\ell=u_C$ and append $\ell$ to the answer.
+ \item For each mask $C'$ containing $\ell$, replace
+       $c_{C'}$ by $c_{C'}-1$ and $u_{C'}$ by $u_{C'}-\ell$.
+       If the new count is $1$, put $C'$ in the queue.
+\end{enumerate}
+
+The current-count check in step 1 is essential.
+Two masks can initially isolate the same element.  After one mask
+reports that element, the other mask's queued entry is stale.
+Processing its old sum without the check could report an element
+twice.
+
+\begin{lemma}[Query invariant and completeness]\label{lem:correct}
+The query algorithm emits exactly $S_{ij}$, without repetition.
+\end{lemma}
+\begin{proof}
+Let $E$ be the emitted set and $R=S_{ij}\setminus E$.
+We maintain, for every mask in the selected family,
+\[
+ c_C=|C\cap R|,\qquad u_C=\sum_{\ell\in C\cap R}\ell.
+ \tag{11}\label{eq:invariant}
+\]
+The initial oracle answers establish the invariant.
+When a currently singleton mask is processed, \eqref{eq:invariant}
+implies that its sum is the unique element of $C\cap R$.
+This element belongs to $R$, so it has not appeared before.
+Updating precisely the masks containing that element establishes
+\eqref{eq:invariant} for the new residual set.
+
+Suppose the queue empties while $R$ is nonempty.
+Its size is at most $s\le k$.  The defining peeler property gives a
+mask $C$ with $|C\cap R|=1$.
+Its count was either $1$ initially, or became $1$ during an update.
+It was enqueued then.
+If that queue entry had already been processed with count $1$,
+its unique residual element would have been removed, after which
+its count could never again increase to $1$.
+If it had been discarded as stale, its count was already below $1$
+and again could not increase.
+Both possibilities contradict the current count $1$.
+Thus the queue cannot be empty.  Since every successful step
+removes one element, the procedure ends after exactly $s$ successful
+steps and reports the complete set.
+\end{proof}
+
+\subsection{Preprocessing, query time, and storage}
+
+By \eqref{eq:peel-size} and \eqref{eq:cap-sum}, the total number of
+masked product indices is $\tO(K)$.
+Constructing all selector families costs $\tO(D)$, since there are
+only logarithmically many capacities.
+Materializing each masked input costs $O(ND)$.
+Consequently the total preprocessing cost is
+\[
+ \tO(KP+KND+D),
+\]
+as claimed.  Storing the matrices explicitly, if convenient,
+respects the same bound.
+
+For an accepted query, there are $\tO(k)=\tO(s)$ mask statistics
+to obtain and initialize.  Every emitted element occurs in at most
+$\polylog(D+2)$ masks, so all updates and queue insertions cost
+$\tO(s)$.  Queue removals have the same bound; stale removals cannot
+outnumber insertions.
+Adding the initial count query proves
+\eqref{eq:general-query}.
+Query-local arrays use $\tO(s)$ words.
+The proof is independent of how $(i,j)$ was selected from earlier
+answers, establishing adaptivity and completing
+Theorem~\ref{thm:transfer}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:concrete}]
+Substitute Imported Theorem~\ref{input:thin} into
+Theorem~\ref{thm:transfer}.
+For $D\le N^{1/18}$,
+\[
+ \frac{N^2D^{-0.063}}{ND}
+   =\frac{N}{D^{1.063}}\ge1.
+\]
+Thus $ND$ and $D$ are absorbed by the preprocessing term.
+Also $Q=D^{0.437}\ge1$, so it absorbs the additive reporting work.
+The finite case $D=1$ can be implemented directly.
+\end{proof}
+
+\section{Explicit subquadratic consequences}
+
+\subsection{Tripartite triangle lists and pairwise joins}
+
+Let a tripartite graph have left and right parts of size $N$ and a
+middle part of size $D$.
+Let $A_i$ be the middle neighbors of left vertex $i$, and $B_j$
+the middle neighbors of right vertex $j$.
+For a selected set $W$ of left--right pairs, listing all witnesses
+is exactly listing all triangles after those pairs are included as
+left--right edges.
+The same formulation applies to the binary join
+\[
+ R(i,\ell)\ \Join\ S(\ell,j)
+\]
+restricted to a specified family of endpoint pairs.
+
+\begin{corollary}[All witnesses for sparse endpoint queries]\label{cor:sparse}
+Suppose $N\ge D^{18}$, $|W|\le N^2/\sqrt D$, and every queried pair
+has at most $K$ middle witnesses.
+Then all triangles, or all join witnesses, for these pairs are
+listed deterministically in
+\[
+ \tO\!\left(\frac{KN^2}{D^{0.063}}\right)
+ \tag{12}\label{eq:sparse-list}
+\]
+time.
+The pairs may instead arrive adaptively, with the same bound
+after at most $N^2/\sqrt D$ queries.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:batch}, $T\le K|W|$, and the identity
+$0.437+0.063=1/2$.
+The query contribution is at most
+\[
+ \tO\bigl(K(N^2D^{-1/2})D^{0.437}\bigr)
+ =\tO(KN^2D^{-0.063}).
+\]
+Input reading and writing the output are already included.
+\end{proof}
+
+\begin{corollary}[Numerical exponent]\label{cor:exponent}
+Let $D=\lfloor N^{1/18}\rfloor$ and $K\le(\log(N+2))^c$,
+where $c$ is any fixed constant.
+Preprocessing and complete listing for
+$|W|\le N^2/\sqrt D$ take
+\[
+ \tO(N^{1.9965}).
+ \tag{13}\label{eq:decimal}
+\]
+An accepted query with $s$ witnesses takes
+\[
+ \tO\!\left((s+1)N^{437/18000}\right),
+ \qquad \frac{437}{18000}=0.0242777\ldots.
+ \tag{14}\label{eq:query-decimal}
+\]
+\end{corollary}
+
+Indeed, $0.063/18=0.0035$ exactly.
+The floor in $D$ affects only constants for sufficiently large $N$;
+small inputs can be treated directly.
+The amount of permitted endpoint data is of order
+$N^{\,2-1/36}=N^{1.972222\ldots}$, so the total time in
+\eqref{eq:decimal} is consistent with the input and output sizes.
+
+Polynomial ambiguity is also permitted.
+For $K\le D^\eta$ with any fixed $0\le\eta<0.063$,
+\[
+ \tO(N^2D^{-(0.063-\eta)})
+\]
+is strictly subquadratic in $N$ when $D$ is a fixed positive power
+of $N$.  At the endpoint scale $D=\lfloor N^{1/18}\rfloor$,
+one may equivalently take $K\le N^\rho$ for any
+$0\le\rho<0.0035$, giving $\tO(N^{1.9965+\rho})$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cap at $D=\lfloor N^{1/18}\rfloor$
+& Preprocessing and listing & Worst accepted query\\
+\midrule
+$K=(\log N)^c$ & $\tO(N^{1.9965})$
+ & $\tO(N^{0.0242778})$\\
+$K=N^{0.001}$ & $\tO(N^{1.9975})$
+ & $\tO(N^{0.0252778})$\\
+$K=N^{0.00175}$ & $\tO(N^{1.99825})$
+ & $\tO(N^{0.0260278})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The displayed query decimals in the table are rounded upward.
+The exact formula is $N^{\rho+437/18000}$.
+
+\subsection{A family of subquadratic regimes}
+
+The more general source theorem supplies a continuum of tradeoffs.
+
+\begin{inputthm}[General entry-query tradeoff, AF-F12]\label{input:general}
+Let $\varepsilon_*=\log4/(5\log10)$.
+For every fixed $\varepsilon<\varepsilon_*$ and $q>0$,
+there is a constant $\gamma>0$ such that, for
+$2\le D\le N^\varepsilon$, deterministic product-entry preprocessing
+takes
+\[
+ O(N^2\log^2(D)/D^\gamma)
+\]
+time and space, and queries take $O(D^q\log D)$ time.
+The same polynomial integer-entry restriction applies.
+\end{inputthm}
+
+\begin{corollary}[Complete reporting throughout the sparse-query range]
+\label{cor:general}
+Fix $\varepsilon<\varepsilon_*$ and $\kappa>0$.
+There exist $\eta,\delta>0$ such that, whenever
+$2\le D\le N^\varepsilon$, $K\le D^\eta$, and
+$M\le N^2/D^\kappa$, all witnesses for $M$ queries of size at most
+$K$ are listed deterministically in
+\[
+ \tO(N^2/D^\delta).
+ \tag{15}\label{eq:general-sparse}
+\]
+The query sequence may be adaptive.
+\end{corollary}
+\begin{proof}
+Use Imported Theorem~\ref{input:general} with $q=\kappa/2$.
+If necessary decrease its saving exponent to
+$\gamma'=\min(\gamma,1)$; this remains a valid upper bound and
+ensures $N^2/D^{\gamma'}\ge ND$, since
+$\varepsilon_*<1/2$.
+Choose
+\[
+ 0<\eta<\min(\gamma',\kappa/2),\qquad
+ \delta=\min(\gamma'-\eta,\kappa/2-\eta)>0.
+\]
+The preprocessing term in Theorem~\ref{thm:transfer} is at most
+$\tO(N^2D^{\eta-\gamma'})$.
+The query term is at most
+$\tO(KMD^q)=\tO(N^2D^{\eta-\kappa/2})$.
+Both are bounded by \eqref{eq:general-sparse}.
+\end{proof}
+
+For a fixed polynomial universe size $D=N^\alpha$ with
+$0<\alpha\le\varepsilon$, \eqref{eq:general-sparse} is
+$\tO(N^{2-\alpha\delta})$.
+When $D$ grows more slowly, the statement retains the explicit
+factor $D^{-\delta}$; it does not claim a fixed exponent saving in $N$.
+
+\section{Changing numerical weights without rebuilding the index}
+
+The construction indexes possible contributions rather than the
+current numerical sum.  This gives an especially useful extension.
+
+Fix two Boolean support envelopes
+\[
+ E\subseteq[N]\times[D],\qquad F\subseteq[D]\times[N].
+\]
+They determine
+\[
+ S_{ij}^{\rm env}
+   =\{\ell:(i,\ell)\in E,\;(\ell,j)\in F\}.
+\]
+Let $(\mathcal R,\oplus,\otimes,0,1)$ be any semiring, with
+commutative addition and zero annihilating multiplication.
+Multiplication itself need not be commutative.
+Maintain weights $X_{i\ell}$ and $Y_{\ell j}$ that are zero outside
+the respective envelopes.
+Inside the envelopes they may change freely, including between zero
+and a nonzero value.
+
+\begin{theorem}[Dynamic weights on a fixed envelope]\label{thm:dynamic}
+Build the complete-witness index for $E,F$ with cap $K$.
+Any single coefficient update inside the envelope costs one stored
+coefficient replacement and no change to the witness index.
+For a query with $s=|S_{ij}^{\rm env}|\le K$, the current entry
+\[
+ Z_{ij}=\bigoplus_{\ell=1}^D X_{i\ell}\otimes Y_{\ell j}
+ \tag{16}\label{eq:semiring-product}
+\]
+is computable with the reporting cost of
+Theorem~\ref{thm:transfer}, plus at most $s$ semiring multiplications
+and $s$ additions.
+An overflowing envelope query returns $(\Overflow,s)$.
+Updates and queries may be interleaved adaptively.
+\end{theorem}
+\begin{proof}
+The envelope remains fixed, so all integer count and sum indices
+remain valid.  Recover $S_{ij}^{\rm env}$ and evaluate the
+corresponding products in their original order
+$X_{i\ell}\otimes Y_{\ell j}$.
+Every omitted coordinate has at least one factor zero, hence
+contributes zero.  Commutativity of addition permits summing the
+recovered list in the order produced by peeling.
+This proves \eqref{eq:semiring-product}.
+No cancellation assumption is used.
+\end{proof}
+
+If coefficients and their arithmetic occupy $O(1)$ words, updates
+cost $O(1)$ word operations.  For general semiring objects the
+statement separately counts coefficient storage and semiring
+operations.  For large integers, an update includes the cost of
+reading and storing its bits, and each numerical multiplication
+must be charged at its actual bit cost.
+Thus Theorem~\ref{thm:dynamic} does not turn unbounded-precision
+arithmetic into a unit-cost operation.
+
+The cap counts \emph{envelope witnesses}, not the current number of
+nonzero products.  This distinction is necessary.
+For example, many current weights can vanish while the possible
+support still has large intersection.
+Conversely, signed cancellation can make $Z_{ij}=0$ even though
+the envelope has several witnesses; the index still recovers them
+correctly.
+An update introducing a nonzero entry outside the fixed envelope
+falls outside the theorem and requires changing the index.
+
+\paragraph{Examples.}
+Over ordinary integers, the theorem returns exact weighted
+length-two path sums.
+Over the Boolean semiring, it reevaluates reachability through the
+fixed middle layer after permitted edge activations and removals.
+Over the min-plus semiring, with zero interpreted as $+\infty$,
+it returns the minimum current two-edge cost among envelope paths.
+These are reevaluations of a fixed candidate family; no assertion
+about arbitrary fully dynamic graph reachability or unrestricted
+all-pairs shortest paths is made.
+
+\section{Cap growth, verification, and an algebraic alternative}
+
+\subsection{Growing the cap during an online stream}
+
+There is also a uniform implementation without an initially chosen
+large cap.  Start with the count oracle and capacity $1$.
+On a query of exact size $s$ exceeding the current capacity, build
+the missing geometric levels through
+$\min(D,2^{\lceil\log_2s\rceil})$ before answering.
+Previously built indices are reused.
+
+\begin{proposition}[Amortized growth]\label{prop:growth}
+For a stream of $M$ queries with total witness count $T$ and
+largest witness count $S_{\max}$, this growing-cap procedure has
+total cost
+\[
+ \tO\bigl((S_{\max}+1)(P+ND)+(M+T)Q+D\bigr).
+ \tag{17}\label{eq:growth}
+\]
+\end{proposition}
+\begin{proof}
+Each geometric level is constructed at most once.
+The sum of their capacities is $O(S_{\max}+1)$.
+All query costs satisfy \eqref{eq:general-query}, and summing them
+gives $\tO((M+T)Q+T)$, with $T$ absorbed because $Q\ge1$.
+\end{proof}
+
+This is an amortized stream bound.
+A query that triggers a larger capacity can itself be expensive.
+If $S_{\max}$ is large, \eqref{eq:growth} need not be subquadratic.
+The proposition therefore does not supply an unrestricted
+subquadratic-preprocessing index.
+
+\subsection{A compact certificate for each answer}
+
+An accepted result can be checked using its exact count and explicit
+list.  Verify that all labels are in $[D]$, are distinct, and belong
+to both queried sets; then verify that the list has exactly the
+returned count $s$.
+These checks require $\tO(s)$ work with stored incidence arrays.
+They prove that a successfully checked list is complete.
+The count itself is supplied by the accepted exact entry oracle;
+the checks do not independently certify that imported algorithm.
+
+The accompanying validation program uses a deliberately small,
+explicit universal selector and direct integer dot products.
+It tests the wrapper, queue invariant, overflow behavior, and
+dynamic-weight interpretation.  Its running times do not implement
+or benchmark the asymptotic thin-product algorithm or the efficient
+classical selector construction.
+The recorded run checked 441 selector subsets, 30,948 exhaustive
+pair queries, 512 adaptive queries, and 1,000 dynamic-weight steps;
+it also checked a noncommutative matrix semiring.  All checks passed.
+The run encountered 56,487 stale queue entries, exercising the
+current-count safeguard explicitly.  Exact results are recorded
+in \texttt{outputs/verification.json}.
+
+\subsection{Moments as an alternative recovery mechanism}
+
+For completeness, there is a second conversion with a particularly
+short algebraic correctness argument.
+It is less attractive for polynomially growing ambiguity, but
+useful as an independent structural check.
+
+Choose a prime $p$ with $D<p<2D$ for $D\ge2$, using a sieve;
+this costs $\tO(D)$ preprocessing.
+For this alternative use AF-F14 itself, or a generic oracle accepting
+entries up to $2D$, since reduced powers can exceed $D$.
+For $r=0,\ldots,K$, build a product-entry index using the left matrix
+\[
+ U^{(r)}_{i\ell}
+   =\ind_{\{\ell\in A_i\}}(\ell^r\bmod p)
+\]
+and right matrix $V$.
+The zeroth query gives the exact size $s$.
+When $s\le K$, reduce the first $s$ further answers modulo $p$ to get
+$m_r=\sum_{\ell\in S_{ij}}\ell^r\in\FF_p$.
+Set $e_0=1$ and use Newton's identities
+\[
+ j e_j=\sum_{r=1}^j(-1)^{r-1}e_{j-r}m_r
+ \quad(1\le j\le s)
+ \tag{18}\label{eq:newton}
+\]
+to obtain the locator
+\[
+ L(z)=z^s-e_1z^{s-1}+\cdots+(-1)^s e_s
+     =\prod_{\ell\in S_{ij}}(z-\ell).
+ \tag{19}\label{eq:locator}
+\]
+Every division in \eqref{eq:newton} is legal because $s\le D<p$.
+The roots are distinct and their representatives in $[D]$ are
+unambiguous.
+
+The accepted catalogue's deterministic prime-field factorization
+result \cite{factor} factors a degree-$s$ polynomial in
+$O(((s+1)\log p)^{10^{12}})$ bit operations.
+It therefore yields a separate reporting index with $O(K)$
+entry oracles, preprocessing $O(K(P+ND)+\tO(D))$, and query cost
+\[
+ O((s+1)Q)+O(((s+1)\log(D+2))^{10^{12}}).
+ \tag{20}\label{eq:moment-cost}
+\]
+For a polylogarithmic cap, the decoding term is polylogarithmic
+in $N$, albeit with an enormous fixed exponent.
+The peeling construction avoids that term and provides the
+stronger dependence on actual output size used throughout the
+main theorems.
+Newton recovery, polynomial root finding, and peeling are established
+methods; equation \eqref{eq:moment-cost} is included as a second
+composition, not as a new reconstruction technique.
+
+\section{What the results establish}
+
+Theorem~\ref{thm:transfer} proves that a sparse-output or online-entry
+improvement can survive the transition from numerical counts to
+complete bounded-ambiguity witness lists.
+This transition retains an index fixed before the query sequence
+is known, uses only polynomially bounded integer values, and
+charges construction, storage, decoding, and output.
+Theorem~\ref{thm:dynamic} then separates the fixed possible support
+from coefficients that may be repeatedly replaced.
+
+Classical witness computation already recovers a witness for every
+positive Boolean product entry with only polylogarithmic overhead
+over full matrix multiplication \cite{alon-naor}.
+Classical peeling already handles bounded reconstruction and
+multiwitness problems \cite{peeling}; later multiwitness work studies
+further matrix-product tradeoffs \cite{multiwitness}.
+Our concrete conclusions concern a different cost surface:
+strictly subquadratic preprocessing in the number $N$ of endpoint
+sets, an explicitly smaller universe $D$, adaptive entry queries,
+and complete reporting controlled by a chosen cap.
+The exponent $1.9965$ comes from applying this transfer to AF-F14,
+not from an independent improvement to AF-F14.
+
+Set-intersection tradeoffs are also often stated in terms of the
+\emph{total incidence size}, rather than the number of sets.
+For the dense representation here that size is at most $2ND$.
+Consequently our displayed exponents in $N$ must not be compared
+directly with exponents in total incidence size.
+The literature on bounded universes and online intersection
+provides the appropriate surrounding context
+\cite{bounded-universe,optimal-intersection}.
+This paper asserts the proved conditional consequences and their
+explicit contracts.  It does not assert a resolution of the
+unrestricted optimal set-intersection tradeoff.
+
+\begin{thebibliography}{9}
+\bibitem{thin}
+Anthropic, \emph{Thin matrix products, 3SUM, APSP, and related
+algorithms}, catalogue statements AF-F12 and AF-F14, in
+ProveIt, \texttt{docs/theorems/web}, snapshot December 1, 2026.
+Underlying paper:
+\url{https://arxiv.org/abs/2610.06783}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Pinned catalogue statement and source links}.
+
+\bibitem{peeling}
+Y.~Aumann, M.~Lewenstein, N.~Lewenstein, and D.~Tsur,
+\emph{Finding Witnesses by Peeling}.
+In particular, Definition~3, Lemma~2, and Theorem~3.
+Author-hosted manuscript:
+\url{https://www.cs.bgu.ac.il/~dekelts/publications/peeling.pdf}.
+Theorem~3 credits the universal selector construction to P.~Indyk.
+
+\bibitem{alon-naor}
+N.~Alon and M.~Naor,
+\emph{Derandomization, witnesses for Boolean matrix multiplication
+and construction of perfect hash functions},
+Algorithmica \textbf{16} (1996), 434--449.
+\url{https://doi.org/10.1007/BF01940874}.
+Author-hosted manuscript:
+\url{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/deran.pdf}.
+
+\bibitem{multiwitness}
+L.~G{\k a}sieniec, M.~Kowaluk, and A.~Lingas,
+\emph{Faster multi-witnesses for Boolean matrix multiplication},
+Information Processing Letters \textbf{109}(4) (2009), 242--247.
+\url{https://doi.org/10.1016/j.ipl.2008.10.012}.
+
+\bibitem{bounded-universe}
+I.~Goldstein, M.~Lewenstein, and E.~Porat,
+\emph{On the Hardness of Set Disjointness and Set Intersection
+with Bounded Universe}, ISAAC 2019, LIPIcs \textbf{149}, 7:1--7:22.
+\url{https://doi.org/10.4230/LIPIcs.ISAAC.2019.7}.
+
+\bibitem{optimal-intersection}
+T.~Kopelowitz and V.~Vassilevska Williams,
+\emph{Towards Optimal Set-Disjointness and Set-Intersection
+Data Structures}, ICALP 2020, LIPIcs \textbf{168}, 74:1--74:16.
+\url{https://doi.org/10.4230/LIPIcs.ICALP.2020.74}.
+
+\bibitem{factor}
+OpenAI, \emph{Deterministic Polynomial Factorization over Prime Fields},
+October 4, 2026, Theorem \texttt{thm:factorization};
+ProveIt web catalogue, family 142, manuscript 142.1.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/openai/theoretical-computer-science/142-deterministic-polynomial-factorization/142.1-deterministic-polynomial-factorization.md}{Pinned catalogue statement and source links}.
+\end{thebibliography}
+\end{document}
+

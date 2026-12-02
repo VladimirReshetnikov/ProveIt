@@ -1,0 +1,165 @@
+\section{Uniform minimax lower bounds}\label{sec:lower}
+This section gives a self-contained converse for the unrestricted
+integer-coefficient class. Let \(n\ge2\), \(\kappa\ge1\), and let an estimator
+receive \(M\) independent centered Gaussian observations. Suppose its
+probability of an incorrect source basis (modulo signed permutations), or
+of an incorrect integer causal coefficient matrix, is at most \(\delta\)
+uniformly over all models with source-variance ratio at most \(\kappa\).
+The same lower bounds hold if the estimator is supplied the source
+variances and the correct topological order.
+
+\begin{theorem}[Sample-size converse]\label{thm:lower}
+Under the preceding assumptions,
+\begin{align}
+ M&\ge (1-\delta)(n-1),\label{eq:lower-dim}\\
+ M&\ge 2\kappa\bigl((1-\delta)\log n-\log2\bigr),\label{eq:lower-star}\\
+ M&\ge 2\kappa\log\frac1{4\delta}.\label{eq:lower-conf}
+\end{align}
+Negative right sides may be replaced by zero.
+In particular, for \(0<\delta\le1/8\),
+\[
+ M\ge\frac16\left(n+\kappa\log\frac n\delta\right).
+\]
+\end{theorem}
+
+\paragraph{A regression subclass.}
+Put \(d=n-1\). For every \(b\in\mathbb Z^d\), consider the observed vector
+\[
+ Z=(X_1,\ldots,X_d,Y),\qquad
+ X_i\stackrel{\mathrm{iid}}{\sim}N(0,1),\qquad
+ Y=b^\mathsf TX+\varepsilon,\quad
+ \varepsilon\sim N(0,\kappa),
+\]
+where \(\varepsilon\) and \(X\) are independent. This is an acyclic integer
+structural model with only edges \(X_i\to Y\). Its mixing matrix and
+source covariance are
+\[
+ A_b=\begin{pmatrix}I_d&0\\b^\mathsf T&1\end{pmatrix}\in
+ \mathrm{GL}_n(\mathbb Z),\qquad
+ D=\operatorname{diag}(1,\ldots,1,\kappa).
+\]
+Different \(b\)'s give different equivalence classes of mixing matrices
+under signed column permutations: their first \(d\) rows force the
+permutation and signs of the first \(d\) columns, and the last column is
+then fixed. Thus exact source recovery implies exact recovery of \(b\).
+
+For one observation, conditioning on \(X\) gives
+\[
+ D_{\mathrm{KL}}(P_b\Vert P_c)
+ =\mathbb E_X\frac{((b-c)^\mathsf TX)^2}{2\kappa}
+ =\frac{\|b-c\|_2^2}{2\kappa}.
+\]
+For \(M\) independent observations this quantity is multiplied by \(M\).
+
+\paragraph{The elementary information bound.}
+If a parameter \(J\) is uniform on a finite set of cardinality \(K\),
+then every decoder with average error probability \(p_e\) satisfies
+\[
+ p_e\ge1-\frac{I(J;\mathcal Z)+\log2}{\log K}.
+\]
+Indeed, conditioning additionally on the error indicator gives
+\(H(J\mid\mathcal Z)\le\log2+p_e\log K\), and
+\(I(J;\mathcal Z)=\log K-H(J\mid\mathcal Z)\).
+For any reference distribution \(Q\),
+\[
+ I(J;\mathcal Z)
+ \le \frac1K\sum_jD_{\mathrm{KL}}(P_j\Vert Q).
+\]
+The difference between the right side and the left side is exactly the
+relative entropy of the mixture \(K^{-1}\sum_jP_j\) with respect to \(Q\).
+
+The differential-entropy inequalities used below follow from the same
+nonnegativity principle. If a real density $f$ has finite variance $v>0$
+and $g$ is the Gaussian density with the same mean and variance, then
+$\KL(f\Vert g)=\tfrac12\log(2\pi e v)-h(f)\ge0$.
+Thus a Gaussian maximizes entropy at fixed variance. For a joint density,
+its relative entropy with respect to the product of its marginals equals
+the sum of the marginal entropies minus the joint entropy, proving
+subadditivity. Applying this identity at each value of the conditioning
+variable proves the conditional version. All densities below are finite
+Gaussian mixtures, so the entropies involved are finite. Finally,
+$\KL(P\Vert Q)\ge0$ itself follows from Jensen's inequality for the
+concave logarithm, applied to $q/p$ under $P$.
+
+\begin{proof}[Proof of \eqref{eq:lower-star}]
+Use the \(n=d+1\) parameters \(b=0,e_1,\ldots,e_d\), with reference
+\(P_0^{\otimes M}\). The preceding divergence formula bounds the mutual
+information by \(M/(2\kappa)\). The finite-set information bound then
+gives
+\(\delta\ge1-(M/(2\kappa)+\log2)/\log n\).
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:lower-dim}]
+For each positive integer \(H\), put a uniform prior on
+\(\{0,\ldots,H\}^d\). Its coordinates have variance
+\(v_H=H(H+2)/12\). Denote all observed covariates by
+\(\mathcal X=(X^{(1)},\ldots,X^{(M)})\).
+They are independent of \(b\). Conditional on \(b,\mathcal X\), the response
+vector is a translate of \(M\) independent \(N(0,\kappa)\) variables.
+Conditional entropy subadditivity and the maximal entropy property of
+a real Gaussian with prescribed variance give
+\begin{align*}
+ I(b;\mathcal X,\mathcal Y)
+ &=h(\mathcal Y\mid\mathcal X)-h(\mathcal Y\mid b,\mathcal X)\\
+ &\le\frac12\sum_{t=1}^M
+ \mathbb E\log\left(1+\frac{v_H\|X^{(t)}\|_2^2}{\kappa}\right)\\
+ &\le\frac M2\log\left(1+\frac{dH(H+2)}{12\kappa}\right).
+\end{align*}
+The last step is Jensen's inequality and
+\(\mathbb E\|X^{(t)}\|_2^2=d\).
+The finite-set bound applied to \(K=(H+1)^d\) now yields
+\[
+ \delta\ge1-
+ \frac{\frac M2\log(1+dH(H+2)/(12\kappa))+\log2}
+ {d\log(H+1)}.
+\]
+The estimator's guarantee is uniform in \(b\), so the same guarantee holds
+for every \(H\). Letting \(H\to\infty\), with \(n,\kappa,M\) fixed, proves
+\(\delta\ge1-M/d\), as required.
+This limiting argument is precisely where the absence of a coefficient
+height bound is used.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:lower-conf}]
+It suffices to compare \(b=0\) and \(b=e_1\).
+For two distributions \(P,Q\) with densities \(p,q\), write
+\(\rho=\int\sqrt{pq}\). Jensen's inequality gives
+\(\rho\ge\exp(-D_{\mathrm{KL}}(P\Vert Q)/2)\).
+Cauchy--Schwarz gives
+\[
+ \operatorname{TV}(P,Q)\le\sqrt{1-\rho^2}.
+\]
+Hence the sum of the two errors of any test is at least
+\[
+ 1-\operatorname{TV}(P,Q)
+ \ge\frac{\rho^2}{2}
+ \ge\frac12e^{-D_{\mathrm{KL}}(P\Vert Q)}.
+\]
+The two exact-recovery error probabilities are each at most \(\delta\).
+Their sum therefore gives
+\(2\delta\ge\frac12\exp(-M/(2\kappa))\), proving the claim.
+\end{proof}
+
+\begin{proof}[Proof of the final constant]
+If \(\delta\le1/8\), then
+\(M\ge(7/8)(n-1)\ge7n/16\) and
+\(M\ge(2/3)\kappa\log(1/\delta)\).
+For \(n\ge4\), \eqref{eq:lower-star} also gives
+\(M\ge(3/4)\kappa\log n\).
+For \(n=2,3\), the confidence bound implies
+\(M\ge(2/3)\kappa\log n\).
+Consequently
+\(M\ge(1/3)\kappa\log(n/\delta)\).
+Combining this with \(M\ge7n/16\) gives the stated factor \(1/6\).
+\end{proof}
+
+\paragraph{Interpretation.}
+The \(n\) term is a uniform lower bound over unbounded integer coefficients;
+it does not say that every fixed finite collection of small coefficients
+needs \(n\) samples. This distinction matters because known lattice methods
+can exactly recover bounded rational regression coefficients from fewer
+observations when the noise is sufficiently small. The logarithmic term
+already holds for the \(0/1\) one-edge subclass. These lower bounds require
+no computational limitation, no unknown topological order, and no unknown
+source covariance.
+

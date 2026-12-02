@@ -1,0 +1,88 @@
+FORMALIZATION ROADMAP
+
+This archive contains no claim of a completed Lean formalization and no .lean
+files with placeholder proofs. The following is a concrete decomposition of
+the mathematical development into formalizable statements.
+
+1. Circuit and feedback semantics
+
+Define finite weighted binary linear gates, scaled single-value output
+readouts, and their matrices over a field. Define feedback systems by a finite
+matrix of equations and require unique solvability for every input. Prove
+composition, zeroing inputs, discarding outputs, and diagonal/permutation
+interfaces do not exceed the stated state budgets.
+
+2. Inverse realization
+
+Construct the joint coefficient matrix for old inputs and states with the old
+outputs treated as new inputs. Prove its invertibility from the semantics.
+Use the determinant permutation expansion to obtain a nonzero transversal,
+then reindex and scale the equations by that transversal. The key finite
+combinatorial invariant is that every equation contains at most three old
+unknowns, and output equations contain only one. Conclude that each solved
+equation has at most two sources and the inverse uses h+g states.
+
+This lemma is independent of the spectral input and is a good first target.
+
+3. Local shear specialization
+
+Work in a Laurent-polynomial ring K[t,t^-1], or directly in the fraction field
+of K[t]. For nonmonomial A, prove there is a column with at least two nonzero
+entries. Select i,j,k and prove the matrix identity
+
+  D(t) A (I+t^2 E_kk) A^-1 D(t)^-1
+  = I + (t^(2+w_a-w_b) u_a v_b)_(a,b).
+
+All exponents on the right are nonnegative; evaluation at t=0 gives one
+elementary shear. The finite identity can be formalized separately from the
+Zariski closure argument. The exact script checks it over several finite fields.
+
+4. Borders and rank error
+
+Define the relevant corrected-feedback set over an algebraic closure and use
+its Zariski closure. Formalize regularity of inversion on GL_h and of the
+conjugation map. Establish the rank inequality by the displayed two-summand
+decomposition. Use the polynomial family M+delta I to handle singular feedback
+approximants. Keep the two specializations (delta regularization and t shear
+degeneration) explicit rather than treating them as analytic limits.
+
+5. Binary block decomposition
+
+Index coordinates by products of Fin q_i. Partition each local coordinate set
+into one distinguished pair and singleton complements. Give an explicit
+equivalence with a disjoint union of Boolean cubes. Prove that the shear tensor
+is, under this equivalence and diagonal scalings, a direct sum of Z_k matrices.
+The dimension distribution follows from a product of finite measures with
+success probability 2/q_i; prove its mean and variance and the half-mass bound.
+
+6. Imported axiom/theorem boundary
+
+State the accepted binary-zeta circuit upper bound and robust feedback-border
+lower bound as explicit hypotheses of the main theorem. A formal proof of the
+new transfer can be completed with those hypotheses without pretending that
+the upstream spectral-plane results have been independently formalized here.
+Only replace them by imports after identifying matching checked declarations
+with the same field, feedback, readout, and closure conventions.
+
+7. Singular factors
+
+Formalize the input coverage counting lemma N <= 2g + rank T, rank-size minors,
+and product coordinate restrictions. For the upper bound, track array sizes
+through rank factorizations and sum the geometric series with shrinkage factor
+at most 1-1/Q. These steps are finite linear algebra and elementary estimates.
+
+8. Asymptotics and applications
+
+State complexity bounds using explicit constants depending only on Q and
+epsilon. Derive the logarithmic exponent as a limit from lower and upper
+inequalities; keep the epsilon endpoint open. Then instantiate with Vandermonde
+matrices, incidence matrices of bounded posets, and fixed split group Fourier
+matrices. The binary example Z^(tensor r) tensor J^(tensor m) is sufficient
+to formalize the singular phase transition independently of group theory.
+
+VALIDATION BOUNDARY
+
+verify.py uses exact arithmetic to check finite identities, not proof terms.
+Its passing output is evidence that the reductions were implemented consistently
+on the enumerated examples. It does not discharge the Zariski-topological or
+asymptotic hypotheses and is not a formal proof certificate for the whole paper.

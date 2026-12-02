@@ -1,0 +1,114 @@
+## 1. validation on the published cases k = 3 and k = 4
+# k=3  exact maxima of least primes modulo q^k
+# q  q^k  phi  M_q  status
+2 8 4 17 ok
+3 27 18 109 ok
+5 125 100 1621 ok
+7 343 294 9371 ok
+11 1331 1210 47737 ok
+13 2197 2028 120401 ok
+17 4913 4624 349529 ok
+19 6859 6498 540961 ok
+23 12167 11638 1494349 ok
+29 24389 23548 2367523 ok
+31 29791 28830 3812923 ok
+37 50653 49284 5897123 ok
+41 68921 67240 7802437 ok
+# k=3 q=2 B_q=1 bound=17 candidates=9 exceptions=6 largest=17
+# k=3 q=3 B_q=2 bound=109 candidates=36 exceptions=11 largest=76
+# k=3 q=5 B_q=6 bound=1621 candidates=216 exceptions=25 largest=1236
+# k=3 q=7 B_q=30 bound=9371 candidates=268 exceptions=15 largest=1860
+# k=3 q=11 B_q=210 bound=47737 candidates=207 exceptions=5 largest=10500
+# k=3 q=13 B_q=2310 bound=120401 candidates=48 exceptions=0 largest=0
+# k=3 brute N=2000000 exceptions=62 largest=10500
+# k=4  exact maxima of least primes modulo q^k
+# q  q^k  phi  M_q  status
+2 16 8 41 ok
+3 81 54 647 ok
+5 625 500 20063 ok
+7 2401 2058 92369 ok
+11 14641 13310 1189213 ok
+13 28561 26364 2987429 ok
+17 83521 78608 9951083 ok
+19 130321 123462 19423919 ok
+23 279841 267674 42026629 ok
+# k=4 q=2 B_q=1 bound=41 candidates=21 exceptions=12 largest=41
+# k=4 q=3 B_q=2 bound=647 candidates=216 exceptions=48 largest=566
+# k=4 q=5 B_q=6 bound=20063 candidates=2675 exceptions=230 largest=13188
+# k=4 q=7 B_q=30 bound=92369 candidates=2639 exceptions=255 largest=72090
+# k=4 q=11 B_q=210 bound=1189213 candidates=5148 exceptions=212 largest=968940
+# k=4 q=13 B_q=2310 bound=2987429 candidates=1194 exceptions=46 largest=697620
+# k=4 q=17 B_q=30030 bound=9951083 candidates=312 exceptions=7 largest=1561560
+# k=4 q=19 B_q=510510 bound=19423919 candidates=36 exceptions=1 largest=1531530
+# k=4 q=23 B_q=9699690 bound=42026629 candidates=4 exceptions=0 largest=0
+# k=4 brute N=20000000 exceptions=811 largest=1561560
+## 2. fifth powers: exact maxima M_q of the least primes modulo q^5, q <= 47 (sieve)
+# k=5  exact maxima of least primes modulo q^k
+# q  q^k  phi  M_q  status
+2 32 16 97 ok
+3 243 162 4357 ok
+5 3125 2500 143999 ok
+7 16807 14406 1136917 ok
+11 161051 146410 20158661 ok
+13 371293 342732 53450461 ok
+17 1419857 1336336 315336761 ok
+19 2476099 2345778 560465671 ok
+23 6436343 6156502 1534004347 ok
+29 20511149 19803868 5895392441 ok
+31 28629151 27705630 8415330947 ok
+37 69343957 67469796 22799254441 ok
+41 115856201 113030440 38517849079 ok
+43 147008443 143589642 56204596381 ok
+47 229345007 224465326 84549881357 ok
+## 3. fifth powers: exceptions among the multiples of B_q up to M_q, q <= 31
+# k=5 q=2 B_q=1 bound=97 candidates=49 exceptions=25 largest=97
+# k=5 q=3 B_q=2 bound=4357 candidates=1452 exceptions=211 largest=4114
+# k=5 q=5 B_q=6 bound=143999 candidates=19200 exceptions=1798 largest=122124
+# k=5 q=7 B_q=30 bound=1136917 candidates=32484 exceptions=2964 largest=923670
+# k=5 q=11 B_q=210 bound=20158661 candidates=87267 exceptions=4121 largest=13172250
+# k=5 q=13 B_q=2310 bound=53450461 candidates=21359 exceptions=1002 largest=20815410
+# k=5 q=17 B_q=30030 bound=315336761 candidates=9883 exceptions=297 largest=71891820
+# k=5 q=19 B_q=510510 bound=560465671 candidates=1040 exceptions=35 largest=99038940
+# k=5 q=23 B_q=9699690 bound=1534004347 candidates=152 exceptions=4 largest=135795660
+# k=5 q=29 B_q=223092870 bound=5895392441 candidates=26 exceptions=0 largest=0
+# k=5 q=31 B_q=6469693230 bound=8415330947 candidates=1 exceptions=0 largest=0
+# list written: 10457 exceptions
+## 4. fifth powers: direct marking of all n <= 10^9 (independent of M_q)
+# k=5 brute N=1000000000 exceptions=10457 largest=135795660
+# the two lists are identical
+## 5. fifth powers: multiples of B_q up to the conditional bound, q = 37, 41, 43 (redundant with M_q < B_q)
+# k=5 q=43 q^k=147008443 B_q=304250263527210 F=7291873329108560659 inputs=23409 failures=0 largest_multiplier=311
+# k=5 q=41 q^k=115856201 B_q=7420738134810 F=4404681982313640782 inputs=579086 failures=0 largest_multiplier=509
+# k=5 q=37 q^k=69343957 B_q=200560490130 F=1483863779808404847 inputs=7198623 failures=0 largest_multiplier=547
+## 6. large exceptions for k = 6..9 (multiples of B_q up to 4 q^k (k log q)^2; q with at most 3*10^6 candidates)
+# k=6 q=41 B_q=7420738134810 bound=9432989373188 candidates=1 exceptions=0 largest=0
+# k=6 q=37 B_q=200560490130 bound=4817348526283 candidates=24 exceptions=0 largest=0
+# k=6 q=31 B_q=6469693230 bound=1507058116465 candidates=225 exceptions=0 largest=0
+# k=6 q=29 B_q=223092870 bound=971209729597 candidates=4203 exceptions=15 largest=36587230680
+# k=6 q=23 B_q=9699690 bound=209575985061 candidates=20667 exceptions=196 largest=9127408290
+# k=6 q=19 B_q=510510 bound=58733950731 candidates=108994 exceptions=1023 largest=3287684400
+# k=6 q=17 B_q=30030 bound=27900666474 candidates=874441 exceptions=7285 largest=3492458970
+# k=7 q=43 B_q=304250263527210 bound=753681997840677 candidates=2 exceptions=0 largest=0
+# k=7 q=41 B_q=7420738134810 bound=526413212520410 candidates=69 exceptions=0 largest=0
+# k=7 q=37 B_q=200560490130 bound=242607024393098 candidates=1177 exceptions=3 largest=802241960520
+# k=7 q=31 B_q=6469693230 bound=63589479969746 candidates=9511 exceptions=66 largest=1248650793390
+# k=7 q=29 B_q=223092870 bound=38335806271072 candidates=165912 exceptions=977 largest=1304200918020
+# k=7 q=23 B_q=9699690 bound=6560892643450 candidates=646994 exceptions=5494 largest=473296373550
+# k=7 q=19 B_q=510510 bound=1518925225871 candidates=2818714 exceptions=26465 largest=121899067290
+# k=8 q=47 B_q=13082761331670030 bound=90360284001219120 candidates=6 exceptions=0 largest=0
+# k=8 q=43 B_q=304250263527210 bound=42329242001174368 candidates=136 exceptions=1 largest=304250263527210
+# k=8 q=41 B_q=7420738134810 bound=28189964686807272 candidates=3706 exceptions=15 largest=422982073684170
+# k=8 q=37 B_q=200560490130 bound=11724355791078742 candidates=56878 exceptions=313 largest=382669415168040
+# k=8 q=31 B_q=6469693230 bound=2574725066530157 candidates=385130 exceptions=2590 largest=141912721000050
+# k=9 q=53 B_q=614889782588491410 bound=9000000000000000000 candidates=14 exceptions=0 largest=0
+# k=9 q=47 B_q=13082761331670030 bound=5375025018635017216 candidates=402 exceptions=1 largest=26165522663340060
+# k=9 q=43 B_q=304250263527210 bound=2303636717032661760 candidates=7395 exceptions=40 largest=45029039002027080
+# k=9 q=41 B_q=7420738134810 bound=1462794886326358784 candidates=192315 exceptions=946 largest=37652825296025940
+# k=9 q=37 B_q=200560490130 bound=549029598529109056 candidates=2663491 exceptions=14209 largest=22754389847209020
+## 7. large exceptions for k = 10 (arbitrary precision)
+# k=10 q=67 B_q=117288381359406970983270 bound=12890700655300886659072 candidates=0 exceptions=0 largest=0
+# k=10 q=61 B_q=1922760350154212639070 bound=4821993760642436169728 candidates=2 exceptions=0 largest=0
+# k=10 q=59 B_q=32589158477190044730 bound=3399194563062050324480 candidates=103 exceptions=0 largest=0
+# k=10 q=53 B_q=614889782588491410 bound=1102715719858719293440 candidates=1760 exceptions=6 largest=7378677391061896920
+# k=10 q=47 B_q=13082761331670030 bound=311884167747957882880 candidates=23332 exceptions=122 largest=6946946267116785930
+# k=10 q=43 B_q=304250263527210 bound=122291825719017832448 candidates=392597 exceptions=2086 largest=4006671720389828490

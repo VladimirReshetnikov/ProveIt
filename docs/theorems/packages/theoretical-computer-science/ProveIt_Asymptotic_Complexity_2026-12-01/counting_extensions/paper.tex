@@ -1,0 +1,728 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ff}{\phi}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\1}{\mathbf 1}
+\title{All-Length Simple Paths and Exact Sampling\\in Sparse-Plus-Low-Rank Matrices}
+\author{A research extension of the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the signed routing contraction theorem in the ProveIt Hamiltonian
+feedback-rank package. We extend its exact Hamiltonian-cycle algorithm to
+the complete length distribution of simple directed cycles through a
+specified vertex and of all simple directed paths. If
+$A=S+UV^{\mathsf T}\in\Q^{n\times n}$, the low-rank factors have $r$
+columns, and the simple undirected off-diagonal support of $S$ has feedback
+edge number $\beta$, the deterministic bit complexity is
+\[
+ (L+1)^{O(1)}2^{O(\beta/\sqrt{\log_2(\beta+2)})}
+ \binom{n+r}{r}^{O(1)}.
+\]
+The same bound supports exact weighted sampling in expected time, and
+deterministic ranking and unranking for zero-one instances, including
+specified lengths and mandatory vertices. A path-cover contraction
+preserves the low-rank width and increases the feedback edge number by
+at most the number of nontrivial prescribed paths. A growing single
+prefix costs at most one, independently of its length. The main algebraic
+step adds an inactive-vertex state to the catalog's determinant--permanent
+cycle filter; we prove that its compressed signed routing interface is
+unchanged. The source algorithm is accepted as a premise. Finite exact
+checks validate the new identities and parameter bounds, not the fast
+contraction backend or a Lean formalization.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{Statements, computational model, and source dependency}
+
+All logarithms are base two. Set
+\[
+ \ff(t)=\frac{t}{\sqrt{\log(t+2)}},\qquad
+ \DD(n,r)=\binom{n+r}{r}.
+\]
+The input specifies rational matrices $S\in\Q^{n\times n}$ and
+$U,V\in\Q^{n\times r}$, possibly giving $S$ as a sparse list. The complete
+binary input length is $L$, including vertex labels and all numerator and
+denominator bits; in particular $L\ge n$. Set $A=S+UV^{\mathsf T}$.
+The graph $G_S$ has vertex set $[n]$ and an edge $\{i,j\}$, $i\ne j$, if
+$S_{ij}\ne0$ or $S_{ji}\ne0$. Define
+\[
+ \beta(S)=|E(G_S)|-n+c(G_S).
+\]
+Isolated vertices count in $c(G_S)$. The support is simple and
+undirected; two opposite directed entries give one edge, and diagonal
+entries do not enter $\beta$.
+
+A simple directed cycle through a prescribed vertex $o$ is a tuple
+$(o,v_2,\ldots,v_k)$ of distinct vertices, closed by the edge $v_k\to o$.
+Its weight is the product of its $k$ matrix entries. We include a loop
+$(o)$, of weight $A_{oo}$, as a cycle of length one. For a loopless
+application this coefficient is zero. Each directed cycle is counted once
+by rooting it at $o$. A simple path is a nonempty tuple of distinct
+vertices; a single vertex is allowed as a path with zero edges.
+
+\begin{theorem}[Complete cycle and path profiles]\label{thm:profiles}
+Assume the signed routing input below. Given $o\in[n]$ and a mandatory
+set $M\subseteq[n]$, the complete coefficient vector of
+\[
+ C_{o,M}(t)=\sum_{\substack{C\text{ simple directed cycle}\\o\in C,\ M\subseteq C}}
+             t^{|C|}\prod_{ij\in C}A_{ij}
+\]
+is computable deterministically in
+\begin{equation}\label{eq:time}
+ \mathcal T(n,r,\beta,L)
+ =(L+1)^{O(1)}2^{O(\ff(\beta))}\DD(n,r)^{O(1)}
+\end{equation}
+bit operations. The same holds for the full coefficient vector of
+\[
+ P_{a,b,M}(t)=\sum_{\substack{k\ge1,\ (v_1,\ldots,v_k)\text{ distinct}\\
+                                  M\subseteq\{v_1,\ldots,v_k\}}}
+ t^k a_{v_1}b_{v_k}\prod_{i=1}^{k-1}A_{v_i,v_{i+1}},
+\]
+where rational endpoint weights $a,b$ are part of the input. Signs and
+coefficient precision are unrestricted. All constants in the bound are
+absolute once the accepted source algorithm is fixed.
+\end{theorem}
+
+The set of vertices in a path can thus be arbitrary; the result computes
+every length, rather than only the spanning coefficient. For $r=O(1)$
+and $\beta=0$ the bound is polynomial. For polynomial input length,
+$\beta=O(n)$ and $r=o(n)$, it is $2^{o(n)}$, since
+$\log\DD(n,r)=O(r\log(2+n/r))=o(n)$.
+
+\begin{corollary}[All cycles without a prescribed root]\label{cor:allcycles}
+The complete weighted length profile of all simple directed cycles,
+counted up to cyclic rotation, has the same complexity bound. Mandatory
+vertices may be imposed. For nonnegative weights it also supports exact
+weighted sampling with the same expected bound.
+\end{corollary}
+\begin{proof}
+For length $k$, sum $[t^k]C_{o,M}(t)$ over all $o$ and divide by $k$.
+Every cycle of length $k$ occurs exactly $k$ times. There are only $n$
+rooted calls. For sampling choose a pair $(o,k)$ with mass
+$[t^k]C_{o,M}(t)/k$, sample a rooted length-$k$ cycle and forget its root.
+Each unrooted cycle then receives its intended weight.
+\end{proof}
+
+\begin{theorem}[Sampling, search, ranking, and conditioning]\label{thm:sampling}
+Suppose the actual entries of $A$ are nonnegative, while its supplied
+decomposition may have arbitrary signs. If the relevant total is
+positive, an exact weighted sample of a cycle or path in
+Theorem~\ref{thm:profiles} can be generated with expected bit time
+\eqref{eq:time}. One may impose any specified length and mandatory set.
+The algorithm detects a zero total exactly. On zero-one graphs it also
+gives deterministic search, lexicographic ranking and unranking with
+the same asymptotic bound. For paths, sampling requires nonnegative
+endpoint weights; the unweighted ranking claim uses endpoint indicators.
+
+If the requested object must contain $q$ pairwise vertex-disjoint
+nontrivial directed paths, replace $\beta$ by $\beta+q+1$ in this bound.
+The extra one is needed only for the later growing prefix; the initial
+conditioning alone costs at most $q$. Singleton mandatory vertices cost
+no feedback edges. Hamiltonian cycles and paths are included by making
+every vertex mandatory.
+\end{theorem}
+
+There is also a bounded-running-time sampler with total-variation error
+at most $\varepsilon>0$, with the same exponential factor and polynomial
+dependence on $L+\log(1/\varepsilon)$. The exact sampler's bound is expected,
+as is necessary when an arbitrary rational probability is generated
+using fair random bits. No polynomial-space bound is asserted for the
+accepted signed routing solver.
+
+\begin{corollary}[Unconditional structural bound]\label{cor:unconditional}
+Without the accepted fast contraction theorem, all the deterministic
+counting, profile, search and order-operation bounds remain valid with
+$2^{O(\beta)}$ in place of $2^{O(\ff(\beta))}$, and sampling has the
+corresponding expected bound. In particular every fixed-rank forest
+correction admits polynomial-time exact profiles and expected
+polynomial-time exact weighted sampling unconditionally.
+\end{corollary}
+\begin{proof}
+Enumerate the constant-alphabet states of the
+$O(\beta+r+1)$-bond kernel constructed in
+Lemma~\ref{lem:kernel}, including its constant local routing choices.
+Compute the closed blue routes and their signs directly. The cost is
+$2^{O(\beta+r+1)}$ times polynomial work; the factor $2^{O(r)}$ is absorbed
+by $\DD(n,r)^{O(1)}$. Every other step below is unconditional.
+\end{proof}
+
+\subsection{Precisely which catalog result is accepted}
+The source is \emph{Exact Hamiltonian-cycle sums with a low-rank part and
+few feedback edges}, at the pinned ProveIt revision
+\begin{center}\small\ttfamily
+56e6db45775ae9f89aa70c3a2a6f68da11a805c8.
+\end{center}
+Its Lemma \texttt{lem:solver}, ``Signed routing contraction,'' together
+with its specified network interface, is the only nonclassical
+algorithmic premise used here \cite{feedback}. Its origin is the uniform
+clique-contraction input stated in that paper. The repository's web
+catalog separately records the uniform counting results from the
+Anthropic ETH development \cite{webcount}; we do not replace the stronger
+routing interface by the weaker statement that ETH is false.
+
+\begin{definition}[Accepted signed routing interface]\label{def:input}
+A signed routing network has an undirected multigraph with $m$ bonds,
+each carrying one of an absolute constant number of states specifying
+absent, red, and directed blue channels. Nodes have either of two forms:
+\begin{enumerate}[nosep]
+\item a capacity node with a polynomial-time local evaluator and at most
+two occupied directed incidences in every allowed external state;
+\item a degree-two corridor node with a constant-size table specifying
+the allowed channels and a bijection from incoming blue channels to
+outgoing blue channels.
+\end{enumerate}
+The global weight is the product of local weights, with a factor $-1$
+for every closed directed blue route. Loops and parallel bonds have
+distinct ports. Scalar components and rational weights are permitted.
+The accepted source theorem evaluates such a network exactly in
+$(L'+1)^{O(1)}2^{O(\ff(m))}$ bit operations, where the local descriptions,
+evaluators, and weights have total binary description length $L'$.
+\end{definition}
+
+Here local evaluators are concrete finite-state formulas and are
+uniformly polynomial-time; their degrees and polynomial exponents do
+not depend on the instance. We prove below that the new inactive state
+fits precisely this interface. We accept the source theorem as requested,
+without asserting that its backend has been reimplemented or its Lean
+proof independently rebuilt.
+
+\section{An all-length determinant--permanent identity}
+
+For $d\in\Q^n$, write $D_d=\operatorname{diag}(d)$ and let
+\[
+ K_o(A;d)=\sum_{B\subseteq[n]\setminus\{o\}}(-1)^{|B|}
+             \det A_{B,B}\,\per(A+D_d)_{R,R},\quad R=[n]\setminus B.
+\]
+The determinant and permanent of an empty matrix both equal one.
+
+\begin{lemma}[Inactive-vertex cycle filter]\label{lem:filter}
+Over any commutative ring,
+\begin{equation}\label{eq:filter}
+ K_o(A;d)=\prod_vd_v+
+ \sum_{C\text{ simple directed cycle through }o}
+       \left(\prod_{ij\in C}A_{ij}\right)\prod_{v\notin C}d_v.
+\end{equation}
+In particular $d_o=0$ removes the first term, and setting $d_v=0$ for
+$v\in M$ and $d_v=1$ otherwise enforces that every mandatory vertex is
+selected.
+\end{lemma}
+\begin{proof}
+Expand the permanent by deciding, at each diagonal entry, whether it
+uses $A_{vv}$ or $d_v$. The latter choice is an inactive monomer. All
+vertices which are not inactive are partitioned into directed cycles
+of $A$. The determinant expansion colors some of those cycles blue;
+the remaining cycles are red. Blue cycles cannot contain $o$.
+A blue cycle on $s$ vertices contributes
+$(-1)^s(-1)^{s-1}=-1$; its red counterpart contributes $+1$.
+For a fixed collection of active cycles, every cycle not through $o$
+therefore supplies a factor $1-1=0$. The survivors are exactly a single
+cycle through $o$, with all other vertices inactive, or the completely
+inactive configuration. Their weights are the terms on the right.
+This argument also treats loops as one-vertex cycles.
+\end{proof}
+
+The only additional operation relative to the Hamiltonian filter is the
+option to leave a vertex inactive. There is no connectivity certificate
+and no enumeration of its selected vertex subset.
+
+\section{Low-rank completion with a local inactive state}
+
+Put $D=UV^{\mathsf T}$. Introduce variables $x_1,\ldots,x_r$ and
+$y_1,\ldots,y_r$, with
+\[
+ u_i(x)=\sum_aU_{ia}x_a,\qquad v_j(y)=\sum_aV_{ja}y_a.
+\]
+For monomials define the rational linear map
+\[
+ \Phi(x^\alpha y^\gamma)=
+ \begin{cases}\prod_a\alpha_a!,&\alpha=\gamma,\\0,&\alpha\ne\gamma.
+ \end{cases}
+\]
+When $r=0$, the forms are zero and $\Phi$ is the identity on constants.
+
+Fix $R\subseteq[n]$. Choose a sparse partial matching from its row copy
+to its column copy. At a red vertex with neither a selected sparse
+incoming nor a selected sparse outgoing arc, one may make it inactive,
+of weight $d_v$, consuming both its row and column. At all other unmatched
+rows and columns use $u_i(x)$ and $v_j(y)$, respectively.
+
+\begin{lemma}[Factorial completion with inactivity]\label{lem:completion}
+Let $P_R(x,y;d)$ be the sum of these red configurations, each weighted by
+its selected sparse entries, inactive weights and remaining unmatched
+linear forms. Then
+\[
+ \Phi(P_R)=\per(S+D+D_d)_{R,R}.
+\]
+\end{lemma}
+\begin{proof}
+First choose all inactive vertices and all entries supplied by $S$.
+The remaining rows and columns are matched using $D$. Expand each
+$D_{ij}=\sum_a U_{ia}V_{ja}$ by its color $a$. If unmatched rows have
+color multiplicities $\alpha$ and unmatched columns have multiplicities
+$\gamma$, a color-preserving bijection exists exactly when
+$\alpha=\gamma$, and then there are $\prod_a\alpha_a!$ such bijections.
+The functional $\Phi$ supplies precisely this multiplicity. Distinct
+choices of $S$, $D$ and $D_d$ are exactly the usual multilinear expansion
+of the permanent.
+\end{proof}
+
+For the determinant factor, choose $I,J\subseteq B$ with
+$|I|=|J|\le r$. Let $\iota_{I,J}$ be their increasing bijection.
+Expanding by the rows and columns assigned to $D$ gives
+\begin{equation}\label{eq:det}
+ \det A_{B,B}=
+ \sum_{\substack{I,J\subseteq B\\|I|=|J|\le r}}
+ \det D_{I,J}
+ \sum_{\tau:B\setminus I\overset\sim\longrightarrow B\setminus J}
+ \sgn(\tau\cup\iota_{I,J})\prod_i S_{i,\tau(i)}.
+\end{equation}
+To verify the sign, fix the sparse bijection $\tau$ and sum all remaining
+dense bijections $I\to J$ in their inherited order. Their alternating
+sum is $\det D_{I,J}$ times the sign of the increasing completion.
+Larger minors vanish by the rank bound.
+
+For fixed $I,J$ outside $o$, let $Q^d_{I,J}(x,y)$ be the following colored
+configuration polynomial. The root is red; vertices of $I\cup J$ are
+blue. Every selected sparse arc joins two vertices of the same color.
+Red arcs form a partial row--column matching, with inactivity and
+unmatched forms as above. Blue arcs, together with the fixed artificial
+arcs $i\to\iota_{I,J}(i)$, have exactly one incoming and one outgoing arc
+at each blue vertex. Each blue directed cycle has weight $-1$.
+Sparse arcs have their matrix weights, and artificial arcs have weight
+one. Then \eqref{eq:det}, Lemma~\ref{lem:completion} and
+$(-1)^{|B|}\sgn(\pi_B)=(-1)^{\#\text{ blue cycles}}$ give
+\begin{equation}\label{eq:master}
+ K_o(A;d)=\Phi\!\left(
+ \sum_{\substack{I,J\subseteq[n]\setminus\{o\}\\|I|=|J|\le r}}
+       \det D_{I,J}\,Q^d_{I,J}(x,y)\right).
+\end{equation}
+The polynomial has total degree at most $n$ in each variable block.
+The number of pairs $(I,J)$ is at most $\DD(n,r)^2$.
+
+\section{Why the enlarged local state preserves the fast kernel}
+
+This section proves the required interface extension. It does not assume
+that a new state can be inserted into an arbitrary algorithm without
+checking its invariants.
+
+\subsection{Diagonal entries}
+To simplify the routing construction first replace $S$ by its
+off-diagonal part, and let $A'$ be the corresponding matrix. The
+right-hand side of \eqref{eq:filter} changes only in the root-loop term.
+Thus
+\[
+ K_o(A;d)=K_o(A';d)+S_{oo}\prod_{v\ne o}d_v.
+\]
+The formula holds even if $d_o\ne0$. All non-root loops cancel in the
+filter. This is an exact scalar correction; no sparse loop is discarded
+without accounting for its effect. Hence assume $S_{ii}=0$ below.
+
+\subsection{Finite boundary records and tree evaluation}
+Represent an undirected support edge by one bond; its one or two
+directed sparse entries each have the states absent, red or blue. A bond
+has at most nine states. Mark the protected vertices
+$T=\{o\}\cup I\cup J$, so $|T|\le2r+1$.
+
+A piece meeting its exterior through at most two bonds has at most four
+directed boundary channels. Its record consists of their states and the
+bijection from incoming blue channels to outgoing blue channels through
+the piece. At most two entrances and two exits exist. The record weight
+is the sum of its internal configuration weights, already multiplied by
+$-1$ for each blue cycle wholly closed inside the piece. There are
+constantly many records. Inactive vertices introduce no channel, no blue
+endpoint and no new routing relation.
+
+Records compose by identifying common boundary states and concatenating
+the blue routes. A newly closed route contributes one factor $-1$.
+Every original configuration has exactly one sequence of records, and
+every blue cycle closes at exactly one gluing step. Red feasibility
+requires only the incoming and outgoing occupancy bits; red connectivity
+is immaterial.
+
+For a tree piece, process the children of a vertex one at a time. A state
+records its color, its two capacity bits, the fixed boundary-channel
+states, and the partial blue routing. The interface additionally has
+one parent bond, so it remains of constant size. A child update rejects
+overoccupied capacities or mismatched colors and then glues routes.
+After all children, a red vertex with residual occupancies $(s_o,s_i)$
+has local completion weight
+\begin{equation}\label{eq:local}
+ u_v^{1-s_o}v_v^{1-s_i}
+       +\1_{s_o=s_i=0}d_v.
+\end{equation}
+The second summand is the new inactive choice. A mandatory vertex has
+$d_v=0$. A blue vertex has no inactive option and must use both blue
+capacities. Formula \eqref{eq:local} is a constant-size update over the
+same state space. Consequently an arbitrary tree with at most two
+boundary bonds is evaluated in polynomial time, regardless of its
+degree, size, or signs of its weights.
+
+If arbitrarily many one-boundary trees attach to a retained vertex,
+absorb their tables into that vertex successively with the same capacity
+update. This avoids retaining one bond per pendant tree. A local closed
+blue return consumes both blue capacities and is signed locally once;
+it cannot coexist with an external blue channel. A completely closed
+component contributes a scalar. These operations retain the property
+that at most two directed exterior incidences can be occupied.
+
+\begin{lemma}[Kernel for the inactive-state polynomial]\label{lem:kernel}
+At each rational evaluation point $(x,y)$, every $Q^d_{I,J}$ reduces to a
+network of Definition~\ref{def:input} with
+$O(\beta(S)+r+1)$ bonds and vertices. Its descriptions and coefficients
+are constructible in polynomial bit time in the original input and the
+evaluation-point bit length.
+\end{lemma}
+\begin{proof}
+Repeatedly remove unprotected vertices of degree at most one. Retain the
+protected vertices, all remaining vertices of degree at least three,
+and one anchor for any component which is an unprotected degree-two
+cycle. Suppress other degree-two corridors, replacing each corridor by
+its finite routing table. The pieces removed are trees with at most two
+boundary bonds; their tables were constructed above. Attachments with
+one boundary are absorbed at the retained endpoint.
+
+For the size bound, in each remaining component the degree identity
+$\sum_v(\deg v-2)=2\beta-2$ shows that the number of unprotected
+degree-at-least-three vertices is at most $2\beta+2|T|$. Each protected
+vertex contributes at worst $-2$ to that sum. Every all-degree-two
+component consumes a unit of cycle rank, so there are at most $\beta$
+extra anchors. Thus the suppressed graph has $O(\beta+|T|)$ vertices;
+the identity $|E|=|V|-c+\beta$ gives the same bound on its edges.
+The at most $r$ artificial blue arcs have protected endpoints and remain
+as distinct bonds. This proves the asserted size, including empty
+support and isolated protected vertices.
+
+Decorated retained vertices have at most two occupied exterior
+incidences and a polynomial-time evaluator. Corridors have degree two
+and constant-size routing tables. An inactive state changes only a
+local scalar alternative in \eqref{eq:local}, and neither changes these
+node types nor the blue-cycle sign convention. Hence the exact accepted
+interface applies. Each table sums products of at most polynomially
+many input factors over at most exponentially many combinatorial
+configurations; its rational numerator and denominator therefore have
+polynomial bit length. All dynamic programming operations are over
+constant state spaces and use polynomial-bit rational arithmetic.
+\end{proof}
+
+\subsection{Recovering all low-rank coefficients}
+Apply the accepted solver to the preceding kernel. Its exponential
+cost is $2^{O(\ff(\beta+r+1))}$. Since
+\[
+ \ff(a+b+1)=O(\ff(a)+b+1),\qquad
+ 2^{O(r)}\le\DD(n,r)^{O(1)}\quad(0\le r\le n),
+\]
+this is absorbed into \eqref{eq:time}. Rank compression permits the
+assumption $r\le n$.
+
+Let $\mathcal A=\{\alpha\in\N^r:|\alpha|\le n\}$, of size
+$\DD(n,r)$. Evaluate the polynomial in \eqref{eq:master} on
+$\mathcal A\times\mathcal A$. Interpolation in the basis
+$\binom{x}{\alpha}\binom{y}{\gamma}$ is triangular: at integer points
+of $\mathcal A$, $\binom{x}{\alpha}=0$ unless $\alpha\le x$
+coordinatewise, and its diagonal is one. The coefficients are the
+finite differences
+\[
+ \sum_{\mu\le\alpha,\nu\le\gamma}
+ (-1)^{|\alpha-\mu|+|\gamma-\nu|}
+ \binom{\alpha}{\mu}\binom{\gamma}{\nu}F(\mu,\nu).
+\]
+The index sums have polynomial cost in $\DD(n,r)$, and factorials and
+binomial coefficients here have polynomial bit length. Converting this
+basis to monomials and applying $\Phi$ also costs
+$\DD(n,r)^{O(1)}$ times polynomial bit work. No division by an
+input-dependent matrix entry is needed.
+
+The complete number of kernel calls, minor computations and interpolation
+operations is polynomial in $L$ and $\DD(n,r)$. All matrices and tables
+are explicit and all input fractions have finite bit length. Clearing
+input denominators, or doing exact rational arithmetic throughout,
+introduces only polynomial bit lengths: each term is a product of at
+most polynomially many input numbers and integer evaluation coordinates,
+and the logarithm of the number of expanded terms is polynomial in $L$.
+This proves \eqref{eq:time} for $K_o(A;d)$.
+
+\section{Profiles and nonspanning paths}
+
+To obtain the cycle polynomial, replace $A$ by $tA$, using the
+decomposition $tS+(tU)V^{\mathsf T}$. Evaluate at $t=0,1,\ldots,n$ and
+interpolate the degree-at-most-$n$ polynomial. Set $d_o=0$, set $d_v=0$
+at mandatory vertices, and set the other $d_v=1$. Formula
+\eqref{eq:filter} gives exactly $C_{o,M}(t)$. The diagonal correction
+from the preceding section is applied at each evaluation. The added
+factor of $n+1$ and rational interpolation are polynomial bit overhead.
+More generally one can multiply row $v$ by its own supplied fugacity,
+or multiply only a designated collection of rows by $t$, without
+changing the support parameter or rank bound.
+
+For paths, introduce a new vertex $*$ and use
+\[
+ \widehat A=\begin{pmatrix}A&b\\a^{\mathsf T}&0\end{pmatrix},
+ \qquad \widehat S=\begin{pmatrix}S&0\\0&0\end{pmatrix}.
+\]
+The added row and column are two rank-one terms, so the low-rank width
+is at most $r+2$ and $\beta(\widehat S)=\beta(S)$. A simple cycle through
+$*$ uniquely has the form $(*,v_1,\ldots,v_k)$ and contributes exactly
+the corresponding path term. The root loop has weight zero, so no empty
+path is introduced. Multiply the rows of the original vertices, but
+not the row of $*$, by $t$; the resulting exponent is $k$.
+Finally
+\[
+ \frac{\DD(n+1,r+2)}{\DD(n,r)}=
+ \frac{(n+r+3)(n+r+2)(n+r+1)}{(r+2)(r+1)(n+1)}
+\]
+is polynomial in the dimensions. This proves both parts of
+Theorem~\ref{thm:profiles} with the stated common bound.
+
+\section{Path-cover contraction and the feedback bound}
+
+Let $\mathcal P$ be pairwise vertex-disjoint directed paths, allowing
+singletons. Replace each prescribed path by one object; every vertex
+outside them is its own singleton object. Write $h(P)$ and $t(P)$ for
+the first and last vertices of an object. Define
+\begin{equation}\label{eq:contract}
+ A^{\mathcal P}_{PQ}=A_{t(P),h(Q)},\quad
+ S^{\mathcal P}_{PQ}=S_{t(P),h(Q)},\quad
+ U^{\mathcal P}_{P,a}=U_{t(P),a},\quad
+ V^{\mathcal P}_{P,a}=V_{h(P),a}.
+\end{equation}
+In particular $A^{\mathcal P}=S^{\mathcal P}+
+U^{\mathcal P}(V^{\mathcal P})^{\mathsf T}$, with no increase in width.
+The matrix is square even though its row representatives and column
+representatives need not be the same vertices.
+
+\begin{lemma}[Exact path contraction]\label{lem:contract}
+Let $w(\mathcal P)$ be the product of all prescribed path-edge weights.
+The total weight of Hamiltonian cycles containing every prescribed path
+equals
+\[
+ w(\mathcal P)\HC(A^{\mathcal P}).
+\]
+For simple cycles containing the prescribed paths, the same bijection
+holds if the corresponding path objects are made mandatory; lengths
+increase on expansion by
+$\Delta=\sum_{P\in\mathcal P}(|P|-1)$.
+\end{lemma}
+\begin{proof}
+Every prescribed directed edge fixes the successor of its tail and
+the predecessor of its head. Hence a cycle containing a prescribed
+path traverses its vertices consecutively in their prescribed order.
+Contracting these segments leaves exactly one directed cycle of path
+objects and selected singleton objects. Conversely, expand each object
+into its fixed path. The edge from $P$ to $Q$ has precisely the weight
+in \eqref{eq:contract}; the omitted fixed edge factors multiply to
+$w(\mathcal P)$. These operations are inverse, including the case of a
+single object. Its diagonal entry is the required closing edge from
+the path's tail to its head, rather than a spurious original loop.
+\end{proof}
+
+\begin{lemma}[Feedback edge stability]\label{lem:beta}
+If $q$ paths in $\mathcal P$ are nontrivial, then
+\[
+ \beta(S^{\mathcal P})\le\beta(S)+q.
+\]
+For one prefix of any length the increase is at most one.
+\end{lemma}
+\begin{proof}
+Delete the internal vertices of every nontrivial prescribed path from
+$G_S$. Also delete any directed sparse incidence which cannot be of
+the form $t(P)\to h(Q)$; forgetting orientation gives an undirected
+subgraph, whose cycle rank cannot increase. For each nontrivial path,
+identify its two remaining endpoint vertices. Identification of two
+vertices in different connected components leaves cycle rank unchanged:
+the numbers of vertices and components both drop by one. Identification
+of two vertices in the same component raises multigraph cycle rank by
+at most one: the vertex count drops by one while the edge count does
+not increase. Finally remove loops and coalesce parallel undirected
+edges, neither of which increases cycle rank. The resulting graph is
+the simple off-diagonal support of $S^{\mathcal P}$, or a supergraph of
+it if some entries vanish. There are exactly $q$ endpoint identifications,
+giving the bound. No assumption that a prescribed edge belongs to the
+sparse support is made.
+\end{proof}
+
+General forced-edge sets can be checked first. Two distinct forced
+successors or predecessors are inconsistent. A proper directed cycle
+of forced edges cannot be contained in a longer simple cycle. A forced
+cycle covering the desired object is handled directly. In particular,
+for Hamiltonian cycles on more than one vertex a forced loop is
+impossible. After these checks an acyclic forced-edge set is exactly a
+vertex-disjoint union of directed paths, to which the lemmas apply.
+
+\section{Exact sampling and deterministic order operations}
+
+Consider first cycles rooted at $o$; all weights in this section refer
+to the actual nonnegative matrix $A$. Let
+$p=(o,v_2,\ldots,v_k)$ be a current prefix. Contract this one path and
+discard its internal vertices. The new root has incoming column equal
+to the original column of $o$ and outgoing row equal to the original
+row of $v_k$. The rest are the unvisited vertices. Lemma~\ref{lem:beta}
+costs at most one feedback edge, independently of $k$, and the rank
+width is unchanged.
+
+Let $Z_p$ be the remaining cycle weight after omitting the already fixed
+prefix-edge product. It is evaluated by the all-length cycle solver on
+the contracted instance, with the unvisited mandatory vertices still
+mandatory. If the target length is $\ell$, multiply only the unvisited
+rows by $t$ and take coefficient $t^{\ell-k}$. Thus the new root costs
+zero additional vertices, and its diagonal entry represents immediate
+termination. The initial prefix is $(o)$.
+
+\begin{lemma}[Prefix partition]\label{lem:partition}
+The admissible completions are the disjoint union of immediate closing
+and the completions whose next vertex is each $v\notin p$. Consequently
+\[
+ Z_p=T_p+\sum_{v\notin p}A_{v_kv}Z_{p v},
+\]
+where $T_p=A_{v_ko}$ if termination satisfies the mandatory-vertex and
+length restrictions, and $T_p=0$ otherwise.
+\end{lemma}
+\begin{proof}
+A simple cycle can leave its last prefix vertex only by returning to
+the root or by visiting one of the unvisited vertices. Its next vertex
+is unique; in the second case remove the first continuation edge to
+obtain exactly a completion of the extended prefix. This factors out
+the matrix entry displayed in the formula. The first case is possible
+only when all mandatory vertices have been visited and, for fixed
+length, $k=\ell$.
+\end{proof}
+
+At a state of positive mass, select among these branches with probabilities
+$T_p/Z_p$ and $A_{v_kv}Z_{pv}/Z_p$. A positive selected continuation
+has $Z_{pv}>0$, so the process proceeds. It terminates after at most $n$
+vertices. Multiplying the conditional probabilities telescopes to the
+cycle's weight divided by the initial partition function. It is
+therefore an exact sample. There are $O(n^2)$ counting calls. The matrix
+dimensions never increase, and each prefix's support parameter is at
+most $\beta+1$, so \eqref{eq:time} remains valid.
+
+For previously prescribed paths, contract them first and use the same
+procedure on the resulting path objects. Required objects remain
+mandatory. If $w(\mathcal P)=0$, the conditioned event has zero mass,
+which is reported before sampling; a positive contracted value cannot
+override a zero fixed-edge factor. The initial cost is $\beta+q$ and a subsequent prefix costs
+at most one more. The expanded path lengths are known integers; if a
+target original length is specified, multiply each unvisited object's
+row by $t^{|P|}$ rather than by $t$, and subtract the total original size
+of the visited objects from the target coefficient index. The contracted
+prefix root has fugacity one. The resulting polynomial has degree at
+most $n$ and the same interpolation cost.
+
+The path sampler is the same cycle sampler with the dummy root of the
+preceding section; remove that root from the output. All counts and
+conditional probabilities have polynomial bit length. To sample a
+finite rational distribution, clear its denominators, draw a uniform
+integer from the resulting total using rejection from a power-of-two
+range, and use cumulative sums. Each rejection attempt succeeds with
+probability at least $1/2$, so the expected extra bit work is polynomial.
+Cap the attempts at each of at most $n+1$ steps after
+$\lceil\log_2((n+1)/\varepsilon)\rceil+1$ failures to obtain the stated
+bounded-time approximation; on the rare cap event return any feasible
+object found by deterministic self-reduction. The probability of any
+cap is at most $\varepsilon$, giving the total-variation bound by coupling.
+
+For unweighted graphs, impose lexicographic order on the rooted tuples,
+placing the end-of-tuple marker before every vertex label. Each branch
+mass is then an integer number of feasible tuples. To unrank, subtract
+successive branch counts until the desired zero-based rank is in the
+next branch. To rank, sum preceding branch counts at every step.
+Termination contributes either zero or one. Lemma~\ref{lem:partition}
+proves these operations inverse by induction on the unvisited vertex
+count. Search chooses any positive branch. The largest count is at
+most $n!2^n$, so ranks have polynomial bit length. This completes the
+unconditioned order argument.
+
+Under prescribed paths, expand the contracted root object and rotate
+its cycle to the designated original root. If that original root is
+internal to a prescribed path, its initial path segment is appended
+only at termination. To preserve lexicographic order on the original
+vertex tuples, order branches by their next original vertex: a
+continuation object's label is its head, and the termination branch's
+label is the head of that fixed final segment. When the segment is
+empty, termination has the usual end-of-tuple label. These labels are
+distinct, and every remaining segment is fixed once its object is
+selected. The same cumulative-count proof therefore gives the true
+original lexicographic order, rather than an order depending on the
+implementation's object names. This completes the proof of
+Theorem~\ref{thm:sampling}.
+
+\section{What is new here, and verification limits}
+
+The catalog source already proves the Hamiltonian count, weighted
+Hamiltonian path sums, and all edge participation weights. We do not
+relabel those as new. It explicitly declines to infer exact uniform
+sampling from its marginals because parameter stability under repeated
+conditioning was not proved there. The prefix contraction and the
+feedback bound above supply that missing stability argument. The
+all-length filter and its inactive state additionally obtain the whole
+simple-path and rooted simple-cycle length profiles without enumerating
+vertex subsets.
+
+These are proved consequences of an accepted source interface. Global
+priority and the adjective ``breakthrough'' are not established by this
+note. The local finite-state extension, algebraic identities and
+parameter estimates are provided so their substance can be checked
+independently of such a label. No claim of Lean verification is made.
+
+The accompanying standard-library Python checker independently enumerates
+small weighted directed cycles and compares the new formulas. Its
+deterministic run uses seed $20261201$ and reports:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Check & Cases\\\midrule
+Prefix contraction identity &336\\
+Disjoint path-cover contraction identity&84\\
+Feedback edge bound&420\\
+All-length inactive-vertex filter&288\\
+Prefix partition identity&252\\
+Ranking and unranking&302\\
+All-length profiles under prefix and mandatory constraints&252\\
+All-length prefix partition identities&252\\\bottomrule
+\end{tabular}
+\end{center}
+All checks passed. The examples have up to seven vertices, use arbitrary
+signed sparse corrections with a dense rank-two part, and include
+singleton and spanning prefixes, loops in contracted instances, empty
+supports, and several path objects. The cycle-filter checks also use
+negative inactive weights and negative fugacity evaluations. These are
+finite regression checks of the reductions. They do not establish the
+asymptotic bound, audit the imported theorem, or implement its fast solver.
+
+\begin{thebibliography}{9}
+\bibitem{feedback}
+ProveIt research package,
+\emph{Exact Hamiltonian-cycle sums with a low-rank part and few feedback
+edges}, December 1, 2026. In particular the cycle filter, rank expansion,
+and Lemma \texttt{lem:solver}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/main.tex}.
+\bibitem{webcount}
+ProveIt web catalog,
+\emph{A3. A subexponential algorithm for k-CNF counting: statements}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}.
+\bibitem{catalog}
+ProveIt, \emph{Theorems} and \emph{RESULTS.md}, pinned revision as above.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems}.
+\end{thebibliography}
+\end{document}

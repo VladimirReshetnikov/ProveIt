@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\title{The Four-Stage Threshold for Rational Optimal Policies\\[5pt]\large Exact arithmetic undecidability in blind finite-horizon control,\\and the affine geometry of cubic optima}
+\author{Research note inspired by the ProveIt theorem collection}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite rational partially observable decision process, fix the class of stationary randomized policies, with fresh independent randomization at every decision. We prove unconditionally that for horizons at most three, rational global optimality is decidable. More generally, the rational minimizers of any rational polynomial of degree at most three on a compact rational polytope admit an effectively computable finite union of rational polytopes as their exact description on rational points. At horizon four, we give a polynomial-time reduction from rational quadratic-system solvability. Assuming the Hilbert-tenth theorem over $\Q$ catalogued in ProveIt, the rational optimal-policy existence problem has Turing degree $0'$. The reduction needs only one observation, deterministic preterminal transitions, binary rewards, dyadic terminal probabilities arbitrarily close to $1/2$, and a supplied real optimum of $1/2$. Every real optimal policy is fully supported and arbitrarily close to uniform; exact optimality certificates exist over every completion of $\Q$. Rational near-optimal policies are computable in polynomial time in the requested precision, but no computable denominator bound for exact rational optima exists. An equivalent four-player threshold holds for rational symmetric global-welfare maximizers in anonymous common-payoff games. The arithmetic undecidability premise is external; all transfers and the cubic decision theorem are proved here.
+\end{abstract}
+\section{Scope and theorem statements}
+A finite rational partially observable Markov decision process (POMDP) has finite hidden state, observation and action spaces, rational initial, transition and observation probabilities, and rational rewards. A \emph{stationary randomized policy} assigns each observation a probability distribution on its available actions, independently sampled at each visit. Time and history are not extra inputs to the policy. The objective is expected total reward over $h$ decision stages from the given initial distribution. The maximum is taken over this policy class, not over unrestricted history-dependent policies. Its parameter space is a product of finite simplexes. A policy is rational if all entries are rational.
+
+\paragraph{External arithmetic premise (A).} Rational solvability of a finite nonempty system of integral quadratic equations in a variable number of variables has Turing degree $0'$. This is the sum-of-squares case of the catalogued OpenAI family 004, Corollary \texttt{thm:degree-normal-form} \cite{h10,catalog}. We use this as an explicit hypothesis, not as an independently verified theorem. The catalogue reports no family-specific Lean proof for family 004. The reduction below is unconditional and can be stated as a comparison of decision problems even without (A).
+
+\begin{theorem}[Sharp horizon threshold]\label{thm:main}
+For rational finite-horizon POMDPs, existence of a rational globally optimal stationary randomized policy is decidable for $h\leq 3$. For every fixed $h\geq4$ it is Turing equivalent to the halting problem under (A). At $h=4$ the lower bound holds with the following promises, for any specified rational $0<\varepsilon\leq1/2$ and $0<\eta\leq1/4$:
+\begin{enumerate}
+\item A single observation, all actions available at each stage, deterministic initial state and deterministic transitions until the final action; the only nonzero reward is a binary terminal reward. The probability of reward one is dyadic and belongs to $[1/2-\eta,1/2+\eta]$.
+\item The exact optimal expected reward is $1/2$, attained by supplied algebraic policies. If there are $A$ actions, every real optimal policy $p$ satisfies
+\[
+\frac{1-\varepsilon}{A}\le p_i\le\frac{1+\varepsilon}{A}\qquad(1\le i\le A).
+\]
+\item The defining polynomial equations for optimality have explicitly supplied solutions over each of $\Q(\sqrt2)$, $\Q(\sqrt{17})$, and $\Q(\sqrt{34})$, hence over every completion of $\Q$; at the real place these are actual policies. At nonarchimedean places this means algebraic certificates, not an ordered optimization problem.
+\end{enumerate}
+\end{theorem}
+\begin{theorem}[Cubic rational minimizers]\label{thm:cubic}
+Let $P\subset\R^d$ be a nonempty compact rational polytope and $f\in\Q[X_1,\ldots,X_d]$ have degree at most three. An algorithm computes finitely many rational polytopes $P_1,\ldots,P_m\subseteq P$ (possibly none), each consisting entirely of global minimizers, such that
+\[
+\left(\argmin_{x\in P} f(x)\right)\cap\Q^d
+=\bigcup_{i=1}^m (P_i\cap\Q^d).
+\]
+In particular, rational global minimizer existence and witness production are decidable. No complexity bound is asserted for this algorithm.
+\end{theorem}
+Theorems \ref{thm:main} and \ref{thm:cubic} distinguish exact rational feasibility from computation over the real closed field of real algebraic numbers. The latter is decidable at every finite horizon. They also distinguish global welfare from the equilibrium conditions in the related ProveIt three-player paper \cite{three}: a rational symmetric Nash equilibrium can be hard to find even though a rational global maximizer of a cubic diagonal objective is decidable.
+
+\section{The cubic decision theorem}
+\begin{lemma}[Affine slice of the minimum set]\label{lem:affine}
+Let $C$ be a convex polytope with nonempty interior in $\R^k$, $g$ a real polynomial of degree at most three, and $a\in\operatorname{int}C$ a global minimizer of $g$ on $C$. Write $H=\nabla^2g(a)$. Then
+\[
+\{x\in\operatorname{int} C:g(x)=g(a)\}
+=(a+\ker H)\cap\operatorname{int} C,
+\]
+and every point in $(a+\ker H)\cap C$ is a global minimizer.
+\end{lemma}
+\begin{proof}
+Interior optimality gives $\nabla g(a)=0$ and $H\succeq0$. Taylor's formula is exact:
+\[
+g(a+td)-g(a)=\frac{t^2}{2}d^THd+\frac{t^3}{6}\nabla^3g[d,d,d].
+\]
+If $Hd=0$, the cubic coefficient vanishes because the right side is nonnegative for both signs of sufficiently small $t$. Thus $g(a+d)=g(a)$, even if $a+d$ lies outside $C$. Conversely, if $b\ne a$ is an interior minimizer, the univariate polynomial $g(a+t(b-a))-g(a)$ has a double root at both $0$ and $1$: the values and first derivatives vanish at each endpoint. Its degree is at most three, so it is identically zero. Hence $(b-a)^TH(b-a)=0$, and positive semidefiniteness implies $H(b-a)=0$. The case $b=a$ is immediate.
+\end{proof}
+\begin{proof}[Proof of Theorem \ref{thm:cubic}]
+List all nonempty faces $F$ of $P$ using rational polyhedral arithmetic. By real closed field quantifier elimination, decide whether there is a global minimizer in $\operatorname{relint}F$. If so, compute one such point with real algebraic coordinates; this follows from effective sample-point algorithms for semialgebraic sets (see \cite{bpr}). In detail, the formula for a minimizer is $a\in\operatorname{relint}F$ and $\forall x\in P\ f(x)\geq f(a)$, with rational coefficients. Rational affine coordinates $x=x_F+B_F y$ on $\operatorname{aff}F$ are obtained by linear algebra from the face vertices; the columns of $B_F$ are independent, and a rational $x$ in this affine space corresponds to rational $y$. Let $a_F$ be the algebraic coordinates of the sample point, $g(y)=f(x_F+B_Fy)$, and $H=\nabla^2g(a_F)$. In dimension zero the face is a rational vertex and the claim is immediate.
+
+By Lemma \ref{lem:affine}, the relative interior minimizers of this face are exactly the solutions of the algebraic affine linear system
+\begin{equation}\label{eq:linear}
+H y=H a_F
+\end{equation}
+in its relative interior. All solutions in the closed face are minimizers. Choose an effective number field $E\subset\R$ containing all the coefficients and right-hand sides, and a $\Q$-basis of $E$. For a rational vector $y$, equation \eqref{eq:linear} holds if and only if each coefficient of every basis element agrees, giving a finite system of rational linear equations. Their solution set in the closed face is a rational polytope, which can be empty. Moreover, every \emph{real} solution of these rational equations also satisfies \eqref{eq:linear}, so the whole resulting polytope consists of true global minimizers. Map it back to $x$-coordinates. Every rational minimizer lies in the relative interior of its unique minimal face and therefore is included. Finally, a nonempty rational polytope contains a rational point and its feasibility and a witness are computable by rational linear programming or vertex enumeration. This proves the theorem.
+\end{proof}
+\paragraph{Why the degree bound is structural.} A cubic on a line cannot have two distinct double roots unless it vanishes identically. In degree four the two double roots can coexist nontrivially. This is the source of the arithmetic transition, rather than any issue concerning numerical error or horizon-dependent state explosion. The cubic local-minimum literature also exploits Hessian degeneracy; see Ahmadi and Zhang \cite{ahmadi}. The present use is an exact rational-point description of the global optimum on each face, not a polynomial-time claim.
+
+\section{Compact quadratic universality with three local witnesses}
+Let $q_1,\ldots,q_s\in\mathbb Z[X_1,\ldots,X_n]$ be a nonempty input list of degree at most two, with $n\ge1$. Put $q_j^h(u,t)=t^2q_j(u/t)$, understood as a polynomial, so $q_j^h(0,0)=0$. Define $N=n+11$ variables
+\[
+z=(u_1,\ldots,u_n,t,a,d_1,d_2,d_3,e,b,s_1,\ldots,s_4).
+\]
+The following equations all have degree at most two:
+\begin{align}
+q_j^h(u,t)&=0 &&(1\le j\le s),\label{eq:orig}\\
+64d_i&=a^2-D_i &&(D_1,D_2,D_3)=(2,17,34),\label{eq:di}\\
+e&=d_1d_2,\qquad ed_3=tb,\label{eq:guard}\\
+\sum_{i=1}^N z_i^2&=64.\label{eq:sphere}
+\end{align}
+\begin{proposition}[Bounded quadratic encoding]\label{prop:guard}
+The input has a rational solution if and only if \eqref{eq:orig}--\eqref{eq:sphere} has a rational solution. Every real solution has $|z_i|\le8$. Regardless of the input, the system has explicitly computable solutions over all three fields $\Q(\sqrt D)$ for $D=2,17,34$ and over every completion of $\Q$.
+\end{proposition}
+\begin{proof}
+In a rational solution $t$ cannot be zero: otherwise $ed_3=d_1d_2d_3=0$ and \eqref{eq:di} would make one of $2,17,34$ a rational square. Thus $x=u/t$ solves all input equations.
+
+Conversely, given a rational input solution $x$, choose nonzero rational $t$ sufficiently small that $t^2+\|tx\|^2\le1$, and set $u=tx$. Choose rational $a$ arbitrarily close to $\sqrt2$, with $|a|\le2$; define $d_i=(a^2-D_i)/64$ and $e=d_1d_2$. Each $|d_i|\le1$ and $|e|\le1$. Since $ed_3$ vanishes continuously at $a=\sqrt2$, choose $a$ close enough that $|ed_3|\le|t|$. Set $b=ed_3/t$. All these coordinates are rational and their total squared norm is at most $1+4+3+1+1=10<64$. Every nonnegative rational is a sum of four rational squares: for $r=m/n\ge0$ with integers $m\ge0,n>0$, write $mn$ as four integer squares using Lagrange's theorem and divide by $n^2$. Choose the four slacks this way for the remaining squared norm. This establishes the equivalence. The real bound follows from \eqref{eq:sphere}.
+
+For the promised algebraic certificates, set $u=t=b=0$, $a=\sqrt D$, $d_i=(D-D_i)/64$, $e=d_1d_2$. The following table gives $(4096s_1,\ldots,4096s_4)$, whose squared norm fills the remaining rational gap exactly:
+\begin{center}
+\begin{tabular}{c rrrr}\toprule
+$D$&$4096s_1$&$4096s_2$&$4096s_3$&$4096s_4$\\\midrule
+2&32160&864&224&96\\
+17&28032&768&192&64\\
+34&22304&416&32&0\\\bottomrule
+\end{tabular}
+\end{center}
+The entries satisfy \eqref{eq:sphere} by direct substitution. All homogenized input equations vanish at $(u,t)=(0,0)$. At every odd prime $p\ne17$, either $2$ or $17$ is a square modulo $p$, or both are nonsquares and their product $34$ is a square modulo $p$; the corresponding nonzero square root lifts by Hensel's lemma. At $p=17$, $6^2\equiv2\pmod{17}$, and at $p=2$, $17\equiv1\pmod8$ is a square in $\Q_2$. At the real place all three are squares. The certificates therefore embed into every completion of $\Q$.
+\end{proof}
+\begin{remark}
+The local guard follows the same three-square-field idea used in the ProveIt rational orthogonal rank package \cite{orthogonal}. The new ingredients here are a compact quadratic system with a uniform real norm bound, its balanced-simplex embedding, and realization of its squared loss by terminal probabilities. We do not claim that the sum of squares forces each individual equation over a nonarchimedean field; our certificates solve the individual equations there, which is stronger than needed for vanishing of the sum.
+\end{remark}
+
+\section{Realizing the system by a four-stage blind policy}\label{sec:compiler}
+Introduce $A=2N$ actions indexed by pairs $(i,+),(i,-)$, and set $S=\sum_{i,\pm}p_{i,\pm}$. Choose an integer power of two $K\ge8N/\varepsilon$ (the smallest such power suffices). Put
+\begin{equation}\label{eq:encoding}
+z_i=K(p_{i,+}-p_{i,-}),\qquad N(p_{i,+}+p_{i,-})=S.
+\end{equation}
+On $S=1$, the inverse is $p_{i,\pm}=1/(2N)\pm z_i/(2K)$. Every real solution of the compact system maps to a policy with
+\[
+\left|2Np_{i,\pm}-1\right|=\frac{N|z_i|}{K}\le\varepsilon.
+\]
+Conversely every simplex point satisfying the equations decodes to a real solution, and both maps preserve rationality. The same algebraic identities are valid over all fields of characteristic zero.
+
+Substitute the linear $z_i$ in \eqref{eq:orig}--\eqref{eq:sphere}. Homogenize each equation to degree two using $S$: for example, $64d_iS-a^2+D_iS^2=0$, $eS-d_1d_2=0$, and $\sum z_i^2-64S^2=0$. Include the $N$ quadratic balance equations $S[N(p_{i,+}+p_{i,-})-S]=0$. Let $g_1,\ldots,g_m$ be the resulting homogeneous integral quadratic polynomials and form
+\begin{equation}\label{eq:loss}
+L(p)=\sum_{j=1}^m g_j(p)^2=\sum_{|\alpha|=4} c_\alpha p^\alpha.
+\end{equation}
+The integers $c_\alpha$ may have either sign. On the real simplex $L\ge0$, and its zero set is precisely the encoded compact system. In particular, the rational zero question is unchanged and the three exact algebraic witnesses remain available.
+
+\paragraph{The probability table.} For each count vector $\alpha\in\N^A$ with $|\alpha|=4$, define its multiplicity $m_\alpha=4!/\prod_i\alpha_i!$, set $M=\max(1,\max_\alpha|c_\alpha|)$, and choose the smallest power of two $B\ge24M/\eta$. Write $\lambda=24/B$, and set
+\begin{equation}\label{eq:weight}
+w_\alpha=\frac12-\lambda\frac{c_\alpha}{m_\alpha}.
+\end{equation}
+Every $m_\alpha$ divides 24, so $w_\alpha$ is dyadic. Moreover $|w_\alpha-1/2|\le\lambda M\le\eta$. The quartic may have arbitrary signed coefficients; normalization by the multinomial factor and the small scale $\lambda$ ensure genuine transition probabilities.
+
+The hidden state is the multiset of actions already taken, of size $0,1,2,3$, plus two terminal states labelled by rewards zero and one. Every nonterminal state gives the same observation. After each of the first three decisions add the chosen action deterministically to the multiset. At decision four, complete the multiset and transition to reward one with probability $w_\alpha$, zero otherwise. A single policy $p$ samples independently at each stage. Its expected reward is exactly
+\begin{align}
+V(p)&=\sum_{|\alpha|=4}m_\alpha w_\alpha p^\alpha\\
+&=\frac12 S^4-\lambda L(p)=\frac12-\lambda L(p)\qquad(S=1).\label{eq:value}
+\end{align}
+Consequently its real optimum equals $1/2$ and its global maximizers are precisely the solutions of all the encoded quadratics. Every optimal real policy is strictly positive and satisfies the relative uniformity bound. The existence of rational optimum is equivalent to the input rational-solvability question. This finishes the construction in Theorem \ref{thm:main}.
+
+\paragraph{Size and uniformity.} The number of count vectors is $\binom{A+3}{4}$, the number of nonterminal states is $\sum_{j=0}^3\binom{A+j-1}{j}$, and the number of state-action transitions is $O(A^4)$ for a sparse representation (a dense transition table is still polynomial). Expanding the squares of the integral quadratics and computing all the rational terminal probabilities takes polynomial time in the explicit sparse quadratic input length, with variables listed or renumbered, and the bit lengths of $\varepsilon,\eta$. The bit lengths of the coefficients and of $K,B$ are polynomial, since degrees are fixed, all sums and products involve polynomially many terms, and the chosen powers of two are within a factor of two of their positive lower bounds. The three algebraic certificates require only the fixed constants of Proposition \ref{prop:guard} and the linear encoding. No arithmetic search is part of this compiler.
+
+\section{Decidability, degree, and consequences}
+\begin{proof}[Completion of Theorem \ref{thm:main}]
+For any finite rational POMDP with $h$ decisions, summing over finite hidden histories shows the stationary-policy value to be a rational polynomial of degree at most $h$ in the policy coordinates. Each term contains at most one policy entry per decision; transition, observation and reward factors are rational constants. This applies to any finite number of observations, not only the blind model. The domain is a compact rational product of simplexes. Apply Theorem \ref{thm:cubic} to $-V$ when $h\le3$.
+
+For $h=4$, Section \ref{sec:compiler} reduces (A) to rational optimal-policy existence. For larger fixed horizons, append action-ignoring deterministic stages with delayed terminal reward; the original objective is unchanged, and the extra stages use the same observation. For the unrestricted rational optimality problem at any fixed finite horizon, enumerate rational policies and test global optimality using quantifier elimination over the reals. A rational witness makes the enumeration halt. Thus the problem is recursively enumerable and Turing reducible to $0'$. This proves Turing equivalence under (A), also on the explicit promise family. The proof does not assert many-one completeness of the halting problem: the imported premise specifies Turing degree, and our many-one reduction starts with rational quadratic solvability.
+\end{proof}
+\begin{corollary}[No computable exact precision bound]\label{cor:height}
+Under (A), there is no total computable function of the binary input length bounding the maximum reduced denominator of the coordinates of \emph{some} rational optimal policy on every yes-instance of the four-stage promise family, even for fixed $\varepsilon,\eta>0$.
+\end{corollary}
+\begin{proof}
+Such a bound would permit finite enumeration of all probability vectors with coordinate denominators at most that bound. Each vector can be checked by rational arithmetic for expected reward $1/2$. Every yes-instance would be found, and exhaustion would certify no-instances, contradicting Theorem \ref{thm:main}.
+\end{proof}
+\begin{corollary}[Approximation is easy on the hard family]\label{cor:approx}
+Given a compiled instance with its explicit certificate, and any positive rational tolerance $\delta$, a rational stationary policy of value at least $1/2-\delta$ can be computed in time polynomial in the instance size and bit length of $\delta$.
+\end{corollary}
+\begin{proof}
+For any probability vectors $p,q$, independently coupling four draws, or telescoping their product measures, gives
+\[
+|V(p)-V(q)|\le \operatorname{TV}(p^{\otimes4},q^{\otimes4})
+\le4\operatorname{TV}(p,q)=2\|p-q\|_1,
+\]
+since terminal success probabilities lie in $[0,1]$. In the $D=2$ certificate only the $a$ coordinate is irrational before encoding. Replace $\sqrt2$ by a rational dyadic approximation $r$ within $\min(1/4,\delta K/2)$; the two changed policy coordinates remain positive, and their sum is fixed. The $\ell^1$ difference equals $|r-\sqrt2|/K$, so the desired error follows. Bisection on $[1,2]$ computes the approximation using polynomially many bit operations. In contrast, the exact rational existence problem is undecidable. If no rational optimum exists, the rational supremum still equals $1/2$ but is not attained.
+\end{proof}
+\begin{corollary}[Four players versus three for symmetric global welfare]\label{cor:game}
+Consider a rational finite anonymous common-payoff game with $h$ players, all using the same mixed strategy $p$. For $h\le3$, existence of a rational $p$ maximizing the common expected payoff over symmetric profiles is decidable. For $h=4$, it is Turing equivalent to $0'$ under (A), even with all pure-outcome payoffs dyadic and arbitrarily close to $1/2$, and with known value $1/2$ and fully mixed global maximizers. The result also holds if the requirement is a rational symmetric Nash equilibrium maximizing welfare over all symmetric profiles.
+\end{corollary}
+\begin{proof}
+The expected common payoff on the diagonal is a polynomial of degree $h$. Use Theorem \ref{thm:cubic} for the positive direction and define the four-player payoff at a pure profile with count vector $\alpha$ to be $w_\alpha$ from \eqref{eq:weight} for the negative direction. The diagonal objective is exactly \eqref{eq:value}. For any anonymous common-payoff game, the derivative of diagonal welfare in the feasible direction $q-p$ equals $h$ times the gain of a unilateral deviation from $p$ to $q$ against $h-1$ players using $p$. At a global diagonal maximum this directional derivative is nonpositive for every mixed $q$; therefore there is no profitable unilateral deviation and the profile is symmetric Nash. Consequently the extra Nash requirement does not change the optimizer set.
+\end{proof}
+\paragraph{Distinction from unrestricted welfare.} Maximization over all mixed profiles without the symmetry constraint always admits a pure maximizer. Likewise, an unrestricted policy that can condition on time or the full history is not the policy class of Theorem \ref{thm:main}. The result concerns repeated independent draws from a single fixed observation-dependent distribution. It does not establish undecidability of ordinary finite-horizon POMDP planning with full history, approximate policy computation, or optimization over real algebraic probabilities.
+
+\section{Source comparison and verification}
+The ProveIt top-level theorem index and its \texttt{web} catalogue were inspected via GitHub on 1 December 2026. The number-theory category of the OpenAI catalogue identifies family 004, the exact arithmetic premise. The adjacent AxiomMath statements and GRH research index were inspected; no ERH/GRH theorem is used. The package \texttt{three\_player\_equilibrium} proves a reduction to rational symmetric Nash equilibrium existence; its README explicitly does not claim global diagonal welfare optimality. This paper identifies a sharp four-player threshold for the latter problem and transfers it to blind stationary control. The package \texttt{local\_probabilities\_and\_rational\_rank} supplies the nearby three-quadratic-field guard idea. These are substantive links to the collection rather than a claim that the arithmetic premise itself is newly proved.
+
+The known literature on polynomial optimization at degree three includes the local-minimum characterization by Ahmadi and Zhang \cite{ahmadi}; the literature on memoryless POMDP optimization includes the rational-function geometry in M\"uller and Mont\'ufar \cite{muller}, and finite/infinite-horizon complexity results in Lusena, Goldsmith and Mundhenk \cite{lusena}. A targeted search and index comparison found no statement identical to the exact rational-optimality horizon threshold with the promises proved here. This is not an exhaustive literature or repository audit; priority and independent verification remain open. In particular, no Lean formalization of the new theorem or independent certification of the arithmetic premise is supplied.
+
+\paragraph{Reproducibility.} The accompanying standard-library Python compiler creates the sparse dyadic terminal table and explicitly supplied algebraic witnesses. Run \texttt{python3 compile\_policy.py --out examples}. The two examples are $x-2=0$ and $x^2+1=0$. Each has 24 actions and 17,550 terminal multisets. The exact checks compare every expanded coefficient of \eqref{eq:value}, all dyadic probability bounds, each quadratic residual, and the expected reward in each of the three quadratic fields. A rational optimal certificate for the soluble input is also checked. The absence of a rational optimum in the insoluble example follows from Proposition \ref{prop:guard}, not finite enumeration. The code tests the stated identities and examples, not the universally quantified proofs or the arithmetic premise.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can the polynomial-time reduction be made to use two actions and a growing number of observations, while preserving full support and the four-stage threshold? The cubic theorem already handles any finite product of simplexes.
+\item Can one replace the final dyadic coin by deterministic binary outcomes using a fixed, small amount of externally supplied randomness, or obtain a fixed finite transition alphabet without increasing the number of policy decisions?
+\item What is the complexity of the cubic rational-optimizer algorithm? Its face enumeration and quantifier elimination are deliberately not efficient. Can the affine-slice description be recovered with a smaller certificate or an exact semidefinite procedure?
+\item Can one reduce the number of policy variables to a universal constant under a fixed-variable version of the arithmetic premise? The present construction uses $2(n+11)$ actions and does not assume fixed-variable undecidability.
+\item Can a proof assistant formalize the cubic slice argument, the exact probability compiler, and the reduction, while keeping the arithmetic premise as a named external assumption?
+\end{enumerate}
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Web theorem catalog}, snapshot dated 1 Dec. 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, 6 Oct. 2026, Corollary \texttt{thm:degree-normal-form}, as catalogued at \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}{ProveIt family 004.1}; source revision \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{three} ProveIt, \emph{The three-player threshold for rational symmetric Nash equilibria}, 1 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/three_player_equilibrium}{Package and scope note}.
+\bibitem{orthogonal} ProveIt, \emph{Undecidable rational orthogonal rank with complete local realizability}, 30 Nov. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/local_probabilities_and_rational_rank}{Package and scope note}.
+\bibitem{bpr} S. Basu, R. Pollack, M.-F. Roy, \emph{Algorithms in Real Algebraic Geometry}, 2nd ed., Springer, 2006.
+\bibitem{ahmadi} A. A. Ahmadi and J. Zhang, Complexity aspects of local minima and related notions, \emph{Advances in Mathematics} 397 (2022), 108119. \url{https://doi.org/10.1016/j.aim.2021.108119}.
+\bibitem{muller} J. M\"uller and G. Mont\'ufar, The geometry of memoryless stochastic policy optimization in infinite-horizon POMDPs, ICLR 2022. \url{https://openreview.net/forum?id=A05I5IvrdL-}.
+\bibitem{lusena} C. Lusena, J. Goldsmith and M. Mundhenk, Nonapproximability results for partially observable Markov decision processes, \emph{Journal of Artificial Intelligence Research} 14 (2001), 83--103. \url{https://www.cs.cmu.edu/afs/cs/project/jair/pub/volume14/lusena01a.pdf}.
+\end{thebibliography}
+\end{document}
