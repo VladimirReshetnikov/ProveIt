@@ -107,9 +107,7 @@ theorem prime_pt {m Z c : PTm n} (hc : Γ ⊢[PRAAx] le c one) :
     refine .orE (lt_or_le m Z) ?_ ?_
     · let C : List (Fm PTm n) := lt m Z :: (isP m ≐ one) :: Γ
       have hlt : C ⊢[PRAAx] lt m Z := Prf.hyp0
-      have s1 : C ⊢[PRAAx] sg (monus Z m) ≐ one := by
-        refine .orE (zero_or_succ (monus Z m)) ?_ (sg_pos Prf.hyp0)
-        exact not_succ_le_self m _ (le_trans hlt.wk (Prf.hyp0 : ((monus Z m ≐ zero) :: C) ⊢[PRAAx] le Z m))
+      have s1 := Totatives.sg_lt hlt
       have b : C ⊢[PRAAx] le c (c * rgh Z m + one) := le_trans hc.wk.wk (le_add_left one (c * rgh Z m))
       exact le_congr cP.wk.eqSymm (congrAdd (.eqRefl _) s1.eqSymm) b
     · let C : List (Fm PTm n) := le Z m :: (isP m ≐ one) :: Γ
@@ -153,21 +151,28 @@ theorem pi_pt (m Z P : PTm n) :
     exact h
   exact le_congr (piB_at m Z P).eqSymm (congrAdd (S0_at m Z P).eqSymm l2.eqSymm) b
 
+/-- Sum the pointwise sieve comparison and insert the bound for the small numbers. -/
+theorem primes_le_with_small_count (packed small : PTm 2) (X Z P : PTm n) {R : PTm n}
+    (cmp : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (m z p : PTm k),
+      Δ ⊢[PRAAx] le (inst2 piB m (pairT z (pairT z p))) (inst2 (addBody S0 packed) m (pairT z (pairT z p))))
+    (read : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (m z p : PTm k),
+      Δ ⊢[PRAAx] inst2 packed m (pairT z (pairT z p)) ≐ inst2 small m z)
+    (bound : Γ ⊢[PRAAx] le (ap2 (sumF small) X Z) R) :
+    Γ ⊢[PRAAx] le (ap2 (sumF piB) X (pairT Z (pairT Z P))) (ap2 (sumF S0) X (pairT Z (pairT Z P)) + R) := by
+  let params := pairT Z (pairT Z P)
+  have h := sum_le (Γ := Γ) piB (addBody S0 packed) params X (.allI (.impI (by
+    simp only [params, shift_pairT]
+    exact cmp _ _ _)))
+  have terms := sum_congr_bounded (Γ := Γ) packed small params Z X (.allI (.impI (by
+    simp only [params, shift_pairT]
+    exact read _ _ _)))
+  have split := (sum_add S0 packed X params).eqTrans (congrAdd (.eqRefl _) terms)
+  exact le_trans (le_congr (.eqRefl _) split h) (add_le_add₂ (le_refl _) bound)
+
 /-- `π(X; q, a) ≤ S + Z`: the primes of the progression below `X` are at most the sifted count plus `Z`. -/
 theorem primes_le (X Z P : PTm n) :
-    Γ ⊢[PRAAx] le (ap2 (sumF piB) X (pairT Z (pairT Z P))) (ap2 (sumF S0) X (pairT Z (pairT Z P)) + Z) := by
-  have m : Γ ⊢[PRAAx] le (ap2 (sumF piB) X (pairT Z (pairT Z P)))
-      (ap2 (sumF (addBody S0 lowZ)) X (pairT Z (pairT Z P))) := by
-    refine sum_le _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact pi_pt _ _ _
-  have lz : Γ ⊢[PRAAx] ap2 (sumF lowZ) X (pairT Z (pairT Z P)) ≐ ap2 (sumF lowB) X Z := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact lowZ_at _ _ _
-  have s := (sum_add S0 lowZ X (pairT Z (pairT Z P))).eqTrans (congrAdd (.eqRefl _) lz)
-  have c := count_below (Γ := Γ) X Z
-  exact le_trans (le_congr (.eqRefl _) s m) (add_le_add₂ (le_refl _) c)
+    Γ ⊢[PRAAx] le (ap2 (sumF piB) X (pairT Z (pairT Z P))) (ap2 (sumF S0) X (pairT Z (pairT Z P)) + Z) :=
+  primes_le_with_small_count lowZ lowB X Z P pi_pt lowZ_at (count_below X Z)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes
 

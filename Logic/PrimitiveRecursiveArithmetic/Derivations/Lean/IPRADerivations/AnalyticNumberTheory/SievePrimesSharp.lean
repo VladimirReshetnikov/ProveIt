@@ -31,7 +31,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SieveInequality (sieve_ineq)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Lb)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimes (lowB inst2_lowB count_below eqb_le1 prime_pt piB piB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePrimeInequality (combine)
-open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 open LeanProofs.IPRA.Probability.Independence (dsum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -49,14 +48,10 @@ alias zero_le_of := Common.le_of_eq_zero
 theorem lowP_succ (i Z : PTm n) :
     Γ ⊢[PRAAx] le (sg (succ i) * sg (monus Z (succ i))) (sg (monus (pred Z) i)) := by
   refine .orE (zero_or_succ Z) ?_ ?_
-  · have m0 : ((Z ≐ zero) :: Γ) ⊢[PRAAx] monus Z (succ i) ≐ zero :=
-      (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (zero_monus _)
-    exact zero_le_of (mul_eq_zero_of_right ((congrSg m0).eqTrans sg_zero))
-  · have m1 : ((Z ≐ succ (pred Z)) :: Γ) ⊢[PRAAx] monus Z (succ i) ≐ monus (pred Z) i :=
+  · exact zero_le_of (mul_eq_zero_of_right ((congrSg (monus_eq_zero_of_left_zero Prf.hyp0)).eqTrans sg_zero))
+  · have cut : ((Z ≐ succ (pred Z)) :: Γ) ⊢[PRAAx] monus Z (succ i) ≐ monus (pred Z) i :=
       (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (succ_monus_succ _ _)
-    have e : ((Z ≐ succ (pred Z)) :: Γ) ⊢[PRAAx] sg (succ i) * sg (monus Z (succ i)) ≐ sg (monus (pred Z) i) :=
-      (congrMul (sg_succ _) (congrSg m1)).eqTrans (one_mul _)
-    exact le_congr e.eqSymm (.eqRefl _) (le_refl _)
+    exact le_congr ((congrMul (sg_succ _) (congrSg cut)).eqTrans (one_mul _)).eqSymm (.eqRefl _) (le_refl _)
 
 theorem pos_comb {S S1 T M : PTm n} (E : Γ ⊢[PRAAx] S ≐ S1 + T) (F : Γ ⊢[PRAAx] S1 ≐ zero)
     (hT : Γ ⊢[PRAAx] le T M) : Γ ⊢[PRAAx] le S M := by
@@ -68,8 +63,7 @@ theorem count_pos (X Z : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF lowP) X Z) (pred Z
   have initial : Γ ⊢[PRAAx] inst2 lowP zero Z ≐ zero := by
     rw [inst2_lowP]
     exact zero_mul_l sg_zero _
-  have extended : Γ ⊢[PRAAx] le (ap2 (sumF lowP) X Z) (ap2 (sumF lowP) (succ X) Z) :=
-    le_congr (.eqRefl _) (sum_succ' lowP X Z).eqSymm (le_add_right _ _)
+  have extended := SumReindex.sum_le_bound (Γ := Γ) lowP (x := Z) (le_succ_self X)
   have shifted : Γ ⊢[PRAAx] le (ap2 (sumF (shiftBody lowP)) X Z) (ap2 (sumF lowB) X (pred Z)) := by
     refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
     rw [inst2_shiftBody, inst2_lowP, inst2_lowB, show Syn.shift (pred Z) = pred (Syn.shift Z) by simp [Syn.shift]]
@@ -116,18 +110,8 @@ theorem pi_pt' (m Z P : PTm n) :
 /-- `π(X; q, a) ≤ S + (Z − 1)`. -/
 theorem primes_le_sharp (X Z P : PTm n) :
     Γ ⊢[PRAAx] le (ap2 (sumF piB) X (pairT Z (pairT Z P)))
-      (ap2 (sumF S0) X (pairT Z (pairT Z P)) + pred Z) := by
-  have m : Γ ⊢[PRAAx] le (ap2 (sumF piB) X (pairT Z (pairT Z P)))
-      (ap2 (sumF (addBody S0 lowZP)) X (pairT Z (pairT Z P))) := by
-    refine sum_le _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact pi_pt' _ _ _
-  have lz : Γ ⊢[PRAAx] ap2 (sumF lowZP) X (pairT Z (pairT Z P)) ≐ ap2 (sumF lowP) X Z := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact lowZP_at _ _ _
-  have s := (sum_add S0 lowZP X (pairT Z (pairT Z P))).eqTrans (congrAdd (.eqRefl _) lz)
-  exact le_trans (le_congr (.eqRefl _) s m) (add_le_add₂ (le_refl _) (count_pos X Z))
+      (ap2 (sumF S0) X (pairT Z (pairT Z P)) + pred Z) :=
+  SievePrimes.primes_le_with_small_count lowZP lowP X Z P pi_pt' lowZP_at (count_pos X Z)
 
 /-- The sieve inequality for the primes of a progression, for arbitrary signed weights, with `Z − 1` other
 primes: `q (λ_1)² (π − (Z − 1)) ≤ X Σ λ_d λ_e / [d, e] + q (Σ |λ_d|)²`, cleared of signs. -/
