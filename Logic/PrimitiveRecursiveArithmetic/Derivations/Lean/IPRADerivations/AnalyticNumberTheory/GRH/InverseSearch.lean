@@ -115,8 +115,9 @@ theorem subst_nextN (p N e Dh g Dg n : PTm k) :
     Syn.subst σ (nextN p N e Dh g Dg n) =
       nextN (Syn.subst σ p) (Syn.subst σ N) (Syn.subst σ e) (Syn.subst σ Dh) (Syn.subst σ g) (Syn.subst σ Dg)
         (Syn.subst σ n) := by
-  simp only [nextN, pneg, psmul, pmul, mulM, resA, subst_rmod, subst_four, PTm.subst_monus,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_quoS, subst_scl, subst_fullWord]
+  unfold nextN pneg
+  rw [subst_rmod, subst_four, subst_four, subst_quoS, subst_mulM,
+    PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 end
 
@@ -130,9 +131,9 @@ theorem subst_stepN {m : Nat} (σ : Fin k → PTm m) (p N e Dh g Dg n : PTm k) :
     Syn.subst σ (stepN p N e Dh g Dg n) =
       stepN (Syn.subst σ p) (Syn.subst σ N) (Syn.subst σ e) (Syn.subst σ Dh) (Syn.subst σ g) (Syn.subst σ Dg)
         (Syn.subst σ n) := by
-  simp only [stepN, degD, sdeg, wdeg, topGap, Search.mu, PTm.subst_add, PTm.subst_mul, PTm.subst_monus,
-    subst_eqb, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_ap2, subst_pairT, subst_resA,
-    subst_nextN]
+  unfold stepN
+  rw [PTm.subst_add, PTm.subst_mul, PTm.subst_mul, PTm.subst_monus, subst_eqb, subst_degD, subst_nextN,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 /-- The step term. Variables: `0 = t`, `1 = n`, then `p, N, e, Dh, g, Dg`. -/
 abbrev iterStep : PTm 8 := stepN (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 1)
@@ -230,11 +231,9 @@ theorem res_one_ne {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   have hGN : Γ ⊢[PRAAx] lt (fullWord p g Dg) (pw p N) := lt_of_lt_of_le hG (pw_le_pw_exp hp hgN)
   -- `G rem H = 0`, so `G = Q · H`.
   have hr0 : Δ ⊢[PRAAx] rmod p N e Dh (fullWord p g Dg) ≐ zero :=
-    (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_one_left p N _ hp2 hGN).wk.eqSymm
-      (.eqRefl _)).eqTrans Prf.hyp0
+    (rmod_congr_arg (pmul_one_left p N _ hp2 hGN).wk.eqSymm).eqTrans Prf.hyp0
   have hQG : Δ ⊢[PRAAx] pmul p N (qmod p N e Dh (fullWord p g Dg)) (fullWord p e Dh) ≐ fullWord p g Dg :=
-    (padd_zero_right _ _ hp.wk (pmul_lt _ _ _ _ hp.wk)).eqSymm.eqTrans ((padd_comm _ _ hp.wk _ _).eqTrans
-      ((four_congr addProg (.eqRefl _) (.eqRefl _) hr0.eqSymm (.eqRefl _)).eqTrans (msplit hp2 hDh heN _ hGN).wk))
+    eq_of_padd_left_zero hp.wk (pmul_lt _ _ _ _ hp.wk) hr0 (msplit hp2 hDh heN _ hGN).wk
   have hQ : Γ ⊢[PRAAx] lt (qmod p N e Dh (fullWord p g Dg)) (pw p (succ g)) :=
     qmod_small hp2 hDh heN heg1 (lt_of_lt_of_le hG (pw_le_pw_exp hp (le_add_left _ _)))
   have hwN : Γ ⊢[PRAAx] le (succ g + e) N := le_congr (add_comm _ _) (.eqRefl _) heg1
@@ -294,6 +293,14 @@ theorem subst_invAt {m : Nat} (σ : Fin k → PTm m) (p N e Dh g Dg n t : PTm k)
   simp only [invAt, Fm.subst_and, Fm.subst_or, subst_neg, Fm.subst_eq, subst_lt, subst_le, subst_resA, subst_degD,
     PTm.subst_add, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, pw, subst_ap2]
 
+private theorem invAt_congr {p N e Dh g Dg n n' t : PTm k} (h : Γ ⊢[PRAAx] n ≐ n')
+    (hi : Γ ⊢[PRAAx] invAt p N e Dh g Dg n t) : Γ ⊢[PRAAx] invAt p N e Dh g Dg n' t := by
+  refine .andI (lt_congr h (.eqRefl _) hi.andE₁) (.andI ?_ ?_)
+  · exact .impI (.impE hi.andE₂.andE₁.wk ((resA_congr h.wk).eqTrans Prf.hyp0))
+  · refine .orE hi.andE₂.andE₂ ?_ ?_
+    · exact .orI₁ ((degD_congr h.wk).eqSymm.eqTrans Prf.hyp0)
+    · exact .orI₂ (le_congr (congrSucc (congrAdd (degD_congr h.wk) (.eqRefl _))) (.eqRefl _) Prf.hyp0)
+
 section
 variable {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   (hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p))
@@ -313,48 +320,29 @@ theorem inv_step {n t : PTm k} (hinv : Γ ⊢[PRAAx] invAt p N e Dh g Dg n t) :
   · -- Degree `0`: the multiplier is kept.
     let Δ : List (Fm PTm k) := (degD p N e Dh g Dg n ≐ zero) :: Γ
     have h0 : Δ ⊢[PRAAx] degD p N e Dh g Dg n ≐ zero := Prf.hyp0
-    have hb : Δ ⊢[PRAAx] eqb (degD p N e Dh g Dg n) zero ≐ succ zero := eqb_of_eq h0
     have hst : Δ ⊢[PRAAx] stepN p N e Dh g Dg n ≐ n :=
-      (congrAdd (congrMul hb (.eqRefl _)) (congrMul (congrMonus (.eqRefl _) hb) (.eqRefl _))).eqTrans
-        ((congrAdd (one_mul _) ((congrMul (monus_self _) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (add_zero _))
-    refine .andI (lt_congr hst.eqSymm (.eqRefl _) hn.wk) (.andI ?_ (.orI₁ ((degD_congr hst).eqTrans h0)))
-    exact .impI (.impE hne.wk.wk ((resA_congr hst.wk).eqSymm.eqTrans Prf.hyp0))
+      (congrAdd (congrMul (eqb_of_eq h0) (.eqRefl _))
+        (mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq h0))).eqTrans (by ipra_ring)
+    exact invAt_congr hst.eqSymm (.andI hn.wk (.andI hne.wk (.orI₁ h0)))
   · -- Degree `s ≥ 1`: the next multiplier has a nonzero residue of smaller degree.
     let Δ : List (Fm PTm k) := neg (degD p N e Dh g Dg n ≐ zero) :: Γ
     have hnz : Δ ⊢[PRAAx] neg (degD p N e Dh g Dg n ≐ zero) := Prf.hyp0
     have hs1 := one_le_of_ne hnz
-    have hb : Δ ⊢[PRAAx] eqb (degD p N e Dh g Dg n) zero ≐ zero := eqb_of_ne hnz
-    have hm1 : Δ ⊢[PRAAx] monus (succ zero) zero ≐ succ zero := Common.monus_of_eq (zero_add _).eqSymm
     have hst : Δ ⊢[PRAAx] stepN p N e Dh g Dg n ≐ nextN p N e Dh g Dg n :=
-      (congrAdd (congrMul hb (.eqRefl _)) (congrMul ((congrMonus (.eqRefl _) hb).eqTrans hm1) (.eqRefl _))).eqTrans
-        ((congrAdd (zero_mul _) (one_mul _)).eqTrans (zero_add _))
-    have hp2Δ : Δ ⊢[PRAAx] le (num 2) p := hp2.wk
-    have hpΔ : Δ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2Δ
-    have hprΔ : Δ ⊢[PRAAx] Primes.prime p := hpr.wk
-    have hDhΔ : Δ ⊢[PRAAx] lt Dh (pw p e) := hDh.wk
-    have hDgΔ : Δ ⊢[PRAAx] lt Dg (pw p g) := hDg.wk
-    have hNΔ : Δ ⊢[PRAAx] le (e + succ e + succ g) N := hN.wk
-    have hnΔ : Δ ⊢[PRAAx] lt n (pw p e) := hn.wk
-    have hneΔ : Δ ⊢[PRAAx] neg (resA p N e Dh g Dg n ≐ zero) := hne.wk
-    have hirrΔ : Δ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p e Dh)) := hirrH.wk
-    obtain ⟨_, _, _, _, hse⟩ := step_bounds hp2Δ hprΔ hDhΔ hDgΔ hNΔ hnΔ hneΔ
-    have hS := remS_lt hp2Δ hprΔ hDhΔ hDgΔ hNΔ hnΔ hneΔ
-    have hSne := next_ne_zero hp2Δ hprΔ hDhΔ hDgΔ hNΔ hnΔ hneΔ hirrΔ hs1
-    have hres := res_next hp2Δ hprΔ hDhΔ hDgΔ hNΔ hnΔ hneΔ
-    -- The residue of the step is `S`.
-    have hres' : Δ ⊢[PRAAx] resA p N e Dh g Dg (stepN p N e Dh g Dg n) ≐ remS p N e Dh g Dg n :=
-      (resA_congr hst).eqTrans hres
-    have hne' : Δ ⊢[PRAAx] neg (resA p N e Dh g Dg (stepN p N e Dh g Dg n) ≐ zero) :=
-      .impI (.impE hSne.wk (hres'.wk.eqSymm.eqTrans Prf.hyp0))
-    -- Its degree is below `s`.
-    have hlt : Δ ⊢[PRAAx] lt (degD p N e Dh g Dg (stepN p N e Dh g Dg n)) (degD p N e Dh g Dg n) :=
-      deg_lt_of_lt hpΔ (lt_congr hres'.eqSymm (.eqRefl _) hS) (le_of_lt hse) hne'
-    -- The old bound `s + t + 1 ≤ e` (the case `s = 0` is excluded).
+      (congrAdd (mul_eq_zero_of_left (eqb_of_ne hnz))
+        (congrMul (Common.eqb_compl_one_of_ne hnz) (.eqRefl _))).eqTrans (by ipra_ring)
+    obtain ⟨_, _, hpΔ, _, hse⟩ := step_bounds (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
+    have hS := remS_lt (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
+    have hSne := next_ne_zero (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk hirrH.wk hs1
+    have hres := res_next (Γ := Δ) hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk
+    have hne' : Δ ⊢[PRAAx] neg (resA p N e Dh g Dg (nextN p N e Dh g Dg n) ≐ zero) :=
+      .impI (.impE hSne.wk (hres.wk.eqSymm.eqTrans Prf.hyp0))
+    have hlt := deg_lt_of_lt hpΔ (lt_congr hres.eqSymm (.eqRefl _) hS) (le_of_lt hse) hne'
     have hR : Δ ⊢[PRAAx] le (succ (degD p N e Dh g Dg n + t)) e :=
       .orE hdis.wk (.botE _ (.impE hnz.wk Prf.hyp0)) Prf.hyp0
-    refine .andI (lt_congr hst.eqSymm (.eqRefl _) (nextN_lt hp2Δ hprΔ hDhΔ hDgΔ hNΔ hnΔ hneΔ))
-      (.andI hne' (.orI₂ ?_))
-    show Δ ⊢[PRAAx] le (succ (degD p N e Dh g Dg (stepN p N e Dh g Dg n) + succ t)) e
+    refine invAt_congr hst.eqSymm (.andI (nextN_lt hp2.wk hpr.wk hDh.wk hDg.wk hN.wk hn.wk hne.wk)
+      (.andI hne' (.orI₂ ?_)))
+    show Δ ⊢[PRAAx] le (succ (degD p N e Dh g Dg (nextN p N e Dh g Dg n) + succ t)) e
     ipra_le sl hlt + sl hR
 
 /-- The invariant holds after every number `t ≤ e` of steps. -/
@@ -363,7 +351,6 @@ theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
     (hdist : Γ ⊢[PRAAx] neg ((e ≐ g) ⋏ (Dh ≐ Dg))) :
     Γ ⊢[PRAAx] invAt p N e Dh g Dg (idxAt p N e Dh g Dg e) e := by
   have hpr := prime_of_test hpc
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   let P : Fm PTm (k + 1) :=
     invAt (Syn.shift p) (Syn.shift N) (Syn.shift e) (Syn.shift Dh) (Syn.shift g) (Syn.shift Dg)
       (idxAt (Syn.shift p) (Syn.shift N) (Syn.shift e) (Syn.shift Dh) (Syn.shift g) (Syn.shift Dg) (var 0)) (var 0)
@@ -375,9 +362,8 @@ theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
     have hne1 := res_one_ne hp2 hDh hDg hN he1 hirrG hdist
     have h1 : Γ ⊢[PRAAx] lt (succ zero) (pw p e) := lt_of_lt_of_le (hp2 : Γ ⊢[PRAAx] lt (succ zero) p) (le_base_pw he1)
     have hs := (step_bounds hp2 hpr hDh hDg hN h1 hne1).2.2.2.2
-    refine .andI (lt_congr hi.eqSymm (.eqRefl _) h1) (.andI ?_ (.orI₂ ?_))
-    · exact .impI (.impE hne1.wk ((resA_congr hi.wk).eqSymm.eqTrans Prf.hyp0))
-    · exact le_congr (congrSucc ((degD_congr hi).eqSymm.eqTrans (add_zero _).eqSymm)) (.eqRefl _) hs
+    exact invAt_congr hi.eqSymm (.andI h1 (.andI hne1 (.orI₂
+      (le_congr (congrSucc (add_zero _).eqSymm) (.eqRefl _) hs))))
   -- Each step keeps it.
   have step : P :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift e) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, subst_invAt, subst_idxAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
@@ -403,12 +389,7 @@ theorem invariant (he1 : Γ ⊢[PRAAx] le (succ zero) e)
     have hnext := inv_step hp2s hpcs hDhs hDgs hNs hirrs hih
     have hi := idx_succ (Γ := Δ) (Syn.shift p) (Syn.shift N) (Syn.shift e) (Syn.shift Dh) (Syn.shift g) (Syn.shift Dg)
       (var 0)
-    -- Move the invariant from `stepN (idxAt t)` to `idxAt (t + 1)`.
-    refine .andI (lt_congr hi.eqSymm (.eqRefl _) (Prf.andE₁ hnext)) (.andI ?_ ?_)
-    · exact .impI (.impE (Prf.andE₁ (Prf.andE₂ hnext)).wk ((resA_congr hi.wk).eqSymm.eqTrans Prf.hyp0))
-    · refine .orE (Prf.andE₂ (Prf.andE₂ hnext)) ?_ ?_
-      · exact .orI₁ ((degD_congr hi.wk).eqTrans Prf.hyp0)
-      · exact .orI₂ (le_congr (congrSucc (congrAdd (degD_congr hi.wk).eqSymm (.eqRefl _))) (.eqRefl _) Prf.hyp0)
+    exact invAt_congr hi.eqSymm hnext
   have h := qfIndAtMost (P := P) (le_refl e) hP base step
   simp only [P, subst_invAt, subst_idxAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
   exact h
@@ -447,11 +428,9 @@ theorem bezout_rows {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     exact not_succ_le_self _ _ (le_trans Prf.hyp0 (le_add_left e _))
   have hU1 := res_unit hp2 hpr hDh hDg hN hn hne hs0
   -- `U G = 1 + Q H`, so `U G + (−Q) H = 1`.
-  have hUG : Γ ⊢[PRAAx] rmod p N e Dh (pmul p N (bezU p N e Dh g Dg) (fullWord p g Dg)) ≐
-      padd p N (pmul p N (bezU p N e Dh g Dg) (fullWord p g Dg))
-        (pneg p N (pmul p N (qmod p N e Dh (pmul p N (bezU p N e Dh g Dg) (fullWord p g Dg))) (fullWord p e Dh))) :=
-    sub_of_add hp (rmod_ltN hp2 hDh heN _ (pmul_lt _ _ _ _ hp))
-      ((padd_comm _ _ hp _ _).eqTrans (msplit hp2 hDh heN _ (pmul_lt _ _ _ _ hp)))
+  have hA := pmul_lt p N (bezU p N e Dh g Dg) (fullWord p g Dg) hp
+  have hUG := sub_of_add hp (rmod_ltN hp2 hDh heN _ hA)
+    ((padd_comm _ _ hp _ _).eqTrans (msplit hp2 hDh heN _ hA))
   refine ⟨?_, mulM_lt hp2 hpr hDh hDg hN hn hne⟩
   exact (four_congr addProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (pmul_psmul_left _ _ hp _ _ _)).eqTrans
     (hUG.eqSymm.eqTrans hU1)
