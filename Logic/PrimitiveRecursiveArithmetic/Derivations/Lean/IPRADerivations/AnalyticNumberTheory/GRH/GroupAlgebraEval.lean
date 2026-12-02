@@ -95,7 +95,7 @@ theorem inst2_gaEvPB (fp fm χp χm : PTm 2) (c z : PTm k) :
 
 theorem inst2_gaEvMB (fp fm χp χm : PTm 2) (c z : PTm k) :
     inst2 (gaEvMB fp fm χp χm) c z = inst2 (gaEvB fp χm) c z + inst2 (gaEvB fm χp) c z :=
-  inst2_addBody (gaEvB fp χm) (gaEvB fm χp) c z
+  inst2_gaEvPB fp fm χm χp c z
 
 theorem inst3_gaWPairB (f g w : PTm 2) (x y z : PTm k) :
     inst3 (gaWPairB f g w) x y z = (inst2 f x (fstT (sndT z)) * inst2 g y (fstT (sndT (sndT z)))) *
@@ -150,7 +150,8 @@ theorem gev_ring_P (Pp Pm Mp Mm Gp Gm Hp Hm : PTm k) :
 
 theorem gev_ring_M (Pp Pm Mp Mm Gp Gm Hp Hm : PTm k) :
     Γ ⊢[PRAAx] ((Pp * Gm + Pm * Gp) + (Mp * Hm + Mm * Hp)) + ((Pp * Hp + Pm * Hm) + (Mp * Gp + Mm * Gm)) ≐
-      (Pp + Mm) * (Gm + Hp) + (Pm + Mp) * (Gp + Hm) := by ipra_ring
+      (Pp + Mm) * (Gm + Hp) + (Pm + Mp) * (Gp + Hm) :=
+  gev_ring_P Pp Pm Mp Mm Gm Gp Hm Hp
 
 /-! ## Two sum tools -/
 
@@ -358,19 +359,24 @@ theorem gev_zero_mass (w : PTm 2) (q u t : PTm k) :
   rw [shift_pairT]
   exact gev_ev_zero w (var 0) (Syn.shift u) (Syn.shift t)
 
+private theorem gev_eval_unit (P Q : PTm 2) {q t value : PTm k}
+    (hq : Γ ⊢[PRAAx] le (succ zero) q)
+    (hw : Γ ⊢[PRAAx] inst2 P (rem (succ zero) q) t ≐ value) :
+    Γ ⊢[PRAAx] evP gaIdB (zero : PTm 2) P Q q q t ≐ value :=
+  (sum_add (gaEvB gaIdB P) (gaEvB (zero : PTm 2) Q) q (pairT q t)).eqTrans
+    ((congrAdd (gev_unit_mass P hq hw) (gev_zero_mass Q q q t)).eqTrans (add_zero _))
+
 /-- Target 3, positive part: `evP(e, 0) = Σ_c e(c) χ⁺(c) = χ⁺(1 mod q) = 1`. -/
 theorem ga_eval_unit_pos (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero) :
     Γ ⊢[PRAAx] evP gaIdB (zero : PTm 2) χp χm q q t ≐ succ zero :=
-  (sum_add (gaEvB gaIdB χp) (gaEvB (zero : PTm 2) χm) q (pairT q t)).eqTrans
-    ((congrAdd (gev_unit_mass χp hq h1P) (gev_zero_mass χm q q t)).eqTrans (add_zero _))
+  gev_eval_unit χp χm hq h1P
 
 /-- Target 3, negative part: `evM(e, 0) = χ⁻(1 mod q) = 0`. -/
 theorem ga_eval_unit_neg (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1M : Γ ⊢[PRAAx] inst2 χm (rem (succ zero) q) t ≐ zero) :
     Γ ⊢[PRAAx] evM gaIdB (zero : PTm 2) χp χm q q t ≐ zero :=
-  (sum_add (gaEvB gaIdB χm) (gaEvB (zero : PTm 2) χp) q (pairT q t)).eqTrans
-    ((congrAdd (gev_unit_mass χm hq h1M) (gev_zero_mass χp q q t)).eqTrans (add_zero _))
+  gev_eval_unit χm χp hq h1M
 
 /-! ## Target 5: the difference `e − X` -/
 
@@ -391,33 +397,26 @@ theorem gev_sub_term (xp xm P Q : PTm 2) (c q w t : PTm k) :
   exact hL.eqTrans ((gev_ring_sub (inst2 gaIdB c q) (inst2 xm c w) (inst2 P c t) (inst2 xp c w)
     (inst2 Q c t)).eqTrans hR.eqSymm)
 
+private theorem gev_eval_sub (xp xm P Q : PTm 2) {q w t value : PTm k}
+    (hq : Γ ⊢[PRAAx] le (succ zero) q)
+    (hw : Γ ⊢[PRAAx] inst2 P (rem (succ zero) q) t ≐ value) :
+    Γ ⊢[PRAAx] evP (gaSubPB xm) (gaSubNB xp) P Q q (pairT q w) t ≐ value + evM xp xm P Q q w t := by
+  refine (FactorialLambda.sum_add2 (gaEvB gaIdB P) (gaEvMB xp xm P Q) (gaEvPB (gaSubPB xm) (gaSubNB xp) P Q)
+    (.allI (.impI ?_))).eqTrans (congrAdd (gev_unit_mass P hq hw) (.eqRefl _))
+  simp only [shift_pairT]
+  exact gev_sub_term xp xm P Q (var 0) (Syn.shift q) (Syn.shift w) (Syn.shift t)
+
 /-- Target 5, positive part: `evP(e − X) = 1 + evM X`, for `X = (X⁺, X⁻)` with parameter `w`. -/
 theorem ga_eval_sub_pos (xp xm χp χm : PTm 2) {q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q) t ≐ succ zero) :
-    Γ ⊢[PRAAx] evP (gaSubPB xm) (gaSubNB xp) χp χm q (pairT q w) t ≐ succ zero + evM xp xm χp χm q w t := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (gaEvPB (gaSubPB xm) (gaSubNB xp) χp χm) (var 0) (Syn.shift (pairT (pairT q w) t)) ≐
-        inst2 (gaEvB gaIdB χp) (var 0) (Syn.shift (pairT q t)) +
-          inst2 (gaEvMB xp xm χp χm) (var 0) (Syn.shift (pairT w t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    exact gev_sub_term xp xm χp χm (var 0) (Syn.shift q) (Syn.shift w) (Syn.shift t)
-  exact (FactorialLambda.sum_add2 (gaEvB gaIdB χp) (gaEvMB xp xm χp χm) (gaEvPB (gaSubPB xm) (gaSubNB xp) χp χm)
-    hp).eqTrans (congrAdd (gev_unit_mass χp hq h1P) (.eqRefl _))
+    Γ ⊢[PRAAx] evP (gaSubPB xm) (gaSubNB xp) χp χm q (pairT q w) t ≐ succ zero + evM xp xm χp χm q w t :=
+  gev_eval_sub xp xm χp χm hq h1P
 
 /-- Target 5, negative part: `evM(e − X) = evP X`. -/
 theorem ga_eval_sub_neg (xp xm χp χm : PTm 2) {q w t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (h1M : Γ ⊢[PRAAx] inst2 χm (rem (succ zero) q) t ≐ zero) :
-    Γ ⊢[PRAAx] evM (gaSubPB xm) (gaSubNB xp) χp χm q (pairT q w) t ≐ evP xp xm χp χm q w t := by
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (gaEvMB (gaSubPB xm) (gaSubNB xp) χp χm) (var 0) (Syn.shift (pairT (pairT q w) t)) ≐
-        inst2 (gaEvB gaIdB χm) (var 0) (Syn.shift (pairT q t)) +
-          inst2 (gaEvPB xp xm χp χm) (var 0) (Syn.shift (pairT w t)))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT]
-    exact gev_sub_term xp xm χm χp (var 0) (Syn.shift q) (Syn.shift w) (Syn.shift t)
-  exact (FactorialLambda.sum_add2 (gaEvB gaIdB χm) (gaEvPB xp xm χp χm) (gaEvMB (gaSubPB xm) (gaSubNB xp) χp χm)
-    hp).eqTrans ((congrAdd (gev_unit_mass χm hq h1M) (.eqRefl _)).eqTrans (zero_add _))
+    Γ ⊢[PRAAx] evM (gaSubPB xm) (gaSubNB xp) χp χm q (pairT q w) t ≐ evP xp xm χp χm q w t :=
+  (gev_eval_sub xp xm χm χp hq h1M).eqTrans (zero_add _)
 
 /-! ## Target 4: the evaluation is bounded by the norm -/
 
@@ -466,9 +465,8 @@ theorem gev_split_pos (fp fm gp gm w : PTm 2) (c z : PTm k) :
 
 theorem gev_split_neg (fp fm gp gm w : PTm 2) (c z : PTm k) :
     Γ ⊢[PRAAx] inst2 (gaEvB (gaSNegB fp fm gp gm) w) c z ≐
-      inst2 (gaEvB (gaMulB fp gm) w) c z + inst2 (gaEvB (gaMulB fm gp) w) c z := by
-  simp only [inst2_gaEvB, inst2_gaSNegB]
-  exact add_mul _ _ _
+      inst2 (gaEvB (gaMulB fp gm) w) c z + inst2 (gaEvB (gaMulB fm gp) w) c z :=
+  gev_split_pos fp fm gm gp w c z
 
 theorem gev_sum_pos (fp fm gp gm w : PTm 2) (q z : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (gaSPosB fp fm gp gm) w)) q z ≐
@@ -479,8 +477,7 @@ theorem gev_sum_pos (fp fm gp gm w : PTm 2) (q z : PTm k) :
 theorem gev_sum_neg (fp fm gp gm w : PTm 2) (q z : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (gaSNegB fp fm gp gm) w)) q z ≐
       ap2 (sumF (gaEvB (gaMulB fp gm) w)) q z + ap2 (sumF (gaEvB (gaMulB fm gp) w)) q z :=
-  FactorialLambda.sum_add2 (gaEvB (gaMulB fp gm) w) (gaEvB (gaMulB fm gp) w) (gaEvB (gaSNegB fp fm gp gm) w)
-    (.allI (.impI (gev_split_neg fp fm gp gm w (var 0) (Syn.shift z))))
+  gev_sum_pos fp fm gm gp w q z
 
 /-- Target 2, positive part: `evP(F ∗ G) = evP F · evP G + evM F · evM G`. -/
 theorem ga_eval_mul_pos (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
@@ -496,32 +493,24 @@ theorem ga_eval_mul_pos (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ
           inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t))))))) :
     Γ ⊢[PRAAx] evP (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm) χp χm q (gaPar q u v) t ≐
       evP fp fm χp χm q u t * evP gp gm χp χm q v t + evM fp fm χp χm q u t * evM gp gm χp χm q v t := by
-  have hL : Γ ⊢[PRAAx] evP (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm) χp χm q (gaPar q u v) t ≐
-      (ap2 (sumF (gaEvB (gaMulB fp gp) χp)) q (pairT (gaPar q u v) t) +
-          ap2 (sumF (gaEvB (gaMulB fm gm) χp)) q (pairT (gaPar q u v) t)) +
-        (ap2 (sumF (gaEvB (gaMulB fp gm) χm)) q (pairT (gaPar q u v) t) +
-          ap2 (sumF (gaEvB (gaMulB fm gp) χm)) q (pairT (gaPar q u v) t)) :=
-    (sum_add (gaEvB (gaSPosB fp fm gp gm) χp) (gaEvB (gaSNegB fp fm gp gm) χm) q (pairT (gaPar q u v) t)).eqTrans
-      (congrAdd (gev_sum_pos fp fm gp gm χp q (pairT (gaPar q u v) t))
-        (gev_sum_neg fp fm gp gm χm q (pairT (gaPar q u v) t)))
+  let z := pairT (gaPar q u v) t
+  let evaluate (f χ : PTm 2) (param : PTm k) := ap2 (sumF (gaEvB f χ)) q (pairT param t)
+  have hL := (sum_add (Γ := Γ) (gaEvB (gaSPosB fp fm gp gm) χp) (gaEvB (gaSNegB fp fm gp gm) χm) q z).eqTrans
+    (congrAdd (gev_sum_pos fp fm gp gm χp q z) (gev_sum_neg fp fm gp gm χm q z))
   have e1 := ga_eval_sep fp gp χp χp χp χm χm (u := u) (v := v) hq hmP
   have e2 := ga_eval_sep fm gm χp χp χp χm χm (u := u) (v := v) hq hmP
   have e3 := ga_eval_sep fp gm χm χp χm χm χp (u := u) (v := v) hq hmM
   have e4 := ga_eval_sep fm gp χm χp χm χm χp (u := u) (v := v) hq hmM
-  have hR : Γ ⊢[PRAAx] evP fp fm χp χm q u t * evP gp gm χp χm q v t +
-        evM fp fm χp χm q u t * evM gp gm χp χm q v t ≐
-      (ap2 (sumF (gaEvB fp χp)) q (pairT u t) + ap2 (sumF (gaEvB fm χm)) q (pairT u t)) *
-          (ap2 (sumF (gaEvB gp χp)) q (pairT v t) + ap2 (sumF (gaEvB gm χm)) q (pairT v t)) +
-        (ap2 (sumF (gaEvB fp χm)) q (pairT u t) + ap2 (sumF (gaEvB fm χp)) q (pairT u t)) *
-          (ap2 (sumF (gaEvB gp χm)) q (pairT v t) + ap2 (sumF (gaEvB gm χp)) q (pairT v t)) :=
-    congrAdd
-      (congrMul (sum_add (gaEvB fp χp) (gaEvB fm χm) q (pairT u t)) (sum_add (gaEvB gp χp) (gaEvB gm χm) q (pairT v t)))
-      (congrMul (sum_add (gaEvB fp χm) (gaEvB fm χp) q (pairT u t)) (sum_add (gaEvB gp χm) (gaEvB gm χp) q (pairT v t)))
-  have hr := gev_ring_P (Γ := Γ) (ap2 (sumF (gaEvB fp χp)) q (pairT u t)) (ap2 (sumF (gaEvB fp χm)) q (pairT u t))
-    (ap2 (sumF (gaEvB fm χp)) q (pairT u t)) (ap2 (sumF (gaEvB fm χm)) q (pairT u t))
-    (ap2 (sumF (gaEvB gp χp)) q (pairT v t)) (ap2 (sumF (gaEvB gp χm)) q (pairT v t))
-    (ap2 (sumF (gaEvB gm χp)) q (pairT v t)) (ap2 (sumF (gaEvB gm χm)) q (pairT v t))
+  have hR := congrAdd (Γ := Γ)
+    (congrMul (sum_add (gaEvB fp χp) (gaEvB fm χm) q (pairT u t)) (sum_add (gaEvB gp χp) (gaEvB gm χm) q (pairT v t)))
+    (congrMul (sum_add (gaEvB fp χm) (gaEvB fm χp) q (pairT u t)) (sum_add (gaEvB gp χm) (gaEvB gm χp) q (pairT v t)))
+  have hr := gev_ring_P (Γ := Γ) (evaluate fp χp u) (evaluate fp χm u) (evaluate fm χp u) (evaluate fm χm u)
+    (evaluate gp χp v) (evaluate gp χm v) (evaluate gm χp v) (evaluate gm χm v)
   exact hL.eqTrans ((congrAdd (congrAdd e1 e2) (congrAdd e3 e4)).eqTrans (hr.eqTrans hR.eqSymm))
+
+private theorem gev_sum_add_comm (f g : PTm 2) (q z : PTm k) :
+    Γ ⊢[PRAAx] ap2 (sumF (addBody f g)) q z ≐ ap2 (sumF (addBody g f)) q z :=
+  (sum_add f g q z).eqTrans ((add_comm _ _).eqTrans (sum_add g f q z).eqSymm)
 
 /-- Target 2, negative part: `evM(F ∗ G) = evP F · evM G + evM F · evP G`. -/
 theorem ga_eval_mul_neg (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
@@ -536,33 +525,11 @@ theorem ga_eval_mul_neg (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ
           inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
           inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t))))))) :
     Γ ⊢[PRAAx] evM (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm) χp χm q (gaPar q u v) t ≐
-      evP fp fm χp χm q u t * evM gp gm χp χm q v t + evM fp fm χp χm q u t * evP gp gm χp χm q v t := by
-  have hL : Γ ⊢[PRAAx] evM (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm) χp χm q (gaPar q u v) t ≐
-      (ap2 (sumF (gaEvB (gaMulB fp gp) χm)) q (pairT (gaPar q u v) t) +
-          ap2 (sumF (gaEvB (gaMulB fm gm) χm)) q (pairT (gaPar q u v) t)) +
-        (ap2 (sumF (gaEvB (gaMulB fp gm) χp)) q (pairT (gaPar q u v) t) +
-          ap2 (sumF (gaEvB (gaMulB fm gp) χp)) q (pairT (gaPar q u v) t)) :=
-    (sum_add (gaEvB (gaSPosB fp fm gp gm) χm) (gaEvB (gaSNegB fp fm gp gm) χp) q (pairT (gaPar q u v) t)).eqTrans
-      (congrAdd (gev_sum_pos fp fm gp gm χm q (pairT (gaPar q u v) t))
-        (gev_sum_neg fp fm gp gm χp q (pairT (gaPar q u v) t)))
-  have e1 := ga_eval_sep fp gp χm χp χm χm χp (u := u) (v := v) hq hmM
-  have e2 := ga_eval_sep fm gm χm χp χm χm χp (u := u) (v := v) hq hmM
-  have e3 := ga_eval_sep fp gm χp χp χp χm χm (u := u) (v := v) hq hmP
-  have e4 := ga_eval_sep fm gp χp χp χp χm χm (u := u) (v := v) hq hmP
-  have hR : Γ ⊢[PRAAx] evP fp fm χp χm q u t * evM gp gm χp χm q v t +
-        evM fp fm χp χm q u t * evP gp gm χp χm q v t ≐
-      (ap2 (sumF (gaEvB fp χp)) q (pairT u t) + ap2 (sumF (gaEvB fm χm)) q (pairT u t)) *
-          (ap2 (sumF (gaEvB gp χm)) q (pairT v t) + ap2 (sumF (gaEvB gm χp)) q (pairT v t)) +
-        (ap2 (sumF (gaEvB fp χm)) q (pairT u t) + ap2 (sumF (gaEvB fm χp)) q (pairT u t)) *
-          (ap2 (sumF (gaEvB gp χp)) q (pairT v t) + ap2 (sumF (gaEvB gm χm)) q (pairT v t)) :=
-    congrAdd
-      (congrMul (sum_add (gaEvB fp χp) (gaEvB fm χm) q (pairT u t)) (sum_add (gaEvB gp χm) (gaEvB gm χp) q (pairT v t)))
-      (congrMul (sum_add (gaEvB fp χm) (gaEvB fm χp) q (pairT u t)) (sum_add (gaEvB gp χp) (gaEvB gm χm) q (pairT v t)))
-  have hr := gev_ring_M (Γ := Γ) (ap2 (sumF (gaEvB fp χp)) q (pairT u t)) (ap2 (sumF (gaEvB fp χm)) q (pairT u t))
-    (ap2 (sumF (gaEvB fm χp)) q (pairT u t)) (ap2 (sumF (gaEvB fm χm)) q (pairT u t))
-    (ap2 (sumF (gaEvB gp χp)) q (pairT v t)) (ap2 (sumF (gaEvB gp χm)) q (pairT v t))
-    (ap2 (sumF (gaEvB gm χp)) q (pairT v t)) (ap2 (sumF (gaEvB gm χm)) q (pairT v t))
-  exact hL.eqTrans ((congrAdd (congrAdd e1 e2) (congrAdd e3 e4)).eqTrans (hr.eqTrans hR.eqSymm))
+      evP fp fm χp χm q u t * evM gp gm χp χm q v t + evM fp fm χp χm q u t * evP gp gm χp χm q v t :=
+  (gev_sum_add_comm (gaEvB (gaSPosB fp fm gp gm) χm) (gaEvB (gaSNegB fp fm gp gm) χp) q _).eqTrans
+    ((ga_eval_mul_pos fp fm gm gp χp χm hq hmP hmM).eqTrans
+      (congrAdd (congrMul (.eqRefl _) (gev_sum_add_comm (gaEvB gm χp) (gaEvB gp χm) q _))
+        (congrMul (.eqRefl _) (gev_sum_add_comm (gaEvB gm χm) (gaEvB gp χp) q _))))
 
 /-! ## Target 6: the group certificate inequality -/
 
