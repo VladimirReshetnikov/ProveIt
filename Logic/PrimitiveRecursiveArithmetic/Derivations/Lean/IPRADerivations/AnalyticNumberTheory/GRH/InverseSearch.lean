@@ -203,12 +203,7 @@ theorem res_one_ne {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   -- `G rem H = 0`, so `G = Q · H`.
   have hr0 : Δ ⊢[PRAAx] rmod p N e Dh (fullWord p g Dg) ≐ zero :=
     (rmod_congr_arg (pmul_one_left p N _ hp2 hGN).wk.eqSymm).eqTrans Prf.hyp0
-  have hQG := qmod_mul_of_rmod_zero hp2.wk hDh.wk heN.wk hGN.wk hr0
-  have hQ : Γ ⊢[PRAAx] lt (qmod p N e Dh (fullWord p g Dg)) (pw p (succ g)) :=
-    qmod_small hp2 hDh heN heg1 (full_lt_width hp2 hDg (le_add_left _ _))
-  have hwN := le_congr (add_comm _ _) (.eqRefl _) heg1
-  exact .impE hdist.wk
-    (monic_factor_eq_of_irred hp2.wk hirrG.wk hDh.wk hDg.wk he1.wk hgN.wk hQ.wk hwN.wk hQG)
+  exact .impE hdist.wk (monic_factor_eq_of_rmod_zero hp2.wk hirrG.wk hDh.wk hDg.wk he1.wk heN.wk hgN.wk hr0)
 
 /-! ## The invariant -/
 
