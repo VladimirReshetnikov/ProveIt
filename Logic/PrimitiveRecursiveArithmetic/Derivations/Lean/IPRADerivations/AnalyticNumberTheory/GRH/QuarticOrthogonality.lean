@@ -59,11 +59,8 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 def qorMulS : PTm 2 := rem (fstT (var 1) * var 0) (sndT (var 1))
 
 theorem inst2_qorMulS (i w : PTm k) : inst2 qorMulS i w = rem (fstT w * i) (sndT w) := by
-  first
-  | (simp only [inst2, qorMulS, rem, subst_ap2, PTm.subst_mul, subst_fstT, subst_sndT, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; done)
-  | (simp [inst2, qorMulS]; done)
-  | (simp [inst2, qorMulS, rem]; done)
+  simp only [inst2, qorMulS, rem, subst_ap2, PTm.subst_mul, subst_fstT, subst_sndT, Syn.subst_var,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 /-- The translated body `f(a i mod q, u)`, read at `(i, ⟨⟨a, q⟩, u⟩)`. -/
 def qorTrB (f : PTm 2) : PTm 2 := Permutation.FS (sndS f) (fstS qorMulS)
@@ -88,11 +85,7 @@ theorem qor_range {q : PTm k} (hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q)) (a u : P
     (AnalyticNumberTheory.Multiplicative.rem_lt' (Common.pos_shift hq1) _)
 
 theorem qor_inst3_ind (i c x : PTm k) : inst3 indBody i c x = eqb i c := by
-  first
-  | (simp [inst3]; done)
-  | (simp [inst3, indBody]; done)
-  | (simp only [inst3, indBody, subst_eqb, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]; done)
+  simp [inst3]
 
 /-- The fiber of `j < q` under `i ↦ a i mod q` is the single solution `x₀` of `a x₀ ≡ j`. -/
 theorem qor_count {q a j x0 u : PTm k} (hq : Γ ⊢[PRAAx] le two q) (ha : Γ ⊢[PRAAx] gcd a q ≐ succ zero)
@@ -213,13 +206,8 @@ theorem qor_sums_eq {p m x : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : �
 theorem qor_sh_exB (f : PTm 2) (N x : PTm k) :
     Syn.shift (Foundations.BoundedReflection.exB f N x) =
       Foundations.BoundedReflection.exB f (Syn.shift N) (Syn.shift x) := by
-  first
-  | (simp only [Foundations.BoundedReflection.exB, Foundations.BoundedReflection.allB, Syn.shift, subst_ap2,
-      PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]; done)
-  | (simp only [Foundations.BoundedReflection.exB, Foundations.BoundedReflection.allB, one, Syn.shift,
-      subst_ap2, PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]; done)
-  | (simp [Syn.shift, Foundations.BoundedReflection.exB, Foundations.BoundedReflection.allB]; done)
-  | (simp [Syn.shift]; done)
+  simp only [Foundations.BoundedReflection.exB, Foundations.BoundedReflection.allB, Syn.shift, subst_ap2,
+      PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 /-- A bounded sum that is not `0` has a nonzero term at the bounded-reflection witness `wit f N x`. -/
 theorem qor_sum_wit (f : PTm 2) {N x : PTm k} (h : Γ ⊢[PRAAx] neg (ap2 (sumF f) N x ≐ zero)) :

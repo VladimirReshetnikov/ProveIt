@@ -56,12 +56,8 @@ theorem gaUnit_mulP {Q : PTm k} (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
       (inst2 gaUnitB (rem (var 1 * var 0) (Syn.shift (Syn.shift Q))) (Syn.shift (Syn.shift Q)) ≐
         inst2 gaUnitB (var 1) (Syn.shift (Syn.shift Q)) * inst2 gaUnitB (var 0) (Syn.shift (Syn.shift Q)) +
         inst2 (zero : PTm 2) (var 1) (Syn.shift (Syn.shift Q)) *
-          inst2 (zero : PTm 2) (var 0) (Syn.shift (Syn.shift Q)))))) := by
-  have h := prin_mulP (Γ := Γ) hQ
-  first
-  | exact h
-  | (simpa only [inst2_prinP, inst2_prinM, inst2_gaUnitB, gev_inst2_zero] using h)
-  | (simpa [inst2_prinP, inst2_prinM, inst2_gaUnitB, gev_inst2_zero] using h)
+          inst2 (zero : PTm 2) (var 0) (Syn.shift (Syn.shift Q)))))) :=
+  prin_mulP hQ
 
 /-- **Target 1**, multiplicativity of the negative part: `0 = S(x) · 0 + 0 · S(y)` for `x, y < Q`. -/
 theorem gaUnit_mulM (Q : PTm k) :
@@ -70,31 +66,19 @@ theorem gaUnit_mulM (Q : PTm k) :
       (inst2 (zero : PTm 2) (rem (var 1 * var 0) (Syn.shift (Syn.shift Q))) (Syn.shift (Syn.shift Q)) ≐
         inst2 gaUnitB (var 1) (Syn.shift (Syn.shift Q)) * inst2 (zero : PTm 2) (var 0) (Syn.shift (Syn.shift Q)) +
         inst2 (zero : PTm 2) (var 1) (Syn.shift (Syn.shift Q)) *
-          inst2 gaUnitB (var 0) (Syn.shift (Syn.shift Q)))))) := by
-  have h := prin_mulM (Γ := Γ) Q
-  first
-  | exact h
-  | (simpa only [inst2_prinP, inst2_prinM, inst2_gaUnitB, gev_inst2_zero] using h)
-  | (simpa [inst2_prinP, inst2_prinM, inst2_gaUnitB, gev_inst2_zero] using h)
+          inst2 gaUnitB (var 0) (Syn.shift (Syn.shift Q)))))) :=
+  prin_mulM Q
 
 /-- **Target 1**, the bound: `S(x) + 0 ≤ 1` for `x < Q`. -/
 theorem gaUnit_bound (Q : PTm k) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift Q) ⟶
-      le (inst2 gaUnitB (var 0) (Syn.shift Q) + inst2 (zero : PTm 2) (var 0) (Syn.shift Q)) (succ zero)) := by
-  have h := prin_bound (Γ := Γ) Q
-  first
-  | exact h
-  | (simpa only [inst2_prinP, inst2_prinM, inst2_gaUnitB, gev_inst2_zero] using h)
-  | (simpa [inst2_prinP, inst2_prinM, inst2_gaUnitB, gev_inst2_zero] using h)
+      le (inst2 gaUnitB (var 0) (Syn.shift Q) + inst2 (zero : PTm 2) (var 0) (Syn.shift Q)) (succ zero)) :=
+  prin_bound Q
 
 /-- **Target 1**, the unit, positive part: `S(1 mod Q) = 1` for `Q ≥ 1`. -/
 theorem gaUnit_oneP {Q : PTm k} (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] inst2 gaUnitB (rem (succ zero) Q) Q ≐ succ zero := by
-  have h := prin_oneP (Γ := Γ) hQ
-  first
-  | exact h
-  | (simpa only [inst2_prinP, inst2_gaUnitB] using h)
-  | (simpa [inst2_prinP, inst2_gaUnitB] using h)
+    Γ ⊢[PRAAx] inst2 gaUnitB (rem (succ zero) Q) Q ≐ succ zero :=
+  prin_oneP hQ
 
 /-- **Target 1**, the unit, negative part: `0(1 mod Q) = 0`. -/
 theorem gaUnit_oneM (Q : PTm k) : Γ ⊢[PRAAx] inst2 (zero : PTm 2) (rem (succ zero) Q) Q ≐ zero := by

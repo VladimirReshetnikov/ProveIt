@@ -87,36 +87,24 @@ def quartC2 : PTm 2 := qchU (var 1) (var 0) * eqb (qchR (var 1) (var 0)) (qchW2 
 def quartC3 : PTm 2 := qchU (var 1) (var 0) * eqb (qchR (var 1) (var 0)) (qchW3 (var 1))
 
 theorem inst2_quartC0 (c t : PTm k) : inst2 quartC0 c t = qchU t c * eqb (qchR t c) (succ zero) := by
-  first
-  | (simp [inst2, quartC0]; done)
-  | (simp [inst2, quartC0, qchU, qchR, qchP]; done)
-  | (simp only [inst2, quartC0, qchU, qchR, qchP, PTm.subst_mul, PTm.subst_monus, subst_eqb, subst_ex2,
+  simp only [inst2, quartC0, qchU, qchR, qchP, PTm.subst_mul, PTm.subst_monus, subst_eqb, subst_ex2,
       subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; done)
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 theorem inst2_quartC1 (c t : PTm k) : inst2 quartC1 c t = qchU t c * eqb (qchR t c) (qchJ t) := by
-  first
-  | (simp [inst2, quartC1]; done)
-  | (simp [inst2, quartC1, qchU, qchR, qchP, qchJ]; done)
-  | (simp only [inst2, quartC1, qchU, qchR, qchP, qchJ, PTm.subst_mul, PTm.subst_monus, subst_eqb,
+  simp only [inst2, quartC1, qchU, qchR, qchP, qchJ, PTm.subst_mul, PTm.subst_monus, subst_eqb,
       subst_ex2, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; done)
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 theorem inst2_quartC2 (c t : PTm k) : inst2 quartC2 c t = qchU t c * eqb (qchR t c) (qchW2 t) := by
-  first
-  | (simp [inst2, quartC2]; done)
-  | (simp [inst2, quartC2, qchU, qchR, qchP, qchW2]; done)
-  | (simp only [inst2, quartC2, qchU, qchR, qchP, qchW2, PTm.subst_mul, PTm.subst_monus, subst_eqb,
+  simp only [inst2, quartC2, qchU, qchR, qchP, qchW2, PTm.subst_mul, PTm.subst_monus, subst_eqb,
       subst_ex2, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; done)
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 theorem inst2_quartC3 (c t : PTm k) : inst2 quartC3 c t = qchU t c * eqb (qchR t c) (qchW3 t) := by
-  first
-  | (simp [inst2, quartC3]; done)
-  | (simp [inst2, quartC3, qchU, qchR, qchP, qchJ, qchW3]; done)
-  | (simp only [inst2, quartC3, qchU, qchR, qchP, qchJ, qchW3, PTm.subst_mul, PTm.subst_monus, subst_eqb,
+  simp only [inst2, quartC3, qchU, qchR, qchP, qchJ, qchW3, PTm.subst_mul, PTm.subst_monus, subst_eqb,
       subst_ex2, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]; done)
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 /-! ## Arithmetic modulo `P` -/
 
@@ -146,18 +134,11 @@ theorem qch_hP (m : PTm k) : Γ ⊢[PRAAx] succ (two * (two * m)) ≐ two * (two
   ipra_lc
 
 theorem qch_shift_P (m : PTm k) : Syn.shift (qchP m) = qchP (Syn.shift m) := by
-  first
-  | (simp only [qchP, Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_mul]; done)
-  | (simp [qchP, Syn.shift]; done)
-  | (simp [Syn.shift]; done)
+  simp only [qchP, Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_mul]
 
 theorem qch_shift_pm {p m : PTm k} (h : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ.map Fm.shift ⊢[PRAAx] Syn.shift p ≐ qchP (Syn.shift m) := by
-  have s : Γ.map Fm.shift ⊢[PRAAx] Syn.shift p ≐ Syn.shift (qchP m) := Order.shift_eq h
-  first
-  | (rw [qch_shift_P] at s; exact s)
-  | exact (qch_shift_P m) ▸ s
-  | (simpa [Syn.shift] using s)
+  simpa only [qch_shift_P] using Order.shift_eq h
 
 /-! ## The prime `p = 4m + 1` and the root `j` -/
 
