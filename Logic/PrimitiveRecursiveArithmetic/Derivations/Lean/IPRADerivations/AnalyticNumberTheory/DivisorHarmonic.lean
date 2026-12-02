@@ -32,15 +32,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem floor_pt (k y : PTm n) {L : PTm n} (hk : Γ ⊢[PRAAx] le (succ k) L) :
     Γ ⊢[PRAAx] le (fact L * quo y (succ k)) (y * quo (fact L) (succ k)) ⋏
       le (y * quo (fact L) (succ k)) (fact L * quo y (succ k) + fact L) := by
-  have dm := div_mod (Γ := Γ) y k
-  refine .andI ?_ ?_
-  · refine le_of_eq_add (d := rem y (succ k) * quo (fact L) (succ k)) ?_
-    ipra_lc 𝔞 (quo (fact L) (succ k)) * natEq (Prf.andE₁ dm) -
-      𝔞 (quo y (succ k)) * natEq (eq_of_dvd' (Common.succ_pos _) (dvd_fact hk))
-  · refine le_of_eq_add (d := succ (monus (succ k) (succ (rem y (succ k)))) * quo (fact L) (succ k)) ?_
-    ipra_lc (𝔞 (quo y (succ k)) + 1) * natEq (eq_of_dvd' (Common.succ_pos _) (dvd_fact hk)) -
-      𝔞 (quo (fact L) (succ k)) * natEq (Prf.andE₁ dm) +
-      𝔞 (quo (fact L) (succ k)) * natEq (eq_add_of_le (Prf.andE₂ dm))
+  have lo := Division.mul_quo_le (Γ := Γ) (x := y) (.eqRefl (succ k))
+  have hi := le_of_lt (Division.lt_mul_succ_quo (Γ := Γ) (x := y) (.eqRefl (succ k)))
+  have exactF := natEq (eq_of_dvd' (Common.succ_pos _) (dvd_fact hk))
+  exact .andI
+    (by ipra_le 𝔞 (quo (fact L) (succ k)) * sl lo with -𝔞 (quo y (succ k)) * exactF)
+    (by ipra_le 𝔞 (quo (fact L) (succ k)) * sl hi with (𝔞 (quo y (succ k)) + 1) * exactF)
 
 /-! ## The bodies, with parameter `z = (F, y)` -/
 
@@ -78,33 +75,19 @@ theorem sumC (m F y : PTm n) : Γ ⊢[PRAAx] ap2 (sumF Cb) m (pairT F y) ≐ F *
 theorem floor_sum {m y L : PTm n} (hmL : Γ ⊢[PRAAx] le m L) :
     Γ ⊢[PRAAx] le (fact L * S m y) (y * S m (fact L)) ⋏
       le (y * S m (fact L)) (fact L * S m y + fact L * m) := by
-  have hmL' := LeanProofs.IPRA.Order.shift_le hmL
-  have ptw : ∀ (_ : Unit), (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (fact (Syn.shift L) * quo (Syn.shift y) (succ (var 0))) (Syn.shift y * quo (fact (Syn.shift L)) (succ (var 0))) ⋏
-      le (Syn.shift y * quo (fact (Syn.shift L)) (succ (var 0)))
-        (fact (Syn.shift L) * quo (Syn.shift y) (succ (var 0)) + fact (Syn.shift L)) :=
-    fun _ => floor_pt (var 0) (Syn.shift y) (le_trans Prf.hyp0 hmL'.wk)
-  have eA_at : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      fstT (pairT (fact (Syn.shift L)) (Syn.shift y)) * quo (sndT (pairT (fact (Syn.shift L)) (Syn.shift y))) (succ (var 0)) ≐
-        fact (Syn.shift L) * quo (Syn.shift y) (succ (var 0)) :=
-    congrMul (fst_pair _ _) (congrAp2 quoF (snd_pair _ _) (.eqRefl _))
-  have eB_at : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      sndT (pairT (fact (Syn.shift L)) (Syn.shift y)) * quo (fstT (pairT (fact (Syn.shift L)) (Syn.shift y))) (succ (var 0)) ≐
-        Syn.shift y * quo (fact (Syn.shift L)) (succ (var 0)) :=
-    congrMul (snd_pair _ _) (congrAp2 quoF (fst_pair _ _) (.eqRefl _))
-  have low := sum_le_params Ab Bb (pairT (fact L) y) (pairT (fact L) y) m (.allI (.impI (by
-    rw [inst2_Ab, inst2_Bb, shift_pairT, shift_fact']
-    exact le_congr eA_at.eqSymm eB_at.eqSymm (Prf.andE₁ (ptw ())))))
-  have up := sum_le_params Bb (addBody Ab Cb) (pairT (fact L) y) (pairT (fact L) y) m (.allI (.impI (by
-    rw [inst2_Bb, inst2_addBody, inst2_Ab, inst2_Cb, shift_pairT, shift_fact']
-    exact le_congr eB_at.eqSymm (congrAdd eA_at.eqSymm (fst_pair _ _).eqSymm) (Prf.andE₂ (ptw ())))))
-  have eA := natEq (sumA (Γ := Γ) m (fact L) y)
-  have eB := natEq (sumB (Γ := Γ) m (fact L) y)
-  have eC := natEq (sumC (Γ := Γ) m (fact L) y)
-  have eAC := natEq (sum_add (Γ := Γ) Ab Cb m (pairT (fact L) y))
-  refine .andI ?_ ?_
-  · ipra_le sl low with eB - eA
-  · ipra_le sl up with eA + eC + eAC - eB
+  let F := fact L
+  have bound := Order.shift_le hmL
+  have lo := sum_scaled_le_weighted_pair (Γ := Γ) hB hB hB F y zero y F F m (.allI (.impI (by
+    simp only [F, shift_fact', inst2_h, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
+    have h := (floor_pt (var 0) (Syn.shift y) (le_trans Prf.hyp0 bound.wk)).andE₁
+    exact le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)).eqSymm h)))
+  have hi := sum_scaled_le_weighted_pair (Γ := Γ) hB hB one y F F F y F m (.allI (.impI (by
+    simp only [F, shift_fact', inst2_h, inst2_one]
+    have h := (floor_pt (var 0) (Syn.shift y) (le_trans Prf.hyp0 bound.wk)).andE₂
+    exact le_congr (.eqRefl _) (congrAdd (.eqRefl _) (Common.mul_one_right _)).eqSymm h)))
+  exact .andI
+    (le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)) lo)
+    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (sum_ones m F))) hi)
 
 /-- `sb:divisor-approx`, the hyperbola step: `F (D(y) + m²) ≤ 2y S(m, F) ≤ F (D(y) + m² + 2m)` for
 `m² ≤ y < (m+1)²`, `F = L!`, `m ≤ L`; i.e. `D(y) = 2y H_m − m² + e` with `−2m ≤ e ≤ 0`. -/
