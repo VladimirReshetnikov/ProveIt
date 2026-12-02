@@ -32,6 +32,11 @@ alias p_pos := Common.pos_of_two_le
 
 /-! ## Uniqueness -/
 
+private theorem power_factor {p s t : PTm n} (c : PTm n) (h : Γ ⊢[PRAAx] le s t) :
+    Γ ⊢[PRAAx] pw p t * c ≐ pw p s * (pw p (monus t s) * c) :=
+  (congrMul ((congrAp2 powF (eq_add_of_le h) (.eqRefl p)).eqTrans (pw_add _ _ _)) (.eqRefl c)).eqTrans
+    (mul_assoc _ _ _)
+
 section Unique
 
 variable {p m e c : PTm n}
@@ -39,28 +44,19 @@ variable {p m e c : PTm n}
 /-- `e < v_p(m)` is impossible: it would make `p ∣ c`. -/
 theorem not_lt_val (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] m ≐ pw p e * c) (hc : Γ ⊢[PRAAx] neg (dvd p c))
     (hlt : Γ ⊢[PRAAx] lt e (val p m)) : Γ ⊢[PRAAx] le (val p m) e := by
-  have ev := eq_add_of_le hlt
-  have ce := cof_eq (m := m) hp
-  have pe := pw_pos' (p_pos hp) e
-  -- p^e c = p^e (p · p^(v − e − 1) c′)
-  have eq : Γ ⊢[PRAAx] pw p e * c ≐ pw p e * (p * (pw p (monus (val p m) (succ e)) * quo m (pw p (val p m)))) := by
-    have a := pw_add (Γ := Γ) p (succ e) (monus (val p m) (succ e))
-    have s := pw_succ (Γ := Γ) p e
-    have a' := natEq a; have s' := natEq s; have c' := natEq ce; have h' := natEq h
-    have v' := natEq (congrAp2 powF ev (.eqRefl p))
-    apply deriveNat; ipra_simps
-    linear_combination -h' + c' + 𝔞 (quo m (pw p (val p m))) * v' + 𝔞 (quo m (pw p (val p m))) * a' +
-      𝔞 (pw p (monus (val p m) (succ e))) * 𝔞 (quo m (pw p (val p m))) * s'
-  have hd : Γ ⊢[PRAAx] dvd p c := dvd_of_eq' (p_pos hp) (mul_cancel pe eq)
+  let c' := quo m (pw p (val p m))
+  let r := pw p (monus (val p m) (succ e)) * c'
+  have eq : Γ ⊢[PRAAx] pw p e * c ≐ pw p e * (p * r) :=
+    h.eqSymm.eqTrans ((cof_eq hp).eqTrans ((power_factor c' hlt).eqTrans
+      ((congrMul (pw_succ p e) (.eqRefl r)).eqTrans (mul_assoc _ _ _))))
+  have hd := dvd_of_eq' (p_pos hp) (mul_cancel (pw_pos' (p_pos hp) e) eq)
   exact .botE _ (.impE hc hd)
 
 /-- `v_p(m) < e` is impossible: it would make `p^{v+1} ∣ m`. -/
 theorem not_val_lt (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] m ≐ pw p e * c)
     (hlt : Γ ⊢[PRAAx] lt (val p m) e) : Γ ⊢[PRAAx] le e (val p m) := by
-  have ev := eq_add_of_le hlt
-  refine .botE _ (.impE (val_not_dvd hp hm) (dvd_of_eq' (pw_pos' (p_pos hp) _) (w := pw p (monus e (succ (val p m))) * c) ?_))
-  have a := natEq (pw_add (Γ := Γ) p (succ (val p m)) (monus e (succ (val p m))))
-  ipra_lc natEq h + 𝔞 c * natEq (congrAp2 powF ev (.eqRefl p)) + 𝔞 c * a
+  have hd := dvd_of_eq' (pw_pos' (p_pos hp) (succ (val p m))) (h.eqTrans (power_factor c hlt))
+  exact .botE _ (.impE (val_not_dvd hp hm) hd)
 
 /-- `m = p^e c` with `p ∤ c` gives `v_p(m) = e`. -/
 theorem val_unique (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] m ≐ pw p e * c)
@@ -96,12 +92,8 @@ theorem val_mul {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx]
   have h2 : Γ ⊢[PRAAx] le two p := Prf.andE₁ hp
   have ca := cof_eq (m := a) h2; have cb := cof_eq (m := b) h2
   refine val_unique h2 (pos_mul' ha hb) (c := quo a (pw p (val p a)) * quo b (pw p (val p b))) ?_ ?_
-  · have pa := natEq (pw_add (Γ := Γ) p (val p a) (val p b))
-    have a' := natEq ca; have b' := natEq cb
-    apply deriveNat; ipra_simps
-    linear_combination 𝔞 (pw p (val p a)) * 𝔞 (quo a (pw p (val p a))) * b' +
-      𝔞 b * a' - 𝔞 (quo a (pw p (val p a))) * 𝔞 (quo b (pw p (val p b))) * pa -
-      𝔞 (pw p (val p a)) * 𝔞 (quo a (pw p (val p a))) * b' + 𝔞 (pw p (val p a)) * 𝔞 (quo a (pw p (val p a))) * b'
+  · refine (congrMul ca cb).eqTrans (.eqTrans ?_ (congrMul (pw_add _ _ _).eqSymm (.eqRefl _)))
+    ipra_ring
   · refine .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) ?_ ?_)
     · exact .impE (cof_not_dvd h2.wk.wk ha.wk.wk) Prf.hyp0
     · exact .impE (cof_not_dvd h2.wk.wk hb.wk.wk) Prf.hyp0
