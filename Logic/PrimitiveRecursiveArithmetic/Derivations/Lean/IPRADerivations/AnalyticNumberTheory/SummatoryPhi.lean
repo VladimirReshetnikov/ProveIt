@@ -33,13 +33,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The quotient advances exactly when the new remainder is zero, including at divisor zero. -/
 theorem quo_succ_readback (N d : PTm n) :
-    Γ ⊢[PRAAx] quo (succ N) d ≐ quo N d + eqb (rem (succ N) d) zero := by
-  refine .orE (Common.eqb_zero_or_one (succ (rem N d)) d) ?_ ?_
-  · have qr := Division.div_mod_succ_no_carry (Γ := (eqb (succ (rem N d)) d ≐ zero) :: Γ) (z := N) (K := d) Prf.hyp0
-    have e := (congrEqb' qr.andE₂ (.eqRefl zero)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0)))
-    exact qr.andE₁.eqTrans ((congrAdd (.eqRefl _) e).eqTrans (add_zero _)).eqSymm
-  · have qr := Division.div_mod_succ_carry (Γ := (eqb (succ (rem N d)) d ≐ one) :: Γ) (z := N) (K := d) Prf.hyp0
-    exact qr.andE₁.eqTrans ((succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) (eqb_of_eq qr.andE₂).eqSymm))
+    Γ ⊢[PRAAx] quo (succ N) d ≐ quo N d + eqb (rem (succ N) d) zero :=
+  Totient.quo_succ_readback N d
 
 set_option linter.unusedVariables false in
 /-- `⌊(N+1)/d⌋ = ⌊N/d⌋ + [d ∣ N+1]` for `d ≥ 1`. -/

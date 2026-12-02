@@ -108,28 +108,25 @@ private theorem quo_succ_add_pred {x p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (
   have d := div_mod_at (x := x) hp
   exact quo_eq hp (succ_add_of_div_eq (Prf.andE₁ d) hp) (Prf.andE₂ d)
 
+/-- The quotient advances exactly when the new remainder is zero, including at divisor zero. -/
+theorem quo_succ_readback (N d : PTm n) :
+    Γ ⊢[PRAAx] quo (succ N) d ≐ quo N d + eqb (rem (succ N) d) zero := by
+  refine .orE (Common.eqb_zero_or_one (succ (rem N d)) d) ?_ ?_
+  · have qr := Division.div_mod_succ_no_carry (Γ := (eqb (succ (rem N d)) d ≐ zero) :: Γ) (z := N) (K := d) Prf.hyp0
+    have e := (Common.congrEqb qr.andE₂ (.eqRefl zero)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0)))
+    exact qr.andE₁.eqTrans ((congrAdd (.eqRefl _) e).eqTrans (add_zero _)).eqSymm
+  · have qr := Division.div_mod_succ_carry (Γ := (eqb (succ (rem N d)) d ≐ one) :: Γ) (z := N) (K := d) Prf.hyp0
+    exact qr.andE₁.eqTrans ((succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) (eqb_of_eq qr.andE₂).eqSymm))
+
 /-- `⌈(j+1)/p⌉ = ⌈j/p⌉ + [p ∣ j]`. -/
 theorem quo_step {j p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
-    Γ ⊢[PRAAx] quo (succ j + pred p) p ≐ quo (j + pred p) p + eqb (rem j p) zero :=
-by
-  have d := div_mod_at (x := j) hp
-  have ej := Prf.andE₁ d
-  have hr := Prf.andE₂ d
-  refine .orE (zero_or_succ (rem j p)) ?_ ?_
-  · let Δ : List (Fm PTm n) := (rem j p ≐ zero) :: Γ
-    have hR : Δ ⊢[PRAAx] rem j p ≐ zero := Prf.hyp0
-    have q : Δ ⊢[PRAAx] quo (j + pred p) p ≐ quo j p :=
-      quo_eq hp.wk (r := pred p) (by ipra_lc natEq ej.wk + natEq hR) (pred_lt hp.wk)
-    exact (quo_succ_add_pred hp.wk).eqTrans (by ipra_lc -natEq q - natEq (eqb_of_eq hR))
-  · let Δ : List (Fm PTm n) := (rem j p ≐ succ (pred (rem j p))) :: Γ
-    have hR : Δ ⊢[PRAAx] rem j p ≐ succ (pred (rem j p)) := Prf.hyp0
-    have hne : Δ ⊢[PRAAx] neg (rem j p ≐ zero) :=
-      .impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
-    have q : Δ ⊢[PRAAx] quo (j + pred p) p ≐ succ (quo j p) :=
-      quo_eq hp.wk (r := pred (rem j p))
-        (by ipra_lc natEq ej.wk + natEq hR - natEq hp.wk)
-        (lt_of_le_of_lt (le_congr (.eqRefl _) hR.eqSymm (le_succ_self _)) hr.wk)
-    exact (quo_succ_add_pred hp.wk).eqTrans (by ipra_lc -natEq q - natEq (eqb_of_ne hne))
+    Γ ⊢[PRAAx] quo (succ j + pred p) p ≐ quo (j + pred p) p + eqb (rem j p) zero := by
+  have addDivisor : Γ ⊢[PRAAx] succ (j + pred p) ≐ j + p * one :=
+    (add_succ j (pred p)).eqSymm.eqTrans (congrAdd (.eqRefl j) (hp.eqSymm.eqTrans (Common.mul_one_right p).eqSymm))
+  have remainder := (congrAp2 remF addDivisor (.eqRefl p)).eqTrans
+    (Prf.andE₂ (Division.div_mod_add_mul (x := j) (k := one) hp))
+  exact (congrAp2 quoF (succ_add j (pred p)) (.eqRefl p)).eqTrans
+    ((quo_succ_readback (j + pred p) p).eqTrans (congrAdd (.eqRefl _) (Common.congrEqb remainder (.eqRefl _))))
 
 /-! ## Weighted multiple sums -/
 
