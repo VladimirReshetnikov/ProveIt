@@ -6027,6 +6027,30 @@ Package notes: [`README.md`](packages/number-theory/stark-cm-class-numbers/READM
 
 <sub>Also in `main.tex`, not listed: 2 definitions, 4 lemmas, 2 remarks.</sub>
 
+### three_squares_package
+
+**Sums of three positive squares under the Riemann hypothesis for imaginary quadratic fields** — [`three_positive_squares_grh.tex`](packages/number-theory/three_squares_package/three_positive_squares_grh.tex)
+
+Package notes: [`README.md`](packages/number-theory/three_squares_package/README.md).
+
+**Theorem** (uses Dirichlet GRH) · `thm:main`
+
+> Assume the Riemann hypothesis for $`\zeta_F`$ for every imaginary quadratic field $`F`$. Then a positive integer $`n`$ is a sum of three positive squares if and only if $`n`$ is not of the form $`4^a(8b+7)`$ and not of the form $`4^at`$ with $`t\in T_{10}`$.
+
+*Proof uses an imported input. Section "Proofs", via the large-m proposition; assumes the Riemann hypothesis for Dedekind zeta functions of imaginary quadratic fields and an explicit Chebotarev bound under GRH.*
+
+**Proposition** (uses Dirichlet GRH) · `prop:large`
+
+> Let $`m\ge N_0`$ with $`m\equiv1,2\pmod4`$, and assume the Riemann hypothesis for $`\zeta_F`$, $`F=\mathbb{Q}(\sqrt{-m})`$. Then $`m`$ is a sum of three positive squares.
+
+**Proposition** (unconditional) · `prop:rest`
+
+> **(a)** Every $`m\equiv3\pmod 8`$ is a sum of three positive squares.
+>
+> **(b)** Every $`n\le N_0`$ that is not of the form $`4^a(8b+7)`$ or $`4^at`$, $`t\in T_{10}`$, is a sum of three positive squares, and no integer of these forms is (computer-assisted).
+
+<sub>Also in `three_positive_squares_grh.tex`, not listed: 2 lemmas, 2 remarks.</sub>
+
 ### totally_real_cubic_splitting
 
 **Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting** — [`paper.tex`](packages/number-theory/totally_real_cubic_splitting/paper.tex)
@@ -10125,6 +10149,53 @@ Package notes: [`README.md`](packages/theoretical-computer-science/hamiltonian_f
 
 <sub>Also in `main.tex`, not listed: 1 accepted input, 2 definitions, 8 lemmas, 2 remarks.</sub>
 
+### heterogeneous_matrix_batches
+
+**Sharp logarithmic amortization for heterogeneous matrix multiplication batches — Optimal spectral discretization and a fully polynomial approximation scheme** — [`paper.tex`](packages/theoretical-computer-science/heterogeneous_matrix_batches/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/heterogeneous_matrix_batches/README.md).
+
+**Theorem** (Sharp amortization law) · `thm:main`
+
+> For $`m\ge1`$, $`L\ge1`$, define $`G_F(m,L)`$ as the supremum of $`G`$ over nonempty batches of at most $`m`$ matrix-multiplication tensors satisfying $`\log R_i\le L`$. There are universal positive constants $`c,C`$, independent of $`F,m,L`$, such that
+>
+> ```math
+> c\min\lbrace m,1+L\rbrace \le G_F(m,L)\le C\min\lbrace m,1+L\rbrace .
+> ```
+>
+> The same estimates hold for batches of exactly $`m`$ tensors (allowing repeated shapes). For all sufficiently large $`L`$, a family of $`\Theta(L)`$ *distinct* integer triples satisfies
+>
+> ```math
+> R_i\asymp e^L,\qquad R_\oplus=\Theta(e^L),\qquad \sum_i R_i=\Theta(Le^L).
+> ```
+>
+> Its three logarithmic dimensions all lie in $`[L/4-o(1),5L/8]`$.
+
+**Corollary** (Dimension-limited workloads) · `cor:dim`
+
+> If all matrix dimensions are at most $`N\ge2`$, the worst possible amortization factor among batches of at most $`m`$ tensors is
+>
+> ```math
+> \Theta\bigl(\min\lbrace m,1+\log N\rbrace \bigr).
+> ```
+
+**Theorem** (Universal approximation net) · `thm:net`
+
+> For $`L\ge1`$ and $`0\lt \varepsilon\le1`$ there is an explicit set $`\mathcal N_{L,\varepsilon}\subset K`$, independent of the batch and the field, with cardinality $`O(1+L/\varepsilon)`$, such that for every nonempty batch with $`\log R_i\le L`$,
+>
+> ```math
+> \widehat R:=\max_{a\in\mathcal N_{L,\varepsilon}}\sum_i e^{\langle b_i,a\rangle}
+>  \ \le R_\oplus\le e^\varepsilon\widehat R.
+> ```
+>
+> For $`L\gt 384`$ and $`5e^{-L/4}\le\varepsilon\le1`$, any fixed universal price-test set satisfying \[eq:approx\] even for singletons has at least $`L/(65536\varepsilon)`$ points. Thus the order of the universal net size is sharp in this regime.
+
+**Corollary** (FPTAS) · `cor:fptas`
+
+> For a batch specified by binary integer dimensions and a rational $`0\lt \delta\le1`$, one can deterministically approximate $`R_\oplus`$ to relative factor $`1+\delta`$ in time polynomial in the input bit length and $`1/\delta`$. At the level of real arithmetic and elementary function evaluations, the algorithm uses $`O(m(1+L_0/\delta))`$ terms, where $`L_0`$ is a computable upper bound on the maximum individual log rank of size $`O(1+\log N)`$.
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
+
 ### integral_sums_of_squares_research
 
 **A determinant-parameter quantum algorithm for integral sums of squares** — [`paper.tex`](packages/theoretical-computer-science/integral_sums_of_squares_research/paper.tex)
@@ -11017,6 +11088,86 @@ Package notes: [`README.md`](packages/theoretical-computer-science/pit-from-perm
 
 <sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 inputs, 5 lemmas, 6 remarks.</sub>
 
+### planar_laplacian_complexity_2026-12-02
+
+**A sharp $`9/8`$ exponent for planar shifted Laplacians — Exact determinants, local Gaussian covariance, and rooted-forest statistics with positive bounded weights** — [`planar_laplacian_complexity.tex`](packages/theoretical-computer-science/planar_laplacian_complexity_2026-12-02/planar_laplacian_complexity.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/planar_laplacian_complexity_2026-12-02/README.txt).
+
+**Theorem** (Exact planar determinant exponent) · `thm:main`
+
+> For $`r\ge1`$, let
+>
+> ```math
+> b=4r+1,\quad N_r=(2r+1)(4r+1),\quad E_r=4r(4r+1),
+>  \quad m=\lfloor4r/3\rfloor.
+> ```
+>
+> The graph $`H_r`$ is simple, connected, planar, and of maximum degree at most four. Fix $`\eta\gt 0`$ and let
+>
+> ```math
+> Q_r(c)=I_{N_r}+\eta L_{H_r}(c),\qquad c\in(1,2)^{E_r}.
+> ```
+>
+> Then $`I\preceq Q_r(c)\preceq(1+16\eta)I`$. If a rational circuit of nonlinear cost $`s`$ computes $`\det Q_r`$ on any nonempty open subset of this box, then
+>
+> ```math
+> \underline{\mathrm R}_{\mathbb C}(\mathrm{MM}_m)\le6s+2.
+> ```
+>
+> Under \[eq:import\],
+>
+> ```math
+> s\ge\left\lceil\frac{m^{9/4}-2}{6}\right\rceil
+>  =\Omega(N_r^{9/8}).
+> ```
+>
+> For every fixed $`\varepsilon\gt 0`$, the determinant can be computed in $`O_\varepsilon(N_r^{9/8+\varepsilon})`$ total arithmetic operations. Its exact arithmetic exponent is consequently $`9/8`$.
+
+*Proof uses an imported input. Sections on the explicit planar graph, the electrical-response transfer and the matching upper bound; uses the imported matrix exponent premise.*
+
+**Theorem** (Exact local observables) · `thm:observables`
+
+> A rational circuit of nonlinear cost $`s`$ computing any one of the following complete outputs on the promised box satisfies $`\underline{\mathrm R}_{\mathbb C}(\mathrm{MM}_m)\le2s`$:
+>
+> **(i)** $`(R_e)_{e\in E(H_r)}`$;
+>
+> **(ii)** all diagonal entries of $`Q_r^{-1}`$ together with all entries $`(Q_r^{-1})_{uv}`$ for $`uv\in E(H_r)`$;
+>
+> **(iii)** $`(p_e)_{e\in E(H_r)}`$.
+>
+> Under \[eq:import\], each task has exact arithmetic exponent $`9/8`$: its nonlinear cost is at least $`\lceil m^{9/4}/2\rceil`$, and its total cost is $`O_\varepsilon(N_r^{9/8+\varepsilon})`$ for every $`\varepsilon\gt 0`$.
+
+*Proof uses an imported input. Section "Local Gaussian data and rooted forests" ends "This completes the proof"; stated under the imported matrix exponent premise.*
+
+**Theorem** (Deterministic fixed-accuracy counterpart) · `thm:approx`
+
+> For fixed $`\eta\gt 0`$ and $`0\lt \varepsilon\lt 1/2`$, all edge variances $`R_e`$ and the normalized log determinant
+>
+> ```math
+> \mathcal F_r(c)=N_r^{-1}\log\det Q_r(c)
+> ```
+>
+> can be approximated to additive error at most $`\varepsilon`$ in
+>
+> ```math
+> O_\eta\!\left(N_r(1+\log(1/\varepsilon))^3\right)
+> ```
+>
+> deterministic arithmetic operations. The same bound applies to all local covariance entries and, after adjusting an $`\eta`$\-dependent constant, to all $`p_e`$. Rational output is possible for rational input and rational $`\eta`$.
+
+**Proposition** (Exact forest identity) · `prop:forest`
+
+> For every finite graph and every positive conductance vector,
+>
+> ```math
+> Z_{\rm forest}(c)=\det(I+\eta L(c)).
+> ```
+>
+> If a rooted forest is sampled with probability proportional to its edge weight, its edge-inclusion probability is $`p_e=\eta c_e R_e`$.
+
+<sub>Also in `planar_laplacian_complexity.tex`, not listed: 1 lemma, 1 remark.</sub>
+
 ### proveit_asymptotic_complexity_2026-12-01_2
 
 **Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity** — [`lowrank_gaussian/paper.tex`](packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/lowrank_gaussian/paper.tex)
@@ -11669,6 +11820,120 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/proveit_comp
 > Moreover $`\mathop{\mathrm{TV}}(p^{*t},u)\le\theta^t/2`$, and every nontrivial transition eigenvalue has absolute value at most $`\theta`$.
 
 <sub>Also in `papers/return_probabilities.tex`, not listed: 1 accepted input, 1 definition, 7 lemmas, 1 remark.</sub>
+
+### proveit_complexity_dec02
+
+**Exact Exponents for Block Tensor Networks — and an improved deterministic fine-grained algorithmic bound** — [`paper.tex`](packages/theoretical-computer-science/proveit_complexity_dec02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/proveit_complexity_dec02/README.md).
+
+**Theorem** (Exact articulation law) · `thm:block`
+
+> For any fixed one-vertex gluing of connected blocks $`B`$, over every field $`F`$,
+>
+> ```math
+> \boxed{\displaystyle\mathsf{c}_F(G)=\max\left\lbrace L_G,\ \max_B\mathsf{c}_F(B)\right\rbrace .}
+> ```
+>
+> This theorem is independent of Input M. The tensors of the whole graph may couple every incident edge at a gluing vertex arbitrarily.
+
+**Theorem** (Cycle bottleneck law) · `thm:cycle`
+
+> Without Input M one has
+>
+> ```math
+> \mathsf{c}_F(C)=\max_{0\le i\lt k}\omega_F(a_i,a_{i+1},m).
+> ```
+>
+> With Input M this is the explicit formula
+>
+> ```math
+> \boxed{\displaystyle\mathsf{c}_F(C)=\max_i\left(a_i+a_{i+1}+
+>  \frac{\bigl(\max\lbrace 0,(a_i+a_{i+1})m-a_i a_{i+1}\rbrace \bigr)^2}
+>  {4 a_i a_{i+1}m}\right).}
+> ```
+
+**Corollary** (Optimal matrix chains) · `cor:chain`
+
+> For a chain of $`k\ge2`$ independent rectangular matrices of dimensions $`d_{j-1}\times d_j`$, $`1\le j\le k`$, with weights $`a_0,\ldots,a_k\gt 0`$, the exact exponent of the *entire matrix product* is
+>
+> ```math
+> \max_{0\le j\le k}\omega_F(a_j,a_{j+1},\min_i a_i),
+>  \qquad a_{k+1}:=a_0.
+> ```
+>
+> In particular, this is an optimality theorem against all formal circuits, not just parenthesizations.
+
+**Corollary** (Cactus networks and a bottleneck criterion) · `cor:cactus`
+
+> For a fixed cactus graph (every block a bridge or simple cycle), let $`m_C`$ be the minimum bond weight of a cycle $`C`$. With Input M its exact exponent is the maximum of $`L_G`$ and the quantities in \[eq:cycle\] for all its cycles. In particular it has exponent equal to that of the explicit input size if and only if every cycle's displayed cost is at most $`L_G`$.
+
+**Theorem** (Multi-theta exponent) · `thm:theta`
+
+> Without Input M, the exact exponent is
+>
+> ```math
+> \mathsf{c}_F(B)=\max\left\lbrace A,\ \max_{i\in I}\omega_F(a_i,a_i,P_i)\right\rbrace ,
+> ```
+>
+> where the maximum over the empty set is ignored. If $`I\ne\varnothing`$ put $`a=\max_{i\in I}a_i`$. With Input M this simplifies to
+>
+> ```math
+> \boxed{\displaystyle\mathsf{c}_F(B)=
+>  \begin{cases}
+>  A+\dfrac{a^2}{4(A-a)},&0\lt a\le 2A/3,\\[.5em]
+>  2a,&2A/3\le a\lt A.
+>  \end{cases}}
+> ```
+>
+> For $`I=\varnothing`$ the exponent is $`A`$.
+
+**Corollary** (Sharp superlinear/input-linear transition) · `cor:phase`
+
+> For a multi-theta block with $`I\ne\varnothing`$, its input exponent is $`L_B=\max(A,2a)`$. Its contraction has strictly larger exponent than $`L_B`$ exactly when $`a\lt 2A/3`$. At and above the threshold $`a=2A/3`$ it is input-linear in exponent. For $`r`$ equal-weight paths of weight 1 with at least one internal matrix, the exact exponent is
+>
+> ```math
+> r+\frac{1}{4(r-1)},\qquad
+>  \text{or }1+\frac{1}{4r(r-1)}\text{ in the explicit input size }S_B=\Theta(N^r).
+> ```
+
+**Theorem** (Block tensor network classification) · `thm:main`
+
+> Let $`G`$ be any fixed one-vertex gluing of bridges, cycles with arbitrary positive weights, and multi-theta blocks with constant bond weight along each individual path. Under Input M, define $`T_G`$ as the maximum of $`L_G`$, the cycle values in \[eq:cycle\], and the multi-theta values in \[eq:theta\] (or $`A`$ for a bundle of direct edges). Then $`\mathsf{c}_F(G)=T_G`$ over every field. Moreover the joint computation of $`Z_G`$, all local tensor environments, and $`\nabla^2 Z_G\,h`$ has the same exact exponent. A local environment is the coefficient of an entry of $`X_v`$ in the linear polynomial $`Z_G`$ as a function of $`X_v`$.
+
+**Proposition** · `prop:bit`
+
+> Fix a graph of Theorem \[thm:main\], positive rational edge weights, and $`\varepsilon\gt 0`$. For integer tensor entries and a direction vector of bit length at most $`B\ge1`$, the joint outputs of Theorem \[thm:main\] can be computed by one deterministic algorithm (depending on $`G`$, the weights and $`\varepsilon`$) in
+>
+> ```math
+> O_{G,\varepsilon}\bigl(N^{T_G+\varepsilon}(B+\log(2N))^2\bigr)
+> ```
+>
+> random-access bit operations, up to polylogarithmic address overhead which can be absorbed in $`\varepsilon`$. In particular for $`B=O(\log N)`$ the upper bound is $`O_{G,\varepsilon}(N^{T_G+\varepsilon})`$ word operations. No bit-model lower bound or effective bound on the hidden constant is claimed.
+
+**Theorem** (Refined Exact Triangle bound) · `thm:triangle`
+
+> Under Input A, deterministic Exact Triangle on polynomially bounded integer edge weights has time
+>
+> ```math
+> \widetilde O\left(n^{3-0.001854021}\right)\quad\text{and hence}\quad O(n^{2.998146}).
+> ```
+
+**Corollary** (3SUM, min-plus, APSP and zero-weight cliques) · `cor:fg`
+
+> Under Input A, on polynomially bounded integer inputs:
+>
+> **(i)** 3SUM has deterministic time $`n^{2-0.001854/2+o(1)}`$, in particular $`O(n^{1.99908})`$.
+>
+> **(ii)** Min-plus product and directed APSP (no negative cycles) take deterministic time
+>
+> ```math
+> \widetilde O(n^{3-0.001854/3}),\qquad\text{in particular }O(n^{2.99939}).
+> ```
+>
+> **(iii)** For every fixed $`k\ge3`$, deciding whether a weighted complete $`k`$\-partite graph on $`n`$ vertices per part has a clique choosing one vertex per part and of total edge weight zero takes deterministic time $`O(n^{k-0.001854\lfloor k/3\rfloor})`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 1 remark.</sub>
 
 ### proveit_three_player_games_and_gaussian_moments_2026-12-01
 
@@ -12679,6 +12944,79 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+### sparse_chain_complexity
+
+**The Exact Complexity of Output-Sparse Matrix Chains — A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions** — [`paper.tex`](packages/theoretical-computer-science/sparse_chain_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/sparse_chain_complexity/README.md).
+
+**Theorem** (Dense and output-sparse chain exponents) · `thm:general`
+
+> Under \[eq:w\], the dense-output exponent of $`A_1\cdots A_k`$ is exactly $`\mathcal C(a_0,\ldots,a_k)`$. Its unknown-support output-sparse exponent is exactly
+>
+> ```math
+> \boxed{\displaystyle \mathcal E_a(s)=\max\left\lbrace L,\ \max_{\substack{0\le x\le a_0,\ 0\le z\le a_k\\x+z\le s}}\mathcal C(x,a_1,\ldots,a_{k-1},z)\right\rbrace .}
+> ```
+>
+> The upper bound uses the deterministic nested recovery theorem of Graia \[graia\]; the lower bound needs only the corresponding rectangular multiplication lower bounds.
+
+*Proof uses an imported input. Sections on dense-chain complexity, the output-sparse upper bound and the matching lower bound; assumes the exact rectangular matrix-multiplication exponent from the catalog.*
+
+**Theorem** (Five-profile evaluation) · `thm:five`
+
+> Let $`h=\min_{1\le i\le k-1}a_i`$, and set $`\ell=\max(0,s-a_k)`$, $`r=\min(a_0,s)`$. Define the set of at most five numbers
+>
+> ```math
+> \mathcal P=\lbrace \ell,r,s/2,h,s-h\rbrace \cap[\ell,r].
+> ```
+>
+> Then the inner maximum in \[eq:main\] equals
+>
+> ```math
+> \max_{x\in\mathcal P}\mathcal C(x,a_1,\ldots,a_{k-1},s-x).
+> ```
+>
+> Thus the optimal exponent can be evaluated with $`O(k)`$ calls to the explicit function \[eq:w\]; no continuous optimization is necessary.
+
+**Corollary** (Square-factor transition) · `cor:square`
+
+> If all $`a_i=1`$, write $`E_k(s)=\mathcal E_a(s)`$, $`0\le s\le2`$. Then
+>
+> ```math
+> \begin{aligned}
+> E_2(s)&=\begin{cases}2&0\le s\le3/2,\\s+1/(4(s-1))&3/2\lt s\le2,\end{cases}\\
+>  E_k(s)&=\begin{cases}2&0\le s\le1,\\1+s/2+1/(2s)&1\lt s\le2,\end{cases}\qquad k\ge3.
+> \end{aligned}
+> ```
+>
+> For $`1\lt s\lt 2`$ the latter exponent is strictly larger. At $`s=3/2`$ it is $`25/12`$ instead of $`2`$; this gives a sharp separation of $`1/12`$ in the power of $`n`$. For fixed $`k\ge3`$ and $`s\gt 1`$, the excess over the input exponent is $`(s-1)^2/(2s)`$.
+
+**Corollary** · `cor:half`
+
+> For any $`k\ge2`$ with $`a_0=a_k=1`$ and every internal $`a_i=1/2`$, the exact sparse-output exponent is
+>
+> ```math
+> \mathcal E_a(s)=\begin{cases}
+>  3/2 & 0\le s\le4/3,\\[2pt]
+>  3/2+\dfrac{(3s-4)^2}{8(s-1)} & 4/3\lt s\le3/2,\\[5pt]
+>  s+\dfrac{(2-s)^2}{8(s-1)} & 3/2\lt s\le2.
+>  \end{cases}
+> ```
+>
+> Here the input exponent is $`3/2`$; the threshold $`4/3`$ is strictly smaller than that exponent, and the dense output is quadratic.
+
+**Theorem** (Fixed sums of independent matrix chains) · `thm:sum`
+
+> Let $`P=\sum_{j=1}^J P_j`$, where $`J`$ is fixed, $`P_j`$ is a chain of $`k_j\ge2`$ independent input matrices, and all chains have the same output dimensions $`n^{a_0}\times n^{a_k}`$ (up to ceiling). They may have different intermediate dimension exponents. Let $`a^{(j)}`$ denote each chain's profile. If only $`P`$ is promised to have at most $`O(n^s)`$ nonzeros, its exact exponent in our model is
+>
+> ```math
+> \max_{1\le j\le J}\mathcal E_{a^{(j)}}(s).
+> ```
+>
+> In particular this holds if the summands are individually dense and their sum is sparse because of exact cancellation. Fixed nonzero rational coefficients on the summands do not change the result.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
 ### sparse_gaussian_9_8
 
