@@ -29,8 +29,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U U_one delta_paired)
-open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (eta_bounds divisor_upper divisor_lower)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U U_one delta_paired S_le_scaled)
+open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (eta_bounds divisor_bounds_succ)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -141,17 +141,9 @@ theorem i_step {k K L X N0 : PTm n} (h : Γ ⊢[PRAAx] Ht (succ k) K L X N0)
   have hX : Γ ⊢[PRAAx] le one X :=
     le_trans (le_of_eq_add (d := k) (by ipra_ring) : Γ ⊢[PRAAx] le one (succ k)) hyX
   -- the divisor bound at `y = k + 1`
-  have hm1 := isqrt_pos (Γ := Γ) k
-  have h1 := isqrt_le (Γ := Γ) (succ k)
-  have hm2 : Γ ⊢[PRAAx] lt (succ k) (succ (isqrt (succ k)) * succ (isqrt (succ k))) :=
-    le_congr (.eqRefl _) (by ipra_ring) (lt_isqrt_succ_sq (succ k))
-  have hmy := Isqrt.le_self (Γ := Γ) (succ k)
-  have hmX := le_trans hmy hyX
-  have hXL : Γ ⊢[PRAAx] le X L := le_trans (by have t := le_scale X hK; ipra_le sl t) hL
-  have hmL := le_trans hmX hXL
-  have hLy := le_trans (le_scale K hyX) hL
-  have dU := divisor_upper hm1 h1 hm2 hmX hK hL hLy hmL
-  have dL := divisor_lower hm1 h1 hm2 hmX hK hyK hL hLy hmL
+  have db := divisor_bounds_succ hK hL hyX hyK
+  have dU := db.andE₁
+  have dL := db.andE₂
   -- increments
   have hKL2 : Γ ⊢[PRAAx] le (K * succ (succ k)) L := le_trans (le_scale K (le_trans hk hN0X)) hL
   have hNL : Γ ⊢[PRAAx] le (succ (succ k)) L := by
@@ -161,12 +153,9 @@ theorem i_step {k K L X N0 : PTm n} (h : Γ ⊢[PRAAx] Ht (succ k) K L X N0)
   have dl := delta_le (Γ := Γ) (succ k) (fact L) hKp
   have mm : Γ ⊢[PRAAx] le (isqrt (succ k)) (isqrt (succ (succ k))) :=
     le_of_eq_add (isqrt_succ (succ k))
-  have m1x : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have m2x : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ (succ k)) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * succ k) (by ipra_ring))
-  have m3 : Γ ⊢[PRAAx] le (S (K * succ k) (fact L)) (S (K * succ (succ k)) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K) (by ipra_ring))
+  have m1x := S_le_scaled (Γ := Γ) K (fact L) (Common.one_le_succ k)
+  have m2x := S_le_scaled (Γ := Γ) K (fact L) (Common.one_le_succ (succ k))
+  have m3 := S_mono (fact L) (mul_le_mul_left K (le_succ_self (Γ := Γ) (succ k)))
   have Eu := natEq (eq_add_of_le m1x)
   have Eup := natEq (eq_add_of_le m2x)
   have Ed := natEq (eq_add_of_le m3)

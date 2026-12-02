@@ -140,4 +140,23 @@ theorem divisor_lower {y m X K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (h1 : Γ
   ipra_le sl hi + sl el + sl sb + sl D1 + sl lu + sl d4 + sl qK1 + sl qK2 + sl fm + sl fmm with
     (𝔞 y - 4 * 𝔞 m * 𝔞 m) * eD - 4 * 𝔞 m * 𝔞 m * eS
 
+/-- Both divisor bounds at a successor, using its integer square root. -/
+theorem divisor_bounds_succ {k K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * X) L)
+    (hyX : Γ ⊢[PRAAx] le (succ k) X) (hyK : Γ ⊢[PRAAx] le (succ k) K) :
+    Γ ⊢[PRAAx] le (fact L * S (succ k) (succ k) + two * (succ k * S (K * X) (fact L)) + fact L * succ k)
+        (succ k * S (K * succ k) (fact L) + succ k * S K (fact L) + two * (succ k * S X (fact L)) +
+          two * (two * (two * (isqrt (succ k) * fact L)))) ⋏
+      le (succ k * S (K * succ k) (fact L) + succ k * S K (fact L) + two * (succ k * S X (fact L)))
+        (fact L * S (succ k) (succ k) + two * (succ k * S (K * X) (fact L)) + fact L * succ k +
+          (two * (two * (two * (isqrt (succ k) * fact L))) + two * (isqrt (succ k) * fact L) +
+            isqrt (succ k) * fact L)) := by
+  have hm2 : Γ ⊢[PRAAx] lt (succ k) (succ (isqrt (succ k)) * succ (isqrt (succ k))) :=
+    le_congr (.eqRefl _) (by ipra_ring) (lt_isqrt_succ_sq (succ k))
+  have hmX := le_trans (Isqrt.le_self (Γ := Γ) (succ k)) hyX
+  have hXL := le_trans (le_congr (one_mul X) (.eqRefl _) (mul_le_mul_right X hK)) hL
+  have hmL := le_trans hmX hXL
+  have hLy := le_trans (le_scale K hyX) hL
+  exact .andI (divisor_upper (Isqrt.one_le_succ k) (isqrt_le _) hm2 hmX hK hL hLy hmL)
+    (divisor_lower (Isqrt.one_le_succ k) (isqrt_le _) hm2 hmX hK hyK hL hLy hmL)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound

@@ -55,10 +55,15 @@ theorem U_zero (K F : PTm n) : Γ ⊢[PRAAx] U zero K F ≐ zero :=
 theorem U_one (K F : PTm n) : Γ ⊢[PRAAx] U (succ zero) K F ≐ zero :=
   (congrMonus (congrAp2 (sumF hB) (Common.mul_one_right K) (.eqRefl F)) (.eqRefl _)).eqTrans (le_refl _)
 
+/-- Scaling the index by a term at least one cannot decrease the harmonic sum. -/
+theorem S_le_scaled {N : PTm n} (K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    Γ ⊢[PRAAx] le (S K F) (S (K * N) F) :=
+  S_mono F (le_congr (Common.mul_one_right K) (.eqRefl _) (mul_le_mul_left K hN))
+
 /-- Above index zero, the adjacent harmonic increment is also the logarithm increment. -/
 theorem U_increment (N K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] U N K F + monus (S (K * succ N) F) (S (K * N) F) ≐ U (succ N) K F := by
-  have first := S_mono F (le_congr (by ipra_ring : Γ ⊢[PRAAx] K * one ≐ K) (.eqRefl _) (mul_le_mul_left K hN))
+  have first := S_le_scaled K F hN
   have step := S_mono F (mul_le_mul_left K (le_succ_self (Γ := Γ) N))
   ipra_lc natEq (eq_add_of_le (le_trans first step)) - natEq (eq_add_of_le first) - natEq (eq_add_of_le step)
 

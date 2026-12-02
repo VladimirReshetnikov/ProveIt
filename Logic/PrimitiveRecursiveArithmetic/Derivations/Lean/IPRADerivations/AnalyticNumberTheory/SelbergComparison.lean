@@ -27,9 +27,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SelbergComparison
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U Qs log_square_sum)
-open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (divisor_upper divisor_lower)
-open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (As CT Tm tau_abel c_nonneg isqrt_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U Qs log_square_sum S_le_scaled)
+open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (divisor_bounds_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (As CT Tm tau_abel c_nonneg)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -42,25 +42,7 @@ abbrev c19 (T : PTm n) : PTm n := c16 T + two * T + T
 abbrev c22 (T : PTm n) : PTm n := c16 T + two * (two * T) + two * T
 
 /-- `sb:divisor-bound` at `y = k + 1`, `m = ⌊√(k+1)⌋`, for `k + 1 ≤ min(X, K)`, `K ≥ 1`, `KX ≤ L`. -/
-theorem divisor_at {k K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * X) L)
-    (hyX : Γ ⊢[PRAAx] le (succ k) X) (hyK : Γ ⊢[PRAAx] le (succ k) K) :
-    Γ ⊢[PRAAx] le (fact L * S (succ k) (succ k) + two * (succ k * S (K * X) (fact L)) + fact L * succ k)
-        (succ k * S (K * succ k) (fact L) + succ k * S K (fact L) + two * (succ k * S X (fact L)) +
-          two * (two * (two * (isqrt (succ k) * fact L)))) ⋏
-      le (succ k * S (K * succ k) (fact L) + succ k * S K (fact L) + two * (succ k * S X (fact L)))
-        (fact L * S (succ k) (succ k) + two * (succ k * S (K * X) (fact L)) + fact L * succ k +
-          (two * (two * (two * (isqrt (succ k) * fact L))) + two * (isqrt (succ k) * fact L) +
-            isqrt (succ k) * fact L)) := by
-  have hm1 := isqrt_pos (Γ := Γ) k
-  have h1 := isqrt_le (Γ := Γ) (succ k)
-  have hm2 : Γ ⊢[PRAAx] lt (succ k) (succ (isqrt (succ k)) * succ (isqrt (succ k))) :=
-    le_congr (.eqRefl _) (by ipra_ring) (lt_isqrt_succ_sq (succ k))
-  have hmy := Isqrt.le_self (Γ := Γ) (succ k)
-  have hmX := le_trans hmy hyX
-  have hXL : Γ ⊢[PRAAx] le X L := le_trans (by have t := le_scale X hK; ipra_le sl t) hL
-  have hmL := le_trans hmX hXL
-  have hLy := le_trans (le_scale K hyX) hL
-  exact .andI (divisor_upper hm1 h1 hm2 hmX hK hL hLy hmL) (divisor_lower hm1 h1 hm2 hmX hK hyK hL hLy hmL)
+alias divisor_at := divisor_bounds_succ
 
 /-- `F² Σ_{n≤N} f(n) − Q(N) ≤ 19mFu + 22mFC + Fu + (u + 2C)S(N) + 2F S(N)` at `N = k + 1 ≤ min(X, K)`. -/
 theorem comparison_upper {k K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * X) L)
@@ -76,11 +58,8 @@ theorem comparison_upper {k K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : �
   have dv := divisor_at hK hL hyX hyK
   have ta := tau_abel hK hL hyX hyK
   have J := log_square_sum (k := k) hK (le_trans (le_scale K hyX) hL)
-  have hX : Γ ⊢[PRAAx] le one X :=
-    le_trans (le_of_eq_add (d := k) (by ipra_ring) : Γ ⊢[PRAAx] le one (succ k)) hyX
-  have m1x : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have Eu := natEq (eq_add_of_le m1x)
+  have hX := le_trans (Common.one_le_succ k) hyX
+  have Eu := natEq (eq_add_of_le (S_le_scaled (Γ := Γ) K (fact L) (Common.one_le_succ k)))
   have EC := natEq (eq_add_of_le (c_nonneg hK hX hL))
   have s1 := le_scale (U (succ k) K (fact L)) (Prf.andE₁ dv)
   have s2 := le_scale (two * CT K X (fact L)) (Prf.andE₂ dv)
@@ -101,11 +80,8 @@ theorem comparison_lower {k K L X : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : �
   have dv := divisor_at hK hL hyX hyK
   have ta := tau_abel hK hL hyX hyK
   have J := log_square_sum (k := k) hK (le_trans (le_scale K hyX) hL)
-  have hX : Γ ⊢[PRAAx] le one X :=
-    le_trans (le_of_eq_add (d := k) (by ipra_ring) : Γ ⊢[PRAAx] le one (succ k)) hyX
-  have m1x : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have Eu := natEq (eq_add_of_le m1x)
+  have hX := le_trans (Common.one_le_succ k) hyX
+  have Eu := natEq (eq_add_of_le (S_le_scaled (Γ := Γ) K (fact L) (Common.one_le_succ k)))
   have EC := natEq (eq_add_of_le (c_nonneg hK hX hL))
   have s1 := le_scale (two * CT K X (fact L)) (Prf.andE₁ dv)
   have s2 := le_scale (U (succ k) K (fact L)) (Prf.andE₂ dv)
