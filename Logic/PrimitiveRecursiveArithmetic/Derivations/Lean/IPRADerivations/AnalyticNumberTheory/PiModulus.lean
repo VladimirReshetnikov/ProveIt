@@ -22,7 +22,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.OneStepDecrement (u_pow u_shift u_low monus_le_of)
-open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell muP clog_pos clog_bracket)
+open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell muP clog_bracket mu_le_ell mu_le_complement)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (p4_mono two_le_of_pow_bound)
 open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Amin Jst sT one_le_sT)
 open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (Kx Lx le_fact aJ_le psi_modulus
@@ -31,8 +31,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (Pi Theta theta_le_psi theta_l
 open LeanProofs.IPRA.AnalyticNumberTheory.PsiTheta (psi_theta)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiAlg (pi_lower_alg pi_cheb_alg pi_tail_alg pi_upper_alg pow_growth)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq Q3)
-open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -51,28 +49,21 @@ theorem sgm_facts {p x : PTm n} (hl : Γ ⊢[PRAAx] le (num 131136 * Q3 p) (ell 
     Γ ⊢[PRAAx] le (num 8 * (succ p * succ (ell x))) (pw two (sgm p x)) ⋏
       (le (num 16 * (succ p * succ (sgm p x)) + one) (monus (ell x) (sgm p x)) ⋏
         (le (sgm p x) (muP x) ⋏ le one (sgm p x))) := by
-  have dm := div_mod_at (Γ := Γ) (x := ell x) (y := num 64 * succ p) (c := num 63 + num 64 * p)
-    (by ipra_ring)
-  have e := natEq (Prf.andE₁ dm)
-  have r := Prf.andE₂ dm
-  have hq : Γ ⊢[PRAAx] le (num 64 * succ p * (num 2048 * (succ p * succ p))) (num 64 * succ p * sgm p x) := by
-    ipra_le sl hl + sl r + 64 * (𝔞 p + 1) * 𝔞 p * (𝔞 p + 2) + 1 with e
-  have hs := cancel_pos (by ipra_le 64 * 𝔞 p + 63) hq
+  have hd : Γ ⊢[PRAAx] num 64 * succ p ≐ succ (num 63 + num 64 * p) := by ipra_ring
+  have dm := div_mod_at (x := ell x) hd
+  have e := natEq dm.andE₁
+  have r := dm.andE₂
+  have hs : Γ ⊢[PRAAx] le (num 2048 * (succ p * succ p)) (sgm p x) :=
+    Division.le_quo_of_mul_le hd (le_trans (by ipra_le 64 * (𝔞 p + 1) ^ 3) hl)
   have pg := pow_growth (c := num 512 * (succ p * succ p)) (s := sgm p x) (by ipra_le sl hs)
   have h1 : Γ ⊢[PRAAx] le one (sgm p x) := le_trans (by ipra_le 2048 * 𝔞 p * 𝔞 p + 4096 * 𝔞 p + 2047) hs
-  have hsl : Γ ⊢[PRAAx] le (sgm p x) (ell x) := by
-    ipra_le (64 * 𝔞 p + 63) * 𝔞 (sgm p x) + 𝔞 (rem (ell x) (num 64 * succ p)) with e
-  have f := natEq (eq_add_of_le hsl)
-  have d2 := div_mod_at (Γ := Γ) (x := ell x) (y := two) (c := one) (.eqRefl _)
-  have e2 := natEq (Prf.andE₁ d2)
-  have r2 := Prf.andE₂ d2
-  have hsm2 : Γ ⊢[PRAAx] le (two * (two * sgm p x)) (two * succ (muP x)) := by
-    ipra_le sl r2 + (64 * 𝔞 p + 60) * 𝔞 (sgm p x) + 𝔞 (rem (ell x) (num 64 * succ p)) + 1 with e - e2
-  have hsm := mul_le_cancel (d' := one) hsm2
-  refine .andI ?_ (.andI ?_ (.andI ?_ h1))
+  have f := natEq (eq_add_of_le (Division.quo_le_self (x := ell x) hd))
+  have hsm : Γ ⊢[PRAAx] le (sgm p x) (muP x) :=
+    Division.le_quo_of_mul_le (c := one) (.eqRefl two)
+      (le_trans (mul_le_mul_right (sgm p x) (by ipra_le 64 * 𝔞 p + 62)) (Division.mul_quo_le hd))
+  refine .andI ?_ (.andI ?_ (.andI hsm h1))
   · ipra_le sl pg + 8 * (𝔞 p + 1) * sl r with 8 * (𝔞 p + 1) * e
   · ipra_le (48 * 𝔞 p + 47) * sl h1 + 32 * 𝔞 p + 30 + 𝔞 (rem (ell x) (num 64 * succ p)) with e - f
-  · ipra_le sl hsm + sl h1
 
 /-- Prime counting at the harmonic logarithm: `|π(x) u_x − Fx| ≤ 4Fx/q`. -/
 theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq p))) x)
@@ -88,33 +79,24 @@ theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq 
   have hσμ := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ sf))
   have hσ1 := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sf))
   have h2x := two_le_of_pow_bound (one_le_sT _ _) hx
-  have hx1 : Γ ⊢[PRAAx] le one x := le_trans (le_succ_self one) h2x
   have br := clog_bracket h2x
   have hlt := Prf.andE₁ br
   have hle := Prf.andE₂ br
   have hlx := le_of_lt hlt
-  have d2 := div_mod_at (Γ := Γ) (x := ell x) (y := two) (c := one) (.eqRefl _)
-  have e2 := natEq (Prf.andE₁ d2)
-  have hμl : Γ ⊢[PRAAx] le (muP x) (ell x) := by ipra_le 𝔞 (muP x) + 𝔞 (rem (ell x) two) with e2
-  have em := natEq (eq_add_of_le hμl)
-  have hsl := le_trans hσμ hμl
-  have ew := natEq (eq_add_of_le hsl)
+  have em := eq_add_of_le (mu_le_ell (Γ := Γ) x)
   -- the cut `Y = 2^{ℓ − σ}`
-  have eY : Γ ⊢[PRAAx] pw two (monus (ell x) (sgm p x)) * pw two (sgm p x) ≐ pw two (ell x) :=
-    (pw_add two _ _).eqSymm.eqTrans (congrAp2 powF (by apply deriveNat; ipra_simps; linear_combination -ew)
-      (.eqRefl two))
-  have eY1 : Γ ⊢[PRAAx] pw two (monus (ell x) (sgm p x)) * pw two (succ (sgm p x)) ≐ pw two (succ (ell x)) := by
-    have a := natEq (pw_succ (Γ := Γ) two (sgm p x))
-    have b := natEq (pw_succ (Γ := Γ) two (ell x))
-    ipra_lc 𝔞 (pw two (monus (ell x) (sgm p x))) * a - b + 2 * natEq eY
+  have eσ := (add_comm (monus (ell x) (sgm p x)) (sgm p x)).eqTrans
+    (eq_add_of_le (le_trans hσμ (mu_le_ell x))).eqSymm
+  have eY := (pw_add two _ _).eqSymm.eqTrans (congrAp2 powF eσ (.eqRefl two))
+  have eY1 := (pw_add two _ _).eqSymm.eqTrans
+    (congrAp2 powF ((add_succ _ _).eqTrans (congrSucc eσ)) (.eqRefl two))
   have hY1 : Γ ⊢[PRAAx] le one (pw two (monus (ell x) (sgm p x))) := one_le_pw' (le_succ_self one) _
   have hYl := pw_le_exp (Γ := Γ) p2 (Common.monus_le_self (ell x) (sgm p x))
   have hYx := le_trans hYl hlx
   -- the cut `r = 2^{ℓ − μ + 1}`
-  have hmm : Γ ⊢[PRAAx] le (muP x) (monus (ell x) (muP x)) := by
-    ipra_le 𝔞 (rem (ell x) two) with e2 - em
+  have hmm := mu_le_complement (Γ := Γ) x
   have hr2 : Γ ⊢[PRAAx] le (succ (ell x)) (succ (monus (ell x) (muP x)) + succ (monus (ell x) (muP x))) := by
-    ipra_le sl hmm + 1 with em
+    ipra_le sl hmm + 1 with natEq em
   have er : Γ ⊢[PRAAx] pw two (succ (monus (ell x) (muP x)) + succ (monus (ell x) (muP x))) ≐
       pw two (succ (monus (ell x) (muP x))) * pw two (succ (monus (ell x) (muP x))) := pw_add two _ _
   have hxr : Γ ⊢[PRAAx] le x (pw two (succ (monus (ell x) (muP x))) * pw two (succ (monus (ell x) (muP x)))) :=
@@ -122,7 +104,7 @@ theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq 
   have hrr : Γ ⊢[PRAAx] lt x (succ (pw two (succ (monus (ell x) (muP x)))) * succ (pw two (succ (monus (ell x) (muP x))))) := by
     ipra_le sl hxr + 2 * 𝔞 (pw two (succ (monus (ell x) (muP x))))
   have hμ1 := le_trans hσ1 hσμ
-  have hrl : Γ ⊢[PRAAx] le (succ (monus (ell x) (muP x))) (ell x) := by ipra_le sl hμ1 with em
+  have hrl : Γ ⊢[PRAAx] le (succ (monus (ell x) (muP x))) (ell x) := by ipra_le sl hμ1 with natEq em
   have hrx := le_trans (pw_le_exp p2 hrl) hlx
   have hxL : Γ ⊢[PRAAx] lt x (pw two (succ (succ (ell x)))) := by
     have a := natEq (pw_succ (Γ := Γ) two (succ (ell x)))
@@ -161,7 +143,7 @@ theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq 
     have c := natEq (pw_succ (Γ := Γ) two (monus (ell x) (muP x)))
     have d0 : Γ ⊢[PRAAx] pw two (muP x) * pw two (monus (ell x) (muP x)) ≐ pw two (ell x) :=
       (pw_add (Γ := Γ) two (muP x) (monus (ell x) (muP x))).eqSymm.eqTrans
-        (congrAp2 powF (by ipra_lc -em) (.eqRefl two))
+        (congrAp2 powF em.eqSymm (.eqRefl two))
     have d := natEq d0
     ipra_le sl a + sl b + sl hlx with 4 * (𝔞 p + 1) * (𝔞 (ell x) + 1) * c + d
   have lower := pi_lower_alg hP hT hTr (theta_le_pi _ _ _) hqA hC1 hD1

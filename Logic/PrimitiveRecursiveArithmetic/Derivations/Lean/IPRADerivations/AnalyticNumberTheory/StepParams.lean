@@ -53,6 +53,16 @@ theorem clog_bracket {x : PTm n} (h : Γ ⊢[PRAAx] le two x) :
 /-- `μ = ⌊ℓ/2⌋`. -/
 abbrev muP (x : PTm n) : PTm n := quo (ell x) two
 
+theorem mu_le_ell (x : PTm n) : Γ ⊢[PRAAx] le (muP x) (ell x) :=
+  Division.quo_le_self (c := one) (.eqRefl _)
+
+/-- The floor half of the logarithmic exponent is at most its complement. -/
+theorem mu_le_complement (x : PTm n) : Γ ⊢[PRAAx] le (muP x) (monus (ell x) (muP x)) := by
+  have split := (div_mod_at (Γ := Γ) (x := ell x) (y := two) (c := one) (.eqRefl _)).andE₁
+  have e : Γ ⊢[PRAAx] ell x ≐ muP x + (muP x + rem (ell x) two) :=
+    split.eqTrans (by ipra_ring)
+  exact le_congr (.eqRefl _) (Common.monus_of_eq e).eqSymm (le_add_right _ _)
+
 /-- `B = ⌊(ℓ − μ − σ₀)/P⌋`. -/
 abbrev BP (x s0 P : PTm n) : PTm n := quo (monus (monus (ell x) (muP x)) s0) P
 
@@ -68,17 +78,16 @@ theorem params_spec {x s0 P : PTm n} (hs0 : Γ ⊢[PRAAx] le one s0) (hP : Γ �
   have d1 := div_mod_at (Γ := Γ) (x := ell x) (y := two) (c := one) (.eqRefl _)
   have e1 := natEq (Prf.andE₁ d1)
   have r1 := Prf.andE₂ d1
-  have hμl : Γ ⊢[PRAAx] le (muP x) (ell x) := Division.quo_le_self (c := one) (.eqRefl _)
-  have f1 := natEq (eq_add_of_le hμl)
-  have hm2 : Γ ⊢[PRAAx] le (two * s0) (two * muP x) := by ipra_le sl hl + sl r1 with e1
-  have hms : Γ ⊢[PRAAx] le s0 (muP x) := mul_le_cancel (d' := one) hm2
-  have hs : Γ ⊢[PRAAx] le s0 (monus (ell x) (muP x)) := by ipra_le sl hms + 𝔞 (rem (ell x) two) with f1 - e1
-  have f2 := natEq (eq_add_of_le hs)
-  have d2 := div_mod_at (Γ := Γ) (x := monus (monus (ell x) (muP x)) s0) (y := P) (c := pred P) (pos_of_one_le hP)
+  have f1 := natEq (eq_add_of_le (mu_le_ell (Γ := Γ) x))
+  have hms : Γ ⊢[PRAAx] le s0 (muP x) :=
+    Division.le_quo_of_mul_le (c := one) (.eqRefl two) (le_trans (le_add_right _ _) hl)
+  have f2 := natEq (eq_add_of_le (le_trans hms (mu_le_complement x)))
+  have hd := pos_of_one_le hP
+  have d2 := div_mod_at (x := monus (monus (ell x) (muP x)) s0) hd
   have e2 := natEq (Prf.andE₁ d2)
   have r2 := Prf.andE₂ d2
-  have hPB : Γ ⊢[PRAAx] le (P * BP x s0 P) (monus (ell x) (muP x)) := by
-    ipra_le 𝔞 s0 + 𝔞 (rem (monus (monus (ell x) (muP x)) s0) P) with f2 + e2
+  have hPB : Γ ⊢[PRAAx] le (P * BP x s0 P) (monus (ell x) (muP x)) :=
+    le_trans (Division.mul_quo_le hd) (Common.monus_le_self _ _)
   have f3 := natEq (eq_add_of_le hPB)
   refine .andI hms (.andI (.andI ?_ ?_) (.andI (.andI ?_ ?_) (.andI ?_ ?_)))
   · ipra_le sl hs0 + sl r1 + 𝔞 (rem (monus (monus (ell x) (muP x)) s0) P) with f1 - e1 + f2 + e2
