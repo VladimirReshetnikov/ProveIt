@@ -26,8 +26,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `∑_{i<N} a(i+1) + a(0) = ∑_{i<N} a(i) + a(N)`. -/
 theorem tele_nat (a : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (shiftBody a)) N x + inst2 a zero x ≐ ap2 (sumF a) N x + inst2 a N x := by
-  ipra_lc natEq (sum_succ' (Γ := Γ) a N x) - natEq (sum_shift (Γ := Γ) a N x)
+    Γ ⊢[PRAAx] ap2 (sumF (shiftBody a)) N x + inst2 a zero x ≐ ap2 (sumF a) N x + inst2 a N x :=
+  sum_shift_balance a N x
 
 /-- The body `p(i+1) + q(i)`. -/
 abbrev upB (p q : PTm 2) : PTm 2 := addBody (shiftBody p) q
@@ -50,23 +50,15 @@ theorem tele_signed_step (p q : PTm 2) {N x : PTm n}
   rw [inst2_addBody, inst2_shiftBody] at s₂
   ipra_lc natEq ih + natEq s₁ - natEq s₂
 
-/-- Variables: `0 = N` (induction), `1 = x`. -/
-private abbrev teleF (p q : PTm 2) : Fm PTm 2 :=
-  ap2 (sumF (upB p q)) (var 0) (var 1) + inst2 p zero (var 1) + inst2 q (var 0) (var 1) ≐
-    ap2 (sumF (dnB p q)) (var 0) (var 1) + inst2 p (var 0) (var 1) + inst2 q zero (var 1)
-
-private theorem tele₀ (p q : PTm 2) : ([] : List (Fm PTm 2)) ⊢[PRAAx] teleF p q := by
-  ipra_ind [subst_ap2, subst_inst2]
-  · exact tele_signed_base p q _
-  · exact tele_signed_step p q Prf.hyp0
-
 /-- Signed telescoping:
 `∑_{i<N} (p(i+1) + q(i)) + p(0) + q(N) = ∑_{i<N} (p(i) + q(i+1)) + p(N) + q(0)`. -/
 theorem tele_signed (p q : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (upB p q)) N x + inst2 p zero x + inst2 q N x ≐
       ap2 (sumF (dnB p q)) N x + inst2 p N x + inst2 q zero x := by
-  have i := inst (Γ := Γ) (tele₀ p q) (![N, x] : Fin 2 → PTm n)
-  simpa [subst_inst2] using i
+  have pBalance := natEq (sum_shift_balance (Γ := Γ) p N x)
+  have qBalance := natEq (sum_shift_balance (Γ := Γ) q N x)
+  ipra_lc natEq (sum_add (Γ := Γ) (shiftBody p) q N x) + pBalance -
+    qBalance - natEq (sum_add (Γ := Γ) p (shiftBody q) N x)
 
 /-- Around a closed chain, `(p − q)(N) = (p − q)(0)`, the differences sum to zero. -/
 theorem closed_signed (p q : PTm 2) {N x : PTm n}

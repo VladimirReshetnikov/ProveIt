@@ -31,21 +31,18 @@ abbrev cB : PTm 2 := succ (succ two * (var 0 * var 0 + var 0))
 
 theorem inst2_cB (j x : PTm n) : inst2 cB j x = succ (succ two * (j * j + j)) := by simp [inst2]
 
-/-- Variable `0 = N`, `1 = x`. -/
-private abbrev cubeF : Fm PTm 2 := ap2 (sumF cB) (var 0) (var 1) ≐ var 0 * var 0 * var 0
-
-private theorem cube₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] cubeF := by
-  ipra_ind [subst_ap2]
-  · have e := natEq (sum_zero (Γ := ([] : List (Fm PTm 1))) cB (var 0))
-    ipra_lc e
-  · have ih := natEq (Prf.hyp0 : [cubeF] ⊢[PRAAx] cubeF)
-    have s := sum_succ' (Γ := [cubeF]) cB (var 0) (var 1)
-    rw [inst2_cB] at s
-    ipra_lc natEq s + ih
-
 /-- `Σ_{j<N} (3j² + 3j + 1) = N³`. -/
 theorem cube_sum (N x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF cB) N x ≐ N * N * N := by
-  simpa using inst (Γ := Γ) cube₀ (![N, x] : Fin 2 → PTm n)
+  let cube : PTm 2 := var 0 * var 0 * var 0
+  have increments : Γ ⊢[PRAAx] ap2 (sumF (shiftBody cube)) N x ≐ ap2 (sumF cube) N x + ap2 (sumF cB) N x := by
+    refine (sum_congr_bounded (shiftBody cube) (addBody cube cB) x x N
+      (.allI (.impI ?_))).eqTrans (sum_add _ _ _ _)
+    rw [inst2_shiftBody, inst2_addBody, inst2_cB]
+    simp only [cube, inst2, PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero]
+    ipra_ring
+  have balance := sum_shift_balance (Γ := Γ) cube N x
+  simp only [cube, inst2, PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero] at balance
+  ipra_lc natEq balance - natEq increments
 
 /-! ## Floor telescoping -/
 
@@ -69,33 +66,19 @@ abbrev qB : PTm 2 := quo (var 1) (succ (var 0) * succ (var 0))
 
 theorem inst2_qB (j x : PTm n) : inst2 qB j x = quo x (succ j * succ j) := by simp [inst2]
 
-/-- Variable `0 = k`, `1 = x`: `Σ_{j<k+1} ⌊x/(j+1)²⌋ + ⌊x/(k+1)⌋ ≤ 2x`. -/
-private abbrev telF : Fm PTm 2 :=
-  le (ap2 (sumF qB) (succ (var 0)) (var 1) + quo (var 1) (succ (var 0))) (two * var 1)
-
-private theorem tel₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] telF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · have s := sum_succ' (Γ := ([] : List (Fm PTm 1))) qB zero (var 0)
-    rw [inst2_qB] at s
-    have e1 := natEq s
-    have e0 := natEq (sum_zero (Γ := ([] : List (Fm PTm 1))) qB (var 0))
-    have q1 := natEq (quo_one' (Γ := ([] : List (Fm PTm 1))) (var 0))
-    have q11 : ([] : List (Fm PTm 1)) ⊢[PRAAx] quo (var 0) (succ zero * succ zero) ≐ quo (var 0) (succ zero) :=
-      congrAp2 quoF (.eqRefl _) (by ipra_ring)
-    have e11 := natEq q11
-    ipra_le 0 with e1 + e0 + e11 + 2 * q1
-  · have ih : [telF] ⊢[PRAAx] telF := Prf.hyp0
-    have s := sum_succ' (Γ := [telF]) qB (succ (var 0)) (var 1)
-    rw [inst2_qB] at s
-    have e := natEq s
-    have st := floor_step (Γ := [telF]) (var 1) (Common.succ_pos _ : [telF] ⊢[PRAAx] succ (var 0) ≐ succ (pred (succ (var 0))))
-    ipra_le sl ih + sl st with e
-
 /-- `Σ_{j≤k+1} ⌊x/j²⌋ ≤ 2x`. -/
 theorem floor_square_sum (k x : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF qB) (succ k) x) (two * x) := by
-  have h := inst (Γ := Γ) tel₀ (![k, x] : Fin 2 → PTm n)
-  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
-  exact le_trans (le_add_right _ _) h
+  let g : PTm 2 := quo (var 1) (succ (var 0))
+  have compared := sum_le_params (Γ := Γ) (addBody (shiftBody qB) (shiftBody g)) g x x k
+    (.allI (.impI (by
+      rw [inst2_addBody, inst2_shiftBody, inst2_shiftBody, inst2_qB]
+      simpa [g, inst2] using floor_step (Syn.shift x) (Common.succ_pos (var 0)))))
+  have h := le_congr (sum_add (shiftBody qB) (shiftBody g) k x) (.eqRefl _) compared
+  have first : Γ ⊢[PRAAx] inst2 g zero x ≐ x := by simpa [g, inst2] using quo_one' (Γ := Γ) x
+  have qFirst := (congrAp2 quoF (.eqRefl x) (one_mul (Γ := Γ) one)).eqTrans (quo_one' x)
+  have sumWithFirst := sum_shift (Γ := Γ) qB k x
+  rw [inst2_qB] at sumWithFirst
+  ipra_le sl h + sl (zero_le (Γ := Γ) (inst2 g k x)) with
+    natEq sumWithFirst + natEq qFirst + natEq first - natEq (sum_shift_balance (Γ := Γ) g k x)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.FloorTelescope

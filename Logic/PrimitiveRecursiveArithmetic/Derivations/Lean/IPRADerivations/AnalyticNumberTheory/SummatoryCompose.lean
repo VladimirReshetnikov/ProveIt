@@ -49,8 +49,7 @@ theorem tele (hm : Mono h) (m y : PTm n) : Γ ⊢[PRAAx] Bs (dH h) m y + inst2 h
     exact (eq_add_of_le (hm _ _)).eqTrans
       (congrAdd (.eqRefl _) (congrMonus (.eqRefl _) (congrInst2 h (pred_succ _).eqSymm (.eqRefl _))))
   refine add_left_cancel (a := ap2 (sumF h) m y) ((add_assoc _ _ _).eqSymm.eqTrans ?_)
-  refine (congrAdd split (.eqRefl _)).eqSymm.eqTrans ((add_comm _ _).eqTrans ?_)
-  exact (sum_shift h m y).eqSymm.eqTrans (sum_succ' h m y)
+  exact (congrAdd split (.eqRefl _)).eqSymm.eqTrans (sum_shift_balance h m y)
 
 variable (a : PTm 2)
 

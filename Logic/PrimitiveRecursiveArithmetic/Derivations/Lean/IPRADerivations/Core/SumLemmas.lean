@@ -56,6 +56,12 @@ theorem sum_shift (f : PTm 2) (M x : PTm n) :
   have h := inst (Γ := Γ) (sum_shift₀ f) (![M, x] : Fin 2 → PTm n)
   simpa using h
 
+/-- Moving the index forward replaces the first term with the endpoint. -/
+theorem sum_shift_balance (f : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (shiftBody f)) N x + inst2 f zero x ≐
+      ap2 (sumF f) N x + inst2 f N x :=
+  (add_comm _ _).eqTrans ((sum_shift f N x).eqSymm.eqTrans (sum_succ' f N x))
+
 /-- Variables: `0 = M`, `1 = x`. -/
 private abbrev addF (f g : PTm 2) : Fm PTm 2 :=
   ap2 (sumF (addBody f g)) (var 0) (var 1) ≐ ap2 (sumF f) (var 0) (var 1) + ap2 (sumF g) (var 0) (var 1)
