@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 150 research packages as delivered, one
+- [`packages/`](packages/) holds 153 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -34,23 +34,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1110 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1123 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1063 results have a proof in their paper.
+- 1075 results have a proof in their paper.
 - 3 are cited in their paper without a proof there.
-- 44 are imported inputs: published or upstream results that a package
+- 45 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (869 results). The other 197 results
+statement or names its label (879 results). The other 199 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 140 of them. A
+uses one of the package's imported inputs, and it did for 142 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -106,6 +106,7 @@ authoritative rendering.
 | [cube_variance_asymptotics_2026-12-01](RESULTS.md#cube_variance_asymptotics_2026-12-01) | All-order variance asymptotics on the Boolean cube — An exact polynomial duality, an algebraic six-level constant, and a sharp symmetry penalty | 8 |
 | [cubic_class_number_clusters](RESULTS.md#cubic_class_number_clusters) | Arbitrary class-number contrasts in clusters of almost identical totally real cubic fields — Explicit fundamental units, disjoint ramification, and a smooth full-support joint law | 4 |
 | [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
+| [cubical_tensor_conversion](RESULTS.md#cubical_tensor_conversion) | The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field | 3 |
 | [degree_constrained_forests](RESULTS.md#degree_constrained_forests) | Rank-compressed signed tensor networks for exact degree-constrained forest counting | 6 |
 | [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
 | [diophantine_geometry](RESULTS.md#diophantine_geometry) | Diophantine undecidability on smooth, everywhere locally soluble hypersurfaces — Point-preserving degree-eight and degree-five normal forms | 11 |
@@ -223,6 +224,7 @@ authoritative rendering.
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
 | [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
 | [symplectic_periodic_points_research](RESULTS.md#symplectic_periodic_points_research) | The quadratic threshold for rational periodic points — Undecidability in reversible symplectic dynamics with a spherical nonwandering set | 10 |
+| [tensor_spectrum_conversion_gap](RESULTS.md#tensor_spectrum_conversion_gap) | An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening | 5 |
 | [three_layers_and_unit_circle](RESULTS.md#three_layers_and_unit_circle) | The support of depth-three linear optics / Simultaneous generators on the rational unit circle | 7 |
 | [torus_nesting_research](RESULTS.md#torus_nesting_research) | Nested optimal shapes on the cubic three-torus | 10 |
 | [totally_real_cubic_splitting](RESULTS.md#totally_real_cubic_splitting) | Undecidable Totally Real Cubic Splitting — Smooth sparse quadratic complete intersections with everywhere integral local splitting | 4 |
@@ -233,4 +235,5 @@ authoritative rendering.
 | [universal_arithmetic_tower](RESULTS.md#universal_arithmetic_tower) | A universal multiquadratic tower with exact rank growth and persistent BSD defects — Simultaneous low-rank character components, effective Northcott bounds, and real/CM subfields | 3 |
 | [universal_multiquadratic_tower](RESULTS.md#universal_multiquadratic_tower) | A universal multiquadratic tower with exact half-degree elliptic rank growth, Northcott property, and eventual BSD control | 1 |
 | [weak_repulsion_torus_2026-11-30](RESULTS.md#weak_repulsion_torus_2026-11-30) | Weak repulsion contracts the tube phase — A global transition theorem on the cubic three-torus | 7 |
+| [weighted_counting_transfer](RESULTS.md#weighted_counting_transfer) | Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation | 5 |
 | [weighted_range_quantile_research](RESULTS.md#weighted_range_quantile_research) | Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication | 4 |

@@ -2277,6 +2277,75 @@ Packet notes: [`README.md`](packages/cubic_matching_research/README.md).
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
 
+## cubical_tensor_conversion
+
+**The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field** — [`paper.tex`](packages/cubical_tensor_conversion/paper.tex)
+
+Packet notes: [`README.md`](packages/cubical_tensor_conversion/README.md).
+
+**Theorem** (Exact large-alphabet capacity) · `thm:main`
+
+> Over every field, for every $`q\ge2`$,
+>
+> ```math
+> \frac1C\le\mathcal R(U_q\to T_q)\le\frac1C+\frac{B\log_2 L}{C\log_2 q}.
+> ```
+>
+> In particular $`\lim_{q\to\infty}\mathcal R(U_q\to T_q)=C^{-1}`$. The lower bound is a supremal rate: every strictly smaller rate is realized by exact local maps on all sufficiently large powers, without an external catalyst. The upper bound also holds with a subexponential common-diagonal overhead, and for arbitrary exact catalysts.
+
+*Proof uses an imported input. Section "Cubical inequalities and the capacity theorem" proves both sides; uses the imported theorems of OpenAI's Euclidean geometry in the asymptotic spectrum of tensors.*
+
+**Theorem** (Entropy correction and metric rigidity) · `thm:entropy`
+
+> Suppose $`a_{[d]}\gt 0`$. Define a probability vector $`\lambda`$ by
+>
+> ```math
+> \lambda_i=\frac{N}{C}\sum_{A\ni i}\frac{a_A b_i^{-2}}{h_A},\qquad
+>  \mathsf H(\lambda)=-\sum_i\lambda_i\log_2\lambda_i.
+> ```
+>
+> Then $`\lambda_i\gt 0`$ and, over every fixed field,
+>
+> ```math
+> \mathcal R(U_q\to T_q)=\frac1C+
+>  \frac{B\bigl(\log_2 N+\mathsf H(\lambda)\bigr)}{C\log_2 q}
+>  +o\!\left(\frac1{\log q}\right).
+> ```
+>
+> Moreover, for spectral points minimizing the conversion-rate ratio at alphabet $`q`$, the normalized wire distances converge, as $`q\to\infty`$, to
+>
+> ```math
+> d_*(x,y)=\frac1B\sqrt{\sum_{i:x_i\ne y_i}b_i^{-2}}.
+> ```
+>
+> The same metric conclusion holds for points whose ratios tend to $`1/C`$, even without requiring the entropy-order optimality. Every limiting metric is realized by an isometric $`d`$\-dimensional orthotope in a compatible CAT(0) spectral extension.
+
+*Proof uses an imported input. Sections on rigidity and on the entropy correction; built on the main theorem and the same imported Euclidean tensor-spectrum theorems.*
+
+**Corollary** (All cuts pass, but the rate tends to zero) · `cor:gap`
+
+> For every field and every $`q\ge2`$,
+>
+> ```math
+> \frac1{\sqrt d}\le R_{d,q}\le\frac1{\sqrt d}+\frac{\sqrt d\log_2(dN)}{N\log_2 q}.
+> ```
+>
+> For every fixed $`q\ge2`$, $`R_{d,q}=(1+O(d^2/2^d))/\sqrt d`$ as $`d\to\infty`$. For fixed $`d`$, as $`q\to\infty`$,
+>
+> ```math
+> R_{d,q}=\frac1{\sqrt d}+\frac{\sqrt d\log_2(dN)}{N\log_2 q}+o(1/\log q).
+> ```
+>
+> Every bipartite flattening rank of $`U_q`$ is at least that of $`T_q`$. More precisely, the smallest rate upper bound supplied by any single bipartite flattening is
+>
+> ```math
+> R_{\rm cut}=\frac{\log_q(N q^N+(d-1)N)}{N}\ge1.
+> ```
+>
+> Thus the ratio of the cut-predicted rate to the true rate is $`(1+o(1))\sqrt d`$ for fixed $`q`$ as $`d\to\infty`$. In terms of the number $`k=2^d`$ of parties, this is an unbounded $`\Theta(\sqrt{\log k})`$ separation.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 ## degree_constrained_forests
 
 **Rank-compressed signed tensor networks for exact degree-constrained forest counting** — [`forest.tex`](packages/degree_constrained_forests/forest.tex)
@@ -14949,6 +15018,95 @@ Packet notes: [`README.md`](packages/symplectic_periodic_points_research/README.
 
 <sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
+## tensor_spectrum_conversion_gap
+
+**An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening** — [`paper.tex`](packages/tensor_spectrum_conversion_gap/paper.tex)
+
+Packet notes: [`README.md`](packages/tensor_spectrum_conversion_gap/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Input EP, OpenAI [EP, Theorem 1.1]) `inp:ep`.
+
+**Theorem** (Main separation) · `thm:main`
+
+> Let $`d\geq2`$, let $`k=2\lceil\sqrt d/2\rceil`$, $`N=k^d`$, $`h=N/2`$, and $`q=2^d`$. There exist a finite family $`\mathcal M`$ of perfect matchings on $`N`$ parties, with $`L=|\mathcal M|\leq 3^N+2`$, and an antipodal matching $`M_*`$, such that
+>
+> ```math
+> S=\bigoplus_{M\in\mathcal M}P_M(q),\qquad T=P_{M_*}(q)
+> ```
+>
+> satisfy the following over every field.
+>
+> **1\.** For every compatible family $`\mathcal B`$ of cuts, a *single* $`M\in\mathcal M`$ saturates every cut in the family, that is, $`\mathop{\mathrm{cut}}_M(A)=\min(|A|,N-|A|)`$ for each $`A\mid A^c`$ in $`\mathcal B`$. Hence $`\mathop{\mathrm{rank}}_A S\geq \mathop{\mathrm{rank}}_A T`$ for every cut and $`f(S)\geq f(T)`$ for every spectral point satisfying [eq:tree].
+>
+> **2\.** For every partition of the parties into at most three nonempty groups, after merging each group into a superparty the resulting tensors satisfy $`S_{\rm merged}\succeq T_{\rm merged}`$, exactly, without tensor powers.
+>
+> **3\.** $`S^{\otimes 2k}\succeq T`$. In particular $`c(S,T)\leq 2k`$.
+>
+> **4\.** Assuming Euclidean prices (Input [inp:ep]), if $`C`$ is any nonzero catalyst on these parties and $`R\geq1`$, then
+>
+> ```math
+> S^{\otimes m}\otimes C\otimes\Delta_X(R)\succeq T^{\otimes n}\otimes C
+>  \quad\Longrightarrow\quad
+>  m(\log_2 L+dhC_0/W)+\log_2 R\geq ndh\mu/W,
+> ```
+>
+> where $`W=d(1-1/k)`$, $`C_0=1+\sqrt{2\ln6}`$, and $`\mu`$ is the mean Euclidean length of the antipodal matching. In particular $`\mu\geq\sqrt d/4`$ and
+>
+> ```math
+> \frac{\sqrt d}{4(C_0+2\log_2 3+1)}\ \leq\ c(S,T)\ \leq\ 2k.
+> ```
+>
+> The same lower bound holds for asymptotic protocols with arbitrary exactly returned catalysts and $`\log R=o(n)`$, for each fixed $`d`$.
+>
+> Consequently $`c(S,T)=\Theta(\sqrt d)=\Theta(\sqrt{\ln N/\ln\ln N})`$ along these party counts, and the same order holds for the assisted cost described above.
+
+**Proposition** (Uniform cut-compatible matching cost) · `prop:cheap`
+
+> For any partition of the grid into two or three classes each of size at most $`h=N/2`$, there is a perfect matching using only interclass edges, with mean length at most
+>
+> ```math
+> C(d,k)=\sqrt{2\ln6}+\sqrt d/k.
+> ```
+>
+> In particular $`C(d,k)\leq C_0`$ when $`k\geq\sqrt d`$.
+
+**Proposition** (Four-party crossing example) · `prop:square`
+
+> Label the vertices of a unit square $`1,2,3,4`$ cyclically. Let
+>
+> ```math
+> S=P_{\lbrace 12,34\rbrace }(q)\oplus P_{\lbrace 14,23\rbrace }(q),\qquad
+>  T=P_{\lbrace 13,24\rbrace }(q).
+> ```
+>
+> All compatible-cut tests and every grouping into at most three parties pass exactly as in Theorem [thm:main]. Under EP, every exact catalytic conversion $`S^{\otimes m}\to T^{\otimes n}`$ obeys
+>
+> ```math
+> \frac mn\geq \frac{\sqrt2\log_2 q}{1+\log_2 q}.
+> ```
+>
+> In particular one copy is insufficient for every integer $`q\geq6`$, and the bound tends to $`\sqrt2`$ as $`q\to\infty`$.
+
+**Proposition** (Optimal geometric scale for the grid) · `prop:opt`
+
+> Fix $`X_{d,k}`$ with even $`k`$, the antipodal target $`M_*`$, and a common integer $`q\gt 1`$. Suppose a finite direct sum of matching tensors dominates every flattening rank of the target at the exponent level as $`q\to\infty`$ (the family of matchings is fixed in this limit). Then at least one source matching has mean length at least $`1/2`$. Consequently for the grid Euclidean spectral witness the ratio $`\log F_X(T)/\log F_X(S)`$ is at most $`2\mu\leq2\sqrt d`$ for all $`q\gt 1`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Input EP, OpenAI [EP, Theorem 1.1]) · `inp:ep`
+
+> On any finite set of distinct points $`X`$ in a real Hilbert space, with positive diameter, over any field there is a spectral point $`F_X`$ on tensors with parties $`X`$. It is nonnegative, monotone under restrictions, multiplicative under partywise products, additive under direct sums, and normalized on the tensor unit and the zero tensor. For every pair of distinct sites $`u,v`$ and integer $`q\geq1`$,
+>
+> ```math
+> F_X(E_{uv}(q))=q^{\lVert u-v\rVert_2/W(X)},\qquad F_X(\Delta_X(q))=q,
+> ```
+>
+> where $`W(X)=\sqrt{2\pi}\,\mathbb E\max_{x\in X}\langle g,x\rangle`$ for standard Gaussian $`g`$ in the ambient finite-dimensional Euclidean space, and $`\Delta_X(q)=\sum_{j=1}^q\bigotimes_{x\in X}e_j`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
 ## three_layers_and_unit_circle
 
 **The support of depth-three linear optics** — [`three_layers/three_layers.tex`](packages/three_layers_and_unit_circle/three_layers/three_layers.tex)
@@ -15925,6 +16083,68 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `weak_repulsion_torus.tex`, not listed: 4 lemmas.</sub>
+
+## weighted_counting_transfer
+
+**Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation** — [`paper.tex`](packages/weighted_counting_transfer/paper.tex)
+
+Packet notes: [`README.md`](packages/weighted_counting_transfer/README.md).
+
+**Theorem** (Main weighted-counting transfer) · `thm:main`
+
+> Assume the uniform exact counting theorem AF-E01 stated in Section [sec:input]. There is one deterministic algorithm, for each fixed $`k,r`$, computing [eq:Z] as an exact reduced rational in bit time
+>
+> ```math
+> L^{O_{k,r}(1)}2^{O_{k,r}(U b_L^2\log\log U/\sqrt{\log U})}.
+> ```
+>
+> The same algorithm handles arbitrary signed integer weights, with no lower bound on a nonzero value of $`Z`$. For $`L\le(n+s+16)^A`$ with fixed $`A`$, the bound becomes
+>
+> ```math
+> L^{O_{k,r,A}(1)}2^{O_{k,r,A}((n+s+16)(\log\log(n+s+16))^3/\sqrt{\log(n+s+16)})}.
+> ```
+
+**Corollary** (Dense hard constraints with arbitrary fugacities) · `cor:hardcore`
+
+> For any simple graph $`G=(V,E)`$ on $`n`$ vertices, with explicitly given rational $`u_v,v_v`$ (possibly negative or zero), the exact multivariate hard-core partition function
+>
+> ```math
+> \sum_{S\subseteq V\ \mathrm{independent}}\prod_{v\in S}v_v\prod_{v\notin S}u_v
+> ```
+>
+> is computable within [eq:simple] with $`s=n`$, if the encoding length is polynomial in $`n`$. The same holds for any fixed finite spin alphabet and arbitrary explicitly described bounded-arity hard constraints, with a linear number of arbitrary rational local soft factors. All one-site and pair marginals, when weights are nonnegative and the total is nonzero, and exact samples are obtainable within the same exponential factor; sampling is randomized with an expected polynomial additional cost.
+
+**Corollary** (Exact profile with dense hard constraints) · `cor:profile`
+
+> Under the same assumptions, let $`c_j(x|_{I_j})`$ be integer local statistics with absolute values bounded by $`P=\mathop{\mathrm{poly}}(n+s+L)`$ and let $`f_j`$ be signed rational local weights as above. The entire profile
+>
+> ```math
+> A_t=\sum_{x:F(x),\ \sum_j c_j(x|_{I_j})=t}\prod_j f_j(x|_{I_j}),\qquad |t|\le sP,
+> ```
+>
+> is computed within [eq:main] applied to a polynomially enlarged encoding. In the polynomial-length regime the simplified exponent [eq:simple] is unchanged up to constants. A fixed number of local statistics has an analogous joint profile if the product of their ranges is polynomially bounded.
+
+**Corollary** (Weighted sums over explicitly presented finite fields) · `cor:finite`
+
+> The same exponential bound holds over an explicitly presented finite field $`\mathbb F_p[T]/(h(T))`$, where $`p`$ is prime and $`h`$ is monic irreducible. The field characteristic and extension degree may vary with the input, provided all coefficients of $`h`$ and the factor entries are explicitly encoded in the power basis. The complete input length is enlarged polynomially, but the parameter $`n+s`$ is unchanged. In particular, $`L=\mathop{\mathrm{poly}}(n+s+16)`$ permits fields of exponentially large cardinality.
+
+**Theorem** (Dense-projection simulation) · `thm:quantum`
+
+> Assuming AF-E01, a deterministic classical algorithm computes exactly
+>
+> ```math
+> W(a)=\sum_{y:y|_S=a}|\langle y|\psi\rangle|^2
+> ```
+>
+> for any specified computational-basis output restriction $`a`$ on a subset $`S`$ of wires. It also computes any fixed-output amplitude exactly. If $`L\le(g+16)^A`$, for fixed $`A`$, the bit time is
+>
+> ```math
+> L^{O(1)}2^{O_{A,r_0,k}( (g+16)(\log\log(g+16))^3/\sqrt{\log(g+16)})}.
+> ```
+>
+> For general $`L`$ use [eq:main] with $`n+s=O(g)`$ and a polynomially enlarged description. If $`W(\varnothing)\gt 0`$, one can sample the normalized postselected output law exactly in expected time of the same exponential order and polynomial overhead. No multiplicative factor $`1/W(\varnothing)`$ is needed. For physical contractions $`W(\varnothing)`$ is the joint success probability of the designated outcomes. If it is zero, the algorithm detects that case exactly.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
 ## weighted_range_quantile_research
 
