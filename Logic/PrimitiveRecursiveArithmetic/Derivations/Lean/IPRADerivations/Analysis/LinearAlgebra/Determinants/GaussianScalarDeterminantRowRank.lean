@@ -33,7 +33,8 @@ set_option linter.unusedSimpArgs false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem swap_delta (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r := by
+/-- The two bounded indices of a Gaussian identity entry can be exchanged. -/
+theorem swap_delta (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r := by
   refine .orE (eq_or_ne r j) ?_ ?_
   · exact (delta_equal r j Prf.hyp0).eqTrans
       (delta_equal j r (Prf.hyp0 : (r ≐ j) :: Γ ⊢[PRAAx] r ≐ j).eqSymm).eqSymm

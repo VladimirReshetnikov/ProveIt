@@ -26,7 +26,7 @@ open TerminalRowExtensionBound (selectionData)
 open TerminalRowMinorSupport (minorSupportWeightB)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
-  (table table_lookup table_length table_row_length subst_table)
+  (table table_lookup table_row table_length table_row_length subst_table row subst_row)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape subst_shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (membership subst_membership membership_at)
@@ -49,6 +49,16 @@ private def coordinateBody : PTm 3 := cell (var 2) (var 0) (var 1)
 def coordinateTable (B b N : PTm n) : PTm n := table coordinateBody b N B
 
 ipra_subst coordinateTable [subst_table]
+
+/-- The corresponding row program produces just the selected coordinates. -/
+def coordinateRow (B i N : PTm n) : PTm n := row coordinateBody N B i
+
+ipra_subst coordinateRow [subst_row]
+
+/-- A row of the first-coordinate table is the checked coordinate row. -/
+theorem coordinate_row_at (B b N i : PTm n) (hi : Γ ⊢[PRAAx] lt i b) :
+    Γ ⊢[PRAAx] entry (coordinateTable B b N) i ≐ coordinateRow B i N :=
+  table_row coordinateBody b N B i hi
 
 /-- The coordinate presentation reads the unmodified ambient cell. -/
 theorem coordinate_at (B b N : PTm n) {i j : PTm n}
