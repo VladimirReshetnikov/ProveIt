@@ -1,0 +1,951 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,enumitem,hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\usepackage{xcolor}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Degree-constrained forests}
+\fancyhead[R]{\small Rank and feedback edges}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\PhiF}{\mathcal F}
+\newcommand{\ff}{\mathfrak f}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\indeg}{\operatorname{indeg}}
+\newcommand{\sourcecommit}{e5cf580f3f474a983f3c1122c8a5af9cac276b42}
+\title{Degree-constrained spanning forests\\below the exponential scale\\[0.4em]
+\large A joint rank and feedback-edge algorithm for dense weighted graphs}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $A=S+UV^{\mathsf T}$ be an explicitly given rational matrix, with
+$r$ columns in each low-rank factor. Let $\beta$ be the feedback edge
+number of the simple undirected support of the off-diagonal entries of
+$S$. We prove an exact algorithm for the weighted sum of all directed
+rooted spanning forests, with an arbitrary rational weight at each
+vertex depending jointly on its root status and its indegree. Assuming
+the uniform clique-contraction theorem accepted in the supplied ProveIt
+collection, its bit complexity is
+\[
+ (L+1)^{O(1)}
+ 2^{O(\beta/\sqrt{\log(2+\beta)})}
+ \binom{n+r}{r}^{O(1)}.
+\]
+All signs and coefficient precisions are allowed. Without the imported
+fast contraction theorem, the same construction gives
+$(L+1)^{O(1)}2^{O(\beta)}\binom{n+r}{r}^{O(1)}$.
+Consequently fixed-rank forest corrections have unconditional polynomial
+exact counting complexity, including arbitrary vertex-specific degree
+lists. If $\beta=O(n)$ and $r=o(n)$, the accepted contraction input yields
+subexponential exact counting on dense graphs.
+
+The proof introduces a repeated-head factorial completion for dense
+arcs and a cardinality-weight separation that permits arbitrary sparse
+indegrees at high-degree kernel vertices. It combines these with a
+cycle-marking cancellation and a finite routing kernel. A separate
+univariate truncation step prevents an erroneous $r\log n$ cost in the
+rank parameter. The results include complete leaf/root histograms and
+all individual edge participation weights. The accompanying code
+verifies small-instance identities by exhaustive rational arithmetic;
+it does not implement the imported fast clique solver.
+\end{abstract}
+
+\section{The result}
+\subsection{Objects and parameters}
+Write $[n]=\{1,\ldots,n\}$, with $n\ge1$. A directed rooted spanning
+forest has outdegree zero at its roots and outdegree one at every other
+vertex, has no directed cycle, and is oriented towards the unique root
+of each component. Isolated vertices are roots. Its weight is
+\begin{equation}\label{eq:target}
+ Z(A,w)=
+ \sum_{F}
+ \left(\prod_{i\to j\in F}A_{ij}\right)
+ \prod_{i=1}^n w_i\bigl(o_i(F),d_i(F)\bigr),
+\end{equation}
+where $o_i(F)$ is its root indicator and $d_i(F)$ its indegree.
+The tables $w_i(o,d)\in\Q$, $o\in\{0,1\}$ and $0\le d\le n$,
+are part of the input. Entries outside this range are defined to be
+zero. Values at $d=n$ do not affect the forest sum, but are convenient
+in intermediate cyclic configurations.
+
+The matrix is supplied in the form
+\[
+ A=S+UV^{\mathsf T},\qquad S\in\Q^{n\times n},\quad
+ U,V\in\Q^{n\times r},\quad 0\le r\le n.
+\]
+$S$ may be a sparse list. Let $G_S$ have vertex set $[n]$ and an
+undirected edge $\{i,j\}$ for $i\ne j$ whenever $S_{ij}\ne0$ or
+$S_{ji}\ne0$. Put
+\[
+ \beta=\beta(S)=|E(G_S)|-n+c(G_S),\qquad
+ \ff(t)=\frac{t}{\sqrt{\log(2+t)}},\qquad
+ \cD(n,r)=\binom{n+r}{r}.
+\]
+Thus $\beta$ counts undirected feedback edges, and a bidirected tree
+has $\beta=0$. All logarithms in asymptotic estimates can be taken to
+any fixed base greater than one. The explicit binary encoding length
+$L$ includes the matrices, degree tables, and vertex labels, so $L\ge n$.
+
+\begin{theorem}[Joint rank and feedback-edge bound]\label{thm:main}
+Assume Accepted Input~\ref{inp:clique}. One uniform deterministic
+algorithm computes the reduced rational $Z(A,w)$ in
+\begin{equation}\label{eq:time}
+ (L+1)^{O(1)}\,2^{O(\ff(\beta))}\,\cD(n,r)^{O(1)}
+\end{equation}
+bit operations. The constants are absolute once the imported algorithm
+is fixed; they do not depend on $r$, degrees, signs, or coefficient bit
+lengths. The actual rank of $UV^{\mathsf T}$ may replace the supplied
+width after polynomial-time exact linear algebra.
+\end{theorem}
+
+\begin{theorem}[Unconditional structural algorithm]\label{thm:uncond}
+Without Accepted Input~\ref{inp:clique}, the same quantity has
+deterministic exact bit complexity
+\begin{equation}\label{eq:uncond}
+ (L+1)^{O(1)}\,2^{O(\beta)}\,\cD(n,r)^{O(1)}.
+\end{equation}
+In particular every fixed-rank correction of an arbitrary forest
+support admits polynomial-time exact counting.
+\end{theorem}
+
+\begin{corollary}[Dense subexponential regime]\label{cor:regime}
+For polynomial input length, $\beta=O(n)$ and $r=o(n)$ imply
+$2^{o(n)}$ exact bit complexity under the accepted input. More generally,
+$\beta=o(n\sqrt{\log n})$ and $r=o(n)$ suffice. For fixed rank,
+$\beta=O(\log(n+2)\sqrt{\log\log(n+4)})$ gives polynomial time.
+\end{corollary}
+\begin{proof}
+For $1\le r\le n$,
+$\log\cD(n,r)=O(r\log(2+n/r))=o(n)$ whenever $r=o(n)$.
+The assertions follow by substituting in \eqref{eq:time}.
+\end{proof}
+
+\subsection{Degree-constrained undirected spanning trees}
+For a symmetric matrix of undirected edge weights, orient each forest
+towards its specified roots. Its undirected degree satisfies
+\begin{equation}\label{eq:degree}
+ \deg_F(i)=d_i(F)+1-o_i(F).
+\end{equation}
+Thus an arbitrary allowed degree list $D_i$ is imposed by multiplying
+$w_i(o,d)$ by $\mathbf1[d+1-o\in D_i]$. Required or forbidden roots are
+also local restrictions. Requiring one designated root and forbidding
+all others gives spanning trees, with one orientation per tree.
+The decomposition itself need not be symmetric, provided $A$ is.
+
+\begin{corollary}[Arbitrary degree lists on dense graphs]\label{cor:trees}
+Theorems~\ref{thm:main} and~\ref{thm:uncond} count exactly all spanning
+trees of a symmetric sparse-plus-low-rank matrix satisfying arbitrary
+vertex-specific degree lists, with arbitrary rational local degree
+weights. They also count rooted forests with prescribed allowable root
+statuses and degree lists.
+
+In particular, if $F$ is any undirected forest, the exact number of
+degree-constrained spanning trees in $K_n\setminus E(F)$ is computable
+in polynomial time without the imported input. The same is true of
+the complete leaf-count histogram.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:degree}. For the final assertion use
+$S=-\operatorname{Adj}(F)$ and $UV^{\mathsf T}=J$, of rank one.
+The diagonal is immaterial to rooted forests.
+The histogram claim is justified in Section~\ref{sec:profiles}.
+\end{proof}
+
+\begin{remark}[The claimed contribution]
+The contribution is the combined exact weighted counting bound
+\eqref{eq:time}, together with its unconditional structural counterpart.
+Polynomial-time \emph{existence} of degree-constrained trees on
+unweighted bounded-clique-width classes is already supplied by
+Bojikian et al.~\cite{bojikian}; complement-of-forest decision is
+therefore not claimed as new. No claim about minimum-weight trees with
+arbitrary binary costs is made: exponentiating costs need not preserve
+the rank decomposition.
+\end{remark}
+
+\section{Source boundary}
+We use the snapshot \texttt{\sourcecommit} of the user-specified
+ProveIt collection, including its web catalog. The relevant prior
+packages are the degree-constrained forest compiler~\cite{priorforest},
+the sparse-plus-low-rank Hamiltonian routing kernel~\cite{priorhc},
+and the sparse-plus-low-rank permanent/hafnian algorithms~\cite{perhaf}.
+The user requested that their claimed results be accepted as correct.
+
+The only advanced algorithmic input needed below is the same uniform
+clique-contraction interface used by the latter packages. Its source
+chain points to the Anthropic bounded-width counting development
+catalogued in the web directory~\cite{web}.
+
+\begin{assumption}[Uniform clique contraction]\label{inp:clique}
+There is an effectively selectable increasing sequence of integers
+$K_j\ge2$, with $\log K_j=\Theta(2^j)$, and one uniform procedure for
+the following operation at every available $K=K_j$. Each unordered
+pair of sites has a shared $\lambda$-bit label $z_{ij}=z_{ji}$.
+Given query access to integer functions $W_i$ of their incident labels,
+whose absolute values are less than $2^B$, compute
+\[
+ \sum_{(z_{ij})}\prod_{i=1}^{K}
+ W_i((z_{ij})_{j\ne i})
+\]
+with operation count and state size at most
+\[
+ 2^{O(K^2\lambda/\sqrt{\log K})}
+ \bigl(K(\lambda+B+1)\bigr)^{O(K^2)}.
+\]
+Each counted operation is a query or a fixed polynomial-time
+operation on its state. The largest available level below a supplied
+bound is selectable in time polynomial in that bound.
+\end{assumption}
+
+The factorial identities, kernel, handling of arbitrary indegrees,
+truncation, and bit bounds are proved here. No new Lean verification
+is asserted. The lower-bound and ETH claims elsewhere in the catalog
+are not used in this derivation.
+
+\section{A cycle sieve with unrestricted incoming degree}
+\subsection{Cycle marking}
+Allow temporarily every vertex either to be a root or to choose
+exactly one outgoing arc. Loops are temporarily allowed. Such a
+functional directed graph is a rooted forest precisely when it has no
+directed cycle.
+
+Mark any subfamily of its directed cycles blue. Mark every other
+chosen arc red. Blue arcs have exactly one incoming and one outgoing
+arc at each blue vertex; a blue vertex has no outgoing red arc.
+Red arcs may enter \emph{any} vertex, including a blue vertex, and
+there is no restriction on red indegree.
+
+\begin{lemma}[Cycle sieve]\label{lem:sieve}
+Give a marked configuration its ordinary arc and local degree weights,
+multiplied by $(-1)^c$, where $c$ is the number of blue cycles.
+The sum over all marked configurations equals $Z(A,w)$.
+\end{lemma}
+\begin{proof}
+Fix the underlying functional graph, including all roots and arcs.
+Its total degree and root weights do not depend on which cycles are
+marked. If it has $q$ cycles, the sum of the extra signs is
+$\sum_{B\subseteq[q]}(-1)^{|B|}=(1-1)^q$.
+This is one for an acyclic graph and zero otherwise.
+\end{proof}
+
+For the blue vertex set $B$, its cycle cover contributes
+$(-1)^{|B|}\det A[B,B]$, since
+$(-1)^{|B|}\sgn(\pi)=(-1)^{c(\pi)}$.
+The remaining red outgoing choices are unrestricted functions to
+$[n]$, together with root choices; they are not matchings.
+This distinction is why the Hamiltonian completion formula alone
+does not solve the present problem.
+
+\subsection{Low-rank blue arcs}
+Put $D=UV^{\mathsf T}$. If $I,J\subseteq B$ have the same size, let
+$\iota_{I,J}:I\to J$ be the increasing bijection. The determinant
+expansion gives
+\begin{equation}\label{eq:rankexp}
+ \det A[B,B]=
+ \sum_{\substack{I,J\subseteq B\\|I|=|J|\le r}}
+ \det D[I,J]\!
+ \sum_{\tau:B\setminus I\overset{\sim}{\longrightarrow}B\setminus J}
+ \sgn(\tau\cup\iota_{I,J})
+ \prod_{i\in B\setminus I}S_{i,\tau(i)} .
+\end{equation}
+This follows by selecting the rows and columns taking entries of $D$
+in the ordinary determinant expansion. All larger minors vanish.
+Represent $\iota_{I,J}$ by $|I|$ fixed artificial blue arcs, each of
+weight one. An artificial arc is distinct from a sparse arc with the
+same endpoints. Artificial loops must also be retained.
+Their true dense contribution is the single outside factor
+$\det D[I,J]$, rather than the product of their individual entries.
+
+Since forest sums ignore the diagonal, we may set $S_{ii}=0$.
+The resulting matrix can differ from the specified $A$ on the
+diagonal only. Dense diagonal entries remain in the cycle sieve and
+cancel correctly, including artificial one-cycles.
+
+\section{Repeated-head factorial completion}
+\subsection{Local arrival polynomials}
+Introduce $z=(z_1,\ldots,z_r)$ and $y=(y_1,\ldots,y_r)$, and define
+\[
+ u_i(z)=\sum_a U_{ia}z_a,\qquad
+ v_i(y)=\sum_a V_{ia}y_a.
+\]
+For root indicator $o$, blue indicator $b$, and sparse red indegree
+$h$, put
+\begin{equation}\label{eq:arrival}
+ g_i(o,b,h;y)=
+ \sum_{k=0}^{n}
+ w_i(o,h+b+k)\frac{v_i(y)^k}{k!}.
+\end{equation}
+Zero values outside the degree-table range make this a finite
+polynomial of degree at most $n$. A blue vertex already has one
+incoming blue arc, which explains the shift by $b$.
+
+Define a linear functional on monomials by
+\begin{equation}\label{eq:phi}
+ \PhiF(z^\alpha y^\gamma)=
+ \begin{cases}
+ \prod_a\alpha_a!,&\alpha=\gamma,\\
+ 0,&\alpha\ne\gamma .
+ \end{cases}
+\end{equation}
+When $r=0$, the linear forms vanish and $\PhiF$ is the identity
+on constants.
+
+\begin{lemma}[Completion with repeated heads]\label{lem:completion}
+Fix a set $T$ of labelled red tails whose outgoing arcs are to be
+taken from $D$, prescribed roots $o_i$, and prescribed incoming
+degrees $d_i$ from all other arcs. Then
+\begin{align}
+ &\PhiF\left[
+ \prod_{i\in T}u_i(z)
+ \prod_{j=1}^{n}
+ \left(\sum_{k=0}^{n}w_j(o_j,d_j+k)
+              \frac{v_j(y)^k}{k!}\right)\right]\notag\\
+ &\hspace{1.5cm}=
+ \sum_{f:T\to[n]}
+ \left(\prod_{i\in T}D_{i,f(i)}\right)
+ \prod_{j=1}^n w_j(o_j,d_j+|f^{-1}(j)|).
+ \label{eq:completion}
+\end{align}
+\end{lemma}
+\begin{proof}
+Expand each outgoing factor $u_i$ by a color $a$.
+Let $\alpha_a$ be the number of tails of color $a$.
+Expanding $v_j(y)^k/k!$ gives the coefficient
+\[
+ \prod_a\frac{V_{ja}^{\kappa_{ja}}}{\kappa_{ja}!}
+ \quad\text{at }y_1^{\kappa_{j1}}\cdots y_r^{\kappa_{jr}},
+ \qquad \sum_a\kappa_{ja}=k.
+\]
+When $\sum_j\kappa_{ja}=\alpha_a$, the factorial functional contributes
+$\alpha_a!$. Dividing by $\prod_j\kappa_{ja}!$ is exactly the number
+of ways to distribute the labelled tails of color $a$ among the heads
+with those multiplicities. Unequal totals contribute zero. Summing
+the colors of each individual tail gives
+$D_{ij}=\sum_a U_{ia}V_{ja}$. Multiple tails may reach the same head,
+as required.
+\end{proof}
+
+\subsection{The polynomial reduction}
+Fix $I,J\subseteq[n]$, $|I|=|J|\le r$. Let
+$Q_{I,J}(z,y)$ be the following signed sum.
+Every sparse directed arc is absent, red, or blue, and each selected
+sparse arc contributes $S_{ij}$. The artificial arcs
+$i\to\iota_{I,J}(i)$ are fixed blue arcs. The blue arcs form disjoint
+directed cycles; a vertex has either no incident blue arc or exactly
+one incoming and one outgoing blue arc. Blue vertices have no red
+outgoing arc. A nonblue vertex has at most one red outgoing arc.
+Red heads are unrestricted. Each blue cycle contributes $-1$.
+If $h_i$ is the sparse red indegree, the local factor at vertex $i$ is
+\begin{equation}\label{eq:local}
+ \begin{cases}
+ g_i(0,1,h_i;y),& i\text{ is blue},\\
+ g_i(0,0,h_i;y),&
+       i\text{ is nonblue and has a sparse red outgoing arc},\\
+ g_i(1,0,h_i;y)+u_i(z)g_i(0,0,h_i;y),&
+       i\text{ is nonblue and has no sparse red outgoing arc}.
+ \end{cases}
+\end{equation}
+The two summands in the last line mean, respectively, a root and an
+unrouted dense red outgoing arc.
+
+For a polynomial $R(z,y)$ let $[R]_{\deg_y\le n}$ discard all monomials
+whose total $y$ degree exceeds $n$. Set
+\begin{equation}\label{eq:master}
+ P(z,y)=
+ \left[
+ \sum_{\substack{I,J\subseteq[n]\\|I|=|J|\le r}}
+       \det D[I,J]\,Q_{I,J}(z,y)
+ \right]_{\deg_y\le n}.
+\end{equation}
+
+\begin{proposition}[Exact identity]\label{prop:identity}
+One has $Z(A,w)=\PhiF(P)$. The total degree of $P$ in each of the
+two blocks $z,y$ is at most $n$. There are at most
+$\cD(n,r)^2$ minor pairs in \eqref{eq:master}.
+\end{proposition}
+\begin{proof}
+Apply the cycle sieve, the rank expansion \eqref{eq:rankexp},
+and Lemma~\ref{lem:completion}, in that order.
+The incoming blue contribution is always one at a blue vertex,
+whether its incoming arc was sparse or artificial, so
+\eqref{eq:arrival} assigns the correct total indegree.
+There are at most $n$ unrouted dense red tails; hence
+$\deg_z Q_{I,J}\le n$. Therefore $\PhiF$ kills every term
+with total $y$ degree greater than $n$, justifying the truncation.
+Finally a subset of $[n]$ of size at most $r$ embeds into a multiset
+of size $r$ from $\{0,\ldots,n\}$ by padding with zeros. The number
+of such multisets is $\binom{n+r}{r}$.
+\end{proof}
+
+\section{The routing kernel}
+\subsection{Boundary records}
+Fix ordinary rational values of $z$ and $y$. All local factors in
+\eqref{eq:local} are now rational numbers depending on local port
+states. Each undirected sparse bond carries two directed ports,
+each labelled absent, red, or blue. Thus a bond has a constant
+alphabet of at most nine states.
+
+Protect all vertices in $I\cup J$. Peel unprotected degree-zero and
+degree-one vertices of $G_S$. Retain the protected vertices and the
+vertices of degree at least three. Retain one anchor in every
+component that otherwise consists solely of degree-two vertices, and
+suppress each remaining degree-two corridor. The eliminated pieces
+are trees with at most two boundary bonds. Artificial arcs stay
+between protected vertices.
+
+A piece record specifies its boundary labels and a bijection from
+entering blue ports to exiting blue ports. There are at most two
+ports of each type, so the number of records is an absolute constant.
+Its coefficient is the sum of all realizing interior configurations,
+including $-1$ for every blue cycle closed wholly in that piece.
+Returning paths through the same boundary bond, including simultaneous
+returns at the two ends of a corridor, are retained.
+
+\begin{lemma}[Composition]\label{lem:composition}
+These records compose by matching port labels and concatenating blue
+routes. Multiply by $-1$ whenever this closes a blue circuit.
+No red connectivity record is needed.
+\end{lemma}
+\begin{proof}
+Every blue vertex has one incoming and one outgoing blue arc, so
+blue routes concatenate without branching. Every cycle closes
+at one and only one composition step. Red edges are unconstrained
+by connectivity before the final signed cancellation; only their
+outgoing capacity and their incoming count matter locally.
+\end{proof}
+
+\subsection{Polynomial-time tree processing}
+Arbitrary degrees in the original sparse graph cause no difficulty
+while eliminating a tree piece. Root the piece and process children
+one at a time. The state records the red outgoing capacity, the blue
+incoming/outgoing capacities, the constant-size routing record on
+the fixed exterior boundary, and the number of red arcs entering the
+current vertex from children processed so far. Only this last count
+is unbounded, and it ranges from zero to the original degree.
+Finalize the vertex by applying \eqref{eq:local}. Each child update
+is a convolution over a polynomial number of counts and a constant
+number of capacity and routing states.
+
+For a retained vertex $v$, absorb all pendant pieces into its local
+table. Do not leave one node per pendant tree in the kernel.
+If $v$ has $d$ surviving external ports, the resulting table can
+be represented as
+\begin{equation}\label{eq:decorated}
+ f_{v,\sigma}(h),\qquad 0\le h\le d ,
+\end{equation}
+where $h$ is the number of external red arcs entering $v$ and
+$\sigma$ records the special external incidences: either one red
+outgoing arc, or a blue incoming/outgoing pair, or neither.
+The table includes the sum of compatible internal roots, dense red
+outgoing choices, and internally closed blue returns.
+All dependence on identities or weights of selected external arcs
+can be charged to their bonds. Even if these identities are retained
+in $\sigma$, there are only $O((d+1)^2)$ choices.
+
+To compute \eqref{eq:decorated}, perform the same local tree dynamic
+program for each possible $h$ and special state. The relevant degree
+weight is shifted by $h$. There are polynomially many such entries
+and all are computed in polynomial time. Large indegrees are thus
+handled by local counters, rather than by a state space exponential
+in the number of deleted vertices.
+
+Retain the capacity-conditioned versions of these tables. In
+particular, also retain $f_{v,\mathrm{out}}(h)$, in which
+one red outgoing capacity at $v$ has been reserved for an additional
+outside monomer, with no weight assigned to that monomer yet.
+This excludes a root, a dense outgoing choice, an outgoing choice
+inside a pendant piece, and every blue state at $v$. It is computed by
+the same tree dynamic program. It must not be replaced by the
+already-summed table for an exterior with no selected outgoing port.
+
+\begin{lemma}[Structural kernel]\label{lem:kernel}
+For each minor pair $I,J$, the exact value $Q_{I,J}(z,y)$ is a product
+of polynomially computable scalar factors and the value of a signed
+routing network with
+\[
+ M=O(\beta+r+1)
+\]
+bonds and vertices. Bond alphabets are constant. Corridor nodes have
+constant-size routing tables. Every other node has the decorated
+cardinality form \eqref{eq:decorated}. All coefficients have bit
+length polynomial in $L$ and in the bit lengths of $z,y$.
+\end{lemma}
+\begin{proof}
+In a component without protected vertices, after leaf deletion the
+number of vertices of degree at least three is at most
+$2\beta-2$, except that a pure cycle needs one anchor.
+With $p$ protected vertices, the same degree-sum identity gives
+$O(\beta+p)$ retained vertices and corridors. Tree components without
+protected vertices are scalars. Here $p\le2r$, and the artificial
+arcs add at most $r$ bonds.
+
+The preceding dynamic program computes all eliminated pieces and
+absorbs pendant trees. Each coefficient is a sum over at most
+exponentially many configurations on the original $n$ vertices, each
+formed from polynomial-bit rational factors and factorial
+denominators. Its binary length is polynomial in the explicit input.
+The bound counts interfaces, not the size of the deleted pieces.
+\end{proof}
+
+\section{Separating arbitrary high-degree cardinality weights}
+The existing Hamiltonian routing solver can branch on all occupied
+ports at a high-degree node because that model permits only two.
+Here many incoming red ports may be occupied simultaneously.
+The following elementary separation is the additional ingredient.
+
+\begin{lemma}[Cardinality-weight separation]\label{lem:sep}
+For every function $f:\{0,\ldots,d\}\to\Q$, there are rational numbers
+$c_0,\ldots,c_d$, computable in polynomial bit time, such that
+\begin{equation}\label{eq:sep}
+ f(h)=\sum_{\ell=0}^{d}c_\ell(\ell+1)^h
+ \qquad(0\le h\le d).
+\end{equation}
+Their bit lengths are polynomial in $d$ and the encoding length of
+the values of $f$.
+\end{lemma}
+\begin{proof}
+Solve the transposed Vandermonde system on the distinct nonzero nodes
+$1,\ldots,d+1$. Its determinant is the nonzero integer
+$\prod_{1\le i<j\le d+1}(j-i)$. Exact elimination, or Cramer's rule
+with the usual determinant magnitude bound, gives the bit estimate.
+\end{proof}
+
+For a fixed term in \eqref{eq:sep}, the factor $(\ell+1)^h$ splits
+into one factor $\ell+1$ for each selected incoming red port.
+The node no longer couples these port choices.
+
+\begin{lemma}[Removing high-degree cardinality nodes]\label{lem:high}
+A kernel with $M$ bonds from Lemma~\ref{lem:kernel} is a sum of at most
+$2^{O(\ff(M))}$ signed routing instances with maximum degree
+$O(\log^2(M+2))$, constant bond alphabets, and polynomial-time local
+entry evaluation. The additional rational coefficient lengths are
+polynomial in the original encoding.
+\end{lemma}
+\begin{proof}
+Put $d_*=\lceil\log^2(M+2)\rceil$ and handle bounded $M$ directly.
+At each original node of degree $d>d_*$, branch on $\sigma$ in
+\eqref{eq:decorated}, at most $O((d+1)^2)$ possibilities. Thus its
+possible external red outgoing arc and its possible blue
+incoming/outgoing pair are fixed. Apply Lemma~\ref{lem:sep} to
+$f_{v,\sigma}$ and branch on its $d+1$ terms.
+
+Within one branch the remaining incident red choices factor
+independently. Absorb the corresponding unary weights into the other
+ends of the bonds. All blue darts incident with the high node are
+already fixed; retain only their fixed connection, of degree at most
+two. For an adjacent corridor table this is a constant-size tensor
+contraction; retain its resulting boundary message, which need not
+be a fixed arrival shift. At an adjacent original vertex, fixed incoming red
+arcs simply shift its incoming counter. Optional outgoing red arcs
+to the eliminated high nodes are mutually exclusive because there
+is at most one red outgoing arc; their weights add to a local
+outgoing monomer option. These updates are polynomial-time local
+operations. Incompatible high-to-high choices are discarded.
+
+More explicitly, let $m_v$ be the sum of the optional red-outgoing
+weights from a surviving vertex $v$ to eliminated high nodes.
+In the exterior state with no already-selected red or blue outgoing
+port, its new coefficient is
+\[
+ f_{v,\mathrm{none}}(h)
+   +m_v f_{v,\mathrm{out}}(h).
+\]
+Any fixed incoming count shift is applied to both arguments.
+Other exterior capacity states receive no such extra term.
+Thus the update adds one new outgoing alternative, using its
+capacity-conditioned table; it does not multiply independent factors
+against an already-aggregated no-outgoing table. These conditioned
+tables can either be retained or recomputed from the original
+pendant-piece dynamic program.
+
+No free high-degree coupling remains. Fixed blue connections are
+retained for the global cycle signs, including cycles that close
+only after further low-node routing. The number of branches is
+bounded by $\prod_{v:d_v>d_*}O((d_v+1)^3)$. Since
+$\sum_v d_v=2M$ and $\log(d+1)/d$ decreases for large $d$,
+\[
+ \log(\text{number of branches})
+ =O\left(\frac{M\log(d_*+1)}{d_*}\right)
+ =O(\ff(M)).
+\]
+Lemma~\ref{lem:sep} supplies the claimed bit bounds.
+\end{proof}
+
+\section{Fast evaluation of the signed kernel}
+\subsection{Making blue signs local}
+For completeness, we give the sign mechanism needed to use ordinary
+clique contraction. It is the finite-routing method of
+\cite{priorhc}, and is unaffected by the extra local cardinality
+weights once Lemma~\ref{lem:high} has been applied.
+
+A selected directed blue channel is a \emph{dart}. Following the
+local blue route at its head defines a permutation $\pi$ of the
+selected dart set $\mathcal B$. Its cycles are the remaining blue
+cycles. Hence
+\[
+ (-1)^{c(\pi)}=(-1)^{|\mathcal B|}\sgn(\pi).
+\]
+The first factor is charged locally at the tail of each dart.
+Partition the network nodes into ordered groups $G_1,\ldots,G_K$.
+Order dart objects by their head group and then by fixed dart ID.
+For a permutation arc $d\mapsto b$, use its target dart $b$ as
+the arc ID. Its source group is the tail group of $b$, and its
+target group is the head group of $b$; both can be read locally
+from the physical dart.
+
+Let $h_{ij}$ be the parity of the number of selected blue darts from
+$G_i$ to $G_j$. Reorder the permutation arcs first into row-major
+group-pair order, then into column-major group-pair order, and finally
+into target-object order. The first and last reorderings have signs
+$a_i$ and $b_i$ evaluable in the corresponding individual groups.
+The middle reordering swaps blocks, so
+\begin{equation}\label{eq:sign}
+ \sgn(\pi)=
+ (-1)^{\sum_{i<i',\,j>j'}h_{ij}h_{i'j'}}
+ \prod_{i=1}^{K}a_i b_i .
+\end{equation}
+Only the $K^2$ parity bits are global; in particular no remote
+predecessor information is needed to evaluate $b_i$.
+
+\begin{lemma}[Cardinality routing contraction]\label{lem:solver}
+Under Accepted Input~\ref{inp:clique}, a kernel in
+Lemma~\ref{lem:kernel}, of $M$ bonds and binary description length
+$L'$, can be evaluated exactly in
+\[
+ (L'+1)^{O(1)}2^{O(\ff(M))}
+\]
+bit time. Without the input, direct enumeration takes
+$(L'+1)^{O(1)}2^{O(M)}$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:high} and consider one resulting branch.
+Work first modulo a prime $p$ of polynomial magnitude in $L'$.
+The local tables and rational factors can first be cleared of their
+denominators; exact reconstruction is discussed below.
+
+Choose the largest available $K\le M^{1/20}$. The spacing of available
+levels implies $\log K=\Theta(\log M)$ and $K\ge M^\eta$ for an
+absolute $\eta>0$, for sufficiently large $M$.
+The polylogarithmic-degree nodes can be grouped so that each group
+has $O(M/K)$ incidences and each pair of different groups has
+$O(M/K^2)$ bonds. One deterministic construction is to balance
+incidence weights into $g=3K^8$ initial clusters, each with total
+degree $O(M/g)$, and enumerate all assignments of these clusters to
+$K$ groups. The elementary second-moment argument used in
+\cite{priorhc} shows that one assignment has the stated bounds.
+Its enumeration cost is
+$2^{O(K^8\log K)}\poly(L')=2^{O(\ff(M))}\poly(L')$.
+Fixed and isolated scalar factors do not create free incidence
+choices.
+
+For each of the $2^{K^2}$ matrices $h$, encode the free
+crossing-bond states by labels of
+$\lambda=O(1+M/K^2)$ bits on group pairs. Reject invalid padding.
+At a group, enumerate its internal states, check its local
+conditions and its outgoing parity row, and multiply its weights
+by $a_i b_i$ and its share of $(-1)^{|\mathcal B|}$.
+This query costs $\poly(L')2^{O(M/K)}$. Return the residue as an
+integer in $[0,p)$, so $B=O(\log(L'+2))$ in the accepted interface.
+Multiply the resulting clique contraction by the outside sign
+in \eqref{eq:sign} and sum over $h$.
+
+Here $K^2\lambda=O(M)$ and $\log K=\Theta(\log M)$.
+The main source cost is therefore $2^{O(\ff(M))}$.
+The logarithm of its secondary factor is at most
+\[
+ O\bigl(K^2(\log(M+2)+\log\log(L'+3))\bigr)
+   =O(\ff(M)+\log(L'+3)).
+\]
+The last estimate follows, for example, from
+$a\log(1+x)=O(a\log(a+2)+x)$ with $a=K^2$.
+The parity enumeration, query evaluation, branch count, and fixed
+polynomial simulation overhead are absorbed by the same bound.
+
+For exact rational output, clear the polynomially many denominators
+in the local tables and perform reconstruction modulo polynomially
+many polynomial-sized primes. A product of common local denominators
+has polynomial bit length in $L'$. The integer contraction has
+polynomial output bit length, because it has $2^{O(M)}$ terms, each
+a product of at most polynomially many encoded factors. Standard
+signed Chinese remaindering therefore has only polynomial overhead.
+
+There is a single polynomial-bit common denominator for
+\emph{all} high-node branches. To see this before branching, choose
+one common denominator $\delta_v$ for all the polynomially many
+entries of each prebranch local table. At a high node of degree $d$,
+the coefficients in Lemma~\ref{lem:sep} have denominators dividing
+$\delta_v\Delta_d$, where $\Delta_d$ is the integer determinant of
+the Vandermonde matrix on $1,\ldots,d+1$. Each branch chooses exactly
+one such coefficient at that node. All additional port multipliers
+are integer powers of the interpolation nodes. Consequently the
+product of the $\delta_v$, the finitely many bond denominators, and
+one $\Delta_d$ per high node clears every branch simultaneously.
+Its bit length is polynomial, independently of the exponential
+number of branches. Scaling the prebranch tables by these local
+factors gives integer tables directly. Polynomial bit length of
+individual summands alone would not establish this common-denominator
+claim.
+
+For the unconditional statement, enumerate the constant-alphabet
+kernel bond states and the constant routing choices, compute the
+blue dart permutation directly, and evaluate each local cardinality
+table. This uses $2^{O(M)}$ configurations; high-degree interpolation
+is unnecessary for this fallback.
+\end{proof}
+
+\section{Truncation, interpolation, and bit complexity}\label{sec:interp}
+\subsection{Why the truncation cannot be skipped}
+Each local arrival polynomial has degree at most $n$, but their
+product can have total $y$ degree $n^2$. Interpolating the raw
+polynomial in $r$ variables at that degree would introduce
+$\binom{n^2+r}{r}$, which would not give the asserted
+$r\log(2+n/r)$ dependence. Merely observing that $\PhiF$ later discards
+high degrees does not justify ignoring them in the evaluations.
+
+\begin{lemma}[Low-degree truncation]\label{lem:trunc}
+For any fixed rational $z,y$, the value
+$[Q_{I,J}]_{\deg_y\le n}(z,y)$ is a rational linear combination
+of $n^2+1$ evaluations of $Q_{I,J}(z,t y)$ at the integers
+$t=0,\ldots,n^2$. The coefficients and their bit lengths are
+computable in polynomial time in $n$.
+\end{lemma}
+\begin{proof}
+The univariate polynomial $R(t)=Q_{I,J}(z,t y)$ has degree at most
+$n^2$. Recover it by exact univariate interpolation and apply the
+linear functional $R\mapsto\sum_{k=0}^{n}[t^k]R$.
+Equivalently, apply that functional to the Lagrange basis at the
+listed nodes. All nodes and degrees are polynomial in $n$;
+Vandermonde determinant bounds give polynomial coefficient
+bit lengths. This functional is exactly the desired homogeneous
+truncation evaluated at $t=1$.
+\end{proof}
+
+\subsection{Simplex interpolation}
+Let
+\[
+ \mathcal A=\{\alpha\in\N^r:|\alpha|\le n\},
+ \qquad |\mathcal A|=\cD(n,r).
+\]
+A polynomial of total degree at most $n$ in each block is determined
+by its values on $\mathcal A\times\mathcal A$. Use the basis
+$N_\alpha(z)N_\gamma(y)$, where
+$N_\alpha(z)=\prod_a\binom{z_a}{\alpha_a}$.
+The evaluation matrix is triangular, with diagonal one, under
+coordinatewise order. Its coefficients are finite differences:
+\[
+ c_{\alpha,\gamma}=
+ \sum_{\xi\le\alpha,\,\eta\le\gamma}
+ (-1)^{|\alpha|-|\xi|+|\gamma|-|\eta|}
+ \binom{\alpha}{\xi}\binom{\gamma}{\eta}P(\xi,\eta).
+\]
+The sum of absolute binomial multipliers is at most $2^{2n}$.
+Expanding the falling factorials, and then applying
+\eqref{eq:phi}, costs $\cD(n,r)^{O(1)}$ operations on rational numbers
+of polynomial bit length. The factorial denominators divide
+$(n!)^2$ at the interpolation stage; the local arrival factors can
+have a larger common denominator, but its bit length remains
+polynomial in $L$.
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:uncond}]
+Evaluate \eqref{eq:master} at the $\cD(n,r)^2$ simplex grid points.
+For each of at most $\cD(n,r)^2$ minor pairs, use
+Lemma~\ref{lem:trunc}, Lemma~\ref{lem:kernel}, and
+Lemma~\ref{lem:solver}. This gives
+\[
+ (L+1)^{O(1)}\cD(n,r)^{O(1)}
+       2^{O(\ff(\beta+r+1))}
+\]
+with the accepted input, or the same expression with
+$2^{O(\beta+r+1)}$ unconditionally.
+The outside minors are obtained by polynomial-time rational
+linear algebra.
+
+All evaluation points have polynomial magnitude in $n$:
+the simplex coordinates are at most $n$, and the extra truncation
+coordinate at most $n^2$. The linear forms, factorials, local
+degree weights, tree messages, and high-degree interpolation
+coefficients therefore have polynomial bit length in $L$.
+For an explicit crude bound, after common-denominator clearing each
+original configuration has a product of at most polynomially many
+numbers with polynomial bit length; there are at most
+$16^n3^{n(n-1)}(n!)^2$ sparse-color/permutation choices before pruning.
+The logarithm of this overestimate is polynomial in $L$.
+It suffices both for exact reconstruction and for subsequent
+interpolation.
+
+The sums over minor pairs also have a uniform polynomial-bit
+denominator: if $\delta$ is the product of all input denominators,
+every raw expansion coefficient has denominator dividing a fixed
+power $\delta^{O(n^2)}(n!)^n$. This follows directly from
+\eqref{eq:arrival}, the degree bounds, and the determinant expansion.
+The integer evaluation points do not change it. The additional
+univariate and simplex interpolation denominators are chosen once
+for their fixed grids and have polynomial bit length. Thus no
+least-common-multiple growth proportional to the number of minor
+pairs or evaluation points is hidden in the bit bound.
+
+For nonnegative $a,b$, $\ff(a+b)\le\ff(a)+\ff(b)$, because its
+denominator increases. Hence
+$\ff(\beta+r+1)\le\ff(\beta)+r+1$.
+For $1\le r\le n$, $\cD(n,r)\ge2^r$, so the extra $2^{O(r+1)}$
+is absorbed into the binomial factor. For $r=0$ it is constant.
+Apply Proposition~\ref{prop:identity} and the simplex interpolation
+to obtain the required exact rational.
+Rank compression preserves $D$ and $S$, so it preserves $\beta$.
+\end{proof}
+
+\section{Profiles and individual marginals}\label{sec:profiles}
+\begin{corollary}[Complete polynomially bounded profiles]\label{cor:profiles}
+Let each vertex have an integer statistic
+$a_i(o,d)\in[0,P]$, explicitly supplied, where $P$ is polynomial in
+$L$. The complete polynomial
+\[
+ \sum_F\left(\prod_{ij\in F}A_{ij}\right)
+ \prod_i w_i(o_i,d_i)\,
+ X^{\sum_i a_i(o_i,d_i)}
+\]
+is computable with the bound \eqref{eq:time}, or \eqref{eq:uncond},
+and polynomial additional overhead. A fixed number of statistics
+has the same property when the product of their ranges is polynomial.
+In particular all leaf counts, all root counts, and their joint
+profile are available within the same exponential factor.
+\end{corollary}
+\begin{proof}
+Evaluate at $nP+1$ integer values of $X$, replacing each local weight
+by $w_i(o,d)X^{a_i(o,d)}$, and interpolate. The new bit lengths and
+number of evaluations are polynomial. For leaves use
+$a_i(o,d)=\mathbf1[d+1-o=1]$ in the undirected setting, with the
+usual separate convention for an isolated one-vertex tree.
+For roots use $a_i(o,d)=o$.
+\end{proof}
+
+\begin{corollary}[Every individual edge participation weight]\label{cor:edge}
+Within the same asymptotic bounds one can compute, for every $i\ne j$,
+\[
+ Z_{ij}=\sum_{F:\,i\to j\in F}
+ \left(\prod_{ab\in F}A_{ab}\right)
+ \prod_v w_v(o_v,d_v).
+\]
+If all forest weights are nonnegative and $Z>0$, the exact marginal
+probabilities are $Z_{ij}/Z$. Individual root and degree marginals
+are also available by polynomially many local table restrictions.
+\end{corollary}
+\begin{proof}
+The forest sum is affine in every arc entry. Therefore
+\[
+ Z_{ij}=A_{ij}\bigl(Z(A+E_{ij},w)-Z(A,w)\bigr).
+\]
+Adding $E_{ij}$ increases low-rank width by at most one and does not
+change $S$ or $\beta$; the ratio
+$\cD(n,r+1)/\cD(n,r)=(n+r+1)/(r+1)$ is polynomial.
+There are $O(n^2)$ calls. If necessary compress rank back to at most
+$n$. In the symmetric undirected case perturb both orientations,
+using rank at most two: no forest contains both orientations of
+the same edge, so the polynomial remains affine in that shared
+edge weight.
+\end{proof}
+
+\begin{remark}[Sampling boundary]
+Individual marginals do not by themselves prove an exact sampler
+with the original parameter bound. Repeated arbitrary edge
+conditioning can change the sparse support or increase rank.
+No such sampler is asserted here.
+\end{remark}
+
+\section{Verification and scope}
+The standard-library Python verifier \texttt{verify\_forest.py}
+uses exact rational arithmetic. It independently checks:
+\begin{enumerate}[leftmargin=2em]
+\item the repeated-head factorial identity against exhaustive dense
+      head assignments (75 cases);
+\item the complete rank-expanded blue-cycle formula against direct
+      rooted-forest enumeration (44 cases, 7,421 colored
+      configurations), including signed rational weights, reciprocal
+      arcs, zero rank, artificial loops, prescribed roots, and
+      unrelated local degree weights;
+\item Vandermonde cardinality separation and the resulting weighted
+      star identity (13 cases, degrees zero through twelve);
+\item the univariate low-degree truncation functional (7 cases).
+\end{enumerate}
+All checks passed with the recorded deterministic seed. These are
+finite algebraic checks, not a proof of the complexity bounds and
+not an implementation of the imported subexponential clique solver.
+The kernel and running time are justified by the arguments above.
+
+The novelty search examined the pinned package statements and the
+closest sparse-plus-low-rank and degree-constrained forest papers.
+It also located the ICALP 2026 study of spanning trees with degree
+constraints~\cite{bojikian}. The combined exact counting theorem,
+with the joint rank and feedback-edge dependence above, was not
+found in those inspected sources. The derivation is new relative to
+the inspected catalog; worldwide priority is not certified.
+
+\begin{center}
+\begin{tabular}{@{}p{0.30\textwidth}p{0.60\textwidth}@{}}
+\toprule
+Component & Status\\
+\midrule
+Fast clique contraction & Imported premise, accepted as requested\\
+Cycle cancellation and rank expansion & Elementary identities, proved here\\
+Repeated-head completion & Proved here, independently checked\\
+Cardinality-weight separation & Proved here, independently checked\\
+Tree/corridor kernel & Proved finite-state and local-count construction\\
+Exact truncation and bit recovery & Proved here, truncation checked\\
+Global historical priority & Not certified\\
+Machine-checked formal proof & Not supplied\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{catalog}
+V. Reshetnikov, \emph{ProveIt theorem collection}, snapshot
+\texttt{\sourcecommit}, December 2, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems}.
+
+\bibitem{web}
+ProveIt web catalog, \emph{Anthropic: $k$-CNF counting and ETH},
+same snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}.
+
+\bibitem{priorhc}
+ProveIt, \emph{Exact Hamiltonian-cycle sums with a low-rank part and
+few feedback edges}, same snapshot, especially the finite routing
+kernel and signed clique-contraction proof.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/main.tex}.
+
+\bibitem{priorforest}
+ProveIt, \emph{Rank-compressed signed tensor networks for exact
+degree-constrained forest counting}, same snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/degree_constrained_forests/forest.tex}.
+
+\bibitem{perhaf}
+ProveIt, \emph{Subexponential exact permanents and hafnians of
+sparse-plus-low-rank matrices}, same snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/sparse_lowrank_exact_research/main.tex}.
+
+\bibitem{bojikian}
+N. Bojikian, A. Firbas, R. Ganian, H. P. Hoang, and K. Szil\'agyi,
+\emph{Fine-Grained Complexity of Computing Degree-Constrained
+Spanning Trees}, ICALP 2026, LIPIcs 374, 38:1--38:14.
+\url{https://doi.org/10.4230/LIPIcs.ICALP.2026.38}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,58 @@
+FORMALIZATION PLAN (NOT COMPILED LEAN CODE)
+
+The mathematical dependency boundary should remain explicit.
+Do not silently declare the new conclusions as axioms.
+
+1. Imported algebraic-complexity layer
+   - Define matrix multiplication tensors and tensor restriction.
+   - Import the exact all-field rectangular asymptotic-rank law.
+   - Import the curved-simplex exact asymptotic sum formula.
+   - Import the correspondence between the matrix exponent and algorithms.
+   - Import or prove monotonicity and subadditivity for direct sums.
+
+2. Elementary real-analysis layer
+   - Define eta(alpha), D(alpha), and the price set K.
+   - Prove the variational formula for eta and convexity of K.
+   - Prove the symmetric parameterization alpha(t).
+   - Derive the exact one-variable batch formula.
+   - Prove the quadratic maximization identity, including r=1 and d=1.
+   - Prove the finite-grid estimate from exact squared-distance loss.
+   - Prove the two-budget Holder inequality, including zero exponents.
+   - Optimize q A(t)+B(t) exactly; establish its domain and endpoint bounds.
+   - Verify Psi(1)=49/45 and Psi(q)>=q on [0,9/8].
+
+3. Finite algebra layer
+   - Represent S as a finite product of matrix algebras.
+   - Represent each radical coordinate by (source, target, copy, row, col).
+   - Define multiplication (a,x)(b,y)=(ab,ay+xb).
+   - Prove associativity, identity, and J^2=0.
+   - Formalize concatenation and stacking as linear equivalences.
+   - Construct the three tensor restrictions and the direct-sum compiler.
+
+4. Circuit layer
+   - Define formal rational straight-line programs.
+   - Prove generic regular-point existence over an infinite extension.
+   - Track coefficients in F[u,v]/(u^2,v^2).
+   - Prove the rank<=2s bilinearization lemma using the division identity.
+   - Formalize the finite profile-mesh argument for uniform upper bounds.
+
+5. Inversion layer
+   - Prove the inverse formula for S semidirect J.
+   - Establish coordinate-function independence modulo affine functions
+     through an independent scaling variable.
+   - Compute the mixed inverse coefficient at an arbitrary regular unit.
+   - Show its linear equivalence to (X,Y) -> XY+YX.
+   - Formalize the disjoint-block support restrictions for left action,
+     right action/opposite algebra, and semisimple square products.
+   - Handle d=1 and d=2 through the independent dimension lower bound.
+
+6. Quantitative and asymptotic packaging
+   - Define B(A), H(A), D, Q and zero-width conventions.
+   - Prove B<=arank(A)<=3B.
+   - Prove the arithmetic classifications and the exact q-frontier.
+   - Treat rational-q monomial witnesses first; then add general
+     convergent dimension profiles if desired.
+
+The accompanying Python checks implement finite portions of layers 2 and 3,
+and selected inversion identities. No claim is made that this outline has
+been translated to a checked theorem-prover development.

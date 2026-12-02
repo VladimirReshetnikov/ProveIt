@@ -1,0 +1,858 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{graphicx,xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\br}{\underline{\mathrm R}}
+\newcommand{\MM}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\Mat}{\mathrm M}
+\newcommand{\Cmul}{\mathsf C_{\mathrm{mul}}}
+\newcommand{\Cinv}{\mathsf C_{\mathrm{inv}}}
+\newcommand{\prof}{\mathcal B}
+\newcommand{\cost}{\mathcal H}
+\newcommand{\ww}{w}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\Var}{Var}
+\title{Multiplication and inversion beyond the semisimple quotient\\[4pt]
+  \large A sharp \(49/45\) law for square-zero radicals,\\
+  complete complexity profiles, and optimal one-dimensional batching}
+\author{Research note prepared for Vladimir Reshetnikov and the ProveIt project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We accept the exact rectangular matrix-multiplication law and asymptotic
+sum formula in the supplied ProveIt theorem collection. From them we
+derive a sharp complexity classification for every split algebra
+\(A=S\ltimes J\) with \(J^2=0\), in supplied matrix-block coordinates.
+The number of simple blocks and all radical multiplicities may grow.
+A one-variable variational quantity \(\prof(A)\) determines the
+asymptotic tensor rank within a factor of three and the total arithmetic
+complexity up to a subpolynomial factor in \(D=\dim A\).
+Writing \(Q=\sum_i d_i^{9/4}\) for the asymptotic rank of
+\(S=\prod_i\Mat_{d_i}(\F)\) and \(q=\log_D Q\), we prove the sharp
+worst-case frontier
+\[
+ \Psi(q)=1+\frac{4q^2}{9(9-4q)},\qquad 0\le q\le9/8.
+\]
+In particular, \(Q\le D\) permits, and sometimes requires, exponent
+\(49/45\) for the whole algebra. An explicit extremal family has
+\(D=n^9+n^8+1\), \(Q=n^9+1\), and multiplication cost
+\(n^{49/5+o(1)}\). The proof also gives an exact one-dimensional
+asymptotic-rank formula for rectangular batches with two equal
+dimensions, a sharp \(\Theta(\sqrt{\log N})\) amortization law, and
+optimal universal spectral grids. Inversion has the same complete
+profile and sharp frontier over every field. All new implications are proved
+here. The accepted inputs, computational model, and limits of the
+novelty claim are stated explicitly.
+\end{abstract}
+
+{\small\tableofcontents}
+\clearpage
+
+\section{Main result and a concrete example}\label{sec:overview}
+
+The central phenomenon is that a large ideal whose own products all
+vanish can still create a substantial multiplication cost through its
+interaction with the rest of the algebra.
+Consider
+\begin{equation}\label{eq:examplealgebra}
+ A_{p,r}=
+ \left\{\begin{pmatrix}a&X\\0&cI_r\end{pmatrix}:
+   a\in\Mat_p(\F),\ X\in\Mat_{p,r}(\F),\ c\in\F\right\}.
+\end{equation}
+An element is represented by the \(p^2+pr+1\) coordinates of
+\((a,X,c)\); the scalar matrix \(cI_r\) is implicit.
+Multiplication is
+\begin{equation}\label{eq:exampleproduct}
+ (a,X,c)(b,Y,e)=(ab,\ aY+eX,\ ce).
+\end{equation}
+The ideal consisting of the \(X\)-blocks satisfies \(J^2=0\).
+The semisimple quotient is \(\Mat_p(\F)\times\F\).
+Nevertheless, the product \(aY\) is an arbitrary
+\(p\times p\) by \(p\times r\) matrix product.
+
+Set \(p=n^4\) and \(r=n^5\). Then
+\[
+ D=\dim A_{p,r}=n^9+n^8+1,\qquad
+ Q=p^{9/4}+1=n^9+1\le D.
+\]
+Under the accepted rectangular law, multiplying \(aY\) has exact
+exponent
+\[
+ 4+5+\frac{4^2}{4\cdot5}=\frac{49}{5}
+ \quad\hbox{in }n.
+\]
+Consequently, the whole algebra has arithmetic exponent \(49/45\)
+in its dimension \(D\), while multiplication in its quotient has
+exponent \(1\) in \(D\).
+This example alone is a rectangular reduction. The main result is that
+\emph{no split square-zero algebra with the same quotient budget can
+have a larger exponent}, even when the number of its matrix blocks and
+radical summands grows without bound.
+
+\begin{theorem}[Sharp input-scale quotient budget]\label{thm:headline}
+Fix a field \(\F\) and accept the inputs of \cref{sec:inputs}.
+For every split square-zero algebra in the structural coordinates of
+\cref{sec:model}, with \(D\ge2\) and \(Q\le D\),
+\[
+ \Cmul(A)\le C_{\eps,\F}D^{49/45+\eps}
+ \qquad\text{for every fixed }\eps>0.
+\]
+The exponent \(49/45\) is optimal. The family
+\(A_{n^4,n^5}\) satisfies \(Q\le D\) and
+\[
+ \Cmul(A_{n^4,n^5})=D^{49/45+o(1)}.
+\]
+The constants in the upper bound are independent of the number of
+blocks, their dimensions, and the radical multiplicities.
+\end{theorem}
+
+More generally, the optimal worst-case exponent at quotient exponent
+\(q\) is \(\Psi(q)\) in \cref{thm:frontier}. This is a worst-case
+envelope; algebras with the same value of \(q\) need not have the same
+cost. A finer profile in \cref{thm:classification} describes each family.
+
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Quotient exponent \(q\) & Sharp whole-algebra exponent \(\Psi(q)\)
+ & Approximate value\\
+\midrule
+\(0\) & \(1\) & \(1.000000\)\\
+\(1/2\) & \(64/63\) & \(1.015873\)\\
+\(3/4\) & \(25/24\) & \(1.041667\)\\
+\(1\) & \(49/45\) & \(1.088889\)\\
+\(9/8\) & \(9/8\) & \(1.125000\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Model, accepted inputs, and provenance}\label{sec:inputs}
+
+\subsection{What is assumed}
+
+The repository was inspected at commit
+\texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}.
+Both \texttt{docs/theorems/packages} and
+\texttt{docs/theorems/web} were examined.
+The relevant accepted inputs are the all-field rectangular exponent
+law recorded in web family 379.6 and the exact asymptotic sum formula
+in the package \texttt{asymptotic\_sum\_formula}
+\cite{catalog-matrix,catalog-sum}.
+They are treated as true as requested; this paper proves new
+consequences rather than re-proving those inputs.
+
+For a tensor \(T\), let \(\mathrm R_\F(T)\) be its tensor rank and
+\[
+ \ar_\F(T)=\lim_{k\to\infty}\mathrm R_\F(T^{\otimes k})^{1/k}
+\]
+its asymptotic rank. Corresponding legs are grouped in tensor powers.
+The tensor \(\MM{a}{b}{c}\) represents multiplication of an
+\(a\times b\) matrix by a \(b\times c\) matrix.
+All logarithms below are natural unless a base is displayed.
+
+For \(\alpha\in\R_{\ge0}^3\), define
+\[
+ \eta(\alpha)=
+ \begin{cases}
+ (\alpha_1^{-1}+\alpha_2^{-1}+\alpha_3^{-1})^{-1},
+       &\alpha_1\alpha_2\alpha_3>0,\\
+ 0,&\text{otherwise},
+ \end{cases}
+ \qquad
+ \mathcal D(\alpha)=\alpha_1+\alpha_2+\alpha_3-\eta(\alpha),
+\]
+and \(K=\{\alpha\ge0:\mathcal D(\alpha)\le1\}\).
+
+\paragraph{Accepted input S (exact sum formula).}
+For every field and every finite list of positive integer triples,
+\begin{equation}\label{eq:inputsum}
+ \ar_\F\left(\bigoplus_i\MM{a_i}{b_i}{c_i}\right)
+ =\max_{\alpha\in K}
+   \sum_i(a_ib_i)^{\alpha_1}
+          (b_ic_i)^{\alpha_2}(c_ia_i)^{\alpha_3}.
+\end{equation}
+This is Theorem C of the cited package, derived there from the
+catalogued rectangular law.
+
+\paragraph{Accepted input M (rectangular algorithms).}
+The exact formal arithmetic exponent for matrix multiplication is
+the homogeneous support function associated with
+\cref{eq:inputsum}. For the repeated-dimension profiles needed here,
+\begin{equation}\label{eq:omegaspecial}
+ \Omega(a,a,c)=
+ \begin{cases}
+ 2a,&0\le c\le a/2,\\
+ a+c+a^2/(4c),&c>a/2,
+ \end{cases}\qquad a,c\ge0.
+\end{equation}
+The value at \(a=c=0\) is zero.
+In particular \(\omega_\F=9/4\).
+For each fixed dimension profile and every positive exponent slack,
+formal arithmetic algorithms achieve that exponent plus the slack.
+\Cref{lem:uniform} supplies the uniform finite-dimension consequence
+actually used in this paper.
+
+We use the standard rank facts that restrictions cannot increase
+asymptotic rank, that \(\ar(T)\le\br(T)\le\mathrm R(T)\), and
+that asymptotic rank is the maximum of normalized spectral points
+\cite{catalog-sum,blaser}.
+In particular
+\begin{equation}\label{eq:sumsubadd}
+ \ar(U\oplus V)\le\ar(U)+\ar(V).
+\end{equation}
+No additivity assertion for arbitrary overlapping tensor sums is used.
+
+\subsection{The algebra and its representation}\label{sec:model}
+
+Fix positive integers \(d_1,\ldots,d_s\) and nonnegative integers
+\(m_{ij}\). Set
+\begin{equation}\label{eq:algebra}
+ S=\prod_{i=1}^s\Mat_{d_i}(\F),\qquad
+ J=\bigoplus_{i,j=1}^s\Mat_{d_i,d_j}(\F)^{m_{ij}},
+ \qquad A=S\ltimes J.
+\end{equation}
+The action of \(S\) is ordinary matrix multiplication on each side,
+and
+\begin{equation}\label{eq:mul}
+ (a,x)(b,y)=(ab,\ ay+xb).
+\end{equation}
+Thus \(J^2=0\), \(A/J=S\), and \(J=\rad(A)\).
+The algebra is supplied in these coordinates. Its multiplication
+table is specified by the dimensions and incidences, and all element
+coordinates are explicit.
+
+This form also describes any split square-zero algebra once a
+semisimple section and the corresponding bimodule coordinates have
+been supplied. To see the bimodule statement directly, use the
+central idempotents \(e_i\) to decompose \(J=\bigoplus e_iJe_j\),
+then matrix units identify
+\(e_iJe_j\cong\Mat_{d_i,d_j}(\F)\otimes_\F V_{ij}\).
+Choosing a basis of \(V_{ij}\) gives \(m_{ij}\).
+We do not include the cost of finding this decomposition or of an
+arbitrary dense change of basis.
+
+Define
+\begin{align}
+ D&=\sum_i d_i^2+\sum_{i,j}m_{ij}d_id_j,&
+ Q&=\sum_i d_i^{9/4},\label{eq:DQ}\\
+ r_i&=\sum_jm_{ij}d_j,&
+ c_i&=\sum_jm_{ji}d_j.\label{eq:widths}
+\end{align}
+Then
+\begin{equation}\label{eq:mass}
+ \sum_i d_ir_i=\sum_i d_ic_i=\dim J,\qquad
+ Q\ge\dim S,\qquad 1\le Q\le D^{9/8}.
+\end{equation}
+The last inequality follows from
+\(\sum_i(d_i^2)^{9/8}\le(\sum_i d_i^2)^{9/8}\).
+Input S gives \(\ar(S)=Q\), by choosing
+\(\alpha=(3/8,3/8,3/8)\) and using the square law on each summand.
+
+\paragraph{Cost model.}
+\(\Cmul(A)\) is the minimum total number of scalar
+\(+,-,\times,/\) operations in a straight-line program computing
+multiplication as a formal rational identity. Field constants and
+wiring are allowed; divisions have nonzero denominators as rational
+functions. The field is fixed while the algebra dimensions grow.
+Over finite fields this is a formal arithmetic model, not an
+arbitrary Boolean circuit for the finite input table.
+The same convention applies to inversion on the open set of units.
+
+An assertion \(C(A)=B(A)D^{o(1)}\) means
+\(\log(C(A)/B(A))/\log D\to0\), uniformly at exponent level through
+the bounds stated for every fixed \(\eps>0\). It does not assert a
+practical near-optimal implementation or an effective procedure for
+discovering the imported matrix-multiplication kernels.
+
+\section{One-dimensional spectral geometry for batches}\label{sec:batches}
+
+\begin{theorem}[Exact repeated-dimension batch formula]\label{thm:batch}
+For every field and every finite list \(d_i,r_i\ge1\),
+\begin{equation}\label{eq:batch}
+ \ar_\F\left(\bigoplus_i\MM{d_i}{d_i}{r_i}\right)
+ =\max_{0\le t\le1}\sum_i d_i^{1+t}r_i^{1-t^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The variational identity
+\(\eta(\alpha)=\min_{\lambda_j\ge0,\ \sum\lambda_j=1}
+\sum_j\alpha_j\lambda_j^2\) follows by weighted Cauchy--Schwarz
+and extends to zero coordinates by continuity.
+Consequently \(\eta\) is concave, \(\mathcal D\) is convex, and
+\(K\) is convex. Also
+\(\eta(\alpha)\le(\sum_j\alpha_j)/9\), so \(K\) is compact.
+
+For a repeated-dimension tensor, the objective in
+\cref{eq:inputsum} is
+\[
+ (d_i^2)^{\alpha_1}(d_ir_i)^{\alpha_2+\alpha_3}.
+\]
+Replacing \((\alpha_1,\alpha_2,\alpha_3)\) by
+\((\alpha_1,(\alpha_2+\alpha_3)/2,(\alpha_2+\alpha_3)/2)\)
+preserves every summand and stays in \(K\).
+A nonzero symmetric point can be scaled to \(\mathcal D=1\)
+without decreasing any summand.
+Every symmetric boundary point is
+\begin{equation}\label{eq:curve}
+ \alpha(t)=
+ \left(\frac{t+t^2}{2},\frac{1-t^2}{2},\frac{1-t^2}{2}\right),
+ \qquad 0\le t\le1.
+\end{equation}
+Indeed, for a point \((u,v,v)\), use \(t=u/(u+v)\);
+normalization gives exactly \cref{eq:curve}.
+Direct calculation gives
+\[
+ \eta(\alpha(t))=\frac{t(1-t)}2,\qquad
+ \mathcal D(\alpha(t))=1,
+\]
+including the limiting endpoints under the boundary convention.
+Substitution into \cref{eq:inputsum} proves the formula.
+\end{proof}
+
+For \(d,r\ge1\), let
+\begin{equation}\label{eq:weight}
+ \ww(d,r)=\max_{0\le t\le1}d^{1+t}r^{1-t^2}
+ =
+ \begin{cases}
+ d^2,&r\le\sqrt d,\\
+ dr\exp\bigl((\log d)^2/(4\log r)\bigr),&r>\sqrt d.
+ \end{cases}
+\end{equation}
+Set \(\ww(d,0)=0\). The singleton case of \cref{thm:batch}
+identifies \(\ww(d,r)\) with \(\ar(\MM ddr)\).
+Writing \(a=\log d\), \(c=\log r\), its log spectral profile is
+\[
+ f(t)=a+c+at-ct^2.
+\]
+If the maximizer is interior, \(t_*=a/(2c)\) and
+\begin{equation}\label{eq:quadraticloss}
+ \max f-f(t)=c(t-t_*)^2.
+\end{equation}
+
+\subsection{A sharp amortization law}
+
+\begin{theorem}[Square-root logarithmic amortization]\label{thm:amortization}
+For \(m\ge1\), \(L\ge1\), consider nonempty batches of at most \(m\)
+tensors \(\MM{d_i}{d_i}{r_i}\), each with log asymptotic rank at
+most \(L\). The supremum of
+\[
+ \frac{\sum_i\ar(\MM{d_i}{d_i}{r_i})}
+      {\ar(\bigoplus_i\MM{d_i}{d_i}{r_i})}
+\]
+is
+\[
+ \Theta\bigl(\min\{m,1+\sqrt L\}\bigr),
+\]
+with absolute constants, uniformly over fields.
+The same order holds for exactly \(m\) tensors, allowing repetitions.
+If instead all dimensions are at most \(N\ge2\), the answer is
+\(\Theta(\min\{m,1+\sqrt{\log N}\})\).
+\end{theorem}
+
+\begin{proof}
+For the upper bound, include both endpoints in a uniform grid
+\(\mathcal T\subset[0,1]\) of mesh at most \(1/\sqrt L\).
+It has \(O(1+\sqrt L)\) points.
+Since \(c_i\le f_i(0)\le\max f_i\le L\),
+\cref{eq:quadraticloss} shows that every individual maximum is
+approximated within one in logarithm; endpoint maxima are exact.
+Thus
+\[
+ \sum_i e^{\max f_i}
+ \le e\sum_{t\in\mathcal T}\sum_i e^{f_i(t)}
+ \le e|\mathcal T|\max_t\sum_i e^{f_i(t)}.
+\]
+The ratio is also at most \(m\), since the joint rank is at least
+every individual rank.
+
+For sharpness, take \(h=\Theta(\min\{m,\sqrt L\})\) centers
+\(u_j\in[1/4,1/2]\) separated by at least \(1/\sqrt L\).
+For sufficiently large \(L\), set
+\[
+ a_j=\frac{2Lu_j}{(1+u_j)^2},\qquad
+ c_j=\frac{L}{(1+u_j)^2},\qquad
+ d_j=\lfloor e^{a_j}\rfloor,\quad r_j=\lfloor e^{c_j}\rfloor.
+\]
+Before rounding,
+\begin{equation}\label{eq:gaussianprofiles}
+ f_j(t)=L-\frac{L}{(1+u_j)^2}(t-u_j)^2.
+\end{equation}
+Here \(a_j\ge8L/25\), \(c_j\ge4L/9\).
+The inequality
+\(0\le x-\log\lfloor e^x\rfloor\le2e^{-x}\)
+for sufficiently large \(x\) shows that rounding decreases every
+\(f_j(t)\), uniformly in \(t\), by at most
+\(\delta_L=6e^{-8L/25}\).
+Hence every individual rank lies between
+\(e^{L-\delta_L}\) and \(e^L\).
+On the other hand,
+\[
+ \sum_j e^{f_j(t)}
+ \le e^L\sum_j e^{-(4L/9)(t-u_j)^2}
+ \le C_0e^L
+\]
+for an absolute \(C_0\), because the centers are separated by
+\(1/\sqrt L\). This last Gaussian sum is bounded by grouping
+centers according to their integer distance from \(t\sqrt L\)
+and comparing \(\sum_{k\ge0}e^{-4k^2/9}\) with an integral.
+The exact formula \cref{eq:batch} proves a ratio \(\Omega(h)\).
+Nearly equal repetition counts give exactly \(m\) tensors, reducing
+the ratio by at most an absolute factor. Bounded \(L\) is absorbed
+in the constants.
+
+For dimension cap \(N\), use \(L=(9/4)\log N\) for the upper
+bound. For the lower construction take \(L=\log N\), since
+all the constructed logarithmic dimensions are at most \(L\).
+\end{proof}
+
+The unrestricted rectangular batches in the earlier catalogue
+package have worst-case factor \(\Theta(\log N)\)
+\cite{catalog-batch}. The repeated-dimension family forced by radical
+actions has the smaller, sharp factor \(\Theta(\sqrt{\log N})\).
+This compares asymptotic tensor ranks. It is not a claim of a
+one-shot speedup of the same factor in total arithmetic operations.
+
+\subsection{Optimal universal grids}
+
+\begin{theorem}[Whole-batch approximation]\label{thm:grid}
+For \(L\ge1\), \(0<\eps\le1\), a grid of
+\(O(1+\sqrt{L/\eps})\) values of \(t\), independent of the batch,
+approximates the right-hand side of \cref{eq:batch} within a factor
+\(e^\eps\), provided every individual log rank is at most \(L\).
+For sufficiently large \(L\) and
+\(64e^{-L/4}\le\eps\le1\), any fixed set of test prices \(\alpha\in K\) with
+this guarantee, even for singleton integer tensors, has
+\(\Omega(\sqrt{L/\eps})\) elements.
+\end{theorem}
+
+\begin{proof}
+Let \(Z(t)=\sum_i e^{f_i(t)}\), \(F(t)=\log Z(t)\), and
+\(p_i=e^{f_i}/Z\). Direct differentiation gives
+\[
+ F''(t)=-2\sum_i p_ic_i+
+          \Var_p(a_i-2c_it)\ge-2L.
+\]
+At an interior global maximum \(t_*\), \(F'(t_*)=0\).
+Integrating the second-derivative bound gives
+\(F(t)\ge F(t_*)-L(t-t_*)^2\).
+A grid containing the endpoints with mesh at most
+\(\sqrt{\eps/L}\) therefore suffices.
+This argument approximates the maximum of the entire sum;
+it does not interchange sum and maximum.
+
+For the lower bound, use the rounded singleton construction
+\cref{eq:gaussianprofiles} for every center \(u\in[1/4,1/2]\).
+Any spectral price can be symmetrized and normalized as in
+\cref{thm:batch}, in a batch-independent way, to some
+\(\alpha(t)\) which dominates it on this family.
+For large \(L\), \(\delta_L\le\eps\).
+If the price approximates the singleton centered at \(u\),
+\[
+ L-\frac{L}{(1+u)^2}(t-u)^2\ge L-\delta_L-\eps,
+\]
+so \(|t-u|\le\sqrt{9\eps/(2L)}\).
+Each price covers only an interval of length
+\(O(\sqrt{\eps/L})\); covering \([1/4,1/2]\) requires the
+claimed number. Every center produces an admissible integer shape,
+so rounding does not leave a gap in this covering argument.
+\end{proof}
+
+With binary integer dimensions, this yields an FPTAS for the
+asymptotic-rank value of the batch. Use log-sum-exp evaluation and
+rational approximations to logarithms and exponentials with total
+logarithmic error \(O(\eps)\). The number of elementary-function
+terms is \(O(m(1+\sqrt{L/\eps}))\); their required precision is
+polynomial in the dimension bit lengths, \(\log m\), and
+\(\log(1/\eps)\). This estimates the rank invariant and does not
+construct the tensor decompositions.
+
+\section{Complete profiles for multiplication}\label{sec:classification}
+
+Using the widths in \cref{eq:widths}, define
+\begin{align}
+ B_L&=\max_{0\le t\le1}\sum_{i:r_i>0}d_i^{1+t}r_i^{1-t^2},
+ &
+ B_R&=\max_{0\le t\le1}\sum_{i:c_i>0}d_i^{1+t}c_i^{1-t^2},
+ \label{eq:BLR}\\
+ \prof(A)&=\max\{Q,B_L,B_R\},&
+ \cost(A)&=Q+\sum_i\ww(d_i,r_i)+\sum_i\ww(d_i,c_i).
+ \label{eq:profiles}
+\end{align}
+An empty batch has value zero.
+
+\begin{theorem}[Complete asymptotic classification]\label{thm:classification}
+For every algebra \cref{eq:algebra}, without a bound on the number
+of blocks or summands,
+\begin{equation}\label{eq:rankclassification}
+ \prof(A)\le\ar_\F(A)\le Q+B_L+B_R\le3\prof(A).
+\end{equation}
+For \(D\ge2\), in the supplied structural coordinates,
+\begin{equation}\label{eq:circuitclassification}
+ c\,\prof(A)\le\Cmul(A)
+ \le C_{\eps,\F}\prof(A)D^\eps
+ \qquad(\eps>0).
+\end{equation}
+Equivalently, every growing family has
+\(\Cmul(A)=\prof(A)D^{o(1)}\). The explicit nonvariational
+profile satisfies
+\begin{equation}\label{eq:Hbounds}
+ \prof(A)\le\cost(A)\le
+ C\sqrt{\log(2D)}\,\prof(A),
+\end{equation}
+and also gives the valid bounds
+\[
+ \frac{c\cost(A)}{\sqrt{\log(2D)}}\le\Cmul(A)
+ \le C_{\eps,\F}\cost(A)D^\eps.
+\]
+\end{theorem}
+
+\begin{proof}[Structural reduction and asymptotic rank]
+For fixed \(i\), concatenate all radical matrices in \(e_iJ\).
+The left action \(ay\) is precisely a batch
+\[
+ L=\bigoplus_{i:r_i>0}\MM{d_i}{d_i}{r_i}.
+\]
+For the right action, stack the matrices ending at \(i\).
+This gives
+\[
+ R=\bigoplus_{i:c_i>0}\MM{c_i}{d_i}{d_i},
+\]
+which is cyclically equivalent, as a tensor, to the
+repeated-dimension batch in \(B_R\).
+Setting \(x=b=0\), \(a=y=0\), or \(x=y=0\) in
+\cref{eq:mul} restricts the multiplication tensor to \(L\), \(R\),
+or the semisimple product. Their asymptotic ranks are
+\(B_L,B_R,Q\), respectively. This proves the lower bound in
+\cref{eq:rankclassification}.
+
+Conversely, take the direct sum of those three computations with
+independent input and output copies. Duplicate the original inputs
+into the required copies, and sum the two radical outputs.
+This realizes multiplication in \(A\) as a restriction of
+\(S\oplus L\oplus R\).
+Equation \cref{eq:sumsubadd} now gives the upper bound.
+\end{proof}
+
+\begin{lemma}[Bilinearization of a rational computation]\label{lem:bilinear}
+If a formal rational straight-line program uses \(s\) nonscalar
+multiplications and divisions to compute a bilinear map, the
+rank of its multiplication tensor over an infinite extension of
+the field is at most \(2s\).
+\end{lemma}
+\begin{proof}
+Choose a basepoint where all denominators are nonzero and substitute
+independent variations \(ux\) and \(vy\) in the two input groups.
+At every register track coefficients of
+\(1,u,v,uv\), writing them \(z_{00},z_{10},z_{01},z_{11}\).
+The first variations are linear forms in \(x\) or \(y\).
+An addition creates no new product of such forms.
+A multiplication creates at most two.
+For division \(z=h/k\), coefficient comparison gives
+\[
+ z_{11}=
+ \frac{h_{11}-z_{00}k_{11}-z_{10}k_{01}-z_{01}k_{10}}{k_{00}},
+\]
+again creating at most two rank-one bilinear products.
+All output mixed coefficients are linear combinations of those
+at most \(2s\) products. Because the target is bilinear, its mixed
+coefficient is the target itself.
+No factorial or division by the characteristic occurs.
+If the original field is finite, the regular point may be chosen
+over an infinite extension; the accepted inputs hold over that
+extension as well.
+\end{proof}
+
+\begin{lemma}[Uniform rectangular upper bounds]\label{lem:uniform}
+Fix a field and \(\eps>0\).
+For all \(D\ge2\), \(1\le d,r\le D\), multiplication
+\(\MM ddr\) has an arithmetic algorithm of cost at most
+\(C_{\eps,\F}D^\eps\ww(d,r)\).
+The same holds for cyclic permutations of the dimensions.
+\end{lemma}
+\begin{proof}
+Normalize the log dimensions by \(\log D\), giving profiles
+\((a,a,c)\) in a compact square \(0\le a,c\le1\).
+Round upward to a fixed rational mesh of spacing \(\delta>0\).
+Only finitely many rounded profiles occur.
+For each, select an algorithm within a fixed positive slack of
+its infimum exponent, as permitted by input M.
+These finitely many kernels can be hardwired with one common
+constant.
+The function \(\Omega\) is a homogeneous support function, hence
+monotone and subadditive. Increasing each dimension exponent by
+at most \(\delta\) raises \(\Omega\) by at most
+\(\delta\Omega(1,1,1)=9\delta/4\).
+Choose the mesh and the kernel slack so that their sum is less
+than \(\eps\); zero padding proves the assertion.
+\end{proof}
+
+\begin{proof}[Arithmetic bounds in \cref{thm:classification}]
+The lower bound follows from \cref{lem:bilinear} and
+\cref{eq:rankclassification}, using the field extension if needed.
+For the upper bound compute the quotient products, every
+concatenated left product, and every stacked right product.
+\Cref{lem:uniform} bounds the total by
+\(C_{\eps,\F}D^\eps\cost(A)\).
+The final additions cost \(O(D)\), which is absorbed because
+\(Q\ge\dim S\) and \(\ww(d,r)\ge dr\), so \(\cost(A)\ge D\).
+
+The singleton log ranks are at most \((9/4)\log D\).
+Applying \cref{thm:amortization} to the left and right batches
+gives \cref{eq:Hbounds}. Apply the upper estimate with
+\(\eps/2\), and absorb \(\sqrt{\log(2D)}\) into \(D^{\eps/2}\).
+This proves \cref{eq:circuitclassification}.
+\end{proof}
+
+\begin{remark}[What is classified]
+Equation \cref{eq:rankclassification} is a constant-factor result
+for the asymptotic rank of each fixed algebra tensor.
+It does not claim an exact value for that invariant.
+Equation \cref{eq:circuitclassification} is an exact exponent
+classification for arbitrary growing algebra families.
+Tensor powers of a square-zero algebra need not themselves have
+square-zero radical, so these statements must not be conflated.
+\end{remark}
+
+\section{The sharp quotient-budget frontier}\label{sec:frontier}
+
+\begin{theorem}[Complete sharp frontier]\label{thm:frontier}
+For \(D\ge2\), put \(q=\log Q/\log D\).
+Then \(0\le q\le9/8\), and
+\begin{equation}\label{eq:frontier}
+ \Psi(q)=1+\frac{4q^2}{9(9-4q)}
+\end{equation}
+satisfies
+\begin{equation}\label{eq:frontierbounds}
+ \prof(A)\le2D^{\Psi(q)},\qquad
+ \ar_\F(A)\le5D^{\Psi(q)},\qquad
+ \Cmul(A)\le C_{\eps,\F}D^{\Psi(q)+\eps}.
+\end{equation}
+For every \(q_0\in[0,9/8]\) there is a family with
+\[
+ \log_D Q\longrightarrow q_0,\qquad
+ \Cmul(A)=D^{\Psi(q_0)+o(1)},\qquad
+ \ar_\F(A)=D^{\Psi(q_0)+o(1)}.
+\]
+For rational \(q_0\), clearing denominators gives explicit
+integer-power dimension formulas.
+\end{theorem}
+
+\begin{lemma}[Two-budget inequality]\label{lem:holder}
+If \(u_i,v_i\ge0\), \(A,B\ge0\), and \(A+B\ge1\), then
+\[
+ \sum_i u_i^A v_i^B
+ \le\left(\sum_i u_i\right)^A
+      \left(\sum_i v_i\right)^B,
+\]
+with endpoint conventions obtained by continuity when necessary.
+\end{lemma}
+\begin{proof}
+Normalize both sums to one, and put \(\sigma=A+B\).
+For \(A,B>0\), H\"older gives
+\[
+ \sum_i u_i^A v_i^B
+ \le(\sum_i u_i^\sigma)^{A/\sigma}
+    (\sum_i v_i^\sigma)^{B/\sigma}\le1,
+\]
+since \(\sigma\ge1\). The endpoints follow directly.
+\end{proof}
+
+\begin{proof}[Upper frontier]
+Consider \(B_L\). For rows with \(r_i<d_i\), the individual
+weight is at most \(d_i^{9/4}\), by padding to a square product.
+Their total contribution at every \(t\) is therefore at most \(Q\).
+For the remaining rows let
+\[
+ u_i=d_i^{9/4},\qquad v_i=d_ir_i,\qquad
+ A(t)=\frac49(t+t^2),\quad B(t)=1-t^2.
+\]
+For \(0\le t\le1/2\),
+\begin{equation}\label{eq:reparameterize}
+ d_i^{1+t}r_i^{1-t^2}=u_i^{A(t)}v_i^{B(t)},\qquad
+ A(t)+B(t)=1+\frac{t(4-5t)}9\ge1.
+\end{equation}
+The log profile for \(r_i\ge d_i\) is nonincreasing for
+\(t\ge1/2\). Thus the maximum of their sum occurs in
+\([0,1/2]\). By \cref{lem:holder} and \cref{eq:mass},
+\[
+ \sum_{i:r_i\ge d_i}u_i^{A(t)}v_i^{B(t)}
+ \le Q^{A(t)}D^{B(t)}
+ =D^{\,1+(4q/9)t+(4q/9-1)t^2}.
+\]
+This is a concave quadratic in \(t\).
+Its maximum on \([0,1/2]\) is at
+\[
+ t_q=\frac{2q}{9-4q},
+\]
+which lies in that interval because \(q\le9/8\).
+Its value is \(\Psi(q)\).
+Consequently
+\[
+ B_L\le Q+D^{\Psi(q)},\qquad
+ B_R\le Q+D^{\Psi(q)}.
+\]
+Finally \(\Psi(q)\ge q\) throughout the interval. For example,
+\[
+ \Psi(q)-q=
+ \frac{40(q-9/8)(q-9/5)}{81-36q}\ge0.
+\]
+Hence \(\prof(A)\le2D^{\Psi(q)}\) and
+\[
+ \ar(A)\le Q+B_L+B_R
+ \le3Q+2D^{\Psi(q)}\le5D^{\Psi(q)}.
+\]
+The arithmetic estimate follows from
+\cref{thm:classification}.
+\end{proof}
+
+\begin{proof}[Sharpness and the \(49/45\) case]
+Let \(\alpha=4q_0/9\), so \(0\le\alpha\le1/2\), and use
+\cref{eq:examplealgebra} with
+\[
+ p=\max(1,\lfloor n^\alpha\rfloor),\qquad
+ r=\max(1,\lfloor n^{1-\alpha}\rfloor).
+\]
+Then \(D=n^{1+o(1)}\) and \(Q=n^{q_0+o(1)}\);
+at \(q_0=0\), \(Q=2\) and the same logarithmic conclusion holds.
+Multiplication contains the restriction \(\MM ppr\).
+Its asymptotic rank has exponent
+\[
+ \alpha+(1-\alpha)+\frac{\alpha^2}{4(1-\alpha)}
+ =1+\frac{4q_0^2}{9(9-4q_0)}.
+\]
+The lower arithmetic bound follows by bilinearization; the matching
+upper bound follows from the frontier or from
+\cref{eq:exampleproduct}.
+For \(q_0=1\), take \(p=n^4,r=n^5\) instead of fractional
+powers. Then \(Q=n^9+1\le D=n^9+n^8+1\), proving
+\cref{thm:headline}.
+\end{proof}
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=.92\linewidth]{figures/frontier.pdf}
+ \caption{The exact worst-case frontier \(\Psi(q)\).
+ The lower dashed line is the baseline
+ \(\max\{1,q\}\) from input dimension and quotient multiplication.
+ The shaded gap measures the possible additional exponent forced by
+ the radical actions. Every point of the upper curve is attained
+ asymptotically by the explicit family \cref{eq:examplealgebra}.
+ This plot is an illustration of the proved formula.}
+ \label{fig:frontier}
+\end{figure}
+
+\input{inversion}
+
+\section{Relation to prior work and verification}\label{sec:scope}
+
+\paragraph{What comes from the catalogue.}
+The value \(9/4\), the full rectangular exponent law, and the
+curved-simplex sum formula are accepted inputs
+\cite{catalog-matrix,catalog-sum}.
+The catalogue already gives the asymptotic-rank formula \(Q\)
+for semisimple algebras and a general lower bound
+\(\max\{\dim A,Q\}\) for an algebra with a radical.
+It also gives sharp logarithmic amortization for unrestricted
+rectangular batches \cite{catalog-batch}.
+
+\paragraph{The new deductions.}
+The contributions here are the full radical-action profile
+\(\prof(A)\), its constant-factor rank classification and exact
+arithmetic exponent, the uniform sharp frontier \(\Psi(q)\) with
+the \(49/45\) extremum, the multiplication--inversion equivalence
+for this full class, and the exact one-dimensional batching
+formula with sharp square-root logarithmic amortization and
+optimal universal grids.
+The proof permits an arbitrarily growing incidence pattern; it
+does not rely on a fixed number of blocks.
+
+\paragraph{Historical context.}
+Reducing algebra multiplication through its structure is classical.
+In particular, Riffelmacher's 1983 paper explicitly studies
+algebras whose nilpotent ideals square to zero and relates their
+multiplicative complexity to matrix multiplication
+\cite{riffelmacher}. We do not claim the first such structural
+reduction. The claimed advance is the sharp profile and quantitative
+frontier obtained from the accepted new rectangular law.
+The inspected catalogue and a targeted literature search did not
+reveal these statements. That is a scoped novelty assessment,
+not a proof of worldwide priority.
+
+\paragraph{Verification artifacts.}
+The archive includes a reproducible symbolic and finite-instance
+verification script. It checks the spectral-curve normalization,
+the optimization giving \(\Psi\), the \(49/45\) identity, the
+quadratic discretization loss, randomized budget inequalities, and
+the concatenation/stacking reduction over several finite fields.
+The reference algebra implementation is elementary and is intended
+to verify semantics; it does not implement the accepted fast
+matrix-multiplication algorithms.
+Numerical checks support reproducibility and do not replace the
+proofs. The accompanying formalization plan is an outline;
+no compiled Lean proof is claimed.
+
+\paragraph{Representation and asymptotics.}
+The arithmetic upper bounds assume the displayed structural
+coordinates. A dense conversion from an arbitrary basis can
+cost more and is outside the theorem.
+The results concern formal scalar arithmetic complexity and
+asymptotic tensor rank. They do not establish corresponding
+unconditional Boolean, bit-complexity, numerical-stability, or
+machine-time bounds.
+The \(D^{o(1)}\) notation records an infimum of attainable
+exponents, with arbitrary fixed positive slack in the algorithms.
+
+\begin{thebibliography}{9}
+\bibitem{catalog-matrix}
+OpenAI mathematics repository, \emph{The matrix multiplication exponent
+is nine fourths} and the exact rectangular comparator.
+Snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6};
+catalogued in ProveIt, web family 379.6.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Pinned catalogue entry}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Exact rectangular statement}.
+
+\bibitem{catalog-sum}
+ProveIt research package, \emph{The exact asymptotic sum formula for
+matrix multiplication}, especially Theorems B and C, the imported
+input R, and the algebra corollary.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{catalog-batch}
+ProveIt research package, \emph{Sharp logarithmic amortization for
+heterogeneous matrix multiplication batches: optimal spectral
+discretization and a fully polynomial approximation scheme},
+2 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/heterogeneous_matrix_batches/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{riffelmacher}
+D.~Riffelmacher, \emph{Multiplicative complexity and algebraic structure},
+Journal of Computer and System Sciences \textbf{26}(1) (1983), 92--106.
+\href{https://doi.org/10.1016/0022-0000(83)90023-5}{doi:10.1016/0022-0000(83)90023-5}.
+
+\bibitem{blaser}
+M.~Bl\"aser, \emph{Fast matrix multiplication},
+Theory of Computing Graduate Surveys \textbf{5} (2013), 1--60.
+\href{https://doi.org/10.4086/toc.gs.2013.005}{doi:10.4086/toc.gs.2013.005}.
+\end{thebibliography}
+\end{document}

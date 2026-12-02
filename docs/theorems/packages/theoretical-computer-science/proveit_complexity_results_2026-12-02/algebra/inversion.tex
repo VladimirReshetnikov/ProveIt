@@ -1,0 +1,122 @@
+\section{Inversion has exactly the same exponent}\label{sec:inversion}
+
+Let \(\Cinv(A)\) denote the formal rational-map circuit complexity
+of inversion. A circuit represents the inverse on its dense
+regular subset of the unit locus. Requiring one straight-line
+program whose intermediate denominators remain nonzero at every
+unit is a different condition and is not imposed here.
+
+\begin{theorem}[Multiplication--inversion equivalence]\label{thm:inverse}
+For every split square-zero algebra in the stated coordinates,
+\[
+ c\,\prof(A)\le\Cinv(A)\le
+ C_{\eps,\F}\prof(A)D^\eps\qquad(\eps>0).
+\]
+Thus multiplication and inversion have the same exponent on every
+growing family. In particular \(\Psi(q)\) is also the sharp
+worst-case frontier for inversion, and \(49/45\) is optimal when
+\(Q\le D\). The result includes characteristic two.
+\end{theorem}
+
+\begin{proof}[Upper bound]
+The inverse has the exact expression
+\[
+ (a,x)^{-1}=(a^{-1},-a^{-1}xa^{-1}).
+\]
+Invert the semisimple blocks, then perform the left and right
+action batches already analyzed. The usual block Schur-complement
+formula gives a formal matrix-inversion algorithm of exponent
+\(9/4+\eps\): its recurrence has two half-size inversions and
+a constant number of half-size matrix products. It is an identity
+of rational maps on the generic regular domain.
+The quotient inversions cost at most \(C_{\eps,\F}QD^\eps\);
+the two actions cost at most
+\(C_{\eps,\F}\cost(A)D^\eps\).
+Apply \cref{eq:Hbounds} and absorb the square-root logarithm
+into an arbitrarily small exponent slack.
+\end{proof}
+
+\begin{proof}[Lower bound]
+Let \(s\) be the circuit's number of nonscalar multiplications and
+divisions. First \(s\ge D\), even if affine operations and affine
+output readouts are free.
+Indeed, the \(D\) coordinate functions of inversion are linearly
+independent modulo the affine input functions. If
+\[
+ \lambda(u^{-1})+\mu(u)+c=0
+\]
+for linear functionals \(\lambda,\mu\), replace \(u\) by \(zu\),
+where \(z\) is an independent nonzero scalar.
+The resulting Laurent polynomial has terms of degrees
+\(-1,1,0\), so each coefficient vanishes.
+Inversion maps the open unit set onto itself, forcing
+\(\lambda=0\) and then \(\mu=c=0\).
+Each nonscalar gate contributes at most one new function to the
+span modulo affine inputs, proving \(s\ge D\).
+This argument may be made over an infinite extension of \(\F\).
+
+Choose a unit \(u_0\) at which the circuit is regular.
+The mixed coefficient under \(u=u_0+zH+wK\) is
+\[
+ J_{u_0}(H,K)
+ =u_0^{-1}Hu_0^{-1}Ku_0^{-1}
+  +u_0^{-1}Ku_0^{-1}Hu_0^{-1}.
+\]
+The coefficient propagation in \cref{lem:bilinear} shows that
+this tensor has ordinary rank at most \(2s\).
+The invertible linear substitutions
+\(H=u_0X,\ K=u_0Y\), followed by right multiplication of the
+output by \(u_0\), give
+\begin{equation}\label{eq:jordan}
+ J_{u_0}(u_0X,u_0Y)u_0=XY+YX.
+\end{equation}
+Hence the Jordan multiplication tensor has rank at most \(2s\).
+This uses formal mixed coefficients, not division by \(2\), so it
+remains valid in characteristic two. It also avoids specializing
+any circuit denominator at the identity.
+
+We extract almost the entire left-action batch from this tensor.
+For every \(d_i\ge2\), choose disjoint coordinate sets
+\(U_i,V_i\) of size \(k_i=\lfloor d_i/2\rfloor\).
+Let \(N_i\) be arbitrary on \(U_i\times V_i\) and zero elsewhere.
+For \(d_i=1\), put \(N_i=0\) and let \(V_i\) be the singleton.
+In the two Jordan arguments use \((N,0)\) and \((0,X)\).
+Restrict each radical block \(X_{ij}\) to
+\(V_i\times V_j\), and set blocks with \(d_i=1\) at their
+source to zero. Then \(X_{ij}N_j=0\), while the output in
+\(U_i\times V_j\) is \(N_iX_{ij}\).
+Simultaneously this realizes
+\[
+ L'=\bigoplus_{i:d_i\ge2,\ r_i>0}
+      \MM{k_i}{k_i}{r_i'},\qquad
+ r_i'=\sum_jm_{ij}|V_j|.
+\]
+Here \(k_i\ge d_i/3\), \(r_i'\ge r_i/3\).
+The original large-source batch is a restriction of
+\(L'\otimes\MM333\).
+Monotonicity and submultiplicativity of asymptotic rank give
+\[
+ B_{L,\mathrm{large}}\le3^{9/4}\ar(L')\le3^{9/4}(2s).
+\]
+The omitted scalar-source rows have total rank
+\(\sum_{d_i=1}r_i\le D\le s\).
+Thus \(B_L=O(s)\).
+Apply the same argument to the opposite algebra, using matrix
+transposition to interchange incoming and outgoing modules.
+Inversion is unchanged as a map under reversal of multiplication,
+so \(B_R=O(s)\) as well.
+
+Finally, in each semisimple block with \(d_i\ge3\), choose three
+coordinate sets of size \(h_i=\lfloor d_i/3\rfloor\).
+Support \(X\) in block \((1,2)\) and \(Y\) in block \((2,3)\).
+The \((1,3)\) output of \(XY+YX\) is the arbitrary square
+product \(XY\), with reverse product zero.
+Since \(h_i\ge d_i/5\), the direct-sum square formula implies
+\[
+ \sum_{d_i\ge3}d_i^{9/4}\le5^{9/4}(2s).
+\]
+The size-one and size-two blocks contribute at most
+\(2^{1/4}D\), already bounded by \(2^{1/4}s\).
+Therefore \(Q=O(s)\).
+Together these prove \(\prof(A)=O(s)\), as required.
+\end{proof}
