@@ -240,6 +240,19 @@ private theorem readPrimeWeights (p D : PTm k) (w : Fin 5 → PTm k) :
     readIte (readEqB (readPow (readNum 2 _) readB) readX) readB (readAdd readB (readNum 1 _))
   exact .andI (readMul readE readB) (readMul readE readC)
 
+/-- Read a literal lower prime-table entry as the exact exponent times the
+dyadic floor weight. -/
+theorem read_lower_prime_weight (p D : PTm k) (w : Fin 5 → PTm k) :
+    Γ ⊢[PRAAx] bodyAt lowerPrimeWeight p (Fin.cases D w) ≐
+      bodyAt outerWeightExponent p w * blog (pw p D) :=
+  (readPrimeWeights p D w).andE₁
+
+/-- A rejected index contributes zero exponent. -/
+theorem outer_weight_exponent_nonprime (p : PTm k) (w : Fin 5 → PTm k)
+    (h : Γ ⊢[PRAAx] ap1 primeCode p ≐ zero) :
+    Γ ⊢[PRAAx] bodyAt outerWeightExponent p w ≐ zero :=
+  (readOuterWeightExponent p w).eqTrans (ite_of_zero h)
+
 private theorem prime_weight_enclosure (p D : PTm k) (w : Fin 5 → PTm k) :
     let v := Fin.cases D w
     let factor := pw (bodyAt outerBody p w) D
@@ -588,7 +601,8 @@ theorem grh_of_lower_weight_sieve_gap (Q : PTm 2)
   exact .andI (Common.one_le_succ _) (weighted_gap_of_lower_weight_gap Q (var 1) (var 0) gap.andE₁ gap.andE₂)
 
 
-private theorem window_radius_two_le (d t : PTm k) : Γ ⊢[PRAAx] le (num 2) (windowRadius d t) := by
+/-- The literal window always has at least four units of radius. -/
+theorem window_radius_four_le (d t : PTm k) : Γ ⊢[PRAAx] le (num 4) (windowRadius d t) := by
   let m := degreeTm d
   let x := cutoffTm t
   let A := budgetTm d t
@@ -601,9 +615,9 @@ private theorem window_radius_two_le (d t : PTm k) : Γ ⊢[PRAAx] le (num 2) (w
     le_congr (.eqRefl _) (readAllowance m x).eqSymm
       (Common.one_le_mul _ _ (Common.one_le_mul _ _
         (Common.one_le_mul _ _ c₀ (pw_one_le c₁ _)) (pw_one_le c₂ _)) (pw_one_le c₃ _))
-  have hx : Γ ⊢[PRAAx] le (num 2 * num 2) x := by
+  have hx : Γ ⊢[PRAAx] le (num 4 * num 4) x := by
     dsimp only [x]
-    ipra_le 𝔞 t + 96
+    ipra_le 𝔞 t + 84
   exact Isqrt.le_of_sq_le (le_trans hx
     (le_congr (Common.mul_one_right _) (.eqRefl _)
       (mul_le_mul_left x (Common.one_le_mul A A hA hA))))
@@ -613,7 +627,7 @@ abbrev reservedRadius (d t : PTm k) : PTm k := monus (windowRadius d t) (num 2)
 
 theorem reserved_radius_eq (d t : PTm k) :
     Γ ⊢[PRAAx] reservedRadius d t + num 2 ≐ windowRadius d t :=
-  (add_comm _ _).eqTrans (eq_add_of_le (window_radius_two_le d t)).eqSymm
+  (add_comm _ _).eqTrans (eq_add_of_le (le_trans (by ipra_le 2) (window_radius_four_le d t))).eqSymm
 
 /-- The lower-table signed estimate at the explicit precision and reserved
 radius is the only remaining premise, above the two elementary cutoffs. -/
