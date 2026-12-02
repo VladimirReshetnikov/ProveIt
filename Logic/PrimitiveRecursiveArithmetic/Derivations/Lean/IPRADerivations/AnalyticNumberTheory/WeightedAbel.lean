@@ -26,18 +26,18 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r absd_scale adB inst2_adB absd_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbelParts (agB upB dnB inst2_agB inst2_upB inst2_dnB inst2_g1 abel_parts)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB lamB0 first_weighted sg_mul_body_of_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB lamB0 first_weighted sg_mul_body_of_zero restrict_mesh_bounds shift_mesh_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit (lamW uw luB uw_at hRB_at inst2_add inst2_mul sz)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (lw_u_bounds sum_ordered_error shift_weight_bounds)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation (gZ inst2_gZ gB nabsB inst2_nabs g_at absdC
   variation)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB inst2_hRB)
-open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (auB lwB lam_bridge pw_exp_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (auB lwB lam_bridge scaled_quotient_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryBound (gL Aw Ls symmetry_upper symmetry_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetrySum (GxB inst2_GxB)
-open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise (quo_mul_le le_Q4 Q4_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise (cube_le_Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (gS inst2_gS)
-open LeanProofs.IPRA.AnalyticNumberTheory.ErrorEquation (inst2_gL)
+open LeanProofs.IPRA.AnalyticNumberTheory.ErrorEquation (inst2_gL hKx')
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
 open LeanProofs.IPRA.Probability.Independence (cm_pt)
@@ -109,11 +109,12 @@ theorem lw_conv {k K L : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hK : �
       le (U k K (fact L)) (Lw wt k (pairT K (fact L)) + k * quo (fact L) K) :=
   lw_u_bounds (Common.one_le_of_pos hk) hK hkL
 
-private theorem a2_pt_bounds {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * k) L) :
+private theorem a2_pt_bounds {k N K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkN : Γ ⊢[PRAAx] le k N)
+    (hNL : Γ ⊢[PRAAx] le (K * N) L) :
     Γ ⊢[PRAAx]
       le (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L)))) (inst2 (gS a2) k (pairT K (fact L))) ⋏
       le (inst2 (gS a2) k (pairT K (fact L)))
-        (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))) + two * (fact L * (k * quo (fact L) K))) := by
+        (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))) + two * (fact L * (N * quo (fact L) K))) := by
   let y := pairT K (fact L)
   let scale := two * fact L
   have c : Γ ⊢[PRAAx] inst2 (cmB (gS gL)) k (pairT scale y) ≐ scale * (sg k * Lw wt k y) := by
@@ -133,22 +134,24 @@ private theorem a2_pt_bounds {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL 
     have s := (congrSg hk).eqTrans (sg_succ _)
     have cr := c.wk.eqTrans (congrMul (.eqRefl _) ((congrMul s (.eqRefl _)).eqTrans (one_mul _)))
     have ar := a.wk.eqTrans ((congrMul s (.eqRefl _)).eqTrans (one_mul _))
+    have hkL := le_trans (le_scale K hkN) hNL
     have h := lw_conv hk hK.wk hkL.wk
     refine .andI (le_congr cr.eqSymm ar.eqSymm (le_scale scale (Prf.andE₁ h))) ?_
-    refine le_congr ar.eqSymm ?_ (le_scale scale (Prf.andE₂ h))
+    have upper := le_trans h.andE₂
+      (LeanProofs.IPRA.add_le_add_left _ (mul_le_mul_right (quo (fact L) K) hkN.wk))
+    refine le_congr ar.eqSymm ?_ (le_scale scale upper)
     exact (LeanProofs.IPRA.mul_add scale _ _).eqTrans (congrAdd cr.eqSymm (mul_assoc _ _ _))
 
 theorem a2_pt_lo {k K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkL : Γ ⊢[PRAAx] le (K * k) L) :
     Γ ⊢[PRAAx] le (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))))
       (inst2 (gS a2) k (pairT K (fact L))) :=
-  Prf.andE₁ (a2_pt_bounds hK hkL)
+  (a2_pt_bounds hK (le_refl k) hkL).andE₁
 
 theorem a2_pt_hi {k N K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hkN : Γ ⊢[PRAAx] le k N)
     (hNL : Γ ⊢[PRAAx] le (K * N) L) :
     Γ ⊢[PRAAx] le (inst2 (gS a2) k (pairT K (fact L)))
       (inst2 (cmB (gS gL)) k (pairT (two * fact L) (pairT K (fact L))) + two * (fact L * (N * quo (fact L) K))) :=
-  le_trans (Prf.andE₂ (a2_pt_bounds hK (le_trans (le_scale K hkN) hNL)))
-    (LeanProofs.IPRA.add_le_add_left _ (le_scale two (le_scale (fact L) (mul_le_mul_right (quo (fact L) K) hkN))))
+  (a2_pt_bounds hK hkN hNL).andE₂
 
 theorem shiftKL {K L N : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hNL : Γ ⊢[PRAAx] le (K * N) L) :
     (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) ⋏ le (Syn.shift K * Syn.shift N) (Syn.shift L) :=
@@ -170,8 +173,7 @@ private theorem a2_sum_bounds {N K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hNL
           by simp [c, Syn.shift]]
       have hv : (lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
         Order.le_of_lt_succ Prf.hyp0
-      exact .andI (a2_pt_lo sh.andE₁.wk (le_trans (le_scale _ hv) sh.andE₂.wk))
-        (a2_pt_hi sh.andE₁.wk hv sh.andE₂.wk))))
+      exact a2_pt_bounds sh.andE₁.wk hv sh.andE₂.wk)))
   have read := (sum_const_mul (Γ := Γ) (gS gL) (succ N) scale y).eqTrans (mul_assoc _ _ _)
   exact .andI (le_congr read (.eqRefl _) p.andE₁) (le_congr (.eqRefl _) (congrAdd read (.eqRefl _)) p.andE₂)
 
@@ -211,29 +213,24 @@ theorem dA_le {N x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hx4 : Γ ⊢[PRAA
     exact absd_le (by ipra_le 𝔞 (num 2206 * (fact L * fact L * N))) (by ipra_le 𝔞 (num 2206 * (fact L * fact L * N)))
   · let D := (N ≐ succ (pred N)) :: Γ
     have hn : D ⊢[PRAAx] le one N := lt_zero_of_pos Prf.hyp0
-    have hNx' := hNx.wk (ψ := N ≐ succ (pred N))
-    have hN4 := le_trans (Q4_mono hNx') hx4.wk
-    have hLN := le_trans (le_scale K (Q4_mono hNx')) hL.wk
-    have hPN := le_trans (le_scale K (pw_exp_le (le_scale two (le_scale two hNx')))) hP.wk
-    have hKN := le_trans (le_scale K (le_Q4 N)) hLN
+    have bounds := restrict_mesh_bounds (Γ := D) hNx.wk hx4.wk hL.wk hP.wk
+    have hKN := hKx' bounds.andE₂.andE₁
     have e1 := natEq (A1_eq (Γ := D) N x (pairT K (fact L)))
     have e2 := natEq (aw_split (Γ := D) N K L)
-    have lb := lam_bridge hK.wk hN4 hPN hKN
+    have lb := lam_bridge hK.wk bounds.andE₁ bounds.andE₂.andE₂ hKN
     have b1 := Prf.andE₁ lb; have b2 := Prf.andE₂ lb
-    have su := symmetry_upper hn hK.wk hN4 hLN
-    have slo := symmetry_lower hn hK.wk hN4 hLN
+    have su := symmetry_upper hn hK.wk bounds.andE₁ bounds.andE₂.andE₁
+    have slo := symmetry_lower hn hK.wk bounds.andE₁ bounds.andE₂.andE₁
     have e3 := natEq (az_y (Γ := D) a2 N x (pairT K (fact L)))
-    have l2 := a2_lo hK.wk hKN
-    have u2 := a2_hi hK.wk hKN
-    have hsq : D ⊢[PRAAx] le (succ N * N) (Q4 N) := by
-      ipra_le 𝔞 N * 𝔞 N * 𝔞 N * 𝔞 N + 4 * (𝔞 N * 𝔞 N * 𝔞 N) + 5 * (𝔞 N * 𝔞 N) + 3 * 𝔞 N + 1
-    have c := mul_le_mul_right (quo (fact L) K) (le_trans hsq hN4)
-    have r := quo_mul_le (Γ := D) (x := fact L) (pos_of_lt_zero hK.wk)
-    have nq := le_scale (two * fact L) (le_trans c (le_congr (mul_comm _ _) (.eqRefl _) r))
+    have a2Bounds := a2_sum_bounds hK.wk hKN
+    have hsucc := le_congr (Common.mul_one_right _) (.eqRefl _)
+      (le_scale (succ N) (Common.one_le_succ (Γ := D) N))
+    have hsq := le_trans (le_scale (succ N) (le_trans (le_succ_self N) hsucc)) (cube_le_Q4 N)
+    have nq := le_scale (two * fact L) (scaled_quotient_le (F := fact L) hK.wk (le_trans hsq bounds.andE₁))
     exact absd_le
-      (by ipra_le sl b2 + sl su + sl l2 + 6 * (𝔞 (fact L) * 𝔞 (fact L)) * sl hn + 2 * (𝔞 (fact L) * 𝔞 (fact L)) with
+      (by ipra_le sl b2 + sl su + sl a2Bounds.andE₁ + 6 * (𝔞 (fact L) * 𝔞 (fact L)) * sl hn + 2 * (𝔞 (fact L) * 𝔞 (fact L)) with
             e3 - e1 + e2)
-      (by ipra_le sl u2 + sl nq + sl slo + sl b1 + 6 * (𝔞 (fact L) * 𝔞 (fact L)) * sl hn +
+      (by ipra_le sl a2Bounds.andE₂ + sl nq + sl slo + sl b1 + 6 * (𝔞 (fact L) * 𝔞 (fact L)) * sl hn +
             4 * (𝔞 (fact L) * 𝔞 (fact L)) with e1 - e3 - e2)
 
 /-! ## Summation by parts -/
@@ -266,15 +263,8 @@ include hK hx4 hL hP
 theorem shifted :
     (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) ⋏ (le (Q4 (Syn.shift x)) (Syn.shift K) ⋏
       (le (Syn.shift K * Q4 (Syn.shift x)) (Syn.shift L) ⋏
-        le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L))) := by
-  have b : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have c : (Γ.map Fm.shift) ⊢[PRAAx] le (Q4 (Syn.shift x)) (Syn.shift K) := by
-    simpa [Fm.shift, Syn.shift] using hx4.shift
-  have d : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Q4 (Syn.shift x)) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hL.shift
-  have e : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hP.shift
-  exact .andI b (.andI c (.andI d e))
+        le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L))) :=
+  shift_mesh_bounds hK hx4 hL hP
 
 theorem d_pt (D1 D2 : PTm 2) (wB : PTm 2)
     (h1 : ∀ (k z : PTm (n + 1)), inst2 D1 k z = ap2 (sumF (aZ a1)) (succ k) z * inst2 wB k z)

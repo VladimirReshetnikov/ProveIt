@@ -115,6 +115,25 @@ theorem s1Q (m K L : PTm n) :
   refine (congrMul (sg_lam _ _) (congrMul (snd_pair _ _) (.eqRefl _))).eqTrans ?_
   exact .eqTrans (by ipra_ring) (congrMul (.eqRefl _) (FL_at _ _ _ _).eqSymm)
 
+/-! ## Mesh bounds at a smaller endpoint and under a binder -/
+
+/-- The quartic and exponential mesh conditions persist at every `m ≤ x`. -/
+theorem restrict_mesh_bounds {m x K L : PTm n} (hmx : Γ ⊢[PRAAx] le m x) (hx4 : Γ ⊢[PRAAx] le (Q4 x) K)
+    (hL : Γ ⊢[PRAAx] le (K * Q4 x) L) (hP : Γ ⊢[PRAAx] le (K * pw two (two * (two * x))) L) :
+    Γ ⊢[PRAAx] le (Q4 m) K ⋏ le (K * Q4 m) L ⋏ le (K * pw two (two * (two * m))) L := by
+  have h4 := Q4_mono hmx
+  exact .andI (le_trans h4 hx4) (.andI (le_trans (le_scale K h4) hL)
+    (le_trans (le_scale K (pw_exp_le (le_scale two (le_scale two hmx)))) hP))
+
+/-- Move all mesh conditions under one fresh binder. -/
+theorem shift_mesh_bounds {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hx4 : Γ ⊢[PRAAx] le (Q4 x) K)
+    (hL : Γ ⊢[PRAAx] le (K * Q4 x) L) (hP : Γ ⊢[PRAAx] le (K * pw two (two * (two * x))) L) :
+    (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) ⋏ (le (Q4 (Syn.shift x)) (Syn.shift K) ⋏
+      (le (Syn.shift K * Q4 (Syn.shift x)) (Syn.shift L) ⋏
+        le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L))) := by
+  have h := Prf.andI hK (.andI hx4 (.andI hL hP))
+  simpa [Fm.shift, Syn.shift] using h.shift
+
 /-! ## The error equation at every inner point -/
 
 section Inner
@@ -141,12 +160,9 @@ theorem e_absd :
       (inst2 qB m (pairT K (fact L)) * U m K (fact L) +
         ap2 (sumF (hRB qB lamW)) (succ m) (pairT m (pairT K (fact L)))))
       (num 4096 * (fact L * fact L * m)) := by
-  have hm4 : Γ ⊢[PRAAx] le (Q4 m) (Q4 x) := Q4_mono hmx
-  have h4 := le_trans hm4 hx4
-  have hL4 := le_trans (le_scale K hm4) hL
-  have hP4 := le_trans (le_scale K (pw_exp_le (le_scale two (le_scale two hmx)))) hP
-  have u := ferr_upper hm hK h4 hL4 hP4
-  have l := ferr_lower hm hK h4 hL4 hP4
+  have bounds := restrict_mesh_bounds hmx hx4 hL hP
+  have u := ferr_upper hm hK bounds.andE₁ bounds.andE₂.andE₁ bounds.andE₂.andE₂
+  have l := ferr_lower hm hK bounds.andE₁ bounds.andE₂.andE₁ bounds.andE₂.andE₂
   have a := natEq (ePe hm hmx hK hx4 hL hP); have b := natEq (eQe hm hmx hK hx4 hL hP)
   exact absd_le (by ipra_le sl u with a - b) (by ipra_le sl l with b - a)
 
@@ -241,16 +257,8 @@ theorem qx_le : Cd x Γ ⊢[PRAAx] le (quo (Syn.shift x) (var 0)) (Syn.shift x) 
 theorem shifts :
     (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift x) ⋏ (le one (Syn.shift K) ⋏ (le (Q4 (Syn.shift x)) (Syn.shift K) ⋏
       (le (Syn.shift K * Q4 (Syn.shift x)) (Syn.shift L) ⋏
-        le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L)))) := by
-  have a : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift x) := by simpa [Fm.shift, Syn.shift] using hx.shift
-  have b : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
-  have c : (Γ.map Fm.shift) ⊢[PRAAx] le (Q4 (Syn.shift x)) (Syn.shift K) := by
-    simpa [Fm.shift, Syn.shift] using hx4.shift
-  have d : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Q4 (Syn.shift x)) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hL.shift
-  have e : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hP.shift
-  exact .andI a (.andI b (.andI c (.andI d e)))
+        le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L)))) :=
+  .andI (shiftK hx) (shift_mesh_bounds hK hx4 hL hP)
 
 /-- `Σ_{d≤x} Λ(d) ψ(⌊x/d⌋)(Δ + ⌊F/K⌋) ≤ 8F² ψ(x)`. -/
 theorem errP_le :
