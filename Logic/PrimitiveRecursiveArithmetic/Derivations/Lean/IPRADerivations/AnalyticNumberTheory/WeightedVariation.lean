@@ -54,11 +54,11 @@ theorem absd_absd (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (absd a b) (absd c 
 theorem pure_dec {P Q P' Q' : PTm n} (hp : Γ ⊢[PRAAx] le P' P) (hq : Γ ⊢[PRAAx] le Q' Q) :
     Γ ⊢[PRAAx] le (absd (absd P Q) (absd P' Q')) (monus (P + Q) (P' + Q')) := by
   refine le_trans (absd_absd P Q P' Q') ?_
-  have e1 := natEq (eq_add_of_le hp); have z1 := natEq hp
-  have e2 := natEq (eq_add_of_le hq); have z2 := natEq hq
-  have hpq : Γ ⊢[PRAAx] le (P' + Q') (P + Q) := by ipra_le sl hp + sl hq
-  have eM := natEq (eq_add_of_le hpq)
-  ipra_le 0 with -eM + e1 + e2 - z1 - z2
+  have e := Common.monus_of_eq
+    (by ipra_lc natEq (eq_add_of_le hp) + natEq (eq_add_of_le hq) :
+      Γ ⊢[PRAAx] P + Q ≐ P' + Q' + (monus P P' + monus Q Q'))
+  have exactGap := (congrAdd (add_eq_of_right_zero hp) (add_eq_of_right_zero hq)).eqTrans e.eqSymm
+  exact le_congr exactGap.eqSymm (.eqRefl _) (le_refl _)
 
 theorem psi_le_le {a b : PTm n} (y : PTm n) (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] le (Psi wt a y) (Psi wt b y) :=
@@ -130,7 +130,7 @@ theorem value_parts_end :
 
 theorem h_end : Γ ⊢[PRAAx] inst2 hB (succ x) (pairT x (pairT K (fact L))) ≐ zero := by
   have h := value_parts_end (Γ := Γ) (x := x) (K := K) (L := L)
-  exact (h_at (succ x)).eqTrans ((congrAdd h.andE₁ h.andE₂).eqTrans (add_zero _))
+  exact (h_at (succ x)).eqTrans ((add_eq_of_right_zero h.andE₂).eqTrans h.andE₁)
 
 /-- `h` decreases: `h_{k+1} ≤ h_k` for `k ≥ 1`. -/
 theorem P_dec {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) : Γ ⊢[PRAAx] le (Pv (succ k) x K L) (Pv k x K L) :=
@@ -235,10 +235,10 @@ theorem h_pt {k x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hP : Γ ⊢[PRAAx]
 theorem h_le {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hP : Γ ⊢[PRAAx] le (K * pw two (two * (two * x))) L)
     (hxL : Γ ⊢[PRAAx] le x L) :
     Γ ⊢[PRAAx] le (ap2 (sumF (agB sgB hB)) (succ x) (pairT x (pairT K (fact L)))) (num 5 * x * S x (fact L)) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
+  have hK' := Order.shift_one_le hK
   have hP' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L) := by
     simpa [Fm.shift, Syn.shift] using hP.shift
-  have hxL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift x) (Syn.shift L) := by simpa [Fm.shift, Syn.shift] using hxL.shift
+  have hxL' := Order.shift_le hxL
   have p := sum_le_params (Γ := Γ) (agB sgB hB) (cmB sF) (pairT x (pairT K (fact L))) (pairT (num 5 * x) (fact L))
     (succ x) (.allI (.impI (by
       simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
@@ -246,9 +246,8 @@ theorem h_le {x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hP : Γ ⊢[PRAAx] l
       have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift L) :=
         le_trans (Order.le_of_lt_succ Prf.hyp0) hxL'.wk
       exact h_pt hK'.wk hP'.wk hv)))
-  have c := natEq (sum_const_mul (Γ := Γ) sF (succ x) (num 5 * x) (fact L))
-  have f := natEq (sF_sum (Γ := Γ) x (fact L))
-  ipra_le sl p with c + 5 * 𝔞 x * f
+  exact le_congr (.eqRefl _) ((sum_const_mul sF (succ x) (num 5 * x) (fact L)).eqTrans
+    (congrMul (.eqRefl _) (sF_sum x (fact L)))) p
 
 /-- `Σ_{n≤x} n |g_n − g_{n+1}| ≤ 5x (u_x + F)`. -/
 theorem variation {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRAAx] le one K)
@@ -257,14 +256,11 @@ theorem variation {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRA
     Γ ⊢[PRAAx] le (ap2 (sumF nabsB) (succ x) (pairT x (pairT K (fact L))))
       (num 5 * x * (U x K (fact L) + fact L)) := by
   have hKx : Γ ⊢[PRAAx] le (K * x) L := le_trans (le_scale K (le_Q4 x)) hL
-  have hxL : Γ ⊢[PRAAx] le x L := le_trans (le_of_eq_add (d := (pred K) * x) (by
-    ipra_lc 𝔞 x * natEq (pos_of_lt_zero hK))) hKx
-  have v := var_le (Γ := Γ) x K L
-  have d := natEq (dn_eq (Γ := Γ) x K L)
-  have h := h_le hK hP hxL
-  have ho := harm_one hK hx hKx
-  have e := natEq (eU' (K := K) (L := L) (Γ := Γ) hx)
-  have hs := le_scale (num 5 * x) ho
-  ipra_le sl v + sl h + sl hs with d + 5 * 𝔞 x * e
+  have hxL := le_trans (le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hK)) hKx
+  have v := le_congr (.eqRefl _) (dn_eq (Γ := Γ) x K L) (var_le x K L)
+  have endpoint := (congrAdd (eU' (K := K) (L := L) hx) (.eqRefl (fact L))).eqTrans
+    ((add_assoc _ _ _).eqTrans (add_comm _ _))
+  have hlog := le_of_add_le_add_right (le_congr (.eqRefl _) endpoint (harm_one hK hx hKx))
+  exact le_trans (le_trans v (h_le hK hP hxL)) (le_scale (num 5 * x) hlog)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation
