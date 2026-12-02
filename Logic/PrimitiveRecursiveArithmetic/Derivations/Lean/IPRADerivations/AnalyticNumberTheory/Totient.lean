@@ -209,26 +209,16 @@ theorem count_multiples_succ {x p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred 
 theorem totient_prime_power_at {p k : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] phi (pw p (succ k)) + pw p k ≐ pw p (succ k) := by
   have hq := prime_eq_succ_pred hp
-  -- `∑_{j<N} [gcd(j, P) = 1] + ∑_{j<N} [p ∣ j] = N` for every `N`.
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (sumF totBody) (var 0) (pw (Syn.shift p) (succ (Syn.shift k))) +
-      ap2 (sumF mulBody) (var 0) (Syn.shift p) ≐ var 0) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact (congrAdd (sum_zero _ _) (sum_zero _ _)).eqTrans (add_zero _)
-    · have hp' := (prime_shift hp).wk (ψ := ap2 (sumF totBody) (var 0) (pw (Syn.shift p) (succ (Syn.shift k))) +
-        ap2 (sumF mulBody) (var 0) (Syn.shift p) ≐ var 0)
-      have ind := indicator_sum (j := var 0) (k := Syn.shift k) hp'
-      have e₁ := sum_succ' (Γ := (ap2 (sumF totBody) (var 0) (pw (Syn.shift p) (succ (Syn.shift k))) +
-        ap2 (sumF mulBody) (var 0) (Syn.shift p) ≐ var 0) :: Γ.map Fm.shift) totBody (var 0)
-        (pw (Syn.shift p) (succ (Syn.shift k)))
-      have e₂ := sum_succ' (Γ := (ap2 (sumF totBody) (var 0) (pw (Syn.shift p) (succ (Syn.shift k))) +
-        ap2 (sumF mulBody) (var 0) (Syn.shift p) ≐ var 0) :: Γ.map Fm.shift) mulBody (var 0) (Syn.shift p)
-      rw [inst2_tot] at e₁
-      rw [inst2_mul] at e₂
-      ipra_lc natEq e₁ + natEq e₂ + natEq ind +
-        natEq (Prf.hyp0 : ((ap2 (sumF totBody) (var 0) (pw (Syn.shift p) (succ (Syn.shift k))) + ap2 (sumF mulBody) (var 0) (Syn.shift p) ≐ var 0) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-  have h := Prf.allE (pw p (succ k)) hall
-  simp only [Fm.subst_eq, PTm.subst_add, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ] at h
+  let N := pw p (succ k)
+  let z := pairT N p
+  have total : Γ ⊢[PRAAx] ap2 (sumF (PairedSum.mixB totBody mulBody)) N z ≐ N := by
+    refine (sum_congr_bounded _ one z z N (.allI (.impI ?_))).eqTrans (sum_one_body N z)
+    have shifted : Syn.shift z = pairT (Syn.shift N) (Syn.shift p) := by simp [z, Syn.shift]
+    rw [shifted]
+    refine (PairedSum.mix_at totBody mulBody _ _ _).eqTrans ?_
+    rw [inst2_tot, inst2_mul]
+    simpa [inst2, N, Syn.shift] using indicator_sum (j := var 0) (k := Syn.shift k) (prime_shift hp).wk
+  have h := (PairedSum.sum_mix (Γ := Γ) totBody mulBody N N p).eqSymm.eqTrans total
   -- `∑_{j<p^{k+1}} [p ∣ j] = p^k`.
   have c := (count_multiples (j := pw p (succ k)) hq).eqTrans (quo_eq (q := pw p k) (r := pred p) hq
     ((congrAdd ((pw_succ p k).eqTrans (mul_comm _ _)) (.eqRefl _))) (pred_lt hq))

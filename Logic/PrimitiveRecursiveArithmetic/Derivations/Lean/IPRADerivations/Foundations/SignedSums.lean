@@ -39,32 +39,23 @@ def fstB (f : PTm 2) : PTm 2 := Syn.subst ![var 0, fstT (var 1)] f
 /-- `f(i, snd z)`. -/
 def sndB (f : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] f
 
-theorem inst2_fstB (f : PTm 2) (i z : PTm n) : inst2 (fstB f) i z = inst2 f i (fstT z) := by
-  simp only [inst2, fstB, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+theorem inst2_fstB (f : PTm 2) (i z : PTm n) : inst2 (fstB f) i z = inst2 f i (fstT z) :=
+  PairedSum.inst2_fstB f i z
 
-theorem inst2_sndB (f : PTm 2) (i z : PTm n) : inst2 (sndB f) i z = inst2 f i (sndT z) := by
-  simp only [inst2, sndB, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+theorem inst2_sndB (f : PTm 2) (i z : PTm n) : inst2 (sndB f) i z = inst2 f i (sndT z) :=
+  PairedSum.inst2_sndB f i z
 
 /-- `f(i, fst z) + g(i, snd z)`. -/
 def mixB (f g : PTm 2) : PTm 2 := addBody (fstB f) (sndB g)
 
 theorem mix_at (f g : PTm 2) (i x y : PTm n) :
-    Γ ⊢[PRAAx] inst2 (mixB f g) i (pairT x y) ≐ inst2 f i x + inst2 g i y := by
-  rw [mixB, inst2_addBody, inst2_fstB, inst2_sndB]
-  exact congrAdd (congrInst2 f (.eqRefl _) (fst_pair x y)) (congrInst2 g (.eqRefl _) (snd_pair x y))
+    Γ ⊢[PRAAx] inst2 (mixB f g) i (pairT x y) ≐ inst2 f i x + inst2 g i y :=
+  PairedSum.mix_at f g i x y
 
 /-- `Σ_{i<N} (f(i, x) + g(i, y)) = Σ_{i<N} f(i, x) + Σ_{i<N} g(i, y)`. -/
 theorem sum_mix (f g : PTm 2) (N x y : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (mixB f g)) N (pairT x y) ≐ ap2 (sumF f) N x + ap2 (sumF g) N y := by
-  have cf : Γ ⊢[PRAAx] ap2 (sumF (fstB f)) N (pairT x y) ≐ ap2 (sumF f) N x := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, inst2_fstB]
-    exact congrInst2 f (.eqRefl _) (fst_pair _ _)
-  have cg : Γ ⊢[PRAAx] ap2 (sumF (sndB g)) N (pairT x y) ≐ ap2 (sumF g) N y := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, inst2_sndB]
-    exact congrInst2 g (.eqRefl _) (snd_pair _ _)
-  exact (sum_add (fstB f) (sndB g) N (pairT x y)).eqTrans (congrAdd cf cg)
+    Γ ⊢[PRAAx] ap2 (sumF (mixB f g)) N (pairT x y) ≐ ap2 (sumF f) N x + ap2 (sumF g) N y :=
+  PairedSum.sum_mix f g N x y
 
 /-! ## Signed bodies -/
 
