@@ -30,15 +30,15 @@ theorem upf_three {a b : ℕ} (σ : Fin (a + 3) → PTm b) : (up σ : Fin (a + 4
 
 /-- The uniform sentence `∀k ∃c ∀z ∀N |B_{z+2}(N)|^{2(k+1)} ≤ c N^{k+2}`. -/
 abbrev GrowthU (aP aN : PTm 2) (y : PTm n) : Fm PTm n :=
-  Fm.all (Fm.ex (Fm.all (Fm.all (Mat (BB aP) (BB aN)
+  Fm.all (Fm.ex (Fm.all (Fm.all (PowerDivisorGrowth.Mat (BB aP) (BB aN)
     (pairT (succ (succ (var 1))) (Syn.shift (Syn.shift (Syn.shift (Syn.shift y))))) (var 3) (var 2) (var 0)))))
 
 /-- `forward_all` under `∀z`, with `h = z + 2`. -/
 theorem forward_allU (aP aN : PTm 2) {y k c : PTm n} {K C : PTm (n + 1)} {X K' C' : PTm (n + 2)}
     (hK : K = Syn.shift (succ (two * k))) (hC : C = Syn.shift c) (hX : X = Syn.shift (Syn.shift y))
     (hK' : K' = Syn.shift (Syn.shift k)) (hC' : C' = Syn.shift (Syn.shift (Cout k c)))
-    (H : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y) K C (var 0))) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (Mat (BB aP) (BB aN) (pairT (succ (succ (var 1))) X) K' C' (var 0))) := by
+    (H : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) (Syn.shift y) K C (var 0))) :
+    Γ ⊢[PRAAx] Fm.all (Fm.all (PowerDivisorGrowth.Mat (BB aP) (BB aN) (pairT (succ (succ (var 1))) X) K' C' (var 0))) := by
   subst hK hC hX hK' hC'
   refine .allI ?_
   have H1 := H.shift
@@ -62,8 +62,8 @@ theorem growth_forwardU (aP aN : PTm 2) (y : PTm n) :
 theorem spec_all (aP aN : PTm 2) {Y K0 C0 : PTm n} {X0 K0' C0' : PTm (n + 2)} {X K C : PTm (n + 1)}
     (hX0 : X0 = Syn.shift (Syn.shift Y)) (hK0 : K0' = Syn.shift (Syn.shift K0)) (hC0 : C0' = Syn.shift (Syn.shift C0))
     (hX : X = Syn.shift (pairT two Y)) (hK : K = Syn.shift K0) (hC : C = Syn.shift C0)
-    (H : Γ ⊢[PRAAx] Fm.all (Fm.all (Mat (BB aP) (BB aN) (pairT (succ (succ (var 1))) X0) K0' C0' (var 0)))) :
-    Γ ⊢[PRAAx] Fm.all (Mat (BB aP) (BB aN) X K C (var 0)) := by
+    (H : Γ ⊢[PRAAx] Fm.all (Fm.all (PowerDivisorGrowth.Mat (BB aP) (BB aN) (pairT (succ (succ (var 1))) X0) K0' C0' (var 0)))) :
+    Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (BB aP) (BB aN) X K C (var 0)) := by
   subst hX0 hK0 hC0 hX hK hC
   have b := Prf.allE zero H
   simp only [Fm.subst_all, subst_Mat, subst_up_shift_pal, Syn.subst_inst_shift, subst_pairT, ConciseIPRA.PTm.subst_succ,

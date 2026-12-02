@@ -57,7 +57,7 @@ theorem cauchy_all {y k c : PTm n} {X K C : PTm (n + 1)} {X3 k3 K3 : PTm (n + 3)
     (hX : X = Syn.shift y) (hK : K = Syn.shift (succ (two * k))) (hC : C = Syn.shift c)
     (hX3 : X3 = Syn.shift (Syn.shift (Syn.shift y))) (hk3 : k3 = Syn.shift (Syn.shift (Syn.shift k)))
     (hK3 : K3 = Kc (succ (Syn.shift (Syn.shift (Syn.shift k)))) (Syn.shift (Syn.shift (Syn.shift c))))
-    (H : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X K C (var 0))) :
+    (H : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) X K C (var 0))) :
     Γ ⊢[PRAAx] Fm.all (Fm.all (Fm.all (CMat aP aN X3 k3 K3 (var 2) (var 1) (var 0)))) := by
   subst hX hK hC hX3 hk3 hK3
   have hc := inm_of_growth_matrix aP aN H

@@ -52,7 +52,7 @@ theorem back_all {y k K : PTm n} {X Kk KK X' K' C' : PTm (n + 1)}
     (hX : X = Syn.shift y) (hk : Kk = Syn.shift k) (hK : KK = Syn.shift K)
     (hX' : X' = Syn.shift y) (hK' : K' = Syn.shift k) (hC' : C' = Syn.shift (Crec k K))
     (H : Γ ⊢[PRAAx] Fm.all (RMat aP aN X Kk KK (var 0))) :
-    Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X' K' C' (var 0)) := by
+    Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) X' K' C' (var 0)) := by
   subst hX hk hK hX' hK' hC'
   refine .allI ?_
   have hW : (Γ.map Fm.shift) ⊢[PRAAx] WBound aP aN (succ (Syn.shift k)) (Syn.shift y) (Syn.shift K) := by
@@ -64,7 +64,7 @@ theorem back_all {y k K : PTm n} {X Kk KK X' K' C' : PTm (n + 1)}
   have f := recover aP aN (Common.one_le_succ _) hW (var 0)
   have e2 : Syn.shift (Crec k K) = Crec (Syn.shift k) (Syn.shift K) := by simp [Syn.shift]
   rw [e2]
-  simp only [Mat, inst2_AB]
+  simp only [PowerDivisorGrowth.Mat, inst2_AB]
   exact f
 
 /-- `thm:rate` (2) ⇒ (1). -/
@@ -78,12 +78,12 @@ theorem rate_to_growth (y : PTm n) :
 
 /-- The growth estimate at index `2k + 1` supplies the Abel input at order `k + 1`. -/
 theorem inm_of_growth_matrix {y k c : PTm n}
-    (h : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y)
+    (h : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) (Syn.shift y)
       (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
     Γ ⊢[PRAAx] InM aP aN (succ k) c y := by
   refine .allI ?_
   have b := h.allOpen
-  simp only [Mat, inst2_AB] at b
+  simp only [PowerDivisorGrowth.Mat, inst2_AB] at b
   rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
   rw [ConvSummatory.shift_succ_x]
   have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
@@ -93,7 +93,7 @@ theorem inm_of_growth_matrix {y k c : PTm n}
 theorem fwd_all {y k c : PTm n} {X K C X' Kk KK : PTm (n + 1)}
     (hX : X = Syn.shift y) (hK : K = Syn.shift (succ (two * k))) (hC : C = Syn.shift c)
     (hX' : X' = Syn.shift y) (hk : Kk = Syn.shift k) (hKK : KK = Syn.shift (Kc (succ k) c))
-    (H : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X K C (var 0))) :
+    (H : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) X K C (var 0))) :
     Γ ⊢[PRAAx] Fm.all (RMat aP aN X' Kk KK (var 0)) := by
   subst hX hK hC hX' hk hKK
   have w := w_all aP aN (Common.one_le_succ k) (inm_of_growth_matrix aP aN H)

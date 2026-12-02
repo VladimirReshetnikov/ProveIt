@@ -25,7 +25,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueForward (InR subst_InA forward_res_core)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueBackward (backward_res_core)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows (mask bvB Xp MB)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (InA Mat subst_Mat AB inst2_AB Cout exps allE_shift
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (InA subst_Mat AB inst2_AB Cout exps allE_shift
   subst_cons_shift two_le_shift subst_sh all_ex_imp_at)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
@@ -51,7 +51,7 @@ theorem up1_v1' {m k : ℕ} (σ : Fin (m + 1) → PTm k) : Syn.subst (up σ) (va
 
 /-- The matrix `∀p (p reduced → ∀N |S_p(N)|^{2(K+1)} ≤ C N^{K+2})` at the parameter `⟨p, X⟩`. -/
 def AF (sP sN : PTm 2) (X K C : PTm n) : Fm PTm n :=
-  Fm.all (OkI (var 0) (Fm.all (Mat sP sN (pairT (var 1) (Syn.shift (Syn.shift X))) (Syn.shift (Syn.shift K))
+  Fm.all (OkI (var 0) (Fm.all (PowerDivisorGrowth.Mat sP sN (pairT (var 1) (Syn.shift (Syn.shift X))) (Syn.shift (Syn.shift K))
     (Syn.shift (Syn.shift C)) (var 0))))
 
 theorem subst_AF {m : ℕ} (σ : Fin n → PTm m) (sP sN : PTm 2) (X K C : PTm n) :
@@ -72,11 +72,11 @@ variable (aP aN : PTm 2)
 
 /-- `∀N |S(N)|^{2(K+1)} ≤ C N^{K+2}` at `K = 2k + 1` is the input bound `InA` at `r = k + 1`. -/
 theorem mat_inA {y k c : PTm n}
-    (hA : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y) (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
+    (hA : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) (Syn.shift y) (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
     Γ ⊢[PRAAx] InA aP aN y (succ k) c := by
   refine .allI ?_
   have b := hA.allOpen
-  simp only [Mat, inst2_AB] at b
+  simp only [PowerDivisorGrowth.Mat, inst2_AB] at b
   rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
   rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
   have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
@@ -118,9 +118,9 @@ theorem toInR {y k c q : PTm n} (hq : Γ ⊢[PRAAx] le two q)
 theorem fwd_mat {y h k c p : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hR : Γ ⊢[PRAAx] InR aP aN (fstT p) y (succ k) c)
     (h0 : Γ ⊢[PRAAx] p ≐ pairT (fstT p) (sndT p)) (h1 : Γ ⊢[PRAAx] le two (fstT p))
     (h2 : Γ ⊢[PRAAx] lt (sndT p) (fstT p)) (h3 : Γ ⊢[PRAAx] gcd (sndT p) (fstT p) ≐ one) (N : PTm n) :
-    Γ ⊢[PRAAx] Mat (AB (mask (bvB aP))) (AB (mask (bvB aN))) (pairT p (pairT h y)) k (Cout k c) N := by
+    Γ ⊢[PRAAx] PowerDivisorGrowth.Mat (AB (mask (bvB aP))) (AB (mask (bvB aN))) (pairT p (pairT h y)) k (Cout k c) N := by
   have core := forward_res_core aP aN h1 h2 h3 hh (by ipra_le 𝔞 k : Γ ⊢[PRAAx] le one (succ k)) y hR N
-  simp only [Mat, inst2_AB]
+  simp only [PowerDivisorGrowth.Mat, inst2_AB]
   have eP : Γ ⊢[PRAAx] MB aP N (fstT p) (sndT p) h y ≐ Apre (mask (bvB aP)) N (pairT p (pairT h y)) :=
     congrAp2 _ (.eqRefl _) (congrPairT h0.eqSymm (.eqRefl _))
   have eN : Γ ⊢[PRAAx] MB aN N (fstT p) (sndT p) h y ≐ Apre (mask (bvB aN)) N (pairT p (pairT h y)) :=
@@ -132,9 +132,9 @@ theorem bwd_mat {y h k c p : PTm n} (hh : Γ ⊢[PRAAx] le two h)
     (hR : Γ ⊢[PRAAx] InR (bvB aP) (bvB aN) (fstT p) (pairT h y) (succ k) c)
     (h0 : Γ ⊢[PRAAx] p ≐ pairT (fstT p) (sndT p)) (h1 : Γ ⊢[PRAAx] le two (fstT p))
     (h2 : Γ ⊢[PRAAx] lt (sndT p) (fstT p)) (h3 : Γ ⊢[PRAAx] gcd (sndT p) (fstT p) ≐ one) (N : PTm n) :
-    Γ ⊢[PRAAx] Mat (AB (mask aP)) (AB (mask aN)) (pairT p y) k (Cout k c) N := by
+    Γ ⊢[PRAAx] PowerDivisorGrowth.Mat (AB (mask aP)) (AB (mask aN)) (pairT p y) k (Cout k c) N := by
   have core := backward_res_core aP aN h1 h2 h3 hh (by ipra_le 𝔞 k : Γ ⊢[PRAAx] le one (succ k)) y hR N
-  simp only [Mat, inst2_AB]
+  simp only [PowerDivisorGrowth.Mat, inst2_AB]
   have eP : Γ ⊢[PRAAx] Apre (mask aP) N (pairT (pairT (fstT p) (sndT p)) y) ≐ Apre (mask aP) N (pairT p y) :=
     congrAp2 _ (.eqRefl _) (congrPairT h0.eqSymm (.eqRefl _))
   have eN : Γ ⊢[PRAAx] Apre (mask aN) N (pairT (pairT (fstT p) (sndT p)) y) ≐ Apre (mask aN) N (pairT p y) :=
