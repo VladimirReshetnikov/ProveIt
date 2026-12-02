@@ -1,3 +1,4 @@
+import IPRADerivations.DiophantineNumberTheory.AperyZetaTail
 import IPRADerivations.AnalyticNumberTheory.SquareReciprocal
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.AnalyticNumberTheory.Mobius
@@ -152,57 +153,45 @@ abbrev S (N F u K : PTm n) : PTm n := ap2 (sumF zB) K (P3 N F u)
 /-- `G(x) = ⌊F/x^t⌋`. -/
 abbrev G (F u x : PTm n) : PTm n := quo F (pw x (succ u))
 
-theorem tele_alg {S0 Q Gs Gm GN : PTm n} (h1 : Γ ⊢[PRAAx] le (Q + Gs) Gm) (h2 : Γ ⊢[PRAAx] le (S0 + Gm) GN) :
-    Γ ⊢[PRAAx] le ((S0 + Q) + Gs) GN := by
-  ipra_le sl h1 + sl h2
+/-- The potential `G(F, u, N + k)`, in the same packed coordinates as `zB`. -/
+private abbrev gB : PTm 2 :=
+  quo (fstT (sndT (var 1))) (pw (fstT (var 1) + var 0) (succ (sndT (sndT (var 1)))))
 
-theorem tele_step {N F u K : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
-    (ih : Γ ⊢[PRAAx] (Ex F u (N + K) ≐ zero) ⟶ le (S N F u K + G F u (N + K)) (G F u N))
-    (hE : Γ ⊢[PRAAx] Ex F u (N + succ K) ≐ zero) :
-    Γ ⊢[PRAAx] le (S N F u (succ K) + G F u (N + succ K)) (G F u N) := by
-  have eK : Γ ⊢[PRAAx] N + succ K ≐ succ (N + K) := add_succ N K
-  have hE' : Γ ⊢[PRAAx] Ex F u (N + K) + inst2 vB (N + K) (pairT F u) ≐ zero :=
-    (sum_succ' vB (N + K) (pairT F u)).eqSymm.eqTrans
-      ((congrAp2 (sumF vB) eK (.eqRefl _)).eqSymm.eqTrans hE)
-  have ih' := Prf.impE ih (left_zero hE')
-  have hn : Γ ⊢[PRAAx] rem F (pw (succ (N + K)) (succ u)) ≐ zero :=
-    sg_zero_inv ((v_at (N + K) F u).eqSymm.eqTrans (right_zero hE'))
-  have mpos : Γ ⊢[PRAAx] N + K ≐ succ (pred (N + K)) :=
-    AnalyticNumberTheory.Primes.eq_succ_pred (y := pred N + K)
-      ((congrAdd hN (.eqRefl _)).eqTrans (by ipra_ring))
-  have lt0 : Γ ⊢[PRAAx] lt (pred (N + K)) (N + K) :=
-    le_congr (.eqRefl _) mpos.eqSymm (le_refl _)
-  have hk0 := exact_at (left_zero hE') lt0
-  have hk : Γ ⊢[PRAAx] rem F (pw (N + K) (succ u)) ≐ zero :=
-    (congrAp2 remF (.eqRefl _) (congrPw mpos (.eqRefl _))).eqTrans hk0
-  have p := pt mpos hn hk
-  have eS : Γ ⊢[PRAAx] S N F u (succ K) ≐ S N F u K + quo F (pw (succ (N + K)) (succ (succ u))) :=
-    (sum_succ' zB K (P3 N F u)).eqTrans (congrAdd (.eqRefl _) (z_at K N F u))
-  have eG : Γ ⊢[PRAAx] G F u (N + succ K) ≐ G F u (succ (N + K)) :=
-    congrAp2 quoF (.eqRefl _) (congrPw eK (.eqRefl _))
-  exact le_congr (congrAdd eS eG).eqSymm (.eqRefl _) (tele_alg p ih')
+private theorem g_at (k N F u : PTm n) :
+    Γ ⊢[PRAAx] inst2 gB k (P3 N F u) ≐ G F u (N + k) := by
+  simp [gB, inst2]
+  exact congrAp2 quoF (Prf.fstE (snd_pair _ _))
+    (congrPw (congrAdd (fst_pair _ _) (.eqRefl _))
+      (congrSucc (Prf.sndE (snd_pair _ _))))
 
 /-- **`an:zetatail`, cleared**: for `N ≥ 1`, `t = u + 1`, `s = t + 1` and `n^t ∣ F` for `1 ≤ n ≤ N + K`,
 `∑_{n=N+1}^{N+K} ⌊F/n^s⌋ + F/(N+K)^t ≤ F/N^t`. -/
 theorem zeta_tail {N F u : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (K : PTm n)
     (hE : Γ ⊢[PRAAx] Ex F u (N + K) ≐ zero) :
     Γ ⊢[PRAAx] le (S N F u K + G F u (N + K)) (G F u N) := by
-  have hN' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift N ≐ succ (pred (Syn.shift N)) := by
-    simpa [Fm.shift, Syn.shift] using hN.shift
-  have hall : Γ ⊢[PRAAx] Fm.all ((Ex (Syn.shift F) (Syn.shift u) (Syn.shift N + var 0) ≐ zero) ⟶
-      le (S (Syn.shift N) (Syn.shift F) (Syn.shift u) (var 0) +
-        G (Syn.shift F) (Syn.shift u) (Syn.shift N + var 0)) (G (Syn.shift F) (Syn.shift u) (Syn.shift N))) := by
-    ipra_qfind (⟨trivial, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-    · refine .impI ?_
-      have e0 : (Ex F u (N + zero) ≐ zero) :: Γ ⊢[PRAAx] S N F u zero + G F u (N + zero) ≐ G F u N :=
-        (congrAdd (sum_zero _ _) (congrAp2 quoF (.eqRefl _) (congrPw (add_zero N) (.eqRefl _)))).eqTrans
-          (zero_add _)
-      exact le_congr e0.eqSymm (.eqRefl _) (le_refl _)
-    · exact .impI (tele_step hN'.wk.wk Prf.hyp1 Prf.hyp0)
-  have h2 := Prf.allE K hall
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, subst_pairT, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h2
-  exact .impE h2 hE
+  apply le_congr (congrAdd (.eqRefl _) (g_at K N F u))
+    ((g_at zero N F u).eqTrans (congrAp2 quoF (.eqRefl _) (congrPw (add_zero N) (.eqRefl _))))
+  refine DiophantineNumberTheory.AperyZetaTail.telescope zB gB (.allI (.impI ?_))
+  let j : PTm (n + 1) := var 0
+  let N' := Syn.shift N
+  let F' := Syn.shift F
+  let u' := Syn.shift u
+  let Δ := lt j (Syn.shift K) :: Γ.map Fm.shift
+  have readback : Syn.shift (P3 N F u) = P3 N' F' u' := by simp [P3, Syn.shift, N', F', u']
+  rw [readback]
+  have hE' : Δ ⊢[PRAAx] Ex F' u' (N' + Syn.shift K) ≐ zero := by
+    simpa [Fm.shift, Syn.shift, F', u', N'] using hE.shift.wk
+  have hN' : Δ ⊢[PRAAx] N' ≐ succ (pred N') := by
+    simpa [Fm.shift, Syn.shift, N'] using hN.shift.wk
+  have hm := Common.pos_of_one_le (le_trans (Common.one_le_of_pos hN') (le_add_right N' j))
+  have hj : Δ ⊢[PRAAx] lt j (Syn.shift K) := Prf.hyp0
+  have hi : Δ ⊢[PRAAx] lt (N' + j) (N' + Syn.shift K) := by ipra_le sl hj
+  have hpred := lt_of_le_of_lt (le_of_lt (Common.pred_lt hm)) hi
+  have hk := (congrAp2 remF (.eqRefl _) (congrPw hm (.eqRefl _))).eqTrans (exact_at hE' hpred)
+  have eG := (g_at (Γ := Δ) (succ j) N' F' u').eqTrans
+    (congrAp2 quoF (.eqRefl _) (congrPw (add_succ N' j) (.eqRefl _)))
+  exact le_congr (congrAdd (z_at j N' F' u') eG).eqSymm (g_at j N' F' u').eqSymm
+    (pt hm (exact_at hE' hi) hk)
 
 /-! ## The exact numerator `F = (M!)^s` -/
 
