@@ -1,0 +1,105 @@
+NON-DUPLICATION AND NOVELTY REVIEW
+December 2, 2026
+
+Scope of repository review
+--------------------------
+The source snapshot is ProveIt commit
+e942192cee48164ebeaafc6acf6d59a399eeaf8a. The top-level README lists 217
+research packages and 1,612 theorem/proposition/corollary statements. The
+complete statement catalog and recursive trees for packages/ and web/
+were downloaded and searched. The 80 theoretical-computer-science package
+entries were screened. Relevant complete papers and web theorem entries
+were read. This was not a line-by-line audit of all 217 package proofs.
+
+The requested assumption that claimed results are correct was retained.
+No inference in these papers rests on treating an imported claim as false
+or on deriving a contradiction from established complexity conjectures.
+
+1. Matrix-query identification
+------------------------------
+Imported dependency: web family 116, especially the path-program extension
+in 116.1 (every positive characteristic) and the corresponding strictly
+triangular coefficient representation theorem in 116.2 (characteristic
+zero). These are assumed, not reproved.
+
+Nearest inspected prior work: Zhipeng Lu, Explicit matrix hitting points
+for noncommutative algebraic branching programs, arXiv:2610.37677 (2026),
+especially Appendices B and D. The original-author PDF was accessed via
+https://arxiv.cnoctave.top/pdf/2610.37677 because the direct arXiv PDF did
+not open in the retrieval service. Its canonical record is
+https://arxiv.org/abs/2610.37677.
+
+Lu already gives predetermined matrix-query reconstruction using compressed
+Hankel data in characteristic zero and when the characteristic exceeds a
+size-dependent threshold. Its block identities explicitly include
+recognizable series, and the minimal reconstruction argument applies to
+cyclic series. Consequently the present work does NOT claim that cyclic
+reconstruction, the compressed-Hankel method, or polynomial matrix-query
+learning in characteristic zero was first discovered here.
+
+The contribution established in the new paper is the combined refinement:
+  * uniformity in every characteristic, including F_2;
+  * polynomial explicit resources at horizon 2r-1;
+  * a matching impossibility for any shorter nilpotent horizon;
+  * a direct q+2-probe Kronecker construction, with full dimensions charged;
+  * the resulting minimal complete DFA identification theorem using only
+    binary parity matrix evaluations, and its word-query separation.
+
+The sharp horizon obstruction is an explicit elementary example; no claim
+is made that the general finite-dimensional 2r-1 moment principle is new.
+The q+2 query count is not claimed to improve total size exponents: the
+query matrices in this construction are larger. Their conservative orders
+are recorded in the paper. The all-characteristic and optimal-horizon
+combination is the principal candidate new transfer.
+
+2. Exact component profiles and connectivity
+--------------------------------------------
+Imported dependency: AF-E01 in web/anthropic/theoretical-computer-science/
+k-cnf-counting-and-eth/statements.md. The signed compiler from the package
+signed_multicover_research is reproduced and proved within the new paper.
+
+Nearest catalog results:
+  * connected_counting_research;
+  * complexity_transfers_2026-12-02/linear_hash_connectivity.tex;
+  * subset_transform_complexity_2026-12-01.
+
+The first two give randomized relative counting for connected selections
+on arbitrary graphs, with the later package removing an exponent loss.
+The later paper explicitly does not establish exact integer counting on
+arbitrary graphs. The third evaluates an edge-subset component polynomial,
+whereas our polynomial ranges over induced vertex subsets.
+
+Nearest classical work: Tittmann, Averbouch, and Makowsky, The enumeration
+of vertex induced subgraphs with respect to the number of components,
+European Journal of Combinatorics 32 (2011), 954-974,
+https://doi.org/10.1016/j.ejc.2011.03.017,
+https://arxiv.org/abs/0812.4147.
+That paper introduced the polynomial, its component interpretation,
+hardness, and treewidth/clique-width algorithms. Neither the polynomial
+nor the component-color identity is claimed as new here.
+
+The new quantitative claim is the deterministic exact bound with only
+logarithmic dependence on the independence number in the exponent, plus
+its exact sampling/self-reduction consequences. The separate unique
+distance-certificate encoding gives a second structural regime based on
+the longest induced path. These are exact algorithms on restricted but
+potentially dense graph classes, not a claimed general exact
+subexponential connected-set counter.
+
+The co-bipartite #P-completeness reduction is included to demonstrate that
+even the constant-parameter regimes contain a nontrivial exact counting
+problem. Its hardness premise is Provan-Ball (1983),
+https://doi.org/10.1137/0212053. No novel complexity-class separation is
+claimed for this observation.
+
+Targeted searches and the catalog screen did not identify identical
+statements of the two quantitative refinements. This is a reasoned
+non-duplication assessment, not exhaustive worldwide priority certification.
+
+Rejected as primary contributions
+----------------------------------
+Several initially promising directions were discarded because the catalog
+or primary literature already supplied them: direct rational identity
+testing, characteristic-zero compressed-Hankel reconstruction, standard
+matrix-exponent substitutions, and scalar Gaussian determinant transfers.
+The final archive focuses on the two proof-complete results above.

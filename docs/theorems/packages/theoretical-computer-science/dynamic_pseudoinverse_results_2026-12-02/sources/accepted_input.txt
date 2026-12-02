@@ -1,0 +1,32 @@
+ACCEPTED MATHEMATICAL INPUT — December 2, 2026
+
+This file states the input used by the new derivation. It is not an independent
+verification of that input and is not a reproduction of an upstream article.
+
+Source: ProveIt commit e942192cee48164ebeaafc6acf6d59a399eeaf8a,
+docs/theorems/web/openai/theoretical-computer-science/
+379-euclidean-tensor-geometry-and-its/lean.md, Matrix multiplication section.
+
+Linked implementation: openai/math commit
+3344da59991ed94f9ba711217b29c1d760badfa6,
+lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean,
+declaration OAI.LinearAlgebra.SpectralBooks.rectangular_exponent.
+
+For nonnegative dimension exponents, sort x >= y >= z. For z > 0 define
+
+  W(x,y,z) = x+y + max(0,(x+y)z-xy)^2 / (4xyz).
+
+For z=0 define W(x,y,0)=x+y. The accepted source claims that this is the
+rectangular matrix-multiplication exponent. The present manuscript uses only
+the upper bound, with arbitrary fixed positive exponent slack. In particular,
+W(1,1,1)=9/4. The z=0 case is also available by direct multiplication.
+
+The deterministic nonsingular dynamic-inverse backend is imported from
+van den Brand, Nanongkai, and Saranurak, FOCS 2019, arXiv:1905.05067.
+The manuscript derives its thin-strip interface from Theorem 4.3 and Lemma 4.9
+and uses the worst-case deamortization in Appendix B.1.
+
+Only these multiplication upper bounds and the explicitly cited backend are
+necessary for the new asymptotic algorithms. No claimed circuit lower bound,
+P-versus-NP separation, integer-multiplication lower bound, or unproved
+dynamic lower-bound conjecture is used.

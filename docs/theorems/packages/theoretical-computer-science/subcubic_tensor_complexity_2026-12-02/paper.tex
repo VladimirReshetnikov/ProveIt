@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,microtype,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\definecolor{navy}{HTML}{17324D}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\brank}{\underline{\operatorname{R}}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\ang}[1]{\langle #1\rangle}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hyp}{\textbf{Accepted input M}}
+\title{\vspace{-1em}\color{navy}\bfseries A forbidden-minor boundary for exact tensor contraction\\[.45em]\large Complete low-exponent classification and positive-domain smooth lower bounds}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\hypersetup{pdftitle={A forbidden-minor boundary for exact tensor contraction},pdfauthor={Research derivation prepared for Vladimir Reshetnikov}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact rectangular matrix-multiplication exponents claimed in the ProveIt web catalog. We classify the formal arithmetic complexity of every fixed connected simple tensor-network graph whose exponent is below $27/8$. Every edge has dimension $D$, and every vertex receives an arbitrary independent dense tensor. A subcubic noncactus graph has exponent exactly $25/8$ if it excludes a $K_4$ minor; a $K_4$ minor forces exponent at least $27/8$. Together with the elementary input bound and the known cycle and cactus cases, this makes the entire spectrum below $27/8$ equal to $\{0,1,2,9/4,3,25/8\}$. In particular there is no exponent strictly between $25/8$ and $27/8$ for any fixed connected simple graph. The constructive upper bound is $O_\eps(|V|D^{25/8+\eps})$, with no intermediate tensor of order greater than three. We also prove that the same classification holds for exact bounded-arity $C^3$ computation, including finite regular comparison trees, on every positive open input box, however small. The new contribution is the classification of all subcubic $K_4$-minor-free networks and its robust converse; the rectangular input, theta special case, articulation principle, and tetrahedron routing obstruction are explicitly credited. Exhaustive finite checks cover 113 small graphs and verify the algebraic reductions. No exact exponent for the generic tetrahedron is claimed.
+\end{abstract}
+
+\section{Results and scope}\label{sec:results}
+\subsection{The contraction problem}
+Let $G=(V,E)$ be a fixed finite connected simple graph. For an integer $D\ge2$, every edge index takes values in $[D]=\{1,\ldots,D\}$. At each vertex $v$ an arbitrary tensor $X_v$ has one index for each incident edge; all its entries are independent input variables over a field $F$. The required output is the single scalar polynomial
+\begin{equation}\label{eq:partition}
+ Z_{G,D}(X)=\sum_{\sigma:E\to[D]}\prod_{v\in V}
+ X_v\bigl((\sigma(e))_{e\ni v}\bigr).
+\end{equation}
+An ordering of the incident edges at each vertex fixes the coordinate notation. The explicit input length in field elements is
+\begin{equation}\label{eq:inputsize}
+ S_G(D)=\sum_{v\in V}D^{\deg(v)}.
+\end{equation}
+For fixed $G$, this is $\Theta_G(D^{\Delta(G)})$, where $\Delta(G)$ is the maximum degree. A graph is \emph{subcubic} if $\Delta(G)\le3$. A \emph{cactus} is a graph in which any two distinct simple cycles have at most one common vertex. Trees are cacti.
+
+Let $\tau_F(G)$ be the infimum of the exponents of binary division-free formal arithmetic circuits computing \eqref{eq:partition}, using arbitrary constants in $F$ and gates $+,-,\times$. More precisely, an exponent $t$ is attainable with slack if, for every $\eps>0$, there are circuits of size $O_{G,F,\eps}(D^{t+\eps})$. Correctness means a polynomial identity, including over finite fields. An exact exponent is an infimum; it does not promise an upper bound without the arbitrarily small slack. Circuits may reuse intermediate values, cancel terms, and deviate entirely from tensor-contraction orders. An isolated scalar input can be returned without a gate, and its exponent is defined to be zero.
+
+\subsection{The accepted mathematical input}
+The user requested that the repository's claimed results be accepted. Accordingly, we use the following input, rather than reprove its substantial source theory.
+
+\paragraph{\hyp.}
+For positive $a,b,c$, write their decreasing rearrangement as $x\ge y\ge z>0$. The exact formal arithmetic exponent for multiplying an $\lceil D^a\rceil\times\lceil D^b\rceil$ matrix by an $\lceil D^b\rceil\times\lceil D^c\rceil$ matrix over every field $F$ is
+\begin{equation}\label{eq:omega}
+ \omega_F(a,b,c)=U(a,b,c)
+ :=x+y+\frac{\bigl(\max\{0,(x+y)z-xy\}\bigr)^2}{4xyz}.
+\end{equation}
+This is the claim in the catalog's matrix-multiplication scope note and the linked implementation declaration \texttt{rectangular\_exponent} \cite{catalogscope,exactlean,scopenote}. Our argument needs only
+\begin{equation}\label{eq:values}
+ \omega_F(1,1,1)=\frac94,\qquad
+ \omega_F(2,1,1)=\frac{25}{8}.
+\end{equation}
+The second value is $3+1/8$, not $3$. Permutations of the arguments have the same exponent. A zero argument is handled directly as a vector or outer-product calculation.
+
+The scope note and implementation file were read at pinned revisions. We did not rebuild their Lean dependency closure. Comparator challenge files are interfaces, not evidence of completed proofs; the separate implementation is the relevant linked declaration. None of our new theorems is presented as machine checked.
+
+\subsection{The classification}
+\begin{theorem}[Complete low-exponent classification]\label{thm:main}
+Assume Input M. For every field $F$ and every fixed finite connected simple graph $G$, the following table holds.
+\begin{center}
+\begin{tabular}{@{}p{.70\linewidth}r@{}}
+\toprule
+Graph structure & $\tau_F(G)$\\\midrule
+One isolated vertex & $0$\\
+One edge & $1$\\
+A path with at least three vertices & $2$\\
+A cycle with at least three vertices & $9/4$\\
+A cactus with $\Delta(G)=3$ & $3$\\
+A noncactus with $\Delta(G)\le3$ and no $K_4$ minor & $25/8$\\
+A graph with $\Delta(G)\le3$ and a $K_4$ minor & at least $27/8$\\
+A graph with $\Delta(G)\ge4$ & at least $\Delta(G)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows are lower bounds; the first six are exact. The graph and its number of vertices remain fixed as $D\to\infty$.
+\end{theorem}
+
+\begin{corollary}[Two structural thresholds and a forbidden interval]\label{cor:spectrum}
+Under the same input, for every fixed connected simple graph,
+\begin{align}
+ \tau_F(G)\le3
+ &\quad\Longleftrightarrow\quad \Delta(G)\le3\ \text{and $G$ is a cactus},\label{eq:threshold1}\\
+ \tau_F(G)\le25/8
+ &\quad\Longleftrightarrow\quad \Delta(G)\le3\ \text{and $G$ has no $K_4$ minor}.
+ \label{eq:threshold2}
+\end{align}
+The set of optimal graph exponents $\tau_F(G)$ strictly below $27/8$ is exactly
+\begin{equation}\label{eq:spectrum}
+ \boxed{\{0,1,2,9/4,3,25/8\}}.
+\end{equation}
+In particular, the interval $(25/8,27/8)$ contains no graph exponent.
+\end{corollary}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/complexity_boundary.pdf}
+\caption{Three regimes among graphs with a trivalent vertex. The middle example is a ladder, beyond the single-hub-pair blocks treated in the closest catalog predecessor. The right-hand marker is a lower bound, not an asserted exact exponent. All statements use Input M.}
+\label{fig:boundary}
+\end{figure}
+
+\begin{corollary}[One added edge forces an exponent jump]\label{cor:diamond}
+Let $H=K_4-e$ be the diamond graph. Then
+\[
+ \tau_F(H)=\frac{25}{8},\qquad \tau_F(K_4)\ge\frac{27}{8}.
+\]
+Both input lengths are $\Theta(D^3)$: they are $2D^3+2D^2$ and $4D^3$, respectively. In terms of input size $S$, the exponents are $25/24$ and at least $9/8$. Adding the missing edge therefore raises the optimal exponent by at least $1/12$ in $S$, or $1/4$ in $D$.
+\end{corollary}
+This is a statement about the asymptotic cost of exact scalar evaluation, despite both graphs having only four vertices. It does not compare the cost of reading an explicit sum of $D^{|E|}$ terms; the tensors are supplied as local arrays.
+
+\begin{theorem}[Uniform contraction and all first derivatives]\label{thm:algorithm}
+Under Input M, for every $\eps>0$, a subcubic $K_4$-minor-free graph with $v$ vertices admits contraction using
+\begin{equation}\label{eq:runtime}
+ O_{F,\eps}\bigl(vD^{25/8+\eps}\bigr)
+\end{equation}
+field operations. Its graph-reduction schedule takes $O(v)$ bounded-degree graph operations, and every stored intermediate network tensor has at most three incident indices. A fixed family of fast multiplication routines suffices for all graphs. The output can include $Z$, its entire gradient with respect to all local tensor entries, and a Hessian-vector product for one supplied direction, with the same arithmetic bound. For subcubic cacti the scalar upper bound improves to $O(vD^3)$.
+\end{theorem}
+The restriction on intermediate \emph{network tensors} is not a workspace claim about every internal register of the fast matrix-multiplication subroutine. The accompanying Python code implements exact reference contractions, not the imported asymptotically fast multiplication algorithms.
+
+\begin{theorem}[Exact smooth computation on positive inputs]\label{thm:smooth}
+Work over $\R$, assume Input M, and fix an arity bound $a\ge2$. Allow arbitrary scalar $C^3$ primitives of arity at most $a$, with each executed primitive defined and $C^3$ on a neighborhood of its arguments. Allow finite comparison trees that compare already computed registers. For each $D$, specify any nonempty open input set $U_D$ and require exact evaluation there. Define the smooth exponent by the same infimum-with-slack convention as $\tau_F(G)$, counting the worst-case operations and comparisons over $U_D$. The arity bound is fixed; the domain and the computational tree may depend on $D$.
+
+The first six exponents and both lower bounds in Theorem~\ref{thm:main} remain valid in this model. In particular, for a fixed subcubic noncactus $K_4$-minor-free graph the exact smooth exponent is $25/8$, and a fixed subcubic graph containing a $K_4$ minor requires $\Omega_{G,a}(D^{27/8})$ operations in the worst case. These statements hold on
+\begin{equation}\label{eq:positivebox}
+ (1-\eta_D,1+\eta_D)^{S_G(D)}
+ \qquad\text{for every sequence }0<\eta_D<1.
+\end{equation}
+On positive inputs the same conclusions hold for $\log Z_{G,D}$ when the smooth model permits scalar exponential and logarithm.
+\end{theorem}
+Thus positivity and arbitrarily small variation around the all-one tensors do not remove these exact-computation obstructions. The theorem does not give lower bounds for fixed-error approximation.
+
+\section{What is new, and what is inherited}\label{sec:novelty}
+The closest ProveIt package, \emph{Exact Exponents for Block Tensor Networks}, treats arbitrary articulation gluing, cycles with unequal bond dimensions, and certain multi-theta blocks \cite{blockpaper}. It explicitly leaves broader series-parallel blocks outside its classification. A long ladder has a single biconnected block with many trivalent vertices, so it is not covered merely by the previous single-hub-pair formulas. The present reduction covers every subcubic $K_4$-minor-free graph, without restrictions on the number or arrangement of its two-terminal compositions.
+
+The numerical theta exponent $25/8$ is already implicit in that package's multi-theta formula. The $27/8$ tetrahedron routing lower bound is explicitly proved by Wang, Cao, Li, and Gao, Proposition~38 \cite{wang}; we reproduce its short reduction with attribution. Their Section~8 also treats cycles and articulation composition. We do not claim either local obstruction as new. The contribution is their combination with a general graph-reduction algorithm to give the exact structural thresholds, the complete spectrum \eqref{eq:spectrum}, and the extension to smooth computation on every positive open domain. The local derivative technique is related to the catalog's scalar-matrix lower bounds \cite{scalarpaper}; the argument needed here is supplied in full.
+
+The graph structural facts are classical \cite{duffin}; a proof of the required low-degree property is included. Reverse differentiation is classical \cite{baur}. Graph-width contraction methods, such as those of Markov and Shi \cite{markov}, provide important context, but the present lower bounds concern unrestricted scalar arithmetic circuits, not only contraction orders. Separated tensor rank for a many-vertex graph is a different complexity measure and is not substituted for arithmetic circuit size.
+
+The source review used ProveIt commit \texttt{e942192cee48}, including \texttt{docs/theorems/web}. The OpenAI input is pinned by that catalog to commit \texttt{3344da59991e}. The source manifest records the full commit hashes, paths, and URLs. Targeted source and literature searches found no prior statement of our complete classification; this is a documented novelty assessment, not a guarantee of worldwide priority.
+
+\section{Arithmetic facts used in the proofs}\label{sec:arithmetic}
+\begin{lemma}[Dependence on the explicit input]\label{lem:input}
+Every entry of every local tensor in \eqref{eq:partition} is an essential variable. If $G$ has at least one edge, a binary scalar circuit for $Z_{G,D}$ has at least $S_G(D)-1$ gates. In particular $\tau_F(G)\ge\Delta(G)$.
+\end{lemma}
+\begin{proof}
+Fix an entry at a vertex, choose its incident labels accordingly, and extend these labels to all edges. The corresponding summand contains that entry. Distinct global edge assignments give distinct monomials, since a changed edge label changes a coordinate at an endpoint. Every coefficient is one, so the statement holds in every characteristic. In the ancestor DAG of a scalar output, let $s$ be the number of binary gates and $k$ the number of distinct input vertices used. There are at most $2s$ incoming edges and at least $s+k-1$ edges by connectedness. Thus $s\ge k-1$. Take $k=S_G(D)$.
+\end{proof}
+
+\begin{lemma}[Reverse differentiation and bilinearization]\label{lem:ad}
+A division-free scalar circuit with $s$ gates and $p$ inputs yields its full gradient using $O(s+p)$ gates. A circuit computing a bilinear map with $q$ multiplication gates gives a tensor-rank decomposition with at most $2q$ terms. Consequently the scalar polynomial $\tr(ABC)$ for independent matrices of format $(D^a,D^b,D^c)$ has exact exponent $\omega_F(a,b,c)$.
+\end{lemma}
+\begin{proof}
+Initialize the output adjoint to one and propagate adjoints in reverse topological order. For $z=u+v$ send $\bar z$ to each operand; for $z=u-v$ use $\bar z,-\bar z$; for $z=uv$ send $v\bar z,u\bar z$. Add all contributions. There are at most two input edges per gate, so the total work is linear. The identities are formal and valid in every characteristic.
+
+For the bilinear assertion, extract the homogeneous components of degrees zero, one, and two at each gate. Every quadratic output is a linear combination of the products of linear parts created at multiplication gates. The component of such a product that is linear in each of the two input groups is the sum of at most two separated products. The output coefficients of these products supply the third tensor factors.
+
+Multiplication followed by an entrywise pairing computes $\tr(ABC)$. Conversely, differentiating in the entries of $C$ gives the entire product $AB$. The trace depends on all three matrices, so its input overhead is absorbed by its scalar circuit size. These two reductions prove equality of the exponents.
+\end{proof}
+
+\begin{lemma}[Finite border-rank consequences of the exponent]\label{lem:border}
+Under Input M, over $\C$, for every integer $D\ge2$,
+\begin{equation}\label{eq:borderbounds}
+ \brank(\MM_{D,D,D})\ge D^{9/4},\qquad
+ \brank(\MM_{D^2,D,D})\ge D^{25/8}.
+\end{equation}
+Here $\MM_{r,s,t}$ is the tensor of rectangular matrix multiplication.
+\end{lemma}
+\begin{proof}
+For either fixed shape, tensor powers multiply all side lengths. A border-rank bound $r$ at side parameter $D$ implies arithmetic exponent at most $\log_D r$: take tensor powers of the degeneration, extract the needed coefficient by interpolation, and use fixed-base bilinear recursion. The coefficient-extraction overhead is polynomial in the tensor-power index and therefore subexponential. Equivalently, asymptotic rank is at most border rank, and fixed-base recursion realizes the asymptotic rank exponent. If either inequality failed, this construction would contradict the corresponding equality in \eqref{eq:values}. This is the usual border-rank-to-exponent implication used in matrix-multiplication theory \cite{schonhage}. Only $\C$ is needed here, for the later smooth lower bounds.
+\end{proof}
+The first part of the paper can instead use only exponent reductions via Lemma~\ref{lem:ad}; it does not need a finite-field interpretation of geometric border rank.
+
+\section{Graph structure and valid tensor restrictions}\label{sec:graphs}
+\begin{lemma}[A low-degree vertex]\label{lem:degenerate}
+Every nonempty simple $K_4$-minor-free graph has a vertex of degree at most two. The same assertion applies to every minor after parallel edges are replaced by single edges.
+\end{lemma}
+\begin{proof}
+We give the standard structural argument. First prove the stronger assertion that, in a two-connected $K_4$-minor-free simple graph $H$, every designated edge $uv$ has a degree-two vertex outside $\{u,v\}$. Induct on $|V(H)|$. A triangle is the base case.
+
+If $|V(H)|\ge4$ and $H$ has no separating pair, it is three-connected. Delete any vertex $x$. The remaining graph has minimum degree at least two and hence a cycle $C$. The component of $H-V(C)$ containing $x$ has at least three distinct neighbors on $C$, since fewer would give a separating set of size at most two. A minimal tree in that component joining three chosen attachments, together with the attachment edges, supplies three internally disjoint arms from one branch point to $C$. The arms and the three arcs of $C$ form a subdivision of $K_4$, a contradiction.
+
+Thus there is a separating pair $\{a,b\}$. For a component $W$ of $H-\{a,b\}$, form $H_W=H[W\cup\{a,b\}]+ab$. This smaller graph is two-connected. Indeed, after deleting any vertex, paths in the two-connected graph $H$ can be replaced, whenever they leave $W\cup\{a,b\}$, by the added edge $ab$. It is also a minor of $H$: another component contains an $a$--$b$ path, whose internal vertices can be contracted to realize the added edge. All components have neighbors at both $a$ and $b$, by two-connectivity. Choose $W$ containing no endpoint of $uv$ outside $\{a,b\}$; this is possible because an edge has its nonseparator endpoints in at most one component. Apply the induction hypothesis to $H_W$ with designated edge $ab$. Its degree-two witness is in $W$ and has the same degree in $H$, proving the stronger assertion.
+
+For a general connected graph, an end block is either a bridge, with a nonarticulation endpoint of degree one, or a two-connected block. In the latter case choose a designated edge incident to its possible articulation vertex, and use the stronger assertion. An isolated vertex is immediate. Apply this to a nonempty component if the graph is disconnected. Minor closure gives the last assertion.
+\end{proof}
+
+\begin{lemma}[Theta and subcubic-minor witnesses]\label{lem:witnesses}
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every simple noncactus graph contains three internally vertex-disjoint paths with the same two endpoints, a theta subdivision. At least one of the paths has an internal vertex.
+\item If a graph contains a minor $H$ with maximum degree at most three, it contains a subdivision of $H$.
+\item A subdivision of a graph $H$ of maximum degree at most three inside a simple graph $G$ gives a coordinate-and-constant specialization of $Z_{G,D}$ to $Z_{H,D}$, provided a free tensor is kept at each branch vertex. No additional factor of $D$ is introduced.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), two distinct cycles meeting in at least two vertices have a segment of one cycle with endpoints on the other and interior outside it. This segment and the two arcs of the other cycle give the three paths. A simple graph cannot have three different single-edge paths between the same endpoints.
+
+For (ii), take disjoint connected branch sets for the minor. In a branch set with two or three attachments, take a minimal tree connecting them. It has a center from which the arms are internally disjoint; with two attachments choose a point on their connecting path. With one attachment choose that point, and with none choose any point of the branch set. Concatenate the arms with the edges between branch sets. The resulting paths meet only at their designated centers, and give a subdivision.
+
+For (iii), put an equality tensor on every internal path vertex: its two path labels must agree. Pin every other incident label to state one. At unused vertices retain only the all-one coordinate, with value one. At branch vertices use the desired tensor on the slice where unused incident labels are one, and put zero elsewhere. Each labeling of $H$ then has exactly one compatible labeling of the subdivision and the pinned edges. Summing gives precisely $Z_{H,D}$.
+\end{proof}
+Part (iii) is a valid restriction of \emph{original independent inputs}. It does not group several given tensors into an allegedly arbitrary larger tensor. This distinction is essential for arithmetic lower bounds.
+
+\section{A contraction algorithm for every subcubic series-parallel graph}\label{sec:algorithm}
+Maintain a loopless multigraph with a tensor at each vertex, initially the given simple graph. Each surviving edge still has dimension $D$. When two vertices are merged, contract \emph{all} edges between them. If their tensor orders are $p,q$ and there are $s\ge1$ shared edges, the operation is a matrix multiplication with profile
+\begin{equation}\label{eq:shape}
+ (a,b,c)=(p-s,s,q-s),
+ \qquad D^a\times D^b\ \text{by}\ D^b\times D^c,
+\end{equation}
+and the new tensor has order $p+q-2s=a+c$.
+
+While at least two vertices remain, choose a vertex with at most two distinct neighbors, which exists by Lemma~\ref{lem:degenerate}. Connectedness ensures it has a neighbor. If its total incident-edge count is at most two, merge it with any neighbor. Otherwise it has total count three and at most two neighbors, so at least two edges join it to one neighbor; merge that pair. In the first case
+\[
+ p+q-2s\le2+3-2=3;
+\]
+in the second it is at most $3+3-4=2$. All degrees remain at most three. Contracting all shared edges creates no loops, although parallel edges to a third vertex may appear. The underlying simple graph remains a minor of the original graph, so the selection rule continues to apply.
+
+The three pairwise sums $a+b$, $b+c$, and $a+c$ are at most three. If $a,b,c$ are positive integers, their only possibilities are $(1,1,1)$ or a permutation of $(2,1,1)$. If one is zero, direct summation costs at most $O(D^3)$. Thus every merge has cost at most $O_{F,\eps}(D^{25/8+\eps})$. There are $v-1$ merges. This proves \eqref{eq:runtime} and the order-three invariant.
+
+\paragraph{Scheduling.}
+Store each vertex's at most three neighboring incidences and keep a queue of vertices with at most two distinct neighbors. A merge updates only its endpoints and at most three external incidences. New queue entries arise only from these updates. Discard stale entries when removed. Consequently the schedule uses $O(v)$ graph operations. The graph is connected until its final scalar; for a disconnected input one could handle components separately, but our classification is stated for connected graphs.
+
+\paragraph{Uniformity.}
+For fixed $F$ and $\eps$, choose once a fixed-base bilinear multiplication routine for the finitely many profiles in \eqref{eq:shape}. Their tensor powers and padding handle all $D$. Such a routine follows from Input M and fixed-base recursion; its constants may be impractical. The graph reduction itself is explicit and independent of those constants. The exponent statement uses field operations; it does not silently charge a fixed cost for arbitrarily long integer operands.
+
+\subsection{Cacti and low-degree graphs}
+For a tree, contract leaves toward a root. Each original tensor is scanned a bounded number of times, giving $O(S_G(D))$ arithmetic operations. For a cycle, start at one edge and multiply around the cycle, then take a trace; the exponent is at most $9/4$. Keeping three vertex matrices free and setting the others to identity proves the matching lower bound by Lemma~\ref{lem:ad}.
+
+For a subcubic cactus, use its tree of bridge and cycle blocks. Absorb previously computed unary bridge messages into incident tensors. On a leaf cycle, multiply the matrices along the path complementary to its attachment vertex. Pair the resulting $D\times D$ matrix with the two cycle indices of the attachment tensor to produce a unary message on the parent edge. The latter step uses $O(D^3)$ operations. Matrix products along the cycle can be done in $O(D^3)$ operations each even by the classical algorithm. Every block and tensor is processed a bounded number of times, giving $O(vD^3)$ total work. If a trivalent vertex is present, Lemma~\ref{lem:input} gives exponent at least three. This also explains the elementary path and edge cases in the table.
+
+\subsection{Derivatives and exact integer inputs}
+Apply reverse differentiation to the constructed circuit to obtain the entire gradient, with $O(s+S_G(D))$ overhead, by Lemma~\ref{lem:ad}. Run this augmented gradient circuit over the dual numbers $F[t]/(t^2)$, substituting $X+tH$, to obtain $Z$, $\grad Z$, and $(\grad^2 Z)H$. A dual-number operation uses constantly many field operations, proving the derivative statement of Theorem~\ref{thm:algorithm}. These derivatives give every local tensor environment used in sensitivity analysis.
+
+For completeness, for a fixed graph and $B$-bit integer entries one can turn the arithmetic \emph{upper} bounds into deterministic bit upper bounds
+\begin{equation}\label{eq:bit}
+ O_{G,\eps}\bigl(D^{t+\eps}(B+\log(2D))^2\bigr),
+\end{equation}
+with $t=25/8$ for the general class and $t=3$ for a trivalent cactus, absorbing addressing logarithms in $\eps$. Choose fixed rational bilinear base algorithms over $\Q$ and a fixed prime not dividing their finitely many coefficient denominators. Evaluate modulo a sufficiently large power of that prime. The integer output has absolute value at most $D^{|E|}2^{B|V|}$; the gradients and a Hessian-vector product with $B$-bit directions satisfy the same kind of bound up to a graph-dependent factor. Thus $O_G(B+\log D)$ modulus bits suffice for signed reconstruction. Schoolbook modular multiplication supplies the square bit factor in \eqref{eq:bit}. This argument gives no bit-complexity lower bound and does not make the hidden fast-multiplication constants effective or small.
+
+\section{Matching obstructions and the classification proof}\label{sec:lower}
+\subsection{The theta obstruction}
+Let $G$ be simple and noncactus. By Lemma~\ref{lem:witnesses}, choose a theta subdivision with branch vertices $u,v$, and choose an internal vertex on one path. Keep the tensors at $u,v$ arbitrary, and keep an arbitrary matrix $M$ at the chosen internal vertex, on the slice where any off-path index is one. Put equality tensors on all other path vertices and pin all off-subdivision indices to one. The contraction becomes
+\begin{equation}\label{eq:theta}
+ \sum_{i,i',j,k=1}^{D} A_{i,j,k}\,M_{i,i'}\,B_{i',j,k}.
+\end{equation}
+Group $(j,k)$ into a dimension-$D^2$ coordinate. This is a trilinear matrix-multiplication trace of profile $(1,1,2)$. Lemma~\ref{lem:ad} and Input M give
+\begin{equation}\label{eq:thetalower}
+ \tau_F(G)\ge25/8.
+\end{equation}
+Combining with the reduction algorithm proves equality for every subcubic $K_4$-minor-free noncactus, not only for an isolated theta block.
+
+\subsection{The tetrahedron obstruction, with attribution}
+The following routing is the lower-bound construction of Wang et al., Proposition~38 \cite{wang}. Write $D=q^2$. In a $K_4$, label the edges of the triangle on vertices $1,2,3$ by $x,y,z\in[q^2]$. Label the three spokes to vertex $0$ by
+\[
+ 01:(a,b),\qquad 02:(a',c),\qquad 03:(b',c'),
+ \qquad a,b,a',c,b',c'\in[q].
+\]
+Set the tensor at $0$ to $\delta_{a,a'}\delta_{b,b'}\delta_{c,c'}$. The other tensors remain arbitrary. Reindexing them as matrices on pairs of one $[q^2]$ index and one $[q]$ index gives
+\begin{equation}\label{eq:k4route}
+ \sum_{x,y,z,a,b,c}
+ A_{(x,a),(y,b)}B_{(y,b),(z,c)}C_{(z,c),(x,a)}
+ =\tr(ABC),\qquad A,B,C\in F^{q^3\times q^3}.
+\end{equation}
+Thus the square exponent implies $\tau_F(K_4)\ge(3/2)(9/4)=27/8$. For arbitrary $D$, restrict to $q^2$ states with $q=\lfloor\sqrt D\rfloor$; padding changes dimensions by only a constant factor. A $K_4$ minor supplies a subdivision by Lemma~\ref{lem:witnesses}, so the same restriction proves
+\begin{equation}\label{eq:k4lower}
+ K_4\preccurlyeq G\quad\Longrightarrow\quad\tau_F(G)\ge27/8.
+\end{equation}
+The cited source already gives a slightly subquartic upper bound for $K_4$; its exact exponent remains outside this paper's results.
+
+\subsection{Proof of Theorem~\ref{thm:main} and its corollaries}
+If $\Delta(G)\ge4$, Lemma~\ref{lem:input} gives the last row. Otherwise $G$ is subcubic. A connected graph of maximum degree at most two is an isolated vertex, a path, or a cycle, handled above. With a degree-three vertex, a cactus has exponent three. A noncactus without a $K_4$ minor has matching upper and lower exponent $25/8$. A $K_4$ minor gives \eqref{eq:k4lower}. These alternatives exhaust all connected simple graphs, proving the table and the two threshold equivalences.
+
+All six low values occur: use $K_1$, $K_2$, a three-vertex path, a triangle, the claw $K_{1,3}$, and the diamond $K_4-e$. This proves the exact spectrum and the forbidden interval. The diamond is a subcubic noncactus without a $K_4$ minor, so adding its missing edge proves Corollary~\ref{cor:diamond}.
+
+\begin{remark}[Why simplicity and equal dimensions matter]
+Two vertices joined by three parallel edges give a dot product of length $D^3$, with exponent three. They must not be treated as a simple noncactus theta with a free internal matrix. Parallel edges are permitted only as intermediate objects in the upper algorithm. Our classification also assumes every original bond has the same dimension $D$. Arbitrary unequal bond exponents require additional optimization and are not covered by the numerical table.
+\end{remark}
+
+\section{Smooth lower bounds on every open domain}\label{sec:smooth}
+The zero-one restrictions above may lie far outside a positive input box. For arbitrary smooth primitives, polynomial identity arguments do not extend the algorithm to those restrictions. Instead, we transfer a hard third derivative to a generic point \emph{inside} the promised domain.
+
+\begin{lemma}[A mixed third derivative of a small smooth graph]\label{lem:jet}
+Let $f$ be computed on a neighborhood of $p\in\R^N$ by $s$ scalar $C^3$ gates of arity at most $a$. Choose three disjoint groups of input coordinates, called $A,B,C$. The tensor
+\[
+ T_p(i,j,k)=\partial_{A_i}\partial_{B_j}\partial_{C_k}f(p)
+\]
+has real tensor rank, and hence complex geometric border rank, at most
+\begin{equation}\label{eq:jetbound}
+ K_a(s+N),
+\end{equation}
+for a constant depending only on $a$.
+\end{lemma}
+\begin{proof}
+Reverse differentiation of a gate $z=\phi(u_1,\ldots,u_b)$ sends $\bar z\,\partial_i\phi(u)$ to input $u_i$. At most $as$ edges are processed. Thus the full gradient is computed by an auxiliary $C^2$ graph of size $O_a(s+N)$, using the first partials of the original primitives. This graph is a proof device; no derivative oracle is given to the original algorithm.
+
+Substitute $p+t x+u y$, where $x$ is supported on $A$ and $y$ on $B$, and retain the four jet coefficients $1,t,u,tu$. For a register $z=\psi(v_1,\ldots,v_b)$, its mixed coefficient is
+\begin{equation}\label{eq:jetformula}
+ z_{tu}=\sum_i\psi_i(v_0)(v_i)_{tu}
+       +\sum_{i,j}\psi_{ij}(v_0)(v_i)_t(v_j)_u.
+\end{equation}
+The first-order coefficients obey the usual linear chain rule. All derivative values in this formula are fixed real constants after $p$ is fixed. Hence each register takes $O_a(1)$ ordinary arithmetic gates to propagate the jet. Only third derivatives of original primitives are required: their first derivatives were introduced in the reverse pass, followed by a mixed second derivative here.
+
+The $tu$ coefficients of the gradient entries indexed by $C$ are the bilinear map
+\[
+ (x,y)\longmapsto\left(\sum_{i,j}T_p(i,j,k)x_i y_j\right)_k.
+\]
+It has an ordinary division-free arithmetic circuit of size $O_a(s+N)$. Lemma~\ref{lem:ad} bounds its tensor rank by a constant multiple of this size, proving \eqref{eq:jetbound}.
+\end{proof}
+
+\begin{lemma}[A boundary witness controls every open box]\label{lem:density}
+Suppose $f$ is polynomial and separately linear in coordinate groups $A,B,C$. Its mixed third derivative tensor is a polynomial function $T(w)$ of the remaining coordinates. If some specialization $w_*$ has $\brank_\C T(w_*)\ge R$, then every nonempty real open subset of the input space contains a point $p$ such that
+\begin{equation}\label{eq:density}
+ \brank_\C T(p)>R-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each integer $r<R$, the tensors of complex border rank at most $r$ form a Zariski closed set. Its inverse image under the polynomial map $w\mapsto T(w)$ is closed and proper, because it excludes $w_*$. A proper complex algebraic set cannot contain a nonempty real open box: a nonzero polynomial cannot vanish identically on such a box. Choose $r=\lceil R\rceil-1$. Its complement therefore meets the projection of every nonempty real open input set, proving the assertion. Border rank is used here because ordinary tensor-rank sublevel sets need not be closed.
+\end{proof}
+
+\subsection{Application to cycles, theta graphs, and tetrahedra}
+For a cycle, keep three matrix inputs as the groups $A,B,C$ and set every other tensor to an identity. The mixed third derivative becomes $\MM_{D,D,D}$, whose border rank is at least $D^{9/4}$ by Lemma~\ref{lem:border}. Since the entire input has $N=O_G(D^2)$ entries, Lemmas~\ref{lem:jet} and~\ref{lem:density} give $s=\Omega_{G,a}(D^{9/4})$ on every nonempty open set.
+
+For a subcubic noncactus graph, use the three original inputs retained in \eqref{eq:theta}. A coordinate restriction of their mixed third derivative at the pinned nuisance tensors is $\MM_{D^2,D,D}$. Tensor restriction cannot increase border rank. Therefore the witness rank is at least $D^{25/8}$. Now $N=O_G(D^3)$, so the input overhead in \eqref{eq:jetbound} is of smaller order and
+\begin{equation}\label{eq:smooththeta}
+ s\ge K_a^{-1}(D^{25/8}-1)-O_G(D^3)
+   =\Omega_{G,a}(D^{25/8}).
+\end{equation}
+
+For a subcubic graph containing a $K_4$ minor, keep the three outer branch tensors in the routing construction. At the specialized nuisance tensors the mixed third derivative has a restriction equal to $\MM_{q^3,q^3,q^3}$, with $q=\lfloor\sqrt D\rfloor$. Its border rank is at least $q^{27/4}=\Omega(D^{27/8})$. The same argument gives $s=\Omega_{G,a}(D^{27/8})$ on every nonempty open set. Crucially, the small open set can depend arbitrarily on $D$; algebraic density imposes no minimum radius.
+
+For the input bound in the smooth model, each local variable is essential on every real open set, because the corresponding partial derivative of $Z$ is a nonzero polynomial. An arity-$a$ graph with $s$ gates can depend on at most $(a-1)s+1$ inputs by the ancestor-DAG edge count. Thus $s=\Omega_a(S_G(D))$. This supplies the tree, cactus, and degree-at-least-four lower bounds. Arithmetic algorithms already provide the matching upper bounds in the first six cases.
+
+\subsection{Comparison trees and the logarithm}
+A finite regular comparison tree correct on a nonempty open domain has an execution path valid on a nonempty open subset. To see this, maintain such a subset while following the tree. At a comparison of a continuous register with zero, if a positive value occurs, restrict to a neighborhood with positive sign; otherwise, if a negative value occurs, use a negative neighborhood; if neither occurs, the register vanishes throughout the current set and the equality branch is fixed. At arithmetic nodes regularity permits a smaller neighborhood if needed. The tree is finite, so this procedure reaches an open leaf domain. On that domain the leaf is an ordinary smooth computational graph. Choose the generic high-rank point of Lemma~\ref{lem:density} inside it and apply the preceding bounds. The worst-case tree cost is at least this path cost.
+
+Finally $Z>0$ when all entries are positive. An algorithm for $\log Z$ followed by one exponential gate computes $Z$, while an algorithm for $Z$ followed by one logarithm computes $\log Z$. Both gates are smooth on the encountered values. Therefore their exact exponents coincide in the stated smooth model. This completes the proof of Theorem~\ref{thm:smooth}.
+
+\section{Verification, limitations, and further questions}\label{sec:verification}
+\subsection{Reproducible finite checks}
+The program \texttt{code/check\_graph\_boundary.py} uses exact integers and fractions and NetworkX's atlas of all simple graphs on at most seven vertices. With seed 20261202, it inspected all 113 connected subcubic atlas graphs:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule Category & Count\\\midrule
+$K_4$ minor & 22\\
+Noncactus, $K_4$-minor-free & 37\\
+Cactus, maximum degree three & 42\\
+Cycles & 5\\
+Remaining trees, including the isolated vertex & 7\\\bottomrule
+\end{tabular}
+\end{center}
+A connected-branch-set enumeration tests for a $K_4$ minor independently of the reduction algorithm. A separate path enumeration searches for theta subdivisions. The minor test agrees with the reduction's completion status in every case, and theta existence agrees with noncactus status. For each of the 91 $K_4$-minor-free graphs, exact contraction along the generated schedule was compared with exhaustive edge-label summation at $D=2$.
+
+Five additional random integer tests verify the diamond-to-rectangular-trace identity. Five tests construct all four tetrahedron tensors at $D=4$ and compare a sum over all $4^6=4096$ edge assignments with the trace of three $8\times8$ matrices. The latter are also checked by separate modular sums over $\F_2,\F_3,\F_5,\F_7$. All checks passed. The JSON record includes every graph, branch-set or path certificate, contraction profile, and exact result.
+
+These checks can catch indexing and graph-reduction mistakes. The proofs establish the all-size and asymptotic claims. The checker does not implement the imported fast multiplication algorithms, prove Input M, or provide a Lean verification.
+
+\subsection{Precise boundaries of the conclusions}
+\begin{itemize}[leftmargin=*]
+\item The first six values in the classification are exact; $27/8$ is a lower bound for the $K_4$ regime. We have not determined $\tau_F(K_4)$.
+\item The universal spectrum statement is for fixed connected simple graphs and a common growing bond dimension. The constructive upper bound also tracks a growing vertex count, but the fixed-graph exponent table is not a joint asymptotic theorem in both parameters.
+\item Formal arithmetic statements remain identities over finite fields. They do not rely on confusing equality of functions on a finite field with equality of polynomials.
+\item The smooth result concerns exact, regular, bounded-arity computation. It neither assumes bounded coefficients nor proves numerical conditioning or approximation lower bounds.
+\item The supplied fast upper bounds inherit Input M. Finite verification of our reductions is separate from acceptance of that input.
+\end{itemize}
+
+\subsection{Questions left open}
+The most immediate question is the exact arithmetic exponent of the tetrahedron. A second is the complete weighted version of the series-parallel classification, with edge $e$ of dimension $D^{a_e}$: the structural reduction still works, but matching lower bounds need not follow from a single homogeneous theta restriction. A third is whether graph structure characterizes further isolated levels of the arithmetic exponent beyond the gap proved here. These questions are not needed for the present theorem.
+
+\appendix
+\section{A formalization route}
+The archive includes \texttt{formalization\_plan.txt}. A natural proof assistant development would first formalize finite edge labelings and the contraction polynomial, then the specialization lemma for subdivisions, and then the multigraph reduction invariant. The graph theory and algebraic identities can be proved independently of the matrix-multiplication premise. A separate interface should state the two imported exponent equalities. The final formal theorem would then be an implication from that interface to the classification, rather than a declaration silently asserting the imported theorem or introducing unproved projection rules. The smooth extension additionally needs derivatives of finite computational graphs and algebraic closedness of border-rank sublevel sets. No such formalization was completed for this delivery.
+
+\begin{thebibliography}{99}
+\bibitem{catalog} V. Reshetnikov, \emph{ProveIt theorem catalog}, snapshot \texttt{e942192cee48}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems}{Pinned catalog}.
+\bibitem{catalogscope} ProveIt, OpenAI family 379, \emph{Lean proofs and exact formalization scope}, matrix-multiplication section. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Pinned scope note}.
+\bibitem{exactlean} OpenAI/math, \texttt{ExactExponent.lean} in the SpectralBooks directory, declaration \texttt{rectangular\_exponent}, snapshot \texttt{3344da59991e}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{Implementation}.
+\bibitem{scopenote} OpenAI/math, \emph{Matrix multiplication: scope and comparator links}, \texttt{lean/docs/107.md}, same snapshot. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{Scope documentation}.
+\bibitem{blockpaper} ProveIt research package, \emph{Exact Exponents for Block Tensor Networks and an improved deterministic fine-grained algorithmic bound}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/packages/theoretical-computer-science/proveit_complexity_dec02/paper.tex}{Pinned source}.
+\bibitem{scalarpaper} ProveIt research package, \emph{One scalar retains matrix-multiplication cost: Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{Pinned source}.
+\bibitem{wang} Z. Wang, Y. Cao, H. Li, and X.-S. Gao, \emph{Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors}, arXiv:2611.37796v1, November 27, 2026. Section 8, especially Proposition 38. \href{https://arxiv.org/html/2611.37796v1}{Primary manuscript}.
+\bibitem{duffin} R. J. Duffin, \emph{Topology of series-parallel networks}, Journal of Mathematical Analysis and Applications 10 (1965), 303--318. \href{https://doi.org/10.1016/0022-247X(65)90125-3}{doi:10.1016/0022-247X(65)90125-3}.
+\bibitem{baur} W. Baur and V. Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+\bibitem{schonhage} A. Sch\"onhage, \emph{Partial and total matrix multiplication}, SIAM Journal on Computing 10 (1981), 434--455. \href{https://doi.org/10.1137/0210032}{doi:10.1137/0210032}.
+\bibitem{markov} I. L. Markov and Y. Shi, \emph{Simulating quantum computation by contracting tensor networks}, SIAM Journal on Computing 38 (2008), 963--981. \href{https://arxiv.org/abs/quant-ph/0511069}{arXiv:quant-ph/0511069}.
+\end{thebibliography}
+\end{document}

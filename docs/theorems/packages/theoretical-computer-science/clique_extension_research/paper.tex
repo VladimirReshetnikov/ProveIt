@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Om}{\mathcal W}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\dd}{\mathrm d}
+\DeclareMathOperator{\tr}{tr}
+\title{\textbf{A sharp power law for clique extension}\\[3pt]\large Exact rectangular multiplication, a nonlinear simplex inequality,\\ and optimal recursive exponents}
+\author{Research derivation from the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the exact rectangular matrix-multiplication exponent catalogued in ProveIt (OpenAI families 107 and 379), we close an exponent gap in the three-way clique-detection framework of Dalirrooyfard, Mathialagan, Vassilevska Williams and Xu (STOC 2024). Write $e_h(k)$ for the optimized cost exponent of that framework for detecting a $k$-clique from the complete list of $(k-h)$-cliques. We prove the uniform lower bound
+\[
+ e_h(k)\ge 1+\frac{1}{(k/h)^p-1},\qquad p=\log_{3/2}(9/5)=1.44966028678679\ldots,
+\]
+and a matching-order upper bound for $k\ge2h$. At every integer point $k=h(3/2)^j$ with $2^j\mid h$ and $j\ge1$, equality holds. The central new analytic result is a sharp nonlinear inequality for the exact rectangular exponent on the probability simplex. It makes the balanced-split power law optimal even among all unbalanced splits and thresholds, including splits whose groups exceed the supplied clique size. As separate applications we give exact signed weighted $K_4$ and $K_5$ counting and simultaneous edge sensitivities with exponents $1.593827\ldots$ and $2.00155\ldots$, using the known sparse clique framework. The lower bound is on the framework's cost recurrence, not on arbitrary clique algorithms. All algorithmic conclusions are relative to the stipulated matrix-multiplication theorem; the analytic inequality is unconditional.
+\end{abstract}
+
+\section{Result and scope}
+The problem $(k,\ell)$-Clique-Detection takes a graph and a list of its $\ell$-cliques, $1\le\ell<k$, and asks whether it contains a $k$-clique. The parameter $M$ is the list length (we use $M+2$ in asymptotic bounds). The integers $k,\ell$ are fixed while $M$ increases. The asymptotic dependence on $k$ and $h=k-\ell$ refers to the resulting family of \emph{exponents}; it is not a uniform bound on the hidden algorithmic constants when $k$ grows with $M$.
+
+The 2024 framework \cite{dmvx} recursively handles rare smaller cliques and then tests the remaining cliques via a rectangular product. Its Propositions 3.7 and 3.8 bound the gap from exponent one, for fixed $h$, by two different powers. Substituting $\omega=9/4$ gives respectively $O_h(k^{-p})$ and $\Omega_h(k^{-\log_{3/2}2})$. We sharpen the lower bound to match the first power, establish uniform dependence on $h$, and give exact exponents on a geometric sequence. The distinction between an algorithm's analyzed exponent and a universal lower bound is important: the input matrices arising from graphs are not arbitrary independent variables, and other algorithms may exploit this.
+
+\begin{theorem}[Sharp extension law]\label{thm:main}
+Assume Input R below, and use the optimized three-way cost recurrence in Definition~\ref{def:rec}. For every pair of positive integers $h<k$,
+\begin{equation}\label{eq:sharp}
+ e_h(k)\ge 1+\frac{1}{(k/h)^p-1}.
+\end{equation}
+For every $k\ge2h$,
+\begin{equation}\label{eq:uniform}
+ \left(\frac hk\right)^p\le e_h(k)-1\le \frac94\,7^p\left(\frac hk\right)^p.
+\end{equation}
+For every $j\ge1$ and every positive $h$ divisible by $2^j$,
+\begin{equation}\label{eq:lattice}
+ k=h(3/2)^j\quad\Longrightarrow\quad e_h(k)=1+\frac{1}{(9/5)^j-1}.
+\end{equation}
+In particular, for every fixed $h$, the optimized exponent is $1+\Theta_h(k^{-p})$. For fixed parameters, detection and witness extraction are possible deterministically in $O_{k,\ell,\varepsilon}((M+2)^{e_h(k)+\varepsilon})$ word operations, apart from reading a graph representation if the input requires doing so.
+\end{theorem}
+
+The upper bounds in the theorem are complexity guarantees; the lower bound is a statement about the minimum of an explicit expression. We do not assume a fine-grained hardness conjecture (and do not claim that the 2024 paper's conditional hardness hypotheses remain true under the supplied new results). We also do not infer a uniform-in-$k$ near-linear algorithm merely from the approach of the exponents to one.
+
+\section{Imported theorem and its useful sublevel description}
+\paragraph{Input R (accepted, not independently established here).}
+The ProveIt web catalog's OpenAI family 107 formalization note states the exact division-free formal arithmetic exponent of multiplying matrices of dimensions $N^a\times N^b$ and $N^b\times N^c$ (with integer rounding) over every field. It is symmetric in the three weights. For their decreasing rearrangement $x\ge y\ge z\ge0$, it equals
+\begin{equation}\label{eq:R}
+ \Om(x,y,z)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz}.
+\end{equation}
+The correction is zero for $xyz=0$. Thus $\Om(1,1,1)=9/4$. The source declaration \texttt{rectangular\_exponent} is cited in \cite{openai,proveit107,proveit379}. We treat this as a hypothesis pursuant to the problem, not as a theorem whose Lean proof or independent acceptance we have verified. In the rest of the text $\Om$ can also be regarded as just the explicitly defined real function \eqref{eq:R}.
+
+The function is continuous, coordinatewise nondecreasing and positively homogeneous. The two largest coordinates sum to a lower bound; this corresponds to input/output dimensions. Here is the precise geometric description needed for the new proof. It is also obtainable from the curved-simplex duality in ProveIt's local \texttt{asymptotic\_sum\_formula} package \cite{sumformula}; we give a direct proof so no additional imported assertion is needed.
+
+\begin{lemma}[Unit sublevel test]\label{lem:unit}
+For $x,y,z\ge0$ and $L>0$, $\Om(x,y,z)\le L$ if and only if all pair sums are at most $L$ and
+\begin{equation}\label{eq:sqrt}
+ \sqrt{1-(x+y)/L}+\sqrt{1-(y+z)/L}+\sqrt{1-(z+x)/L}\ \ge\ 1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Sort $x\ge y\ge z$. If $x+y=0$, the result is immediate. For $L\ge m=x+y>0$, the left side of \eqref{eq:sqrt} increases with $L$, strictly unless all coordinates vanish. At $L=m$, it equals $(\sqrt{y-z}+\sqrt{x-z})/\sqrt m$, which is at least one exactly when $(x-z)(y-z)\ge z^2$, or $xy\ge (x+y)z$. This is the flat branch of \eqref{eq:R}, including coordinate planes. In the other branch $z>0$ and $P=xy+yz+zx$ satisfies
+\[
+ \Om(x,y,z)=\frac{P^2}{4xyz}.
+\]
+At $L=P^2/(4xyz)$ the term for the pair $(x,y)$ is $((x+y)z-xy)/P$, by squaring. The two other terms are given by cyclic permutation, with nonnegative numerators (the first branch condition failed for the two largest coordinates, and $x,y\ge z$). Their sum is exactly one. This identifies the least admissible $L$, proving the test. It also proves monotonicity and continuity, or these follow directly from \eqref{eq:R} and its sublevel sets.
+\end{proof}
+
+\section{The nonlinear simplex inequality}
+Set
+\[
+ p=\frac{\log(9/5)}{\log(3/2)},\qquad 1<p<3/2,
+ \qquad (2/3)^p=5/9.
+\]
+The strict upper bound follows from $(3/2)^3>(9/5)^2$. The exponent $p$ is forced by balancing: when $r_i=1/3$, $1-(1-r_i)^p=4/9$.
+
+\begin{theorem}[Nonlinear rectangular inequality]\label{thm:geo}
+For all $r_i\ge0$ with $r_1+r_2+r_3=1$,
+\begin{equation}\label{eq:geo}
+ \Om\bigl(1-(1-r_1)^p,\ 1-(1-r_2)^p,\ 1-(1-r_3)^p\bigr)\ \ge\ 1.
+\end{equation}
+Equality is attained at the barycenter and the vertices of the simplex. For strictly positive $r_i$, equality holds only at the barycenter. The power $p$ is the smallest positive power for which \eqref{eq:geo} holds everywhere.
+\end{theorem}
+\begin{proof}
+Write $u_i=1-r_i$; then $0\le u_i\le1$ and $\sum_i u_i=2$. If a pair of coordinates $1-u_i^p$ sums to more than one, the result follows from the largest-pair bound. Otherwise all radicands in
+\[
+ S(u,v,w)=\sqrt{u^p+v^p-1}+\sqrt{u^p+w^p-1}+\sqrt{v^p+w^p-1}
+\]
+are nonnegative, where $u\ge v\ge w$ is a rearrangement of the $u_i$. It suffices to prove $S\le1$: if the largest pair equals one, $\Om\ge1$ directly, and otherwise Lemma~\ref{lem:unit} gives $\Om\ge1$ since its left side is strictly increasing in $L$. For strictness when all $r_i>0$, it suffices to obtain $S<1$ except at the barycenter.
+
+\paragraph{Step 1: smooth the two largest complementary coordinates.}
+Keep $w$ fixed and $u+v$ fixed. In particular $w\le2/3$. Put $A=u^p+v^p-1$ and $g(t)=\sqrt{t^p+w^p-1}$. First consider positive radicands. For $v\le t\le u$, set $B=t^p+w^p-1$. Since $w^p\le5/9$, $t^p\le1$, and $w\le v$, we have
+\[
+ 0<B\le t^p-4/9\le(5/9)t^p,\qquad B\le A.
+\]
+Twice differentiating yields
+\[
+ g''(t)=\frac{p(p-1)t^{p-2}}{2\sqrt B}
+            -\frac{p^2t^{2p-2}}{4 B^{3/2}}
+ \le -\frac{p(p-1)t^{p-2}}{2\sqrt B}
+ \le -\frac{p(p-1)t^{p-2}}{2\sqrt A}.
+\]
+The first inequality is strict, because $p>4(p-1)\cdot(5/9)$, which holds for $p<3/2$. Parametrize $u=t_0+d$, $v=t_0-d$, $d\ge0$. Then
+\[
+ \frac{\dd S}{\dd d}=
+ \frac{p(u^{p-1}-v^{p-1})}{2\sqrt A}+g'(u)-g'(v)\le0,
+\]
+where the last bound follows by integrating the displayed inequality for $g''$ from $v$ to $u$. It is strict for $d>0$. Along the smoothing path $v^p+w^p-1$ increases, $u^p+w^p-1$ stays at least as large, and $A$ is at least $2t_0^p-1\ge1/9$ because $t_0=(2-w)/2\ge2/3$. Consequently the entire path stays in the radicand domain, and the same conclusion holds at zero radicands by continuity (interior points of a nontrivial path have positive radicands). Thus
+\begin{equation}\label{eq:smooth}
+ S(u,v,w)\le S(t_0,t_0,2-2t_0),\qquad 2/3\le t_0\le1.
+\end{equation}
+
+\paragraph{Step 2: solve the remaining one-dimensional inequality.}
+For $2/3\le t\le1$, let $w_t=2-2t$ and
+\[
+ H(t)=t^p+2w_t^p+\sqrt{2t^p-1}.
+\]
+We claim $H(t)\le2$, strictly in the open interval. Its endpoint values are both two, and $H'(2/3)=0$: at $t=2/3$ the square root is $1/3$. We prove $H''$ strictly increases on $[2/3,1)$. The sum of the second derivatives of the first two terms is
+\[
+ p(p-1)\bigl(t^{p-2}+8w_t^{p-2}\bigr),
+\]
+whose derivative is positive, since it has the sign of $(p-2)(t^{p-3}-16w_t^{p-3})>0$. For the square-root term $q(t)=\sqrt{2t^p-1}$,
+\[
+ q''(t)=-p t^{p-2}\frac{(2-p)t^p+(p-1)}{(2t^p-1)^{3/2}}.
+\]
+Both positive factors in the negative product strictly decrease. For the ratio this follows by differentiating with respect to $s=t^p$: the numerator of its derivative, after a positive denominator is cleared, is
+\[
+ (2-p)(2s-1)-3\bigl((2-p)s+(p-1)\bigr)<0.
+\]
+Therefore $q''$ strictly increases as well. This proves the claim about $H''$. Since $H'(2/3)=0$ and the endpoint heights agree, $H''$ must start negative; its strict increase implies that $H'$ can change from negative to positive at most once in the interior. The equal endpoint values then imply $H(t)<2$ for $2/3<t<1$.
+
+Finally, on the radicand domain in \eqref{eq:smooth}, put $a=\sqrt{2t^p-1}$, $b=\sqrt{t^p+w_t^p-1}$. We have $0\le a\le1$. The desired $a+2b\le1$ is equivalent, by squaring $2b\le1-a$, to $t^p+2w_t^p+a\le2$, exactly the just-proved inequality. The same equivalence is strict in the open interval. This establishes $S\le1$. At an interior simplex point other than the barycenter, either the smoothing is strict or $2/3<t<1$, so the rectangular inequality is strict. At the barycenter it reads $(9/4)(4/9)=1$; at a vertex it reads $\Om(1,0,0)=1$. For any smaller positive power the barycenter fails, by strict monotonicity of $1-(2/3)^p$.\end{proof}
+
+\section{Algorithmic cost recurrence}
+\subsection{Definition and why it is achievable}
+\begin{definition}[Three-way framework]\label{def:rec}
+Fix $h\ge1$. Set $e_1(2)=2$. For $k\ge3$, $k>h$, put $\ell=k-h$. Minimize over positive integer triples $a_1+a_2+a_3=k$ and, for each $a_i<\ell$, thresholds $x_i\in[0,1]$. For $a_i<\ell$ define
+\[
+ d_i=1-x_i,\qquad L_i=1+x_i(e_h(k-a_i)-1).
+\]
+For $a_i\ge\ell$, set $d_i=a_i/\ell$ and omit $L_i$. Define
+\begin{equation}\label{eq:rec}
+ e_h(k)=\min_{a_i,x_i}\max\bigl(1,\ \{L_i:a_i<\ell\},\ \Om(d_1,d_2,d_3)\bigr).
+\end{equation}
+This is the usual cost ledger of Algorithm 1 in \cite{dmvx}, with Input R instead of the older matrix exponent bounds. The minimization is finite in the split and compact in the thresholds. All children have smaller $k$ and the same $h$.
+\end{definition}
+
+To justify the exponent, assume that the supplied list consists of all $\ell$-cliques. For a fixed $a<\ell$, enumerate every $a$-subset $A$ of a listed clique; for each such $A$ build its list of $\ell-a$ completions. The total length of these lists is $\binom{\ell}{a}M$, and an absent $a$-clique cannot be part of a $k$-clique. For every list of length $m_A\le M^x$, call the recursive procedure on the common neighborhood of $A$ with that completion list. At cost exponent $e_h(k-a)$, the total cost, with arbitrarily small positive slack, is bounded using
+\[
+ \sum_{A:m_A\le M^x}m_A^{e_h(k-a)}
+ \le (M^x)^{e_h(k-a)-1}\sum_A m_A
+ =O_{k,\ell}(M^{1+x(e_h(k-a)-1)}).
+\]
+If any call succeeds, the parent succeeds. Otherwise no remaining $k$-clique can contain a light group of that size, and there are only $O_{k,\ell}(M^{1-x})$ heavy groups. This argument is for detection, so overlaps between light calls do not cause double counting. We do not use the general weighted counting extension of this recurrence.
+
+If $a\ge\ell$, all $a$-cliques can be listed in $\widetilde O_{k,\ell}(M^{a/\ell})$ time (Lemma 2.6 of \cite{dmvx}). For completeness, the same listing bound works for all $a$-sets whose $\ell$-subsets lie in a given list. For $\ell=1$ enumerate the $a$-subsets of the list. For $\ell>1$, split the $(\ell-1)$-sets by their number $y$ of extensions to an $\ell$-set in the list, at $T=M^{1/\ell}$. Light sets are completed by choosing $a-\ell+1$ extensions from their $y$ candidates and testing list membership, costing $\widetilde O(\sum yT^{a-\ell})=\widetilde O(MT^{a-\ell})$. The heavy $(\ell-1)$-set list has length $O(M/T)$; a covered $a$-set not already found is covered by this new list. Recurse and remove duplicates, testing membership in the original list for final candidates. The inductive cost is $\widetilde O((M/T)^{a/(\ell-1)})$, giving the same $M^{a/\ell}$ exponent. For $a=\ell$ just use the original list.
+
+For the three remaining group lists, form their pairwise compatibility matrices: two groups are compatible when they are disjoint and all edges between their vertices are present. A triangle in this tripartite compatibility graph is a $k$-clique, and every $k$-clique not found by a light call yields such a triangle. Multiply two of the compatibility matrices and inspect the third. Pairwise construction/inspection costs $O(\sum_{i<j}M^{d_i+d_j})$, dominated by $\Om(d_1,d_2,d_3)$. This proves \eqref{eq:rec} as an achievable exponent. The case $(k,\ell)=(2,1)$ is the adjacency scan with exponent two. The algebraic product can count common neighbors exactly modulo a modulus larger than their number (Section~\ref{sec:word}). If $\ell\ge2$, one can construct the needed adjacency dictionary from the union of pairs in the supplied list in $\widetilde O(M)$ time: this subgraph is contained in the original graph and contains every relevant $k$-clique. If $\ell=1$ adjacency queries in the original graph are needed; an adjacency matrix on the listed vertices takes $O(M^2)$ to read, covered by the dense base exponent. At all levels, adjacency lookups can use the global dictionary; there is no need to copy the entire graph per recursive call. The complexity is on the list and accessible adjacency; reading a larger irrelevant explicit graph incurs its own cost. Vertex identifiers are assumed to be word-sized, or their input length and coordinate compression are separately charged.
+
+A witness can be found with $O_k(\log(M+2))$ decision calls after making $k$ ordered copies of the relevant vertex set, joining different positions only when the original vertices are adjacent and strictly increasing with position. Each original clique gives exactly one $k$-partite witness. The list is transformed with a constant factor overhead by all assignments of its vertices to distinct ordered positions. Successively halve one position's available vertices, test the induced restriction (filtering the list), and keep a half admitting a witness until all positions are fixed. Empty lists and bounded-size cases can be checked directly.
+
+\subsection{Normalize the gap from one}
+First $e_h(k)>1$ by induction. At objective one, every light threshold would have to be zero since its child has exponent greater than one. Then all dimensions have weight at least one, contradicting $\Om\ge2$. Compactness excludes an unattained limit equal to one. Define
+\[
+ F_h(k)=1+\frac{1}{e_h(k)-1}=\frac{e_h(k)}{e_h(k)-1}.
+\]
+The following normalization is essential: using $1/(e-1)$ without the added one leaves an additive error at every level.
+
+\begin{lemma}[Feasibility in reciprocal coordinates]\label{lem:feas}
+Fix a split and $F>1$, with proposed cost $E=F/(F-1)$. The split admits thresholds whose objective is at most $E$ if and only if
+\begin{equation}\label{eq:feas}
+ \Om(v_1,v_2,v_3)\le1,\qquad
+ v_i=\begin{cases}
+ \pos{1-F_h(k-a_i)/F},&a_i<\ell,\\
+ (a_i/\ell)(1-1/F),&a_i\ge\ell.
+ \end{cases}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a small group, the inequality $1+x_i(e_h(k-a_i)-1)\le E$ is equivalent to
+\[
+ x_i\le\min\left(1,\frac{F_h(k-a_i)-1}{F-1}\right).
+\]
+Taking the largest allowed threshold minimizes its heavy dimension, by monotonicity of $\Om$. Dividing $1-x_i$ by $E$ gives precisely $\pos{1-F_h(k-a_i)/F}$. The large-group expression is just $d_i/E$. Homogeneity gives the criterion. Conversely the maximal thresholds satisfy every light bound and the assumed matrix bound.\end{proof}
+
+\section{Proof of the sharp law}
+\subsection{Universal lower bound on the recurrence}
+We prove $F_h(k)\le(k/h)^p$ for all $k>h$ by induction on $k$, for each fixed $h$. The special case $F_1(2)=2<2^p$ holds. Suppose a feasible split for $k\ge3$ has $F>(k/h)^p$ and let $r_i=a_i/k$. For a small group, by the induction hypothesis,
+\[
+ v_i=\pos{1-F_h(k-a_i)/F}>1-\left(1-\frac{a_i}{k}\right)^p.
+\]
+For a large group, put $q=h/k\in(0,1)$ and $t=(k-a_i)/h\in[0,1]$. Because $p>1$, the secant slope $(1-s^p)/(1-s)$ is nondecreasing in $s\in[0,1)$: it is the average derivative of the convex function $s^p$ on $[s,1]$. Consequently
+\begin{align*}
+ v_i&=\frac{1-qt}{1-q}(1-1/F)\\
+ &>\frac{1-qt}{1-q}(1-q^p)\ge 1-(qt)^p
+ =1-(1-r_i)^p.
+\end{align*}
+This proof also covers a split with two or three large groups, including the base case $\ell=1$; no induction hypothesis is needed for those coordinates.
+
+All three right-hand coordinates are positive since each $a_i>0$. Hence there is $\lambda>1$ such that the $v_i$ dominate $\lambda$ times those coordinates. By homogeneity, monotonicity, and Theorem~\ref{thm:geo}, $\Om(v_1,v_2,v_3)\ge\lambda>1$. This contradicts Lemma~\ref{lem:feas}, completing the induction. Rearranging gives \eqref{eq:sharp}. Notice that the proof uses the full rectangular exponent and does not discard its correction term in the interior.
+
+\subsection{Balanced splits and a uniform upper bound}
+For a split with all groups smaller than $\ell$, let $B=\min_i F_h(k-a_i)$. By Lemma~\ref{lem:feas}, $F=(9/5)B$ is feasible: each $v_i\le4/9$ and $\Om(4/9,4/9,4/9)=1$. Thus
+\begin{equation}\label{eq:balance}
+ F_h(k)\ge(9/5)\min_i F_h(k-a_i).
+\end{equation}
+For $k\ge2h$, take a balanced split (all groups differ by at most one) whenever $k\ge3$. Then $a_i\le\ell$, so taking zero thresholds gives $e_h(k)\le9/4$. The same bound holds for $k=2,h=1$. In particular $F_h(k)\ge9/5$ for $k\ge2h$.
+
+We claim $F_h(k)\ge((k+2)/(7h))^p$ for $k\ge2h$. For $2h\le k\le3h+2$ the right side is at most one because $3h+4\le7h$. For $k\ge3h+3$ the balanced split has all $a_i<\ell$, its smallest child is $\lfloor2k/3\rfloor\ge2h$, and $\lfloor2k/3\rfloor+2\ge(2/3)(k+2)$. Induct using \eqref{eq:balance} and $(9/5)(2/3)^p=1$. Finally $F_h(k)-1\ge (4/9)F_h(k)$, so
+\[
+ e_h(k)-1\le\frac94\left(\frac{7h}{k+2}\right)^p.
+\]
+Together with \eqref{eq:sharp} this proves \eqref{eq:uniform}. The constant is not optimized; the power and the exact lower envelope are the main results.
+
+\subsection{An infinite family of exact optima}
+Let $2^j\mid h$ and put $k_i=h(3/2)^i$ for $1\le i\le j$. At $k_1=3h/2$ the split into three groups of size $\ell=h/2$ has matrix exponent $9/4$ and no light branches. Thus $F_h(k_1)\ge9/5$, which is equality by the lower-bound argument. For $i\ge2$ use three groups of size $k_i/3<k_i-h$, integers by the divisibility assumption. Every child is $k_{i-1}$. By \eqref{eq:balance}, $F_h(k_i)\ge(9/5)F_h(k_{i-1})$. The universal bound gives the reverse inequality on the resulting powers, so $F_h(k_i)=(9/5)^i$. This proves \eqref{eq:lattice}. The analytic inequality identifies why a more asymmetric split cannot improve these exact values.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$j$ & $h$ & $k$ & $\ell=k-h$ & exact $e_h(k)$\\
+\midrule
+1&2&3&1&$9/4$\\
+2&4&9&5&$81/56$\\
+3&8&27&19&$729/604$\\
+4&16&81&65&$6561/5936$\\
+5&32&243&211&$59049/55924$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These examples are exact rational values of the cost optimum. They do not assert an experimentally observed running time.
+
+\section{Exact weighted sparse clique counting}
+\label{sec:weighted}
+The edge-list grouping used below is already present in Examples 3.3 and 3.4 of \cite{dmvx}. The two new numerical substitutions are immediate consequences of Input R, not independent new detection methods. We record the weighted polynomial, its derivatives, and the exact arithmetic implementation to make the applications precise. This section does not depend on the main simplex inequality.
+
+Let $G=(V,E)$ be a simple undirected graph, $m=|E|$, and let $w_e$ be signed integer weights, $|w_e|\le(m+2)^C$ for a fixed $C$. The support graph is fixed even when $w_e=0$. Set
+\[
+ P_k(w)=\sum_{\substack{S\subseteq V,\ |S|=k\\G[S]\cong K_k}}
+              \prod_{e\in E(G[S])}w_e.
+\]
+
+\begin{theorem}[Weighted sparse applications]\label{thm:weighted}
+Assuming Input R, for $k=4,5$ the polynomial $P_k$, its full edge gradient, and a Hessian-vector product with any polynomially bounded integer vector can be computed deterministically and exactly in $O_{C,\varepsilon}((m+2)^{\gamma_k+\varepsilon})$ word operations, after discarding isolated vertices or separately charging their input size. Here
+\begin{align*}
+ \gamma_4 &= 1+\tfrac58(11-\sqrt{101}),\\
+ \gamma_5 &= 1+\tfrac{17}{400}(33-\sqrt{89}).
+\end{align*}
+The gradient specializes at $w_e=1$ to the number of $k$-cliques containing each edge. At all-ones weights the Hessian-vector product aggregates pair co-occurrence counts against the supplied vector. The output size is $O(m)$ words for fixed $k,C$.
+\end{theorem}
+\begin{proof}
+Choose $D=\lceil (m+2)^x\rceil$ for $0<x<1$. Call vertices of original degree at most $D$ light; all others are heavy. Process light vertices in a fixed order, counting cliques containing the current vertex in the remaining graph, then remove that vertex. This counts every clique containing a light vertex exactly once. The cost is the sum of the dense neighborhood contraction costs, because constructing each neighborhood matrix takes at most the square of its remaining degree. No light vertex has remaining degree above $D$, and the sum of the degrees at deletion is at most $2m$.
+
+For $K_4$, the remaining three vertices must form a triangle in the neighborhood, whose weighted sum is evaluated by a three-matrix trace of dimensions $d\times d$ for neighborhood size $d$. Multiply by the three incident weights, allocating each incident weight to one of the factors. Enforce increasing vertex order across the three positions by pairwise indicators. This avoids division by a multiplicity. The arithmetic cost is $O_\varepsilon(d^{9/4+\varepsilon})$, and the sum over light vertices is $O_\varepsilon(mD^{5/4+\varepsilon})$.
+
+For $K_5$ the neighborhood problem is weighted $K_4$. Group its vertices into a pair and two singletons, and form pairwise compatibility matrices; place the two vertices of the pair before the singletons in the fixed order. For each internal pair weight, allocate it to an incident matrix factor once, along with incident-to-the-fixed-vertex weights and all cross weights. There are $O(d^2)$ pairs and at most $d$ singletons per position. The dense rectangular exponent is $\Om(2,1,1)=25/8$, giving light cost $O_\varepsilon(mD^{17/8+\varepsilon})$.
+
+After deletion there are at most $2m/D=O(m^{1-x})$ heavy vertices and at most $m$ edges. For $K_4$, use one edge-indexed group and two vertex-indexed groups; for $K_5$, use two edge-indexed groups and one vertex-indexed group. In each case impose increasing vertex order within and between consecutive groups. For all three groups construct a matrix on each pair of groups. Set its entry to zero unless the groups are compatible and ordered. Otherwise multiply the cross-edge weights and assign each internal group edge to exactly one of its two incident matrices. The resulting scalar $\tr(XYZ)$, with the matrices cyclically shaped, is exactly the contribution of heavy cliques, once each. These constructions use no division and are valid with signed or zero weights. For $K_4$ their cost exponent is $\Om(1,1-x,1-x)=1+s+s^2/4$ with $s=1-x$; for $K_5$ it is $\Om(1,1,1-x)=2$ if $s\le1/2$ and $1+s+1/(4s)$ otherwise.
+
+For $K_4$ equate $1+(5/4)x$ to $1+(1-x)+(1-x)^2/4$. The smaller root of $x^2-11x+5=0$ is $(11-\sqrt{101})/2\in(0,1)$. For $K_5$ equate $1+(17/8)x$ to $1+(1-x)+1/[4(1-x)]$ on $x<1/2$. The smaller root of $25x^2-33x+10=0$ is $(33-\sqrt{89})/50\in(0,1/2)$. These balances give the displayed exponents. Thresholds may be taken rational and sufficiently close to the roots for any prescribed exponent slack.
+
+For a fixed graph, the described computations are a division-free arithmetic circuit with input coordinates $w_e$; all threshold decisions and compatibility tests are independent of the weights. Reverse differentiation of an addition, subtraction, or multiplication gate needs only a constant number of operations per gate (or use Baur--Strassen \cite{bs}); it returns all first derivatives at the same asymptotic cost. Evaluating this differentiated circuit over dual numbers $w_e+\epsilon v_e$, $\epsilon^2=0$, yields the gradient in its constant part and the Hessian-vector product in its linear part. Both directions of automatic differentiation apply over any commutative ring, with bounded constant overhead. The modular word-cost implementation below makes all the signed outputs exact.
+\end{proof}
+
+\section{Uniformity and bit-cost ledger}\label{sec:word}
+Input R is formulated for existence of division-free arithmetic programs, not for word-RAM uniformity directly. For each fixed rectangular shape and each slack $\eta>0$, choose a sufficiently large constant base $N_0$ and a finite program over $\QQ$ with cost at most $N_0^{\Om+\eta}$. Extract its bihomogeneous component of bidegree $(1,1)$ with respect to the two input matrices: keep the four components of degrees $(0,0),(1,0),(0,1),(1,1)$ through each gate. This uses constant overhead; the bilinear part of each product gate is a sum of at most two new products of a first-input and a second-input linear form, plus terms using a scalar times a bilinear form. Thus all outputs are linear combinations of $R=O(N_0^{\Om+\eta})$ bilinear products. This is a finite rational bilinear scheme. Constants can be fixed once and for all for the chosen $\eta$ and shape; one can find a finite witness by enumerating rational programs and testing formal polynomial identities, though this is not a practical compiler.
+
+Tensoring the scheme recursively computes the product in growing dimensions: at level $t$, each dimension is the $t$-th power of its fixed rounded base. Linear combinations of blocks at each recursion level cost a fixed constant times the corresponding block-entry counts. Rank $R$ is at least the largest of the three pairwise dimension products, by the flattenings of the multiplication tensor; hence total work is $O(tR^t)$ up to fixed constants. Taking $N_0$ large absorbs rounding and fixed overhead into slack; pad each dimension to the next needed base power, costing at most a fixed factor in that dimension. We can restrict to rational nonnegative weights and thresholds for desired precision, so integer sizes can be handled by comparisons of integer powers. The zero-weight dimensions are constants. This gives a deterministic finite program for every fixed choice of $k,\ell,\varepsilon$, rather than a separate nonuniform circuit for each list size. The number and bit sizes of base constants may be enormous and depend on the fixed parameters.
+
+Choose one fixed prime $p_0$ avoiding the denominators of all finite scheme coefficients used (finitely many shapes for fixed parameters). Compute in $\mathbb Z/p_0^L\mathbb Z$. The rational bilinear identities hold over the localization at denominators prime to $p_0$, so reducing them modulo $p_0^L$ remains valid; inverse denominators can be computed by the extended Euclidean algorithm in polylogarithmic time. For polynomially bounded integer weights and directions, all requested outputs have magnitude $(m+2)^{O_{k,C}(1)}$: there are at most $(2m)^k$ clique terms, each has bounded fixed degree $\binom{k}{2}$, and derivatives introduce only a fixed number of factors. Use $L=O_{k,C}(\log(m+2))$ such that the modulus exceeds twice this bound, and recover by signed representatives. For detection, dot products of zero-one matrices count at most polynomially many common groups, so a modulus of polynomial size suffices similarly. All registers then use $O_{k,C}(\log(m+2))$ bits, and word operations with a fixed number of such words, or polylogarithmic bit overhead, suffice. No uncontrolled rational intermediate growth or randomized zero testing is involved. The same ring argument covers the differentiated circuit and dual-number evaluation.
+
+The infimum in Input R and the real thresholds in the recurrence are used only to specify exponents. For every positive global slack, finitely many rational approximations to thresholds and finitely many recursion-level slacks suffice; continuity of \eqref{eq:R} and the finite recursion depth justify the stated $+\varepsilon$. We do not claim that the exponent infimum is attained by a literal $O(M^{e_h(k)})$ algorithm.
+
+\section{Comparison, checks, and further questions}
+\begin{itemize}[leftmargin=*]
+\item The main theorem closes the fixed-gap exponent mismatch in Propositions 3.7--3.8 of \cite{dmvx} when the full imported rectangular law is used, and strengthens it with a uniform bound and exact lattice optima. The nonlinear simplex inequality and normalized induction are the new proof ingredients; the recursive graph algorithm itself is prior work.
+\item The local packages on the asymptotic sum formula, heterogeneous matrix batches, sparse four-cycle research, sparse chains, and the December 2 block tensor-network complexity results concern matrix/tensor asymptotics, sparse four-cycle (not clique) counting, or other complexity transfers. The inspected entries did not state the present clique-extension power law. The targeted external search located the 2024 framework itself, so the sparse numerical applications are explicitly credited as substitutions and weighted refinements. Neither the repository comparison nor the external search establishes worldwide priority.
+\item The finite reference script independently computes small cost recurrences by one-dimensional bisection, verifies exact rational lattice identities, samples the analytic inequality as a regression check, and compares weighted graph contractions with enumeration. Such checks do not prove the real inequality or execute the stipulated fast multiplication algorithm. The proofs above do not rely on floating-point evidence.
+\end{itemize}
+
+\paragraph{Further research questions.}
+Can one exploit the combinatorial structure of the heavy matrices to beat the recurrence bound? Can the optimal recurrence be solved exactly for all integer $(k,h)$, not only the geometric lattice? What is the limiting exponent for $k/h\to r$ at nonlattice values $r$ as both parameters increase? Can a different grouping arity or simultaneous tensor contraction yield a strictly larger decay power? Can exact weighted counting for general $(k,\ell)$ be achieved with the same ledger while avoiding overlaps between recursive calls on light groups? Finally, can the analytic simplex inequality and the induction be formalized in Lean independently of the imported matrix-multiplication theorem?
+
+\begin{small}
+\begin{thebibliography}{9}
+\bibitem{dmvx} M. Dalirrooyfard, S. Mathialagan, V. Vassilevska Williams, Y. Xu, \emph{Towards Optimal Output-Sensitive Clique Listing or: Listing Cliques from Smaller Cliques}, STOC 2024, pp. 923--934. \href{https://arxiv.org/abs/2307.15871}{arXiv:2307.15871v2}. Algorithm 1; Examples 3.3--3.4; Propositions 3.7--3.8.
+\bibitem{proveit107} ProveIt, theorem catalog, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{OpenAI family 107, Lean scope note}. Retrieved December 2, 2026.
+\bibitem{proveit379} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{OpenAI family 379, Lean scope note}. Retrieved December 2, 2026.
+\bibitem{openai} OpenAI/math, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{MatrixExponent.lean, rectangular\_exponent statement}, commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. The comparator is a statement scaffold; no independent proof check is asserted.
+\bibitem{sumformula} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{The exact asymptotic sum formula for matrix multiplication}, local research package. Used for orientation; Lemma~\ref{lem:unit} is independently proved here.
+\bibitem{bs} W. Baur, V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330. \href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+\end{thebibliography}
+\end{small}
+\end{document}

@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\MM}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\C}{\mathcal C}
+\title{Faster multiplication in incidence algebras of product posets\\[4pt]\large Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families}
+\author{Research derivation for the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact rectangular matrix multiplication exponent over every field catalogued in ProveIt, together with its curved-simplex spectral duality. For arbitrary interval functions on the Boolean lattice $B_n$, we prove that their incidence-algebra product can be computed in $O_\varepsilon((c_*+\varepsilon)^n)$ field operations, where $3.518778<c_*<3.518779$; the input and output each have $3^n$ coordinates. The direct algorithm uses $4^n$ products, and we prove that precisely $4^n$ nonscalar products are necessary in a subtraction-free real circuit. An explicit alternative algorithm, partitioning the coordinates in the ratio $13:12$ and performing rectangular matrix products on disjoint boxes, has base $3.519+\varepsilon$; its constant is certified by eleven rational inequalities. More generally, for a height-two poset with $h$ vertices on each side of a $D$-regular bipartite graph, its multiplication tensor has asymptotic rank at most $h(D+2)(1+(\ln 2+o(1))\ln\ln D/\ln D)$ as $D\to\infty$. This yields families of product-poset interval multiplication whose exponent relative to input size approaches one with a quantitative rate, although their monotone cost per base coordinate approaches twice the input size. We prove the optimal value of the two-decomposition upper envelope, not a matching unrestricted lower bound. All new deductions are conditional where indicated on the catalogued matrix multiplication theorem.
+\end{abstract}
+
+\section{Problem, results and dependency}
+For a finite poset $P$, its incidence algebra $I_F(P)$ over a field $F$ consists of all functions on the weak intervals $x\le y$. Its multiplication is
+\begin{equation}\label{eq:inc}
+ (fg)(x,z)=\sum_{x\le y\le z} f(x,y)g(y,z).
+\end{equation}
+The variables in the two inputs are independent. This is not ordinary subset convolution, in which the inputs depend only on a set difference. For $P=B_n=\{0,1\}^n$ ordered coordinatewise, there are $3^n$ intervals and $4^n$ weak triples. The multiplication tensor has one term for every weak triple. Identifying $B_n$ with subsets of $[n]$, our algorithm computes all products $h(S,U)$, not just the $2^n$ intervals starting at the empty set. The size parameter below is the number of field elements in a single input; the two-input length differs by a factor two.
+
+\begin{theorem}[Boolean lattice]\label{thm:bool}
+Assume Input R below. Define $r_*$ to be the unique root in $(0,3/4)$ of
+\begin{equation}\label{eq:root}
+ 2^{3/2+\sqrt{1-r}/2}=2+2^r,
+ \qquad c_*=2+2^{r_*}.
+\end{equation}
+Then for every field $F$ and every fixed $\varepsilon>0$, the product in $I_F(B_n)$ can be computed using $O_{F,\varepsilon}((c_*+\varepsilon)^n)$ field operations. In particular $c_*<3.518779$. There is also a direct algorithm based solely on a finite list of rectangular matrix multiplication schemes, with $O_{F,\varepsilon}((3.519+\varepsilon)^n)$ operations. For fixed precision parameter the schemes can be selected once and reused at every $n$.
+\end{theorem}
+
+\begin{theorem}[Product height-two posets]\label{thm:reg}
+Let $G$ be a simple $D$-regular bipartite graph with $h$ vertices on either side, $D\ge1$. Give its vertices the poset order consisting of equality and its edges directed from the left to the right. Denote this poset by $P_G$. Put $M=h(D+2)$ and let
+\begin{equation}\label{eq:Cd}
+ C_D=\max_{(a,b,c)\in\A}\min\left\{(D+1)^{a+b}+(D+1)^{a+c},\ 2+D2^{b+c}\right\}.
+\end{equation}
+The set $\A$ is defined in Input R. Under Input R, $\arank(I_F(P_G))\le h C_D$ and
+\begin{equation}\label{eq:high}
+ \frac{C_D}{D+2}=1+(\ln2+o(1))\frac{\ln\ln(D+1)}{\ln(D+1)}\qquad(D\to\infty).
+\end{equation}
+For fixed $G$ and any $\varepsilon>0$, multiplication on $P_G^k$ takes $O_{F,G,\varepsilon}((h C_D+\varepsilon)^k)$ field operations. In terms of $N=M^k$, the arithmetic exponent is at most
+\[
+ 1+O\!\left(\frac{\ln\ln D}{(\ln D)^2}\right)
+\]
+as $D\to\infty$, in the iterated sense (fix $D,G$, let $k\to\infty$, then increase $D$). No uniform scheme-construction bound in growing $D$ is asserted.
+\end{theorem}
+
+\begin{theorem}[Monotone separation; unconditional]\label{thm:mono}
+Let $P$ be any finite poset and $t(P)$ the number of weak triples $x\le y\le z$. A division-free circuit over $\R$ with nonnegative constants, using addition and multiplication only, that computes all of \eqref{eq:inc} as formal polynomials requires at least $t(P)$ nonscalar multiplication gates. This bound is attained by direct evaluation. Thus for $P_G^k$ the monotone count is exactly $[2h(D+1)]^k$, and for $B_n$ it is $4^n$.
+\end{theorem}
+
+\paragraph{Imported theorem (Input R).} We use the following accepted statements from the supplied collection. For the rectangular matrix multiplication tensor $\MM ABC$, let $x=\log_2 A,y=\log_2 B,z=\log_2 C$. In nonincreasing order $u\ge v\ge w$ of these three numbers, set
+\begin{align}
+ \Omega(x,y,z)&=u+v+\frac{[\max(0,(u+v)w-uv)]^2}{4uvw},\label{eq:omega}\\
+ \A&=\{(a,b,c)\in\R_{\ge0}^3:\ \Psi(a,b,c)\le1\},\quad
+ \Psi(a,b,c)=a+b+c-\left(a^{-1}+b^{-1}+c^{-1}\right)^{-1}.
+ \label{eq:arms}
+\end{align}
+The correction in \eqref{eq:omega} is zero at $w=0$ and the harmonic term in \eqref{eq:arms} is zero when any arm is zero. The rectangular theorem, as put into asymptotic-rank form in the catalogued \emph{Exact asymptotic sum formula} \cite{sumformula}, gives
+\begin{equation}\label{eq:support}
+ \log_2\arank_F(\MM ABC)=\Omega(x,y,z)
+ =\max_{(a,b,c)\in\A}\bigl(x(a+b)+y(a+c)+z(b+c)\bigr).
+\end{equation}
+The order of the three wire coordinates is immaterial by permutation symmetry. The full rectangular statement is recorded in the family-379 Lean catalogue \cite{lean379}, not merely the printed square statement $\omega_F=9/4$ \cite{square}. The ProveIt sum-formula paper proves the support-function identity and the spectral hull from that input. In particular, for every spectral point $\phi$ on three-tensors, the values of the three dimension-$m$ wires are simultaneously bounded by $m^{a+b},m^{a+c},m^{b+c}$ for some $(a,b,c)\in\A$ (the same arms for every $m$). We use these assertions as stipulated, without an independent Lean replay. Strassen's spectral theorem \cite{strassen} is the classical bridge from these pointwise bounds to asymptotic rank. The finite arithmetic circuit model is division-free, with field constants and formal identities, even over finite fields.
+
+\section{The two decompositions}
+\subsection{A general height-two graph}
+Write $X_{ij},Y_{ij},Z_{ij}$ for the basis symbols in the two input factors and the output-dual factor of the multiplication tensor. In a height-two poset determined by a bipartite graph $G=(L,R,E)$, its multiplication tensor is
+\begin{equation}\label{eq:tensor}
+ T_G=\sum_{v\in L\cup R} X_{vv}Y_{vv}Z_{vv}
+  +\sum_{(i,j)\in E}\bigl(X_{ii}Y_{ij}Z_{ij}+X_{ij}Y_{jj}Z_{ij}\bigr),
+\end{equation}
+where juxtaposition of three basis symbols denotes their tensor product. There are two ways to partition the terms. Group by middle vertex to obtain the ordinary sum of
+\begin{equation}\label{eq:middle}
+ X_{ii}\left(Y_{ii}Z_{ii}+\sum_{j\sim i}Y_{ij}Z_{ij}\right)\ (i\in L),\qquad
+ Y_{jj}\left(X_{jj}Z_{jj}+\sum_{i\sim j}X_{ij}Z_{ij}\right)\ (j\in R).
+\end{equation}
+Each is a single wire between two factors, of dimension $d(v)+1$. Alternatively, collect all diagonal terms into the diagonal tensor $\Delta_{|L|+|R|}$ and one wire for each edge:
+\begin{equation}\label{eq:output}
+ T_G=\Delta_{|L|+|R|}+\sum_{(i,j)\in E}Z_{ij}(X_{ii}Y_{ij}+X_{ij}Y_{jj}).
+\end{equation}
+The latter wires run between the two input factors and have dimension two. These are \emph{ordinary sums}, not direct sums; no claim of disjointness of their factor subspaces is needed.
+
+For a spectral point, $\phi(S+T)\le\phi(S)+\phi(T)$, since the ordinary sum is a restriction of the direct sum by addition maps in all three factors. Also $\phi(\Delta_m)=m$. Using the hull bound in Input R, assign $p=a+b$ to the first wire type in \eqref{eq:middle}, $q=a+c$ to the second, and $r=b+c$ to the wire in \eqref{eq:output}. Both decompositions apply to the \emph{same} spectral point. Therefore
+\begin{equation}\label{eq:graphbound}
+ \phi(T_G)\le\min\left\{\sum_{i\in L}(d(i)+1)^p+\sum_{j\in R}(d(j)+1)^q,\ |L|+|R|+|E|2^r\right\}.
+\end{equation}
+For a $D$-regular graph this is $h$ times the objective of \eqref{eq:Cd}. Maximizing over all spectral points by Strassen's theorem proves the asserted upper rank bound. A lower bound $M$ follows from a flattening of the multiplication tensor: fixing one input to the multiplicative unit gives the identity on the $M$-dimensional algebra. The same argument applies to arbitrary bipartite graphs via \eqref{eq:graphbound}.
+
+For arbitrary finite $P,Q$, the canonical basis correspondence between intervals of $P\times Q$ and pairs of intervals shows that $T_{P\times Q}$ is exactly the grouped tensor product $T_P\otimes T_Q$. This follows by expanding the independent sums in \eqref{eq:inc}. In particular $T_{P^k}=T_P^{\otimes k}$. The single-edge graph has $h=D=1$ and is the two-element chain, so its $n$th product is $B_n$.
+
+\subsection{A curved constraint for wire prices}
+\begin{lemma}\label{lem:curve}
+For $(a,b,c)\in\A$, put $p=a+b,q=a+c,r=b+c$ and $t=(b-c)/2$. Then $0\le p,q,r\le1$ and, for $0<r\le1$,
+\begin{equation}\label{eq:curve}
+ p+q\le1+\sqrt{(1-r)(1-4t^2/r)}.
+\end{equation}
+For $r=0$ one has $p=q\le1$. At every fixed $r\in(0,1)$, equality is feasible at $t=0$.
+\end{lemma}
+\begin{proof}
+The harmonic term in $\Psi$ is at most each arm, hence each pair sum is at most $\Psi\le1$. Set $P=bc=r^2/4-t^2$. For $ar+P>0$, the harmonic term is $aP/(ar+P)$, including the continuous boundary cases. The inequality $\Psi\le1$ becomes
+\[
+ ar(a+r-1)+(r-1)P\le0.
+\]
+Solving the quadratic in $a$ gives $2a+r\le1+\sqrt{(1-r)(1-r+4P/r)}$, which is \eqref{eq:curve}. If $ar+P=0$ then $a=0$ (since $r>0$) and $p+q=r\le1$. For $t=0$, take $b=c=r/2$ and $a=(1-r+\sqrt{1-r})/2$. Substitution gives $\Psi=1$. The case $r=0$ is immediate.
+\end{proof}
+
+\section{Exact optimization of the Boolean envelope}
+Let $A(r)=2^{3/2+\sqrt{1-r}/2}$ and $B(r)=2+2^r$. The second term of the minimum for $D=1$ is exactly $B(r)$. The first satisfies a useful strict symmetrization property.
+\begin{lemma}\label{lem:sym}
+For $0\le r\le9/10$, the maximum of $2^p+2^q$ over arms with $b+c=r$ is $A(r)$. More generally, for $0<r\le1$,
+\begin{equation}\label{eq:cosh}
+ 2^p+2^q\le A(r)\exp\left(\frac{r^2}{4}\max\left(0,\frac{(\ln2)^2}{2}-\frac{\ln2\sqrt{1-r}}{r}\right)\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $\ell=\ln2$. Since $p-q=2t$, Lemma~\ref{lem:curve} gives
+\[
+ \frac{2^p+2^q}{A(r)}\le \exp\left(\frac{\ell\sqrt{1-r}}2(\sqrt{1-4t^2/r}-1)\right)\cosh(\ell t).
+\]
+Use $\sqrt{1-z}\le1-z/2$ for $0\le z\le1$ and $\ln\cosh x\le x^2/2$ (integrate $\tanh x\le x$ for $x\ge0$ and use evenness). The logarithm of the right side is at most $t^2(\ell^2/2-\ell\sqrt{1-r}/r)$. Since $t^2\le r^2/4$, this proves \eqref{eq:cosh}. On $r\le9/10$, $\sqrt{1-r}/r\ge\sqrt{1/10}/(9/10)>0.35>\ell/2$; the monotonicity of this ratio and $\ln2<0.7$ justify the inequalities. Equality at $t=0$ comes from Lemma~\ref{lem:curve}; at $r=0$ take $a=1$.
+\end{proof}
+
+On $[0,3/4]$, the maximum of the minimum is precisely $\max_r\min\{A(r),B(r)\}$, since the maximizing symmetric arms exist. Here $A$ strictly decreases from $4$ and $B$ strictly increases from $3$; at $3/4$, $A<B$. Hence the unique intersection \eqref{eq:root} gives the maximum. For $3/4<r\le1$, Lemma~\ref{lem:curve} gives $p+q\le3/2$; each price is at most one. Convexity of $2^p+2^q$ on the box cut by $p+q\le3/2$ shows it is at most $2+\sqrt2$. This is smaller than $c_*$. (The exact numerical inequalities just used are also certified below.) Thus $C_1=c_*$, the exact maximum of the two-decomposition envelope. This does \emph{not} assert that any spectral point takes that value on $T_G$, only that the scalar optimization cannot be improved without using more information. In particular, the genuine asymptotic rank may be smaller than $c_*$.
+
+\paragraph{Certified constant.} With interval arithmetic on rational numbers, the supplied verifier proves
+\[
+ \frac{6029115}{10^7}<r_*<\frac{6029117}{10^7},\qquad
+ 3.518778519728\ <\ c_*\ <\ 3.518779.
+\]
+The first displayed decimal on the left is a downward truncation of a rational lower bound, not a floating-point assertion. For reproducibility, $\ln2$ is bracketed by truncating $2\sum_{j\ge0}3^{-(2j+1)}/(2j+1)$ with a geometric tail bound; $e^x$ by a 32-term Taylor series with tail bounded by its first omitted term divided by $1-x/34$ for $0\le x<3$; and square roots by integer square root after scaling. Section~\ref{sec:fixed} uses the same certificates. All rational endpoint comparisons are checked by \texttt{verify.py}.
+
+\section{Near-linear families and the sharp large-degree envelope}
+Let $L=\ln(D+1)$ (in this section only, $L$ is a number rather than the left vertex set). We prove \eqref{eq:high}. After interchanging $b,c$ if necessary write $u=(b-c)/r\in[0,1]$ when $r>0$. By arithmetic--geometric mean,
+\[
+ \sqrt{(1-r)(1-ru^2)}\le1-\frac{r(1+u^2)}2.
+\]
+Combining with \eqref{eq:curve} and $p-q=ru$ gives the exact inequalities
+\begin{equation}\label{eq:twoexp}
+ p\le1-\frac{r(1-u)^2}{4},\qquad q\le1-\frac{r(1+u)^2}{4}.
+\end{equation}
+Setting $s=rL$, the first term in \eqref{eq:Cd} divided by $D+1$ is at most
+\[
+ E(s,u)=e^{-s(1-u)^2/4}+e^{-s(1+u)^2/4}.
+\]
+For sufficiently large $s$, uniformly over $u\in[0,1]$,
+\begin{equation}\label{eq:E}
+ E(s,u)\le1+\exp(-s+s^{3/4}).
+\end{equation}
+Indeed, for $u\le1-s^{-1/4}$ the two terms sum to at most $e^{-\sqrt{s}/4}+e^{-s/4}\le1$. Otherwise the first term is at most one and the second is at most $\exp[-s(1-s^{-1/4}/2)^2]\le\exp(-s+s^{3/4})$.
+
+Choose $s_0=\ln L+3(\ln L)^{3/4}$. For large $D$, $r\le s_0/L$ implies that the second term in \eqref{eq:Cd} divided by $D+2$ is at most $2^{s_0/L}=1+(\ln2+o(1))\ln L/L$. If $r>s_0/L$, \eqref{eq:E} bounds the first term divided by $D+2$ by $1+\exp(-s_0+s_0^{3/4})=1+o(\ln L/L)$; the exponent $-s+s^{3/4}$ is decreasing for $s\ge1$. This establishes the upper asymptotic coefficient, including the small-$r$ endpoint.
+
+For a matching lower bound \emph{on the envelope}, take the feasible arms $a=1-r,b=r,c=0$, so that $(p,q,r)=(1,1-r,r)$. Set $r=(\ln L-\ln\ln L)/L$ for large $D$. The two terms divided by $D+2$ are respectively
+\begin{align*}
+ \frac{D+1}{D+2}(1+e^{-rL}) &=1+(1+o(1))\frac{\ln L}{L},\\
+ 1+\frac{D}{D+2}(2^r-1)&=1+(\ln2+o(1))\frac{\ln L}{L}.
+\end{align*}
+Since $\ln2<1$, their minimum has the claimed coefficient. This proves \eqref{eq:high}. The unrestricted rank is bounded below only by $h(D+2)$, not by this envelope. The ratio of the monotone multiplication base to the upper bound $h C_D$ tends to two.
+
+\section{From asymptotic rank to arithmetic algorithms}\label{sec:rankalg}
+For a fixed multiplication tensor $T$ with all three factor dimensions $m$, the limit $\arank(T)=\lim_{j\to\infty}\rank(T^{\otimes j})^{1/j}$ exists by submultiplicativity. Fix any $\delta>0$ and choose a block length $b$ with rank $R$ of $T^{\otimes b}$ satisfying $R^{1/b}<\arank(T)+\delta$. For the algebras here $R\ge m^b$ by flattening. A rank decomposition supplies two fixed linear maps from $F^{m^b}$ to $F^R$, a pointwise product, and a fixed output linear map $F^R\to F^{m^b}$.
+
+For $j=bt$ apply the tensor powers of the two maps, one coordinate at a time, in the $t$ blocks. Each transformation costs at most a constant times $tR^t$: the intermediate arrays have at most $R^t$ entries, and the fixed block dimensions bound the cost of each fiber operation. Pointwise products and the reverse output transform have the same bound. A remainder of fewer than $b$ coordinates is handled by a fixed rank scheme for that remainder (or padded with a diagonal unit coordinate and projected back). Choosing $\delta$ strictly smaller than the allowed accuracy in the exponential base absorbs polynomial factors in $j$. This proves Theorems~\ref{thm:bool} and \ref{thm:reg} in the field-operation model.
+
+The argument is not an efficient uniform search for new rank decompositions with $b$ part of the input. For fixed $F$ and accuracy the finitely many coefficients are part of the program. Over $\Q$ or any fixed finite field, exact coefficient enumeration and identity verification, dovetailed over block lengths, also give a terminating preprocessing procedure: a rational target base strictly above the bound admits a block decomposition. Its cost is a constant in $j$; no claim about its practicality is made. Over arbitrary fields we use the conventional fixed-field arithmetic circuit model.
+
+\begin{corollary}[Integer inputs and inversion]\label{cor:apps}
+Over $\Q$, for integer entries of at most $B$ bits, the same algorithms give bit time $\operatorname{poly}(B+k)(h C_D+\varepsilon)^k$ for $P_G^k$, with the analogous bound for $B_n$. For invertible interval functions the inverse can be computed with the same arithmetic exponent. Fixed or binary-encoded nonnegative powers can be computed with the multiplication bound times $O(1+\log(j+1))$ for the $j$th power.
+\end{corollary}
+\begin{proof}
+For the bit assertion, use the fixed rational maps above. A common denominator and a bound on the sum of absolute scaled coefficients in each fixed linear map are constants. At each of $O(k)$ coordinatewise stages, the common denominator increases by at most a constant factor and the numerator bit length increases by at most a constant. Pointwise products add the operand bit lengths. Thus all intermediates have $O(B+k)$ bits (constants depending on the fixed scheme), and elementary integer arithmetic incurs only polynomial overhead per field operation. The final products on integer input are integers. This does not give the same bit bound for unrelated arbitrary rational denominators, and it does not use bit-cost claims for arbitrary fields.
+
+If $f(v,v)\ne0$ for all vertices, normalize by the inverse diagonal on the left to obtain $1+U$ with $U$ strictly upper triangular. In $P_G^k$ and $B_k$, each strict step increases rank by at least one and a chain has at most $k$ strict steps. Hence $U^{k+1}=0$. The geometric sum $\sum_{j=0}^{k}(-U)^j$ equals $(1+U)^{-1}$. By doubling, compute powers and the geometric sum to length $2^t\ge k+1$ using $O(\log(k+1))$ multiplications; multiply by the inverse diagonal on the right (or scale directly). The logarithmic factor is absorbed into the accuracy slack. Binary powering proves the last assertion; bit lengths of arbitrary powers and inverses are not bounded by the integer-product statement.
+\end{proof}
+
+\section{A direct, rectangular-only algorithm}\label{sec:fixed}
+The preceding rank argument proves the best upper base of this note, but it does not describe the actual bilinear scheme for $T_{B_n}$. Here we give an independent constructive reduction to rectangular matrix products that loses less than $0.000222$ in the base. It uses the support identity \eqref{eq:support} and upper rectangular rank bound, not a rank search for the entire incidence tensor.
+
+In one Boolean coordinate the possible triples $(s,t,u)$ are labeled $0=000,1=001,2=011,3=111$. There are two partitions:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Partition & Groups & Free coordinate within each group\\
+\midrule
+A & $\{0,1\}$, $\{2,3\}$ & $u$, $s$\\
+B & $\{1,2\}$, $\{0\}$, $\{3\}$ & $t$, none, none\\
+\bottomrule
+\end{tabular}
+\end{center}
+Choose $m=\lfloor13n/25\rfloor$ coordinates for A and the rest for B. A box chooses one group at every coordinate. The boxes partition all weak triples, and in each box the values of $S,T,U$ independently vary over three explicitly known sets, of sizes $2^x,2^y,2^z$ where $x,y,z$ count the free coordinates of the three types. Every combination is a valid weak triple. Pack $f$ and $g$ into the corresponding rectangular matrices, multiply, and add the entries into the matching output intervals. Overlaps of output coordinates are summed; each individual monomial is present in exactly one box. This is an exact algorithm, including in characteristic two.
+
+For all integer shapes $0\le x,y,z\le n$, a uniform bound $O_{F,\delta}(2^{\Omega(x,y,z)+\delta n})$ follows from Input R and a finite mesh argument. Choose mesh spacing $1/J$ with $J>6/\delta$, round each of $x/n,y/n,z/n$ upwards to the mesh. For each mesh point $(i/J,j/J,k/J)$ use a fixed-base scheme for the tensor $\MM{2^i}{2^j}{2^k}$ raised to $\lceil n/J\rceil$ grouped powers. Here $i,j,k$ are fixed integers between zero and $J$. By the argument of Section~\ref{sec:rankalg} (with the maximum leg dimension in place of $m$), this scheme costs $O_{F,\delta}(2^{\Omega(x',y',z')+\delta n/2})$ for padded exponents $x',y',z'$; a fixed block rank rate is chosen with slack uniformly over the finite mesh. Since each wire price is at most one, \eqref{eq:support} bounds $\Omega(x',y',z')-\Omega(x,y,z)$ by $(3/J)n+O(J)$, so choosing $J$ larger if necessary gives the claim. Packing and accumulating each box cost at most a constant times its largest leg dimension, bounded by $2^{\Omega(x,y,z)}$. The enumeration overhead is polynomial in $n$ per box, absorbed by slack. All algorithms require no approximation of field elements.
+
+There are at most $(n+1)^3$ distinct shapes. For each shape, choose arms attaining its support-function value. Multiplicity times its cost $2^{\Omega(x,y,z)}$ is at most the sum of the weights of all boxes at those arms. The generating sum factorizes, with the wire prices permuted as needed to match free variables:
+\begin{equation}\label{eq:product}
+ \sum_{\text{boxes}} 2^{xp+yq+zr}=(2^p+2^q)^m(2+2^r)^{n-m},
+\end{equation}
+where here $x,y$ are counts for $s,u$ and $z$ for $t$ (permutation of shape coordinates does not change $\Omega$). Thus the total cost is bounded up to polynomial and slack factors by the $n$th power of
+\begin{equation}\label{eq:geom}
+ K=\max_{\A}(2^p+2^q)^{13/25}(2+2^r)^{12/25}.
+\end{equation}
+The rounding of $m$ costs at most a fixed factor because both bases lie between two and four. It remains to certify $K<3.519$.
+
+By Lemma~\ref{lem:sym}, for $r\le9/10$, the objective is at most $A(r)^{13/25}B(r)^{12/25}$. Its log derivative has the sign of
+\[
+ J(r)-13/12,\qquad J(r)=\frac{4\sqrt{1-r}\,2^r}{2+2^r}.
+\]
+Indeed $-\ln A\,'=\ln2/(4\sqrt{1-r})$ and $(\ln B)'=(\ln2)2^r/(2+2^r)$. Also $(\ln J)'=-1/(2(1-r))+2\ln2/(2+2^r)<0$ on $[0,1)$ since $\ln2<0.7$. Rational interval comparisons show $J(6077/10000)>13/12>J(6078/10000)$, and monotonicity of $A$ and $B$ bounds the maximum by the product of the respective endpoint values. In exact arithmetic the verifier checks
+\[
+ A(6077/10000)^{13}B(6078/10000)^{12}<(3519/1000)^{25}.
+\]
+For $r\ge9/10$, split into ten intervals $[l,h]=[i/100,(i+1)/100]$, $i=90,\dots,99$. By \eqref{eq:cosh}, on each interval the first base is at most
+\[
+ U(l,h)=2^{3/2+\sqrt{1-l}/2}\exp\left(\frac{h^2}{4}\max\left(0,\frac{(\ln2)^2}{2}-\frac{\ln2\sqrt{1-h}}h\right)\right).
+\]
+The verifier checks $U(l,h)^{13}B(h)^{12}<(3519/1000)^{25}$ for all ten intervals using rational upper enclosures (with the lower enclosure in the subtracted term). These eleven inequalities exhaust the range. This proves the constructive upper bound in Theorem~\ref{thm:bool}. The code demonstrates the exact box reduction with a deliberately naive rectangular backend; it does not instantiate the asymptotically fast fixed-field schemes.
+
+\section{An exact monotone lower bound}
+\begin{proof}[Proof of Theorem~\ref{thm:mono}]
+Consider a circuit with nonnegative constants and addition/multiplication gates, computing the polynomial outputs in independent variables $X_{xy},Y_{yz}$. The support of the output for $(x,z)$ consists exactly of the matching pairs $(X_{xy},Y_{yz})$ over $y$ in that interval. Every monomial belongs to precisely one output, since its pair of interval labels determines $x,z$.
+
+Fix such a monomial. In the formal expansion of its output circuit choose a parse tree producing it with positive coefficient: choose one child at each addition and both at each multiplication, unfolding shared gates as necessary. There is exactly one occurrence of an $X$-variable leaf and one $Y$-variable leaf; all other leaves are positive constants. Their lowest common ancestor is a multiplication gate $v$ whose two inputs have respectively an $X$ and a $Y$ monomial of degree one (possibly in reversed order). For any monomial of $v$, replacing the subtree at this occurrence by a positive parse for that monomial yields a positive contribution to the same output, multiplied by a positive constant. There is no cancellation. Thus the entire support of $v$ must be contained in the matching support of this output. In particular if the first input has another distinct $X$-variable in its support, pairing it with the chosen $Y$ would create a forbidden monomial; similarly for the second input and another $Y$. Any additional monomial of either input of a different degree, bidegree, or type also creates a forbidden output monomial when multiplied by the chosen variable in the other input. Therefore the support of $v$ consists of exactly the selected pair. The gate cannot serve as the chosen ancestor for any distinct monomial, in the same or a different output. This assigns distinct nonscalar multiplication gates to the $t(P)$ monomials. One multiplication per weak triple attains the bound, with additions to combine terms. Weak-triple counts multiply on products of posets, proving the specific formulas.
+\end{proof}
+
+The result applies to arbitrary subtraction-free circuits over nonnegative real data as polynomial identities; if equality is initially asserted only on the nonnegative orthant, agreement on its open positive part implies the polynomial identity. It does not give a lower bound for general arithmetic circuits, comparisons, division, or Boolean bit computation. In particular, the positive input restriction does not defeat algorithms using cancellation internally.
+
+\section{Significance, comparisons and further questions}
+The quantitative comparison for the Boolean lattice is as follows, with $N=3^n$. All upper exponents allow arbitrarily small fixed slack.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Method & Base per coordinate & Exponent in $N$\\
+\midrule
+Direct evaluation / monotone optimum & $4$ & $1.261860$\\
+Universal three-tensor bound \cite{universal} (reported) & $3^{10161/8503}$ & $1.194990$\\
+Rectangular-only mixed partition (this work) & $3.519$ & $1.145242$\\
+Two-decomposition bound (this work) & $c_*\simeq3.518779$ & $1.145185$\\
+Flattening lower bound & $3$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The universal bound is quoted only as a comparison with a recently reported result, not an additional premise or claim about the best previous specialized interval algorithm. The problem differs from subset convolution and zeta/M\"obius transforms, whose input tables are smaller or structured. The incidence product allows independent weights on every interval, so simply applying a subset transform to each input is not justified. The exact asymptotic sum formula already gives the ranks of separable algebras in the supplied collection; here the algebra generally has a nonzero nilpotent radical. The method uses two upper bounds on its \emph{same} spectrum rather than replacing the algebra with its semisimple quotient. The large-$D$ result concerns product families, not the asymptotic exponent of arbitrary triangular matrix multiplication.
+
+We inspected both ProveIt theorem indexes (including the web vendor index and the theoretical-computer-science sections), focused on the tensor sum formula, block contractions, heterogeneous batches, sparse chains and subset transform topics. A targeted literature search located the recent universal asymptotic-rank bounds and the classical framework, but did not establish worldwide priority or rule out a stronger specialized result. See \texttt{sources.md} for precise provenance. The new arguments have not been peer reviewed or formalized in Lean. The rational certificates verify the numerical reductions exactly; the small finite examples check identities rather than prove the imported asymptotic theorem or demonstrate practical timings. No new result is claimed about $\omega$ itself.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Determine $\arank(T_{B_1})$. Is it three, or is there a nontrivial unrestricted lower bound? The upper envelope $c_*$ need not be attained on the multiplication tensor even if every positive boundary arm occurs on some spectral point.
+\item Find decompositions other than the middle-vertex and output partitions. In particular, study ordinary sums of wire tensors of the powers $T_{B_1}^{\otimes b}$ with overlapping subspaces and optimize their simultaneous price bounds. Does this lead to a limiting base below $3.5$?
+\item Characterize irregular height-two graphs through the exact envelope \eqref{eq:graphbound}; when does the ratio to the input dimension converge to one? Can block schemes be found uniformly in the degree rather than merely at a fixed base?
+\item Extend the method to chains of length three or general ranked posets by partitioning weak triples across levels. Seek lower bounds specific to nonsemisimple algebra tensors, rather than just their semisimple quotients and flattenings.
+\item Formalize the two decompositions, quadratic arm estimate, and monotone parse-tree argument; the numerical certificate is designed for exact replay using rational arithmetic. Investigate effective constants for the fast schemes and practical crossover sizes.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{sumformula} ProveIt, \emph{The exact asymptotic sum formula for matrix multiplication}, 1 Dec. 2026. Curved-simplex duality, spectral hull and Appendix on the asymptotic-rank form of Input R. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Source}. Blob \texttt{7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c}.
+\bibitem{lean379} ProveIt web catalog, OpenAI family 379, \emph{Lean proofs and exact formalization scope}, Matrix multiplication section. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalog}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{rectangular statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{source proof file}.
+\bibitem{square} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 Nov. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog entry 379.6}.
+\bibitem{strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} \textbf{384} (1988), 102--152.
+\bibitem{universal} \emph{Upper and lower bounds for the universal asymptotic rank exponent}, recent preprint listed as Josh Alman, Mateusz Micha\l ek and Virginia Vassilevska Williams, Nov. 2026. \href{https://hexagonmath.org/2611.01211}{Hexagon entry}. Used as a comparison only.
+\end{thebibliography}
+\end{document}

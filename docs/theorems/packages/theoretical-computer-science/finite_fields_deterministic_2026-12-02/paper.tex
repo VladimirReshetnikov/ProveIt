@@ -1,0 +1,457 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{inputA}{Input A}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\Fact}{\textup{\textsc{Factor}}}
+
+\title{Finite fields in deterministic polynomial time\\[4pt]
+\large Irreducible polynomials, nonresidues and factoring over extension fields\\
+from catalogued factorization over prime fields}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ProveIt web catalogue records a deterministic algorithm that factors
+polynomials over a prime field $\F_p$ in time polynomial in the degree and
+$\log p$ (OpenAI family 142). Taking that statement as given, we prove that an
+irreducible polynomial of any degree $n$ over $\F_p$, and hence an explicit
+model of $\F_{p^n}$, is constructed deterministically in $(n\log p)^{O(1)}$
+bit operations. The reduction makes at most $(n+1)\log_2p$ calls to the
+factoring algorithm, each on a polynomial of degree at most
+$\max\{4,n(n-1)\}$. We also prove that polynomials over an extension field
+$\F_{p^k}$ are factored deterministically in $(nk\log p)^{O(1)}$ bit
+operations, using only root finding over $\F_p$ for polynomials of degree at
+most $n$. Consequences include deterministic polynomial-time computation of
+quadratic and higher nonresidues, of generators of Sylow subgroups of
+$\F_p(\zeta_q)^*$, and of representations $p=x^2+dy^2$. The reductions are
+those of Berlekamp, Adleman--Lenstra and Shoup in substance; they are proved
+here in full, with explicit call counts, and are implemented and tested.
+\end{abstract}
+
+\section{Input and results}
+
+\begin{inputA}[OpenAI 142.1, Theorem \texttt{thm:factorization}]
+There is a uniform deterministic algorithm \Fact{} that, given a prime $p$ in
+binary and a nonzero polynomial $f\in\F_p[x]$ of degree $d$ by its dense
+coefficient list, outputs the leading coefficient of $f$ and its distinct
+monic irreducible factors with their multiplicities in
+\[
+\Phi(d,p)=O\bigl(((d+1)\lceil\log_2p\rceil)^{10^{12}}\bigr)
+\]
+bit operations. It uses no randomness, no integer-factorization or
+primitive-root oracle, and no unproved hypothesis.
+\end{inputA}
+
+This is quoted from the ProveIt web catalogue at commit \texttt{b95cab0}. We
+use it as a hypothesis. Everything else in this note is proved.
+
+\begin{theorem}\label{thm:irr}
+Assume Input~A. There is a deterministic algorithm that, given a prime $p$
+in binary and an integer $n\ge1$ in unary, outputs a monic irreducible
+polynomial of degree $n$ in $\F_p[x]$ using
+\[
+(n\log p)^{O(1)}+(n+1)\log_2p\cdot\Phi\bigl(\max\{4,n(n-1)\},p\bigr)
+\]
+bit operations. More precisely, it makes at most $(n+1)\log_2p$ calls to
+\Fact{}, each on a polynomial of degree at most $\max\{4,n(n-1)\}$, and no
+call at all when $n$ is a power of $p$.
+\end{theorem}
+
+\begin{theorem}\label{thm:ext}
+Assume Input~A. Let $\F_q=\F_p[x]/(g)$ with $g$ irreducible of degree $k$.
+There is a deterministic algorithm that, given $p$, $g$ and a nonzero
+$f\in\F_q[y]$ of degree $n$, outputs the complete factorization of $f$ over
+$\F_q$ in $(nk\log p)^{O(1)}+n\,\Phi(n,p)$ bit operations. It calls \Fact{}
+at most $n$ times, each time on a polynomial of degree at most $n$ that is a
+product of distinct linear factors over $\F_p$.
+\end{theorem}
+
+Together the two theorems factor polynomials over $\F_{p^k}$ given only $p$
+and $k$. Corollary~\ref{cor:arith} lists arithmetic consequences.
+
+\paragraph{Context.}
+Constructing $\F_{p^n}$ deterministically in time polynomial in $n$ and
+$\log p$ is a classical open problem. Adleman and Lenstra solved it under the
+generalized Riemann hypothesis~\cite{AL86}. Shoup gave an unconditional
+algorithm polynomial in $n$ and $p$, and showed that the problem reduces
+deterministically to factoring polynomials over $\F_p$~\cite{Sho90}.
+Berlekamp reduced factoring over $\F_{p^k}$ to root finding over
+$\F_p$~\cite{Ber70}. Even the special case of a quadratic nonresidue modulo
+$p$ in deterministic time $(\log p)^{O(1)}$ was open without hypotheses.
+Theorems \ref{thm:irr} and~\ref{thm:ext} are what these reductions give when
+combined with Input~A. We prove them from first principles in the form
+needed: the oracle is asked only about polynomials over the prime field, and
+the number and degrees of its calls are explicit.
+
+\section{Conventions}
+
+All fields are finite of characteristic $p$. A field is \emph{explicit} when
+it is given as $\F_p[x]/(g)$ or as a tower of such quotients; an explicit
+field $L$ of degree $D$ over $\F_p$ has a known $\F_p$-basis, and addition,
+multiplication, inversion and the Frobenius map $u\mapsto u^p$ cost
+$(D\log p)^{O(1)}$ bit operations. For $\gamma\in L$ the minimal polynomial
+of $\gamma$ over $\F_p$ is found by linear algebra: it is given by the first
+linear dependency among the coordinate vectors of $1,\gamma,\gamma^2,\dots$.
+Greatest common divisors in $L[y]$ are computed by Euclid's algorithm. None
+of this uses \Fact.
+
+\begin{lemma}\label{lem:chain}
+Let $F$ be a field of degree $q^e$ over $\F_p$, with $q$ prime and $e\ge1$,
+and let $M$ be its subfield of degree $q^{e-1}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item For $\gamma\in F$: $\F_p(\gamma)=F$ if and only if $\gamma\notin M$, if
+and only if $\gamma^{p^{q^{e-1}}}\ne\gamma$.
+\item Every set that spans $F$ as an $\F_p$-vector space contains an element
+$\gamma$ with $\F_p(\gamma)=F$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The subfields of $F$ have degrees $q^j$, $0\le j\le e$, and form a chain, so
+every proper subfield lies in $M$. This gives (a), since $M$ is the fixed
+field of the $q^{e-1}$-th power of Frobenius. For (b), $M$ is a proper
+subspace, so a spanning set is not contained in it.
+\end{proof}
+
+\section{Roots and nonresidues in \texorpdfstring{$\F_p(\zeta_q)$}{Fp(zeta\_q)}}
+
+\begin{lemma}[A $q$-th root with one call]\label{lem:root}
+Let $K$ be an explicit field of degree $m$ over $\F_p$ and let $q\ne p$ be a
+prime dividing $p^m-1$. Let $c\in K^*$ be a $q$-th power in $K$ with
+$\F_p(c)=K$, let $\chi\in\F_p[z]$ be its minimal polynomial and put
+$N(y)=\chi(y^q)$. Then $N$ is a product of $q$ distinct monic irreducible
+polynomials of degree $m$ over $\F_p$, and for each such factor $h$
+\[
+\gcd\nolimits_{K[y]}\bigl(h,\;y^q-c\bigr)=y-\eta\qquad\text{with }\eta\in K,\ \eta^q=c .
+\]
+Hence a $q$-th root of $c$ in $K$ is found with one call to \Fact{} on a
+polynomial of degree $qm$ and $(qm\log p)^{O(1)}$ further bit operations.
+\end{lemma}
+\begin{proof}
+We have $N(y)=\prod_{a=0}^{m-1}\bigl(y^q-c^{p^a}\bigr)$. Since $K$ contains
+the $q$-th roots of unity and $c=\eta_0^q$ with $\eta_0\in K$, the polynomial
+$y^q-c$ has $q$ distinct roots in $K$, and applying Frobenius the same holds
+for each $y^q-c^{p^a}$. The $m$ conjugates $c^{p^a}$ are distinct, so $N$ has
+$qm$ distinct roots, all in $K$. A root $\eta'$ satisfies
+$\F_p(\eta')\supseteq\F_p(\eta'^q)=\F_p(c^{p^a})=K$, so it has degree $m$
+over $\F_p$. Thus $N$ is a product of $q$ distinct irreducible polynomials of
+degree $m$. Let $h$ be one of them and $\eta'$ a root. The roots of $h$ are
+$\eta'^{p^b}$, $0\le b<m$, and their $q$-th powers run once through the $m$
+conjugates of $c$. Exactly one root $\eta$ of $h$ therefore satisfies
+$\eta^q=c$, and since $y^q-c$ is square-free the stated gcd is $y-\eta$.
+\end{proof}
+
+For primes $p\ne q$ define the field $K_{p,q}$ and the starting element $c_0$
+as follows. If $q$ is odd, let $g$ be an irreducible factor of
+$1+x+\dots+x^{q-1}$ over $\F_p$, of degree $m=\ord_q(p)$, and put
+$K_{p,q}=\F_p[x]/(g)$, $c_0=x$. If $q=2$ and $p\equiv1\pmod4$, put
+$K_{p,2}=\F_p$ and $c_0=-1$. If $q=2$ and $p\equiv3\pmod4$, put
+$K_{p,2}=\F_p[x]/(x^2+1)$ and $c_0=x$. Let $m=[K_{p,q}:\F_p]$; thus
+$m\le q-1$ for odd $q$ and $m\le2$ for $q=2$.
+
+\begin{lemma}[Nonresidues]\label{lem:nonres}
+Assume Input~A and let $p\ne q$ be primes, $K=K_{p,q}$. An element $c\in K$
+that generates the $q$-Sylow subgroup of $K^*$ is computed with at most
+$m\log_qp$ calls to \Fact{}, each on a polynomial of degree at most
+$\max\{4,q(q-1)\}$, and $(q\log p)^{O(1)}$ further bit operations. Such a $c$
+is not a $q$-th power in $K$, and $x^{q^e}-c$ is irreducible over $K$ for
+every $e\ge1$.
+\end{lemma}
+\begin{proof}
+For odd $q$ one call factors $1+x+\dots+x^{q-1}$ and yields $K$. Let
+$s=v_q(p^m-1)\ge1$. Starting from $c=c_0$, repeat: if
+$c^{(p^m-1)/q}\ne1$ stop; otherwise replace $c$ by a $q$-th root of $c$
+obtained from Lemma~\ref{lem:root}. The hypothesis $\F_p(c)=K$ of that lemma
+holds throughout: the order of $c$ is a power of $q$, at least $q$ for odd
+$q$ and at least $4$ when $K=\F_p[x]/(x^2+1)$, so the group generated by $c$
+contains $c_0$, which generates $K$; when $K=\F_p$ there is nothing to check.
+Each step multiplies the order of $c$ by $q$, so the loop stops when the
+order is $q^s$. Then $c$ generates the $q$-Sylow subgroup and is not a
+$q$-th power, since $K^*$ has no element of order $q^{s+1}$. The number of
+calls is at most $s\le\log_q(p^m)$ in all cases; the polynomials have degree
+$q-1$ or $qm$.
+
+For irreducibility we use the classical criterion
+\cite[Chapter~VI, Theorem~9.1]{Lang}: $x^n-a$ is irreducible over a field $K$
+if and only if $a\notin K^\ell$ for every prime $\ell\mid n$, and
+$a\notin-4K^4$ when $4\mid n$. For odd $q$ this is the statement. For $q=2$,
+in both cases $K$ contains a square root $\iota$ of $-1$, so
+$-4=(1+\iota)^4\in K^4$ and $-4K^4=K^4\subseteq K^2$; as $c\notin K^2$, the
+criterion applies.
+\end{proof}
+
+\section{Prime-power degrees}
+
+\begin{proposition}[Degree $q^e$, $q\ne p$]\label{prop:kummer}
+Let $p\ne q$ be primes, $e\ge1$, and let $K=K_{p,q}$ and $c$ be as in
+Lemma~\ref{lem:nonres}. Put $L=K[\theta]/(\theta^{q^e}-c)$, a field of degree
+$mq^e$ over $\F_p$, and let $F\subseteq L$ be the subfield of degree $q^e$.
+For $u\in L$ let
+\[
+T(u)=\sum_{i=0}^{m-1}u^{p^{q^ei}} .
+\]
+Then $T$ maps $L$ onto $F$, and among the $mq^e$ elements $b$ of the standard
+$\F_p$-basis of $L$ there is one for which $\gamma=T(b)$ satisfies
+$\gamma^{p^{q^{e-1}}}\ne\gamma$. For any such $\gamma$, its minimal polynomial
+over $\F_p$ is irreducible of degree $q^e$. Given $K$ and $c$, it is computed
+in $(q^e\,m\log p)^{O(1)}$ bit operations without calling \Fact.
+\end{proposition}
+\begin{proof}
+$L$ is a field by Lemma~\ref{lem:nonres}. The group of $L$ over $F$ is cyclic
+of order $m$, generated by the $q^e$-th power of Frobenius, so $T$ is the
+trace from $L$ to $F$. The trace of a finite extension of finite fields is
+surjective and $F$-linear, hence the elements $T(b)$ span $F$ over $\F_p$. By
+Lemma~\ref{lem:chain}(b) one of them generates $F$, and by
+Lemma~\ref{lem:chain}(a) the generators are detected by the stated test. All
+steps are Frobenius powers and linear algebra in $L$.
+\end{proof}
+
+When $m=1$ we have $L=F$ and $x^{q^e}-c$ itself is the output.
+
+\begin{remark}\label{rem:frob}
+In $L=K[\theta]/(\theta^{q^e}-c)$ Frobenius powers need no repeated squaring
+in $L$. For $u=\sum_ju_j\theta^j$ with $u_j\in K$, write
+$jp^t=w_jq^e+r_j$ with $0\le r_j<q^e$; then
+$u^{p^t}=\sum_ju_j^{p^t}\,c^{w_j}\,\theta^{r_j}$, where $w_j$ may be reduced
+modulo $p^m-1$ and $t$ modulo $m$ in the exponent of $u_j$. The
+implementation uses this formula.
+\end{remark}
+
+\begin{proposition}[Degree $p^e$]\label{prop:as}
+For every prime $p$ and $e\ge1$ a monic irreducible polynomial $f_e$ of
+degree $p^e$ over $\F_p$ is computed in $(p^e)^{O(1)}$ bit operations without
+calling \Fact, as follows. Let $f_1=x^p-x-1$. Given $f_k$, let
+$K_k=\F_p[x]/(f_k)$ and $\alpha=x$; choose the least $i<p^k$ with
+$\Tr_{K_k/\F_p}(\alpha^i)\ne0$; let $\beta$ be a root of
+$y^p-y-\alpha^i$ over $K_k$; and let $f_{k+1}$ be the minimal polynomial of
+$\beta$ over $\F_p$.
+\end{proposition}
+\begin{proof}
+For a finite field $K$ of characteristic $p$ and $b\in K$, the polynomial
+$y^p-y-b$ is irreducible over $K$ if and only if $\Tr_{K/\F_p}(b)\ne0$.
+Indeed, its roots differ by elements of $\F_p$, so it either splits in $K$
+or is irreducible; it has a root in $K$ exactly when $b$ lies in the image of
+the $\F_p$-linear map $z\mapsto z^p-z$, which has kernel $\F_p$ and therefore
+index $p$ in $K$, and which is contained in the kernel of the trace, also of
+index $p$. Since $\Tr(1)=1$ in $\F_p$, $f_1$ is irreducible. The trace is a
+nonzero functional on $K_k$ and the powers $\alpha^i$, $i<p^k$, form a basis,
+so the index $i$ exists. Then $K_k(\beta)$ has degree $p^{k+1}$ over $\F_p$,
+and $\beta\notin K_k$ generates it by Lemma~\ref{lem:chain}(a). The traces
+are sums of $p^k$ Frobenius conjugates, and here $\log p\le p^e$.
+\end{proof}
+
+\section{Composition and proof of Theorem~\ref{thm:irr}}
+
+\begin{lemma}\label{lem:comp}
+Let $f,g\in\F_p[x]$ be monic irreducible of coprime degrees $a$ and $b$, with
+roots $\alpha$ and $\beta$ in an algebraic closure. Then
+$\F_p(\alpha+\beta)=\F_{p^{ab}}$. Consequently the minimal polynomial of
+$\alpha+\beta$, computed in the explicit field
+$\F_p[x]/(f)[y]/(g)$, is irreducible of degree $ab$.
+\end{lemma}
+\begin{proof}
+Since $\gcd(a,b)=1$, $g$ remains irreducible over $\F_{p^a}$, so the tower is
+a field, equal to $\F_{p^{ab}}$. Let $d$ be the degree of $\gamma=\alpha+\beta$
+over $\F_p$. From $\gamma^{p^d}=\gamma$ we get
+$\alpha^{p^d}-\alpha=\beta-\beta^{p^d}=:t$, and
+$t\in\F_{p^a}\cap\F_{p^b}=\F_p$. Iterating, $\alpha^{p^{dj}}=\alpha+jt$, so
+$\alpha^{p^{dp}}=\alpha$ and $a\mid dp$; likewise $b\mid dp$. If $t\ne0$,
+then $\alpha^{p^d}\ne\alpha$ and $\beta^{p^d}\ne\beta$, so $a\nmid d$ and
+$b\nmid d$, which forces $p\mid a$ and $p\mid b$, a contradiction. Hence
+$t=0$, so $a\mid d$ and $b\mid d$, and $d=ab$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:irr}]
+Factor $n=\prod_iq_i^{e_i}$ by trial division. For each $i$ compute an
+irreducible $f_i$ of degree $q_i^{e_i}$: by Proposition~\ref{prop:as} if
+$q_i=p$, and by Lemma~\ref{lem:nonres} and Proposition~\ref{prop:kummer}
+otherwise. Combine them one at a time by Lemma~\ref{lem:comp}; at each step
+the two degrees are coprime. The output is irreducible of degree $n$.
+
+Only Lemma~\ref{lem:nonres} calls \Fact. For odd $q\mid n$, $q\ne p$, it
+makes at most $(q-1)\log_qp\le(q-1)\log_2p$ calls, and for $q=2\ne p$ at most
+$2\log_2p$. If $n$ is odd the total is at most
+$\sum_{q\mid n}(q-1)\log_2p\le n\log_2p$. If $n$ is even the odd prime
+divisors of $n$ sum to at most $n/2$, and the total is at most
+$(2+n/2)\log_2p\le(n+1)\log_2p$. The polynomials passed to \Fact{} have
+degree at most $\max\{4,q(q-1)\}\le\max\{4,n(n-1)\}$. Every explicit field
+that occurs has degree at most $n^2$ over $\F_p$, and the number of field
+operations is polynomial in $n$ and $\log p$, which gives the bit bound.
+\end{proof}
+
+\section{Extension fields and arithmetic consequences}
+
+\begin{proposition}[Splitting through the prime field]\label{prop:berl}
+Let $\F_q=\F_p[x]/(g)$ have degree $k$ over $\F_p$ and let $f\in\F_q[y]$ be
+monic and square-free of degree $n$, with irreducible factors
+$f_1,\dots,f_r$. Let $A=\F_q[y]/(f)$ and $B=\{v\in A:v^p=v\}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $B$ is an $\F_p$-subspace of $A$ of dimension $r$, the kernel of the
+$\F_p$-linear map $v\mapsto v^p-v$ on the $nk$-dimensional space $A$.
+\item For $v\in B$ the minimal polynomial $\mu_v$ of $v$ over $\F_p$ is a
+product of at most $r$ distinct linear factors over $\F_p$, and for each of
+its roots $s$ the polynomial $\gcd(f,v-s)$ is the product of those $f_i$
+modulo which $v\equiv s$.
+\item If $v_1,\dots,v_r$ is a basis of $B$, then refining $\{f\}$
+successively by the gcds of \textup{(b)} for $v_1,\dots,v_r$ produces
+$\{f_1,\dots,f_r\}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+By the Chinese remainder theorem $A\cong\prod_i\F_q[y]/(f_i)$, a product of
+fields, and an element is fixed by $u\mapsto u^p$ exactly when each component
+lies in $\F_p$. So $B\cong\F_p^r$, which is (a), and $v\in B$ corresponds to
+a vector $(s_1,\dots,s_r)\in\F_p^r$. Then $\mu_v=\prod(z-s)$ over the distinct
+values $s$ among the $s_i$, and $f_i\mid v-s$ if and only if $s_i=s$, which
+is (b). For (c), if $i\ne j$ then some basis element has different $i$-th and
+$j$-th components, because the basis spans $\F_p^r$; that element separates
+$f_i$ from $f_j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ext}]
+Divide by the leading coefficient. Compute the square-free decomposition
+$f=\prod_jg_j^{\,j}$ by the standard gcd procedure; in characteristic $p$ it
+takes $p$-th roots of polynomials, and the $p$-th root of $a\in\F_q$ is
+$a^{q/p}$. For each $g_j$ compute a basis of $B$ by linear algebra over
+$\F_p$ in dimension $k\deg g_j$, using $y^p\bmod g_j$ and the Frobenius of a
+basis of $\F_q$. For each basis element $v$ compute $\mu_v$ by linear algebra,
+call \Fact{} on $\mu_v$ to obtain its roots, and refine as in
+Proposition~\ref{prop:berl}. The calls are made on polynomials of degree at
+most $r\le\deg g_j$ that split into distinct linear factors, and their number
+is at most $\sum_j\deg g_j\le n$. Everything else is field arithmetic in
+dimension at most $nk$ over $\F_p$.
+\end{proof}
+
+\begin{corollary}\label{cor:arith}
+Assume Input~A. The following are computed deterministically.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item For an odd prime $p$, a quadratic nonresidue modulo $p$, in
+$(\log p)^{O(1)}$ bit operations, with at most $\log_2p$ calls to \Fact{} on
+quadratic polynomials. For a prime $q\mid p-1$, an element of $\F_p^*$ that
+is not a $q$-th power, in $(q\log p)^{O(1)}$ bit operations.
+\item For primes $p\ne q$, a generator of the $q$-Sylow subgroup of
+$\F_p(\zeta_q)^*$, in $(q\log p)^{O(1)}$ bit operations.
+\item Given $p$, $k$ and $f\in\F_p[x]$ of degree $n$, an explicit model of
+$\F_{p^k}$ and all roots of $f$ in it, in $(nk\log p)^{O(1)}$ bit operations.
+\item For a prime $p$ and an integer $1\le d<p$, a solution of $x^2+dy^2=p$
+in nonnegative integers, or the information that there is none, in
+$(\log p)^{O(1)}$ bit operations.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(i) If $p\equiv3\pmod4$ then $-1$ is a nonresidue. Otherwise apply
+Lemma~\ref{lem:nonres} with $q=2$, where $K=\F_p$ and the calls are on the
+polynomials $y^2-c$. For $q\mid p-1$ odd, $K_{p,q}=\F_p$ and the same lemma
+applies. (ii) is Lemma~\ref{lem:nonres}. (iii) Construct $\F_{p^k}$ by
+Theorem~\ref{thm:irr} and factor $f$ over it by Theorem~\ref{thm:ext}.
+(iv) Input~A gives the roots of $y^2+d$ in $\F_p$. If there are none, there
+is no solution. Otherwise Cornacchia's algorithm applies the Euclidean
+algorithm to $p$ and a root $r$ with $p/2<r<p$ until the remainder $x$ drops
+below $\sqrt p$, and a solution exists if and only if $(p-x^2)/d$ is a
+perfect square $y^2$ \cite[Algorithm~1.5.2]{Coh93}.
+\end{proof}
+
+\begin{remark}
+The method does not give primitive roots modulo $p$: a generator of
+$\F_p^*$ would require a $q$-th nonresidue for every prime $q\mid p-1$, in
+time polynomial in $\log q$, and the factorization of $p-1$. It gives no
+discrete logarithms. Isomorphisms between two explicit models of
+$\F_{p^n}$ were already computable deterministically in polynomial time by
+Lenstra~\cite{Len91}.
+\end{remark}
+
+\section{Scope and verification}
+
+\paragraph{Status of the input.}
+The catalogue lists no Lean declaration for family 142. Its manuscript
+derives Input~A from an algebraic reduction together with a zero-free strip
+for Hecke $L$-functions of cyclotomic fields taken from a companion paper.
+The results of this note inherit that dependence and add nothing to it.
+
+\paragraph{What is and is not new.}
+The mathematical content of Sections 3 to~6 is classical: the Kummer and
+Artin--Schreier constructions with descent by traces are those of
+\cite{AL86,Sho90}, the composition lemma is in \cite{BC87}, and
+Proposition~\ref{prop:berl} is Berlekamp's \cite{Ber70}. The contribution is
+the unconditional conclusion under Input~A, a version of the reduction in
+which the oracle is consulted only over $\F_p$ with explicit call counts and
+degrees, and a tested implementation. The exponent in the final bit bound is
+dominated by the exponent $10^{12}$ of the input and is not of practical
+size.
+
+\paragraph{Computational checks.}
+The directory \texttt{verification/} contains \texttt{ffield.py}, which
+implements Lemmas \ref{lem:root}, \ref{lem:nonres} and~\ref{lem:comp},
+Propositions \ref{prop:kummer}, \ref{prop:as} and~\ref{prop:berl}, both
+theorems and Cornacchia's algorithm, and \texttt{check.py}, which runs the
+following tests; the recorded output is in
+\texttt{verification/output.txt}. The oracle \Fact{} is replaced by a
+standard randomized factoring routine with a fixed seed. It is used only as a
+black box, and its calls and degrees are recorded.
+\begin{itemize}[leftmargin=*]
+\item For 521 pairs $(p,n)$, with $p$ ranging from $2$ to $2^{127}-1$ and $n$
+up to $30$ for small $p$, the polynomial produced by the reduction is
+certified irreducible by Rabin's test \cite{Rab80}, which shares no code with
+the construction. The number of oracle calls never exceeds $0.34$ times the
+bound $(n+1)\log_2p$, and the degree bound $\max\{4,n(n-1)\}$ is attained.
+\item For 91 pairs $(p,q)$ the element of Lemma~\ref{lem:nonres} has order
+exactly $q^{v_q(|K|-1)}$.
+\item For 60 polynomials over ten fields $\F_{p^k}$, built from random
+irreducible factors with multiplicities, the algorithm of
+Theorem~\ref{thm:ext} recovers the factorization exactly.
+\item Nonresidues, square roots and representations $p=x^2+dy^2$ are checked
+for sixteen primes up to $2^{127}-1$, against brute force where feasible.
+\end{itemize}
+The tests exercise the reductions. They do not test Input~A, whose algorithm
+is not reproduced here.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{AL86} L. M. Adleman and H. W. Lenstra, Jr., Finding irreducible
+polynomials over finite fields, in \emph{Proc.\ 18th ACM Symposium on Theory
+of Computing}, 1986, 350--355.
+
+\bibitem{Ber70} E. R. Berlekamp, Factoring polynomials over large finite
+fields, \emph{Math.\ Comp.} \textbf{24} (1970), 713--735.
+
+\bibitem{BC87} J. V. Brawley and L. Carlitz, Irreducibles and the composed
+product for polynomials over a finite field, \emph{Discrete Math.}
+\textbf{65} (1987), 115--139.
+
+\bibitem{Coh93} H. Cohen, \emph{A Course in Computational Algebraic Number
+Theory}, Graduate Texts in Mathematics 138, Springer, 1993.
+
+\bibitem{Lang} S. Lang, \emph{Algebra}, revised third edition, Graduate Texts
+in Mathematics 211, Springer, 2002.
+
+\bibitem{Len91} H. W. Lenstra, Jr., Finding isomorphisms between finite
+fields, \emph{Math.\ Comp.} \textbf{56} (1991), 329--347.
+
+\bibitem{Rab80} M. O. Rabin, Probabilistic algorithms in finite fields,
+\emph{SIAM J. Comput.} \textbf{9} (1980), 273--280.
+
+\bibitem{Sho90} V. Shoup, New algorithms for finding irreducible polynomials
+over finite fields, \emph{Math.\ Comp.} \textbf{54} (1990), 435--447.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,497 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}[1]{\mathbf1_{\{#1\}}}
+\newcommand{\cc}{\operatorname{cc}}
+\title{Exact Connectivity Profiles Below the Exponential Barrier\\[4pt]
+\large Bounded independence, component-color interpolation, and unique distance certificates}
+\author{AI-assisted research derivation}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the catalogued uniform subexponential algorithm for bounded-width
+Boolean model counting, we give a deterministic exact algorithm for the
+entire vertex-subgraph component polynomial of an arbitrary $n$-vertex
+graph $G$, in time
+\[
+ \poly(n)\,2^{O\left(n(1+\log(\alpha(G)+1))
+ \frac{\log\log(n+4)}{\sqrt{\log(n+4)}}\right)}.
+\]
+Here $\alpha(G)$ is the independence number; it need not be supplied.
+Exact counts of all connected induced vertex sets, including their complete
+cardinality distribution, are thus obtained in $2^{o(n)}$ time whenever
+$\log(\alpha(G)+1)=o(\sqrt{\log n}/\log\log n)$.
+The method extends to connected dominating sets, connected vertex covers,
+membership pins, and exact uniform generation. A second construction
+handles graphs with no induced path on $t$ vertices, without an
+independence-number bound, using a unique shortest-distance certificate.
+The first result already covers a $\#\mathrm P$-complete problem on graphs
+of independence number at most two. The graph polynomial and
+component-color identity are classical; the proposed contribution is the
+variable-efficient exact algorithm and its quantitative structural range.
+No unconditional subexponential bound or independently established
+priority is asserted.
+\end{abstract}
+
+\section{Main results and the accepted input}
+All graphs are finite, simple, undirected, and explicitly represented.
+We count vertex subsets, rather than isomorphism types. The empty
+induced graph has zero components. All logarithms are base two; put
+\[
+ H(u)=\frac{(u+4)\log\log(u+4)}{\sqrt{\log(u+4)}}.
+\]
+\begin{theorem}[Accepted input AF-E01]\label{thm:input}
+There are one deterministic finite-alphabet counting machine and an
+absolute constant $C$ which count a width-$k$ CNF on $v\ge4$ occurring
+variables and $m\ge2$ distinct clauses in time
+\[
+ 2^{C\min\{km/\sqrt{\log m},\
+              k^2v\log\log v/\sqrt{\log v}\}}.
+\]
+The machine and $C$ do not depend on $k$.
+\end{theorem}
+This is the uniform statement in \cite{afcatalog}, accepted under
+the stipulated premise. Polynomial preprocessing, encoding, and free
+variables are accounted for below. We infer no workspace bound from
+this time-only input.
+
+The classical \emph{subgraph component polynomial} is
+\[
+ Q_G(z,q)=\sum_{S\subseteq V(G)}z^{|S|}q^{\cc(G[S])}.
+\]
+It was introduced and studied by Tittmann, Averbouch, and Makowsky
+\cite{tam}; the definition is not a novelty claim.
+
+\begin{theorem}[Complete exact component profiles]\label{thm:main}
+Assume Theorem~\ref{thm:input}. One deterministic algorithm computes all
+coefficients of $Q_G(z,q)$ for any $n$-vertex graph $G$ in bit time
+\begin{equation}\label{eq:alpha-time}
+ \poly(n)\,2^{O\left(H(n(1+\log(\alpha(G)+1)))\right)}.
+\end{equation}
+The implied constants are absolute. The algorithm computes $\alpha(G)$
+itself if necessary. For $n\ge2$ the exponent is equivalently
+\[
+ O\left(n(1+\log(\alpha(G)+1))
+       \frac{\log\log(n+4)}{\sqrt{\log(n+4)}}\right).
+\]
+Hence the bound is subexponential in $n$ when
+$\log(\alpha(G)+1)=o(\sqrt{\log n}/\log\log n)$.
+\end{theorem}
+There are at most $(n+1)(\alpha(G)+1)$ coefficient positions.
+The coefficient $[z^kq]Q_G$ counts connected induced $k$-vertex sets.
+Exhaustion gives an additional $\poly(n)2^n$ fallback.
+
+\begin{corollary}[Exact connectivity tasks]\label{cor:applications}
+In \eqref{eq:alpha-time}, with a polynomial factor for the explicit
+description, one can count:
+\begin{enumerate}
+\item connected induced vertex sets, optionally containing specified
+terminals and avoiding specified vertices;
+\item connected dominating sets and connected vertex covers;
+\item inclusion-minimal dominating sets whose induced graph is connected;
+\item ordered connected bipartitions $(S,V\setminus S)$ with both parts
+nonempty.
+\end{enumerate}
+Each family can be filtered by cardinality or have its entire cardinality
+distribution computed. One can find minimum and maximum cardinality
+members, rank and unrank members lexicographically, and sample exactly
+uniformly from a nonempty family in expected time within the same
+bound up to polynomial factors.
+\end{corollary}
+Item 3 means minimal for domination with an additional connectivity
+requirement. It does not mean minimal only among connected dominating
+sets; those properties differ.
+
+\begin{theorem}[Hardness at independence number two]\label{thm:hardness}
+Counting nonempty connected induced vertex sets is $\#\mathrm P$-complete
+under polynomial-time Turing reductions even for graphs supplied as
+two cliques with arbitrary edges between them. These co-bipartite
+graphs satisfy $\alpha(G)\le2$.
+They are also $P_5$-free, so the same hardness holds in that class.
+\end{theorem}
+Thus the constant-parameter case is not a generally polynomial-time
+counting problem. This hardness observation is not presented as a new
+complexity-class separation.
+
+\begin{theorem}[Bounded induced paths]\label{thm:path}
+Assume Theorem~\ref{thm:input}. Suppose every connected induced subgraph
+of $G$ has diameter at most $D\ge1$. There is a deterministic exact
+algorithm for nonempty connected induced vertex sets and their size
+distribution in time
+\begin{equation}\label{eq:D-time}
+ \poly(n)\,2^{O((b+1)^2H(n(b+1)))},\qquad
+ b=\lceil\log(D+1)\rceil.
+\end{equation}
+For $n\ge2$, replace $D$ by $\min(D,n-1)$. The applications and
+self-reductions in Corollary~\ref{cor:applications} also hold.
+For each fixed $t\ge3$ these tasks therefore take
+$2^{O_t(n\log\log(n+4)/\sqrt{\log(n+4)})}$ time on $P_t$-free graphs.
+\end{theorem}
+For growing $D$ the bound is $2^{o(n)}$ when
+\[
+ \log(D+1)=o\left((\log n)^{1/6}/(\log\log n)^{1/3}\right).
+\]
+The two structural conditions differ: a star is $P_4$-free and has
+independence number $n-1$.
+
+\section{Component-color interpolation}
+\begin{lemma}[Component bound]\label{lem:bound}
+For every $S\subseteq V(G)$, $\cc(G[S])\le\alpha(G)$.
+\end{lemma}
+\begin{proof}
+One vertex chosen from each component forms an independent set.
+The empty set case is immediate.
+\end{proof}
+For an integer $q\ge1$, give each selected vertex a color in $[q]$,
+require equal colors across edges with both endpoints selected, and
+give unselected vertices no color. For fixed $S$ there are exactly
+$q^{\cc(G[S])}$ choices. This familiar identity becomes algorithmically
+useful through the following economical encoding.
+
+\begin{lemma}[Fixed-width colors]\label{lem:color}
+For $q\ge1$ there is a width-four CNF with
+$O(n(1+\log(q+1)))$ variables whose model count is $Q_G(1,q)$.
+Its length and construction time are polynomial in $n+\log(q+1)$.
+It contains a membership bit $x_v$ for each vertex. For every fixed
+membership vector, the extension count is exactly $q^{\cc(G[S])}$.
+Membership pins and a cardinality constraint preserve the bounds.
+\end{lemma}
+\begin{proof}
+Let $b=\lceil\log q\rceil$, taking $b=0$ for $q=1$.
+Encode $c_v\in\{0,\ldots,q-1\}$ in $b$ bits. A comparator to the
+fixed constant $q$ uses $O(b)$ two-input gates: scan most-significant
+bits, computing equal-prefix and strictly-smaller-prefix flags.
+Truth-table CNFs for the gates have width three and unique extensions.
+Pin the final comparison to true. Power-of-two ranges need no comparator.
+
+For each bit add $x_v\lor\neg c_{v,j}$, forcing color zero if $v$
+is unselected. For every edge $uv$ and bit $j$, add
+\[
+ \neg x_u\lor\neg x_v\lor\neg c_{u,j}\lor c_{v,j},
+ \qquad
+ \neg x_u\lor\neg x_v\lor c_{u,j}\lor\neg c_{v,j}.
+\]
+These impose equality only when both vertices are selected.
+Each selected component has exactly $q$ colors; every unselected color
+and all gate extensions are fixed uniquely.
+
+For $\sum_vx_v=k$, use a balanced addition tree. At height $j$ there
+are $O(n/2^j)$ additions on $O(j)$-bit words, so the total number
+of bounded-fan-in gates is $O(\sum_j nj/2^j)=O(n)$.
+Their truth-table constraints have unique extensions; pin the final sum.
+\end{proof}
+
+\begin{lemma}[Exact linear coefficient]\label{lem:extract}
+Let $\mathcal F$ consist of nonempty vertex subsets, each with at most
+$a$ components, and put $P(q)=\sum_{S\in\mathcal F}q^{\cc(G[S])}$.
+All coefficients follow from $P(1),\ldots,P(a)$ by exact interpolation.
+In particular,
+\begin{equation}\label{eq:extract}
+ \#\{S\in\mathcal F:G[S]\text{ connected}\}
+ =\sum_{j=1}^a(-1)^{j+1}\frac{\binom aj}{j}P(j).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The degree is at most $a$ and $P(0)=0$. The Lagrange polynomial
+at node $j\ge1$ for nodes $0,\ldots,a$ is
+\[
+ L_j(q)=\frac qj
+ \prod_{\substack{1\le h\le a\\h\ne j}}\frac{q-h}{j-h}.
+\]
+Its coefficient of $q$ is $(-1)^{j+1}\binom aj/j$.
+\end{proof}
+When the empty set is allowed, its known constant contribution is
+subtracted before \eqref{eq:extract}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose first $a\ge\alpha(G)$ is known with $a\le n$.
+For $k=0,\ldots,n$ and $q=1,\ldots,a$, the color CNF with
+$\sum_vx_v=k$ counts
+$P_k(q)=\sum_{|S|=k}q^{\cc(G[S])}$.
+Interpolate the degree-at-most-$a$ polynomial using
+$P_k(0)=\ind{k=0}$. Every CNF has constant width and
+$O(n(1+\log(a+1)))$ variables, so the accepted input gives
+\eqref{eq:alpha-time}. There are at most $n(n+1)$ calls.
+Each answer is bounded by $2^na^n$, requiring $O(n\log(a+1))$
+bits. Rational interpolation at integer nodes has polynomial bit
+cost: all denominator products have polynomial bit length.
+All coefficients are exact integers.
+
+To compute $\alpha(G)$, use the independent-set clauses
+$\neg x_u\lor\neg x_v$ for edges, plus the $O(n)$-gate size
+adder, and find the largest $k$ with nonzero count.
+This costs $\poly(n)2^{O(H(n))}$, within the claimed bound.
+
+Normalize every call to the accepted source format: delete
+tautologies and duplicate clauses, handle an empty clause directly,
+remove unused variables with their recorded free factor, and add
+four fresh forced variables if needed. Relabel and use the source
+binary encoding. These are polynomial operations with only constant
+extra variables. A fixed multitape Turing machine simulates each
+finite-stack operation with constant-factor overhead.
+Handle $n=0,1$ directly.
+\end{proof}
+
+\section{Dense predicates and exact self-reductions}
+We reproduce the relevant signed-projection construction from
+\cite{signed}. It avoids a variable for every graph incidence.
+
+\begin{lemma}[Signed exclusion]\label{lem:exclude}
+For a width-$w$ CNF $F(x)=\bigwedge_C C(x)$, introduce a marked bit
+$z$ and clauses $\neg z\lor C$. For each $x$ the signed sum is
+\[
+ \sum_z(-1)^z\ind{\forall C,\ \neg z\lor C(x)}
+ =1-\ind{F(x)}.
+\]
+Only one variable and width $w+1$ are needed, regardless of clause count.
+\end{lemma}
+\begin{proof}
+The extension $z=0$ contributes $1$; the extension $z=1$ contributes
+$-1$ exactly when $F(x)$ holds.
+\end{proof}
+
+\begin{lemma}[Signed equality]\label{lem:equality}
+The relation $y=F(x)$, for a literal $y$ and width-$w$ CNF
+$F=\bigwedge_C C$, has signed representation
+\[
+ \neg y\lor C\ (C\in F),\qquad
+ \neg z\lor\neg y,\qquad
+ \neg z\lor C\ (C\in F).
+\]
+Summing over the marked bit $z$ yields exactly $\ind{y=F(x)}$.
+\end{lemma}
+\begin{proof}
+For $y=1$, $F$ is forced and $z=0$. For $y=0$, signed exclusion
+gives $1-\ind{F}$.
+\end{proof}
+
+\begin{proposition}[Dense-family extension]\label{prop:dense}
+Consider a family given by $n$ membership bits, $O(n)$ extra visible
+bits, fixed-width hard clauses, and $O(n)$ signed exclusion or equality
+relations of fixed width. Suppose valid memberships have unique valid
+visible extensions. Theorem~\ref{thm:main} holds for this family's
+restricted component polynomial, with a polynomial dependence on the
+explicit description length. A fixed number of connectivity graphs,
+selected by specified literals and with $O(n)$ total vertices and
+independence numbers at most $a$, can be handled simultaneously.
+\end{proposition}
+\begin{proof}
+Use separate markers in the separate gadgets. For fixed visible
+variables their signed sums multiply to the desired indicator.
+Compute marker parity with an XOR chain; its outputs have unique
+extensions, encoded with width-three clauses. The signed count is the
+ordinary count with even parity minus the count with odd parity.
+Only $O(n)$ variables are added.
+
+The ordinary color variables then contribute precisely the component
+color multiplicity on valid memberships. For $r$ fixed connectivity
+graphs use independent indeterminates $q_1,\ldots,q_r$, each of degree
+at most $a$, and multivariate interpolation at $(a+1)^r$ points.
+At a grid coordinate $q_j=0$, impose unit clauses forcing every
+vertex-selection literal of that graph false, and omit that graph's
+color variables. This realizes $0^0=1$ and $0^c=0$ for $c>0$
+without an empty color domain; all remaining auxiliary extensions
+retain their stated uniqueness.
+The total variable budget is $O(n(1+\log(a+1)))$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:applications}]
+Domination at $v$ is the long clause $\bigvee_{u\in N[v]}x_u$,
+expressed as exclusion of the conjunction of the units $\neg x_u$.
+Vertex cover uses hard binary clauses $x_u\lor x_v$.
+Pins use unit clauses.
+
+For minimal domination, introduce $t_v$ for the predicate that
+at most one vertex in $N[v]$ is selected. This is the width-two
+CNF of $\neg x_u\lor\neg x_w$ for distinct $u,w\in N[v]$.
+Under domination $t_v$ means exactly one. Use signed equality.
+Each selected $u$ must have a private-neighborhood witness:
+assert $\neg x_u\lor\bigvee_{v:u\in N[v]}t_v$ by signed exclusion
+of a conjunction of units. This is exactly inclusion-minimal
+domination, and the $t$ bits are unique.
+
+For connected bipartitions, color the graphs selected by $x_v$
+and by $\neg x_v$ separately and extract $[q_1q_2]$.
+Both parts are then nonempty. Add the size adder for size filtering.
+
+All descriptions and structural bounds survive pins. Repeated
+exact completion counts therefore support optimization, ranking,
+and unranking. To sample, choose an integer uniformly from
+$0,\ldots,C-1$ by fair-bit rejection, where $C$ is the total count,
+and unrank it. The expected number of trials is below two.
+This samples subsets uniformly, without color or spanning-tree bias.
+\end{proof}
+
+If vertices survive independently with common rational probability
+$p$, exact nonempty node reliability is
+\[
+ \sum_{k=1}^n[z^kq]Q_G(z,q)\,p^k(1-p)^{n-k}.
+\]
+After the profile computation this has polynomial rational-arithmetic
+cost. Arbitrary vertex-dependent weights are not claimed here.
+
+\section{Hardness in the constant-parameter case}
+\begin{proof}[Proof of Theorem~\ref{thm:hardness}]
+Given a bipartite graph $H=(L,R;E)$, add all edges within $L$
+and $R$ to make $G$. Then $\alpha(G)\le2$.
+A nonempty $G[S]$ is disconnected exactly when $S$ meets both
+parts and contains no edge of $H$: the two nonempty part-intersections
+are cliques, and any cross edge joins them.
+Consequently
+\begin{equation}\label{eq:hardness}
+ C(G)=2^{|L|+|R|}+2^{|L|}+2^{|R|}-2-\#\mathrm{IS}(H),
+\end{equation}
+where $C$ counts nonempty connected induced sets.
+Provan--Ball \cite{provanball} prove $\#\mathrm P$-completeness
+of counting bipartite vertex covers; complementing a cover gives an
+independent set. Equation~\eqref{eq:hardness} is a polynomial-time
+one-query reduction. Membership in $\#\mathrm P$ follows by
+guessing a subset and checking nonempty connectivity.
+Finally $P_5$ has an independent set of size three, so it cannot
+occur as an induced subgraph of $G$.
+\end{proof}
+This concerns exact counting, not the distinct approximate-counting
+status commonly associated with $\#\mathrm{BIS}$.
+
+\section{Unique shortest-distance certificates}
+The second algorithm avoids a bound on component count by using one
+certificate per connected subset.
+
+\begin{lemma}[Unique distances]\label{lem:distance}
+For $r\in S$ and $D\ge1$, a map $d:V(G)\to\{0,\ldots,D\}$ satisfies
+\begin{enumerate}
+\item $d_r=0$ and $d_v=0$ for $v\notin S$;
+\item $d_v\ge1$ for $v\in S\setminus\{r\}$;
+\item every such $v$ has a neighbor $u\in S$ with $d_u=d_v-1$;
+\item $|d_u-d_v|\le1$ for edges inside $S$;
+\end{enumerate}
+if and only if $G[S]$ is connected with all vertices at distance
+at most $D$ from $r$. In this case the map is unique: it is the
+actual shortest-distance map on $S$.
+\end{lemma}
+\begin{proof}
+Following predecessors strictly decreases distance and ends at the
+unique selected zero-distance vertex $r$. It gives a path of length
+$d_v$, so the true distance is at most $d_v$. The edge inequalities
+along any root--$v$ path give the reverse inequality. Conversely actual
+distances satisfy all conditions.
+\end{proof}
+
+\begin{lemma}[Distance compilation]\label{lem:distcompile}
+For a fixed least selected root $r$, these conditions have a signed
+two-count CNF representation with
+\[
+ n(b+3)+O(1)\text{ variables},\qquad
+ \max(3,2b+2)\text{ width},\qquad b=\lceil\log(D+1)\rceil .
+\]
+For $D\le n-1$ its length and construction time are polynomial in $n$.
+\end{lemma}
+\begin{proof}
+Use $b$ bits for every distance. Forbid all values above $D$,
+force root and unselected distances to zero, forbid zero for selected
+nonroots, and pin $x_r=1$, $x_v=0$ for $v<r$. These clauses
+have width at most $b+1$.
+
+For each edge $uv$ and $i,j\in[0,D]$ with $|i-j|>1$, forbid
+$x_u=x_v=1$, $d_u=i$, $d_v=j$. Each such clause has width $2b+2$.
+For every nonroot $v$ form the width-$(2b+1)$ CNF
+\[
+ F_v=x_v\ \wedge\
+ \bigwedge_{\substack{u\in N(v)\\1\le t\le D}}
+ \neg\bigl(x_u\wedge[d_v=t]\wedge[d_u=t-1]\bigr).
+\]
+Requiring $F_v$ false means that $v$ is unselected or has a
+predecessor. Apply signed exclusion once per vertex and a parity
+chain. The visible bits number $n(1+b)$, and markers and parity
+add at most $2(n-1)+O(1)$.
+There are $O(|E|(D+1)^2+ n(D+1))$ groups of bit clauses.
+No variable is introduced for an edge, neighbor, or distance value.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:path}]
+Sum over all least roots $r$. A connected subset has exactly one
+root and, by the hereditary diameter hypothesis, exactly one legal
+distance map. A disconnected subset has none. Apply the accepted
+counter with $O(n(b+1))$ variables and width $O(b+1)$; uniformity
+in width gives \eqref{eq:D-time}. Size filtering, pins, and the
+previous dense predicates add only $O(n)$ variables.
+Connected bipartitions use two distance maps and two enumerated roots.
+All calls remain polynomially many.
+
+A shortest path is induced. Thus in a $P_t$-free graph every connected
+induced subgraph has diameter at most $t-2$. Set $D=t-2$.
+\end{proof}
+The diameter hypothesis is hereditary. A small diameter for $G$
+alone is insufficient: adding a universal vertex can hide arbitrarily
+long induced paths.
+
+\section{Scope and verification}
+Dependencies are pinned to ProveIt commit
+\texttt{e942192cee48164ebeaafc6acf6d59a399eeaf8a}.
+The accepted AF-E01 theorem supplies the speedup. The signed compiler
+from \cite{signed} is reproduced, and all remaining reductions have
+proofs above. The inspected catalog has randomized relative counting
+for connected sets on arbitrary dense graphs \cite{connected};
+that work explicitly does not recover the general exact integer count.
+It also has a faster algorithm for an \emph{edge}-subset component
+polynomial \cite{subset}. Our polynomial is indexed by vertex subsets.
+
+The classical work \cite{tam} already gives the polynomial, its
+$\#\mathrm P$-hardness, and fixed-parameter algorithms in treewidth
+and clique-width. A targeted literature and catalog check did not
+identify the present conditional bound. This is a candidate new
+quantitative transfer, not exhaustive priority certification.
+The result gives exact counts in its stated structural regimes;
+it does not claim a general exact subexponential connectivity
+algorithm.
+
+The companion \texttt{verify\_component\_profiles.py} checks the
+component-color identity, full exact interpolation, the co-bipartite
+formula, uniqueness of distance certificates, and actual color CNFs
+against independent small graph enumeration. It does not implement
+the asymptotically fast imported counter or give a Lean formalization.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{afcatalog}
+ProveIt, \emph{A3. A subexponential algorithm for $k$-CNF counting:
+statements}, AF-E01.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}.
+Underlying source:
+\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}.
+\bibitem{signed}
+ProveIt, \emph{Subexponential Exact Counting of Minimal Dominating Sets
+and Minimal Multicovers}, research package.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/packages/theoretical-computer-science/signed_multicover_research/paper.tex}.
+\bibitem{connected}
+ProveIt, \emph{Subexponential Relative Counting of Connected Vertex Sets},
+and \emph{Removing the Exponent Loss in Connected-Subset Counting},
+research packages.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/packages/theoretical-computer-science/complexity_transfers_2026-12-02}.
+\bibitem{subset}
+ProveIt, \emph{Faster Subset Convolution and Component Polynomials}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/packages/theoretical-computer-science/subset_transform_complexity_2026-12-01}.
+\bibitem{tam}
+P.~Tittmann, I.~Averbouch, and J.~A.~Makowsky,
+\emph{The enumeration of vertex induced subgraphs with respect to the
+number of components}, European Journal of Combinatorics
+32 (2011), 954--974.
+\url{https://doi.org/10.1016/j.ejc.2011.03.017};
+\url{https://arxiv.org/abs/0812.4147}.
+\bibitem{provanball}
+J.~S.~Provan and M.~O.~Ball,
+\emph{The complexity of counting cuts and of computing the probability
+that a graph is connected}, SIAM Journal on Computing 12 (1983),
+777--788. \url{https://doi.org/10.1137/0212053}.
+\end{thebibliography}
+\end{document}
+

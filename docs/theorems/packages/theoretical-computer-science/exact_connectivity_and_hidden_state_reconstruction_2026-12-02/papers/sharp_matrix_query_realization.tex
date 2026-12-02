@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\vecop}{\operatorname{vec}}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{3em}
+\title{Exact Identification of Hidden Linear Systems over Every Field\\
+\large Polynomial matrix probes at the optimal finite horizon}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the matrix hitting-point results catalogued in ProveIt, as stipulated in the research brief. We prove a precise transfer to exact identification of an unknown finite-state weighted system. If its scalar word-response series has a linear representation of dimension at most $r$ over a field $F$, then $q+2$ predetermined nilpotent matrix probes, of polynomial total description and response size, recover an equivalent representation of the smallest possible dimension. Here $q$ is the alphabet size. The construction works in every characteristic, including over $\F_2$, and uses matrices over the prime field (over $\Q$ in characteristic zero). Every probe depends only on coefficients of words of length at most $2r-1$. This horizon cannot be decreased, even for a one-letter alphabet and two explicit $r$-state systems. Ordinary coefficient queries require $\Omega(q^{r-1})$ queries in the worst case. The result also gives polynomial-resource black-box minimization of noncommutative rational formulas whose supplied syntax is defined at zero.
+
+The contribution is an all-characteristic transfer with a sharp horizon, not a claim that matrix-query reconstruction itself is new. Lu's recent reconstruction theorem already supplies the corresponding architecture in characteristic zero and sufficiently large positive characteristic, and its proof includes the cyclic-series case. We identify this overlap explicitly.
+\end{abstract}
+
+\section{What is assumed and what is proved}
+
+The repository inspected is \texttt{VladimirReshetnikov/ProveIt}, pinned at commit
+\begin{center}\small\texttt{e942192cee48164ebeaafc6acf6d59a399eeaf8a}.\end{center}
+We inspected both the research-package catalogue and its \texttt{web} subdirectory. Our imported inputs are family 116's positive-characteristic path-program hitting point \cite{OAIpositive} and its characteristic-zero companion \cite{OAIzero}. As requested, these statements are accepted as correct. We give complete proofs of the transfer from these inputs; we do not re-prove the imported hitting-point theorems.
+
+There is an important novelty boundary. Lu's paper \cite{Lu}, especially Theorem D.1 and Lemma D.2, already gives nonadaptive output-only reconstruction by compressed Hankel data in characteristic zero and when the characteristic exceeds an explicit size-dependent threshold. Its Lemma D.2 expressly applies to recognizable series, and the minimal-realization part of the proof applies before the final acyclic specialization. Consequently, neither cyclic reconstruction by itself nor the compressed-Hankel principle is presented here as a new idea. The distinctions established here are:
+\begin{itemize}
+\item unrestricted characteristic, with no extension-field query and in particular applicability over $\F_2$;
+\item the sharp information horizon $2r-1$, attained by polynomial-size explicit probes;
+\item a direct $q+2$-probe Kronecker construction, with all complete matrix sizes charged;
+\item a matching impossibility for a shorter nilpotent horizon and an exponential separation from scalar word-coefficient access.
+\end{itemize}
+The smaller number of probes is not asserted to improve total resource exponents over Lu's construction: our probes have larger order. Likewise, the large polynomial bounds below establish an asymptotic result, not a practical system-identification routine.
+
+\section{The exact oracle model}
+
+Fix an alphabet $\Sigma=\{1,\ldots,q\}$ with $q\ge1$. Write $\Sigma^*$ for its finite words and $\eps$ for the empty word. A scalar response series is a function $f:\Sigma^*\to F$. A representation of dimension $r_0$ consists of
+\[
+\alpha\in F^{1\times r_0},\qquad
+A_i\in F^{r_0\times r_0}\ (i\in\Sigma),\qquad
+\beta\in F^{r_0\times1},
+\]
+such that $f(w)=\alpha A_w\beta$, where $A_{i_1\cdots i_k}=A_{i_1}\cdots A_{i_k}$ and $A_\eps=I$. Such series are usually called recognizable or rational series. Transition matrices need not commute, need not be nilpotent, and may have cycles. The representation is hidden from the identification algorithm. The zero series is assigned minimal dimension zero.
+
+\begin{definition}[Nilpotent matrix-evaluation access]
+A query consists of explicit matrices $X_1,\ldots,X_q\in\Mat_t(F)$ together with a bound $h$ for which every product of $h$ query matrices is zero. The oracle returns the entire matrix
+\[
+ f(X)=\sum_{w\in\Sigma^*}f(w)X_w
+      =\sum_{|w|<h}f(w)X_w.
+\]
+The horizon of this query is $h-1$.
+\end{definition}
+
+Joint nilpotence, meaning that all sufficiently long mixed products vanish, is essential. Separate nilpotence of the individual $X_i$ is insufficient. All our queries are jointly block triangular, with the stated joint nilpotence bounds.
+
+This is a stronger oracle than an ordinary word query, which returns one coefficient $f(w)$. It does not give access to intermediate gates, hidden states, transition matrices, or an equivalence oracle. All query descriptions and all returned matrix entries count toward complexity. If a representation were available to the oracle, its answer could be computed as
+\begin{equation}\label{eq:oracle-evaluation}
+ f(X)=(\alpha\otimes I_t)
+ \left(I_{r_0t}-\sum_{i=1}^q A_i\otimes X_i\right)^{-1}
+ (\beta\otimes I_t).
+\end{equation}
+The inverse is a finite geometric sum. Thus the oracle is an ordinary exact matrix evaluation of a finite-state linear system, rather than a unit-cost operation on an exponentially large coefficient list.
+
+\section{An explicit separator for short recognizable series}
+
+\begin{lemma}[A short nonzero coefficient]\label{lem:short}
+If a nonzero series has a representation of dimension at most $r$, it has a nonzero coefficient of length less than $r$.
+\end{lemma}
+\begin{proof}
+Consider $V_k=\operatorname{span}\{A_w\beta:|w|\le k\}$. Once $V_k=V_{k+1}$, the space is invariant under every $A_i$ and no further increase is possible. If $\beta\ne0$, $\dim V_0=1$, so $V_{r-1}$ already contains every $A_w\beta$. If $\alpha$ annihilates $V_{r-1}$ it therefore annihilates them all, giving the zero series. The case $\beta=0$ is immediate.
+\end{proof}
+
+We require the following imported statement, in its precise form.
+
+\begin{proposition}[Imported positive-characteristic hitting point]\label{prop:import-positive}
+For a prime $p$, alphabet size $q$, and vertex bound $m$, one can construct in deterministic time polynomial in $q,m,\log p$ a tuple $T_1,\ldots,T_q$ over $\F_p$ which detects every nonzero polynomial computed by an acyclic scalar/variable-labelled path program with at most $m$ vertices. The same tuple works over every coefficient-field extension of $\F_p$. One may take
+\begin{equation}\label{eq:positive-dimension}
+ N=1+q\binom m2,\qquad
+ E=1+\binom N2+q(N-1),\qquad t=NE,
+\end{equation}
+where $t$ is the matrix order. This is \cite{OAIpositive}, Corollary \texttt{cor:path-programs}.
+\end{proposition}
+
+In characteristic zero, the companion input \cite{OAIzero}, Proposition \texttt{prop:path-programs}, detects polynomials with a strictly upper triangular coefficient representation of dimension $m_0$, using matrices of order
+\begin{equation}\label{eq:zero-dimension}
+ t=(q-1)\binom{m_0}{2}+m_0.
+\end{equation}
+Its entries are rational, polynomial-bit, and explicitly constructible in polynomial time. For example, using zero-based matrix indices $0\le a,b<t$, it uses
+\[
+ (T_i)_{a,b}=
+ \begin{cases}
+ (-1)^{a-b-1}/(a i^{a-b}),&b<a,\\
+ 0,&b\ge a.
+ \end{cases}
+\]
+
+\begin{lemma}[Uniform nilpotent separator]\label{lem:separator}
+Given $q,r\ge1$, there is an explicit tuple $H_1,\ldots,H_q\in\Mat_D(F)$, depending only on $q,r$ and the characteristic, with the following properties:
+\begin{enumerate}
+\item every product of $r$ matrices from the tuple is zero;
+\item for every series $g$ representable in dimension at most $r$,
+\[
+                 g(H)=0\quad\Longleftrightarrow\quad g=0;
+\]
+\item $D$ and the complete construction cost are polynomial in $q,r$, and also in $\log p$ for the bit cost in characteristic $p$.
+\end{enumerate}
+One may take $D=rt$. In characteristic zero, use \eqref{eq:zero-dimension} with $m_0=r^2$, giving $D=O(qr^5)$. In characteristic $p$, use \eqref{eq:positive-dimension} with $m=(q+1)r^2+2$, giving $D=O(q^9r^{13})$.
+\end{lemma}
+\begin{proof}
+Let $g(w)=aB_wb$ be a representation of dimension at most $r$, padded with zero states if necessary. The truncation
+\[
+ g_{<r}(x)=\sum_{|w|<r}g(w)x_w
+\]
+has a layered coefficient representation on $r$ layers of $r$ states, of total dimension $r^2$. Its transition matrices are $J_r\otimes B_i$, where $J_r$ has ones on its first superdiagonal and zeros elsewhere. The initial vector occupies layer zero, and the terminal vector is the sum of the copies of $b$ in all layers. These transition matrices are strictly upper triangular.
+
+For the positive-characteristic input we must also check its edge-label convention. For each layer $0\le\ell<r-1$, letter $i$, and target state $t$, add one intermediate vertex $(\ell,i,t)$. Connect state $j$ in layer $\ell$ to this vertex by the scalar $B_i[j,t]$, then connect the intermediate vertex to state $t$ in layer $\ell+1$ by the variable $x_i$. A source has scalar initial edges, and every layer has scalar terminal edges to a sink. This realizes the whole truncation using
+\[
+ r^2+q r(r-1)+2\le(q+1)r^2+2
+\]
+vertices with only scalar or variable labels. It avoids an erroneous extra factor of $r$ from separately expanding each scalar-variable edge.
+
+Choose the appropriate imported tuple $T_i$ for this size bound, and set
+\begin{equation}\label{eq:H}
+                         H_i=J_r\otimes T_i.
+\end{equation}
+Every length-$r$ product is zero. If $g\ne0$, Lemma~\ref{lem:short} says $g_{<r}\ne0$, so $g_{<r}(T)\ne0$. Therefore some homogeneous component $g_k(T)$, $0\le k<r$, is nonzero. In
+\[
+                   g(H)=\sum_{k=0}^{r-1}J_r^k\otimes g_k(T),
+\]
+different $k$ occupy different block superdiagonals, so they cannot cancel. This proves detection. The dimension and construction bounds follow from the imported formulas. The extra layering in \eqref{eq:H} matters: merely evaluating the infinite series on the original hitting tuple would not by itself isolate its low-degree nonzero coefficient.
+\end{proof}
+
+\section{The reconstruction theorem}
+
+\begin{theorem}[All-characteristic exact identification]\label{thm:main}
+Fix $q,r\ge1$ and a field $F$ of known characteristic. Suppose an unknown series $f$ has a linear representation of dimension at most $r$ and is available through nilpotent matrix evaluations. Under the imported hitting-point statements, a deterministic algorithm recovers an equivalent representation of minimal dimension using $q+2$ nonadaptive matrix queries.
+
+The queries depend only on $q,r$ and the characteristic. One query has order $D$, and each of the remaining $q+1$ queries has order $2D^2$, where $D$ is given in Lemma~\ref{lem:separator}. Every query has nilpotence index at most $2r$, and hence uses only coefficients of words of length at most $2r-1$. The complete query descriptions, returned data, and field-operation postprocessing have polynomial size. All matrices are over $\F_p$ in characteristic $p$, or over $\Q$ in characteristic zero.
+\end{theorem}
+
+\subsection{A fixed family of block queries}
+
+Put
+\[
+ P_i=H_i\otimes I_D,\qquad Q_i=I_D\otimes H_i.
+\]
+Besides $f(H)$, ask for $f(X^{(0)})$ and $f(X^{(a)})$ for each $a\in\Sigma$, where
+\begin{equation}\label{eq:probes}
+ X_i^{(0)}=\begin{pmatrix}P_i&P_i\\0&Q_i\end{pmatrix},
+ \qquad
+ X_i^{(a)}=\begin{pmatrix}P_i&\mathbf1_{i=a}I_{D^2}\\0&Q_i\end{pmatrix}.
+\end{equation}
+The block order is $D^2$. Products cross from the upper block to the lower block at most once. Each diagonal block tuple has nilpotence index $r$, so every length-$2r$ product of each query tuple is zero.
+
+Let $[Y]_{12}$ denote an upper-right block. Define
+\begin{equation}\label{eq:raw-data}
+\begin{split}
+ M&=[f(X^{(0)})]_{12}+I_D\otimes f(H),\\
+ M_a&=[f(X^{(a)})]_{12},\qquad z=\vecop f(H).
+\end{split}
+\end{equation}
+Use a fixed row-major vectorization. For a matrix indexed by pairs, define the reshuffling map
+\[
+ [\mathcal R(B)]_{(i,j),(k,\ell)}=B_{(i,k),(j,\ell)}.
+\]
+Then $\mathcal R(U\otimes V)=(\vecop U)(\vecop V)^\top$. Finally set
+\[
+                       K=\mathcal R(M),\qquad K_a=\mathcal R(M_a).
+\]
+
+\begin{lemma}[Exact compressed Hankel identities]\label{lem:hankel}
+For $\phi(w)=\vecop H_w$, with $H_\eps=I_D$, the data above satisfy
+\begin{align}
+ K&=\sum_{|u|,|v|<r} f(uv)\phi(u)\phi(v)^\top,\label{eq:K}\\
+ K_a&=\sum_{|u|,|v|<r} f(uav)\phi(u)\phi(v)^\top,\label{eq:Ka}\\
+ z&=\sum_{|w|<r}f(w)\phi(w).\label{eq:z}
+\end{align}
+\end{lemma}
+\begin{proof}
+In $X_w^{(0)}$, the unique crossing contributes the last letter of a nonempty prefix: its upper-right block is
+\[
+       \sum_{w=uv,\ u\ne\eps}H_u\otimes H_v.
+\]
+The correction $I_D\otimes f(H)$ supplies the terms with $u=\eps$, including the empty word. In $X_w^{(a)}$, a crossing is possible exactly at a letter $a$, and contributes $H_u\otimes H_v$ for the factorization $w=uav$. Apply $\mathcal R$ and sum with coefficient $f(w)$. All sums are finite by joint nilpotence. This computation involves neither division nor a characteristic-dependent counting argument.
+\end{proof}
+
+\subsection{Why no hidden state is lost}
+
+Take a minimal hidden representation $(\alpha,A_i,\beta)$ of dimension $d\le r$, solely for the proof. It is reachable and observable:
+\[
+ \operatorname{span}\{\alpha A_w:w\in\Sigma^*\}=F^{1\times d},
+ \qquad
+ \operatorname{span}\{A_w\beta:w\in\Sigma^*\}=F^{d\times1}.
+\]
+Such a representation exists by restricting to the reachable space and quotienting the common kernel of all output functionals, the standard minimal-realization construction \cite{BR}.
+
+Define $U\in F^{D^2\times d}$ and $V\in F^{d\times D^2}$ by
+\[
+ U_{(i,j),:}=\sum_{|u|<r}(H_u)_{i,j}\alpha A_u,
+ \qquad
+ V_{:,(k,\ell)}=\sum_{|v|<r}(H_v)_{k,\ell}A_v\beta.
+\]
+Equations~\eqref{eq:K}--\eqref{eq:z} become
+\begin{equation}\label{eq:factorization}
+                 K=UV,\quad K_a=UA_aV,
+                 \quad z=U\beta,\quad z^\top=\alpha V.
+\end{equation}
+
+If $Uc=0$, then the series $u\mapsto\alpha A_uc$ has zero evaluation at $H$. It has a representation of dimension $d\le r$, so Lemma~\ref{lem:separator} makes it identically zero. Reachability gives $c=0$. Thus $U$ has full column rank. Similarly, $bV=0$ implies that $v\mapsto bA_v\beta$ is identically zero, and observability gives $b=0$. Hence $V$ has full row rank and
+\begin{equation}\label{eq:rank}
+                             \rank K=d.
+\end{equation}
+This step is what turns the finite data into a complete identification certificate.
+
+\subsection{Recovering the smallest representation}
+
+Compute $d=\rank K$. If $d=0$, output the zero series. Otherwise choose row and column index sets $I,J$ of size $d$ for which $W=K[I,J]$ is nonsingular. Set
+\begin{equation}\label{eq:recovery}
+ \widehat\alpha=z[J]^\top,\qquad
+ \widehat\beta=W^{-1}z[I],\qquad
+ \widehat A_a=W^{-1}K_a[I,J].
+\end{equation}
+To verify the formulas, put $S=V[:,J]$. Both $S$ and $U[I,:]$ are invertible, because their product $W$ is. Equation~\eqref{eq:factorization} gives
+\[
+ \widehat\alpha=\alpha S,\qquad
+ \widehat\beta=S^{-1}\beta,\qquad
+ \widehat A_a=S^{-1}A_aS.
+\]
+Thus $\widehat\alpha\widehat A_w\widehat\beta=f(w)$ for every word, including arbitrarily long words. The recovered dimension is minimal by \eqref{eq:rank}. Computing ranks, a nonsingular minor, and the indicated inverses requires only polynomially many field operations. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{The horizon is best possible}
+
+\begin{theorem}[Sharp horizon obstruction]\label{thm:horizon}
+For every field $F$ and every $r\ge1$, exact identification of all series of representation dimension at most $r$ is impossible using only matrix queries with joint nilpotence index at most $2r-1$. This holds with any number of adaptive queries. In particular, Theorem~\ref{thm:main}'s horizon $2r-1$ cannot be replaced by $2r-2$.
+\end{theorem}
+\begin{proof}
+Use one letter $x$. For $a\in\{0,1\}\subset F$, let
+\[
+ f_a(x)=\frac{x^{r-1}}{1-a x^r}
+       =\sum_{k\ge0}a^k x^{r-1+kr}.
+\]
+Both have an $r$-state representation: states $0,\ldots,r-1$, unit transitions $j\to j+1$, a transition of weight $a$ from $r-1$ to $0$, initial state $0$, and final state $r-1$. For $r=1$ this is the one-state loop of weight $a$.
+
+The two series agree at every length at most $2r-2$, but differ at length $2r-1$, where their coefficients are $0$ and $1$. For every matrix $X$ with $X^{2r-1}=0$, both responses equal $X^{r-1}$. Every allowed query therefore has exactly the same answer for these two targets; adaptivity cannot separate identical transcripts. Their representation dimensions are exactly $r$: the length-$r$ prefix/suffix Hankel minor has an antidiagonal of ones and zero entries above that antidiagonal. The argument is valid in characteristic two.
+\end{proof}
+
+The obstruction also means that at least one nilpotent query matrix must have order at least $2r$ in any universally identifying procedure restricted to one-letter nilpotent queries. We claim optimality of the coefficient horizon, not of our much larger polynomial matrix orders.
+
+\section{Exponential separation from word queries}
+
+\begin{theorem}[Scalar membership barrier]\label{thm:words}
+Let $q\ge2$ and $r\ge2$. A deterministic algorithm that exactly identifies every dimension-at-most-$r$ series using only queries $w\mapsto f(w)$ has worst-case query complexity at least $q^{r-1}$. A randomized algorithm that succeeds with probability at least $2/3$ on every target has worst-case expected query complexity $\Omega(q^{r-1})$.
+\end{theorem}
+\begin{proof}
+Consider the zero series and, for each $u\in\Sigma^{r-1}$, the series $e_u$ which is $1$ exactly on word $u$ and zero elsewhere. Each $e_u$ is realized by the $r$-state path spelling $u$. A query other than $u$ receives the same answer for $e_u$ as for zero.
+
+On the all-zero answer transcript, a deterministic exact algorithm must query every one of the $q^{r-1}$ candidate words: otherwise the unqueried word supplies an indistinguishable target. For randomization, compare the zero target with a uniformly random $e_u$. If an algorithm makes at most $T$ queries, the probability of discovering its unique nonzero coefficient is at most $T/q^{r-1}$. The standard distributional argument, with equal prior probability on zero and on a uniform $e_u$, gives $\Omega(q^{r-1})$ bounded-error queries. For an expected-time formulation, truncate at a constant multiple of the worst-case expected query bound and use Markov's inequality, changing only constants.
+\end{proof}
+
+This is an oracle-model separation. Matrix responses combine many word coefficients, and therefore contain information absent from a single coefficient response. We do not claim an exponential speedup when both algorithms are given the same explicit transition matrices, nor do we contradict classical learning results which additionally permit equivalence queries.
+
+\section{A concrete binary consequence: learning a finite-state machine}
+
+For a language $L\subseteq\Sigma^*$, define its \emph{parity matrix response} on a jointly nilpotent tuple of binary matrices by
+\[
+                     \mathcal O_L(X)=\sum_{w\in L}X_w\quad\text{over }\F_2.
+\]
+This is a finite sum, returned as a full binary matrix. The response is the matrix extension of the usual acceptance bit. A deterministic finite automaton computes it by \eqref{eq:oracle-evaluation}, using its binary transition matrices and accepting-state indicator. It is not an ordinary membership query.
+
+\begin{corollary}[Polynomial-resource exact identification of a hidden DFA]\label{cor:dfa}
+Assume the positive-characteristic hitting-point input. Suppose $L$ is promised to be accepted by some complete deterministic finite automaton (DFA) with at most $r$ states. From parity matrix-response access to $L$, one can recover its minimal complete DFA deterministically in polynomial total resources, using the $q+2$ fixed probes of Theorem~\ref{thm:main}. All query and answer entries are single bits. Every probe has joint nilpotence index at most $2r$.
+
+In contrast, exact identification by ordinary membership queries requires at least $q^{r-2}$ queries in the worst case for $q\ge2$, $r\ge3$, and the bounded-error randomized lower bound is $\Omega(q^{r-2})$. For a binary alphabet this is exponential in the state bound.
+\end{corollary}
+\begin{proof}
+Let the hidden DFA's initial row be the start-state unit vector, its matrices $A_i$ have one $1$ in each row at the deterministic successor, and let $\beta$ indicate accepting states. Then $\alpha A_w\beta$ over $\F_2$ is exactly the membership bit of $w$. The weighted dimension is at most the number of DFA states, hence at most $r$.
+
+Apply Theorem~\ref{thm:main}, obtaining a minimal observable linear representation $(\widehat\alpha,\widehat A_i,\widehat\beta)$ over $\F_2$. Explore the reachable row vectors
+\[
+                    \widehat\alpha\widehat A_w
+\]
+by breadth-first search, starting from $\widehat\alpha$ and applying every $\widehat A_i$ to each new vector. There are at most $r$ distinct vectors. Indeed, words reaching the same state of the hidden DFA have identical right languages; their recovered rows therefore give the same continuation outputs, and observability makes the rows equal. Conversely, equality of recovered rows makes all continuation outputs equal, and if the rows differ, observability provides a distinguishing continuation. Thus reachable rows correspond exactly to distinct right languages. With transition $v\mapsto v\widehat A_i$ and acceptance bit $v\widehat\beta$, this is the minimal complete DFA. Each transition and equality test is polynomial, and there are at most $qr$ transitions. For the empty language, the zero-dimensional representation yields the one-state rejecting DFA.
+
+For the lower bound, take the empty language and each singleton $\{w\}$ with $|w|=r-2$. A complete DFA for $\{w\}$ has $r-1$ prefix states and one dead state, hence $r$ states. On the empty-language transcript every one of the $q^{r-2}$ candidate words must be queried. The randomized argument is the same as in Theorem~\ref{thm:words}.
+\end{proof}
+
+The sharp horizon obstruction in Theorem~\ref{thm:horizon} concerns the larger class of weighted systems; it is not asserted here to be a sharp lower bound for complete DFAs. The consequence for ordinary finite-state machines is the polynomial-versus-exponential oracle separation with entirely binary probe data.
+
+\section{Rational formulas with division}
+
+\begin{lemma}[Linear representations of regular formulas]\label{lem:formula}
+Let a noncommutative rational formula have $s$ syntax vertices, counting leaves and inverse gates. Suppose its given syntax is defined at scalar zero, so every inverted subexpression has nonzero constant term. Its formal expansion at zero has a linear representation of dimension at most $2s$.
+\end{lemma}
+\begin{proof}
+A scalar has a one-state representation and a variable a two-state representation. A sum is represented by the direct sum of its two representations.
+
+For the product of $(\alpha,A_i,\beta)$ and $(\gamma,B_i,\delta)$, put $g_0=\gamma\delta$ and use
+\[
+ C_i=\begin{pmatrix}A_i&\beta\gamma B_i\\0&B_i\end{pmatrix},
+ \quad \eta=(\alpha,0),\quad
+ \zeta=\binom{\beta g_0}{\delta}.
+\]
+The path remaining in the upper block gives the split with empty suffix. A path crossing at a letter gives every split with nonempty suffix exactly once. Hence this is a representation of the product, of dimension equal to the sum of the two dimensions.
+
+Finally, suppose $f=\alpha(I-\sum_i A_i x_i)^{-1}\beta$ has nonzero constant term $c=\alpha\beta$. Introduce the $(r_0+1)$-dimensional pencil
+\[
+ B(x)=\begin{pmatrix}0&\alpha\\\beta&I-\sum_iA_i x_i\end{pmatrix}.
+\]
+Its constant matrix $B_0$ is invertible because its Schur complement is $-c$. The upper-left entry of $B(x)^{-1}$ is $-f^{-1}$. Write $B(x)=B_0-\sum_i Q_i x_i$ and normalize it as
+\[
+ B(x)^{-1}=(I-\sum_i B_0^{-1}Q_i x_i)^{-1}B_0^{-1}.
+\]
+This gives a representation of $f^{-1}$ of dimension $r_0+1$. Thus each leaf costs at most two states, binary gates add dimensions, and each inverse adds one state. The total is at most $2s$. All constructions are field-valid in every characteristic.
+\end{proof}
+
+\begin{corollary}[Black-box minimal realization of regular rational formulas]\label{cor:formula}
+Under the imported hitting-point statements, a noncommutative rational formula of promised syntax size $s$, whose syntax is defined at zero, can be reconstructed as a minimal linear representation from $q+2$ predetermined ordinary output matrix evaluations, in polynomial total resources. The assertion holds over every field, including $\F_2$. The query matrices can have joint nilpotence index at most $4s$.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:main} with $r=2s$. It remains to show the oracle calls are defined as evaluations of the supplied syntax, rather than merely of a formal series. For a jointly nilpotent tuple $X$, the ideal generated by $X_1,\ldots,X_q$ in the unital algebra they generate is nilpotent. Inductively, each subexpression equals its scalar constant term times $I$, plus an element of this ideal. Whenever the syntax requests an inverse, the constant term is nonzero; the inverse therefore exists by a finite geometric series. Consequently every query is valid and agrees with the formal-series evaluation.
+\end{proof}
+
+The promise concerns the actual syntax. A rational function which admits some representation regular at zero might still be presented by an expression with an inverse undefined there. This corollary does not find a valid base point or repair such a presentation. It also does not assert the same polynomial bound for arbitrary rational circuits with shared subexpressions: their smallest linear representations can be exponentially larger than their circuit descriptions.
+
+\section{Bit complexity and reproducibility boundaries}
+
+For an arbitrary field, all recovery statements count exact field operations and charge the complete matrix data. In characteristic $p$, construction uses only $\F_p$, and positive-characteristic entries are ordinary residues. For $F=\F_p$, all response entries have $O(\log p)$ bits and the entire procedure has polynomial bit cost in $q,r,\log p$, including an oracle implemented by an explicit promised realization. For a supplied finite extension of $\F_p$, the usual exact field representation adds polynomial dependence on its degree and its representation size.
+
+Over $\Q$, a polynomial bit statement additionally charges the coefficient bit length of a promised rational realization. Every query answer uses products of at most $2r-1$ letters. Clear the finitely many input and query denominators by a common denominator. Its bit length is at most the sum of their bit lengths, hence polynomial. Powers through degree $2r-1$, and the number of terms contributing to each entry, increase bit lengths polynomially. Equation~\eqref{eq:oracle-evaluation} therefore has polynomial bit cost. Fraction-free elimination or exact rational linear algebra then recovers \eqref{eq:recovery} with polynomially bounded intermediate and output bit lengths.
+
+For a regular rational formula, a polynomial-height realization can be justified without repeated normalization. Build an affine descriptor $f=aL(x)^{-1}b$, with $L(0)$ invertible. Scalars use the pencil $[1]$, and a variable uses $\left(\begin{smallmatrix}1&-x_i\\0&1\end{smallmatrix}\right)$. Sums use block diagonal pencils. Products of $aL^{-1}b$ and $cM^{-1}d$ use
+\[
+ \begin{pmatrix}L&-bc\\0&M\end{pmatrix},\quad
+ (a,0),\quad \binom0d.
+\]
+Inverses use the bordered pencil $\left(\begin{smallmatrix}0&a\\b&L\end{smallmatrix}\right)$ and its negative upper-left inverse entry. These constructions keep dimension at most $2s$. One may maintain $b$ as a $0$--$1$ vector and $a$ as a vector of input scalar leaves and $0,\pm1$; the descriptor entries therefore have polynomial height in the original formula encoding. Normalize only once, by $L(0)^{-1}$. Determinant bounds give polynomial bit lengths for the resulting representation. This establishes the rational bit-cost version of Corollary~\ref{cor:formula} as well. There is no bit-complexity claim for arbitrary unencoded elements of an abstract coefficient field.
+
+The asymptotic dimension bounds are conservative. They are included to show complete uniformity and to prevent a small number of oracle calls from hiding exponentially large matrices:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Characteristic & Separator order $D$ & Largest query order\\
+\midrule
+$0$ & $O(qr^5)$ & $O(q^2r^{10})$\\
+$p>0$, no restriction & $O(q^9r^{13})$ & $O(q^{18}r^{26})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All probes have the same much smaller word horizon $2r-1$, regardless of their matrix order. Straightforward elimination of a $D^2\times D^2$ table gives a polynomial field-operation bound, for example $O((q+1)D^6)$ up to lower-order construction and reading costs; faster linear algebra is optional and is not needed for the result.
+
+The supporting exact checks test the block-query identities, reconstruction formulas, zero and nonminimal cases, and short-word agreement over $\F_2,\F_3,\F_5$. They use small explicit word-separating nilpotent tuples to make full matrix evaluation feasible. Such checks verify the new transfer algebra; they do not verify the imported universal hitting-point construction or constitute a formal proof of its correctness.
+
+\section{Interpretation and remaining questions}
+
+An unknown $r$-state system may specify infinitely many word responses. The theorem shows that a fixed polynomial amount of structured matrix data suffices to recover every response, and that the data can be confined to the shortest possible universal horizon. This includes binary arithmetic, where the integer-derivative frame used in the recent large-characteristic reconstruction theorem does not apply uniformly. The proof makes the two needed ingredients separate: a universal separator ensures that compression loses no reachable or observable state; block matrix evaluation exposes the compressed Hankel matrix and its one-letter shifts.
+
+The principal remaining quantitative question is to reduce matrix order while retaining unrestricted characteristic and the sharp horizon. The present $q+2$-probe form is a transparent construction, not a claim of optimal total measurement complexity. Improving that parameter requires stronger low-order separators or a more economical representation of the compressed bilinear data.
+
+\begin{thebibliography}{9}
+\bibitem{OAIpositive}
+OpenAI, \emph{Uniform Matrix Hitting Points in Every Positive Characteristic}, October 4, 2026. Imported Corollary \texttt{cor:path-programs}. Pinned ProveIt catalogue entry:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/web/openai/theoretical-computer-science/116-uniform-black-box-noncommutative/116.1-uniform-matrix-hitting-points-in-every.md}.
+
+\bibitem{OAIzero}
+OpenAI, \emph{One Rational Matrix Hitting Point for Noncommutative Formulas}, September 24, 2026. Imported Proposition \texttt{prop:path-programs}. Pinned ProveIt catalogue entry:
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/web/openai/theoretical-computer-science/116-uniform-black-box-noncommutative/116.2-one-rational-matrix-hitting-point.md}.
+
+\bibitem{Lu}
+Zhipeng Lu, \emph{Explicit matrix hitting points for noncommutative algebraic branching programs}, arXiv:2610.37677, 2026, 24 pp. In particular Theorem D.1, Lemma D.2, and Appendices B and E. Primary manuscript accessed through the mirror
+\url{https://arxiv.cnoctave.top/pdf/2610.37677}; canonical record:
+\url{https://arxiv.org/abs/2610.37677}.
+
+\bibitem{BR}
+Jean Berstel and Christophe Reutenauer, \emph{Noncommutative Rational Series with Applications}, Encyclopedia of Mathematics and its Applications 137, Cambridge University Press, 2011. Chapter 2, linear representations and Hankel rank. DOI:
+\url{https://doi.org/10.1017/CBO9780511760860}.
+\end{thebibliography}
+\end{document}

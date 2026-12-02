@@ -1,0 +1,92 @@
+Independent research and finite-check audit
+Date: 2026-12-02
+Repository snapshot: e942192cee48164ebeaafc6acf6d59a399eeaf8a
+
+The graph boundary below is a proposed new deduction from the accepted
+rectangular exponent and known graph structure. This audit is targeted;
+it does not establish worldwide publication priority.
+
+1. Closest repository predecessor
+
+docs/theorems/packages/theoretical-computer-science/
+proveit_complexity_dec02/paper.tex
+
+The predecessor proves articulation composition, cycle exponents and
+multi-theta exponents, including 25/8 for three unit-width paths. Its
+scope discussion expressly excludes general series-parallel blocks;
+its open-questions section asks for extensions to that graph class.
+Thus the theorem for all subcubic K4-minor-free graphs extends its scope.
+The theta value and articulation formula should be credited to it.
+
+2. Closest external primary source
+
+Zhengyang Wang, Yichuan Cao, Hongbo Li, Xiao-Shan Gao,
+Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors,
+arXiv:2611.37796v1, submitted 2026-11-27.
+https://arxiv.org/html/2611.37796v1
+
+Section 8 gives weighted cycle and articulation formulas (Propositions
+36--37). Proposition 38 proves 27/8 <= tau(K4) <= 4-23/120000 using
+pairwise coordinate routing for the lower bound. The final open-problem
+discussion leaves general non-cactus circuit exponents open. The 27/8
+tetrahedron bound is prior work, not a new result of this package.
+
+3. Circuit/rank distinction
+
+Cornelius Brand, Radu Curticapean, Petteri Kaski, Baitian Li, Ian Orzel,
+Tim Seppelt, Jiaheng Wang,
+Beyond Bilinear Complexity: What Works and What Breaks with Many Modes?,
+CCC 2026, DOI 10.4230/LIPIcs.CCC.2026.11.
+https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.11/LIPIcs.CCC.2026.11.html
+
+This paper studies general arithmetic circuits of graph tensors and
+explains why higher-order tensor rank is not interchangeable with circuit
+cost. No subcubic K4-minor boundary was located in the inspected text.
+
+4. Classical graph structure
+
+R. J. Duffin, Topology of series-parallel networks,
+Journal of Mathematical Analysis and Applications 10(2) (1965), 303--318.
+DOI 10.1016/0022-247X(65)90125-3.
+Primary paper copy:
+https://sites.math.washington.edu/~reu/papers/current/jim/duffin.pdf
+
+Classical facts used: K4-minor-free graphs have a vertex with at most two
+distinct neighbors; this remains true after contraction and simplification.
+A K4 minor can be realized by a K4 subdivision. A non-cactus simple graph
+contains three internally disjoint paths with common endpoints.
+
+5. Finite verification
+
+The script code/check_graph_boundary.py independently tests K4 minors via
+four pairwise disjoint connected branch sets, finds theta path certificates,
+and constructs contraction schedules with tensor order at most three.
+On all 113 connected simple subcubic graphs in the NetworkX atlas (1--7
+vertices), minor detection agrees exactly with full reduction. The 91
+K4-minor-free instances also pass direct integer tensor-contraction checks
+at bond dimension two. Five random diamond projections and five explicit
+tetrahedron projections pass; each tetrahedron check enumerates all 4096
+assignments of its six dimension-four edges. Modular checks cover fields
+with 2, 3, 5 and 7 elements.
+
+The script verifies finite identities and combinatorial implementation,
+not the imported fast multiplication algorithms, the asymptotic lower
+bounds, or a Lean formalization. Details and certificates are recorded in
+verification/graph_boundary_checks.json.
+
+6. Important corrections caught during the independent audit
+
+omega(2,1,1) is 25/8, not 3, under the accepted formula. Consequently
+K4-minor-free subcubic graphs do not all have cubic complexity: K2,3
+already has exponent 25/8. The threshold is 25/8. The known tetrahedron
+lower bound 27/8 strengthens the elementary batched-product bound 13/4.
+
+7. Candidate contribution
+
+For every fixed connected simple subcubic non-cactus graph excluding a
+K4 minor, the exact formal arithmetic exponent is 25/8. Cacti of maximum
+degree three have exponent 3. Graphs containing a K4 minor have exponent
+at least 27/8. Since degree at least four already gives an input lower
+bound of 4, the open interval (25/8,27/8) is absent from the spectrum for
+all fixed connected simple graphs. This last universal conclusion and
+the complete low-exponent classification are deductions proposed here.

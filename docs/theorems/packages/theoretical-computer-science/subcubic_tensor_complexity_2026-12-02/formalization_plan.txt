@@ -1,0 +1,60 @@
+FORMALIZATION PLAN -- NOT A MACHINE-CHECKED PROOF
+
+Goal: Formalize the classification as an implication from explicitly stated
+matrix-multiplication exponent inputs. The user did not request a Lean
+implementation in this task; this file provides a route for later work.
+
+1. Network polynomial
+   Define a finite simple graph with ordered incidences, a common finite
+   edge-label type Fin D, and independent coordinate variables at vertices.
+   Define Z as a finite sum over edge labelings of a finite product of
+   vertex coordinates. Establish essential dependence and noncancellation
+   over arbitrary fields from distinct edge assignments giving distinct
+   monomials. Keep formal equality separate from finite-field evaluation.
+
+2. Circuit interface
+   Define division-free scalar DAGs with binary addition, subtraction and
+   multiplication. Count all gates. Define admissible asymptotic exponents
+   with epsilon slack and the optimal exponent as an infimum.
+   Prove reverse automatic differentiation and bilinearization.
+
+3. Accepted input interface
+   State omega_F(1,1,1)=9/4 and omega_F(2,1,1)=25/8, over every field,
+   with the required division-free upper-bound convention. Import these
+   from a verified upstream build if available; otherwise keep them as
+   explicit hypotheses in the final implication. Do not use a comparator
+   challenge containing placeholders as evidence of a proof.
+
+4. Graph reductions
+   Represent intermediate loopless multigraphs by individually named edges.
+   Prove that merging a pair along all common edges preserves the scalar
+   polynomial. Prove the incidence-order invariant p+q-2s<=3 under the
+   selection rule. Enumerate possible positive matrix profiles:
+   (1,1,1) and permutations of (2,1,1). Handle zero exponents explicitly.
+   Formalize K4-minor-free 2-degeneracy or use an existing graph-theory lemma.
+
+5. Lower restrictions
+   Define tensor substitutions using only coordinates and constants 0,1.
+   Prove subdivision restrictions and off-path pinning without stray
+   multiplicative factors D. Prove that a noncactus simple graph contains
+   a theta subdivision with an internal vertex. Identify its trace tensor
+   with MM(D^2,D,D). Prove the tetrahedron digit-routing identity at D=q^2,
+   then the restriction for arbitrary D via floor(sqrt D).
+
+6. Classification
+   Combine leaf contraction, cycle traces, cactus block messages, the
+   series-parallel reduction and the theta/K4 restrictions. Prove exact
+   small cases separately. Extend to all connected simple graphs using
+   the degree>=4 input bound. State the spectrum in terms of OPTIMAL
+   exponents, not the upward-closed set of achievable upper bounds.
+
+7. Optional real smooth extension
+   Define finite bounded-arity regular C^3 computation trees. Formalize
+   reverse differentiation plus a mixed second jet of the gradient.
+   Prove rank(T_p)<=K_a(s+N), finite border-rank consequences of omega,
+   closedness of geometric border-rank sublevels, and the density argument.
+   Prove existence of an open leaf domain for a finite comparison tree.
+   Infer the same exact exponents for every nonempty open domain sequence.
+
+Verification code in this archive supplies finite examples and certificates
+for stages 4 and 5. It does not replace any of these formal proofs.

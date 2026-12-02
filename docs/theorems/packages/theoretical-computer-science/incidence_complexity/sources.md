@@ -1,0 +1,24 @@
+# Source provenance and scope
+
+Repository: https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems
+
+Accessed via the GitHub connector on 2 December 2026. The following blob IDs identify the retrieved file snapshots; links to the main branch can change later.
+
+## Primary mathematical dependencies
+
+1. [The exact asymptotic sum formula for matrix multiplication](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex), blob `7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c`. In particular Theorems A and B (curved-simplex duality and spectral hull), the input rectangular exponent formula and the appendix relating the formal statement to asymptotic rank. The full sum formula for matrix multiplication tensors is not assumed for incidence tensors. Only its stated rectangular input and simultaneous spectral hull are used. Ordinary sums are handled by restriction from direct sums, not by assuming equality or additivity.
+2. [OpenAI family 379: Euclidean tensor geometry](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its), including [Lean scope](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md), blob `c2802f8ff071abfd34153f02e615880af1e6e360`. The rectangular exponent formula is listed there; the printed square exponent alone is not sufficient for this derivation.
+3. The source links recorded in the web catalog point to OpenAI/math commit `3344da59991ed94f9ba711217b29c1d760badfa6`: [rectangular comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131), [proof file](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean). These are source locations identified by the catalog, not a fresh Lean build.
+4. V. Strassen, The asymptotic spectrum of tensors, J. Reine Angew. Math. 384 (1988), 102–152. The classical spectral characterization of asymptotic rank is used, as also stated in the ProveIt sum-formula manuscript.
+
+## Survey and non-dependencies
+
+The [main index](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md) (blob `414490a077afe12334dfc162ca00b5166549e3b2`) and [web index](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md) (blob `985b403abcdc6749a166aefe6a974b19fb85d911`) were both inspected. The web index is dated 1 December 2026 and identifies snapshots of OpenAI, Anthropic (`487d55985d80f85f6b749248c513ec43eae38336`) and AxiomMath (`c578e9b1b80b7d649bde82eb8f0ff02d176ae301`). The OpenAI and Anthropic computer-science catalogs and selected result statements were inspected for topic selection, including Anthropic AF-E01 (CNF counting) and AF-F (thin products). Neither Anthropic nor AxiomMath results are assumptions of the present proof. The directory survey was not an exhaustive read of every manuscript.
+
+Selected local comparisons in `docs/theorems/packages/theoretical-computer-science/`: `asymptotic_sum_formula`, `proveit_complexity_dec02`, `sparse_chain_complexity`, `heterogeneous_matrix_batches`, `rank_interaction_counting`. Other potentially related titles, including subset transforms, were screened in the main index. This work concerns a general two-input incidence-algebra product rather than convolution of tables indexed solely by a subset difference, general sparse matrix multiplication, or the contraction of fixed block networks.
+
+## External comparison and novelty boundary
+
+A targeted external search located [Upper and lower bounds for the universal asymptotic rank exponent](https://hexagonmath.org/2611.01211), a recent reported universal bound (exponent 10161/8503), and related asymptotic-rank literature, including [Asymptotic Rank Speedup Theorems, Revisited](https://arxiv.org/abs/2605.21738). The universal bound is cited as a comparison only. It is not a premise. The new specialized proof is fully presented, but no claim is made that the bound beats every previously published specialized algorithm or that its novelty has been exhaustively established. The asymptotic rank itself is not determined. The numerical optimization of the envelope and the monotone lower bound are explicitly separated from unrestricted rank claims.
+
+The user stipulated correctness of the catalogued theorems. No independent Lean replay, review of the full upstream proofs, or formalization of the new arguments was performed. The included exact verifier checks finite identities and analytic-inequality certificates; it is not a fast implementation of the assumed matrix multiplication theorem. No remote repository files were modified.

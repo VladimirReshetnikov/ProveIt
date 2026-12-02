@@ -1,0 +1,1596 @@
+{
+  "status": "all exact assertions passed",
+  "backend": "dense Fraction Gaussian elimination; reference only, not the asymptotically fast data structure",
+  "seed": 20261202,
+  "checks": [
+    "coordinate anchor identity G_BB=I",
+    "rank-changing repairs before singular updates",
+    "anchor outside update support",
+    "all elementary detour matrices have positive symmetric part",
+    "three diagonal copies remain nonsingular during separate updates",
+    "three-block inverse yields G, -G^2, G^3",
+    "four Moore-Penrose equations",
+    "orthogonal projector identities",
+    "pseudo-determinant from independent characteristic-polynomial expansion",
+    "determinant lemma tracker",
+    "zero matrix convention pdet(0)=1",
+    "rank-two H update and rank-three J update from inverse-power strips",
+    "2-by-2 Woodbury update of H inverse and determinant",
+    "anchor Schur-complement bordering and principal inverse deletion",
+    "trace(A+) = trace(G) - trace(H inverse J)",
+    "cache identities with temporarily redundant anchors"
+  ],
+  "naive_update_singular_at_entry": [
+    1,
+    0
+  ],
+  "cases": 7,
+  "verified_states": 84,
+  "logical_updates": 77,
+  "elementary_updates": 560,
+  "replicated_entry_updates": 1680,
+  "cache_checks": 288,
+  "rank_two_woodbury_updates": 140,
+  "anchor_borderings": 32,
+  "anchor_principal_deletions": 32,
+  "event_counts": {
+    "rank_increase": 32,
+    "rank_decrease": 32,
+    "positive_rank_preserving": 6,
+    "negative_rank_preserving": 6,
+    "no_op": 1
+  },
+  "results": [
+    {
+      "name": "anchor_outside_sparse_update_support",
+      "dimension": 2,
+      "verified_states": 3,
+      "logical_updates": 2,
+      "event_counts": {
+        "rank_increase": 1,
+        "rank_decrease": 1
+      },
+      "elementary_updates": 4,
+      "three_block_replicated_updates": 12,
+      "nonsymmetric_safe_intermediates": 0,
+      "cache_checks": 9,
+      "rank_two_woodbury_updates": 4,
+      "anchor_borderings": 1,
+      "anchor_principal_deletions": 1,
+      "events": [
+        {
+          "delta": "1",
+          "support": [
+            0
+          ],
+          "anchors_before": [
+            1
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": true,
+          "anchors_after": []
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "safe_detour_around_naive_singularity",
+      "dimension": 2,
+      "verified_states": 3,
+      "logical_updates": 2,
+      "event_counts": {
+        "positive_rank_preserving": 1,
+        "negative_rank_preserving": 1
+      },
+      "elementary_updates": 16,
+      "three_block_replicated_updates": 48,
+      "nonsymmetric_safe_intermediates": 2,
+      "cache_checks": 5,
+      "rank_two_woodbury_updates": 2,
+      "anchor_borderings": 0,
+      "anchor_principal_deletions": 0,
+      "events": [
+        {
+          "delta": "1",
+          "support": [
+            0,
+            1
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "4",
+          "kind": "positive_rank_preserving",
+          "anchors_after": []
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0,
+            1
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "1/4",
+          "kind": "negative_rank_preserving",
+          "anchors_after": []
+        }
+      ]
+    },
+    {
+      "name": "zero_to_full_rank_and_back",
+      "dimension": 4,
+      "verified_states": 10,
+      "logical_updates": 9,
+      "event_counts": {
+        "rank_increase": 4,
+        "rank_decrease": 4,
+        "no_op": 1
+      },
+      "elementary_updates": 58,
+      "three_block_replicated_updates": 174,
+      "nonsymmetric_safe_intermediates": 6,
+      "cache_checks": 34,
+      "rank_two_woodbury_updates": 16,
+      "anchor_borderings": 4,
+      "anchor_principal_deletions": 4,
+      "events": [
+        {
+          "delta": "1",
+          "support": [
+            0,
+            1
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            1,
+            2
+          ],
+          "anchors_before": [
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            2,
+            3
+          ],
+          "anchors_before": [
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            3
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            0
+          ],
+          "anchors_before": [
+            3
+          ],
+          "woodbury_denominator_before_repair": "5",
+          "kind": "rank_increase",
+          "removed_anchor": 3,
+          "anchor_outside_update_support": true,
+          "anchors_after": []
+        },
+        {
+          "delta": "-1",
+          "support": [
+            1,
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            2
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0
+          ],
+          "anchors_before": [
+            2
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            2
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0,
+            1
+          ],
+          "anchors_before": [
+            0,
+            2
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            2,
+            3
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 3,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "no_op"
+        }
+      ]
+    },
+    {
+      "name": "seeded_sparse_gram_3",
+      "dimension": 3,
+      "verified_states": 17,
+      "logical_updates": 16,
+      "event_counts": {
+        "rank_increase": 5,
+        "positive_rank_preserving": 3,
+        "negative_rank_preserving": 3,
+        "rank_decrease": 5
+      },
+      "elementary_updates": 96,
+      "three_block_replicated_updates": 288,
+      "nonsymmetric_safe_intermediates": 18,
+      "cache_checks": 53,
+      "rank_two_woodbury_updates": 26,
+      "anchor_borderings": 5,
+      "anchor_principal_deletions": 5,
+      "events": [
+        {
+          "delta": "1",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2
+          ],
+          "woodbury_denominator_before_repair": "2",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            1
+          ]
+        },
+        {
+          "delta": "2",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            0,
+            1
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "positive_rank_preserving",
+          "anchors_after": [
+            0,
+            1
+          ]
+        },
+        {
+          "delta": "-2",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            0,
+            1
+          ],
+          "woodbury_denominator_before_repair": "1/3",
+          "kind": "negative_rank_preserving",
+          "anchors_after": [
+            0,
+            1
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            0,
+            2
+          ],
+          "anchors_before": [
+            0,
+            1
+          ],
+          "woodbury_denominator_before_repair": "6",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1
+          ]
+        },
+        {
+          "delta": "2",
+          "support": [
+            1,
+            2
+          ],
+          "anchors_before": [
+            1
+          ],
+          "woodbury_denominator_before_repair": "17",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": []
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            0,
+            1,
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "38/3",
+          "kind": "positive_rank_preserving",
+          "anchors_after": []
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0,
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "1/19",
+          "kind": "negative_rank_preserving",
+          "anchors_after": []
+        },
+        {
+          "delta": "-2",
+          "support": [
+            1,
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            1
+          ]
+        },
+        {
+          "delta": "2",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            1
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": []
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "3/2",
+          "kind": "positive_rank_preserving",
+          "anchors_after": []
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "2/3",
+          "kind": "negative_rank_preserving",
+          "anchors_after": []
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            0,
+            1,
+            2
+          ],
+          "anchors_before": [],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0
+          ]
+        },
+        {
+          "delta": "-2",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            0
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            0,
+            1
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            0,
+            1
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            1,
+            2
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2
+          ],
+          "woodbury_denominator_before_repair": "7/3",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            2
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            1,
+            2
+          ],
+          "anchors_before": [
+            0,
+            2
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seeded_sparse_gram_4",
+      "dimension": 4,
+      "verified_states": 17,
+      "logical_updates": 16,
+      "event_counts": {
+        "rank_increase": 7,
+        "rank_decrease": 7,
+        "positive_rank_preserving": 1,
+        "negative_rank_preserving": 1
+      },
+      "elementary_updates": 142,
+      "three_block_replicated_updates": 426,
+      "nonsymmetric_safe_intermediates": 32,
+      "cache_checks": 61,
+      "rank_two_woodbury_updates": 30,
+      "anchor_borderings": 7,
+      "anchor_principal_deletions": 7,
+      "events": [
+        {
+          "delta": "2/3",
+          "support": [
+            1,
+            3
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "7/3",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            0,
+            2,
+            3
+          ],
+          "anchors_before": [
+            0,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "5",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "6",
+          "kind": "rank_increase",
+          "removed_anchor": 3,
+          "anchor_outside_update_support": true,
+          "anchors_after": [
+            2
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            1,
+            3
+          ],
+          "anchors_before": [
+            2
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 3,
+          "anchors_after": [
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            0,
+            3
+          ],
+          "anchors_before": [
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "25/2",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": true,
+          "anchors_after": [
+            3
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            0,
+            3
+          ],
+          "anchors_before": [
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            3
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            2,
+            3
+          ],
+          "anchors_before": [
+            0,
+            3
+          ],
+          "woodbury_denominator_before_repair": "11/4",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": true,
+          "anchors_after": [
+            3
+          ]
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            3
+          ],
+          "woodbury_denominator_before_repair": "7/3",
+          "kind": "positive_rank_preserving",
+          "anchors_after": [
+            3
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            3
+          ],
+          "woodbury_denominator_before_repair": "3/7",
+          "kind": "negative_rank_preserving",
+          "anchors_after": [
+            3
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            0,
+            2,
+            3
+          ],
+          "anchors_before": [
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            3
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            0,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            2,
+            3
+          ],
+          "anchors_before": [
+            0,
+            1,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            0,
+            3
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "7/2",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            0,
+            3
+          ],
+          "anchors_before": [
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            0,
+            1,
+            3
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "7",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0,
+            1,
+            3
+          ],
+          "anchors_before": [
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seeded_sparse_gram_5",
+      "dimension": 5,
+      "verified_states": 17,
+      "logical_updates": 16,
+      "event_counts": {
+        "rank_increase": 7,
+        "rank_decrease": 7,
+        "positive_rank_preserving": 1,
+        "negative_rank_preserving": 1
+      },
+      "elementary_updates": 114,
+      "three_block_replicated_updates": 342,
+      "nonsymmetric_safe_intermediates": 28,
+      "cache_checks": 61,
+      "rank_two_woodbury_updates": 30,
+      "anchor_borderings": 7,
+      "anchor_principal_deletions": 7,
+      "events": [
+        {
+          "delta": "1/2",
+          "support": [
+            2,
+            3,
+            4
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "7",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            3,
+            4
+          ],
+          "anchors_before": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "6",
+          "kind": "rank_increase",
+          "removed_anchor": 3,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            0
+          ],
+          "anchors_before": [
+            0,
+            1,
+            4
+          ],
+          "woodbury_denominator_before_repair": "2",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            4
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            2,
+            3,
+            4
+          ],
+          "anchors_before": [
+            1,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            0,
+            4
+          ],
+          "anchors_before": [
+            1,
+            2,
+            4
+          ],
+          "woodbury_denominator_before_repair": "13/3",
+          "kind": "rank_increase",
+          "removed_anchor": 4,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            2
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            1,
+            2
+          ],
+          "woodbury_denominator_before_repair": "2",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            3,
+            4
+          ],
+          "anchors_before": [
+            1
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 3,
+          "anchors_after": [
+            1,
+            3
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            1,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            1,
+            2,
+            3
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            3
+          ]
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            1,
+            3
+          ],
+          "woodbury_denominator_before_repair": "4/3",
+          "kind": "positive_rank_preserving",
+          "anchors_after": [
+            1,
+            3
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            1,
+            3
+          ],
+          "woodbury_denominator_before_repair": "1/4",
+          "kind": "negative_rank_preserving",
+          "anchors_after": [
+            1,
+            3
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            0
+          ],
+          "anchors_before": [
+            1,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            0,
+            4
+          ],
+          "anchors_before": [
+            0,
+            1,
+            3
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 4,
+          "anchors_after": [
+            0,
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            1,
+            3,
+            4
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "4",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            1,
+            3,
+            4
+          ],
+          "anchors_before": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seeded_sparse_gram_6",
+      "dimension": 6,
+      "verified_states": 17,
+      "logical_updates": 16,
+      "event_counts": {
+        "rank_increase": 8,
+        "rank_decrease": 8
+      },
+      "elementary_updates": 130,
+      "three_block_replicated_updates": 390,
+      "nonsymmetric_safe_intermediates": 38,
+      "cache_checks": 65,
+      "rank_two_woodbury_updates": 32,
+      "anchor_borderings": 8,
+      "anchor_principal_deletions": 8,
+      "events": [
+        {
+          "delta": "2",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "woodbury_denominator_before_repair": "3",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            1,
+            2,
+            5
+          ],
+          "anchors_before": [
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "woodbury_denominator_before_repair": "13/2",
+          "kind": "rank_increase",
+          "removed_anchor": 2,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            0,
+            3,
+            4,
+            5
+          ],
+          "woodbury_denominator_before_repair": "23",
+          "kind": "rank_increase",
+          "removed_anchor": 5,
+          "anchor_outside_update_support": true,
+          "anchors_after": [
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-2",
+          "support": [
+            1
+          ],
+          "anchors_before": [
+            0,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            0,
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "2/3",
+          "support": [
+            0,
+            2,
+            5
+          ],
+          "anchors_before": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "97/24",
+          "kind": "rank_increase",
+          "removed_anchor": 0,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            1,
+            2,
+            5
+          ],
+          "anchors_before": [
+            1,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 5,
+          "anchors_after": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            0,
+            2,
+            3
+          ],
+          "anchors_before": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "woodbury_denominator_before_repair": "67/32",
+          "kind": "rank_increase",
+          "removed_anchor": 3,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            4,
+            5
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            5
+          ],
+          "anchors_before": [
+            1,
+            4,
+            5
+          ],
+          "woodbury_denominator_before_repair": "3/2",
+          "kind": "rank_increase",
+          "removed_anchor": 5,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            1,
+            4
+          ]
+        },
+        {
+          "delta": "1/2",
+          "support": [
+            1,
+            5
+          ],
+          "anchors_before": [
+            1,
+            4
+          ],
+          "woodbury_denominator_before_repair": "7",
+          "kind": "rank_increase",
+          "removed_anchor": 1,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            4
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            2
+          ],
+          "anchors_before": [
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 2,
+          "anchors_after": [
+            2,
+            4
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            1,
+            5
+          ],
+          "anchors_before": [
+            2,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 1,
+          "anchors_after": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            0,
+            2,
+            3
+          ],
+          "anchors_before": [
+            1,
+            2,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 3,
+          "anchors_after": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-2/3",
+          "support": [
+            0,
+            2,
+            5
+          ],
+          "anchors_before": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 0,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-1/2",
+          "support": [
+            5
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 5,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "delta": "1",
+          "support": [
+            5
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "woodbury_denominator_before_repair": "2",
+          "kind": "rank_increase",
+          "removed_anchor": 5,
+          "anchor_outside_update_support": false,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "delta": "-1",
+          "support": [
+            5
+          ],
+          "anchors_before": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "woodbury_denominator_before_repair": "0",
+          "kind": "rank_decrease",
+          "added_anchor": 5,
+          "anchors_after": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

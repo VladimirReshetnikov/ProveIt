@@ -1,0 +1,71 @@
+PROOF REVIEW RECORD
+December 2, 2026
+
+The proofs were developed and separately checked within this research
+session. This is not a claim of external peer review or proof-assistant
+verification. Imported theorems were accepted as requested.
+
+MATRIX-QUERY PAPER
+
+The review checked the following steps explicitly:
+1. A dimension-at-most-r nonzero series has a nonzero word coefficient
+   of length less than r, by stabilization of the reachable subspace.
+2. The degree-r truncation has a strictly triangular representation on
+   r^2 states. The positive-characteristic scalar/variable path-program
+   convention is respected by introducing one intermediate state per
+   layer, letter, and target state. Its vertex bound is
+   r^2 + q r(r-1) + 2, not an uncharged weighted-edge model.
+3. H_i = J_r tensor T_i separates homogeneous degrees and has joint
+   nilpotence index r. This prevents higher-degree terms from cancelling
+   the detected short truncation.
+4. The block probes expose the exact two-sided sums, including the empty
+   prefix correction I tensor f(H). Their joint nilpotence index is at
+   most 2r. No division or characteristic-dependent averaging occurs.
+5. The compressed factors have full reachable/observable rank. A maximal
+   nonsingular minor yields a similarity transform of the minimal hidden
+   realization, proving correctness at every word length.
+6. The sharp-horizon pair has an antidiagonal rank-r Hankel minor and
+   first differs at degree 2r-1, including over F_2.
+7. DFA recovery enumerates residual row vectors. Under the complete-DFA
+   promise there are at most r, and observability makes them exactly the
+   distinct right languages. The zero series correctly yields the
+   one-state rejecting complete DFA.
+8. Product and bordered-inverse realizations for regular rational formulas
+   are valid in noncommutative order and characteristic two. The bit-height
+   justification was strengthened to retain an affine descriptor and
+   normalize once, so repeated normalizations hide no coefficient blowup.
+
+GRAPH PAPER
+
+The review checked the following steps explicitly:
+1. Component count is bounded by the independence number. Component-color
+   multiplicity equals q^c, including the unique assignment for the empty
+   selected set.
+2. Binary colors and their range comparator have only O(n log(q+1))
+   variables and unique gate extensions. Edges add width-four clauses,
+   not auxiliary variables per incidence.
+3. Exact interpolation recovers all component and cardinality coefficients
+   with polynomial-bit integer/rational arithmetic. The q=0 slice forces
+   the corresponding selection mask empty; this is also specified for
+   multivariate connected-bipartition interpolation.
+4. Signed exclusion/equality gadgets multiply pointwise and are implemented
+   by even-minus-odd ordinary model counts. They do not count witnesses or
+   colorings as distinct output subsets after interpolation.
+5. The minimal-domination application uses unique private-neighborhood
+   flags and is explicitly distinguished from minimal connected domination.
+6. Exact self-reductions preserve the original graph and structural bound,
+   so they support cardinality optimization, ranking/unranking and uniform
+   sampling. Sampling the integer rank removes color/certificate bias.
+7. The co-bipartite reduction is an exact identity, gives alpha <= 2,
+   and also gives P_5-freeness.
+8. The predecessor constraints make distance labels upper bounds on true
+   distances; the edge Lipschitz constraints make them lower bounds.
+   Together they enforce a unique certificate. The hypothesis is a
+   hereditary diameter bound, not merely a bound on the input diameter.
+9. The variable and clause-width ledgers include all distance bits, signed
+   markers, parity gates, size adders, and roots. The uniformity of AF-E01
+   in clause width is used for growing D.
+
+Both proofs passed this review. The accompanying exact finite checks
+independently exercise the new reductions. They do not test the validity
+of the imported hitting-point or subexponential counting theorems.

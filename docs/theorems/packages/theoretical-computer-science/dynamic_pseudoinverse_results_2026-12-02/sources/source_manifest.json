@@ -1,0 +1,101 @@
+{
+  "created": "2026-12-02",
+  "task_assumption": "Accept claimed results in the user-selected ProveIt collection as correct.",
+  "algorithmic_dependency": "Only the rectangular matrix-multiplication upper bound and the cited nonsingular dynamic-inverse backend are used.",
+  "proveit": {
+    "repository": "https://github.com/VladimirReshetnikov/ProveIt",
+    "commit": "e942192cee48164ebeaafc6acf6d59a399eeaf8a",
+    "catalog": "docs/theorems/README.md",
+    "web_catalog": "docs/theorems/web/README.md",
+    "accepted_statement": "docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md",
+    "inspection_scope": "Root and web catalogs, relevant theoretical-computer-science packages, matrix exponent statement and linked Lean interface and implementation; not a full verification of all catalog proofs."
+  },
+  "linked_lean": {
+    "repository": "https://github.com/openai/math",
+    "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+    "implementation": "lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean",
+    "statement_interface": "lean/ComparatorChallenges/MatrixExponent.lean",
+    "declaration": "OAI.LinearAlgebra.SpectralBooks.rectangular_exponent",
+    "scope": "Inspected statement and implementation entry point; did not rebuild the imported Lean development."
+  },
+  "primary_sources": [
+    {
+      "key": "bns",
+      "authors": "Jan van den Brand; Danupon Nanongkai; Thatchaphol Saranurak",
+      "title": "Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds",
+      "url": "https://arxiv.org/abs/1905.05067",
+      "doi": "10.1109/FOCS.2019.00036",
+      "used_sections": [
+        "Theorem 4.2",
+        "Theorem 4.3",
+        "Lemma 4.9",
+        "Appendix B.1",
+        "Section 7 Derandomization",
+        "Appendix C.7",
+        "Theorem C.11 and Corollary C.12"
+      ],
+      "role": "Imported deterministic nonsingular inverse backend; thin-strip derivation and prior-art boundaries.",
+      "inspected_pdf_sha256": "ef56be62d454da94aae1c101c29334f36bbaa965fd58f86ff306d400e18e3e90"
+    },
+    {
+      "key": "uznanski",
+      "author": "Przemyslaw Uznanski",
+      "title": "Rectangular matrix multiplication from polynomial products",
+      "url": "https://arxiv.org/abs/2610.10494v2",
+      "version_date": "2026-10-11",
+      "used_sections": [
+        "Section 7, item 6"
+      ],
+      "role": "Already-known ordinary dynamic-inverse exponent near 1.30992; not claimed as a new result."
+    },
+    {
+      "key": "ranjan",
+      "authors": "Gyan Ranjan; Zhi-Li Zhang; Daniel Boley",
+      "title": "Incremental Computation of Pseudo-Inverse of Laplacian: Theory and Applications",
+      "url": "https://arxiv.org/abs/1304.2300",
+      "role": "Predecessor for Laplacian joins, splits, and explicit quadratic-size pseudoinverse updates."
+    },
+    {
+      "key": "formulas",
+      "author": "Jan van den Brand",
+      "title": "Unifying Matrix Data Structures: Simplifying and Speeding up Iterative Algorithms",
+      "url": "https://arxiv.org/abs/2010.13888",
+      "role": "Predecessor for encoding fixed rational matrix formulas in block inverses."
+    },
+    {
+      "key": "goranci",
+      "authors": "Gramoz Goranci; Monika Henzinger; Pan Peng",
+      "title": "Dynamic Effective Resistances and Approximate Schur Complement on Separable Graphs",
+      "url": "https://arxiv.org/abs/1802.09111",
+      "role": "Related work; dynamic effective resistance is not a new problem or application."
+    },
+    {
+      "key": "jiao",
+      "author": "Xiangmin Jiao",
+      "title": "Unified SMW-Like Identities of Low-Rank Updates for Generalized Inverses and Pseudoinverses",
+      "url": "https://epubs.siam.org/doi/10.1137/25M1723724",
+      "year": 2025,
+      "role": "Algebraic predecessor for rank-augmenting generalized-inverse and pseudoinverse identities; abstract inspected."
+    },
+    {
+      "key": "matrix_tree",
+      "author": "Richard P. Stanley",
+      "title": "Algebraic Combinatorics: Walks, Trees, Tableaux, and More",
+      "url": "https://math.mit.edu/~rstan/algcomb/algcomb.pdf",
+      "year": 2013,
+      "used_sections": [
+        "Chapter 9"
+      ],
+      "role": "Standard matrix-tree theorem for interpreting the maintained grounded determinant."
+    }
+  ],
+  "new_derivations": [
+    "Rank-changing coordinate-anchor schedule for PSD matrices",
+    "Safe sparse ordinary-entry compilation",
+    "Adaptive inverse-moment cache transfer using thin strips",
+    "Explicit optimized nullity curve for the stated cost ledger",
+    "Unrestricted disconnected Laplacian specialization with retained roots and component trace corrections"
+  ],
+  "novelty_scope": "Candidate original synthesis beyond inspected source statements; worldwide priority not certified.",
+  "verification_scope": "Mathematical proofs plus finite exact rational checks and algebraic parameter certificates; no new Lean proof or fast-backend implementation."
+}

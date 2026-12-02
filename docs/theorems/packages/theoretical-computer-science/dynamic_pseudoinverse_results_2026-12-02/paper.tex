@@ -1,0 +1,963 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,breaklinks=true]{hyperref}
+\usepackage{enumitem}
+\hypersetup{pdftitle={Dynamic Pseudoinverses Through Rank Changes},
+ pdfauthor={ChatGPT},pdfsubject={Conditional exact-arithmetic asymptotic algorithms}}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\nullity}{nullity}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\pdet}{pdet}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sym}{sym}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\starpar}{\ast}
+\newcommand{\sourcecommit}{\nolinkurl{e942192cee48164ebeaafc6acf6d59a399eeaf8a}}
+\title{Dynamic Pseudoinverses Through Rank Changes\\[4pt]
+\large A growing-nullity theorem, an exact complexity curve,\\
+and Laplacian queries across arbitrary component changes}
+\author{Research derivation prepared by ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the rectangular matrix-multiplication upper bounds catalogued in
+\emph{ProveIt}, including its \texttt{web} collection, we derive a deterministic
+dynamic data structure for positive semidefinite matrices whose rank may change.
+It maintains the Moore--Penrose inverse, the nullspace projector, rank,
+pseudodeterminant, and the trace of the pseudoinverse under constant-support
+rank-one updates. If the nullity is $O(n^{0.503236})$, both updates and individual
+matrix-entry queries cost $O_\eps(n^{1.309914+\eps})$ arithmetic operations in
+the worst case; the scalar quantities have constant query cost. We also give an
+explicit tradeoff for every nullity exponent between zero and one.
+
+The mechanism combines changing coordinate anchors, a nonsingularity-preserving
+implementation of sparse updates, and constant-rank maintenance of two small
+inverse-moment matrices. The latter replaces square-block queries by thin strips
+and permits a nullspace slightly larger than $\sqrt n$ at no additional exponent.
+For weighted graph Laplacians the same update/query bound holds with \emph{no
+restriction on the number of components}, including arbitrary merges, splits,
+and isolated vertices. Exact effective resistances and several global spectral
+and spanning-tree statistics follow.
+
+The exponent for ordinary dynamic inversion is already in the cited literature;
+we do not claim it as new. The proposed contributions are the rank-changing
+transfer, its growing-nullity complexity curve, and the unrestricted disconnected
+Laplacian specialization. All claims are in exact arithmetic, relative to the
+stated imported inputs. The new proofs are mathematical derivations, not a Lean
+formalization or a certified claim of worldwide priority.
+\end{abstract}
+\newpage
+\tableofcontents
+\newpage
+
+\section{Results, assumptions, and contribution boundary}
+\label{sec:results}
+
+\subsection{The computational model}
+Work over an ordered subfield $\F\subseteq\R$, for example $\Q$.
+An arithmetic operation, a field equality test, or an order test has unit cost.
+Matrices and answers are exact. There is no bound on coefficient bit lengths,
+and no assertion about numerical stability or machine-word running time.
+The notation $O_\eps(n^{q+\eps})$ means that for every fixed $\eps>0$ there
+is an algorithm with that bound; the algorithm may depend on $\eps$.
+Fixed real exponent parameters may be replaced by sufficiently close
+rational parameters, and integer dimension rounding is absorbed by the
+arbitrary positive exponent slack.
+
+An update is
+\begin{equation}\label{eq:update}
+ A\longleftarrow A+\delta uu\T,
+ \qquad |\supp(u)|\le d,
+\end{equation}
+where $d$ is a fixed constant and the resulting $A$ is promised positive
+semidefinite (PSD). The update may increase, decrease, or preserve rank.
+The initial matrix is given explicitly. A requested inverse or projector entry
+is one pair of indices supplied at query time; the result does not explicitly
+rewrite all $n^2$ entries after every update.
+
+\subsection{Imported multiplication bound}
+The accepted source is the rectangular-exponent statement in OpenAI
+family 379 of ProveIt's \texttt{web} collection
+\cite{proveit,scope379,exactlean}. The repository snapshot is pinned at
+\sourcecommit.
+For nonnegative $x,y,z$, sort them so that $x\ge y\ge z$ and put
+\begin{equation}\label{eq:W}
+ W(x,y,z)=x+y+\frac{\bigl[\max\{0,(x+y)z-xy\}\bigr]^2}{4xyz}
+ \quad(z>0),\qquad W(x,y,0)=x+y.
+\end{equation}
+We use only the \emph{upper-bound} assertion: an
+$n^x\times n^y$ matrix times an $n^y\times n^z$ matrix can be multiplied
+in $O_\eps(n^{W(x,y,z)+\eps})$ operations. The accepted source claims equality,
+but none of our algorithmic conclusions needs its lower-bound half.
+In particular $W(1,1,1)=9/4$.
+We also use the deterministic nonsingular dynamic-inverse algorithm of
+van den Brand, Nanongkai, and Saranurak (BNS), including its worst-case
+deamortization \cite{bns}; its required interface is explained in
+Section~\ref{sec:backend}.
+
+\subsection{Constants and the main theorem}
+Let $\rho$ be the unique root in $(1.3099,1.3100)$ of
+\begin{equation}\label{eq:rho}
+ 256t^6-1408t^5+2704t^4-2048t^3+328t^2+152t+17=0,
+\end{equation}
+and define
+\begin{align}\label{eq:constants}
+ b_*&=\frac{1}{4(\rho-1)}=0.806677629082912\ldots,\\
+ a_*&=\rho-b_*=0.503235514639962\ldots,\nonumber\\
+ \rho&=1.309913143722874\ldots,\qquad
+ h_1=\frac{1+\sqrt3}{4}=0.683012701892219\ldots.\nonumber
+\end{align}
+For $0\le h\le1$, put
+\begin{equation}\label{eq:Rcurve}
+ R(h)=\begin{cases}
+ \rho,&0\le h\le a_*,\\[2pt]
+ \displaystyle\frac{1+h+\sqrt{(1-h)^2+1}}{2},&a_*\le h\le h_1,\\[6pt]
+ 2h,&h_1\le h\le1.
+ \end{cases}
+\end{equation}
+
+\begin{theorem}[Rank-changing PSD matrices]\label{thm:main}
+Assume~\eqref{eq:W}. For every fixed $h\in[0,1]$ and $\eps>0$, there is
+a deterministic data structure for PSD $n\times n$ matrices under
+updates~\eqref{eq:update}, with nullity always $O(n^h)$, having
+preprocessing cost $O_\eps(n^{9/4+\eps})$ and the following worst-case costs:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Arithmetic cost\\
+\midrule
+Sparse rank-one update & $O_\eps(n^{R(h)+\eps})$\\
+Entry of $A^+$ or of the orthogonal projector onto $\ker A$ & $O_\eps(n^{R(h)+\eps})$\\
+Rank, nullity, $\pdet(A)$, or $\tr(A^+)$ & $O(1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The pseudodeterminant is the product of the nonzero eigenvalues, with the empty
+product equal to one. No positive lower bound on the nonzero eigenvalues is
+required. All intermediate matrices supplied to the inverse backend are
+nonsingular.
+\end{theorem}
+
+Thus a nullspace of dimension $O(n^{a_*})$, slightly larger than $\sqrt n$,
+is compatible with the best balanced ordinary-inverse exponent supplied by
+this BNS template. An entirely rational parameter choice avoids rounding
+issues: $a=0.503236$, $b=0.806678$ gives the rigorous statement
+\begin{equation}\label{eq:rationalresult}
+ \nullity(A)=O(n^{0.503236})
+ \quad\Longrightarrow\quad
+ O_\eps(n^{1.309914+\eps})\text{ worst-case updates and entry queries}.
+\end{equation}
+
+\begin{theorem}[Arbitrary disconnected graph Laplacians]\label{thm:graph}
+Assume~\eqref{eq:W}. An undirected weighted graph on $n$ fixed vertices, with
+nonnegative weights in $\F$, can be maintained deterministically under edge
+insertions, deletions, and weight changes with preprocessing
+$O_\eps(n^{9/4+\eps})$ and worst-case update cost
+$O_\eps(n^{\rho+\eps})$. The data structure answers an entry of its Laplacian
+Moore--Penrose inverse, or a finite effective resistance, in
+$O_\eps(n^{\rho+\eps})$ worst-case operations. It also maintains, with
+constant query cost, rank, pseudodeterminant, $\tr(L^+)$, and the product of
+the weighted spanning-tree sums of its components. Component membership,
+sizes, and entries of the kernel projector have constant query cost.
+There is no bound on the number of components. Disconnected effective
+resistance is reported as $+\infty$.
+\end{theorem}
+
+\subsection{What is and is not being claimed as new}
+The numerical exponent $1.30992$ for ordinary dynamic inversion already
+appears in Section~7, item~6, of Uzna\'nski's 2026 preprint \cite{uznanski}.
+BNS already proves a dynamic pseudoinverse result for a full-column-rank
+rectangular matrix whose full rank is preserved under row scaling
+\cite[Appendix C.7]{bns}. Its Theorem C.11 and Corollary C.12 also cache
+a fixed inverse submatrix using partial row/column queries and quadratic
+local work; we do not claim that caching principle as new.
+General pseudoinverse rank-augmentation identities also predate this work,
+including the unified low-rank formulas of Jiao \cite{jiao}.
+Ranjan, Zhang, and Boley give explicit
+quadratic-time Laplacian pseudoinverse updates including joins and splits
+\cite{ranjan}. Dynamic effective resistance via inverse maintenance is also
+established background \cite{goranci}. Fixed rational matrix formulas can
+already be encoded by larger inverses \cite{formulas}.
+
+The new derivations here address a different combination: exact deterministic
+queries through \emph{rank changes}, growing nullity without a corresponding
+loss in the inverse exponent, and arbitrary disconnected Laplacians.
+The key extra step beyond coordinate regularization is the constant-rank
+maintenance of small inverse moments in Section~\ref{sec:cache}.
+Section~\ref{sec:curve} proves that~\eqref{eq:Rcurve} is the exact optimum
+of the stated implementation's exponent ledger. That is not a lower bound
+on all dynamic algorithms. The inspected catalog and targeted literature
+search establish a contribution boundary, not an exhaustive priority search.
+
+\section{Coordinate anchors and exact identities}
+\label{sec:anchors}
+
+For an index set $B\subseteq[n]$, let $E_B$ be the matrix with columns
+$e_b$, $b\in B$, in a maintained order. An anchor set for a PSD matrix $A$
+is a set $B$ of size $c=\nullity(A)$ for which
+\begin{equation}\label{eq:MG}
+ M=A+E_BE_B\T\succ0,\qquad G=M^{-1}.
+\end{equation}
+Such a set always exists: choose coordinate functionals whose restrictions
+form a basis of $(\ker A)^*$. Equivalently, take the complement of the
+indices of a maximum-rank nonsingular principal submatrix of $A$.
+
+\begin{lemma}[Anchored kernel basis]\label{lem:anchor}
+Let $B$ be an anchor set, $E=E_B$, and $K=GE$. Then
+\begin{equation}\label{eq:anchor}
+ K_B=G_{BB}=I_c,\qquad \operatorname{im}K=\ker A.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On $\ker A$, the map $x\mapsto x_B$ is injective, because otherwise
+$x\T Mx=x\T Ax+\|x_B\|^2=0$. Its domain and codomain both have dimension
+$c$, so it is bijective. For $x\in\ker A$, $Mx=Ex_B$, whence $x=GEx_B$.
+Every vector in $\F^c$ occurs as $x_B$, proving both identities.
+\end{proof}
+
+Write
+\begin{equation}\label{eq:HJ}
+ H=E\T G^2E=K\T K,\qquad Z=H^{-1},\qquad J=E\T G^3E.
+\end{equation}
+The empty-matrix conventions apply when $c=0$.
+
+\begin{lemma}[Pseudoinverse, projector, and spectral scalars]\label{lem:identities}
+With the preceding notation, the orthogonal kernel projector $P$ and the
+Moore--Penrose inverse satisfy
+\begin{align}
+ P&=KZK\T,\label{eq:P}\\
+ A^+&=(I-P)G(I-P)\label{eq:Aplus}\\
+ &=G-KZE\T G^2-G^2EZK\T+KZJZK\T.\nonumber
+\end{align}
+Moreover,
+\begin{equation}\label{eq:scalars}
+ \pdet(A)=\det(M)\det(H),\qquad
+ \tr(A^+)=\tr(G)-\tr(ZJ).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:P} is the standard projector formula for a full-column-rank
+kernel basis. Since $AG=I-EK\T$, one has
+$AG(I-P)=I-P$. Also $AP=0$, so the symmetric matrix $(I-P)G(I-P)$
+vanishes on $\ker A$ and is the inverse of $A$ on its orthogonal complement.
+These properties prove the Moore--Penrose identities. Expanding gives the
+last line of~\eqref{eq:Aplus}. Cyclic invariance of trace and
+$(I-P)^2=I-P$ give $\tr(A^+)=\tr(G)-\tr(PG)=\tr(G)-\tr(ZJ)$.
+
+For the determinant identity, choose orthonormal real bases $U,V$ for
+$\ker A$ and $(\ker A)^\perp$; this is a proof device, not an algorithmic
+field extension. Put $C=U\T E$, $D=V\T E$, and $\Lambda=V\T AV$.
+The matrix $C$ is nonsingular. In this basis,
+\[
+ M=\begin{pmatrix}CC\T&CD\T\\DC\T&\Lambda+DD\T\end{pmatrix}.
+\]
+The Schur complement gives $\det(M)=(\det C)^2\det\Lambda$.
+Solving $MK=E$ gives $K=UC^{-\mathsf T}$, and hence
+$H=C^{-1}C^{-\mathsf T}$. Thus $\det(H)=(\det C)^{-2}$, proving
+the first identity in~\eqref{eq:scalars}. The argument includes an empty
+range or an empty kernel, in particular $A=0$.
+\end{proof}
+
+For an entry query, define row vectors
+$k_i=G_{iB}$ and $\ell_i=(G^2)_{iB}$. Then
+\begin{align}\label{eq:entryquery}
+ P_{ij}&=k_iZk_j\T,\\
+ A^+_{ij}&=G_{ij}-k_iZ\ell_j\T-\ell_iZk_j\T
+             +k_iZJZk_j\T.\nonumber
+\end{align}
+Given the four length-$c$ strips, these expressions cost $O(c^2)$:
+multiply the row vectors by $Z$ and then use one bilinear form in $J$.
+It is unnecessary to recompute the dense product $ZJZ$.
+
+\section{Repairing anchors when rank changes}
+\label{sec:repair}
+
+Before an update with $u\ne0$, query
+\[
+ z_B=(Gu)_B,\qquad \alpha=u\T Gu>0,\qquad D=1+\delta\alpha.
+\]
+Only a constant number of strips with one endpoint in $\supp(u)$ is needed.
+The following rules maintain~\eqref{eq:MG} using at most two symmetric
+rank-one transitions having positive definite endpoints.
+
+\begin{lemma}[Positive update]\label{lem:positive}
+For $\delta>0$, the rank of $A+\delta uu\T$ increases by one exactly when
+$z_B\ne0$. In that case choose any $b\in B$ with $z_b\ne0$, first install
+$M+\delta uu\T$, and then subtract $e_be_b\T$ and remove $b$ from $B$.
+If $z_B=0$, keep $B$ and simply apply the update.
+\end{lemma}
+\begin{proof}
+The new kernel is $\ker A\cap u^\perp$, and
+$K\T u=E\T Gu=z_B$. Thus the dimension drops by one exactly in the
+stated case. The first transition preserves positive definiteness. By
+Sherman--Morrison and $G_{bb}=1$, its inverse $G'$ satisfies
+\[
+ G'_{bb}=1-\frac{\delta z_b^2}{1+\delta\alpha}<1.
+\]
+The rank-one positive-definiteness test for subtracting $e_be_b\T$ is
+$1-G'_{bb}>0$, so the second endpoint is also positive definite.
+The remaining anchor count equals the new nullity.
+\end{proof}
+
+\begin{lemma}[Negative update]\label{lem:negative}
+Suppose $\delta<0$ and $A+\delta uu\T$ is PSD. Then $z_B=0$ and $D\ge0$.
+If $D>0$, keep $B$ and install the update. If $D=0$, choose
+$j\in\supp(u)$ with $(Gu)_j\ne0$; such an index exists and is not in $B$.
+First add $e_je_j\T$ to $M$, enlarge $B$ by $j$, and only then install
+$\delta uu\T$. The rank drops by one exactly in the latter case.
+\end{lemma}
+\begin{proof}
+For $x\in\ker A$, PSD of the result implies
+$0\le\delta(u\T x)^2$, so $u\perp\ker A$ and $z_B=0$.
+The matrix $M'=M+\delta uu\T$ is PSD. A rank-one update of a positive
+definite matrix has this property exactly when $D\ge0$.
+If $D>0$ it remains positive definite. To see precisely why this detects
+rank loss, the new kernel contains $\ker A$ and its dimension increases
+by at most one. If the dimension stays $c$, the kernel stays the same,
+so the old anchors remain injective and $M'$ stays positive definite.
+If the dimension rises to $c+1$, its projection onto the $c$ old anchor
+coordinates has a nonzero kernel, making $M'$ singular. Thus rank drops
+exactly when $D=0$.
+
+In that case $\ker M'=\operatorname{span}\{Gu\}$.
+Because $\alpha=\sum_{j\in\supp(u)}u_j(Gu)_j>0$, one of the indicated
+coordinates is nonzero; none lies in $B$ with a nonzero coordinate.
+Adding $e_je_j\T$ detects the unique kernel direction of $M'$, so
+$M'+e_je_j\T\succ0$. Both endpoints of the prescribed two-stage
+schedule are positive definite. The singular $M'$ is never installed.
+\end{proof}
+
+Zero updates are ignored. During these schedules an anchor may temporarily
+be redundant. We maintain the inverse-moment caches for any current set of
+distinct coordinates, even when that set is temporarily not a minimal
+anchor set. Since $G$ is symmetric and nonsingular at these endpoints,
+$E\T G^2E$ remains positive definite.
+The identities in Lemma~\ref{lem:identities} are used only at completed
+logical updates, when the set again has exactly the required nullity.
+
+\begin{remark}[The removed anchor need not be locally supported]
+Take $A=\left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)$,
+$B=\{2\}$, and $u=e_1$. A positive update makes $A$ full rank, so anchor
+2 must be removed although $2\notin\supp(u)$. Searching only the update
+support would be incorrect; the strip query for $z_B$ is essential.
+\end{remark}
+
+\section{Safe ordinary-entry updates and inverse powers}
+\label{sec:safe}
+
+The backend accepts one ordinary matrix entry change at a time, and each
+intermediate matrix must be nonsingular. Positive definite endpoints alone
+do not guarantee that an arbitrary ordering of off-diagonal entry changes
+is safe.
+
+\begin{lemma}[Sparse update compiler]\label{lem:compiler}
+Let $M$ and $M+F$ be positive definite, with symmetric $F$ supported on
+$S\times S$, $|S|=d$. One can perform this transition using $O(d^2)$
+ordinary entry changes, all with nonsingular intermediate matrices.
+\end{lemma}
+\begin{proof}
+Choose $\lambda=1+\sum_{i,j}|F_{ij}|$. Add $\lambda$ to every diagonal
+indexed by $S$, change the entries of $F$ in any fixed order, and remove
+the added diagonal terms. In the middle phase, write $F_0$ for the entries
+installed so far. For any real vector $x$,
+\[
+ |x\T\sym(F_0)x|\le\Bigl(\sum_{i,j}|F_{ij}|\Bigr)\|x_S\|^2.
+\]
+Consequently the symmetric part of $M+\lambda I_S+F_0$ is positive
+definite. A real matrix with positive definite symmetric part is
+nonsingular, since $Tx=0$ for $x\ne0$ would give $x\T\sym(T)x=0$.
+During the first phase the matrix is the initial positive definite matrix
+plus a nonnegative diagonal; during the last phase it is the final
+positive definite matrix plus such a diagonal. This proves the claim.
+\end{proof}
+
+For example, starting from $M=\diag(1,2)$, the update $uu\T$ with
+$u=(1,2)\T$ has positive definite endpoints. Updating its entries in
+row-major order temporarily produces
+$\left(\begin{smallmatrix}2&2\\2&2\end{smallmatrix}\right)$, which is
+singular. The compiler resolves a real issue rather than merely a proof
+convenience.
+
+We maintain a single $3n\times3n$ matrix
+\begin{equation}\label{eq:block}
+ \cM(M)=\begin{pmatrix}M&-I&0\\0&M&-I\\0&0&M\end{pmatrix},\qquad
+ \cM(M)^{-1}=\begin{pmatrix}G&G^2&G^3\\0&G&G^2\\0&0&G\end{pmatrix}.
+\end{equation}
+Replicate each ordinary entry change into the three diagonal blocks.
+During replication these blocks may differ, but all are nonsingular,
+so the block triangular matrix is nonsingular. At completed symmetric
+transitions, the inverse-power identity is restored. Constantly many
+entries or strips of $G,G^2,G^3$ are therefore accessible through the
+same ordinary-inverse data structure. This block-formula technique is
+standard in principle \cite{formulas}; the rank-changing schedule and its
+use below are the additional ingredients here.
+
+\section{Constant-rank maintenance of the inverse moments}
+\label{sec:cache}
+
+Rebuilding $H$ and $J$ as entire $c\times c$ submatrices after each update
+would give a smaller free-nullity range, namely
+$c=O(n^{a_*b_*/(a_*+b_*)})=O(n^{0.309905\ldots})$.
+The following update identities are what extend the range beyond $\sqrt n$.
+
+\begin{lemma}[Moment update]\label{lem:moments}
+Consider a symmetric transition $M'=M+\delta uu\T$ with positive definite
+endpoints and a fixed current coordinate set $B$. Define
+\begin{gather*}
+ p=Gu,\quad t=-\frac{\delta}{1+\delta u\T Gu},\quad
+ x=E\T p,\quad y=E\T Gp,\quad z=E\T G^2p,\\
+ s=p\T p=u\T G^2u,\qquad q=p\T Gp=u\T G^3u.
+\end{gather*}
+Then $G'=G+tpp\T$ and
+\begin{align}
+ H'&=H+t(yx\T+xy\T)+t^2sxx\T,\label{eq:Hupdate}\\
+ J'&=J+t(zx\T+yy\T+xz\T)
+       +t^2\{s(yx\T+xy\T)+qxx\T\}
+       +t^3s^2xx\T.\label{eq:Jupdate}
+\end{align}
+All vectors and scalars in these formulas are obtainable using a constant
+number of $O(1)\times O(c+1)$ strips of $G,G^2,G^3$, when $u$ has constant
+support. The changes to $H$ and $J$ have rank at most two and three,
+respectively.
+\end{lemma}
+\begin{proof}
+Sherman--Morrison gives the expression for $G'$. Expand $(G+tpp\T)^2$
+and $(G+tpp\T)^3$, multiply on the left and right by $E\T,E$, and use
+$p\T p=s$ and $p\T Gp=q$. The resulting terms are exactly the displayed
+formulas. Their column spaces lie in $\operatorname{span}\{x,y\}$ and
+$\operatorname{span}\{x,y,z\}$, respectively. Finally,
+$x=(Gu)_B$, $y=(G^2u)_B$, and $z=(G^3u)_B$ are sparse linear combinations
+of the indicated strips; $s,q$ use only constant-size support submatrices.
+\end{proof}
+
+There is no need to form the dense vector $p$. The quantities in the lemma
+are queried \emph{before} the sparse transition. The backend then performs
+the safe ordinary-entry compilation, and the caches are updated once at
+its end. Thus the nonsymmetric intermediate matrices of the compiler do
+not affect the symmetric identities.
+
+Maintain $H,Z=H^{-1},J$, and $\det H$ explicitly. Let
+$X=[x\ y]$ and
+\[
+ C=\begin{pmatrix}t^2s&t\\t&0\end{pmatrix},\qquad H'=H+XCX\T.
+\]
+Without assuming $C$ invertible, Woodbury gives
+\begin{equation}\label{eq:woodbury}
+ Z'=Z-ZX(I_2+CX\T ZX)^{-1}CX\T Z,
+ \quad
+ \det H'=\det H\det(I_2+CX\T ZX).
+\end{equation}
+The $2\times2$ inverse exists because $H$ and $H'$ are positive definite.
+Equations~\eqref{eq:Hupdate}--\eqref{eq:woodbury} cost $O(c^2)$ operations.
+
+Changing the coordinate set also costs $O(c^2)$ plus a constant number
+of strips. On appending a new coordinate, write
+\[
+ H_{\rm new}=\begin{pmatrix}H&v\\v\T&w\end{pmatrix},\qquad
+ \sigma=w-v\T Zv>0.
+\]
+Then
+\begin{equation}\label{eq:border}
+ H_{\rm new}^{-1}=\begin{pmatrix}
+ Z+Zv\sigma^{-1}v\T Z&-Zv\sigma^{-1}\\
+ -\sigma^{-1}v\T Z&\sigma^{-1}
+ \end{pmatrix},\qquad
+ \det H_{\rm new}=\det H\,\sigma.
+\end{equation}
+The new row and column of $H$ come from $G^2$ and those of $J$ from $G^3$.
+For deleting a coordinate, permute it to the last position. If the old
+inverse is $\left(\begin{smallmatrix}Z_0&v\\v\T&w\end{smallmatrix}\right)$,
+the inverse of the retained principal block is $Z_0-vv\T/w$, and its
+determinant is $(\det H)w$. The scalar $w$ is positive. Empty-set cases
+use the stated conventions.
+
+Maintain $m=\det M$ and $g=\tr G$ at symmetric transition endpoints by
+\begin{equation}\label{eq:mgupdate}
+ m'=m(1+\delta u\T Gu),\qquad g'=g+ts.
+\end{equation}
+The cached answers $m\det H$ and $g-\tr(ZJ)$ follow from
+Lemma~\ref{lem:identities}; evaluating the latter trace costs $O(c^2)$,
+not $O(c^3)$. Rank follows from the final anchor count. Thus all scalar
+answers can be refreshed within the update budget.
+
+\section{Dynamic inverse strips and the complexity ledger}
+\label{sec:backend}
+
+For $0\le a\le b\le1$, the BNS ordinary-inverse data structure has
+preprocessing $O_\eps(n^{9/4+\eps})$, single-entry update exponent
+\begin{equation}\label{eq:U}
+ U(a,b)=\max\{a+b,\ W(1,a,b)-a,\ W(1,1,b)-b\},
+\end{equation}
+and inverse-entry query exponent $a+b$
+\cite[Theorem 4.2 and Appendix B.1]{bns}.
+For nonsingular matrices this structure is deterministic
+\cite[Section 7, ``Derandomization'']{bns}.
+The inverse matrix of a transposed input has the transposed answers with
+the same update cost, so both row and column strips are supported by
+maintaining two copies when necessary.
+
+\begin{lemma}[Adaptive thin-strip interface]\label{lem:strips}
+For fixed $a,b$ as above, a constant number of rows on an arbitrary set of
+$O(n^h)$ requested columns can be queried in
+\begin{equation}\label{eq:stripcost}
+ O_\eps\bigl(n^{\max\{a+b,b+h\}+\eps}\bigr)
+\end{equation}
+worst-case operations. The row and column sets may change adaptively
+between queries. The analogous column-strip statement also holds.
+\end{lemma}
+\begin{proof}
+We spell out the extension of the BNS entry-query analysis, rather than
+assuming that a strip costs only one entry query. In its outer transformation
+representation, $A=A_0T$, where $T-I$ has at most $n^b$ nonzero columns,
+indexed by $J_0$. The same is true for $T^{-1}-I=:D$. For any requested
+row set $I$ and column set $J$,
+\begin{equation}\label{eq:transform}
+ (A^{-1})_{I,J}=(A_0^{-1})_{I,J}
+                   +D_{I,J_0}(A_0^{-1})_{J_0,J}.
+\end{equation}
+BNS Theorem~4.3 and Lemma~4.9, with its three parameters specialized to
+$0,a,b$, retrieve $D_{I,J_0}$ for constantly many rows in
+$O_\eps(n^{W(0,b,a)+\eps})=O_\eps(n^{a+b+\eps})$ operations.
+The final multiplication in~\eqref{eq:transform} is a constant by $n^b$
+matrix times an $n^b$ by $n^h$ matrix; reading its dense right factor
+and multiplying naively cost $O(n^{b+h})$. The output cost $O(n^h)$
+and compressed-row cost $O(n^b)$ are included. Thus no full original
+matrix row has been retrieved implicitly.
+
+The requested index sets are arbitrary in the transformation-query lemma.
+BNS's staggered two-copy resets deamortize the update work; they leave a
+completed active representation to answer these same queries. A constant
+number of concurrently maintained representations changes no exponent.
+For column strips, maintain the transposed backend or transpose its
+corresponding block. In our application the completed $G^j$ are symmetric,
+so either orientation is available.
+\end{proof}
+
+\begin{proposition}[General transfer ledger]\label{prop:ledger}
+For nullity $O(n^h)$, the construction has update and entry-query exponent
+at most
+\begin{equation}\label{eq:ledger}
+ C(a,b,h)=\max\{U(a,b),\ b+h,\ 2h\}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Anchor selection uses a constant number of thin strips and an $O(n^h)$
+scan. Each logical update uses at most two sparse symmetric transitions,
+and hence only a constant number of ordinary-entry backend updates by
+Lemma~\ref{lem:compiler}. The moment caches require constantly many
+strips and $O(n^{2h})$ local operations. Changing an anchor has the same
+cost. The query formula~\eqref{eq:entryquery} requires four strips and
+$O(n^{2h})$ local arithmetic. The block matrix has order $3n$, or a
+constant multiple of $n$ if a transpose copy is kept. These changes affect
+constants only. All bounds are worst case.
+\end{proof}
+
+\subsection{Preprocessing without cubic elimination}
+An initial anchor set can be found in $O_\eps(n^{9/4+\eps})$ operations.
+Here is a direct PSD rank-revealing recursion. Divide the indices into
+two almost equal parts. Recursively find a maximum-rank nonsingular
+principal submatrix $A_{II}$ in the first part. Eliminate it by its Schur
+complement. This complement is PSD, and all residual rows in the first
+part are zero: its first-part principal block has rank zero, and in a PSD
+matrix a zero diagonal entry forces its entire row and column to vanish.
+Recurse on the second-part Schur complement and combine the selected
+indices. Inversion and the Schur complement at each node cost at most
+$O_\eps(n^{9/4+\eps})$, while both recursive calls have at most half the
+original dimension. The recurrence has the same bound. Its selected
+principal submatrix has rank $\rank A$; its coordinate complement is $B$.
+
+Compute $G,G^2,G^3$ once using fast inversion and multiplication, extract
+$H,J$, and invert $H$. The inversion of a positive definite matrix can
+itself use balanced Schur recursion with no pivot failure. Compute
+$\det M,\det H$ by the same block eliminations and initialize the trace
+from the diagonals. Since $c\le n$, all this is within
+$O_\eps(n^{9/4+\eps})$. Initialize the constant number of inverse
+backends within the same bound. This completes the preprocessing
+accounting; no sequence of $n$ dynamic queries is hidden in it.
+
+\section{The exact nullity tradeoff of this construction}
+\label{sec:curve}
+
+Define $F(a,b)=W(1,a,b)-a$ and $T(b)=W(1,1,b)-b$ for
+$0\le a\le b\le1$. Formula~\eqref{eq:W} gives
+\begin{align}\label{eq:FT}
+ T(b)&=\begin{cases}2-b,&b\le\frac12,\\1+\frac1{4b},&b\ge\frac12,
+ \end{cases}\\
+ F(a,b)&=\begin{cases}
+ 1+b-a,&a\le b/(1+b),\\[2pt]
+ \displaystyle\frac{1+b}{2}+\frac{a(1-b)^2}{4b}+\frac{b}{4a},
+ &a>b/(1+b).
+ \end{cases}\nonumber
+\end{align}
+The second expression is interpreted by the first at boundary points.
+The function $F$ is strictly decreasing in $a$ and strictly increasing in
+$b$ in the interior of the feasible triangle. In the active branch,
+\[
+ F_a=\frac{(1-b)^2}{4b}-\frac{b}{4a^2}<0,\qquad
+ F_b=\frac12+\frac a4+\frac14\left(\frac1a-\frac a{b^2}\right)>0;
+\]
+the inactive branch is immediate. The function $T$ strictly decreases.
+
+\begin{lemma}[Balanced optimum of the BNS ledger]\label{lem:optimum}
+The minimum of $U(a,b)$ over $0\le a\le b\le1$ is $\rho$, attained
+uniquely at $(a_*,b_*)$. At this point
+$a_*+b_*=F(a_*,b_*)=T(b_*)=\rho$.
+\end{lemma}
+\begin{proof}
+The algebraic identity behind~\eqref{eq:rho} is obtained by substituting
+$b=1/[4(t-1)]$ and $a=t-b$ into $F(a,b)=a+b$ in its active branch.
+Clearing the positive denominator gives exactly the polynomial
+in~\eqref{eq:rho}. Exact rational sign evaluations give a root in
+$(1.3099,1.3100)$; the included Sturm certificate proves uniqueness in
+this interval. Rational interval bounds verify $0<a_*<b_*<1$ and
+$a_*>b_*/(1+b_*)$. Uniqueness in this interval follows either from the
+monotonicity argument below or the Sturm certificate shipped with the
+paper. Thus the displayed equalities hold.
+
+For completeness, suppose $U(a,b)\le\rho$. Since $T$ strictly decreases,
+we must have $b\ge b_*$. The inequality $a+b\le\rho$ then implies
+$a\le\rho-b\le a_*$. By the strict monotonicities of $F$,
+\[
+ F(a,b)\ge F(a_*,b_*)=\rho,
+\]
+with equality only at $a=a_*$ and $b=b_*$. Hence this is the unique
+feasible pair with $U\le\rho$, proving both optimality and uniqueness.
+\end{proof}
+
+\begin{theorem}[Exact exponent curve of the ledger]\label{thm:curve}
+For every $h\in[0,1]$,
+\begin{equation}\label{eq:variational}
+ \min_{0\le a\le b\le1}C(a,b,h)=R(h),
+\end{equation}
+where $C$ and $R$ are defined in~\eqref{eq:ledger} and~\eqref{eq:Rcurve}.
+This is an optimality statement for this cost ledger, not a general
+complexity lower bound.
+\end{theorem}
+\begin{proof}
+If $h\le a_*$, choose $(a,b)=(a_*,b_*)$. Then $b+h\le\rho$ and
+$2h\le2a_*<\rho$, giving $C=\rho$. No ledger value can be smaller by
+Lemma~\ref{lem:optimum}.
+
+For $a_*\le h\le h_1$, set
+\begin{equation}\label{eq:middleparam}
+ a=h,\qquad b=b(h)=\frac{1-h+\sqrt{(1-h)^2+1}}{2}.
+\end{equation}
+Here $b$ decreases from $b_*$ to $h_1$, and $h\le b$. The equation
+$b+h=T(b)=1+1/(4b)$ holds. As $a$ increases and $b$ decreases from the
+balanced point, monotonicity gives $F(a,b)\le\rho\le b+h$.
+Also $a+b=b+h$ and $2h\le b+h$. This proves the middle upper bound.
+For a matching ledger lower bound, discard every term except
+$T(b)$ and $b+h$. One strictly decreases and the other strictly
+increases, and their unique crossing on $[0,1]$ is $b(h)$, so their
+maximum is at least $b(h)+h=R(h)$.
+
+If $h\ge h_1$, the local term $2h$ is a ledger lower bound. Choose
+$a=b=h$. Then $a+b=b+h=2h$,
+$T(h)=1+1/(4h)\le2h$, and $F(h,h)=1+h^2/4\le2h$.
+The last inequality holds throughout $h\in[h_1,1]$, as is checked at
+$h_1$ and then by its decreasing residual $1+h^2/4-2h$.
+This gives the matching upper bound.
+\end{proof}
+
+Proposition~\ref{prop:ledger} and Theorem~\ref{thm:curve} prove
+Theorem~\ref{thm:main}. For the concrete rational parameters in
+\eqref{eq:rationalresult}, exact substitution gives
+\[
+ a+b=1.309914,\quad F(a,b)<1.309914,\quad T(b)<1.309914,
+\]
+while $b+h\le1.309914$ and $2h\le1.006472$ for $h\le0.503236$.
+The included certificate verifies these inequalities with rational
+arithmetic, without trusting printed decimal approximations.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.84\linewidth]{figures/nullity_tradeoff.pdf}
+\caption{The proved upper-bound curve $R(h)$, and the exact optimum of
+the stated ledger, for nullity $O(n^h)$. Its flat portion reaches
+$h=a_*>1/2$. The straight portion $2h$ records the explicit small-matrix
+cache cost, not an unconditional lower bound.}
+\label{fig:curve}
+\end{figure}
+
+\section{Graph Laplacians with unrestricted nullity}
+\label{sec:graphs}
+
+Let $L$ be the Laplacian of a weighted undirected graph: an edge $ij$ of
+weight $w>0$ contributes $w(e_i-e_j)(e_i-e_j)\T$. Weight zero means absence.
+Choose one root $r_C$ in each connected component $C$, and ground it by
+adding one to its diagonal. Thus
+\[
+ M=L+\sum_C e_{r_C}e_{r_C}\T\succ0,\qquad G=M^{-1}.
+\]
+The kernel basis $K=GE_B$ consists exactly of the component indicators:
+$M\mathbf1_C=e_{r_C}$. Consequently
+\begin{equation}\label{eq:graphH}
+ H=\diag(|C|),
+\end{equation}
+and $G,G^2,G^3$ are block diagonal across components.
+
+\begin{lemma}[Constant-size graph query formulas]\label{lem:graphqueries}
+For $i,j$ in the same component $C$, let $s=|C|$ and $r=r_C$. Then
+\begin{align}
+ L^+_{ij}&=G_{ij}-\frac{(G^2)_{ir}}s-\frac{(G^2)_{rj}}s
+                        +\frac{(G^3)_{rr}}{s^2},\label{eq:graphplus}\\
+ P_{ij}&=1/s.\nonumber
+\end{align}
+For vertices in different components both entries are zero. Also
+\begin{align}
+ \pdet L&=\det M\prod_C|C|,\label{eq:graphpdet}\\
+ \tr(L^+)&=\tr G-\sum_C\frac{(G^3)_{r_Cr_C}}{|C|}.\label{eq:graphtrace}
+\end{align}
+Within a component, effective resistance is
+\begin{equation}\label{eq:resistance}
+ R_{ij}=G_{ii}+G_{jj}-2G_{ij}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Substitute the component-indicator basis and~\eqref{eq:graphH} into
+Lemma~\ref{lem:identities}. For resistance use
+$(e_i-e_j)\T L^+(e_i-e_j)$; the correction terms in
+\eqref{eq:graphplus} cancel. The cancellation formula represents physical
+resistance only when the vertices are connected. A disconnected pair has
+infinite resistance, although its pseudoinverse quadratic form is finite.
+\end{proof}
+
+These formulas use constantly many inverse entries regardless of how many
+components exist; the $c\times c$ caches of the general PSD algorithm
+are unnecessary. Rank is $n-$the number of components. The matrix-tree
+theorem, or expansion of the determinant at one grounded diagonal, gives
+\begin{equation}\label{eq:trees}
+ \det M=\prod_C\tau(C),
+\end{equation}
+where $\tau(C)$ is the weighted spanning-tree sum, and $\tau(C)=1$ for
+a singleton \cite{matrix_tree}. Thus the maintained pseudodeterminant
+also has a direct combinatorial interpretation. If the graph is connected,
+its Kirchhoff index, defined as $\sum_{i<j}R_{ij}$, is $n\tr(L^+)$,
+so this scalar has constant query cost
+as well. In a disconnected graph the maintained trace equals
+$\sum_C \operatorname{Kf}(C)/|C|$; we do not call it the sum of
+cross-component effective resistances.
+
+\subsection{An elementary worst-case connectivity certificate}
+No sophisticated dynamic connectivity black box is necessary for our
+exponent. Partition the at most $n(n-1)/2$ potential unordered edges into
+$O(n)$ fixed buckets of at most $n$ pairs each. Build a balanced binary
+tree whose leaves are these buckets. At each node store a spanning forest
+of the active edges in its descendant buckets. A leaf forest is found by
+scanning at most $n$ edges. An internal forest is found by taking the union
+of its two child forests and running a graph traversal, at cost $O(n)$.
+The union of the child forests has exactly the same connected components
+as the union of their full edge sets: each original child edge has a path
+between its endpoints in that child's forest.
+
+A support insertion or deletion changes one leaf. Rebuild its $O(\log n)$
+ancestors, costing $O(n\log n)$ \emph{worst case}. The tree uses $O(n^2)$
+space and preprocessing. Scan the root forest, which has fewer than $n$
+edges, to assign component labels and sizes in $O(n)$. A weight change
+that preserves positive support does not require a certificate rebuild.
+Thus all component metadata is obtained in $n^{1+o(1)}$ worst-case time,
+strictly below the claimed algebraic exponent. Components can be labeled
+by their least vertex during this scan, but the \emph{grounding root} is
+maintained separately to avoid changing many anchors.
+
+\subsection{Root scheduling and scalar updates}
+For an edge insertion joining two components, first perform its positive
+Laplacian update while both old roots remain; then remove one old root.
+For a bridge deletion, determine the two new components using the
+certificate, add a root at the endpoint in the side not containing the old
+root, and then perform the negative Laplacian update. Every other edge
+change preserves roots. These are instances of the anchor rules already
+proved, with $u=e_i-e_j$. At most one root is added or removed, and there
+are at most two symmetric rank-one transitions.
+
+The product $V=\prod_C|C|$ changes using at most two old and two new sizes.
+Maintain $m=\det M$ and $g=\tr G$ through~\eqref{eq:mgupdate}, using a
+constant number of entries of $G,G^2$. To maintain
+\[
+ Q=\sum_C (G^3)_{r_Cr_C}/|C|,
+\]
+subtract the terms for the one or two old components affected by the edge
+before the matrix changes, then add the terms for the one or two final
+components afterward. Every unaffected component block of $M$ is
+unchanged, so its term stays unchanged. This costs constantly many inverse
+queries, not one query per component. Initialize $Q$ by computing $G^3$
+densely in preprocessing and scanning the roots once. The stored answers
+are $mV$ and $g-Q$. Together with~\eqref{eq:graphplus} and the certificate
+cost, this proves Theorem~\ref{thm:graph}.
+
+\section{Consequences and practical interpretation}
+
+\subsection{Sparse constraint systems}
+Suppose a PSD stiffness or normal matrix has the form
+$A=\sum_{e\in\mathcal E}w_e v_ev_e\T$, where each $v_e$ has constant
+support. Activating or removing a constraint, or changing its weight,
+is exactly an allowed update whenever the result remains PSD. Theorem~
+\ref{thm:main} permits dependencies among these constraints to appear and
+disappear. The inverse entries describe minimum-norm responses, the kernel
+projector describes unconstrained directions, and the pseudodeterminant
+measures the product of nonzero stiffness eigenvalues. No claim about a
+particular physical model is required for this algebraic consequence.
+
+For example, with points fixed in a fixed-dimensional Euclidean space, an
+edge row of a bar-and-joint rigidity matrix touches only the coordinates
+of its two endpoints. The associated normal matrix fits the sparse
+rank-one form. The theorem therefore maintains its rank and pseudoinverse
+through changing bars within the stated nullity regime. This application
+does not allow arbitrary point motion, because moving a point may change
+many rows at once, and it does not remove the generic PSD nullity condition.
+
+\subsection{Why the graph result is stronger than the generic nullity bound}
+A graph can have $n$ components, far beyond $n^{a_*}$. Its kernel basis
+nevertheless has disjoint indicator columns, and its small Gram matrix is
+diagonal. The entry formula collapses to four scalar queries, while only
+the one or two affected component corrections need refreshing. This is
+the structural reason for the unrestricted-nullity graph result; simply
+setting $h=1$ in the general PSD bound would yield exponent two.
+
+\subsection{What the bound does not promise}
+The maintained objects can be dense. Reporting all entries necessarily
+has an $\Omega(n^2)$ output cost and is outside the single-entry claim.
+The result is not a strongly polynomial bit-complexity theorem: exact
+rational numerators and denominators may be large. It also supplies no
+floating-point stability analysis near a rank change. Finally, the ledger
+optimum in Theorem~\ref{thm:curve} does not rule out another data structure
+with a better exponent or a longer nullity plateau.
+
+\section{Verification, provenance, and reproducibility}
+\label{sec:verification}
+
+The accompanying code has three independent roles. It does not implement
+the asymptotically fast inverse backend.
+\begin{enumerate}
+\item \texttt{verify\_exponents.py} uses rational arithmetic, polynomial
+division, and a Sturm sequence to certify the algebraic parameter,
+its isolating interval, the substitution identity, and the concrete
+rational bounds. It also checks the terms responsible for the nullity
+tradeoff. It has no third-party Python dependency.
+\item \texttt{verify\_psd.py} is a dense rational reference implementation.
+It exercises positive and negative updates that raise, lower, and preserve
+rank, including a removed anchor outside the update support. It checks
+the four Moore--Penrose identities, independent characteristic-polynomial
+pseudodeterminants, inverse powers, safe scalar transitions, cached moment
+updates, and inverse-cache bordering and deletion.
+\item \texttt{verify\_graph.py} checks graph merges, splits, isolated
+vertices, weights, graph-specific formulas, and maintained spectral
+scalars against independent dense rational computations. The graph
+reference routines are correctness checks, not a claimed implementation
+of the subquadratic asymptotic bound.
+\end{enumerate}
+The PSD reference script uses $+I$ on the block superdiagonal and checks
+the resulting $-G^2$ block; equation~\eqref{eq:block} uses the equivalent
+$-I$ convention to expose $+G^2$ directly. The JSON reports record the
+cases actually executed. Passing finite tests
+does not replace the proofs above. The source formulas are accepted under
+the user's stated assumption; the full imported Lean development was not
+rebuilt, and no new Lean proof is claimed.
+
+\paragraph{Source scope.}
+The ProveIt root catalog, its theoretical-computer-science packages, and
+the \texttt{web} collection were inspected to avoid merely re-labeling
+existing results. The accepted matrix-exponent statement comes specifically
+from the OpenAI family 379 scope page, and its linked implementation file
+is pinned at \texttt{openai/math} commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+The comparator file is a statement interface; its placeholders are not
+treated as a standalone proof. The source manifest records paths and
+links. The structural lemmas in Sections~\ref{sec:anchors}--\ref{sec:cache},
+the transfer ledger and curve, and the graph maintenance argument are
+fully supplied here rather than delegated to unspecified source claims.
+
+\paragraph{Rebuilding.}
+Run \texttt{make verify} for the exact checks, \texttt{make figure} for
+the optional plot (Matplotlib required), and \texttt{make paper} with a
+standard TeX installation. The plot is already included as a PDF, so
+rebuilding the paper does not require Matplotlib. The archive includes
+the source, compiled paper, verification outputs, provenance, and a
+checksum manifest.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{proveit}
+V. Reshetnikov, \emph{ProveIt theorem collection}, snapshot
+\sourcecommit, accessed December 2, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems}.
+
+\bibitem{scope379}
+ProveIt web catalog, OpenAI family 379,
+\emph{Euclidean tensor geometry and its applications to complexity and
+combinatorics: Lean proofs and exact formalization scope}, section
+``Matrix multiplication.''
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}.
+
+\bibitem{exactlean}
+OpenAI, \texttt{OAI.LinearAlgebra.SpectralBooks.rectangular\_exponent},
+\texttt{ExactExponent.lean}, pinned source.
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}.
+
+\bibitem{bns}
+J. van den Brand, D. Nanongkai, and T. Saranurak,
+\emph{Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional
+Lower Bounds}, FOCS 2019, pp. 456--480. Full version:
+\url{https://arxiv.org/abs/1905.05067}.
+\href{https://doi.org/10.1109/FOCS.2019.00036}{doi:10.1109/FOCS.2019.00036}.
+
+\bibitem{uznanski}
+P. Uzna\'nski, \emph{Rectangular matrix multiplication from polynomial
+products}, arXiv:2610.10494, version 2, October 11, 2026.
+Section 7, item 6, states the ordinary dynamic-inverse specialization.
+\url{https://arxiv.org/abs/2610.10494}.
+
+\bibitem{ranjan}
+G. Ranjan, Z.-L. Zhang, and D. Boley,
+\emph{Incremental Computation of Pseudo-Inverse of Laplacian: Theory and
+Applications}, 2013.
+\url{https://arxiv.org/abs/1304.2300}.
+
+\bibitem{formulas}
+J. van den Brand, \emph{Unifying Matrix Data Structures: Simplifying and
+Speeding up Iterative Algorithms}, SOSA 2021; arXiv:2010.13888.
+\url{https://arxiv.org/abs/2010.13888}.
+
+\bibitem{goranci}
+G. Goranci, M. Henzinger, and P. Peng,
+\emph{Dynamic Effective Resistances and Approximate Schur Complement on
+Separable Graphs}, ESA 2018; arXiv:1802.09111.
+\url{https://arxiv.org/abs/1802.09111}.
+
+\bibitem{jiao}
+X. Jiao, \emph{Unified SMW-Like Identities of Low-Rank Updates for
+Generalized Inverses and Pseudoinverses}, SIAM Journal on Matrix Analysis
+and Applications 46(3), 1917--1929, 2025.
+\url{https://doi.org/10.1137/25M1723724}.
+
+\bibitem{matrix_tree}
+R. P. Stanley, \emph{Algebraic Combinatorics: Walks, Trees, Tableaux,
+and More}, Springer, 2013, Chapter 9 (the matrix-tree theorem).
+Author's manuscript: \url{https://math.mit.edu/~rstan/algcomb/algcomb.pdf}.
+The weighted identity used here also follows by the usual multilinear
+determinant proof, replacing each edge variable by its weight.
+\end{thebibliography}
+\end{document}

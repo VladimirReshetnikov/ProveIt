@@ -1,0 +1,115 @@
+FINAL PROOF AUDIT
+Date: 2026-12-02
+
+STATUS
+
+The paper contains complete written proofs of the proposed new results,
+conditional on Accepted Input M. Independent internal mathematical reviews
+and a separate source-overlap review were completed. No outstanding proof
+gap was identified in those reviews. This is not a claim of peer review,
+a machine-checked proof, or certified worldwide novelty.
+
+ACCEPTED INPUT
+
+For every field, the formal division-free matrix-multiplication exponents
+are omega(1,1,1)=9/4 and omega(2,1,1)=25/8. The full rectangular formula
+is recorded in paper.tex and source_manifest.json. These statements are
+accepted at the user's request. The linked implementation file and scope
+notes were inspected, but the upstream Lean dependency closure was not
+built. Comparator interfaces with placeholders are not treated as proofs.
+
+CLAIMS ESTABLISHED IN THE PAPER
+
+1. For every fixed connected simple graph, every input coordinate is
+   essential in the formal polynomial, in every characteristic. The
+   bounded-fan-in ancestor-DAG count gives the input lower bound.
+
+2. Every subcubic K4-minor-free graph admits an explicit sequence of merges
+   along all shared edges, with no intermediate network tensor of order
+   greater than three. The graph schedule is linear in the vertex count.
+   The only positive matrix-multiplication profiles are (1,1,1) and
+   permutations of (2,1,1); degenerate profiles cost at most D^3.
+
+3. Every simple noncactus graph has a theta restriction with a genuine
+   internal free matrix. Together with the two branch tensors this is
+   the rectangular trace of profile (2,1,1). Reverse differentiation
+   gives the matching lower bound for every subcubic K4-minor-free
+   noncactus, including graphs with many trivalent vertices per block.
+
+4. A K4 minor supplies a K4 subdivision. The known digit-routing
+   specialization produces a trace of three q^3 by q^3 matrices when
+   D=q^2. Padding handles all D, giving the 27/8 lower bound. The paper
+   credits Wang et al. for this routing and does not claim it is new.
+
+5. Combining the graph reductions, theta and K4 obstructions, cactus
+   contractions and the input lower bound gives the complete set of
+   optimal exponents below 27/8: {0,1,2,9/4,3,25/8}. Consequently the
+   entire open interval (25/8,27/8) is absent from this graph spectrum.
+   The threshold equivalences are stated for OPTIMAL exponents, not the
+   upward-closed set of admissible running-time upper bounds.
+
+6. A mixed third derivative of an s-gate bounded-arity regular C^3
+   graph has tensor rank O_a(s+N). The proof reversely differentiates
+   once, propagates a mixed second jet through the resulting C^2 graph,
+   and bilinearizes. No fourth derivative is required.
+
+7. Geometric border-rank sublevels are algebraically closed. A hard
+   specialization therefore implies a high-rank derivative at some point
+   of every real open input domain. The input overhead is lower order
+   for the cycle, theta and K4 obstructions. Finite comparison trees have
+   an open leaf domain, so the same lower bounds hold for them. This
+   proves the positive-domain smooth extension even when the open box
+   radius tends to zero arbitrarily rapidly with D.
+
+8. Reverse differentiation and dual numbers give the scalar, full
+   gradient and a Hessian-vector product at the same arithmetic exponent.
+   The optional integer bit upper bound uses fixed rational base
+   algorithms modulo a suitable prime power; no bit lower bound is
+   inferred from an arithmetic lower bound.
+
+MATERIAL CORRECTIONS INCORPORATED DURING REVIEW
+
+* omega(2,1,1)=25/8, not 3; the general series-parallel exponent is not
+  cubic. The final source, figure, table, code and prose all use 25/8.
+* The tetrahedron obstruction is the stronger known 27/8 bound, with
+  attribution; it is a lower bound, not an asserted exact exponent.
+* The spectrum concerns optimal exponents. Generic slower algorithms
+  cannot be used to populate the claimed forbidden interval.
+* The smooth exponent is explicitly defined for a sequence of open
+  domains, with a fixed arity bound and worst-case cost.
+* The contraction loop stops at one vertex, and the minor-to-subdivision
+  proof explicitly handles branch sets with zero or one attachment.
+* The Hessian-vector computation uses the augmented gradient circuit,
+  rather than only applying dual numbers to the original scalar circuit.
+
+FINITE EVIDENCE
+
+verification/graph_boundary_checks.json records a PASS on all 113 connected
+simple subcubic atlas graphs with at most seven vertices. Independent
+connected-branch-set minor tests, independent theta path searches and
+the contraction scheduler agree. All 91 K4-minor-free instances pass
+exact D=2 direct-sum comparisons. Five diamond trace identities and five
+full D=4 tetrahedron identities pass, including modular sums in four
+prime fields. These are implementation and indexing checks; the paper's
+proofs establish the infinite and asymptotic statements.
+
+SCOPE BOUNDARIES
+
+The classification is for a fixed finite connected SIMPLE graph and a
+common growing bond dimension. Multigraphs appear only inside the upper
+algorithm. All tensors are arbitrary independent dense local arrays.
+The arithmetic lower bounds concern unrestricted formal scalar circuits,
+not just contraction orders. The smooth claims require exact regular
+bounded-arity computation and do not apply to approximate evaluation.
+The precise tetrahedron exponent, a weighted-edge classification, and a
+Lean formalization remain open in this deliverable.
+
+NOVELTY
+
+The repository predecessor already gives theta values and articulation
+composition but expressly leaves broader series-parallel blocks open.
+The external tetrahedron lower bound is already published. The proposed
+new contributions are the complete subcubic K4-minor-free classification,
+the resulting universal low-exponent spectrum and forbidden interval,
+and the extension to arbitrary positive open domains in the C^3 model.
+See independent_research_audit.txt and source_manifest.json for sources.

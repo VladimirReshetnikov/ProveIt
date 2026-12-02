@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+\title{Two Complexity Transfers from the ProveIt Catalog\\[5pt]
+\large Exact connectivity and identification of hidden finite-state systems}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\newcommand{\F}{\mathbb F}
+\newcommand{\poly}{\operatorname{poly}}
+\begin{document}
+\maketitle
+\begin{abstract}
+This archive contains two complete research papers. The first derives
+deterministic polynomial-resource identification of hidden weighted
+automata over every field from the catalog's matrix hitting-point
+theorems. Its probes attain the optimal coefficient horizon, and in
+characteristic two yield exact learning of minimal deterministic finite
+automata from parity matrix responses. The second derives deterministic
+exact connected-set counting, complete component profiles, and uniform
+generation from the catalog's bounded-width counting theorem. It applies
+to dense graphs with small or moderately growing independence number,
+and also to graphs excluding a fixed induced path. Throughout, the
+catalogued inputs are accepted as correct, as requested. The new work is
+the explicitly proved transfer, not a re-verification of those inputs.
+\end{abstract}
+
+\section{Results at a glance}
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+Result & Precise improvement\\
+\midrule
+Hidden linear systems & A series with representation dimension at most
+$r$ on $q$ letters has its minimal representation recovered from
+$q+2$ predetermined matrix evaluations, with polynomial total data and
+computation, over every field.\\[5pt]
+Optimal horizon & The probes use only coefficients of lengths at most
+$2r-1$. No universal procedure using shorter nilpotent probes can
+identify all such systems, even on one letter over $\F_2$.\\[5pt]
+Finite automata & Under a promise of at most $r$ deterministic states,
+parity matrix responses permit polynomial-bit reconstruction of the
+minimal complete DFA. Ordinary binary-word membership requires
+$2^{r-2}$ queries in the worst case.\\[5pt]
+Exact connectivity & The full vertex-subgraph component polynomial is
+computable in $\poly(n)2^{O(h(n(1+\log(\alpha+1))))}$ time, where
+$h(u)=(u+4)\log\log(u+4)/\sqrt{\log(u+4)}$ and $\alpha$ is the
+independence number.\\[5pt]
+Induced-path restriction & For every fixed $t$, exact connected-set
+counting and the stated constrained variants on $P_t$-free graphs take
+$2^{O_t(n\log\log n/\sqrt{\log n})}$ time.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two papers are independent. Neither claims a general exact
+subexponential connectivity algorithm on arbitrary graphs, a practical
+small-constant matrix learner, or a lower bound for ordinary Boolean
+algorithms from arithmetic-circuit statements.
+
+\section{Polynomial identification with the shortest possible horizon}
+
+An unknown weighted system associates to a word $w=i_1\cdots i_k$ the
+scalar response
+\[
+ f(w)=\alpha A_{i_1}\cdots A_{i_k}\beta,
+ \qquad A_i\in F^{r_0\times r_0},\quad r_0\le r.
+\]
+The transition matrices and boundary vectors are hidden. A matrix query
+supplies a jointly nilpotent tuple $X_1,\ldots,X_q$ and receives the
+ordinary finite evaluation $f(X)=\sum_w f(w)X_w$. This explicitly
+specified access is stronger than receiving one coefficient $f(w)$.
+All entries of all supplied and returned matrices are charged.
+
+The main paper constructs a fixed tuple $H$ that is injective on the
+space of recognizable residual series of dimension at most $r$, and
+whose products of length $r$ vanish. For
+$\phi(w)=\operatorname{vec}(H_w)$ it then obtains, through actual block
+matrix evaluations, the finite tables
+\[
+ K=\sum_{|u|,|v|<r}f(uv)\phi(u)\phi(v)^{\mathsf T},\qquad
+ K_a=\sum_{|u|,|v|<r}f(uav)\phi(u)\phi(v)^{\mathsf T}.
+\]
+The proof shows that $\operatorname{rank}K$ is exactly the smallest
+representation dimension. If $W=K[I,J]$ is a nonsingular maximal minor
+and $z=\operatorname{vec}(f(H))$, the reconstruction is
+\[
+ \widehat\alpha=z[J]^{\mathsf T},\qquad
+ \widehat\beta=W^{-1}z[I],\qquad
+ \widehat A_a=W^{-1}K_a[I,J].
+\]
+These formulas recover responses at \emph{every} word length. The
+finite horizon limits the observations, not the reconstructed behavior.
+
+The optimality example is elementary and exact. The two one-letter
+systems
+\[
+ f_0(x)=x^{r-1},\qquad
+ f_1(x)=\frac{x^{r-1}}{1-x^r}
+\]
+both have minimal dimension $r$. They agree through degree $2r-2$ and
+first differ at degree $2r-1$. Every shorter nilpotent probe therefore
+returns identical data on them, in every characteristic.
+
+\paragraph{The binary automaton consequence.}
+For a language $L$, the characteristic-two query is
+\[
+ X\longmapsto\sum_{w\in L}X_w\pmod2.
+\]
+All matrix entries are bits. After recovering the minimal linear
+representation, breadth-first search of its reachable row vectors
+recovers the minimal complete deterministic automaton: under the DFA
+promise there are at most $r$ such vectors, one per distinct residual
+language. Conversely, the empty language together with singleton binary
+languages of word length $r-2$ forces at least $2^{r-2}$ ordinary
+membership queries on the all-negative transcript. This is a
+separation of access models, with polynomial total bit data in the
+matrix model; it is not an assertion about ordinary membership learning.
+
+\paragraph{Relation to prior work.}
+Lu's 2026 paper already gives nonadaptive compressed-Hankel
+reconstruction in characteristic zero and sufficiently large positive
+characteristic, and its proof extends to recognizable series. The
+present contribution is the all-characteristic and sharp-horizon
+refinement, with an explicit multiplexed probe construction. The
+manuscript records this overlap and does not claim first discovery of
+the reconstruction architecture.
+
+\section{Exact connected-set counts on structurally broad dense graphs}
+
+The classical vertex-subgraph component polynomial is
+\[
+ Q_G(z,q)=\sum_{S\subseteq V(G)}z^{|S|}q^{c(G[S])}.
+\]
+Here $c$ denotes the number of connected components, with $c(\varnothing)=0$.
+Choosing one vertex from each component gives $c(G[S])\le\alpha(G)$.
+For each positive integer $q$, the value $q^{c(G[S])}$ counts colorings
+of the selected vertices that are constant across every selected edge.
+
+The paper encodes this identity using a width-four CNF with
+$O(n(1+\log(q+1)))$ variables, even when $G$ is dense. The number of
+edges affects the polynomial description length but does not introduce
+one variable per incidence. Exact interpolation at at most $\alpha(G)$
+positive integer colors then recovers the complete component polynomial,
+including all its cardinality coefficients. The independence number
+can itself be found within the claimed time using the accepted counter.
+
+In particular, for a family $\mathcal F$ of nonempty selected sets with
+at most $a$ components, put $P(q)=\sum_{S\in\mathcal F}q^{c(G[S])}$.
+The exact number of connected members is
+\[
+ \sum_{j=1}^{a}(-1)^{j+1}\frac{\binom aj}{j}P(j).
+\]
+Signed local constraints extend the method to dominating sets, vertex
+covers, fixed terminals and pins, dominating sets minimal for domination
+with an additional connectivity condition, and connected bipartitions.
+Exact completion counts give ranking, unranking, and exact uniform
+sampling without a component-color multiplicity bias.
+
+The running time is subexponential in $n$ whenever
+\[
+ \log(\alpha(G)+1)
+    =o\!\left(\frac{\sqrt{\log n}}{\log\log n}\right).
+\]
+For example, every fixed independence bound qualifies, as does
+$\alpha(G)=2^{(\log n)^\gamma}$ for any fixed $0<\gamma<1/2$.
+No sparsity or bounded-treewidth promise is imposed.
+
+The problem remains $\#\mathrm P$-complete already for independence
+number two. If $H=(L,R;E)$ is bipartite and $G$ is obtained by making
+both parts cliques, then
+\[
+ C(G)=2^{|L|+|R|}+2^{|L|}+2^{|R|}-2-\#\mathrm{IS}(H),
+\]
+where $C(G)$ counts nonempty connected induced sets. This ties the
+constant-parameter case directly to exact counting of independent sets
+in bipartite graphs.
+
+\paragraph{A different structural regime.}
+When every connected induced subgraph has diameter at most $D$, a
+selected connected set has a unique shortest-distance labeling from its
+least vertex. Predecessor constraints guarantee paths, and edge
+Lipschitz constraints force the labels to equal the actual distances.
+A signed CNF represents this certificate with $O(n(1+\log(D+1)))$
+variables and width $O(1+\log(D+1))$. The resulting bound is
+\[
+ \poly(n)\,2^{O((b+1)^2h(n(b+1)))},\qquad
+ b=\lceil\log(D+1)\rceil.
+\]
+This gives the stated fixed-$t$ bound for $P_t$-free graphs, since
+every shortest path is induced. A diameter bound for $G$ alone does
+not suffice; the proof needs the hereditary condition.
+
+\section{Archive contents and evidence}
+
+\begin{itemize}
+\item \texttt{papers/sharp\_matrix\_query\_realization.tex} and its PDF:
+the reconstruction theorem, complete proofs, explicit oracle model,
+DFA and rational-formula applications, and both lower bounds.
+\item \texttt{papers/exact\_component\_profiles.tex} and its PDF:
+the exact counting algorithms, compiler, interpolation, hardness
+reduction, distance certificates, and self-reductions.
+\item \nolinkurl{code/verify_compressed_hankel.py} and
+\nolinkurl{code/verify_component_profiles.py}: standard-library Python
+checks, with recorded JSON outputs under \texttt{verification/}.
+\item \texttt{source\_manifest.json} and \texttt{novelty\_review.txt}:
+the pinned source inventory, exact imported dependencies, and scope of
+the nonduplication review.
+\item \texttt{reproduce.py}: rerun the exact finite checks and rebuild
+the PDFs with a working LaTeX installation.
+\end{itemize}
+
+The mathematical claims are established by the written proofs and the
+accepted inputs. The finite checks independently exercise the new
+reductions and algebra; they are not a replacement for those proofs.
+The automaton checks deliberately use small full word-shift tuples,
+not the imported polynomial hitting-point generator. The graph checks
+use exhaustive small counters, not an implementation of the imported
+subexponential counter. No new Lean or Rocq verification is claimed.
+
+All repository dependencies refer to
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/e942192cee48164ebeaafc6acf6d59a399eeaf8a/docs/theorems}{ProveIt commit
+\texttt{e942192cee48}} (full identifier in the source manifest).
+The detailed papers contain the primary references and exact theorem
+locations. The conclusions are candidate new refinements relative to
+the inspected catalog and literature; no exhaustive priority claim is
+made.
+\end{document}
