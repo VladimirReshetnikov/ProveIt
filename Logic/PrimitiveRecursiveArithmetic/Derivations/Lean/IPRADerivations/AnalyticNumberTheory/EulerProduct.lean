@@ -27,7 +27,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb rem_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (eqb_iff shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (shift_eq' shift_mul')
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiEvenPow (isP_congr p_dvd_n shift_pw' shift_rpos)
+open LeanProofs.IPRA.AnalyticNumberTheory.PhiEvenPow (isP_congr p_dvd_n shift_pw' shift_rpos far_divisor_bit prime_divisor_step)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,32 +49,7 @@ include hp ha hrm
 
 theorem peelE (q : PTm n) : Γ ⊢[PRAAx] inst2 eB q (pw p a * m) ≐ inst2 eB q m + eqb q p := by
   rw [inst2_e, inst2_e]
-  refine .orE (isP_01 q) ?_ ?_
-  · have hI : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q ≐ zero := Prf.hyp0
-    have hE : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] eqb q p ≐ zero := by
-      refine eqb_of_ne (.impI (succ_ne_zero' _ (a := zero) ?_))
-      exact (isP_of_prime hp.wk.wk).eqSymm.eqTrans ((isP_congr Prf.hyp0).eqSymm.eqTrans hI.wk)
-    refine (congrMul hI (.eqRefl _)).eqTrans ((zero_mul _).eqTrans ?_)
-    refine .eqTrans ?_ (congrAdd (mul_eq_zero_of_left hI) hE).eqSymm
-    exact (add_zero _).eqSymm
-  · have hI : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one := Prf.hyp0
-    refine .orE (eq_or_ne q p) ?_ ?_
-    · have hqp : ((q ≐ p) :: (isP q ≐ one) :: Γ) ⊢[PRAAx] q ≐ p := Prf.hyp0
-      have hDn := eqb_of_eq ((congrAp2 remF (.eqRefl _) hqp).eqTrans (p_dvd_n (m := m) hp.wk.wk ha.wk.wk))
-      have hDm : ((q ≐ p) :: (isP q ≐ one) :: Γ) ⊢[PRAAx] eqb (rem m q) zero ≐ zero :=
-        eqb_of_ne (.impI (succ_ne_zero' _ (hrm.wk.wk.wk.eqSymm.eqTrans
-          ((congrAp2 remF (.eqRefl _) hqp.wk).eqSymm.eqTrans Prf.hyp0))))
-      refine (congrMul hI.wk hDn).eqTrans ((one_mul _).eqTrans ?_)
-      refine .eqTrans ?_ (congrAdd ((congrMul hI.wk hDm).eqTrans (mul_zero _)) (eqb_of_eq hqp)).eqSymm
-      exact (zero_add _).eqSymm
-    · have hq := (prime_of_isP hI).wk (ψ := neg (q ≐ p))
-      have hq1 := prime_eq_succ_pred hq
-      have gq := coprime_pow hq1 (gcd_distinct_primes hq hp.wk.wk Prf.hyp0) a
-      have hD : ((neg (q ≐ p)) :: (isP q ≐ one) :: Γ) ⊢[PRAAx] eqb (rem (pw p a * m) q) zero ≐ eqb (rem m q) zero := by
-        refine eqb_iff (.impI (gauss hq1.wk gq.wk Prf.hyp0)) (.impI ?_)
-        exact dvd_congr (mul_comm _ _) (dvd_mul' hq1.wk (pw p a) Prf.hyp0)
-      exact (congrMul (.eqRefl _) hD).eqTrans ((add_zero _).eqSymm.eqTrans
-        (congrAdd (.eqRefl _) (eqb_of_ne Prf.hyp0).eqSymm))
+  exact prime_divisor_step hp ha hrm q
 
 end Peel
 
@@ -94,10 +69,7 @@ theorem inst2_pB (F : PTm 2) (q N : PTm n) : inst2 (pB F) q N = pw (inst2 F q N)
 theorem e_far {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] inst2 eB (succ m + k) m ≐ zero := by
   rw [inst2_e]
-  have hlt : Γ ⊢[PRAAx] lt m (succ m + k) := le_add_right _ _
-  have hQ := Common.pos_of_one_le (le_trans (Common.one_le_succ m) hlt)
-  have hr := Prf.andE₂ (Division.div_mod_of_lt hQ hlt)
-  exact mul_eq_zero_of_right ((congrEqb hr (.eqRefl _)).eqTrans (eqb_zero_of_gt (Common.one_le_of_pos hm)))
+  exact mul_eq_zero_of_right (far_divisor_bit hm k)
 
 theorem prod_extend (F : PTm 2) {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF (pB F)) (succ m + k) m ≐ ap2 (prodF (pB F)) (succ m) m := by

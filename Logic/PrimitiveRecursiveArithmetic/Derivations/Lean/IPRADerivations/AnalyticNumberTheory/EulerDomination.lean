@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Smooth
 import IPRADerivations.Core.ProdLemmas
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The Euler product dominates the harmonic sum
@@ -115,8 +116,8 @@ theorem ptB_dvd {p a L F m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ p * quo m p) (mpos
   have hkm : Γ ⊢[PRAAx] dvd (quo m p) m := dvd_of_eq' kpos (w := p) (hm.eqTrans (mul_comm _ _))
   have hkX := dvd_trans' kpos mpos hkm hdX
   refine le_congr (congrMul (.eqRefl _) (term_pos mpos hdX)).eqSymm (term_pos kpos hkX).eqSymm ?_
-  refine le_quo_of_mul_le kpos (le_of_eq_add (d := rem F m) ?_)
-  ipra_lc natEq (div_eq (j := F) mpos) + Groth.ι (IPRA.Q.mk Γ (quo F m)) * natEq hm
+  exact le_quo_of_mul_le kpos
+    (le_congr (by ipra_lc 𝔞 (quo F m) * natEq hm) (.eqRefl _) (Division.mul_quo_le mpos))
 
 theorem ptB_pos {p a L F m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ p * quo m p) (mpos : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (p * term (a * p) L F m) (term (a * p) L F (quo m p)) :=
@@ -383,14 +384,10 @@ theorem main_step {y L F N : PTm n} (ih : Γ ⊢[PRAAx] le (Sm (A y) L F N * Dn 
   have gs := gen_step (Γ := Γ) (y := y) (a := A y) (L := L) (F := F) (N := N)
   have m₁ := le_mul_mono gs (le_refl (Dn y))
   have m₂ := le_mul_mono (le_refl (pBt y)) ih
-  have eL : Γ ⊢[PRAAx] Sm (A (succ y)) L F N * Dn (succ y) ≐ dBt y * Sm (A y * pBt y) L F N * Dn y :=
-    (congrMul (Sm_congr (A_succ y)) (Dn_succ y)).eqTrans (by ipra_ring)
-  have eM : Γ ⊢[PRAAx] pBt y * Sm (A y) L F N * Dn y ≐ pBt y * (Sm (A y) L F N * Dn y) := by
-    ipra_ring
-  have eR : Γ ⊢[PRAAx] pBt y * (F * A y) ≐ F * A (succ y) :=
-    (by ipra_ring : Γ ⊢[PRAAx] pBt y * (F * A y) ≐ F * (A y * pBt y)).eqTrans
-      (congrMul (.eqRefl _) (A_succ y).eqSymm)
-  exact le_congr eL.eqSymm eR (le_trans (le_congr (.eqRefl _) eM m₁) m₂)
+  have a := A_succ (Γ := Γ) y
+  have t := Sm_congr (L := L) (F := F) (N := N) a
+  ipra_le sl m₁ + sl m₂ with 𝔞 F * natEq a - 𝔞 (Dn (succ y)) * natEq t -
+    𝔞 (Sm (A y * pBt y) L F N) * natEq (Dn_succ y)
 
 /-- Variables: `0 = y`, `1 = L`, `2 = F`, `3 = N`. -/
 private abbrev mainF : Fm PTm 4 :=

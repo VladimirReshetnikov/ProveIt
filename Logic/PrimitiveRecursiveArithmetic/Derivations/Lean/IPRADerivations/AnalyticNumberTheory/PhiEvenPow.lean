@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.Core.SumSplit
 
 /-!
 # `2^r ∣ φ(n)` for `r` distinct odd prime divisors
@@ -58,76 +59,103 @@ theorem p_dvd_n : Γ ⊢[PRAAx] rem (pw p a * m) p ≐ zero := by
   have e₁ := natEq ((congrAp2 powF ha (.eqRefl p)).eqTrans (pw_succ p (pred a)))
   apply deriveNat; ipra_simps; rw [e₁]; ring
 
-theorem peel_eq {q : PTm n} (hqp : Γ ⊢[PRAAx] q ≐ p) (hI : Γ ⊢[PRAAx] isP q ≐ one) :
-    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero * rem q two ≐
-      isP q * eqb (rem m q) zero * rem q two + eqb q p := by
+omit hodd in
+private theorem peel_divisor_eq {q : PTm n} (hqp : Γ ⊢[PRAAx] q ≐ p) (hI : Γ ⊢[PRAAx] isP q ≐ one) :
+    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero ≐
+      isP q * eqb (rem m q) zero + eqb q p := by
   have hDn := eqb_of_eq ((congrAp2 remF (.eqRefl _) hqp).eqTrans (p_dvd_n (m := m) hp ha))
-  have hO := (congrAp2 remF hqp (.eqRefl _)).eqTrans hodd
   have hDm : Γ ⊢[PRAAx] eqb (rem m q) zero ≐ zero :=
-    eqb_of_ne (.impI (succ_ne_zero' _ (hrm.wk.eqSymm.eqTrans
-      ((congrAp2 remF (.eqRefl _) hqp.wk).eqSymm.eqTrans Prf.hyp0))))
-  have hE := eqb_of_eq hqp
-  ipra_lc Groth.ι (Q.mk _ (eqb (rem (pw p a * m) q) zero)) * Groth.ι (Q.mk _ (rem q two)) * natEq hI +
-    Groth.ι (Q.mk _ (rem q two)) * natEq hDn + natEq hO -
-    Groth.ι (Q.mk _ (sg (monus q one))) * Groth.ι (Q.mk _ (eqb (lpf q) q)) * Groth.ι (Q.mk _ (rem q two)) * natEq hDm -
-    natEq hE
+    (congrEqb (congrAp2 remF (.eqRefl _) hqp) (.eqRefl _)).eqTrans
+      (eqb_zero_of_gt (Common.one_le_of_pos hrm))
+  exact (congrMul hI hDn).eqTrans ((one_mul _).eqTrans
+    ((zero_add _).eqSymm.eqTrans (congrAdd (mul_eq_zero_of_right hDm) (eqb_of_eq hqp)).eqSymm))
 
-omit hodd hrm in
-theorem peel_ne {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hne : Γ ⊢[PRAAx] neg (q ≐ p)) :
-    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero * rem q two ≐
-      isP q * eqb (rem m q) zero * rem q two + eqb q p := by
+omit hodd ha hrm in
+private theorem peel_divisor_ne {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hne : Γ ⊢[PRAAx] neg (q ≐ p)) :
+    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero ≐
+      isP q * eqb (rem m q) zero + eqb q p := by
   have hq1 := prime_eq_succ_pred hq
   have gq := coprime_pow hq1 (gcd_distinct_primes hq hp hne) a
   have hD : Γ ⊢[PRAAx] eqb (rem (pw p a * m) q) zero ≐ eqb (rem m q) zero := by
     refine eqb_iff (.impI (gauss hq1.wk gq.wk Prf.hyp0)) (.impI ?_)
     exact dvd_congr (mul_comm _ _) (dvd_mul' hq1.wk (pw p a) Prf.hyp0)
-  exact (congrMul (congrMul (.eqRefl _) hD) (.eqRefl _)).eqTrans
+  exact (congrMul (.eqRefl _) hD).eqTrans
     ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (eqb_of_ne hne).eqSymm))
+
+omit hodd in
+/-- Peeling a new prime power changes the prime-divisor indicator by exactly the flag for that prime. -/
+theorem prime_divisor_step (q : PTm n) :
+    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero ≐
+      isP q * eqb (rem m q) zero + eqb q p := by
+  refine .orE (isP_01 q) ?_ ?_
+  · have hI : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q ≐ zero := Prf.hyp0
+    have hE : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] eqb q p ≐ zero := by
+      refine eqb_of_ne (.impI (succ_ne_zero' _ (a := zero) ?_))
+      exact (isP_of_prime hp.wk.wk).eqSymm.eqTrans ((isP_congr Prf.hyp0).eqSymm.eqTrans hI.wk)
+    exact (mul_eq_zero_of_left hI).eqTrans
+      ((zero_add _).eqSymm.eqTrans (congrAdd (mul_eq_zero_of_left hI) hE).eqSymm)
+  · have hI : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one := Prf.hyp0
+    refine .orE (eq_or_ne q p) ?_ ?_
+    · exact peel_divisor_eq hp.wk.wk ha.wk.wk hrm.wk.wk Prf.hyp0 hI.wk
+    · exact peel_divisor_ne hp.wk.wk (prime_of_isP hI).wk Prf.hyp0
+
+omit hp hodd ha hrm in
+private theorem odd_peel_of {q x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y + eqb q p)
+    (hflag : Γ ⊢[PRAAx] eqb q p * rem q two ≐ eqb q p) :
+    Γ ⊢[PRAAx] x * rem q two ≐ y * rem q two + eqb q p := by
+  ipra_lc 𝔞 (rem q two) * natEq h + natEq hflag
+
+omit hp ha hrm in
+private theorem odd_flag_eq {q : PTm n} (hqp : Γ ⊢[PRAAx] q ≐ p) :
+    Γ ⊢[PRAAx] eqb q p * rem q two ≐ eqb q p :=
+  (congrMul (.eqRefl _) ((congrAp2 remF hqp (.eqRefl _)).eqTrans hodd)).eqTrans (Common.mul_one_right _)
+
+omit hp hodd ha hrm in
+private theorem odd_flag_ne {q : PTm n} (hne : Γ ⊢[PRAAx] neg (q ≐ p)) :
+    Γ ⊢[PRAAx] eqb q p * rem q two ≐ eqb q p :=
+  (mul_eq_zero_of_left (eqb_of_ne hne)).eqTrans (eqb_of_ne hne).eqSymm
+
+theorem peel_eq {q : PTm n} (hqp : Γ ⊢[PRAAx] q ≐ p) (hI : Γ ⊢[PRAAx] isP q ≐ one) :
+    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero * rem q two ≐
+      isP q * eqb (rem m q) zero * rem q two + eqb q p :=
+  odd_peel_of (peel_divisor_eq hp ha hrm hqp hI) (odd_flag_eq hodd hqp)
+
+omit hodd hrm in
+theorem peel_ne {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hne : Γ ⊢[PRAAx] neg (q ≐ p)) :
+    Γ ⊢[PRAAx] isP q * eqb (rem (pw p a * m) q) zero * rem q two ≐
+      isP q * eqb (rem m q) zero * rem q two + eqb q p :=
+  odd_peel_of (peel_divisor_ne hp hq hne) (odd_flag_ne hne)
 
 theorem peel_point (q : PTm n) :
     Γ ⊢[PRAAx] inst2 oddB q (pw p a * m) ≐ inst2 oddB q m + eqb q p := by
   rw [inst2_odd, inst2_odd]
-  refine .orE (isP_01 q) ?_ ?_
-  · -- `q` is not prime, so `q ≠ p`.
-    have hI : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q ≐ zero := Prf.hyp0
-    have hE : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] eqb q p ≐ zero := by
-      refine eqb_of_ne (.impI (succ_ne_zero' _ (a := zero) ?_))
-      exact (isP_of_prime hp.wk.wk).eqSymm.eqTrans ((isP_congr Prf.hyp0).eqSymm.eqTrans hI.wk)
-    ipra_lc (Groth.ι (Q.mk _ (eqb (rem (pw p a * m) q) zero)) * Groth.ι (Q.mk _ (rem q two)) - Groth.ι (Q.mk _ (eqb (rem m q) zero)) * Groth.ι (Q.mk _ (rem q two))) * natEq hI -
-      natEq hE
-  · have hI : ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q ≐ one := Prf.hyp0
-    refine .orE (eq_or_ne q p) ?_ ?_
-    · exact peel_eq hp.wk.wk hodd.wk.wk ha.wk.wk hrm.wk.wk Prf.hyp0 hI.wk
-    · exact peel_ne hp.wk.wk ha.wk.wk (prime_of_isP hI).wk Prf.hyp0
+  exact odd_peel_of (prime_divisor_step hp ha hrm q)
+    (.orE (eq_or_ne q p) (odd_flag_eq hodd.wk Prf.hyp0) (odd_flag_ne Prf.hyp0))
 
 end Peel
 
 /-! ## Extending the bound -/
 
+/-- No index past a positive integer is a divisor of it. -/
+theorem far_divisor_bit {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
+    Γ ⊢[PRAAx] eqb (rem m (succ m + k)) zero ≐ zero := by
+  have hlt : Γ ⊢[PRAAx] lt m (succ m + k) := le_add_right _ _
+  have hq := Common.pos_of_one_le (le_trans (Common.one_le_succ m) hlt)
+  have hr := (Division.div_mod_of_lt hq hlt).andE₂
+  exact (congrEqb hr (.eqRefl _)).eqTrans (eqb_zero_of_gt (Common.one_le_of_pos hm))
+
 theorem odd_far {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] inst2 oddB (succ m + k) m ≐ zero := by
   rw [inst2_odd]
-  have hQ : Γ ⊢[PRAAx] succ m + k ≐ succ (pred (succ m + k)) :=
-    eq_succ_pred (y := m + k) (by ipra_ring)
-  have hr := rem_eq' hQ (z := m) (q := zero) (r := m) (by ipra_ring)
-    (le_of_eq_add (d := k) (by apply deriveNat; ipra_simps))
-  have he : Γ ⊢[PRAAx] eqb (rem m (succ m + k)) zero ≐ zero :=
-    (congrEqb hr (.eqRefl _)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ (hm.wk.eqSymm.eqTrans Prf.hyp0))))
-  refine (congrMul (congrMul (.eqRefl _) he) (.eqRefl _)).eqTrans ?_
-  ipra_ring
+  exact mul_eq_zero_of_left (mul_eq_zero_of_right (far_divisor_bit hm k))
 
 theorem sum_extend {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF oddB) (succ m + k) m ≐ ap2 (sumF oddB) (succ m) m := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (sumF oddB) (succ (Syn.shift m) + var 0) (Syn.shift m) ≐
-      ap2 (sumF oddB) (succ (Syn.shift m)) (Syn.shift m)) := by
-    ipra_qfind (trivial) [subst_ap2, Syn.subst_shift, Syn.repl_succ]
-    · exact congrAp2 (sumF oddB) (add_zero _) (.eqRefl _)
-    · refine (congrAp2 (sumF oddB) (add_succ _ _) (.eqRefl _)).eqTrans ((sum_succ' _ _ _).eqTrans ?_)
-      exact (congrAdd Prf.hyp0 (odd_far (shift_pos hm).wk _)).eqTrans (add_zero _)
-  have h := Prf.allE k hall
-  simp only [Fm.subst_eq, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ] at h
-  exact h
+  refine (sum_split oddB (succ m) k m).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
+  refine sum_zero_of_all _ _ (.allI ?_) _
+  rw [show Syn.shift (pairT (succ m) m) = pairT (succ (Syn.shift m)) (Syn.shift m) by simp [Syn.shift]]
+  rw [inst2_offB]
+  exact (congrInst2 oddB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans (odd_far (shift_pos hm) _)
 
 /-! ## `r(p^a m) = r(m) + 1` -/
 
