@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.PsiTheta
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Probability.Independence
 
 /-!
 # Changing the mesh and the denominator of the harmonic logarithm (`pnt_ipra_constructive_2026-11-14`)
@@ -21,10 +22,12 @@ rational bounds:
 namespace LeanProofs.IPRA.AnalyticNumberTheory.MeshChange
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Analysis.Products (fact)
+open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
+open LeanProofs.IPRA.Probability.Independence (cm_pt)
 
 set_option autoImplicit false
 
@@ -35,30 +38,23 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `M₀! ⌊L!/(m+1)⌋ = L! ⌊M₀!/(m+1)⌋` for `m + 1 ≤ M₀ ≤ L`. -/
 theorem quo_scale {m M0 L : PTm n} (h1 : Γ ⊢[PRAAx] le (succ m) M0) (h2 : Γ ⊢[PRAAx] le M0 L) :
     Γ ⊢[PRAAx] fact M0 * quo (fact L) (succ m) ≐ fact L * quo (fact M0) (succ m) := by
-  ipra_lc 𝔞 (quo (fact L) (succ m)) * natEq (Prf.andE₁ (div_mod_at (Γ := Γ) (x := fact M0) (y := succ m) (c := m) (.eqRefl _))) -
-    𝔞 (quo (fact M0) (succ m)) * natEq (Prf.andE₁ (div_mod_at (Γ := Γ) (x := fact L) (y := succ m) (c := m) (.eqRefl _))) +
-    𝔞 (quo (fact L) (succ m)) * natEq (dvd_fact h1) - 𝔞 (quo (fact M0) (succ m)) * natEq (dvd_fact (le_trans h1 h2))
+  have hm := Common.succ_pos (Γ := Γ) m
+  have eM := eq_of_dvd' hm (dvd_fact h1)
+  have eL := eq_of_dvd' hm (dvd_fact (le_trans h1 h2))
+  ipra_lc 𝔞 (quo (fact L) (succ m)) * natEq eM - 𝔞 (quo (fact M0) (succ m)) * natEq eL
 
 /-- `M₀! S(m, L!) = L! S(m, M₀!)` for `m ≤ M₀ ≤ L`. -/
 theorem S_denom {m M0 L : PTm n} (hm : Γ ⊢[PRAAx] le m M0) (h2 : Γ ⊢[PRAAx] le M0 L) :
     Γ ⊢[PRAAx] fact M0 * S m (fact L) ≐ fact L * S m (fact M0) := by
-  have h2' := LeanProofs.IPRA.Order.shift_le h2
-  let P : Fm PTm (n + 1) :=
-    fact (Syn.shift M0) * S (var 0) (fact (Syn.shift L)) ≐ fact (Syn.shift L) * S (var 0) (fact (Syn.shift M0))
-  have atIndex : Γ ⊢[PRAAx] P.subst (Syn.inst m) := by
-    refine qfIndAtMost hm trivial ?_ ?_
-    · ipra_ind_simp [P, subst_ap2, Syn.subst_inst_shift]
-      have a := natEq (sum_zero (Γ := Γ) hB (fact L))
-      ipra_lc 𝔞 (fact M0) * a - 𝔞 (fact L) * natEq (sum_zero (Γ := Γ) hB (fact M0))
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift M0) :: P :: Γ.map Fm.shift
-      have ih := natEq (Prf.hyp1 : Δ ⊢[PRAAx] P)
-      have q := natEq (quo_scale (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift M0)) h2'.wk.wk)
-      have a := natEq (S_succ (Γ := Δ) (var 0) (fact (Syn.shift L)))
-      have b := natEq (S_succ (Γ := Δ) (var 0) (fact (Syn.shift M0)))
-      ipra_lc ih + q + 𝔞 (fact (Syn.shift M0)) * a - 𝔞 (fact (Syn.shift L)) * b
-  simpa [P] using atIndex
+  have hm' := Order.shift_le hm
+  have h2' := Order.shift_le h2
+  have shift_fact (x : PTm n) : Syn.shift (fact x) = fact (Syn.shift x) := by simp [Syn.shift]
+  refine (sum_const_mul hB m (fact M0) (fact L)).eqSymm.eqTrans (Prf.eqTrans ?_ (sum_const_mul hB m (fact L) (fact M0)))
+  refine sum_congr_bounded (cmB hB) (cmB hB) _ _ m (.allI (.impI ?_))
+  simp only [shift_pairT, shift_fact]
+  refine (cm_pt hB _ _ _).eqTrans (Prf.eqTrans ?_ (cm_pt hB _ _ _).eqSymm)
+  rw [inst2_h, inst2_h]
+  exact quo_scale (lt_of_lt_of_le Prf.hyp0 hm'.wk) h2'.wk
 
 /-! ## The mesh -/
 
@@ -71,9 +67,7 @@ theorem mesh_pair (hM : Γ ⊢[PRAAx] le one M) (ha : Γ ⊢[PRAAx] le one a) (h
     Γ ⊢[PRAAx] le (S (M * a) (fact L) + S (K * M) (fact L)) (S (K * (M * a)) (fact L) + S M (fact L)) ⋏
       le (S (K * (M * a)) (fact L) + S M (fact L)) (S (K * M) (fact L) + S (M * a) (fact L) + quo (fact L) M) := by
   have pM := pos_of_one_le hM
-  have hMa : Γ ⊢[PRAAx] le M (M * a) := by
-    have q := le_scale M ha
-    ipra_le sl q
+  have hMa := le_congr (Common.mul_one_right M) (.eqRefl _) (mul_le_mul_left M ha)
   have eT := eq_add_of_le hMa
   have e1 : Γ ⊢[PRAAx] succ (pred M) + monus (M * a) M ≐ M * a := (congrAdd pM.eqSymm (.eqRefl _)).eqTrans eT.eqSymm
   have hL' : Γ ⊢[PRAAx] le (K * (succ (pred M) + monus (M * a) M)) L :=
