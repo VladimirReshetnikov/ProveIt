@@ -861,6 +861,199 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 2 examples, 3 lemmas, 5 remarks.</sub>
 
+## asymptotic_sum_formula
+
+**The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles** — [`paper/paper.tex`](packages/asymptotic_sum_formula/paper/paper.tex)
+
+Packet notes: [`README.md`](packages/asymptotic_sum_formula/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Strassen [Str88]; see also [Zui18,WZ]) `thm:strassen`; Theorem (Imported input R: rectangular asymptotic rank [OAIlean]) `thm:inputR`.
+
+**Theorem** (Curved-simplex duality; unconditional) · `thm:A`
+
+> For every $`(x,y,z)\in\mathbb{R}_{\ge 0}^3`$,
+>
+> ```math
+> \begin{aligned}
+> \Omega(x,y,z)&=\max_{a\in\mathcal{A}}\ \bigl[(x+y)a_1+(y+z)a_2+(z+x)a_3\bigr]\\
+>    &=\min\bigl\lbrace \lambda\ge0:\ (x+y,\ y+z,\ z+x)\le\lambda\,(1-s_1^2,\ 1-s_2^2,\ 1-s_3^2)\ \text{for some }s\in\mathcal{S}\bigr\rbrace ,
+> \end{aligned}
+> ```
+>
+> where $`\mathcal{S}=\lbrace s\in\mathbb{R}_{\ge 0}^3:s_1+s_2+s_3=1\rbrace`$ and vectors are compared coordinatewise. Moreover $`\Omega(x,y,z)=(xy+yz+zx)^2/(4xyz)`$ if $`x,y,z\gt 0`$ and $`1/x,1/y,1/z`$ satisfy the triangle inequalities, and $`\Omega(x,y,z)`$ is the sum of the two largest of $`x,y,z`$ otherwise.
+
+**Theorem** (Exact asymptotic sum formula) · `thm:C`
+
+> Assume Theorem [thm:inputR]. For every field $`F`$ and all positive integers $`A_i,B_i,C_i`$ $`(1\le i\le m)`$,
+>
+> ```math
+> \widetilde{\mathrm{R}}_F\Bigl(\bigoplus_{i=1}^m\langle A_i,B_i,C_i\rangle\Bigr)=\max_{a\in\mathcal{A}}\ \sum_{i=1}^m(A_iB_i)^{a_1}(B_iC_i)^{a_2}(C_iA_i)^{a_3}.
+> ```
+
+**Theorem** (Spectral hull) · `thm:B`
+
+> Assume Theorem [thm:inputR] and let $`\Delta(F)`$ be the asymptotic spectrum of $`3`$\-tensors over $`F`$.
+>
+> **(i)** For every $`\phi\in\Delta(F)`$ there are $`a\in\mathcal{A}`$ and $`r\in\mathbb{R}_{\ge 0}^3`$ such that, for all $`A,B,C`$,
+>
+> ```math
+> \phi\langle A,B,C\rangle=A^{a_1+a_3-r_1}B^{a_1+a_2-r_2}C^{a_2+a_3-r_3}.
+> ```
+>
+> **(ii)** For every $`a\in\mathbb{R}_{\ge 0}^3`$ with $`a_1a_2a_3\gt 0`$ and $`D(a)=1`$ there is $`\phi_a\in\Delta(F)`$ with $`\phi_a\langle A,B,C\rangle=(AB)^{a_1}(BC)^{a_2}(CA)^{a_3}`$ for all $`A,B,C`$.
+
+**Corollary** (Additivity) · `cor:D`
+
+> Assume Theorem [thm:inputR]. For $`1\le i\le m`$ let $`T_i=\langle A_i,B_i,C_i\rangle`$ be *nondegenerate*, meaning that $`u_i=(\ln A_i,\ln B_i,\ln C_i)`$ has positive coordinates whose reciprocals satisfy the strict triangle inequalities. Then
+>
+> ```math
+> \widetilde{\mathrm{R}}\Bigl(\bigoplus_iT_i\Bigr)=\sum_i\widetilde{\mathrm{R}}(T_i)
+> ```
+>
+> if and only if the vectors $`u_1,\dots,u_m`$ are pairwise proportional.
+
+*Proof uses an imported input. Proved in the additivity subsection from the imported rectangular asymptotic rank input (Theorem imported input R), via the sum formula.*
+
+**Corollary** (Algebras) · `cor:E`
+
+> Assume Theorem [thm:inputR]. Let $`\mathsf A`$ be a finite-dimensional unital associative $`F`$\-algebra and let $`d_1,\dots,d_s`$ be the degrees of the simple blocks of $`(\mathsf A\otimes_F\overline{F})/\mathop{\mathrm{rad}}`$. Then $`\widetilde{\mathrm{R}}_F(\mathsf A)\ge\max\bigl(\dim_F\mathsf A,\ \sum_i d_i^{9/4}\bigr)`$, with equality $`\widetilde{\mathrm{R}}_F(\mathsf A)=\sum_id_i^{9/4}`$ when $`\mathsf A`$ is separable. In particular $`\widetilde{\mathrm{R}}_F(F[G])=\sum_{\chi\in\mathop{\mathrm{Irr}}(G)}\chi(1)^{9/4}`$ for every finite group $`G`$ whose order is invertible in $`F`$.
+
+*Proof uses an imported input. Proved in the Applications algebras theorem and group algebra corollary; uses the imported rectangular input R.*
+
+**Corollary** (Group-theoretic constructions) · `cor:F`
+
+> Assume Theorem [thm:inputR]. If subsets $`(S_i,T_i,U_i)_{i\in I}`$ of a finite group $`G`$ satisfy the simultaneous triple product property, then for every $`a\in\mathcal{A}`$
+>
+> ```math
+> \sum_{i\in I}\bigl(|S_i||T_i|\bigr)^{a_1}\bigl(|T_i||U_i|\bigr)^{a_2}\bigl(|U_i||S_i|\bigr)^{a_3}\ \le\ \sum_{\chi\in\mathop{\mathrm{Irr}}(G)}\chi(1)^{9/4}.
+> ```
+
+*Proof uses an imported input. Proved in the group-theoretic method subsection from the sum formula, which rests on the imported input R.*
+
+**Corollary** (Uniquely solvable puzzles) · `cor:G`
+
+> Assume $`\omega=9/4`$ over $`\mathbb{C}`$. Then the strong USP capacity of [CKSU05] is at most $`4/3^{3/4}=1.75476\ldots`$, whereas [CKSU05, Conjecture 3.4] predicted $`3/2^{2/3}=1.88988\ldots`$.
+
+*Proof uses an imported input. Proof via Coppersmith-Winograd-style bound and omega=9/4 value, which comes from the imported input R.*
+
+**Proposition** (Duality) · `prop:duality`
+
+> Let $`u=(x,y,z)\in\mathbb{R}_{\ge 0}^3`$, $`c=c(u)`$ and $`\lambda=\Omega(u)`$.
+>
+> **(a)** (Certificate.) There is $`w\in\mathcal{S}`$ with $`c\le\lambda\,(1-w_1^2,1-w_2^2,1-w_3^2)`$. If $`xyz\gt 0`$ and $`1/x,1/y,1/z`$ satisfy the triangle inequalities, one may take
+>
+> ```math
+> w=\frac1\sigma\bigl(\sigma-2xy,\ \sigma-2yz,\ \sigma-2zx\bigr),\qquad\sigma=xy+yz+zx,
+> ```
+>
+> and then $`c=\lambda\,(1-w_1^2,1-w_2^2,1-w_3^2)`$ with equality.
+>
+> **(b)** (Weak duality.) If $`\lambda'\ge0`$ and $`s\in\mathcal{S}`$ satisfy $`c\le\lambda'(1-s_1^2,1-s_2^2,1-s_3^2)`$, then $`\langle c,a\rangle\le\lambda' D(a)`$ for all $`a\in\mathbb{R}_{\ge 0}^3`$. In particular $`\langle c,a\rangle\le\Omega(u)\,D(a)`$ for all $`a\in\mathbb{R}_{\ge 0}^3`$.
+>
+> **(c)** (Strong duality.) $`\max_{a\in\mathcal{A}}\langle c,a\rangle=\Omega(u)`$, and $`\Omega(u)`$ is the least $`\lambda'\ge0`$ for which a certificate as in (b) exists.
+>
+> **(d)** (Maximisers.) If $`xyz\gt 0`$ and the reciprocals satisfy the *strict* triangle inequalities, the maximum in (c) is attained at exactly one point, namely
+>
+> ```math
+> a(u)=\Bigl(\frac{\kappa}{w_1},\frac{\kappa}{w_2},\frac{\kappa}{w_3}\Bigr),\qquad \kappa=\Bigl(\frac1{w_1}+\frac1{w_2}+\frac1{w_3}-1\Bigr)^{-1},
+> ```
+>
+> with $`w`$ as in [eq:w]; it satisfies $`D(a(u))=1`$ and has positive coordinates. In all other cases with $`u\ne0`$ the maximum is attained at a unit vector $`e_i`$ with $`c_i=\max_jc_j`$.
+>
+> **(e)** (Positive maximisers determine the shape.) Let $`u\ne0`$ and let $`a\in\mathcal{A}`$ with $`a_1a_2a_3\gt 0`$ satisfy $`\langle c,a\rangle=\Omega(u)`$. Then $`D(a)=1`$ and $`c=\Omega(u)\,(1-w_1^2,1-w_2^2,1-w_3^2)`$ with $`w_i=\eta(a)/a_i`$. In particular $`a`$ determines $`u/\Omega(u)`$.
+
+**Corollary** · `cor:surjective`
+
+> Let $`a\in\mathbb{R}_{\ge 0}^3`$ with $`a_1a_2a_3\gt 0`$ and $`D(a)=1`$. Put $`w_i=\eta(a)/a_i`$ and
+>
+> ```math
+> x=\tfrac12\bigl(1+w_2^2-w_1^2-w_3^2\bigr),\quad y=\tfrac12\bigl(1+w_3^2-w_1^2-w_2^2\bigr),\quad z=\tfrac12\bigl(1+w_1^2-w_2^2-w_3^2\bigr).
+> ```
+>
+> Then $`u=(x,y,z)`$ has positive coordinates, $`\Omega(u)=1`$, and $`a`$ is the unique maximiser of $`\langle c(u),\cdot\rangle`$ on $`\mathcal{A}`$. Two vectors with positive coordinates and strict triangle inequalities for the reciprocals have the same maximiser [eq:amax] if and only if they are proportional.
+
+**Corollary** (Closed forms) · `cor:closed`
+
+> For $`\kappa\ge0`$: $`\Omega(1,1,\kappa)=2`$ if $`\kappa\le\frac12`$ and $`\Omega(1,1,\kappa)=1+\kappa+\frac1{4\kappa}=\frac{(1+2\kappa)^2}{4\kappa}`$ if $`\kappa\ge\frac12`$. For $`0\le\kappa\le2`$, $`\Omega(\kappa,1,\kappa)=(1+\kappa/2)^2`$. In particular $`\Omega(1,1,1)=\frac94`$, $`\Omega(1,1,2)=\frac{25}8`$, $`\Omega(1,2,2)=4`$, and the equation $`\Omega(1,\mu,1)=1+2\mu`$ has the unique positive solution $`\mu=\frac12`$. Finally $`\max_{a\in\mathcal{A}}(a_1+a_2+a_3)=\frac98`$, attained only at $`(\frac38,\frac38,\frac38)`$.
+
+**Corollary** · `cor:additive`
+
+> Assume Theorem [thm:inputR], and let $`T_i=\langle A_i,B_i,C_i\rangle`$, $`u_i=(\ln A_i,\ln B_i,\ln C_i)`$, $`1\le i\le m`$.
+>
+> **(a)** $`\widetilde{\mathrm{R}}(\bigoplus_iT_i)\le\sum_i\widetilde{\mathrm{R}}(T_i)`$, with equality if and only if some $`a\in\mathcal{A}`$ maximises $`\langle c(u_i),\cdot\rangle`$ on $`\mathcal{A}`$ for all $`i`$ simultaneously.
+>
+> **(b)** If every $`u_i`$ has positive coordinates whose reciprocals satisfy the strict triangle inequalities, equality holds in (a) if and only if $`u_1,\dots,u_m`$ are pairwise proportional.
+>
+> **(c)** $`\sum_i(A_iB_iC_i)^{3/4}\le\widetilde{\mathrm{R}}(\bigoplus_iT_i)`$. If equality holds, then
+>
+> ```math
+> \sum_iv_i\ln A_i=\sum_iv_i\ln B_i=\sum_iv_i\ln C_i,\qquad v_i=(A_iB_iC_i)^{3/4}.
+> ```
+
+**Theorem** (Asymptotic Alder–Strassen bound) · `thm:algebras`
+
+> Assume Theorem [thm:inputR]. Let $`\mathsf A`$ be a finite-dimensional unital associative $`F`$\-algebra, let $`\overline{\mathsf A}=\mathsf A\otimes_F\overline{F}`$, and let $`\overline{\mathsf A}/\mathop{\mathrm{rad}}\overline{\mathsf A}\cong\prod_{i=1}^sM_{d_i}(\overline{F})`$. Then
+>
+> ```math
+> \widetilde{\mathrm{R}}_F(\mathsf A)\ \ge\ \max\Bigl(\dim_F\mathsf A,\ \sum_{i=1}^sd_i^{9/4}\Bigr),
+> ```
+>
+> and $`\widetilde{\mathrm{R}}_F(\mathsf A)=\sum_{i=1}^sd_i^{9/4}`$ if $`\mathop{\mathrm{rad}}\overline{\mathsf A}=0`$.
+
+**Corollary** · `cor:groupalgebra`
+
+> Assume Theorem [thm:inputR]. Let $`G`$ be a finite group.
+>
+> **(a)** If $`|G|`$ is invertible in $`F`$, then $`\widetilde{\mathrm{R}}_F(F[G])=\sum_{\chi\in\mathop{\mathrm{Irr}}(G)}\chi(1)^{9/4}`$, the sum being over the irreducible characters of $`G`$ over $`\overline{F}`$. In particular $`|G|\le\widetilde{\mathrm{R}}_F(F[G])\le|G|\,b(G)^{1/4}\le|G|^{9/8}`$, where $`b(G)`$ is the largest character degree.
+>
+> **(b)** In general $`\widetilde{\mathrm{R}}_F(F[G])\ge\max\bigl(|G|,\sum_\varphi\varphi(1)^{9/4}\bigr)`$, the sum being over the irreducible representations of $`G`$ over $`\overline{F}`$.
+>
+> **(c)** For every separable $`F`$\-algebra $`\mathsf A`$ and $`n\ge1`$, $`\widetilde{\mathrm{R}}_F(M_n(\mathsf A))=n^{9/4}\widetilde{\mathrm{R}}_F(\mathsf A)`$. For instance $`\widetilde{\mathrm{R}}_\mathbb{R}(\mathbb{C})=2`$, $`\widetilde{\mathrm{R}}_\mathbb{R}(\mathbb H)=2^{9/4}`$ and $`\widetilde{\mathrm{R}}_\mathbb{R}(M_n(\mathbb H))=(2n)^{9/4}`$.
+
+**Theorem** (Sharp simultaneous triple product inequality) · `thm:stpp`
+
+> Assume Theorem [thm:inputR]. Let $`(S_i,T_i,U_i)_{i\in I}`$ satisfy the STPP in a finite group $`G`$. Then
+>
+> ```math
+> \max_{a\in\mathcal{A}}\ \sum_{i\in I}\bigl(|S_i||T_i|\bigr)^{a_1}\bigl(|T_i||U_i|\bigr)^{a_2}\bigl(|U_i||S_i|\bigr)^{a_3}\ \le\ \sum_{\chi\in\mathop{\mathrm{Irr}}(G)}\chi(1)^{9/4},
+> ```
+>
+> where $`\mathop{\mathrm{Irr}}(G)`$ is the set of complex irreducible characters. In particular, if $`G`$ realises $`\langle A,B,C\rangle`$ through the triple product property, then $`\exp\Omega(\ln A,\ln B,\ln C)\le\sum_\chi\chi(1)^{9/4}`$.
+
+**Corollary** · `cor:usp`
+
+> If $`\omega=\frac94`$ over $`\mathbb{C}`$ $`(`$in particular under Theorem [thm:inputR]$`)`$, then the strong USP capacity $`C`$ satisfies
+>
+> ```math
+> C\ \le\ \min_{m\ge3}\ \frac{m}{(m-1)^{3/4}}\ =\ \frac4{3^{3/4}}\ =\ 1.75476\ldots
+> ```
+
+**Proposition** · `prop:bridge`
+
+> For every field $`F`$ and all positive integers $`A,B,C`$, $`\ \omega_F(\ln A,\ln B,\ln C)=\ln\widetilde{\mathrm{R}}_F\langle A,B,C\rangle`$. Consequently the statement $`\omega_F=\Omega`$ on $`\lbrace (\ln A,\ln B,\ln C)\rbrace`$ is equivalent to Theorem [thm:inputR].
+
+Stated in the paper but not proved there:
+
+**Theorem** (Strassen [Str88]; see also [Zui18,WZ]) · `thm:strassen`
+
+> $`\Delta(F)`$ is compact, and for every $`3`$\-tensor $`T`$ over $`F`$, $`\widetilde{\mathrm{R}}_F(T)=\max_{\phi\in\Delta(F)}\phi(T)`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported input R: rectangular asymptotic rank [OAIlean]) · `thm:inputR`
+
+> For every field $`F`$ and all positive integers $`A,B,C`$,
+>
+> ```math
+> \ln\widetilde{\mathrm{R}}_F\langle A,B,C\rangle=\Omega(\ln A,\ln B,\ln C),
+> ```
+>
+> with $`\Omega`$ given by [eq:Omega].
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper/paper.tex`, not listed: 1 example, 5 lemmas, 6 remarks.</sub>
+
 ## binary_convolution_research
 
 **Binary convolution under arbitrary nuisance — Sharp noise loss, determinant asymptotics, and boundary estimates from real ultraflat polynomials** — [`binary_convolution.tex`](packages/binary_convolution_research/binary_convolution.tex)
@@ -1569,6 +1762,272 @@ Packet notes: [`README.md`](packages/consequences_package/README.md).
 > Assume Input A. Let $`q`$ be a prime power that is not a perfect square. Then $`1+x+\dots+x^{p-1}`$ is irreducible over $`\mathbb{F}_q`$ for infinitely many primes $`p`$. Consequently $`\mathbb{F}_{q^{\,p-1}}`$ has a type I optimal normal basis over $`\mathbb{F}_q`$ for infinitely many $`p`$; for $`q=2`$ these give infinitely many extension degrees $`p-1`$ of $`\mathbb{F}_2`$.
 
 <sub>Also in `primitive_root_notes.tex`, not listed: 1 input a, 1 lemma, 1 remark.</sub>
+
+## critical_stick_intersections
+
+**Critical intersections of random stick sums — A complete boundary theorem, common divisor exponents, and rare macroscopic coincidences in random permutations** — [`critical_stick_intersections.tex`](packages/critical_stick_intersections/critical_stick_intersections.tex)
+
+Packet notes: [`README.md`](packages/critical_stick_intersections/README.md).
+
+**Theorem** (Complete intersection and measure classification) · `thm:main`
+
+> For the fixed parameters above, almost surely all the following hold.
+>
+> **(i)** If $`D\le0`$, then
+>
+> ```math
+> \boxed{J=A.}
+> ```
+>
+> In particular this conclusion includes the exact critical boundary $`D=0`$.
+>
+> **(ii)** If $`D\gt 0`$, then $`\mathop{\mathrm{dim_{\mathrm H}}} J=D`$. For every $`b\in A`$, the intersection has dimension $`D`$ in every right neighborhood of $`b`$ inside $`(b,1)`$, and in every left neighborhood inside $`(0,b)`$, whenever that side is nonempty.
+>
+> **(iii)** If $`D\gt 0`$ and $`L\ne\varnothing`$, then $`\mathcal H^D(J)=0`$. More strongly, for every $`0\le c\lt a\sqrt{2\Theta}`$, the gauge
+>
+> ```math
+> h_c(r)=r^D
+>  \exp\!\left(c\sqrt{\log(1/r)\log\log\log(1/r)}\right)
+> ```
+>
+> defined for sufficiently small $`r\gt 0`$ satisfies $`\mathcal H^{h_c}(J)=0`$.
+>
+> **(iv)** The intersection has positive Lebesgue measure if and only if $`a\theta_i\gt 1`$ for every $`i`$. In that case it has positive Lebesgue measure in each of the one-sided neighborhoods in (ii).
+
+**Theorem** (Quantitative avoidance at and below criticality) · `thm:avoidance`
+
+> If $`D=0`$, there is a finite deterministic constant $`C`$, depending on $`A,\boldsymbol\theta,I`$, such that
+>
+> ```math
+> \mathbb P({\cal E}_I(\varepsilon))
+>        \le\frac{C}{\sqrt{1+\log(1/\varepsilon)}}
+>        \qquad(0\lt \varepsilon\lt \varepsilon_0).
+> ```
+>
+> If $`D\lt 0`$, put $`\beta=\ell-1`$. Then
+>
+> ```math
+> \mathbb P({\cal E}_I(\varepsilon))\le C\varepsilon^\kappa,\qquad
+>  \kappa=\max_{0\le z\le1}
+>        \lbrace \beta z-\Theta(M^z-1)\rbrace \gt 0.
+> ```
+>
+> These are upper bounds. No matching lower bound for the geometric event is asserted.
+
+**Proposition** (Null measure at the product dimension) · `prop:product-null`
+
+> If $`L\ne\varnothing`$, then
+>
+> ```math
+> \mathcal H^d\left(\prod_iK_i\right)=0
+>                   \quad\hbox{almost surely}.
+> ```
+>
+> If $`D\le0`$, then $`\mathcal H^{k-1}(\prod_iK_i)=0`$ almost surely.
+
+**Theorem** (Positive-dimensional accumulation at every digit) · `thm:positive-dimension`
+
+> If $`D\gt 0`$, then almost surely $`\dim_{\rm H}J=D`$. More precisely, for every $`b\in A`$ and every $`\eta\gt 0`$,
+>
+> ```math
+> \dim_{\rm H}\bigl(J\cap(b,\min\lbrace 1,b+\eta\rbrace )\bigr)=D
+>        \quad\text{if }b\lt 1,
+> ```
+>
+> and
+>
+> ```math
+> \dim_{\rm H}\bigl(J\cap(\max\lbrace 0,b-\eta\rbrace ,b)\bigr)=D
+>        \quad\text{if }b\gt 0.
+> ```
+
+**Theorem** (A family of null gauges) · `thm:gauge`
+
+> Suppose $`D\gt 0`$ and $`L\ne\varnothing`$, and set $`v=a^2\Theta`$. For every $`0\le c\lt \sqrt{2v}`$, almost surely
+>
+> ```math
+> \mathcal H^{h_c}(J)=0,\qquad
+>  h_c(r)=r^D
+>    \exp\!\left(c\sqrt{\log(1/r)\log\log\log(1/r)}\right)
+> ```
+>
+> for all sufficiently small $`r`$. In particular $`\mathcal H^D(J)=0`$.
+
+**Theorem** (Exact threshold for positive intersection measure)
+
+> Almost surely,
+>
+> ```math
+> \mathop{\mathrm{Leb}}(J)\gt 0
+>  \quad\Longleftrightarrow\quad
+>  \theta_i\log M\gt 1\quad\text{for every }i.
+> ```
+>
+> In the strict regime, the intersection has positive Lebesgue measure in every right neighborhood of each digit $`b\lt 1`$ in $`A`$, and every left neighborhood of each digit $`b\gt 0`$ in $`A`$.
+
+**Theorem** (The sharp first-power versus second-power transition)
+
+> Assume the accepted prime-predecessor partition theorem catalogued in OpenAI family 011 [WebPD]: for a uniformly sampled prime $`3\le p\le X`$, $`W(p-1)`$ converges in distribution to $`\mathop{\mathrm{PD}}(1)`$. Choose any fixed number $`k\ge2`$ of primes independently at each cutoff. Then the random compact sets
+>
+> ```math
+> (\mathcal D_q(p_1-1),\ldots,\mathcal D_q(p_k-1))
+> ```
+>
+> converge jointly in Hausdorff metric to independent finite-alphabet stick sets $`K_{1,q},\ldots,K_{k,q}`$ with alphabet $`A_q`$ and parameter one. For their common limiting set $`J_q=\bigcap_iK_{i,q}`$:
+>
+> **1\.** If $`q=1`$ and $`k\ge4`$, then $`J_q=\lbrace 0,1\rbrace`$ almost surely.
+>
+> **2\.** If $`q\ge2`$, then $`J_q`$ has positive Lebesgue measure almost surely, for every fixed $`k`$. It has positive measure in every one-sided neighborhood of every applicable digit $`j/q`$.
+>
+> Thus passing from each integer to its square is already sufficient to change the limiting common-exponent set from its two forced endpoints to a set of positive length, however large the fixed number of independently sampled integers.
+
+**Theorem** (Finite intersections and their countable limit) · `thm:finite-countable`
+
+> Let $`K_1,K_2,\ldots`$ be independent digit-sum sets with the same finite alphabet $`A\subset[0,1]`$, containing $`0,1`$, and the same parameter $`\theta\gt 0`$. Put $`J_k=\bigcap_{i=1}^kK_i`$ and $`J_\infty=\bigcap_{i=1}^{\infty}K_i`$. Then, almost surely,
+>
+> ```math
+> J_\infty=A.
+> ```
+>
+> For every $`k\ge1`$ and $`0\le r\le1`$,
+>
+> ```math
+> \mathbb P\lbrace d_{\rm H}(J_k,A)\gt r\rbrace
+>        \le(1-r^\theta)^k\le e^{-kr^\theta},
+> ```
+>
+> and
+>
+> ```math
+> \mathbb E\,d_{\rm H}(J_k,A)
+>  \le
+>  \frac{\Gamma(1+1/\theta)\Gamma(k+1)}
+>       {\Gamma(k+1+1/\theta)}
+>  \sim\Gamma(1+1/\theta)k^{-1/\theta}.
+> ```
+>
+> The asymptotic in [eq:finite-countable-mean] is for its displayed upper bound, not an asserted equivalent for the expected distance. If additionally $`\theta\log|A|\gt 1`$, then on one event of probability one every finite $`J_k`$ has positive Lebesgue measure in every available one-sided neighborhood of every digit of $`A`$, even though $`J_\infty=A`$.
+
+**Theorem** (Finite-sample transfer with an explicit error) · `thm:ewens-transfer`
+
+> Let $`\sigma_i`$ be independent Ewens permutations of sizes $`n_i`$ and parameters $`\theta_i\gt 0`$. For every $`\varepsilon\geq0`$ and $`\eta\gt 0`$,
+>
+> ```math
+> \begin{aligned}
+> &\mathbb P\left\lbrace \exists t\in I:
+>    \max_i\mathop{\mathrm{dist}}
+>        \bigl(t,\mathcal I_{n_i}(\sigma_i)\bigr)\leq\varepsilon\right\rbrace
+>  \\
+>  &\hspace{12mm}\leq
+>  q_{I,\boldsymbol\theta}(\varepsilon+\eta)
+>   +\frac1{2\eta}\sum_{i=1}^k\frac{c_{\theta_i}}{\sqrt{n_i}}.
+>  \qquad(E6)
+> \end{aligned}
+> ```
+
+**Corollary** (Critical macroscopic invariant sizes) · `cor:critical-ewens`
+
+> Assume the critical balance below. The estimate for $`q_{I,\boldsymbol\theta}`$ is supplied by Theorem [thm:avoidance]:
+>
+> ```math
+> \begin{aligned}
+>  \sum_{i=1}^k\min\lbrace 1,\theta_i\log2\rbrace &=k-1,\\
+>  q_{I,\boldsymbol\theta}(r)
+>  &\leq\frac{C_{I,\boldsymbol\theta}}
+>              {\sqrt{1+\log(1/r)}}
+>  \quad(0\lt r\lt r_0).
+>  \end{aligned}
+>  \qquad(E7)
+> ```
+>
+> For independent Ewens permutations $`\sigma_1,\ldots,\sigma_k`$ of the same size $`n`$ and these parameters, and every $`0\lt \delta\lt 1/2`$,
+>
+> ```math
+> \begin{aligned}
+>  &\mathbb P\left\lbrace
+>    \begin{gathered}
+>    \exists m\in\mathbb Z\cap[\delta n,(1-\delta)n]:\\
+>    \text{each }\sigma_i\text{ has an invariant set of size }m
+>    \end{gathered}
+>    \right\rbrace \\
+>  &\hspace{12mm}=O_{\delta,\boldsymbol\theta}
+>                          \bigl((\log n)^{-1/2}\bigr).
+>  \end{aligned}
+>  \qquad(E8)
+> ```
+>
+> More generally, for every fixed $`a\gt 0`$, the same bound holds for the existence of a common $`t\in[\delta,1-\delta]`$ whose distance from each normalized invariant-size set is at most $`n^{-a}`$. For every deterministic sequence $`\varepsilon_n\downarrow0`$, that probability tends to zero. The statements remain valid for unequal sizes with $`n`$ replaced by $`\min_i n_i`$ in their rate conditions.
+
+**Theorem** (Rare clusters of common invariant subsets) · `thm:ewens-clusters`
+
+> Let $`0\lt \delta\lt 1/2`$ and $`\theta_i\gt 0`$ be fixed. Put $`s=\sum_i\theta_i`$ and
+>
+> ```math
+> C_{\delta,\boldsymbol\theta}
+>  =\frac{1}{\prod_i\Gamma(\theta_i)}
+>       \int_\delta^{1-\delta}[t(1-t)]^{s-k}\,dt\gt 0.
+> ```
+>
+> For independent Ewens permutations of size $`n`$,
+>
+> ```math
+> \mathbb E X_n
+>  \sim C_{\delta,\boldsymbol\theta}\,n^{1+s-k}.
+>  \qquad(E9)
+> ```
+>
+> If the critical balance in (E7) holds, then
+>
+> ```math
+> \begin{aligned}
+>  \mathbb P(X_n\gt 0)&=O((\log n)^{-1/2}),\\
+>  \mathbb E(X_n\mid X_n\gt 0)
+>        &\gg n^{1+s-k}\sqrt{\log n}.
+>  \end{aligned}
+>  \qquad(E10)
+> ```
+>
+> and
+>
+> ```math
+> \frac{\mathbb E X_n^2}{(\mathbb E X_n)^2}
+>        \gg\sqrt{\log n}.
+>  \qquad(E11)
+> ```
+>
+> In the unsaturated critical case $`\theta_i\log2\lt 1`$ for every $`i`$, the mean exponent is
+>
+> ```math
+> 1+s-k=(k-1)\left(\frac1{\log2}-1\right)\gt 0.
+> ```
+>
+> Hence $`X_n`$ tends to zero in probability although its expectation diverges as a positive power of $`n`$.
+
+**Theorem** (Exact finite common core) · `thm:heterogeneous`
+
+> If $`D\le0`$, then almost surely
+>
+> ```math
+> \boxed{\displaystyle
+>  \bigcap_{i=1}^k K_i=A_*\cap\bigcap_{i\in S}K_i.}
+> ```
+>
+> Thus, if every factor is active, the intersection is exactly $`\bigcap_iA_i`$. If every alphabet equals the same $`A`$, the answer is exactly $`A`$, regardless of the saturated factors.
+
+**Proposition** (Critical avoidance for unequal alphabets) · `prop:heterogeneous-avoidance`
+
+> Suppose $`D=0`$ and let $`I\subset[0,1]\setminus A_{\mathrm{all}}`$ be nonempty and compact. There are finite deterministic constants $`C,\varepsilon_0\gt 0`$ such that
+>
+> ```math
+> \mathbb P\left\lbrace \exists x\in I:
+>        \max_i\mathop{\mathrm{dist}}(x,K_i)\le\varepsilon\right\rbrace
+>  \le\frac{C}{\sqrt{1+\log(1/\varepsilon)}}
+>  \qquad(0\lt \varepsilon\lt \varepsilon_0).
+> ```
+>
+> The restriction is away from the union of all alphabets, not merely from $`A_*`$, and no matching lower bound is asserted.
+
+<sub>Also in `critical_stick_intersections.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
 ## cube_variance_asymptotics_2026-12-01
 
@@ -5502,6 +5961,79 @@ Packet notes: [`README.md`](packages/near_identity_permanent/README.md).
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
 
+## nearly_euclidean_hyperbolicity
+
+**Nearly Euclidean hyperbolicity cones without semidefinite lifts — A fixed-degree, centrally symmetric, uniformly convex strengthening of the claimed counterexample to the Projected Lax Conjecture** — [`paper.tex`](packages/nearly_euclidean_hyperbolicity/paper.tex)
+
+Packet notes: [`README.md`](packages/nearly_euclidean_hyperbolicity/README.md).
+
+**Theorem** (Fixed-degree near-ball obstruction) · `thm:main`
+
+> Let $`p`$ be a real homogeneous polynomial of degree $`d\ge1`$ on $`\mathbb R^n`$, hyperbolic in a direction $`e`$, with $`K=K(p,e)`$ having no finite semidefinite lift. For each $`0\lt \epsilon\lt 1`$ there is a homogeneous polynomial $`P_\epsilon(t,y)`$ of degree $`4d`$, hyperbolic with respect to $`(1,0)`$, such that its cone is
+>
+> ```math
+> K(P_\epsilon,(1,0))=\lbrace (t,ty):t\gt 0,\ y\in C_\epsilon\rbrace \ \cup\ \lbrace (0,0)\rbrace ,
+> ```
+>
+> where $`C_\epsilon\subset\mathbb R^n`$ is a compact convex body satisfying:
+>
+> **(i)** $`C_\epsilon=-C_\epsilon`$ and $`(1-\epsilon)\mathbb B_n\subset C_\epsilon\subset\mathbb B_n`$.
+>
+> **(ii)** For $`x,y\in C_\epsilon`$, $`0\le\theta\le1`$, and $`w=(1-\theta)x+\theta y`$,
+>
+> ```math
+> w+\frac{\theta(1-\theta)}4\left\lVert x-y\right\rVert^2\mathbb B_n\subset C_\epsilon.
+> ```
+>
+> **(iii)** There is a boundary point $`a_\epsilon`$ with $`T_{a_\epsilon}C_\epsilon`$ linearly isomorphic to $`K`$. Consequently every cap $`C_\epsilon\cap(a_\epsilon+\rho\mathbb B_n)`$, $`\rho\gt 0`$, has no finite semidefinite lift, nor does $`C_\epsilon`$ or its homogenizing cone.
+>
+> **(iv)** $`P_\epsilon`$ can be scaled so that coefficientwise
+>
+> ```math
+> P_\epsilon(t,y)\longrightarrow (t^2-\left\lVert y\right\rVert^2)^{2d}\qquad(\epsilon\downarrow0).
+> ```
+>
+> **(v)** $`C_\epsilon^\circ`$ is a centrally symmetric semialgebraic convex body with $`C^{1,1}`$ boundary, satisfies $`\mathbb B_n\subset C_\epsilon^\circ\subset(1-\epsilon)^{-1}\mathbb B_n`$, and has no finite semidefinite lift.
+
+**Theorem** (Finite tests and robust size obstruction) · `thm:robust`
+
+> If $`C`$ is any compact full-dimensional convex body with no finite semidefinite lift, then for every $`r\ge1`$ there are finitely many $`x_i\in C`$ and unit vectors $`u_j`$ such that the nonnegative matrix
+>
+> ```math
+> M_{ij}=h_C(u_j)-\left\langle x_i,u_j\right\rangle,\qquad h_C(u)=\max_{x\in C}\left\langle x,u\right\rangle,
+> ```
+>
+> has positive semidefinite rank greater than $`r`$. Moreover there is a number $`\eta_r(C)\gt 0`$ such that no compact convex body with a size-$`r`$ lift lies within Hausdorff distance $`\eta_r(C)`$ of $`C`$. Both assertions apply to $`C_\epsilon`$, its polar, and every cap in Theorem [thm:main](iii).
+
+**Theorem** (A two-way reduction of lift size) · `thm:transfer`
+
+> The construction of Theorem [thm:main] is defined for every hyperbolic seed $`p`$, without a nonliftability assumption. Let $`s(S)`$ denote the least finite semidefinite lift size of a set $`S`$, with $`s(S)=+\infty`$ if none exists. For its seed cone $`K`$ and the symmetric body $`C_\epsilon`$ one has
+>
+> ```math
+> s(K)\le s(C_\epsilon)+n+2,
+>  \qquad s(C_\epsilon)\le 2s(K)+2n+2.
+> ```
+>
+> In particular, finite liftability is equivalent for the original cone and the near-Euclidean body. The nonsymmetric intermediate body $`W_\delta`$ satisfies $`s(K)\le s(W_\delta)+n+2`$ and $`s(W_\delta)\le s(K)+n+1`$.
+
+**Proposition** (Hausdorff closure at fixed matrix size) · `prop:closed`
+
+> Let compact convex bodies $`C_k`$ with size-$`r`$ semidefinite lifts converge in Hausdorff distance to a compact full-dimensional convex body $`C`$. Then $`C`$ has a size-$`r`$ lift.
+
+**Proposition** (Tangent cones inherit liftability) · `prop:tangent`
+
+> If a compact full-dimensional convex body $`C\subset\mathbb R^n`$ has a finite semidefinite lift, then $`T_a C`$ has a finite semidefinite lift at every $`a\in C`$.
+
+**Corollary** (One fixed dimension and degree) · `cor:existence`
+
+> Assume OpenAI 095.1. There exist integers $`n,D`$ for which the family in Theorem [thm:main] exists for every $`\epsilon\in(0,1)`$, with $`D=4d`$ for the degree $`d`$ of any seed counterexample. In the fixed-dimensional coefficient space of degree-$`D`$ homogeneous polynomials, a power of the Lorentz quadratic belongs to the closure of polynomials defining nonliftable hyperbolicity cones.
+
+**Corollary** (Unbounded SDP size at increasing precision) · `cor:approx`
+
+> Fix $`\epsilon\gt 0`$ in the above construction. For each integer $`r`$ there is a positive approximation tolerance below which no compact convex body of semidefinite lift size at most $`r`$ approximates $`C_\epsilon`$, its polar, or any specified cap from Theorem [thm:main](iii) in Hausdorff distance. Nevertheless each admits arbitrarily close polyhedral approximations (hence finite semidefinite approximations).
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ## noncomputable_thermal_equilibrium
 
 **Noncomputable thermal equilibrium in a fixed gapped polynomial system — A spectral realization theorem from single-fold Diophantine representations** — [`paper.tex`](packages/noncomputable_thermal_equilibrium/paper.tex)
@@ -7619,6 +8151,304 @@ Packet notes: [`READ_ME.txt`](packages/proveit_flat_square_and_companion_theorem
 
 <sub>Also in `squares/universal_square_packings.tex`, not listed: 1 lemma.</sub>
 
+## proveit_holonomy_and_quantum_queries_2026-12-01
+
+**Exact fermionic kinetic energy on a ring — Arbitrary density profiles, a sharp Pauli threshold, Fermi parity, and an obstruction to local formulas** — [`holonomy_kinetic_energy.tex`](packages/proveit_holonomy_and_quantum_queries_2026-12-01/holonomy_kinetic_energy.tex)
+
+**Exact query complexity for irreducible permutation oracles — Universal tensor squares, exact discrimination, and an exponential tradeoff for unqueried ancillas** — [`quantum_permutation_queries.tex`](packages/proveit_holonomy_and_quantum_queries_2026-12-01/quantum_permutation_queries.tex)
+
+Packet notes: [`README.md`](packages/proveit_holonomy_and_quantum_queries_2026-12-01/README.md).
+
+### `holonomy_kinetic_energy.tex`
+
+**Theorem** (Exact functional for arbitrary density profiles) · `thm:profile`
+
+> Let $`h\in H^1_{\rm per}([0,L];\mathbb R)`$ be nonnegative and not identically zero. Put $`\rho=h^2`$ and assume
+>
+> ```math
+> 0\lt \nu:=\int_0^L\rho\,dx\leq1.
+> ```
+>
+> Define the extended resistance integral
+>
+> ```math
+> \mathcal R_\rho=\int_0^L\frac{dx}{\rho(x)},\qquad 1/\infty=0.
+> ```
+>
+> For every $`A`$ as above, the prescribed fields $`R=\rho I_m`$, $`J=\rho A`$ are ensemble representable, and their exact minimum is
+>
+> ```math
+> \boxed{\displaystyle
+>  \mathcal F_L(\rho I_m,\rho A)
+>  =m\int_0^L|h'|^2\,dx
+>    +\int_0^L\rho\mathop{\mathrm{tr}}(A^2)\,dx
+>    +\frac{\mathfrak h(W)}{\mathcal R_\rho}.}
+> ```
+>
+> The minimum is attained by a state of rank at most $`2m`$. If $`h`$ has a zero, then $`\mathcal R_\rho=\infty`$, and rank at most $`m`$ suffices.
+
+**Corollary** (A density zero screens the global obstruction) · `cor:zero`
+
+> Under Theorem [thm:profile], if $`\rho`$ vanishes anywhere, then
+>
+> ```math
+> \mathcal F_L(\rho I_m,\rho A)
+>  =m\int_0^L|h'|^2\,dx+\int_0^L\rho\mathop{\mathrm{tr}}(A^2)\,dx
+> ```
+>
+> for every holonomy. If $`\rho\gt 0`$ everywhere, the excess over these two terms vanishes if and only if $`W=I_m`$.
+
+**Theorem** (Exact Pauli saturation criterion) · `thm:pauli`
+
+> Let $`h\gt 0`$ be as above, but now allow any $`\nu=\int\rho\gt 0`$. The right-hand side of [eq:profile] is a lower bound for every admissible state with the prescribed fields. Define
+>
+> ```math
+> z_\rho=\nu^{-1}\int_0^L\rho(x)e^{2\pi i y(x)}dx,
+>  \qquad t_j=\theta_j/(2\pi),
+> ```
+>
+> where $`y`$ is [eq:y]. This lower bound is attained by an admissible state if and only if, for every $`j`$,
+>
+> ```math
+> \boxed{\displaystyle
+>  \lambda_{j,+}:=\frac\nu2\left(1+
+>  \sqrt{(1-2t_j)^2+4t_j(1-t_j)|z_\rho|^2}\right)\leq1.}
+> ```
+>
+> Whenever [eq:pauli] holds, [eq:profile] is therefore the exact minimum, even if $`\nu\gt 1`$.
+
+**Corollary** (Exact sinusoidal family) · `cor:sinusoid`
+
+> Let $`\rho(x)=(\nu/L)(1+\varepsilon\cos(2\pi x/L))`$, with $`|\varepsilon|\lt 1`$, $`0\lt \nu\leq1`$, and $`s=\sqrt{1-\varepsilon^2}`$. Then
+>
+> ```math
+> \mathcal F_L(\rho I_m,\rho A)-\int_0^L\rho\mathop{\mathrm{tr}}(A^2)dx
+>  =\frac\nu{L^2}\left[m\pi^2(1-s)+s\mathfrak h(W)\right].
+> ```
+>
+> In particular, when $`W=-I_m`$, this residual is exactly $`m\nu\pi^2/L^2`$, independent of $`\varepsilon`$. For arbitrary $`\nu\gt 0`$ and $`W=-I_m`$, the same lower bound is attained precisely when $`\nu(1+|\varepsilon|)\leq2`$; throughout that range it is again the exact minimum.
+
+**Theorem** (Complete uniform-density filling law) · `thm:allfill`
+
+> For every $`\nu\gt 0`$ and every Hermitian $`A\in L^2`$,
+>
+> ```math
+> \boxed{\displaystyle
+>  \mathcal F_L((\nu/L)I_m,(\nu/L)A)
+>  =\frac\nu L\int_0^L\mathop{\mathrm{tr}}(A^2)dx
+>   +\frac{4\pi^2}{L^2}\sum_{j=1}^m e_\nu(\theta_j/(2\pi)).}
+> ```
+>
+> An explicit minimizer uses, in each twisted channel, a consecutive block of fully occupied Fourier modes and at most two partly occupied endpoint modes.
+
+**Corollary** (Integer filling and Fermi parity) · `cor:parity`
+
+> For an integer $`q\geq1`$,
+>
+> ```math
+> \boxed{\displaystyle
+>  \mathcal F_L((q/L)I_m,(q/L)A)
+>  =\frac qL\int_0^L\mathop{\mathrm{tr}}(A^2)dx
+>   +\frac{m\pi^2q(q^2-1)}{3L^2}
+>   +\frac q{L^2}\mathfrak h((-1)^{q-1}W).}
+> ```
+>
+> The last term lies between $`0`$ and $`mq\pi^2/L^2`$. It vanishes exactly when $`W=(-1)^{q-1}I_m`$.
+
+**Theorem** (Slater representability at unit channel mass) · `thm:slater`
+
+> Let $`h\geq0`$, $`h\in H^1_{\rm per}`$, and $`\int h^2=1`$. The fields $`R=h^2I_m`$, $`J=h^2A`$ are represented by a rank-$`m`$ orthogonal projection if and only if at least one of the following holds:
+>
+> **(i)** $`h`$ has a zero on the circle;
+>
+> **(ii)** the holonomy $`W`$ equals $`I_m`$.
+>
+> They always have an ensemble representation. If $`h\gt 0`$ and $`W\ne I_m`$, no single $`m`$\-particle Slater determinant represents the fields, although a rank-at-most-$`2m`$ ensemble state attains the exact constrained minimum.
+
+**Theorem** (Smooth currents indistinguishable by every local jet integral) · `thm:nonlocal`
+
+> Fix $`L\gt 0`$ and $`0\lt \nu\leq1`$, with $`\rho=\nu/L`$ and $`m=2`$. There exist smooth periodic Hermitian currents $`J_0,J_1`$ such that
+>
+> **(i)** both have zero charge current $`\mathop{\mathrm{tr}} J_i(x)=0`$ and zero spatial mean;
+>
+> **(ii)** their local current costs are equal;
+>
+> **(iii)** for every finite $`k`$ and every translation-invariant integrand $`f`$ for which both integrals exist,
+>
+> ```math
+> \int_0^L f(J_0,J_0',\ldots,J_0^{(k)})dx
+>  =\int_0^L f(J_1,J_1',\ldots,J_1^{(k)})dx;
+> ```
+>
+> **(iv)** nevertheless their exact minimum energies differ by
+>
+> ```math
+> \mathcal F_L(\rho I_2,J_1)-\mathcal F_L(\rho I_2,J_0)=\frac{2\nu\pi^2}{L^2}\gt 0.
+> ```
+>
+> Consequently the exact functional on this smooth class cannot be expressed as a translation-invariant integral depending on finitely many derivatives of the density and current.
+
+<sub>Also in `holonomy_kinetic_energy.tex`, not listed: 4 lemmas, 1 remark.</sub>
+
+### `quantum_permutation_queries.tex`
+
+**Theorem** (Exact irreducible-oracle query classification) · `thm:classification`
+
+> Let $`Q_{\rm irr}(n)`$ be the least number of queries that permits perfect identification of every $`g\in\mathfrak S_n`$, optimized over the choice of one irreducible oracle and with unrestricted ancillary systems. Under Input [in:universal],
+>
+> ```math
+> Q_{\rm irr}(n)=
+>  \begin{cases}
+>  0,&n=1,\\
+>  \infty,&n=2,\\
+>  3,&n\in\lbrace 4,9\rbrace ,\\
+>  2,&n\ge3,\ n\notin\lbrace 4,9\rbrace .
+>  \end{cases}
+> ```
+>
+> Parallel protocols attain all finite values, and adaptivity cannot reduce them. For $`n=4`$ and $`n=9`$ the stated three-query protocols can be chosen with no unqueried ancilla.
+
+**Theorem** (Exponential ancillary resource separation) · `thm:staircase`
+
+> Let $`m\ge2`$, $`n=N_m`$, $`d_m=\dim S^{\rho_m}`$, and
+>
+> ```math
+> p_m=\frac{d_m^2}{n!},\qquad c=\log 8-2\gt 0.
+> ```
+>
+> Under Input [in:staircase] the following hold.
+>
+> **1\.** The optimal one-query success, with unrestricted ancillas, is exactly $`p_m`$. Perfect identification requires exactly two queries when the ancilla is unrestricted.
+>
+> **2\.** If $`A_k(m)`$ denotes the minimum ancillary dimension for perfect parallel identification with $`k`$ queries, then
+>
+> ```math
+> \boxed{\quad
+>  A_2(m)\ge\left\lceil p_m^{-1}\right\rceil,\qquad
+>  A_3(m)\le\left\lceil p_m^{-1/2}\right\rceil,\qquad A_4(m)=1.
+>  \quad}
+> ```
+>
+> In fact the exact value at every $`k`$ is given by Theorem [thm:frontier].
+>
+> **3\.** Put $`s=m+\tfrac12=\sqrt{2n+\tfrac14}`$ and
+>
+> ```math
+> C_*=\exp\!\left(\tfrac14-2\zeta'(-1)\right)G(3/2)^2,
+> ```
+>
+> where $`G`$ is the Barnes $`G`$\-function. Then
+>
+> ```math
+> \boxed{\quad
+>  p_m=C_*\,s^{11/12}2^{-s}e^{-cn}
+>        \bigl(1+O(n^{-1})\bigr).
+>  \quad}
+> ```
+>
+> In particular, writing $`b_k(m)=\lceil\log_2 A_k(m)\rceil`$ for ancillary qubits, two queries necessarily require
+>
+> ```math
+> b_2(m)\ge
+>  \left(3-\frac{2}{\log2}\right)n+o(n),
+> ```
+>
+> whereas three queries can succeed with
+>
+> ```math
+> b_3(m)\le
+>  \left(\frac32-\frac{1}{\log2}\right)n+o(n).
+> ```
+>
+> The two leading constants are approximately $`0.1146099182`$ and $`0.0573049591`$. Four queries need zero unqueried ancillary qubits.
+
+**Theorem** (Parallel resource frontier) · `thm:frontier`
+
+> For every $`k\ge0`$ and $`a\ge1`$, the exact optimal success is
+>
+> ```math
+> \boxed{\displaystyle
+>  P_V(k,a)=\frac1M
+>   \sum_{\nu\in\mathop{\mathrm{Irr}}(G)}
+>   d_\nu\min\lbrace d_\nu,a\,m_\nu(k)\rbrace .}
+> ```
+>
+> It is achieved by a pure input and a covariant measurement, with the same success for every $`g\in G`$.
+>
+> Perfect identification is possible precisely when $`a\,m_\nu(k)\ge d_\nu`$ for every $`\nu`$. If all $`m_\nu(k)\gt 0`$, the minimum ancillary dimension is therefore
+>
+> ```math
+> A_V(k)=\max_\nu\left\lceil \frac{d_\nu}{m_\nu(k)}\right\rceil.
+> ```
+>
+> If any multiplicity is zero, $`A_V(k)=\infty`$.
+
+**Theorem** (Unrestricted adaptive bound) · `thm:adaptive`
+
+> The optimal success of any $`k`$\-query adaptive protocol with unrestricted ancillary systems is
+>
+> ```math
+> P_V^{\rm ad}(k)=
+>  \frac1M\sum_{\nu:m_\nu(k)\gt 0}d_\nu^2.
+> ```
+>
+> A parallel protocol attains it. Hence perfect identification is possible if and only if $`V^{\otimes k}`$ contains every irreducible representation.
+
+**Theorem** (A general two-three-four-query tradeoff) · `thm:234`
+
+> Suppose that $`V`$ is an irreducible representation of dimension $`d`$, $`G`$ is nontrivial, and $`V^{\otimes2}`$ contains every irreducible. Put
+>
+> ```math
+> p=\frac{d^2}{M},\qquad D=\max_\nu d_\nu.
+> ```
+>
+> Then exactly two queries are necessary and sufficient for perfect identification with an unrestricted ancilla. For parallel exact identification,
+>
+> ```math
+> \left\lceil p^{-1}\right\rceil\le A_V(2)\le D,\qquad
+>  A_V(3)\le\left\lceil D/d\right\rceil\le\left\lceil p^{-1/2}\right\rceil,\qquad
+>  A_V(4)=1.
+> ```
+>
+> The optimal one-query success is
+>
+> ```math
+> P_V(1,a)=\frac{d\min(d,a)}{M},\qquad
+>  P_V^{\rm ad}(1)=p\lt 1.
+> ```
+
+**Corollary** (A quantitative ancillary threshold) · `cor:threshold`
+
+> For every $`a\ge1`$,
+>
+> ```math
+> P_V(2,a)\le\min\lbrace 1,ap\rbrace .
+> ```
+>
+> In particular, an exact universal square need not make two-query identification possible with a small ancillary space. If $`p`$ tends to zero exponentially, so does the success of every two-query protocol with $`a`$ below the reciprocal exponential scale.
+
+**Proposition** (Full equivalent) · `prop:asymptotic`
+
+> With $`s=m+\tfrac12`$ and $`C_*`$ as in Theorem [thm:staircase],
+>
+> ```math
+> \log p_m=-cn-s\log2+\frac{11}{12}\log s+\log C_*
+>                 +O(s^{-2}).
+> ```
+
+**Corollary** (Failure below the two-query scale) · `cor:subcritical`
+
+> Let $`a_m`$ be any sequence of ancillary dimensions such that $`\log a_m\le(c-\varepsilon)n`$ for some fixed $`\varepsilon\gt 0`$. Then every parallel two-query protocol for the staircase oracle has success tending to zero exponentially:
+>
+> ```math
+> P_{\rho_m}(2,a_m)
+>  \le\exp[-\varepsilon n+o(n)].
+> ```
+>
+> Nevertheless exact two-query identification is possible with a large enough ancilla, and exact three-query identification is possible with $`\log a_m\le(c/2+o(1))n`$.
+
+<sub>Also in `quantum_permutation_queries.tex`, not listed: 2 accepted inputs, 1 definition, 1 lemma.</sub>
+
 ## proveit_memory_and_intermittency_2026-12-01
 
 **Two extensions of the ProveIt theorem collection — Random-density intermittency and a hierarchy of graph memory times** — [`overview.tex`](packages/proveit_memory_and_intermittency_2026-12-01/overview.tex)
@@ -9253,6 +10083,329 @@ Packet notes: [`README.md`](packages/rank_flag_census/README.md).
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 2 lemmas.</sub>
 
+## rank_fluctuations_2026-12-01
+
+**Rank fluctuations invisible to every moment — An exact census of ranks over intermediate fields, two different arithmetic limit laws, and rigidity for a fixed curve** — [`rank_fluctuations.tex`](packages/rank_fluctuations_2026-12-01/rank_fluctuations.tex)
+
+Packet notes: [`README.md`](packages/rank_fluctuations_2026-12-01/README.md).
+
+**Theorem** (Actual ranks with moment-indeterminate fluctuations) · `thm:main`
+
+> Assume the rank-pattern realization theorem stated in [input:realization]. For every $`m\ge1`$ there are an elliptic curve $`E_m/\mathbb Q`$, of base rank zero, and infinitely many collectively linearly disjoint totally real multiquadratic extensions $`K_m/\mathbb Q`$ of degree $`2^{2m}`$ such that the following assertions hold for each chosen $`K_m`$.
+>
+> **(i)** The intermediate fields are indexed by subspaces $`U\le V_m`$, with
+>
+> ```math
+> [F_U:\mathbb Q]=2^{\dim U},\qquad
+>  R(U):=\mathop{\mathrm{rank}} E_m(F_U)
+>        =\mathop{\mathrm{ord}}_{s=1}L(E_m/F_U,s)
+>        =\sum_{u\in U}q_m(u).
+> ```
+>
+> Full BSD, including finiteness of the Tate–Shafarevich group, holds over every $`F_U`$.
+>
+> **(ii)** Choose $`F_U`$ uniformly from *all* degree-$`2^k`$ intermediate fields. Put $`c=2m-k`$ and
+>
+> ```math
+> Z_{m,k}=2^{1-k/2}\bigl(R(U)-2^{k-1}\bigr).
+> ```
+>
+> Its exact finite distribution is given by [thm:census]. If $`\min(k,c)\to\infty`$ and $`k\equiv\varepsilon\pmod2`$, then
+>
+> ```math
+> \mathcal L(Z_{m,k})\longrightarrow\mu_\varepsilon
+>  \quad\hbox{in total variation}.
+> ```
+>
+> Every fixed absolute moment converges as well.
+>
+> **(iii)** Both limiting distributions have the same entire moment sequence:
+>
+> ```math
+> \int z^{2h}\,d\mu_\varepsilon(z)=\prod_{j=1}^{h-1}(1+2^j)\quad(h\ge1),
+>  \qquad
+>  \int z^{2h+1}\,d\mu_\varepsilon(z)=0\quad(h\ge0).
+> ```
+>
+> They are different distributions. With $`\kappa=C P_\infty\gt 0`$,
+>
+> ```math
+> \mu_0(\lbrace 0\rbrace )=\frac{1-\kappa}{2}
+>      =0.4394378959987\ldots,\qquad
+>  \mu_1(\lbrace 0\rbrace )=\frac{1+\kappa}{2}
+>      =0.5605621040013\ldots.
+> ```
+>
+> In particular the sequence $`Z_{m,m}`$, for $`m=1,2,\ldots`$, has convergent moments of every order but has no weak limit.
+>
+> **(iv)** Orthogonally paired subfields obey the exact identity
+>
+> ```math
+> Z(U)=Z(U^\perp),\qquad
+>  R(U)=2^{k-1}-2^{m-1}+2^{k-m}R(U^\perp).
+> ```
+>
+> Here $`Z(W)`$ uses the normalization appropriate to $`\dim W`$.
+
+**Theorem** (A uniform finite model for every subfield degree) · `thm:quant`
+
+> For the fields in [thm:main], set
+>
+> ```math
+> \ell=\min(k,2m-k),\qquad b=\max(k,2m-k).
+> ```
+>
+> For $`m\ge1`$ and $`0\le k\le2m`$,
+>
+> ```math
+> d_{\mathrm{TV}}\bigl(\mathcal L(Z_{m,k}),\nu_\ell\bigr)
+>  \le \min\lbrace 1,\sqrt2\,2^{-b/2}+2^{-b}\rbrace .
+> ```
+>
+> For $`\ell=0`$ the distributions are exactly equal. Thus, if $`\ell`$ is fixed and $`m\to\infty`$, the limiting law is the finite quadratic law $`\nu_\ell`$. If $`\ell\to\infty`$ with fixed parity, the limit is the corresponding law in [thm:main].
+
+**Proposition** (Exact complement duality) · ``
+
+> \label[proposition]prop:duality If $`\dim U=k`$, then
+>
+> ```math
+> S(U)=2^{k-m}S(U^\perp).
+> ```
+>
+> Consequently [eq:duality-main] holds, and the distributions of $`Z_{m,k}`$ and $`Z_{m,2m-k}`$ are identical.
+
+**Proposition** (Exact mean for the full subfield ensemble)
+
+> \label[proposition]prop:mean With $`c=2m-k`$,
+>
+> ```math
+> \mathbb E Z_{m,k}=-\frac{2^{k/2}+2^{c/2}}{2^m+1}.
+> ```
+
+**Theorem** (Uniform quadratic coefficients) · `thm:restriction`
+
+> Choose a uniformly random injective linear map $`T:\mathbb F_2^k\to V_m`$, where $`c=2m-k\ge1`$. The law of $`q_m\circ T`$ on $`\mathcal Q_k`$ satisfies
+>
+> ```math
+> d_{\mathrm{TV}}\bigl(\mathcal L(q_m\circ T),\mathop{\mathrm{Unif}}(\mathcal Q_k)\bigr)
+>  \le\sqrt2\,2^{-c/2}+2^{-c}.
+> ```
+
+**Theorem** (Exact census) · `thm:census`
+
+> Let $`m\ge0`$, $`0\le k\le2m`$, and $`c=2m-k`$. For every integer
+>
+> ```math
+> d\equiv k\pmod2,\qquad 0\le d\le\min(k,c),
+> ```
+>
+> set $`s=(k-d)/2`$, $`t=(c-d)/2`$, and define
+>
+> ```math
+> \begin{aligned}
+> I(m,d)&=\prod_{i=0}^{d-1}
+>        \frac{2^{2(m-i)}-1}{2^{d-i}-1},
+>        \\
+>  T_d&=I(m,d)\frac{\mathsf S(m-d)}{\mathsf S(s)\mathsf S(t)},
+>        \\
+>  a_d&=\frac{2^{m-d}+1}{2^m+1},
+>        \\
+>  b_{d,\varepsilon}
+>     &=\frac{(2^s+\varepsilon)(2^t+\varepsilon)}
+>             {2(2^{s+t}+1)}
+>        \qquad(\varepsilon\in\lbrace +1,-1\rbrace ).
+> \end{aligned}
+> ```
+>
+> Then $`T_d`$ is the number of $`k`$\-subspaces $`U\le V`$ with $`\dim\mathop{\mathrm{rad}}(B|_U)=d`$. For each admissible $`d`$ and each sign $`\varepsilon`$, the number of such subspaces with rank
+>
+> ```math
+> R(U)=\frac{2^k-\varepsilon2^{d+s}}2
+> ```
+>
+> is exactly
+>
+> ```math
+> \#\left\lbrace U\in\mathop{\mathrm{Gr}}_k(V):
+>        R(U)=\frac{2^k-\varepsilon2^{d+s}}2\right\rbrace
+>        =T_d a_d b_{d,\varepsilon}.
+> ```
+>
+> When $`k\ge1`$, the number with $`R(U)=2^{k-1}`$ is
+>
+> ```math
+> \#\lbrace U\in\mathop{\mathrm{Gr}}_k(V):R(U)=2^{k-1}\rbrace
+>        =\sum_{\substack{0\le d\le\min(k,c)\\d\equiv k\ (2)}}
+>                        T_d(1-a_d).
+> ```
+>
+> These are all possibilities, and their counts sum to $`\genfrac{[}{]}{0pt}{}{2m}{k}_{\!2}`$.
+>
+> The formulas include $`s=0`$ and $`t=0`$: in either case $`b_{d,+1}=1`$ and $`b_{d,-1}=0`$. For $`k=0`$, the unique subspace has $`S(U)=1`$ and $`R(U)=0`$; the right side of [eq:zero-count] is zero. For $`k=2m`$, the unique subspace has $`S(U)=2^m`$ and $`R(U)=(2^{2m}-2^m)/2`$.
+
+**Corollary** (Exact histogram and sampling)
+
+> \label[corollary]cor:census-algorithm Given $`m,k`$, the entire census in Theorem [thm:census] can be computed in time polynomial in $`m+1`$, using arbitrary-precision integer arithmetic. The histogram has $`O(m+1)`$ entries and can be sampled exactly in polynomial expected bit time using $`O(m^2+1)`$ expected fair random bits.
+
+**Theorem** (Exact transverse-field model) · `thm:transverse`
+
+> Assume Input [input:realization]. For every integer $`k\ge1`$, there are an elliptic curve $`E_k/\mathbb Q`$ and a totally real multiquadratic extension $`K_k/\mathbb Q`$ of degree $`2^{2k}`$ with the following properties. Its character space admits coordinates
+>
+> ```math
+> V=\mathbb F_2^k\oplus\mathbb F_2^k,\qquad q(x,y)=x\cdot y,
+> ```
+>
+> in which $`q`$ gives the analytic and algebraic ranks of all the quadratic-character constituents. For $`M\in M_k(\mathbb F_2)`$, put
+>
+> ```math
+> U_M=\lbrace (x,Mx):x\in\mathbb F_2^k\rbrace ,\qquad F_M=F_{U_M}.
+> ```
+>
+> The $`2^{k^2}`$ fields $`F_M`$ are distinct, each has degree $`2^k`$, and full BSD holds over each of them. Moreover,
+>
+> ```math
+> \mathop{\mathrm{rank}} E_k(F_M)=\#\lbrace x\in\mathbb F_2^k:x^{\mathsf T}Mx=1\rbrace .
+> ```
+>
+> For uniform $`M`$, the polynomial $`x^{\mathsf T}Mx`$ is uniform among all Boolean polynomials of degree at most two with zero constant term.
+
+**Proposition** (Exact finite quadratic distribution) · ``
+
+> \label[proposition]prop:finite-quadratic For $`0\le d\le k`$ with $`d\equiv k\pmod2`$, put
+>
+> ```math
+> p_{k,d}
+>  =2^{-d(d-1)/2}
+>    \frac{\displaystyle\prod_{i=d+1}^{k}(1-2^{-i})}
+>         {\displaystyle\prod_{j=1}^{(k-d)/2}(1-2^{-2j})}
+>  =2^{-d(d-1)/2}\frac{P_k}{P_dH_{(k-d)/2}}.
+> ```
+>
+> For other $`d`$, put $`p_{k,d}=0`$. These numbers sum to one, and for $`\eta\in\lbrace -1,1\rbrace`$,
+>
+> ```math
+> \begin{aligned}
+> \mathbb P(W_k=\eta 2^{d/2})
+>    &=p_{k,d}\,2^{-d-1}
+>        \bigl(1-\eta\,2^{-(k-d)/2}\bigr),
+>        \\
+>  \mathbb P(W_k=0)
+>    &=\sum_d p_{k,d}(1-2^{-d}).
+> \end{aligned}
+> ```
+>
+> In particular, $`\mathbb E W_k=-2^{-k/2}`$.
+
+**Proposition** (The two limit distributions)
+
+> \label[proposition]prop:parity-limits As $`\ell\to\infty`$ with $`k\equiv\varepsilon\pmod2`$,
+>
+> ```math
+> \mathcal L(Z(U))\longrightarrow\mu_\varepsilon
+>  \quad\hbox{in total variation}.
+> ```
+>
+> Also $`\mathcal L(W_k)\to\mu_\varepsilon`$ in total variation along $`k\equiv\varepsilon\pmod2`$. Here $`\mu_\varepsilon`$ is exactly the law in [eq:limit-atoms]–[eq:limit-zero]. Every fixed polynomial moment converges in both assertions.
+
+**Proposition** (Moment rates in the full Grassmannian) · ``
+
+> \label[proposition]prop:moment-rates Let $`\ell=\min(k,2m-k)`$. For every fixed integer $`h\ge1`$,
+>
+> ```math
+> \mathbb E Z(U)^{2h}
+>  =\prod_{j=1}^{h-1}(1+2^j)+O_h(2^{-\ell}).
+> ```
+>
+> For every fixed integer $`h\ge0`$,
+>
+> ```math
+> \mathbb E Z(U)^{2h+1}=O_h(2^{-\ell/2}).
+> ```
+>
+> The implied constants depend only on $`h`$. In addition,
+>
+> ```math
+> d_{\mathrm{TV}}\bigl(\mathcal L(Z(U)),\mu_{k\bmod2}\bigr)
+>  =O(2^{-\ell/2})
+> ```
+>
+> with an absolute implied constant.
+
+**Theorem** (A finite-quotient concentration theorem) · `thm:finite-quotient`
+
+> Let $`V`$ and $`H`$ be vector spaces over $`\mathbb F_2`$, of dimensions $`n`$ and $`d`$, and let $`\pi:V\to H`$ be surjective. Let $`h:H\to\lbrace 0,1\rbrace`$, put $`q=h\circ\pi`$, and define the integer sums
+>
+> ```math
+> R(W)=\sum_{x\in W}q(x)\qquad(W\le V).
+> ```
+>
+> Choose $`U`$ uniformly among the $`k`$\-dimensional subspaces of $`V`$, where $`0\le k\le n`$.
+>
+> If $`k\ge d`$, then
+>
+> ```math
+> \mathbb P\bigl(\pi(U)=H\bigr)
+>  =
+>  \frac{2^{d(n-k)}\genfrac{[}{]}{0pt}{}{n-d}{k-d}_{\!2}}{\genfrac{[}{]}{0pt}{}{n}{k}_{\!2}}
+>  =
+>  \prod_{i=0}^{d-1}
+>  \frac{1-2^{i-k}}{1-2^{i-n}}.
+> ```
+>
+> If $`k\lt d`$, this probability is zero. For $`d=0`$, the empty product in [eq:quotient-surjectivity] is one, including $`n=k=0`$.
+>
+> Whenever $`\pi(U)=H`$, one has
+>
+> ```math
+> R(U)=2^{k-d}\sum_{a\in H}h(a)=2^{k-n}R(V).
+> ```
+>
+> For $`n\ge1`$ and every $`0\le k\le n`$,
+>
+> ```math
+> \mathbb P\bigl(R(U)\ne 2^{k-n}R(V)\bigr)
+>  \le
+>  (2^d-1)\frac{2^{n-k}-1}{2^n-1}
+>  \le (2^d-1)2^{-k}.
+> ```
+>
+> For $`n=0`$, the exceptional probability is zero.
+
+**Corollary** (Fixed-curve exact proportionality) · ``
+
+> \label[corollary]cor:fixed-curve Fix an elliptic curve $`E/\mathbb Q`$. Let $`S_E`$ be its set of odd primes of bad reduction and put
+>
+> ```math
+> M_E=3+2|S_E|.
+> ```
+>
+> Let $`K/\mathbb Q`$ be a totally real multiquadratic extension of degree $`2^n`$ such that every quadratic-character constituent has matching analytic and Mordell–Weil rank in $`\lbrace 0,1\rbrace`$. Choose $`F`$ uniformly among *all* degree-$`2^k`$ intermediate fields, $`0\le k\le n`$. Under Input [input:local],
+>
+> ```math
+> \mathbb P\bigl(\mathop{\mathrm{rank}} E(F)\ne 2^{k-n}\mathop{\mathrm{rank}} E(K)\bigr)
+>  \le (2^{M_E}-1)2^{-k}.
+> ```
+>
+> For $`n=0`$, the exceptional probability is zero. The estimate is uniform in $`K`$ and $`n`$.
+
+**Proposition** (Necessary growth of bad reduction)
+
+> \label[proposition]prop:bad-prime-growth Suppose that an elliptic curve $`E/\mathbb Q`$ realizes the constituent-rank pattern
+>
+> ```math
+> q(x,y)=\sum_{i=1}^{m}x_i y_i
+>  \qquad\text{on }\mathbb F_2^m\oplus\mathbb F_2^m
+> ```
+>
+> in the preceding minimal-constituent regime. Then
+>
+> ```math
+> 2m\le 3+2|S_E|,
+>  \qquad\text{and hence}\qquad |S_E|\ge m-1.
+> ```
+
+<sub>Also in `rank_fluctuations.tex`, not listed: 2 accepted inputs, 3 lemmas.</sub>
+
 ## rank_interaction_counting
 
 **Subexponential exact partition functions for low-rank interaction systems** — [`main.tex`](packages/rank_interaction_counting/main.tex)
@@ -9757,6 +10910,59 @@ Packet notes: [`README.md`](packages/rational_point_universality_2/README.md).
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
 
+## rational_team_games
+
+**Undecidable Rational Symmetric Equilibria in Four-Player Team Games — Full support, near-uniformity, explicit real equilibria, and fractal rational loci** — [`paper.tex`](packages/rational_team_games/paper.tex)
+
+Packet notes: [`README.md`](packages/rational_team_games/README.md).
+
+**Theorem** (Interior rational-equilibrium universality) · `thm:main`
+
+> Given any nonempty list $`q_1,\ldots,q_s\in\mathbb Z[Y_1,\ldots,Y_n]`$ of degree at most two ($`n\ge1`$), and rational tolerances $`0\lt \epsilon\le1`$, $`0\lt \eta\le1/4`$, there is a polynomial-time transformation (for the explicit quadratic-list encoding) to a four-player anonymous team game $`A`$ with rational payoffs, satisfying all of the following.
+>
+> **1\.** Every tensor entry belongs to $`[1/2-\eta,1/2+\eta]`$.
+>
+> **2\.** Every real symmetric Nash equilibrium $`p`$ has full support and satisfies
+>
+> ```math
+> \max_{1\le i\le N}\lvert Np_i-1\rvert\lt \epsilon.
+> ```
+>
+> **3\.** An explicit symmetric equilibrium $`p^*`$ over $`\mathbb Q(\sqrt2)`$, depending only on the dimensions and tolerance $`\epsilon`$ (not on the input coefficients), is supplied. The maximum expected common payoff on symmetric profiles is $`1/2`$, attained at $`p^*`$.
+>
+> **4\.** There is an effective rational decoding map from $`\mathcal E_\mathbb Q(A)`$ onto the common rational zero set of the $`q_j`$. Every nonempty fiber is infinite. In particular, $`\mathcal E_\mathbb Q(A)\ne\varnothing`$ if and only if the input quadratic system has a rational solution.
+>
+> **5\.** The rational symmetric equilibria are exactly the rational symmetric profiles of common expected payoff $`1/2`$.
+>
+> One can take $`N=n+10+2(s+3)+1`$ actions. The construction is unconditional; the undecidability conclusion below uses the indicated arithmetic input.
+
+**Corollary** (Undecidability and height) · `cor:dec`
+
+> Accept OpenAI family 004 as catalogued in ProveIt [h10]. For any fixed rational $`\epsilon,\eta`$ in the above ranges, the exact rational symmetric Nash equilibrium existence problem is undecidable, even under all the promises of Theorem [thm:main], and even when the real equilibrium $`p^*`$ is provided as part of the instance. Accepting the same source's degree refinement, it has Turing degree $`0'`$ in the promise-oracle sense. No total computable function of the length of an explicit game description bounds the least common denominator of a rational symmetric equilibrium on soluble instances of the constructed family.
+
+**Theorem** (Marked equilibrium universality) · `thm:marked`
+
+> Let $`S\subseteq\mathbb Q^\ell\cap\lbrace y:\lVert y\rVert\le 1/4\rbrace`$ be Diophantine over $`\mathbb Q`$, given by an existential polynomial presentation and with the stated boundedness promise. There is an effective four-player game with the same support, near-uniformity, payoff and real-witness promises of Theorem [thm:main], and designated action indices $`J=(j_1,\ldots,j_\ell)`$ and a rational $`r\gt 0`$, such that
+>
+> ```math
+> \pi(p)=\frac{(p_{j_1}-1/N,\ldots,p_{j_\ell}-1/N)}r,
+>  \qquad
+>  \pi(\mathcal E_\mathbb Q(A))=S,
+>  \quad \pi(\overline{\mathcal E_\mathbb Q(A)})=\overline S.
+> ```
+>
+> Closures are Euclidean, including the empty set. Every nonempty rational fiber is infinite.
+
+**Corollary** (Noncomputable and fractal equilibrium closure) · `cor:fractal`
+
+> Accept the fractal rational-point closure result of the ProveIt octic package [octic], including its additional integer-definability premise. For any fixed rational $`\epsilon,\eta`$ as above there exists a single finite four-player anonymous rational team game satisfying the same promises and having rational symmetric equilibria, whose rational symmetric equilibrium closure has exactly continuum-many connected components. The supremum of one of its action probabilities on the rational symmetric equilibria has Turing degree $`0'`$. Consequently this closure is not a computable compact set in the representation by finite rational Hausdorff nets.
+
+**Proposition** (Strict inward direction away from uniformity) · `prop:radial`
+
+> For every point of the simplex with $`\lVert \xi\rVert\ge\delta`$, the derivative toward its uniform point satisfies $`D\gt 0`$.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ## reconstruction_and_bath_research_2026-12-01
 
 **Gamma universality and infinite mean observation cost in disordered tree reconstruction — A weak-disorder theorem for four-state broadcasting** — [`disordered_tree_reconstruction.tex`](packages/reconstruction_and_bath_research_2026-12-01/disordered_tree_reconstruction.tex)
@@ -10238,6 +11444,98 @@ Packet notes: [`README.txt`](packages/renewal_and_convexity_2026-12-01/README.tx
 > In the common limiting environment, the iterated-logarithm constants are $`\pm h_A`$, and $`\log F_{A_i,U}/h_{A_i}-\log F_{A_j,U}/h_{A_j}=O_U(\log(2+t))`$.
 
 <sub>Also in `probability/renewal_small_balls.tex`, not listed: 3 lemmas, 1 remark.</sub>
+
+## repeated_prime_splitting
+
+**A Gaussian–Gumbel transition in repeated prime splitting — Two-scale arithmetic extreme values and a strong rare-pattern reduction** — [`repeated_prime_splitting.tex`](packages/repeated_prime_splitting/repeated_prime_splitting.tex)
+
+Packet notes: [`README.md`](packages/repeated_prime_splitting/README.md).
+
+**Theorem** (Strong reduction to $`r+1`$ patterns) · `th:couple`
+
+> Suppose $`1\le k_r\le C\log r`$ for a fixed $`C\gt 0`$ and all sufficiently large $`r`$. Let $`A_r\sim\mathop{\mathrm{Gamma}}(k_r,1)`$ and $`B_r=\max_{1\le i\le r}G_{r,i}`$ where the $`G_{r,i}\sim\mathop{\mathrm{Gamma}}(k_r,3)`$ and all $`r+1`$ gamma variables are independent (shape, rate convention). There is a coupling in which
+>
+> ```math
+> \mathbb P\lbrace J_r^{(k)}=\lceil N\max(A_r,B_r)\rceil\rbrace =1-o(1),\qquad
+>  \mathbb E\left|J_r^{(k)}/N-\max(A_r,B_r)\right|^p=o(1)
+> ```
+>
+> for every fixed real $`p\gt 0`$. With probability $`1-o(1)`$ the label completed last is either the all-$`\mathrm I`$ pattern (represented by $`A_r`$) or a pattern with precisely one $`D`$ and otherwise $`\mathrm I`$ (represented by the corresponding $`G_{r,i}`$), and the same label wins in the coupled experiment.
+>
+> In particular, writing $`t\ge0`$, the distribution is uniformly approximated by
+>
+> ```math
+> \sup_{t\ge0}\left|\mathbb P\lbrace J_r^{(k)}/N\le t\rbrace
+>  -(1-S_k(t))(1-S_k(3t))^r\right|=o(1).
+> ```
+
+*Proof uses an imported input. Proved in Strong rare-pattern reduction section, using imported local model estimates (accepted from source, not reproved).*
+
+**Theorem** (Repetition phase diagram) · `th:phase`
+
+> Let $`c_*=1/(2-\log 3)=1.1094005248\ldots`$. For $`c\gt 0`$ let $`a(c)\gt c`$ be the unique solution of
+>
+> ```math
+> a-c-c\log(a/c)=1;
+> ```
+>
+> set $`a(0)=1`$. If $`k/L\to c\lt \infty`$, then
+>
+> ```math
+> m_r/L\to a(c)/3,\quad s_r\to\frac{1}{3(1-c/a(c))},\qquad
+>  J_r^{(k)}/(NL)\xrightarrow{\mathbb P}\max\lbrace c,a(c)/3\rbrace .
+> ```
+>
+> More precisely, with $`G`$ a standard Gumbel variable and $`Z`$ standard normal:
+>
+> **•** If $`0\le c\lt c_*`$, then $`(J_r^{(k)}/N-m_r)/s_r\Rightarrow G`$. A one-$`D`$ pattern is last with probability tending to one.
+>
+> **•** If $`c_*\lt c\lt \infty`$, then $`(J_r^{(k)}/N-k)/\sqrt{k}\Rightarrow Z`$. The all-$`\mathrm I`$ pattern is last with probability tending to one.
+>
+> **•** If $`k/L\to\infty`$ (with no upper bound on the sequence $`k_r`$), the same Gaussian conclusion and last-pattern conclusion hold.
+>
+> In the first two cases, convergence also holds for every fixed absolute moment and for every fixed nonnegative integer ordinary moment of the displayed normalized variables. No moment convergence is asserted in the unrestricted third case.
+
+**Theorem** (Two-scale crossover) · `th:cross`
+
+> Suppose $`k=c_*L+\beta\sqrt L+o(\sqrt L)`$ for a fixed $`\beta\in\mathbb R`$. Set
+>
+> ```math
+> \kappa=1-\tfrac12\log 3,\qquad d=-\kappa\beta/\sqrt{c_*}.
+> ```
+>
+> Then $`m_r=c_*L+\tfrac12\log 3\,\beta\sqrt L+o(\sqrt L)`$ and $`s_r\to1/2`$. On the coarse scale,
+>
+> ```math
+> \frac{J_r^{(k)}/N-k}{\sqrt{k}}\Rightarrow \max(Z,d).
+> ```
+>
+> All fixed absolute and ordinary moments converge as in Theorem [th:phase]. On the fine scale, for every fixed real $`x`$,
+>
+> ```math
+> \mathbb P\left\lbrace \frac{J_r^{(k)}/N-m_r}{s_r}\le x\right\rbrace
+>  \longrightarrow \Phi(d)\exp(-\mathrm e^{-x}),
+> ```
+>
+> where $`\Phi`$ is the standard normal CDF. This is a subprobability CDF on the real line; the remaining mass escapes to $`+\infty`$ on this scale. The all-$`\mathrm I`$ pattern wins with limiting probability $`1-\Phi(d)`$; conditional on a one-$`D`$ pattern winning, the fine-scale completion time converges to standard Gumbel. The coarse-scale limit has an atom of mass $`\Phi(d)`$ at $`d`$ and agrees with the standard normal law above $`d`$.
+
+**Corollary** (Fixed repetitions and prime magnitudes) · `cor:fixed`
+
+> For every fixed positive integer $`k`$, the variable
+>
+> ```math
+> 3J_r^{(k)}/24^r-\log r-(k-1)\log\log r+\log((k-1)!)
+> ```
+>
+> converges to standard Gumbel, with all fixed moments. In particular the source's $`k=1`$ law is recovered. If $`k/\log r\to c\lt \infty`$, then, in the specified iterated probability limit,
+>
+> ```math
+> \frac{M_{r,T}^{(k)}}{24^r r\log 24\,\log r}\longrightarrow\max\lbrace c,a(c)/3\rbrace .
+> ```
+>
+> If $`k/\log r\to\infty`$, then $`M_{r,T}^{(k)}/(24^r k\log(24^r k))\to1`$ in the same sense.
+
+<sub>Also in `repeated_prime_splitting.tex`, not listed: 3 lemmas.</sub>
 
 ## research_theorems_2026-11-30
 
