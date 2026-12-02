@@ -40,12 +40,8 @@ theorem inst2_rB (d m : PTm n) : inst2 rB d m = sg (monus d one) * eqb (rem m d)
 abbrev rgh (Z m : PTm n) : PTm n := eqb (ap2 (sumF rB) Z m) zero
 
 /-- `[d ≥ 2] = 1` for `d ≥ 2`. -/
-theorem two_le_sg {d : PTm n} (h2 : Γ ⊢[PRAAx] le two d) : Γ ⊢[PRAAx] sg (monus d one) ≐ one := by
-  have e : Γ ⊢[PRAAx] d ≐ succ (succ (monus d two)) :=
-    (eq_add_of_le h2).eqTrans (by ipra_ring)
-  have m1 : Γ ⊢[PRAAx] monus d one ≐ succ (monus d two) :=
-    (congrMonus e (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
-  exact (congrSg m1).eqTrans (sg_succ _)
+theorem two_le_sg {d : PTm n} (h2 : Γ ⊢[PRAAx] le two d) : Γ ⊢[PRAAx] sg (monus d one) ≐ one :=
+  Totatives.sg_lt h2
 
 /-- If no `d` with `2 ≤ d < Z` divides `m`, then `[d ∣ m] = 0` for each such `d`. -/
 theorem no_div {Z m d : PTm n} (hr : Γ ⊢[PRAAx] ap2 (sumF rB) Z m ≐ zero) (hd : Γ ⊢[PRAAx] lt d Z)
@@ -79,20 +75,13 @@ theorem rough_pt (u : PTm 2) {Z m y d : PTm n} (hz : Γ ⊢[PRAAx] inst2 u zero 
       (congrInst2 u Prf.hyp0 (.eqRefl _)).eqTrans (hz.wk (ψ := d ≐ zero))
     exact (mul_eq_zero_of_right u0).eqTrans
       (mul_eq_zero_of_right u0).eqSymm
-  · refine .orE (eq_or_ne d one) ?_ ?_
-    · let C : List (Fm PTm n) := (d ≐ one) :: (d ≐ succ (pred d)) :: Γ
-      have h1 : C ⊢[PRAAx] d ≐ one := Prf.hyp0
-      have e1 : C ⊢[PRAAx] eqb (rem m d) zero ≐ one :=
-        (congrEqb' (congrAp2 remF (.eqRefl _) h1) (.eqRefl _)).eqTrans (eqb_of_eq (rem_one m))
-      have e2 : C ⊢[PRAAx] eqb one d ≐ one := eqb_of_eq h1.eqSymm
-      exact congrMul (e1.eqTrans e2.eqSymm) (.eqRefl _)
-    · let C : List (Fm PTm n) := neg (d ≐ one) :: (d ≐ succ (pred d)) :: Γ
-      have hne : C ⊢[PRAAx] neg (d ≐ one) := Prf.hyp0
-      have hd1 : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-      have h2 : C ⊢[PRAAx] le two d := two_le_of hd1 hne
-      have z1 : C ⊢[PRAAx] eqb (rem m d) zero ≐ zero := no_div hr.wk.wk hd.wk.wk h2
-      have z2 : C ⊢[PRAAx] eqb one d ≐ zero := eqb_of_ne (Order.ne_symm hne)
-      exact (zero_mul_l z1 _).eqTrans (zero_mul_l z2 _).eqSymm
+  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
+    have dpos : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
+    refine congrMul (GcdFiber.eqb_iff (.impI ?_) (.impI ?_)) (.eqRefl _)
+    · refine (le_antisymm ?_ (Common.one_le_of_pos dpos.wk)).eqSymm
+      refine .orE (lt_or_le one d) ?_ Prf.hyp0
+      exact .botE _ (.impE (Valuation.ne_of_eqb_zero (no_div hr.wk.wk.wk hd.wk.wk.wk Prf.hyp0)) Prf.hyp1)
+    · exact (congrAp2 remF (.eqRefl _) Prf.hyp0.eqSymm).eqTrans (rem_one m)
 
 /-- For `Z ≥ 2`, a body with `u(0) = 0` and `m` without divisors in `[2, Z)`:
 `Σ_{d<Z} [d ∣ m] u(d) = u(1)`. -/
