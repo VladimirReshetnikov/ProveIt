@@ -51,10 +51,8 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 /-! ## Target 3: `c ≤ |P − M| + |(c + M) − P|` -/
 
 /-- `c ≤ |P − M| + |(c + M) − P|` for all naturals `c, P, M` (`gev_one_le` is `c = 1`). -/
-theorem gev_c_le (c P M : PTm k) : Γ ⊢[PRAAx] le c (absd P M + absd (c + M) P) := by
-  have h₁ := AbsDiff.le_absd_l (Γ := Γ) (c + M) P
-  have h₂ := AbsDiff.le_absd_l (Γ := Γ) P M
-  ipra_le sl h₁ + sl h₂
+theorem gev_c_le (c P M : PTm k) : Γ ⊢[PRAAx] le c (absd P M + absd (c + M) P) :=
+  gev_scaled_triangle c P M
 
 /-! ## Target 5: the residual test -/
 
@@ -169,18 +167,14 @@ theorem ga_certificate_scaled (up um vp vm χp χm : PTm 2) (c : PTm k) {q u v t
           (pairT (pairT c q) (gaPar q u v))) := by
   let xp := gaSPosB up um vp vm
   let xm := gaSNegB up um vp vm
-  let productParam := gaPar q u v
-  let residualParam := pairT (pairT c q) productParam
-  have hP := ga_eval_subsc_pos xp xm χp χm (c := c) (w := productParam) hq h1P
-  have hM := ga_eval_subsc_neg xp xm χp χm (c := c) (w := productParam) hq h1M
-  have hR := le_congr (ga_absd_congr hP hM) (.eqRefl _)
-    (ga_eval_le_norm (gaSubScPB xm) (gaSubNB xp) χp χm (u := residualParam) hb)
-  have hV := ga_eval_le_norm vp vm χp χm (u := v) hb
-  refine le_trans (gev_c_le c _ _) (Common.add_le_add (le_trans ?_ (mul_le_mul_left _ hV)) hR)
-  refine le_congr
-    (ga_absd_congr (ga_eval_mul_pos up um vp vm χp χm (u := u) (v := v) hq hmP hmM)
-      (ga_eval_mul_neg up um vp vm χp χm (u := u) (v := v) hq hmP hmM)).eqSymm (.eqRefl _) ?_
-  exact absd_mul_le _ _ _ _
+  let w := gaPar q u v
+  exact gev_certificate_bound
+    (ga_eval_mul_pos up um vp vm χp χm (u := u) (v := v) hq hmP hmM)
+    (ga_eval_mul_neg up um vp vm χp χm (u := u) (v := v) hq hmP hmM)
+    (ga_eval_subsc_pos xp xm χp χm (c := c) (w := w) hq h1P)
+    (ga_eval_subsc_neg xp xm χp χm (c := c) (w := w) hq h1M)
+    (ga_eval_le_norm vp vm χp χm (u := v) hb)
+    (ga_eval_le_norm (gaSubScPB xm) (gaSubNB xp) χp χm (u := pairT (pairT c q) w) hb)
 
 /-! ## Target 6: the verifier's statement -/
 

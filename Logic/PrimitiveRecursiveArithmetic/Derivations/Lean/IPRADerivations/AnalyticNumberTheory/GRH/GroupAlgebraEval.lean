@@ -566,11 +566,26 @@ theorem ga_eval_mul_neg (fp fm gp gm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ
 
 /-! ## Target 6: the group certificate inequality -/
 
-/-- `1 ≤ |P − M| + |(1 + M) − P|` for all naturals `P, M`. -/
-theorem gev_one_le (P M : PTm k) : Γ ⊢[PRAAx] le (succ zero) (absd P M + absd (succ zero + M) P) := by
-  have h₁ := AbsDiff.le_absd_l (Γ := Γ) (succ zero + M) P
+/-- The sum of the absolute evaluated product and residual bounds the scalar `c` of the unit. -/
+theorem gev_scaled_triangle (c P M : PTm k) : Γ ⊢[PRAAx] le c (absd P M + absd (c + M) P) := by
+  have h₁ := AbsDiff.le_absd_l (Γ := Γ) (c + M) P
   have h₂ := AbsDiff.le_absd_l (Γ := Γ) P M
   ipra_le sl h₁ + sl h₂
+
+/-- `1 ≤ |P − M| + |(1 + M) − P|` for all naturals `P, M`. -/
+theorem gev_one_le (P M : PTm k) : Γ ⊢[PRAAx] le (succ zero) (absd P M + absd (succ zero + M) P) :=
+  gev_scaled_triangle (succ zero) P M
+
+/-- Combine the signed product and residual evaluations with the two norm bounds. -/
+theorem gev_certificate_bound {c P M up um vp vm rp rm V R : PTm k}
+    (hPm : Γ ⊢[PRAAx] P ≐ up * vp + um * vm) (hMm : Γ ⊢[PRAAx] M ≐ up * vm + um * vp)
+    (hRp : Γ ⊢[PRAAx] rp ≐ c + M) (hRm : Γ ⊢[PRAAx] rm ≐ P)
+    (hV : Γ ⊢[PRAAx] le (absd vp vm) V) (hR : Γ ⊢[PRAAx] le (absd rp rm) R) :
+    Γ ⊢[PRAAx] le c (absd up um * V + R) := by
+  have hm := le_congr (ga_absd_congr hPm hMm).eqSymm (.eqRefl _) (absd_mul_le up um vp vm)
+  have hr := le_congr (ga_absd_congr hRp hRm) (.eqRefl _) hR
+  exact le_trans (gev_scaled_triangle c P M)
+    (Common.add_le_add (le_trans hm (mul_le_mul_left (absd up um) hV)) hr)
 
 /-- Target 6 (`dsk:group-algebra`, real characters): with `X = U ∗ V` the signed product,
 `1 ≤ |evP U − evM U| · ‖V‖₁ + ‖e − X‖₁`, the multiplied-out form of
@@ -593,44 +608,16 @@ theorem ga_certificate (up um vp vm χp χm : PTm 2) {q u v t : PTm k} (hq : Γ 
     Γ ⊢[PRAAx] le (succ zero)
       (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * gaNorm vp vm q v +
         gaNorm (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) q (pairT q (gaPar q u v))) := by
-  have hPm : Γ ⊢[PRAAx] evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t ≐
-      evP up um χp χm q u t * evP vp vm χp χm q v t + evM up um χp χm q u t * evM vp vm χp χm q v t :=
-    ga_eval_mul_pos up um vp vm χp χm hq hmP hmM
-  have hMm : Γ ⊢[PRAAx] evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t ≐
-      evP up um χp χm q u t * evM vp vm χp χm q v t + evM up um χp χm q u t * evP vp vm χp χm q v t :=
-    ga_eval_mul_neg up um vp vm χp χm hq hmP hmM
-  have hsP : Γ ⊢[PRAAx] evP (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q
-        (pairT q (gaPar q u v)) t ≐
-      succ zero + evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t :=
-    ga_eval_sub_pos (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm hq h1P
-  have hsM : Γ ⊢[PRAAx] evM (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q
-        (pairT q (gaPar q u v)) t ≐
-      evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t :=
-    ga_eval_sub_neg (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm hq h1M
-  have hnE : Γ ⊢[PRAAx] le
-      (absd (evP (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q (pairT q (gaPar q u v)) t)
-        (evM (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm q (pairT q (gaPar q u v)) t))
-      (gaNorm (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) q (pairT q (gaPar q u v))) :=
-    ga_eval_le_norm (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) χp χm hb
-  have hnV : Γ ⊢[PRAAx] le (absd (evP vp vm χp χm q v t) (evM vp vm χp χm q v t)) (gaNorm vp vm q v) :=
-    ga_eval_le_norm vp vm χp χm hb
-  have hE : Γ ⊢[PRAAx] le
-      (absd (succ zero + evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-        (evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t))
-      (gaNorm (gaSubPB (gaSNegB up um vp vm)) (gaSubNB (gaSPosB up um vp vm)) q (pairT q (gaPar q u v))) :=
-    le_congr (ga_absd_congr hsP hsM) (.eqRefl _) hnE
-  have hX : Γ ⊢[PRAAx] le
-      (absd (evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-        (evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t))
-      (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * absd (evP vp vm χp χm q v t) (evM vp vm χp χm q v t)) :=
-    le_congr (ga_absd_congr hPm hMm).eqSymm (.eqRefl _)
-      (absd_mul_le (evP up um χp χm q u t) (evM up um χp χm q u t) (evP vp vm χp χm q v t) (evM vp vm χp χm q v t))
-  have hUV : Γ ⊢[PRAAx] le
-      (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * absd (evP vp vm χp χm q v t) (evM vp vm χp χm q v t))
-      (absd (evP up um χp χm q u t) (evM up um χp χm q u t) * gaNorm vp vm q v) :=
-    mul_le_mul_left (absd (evP up um χp χm q u t) (evM up um χp χm q u t)) hnV
-  have h1 := gev_one_le (Γ := Γ) (evP (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-    (evM (gaSPosB up um vp vm) (gaSNegB up um vp vm) χp χm q (gaPar q u v) t)
-  exact le_trans h1 (Common.add_le_add (le_trans hX hUV) hE)
+  let xp := gaSPosB up um vp vm
+  let xm := gaSNegB up um vp vm
+  let w := gaPar q u v
+  exact gev_certificate_bound
+    (ga_eval_mul_pos up um vp vm χp χm (u := u) (v := v) hq hmP hmM)
+    (ga_eval_mul_neg up um vp vm χp χm (u := u) (v := v) hq hmP hmM)
+    (ga_eval_sub_pos xp xm χp χm (w := w) hq h1P)
+    (ga_eval_sub_neg xp xm χp χm (w := w) hq h1M)
+    (ga_eval_le_norm vp vm χp χm (u := v) hb)
+    (ga_eval_le_norm (gaSubPB xm) (gaSubNB xp) χp χm (u := pairT q w) hb)
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
