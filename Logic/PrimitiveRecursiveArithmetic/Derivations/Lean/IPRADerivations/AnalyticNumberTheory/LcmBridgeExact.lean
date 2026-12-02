@@ -19,10 +19,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeExact
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP pw_pos' cof_eq)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos lcm_valuation pdvd_of_val_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos pdvd_of_val_pos
+  one_le_val_of_prime_le prime_le_of_val_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss (LD)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg)
-open LeanProofs.IPRA.Signum (sg sg_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,13 +42,8 @@ abbrev eL (i P : PTm n) : PTm n := isP i * eqb (rem (lcmu P) i) zero
 
 /-- A prime `q ≤ P` has `v_q(L) ≥ 1`. -/
 theorem val_pos_low {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hiP : Γ ⊢[PRAAx] le i P) :
-    Γ ⊢[PRAAx] val i (lcmu P) ≐ succ (pred (val i (lcmu P))) := by
-  have I2 := Prf.andE₂ (lcm_valuation hi P)
-  refine .orE (zero_or_succ (val i (lcmu P))) ?_ Prf.hyp0
-  have e1 : ((val i (lcmu P) ≐ zero) :: Γ) ⊢[PRAAx] ex i P ≐ i :=
-    (congrAp2 powF (congrSucc Prf.hyp0) (.eqRefl i)).eqTrans
-      (pw_one i)
-  exact le_lt_absurd _ hiP.wk (le_congr (.eqRefl _) e1 I2.wk)
+    Γ ⊢[PRAAx] val i (lcmu P) ≐ succ (pred (val i (lcmu P))) :=
+  Common.pos_of_one_le (one_le_val_of_prime_le hi hiP)
 
 theorem e_low {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hiP : Γ ⊢[PRAAx] le i P) :
     Γ ⊢[PRAAx] eqb (rem (lcmu P) i) zero ≐ one :=
@@ -60,15 +55,8 @@ theorem e_high {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hPi : Γ ⊢[PRAAx] l
   let C : List (Fm PTm n) := (rem (lcmu P) i ≐ zero) :: Γ
   have hp2 : C ⊢[PRAAx] le two i := (prime_two hi).wk
   have hd : C ⊢[PRAAx] dvd (pw i one) (lcmu P) := dvd_congr_left (pw_one i).eqSymm Prf.hyp0
-  have l1 := (WeightedMangoldt.dvd_iff_le_val hp2 (lcmu_pos P)).1 hd
-  have vp := BinomialThree.pos_of_one_le l1
-  have I1 := Prf.andE₁ (lcm_valuation (Γ := C) hi.wk P)
-  have s1 : C ⊢[PRAAx] sg (val i (lcmu P)) ≐ one := (congrSg vp).eqTrans (sg_succ _)
-  have a : C ⊢[PRAAx] le (pw i (val i (lcmu P))) P :=
-    le_congr ((congrMul s1 (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) I1
-  have b : C ⊢[PRAAx] le i (pw i (val i (lcmu P))) :=
-    le_base_pw l1
-  exact le_lt_absurd _ (le_trans b a) hPi.wk
+  have exponent := (WeightedMangoldt.dvd_iff_le_val hp2 (lcmu_pos P)).1 hd
+  exact le_lt_absurd _ (prime_le_of_val_pos hi.wk (Common.pos_of_one_le exponent)) hPi.wk
 
 /-! ## Exactness -/
 

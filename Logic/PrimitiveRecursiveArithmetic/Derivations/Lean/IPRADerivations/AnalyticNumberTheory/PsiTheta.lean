@@ -23,7 +23,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ellB Lw inst2_ell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP val)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (Psi lcmu lcmuF lcmu_dvd lcmu_pos psi_lcm
-  pw_val_le_of_pos val_le_of_lt_pow)
+  pw_val_le_of_pos val_le_of_lt_pow val_zero_of_lt_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrVal zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (thB inst2_thB Theta split_at wt_at)
@@ -42,7 +42,7 @@ theorem pe_le {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
 
 theorem v_tail {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hNp : Γ ⊢[PRAAx] lt N p) :
     Γ ⊢[PRAAx] val p (lcmu N) ≐ zero :=
-  le_antisymm (val_le_of_lt_pow hp (lt_congr (.eqRefl _) (pw_one p).eqSymm hNp)) (zero_le _)
+  val_zero_of_lt_prime hp hNp
 
 theorem v_mid {p N r : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hrp : Γ ⊢[PRAAx] le (succ r) p)
     (hr : Γ ⊢[PRAAx] lt N (succ r * succ r)) : Γ ⊢[PRAAx] le (val p (lcmu N)) one :=

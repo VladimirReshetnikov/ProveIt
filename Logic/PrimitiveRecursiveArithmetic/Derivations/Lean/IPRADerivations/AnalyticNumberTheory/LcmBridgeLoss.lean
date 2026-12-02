@@ -30,6 +30,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeLoss
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (one_le_val_of_prime_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 
@@ -52,44 +53,30 @@ theorem u_zero {i P : PTm n} (h : Γ ⊢[PRAAx] isP i ≐ zero) (c : PTm n) :
     Γ ⊢[PRAAx] c * (isP i * quo (LD P) (ex i P)) ≐ zero :=
   mul_eq_zero_of_right (mul_eq_zero_of_left h)
 
-/-- `P u_i ≤ L²`. -/
-theorem uA (i P : PTm n) : Γ ⊢[PRAAx] le (P * (isP i * quo (LD P) (ex i P))) (LD P) := by
-  refine .orE (isP_01 i) (le_congr (u_zero Prf.hyp0 P).eqSymm (.eqRefl _) (zero_le _)) ?_
+/-- A bound by the next prime power scales the corresponding quotient. -/
+private theorem u_bound {i P c : PTm n}
+    (h : ((isP i ≐ one) :: Γ) ⊢[PRAAx] le c (ex i P)) :
+    Γ ⊢[PRAAx] le (c * (isP i * quo (LD P) (ex i P))) (LD P) := by
+  refine .orE (isP_01 i) (le_congr (u_zero Prf.hyp0 c).eqSymm (.eqRefl _) (zero_le _)) ?_
   let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
   have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
-  have I2 := Prf.andE₂ (lcm_valuation hi P)
   have dpos := pw_pos' (p_pos (prime_two hi)) (succ (val i (lcmu P)))
-  have q := SymmetryPointwise.quo_mul_le (x := LD P) dpos
-  have a := le_mul_mono (le_refl (quo (LD P) (ex i P))) (le_of_lt I2)
-  refine le_congr ?_ (.eqRefl _) (le_trans a q)
-  ipra_lc (-(𝔞 P * 𝔞 (quo (LD P) (ex i P)))) * natEq (Prf.hyp0 : C ⊢[PRAAx] isP i ≐ one)
+  have scaled := le_trans (mul_le_mul_right (quo (LD P) (ex i P)) h) (Division.mul_quo_le dpos)
+  have indicator : C ⊢[PRAAx] isP i * quo (LD P) (ex i P) ≐ quo (LD P) (ex i P) :=
+    (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
+  exact le_congr (congrMul (.eqRefl _) indicator.eqSymm) (.eqRefl _) scaled
+
+/-- `P u_i ≤ L²`. -/
+theorem uA (i P : PTm n) : Γ ⊢[PRAAx] le (P * (isP i * quo (LD P) (ex i P))) (LD P) :=
+  u_bound (le_of_lt (lcm_valuation (prime_of_isP Prf.hyp0) P).andE₂)
 
 /-- `i² u_i ≤ L²` for `i ≤ P`. -/
 theorem uB_sq {i P : PTm n} (hiP : Γ ⊢[PRAAx] le i P) :
     Γ ⊢[PRAAx] le (i * i * (isP i * quo (LD P) (ex i P))) (LD P) := by
-  refine .orE (isP_01 i) (le_congr (u_zero Prf.hyp0 (i * i)).eqSymm (.eqRefl _) (zero_le _)) ?_
-  let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
-  have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
-  have ipos := p_pos (prime_two hi)
-  have I2 := Prf.andE₂ (lcm_valuation hi P)
-  have dpos := pw_pos' ipos (succ (val i (lcmu P)))
-  have q := SymmetryPointwise.quo_mul_le (x := LD P) dpos
-  -- `v_i(L) ≥ 1`, so `i² ≤ i^{v+1}`
-  have ii : C ⊢[PRAAx] le (i * i) (ex i P) := by
-    refine .orE (zero_or_succ (val i (lcmu P))) ?_ ?_
-    · have e1 : ((val i (lcmu P) ≐ zero) :: C) ⊢[PRAAx] ex i P ≐ i :=
-        (congrAp2 powF (congrSucc Prf.hyp0) (.eqRefl i)).eqTrans
-          (pw_one i)
-      exact le_lt_absurd _ hiP.wk.wk (le_congr (.eqRefl _) e1 I2.wk)
-    · let C' : List (Fm PTm n) := (val i (lcmu P) ≐ succ (pred (val i (lcmu P)))) :: C
-      have h2 : C' ⊢[PRAAx] le (succ (succ zero)) (succ (val i (lcmu P))) :=
-        Order.succ_le_succ (Common.one_le_of_pos Prf.hyp0)
-      have p2 : C' ⊢[PRAAx] pw i (succ (succ zero)) ≐ i * i :=
-        (pw_succ i (succ zero)).eqTrans (congrMul (pw_one i) (.eqRefl _))
-      exact le_congr p2 (.eqRefl _) (PowerCleared.pw_le_exp ipos.wk h2)
-  have a := le_mul_mono ii (le_refl (quo (LD P) (ex i P)))
-  refine le_congr ?_ (.eqRefl _) (le_trans a (le_congr (mul_comm _ _) (.eqRefl _) q))
-  ipra_lc (-(𝔞 i * 𝔞 i * 𝔞 (quo (LD P) (ex i P)))) * natEq (Prf.hyp0 : C ⊢[PRAAx] isP i ≐ one)
+  refine u_bound ?_
+  have hi : ((isP i ≐ one) :: Γ) ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
+  have exponent := Order.succ_le_succ (one_le_val_of_prime_le hi hiP.wk)
+  exact le_congr (Common.pw_two i) (.eqRefl _) (PowerCleared.pw_le_exp (p_pos (prime_two hi)) exponent)
 
 /-! ## The running bound -/
 

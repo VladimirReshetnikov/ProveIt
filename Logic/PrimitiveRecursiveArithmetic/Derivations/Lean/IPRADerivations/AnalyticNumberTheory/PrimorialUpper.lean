@@ -33,6 +33,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero f_one f_pos one_le_pos two_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_val_le PE XE val_PE inst2_XE inst2_PE PE_pos
   binom_val_ge)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (one_le_val_of_prime_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (prim inst2_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg isP_zero)
@@ -108,20 +109,8 @@ theorem val_two_zero {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx]
 theorem val_odd_pos {q j : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h1 : Γ ⊢[PRAAx] lt (succ (succ j)) q)
     (h2 : Γ ⊢[PRAAx] le q (two * succ (succ j))) :
     Γ ⊢[PRAAx] le one (val q (binom (succ (two * succ j)) (succ j))) := by
-  have hq2 := prime_two hq
-  have qpos := p_pos hq2
   have g := binom_val_ge hq h2
-  have I2 := Prf.andE₂ (lcm_valuation hq (two * succ (succ j)))
-  have big : Γ ⊢[PRAAx] lt (succ (succ j)) (pw q (val q (lcmu (two * succ (succ j))))) := by
-    refine .orE (zero_or_succ (val q (lcmu (two * succ (succ j))))) ?_ ?_
-    · have e0 : ((val q (lcmu (two * succ (succ j))) ≐ zero) :: Γ) ⊢[PRAAx]
-          pw q (succ (val q (lcmu (two * succ (succ j))))) ≐ q :=
-        (congrPw (.eqRefl _) (congrSucc Prf.hyp0)).eqTrans (pw_one q)
-      exact le_lt_absurd _ h2.wk (le_congr (.eqRefl _) e0 I2.wk)
-    · have ge : ((val q (lcmu (two * succ (succ j))) ≐ succ (pred (val q (lcmu (two * succ (succ j)))))) :: Γ)
-          ⊢[PRAAx] le q (pw q (val q (lcmu (two * succ (succ j))))) :=
-        le_congr qpos.wk.eqSymm (congrPw qpos.wk.eqSymm Prf.hyp0.eqSymm) (le_self_pw (pred q) _)
-      exact lt_of_lt_of_le h1.wk ge
+  have big := lt_of_lt_of_le h1 (le_base_pw (one_le_val_of_prime_le hq h2))
   have v1 : Γ ⊢[PRAAx] le one (val q (cb (succ (succ j)))) := le_congr (sg_lt big) (.eqRefl _) g
   have l2 : Γ ⊢[PRAAx] le two (succ (succ j)) := le_of_eq_add (d := j) (by ipra_ring)
   have vm := (val_congr q (cb_succ_odd (Γ := Γ) (succ j))).eqTrans (val_mul hq two_pos' (odd_binom_pos (succ j)))

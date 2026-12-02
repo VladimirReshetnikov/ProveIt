@@ -33,10 +33,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeExact (prod_mul eL e_low e_hi
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (PP eB inst2_e F₂ mul_one')
 open LeanProofs.IPRA.AnalyticNumberTheory.SigmaProduct (G inst2_G sigma_product monus_succ_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (NegR Uup Uud Uum uud_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (fB reconstruct one_le_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (fB reconstruct)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (val_zero_of_lt_prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
-open LeanProofs.IPRA.Signum (sg sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -165,16 +166,8 @@ theorem cy (P : PTm n) :
 
 /-- A prime `q > P` has `v_q(L) = 0`. -/
 theorem val_zero_high {i P : PTm n} (hi : Γ ⊢[PRAAx] prime i) (hPi : Γ ⊢[PRAAx] lt P i) :
-    Γ ⊢[PRAAx] val i (lcmu P) ≐ zero := by
-  refine .orE (zero_or_succ (val i (lcmu P))) Prf.hyp0 ?_
-  let C : List (Fm PTm n) := (val i (lcmu P) ≐ succ (pred (val i (lcmu P)))) :: Γ
-  have I1 := Prf.andE₁ (lcm_valuation (Γ := C) hi.wk P)
-  have s1 : C ⊢[PRAAx] sg (val i (lcmu P)) ≐ one := (congrSg Prf.hyp0).eqTrans (sg_succ _)
-  have a : C ⊢[PRAAx] le (pw i (val i (lcmu P))) P :=
-    le_congr ((congrMul s1 (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) I1
-  have b : C ⊢[PRAAx] le i (pw i (val i (lcmu P))) :=
-    le_base_pw (one_le_pos Prf.hyp0)
-  exact le_lt_absurd _ (le_trans b a) hPi.wk
+    Γ ⊢[PRAAx] val i (lcmu P) ≐ zero :=
+  val_zero_of_lt_prime hi hPi
 
 theorem v_point (i P : PTm n) :
     Γ ⊢[PRAAx] pw (pw i (val i (lcmu P))) (eL i P) ≐ pw i (isP i * val i (lcmu P)) := by

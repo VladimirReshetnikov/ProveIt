@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos' lt_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (R fB f_zero f_one f_pos R_pos R_succ reconstruct subst_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu Inv lcm_valuation lcmu_pos pw_val_le_of_pos le_val_of_pow_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu Inv lcm_valuation lcmu_pos pw_val_le_of_pos one_le_val_of_prime_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_fact_factor)
 open LeanProofs.IPRA.Combinatorics.Catalan (cb cb_fact)
@@ -356,9 +356,7 @@ theorem binom_val_ge {q k : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hqk : Γ ⊢[PR
   · exact le_congr (sg_le Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
   let C : List (Fm PTm n) := lt k (pw q (val q (lcmu (two * k)))) :: Γ
   have hk : C ⊢[PRAAx] lt k (pw q (val q (lcmu (two * k)))) := Prf.hyp0
-  have hpower := le_congr (pw_one (Γ := Γ) q).eqSymm (.eqRefl _) hqk
-  have epos : C ⊢[PRAAx] val q (lcmu (two * k)) ≐ succ (pred (val q (lcmu (two * k)))) :=
-    Common.pos_of_one_le (le_val_of_pow_le hq.wk hpower.wk)
+  have epos := Common.pos_of_one_le (one_le_val_of_prime_le hq.wk hqk.wk : C ⊢[PRAAx] _)
   have pe : C ⊢[PRAAx] le (pw q (val q (lcmu (two * k)))) (two * k) := pw_val_le_of_pos hq.wk epos
   have eL := e_le (Γ := C) hq2.wk I1.wk
   have hp2' := shift_le_two hq2

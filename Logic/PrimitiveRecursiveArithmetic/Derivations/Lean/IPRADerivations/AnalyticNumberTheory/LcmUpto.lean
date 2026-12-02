@@ -246,6 +246,16 @@ theorem le_val_of_pow_le {p N e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   exact le_lt_absurd _ (le_trans (pw_le_pw_exp hp1.wk Prf.hyp0) h.wk)
     (Prf.andE₂ (lcm_valuation hp N)).wk
 
+/-- A prime at or below the endpoint has positive lcm valuation. -/
+theorem one_le_val_of_prime_le {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] le p N) : Γ ⊢[PRAAx] le one (val p (lcmu N)) :=
+  le_val_of_pow_le hp (le_congr (pw_one p).eqSymm (.eqRefl _) h)
+
+/-- A prime above the endpoint contributes no power to the lcm. -/
+theorem val_zero_of_lt_prime {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] lt N p) : Γ ⊢[PRAAx] val p (lcmu N) ≐ zero :=
+  le_antisymm (val_le_of_lt_pow hp (lt_congr (.eqRefl _) (pw_one p).eqSymm h)) (zero_le _)
+
 /-- `thm:lcm-quotient`, valuation form: `v_p(lcm(1, …, N+1)) = v_p(lcm(1, …, N)) + [N + 1 is a positive
 power of p]` for a prime `p`. -/
 theorem val_lcmu_succ {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
