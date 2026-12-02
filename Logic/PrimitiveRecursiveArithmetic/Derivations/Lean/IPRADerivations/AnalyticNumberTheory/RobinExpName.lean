@@ -178,25 +178,28 @@ theorem exp_tail {p q : PTm n} (hpq : Γ ⊢[PRAAx] le p q) (K : PTm n) :
   have w := pw_le_pw (Γ := Γ) (succ K) hpq
   ipra_le 2 * 𝔞 (Fv (succ K)) * sl w
 
+/-- Expand one numerator step after multiplying by another denominator power. -/
+theorem cross_numerator_succ (K p q t : PTm n) :
+    Γ ⊢[PRAAx] Ev (succ K) p q * pw t (succ K) ≐
+      succ K * q * t * (Ev K p q * pw t K) + pw p (succ K) * pw t (succ K) := by
+  have hE := natEq (E_succ (Γ := Γ) K p q)
+  have hP := natEq (pw_succ (Γ := Γ) t K)
+  apply deriveNat
+  ipra_simps
+  rw [hE, hP]
+  ring
+
 /-! ## Monotonicity in `x` -/
 
 abbrev EM (K p q p' q' : PTm n) : Fm PTm n := le (Ev K p q * pw q' K) (Ev K p' q' * pw q K)
 
 theorem em_step {K p q p' q' : PTm n} (hx : Γ ⊢[PRAAx] le (p * q') (p' * q)) (ih : Γ ⊢[PRAAx] EM K p q p' q') :
     Γ ⊢[PRAAx] EM (succ K) p q p' q' := by
-  have eE := E_succ (Γ := Γ) K p q
-  have eE' := E_succ (Γ := Γ) K p' q'
-  have eP := pw_succ (Γ := Γ) q K
-  have eP' := pw_succ (Γ := Γ) q' K
-  have w := pw_le_pw (Γ := Γ) (succ K) hx
-  have w1 := natEq (LocalFactor.pw_mul_base (Γ := Γ) p q' (succ K))
-  have w2 := natEq (LocalFactor.pw_mul_base (Γ := Γ) p' q (succ K))
-  have e1 := natEq eP
-  have e2 := natEq eP'
-  have pw1 : Γ ⊢[PRAAx] le (pw p (succ K) * (pw q' K * q')) (pw p' (succ K) * (pw q K * q)) := by
-    ipra_le sl w with w1 - w2 + 𝔞 (pw p (succ K)) * e2 - 𝔞 (pw p' (succ K)) * e1
-  refine le_congr (congrMul eE eP').eqSymm (congrMul eE' eP).eqSymm ?_
-  ipra_le 𝔞 (succ K * q * q') * sl ih + sl pw1
+  have h := pw_le_pw (Γ := Γ) (succ K) hx
+  have power := le_congr (LocalFactor.pw_mul_base _ _ _) (LocalFactor.pw_mul_base _ _ _) h
+  have cross := natEq (cross_numerator_succ (Γ := Γ) K p q q')
+  have cross' := natEq (cross_numerator_succ (Γ := Γ) K p' q' q)
+  ipra_le 𝔞 (succ K * q * q') * sl ih + sl power with cross' - cross
 
 /-- `E_K(p/q) ≤ E_K(p'/q')` for `p/q ≤ p'/q'`. -/
 theorem e_mono {p q p' q' : PTm n} (hx : Γ ⊢[PRAAx] le (p * q') (p' * q)) (K : PTm n) :

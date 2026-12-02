@@ -20,7 +20,7 @@ For `l = p'/q' ≤ u = p/q` (`pq' = p'q + δ`, so `u − l = δ/(qq')`) and the 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RobinExpWidth
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName (Ev Ed Fv Tn Td E_zero E_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName (Ev E_zero E_succ cross_numerator_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (pd1)
 
 set_option autoImplicit false
@@ -37,25 +37,27 @@ theorem lf_step {K p q p' q' d : PTm n} (hd : Γ ⊢[PRAAx] p * q' ≐ p' * q + 
   have pd := le_congr (LocalFactor.pw_mul_base _ _ _)
     (congrAdd (LocalFactor.pw_mul_base _ _ _) (congrMul (.eqRefl _) (LocalFactor.pw_mul_base _ _ _)))
     (pd1 (Γ := Γ) hd (succ K))
-  have eu2 := natEq (E_succ (Γ := Γ) (succ K) p q)
-  have eu1 := natEq (E_succ (Γ := Γ) K p q)
-  have el2 := natEq (E_succ (Γ := Γ) (succ K) p' q')
-  have eq2 := natEq (pw_succ (Γ := Γ) q (succ K))
-  have eqp2 := natEq (pw_succ (Γ := Γ) q' (succ K))
-  ipra_le 𝔞 (succ (succ K) * q * q') * sl ih + 𝔞 (q * q') * sl pd with
-    ((-𝔞 (pw q' (succ (succ K))) * 𝔞 q * 𝔞 q')) * eu2 + ((𝔞 K * 𝔞 (pw q' (succ K)) * (𝔞 q) ^ 2 * (𝔞 q') ^ 2) + (𝔞 K * 𝔞 (pw q' (succ (succ K))) * 𝔞 d * 𝔞 q) + (-𝔞 K * 𝔞 (pw q' (succ (succ K))) * (𝔞 q) ^ 2 * 𝔞 q') + (2 * 𝔞 (pw q' (succ K)) * (𝔞 q) ^ 2 * (𝔞 q') ^ 2) + (2 * 𝔞 (pw q' (succ (succ K))) * 𝔞 d * 𝔞 q) + (-2 * 𝔞 (pw q' (succ (succ K))) * (𝔞 q) ^ 2 * 𝔞 q')) * eu1 + ((𝔞 (pw q (succ (succ K))) * 𝔞 q * 𝔞 q')) * el2 + ((𝔞 (Ev (succ K) p' q') * 𝔞 K * 𝔞 q * (𝔞 q') ^ 2) + (2 * 𝔞 (Ev (succ K) p' q') * 𝔞 q * (𝔞 q') ^ 2)) * eq2 + ((𝔞 (Ev K p q) * (𝔞 K) ^ 2 * 𝔞 d * (𝔞 q) ^ 2) + (-𝔞 (Ev K p q) * (𝔞 K) ^ 2 * (𝔞 q) ^ 3 * 𝔞 q') + (3 * 𝔞 (Ev K p q) * 𝔞 K * 𝔞 d * (𝔞 q) ^ 2) + (-3 * 𝔞 (Ev K p q) * 𝔞 K * (𝔞 q) ^ 3 * 𝔞 q') + (2 * 𝔞 (Ev K p q) * 𝔞 d * (𝔞 q) ^ 2) + (-2 * 𝔞 (Ev K p q) * (𝔞 q) ^ 3 * 𝔞 q') + (𝔞 K * 𝔞 (pw p (succ K)) * 𝔞 d * 𝔞 q) + (-𝔞 K * 𝔞 (pw p (succ K)) * (𝔞 q) ^ 2 * 𝔞 q') + (2 * 𝔞 (pw p (succ K)) * 𝔞 d * 𝔞 q) + (-2 * 𝔞 (pw p (succ K)) * (𝔞 q) ^ 2 * 𝔞 q')) * eqp2
+  have cross := natEq (cross_numerator_succ (Γ := Γ) (succ K) p q q')
+  have cross' := natEq (cross_numerator_succ (Γ := Γ) (succ K) p' q' q)
+  have cutoff := natEq (E_succ (Γ := Γ) K p q)
+  have qPower := natEq (pw_succ (Γ := Γ) q' (succ K))
+  ipra_le 𝔞 (succ (succ K) * q * q') * sl ih + 𝔞 (q * q') * sl pd using
+    rw [cross, cross', cutoff, qPower]
+    ring
 
 theorem lf_zero {p q p' q' d : PTm n} (hd : Γ ⊢[PRAAx] p * q' ≐ p' * q + d) : Γ ⊢[PRAAx] LF zero p q p' q' d := by
-  have a1 := natEq (E_succ (Γ := Γ) zero p q)
-  have a0 := natEq (E_zero (Γ := Γ) p q)
-  have b1 := natEq (E_succ (Γ := Γ) zero p' q')
-  have b0 := natEq (E_zero (Γ := Γ) p' q')
-  have c1 := natEq (pw_one (Γ := Γ) q)
-  have c2 := natEq (pw_one (Γ := Γ) q')
-  have c3 := natEq (pw_one (Γ := Γ) p)
-  have c4 := natEq (pw_one (Γ := Γ) p')
-  have hd' := natEq hd
-  ipra_le 0 with ((-𝔞 (pw q' (succ zero)) * 𝔞 q * 𝔞 q')) * a1 + ((𝔞 (pw q' (succ zero)) * 𝔞 d * 𝔞 q) + (-𝔞 (pw q' (succ zero)) * (𝔞 q) ^ 2 * 𝔞 q')) * a0 + ((𝔞 (pw q (succ zero)) * 𝔞 q * 𝔞 q')) * b1 + ((𝔞 (pw q (succ zero)) * 𝔞 q * (𝔞 q') ^ 2)) * b0 + ((𝔞 (pw p' (succ zero)) * 𝔞 q * 𝔞 q') + (𝔞 q * (𝔞 q') ^ 2)) * c1 + ((-𝔞 (pw p (succ zero)) * 𝔞 q * 𝔞 q') + (𝔞 d * 𝔞 q) + (-(𝔞 q) ^ 2 * 𝔞 q')) * c2 + ((-𝔞 q * (𝔞 q') ^ 2)) * c3 + (((𝔞 q) ^ 2 * 𝔞 q')) * c4 + ((-𝔞 q * 𝔞 q')) * hd'
+  have e1 := natEq (E_succ (Γ := Γ) zero p q)
+  have e1' := natEq (E_succ (Γ := Γ) zero p' q')
+  have e0 := natEq (E_zero (Γ := Γ) p q)
+  have e0' := natEq (E_zero (Γ := Γ) p' q')
+  have p1 := natEq (pw_one (Γ := Γ) p)
+  have p1' := natEq (pw_one (Γ := Γ) p')
+  have q1 := natEq (pw_one (Γ := Γ) q)
+  have q1' := natEq (pw_one (Γ := Γ) q')
+  have difference := natEq hd
+  ipra_le 0 using
+    rw [e1, e1', e0, e0', p1, p1', q1, q1']
+    linear_combination -(𝔞 q) * 𝔞 q' * difference
 
 /-- `E_{K+1}(u) − E_{K+1}(l) ≤ (u − l) E_K(u)` for every `K`. -/
 theorem exp_lip {p q p' q' d : PTm n} (hd : Γ ⊢[PRAAx] p * q' ≐ p' * q + d) (K : PTm n) :
