@@ -62,15 +62,17 @@ private theorem eval_pos (p : List Int) (h : nonnegative p) {x : Int} (hx : 0 < 
     change 0 < a+x*evaluate p x
     omega
 
-private theorem eval_root (a b : Nat → Nat) {n i : Nat} (hi : i < n) :
-    evaluate (coefficients a b n) ((a i : Int) - b i) = 0 := by
+/-- The magnitude of the signed evaluation is the characteristic product. -/
+theorem natAbs_evaluate_coefficients (a b : Nat → Nat) (n r : Nat) :
+    (evaluate (coefficients a b n) r).natAbs = charAbs a b n r := by
   induction n with
-  | zero => omega
+  | zero => rfl
   | succ n ih =>
-    rw [coefficients,evaluate_adjoin]
-    by_cases he : i=n
-    · subst i; ring
-    · rw [ih (by omega)]; simp
+    simp only [coefficients, evaluate_adjoin, zero_add, Int.natAbs_mul, ih, charAbs, product]
+    rw [Nat.mul_comm]
+    congr 1
+    simp only [← add_sub_assoc, ← Int.natCast_add, ← Int.toNat_add_toNat_neg_eq_natAbs,
+      Int.neg_sub, Int.toNat_sub, delta]
 
 /-- Signed evaluations on the finite integer grid give a sufficient and
 necessary condition. -/
@@ -78,14 +80,12 @@ theorem grid_iff (a b : Nat → Nat) (n : Nat) :
     (∀ t : Nat, 0 < t → t ≤ total a n → 0 < evaluate (coefficients a b n) t)
       ↔ ∀ i < n, a i ≤ b i := by
   constructor
-  · intro h i hi
-    by_cases hg : a i ≤ b i
-    · exact hg
-    · have hu := le_total_of_lt a hi
-      have hp := h (a i - b i) (by omega) (by omega)
-      have he : ((a i-b i : Nat) : Int) = (a i : Int)-b i := by omega
-      rw [he, eval_root a b hi] at hp
-      omega
+  · intro h
+    apply (finite_iff a b .characteristic n).mp
+    apply (product_pos _ _).mpr
+    intro j hj
+    rw [← natAbs_evaluate_coefficients]
+    exact Int.natAbs_pos.mpr (ne_of_gt (h (j+1) (Nat.succ_pos _) hj))
   · intro h t ht _
     exact eval_pos _ (nonneg_of_good a b n h) (by omega)
 

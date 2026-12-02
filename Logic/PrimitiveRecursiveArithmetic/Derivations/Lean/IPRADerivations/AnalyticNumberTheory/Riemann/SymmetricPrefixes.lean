@@ -47,7 +47,8 @@ private theorem product_readback (f : Nat → Nat) (n : Nat) :
     overRange 1 (fun i a => a * f i) n = product f n :=
   overRange_prod_rec f _ rfl (fun _ => rfl) n
 
-private theorem product_pos (f : Nat → Nat) (n : Nat) :
+/-- A bounded product of natural numbers is positive exactly when every factor is positive. -/
+theorem product_pos (f : Nat → Nat) (n : Nat) :
     0 < product f n ↔ ∀ i < n, 0 < f i := by
   rw [← product_readback]
   exact overRange_prod_pos f n
