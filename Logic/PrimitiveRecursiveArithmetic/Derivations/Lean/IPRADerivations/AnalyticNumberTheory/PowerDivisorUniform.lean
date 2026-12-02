@@ -41,8 +41,7 @@ theorem forward_allU (aP aN : PTm 2) {y k c : PTm n} {K C : PTm (n + 1)} {X K' C
     Γ ⊢[PRAAx] Fm.all (Fm.all (PowerDivisorGrowth.Mat (BB aP) (BB aN) (pairT (succ (succ (var 1))) X) K' C' (var 0))) := by
   subst hK hC hX hK' hC'
   refine .allI ?_
-  have H1 := H.shift
-  simp only [Fm.shift, Fm.subst_all, subst_Mat, subst_up_shift_pal, Syn.up_zero, Syn.subst_var, subst_sh] at H1
+  have H1 := shift_mat_all H
   exact forward_all aP aN (y := Syn.shift y) (h := succ (succ (var 0))) (k := Syn.shift k) (c := Syn.shift c)
     (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift])
     (by ipra_le 𝔞 (var 0)) H1

@@ -25,7 +25,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueForward (InR subst_InA forward_res_core)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueBackward (backward_res_core)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows (mask bvB Xp MB)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (InA subst_Mat AB inst2_AB Cout exps allE_shift
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (InA subst_Mat AB inst2_AB Cout inA_of_matrix allE_shift
   subst_cons_shift two_le_shift subst_sh all_ex_imp_at)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
@@ -73,14 +73,8 @@ variable (aP aN : PTm 2)
 /-- `∀N |S(N)|^{2(K+1)} ≤ C N^{K+2}` at `K = 2k + 1` is the input bound `InA` at `r = k + 1`. -/
 theorem mat_inA {y k c : PTm n}
     (hA : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) (Syn.shift y) (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
-    Γ ⊢[PRAAx] InA aP aN y (succ k) c := by
-  refine .allI ?_
-  have b := hA.allOpen
-  simp only [PowerDivisorGrowth.Mat, inst2_AB] at b
-  rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-  rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
-  have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
-  exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
+    Γ ⊢[PRAAx] InA aP aN y (succ k) c :=
+  inA_of_matrix aP aN hA
 
 /-- The matrix at `K = 2k + 1` gives the bound uniform over the reduced residues modulo `q ≥ 2`. -/
 theorem toInR {y k c q : PTm n} (hq : Γ ⊢[PRAAx] le two q)

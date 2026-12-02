@@ -22,7 +22,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (pw_pos1)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerAbstractInversion (rBg RSg inst2_rBg)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (transfer ArgBound TermBound k4 r8)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (RS rB bR bR_at rB_at wP wN inversion)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN congrEqb' om sq)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
@@ -53,11 +52,8 @@ theorem mq_at (i N h y : PTm n) : Γ ⊢[PRAAx] inst2 mqB i (Zp N h y) ≐ quo N
 /-- `(i+1)² ⌊N/(i+1)^h⌋ ≤ N` for `h ≥ 2`. -/
 theorem arg_bound_pt {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) (i N : PTm n) :
     Γ ⊢[PRAAx] le (pw (succ i) two * quo N (pw (succ i) h)) N := by
-  have hi : Γ ⊢[PRAAx] succ i ≐ succ (pred (succ i)) := pos_of_one_le (by ipra_le 𝔞 i)
-  have p := pw_le_exp hi hh
-  have q := quo_mul_le (x := N) (pw_pos1 (Γ := Γ) (h := h) i)
-  have m := mul_le_mul_right (quo N (pw (succ i) h)) p
-  exact le_trans m (le_congr (mul_comm _ _) (.eqRefl _) q)
+  exact le_trans (mul_le_mul_right _ (pw_le_exp (Common.succ_pos i) hh))
+    (Division.mul_quo_le (pw_pos1 i))
 
 theorem two_le_shift {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) : (Γ.map Fm.shift) ⊢[PRAAx] le two (Syn.shift h) := by
   simpa [Fm.shift, Syn.shift] using hh.shift
@@ -68,6 +64,21 @@ theorem arg_bound {h : PTm n} (hh : Γ ⊢[PRAAx] le two h) (N y : PTm n) :
   rw [shift_Zp]
   exact le_congr (congrMul (.eqRefl _) (mq_at _ _ _ _)).eqSymm (.eqRefl _)
     (arg_bound_pt (two_le_shift hh).wk (var 0) (Syn.shift N))
+
+/-- Lift a pointwise power bound at the explicit quotient to the signed sum. -/
+theorem transfer_quotient (tP tN : PTm 2) {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h)
+    (hr : Γ ⊢[PRAAx] le one r) (N y : PTm n)
+    (hterm :
+      let P := Zp (Syn.shift N) (Syn.shift h) (Syn.shift y)
+      let M := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
+      Γ.map Fm.shift ⊢[PRAAx]
+        le (pw (absd (inst2 tP (var 0) P) (inst2 tN (var 0) P)) (k4 (Syn.shift r)))
+          (Syn.shift c * pw M (succ (two * Syn.shift r)))) :
+    Γ ⊢[PRAAx] le (pw (absd (ap2 (sumF tP) N (Zp N h y)) (ap2 (sumF tN) N (Zp N h y))) (two * r))
+      (succ c * pw (r8 r) (two * r) * pw N (succ r)) := by
+  refine transfer tP tN mqB hr (arg_bound hh N y) (.allI (.impI ?_))
+  rw [shift_Zp]
+  exact le_congr (.eqRefl _) (congrMul (.eqRefl _) (congrPw (mq_at _ _ _ _) (.eqRefl _))).eqSymm hterm.wk
 
 /-! ## Instantiating a shifted universal at a term -/
 
@@ -120,19 +131,14 @@ theorem forward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢[
     (y : PTm n) (hA : Γ ⊢[PRAAx] InA aP aN y r c) (N : PTm n) :
     Γ ⊢[PRAAx] le (pw (absd (Bpre aP N h y) (Bpre aN N h y)) (two * r))
       (succ c * pw (r8 r) (two * r) * pw N (succ r)) := by
-  have hh1 : Γ ⊢[PRAAx] le one h := by ipra_le sl hh + 1
-  have ht : Γ ⊢[PRAAx] TermBound (btB aP) (btB aN) mqB N (Zp N h y) r c := by
-    refine .allI (.impI ?_)
-    rw [shift_Zp]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have hh1 : Γ ⊢[PRAAx] le one h := le_trans (le_succ_self one) hh
+  have tr := transfer_quotient (btB aP) (btB aN) (c := c) hh hr N y (by
     let M := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
     have hA' := input_at (AB aP) (AB aN) y r c (by simpa only [PowerBound, inst2_AB] using hA) M
-    have atPrefix (a : PTm 2) := btB_at (Γ := Λ) a (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+    have atPrefix (a : PTm 2) := btB_at (Γ := Γ.map Fm.shift) a (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
     have e := absd_congr (atPrefix aP) (atPrefix aN)
-    exact le_congr (congrPw e (.eqRefl _)).eqSymm
-      (congrMul (.eqRefl _) (congrPw (mq_at _ _ _ _) (.eqRefl _))).eqSymm
-      (by simpa only [PowerBound, inst2_AB] using hA'.wk)
-  have tr := transfer (btB aP) (btB aN) mqB hr (arg_bound hh N y) ht
+    exact le_congr (congrPw e (.eqRefl _)).eqSymm (.eqRefl _)
+      (by simpa only [PowerBound, inst2_AB] using hA'))
   have s1 := prefix_identity aP hh1 N y
   have s2 := prefix_identity aN hh1 N y
   exact le_congr (congrPw (absd_congr s1 s2) (.eqRefl _)) (.eqRefl _) tr
@@ -277,22 +283,17 @@ theorem backward_core {h r c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (hr : Γ ⊢
     (y : PTm n) (hB : Γ ⊢[PRAAx] InB aP aN h y r c) (N : PTm n) :
     Γ ⊢[PRAAx] le (pw (absd (Apre aP N y) (Apre aN N y)) (two * r))
       (succ c * pw (r8 r) (two * r) * pw N (succ r)) := by
-  have hh1 : Γ ⊢[PRAAx] le one h := by ipra_le sl hh + 1
-  have ht : Γ ⊢[PRAAx] TermBound (tPB aP aN) (tNB aP aN) mqB N (Zp N h y) r c := by
-    refine .allI (.impI ?_)
-    rw [shift_Zp]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let M : PTm (n + 1) := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
+  have hh1 : Γ ⊢[PRAAx] le one h := le_trans (le_succ_self one) hh
+  have tr := transfer_quotient (tPB aP aN) (tNB aP aN) (c := c) hh hr N y (by
+    let M := quo (Syn.shift N) (pw (succ (var 0)) (Syn.shift h))
     have hB' := input_at (BB aP) (BB aN) (pairT h y) r c
       (by simpa only [PowerBound, inst2_BB, shift_pairT] using hB) M
-    have ep := mixed_at (Γ := Λ) aP aN (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have en := mixed_at (Γ := Λ) aN aP (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
-    have mix := mu_mix (Γ := Λ) (b := Bpre aP M (Syn.shift h) (Syn.shift y)) (c := Bpre aN M (Syn.shift h) (Syn.shift y))
-      (mu_sum_le (succ (Syn.shift N)) (succ (var 0)))
-    refine le_congr (congrPw (absd_congr ep en) (.eqRefl _)).eqSymm
-      (congrMul (.eqRefl _) (congrPw (mq_at _ _ _ _) (.eqRefl _))).eqSymm (le_trans (pw_le_pw _ mix) ?_)
-    simpa only [PowerBound, inst2_BB, shift_pairT] using hB'.wk
-  have tr := transfer (tPB aP aN) (tNB aP aN) mqB hr (arg_bound hh N y) ht
+    have ep := mixed_at (Γ := Γ.map Fm.shift) aP aN (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+    have en := mixed_at (Γ := Γ.map Fm.shift) aN aP (var 0) (Syn.shift N) (Syn.shift h) (Syn.shift y)
+    have mix := mu_mix (Γ := Γ.map Fm.shift) (b := Bpre aP M (Syn.shift h) (Syn.shift y))
+      (c := Bpre aN M (Syn.shift h) (Syn.shift y)) (mu_sum_le (succ (Syn.shift N)) (succ (var 0)))
+    refine le_congr (congrPw (absd_congr ep en) (.eqRefl _)).eqSymm (.eqRefl _) (le_trans (pw_le_pw _ mix) ?_)
+    simpa only [PowerBound, inst2_BB, shift_pairT] using hB')
   have ts := t_sums aP aN (Γ := Γ) N h y
   have e := inversion_absd ts.andE₁ ts.andE₂ (inversion aP hh1 N y) (inversion aN hh1 N y)
   exact le_congr (congrPw e (.eqRefl _)) (.eqRefl _) tr
@@ -352,14 +353,19 @@ private theorem input_matrix {sP sN : PTm 2} (x k c : PTm n)
   have e := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
   exact le_congr (congrPw (.eqRefl _) e.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) e.2)) b
 
+/-- Read the growth matrix at `2k + 1` as a power-transfer input at `r = k + 1`. -/
+theorem inA_of_matrix (aP aN : PTm 2) {y k c : PTm n}
+    (H : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y) (Syn.shift (succ (two * k)))
+      (Syn.shift c) (var 0))) :
+    Γ ⊢[PRAAx] InA aP aN y (succ k) c := by
+  simpa only [PowerBound, inst2_AB] using input_matrix y k c H
+
 /-- The forward core in the matrix form of the sentences. -/
 theorem forward_mat (aP aN : PTm 2) {h k c : PTm n} (hh : Γ ⊢[PRAAx] le two h) (y : PTm n)
     (hA : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y) (Syn.shift (succ (two * k))) (Syn.shift c) (var 0)))
     (N : PTm n) : Γ ⊢[PRAAx] Mat (BB aP) (BB aN) (pairT h y) k (Cout k c) N := by
-  have hr : Γ ⊢[PRAAx] le one (succ k) := by ipra_le 𝔞 k
-  have hA' := input_matrix y k c hA
-  simp only [PowerBound, inst2_AB] at hA'
-  simpa only [Mat, inst2_BB] using forward_core aP aN hh hr y hA' N
+  have hr : Γ ⊢[PRAAx] le one (succ k) := Common.one_le_succ k
+  simpa only [Mat, inst2_BB] using forward_core aP aN hh hr y (inA_of_matrix aP aN hA) N
 
 /-- `∀k ∃c φ(k, c) ⟶ ∀k ∃c ψ(k, c)`: for a fresh `k` the hypothesis is used at `E(k)`, and its witness `c` gives
 the witness `C(k, c)`. -/
@@ -377,7 +383,8 @@ theorem all_ex_imp {φ ψ : Fm PTm (n + 2)} (C : PTm (n + 2))
   .impI (.allI (.exE (Prf.hyp0 (Γ := Γ) (φ := Fm.all (Fm.ex φ))).allOpen
     (.exI C (H.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))))))
 
-private theorem shift_mat_all {sP sN : PTm 2} {x k c : PTm n}
+/-- Shift a universally quantified growth bound into an extended context. -/
+theorem shift_mat_all {sP sN : PTm 2} {x k c : PTm n}
     (H : Γ ⊢[PRAAx] Fm.all (Mat sP sN (Syn.shift x) (Syn.shift k) (Syn.shift c) (var 0))) :
     Γ.map Fm.shift ⊢[PRAAx] Fm.all (Mat sP sN (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift k))
       (Syn.shift (Syn.shift c)) (var 0)) := by
@@ -416,7 +423,7 @@ theorem backward_mat (aP aN : PTm 2) {h k c : PTm n} (hh : Γ ⊢[PRAAx] le two 
     (hB : Γ ⊢[PRAAx] Fm.all (Mat (BB aP) (BB aN) (pairT (Syn.shift h) (Syn.shift y)) (Syn.shift (succ (two * k)))
       (Syn.shift c) (var 0)))
     (N : PTm n) : Γ ⊢[PRAAx] Mat (AB aP) (AB aN) y k (Cout k c) N := by
-  have hr : Γ ⊢[PRAAx] le one (succ k) := by ipra_le 𝔞 k
+  have hr : Γ ⊢[PRAAx] le one (succ k) := Common.one_le_succ k
   have hB' := input_matrix (pairT h y) k c (sP := BB aP) (sN := BB aN) (by simpa only [shift_pairT] using hB)
   simp only [PowerBound, inst2_BB, shift_pairT] at hB'
   simpa only [Mat, inst2_AB] using backward_core aP aN hh hr y hB' N

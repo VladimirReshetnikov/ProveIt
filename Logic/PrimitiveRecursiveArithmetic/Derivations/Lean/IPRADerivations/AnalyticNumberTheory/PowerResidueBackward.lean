@@ -27,9 +27,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueInversion (Rt Rt_at invers
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueForward (InR gated_power_bound gated_inR_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidueRows (mask bvB Xp MB hyps_shift)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp wP wN)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (mqB mq_at arg_bound mobiusMix mobius_row_at
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (transfer_quotient mobiusMix mobius_row_at
   mobius_row_sum weighted_row_shift weighted_row_succ inversion_absd mu_mix mu_sum_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (transfer TermBound k4 r8)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (r8)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (absd_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
@@ -88,28 +88,25 @@ theorem backward_res_core {q b h r c : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb 
     (hB : Γ ⊢[PRAAx] InR (bvB aP) (bvB aN) q (pairT h y) r c) (N : PTm n) :
     Γ ⊢[PRAAx] le (pw (absd (Apre (mask aP) N (pairT (pairT q b) y)) (Apre (mask aN) N (pairT (pairT q b) y)))
       (two * r)) (succ c * pw (r8 r) (two * r) * pw N (succ r)) := by
-  have hh1 : Γ ⊢[PRAAx] le one h := by ipra_le sl hh + 1
-  have ht : Γ ⊢[PRAAx] TermBound (tPr aP aN) (tNr aP aN) mqB N (Zp N h (Xp q b h y)) r c := by
-    refine .allI (.impI ?_)
-    rw [show Syn.shift (Zp N h (Xp q b h y)) =
-      Zp (Syn.shift N) (Syn.shift h) (Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)) by simp [Syn.shift]]
-    let Λ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have hh1 : Γ ⊢[PRAAx] le one h := le_trans (le_succ_self one) hh
+  have tr := transfer_quotient (tPr aP aN) (tNr aP aN) (c := c) hh hr N (Xp q b h y) (by
+    dsimp only
+    rw [show Syn.shift (Xp q b h y) = Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y) by simp [Syn.shift]]
     let D := pw (succ (var 0)) (Syn.shift h)
     let M := quo (Syn.shift N) D
     let bD := res D (Syn.shift q) (Syn.shift b)
     let u := eqb (gcd D (Syn.shift q)) one
     let XP := u * MB aP M (Syn.shift q) bD (Syn.shift h) (Syn.shift y)
     let XN := u * MB aN M (Syn.shift q) bD (Syn.shift h) (Syn.shift y)
-    have ep := mixed_residue_at (Γ := Λ) aP aN (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)
-    have en := mixed_residue_at (Γ := Λ) aN aP (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)
-    have em := mq_at (Γ := Λ) (var 0) (Syn.shift N) (Syn.shift h) (Xp (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y))
-    have mix := mu_mix (Γ := Λ) (b := XP) (c := XN) (mu_sum_le (succ (Syn.shift N)) (succ (var 0)))
+    have ep := mixed_residue_at (Γ := Γ.map Fm.shift) aP aN (var 0)
+      (Syn.shift N) (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)
+    have en := mixed_residue_at (Γ := Γ.map Fm.shift) aN aP (var 0)
+      (Syn.shift N) (Syn.shift q) (Syn.shift b) (Syn.shift h) (Syn.shift y)
+    have mix := mu_mix (Γ := Γ.map Fm.shift) (b := XP) (c := XN) (mu_sum_le (succ (Syn.shift N)) (succ (var 0)))
     have bound := gated_inR_at (bvB aP) (bvB aN) hq hb hc hr hB D M
     dsimp only at bound
     rw [shift_pairT h y] at bound
-    exact le_congr (congrPw (absd_congr ep en) (.eqRefl _)).eqSymm
-      (congrMul (.eqRefl _) (congrPw em (.eqRefl _))).eqSymm (le_trans (pw_le_pw _ mix) bound.wk)
-  have tr := transfer (tPr aP aN) (tNr aP aN) mqB hr (arg_bound hh N (Xp q b h y)) ht
+    exact le_congr (congrPw (absd_congr ep en) (.eqRefl _)).eqSymm (.eqRefl _) (le_trans (pw_le_pw _ mix) bound))
   have ts := t_sums_res aP aN (Γ := Γ) N h (Xp q b h y)
   have e := inversion_absd ts.andE₁ ts.andE₂ (inversion_res aP hq hb hc hh1 N y) (inversion_res aN hq hb hc hh1 N y)
   exact le_congr (congrPw e (.eqRefl _)) (.eqRefl _) tr
