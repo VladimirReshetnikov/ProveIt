@@ -94,16 +94,20 @@ theorem uh_alg {UHn UHd pn pd On Od Xn Xd An Ad Cn Cd hn hd c1 c2 kk R G : PTm n
     (b4 : Γ ⊢[PRAAx] le (Cn * c2 + c2 * Cd) (c1 * Cd)) (hc : Γ ⊢[PRAAx] c1 ≐ c2 + kk)
     (b5 : Γ ⊢[PRAAx] le (An * hd) (hn * Ad)) :
     Γ ⊢[PRAAx] le (UHn * hd * (c2 * G * R)) (hn * UHd * (c2 * G * R) + kk * (G + one) * R * UHd * hd + c2 * G * UHd * hd) := by
-  have ev := natEq ev
-  have hc := natEq hc
-  have c : Γ ⊢[PRAAx] le (pd * Od * Xd * Ad * Cd * (UHn * hd * (c2 * G * R)))
-      (pd * Od * Xd * Ad * Cd * (hn * UHd * (c2 * G * R) + kk * (G + one) * R * UHd * hd + c2 * G * UHd * hd)) := by
-    ipra_le 𝔞 (Od * Xd * Ad * Cd * hd * c2 * G) * sl b1 + 𝔞 (Xd * Ad * Cd * hd * c2 * G * R * UHd) * sl b2 +
-      𝔞 (pd * Od * hd * R * UHd) * sl b3 + 𝔞 (pd * Od * Xd * Ad * hd * G * R * UHd) * sl b4 +
-      𝔞 (pd * Od * Xd * Cd * c2 * G * R * UHd) * sl b5 with
-      (𝔞 Ad * 𝔞 Cd * 𝔞 G * 𝔞 R * 𝔞 UHd * 𝔞 c2 * 𝔞 hd * 𝔞 pd) * ev +
-        (-𝔞 Ad * 𝔞 Cd * 𝔞 G * 𝔞 Od * 𝔞 R * 𝔞 UHd * 𝔞 Xd * 𝔞 hd * 𝔞 pd) * hc
-  exact mul_le_cancel_at hM c
+  let M := pd * Xd * Ad * Cd
+  have split : Γ ⊢[PRAAx] pd * Od * Xd * Ad * Cd ≐ Od * M := by
+    dsimp only [M]
+    ipra_ring
+  have hOd := pos_of_eq_mul hM (split.eqTrans (mul_comm _ _))
+  have p_le_x := RobinLogName.frac_trans hOd b2 (le_congr (.eqRefl _) ev.eqSymm (le_refl _))
+  have c : Γ ⊢[PRAAx] le (M * (UHn * hd * (c2 * G * R)))
+      (M * (hn * UHd * (c2 * G * R) + kk * (G + one) * R * UHd * hd + c2 * G * UHd * hd)) := by
+    dsimp only [M]
+    ipra_le 𝔞 (Xd * Ad * Cd * hd * c2 * G) * sl b1 + 𝔞 (Ad * Cd * hd * c2 * G * R * UHd) * sl p_le_x +
+      𝔞 (pd * hd * R * UHd) * sl b3 + 𝔞 (pd * Xd * Ad * hd * G * R * UHd) * sl b4 +
+      𝔞 (pd * Xd * Cd * c2 * G * R * UHd) * sl b5 with
+      (-𝔞 Ad * 𝔞 Cd * 𝔞 G * 𝔞 R * 𝔞 UHd * 𝔞 Xd * 𝔞 hd * 𝔞 pd) * natEq hc
+  exact mul_le_cancel_at (pos_of_eq_mul hM split) c
 
 theorem hth_alg {Xn Xd ln ld Qn Qd Fn Fd Tn Td hn hd G : PTm n}
     (hM : Γ ⊢[PRAAx] Xd * Qd * Fd * G * Td ≐ succ (pred (Xd * Qd * Fd * G * Td)))
@@ -112,12 +116,15 @@ theorem hth_alg {Xn Xd ln ld Qn Qd Fn Fd Tn Td hn hd G : PTm n}
     (four : Γ ⊢[PRAAx] le (two * Fn) (succ two * Fd)) (mono : Γ ⊢[PRAAx] le (Qn * Td) (Tn * Qd))
     (hle : Γ ⊢[PRAAx] le (Tn * hd) (hn * Td)) (hG : Γ ⊢[PRAAx] le (num 81) G) :
     Γ ⊢[PRAAx] le (num 54 * ln * hd) (num 54 * hn * ld + num 83 * ld * hd) := by
-  have ev := natEq ev
-  have c : Γ ⊢[PRAAx] le (Xd * Qd * Fd * G * Td * (num 54 * ln * hd)) (Xd * Qd * Fd * G * Td * (num 54 * hn * ld + num 83 * ld * hd)) := by
-    ipra_le 54 * 𝔞 (ld * hd * Td) * sl sub + 27 * 𝔞 (ld * hd * Xd * Qd * G * Td) * sl four +
-      54 * 𝔞 (ld * hd * Xd * Fd * G) * sl mono + 54 * 𝔞 (ld * Xd * Qd * Fd * G) * sl hle +
-      2 * 𝔞 (ld * hd * Xd * Qd * Fd * Td) * sl hG with (54 * 𝔞 Fd * 𝔞 G * 𝔞 Qd * 𝔞 Td * 𝔞 hd) * ev
-  exact mul_le_cancel_at hM c
+  let M := Xd * Qd * Fd * G
+  have q_le_h := RobinLogName.frac_trans (pos_of_eq_mul hM (.eqRefl _)) mono hle
+  have c : Γ ⊢[PRAAx] le (M * (num 54 * ln * hd))
+      (M * (num 54 * hn * ld + num 83 * ld * hd)) := by
+    dsimp only [M]
+    ipra_le 54 * 𝔞 (ld * hd) * sl sub + 27 * 𝔞 (ld * hd * Xd * Qd * G) * sl four +
+      54 * 𝔞 (ld * Xd * Fd * G) * sl q_le_h + 2 * 𝔞 (ld * hd * Xd * Qd * Fd) * sl hG with
+      (54 * 𝔞 Fd * 𝔞 G * 𝔞 Qd * 𝔞 hd) * natEq ev
+  exact mul_le_cancel_at (pos_of_eq_mul hM (mul_comm _ _)) c
 
 theorem num_final {UHn UHd hn hd ln ld m tn td G R : PTm n}
     (hM : Γ ⊢[PRAAx] num 8503056 * m * tn * ld * G * R * td ≐ succ (pred (num 8503056 * m * tn * ld * G * R * td)))
