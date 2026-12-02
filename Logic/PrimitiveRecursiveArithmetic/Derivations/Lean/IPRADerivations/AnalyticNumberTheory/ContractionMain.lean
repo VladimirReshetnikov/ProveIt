@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare (dlB u2B udB ddB Dl dl_at u2_at ud_at half_square dd_le)
-open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
+open LeanProofs.IPRA.Probability.Lotus (cmB)
 open LeanProofs.IPRA.Probability.Independence (cm_pt)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
@@ -60,28 +60,31 @@ theorem floor_le_increment {j x K L : PTm n}
   have hcut := HarmonicLogSum.index_le_of_scaled_le hK hL
   exact le_trans (fq_le (Common.succ_pos _) hcut) (le_scale x (dl_ge hK hL))
 
+private theorem mt_scaled_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
+    (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
+    Γ ⊢[PRAAx] le (inst2 mtB j (pairT x (pairT K (fact L)))) (x * inst2 udB j (pairT K (fact L))) := by
+  refine le_congr (mt_at _ _ _ _).eqSymm (congrMul (.eqRefl _) (ud_at _ _ _)).eqSymm ?_
+  ipra_le sl (le_scale (U (succ (succ j)) K (fact L)) (floor_le_increment (x := x) hK hL))
+
 theorem mt_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
-    Γ ⊢[PRAAx] le (inst2 mtB j (pairT x (pairT K (fact L)))) (inst2 (cmB udB) j (pairT x (pairT K (fact L)))) := by
-  refine le_congr (mt_at _ _ _ _).eqSymm ((cm_pt _ _ _ _).eqTrans (congrMul (.eqRefl _) (ud_at _ _ _))).eqSymm ?_
-  have p := le_scale (U (succ (succ j)) K (fact L)) (floor_le_increment (x := x) hK hL)
-  ipra_le sl p
+    Γ ⊢[PRAAx] le (inst2 mtB j (pairT x (pairT K (fact L)))) (inst2 (cmB udB) j (pairT x (pairT K (fact L)))) :=
+  le_congr (.eqRefl _) (cm_pt _ _ _ _).eqSymm (mt_scaled_pt hK hL)
 
 /-- `2 Σ_{2≤m≤M+1} u_m F⌊x/m⌋ ≤ x (u_{M+1}² + 2F²)` for `K ≥ 1`, `K(M+1) ≤ L`. -/
 theorem main_term {M x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ M) L) :
     Γ ⊢[PRAAx] le (two * ap2 (sumF mtB) M (pairT x (pairT K (fact L))))
       (x * (U (succ M) K (fact L) * U (succ M) K (fact L) + two * (fact L * fact L))) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
+  have hK' := Order.shift_one_le hK
   have hL' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * succ (Syn.shift M)) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hL.shift
-  have p := sum_le_params (Γ := Γ) mtB (cmB udB) (pairT x (pairT K (fact L))) (pairT x (pairT K (fact L))) M
+    simpa [Syn.shift] using Order.shift_le hL
+  have p := sum_le_lin1 (Γ := Γ) mtB udB one x (pairT x (pairT K (fact L))) (pairT K (fact L)) M
     (.allI (.impI (by
-      simp only [shift_pairT, shift_fact']
+      simp only [shift_pairT, shift_fact', show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
       have hv : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
         Order.succ_le_succ Prf.hyp0
-      exact mt_pt hK'.wk (le_trans (le_scale _ hv) hL'.wk))))
-  have c := natEq (sum_const_mul (Γ := Γ) udB M x (pairT K (fact L)))
+      exact le_congr (one_mul _).eqSymm (.eqRefl _) (mt_scaled_pt hK'.wk (le_trans (le_scale _ hv) hL'.wk)))))
   have h := natEq (half_square (Γ := Γ) M K (fact L))
   have d := dd_le (Γ := Γ) M (fact L) hK
-  ipra_le 2 * sl p + 𝔞 x * sl d with 2 * c + 𝔞 x * h
+  ipra_le 2 * sl p + 𝔞 x * sl d with 𝔞 x * h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain
