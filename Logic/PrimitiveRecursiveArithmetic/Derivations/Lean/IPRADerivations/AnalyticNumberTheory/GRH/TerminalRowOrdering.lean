@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowRanks
+import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Foundations.RuntimePermutationSums
 import IPRADerivations.Core.Permutation
 
@@ -302,6 +303,35 @@ private theorem row_weight_at (w : PTm 2) (P x j : PTm n) :
   simp only [rowWeightB, subst_inst2, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrInst2 w (entry_congr (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+
+/-- Split off the first row when the remaining rows agree with another sequence. -/
+theorem row_product_cons (w : PTm 2) (P Q N x r : PTm n)
+    (head : Γ ⊢[PRAAx] entry P zero ≐ r)
+    (tail : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (entry (Syn.shift P) (succ (var 0)) ≐ entry (Syn.shift Q) (var 0)))) :
+    Γ ⊢[PRAAx] rowProduct w P (succ N) x ≐ inst2 w r x * rowProduct w Q N x := by
+  let f := rowWeightB w
+  let arg := pairT P x
+  have front : Γ ⊢[PRAAx] ap2 (prodF f) one arg ≐ inst2 w r x := by
+    refine (prod_succ f zero arg).eqTrans ?_
+    exact (congrMul (prod_zero f arg) ((row_weight_at w P x zero).eqTrans
+      (congrInst2 w head (.eqRefl _)))).eqTrans (one_mul _)
+  have rest : Γ ⊢[PRAAx] ap2 (prodF (offB f)) N (pairT one arg) ≐ rowProduct w Q N x := by
+    unfold rowProduct
+    refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    simp only [arg, shift_pairT, inst2_offB]
+    rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+    have atSucc : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
+        fstT (pairT one (pairT (Syn.shift P) (Syn.shift x))) + var 0 ≐ succ (var 0) :=
+      (congrAdd (fst_pair _ _) (.eqRefl _)).eqTrans
+        ((add_comm _ _).eqTrans (succ_eq_add_one _).eqSymm)
+    exact (congrInst2 f atSucc (snd_pair _ _)).eqTrans
+      ((row_weight_at w (Syn.shift P) (Syn.shift x) (succ (var 0))).eqTrans
+        ((congrInst2 w (.impE tail.allOpen.wk Prf.hyp0) (.eqRefl _)).eqTrans
+          (row_weight_at w (Syn.shift Q) (Syn.shift x) (var 0)).eqSymm))
+  have splitAtOne := (succ_eq_add_one (Γ := Γ) N).eqTrans (add_comm _ _)
+  exact (congrAp2 (prodF f) splitAtOne (.eqRefl arg)).eqTrans
+    ((Foundations.MixedRadix.prod_split f one N arg).eqTrans (congrMul front rest))
 
 private def liftedWeightB (w : PTm 2) : PTm 2 := inst2 (rowWeightB w) (var 0) (sndT (var 1))
 
