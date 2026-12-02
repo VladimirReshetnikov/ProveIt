@@ -26,7 +26,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (aP aN inst3_aP inst3_
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (DB_at congrLw lw_mul)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -81,35 +81,17 @@ theorem split_pt {d N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] (inst2 (QLP w) d N + inst2 (RLP w) d N ≐ Lw w N zero * inst2 PB d N) ⋏
       (inst2 (QLN w) d N + inst2 (RLN w) d N ≐ Lw w N zero * inst2 NB d N) := by
   rw [inst2_QLP, inst2_RLP, inst2_QLN, inst2_RLN, inst2_PB, inst2_NB]
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have s0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    have z : ∀ {X Y : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] ((sg d * eqb (rem N d) zero) * X) * Y ≐ zero :=
-      fun {X Y} => zero_mul_l (zero_mul_l (zero_mul_l s0 _) _) _
-    have z' : ∀ {X : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] Lw w N zero * ((sg d * eqb (rem N d) zero) * X) ≐ zero :=
-      fun {X} => mul_eq_zero_of_right (zero_mul_l (zero_mul_l s0 _) _)
-    exact .andI ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
-      ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
-  · refine .orE (eq_or_ne (rem N d) zero) ?_ ?_
-    · let C : List (Fm PTm n) := (rem N d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-      have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d N)
-      have hk := pos_of_eq_mul hN.wk.wk eN
-      have add := (congrLw w zero eN).eqTrans (lw_mul w hd hk)
-      have e := natEq add
-      refine .andI ?_ ?_ <;> (apply deriveNat; ipra_simps)
-      · linear_combination -(𝔞 (sg d) * 𝔞 (eqb (rem N d) zero) * 𝔞 (eqb (sq (succ N) d) zero) *
-          𝔞 (eqb (rem (om (succ N) d) two) zero)) * e
-      · linear_combination -(𝔞 (sg d) * 𝔞 (eqb (rem N d) zero) * 𝔞 (eqb (sq (succ N) d) zero) *
-          𝔞 (eqb (rem (om (succ N) d) two) one)) * e
-    · let C : List (Fm PTm n) := neg (rem N d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have zz : C ⊢[PRAAx] sg d * eqb (rem N d) zero ≐ zero :=
-        (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
-      have z : ∀ {X Y : PTm n}, C ⊢[PRAAx] ((sg d * eqb (rem N d) zero) * X) * Y ≐ zero :=
-        fun {X Y} => zero_mul_l (zero_mul_l zz _) _
-      have z' : ∀ {X : PTm n}, C ⊢[PRAAx] Lw w N zero * ((sg d * eqb (rem N d) zero) * X) ≐ zero :=
-        fun {X} => mul_eq_zero_of_right (zero_mul_l zz _)
-      exact .andI ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
-        ((congrAdd z z).eqTrans ((add_zero _).eqTrans z'.eqSymm))
+  let guard := sg d * eqb (rem N d) zero
+  let C : List (Fm PTm n) := dvd d N :: (d ≐ succ (pred d)) :: Γ
+  have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
+  have factor := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d N)
+  have cofactor := pos_of_eq_mul hN.wk.wk factor
+  have sum : C ⊢[PRAAx] Lw w (quo N d) zero + Lw w d zero ≐ Lw w N zero :=
+    (add_comm _ _).eqTrans (((congrLw w zero factor).eqTrans (lw_mul w hd cofactor)).eqSymm)
+  have weighted (X : PTm n) : Γ ⊢[PRAAx]
+      (guard * X) * Lw w (quo N d) zero + (guard * X) * Lw w d zero ≐ Lw w N zero * (guard * X) :=
+    (mul_add _ _ _).eqSymm.eqTrans ((DivisorCases.divisor_congr X sum).eqTrans (mul_comm _ _))
+  exact .andI (weighted _) (weighted _)
 
 /-- `thm:lambda-mobius`, third form: `Λ_w(N) = −∑_{d ∣ N} μ(d) L_w(d)` for `N ≥ 2`, as
 `Λ_w(N) + ∑_{d ∣ N} μ⁺(d) L_w(d) = ∑_{d ∣ N} μ⁻(d) L_w(d)`. -/
