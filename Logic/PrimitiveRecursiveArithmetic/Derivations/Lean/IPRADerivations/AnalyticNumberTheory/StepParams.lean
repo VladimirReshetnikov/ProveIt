@@ -68,7 +68,7 @@ theorem params_spec {x s0 P : PTm n} (hs0 : Γ ⊢[PRAAx] le one s0) (hP : Γ �
   have d1 := div_mod_at (Γ := Γ) (x := ell x) (y := two) (c := one) (.eqRefl _)
   have e1 := natEq (Prf.andE₁ d1)
   have r1 := Prf.andE₂ d1
-  have hμl : Γ ⊢[PRAAx] le (muP x) (ell x) := by ipra_le 𝔞 (muP x) + 𝔞 (rem (ell x) two) with e1
+  have hμl : Γ ⊢[PRAAx] le (muP x) (ell x) := Division.quo_le_self (c := one) (.eqRefl _)
   have f1 := natEq (eq_add_of_le hμl)
   have hm2 : Γ ⊢[PRAAx] le (two * s0) (two * muP x) := by ipra_le sl hl + sl r1 with e1
   have hms : Γ ⊢[PRAAx] le s0 (muP x) := mul_le_cancel (d' := one) hm2

@@ -29,7 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.StepCondition (DecLin DecCst mul_le2)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell muP BP clog_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepAt (Pq step_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le cancel_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -67,24 +67,15 @@ theorem clog_ge {s m : PTm n} (h : Γ ⊢[PRAAx] le (pw two s) m) : Γ ⊢[PRAAx
 /-- At least `c` blocks: `2(σ₀ + P(c + 1)) ≤ ℓ` gives `c ≤ ⌊(ℓ − μ − σ₀)/P⌋`. -/
 theorem B_lower {x s0 P c : PTm n} (hP : Γ ⊢[PRAAx] le one P)
     (hl : Γ ⊢[PRAAx] le (two * (s0 + P * succ c)) (ell x)) : Γ ⊢[PRAAx] le c (BP x s0 P) := by
-  have d1 := div_mod_at (Γ := Γ) (x := ell x) (y := two) (c := one) (.eqRefl _)
-  have e1 := natEq (Prf.andE₁ d1)
-  have r1 := Prf.andE₂ d1
-  have hμl : Γ ⊢[PRAAx] le (muP x) (ell x) := by ipra_le 𝔞 (muP x) + 𝔞 (rem (ell x) two) with e1
-  have f1 := natEq (eq_add_of_le hμl)
-  have hP1 : Γ ⊢[PRAAx] le one (P * succ c) := le_trans hP (by ipra_le 𝔞 P * 𝔞 c)
-  have hm2 : Γ ⊢[PRAAx] le (two * s0) (two * muP x) := by ipra_le sl hl + sl r1 + 2 * sl hP1 + 1 with e1
-  have hms : Γ ⊢[PRAAx] le s0 (muP x) := mul_le_cancel (d' := one) hm2
-  have hs : Γ ⊢[PRAAx] le s0 (monus (ell x) (muP x)) := by ipra_le sl hms + 𝔞 (rem (ell x) two) with f1 - e1
-  have f2 := natEq (eq_add_of_le hs)
-  have d2 := div_mod_at (Γ := Γ) (x := monus (monus (ell x) (muP x)) s0) (y := P) (c := pred P) (pos_of_one_le hP)
-  have e2 := natEq (Prf.andE₁ d2)
-  have r2 := Prf.andE₂ d2
-  have hrr2 : Γ ⊢[PRAAx] le (two * (P * succ c)) (two * monus (monus (ell x) (muP x)) s0) := by
-    ipra_le sl hl + 𝔞 (rem (ell x) two) with 2 * f2 + 2 * f1 - e1
-  have hrr := mul_le_cancel (d' := one) hrr2
-  have hPB : Γ ⊢[PRAAx] le (P * succ c) (P * succ (BP x s0 P)) := by ipra_le sl hrr + sl r2 + 1 with e2
-  exact Order.le_of_lt_succ (cancel_pos hP hPB)
+  have twoSucc : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one := .eqRefl _
+  have halfMultiple := Division.mul_quo_le (x := ell x) twoSucc
+  have halfRead := natEq (eq_add_of_le (Division.quo_le_self (x := ell x) twoSucc))
+  have capacity : Γ ⊢[PRAAx] le (s0 + P * c) (monus (ell x) (muP x)) :=
+    mul_le_cancel (d' := one) (by ipra_le sl hl + sl halfMultiple + 2 * 𝔞 P with 2 * halfRead)
+  have hs0 : Γ ⊢[PRAAx] le s0 (monus (ell x) (muP x)) :=
+    le_trans (by ipra_le 𝔞 P * 𝔞 c) capacity
+  exact Division.le_quo_of_mul_le (pos_of_one_le hP)
+    (by ipra_le sl capacity with natEq (eq_add_of_le hs0))
 
 /-! ## Sizes at `m ≤ X` -/
 
