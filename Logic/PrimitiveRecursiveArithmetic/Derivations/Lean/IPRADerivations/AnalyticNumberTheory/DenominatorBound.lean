@@ -76,8 +76,8 @@ abbrev hT (q F m : PTm n) : PTm n := sg m * (eqb (gcd m q) one * quo F m)
 theorem quo_mul_le {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (F : PTm n) :
     Γ ⊢[PRAAx] le (m * quo F m) F := Division.mul_quo_le hm
 
-theorem scale_alg {p k m Q : PTm n} (e : Γ ⊢[PRAAx] m ≐ p * k) : Γ ⊢[PRAAx] m * Q ≐ k * (p * Q) := by
-  ipra_lc 𝔞 Q * natEq e
+theorem scale_alg {p k m Q : PTm n} (e : Γ ⊢[PRAAx] m ≐ p * k) : Γ ⊢[PRAAx] m * Q ≐ k * (p * Q) :=
+  (congrMul (e.eqTrans (mul_comm _ _)) (.eqRefl Q)).eqTrans (mul_assoc _ _ _)
 
 /-- `p ⌊F/(pk)⌋ ≤ ⌊F/k⌋` for `k ≥ 1`. -/
 theorem quo_scale {p k m : PTm n} (F : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k))
@@ -86,14 +86,14 @@ theorem quo_scale {p k m : PTm n} (F : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pr
   le_quo_of_mul_le hk (le_congr (scale_alg e) (.eqRefl _) (quo_mul_le hm F))
 
 theorem bits1 {s b X : PTm n} (hs : Γ ⊢[PRAAx] s ≐ one) (hb : Γ ⊢[PRAAx] b ≐ one) :
-    Γ ⊢[PRAAx] s * (b * X) ≐ X := by
-  ipra_lc 𝔞 b * 𝔞 X * natEq hs + 𝔞 X * natEq hb
+    Γ ⊢[PRAAx] s * (b * X) ≐ X :=
+  (congrMul hs (mul_eq_of_left_one hb)).eqTrans (one_mul _)
 
 theorem bits2 {c s b X : PTm n} (hc : Γ ⊢[PRAAx] c ≐ one) (hs : Γ ⊢[PRAAx] s ≐ one)
     (hb : Γ ⊢[PRAAx] b ≐ one) : Γ ⊢[PRAAx] c * (s * (b * X)) ≐ X :=
   (congrMul hc (bits1 hs hb)).eqTrans (one_mul _)
 
-theorem comm_alg (P R : PTm n) : Γ ⊢[PRAAx] P + R ≐ R + P := by ipra_ring
+theorem comm_alg (P R : PTm n) : Γ ⊢[PRAAx] P + R ≐ R + P := add_comm P R
 
 /-- The term at `m`: `p · t_a(m) ≤ p · t_{ap}(m) + [p ∣ m] t_a(m/p)`. -/
 theorem pt_step {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a F m : PTm n) :
@@ -161,17 +161,28 @@ theorem Hq_pow {a M t : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hM : Γ
 
 /-! ## The step from `m` to `ℓ m` -/
 
-theorem algA {l m f fK H1 Hm HK : PTm n} (eφ : Γ ⊢[PRAAx] fK ≐ l * f) (eH : Γ ⊢[PRAAx] HK ≐ Hm)
+/-- Both prime-factor branches scale the previous bound and compare the weighted harmonic sums. -/
+private theorem factor_scale {a l m f fK H1 Hm HK : PTm n}
+    (ef : Γ ⊢[PRAAx] fK ≐ a * f) (hH : Γ ⊢[PRAAx] le (a * Hm) (l * HK))
     (ih : Γ ⊢[PRAAx] le (f * H1) (m * Hm)) : Γ ⊢[PRAAx] le (fK * H1) ((l * m) * HK) := by
-  have x := natEq eφ; have y := natEq eH
-  ipra_le 𝔞 l * sl ih with 𝔞 l * 𝔞 m * y - 𝔞 H1 * x
+  have left := (congrMul ef (.eqRefl H1)).eqTrans (mul_assoc _ _ _)
+  have right := scale_alg (Γ := Γ) (.eqRefl (l * m)) (Q := HK)
+  have middle := (mul_assoc (Γ := Γ) a m Hm).eqSymm.eqTrans (scale_alg (.eqRefl (a * m)))
+  exact le_congr left.eqSymm right.eqSymm
+    (le_trans (le_congr (.eqRefl _) middle (mul_le_mul_left a ih)) (mul_le_mul_left m hH))
+
+theorem algA {l m f fK H1 Hm HK : PTm n} (eφ : Γ ⊢[PRAAx] fK ≐ l * f) (eH : Γ ⊢[PRAAx] HK ≐ Hm)
+    (ih : Γ ⊢[PRAAx] le (f * H1) (m * Hm)) : Γ ⊢[PRAAx] le (fK * H1) ((l * m) * HK) :=
+  factor_scale eφ (le_congr (.eqRefl _) (congrMul (.eqRefl l) eH.eqSymm) (le_refl _)) ih
 
 theorem algB {l m f fl fK H1 Hm HmL HK : PTm n} (e1 : Γ ⊢[PRAAx] fK ≐ fl * f)
     (e0 : Γ ⊢[PRAAx] fl + one ≐ l) (eH : Γ ⊢[PRAAx] HK ≐ HmL)
     (hs : Γ ⊢[PRAAx] le (l * Hm) (l * HmL + Hm)) (ih : Γ ⊢[PRAAx] le (f * H1) (m * Hm)) :
     Γ ⊢[PRAAx] le (fK * H1) ((l * m) * HK) := by
-  have x1 := natEq e1; have x0 := natEq e0; have y := natEq eH
-  ipra_le 𝔞 fl * sl ih + 𝔞 m * sl hs with 𝔞 l * 𝔞 m * y - 𝔞 H1 * x1 - 𝔞 m * 𝔞 Hm * x0
+  have expand := (congrMul e0.eqSymm (.eqRefl Hm)).eqTrans
+    ((add_mul _ _ _).eqTrans (congrAdd (.eqRefl _) (one_mul _)))
+  have replace := congrAdd (congrMul (.eqRefl l) eH.eqSymm) (.eqRefl Hm)
+  exact factor_scale e1 (le_of_add_le_add_right (le_congr expand replace hs)) ih
 
 theorem phi_comm (l m : PTm n) : Γ ⊢[PRAAx] phi (l * m) ≐ phi (m * l) :=
   congrAp2 (sumF totBody) (mul_comm _ _) (mul_comm _ _)
@@ -288,23 +299,23 @@ theorem sieve_denominator {q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (
 theorem transfer_gt {c c' t B R d : PTm n} (h1 : Γ ⊢[PRAAx] le c' c)
     (h2 : Γ ⊢[PRAAx] le (c * t) (R + c * B)) (e : Γ ⊢[PRAAx] t ≐ B + d) :
     Γ ⊢[PRAAx] le (c' * t) (R + c' * B) := by
-  have x := natEq e
-  ipra_le sl h2 + 𝔞 d * sl h1 with (𝔞 c - 𝔞 c') * x
+  have split (k : PTm n) : Γ ⊢[PRAAx] k * t ≐ k * d + k * B :=
+    (congrMul (.eqRefl k) (e.eqTrans (add_comm B d))).eqTrans (mul_add _ _ _)
+  have excess := le_of_add_le_add_right (le_congr (split c) (.eqRefl _) h2)
+  exact le_congr (split c').eqSymm (.eqRefl _)
+    (add_le_add_right (c' * B) (le_trans (mul_le_mul_right d h1) excess))
 
 theorem transfer_le {c' t B : PTm n} (R : PTm n) (h3 : Γ ⊢[PRAAx] le t B) :
-    Γ ⊢[PRAAx] le (c' * t) (R + c' * B) := by
-  ipra_le 𝔞 c' * sl h3 + 𝔞 R
+    Γ ⊢[PRAAx] le (c' * t) (R + c' * B) :=
+  le_trans (mul_le_mul_left c' h3) (le_add_left _ R)
 
 /-- A smaller denominator: `c′ ≤ c` and `c t ≤ R + c B` give `c′ t ≤ R + c′ B`. -/
 theorem transfer {c c' t B R : PTm n} (h1 : Γ ⊢[PRAAx] le c' c)
     (h2 : Γ ⊢[PRAAx] le (c * t) (R + c * B)) : Γ ⊢[PRAAx] le (c' * t) (R + c' * B) := by
-  refine .orE (lt_or_le B t) ?_ ?_
-  · have hlt : (lt B t :: Γ) ⊢[PRAAx] le (succ B) t := Prf.hyp0
-    exact transfer_gt h1.wk h2.wk (eq_add_of_le (le_trans (le_succ_self B) hlt))
-  · exact transfer_le R Prf.hyp0
+  refine .orE (le_total B t) ?_ (transfer_le R Prf.hyp0)
+  exact transfer_gt h1.wk h2.wk (eq_add_of_le Prf.hyp0)
 
-theorem assoc_alg (a b c : PTm n) : Γ ⊢[PRAAx] a * (b * c) ≐ (a * b) * c := by
-  ipra_ring
+theorem assoc_alg (a b c : PTm n) : Γ ⊢[PRAAx] a * (b * c) ≐ (a * b) * c := (mul_assoc a b c).eqSymm
 
 /-- **`thm:finite-sieve`, second inequality**, for `q ≥ 1`: with `H = ∑_{1 ≤ m ≤ z} ⌊z!/m⌋ = z! H_z`,
 `φ(q) H · π(X; q, a) ≤ X z! + φ(q) H (z² + z)`. -/
