@@ -30,17 +30,21 @@ alias le_mul_mono := Common.mul_le_mul
 
 alias one_le_pos := Common.one_le_of_pos
 
+/-- `c p ≤ (p − 1)²` when `c + 2 ≤ p`. -/
+theorem scaled_le_pred_square {c p : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ c)) p) :
+    Γ ⊢[PRAAx] le (c * p) (monus p one * monus p one) := by
+  let d := monus p (succ (succ c))
+  have e : Γ ⊢[PRAAx] p ≐ succ (succ c) + d := eq_add_of_le h
+  have hpred : Γ ⊢[PRAAx] monus p one ≐ succ (c + d) :=
+    (congrMonus (e.eqTrans (by ipra_ring)) (.eqRefl _)).eqTrans (add_monus _ _)
+  refine le_of_eq_add (d := d * p + one) ?_
+  ipra_lc (Groth.ι (Q.mk _ (monus p one)) + Groth.ι (Q.mk _ c) + Groth.ι (Q.mk _ d) + 1) * natEq hpred -
+    (Groth.ι (Q.mk _ c) + Groth.ι (Q.mk _ d)) * natEq e
+
 /-- `(p − 1)² ≥ p` for `p ≥ 3`. -/
 theorem sq_pred_ge {p : PTm n} (h : Γ ⊢[PRAAx] le (succ two) p) :
-    Γ ⊢[PRAAx] le p (monus p one * monus p one) := by
-  have e := natEq (eq_add_of_le h)
-  have e' : Γ ⊢[PRAAx] monus p one ≐ succ (succ (monus p (succ two))) :=
-    (congrMonus (eq_add_of_le h) (.eqRefl _)).eqTrans (by
-      refine (congrMonus (by ipra_ring :
-        Γ ⊢[PRAAx] succ two + monus p (succ two) ≐ succ (succ (monus p (succ two))) + one) (.eqRefl _)).eqTrans ?_
-      exact add_monus _ _)
-  refine le_of_eq_add (d := monus p (succ two) * monus p (succ two) + succ two * monus p (succ two) + one) ?_
-  ipra_lc -e + (Groth.ι (Q.mk _ (monus p one)) + Groth.ι (Q.mk _ (monus p (succ two))) + 2) * natEq e'
+    Γ ⊢[PRAAx] le p (monus p one * monus p one) :=
+  le_congr (one_mul _) (.eqRefl _) (scaled_le_pred_square (c := one) h)
 
 /-! ## Odd primes -/
 
@@ -74,18 +78,21 @@ theorem phi_ppow {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
   ipra_lc natEq (totient_prime_power_at (k := k) hp) + natEq (pw_succ p k) +
     Groth.ι (Q.mk _ (pw p k)) * natEq (eq_add_of_le (le_trans (le_succ_self one) hp2))
 
+/-- Transfer a scaled bound on `(p − 1)²` to the squared totient of a prime power. -/
+theorem ppow_sq_of_scaled_pred {p c : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n)
+    (h : Γ ⊢[PRAAx] le (c * p) (pw p k * (monus p one * monus p one))) :
+    Γ ⊢[PRAAx] le (c * pw p (succ k)) (phi (pw p (succ k)) * phi (pw p (succ k))) := by
+  have e := phi_ppow hp k
+  refine le_congr ?_ (.eqTrans ?_ (congrMul e e).eqSymm) (le_mul_mono (le_refl (pw p k)) h)
+  · refine .eqTrans ?_ (congrMul (.eqRefl _) (pw_succ p k)).eqSymm
+    ipra_ring
+  · ipra_ring
+
 /-- `φ(p^{k+1})² ≥ p^{k+1}` for an odd prime `p`. -/
 theorem ppow_sq {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h3 : Γ ⊢[PRAAx] le (succ two) p) (k : PTm n) :
     Γ ⊢[PRAAx] le (pw p (succ k)) (phi (pw p (succ k)) * phi (pw p (succ k))) := by
-  have hQ := pw_pos' (prime_eq_succ_pred hp) k
-  have l₁ : Γ ⊢[PRAAx] le (one * p) (pw p k * (monus p one * monus p one)) :=
-    le_mul_mono (one_le_of_pos hQ) (sq_pred_ge h3)
-  have l₂ := le_mul_mono (le_refl (pw p k)) l₁
-  have e := phi_ppow hp k
-  refine le_congr ?_ ?_ l₂
-  · exact (by ipra_ring : Γ ⊢[PRAAx] pw p k * (one * p) ≐ pw p k * p).eqTrans (pw_succ _ _).eqSymm
-  · refine .eqTrans ?_ (congrMul e e).eqSymm
-    ipra_ring
+  have hQ := one_le_of_pos (pw_pos' (prime_eq_succ_pred hp) k)
+  exact le_congr (one_mul _) (.eqRefl _) (ppow_sq_of_scaled_pred hp k (le_mul_mono hQ (sq_pred_ge h3)))
 
 /-! ## `φ(n)² ≥ n` for odd `n` -/
 
