@@ -117,7 +117,8 @@ theorem ptB_dvd {p a L F m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ p * quo m p) (mpos
   have hkX := dvd_trans' kpos mpos hkm hdX
   refine le_congr (congrMul (.eqRefl _) (term_pos mpos hdX)).eqSymm (term_pos kpos hkX).eqSymm ?_
   exact le_quo_of_mul_le kpos
-    (le_congr (by ipra_lc 𝔞 (quo F m) * natEq hm) (.eqRefl _) (Division.mul_quo_le mpos))
+    (le_congr ((congrMul (hm.eqTrans (mul_comm _ _)) (.eqRefl _)).eqTrans (mul_assoc _ _ _))
+      (.eqRefl _) (Division.mul_quo_le mpos))
 
 theorem ptB_pos {p a L F m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ p * quo m p) (mpos : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] le (p * term (a * p) L F m) (term (a * p) L F (quo m p)) :=
@@ -369,10 +370,9 @@ theorem gen_step_prime {y a L F N : PTm n} (hI : Γ ⊢[PRAAx] isP y ≐ one) :
     Γ ⊢[PRAAx] le (dBt y * Sm (a * pBt y) L F N) (pBt y * Sm a L F N) := by
   have hp := prime_of_isP hI
   have ps := prime_step (a := a) (L := L) (F := F) hp N
-  have c : Γ ⊢[PRAAx] le (pred y * Sm (a * y) L F N + Sm (a * y) L F N) (y * Sm a L F N + Sm (a * y) L F N) :=
-    le_congr (by ipra_lc 𝔞 (Sm (a * y) L F N) * natEq (prime_eq_succ_pred hp)) (.eqRefl _) ps
+  have split := (congrMul (prime_eq_succ_pred hp) (.eqRefl (Sm (a * y) L F N))).eqTrans (succ_mul _ _)
   exact le_congr (congrMul (dBt_one hI) (Sm_congr (congrMul (.eqRefl _) (pBt_one hI)))).eqSymm
-    (congrMul (pBt_one hI) (.eqRefl _)).eqSymm (le_of_add_le_add_right c)
+    (congrMul (pBt_one hI) (.eqRefl _)).eqSymm (le_of_add_le_add_right (le_congr split (.eqRefl _) ps))
 
 theorem gen_step {y a L F N : PTm n} :
     Γ ⊢[PRAAx] le (dBt y * Sm (a * pBt y) L F N) (pBt y * Sm a L F N) :=
@@ -384,13 +384,15 @@ theorem gen_step {y a L F N : PTm n} :
 
 theorem main_step {y L F N : PTm n} (ih : Γ ⊢[PRAAx] le (Sm (A y) L F N * Dn y) (F * A y)) :
     Γ ⊢[PRAAx] le (Sm (A (succ y)) L F N * Dn (succ y)) (F * A (succ y)) := by
-  have gs := gen_step (Γ := Γ) (y := y) (a := A y) (L := L) (F := F) (N := N)
-  have m₁ := le_mul_mono gs (le_refl (Dn y))
-  have m₂ := le_mul_mono (le_refl (pBt y)) ih
+  have primeStep := gen_step (Γ := Γ) (y := y) (a := A y) (L := L) (F := F) (N := N)
   have a := A_succ (Γ := Γ) y
-  have t := Sm_congr (L := L) (F := F) (N := N) a
-  ipra_le sl m₁ + sl m₂ with 𝔞 F * natEq a - 𝔞 (Dn (succ y)) * natEq t -
-    𝔞 (Sm (A y * pBt y) L F N) * natEq (Dn_succ y)
+  have factors := congrMul (Sm_congr (L := L) (F := F) (N := N) a) (Dn_succ y)
+  refine le_trans (b := pBt y * (Sm (A y) L F N * Dn y))
+    (le_congr ?_ ?_ (mul_le_mul_left (Dn y) primeStep)) ?_
+  · exact (mul_assoc _ _ _).eqSymm.eqTrans ((mul_comm _ _).eqTrans factors.eqSymm)
+  · exact (mul_comm _ _).eqTrans (mul_assoc _ _ _)
+  · refine le_congr (.eqRefl _) ?_ (mul_le_mul_left (pBt y) ih)
+    exact (mul_comm _ _).eqTrans ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) a.eqSymm))
 
 /-- Variables: `0 = y`, `1 = L`, `2 = F`, `3 = N`. -/
 private abbrev mainF : Fm PTm 4 :=
@@ -455,12 +457,10 @@ theorem Dn_pos (N : PTm n) : Γ ⊢[PRAAx] Dn N ≐ succ (pred (Dn N)) := by
 theorem harmonic_upper {m k : PTm n} (F : PTm n) (h : Γ ⊢[PRAAx] le (NumP m) (k * ProdP m)) :
     Γ ⊢[PRAAx] le (Harmonic.S m F) (pw (two * two) k * F) := by
   have ed := euler_domination (Γ := Γ) m F
-  have sb := le_mul_mono (le_refl F) (sum_bounds_product h)
-  have hD := Dn_pos (Γ := Γ) (succ m)
-  have c : Γ ⊢[PRAAx] le (DenE m * Harmonic.S m F) (DenE m * (pw (two * two) k * F)) := by
-    refine le_congr (mul_comm _ _) ?_ (le_trans ed sb)
-    ipra_ring
-  exact mul_le_cancel_at hD c
+  have sb := mul_le_mul_left F (sum_bounds_product h)
+  refine mul_le_cancel_at (Dn_pos (succ m)) ?_
+  refine le_congr (mul_comm _ _) ?_ (le_trans ed sb)
+  exact (mul_assoc _ _ _).eqSymm.eqTrans ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (mul_comm _ _)))
 
 /-- The witness `Wit(k) = 2^{2·4^k}`. -/
 abbrev Wit (k : PTm n) : PTm n := pw two (two * pw (two * two) k)
@@ -471,10 +471,9 @@ theorem prime_reciprocal_at (k : PTm n) : Γ ⊢[PRAAx] lt (k * ProdP (Wit k)) (
   have hu := harmonic_upper (fact (Wit k)) (Prf.hyp0 : (le (NumP (Wit k)) (k * ProdP (Wit k)) :: Γ) ⊢[PRAAx] _)
   have hd := Harmonic.harmonic_dyadic (Γ := le (NumP (Wit k)) (k * ProdP (Wit k)) :: Γ) (pw (two * two) k)
   have hF := fact_pos (Γ := le (NumP (Wit k)) (k * ProdP (Wit k)) :: Γ) (Wit k)
-  have c := le_trans hd hu
-  refine not_succ_le_self (pw (two * two) k * fact (Wit k) + pred (fact (Wit k))) _ ?_
-  refine le_trans (le_congr ?_ (.eqRefl _) c) (le_of_eq_add (d := pred (fact (Wit k))) (.eqRefl _))
-  ipra_lc natEq hF
+  have impossible := mul_le_cancel_at hF (le_congr (mul_comm _ _) (mul_comm _ _) (le_trans hd hu))
+  exact not_succ_le_self _ _
+    (le_congr ((add_comm _ _).eqTrans (succ_eq_add_one _).eqSymm) (.eqRefl _) impossible)
 
 /-- `thm:main`, variable `0 = k`. -/
 abbrev primeReciprocalFormula : Fm PTm 1 := lt (var 0 * ProdP (Wit (var 0))) (NumP (Wit (var 0)))
