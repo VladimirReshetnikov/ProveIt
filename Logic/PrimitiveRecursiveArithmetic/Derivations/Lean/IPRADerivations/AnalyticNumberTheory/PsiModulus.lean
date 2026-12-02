@@ -48,6 +48,20 @@ abbrev Kx (x : PTm n) : PTm n := Q4 x
 /-- `L = K((x + 1)⁴ + 2^{4x} + x^x)`. -/
 abbrev Lx (x : PTm n) : PTm n := Kx x * (Q4 x + pw two (two * (two * x)) + pw x x)
 
+theorem mesh_one_le (x : PTm n) : Γ ⊢[PRAAx] le one (Kx x) := by
+  ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 4 * 𝔞 x
+
+private theorem mesh_square_cutoff (x : PTm n) : Γ ⊢[PRAAx] le (Kx x * Q4 x) (Lx x) :=
+  mul_le_mul_left (Kx x) (le_trans (le_add_right _ _) (le_add_right _ _))
+
+theorem mesh_power_cutoff (x : PTm n) : Γ ⊢[PRAAx] le (Kx x * pw two (two * (two * x))) (Lx x) :=
+  mul_le_mul_left (Kx x) (le_trans (le_add_left _ _) (le_add_right _ _))
+
+theorem mesh_doubled_cutoff (x : PTm n) : Γ ⊢[PRAAx] le (two * (Kx x * x)) (Lx x) := by
+  have hx : Γ ⊢[PRAAx] le (two * x) (Q4 x) := by
+    ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 2 * 𝔞 x + 1
+  exact le_trans (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (Kx x) hx)) (mesh_square_cutoff x)
+
 /-- `A_J ≤ 2^{20} q² + 2`. -/
 theorem aJ_le (p : PTm n) : Γ ⊢[PRAAx] le (Aj (Jst p) (Dq p)) (Amin p + two) := by
   have cut := cutoff_division (Γ := Γ) p
@@ -59,26 +73,21 @@ theorem psi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq
       (Aj (Jst p) (Dq p) * (fact (Lx x) * x)) := by
   have hx2 := StageAdvance.two_le_of_pow_bound (StageInduction.one_le_sT _ _) hx
   have hX1 : Γ ⊢[PRAAx] le one x := le_trans (le_succ_self one) hx2
-  have hK : Γ ⊢[PRAAx] le one (Kx x) := by ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 4 * 𝔞 x
+  have hK := mesh_one_le (Γ := Γ) x
   have hq16 : Γ ⊢[PRAAx] le (num 16) (Q4 x) := le_congr (by apply deriveNat; ipra_simps; norm_num) (.eqRefl _) (q4_mono hX1)
   have hLf := le_fact (Γ := Γ) (Lx x)
-  have hKL : Γ ⊢[PRAAx] le (Kx x * Q4 x) (Lx x) := by
-    ipra_le (𝔞 x + 1) ^ 4 * (𝔞 (pw two (two * (two * x))) + 𝔞 (pw x x))
+  have hKL := mesh_square_cutoff (Γ := Γ) x
   have hxK : Γ ⊢[PRAAx] le x (Kx x) := by ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 3 * 𝔞 x + 1
   have hKxL : Γ ⊢[PRAAx] le (Kx x * x) (Lx x) := le_trans (le_scale _ hxK) hKL
   have hxL : Γ ⊢[PRAAx] le x (Lx x) := le_trans hxK (le_trans (by
     have a := le_scale (Kx x) (le_trans hX1 hxK)
     ipra_le sl a) hKL)
-  have h2K : Γ ⊢[PRAAx] le (two * (Kx x * x)) (Lx x) := by
-    have a := le_scale (Kx x) (show Γ ⊢[PRAAx] le (two * x) (Q4 x) by
-      ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 2 * 𝔞 x + 1)
-    ipra_le sl a + (𝔞 x + 1) ^ 4 * (𝔞 (pw two (two * (two * x))) + 𝔞 (pw x x))
+  have h2K := mesh_doubled_cutoff (Γ := Γ) x
   have hF4 : Γ ⊢[PRAAx] le (num 4 * Kx x + two) (Lx x) := by
     have a := le_scale (Kx x) hq16
     ipra_le sl a + 12 * sl hK + 10 + (𝔞 x + 1) ^ 4 * (𝔞 (pw two (two * (two * x))) + 𝔞 (pw x x))
   have st := stages (p := p) hK hX1 (le_refl _) hKL
-    (by ipra_le (𝔞 x + 1) ^ 4 * ((𝔞 x + 1) ^ 4 + 𝔞 (pw x x)))
-    hKxL hxL hxK (by ipra_le (𝔞 x + 1) ^ 4 * ((𝔞 x + 1) ^ 4 + 𝔞 (pw two (two * (two * x)))))
+    (mesh_power_cutoff x) hKxL hxL hxK (by ipra_le (𝔞 x + 1) ^ 4 * ((𝔞 x + 1) ^ 4 + 𝔞 (pw two (two * (two * x)))))
     (le_trans (le_trans (by ipra_le 2 * 𝔞 x ^ 5 + 8 * 𝔞 x ^ 4 + 12 * 𝔞 x ^ 3 + 8 * 𝔞 x ^ 2) h2K) hLf) (le_trans h2K hLf) (le_trans hF4 hLf)
   have a := Prf.allE x st
   simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,

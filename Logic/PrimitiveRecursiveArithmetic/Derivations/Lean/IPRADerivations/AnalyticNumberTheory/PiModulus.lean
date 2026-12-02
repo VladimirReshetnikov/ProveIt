@@ -23,9 +23,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.OneStepDecrement (u_pow u_shift u_low monus_le_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell muP clog_pos clog_bracket)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (p4_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Amin Jst sT s_ge)
-open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (Kx Lx le_fact aJ_le psi_modulus)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (p4_mono two_le_of_pow_bound)
+open LeanProofs.IPRA.AnalyticNumberTheory.StageInduction (Aj Amin Jst sT one_le_sT)
+open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (Kx Lx le_fact aJ_le psi_modulus
+  mesh_one_le mesh_power_cutoff mesh_doubled_cutoff)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (Pi Theta theta_le_psi theta_le_pi pi_upper pi_cheb)
 open LeanProofs.IPRA.AnalyticNumberTheory.PsiTheta (psi_theta)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiAlg (pi_lower_alg pi_cheb_alg pi_tail_alg pi_upper_alg pow_growth)
@@ -86,9 +87,7 @@ theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq 
   have hC2 := Prf.andE₁ (Prf.andE₂ sf)
   have hσμ := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ sf))
   have hσ1 := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ sf))
-  have hs1 : Γ ⊢[PRAAx] le one (sT (Jst p) (Dq p)) :=
-    le_trans (by ipra_le 1048576 * (𝔞 p + 1) ^ 3 + 1599) (s_ge _ _)
-  have h2x : Γ ⊢[PRAAx] le two x := le_trans (le_congr (pw_one two) (.eqRefl _) (pw_le_exp p2 hs1)) hx
+  have h2x := two_le_of_pow_bound (one_le_sT _ _) hx
   have hx1 : Γ ⊢[PRAAx] le one x := le_trans (le_succ_self one) h2x
   have br := clog_bracket h2x
   have hlt := Prf.andE₁ br
@@ -109,10 +108,7 @@ theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq 
     have b := natEq (pw_succ (Γ := Γ) two (ell x))
     ipra_lc 𝔞 (pw two (monus (ell x) (sgm p x))) * a - b + 2 * natEq eY
   have hY1 : Γ ⊢[PRAAx] le one (pw two (monus (ell x) (sgm p x))) := one_le_pw' (le_succ_self one) _
-  have hYl : Γ ⊢[PRAAx] le (pw two (monus (ell x) (sgm p x))) (pw two (ell x)) := by
-    have q := le_scale (pw two (monus (ell x) (sgm p x))) (one_le_pw' (Γ := Γ) (le_succ_self one) (sgm p x))
-    have c := natEq eY
-    ipra_le sl q with c
+  have hYl := pw_le_exp (Γ := Γ) p2 (Common.monus_le_self (ell x) (sgm p x))
   have hYx := le_trans hYl hlx
   -- the cut `r = 2^{ℓ − μ + 1}`
   have hmm : Γ ⊢[PRAAx] le (muP x) (monus (ell x) (muP x)) := by
@@ -133,14 +129,9 @@ theorem pi_modulus {p x : PTm n} (hx : Γ ⊢[PRAAx] le (pw two (sT (Jst p) (Dq 
     have b := one_le_pw' (Γ := Γ) (le_succ_self one) (succ (ell x))
     ipra_le sl hle + sl b with a
   -- sizes
-  have hK1 : Γ ⊢[PRAAx] le one (Kx x) := by ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 4 * 𝔞 x
-  have hLf := le_fact (Γ := Γ) (Lx x)
-  have hPx : Γ ⊢[PRAAx] le (Kx x * pw two (two * (two * x))) (Lx x) := by
-    ipra_le (𝔞 x + 1) ^ 4 * ((𝔞 x + 1) ^ 4 + 𝔞 (pw x x))
-  have h2KF : Γ ⊢[PRAAx] le (two * (Kx x * x)) (fact (Lx x)) := by
-    have a := le_scale (Kx x) (show Γ ⊢[PRAAx] le (two * x) (Q4 x) by
-      ipra_le 𝔞 x ^ 4 + 4 * 𝔞 x ^ 3 + 6 * 𝔞 x ^ 2 + 2 * 𝔞 x + 1)
-    exact le_trans (by ipra_le sl a + (𝔞 x + 1) ^ 4 * (𝔞 (pw two (two * (two * x))) + 𝔞 (pw x x))) hLf
+  have hK1 := mesh_one_le (Γ := Γ) x
+  have hPx := mesh_power_cutoff (Γ := Γ) x
+  have h2KF := le_trans (mesh_doubled_cutoff (Γ := Γ) x) (le_fact (Lx x))
   have hD1 : Γ ⊢[PRAAx] le one (Dq p) := by
     ipra_le 1048576 * 𝔞 p ^ 3 + 3145728 * 𝔞 p ^ 2 + 3145728 * 𝔞 p + 1048575
   have hq1 : Γ ⊢[PRAAx] le one (succ p) := by ipra_le 𝔞 p
