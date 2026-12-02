@@ -63,34 +63,35 @@ theorem lq_at (k x D z : PTm n) :
 
 alias le_of_lt_succ := Common.le_of_lt_succ
 
-theorem lam_body_lo {k x P D z : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ P)) :
-    Γ ⊢[PRAAx] le (fact P * inst2 (gB lB) k (pairT x (pairT D z))) (x * inst2 (AB wt) k (pairT P z)) := by
+private theorem lam_body_bounds {k x P D z : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ P)) :
+    Γ ⊢[PRAAx] le (fact P * inst2 (gB lB) k (pairT x (pairT D z))) (x * inst2 (AB wt) k (pairT P z)) ⋏
+      le (x * inst2 (AB wt) k (pairT P z))
+        (fact P * inst2 (gB lB) k (pairT x (pairT D z)) + fact P * Lam wt k z) := by
   refine .orE (zero_or_succ k) ?_ ?_
-  · have s := natEq ((congrSg (Prf.hyp0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero)).eqTrans sg_zero)
-    have eW' := natEq (lq_at (Γ := ((k ≐ zero) :: Γ)) k x D z)
-    ipra_le 𝔞 x * 𝔞 (inst2 (AB wt) k (pairT P z)) with
-      𝔞 (fact P) * eW' + 𝔞 (fact P) * 𝔞 (Lam wt k z) * 𝔞 (quo x k) * s
-  · have s := natEq ((congrSg (Prf.hyp0 : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] k ≐ succ (pred k))).eqTrans (sg_succ (pred k)))
-    have p := Prf.andE₁ (lam_pt (Lam wt k z) (x := x) (Prf.hyp0 : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] k ≐ succ (pred k)) (le_of_lt_succ hk).wk)
-    have eW' := natEq (lq_at (Γ := ((k ≐ succ (pred k)) :: Γ)) k x D z)
-    have eA' := natEq (AB_at (Γ := ((k ≐ succ (pred k)) :: Γ)) wt k P z)
-    ipra_le sl p with 𝔞 x * eA' - 𝔞 (fact P) * eW' - 𝔞 (fact P) * 𝔞 (Lam wt k z) * 𝔞 (quo x k) * s
+  · have k0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
+    have l0 := HarmonicLambda.lam_d0 wt (y := z) k0
+    have floor0 := (lq_at k x D z).eqTrans (mul_eq_zero_of_left (mul_eq_zero_of_right l0))
+    have harmonic0 := (AB_at wt k P z).eqTrans (mul_eq_zero_of_left l0)
+    exact .andI (Common.le_of_eq_zero (mul_eq_zero_of_right floor0))
+      (Common.le_of_eq_zero (mul_eq_zero_of_right harmonic0))
+  · have kpos : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
+    have sg1 := Common.sg_of_one_le (Common.one_le_of_pos kpos)
+    have floor := congrMul (.eqRefl (fact P)) ((lq_at k x D z).eqTrans
+      (congrMul (mul_eq_of_left_one sg1) (.eqRefl _)))
+    have harmonic := congrMul (.eqRefl x) (AB_at (Γ := (k ≐ succ (pred k)) :: Γ) wt k P z)
+    have bounds := lam_pt (Lam wt k z) (x := x) kpos (le_of_lt_succ hk).wk
+    exact .andI (le_congr floor.eqSymm harmonic.eqSymm bounds.andE₁)
+      (le_congr harmonic.eqSymm (congrAdd floor.eqSymm (.eqRefl _)) bounds.andE₂)
+
+theorem lam_body_lo {k x P D z : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ P)) :
+    Γ ⊢[PRAAx] le (fact P * inst2 (gB lB) k (pairT x (pairT D z))) (x * inst2 (AB wt) k (pairT P z)) :=
+  (lam_body_bounds hk).andE₁
 
 theorem lam_body_hi {k x P D z : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ P)) :
     Γ ⊢[PRAAx] le (x * inst2 (AB wt) k (pairT P z))
       (fact P * inst2 (gB lB) k (pairT x (pairT D z)) + fact P * inst2 (LamB wt) k z) := by
   rw [inst2_LamB]
-  refine .orE (zero_or_succ k) ?_ ?_
-  · have h0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
-    have l := natEq (HarmonicLambda.lam_d0 wt (y := z) h0)
-    have eA' := natEq (AB_at (Γ := ((k ≐ zero) :: Γ)) wt k P z)
-    ipra_le 𝔞 (fact P) * 𝔞 (inst2 (gB lB) k (pairT x (pairT D z))) with
-      𝔞 (fact P) * l - 𝔞 x * eA' - 𝔞 x * 𝔞 (quo (fact P) k) * l
-  · have s := natEq ((congrSg (Prf.hyp0 : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] k ≐ succ (pred k))).eqTrans (sg_succ (pred k)))
-    have p := Prf.andE₂ (lam_pt (Lam wt k z) (x := x) (Prf.hyp0 : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] k ≐ succ (pred k)) (le_of_lt_succ hk).wk)
-    have eW' := natEq (lq_at (Γ := ((k ≐ succ (pred k)) :: Γ)) k x D z)
-    have eA' := natEq (AB_at (Γ := ((k ≐ succ (pred k)) :: Γ)) wt k P z)
-    ipra_le sl p with 𝔞 x * eA' - 𝔞 (fact P) * eW' - 𝔞 (fact P) * 𝔞 (Lam wt k z) * 𝔞 (quo x k) * s
+  exact (lam_body_bounds hk).andE₂
 
 theorem hyp_succ {P : PTm n} :
     (lt (var 0) (Syn.shift (succ P)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (succ (Syn.shift P)) := by
