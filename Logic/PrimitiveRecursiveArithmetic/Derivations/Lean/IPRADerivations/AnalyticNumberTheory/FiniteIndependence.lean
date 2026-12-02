@@ -29,15 +29,13 @@ The packet's proof is the Chinese remainder bijection; here the multiples of `a`
 namespace LeanProofs.IPRA.AnalyticNumberTheory.FiniteIndependence
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot count_multiples quo_eq)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot count_multiples)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveRecursion (shift_cop)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePeriod (cop_period step_alg totient_period totient_tail)
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -108,37 +106,14 @@ theorem tb_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] tbF :=
 
 /-- `#{n < a M : a ∣ n} = M` for `a ≥ 1`. -/
 theorem cM_mul {a : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (M : PTm n) : Γ ⊢[PRAAx] cM (a * M) a ≐ M :=
-  (count_multiples (j := a * M) ha).eqTrans
-    (quo_eq ha (.eqRefl _) (le_congr (.eqRefl _) ha.eqSymm (le_refl (succ (pred a)))))
+  (count_multiples (j := a * M) ha).eqTrans (GcdFiber.quo_mul_ceil ha M)
 
 /-- `[gcd(a k, b) = 1] = [gcd(k, b) = 1]` for `a, b ≥ 1` with `gcd(a, b) = 1`. -/
 theorem cop_mul_bit {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hc : Γ ⊢[PRAAx] gcd a b ≐ one) (k : PTm n) :
     Γ ⊢[PRAAx] eqb (gcd (a * k) b) one ≐ eqb (gcd k b) one := by
-  refine .orE (zero_or_succ k) ?_ ?_
-  · have h0 : ((k ≐ zero) :: Γ) ⊢[PRAAx] k ≐ zero := Prf.hyp0
-    exact congrEqb' (congrGcd ((mul_eq_zero_of_right h0).eqTrans h0.eqSymm) (.eqRefl _))
-      (.eqRefl _)
-  · let C : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
-    have hk : C ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
-    have hba : C ⊢[PRAAx] gcd b a ≐ one := gcd_comm_one hb.wk hc.wk
-    refine .orE (eqb_cases (gcd k b) one) ?_ ?_
-    · let E : List (Fm PTm n) := (eqb (gcd k b) one ≐ zero) :: C
-      have z : E ⊢[PRAAx] eqb (gcd k b) one ≐ zero := Prf.hyp0
-      have nn : E ⊢[PRAAx] neg (gcd (a * k) b ≐ one) := by
-        refine .impI ?_
-        have g : ((gcd (a * k) b ≐ one) :: E) ⊢[PRAAx] gcd (a * k) b ≐ one := Prf.hyp0
-        have du : ((gcd (a * k) b ≐ one) :: E) ⊢[PRAAx] dvd k (a * k) :=
-          dvd_of_eq' hk.wk.wk (mul_comm a k)
-        have gu := coprime_dvd_left hk.wk.wk du g
-        exact one_ne_zero _ ((eqb_of_eq gu).eqSymm.eqTrans z.wk)
-      exact (eqb_of_ne nn).eqTrans z.eqSymm
-    · let E : List (Fm PTm n) := (eqb (gcd k b) one ≐ one) :: C
-      have o : E ⊢[PRAAx] eqb (gcd k b) one ≐ one := Prf.hyp0
-      have gbk : E ⊢[PRAAx] gcd b k ≐ one := gcd_comm_one hb.wk.wk (eq_of_eqb o)
-      have gb : E ⊢[PRAAx] gcd b (a * k) ≐ one := coprime_mul hb.wk.wk hba.wk gbk
-      have g : E ⊢[PRAAx] gcd (a * k) b ≐ one := gcd_comm_one (pos_mul ha.wk.wk hk.wk) gb
-      exact (eqb_of_eq g).eqTrans o.eqSymm
+  exact GcdFiber.eqb_iff (.impI (CoprimeModulus.cop_of_mul hb.wk Prf.hyp0))
+    (.impI (CoprimeModulus.cop_mul hb.wk hc.wk Prf.hyp0))
 
 /-! ## The joint count -/
 

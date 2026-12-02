@@ -22,8 +22,6 @@ open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (mulBody inst2_mul count_multiples)
-open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
-open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -59,10 +57,10 @@ theorem inst2_riB (h : PTm 2) (m y : PTm n) :
 abbrev cM (N p : PTm n) : PTm n := ap2 (sumF mulBody) N p
 
 theorem cM_le (N p : PTm n) : Γ ⊢[PRAAx] le (cM N p) N := by
-  refine le_congr (.eqRefl _) (sum_ones N p) (sum_le mulBody one p N (.allI (.impI ?_)))
-  have e : inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift p) = one := by simp [inst2]
-  rw [inst2_mul, e]
-  exact eqb_le_one _ _
+  refine le_congr (.eqRefl _) (Common.mul_one_right N)
+    (sum_le_uniform_bound (L := one) mulBody (.allI (.impI ?_)))
+  rw [inst2_mul, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  exact Common.eqb_le_one _ _
 
 /-- `∑_{m<N} [p ∣ m] h(m/p, x) = ∑_{k<c(N)} h(k, x)`. -/
 theorem reindex_eq (h : PTm 2) {p x : PTm n} (N : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
