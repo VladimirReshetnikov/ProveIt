@@ -134,47 +134,19 @@ theorem pmul_const {p N c Y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hc :
 /-- Scalar multiples of a constant word `y < p` are constants. -/
 theorem psmul_low_word {p N r y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hy : Γ ⊢[PRAAx] lt y p)
     (hN : Γ ⊢[PRAAx] le (succ zero) N) : Γ ⊢[PRAAx] psmul p N r y ≐ rem (r * y) p := by
-  refine word_ext hp (psmul_lt _ _ _ _ hp) (lt_of_lt_of_le (rem_lt _ p hp) (le_base_pw hN)) ?_
-  have e4 : Syn.shift (psmul p N r y) = psmul (Syn.shift p) (Syn.shift N) (Syn.shift r) (Syn.shift y) :=
-    shift_four smulProg _ _ _ _
-  have e2 : Syn.shift (r * y) = Syn.shift r * Syn.shift y := by simp only [Syn.shift, PTm.subst_mul]
-  rw [e4, shf_rem (r * y) p, e2]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
-  have hys : Δ ⊢[PRAAx] lt (Syn.shift y) (Syn.shift p) := (Order.shift_lt hy).wk
-  have hRs : Δ ⊢[PRAAx] lt (rem (Syn.shift r * Syn.shift y) (Syn.shift p)) (Syn.shift p) := rem_lt _ _ hps
-  have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  refine (psmul_coef _ _ _ _ hps hj).eqTrans ?_
-  refine .orE (lt_or_le zero (var 0)) ?_ ?_
-  · have hj1 : (lt zero (var 0) :: Δ) ⊢[PRAAx] le (succ zero) (var 0) := Prf.hyp0
-    exact (congrAp2 remF ((congrMul (.eqRefl _) (coef_const hps.wk hys.wk hj1)).eqTrans (mul_zero _))
-      (.eqRefl _)).eqTrans ((rem_zero_left hps.wk).eqTrans (coef_const hps.wk hRs.wk hj1).eqSymm)
-  · have h0 : (le (var 0) zero :: Δ) ⊢[PRAAx] var 0 ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-    exact (congrAp2 remF (congrMul (.eqRefl _) ((coef_congr (.eqRefl _) (.eqRefl _) h0).eqTrans
-      (coef_const_zero hps.wk hys.wk))) (.eqRefl _)).eqTrans
-      ((coef_const_zero hps.wk hRs.wk).eqSymm.eqTrans (coef_congr (.eqRefl _) (.eqRefl _) h0.eqSymm))
+  have hY := lt_congr (.eqRefl _) (pw_one_eq p) (psmul_low (c := r) hp (lin_lt hy) hN)
+  exact (coef_const_zero hp hY).eqSymm.eqTrans
+    ((psmul_coef p N r y hp hN).eqTrans
+      (congrAp2 remF (congrMul (.eqRefl _) (coef_const_zero hp hy)) (.eqRefl _)))
 
 /-- Constant words `x, y < p` add as residues. -/
 theorem padd_low_word {p N x y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hx : Γ ⊢[PRAAx] lt x p)
     (hy : Γ ⊢[PRAAx] lt y p) (hN : Γ ⊢[PRAAx] le (succ zero) N) :
     Γ ⊢[PRAAx] padd p N x y ≐ rem (x + y) p := by
-  refine word_ext hp (padd_lt _ _ _ _ hp) (lt_of_lt_of_le (rem_lt _ p hp) (le_base_pw hN)) ?_
-  rw [shf_padd p N x y, shf_rem (x + y) p, shf_add x y]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
-  have hxs : Δ ⊢[PRAAx] lt (Syn.shift x) (Syn.shift p) := (Order.shift_lt hx).wk
-  have hys : Δ ⊢[PRAAx] lt (Syn.shift y) (Syn.shift p) := (Order.shift_lt hy).wk
-  have hRs : Δ ⊢[PRAAx] lt (rem (Syn.shift x + Syn.shift y) (Syn.shift p)) (Syn.shift p) := rem_lt _ _ hps
-  have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  refine (padd_coef _ _ _ _ hps hj).eqTrans ?_
-  refine .orE (lt_or_le zero (var 0)) ?_ ?_
-  · have hj1 : (lt zero (var 0) :: Δ) ⊢[PRAAx] le (succ zero) (var 0) := Prf.hyp0
-    exact (congrAp2 remF ((congrAdd (coef_const hps.wk hxs.wk hj1) (coef_const hps.wk hys.wk hj1)).eqTrans
-      (add_zero _)) (.eqRefl _)).eqTrans ((rem_zero_left hps.wk).eqTrans (coef_const hps.wk hRs.wk hj1).eqSymm)
-  · have h0 : (le (var 0) zero :: Δ) ⊢[PRAAx] var 0 ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-    exact (congrAp2 remF (congrAdd ((coef_congr (.eqRefl _) (.eqRefl _) h0).eqTrans (coef_const_zero hps.wk hxs.wk))
-      ((coef_congr (.eqRefl _) (.eqRefl _) h0).eqTrans (coef_const_zero hps.wk hys.wk))) (.eqRefl _)).eqTrans
-      ((coef_const_zero hps.wk hRs.wk).eqSymm.eqTrans (coef_congr (.eqRefl _) (.eqRefl _) h0.eqSymm))
+  have hXY := lt_congr (.eqRefl _) (pw_one_eq p) (padd_low hp (lin_lt hx) (lin_lt hy) hN)
+  exact (coef_const_zero hp hXY).eqSymm.eqTrans
+    ((padd_coef p N x y hp hN).eqTrans
+      (congrAp2 remF (congrAdd (coef_const_zero hp hx) (coef_const_zero hp hy)) (.eqRefl _)))
 
 /-! ## The residue map modulo `X + a` -/
 
