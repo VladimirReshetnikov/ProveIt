@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!50!black,pdftitle={The Exact Complexity of Nonabelian Convolution},pdfauthor={Research note for the ProveIt project}]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{K}
+\newcommand{\Om}{\mathcal W}
+\newcommand{\AR}{\widetilde{\mathrm R}}
+\newcommand{\R}{\mathrm R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\mat}{\operatorname{Mat}}
+\DeclareMathOperator{\Irr}{Irr}
+\title{\textbf{The Exact Complexity of Nonabelian Convolution}\\[4pt]\large An entropy--rectangular-exponent law and a rare-representation phase transition}
+\author{Research note for the ProveIt project}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We assume the exact rectangular matrix multiplication exponent claimed in the
+November 24, 2026 OpenAI tensor-geometry development, as indexed by the
+ProveIt theorem catalog. We derive a sharp arithmetic complexity law for
+matrix-valued convolution on every fixed finite group raised to its $k$th
+direct power, and more generally for multiplication over tensor powers of
+any split semisimple algebra. The exponent is a variational maximum of a
+rectangular matrix-multiplication cost minus a relative-entropy penalty for
+atypical Fourier blocks. The proof controls arbitrary mixing of blocks,
+and even mixing of arbitrarily many independent instances, via Strassen
+spectral duality. For scalar group convolution the exponent is
+$\log_{|G|}\sum_{\rho\in\Irr(G)}d_\rho^{9/4}$. For equal outer channel
+dimensions and inner dimension one, we determine the exact transition to
+output-linear exponent. On the extraspecial groups of order $2^{2m+1}$,
+the typical Plancherel block determines this transition if and only if
+$m\le5$. For $m\ge6$, exponentially rare blocks delay it and cause a kink in
+the exact complexity exponent. As $m\to\infty$, the actual threshold is
+nearly twice the typical-block prediction. For $m\le5$ we give the exact
+quadratic onset instead. The same exponent holds for a single scalar
+trilinear contraction with arbitrary supplied test coefficients. The new
+proofs are conditional on the stated catalog input; neither its formal
+verification nor literature-wide novelty is asserted.
+\end{abstract}
+
+\section{The main result}
+Let $G$ be a fixed finite group of order $q\ge2$, and put $N=q^k$ for an integer $k\ge1$. Given
+matrix-valued functions $A:G^k\to\K^{P\times Q}$ and
+$B:G^k\to\K^{Q\times R}$, their convolution is
+\begin{equation}\label{eq:conv}
+ (A*B)_{ij}(h)=\sum_{g_1g_2=h}\sum_{v=1}^{Q}
+ A_{iv}(g_1)B_{vj}(g_2).
+\end{equation}
+Here $P=\lceil N^a\rceil$, $Q=\lceil N^b\rceil$, $R=\lceil N^c\rceil$,
+with fixed $a,b,c\ge0$. For groups take $\K=\C$; the proof applies also over
+any splitting field of characteristic not dividing $q$. Throughout, the
+cost model is formal, nonuniform, fan-in-two arithmetic circuits with
+field constants, charging each addition, subtraction, or multiplication.
+There are no bounds on constants or intermediate values. In particular,
+this is not a claim about bit time or stable numerical algorithms.
+
+More generally fix a split algebra
+\begin{equation}\label{eq:algebra}
+ \mathcal A\simeq\bigoplus_{j=1}^{\ell}\mat_{d_j}(\K)^{\oplus m_j},\qquad
+ q=\dim_\K\mathcal A=\sum_j m_jd_j^2\ge2.
+\end{equation}
+Choose any fixed basis of $\mathcal A$. The task is multiplication of a
+$P\times Q$ matrix by a $Q\times R$ matrix over $\mathcal A^{\otimes k}$ in
+the resulting tensor-product basis. For $\mathcal A=\C[G]$ this is exactly
+\eqref{eq:conv}. The $d_j$ can be distinct positive degrees, with $m_j$
+their multiplicities. Let $\Delta_\ell$ be the probability simplex and set
+\[
+ \pi_j=\frac{m_jd_j^2}{q},\quad
+ u(p)=\sum_jp_j\log_q d_j,\quad
+ H_q(p)=-\sum_jp_j\log_q p_j,\quad
+ \KL_q(p\|\pi)=\sum_jp_j\log_q\frac{p_j}{\pi_j}.
+\]
+As usual, summands at $p_j=0$ are zero. The $\pi_j$ are dimension shares;
+for group algebras they are the aggregated Plancherel probabilities.
+
+\paragraph{Accepted input.} We use the exact formal rectangular exponent
+from OpenAI family 379, specifically the catalog's Lean-scope declaration
+\texttt{OAI.LinearAlgebra.}\allowbreak\texttt{SpectralBooks.}\allowbreak\texttt{rectangular\_exponent}
+\cite{catalog,webcatalog,leanstatement,leanproof}. For $x\ge y\ge z\ge0$
+the decreasing rearrangement of $a,b,c$, write
+\begin{equation}\label{eq:omega}
+ \Om(a,b,c)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz},
+\end{equation}
+where the correction is zero if $xyz=0$. We assume that this is exactly
+the infimum arithmetic exponent for multiplying matrices of dimensions
+$\lceil L^a\rceil\times\lceil L^b\rceil$ and
+$\lceil L^b\rceil\times\lceil L^c\rceil$, for every field. This is an
+assumption from the requested catalog, not a result established here.
+The upstream comparator defines formal polynomial correctness and permits
+arbitrary positive exponent slack. Its declaration contains a placeholder;
+the separate upstream implementation provides a proof term, whose imports
+we have not audited or rebuilt. This exact rectangular formula, not merely
+the printed upper bounds or $\omega\le9/4$, is essential to the phase law.
+The standard tensor-spectrum duality theorem is the other main tool
+\cite{strassen,wz,ccc}.
+
+\begin{theorem}[Exact entropy law, with arbitrary batches]\label{thm:main}
+Under the accepted input, let $C_{k,J}$ be the least cost of computing $J$
+independent instances of the matrix product over $\mathcal A^{\otimes k}$,
+where the circuit may mix all instances. Define
+\begin{equation}\label{eq:main}
+ E_{\mathcal A}(a,b,c)=\max_{p\in\Delta_\ell}
+ \left\{H_q(p)+\sum_j p_j\log_q m_j
+          +\Om(a+u(p),b+u(p),c+u(p))\right\}.
+\end{equation}
+For every $\eps>0$, there exist $c_\eps,C_\eps>0$ independent of $k,J$ such that
+\[
+ c_\eps JN^{E_{\mathcal A}-\eps}\le C_{k,J}
+ \le C_\eps JN^{E_{\mathcal A}+\eps}.
+\]
+The upper bound is division-free. The lower bound also holds for rational
+arithmetic circuits over infinite $\K$, correct as rational functions (thus
+allowing divisions on a Zariski-open set). The exponent and constants can
+depend on the fixed algebra, field and channel exponents.
+\end{theorem}
+For $a\ge b\ge c$ define
+\begin{equation}\label{eq:g}
+ g_{a,b,c}(u)=
+ \frac{\pos{(u+c)^2-(a-c)(b-c)}^2}
+ {4(a+u)(b+u)(c+u)},
+\end{equation}
+again setting the correction to zero on a coordinate plane. The main
+formula becomes particularly transparent:
+\begin{equation}\label{eq:kl}
+ \boxed{\quad E_{\mathcal A}=1+a+b+
+ \max_{p\in\Delta_\ell}\{g_{a,b,c}(u(p))-\KL_q(p\|\pi)\}.\quad}
+\end{equation}
+For other orders permute the exponents. The expression $1+a+b$ is the
+largest exponent among the sizes of the input and output arrays. It is a
+lower bound even if the largest array is an output. The correction can
+come from atypical blocks; replacing the maximum by evaluation at $\pi$
+is not in general valid. We will exhibit an exact transition demonstrating
+this error.
+
+\paragraph{What is new.} Fourier decomposition and the scalar
+character-degree moment are classical ingredients of the group-theoretic
+matrix multiplication method \cite{cksu}. The scalar specialization is
+included for comparison, not claimed as a novel general group-algebra
+identity. The intended contributions are the sharp anisotropic channel
+law, its uniform batch lower bound, the general threshold criterion, and
+the explicit typical-to-rare transition with its order of onset. The
+catalog also contains related sharp tensor-network exponents and scalar
+matrix lower bounds \cite{blocks,binary}. Those concern different maps.
+We inspected the main package index, the web index, relevant complexity
+entries, and the exact upstream declaration and proof term. A targeted
+repository and public literature search did not establish prior publication
+of the phase law. That search is not exhaustive, so novelty is a research
+claim to be checked rather than a certified priority statement.
+
+\section{Proof of the entropy law}
+\subsection{Two algebraic-complexity lemmas}
+For positive integers $r,s,t$ let $M(r,s,t)$ denote the order-three tensor
+of matrix multiplication $\K^{r\times s}\times\K^{s\times t}\to
+\K^{r\times t}$. In tensor notation we identify the output with the third
+space and the two input functionals with the first and second spaces.
+For any tensor $T$ let $\R(T)$ be its rank and
+$\AR(T)=\lim_{n\to\infty}\R(T^{\otimes n})^{1/n}$. The limit exists by
+submultiplicativity. Rank is invariant under invertible linear maps on the
+three spaces. Restricting to a summand cannot increase rank.
+
+\begin{lemma}[Rank lower bound and exact finite-shape regularization]\label{lem:rank}
+If a bilinear map with tensor $T$ is computed by a size-$s_0$ formal
+arithmetic circuit, then $\R(T)\le2s_0$. The same holds, up to an absolute
+constant, with division gates over an infinite field. Moreover, under the
+accepted input, for any $L>1$ and positive integers $r,s,t$,
+\begin{equation}\label{eq:reg}
+ \AR(M(r,s,t))=L^{\Om(\log_Lr,\log_Ls,\log_Lt)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Retain the bidegrees $(0,0),(1,0),(0,1),(1,1)$ of each register in the
+two input groups. Addition and subtraction introduce no new products of
+a linear form from the first group and one from the second. A multiplication
+introduces at most two such products; its remaining $(1,1)$ terms are scalar
+multiples of previous mixed terms. Therefore the mixed output vector is a
+linear combination of at most $2s_0$ such rank-one bilinear terms. This
+is a rank decomposition even if the original circuit computes high-degree
+polynomials, has nonzero constants, or mixes independent instances.
+For division, expand at a point where every denominator is nonzero,
+which exists over an infinite field for a rational circuit with all
+registers well-defined generically. Work modulo bidegrees with either
+component at least two. The inverse of a register with nonzero constant
+$b_0$ has mixed coefficient $-b_{11}/b_0^2+2b_{10}b_{01}/b_0^3$;
+its first-degree components are scalar multiples of the original ones.
+Thus a reciprocal introduces at most one new rank-one product, and a
+quotient uses a reciprocal followed by multiplication. Translation of
+inputs leaves the mixed component of a bilinear map equal to that map.
+This proves a constant-factor bound for rational arithmetic circuits.
+
+For \eqref{eq:reg}, first take $L=2$. The tensor power of $M(r,s,t)$ is
+$M(r^n,s^n,t^n)$ up to permutations of indices. Any circuit upper bound
+at scale $2^n$ gives a rank upper bound by the preceding paragraph.
+Conversely, take a fixed $h$ and rank decomposition of $M(r,s,t)^{\otimes h}$
+with rank $R_h$. Its two linear input maps have output length $R_h$ and
+its linear output map has input length $R_h$. All three local tensor
+dimensions are at most $R_h$ by flattening ranks, since matrix
+multiplication is concise. Taking $n$ tensor powers of these fixed maps
+and applying them one coordinate axis at a time costs $O_h(nR_h^n)$
+operations, including the $R_h^n$ pointwise multiplications. Indeed, each
+axis acts on at most $R_h^{n-1}$ fibers of fixed length, so its cost is at
+most a constant depending on the fixed decomposition times $R_h^n$.
+For dimensions between the scales $2^{hn}$, pad to the next scale. This
+changes sizes only by constants depending on $h,r,s,t$. Thus the infimum
+arithmetic exponent equals $\log_2\AR(M(r,s,t))$, by taking the infimum
+over $h$. If a dimension is 1, the same reasoning or explicit rank-one
+multiplication gives the product of the two other dimensions as exact
+rank and asymptotic rank. Invoking \eqref{eq:omega} and using its positive
+homogeneity proves the assertion for every $L>1$.
+\end{proof}
+
+\begin{lemma}[Identical copies cannot save asymptotic rank]\label{lem:copies}
+For every tensor $T$ and positive integer $B$,
+\[
+ \R(\underbrace{T\oplus\cdots\oplus T}_{B})\ \ge\
+ \AR(\underbrace{T\oplus\cdots\oplus T}_{B})=B\AR(T).
+\]
+\end{lemma}
+\begin{proof}
+By Strassen duality, $\AR(T)$ is the maximum of $\phi(T)$ over normalized,
+restriction-monotone, multiplicative and direct-sum-additive spectral
+points $\phi$. Consequently the corresponding maximum for $B$ identical
+copies is $B\max_\phi\phi(T)$. The first inequality follows from the
+rank upper bound on asymptotic rank. This argument uses identical copies
+only. It does \emph{not} assume that ordinary tensor rank or asymptotic rank
+is additive for arbitrary heterogeneous tensors.
+\end{proof}
+
+\subsection{Block types and lower bound}
+In Wedderburn coordinates, multiplication over $\mathcal A^{\otimes k}$ is
+a direct sum of independent ordinary matrix products. A word of $k$
+choices of simple factors (including multiplicities) with type
+$\mathbf n=(n_1,\ldots,n_\ell)$, $\sum_j n_j=k$, has block dimension
+$D(\mathbf n)=\prod_jd_j^{n_j}$. Its multiplicity is
+\begin{equation}\label{eq:type}
+ B(\mathbf n)=\frac{k!}{\prod_jn_j!}\prod_jm_j^{n_j}.
+\end{equation}
+There are at most $(k+1)^\ell$ types. For $p=\mathbf n/k$ we have
+$D=N^{u(p)}$. The uniform Stirling estimate is
+\begin{equation}\label{eq:stirling}
+ \log_N B(\mathbf n)=H_q(p)+\sum_j p_j\log_q m_j
+                       +O_{\ell,q}(\log(k+1)/k).
+\end{equation}
+The estimate includes zero counts by $0!=1$ and $0\log0=0$.
+
+The multiplication tensor in any original basis is isomorphic to the
+Wedderburn-basis tensor. Restrict its $J$-fold direct sum to one type. The
+restriction is a direct sum of $JB(\mathbf n)$ identical tensors
+$M(PD,QD,RD)$. Lemmas~\ref{lem:rank} and \ref{lem:copies} imply
+\begin{equation}\label{eq:finiteLB}
+ C_{k,J}\ge c_0 J B(\mathbf n)
+ N^{\Om(\log_N P+u(p),\log_N Q+u(p),\log_N R+u(p))},
+\end{equation}
+for an absolute positive $c_0$. This is a finite-scale lower bound for
+every type, even if the original circuit does not calculate Fourier
+transforms or respect the block structure. In particular the proof incurs
+no cost for changing basis in the lower bound.
+
+The function $\Om$ is continuous, including at coordinate planes. In fact
+for sorted $x\ge y\ge z>0$ its correction is bounded by $z/4$, since
+$\pos{(x+y)z-xy}\le yz$. Also $\Om$ is nondecreasing in each coordinate,
+by padding the underlying matrix dimensions. Since
+$\log_N\lceil N^a\rceil=a+O(1/k)$, uniform continuity on compact
+sets allows replacement by $a,b,c$ with $o(1)$ error. Choose integer types
+approximating a maximizing $p$ in \eqref{eq:main}, e.g. by rounding all
+but one coordinate with a total $O(\ell/k)$ error. The continuity of entropy,
+\eqref{eq:stirling}, and \eqref{eq:finiteLB} give the lower bound in
+Theorem~\ref{thm:main}, uniformly in $J$. Enlarge the implicit constants
+for any finite set of small $k$; the lower bound remains positive because
+these maps are nonzero bilinear maps and Lemma~\ref{lem:copies} applies.
+
+\subsection{Matching upper bound and transform overhead}
+For each fixed degree exponent $u$, the catalog input supplies an upper
+bound with arbitrary positive slack for the corresponding rectangular
+product. Uniformity over all types requires care: $u(p)$ ranges over a
+compact interval $[0,u_{\max}]$, where $u_{\max}=\max_j\log_qd_j$.
+Choose a finite mesh on this interval sufficiently fine that replacing
+$u$ by the next mesh point increases $\Om(a+u,b+u,c+u)$ by at most $\eps/4$.
+This is possible by continuity. Pad each type to that mesh point, apply the
+catalog algorithm there with slack $\eps/4$, and take the maximum of its
+finitely many cost constants. The factors of at most two from the
+ceilings of $P,Q,R$ can be absorbed by partitioning into a constant number
+of blocks of the padded dimensions and adding the partial outputs. This
+is valid on coordinate planes too; the additions cost no more than the
+corresponding largest pair-product size. It follows that each block of
+type $p$ costs at most $C N^{\Om(a+u,b+u,c+u)+\eps/2}$, uniformly in $k$.
+Sum this over $B(\mathbf n)$ blocks for all types. The factor $(k+1)^\ell$
+and Stirling errors are subpolynomial in $N$. Thus the total block cost
+is $O_\eps(N^{E_{\mathcal A}+3\eps/4})$ after adjusting the mesh and slack
+if needed.
+
+For the change of basis, fix a $q\times q$ invertible matrix identifying
+$\mathcal A$ with its matrix-block coordinates. The tensor power of this
+matrix and its inverse can be applied axis by axis in $O_\mathcal A(kN)$
+operations per algebra element, because $q$ is fixed. Rearranging matrix
+block indices requires only wiring. Applying the transform to the two
+inputs and the inverse to the output costs
+\[
+ O_\mathcal A(kN(PQ+QR+PR))=O_\mathcal A(kN^{1+L_0}),\qquad
+ L_0=\max(a+b,b+c,a+c).
+\]
+Since $\Om(a+u,b+u,c+u)\ge L_0+2u$ and
+\begin{equation}\label{eq:gibbs}
+ H_q(p)+\sum_jp_j\log_q m_j+2u(p)=1-\KL_q(p\|\pi),
+\end{equation}
+we have $E_{\mathcal A}\ge1+L_0$ by choosing $p=\pi$. The basis changes
+therefore fit the exponent. Repeating independently $J$ times proves the
+upper bound of Theorem~\ref{thm:main}. This is an existence and evaluation
+cost statement about circuit families; it does not bound circuit-construction
+time or bit lengths of their constants. Expanding the correction in
+\eqref{eq:omega} and using \eqref{eq:gibbs} proves \eqref{eq:kl}.
+
+\begin{remark}[More general product families]
+The same type proof applies if $G^k$ is replaced by a product of finitely
+many fixed groups with prescribed limiting frequencies. Apply independent
+type counts within each group class; normalize all entropies and log
+degrees by $\log N$ for $N$ the product of group orders. The lower bound
+still restricts to an identical-block type, and the transform cost is
+$O(kN)$ per entry. We do not need this variant for the phase theorem.
+\end{remark}
+
+\section{Consequences: sharp scalar exponents and a threshold criterion}
+\begin{corollary}[Character-degree moment]\label{cor:scalar}
+For $a=b=c=v\ge0$,
+\[
+ E_{\mathcal A}(v,v,v)=\frac94 v+\log_q\left(\sum_jm_jd_j^{9/4}\right).
+\]
+In particular for ordinary scalar convolution on $G^k$ the exponent is
+$\log_{|G|}\sum_{\rho\in\Irr(G)}d_\rho^{9/4}$, equal to 1 for abelian
+$G$, and strictly between 1 and $9/8$ for nonabelian $G$.
+\end{corollary}
+\begin{proof}
+For equal coordinates, $\Om(v+u,v+u,v+u)=\frac94(v+u)$, including the
+zero case. The maximum in \eqref{eq:main} is evaluated by the elementary
+Gibbs variational identity $\max_p\{H_q(p)+\sum p_j\log_q w_j\}
+=\log_q\sum_jw_j$, with $w_j=m_jd_j^{9/4}$. The strict lower bound for
+nonabelian groups follows from the presence of a degree greater than one.
+For the upper bound, $\sum_\rho d_\rho^{9/4}\le qd_{\max}^{1/4}<q^{9/8}$:
+$q=\sum d_\rho^2$, and the trivial representation ensures $d_{\max}^2<q$
+when $G$ is nonabelian. The abelian case has all degrees 1.
+\end{proof}
+
+\subsection{Outer channels and a single inner channel}
+Set $P=R=\lceil N^a\rceil$, $Q=1$; by symmetry the exponent is
+$E(a,0,a)=E(a,a,0)$. Thus this task computes all pairwise convolutions
+of two lists of $N^{a+o(1)}$ functions. In the original basis each pair
+has $N$ output coefficients. Formula \eqref{eq:g} reduces to
+\begin{equation}\label{eq:special}
+ E(a,0,a)=1+2a+\Delta(a),\quad
+ \Delta(a)=\max_{p\in\Delta_\ell}
+ \left\{\frac{\pos{u(p)-a}^2}{4u(p)}-\KL_q(p\|\pi)\right\},
+\end{equation}
+where the fraction is zero at $u(p)=0$. Indeed the sorted triple is
+$(a+u,a+u,u)$, and the numerator before squaring simplifies to
+$(u-a)(u+a)$. This is the asymmetric regime where the new phase appears.
+
+Let $u_*=u(\pi)$ and $u_{\max}=\max_j\log_qd_j$. Define the constrained
+relative entropy
+\[
+ I(u)=\min_{p\in\Delta_\ell:\ u(p)=u}\KL_q(p\|\pi),\qquad
+ u\in[u_{\min},u_{\max}],\quad u_{\min}=\min_j\log_qd_j.
+\]
+The minimum is attained; equivalently $I$ is the Legendre transform
+\[
+ I(u)=\sup_{\lambda\in\mathbb R}
+       \left\{\lambda u-\log_q\sum_j\pi_jd_j^\lambda\right\}.
+\]
+For completeness the latter identity follows by nonnegativity of the
+relative entropy to the tilted distribution proportional to
+$\pi_jd_j^\lambda$. In the interior its mean sweeps the interval, since
+the derivative of the mean is a positive variance times $\log q$ unless
+all degrees coincide. The endpoints follow by taking $\lambda$ to
+$\pm\infty$, and constant-degree cases by direct calculation.
+
+\begin{theorem}[Exact output-linear threshold]\label{thm:threshold}
+With the notation above, put
+\begin{equation}\label{eq:threshold}
+ a_c=\max_{p\in\Delta_\ell}\left\{u(p)-2\sqrt{u(p)\KL_q(p\|\pi)}\right\}
+     =\max_{u\in[u_{\min},u_{\max}]}\{u-2\sqrt{uI(u)}\}.
+\end{equation}
+Then $u_*\le a_c\le u_{\max}$, and $\Delta(a)=0$ if and only if $a\ge a_c$.
+Here ``output-linear'' means the exponent $1+2a$, not an endpoint
+$O(N^{1+2a})$ bound without slack. If $a_c>u_*$, the excess $\Delta(a)$
+has a strict kink at $a_c$: its right derivative is zero and its left
+derivative is strictly negative. For $a>a_c$, only $p=\pi$ maximizes
+\eqref{eq:special}; as $a$ approaches $a_c$ from below, every maximizing
+$p$ has $u(p)>a$, hence limiting means at least $a_c>u_*$.
+\end{theorem}
+\begin{proof}
+For each $p$ with $u>0$, its contribution to \eqref{eq:special} is at most
+zero precisely when $a\ge u-2\sqrt{u\KL_q(p\|\pi)}$ (the case $a\ge u$
+is automatic). For $u=0$ its contribution is always nonpositive. Since
+$p=\pi$ contributes a nonnegative value, the maximum is zero if and only
+if all these inequalities hold. The maximum defining $a_c$ is attained
+by compactness. Choosing $\pi$ gives the lower bound; dropping the
+nonnegative penalty gives the upper bound. Minimizing relative entropy at
+fixed $u$ gives the second formula.
+
+If $a_c>u_*$, a maximizer $p_0$ in \eqref{eq:threshold} is not $\pi$. Hence
+$D_0=\KL_q(p_0\|\pi)>0$ and $u_0=u(p_0)>a_c$. At $a_c$, the $p_0$
+contribution to $\Delta$ vanishes. For $h>0$ small,
+\[
+ \Delta(a_c-h)\ge \frac{u_0-a_c}{2u_0}h+\frac{h^2}{4u_0}.
+\]
+Each contribution in \eqref{eq:special} is convex in $a\ge0$, so $\Delta$
+is convex as a maximum and has one-sided derivatives at the positive
+threshold. The displayed bound shows its left derivative is at most
+$-(u_0-a_c)/(2u_0)<0$, while the right derivative is zero. For $a>a_c$
+the contribution of every $p\ne\pi$ is strictly negative: if $u>a$ this
+uses the strict inequality $a>a_c$, and if $u\le a$ it follows from
+positive relative entropy. For $a<a_c$ the maximum is positive, forcing
+$u(p)>a$ for any optimizer. This proves the switch in optimizing means.
+\end{proof}
+
+\section{A sharp typical-to-rare transition on extraspecial groups}
+\subsection{The group and its degrees}
+For an integer $m\ge1$ define $G_m$ as the set of triples
+$(x,y,z)\in\F_2^m\times\F_2^m\times\F_2$, with product
+\[
+ (x,y,z)(x',y',z')=(x+x',y+y',z+z'+y\cdot x').
+\]
+The bilinearity of $y\cdot x'$ proves associativity by expansion;
+$(0,0,0)$ is the identity and $(x,y,z+y\cdot x)$ is the inverse. Its
+order is $q=2^{2m+1}$. The commutator is central, and choosing $x',y$
+with dot product 1 shows the commutator subgroup has order two.
+There are $2^{2m}$ distinct one-dimensional characters
+$(-1)^{v\cdot x+w\cdot y}$. On basis vectors $e_t$, $t\in\F_2^m$,
+let
+\[
+ \rho(x,y,z)e_t=(-1)^{z+y\cdot t}e_{t+x}.
+\]
+The product law verifies the representation identity. A matrix commuting
+with all diagonal sign operators must be diagonal; commuting also with
+all shifts forces it to be scalar. Since the representation is unitary,
+any invariant proper subspace would give a nonscalar commuting orthogonal
+projection. It is therefore irreducible. The squares of these listed
+degrees sum to $2^{2m}+2^{2m}=q$, so they exhaust the irreducibles. The
+associated degree classes are 1 and $2^m$, each with Plancherel mass $1/2$.
+Put
+\[
+ s=\log_q 2^m=\frac{m}{2m+1},\qquad
+ h_2(t)=-t\log_2 t-(1-t)\log_2(1-t).
+\]
+If $t$ is the fraction of large-degree factors, then $u=st$ and
+$I(st)=I_m(t)=(1-h_2(t))/(2m+1)$. Formula \eqref{eq:special} is precisely
+\begin{equation}\label{eq:extraspecial}
+ \Delta_m(a)=\max_{0\le t\le1}
+ \left\{\frac{\pos{st-a}^2}{4st}-I_m(t)\right\},\qquad
+ A_m^c=\max_{0\le t\le1}\{st-2\sqrt{stI_m(t)}\}.
+\end{equation}
+The fraction is zero at $t=0$. Under Plancherel weighting of the blocks,
+the fraction of high-degree factors is binomial with mean $1/2$ and
+decays exponentially away from $1/2$: the probability of exactly $kt$
+high factors is $2^{-k}\binom{k}{kt}=2^{-k(1-h_2(t))+O(\log k)}$.
+The correction of an individual block relative to its output size is
+zero if $a\ge st$. In particular a typical block suggests threshold $s/2$.
+
+\begin{theorem}[Phase transition at $m=6$]\label{thm:phase}
+For the outer-channel convolution on $G_m^k$:
+\begin{enumerate}
+\item If $1\le m\le5$, then $A_m^c=s/2$. At threshold the maximizing type
+is uniquely $t=1/2$, and the onset from below is quadratic. Explicitly,
+for $h\downarrow0$,
+\begin{equation}\label{eq:quadratic}
+ \Delta_m(s/2-h)=\left(\frac1{2s}+\frac1{4B_m}\right)h^2+o(h^2),
+ \qquad B_m=\frac{2}{(2m+1)\ln2}-\frac s2>0.
+\end{equation}
+\item If $m\ge6$, then $s/2<A_m^c<s$. There is a nonempty interval
+$s/2<a<A_m^c$ in which typical blocks are in their output-linear regime
+but the entire task has strictly superlinear exponent relative to output
+size. At $A_m^c$ the exponent excess has a strict kink, with coexistence
+of the typical type and an atypical type whose high-degree fraction
+exceeds $A_m^c/s>1/2$.
+\item As $m\to\infty$,
+\begin{equation}\label{eq:asymp}
+ A_m^c=\frac{m-2\sqrt m+o(\sqrt m)}{2m+1}.
+\end{equation}
+Thus $A_m^c\to1/2$, whereas $s/2\to1/4$. Every maximizer of the threshold
+objective tends to $t=1$ in this limit. The ordinary scalar convolution
+exponent on these groups is
+\[
+ \frac{\log_2(2^{2m}+2^{9m/4})}{2m+1}\longrightarrow\frac98.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At $a=s/2$, all $t\le1/2$ contribute $-I_m(t)$, strictly negative unless
+$t=1/2$. For $t>1/2$ the contribution is
+\begin{equation}\label{eq:typical}
+ \frac{s}{4t}(t-1/2)^2-I_m(t).
+\end{equation}
+The binary relative entropy in natural logarithms,
+$K(t)=\ln2+t\ln t+(1-t)\ln(1-t)$, satisfies $K(1/2)=K'(1/2)=0$
+and $K''(t)=1/(t(1-t))\ge4$. Integrating twice gives
+$K(t)\ge2(t-1/2)^2$. Thus
+\[
+ I_m(t)\ge\frac{2(t-1/2)^2}{(2m+1)\ln2}.
+\]
+If $m\le5$, $s/(4t)\le s/2<2/((2m+1)\ln2)$, since $m<4/\ln2$.
+Indeed $2/3<\ln 2<3/4$: the lower bound follows from the power series
+$\ln2=2(1/3+1/(3^3\cdot3)+\cdots)$, and the upper bound from the
+strict trapezoid bound for the convex integrand $1/x$ on $[1,2]$.
+Thus $5<4/\ln2<6$.
+So \eqref{eq:typical} is negative and $\Delta_m(s/2)=0$ with unique
+maximizer $1/2$. Theorem~\ref{thm:threshold} yields $A_m^c=s/2$.
+
+If $m\ge6$, then $m>4/\ln2$. Taylor expansion at $t=1/2$ gives
+$I_m(1/2+x)=2x^2/((2m+1)\ln2)+O_m(x^4)$. The coefficient of $x^2$ in
+\eqref{eq:typical} for small positive $x$ is now strictly positive.
+Hence $\Delta_m(s/2)>0$ and $A_m^c>s/2$. The threshold objective is
+strictly less than $s$ for all $t$: for $t<1$ use $st<s$, and at $t=1$
+use $I_m(1)>0$. By compactness the maximum is also strictly less than $s$.
+Theorem~\ref{thm:threshold} supplies the kink and optimizer separation.
+Coexistence at the threshold follows because $t=1/2$ and any threshold
+maximizer both contribute zero there; the latter must have $st>A_m^c$
+since $I_m(t)>0$.
+
+For the quadratic onset when $m\le5$, set $a=s/2-h$, $h>0$, and let
+$t=1/2+x$ maximize the excess. By compactness, continuity and uniqueness
+at threshold, $x\to0$. The value at $t=1/2$ is $h^2/(2s)>0$, so the
+positive part is active at every maximizer. Expansion at $(x,h)=(0,0)$
+gives the objective
+\[
+ \frac{h^2}{2s}+hx-B_mx^2+O_m((|x|+h)^3).
+\]
+Comparing to the value at $x=0$ and absorbing the cubic term in
+$B_mx^2/2+O_m(h^3)$ shows $|x|=O_m(h)$: explicitly,
+$(B_m/2)x^2\le h|x|+O_m(h^3)$. The quadratic part is maximized at
+$x=h/(2B_m)>0$, an admissible active choice for sufficiently small $h$.
+The error is $O_m(h^3)$ both there and at any optimizer. This proves
+\eqref{eq:quadratic}.
+
+Finally choosing $t=1$ gives
+$A_m^c\ge s-2\sqrt{s/(2m+1)}=(m-2\sqrt m)/(2m+1)$.
+For any maximizer $t_m$, $st_m\ge A_m^c$, and hence
+$1-t_m=O(m^{-1/2})$. Thus $h_2(t_m)=o(1)$ and
+$2\sqrt{st_m I_m(t_m)}=2\sqrt{s/(2m+1)}(1+o(1))$.
+Using $st_m\le s$ gives the matching upper bound to the precision in
+\eqref{eq:asymp}. The scalar formula is Corollary~\ref{cor:scalar} applied
+to the explicit degrees. This proves all assertions.
+\end{proof}
+
+\begin{remark}[Why typical-block costing fails]
+A type with fraction $t\ne1/2$ occupies a Plancherel fraction
+$N^{-I_m(t)+o(1)}$ of the dimension-squared mass. In the interval of
+Theorem~\ref{thm:phase}(2) the typical type has zero rectangular correction,
+but a rare type incurs a larger exponent correction than its entropy cost.
+The rank restriction in \eqref{eq:finiteLB} proves that no cross-type
+algorithm can remove the resulting positive excess. For example, $m=32$
+has $s/2\approx0.24615$ and $A_m^c\approx0.32440$. At $a=0.30$ the
+all-high type alone proves strict excess without numerical optimization:
+$A_m^c\ge (32-2\sqrt{32})/65>0.30$. The true threshold is larger still.
+\end{remark}
+
+\section{Even one scalar retains the exponent}
+For a third arbitrary test matrix $C\in\mat_{R\times P}(\K[G^k])$, define
+\[
+ Z(A,B,C)=[e]\sum_{i,j,v} A_{iv}B_{vj}C_{ji},
+\]
+where $[e]$ extracts the identity coefficient from the group algebra.
+Writing $C_{ji}(h)$ for its coefficients, this is a scalar trilinear form
+with $\partial Z/\partial C_{ji}(h^{-1})=(A*B)_{ij}(h)$.
+
+\begin{corollary}[Scalar contraction and simultaneous gradients]\label{cor:trace}
+Under the accepted input, the exact exponent for computing $Z$ on $G^k$
+is $E_{\K[G]}(a,b,c)$. The same batched lower and upper bounds hold for
+one scalar equal to the sum of $J$ independent such contractions, with
+factor $J$. The lower bound allows rational circuits generically correct
+as above. All first derivatives, and one directional Hessian-vector
+product, have the same exponent in the division-free model.
+\end{corollary}
+\begin{proof}
+Compute the product and contract with $C$ to obtain the upper bound; the
+contraction costs $O(NPR)$ per instance, which is at most the exponent of
+Theorem~\ref{thm:main}. Conversely, reverse-mode differentiation of a
+scalar circuit of size $S$ computes its gradient in $O(S+v)$ operations,
+where $v$ is the number of input variables. This follows by propagating
+adjoints in reverse order: at an addition propagate the adjoint to both
+summands, and at a multiplication propagate it times the other operand.
+The quotient rule gives constant overhead for rational circuits.
+The scalar depends on every input variable, by the monomials obtained
+using identity coefficients and complementary group elements in the
+other two arrays. A scalar fan-in-two DAG depending on $v$ inputs has
+at least $v-1$ gates (count edges in the output ancestor DAG). Thus the
+gradient cost is $O(S)$; its test-coefficient derivatives recover all
+convolution outputs, also for the sum of independent contractions. Apply
+Theorem~\ref{thm:main}. Finally replace inputs by $x+\eta h$ over the
+dual-number ring $\K[\eta]/(\eta^2)$ and run forward and reverse operations.
+Each such ring operation costs a constant number of field operations;
+the coefficient of $\eta$ in the gradient is the Hessian applied to $h$.
+This gives the upper bound for the simultaneous derivative tasks, with the
+lower bound already supplied by the included gradient or scalar.
+\end{proof}
+
+\section{Reproducibility and research directions}
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & Typical $s/2$ & Critical $A_m^c$ & Critical rare $t$ & Scalar exponent\\
+\midrule
+1 & .166667 & .166667 & .500000 & 1.043469\\
+5 & .227273 & .227273 & .500000 & 1.068759\\
+6 & .230769 & .230813 & .509856 & 1.072058\\
+8 & .235294 & .238466 & .589538 & 1.077760\\
+16 & .242424 & .273541 & .802587 & 1.093559\\
+32 & .246154 & .324403 & .945379 & 1.107779\\
+64 & .248062 & .372849 & .991109 & 1.116279\\
+128 & .249027 & .410061 & .999193 & 1.120623\\
+512 & .249756 & .455361 & 1.000000 & 1.123902\\
+\bottomrule
+\end{tabular}
+\caption{Numerical illustrations from the supplied diagnostic script. The
+critical type column maximizes the threshold objective, not the excess
+objective above threshold; the actual maximizer for $m=512$ is slightly
+less than 1. Numerical maxima are approximate, not rigorous certificates.
+The exact threshold and qualitative transition are analytic theorems.}
+\label{tab:thresholds}
+\end{table}
+
+The included \texttt{verify.py} checks, with exact integer arithmetic, the
+representation identities, weighted Fourier-column orthogonality,
+rectangular convolution block identities, and the inverse transform on
+$G_1$ and $G_2$. It also checks the simplified rectangular correction on
+random numerical parameters and computes illustrative thresholds and
+phase curves. These latter checks are floating-point diagnostics; the
+proof does not rely on them. The file \texttt{verification.txt} records
+the run and the CSV files contain the numerical results. The supplied
+code uses classical multiplication, not the assumed fast backend.
+
+\paragraph{Further research questions.}
+(1) Can the variational upper bound be realized by uniformly generated
+circuits with useful constants for particular rational channel exponents?
+(2) Can nonsemisimple algebras exhibit more than one transition, or even a
+larger exponent at the same dimension profile, due to their radical?
+(3) For group families not built from fixed direct factors, can sharp
+bounds be proved with both degree large deviations and group-specific
+Fourier transform costs? (4) Is there a complete classification of the
+order of onset of $\Delta$ for general degree distributions and all
+rectangular channel triples? The phase criterion here reduces this to
+an explicit entropy optimization, but does not classify its maximizers
+in general. (5) Which stable or bounded-coefficient models retain a
+rare-block lower bound? None of those models is established by the present
+upper bounds. (6) Can the proofs, including the finite-shape rank lemma
+and the entropy asymptotics, be formalized in Lean against the pinned
+matrix-exponent development?
+
+\paragraph{Proof and provenance boundary.}
+The new deductions above use standard finite-dimensional representation
+theory and Strassen duality, plus the exact claimed formula
+\eqref{eq:omega}. We have accepted that formula as stipulated, not
+independently verified the claimed breakthrough; the present report is
+not Lean-formalized. An unconditional version of the entropy law follows
+from the same proof with the true (not necessarily known) rectangular
+exponent function substituted for $\Om$. Its continuity and homogeneity
+follow by padding and adding at most a factor polynomial in the added
+dimension (blocking each of three axes), so the finite mesh argument
+still applies. The explicit threshold calculations and $9/4$ numerical
+exponents require the catalogued formula. The direct-sum argument uses
+only identical copies and standard spectral duality, not a conjectural
+additivity rule for heterogeneous tensor ranks.
+
+\begin{thebibliography}{10}
+\bibitem{catalog} ProveIt, \emph{Theorem collection}, main package index,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{docs/theorems}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, snapshot dated
+December 1, 2026; OpenAI family 379,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{Euclidean tensor geometry and its applications to complexity and combinatorics}.
+\bibitem{leanstatement} OpenAI, \emph{MatrixExponent.lean}, comparator
+statement of \texttt{rectangular\_exponent}, lines 121--131, pinned commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{Source}.
+\bibitem{leanproof} OpenAI, \emph{ExactExponent.lean}, implementation of
+\texttt{OAI.LinearAlgebra.}\allowbreak\texttt{SpectralBooks.}\allowbreak\texttt{rectangular\_exponent}, same commit.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{Source}.
+\bibitem{strassen} V. Strassen, \emph{The asymptotic spectrum of tensors},
+J. Reine Angew. Math. 384 (1988), 102--152.
+\bibitem{wz} A. Wigderson and J. Zuiddam, \emph{Asymptotic spectra: Theory,
+applications, and extensions}, Bull. Amer. Math. Soc. 63 (2026), 199--331.
+\href{https://doi.org/10.1090/bull/1880}{DOI}.
+\bibitem{ccc} \emph{Asymptotic Rank Speedup Theorems, Revisited},
+CCC 2026, LIPIcs 383, article 36, Theorem 6 (Strassen duality).
+\href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.36/LIPIcs.CCC.2026.36.html}{HTML}.
+\bibitem{cksu} H. Cohn, R. Kleinberg, B. Szegedy and C. Umans,
+\emph{Group-theoretic algorithms for matrix multiplication}, FOCS 2005,
+\href{https://kam.mff.cuni.cz/~matousek/cla/cohn-al-matmult-new.pdf}{paper}, especially Theorem 1.8.
+\bibitem{blocks} ProveIt, \emph{Exact Exponents for Block Tensor Networks},
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_complexity_dec02}{package}, December 2, 2026.
+\bibitem{binary} ProveIt, \emph{The Logarithmic Exponent of Binary
+Tensor-Product Transforms},
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/binary_kernel_complexity}{package}, December 1, 2026.
+\end{thebibliography}
+\end{document}

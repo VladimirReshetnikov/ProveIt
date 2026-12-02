@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\SPACE}{\mathsf{DSPACE}}
+\newcommand{\supp}{\operatorname{supp}}
+\setlength{\emergencystretch}{2em}
+\title{A Two-Thirds Space Exponent for Random-Access Computation\\[3pt]\large Serial memory replay, multidimensional locality, and a sharp movement-profile optimization}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accept the weighted dependency-path evaluator in OpenAI family 137, as catalogued in ProveIt. We prove that a deterministic logarithmic-word RAM running for $T$ steps has its capped finite-control outcome simulated using $\softO(T^{2/3})$ ordinary Turing-machine work space. Addresses may depend arbitrarily on data. The precise requirement is a polynomial address universe, a polylogarithmic-size controller, and serial access to one memory cell at a time; a fixed number of accesses per RAM instruction is allowed after constant-phase serialization. The proof factors guessed controller histories over independently replayed cells and never stores the memory or a complete history.
+
+For one writable head on a fixed $d$-dimensional integer lattice, locality improves the bound to $\softO(T^{2d/(3d+2)})$. This gives exponent $1/2$ in dimension two and $6/11$ in dimension three. With several tapes but only one active writable tape per transition and at most $S$ changes of the active tape, the bound becomes $\softO(T^{2d/(3d+2)}+(S+1)^{2/3})$. We also optimize rectangular blocks exactly, up to constants, in terms of the coordinate movement counts. The deterministic space hierarchy gives corresponding time and tape-switch lower bounds for a language in linear space. The recent evaluator is an explicit assumed input; the replay reduction, memory accounting, locality extensions, and optimization are proved here. No new formal verification or worldwide priority certification is claimed.
+\end{abstract}
+\tableofcontents
+
+\section{Main consequences and their scope}
+Write $\softO(f(T))$ for $O(f(T)\log^C(T+2))$, where $C$ is fixed for the simulated program and access interface. Simulation time is unrestricted. The output is the control state and halt/timeout outcome at the cap, or the decision of a halting computation with no supplied cap. The final writable memory is not materialized.
+
+\begin{theorem}[Random access in two-thirds-power space]\label{thm:ram}
+Assume the weighted evaluator stated in Section~\ref{sec:input}. Fix a deterministic RAM with a fixed program and a fixed number of registers. On inputs of length $n$, registers and memory words have $w(n)=O(\log(n+2))$ bits; memory addresses have $O(\log(n+2))$ bits. The fixed word-width and address-width conventions, and the initial controller, are uniformly constructible in $\polylog(n+2)$ space. An instruction makes at most a fixed number of memory accesses, and its register arithmetic on explicit operands is computable in $\polylog(n+2)$ work space. The initial memory is uniformly accessible in that space, independently of a time cap. For any supplied $T\ge\max\{n,2\}$, its finite-control and halting outcome after at most $T$ instructions can be computed deterministically in
+\[
+ \softO(T^{2/3})
+\]
+work-space bits on an ordinary Turing machine with read-only access to the input. The same bound, with $T$ replaced by $\max\{n,t,2\}$, holds for the outcome of a computation halting after $t$ instructions without a supplied cap.
+\end{theorem}
+
+This includes ordinary bounded-word arithmetic, comparisons, indirect addressing, and data-dependent address choices. The input can occupy an initial segment of memory. Address length, word length, and the program's semantics are functions of the input, not of a subsequently chosen simulation cap. An unbounded-word unit-cost RAM, or a machine able to address an exponentially large universe using $\Theta(T)$ address bits, is outside this theorem. The more general serial-memory statement below permits a polylogarithmic controller and cell size whenever the address universe is polynomial in $T$.
+
+\begin{theorem}[One head in any fixed dimension]\label{thm:lattice}
+Under the same evaluator assumption, fix $d\ge1$ and a deterministic machine with one writable head on $\mathbb Z^d$, a fixed finite alphabet and state set, and a fixed number of read-only input heads. Each writable move is stationary or is one unit in one coordinate; each read-only head has unit movement. All heads have fixed origins. Suppose every initial writable symbol and every read-only symbol at a displacement with each coordinate of absolute value at most $T$ is accessible in $\polylog(T+2)$ space by a fixed, cap-independent symbol interface. For a supplied cap $T\ge2$, the finite-control and halting outcome is simulable in
+\[
+ \softO\bigl(T^{\alpha_d}\bigr),\qquad
+ \alpha_d=\frac{2d}{3d+2}.
+\]
+If the access condition holds for every cap, a computation halting after $t$ steps can be simulated in $\softO((t+2)^{\alpha_d})$ space without knowing $t$.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Spatial dimension $d$ & $1$ & $2$ & $3$ & $4$\\
+\midrule
+New one-head exponent $2d/(3d+2)$ & $2/5$ & $1/2$ & $6/11$ & $4/7$\\
+Williams multidimensional benchmark $d/(d+1)$ & $1/2$ & $2/3$ & $3/4$ & $4/5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The second row is the bound in Williams's Theorem 1.5, which applies even to a fixed number of simultaneously active multidimensional tapes~\cite{williams}. The first row here concerns one writable head. Its $d=1$ entry recovers the accepted source theorem; the extension to $d\ge2$ is the new locality transfer. The RAM result has no simultaneous-multidimensional-head restriction because it uses the more general serial-access theorem with a larger exponent.
+
+\section{The accepted evaluator}\label{sec:input}
+We use one explicit imported statement, Lemma \texttt{weighted-evaluation} of the family-137 manuscript~\cite{source137}. Its proof is not repeated. The following is its operative interface, with $D$ denoting word width to avoid confusion with spatial dimension.
+
+There is an implicit acyclic graph of polynomially many $D$-bit word values. Identifiers and all navigation use $O(\log T)$ or $\polylog T$ bits. Base words are locally computable. An ordinary word is a total function of a fixed number of earlier words. A history word has a distinguished dependency $H$, further dependencies $A_1,\ldots,A_N$, and a guess of $g\le D$ bits. At its true semantic arguments it satisfies, in characteristic two,
+\begin{equation}\label{eq:evaluator-identity}
+ \overline{v(V)}=
+ \sum_{Y\in\bits^g}\overline{G_Y(v(H))}
+ \prod_{i=1}^N P_{Y,i}(v(H),v(A_i)),
+ \qquad \overline u=(u,1).
+\end{equation}
+All Boolean functions in this identity are total on explicit arguments and computable in $O(D\polylog T)$ space without recursively evaluating words. The word count, $D$, $N$, and $(N+1)D$ have fixed polynomial bounds in $T$.
+
+Ordinary edges and the edge to $H$ have weight one. The edges to the $A_i$ have weight $g+1$. If $W(V)$ is the maximum total edge weight along a dependency path from $V$ to a base, then the evaluator computes $v(V)$ in
+\begin{equation}\label{eq:weighted}
+ O((D+W(V)+1)\polylog T)
+\end{equation}
+space. Its stronger additive-register contract restores all other registers, so this bound counts shared registers and suspended calls. No copy of a word is charged at every recursion depth. The identity need hold only at semantic arguments; totality on malformed arguments remains necessary for the local lookup routines.
+
+We take this lemma as true under the question's explicit instruction. The polynomial bound on $N$ is a real hypothesis. Replacing it with exponentially many memory cells would increase the finite-field representation cost in the imported proof and would invalidate the application below.
+
+\section{A serial-memory simulation theorem}\label{sec:serial}
+
+\begin{definition}[Uniform serial memory]\label{def:serial}
+For a public input and scale $T\ge2$, a serial-memory evolution has $N\le T^{C_0}$ cells, each represented by $B\le T^{C_0}$ bits, and a controller of $c\le\log^{C_0}(T+2)$ bits. Its total functions are
+\[
+ \operatorname{sel}:\bits^c\longrightarrow[N],\qquad
+ \operatorname{Step}:\bits^c\times\bits^B
+       \longrightarrow\bits^c\times\bits^B.
+\]
+An evolution step selects cell $i=\operatorname{sel}(z)$, applies $\operatorname{Step}$ to the controller and that cell, and leaves all other cells fixed. Initial controller and cell coordinates, selectors, and indexed local coordinates are uniformly computable using $O((B+1)\polylog T)$ space from explicit arguments, with no recursive evolution calls. Parameters and cell labels have $O(\log T)$-bit encodings. Terminal controllers are absorbing. The required evolution length $R$ is a supplied nonnegative integer bounded polynomially in $T$.
+\end{definition}
+
+A cell can be a RAM word, a spatial block, or a different explicitly indexed storage object. The selector may depend on every controller bit. The definition is about locality of one update, not about a fixed or oblivious access schedule. If an operation accesses no actual cell, a designated dummy cell can be selected and returned unchanged.
+
+\begin{theorem}[Serial-memory compiler]\label{thm:serial}
+Under the imported evaluator, the controller after $R$ serial-memory steps is computable in
+\begin{equation}\label{eq:serial-bound}
+ \softO\bigl(B+1+(R+1)^{2/3}\bigr)
+\end{equation}
+work-space bits. More generally, for any integer $k\ge1$ with a fixed polynomial upper bound in $T$, let $L=k^2$ and $E=\lceil R/L\rceil$. The controller after the first $R$ steps, with absorption at $R$, is computable in
+\begin{equation}\label{eq:parameter-bound}
+ \softO\bigl(B+L+1+E k\bigr).
+\end{equation}
+No array of $N$ cells and no full $R$-step controller transcript is stored.
+\end{theorem}
+
+\begin{proof}
+The case $R=0$ is the initial controller. For $R\ge1$, make the desired step count absorbing, with its counter in the controller; this adds only $O(\log T)$ bits. The following proof permits repeated dummy transitions after that point. Equivalently, when an application already carries a physical-time cap and only asks whether a terminal flag was reached within a number of visits, no new halt flag is introduced by the visit count: padding continues only after the application's real terminal flag. This distinction will be used in Section~\ref{sec:lattice-proof}.
+
+\emph{Local replay.} Given an explicit list of controllers
+$Z=(z_0,\ldots,z_m)$ and the epoch-initial contents $A_i$ of a single cell, scan the list in order. Keep one cell buffer, initially $A_i$, and a flag initially one. At transition $u$, if $\operatorname{sel}(z_{u-1})=i$, apply the total step to $z_{u-1}$ and that buffer, update the buffer, and conjoin to the flag the raw bitwise equality between the computed outgoing controller and the proposed $z_u$. The proposed outgoing string is never canonicalized before comparison. If another cell is selected, do nothing. Continue the entire scan even after a failed equality. Denote the returned cell and flag by
+\[
+ \operatorname{Replay}_i(Z,A_i)=(A_i',p_i).
+\]
+This is a total Boolean function and costs $O((B+(m+1)c+1)\polylog T)$ local space.
+
+For any fixed raw initial controller and any fixed tuple of raw cell words, all replay flags are one if and only if $Z$ is the unique controller list of their serial evolution. To prove this, induct on the scan position. If the proposed controllers and every replay buffer have so far agreed with the reference evolution, the incoming controller selects the same unique cell. That cell's replay buffer equals the correct cell contents. Its deterministic update therefore forces the next controller and cell word, while the other cells do not change. Conversely the actual list passes every check. This proof uses the tuple only to define semantics; the algorithm does not store it.
+
+\emph{Implicit words.} Divide the padded evolution into $E$ epochs, each of $L=k^2$ steps, and each epoch into $k$ rounds of $k$ steps. Put
+\[
+ D=\max\{1,B,(L+1)c\}.
+\]
+All words below are padded to width $D$. For $0\le e<E$, let $A_{e,i}$ be the contents of cell $i$ at the start of epoch $e$. For $0\le j\le k$, let $H_{e,j}$ contain the epoch's incoming controller and all outgoing controllers of its first $jk$ steps. The initial $A_{0,i}$ and $H_{0,0}$ are base words. For $e>0$, the word $H_{e,0}$ extracts the last controller from $H_{e-1,k}$, and
+\begin{equation}\label{eq:cell-recurrence}
+ A_{e,i}=\operatorname{cellpart}
+       \operatorname{Replay}_i(H_{e-1,k},A_{e-1,i}).
+\end{equation}
+These are ordinary rules of fan-in at most two, defined by the same total scan on malformed arguments as on actual ones.
+
+\emph{Factored rounds.} To obtain $H_{e,j+1}$ from $H_{e,j}$, guess $k$ raw outgoing controllers $Y$, of total length $g=kc\le D$, and append them to the existing prefix. Set $G_Y$ to that padded appended history. For every cell $i$, define
+\[
+ P_{Y,i}(H,A)=\operatorname{flagpart}
+      \operatorname{Replay}_i(\operatorname{append}(H,Y),A),
+\]
+where replay starts at the \emph{epoch boundary}, not at the start of the new round. The list length is at most $L+1$, so each such function has local space $O(D\polylog T)$ and makes no recursive word-evaluation call. At the true prefix and true epoch-start cells, the local-replay induction gives exactly one successful suffix $Y$. Equation~\eqref{eq:evaluator-identity} consequently holds, including its final augmented coordinate. On inconsistent raw prefixes there may be no successful suffix; the imported identity does not require correctness at those nonsemantic tuples.
+
+\emph{Acyclicity and weighted paths.} Order the epoch-start cell words before that epoch's histories, and order epochs chronologically. Every dependency goes backwards in this order. A path within an epoch may follow at most $k$ history-to-history edges. It can either leave through the initial-history extraction, or take one history-to-cell edge of weight $kc+1$. On reaching an epoch-start cell, every next dependency belongs to the previous epoch by~\eqref{eq:cell-recurrence}. Thus there is at most one expensive edge per epoch, even though each round has $N$ cell dependencies. At most a constant number of other edges is needed to leave the epoch. Hence
+\[
+ W(H_{E-1,k})\le O\bigl(E(k+kc+1)\bigr)=\softO(Ek).
+\]
+Repeated recomputation and reverse calls affect time, not the weight of a simultaneously active path.
+
+\emph{Uniformity and complete space accounting.} The $E(N+k+1)$ identifiers are polynomially many in $T$. Each is a type and a constant number of $O(\log T)$-bit indices. Its indexed dependencies are obtained by arithmetic on those indices. The polynomial degree bound $(N+1)D$ required by the evaluator remains polynomial. Base coordinates use the stipulated initial-cell routine. A local replay keeps one cell, an explicit epoch prefix and short counters; it never reconstructs an earlier semantic cell recursively. The evaluator's register contract counts the reusable pool, these local buffers and all suspended data in~\eqref{eq:weighted}. Substituting the displayed $D$ and $W$ gives~\eqref{eq:parameter-bound}. Finally choose $k=\lceil(R+1)^{1/3}\rceil$, so $L=O((R+1)^{2/3})$ and $Ek=O((R+1)^{2/3})$. This proves~\eqref{eq:serial-bound}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ram}]
+Serialize the fixed number of accesses in a RAM instruction into a fixed number of phases. Keep the instruction phase, the finite register tuple, temporary values, program counter and elapsed instruction count in the controller. An indirect address used in a later phase is then already in its incoming controller. Every phase reads or changes just the selected memory cell. The controller and cell widths are $\polylog T$, and the address universe has size at most $T^C$ for a fixed $C$. Register arithmetic is a local explicit-argument routine; it does not recursively access other memory. Register-only phases select a dummy cell.
+
+Define every rule on all raw Boolean arguments. Invalid program counters, instruction phases, out-of-range addresses or controller fields select the dummy cell and produce one fixed canonical terminal controller, leaving that cell unchanged. Locally undefined arithmetic, such as division by zero if the program's semantics do not already specify it, receives the same designated outcome. Actual legal transitions always produce their canonical raw controller encodings. All replay comparisons are bitwise against the unmodified proposed outgoing string, so two different malformed guesses cannot be identified and counted twice. These conventions preserve every legally defined run and make the imported total-function hypotheses hold. One may equivalently include the designated error outcome in the fixed RAM semantics.
+
+There are at most $C'T+C'$ phases through the cap, for a fixed $C'$. Apply Theorem~\ref{thm:serial} with $R=C'T+C'$ and physical-cap absorption. The result is $\softO(T^{2/3})$ space.
+
+For an unknown halting time, first obtain the input length and its fixed word-width convention, using $O(\log n)$ bits, and run caps $T=\max\{n,2\},2\max\{n,2\},\ldots$. Restart from the same initial memory each time and discard the old workspace. A timeout causes another trial; an actual halt returns the outcome. The first sufficient cap is at most twice $\max\{n,t,2\}$, establishing the claim without a running-time construction assumption.
+\end{proof}
+
+\begin{corollary}[A finite time bound for the RAM simulator]
+The fixed simulator in Theorem~\ref{thm:ram} can also be bounded in time by
+$2^{\softO(T^{2/3})}$ for a supplied cap $T\ge n$.
+\end{corollary}
+\begin{proof}
+The constructed deterministic simulation halts: every local routine and
+every enumeration in the acyclic evaluator is finite. A fixed ordinary
+Turing machine using $s$ work bits with endmarked read-only input of length
+at most $T+O(\log T)$ has at most $T^{O(1)}2^{O(s)}$ configurations.
+A repeated configuration in a deterministic run would repeat forever.
+Thus its halting time is at most this quantity. Substitute
+$s=\softO(T^{2/3})$; the polynomial factor is absorbed. This is a large
+simulation-time upper bound and makes no polynomial-time assertion.
+\end{proof}
+
+\section{Spatial locality and tape switching}\label{sec:lattice-proof}
+We prove a version that contains Theorem~\ref{thm:lattice}. There are a fixed number $r\ge1$ of writable $d$-dimensional tapes. Each transition reads, writes and moves only the \emph{active} writable tape; all other writable heads are frozen. The finite controller may change the active tape for the next transition. Read-only heads are unrestricted subject to the unit-movement and accessor conditions. Let $S$ bound the number of active-tape changes through the physical cap.
+
+\begin{theorem}[Multidimensional tapes with controlled switching]\label{thm:switch}
+For every fixed $d,r$, this model has a uniform capped simulator using
+\begin{equation}\label{eq:switch}
+ \softO\bigl(T^{2d/(3d+2)}+(S+1)^{2/3}\bigr)
+\end{equation}
+space. No knowledge of the actual sequence of addresses or switches is supplied. The bound also holds with the actual switch count, without being given it. When $d=1$, one may additionally take the minimum with $\softO(\sqrt T)$ by the source's fixed-multitape comparison theorem. For a halting run the analogous bound holds in terms of its elapsed time and actual switch count without a supplied time cap.
+\end{theorem}
+
+\begin{proof}
+Fix a side length $b\ge1$. On every tape use cubes
+\[
+ \prod_{j=1}^d[a+bv_j,a+b(v_j+1)-1],\qquad v\in\mathbb Z^d,
+\]
+with one common shift $a\in\{0,\ldots,b-1\}$ for all coordinates and all tapes. A unit move changes one coordinate, and crosses a cube boundary for exactly one residue $a$. Summing crossing counts over the $b$ shifts therefore gives at most $T$. Some shift has at most $T/b$ crossings. Every change of active tape starts at most one additional visit. Thus, for that shift,
+\begin{equation}\label{eq:visits}
+ R_*=1+\lfloor T/b\rfloor+S
+\end{equation}
+is an upper bound on the number of genuine visits needed to reach the physical halt or timeout. Replacing the floor by a ceiling is harmless.
+
+A visit starts at its controller-selected tape/cube and runs until the active head leaves that cube, the active tape changes, the machine halts, or physical time $T$ is reached. The transition that causes a departure belongs to the old block: its read and write precede any departure. A visit therefore changes only one cube. That cube has $b^d$ cells and can be replayed on explicit arguments using $O((b^d+1)\polylog T)$ space. The controller records all head coordinates, active-tape index, finite state, physical elapsed time and terminal flags, using $O(\log T)$ bits because $d,r$ and the read-only head count are fixed.
+
+Only cubes meeting $[-T,T]^d$ need identifiers. There are
+\[
+ N\le r(2+2T/b)^d=T^{O_{d,r}(1)}
+\]
+of them. Full cubes can extend outside this box. Represent their exterior cells by a fixed filler symbol. At an accepted speculative controller at physical time $\tau$, require each coordinate of every head to have absolute value at most $\tau$. A subsequent local run lasting $u\le T-\tau$ steps remains within coordinate distance $\tau+u\le T$. Hence speculative visits never query an initial or input symbol outside the promised cap radius and never read or write an exterior filler cell. Reject malformed controllers by mapping them to a fixed terminal dummy controller and leaving the supplied cube unchanged. Invalid raw symbol codes receive a fixed decode, and unvisited cells remain unchanged. These conventions define total selectors and visit maps and preserve every actual computation.
+
+For each trial shift, treat the cubes as the serial memory of Section~\ref{sec:serial} and the visits as its updates. Use a budget of at least $R_*$ visits, rounded to an integral number of epochs. At the final history, inspect the \emph{physical} halt/timeout flags. If neither is present, discard this shift. A visit-budget expiration is not marked as a physical timeout. Every shift and every visited prefix describes the genuine capped trajectory, by the replay induction; so any completed shift returns the correct outcome. The averaging argument guarantees that some shift completes. In particular the algorithm never calculates crossing counts by directly simulating a complete tape, never guesses an unchecked transcript, and never uses a larger-space preliminary simulation to select an offset.
+
+Theorem~\ref{thm:serial}, with cell width $O(b^d)$ and visit budget $O(1+T/b+S)$, gives
+\[
+ \softO\bigl(b^d+(1+T/b+S)^{2/3}\bigr)
+ \subseteq
+ \softO\bigl(b^d+(T/b)^{2/3}+(S+1)^{2/3}\bigr).
+\]
+Choose $b=\lceil T^{2/(3d+2)}\rceil$, computable by integer power comparisons. Both first two terms are $O_d(T^{2d/(3d+2)})$. Offset trials reuse all work space, proving~\eqref{eq:switch}. For one tape, $S=0$, giving Theorem~\ref{thm:lattice}.
+
+If $S$ is unknown, try budgets $s=0,1,2,4,\ldots$, stopping at $T$ if necessary. For a given $s$, process every shift with the budget $1+\lceil T/b\rceil+s$ and accept only an actual terminal flag. Smaller guesses can cause early valid success but never a wrong answer. The first tested $s$ at least the actual switch count is at most twice that count, except for the harmless zero case, and guarantees success. The maximum space remains~\eqref{eq:switch}. For $d=1$, if the prospective exponent-scale bound exceeds $\sqrt T$, use the accepted general fixed-multitape simulator instead; this yields the minimum claimed. Finally double physical time caps and restart from the same cap-independent symbols to remove a supplied time bound. All trial space bounds are monotone in the elapsed cap and the actual prefix switch count, giving the stated halting-run bound.
+\end{proof}
+
+\begin{remark}[Why several simultaneous cells are serialized]
+The source itself notes that a joint transition on two unknown cells need not factor as a product of two separate predicates. We never make that false factorization. A RAM instruction with several accesses is split into phases, each carrying previously read words in the short controller. The lattice improvement applies to the active-tape model stated above. A standard fixed-multitape transition can also be serialized, but it may introduce $\Theta(T)$ tape switches; the formula then retains the valid general $T^{2/3}$ bound.
+\end{remark}
+
+\section{A sharp optimization for anisotropic movement}\label{sec:anisotropic}
+The preceding cubic boxes ignore the distribution of movement among coordinates. For the active-tape model let $H_i$ be the total number of unit writable moves in coordinate $i$, summed over tapes, and put $a_i=H_i+1$. These quantities refer to the actual capped run. Define
+\begin{equation}\label{eq:psi}
+ \Psi=\max\left\{1,(S+1)^{2/3},\
+   \max_{\varnothing\ne A\subseteq[d]}
+       \left(\prod_{i\in A}a_i\right)^{2/(3|A|+2)}\right\}.
+\end{equation}
+
+\begin{theorem}[Movement-profile bound]\label{thm:profile}
+Under the evaluator assumption, the capped outcome is computable in $\softO_d(\Psi)$ space, even when $H_1,\ldots,H_d,S$ are not supplied. This is a simulation upper bound. Moreover, for positive real side lengths $b_i\ge1$, $B=\prod_i b_i$, the estimate
+\begin{equation}\label{eq:objective}
+ F(b_1,\ldots,b_d)=B+\frac{S+1+\sum_i a_i/b_i}{\sqrt B}
+\end{equation}
+has infimum $\Theta_d(\Psi)$. The latter asserts sharp optimization of this particular estimate, not optimality among all simulation algorithms.
+\end{theorem}
+
+\begin{proof}
+For any side lengths, $F\ge B$ and $F\sqrt B\ge S+1$, so $F\ge(S+1)^{2/3}$. For every nonempty $A$ of size $k$,
+\[
+ \prod_{i\in A}a_i
+ =\left(\prod_{i\in A}\frac{a_i}{b_i}\right)
+    \left(\prod_{i\in A}b_i\right)
+ \le(F\sqrt B)^kB\le F^{3k/2+1}.
+\]
+Thus $F\ge\Psi$.
+
+For an effective upper construction take $K$ to be the least power of four at least $\Psi$. Then $K<4\Psi$ unless $\Psi=1$, and $K^{3/2}$ is an integer. Start with
+\[
+ b_i=\max\{1,\lceil a_i/K^{3/2}\rceil\}.
+\]
+Let $A=\{i:a_i>K^{3/2}\}$. The initial product $B_0$ satisfies
+\[
+ B_0\le 2^{|A|}\frac{\prod_{i\in A}a_i}{K^{3|A|/2}}
+       \le2^dK,
+\]
+with the empty set interpreted as $B_0=1$. If $B_0<K$, multiply $b_1$ by $\lceil K/B_0\rceil$. The resulting integer volume lies between $K$ and $2^dK$ (for $d=1$ the factor bound two suffices), while every $a_i/b_i\le K^{3/2}$ and $S+1\le K^{3/2}$. Therefore~\eqref{eq:objective} is $O_d(K)$.
+
+Use these rectangular blocks with independent shifts $0\le u_i<b_i$. Averaging over all shift tuples gives a crossing count at most $\sum_i H_i/b_i$. The serial-memory compiler with epoch length $L=k^2$, $k=\lceil\sqrt B\rceil$, gives
+\[
+ \softO\left(B+\frac{1+S+\sum_i H_i/b_i}{\sqrt B}\right)
+ =\softO_d(K).
+\]
+Every total replay and cap argument from Section~\ref{sec:lattice-proof} applies to rectangles. Their side indices, volume, and shift tuples have $O_d(\log T)$-bit descriptions.
+
+It remains to avoid assuming the movement counts are known. Try increasing powers of four $K$. For each such budget, enumerate all positive integer side vectors with $K\le B\le 2^dK$ and all their shift tuples, using counters rather than stored lists. Run every candidate for
+\[
+ R_K=\left\lceil(d+3)K^{3/2}\right\rceil
+\]
+visits, rounded up to full epochs of $\lceil\sqrt B\rceil^2$ visits. Each candidate uses $\softO_d(K)$ space whether or not it is good. Accept only a true physical halt or timeout flag; insufficient candidates are discarded. At the first $K\ge\Psi$, the explicit construction just given supplies a side vector in the enumeration with at most $(d+2)K^{3/2}$ genuine visits for some shift. Hence the search terminates by that budget. The number of candidates can be large but is polynomial in $T$ for fixed $d$, and the same workspace is reused. No actual movement counts are computed. This proves the uniform $\softO_d(\Psi)$ bound.
+\end{proof}
+
+For a single two-dimensional tape, the formula specializes to
+\[
+ \softO\left(1+H_x^{2/5}+H_y^{2/5}+(H_xH_y)^{1/4}\right),
+\]
+with $H_i+1$ replacing $H_i$ if an exact small-input convention is needed. If $H_x\asymp T$ and $H_y=T^{\beta+o(1)}$, $0\le\beta\le1$, the exponent is
+\[
+ \max\left\{\frac25,\frac{1+\beta}{4}\right\}.
+\]
+The one-dimensional $2/5$ behavior persists through $\beta=3/5$, and then grows continuously to $1/2$ at balanced movement. This differs from merely using the ambient spatial dimension.
+
+\section{Time and switch lower bounds from space hierarchy}
+The simulation upper bounds produce model-specific lower bounds without a separate hardness conjecture. We use the deterministic space hierarchy in the same way as Williams~\cite[Section 4]{williams}; a linear-space language outside $\SPACE(n/\log n)$ suffices.
+
+\begin{corollary}[One linear-space language with three families of lower bounds]\label{cor:lower}
+There exists a language $L\in\SPACE(n)$ such that all the following hold under the evaluator assumption.
+\begin{enumerate}
+\item For every fixed $\varepsilon>0$, no RAM of Theorem~\ref{thm:ram} decides $L$ in time $O(n^{3/2-\varepsilon})$.
+\item For each fixed $d\ge1$ and $\varepsilon>0$, no one-head $d$-dimensional lattice machine of Theorem~\ref{thm:lattice} decides $L$ in time $O(n^{3/2+1/d-\varepsilon})$.
+\item For any fixed $d$ and positive $\varepsilon,\eta$, no active-tape $d$-dimensional machine of Theorem~\ref{thm:switch} decides $L$ with both time $O(n^{3/2+1/d-\varepsilon})$ and switch count $O(n^{3/2-\eta})$.
+\end{enumerate}
+The constants, programs and alphabet choices may differ between machines. The conclusion applies to their worst-case bounds as functions of input length.
+\end{corollary}
+
+\begin{proof}
+Choose $L\in\SPACE(n)\setminus\SPACE(n/\log n)$ by deterministic space hierarchy. For the first claim, Theorem~\ref{thm:ram} would give space $\softO(n^{1-2\varepsilon/3})$, with the harmless maximum with $n$ yielding at most $n^{2/3}$ when the claimed time exponent is below one. This is $o(n/\log n)$. For the second, multiply the proposed time exponent by $\alpha_d=2d/(3d+2)$; since $\alpha_d(3/2+1/d)=1$, the result is $1-\alpha_d\varepsilon<1$. For the third, the two simulated-space exponents are $1-\alpha_d\varepsilon$ and $1-2\eta/3$, both strictly less than one. Every fixed power of a logarithm is absorbed by the strict power saving. Each case contradicts the choice of $L$.
+\end{proof}
+
+\section{Comparison, reproducibility and remaining limits}
+The source work is pinned to OpenAI commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6} and the ProveIt catalog to
+\texttt{32c005025df9c00675e0ad566e1e9a67ec246f94}. We inspected the actual
+\texttt{evaluation.tex}, \texttt{simulation.tex} and \texttt{multitape.tex}
+sections, not only the catalog synopsis. The source's local replay proof
+is reproduced as a general reduction here because checking controller
+consistency over all cells, the common register pool, and the weighted
+path accounting are essential. In particular the source theorem does not
+give a black-box time improvement that can simply be iterated.
+
+Williams's primary manuscript, Theorem 1.5, gives the published
+$\softO(T^{d/(d+1)})$ multidimensional comparison~\cite{williams}.
+Li and Tell explicitly note in their introduction that a one-tape
+$\softO(T^{2/5})$ simulator yields a RAM-space bound
+$\softO(T^{4/5})$ through the usual conversion~\cite[p.~1, footnote~1]{litell}.
+The new $2/3$ derivation uses direct cellwise replay, and its RAM scope is
+stated in Theorem~\ref{thm:ram}. We do not silently extend it to larger
+address or register models. The catalog search did not find the serial
+memory $2/3$ theorem, the multidimensional $2d/(3d+2)$ extension, or the
+movement-profile formula. That check and targeted primary-source research
+do not certify worldwide novelty.
+
+The companion finite verifier checks shifted-boundary averaging, local
+replay and unique controller reconstruction on small exact systems,
+weighted-path recurrences, integer rounding and parameter inequalities,
+and the rectangular-block construction. The delivered run checks 65,536
+one-step and 65,536 two-step raw-controller candidates, including malformed
+encodings; 12,000 full-prefix mutations; 3,600 weighted dependency graphs;
+1,620 common-shift and 900 rectangular averaging cases; 1,015 serial-rounding
+cases; and 3,012 exact integer movement-profile constructions. These tests
+do not implement or verify the imported algebraic evaluator. Human-readable proofs establish
+the general statements. There is no claimed Lean or Rocq verification.
+
+The cost is space; the algorithms can have very large running time.
+The finite-control outcome is returned. Producing a whole final memory
+array is a different output task. Constants may depend on fixed spatial
+dimension and on the fixed program, and the number of potential cells
+must remain polynomial in the time scale. The lower bounds in
+Corollary~\ref{cor:lower} are finite polynomial exponents and do not
+separate $\mathsf P$ from $\mathsf{PSPACE}$.
+
+\begin{thebibliography}{9}
+\bibitem{source137}
+OpenAI, \emph{Simulating One-Tape Time in Two-Fifths-Power Space},
+September 25, 2026, family 137. Pinned source:
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Simulating-One-Tape-Time-in-Two-Fifths-Power-Space-September-25-2026}{OpenAI manuscript directory}.
+The assumed input is \texttt{sections/evaluation.tex},
+Lemma \texttt{weighted-evaluation}; original tape replay is in
+\texttt{sections/simulation.tex}.
+\bibitem{catalog}
+Vladimir Reshetnikov, \emph{ProveIt theorem catalog}, snapshot
+\texttt{32c005025df9c00675e0ad566e1e9a67ec246f94}, December 2, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems}{Theorem collection}, including \texttt{web}.
+\bibitem{williams}
+R. Ryan Williams, \emph{Simulating Time With Square-Root Space},
+STOC 2025, pp.~13--23, doi:10.1145/3717823.3718225.
+\href{https://people.csail.mit.edu/rrw/time-vs-space.pdf}{Author's full manuscript},
+Theorem 1.5 and Section 4.
+\bibitem{litell}
+Zeyong Li and Roei Tell, \emph{Trading Time, Space, and Alternations:
+General Plasticity for Algorithms from Hardness of Range Avoidance},
+ECCC TR26-233, October 7, 2026; revised November 26, 2026.
+\href{https://eccc.weizmann.ac.il/report/2026/233/}{Report page};
+\href{https://eccc.weizmann.ac.il/report/2026/233/download/}{Original manuscript}.
+The comparison used is p.~1, footnote 1 of the original version.
+\end{thebibliography}
+\end{document}

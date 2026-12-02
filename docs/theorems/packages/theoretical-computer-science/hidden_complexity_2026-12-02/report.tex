@@ -1,0 +1,76 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,tabularx,array,graphicx,xcolor,enumitem}
+\usepackage{xurl,hyperref,fancyhdr}
+\definecolor{navy}{RGB}{20,46,75}
+\definecolor{teal}{RGB}{0,114,125}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal,bookmarksdepth=2,
+ pdftitle={Hidden complexity and a sharp convolution transition},
+ pdfauthor={AI-assisted research note}}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\Rate}{\mathcal R}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Hidden complexity and a sharp convolution transition}
+\fancyhead[R]{\small 2 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setcounter{tocdepth}{1}
+\title{\textbf{Hidden complexity and a sharp convolution transition}\\[6pt]
+\large Three asymptotic-complexity consequences of the ProveIt theorem collection}
+\author{AI-assisted research note}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Taking the specified ProveIt claims as premises, we derive three results with
+complete proofs. First, rate-one asymptotic tensor conversion is
+\(\coNP\)-complete on a canonical succinct family constructed from binary
+wires on a single star, although every proper grouping of the source and
+target yields isomorphic tensors. A squared Vandermonde factor hides the
+comparison from every merger of parties, while a quantitative Boolean-cube
+reduction gives a polynomial-bit separation from rate one.
+Second, positive reversible Markov chains can have all individual-state
+return probabilities fixed through an arbitrarily long prescribed horizon,
+while the first unrestricted averaged return retains the exact arithmetic
+exponent \(9/8\) in the dense input length. The construction also allows
+subpolynomially growing horizons. Its lower bound works on the orthogonality
+promise manifold without charging for a dense coordinate parametrization.
+Third, for twisted XOR convolution on \(N=2^n\) coefficients with binary
+commutation rank \(2r\), the optimal total arithmetic cost has the sharp
+two-scale form controlled by
+\(N\max\{\sqrt n,2^{r/4}\}\), up to arbitrarily small exponent slack in
+the overhead. The logarithmic transition occurs at
+\(2r\sim4\log_2\log_2 N\). A single cubic scalar has the same complexity.
+Imported premises, new deductions, input models, scoped novelty, and the
+limits of finite computational checks are stated separately.
+\end{abstract}
+\tableofcontents
+\newpage
+\input{sections/overview}
+\input{sections/star_conversion}
+\input{sections/hidden_returns}
+\input{sections/twisted_convolution}
+\input{sections/verification}
+\input{sections/references}
+\end{document}

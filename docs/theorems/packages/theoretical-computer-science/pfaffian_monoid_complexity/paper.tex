@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,enumitem,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Pf}{\operatorname{Pf}}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bits}{\{0,1\}}
+\title{Exact global constraints in Pfaffian networks\\\large Deterministic subpolynomial-exponent time from catalogued arithmetic lower bounds}
+\author{Research note prepared with OpenAI ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the explicit characteristic-zero hitting-set theorem in the ProveIt theorem catalog, itself derived from the recent permanent circuit lower bounds. We prove a uniform deterministic algorithm for a network of rational skew-matrix constraints: each Boolean variable occurs in at most two local constraints, and an arbitrary global condition is specified by a finite commutative monoid. Feasibility, a witness, the complete set of attainable monoid values, and enumeration with worst-case delay have bit complexity $\exp\exp(O(\sqrt{\log(L+q)}\log\log(L+q)))$, where $L$ is local input length and $q$ is monoid order. A weaker imported lower bound gives $\exp\exp(O((\log(L+q))^{3/4}))$. The key is a single multiaffine Pfaffian over a monoid algebra: a path switch per variable separates assignments without sacrificing cancellations inside a local Pfaffian. The result permits a polylogarithmically growing number of simultaneous exact budgets, even with a superpolynomial number of global states. Applications include exact multiobjective graph factors, linear matroid parity and intersection, and projected linear delta-matroid networks. Two unconditional NP-completeness examples identify limits: three local occurrences, or an ordered product in a fixed noncommutative monoid, already encode exact cover. We establish a new transfer theorem, not worldwide priority or a new proof of the imported hardness theorem.
+\end{abstract}
+
+\section{Input and main result}
+\paragraph{Imported input (H).} The package \emph{Deterministic identity testing in time $2^{n^{o(1)}}$ for arithmetic circuits and for the closure of VP} \cite{pit}, Theorems 1.1--1.2 as listed in its README (the two main hitting-set theorems in its source), gives the following. For all sufficiently large integers $N$, one deterministic algorithm, on unary $N$, produces a finite set $H_N\subseteq\Z^N$ in bit time
+\begin{equation}\label{eq:hit}
+ h_B(N)=\exp\exp\bigl(O(\sqrt{\log N}\,\log\log N)\bigr).
+\end{equation}
+Every nonzero characteristic-zero polynomial of degree at most $N$, in at most $N$ variables and of arithmetic circuit size at most $N$, is nonzero at some point of $H_N$ (pad unused variables). The same statement with
+$h_A(N)=\exp\exp(O((\log N)^{3/4}))$ follows from the weaker Anthropic permanent bound. We use only exact circuits over $\Q$, not the stronger border-circuit guarantee. The package derives the strong and weak statements from, respectively, OpenAI's and Anthropic's permanent lower bounds \cite{oai,anth}. We assume the stated conclusions as requested, not the additional ``ports'' hypothesis discussed in that package. No proof replay or independent verification of these inputs is claimed here. The output is explicit, so its number of points and maximum coordinate bit length are at most the time bound. Finitely many exceptional $N$ may be handled by the elementary grid $\{0,\ldots,N\}^N$; equivalently enlarge the fixed constant threshold in the algorithm. All logarithms in asymptotic expressions may be stabilized by replacing the argument with $L+q+16$.
+
+\begin{definition}[Network and local constraints]\label{def:network}
+There are Boolean variables $x_1,\ldots,x_n$ (assignment bits are denoted $b_i$). Each occurs in one or two local constraints, at most once per constraint. Constraint $v$ has an incidence set $I_v$, private mandatory indices $A_v$, and a rational skew-symmetric matrix $K_v$ indexed by $I_v\sqcup A_v$. At every incidence $(v,i)$ a sign bit $\sigma_{vi}$ is given. The local constraint is satisfied precisely when
+\[
+  \Pf K_v[A_v\cup\{i\in I_v:b_i\oplus\sigma_{vi}=1\}]\ne0.
+\]
+An odd-order principal Pfaffian is defined to be zero, and the empty one is one. Equivalently the indicated principal submatrix is nonsingular (including the empty case). Input matrices are explicit binary rational matrices. Let $L\ge n+1$ be their total encoding length including all incidences and signs, and any target data or succinct descriptions used to construct global labels. We include the number of indices and variables in this length.
+\end{definition}
+A global condition is specified by a finite commutative monoid $(G,\cdot,1)$, of order $q$, two labels $g_i(0),g_i(1)\in G$ per variable, and an accepting set $T\subseteq G$. An assignment is accepted when it satisfies all local constraints and $\prod_i g_i(b_i)\in T$. The monoid multiplication table and accepting set are explicit, or are constructible in time polynomial in $L+q$. For implicit families we count $L$ before expanding the table. There is no oracle assumption on the local matrices. Variables with no local occurrences are excluded for simplicity; the same construction can use two dummy ports for each such variable.
+
+\begin{theorem}[Main transfer]\label{thm:main}
+Under (H), the following tasks on Definition~\ref{def:network} have deterministic bit time
+\begin{equation}\label{eq:time}
+\mathcal T_B(L,q)=\exp\exp\bigl(O(\sqrt{\log(L+q+16)}\,\log\log(L+q+16))\bigr):
+\end{equation}
+(i) decide accepted feasibility; (ii) find an accepted assignment or report none; (iii) compute every attainable monoid value, and one witness per attainable value. All accepted assignments can be enumerated without duplicates with worst-case delay $\mathcal T_B(L,q)$, including the time before the first and after the last output. With the weak form of (H), replace the time by $\mathcal T_A(L,q)=\exp\exp(O((\log(L+q+16))^{3/4}))$. In particular, both are $2^{L^{o(1)}}$ if $q$ is polynomial in $L$.
+\end{theorem}
+The time is much smaller asymptotically than $2^{L^\epsilon}$ for each fixed $\epsilon>0$ in the stated regime, though it is not claimed polynomial or practical. The network may be dense in its local matrices, cyclic, nonplanar, and of unbounded arity. The number of factors is unrestricted. The time is measured in the complete bit length, not only in the number of Boolean variables. It does not assert a small exponent in the number of variables if matrix entries themselves have enormous encodings.
+
+\section{A support-preserving Pfaffian compiler}
+\paragraph{Pfaffians.} Over a commutative ring, for an even skew-symmetric matrix $M$ with zero diagonal, the Pfaffian is the signed sum over perfect matchings of its ordered indices. Over $\Q$ it satisfies $\det M=(\Pf M)^2$. Reordering the indices multiplies the Pfaffian by the permutation sign. The same polynomial identities hold over any commutative $\Q$-algebra, including rings with zero divisors.
+
+Define the monoid algebra $R=\Q[G]$ with basis $[g]$, multiplication $[g][h]=[gh]$, and unit $[1]$. It is commutative; distinct basis elements remain linearly independent even when the monoid has noncancellative elements or absorbing states. Work over $R[x_1,\ldots,x_n]$. Multiply each $K_v$ by a common positive integer denominator to make it integral, without changing the feasible supports. Below $K_v$ denotes this scaled matrix. Denominators can be cleared by multiplying all denominators in the block; the resulting bit lengths are polynomial in $L$.
+
+\paragraph{Vertices and local edges.} Make one port for each incidence and a vertex for each mandatory index. Place the edges of $K_v$ inside its block, with its entries as weights times $[1]$. No mandatory vertex has an edge outside its block. For a variable with two occurrences, denote its two ports by $u_i,v_i$. For a variable occurring only once, add a private dummy second port $v_i$, with sign bit equal to that at $u_i$. The dummy ports do not belong to any real local constraint. They will be joined in one dummy block. Say a port is \emph{internal} when it is available for a matching within its block; its intended state is $b_i\oplus\sigma$.
+
+\paragraph{Equal signs: a three-edge switch.} If the two incidence sign bits agree, introduce new vertices $a_i,c_i$ and the path
+\[
+ u_i\;\text{---}\;a_i\;\text{---}\;c_i\;\text{---}\;v_i.
+\]
+There are exactly two possible patterns for matching the new vertices: the central edge $a_ic_i$ (both ports internal), or the two outer edges $u_ia_i,c_iv_i$ (neither port internal). Mark the central edge in the first pattern, and the first outer edge in the second. Associate each marker with the unique global bit $b\in\bits$ that gives that pattern. Give its edge the weight
+\begin{equation}\label{eq:marker}
+    x_i^b[g_i(b)].
+\end{equation}
+The unmarked outer edge has weight $[1]$. To restrict the allowed values of $b_i$, replace the corresponding forbidden marker edge by zero. This also works when the sign bits are both one: the bit attached to the central edge is then zero.
+
+\paragraph{Opposite signs: a two-edge switch.} If the two signs differ, introduce a single new vertex $a_i$ and the path $u_i\text{---}a_i\text{---}v_i$. Exactly one of these two edges must be used, leaving precisely the opposite port internal. Each edge is its pattern's marker, with the weight \eqref{eq:marker} for the appropriate global bit. Again delete a forbidden marker to fix a bit.
+
+\paragraph{Dummy block.} Add one extra dummy vertex if needed to make the total order of the compiled matrix even. Join all dummy vertices by the skew matrix with every upper-triangular entry $[1]$. All even principal Pfaffians of this block are one. Indeed, expansion in the first row on an even subset gives $\sum_{j=2}^{2k}(-1)^j=1$ by induction; the empty base case is one. This is a deterministic, cancellation-free way of completing degree-one ports. No dummy vertex participates in any real local matrix. The parity vertex, if added, has no switch.
+
+\paragraph{Orientation.} Choose any fixed ordering of all vertices, preserving the order within each local block; weights above specify upper-triangular entries and opposite entries are their negatives. No two specified edges overlap, and the diagonal is zero. Denote this matrix by $M(x)$, and let $2r$ be its order. It has $O(L)$ vertices, independent of $q$. For a partial assignment $F$ delete the forbidden marker edges and write $M_F(x)$. The construction is deterministic, uses polynomially many rational constants, and does not depend on the target set $T$.
+
+\begin{lemma}[Single Pfaffian identity]\label{lem:support}
+For each partial assignment $F$ there are signs $\epsilon(b)\in\{1,-1\}$ such that
+\begin{equation}\label{eq:identity}
+\Pf M_F(x)=\sum_{b\text{ extending }F}\epsilon(b)
+   \left(\prod_v\Pf K_v[J_v(b)]\right)
+   [\,\textstyle\prod_i g_i(b_i)\,]\prod_i x_i^{b_i},
+\end{equation}
+where $J_v(b)=A_v\cup\{i:b_i\oplus\sigma_{vi}=1\}$. Odd local orders give a zero summand. In particular this polynomial is multiaffine and for each $g\in G$ its coefficient polynomial in the basis direction $[g]$ is nonzero exactly when there is a feasible assignment extending $F$ with global value $g$.
+\end{lemma}
+\begin{proof}
+Expand the Pfaffian into perfect matchings. Every switch vertex has neighbors only on its own path; all switch vertices must be matched. In an equal-sign switch, if the central edge is unused, both outer edges must be used, and if it is used, neither outer edge can be used. In an opposite-sign switch, the unique auxiliary vertex must be matched to exactly one of the two ports. Thus every matching determines a unique global bit pattern, and exactly one marker for every variable. Conversely, once $b$ is fixed, every switch edge used is fixed, and the remaining vertices have edges only within their local blocks or the dummy block. The switch weights contribute precisely the monoid label and the squarefree monomial displayed in \eqref{eq:identity}. A forbidden bit makes its pattern impossible.
+
+For fixed $b$, reorder the matrix indices so that the forced switch edges appear first as consecutive pairs and residual blocks follow contiguously. The sign of this permutation and the signs of oriented forced edges are fixed independently of the residual matchings. In the reordered signed matching sum the residual sign and weight factor by blocks. Therefore the residual contribution is, up to a single fixed sign, the product of the local principal Pfaffians and the dummy principal Pfaffian. If any real local residual order is odd, no completion exists and that product is zero. Otherwise the total residual order is even (forced edges delete pairs), so the dummy order is even, and its Pfaffian is one. This proves \eqref{eq:identity}, allowing arbitrary signs for zero terms. Distinct Boolean assignments yield distinct monomials, so no cancellation between assignments is possible, even when they have the same monoid label. Within a block, by contrast, cancellations are retained exactly; this is why nonzero determinant, not merely a combinatorial matching, is detected.
+\end{proof}
+
+\section{Polynomial circuits and uniform bit accounting}
+The compiler alone is not sufficient: the Pfaffian must be evaluated and tested in a ring that need not be a field. The following explicit recurrence supplies a polynomial-size rational arithmetic circuit and avoids division by any variable or zero divisor.
+
+\begin{lemma}[Ring-safe Pfaffian evaluation]\label{lem:ring}
+Let $M$ be a skew matrix of order $2r$ over a commutative $\Q$-algebra $R$. There is a circuit with $O((r+1)^4)$ ring operations and scalar divisions by positive integers $\le 2r+2$ computing $\Pf M$. If $R=\Q[G]$, all its $q$ coordinates are computed by a scalar circuit of size $O((r+1)^4(q+1)^2)$ over $\Q$. On an integer input matrix over $\Z[G]$ whose coefficients have at most $B$ bits, direct evaluation of the recurrence takes $\poly(r,q,B)$ bit operations.
+\end{lemma}
+\begin{proof}
+The order-zero case is the constant one. Otherwise put $J=\bigoplus_{i=1}^r\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, so $\Pf J=1$ and $\det J=1$. Write $C=J^{-1}M$ and
+\[
+ D(t)=\det(I+tC)=\sum_{k=0}^{2r}d_kt^k,\qquad
+ P(t)=\Pf(J+tM)=\sum_{k=0}^r p_kt^k.
+\]
+Then $D=P^2$, $d_0=p_0=1$, and $p_r=\Pf M$. Newton's trace identities give
+\[
+ k d_k=\sum_{i=1}^k(-1)^{i-1}d_{k-i}\tr(C^i),\qquad
+ 2p_k=d_k-\sum_{i=1}^{k-1}p_i p_{k-i}.
+\]
+Only $k\le r$ is required. These polynomial identities are valid over $R$ by the universal identities over $\Q$ (or formal differentiation of the determinant), and the scalar divisions are legitimate. Computing $C^i$ successively by ordinary matrix multiplication costs $O(r^4)$ ring operations. Coordinate expansion of a ring product uses $q^2$ scalar multiplications and at most $q^2$ additions using the multiplication table, with smaller costs for addition and scalar division. This proves the size bound, including the constants needed for the recurrences.
+
+For the bit bound use the integral monoid algebra after evaluation. All $d_k,p_k$ belong to $\Z[G]$ by their determinant and Pfaffian definitions, so divisions by $k$ and $2$ are exact coefficientwise. For $a=\sum a_g[g]$ define $\|a\|_1=\sum|a_g|$. Then $\|ab\|_1\le\|a\|_1\|b\|_1$ and each input norm is at most $q2^B$. Each entry of $C^i$ is a sum of at most $(2r)^{i-1}$ products of $i$ such entries. Determinant expansion bounds each $\|d_k\|_1$ by $(2r)!\,(1+q2^B)^{2r}$; the Pfaffian expansion gives the same loose bound for every $p_k$. Partial sums, numerator products, and traces in the recurrences are bounded by products and polynomially many sums of those norms. Consequently all integer coefficient bit lengths are $O((r+1)(B+\log(q+1)+\log(r+2)))$ up to an absolute constant. Even elementary exact integer arithmetic thus suffices for the claimed polynomial bit time. This argument does not assume a generic matrix, a nonzero pivot, or semisimplicity of the monoid algebra.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For a partial assignment $F$, write $\Pf M_F(x)=\sum_{g\in G}f_{F,g}(x)[g]$. By Lemma~\ref{lem:support}, each $f_{F,g}$ has degree at most $n$, and by Lemma~\ref{lem:ring} it has a rational arithmetic circuit of size bounded by a fixed polynomial in $L+q$. Choose a sufficiently large uniform integer $N=\poly(L+q+16)$ dominating these bounds, simultaneously for every $F,g$. Inputs, including denominators before clearing, fit this polynomial construction. Invoke (H) once to obtain the same hitting set $H_N$ for all of these polynomials. At each point, evaluate the entire $q$-coordinate vector by the exact recurrence. Mark a coordinate if at least one evaluation is nonzero. This finds the complete attainable set for $F$ by the hitting property and Lemma~\ref{lem:support}. A feasible accepted assignment exists iff a marked coordinate is in $T$. Any objective depending only on the global state and evaluable and comparable in $\poly(L+q)$ bit time can also be optimized exactly by scanning the marked accepted states and recovering a witness for the best one.
+
+By explicit output of (H), there are at most $h_B(N)$ points, with individual bit lengths at most $h_B(N)$. After substituting a point, each entry of the integral compiled matrix has bit length polynomial in $L+h_B(N)$, so the total evaluation work is at most $\poly(L+q+h_B(N))$. Since $\log N=O(\log(L+q+16))$, this is \eqref{eq:time}; the same argument applies to $h_A$. This is a Turing bit bound, not a unit-cost bound for exponentially long integers. Monoid table construction and scanning all coordinates fit it.
+
+For search, start with a feasible instance. In order, tentatively forbid bit one at the next variable and test again; retain zero if feasible, otherwise retain one. Each step preserves a completion. This uses at most $n+1$ tests. For a witness per attainable $g$, use target $\{g\}$ and repeat (at most $q$ times). A fixed polynomial factor is absorbed by both displayed bounds. To enumerate, traverse the binary prefix tree depth first, pruning a node whenever its feasibility test fails. Between successive output leaves, before the first output, and after the last, at most $O(n+1)$ nodes are tested: the search climbs at most $n$ levels, descends at most $n$ levels, and tests at most one infeasible sibling at each such level. Each leaf corresponds to exactly one assignment, and every accepted assignment's prefixes are feasible. This proves worst-case delay, including the empty case. The explicit hitting set may occupy time-sized space; no polynomial-space bound is asserted.
+\end{proof}
+
+\section{Growing budgets and applications}
+\begin{corollary}[Superpolynomial state spaces]\label{cor:large}
+The strong algorithm still takes $2^{L^{o(1)}}$ bit time whenever
+\[
+ \log(q+1)=o\left(\frac{(\log L)^2}{(\log\log L)^2}\right).
+\]
+In particular $q=\exp(O((\log L)^{2-\delta}))$ is allowed for any fixed $0<\delta<1$. The weaker algorithm has the same conclusion for $\log(q+1)=o((\log L)^{4/3})$.
+\end{corollary}
+\begin{proof}
+In the strong case $\log(L+q+16)=O(\log L+\log(q+1))$. Under the stated condition its square root multiplied by its iterated logarithm is $o(\log L)$ (the iterated logarithm is $O(\log\log L)$). Thus the inner exponential in \eqref{eq:time} is $L^{o(1)}$. In the weak case raise the same upper bound to power $3/4$. The converse is not asserted: these are sufficient regimes of this proof, not lower bounds on possible algorithms.
+\end{proof}
+
+\begin{corollary}[Many exact budgets]\label{cor:budget}
+Give each variable a vector of nonnegative integer costs for each of its two bits, and prescribe exact totals $t_1,\ldots,t_d$. Put $q=\prod_{j=1}^d(t_j+2)$. Theorem~\ref{thm:main} applies with this value of $q$. For polynomially bounded $t_j\le L^C$ with fixed $C$, the strong subpolynomial-exponent guarantee holds for
+\[
+ d=o\left(\frac{\log L}{(\log\log L)^2}\right),
+\]
+and the weak guarantee for $d=o((\log L)^{1/3})$. These include unbounded numbers of exact budgets, e.g. $d=\lfloor(\log L)^{0.9}\rfloor$ for the strong input.
+\end{corollary}
+\begin{proof}
+For one budget use the finite monoid $\{0,\ldots,t,t+1\}$ with $a\star b=\min(a+b,t+1)$. The last state means overflow and is absorbing. Associativity follows from the identity $\min(\min(a+b,t+1)+c,t+1)=\min(a+b+c,t+1)$ for nonnegative numbers. Truncate each input weight at $t+1$. Exact equality to $t$ is equivalent to the desired total, without wraparound. Use the direct product of these monoids and target $(t_j)_j$; the table is constructible in $\poly(L+q)$ time. Apply Corollary~\ref{cor:large} with $\log q=O(d\log L)$. At-most, at-least and Boolean combinations of totals in bounded ranges are handled by an accepting set in the same way. For signed costs instead use cyclic groups: for each coordinate let $B_j$ be the sum over variables of the maximum absolute cost for either bit, and use modulus $2B_j+1$ (trivial group when $B_j=0$). Reject targets outside $[-B_j,B_j]$. No two totals in this interval coincide modulo the modulus.
+\end{proof}
+\paragraph{Why use a monoid?} Saturated counters and finite commutative logical summaries need not be invertible. Tracking selected bits via the central marker rather than complement-only tags means that no subtraction of monoid values is needed. One may combine arbitrary such summaries by direct product, and compute all attainable values in one hitting-set sweep before recovering any witnesses.
+
+\begin{corollary}[Matroid-constrained edge selection and graph factors]\label{cor:matroid}
+Let $H$ be a loopless multigraph. At each vertex $v$, supply an explicit rational matrix $B_v$ of rank $k_v$, with a column per incident edge. Find an edge set whose incident columns form a basis at every vertex, subject to any of the global monoid constraints above. This has the decision, search, and enumeration bounds of Theorem~\ref{thm:main}, with $L$ the polynomially related encoding length. In particular these bounds apply to prescribed-degree factors, with multiple exact edge-color quotas or weights, and to exact simultaneous common bases of two rational linear matroids with budgets.
+\end{corollary}
+\begin{proof}
+Find a rational row basis of $B_v$ by Gaussian elimination, leaving a $k_v\times |I_v|$ full-row-rank matrix (polynomial bit complexity, e.g. by fraction-free elimination and minor bounds). Add $k_v$ mandatory anchor indices. On anchors and ports respectively put the skew block
+\[
+ K_v=\begin{pmatrix}0&B_v\\-B_v^{\mathsf T}&0\end{pmatrix}.
+\]
+For selected columns $S$ its required principal submatrix is nonsingular precisely if $|S|=k_v$ and the square submatrix $B_v[:,S]$ is nonsingular: unequal part sizes force rank deficiency, and equal sizes give determinant equal to the square of the selected determinant. Every edge variable occurs at its two endpoints. A loop can be represented by two incidence ports at the same block with the same switch; our definition disallows this merely for convenience, so the stated corollary uses loopless multigraphs. For a prescribed degree $k_v$, use the Vandermonde matrix with columns $(1,j,\ldots,j^{k_v-1})^{\mathsf T}$ for distinct positive integers $j\le |I_v|$; every $k_v$ columns are independent and its encoding length is polynomial. Handle $k_v=0$ by a zero-row matrix and reject $k_v>|I_v|$. A pair of matroids on the same ground set is the special case of two vertices with one parallel edge per ground element. Exact Matching is the case $k_v=1$ for every vertex and a red-edge budget. This recovers the catalog's Exact Matching application but extends it to arbitrary linear local bases and many global budgets.
+\end{proof}
+
+\begin{corollary}[Delta-matroid applications]\label{cor:delta}
+Theorem~\ref{thm:main} handles exact multiobjective intersection of two rational linear delta-matroids, parity (select unions of prescribed pairs), and networks of such constraints with each bit occurring at most twice. It also handles projection representations, with explicitly supplied private optional indices and mandatory indices, and can recover the private witnesses. The same time bound gives enumeration of distinct external assignments, without enumerating all completions of private indices.
+\end{corollary}
+\begin{proof}
+A contraction representation of a linear delta-matroid describes feasibility by nonsingularity of a principal skew submatrix on selected ports plus fixed mandatory indices; a twist representation describes it with the selected set symmetric-differenced with a fixed set. These are exactly Definition~\ref{def:network} with, respectively, anchor indices and sign bits (see \cite{koana}). Two such constraints on the same variables are a network with two occurrences. Parity can be imposed by one additional local two-port constraint per pair, with matrix $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, whose feasible sets are empty and the full pair. Thus the original delta-matroid plus the disjoint pair constraints still has two occurrences per variable. More generally the main theorem directly accepts any network of these representations satisfying the occurrence bound.
+
+A projected representation permits existential choice of a subset of private optional indices. Give each private optional index its own degree-one bit, with monoid element $1$ as the label for both choices. The original constraint then has the prescribed existential semantics. Recover all bits by the search algorithm; for distinct external outputs, branch only on external bits and treat the private bits existentially in every feasibility test. At a feasible external leaf output it once, optionally recover a private completion by self-reduction. This preserves worst-case delay. No exponential enumeration of local feasible sets is used.
+\end{proof}
+
+\section{Two unconditional boundaries}
+The following statements do not rely on (H). They delimit the model, rather than prove lower bounds of the form $2^{L^c}$; NP-hardness is not an exponential lower bound, especially under the catalogued failure of ETH.
+
+\begin{lemma}[Exactly one constraint]\label{lem:one}
+A local relation requiring exactly one of $d$ bits to be one has a skew representation with one mandatory anchor and a star, with all anchor-to-port entries one and no port-to-port entries.
+\end{lemma}
+\begin{proof}
+On $s$ selected ports and the anchor, if $s=0$ the order is odd and the matrix is singular; if $s=1$ its determinant is one; if $s\ge2$ its rank is at most two while its order is at least three. This holds also for $d=0$ (infeasible).
+\end{proof}
+\begin{theorem}[Occurrence boundary]\label{thm:three}
+Without global constraints ($q=1$), allowing each Boolean variable to occur in three local constraints makes feasibility NP-complete, even with local matrices of the star form of Lemma~\ref{lem:one} and entries in $\{0,1,-1\}$.
+\end{theorem}
+\begin{proof}
+Reduce Exact Cover by 3-Sets (X3C), the classical NP-complete problem \cite{gj}. Each set of size three gets a variable. Each universe element gets an exactly-one constraint on the variables for sets containing that element. Then each variable occurs exactly three times, and feasible assignments are precisely exact covers. The matrices of Lemma~\ref{lem:one} implement the constraints and their explicit size is polynomial. Membership in NP follows by a guessed assignment and exact rational rank tests. This is a boundary in expressive power and NP-hardness, not a separation in the achieved asymptotic time unless further hypotheses are imposed.
+\end{proof}
+
+\begin{theorem}[Noncommutative boundary]\label{thm:noncomm}
+For an ordered product of labels in a fixed finite noncommutative monoid, with a fixed accepting subset, feasibility is NP-complete even when every bit occurs in exactly one local star constraint. The same monoid and accepting subset work for all input lengths.
+\end{theorem}
+\begin{proof}
+Take the six-state deterministic automaton recognizing $(000\mid111)^*$: states $s$ (block boundary, initial and accepting), $z_1,z_2,o_1,o_2$ (one and two identical bits read in a block), and a dead state $d$. From $s$, zero leads to $z_1$ and one to $o_1$. A repeated correct bit advances its branch and the third correct bit returns to $s$; a wrong bit leads to $d$; $d$ is absorbing. The transition monoid $G_0$ consists of transformations generated by the two bit transitions $\tau_0,\tau_1$, including identity, with multiplication in reading order ($f\cdot g=g\circ f$). It has at most $6^6$ elements, a constant. It is noncommutative: from $z_2$ the string 01 reaches $o_1$ and 10 reaches $d$. Let $T_0=\{f:f(s)=s\}$; an ordered product of transitions lies in $T_0$ iff the bit string is accepted.
+
+From an X3C instance, make three distinct incidence bits for each input set, one for each of its three elements. Order the bits in blocks of three, one per set. For each universe element, impose a local exactly-one star constraint on its incidence bits; each bit occurs in exactly one such constraint. Give both choices of every bit the corresponding labels $\tau_b$. The ordered product belongs to $T_0$ iff each set's three bits are all zero or all one. Together with local exactly-one requirements this is equivalent to an exact cover. All matrix and label data are polynomial in the input size, and NP membership is immediate. This proves the assertion.
+\end{proof}
+The commutativity assumption in the positive theorem is therefore substantial: it permits reordering marker products within the Pfaffian sum and Newton identities. The negative statement concerns ordered products; it is not a statement about unordered multiplication in a noncommutative ring.
+
+\section{Interpretation, prior work, and further questions}
+\paragraph{Relation to the requested catalog.} The imported quantitative input is a theorem from the local packages directory of ProveIt \cite{pit}. Its upstream sources are in the web catalog's arithmetic-circuit and Euclidean-tensor entries \cite{anth,oai}, and the newer Hexagon complexity survey lists deterministic Exact Matching as entry C09 \cite{hex}. The result above is not simply the Exact Matching reduction: a single Pfaffian handles many simultaneous local constraints (with twists, degree-one variables, and projections), its coefficients are filtered in a commutative algebra that can have zero divisors, and its state-capacity analysis allows many growing budgets. The two NP-completeness constructions give independent structural limits. The catalog's 2026-12-02 package index was screened for overlapping topics; the most direct overlap was the PIT and Exact Matching package, whose README and main theorem source were inspected. This is a targeted comparison, not an exhaustive search of all 237 research packages or every manuscript in the web catalog.
+
+\paragraph{External literature.} Koana and Wahlstr\"om \cite{koana} use Pfaffian representations for linear delta-matroid operations and randomized polynomial algorithms; Eiben et al.'s line of work on sieving and the 2026 paper \cite{fpt} also exhibit support-generating Pfaffian polynomials for delta-matroid intersections. Kazda, Kolmogorov and Rol\'inek \cite{edgecsp} solve even delta-matroid edge CSP with explicitly listed relations in polynomial time. Our input can be succinct matrices and the extra exact global constraint is central; the theorem does not purport to improve polynomial algorithms in their already tractable unlabelled regimes. For ordinary linear matroid problems, deterministic and parameterized methods predate this note; see \cite{exactmat,pfpairs}. We use classical Pfaffian and trace identities, and do not claim the first algebraic encoding of delta-matroid intersection. What is added here is the particular support-preserving network/monoid compiler, its quantitative deterministic transfer, the extended budget range, and the two boundaries. Focused literature searches did not establish that this combined theorem has appeared before, but worldwide novelty is unverified.
+
+\paragraph{Limitations.} The deterministic time bound is conditional on the accepted catalog result, over rational input matrices. It does not prove the same result over fixed positive-characteristic fields, does not assume that the field is large enough to use random evaluations, and does not yield deterministic polynomial time. It is a decision/search result rather than a count of all feasible assignments: the coefficient magnitudes include local determinants and signs, and testing nonzero support is not counting. It does not imply a universal lower bound for frequency three or noncommutative conditions. The local matrices are explicit; a succinct circuit for an exponentially large matrix is not a permitted free input. The reference tests in the archive use small finite cases and the elementary complete Boolean evaluation grid, not the imported asymptotic hitting-set generator. There is no new Lean formalization.
+
+\paragraph{Further research questions.} (1) Can a hitting-set construction specialized to these Pfaffian coefficient circuits replace the general arithmetic input and achieve deterministic polynomial time for polynomial-size monoids? (2) Can one avoid expanding the $q$-coordinate algebra when only one target state is sought, improving the square-log budget regime? (3) Can special noncommutative monoids or restricted label orders be treated without the X3C obstruction? (4) Can the compiler be modified to count accepted assignments when local Pfaffians are sign-regular, and to characterize exactly when such a modification is possible? (5) Can the algorithm be made polynomial-space by a streaming implementation of the imported hitting-set generator, or extended to finite fields using suitable characteristic-specific derandomization?
+
+\begin{thebibliography}{99}\small
+\bibitem{pit} ProveIt, \emph{Deterministic identity testing in time $2^{n^{o(1)}}$ for arithmetic circuits and for the closure of VP}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/pit-from-permanent-hardness}{Package and source}. README blob \texttt{22473a2c91c42e3c85af10e595d2a3d1b7b86173}; paper source blob \texttt{4ad90d673e438497d5cb800c3927ec47634685a2}.
+\bibitem{anth} Anthropic, arithmetic circuit lower bounds and VP versus VNP. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds}{ProveIt web catalog}; upstream snapshot \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336}{487d5598}.
+\bibitem{oai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, family 379.3. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{ProveIt web catalog}; upstream snapshot \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6}{3344da59}.
+\bibitem{hex} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, December 2, 2026, entry C09. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{Source}; blob \texttt{ae5b0eff3dfa8c66ec0da52249b22a640444242e}.
+\bibitem{koana} T. Koana and M. Wahlstr\"om, \emph{Faster Algorithms on Linear Delta-Matroids}, STACS 2025. \href{https://doi.org/10.4230/LIPIcs.STACS.2025.62}{DOI: 10.4230/LIPIcs.STACS.2025.62}.
+\bibitem{fpt} \emph{FPT Algorithms over Linear Delta-Matroids with Applications}, ESA 2026, especially Section 2. \href{https://doi.org/10.4230/LIPIcs.ESA.2026.89}{DOI: 10.4230/LIPIcs.ESA.2026.89}.
+\bibitem{edgecsp} A. Kazda, V. Kolmogorov and M. Rol\'inek, \emph{Even Delta-Matroids and the Complexity of Planar Boolean CSPs}, SODA 2017. \href{https://doi.org/10.1137/1.9781611974782.20}{DOI: 10.1137/1.9781611974782.20}.
+\bibitem{exactmat} F. Eisenbrand, L. Rohwedder and K. W\k{e}grzycki, \emph{Sensitivity, Proximity and FPT Algorithms for Exact Matroid Problems}, 2024. \href{https://arxiv.org/abs/2404.03747}{arXiv:2404.03747}.
+\bibitem{pfpairs} \emph{Pfaffian Pairs and Parities: Counting on Linear Matroid Intersection and Parity Problems}, SIAM J. Discrete Math. \href{https://doi.org/10.1137/21M1421751}{DOI: 10.1137/21M1421751}.
+\bibitem{gj} M. R. Garey and D. S. Johnson, \emph{Computers and Intractability: A Guide to the Theory of NP-Completeness}, Freeman, 1979, problem SP2 (Exact Cover by 3-Sets).
+\end{thebibliography}
+\end{document}

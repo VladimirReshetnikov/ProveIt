@@ -1,0 +1,339 @@
+\section{Arbitrarily long fixed return histories hide matrix multiplication}
+\label{sec:moment-hiding}
+
+The catalogued return-probability paper establishes a sharp exponent while
+fixing the first two return probabilities. We show that the return history
+through any prescribed finite horizon can be fixed, at every state, without reducing the
+exponent of the first unrestricted averaged return. The new ingredient is
+orthogonal transport around a long cycle. Backtracking erases every local
+transport before a walk can wind around the cycle.
+
+\paragraph{Accepted input.}
+We assume the catalogued matrix multiplication assertions: for every
+$\epsilon>0$, square matrices of order $n$ can be multiplied with
+$O_\epsilon(n^{9/4+\epsilon})$ arithmetic operations, and the complex
+geometric border rank of the square multiplication tensor obeys
+$\underline{\mathrm R}_{\mathbb C}(\langle n,n,n\rangle)\ge n^{9/4}$.
+These are also the premises stated explicitly in the catalogued
+return-probability paper \cite{catalog-return} at the pinned commit.
+Neither assertion is newly proved here.
+
+\paragraph{Computational model.}
+Scalar operations have a fixed arity bound $a$, independent of $n$.
+An operation is $C^3$ on a neighborhood of the argument values at which
+it executes. Comparisons of registers are allowed. A computation tree has
+finite worst-case depth, and its cost is its number of scalar operations
+and comparisons. Primitives and real constants may depend on the dimension,
+the horizon and the positivity radius. This includes ordinary exact
+arithmetic circuits and their usual regular analytic extensions.
+
+\begin{theorem}[Fixed histories and a sharp first hidden return]
+\label{thm:hidden-return}
+Fix an integer $h\ge2$ and a real number $0<\rho<1$. Put $g=h+1$.
+For every integer $n\ge2$ there is an explicitly specified family
+$\mathcal P_{n,g,\rho}$ of symmetric stochastic matrices of order
+$M=6gn$ with the following properties.
+\begin{enumerate}
+\item Every entry is strictly positive and
+\[
+ \left|P_{xy}-\frac1M\right|\le\frac\rho M.
+\]
+Thus the uniform distribution is stationary and the chain is reversible.
+All nontrivial transition eigenvalues have absolute value at most
+$\delta=\rho/M$.
+\item For every $1\le t\le h$ and every state $x$, the return probability
+$(P^t)_{xx}$ is a fixed, explicitly known number, independent of the member
+of the family and of the state:
+\[
+ (P^t)_{xx}=\frac1M+
+ \delta^t\left(2^{-t}b_t-\frac1M\right),\qquad
+ b_t=\begin{cases}\binom t{t/2},&t\text{ even},\\0,&t\text{ odd}.
+ \end{cases}
+\]
+\item Let $N=M^2$ be the length of an explicitly supplied dense transition
+table. Computing the single scalar
+\[
+ \mathcal R_g(P)=\frac1M\operatorname{tr}(P^g)
+\]
+on the promised family has infimum arithmetic exponent $9/8$ in $N$.
+For every $\eta>0$ there is an
+$O_{g,\eta}(N^{9/8+\eta})$ arithmetic algorithm, while every computation
+tree in the above $C^3$ model has worst-case cost
+$\Omega_{a,g}(N^{9/8})$.
+The lower bound holds for every $\rho>0$, including any choice of a
+positive radius depending on $n$; changing the radius only changes
+nonzero scalar constants in the extraction.
+\end{enumerate}
+The same exponent holds when the input consists of the three orthogonal
+blocks specifying the family, whose total table size is $\Theta(n^2)$.
+\end{theorem}
+
+\begin{corollary}[A growing invisible history]
+\label{cor:growing-history}
+Let $g(n)\ge3$ be an integer sequence satisfying
+\[
+ \frac{\log g(n)}{\log n}\longrightarrow0,
+\]
+for example $g(n)=\lceil\log_2 n\rceil+2$.
+In the same family, put $M_n=6g(n)n$ and $S_n=M_n^2$.
+Every individual-state return through time $g(n)-1$ is fixed throughout
+the family. Nevertheless the infimum arithmetic exponent for the first
+unrestricted averaged return is still $9/8$ in the full dense input size
+$S_n$. More precisely, every fixed $\eta>0$ admits arithmetic circuits of
+size $O_\eta(S_n^{9/8+\eta})$, and the above $C^3$ model requires
+\[
+ \Omega_a(n^{9/4})=S_n^{9/8-o(1)}.
+\]
+Consequently the minimum exact arithmetic circuit size satisfies
+$L_n=S_n^{9/8+o(1)}$. The hidden lower-bound constant is independent of
+$g$ and of the positive radius once $n$ is sufficiently large along the
+specified sequence.
+\end{corollary}
+
+\subsection{The explicit stochastic family}
+Set $d=3n$ and let $O_1,O_2,O_3$ be arbitrary matrices in
+$\mathrm O(d,\mathbb R)$. Define
+\[
+ U(O)=\frac12
+ \begin{pmatrix}I+O&I-O\\I-O&I+O\end{pmatrix}.
+\]
+Writing
+$H=2^{-1/2}\begin{pmatrix}I&I\\I&-I\end{pmatrix}$ gives
+$U(O)=H\operatorname{diag}(I,O)H^{\mathsf T}$. Consequently
+\[
+ U(O)^{\mathsf T}U(O)=I,\quad U(O)\mathbf1=\mathbf1,\quad
+ U(O)U(Q)=U(OQ),\quad \operatorname{tr}U(O)=d+\operatorname{tr}O.
+\]
+The displayed formula for $U$ uses rational constants only; the matrix
+$H$ is used just to verify these identities.
+
+Place a fiber of size $2d$ at every vertex of the cycle $C_g$. Give the
+successive oriented edges transports
+$V_0=U(O_1),V_1=U(O_2),V_2=U(O_3)$ and $V_j=I$ for $3\le j<g$.
+Define a symmetric block matrix $A$ by
+\[
+ A_{j,j+1}=V_j,\qquad A_{j+1,j}=V_j^{\mathsf T},
+ \qquad j\pmod g,
+\]
+and set all other blocks to zero. Since $g\ge3$, these prescriptions do
+not collide. Put
+\[
+ B=A/2,\quad J=\mathbf1\mathbf1^{\mathsf T}/M,\quad
+ \delta=\rho/M,\qquad P=(1-\delta)J+\delta B.
+\]
+Every row of $A$ sums to $2$. Moreover $A=T+T^{\mathsf T}$ for an
+orthogonal block shift $T$, hence $\|B\|_2\le1$. It follows that
+$BJ=JB=J$, $P$ is symmetric stochastic, and
+\begin{equation}\label{eq:power-decomposition}
+ P^t=J+\delta^t(B^t-J)\qquad(t\ge1).
+\end{equation}
+Because every entry of an orthogonal matrix has absolute value at most
+one, $|B_{xy}|\le1/2$. For $M\ge2$,
+$|B_{xy}-1/M|\le1$, so
+$|P_{xy}-1/M|\le\rho/M$ and $P_{xy}\ge(1-\rho)/M>0$.
+On $\mathbf1^\perp$, the operator $P$ equals $\delta B$, proving the
+claimed spectral bound. Construction of the dense $P$ takes $O_g(n^2)$
+scalar operations and creates exactly the promised input table.
+
+\subsection{Why the entire short return history is fixed}
+Each block of $A^t$ is a sum over length-$t$ walks on the base cycle,
+weighted by the ordered product of the corresponding edge transports.
+A closed base walk of length $t<g$ has zero winding number. Repeatedly
+delete adjacent traversals of an edge in opposite directions. The
+transport of each such pair is $VV^{\mathsf T}=I$, and the reduced walk
+is empty. Thus every such transport is the identity.
+
+There are $b_t$ such walks from any fixed base vertex: none if $t$ is odd,
+and $\binom t{t/2}$ if $t$ is even. Therefore every diagonal fiber block
+of $B^t$ is $2^{-t}b_t I$. Substitution into
+\eqref{eq:power-decomposition} proves all fixed return values in the theorem.
+
+At time $g$, the zero-winding walks still contribute $M b_g$ to
+$\operatorname{tr}A^g$. There are exactly two additional walks at each
+base vertex, the clockwise and counterclockwise winds. Their holonomies
+are conjugate to $V_0\cdots V_{g-1}$ and its inverse. Their traces agree
+because the holonomy is orthogonal. Consequently
+\[
+ \operatorname{tr}B^g=2^{-g}
+ \bigl(Mb_g+2g\operatorname{tr}U(O_1O_2O_3)\bigr).
+\]
+Since $M=2dg$, this gives the exact identity
+\begin{equation}\label{eq:holonomy-return}
+ \boxed{\displaystyle
+ \mathcal R_g(P)=\frac1M+
+ \delta^g\left[2^{-g}
+ \left(b_g+1+\frac{\operatorname{tr}(O_1O_2O_3)}d\right)-\frac1M\right].}
+\end{equation}
+Thus the first unrestricted averaged return is an affine rescaling of
+the trace of a product of three independent orthogonal matrices.
+
+\subsection{The constrained smooth lower bound}
+The next lemma is useful independently of the Markov application. Its
+proof avoids paying for Cayley transforms or for dense changes of tangent
+coordinates. Those changes are used only as tensor restrictions.
+
+\begin{lemma}[Trace of three orthogonal matrices]
+\label{lem:orthogonal-trace}
+For $d=3n$, exact computation of
+$F(O_1,O_2,O_3)=\operatorname{tr}(O_1O_2O_3)$ on
+$\mathrm O(d,\mathbb R)^3$ requires
+$\Omega_a(\underline{\mathrm R}_{\mathbb C}(\langle n,n,n\rangle))$
+operations in the bounded-arity $C^3$ model, up to an additive $O(d^2)$
+initialization term. In particular, under the accepted input its cost is
+$\Omega_a(n^{9/4})$.
+\end{lemma}
+
+\begin{proof}
+We first record three elementary circuit facts.
+
+First, a finite smooth computation tree on a nonempty open Euclidean
+domain has a nonempty open region following one fixed regular execution
+path. At a comparison, either its continuous difference vanishes
+throughout the current open region, or one can shrink the region to fix
+its strict sign. Regularity of the executed primitives allows further
+shrinking. Follow this procedure down the finite tree. The same argument
+applies in any smooth local coordinate chart on a manifold.
+
+Second, on a regular path of length $s$, substitute formal increments
+into the eight-dimensional algebra
+\[
+ \mathcal J=\mathbb R[\alpha,\beta,\gamma]/
+ (\alpha^2,\beta^2,\gamma^2).
+\]
+Each $C^3$ scalar operation can be replaced by its degree-three Taylor
+polynomial at the fixed execution point. Its derivative values are
+constants. Fixed arity and fixed dimension of $\mathcal J$ imply an
+ordinary division-free arithmetic circuit of size $O_a(s+d^2)$ for the
+coefficient of $\alpha\beta\gamma$, when each initial coordinate is a
+constant plus one independent direction variable times the appropriate
+one of $\alpha,\beta,\gamma$.
+
+Third, any division-free circuit of size $S$ for a trilinear form has
+tensor rank $O(S)$. Reverse differentiation with respect to the third
+variable group produces its bilinear map with $O(S)$ gates. Retaining
+only bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the other two groups shows
+that each multiplication introduces at most two new products of a
+linear form from one group and a linear form from the other. The output
+bilinear map is a constant linear combination of $O(S)$ such products.
+Pairing its output with the third group gives the rank decomposition.
+
+We now apply these facts on the promise manifold. At a base point
+$O=(O_1,O_2,O_3)$ define the trilinear tangent tensor
+\[
+ T_O(K_1,K_2,K_3)=
+ \operatorname{tr}(O_1K_1O_2K_2O_3K_3),
+ \qquad K_i^{\mathsf T}=-K_i.
+\]
+Its entries in fixed skew-matrix bases depend continuously, indeed
+polynomially, on $O$. At $O=(I,I,I)$ restrict the skew variables to
+\[
+ K_X=\begin{pmatrix}0&X&0\\-X^{\mathsf T}&0&0\\0&0&0\end{pmatrix},\quad
+ K_Y=\begin{pmatrix}0&0&0\\0&0&Y\\0&-Y^{\mathsf T}&0\end{pmatrix},\quad
+ K_Z=\begin{pmatrix}0&0&-Z^{\mathsf T}\\0&0&0\\Z&0&0\end{pmatrix}.
+\]
+A block multiplication gives
+\[
+ T_{(I,I,I)}(K_X,K_Y,K_Z)=\operatorname{tr}(XYZ).
+\]
+Thus its complex border rank is at least
+$R=\underline{\mathrm R}_{\mathbb C}(\langle n,n,n\rangle)$.
+The tensors of border rank at most $R-1$ form a closed set. By continuity
+there is a nonempty open neighborhood $\mathcal U$ of $(I,I,I)$ in the
+promise manifold on which every $T_O$ has border rank at least $R$.
+No quantitative size of this neighborhood is needed.
+
+Choose a regular execution region inside $\mathcal U$ and a base point
+there. Apply the second and third circuit facts to the ambient input jets
+$O_i+\alpha_i D_i$, where $D_i$ has independent entries. Although these
+ambient paths need not stay orthogonal, the fixed execution path defines
+a regular ambient expression near the base point, so its Taylor tensor
+$Q(D_1,D_2,D_3)$ exists and has rank $O_a(s+d^2)$.
+
+Restrict this tensor by the linear substitutions $D_i=O_iK_i$ with $K_i$
+skew. To identify the restricted tensor, follow the genuine orthogonal
+curves $O_i\exp(\alpha_iK_i)$. Modulo $\alpha_i^2$ their jets are
+$O_i+\alpha_iO_iK_i$; all higher terms in an individual group vanish in
+$\mathcal J$. Since the circuit agrees with $F$ on a neighborhood in the
+promise manifold, its mixed coefficient on these curves is exactly
+$T_O$. Tensor rank and border rank cannot increase under linear
+restriction. Therefore
+\[
+ R\le\underline{\mathrm R}_{\mathbb C}(T_O)
+ \le\mathrm R_{\mathbb R}(Q)\le C_a(s+d^2).
+\]
+Here the linear substitutions may be dense, but they are tensor
+restrictions, not algorithms executed as preprocessing. This is precisely
+why no $O(d^3)$ or matrix-multiplication initialization cost occurs.
+Using $R\ge n^{9/4}$ and $d^2=9n^2$ proves the stated lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:growing-history}]
+The construction and winding identities hold for every $g\ge3$, not only
+for a fixed value. Given the dense transition table, block recovery and
+the trace computation cost at most
+\[
+ O_\epsilon(M^2+g+n^{9/4+\epsilon}).
+\]
+Here $b_g$ can be computed in $O(g)$ arithmetic operations, or supplied as
+a circuit constant, and the scalar powers require $O(\log g)$ operations.
+The matrix multiplication constant is independent of $g$.
+
+For the lower bound, the composed affine construction and extraction
+add $O(M^2+g)$ operations. The constrained tangent tensor and its border
+rank are those of Lemma~\ref{lem:orthogonal-trace}; they do not depend on
+$g$. Therefore a return algorithm of size $s$ satisfies
+\[
+ n^{9/4}\le C_a(s+M^2+g).
+\]
+Since $g=n^{o(1)}$, $M^2+g=n^{2+o(1)}=o(n^{9/4})$, so
+$s=\Omega_a(n^{9/4})$. Finally $S=M^2=n^{2+o(1)}$ implies
+$\log n/\log S\to1/2$. Dividing the logarithms of the two bounds by
+$\log S$, and then letting the fixed upper-bound slack tend to zero,
+gives the exact exponent $9/8$. This is an exponent statement; it does
+not assume an attained matrix multiplication bound $O(n^{9/4})$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:hidden-return}]
+The fixed-history and positivity assertions have already been proved.
+For the upper bound, recover the three $O_i$ from their labeled blocks of
+$P$ using $O_g(n^2)$ operations, then multiply twice and take the trace
+in \eqref{eq:holonomy-return}. Each block recovery uses only the displayed
+affine formulas and a division by the nonzero constant $\delta$.
+The accepted multiplication algorithm gives
+$O_{g,\epsilon}(n^{9/4+\epsilon})$ operations.
+
+Conversely, compose any promised return algorithm with the affine
+$O_g(n^2)$ construction of $P$ and the nonzero affine extraction from
+\eqref{eq:holonomy-return}. This computes $F$ on the full orthogonal
+promise. Lemma~\ref{lem:orthogonal-trace} gives a lower bound
+$\Omega_a(n^{9/4})$, since the quadratic construction cost is smaller.
+For fixed $g$, $N=M^2=\Theta_g(n^2)$, establishing exponent $9/8$.
+The extraction's scalar factors depend on $\rho$ but its operation count
+does not, which also proves the radius assertion.
+\end{proof}
+
+\paragraph{Interpretation and scope.}
+The statistic is the return probability when the initial state is chosen
+uniformly and observed again after $g$ steps. It is one scalar, not the
+entire diagonal of $P^g$. Every individual-state diagonal return before
+that time is identical throughout the family. This strengthens the
+catalogued two-return constraint to an arbitrarily prescribed finite
+history, with exact exponent unchanged.
+
+The result concerns exact scalar computation. It is compatible with very
+easy numerical approximation: from the spectrum,
+$|\mathcal R_g(P)-1/M|\le\delta^g(M-1)/M\le(\rho/M)^g$.
+No lower bound for fixed-precision approximation or for Turing bit cost
+is asserted. The fixed-horizon theorem and the subpolynomial-growth
+corollary use different quantifiers. No unchanged exponent in the full
+dense table size is claimed when $g$ grows as a positive power of $n$.
+
+\paragraph{Pinned source.}
+The accepted matrix input, the original first-two-return result, and the
+unconstrained smooth-jet lemmas are in
+the pinned return-probability package~\cite{catalog-return}.
+The constrained-manifold argument, orthogonal transport family, arbitrary
+fixed history, and first-winding identity above are the proposed new
+contribution. A search of the pinned \texttt{RESULTS.md} found no matching
+statement; this is a scoped novelty assessment, not a proof of worldwide
+priority.

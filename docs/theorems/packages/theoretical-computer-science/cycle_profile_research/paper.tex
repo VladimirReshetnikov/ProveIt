@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{enumitem,xcolor,xurl}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{RGB}{23,57,83}
+\hypersetup{pdftitle={Exact cycle profiles of dense matrices with sparse block corrections},pdfauthor={AI-assisted research note}}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\D}{\mathcal D}
+\newcommand{\f}{\mathfrak f}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\C}{\mathcal C}
+\title{\textcolor{ink}{Exact cycle profiles of dense matrices with sparse block corrections}\\[0.35em]\large Cycle-space inclusion--exclusion, rank-transition completion, and subexponential fugacity evaluation}
+\author{AI-assisted research note based on the ProveIt theorem catalog}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For $A=S+UV^{\mathsf T}\in\Q^{n\times n}$ supplied with width $r$, let $b$ be the maximum cycle rank of an individual biconnected block of the simple undirected off-diagonal support of $S$. We compute the entire polynomial $P_A(t)=\sum_{\pi\in S_n}t^{c(\pi)}\prod_i A_{i,\pi(i)}$. Put $d=\max(1,r)$, $\D(n,k)=\binom{n+k}{k}$ and $\f(b)=b/\sqrt{\log_2(b+2)}$. Unconditionally the exact bit time is $L^{O(1)}\D(n,d^2)^{O(1)}2^{O(b\log(d+1))}$. Accepting the uniform clique-contraction theorem imported in ProveIt from Anthropic's ETH development, it improves to $L^{O(1)}\D(n,d^2)^{O(1)}2^{b+O(\f(b)\log(d+1))}$. At fixed rank, this is $2^{b+o(b)}\poly(L)$, and $2^{n/2+o(n)}\poly(L)$ for subcubic sparse corrections. For a positive integer $q\le n$, the single evaluation $P_A(q)$ has a different, subexponential bound $L^{O(1)}\D(n,qr)^{O(1)}2^{O(\f(b)\log(q+1))}$ under the same premise. A palette interpolation variant accelerates the full profile when long sparse cycles have small packing number. Arbitrarily large cactus corrections admit unconditional polynomial bit time at fixed rank. The key new steps are a transition-multiplicity completion via $\det(I-X)^{-t}$ and an exact cycle-space expansion localized to each articulation block. Proofs, bit-cost bounds and 772 finite exact checks are supplied. No new machine-checked Lean proof or worldwide priority claim is made.
+\end{abstract}
+\tableofcontents
+
+\section{Statements and significance}
+All logarithms in complexity estimates are base two. For a permutation $\pi$ on $[n]$, let $c(\pi)$ count its cycles, including fixed points. The cycle polynomial
+\begin{equation}\label{eq:profile}
+ P_A(t)=\sum_{\pi\in S_n}t^{c(\pi)}\prod_{i=1}^n A_{i,\pi(i)}
+\end{equation}
+is also called the $t$-permanent or alpha-permanent. Thus $P_A(1)=\per A$, $[t]P_A(t)$ is the directed Hamiltonian-cycle sum, and $P_A(-1)=(-1)^n\det A$. Our output comprises every coefficient, not merely an evaluation at a fixed $t$. No symmetry or positivity is required of the input.
+
+The decomposition $A=S+UV^{\mathsf T}$ is supplied with $U,V\in\Q^{n\times r}$; $r=0$ is allowed. The explicit input length $L$ includes all vertex labels or row delimiters, and the sparse matrix may be supplied by a list. We may assume $1\le n$, $0\le r\le n$: an overwide factorization is first compressed by rational linear algebra in polynomial bit time. Let $G$ be the simple undirected graph on $[n]$ with edge $ij$, $i\ne j$, whenever $S_{ij}\ne0$ or $S_{ji}\ne0$. Diagonal entries are not graph edges. A block means a maximal biconnected edge block, with bridges counted as two-vertex blocks. Isolated vertices need no block. For each block $B$, define
+\[
+ b_B=|E(B)|-|V(B)|+1,\qquad b=\max_B b_B,
+\]
+where the empty maximum is zero. The cycle rank of the whole graph is the sum of the block cycle ranks, whereas $b$ is only their maximum. Define $d=\max(1,r)$, $\D(n,k)=\binom{n+k}{k}$ and $\f(s)=s/\sqrt{\log(s+2)}$.
+
+\begin{theorem}[Full profile]\label{thm:full}
+There is a uniform deterministic exact algorithm computing all coefficients of \eqref{eq:profile} in bit time
+\begin{equation}\label{eq:uncond}
+ L^{O(1)}\D(n,d^2)^{O(1)}2^{O(b\log(d+1))}.
+\end{equation}
+Accepting Input~\ref{inp:clique}, the time improves to
+\begin{equation}\label{eq:cond}
+ \boxed{L^{O(1)}\D(n,d^2)^{O(1)}\,2^{b+O(\f(b)\log(d+1))}.}
+\end{equation}
+The constants in these bounds are absolute (once the accepted algorithm is fixed). In particular, for each fixed $r$ the latter bound is $L^{O_r(1)}2^{b+o(b)}$ as $b\to\infty$.
+\end{theorem}
+
+\begin{theorem}[Fixed positive fugacity]\label{thm:q}
+Under Input~\ref{inp:clique}, for any supplied positive integer $q\le n$ the exact value $P_A(q)$ can be computed deterministically in bit time
+\begin{equation}\label{eq:qbound}
+ \boxed{L^{O(1)}\D(n,qr)^{O(1)}\,2^{O(\f(b)\log(q+1))}.}
+\end{equation}
+The algorithm without the accepted input has the same rank and polynomial factors and exponential factor $2^{O(b\log(q+1))}$. The restriction $q\le n$ is for the uniform bit-cost statement; any fixed positive $q$ is covered asymptotically, and smaller $n$ can be handled directly. The case $q=0$ gives zero for $n\ge1$.
+\end{theorem}
+
+\begin{theorem}[Palette tradeoff]\label{thm:palette}
+Let $h\le n$ be a supplied valid upper bound on the maximum number of vertex-disjoint simple cycles of length at least three in any \emph{connected component} of $G$. Input~\ref{inp:clique} also gives the full polynomial in bit time
+\begin{equation}\label{eq:palette}
+ L^{O(1)}\D(n,d^2)^{O(1)}\,2^{O(\f(b)\log(d+h+2))}.
+\end{equation}
+The algorithm can take the better of \eqref{eq:cond} and \eqref{eq:palette}. A trivial certified choice of $h$ is the maximum over components of the minimum of their cycle rank and their vertex count divided by three, rounded down. A smaller upper bound, e.g. the size of a given feedback vertex set in each component, may be used without solving a packing problem.
+\end{theorem}
+
+\begin{corollary}[Consequences]\label{cor:regimes}
+\begin{enumerate}[leftmargin=*]
+\item For fixed $r$, full cycle profiles of arbitrarily dense matrices with cactus, forest, or any correction satisfying $b=O(\log(n+2))$ are computable in unconditional polynomial bit time. Cactus here means that every nontrivial block is a simple cycle or a bridge. The number of cycles of the cactus can be linear in $n$.
+\item If $r$ is fixed and the sparse correction has maximum undirected degree three, the full profile has conditional running time $L^{O_r(1)}2^{n/2+o(n)}$. Indeed, $b_B\le |V(B)|/2+1\le n/2+1$ for each block.
+\item For fixed $q$, $r=o(n)$, $b=O(n)$ and $L=n^{O(1)}$, $P_A(q)$ is computable conditionally in $2^{o(n)}$ bit time. This permits genuinely dense, full-rank $A$.
+\item For the full profile, $r=o(\sqrt n)$ and $b\log(d+1)=o(n)$ imply unconditional $2^{o(n)}$ bit time if $L=n^{O(1)}$. For fixed $r$ and $h$ with $b=O(n)$, \eqref{eq:palette} gives conditional $2^{o(n)}$ full-profile time; it also works if $\log(d+h+2)=o(\sqrt{\log(b+2)})$, $b\to\infty$, and $d^2=o(n)$.
+\end{enumerate}
+\end{corollary}
+The binomial estimates used here follow from $\log\D(n,k)\le k\log(e(n+k)/k)$ for $k\ge1$; if $k=o(n)$ the bound is $o(n)$. The polynomial-time regime in (1) uses the unconditional algorithm, including large signed rational weights. For a dense nonsingular example take $UV^{\mathsf T}=\mathbf1\mathbf1^{\mathsf T}$, put unit off-diagonal sparse entries on the edges of any cactus, and give $S$ a sufficiently large positive diagonal. The resulting positive matrix is strictly diagonally dominant, hence invertible. Neither the dense rank of $A$ nor its nonzero count controls the exponential part of the theorem.
+
+\paragraph{Relation to the catalog.} The catalog's sparse-plus-low-rank permanent/hafnian result~\cite{perhaf} treats $P_A(1)$ with a cycle-rank bound on a bipartite support. Its Hamiltonian-cycle result~\cite{ham} treats $[t]P_A(t)$ with a bound in the total undirected cycle rank. Their factorial-completion and graph compression ideas are important ingredients. We do not obtain the complete polynomial by interpolating $n+1$ invocations of the fixed-fugacity algorithm with a constant $q$: $q$ would grow, invalidating that inference. The rank-transition device below handles all coefficients with $d^2$ variables, and the long-cycle expansion permits independent contraction of each block. These are the substantive extensions. The fixed-fugacity theorem is useful for $q>1$ and can have a much smaller rank factor and exponential part than the full-profile theorem. For $q=1$ the support parameter is different from the prior bipartite result, so the bounds are not asserted to dominate one another everywhere.
+
+\section{The accepted algorithmic input}\label{sec:premise}
+We inspected both \texttt{docs/theorems} and \texttt{docs/theorems/web}, including the Anthropic bounded-width counting and thin-product statements, OpenAI's theoretical computer science index, and the local matching, Hamiltonian and interaction-counting packages. The only nonclassical algorithmic premise used here is the uniform clique-contraction interface stated in the local rank-interaction and Hamiltonian papers~\cite{rank,ham}. It is attributed there to the internal theorems A(b), B and D(b) of the Anthropic ETH development. The web catalog lists its top-level exact counting theorem AF-E01~\cite{web,anthropic}; we use the stronger internal interface, not an inference from the headline disproof of ETH alone.
+
+\begin{assumption}[Uniform clique contraction]\label{inp:clique}
+There is a computable increasing sequence $K_j\ge2$, with $\log K_j=\Theta(2^j)$, and one uniform algorithm which, at level $K=K_j$, evaluates
+\[
+ \sum_{(z_{ij})}\prod_{i=1}^K W_i((z_{ij})_{j\ne i}),
+ \qquad z_{ij}=z_{ji}\in\{0,1\}^{\lambda},
+\]
+with query access to integer tables $|W_i|<2^B$, in counted operations and maximum state size bounded by
+\begin{equation}\label{eq:clique}
+ 2^{O(K^2\lambda/\sqrt{\log K})}\bigl(K(\lambda+B+1)\bigr)^{O(K^2)}.
+\end{equation}
+A counted operation is a table query or is simulable in a fixed polynomial in the state size. The largest available level at most a supplied bound can be selected in polynomial time in that bound (unary suffices).
+\end{assumption}
+This is explicitly accepted, as requested. The proof below gives the needed transfer for bounded-degree networks with variable alphabet size, including the cost of integer reconstruction. No claim is made of replaying the upstream Lean proof or of supplying the fast backend.
+
+\section{Removing the low-rank part without losing cycle information}\label{sec:rank}
+A sparse partial permutation $F$ is a choice of directed nonzero entries of $S$ with at most one incoming and one outgoing selected arc at every vertex. Include every vertex in its directed graph, even if isolated. Each component is a directed cycle or a directed path; an isolated vertex is a path of length zero. Write $\C(F)$ for the cycles, $\mathcal P(F)$ for the paths, and $s(P),e(P)$ for the initial and terminal vertices of a path. If $r=0$, use one all-zero column in each factor for the remainder of this section, so that the width is $d=1$. Introduce $d^2$ variables $X=(X_{ab})_{a,b\in[d]}$ and define
+\begin{equation}\label{eq:Q}
+ Q(X,t)=\sum_F\Bigl(\prod_{ij\in F}S_{ij}\Bigr)t^{|\C(F)|}
+ \prod_{P\in\mathcal P(F)}\Bigl(\sum_{a,b=1}^d V_{s(P),a}X_{ab}U_{e(P),b}\Bigr).
+\end{equation}
+Its total degree in $X$ is at most $n$; its degree in $t$ is also at most $n$. Think of each path as a labeled object with a rank color $a$ for its incoming dense arc and a rank color $b$ for its outgoing dense arc. The pair $(a,b)$ is its transition type. In particular, the order of these indices matters.
+
+\begin{lemma}[Dense completion]\label{lem:dense}
+For a nonnegative integer matrix $M=(m_{ab})$ of total size $|M|\le n$, let $F_M(t)$ be the cycle polynomial of the following type-matching problem. There are $m_{ab}$ distinguishable objects of type $(a,b)$; a permutation on the objects is allowed exactly when the outgoing color of each object equals the incoming color of its image. Each cycle carries a factor $t$. Then
+\begin{align}
+ F_M(t)&=\Bigl(\prod_{a,b}m_{ab}!\Bigr)[X^M]\exp\left(t\sum_{k\ge1}\frac{\tr(X^k)}k\right) \label{eq:completion}\\
+ &=\Bigl(\prod_{a,b}m_{ab}!\Bigr)[X^M]\det(I-X)^{-t}.\notag
+\end{align}
+The formal series identity is over $\Q[t]$ with constant term one. The empty object set has $F_0(t)=1$.
+\end{lemma}
+\begin{proof}
+A directed cycle of length $k$ on type-labeled objects has a cyclic sequence of colors $a_1,\ldots,a_k$ and contributes $X_{a_1a_2}\cdots X_{a_ka_1}$. The exponential generating series for one cycle is $\tr(X^k)/k$: if the $k$ objects are first made distinguishable by labels, linear lists of the $k$ objects have $k$ rotations for each directed cycle, and the product of factorials of the type multiplicities removes the labeling normalization. This applies even to periodic color words, because the objects rather than colors are distinguishable. An unordered set of cycles therefore has exponential generating series $\exp(t\sum_k\tr(X^k)/k)$: the factor $1/j!$ for $j$ cycles removes the ordering of the cycles. Extracting a coefficient and multiplying by the factorial for each type restores the distinct object labels, proving the first equality. The second is the formal log-determinant identity. For instance, introducing a scalar $z$, differentiation of $\log\det(I-zX)$ gives $-\tr(X(I-zX)^{-1})=-\sum_{k\ge1}z^{k-1}\tr(X^k)$, and the constant term is zero. Integrate formally and put $z=1$ by total degree.
+\end{proof}
+
+\begin{proposition}[The transition functional]\label{prop:rank}
+Writing $Q(X,t)=\sum_M Q_M(t)X^M$, one has the polynomial identity
+\begin{equation}\label{eq:mainid}
+ P_A(t)=\sum_{|M|\le n} Q_M(t)F_M(t).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Expand each product in \eqref{eq:profile} using $A_{ij}=S_{ij}+\sum_aU_{ia}V_{ja}$. The arcs choosing the first summand form $F$. The remaining arcs must connect the ends of the sparse paths to their starts bijectively; the sparse cycles cannot accept any more arcs. Expand each dense arc by its rank color. If path $P$ receives color $a_P$ and sends color $b_P$, the weight from its endpoints is $V_{s(P),a_P}U_{e(P),b_P}$. The dense completion permutes the paths subject to $b_P=a_{\pi(P)}$. Every cycle of this path permutation gives one full original cycle, including the case of one path returning to its own start. Thus the extra cycle weight is exactly $F_M(t)$, with $m_{ab}$ the multiplicity of type $(a,b)$. This depends only on the multiplicities, not on the order of the paths or the identities of their vertices. Summing over all sparse choices and types yields \eqref{eq:mainid}. Each term of the expansion has exactly one sparse choice and one colored completion; signed weights cause no change to this finite identity.
+\end{proof}
+
+\paragraph{Rank one.} Here $F_m(t)=t(t+1)\cdots(t+m-1)$, with $F_0=1$. This follows either by inserting a new object into a permutation or from $(1-X)^{-t}$. For a rank-one background the only statistic needed from the sparse paths is their number, together with their endpoint weights. For rank zero (zero-column padding), every configuration with any path has weight zero.
+
+\section{A local tensor network for colored partial permutations}\label{sec:local}
+Fix a rational or integer evaluation of $X,t$. Put $W_{ia}=\sum_b X_{ab}U_{ib}$ and $v_{ia}=V_{ia}$. First use palette $[d]$. Every vertex has a color $a$ and every selected non-loop arc must have the same color at both endpoints. A non-loop edge has one absent state, a single selected directed arc with color $a$ in either orientation, or both directed arcs selected. A double arc is a closed cycle of length two: allow it only with canonical color $1$ and give it weight $tS_{ij}S_{ji}$. A single arc has weight $S_{ij}$ in its selected direction. A missing orientation has weight zero. Write $p,q\in\{0,1\}$ for the total incoming and outgoing non-loop incidence counts. The vertex factor is
+\begin{equation}\label{eq:vertex}
+ g_i(a,p,q)=v_{ia}^{1-p}W_{ia}^{1-q}+
+   \mathbf1_{a=1,\,p=q=0}\,tS_{ii},
+\end{equation}
+where an exponent zero means one even when the base is zero. Invalid incidence counts have weight zero. The second summand chooses a sparse loop instead of an isolated path; it has the canonical color and one cycle factor. Consequently, for a fixed sparse partial permutation, paths get exactly the factor in \eqref{eq:Q} by summing their constant color. Sparse loops and 2-cycles get $t$ once. Long cycles (length at least three) get $d$ from their free color, \emph{not} yet $t$.
+
+\begin{lemma}[Vertex automaton]\label{lem:auto}
+A graph partition function with edge states of the above form on a palette of size $D_0$, with arbitrary vertex factors $g_i(a,p,q)$ for $a\in[D_0]$ and $p,q\in\{0,1\}$, can be expressed as a tensor network of maximum degree three and edge alphabet size at most $4D_0+1$. Edge constraints may additionally force any subset of allowed states. Its underlying undirected multigraph has cycle rank no larger than the original graph; the explicit tensor description and construction time are polynomial in the original encoding, $D_0$, and the bit sizes of the vertex factors.
+\end{lemma}
+\begin{proof}
+At a vertex of degree $k\ge1$, order its incident edges and replace the vertex by a path of $k$ nodes, each incident to one of the original bonds. The internal bond state is $(a,p,q)$, a fixed color and the incoming/outgoing counts accumulated so far. The first node starts with counts zero and sums over $a$; the last applies the given factor. On processing an edge, an absent state leaves both counts unchanged, a selected state must have matching color and increments the prescribed count(s); reject an overflow. The local transition is deterministic for a fixed $a$ and edge assignment. The first and last transitions absorb their boundary unary factors, and a vertex of degree one is a single local tensor. Edge weights may be included at one of their endpoints only. An isolated vertex contributes $\sum_a g_i(a,0,0)$. This constructs exactly the desired finite sum without additional multiplicity. Each replacement by a connected path adds the same number of edges and vertices, so the cycle rank is unchanged on nontrivial components. The largest table has three indices and polynomial size in $D_0$.
+\end{proof}
+
+\section{Fast contraction at block cycle rank}\label{sec:contract}
+We give the transfer needed for the new local networks. It is in the spirit of the catalog's low-rank interaction theorem~\cite{rank}, but we use the unweighted number of bonds for balancing, retaining the logarithmic cost of a variable alphabet explicitly.
+
+\begin{lemma}[Cubic core solver]\label{lem:contract}
+Consider a tensor network on a multigraph of maximum degree three, with explicit rational or integer tables of alphabet size at most $D\ge2$ on each bond. Let its total explicit length be $L'$ and its cycle rank $s$. Its scalar contraction can be computed in time $(L')^{O(1)}2^{O(s\log D)}$ unconditionally and in time
+\begin{equation}\label{eq:contract}
+ (L')^{O(1)}2^{O(\f(s)\log D)}
+\end{equation}
+under Input~\ref{inp:clique}. The bounds use bit time, not an unlimited-precision unit-cost arithmetic model.
+\end{lemma}
+\begin{proof}
+Clear denominators factor by factor and keep a product of denominators. Sum isolated tensors; eliminate leaves by summing their one incident bond into the neighboring tensor. A degree-two vertex with distinct neighbors is a matrix and can be eliminated by composing its two bonds into a single bond of dimension at most $D$ (absorb the matrix into one adjacent tensor). If the two neighbors coincide, contract the two bonds into that neighbor, reducing its degree. Trace any self-loop locally. These operations preserve the value, do not increase the maximum degree or the cycle rank, and are polynomial in the explicit alphabet and input size. The construction can use tensor entries indexed by the surviving neighbor bonds; no larger arity arises. In the nonempty core of minimum degree three, $2M\ge3N$ for $M$ bonds and $N$ nodes; hence $M\le3s$. All intermediate integer bit lengths are polynomial: a partial contraction is a sum over at most $D^{O(L')}$ assignments, each a product of a subset of the original integer factors. The factors being contracted contain disjoint original tensor sets. Summing logarithms of their maxima plus the logarithms of eliminated alphabet sizes gives the same bound. Components reduced to scalars are multiplied separately. Enumeration of the remaining $M$ bond states proves the unconditional result.
+
+For the conditional bound let $M$ exceed an absolute threshold, as smaller $M$ needs only polynomial work. Put $\ell=\lceil\log D\rceil$. Choose the largest level $K\le M^{1/20}$ in Input~\ref{inp:clique}. Its growth condition gives $\log K=\Theta(\log M)$ and $K\ge M^\eta$ for some absolute $\eta>0$ for sufficiently large $M$. A deterministic balanced grouping of the core nodes into $K$ groups exists with $O(M/K)$ incident bonds in each group and $O(M/K^2)$ crossing bonds for each pair of distinct groups. Here is a self-contained justification. Assign nodes independently uniformly. Let $X_i$ count incidences in group $i$, and $Y_{ij}$ count bonds crossing between groups $i,j$. Their expectations are $2M/K,2M/K^2$. Since the degrees are at most three, $\operatorname{Var}X_i=O(M/K)$ and $\operatorname{Var}Y_{ij}=O(M)$: indicators of bonds with disjoint endpoints are independent and there are $O(M)$ pairs sharing an endpoint. The potential
+\[
+ \sum_i \frac{(X_i-2M/K)^2}{(M/K)^2}+
+ \sum_{i<j}\frac{(Y_{ij}-2M/K^2)^2}{(M/K^2)^2}
+\]
+has expectation $O(K^2/M+K^6/M)<1$ for large $M$. Its exact conditional expectation under a partial grouping is computable in polynomial time, since after expanding squares every summand involves at most four group assignments. Assign nodes successively to a group minimizing this expectation. The final potential is less than one, implying the claimed bounds.
+
+For each pair of groups encode its crossing-bond labels as $\ell$ bits per bond and pad all pairs to a common $\lambda=O(1+M\ell/K^2)$. Reject invalid labels and nonzero padding. Given a group's incident pair-labels, sum its internal bond assignments and multiply its local tensors. This table query takes $2^{O(M\ell/K)}\poly(L')$ bit time modulo a polynomially bounded prime $p$. The product of the tables, summed over their pair-labels, is exactly the original contraction modulo $p$, by partitioning the original bond assignments into crossing and internal assignments. Return a representative in $[0,p)$ to Input~\ref{inp:clique}, so $B=O(\log(L'+2))$ for such primes.
+
+In \eqref{eq:clique}, $K^2\lambda=O(M\ell)$ and $\log K=\Theta(\log M)$. Thus the first factor and the table-query time fit $2^{O(M\ell/\sqrt{\log(M+2)})}\poly(L')$. The logarithm of the second factor is at most
+\[
+ O\bigl(K^2(\log(M+2)+\log(\ell+1)+\log\log(L'+3))\bigr).
+\]
+The first two terms fit $O(\f(M)\ell)$; the last fits $O(K^2\log(K+2)+\log(L'+3))$ by $a\log(1+x)=O(a\log(a+2)+x)$ for $a\ge1,x\ge0$. Thus it too is harmless. The fixed polynomial simulation overhead in counted operations and state size changes only constants. A polynomial number of polynomially bounded primes suffices to reconstruct the exact signed integer, since the number of terms and product maxima give a polynomial-bit magnitude bound as above. These primes can be found deterministically in polynomial time, e.g. by sieving up to a polynomial in the required bit bound. Centered CRT reconstruction and denominator restoration are polynomial. Since $M\le3s$ and $\f(M)\le3\f(s)$ when $s>0$, this proves \eqref{eq:contract}. For $s=0$ the core is empty.
+\end{proof}
+
+\section{Cycle space and localization to articulation blocks}\label{sec:blocks}
+We now repair the long-cycle weight in the network of Section~\ref{sec:local}. The key is to expand over \emph{marked} long cycles, rather than attempt to read the number of connected components directly from the final tensor contraction.
+
+\begin{lemma}[Exactly $2^{b_B}$ candidate marked packs]\label{lem:cycle}
+For a block $B$, the vertex-disjoint undirected simple-cycle packs in $B$ can be enumerated in $2^{b_B}\poly(|V(B)|+|E(B)|)$ time, with at most $2^{b_B}$ packs. The empty pack is included.
+\end{lemma}
+\begin{proof}
+Choose a spanning tree. In the binary cycle space, the non-tree edge subset determines the unique even subgraph: starting at the leaves, select a tree edge if needed to make the current leaf degree even and propagate the parity to its parent. The final root parity is even. There are exactly $2^{b_B}$ possibilities, every even subgraph occurs once, and the construction is polynomial per possibility. Retain only subgraphs with every degree zero or two. Because the graph is simple, every nonempty connected part is a simple cycle of length at least three. Conversely every vertex-disjoint simple-cycle pack gives such a subgraph. No orientations need be enumerated.
+\end{proof}
+
+\begin{lemma}[Marked-cycle identity]\label{lem:mark}
+In the local network of Section~\ref{sec:local}, sum over a marked cycle pack in each block. For a marked undirected cycle, require every edge to be selected in exactly one direction with color $1$, and multiply by $(t-d)$ for that cycle. Then the resulting sum equals $Q(X,t)$.
+\end{lemma}
+\begin{proof}
+At every marked vertex, the two marked edges must have one incoming and one outgoing direction, by the incidence restriction. Therefore the selected arcs form one of the two consistent directed orientations, with their original weights; if an orientation is missing its weight is zero. A marked cycle cannot meet any other selected arc, or any other marked cycle, even in a different block. Every directed sparse long cycle is entirely in one biconnected block, because its underlying simple cycle is biconnected. Now fix a sparse partial permutation $F$. Its short cycles have weight $t$ by construction. Its paths have the desired bilinear weights from their color sums. If it has $u$ long cycles, each subset of them is the unique choice of compatible marks, regardless of orientation. Unmarked long cycles have $d$ color choices, marked long cycles have one. Thus their combined color-and-mark multiplier is
+\[
+ \sum_{j=0}^u \binom{u}{j}d^{u-j}(t-d)^j=t^u.
+\]
+This is the exact weight in \eqref{eq:Q}. It is an algebraic inclusion--exclusion identity valid with arbitrary signs and $t=0$. No factor $1/d$ or division by a potentially zero weight is involved.
+\end{proof}
+
+The marked-cycle identity alone, if all blocks were combined before summation, would lead to exponential dependence on the \emph{sum} of block ranks. To avoid that, we use the block--vertex incidence forest. Its bipartite nodes are blocks and original vertices; a block is joined to each vertex it contains. After including nonarticulation vertices as leaves, this is a tree on every connected component containing edges (and an isolated vertex otherwise). This is the standard block-cut tree property; it follows because distinct blocks meet in at most one vertex, and a cycle in the incidence graph would merge its blocks into a larger biconnected subgraph.
+
+\begin{proposition}[Articulation message law]\label{prop:block}
+Suppose all non-loop bond constraints and vertex factors have the form of Lemma~\ref{lem:auto}, and in each block one may sum over an additional finite list of local bond restrictions with scalar multipliers. If every block has at most $T$ such choices, its contraction over the whole graph is computable in polynomial overhead times $T$ times the maximum local block-contraction cost. In particular, the marked-cycle network for \eqref{eq:Q} at any fixed $X,t$ has bit time
+\begin{align}
+ &L^{O(1)}2^{O(b\log(d+1))} &&\text{unconditionally},\label{eq:Qun}\\
+ &L^{O(1)}2^{b+O(\f(b)\log(d+1))} &&\text{under Input~\ref{inp:clique}},\label{eq:Qcond}
+\end{align}
+when input entries and evaluation points have polynomial bit lengths in $L$.
+\end{proposition}
+\begin{proof}
+Root each incidence tree at a vertex. A message from block $B$ to its parent vertex $v$ is an array $M_B(a,p,q)$: fix the color at $v$ and the incoming/outgoing counts contributed there by edges of $B$. Sum all configurations in the subtree below $B$, but do \emph{not} include the vertex factor at $v$ or any sibling-block data. A message from a vertex $w$ to its parent block is an effective local factor $g_w^*(a,p,q)$, where $p,q$ are the counts supplied by that parent block. If its child blocks have messages $M_j$, first convolve their count arrays at each fixed $a$, discarding totals greater than one in either count. Explicitly, writing $H(a,i,j)$ for the convolution, with $H(a,0,0)=1$ when there are no children and other entries zero, set
+\[
+ g_w^*(a,p,q)=\sum_{i=0}^{1-p}\sum_{j=0}^{1-q}
+ H(a,i,j)g_w(a,p+i,q+j).
+\]
+This is ordinary finite elimination of the child variables; the total work is polynomial in the number of blocks and the alphabet size. Each block message is computed by one local partition function for each of the $4D_0$ boundary triples $(a,p,q)$ and each local restriction choice. Use the effective factors at its child vertices; use the indicator of the specified triple, instead of any vertex weight, at its parent vertex. Multiply by the scalar attached to the restriction and sum. The proof of the messages is induction on the rooted incidence tree; they enumerate precisely the local configurations with fixed boundary triple. At the root vertex sum $g_v^*(a,0,0)$ over $a$. Multiply disconnected component values. All child messages are computed once and reused across restriction choices, not recomputed recursively per choice.
+
+For the marked-cycle network the local restrictions are the packs in Lemma~\ref{lem:cycle} with scalar $(t-d)^{\#\text{marked cycles}}$. The child data are independent of the current choice except through their boundary color and counts. Thus at most $2^{b_B}$ local contractions per boundary triple are needed, with local support cycle rank $b_B$. Lemma~\ref{lem:auto} followed by Lemma~\ref{lem:contract} gives the exponential bounds for that block. Taking the maximum and multiplying by the polynomial number of messages establishes \eqref{eq:Qun}--\eqref{eq:Qcond}; in \eqref{eq:Qcond} the leading $2^b$ is one binary cycle-space enumeration per block, not $2^{Cb}$ for an unspecified $C$.
+
+For integer evaluations, message entries are finite signed sums of products of original sparse factors, endpoint weights, $t$ and $(t-d)$. For a crude bound, allow all $4^{|E(G)|}$ bond statuses, $2^n$ loop flags, $d^n$ colorings, and at most $2^{\sum_B b_B}$ marked packs. Every product contains at most $O(n+|E(G)|)$ factors of polynomial bit size. This bounds the bit length of every intermediate message by a polynomial in $L$. The same bound applies to partial local contractions by using the absolute sum of their terms and disjoint child subtrees. Clearing denominators initially, as in Section~\ref{sec:bits}, avoids any growth from repeated rational divisions. The explicit tables after the automaton construction have polynomial size; no tensor indexed by all incident edges of a high-degree original vertex is ever built.
+\end{proof}
+
+\section{Interpolation, bit complexity, and the full polynomial}\label{sec:bits}
+We first assume integer entries. For rational inputs, take $D_0$ to be the product of all positive denominators of $S,U,V$; $S'=D_0^2 S$, $U'=D_0 U$, $V'=D_0 V$ are integral, and $A'=D_0^2 A$. The complete scale has polynomial bit length, preserves the graph and width, and $P_A(t)=D_0^{-2n}P_{A'}(t)$. Thus it suffices to prove the integer case. For clarity, all arithmetic after CRT is ordinary exact rational arithmetic, not field interpolation modulo small primes.
+
+\begin{lemma}[Simplex interpolation]\label{lem:interp}
+A polynomial in $k$ variables of total degree at most $n$ is determined by its values at the integer simplex $\mathcal A_{n,k}=\{\alpha\in\N^k:|\alpha|\le n\}$. If the values have polynomial bit length in the explicit dimensions and input $L$, recovery of all monomial coefficients takes $L^{O(1)}\D(n,k)^{O(1)}$ bit time for $k\le L^{O(1)}$.
+\end{lemma}
+\begin{proof}
+The Newton basis $N_\alpha(x)=\prod_i\binom{x_i}{\alpha_i}$ is triangular under coordinatewise order on the simplex, with diagonal one. Its coefficient is the forward difference
+\[
+ c_\alpha=\sum_{\beta\le\alpha}(-1)^{|\alpha|-|\beta|}
+ \binom{\alpha}{\beta}P(\beta).
+\]
+The number of terms per coefficient is at most $\D(n,k)$, and the sum of their absolute binomial multipliers is $2^{|\alpha|}\le2^n$. Expanding the falling factorials gives the monomial basis with denominators dividing $n!$ (each product of the factorial denominators divides $|\alpha|!$). Every operation is on polynomial-bit numbers; the number of terms in the expansion of any basis element is at most $\D(n,k)$. This proves the claim, including $k=0$ (one constant value). The product of two simplex grids works for separately bounded total degrees by applying the formula to each set of variables.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+For each integer $t_0\in\{0,1,\ldots,n\}$, evaluate $Q(X,t_0)$ at the simplex of degree $n$ in its $d^2$ variables. Apply Proposition~\ref{prop:block} at every grid point and Lemma~\ref{lem:interp} to obtain all $Q_M(t_0)$. All grid coordinates are at most $n$, and the endpoint values $W_{ia}$ have polynomial bit length. Next compute the truncated completion series in Lemma~\ref{lem:dense} to total degree $n$. This does \emph{not} enumerate color walks of length $n$. Work in the truncated multivariate polynomial ring with at most $\D(n,d^2)$ monomials; form $X^k$ for $1\le k\le n$ by matrix polynomial multiplication, form $H=t_0\sum_{k=1}^n\tr(X^k)/k$, and expand $\sum_{j=0}^n H^j/j!$ with truncation. Ordinary polynomial convolution with dictionary or dense monomial indexing is polynomial in $n,d,\D(n,d^2)$. The common denominators divide $(n!)^{n+1}$; coefficients have polynomial bit length, since their absolute sums are bounded by substituting all variables one into the corresponding untruncated finite positive-coefficient expressions, for example $|H(\mathbf 1)|\le n^2\max(1,d)^n$. The factorial product in \eqref{eq:completion} is at most $n!$. Combine the two arrays by \eqref{eq:mainid}. Its values at $0,\ldots,n$ determine $P_A(t)$, whose degree is at most $n$, so a final univariate Newton interpolation recovers all coefficients.
+
+The number of evaluations and all polynomial work are $L^{O(1)}\D(n,d^2)^{O(1)}$. The bit bounds in the preceding lemmas apply uniformly. For the final output one can also bound each coefficient in absolute value by $n!\max_{ij}(1,|A_{ij}|)^n$. This verifies that all exact output coefficients are polynomial-bit integers before restoring rational denominators. The asserted unconditional and conditional time bounds follow from \eqref{eq:Qun} and \eqref{eq:Qcond}.\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:palette}]
+For each connected component separately, keep $d$ rank colors and add $z-d$ extra colors for any integer $z\ge d$. Keep the canonical-color rules and factor $t$ for loops and double arcs. For an extra color the vertex factor is $1$ when $p=q=1$, and zero otherwise. Thus extra colors cannot occur at an endpoint of a sparse path. Long sparse cycles get $z$ colors, short cycles get weight $t$, and paths keep their exact bilinear weight. Do not mark any cycles. The resulting component value is the polynomial $Q_C(X,t,z)$ obtained from \eqref{eq:Q} by assigning $z$ instead of $t$ to long cycles. Its degree in $z$ is at most $h$ by vertex disjointness, regardless of the number of short cycles. Evaluate at $z=d,d+1,\ldots,d+h$, using Proposition~\ref{prop:block} with a single unrestricted choice per block and palette size at most $d+h$. Ordinary interpolation in $z$ and evaluation at $z=t_0$ give the component value of $Q(X,t_0)$. Multiply component values. This step is legitimate because \eqref{eq:Q} factorizes over the components of the sparse support \emph{before} dense completion; the final rank-transition functional is applied only after multiplying them. Run the full-profile interpolation and completion as above. There are at most $n+1$ palette evaluations per component and all numerical values have polynomial bit length, so the local cost is $L^{O(1)}2^{O(\f(b)\log(d+h+2))}$. The resulting bound is \eqref{eq:palette}. This proof uses a component packing bound, not a block packing bound; the distinction avoids imposing unjustified independent palette choices at shared articulation vertices.\end{proof}
+
+\section{A faster algorithm for fixed integer fugacity}\label{sec:q}
+For $q\ge1$, $q^{c(\pi)}$ counts colorings of the cycles of $\pi$ by $[q]$. Unlike the rank color used along sparse paths in Section~\ref{sec:rank}, this is a cycle color that must also agree along dense completion arcs. Introduce two sets of $qr$ variables $x_{ja},y_{ja}$, $j\in[q],a\in[r]$, and write
+\[
+ u_{i,j}(x)=\sum_a U_{ia}x_{ja},\qquad v_{i,j}(y)=\sum_a V_{ia}y_{ja}.
+\]
+Sum over sparse partial permutations and cycle colors $j_i\in[q]$ agreeing along every selected arc. Give each selected arc its $S$ weight, without additional fugacity or canonical-color rules. Give a vertex with no sparse predecessor the factor $v_{i,j_i}(y)$, and one with no sparse successor the factor $u_{i,j_i}(x)$. This yields a polynomial $R(x,y)$, of total degree at most $n$ in each variable set. Its evaluation is a local partition function: single and double arcs enforce color equality, with edge weight $S_{ij}$ or $S_{ij}S_{ji}$ respectively. The vertex factor at $(j,p,q')$ is
+\[
+ v_{i,j}(y)^{1-p}u_{i,j}(x)^{1-q'}+\mathbf1_{p=q'=0}S_{ii}.
+\]
+A loop thus also has $q$ free colors when the full coloring is summed, as required. There are no marked-cycle choices. For $r=0$ the two linear forms are zero, which leaves only fully sparse permutations.
+
+\begin{lemma}[Color-rank factorial functional]\label{lem:factorial}
+Define $\Phi(x^\alpha y^\gamma)=\mathbf1_{\alpha=\gamma}\prod_{j,a}\alpha_{ja}!$. Then $P_A(q)=\Phi(R)$.
+\end{lemma}
+\begin{proof}
+Once sparse arcs and cycle colors are fixed, expand every endpoint factor by its rank color. The unmatched outgoing and incoming endpoints must be connected within each pair (cycle color $j$, rank color $a$). If the counts differ no completion exists. If both counts are $\alpha_{ja}$ there are $\alpha_{ja}!$ bijections for that color pair. The product counts exactly all dense completions. Every resulting permutation has a monochromatic color on each cycle; conversely every cycle coloring of each permutation in the sparse/dense expansion occurs exactly once with its chosen dense arc rank colors. This gives $q^{c(\pi)}$ for each permutation, proving the identity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:q}]
+Evaluate $R$ on the product of the two simplex grids in $qr$ variables. By the articulation message law with one choice per block, the vertex automaton and cubic core solver, each grid evaluation takes $L^{O(1)}2^{O(\f(b)\log(q+1))}$ conditional bit time, and $L^{O(1)}2^{O(b\log(q+1))}$ unconditional bit time. The palette has size $q$, independent of the dense rank, since the rank colors have been stored in formal variables. Interpolate on the product grid, apply Lemma~\ref{lem:factorial}, and restore the rational scale. Its number of grid points is $\D(n,qr)^2$; all bit lengths are polynomial in $L$ by the same product/sum bounds, including the $q^n$ color assignments for $q\le n$. This proves \eqref{eq:qbound}.\end{proof}
+
+\section{Additional outputs and an illustrative family}
+\begin{corollary}[All cycle-resolved edge weights]\label{cor:edges}
+For every $i,j$ all coefficients of
+\[
+ P_{ij}(t)=\sum_{\pi:\,\pi(i)=j}t^{c(\pi)}\prod_k A_{k,\pi(k)}
+\]
+can be computed within the full-profile asymptotic bounds \eqref{eq:uncond} and \eqref{eq:cond}, with changed absolute constants in the polynomial and big-$O$ factors. If $A$ is nonnegative and a coefficient $[t^k]P_A(t)>0$, the ratios $[t^k]P_{ij}/[t^k]P_A$ are exact edge participation probabilities conditioned on $k$ cycles.
+\end{corollary}
+\begin{proof}
+The polynomial is affine in each matrix entry: $P_{ij}(t)=A_{ij}(P_{A+e_ie_j^{\mathsf T}}(t)-P_A(t))$. Append one low-rank column pair to represent the perturbation; $S$ and $b$ are unchanged. If necessary compress an excessive width. For $d=\max(1,r)$, $(r+1)^2\le4d^2$, and $\D(n,4d^2)\le\D(n,d^2)^4$ by splitting monomials into four variable blocks each of degree at most $n$. The logarithmic factor changes by at most a constant, and $n^2$ calls are polynomial overhead. Ratios have the stated probabilistic interpretation since every term has nonnegative weight. No sampling algorithm for arbitrary signed decompositions is inferred.
+\end{proof}
+
+For example, let $A=J_6+S$ where $J_6$ is all ones and $S$ has value one in both directions along a six-vertex path, with no diagonal correction. The exact reference enumeration and the formula give the profile
+\[
+ 646t+1362t^2+969t^3+277t^4+30t^5+t^6.
+\]
+This is a dense positive matrix with a forest correction ($b=0$). For arbitrary path length the unconditional polynomial-time theorem holds; the displayed finite example is a correctness illustration, not a timing benchmark. In the uncorrected rank-one all-ones case the profile reduces to the classical rising factorial $t(t+1)\cdots(t+n-1)$.
+
+\section{Scope, novelty, and further questions}
+\paragraph{Source audit.} The main directory and web index were inspected through GitHub. In particular, the main catalog's permanent/hafnian and Hamiltonian extensions and the rank-interaction solver were read; the web directory contains AF-E01 and the broader OpenAI and AxiomMath inventories. The imported clique input is exactly the one stated in the cited local papers, linked by them to Anthropic's proof index. The core mathematical ideas of cycle-space enumeration, block-cut trees, factorial completion, and the formal log-determinant identity are classical or source-inspired. Barvinok already obtained polynomial time for the ordinary permanent at fixed rank~\cite{barvinok}; more general cycle-weighted permanents are classical (the alpha-permanent) and have recent MacMahon-type generalizations~\cite{sra}. We do not claim those concepts themselves as new. The contribution is the simultaneous rank-transition, block-local cycle-space and subexponential fugacity complexity bounds for arbitrary signed sparse-plus-low-rank input. Targeted repository searches for alpha-permanents, cycle-count polynomials and related packages, and a limited public literature search, did not identify the same combination. This is a candidate novel extension of the inspected catalog, not a certified global priority or optimality claim. The repository branch was active during inspection; source links below are pinned to a retrieved snapshot where the relevant paths were present, and the manifest records blob IDs.
+
+\paragraph{What has been checked.} The companion \texttt{verify.py} independently enumerates full permutations and sparse partial permutations; verifies the cycle-space construction on all four-vertex simple graphs; tests signed block-cut messages, canonical short-cycle factors, alternative palettes and fixed-fugacity color sums; verifies the completion functional against direct type-matching permutation enumeration; and tests the full interpolation pipeline. The actual run passed 772 exact comparisons, including signed rational data, loops, reciprocal arcs, absent orientations, zero dense contribution, articulation-sharing cycles, disjoint components, and a block with multiple cycles. The code uses local exhaustive enumeration instead of the cubic tensor solver, and its trace-series reference enumerates small color walks. It therefore tests finite identities, not the claimed fast running time. The asymptotic proofs use polynomial matrix operations and the assumed clique algorithm as explicitly specified. No Lean or Rocq development was built, no practical speed record is claimed, and no files in the source repository were changed.
+
+\paragraph{Limits.} The factor $\D(n,d^2)^{O(1)}$ is polynomial at fixed rank, but not fixed-parameter tractable in rank alone. The decomposition is supplied; discovering an optimal decomposition is a different problem. We do not prove an exact lower bound, a general subexponential full-profile algorithm for arbitrary dense input, or polynomial workspace for the conditional algorithm. A full-profile subexponential bound at large block rank and unrestricted cycle packing is not supplied. The bound $2^{b+o(b)}$ is an upper bound at fixed rank, not a matching lower bound. The fixed-positive-fugacity improvement cannot be transferred to arbitrary complex fugacity by treating an arbitrary real as a number of colors.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Can long-cycle packing be eliminated from the subexponential full-profile theorem? In particular, can one replace $2^b$ in \eqref{eq:cond} by $2^{o(b)}$ for fixed rank and all blocks? The explicit obstacle is counting arbitrary cycle multiplicities across a contraction cut, rather than merely their signs or a constant number of colors.
+\item Can the rank-transition dimension $d^2$ be replaced by $O(d)$, or by an instance-dependent rank of a path-type algebra? The completion depends on a full transition count matrix in the current proof; a smaller state compression would extend the growing-rank regime.
+\item Can the component packing bound in Theorem~\ref{thm:palette} be replaced by a maximum block packing bound without enumerating marked cycles? This requires careful treatment of a long cycle through a boundary articulation whose color is already fixed.
+\item Can one sample a permutation conditioned on its exact cycle count with the same parameter dependence for general nonnegative $A$ even if $S,U,V$ are signed? Edge marginals alone are insufficient to preserve the decomposition under repeated conditioning.
+\item Is there a uniform single-exponential lower bound in the block parameter for producing the whole profile in a restricted arithmetic model, or a sharper polynomial exponent on cactus corrections? These are open here; the algorithm is not claimed optimal.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{catalog} ProveIt, \emph{Theorems: package index}. Snapshot retrieved December 2, 2026.\newline\url{https://github.com/VladimirReshetnikov/ProveIt/tree/67762a0a597be3adf751aec9b16e020d8ee3249a/docs/theorems}.
+\bibitem{web} ProveIt, \emph{Web theorem catalog: Anthropic, OpenAI, and AxiomMath}, snapshot dated December 1, 2026; Anthropic A3, AF-E01.\newline\url{https://github.com/VladimirReshetnikov/ProveIt/tree/67762a0a597be3adf751aec9b16e020d8ee3249a/docs/theorems/web}.
+\bibitem{perhaf} ProveIt, \emph{Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices}, December 1, 2026.\newline\url{https://github.com/VladimirReshetnikov/ProveIt/tree/67762a0a597be3adf751aec9b16e020d8ee3249a/docs/theorems/packages/theoretical-computer-science/sparse_lowrank_exact_research}.
+\bibitem{ham} ProveIt, \emph{Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges}, December 1, 2026. See the accepted input and block-routing reduction.\newline\url{https://github.com/VladimirReshetnikov/ProveIt/blob/67762a0a597be3adf751aec9b16e020d8ee3249a/docs/theorems/packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/main.tex}.
+\bibitem{rank} ProveIt, \emph{Subexponential exact partition functions for low-rank interaction systems}, December 1, 2026. See uniform clique input and balanced grouping.\newline\url{https://github.com/VladimirReshetnikov/ProveIt/blob/67762a0a597be3adf751aec9b16e020d8ee3249a/docs/theorems/packages/theoretical-computer-science/rank_interaction_counting/main.tex}.
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, source snapshot pinned by the web catalog. The internal clique interface is imported as formulated in references~\cite{ham,rank}; see the proof index.\newline\url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}.
+\bibitem{barvinok} A. I. Barvinok, Two algorithmic results for the traveling salesman problem. \emph{Mathematics of Operations Research} 21(1), 65--84 (1996).\newline\url{https://doi.org/10.1287/moor.21.1.65}.
+\bibitem{sra} S. Sra, The Macdonald $(q,t)$-permanent I: Algebra and positivity, v1 (October 29, 2026), related literature on cycle weights and MacMahon generating functions.\newline\url{https://suvrit.github.io/papers/macperm1/}.
+\end{thebibliography}
+\end{document}

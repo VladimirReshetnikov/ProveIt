@@ -1,0 +1,139 @@
+\section{Results, premises, and the new contributions}
+
+This paper adopts the task's explicit premise that the claimed results in
+the ProveIt theorem collection are correct. Every repository reference is
+pinned to commit
+\nolinkurl{32c005025df9c00675e0ad566e1e9a67ec246f94}.
+The collection's own index distinguishes research-package proofs from
+independently checked formalizations; accepting those inputs here does not
+change their recorded status. The present proofs are new mathematical
+derivations relative to those inputs. They have been reviewed independently
+within this work and supported by exact finite checks, but have not been
+formalized in Lean or another proof assistant.
+
+\subsection{Three results at different complexity scales}
+
+The first result is a decision-complexity theorem. Given a Boolean formula
+\(\varphi\), we construct small expressions for two tensors
+\(U_\varphi,V_\varphi\) such that
+\[
+ \Rate(U_\varphi\to V_\varphi)=1
+ \quad\Longleftrightarrow\quad
+ \varphi\text{ is unsatisfiable}.
+\]
+Here \(\Rate\) is the number of target copies obtained per source copy in
+the limit of large tensor powers. The expressions use only direct sums and
+partywise tensor products of binary wires sharing one common endpoint.
+Nevertheless, all proper groupings of the parties make the two tensors
+linearly isomorphic. The hardness is measured in the length of these
+expressions; the fully expanded arrays can be exponentially larger.
+
+The second result is an exact arithmetic exponent. A Markov transition
+matrix \(P\) of order \(M\) is strictly positive, symmetric, and arbitrarily
+close entrywise to the uniform matrix. All numbers
+\((P^t)_{xx}\), for every state \(x\) and \(1\le t\le h\), are fixed
+constants throughout the family. Yet the single number
+\[
+ \frac1M\operatorname{tr}(P^{h+1})
+\]
+has infimum arithmetic exponent \(9/8\) in the dense input size \(M^2\).
+This statement fixes the observation \emph{horizon}, not arbitrary values
+chosen in advance for the return probabilities. The proof supplies the
+fixed values explicitly. A small cycle with orthogonal edge transports
+explains why the earlier observations lose all the variable information.
+
+The third result refines an ordinary polynomial exponent by resolving a
+logarithmic scale. Twisted convolution is
+\[
+ (f*_B g)_z=\sum_{x+y=z}(-1)^{x^{\mathsf T}By}f_xg_y,
+ \qquad x,y,z\in\F_2^n.
+\]
+Let \(\rank_{\F_2}(B+B^{\mathsf T})=2r\), and let \(L(B)\) count all binary
+arithmetic operations needed for its \(2^n\) output coefficients over
+\(\C\). The principal estimate is
+\[
+ c2^n\max\{\sqrt n,2^{r/4}\}
+ \ \le\ L(B)\ \le\
+ C_\epsilon2^n\bigl(n^{1/2+\epsilon}
+                         +2^{(1/4+\epsilon)r}\bigr).
+\]
+The constants are uniform in \(B,n,r\). This resolves the crossover between
+the Fourier transform cost and the cost of multiplying the matrix blocks
+in the algebra's classical normal form.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/phase_diagram.pdf}
+\caption{The exact limiting exponents proved for twisted convolution.
+Left: if \(r/\log_2 n\to a\), the exponent of \(n=\log_2 N\) in
+\(L(B)/N\) is \(\max\{1/2,a/4\}\). Right: if \(r/n\to\rho\),
+the exponent of \(N\) is \(1+\rho/4\). These are theorem curves, not
+empirical timing measurements.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Dependency ledger}
+
+The precise assumptions used below are as follows.
+\begin{enumerate}
+\item \textbf{Euclidean spectral points and spectral comparison.}
+The web entry 379.1 supplies normalized additive, multiplicative tensor
+spectral points with binary-wire values
+\(2^{\|s_u-s_v\|/W(s)}\), and the strict comparison principle used to
+absorb bounded diagonal assistance. The existing tensor-order package
+develops the polynomial-to-tensor calculus and an all-edge invisibility
+factor \cite{catalog-euclid,catalog-order}. Section~\ref{sec:star-conversion}
+uses these inputs and proves the new star-only factor, cube reduction,
+succinct encoding, and complexity consequences.
+\item \textbf{Matrix multiplication.}
+Web entry 379.6 supplies square multiplication algorithms with
+\(O_\epsilon(d^{9/4+\epsilon})\) field operations and border rank at least
+\(d^{9/4}\) for every side \(d\). It also identifies asymptotic rank as
+\(d^{9/4}\) \cite{catalog-mm}. These premises give the numerical
+exponents in Sections~\ref{sec:moment-hiding} and~\ref{sec:twisted-xor}.
+\item \textbf{Binary tensor-product transforms.}
+The binary-kernel package gives an absolute lower bound
+\(cH\sqrt k\) for a batch of invertible binary tensor-product kernels
+with \(k\) nonmonomial factors and total dimension \(H\), including the
+closure of bounded-size linear circuits. Its upper bound is
+\(O_\epsilon(Hk^{1/2+\epsilon})\), uniformly in the batch, field, and
+factors \cite{catalog-binary}. This package builds on web entry 379.4.
+\item \textbf{Standard algebra and circuit facts.}
+The quasi-Clifford normal form, fast Clifford-to-matrix multiplication,
+multiaffine interpolation, and reverse differentiation are established
+ingredients. We give the algebraic normal form and the necessary circuit
+transfers explicitly. The classical normal form and matrix approach are
+not claimed as new \cite{gastineau-hills,odonnell-fermions,wlodarczyk}.
+The catalog's semisimple-algebra asymptotic-rank formula supplies an
+alternative route to one of the lower bounds \cite{catalog-sum}.
+\end{enumerate}
+
+\subsection{What goes beyond the existing packages}
+
+The tensor-order package already embeds arbitrary finite partial orders
+among tensors with identical proper-grouping data. An order embedding by
+itself gives no polynomial-size reduction from a computational problem.
+The new work gives that reduction, restricts all wire types to one star,
+and proves an explicit rate gap using only polynomially many bits.
+The package's concluding discussion explicitly asks for the complexity
+of its positivity condition; the present reduction answers this question
+on a concrete succinct subclass.
+
+The return-probability package already fixes the first two returns while
+making later returns hard \cite{catalog-return}. The new construction fixes
+\emph{every state's} entire history up to any prescribed horizon, and can
+let the horizon grow subpolynomially with the matrix dimension. Its
+constrained-manifold lower-bound lemma is proved rather than assuming that
+unconstrained hardness automatically survives orthogonality.
+
+The semisimple-algebra package already determines the asymptotic tensor
+rank of the twisted convolution algebra once its simple blocks are known.
+That rank alone omits the cost of the coordinate transforms. The new
+two-scale law identifies the total-operation overhead and its exact
+transition when the commutation rank is only of order \(\log\log N\).
+
+The novelty assessment is relative to the pinned catalog and a targeted
+search of relevant primary literature. No independent publication-priority
+claim is made. The paper does not infer a separation of \(\mathsf P\) and
+\(\mathsf{NP}\), an unconditional numerical exponent, or a lower bound
+for fixed-precision numerical approximation.

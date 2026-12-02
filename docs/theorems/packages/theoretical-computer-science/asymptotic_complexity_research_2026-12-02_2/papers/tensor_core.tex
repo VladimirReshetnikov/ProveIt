@@ -1,0 +1,279 @@
+% Self-contained fragment for the parent research paper.
+\section{Sharp parity law for series--parallel tensor contraction}
+\label{sec:parity}
+
+Let $G=(V,E)$ be a fixed finite connected loopless graph. Parallel edges
+are allowed, although the sharpness examples below can be chosen simple.
+Give every original edge dimension $D$, and give each vertex an independent
+dense tensor with one index for every incident edge. Write
+\[
+ Z_{G,D}=\sum_{\sigma:E\to[D]}\prod_{v\in V}
+ X_v((\sigma(e))_{e\ni v}).
+\]
+The formal arithmetic exponent $\tau_F(G)$ is the infimum $t$ for which,
+for every $\varepsilon>0$, division-free arithmetic circuits over $F$
+compute this scalar polynomial using $O_{G,F,\varepsilon}(D^{t+\varepsilon})$
+operations. Constants and intermediate cancellation are unrestricted.
+Correctness is a polynomial identity, including in finite characteristic.
+
+The imported rectangular multiplication exponent is
+\begin{equation}\label{eq:imported-U}
+ U(x,y,z)=x+y+
+ \frac{(\max\{0,(x+y)z-xy\})^2}{4xyz},
+ \qquad x\ge y\ge z>0.
+\end{equation}
+It is the exact exponent over every field, according to the matrix
+multiplication scope note in OpenAI family 379 and its linked
+\texttt{rectangular\_exponent} declaration. The present theorem is an
+implication from that accepted input.
+
+\begin{theorem}[Sharp worst-case exponent at every maximum degree]
+\label{thm:parity}
+For every integer $\Delta\ge2$, put $k=\lfloor\Delta/2\rfloor$ and
+$\ell=\lceil\Delta/2\rceil$. Then, over every field,
+\begin{equation}\label{eq:Wdelta}
+ \sup\{\tau_F(G):G\text{ connected, simple, $K_4$-minor-free},
+                         \ \Delta(G)\le\Delta\}
+ =W_\Delta:=\Delta+\frac{k^2}{4\ell}.
+\end{equation}
+Equivalently,
+\[
+ W_\Delta=
+ \begin{cases}
+   9\Delta/8,&\Delta\text{ even},\\[2pt]
+   \Delta+(\Delta-1)^2/(8(\Delta+1)),&\Delta\text{ odd}.
+ \end{cases}
+\]
+For a fixed $\Delta$ and $\varepsilon>0$, one fixed finite collection of
+matrix multiplication routines gives the upper bound
+\[
+ O_{F,\Delta,\varepsilon}(|V|D^{W_\Delta+\varepsilon})
+\]
+uniformly over all graphs in this class. Every stored intermediate network
+tensor has order at most $\Delta$. The supremum is attained by an explicit
+finite simple graph, not merely approached by a sequence of graphs.
+For $\Delta=1$ the worst exponent is $1$.
+\end{theorem}
+
+\begin{proof}
+We separate the graph, optimization, and unrestricted lower-bound steps.
+
+\emph{Graph reduction.}
+Every nonempty simple $K_4$-minor-free graph has a vertex with at most two
+distinct neighbors. This remains true after every edge contraction,
+with parallel edges replaced by single edges for this structural test.
+This is the usual degree-two elimination property of partial $2$-trees;
+the preceding ProveIt subcubic paper supplies a proof of the exact version
+needed here. Start with a loopless multigraph whose incident-edge counts
+are all at most $\Delta$. Choose a vertex $u$ with at most two distinct
+neighbors. If it has incident-edge count $p$, choose a neighbor $v$ joined
+to it by the largest parallel bundle, of size $s$. Then $2s\ge p$.
+Write $q$ for the incident-edge count at $v$. Contract their two local
+tensors over all $s$ common indices simultaneously. The resulting tensor
+has order
+\[
+ p+q-2s\le q\le\Delta.
+\]
+No self-loop remains because every common edge was contracted at once.
+Other incidences are unchanged. The underlying simple graph is a minor
+of its predecessor. Thus the same rule applies until only a scalar remains.
+
+Flatten the two factors for this merge into matrices of dimensions
+\[
+ D^a\times D^b\quad\text{and}\quad D^b\times D^c,
+ \qquad (a,b,c)=(p-s,s,q-s).
+\]
+Their three pairwise exponent sums satisfy
+\[
+ a+b=p\le\Delta,\qquad b+c=q\le\Delta,
+ \qquad a+c=p+q-2s\le\Delta.
+\]
+If one of $a,b,c$ is zero, direct evaluation costs $O(D^\Delta)$.
+Otherwise the optimization below gives exponent at most $W_\Delta$.
+There are $|V|-1$ merges. For a fixed $\Delta$ the integer profiles are
+finite, so select once a fixed-base bilinear algorithm for each profile
+with a sufficiently small exponent slack. Recursive use and padding
+give a single fixed collection of routines for every $D$ and graph.
+The constants are allowed to depend on $F,\Delta,\varepsilon$; this
+last statement makes no bound uniform in growing $\Delta$.
+
+\emph{The integer optimization.}
+Matrix padding makes the true rectangular exponent nondecreasing in
+each argument, and \eqref{eq:imported-U} is symmetric before sorting.
+Sort a positive integer profile as $x\ge y\ge z$. Its only binding
+pairwise-sum condition is $x+y\le\Delta$. Raising $z$ to $y$ and then
+$x$ to $\Delta-y$ can only increase its exponent. Formula
+\eqref{eq:imported-U} gives
+\[
+ U(\Delta-y,y,y)=\Delta+\frac{y^2}{4(\Delta-y)}.
+\]
+The last term is increasing for $0<y<\Delta$ (its derivative is
+$y(2\Delta-y)/(4(\Delta-y)^2)>0$).
+Since $y\le\lfloor\Delta/2\rfloor=k$, the maximum is exactly
+$\Delta+k^2/(4\ell)$, attained at $(\ell,k,k)$.
+
+\emph{Sharpness against unrestricted formal circuits.}
+Take three branch vertices $A,B,C$. Join the three pairs by respectively
+$\ell,k,k$ parallel length-two paths, giving every path its own internal
+vertex. This graph $H_\Delta$ is simple and has maximum degree $\Delta$.
+It is $K_4$-minor-free: start from a triangle, duplicate its edges in
+parallel, and subdivide each copy. Equivalently, a width-two tree
+decomposition consists of the bag $\{A,B,C\}$, with one leaf bag
+$\{u,v,w\}$ for each internal vertex $w$ on a path between branch
+vertices $u,v$.
+
+Set every internal degree-two tensor to the identity matrix. The three
+remaining independent tensors become arbitrary matrices, after combining
+the wire labels in each parallel bundle. The scalar is precisely
+\[
+ \operatorname{tr}(ABC)
+\]
+with the three matrix-multiplication dimensions $D^\ell,D^k,D^k$.
+It is essential here that the branch tensors are arbitrary independent
+inputs, so this is an unrestricted matrix trace, not a low-rank promise.
+
+A scalar circuit for this trace with $s$ gates gives every entry of one
+matrix product by reverse differentiation with respect to the entries of
+the third matrix. The reverse pass uses $O(s+N)$ arithmetic operations,
+where $N$ is the number of trace inputs. Every trace input is an essential
+variable. A binary scalar-output circuit using $N$ essential inputs has
+at least $N-1$ gates: its ancestor graph has at most $2s$ incoming edges
+and at least $N+s-1$ edges by connectedness. Therefore $O(s+N)=O(s)$.
+Any exponent smaller than $U(\ell,k,k)$ for this scalar would consequently
+contradict the imported exact rectangular multiplication exponent.
+The specialization from $Z_{H_\Delta,D}$ to this trace uses only constants
+and relabeling, so $\tau_F(H_\Delta)\ge U(\ell,k,k)=W_\Delta$.
+Combined with the upper bound this proves \eqref{eq:Wdelta}.
+The case $\Delta=1$ is a dot product on a single edge.
+\end{proof}
+
+\paragraph{Numerical values and the parity deficit.}
+For $\Delta=2,3,4,5,6,7,8$, respectively, the values are
+\[
+ \frac94,\quad\frac{25}{8},\quad\frac92,\quad\frac{16}{3},
+ \quad\frac{27}{4},\quad\frac{121}{16},\quad9.
+\]
+At odd degree $\Delta=2k+1$, the gap below the continuous bound is
+\[
+ \frac{9\Delta}{8}-W_\Delta=\frac{3k+1}{8(k+1)}.
+\]
+For even degree the balanced integer profile is exactly square. For odd
+degree, integer wire counts prevent that balance; the optimum is the
+nearest profile $(k+1,k,k)$. This is a worst-case classification of a
+graph class. It does not assert that every member at maximum degree
+$\Delta$ has exponent $W_\Delta$; trees, for example, have their input
+exponent $\Delta$.
+
+\begin{corollary}[All local environments and one Hessian-vector product]
+The scalar upper algorithm of Theorem~\ref{thm:parity} also computes every
+first derivative of $Z_{G,D}$ and one Hessian-vector product in the same
+arithmetic bound. The graph can vary while $\Delta$ is fixed.
+\end{corollary}
+\begin{proof}
+The explicit input length is at most $|V|D^\Delta$, no larger in exponent
+than the scalar bound. Reverse differentiation therefore has the same
+asymptotic cost. Run the resulting circuit over $F[t]/(t^2)$ with inputs
+$X+tH$ to obtain the directional derivative of its gradient. Each dual
+number operation costs a constant number of field operations. This
+argument is formal and does not require division by a characteristic.
+\end{proof}
+
+\section{Arbitrary bond dimensions and local volume}
+\label{sec:arbitrary}
+For an arbitrary assignment of integer bond dimensions $d_e\ge2$, define
+\[
+ P_v=\prod_{e\ni v}d_e,\qquad M=\max_v P_v,
+ \qquad S=\sum_v P_v.
+\]
+Here $S$ is total explicit input length and $M$ is the largest local array.
+Dimension-one edges can be removed, possibly giving separate components;
+the same reasoning then applies componentwise. An empty edge set is trivial.
+
+\begin{theorem}[Uniform arbitrary-dimension bound]
+Assume only the accepted square exponent $\omega_F=9/4$.
+For every $\varepsilon>0$ there is a fixed arithmetic algorithm that
+contracts every $K_4$-minor-free tensor network in
+\[
+ O_{F,\varepsilon}(|V|M^{9/8+\varepsilon})
+\]
+field operations. The bound is uniform in the graph, its maximum degree,
+and all its bond dimensions. It requires $O(S)$ field-element workspace
+for scalar evaluation. The graph schedule can be obtained with
+$O(|E|+|V|\log |V|)$ adjacency-dictionary operations, in addition to
+the elementary integer operations on the encoded dimensions.
+No exponent bound depending on $S$ alone is asserted here.
+\end{theorem}
+\begin{proof}
+Keep each parallel bundle as one compound index with dimension the
+product of its component dimensions. At a vertex $u$ with at most two
+distinct neighbors, its volume $P$ is a product of at most two bundle
+dimensions. Choose the largest, of dimension $b$, and let its neighboring
+tensor have volume $Q$. Then $b^2\ge P$. The merger produces a tensor
+of volume
+\[
+ R=PQ/b^2\le Q\le M.
+\]
+Its two factors are matrices of shape $a\times b$ and $b\times c$, with
+$ab=P$, $bc=Q$ and $ac=R$. Thus all three pairwise products are at most
+$M$. This invariant proves that the local-array bound is maintained
+at every step.
+
+Fix a square multiplication routine of cost $O_{F,\eta}(n^{9/4+\eta})$,
+where $\eta>0$ is fixed and small. For a rectangular profile, let
+$x\ge y\ge z$ be the three dimensions in decreasing order. Block all
+three index sets into chunks of length at most $z$, padding the final
+chunk if needed. There are $O(xy/z^2)$ square products, each of size $z$.
+This works regardless of which original index set is smallest; additions
+of their contributions to the output cost no more than this bound.
+The arithmetic cost is
+\[
+ O_{F,\eta}(xy\,z^{1/4+\eta})
+ \le O_{F,\eta}(M\,M^{1/8+\eta/2}),
+\]
+because $xy\le M$ and $z\le\sqrt M$. Choose $\eta=2\varepsilon$.
+There are $|V|-1$ merges. This uses only one fixed square routine and
+therefore has no hidden dependence on a continuum of rectangular shapes.
+
+For the schedule, maintain an adjacency dictionary in which each
+parallel bundle is one entry. Removing a chosen $u$ changes only the
+entry at its selected neighbor $v$ and possibly the entry for the other
+neighbor $w$. Merge the $u$--$w$ and $v$--$w$ bundles if both exist.
+Only $v,w$ need new degree checks. Initialize a queue of vertices with
+at most two distinct neighbors, append these updated candidates, and
+discard stale entries on removal. A balanced search tree gives the
+stated dictionary cost; bounded-degree special cases permit linear
+schedule construction. Bundle dimensions are computed by products and
+exact divisions of known incident dimensions, with bit lengths
+$O(\log M)$.
+
+Finally, the sum of the volumes of the stored network tensors does not
+increase: two arrays of sizes $P,Q$ are replaced by one of size $R\le Q$.
+For fast matrix multiplication, a fixed finite bilinear base scheme can
+be evaluated depth-first: form one pair of child inputs, recursively
+compute their product, accumulate its fixed linear contributions, and
+reuse the workspace for the next child. Its workspace satisfies
+$W(n)\le W(\lceil n/b_0\rceil)+O(n^2)$ for a fixed base $b_0>1$, hence
+$O(n^2)$. Tiling uses one such product at a time and an output array of
+at most $M$ entries. The maximum extra workspace is $O(M)$, and the
+network arrays use at most $S$ entries. This proves $O(S)$ scalar
+workspace, counting stored field elements; graph metadata and index bit
+lengths are accounted for separately. Reverse differentiation can require more workspace and is
+not included in this last claim.
+\end{proof}
+
+\paragraph{Sources and novelty boundaries.}
+The inspected snapshot is the commit listed in the source manifest.
+\begin{center}\small\texttt{32c005025df9c00675e0ad566e1e9a67ec246f94}\end{center}
+The directly preceding package is
+\path{docs/theorems/packages/theoretical-computer-science/subcubic_tensor_complexity_2026-12-02/paper.tex}.
+Its maximum-degree-three upper algorithm is generalized here by choosing
+the larger of two bundles; choosing an arbitrary bundle would not
+preserve maximum local volume. The integer optimization and sharp
+all-degree parity law are not stated in that package. Its earlier
+\texttt{proveit\_complexity\_dec02} package provides articulation laws
+and exact multi-theta exponents, which do not give this all-degree
+series--parallel class bound. The scalar trace differentiation argument
+and square blocking method are standard tools; the claimed new
+deductions are the displayed sharp class theorem and the uniform
+arbitrary-dimension combination. No priority claim beyond the inspected
+catalog is certified by these notes.

@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,pdfpages,enumitem}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={New complexity consequences of the ProveIt theorem collection},pdfauthor={Research prepared for Vladimir Reshetnikov}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\perm}{\operatorname{perm}}
+\title{New complexity consequences of the\\ProveIt theorem collection\\[5pt]
+\large Random-access space simulation, sharp tensor exponents,\\and smooth computation}
+\author{Prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+\begin{document}
+\pdfbookmark[0]{Research overview}{overview}
+\maketitle
+\begin{abstract}
+The principal result is a deterministic $\softO(T^{2/3})$-space simulation of $T$-step logarithmic-word random-access computation, including data-dependent addresses. It follows from the weighted dependency-path evaluator recorded in the requested theorem collection. The proof avoids geometric memory assumptions by factoring transcript consistency over individual memory cells. Spatial locality then gives $\softO(T^{2d/(3d+2)})$ space for one writable head on a fixed $d$-dimensional lattice, with further bounds for tape switching and anisotropic movement.
+
+Two accompanying notes give a sharp worst-case parity law for tensor-network contraction at every maximum degree, and a superpolynomial lower bound for exact permanent computation with arbitrary smooth scalar primitives on any set of positive measure. Each note contains complete proofs of its new deductions, a precise computational model, source dependencies, and executable finite checks. The nonclassical results imported from the repository are accepted as requested. Their validity is a premise of this report.
+\end{abstract}
+
+\paragraph{Source snapshot.}
+The investigation used both the research packages and \texttt{web} at ProveIt commit
+\begin{center}\small\texttt{32c005025df9c00675e0ad566e1e9a67ec246f94}.\end{center}
+The relevant OpenAI source snapshot is
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+The exact paths, links and source roles are recorded in \texttt{sources.json} and in each paper's bibliography. The original sources were read to preserve the hypotheses of their statements.
+
+\tableofcontents
+\clearpage
+
+\section*{The main result: space $T^{2/3}$ for random access}
+Fix a deterministic RAM with a fixed program, a constant number of registers, logarithmic-length words and addresses, and a constant number of accesses per instruction. Assume its arithmetic, initial controller and memory-access interface are computable in polylogarithmic work space on explicit arguments. Word semantics are fixed by the input and remain unchanged as a simulation cap varies.
+
+For every cap $T\ge\max\{n,2\}$, the machine's finite-control and halting outcome can be computed on an ordinary deterministic Turing machine in
+\[
+ \boxed{\softO(T^{2/3})\text{ work-space bits}.}
+\]
+The addresses may depend on all previously read data. The simulator returns the outcome without storing the whole final memory array. The hidden factors are fixed powers of $\log(T+2)$, and the simulation can take exponential time.
+
+\paragraph{The new mechanism.}
+Split the execution into epochs of $L=k^2$ instructions, with $k$ rounds per epoch. A round guesses only its next $k$ controllers. Every memory cell independently replays the entire epoch prefix from its own epoch-start value. All cell checks pass for exactly one raw controller extension: the actual one. Thus the history update satisfies the factored identity required by the source evaluator.
+
+The implicit computation stores only two kinds of words: a controller prefix within one epoch, and one cell's value at an epoch boundary. An expensive dependency from a history to a cell necessarily leaves that epoch on its next edge. A single active recursion path therefore pays for at most one retained round guess per epoch. The resulting space bound is
+\[
+ \softO\!\left(L+\frac{T}{\sqrt L}\right).
+\]
+Taking $L\asymp T^{2/3}$ proves the theorem. The polynomial number of possible addresses enlarges the number of checks but does not require an array of stored cell values.
+
+\paragraph{Why this is consequential.}
+Williams's 2025 square-root-space theorem specifically identified arbitrary data-dependent random access as an obstacle. Li and Tell's October 2026 manuscript notes a $\softO(T^{4/5})$ RAM simulation obtained by passing through the catalogued one-tape theorem. The direct replay proof improves that exponent to $2/3$ for the precisely stated bounded-word model. It uses the source's general evaluator, rather than only its one-tape endpoint.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model & Comparison exponent & New space exponent\\
+\midrule
+Logarithmic-word RAM & $4/5$ & $2/3$\\
+One writable head on $\mathbb Z^2$ & $2/3$ & $1/2$\\
+One writable head on $\mathbb Z^3$ & $3/4$ & $6/11$\\
+One writable head on $\mathbb Z^d$ & $d/(d+1)$ & $2d/(3d+2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The spatial comparison is Williams's multidimensional theorem; the new spatial bound is for one writable head. Paper I also proves a bound with an additional $\softO((S+1)^{2/3})$ term when there are $S$ changes of active writable tape, and a sharper formula using separate coordinate-movement counts.
+
+The deterministic space hierarchy gives one language in $\mathsf{DSPACE}(n)$ that cannot be decided in $O(n^{3/2-\varepsilon})$ time by these RAMs, for any fixed $\varepsilon>0$. The corresponding one-head $d$-dimensional time lower exponent is $3/2+1/d$.
+\clearpage
+
+\section*{Two additional sharp complexity results}
+\subsection*{Tensor contraction has an exact parity law}
+For a fixed simple $K_4$-minor-free graph, put an arbitrary independent dense tensor at every vertex and give every edge dimension $D$. Among all such graphs of maximum degree at most $\Delta$, the sharp worst-case formal arithmetic exponent is
+\[
+ \boxed{
+ W_\Delta=\Delta+
+ \frac{\lfloor\Delta/2\rfloor^2}{4\lceil\Delta/2\rceil}.}
+\]
+Thus $W_\Delta=9\Delta/8$ at even degree, while odd degree has the strict deficit described in Paper II. The first values are
+\[
+ W_2=\frac94,\quad W_3=\frac{25}{8},\quad
+ W_4=\frac92,\quad W_5=\frac{16}{3},\quad
+ W_6=\frac{27}{4},\quad W_7=\frac{121}{16}.
+\]
+The catalog already treated degree three. The extension proves both an upper algorithm for every degree and a matching lower bound against unrestricted scalar arithmetic circuits. It relies on the accepted exact rectangular matrix multiplication exponent.
+
+For arbitrary edge dimensions let $M$ be the largest local tensor volume and $S$ the total input volume. A uniform algorithm, needing only the square exponent $9/4$, uses
+\[
+ O_\varepsilon(|V|M^{9/8+\varepsilon})
+ \quad\text{field operations and}\quad O(S)\text{ field-element workspace}.
+\]
+The factor $|V|$ is retained. The memory statement concerns scalar evaluation. Exact arithmetic bounds are distinguished from bit complexity throughout.
+
+\subsection*{Exact smooth computation can be almost nowhere cheap}
+Under the accepted permanent border lower bound, fixed-arity algorithms using arbitrary $C^n$ scalar functions need
+\[
+ \boxed{
+ \exp\!\left(\Omega\!\left(
+ \frac{(\log n)^2}{(\log\log n)^2}\right)\right)
+ }
+\]
+gates to compute the $n\times n$ permanent exactly on a positive-measure set. In fact, exact success below that threshold has probability zero under every absolutely continuous input law. Countably many measurable branches, independent randomness, and variable running time are allowed.
+
+At a density point of any successful branch, its order-$n$ Taylor polynomial must agree with the permanent. A finite Taylor-coefficient compiler converts that agreement to a forbidden small arithmetic circuit. This removes the open-region, finite-path, and common-center restrictions of the closest existing transfers.
+
+In the same scalar-primitive model, classical continuous superposition gives at most $4n^4+4n^2$ gates for exact continuous representation and for every positive uniform value tolerance with polynomial unary primitives. The latter charges an entire unary polynomial as one gate, regardless of degree. For a small $C^{n+1}$ approximant $G$, however,
+\[
+ \|G-\perm_n\|_\infty\le\varepsilon
+ \ \Longrightarrow\ 
+ \max_{|\alpha|=n+1}\|D^\alpha G\|_\infty
+       \ge c_{n,r}\varepsilon^{-1/n}
+\]
+for sufficiently small $\varepsilon$, at fixed $n$ and gate budget. The positive constant is not numerically estimated. This is a representation and regularity separation; evaluation time of the arbitrary unary primitives is not charged.
+\clearpage
+
+\section*{Dependencies, verification, and novelty}
+\begin{center}
+\begin{tabular}{@{}p{.26\textwidth}p{.32\textwidth}p{.34\textwidth}@{}}
+\toprule
+Paper & Accepted nonclassical input & New deduction\\
+\midrule
+I. Random-access simulation & Family 137 weighted dependency-path evaluator & Direct serial-memory compiler; $2/3$ RAM space; lattice, switching and movement profiles\\[6pt]
+II. Tensor contraction & Family 379 exact rectangular matrix exponent; square case for unequal dimensions & Sharp all-degree parity law and uniform maximum-volume bound\\[6pt]
+III. Smooth computation & Family 379.3 permanent degree-component border lower bound & Density-point transfer; countable/randomized exact-success theorem; derivative barrier\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Proof status.}
+The deductions in the three papers have complete human-readable proofs. Separate AI review passes checked the RAM construction, with particular attention to raw controller encoding, total Boolean functions on malformed arguments, cap-independent word semantics, and polynomial navigation. The supplied source claims were premises, as requested. No independent Lean or Rocq certification of the new theorems is asserted.
+
+\paragraph{Executable evidence.}
+The scripts in \texttt{code/} verify finite identities and implementations used by the proofs. The saved reports are in \texttt{checks/}. They include exhaustive local-replay checks, weighted dependency-path accounting, shifted-block averaging, exact parameter constructions, integer-profile optimization through degree 100, exact tensor contractions on 320 small $K_4$-minor-free graphs, and thousands of finite-difference and Taylor-coefficient identities. These computations support the derivations without replacing their general proofs or verifying the imported asymptotic theorems.
+
+\paragraph{Novelty assessment.}
+The catalog index, full statement collection, relevant packages and \texttt{web} entries were checked for overlaps. The nearest predecessor statements are identified in each paper. Targeted primary-literature checks were also performed. The report proposes these specific deductions as new relative to the inspected collection; historical priority across all mathematical literature remains unestablished. Standard tools such as reverse differentiation, square blocking, Lebesgue density, Kolmogorov superposition and deterministic space hierarchy are credited as such.
+
+\paragraph{How to use the archive.}
+This PDF collects the three complete papers after this overview; each retains its own internal page and theorem numbering. The \texttt{papers/} directory contains their separate PDFs and editable LaTeX. Run \texttt{python3 code/run\_checks.py} for the finite verification suite and \texttt{python3 build.py} to rebuild the papers and this combined report. The README records dependencies and the precise scope of those commands. The archive contains the generated work and source references, not a copy of the full upstream repositories.
+
+\clearpage
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}},addtotoc={1,section,1,{Paper I: Random-access computation in two-thirds-power space},paper1}]{papers/serial_memory_space.pdf}
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}},addtotoc={1,section,1,{Paper II: A sharp parity law for tensor-network complexity},paper2}]{papers/tensor_contraction.pdf}
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}},addtotoc={1,section,1,{Paper III: Exact smooth computation is almost nowhere cheap},paper3}]{papers/smoothness_separation.pdf}
+\end{document}

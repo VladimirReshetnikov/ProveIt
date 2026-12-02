@@ -1,0 +1,355 @@
+\section{Hard asymptotic comparisons using only star wires}
+\label{sec:star-conversion}
+
+We give a polynomial-size reduction from Boolean unsatisfiability to
+rate-one tensor conversion. All wires in the construction share a common
+endpoint. Every proper grouping of the source and target produces
+linearly isomorphic tensors. This strengthens the catalog's finite-order
+universality result by adding an efficient encoding and a quantitative
+computational obstruction.
+
+\subsection{Tensor expressions, rates, and the accepted spectral input}
+
+Fix a field \(\F\). There are \(m+2\) parties, labeled
+\(0,1,\ldots,m,*\), where \(m\ge1\). Write \(k=m+1\) for the number of
+leaves, and identify the last leaf \(k\) with \(*\) when convenient.
+Let \(E_j\) be the binary wire between party \(0\) and leaf \(j\):
+it has coefficients \(\sum_{b=0}^1e_b\otimes e_b\) on those two parties,
+and a one-dimensional factor at every other party.
+
+An expression is a circuit using these wires, the tensor unit, zero,
+direct sum \(\oplus\), and partywise tensor product \(\otimes\).
+A shared subexpression is a shared \emph{description}; its separate
+occurrences in a tensor product denote separate copies. All expanded
+tensors have zero-one entries in their natural bases.
+
+For \(p(z)=\sum_a c_a z^a\in\N[z_1,\ldots,z_k]\), let
+\[
+ \T(p)=\bigoplus_a\ \bigoplus_{j=1}^{c_a}
+       \bigotimes_{i=1}^k E_i^{\otimes a_i}.
+\]
+Coefficients \(c_a\) count separate blocks; they are not field scalars.
+In particular no coefficient is reduced modulo the characteristic.
+Distributivity identifies a positive polynomial circuit with the
+corresponding tensor expression without expanding its monomials.
+
+Write \(U\succeq V\) when local linear maps take \(U\) to \(V\).
+The unassisted asymptotic rate is
+\[
+ \Rate(U\to V)=\sup\left\{\limsup_{j\to\infty}\frac{b_j}{a_j}:
+   a_j\to\infty,\quad U^{\otimes a_j}\succeq V^{\otimes b_j}\right\}.
+\]
+The definition allows a vanishing fractional loss in the number of copies.
+It does not require any finite equal-copy conversion.
+
+A normalized spectral point \(f\) is additive for direct sums,
+multiplicative for tensor products, and monotone for restrictions. Put
+\(w_j=f(E_j)\). The unit and binary diagonal restrictions give
+\(1\le w_j\le2\), and
+\begin{equation}\label{eq:star-eval}
+ f(\T(p))=p(w_1,\ldots,w_k).
+\end{equation}
+We use the following accepted inputs from the Euclidean-price theorem and
+the tensor-order package~\cite{catalog-euclid,catalog-order}.
+\begin{enumerate}
+\item For distinct sites \(s_v\) in a real Euclidean space, there is a
+spectral point over every field with
+\(f(E_{uv})=2^{\|s_u-s_v\|/W(s)}\). For sites spanning a line segment
+of length one, \(W(s)=1\).
+\item If \(f(Y)>f(X)\) at every spectral point, then some integer
+\(L\ge1\) satisfies
+\(\Delta(L)\otimes Y^{\otimes\ell}\succeq X^{\otimes\ell}\)
+for all \(\ell\ge1\), where \(\Delta(L)\) is the full diagonal tensor.
+\end{enumerate}
+
+\begin{lemma}[Absorbing bounded assistance]\label{lem:star-assistance}
+Suppose \(U,V\succeq\Delta(2)\) and \(f(U)\ge f(V)\) for every
+spectral point. Then \(\Rate(U\to V)\ge1\).
+If moreover all corresponding one-party flattening ranks of \(U,V\)
+are equal and at least two, their rate is exactly one.
+\end{lemma}
+\begin{proof}
+For a fixed integer \(a\ge1\), apply strict comparison to
+\(X=V^{\otimes a}\) and \(Y=\Delta(2)\otimes U^{\otimes a}\).
+Choose \(c\) with \(2^c\ge L\). Since \(U^{\otimes c}\succeq\Delta(L)\)
+and \(U^{\otimes(a+1)}\succeq Y\), we obtain
+\[
+ U^{\otimes((a+1)\ell+c)}\succeq V^{\otimes a\ell}.
+\]
+Letting \(\ell\to\infty\) gives rate at least \(a/(a+1)\); then let
+\(a\to\infty\). Equal nontrivial flattening ranks give the reverse
+upper bound, because those ranks multiply under tensor powers.
+\end{proof}
+
+\subsection{A squared Vandermonde factor invisible to every merger}
+
+Define
+\begin{equation}\label{eq:star-mask}
+ F(z)=\prod_{j=1}^k(z_j-1)
+          \prod_{1\le i<j\le k}(z_i-z_j),
+ \qquad D(z)=F(z)^2,
+ \qquad q=\frac{k(k+1)}2.
+\end{equation}
+Thus \(F\) has \(q\) linear factors. Squaring is essential: it makes
+\(D\ge0\) on the entire spectral cube, without imposing an ordering on
+the leaf values.
+
+For a partition \(\pi\) of the parties, grouping induces a polynomial
+substitution: a wire internal to one group becomes \(1\), and crossing
+wires become variables indexed by their pairs of groups. Hence either
+\(z_j\mapsto1\), when the root and leaf \(j\) are merged, or
+\(z_i,z_j\) become the same variable, when two leaves are merged.
+Every proper partition makes one of these events occur. Consequently
+\begin{equation}\label{eq:star-annihilate}
+ \pi(D)=0\qquad\text{for every proper grouping }\pi.
+\end{equation}
+
+We will represent a signed polynomial by a pair \((p^+,p^-)\) of
+nonnegative-coefficient polynomials with \(p=p^+-p^-\). Their supports
+need not be disjoint. The rules
+\begin{align*}
+ (a^+,a^-)+(b^+,b^-)&=(a^++b^+,a^-+b^-),\\
+ (a^+,a^-)(b^+,b^-)&=(a^+b^++a^-b^-,a^+b^-+a^-b^+)
+\end{align*}
+compile signed arithmetic into positive circuits with constant overhead
+per gate. Negation swaps the two components.
+
+\begin{lemma}[Equal dimensions and grouped tensors]\label{lem:star-group}
+Suppose \(p_+-p_-=D H\) and both polynomials have nonnegative integer
+coefficients. The tensors
+\(U=\T(2+p_+)\), \(V=\T(2+p_-)\) are concise, have equal local
+dimensions, and become linearly isomorphic after every proper grouping.
+Both restrict to \(\Delta(2)\).
+\end{lemma}
+\begin{proof}
+A star monomial is concise: each local basis label is matched by a distinct
+compatible label in the complementary parties. Direct sums preserve this
+property. At the root its local dimension is obtained by substituting
+\((2,\ldots,2)\); at leaf \(j\), substitute \(2\) for \(z_j\) and \(1\)
+for all other variables. Since \(k\ge2\), \(D\) vanishes at each of
+these substitutions. Thus the original local dimensions of \(U,V\) agree.
+
+After grouping a monomial, each internal wire is a nonzero vector in a
+single group and can be removed on its support by an invertible change
+of local basis. Crossing wires combine according to the described
+substitution. For a direct sum, the only supported branch tuples have
+one common original branch label; the remaining grouped coordinates are
+unused. The tensor on these supports is therefore determined by the
+substituted positive polynomial. Equation~\eqref{eq:star-annihilate}
+makes the substituted polynomials of \(U,V\) equal. Their grouped ambient
+dimensions also agree, being products of the original local dimensions,
+so the support isomorphisms extend to invertible maps of the full spaces.
+For the one-group partition, both tensors are nonzero vectors in equally
+sized spaces. Finally, the two constant unit summands supply \(\Delta(2)\).
+\end{proof}
+
+\begin{theorem}[Boolean-cube positivity encoded on one star]
+\label{thm:star-positivity}
+Let \(h\in\Z[u_1,\ldots,u_m]\). Set
+\(H(z)=h(z_1-1,\ldots,z_m-1)\), compile \(D H=P^+-P^-\), and put
+\[
+ U_h=\T(2+P^+),\qquad V_h=\T(2+P^-).
+\]
+Over every field,
+\begin{equation}\label{eq:star-positivity}
+ \Rate(U_h\to V_h)=1
+ \quad\Longleftrightarrow\quad
+ h(u)\ge0\quad\text{for every }u\in[0,1]^m.
+\end{equation}
+All proper groupings of \(U_h,V_h\) are isomorphic.
+\end{theorem}
+\begin{proof}
+The grouping claim is Lemma~\ref{lem:star-group}. If \(h\ge0\) on the
+cube, then for every spectral point
+\[
+ f(U_h)-f(V_h)=D(w)h(w_1-1,\ldots,w_m-1)\ge0.
+\]
+Lemma~\ref{lem:star-assistance} and equal flattening ranks give rate one.
+
+Conversely, if \(h\) is negative anywhere on the closed cube, continuity
+gives a negative point whose coordinates lie strictly between zero and one
+and are pairwise distinct. Choose the star values
+\(z_i=1+u_i\), \(z_*=2\), and place the root at zero, leaf \(i\) at
+\(\log_2 z_i\), and the sentinel leaf at one. The sites are distinct,
+their convex hull is \([0,1]\), and the Euclidean spectral point has
+\(w_j=z_j\) on every star wire. Thus \(D(w)>0\) and \(f(U_h)<f(V_h)\).
+Both values are at least two, so spectral monotonicity gives
+\[
+ \Rate(U_h\to V_h)\le\frac{\log f(U_h)}{\log f(V_h)}<1.
+\]
+\end{proof}
+
+The sentinel leaf allows the full \(m\)-dimensional open cube to be
+realized while keeping the line segment's width fixed. No assertion that
+every polynomial on the entire tensor spectrum can be tested by Euclidean
+placements is used: only these selected star coordinates are needed.
+
+\subsection{A polynomial-size reduction and an explicit rate gap}
+
+Let \(\varphi\) be a normalized 3-CNF with \(m\ge1\) variables and
+\(L\ge1\) nonempty clauses. Each clause has at most three distinct
+variables and contains no complementary pair. For a literal define its
+false-value factor by
+\[
+ v_{x_i}(u)=1-u_i,\qquad v_{\neg x_i}(u)=u_i,
+ \qquad
+ h_\varphi(u)=2\sum_{C\in\varphi}\prod_{\ell\in C}v_\ell(u)-1.
+\]
+At a Boolean assignment \(b\), the product for a clause is its violation
+indicator. Therefore
+\begin{equation}\label{eq:star-sat-poly}
+ h_\varphi(b)=2\bigl(\text{number of clauses violated by }b\bigr)-1.
+\end{equation}
+Since the clauses use distinct variables, \(h_\varphi\) is multiaffine.
+A multiaffine polynomial is the convex combination of its Boolean vertex
+values with weights
+\(\prod_i u_i^{b_i}(1-u_i)^{1-b_i}\). It follows that
+\(h_\varphi\ge1\) on the cube exactly when \(\varphi\) is unsatisfiable;
+if \(\varphi\) is satisfiable, it has a Boolean value \(-1\).
+
+Use Theorem~\ref{thm:star-positivity} to construct
+\(U_\varphi,V_\varphi\). For the quantitative statement define the
+positive integers
+\begin{equation}\label{eq:star-bounds}
+ B=8m(L+1),\qquad
+ M_0=2+16^q(128L+1),\qquad
+ \gamma=\frac1{4B^{2q}M_0^2},
+ \qquad q=\binom{m+2}{2}.
+\end{equation}
+
+\begin{theorem}[Succinct conversion hardness and separation]
+\label{thm:star-hardness}
+The map \(\varphi\mapsto(U_\varphi,V_\varphi)\) has all of the following
+properties, uniformly over every field.
+\begin{enumerate}
+\item The pair has \(O(m^2+L)\) gates as a shared tensor-expression DAG,
+or \(O(m^4+L)\) gates as ordinary expression trees. Each local dimension
+is at most \(M_0\), so its binary length is \(O(m^2+\log(L+1))\).
+\item Every proper grouping gives isomorphic tensors. Both tensors are
+concise, have the same local dimensions, and have zero-one entries.
+\item If \(\varphi\) is unsatisfiable, then
+\(\Rate(U_\varphi\to V_\varphi)=1\). If it is satisfiable, then
+\[
+ \Rate(U_\varphi\to V_\varphi)\le1-\gamma.
+\]
+\item Independently of satisfiability,
+\(\Rate(V_\varphi\to U_\varphi)\le1-\gamma\).
+\end{enumerate}
+Consequently deciding rate one is \(\coNP\)-hard for succinct star-wire
+expressions, even under the grouping promise. On the canonical recipe
+encoding just defined, whose clause blocks are retained in the syntax,
+the problem is \(\coNP\)-complete. Fix a deterministic ordering and
+parenthesization of the recipe, and reject malformed encodings in
+polynomial time. The binary length of \(\gamma^{-1}\)
+is \(O(m^2\log(m+L+2))\).
+\end{theorem}
+\begin{proof}
+The signed-pair compiler uses constant overhead at each signed arithmetic
+gate. There are \(q=O(m^2)\) factors in \(F\), one squaring, and \(O(L)\)
+clause gates. This proves the DAG bound. For expression trees, combine
+the \(q\) factors in a balanced product. A multiplication duplicates the
+two child signed pairs a constant number of times, giving the recurrence
+\(S(q)\le4S(\lceil q/2\rceil)+O(1)\) after padding to a power of two,
+and hence \(S(q)=O(q^2)\). Squaring this pair and multiplying by the
+clause expression adds only a constant number of copies. This proves
+the claimed ordinary-formula size without exponential expansion.
+
+For nonnegative numeric evaluations, the sum of the two components of a
+signed product is the product of their component sums. On \([1,2]^k\),
+each factor of \(F\) has component sum at most four. Thus the pair for
+\(D\) has component sum at most \(16^q\). A false-literal factor, now
+\(2-z_i\) or \(z_i-1\), has component sum at most four; each clause
+contributes at most \(4^3\). The pair for \(H\) therefore has component
+sum at most \(128L+1\). Each tensor polynomial has value between two
+and \(M_0\) on the spectral cube. This also bounds the local dimensions.
+
+The exact rate-one assertion follows from
+\eqref{eq:star-sat-poly}, multiaffine interpolation, and
+Theorem~\ref{thm:star-positivity}. To quantify the opposite case, let
+\(b\) be a satisfying assignment and set
+\[
+ s_i=\begin{cases}1+i/B,&b_i=0,\\2-i/B,&b_i=1,\end{cases}
+ \quad (1\le i\le m),\qquad s_*=2.
+\]
+These values lie in \((1,2]\), are pairwise distinct, and have separation
+at least \(1/B\), including from one. Use the collinear sites
+\(0,\log_2s_1,\ldots,\log_2s_m,1\). At the resulting spectral point,
+the star values equal \(s_i\) and
+\begin{equation}\label{eq:star-mask-lower}
+ D(s)\ge B^{-2q}.
+\end{equation}
+Every clause had at least one zero false-value factor at \(b\). At
+\(s_i-1\), this factor is at most \(m/B\), and the other factors are
+at most one. Hence
+\[
+ H(s)\le2Lm/B-1\le-3/4.
+\]
+It follows that \(f(V_\varphi)-f(U_\varphi)\ge\tfrac12B^{-2q}\).
+
+For the reverse direction, choose an assignment falsifying any one of
+the nonempty clauses. After the same perturbation, that clause has
+violation product at least \((1-m/B)^3\ge1-3m/B\). Other clause
+products are nonnegative, so
+\[
+ H(s)\ge1-6m/B\ge1/2.
+\]
+Thus \(f(U_\varphi)-f(V_\varphi)\ge\tfrac12B^{-2q}\) at this second
+spectral point, independently of satisfiability.
+
+For either strict comparison write its larger spectral value as \(v\)
+and its smaller one as \(u\). Since \(2\le u<v\le M_0\),
+\[
+ 1-\frac{\log u}{\log v}
+ =\frac{\log(v/u)}{\log v}
+ \ge\frac{v-u}{v\log v}
+ \ge\frac{B^{-2q}}{2M_0\log M_0}
+ \ge\gamma.
+\]
+The rate bounds follow. Formula~\eqref{eq:star-bounds} has the asserted
+polynomial bit length. The reductions from 3-UNSAT establish hardness.
+For the canonical syntactic subclass, a satisfying Boolean assignment
+is a polynomially checkable certificate that the rate is not one, proving
+membership in \(\coNP\). This membership assertion is not made for
+arbitrary tensor-expression inputs.
+\end{proof}
+
+\begin{corollary}[Precision-sensitive rate computation]
+\label{cor:star-precision}
+An algorithm that approximates the conversion rate on all of these
+succinct inputs to additive error \(2^{-p}\), in time polynomial in
+the expression length and \(p\), would imply \(\mathsf P=\mathsf{NP}\).
+The same conclusion holds for deciding whether the two tensors are
+comparable at rate one in either direction.
+\end{corollary}
+\begin{proof}
+Take \(p\) with \(2^{-p}\le\gamma/4\), requiring polynomially many
+precision bits. Distinguish the two cases by the threshold
+\(1-\gamma/2\). The reverse rate is always below one, so comparability
+is equivalent to the forward rate being one.
+\end{proof}
+
+This is a high-precision hardness statement. It gives no constant-error
+approximation hardness, and no hardness result for an explicitly expanded
+dense tensor input. The polynomial-time reduction is valid because its
+output is a small tensor expression, not an enormous coefficient table.
+
+\subsection{Rate one, exact copies, and catalysts}
+
+The strict rate bounds persist in the presence of an arbitrary nonzero
+catalyst returned exactly. Indeed the factor \(f(C)\) cancels from
+\(f(U)^a f(C)\ge f(V)^b f(C)\). A full diagonal of size
+\(2^{o(a)}\) contributes only \(o(a)\) to the logarithm and does not
+change the limiting obstruction.
+
+There is a further useful distinction. For every formula in the theorem,
+neither direction admits an exact conversion between equal positive
+numbers of copies \(a\ge1\), even with an
+exactly returned nonzero catalyst. To see this, tensors with equal
+one-party flattening ranks can restrict to one another only by maps
+invertible on their local supports. Such a restriction preserves every
+spectral value. The ranks remain equal after equal powers and adjoining
+the same catalyst. The reverse witness in the theorem supplies a
+spectral point with \(f(U_\varphi)\ne f(V_\varphi)\), a contradiction
+after cancellation of the positive catalyst value. Thus in the
+unsatisfiable case the rate-one comparison is an inherently asymptotic
+fact, consistent with the absence of every finite equal-copy protocol.

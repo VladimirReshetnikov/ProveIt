@@ -1,0 +1,105 @@
+\section{Verification, reproduction, and remaining limits}
+\label{sec:verification}
+
+\subsection{Exact computational checks}
+
+The accompanying programs verify finite algebraic identities. They use no
+floating-point comparisons for the constructions. The plotted curves are
+the closed-form limiting exponents proved in the text, rather than
+empirical running-time estimates.
+
+\paragraph{Tensor reduction.}
+\texttt{code/verify\_star\_conversion.py} evaluates the signed-pair
+construction using exact rational arithmetic. Its checks cover normalized
+satisfiable and unsatisfiable examples, Boolean-cube values, equal local
+dimensions, proper-grouping substitutions, and the rational spectral
+witnesses used for the two directional rate gaps. Six cases give 138
+proper-grouping identities and 28 rational spectral checks. The output is recorded
+in \texttt{outputs/star\_conversion.json}. Evaluating the positive circuits
+separately also checks that the construction has not implicitly subtracted
+tensors over the ground field. The program exports a 65-node two-variable
+example as \texttt{outputs/star\_example\_program.json}.
+
+The independently implemented \texttt{code/verify\_star\_independent.py}
+uses a separate signed-pair evaluator. Six cases check 24 local
+dimensions, 138 proper partitions with 414 rational substitution checks,
+168 multiaffine-interpolation values, and nine sign witnesses. In each
+applicable direction it verifies the exact rational certificate
+\((v-u)/v^2\ge\gamma\), so no numerical logarithm is used to check the
+paper's rate gap. Its record is
+\texttt{outputs/star\_independent\_verification.json}.
+
+\paragraph{Markov returns.}
+\texttt{code/verify\_hidden\_returns.py} constructs rational orthogonal
+transports via small Cayley examples and checks cycles of lengths
+\(g=3,4,5,6,7,8\). It verifies symmetry, stochasticity, positivity,
+the entrywise uniformity bound, every individual-state return at times
+\(1\le t<g\), the first-winding trace identity, and recovery of the trace
+of the three orthogonal factors. The checks use direct dense powers of
+\(P\) for \(g=3,4\), and exact powers of \(B\) together with the
+commuting-\(J\) identity for the longer cycles. A noncommuting
+\(2\times2\) example verifies the skew-block extraction:
+\(\operatorname{tr}(XYZ)=\operatorname{tr}(K_XK_YK_Z)=20\).
+The recorded output is \texttt{outputs/hidden\_returns.json}.
+
+\paragraph{Twisted convolution.}
+\texttt{code/verify\_twisted\_xor.py} is dependency-free and uses
+\(\F_5\), where \(2^2=-1\). The default run checks 91 cases and 70,993
+basis products, including random matrices \(B\), empty commutation
+graphs, complete bipartite graphs, and matchings, through \(n=6\).
+It independently compares all original structure constants with the
+matrix-block representation, checks the forward and inverse Walsh
+maps and all product coefficients, verifies the central-operand
+specialization, and checks the scalar identity-coefficient pairing.
+The seed and observed rank parameters appear in
+\texttt{outputs/twisted\_convolution.json}.
+
+\subsection{What the checks establish}
+
+The verifiers are useful tests of signs, normalizations, indices, and
+small boundary cases. The proofs in the previous sections establish the
+statements for arbitrary sizes. The finite calculations do not establish
+the assumed Euclidean spectral theorem, the \(9/4\) matrix-multiplication
+premise, the binary-kernel theorem, \(\coNP\)-hardness, or any asymptotic
+lower bound by themselves. Those conclusions use the explicitly stated
+mathematical arguments and accepted inputs.
+
+The independent proof reviews concentrated on the points where transfers
+can fail: exponential expansion hidden in a reduction, denominators at
+specialized arithmetic inputs, coordinate changes that cost as much as
+the problem, promises that remove all hard directions, and constants that
+depend on a growing parameter. The text addresses each point directly.
+
+\subsection{Reproduction and source identity}
+
+Run \texttt{make verify} from the archive's root to regenerate the four
+verification records and the example program. Run \texttt{make paper} to regenerate the plot and compile
+the LaTeX document twice. Python dependencies are listed in
+\texttt{requirements.txt}; the tensor and twisted-convolution verifiers
+use standard-library arithmetic, and the return verifier uses SymPy.
+
+The file \texttt{source\_manifest.json} records the immutable repository
+commit, exact source paths and URLs, and cryptographic fingerprints of
+the downloaded source text. \texttt{SHA256SUMS} records all other
+delivered-file checksums. \texttt{PRIOR\_ART\_AND\_SCOPE.md} records the
+overlap assessment and targeted primary-literature searches.
+
+\subsection{Precise interpretation}
+
+There are three different complexity claims here. The tensor theorem is
+a Boolean decision-hardness result in a \emph{succinct description model}.
+The Markov theorem is an exact arithmetic lower and upper exponent,
+including a specified regular smooth model for its lower bound. The
+convolution theorem is a total-operation estimate for formal arithmetic
+circuits over \(\C\), with divisions permitted in the lower bound and
+division-free upper bounds. These statements should not be interchanged
+with dense tensor decision complexity, fixed-accuracy numerical
+complexity, or Turing bit complexity.
+
+The three results identify substantial structure beyond their immediate
+inputs: universal grouping tests can conceal a computationally hard
+asymptotic order; an increasing local return history can conceal exact
+matrix-multiplication complexity; and a polynomial exponent can conceal
+a sharp transition visible only at the logarithmic scale. The complete
+scope of each assertion is its theorem statement and the dependency
+ledger in Section~1.

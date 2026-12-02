@@ -1,0 +1,350 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,array}
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{xcolor,xurl,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{173C53}
+\definecolor{muted}{HTML}{53636D}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Exact inference on an arbitrarily weakly interacting square lattice},pdfauthor={Research note prepared with ChatGPT}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{muted}Exact inference on a square lattice}\fancyhead[R]{\small\color{muted}Research note}\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\per}{\operatorname{Per}}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\LB}[1]{\frac{(\log #1)^2}{(\log\log #1)^2}}
+\title{\vspace{-9mm}\textcolor{ink}{Exact inference on an arbitrarily weakly\newline interacting square lattice}\par\vspace{3mm}\large A fixed-coupling binary-spin projection, a single-site lower bound,\newline and an exact--approximate complexity separation}
+\author{Research note prepared with ChatGPT}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the November 24, 2026 permanent arithmetic circuit theorem in the ProveIt web catalog, we prove an $\exp(\Omega((\log N)^2/(\log\log N)^2))$ lower bound for exact partition functions and a single fixed central-site marginal of an $N$-site square-lattice binary-spin model. Every nearest-neighbor interaction is the same fixed positive nontrivial number; even a sequence of interactions converging arbitrarily rapidly to the noninteracting value is allowed. Only independent unary activities are inputs, and the lower bounds hold on every nonempty positive open box, including arbitrarily small neighborhoods of zero physical field. We construct a constant-size planar signed hard-core tile that realizes a weighted permutation constraint, tile it on a square grid with constant dilation, and convert each hard-core interaction into a two-edge path with fixed soft coupling. Thus the generic $m\times m$ permanent is an affine monomial substitution of the partition function on a grid of side $O(m)$, up to a nonzero scalar. Rational interpolation, translation, pinning, and division elimination transfer the lower bound to one central probability and to its Taylor polynomial of order $2N$. For sufficiently weak couplings, a direct spatial-mixing argument gives a deterministic polynomial-time approximation scheme for that same probability (indeed, cost polynomial in inverse error, independent of lattice size with random access), and an FPTAS for normalization on bounded positive activity boxes. These are algebraic lower bounds, not Boolean or finite-precision lower bounds. All new reductions are proved here; the imported deep results are premises.
+\end{abstract}
+\noindent\textbf{Research status.} A new restriction-preserving transfer is established below, conditional only on the explicitly identified lower-bound premise. Its mathematical ingredients overlap with classical spin-model universality and known gadget methods, but the precise combination of fixed real coupling, unary-only inputs, fixed central observable, vanishing fields and quantitative exact complexity is the target. No independent priority or Lean certification is claimed. The included exact Python tests check the tile signatures, planarity, degree bounds, path identities, and small assembled permanent instances. They do not certify the entire proof or instantiate the geometric grid routing.
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\medskip
+\section{Model, premises, and conclusions}
+For an integer $L\ge1$, let $G_L$ be the full $L\times L$ nearest-neighbor square grid with free boundary, $V_L=[L]^2$, and $N=L^2$. Write $c_L=(\lceil L/2\rceil,\lceil L/2\rceil)$. For a fixed real $b>0$ define
+\begin{align}
+ Z_{L,b}(z)&=\sum_{\sigma\in\{0,1\}^{V_L}}\prod_{v\in V_L}z_v^{\sigma_v}
+     \prod_{uv\in E(G_L)}b^{\sigma_u\sigma_v},\label{eq:Z}\\
+ p_{L,b,v}(z)&=\frac{z_v\partial_v Z_{L,b}(z)}{Z_{L,b}(z)}.\label{eq:marginal}
+\end{align}
+Each $z_v$ is an independent variable, called an activity. For $z_v>0$, the normalized summands in \eqref{eq:Z} are a probability distribution and \eqref{eq:marginal} is the probability that $\sigma_v=1$. For $b>1$ the interactions are ferromagnetic. To translate to the convention $s_v=2\sigma_v-1\in\{-1,1\}$, the dimensionless coupling is $J=\tfrac14\log b$ and the dimensionless field is
+\begin{equation}\label{eq:physical}
+ h_v=\tfrac12\log z_v+\tfrac14\deg(v)\log b.
+\end{equation}
+There is an overall normalization factor in this change of convention, which does not affect marginals. In particular zero fields correspond to $z_v^*=b^{-\deg(v)/2}$. We take activities, not logarithmic fields, as circuit inputs. The degree of $Z$ is at most $N$, and $Z(0)=1$.
+
+\paragraph{Arithmetic model.} A circuit has binary $+,-,\times$ gates and arbitrary real constants. A rational circuit may also use division. Circuit size counts arithmetic gates, not input leaves. For a rational function, requiring exact equality on a nonempty open box means that the circuit is defined and agrees there; it therefore represents the same element of the field of rational functions. We also discuss bounded worst-case-depth algebraic computation trees with the same operations and comparisons. No floor, bit extraction, exponentiation, or other nonalgebraic primitive is allowed. Complexity is nonuniform; all coupling-dependent constants are allowed for free.
+
+\paragraph{Imported theorem P.} OpenAI family 379.3, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, Theorem 1.1 (source label \texttt{thm:main}), states a lower bound on degree-component border complexity, including the ordinary exact model \cite{oa3793}. Over $\R$ in particular there is an absolute $a>0$ such that for all sufficiently large $m$,
+\begin{equation}\tag{P}\label{eq:P}
+ L_{\R}(\per_m)\ \ge\ \exp\!\left(a\LB m\right),
+ \qquad \per_m(X)=\sum_{\pi\in S_m}\prod_{i=1}^m X_{i,\pi(i)}.
+\end{equation}
+The quantitative exponent is a manuscript claim, not a claim here about the exact scope of its Lean proof. The weaker independent premise AF-V01 and AF-V02 in the Anthropic catalog \cite{anth} gives the bound $\exp(\Omega((\log m)^{4/3}))$ in exact and Laurent-series border models. All exact transfers below work with either input, with the corresponding exponent. We accept these statements as requested without re-proving or independently certifying them.
+
+\begin{theorem}[Main exact lower bound]\label{thm:main}
+Assume \eqref{eq:P}. There exist absolute constants $a_0>0$ and $L_0$ such that for every $L\ge L_0$, every $b>0$ with $b\ne1$, and every nonempty open box $U\subset(0,\infty)^N$, each of the functions
+\[
+ Z_{L,b},\qquad p_{L,b,c_L}
+\]
+requires at least $\exp(a_0\LB N)$ arithmetic gates, even in rational circuits computing it only on $U$. The lower bound also applies to the worst-case arithmetic/comparison cost of bounded-depth algebraic computation trees on $U$. The constants are independent of $b$ and $U$.
+\end{theorem}
+\begin{corollary}[Vanishing-coupling discontinuity]\label{cor:weak}
+The lower bound holds for any sequence $b=b_L\ne1$ of positive couplings, however rapidly $b_L\to1$, and for arbitrarily rapidly shrinking open field boxes around zero, interpreted using \eqref{eq:physical}. At $b=1$, in contrast, $Z_{L,1}=\prod_v(1+z_v)$ and $p_{L,1,c_L}=z_{c_L}/(1+z_{c_L})$, of sizes $O(N)$ and $O(1)$ respectively.
+\end{corollary}
+\begin{theorem}[Finite Taylor data]\label{thm:jet}
+Under \eqref{eq:P}, at every positive activity vector $u$ the total-degree-$2N$ Taylor polynomial of $p_{L,b,c_L}(u+y)$ in $y$ has exact arithmetic circuit size at least $\exp(\Omega(\LB N))$, uniformly for $b>0$, $b\ne1$. In particular this holds at the zero-field vector $u=z^*$.
+\end{theorem}
+\begin{theorem}[Efficient numerical approximation]\label{thm:approx}
+Fix $b>0$ with
+\[
+ \alpha=4\frac{|\sqrt b-1|}{\sqrt b+1}<1.
+\]
+Given any positive activities and $0<\varepsilon<1$, any single-site marginal can be approximated to absolute error $\varepsilon$ deterministically using $\poly_b(1/\varepsilon)$ arithmetic operations and random accesses to the activity array. On bounded positive activity boxes $0<z_v\le B$ (fixed $B$), the partition function admits a deterministic relative FPTAS with $\poly_{b,B}(N,1/\varepsilon)$ arithmetic complexity. For fixed rational $b$ and rational activities, these algorithms have polynomial bit complexity in the input length and $1/\varepsilon$.
+\end{theorem}
+For example all $1<b<25/9$ satisfy the hypothesis of Theorem~\ref{thm:approx}. This is a separation of exact algebraic computation from numerical approximation for the same input family, without a computational phase transition at a positive temperature. It is not a lower bound for approximate inference.
+
+\section{The local weighted-permutation tensor}
+We first build a fixed finite planar graph with four boundary ports. The hard-core edge matrix is
+\[
+ H=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad D(w)=\diag(1,w).
+\]
+A hard-core graph with activities $w_v$ has state sum $\sum_\sigma\prod_v w_v^{\sigma_v}\prod_{uv}H_{\sigma_u,\sigma_v}$. This is the usual multivariate independence polynomial. In a gadget signature the port bits are held fixed, and the internal bits summed; port activities may be assigned separately. Negative activities in these gadgets are formal algebraic substitutions, not physical probabilities.
+
+\begin{lemma}[Elementary signatures]\label{lem:signatures}
+Each of the following Boolean relations is realized exactly by a planar hard-core gadget, with its terminals on the outer face, and unit terminal activities unless otherwise specified.
+\begin{enumerate}[label=(\roman*)]
+\item OR of two or three bits: a single new vertex of activity $-1$ adjacent to all terminals.
+\item EXACTONE of two or three bits: make the terminals a clique and use the OR gadget on them. The arity-two version is NOT (disequality).
+\item $z=\operatorname{NAND}(x,y)$: the conjunction of the three clauses
+\[(x\lor z),\qquad(y\lor z),\qquad(\neg x\lor\neg y\lor\neg z).\]
+\item An equality wire with terminal degree one at both ends, up to scalar $-1$: use a three-edge path with both internal activities $-1$ and multiply the activity of the second endpoint by $-1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For OR, if every terminal is zero the internal sum is $1-1=0$; otherwise the internal vertex is forced to zero, giving one. The clique in EXACTONE excludes at least two ones. Its triangle (arity three) and the central OR form a planar $K_4$ with the three terminals on the exterior; arity two is a triangle. In (iii) use two OR centers for the first two clauses; introduce three unit-activity complementary bits linked to their terminals by the NOT triangles, and one OR center joined to these complementary bits. Place $x,y,z$ on a triangle, the two binary OR centers close to the $xz$ and $yz$ sides, and the ternary OR center inside. Its three spokes have the NOT triangles in disjoint thin neighborhoods, so the drawing is planar. Summation over complementary bits is unique when the relation holds and otherwise has zero signature. Finally,
+\[
+ H D(-1)H D(-1)H=\begin{pmatrix}-1&0\\0&1\end{pmatrix},
+ \qquad H D(-1)H D(-1)H D(-1)=-I_2.
+\]
+Multiplying the second endpoint's activity implements the rightmost diagonal factor. These equalities are exact even when a port activity already includes another multiplier.
+\end{proof}
+
+\begin{lemma}[Planar wire crossing]\label{lem:cross}
+There is a constant-size planar Boolean factor network with boundary ports in cyclic order $(a,b,a',b')$ and relation $a'=a$, $b'=b$, with a unique internal assignment for each pair $a,b$. It can be compiled into planar hard-core gadgets of the preceding lemma with only a fixed nonzero scalar overhead.
+\end{lemma}
+\begin{proof}
+Compute $t=a\oplus b$, $a'=b\oplus t$, $b'=a\oplus t$. Draw $a$ west, $b$ north, $a'$ east, $b'$ south, and $t$ centrally; place the three XOR factors in the northwest, northeast, southwest sectors, respectively. The edges of this incidence graph are noncrossing: $a$ meets the northwest and southwest factors, $b$ the northwest and northeast factors, $t$ all three, and the outputs meet only their respective factors. For each XOR use four NAND factors:
+\[
+ u=\operatorname{NAND}(x,y),\quad v=\operatorname{NAND}(x,u),\quad
+ w=\operatorname{NAND}(y,u),\quad z=\operatorname{NAND}(v,w).
+\]
+The incidence graph has the three terminals on the outer face. For example, put $x,y$ at the upper left and right, the first NAND factor between them, $u$ beneath it, the next two NAND factors to the left and right of $u$, their outputs $v,w$ below those, and the final factor and $z$ below them. Direct edges $x$ to the left factor and $y$ to the right factor stay on their respective sides. All assignments are functional. Replace factors by the terminal-planar NAND gadgets and incidence edges by the equality wires of Lemma~\ref{lem:signatures}(iv), with the endpoint sign included in the relevant vertex activity. The product of the wire scalars is independent of the bits. This yields the desired planar signed construction.
+\end{proof}
+
+\begin{lemma}[Permutation tile]\label{lem:tile}
+There exists one finite planar graph $T$ with four outer boundary leaves $W,N,E,S$ in that cyclic order, maximum degree three, and activities that are constants or a fixed scalar times a single parameter $x$. Its signature, after summing internal states, is a fixed nonzero scalar $C_T$ times
+\begin{equation}\label{eq:tile}
+ \mathcal T_x(a,b,c,d)=\sum_{s\in\{0,1\}}x^s\,\mathbf 1_{a+s=c}\,\mathbf 1_{b+s=d},
+\end{equation}
+where the boundary states are $(a,b,c,d)$ respectively. The boundary activities can be taken to be one. The graph and its constants do not depend on $x$.
+\end{lemma}
+\begin{proof}
+Use an internal selection bit $s$ of activity $x$ and two ternary EXACTONE constraints on $(a,s,A)$ and $(b,s,B)$. Then $A=1-a-s$ and $B=1-b-s$ when the constraints are satisfiable. Transmit $A,B$ through the crossing of Lemma~\ref{lem:cross}, and complement their transmitted bits to produce $c,d$. This implements \eqref{eq:tile}. To see the outer order explicitly, place the first EXACTONE to the west of the crossing, the second to the north, and the shared $s$ in the northwest corner with two noncrossing edges to them. Their third signals enter the west and north crossing ports, leave east and south, and pass through NOT factors to $c,d$. Put $a,b$ at the west and north boundary. This is a disk embedding with four boundary leaves at the abstract incidence level.
+
+Compile each factor to Lemma~\ref{lem:signatures} and each incidence to a signed equality path, with its sign multiplier on the factor-terminal end. This leaves outer port activities one and degrees one. To reduce any internal degree $d_0>3$, place $d_0$ copies of the vertex in cyclic order around a small disk, one for each incident edge. Join consecutive copies in a chain by the signed equality paths; the chain can be drawn in the disk without crossings. Assign the old activity to the first copy and one to all other copies, followed by the indicated sign multipliers. The new vertices have degree at most three. The sum over copies enforces equality and multiplies the signature by $(-1)^{d_0-1}$. All constants are nonzero except where intentionally specialized later, and the sole variable activity still appears at one vertex up to sign. This construction has fixed size. The scalar $C_T$ is the product of the wire and splitting signs and hence is $\pm1$.
+\end{proof}
+
+\begin{proposition}[Assembled hard-core network]\label{prop:assembly}
+For each $m$ there is a planar hard-core graph assembled from $m^2$ copies of $T$ (and $O(m)$ boundary pin gadgets) whose state sum is $C_T^{m^2}\per_m(X)$, with $O(m^2)$ vertices. The tile in row $i$, column $j$ receives parameter $x=X_{ij}$.
+\end{proposition}
+\begin{proof}
+Identify each east port with the next west port and each south port with the next north port. Their activities were one, so identification performs exactly the contraction over a shared state. Along each row, fix the initial west bit to zero and the final east bit to one. Along each column, fix the initial north bit to zero and the final south bit to one. To pin to zero put activity zero at that port; to pin to one add a leaf of activity $-1$ adjacent to it (the OR gadget with one terminal). Its conditional contribution is zero at bit zero and one at bit one.
+
+The horizontal running sum increases by $s_{ij}$ in tile $(i,j)$, and likewise the vertical running sum. Thus every row and every column has exactly one selected cell. Conversely each permutation determines all port bits and selection bits uniquely. The resulting weighted sum is $\sum_{\pi}\prod_i X_{i,\pi(i)}$ times the scalar from the individual tiles. The planarity follows by putting each tile inside its own cell, with adjacent ports on shared boundaries. The graph size and degree bounds follow from constant tile size and leaf ports.
+\end{proof}
+
+\section{A full square grid with a single soft coupling}
+The preceding graph is planar, but not yet a square lattice. We need exact identities, not merely minor containment, because every lattice edge must have the same interaction.
+\begin{lemma}[Rectilinear tile routing]\label{lem:routing}
+There is an absolute even integer $K$ such that the fixed graph $T$ has an orthogonal embedding in $[0,K]^2\cap\mathbb Z^2$ as paths along grid edges. The four boundary leaves are the midpoints of the four sides, and no other point on an edge path meets the boundary. Paths are internally vertex-disjoint and meet only at their shared graph vertices. Their final segments at boundary ports can be required to be perpendicular to the side.
+\end{lemma}
+\begin{proof}
+Take the disk embedding established above, deform the disk to a square with the four leaves at side midpoints, and choose disjoint small disks at interior vertices and thin disjoint open corridors along the interiors of edge arcs. In the disks assign distinct compass directions to incident paths in their cyclic order (there are at most three); connect the radial stubs to the corridors with disjoint arcs. In boundary half-disks use the perpendicular direction. Choose rational polygonal arcs within these neighborhoods, with positive separation away from common endpoints. A sufficiently fine square mesh then gives rectilinear staircase paths along each arc, staying in its corridor; after deleting any local backtracking, they are simple. Because the corridors and disks were chosen disjoint except for prescribed attachments, no two paths meet away from their common endpoint. Equivalently this is the usual bounded-degree orthogonal drawing construction with prescribed boundary stubs. Multiply the mesh by a common integer and, if needed, double it to obtain the even integer $K$. Only a single finite tile is involved; this existence proof is independent of $m$. A finite exhaustive search for its paths also terminates, since the conditions are decidable. We have not optimized or explicitly computed $K$ in the verification program.
+\end{proof}
+
+\begin{lemma}[Subdividing a hard-core edge]\label{lem:subdivide}
+For any integer $k\ge1$, a path of length $4k$ with specified constant signed internal activities has effective edge matrix $3\cdot2^{k-1}H$ after multiplying both original endpoint activities by three.
+\end{lemma}
+\begin{proof}
+For a four-edge path the internal choices give the identities
+\begin{align*}
+ H D(1)H D(-1)H D(1)H&=\begin{pmatrix}3&1\\1&0\end{pmatrix},\\
+ H D(-2)H D(1)H D(-2)H&=2I_2.
+\end{align*}
+The first becomes $3H$ upon left and right multiplication by $D(3)$. Use one block of the first kind and $k-1$ identity blocks of the second kind. Intermediate junctions have activity one. Contracting the blocks gives the claimed scalar, with the endpoint multipliers applied at the ends of the whole path. This is valid also at vertices shared by several paths, since their activity multipliers multiply.
+\end{proof}
+
+\begin{proposition}[Hard-core grid projection]\label{prop:gridHC}
+There is an absolute constant $C_0$ such that for all $m$ the independence polynomial of a full square grid of side at most $C_0m$ specializes to a nonzero real constant times $\per_m(X)$, via substitutions of each vertex activity by a constant or a scalar multiple of one $X_{ij}$.
+\end{proposition}
+\begin{proof}
+Use the fixed routing in Lemma~\ref{lem:routing}, scaled by four, in each cell of the $m\times m$ tiling. Paths then have lengths divisible by four, and no two nonconsecutive path vertices are nearest neighbors except where they are consecutive on some incident path. Indeed distinct original unit grid segments were at least one mesh unit apart unless they met at a prescribed endpoint, and after dilation the separation is at least four; at a bend or shared endpoint, neighbors on distinct arms are at Manhattan distance two. Replace the edges of the tile by Lemma~\ref{lem:subdivide}. The two tile endpoints at a shared boundary port are identified; multiply their respective endpoint corrections. The scalar factors are independent of bits and parameters. Add a constant-width external margin to pin each required boundary-one port with its outward leaf, as in Proposition~\ref{prop:assembly}; boundary-zero ports receive zero activity. Other paths meet the boundary only at their midpoints, so the outward leaves have no unintended adjacency. All unused lattice sites have activity zero. Such sites are forced to spin zero, and $H_{0a}=1$, so every unwanted interaction disappears. The resulting side length is $4Km+O(1)$. The resulting identity follows from the tile contraction and the nonzero path scalars.
+\end{proof}
+
+\begin{lemma}[Fixed soft interaction simulates hard core]\label{lem:soft}
+For $b>0$, $b\ne1$, put
+\[
+ B_b=\begin{pmatrix}1&1\\1&b\end{pmatrix},\quad
+ A_b=1-b^{-2},\quad R_b=\frac{b+1}{b}.
+\]
+A two-edge path of soft interactions $B_b$, internal activity $-b^{-2}$, and multipliers $R_b$ on both endpoints has effective matrix $A_b H$.
+\end{lemma}
+\begin{proof}
+Direct multiplication gives
+\[
+ B_b D(-b^{-2}) B_b=
+ \begin{pmatrix}1-b^{-2}&1-b^{-1}\\1-b^{-1}&0\end{pmatrix}.
+\]
+Multiplying on both sides by $D(R_b)$ produces $A_bH$, since $R_b(1-b^{-1})=1-b^{-2}$. The scalar $A_b$ is nonzero for the stated range. All substitutions are real, including when $b<1$.
+\end{proof}
+
+\begin{theorem}[Linear-side permanent projection]\label{thm:projection}
+There is an absolute integer $C$ such that, for every $m$, every $L\ge Cm$, and every $b>0$, $b\ne1$, there is a substitution $\pi$ of the $L^2$ activities by real constants or scalar multiples of entries of $X$ and a nonzero real $C_{m,L,b}$ with
+\begin{equation}\label{eq:projection}
+ Z_{L,b}(\pi(X))=C_{m,L,b}\per_m(X).
+\end{equation}
+The substitution has arithmetic size $O(L^2)$ with arbitrary real constants, and its geometric pattern does not depend on $b$. The square lattice is the full fixed grid, not an input graph.
+\end{theorem}
+\begin{proof}
+Start with the full hard-core square grid from Proposition~\ref{prop:gridHC}. Double its coordinates, placing a midpoint on each original edge, and use Lemma~\ref{lem:soft} at every such midpoint. All remaining lattice sites (odd--odd coordinates, or padding outside the embedded grid) get activity zero. The active original sites are separated by two steps and the edge midpoints attach exactly to their intended endpoints. A zero spin has $B_{0a}=1$, so its incident interactions are innocuous. Multiply the old hard-core activity at each original vertex by $R_b$ to the power of its original grid degree. The aggregate soft-path scalar is $A_b^{|E|}$. All hard-core and soft scalars are nonzero. The resulting grid side is $O(m)$; enlarge to any $L\ge Cm$ by assigning zero to padding. Each of the $O(L^2)$ substituted activities is a constant or one input times a constant. This proves the polynomial identity, with no numerical limiting process and no field-dependent geometric choices.
+\end{proof}
+\begin{remark}
+The reduction uses negative or zero activities only in a formal specialization of a polynomial. The claimed inference lower bound is on strictly positive activities. The open-set transfer in the next section is what connects these two domains. One cannot simply run a numerical positive-domain algorithm on negative weights.
+\end{remark}
+
+\section{From one center marginal to the permanent}
+\subsection{Two algebraic tools}
+\begin{lemma}[Division elimination at a generic point]\label{lem:division}
+If a rational circuit of size $s$ computes a polynomial $f$ of degree at most $d$ over $\R$, there is a division-free circuit for $f$ of size $O((d+1)^2(s+1))$ (with at most a comparable linear input overhead).
+\end{lemma}
+\begin{proof}
+Choose a real vector $u$ at which all reachable intermediate denominators of the rational circuit are nonzero. Such vectors exist, since only finitely many nonzero numerator or denominator polynomials must be avoided. Substitute $z=u+t(x-u)$ and compute every gate modulo $t^{d+1}$. Coefficients are computed with additions and products; a series $a(t)$ with nonzero scalar constant coefficient has inverse coefficients determined by
+\[
+ q_0=a_0^{-1},\qquad q_j=-a_0^{-1}\sum_{i=1}^j a_i q_{j-i}.
+\]
+The reciprocal of the nonzero scalar is allowed as a constant. Naive truncated multiplication and inversion take $O((d+1)^2)$ gates per original gate. Since the output is a polynomial of degree at most $d$ in $t$, evaluating its computed coefficients at $t=1$ gives $f(x)$. The input substitutions cost $O(\#\text{inputs})$ gates, or only the number of reachable leaves if unused inputs are dropped.
+\end{proof}
+\begin{lemma}[Specialization of a rational function by samples]\label{lem:interp}
+Let $f(t)=P(t)/Q(t)$ over a rational-function field $K$ of characteristic zero, with $\deg P,\deg Q\le D$ and $Q(0)\ne0$. Given $2D+1$ values $f(t_j)$ at distinct constants $t_j$ where $Q(t_j)\ne0$, $f(0)$ can be obtained by $O((D+1)^3)$ field operations, nonuniformly.
+\end{lemma}
+\begin{proof}
+Solve the linear system in the coefficients of $P',Q'$ of degree at most $D$:
+\[
+ P'(t_j)=f(t_j)Q'(t_j)\quad(1\le j\le2D+1),\qquad Q'(0)=1.
+\]
+The true pair scaled by $Q(0)^{-1}$ is a solution. Every solution satisfies $P'Q-PQ'=0$ because that polynomial has degree at most $2D$ and vanishes at $2D+1$ points. Consequently $P'(0)=f(0)$. Gaussian elimination takes cubic cost. Since we work over a rational-function field and want a nonuniform circuit, pivots nonzero in that field may be fixed in advance; no numerical zero test is needed. Free unknowns can be set to zero after row reduction. This avoids any assertion that the interpolation matrix is nonsingular in all cases.
+\end{proof}
+
+\subsection{Single-site reconstruction with zero pins}
+\begin{proposition}[Center-marginal oracle reduction]\label{prop:reconstruct}
+Fix $L$ and let $\ell=\lfloor L/2\rfloor$. Suppose a rational circuit of size $s$ computes $p_{L,b,c_L}$ on any nonempty positive open box. Then $Z_{\ell,b}$ has a division-free circuit of size at most $\poly(N)(s+1)$. The polynomial overhead can be chosen independently of $b$ and the box.
+\end{proposition}
+\begin{proof}
+Every vertex $v$ of the $\ell\times\ell$ grid can be translated to $c_L$ inside the large grid: the displacement of any vertex from $v$ along either axis is at most $\ell-1$, while $c_L$ is at least that far from each side. Pad all other sites with zero activities. Since $B_{0a}=1$, the large-grid center probability then equals $p_{\ell,b,v}$.
+
+We must implement this specialization without assuming that the original circuit's intermediate denominators are nonzero after pinning. Write $y(z)$ for any vector obtained by such a translation/padding and possibly setting some small-grid activities to zero. Fix an interior point $u$ of the oracle box and use the line
+\[
+ w(t)=(1-t)y(z)+tu.
+\]
+The target marginal restricted to this line is a ratio of two polynomials in $t$ of degree at most $D=N$: both numerator and denominator in \eqref{eq:marginal} have total degree at most $N$. The denominator at $t=0$ is a partition polynomial with some pins, and has constant term one, hence is nonzero as an element of $\R(z)$. Choose $2D+1$ distinct real constants $t_j$ sufficiently close to one, with $t_j\ne1$. At a fixed positive assignment of the remaining variables, all $w(t_j)$ are in the oracle box. Thus each oracle circuit specialized to $w(t_j)$ is well-defined over the rational-function field $\R(z)$, and equals the intended rational value there, by identity on the box. In particular the actual denominator is nonzero in that field. Lemma~\ref{lem:interp} yields the desired pinned marginal at $t=0$, at cost $O(D(s+N)+D^3)$. This argument permits arbitrarily small boxes and all $b>0$.
+
+Order the small-grid vertices $v_1,\ldots,v_n$, $n=\ell^2$. Write $z^{(i)}$ for $z$ with its first $i$ entries set to zero. From the multiaffine state sum,
+\[
+ 1-p_{\ell,b,v_i}(z^{(i-1)})
+   =\frac{Z_{\ell,b}(z^{(i)})}{Z_{\ell,b}(z^{(i-1)})}.
+\]
+The right side is nonzero in $\R(z)$, and $Z_{\ell,b}(z^{(n)})=1$. Consequently
+\begin{equation}\label{eq:telescoping}
+ Z_{\ell,b}(z)=\prod_{i=1}^{n}\left(1-p_{\ell,b,v_i}(z^{(i-1)})\right)^{-1}.
+\end{equation}
+Use the large-grid center circuit separately for each translated pinned marginal. The resulting rational circuit has size $O(N^2(s+N)+N^4)$, with only real constants and rational operations. By Lemma~\ref{lem:division} and the degree bound $n\le N$, its polynomial output has a division-free circuit of size $O(N^4(s+1)+N^6)$, or any larger polynomial upper bound. This polynomial overhead is uniform in $b$ and the box, even though the constants and pivot patterns may depend on them.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For a circuit computing $Z_{L,b}$ exactly on an open box, rational identity and Lemma~\ref{lem:division} yield a division-free circuit computing the entire polynomial. Theorem~\ref{thm:projection} then computes $\per_m$ with polynomial overhead, with $m=\lfloor L/C\rfloor$. For the central marginal, Proposition~\ref{prop:reconstruct} first computes the smaller partition polynomial, and Theorem~\ref{thm:projection} now uses $m=\lfloor \ell/C\rfloor$. In both cases $m=\Theta(L)=\Theta(\sqrt N)$ as $L\to\infty$, with absolute constants. In particular $\LB m=\Theta(\LB N)$. If $s$ is the original circuit size, \eqref{eq:P} implies
+\[
+ N^{O(1)}(s+1)\ \ge\ \exp\!\left(\Omega(\LB N)\right).
+\]
+Since $\LB N/\log N\to\infty$, the polynomial factor is absorbed into a reduction of the absolute positive exponent constant, proving the stated lower bound. The weaker Anthropic premise gives exactly the same reasoning with $(\log N)^{4/3}$ in place of $\LB N$.
+
+For an algebraic computation tree of bounded worst-case operation depth, select an open subbox on which its executed path is fixed. One way to do this is to start with the given open box and successively restrict it at each comparison: a rational test is either identically zero on the current open set, or has a nonzero sign on some open subset. Intermediate divisions on the chosen path are valid by the computation-tree hypothesis. After at most the depth many steps a nonempty open region remains, and it contains a subbox. Along that path the algorithm is a rational straight-line circuit of size no greater than the worst-case cost. This suffices because the lower bound was proved on every open box. The argument does not cover arbitrary discontinuous or transcendental primitives.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:weak}]
+All algebraic reductions work uniformly for every $b\ne1$, $b>0$. Nonzero scalars such as $1-b^{-2}$ can be arbitrarily small; exact real constants are free and no numerical conditioning bound is claimed. The physical field box maps to an open box of activities by \eqref{eq:physical}. At $b=1$ the spins are independent and the two displayed elementary formulas follow.
+\end{proof}
+
+\section{Finite Taylor polynomials already have the obstruction}
+\begin{proof}[Proof of Theorem~\ref{thm:jet}]
+Let $D=N$ and let $J(y)$ be the Taylor polynomial of total degree $2D$ of the rational function $p(u+y)$, where $p=p_{L,b,c_L}$ and $u$ is any positive vector. Analyticity at $u$ follows from $Z(u)>0$. Suppose $J$ has a circuit of size $s$. Introduce the formal scalar $t$ and put $y=t(z-u)$. Extract the $2D+1$ coefficients of the polynomial $J(t(z-u))$ by evaluation at distinct real constants and ordinary polynomial interpolation (or truncated gate arithmetic). This costs $\poly(D)(s+1)$ field operations over $K=\R(z)$, and yields the series $F(t)$ modulo $t^{2D+1}$ for the true rational function
+\[
+ f(t)=p(u+t(z-u))=P(t)/Q(t),\qquad \deg P,\deg Q\le D.
+\]
+Here $Q(0)=Z(u)>0$ and $Q(1)=Z(z)\ne0$ in $K$. Solve linear equations for $P',Q'$ of degree at most $D$ requiring
+\[
+ P'(t)-Q'(t)F(t)\equiv0\pmod{t^{2D+1}},\qquad Q'(1)=1.
+\]
+The true pair scaled by $Q(1)^{-1}$ is a solution. Multiplication by $Q$ shows $P'Q-PQ'$ is divisible by $t^{2D+1}$, and its degree is at most $2D$, so it vanishes. Hence $P'(1)=p(z)$. Gaussian elimination with symbolic nonzero pivots as in Lemma~\ref{lem:interp} gives a rational circuit for $p$ with polynomial overhead in $N$ and $s$. Its denominators are nonzero rational functions, so it agrees on some positive open box (the complement of finitely many algebraic zero sets has nonempty interior). Theorem~\ref{thm:main} implies the claimed lower bound on $s$. This proves hardness for the finite polynomial, not for any fixed low order of derivatives.
+\end{proof}
+
+\section{Polynomial-time approximation at weak coupling}
+We give a direct elementary spatial-mixing argument specific to the fixed square lattice; no additional catalog theorem is needed.
+\begin{lemma}[Uniform single-neighbor influence]\label{lem:influence}
+For the model \eqref{eq:Z}, changing one neighboring spin changes the conditional probability of a one at a vertex by at most
+\[
+ \delta=\frac{|\sqrt b-1|}{\sqrt b+1},
+\]
+independently of the positive activity and the states of the other neighbors.
+\end{lemma}
+\begin{proof}
+Given $k$ occupied neighbors, the conditional probability is $q(z_vb^k)$, where $q(t)=t/(1+t)$. Changing one neighbor gives the difference
+\[
+ |q(bt)-q(t)|=\frac{|b-1|t}{(1+t)(1+bt)}\qquad(t>0).
+\]
+The derivative of $t/((1+t)(1+bt))$ has the sign of $1-bt^2$, so its maximum occurs at $t=b^{-1/2}$. Substitution gives $\delta$.
+\end{proof}
+\begin{lemma}[Decay from a square boundary]\label{lem:decay}
+If $\alpha=4\delta<1$, the difference in the marginal at a site $v$ under any two fixed boundary configurations outside its radius-$r$ coordinate square is at most $\alpha^{r+1}$. Intersect the square with the grid when necessary.
+\end{lemma}
+\begin{proof}
+Consider the two finite Gibbs laws on the square, each with its prescribed outside spins. Couple their random-scan single-site heat-bath chains by choosing the same site and using a maximal coupling of its two Bernoulli conditionals. A stationary joint law exists on the finite product state space, and its marginals are the unique Gibbs stationary laws since all internal activities and interactions are positive. Let $d_i$ denote the stationary disagreement probability at an internal site. Stationarity and Lemma~\ref{lem:influence}, with a telescoping bound over differing neighbors, yield
+\[
+ d_i\le\delta\sum_{j\sim i} d_j,
+\]
+where external neighbors are assigned their fixed disagreement indicators (bounded by one). Missing neighbors contribute zero. Iterate the inequality $r+1$ times from $v$: a walk cannot reach the complement in fewer than $r+1$ steps. There are at most $4^{r+1}$ walks, and at the last step all disagreement probabilities are at most one. Thus $d_v\le(4\delta)^{r+1}$, which bounds the difference of the marginals. If some sites are pinned, omit their updates and use their fixed disagreements, so the same bound applies when the pins agree in the two distributions.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:approx}]
+The case $b=1$ is trivial; otherwise choose $r=O_b(\log(1/\varepsilon)+1)$ with $\alpha^{r+1}\le\varepsilon$. The full-grid marginal is a mixture of the square's Gibbs marginals conditional on outside configurations. Lemma~\ref{lem:decay} bounds its difference from the marginal with all outside spins fixed zero by $\varepsilon$. The latter is precisely the free-boundary partition calculation on the square, since $B_{0a}=1$.
+
+A square of width at most $2r+1$ admits a row transfer algorithm: enumerate each row's $2^{2r+1}$ binary states, compute its unary and horizontal edge factors, and sum over pairs of adjacent row states with their vertical edge factors. The partition function and the numerator with $\sigma_v=1$ fixed are each computable in $O((r+1)^2 4^{2r+1})$ arithmetic operations by naive row transitions. The ratio gives the marginal. Because $r=O_b(\log(1/\varepsilon)+1)$ this is polynomial in $1/\varepsilon$, independent of the full grid dimensions with random access; reading the full input can of course cost $O(N)$. The computation tolerates any common pins from the telescoping formula.
+
+For partition-function approximation, use \eqref{eq:telescoping} on the actual full grid. Assume $0<z_v\le B$ and put $\kappa=(1+B\max\{1,b^4\})^{-1}>0$. Under every prefix pinning, the probability of zero at each active site is at least $\kappa$, by its conditional probability given its neighbors. Compute each one-marginal within error $\eta=\kappa\varepsilon/(4N)$. The approximate complementary probabilities are positive. By the mean value theorem for $\log$, each log ratio between approximate and true zero-probabilities has magnitude at most $2\eta/\kappa$. Their sum has magnitude at most $\varepsilon/2$. Thus the product of reciprocals approximates $Z$ within factors $e^{\pm\varepsilon/2}$, which lie within $[1-\varepsilon,1+\varepsilon]$ for $0<\varepsilon<1$. The time is polynomial in $N$ and $1/\varepsilon$. No logarithms need be evaluated by the algorithm; they are used only for error analysis.
+
+For fixed rational $b$ and rational input activities, each small-square sum has a common denominator dividing the product of its input denominators and the fixed coupling denominator raised to the number of edges. The bit length of numerator and denominator is polynomial in the number of local sites and the bit lengths of the data. The row transfer and the product of $N$ approximate reciprocals can therefore be implemented by exact rational operations with polynomial bit complexity. This proves the FPTAS assertion without treating huge exact integers as unit-cost words.
+\end{proof}
+
+\section{Consequences, comparison, and limitations}
+\subsection{Comparison with catalogued and classical work}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}p{.60\linewidth}}
+\toprule
+Prior result & What changes in the present note\\
+\midrule
+OpenAI 379.2 \cite{oa3792} & Grid state-sum hardness with a growing edge alphabet and independent local tensor tables. Here the alphabet has size two; every edge uses exactly the same real matrix, and only one scalar per vertex varies. The permanent premise provides the stronger quantitative exponent in this restricted family.\\
+OpenAI 379.3 \cite{oa3793}; Anthropic AF-V01--02 \cite{anth} & Source lower bounds, not re-proved. The tile realizes a permanent of order proportional to the lattice side with a scalar projection.\\
+ProveIt logarithmic-girth hard-core paper \cite{highgirth} & A related signed transfer and numerical separation on constructed cubic bipartite high-girth graphs. The present topology is the full square lattice, the interactions are soft and identical, and the output may be only a fixed central marginal.\\
+ProveIt near-uniform assignment inference \cite{assignment} & A related one-marginal/Taylor-data transfer on constrained matching distributions. Here the center observable is recovered by translations, pins, and rational interpolation in a fixed spatial model.\\
+Classical Ising completeness \cite{vdb} & Universality via complex inhomogeneous couplings and fields. Our projection uses one real, nontrivial positive coupling everywhere, varies only activities, and proves a linear-side embedding.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fixed-coupling projection also implies ordinary border lower bounds for the polynomial $Z_{L,b}$ if the approximation model is coefficientwise formal Laurent-series approximation of the full polynomial: substituting constants and scalar multiples of variables preserves coefficientwise approximation, and multiplying by the inverse scalar recovers the permanent. Under the OpenAI premise this gives the quantitative bound for ordinary full-polynomial Zariski border complexity as well, since the projection is a linear map on the fixed finite-dimensional output polynomial space (or a degree-bounded coefficient space) and limits of circuit outputs remain limits after applying the substitution. The argument does not assert such a border bound for arbitrary approximate rational marginal circuits or for arbitrary unrelated high-degree output components. The finite Taylor theorem is an exact circuit statement.
+
+\subsection{What has and has not been established}
+The lower bound is superpolynomial but not exponential in $N$; ordinary row transfer gives an exact upper bound $2^{O(L)}\poly(L)$, so the exact exponent remains far from matched. The construction says nothing about $\mathsf P$ versus $\mathsf{NP}$, ordinary Turing time for exact rational inputs, or hardness of additive approximation. It does not concern the single univariate uniform-field specialization, which has much fewer independent inputs. It does not rule out special algorithms using nonalgebraic primitives or restricted discrete parameter sets. Very weak coupling may make the signed projection poorly conditioned, but conditioning is irrelevant for the stated nonuniform exact algebraic model.
+
+The source catalog \cite{catalog} (both package index and \texttt{web} index, including the OpenAI and Anthropic theoretical-computer-science sections) was inspected. Relevant adjacent packages were examined; the AxiomMath results are not dependencies. The catalog contains many further works not inspected in full. Targeted literature searches located the related Ising-completeness and planar-spin literature, but did not establish exhaustive novelty or priority. The exact transfer is a candidate research contribution relative to those inputs, not a claim that an independently recognized open conjecture has been solved. The constant grid routing $K$ is proven to exist but is not instantiated by the delivered code. The code's finite checks are supplementary, not a formal proof. The proofs and the distinction between the imported claims and the derived results are intended for independent scrutiny.
+
+\subsection{Further research questions}
+\begin{enumerate}
+\item Optimize the tile and explicitly route it on a small integer grid. Can the constant dilation be reduced substantially, or can an exact fixed-coupling construction avoid the intermediate hard-core model?
+\item Does a comparably strong lower bound hold for a fixed corner observable, with no ability to translate the queried site to the center? The present proof needs translations with padding on every side.
+\item Determine the smallest Taylor order (as a function of $N$) at which the lower bound appears. The order $2N$ used here comes from rational reconstruction, not from an optimality result.
+\item Can a meaningful exact bit-complexity bound, or an approximate arithmetic lower bound at explicitly specified exponentially small error, be derived with separate precision and conditioning estimates? Neither follows from the present exact argument.
+\item Characterize fixed unary activity restrictions (periodic, low-rank, few distinct values) that retain algebraic hardness. The present model allows independently variable fields.
+\end{enumerate}
+
+\section{Reproduction notes}
+The accompanying \texttt{verify.py} uses exact integer and rational arithmetic and NetworkX planarity checks. It compiles the Boolean factor network, replaces factor edges by signed equality paths, splits high-degree vertices according to a planar rotation, and contracts the resulting graph by variable elimination. An outer wheel is added to check the port order, together with connectivity of the graph after removing the four ports. The resulting tile has 719 vertices and 798 edges, maximum degree three and four outer leaves. The program tests all 16 port assignments at each of four weights $-3,0,1,5$; it also contracts full assembled one- and two-by-two tile networks with signed entries. In the two-by-two case the contracted graph before boundary pin leaves has 2872 vertices. It verifies the hard-core path identities for lengths 4 through 36 in steps of four, and the soft-path identity at four rational couplings. See \texttt{verification.json} for the recorded results. The additional \texttt{verify\_inference.py} checks translation and zero padding, rational recovery from 33 samples for each of four pinned marginal queries, their telescoping product, Taylor recovery at order eight, and a complete softening identity from a $2\times2$ to a $3\times3$ grid. Its output is \texttt{inference\_verification.json}. The code checks finite identities, not the asymptotic circuit theorem, the general interpolation or spatial mixing arguments, or the existence of the exact grid routing. Build this PDF with repeated invocations of \texttt{pdflatex paper.tex}.
+
+\begin{thebibliography}{9}
+\bibitem{oa3793} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, Nov. 24, 2026. Theorem 1.1, catalog family 379.3. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{Catalog statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex#L22-L32}{pinned source, main theorem}.
+\bibitem{oa3792} OpenAI, \emph{Paths, trees and grids separate Valiant's hierarchy}, Nov. 24, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.2-paths-trees-and-grids-separate-valiants.md}{Catalog family 379.2}.
+\bibitem{anth} Anthropic, arithmetic circuit lower bounds and VP versus VNP, statements AF-V01--02. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{Catalog}; \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}{pinned repository}.
+\bibitem{highgirth} ProveIt, \emph{Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs}, Nov. 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/logarithmic_girth_hardcore_circuits/paper.tex}{Package paper}.
+\bibitem{assignment} ProveIt, \emph{Exact local inference near the uniform assignment model}, Nov. 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/local_inference_hardness_2026-11-30/paper.tex}{Package paper}.
+\bibitem{vdb} M. Van den Nest, W. D\"ur and H. J. Briegel, Completeness of the classical 2D Ising model and universal quantum computation, \emph{Phys. Rev. Lett.} 100, 110501 (2008). \href{https://doi.org/10.1103/PhysRevLett.100.110501}{DOI}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem catalog} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, inspected Dec. 2, 2026. The web catalog identifies its source snapshots as of Dec. 1, 2026.
+\end{thebibliography}
+\end{document}

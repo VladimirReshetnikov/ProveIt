@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,enumitem}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\title{A sharp parity law for tensor-network complexity\\[3pt]
+\large Every maximum degree, arbitrary bond dimensions, and linear workspace}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the exact rectangular matrix multiplication exponent in the ProveIt web catalog, we determine the sharp worst-case exponent for contracting every fixed simple $K_4$-minor-free tensor network of maximum degree at most $\Delta$:
+\[
+W_\Delta=\Delta+\frac{\lfloor\Delta/2\rfloor^2}{4\lceil\Delta/2\rceil}.
+\]
+The exponent equals $9\Delta/8$ at even degree and has a strict, explicitly determined deficit at odd degree. The upper algorithm preserves the maximum tensor order, and a simple subdivided triangle realizes the matching lower bound against unrestricted arithmetic circuits. The catalog previously treated maximum degree three. A second theorem permits arbitrary bond dimensions and growing graphs: if $M$ is the largest local tensor volume and $S$ the total input volume, scalar contraction uses $O_\varepsilon(|V|M^{9/8+\varepsilon})$ field operations and $O(S)$ field-element workspace. This second theorem needs only the accepted square exponent $9/4$. All assertions are formal arithmetic statements; bit complexity is not identified with arithmetic complexity. The supplied exact checker independently tests the contraction reductions and integer exponent optimization.
+\end{abstract}
+\tableofcontents
+
+\section{What is proved, and what is imported}
+A tensor network attaches an array to each vertex of a graph and identifies one array index with each incident edge. Its scalar contraction sums the product of vertex entries over all edge labels. The arrays are explicit, independent input data; no low-rank or positivity promise is imposed.
+
+The new contributions are the all-degree class optimum in Theorem~\ref{thm:parity}, including its parity effect and unrestricted-circuit sharpness, and the uniform arbitrary-dimension theorem in Section~\ref{sec:arbitrary}. The mathematical input is the exact formal rectangular exponent claimed by the catalog's linked \texttt{rectangular\_exponent} theorem~\cite{scope,exact}. The proof uses this claim as requested, without rebuilding or independently validating its transitive Lean dependencies. Its square specialization is $\omega_F=9/4$ over every field.
+
+The closest catalog predecessors are the subcubic forbidden-minor classification~\cite{subcubic} and the block-network formulas~\cite{blocks}. General contraction-tree descriptions and time--space parameterization are classical background~\cite{ogorman}; the present result does not claim those methods as new. The exact matrix exponent supplies the arithmetic improvement, while the graph reduction and discrete optimization supply the new class theorem. All source links below are pinned to the inspected commits.
+
+\paragraph{Meaning of an exact exponent.}
+An exponent is an infimum: an upper bound with exponent $\alpha$ means that every fixed $\varepsilon>0$ permits $O(D^{\alpha+\varepsilon})$ operations. It does not promise the endpoint $O(D^\alpha)$. Constants may depend on the specified fixed parameters. A sharp worst-case exponent for a class is not an equality for every graph in that class.
+
+\input{tensor_core.tex}
+
+\section{Executable checks and their limits}
+The accompanying \texttt{code/verify\_tensor.py} implements the graph schedule and exact integer contractions. It uses ordinary dense multiplication to check the algebraic reductions, rather than an implementation of the imported fast multiplication theorem. Its recorded results are:
+\begin{itemize}
+\item Exact rational maximization of the rectangular formula over integer profiles for $1\le\Delta\le100$.
+\item Independent connected-branch-set tests for a $K_4$ minor on every connected graph in the graph atlas with two through seven vertices.
+\item Exact contraction and invariant verification on 320 accepted graphs, including 230 whose maximum degree is at least four; every output is compared with independent exhaustive edge-label summation.
+\item Seven additional unequal-dimension schedules and four unequal-dimension exact numeric contractions.
+\end{itemize}
+All checks passed. These finite checks validate the implementation, examples, and arithmetic identities. The general statements follow from the proofs above, and their nonclassical matrix-multiplication inputs remain the declared assumptions. The code is also a reusable reference scheduler; it is not presented as a practical fast-matrix-multiplication implementation.
+
+\begin{thebibliography}{9}
+\bibitem{scope} ProveIt, OpenAI family 379, \emph{Lean proofs and exact formalization scope}. Snapshot \texttt{32c005025df9}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Pinned scope note}.
+\bibitem{exact} OpenAI, \texttt{ExactExponent.lean}, theorem \texttt{rectangular\_exponent}. Snapshot \texttt{3344da59991e}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{Exact declaration and proof term}.
+\bibitem{subcubic} ProveIt research package, \emph{A forbidden-minor boundary for exact tensor contraction}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/packages/theoretical-computer-science/subcubic_tensor_complexity_2026-12-02/paper.tex}{Pinned paper}.
+\bibitem{blocks} ProveIt research package, \emph{Exact Exponents for Block Tensor Networks}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/packages/theoretical-computer-science/proveit_complexity_dec02/paper.tex}{Pinned paper}.
+\bibitem{ogorman} B. O'Gorman, \emph{Parameterization of Tensor Network Contraction}, TQC 2019, LIPIcs 135, 10:1--10:19. \href{https://doi.org/10.4230/LIPIcs.TQC.2019.10}{doi:10.4230/LIPIcs.TQC.2019.10}; \href{https://arxiv.org/abs/1906.00013}{arXiv:1906.00013}.
+\end{thebibliography}
+\end{document}

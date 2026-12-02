@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!50!black,citecolor=blue!45!black,pdftitle={Finite-precision arithmetic hardness on small rational test sets}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathbb A}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Perm}{\operatorname{Perm}}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\cl}[1]{\overline{#1}^{\,\mathrm{Zar}}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\calC}{\mathcal C}
+\title{Finite-precision arithmetic hardness on small rational test sets\\[3pt]\large A linear sampling law from border-circuit lower bounds}
+\author{Research note developed from the ProveIt theorem catalog}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the catalogued border-circuit lower bound AF-V02, we prove that the permanent and Hamiltonian-cycle polynomial of order $m$ cannot be approximated by size-$s$ arithmetic circuits, even on a common set of only $s+1$ positive rational matrices, for $s=m^{a(\log_2 m)^{1/3}}$ and a sufficiently small absolute $a>0$. The test set is drawn with probability at least $3/4$ by a simple independent grid sampler; each coordinate has $O(s^2)$ bits for a fixed positive box. A fully explicit, though very small, error threshold can be taken as $2^{-B}$ with $B=2^{O(s^3)}$. Constants in the competing circuits may be arbitrary complex numbers and their output degrees need not be bounded by the target degree. Conversely, any set of $k$ input points can be fitted exactly by a circuit of size at most $4m^2+3k-3$, so the minimum number of fixed test inputs certifying a positive gap is $\Theta(s)$ in the superpolynomial regime. The proof combines projective direction varieties, a degree-controlled random slicing argument, and integer linear algebra for quantitative separation. The general transfer theorem is independent of the particular hard polynomial.
+\end{abstract}
+\noindent\textbf{Status.} The recent source result is taken as correct, as requested. The transfers below are ordinary mathematical proofs, not a formal proof-assistant development. The novelty claim is limited to the specific combined sampling and quantitative separation results; no claim of exhaustive priority verification is made.
+\tableofcontents
+
+\section{Input, model, and main conclusions}
+Use the circuit model of the ProveIt catalog's AF-V02 \cite{catalog,anthropic}: input variable gates, arbitrary field-constant gates, and binary $+$ and $\times$ gates, all counted. The circuit is acyclic, with one output. No division, comparison, or branching is allowed. Repeated inputs to a gate are allowed. A size-$s$ circuit has at most $s$ gates in total. Write $\calC_s(N)$ for its polynomial outputs over $\C$ in $N$ variables. Real circuits are a subclass.
+
+\paragraph{Accepted input (AF-V02).} There are absolute $c>0$ and $m_0$ such that for $m\ge m_0$ each of
+\[
+ \Perm_m(X)=\sum_{\sigma\in S_m}\prod_{i=1}^m X_{i,\sigma(i)},\qquad
+ \HC_m(X)=\sum_{\substack{\sigma\in S_m\\\sigma\text{ is one cycle}}}\prod_{i=1}^m X_{i,\sigma(i)}
+\]
+requires more than $m^{c(\log_2 m)^{1/3}}$ gates even for approximation over $\C((t))$: the circuit output is $f+t h$, with all coefficients of $h$ in $\C[[t]]$. The source states this in every characteristic, with the usual characteristic-two exception for the permanent. Only characteristic zero is needed here. No numerical value of $c$ is assumed.
+
+\begin{theorem}[Finite-precision positive-matrix separation]\label{thm:main}
+Assume AF-V02. Fix $0<a<c$ and a nonnegative integer $b$. For every sufficiently large $m$, put
+\[
+ s=\left\lfloor m^{a(\log_2 m)^{1/3}}\right\rfloor.
+\]
+For either $f=\Perm_m$ or $f=\HC_m$ there is a common set of at most $s+1$ matrices $X^{(1)},\dots,X^{(s+1)}$ with rational entries in $[1,1+2^{-b}]$ such that every $g\in\calC_s(m^2)$ satisfies
+\begin{equation}\label{eq:main}
+ \max_j |g(X^{(j)})-f(X^{(j)})|\ \ge\ 2^{-B(m,s,b)}.
+\end{equation}
+Here $B$ is explicitly specified in Section~\ref{sec:gap}; for fixed $b$ it satisfies $B=2^{O(s^3)}$. The same estimate holds for $b\le s^{O(1)}$. Independent uniform sampling on the grid specified in Section~\ref{sec:sampling} succeeds with probability at least $3/4$, simultaneously against \emph{all} size-$s$ circuits, even if the competing circuit is chosen after seeing the sampled matrices. Grid entries use $O(s^2+b)$ bits each, and the sampling itself takes polynomial bit time in $m,s,b$ (with the box parameter charged by its numerical value).
+\end{theorem}
+
+\begin{theorem}[Sharp sampling order]\label{thm:sharp}
+For an arbitrary finite set $E\subseteq\C^N$ of $k\ge1$ distinct points and arbitrary target values on $E$, a circuit of size at most $4N+3k-3$ fits every target value exactly. Consequently, whenever $f\in\Z[x_1,\dots,x_N]$ has border size greater than $s$ and $s\ge8N$, the minimum cardinality of a subset of any box $[1,1+2^{-b}]^N$ on which all size-$s$ circuits have a common positive error gap is $\Theta(s)$. In particular this holds for both families in Theorem~\ref{thm:main}.
+\end{theorem}
+
+The error threshold here is an absolute error in complex modulus. The result is a separation in the algebraic circuit model, not a lower bound for all bit algorithms. It is much weaker in precision than a constant-error or polynomial-digit hardness theorem. The order $\Theta(s)$ is a statement about the number of fixed scalar evaluations, not the time required to compute the target values.
+
+\section{Parameter maps and the border hypothesis}\label{sec:param}
+We first treat any nonzero integer polynomial $f$ in $N\ge1$ variables with degree $d$ and coefficient $\ell^1$ norm $H_f=\norm{f}_1\ge1$. Suppose no size-$s$ Laurent-series circuit approximates it, where $s\ge1$. Define
+\begin{equation}\label{eq:params}
+ D=2^s,\qquad L=\max(d,D),\qquad T=(N+2s^2+2)^{s+2},\qquad \Delta=D^s.
+\end{equation}
+The coefficient space $W=\C[x_1,\dots,x_N]_{\le L}$ has finite dimension $M=\binom{N+L}{N}$, possibly enormous. No algorithm below materializes $W$ during random sampling.
+
+A circuit topology records the types of the gates, the variable indices, ordered predecessor pairs, and output index, but not the constants. Label gates in a topological order. For a circuit with $k\le s$ gates, at each position there are at most $N+1+2s^2$ choices, since a constant gate has one type. Summing over $k$ and output indices gives at most $s^2(N+1+2s^2)^s\le T$ topologies. For each topology $\tau$ with $p\le s$ constant gates, write the constants as independent parameters $u=(u_1,\dots,u_p)$. Evaluation over $\Z[u,x]$ gives the polynomial $g_\tau(u,x)$ and hence the coefficient map
+\[
+ \Phi_\tau:\C^p\longrightarrow W,\qquad u\longmapsto g_\tau(u,\cdot).
+\]
+The total degree in $(u,x)$ at any gate is at most $D$: leaves have degree at most one and every product at most doubles the maximum previous degree. In particular the coordinate polynomials of $\Phi_\tau$ have degree at most $D$ in $u$ and integer coefficients. This argument allows the output degree to be exponentially larger than $d$.
+
+\begin{lemma}[Algebraic closure implies Laurent approximation]\label{lem:curve}
+If $f\in V_\tau:=\cl{\Phi_\tau(\C^p)}$, then $f$ has an approximating circuit over $\C((t))$ of topology $\tau$.
+\end{lemma}
+\begin{proof}
+For $p=0$ the image is a point and the assertion is immediate. Otherwise take the closure $G$ of the graph of $\Phi_\tau$ in $\PP^p\times W$. Projection onto $W$ is proper, so its image is closed and equals $V_\tau$: it contains the image of the original graph, and $G$ lies in the inverse image of $V_\tau$. Choose $z\in G$ above $f$. The ordinary graph in $\A^p\times W$ is a dense open subset of the irreducible $G$.
+
+If $z$ is already in that open graph, a constant parameter assignment suffices. Otherwise choose an irreducible algebraic curve through $z$ meeting the open graph. For completeness, take an affine neighborhood $U$ of $z$ in $G$, and a finite Noether normalization $U\to\A^p$. The image of the closed bad locus in $U$ has dimension at most $p-1$. A line through the image of $z$ not contained in that bad image pulls back to a set having a curve component through $z$: Krull's height theorem gives local dimension at least one, and finiteness gives dimension at most one. Such a component maps onto the line and thus meets the good locus. Normalize this curve and choose a point above $z$. The local ring there is a discrete valuation ring with residue field $\C$; its completion is $\C[[t]]$ for a uniformizer $t$.
+
+The $p$ parameter coordinates are rational functions on the curve, hence belong to $\C((t))$ in this completion. The $M$ coordinates of its image in $W$ are regular at the chosen point and specialize to $f$. On the dense open graph they agree with the coefficients of the prescribed circuit, so the agreement holds in the function field and in its completion. All coefficients of the circuit output therefore have nonnegative valuation, with constant terms those of $f$. This is precisely a Laurent-series approximation with the same topology.
+\end{proof}
+
+In particular $f\notin V_\tau$ for every $\tau$. Each $V_\tau$ is also closed for the complex Euclidean topology, since it is the common zero set of polynomials. This establishes the relevant nonmembership without assuming that the image of a parameter map is itself closed.
+
+\section{Degree control and sampling}\label{sec:sampling}
+We use degree in its standard geometric sense: the degree of an irreducible projective variety of dimension $r$ is its intersection number with a general linear subspace of codimension $r$; for an affine variety use its projective closure. For reducible varieties below use the sum of the degrees of all distinct irreducible components (of all dimensions).
+
+\begin{lemma}[Image degree]\label{lem:degree}
+Let a polynomial map from $\A^p$ have coordinate degrees at most $D\ge1$. The degree of the affine image closure is at most $D^p$. The same bound holds for the projective image closure of a map $u\mapsto[F_1(u):\cdots:F_q(u)]$, defined on the nonempty open set where not all coordinates vanish, if each $F_i$ has degree at most $D$.
+\end{lemma}
+\begin{proof}
+Both images are irreducible. Write $r$ for the image dimension, at most $p$. For a general linear section of codimension $r$, its $\deg V$ intersection points are distinct and belong to the actual image: the image is constructible and contains a dense open set, and a general section avoids its complement. We may also take the points in the locus of generic fiber dimension $p-r$. Each fiber is locally closed. Cut the domain by $p-r$ common generic affine hyperplanes. They meet the fibers over these finitely many points in finite nonempty sets: a general complementary linear section of the projective closure of each fiber meets its top-dimensional components and avoids their boundary. The pulled-back target equations have degree at most $D$ (linear combinations of the coordinates, including constants in the affine case). The sliced points are isolated solutions of $r$ equations of degree at most $D$ and $p-r$ linear equations. Even if additional components lie outside the map's domain, the affine B\'ezout bound for isolated solutions gives at most $D^r$ such points. Since there is at least one per target point, $\deg V\le D^r\le D^p$. The case $r=0$ follows directly, since a nonempty irreducible zero-dimensional image is one point.
+\end{proof}
+
+For each topology, consider the projective direction variety
+\begin{equation}\label{eq:dir}
+ Z_\tau=\cl{\{[\Phi_\tau(u)-f]: u\in\C^p\}}\subseteq\PP(W).
+\end{equation}
+The difference never vanishes by Lemma~\ref{lem:curve}. The dimension of $Z_\tau$ is at most $p\le s$, and its degree at most $D^p\le\Delta$ by Lemma~\ref{lem:degree}. Set $Z=\bigcup_\tau Z_\tau$. Its total component-degree is at most $T\Delta$, even if some components are redundant.
+
+For any $x\in\C^N$, let $\ell_x:W\to\C$ be the linear evaluation functional $h\mapsto h(x)$, and let $H_x$ be the corresponding projective hyperplane. Our goal is to choose $s+1$ inputs such that
+\begin{equation}\label{eq:avoid}
+ Z\cap H_{x^{(1)}}\cap\cdots\cap H_{x^{(s+1)}}=\varnothing.
+\end{equation}
+Use the following explicitly specified grid. For the integer box parameter $b\ge0$, put
+\begin{equation}\label{eq:grid}
+ Q=2^{\lceil\log_2(4(s+1)T\Delta L)\rceil},\qquad P=2^b Q,\qquad
+ \mathcal G=\{1+j/P:0\le j<Q\}.
+\end{equation}
+The grid is contained in $[1,1+2^{-b}]$. Draw the $s+1$ vectors independently and uniformly from $\mathcal G^N$.
+
+\begin{lemma}[Random slicing of a union of direction varieties]\label{lem:slice}
+With probability at least $3/4$, the sampled points satisfy \eqref{eq:avoid}.
+\end{lemma}
+\begin{proof}
+Suppose the previous hyperplanes did not contain any irreducible component of the corresponding successive intersections. At every successful cut the dimension of each surviving component decreases by one. The sum of component degrees does not increase, by the projective hyperplane-section degree formula (for a positive-dimensional irreducible component it is at most its degree after ignoring multiplicities; a zero-dimensional component not contained in the hyperplane disappears). Thus there are at most $T\Delta$ irreducible components at each successful stage.
+
+In each nonempty component choose one point $[h]$, with $h$ a nonzero polynomial of degree at most $L$. If $H_x$ contains that component, then $h(x)=0$. By the Schwartz--Zippel bound for a finite subset of $\C$ (proved by induction on the variable count using the univariate root bound), the conditional probability of this event is at most $L/Q$ for each component. A union bound gives failure probability at most $T\Delta L/Q$ at the next stage, irrespective of the previous successful choices. Over $s+1$ independent stages the probability of any failure is at most $(s+1)T\Delta L/Q\le1/4$. On success dimension at most $s$ drops at every nonempty stage, so the final intersection is empty.
+\end{proof}
+
+\begin{lemma}[Projection preserves exclusion]\label{lem:projection}
+For a set of points satisfying \eqref{eq:avoid}, define $E:W\to\C^{s+1}$ by $E(h)=(h(x^{(j)}))_j$. For each topology, $E(f)$ is outside the Zariski closure of $E\Phi_\tau(\C^p)$.
+\end{lemma}
+\begin{proof}
+On the compact set of unit vectors representing $Z$ in the coefficient Euclidean norm, $\norm{E(h)}_2$ has a positive minimum $\lambda$ by \eqref{eq:avoid}. Thus for all $u$,
+\[
+ \norm{E(\Phi_\tau(u)-f)}_2\ge \lambda\norm{\Phi_\tau(u)-f}_2.
+\]
+The Euclidean distance of $f$ to the closed $V_\tau$ is positive, so $E(f)$ is not in the Euclidean closure of the projected image. For a polynomial map over $\C$, its constructible image contains a nonempty Zariski open subset of its irreducible image closure (Chevalley's theorem). Such an open subset is Euclidean dense in the closure: every proper algebraic subset has empty relative Euclidean interior in an irreducible complex variety, by the dimension theorem, or equivalently by density of the smooth locus and the complex analytic identity theorem there. Hence Euclidean and Zariski closures of the image coincide. This proves the claim.
+\end{proof}
+
+\paragraph{Alternative algebraic argument.} One can avoid the constructible-to-Euclidean closure fact as follows. Apply the graph curve argument of Lemma~\ref{lem:curve} to the projected map at $E(f)$ to obtain parameter Laurent series. Then $v(t)=\Phi_\tau(u(t))-f$ is a Laurent-series vector. If $v$ is nonzero, let $t^e h$ be its first nonzero term. The point $[h]$ is in $Z_\tau$, by homogenizing the equations of that projective variety and taking constant terms after scaling. Since $E(v)\in t\C[[t]]^{s+1}$, $e\le0$ would imply $E(h)=0$, forbidden by \eqref{eq:avoid}. Thus $e\ge1$ (or $v=0$), giving a size-$s$ Laurent approximation to $f$, a contradiction. This also checks that arbitrary parameter poles cannot escape the argument.
+
+\section{An explicit arithmetic separation bound}\label{sec:gap}
+The compactness proof alone gives no computable numerical scale. We now obtain a uniform, explicit gap using equations over the integers. These arguments apply to arbitrary fixed choices of sampled inputs satisfying \eqref{eq:avoid}.
+
+\begin{lemma}[Low-degree equation separating an exterior point]\label{lem:sepdegree}
+Let $V\subseteq\A^q_\C$ be nonempty, irreducible, closed, of degree $\delta$, and let $y\notin V$. There is a polynomial $F\in\C[Y_1,\dots,Y_q]$ of degree at most $\delta$ with $F|_V=0$ and $F(y)\ne0$.
+\end{lemma}
+\begin{proof}
+Let $r=\dim V<q$. In $\PP^q$ choose a projective linear space $J$ of dimension $q-r-1$ through $y$ disjoint from the projective closure $\overline V$. Such a $J$ exists: project the latter from the exterior point $y$ onto the space of directions $\PP^{q-1}$, where its image has dimension at most $r$, and choose a general space of dimension $q-r-2$ avoiding that image. If $q=r+1$, simply take $J=\{y\}$. Use $J\cap\{Y_0=0\}$ as the center of linear projection to $\PP^{r+1}$ (the center is empty in the latter case). The center is disjoint from $\overline V$, so projection is a morphism on it with finite fibers: a positive-dimensional projective subvariety of any fiber's linear space would meet the center, which is a hyperplane in that space. Its image is a closed irreducible hypersurface of degree at most $\delta$. Indeed, pulling back a general complementary linear section of the image gives a linear section of the source with at least one point per image point; finite fibers and B\'ezout give the inequality. The fiber through $y$ is $J$, so the image does not contain the projection of $y$. Take a homogeneous defining equation of the image hypersurface, compose with the linear projection, and dehomogenize in the original affine chart. Its degree is at most $\delta$ and it has the required vanishing and nonvanishing.
+\end{proof}
+
+\begin{lemma}[Integer coefficient separator]\label{lem:height}
+Let $F=(F_1,\dots,F_q):\C^p\to\C^q$ have integer coordinate polynomials of degree at most $D$, each with coefficient $\ell^1$ norm at most an integer $A\ge1$. Suppose $y\in\Z^q$ is outside the image closure. For any integer $\Delta\ge D^p$ and $R\ge\binom{p+D\Delta}{p}$ there is an integer polynomial $J$ in $q$ variables satisfying
+\[
+ \deg J\le\Delta,\qquad J(F(u))\equiv0,\qquad J(y)\in\Z\setminus\{0\},\qquad
+ \norm{J}_1\le (R+1)! A^{\Delta R}.
+\]
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:degree} and \ref{lem:sepdegree} there is a complex equation of degree at most $\Delta$ separating $y$. Consider the integer matrix $M_0$ whose columns are coefficient vectors of $F^\alpha$ for all $|\alpha|\le\Delta$ and whose rows are the monomials in $p$ variables of degree at most $D\Delta$. There are at most $R$ rows. Every entry has absolute value at most $A^\Delta$ by multiplicativity of the coefficient-norm bound. The kernel describes exactly the equations of degree at most $\Delta$. Evaluation at $y$ is the linear functional with entries $y^\alpha$; it does not annihilate this kernel.
+
+Let $r_0$ be the rank of $M_0$. Choose $r_0$ basis columns and $r_0$ rows on which they form a nonsingular minor. For each nonbasis column express the linear dependence on the basis columns by Cramer's rule, clearing the common denominator. Each such relation is an integer kernel vector supported on at most $r_0+1$ columns, with every entry bounded by $r_0! A^{\Delta r_0}$ by the determinant expansion. They span the complex kernel, since each has a nonzero entry in its own nonbasis column and zeros in all other nonbasis columns. At least one relation has nonzero evaluation at $y$. Its coefficient norm is at most $(r_0+1)! A^{\Delta r_0}\le (R+1)! A^{\Delta R}$. This also works with the empty minor convention when the rank is zero. The nonzero evaluation is an integer.
+\end{proof}
+
+Now fix good grid points. In the projected coordinate space set
+\[
+ F_{\tau,j}(u)=P^L g_\tau(u,x^{(j)}),\qquad y_j=P^L f(x^{(j)}).
+\]
+These are integer polynomials and integer target coordinates, because all input coordinates have denominator dividing $P$, the polynomials before substitution have integer coefficients, and the $x$-degree is at most $L$. The parameter degree remains at most $D$. The coefficient norm of $g_\tau(u,x^{(j)})$ is at most $2^D$: a leaf has norm at most $2$, additions at most double the larger norm, and multiplication multiplies the two norms. Induction at gate $i$ bounds the norm by $2^{2^{i-1}}$. Moreover $|f(x^{(j)})|\le H_f 2^d$. Define the following integers, independent of topology and good sample:
+\begin{equation}\label{eq:bounds}
+ A=P^L 2^{D+L}H_f,\qquad R=(D\Delta+s+1)^s,\qquad K=(R+1)! A^{\Delta R}.
+\end{equation}
+Then $\norm{F_{\tau,j}}_1\le A$, $|y_j|\le A$, and $R\ge\binom{p+D\Delta}{p}$ for every $p\le s$. By Lemma~\ref{lem:projection} and the invertible scaling by $P^L$, the target is outside each scaled image closure. Lemma~\ref{lem:height} supplies an integer separator $J_\tau$ with coefficient norm at most $K$, degree at most $\Delta$, and $|J_\tau(y)|\ge1$.
+
+\begin{theorem}[Explicit gap; general transfer]\label{thm:gap}
+With probability at least $3/4$ the sample from \eqref{eq:grid} satisfies, simultaneously for all $g\in\calC_s(N)$,
+\begin{equation}\label{eq:eta}
+ \max_j |g(x^{(j)})-f(x^{(j)})|\ \ge\ \eta,
+ \qquad \eta=\frac{1}{P^L\Delta (A+1)^\Delta K}.
+\end{equation}
+This assumes only that the integer target $f$ has Laurent border size greater than $s$; all constants in $g$ may be complex. In particular $2^{-B}$ is a valid gap, where
+\begin{align}\label{eq:B}
+ B={}&2+L\lceil\log_2 P\rceil+(R+1)\lceil\log_2(R+1)\rceil\notag\\
+    &+\Delta R\lceil\log_2 A\rceil+\lceil\log_2\Delta\rceil
+       +\Delta\lceil\log_2(A+1)\rceil .
+\end{align}
+\end{theorem}
+\begin{proof}
+It suffices to prove \eqref{eq:eta} for a good sample. Write $g=g_\tau(u,\cdot)$, let $z=F_\tau(u)$, and let $e=\max_j|z_j-y_j|$. If the unscaled error is less than $\eta$, then $e<P^L\eta\le1$; consequently $\max_j|z_j|\le A+1$. For a monomial of degree $k\ge1$, telescope a product of $k$ factors, changing one factor at a time. This bounds the difference between its values at $y,z$ by $k(A+1)^{k-1}e$ (repetitions cause no problem). The constant term cancels. Thus
+\[
+ 1\le |J_\tau(y)-J_\tau(z)|\le K\Delta(A+1)^\Delta e<1,
+\]
+a contradiction. The logarithmic formula uses $(R+1)!\le(R+1)^{R+1}$ and rounds each term upwards, so $2^{-B}\le\eta$. Lemma~\ref{lem:slice} gives the probability guarantee.
+\end{proof}
+
+\section{Applications and optimal sampling order}
+\subsection{Permanent and Hamiltonian cycles}
+Apply Theorem~\ref{thm:gap} to $N=m^2$, $d=m$, and $H_f=m!$ for the permanent (or $(m-1)!$ for Hamiltonian cycles for $m\ge2$). The AF-V02 premise gives border size $>s$ for $s$ as in Theorem~\ref{thm:main}. Both use the same grid parameters; the theorem separately gives probability $3/4$ for each target. To have a single good sample for both with probability at least $3/4$, double the factor $4$ in \eqref{eq:grid} and use the union bound, or use the original grid for probability at least $1/2$ for simultaneous success.
+
+For large $m$, $s\ge m^2$, so $L=D=2^s$ and
+\begin{align*}
+ \log_2 T &= O(s\log(N+s))=O(s\log s),\\
+ \log_2 Q &= O(s^2+s\log(N+s)+\log L)=O(s^2),\\
+ \log_2\Delta &=s^2,\qquad \log_2 R=O(s^3),\\
+ \log_2 A &=L\log_2 P+D+L+\log_2 H_f
+           =2^{O(s)}(b+1)\,s^{O(1)}.
+\end{align*}
+Inserting these into \eqref{eq:B} gives $B\le 2^{O(s^3)}(b+1)$, which proves the claimed bound for fixed $b$ and polynomially growing $b$. Each sample coordinate $1+j/P$ has numerator and denominator of $O(s^2+b)$ bits. Drawing the $N(s+1)$ grid coordinates requires exactly $N(s+1)\log_2 Q$ unbiased random bits and polynomial bit time in $N,s,b$. Computing $Q$ needs only integer arithmetic on integers of $O(s^2+s\log(N+s)+\log(d+2))$ bits. This operation does not require knowing any separator, testing the sampled set, or evaluating $f$.
+
+For positive matrices in this box each target is positive and at most $2^m m!$. Hence there is also a relative-error lower bound: some test point has $|g-f|/f\ge 2^{-B}/(2^m m!)$, still of the form $2^{-2^{O(s^3)}}$ for fixed $b$. Taking $b$ polynomially large permits boxes shrinking rapidly to the all-ones matrix. No comparison of roundoff during arithmetic evaluation is assumed; the error bound is about the polynomial output itself.
+
+\subsection{Proof of the sampling lower bound}
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Choose a linear form $\ell(x)=\sum_{i=1}^N a_i x_i$ separating the $k$ distinct points: the bad coefficient choices are a finite union of proper hyperplanes, so a good choice exists. The same assertion holds over $\mathbb R$ for real points. By univariate interpolation there is a degree-$\le k-1$ polynomial $p$ with $p(\ell(x))$ equal to every prescribed value. Computing $\ell$ uses $N$ variables, $N$ constants, $N$ multiplication gates, and $N-1$ additions, at most $4N-1$ gates. Horner evaluation of $p$ adds at most $k$ constant gates and $2(k-1)$ operation gates, at most $3k-2$ more. Thus the total is at most $4N+3k-3$. Duplicated sample points may be removed if they have consistent target values, as they do for evaluations of any function.
+
+If $4N+3k-3\le s$, the interpolating circuit fits $f$ exactly, so no positive gap can be certified by that set, irrespective of how its points were chosen. When $s\ge8N$, this excludes sets of size at most $\lfloor(s-4N+3)/3\rfloor=\Omega(s)$. Theorem~\ref{thm:gap} supplies an upper bound of $s+1$ rational points in the desired box. Together these establish $\Theta(s)$. For the permanent and Hamiltonian cycle choices, $s/m^2\to\infty$, so the bounds specialize as asserted.
+\end{proof}
+
+\subsection{Deterministic existence and a finite construction}
+The proof also gives a terminating deterministic construction, not an efficient derandomization. Enumerate all $(s+1)$-tuples of grid points. For each topology and tuple compute the integer polynomial map $F_\tau$ and an elimination basis for the ideal generated by $Y_j-F_{\tau,j}(u)$ in $\Q[u,Y]$. The elimination ideal in $\Q[Y]$ defines the image closure after extending scalars to $\C$ (the standard elimination theorem). Evaluate its generators at the integer target $y$. If at least one is nonzero for each topology, accept the tuple. This criterion is exact, the good samples pass it, and the finite enumeration terminates. For any accepted tuple the integer-separator argument proves the same quantitative gap; the direction-avoidance condition is only a sufficient criterion used for the random analysis. This construction may have enormous time and space requirements. In particular the theorem is not an efficient algorithm for recognizing a good sampled tuple, a black-box PIT construction for all targets at once, or a way to evaluate the permanent efficiently.
+
+\section{Audit, comparison, and further research}
+\paragraph{What is imported.} The only recent hard-polynomial premise is AF-V02 from the ProveIt web catalog, corresponding to the Anthropic \emph{VP $\ne$ VNP over every field} development. The degree, slicing, interpolation, and integer-height steps use classical elementary algebra or standard algebraic geometry. In particular we do not need the recent results on matrix multiplication, SAT, or exact determinantal complexity. The general transfer holds unconditionally for any polynomial known to be outside the appropriate Laurent border class.
+
+\paragraph{What is added.} Border nonmembership alone is a statement about coefficientwise infinitesimal approximation, or (over $\C$) limits. It does not exhibit how many fixed evaluations suffice, a rational grid with bounded encoding, a success probability against all possible constant choices, or an explicit lower bound on finite error. The new derivation supplies all four, and the interpolation argument pins down the order of sample complexity. Parameterized polynomial images are standard in algebraic lower bounds and elusive-function research \cite{raz,narayanan}; we do not claim novelty for that method itself. The catalog scan and targeted literature searches did not reveal the precise joint theorem with $s+1$ positive rational probes, arbitrary high-degree size-bounded approximants, an explicit gap, and an order-matching sample lower bound. That is not a comprehensive priority search.
+
+\paragraph{Limitations.} The precision bound is exceptionally weak: $B$ is the number of bits of error precision, not the reciprocal error, and is exponential in $O(s^3)$. Nothing here proves hardness at inverse-polynomial, constant, or even $2^{-\mathrm{poly}(m)}$ error. Circuit gates are exact field operations, not arbitrary numerical algorithms. Neither random sampling nor the existence of a positive gap supplies a practical certificate without target evaluations and a suitable proof of exclusion. In particular no Boolean time-complexity separation or bit-complexity lower bound is claimed. The source's asymptotic constant $c$ is not explicit here; the construction can be used for any $s$ for which border nonmembership is established. No Lean proof or replay of the imported theorem has been performed.
+
+\paragraph{Further research questions.} (1) Can the degree/height bound be lowered to $B=\mathrm{poly}(m,s)$, perhaps by exploiting explicit equations behind AF-V02 instead of general elimination? (2) Can the random grid be replaced by a deterministic polynomial-time construction of $O(s)$ probes, without knowing the target's coefficient vector? (3) Can the factor between the interpolation lower bound and $s+1$ be closed in the counted-gate model? (4) Can division gates be allowed without requiring an exponentially larger circuit to clear denominators, while still permitting arbitrarily small poles near the test box? (5) Can analogous quantitative sampling results be established for tensor border rank or restricted positive semidefinite factorizations?
+
+\paragraph{Reproducibility.} The accompanying \texttt{verify.py} uses exact symbolic/rational arithmetic on small illustrative instances: topology enumeration, a separating integer relation, the failure of exact nonmembership to imply border nonmembership, and an interpolation lower-bound example. It also checks explicit integer bounds on a toy parameter choice. It is a consistency test, not a verification of the asymptotic theorem or a replacement for its proof.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{docs/theorems}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{AF-V02 statement} and \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/README.md}{model and source links}. Read 2 December 2026. Statement catalog blob hashes are recorded in the source notes.
+\bibitem{anthropic} Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, pinned source \href{https://github.com/anthropics/formal-math/tree/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp}{vp-vnp} (\texttt{Statement.lean}, \texttt{Solution.lean}, paper), as cited in the catalog. Assumed input, not independently replayed.
+\bibitem{raz} R. Raz, \emph{Elusive functions and lower bounds for arithmetic circuits}, Theory of Computing 6 (2010), 135--177. Background on low-dimensional polynomial parameter maps.
+\bibitem{narayanan} A. K. Narayanan, \emph{Arithmetic circuit lower bounds from sumset expansion}, \href{https://eccc.weizmann.ac.il/report/2026/138/}{ECCC TR26-138}, revision 1, 24 November 2026. Related background on elusiveness, not an input to our proof.
+\bibitem{ag} R. Hartshorne, \emph{Algebraic Geometry}, Springer, 1977. Standard background for the algebraic-geometric facts used here (dimension, projective properness, degree, and normalization).
+\end{thebibliography}
+\end{document}

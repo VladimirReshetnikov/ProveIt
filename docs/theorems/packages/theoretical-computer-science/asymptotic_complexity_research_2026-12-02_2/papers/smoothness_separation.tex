@@ -1,0 +1,446 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\perm}{\operatorname{perm}}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\jet}{\mathcal J}
+\newcommand{\dcsize}{\underline L^{[d]}_{\R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\PsiN}{\frac{(\log n)^2}{(\log\log n)^2}}
+\newcommand{\repo}{32c005025df9c00675e0ad566e1e9a67ec246f94}
+\title{Exact smooth computation is almost nowhere cheap\\[3pt]
+\large Permanent lower bounds, continuous superposition, and a quantitative derivative barrier}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive an explicit complexity separation from the permanent circuit lower bound catalogued in ProveIt, accepting that result as an input. For every fixed gate arity, exact evaluation of the $n\times n$ permanent on a set of positive Lebesgue measure requires
+$\exp(\Omega((\log n)^2/(\log\log n)^2))$ gates even when each gate is an arbitrary $C^n$ function. The conclusion survives independent randomization, countably many measurable branches, free branch selection, and variable running time: below the threshold the probability of an exact successful output is zero for every absolutely continuous input law. The new transfer uses a density point of the successful set, followed by an explicit Taylor-coefficient compiler.
+
+In the same generous scalar-gate model, Kolmogorov's classical theorem gives exact continuous representations using at most $4n^4+4n^2$ gates. Every positive uniform value tolerance is attainable with the same gate bound using polynomial unary primitives. However, small smooth approximants cannot approach the permanent in $C^n$. More quantitatively, if a small $C^{n+1}$ circuit has uniform value error at most $\varepsilon$ on $[1,2]^{n^2}$, some derivative of order $n+1$ has supremum norm at least $c_{n,s,r}\varepsilon^{-1/n}$ for all sufficiently small $\varepsilon$. The constant is positive but not explicitly estimated. Complete transfer proofs, exact verification code, precise source dependencies, and the scope of the novelty claim are provided.
+\end{abstract}
+\begingroup\small\setcounter{tocdepth}{1}\tableofcontents\endgroup
+
+\section{The separation and its interpretation}
+Write
+\[
+ F_n(A)=\perm_n(A)=\sum_{\pi\in S_n}\prod_{i=1}^n A_{i,\pi(i)},
+ \qquad N=n^2,
+ \qquad K_n=[1,2]^N.
+\]
+Thus $F_n$ is one explicitly given homogeneous polynomial of degree $n$ in $N$ variables. No choice of a generic or nonconstructive target is involved.
+
+A scalar gate receives at most $r$ previously available real values and returns one real value. Its function can depend arbitrarily on the dimension, target, and desired accuracy. Its description length and the cost of evaluating that function internally are not charged. Addition is a binary gate. This deliberately generous model isolates the consequences of regularity and bounded arity.
+
+\begin{theorem}[Main separation]\label{thm:headline}
+Accept the algebraic lower bound in Assumption~\ref{ass:source}. For every fixed integer $r\ge2$ there exist $\gamma>0$ and $n_0$ such that, for $n\ge n_0$, let
+\[
+ S_n=\left\lfloor\exp\!\left(\gamma\PsiN\right)\right\rfloor.
+\]
+The following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every countably branching, possibly randomized algorithm whose successful execution branches are locally $C^n$ circuits of arity at most $r$ has
+\[
+ \Prob\{\text{exact output }F_n(A)\text{ using at most }S_n\text{ scalar gates}\}=0
+\]
+under every absolutely continuous law of $A$, independent of its randomness.
+\item On $K_n$, $F_n$ has an exact circuit of continuous unary gates and binary additions with at most $4n^4+4n^2$ gates. For every $\varepsilon>0$, it has an approximation $G_\varepsilon$ with
+\[
+ \norm{G_\varepsilon-F_n}_{\infty,K_n}\le\varepsilon
+\]
+and the same gate bound, with every unary gate a polynomial.
+\item There are constants $\kappa_{n,r},\varepsilon_{n,r}>0$ such that every $C^{n+1}$ circuit $G$ on a neighborhood of $K_n$, of arity at most $r$ and with at most $S_n$ gates, satisfies
+\[
+ \norm{G-F_n}_{\infty,K_n}\le\varepsilon\le\varepsilon_{n,r}
+ \quad\Longrightarrow\quad
+ \max_{|\alpha|=n+1}\norm{D^\alpha G}_{\infty,K_n}
+ \ge\kappa_{n,r}\varepsilon^{-1/n}.
+\]
+In particular, such circuits cannot converge to $F_n$ in $C^n$.
+\end{enumerate}
+\end{theorem}
+
+The hypotheses in (i) are made exact in Section~\ref{sec:model}; they include piecewise smooth primitives with countably many smooth extensions. The derivative claim in (iii) concerns a globally smooth output circuit. It is not asserted for an arbitrary discontinuous branch selection.
+
+The distinction between (ii) and (iii) matters. In (ii), an entire univariate polynomial of potentially very large degree is treated as one gate. The approximation statement therefore does not give a polynomial-time Turing algorithm, a finite-bit algorithm, or a practical neural-network training method. It proves a genuine separation in one consistent nonuniform scalar-gate model: exact smooth representation has a superpolynomial gate cost, while arbitrary positive value accuracy does not. The amount of differentiation required in the lower bound grows with $n$.
+
+\section{Accepted algebraic input and provenance}\label{sec:source}
+For a homogeneous degree-$d$ polynomial $F\in\R[X_1,\ldots,X_N]$, let $\dcsize(F)$ be its \emph{degree-component border size}. For each integer $h$, take the coefficient vectors of degree-$d$ components of outputs of arithmetic circuits with at most $h$ binary addition, subtraction, and multiplication gates. Scalar constants and variables are free. Take their Zariski closure over $\C$. The least $h$ for which this closure contains $F$ is $\dcsize(F)$. Allowing arbitrary components of other degrees makes this model at least as permissive as ordinary exact or border computation.
+
+\begin{assumption}[Imported lower bound, accepted]\label{ass:source}
+There are $c>0$ and $n_0$ such that, for every $n\ge n_0$,
+\begin{equation}\label{eq:source}
+ \underline L^{[n]}_{\R}(\perm_n)
+ \ge \exp\!\left(c\PsiN\right).
+\end{equation}
+The same bound holds for $\HC_n$, the sum over permutations having exactly one cycle.
+\end{assumption}
+
+This is the characteristic-zero specialization of the theorem entitled ``Unrestricted arithmetic circuits,'' labelled \texttt{thm:main}, in OpenAI family 379.3~\cite{openai,catalog}. Its catalogued statement holds over every field for $\HC_n$ and outside characteristic two for the permanent. Only the real case is used here. No hypothesis concerning the source's ``ports'' dichotomy is added or silently removed: the unconditional theorem \texttt{thm:main}, rather than its conditional low-degree refinement, is the input.
+
+The ProveIt snapshot inspected is
+\begin{center}\small\texttt{\repo}.\end{center}
+Its web catalog pins the OpenAI source to
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+The user requested that the claimed source results be accepted as correct. Accordingly, the proofs below establish implications from~\eqref{eq:source}; they do not re-prove or independently certify that imported arithmetic lower bound.
+
+The catalog also contains an earlier superpolynomial border lower bound of the form $n^{c(\log n)^{1/3}}$ in Anthropic AF-V02~\cite{anthropic}. Substituting that weaker input throughout gives the corresponding weaker exponent without changing any transfer argument.
+
+\section{Smooth circuits and countable branch selection}\label{sec:model}
+\begin{definition}[Local smooth scalar circuit]
+A local $C^d$ circuit at $a\in\R^N$ is a finite directed acyclic scalar computation. Its inputs are the coordinates and arbitrary real constants. Each of its $s$ gates has arity at most $r$ and is $C^d$ on an open neighborhood of the tuple it receives when the input is $a$. The resulting output is therefore $C^d$ near $a$. The circuit need not be defined or regular at a common distinguished point such as the origin.
+\end{definition}
+
+A computation on an open set $U$ is locally smooth there if all of its gates meet this condition at every point of $U$. Circuit topologies, constants, and gate functions may depend on $n$. Taylor derivatives of gate functions will enter an existence proof as scalar constants; the theorem does not require effective oracle access to those derivatives.
+
+\begin{definition}[Countably branching model]
+After an independent random seed $\omega$ is fixed, a finite successful execution is selected from a countable collection of branch descriptions. For each description $j$ there are a measurable input set $E_{\omega,j}$, an open set $U_{\omega,j}$ containing that set, and a scalar circuit $g_{\omega,j}$ that is locally $C^d$ on $U_{\omega,j}$. On $E_{\omega,j}$, the returned value equals $g_{\omega,j}$. The charged cost is the number of scalar gates on that branch. All relevant success and cost events are measurable.
+\end{definition}
+
+The selection rule may be any measurable countable choice and is not charged. Thus ordinary comparisons are included, and even giving control flow extra power cannot invalidate the lower bound. Arbitrarily long but finite sequences of countable choices still give only countably many branch descriptions. Variable running time is allowed. The model excludes a primitive that uses a real input to choose an arbitrary member of an uncountable table of unrelated functions or constants; such an operation is not countable branch selection.
+
+Continuous randomness is permitted: after fixing the seed, its sampled values are arbitrary scalar constants. Independence of the input law is essential for the final product-measure argument.
+
+\begin{remark}[Nonsmooth primitives that are included]
+Absolute value, minimum, maximum, and ReLU have finitely many polynomial branch extensions. The floor function has countably many constant branch extensions, including at integer boundaries. They can therefore be included by resolving their branches first. No differentiability of these original piecewise functions at a boundary is required. What is needed is a smooth extension of the \emph{selected branch formula}. Arbitrary oscillatory continuous primitives without such a countable smooth description belong to the upper-bound model of Section~\ref{sec:continuous}, not automatically to the lower-bound model.
+\end{remark}
+
+\section{A density point determines every finite Taylor coefficient}
+The first step avoids assumptions about an open successful region or a common center at which all branches remain regular.
+
+\begin{lemma}[Density-point jet agreement]\label{lem:density}
+Let $u$ be $C^d$ on an open set $U\subseteq\R^N$, with $d\ge1$. Let $E\subseteq U$ be measurable, and suppose $u=0$ on $E$. At every Lebesgue density-one point $a\in E$,
+\[
+ D^\alpha u(a)=0\qquad (|\alpha|\le d).
+\]
+Consequently, if two $C^d$ functions agree on a set of positive measure, their Taylor polynomials through degree $d$ agree at some point of that set.
+\end{lemma}
+\begin{proof}
+The zeroth derivative vanishes because $a\in E$. Suppose some derivative through order $d$ does not vanish, and let $k\ge1$ be the least such order. Taylor's theorem gives
+\[
+ u(a+h)=P_k(h)+o(\norm h^k),\qquad
+ P_k(h)=\sum_{|\alpha|=k}\frac{D^\alpha u(a)}{\alpha!}h^\alpha,
+\]
+where $P_k$ is a nonzero homogeneous polynomial. There is a point on the unit sphere at which $P_k$ is nonzero. Continuity supplies an open spherical patch $V$ and $b>0$ with $|P_k(v)|\ge b$ for $v\in V$. The Taylor remainder is uniform as $h\to0$. Hence for all sufficiently small $\rho>0$ and every $v\in V$,
+\[
+ |u(a+\rho v)|\ge (b/2)\rho^k>0.
+\]
+The cone generated by $V$ occupies a fixed positive fraction of every sufficiently small ball about $a$ and misses $E$. This contradicts density one. The final assertion follows from the Lebesgue density theorem applied to the agreement set.
+\end{proof}
+
+Only an elementary property of nonzero homogeneous polynomials is used: there is an open cone on which the polynomial is bounded away from zero after normalization. No analyticity, identity theorem, semialgebraicity, or geometric information about the branch sets is needed.
+
+\section{An explicit compiler for smooth Taylor coefficients}\label{sec:compiler}
+For a $C^d$ function $g$ near $a$, denote its homogeneous degree-$d$ Taylor polynomial by
+\[
+ \jet^d_a g(X)=\sum_{|\alpha|=d}\frac{D^\alpha g(a)}{\alpha!}X^\alpha.
+\]
+For every homogeneous degree-$d$ polynomial $F$, translation leaves its top homogeneous part unchanged:
+\begin{equation}\label{eq:translation}
+ \jet^d_a F(X)=F(X)\qquad\text{for every }a.
+\end{equation}
+Indeed, the coefficient of $t^d$ in $F(a+tX)$ is $F(X)$.
+
+Define the explicit overhead
+\begin{equation}\label{eq:Q}
+ Q(d,r)=4(r+1)(d+1)^2\binom{d+r}{r}.
+\end{equation}
+
+\begin{lemma}[Bounded-arity jet compiler]\label{lem:compiler}
+If $g$ is computed by a local arity-$r$ $C^d$ circuit with $s$ gates at $a$, then $\jet^d_a g$ is computed by an arithmetic circuit with at most $sQ(d,r)$ addition, subtraction, and multiplication gates. Constants and input variables are free, as in the source convention. The bound is uniform in $N$, in $a$, and in all gate functions.
+\end{lemma}
+\begin{proof}
+Substitute $a+tX$ and store a truncated coefficient array in
+$\R[X][t]/(t^{d+1})$ at every gate. The input array for coordinate $i$ has entries $a_i,X_i,0,\ldots,0$, requiring no arithmetic gates under the specified convention.
+
+Consider a gate $\phi$ of arity $q\le r$, whose constant input tuple is $b$. If $v_1(t),\ldots,v_q(t)$ are its input arrays, set $w_i(t)=v_i(t)-b_i$ by replacing the constant coefficient with zero. Substitute into the Taylor polynomial
+\begin{equation}\label{eq:gate-taylor}
+ \sum_{|\alpha|\le d}\frac{D^\alpha\phi(b)}{\alpha!}
+                      \prod_{i=1}^q w_i(t)^{\alpha_i}
+ \pmod {t^{d+1}}.
+\end{equation}
+All derivatives in this expression are scalar constants. Composition of finite Taylor expansions proves inductively that this array is the correct jet of the actual gate output.
+
+There are at most $M=\binom{d+r}{r}$ monomials in~\eqref{eq:gate-taylor}. Multiplication of two length-$(d+1)$ arrays, truncated at degree $d$, uses at most $(d+1)^2$ arithmetic gates: coefficient $k$ uses $k+1$ products and $k$ additions, and their sum over $0\le k\le d$ is $(d+1)^2$.
+
+Precompute powers $w_i^0,\ldots,w_i^d$ using at most $rd$ array multiplications. For each Taylor monomial, use at most $r-1$ more array multiplications, then scalar multiplication and accumulation using at most $2(d+1)$ operations. Since $M\ge d+1$ and $d\ge1$, all of these costs are bounded by $Q(d,r)$. The deliberately loose factor four also covers empty products and constant gates. Selecting coefficient $d$ of the final array costs no operation. Summing over the $s$ gates proves the claim.
+\end{proof}
+
+For fixed arity, $Q(d,r)=O_r(d^{r+2})$. The compiler never expands the answer into all monomials in $N$ variables. The coefficients are themselves arithmetic circuits; this is why the overhead is independent of the potentially enormous dimension $\binom{N+d-1}{d}$ of the homogeneous polynomial space.
+
+\section{Zero success probability below the smooth gate threshold}
+\begin{theorem}[Positive-measure transfer]\label{thm:measure}
+Let $F\in\R[X_1,\ldots,X_N]$ be homogeneous of degree $d\ge1$. If
+\begin{equation}\label{eq:hardness}
+ \dcsize(F)>sQ(d,r),
+\end{equation}
+then the agreement set of $F$ with any arity-$r$ $C^d$ circuit of at most $s$ gates, on any open set where that circuit is regular, has Lebesgue measure zero.
+\end{theorem}
+\begin{proof}
+Otherwise Lemma~\ref{lem:density} gives a density point $a$ of the agreement set at which the circuit output $g$ has the same Taylor polynomial through degree $d$ as $F$. Equation~\eqref{eq:translation} implies
+\[
+ \jet^d_a g=\jet^d_a F=F.
+\]
+Lemma~\ref{lem:compiler} constructs an exact arithmetic circuit for $F$ with at most $sQ(d,r)$ gates. Its degree-$d$ component is already $F$, contradicting~\eqref{eq:hardness}.
+\end{proof}
+
+\begin{theorem}[Countable, randomized, and variable-time transfer]\label{thm:random}
+Under~\eqref{eq:hardness}, let $\mathcal A$ be any algorithm in the countably branching model. Let $X$ have an absolutely continuous law on $\R^N$, independent of the random seed. If $T$ is the number of scalar gates used by a finite execution, then
+\begin{equation}\label{eq:zero}
+ \Prob\{\mathcal A(X)=F(X),\ T\le s\}=0.
+\end{equation}
+Set $T=+\infty$ on nontermination. If the total exact-success probability is $p$, then
+\begin{equation}\label{eq:expected}
+ \E T\ge(s+1)p.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fix the random seed. For each successful branch of cost at most $s$, Theorem~\ref{thm:measure} says that the subset on which that branch equals $F$ is Lebesgue-null. There are countably many branches, so their union is null. Absolute continuity makes its input probability zero. Fubini's theorem applied to the measurable success event and the independent product law proves~\eqref{eq:zero}. Outside a null event, each exact success therefore has $T\ge s+1$. The nonnegative random variable $T$ dominates $(s+1)$ times the success indicator, which proves~\eqref{eq:expected}.
+\end{proof}
+
+\begin{corollary}[Permanent and Hamiltonian cycle]\label{cor:permanent}
+Under~\eqref{eq:source}, for fixed $r\ge2$ and every $\gamma<c$, the choice
+\[
+ s=S_n=\left\lfloor\exp\!\left(\gamma\PsiN\right)\right\rfloor
+\]
+satisfies~\eqref{eq:hardness} for all sufficiently large $n$. Thus Theorem~\ref{thm:random} applies to $\perm_n$ and $\HC_n$ with this budget.
+\end{corollary}
+\begin{proof}
+For fixed $r$, $\log Q(n,r)=O_r(\log n)$, whereas
+$(c-\gamma)(\log n)^2/(\log\log n)^2$ grows faster than $\log n$. Hence
+$S_n Q(n,r)<\exp(c\PsiN)$ eventually, and the imported lower bound applies.
+\end{proof}
+
+The theorem is distributionally stronger than a worst-case lower bound. An algorithm may select its own successful region, even a complicated measurable set with no interior, and may fail elsewhere. If that region has positive absolutely continuous probability, exact successful computations cannot all use fewer than the stated number of scalar gates. This remains true on arbitrarily small positive cubes.
+
+\subsection{Arity may grow slowly}
+The same calculation gives a useful robustness extension. If $r=r(n)$ and
+\begin{equation}\label{eq:arity}
+ r\log\!\left(\frac{e(n+r)}r\right)=o\!\left(\PsiN\right),
+\end{equation}
+then $\log Q(n,r)=o(\PsiN)$, so every fixed $\gamma<c$ still works. In particular, it is sufficient that
+\[
+ r(n)=o\!\left(\frac{\log n}{(\log\log n)^2}\right).
+\]
+This follows from $\binom{n+r}{r}\le(e(n+r)/r)^r$ and~\eqref{eq:Q}. It does not permit one unrestricted $n^2$-input gate containing the answer as its defining function.
+
+\subsection{Free dense affine forms and smooth neuron counts}
+Some network conventions count nonlinear units while treating all affine combinations as free. A separate calculation covers that convention.
+
+\begin{proposition}[Dense affine preprocessing]\label{prop:neurons}
+Consider $s$ scalar units in a directed acyclic network on $N$ inputs, each of the form
+\[
+ y_j=\phi_j\!\left(b_j+\sum_{i=1}^N a_{ji}X_i+
+                              \sum_{k<j}b_{jk}y_k\right),
+\]
+where $\phi_j$ is $C^d$ locally. Count a final affine output as one unit with identity activation. Its degree-$d$ output jet has arithmetic size at most
+\[
+ H(s,N,d)=2s(N+s+1)(d+1)+sQ(d,1).
+\]
+If $\dcsize(F)>H(s,N,d)$, its exact agreement set with $F$ is null. Countable branch selection and independent randomness are again permitted. Under~\eqref{eq:source}, exact computation of $\perm_n$ on a positive-measure set still requires
+$\exp(\Omega(\PsiN))$ such units, even with all weights and dense affine forms free.
+\end{proposition}
+\begin{proof}
+Computing each coefficient array of an affine form uses at most $2(N+s+1)(d+1)$ arithmetic operations; the unary activation then costs $Q(d,1)$. Summing gives $H$. Apply the density-point proof with this compiler. For $N=n^2$ and $d=n$, $H=O(sn^3+s^2n)$, which is smaller than the source lower bound when $s=\exp(\gamma\PsiN)$ and $2\gamma<c$.
+\end{proof}
+
+\section{A uniform gap in the space of Taylor coefficients}\label{sec:gap}
+The border part of the source theorem gives an additional conclusion that exact circuit hardness alone would not supply.
+
+Fix $F,N,d,r,s$ satisfying~\eqref{eq:hardness}. Put $h=sQ(d,r)$ and
+$D=\binom{N+d-1}{d}$. Let $V_h\subseteq\C^D$ be the Zariski closure of the degree-$d$ coefficient vectors produced by arithmetic circuits of at most $h$ gates. Identify real homogeneous polynomials with their real coefficient vectors. Define
+\begin{equation}\label{eq:delta}
+ \delta=\operatorname{dist}_2(F,V_h)>0,
+ \qquad \eta=\delta/\sqrt D.
+\end{equation}
+The distance is positive because $V_h$ is Euclidean-closed and does not contain $F$. It is finite because $0\in V_h$. No numerical estimate for $\delta$ is inferred from the source lower bound.
+
+\begin{theorem}[Uniform jet separation]\label{thm:gap}
+For every arity-$r$ $C^d$ circuit $g$ of at most $s$ gates and every point $a$ where it is locally regular,
+\[
+ \norm{\jet^d_a g-F}_{\mathrm{coeff},2}\ge\delta.
+\]
+In particular, for some multi-index $\beta$ of order $d$,
+\begin{equation}\label{eq:derivative-gap}
+ |D^\beta(g-F)(a)|\ge\eta.
+\end{equation}
+Consequently no sequence of these circuits can converge to $F$ in the $C^d$ norm on any compact cube with nonempty interior.
+\end{theorem}
+\begin{proof}
+The jet compiler places $\jet^d_a g$ in $V_h$. This gives the first inequality. Some coefficient discrepancy has magnitude at least $\delta/\sqrt D$. The coefficient indexed by $\beta$ is $D^\beta(g-F)(a)/\beta!$ by~\eqref{eq:translation}; since $\beta!\ge1$,~\eqref{eq:derivative-gap} follows. The final assertion follows even at any fixed interior point.
+\end{proof}
+
+For clarity, the $C^d$ norm here is
+\[
+ \norm{u}_{C^d(K)}=\max_{|\alpha|\le d}\sup_{x\in K}|D^\alpha u(x)|.
+\]
+The gap is uniform over arbitrary gate functions, constants, architectures, and centers. A single approximating sequence need not have convergent parameters or even a fixed architecture.
+
+\section{Value approximation forces derivative growth}\label{sec:derivative}
+For $K=[1,2]^N$ define the highest derivative seminorm
+\[
+ M_{d+1}(g;K)=\max_{|\alpha|=d+1}\sup_{x\in K}|D^\alpha g(x)|.
+\]
+The following elementary finite-difference estimate supplies the quantitative step.
+
+\begin{lemma}[Finite differences on an interior grid]\label{lem:finite-difference}
+Let $u$ be $C^{d+1}$ near $K$, let $a=(3/2,\ldots,3/2)$, let $|\beta|=d$, and let $0<t\le1/(2d)$. Then
+\begin{equation}\label{eq:fd}
+ |D^\beta u(a)|
+ \le 2^d t^{-d}\norm{u}_{\infty,K}
+       +C_d t M_{d+1}(u;K),
+ \qquad C_d=\frac{2^d d^{d+1}}{(d+1)!}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the mixed forward difference
+\[
+ \Delta_t^\beta u(a)=
+ \sum_{0\le\nu\le\beta}(-1)^{d-|\nu|}\binom\beta\nu u(a+t\nu).
+\]
+The sum of absolute values of its coefficients is $2^d$. Its grid lies in $K$, since every coordinate displacement is at most $dt\le1/2$.
+
+For the Taylor polynomial of $u(a+z)$ through degree $d$, the mixed difference kills every monomial except $z^\beta$, whose difference is $t^d\beta!$. Indeed, if a monomial $z^\alpha$ of total degree at most $d$ is not $z^\beta$, then some coordinate has $\alpha_i<\beta_i$, and that coordinate difference annihilates it. Thus the polynomial part gives $t^dD^\beta u(a)$.
+
+On each segment from $a$ to $a+t\nu$, one-variable Taylor's theorem applied along the segment bounds the remainder by
+\[
+ \frac{M_{d+1}(u;K)}{(d+1)!}
+                    (t|\nu|_1)^{d+1}
+ \le\frac{M_{d+1}(u;K)}{(d+1)!}(dt)^{d+1}.
+\]
+Multiply by the absolute difference coefficients and sum. Finally use
+$|\Delta_t^\beta u(a)|\le2^d\norm u_{\infty,K}$ and divide by $t^d$.
+\end{proof}
+
+\begin{theorem}[Quantitative derivative barrier]\label{thm:blowup}
+Under~\eqref{eq:hardness}, let $g$ be an arity-$r$ $C^{d+1}$ circuit of at most $s$ gates on a neighborhood of $K=[1,2]^N$. Set $\delta,\eta$ as in~\eqref{eq:delta}. Define
+\[
+ \varepsilon_0=\frac{\eta}{2^{d+1}(2d)^d},
+ \qquad
+ \kappa=\frac{\eta}{2C_d}
+                \left(\frac{\eta}{2^{d+1}}\right)^{1/d}>0.
+\]
+For $0<\varepsilon\le\varepsilon_0$,
+\begin{equation}\label{eq:blowup}
+ \norm{g-F}_{\infty,K}\le\varepsilon
+ \quad\Longrightarrow\quad
+ M_{d+1}(g;K)\ge\kappa\varepsilon^{-1/d}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:gap}, some $\beta$ of order $d$ satisfies
+$|D^\beta(g-F)(a)|\ge\eta$ at the cube center. Apply Lemma~\ref{lem:finite-difference} to $u=g-F$. Because $F$ has degree $d$, all of its order-$(d+1)$ derivatives vanish, so $M_{d+1}(u;K)=M_{d+1}(g;K)$.
+
+Choose
+\[
+ t=\left(\frac{2^{d+1}\varepsilon}{\eta}\right)^{1/d}.
+\]
+The restriction on $\varepsilon$ ensures $t\le1/(2d)$. The first term on the right side of~\eqref{eq:fd} is at most $\eta/2$. Therefore $C_d t M_{d+1}(g;K)\ge\eta/2$, which rearranges exactly to~\eqref{eq:blowup}.
+\end{proof}
+
+\begin{remark}[What the constants do and do not say]
+The exponent $1/d$ and the formula for $\kappa$ are proved. The coefficient-space distance $\delta$ is not estimated numerically, and the theorem supplies no useful finite-dimensional accuracy threshold. It states a uniform asymptotic necessity as $\varepsilon\downarrow0$ at fixed dimension and gate budget. It does not prove that the rate $\varepsilon^{-1/d}$ is optimal for permanent approximation. Also, this is growth of derivatives of the \emph{output function}; it is not a claim about any one individual weight or primitive derivative.
+\end{remark}
+
+Taking $F=F_n$, $d=n$, and $s=S_n$ proves part (iii) of Theorem~\ref{thm:headline}. In particular, a fixed polynomial number of arbitrary smooth primitives can approximate the values to arbitrary accuracy only by producing increasingly irregular high derivatives somewhere in the input cube.
+
+\section{Polynomial-size continuous representations and smooth value approximation}\label{sec:continuous}
+The upper bound is a consequence of an established theorem, and no novelty is claimed for it by itself.
+
+\begin{theorem}[Kolmogorov, 1957; imported classical theorem]\label{thm:kolmogorov}
+For $N\ge2$, there are continuous unary functions $\psi_{iq}$ such that every continuous function $f$ on $[0,1]^N$ has a representation
+\begin{equation}\label{eq:KA}
+ f(x)=\sum_{q=1}^{2N+1}\chi_q\!\left(\sum_{i=1}^N\psi_{iq}(x_i)\right),
+\end{equation}
+with continuous unary functions $\chi_q$ that may depend on $f$.
+\end{theorem}
+The original source is Kolmogorov~\cite{kolmogorov}; an English translation of that paper is linked in the bibliography. Affine changes of each input coordinate give the same representation on any compact cube.
+
+\begin{proposition}[An explicit operation count and smoothing]\label{prop:KAcount}
+Every continuous $f$ on a compact $N$-dimensional cube has an exact circuit with at most $4N^2+4N$ continuous unary and binary-addition gates. For every $\varepsilon>0$, the same number of gates suffices to approximate $f$ uniformly within $\varepsilon$, with all unary gates polynomial.
+\end{proposition}
+\begin{proof}
+In~\eqref{eq:KA}, the inner unary evaluations use $N(2N+1)$ gates, the inner binary sums use $(N-1)(2N+1)$ gates, the outer unary evaluations use $2N+1$ gates, and the final binary sum uses $2N$ gates. The total is
+\[
+ N(2N+1)+(N-1)(2N+1)+(2N+1)+2N=4N^2+4N.
+\]
+
+For approximation, first approximate each inner unary function uniformly by a polynomial. Their images and perturbed sums lie in a common compact interval if the approximation error is small. Each $\chi_q$ is uniformly continuous on a slightly enlarged such interval. Choose the inner errors so that the changes in every outer value are at most $\varepsilon/[2(2N+1)]$. Then use univariate polynomial approximation to approximate every $\chi_q$ on its enlarged interval within the same tolerance. Summing the two errors over $q$ gives at most $\varepsilon$. A polynomial unary primitive still counts as one gate, so the operation count is unchanged.
+\end{proof}
+
+The use of univariate polynomial approximation is fully constructive at the level of existence: for example, Bernstein polynomials approximate every continuous function uniformly on a compact interval. No bound on the degree of those polynomials is required or claimed. Substituting $N=n^2$ proves part (ii) of Theorem~\ref{thm:headline}.
+
+For sufficiently large $n$, this polynomial gate count is below $S_n$. Consequently the smooth approximants supplied by Proposition~\ref{prop:KAcount} fall under Theorem~\ref{thm:blowup}. The separation therefore describes an actual family of available approximations, not merely a hypothetical obstruction.
+
+\section{Relation to the catalog, novelty, and verification}
+\subsection{What is inherited and what is proved here}
+ProveIt already includes several transfers of arithmetic hardness through smooth Taylor expansions. In particular, the inverse-assignment paper in the package \texttt{complexity\_transfers\_2026-12-02} proves a smooth jet compiler and a finite-path Taylor-selection argument at a common regular center~\cite{inverse}. The numerical-hardness paper in \texttt{numerical\_hardness\_and\_spin\_currents\_2026-12-01} proves uniform numerical anti-concentration for randomized rational arithmetic branches using compactness and a Remez inequality~\cite{numerical}. We do not claim these mechanisms as new.
+
+The additional results here are the positive-measure density-point transfer for arbitrary smooth primitives; its extension to countably many branches and arbitrary absolutely continuous input laws; the uniform highest-jet gap at every regular center; and the explicit finite-difference derivative-growth consequence. Their combination with the classical continuous-superposition upper bound gives the permanent separation in Theorem~\ref{thm:headline}. The dense-affine and slowly growing-arity versions make the gate-model dependence explicit.
+
+Smoothness obstructions to superposition are classical. Vitushkin studied linear superpositions of smooth functions and analytic functions that cannot be represented in specified continuously differentiable superposition classes~\cite{vitushkin1,vitushkin2}. This paper therefore does not claim the first distinction between continuous and smooth representations. Its proposed research contribution is the explicit permanent target, quantitative superpolynomial size, measure-theoretic robustness, and derivative tradeoff derived from the accepted new arithmetic input. The inspected catalog and primary-source checks did not establish historical priority for every general transfer statement; novelty should be assessed at that precise level.
+
+\subsection{Mathematical scope}
+The lower bound is over continuous real inputs in a nonuniform scalar-gate model. It does not imply a Boolean $\mathrm P\ne\mathrm{NP}$ theorem or a lower bound against arbitrary finite-bit instructions. Exact correctness is essential in Theorem~\ref{thm:random}; a positive value tolerance is instead governed by the derivative theorem. The latter requires global $C^{d+1}$ regularity near the approximation cube. It is not a uniform value-error lower bound for arbitrary smooth primitives, which Proposition~\ref{prop:KAcount} explicitly rules out at polynomial gate count.
+
+\subsection{Exact verification artifact}
+The accompanying \texttt{verify\_smoothness.py} uses exact symbolic and rational arithmetic to check:
+\begin{enumerate}
+\item the mixed-forward-difference annihilation identity for all multi-indices of total degree up to six in up to three variables;
+\item highest-degree translation invariance for the permanent in dimensions two and three;
+\item truncated-series composition for representative unary and binary smooth gates at rational centers;
+\item the coefficient-array operation count, the explicit overhead bound, the finite-difference scale substitution, and the continuous-superposition gate count.
+\end{enumerate}
+These finite checks guard the algebraic identities and constants used in the proofs. They do not prove the imported asymptotic lower bound, Lebesgue density, the infinite-dimensional superposition theorem, or the main result by enumeration. The proofs of the transfer statements are the arguments above. No Lean formalization is claimed.
+
+\begin{thebibliography}{99}
+\bibitem{openai} OpenAI math repository. \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, 24 November 2026. Source at commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}, theorem \texttt{thm:main} in \texttt{build/intro.tex}.\newline
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex}
+
+\bibitem{catalog} ProveIt theorem catalog. OpenAI 379.3, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}. Snapshot \texttt{\repo}.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}
+
+\bibitem{anthropic} ProveIt web catalog, Anthropic A4, \emph{Arithmetic circuit lower bounds and VP versus VNP}, especially AF-V02. Snapshot \texttt{\repo}.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}
+
+\bibitem{inverse} ProveIt research package, \emph{Permanent Complexity in Local Inverse Assignment Inference}, 2 December 2026. Especially the finite-selection and jet-cost lemmas. Snapshot \texttt{\repo}.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/packages/theoretical-computer-science/complexity_transfers_2026-12-02/inverse_assignment_inference.tex}
+
+\bibitem{numerical} ProveIt research package, \emph{Border Hardness Forces Numerical Anti-Concentration}, 1 December 2026. Snapshot \texttt{\repo}.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/32c005025df9c00675e0ad566e1e9a67ec246f94/docs/theorems/packages/mathematical-physics/numerical_hardness_and_spin_currents_2026-12-01/robust_arithmetic_lower_bounds.tex}
+
+\bibitem{kolmogorov} A.~N.~Kolmogorov. On the representation of continuous functions of many variables by superposition of continuous functions of one variable and addition. \emph{Dokl. Akad. Nauk SSSR} \textbf{114}(5) (1957), 953--956.\newline
+\url{https://www.mathnet.ru/eng/dan22050}\newline
+English translation: \url{https://cs.uwaterloo.ca/~y328yu/classics/Kolmogorov57.pdf}
+
+\bibitem{vitushkin1} A.~G.~Vitushkin. Some properties of linear superpositions of smooth functions. \emph{Dokl. Akad. Nauk SSSR} \textbf{156}(5) (1964), 1003--1006.\newline
+\url{https://www.mathnet.ru/eng/dan29693}
+
+\bibitem{vitushkin2} A.~G.~Vitushkin. A proof of the existence of analytic functions of several variables not representable by linear superpositions of continuously differentiable functions of fewer variables. \emph{Dokl. Akad. Nauk SSSR} \textbf{156}(6) (1964), 1258--1261.\newline
+\url{https://www.mathnet.ru/eng/dan29742}
+\end{thebibliography}
+\end{document}

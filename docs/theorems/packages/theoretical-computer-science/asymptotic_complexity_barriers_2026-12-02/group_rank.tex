@@ -1,0 +1,449 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Rtil}{\widetilde{\mathrm R}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\shP}{\mathsf{\#P}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PT}{\mathsf P}
+\newcommand{\eps}{\varepsilon}
+\title{\bfseries Computing Asymptotic Algebraic Complexity Is Hard\\[.4em]\large Exact counting and approximation hardness for convolution\\on elementary two-step nilpotent groups}
+\author{Research derivation prepared with AI assistance}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the ProveIt catalog's exact square matrix-multiplication exponent $\omega_{\C}=9/4$ and its stated asymptotic-rank formula for semisimple algebras. We construct, from a ternary $k\times m$ matrix $A$, a group $\Gamma(A)$ of order $3^{8m+k}$ whose multiplication law is explicit and bilinear. Its complex group-algebra multiplication tensor satisfies the exact identity
+\[
+ \Rtil(T_{\C[\Gamma(A)]})=3^{8m}\sum_{\lambda\in\F_3^k}3^{\wt(\lambda A)}.
+\]
+Consequently this integer-valued asymptotic-rank function is $\shP$-complete under polynomial-time Turing reductions, even when $A$ is a full-row-rank reduced incidence matrix of a loopless multigraph. All the groups in the hard family have exponent three, their center equals their commutator subgroup, and each displayed noncentral generator has only one potentially noncommuting partner. The basic commutator of that pair involves at most two central generators. One rank value of polynomial bit length recovers the entire Hamming weight distribution of any ternary linear code. We further prove $\NP$-hardness of deterministic factor-two approximation to this rank, and of approximation to the optimal exponent for convolution on direct powers of the group within the fixed absolute error $1/2000$. The group and its multiplication tensor are represented succinctly; their explicit tables have exponential size. These are conditional mathematical deductions, not claims about computing rank from an explicitly supplied tensor in polynomial input size.
+\end{abstract}
+
+\section{Results, model, and accepted input}\label{sec:results}
+\subsection{The complexity quantity}
+For a finite-dimensional complex algebra $B$, let $T_B$ be its multiplication tensor. Tensor rank $\mathrm R(T_B)$ is the minimum number of products of a linear form in the first input with a linear form in the second input needed in a bilinear algorithm. Its asymptotic rank is
+\[
+ \Rtil(T_B)=\lim_{r\to\infty}\mathrm R(T_B^{\otimes r})^{1/r}
+           =\inf_{r\ge1}\mathrm R(T_B^{\otimes r})^{1/r}.
+\]
+The limit exists by submultiplicativity. For a finite group $\Gamma$, multiplication in $\C[\Gamma]$ is the convolution
+\[
+ (f*g)(z)=\sum_{xy=z}f(x)g(y),\qquad z\in\Gamma.
+\]
+Tensor powers correspond to convolution on $\Gamma^r$. If $N=|\Gamma|>1$, define
+\[
+ \rho(\Gamma)=\log_N\Rtil(T_{\C[\Gamma]}).
+\]
+Section~\ref{sec:arithmetic} proves that $\rho(\Gamma)$ is the optimal formal arithmetic exponent for this sequence, with input length $N^r$. Constants in $\C$ are allowed, and correctness is a polynomial identity. This is an arithmetic-circuit exponent, not a bit-operation exponent for floating-point or rational numerical input.
+
+\paragraph{Accepted input S.}
+We use the following claim from the specified ProveIt collection, including its \texttt{web} subdirectory:
+\begin{equation}\label{eq:accepted}
+ \omega_{\C}=\frac94,
+ \qquad
+ \Rtil\left(T_{\bigoplus_iM_{d_i}(\C)}\right)=\sum_i d_i^{9/4}.
+\end{equation}
+The first identity is the square matrix-multiplication claim in OpenAI family 379. The second is the semisimple-algebra corollary of the package \emph{The exact asymptotic sum formula for matrix multiplication} \cite{sumformula,websquare}. We accept these claims as requested. We do not need the full rectangular-exponent formula or any newly asserted lower bound for an unrelated problem. The classical structural ingredients about finite groups and the counting input used below are separately identified.
+
+\subsection{Main statements}
+All computational inputs below have $k,m\ge1$ and explicitly list the $km$ ternary matrix entries, together with their dimensions. This makes $k+m$ at most polynomial in the input length. For such a matrix $A\in\F_3^{k\times m}$, write
+\begin{equation}\label{eq:WA}
+ W_A(z)=\sum_{\lambda\in\F_3^k}z^{\wt(\lambda A)}.
+\end{equation}
+When $A$ has full row rank, this is the ordinary Hamming weight enumerator of its row code: the coefficient of $z^j$ counts codewords of weight $j$. For arbitrary $A$ it counts messages, with their natural multiplicity. The distinction avoids any promise in the definition of the counting function.
+
+\begin{theorem}[Exact rank and counting completeness]\label{thm:main}
+Assume Input S. There is an explicit construction, from every explicitly listed ternary $k\times m$ matrix $A$ with $k,m\ge1$, of a group $\Gamma(A)$ of order $N_A=3^{8m+k}$ with
+\begin{equation}\label{eq:main}
+ \boxed{\quad \mathcal R(A):=\Rtil(T_{\C[\Gamma(A)]})=3^{8m}W_A(3).\quad}
+\end{equation}
+The binary integer-valued function $A\mapsto\mathcal R(A)$ is $\shP$-complete under polynomial-time Turing reductions. Its output has at most
+\[
+ 1+\left\lceil(9m+k)\log_2 3\right\rceil
+\]
+bits. Hardness holds when $A$ is a full-row-rank reduced incidence matrix of a loopless multigraph. In this restricted family, every nonidentity group element has order three, the center equals the commutator subgroup, and the group has nilpotency class exactly two whenever $k>0$.
+\end{theorem}
+
+The succinct input consists of $A$ and the construction given below. One may instead expand it to the corresponding bilinear commutator table or generator presentation; those descriptions still have polynomial length. The explicit group table has $N_A^2$ entries. The theorem does not make a hardness claim with respect to that much larger explicit input.
+
+\begin{theorem}[One rank value contains every code weight]\label{thm:digits}
+Let $A\in\F_3^{k\times m}$ have full row rank, and let $s=k+2$. Form $A^{[s]}$ by repeating every column of $A$ exactly $s$ times. If
+\[
+ W_A(z)=\sum_{j=0}^m A_jz^j,
+\]
+then, under Input S, every $A_j$ is recovered from one exact rank value by
+\begin{equation}\label{eq:digits}
+ A_j=\left\lfloor
+ \frac{\mathcal R(A^{[s]})/3^{8sm}}{3^{sj}}
+ \right\rfloor\bmod 3^s.
+\end{equation}
+The construction, oracle input, oracle output, and digit extraction all have polynomial size or running time in the binary matrix input length. This recovers the entire Hamming weight distribution, not the complete weight enumerator that distinguishes the three symbols individually.
+\end{theorem}
+
+\begin{theorem}[Approximation hardness]\label{thm:approx}
+Assume Input S. A polynomial-time algorithm that, on the restricted matrices of Theorem~\ref{thm:main}, always returns a rational $Q$ satisfying
+\[
+ \tfrac12\mathcal R(A)\le Q\le2\mathcal R(A)
+\]
+would decide graph three-colorability in polynomial time. The same holds for an algorithm that returns a rational $q$ with
+\begin{equation}\label{eq:rhoaccuracy}
+ |q-\rho(\Gamma(A))|\le\frac{1}{2(8m+k)}.
+\end{equation}
+Thus both approximation tasks are $\NP$-hard in the usual deterministic sense. The requested additive accuracy in \eqref{eq:rhoaccuracy} is inverse-polynomial in the succinct input size.
+\end{theorem}
+
+The hardness persists although evaluating the product of two explicitly given group elements in the graphical family takes $O(8m+k)$ operations in $\F_3$. The obstruction concerns the optimal asymptotic cost of convolution on all group elements at once.
+
+\begin{theorem}[Fixed-error hardness for the optimal exponent]\label{thm:constant}
+Assume Input S. On the same restricted family, approximating $\rho(\Gamma(A))$ within absolute error $1/2000$ is $\NP$-hard. Even returning a positive rational estimate of $\mathcal R(A)$ within a two-sided multiplicative factor $|\Gamma(A)|^{1/2000}$ is $\NP$-hard. These conclusions use the classical gap-three-coloring theorem of Austrin, O'Donnell, Tan, and Wright \cite{aotw}, in addition to the accepted algebraic input.
+\end{theorem}
+
+\section{An exact rank formula for class-two groups}\label{sec:groups}
+The following elementary decomposition is the mathematical bridge between the accepted matrix exponent and coding-theoretic counting.
+
+\subsection{The group from an alternating map}
+Let $p$ be an odd prime, $V=\F_p^d$, and $W=\F_p^k$. Let $B:V\times V\to W$ be bilinear and alternating. On $V\times W$ define
+\begin{equation}\label{eq:grouplaw}
+ (v,z)(v',z')=(v+v',\ z+z'+\tfrac12 B(v,v')).
+\end{equation}
+The factor $1/2$ is in $\F_p$.
+
+\begin{lemma}\label{lem:group}
+Equation~\eqref{eq:grouplaw} defines a group $G_B$ of order $p^{d+k}$. Its inverse is $(v,z)^{-1}=(-v,-z)$, its exponent divides $p$, and with commutator convention $[g,h]=ghg^{-1}h^{-1}$ one has
+\[
+ [(v,z),(v',z')]=(0,B(v,v')).
+\]
+Its center consists of the pairs $(v,z)$ with $B(v,V)=0$, and its commutator subgroup is $\{0\}\times\operatorname{span}B(V,V)$.
+\end{lemma}
+\begin{proof}
+Associativity follows by expanding both sides: their central coordinates agree by
+$B(v,v')+B(v+v',v'')=B(v',v'')+B(v,v'+v'')$.
+The identity is $(0,0)$ and the inverse formula uses $B(v,v)=0$. Induction gives $(v,z)^a=(av,az)$ for integers $a$, proving the exponent assertion. Direct substitution gives the commutator formula. The center and commutator-subgroup descriptions follow immediately.
+\end{proof}
+
+For $\lambda\in W^*$, let $b_\lambda=\lambda\circ B$ and let $r_\lambda=\rk b_\lambda$. Its rank is even.
+
+\begin{theorem}[Central-character decomposition]\label{thm:decomp}
+There is an algebra isomorphism
+\begin{equation}\label{eq:decomp}
+ \C[G_B]\cong
+ \bigoplus_{\lambda\in W^*}
+ \left(M_{p^{r_\lambda/2}}(\C)\right)^{\oplus p^{d-r_\lambda}}.
+\end{equation}
+Consequently, under Input S,
+\begin{equation}\label{eq:rankmoment}
+ \Rtil(T_{\C[G_B]})
+ =p^d\sum_{\lambda\in W^*}p^{r_\lambda/8}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fix a primitive $p$th root of unity $\zeta$. The central idempotents
+\[
+ e_\lambda=p^{-k}\sum_{z\in W}\zeta^{-\lambda(z)}[(0,z)]
+\]
+are pairwise orthogonal and sum to one, by the elementary character sum on $W$. They split the group algebra into $p^k$ ideals, each of dimension $p^d$. In the $\lambda$ ideal use basis $u_v=e_\lambda[(v,0)]$. The multiplication rule is
+\begin{equation}\label{eq:twist}
+ u_vu_{v'}=\zeta^{b_\lambda(v,v')/2}u_{v+v'}.
+\end{equation}
+An alternating form admits a symplectic basis, obtained by repeatedly selecting a pair with nonzero pairing and taking its orthogonal complement. Thus
+\[
+ V=R\oplus H_1\oplus\cdots\oplus H_h,
+ \qquad \dim R=d-2h,\quad h=r_\lambda/2,
+\]
+where $R$ is the radical and each $H_i$ is a two-dimensional symplectic plane. Since pairings between these summands vanish, \eqref{eq:twist} is the tensor product of the ordinary algebra $\C[R]$ and $h$ twisted plane algebras.
+
+The first factor is a direct sum of $p^{d-2h}$ copies of $\C$, by the Fourier transform on the additive group $R$. A twisted plane algebra is $M_p(\C)$. For completeness, on basis $e_j$, $j\in\F_p$, define
+\[
+ U_{x,y}e_j=\zeta^{xj+xy/2}e_{j+y}.
+\]
+A multiplication gives
+\[
+ U_{x,y}U_{x',y'}
+ =\zeta^{(xy'-yx')/2}U_{x+x',y+y'},
+\]
+which is \eqref{eq:twist}. For each fixed shift $y$, the $p$ matrices obtained as $x$ varies have independent diagonals on that shift, by Fourier orthogonality. Over all $y$ these $p^2$ matrices form a basis of $M_p(\C)$. This proves the claimed isomorphism of the plane algebra, and taking tensor products gives $M_{p^h}(\C)$. Formula~\eqref{eq:decomp} follows.
+
+Applying Input S to this explicit direct sum gives
+\[
+ \sum_{\lambda\in W^*}p^{d-r_\lambda}
+          (p^{r_\lambda/2})^{9/4}
+ =\sum_{\lambda\in W^*}p^{d+r_\lambda/8},
+\]
+which is \eqref{eq:rankmoment}. The dimensions check independently:
+$p^{d-r_\lambda}(p^{r_\lambda/2})^2=p^d$ for each $\lambda$.
+\end{proof}
+
+All ranks in \eqref{eq:rankmoment} are ranks of ordinary finite alternating matrices. In the hard family below, they are read off from diagonal $2\times2$ blocks; finding the rank of one such matrix is easy. The hardness comes from summing their exponentially many contributions.
+
+\section{Linear codes inside group convolution}\label{sec:codes}
+Let $A=(a_1\ \cdots\ a_m)\in\F_3^{k\times m}$, with columns $a_i$. Set
+\[
+ V=\bigoplus_{i=1}^m\bigoplus_{j=1}^4\F_3^2,
+ \qquad W=\F_3^k,
+\]
+so $d=\dim V=8m$. Write the coordinates of $v\in V$ as $x_{ij},y_{ij}$. Define
+\begin{equation}\label{eq:codeB}
+ B_A(v,v')=
+ \sum_{i=1}^m a_i\sum_{j=1}^4
+       (x_{ij}y'_{ij}-y_{ij}x'_{ij}),
+ \qquad \Gamma(A)=G_{B_A}.
+\end{equation}
+There are always exactly four symplectic pairs per column; the construction does not use a variable-size gadget for an individual column.
+
+\begin{proposition}[Code realization]\label{prop:code}
+For every $\lambda\in\F_3^k$,
+\[
+ \rk(\lambda B_A)=8\wt(\lambda A).
+\]
+Hence \eqref{eq:main} follows from \eqref{eq:rankmoment}. If $A$ has full row rank and no zero columns, then
+\[
+ Z(\Gamma(A))=[\Gamma(A),\Gamma(A)]=\{0\}\times W.
+\]
+\end{proposition}
+\begin{proof}
+In the displayed basis, the alternating matrix of $\lambda B_A$ is block diagonal. For column $i$ it contains four copies of
+\[
+ (\lambda a_i)\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+Those four blocks contribute rank eight when $\lambda a_i\ne0$ and zero otherwise. This proves the rank identity and therefore
+$\Rtil(T)=3^{8m}\sum_\lambda3^{\wt(\lambda A)}$.
+
+If a coordinate of $v$ in a given pair is nonzero, pairing $v$ with the opposite basis vector in that one pair produces a nonzero multiple of $a_i$. Thus no nonzero $v$ lies in the common radical when every $a_i$ is nonzero. Full row rank says that the $a_i$ span $W$, so $B_A(V,V)$ spans $W$. Apply Lemma~\ref{lem:group}.
+\end{proof}
+
+\subsection{A sparse presentation}
+The same group has central generators $z_1,\ldots,z_k$, and noncentral generators $x_{ij},y_{ij}$ for $1\le i\le m$, $1\le j\le4$. Every generator has order three, all the $z_\ell$ are central, and the only potentially nontrivial basic commutators are
+\begin{equation}\label{eq:presentation}
+ [x_{ij},y_{ij}]=\prod_{\ell=1}^kz_\ell^{A_{\ell i}}.
+\end{equation}
+The coordinate construction proves that this presentation has exactly the prescribed order: collecting the generators gives at most $3^{8m+k}$ normal forms, and the coordinate group realizes all of them. Each noncentral generator has only one potentially noncommuting partner. For reduced graph incidence matrices, the right side of \eqref{eq:presentation} contains at most two central generators. Multiplying two coordinate elements then uses a constant number of field operations per pair and per central coordinate, for a total $O(8m+k)$.
+
+\subsection{Recovering the Hamming distribution}
+Column replication gives the elementary identity
+\begin{equation}\label{eq:replication}
+ W_{A^{[s]}}(z)=W_A(z^s).
+\end{equation}
+For full-row-rank $A$ the coefficients $A_j$ of $W_A$ are nonnegative integers whose sum is $3^k$. Choosing $s=k+2$ makes every coefficient strictly less than the base $3^s$. Therefore
+\[
+ \frac{\mathcal R(A^{[s]})}{3^{8sm}}
+ =W_A(3^s)=\sum_{j=0}^m A_j(3^s)^j
+\]
+is its ordinary base-$3^s$ expansion, with no carries. This proves Theorem~\ref{thm:digits}. The replicated matrix has $ksm$ entries, and the rank value is at most $3^{9sm+k}$; both are polynomial in the original matrix input size. Integer division and extraction of $m+1$ digits also take polynomial time.
+
+\section{Exact counting hardness}\label{sec:hardness}
+We use the classical fact that counting proper three-colorings of a graph is $\shP$-complete under polynomial-time Turing reductions. This is a special case of the graph-homomorphism counting dichotomy of Dyer and Greenhill \cite{dyergreenhill}. Its decision counterpart, graph three-colorability, is $\NP$-complete.
+
+\subsection{The graph-to-code map}
+Let $H$ be a finite loopless graph, with $v$ vertices, $m$ edges, and $c$ connected components. Orient its edges arbitrarily and take its signed vertex-edge incidence matrix over $\F_3$. Remove one row in each connected component. The resulting $k\times m$ matrix $A_H$, where $k=v-c$, has full row rank and no zero columns when $m>0$. Isolated vertices contribute to $c$ and hence to the elementary coloring factor below; their unique rows have already been removed.
+
+To see full row rank, a vertex labeling lies in the kernel of the transpose of the full incidence matrix precisely when it is constant on each connected component. Fixing one root label to zero in every component therefore leaves no nonzero kernel vector. A message $\lambda\in\F_3^k$ is just such a rooted vertex labeling, and $\lambda A_H$ records the differences across edges. Thus
+\begin{equation}\label{eq:color}
+ \#\operatorname{3Col}(H)
+ =3^c\,[z^m]W_{A_H}(z).
+\end{equation}
+Every proper labeling has nonzero differences on all edges, and every rooted proper labeling extends in exactly $3^c$ ways by adding an arbitrary constant in each component. This proves \eqref{eq:color}, including disconnected graphs. An edgeless input can be counted directly.
+
+\subsection{One-call reduction}
+Choose $s=k+2$ and query the exact rank on
+\[
+ A=A_H^{[s]}\in\F_3^{k\times sm}.
+\]
+This is still a reduced incidence matrix: it corresponds to replacing each edge by $s$ parallel edges. By Theorem~\ref{thm:digits}, the coefficient of $z^m$ in $W_{A_H}$ is the $m$th base-$3^s$ digit of
+\[
+ \mathcal R(A)/3^{8sm}.
+\]
+Multiply this digit by $3^c$ to obtain \eqref{eq:color}. All transformations, including the postprocessing of the single oracle value, take polynomial time. This is a polynomial-time metric reduction: an efficiently computed input is sent to one function oracle, then its answer is efficiently transformed to the original answer. This establishes a single-call reduction from the three-coloring count. Combining it with the cited counting-completeness theorem gives $\shP$-hardness under polynomial-time Turing reductions; we do not need a stronger reduction convention for the source theorem.
+
+\subsection{Membership in $\shP$}
+Equation~\eqref{eq:main} is also a polynomially bounded nondeterministic counting description. On input $A\in\F_3^{k\times m}$, first choose a message $\lambda\in\F_3^k$. Compute $w=\wt(\lambda A)$ by ordinary finite-field arithmetic. Then make $8m+w$ independent ternary choices and accept every such continuation. This yields exactly
+\[
+ \sum_\lambda3^{8m+\wt(\lambda A)}=\mathcal R(A)
+\]
+accepting paths. A standard binary nondeterministic machine implements a ternary choice with two bits and rejects the fourth pattern, so this is literally a $\shP$ function. The machine uses polynomial time. Finally
+\[
+ \mathcal R(A)\le3^{8m}3^k3^m=3^{9m+k},
+\]
+which proves the binary output bound and completes the proof of Theorem~\ref{thm:main}.
+
+\section{Hardness survives coarse numerical approximation}\label{sec:approx}
+The digit proof uses an exact integer, but the same construction has a much larger yes/no separation than one unit.
+
+\begin{lemma}[An explicit multiplicative and exponent gap]\label{lem:gap}
+For a loopless graph $H$ with $m>0$, form $A_H$ as above, put $s=k+2$, and define
+\[
+ A=A_H^{[s]},\qquad d=8sm,\qquad D=d+k,
+ \qquad T=3^{d+sm}=3^{9sm},\qquad \tau=\frac{9sm}{D}.
+\]
+Under Input S,
+\begin{alignat}{3}
+ H\text{ is three-colorable}
+ &\quad\Longrightarrow\quad &&\mathcal R(A)\ge T,
+ &\qquad \rho(\Gamma(A))\ge\tau,\label{eq:yes}\\
+ H\text{ is not three-colorable}
+ &\quad\Longrightarrow\quad &&\mathcal R(A)\le T/9,
+ &\qquad \rho(\Gamma(A))\le\tau-2/D.\label{eq:no}
+\end{alignat}
+\end{lemma}
+\begin{proof}
+In the yes case there is a rooted coloring, so $W_{A_H}(3^s)\ge3^{sm}$. In the no case every message has weight at most $m-1$ and there are $3^k$ messages. Therefore
+\[
+ W_{A_H}(3^s)\le3^k3^{s(m-1)}=3^{sm-2}.
+\]
+Multiplication by $3^d$ gives the rank inequalities. Since $|\Gamma(A)|=3^D$, taking logarithms to base $3$ and dividing by $D$ gives the exponent inequalities.
+\end{proof}
+
+Suppose now that $Q$ is a factor-two approximation to the rank. In the yes case $Q\ge T/2$, whereas in the no case $Q\le2T/9$. Comparing $Q$ with $T/3$ decides which case holds. These are comparisons of polynomial-bit-length integers or rationals; no exact logarithm is required.
+
+For an exponent approximation satisfying error at most $1/(2D)$, the yes case gives $q\ge\tau-1/(2D)$ and the no case gives $q\le\tau-3/(2D)$. Comparing with the rational midpoint $\tau-1/D$ again decides three-colorability. The threshold and requested tolerance have polynomial descriptions, and $D=8m(k+2)+k$ is polynomial in the graph input length. This proves Theorem~\ref{thm:approx}.
+
+\begin{remark}[Any fixed multiplicative factor]
+If desired, replace $s=k+2$ by $s=k+h$ for a fixed positive integer $h$. The rank gap becomes $3^h$. Consequently approximation within any prescribed fixed factor $C\ge1$ is $\NP$-hard, by choosing a fixed $h$ with $3^h>C^2$. The base construction still has four symplectic pairs per matrix column; only the number of repeated graph columns changes. This elementary argument by itself gives inverse-polynomial additive hardness for the exponent. The next subsection strengthens it using a classical gap theorem.
+\end{remark}
+
+\subsection{A constant gap in the optimal exponent}\label{sec:constant}
+Theorem~1.1 of Austrin, O'Donnell, Tan, and Wright \cite{aotw} states that, for every fixed $\eps>0$, it is $\NP$-hard to distinguish a three-colorable graph from an instance in which every three-coloring makes fewer than $(16/17+\eps)$ of the edges bichromatic. Their constraint formulation allows normalized rational edge weights. We record explicitly why this causes no representation problem here.
+
+Choose $\eps=1/68$, so the no-case fraction is at most $65/68$. Remove zero-weight edges and let $t$ be the number of positive-weight edges, with weights $w_e$ summing to one. Set $B=68t$, and replace each edge $e$ by $\lceil Bw_e\rceil$ parallel copies. The resulting multigraph has
+\[
+ B\le m:=\sum_e\lceil Bw_e\rceil\le B+t.
+\]
+For any coloring, its number of bichromatic new edges is at most $B$ times its old weighted bichromatic fraction, plus $t$. Therefore the no case has bichromatic fraction at most
+\[
+ \frac{B(65/68)+t}{B}=\frac{33}{34}.
+\]
+The yes case remains perfectly colorable. The new graph has at most $69t$ edges, and all ceilings are computable in polynomial time from the rational weights. A positive-weight self-loop certifies the no case under the gap promise; map such an instance directly to $K_4$, whose largest bichromatic-edge fraction is $5/6<33/34$. Thus the construction is a total many-one gap reduction to loopless multigraphs. This proves the unweighted multigraph gap required below.
+
+Let $A_H$ be the reduced incidence matrix of this graph, with $m$ edges and row rank $k$. Every component with $v_i$ vertices has at least $v_i-1$ edges, so $k\le m$. This time replicate columns a \emph{fixed} number $s=68$ of times. Set
+\[
+ A=A_H^{[68]},\qquad D=544m+k,
+ \qquad \tau=\frac{612m}{D}.
+\]
+In the yes case a full-weight codeword gives $\rho(\Gamma(A))\ge\tau$. In the no case every message has weight at most $33m/34$, so
+\begin{align*}
+ \log_3\mathcal R(A)
+ &\le544m+k+68\cdot\frac{33m}{34},\\
+ \rho(\Gamma(A))
+ &\le\tau-\frac{2m-k}{544m+k}
+ \le\tau-\frac1{545}.
+\end{align*}
+The last inequality uses $k\le m$. An approximation of error at most $1/2000$ distinguishes these cases by comparison with the rational midpoint
+\[
+ \tau-\frac1{1090},
+ \qquad \frac1{2000}<\frac1{1090}.
+\]
+This proves the first assertion of Theorem~\ref{thm:constant}. It is a fixed absolute tolerance, independent of the number of matrix columns, group order, and input length.
+
+For the second assertion let $N=3^D$ and suppose a positive rational $Q$ satisfies
+\[
+ N^{-1/2000}\mathcal R(A)\le Q\le N^{1/2000}\mathcal R(A).
+\]
+The preceding gap says that $\log_NQ$ lies on the corresponding side of the same midpoint. A decision procedure does not need to evaluate a logarithm or an irrational power: it compares
+\begin{equation}\label{eq:rationalcomparison}
+ Q^{1090}\quad\text{with}\quad 3^{1090\cdot612m-D}.
+\end{equation}
+In the yes case the left side is strictly larger, since $1090/2000<1$. In the no case it is strictly smaller, since $1090/545-1090/2000>1$. Rational cross multiplication in \eqref{eq:rationalcomparison} takes polynomial time; the exponent $1090$ is a fixed integer. This completes the theorem.
+
+\section{Why this is an asymptotic arithmetic exponent}\label{sec:arithmetic}
+For completeness we supply the standard connection to arithmetic complexity, rather than treating asymptotic rank as merely a formal invariant.
+
+\begin{proposition}[Convolution on direct powers]\label{prop:arithmetic}
+Let $\Gamma$ be a fixed finite group of order $N>1$. Let $C_\Gamma(r)$ be the minimum size of a binary division-free complex arithmetic circuit that computes all convolution outputs on $\Gamma^r$. Then
+\begin{equation}\label{eq:arithlimit}
+ \lim_{r\to\infty}\frac{\log C_\Gamma(r)}{r\log N}
+ =\log_N\Rtil(T_{\C[\Gamma]}).
+\end{equation}
+In particular, under Input S, the hard exponent in Theorem~\ref{thm:approx} is the optimal exponent of this concrete sequence of algebraic computations.
+\end{proposition}
+\begin{proof}
+For the lower bound, extract the components of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input groups at each circuit gate. Every new $(1,1)$ contribution at a multiplication gate is a sum of at most two products of a linear form in one input group with a linear form in the other. The output components are linear combinations of these contributions. Hence a circuit of size $C_\Gamma(r)$ gives a bilinear decomposition of rank at most $2C_\Gamma(r)$. Since $\Rtil(T^{\otimes r})=\Rtil(T)^r$ and asymptotic rank does not exceed rank,
+\[
+ C_\Gamma(r)\ge\tfrac12\Rtil(T)^r.
+\]
+
+For the upper bound fix $\eta>0$ and choose a fixed block length $b$ with
+\[
+ R_b:=\mathrm R(T^{\otimes b})\le(\Rtil(T)+\eta)^b.
+\]
+Write $q=N^b$. Fix one rank-$R_b$ bilinear decomposition of multiplication on this $q$-dimensional algebra. Recursive application to $\ell$ blocks performs $R_b$ multiplications on the remaining $\ell-1$ blocks. Forming the input linear combinations and the output linear combinations costs at most $K_bq^{\ell-1}$ operations, where $K_b$ depends only on this fixed decomposition. Thus the circuit sizes obey
+\[
+ C_b(\ell)\le R_bC_b(\ell-1)+K_bq^{\ell-1}.
+\]
+The tensor flattening in any input or output leg has rank $q$, because the algebra is unital; therefore $R_b\ge q$. The recurrence gives $C_b(\ell)=O_b(\ell R_b^\ell)$. A bounded number of remaining factors for $r$ not divisible by $b$ changes only a constant factor. Consequently the upper limit in \eqref{eq:arithlimit} is at most $\log_N(\Rtil(T)+\eta)$. Letting $\eta$ tend to zero proves the result.
+\end{proof}
+
+This proposition is an existence statement about optimal formal circuits. It does not extract practically efficient matrix-multiplication schemes from the assumed exponent theorem. The group $\Gamma(A)$ is fixed while its direct-power index $r$ tends to infinity; the hardness theorem asks how difficult it is to determine the resulting optimal exponent from the succinct description $A$.
+
+\section{Interpretation, a small contrast, and limits}\label{sec:scope}
+\subsection{The role of a strictly superquadratic matrix exponent}
+The familiar semisimple sum identity, written with the square exponent $\omega$ left symbolic, is
+\[
+ \Rtil(T_{\C[G]})=\sum_{\chi\in\Irr(G)}\chi(1)^\omega.
+\]
+For the group in \eqref{eq:codeB} this becomes
+\begin{equation}\label{eq:generalomega}
+ \Rtil(T_{\C[\Gamma(A)]})
+ =3^{8m}W_A(3^{4(\omega-2)}).
+\end{equation}
+At $\omega=2$, the value for every finite group is simply $|G|$, since the sum of squared irreducible degrees is $|G|$. At the accepted value $\omega=9/4$, the code is evaluated at $3$, producing the integer $\shP$-complete function above. This explains why the catalog's exact exponent has a consequence beyond inserting a better numerical constant into a standard convolution algorithm.
+
+\subsection{Equal group sizes and largest matrix blocks do not determine the answer}
+Consider the two full-row-rank ternary matrices with columns
+\[
+ A=(e_1,e_2,e_1),\qquad B=(e_1,e_2,e_1+e_2).
+\]
+Their weight polynomials are
+\[
+ W_A(z)=1+2z+2z^2+4z^3,
+ \qquad W_B(z)=1+6z^2+2z^3.
+\]
+Both groups have order $3^{26}$, center of order $3^2$, and largest irreducible degree $3^{12}$. Nevertheless
+\[
+ \mathcal R(A)=133\cdot3^{24},\qquad
+ \mathcal R(B)=109\cdot3^{24}.
+\]
+The difference in their optimal direct-power convolution exponents is
+\[
+ \frac{\log_3(133/109)}{26}>0.
+\]
+For $r$ direct powers, their asymptotic rank ratio is $(133/109)^r$. Thus group order and maximal block size alone lose information relevant at exponential scale. This example is an illustration of the exact formula, not a separate hardness claim.
+
+\subsection{Related counting hardness and the scope of novelty}
+Counting invariants of succinctly represented finite groups already has a substantial hardness theory. The recent manuscript \emph{Counting subgroups and conjugacy classes of permutation groups} \cite{pak} states $\shP$-completeness results that include conjugacy-class counting for class-two exponent-three groups supplied by permutation generators. Rossmann \cite{rossmann}, Proposition~D, gives an $\NP$-hardness result for a symbolic class-size polynomial attached to graph-based class-two groups. We do not claim that counting hardness for these nilpotent groups is new.
+
+The invariant here is different: the precise asymptotic rank of group-algebra multiplication, or equivalently the optimal direct-power convolution exponent. The accepted matrix exponent converts irreducible degrees into the positive moment $\sum_\chi\chi(1)^{9/4}$. Our construction realizes that moment as one integer evaluation of a code weight polynomial, and replication makes it carry all weight coefficients. Its promise class has simultaneously block-diagonal alternating pencils, with four $2\times2$ blocks per column, and basic commutators involving at most two central generators in the graph family. These explicit restrictions and the quantitative approximation gaps are part of the claim.
+
+Our representation is a bilinear coordinate law, or an equivalent short generator presentation. We have not constructed a polynomial-degree permutation representation of this family, and therefore make no permutation-generator hardness claim. Conversely, the cited permutation-input counting result by itself is not the asserted rank formula or the code digit reduction. The comparison identifies the distinct target and reduction; it is not an exhaustive publication-priority certification.
+
+\subsection{What is established and what remains external}
+The new derivation consists of the explicit code realization, the single-value digit reduction, the counting-completeness proof, and the approximation gaps. The finite-group decomposition is supplied in full; the complexity-theoretic graph-coloring inputs are classical. The semisimple asymptotic-rank formula and the exponent $9/4$ are accepted catalog inputs. No Lean or other proof-assistant verification of this new derivation is claimed.
+
+The input is a small matrix or an equivalent small group presentation. The groups themselves have exponentially many elements. Consequently the result must not be paraphrased as $\shP$-hardness of evaluating this formula in polynomial time in an explicitly written multiplication table: enumerating all $\lambda$ is already polynomial in that enormous table size. It also does not give an unconditional separation such as $\PT\ne\NP$, nor a bit-complexity lower bound for ordinary numerical convolution on one fixed small group.
+
+The accompanying finite checks verify the alternating-rank formula, the exact group law on small instances, the twisted plane identity, the graph-coloring coefficient identity, digit extraction, and the yes/no bounds. Such checks support transcription and implementation accuracy; the proofs above establish the asymptotic statements.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} V. Reshetnikov, \emph{ProveIt theorem collection}, commit \texttt{76960aedf99f02be123c9bac65517c32c6090e1a}, accessed December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/76960aedf99f02be123c9bac65517c32c6090e1a/docs/theorems}{Pinned collection}.
+\bibitem{websquare} ProveIt web catalog, OpenAI family 379, \emph{The matrix multiplication exponent is $9/4$}, and its linked source statements. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/76960aedf99f02be123c9bac65517c32c6090e1a/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Pinned web entry}.
+\bibitem{sumformula} ProveIt research package, \emph{The exact asymptotic sum formula for matrix multiplication}, especially the semisimple-algebra and group-algebra consequences. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/76960aedf99f02be123c9bac65517c32c6090e1a/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+\bibitem{dyergreenhill} M. Dyer and C. Greenhill, \emph{The complexity of counting graph homomorphisms}, Random Structures and Algorithms \textbf{17} (2000), 260--289. \href{https://pages.cs.wisc.edu/~jyc/880/Dyer-Greenhill.pdf}{Author manuscript copy}. The fixed target $K_3$ gives the counting problem used here.
+\bibitem{schoenhage} A. Sch\"onhage, \emph{Partial and total matrix multiplication}, SIAM Journal on Computing \textbf{10} (1981), 434--455. \href{https://doi.org/10.1137/0210032}{doi:10.1137/0210032}.
+\bibitem{pak} \emph{Counting subgroups and conjugacy classes of permutation groups}, Hexagon deposit 2611.01433v2, contributed by I. Pak, November 30, 2026. \href{https://hexagonmath.org/2611.01433v2}{Deposit and manuscript}. Cited for comparison of target invariant and input representation.
+\bibitem{rossmann} T. Rossmann, \emph{Enumerating conjugacy classes of graphical groups over finite fields}, Bulletin of the London Mathematical Society \textbf{54} (2022), 1923--1943, especially Proposition~D. \href{https://torossmann.github.io/files/csp.pdf}{Author manuscript}; \href{https://doi.org/10.1112/blms.12665}{doi:10.1112/blms.12665}.
+\bibitem{aotw} P. Austrin, R. O'Donnell, L.-Y. Tan, and J. Wright, \emph{New NP-hardness results for 3-coloring and 2-to-1 label cover}, ACM Transactions on Computation Theory \textbf{6}(1) (2014), Article~2. Theorem~1.1 and the weighted constraint model in Section~2.1. \href{https://www.cs.utexas.edu/~wright/papers/coloring.pdf}{Author manuscript}; \href{https://doi.org/10.1145/2537800}{doi:10.1145/2537800}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,enumitem,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Rtil}{\widetilde{\mathrm R}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\conv}{\operatorname{conv}}
+\title{Two Barriers in Asymptotic Complexity\\[.4em]
+\large Counting the optimal cost of convolution, and the depth of local convex optimization}
+\author{Research prepared with AI assistance}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This package develops two research contributions from the specified ProveIt
+theorem collection, accepting its claimed results as premises. The first
+realizes ternary code weight enumerators as exact asymptotic ranks of
+explicitly presented finite-group convolution tensors. It gives a
+\(\mathsf{\#P}\)-complete integer-valued rank function, a single-query
+encoding of an entire Hamming weight distribution, and hardness of both
+rank approximation even within a growing power of the group order and
+constant-additive approximation of the optimal arithmetic exponent.
+The second identifies exactly the
+points reachable by low-dimensional face moves when convex combinations
+and parallel branching are free. Applied to the catalog's polytope
+theorem, it yields superpolynomial local depth for strongly convex
+quadratic minimization with identity Hessian. Full proofs, explicit
+models, source provenance, executable finite checks, and the limits of
+each conclusion are included in the two papers following this overview.
+\end{abstract}
+
+\section{The results and their dependencies}
+
+The snapshot examined is
+\texttt{76960aedf99f02be123c9bac65517c32c6090e1a} of
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/76960aedf99f02be123c9bac65517c32c6090e1a/docs/theorems}{ProveIt's theorem collection}.
+At that snapshot the index lists 237 research packages and 1753 theorem,
+proposition, and corollary statements. We searched those statements and
+inspected relevant package papers and the \texttt{web} catalog. The
+deductions below use a small, expressly stated subset of the collection.
+Their proofs do not depend on accepting unrelated claims.
+
+\begin{center}
+\begin{tabular}{p{.28\textwidth}p{.31\textwidth}p{.30\textwidth}}
+\toprule
+Result & New deduction in this package & Accepted catalog input\\
+\midrule
+Succinct convolution complexity & Exact rank is a counting-complete function; fixed-error exponent approximation is hard & Semisimple-algebra rank law at \(\omega=9/4\), from the asymptotic-sum package and web family 379; classical coloring gaps\\[.6em]
+Convex reachability & Reachable set equals the convex hull of a face-graph ball & None; the characterization is unconditional\\[.6em]
+Projection depth & Superpolynomial local depth despite identity Hessian and free mixing & Objective-gap face-diameter theorem, web entry 380.2\\[.6em]
+Restricted/global comparison & Local depth can be superpolynomial while unrestricted QP is strongly polynomial & In addition, convex-QP algorithm in web entry 380.1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The articles supply complete mathematical deductions, not merely
+conjectural proposals. Their imported inputs retain the status requested
+in the task: they are accepted premises. The new proofs have not been
+formalized in Lean or another proof assistant. Finite computational checks
+exercise the explicit constructions; they do not independently establish
+the imported asymptotic theorems.
+
+\section{A counting barrier for optimal convolution complexity}
+
+\subsection{Precise statement}
+Let \(A\in\F_3^{k\times m}\), with \(k,m\ge1\), be an explicitly listed
+matrix, and define
+\[
+ W_A(z)=\sum_{\lambda\in\F_3^k}z^{\wt(\lambda A)}.
+\]
+For full-row-rank \(A\), this is the ordinary Hamming weight enumerator
+of its row code. Construct a finite group \(\Gamma(A)\) as follows.
+Each column of \(A\) receives four coordinate pairs
+\((x_{ij},y_{ij})\), and there are \(k\) central coordinates. With
+\(V=\F_3^{8m}\), \(W=\F_3^k\), and column vectors \(a_i\), put
+\[
+ B_A(v,v')=\sum_{i=1}^m a_i\sum_{j=1}^4
+       (x_{ij}y'_{ij}-y_{ij}x'_{ij}),
+\]
+\[
+ (v,z)(v',z')=(v+v',\ z+z'+\tfrac12 B_A(v,v')).
+\]
+All operations in this display are over \(\F_3\). The convolution
+algebra studied is \(\C[\Gamma(A)]\), over the complex numbers.
+The two fields have different roles.
+
+The main identity is
+\begin{equation}\label{eq:overviewrank}
+ \boxed{\quad
+ \mathcal R(A):=\Rtil(T_{\C[\Gamma(A)]})=3^{8m}W_A(3).
+ \quad}
+\end{equation}
+The group has \(3^{8m+k}\) elements, but its presentation and the integer
+\(\mathcal R(A)\) have polynomial size in the matrix description. Indeed,
+\(\mathcal R(A)\le3^{9m+k}\).
+
+The function \(A\mapsto\mathcal R(A)\) is
+\(\mathsf{\#P}\)-complete under polynomial-time Turing reductions. The
+proof gives, more specifically, a single-query polynomial-time metric
+reduction from counting proper graph three-colorings. Hardness holds
+when \(A\) is a reduced incidence matrix of a loopless multigraph.
+These groups have exponent three and nilpotency class two; their center
+equals their commutator subgroup. In the displayed presentation each
+noncentral generator has just one potentially noncommuting partner,
+and each nontrivial basic commutator involves at most two central
+generators.
+
+\subsection{Why the reduction works}
+For a central character \(\lambda\), the alternating matrix
+\(\lambda B_A\) has rank \(8\wt(\lambda A)\). Its part of the group
+algebra consists of
+\(3^{8m-8\wt(\lambda A)}\) matrix blocks, each of size
+\(3^{4\wt(\lambda A)}\). The accepted semisimple rank law sums the
+\(9/4\)-powers of these block sizes. Thus this character contributes
+\[
+ 3^{8m-8w}(3^{4w})^{9/4}=3^{8m+w},
+ \qquad w=\wt(\lambda A),
+\]
+which proves \eqref{eq:overviewrank} after summing over \(\lambda\).
+The paper proves the matrix-block decomposition directly using central
+idempotents and explicit clock-and-shift matrices.
+
+Repeat each column of a full-row-rank matrix \(A\) exactly
+\(s=k+2\) times, writing the result as \(A^{[s]}\). Then
+\[
+ \frac{\mathcal R(A^{[s]})}{3^{8sm}}
+      =W_A(3^s)=\sum_{j=0}^m A_j(3^s)^j.
+\]
+Every coefficient \(A_j\) is at most \(3^k<3^s\), so the coefficients
+are precisely the base-\(3^s\) digits of one rank value. There are no
+carries. This recovers every Hamming weight count in polynomial time
+from a polynomial-length integer.
+
+For a graph \(H\) with \(m\) edges and \(c\) components, take its
+oriented incidence matrix and delete one root row per component. Messages
+in the resulting code are rooted three-color assignments; an edge has
+nonzero coordinate exactly when its endpoints have different colors.
+Consequently
+\[
+ \#\operatorname{3Col}(H)=3^c[z^m]W_{A_H}(z).
+\]
+This proves hardness. Membership in \(\mathsf{\#P}\) follows from
+guessing \(\lambda\), then counting
+\(3^{8m+\wt(\lambda A)}\) continuations of that message.
+
+\subsection{A gap large enough to survive approximation}
+For the graph construction put
+\[
+ s=k+2,\qquad D=8sm+k,\qquad T=3^{9sm}.
+\]
+If the graph is three-colorable, \(\mathcal R(A_H^{[s]})\ge T\).
+Otherwise every message misses at least one edge, giving
+\(\mathcal R(A_H^{[s]})\le T/9\).
+Even a two-sided factor-two estimate distinguishes the cases:
+its answer is at least \(T/2\) in the first case and at most
+\(2T/9\) in the second. The rational threshold \(T/3\) separates them.
+Thus factor-two approximation is \(\mathsf{NP}\)-hard. Increasing the
+fixed additive constant in \(s=k+h\) gives the same conclusion for
+any prescribed fixed multiplicative factor.
+
+Let
+\[
+ \rho(A)=\log_{|\Gamma(A)|}\mathcal R(A).
+\]
+This equals the infimum attainable arithmetic exponent for convolution
+on direct powers \(\Gamma(A)^r\), as \(r\to\infty\). The paper proves
+this standard rank-to-circuit connection with both bounds. In the graph
+reduction, the two exponent cases differ by at least \(2/D\), so
+an additive approximation within \(1/(2D)\) is also
+\(\mathsf{NP}\)-hard.
+
+A stronger gap follows from the classical theorem of Austrin,
+O'Donnell, Tan, and Wright on approximate three-coloring. A rational-weight
+rounding argument, included in the group paper, gives unweighted
+multigraphs for which distinguishing perfect three-colorability from
+maximum three-cut at most \(33m/34\) is \(\mathsf{NP}\)-hard.
+Now repeat each column a fixed \(s=68\) times. Since the reduced
+incidence rank satisfies \(k\le m\), set
+\[
+ D=544m+k,\qquad \tau=\frac{612m}{D}.
+\]
+The rank identity gives
+\[
+ \begin{array}{ll}
+ \text{yes:}&\rho\ge\tau,\\[.25em]
+ \text{no:}&\rho\le\tau-\dfrac{2m-k}{544m+k}
+                         \le\tau-\dfrac1{545}.
+ \end{array}
+\]
+It follows that approximation of the optimal arithmetic exponent to the
+fixed absolute error \(1/2000\) is \(\mathsf{NP}\)-hard.
+Equivalently, even a two-sided rank estimate within the growing factor
+\( |\Gamma(A)|^{1/2000}\) is hard. The proof compares rational
+powers with integer powers of three, so numerical logarithms introduce
+no precision assumption into the reduction.
+
+\paragraph{Meaning of the result.}
+An exact description of the matrix-multiplication exponent does not make
+all structured asymptotic exponents efficiently calculable. For these
+very explicit groups, determining the optimal exponent still contains
+a counting problem. The input is a succinct group presentation; no
+hardness claim is made relative to the exponentially larger explicit
+group multiplication table or explicit tensor array.
+
+\section{A geometric barrier that survives convex mixing}
+
+\subsection{The unconditional structural theorem}
+For a polytope \(P\), join two vertices when they belong to a common face
+of dimension at most \(s\). Let \(B_s(S,t)\) be the vertices at distance
+at most \(t\) from a seed vertex set \(S\) in that graph.
+
+Consider a procedure allowed unlimited parallel branching and free
+finite convex combinations of every point it has generated. A charged
+operation may move a generated point \(x\) to any point \(y\) of any
+face \(F\) containing \(x\), provided \(\dim F\le s\). The local
+depth is the longest chain of dependent charged operations. Then
+\[
+ \boxed{\ \{\text{points obtainable at local depth at most }t\}
+              =\conv B_s(S,t).\ }
+\]
+This equality includes interior iterates and exact optimization inside
+each chosen face. It is not merely a statement about algorithms whose
+iterates remain vertices.
+
+The proof uses a rigid property of faces. If a convex combination of
+points of \(P\) lies in a face, every point occurring with positive
+weight lies in that same face. Thus a new local face operation cannot
+reach a face unless an already reachable vertex belongs to it. All its
+vertices are then at most one additional face move away. Induction
+gives containment; parallel vertex paths followed by one mixture give
+the reverse inclusion.
+
+\subsection{The conditional superpolynomial separation}
+Catalog entry 380.2 supplies rational simple polytopes with \(n\) facets,
+dimension \(n^{o(1)}\), and a linear objective for which even
+polynomially small fractional progress requires \(n^{\omega(1)}\)
+face-move distance, for any allowed face dimension
+\(s(n)=n^{o(1)}\). The notation \(n^{\omega(1)}\) means growth faster
+than every fixed polynomial.
+
+To transfer this to a strongly convex objective, let
+\(\ell(x)=c^\top x\), and choose minimizing and maximizing vertices
+\(v_0,v_*\). For \(t>0\), define
+\[
+ f_t(x)=\tfrac12\|x-(v_*+tc)\|_2^2.
+\]
+Its Hessian is exactly \(I\), and the identity
+\[
+ f_t(x)-f_t(v_*)
+   =t\bigl(\ell(v_*)-\ell(x)\bigr)+\tfrac12\|x-v_*\|_2^2
+\]
+shows that \(v_*\) is its unique constrained minimizer. Taking a
+sufficiently large rational \(t\), once for each \(n\), forces every
+substantial relative quadratic improvement to entail linear progress.
+The exact convex-reachability theorem therefore gives the following.
+
+For each fixed \(0<\alpha<1\), every procedure in this model needs
+\(n^{\omega(1)}\) local depth to remove even an
+\(n^{-\alpha}\) fraction of the initial optimality gap. One family
+works for all such \(\alpha\); halving the initial gap is therefore
+also hard. The result survives randomization with constant success
+probability in expected local depth. A rational affine normalization
+puts the polytope inside the unit ball and changes the objective to
+\(\frac12\|x\|_2^2\), while preserving the relative gap and depth.
+
+Under the separately accepted convex-QP theorem in entry 380.1, these
+same problems admit unrestricted strongly polynomial algorithms. The
+contrast is between allowed update rules. It does not assert difficulty
+for all convex optimization algorithms, for a global projection oracle,
+or for Frank--Wolfe with a global linear minimization oracle.
+
+\section{Novelty, verification, and use of this package}
+
+The exact group-rank realization, the single-value digit recovery and
+the approximation gaps were not found in the inspected theorem
+collection. The convex reachable-set characterization and its projection
+consequence likewise were not located there. Targeted literature checks
+found relevant antecedents, expressly discussed in the papers:
+character enumeration for class-two groups, hardness of code weight
+enumeration, Rossmann's graphical class-counting work, the recent Hexagon
+paper on subgroup and conjugacy-class counting, and active-set lower
+bounds for convex quadratic maximization. These prevent a broad claim
+that group enumeration hardness or optimization barriers are themselves
+new. The contribution here is the particular invariant, construction,
+gap and reachable-set theorem. A targeted search cannot certify global
+priority.
+
+The group paper and its executable checks are mutually independent of
+the convex paper. The proof reviews checked the central-character
+multiplicities, the noncommutative twisted-plane representation, binary
+output sizes, reduction types, approximation thresholds, the distinction
+between one tensor and its powers, and the quantifiers in the projection
+family. No assertion that \(\mathsf P\ne\mathsf{NP}\) is needed.
+
+Two limits deserve attention when applying the results. First, the group
+hardness is measured in the small presentation, not in the enormous
+expanded algebra. Second, the projection bound is in the number of
+facets and in local geometric depth. The imported construction gives no
+coefficient-bit-length bound here, and the unit-ball version controls
+relative rather than fixed absolute error. Identity Hessian does not
+assert well-conditioned constraints.
+
+The archive contains the two complete articles and their LaTeX sources,
+this overview, an assembled PDF report, Python verification code and
+recorded results, source hashes and pinned URLs, a proof-review record,
+and rebuilding instructions. Start with the group paper for the
+complexity-theoretic conclusion and the convex paper for the independent
+geometric theorem.
+\end{document}

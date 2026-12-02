@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Splus}{\mathbb S_+}
+\newcommand{\psdr}{\operatorname{rank}_{\rm psd}}
+\newcommand{\xc}{\operatorname{xc}_{\rm psd}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\title{\vspace{-1.2em}A Sharp Semidefinite Complexity Threshold\protect\\for Regular-Graph Polytopes\protect\\\large Robust cut-parity relaxations, matching faces, and efficient exact sampling}
+\author{Research note extending the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently catalogued exponential real PSD-rank theorem for positively shifted matching matrices. We prove that every nontrivial regular-graph polytope on $N$ labeled vertices has an exponential-size semidefinite lift, uniformly over all admissible degrees $1\le d\le N-2$. More strongly, any common convex relaxation retaining all cut-parity inequalities up to a fixed additive error $\rho<1$ has semidefinite extension complexity $2^{\Omega(N)}$. The full relaxed polytope has a linear lift of size $O(N^2 2^N)$, giving a sharp $2^{\Theta(N)}$ law. At $\rho=1$ all parity inequalities become redundant and a quadratic-size linear description suffices. The same transition holds for the shifted parity-slack matrices. Our reductions use an explicit matching face of size $2\lfloor N/4\rfloor$ for every admissible degree and a parity-flow compression of exponentially many forbidden configurations per cut. Combined with a separate catalogued exact sampling theorem, this gives an efficient-sampling versus robust exponential-representation separation even for dense connected regular graphs. The exponential input is assumed as requested; the transfers and upper bounds are proved here.
+\end{abstract}
+
+\section{Statement and source dependencies}
+Let $E=E(K_N)$ and let $\mathcal G_{N,d}$ consist of all simple labeled $d$-regular graphs on $[N]$. Throughout assume $N\ge 4$, $0\le d\le N-1$, and $Nd$ even. This is precisely the usual admissibility condition for a regular graph; for the nontrivial degrees existence will also follow from our construction. Write
+\[
+ P_{N,d}=\conv\{\one_G:G\in\mathcal G_{N,d}\},\qquad
+ D_{N,d}=\{x\in[0,1]^E:x(\delta(v))=d\text{ for every }v\}.
+\]
+Here $x(A)=\sum_{e\in A}x_e$, and $\delta(S)$ is the cut of a vertex set $S$. For every pair $(S,F)$ with $F\subseteq\delta(S)$ and $d|S|+|F|$ odd, define the affine cut-disagreement functional
+\begin{equation}\label{eq:h}
+ h_{S,F}(x)=x(\delta(S)\setminus F)+|F|-x(F).
+\end{equation}
+For a graph $G$, this counts the Hamming disagreement of its cut pattern with $F$. Since $d|S|=2|G\cap E(S)|+|G\cap\delta(S)|$, the parity of $|G\cap\delta(S)|$ is $d|S|\bmod 2$. Therefore $h_{S,F}(\one_G)$ is a positive odd integer whenever $(S,F)$ is as specified. Define, for $\rho\ge0$,
+\begin{equation}\label{eq:R}
+ R_{N,d}(\rho)=\{x\in D_{N,d}: h_{S,F}(x)\ge1-\rho\ \text{for every such }(S,F)\}.
+\end{equation}
+The exact simple $b$-factor polytope theorem of Edmonds (see Schrijver \cite[Corollary 33.2a]{schrijver}) gives $R_{N,d}(0)=P_{N,d}$. In particular $P_{N,d}\subseteq R_{N,d}(\rho)$; this latter inclusion also follows directly from the parity argument and does not use the polytope theorem.
+
+A real semidefinite lift of $Q$ of order $r$ is a representation $Q=\pi(L\cap\Splus^r)$ for an affine subspace $L$ of symmetric $r\times r$ matrices and an affine map $\pi$. Write $\xc(Q)$ for the smallest such $r$ (infinity if none exists). A collection of PSD blocks is counted by its total order, since it can be embedded block-diagonally. Linear inequalities may be represented by diagonal PSD entries.
+
+\begin{theorem}[Uniform robust threshold]\label{thm:main}
+Let $1\le d\le N-2$ and $Nd$ be even. For each fixed $0\le\rho<1$, there are $a>0$ and $N_0(\rho)$, independent of $d$, such that for every $N\ge N_0(\rho)$ and every convex set $Q$ with
+\[
+ P_{N,d}\subseteq Q\subseteq R_{N,d}(\rho),\qquad
+ \xc(Q)\ge 2^{aN}.
+\]
+The full relaxation has $\xc(R_{N,d}(\rho))=2^{\Theta(N)}$, with a uniform upper bound $O(N^2 2^N)$ for all $\rho\ge0$. At $\rho\ge1$, $R_{N,d}(\rho)=D_{N,d}$ and $\xc(R_{N,d}(\rho))\le 2\binom N2$. In particular the minimum lift size among all intermediate $Q$ changes from exponential to at most quadratic at precisely one unit of parity violation.
+\end{theorem}
+
+The sole nonstandard lower-bound input is the following manuscript theorem (OpenAI family 126, Theorem 1.1 in the introduction, source \texttt{thm:main} \cite{matching}). For even $m$, set
+\[
+ A_m(\rho)_{S,M}=|M\cap\delta_{K_m}(S)|-1+\rho,
+\]
+where $S$ ranges over odd subsets of $[m]$ and $M$ over perfect matchings. For some absolute $c>0$ and every fixed $0<\rho<1$, $\psdr A_m(\rho)\ge 2^{cm}$ for all sufficiently large even $m$, with the threshold allowed to depend on $\rho$. The PSD rank of a nonnegative matrix is the least common PSD order of factors with trace inner products equal to its entries. This paper's exponential shifted theorem is assumed, not re-proved; its catalogued Lean scope covers related superpolynomial unshifted statements only.
+
+\section{Embedding matching into every regular degree}
+The main combinatorial step avoids dependence on $d$ in the lower-bound exponent. Put
+\[m=2\lfloor N/4\rfloor,\qquad w=N-m.\]
+Partition the vertices into $U$ and $W$ of sizes $m$ and $w$. Initially assume $d\le\lfloor(N-1)/2\rfloor$.
+
+\begin{lemma}[Explicit background]\label{lem:background}
+There is a simple graph $B$ on $U\sqcup W$ with no edge inside $U$, degrees $d-1$ on $U$, and degrees $d$ on $W$. It can be constructed deterministically in polynomial time.
+\end{lemma}
+\begin{proof}
+Set $r=d-1$. Number $U$ by $i=0,\ldots,m-1$ and $W$ by residues modulo $w$. Add the $r$ cross edges from $i$ to residues $ir,ir+1,\ldots,ir+r-1\pmod w$. These are distinct because $0\le r<w$. Each $W$ vertex has cross degree $c_j\in\{\lfloor mr/w\rfloor,\lceil mr/w\rceil\}$, with $0\le c_j\le r$ since $m\le w$.
+
+The residual target degrees on $W$ are $a_j=d-c_j$. They differ by at most one, belong to $[1,w-1]$ (because $d\le w-1$), and their sum is $wd-m(d-1)=Nd-2md+m$, an even integer. Any nonnegative almost-regular degree sequence of length $w$, bounded by $w-1$ and with even sum, is graphical: begin with any simple graph having half that sum as its number of edges. If vertices $u,v$ have degrees differing by at least two, with $\deg u>\deg v$, some neighbor $z$ of $u$ other than $v$ is not adjacent to $v$. Replace $uz$ by $vz$. The potential $\sum_j\deg(j)^2$ decreases by $2(\deg u-\deg v-1)\ge2$. It is at most $w(w-1)^2$, so the process terminates in polynomially many steps, with degrees differing by at most one. The total sum determines this degree multiset uniquely, so relabel its vertices to realize the prescribed $a_j$. Add these internal $W$ edges to the cross edges. The resulting graph has precisely the desired degrees.
+\end{proof}
+
+For any perfect matching $M$ of $K_U$, $G_M=B\cup M$ is a $d$-regular graph. Moreover, the face obtained by fixing all coordinates outside $E(K_U)$ to their values in $B$ is affinely isomorphic to the matching polytope: the degree constraint leaves exactly one edge incident to each vertex of $U$ in the unfixed complete subgraph. The equalities fixing these binary coordinates are supporting hyperplanes, so this really is a face, not just a collection of points.
+
+\begin{lemma}[Exact shifted-slack embedding]\label{lem:embed}
+For every odd $S\subseteq U$, put $F=B\cap\delta_{K_N}(S)$. Then $d|S|+|F|$ is odd, and for all perfect matchings $M$ of $K_U$,
+\begin{equation}\label{eq:embedding}
+ h_{S,F}(\one_{G_M})-1+\rho=|M\cap\delta_{K_U}(S)|-1+\rho.
+\end{equation}
+The same conclusion, using possibly different $F$ and witness graphs, holds for every admissible $d$ with $1\le d\le N-2$.
+\end{lemma}
+\begin{proof}
+There are no edges of $B$ inside $U$, hence $|F|=(d-1)|S|$ and $d|S|+|F|=(2d-1)|S|$ is odd. On the cut, all edges of $F$ are present in $G_M$, so the only disagreements are exactly the crossing matching edges. This proves \eqref{eq:embedding}.
+
+For $d>\lfloor(N-1)/2\rfloor$, use the preceding construction for $d'=N-1-d\ge1$, and complement every graph. Under $x\mapsto\one-x$, the functional for $F$ becomes that for $F'=\delta(S)\setminus F$. In fact $h_{S,F'}(\one-x)=h_{S,F}(x)$. Also
+\[
+ (d|S|+|F'|)-(d'|S|+|F|)
+ \equiv |S|(N-1)+|S|(N-|S|)\equiv0\pmod2.
+\]
+Thus the parity requirement and every embedded entry are preserved. Complementation is affine, so the matching-face assertion holds as well.
+\end{proof}
+
+\section{Lower bounds for arbitrary affine PSD lifts}
+We spell out the factorization step because a lift need not be strictly feasible in its original cone and its image need not be a polytope.
+
+\begin{lemma}[Finite slack extraction]\label{lem:slack}
+Suppose $Q=\pi(L\cap\Splus^r)$ is nonempty, $x_j\in Q$ are finitely many points, and $\ell_i$ are finitely many affine functionals nonnegative on $Q$. Then the matrix $(\ell_i(x_j))_{i,j}$ has real PSD rank at most $r+1$.
+\end{lemma}
+\begin{proof}
+Choose a feasible matrix of maximal rank. Every feasible matrix has range contained in its range: otherwise their average, which is feasible, has larger rank because the kernel of a sum of PSD matrices is the intersection of their kernels. Restrict the cone and all affine equations to this common support. If it has zero dimension, the image is a single point and scalar PSD factors suffice. Otherwise there is a positive definite feasible point in the compressed cone, of order $s\le r$.
+
+For each $i$, write $\ell_i(\pi(X))=\langle C_i,X\rangle+c_i$ and $L=\{X:\mathcal A(X)=b\}$ after compression. Minimizing the affine expression over the feasible set has a finite infimum $\alpha_i\ge0$, since it is bounded below and a feasible point exists. Standard finite-dimensional SDP strong duality under primal Slater feasibility yields a dual multiplier $y_i$ attaining the optimum, with $H_i=C_i-\mathcal A^*(y_i)\succeq0$ and $c_i+\langle y_i,b\rangle=\alpha_i$. Consequently on the feasible set,
+\[\ell_i(\pi(X))=\tr(H_iX)+\alpha_i.\]
+Select a feasible preimage $X_j$ for each $x_j$. The PSD factors $\operatorname{diag}(H_i,\alpha_i)$ and $\operatorname{diag}(X_j,1)$ give exactly the desired entries, and have order $s+1\le r+1$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem \ref{thm:main}]
+Fix $\rho<1$ and choose $\rho_*=(1+\rho)/2\in(0,1)$. Every functional $h_{S,F}-1+\rho_*$ is nonnegative on $Q$. Apply Lemma \ref{lem:slack} to the rows and graph columns in Lemma \ref{lem:embed}. An order-$r$ lift would give $\psdr A_m(\rho_*)\le r+1$. The assumed matching theorem gives $r+1\ge2^{cm}$ for all sufficiently large $N$, with $m=2\lfloor N/4\rfloor\ge N/2-2$. For example, $r\ge2^{cN/4}$ for all sufficiently large $N$. The constants and threshold are uniform in the degree, and $\rho=0$ requires no separate unshifted assumption. If no finite lift exists the inequality is automatic.
+\end{proof}
+
+The argument does not rely on efficient membership testing for $Q$, on symmetric formulations, or on rationality of the PSD factors. It is a nonuniform lower bound for arbitrary real coefficients.
+
+\section{The matching upper bound via parity-flow compression}
+Direct enumeration of all forbidden patterns on all cuts can have $2^{\Theta(N^2)}$ size. The following local compression improves this to $2^{O(N)}$, and works even for the full relaxed polytope rather than only for $P_{N,d}$.
+
+For $q\ge1$ and $p\in\{0,1\}$, define the parity polytope $C_{q,p}=\conv\{z\in\{0,1\}^q: \sum_j z_j\equiv p\pmod2\}$. A forbidden vertex is $f\in\{0,1\}^q$ of parity $1-p$. For any $z$ in the cube, $\|z-f\|_1$ is affine in $z$.
+\begin{lemma}[Parity polytope and repair distance]\label{lem:parity}
+For $z\in[0,1]^q$,
+\begin{align}
+ C_{q,p}&=\{z\in[0,1]^q: \|z-f\|_1\ge1\ \forall f\text{ forbidden}\},\label{eq:parity}\\
+ \dist_1(z,C_{q,p})&=\max\bigl(0,1-\min_{f\text{ forbidden}}\|z-f\|_1\bigr).\label{eq:repair}
+\end{align}
+\end{lemma}
+\begin{proof}
+Every admissible binary vertex has distance at least one to every forbidden vertex; the inequalities are affine and hence hold on the convex hull. For the reverse inclusion, consider any fractional point satisfying the right side of \eqref{eq:parity}, and let $J$ be its fractional coordinates. If $|J|=1$, the forbidden binary vertex agreeing on the integral coordinates and having the unique appropriate parity at the fractional coordinate is strictly closer than one, impossible.
+
+Suppose $|J|\ge2$. Two distinct forbidden vertices have mutual distance at least two. If both inequalities are active, the triangle inequality forces their mutual distance to be exactly two and equality coordinate by coordinate; wherever the vertices agree, $z$ agrees with them as well. Thus if $|J|\ge3$ there is at most one active forbidden inequality. If $|J|=2$ and there are two or more, any two differ exactly on $J$, and their restricted gradients are opposites. In either case the active forbidden gradients on $J$ have rank at most one. A nonzero direction supported on $J$ annihilates them, and small positive and negative perturbations preserve the cube and all finitely many inequalities. The point is not extreme. All extreme points are therefore admissible binary vertices, proving \eqref{eq:parity}.
+
+Equation \eqref{eq:repair} follows as follows. The distance to any $y\in C_{q,p}$ is at least $1-\|z-f\|_1$ for each forbidden $f$, by the triangle inequality. If no inequality is violated, $z$ already belongs to the parity polytope. Otherwise there is a unique forbidden $f$ at distance $t<1$ (two such vertices would be less than two apart). Move coordinates away from $f$ within the cube by a total of $1-t$ until reaching $y$ at distance one from $f$. This is possible since the total available movement away from $f$ is $q-t\ge1-t$. Then $\|z-y\|_1=1-t$, and for any other forbidden $g$, $\|y-g\|_1\ge\|f-g\|_1-\|y-f\|_1\ge1$. By \eqref{eq:parity}, $y\in C_{q,p}$. This proves the equality.
+\end{proof}
+
+\begin{lemma}[Linear-size parity-flow lift]\label{lem:flow}
+The parity polytope $C_{q,p}$ has a linear lift with $O(q)$ inequalities and variables, for every $q\ge1$.
+\end{lemma}
+\begin{proof}
+Use a layered directed acyclic graph with states $(j,b)$, $0\le j\le q$, $b\in\{0,1\}$. From $(j-1,b)$ there are arcs labeled 0 and 1 to $(j,b)$ and $(j,1-b)$ respectively. Send one unit of nonnegative flow from $(0,0)$ to $(q,p)$, with conservation at all other vertices. Put $z_j$ equal to the total flow along label-1 arcs in layer $j$. Every unit path has final parity $p$ and its labels give an admissible binary vector. Every feasible flow is a convex combination of unit paths (successively remove a positive-flow path from the source to the sink). Conversely every such path is feasible. The image is exactly $C_{q,p}$. There are at most $4q$ nonnegative arc variables and $O(q)$ affine equations.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem \ref{thm:main}]
+For each cut $S$, write $q=|\delta(S)|$ and $p=d|S|\bmod2$. Apply Lemma \ref{lem:parity} to the cut vector $x_{\delta(S)}$. By \eqref{eq:repair}, the entire group of relaxed inequalities for this cut is equivalent to existence of $y^S\in C_{q,p}$ with $\|x_{\delta(S)}-y^S\|_1\le\rho$. Empty cuts have $p=0$ and need no variables. Introduce the $O(q)$ flow variables of Lemma \ref{lem:flow} and one nonnegative variable $t_e^S$ per cut edge, enforcing
+\[
+ t_e^S\ge x_e-y_e^S,\qquad t_e^S\ge y_e^S-x_e,\qquad \sum_{e\in\delta(S)}t_e^S\le\rho.
+\]
+Together with $x\in D_{N,d}$ and all cut blocks, this is an exact linear lift of $R_{N,d}(\rho)$. The sum of cut sizes is $\binom N2 2^{N-1}$, because each edge crosses exactly half of all vertex subsets. The total number of inequalities is $O(N^2 2^N)$ (one can use at most $7q+1$ per nonempty cut). Converting the nonnegative slack variables to a diagonal PSD matrix gives the same order bound. More explicitly, the original variables and flow values can be recovered affinely from slack variables: the box inequalities contain $x_e$, nonnegativity contains the flow and $t$ variables, and the remaining slack entries enforce all constraints. Thus the asserted PSD lift uses no free variables unaccounted for by the affine image.
+
+For $\rho\ge1$ every cut-disagreement functional is nonnegative on the cube, so all the relaxed constraints hold automatically. The $2\binom N2$ cube slacks with degree equalities give the stated lift. Combined with the lower bound this finishes Theorem \ref{thm:main}.
+\end{proof}
+
+\section{Matrix complexity and optimization consequences}
+\begin{theorem}[Shifted regular-factor slack rank]\label{thm:matrix}
+Let $B_{N,d}(\rho)$ be the matrix with rows all forbidden cut patterns $(S,F)$, columns all $G\in\mathcal G_{N,d}$, and entries $h_{S,F}(\one_G)-1+\rho$. For $1\le d\le N-2$, $Nd$ even, and fixed $0\le\rho<1$,
+\[\psdr B_{N,d}(\rho)=2^{\Theta(N)}.\]
+For $\rho\ge1$ this rank is at most $2\binom N2+1$.
+\end{theorem}
+\begin{proof}
+Lemma \ref{lem:embed} gives a submatrix $A_m(\rho)$. For positive $\rho<1$ the lower bound is exactly the manuscript input. At zero shift, adding a constant positive matrix of entries $1/2$ increases PSD rank by at most one (use direct sums with scalar factors); the positive-shift lower bound therefore gives the same exponential order. For the upper bound, take the lift of $R_{N,d}(\rho)$ just constructed and apply Lemma \ref{lem:slack} to the graph columns and all slack rows. At $\rho\ge1$ there is a direct diagonal factorization: the column diagonal consists of $(\one_G(e),1-\one_G(e))_{e\in E}$ and a final coordinate 1; the row diagonal selects the first entry for edges in $\delta(S)\setminus F$, the second for edges in $F$, and has final coordinate $\rho-1$. Its trace product gives the entry exactly.
+\end{proof}
+
+\begin{corollary}[Any fixed factor for affine disagreement objectives]\label{cor:factor}
+Fix a finite $\alpha\ge1$. Suppose a common SDP-representable set $Q\supseteq P_{N,d}$ is required to satisfy
+\[\inf_{x\in Q}h_{S,F}(x)\ge\alpha^{-1}\min_{G\in\mathcal G_{N,d}} h_{S,F}(\one_G)\]
+for all forbidden cut patterns. Then any such lift has order $2^{\Omega(N)}$, uniformly over all admissible nontrivial regular degrees. No box or degree constraints on $Q$ are needed for this lower bound.
+\end{corollary}
+\begin{proof}
+Each minimum on the right is at least one, so $h_{S,F}-1/\alpha$ is nonnegative on $Q$. Set $\rho=1-1/\alpha$, and apply the same slack extraction and submatrix argument, using $\rho_*=(1+\rho)/2$ as above. On the selected matching rows the optimum is exactly one: match one vertex of the odd set to one outside it and pair the remaining vertices within each side. The complement construction preserves this property. Thus even the restricted family of rows used in our proof is sufficient.
+\end{proof}
+This is an approximation guarantee for affine, nonnegative Hamming-disagreement costs, including their offsets. It is not a claim about multiplicative approximation with arbitrary nonnegative edge weights and the offsets removed. Adding a large constant to an objective can change such a multiplicative guarantee.
+
+\begin{corollary}[Geometric robustness]\label{cor:geom}
+If $P_{N,d}\subseteq Q\subseteq P_{N,d}+\epsilon B_1^E$ for fixed $0\le\epsilon<1$, where $B_1^E$ is the unit ball in the edge-coordinate $\ell_1$ norm, every SDP lift of $Q$ has exponential order. The same is true if the outer error is an $\ell_\infty$ ball of radius $\epsilon/\binom N2$.
+\end{corollary}
+\begin{proof}
+Every coefficient in the linear part of $h_{S,F}$ has absolute value at most one. Hence $h_{S,F}(x)\ge1-\epsilon$ for $x$ in the stated outer neighborhoods, irrespective of whether $Q$ satisfies the box or degree equations. Apply the slack extraction argument. The second assertion uses $\|v\|_1\le\binom N2\|v\|_\infty$.
+\end{proof}
+
+\section{Efficient exact sampling versus exponential lifts}
+OpenAI family 131 states that the lazy switch chain for every graphical labeled degree vector has mixing time at distance $1/4$ at most $2N^8$, and gives an exactly uniform sampler with expected polynomial bit cost \cite{switch}. We use these as supplied theorems. Its Lean scope includes the mixing bound and spectral gap, but not the exact-sampling corollary. Applying them to $(d,\ldots,d)$, whose binary encoding length is $O(N\log N)$, proves the following.
+\begin{corollary}[Algorithm--representation separation]\label{cor:samp}
+Uniform $d$-regular graphs admit exact uniform sampling in expected $\operatorname{poly}(N)$ bit time. Nevertheless, for every fixed $\rho<1$ any SDP lift valid for all cut-disagreement inequalities to that tolerance has exponential order. This holds simultaneously for all admissible $1\le d\le N-2$. It includes dense graph families such as $N$ divisible by four and $d=N/2$.
+\end{corollary}
+For $d\ge N/2$ all the graphs in question are connected and have diameter at most two: two nonadjacent vertices have neighbor sets of size $d$ inside the other $N-2$ vertices, hence share a neighbor. In particular the separation is not caused by a family of sparse disconnected inputs. For $d=0$ or $d=N-1$ the graph is unique and its exact polytope is a point; these degrees are necessarily excluded from the exponential assertion.
+
+\paragraph{What this does and does not imply.} The representation lower bound concerns a single affine lift simultaneously encoding a graph family or a collection of affine objectives. It is not a lower bound for general-purpose randomized algorithms, and it does not imply an exponential time lower bound for sampling, optimization, or separation. The threshold in $\rho$ is a fixed-parameter asymptotic statement; the imported theorem provides no explicit uniform threshold as $\rho$ approaches one with $N$. The polynomial lift at $\rho=1$ is for the full relaxation, not for the exact regular-graph polytope.
+
+\section{Prior work, reproducibility, and further questions}
+The matching face, cut-disagreement parity formulation, and two-state parity flow each use elementary or classical ingredients. The novelty proposed here is their combination giving a degree-uniform, sharp robust SDP complexity law for the entire family and an exact-sampling separation. The deep lower-bound mechanism remains the assumed shifted matching theorem. A related recent note by Pokutta \cite{pokutta} transfers that theorem to approximate perfect matching, joins, and odd cut; the present construction instead embeds it in every regular-degree family and also gives a matching upper bound for the complete relaxed cut system. The standard Edmonds $b$-factor description \cite{schrijver} is not claimed as new. A targeted catalog and literature search did not identify the combined degree-uniform statement; no exhaustive priority claim is made.
+
+\paragraph{Catalog inspection.} The ProveIt main theorem index and \texttt{web/README.md}, the web theoretical-computer-science index, Anthropic fine-grained, counting, and circuit-bound statements, and the Hexagon complexity catalog's section headings were consulted. The selected dependencies are OpenAI 126 and 131; their natural-language statements and exact formalization scope were read through the GitHub connector. See \texttt{SOURCES.md} for source locations and blob identifiers. No repository files were modified.
+
+\paragraph{Finite checks.} The accompanying Python program checks all admissible degrees over a range of sizes, including both complement cases, verifies the exact embedded slack entries for small matchings and all odd sets, and checks the parity-repair formula on finite rational grids. These checks are regression tests, not a formal proof of asymptotics. The mathematical proof is in this note; no new Lean build was performed.
+
+\paragraph{Further research questions.} (1) Obtain a uniform quantitative threshold for $\rho_N\uparrow1$ from the shifted matching proof. (2) Characterize irregular degree sequences with large matching faces or other hard slack submatrices. (3) Determine the smallest PSD order at and above the endpoint, beyond the quadratic upper bound. (4) Find natural positive-cost (rather than affine disagreement) objective families on dense regular graphs retaining the exponential lower bound under constant-factor approximation. (5) Extend the transfer to host-restricted factors, multigraphs, and higher-order degree specifications.
+
+\begin{thebibliography}{9}
+\bibitem{matching} OpenAI, \emph{Exponential PSD rank of positively shifted matching matrices}, 5 Oct. 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Exponential-PSD-rank-of-positively-shifted-matching-matrices-October-5-2026}{Pinned manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/126-exponential-semidefinite-complexity/126.1-exponential-psd-rank-of-positively.md}{ProveIt family 126 statement}.
+\bibitem{switch} OpenAI, \emph{Polynomial Mixing of the Switch Chain for Every Graphical Degree Sequence}, 25 Sept. 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Polynomial-Mixing-of-the-Switch-Chain-for-Every-Graphical-Degree-Sequence-September-25-2026}{Pinned manuscript}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/131-rapid-mixing-of-graph-switches/131.1-polynomial-mixing-of-the-switch-chain.md}{ProveIt family 131 statement}.
+\bibitem{schrijver} A. Schrijver, \emph{Combinatorial Optimization: Polyhedra and Efficiency}, Springer, 2003, Chapter 33, Theorem 33.2 and Corollary 33.2a.
+\bibitem{pokutta} S. Pokutta, \emph{SDP hardness of approximation via shifted matching reductions}, Lemmata, v1, 27 Nov. 2026. \url{https://lemmata.iol.berlin/sdp-hardness-in-p}.
+\end{thebibliography}
+\end{document}

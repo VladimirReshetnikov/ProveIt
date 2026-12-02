@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xcolor,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact complexity of Markov returns}
+\fancyhead[R]{\small Research note $\cdot$ 2 December 2026}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\one}{\mathbf 1}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{A sharp parallel-complexity barrier for\\rapidly mixing Markov chains\\[5pt]\large Superpolynomial formulas, optimal circuit depth, and indistinguishable early returns}
+\author{OpenAI ChatGPT\\\small Research note prepared for Vladimir Reshetnikov}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the quantitative short-tree arithmetic lower bound in the ProveIt web catalog (OpenAI family 379.2). We prove that exact evaluation of one return probability in a symmetric, positive-definite, doubly stochastic $N\times N$ transition matrix has formula size $N^{\Theta(\log t)}$ and minimum binary arithmetic depth $\Theta(\log N\log t)$ for $3\le t\le \tfrac12(\log_2 N)^{1/3}$. The matrices may lie in an arbitrarily tiny spectral neighborhood of a fixed almost-uniform matrix, with identical prescribed diagonal entries. At the largest permitted time this gives quasipolynomial formula size and superlogarithmic depth, while algebraic branching programs have polynomial size. The lower bounds persist under uniform polynomial approximation at a sufficiently small, nonexplicit tolerance. The same construction treats the average return and polynomial spectral filters, and gives pairs of chains whose return probabilities agree at every state at every earlier time but whose first differing return encodes a generic matrix-chain polynomial. The reduction uses an odd cycle of matrix blocks with one scalar block and rational pair contrasts, not a mixing-time reduction or a numerical-conditioning assumption. Numerical approximation to ordinary precision remains easy.
+\end{abstract}
+
+\section{Main theorem and computational setting}
+All logarithms below are base two. Write $J=\one\one^T/N$, $Q=I-J$ and $P_0=J+\mu Q$. Fix $0<\mu\le 1/(8N)$, allowing $\mu=\mu_N$ to shrink at an arbitrary rate. Consider the promise class
+\begin{equation}\label{eq:promise}
+\mathcal P_N(\mu)=\left\{P\in\R^{N\times N}:
+\begin{array}{l}P=P^T,\quad P\one=\one,\\
+P_{ii}=1/N+\mu(1-1/N)\quad(1\le i\le N),\\
+\norm{P-P_0}_2\le\mu/2
+\end{array}\right\}.
+\end{equation}
+Here $\norm{\cdot}_2$ is the operator norm. All its matrices are strictly positive, reversible with uniform stationary distribution, and positive definite. The nontrivial eigenvalues are in $[\mu/2,3\mu/2]$. The diagonal condition fixes the one-step return at every state.
+
+For an integer $t\ge1$ define the single-state and averaged return polynomials
+\[
+R_t(P)=(P^t)_{11},\qquad S_t(P)=N^{-1}\tr(P^t).
+\]
+We count binary $+,-,\times$ operation gates over $\R$, with arbitrary real constants, unbounded fan-out in circuits and no sharing in formulas. Affine forms in the input entries may be given for free at leaves; the lower bounds are thus also valid when ordinary variable and constant leaves are required. An algebraic branching program (ABP) is a directed acyclic graph whose source-to-sink path products of affine labels are summed; size counts vertices and edges. Circuits must agree with the target on the promise, not on all matrices. This is a nonuniform exact arithmetic model; division, transcendental primitives, comparisons, bit complexity and randomized models are not included in the lower bounds.
+
+\begin{assumption}[Short-tree lower bound, catalog 379.2]\label{ass:tree}
+Let $G$ be a tree on $d$ vertices, $2\le d\le(\log q)^{1/3}$, and let $Z_{G,q}$ be its independent-table state sum with $q$ labels per edge. For all sufficiently large $q$, there are absolute $c,c'>0$ such that its degree-$d$ component border formula size is at least $q^{c\log d}$. If it belongs to the Zariski closure of the degree-$d$ output components of binary arithmetic circuits of depth $h$, then $h\ge c'\log q\log d$.
+\end{assumption}
+This is exactly the quantitative theorem labelled \texttt{thm:full-flat-graph} in the catalogued paper \cite{pathpaper,catalog}; we take it as an accepted premise, not as an independently reverified result. The degree-component model permits arbitrary lower- or higher-degree terms in the output and free affine inputs; closure is over the algebraic closure. We use it only over $\R$ and $\C$. The catalog also describes Lean coverage \cite{leanscope}; we do not claim that the quantitative theorem used here has been checked independently or that our transfer is formalized.
+
+\begin{theorem}[Sharp formula and depth law]\label{thm:main}
+Assume Accepted input~\ref{ass:tree}. For all sufficiently large $N$, every $0<\mu\le 1/(8N)$, and every integer
+\[
+3\le t\le b_N:=\left\lfloor\tfrac12(\log N)^{1/3}\right\rfloor,
+\]
+both $R_t$ and $S_t$ on $\mathcal P_N(\mu)$ have minimum formula size $N^{\Theta(\log t)}$ and minimum binary circuit depth $\Theta(\log N\log t)$. The constants are uniform in $t$ and $\mu$. Moreover $R_t$ has an ABP of size $O(tN^2)$ and $S_t$ has an ABP of size $O(tN^3)$. Both have circuits of size $O(N^3\log t)$ at the stated optimal order of depth.
+\end{theorem}
+\begin{corollary}[A separation on almost-uniform positive kernels]\label{cor:sep}
+Choose $t=b_N$, and any sequence $0<\mu_N\le1/(8N)$. Then the exact single return and averaged return require formula size
+\[
+N^{\Theta(\log\log N)}
+=2^{\Theta(\log N\log\log N)}
+\]
+and circuit depth $\Theta(\log N\log\log N)$, yet belong to the polynomial-size ABP and circuit classes. In particular, polynomial formula size and depth $O(\log N)$ are impossible. If $\mu_N\le N^{-K}/8$ for fixed $K\ge1$, the nontrivial eigenvalues are $O(N^{-K})$; the same separation holds.
+\end{corollary}
+\noindent The parameter $N$ is the number of states; the dense input has $N^2$ entries (or $\Theta(N^2)$ independent affine coordinates before spectral inequalities). Replacing $N$ by dense input length in the asymptotic classes changes constants only. This is a separation for one scalar output, not a claim that arbitrary numerical Markov-chain tasks need superpolynomial time.
+
+\section{An odd-cycle lift of a generic matrix product}
+Let $d\ge3$ be odd and $q\ge2$. Set $m_0=m_d=1$, $m_i=q$ for $1\le i\le d-1$. For $i=1,\dots,d$, let $X_i$ be a generic $m_{i-1}\times m_i$ matrix. Define
+\begin{equation}\label{eq:Z}
+Z(X)=X_1X_2\cdots X_d\in\R.
+\end{equation}
+The scalar $Z$ is exactly the state sum of a path on $d$ vertices: its edge labels are the $d-1$ internal matrix indices. It is homogeneous of degree $d$ and multilinear in the $d$ blocks. There are $2q+(d-2)q^2$ independent variables.
+
+Place layers $0,1,\ldots,d-1$ on a cycle. Layer $0$ has one coordinate and every other layer has $q$ coordinates. Let $M=1+(d-1)q$ and define the symmetric $M\times M$ block matrix $A(X)$ by
+\[
+A_{i-1,i}=X_i,\quad A_{i,i-1}=X_i^T\quad(1\le i<d),
+\qquad A_{d-1,0}=X_d,\quad A_{0,d-1}=X_d^T.
+\]
+Here subscripts are layer blocks; all other blocks are zero. In particular the diagonal blocks vanish. Index the unique coordinate of layer $0$ first.
+
+\begin{lemma}[Odd winding identities]\label{lem:winding}
+For odd $j<d$, all diagonal entries of $A^j$ vanish. At time $d$,
+\begin{equation}\label{eq:winding}
+(A^d)_{00}=2Z(X),\qquad \tr(A^d)=2d\,Z(X).
+\end{equation}
+Let $A^-$ be obtained by replacing $X_d$ by $-X_d$, and $A^+=A$. For every $0\le j<d$, $\diag((A^+)^j)=\diag((A^-)^j)$. At $j=d$ their diagonal difference is twice the diagonal of $(A^+)^d$.
+\end{lemma}
+\begin{proof}
+Expand a diagonal entry of $A^j$ as a sum over closed walks on individual coordinates. Their layer walks advance by $+1$ or $-1$ modulo $d$ at each step. A closed layer walk has signed displacement a multiple of $d$. If $j<d$ is odd, that displacement is odd, nonzero, and of magnitude smaller than $d$, which is impossible. At $j=d$ odd it must be $d$ or $-d$, so every step has the same direction. Starting at layer $0$, the positive winding contributes $Z$, and the negative winding contributes its transpose, also $Z$. For the trace, starting at any layer and summing over its start coordinates contributes the same $Z$ in each orientation, by cyclic invariance of the contraction. There are $d$ starting layers.
+
+For the sign flip, the parity of the number of traversals of each undirected cycle edge is the same for all edges: at every layer the total incident traversal count is even for a closed walk. If $j<d$, at least one edge is not traversed, so all counts are even. Flipping one block and its transpose therefore changes no summand. At odd time $d$ the two windings traverse each edge once and change sign. These arguments allow zero or negative variable values and are polynomial identities.
+\end{proof}
+
+\section{Stochastic embedding, with fixed diagonal and positive spectrum}
+Assume $N\ge2M$. For each abstract coordinate $i=0,\ldots,M-1$, use disjoint pairs of physical coordinates and define the unit contrast
+\[
+u_i=\frac{e_{2i+1}-e_{2i+2}}{\sqrt2},\qquad U=(u_0\;\cdots\;u_{M-1}).
+\]
+Unused physical coordinates are allowed. Then $U^TU=I_M$, $U^T\one=0$. The matrix $UAU^T$ has rational coefficients in $X$: a nonzero entry is $\pm A_{ij}/2$. Put
+\begin{equation}\label{eq:embed}
+\lambda=\frac{\mu}{8q},\qquad P(X)=J+\mu Q+\lambda U A(X)U^T.
+\end{equation}
+Although $U$ contains square roots, the map in \eqref{eq:embed} is rational affine for rational $\mu$. In fact each output entry is a constant plus a scalar multiple of at most one input variable. State $1$ is one of the contrast pair for layer $0$.
+
+\begin{lemma}[Promise preservation]\label{lem:promise}
+For every $X$ with entries in $[-1,1]$, the matrix $P(X)$ lies in $\mathcal P_N(\mu)$. Its perturbation has norm at most $\mu/4$. Every $P\in\mathcal P_N(\mu)$ satisfies
+\begin{align}
+&\frac{3}{4N}<P_{ij}<\frac{5}{4N},\qquad
+\norm{P^j-J}_2\le(3\mu/2)^j\quad(j\ge1),\label{eq:mix}\\
+&\max_i \tv(P^j(i,\cdot),\mathrm{Unif})\le\frac{\sqrt N}{2}(3\mu/2)^j.\label{eq:tv}
+\end{align}
+\end{lemma}
+\begin{proof}
+The absolute row sum of $A$ is at most $2q$; symmetry gives $\norm{A}_2\le2q$. Hence $\norm{\lambda UAU^T}_2\le\mu/4$. The perturbation is symmetric, annihilates $\one$, and has zero diagonal because every physical coordinate is supported on at most one contrast and $A$ has zero diagonal. This proves all promises. For arbitrary $P$ in the promise, $J$ acts as identity on the stationary line and $Q$ as identity on its perpendicular complement; there the eigenvalues of $P$ lie between $\mu/2$ and $3\mu/2$ by the norm bound. Therefore $P$ is positive definite. Entrywise $|P_{ij}-1/N|\le\norm{P-J}_2\le3\mu/2\le3/(16N)$. This implies the strict entrywise bounds and stochasticity. The spectral estimate for powers follows from symmetry, and Cauchy--Schwarz applied to a row gives \eqref{eq:tv}.
+\end{proof}
+
+\begin{lemma}[Exact degree-$d$ component]\label{lem:component}
+For every real polynomial $f$, define $F_f(P)=e_1^Tf(P)e_1$ and $G_f(P)=N^{-1}\tr f(P)$. Let $[g]_k$ denote the homogeneous degree-$k$ component in the independent variables $X$. Then
+\begin{equation}\label{eq:component}
+\boxed{\begin{aligned}
+[F_f(P(X))]_d&=\frac{f^{(d)}(\mu)}{d!}\lambda^d Z(X),\\
+[G_f(P(X))]_d&=\frac{f^{(d)}(\mu)}{d!}\lambda^d\frac{2d}{N}Z(X).
+\end{aligned}}
+\end{equation}
+In particular, for $f(z)=z^t$, $t\ge d$, the common Taylor coefficient is $\binom td\mu^{t-d}\ne0$.
+\end{lemma}
+\begin{proof}
+The orthogonal decomposition of physical space is the stationary line, the column space of $U$, and their common perpendicular complement. On these subspaces $P$ acts as $1$, $\mu I_M+\lambda A$, and $\mu I$, respectively. Consequently the exact polynomial identity is
+\begin{equation}\label{eq:decomp}
+f(P)=f(1)J+f(\mu)(Q-UU^T)+U f(\mu I_M+\lambda A)U^T.
+\end{equation}
+The last term expands by the ordinary finite Taylor formula; its $k$th term is $f^{(k)}(\mu)\lambda^k UA^kU^T/k!$. Because $A$ is linear and homogeneous in $X$, this term is homogeneous of degree $k$. Finally $U^Te_1=e_0/\sqrt2$, so the degree-$d$ diagonal entry is half of $(A^d)_{00}$. The trace of $UA^dU^T$ is $\tr A^d$. Apply Lemma~\ref{lem:winding}.
+\end{proof}
+
+\section{The lower-bound transfer and the exact upper bounds}
+\begin{theorem}[Spectral-filter transfer]\label{thm:filters}
+Suppose $d$ is odd, $3\le d\le(\log q)^{1/3}$, $q$ is sufficiently large, $2(1+(d-1)q)\le N$, and $f^{(d)}(\mu)\ne0$. Under Accepted input~\ref{ass:tree}, computing either $F_f$ or $G_f$ exactly on $\mathcal P_N(\mu)$ needs formula size at least $q^{c_1\log d}$ and binary circuit depth at least $c_2\log q\log d$, for absolute positive constants $c_1,c_2$. The same conclusions hold even if only the affine family $P(X)$, $X\in[-1,1]^{2q+(d-2)q^2}$, is promised, or if the input consists of $X$ itself.
+\end{theorem}
+\begin{proof}
+Take a formula or circuit computing the target on the promise. Substitute \eqref{eq:embed} at each input leaf. This is a free affine substitution in the accepted model, and at most constant depth and a constant factor in formula size in the ordinary variable-leaf model. The resulting polynomial agrees with the composed target for every $X$ in a nonempty real open cube, hence agrees identically as a polynomial. No projection lemma for a prior border approximation is required: we substitute first into the exact computation, then take its degree-$d$ component in $X$.
+
+By Lemma~\ref{lem:component}, this component is a nonzero scalar multiple of $Z$. Multiply the output by the reciprocal scalar at one extra gate. The degree-$d$ component of the new output is exactly $Z$. It is therefore one of the computations whose components are included in the Zariski closure in Accepted input~\ref{ass:tree}. Applying that input to the path on $d$ vertices gives the lower bounds, absorbing the additive constants by reducing $c_1,c_2$ for sufficiently large $q$. Arbitrarily small positive $\mu$ changes only scalar constants, never the number of operations. When the input is already $X$, no substitution is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For any $3\le t\le b_N$, choose the largest odd integer $d\le t$. Choose
+\[
+q=\left\lfloor\frac{\lfloor N/2\rfloor-1}{d-1}\right\rfloor.
+\]
+For all sufficiently large $N$, uniformly over this range, $q\ge N/(4d)$, $\log q\ge\tfrac12\log N$, and $d\le(\log q)^{1/3}$. Indeed $d\le\tfrac12(\log N)^{1/3}$, and $d=\Theta(t)$ with absolute constants. The dimension condition holds by construction. Apply Theorem~\ref{thm:filters} to $f(z)=z^t$, whose $d$th derivative at $\mu>0$ is nonzero. This gives $N^{\Omega(\log t)}$ formula size and $\Omega(\log N\log t)$ depth.
+
+For the upper formula bound, evaluate an entry of $P^t$ by splitting $t=a+b$ with $a,b$ as equal as possible and using
+\[
+(P^t)_{ij}=\sum_{k=1}^N(P^a)_{ik}(P^b)_{kj}.
+\]
+The formulas in different summands are copied rather than shared. If $L(t)$ is the worst size of this construction, $L(1)=0$ for affine leaves and $L(t)\le N(L(a)+L(b))+2N$. Thus $L(t)+2\le(2N)^{\lceil\log t\rceil+1}$. For $S_t$, sum the $N$ diagonal formulas and scale by $1/N$, increasing size by at most a polynomial factor. This proves $N^{O(\log t)}$ in both cases.
+
+For the circuit depth bound, ordinary matrix multiplication uses $O(N^3)$ gates at depth $O(\log N)$, using balanced summation of each dot product. Repeated squaring and multiplication according to the binary expansion of $t$ uses $O(\log t)$ sequential matrix products. This proves the claimed depth and circuit size; trace summation adds $O(\log N)$ depth and $O(N)$ gates. An ABP with $t$ layers of edges and $N$ states per internal layer, edge labels $P_{ij}$, computes the single return by fixing the first and last state to $1$. It has $O(tN^2)$ vertices and edges. Summing $N$ such ABPs with designated start/end states yields $O(tN^3)$ size for $S_t$.
+\end{proof}
+
+\begin{corollary}[Longer horizons and many filters]\label{cor:long}
+For arbitrary integers $t\ge3$ and all sufficiently large $N$, put $u=\min(t,b_N)$. The same promise forces formula size $N^{\Omega(\log u)}$ and depth $\Omega(\log N\log u)$ for $R_t,S_t$. When $t\le N^a$ for fixed $a$, both still have polynomial ABP size. More generally, Theorem~\ref{thm:filters} applies to every polynomial with nonzero $d$th derivative at $\mu$, including $f(z)=\sum_{j=0}^T a_jz^j$ with nonnegative coefficients and some $a_j>0$ at $j\ge d$.
+\end{corollary}
+\begin{proof}
+Use the largest odd $d\le u$ and the same $q$ as above. The coefficient $\binom td\mu^{t-d}$ never vanishes. For the polynomial filter assertion its $d$th Taylor coefficient is a positive sum because $\mu>0$. The ABP upper bounds are unchanged.
+\end{proof}
+
+\begin{corollary}[Fast parallel work using a second catalog input]\label{cor:work}
+Accept also the asymptotic matrix-multiplication rank theorem in family 379.6: for every $\epsilon>0$ there is a fixed block size $b\ge2$ and an exact real bilinear rank scheme of rank $r\le b^{9/4+\epsilon/2}$. Then both targets have size $O_\epsilon(N^{9/4+\epsilon}\log t)$ and depth $O_\epsilon(\log N\log t)$.
+\end{corollary}
+\begin{proof}
+The stated fixed-size rank consequence follows from the catalogued asymptotic rank of the square matrix multiplication tensor \cite{mmpaper}, taking a sufficiently large tensor power. Pad to a power of $b$ and apply the scheme recursively to blocks. Each level requires $r$ recursive products; the input and output linear combinations cost $O_b(N^2)$ gates at constant depth per level, since the block scheme is fixed. The rank is at least $b^2$ by flattening rank, so the recurrence is bounded by $O_b(N^{\log_b r}\log N)$ gates and $O_b(\log N)$ depth (the logarithmic factor harmlessly covers the equality case). Absorb the $\log N$ factor in the exponent slack. Use the binary-powering construction in Theorem~\ref{thm:main}. This is an upper bound only; no matching work lower bound is claimed.
+\end{proof}
+
+\section{Indistinguishable earlier return probabilities}
+The same lift yields an information-theoretic statement independent of the imported complexity lower bound, with an exact complexity consequence.
+\begin{theorem}[Identical early moments, hard first difference]\label{thm:paired}
+Let $P^+(X)=P(X)$ and let $P^-(X)$ be the matrix \eqref{eq:embed} with $X_d$ replaced by $-X_d$. For every $X$ in the cube, both satisfy the promise. At all earlier times and all physical states,
+\begin{equation}\label{eq:earlier}
+\diag((P^+)^j)=\diag((P^-)^j)\qquad(0\le j<d).
+\end{equation}
+At time $d$ the exact differences are
+\begin{equation}\label{eq:diff}
+\boxed{\begin{aligned}
+R_d(P^+)-R_d(P^-)&=2\lambda^d Z(X),\\
+S_d(P^+)-S_d(P^-)&=\frac{4d}{N}\lambda^d Z(X).
+\end{aligned}}
+\end{equation}
+Furthermore every odd centered residual moment before $d$ vanishes at every state in both chains:
+\[
+\diag((P^\pm-P_0)^j)=0\qquad(1\le j<d,\ j\text{ odd}).
+\]
+Under Accepted input~\ref{ass:tree} and its parameter range, computing either difference from the pair of matrices requires formula size $q^{\Omega(\log d)}$ and depth $\Omega(\log q\log d)$, even with the promise \eqref{eq:earlier}.
+\end{theorem}
+\begin{proof}
+The two inputs are affine images of the same cube, so Lemma~\ref{lem:promise} applies. Expand $(P^\pm)^j$ using \eqref{eq:decomp} with $f(z)=z^j$. At all physical coordinates, each diagonal entry of $U(A^\pm)^kU^T$ is either zero (unused coordinate) or one half of a diagonal entry of $(A^\pm)^k$. By Lemma~\ref{lem:winding} these agree for all $k<d$. This proves \eqref{eq:earlier} and equality of the traces. At $j=d$ only the top term differs, and it changes sign. The two identities in \eqref{eq:diff} follow from \eqref{eq:winding} and the normalization. The centered residual identity follows from $P^\pm-P_0=\lambda U A^\pm U^T$ and the vanishing odd powers. The lower bounds follow by substituting the pair of affine images in any proposed computation, scaling by the nonzero constant in \eqref{eq:diff}, and applying Accepted input~\ref{ass:tree}. Here the entire resulting polynomial equals $Z$, not just a component.
+\end{proof}
+\noindent For example, set every entry of every $X_i$ to one. Then $Z=q^{d-1}>0$, so the two chains agree on every earlier return at every state, and disagree at time $d$. This proves that the complete list of earlier return values does not determine the next one, even under the mixing and positivity promises. It does \emph{not} assert a lower bound when earlier return values are supplied as extra computational input wires; those values may depend nontrivially on $X$.
+
+\section{Precision, limitations, and relation to the catalog}
+\begin{proposition}[A nonquantitative approximation barrier]\label{prop:approx}
+Fix parameters as in Theorem~\ref{thm:filters}. If formula size or binary depth is strictly below the corresponding transferred lower threshold, there is a positive tolerance (depending on the fixed parameters, $f$, and threshold) below which uniform absolute approximation of the target on the hard cube by such computations is impossible. The same holds for the paired difference in Theorem~\ref{thm:paired}.
+\end{proposition}
+\begin{proof}
+Otherwise take a sequence of computations under the fixed resource bound whose outputs converge uniformly to the target on the cube. Affine substitution preserves the bound in the accepted model. For depth at most $h$, the output degree is at most $2^h$; for formulas with at most $s$ binary gates it is at most $s+1$. Thus all composed outputs lie in one finite-dimensional space of polynomials of bounded degree. If necessary enlarge that degree bound to include the target. Supremum norm on a full-dimensional cube is a norm on this space; coefficient functionals are continuous by equivalence of finite-dimensional norms. Therefore the degree-$d$ components converge coefficientwise to the component in \eqref{eq:component}, or to the full homogeneous difference in \eqref{eq:diff}. Scaling by the fixed reciprocal coefficient gives $Z$ as a Euclidean limit, hence as a Zariski-closure point, of components of the bounded computations with one extra output gate. This contradicts Accepted input~\ref{ass:tree}. The tolerance is not made effective by this proof.
+\end{proof}
+
+\paragraph{The numerical contrast.} By \eqref{eq:mix}, both $R_t$ and $S_t$ are between $1/N$ and $1/N+(3\mu/2)^t$ (positive nontrivial spectrum). Hence returning the constant $1/N$ without reading a single input entry has absolute error at most $(3\mu/2)^t$ and relative error at most $N(3\mu/2)^t$. In the regime $\mu\le1/(8N)$ and $t=\Theta((\log N)^{1/3})$ this is $2^{-\Omega((\log N)^{4/3})}$ even in relative error. There is no contradiction with Proposition~\ref{prop:approx}: its positive tolerance need not exceed that tiny error. In particular the result is not a numerical-precision lower bound at any explicit precision, and not a bit-complexity separation.
+
+\paragraph{What is new in this note.} The main directory contains an earlier result on exact return probabilities for binary Heisenberg group walks \cite{priorreturn}. It uses matrix-multiplication rank to prove an optimal $9/8$ work exponent for fixed times and an $N$-entry group probability table, including fixed first and second returns. The present problem uses a dense $N$-state kernel, a growing horizon, and a different resource: formula size and parallel depth. It obtains an odd-cycle winding identity, a positive-definite spectral lift, a sharp time-dependent formula/depth law, and indistinguishability of every earlier diagonal moment. It does not improve or duplicate the group-walk $9/8$ work exponent. The basic path lower bound and the matrix multiplication exponent are explicitly imported rather than claimed here.
+
+The main ProveIt README and the web README, complexity catalog section headings, Anthropic complexity statements, and the OpenAI theoretical-computer-science index were inspected to select this direction \cite{root,webroot}. The specific dependencies are 379.2 and, only for Corollary~\ref{cor:work}, 379.6. A targeted related-work search found prior iterated-matrix-multiplication bounds in restricted depth models \cite{flms}, but no identical statement in the sources inspected. The transfer is a candidate new research result; the note does not establish exhaustive priority or publication-level validation. The proof is human-readable, conditional on accepted inputs as requested, and not a Lean development. The included exact-arithmetic checks test the identities, not the imported lower bounds or asymptotic quantifiers.
+
+\paragraph{Further research questions.} Can one obtain the same depth law for regular division gates? Can a quantitative lower bound on the needed approximation precision be derived from an effective form of the border obstruction? Can the earlier-return indistinguishability be strengthened to fixed (rather than pairwise equal) earlier return values without losing the high-degree hard polynomial? Can a sparse or translation-invariant stochastic representation preserve the same lower bounds in its natural input dimension? Can one prove a nontrivial size--depth tradeoff for near-optimal work? These extensions are open in this note.
+
+\begin{thebibliography}{9}\small
+\bibitem{catalog} ProveIt web catalog, OpenAI 379.2, \emph{Paths, trees and grids separate Valiant's hierarchy}, theorem ``Short trees'' (\texttt{thm:full-flat-graph}). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.2-paths-trees-and-grids-separate-valiants.md}{Catalog statement}; blob SHA in \texttt{sources.json}.
+\bibitem{pathpaper} OpenAI, \emph{Paths, trees and grids separate Valiant's hierarchy}, 24 November 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/build/path.tex#L16-L24}{Pinned theorem source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/build/models.tex}{Arithmetic models and projections}.
+\bibitem{leanscope} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Family 379 formalization scope}.
+\bibitem{mmpaper} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, 24 November 2026. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex#L56-L62}{Pinned asymptotic-rank corollary}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Catalog 379.6}.
+\bibitem{priorreturn} ProveIt, \emph{One return probability retains matrix-multiplication cost}, 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/proveit_complexity_2026-12-02/papers/return_probabilities.tex}{LaTeX source}.
+\bibitem{root} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, main research-package index, accessed 2 December 2026.
+\bibitem{webroot} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Web theorem catalog}, snapshot 1 December 2026; Hexagon complexity catalog dated 2 December 2026.
+\bibitem{flms} H. Fournier, N. Limaye, G. Malod and S. Srinivasan, \emph{Lower bounds for depth-4 formulas computing iterated matrix multiplication}, SIAM J. Comput. (2015), \href{https://doi.org/10.1137/140990280}{doi:10.1137/140990280}. Background only, not an input to the proof.
+\end{thebibliography}
+\end{document}

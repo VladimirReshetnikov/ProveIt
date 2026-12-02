@@ -1,0 +1,492 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Accepted input}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vertP}{\operatorname{vert}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\depth}{\operatorname{depth}}
+\title{Convex Mixing Cannot Shorten Local Face Search\\
+\large Exact reachability and superpolynomial depth for Euclidean projection}
+\author{Research note prepared with AI assistance}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize precisely what unlimited parallel search in low-dimensional
+faces of a polytope can reach when arbitrary convex combinations are free.
+After local depth $k$, the reachable set is exactly the convex hull of the
+vertices at distance at most $k$ in the corresponding face-move graph.
+The characterization permits nonvertex iterates, arbitrary branching,
+restarts at previously reached states, and exact optimization in each
+chosen face.  Combining it with the accepted objective-gap diameter theorem
+in the ProveIt web catalog gives rational Euclidean projection problems
+with $n$ facets and dimension $n^{o(1)}$ on which every such procedure
+requires $n^{\omega(1)}$ local depth to obtain even an $n^{-\alpha}$ fraction
+of the possible objective improvement, for every fixed $0<\alpha<1$.
+The objective has Hessian exactly the identity.  The feasible polytopes can
+lie inside the unit ball, and the optimum may be supplied explicitly.
+Under the catalog's separate strongly polynomial convex-QP theorem, the
+same optimization problems admit unrestricted strongly polynomial
+algorithms.  The lower bound is a restriction on allowed geometric updates,
+not a lower bound for unrestricted convex optimization or for full input
+bit complexity.
+\end{abstract}
+
+\section{The model and its exact reachable set}
+
+Let $P\subset\R^d$ be a nonempty polytope, let $V=\vertP(P)$, and let
+$s\ge1$ be an integer.  Two distinct vertices are adjacent in the
+\emph{$s$-face graph} if they lie in a common face of $P$ of dimension at
+most $s$.  Denote graph distance by $\dist_s$.  For a nonempty seed set
+$S\subseteq V$, put
+\[
+ B_s(S,k)=\{v\in V:\min_{u\in S}\dist_s(u,v)\le k\},
+ \qquad k=0,1,\ldots .
+\]
+Here $B_s(S,0)=S$.  For $s=1$ this is the usual vertex--edge graph.
+The definition allows $P$ itself as a face, so $s\ge\dim P$ makes every
+vertex reachable in one step.  The applications below necessarily use
+$s<\dim P$.
+
+\begin{definition}[Face search with free convex mixing]\label{def:model}
+A finite computation is a directed acyclic graph whose nodes are feasible
+points.  Seed nodes contain the points of $S$ and have depth zero.  A new
+node is produced by one of two rules:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \emph{Convex mixing.} From previously generated $x_1,\ldots,x_m$,
+output $x=\sum_i\lambda_i x_i$, where $\lambda_i\ge0$ and
+$\sum_i\lambda_i=1$.  Its depth is $\max_{i:\lambda_i>0}\depth(x_i)$.
+\item \emph{A local face operation.} From a previously generated $x$,
+select any face $F$ with $x\in F$ and $\dim F\le s$, and output any
+$y\in F$.  Its depth is $1+\depth(x)$.
+\end{enumerate}
+The choices, coefficients, auxiliary computation, and number of parallel
+nodes are unrestricted.  In particular a local operation may return an
+exact minimizer of any supplied function over $F$.
+\end{definition}
+
+Depth counts the maximum number of dependent local face operations, not
+the number of arithmetic steps.  A sequential execution has at least as
+many local operations as the depth of every point it produces.  Free
+mixing deliberately gives the procedure more power than an ordinary
+vertex walk.  It can produce points in high-dimensional faces and in the
+interior.  Such a point can serve as the input to a later local operation
+only if it belongs to a permitted low-dimensional face.
+
+\begin{lemma}[A face cannot hide a convex summand]\label{lem:face}
+If $F$ is a face of $P$, $x=\sum_{j=1}^m\lambda_jv_j\in F$,
+$v_j\in P$, $\lambda_j\ge0$, and $\sum_j\lambda_j=1$, then
+$v_j\in F$ for every $j$ with $\lambda_j>0$.
+\end{lemma}
+\begin{proof}
+For a proper face write $F=\{z\in P:a^\top z=b\}$ with
+$a^\top z\le b$ throughout $P$.  Then
+$0=b-a^\top x=\sum_j\lambda_j(b-a^\top v_j)$ is a sum of nonnegative
+terms.  Every term having a positive coefficient vanishes.  The case
+$F=P$ is immediate.
+\end{proof}
+
+\begin{theorem}[Exact convex reachability]\label{thm:reach}
+The set of all points obtainable at depth at most $k$ in
+Definition~\ref{def:model}, with arbitrary finite breadth, is exactly
+\begin{equation}\label{eq:reach}
+                  \boxed{\ \conv B_s(S,k).\ }
+\end{equation}
+The set is compact.  Allowing limits of obtainable points does not enlarge
+it.  Equivalently, if $R_0=\conv S$ and
+\begin{equation}\label{eq:recurrence}
+ R_{k+1}=\conv\left(R_k\cup
+   \bigcup_{\substack{F\text{ a face of }P,\ \dim F\le s\\
+                       F\cap R_k\ne\varnothing}}F\right),
+\end{equation}
+then $R_k=\conv B_s(S,k)$ for every $k$.
+\end{theorem}
+\begin{proof}
+We first prove containment for each node by induction in a topological
+ordering of its computation graph.  Seed nodes have the required property.
+For a convex-mixing node of depth $k$, every parent belongs to
+$\conv B_s(S,k)$ because the balls are nested; convexity gives the same
+for the output.
+
+Consider a local operation of depth $k+1$, taking $x$ to $y$ in a face
+$F$.  The induction hypothesis gives
+$x=\sum_{v\in B_s(S,k)}\lambda_vv$ with nonnegative coefficients
+summing to one.  Lemma~\ref{lem:face} says that every support vertex lies
+in $F$.  Choose one such vertex $u$.  Every vertex $w$ of $F$ is also a
+vertex of $P$, and $u,w$ share the face $F$ of dimension at most $s$.
+Consequently
+\[
+ \dist_s(S,w)\le\dist_s(S,u)+1\le k+1.
+\]
+Since $F$ is the convex hull of its vertices, $y\in\conv B_s(S,k+1)$.
+This proves containment without assuming that an iterate is a vertex or
+that its convex decomposition is known to the procedure.
+
+Conversely, every $v\in B_s(S,k)$ has a path of at most $k$ face moves
+from a seed.  Follow that path with local operations returning its
+vertices.  All these finite paths can be executed in parallel; the graph
+of $P$ has only finitely many vertices.  One final free mixture yields any
+specified point of their convex hull.  This proves equality.
+The right-hand side of~\eqref{eq:reach} is the convex hull of a finite
+set and therefore compact.  Formula~\eqref{eq:recurrence} describes the
+same one-round closure, so the equivalent assertion follows.
+\end{proof}
+
+\begin{corollary}[Exact linear progress profile]\label{cor:linear}
+For every linear functional $\ell$,
+\[
+ \sup_{x\text{ obtainable at depth }\le k}\ell(x)
+       =\max_{v\in B_s(S,k)}\ell(v).
+\]
+Thus arbitrary convex mixing and unlimited parallel breadth cannot
+improve the best linear objective value available at a given local depth.
+\end{corollary}
+
+\begin{corollary}[Restart and seed robustness]\label{cor:seed}
+Restarts at previously produced points are already included in the model.
+If every initial seed lies in $B_s(\{v_0\},r)$, every point produced at
+depth $k$ lies in $\conv B_s(\{v_0\},k+r)$.
+\end{corollary}
+\begin{proof}
+The graph triangle inequality gives
+$B_s(S,k)\subseteq B_s(\{v_0\},k+r)$; apply
+Theorem~\ref{thm:reach}.
+\end{proof}
+
+\section{The two accepted inputs and rational objectives}
+
+Only the asymptotic existence theorem in this section is imported for the
+lower bound.  The exact reachability theorem is unconditional.
+The sources are the ProveIt web-catalog entries 380.2 and 380.1 at commit
+\texttt{76960aedf99f02be123c9bac65517c32c6090e1a}; those entries point to
+the upstream manuscript snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\begin{assumption}[Objective-gap face diameter, catalog 380.2]\label{in:diam}
+For every positive integer-valued $s(n)=n^{o(1)}$, there are bounded simple
+rational polytopes $P_n$ with exactly $n$ facets and dimension $n^{o(1)}$,
+and linear functionals $\ell_n$ of positive range
+$\Delta_n=\max_{P_n}\ell_n-\min_{P_n}\ell_n$, such that, for every fixed
+$0<\alpha<1$,
+\begin{equation}\label{eq:inputdiam}
+ D_\alpha(n):=
+ \min_{\substack{v,w\in\vertP(P_n)\\
+       |\ell_n(v)-\ell_n(w)|\ge n^{-\alpha}\Delta_n}}
+            \dist_{s(n)}(v,w)=n^{\omega(1)}.
+\end{equation}
+The minimum is over a nonempty set because a minimizing and a maximizing
+vertex differ by the full objective range.
+\end{assumption}
+
+Here $n^{\omega(1)}$ means growth faster than every fixed power of $n$.
+No bound on the binary length of the coefficients is included in this
+input.  In particular, a lower bound in $n$ alone is not automatically a
+superpolynomial lower bound in the total bit length.
+
+\begin{assumption}[Strongly polynomial convex QP, catalog 380.1]\label{in:qp}
+For an explicitly given polyhedron $P=\{x:Ax\le b\}$ and symmetric
+$G\succeq0$, there is a deterministic algorithm minimizing
+$\frac12x^\top Gx+c^\top x$ over $P$, or certifying infeasibility or
+unboundedness, using polynomially many exact scalar arithmetic,
+comparison, and control steps in the numbers of variables and
+constraints.  On rational input, intermediate numbers and outputs have
+bit lengths polynomial in the complete input length.
+\end{assumption}
+
+The second input is used only to compare restricted local search with
+unrestricted optimization.  It is not needed for any lower bound.
+
+The catalog statement of Input~\ref{in:diam} does not explicitly require
+the objective coefficients to be rational.  The following elementary
+observation closes this detail without silently strengthening the input.
+
+\begin{lemma}[Rational objective replacement]\label{lem:rational}
+The family in Input~\ref{in:diam} can be chosen with rational linear
+functionals while preserving~\eqref{eq:inputdiam} for every fixed
+$0<\alpha<1$.
+\end{lemma}
+\begin{proof}
+For each $n$, approximate the coefficient vector of $\ell_n$ by a rational
+vector so closely that the resulting $\ell'_n$ obeys
+\[
+ \sup_{x\in P_n}|\ell'_n(x)-\ell_n(x)|\le n^{-3}\Delta_n.
+\]
+This is possible because $P_n$ is bounded and rational vectors are dense.
+If $\Delta'_n$ is its range, then
+$|\Delta'_n-\Delta_n|\le2n^{-3}\Delta_n$, so it is positive for large $n$.
+Fix $\alpha\in(0,1)$ and choose $\beta=(1+\alpha)/2\in(\alpha,1)$.
+If two vertices differ under $\ell'_n$ by at least
+$n^{-\alpha}\Delta'_n$, they differ under $\ell_n$ by at least
+\[
+ [n^{-\alpha}(1-2n^{-3})-2n^{-3}]\Delta_n
+   \ge \tfrac12n^{-\alpha}\Delta_n
+   \ge n^{-\beta}\Delta_n
+\]
+for sufficiently large $n$.  Their distance is at least $D_\beta(n)$,
+which is superpolynomial.  The approximations were selected once for each
+$n$, independently of $\alpha$, so the new family has all the desired
+properties simultaneously.  This qualitative argument makes no new
+coefficient-size assertion.
+\end{proof}
+
+\section{A quantitative transfer to Euclidean projection}
+
+The useful feature of the reduction below is that the Hessian is exactly
+the identity, and that it controls progress at every feasible point.
+
+\begin{theorem}[Projection progress from a linear profile]\label{thm:transfer}
+Let $P$ be a polytope, let $\ell(x)=c^\top x$ have positive range $\Delta$,
+and choose vertices $v_0\in\arg\min_P\ell$ and
+$v_*\in\arg\max_P\ell$.  Put
+\[
+ q_0=\tfrac12\|v_0-v_*\|_2^2,\qquad
+ a_t=v_*+tc,\qquad f_t(x)=\tfrac12\|x-a_t\|_2^2 \quad(t>0).
+\]
+Then $v_*$ is the unique minimizer of $f_t$ on $P$, and for every $x\in P$,
+\begin{equation}\label{eq:gapidentity}
+ f_t(x)-f_t(v_*)
+    =t[\ell(v_*)-\ell(x)]+\tfrac12\|x-v_*\|_2^2.
+\end{equation}
+Define the fraction of initial optimality gap removed by
+\[
+ I_t(x)=\frac{f_t(v_0)-f_t(x)}{f_t(v_0)-f_t(v_*)}.
+\]
+If every vertex in $B_s(\{v_0\},k)$ satisfies
+$\ell(v)-\ell(v_0)<\delta\Delta$, then every point obtainable by the
+model at depth at most $k$ satisfies
+\begin{equation}\label{eq:progressbound}
+ I_t(x)\le \delta+\frac{q_0}{t\Delta}.
+\end{equation}
+The same bound holds for $\mathbb E I_t(X)$ for any random output supported
+on those depth-$k$ points.
+\end{theorem}
+\begin{proof}
+Expand
+$\|x-v_*-tc\|^2=\|x-v_*\|^2-2t c^\top(x-v_*)+t^2\|c\|^2$
+and subtract the value at $v_*$.  This proves~\eqref{eq:gapidentity}.
+Both terms on its right are nonnegative, and the squared-distance term
+vanishes only at $x=v_*$.  Hence the minimizer is unique even if the
+linear objective has an entire optimal face.
+
+Corollary~\ref{cor:linear} gives
+$\ell(x)-\ell(v_0)\le\delta\Delta$ for every obtainable $x$.
+Using~\eqref{eq:gapidentity} at $v_0$ and $x$ yields
+\[
+ I_t(x)=\frac{t[\ell(x)-\ell(v_0)]+q_0-\frac12\|x-v_*\|^2}
+                       {t\Delta+q_0}
+       \le\frac{t\delta\Delta+q_0}{t\Delta+q_0}
+       \le\delta+\frac{q_0}{t\Delta}.
+\]
+The last assertion follows by taking expectations of the pointwise bound.
+\end{proof}
+
+All quantities are rational if $P,c,v_0,v_*,t$ are rational.  No square root
+is needed to form $q_0$ or the center $a_t$.  A bound that is strict in the
+linear profile can safely be weakened to the displayed non-strict bound.
+
+\begin{theorem}[Superpolynomial depth despite identity Hessian]\label{thm:main}
+Assume Input~\ref{in:diam}.  Fix any positive integer function
+$s(n)=n^{o(1)}$.  For all sufficiently large $n$ there are a rational
+simple polytope $P_n$ with $n$ facets and dimension $d_n=n^{o(1)}$, a
+rational center $a_n$, and rational vertices $v_{0,n},v_{*,n}$, such that:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $v_{*,n}$ is the unique solution of
+$\min_{x\in P_n}\frac12\|x-a_n\|_2^2$.
+The objective is $1$-strongly convex and has $1$-Lipschitz gradient.
+\item For every fixed $0<\alpha<1$, producing a feasible point $x$ with
+\begin{equation}\label{eq:target}
+ \frac{f_n(v_{0,n})-f_n(x)}
+      {f_n(v_{0,n})-f_n(v_{*,n})}\ge n^{-\alpha}
+\end{equation}
+from the sole seed $v_{0,n}$ in Definition~\ref{def:model}, using faces of
+dimension at most $s(n)$, requires local depth $n^{\omega(1)}$.
+\item The lower bound holds with unrestricted branching, free finite
+convex mixtures, nonvertex iterates, and exact optimization within the
+chosen faces.  It applies even if the center, complete polytope
+description, and optimum $v_{*,n}$ are known in advance.
+\item A randomized procedure succeeding in~\eqref{eq:target} with
+probability at least $p$ has expected local depth at least
+$p\,n^{\omega(1)}$, with the same underlying superpolynomial lower-bound
+sequence.  In particular constant success probability requires
+superpolynomial expected depth.
+\end{enumerate}
+One family of problems works simultaneously for all fixed
+$\alpha\in(0,1)$.  In particular it requires superpolynomial local depth
+for any fixed positive fraction of the possible improvement, including
+halving the initial optimality gap.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:rational} to take rational $c_n$ in the accepted
+family.  Choose minimizing and maximizing vertices $v_{0,n},v_{*,n}$,
+and put $\Delta_n=\ell_n(v_{*,n})-\ell_n(v_{0,n})>0$ and
+$q_{0,n}=\|v_{0,n}-v_{*,n}\|^2/2$.  These are rational because all
+vertices of a rational polytope are rational.  Choose the single rational
+scale
+\begin{equation}\label{eq:scale}
+ t_n=n^2\left(1+\frac{q_{0,n}}{\Delta_n}\right),
+ \qquad a_n=v_{*,n}+t_nc_n.
+\end{equation}
+Then $q_{0,n}/(t_n\Delta_n)\le n^{-2}$.
+Part (a) follows from Theorem~\ref{thm:transfer} and
+$\nabla^2 f_n=I_{d_n}$.
+
+Fix $\alpha\in(0,1)$ and choose $\beta=(1+\alpha)/2$.
+Let $D_\beta(n)$ denote the distance threshold in~\eqref{eq:inputdiam}
+for the rational objective.  If $k<D_\beta(n)$, every vertex at distance
+at most $k$ from $v_{0,n}$ has objective increment less than
+$n^{-\beta}\Delta_n$.  Therefore
+Theorem~\ref{thm:transfer} gives
+\[
+ I_{t_n}(x)\le n^{-\beta}+n^{-2}<n^{-\alpha}
+\]
+for every obtainable depth-$k$ point, for sufficiently large $n$.
+Any point satisfying~\eqref{eq:target} thus has depth at least
+$D_\beta(n)=n^{\omega(1)}$.  This proves (b) and (c).
+Knowledge of the optimum cannot change this geometric containment: the
+model requires an output iterate to be generated by its stated rules.
+
+For (d), every successful realization of the random choices has depth at
+least $D_\beta(n)$.  Consequently the expected depth is at least
+$pD_\beta(n)$.  The scale~\eqref{eq:scale} did not depend on $\alpha$,
+which proves simultaneity.  A fixed positive fraction is eventually
+larger than $n^{-\alpha}$ for any one fixed $\alpha\in(0,1)$.
+\end{proof}
+
+\section{Normalization and the unrestricted algorithm}
+
+\begin{corollary}[Projection of the origin inside a bounded region]\label{cor:unit}
+The family in Theorem~\ref{thm:main} can instead be written as rational
+problems
+\[
+                \min_{y\in Q_n}\tfrac12\|y\|_2^2,
+                 \qquad Q_n\subseteq\{y:\|y\|_2<1\},
+\]
+with the same facet counts, dimensions, face-search depth lower bounds,
+and identity Hessian.  The unique optimal points and starting points
+remain rational and may be specified explicitly.
+\end{corollary}
+\begin{proof}
+Choose a rational $R_n>\max_{x\in P_n}\|x-a_n\|_1$; such a bound exists
+by compactness, and rational coordinatewise bounds also give one.
+Set $Q_n=(P_n-a_n)/R_n$ and send every point $x$ to
+$y=(x-a_n)/R_n$.  This rational affine bijection preserves the entire
+face lattice, face dimensions, convex combinations, and local depths.
+It gives $\|y\|_2\le\|y\|_1<1$, and
+$\frac12\|y\|_2^2=f_n(x)/R_n^2$.
+Both numerator and denominator in~\eqref{eq:target} are multiplied by
+$R_n^{-2}$, so the relative-improvement requirement is unchanged.
+\end{proof}
+
+\begin{corollary}[An algorithmic separation in the strong model]\label{cor:strong}
+Assume both accepted inputs.  The Euclidean projection problems above
+have deterministic unrestricted algorithms using polynomially many
+exact scalar and control steps in $n,d_n$, while every method satisfying
+Definition~\ref{def:model} needs $n^{\omega(1)}$ local depth for the
+relative progress in~\eqref{eq:target}.  On rational inputs the
+unrestricted algorithm also has polynomial bit complexity in the full
+input length.
+\end{corollary}
+\begin{proof}
+Apply Input~\ref{in:qp} with $G=I$ and linear coefficient $-a_n$; the
+constant $\|a_n\|^2/2$ does not affect minimizers.  For the normalized
+version take $G=I$, $c=0$.  The lower bound is
+Theorem~\ref{thm:main}.
+\end{proof}
+
+This separation remains meaningful when an optimum is supplied: it then
+states that moving to a known target by the prescribed operations is
+intrinsically expensive.  An unrestricted algorithm may simply output
+the known optimum.  No computational-knowledge or information lower bound
+is being inferred from the geometric statement.
+
+\section{Scope, comparison, and what is new here}
+
+The deduction consists of two components.  First,
+Theorem~\ref{thm:reach} identifies an exact reachable set after adding
+continuous iterates, unlimited breadth, and free convex mixing to the
+usual face-move graph.  Second, Theorem~\ref{thm:transfer} converts a
+linear objective profile into a quantitative projection lower bound
+without changing the objective Hessian from the identity.  The catalog's
+superpolynomial face diameter and strongly polynomial QP algorithm are
+accepted inputs, not new proofs in this note.
+
+The source catalog and the package statement collection at the pinned
+snapshot were checked for these formulations.  We did not locate the
+exact convex-reachability characterization or this projection-depth
+consequence there.  This is a statement about the inspected collection,
+not a proof of global novelty.  The proofs supplied here are complete
+human-readable deductions; they have not been formalized in a proof
+assistant.
+
+Several limits of the conclusion are substantive:
+\begin{itemize}[leftmargin=*]
+\item The bound is in the facet count, independently of numerical
+coefficient sizes.  No superpolynomial lower bound in total input bit
+length follows without a suitable encoding-size estimate for the imported
+polytopes.
+\item The objective's condition number is one.  No favorable conditioning
+of the constraint matrix, facial geometry, or relative objective scale
+is claimed.  After unit-ball normalization the initial objective gap may
+be very small.  The error target is relative gap reduction, not fixed
+absolute error.
+\item The model allows free convex aggregation of generated points and
+arbitrary movement inside a permitted face.  It does not allow insertion
+of an arbitrary undiscovered feasible point, unrestricted affine
+extrapolation, a global linear-optimization oracle returning a remote
+vertex, or a projection oracle for the whole polytope.
+\item Standard Frank--Wolfe uses a global linear minimization oracle;
+therefore the theorem does not imply a lower bound for unrestricted
+Frank--Wolfe.  Nor does it cover every algorithm called an active-set
+method: the actual update rule must satisfy Definition~\ref{def:model}.
+\item Arbitrary independent seeds can change the answer.  Restarts at
+discovered points and seeds whose original face distance is bounded are
+handled by Corollary~\ref{cor:seed}.
+\end{itemize}
+
+For context, Bach, Disser, Huiberts and Mosis prove an exponential
+pivot-rule-independent active-set lower bound for \emph{maximizing} a
+convex quadratic\cite{BDHM}.  The present result concerns minimization
+of the identity-Hessian quadratic and uses the explicitly accepted
+polytope theorem; the computational update models and source hypotheses
+must therefore remain visible.  We make no claim to subsume that result.
+
+\begin{thebibliography}{9}
+\bibitem{catalogD}
+Vladimir Reshetnikov, \emph{ProveIt theorem catalog, entry 380.2:
+Superpolynomial graph diameter of simple polytopes}.
+Repository snapshot \texttt{76960aedf99f02be123c9bac65517c32c6090e1a}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/76960aedf99f02be123c9bac65517c32c6090e1a/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/380.2-superpolynomial-graph-diameter.md}{Pinned catalog statement}.
+Theorem \texttt{thm:main} in the upstream manuscript
+\emph{Superpolynomial graph diameter of simple polytopes},
+November 24, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/build/sections/introduction.tex}{Pinned upstream introduction}.
+
+\bibitem{catalogQP}
+Vladimir Reshetnikov, \emph{ProveIt theorem catalog, entry 380.1:
+Strongly polynomial linear programming}.
+Same ProveIt snapshot.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/76960aedf99f02be123c9bac65517c32c6090e1a/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/380.1-strongly-polynomial-linear-programming.md}{Pinned catalog statement}.
+Corollary \texttt{cor:qp} in the upstream manuscript
+\emph{Strongly polynomial linear programming}, November 24, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026/build/quadratic.tex}{Pinned upstream quadratic-programming section}.
+
+\bibitem{BDHM}
+E. Bach, Y. Disser, S. Huiberts and N. Mosis,
+\emph{An unconditional lower bound for the active-set method in convex
+quadratic maximization}, Proceedings of SODA 2026, pp.~314--327.
+\href{https://doi.org/10.1137/1.9781611978971.14}{doi:10.1137/1.9781611978971.14}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={Exact prime patterns and large-factor profiles in subpower time},pdfauthor={OpenAI ChatGPT},pdfsubject={Conditional mathematical research note}}
+\definecolor{ink}{HTML}{203951}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}SUBPOWER ARITHMETIC COUNTING}\fancyhead[R]{\small\sffamily December 2026}\fancyfoot[C]{\thepage}\setlength{\headheight}{15pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathsf P}\newcommand{\ind}{\mathbf 1}\newcommand{\PPmax}{P^+}
+\newcommand{\T}{\mathcal T}\newcommand{\e}{\mathrm e}\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\DD}{\mathcal D}\newcommand{\RR}{\mathcal R}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\setlength{\parskip}{3pt}\setlength{\parindent}{13pt}\setlength{\emergencystretch}{2em}
+\title{\textcolor{ink}{Exact prime patterns and large-factor profiles in subpower time}\\[4pt]\large From arithmetic counting packages to Goldbach counts, joint smoothness, and Farey random access}
+\author{Research note derived from the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We take the recent catalogued subexponential counting and admissible-sum theorems as hypotheses, as requested. We prove a uniform closure theorem for exact signed sums over bounded integer boxes with a fixed number of arithmetic constraints and correlated primality, M\"obius, Liouville, and divisor-function factors. We then give a finite binomial-moment inversion that enforces constraints on the number of large prime factors, with multiplicity, without factoring or scanning the base integers. In deterministic bit time
+\[
+\T(B)=2^{O(B/\sqrt{\log(B+2)})},
+\]
+where $B$ is the binary input length and structural parameters are fixed, we obtain exact binary Goldbach counts, twin and polynomial prime patterns, arbitrary binary congruence and digit restrictions, bounded-factor Carmichael counts, joint smooth-number counts, and exact finite joint histograms of the normalized ordered prime factors of prime predecessors. A second application gives a certified additive approximation to the largest-prime-factor ordering count, with an explicit computable interval whose normalized width tends to a product of Dickman values. We also give exact rank, selection and sampling reductions, including random access to the Farey sequence. The results are conditional on the imported engine; they do not prove infinitude conjectures or polynomial bit complexity. No literature-wide priority or new Lean formalization is asserted.
+\end{abstract}
+\setcounter{tocdepth}{1}\begingroup\small\tableofcontents\endgroup\clearpage
+\section{Results and computational model}
+For a numerical scale $N\ge 2$, let $B$ denote the total length of a binary encoding of the input. The principal regime is a fixed number of integer parameters of magnitude $N^{O(1)}$, and a fixed number of masks of length $O(\log N)$, hence $B=O(\log N)$. All algorithms below are uniform over the values of these parameters. Unless specified otherwise all logarithms in complexity estimates can be taken to base two. We use
+\[
+\T(B)=2^{O(B/\sqrt{\log(B+2)})},
+\]
+where the hidden constant may depend on a fixed problem format, but not on the binary parameters. Polynomial factors in $B$ are absorbed into $\T(B)$. In the numerical regime above this is $N^{o(1)}$ bit time. We do not claim a polynomial-time algorithm or an explicit practical crossover.
+
+\medskip\noindent\textbf{Main computational contributions.} The first is closure of the recent prime-sum machinery under a fixed number of \emph{correlated} arithmetic factors, where the arithmetic arguments may be linked by polynomial equations and inequalities. The second is a finite moment method that replaces the potentially expensive predicate ``there are no other large prime factors'' by signed counts of ordered tuples of witnesses. The third is to combine this with the catalogued analytic laws for consecutive integers and prime predecessors to compute exact finite statistics and certified approximation intervals.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.47\linewidth}p{0.46\linewidth}@{}}
+\toprule
+Problem & Result at fixed structural complexity\\\midrule
+Goldbach, twin and polynomial prime patterns & Exact count, rank, selection in $\T(B)$\\
+Primes with input modulus or input digit mask & Exact count and witness in $\T(B)$\\
+Carmichael numbers with fixed number of factors & Exact count and witness in $\T(B)$\\
+Large factors of $n,n+1$ and $p-1$ & Exact joint histograms in $\T(B)$\\
+Largest-factor ordering & Certified additive approximation, $\T(B)$ for fixed tolerance\\
+Farey sequence of order $N$ & Exact rank and random access in $\T(\log N)$\\\bottomrule
+\end{tabular}
+\end{center}
+
+The proof uses a black box stronger than the mere statement that fixed-width \#SAT is subexponential. This distinction matters: a polynomial-size Boolean circuit for multiplication or primality need not have a linear shared-bit description. Using such a circuit without a width audit can destroy the exponent.
+
+\section{Imported results and source boundaries}\label{sec:inputs}
+The repository's top-level theorem index \cite{index} and its web subdirectory \cite{webcatalog} were inspected through GitHub. In particular, entry C17 of the Hexagon complexity catalog \cite{hexcat} points to Ni's preprint \cite{ni}. Entry C01 and the Anthropic web statements AF-E01--E02 \cite{anthropic} describe the underlying quantitative counting theorem. The OpenAI web families 011 and 012 \cite{pd,dickman} are independent analytic inputs used below. The statements are adopted rather than re-proved. The new reductions do not assume RH, GRH, Goldbach's conjecture, or the twin-prime conjecture.
+
+\subsection{The arithmetic and analytic counting interface}
+We record the exact aspects of the imported results used here. A \emph{fixed-size arithmetic description} has a bounded number of nonnegative integer variables, products, linear equations, comparisons, and optional bit patterns. Its constants may be input integers; each variable and constant is bounded by $2^{cB}$ for a fixed $c$. A linear equation with large coefficients can be replaced by multiplication by a constant and a bounded number of additions; the small-coefficient chain format of the imported compiler then applies. Products reused in equations are given separate slots or named by an intermediate variable.
+
+\begin{theorem}[Imported: Ni, Proposition 2.5 and Theorem 2.6]\label{thm:engine}
+For a uniformly generated family of fixed-size arithmetic descriptions, the exact number of solutions in the specified boxes is computable in deterministic time $\T(B)$. The description is read in polynomial time, all objects can be put at level zero, and the input is padded by a constant factor to fit the parameters and boxes. The result applies to arithmetic comparisons and bit-pattern restrictions.
+\end{theorem}
+\noindent This is the constant-size specialization of the counting-package framework in \cite[Sec.~2.3]{ni}, which in turn uses the compiler of Tulsyan and the quantitative Anthropic engine. One uses a constant spread bound (at most the fixed number of objects), polynomial-time generation, and $O(B)$-bit padding. In the terminology of that paper, the exponent is governed by the length of the padded input word, not by the numerical value of the box. Extra bounds in the description restrict the actual variables to their required ranges.
+
+We also use the following imported analytic extension. Write
+\[
+ E(z)=\exp(2\pi i(z-1)),\quad L_j(z)=j\log 2+\log z,\quad
+ I_j(z)=\frac{1}{j\log 2+\log z}\ (j\ge1).
+\]
+For the admissible sequence $I$ put $I_0=I_1$. The logarithms here are natural. The source proves the admissibility of $E$, $(L_j)$ and $(I_j)$ on its fixed complex disk around $3/2$, including certified polynomial-time table generation. Allowed evaluation rules are either a ratio $a/q\in[1,2]$ of positive bounded integers, with index zero, or $z=t/2^j$ and $j=\floor{\log_2 t}$ for $t\ge1$. In the second case $t$ is a bounded integer variable.
+
+\begin{theorem}[Imported: Ni, Theorem 10.4, specialized]\label{thm:admissible}
+Suppose a finite sum is described by a fixed number of arithmetic descriptions as in Theorem~\ref{thm:engine}, and on each solution the summand is a product of a fixed number of integer variables and admissible analytic factors with the above rules. If the total is an integer, its exact value can be computed in time $\T(B)$. The number of descriptions and factors is fixed, and every variable in the descriptions has $O(B)$ bits.
+\end{theorem}
+The theorem in \cite[Def.~10.3 and Thm.~10.4]{ni} is written for a single natural-number input. To apply it to a tuple of binary parameters, encode the tuple as a single positive integer by a self-delimiting binary code with a leading one and $O(B)$ total bits. For example, each field can use a unary length delimiter followed by its bits. Parse the code outside the engine; invalid encodings define an empty description and hence total zero. This preserves the uniformity and the exponent. Signed finite sums are allowed: a minus sign may be included as the constant admissible function $-1$ (its certified tables follow immediately from the constant analytic function) or applied to the fixed-point numerator before the single final rounding step. We only invoke this theorem when the \emph{total}, not necessarily each summand or each subexpression, is integral.
+
+For clarity about the numerical guarantee, the proof of the imported theorem uses $O(B)$ bits of precision, polynomially many rational-kernel choices and $O(B)$ shared input bits per query. There are at most $2^{O(B)}$ summation indices, and the absolute values of the integer weights and analytic factors are at most $2^{O(B)}$. Taking a sufficiently large fixed multiple of $B$ as precision makes the accumulated error less than $1/2$. Each kernel choice is converted to a fixed-size arithmetic count. Thus a polynomial number of exact counts and exact rational bookkeeping recover the integer; no floating-point oracle or evaluation of primality circuits inside the network is being assumed.
+
+\subsection{Analytic distribution laws}
+The web family 012, Joint Dickman Law \cite{dickman}, states that for fixed $a,b\in(0,1)$,
+\begin{equation}\label{eq:dickman}
+\frac{1}{X}\#\{2\le n\le X:\PPmax(n)\le n^a,\ \PPmax(n+1)\le n^b\}
+\longrightarrow \rho(1/a)\rho(1/b),
+\end{equation}
+where $\PPmax(1)=1$ and $\rho$ is the Dickman function. Family 011.2 \cite{pd} gives convergence of every fixed finite vector of the ranked normalized logarithms of prime factors of $p-1$ to the Poisson--Dirichlet law $\mathrm{PD}(1)$ as $p$ ranges over the primes. We invoke these as stated, and only for fixed parameters. Neither theorem alone is an exact finite counting algorithm.
+
+\section{The correlated arithmetic compiler}\label{sec:compiler}
+\begin{definition}[Fixed arithmetic format]\label{def:format}
+Let $\theta$ be binary input parameters of total length $B$. A domain $D_\theta$ is a set of tuples of a fixed number of nonnegative integers with $O(B)$ bits, subject to a fixed Boolean combination of bounded-degree polynomial equations, comparisons, divisibility or congruence conditions with positive moduli, and bit-pattern conditions. Coefficients, moduli, endpoints, and masks can be supplied by $\theta$. Polynomial degrees, the number of variables and atomic conditions, and the constants in the bit-length bounds are fixed in advance. For weighted sums, an integer polynomial weight of fixed degree with $O(B)$-bit coefficients is permitted.
+\end{definition}
+Signed coordinates can be encoded by a sign branch and a nonnegative magnitude, assigning zero only to the nonnegative branch. We may take domain tuples themselves as the summation indices; all introduced variables not explicitly being summed over must be unique functions of these indices.
+
+\begin{lemma}[Parsimonious arithmetic normalization]\label{lem:normalize}
+A conjunction of positive arithmetic atoms, including bit masks and coprimality conditions $\gcd(x,y)=1$ for $x\ge0,y\ge1$, has a parsimonious representation by a fixed number of disjoint arithmetic descriptions of Theorem~\ref{thm:engine}. Each satisfying base tuple has exactly one auxiliary assignment in its branch. General fixed Boolean combinations can be represented by fixed signed linear combinations of such conjunction indicators.
+\end{lemma}
+\begin{proof}
+For arithmetic gates, introduce the uniquely determined output of each addition or multiplication. For a polynomial with signed coefficients, separately evaluate the positive and negative monomial sums; compare them or take their difference on the appropriate sign branch. Because the number of gates and degrees are fixed, each resulting integer has $O(B)$ bits. For a division by $q>0$ of a nonnegative integer $z$, introduce the unique quotient and remainder $z=qt+r$, $0\le r<q$. Divisibility is $r=0$, its negation is $r>0$, and congruences are handled the same way. Signed expressions use their sign and magnitude; for congruence of a negative integer, reduce the magnitude and negate the residue modulo $q$.
+
+An arbitrary fixed Boolean function of atom indicators is a multilinear polynomial in those indicators with integer coefficients, by expanding its truth table. Each monomial is a conjunction of positive atoms. In particular, a negated mask is handled by subtracting the positive mask count, not by introducing a separate witness for every possible mismatch. Each positive mask is directly a bit pattern. Comparisons and signed arithmetic operations can be expressed by finitely many disjoint cases.
+
+For coprimality, reduce $x$ modulo $y$. If $y=1$, all residues are coprime and no witness is needed. If $y\ge2$, use $z=x\bmod y$, then require $0\le a,b<y$ and $az=1+by$. When $\gcd(z,y)=1$, the inverse $a$ modulo $y$ is unique, and then $b$ is unique and in the displayed range. Otherwise no pair exists. For a negated gcd predicate, it suffices in a signed count to subtract the count of the positive condition from the count without it. More generally one expands a fixed Boolean combination by the truth-table polynomial of the atom indicators. All structural bounds remain constant. The resulting arithmetic equations fit the imported chain syntax by using products in separate slots and coefficients $1$. All variables are pinned or explicitly bounded, so no unconstrained box variables introduce extra solutions.
+\end{proof}
+
+\begin{lemma}[A factor expansion with bounded-width witnesses]\label{lem:factor}
+For every positive $t$ of $O(B)$ bits, each of the functions
+\[
+\ind_{\rm prime}(t),\quad \mu(t),\quad \lambda(t),\quad
+\mu(t)^2,\quad J_a(t)\ (a\ge1\text{ fixed}),\quad
+\sigma_a(t)\ (a\ge0\text{ fixed})
+\]
+can be expressed as a fixed signed sum of admissible weighted sums whose free indices, auxiliary arithmetic constraints, and analytic evaluations satisfy Theorem~\ref{thm:admissible}. Here $\lambda(t)=(-1)^{\Omega(t)}$, $J_1=\varphi$, and $\sigma_0=\tau$.
+\end{lemma}
+\begin{proof}
+Write $e(x)=\exp(2\pi i x)$ and $U(t)=\{0\le u<t:\gcd(u,t)=1\}$. The Ramanujan identity is
+\begin{equation}\label{eq:ramanujan}
+\mu(t)=\sum_{u\in U(t)}e(u/t).
+\end{equation}
+Indeed the union of primitive $d$-th roots over $d\mid t$ is the set of all $t$-th roots, whose sum is zero unless $t=1$. M\"obius inversion gives \eqref{eq:ramanujan}. At $t=1$, the sum is one; handle this branch separately. At $t\ge2$, introduce the unique coprimality witnesses of Lemma~\ref{lem:normalize}. The phase is $E((t+u)/t)$ with argument in $[1,2)$.
+
+For $t\ge2$, use the pointwise identity of Ni, Lemma 3.1,
+\begin{equation}\label{eq:prime}
+\ind_{\rm prime}(t)=-\frac{\mu(t)}{\log t}\sum_{dm=t}\mu(d)\log m.
+\end{equation}
+The divisor sum is $\Lambda(t)$, which follows from $\log t=\sum_{d\mid t}\Lambda(d)$ and M\"obius inversion. The product $-\mu(t)\Lambda(t)$ equals $\log t$ for primes and zero otherwise (on proper prime powers $\mu=0$). For $t=1$ the prime indicator is zero. In \eqref{eq:prime} omit $m=1$, whose weight is zero, and split the $d=1$ branch from $d\ge2$. Substituting \eqref{eq:ramanujan} twice expresses the prime indicator as a signed sum with at most four analytic factors. They are phases $E((t+u)/t),E((d+v)/d)$, the dyadic logarithm $L_{j_m}(m/2^{j_m})$, and reciprocal $I_{j_t}(t/2^{j_t})$. Both logarithm indices are defined by rule (b) of the imported theorem; $j_t\ge1$. In the $d=1$ branch the second phase is absent. The variables $d,m,u,v$ are free only where indicated; $dm=t$ and the canonical inverse witnesses introduce no extraneous multiplicity. All integers have $O(B)$ bits.
+
+Finally,
+\begin{align}
+\lambda(t)&=\sum_{d^2 m=t}\mu(m), &
+J_a(t)&=\sum_{dm=t}\mu(d)m^a, &
+\sigma_a(t)&=\sum_{dm=t}d^a.
+\end{align}
+The first identity is multiplicative and at a prime power $p^r$ only the term with $r-2v_p(d)=0$ or $1$ survives. The second is M\"obius inversion of the standard Jordan totient identity; the last is the definition. A square of $\mu$ uses two independent copies of \eqref{eq:ramanujan} tied to the same $t$. A fixed power in an integer weight is a product of a fixed number of repeated variable factors. Each expansion has a fixed number of branches and variables.
+\end{proof}
+
+\begin{theorem}[Uniform correlated exact counting]\label{thm:closure}
+Fix an arithmetic format and a fixed expression built from integer polynomials and a fixed number of evaluations of the functions in Lemma~\ref{lem:factor} at positive bounded-degree polynomial arguments, using addition, subtraction and multiplication. For every input $\theta$, the exact integer
+\begin{equation}\label{eq:general}
+F(\theta)=\sum_{\mathbf x\in D_\theta}W(\mathbf x,\theta)
+\end{equation}
+can be computed in deterministic time $\T(B)$. In particular one may count tuples satisfying any fixed Boolean combination of arithmetic conditions, primality and squarefreeness predicates, with input-dependent coefficients, congruences and digit masks. For primality on signed arguments use the convention that integers below two are nonprime.
+\end{theorem}
+\begin{proof}
+Normalize the arithmetic domain and the argument evaluations. If there are negative or zero arguments to the prime predicate, split into the branch below two and the branch at least two. The other arithmetic functions are only used on positive arguments. For polynomial weights split into their fixed list of signed monomials; coefficients can be pinned as extra constant variables and negative signs recorded outside the weight. Expand the fixed expression into a finite sum of products; Boolean predicates use the identities $1-\ind_A$ and $\ind_A\ind_B$, or a fixed truth-table polynomial. Apply Lemma~\ref{lem:factor} to each factor. For every product, give each factor its own summation witnesses and tie its argument to the corresponding computed variable of the base tuple. This is the distributive law for finite sums, so the resulting complex sum equals \eqref{eq:general} exactly.
+
+The description now has a fixed number of variables and constraints; the free indices are the base tuple and the chosen divisor/residue variables, and every other variable is uniquely determined. Each variable is $O(B)$ bits because arithmetic degrees, the number of factors, and the original bit-width constants are fixed. The admissible analytic factors are precisely those certified in the imported theorem. Its finite signed sum therefore evaluates the \emph{entire} integer $F(\theta)$ in $\T(B)$, without separately rounding possibly noninteger pieces. For mask negations or gcd negations, use fixed inclusion--exclusion as explained in Lemma~\ref{lem:normalize}; each complete term is an integer by its original definition, and the same bound holds. This proves both the uniformity and the time estimate.
+\end{proof}
+
+\begin{corollary}[Search, ranking and sampling]\label{cor:search}
+For any count of feasible base tuples in Theorem~\ref{thm:closure}, one can compute the exact count in any binary prefix box, decide existence, select the $j$-th feasible tuple in lexicographic order (or report an invalid rank), and find the first or last tuple in deterministic time $\T(B)$. Exact uniform sampling is possible in expected time $\T(B)$ using unbiased random bits.
+\end{corollary}
+\begin{proof}
+Encode each of the fixed number of coordinates with its fixed $O(B)$-bit width. A prefix is a range constraint on the coordinate currently being searched, and exact values for earlier coordinates. First count all feasible tuples. Then make one count of the zero extension of each prefix; use its size to decide the next bit and adjust the rank on the one branch. There are $O(B)$ counts on descriptions of the same fixed format and $O(B)$-bit data. The count itself has $O(B)$ bits, so updating the rank costs polynomial time. To sample, draw a uniform integer in $[0,F-1]$ by rejection from $\ceil{\log_2 F}$ bits (when $F=1$ use rank zero); the expected number of attempts is less than two or exactly one. Unrank it. A zero count is detected exactly. The lexicographic procedure always indexes base tuples, not the expanded phase or divisor witnesses.
+\end{proof}
+
+\section{Prime-pattern consequences}\label{sec:patterns}
+\begin{corollary}[Additive and polynomial prime patterns]\label{cor:patterns}
+All the following counts are computable exactly in deterministic $\T(B)$ time, uniformly over the binary parameters, with the number of primes and polynomial degrees fixed:
+\begin{enumerate}
+\item $G(N)=\#\{(p,q): p,q\text{ prime},\ p+q=N\}$, the ordered binary Goldbach count, and the number of representations with $p\le q$;
+\item $\#\{L\le n\le U:n,n+h\text{ prime}\}$ for arbitrary input $h\ge0$; in particular twin-prime counts (take $h=2$);
+\item $\#\{\mathbf x\in D_\theta: f_1(\mathbf x),\ldots,f_k(\mathbf x)\text{ prime}\}$ for fixed-degree polynomials with input coefficients, including primes of the form $n^2+1$ and fixed-length prime chains;
+\item the number of primes in an interval in a specified binary residue class and satisfying arbitrary prescribed bits of their binary expansions;
+\item the number of Carmichael integers at most $N$ having exactly $r$ distinct prime factors, for fixed $r\ge3$.
+\end{enumerate}
+Witnesses and rank selection for the corresponding tuples have the same exponent.
+\end{corollary}
+\begin{proof}
+For (1)--(4) all arithmetic restrictions are of the format of Theorem~\ref{thm:closure}; multiply the primality indicators and use unit weight. In (1) impose $p\le q$ for unordered representations; equivalently the unordered number is $(G(N)+\ind_{\rm prime}(N/2)\ind_{2\mid N})/2$ with the usual integer interpretation on even $N$. In (2) the upper endpoint refers to the smaller argument $n$; if both primes must be at most $U$, add $n+h\le U$. In (4) moduli are input integers, not fixed constants, and masks may have $O(B)$ specified positions. This is a single arithmetic predicate in the imported bit-pattern syntax.
+
+For (5), take $2\le p_1<\cdots<p_r$, $m=\prod_i p_i\le N$, and require $p_i-1\mid m-1$ for each $i$. The primality factors and the arithmetic divisibility conditions are fixed in number; by Korselt's criterion this selects precisely the Carmichael integers with $r$ prime factors, exactly once because the sorted prime factorization is unique. The witness tuple need not be the integer $m$ itself; one can also make $m$ the first coordinate for rank selection. The remaining claims follow from Corollary~\ref{cor:search}.
+\end{proof}
+
+\begin{corollary}[Exact arithmetic correlations]\label{cor:arithmeticcorr}
+For fixed $k$, the sums $\sum_{n=L}^U\prod_{i=1}^k\mu(n+h_i)$, $\sum_{n=L}^U\prod_{i=1}^k\lambda(n+h_i)$, $\sum_{n=L}^U\varphi(n)\varphi(n+h)$, and arbitrary mixed polynomially weighted versions with primality or squarefree factors are computable exactly in time $\T(B)$ for binary shifts and endpoints, on the domain where all arithmetic-function arguments are positive.
+\end{corollary}
+\begin{proof} These are instances of Theorem~\ref{thm:closure}. \end{proof}
+\noindent These are exact finite correlations, not estimates for their asymptotic size. In particular, fast evaluation of $G(N)$ does not imply $G(N)>0$ for all even $N$, and fast twin-prime counting does not imply infinitely many twin primes.
+
+\section{Counting constraints on large prime factors}\label{sec:hist}
+The next extension is not simply a product of a few prescribed prime indicators: it counts a predicate about \emph{all} prime factors in a range. The key is that when the range is sufficiently high, only boundedly many prime-power events can occur, even though the possible primes span exponentially many values in the bit length.
+
+\begin{definition}[Large-factor event counts]\label{def:events}
+Let $m_i(\mathbf x)\ge1$ be positive integer values given by fixed arithmetic expressions on $D_\theta$. For each of a fixed number of indices $i$, choose a fixed arithmetic relation $R_i(\mathbf x,p,j)$ with bounded-degree constraints and binary parameters. Fix a positive integer $K$. Define
+\begin{equation}\label{eq:event}
+A_i(\mathbf x)=\#\{(p,j):\ p\text{ prime},\ 1\le j\le K,\ p^j\mid m_i(\mathbf x),\ R_i(\mathbf x,p,j)\}.
+\end{equation}
+Assume a uniform bound $A_i(\mathbf x)\le K$ on the domain. For distinct-prime counts, restrict $j=1$. For factors counted with multiplicity choose $R_i$ independent of $j$ and ensure that all relevant exponents are at most $K$.
+\end{definition}
+The event cap $K$ is a structural constant, not an input integer allowed to grow with $B$. The relation may depend on the base tuple, including a prime candidate treated as an additional coordinate. The examples below give explicit certificates for the cap.
+
+\begin{theorem}[Exact joint large-factor histogram]\label{thm:histogram}
+With Definition~\ref{def:events}, let $W$ be a weight allowed by Theorem~\ref{thm:closure}. All entries of the joint histogram
+\begin{equation}\label{eq:histogram}
+H_{\mathbf a}=\sum_{\mathbf x\in D_\theta}W(\mathbf x)\prod_i\ind_{A_i(\mathbf x)=a_i},
+\qquad 0\le a_i\le K,
+\end{equation}
+are exactly computable in time $\T(B)$. The same holds for any specified subset of histogram entries, and for all of their binary-prefix restricted versions.
+\end{theorem}
+\begin{proof}
+For each multi-index $\mathbf r$ with $0\le r_i\le K$, form the binomial moment
+\[
+M_{\mathbf r}=\sum_{\mathbf x\in D_\theta}W(\mathbf x)\prod_i\binom{A_i(\mathbf x)}{r_i}.
+\]
+Interpret the binomial coefficient as a count of strictly lexicographically increasing lists of $r_i$ distinct events $(p,j)$. Enumerate the possible values of the indices $j\in\{1,\ldots,K\}$ outside the arithmetic engine; this is a fixed finite number of cases. For each fixed choice, powers $p^j$ use a fixed number of arithmetic operations. The ordering comparisons, range relations and divisibility tests are arithmetic constraints of a fixed format. Multiplying the primality indicators for all the selected events and the weight $W$ realizes the moment as a sum of Theorem~\ref{thm:closure}. Multiple events can use the same prime with different powers: strict order on pairs, rather than on primes, is essential for correct multiplicity. Different histogram coordinates are allowed to select overlapping events independently, as required by the product of binomial coefficients. The list variables range up to the relevant $m_i$, hence have $O(B)$ bits.
+
+For $0\le a,c\le K$, the elementary binomial identity
+\begin{equation}\label{eq:binv}
+\sum_{r=a}^K(-1)^{r-a}\binom{r}{a}\binom{c}{r}
+=\binom{c}{a}(1-1)^{c-a}=\ind_{c=a}
+\end{equation}
+holds with the convention that the left side is zero if $c<a$ (and $0^0=1$). Multiplying across coordinates and interchanging finite sums gives
+\begin{equation}\label{eq:inverse}
+H_{\mathbf a}=\sum_{\mathbf r\ge\mathbf a}(-1)^{\sum_i(r_i-a_i)}
+\left(\prod_i\binom{r_i}{a_i}\right)M_{\mathbf r}.
+\end{equation}
+There are only $(K+1)^s$ moments for $s$ histogram coordinates, a constant. The counts and signed intermediate totals have $O(B)$ bits, since the number of tuple variables and their widths are fixed. The time bound follows, and adding prefix constraints to the base tuple changes neither the cap nor the argument. In particular, if the weights are indicators, selection and sampling in Corollary~\ref{cor:search} apply to the resulting histogram predicates on the base tuple alone.
+\end{proof}
+
+\begin{lemma}[Uniform cap for polynomial-scale thresholds]\label{lem:cap}
+For $m\le N^C$, $p>Y$ and $Y^K\ge N^C$, the number of prime factors of $m$ greater than $Y$, counted with multiplicity, is strictly less than $K$ (or zero when $m=1$). The same conclusion holds pointwise if $p^v>m^u$ for fixed positive integers $u,v$ with $v/u\le K$, provided $m\ge1$. Every included exponent is at most $K$.
+\end{lemma}
+\begin{proof}
+For $m>1$ a product of $K$ such occurrences would be strictly greater than $Y^K\ge m$, respectively strictly greater than $m^{uK/v}\ge m$, contrary to divisibility by $m$. The case $m=1$ has no prime factors. Distinct-prime counts are bounded by the counts with multiplicity. The restriction $j\le K$ therefore omits no included event.
+\end{proof}
+
+\begin{corollary}[Exact joint smoothness and interval counts]\label{cor:smooth}
+Let $s,C,K$ be fixed positive integers and $m_i(\mathbf x)\in[1,N^C]$ be fixed arithmetic expressions. With binary thresholds $Y_i$ satisfying $Y_i^K\ge N^C$, one can count exactly all base tuples with
+\[
+\PPmax(m_i(\mathbf x))\le Y_i\quad (1\le i\le s)
+\]
+and arbitrary fixed prime-pattern constraints, in $\T(B)$ time. The joint histograms of the number of distinct prime factors or prime factors with multiplicity in each of a fixed number of ranges $(Y_i,Z_i]$ are computable in the same time. The thresholds may instead be pointwise rational powers of the arguments $m_i$, with fixed positive rational exponents. Ranges may overlap.
+\end{corollary}
+\begin{proof}
+Use $R_i$ to impose $p>Y_i$, or $Y_i<p\le Z_i$, and apply Lemma~\ref{lem:cap}. For a pointwise rational exponent $u/v$, use the exact integer comparison $p^v>m_i^u$ and choose a constant $K\ge v/u$. A rational upper endpoint is encoded by the reversed comparison. The smoothness condition is precisely $A_i=0$, with the convention $\PPmax(1)=1$; thresholds in this corollary are at least one. Include prime-pattern conditions in the weight. Theorem~\ref{thm:histogram} yields the counts, without a primality or factorization scan over the base domain.
+\end{proof}
+
+In particular, for every fixed rational $\eta>0$ the classical smooth-number count $\Psi(N,Y)$ is computable in $\T(B)$ uniformly for integer $Y\ge N^\eta$. For two consecutive arguments the same gives exact joint counts for fixed polynomial-scale thresholds. The same statements apply when the base variable is a prime and the arguments are its predecessor or successor. For a fixed threshold relation such as $\PPmax(n+1)\le n^{u/v}$ on $n\ge2$, use $n+1\le n^2$; choose $K\ge 2v/u$ to get the cap. This also shows how to deal with a threshold defined by one argument and used on another.
+
+\section{Finite versions of the catalogued distribution laws}\label{sec:distr}
+\begin{theorem}[Exact finite Poisson--Dirichlet distribution queries]\label{thm:pd}
+For each fixed $k$ and fixed positive rational thresholds $a_1,\ldots,a_k\le1$, let $q_j(p)$ be the $j$-th largest prime factor of $p-1$, with multiplicity and with missing entries set to one. Define $V_j(p)=\log q_j(p)/\log(p-1)$ for $p\ge3$. Then the exact integer
+\[
+\#\{3\le p\le N:p\text{ prime},\ V_j(p)\le a_j\text{ for every }1\le j\le k\}
+\]
+is computable in $\T(\bits(N))$ deterministic time. Consequently the exact finite rational joint distribution function at these thresholds, for a uniformly chosen prime in $[3,N]$ when nonempty, is computable at that rate. The same holds after adding a fixed arithmetic or prime-pattern condition on $p$.
+\end{theorem}
+\begin{proof}
+Write $a_j=u_j/v_j$ with positive fixed integers. The event $V_j(p)\le a_j$ is equivalent to at most $j-1$ prime-factor occurrences of $p-1$ satisfying $q^{v_j}>(p-1)^{u_j}$. The strict inequality handles equality exactly. Each count has a fixed cap by Lemma~\ref{lem:cap}, and for each qualifying prime $q$ of exponent $e$ the pairs $(q,1),\ldots,(q,e)$ represent its $e$ occurrences. Apply Theorem~\ref{thm:histogram} with weight $\ind_{\rm prime}(p)$ and sum histogram cells satisfying all these bounds. The denominator for the distribution function is computed by Theorem~\ref{thm:closure} with just the prime predicate. The optional restriction is a fixed-format additional predicate or weight.\end{proof}
+
+The source family 011.2 \cite{pd} identifies the limiting distribution of the vector $V$ with $\mathrm{PD}(1)$. Theorem~\ref{thm:pd} computes its finite-sample distribution function exactly (and the limit agrees at its continuity points). This is distinct from estimating the law asymptotically. Thresholds tending to zero with $N$, or a growing number of ranks, are not covered by this fixed-format proof.
+
+\begin{theorem}[Exact truncation of the largest-factor ordering count]\label{thm:ordering}
+For a fixed integer $K\ge2$, define on $2\le n\le N$ the exceptional count
+\[
+S_K(N)=\#\{n:\PPmax(n)^K\le n,\ \PPmax(n+1)^K\le n\}.
+\]
+Let $L_K(N)$ count $n$ with $\PPmax(n)<\PPmax(n+1)$ and $\PPmax(n+1)^K>n$. Define $R_K(N)$ with the reversed strict comparison and $\PPmax(n)^K>n$. All three integers are computable exactly in deterministic $\T(\bits(N))$ time. Moreover, for the unrestricted count $L(N)=\#\{2\le n\le N:\PPmax(n)<\PPmax(n+1)\}$,
+\begin{equation}\label{eq:interval}
+ L_K(N)\le L(N)\le L_K(N)+S_K(N),\qquad
+ L_K(N)+R_K(N)+S_K(N)=N-1\quad(N\ge2).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $n\ge2$, any prime factor exceeding $n^{1/K}$ of either $n$ or $n+1$ has a total number of occurrences less than $2K$, because $n+1\le n^2$. Thus all relevant event counts have the common fixed cap $2K$. The joint zero event yields $S_K$ by Theorem~\ref{thm:histogram}.
+
+For $L_K$, add a base variable $p$ with $p$ prime, $p\mid n+1$ and $p^K>n$. Define two distinct-prime event sets:
+\[
+\{q:q\text{ prime},\ q\mid n+1,\ q>p\},\qquad
+\{q:q\text{ prime},\ q\mid n,\ q\ge p\}.
+\]
+Each is a subset of the high-range events just bounded. Their joint zero condition is computable by the histogram theorem on the enlarged base domain $(n,p)$, with the weight $\ind_{\rm prime}(p)$. When both sets are empty, $p$ is exactly the largest prime factor of $n+1$ and it strictly exceeds every prime factor of $n$. Conversely any $n$ in $L_K$ has exactly one such $p$. Thus the count of qualifying pairs equals $L_K$, with no overcount. Reversing $n$ and $n+1$ in the candidate construction computes $R_K$ with the same threshold $n$. Since consecutive integers are coprime and both exceed one, their largest prime factors are distinct. The three cases partition $\{2,\ldots,N\}$. Every omitted winner is in the joint smooth exceptional set. This proves \eqref{eq:interval}.
+\end{proof}
+
+\begin{corollary}[Certified additive approximation]\label{cor:approx}
+Assume also the joint Dickman law \eqref{eq:dickman}. Then
+\[
+\frac{S_K(N)}{N}\longrightarrow\rho(K)^2.
+\]
+For each fixed rational $\epsilon>0$, there is a deterministic algorithm of time $\T(\bits(N))$ which, for every $N\ge2$, outputs integer endpoints $l,u$ containing $L(N)$ with $u-l\le\epsilon N$. It certifies the width at the given input, without an effective convergence modulus for the Dickman law.
+\end{corollary}
+\begin{proof}
+Set $a=b=1/K$ in \eqref{eq:dickman}. The Dickman function is nonnegative and tends to zero. For example, the standard identity $u\rho(u)=\int_{u-1}^{u}\rho(t)\,dt$ for $u\ge1$ follows by differentiating both sides and matching at $u=1$; monotonicity yields $\rho(K)\le1/K!$. Choose fixed $K\ge2$ with $(K!)^{-2}<\epsilon$. Compute $l=L_K$, $u=L_K+S_K$. If $S_K\le\epsilon N$, return this certified interval. Otherwise compute $L(N)$ directly by factoring or trial division for all $2\le n\le N$ and return the singleton interval. The imported limiting law guarantees only finitely many inputs invoke the fallback. For fixed $\epsilon$ the fallback is therefore absorbed in the asymptotic big-O constant, even though that constant and the finite crossover are not extracted. The algorithm itself tests the actual finite width, rather than assuming convergence has already taken place.
+\end{proof}
+
+This last corollary is a deterministic approximation with a certified interval; it is not an FPTAS uniform in $1/\epsilon$. The exact truncation theorem is independent of the joint Dickman law. No claim is made that the unrestricted count $L(N)$ has an exact subpower algorithm from this argument.
+
+\section{A log-free application: Farey random access}\label{sec:farey}
+The arithmetic engine also applies directly without analytic factors. The Farey sequence $\mathcal F_N$ consists of all reduced fractions $a/d$ with $0\le a\le d\le N$, in increasing order, with $d\ge1$. Its length is $1+\sum_{d\le N}\varphi(d)$.
+
+\begin{theorem}[Exact rank and selection in the Farey sequence]\label{thm:farey}
+For binary $N\ge1$ and a binary rational $t$, the rank count $\#\{f\in\mathcal F_N:f\le t\}$ is computable in time $\T(B)$. Given a zero-based valid rank $r$ in $\mathcal F_N$, its reduced fraction is computable in deterministic time $\T(\bits(N))$ (or $\T(B)$ if the rank is given with redundant encoding). Its validity is decided exactly. A uniformly random Farey fraction can be generated exactly in expected time $\T(\bits(N))$.
+\end{theorem}
+\begin{proof}
+For $t=A/Q\in[0,1]$ with $Q>0$, count pairs $(a,d)$ in the above domain with $Qa\le Ad$ and $\gcd(a,d)=1$. The canonical modular inverse test of Lemma~\ref{lem:normalize} for $d\ge2$, and the separate $d=1$ cases, make this a fixed-size arithmetic description. Out-of-range $t$ gives zero or the total. All widths are $O(B)$, and Theorem~\ref{thm:engine} supplies the count.
+
+For selection, handle rank zero ($0/1$) separately after validating the rank. Distinct reduced fractions with denominators at most $N$ differ by at least $1/N^2$, as their numerator cross-difference is a nonzero integer. Choose $M=2^s>N^2$ with $s=O(\log(N+2))$. Binary search for the smallest $j$ such that the rank count at $j/M$ is at least $r+1$. The interval $((j-1)/M,j/M]$ contains the target and no other Farey fraction. Recover its unique pair by the binary-prefix search of Corollary~\ref{cor:search} (with this interval as two arithmetic inequalities). All queries have $O(\log(N+2))$-bit data and there are $O(\log(N+2))$ queries for each search. The rank bound is $O(N^2)$, and uniform selection from the integer rank interval by unbiased bits gives exact sampling.
+\end{proof}
+
+For bounded-height rational points in a fixed number of affine coordinates, one can similarly count tuples of a common positive denominator and signed numerators satisfying fixed polynomial equations, with a primitive vector representing each point uniquely. Start with the denominator as a positive gcd accumulator; for each numerator magnitude $x$, impose $g=hu$, $x=hv$, $h\ge1$ and $\gcd(v,u)=1$ to replace the positive accumulator $g$ by its uniquely determined gcd $h$. Require the final accumulator to be one. The fixed number of these tests preserves the arithmetic format. This is only a bounded-height counting statement, not a claim about unbounded rational solvability.
+
+\section{Complexity audit, validation, and further work}\label{sec:audit}
+\paragraph{Where the speed comes from.} The arithmetic domain is exponentially large in $B$. The compiler does not enumerate it. It sums over a fixed number of $O(B)$-bit quantities, then reduces the analytic factors to polynomially many exact arithmetic counts at $O(B)$ shared-bit scale. The binomial inversion adds only a constant number of arithmetic variables and count queries for every fixed format. The multiplicity witnesses are unique wherever they should be unique. None of these reductions calls a subroutine once per prime or once per integer up to $N$.
+
+\paragraph{What has and has not changed.} Ni's Theorem 10.4 already proves a general admissible-sum theorem, including single prime moments, fixed congruences and the Mertens function. Our correlated compiler is an explicit closure/application of that theorem, not a new engine. The large-factor event inversion is the additional construction: it enforces global absence and histogram constraints without factoring the base integers, and yields the finite distribution and ordering results. The proof depends on the strong compiler and analytic-table hypotheses of \cite{ni}; an ETH refutation by itself is insufficient. The Dickman law is used only in Corollary~\ref{cor:approx}; the PD law is used only for interpretation of Theorem~\ref{thm:pd}. We have not independently verified those sources or their Lean developments. The new arguments are conventional written proofs, not newly kernel-checked formalizations.
+
+\paragraph{Finite validation.} The companion Python file uses exact integer arithmetic to check small instances of the Ramanujan and prime-indicator identities, the binomial transform and inversion, prime pattern counts, prime-power event multiplicities, the comparison-count partition, and Farey selection. It also checks the uniqueness of modular inverse witnesses. These are independent finite checks of the reductions; the code is deliberately brute force and does not implement the imported asymptotic engine. Reproducing these checks does not certify the imported theorems or the asymptotic complexity. See \texttt{verification.txt} and \texttt{README.md}.
+
+\paragraph{Limitations and priority.} The format, polynomial degrees, number of factors and event cap must be fixed. For $Y=N^{o(1)}$, the number of large-prime occurrences may grow without bound, and the histogram construction no longer provides the stated complexity. Arbitrary growing-length prime chains or growing-degree polynomial arguments are also outside the result. Arithmetic counts are exact; outputting exponentially many solutions is not subpower. No effective Dickman convergence rate, space improvement beyond that of the imported engine, or practical speed is asserted. A targeted repository and public-source search found the antecedent general theorem but did not establish literature-wide novelty of all its applications. The most substantive extension in this note is the bounded-event joint histogram and its finite arithmetic distribution applications.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can the compiler be made uniform with an explicit dependence on the number of prime factors in the product, enabling a growing event cap and smoothness cutoffs below $N^\eta$ for every fixed $\eta>0$?
+\item Can one replace finite binomial inversion with a compressed generating function that enforces absence of arbitrarily many prime divisors without losing linear shared-bit width?
+\item Is there an exact subpower algorithm for unrestricted largest-prime-factor comparisons, or for counting all Goldbach failures up to a bound (rather than the exact count for one target)? Both require more than the fixed-dimensional counting closure proved here.
+\item Can one obtain polynomial workspace for the analytic counting reductions, and can the compiler and joint histogram theorem be formalized against the exact machine statements of the imported sources?
+\item Can the Farey random-access reduction be refined into exact selection for higher-dimensional rational points ordered by a real algebraic objective, with a provable separation bound?
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{9}\small
+\bibitem{index} ProveIt, \emph{Theorem package index}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md}{docs/theorems/README.md}. Inspected 2 December 2026.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{docs/theorems/web/README.md}. Snapshot 1 December 2026.
+\bibitem{hexcat} ProveIt, \emph{A Catalog of Important Asymptotic Complexity Results on Hexagon}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/hexagon_complexity_catalog.tex}{LaTeX source}, entry C17 (also C01, C16), 2 December 2026.
+\bibitem{ni} J. Ni, \emph{Exact Prime Counting and Deterministic Prime Finding in Time $N^{o(1)}$}, Hexagon \href{https://hexagonmath.org/2612.00123v1}{2612.00123v1}, 1 December 2026. In particular Sections 2, 3, 4--7, 10.1; Proposition 2.5, Theorem 2.6, Theorem 10.4 and Corollary 10.5. See also the \href{https://github.com/6teamFurina/prime-algorithm}{source repository}.
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, ProveIt web entry \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{AF-E01--E02}; \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{pinned source}. The arithmetic compiler is used through Ni rather than inferred solely from the CNF theorem.
+\bibitem{dickman} OpenAI, \emph{The joint Dickman law for consecutive integers}, 24 September 2026, ProveIt web family \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/012-independent-largest-prime-factors/012.1-the-joint-dickman-law-for-consecutive.md}{012.1}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-joint-Dickman-law-for-consecutive-integers-September-24-2026/build/sections/introduction.tex}{pinned theorem source}.
+\bibitem{pd} OpenAI, \emph{The Poisson--Dirichlet law for prime predecessors}, 24 September 2026, ProveIt web family \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/011-prime-factor-statistics/011.2-the-poisson-dirichlet-law-for-prime.md}{011.2}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Poisson-Dirichlet-Law-for-Prime-Predecessors-September-24-2026/build/sections/01-introduction.tex}{pinned theorem source}.
+\end{thebibliography}
+\end{document}

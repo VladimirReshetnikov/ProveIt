@@ -1,0 +1,297 @@
+\section{A logarithmic-to-polynomial transition for twisted XOR convolution}
+\label{sec:twisted-xor}
+
+This section uses two catalogued inputs: the matrix-multiplication exponent
+$\omega_{\mathbb C}=9/4$ and the robust binary-kernel theorem
+\cite{catalog-mm,catalog-binary}. The normal form for the algebras below is
+classical \cite{gastineau-hills,odonnell-fermions}; fast Clifford multiplication
+through matrix algebras is also known \cite{wlodarczyk}.
+The result proved here combines their algebraic cost with the sharper
+logarithmic cost of changing coordinates. In particular it resolves a regime
+that the ordinary polynomial exponent does not distinguish.
+
+All arithmetic below is exact and over $\mathbb C$. We count binary arithmetic
+gates with arbitrary scalar constants. A circuit may contain divisions and
+must agree with its specified polynomial map as a rational-function identity.
+This is a formal arithmetic model; no bit-complexity or numerical-stability
+bound is asserted. The matrix $B$ is fixed as part of the problem specification.
+
+\subsection{Statement and the critical scale}
+
+Let $B\in\mathbb F_2^{n\times n}$ and $N=2^n$. For two arrays
+$f,g\in\mathbb C^{\mathbb F_2^n}$ define
+\begin{equation}\label{eq:twisted-product}
+ (f*_B g)_z=\sum_{x+y=z}(-1)^{x^{\mathsf T}By}f_xg_y.
+\end{equation}
+Put $K=B+B^{\mathsf T}$, write $\operatorname{rank}_{\mathbb F_2}K=2r$,
+and let $L(B)$ be the minimum total arithmetic-gate count for all $N$ outputs
+in \eqref{eq:twisted-product}. The evenness of the rank follows because $K$
+is alternating.
+
+\begin{theorem}[Two-scale complexity law]\label{thm:twisted-law}
+There is an absolute constant $c_0>0$ such that, for all $n\ge2$ and $B$ as
+above,
+\begin{equation}\label{eq:twisted-lower}
+ L(B)\ge c_0N\max\{\sqrt n,2^{r/4}\}.
+\end{equation}
+For every $\varepsilon>0$ there is $C_\varepsilon$, independent of $B,n,r$,
+such that
+\begin{equation}\label{eq:twisted-upper}
+ L(B)\le C_\varepsilon N
+ \left(n^{1/2+\varepsilon}+2^{(1/4+\varepsilon)r}\right).
+\end{equation}
+The upper bound uses division-free circuits. The multiplication tensor itself
+has exact asymptotic rank
+\begin{equation}\label{eq:twisted-rank}
+ \widetilde{\operatorname R}(A_B)=N2^{r/4}.
+\end{equation}
+\end{theorem}
+
+Equivalently, put $M(n,r)=\max\{\sqrt n,2^{r/4}\}$. The estimate implies
+the uniform normalized asymptotic statement
+\begin{equation}\label{eq:twisted-uniform}
+ \sup_{B\in\mathbb F_2^{n\times n}}
+ \left|\frac{\log\bigl(L(B)/2^n\bigr)}{\log M(n,r)}-1\right|
+ \longrightarrow0.
+\end{equation}
+Indeed, for fixed $\varepsilon>0$, the upper bound is at most
+$2C_\varepsilon NM(n,r)^{1+4\varepsilon}$, while the lower is
+$c_0NM(n,r)$; also $\log M(n,r)\ge\frac12\log n$ uniformly in $B$.
+
+The rank identity is a specialization of the existing semisimple-algebra
+formula \cite{catalog-sum}. The total-operation bound is stronger: when
+$r$ is small, \eqref{eq:twisted-rank} misses a compulsory Fourier-scale cost.
+
+\begin{corollary}[Exact logarithmic transition]\label{cor:twisted-critical}
+For any sequence $B_n$ with $r_n/\log_2 n\longrightarrow a\in[0,\infty)$,
+\[
+ \lim_{n\to\infty}
+ \frac{\log_2\bigl(L(B_n)/2^n\bigr)}{\log_2 n}
+ =\max\left\{\frac12,\frac a4\right\}.
+\]
+Thus the transition is at $r\sim2\log_2 n$, or equivalently at commutation
+rank $2r\sim4\log_2\log_2 N$.
+If instead $r_n/n\longrightarrow\rho\in[0,1/2]$, then
+\[
+ \lim_{n\to\infty}\frac{\log_2 L(B_n)}{\log_2 N}
+ =1+\frac\rho4.
+\]
+\end{corollary}
+\begin{proof}
+The logarithm of the lower bound, divided by $\log_2 n$, has limit inferior
+at least $\max\{1/2,a/4\}$. For fixed $\varepsilon>0$, the upper bound gives
+limit superior at most
+$\max\{1/2+\varepsilon,(1/4+\varepsilon)a\}$.
+First take the limit in $n$, and only then let $\varepsilon\downarrow0$.
+The constant $C_\varepsilon$ contributes zero in this limit; no uniformity as
+$\varepsilon\downarrow0$ is needed. The polynomial-exponent statement follows
+in the same way after division by $n$.
+\end{proof}
+
+\subsection{An explicit normal form with a cheap coordinate map}
+
+Let $A_B$ have basis $\{e_x:x\in\mathbb F_2^n\}$ and multiplication
+$e_xe_y=(-1)^{x^{\mathsf T}By}e_{x+y}$.
+Bilinearity gives
+$x^{\mathsf T}By+(x+y)^{\mathsf T}Bz
+=y^{\mathsf T}Bz+x^{\mathsf T}B(y+z)$, so $A_B$ is associative.
+Its commutation rule is
+\[
+ e_xe_y=(-1)^{x^{\mathsf T}Ky}e_ye_x.
+\]
+Alternating Gram--Schmidt gives a basis
+$u_1,v_1,\ldots,u_r,v_r,w_1,\ldots,w_t$, where $t=n-2r$, with
+$u_i^{\mathsf T}Kv_i=1$ and all other pairings zero.
+If $e_v^2=-1$, replace $e_v$ by $ie_v$; otherwise leave it unchanged.
+The resulting generators $a_i,b_i,c_j$ satisfy
+\[
+ a_i^2=b_i^2=c_j^2=1,\qquad a_ib_i=-b_ia_i,
+\]
+and every other pair of distinct generators commutes.
+
+An ordered product
+$a_1^{\alpha_1}b_1^{\beta_1}\cdots
+a_r^{\alpha_r}b_r^{\beta_r}c_1^{\gamma_1}\cdots c_t^{\gamma_t}$
+equals one old basis vector times a scalar in $\{1,-1,i,-i\}$.
+Because the new binary vectors form a basis, this is a permutation and
+diagonal scaling of the old coordinate array. In particular it is not an
+unaccounted dense linear transformation.
+
+For a central character $\sigma\in\mathbb F_2^t$, send
+$c_j\mapsto(-1)^{\sigma_j}$. Send each $a_i,b_i$ to the $i$th tensor factors of
+\[
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+These maps yield the isomorphism
+\begin{equation}\label{eq:twisted-wedderburn}
+ A_B\cong\bigoplus_{\sigma\in\mathbb F_2^t}M_{2^r}(\mathbb C).
+\end{equation}
+For completeness, the central character table is invertible, and for each
+character the $4^r$ matrices $Z^\alpha X^\beta$ form a basis of
+$M_{2^r}(\mathbb C)$. Thus the displayed homomorphism is bijective.
+
+Here is the precise coordinate-conversion cost. First perform Walsh transforms
+over $\gamma$, separately for every $(\alpha,\beta)$. For each resulting
+central character, the matrix coefficient at row $s$, column $s+\beta$ is
+\begin{equation}\label{eq:twisted-pauli}
+ M_\sigma(s,s+\beta)
+ =\sum_{\alpha,\gamma}
+ (-1)^{\alpha\cdot s+\sigma\cdot\gamma}
+ f'_{\alpha,\beta,\gamma},
+\end{equation}
+where $f'$ is the monomially transformed input. Hence the second stage consists
+of Walsh transforms over $\alpha$, separately for $(\beta,\sigma)$.
+The first stage has $4^r$ transforms of length $2^t$; the second has
+$2^{r+t}$ transforms of length $2^r$. Both stages process $N$ coordinates.
+The inverse consists of inverse transforms of the same shapes and a monomial
+map.
+
+The binary-kernel upper bound \cite{catalog-binary} therefore gives, for each
+$\varepsilon>0$,
+\[
+ O_\varepsilon\!\left(N\bigl(t^{1/2+\varepsilon}
+                                  +r^{1/2+\varepsilon}+1\bigr)\right)
+ =O_\varepsilon(Nn^{1/2+\varepsilon})
+\]
+arithmetic operations for either conversion. Zero-dimensional transforms
+are identities. Binary linear gates can be implemented by constantly many
+arithmetic gates. Normalizing and undoing diagonal phases costs at most
+$O(N)$ additional scalar operations.
+
+\subsection{Proof of the upper bound and the algebraic lower bound}
+
+After converting both inputs, multiply $2^t$ square matrix pairs of side
+$2^r$, and convert back. For every fixed $\varepsilon>0$, the assumed
+$\omega=9/4$ gives multiplication circuits using at most
+$C_\varepsilon(2^r)^{9/4+\varepsilon}$ operations per block. The total is
+\[
+ C_\varepsilon2^t2^{(9/4+\varepsilon)r}
+ =C_\varepsilon N2^{(1/4+\varepsilon)r}.
+\]
+Adding conversion proves \eqref{eq:twisted-upper}. This argument does not
+assert an attained $O(d^{9/4})$ endpoint for $d$-by-$d$ multiplication.
+
+The multiplication tensor in \eqref{eq:twisted-wedderburn} is the tensor product
+of the diagonal tensor of size $2^t$ and square matrix multiplication of side
+$2^r$. Every normalized tensor spectral point assigns the diagonal factor
+value $2^t$. The asymptotic-spectrum maximum formula consequently gives
+\[
+ \widetilde{\operatorname R}(A_B)
+ =2^t\widetilde{\operatorname R}(\langle2^r,2^r,2^r\rangle)
+ =2^t2^{9r/4}=N2^{r/4}.
+\]
+Equivalently, apply the catalogued semisimple-algebra formula directly.
+Ordinary tensor rank dominates asymptotic rank. Bilinearization bounds tensor
+rank by twice the nonscalar multiplicative complexity, including formal
+division circuits. One can take mixed first-order jets at a generic point:
+each multiplication introduces at most two products of linear forms from
+the two input groups. For division, the new mixed terms combine into
+\[
+ u_{10}\frac{-v_{01}}{v_{00}^2}
+ +v_{10}\left(\frac{-u_{01}}{v_{00}^2}
+                 +\frac{2u_{00}v_{01}}{v_{00}^3}\right),
+\]
+again at most two such products; the other terms propagate earlier mixed
+coefficients linearly. The subscripts indicate the bidegrees in the two
+input groups, and the scalar \(v_{00}\) is nonzero at the generic point.
+Thus
+\begin{equation}\label{eq:twisted-algebraic-lower}
+ L(B)\ge\tfrac12N2^{r/4}.
+\end{equation}
+
+\subsection{The Fourier lower bound, including divisions}
+
+When $t=0$, the Fourier lower bound below is zero and no specialization is
+needed. For $t\ge1$, in the canonical monomial basis fix the right operand to
+\[
+ b_0=\prod_{j=1}^t(1+2c_j).
+\]
+Since the $c_j$ are central involutions, right multiplication by $b_0$ is
+exactly the direct sum of $4^r$ copies of
+\begin{equation}\label{eq:twisted-hard-linear}
+ \begin{pmatrix}1&2\\2&1\end{pmatrix}^{\otimes t}.
+\end{equation}
+Each factor is invertible and nonmonomial. The robust binary-kernel theorem
+gives a lower bound $cN\sqrt t$ for linear circuits computing this map,
+including the closure of bounded-size linear circuits.
+
+We justify the transfer from general arithmetic circuits carefully.
+Differentiate a circuit for $f*_B g$ with respect to its left input at a
+generic point $(f,g)$ where all divisions are defined. The differential at
+each gate is a linear combination of the differentials of at most two
+predecessors: for multiplication it is $u\,dv+v\,du$, and for division it is
+$v^{-1}du-uv^{-2}dv$. The coefficients are scalar values at the chosen point.
+Thus a circuit of $s$ arithmetic gates gives at most $s$ binary linear gates
+for the Jacobian with respect to $f$. Since the computed map is bilinear,
+that Jacobian is right multiplication by $g$, independently of $f$.
+
+Now let $g$ tend to $b_0$ through generic points. The Jacobian matrices tend
+to right multiplication by $b_0$, even if some internal scalar coefficients
+have poles. Consequently the latter linear map belongs to the Zariski
+closure of size-$s$ binary linear circuits. The robust form of the imported
+lower bound applies. Monomial changes to and from the original basis are
+free in that linear-gate model, so no dense conversion is inserted in this
+lower-bound argument. We obtain
+\begin{equation}\label{eq:twisted-fourier-lower}
+ L(B)\ge cN\sqrt{n-2r}.
+\end{equation}
+
+Finally $\sqrt n\le\sqrt{n-2r}+\sqrt{2r}$ and
+$\sqrt{2r}\le C2^{r/4}$ for an absolute constant $C$.
+Combining \eqref{eq:twisted-fourier-lower} and
+\eqref{eq:twisted-algebraic-lower} proves \eqref{eq:twisted-lower} and completes
+Theorem~\ref{thm:twisted-law}.
+
+\subsection{Commutation graphs and one-scalar evaluation}
+
+Choose generators $a_1,\ldots,a_n$ with $a_i^2=1$ and
+$a_ia_j=(-1)^{A_{ij}}a_ja_i$, where $A$ is a graph adjacency matrix.
+An ordered monomial basis identifies their algebra with some $A_B$ satisfying
+$B+B^{\mathsf T}=A$. The invariant $r$ is half the binary adjacency rank.
+This gives the following contrasting examples, all for dense coefficient
+arrays of the same length $N=2^n$.
+
+\begin{center}
+\begin{tabular}{lll}
+Commutation graph & $r$ & Complexity regime\\\hline
+Empty graph & $0$ & $N(\log N)^{1/2+o(1)}$\\
+Nonempty complete bipartite graph & $1$ & $N(\log N)^{1/2+o(1)}$\\
+Perfect matching, $n$ even & $n/2$ & $N^{9/8+o(1)}$\\
+$r$ disjoint edges and isolates & $r$ & The full two-scale law
+\end{tabular}
+\end{center}
+
+A perfect matching maximizes the polynomial exponent using only $n/2$
+anticommutation relations; a balanced complete bipartite graph has
+$\Theta(n^2)$ such relations but stays in the Fourier regime. Edge density
+therefore does not determine this arithmetic complexity.
+
+\begin{corollary}[One scalar retains the phase diagram]\label{cor:twisted-scalar}
+Write $[e_0]a$ for the coefficient of the identity basis vector in $a$.
+The arithmetic complexity of the cubic polynomial
+\[
+ \Phi_B(f,g,h)=[e_0]\bigl((f*_B g)*_B h\bigr)
+ =\sum_z(-1)^{z^{\mathsf T}Bz}h_z(f*_B g)_z
+\]
+is within constant factors and an additive $O(N)$ term of $L(B)$.
+It obeys the same logarithmic and polynomial exponents.
+\end{corollary}
+\begin{proof}
+Computing the convolution and a signed dot product gives one direction.
+Conversely, reverse-mode formal differentiation computes all $N$ partial
+derivatives $\partial\Phi_B/\partial h_z=(-1)^{z^{\mathsf T}Bz}(f*_B g)_z$
+using a constant-factor increase in gate count. Undoing these diagonal signs
+costs at most $O(N)$. This differentiation is valid for rational circuits
+as identities of rational functions. Since $L(B)=\Omega(N\sqrt n)$, the
+additive $O(N)$ cost does not affect either exponent.
+\end{proof}
+
+\paragraph{Scope of the contribution.}
+The Clifford normal form, matrix-algebra multiplication algorithm, and
+semisimple asymptotic-rank formula are imported or classical ingredients.
+The new synthesis is the uniform two-scale total-operation estimate and its
+critical logarithmic transition, with an explicit monomial-coordinate
+argument and a division-safe lower-bound transfer. The searched repository
+catalog contains no equivalent statement; this is not a claim of established
+literature priority.
