@@ -1211,6 +1211,61 @@ Package notes: [`README.md`](packages/number-theory/elliptic_lifting/README.md).
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
+### erd_class_numbers_2026-12-01
+
+**Real quadratic fields of extended Richaud–Degert type with class number at most six** — [`paper.tex`](packages/number-theory/erd_class_numbers_2026-12-01/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/erd_class_numbers_2026-12-01/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Lamzouri, Li and Soundararajan \[LLS, Theorem 1.5\]) `thm:lls`.
+
+**Theorem** (Large discriminants; uses Dirichlet GRH) · `thm:large`
+
+> Let $`d`$ be of ERD type with discriminant $`D\ge10^{10}`$. Then
+>
+> ```math
+> h(d)\ \ge\ \frac{\sqrt D}{4\log(2\sqrt d+3)\,B(D)}\ \ge\ 183 .
+> ```
+
+*Proof uses an imported input. Analytic bound section proves it, but uses Dirichlet GRH (marked uses GRH) via the Lamzouri-Li-Soundararajan bound.*
+
+**Theorem** (Census; uses Dirichlet GRH) · `thm:census`
+
+> The real quadratic fields of ERD type with class number at most six are exactly the $`693`$ fields $`\mathbb Q(\sqrt d)`$ with $`d`$ in the lists of Section \[sec:tables\]. Their distribution is given in Table \[tab:counts\]. In particular the largest ERD-type $`d`$ with $`h(d)=1,2,3,4,5,6`$ is $`1757`$, $`14405`$, $`20733`$, $`59597`$, $`94853`$, $`207917`$ respectively.
+
+*Proof uses an imported input. Stated as conjunction of the large-discriminant theorem (needs GRH input) and the finite computation; GRH is assumed, unverified.*
+
+**Theorem** (Finite part; unconditional) · `thm:finite`
+
+> Every squarefree $`d`$ of ERD type with discriminant $`D\lt 10^{10}`$ and $`h(d)\le6`$ is in the lists of Section \[sec:tables\], and every $`d`$ in those lists has the class number stated there.
+
+**Corollary** (A test for the order of a prime class; unconditional) · `cor:witness`
+
+> Let $`K`$, $`\eta`$, $`T`$ be as in Lemma \[lem:generator\], let $`p`$ be a prime that splits in $`K`$, $`\mathfrak p`$ a prime ideal above $`p`$, and $`j\ge1`$. If $`\mathfrak p^j`$ is principal, then there are integers $`x,y`$ with
+>
+> ```math
+> x^2-Dy^2=\pm4p^j,\qquad 1\le y\le\sqrt{p^jT/D},
+> ```
+>
+> such that $`(x+y\sqrt D)/2`$ is not divisible by $`p`$ in $`\mathcal O_K`$. For odd $`p`$ this means $`p\nmid y`$; for $`p=2`$ it means that $`y`$ is odd or $`x\not\equiv y\pmod4`$.
+>
+> Consequently, if for some $`H\ge1`$ and every $`j\in\lbrace 1,\dots,H\rbrace`$ there is no such pair $`(x,y)`$, then the class of $`\mathfrak p`$ has order greater than $`H`$, and $`h(K)\gt H`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Lamzouri, Li and Soundararajan \[LLS, Theorem 1.5\]) · `thm:lls`
+
+> Assume the Riemann hypothesis for $`L(s,\chi)`$, where $`\chi`$ is a primitive character modulo $`q\ge10^{10}`$. Then
+>
+> ```math
+> \frac1{|L(1,\chi)|}\le B(q):=\frac{12e^{\gamma}}{\pi^2}\Bigl(\log\log q-\log2+\frac12
+>  +\frac1{\log\log q}+\frac{14\log\log q}{\log q}\Bigr).
+> ```
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas, 1 remarks.</sub>
+
 ### extremal_prime_families
 
 **Simultaneous extremal prime splitting — Partial spreads, central extensions, and sharp family capacities** — [`paper.tex`](packages/number-theory/extremal_prime_families/paper.tex)
@@ -2204,6 +2259,56 @@ Package notes: [`README.md`](packages/number-theory/octic_spheres_research/READM
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
 
+### partial_prime_splitting_research
+
+**A common-shock phase transition for arithmetic covering arrays — Partial prime-splitting patterns in growing families of totally real quartic fields** — [`paper.tex`](packages/number-theory/partial_prime_splitting_research/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/partial_prime_splitting_research/README.md).
+
+**Theorem** (Fine-scale common-shock law) · `thm:fine`
+
+> Assume \[eq:range\] and $`c_r\to c\in[0,\infty)`$. Then for every $`x\in\mathbb R`$,
+>
+> ```math
+> \mathbb P\left(w^t J_{r,t}-H\le x\right)
+> \longrightarrow 1-\mathrm e^{-c}+\mathrm e^{-c}\exp(-\mathrm e^{c-x}).
+> ```
+>
+> The same holds for $`J_{r,t,T}`$ in the iterated limit $`T\to\infty`$ followed by $`r\to\infty`$. For $`c=0`$ this is an ordinary standard Gumbel distribution. For $`c\gt 0`$ it is a distribution on the extended real line, with mass $`1-\mathrm e^{-c}`$ at $`-\infty`$. At the fine cutoff $`N=\lfloor w^{-t}(H+x)\rfloor`$, conditional on no row up to $`N`$ splitting in all $`r`$ fields, the probability of completion tends to $`\exp(-\mathrm e^{c-x})`$. In this conditioning statement the arithmetic version also uses the iterated limit.
+
+**Theorem** (Coarse-scale law with two endpoints) · `thm:coarse`
+
+> Under the same hypotheses, if $`c\gt 0`$, let $`E_c`$ be an exponential random variable of rate $`c`$. Then
+>
+> ```math
+> \frac{w^t J_{r,t}}{H}\ \xrightarrow{d}\
+> Y_c=\max\left(\frac13,\min(E_c,1)\right).
+> ```
+>
+> The limiting distribution has atoms of masses $`1-\mathrm e^{-c/3}`$ and $`\mathrm e^{-c}`$ at $`1/3`$ and $`1`$, respectively, and density $`c\mathrm e^{-cy}`$ on $`1/3\lt y\lt 1`$. For $`c=0`$, the left side converges in probability to $`1`$. These conclusions hold in the same iterated arithmetic limit. If $`P_{r,t,T}=p_{J_{r,t,T}}`$ is the completion prime, then
+>
+> ```math
+> \frac{P_{r,t,T}}{24^t\,t\log 24\,\log\binom rs}\ \xrightarrow{d}\ Y_c
+> ```
+>
+> in the iterated limit, with $`Y_0=1`$.
+
+**Corollary** (Location of the transition) · `cor:window`
+
+> For a nonzero finite limit $`c`$ in \[eq:range\], necessarily
+>
+> ```math
+> s=\frac{\log\log r+\log\log\log r-\log\log24-\log c}{\log24}+o(1).
+> ```
+>
+> Every $`c\gt 0`$ is attained along some integer subsequence $`(r,s)`$. If $`c_r\to0`$ (for example $`s\ge(1+\epsilon)\log\log r/\log24`$ for a fixed $`\epsilon\gt 0`$), then the shared-shock effect disappears at the fine scale. The theorem makes no assertion about the fine completion law when $`c_r\to\infty`$.
+
+**Proposition** (Conditional Poisson and divergence laws) · `prop:missing`
+
+> Under the assumptions of Lemma \[lem:overlap\], if $`\mu`$ stays bounded, the total variation distance between $`W`$ conditional on $`G=0`$ and $`\mathop{\mathrm{Pois}}(\mu)`$ tends to zero. If $`\mu\to\infty`$, the conditional probability $`\mathbb P(W=0\mid G=0)`$ tends to zero.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
 ### prime_constellation_packing
 
 **Almost-complete packings by growing polynomial-difference grids** — [`prime_constellations.tex`](packages/number-theory/prime_constellation_packing/prime_constellations.tex)
@@ -2438,6 +2543,104 @@ Package notes: [`README.md`](packages/number-theory/prime_polynomial_cubes/READM
 > satisfies \[eq:assumptions\] with $`a=1/k`$ and some $`0\lt c\leq1/k`$. In particular, Theorem \[thm:transfer\] and Corollary \[cor:sparse\] apply with $`\lambda_h=1+1/(kc)\geq2`$.
 
 <sub>Also in `prime_cubes.tex`, not listed: 2 lemmas.</sub>
+
+### prime_power_cutoffs
+
+**A prime plus a multiple of a prime $`k`$\-th power: the fifth-power census and the growth of the largest exception** — [`paper/paper.tex`](packages/number-theory/prime_power_cutoffs/paper/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/prime_power_cutoffs/README.md).
+
+**Theorem** (Fifth powers) · `thm:fifth`
+
+> Let $`\mathcal{L}_5`$ be the set of $`10457`$ integers in the file `exceptions_k5.txt`; its largest element is $`135\,795\,660=14\cdot19\#`$, and it has $`72`$, $`337`$, $`1373`$, $`4180`$, $`7460`$, $`10226`$, $`10456`$ elements up to $`10^2,10^3,\dots,10^8`$.
+>
+> **(a)** (unconditional) $`\mathcal{L}_5\subseteq\mathcal{X}_5`$ and $`\mathcal{X}_5\cap[1,59\#)=\mathcal{L}_5`$; here $`59\#=1\,922\,760\,350\,154\,212\,639\,070`$. Every element of $`\mathcal{X}_5\setminus\mathcal{L}_5`$ has least nondividing prime at least $`53`$.
+>
+> **(b)** (uses Dirichlet GRH) $`\mathcal{X}_5=\mathcal{L}_5`$. Thus exactly $`10457`$ positive integers are not a prime plus a positive multiple of a prime fifth power, and every integer $`n\gt 135\,795\,660`$ is. Equivalently, $`135\,795\,660`$ is the largest $`n`$ such that $`n-p`$ is fifth-power-free for every prime $`p\lt n`$.
+>
+> Grouped by the least nondividing prime $`q=2,3,5,7,11,13,17,19,23`$, the elements of $`\mathcal{L}_5`$ number $`25`$, $`211`$, $`1798`$, $`2964`$, $`4121`$, $`1002`$, $`297`$, $`35`$, $`4`$; the last four are $`19\#\cdot\lbrace 1,2,4,14\rbrace`$. Restricting $`\mathcal{L}_5`$ to exponents $`4,3,2`$ returns the published sets of sizes $`811`$, $`62`$, $`7`$.
+
+**Theorem** (Lower bound) · `thm:lower`
+
+> Let $`k\ge2`$ and let $`y`$ be a prime.
+>
+> **(a)** (unconditional) If $`n\le(y^+)^k+1`$, $`y\#\mid n`$, and $`r^k\nmid n-r`$ for every prime $`r\le y`$, then $`n\in\mathcal{X}_k`$.
+>
+> **(b)** (unconditional) Let $`k\ge3`$. Every run of $`2\pi(y)`$ consecutive multiples of $`y\#`$ contains an $`n`$ with $`r^k\nmid n-r`$ for all primes $`r\le y`$. Consequently, if $`2\pi(y)\,y\#\le(y^+)^k+1`$, then
+>
+> ```math
+> E(k)\gt (y^+)^k+1-2\pi(y)\,y\# .
+> ```
+>
+> **(c)** (unconditional) As $`k\to\infty`$,
+>
+> ```math
+> \log E(k)\ \ge\ k\log k+k\log\log k-o(k),
+>  \qquad\text{that is,}\qquad E(k)\ge\bigl((1-o(1))\,k\log k\bigr)^{k}.
+> ```
+
+**Theorem** (Upper bounds) · `thm:upper`
+
+> Let $`k\ge2`$, let $`n\in\mathcal{X}_k`$ and $`q=q(n)`$.
+>
+> **(a)** (uses Dirichlet GRH) $`B_q\le n\le f_k(q)`$. Hence, with $`Q_k`$ the largest prime $`q`$ such that $`B_q\le f_k(q)`$,
+>
+> ```math
+> E(k)\le U(k):=f_k(Q_k),\qquad
+>  \log E(k)\le 2k\log k+2k\log\log k+(2\log2+o(1))\,k,
+> ```
+>
+> that is, $`E(k)\le\bigl((2+o(1))\,k\log k\bigr)^{2k}`$.
+>
+> **(b)** (unconditional) $`\mathcal{X}_k`$ is finite. If $`C,L`$ are constants with $`P(a,m)\le Cm^{L}`$ for all coprime $`a,m`$, then $`\log E(k)\le(L+o(1))\,k\log k`$; more precisely $`E(k)\le\bigl((L+o(1))\,k\log k\bigr)^{Lk}`$.
+>
+> **(c)** (conditional on \[eq:LP\] below) If there is a constant $`C`$ with
+>
+> ```math
+> P(a,m)\le C\,\varphi(m)\log^2m\qquad\text{for all prime powers $m\ge4$ and all $a$ coprime to $m$,}
+> ```
+>
+> then $`\log E(k)=k\log k+k\log\log k+o(k)`$, that is, $`E(k)=\bigl((1+o(1))\,k\log k\bigr)^{k}`$.
+
+**Corollary** (Growth of the largest exception) · `cor:growth`
+
+> ```math
+> 1\ \le\ \liminf_{k\to\infty}\frac{\log E(k)}{k\log k}
+>  \ \le\ \limsup_{k\to\infty}\frac{\log E(k)}{k\log k}\ \le\
+>  \begin{cases}2&\text{\text{(\text{uses Dirichlet GRH})}},\\ L&\text{\text{(\text{unconditional})}, $L$ a Linnik exponent,}\end{cases}
+> ```
+>
+> and the limit exists and equals $`1`$ if \[eq:LP\] holds.
+
+*Proof uses an imported input. Bounds proved in paper; upper limit 2 uses Dirichlet GRH via LLS least-prime bound, and limit equals 1 needs assumed hypothesis LP.*
+
+**Proposition** (Explicit conditional bounds; uses Dirichlet GRH) · `prop:explicit`
+
+> For $`2\le k\le12`$ the thresholds are
+>
+> ```math
+> Q_k=23,\ 37,\ 43,\ 59,\ 71,\ 79,\ 97,\ 103,\ 109,\ 131,\ 149,
+> ```
+>
+> and $`E(k)\le U(k)=f_k(Q_k)`$ with the values in Table \[tab:growth\]; in particular $`E(6)\lt 1.05\cdot10^{25}`$.
+
+**Proposition** (unconditional) · `prop:search`
+
+> The following integers have no representation $`p+mr^k`$:
+>
+> ```math
+> \begin{aligned}
+>  k=6:&\quad 36\,587\,230\,680=164\cdot23\#, &
+>  k=7:&\quad 1\,304\,200\,918\,020=5846\cdot23\#,\\
+>  k=8:&\quad 422\,982\,073\,684\,170=57\cdot37\#, &
+>  k=9:&\quad 45\,029\,039\,002\,027\,080=148\cdot41\#,\\
+>  k=10:&\quad 7\,378\,677\,391\,061\,896\,920=12\cdot47\#. &&
+> \end{aligned}
+> ```
+>
+> Hence $`E(6)\gt 3.6\cdot10^{10}`$, $`E(7)\gt 1.3\cdot10^{12}`$, $`E(8)\gt 4.2\cdot10^{14}`$, $`E(9)\gt 4.5\cdot10^{16}`$ and $`E(10)\gt 7.3\cdot10^{18}`$.
+
+<sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 lemmas, 4 remarks.</sub>
 
 ### prime_progressions_research
 
@@ -7366,6 +7569,208 @@ Package notes: [`README.txt`](packages/convex-and-metric-geometry/renewal_and_co
 
 ## Theoretical computer science
 
+### ProveIt_Asymptotic_Complexity_2026-12-01
+
+**All-Length Simple Paths and Exact Sampling in Sparse-Plus-Low-Rank Matrices** — [`counting_extensions/paper.tex`](packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01/counting_extensions/paper.tex)
+
+**Universal Square-Root Complexity of Tensor Transforms — Bounded local dimension, robust lower bounds, and a sharp rank-loss phase transition** — [`tensor_transform_classification/paper.tex`](packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01/tensor_transform_classification/paper.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01/README.txt).
+
+#### `counting_extensions/paper.tex`
+
+**Theorem** (Complete cycle and path profiles) · `thm:profiles`
+
+> Assume the signed routing input below. Given $`o\in[n]`$ and a mandatory set $`M\subseteq[n]`$, the complete coefficient vector of
+>
+> ```math
+> C_{o,M}(t)=\sum_{\substack{C\text{ simple directed cycle}\\o\in C,\ M\subseteq C}}
+>              t^{|C|}\prod_{ij\in C}A_{ij}
+> ```
+>
+> is computable deterministically in
+>
+> ```math
+> \mathcal T(n,r,\beta,L)
+>  =(L+1)^{O(1)}2^{O(\phi(\beta))}\mathcal D(n,r)^{O(1)}
+> ```
+>
+> bit operations. The same holds for the full coefficient vector of
+>
+> ```math
+> P_{a,b,M}(t)=\sum_{\substack{k\ge1,\ (v_1,\ldots,v_k)\text{ distinct}\\
+>                                   M\subseteq\lbrace v_1,\ldots,v_k\rbrace }}
+>  t^k a_{v_1}b_{v_k}\prod_{i=1}^{k-1}A_{v_i,v_{i+1}},
+> ```
+>
+> where rational endpoint weights $`a,b`$ are part of the input. Signs and coefficient precision are unrestricted. All constants in the bound are absolute once the accepted source algorithm is fixed.
+
+*Proof uses an imported input. Proved by filter, kernel and interpolation sections, but uses accepted signed routing contraction theorem imported from another package.*
+
+**Corollary** (All cycles without a prescribed root) · `cor:allcycles`
+
+> The complete weighted length profile of all simple directed cycles, counted up to cyclic rotation, has the same complexity bound. Mandatory vertices may be imposed. For nonnegative weights it also supports exact weighted sampling with the same expected bound.
+
+**Theorem** (Sampling, search, ranking, and conditioning) · `thm:sampling`
+
+> Suppose the actual entries of $`A`$ are nonnegative, while its supplied decomposition may have arbitrary signs. If the relevant total is positive, an exact weighted sample of a cycle or path in Theorem \[thm:profiles\] can be generated with expected bit time \[eq:time\]. One may impose any specified length and mandatory set. The algorithm detects a zero total exactly. On zero-one graphs it also gives deterministic search, lexicographic ranking and unranking with the same asymptotic bound. For paths, sampling requires nonnegative endpoint weights; the unweighted ranking claim uses endpoint indicators.
+>
+> If the requested object must contain $`q`$ pairwise vertex-disjoint nontrivial directed paths, replace $`\beta`$ by $`\beta+q+1`$ in this bound. The extra one is needed only for the later growing prefix; the initial conditioning alone costs at most $`q`$. Singleton mandatory vertices cost no feedback edges. Hamiltonian cycles and paths are included by making every vertex mandatory.
+
+*Proof uses an imported input. Prefix-partition, contraction and sampling sections prove it, built on the accepted imported signed routing solver.*
+
+**Corollary** (Unconditional structural bound) · `cor:unconditional`
+
+> Without the accepted fast contraction theorem, all the deterministic counting, profile, search and order-operation bounds remain valid with $`2^{O(\beta)}`$ in place of $`2^{O(\phi(\beta))}`$, and sampling has the corresponding expected bound. In particular every fixed-rank forest correction admits polynomial-time exact profiles and expected polynomial-time exact weighted sampling unconditionally.
+
+<sub>Also in `counting_extensions/paper.tex`, not listed: 1 definition, 6 lemmas.</sub>
+
+#### `tensor_transform_classification/paper.tex`
+
+**Theorem** (Invertible tensor products and batches) · `thm:main`
+
+> Fix an integer $`Q\ge2`$. Over a field $`K`$, let
+>
+> ```math
+> T_j=\bigotimes_{i=1}^{d_j} A_{ji},\qquad
+>  A_{ji}\in\mathop{\mathrm{GL}}_{q_{ji}}(K),\qquad 2\le q_{ji}\le Q,
+>  \qquad 1\le j\le J.
+> ```
+>
+> Suppose each $`T_j`$ has exactly $`r\ge1`$ nonmonomial factors. Put
+>
+> ```math
+> N_j=\prod_iq_{ji},\qquad h=\sum_jN_j,
+>  \qquad T=\bigoplus_{j=1}^J T_j.
+> ```
+>
+> There are constants $`c_Q,\beta_Q\gt 0`$, depending only on $`Q`$, such that
+>
+> ```math
+> T\in\overline{\lbrace M+B:M\in\mathcal C_g(h),\ \mathop{\mathrm{rank}} B\le\beta_Qh\rbrace }
+>  \quad\Longrightarrow\quad g\ge c_Qh\sqrt r.
+> ```
+>
+> The closure and feedback class in \[eq:robust-main\] are over the algebraic closure of $`K`$. For every $`\varepsilon\gt 0`$, an ordinary acyclic binary linear circuit over $`K`$ computes $`T`$ with at most
+>
+> ```math
+> C_{Q,\varepsilon}h r^{1/2+\varepsilon}
+> ```
+>
+> gates. The constants are uniform in $`K`$, the number of blocks, their dimensions, and all matrix entries. If $`r=0`$, the map is monomial and its linear-gate cost is zero.
+
+*Proof uses an imported input. Proved via shear extraction and aggregation lemmas, but relies on imported binary zeta transform theorem (Input in:binary).*
+
+**Theorem** (Rank loss determines the remaining overhead) · `thm:singular`
+
+> Fix $`Q\ge2`$ and matrices $`A_i\in K^{q_i\times q_i}`$ with $`2\le q_i\le Q`$. Suppose every $`A_i`$ has no zero column and at least one $`A_i`$ is singular. Set
+>
+> ```math
+> T=\bigotimes_i A_i,\qquad
+>  N=\prod_iq_i,\qquad H=\mathop{\mathrm{rank}} T=\prod_i\mathop{\mathrm{rank}} A_i.
+> ```
+>
+> Let $`r`$ be the number of nonmonomial *invertible* factors. For every $`\varepsilon\gt 0`$,
+>
+> ```math
+> c_Q\bigl(N+H\sqrt r\bigr)
+>  \ \le\ C_K(T)\ \le\
+>  C_{Q,\varepsilon}\bigl(N+Hr^{1/2+\varepsilon}\bigr),
+> ```
+>
+> with the powers of $`r`$ taken as zero at $`r=0`$. The lower bound also applies to exact binary feedback realizations. The upper circuit is acyclic and stays over $`K`$.
+
+**Corollary** (An explicit complexity phase transition) · `cor:phase`
+
+> Fix a nonmonomial $`A\in\mathop{\mathrm{GL}}_q(K)`$ and a singular $`B\in K^{q\times q}`$ with no zero column and rank $`1\le\rho\lt q`$. For integers $`r\to\infty`$ and $`m\ge1`$, put
+>
+> ```math
+> T_{r,m}=A^{\otimes r}\otimes B^{\otimes m},
+>  \quad N=q^{r+m},\quad \lambda=\log(q/\rho)\gt 0.
+> ```
+>
+> Here and in the phase formula, $`\log`$ is natural. If $`m=\lfloor a\log r\rfloor`$ for fixed $`a\gt 0`$, then
+>
+> ```math
+> \lim_{r\to\infty}
+>  \frac{\log\bigl(C_K(T_{r,m})/N\bigr)}{\log r}
+>  =\max\left\lbrace 0,\frac12-a\lambda\right\rbrace .
+> ```
+>
+> For every $`a\gt 1/(2\lambda)`$ the stronger conclusion $`C_K(T_{r,m})=\Theta(N)`$ holds. At $`a=1/(2\lambda)`$ the proved conclusion is $`N r^{o(1)}`$, together with an $`\Omega(N)`$ lower bound; an exact linear upper bound is not asserted at the endpoint.
+
+**Corollary** (A threshold bound for heterogeneous batches) · `cor:heterogeneous`
+
+> If block $`j`$ has $`r_j`$ active factors, put $`h_u=\sum_{j:r_j\ge u}N_j`$. Then
+>
+> ```math
+> c_Q\max_{u\ge1}h_u\sqrt u
+>  \ \le\ C_K\!\left(\bigoplus_jT_j\right)
+>  \ \le\ C_{Q,\varepsilon}\sum_{j:r_j\ge1}N_jr_j^{1/2+\varepsilon}.
+> ```
+>
+> For a chosen threshold $`u`$, the lower bound is robust to a global correction of rank at most a sufficiently small $`Q`$\-dependent fraction of $`h_u`$.
+
+**Corollary** (Nonabelian product Fourier transforms) · `cor:nonabelian`
+
+> Let $`G`$ be a fixed nontrivial finite group and let $`K`$ be a splitting field for $`G`$ with $`\mathop{\mathrm{char}}K\nmid|G|`$. Choose matrix realizations of the irreducible representations. The complete nonabelian Fourier transform on $`G^n`$, which outputs every matrix entry of every irreducible Fourier coefficient, has complexity
+>
+> ```math
+> \Omega_G\bigl(|G|^n\sqrt n\bigr)
+>  \quad\text{and}\quad
+>  O_{G,\varepsilon}\bigl(|G|^n n^{1/2+\varepsilon}\bigr).
+> ```
+>
+> The lower bound has the feedback, border, and fractional-rank robustness of Theorem \[thm:main\].
+
+**Corollary** (Bounded-grid evaluation and interpolation) · `cor:grid`
+
+> Fix $`Q`$. On a Cartesian grid with $`q_i`$ distinct nodes on axis $`i`$, $`2\le q_i\le Q`$, evaluate a polynomial having individual degree less than $`q_i`$ in that variable, and output all $`N=\prod_iq_i`$ values. Evaluation, interpolation, and arbitrary mixtures of the two operations on different axes have complexity between
+>
+> ```math
+> c_QN\sqrt d\quad\text{and}\quad C_{Q,\varepsilon}Nd^{1/2+\varepsilon}.
+> ```
+>
+> The nodes need not form geometric progressions. The robust lower bound of Theorem \[thm:main\] applies.
+
+**Corollary** (Bounded product posets) · `cor:poset`
+
+> Let $`P_1,\ldots,P_d`$ be finite posets with $`2\le|P_i|\le Q`$. Put $`N=\prod_i|P_i|`$, and let $`r`$ be the number of factors containing a comparable pair of distinct elements. The zeta transform and the Möbius transform of $`P_1\times\cdots\times P_d`$ have complexity
+>
+> ```math
+> \Omega_Q(N\sqrt r),\qquad
+>  O_{Q,\varepsilon}(Nr^{1/2+\varepsilon})
+> ```
+>
+> for $`r\ge1`$, with the same robust lower bound. If $`r=0`$ both transforms are the identity.
+
+*Proof uses an imported input. Immediate application of the main tensor theorem, which depends on the imported binary zeta transform input.*
+
+**Theorem** (Sparse shear products and mixing mass) · `thm:mass`
+
+> Let
+>
+> ```math
+> S=\bigotimes_{i=1}^d (I_{q_i}+c_iE_{a_ib_i}),
+>  \qquad q_i\ge2,\quad a_i\ne b_i,\quad c_i\ne0,
+> ```
+>
+> and put $`N=\prod_iq_i`$ and $`\mu=\sum_i2/q_i`$. For every $`1/2\lt \alpha\le1`$, there are absolute $`c\gt 0`$ and $`C_\alpha\gt 0`$ such that over every field
+>
+> ```math
+> cN\min\lbrace \mu,\sqrt\mu\rbrace
+>  \le C_K(S)\le
+>  C_\alpha N\min\lbrace \mu,\mu^\alpha\rbrace .
+> ```
+>
+> The constants do not depend on the $`q_i`$.
+
+**Proposition** (Formal rational circuits) · `prop:rational`
+
+> For the nontrivial families in the preceding theorems, the same asymptotic lower bounds apply to exact formal arithmetic circuits with additions, subtractions, multiplications, and divisions. Their upper bounds can be realized division-free with the same stated asymptotic orders. A general $`g`$\-gate weighted linear circuit on $`N`$ outputs requires at most $`3g+N`$ ordinary arithmetic operations, allowing for scaled output readouts; a monomial map may therefore cost $`O(N)`$ in this convention.
+
+<sub>Also in `tensor_transform_classification/paper.tex`, not listed: 1 accepted input, 7 lemmas, 1 remark.</sub>
+
 ### ai_math_research
 
 **A singly exponential determinant bound for primitive integer relations — Graver norms, bounded integer programs, and lattice normalization** — [`determinant_bounds.tex`](packages/theoretical-computer-science/ai_math_research/determinant_bounds.tex)
@@ -8779,6 +9184,81 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/deterministi
 
 <sub>Also in `deterministic_global_rigidity.tex`, not listed: 1 definition, 3 lemmas.</sub>
 
+### exact_degree_statistical_information
+
+**Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds** — [`paper.tex`](packages/theoretical-computer-science/exact_degree_statistical_information/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/exact_degree_statistical_information/README.md).
+
+**Theorem** (Explicit family) · `thm:finite`
+
+> For each integer $`b\ge4`$ there is a finite observation $`F_b`$ on $`n=b(b+1)`$ independent signs, with exact cell degree $`b^2`$, satisfying
+>
+> ```math
+> \mathcal I_{F_b}(0)=b^2+4Q\frac{S(1-4/b)+1/b}{S+1/b-1}\gt b^2,
+>  \qquad S=(b+1)\sum_{j=1}^b\frac1j-b,
+>  \quad Q=2^{-b^2}\prod_{j=1}^b\binom bj.
+> ```
+>
+> The member $`b=4`$ has $`n=20`$, $`d(F_4)=16`$, and
+>
+> ```math
+> \boxed{\mathcal I_{F_4}(0)=16+\frac9{34816}.}
+> ```
+
+**Theorem** (Exact fixed horizon) · `thm:fixed`
+
+> For $`b\ge4`$, the binary event $`A`$ in Theorem \[thm:finite\] has exact multilinear degree $`b^2`$ and its probability as a polynomial in $`p`$ has ordinary degree $`b^2`$. Any simulator that reproduces the law of $`\mathbf 1_A`$ for all $`p`$ in a nonempty open interval and uses at most $`N`$ biased coins almost surely must satisfy $`N\ge b(b+1)`$. The same holds for simulation of $`F_b`$. Both bounds are attained by the original deterministic observations.
+
+**Corollary** (Unconditional fair-coin separation)
+
+> Every sequential simulator of $`F_4`$ that is exact in a neighborhood of the fair coin uses at least $`16+9/34816`$ biased coins in expectation at the fair coin. Thus even distributional simulation with a mean budget equal to the exact degree is impossible. The analogous lower bound \[eq:gain\] holds for $`F_b`$.
+
+**Theorem** (Uniform signed relative estimation) · `thm:est`
+
+> Fix an odd Boolean gate $`g`$ of degree $`D\ge2`$ with $`\lambda=L(g)\gt 1`$. For $`0\lt \delta\lt 1`$, $`0\lt \epsilon\lt 1/2`$, $`0\lt \alpha\lt 1/2`$, there exists a deterministic finite-valued estimator $`E`$ of an unknown common sign mean $`t\in[-1,1]`$, using independent signs, such that simultaneously for every $`t`$,
+>
+> ```math
+> \mathbb P_t\bigl(|E-t|\le\max\lbrace \delta,\epsilon|t|\rbrace \bigr)\ge1-\alpha,
+>  \quad
+>  \mathbb P_t\bigl(|E-t|\le\epsilon|t|\bigr)\ge1-\alpha\quad (|t|\ge\delta).
+> ```
+>
+> The cell degree obeys
+>
+> ```math
+> d(E)\le C_g\epsilon^{-2}\log(2/\alpha)\,\delta^{-s_g},\qquad
+>  s_g=\frac{\log D}{\log\lambda}.
+> ```
+>
+> In particular no factor growing like $`\log\log(1/\delta)`$ or $`\log(1/\delta)`$ is needed at this gate exponent. The same assertion holds for a recursive primitive gate with independent output-flip noise of fixed mean $`0\lt \rho\le1`$, with $`\lambda=\rho L(g)\gt 1`$, measuring cell degree uniformly over noise realizations and using a noiseless final numerical readout.
+
+**Corollary** (Sharp exponent for the composite problem) · `cor:optimal`
+
+> Assume \[eq:input\]. Fix $`0\lt \epsilon,\alpha\lt 1/2`$. Let $`d_*(\delta)`$ be the minimum cell degree of a finite deterministic estimator satisfying \[eq:err\], or of a randomized estimator satisfying it and with degree bounded uniformly over its independent randomness. In either case,
+>
+> ```math
+> \boxed{\lim_{\delta\downarrow0}\frac{\log d_*(\delta)}{\log(1/\delta)}=\frac1\beta\lt 2.}
+> ```
+>
+> The same exponent is optimal for uniform sign testing for all $`|t|\ge\delta`$, with any fixed error $`\alpha\lt 1/2`$. In the fixed-output-noise model of Theorem \[thm:est\], with noiseless readout, the exponent remains unchanged for every fixed $`0\lt \rho\le1`$.
+
+**Theorem** (Exact and robust sequential obstruction) · `thm:sim`
+
+> Assume \[eq:input\]. There is a fixed odd Boolean gate of degree $`D`$ and slope $`\lambda\gt \sqrt D`$ such that its depth-$`k`$ composition $`G_k`$ has exact degree $`d_k=D^k`$. Any exact simulator of the law of $`G_k`$ near zero needs at least
+>
+> ```math
+> \boxed{\mathbb E_0 T\ge \lambda^{2k}=d_k^{\,2\log\lambda/\log D}}
+> ```
+>
+> input signs in expectation at zero. There exist constants $`c,\xi\gt 0`$ and means $`t_k\asymp_g\lambda^{-k}`$ such that even a simulator whose output laws are within total variation $`\xi`$ of the true laws at just $`0`$ and $`t_k`$ needs $`\mathbb E_0 T\ge c\lambda^{2k}`$. The exponent in these lower bounds can be made arbitrarily close to $`2\beta`$ from below by selecting the fixed gate.
+
+**Corollary** (Uniform estimators also resist cheap simulation)
+
+> Under the same input, for fixed $`\epsilon,\alpha\lt 1/2`$ the estimators in Theorem \[thm:est\] have $`d(E)=O_g(\delta^{-s_g})`$, $`s_g\lt 2`$, but any sequential simulator of their output law at $`0,\delta,-\delta`$ within sufficiently small fixed total variation needs $`\mathbb E_0 T=\Omega_{\alpha}(\delta^{-2})`$.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ### exact_parametric_stochastic_games
 
 **Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver** — [`parametric_games.tex`](packages/theoretical-computer-science/exact_parametric_stochastic_games/parametric_games.tex)
@@ -10026,6 +10506,94 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/normalizatio
 
 <sub>Also in `normalization_complexity.tex`, not listed: 1 definition, 3 lemmas, 1 remark.</sub>
 
+### ordered_matrix_testing
+
+**Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries** — [`paper.tex`](packages/theoretical-computer-science/ordered_matrix_testing/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/ordered_matrix_testing/README.md).
+
+**Theorem** (Main result) · `thm:main`
+
+> Assume the pinning and repair-distance propositions of \[upstream\]. There is an explicit $`66\times66`$ binary pattern $`H`$ with the following properties. Define
+>
+> ```math
+> \eta_h=\frac{1}{9(386h+2)^2},\qquad h\ge1.
+> ```
+>
+> For every $`h`$ and every positive integer $`L`$, at order $`N=3n_hL`$:
+>
+> **1\.** Every randomized nonadaptive one-sided tester for $`H`$\-freeness at distance $`\eta_h`$, with soundness at least $`\rho\in(0,1)`$ and worst-case $`Q`$ cell queries, satisfies
+>
+> ```math
+> Q\ge \sqrt{\rho}\,(386h+2)2^{h/2}.
+> ```
+>
+> For expected query count the corresponding bound is $`Q\ge\rho(386h+2)2^{h/2}`$, provided the expectation bound holds on the inputs in question.
+>
+> **2\.** There is an explicitly described negative promise family, every member of which is $`\eta_h`$\-far from $`H`$\-free. The positive promise class consists of *all* $`H`$\-free matrices of order $`N`$. On this promise problem, for soundness $`2/3`$ the optimal worst-case randomized nonadaptive one-sided query complexity is $`\exp(\Theta(h))`$, whereas the optimal randomized adaptive one-sided query complexity is $`\Theta(h)`$. Both bounds are uniform in $`L`$.
+>
+> **3\.** More generally, for any one-sided tester using at most $`Q`$ cells on each execution and at most $`B`$ distinct complete query plans per fixed random seed, soundness on the negative promise family requires
+>
+> ```math
+> BQ^2\ge\rho\,d_h^2 2^h.
+> ```
+>
+> A complete plan records all cell indices queried along an execution. The bound applies even if the decision is adaptive and even if rejection uses arbitrary computation on the answers.
+
+*Proof uses an imported input. Transfer arguments are proved, but assumes upstream pinning and repair-distance propositions of OpenAI family 190.*
+
+**Theorem** (Transversal-to-testing transfer) · `thm:transfer`
+
+> Under \[eq:generalhyp\] and the stated conditions on $`P`$, every nonadaptive randomized one-sided tester with worst-case $`Q`$ queries satisfies, on the uniform translated family,
+>
+> ```math
+> \mathbb P(\text{reject})\le \min\lbrace 1,Q^2s/n^2\rbrace .
+> ```
+>
+> More precisely, for each nonadaptive fixed query plan with $`r`$ distinct row indices and $`c`$ distinct column indices, its rejection probability over translations is at most $`\min\lbrace 1,rcs/n^2\rbrace`$. Thus a one-sided tester with soundness $`\rho`$ at distance $`\delta/9`$ must satisfy $`Q\ge n\sqrt{\rho/s}`$. If the nonadaptive number of queries is random with mean at most $`Q`$, it must satisfy $`Q\ge\rho n/\sqrt{s}`$.
+
+**Theorem** (Query-plan tradeoff) · `thm:plans`
+
+> An arbitrary randomized one-sided tester whose executions use at most $`Q`$ cell queries and whose deterministic algorithm at each fixed seed has at most $`B`$ complete plans satisfies
+>
+> ```math
+> \mathbb P(\text{reject on a uniform translation})\le \min\lbrace 1,BQ^2s/n^2\rbrace .
+> ```
+>
+> Thus $`BQ^2\ge\rho n^2/s`$ is necessary for soundness $`\rho`$ on the translated family. In particular, if at most $`b_0`$ binary answer bits can influence the choice of the complete plan (so $`B\le 2^{b_0}`$), then
+>
+> ```math
+> b_0+2\log_2 Q\ge\log_2(n^2/s)+\log_2\rho.
+> ```
+>
+> For unrestricted adaptive worst-case $`Q`$\-query algorithms one can take $`B\le2^Q`$.
+
+**Corollary** (Exponential lower bound on ordinary nonadaptive testing) · `cor:nonadaptive`
+
+> For $`\eta_h`$ in Theorem \[thm:main\] and every $`L\ge1`$, any one-sided randomized nonadaptive tester on $`3n_hL`$ square matrices at distance $`\eta_h`$ with soundness $`\rho`$ must make at least
+>
+> ```math
+> \sqrt{\rho}\,d_h2^{h/2}
+> ```
+>
+> worst-case cell queries. The expected-query lower bound is $`\rho\,d_h2^{h/2}`$. For all sufficiently small $`\varepsilon\gt 0`$, the worst-case number of queries, uniformly over arbitrarily large orders, is at least $`\exp(\Omega(\varepsilon^{-1/2}))`$.
+
+**Proposition** (Adaptive upper bound) · `prop:adaptiveupper`
+
+> There is a one-sided adaptive tester with rejection probability at least $`1-(8/9)^t`$ on every negative promise input, using at most
+>
+> ```math
+> t\bigl(1+2\lceil\log_2(3n)\rceil+66^2\bigr)
+> ```
+>
+> cell queries, for any positive integer $`t`$. The algorithm always accepts every $`H`$\-free matrix of order $`3nL`$.
+
+**Theorem** (Promise adaptivity separation) · `thm:gap`
+
+> For fixed soundness $`2/3`$, uniformly in $`L\ge1`$, the minimum worst-case number of queries on the promise problem is $`\Theta(h)`$ for adaptive randomized one-sided testers and $`\exp(\Theta(h))`$ for nonadaptive randomized one-sided testers.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas, 2 remarks.</sub>
+
 ### pit-from-permanent-hardness
 
 **Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$** — [`paper/paper.tex`](packages/theoretical-computer-science/pit-from-permanent-hardness/paper/paper.tex)
@@ -10091,6 +10659,264 @@ Package notes: [`README.md`](packages/theoretical-computer-science/pit-from-perm
 > There is a deterministic algorithm that, given a circuit $`\Phi`$ of size $`s`$ whose inputs are variables and integers of absolute value less than $`2^b`$ and whose output has syntactic degree at most $`d`$, decides whether $`\Phi`$ computes the zero polynomial in time $`T(N)\cdot b^{O(1)}`$, where $`N=\max(2s,d)`$.
 
 <sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 inputs, 5 lemmas, 6 remarks.</sub>
+
+### proveit_asymptotic_complexity_2026-12-01_2
+
+**Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity** — [`lowrank_gaussian/paper.tex`](packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/lowrank_gaussian/paper.tex)
+
+**Complete witnesses below quadratic preprocessing — Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope** — [`witness_index/paper.tex`](packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/witness_index/paper.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/README.txt).
+
+Imported inputs, stated below but not proved in the packet: Imported theorem (Thin-product entry queries, AF-F14) `input:thin`; Imported theorem (Classical universal peeling families) `input:peeler`; Imported theorem (General entry-query tradeoff, AF-F12) `input:general`.
+
+#### `lowrank_gaussian/paper.tex`
+
+**Theorem** (Main exponent theorem) · `thm:main`
+
+> Assume the catalogued rectangular exponent law, Assumption \[ass:rect\]. Fix $`0\le\rho\le1`$, put $`r=\lfloor n^\rho\rfloor`$, and let $`\eta_n\gt 0`$ be any prescribed sequence. In the arithmetic model of Definition \[def:model\], on the promise
+>
+> ```math
+> \left\lVert X\right\rVert_2\lt \sqrt{\eta_n},
+> ```
+>
+> each of the four problems
+>
+> ```math
+> D(X),\qquad D(X)^{-1},\qquad H(X),\qquad S(X)
+> ```
+>
+> has exact exponent $`\Phi(\rho)`$. Explicitly producing all entries of $`Q(X)^{-1}`$ has exact exponent $`\Psi(\rho)`$. The same conclusions hold without the promise. Every upper bound is attained by programs whose divisions are defined for all real $`X`$.
+
+*Proof uses an imported input. Reductions and upper bounds proved; exact exponents assume the catalogued rectangular matrix-multiplication exponent law (Assumption).*
+
+**Corollary** (Two distinct thresholds) · `cor:thresholds`
+
+> Under Assumption \[ass:rect\]:
+>
+> **(i)** The scalar determinant has a strictly larger exponent than its input size for every fixed $`\rho\gt 0`$. The gap is exactly $`\rho^2/4`$.
+>
+> **(ii)** Full inversion has exponent $`2`$ exactly for $`0\le\rho\le1/2`$. For $`\rho\gt 1/2`$, its excess over output size is
+>
+> ```math
+> \Psi(\rho)-2=\frac{(2\rho-1)^2}{4\rho}\gt 0.
+> ```
+>
+> **(iii)** The scalar determinant has exponent below $`2`$ exactly when $`\rho\lt 2\sqrt2-2`$. Consequently, throughout
+>
+> ```math
+> \frac12\lt \rho\lt 2\sqrt2-2=0.828427\ldots,
+> ```
+>
+> normalization is strictly subquadratic in $`n`$ while full inversion is strictly superquadratic in $`n`$.
+
+**Proposition** (Upper bounds for the latent tasks) · `prop:latentupper`
+
+> The four latent tasks in Theorem \[thm:main\] have upper exponent $`\Phi(\rho)`$, without a norm restriction.
+
+**Proposition** (Upper bound for full inversion) · `prop:inverseupper`
+
+> Producing all entries of $`Q^{-1}`$ has upper exponent $`\Psi(\rho)`$.
+
+**Proposition** (Finite reduction from determinant to a rectangular product) · `prop:finitedet`
+
+> Suppose a program with $`s`$ arithmetic gates computes $`D(X)`$ for all $`X\in\mathbb R^{n\times r}`$ with $`\left\lVert X\right\rVert_2\lt \sqrt\eta`$, where $`\eta\gt 0`$. Let
+>
+> ```math
+> R=\min\lbrace r,\lfloor n/2\rfloor\rbrace ,\qquad
+>  k=\lfloor R/2\rfloor,\qquad m=n-R,
+> ```
+>
+> and suppose $`R\ge2`$. There is a formally correct, division-free program for multiplying an arbitrary $`k\times m`$ matrix by an arbitrary $`m\times k`$ matrix with cost $`O(s+R^2)`$. The constant is universal and independent of $`n,r,\eta`$.
+
+**Corollary** (Scalar determinant lower exponent) · `cor:detlower`
+
+> Under Assumption \[ass:rect\], $`D`$ and $`D^{-1}`$ each have lower exponent $`\Phi(\rho)`$ on the promise of Theorem \[thm:main\].
+
+**Proposition** (Latent covariance and score lower exponents) · `prop:latentlower`
+
+> Under Assumption \[ass:rect\], $`H`$ and $`S`$ each have lower exponent $`\Phi(\rho)`$ under \[eq:promise\].
+
+**Corollary** (Additional Gaussian information within the same bound) · `cor:extras`
+
+> The determinant, latent posterior covariance, score factor, every diagonal entry of $`Q^{-1}`$, and the gradient $`\nabla_X\log D`$ can all be produced together with upper exponent $`\Phi(\rho)`$. The combined task has exact exponent $`\Phi(\rho)`$.
+
+**Proposition** (Finite reduction from a full inverse) · `prop:finiteinverse`
+
+> Suppose a program with $`s`$ arithmetic gates computes every entry of $`Q(X)^{-1}`$ on the norm promise for $`X\in\mathbb R^{n\times r}`$. Put $`k=\lfloor n/2\rfloor`$. Multiplication of an arbitrary $`k\times r`$ matrix by an arbitrary $`r\times k`$ matrix admits a division-free program of cost $`O(s+n^2)`$.
+
+**Corollary** (Full inverse lower exponent) · `cor:inverselower`
+
+> Under Assumption \[ass:rect\], producing the full inverse has lower exponent $`\Psi(\rho)`$ under the norm promise.
+
+**Proposition** (The obstruction persists at full column rank) · `prop:fullrank`
+
+> Let $`2\le r\le n/2`$ and choose $`0\lt \delta\lt \sqrt\eta/2`$. The determinant and score reductions are valid even if inputs are restricted to a sufficiently small open neighborhood of $`X_0=\left(\begin{smallmatrix}0\\\delta I_r\end{smallmatrix}\right)`$. Every factor in this neighborhood has full column rank, and the $`r`$ nonzero eigenvalues of $`XX^T`$ are bounded away from zero. A full-inverse reduction on this same neighborhood extracts arbitrary products of dimensions $`\lfloor(n-r)/2\rfloor\times r`$ by $`r\times\lfloor(n-r)/2\rfloor`$ with constant gate overhead.
+
+**Theorem** (Exact Gaussian normalizers and log determinants) · `thm:smooth`
+
+> Assume Assumption \[ass:rect\]. In a smooth scalar model containing the arithmetic gates and $`\log`$, the exact exponent of $`\log D(X)`$ is $`\Phi(\rho)`$. In a smooth scalar model containing the arithmetic gates and positive square root, the exact exponent of the Gaussian normalizer $`Z(X)=D(X)^{-1/2}`$ is $`\Phi(\rho)`$. All lower bounds in Theorem \[thm:main\] also remain valid in either enlarged model, including on arbitrarily shrinking norm balls.
+
+**Corollary** (Exact Gaussian log likelihood without a full inverse) · `cor:likelihood`
+
+> Under Assumption \[ass:rect\], in the smooth scalar model containing arithmetic gates and $`\log`$, the Gaussian log likelihood up to its dimension-dependent constant,
+>
+> ```math
+> \ell_X(y)=-\tfrac12\log D(X)-\tfrac12 y^TQ(X)^{-1}y,
+>  \qquad X\in\mathbb R^{n\times r},\quad y\in\mathbb R^n,
+> ```
+>
+> has exact exponent $`\Phi(\rho)`$. The assertion continues to hold under the arbitrarily shrinking norm promise on $`X`$.
+
+<sub>Also in `lowrank_gaussian/paper.tex`, not listed: 1 assumption, 2 definitions, 5 lemmas, 2 remarks.</sub>
+
+#### `witness_index/paper.tex`
+
+**Theorem** (Concrete complete-witness index) · `thm:concrete`
+
+> Suppose $`N\ge D^{18}`$ and $`1\le K\le D`$. The two set families admit a deterministic data structure with preprocessing time and space
+>
+> ```math
+> \widetilde O\!\left(\frac{KN^2}{D^{0.063}}\right).
+>  \qquad(1)
+> ```
+>
+> For any subsequently supplied query $`(i,j)`$, let $`s=|A_i\cap B_j|`$. The data structure returns:
+>
+> **(i)** the complete list $`A_i\cap B_j`$, in arbitrary order, if $`s\le K`$;
+>
+> **(ii)** the pair $`(\mathsf{OVERFLOW},s)`$, with $`s`$ exact, if $`s\gt K`$.
+>
+> The query time is $`\widetilde O((s+1)D^{0.437})`$ in case (i), and $`O(D^{0.437})`$ in case (ii). The query sequence may depend arbitrarily on all earlier answers.
+
+**Theorem** (Generic reporting transfer) · `thm:transfer`
+
+> For $`1\le K\le D`$, the two set families can be preprocessed in time and space
+>
+> ```math
+> \widetilde O\bigl(K(P+ND)+D\bigr)
+>  \qquad(4)
+> ```
+>
+> to satisfy the query contract of Theorem \[thm:concrete\]. A query with $`s\le K`$ costs
+>
+> ```math
+> \widetilde O\bigl((s+1)Q+s\bigr),
+>  \qquad(5)
+> ```
+>
+> and a query with $`s\gt K`$ costs $`O(Q)`$. The data structure permits arbitrary adaptive queries.
+
+*Proof uses an imported input. Proved by construction and correctness lemma, but built on imported thin-product entry-query theorem and classical peeling families.*
+
+**Corollary** (All witnesses for sparse endpoint queries) · `cor:sparse`
+
+> Suppose $`N\ge D^{18}`$, $`|W|\le N^2/\sqrt D`$, and every queried pair has at most $`K`$ middle witnesses. Then all triangles, or all join witnesses, for these pairs are listed deterministically in
+>
+> ```math
+> \widetilde O\!\left(\frac{KN^2}{D^{0.063}}\right)
+>  \qquad(12)
+> ```
+>
+> time. The pairs may instead arrive adaptively, with the same bound after at most $`N^2/\sqrt D`$ queries.
+
+**Corollary** (Numerical exponent) · `cor:exponent`
+
+> Let $`D=\lfloor N^{1/18}\rfloor`$ and $`K\le(\log(N+2))^c`$, where $`c`$ is any fixed constant. Preprocessing and complete listing for $`|W|\le N^2/\sqrt D`$ take
+>
+> ```math
+> \widetilde O(N^{1.9965}).
+>  \qquad(13)
+> ```
+>
+> An accepted query with $`s`$ witnesses takes
+>
+> ```math
+> \widetilde O\!\left((s+1)N^{437/18000}\right),
+>  \qquad \frac{437}{18000}=0.0242777\ldots.
+>  \qquad(14)
+> ```
+
+*Proof uses an imported input. Computed from the transfer theorem by substituting numbers, relying on the imported thin-product entry-query theorem.*
+
+**Corollary** (Complete reporting throughout the sparse-query range) · `cor:general`
+
+> Fix $`\varepsilon\lt \varepsilon_*`$ and $`\kappa\gt 0`$. There exist $`\eta,\delta\gt 0`$ such that, whenever $`2\le D\le N^\varepsilon`$, $`K\le D^\eta`$, and $`M\le N^2/D^\kappa`$, all witnesses for $`M`$ queries of size at most $`K`$ are listed deterministically in
+>
+> ```math
+> \widetilde O(N^2/D^\delta).
+>  \qquad(15)
+> ```
+>
+> The query sequence may be adaptive.
+
+**Theorem** (Dynamic weights on a fixed envelope) · `thm:dynamic`
+
+> Build the complete-witness index for $`E,F`$ with cap $`K`$. Any single coefficient update inside the envelope costs one stored coefficient replacement and no change to the witness index. For a query with $`s=|S_{ij}^{\rm env}|\le K`$, the current entry
+>
+> ```math
+> Z_{ij}=\bigoplus_{\ell=1}^D X_{i\ell}\otimes Y_{\ell j}
+>  \qquad(16)
+> ```
+>
+> is computable with the reporting cost of Theorem \[thm:transfer\], plus at most $`s`$ semiring multiplications and $`s`$ additions. An overflowing envelope query returns $`(\mathsf{OVERFLOW},s)`$. Updates and queries may be interleaved adaptively.
+
+**Proposition** (Amortized growth) · `prop:growth`
+
+> For a stream of $`M`$ queries with total witness count $`T`$ and largest witness count $`S_{\max}`$, this growing-cap procedure has total cost
+>
+> ```math
+> \widetilde O\bigl((S_{\max}+1)(P+ND)+(M+T)Q+D\bigr).
+>  \qquad(17)
+> ```
+
+Stated in the paper but not proved there:
+
+**Imported theorem** (Thin-product entry queries, AF-F14) · `input:thin`
+
+> For $`N\ge D^{18}\ge1`$, let $`X\in\mathbb Z^{N\times D}`$ and $`Y\in\mathbb Z^{D\times N}`$ have entries of magnitude $`N^{O(1)}`$. There is deterministic preprocessing in time and space
+>
+> ```math
+> P(N,D)=O(N^2/D^{0.063})
+> ```
+>
+> after which an individual entry $`(XY)_{ij}`$ can be returned in
+>
+> ```math
+> Q(N,D)=O(D^{0.437})
+> ```
+>
+> time. The queried entries need not be specified at preprocessing time.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Imported theorem** (Classical universal peeling families) · `input:peeler`
+
+> There is a deterministic construction, for every $`1\le k\le D`$, of a universal bounded $`k`$\-peeler $`\mathcal F_k`$ such that
+>
+> ```math
+> |\mathcal F_k|=O(k\mathop{\mathrm{polylog}}(D+2)),\qquad
+>  \Delta(\mathcal F_k)=O(\mathop{\mathrm{polylog}}(D+2)).
+>  \qquad(3)
+> ```
+>
+> The construction takes $`O(D\mathop{\mathrm{polylog}}(D+2))`$ time. Membership lists, including the list of masks containing each element, have total size $`O(D\mathop{\mathrm{polylog}}(D+2))`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Imported theorem** (General entry-query tradeoff, AF-F12) · `input:general`
+
+> Let $`\varepsilon_*=\log4/(5\log10)`$. For every fixed $`\varepsilon\lt \varepsilon_*`$ and $`q\gt 0`$, there is a constant $`\gamma\gt 0`$ such that, for $`2\le D\le N^\varepsilon`$, deterministic product-entry preprocessing takes
+>
+> ```math
+> O(N^2\log^2(D)/D^\gamma)
+> ```
+>
+> time and space, and queries take $`O(D^q\log D)`$ time. The same polynomial integer-entry restriction applies.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `witness_index/paper.tex`, not listed: 1 definition, 1 lemma.</sub>
 
 ### proveit_boundary_and_capacity_2026-12-01
 
@@ -10953,6 +11779,55 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `main.tex`, not listed: 3 lemmas.</sub>
+
+### rational_optimal_policy_threshold
+
+**The Four-Stage Threshold for Rational Optimal Policies — Exact arithmetic undecidability in blind finite-horizon control, and the affine geometry of cubic optima** — [`paper.tex`](packages/theoretical-computer-science/rational_optimal_policy_threshold/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/rational_optimal_policy_threshold/README.md).
+
+**Theorem** (Sharp horizon threshold) · `thm:main`
+
+> For rational finite-horizon POMDPs, existence of a rational globally optimal stationary randomized policy is decidable for $`h\leq 3`$. For every fixed $`h\geq4`$ it is Turing equivalent to the halting problem under (A). At $`h=4`$ the lower bound holds with the following promises, for any specified rational $`0\lt \varepsilon\leq1/2`$ and $`0\lt \eta\leq1/4`$:
+>
+> **1\.** A single observation, all actions available at each stage, deterministic initial state and deterministic transitions until the final action; the only nonzero reward is a binary terminal reward. The probability of reward one is dyadic and belongs to $`[1/2-\eta,1/2+\eta]`$.
+>
+> **2\.** The exact optimal expected reward is $`1/2`$, attained by supplied algebraic policies. If there are $`A`$ actions, every real optimal policy $`p`$ satisfies
+>
+> ```math
+> \frac{1-\varepsilon}{A}\le p_i\le\frac{1+\varepsilon}{A}\qquad(1\le i\le A).
+> ```
+>
+> **3\.** The defining polynomial equations for optimality have explicitly supplied solutions over each of $`\mathbb Q(\sqrt2)`$, $`\mathbb Q(\sqrt{17})`$, and $`\mathbb Q(\sqrt{34})`$, hence over every completion of $`\mathbb Q`$; at the real place these are actual policies. At nonarchimedean places this means algebraic certificates, not an ordered optimization problem.
+
+**Theorem** (Cubic rational minimizers) · `thm:cubic`
+
+> Let $`P\subset\mathbb R^d`$ be a nonempty compact rational polytope and $`f\in\mathbb Q[X_1,\ldots,X_d]`$ have degree at most three. An algorithm computes finitely many rational polytopes $`P_1,\ldots,P_m\subseteq P`$ (possibly none), each consisting entirely of global minimizers, such that
+>
+> ```math
+> \left(\mathop{\mathrm{arg\,min}}\limits_{x\in P} f(x)\right)\cap\mathbb Q^d
+> =\bigcup_{i=1}^m (P_i\cap\mathbb Q^d).
+> ```
+>
+> In particular, rational global minimizer existence and witness production are decidable. No complexity bound is asserted for this algorithm.
+
+**Proposition** (Bounded quadratic encoding) · `prop:guard`
+
+> The input has a rational solution if and only if \[eq:orig\]–\[eq:sphere\] has a rational solution. Every real solution has $`|z_i|\le8`$. Regardless of the input, the system has explicitly computable solutions over all three fields $`\mathbb Q(\sqrt D)`$ for $`D=2,17,34`$ and over every completion of $`\mathbb Q`$.
+
+**Corollary** (No computable exact precision bound) · `cor:height`
+
+> Under (A), there is no total computable function of the binary input length bounding the maximum reduced denominator of the coordinates of *some* rational optimal policy on every yes-instance of the four-stage promise family, even for fixed $`\varepsilon,\eta\gt 0`$.
+
+**Corollary** (Approximation is easy on the hard family) · `cor:approx`
+
+> Given a compiled instance with its explicit certificate, and any positive rational tolerance $`\delta`$, a rational stationary policy of value at least $`1/2-\delta`$ can be computed in time polynomial in the instance size and bit length of $`\delta`$.
+
+**Corollary** (Four players versus three for symmetric global welfare) · `cor:game`
+
+> Consider a rational finite anonymous common-payoff game with $`h`$ players, all using the same mixed strategy $`p`$. For $`h\le3`$, existence of a rational $`p`$ maximizing the common expected payoff over symmetric profiles is decidable. For $`h=4`$, it is Turing equivalent to $`0'`$ under (A), even with all pure-outcome payoffs dyadic and arbitrarily close to $`1/2`$, and with known value $`1/2`$ and fully mixed global maximizers. The result also holds if the requirement is a rational symmetric Nash equilibrium maximizing welfare over all symmetric profiles.
+
+<sub>Also in `paper.tex`, not listed: 1 lemma, 1 remark.</sub>
 
 ### rational_team_games
 
@@ -13329,6 +14204,48 @@ Package notes: [`README.md`](packages/theoretical-computer-science/weighted_rang
 *Proof uses an imported input. Binary search over thm:threshold with r chosen to balance; conditional on imported rectangular exponent theorem.*
 
 <sub>Also in `manuscript.tex`, not listed: 1 lemma.</sub>
+
+### welfare_optimization_threshold
+
+**The Four-Player Threshold for Rational Welfare Optimization — Effective cubic closures, quartic universality, and undecidability with a known rational optimum** — [`paper.tex`](packages/theoretical-computer-science/welfare_optimization_threshold/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/welfare_optimization_threshold/README.md).
+
+**Theorem** (Effective cubic welfare loci) · `thm:cubic`
+
+> Given any rational polynomial $`F`$ of degree at most three on a rational simplex, one can compute exact semialgebraic descriptions of $`\mathop{\mathrm{cl}}(G(F)_{\mathbb Q})`$, $`\mathop{\mathrm{cl}}(L(F)_{\mathbb Q})`$, and $`\mathop{\mathrm{cl}}(S(F)_{\mathbb Q})`$. One can decide whether each rational locus is empty, find a rational member when nonempty, and decide whether there is a rational member different from a specified rational point. For every rational linear functional one can compute the supremum on each nonempty rational locus as a real algebraic number. Each nonempty closure admits effective finite rational Hausdorff nets.
+
+**Theorem** (Quartic switch with known rational optimum) · `thm:switch`
+
+> Given a nonempty list of rational polynomials $`q_1,\ldots,q_s`$ of degree at most two in $`n\ge1`$ variables, and rationals $`0\lt \epsilon\le1`$, $`0\lt \eta\le1/4`$, one can compute a four-player anonymous common-payoff game with all entries in $`[1/2-\eta,1/2+\eta]`$, satisfying:
+>
+> **1\.** Every real symmetric Nash equilibrium is fully supported and satisfies $`\max_i|Np_i-1|\lt \epsilon`$.
+>
+> **2\.** A rational symmetric global maximizer $`p^0`$ is explicitly supplied. The diagonal maximum is $`1/2`$. A second real global maximizer $`p^*`$ over $`\mathbb Q(\sqrt2)`$ is also supplied, independent of the coefficients for fixed dimensions and tolerance.
+>
+> **3\.** The four rational loci in \[eq:chain\] coincide. They consist of $`p^0`$ together with an effectively decodable family mapping onto the rational common zero set of the $`q_j`$, with infinitely many lifts of each rational zero.
+>
+> **4\.** For a designated action $`j`$ and a known rational $`r\gt 0`$, $`p^0_j=1/N`$ and every other rational member has $`p_j=1/N+r/2`$. In particular $`p^0`$ is isolated in the rational-locus closure, and the two possible values of the coordinate supremum are separated by $`r/2`$.
+>
+> The compiler has polynomial bit complexity in the explicit quadratic-list encoding and the tolerance bit lengths. The construction does not assume any undecidability theorem.
+
+**Corollary** (Sharp player threshold) · `cor:threshold`
+
+> Accept the undecidability of rational quadratic feasibility as catalogued in OpenAI family 004 \[h10\]. Then the minimum number of players for undecidability of rational symmetric global or local maximizer existence, or second-order stationary-point existence is four. Even with a known rational optimum it is undecidable whether another rational point of any of these types exists, or whether any other rational symmetric Nash equilibrium exists. Accepting also the degree refinement of family 004, all these decision problems have Turing degree $`0'`$ (promise-oracle interpretation when the additional promises are imposed). Computing finite rational Hausdorff nets of any of the nonempty rational closures in Theorem \[thm:switch\], or their marked coordinate suprema, to arbitrary precision is uniformly of Turing degree $`0'`$ in the oracle sense specified in Section \[sec:computability\].
+
+**Corollary** (Open filtering) · `cor:open`
+
+> For any effectively semialgebraic open set $`O\subseteq\mathbb R^d`$, the rational closure of $`C\cap O`$ is computable by real quantifier elimination. Indeed it is empty if the rational core is empty, and otherwise
+>
+> ```math
+> \mathop{\mathrm{cl}}((C\cap O)_{\mathbb Q})=\mathop{\mathrm{cl}}(C\cap B\cap O).
+> ```
+
+**Corollary** (No recursive second-point height bound) · `cor:height`
+
+> Under the undecidability premise, even on the anchored family of Theorem \[thm:switch\], there is no total computable function of the explicit input length (including the anchor) bounding the least common denominator of a second rational maximizer whenever one exists. The same applies to any of the coincident rational loci.
+
+<sub>Also in `paper.tex`, not listed: 8 lemmas, 2 remarks.</sub>
 
 ## Dynamical systems and ergodic theory
 
@@ -16092,6 +17009,152 @@ Package notes: [`README.md`](packages/probability-and-statistical-mechanics/hidd
 > If the qualities are independent, this equals $`\prod_j\mathbb E R_j`$.
 
 <sub>Also in `paper.tex`, not listed: 2 lemmas, 3 remarks.</sub>
+
+### integer_gaussian_recovery_2026-12-01
+
+**Optimal Sample Complexity for Integer Gaussian Source Recovery — A sharp stability radius, a complete minimax rate, and efficient recovery with a known causal order** — [`paper.tex`](packages/probability-and-statistical-mechanics/integer_gaussian_recovery_2026-12-01/paper.tex)
+
+Package notes: [`README.txt`](packages/probability-and-statistical-mechanics/integer_gaussian_recovery_2026-12-01/README.txt).
+
+**Theorem** (Optimal sample order) · `thm:headline`
+
+> For $`n\ge2`$, $`\kappa\ge1`$, and $`0\lt \delta\le1/8`$,
+>
+> ```math
+> \frac16\left(n+\kappa\log\frac n\delta\right)
+>  \le M_*(n,\kappa,\delta)
+>  \le
+>  \left\lceil\max\left\lbrace
+>  128\left(n\log9+\log\frac4\delta\right),\,
+>  14\kappa\log\frac{16n^2}{\delta}
+>  \right\rbrace \right\rceil.
+> ```
+>
+> The upper bound is attained by minimizing \[eq:sample\] and applies for every $`0\lt \delta\lt 1`$. The same sample order holds for exact recovery of the integer coefficient matrix $`B`$ in acyclic models $`X=BX+\varepsilon`$ with diagonal Gaussian error covariance of ratio at most $`\kappa`$. The lower bound remains valid when the source variances and the topological order of this acyclic model are supplied to the estimator.
+
+**Theorem** (Sharp stability radius) · `thm:radius_intro`
+
+> Suppose $`\Sigma=ADA^{\mathsf T}`$ satisfies \[eq:model\], and
+>
+> ```math
+> (1-\alpha)\Sigma\preceq S\preceq(1+\alpha)\Sigma,
+>  \qquad 0\le\alpha\lt 1.
+> ```
+>
+> If $`\alpha\lt \rho_\kappa=(1+4\kappa)^{-1/2}`$, then
+>
+> ```math
+> \mathop{\mathrm{argmin}}\limits_{W\in\mathop{\mathrm{GL}}_n(\mathbb Z)}\Phi_S(W)
+>  =\lbrace PA^{-1}:P\in\mathcal P_n^{\pm}\rbrace .
+> ```
+>
+> At $`\alpha=\rho_\kappa`$ every correct basis still minimizes the score, but incorrect minimizers can tie. For every $`\rho_\kappa\lt \alpha\lt 1`$ there is a two-dimensional instance with variance ratio exactly $`\kappa`$ for which an incorrect basis has strictly smaller score. These examples also lie in the acyclic integer causal class.
+
+**Proposition** (Finite exact search) · `prop:finite`
+
+> For every positive definite $`S`$, the minimum of $`\Phi_S`$ on $`\mathop{\mathrm{GL}}_n(\mathbb Z)`$ is attained. If $`S`$ is rational, a terminating exact algorithm finds all minimizers modulo signed row permutations. Specifically, put
+>
+> ```math
+> L=\frac1{\mathop{\mathrm{tr}}(S^{-1})},\qquad P=\prod_iS_{ii},\qquad R^2=P/L^n.
+> ```
+>
+> Every $`W\in\mathop{\mathrm{GL}}_n(\mathbb Z)`$ with score at most $`P`$ has every row $`w`$ in the finite set $`\lbrace w\in\mathbb Z^n:\left\lVert w\right\rVert_2^2\le R^2\rbrace`$.
+
+**Theorem** (Stability with a graded score gap) · `thm:graded`
+
+> Under \[eq:relative\], suppose $`\alpha\lt \rho_\kappa`$. For $`U=WA`$, let $`k(U)`$ be its number of rows with at least two nonzero entries. Define
+>
+> ```math
+> \eta=\frac{1-\alpha\sqrt{1+4\kappa}}{\kappa(1+\alpha)}\gt 0.
+> ```
+>
+> Then
+>
+> ```math
+> \frac{\Phi_S(W)}{\Phi_S(A^{-1})}\ge (1+\eta)^{k(U)}.
+> ```
+>
+> At $`\alpha=\rho_\kappa`$, the non-strict assertion $`\Phi_S(W)\ge\Phi_S(A^{-1})`$ still holds.
+
+**Corollary** (A score certificate for component recovery) · `cor:approx`
+
+> If a candidate $`W`$ satisfies $`\Phi_S(W)\le F\min_V\Phi_S(V)`$, where $`F\ge1`$, then at most
+>
+> ```math
+> \left\lfloor\frac{\log F}{\log(1+\eta)}\right\rfloor
+> ```
+>
+> of its output rows fail to equal a true source row up to sign. In particular, $`F\lt 1+\eta`$ forces exact source-basis recovery.
+
+**Theorem** (Uniform exact recovery from samples) · `thm:upper`
+
+> In \[eq:model\], let $`0\lt \delta\lt 1`$. If
+>
+> ```math
+> M\ge\max\left\lbrace
+>  128\left(n\log9+\log\frac4\delta\right),\,
+>  14\kappa\log\frac{16n^2}{\delta}\right\rbrace ,
+> ```
+>
+> then, with probability at least $`1-\delta`$, $`S_X`$ is positive definite and its product-variance minimizers are exactly $`PA^{-1}`$, $`P\in\mathcal P_n^{\pm}`$.
+
+**Theorem** (Sample-size converse) · `thm:lower`
+
+> Under the preceding assumptions,
+>
+> ```math
+> \begin{aligned}
+> M&\ge (1-\delta)(n-1),\\
+>  M&\ge 2\kappa\bigl((1-\delta)\log n-\log2\bigr),\\
+>  M&\ge 2\kappa\log\frac1{4\delta}.
+> \end{aligned}
+> ```
+>
+> Negative right sides may be replaced by zero. In particular, for $`0\lt \delta\le1/8`$,
+>
+> ```math
+> M\ge\frac16\left(n+\kappa\log\frac n\delta\right).
+> ```
+
+**Theorem** (Successive source regression) · `thm:known-order`
+
+> Let $`n\ge2`$. Suppose $`X=(I-B)^{-1}\varepsilon`$, where $`B`$ is an integer strictly lower triangular matrix in a supplied ordering and $`\varepsilon\sim N(0,D)`$ with $`d_{\max}/d_{\min}\le\kappa`$. There is a sequential estimator recovering $`B`$ exactly with probability at least $`1-\delta`$, using $`O(Mn^2+n^3)`$ real arithmetic operations and nearest-integer operations, provided
+>
+> ```math
+> M\ge\max\left\lbrace
+>  128\left(n\log9+\log\frac4\delta\right),
+>  16\kappa\log\frac{2n(n-1)}{\delta}
+>  \right\rbrace .
+> ```
+>
+> The procedure does not require $`D`$ or $`\kappa`$ as input. Its sample guarantee is uniform in the integer coefficients. The arithmetic statement does not promise a coefficient-independent finite-precision bit bound.
+
+**Theorem** (Sharp algorithmic stability with a known order) · `thm:order-robust`
+
+> Let $`B`$ be integer and strictly lower triangular in a supplied order, let $`\Sigma=(I-B)^{-1}D(I-B)^{-\mathsf T}`$ with variance ratio at most $`\kappa`$, and let $`S`$ satisfy \[eq:relative\]. If $`\alpha\lt (1+4\kappa)^{-1/2}`$, successive source regression using the covariance inner products from $`S`$, followed by nearest-integer rounding, recovers $`B`$ exactly. The threshold cannot be enlarged for this algorithm.
+
+**Corollary** (Unknown means cost one observation) · `cor:mean`
+
+> Suppose $`X\sim N(\mu,\Sigma)`$ with unknown $`\mu`$, and take $`N=M+1`$ independent observations. If $`M`$ meets \[eq:upper\], the conclusions of Theorem \[thm:upper\] hold for the centered sample covariance
+>
+> ```math
+> S_c=\frac1{N-1}\sum_{t=1}^N(X^{(t)}-\overline X)
+>  (X^{(t)}-\overline X)^{\mathsf T}.
+> ```
+>
+> The known-order algorithm also has its stated guarantee after the same replacement of sample degrees of freedom by $`N-1`$.
+
+**Corollary** (Variance estimates after exact source recovery) · `cor:variance`
+
+> Suppose the sample-size condition of Theorem \[thm:upper\] holds, and use its recovered source rows to form empirical source variances. For $`0\lt \epsilon\lt 1`$ and $`0\lt \gamma\lt 1`$, if additionally
+>
+> ```math
+> M\ge8\epsilon^{-2}\log(2n/\gamma),
+> ```
+>
+> then, simultaneously with exact basis recovery, their relative errors are at most $`\epsilon`$ with probability at least $`1-\delta-\gamma`$. The pairing with the true variances uses the same signed permutation as the recovered basis.
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 ### ising_locality_and_smooth_volume_2026-11-30
 
@@ -20303,6 +21366,75 @@ Package notes: [`README.md`](packages/mathematical-physics/schur_photon_complexi
 > Suppose $`k\le\lceil n/\min(d,b)\rceil`$ and $`\rho`$ is any fixed $`b`$\-producible state on $`(\mathbb C^d)^{\otimes n}`$. There is a deterministic procedure to recover the permanent of any given $`k\times k`$ zero–one matrix using $`O(n^4)`$ evaluations of the same collision event at lossless interferometers. It requires $`O(n\log(2n))`$ fractional bits of accuracy per evaluation. The input to the procedure is $`n,k`$ and the matrix. The internal density matrix and a list of suitable slots are both unnecessary.
 
 <sub>Also in `main.tex`, not listed: 1 lemma.</sub>
+
+### thermal_moment_transition
+
+**Computable thermal equilibrium with halting-complete moments — Exact temperature thresholds, noncomputable response derivatives, and a quintic bosonic realization** — [`paper.tex`](packages/mathematical-physics/thermal_moment_transition/paper.tex)
+
+Package notes: [`README.md`](packages/mathematical-physics/thermal_moment_transition/README.md).
+
+**Theorem** (A simultaneous critical-moment hierarchy) · `thm:main`
+
+> Assume $`\mathsf{SF}`$, the single-fold theorem specified in Section \[sec:input\]. There are a fixed $`D`$ and a joint integer polynomial $`h(A,n)`$ of total degree at most five, with one designated occupation coordinate $`z`$, such that for every $`a\in\mathbb N_0`$:
+>
+> **1\.** $`H_a=h(a,N_1,\ldots,N_D)`$ is nonnegative, with spectrum exactly $`\mathbb N_0`$, compact resolvent, unique vacuum and unique first excited state at energy one. All finite energy sublevels can be listed effectively, uniformly in $`a`$ and the cutoff. The energy can be written as a sum of nonnegative commuting terms each involving at most four occupation modes.
+>
+> **2\.** $`Z_a(\beta)=\mathop{\mathrm{Tr}}(e^{-\beta H_a})`$ and $`\rho_a(\beta)=e^{-\beta H_a}/Z_a(\beta)`$ are uniformly computable (the latter in trace norm) for $`\beta\gt 0`$. Every nonnegative integer energy moment is finite and computable. The heat operator is trace-norm holomorphic on $`\Re\beta\gt 0`$ with effective approximations on closed right half-planes bounded away from zero.
+>
+> **3\.** Let $`N=N_z`$ and $`k\ge1`$ be an integer. Put $`F_{a,k}(\beta)=\mathop{\mathrm{Tr}}(N^k e^{-\beta H_a})`$ and $`M_{a,k}=F_{a,k}/Z_a`$. Then
+>
+> ```math
+> \begin{array}{c|c|c}
+> \text{Inverse temperature}&\text{Finiteness of }M_{a,k}&\text{Computability at computable }\beta\\\hline
+> 0\lt \beta\lt k\log2&\infty&\text{divergent}\\
+> \beta=k\log2&\text{finite}&\mathop{\mathrm{deg}}_{\rm T} M_{a,k}=\mathop{\mathrm{deg}}_{\rm T} W_a\\
+> \beta\gt k\log2&\text{finite}&\text{computable}
+> \end{array}
+> ```
+>
+> The equality of degrees is uniform in $`a,k`$. In particular a single fixed specialization with $`W_a`$ halting-complete has the degree $`0'`$ at every critical moment temperature.
+
+*Proof uses an imported input. Proved in compiler and clock sections, but assumes imported single-fold Diophantine representation theorem SF (OpenAI family 242).*
+
+**Theorem** (Noncomputable response of a computable partition function) · `thm:response`
+
+> For the same family set
+>
+> ```math
+> Z_a(\beta,\lambda)=\mathop{\mathrm{Tr}}\exp(-\beta H_a-\lambda N),\qquad \beta\gt 0,\quad\lambda\ge0.
+> ```
+>
+> This function and the corresponding Gibbs state are jointly computable, including at $`\lambda=0`$. At $`\beta=k\log2`$, the function of $`\lambda`$ has continuous right derivatives through order $`k`$ on $`[0,\infty)`$; its derivatives of orders $`0,\ldots,k-1`$ at zero are computable, while its $`k`$th derivative there has degree $`\mathop{\mathrm{deg}}_{\rm T} W_a`$. The difference quotient of its $`k`$th derivative at zero has infinite magnitude and sign $`(-1)^{k+1}`$.
+>
+> If $`W_a`$ is nonrecursive, the critical raw moment cannot be approached with a computable modulus, either by truncating the energy or occupation cutoff, by letting $`\beta\downarrow k\log2`$ from above, or by letting $`\lambda\downarrow0`$ in the $`k`$th derivative. In particular the last two approaches have no positive Hölder rate, even with unspecified real constants.
+
+*Proof uses an imported input. Proved in the response section from the main theorem's construction; rests on the assumed single-fold Diophantine theorem SF.*
+
+**Theorem** (A strongly computable trace-class obstruction) · `thm:tilt`
+
+> At $`\beta=k\log2`$, the positive operator $`T_{a,k}=N^k e^{-\beta H_a}`$ is a trace-class contraction with uniformly computable action on Hilbert-space vectors. Its trace-norm name and its normalized state $`T_{a,k}/\mathop{\mathrm{Tr}} T_{a,k}`$ each have exactly the Turing degree of $`W_a`$. If $`W_a`$ is nonrecursive, then for every computable nonnegative nondecreasing unbounded function $`g:\mathbb N_0\to\mathbb R`$,
+>
+> ```math
+> \mathop{\mathrm{Tr}}\bigl(g(H_a)T_{a,k}\bigr)=\infty.
+> ```
+>
+> Thus even a logarithmically slow computable coercive improvement of integrability is impossible for the critical tilted state.
+
+*Proof uses an imported input. Trace-class obstruction section gives full argument, but under the assumed single-fold Diophantine theorem SF.*
+
+**Theorem** (Exact excess-moment realization) · `thm:values`
+
+> Under $`\mathsf{SF}`$ there is another joint polynomial Hamiltonian family of degree at most five, with all the spectral and effective equilibrium properties of Theorem \[thm:main\]\(1)–(2). For each left-c.e. real $`\alpha\in[0,1]`$ there is a parameter $`a`$ for which, at $`\beta=\log2`$,
+>
+> ```math
+> \mathop{\mathrm{Tr}}(N e^{-\beta H_a})=C_a+\alpha,
+> ```
+>
+> where the nonnegative real $`C_a`$ is uniformly computable from $`a`$. The family is indexed by all enumeration programs; no totality promise on those programs is needed. All first moments above $`\log2`$ are uniformly computable.
+
+*Proof uses an imported input. Arbitrary left-c.e. excess moments section proves it via the compiler, assuming imported single-fold theorem SF.*
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
 
 ### three_layers_and_unit_circle
 
