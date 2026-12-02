@@ -1,9 +1,10 @@
 import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.Lagarias
 import IPRADerivations.AnalyticNumberTheory.Riemann.UniversalCriteria
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_formalization_2026-11-20`,
@@ -426,15 +427,13 @@ theorem rational_diff (x y : QPair) (hx : 0 < x.2) (hy : 0 < y.2) :
     rational (diffQ x y) = max 0 (rational x-rational y) := by
   have hx' : (x.2 : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hx)
   have hy' : (y.2 : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hy)
-  by_cases h : y.1*x.2 ≤ x.1*y.2
-  · have hr := (leQ_rational y x hy hx).mp h
-    rw [max_eq_right (sub_nonneg.mpr hr)]
-    simp only [rational,diffQ,excessQ,Nat.cast_sub h,Nat.cast_mul]
-    field_simp
-  · have h' : x.1*y.2 ≤ y.1*x.2 := by omega
-    have hr := (leQ_rational x y hx hy).mp h'
-    rw [max_eq_left (sub_nonpos.mpr hr)]
-    simp only [rational,diffQ,excessQ,Nat.sub_eq_zero_of_le h',Nat.cast_zero,zero_div]
+  have hd : 0 ≤ (x.2 : ℚ) * y.2 := mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  simp only [rational, diffQ, excessQ]
+  rw [div_sub_div _ _ hx' hy', ← zero_div ((x.2 : ℚ) * y.2), max_div_div_right hd,
+    ← sub_self ((x.2 : ℚ) * y.1), max_sub_sub_right]
+  rw [Nat.cast_mul, ← Nat.cast_mul x.2 y.1, ← Nat.cast_mul x.1 y.2, ← Nat.cast_max,
+    ← Nat.cast_sub (le_max_left (x.2*y.1) (x.1*y.2)), ← add_tsub_eq_max,
+    Nat.add_sub_cancel_left, Nat.mul_comm x.2 y.1]
 
 def scaledRational (side : Direction) (s m : Nat) : Prop :=
   let P := primorialNat false (s+3)
