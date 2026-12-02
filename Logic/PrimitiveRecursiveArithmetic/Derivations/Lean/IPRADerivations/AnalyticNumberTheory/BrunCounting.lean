@@ -1,5 +1,6 @@
 import IPRADerivations.Probability.MedianCounts
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.BlockSum
 
 /-!
 # Counting along residue classes: Brun's finite counting error
@@ -51,59 +52,54 @@ theorem g_period (M d' p : PTm n) :
   refine (g_at f _ _ _).eqTrans (.eqTrans ?_ (g_at f _ _ _).eqSymm)
   exact congrInst2 f (rem_eq_of_eq' (k₁ := zero) (k₂ := one) (by ipra_ring)) (.eqRefl _)
 
-theorem block_base (d' p : PTm n) :
-    Γ ⊢[PRAAx] A f (zero + succ d') (succ d') p ≐ A f zero (succ d') p + A f (succ d') (succ d') p := by
-  ipra_lc natEq (congrAp2 (sumF (gB f)) (zero_add (Γ := Γ) (succ d')) (.eqRefl (pairT (succ d') p))) -
-    natEq (sum_zero (gB f) (pairT (succ d') p))
-
-theorem block_step {M d' p : PTm n}
-    (ih : Γ ⊢[PRAAx] A f (M + succ d') (succ d') p ≐ A f M (succ d') p + A f (succ d') (succ d') p) :
-    Γ ⊢[PRAAx] A f (succ M + succ d') (succ d') p ≐ A f (succ M) (succ d') p + A f (succ d') (succ d') p := by
-  ipra_lc natEq (congrAp2 (sumF (gB f)) (succ_add (Γ := Γ) M (succ d')) (.eqRefl (pairT (succ d') p))) +
-    natEq (sum_succ' (gB f) (M + succ d') (pairT (succ d') p)) + natEq ih +
-    natEq (g_period f M d' p) - natEq (sum_succ' (gB f) M (pairT (succ d') p))
+-- A window beginning at a multiple of the modulus has the same sum as the initial window.
+private theorem aligned_window {M : PTm n} (q K d' p : PTm n) (hM : Γ ⊢[PRAAx] M ≐ q * succ d') :
+    Γ ⊢[PRAAx] ap2 (sumF (offB (gB f))) K (pairT M (pairT (succ d') p)) ≐ A f K (succ d') p := by
+  refine sum_congr_bounded _ _ _ _ K (.allI (.impI ?_))
+  have sh : Syn.shift (succ d') = succ (Syn.shift d') := by simp [Syn.shift]
+  simp only [shift_pairT, sh]
+  have e : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift M ≐ Syn.shift q * succ (Syn.shift d') := by
+    simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ] using Order.shift_eq hM
+  refine (inst2_offB_pair (gB f) _ _ _).eqTrans
+    ((g_at f _ _ _).eqTrans ((congrInst2 f ?_ (.eqRefl _)).eqTrans (g_at f _ _ _).eqSymm))
+  exact rem_eq_of_eq' (k₁ := zero) (k₂ := Syn.shift q) (by ipra_lc natEq e.wk)
 
 /-- `A(M + D) = A(M) + ρ`. -/
 theorem block (M d' p : PTm n) :
     Γ ⊢[PRAAx] A f (M + succ d') (succ d') p ≐ A f M (succ d') p + A f (succ d') (succ d') p := by
-  have tail : Γ ⊢[PRAAx] ap2 (sumF (offB (gB f))) M (pairT (succ d') (pairT (succ d') p)) ≐
-      A f M (succ d') p := by
-    refine sum_congr_bounded _ _ _ _ M (.allI (.impI ?_))
-    have sh : Syn.shift (succ d') = succ (Syn.shift d') := by simp [Syn.shift]
-    simp only [shift_pairT, sh]
-    exact (inst2_offB_pair (gB f) _ _ _).eqTrans
-      ((congrInst2 (gB f) (add_comm _ _) (.eqRefl _)).eqTrans (g_period f _ _ _))
   refine (congrAp2 (sumF (gB f)) (add_comm M (succ d')) (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
-  exact (congrAdd (.eqRefl _) tail).eqTrans (add_comm _ _)
+  exact (congrAdd (.eqRefl _) (aligned_window f one M d' p (one_mul _).eqSymm)).eqTrans (add_comm _ _)
 
-theorem blocks_base (r d' p : PTm n) :
-    Γ ⊢[PRAAx] A f (succ d' * zero + r) (succ d') p ≐ zero * A f (succ d') (succ d') p + A f r (succ d') p := by
-  have ei : Γ ⊢[PRAAx] succ d' * zero + r ≐ r := by ipra_ring
-  ipra_lc natEq (congrAp2 (sumF (gB f)) ei (.eqRefl (pairT (succ d') p)))
+theorem block_base (d' p : PTm n) :
+    Γ ⊢[PRAAx] A f (zero + succ d') (succ d') p ≐ A f zero (succ d') p + A f (succ d') (succ d') p :=
+  block f zero d' p
 
-theorem blocks_step {q r d' p : PTm n}
-    (ih : Γ ⊢[PRAAx] A f (succ d' * q + r) (succ d') p ≐ q * A f (succ d') (succ d') p + A f r (succ d') p) :
-    Γ ⊢[PRAAx] A f (succ d' * succ q + r) (succ d') p ≐ succ q * A f (succ d') (succ d') p + A f r (succ d') p := by
-  have ei : Γ ⊢[PRAAx] succ d' * succ q + r ≐ (succ d' * q + r) + succ d' := by ipra_ring
-  ipra_lc natEq (congrAp2 (sumF (gB f)) ei (.eqRefl (pairT (succ d') p))) +
-    natEq (block f (succ d' * q + r) d' p) + natEq ih
-
-/-- Variables: `0 = q`, `1 = r`, `2 = d'`, `3 = p`. -/
-private abbrev blocksF : Fm PTm 4 :=
-  ap2 (sumF (gB f)) (succ (var 2) * var 0 + var 1) (pairT (succ (var 2)) (var 3)) ≐
-    var 0 * ap2 (sumF (gB f)) (succ (var 2)) (pairT (succ (var 2)) (var 3)) +
-      ap2 (sumF (gB f)) (var 1) (pairT (succ (var 2)) (var 3))
-
-private theorem blocks₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] blocksF f := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact blocks_base f _ _ _
-  · exact blocks_step f Prf.hyp0
+set_option linter.unusedVariables false in
+theorem block_step {M d' p : PTm n}
+    (ih : Γ ⊢[PRAAx] A f (M + succ d') (succ d') p ≐ A f M (succ d') p + A f (succ d') (succ d') p) :
+    Γ ⊢[PRAAx] A f (succ M + succ d') (succ d') p ≐ A f (succ M) (succ d') p + A f (succ d') (succ d') p :=
+  block f (succ M) d' p
 
 /-- `A(D q + r) = q ρ + A(r)`. -/
 theorem blocks (q r d' p : PTm n) :
     Γ ⊢[PRAAx] A f (succ d' * q + r) (succ d') p ≐ q * A f (succ d') (succ d') p + A f r (succ d') p := by
-  have h := inst (Γ := Γ) (blocks₀ f) (![q, r, d', p] : Fin 4 → PTm n)
-  simpa using h
+  have full : Γ ⊢[PRAAx] A f (succ d' * q) (succ d') p ≐ q * A f (succ d') (succ d') p := by
+    refine (congrAp2 (sumF (gB f)) (mul_comm _ _) (.eqRefl _)).eqTrans
+      ((BlockSum.block_sum (gB f) q (succ d') (pairT (succ d') p)).eqTrans ?_)
+    refine (sum_congr_bounded _ (var 1 : PTm 2) _ _ q (.allI (.impI ?_))).eqTrans (sum_const_param q _)
+    simp only [A, Syn.shift, subst_ap2, subst_pairT, ConciseIPRA.PTm.subst_succ]
+    exact (BlockSum.blk_at (gB f) _ _ _).eqTrans (aligned_window f (var 0) _ _ _ (.eqRefl _))
+  exact (sum_split (gB f) _ _ _).eqTrans (congrAdd full (aligned_window f q r d' p (mul_comm _ _)))
+
+theorem blocks_base (r d' p : PTm n) :
+    Γ ⊢[PRAAx] A f (succ d' * zero + r) (succ d') p ≐ zero * A f (succ d') (succ d') p + A f r (succ d') p :=
+  blocks f zero r d' p
+
+set_option linter.unusedVariables false in
+theorem blocks_step {q r d' p : PTm n}
+    (ih : Γ ⊢[PRAAx] A f (succ d' * q + r) (succ d') p ≐ q * A f (succ d') (succ d') p + A f r (succ d') p) :
+    Γ ⊢[PRAAx] A f (succ d' * succ q + r) (succ d') p ≐ succ q * A f (succ d') (succ d') p + A f r (succ d') p :=
+  blocks f (succ q) r d' p
 
 /-- `A(r) ≤ ρ` for `r ≤ D`. -/
 theorem partial_le {r D : PTm n} (p : PTm n) (h : Γ ⊢[PRAAx] le r D) : Γ ⊢[PRAAx] le (A f r D p) (A f D D p) := by
