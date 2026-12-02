@@ -117,12 +117,6 @@ private theorem denLog (n : E workCtx) (p : Data) (s k b w : Nat) :
     denote (rawLog n) (p.work s k b w) = p.logP (denote n (p.work s k b w)) := by
   simp only [rawLog, apply5, plus]; rfl
 
-private theorem overTotal (f : Nat → Nat) (k : Nat) :
-    overRange 0 (fun i a => a+f i) k = total f k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => exact congrArg (·+f k) ih
-
 private theorem denPower {ctx} (a b : E ctx) (e) : denote (a^b) e = denote a e ^ denote b e := power a b e
 
 private theorem weight_ok (f : PR 5) (p : Data) (s k b w : Nat) :
@@ -130,14 +124,14 @@ private theorem weight_ok (f : PR 5) (p : Data) (s k b w : Nat) :
   unfold weights; rw [value_program]
   change overRange 0 (fun j a => a + @denote ("i"::workCtx) _ (Fin.cases j (p.work s k b w))) k = _
   simp only [times, digitE, denote_modE, denote_divE, denPower, at5, apply5, plus]
-  exact overTotal _ _
+  exact overRange_total _ _
 
 private theorem plain_ok (f : PR 5) (p : Data) (s : Nat) :
     value (plain f) (p.args s) = total (fun j => value f (p.args j)) s := by
   unfold plain; rw [value_program]
   change overRange 0 (fun j a => a + @denote ("i"::baseCtx) _ (Fin.cases j (p.args s))) s = _
   simp only [at5, apply5]
-  exact overTotal _ _
+  exact overRange_total _ _
 
 private def auxArgs (p : Data) (k n q : Nat) : Fin 7 → Nat :=
   Fin.cases k (Fin.cases p.degreeOffset (Fin.cases p.height (Fin.cases p.pos

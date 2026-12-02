@@ -362,25 +362,16 @@ theorem logNat_den (upper : Bool) (n : Nat) {m : Nat} (hm : 0 < m) :
     (logPair_den upper (Nat.two_pow_pos _) hm)
 
 theorem harmonicNum_le (m : Nat) : harmonicNum m ≤ m*m.factorial := by
-  have h (n : Nat) :
-      overRange 0 (fun j s => s+m.factorial/(j+1)) n ≤ n*m.factorial := by
-    induction n with
-    | zero => simp [overRange]
-    | succ n ih =>
-      rw [Nat.succ_mul]
-      exact Nat.add_le_add ih (Nat.div_le_self _ _)
-  exact h m
+  unfold harmonicNum
+  rw [overRange_total]
+  exact total_cap _ _ _ (fun i _ => Nat.div_le_self _ _)
 
 theorem gammaPair_den (upper : Bool) {m : Nat} (hm : 0 < m) : 0 < (gammaPair upper m).2 := by
-  have hf : 0 < m.factorial := Nat.factorial_pos _
-  have hprod : 0 < m*m.factorial := Nat.mul_pos hm hf
-  have hm2 : 2*m*m.factorial = m*m.factorial+m*m.factorial := by
-    rw [Nat.two_mul, Nat.add_mul]
-  have hdiff : harmonicNum m < 2*m*m.factorial := by
-    have h := harmonicNum_le m
-    omega
+  have hf := Nat.factorial_pos m
+  have h2 : m < 2 * m := by omega
+  have hdiff := (harmonicNum_le m).trans_lt (Nat.mul_lt_mul_of_pos_right h2 hf)
   cases upper
-  · exact Nat.mul_pos (Nat.zero_lt_succ m) (Nat.pow_pos (Nat.mul_pos (Nat.mul_pos (by decide) hm) hf))
+  · exact Nat.mul_pos (Nat.succ_pos m) (Nat.pow_pos (Nat.mul_pos (by omega) hf))
   · exact Nat.mul_pos hm (Nat.pow_pos (Nat.sub_pos_of_lt hdiff))
 
 theorem boundPair_den (upper : Bool) (n : Nat) {m : Nat} (hm : 0 < m) :

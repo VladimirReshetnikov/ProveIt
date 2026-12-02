@@ -179,6 +179,31 @@ theorem overRange_total (f : Nat → Nat) (n : Nat) :
   | zero => rfl
   | succ n ih => exact congrArg (· + f n) ih
 
+/-- Compare two finite sums using their pointwise bounds on the summation range. -/
+theorem total_mono_on (f g : Nat → Nat) (n : Nat) (h : ∀ i < n, f i ≤ g i) :
+    total f n ≤ total g n := by
+  induction n with
+  | zero => exact Nat.le_refl 0
+  | succ n ih => exact Nat.add_le_add (ih fun i hi => h i (Nat.lt_succ_of_lt hi)) (h n (Nat.lt_succ_self n))
+
+/-- The sum of n terms each bounded by c is at most n times c. -/
+theorem total_cap (f : Nat → Nat) (c n : Nat) (h : ∀ i < n, f i ≤ c) :
+    total f n ≤ n * c := by
+  induction n with
+  | zero => simp [total]
+  | succ n ih =>
+    rw [total, Nat.succ_mul]
+    exact Nat.add_le_add (ih fun i hi => h i (Nat.lt_succ_of_lt hi)) (h n (Nat.lt_succ_self n))
+
+/-- Split a prefix into an initial segment and an offset sum. -/
+theorem total_split (f : Nat → Nat) (s k : Nat) :
+    total f (s+k) = total f s + total (fun i => f (s+i)) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change total f (s+k) + f (s+k) = total f s + (total (fun i => f (s+i)) k + f (s+k))
+    rw [ih, Nat.add_assoc]
+
 theorem le_total_of_lt (f : Nat → Nat) {i n : Nat} (h : i < n) : f i ≤ total f n := by
   induction n with
   | zero => omega
@@ -217,10 +242,7 @@ def Data.weighted (p : Data) : Prop := ∀ s k b w : Nat,
 theorem weighted_iff (p : Data) : (∀ t, p.test t) ↔ p.weighted := by
   constructor
   · intro h s k b w
-    induction k with
-    | zero => exact Nat.le_refl 0
-    | succ k ih =>
-      exact Nat.add_le_add ih (Nat.mul_le_mul_left _ (h (s+k)))
+    exact total_mono_on _ _ k fun i _ => Nat.mul_le_mul_left _ (h (s+i))
   · intro h t
     simpa [total, weightDigit, Data.test, Data.energy, Data.budget] using h t 1 2 1
 
@@ -231,17 +253,12 @@ def Data.increments (p : Data) : Prop := ∀ s k : Nat,
 theorem increments_iff (p : Data) : (∀ t, p.test t) ↔ p.increments := by
   constructor
   · intro h s k
-    induction k with
-    | zero => simp [Nat.add_comm]
-    | succ k ih =>
-      have hh : p.energy (s+k) ≤ p.budget (s+k) := h (s+k)
-      change (total p.energy (s+k) + p.energy (s+k)) + total p.budget s ≤
-        (total p.budget (s+k) + p.budget (s+k)) + total p.energy s
-      omega
+    have hk := total_mono_on (fun i => p.energy (s+i)) (fun i => p.budget (s+i)) k (fun i _ => h (s+i))
+    rw [total_split p.energy s k, total_split p.budget s k]
+    omega
   · intro h s
     have hh := h s 1
-    change (total p.energy s + p.energy s) + total p.budget s ≤
-      (total p.budget s + p.budget s) + total p.energy s at hh
+    simp only [total] at hh
     change p.energy s ≤ p.budget s
     omega
 
@@ -266,9 +283,7 @@ No singleton intervals occur except the very first prefix. -/
 theorem packed_iff (E C : Nat → Nat) : (∀ i, E i ≤ C i) ↔ packed E C := by
   constructor
   · intro h k
-    induction k with
-    | zero => exact Nat.le_refl 0
-    | succ k ih => exact Nat.add_le_add ih (Nat.mul_le_mul_left _ (h k))
+    exact total_mono_on _ _ k fun i _ => Nat.mul_le_mul_left _ (h i)
   · intro h i
     have hi := h (i+1)
     simp only [total] at hi
@@ -331,9 +346,7 @@ private theorem prefix_ok (p : Data) (f : PR 5) (t : Nat) :
   simp only [times, apply5]
   change overRange 0 (fun j a => a + value placeCode (p.args j) * value f (p.args j)) t = _
   simp only [place_ok]
-  induction t with
-  | zero => rfl
-  | succ t ih => exact congrArg (· + radix p.budget t * value f (p.args t)) ih
+  exact overRange_total _ _
 
 theorem packedMatrix_ok (p : Data) (k : Nat) : value packedMatrix (p.args k) = 0 ↔
     total (fun i => radix p.budget i * p.energy i) k ≤

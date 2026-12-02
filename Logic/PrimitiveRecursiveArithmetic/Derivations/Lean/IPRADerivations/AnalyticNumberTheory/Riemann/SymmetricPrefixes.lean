@@ -34,14 +34,6 @@ def passes (k : Test) (n : Nat) : Prop := match k with
   | .exponential => expSum E B n ≤ n * (n+1)^height B n
   | .characteristic => 0 < gridProduct E B n
 
-private theorem total_cap (f : Nat → Nat) (c n : Nat) (h : ∀ i < n, f i ≤ c) :
-    total f n ≤ n*c := by
-  induction n with
-  | zero => simp [total]
-  | succ n ih =>
-    rw [total, Nat.succ_mul]
-    exact Nat.add_le_add (ih (fun i hi => h i (by omega))) (h n (by omega))
-
 private theorem total_detects_cap (x f : Nat → Nat) (n cap : Nat) (hf : Monotone f)
     (gap : n * f cap < f (cap + 1)) :
     total (fun i => f (x i)) n ≤ n * f cap ↔ ∀ i < n, x i ≤ cap := by
