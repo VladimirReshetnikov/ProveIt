@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 222 research packages as delivered,
+- [`packages/`](packages/) holds 229 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -37,23 +37,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1653 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1689 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1576 results have a proof in their paper.
+- 1610 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 72 are imported inputs: published or upstream results that a package
+- 74 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1281 results). The other 300 results
+statement or names its label (1303 results). The other 312 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 225 of them. A
+uses one of the package's imported inputs, and it did for 237 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -193,7 +193,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 84 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 91 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -206,6 +206,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [binary_kernel_complexity](RESULTS.md#binary_kernel_complexity) | The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions | 5 |
 | [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |
 | [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
+| [clique_extension_research](RESULTS.md#clique_extension_research) | A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents | 3 |
 | [coarsening_barrier](RESULTS.md#coarsening_barrier) | A sharp coarsening barrier in the asymptotic spectrum of tensors — Discrete transport, a lattice–continuum phase transition, and growing-order blindness of exact local restrictions | 6 |
 | [coarsening_spectrum_research](RESULTS.md#coarsening_spectrum_research) | Coarsening-invisible obstructions to asymptotic tensor conversion — A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field | 5 |
 | [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
@@ -219,10 +220,13 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
 | [determinant_partition_research](RESULTS.md#determinant_partition_research) | Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests | 9 |
 | [deterministic_global_rigidity](RESULTS.md#deterministic_global_rigidity) | Deterministic recognition of generic global rigidity — in time $`\exp\exp(O(\sqrt{\log n}\,\log\log n))=2^{n^{o(1)}}`$ | 6 |
+| [dynamic_pseudoinverse_results_2026-12-02](RESULTS.md#dynamic_pseudoinverse_results_2026-12-02) | Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes | 4 |
 | [euler_tour_cycle_rank](RESULTS.md#euler_tour_cycle_rank) | Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter | 5 |
+| [exact_connectivity_and_hidden_state_reconstruction_2026-12-02](RESULTS.md#exact_connectivity_and_hidden_state_reconstruction_2026-12-02) | Two Complexity Transfers from the ProveIt Catalog — Exact connectivity and identification of hidden finite-state systems / Exact Connectivity Profiles Below the Exponential Barrier — Bounded independence, component-color interpolation, and unique distance certificates / Exact Identification of Hidden Linear Systems over Every Field — Polynomial matrix probes at the optimal finite horizon | 12 |
 | [exact_degree_statistical_information](RESULTS.md#exact_degree_statistical_information) | Exact degree versus statistical information: a finite certificate, optimal unknown-bias estimation, and sequential simulation lower bounds | 7 |
 | [exact_parametric_stochastic_games](RESULTS.md#exact_parametric_stochastic_games) | Exact Parametric Stochastic Games with Polynomial Delay — An output-sensitive continuation theorem from a polynomial-time game solver | 4 |
 | [expander_cut_research](RESULTS.md#expander_cut_research) | Formal arithmetic hardness on every expander, despite easy evaluation over many finite fields | 4 |
+| [finite_fields_deterministic_2026-12-02](RESULTS.md#finite_fields_deterministic_2026-12-02) | Finite fields in deterministic polynomial time — Irreducible polynomials, nonresidues and factoring over extension fields from catalogued factorization over prime fields | 6 |
 | [finite_spectrum_circuit_bounds](RESULTS.md#finite_spectrum_circuit_bounds) | Superlinear lower bounds for finite-spectrum counting and quantum circuits — Exact moments, polynomial decoding, and succinct witness verification | 6 |
 | [four_cycle_research](RESULTS.md#four_cycle_research) | Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$ | 3 |
 | [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
@@ -230,11 +234,13 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
 | [hamiltonian_feedback_rank_2026-12-01](RESULTS.md#hamiltonian_feedback_rank_2026-12-01) | Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges — A uniform subexponential bound in the cycle structure of a sparse correction | 7 |
 | [heterogeneous_matrix_batches](RESULTS.md#heterogeneous_matrix_batches) | Sharp logarithmic amortization for heterogeneous matrix multiplication batches — Optimal spectral discretization and a fully polynomial approximation scheme | 4 |
+| [incidence_complexity](RESULTS.md#incidence_complexity) | Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families | 4 |
 | [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
 | [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
 | [local_inference_hardness_2026-11-30](RESULTS.md#local_inference_hardness_2026-11-30) | Exact local inference near the uniform assignment model — A single matching probability remains algebraically hard under symmetry, double stochasticity, and a fixed uniform diagonal | 6 |
 | [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
 | [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
+| [low_rank_product_research](RESULTS.md#low_rank_product_research) | The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds | 2 |
 | [mass_budget_counting](RESULTS.md#mass_budget_counting) | Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems | 6 |
 | [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
@@ -264,6 +270,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
 | [spectral_permanent_no_exceptions_2026-12-01](RESULTS.md#spectral_permanent_no_exceptions_2026-12-01) | Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections | 10 |
 | [spectral_permanent_research](RESULTS.md#spectral_permanent_research) | Permanent Hardness on Fixed Spectral Orbits — A constant-overhead orthogonal filter, local border lower bounds, and almost perfectly conditioned correlation matrices | 3 |
+| [subcubic_tensor_complexity_2026-12-02](RESULTS.md#subcubic_tensor_complexity_2026-12-02) | A forbidden-minor boundary for exact tensor contraction — Complete low-exponent classification and positive-domain smooth lower bounds | 5 |
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
 | [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
 | [subset_transform_complexity_2026-12-01](RESULTS.md#subset_transform_complexity_2026-12-01) | Faster Subset Convolution and Component Polynomials — Sharp Boolean-lattice transform complexity and a square-root saving in partition calculus, conditional on the catalogued Fourier bounds | 12 |

@@ -8856,6 +8856,61 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/checkerboard
 
 <sub>Also in `checkerboard.tex`, not listed: 1 lemma.</sub>
 
+### clique_extension_research
+
+**A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents** — [`paper.tex`](packages/theoretical-computer-science/clique_extension_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/clique_extension_research/README.md).
+
+**Theorem** (Sharp extension law) · `thm:main`
+
+> Assume Input R below, and use the optimized three-way cost recurrence in Definition \[def:rec\]. For every pair of positive integers $`h\lt k`$,
+>
+> ```math
+> e_h(k)\ge 1+\frac{1}{(k/h)^p-1}.
+> ```
+>
+> For every $`k\ge2h`$,
+>
+> ```math
+> \left(\frac hk\right)^p\le e_h(k)-1\le \frac94\,7^p\left(\frac hk\right)^p.
+> ```
+>
+> For every $`j\ge1`$ and every positive $`h`$ divisible by $`2^j`$,
+>
+> ```math
+> k=h(3/2)^j\quad\Longrightarrow\quad e_h(k)=1+\frac{1}{(9/5)^j-1}.
+> ```
+>
+> In particular, for every fixed $`h`$, the optimized exponent is $`1+\Theta_h(k^{-p})`$. For fixed parameters, detection and witness extraction are possible deterministically in $`O_{k,\ell,\varepsilon}((M+2)^{e_h(k)+\varepsilon})`$ word operations, apart from reading a graph representation if the input requires doing so.
+
+*Proof uses an imported input. Section "Proof of the sharp law" proves it, assuming Input R (rectangular matrix exponent formula, accepted not established).*
+
+**Theorem** (Nonlinear rectangular inequality) · `thm:geo`
+
+> For all $`r_i\ge0`$ with $`r_1+r_2+r_3=1`$,
+>
+> ```math
+> \mathcal W\bigl(1-(1-r_1)^p,\ 1-(1-r_2)^p,\ 1-(1-r_3)^p\bigr)\ \ge\ 1.
+> ```
+>
+> Equality is attained at the barycenter and the vertices of the simplex. For strictly positive $`r_i`$, equality holds only at the barycenter. The power $`p`$ is the smallest positive power for which \[eq:geo\] holds everywhere.
+
+**Theorem** (Weighted sparse applications) · `thm:weighted`
+
+> Assuming Input R, for $`k=4,5`$ the polynomial $`P_k`$, its full edge gradient, and a Hessian-vector product with any polynomially bounded integer vector can be computed deterministically and exactly in $`O_{C,\varepsilon}((m+2)^{\gamma_k+\varepsilon})`$ word operations, after discarding isolated vertices or separately charging their input size. Here
+>
+> ```math
+> \begin{aligned}
+> \gamma_4 &= 1+\tfrac58(11-\sqrt{101}),\\
+>  \gamma_5 &= 1+\tfrac{17}{400}(33-\sqrt{89}).
+> \end{aligned}
+> ```
+>
+> The gradient specializes at $`w_e=1`$ to the number of $`k`$\-cliques containing each edge. At all-ones weights the Hessian-vector product aggregates pair co-occurrence counts against the supplied vector. The output size is $`O(m)`$ words for fixed $`k,C`$.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 2 lemmas.</sub>
+
 ### coarsening_barrier
 
 **A sharp coarsening barrier in the asymptotic spectrum of tensors — Discrete transport, a lattice–continuum phase transition, and growing-order blindness of exact local restrictions** — [`paper.tex`](packages/theoretical-computer-science/coarsening_barrier/paper.tex)
@@ -9935,6 +9990,52 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/deterministi
 
 <sub>Also in `deterministic_global_rigidity.tex`, not listed: 1 definition, 3 lemmas.</sub>
 
+### dynamic_pseudoinverse_results_2026-12-02
+
+**Dynamic Pseudoinverses Through Rank Changes — A growing-nullity theorem, an exact complexity curve, and Laplacian queries across arbitrary component changes** — [`paper.tex`](packages/theoretical-computer-science/dynamic_pseudoinverse_results_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/dynamic_pseudoinverse_results_2026-12-02/README.md).
+
+**Theorem** (Rank-changing PSD matrices) · `thm:main`
+
+> Assume \[eq:W\]. For every fixed $`h\in[0,1]`$ and $`\varepsilon\gt 0`$, there is a deterministic data structure for PSD $`n\times n`$ matrices under updates \[eq:update\], with nullity always $`O(n^h)`$, having preprocessing cost $`O_\varepsilon(n^{9/4+\varepsilon})`$ and the following worst-case costs:
+>
+> | Operation | Arithmetic cost |
+> | --- | --- |
+> | Sparse rank-one update | $`O_\varepsilon(n^{R(h)+\varepsilon})`$ |
+> | Entry of $`A^+`$ or of the orthogonal projector onto $`\ker A`$ | $`O_\varepsilon(n^{R(h)+\varepsilon})`$ |
+> | Rank, nullity, $`\mathop{\mathrm{pdet}}(A)`$, or $`\mathop{\mathrm{tr}}(A^+)`$ | $`O(1)`$ |
+>
+> The pseudodeterminant is the product of the nonzero eigenvalues, with the empty product equal to one. No positive lower bound on the nonzero eigenvalues is required. All intermediate matrices supplied to the inverse backend are nonsingular.
+
+*Proof uses an imported input. Proved via anchors, ledger and exponent curve sections; assumes imported rectangular multiplication bound and the dynamic inverse algorithm of van den Brand et al.*
+
+**Theorem** (Arbitrary disconnected graph Laplacians) · `thm:graph`
+
+> Assume \[eq:W\]. An undirected weighted graph on $`n`$ fixed vertices, with nonnegative weights in $`\mathbb F`$, can be maintained deterministically under edge insertions, deletions, and weight changes with preprocessing $`O_\varepsilon(n^{9/4+\varepsilon})`$ and worst-case update cost $`O_\varepsilon(n^{\rho+\varepsilon})`$. The data structure answers an entry of its Laplacian Moore–Penrose inverse, or a finite effective resistance, in $`O_\varepsilon(n^{\rho+\varepsilon})`$ worst-case operations. It also maintains, with constant query cost, rank, pseudodeterminant, $`\mathop{\mathrm{tr}}(L^+)`$, and the product of the weighted spanning-tree sums of its components. Component membership, sizes, and entries of the kernel projector have constant query cost. There is no bound on the number of components. Disconnected effective resistance is reported as $`+\infty`$.
+
+*Proof uses an imported input. Proved in the graph Laplacian section ending "this proves" it; relies on imported rectangular multiplication bound and dynamic inverse backend.*
+
+**Proposition** (General transfer ledger) · `prop:ledger`
+
+> For nullity $`O(n^h)`$, the construction has update and entry-query exponent at most
+>
+> ```math
+> C(a,b,h)=\max\lbrace U(a,b),\ b+h,\ 2h\rbrace .
+> ```
+
+**Theorem** (Exact exponent curve of the ledger) · `thm:curve`
+
+> For every $`h\in[0,1]`$,
+>
+> ```math
+> \min_{0\le a\le b\le1}C(a,b,h)=R(h),
+> ```
+>
+> where $`C`$ and $`R`$ are defined in \[eq:ledger\] and \[eq:Rcurve\]. This is an optimality statement for this cost ledger, not a general complexity lower bound.
+
+<sub>Also in `paper.tex`, not listed: 9 lemmas, 1 remark.</sub>
+
 ### euler_tour_cycle_rank
 
 **Exact Euler-tour counting below the exponential barrier — A parsimonious incidence-tree reduction, independent of maximum degree, with a cycle-rank parameter** — [`paper.tex`](packages/theoretical-computer-science/euler_tour_cycle_rank/paper.tex)
@@ -9988,6 +10089,132 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
+### exact_connectivity_and_hidden_state_reconstruction_2026-12-02
+
+**Two Complexity Transfers from the ProveIt Catalog — Exact connectivity and identification of hidden finite-state systems** — [`research_overview.tex`](packages/theoretical-computer-science/exact_connectivity_and_hidden_state_reconstruction_2026-12-02/research_overview.tex)
+
+**Exact Connectivity Profiles Below the Exponential Barrier — Bounded independence, component-color interpolation, and unique distance certificates** — [`papers/exact_component_profiles.tex`](packages/theoretical-computer-science/exact_connectivity_and_hidden_state_reconstruction_2026-12-02/papers/exact_component_profiles.tex)
+
+**Exact Identification of Hidden Linear Systems over Every Field — Polynomial matrix probes at the optimal finite horizon** — [`papers/sharp_matrix_query_realization.tex`](packages/theoretical-computer-science/exact_connectivity_and_hidden_state_reconstruction_2026-12-02/papers/sharp_matrix_query_realization.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/exact_connectivity_and_hidden_state_reconstruction_2026-12-02/README.txt).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Accepted input AF-E01) `thm:input`; Proposition (Imported positive-characteristic hitting point) `prop:import-positive`.
+
+#### `papers/exact_component_profiles.tex`
+
+**Theorem** (Complete exact component profiles) · `thm:main`
+
+> Assume Theorem \[thm:input\]. One deterministic algorithm computes all coefficients of $`Q_G(z,q)`$ for any $`n`$\-vertex graph $`G`$ in bit time
+>
+> ```math
+> \mathop{\mathrm{poly}}(n)\,2^{O\left(H(n(1+\log(\alpha(G)+1)))\right)}.
+> ```
+>
+> The implied constants are absolute. The algorithm computes $`\alpha(G)`$ itself if necessary. For $`n\ge2`$ the exponent is equivalently
+>
+> ```math
+> O\left(n(1+\log(\alpha(G)+1))
+>        \frac{\log\log(n+4)}{\sqrt{\log(n+4)}}\right).
+> ```
+>
+> Hence the bound is subexponential in $`n`$ when $`\log(\alpha(G)+1)=o(\sqrt{\log n}/\log\log n)`$.
+
+**Corollary** (Exact connectivity tasks) · `cor:applications`
+
+> In \[eq:alpha-time\], with a polynomial factor for the explicit description, one can count:
+>
+> **1\.** connected induced vertex sets, optionally containing specified terminals and avoiding specified vertices;
+>
+> **2\.** connected dominating sets and connected vertex covers;
+>
+> **3\.** inclusion-minimal dominating sets whose induced graph is connected;
+>
+> **4\.** ordered connected bipartitions $`(S,V\setminus S)`$ with both parts nonempty.
+>
+> Each family can be filtered by cardinality or have its entire cardinality distribution computed. One can find minimum and maximum cardinality members, rank and unrank members lexicographically, and sample exactly uniformly from a nonempty family in expected time within the same bound up to polynomial factors.
+
+**Theorem** (Hardness at independence number two) · `thm:hardness`
+
+> Counting nonempty connected induced vertex sets is $`\#\mathrm P`$\-complete under polynomial-time Turing reductions even for graphs supplied as two cliques with arbitrary edges between them. These co-bipartite graphs satisfy $`\alpha(G)\le2`$. They are also $`P_5`$\-free, so the same hardness holds in that class.
+
+**Theorem** (Bounded induced paths) · `thm:path`
+
+> Assume Theorem \[thm:input\]. Suppose every connected induced subgraph of $`G`$ has diameter at most $`D\ge1`$. There is a deterministic exact algorithm for nonempty connected induced vertex sets and their size distribution in time
+>
+> ```math
+> \mathop{\mathrm{poly}}(n)\,2^{O((b+1)^2H(n(b+1)))},\qquad
+>  b=\lceil\log(D+1)\rceil.
+> ```
+>
+> For $`n\ge2`$, replace $`D`$ by $`\min(D,n-1)`$. The applications and self-reductions in Corollary \[cor:applications\] also hold. For each fixed $`t\ge3`$ these tasks therefore take $`2^{O_t(n\log\log(n+4)/\sqrt{\log(n+4)})}`$ time on $`P_t`$\-free graphs.
+
+**Proposition** (Dense-family extension) · `prop:dense`
+
+> Consider a family given by $`n`$ membership bits, $`O(n)`$ extra visible bits, fixed-width hard clauses, and $`O(n)`$ signed exclusion or equality relations of fixed width. Suppose valid memberships have unique valid visible extensions. Theorem \[thm:main\] holds for this family's restricted component polynomial, with a polynomial dependence on the explicit description length. A fixed number of connectivity graphs, selected by specified literals and with $`O(n)`$ total vertices and independence numbers at most $`a`$, can be handled simultaneously.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Accepted input AF-E01) · `thm:input`
+
+> There are one deterministic finite-alphabet counting machine and an absolute constant $`C`$ which count a width-$`k`$ CNF on $`v\ge4`$ occurring variables and $`m\ge2`$ distinct clauses in time
+>
+> ```math
+> 2^{C\min\lbrace km/\sqrt{\log m},\
+>               k^2v\log\log v/\sqrt{\log v}\rbrace }.
+> ```
+>
+> The machine and $`C`$ do not depend on $`k`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `papers/exact_component_profiles.tex`, not listed: 7 lemmas.</sub>
+
+#### `papers/sharp_matrix_query_realization.tex`
+
+**Theorem** (All-characteristic exact identification) · `thm:main`
+
+> Fix $`q,r\ge1`$ and a field $`F`$ of known characteristic. Suppose an unknown series $`f`$ has a linear representation of dimension at most $`r`$ and is available through nilpotent matrix evaluations. Under the imported hitting-point statements, a deterministic algorithm recovers an equivalent representation of minimal dimension using $`q+2`$ nonadaptive matrix queries.
+>
+> The queries depend only on $`q,r`$ and the characteristic. One query has order $`D`$, and each of the remaining $`q+1`$ queries has order $`2D^2`$, where $`D`$ is given in Lemma \[lem:separator\]. Every query has nilpotence index at most $`2r`$, and hence uses only coefficients of words of length at most $`2r-1`$. The complete query descriptions, returned data, and field-operation postprocessing have polynomial size. All matrices are over $`\mathbb F_p`$ in characteristic $`p`$, or over $`\mathbb Q`$ in characteristic zero.
+
+*Proof uses an imported input. Proof ends "This completes the proof"; relies on imported hitting-point theorems (positive and zero characteristic) accepted without proof.*
+
+**Theorem** (Sharp horizon obstruction) · `thm:horizon`
+
+> For every field $`F`$ and every $`r\ge1`$, exact identification of all series of representation dimension at most $`r`$ is impossible using only matrix queries with joint nilpotence index at most $`2r-1`$. This holds with any number of adaptive queries. In particular, Theorem \[thm:main\]'s horizon $`2r-1`$ cannot be replaced by $`2r-2`$.
+
+**Theorem** (Scalar membership barrier) · `thm:words`
+
+> Let $`q\ge2`$ and $`r\ge2`$. A deterministic algorithm that exactly identifies every dimension-at-most-$`r`$ series using only queries $`w\mapsto f(w)`$ has worst-case query complexity at least $`q^{r-1}`$. A randomized algorithm that succeeds with probability at least $`2/3`$ on every target has worst-case expected query complexity $`\Omega(q^{r-1})`$.
+
+**Corollary** (Polynomial-resource exact identification of a hidden DFA) · `cor:dfa`
+
+> Assume the positive-characteristic hitting-point input. Suppose $`L`$ is promised to be accepted by some complete deterministic finite automaton (DFA) with at most $`r`$ states. From parity matrix-response access to $`L`$, one can recover its minimal complete DFA deterministically in polynomial total resources, using the $`q+2`$ fixed probes of Theorem \[thm:main\]. All query and answer entries are single bits. Every probe has joint nilpotence index at most $`2r`$.
+>
+> In contrast, exact identification by ordinary membership queries requires at least $`q^{r-2}`$ queries in the worst case for $`q\ge2`$, $`r\ge3`$, and the bounded-error randomized lower bound is $`\Omega(q^{r-2})`$. For a binary alphabet this is exponential in the state bound.
+
+**Corollary** (Black-box minimal realization of regular rational formulas) · `cor:formula`
+
+> Under the imported hitting-point statements, a noncommutative rational formula of promised syntax size $`s`$, whose syntax is defined at zero, can be reconstructed as a minimal linear representation from $`q+2`$ predetermined ordinary output matrix evaluations, in polynomial total resources. The assertion holds over every field, including $`\mathbb F_2`$. The query matrices can have joint nilpotence index at most $`4s`$.
+
+Stated in the paper but not proved there:
+
+**Proposition** (Imported positive-characteristic hitting point) · `prop:import-positive`
+
+> For a prime $`p`$, alphabet size $`q`$, and vertex bound $`m`$, one can construct in deterministic time polynomial in $`q,m,\log p`$ a tuple $`T_1,\ldots,T_q`$ over $`\mathbb F_p`$ which detects every nonzero polynomial computed by an acyclic scalar/variable-labelled path program with at most $`m`$ vertices. The same tuple works over every coefficient-field extension of $`\mathbb F_p`$. One may take
+>
+> ```math
+> N=1+q\binom m2,\qquad
+>  E=1+\binom N2+q(N-1),\qquad t=NE,
+> ```
+>
+> where $`t`$ is the matrix order. This is \[OAIpositive\], Corollary `cor:path-programs`.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `papers/sharp_matrix_query_realization.tex`, not listed: 1 definition, 4 lemmas.</sub>
 
 ### exact_degree_statistical_information
 
@@ -10160,6 +10387,64 @@ Package notes: [`README.md`](packages/theoretical-computer-science/expander_cut_
 > For fixed maximum degree $`\Delta`$, fixed $`D\ge1`$, and fixed integer bound $`W\ge1`$, $`Z_{G,D}(w)`$ on $`0\le w_e\le W`$ has a uniform exact deterministic bit algorithm in time $`2^{O(N/\sqrt{\log N})}`$, accepting the clause-count theorem of Anthropic \[antheth\]. Thus for $`D=1`$ it applies over the integers to the very same zero-field cut polynomial with the all-characteristic arithmetic lower bound (over characteristic zero). This statement is for fixed $`D,W`$ only, not for the growing exponent $`D_N`$.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
+
+### finite_fields_deterministic_2026-12-02
+
+**Finite fields in deterministic polynomial time — Irreducible polynomials, nonresidues and factoring over extension fields from catalogued factorization over prime fields** — [`paper.tex`](packages/theoretical-computer-science/finite_fields_deterministic_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/finite_fields_deterministic_2026-12-02/README.md).
+
+**Theorem** · `thm:irr`
+
+> Assume Input A. There is a deterministic algorithm that, given a prime $`p`$ in binary and an integer $`n\ge1`$ in unary, outputs a monic irreducible polynomial of degree $`n`$ in $`\mathbb F_p[x]`$ using
+>
+> ```math
+> (n\log p)^{O(1)}+(n+1)\log_2p\cdot\Phi\bigl(\max\lbrace 4,n(n-1)\rbrace ,p\bigr)
+> ```
+>
+> bit operations. More precisely, it makes at most $`(n+1)\log_2p`$ calls to Factor, each on a polynomial of degree at most $`\max\lbrace 4,n(n-1)\rbrace`$, and no call at all when $`n`$ is a power of $`p`$.
+
+**Theorem** · `thm:ext`
+
+> Assume Input A. Let $`\mathbb F_q=\mathbb F_p[x]/(g)`$ with $`g`$ irreducible of degree $`k`$. There is a deterministic algorithm that, given $`p`$, $`g`$ and a nonzero $`f\in\mathbb F_q[y]`$ of degree $`n`$, outputs the complete factorization of $`f`$ over $`\mathbb F_q`$ in $`(nk\log p)^{O(1)}+n\,\Phi(n,p)`$ bit operations. It calls Factor at most $`n`$ times, each time on a polynomial of degree at most $`n`$ that is a product of distinct linear factors over $`\mathbb F_p`$.
+
+**Proposition** (Degree $`q^e`$, $`q\ne p`$) · `prop:kummer`
+
+> Let $`p\ne q`$ be primes, $`e\ge1`$, and let $`K=K_{p,q}`$ and $`c`$ be as in Lemma \[lem:nonres\]. Put $`L=K[\theta]/(\theta^{q^e}-c)`$, a field of degree $`mq^e`$ over $`\mathbb F_p`$, and let $`F\subseteq L`$ be the subfield of degree $`q^e`$. For $`u\in L`$ let
+>
+> ```math
+> T(u)=\sum_{i=0}^{m-1}u^{p^{q^ei}} .
+> ```
+>
+> Then $`T`$ maps $`L`$ onto $`F`$, and among the $`mq^e`$ elements $`b`$ of the standard $`\mathbb F_p`$\-basis of $`L`$ there is one for which $`\gamma=T(b)`$ satisfies $`\gamma^{p^{q^{e-1}}}\ne\gamma`$. For any such $`\gamma`$, its minimal polynomial over $`\mathbb F_p`$ is irreducible of degree $`q^e`$. Given $`K`$ and $`c`$, it is computed in $`(q^e\,m\log p)^{O(1)}`$ bit operations without calling Factor.
+
+**Proposition** (Degree $`p^e`$) · `prop:as`
+
+> For every prime $`p`$ and $`e\ge1`$ a monic irreducible polynomial $`f_e`$ of degree $`p^e`$ over $`\mathbb F_p`$ is computed in $`(p^e)^{O(1)}`$ bit operations without calling Factor, as follows. Let $`f_1=x^p-x-1`$. Given $`f_k`$, let $`K_k=\mathbb F_p[x]/(f_k)`$ and $`\alpha=x`$; choose the least $`i\lt p^k`$ with $`\mathrm{Tr}_{K_k/\mathbb F_p}(\alpha^i)\ne0`$; let $`\beta`$ be a root of $`y^p-y-\alpha^i`$ over $`K_k`$; and let $`f_{k+1}`$ be the minimal polynomial of $`\beta`$ over $`\mathbb F_p`$.
+
+**Proposition** (Splitting through the prime field) · `prop:berl`
+
+> Let $`\mathbb F_q=\mathbb F_p[x]/(g)`$ have degree $`k`$ over $`\mathbb F_p`$ and let $`f\in\mathbb F_q[y]`$ be monic and square-free of degree $`n`$, with irreducible factors $`f_1,\dots,f_r`$. Let $`A=\mathbb F_q[y]/(f)`$ and $`B=\lbrace v\in A:v^p=v\rbrace`$.
+>
+> **(a)** $`B`$ is an $`\mathbb F_p`$\-subspace of $`A`$ of dimension $`r`$, the kernel of the $`\mathbb F_p`$\-linear map $`v\mapsto v^p-v`$ on the $`nk`$\-dimensional space $`A`$.
+>
+> **(b)** For $`v\in B`$ the minimal polynomial $`\mu_v`$ of $`v`$ over $`\mathbb F_p`$ is a product of at most $`r`$ distinct linear factors over $`\mathbb F_p`$, and for each of its roots $`s`$ the polynomial $`\gcd(f,v-s)`$ is the product of those $`f_i`$ modulo which $`v\equiv s`$.
+>
+> **(c)** If $`v_1,\dots,v_r`$ is a basis of $`B`$, then refining $`\lbrace f\rbrace`$ successively by the gcds of (b) for $`v_1,\dots,v_r`$ produces $`\lbrace f_1,\dots,f_r\rbrace`$.
+
+**Corollary** · `cor:arith`
+
+> Assume Input A. The following are computed deterministically.
+>
+> **(i)** For an odd prime $`p`$, a quadratic nonresidue modulo $`p`$, in $`(\log p)^{O(1)}`$ bit operations, with at most $`\log_2p`$ calls to Factor on quadratic polynomials. For a prime $`q\mid p-1`$, an element of $`\mathbb F_p^*`$ that is not a $`q`$\-th power, in $`(q\log p)^{O(1)}`$ bit operations.
+>
+> **(ii)** For primes $`p\ne q`$, a generator of the $`q`$\-Sylow subgroup of $`\mathbb F_p(\zeta_q)^*`$, in $`(q\log p)^{O(1)}`$ bit operations.
+>
+> **(iii)** Given $`p`$, $`k`$ and $`f\in\mathbb F_p[x]`$ of degree $`n`$, an explicit model of $`\mathbb F_{p^k}`$ and all roots of $`f`$ in it, in $`(nk\log p)^{O(1)}`$ bit operations.
+>
+> **(iv)** For a prime $`p`$ and an integer $`1\le d\lt p`$, a solution of $`x^2+dy^2=p`$ in nonnegative integers, or the information that there is none, in $`(\log p)^{O(1)}`$ bit operations.
+
+<sub>Also in `paper.tex`, not listed: 1 input a, 4 lemmas, 2 remarks.</sub>
 
 ### finite_spectrum_circuit_bounds
 
@@ -10692,6 +10977,59 @@ Package notes: [`README.md`](packages/theoretical-computer-science/heterogeneous
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
 
+### incidence_complexity
+
+**Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families** — [`paper.tex`](packages/theoretical-computer-science/incidence_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/incidence_complexity/README.md).
+
+**Theorem** (Boolean lattice) · `thm:bool`
+
+> Assume Input R below. Define $`r_*`$ to be the unique root in $`(0,3/4)`$ of
+>
+> ```math
+> 2^{3/2+\sqrt{1-r}/2}=2+2^r,
+>  \qquad c_*=2+2^{r_*}.
+> ```
+>
+> Then for every field $`F`$ and every fixed $`\varepsilon\gt 0`$, the product in $`I_F(B_n)`$ can be computed using $`O_{F,\varepsilon}((c_*+\varepsilon)^n)`$ field operations. In particular $`c_*\lt 3.518779`$. There is also a direct algorithm based solely on a finite list of rectangular matrix multiplication schemes, with $`O_{F,\varepsilon}((3.519+\varepsilon)^n)`$ operations. For fixed precision parameter the schemes can be selected once and reused at every $`n`$.
+
+*Proof uses an imported input. Section on rank to algorithms ends "This proves" it; relies on Input R, the accepted rectangular exponent and asymptotic rank formula.*
+
+**Theorem** (Product height-two posets) · `thm:reg`
+
+> Let $`G`$ be a simple $`D`$\-regular bipartite graph with $`h`$ vertices on either side, $`D\ge1`$. Give its vertices the poset order consisting of equality and its edges directed from the left to the right. Denote this poset by $`P_G`$. Put $`M=h(D+2)`$ and let
+>
+> ```math
+> C_D=\max_{(a,b,c)\in\mathcal A}\min\left\lbrace (D+1)^{a+b}+(D+1)^{a+c},\ 2+D2^{b+c}\right\rbrace .
+> ```
+>
+> The set $`\mathcal A`$ is defined in Input R. Under Input R, $`\widetilde{\mathop{\mathrm{R}}}(I_F(P_G))\le h C_D`$ and
+>
+> ```math
+> \frac{C_D}{D+2}=1+(\ln2+o(1))\frac{\ln\ln(D+1)}{\ln(D+1)}\qquad(D\to\infty).
+> ```
+>
+> For fixed $`G`$ and any $`\varepsilon\gt 0`$, multiplication on $`P_G^k`$ takes $`O_{F,G,\varepsilon}((h C_D+\varepsilon)^k)`$ field operations. In terms of $`N=M^k`$, the arithmetic exponent is at most
+>
+> ```math
+> 1+O\!\left(\frac{\ln\ln D}{(\ln D)^2}\right)
+> ```
+>
+> as $`D\to\infty`$, in the iterated sense (fix $`D,G`$, let $`k\to\infty`$, then increase $`D`$). No uniform scheme-construction bound in growing $`D`$ is asserted.
+
+*Proof uses an imported input. Rank-to-algorithm argument plus asymptotic envelope section prove it, assuming Input R (accepted rectangular exponent and support formula).*
+
+**Theorem** (Monotone separation; unconditional) · `thm:mono`
+
+> Let $`P`$ be any finite poset and $`t(P)`$ the number of weak triples $`x\le y\le z`$. A division-free circuit over $`\mathbb R`$ with nonnegative constants, using addition and multiplication only, that computes all of \[eq:inc\] as formal polynomials requires at least $`t(P)`$ nonscalar multiplication gates. This bound is attained by direct evaluation. Thus for $`P_G^k`$ the monotone count is exactly $`[2h(D+1)]^k`$, and for $`B_n`$ it is $`4^n`$.
+
+**Corollary** (Integer inputs and inversion) · `cor:apps`
+
+> Over $`\mathbb Q`$, for integer entries of at most $`B`$ bits, the same algorithms give bit time $`\mathop{\mathrm{poly}}(B+k)(h C_D+\varepsilon)^k`$ for $`P_G^k`$, with the analogous bound for $`B_n`$. For invertible interval functions the inverse can be computed with the same arithmetic exponent. Fixed or binary-encoded nonnegative powers can be computed with the multiplication bound times $`O(1+\log(j+1))`$ for the $`j`$th power.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ### integral_sums_of_squares_research
 
 **A determinant-parameter quantum algorithm for integral sums of squares** — [`paper.tex`](packages/theoretical-computer-science/integral_sums_of_squares_research/paper.tex)
@@ -11100,6 +11438,44 @@ Package notes: [`README.md`](packages/theoretical-computer-science/logarithmic_g
 > For these $`Z_{G_n}`$, under the same OpenAI source assumption, ordinary border determinantal complexity and ordinary border affine-linear algebraic branching-program size are each at least $`\exp(\Omega((\log N)^2/(\log\log N)^2))`$ in every characteristic.
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
+
+### low_rank_product_research
+
+**The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds** — [`paper.tex`](packages/theoretical-computer-science/low_rank_product_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/low_rank_product_research/README.md).
+
+**Theorem** (Exact heterogeneous rank law) · `thm:main`
+
+> Under \[eq:W\], the skeleton and dense-output exponents are respectively
+>
+> ```math
+> \begin{aligned}
+> \mathcal E_{\mathrm{skel}}(r)&=\max_{1\le i\le\ell}\mathcal W(a_{i-1},a_i,r),\\
+> \mathcal E_{\mathrm{dense}}(r)&=\max\lbrace \mathcal E_{\mathrm{skel}}(r),\mathcal W(a_0,a_\ell,r)\rbrace .
+> \end{aligned}
+> ```
+>
+> The algorithm does not require the bound $`K`$ as input: for each actual rank $`q`$, it attains these upper bounds with $`r=\log_n\max(1,q)`$, up to arbitrary exponent slack, uniformly for $`0\le q\le\min_i d_i`$. Rounding by constant factors in dimensions or ranks is immaterial. The lower bounds already hold on integer inputs, and apply to the stated rational-pair variant.
+
+*Proof uses an imported input. Algorithm section plus matching lower bounds section "Together ... prove" it; assumes exact rectangular multiplication exponent formula as hypothesis.*
+
+**Corollary** (Square chains) · `cor:square`
+
+> For any fixed $`\ell\ge2`$ and $`a_i=1`$ for all $`i`$, both exponents in Theorem \[thm:main\] are
+>
+> ```math
+> E(r)=\begin{cases}
+>  2,&0\le r\le 1/2,\\
+>  1+r+1/(4r),&1/2\lt r\le1.
+>  \end{cases}
+> ```
+>
+> The exact-rank factorization problem also has exponent $`E(r)`$, even without requiring a skeleton. If instead one allows arbitrary factor width at most the supplied bound $`K`$, this last claim holds for $`r\lt 1`$; at $`r=1`$ two square factors can simply be returned as supplied, so that variant has exponent $`2`$ for two factors.
+
+*Proof uses an imported input. Proof ends "This proves Corollary" from the main law; assumes the rectangular exponent formula hypothesis.*
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
 
 ### mass_budget_counting
 
@@ -13882,6 +14258,93 @@ Package notes: [`README.md`](packages/theoretical-computer-science/spectral_perm
 > Fix any rational $`r\gt 0`$. Exact permanent evaluation on rational inputs in $`\mathcal S_{m,r}`$ is #P-hard under polynomial-time Turing reductions. More precisely, one oracle evaluation at order $`8n`$, followed by polynomial-time rational arithmetic and integer square root, recovers the permanent of any $`n\times n`$ zero–one matrix, for all sufficiently large $`n`$. The rational oracle inputs have polynomial bit length.
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+### subcubic_tensor_complexity_2026-12-02
+
+**A forbidden-minor boundary for exact tensor contraction — Complete low-exponent classification and positive-domain smooth lower bounds** — [`paper.tex`](packages/theoretical-computer-science/subcubic_tensor_complexity_2026-12-02/paper.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/subcubic_tensor_complexity_2026-12-02/README.txt).
+
+**Theorem** (Complete low-exponent classification) · `thm:main`
+
+> Assume Input M. For every field $`F`$ and every fixed finite connected simple graph $`G`$, the following table holds.
+>
+> | Graph structure | $`\tau_F(G)`$ |
+> | --- | --- |
+> | One isolated vertex | $`0`$ |
+> | One edge | $`1`$ |
+> | A path with at least three vertices | $`2`$ |
+> | A cycle with at least three vertices | $`9/4`$ |
+> | A cactus with $`\Delta(G)=3`$ | $`3`$ |
+> | A noncactus with $`\Delta(G)\le3`$ and no $`K_4`$ minor | $`25/8`$ |
+> | A graph with $`\Delta(G)\le3`$ and a $`K_4`$ minor | at least $`27/8`$ |
+> | A graph with $`\Delta(G)\ge4`$ | at least $`\Delta(G)`$ |
+>
+> The last two rows are lower bounds; the first six are exact. The graph and its number of vertices remain fixed as $`D\to\infty`$.
+
+**Corollary** (Two structural thresholds and a forbidden interval) · `cor:spectrum`
+
+> Under the same input, for every fixed connected simple graph,
+>
+> ```math
+> \begin{aligned}
+> \tau_F(G)\le3
+>  &\quad\Longleftrightarrow\quad \Delta(G)\le3\ \text{and $G$ is a cactus},\\
+>  \tau_F(G)\le25/8
+>  &\quad\Longleftrightarrow\quad \Delta(G)\le3\ \text{and $G$ has no $K_4$ minor}.
+> \end{aligned}
+> ```
+>
+> The set of optimal graph exponents $`\tau_F(G)`$ strictly below $`27/8`$ is exactly
+>
+> ```math
+> \boxed{\lbrace 0,1,2,9/4,3,25/8\rbrace }.
+> ```
+>
+> In particular, the interval $`(25/8,27/8)`$ contains no graph exponent.
+
+*Proof uses an imported input. Proved from classification by exhibiting six example graphs; depends on Input M (assumed rectangular exponent).*
+
+**Corollary** (One added edge forces an exponent jump) · `cor:diamond`
+
+> Let $`H=K_4-e`$ be the diamond graph. Then
+>
+> ```math
+> \tau_F(H)=\frac{25}{8},\qquad \tau_F(K_4)\ge\frac{27}{8}.
+> ```
+>
+> Both input lengths are $`\Theta(D^3)`$: they are $`2D^3+2D^2`$ and $`4D^3`$, respectively. In terms of input size $`S`$, the exponents are $`25/24`$ and at least $`9/8`$. Adding the missing edge therefore raises the optimal exponent by at least $`1/12`$ in $`S`$, or $`1/4`$ in $`D`$.
+
+*Proof uses an imported input. Follows from diamond and K4 exponents in the classification; depends on Input M (assumed rectangular exponent).*
+
+**Theorem** (Uniform contraction and all first derivatives) · `thm:algorithm`
+
+> Under Input M, for every $`\varepsilon\gt 0`$, a subcubic $`K_4`$\-minor-free graph with $`v`$ vertices admits contraction using
+>
+> ```math
+> O_{F,\varepsilon}\bigl(vD^{25/8+\varepsilon}\bigr)
+> ```
+>
+> field operations. Its graph-reduction schedule takes $`O(v)`$ bounded-degree graph operations, and every stored intermediate network tensor has at most three incident indices. A fixed family of fast multiplication routines suffices for all graphs. The output can include $`Z`$, its entire gradient with respect to all local tensor entries, and a Hessian-vector product for one supplied direction, with the same arithmetic bound. For subcubic cacti the scalar upper bound improves to $`O(vD^3)`$.
+
+*Proof uses an imported input. Merge schedule, reverse differentiation and dual numbers give the proof; assumes Input M (accepted rectangular multiplication exponent).*
+
+**Theorem** (Exact smooth computation on positive inputs) · `thm:smooth`
+
+> Work over $`\mathbb R`$, assume Input M, and fix an arity bound $`a\ge2`$. Allow arbitrary scalar $`C^3`$ primitives of arity at most $`a`$, with each executed primitive defined and $`C^3`$ on a neighborhood of its arguments. Allow finite comparison trees that compare already computed registers. For each $`D`$, specify any nonempty open input set $`U_D`$ and require exact evaluation there. Define the smooth exponent by the same infimum-with-slack convention as $`\tau_F(G)`$, counting the worst-case operations and comparisons over $`U_D`$. The arity bound is fixed; the domain and the computational tree may depend on $`D`$.
+>
+> The first six exponents and both lower bounds in Theorem \[thm:main\] remain valid in this model. In particular, for a fixed subcubic noncactus $`K_4`$\-minor-free graph the exact smooth exponent is $`25/8`$, and a fixed subcubic graph containing a $`K_4`$ minor requires $`\Omega_{G,a}(D^{27/8})`$ operations in the worst case. These statements hold on
+>
+> ```math
+> (1-\eta_D,1+\eta_D)^{S_G(D)}
+>  \qquad\text{for every sequence }0\lt \eta_D\lt 1.
+> ```
+>
+> On positive inputs the same conclusions hold for $`\log Z_{G,D}`$ when the smooth model permits scalar exponential and logarithm.
+
+*Proof uses an imported input. Proof section ends "This completes the proof of Theorem"; assumes Input M, the accepted rectangular exponent formula.*
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
 ### submodular_flow_research
 
