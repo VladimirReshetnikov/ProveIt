@@ -27,7 +27,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.BlockFloor (lB fB lB_at fB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (gS inst2_gS)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (sum_sg_one)
-open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 
@@ -45,12 +44,9 @@ theorem quo_le_of_gt {x D k : PTm n} (hD : Γ ⊢[PRAAx] le one D) (hk : Γ ⊢[
 /-- `D ≤ ⌊x/k⌋` for `1 ≤ k ≤ ⌊x/D⌋`. -/
 theorem le_quo_of_le {x D k : PTm n} (hk1 : Γ ⊢[PRAAx] le one k) (hk : Γ ⊢[PRAAx] le k (quo x D)) :
     Γ ⊢[PRAAx] le D (quo x k) := by
-  refine le_quo_of_mul_le (pos_of_one_le hk1) ?_
-  refine .orE (zero_or_succ D) ?_ ?_
-  · have e := natEq (Prf.hyp0 : ((D ≐ zero) :: Γ) ⊢[PRAAx] D ≐ zero)
-    ipra_le 𝔞 x with 𝔞 k * e
-  · have hD : ((D ≐ succ (pred D)) :: Γ) ⊢[PRAAx] D ≐ succ (pred D) := Prf.hyp0
-    exact le_congr (mul_comm _ _) (.eqRefl _) (Division.mul_le_of_le_quo hD hk.wk)
+  refine .orE (zero_or_succ D) (Common.le_of_eq_zero Prf.hyp0) ?_
+  exact le_quo_of_mul_le (pos_of_one_le hk1.wk)
+    (le_congr (mul_comm _ _) (.eqRefl _) (Division.mul_le_of_le_quo Prf.hyp0 hk.wk))
 
 /-- `E_b(D) = Σ_{n≤⌊x/D⌋} b(n)(⌊x/n⌋ ∸ D)`. -/
 theorem e_trunc (b : PTm 2) {x D z : PTm n} (hD : Γ ⊢[PRAAx] le one D) :
@@ -61,7 +57,7 @@ theorem e_trunc (b : PTm 2) {x D z : PTm n} (hD : Γ ⊢[PRAAx] le one D) :
   simp only [shift_pairT]
   rw [show Syn.shift (succ (quo x D)) = succ (quo (Syn.shift x) (Syn.shift D)) by simp [Syn.shift]]
   have q := quo_le_of_gt (x := Syn.shift x) (Order.shift_one_le hD) (le_add_right _ (var 0))
-  exact (eB_at _ _ _ _ _).eqTrans ((congrMul (.eqRefl _) q).eqTrans (mul_zero _))
+  exact (eB_at _ _ _ _ _).eqTrans (mul_eq_zero_of_right q)
 
 /-- `[n ≥ 1] D b(n)` over `0 = n`, `1 = (x, (D, z))`. -/
 abbrev dB (b : PTm 2) : PTm 2 := fstT (sndT (var 1)) * (sg (var 0) * Syn.subst ![var 0, sndT (var 1)] b)
@@ -76,36 +72,35 @@ theorem dB_at (b : PTm 2) (k X D z : PTm n) :
     (congrMul (.eqRefl _) (congrInst2 b (.eqRefl _) (snd_pair _ _)))
 
 theorem split_alg {s c q d D : PTm n} (h : Γ ⊢[PRAAx] q ≐ D + d) :
-    Γ ⊢[PRAAx] (s * c) * q ≐ (s * c) * d + D * (s * c) := by
-  ipra_lc 𝔞 s * 𝔞 c * natEq h
+    Γ ⊢[PRAAx] (s * c) * q ≐ (s * c) * d + D * (s * c) :=
+  (congrMul (.eqRefl _) h).eqTrans ((mul_add _ _ _).eqTrans
+    ((congrAdd (mul_comm _ _) (.eqRefl _)).eqTrans (add_comm _ _)))
 
 theorem split_zero {s c q d D : PTm n} (h : Γ ⊢[PRAAx] s ≐ zero) :
     Γ ⊢[PRAAx] (s * c) * q ≐ (s * c) * d + D * (s * c) := by
-  ipra_lc (𝔞 c * 𝔞 q - 𝔞 c * 𝔞 d - 𝔞 D * 𝔞 c) * natEq h
+  have hc : Γ ⊢[PRAAx] s * c ≐ zero := mul_eq_zero_of_left h
+  exact (mul_eq_zero_of_left hc).eqTrans
+    (((congrAdd (mul_eq_zero_of_left hc) (mul_eq_zero_of_right hc)).eqTrans (zero_add _)).eqSymm)
 
 /-- `Σ_{n≤P} b(n)⌊x/n⌋ = Σ_{n≤P} b(n)(⌊x/n⌋ ∸ D) + Σ_{n≤P} D b(n)`, `P = ⌊x/D⌋`. -/
 theorem e_split (b : PTm 2) (x D z : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (gB b)) (succ (quo x D)) (pairT x (pairT D z)) ≐
       ap2 (sumF (eB b)) (succ (quo x D)) (pairT x (pairT D z)) + ap2 (sumF (dB b)) (succ (quo x D)) (pairT x (pairT D z)) := by
-  refine sum_add2 (eB b) (dB b) (gB b) (.allI (.impI ?_))
-  simp only [shift_pairT]
-  refine (gB_at _ _ _ _).eqTrans (.eqSymm ((congrAdd (eB_at _ _ _ _ _) (dB_at _ _ _ _ _)).eqTrans ?_))
-  refine .eqSymm (.orE (zero_or_succ (var 0)) (split_zero ((congrSg Prf.hyp0).eqTrans sg_zero)) ?_)
-  have hv : (lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (quo (Syn.shift x) (Syn.shift D)) := by
-    have h0 : (lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (Syn.shift (succ (quo x D))) := Prf.hyp0
-    have e : Syn.shift (succ (quo x D)) = succ (quo (Syn.shift x) (Syn.shift D)) := by simp [Syn.shift]
-    rw [e] at h0 ⊢; exact Order.le_of_lt_succ h0
-  have hk1 : ((var 0 ≐ succ (pred (var 0))) :: lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le one (var 0) := le_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le _))
-  have q := le_quo_of_le hk1 hv.wk
-  exact split_alg (eq_add_of_le q)
+  refine (sum_congr_bounded (gB b) (addBody (eB b) (dB b)) _ _ _ (.allI (.impI ?_))).eqTrans
+    (sum_add _ _ _ _)
+  simp only [shift_pairT, inst2_addBody]
+  refine (gB_at _ _ _ _).eqTrans (.eqTrans ?_ (congrAdd (eB_at _ _ _ _ _) (dB_at _ _ _ _ _)).eqSymm)
+  refine .orE (zero_or_succ (var 0)) (split_zero ((congrSg Prf.hyp0).eqTrans sg_zero)) ?_
+  let Δ := lt (var 0) (Syn.shift (succ (quo x D))) :: Γ.map Fm.shift
+  have atCut : Δ ⊢[PRAAx] le (var 0) (Syn.shift (quo x D)) :=
+    Order.le_of_lt_succ BlockFloor.hyp_succ
+  rw [show Syn.shift (quo x D) = quo (Syn.shift x) (Syn.shift D) by simp [Syn.shift]] at atCut
+  exact split_alg (eq_add_of_le (le_quo_of_le (Common.one_le_of_pos Prf.hyp0) atCut.wk))
 
 /-- `Σ_{n≤P} D Λ(n) = D ψ(P)`. -/
 theorem d_lam (N x D z : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (dB lB)) (succ N) (pairT x (pairT D z)) ≐ D * Psi wt N z := by
-  refine sum_scale (dB lB) (LamB wt) (succ N) D z (pairT x (pairT D z)) (.allI (.impI ?_))
+  refine sum_scale_bounded (dB lB) (LamB wt) (succ N) D z (pairT x (pairT D z)) (.allI (.impI ?_))
   simp only [shift_pairT]
   rw [inst2_LamB]
   exact (dB_at _ _ _ _ _).eqTrans (congrMul (.eqRefl _) ((congrMul (.eqRefl _) (lB_at _ _ _)).eqTrans (sg_lam _ _)))
@@ -113,12 +108,13 @@ theorem d_lam (N x D z : PTm n) :
 /-- `Σ_{n≤P} D F = D (F P)`. -/
 theorem d_f (N x D K L : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (dB fB)) (succ N) (pairT x (pairT D (pairT K (fact L)))) ≐ D * (fact L * N) := by
-  have scaled := sum_scale (Γ := Γ) (dB fB) (gS one) (succ N) (D * fact L) zero (pairT x (pairT D (pairT K (fact L))))
+  have scaled := sum_scale_bounded (Γ := Γ) (dB fB) (gS one) (succ N) (D * fact L) zero (pairT x (pairT D (pairT K (fact L))))
     (.allI (.impI (by
       simp only [shift_pairT, shift_fact', inst2_gS, Mobius.one_inst]
       rw [show Syn.shift (D * fact L) = Syn.shift D * fact (Syn.shift L) by simp [Syn.shift]]
-      exact (dB_at _ _ _ _ _).eqTrans
-        ((congrMul (.eqRefl _) (congrMul (.eqRefl _) (fB_at _ _ _ _))).eqTrans (by ipra_ring)))))
+      refine (dB_at _ _ _ _ _).eqTrans (.eqTrans ?_ (congrMul (.eqRefl _) (Common.mul_one_right _)).eqSymm)
+      exact (congrMul (.eqRefl _) ((congrMul (.eqRefl _) (fB_at _ _ _ _)).eqTrans (mul_comm _ _))).eqTrans
+        (mul_assoc _ _ _).eqSymm)))
   exact scaled.eqTrans ((congrMul (.eqRefl _) (sum_sg_one N zero)).eqTrans (mul_assoc _ _ _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BlockTrunc
