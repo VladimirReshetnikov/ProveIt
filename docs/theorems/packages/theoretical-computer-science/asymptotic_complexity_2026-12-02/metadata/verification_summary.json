@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-02",
+  "status": "PASS",
+  "python_version": "3.12.16",
+  "scope": "Finite symbolic/numerical reference checks and document verification; not a proof-assistant certificate or independent verification of the assumed catalog results.",
+  "packaged_script_run": {
+    "command": "python3 run_checks.py",
+    "exit_code": 0,
+    "result": "All finite reference checks passed."
+  },
+  "minor_transfer": {
+    "report": "verification/minor_jet_results.json",
+    "symbolic_tensor_coefficients": 72,
+    "unequal_branch_masses": true,
+    "different_edge_attachment_ports": true,
+    "deleted_ambient_connections": true,
+    "mass_rescaling": "exact",
+    "limits": "exact symbolic",
+    "direct_determinant_third_derivative": "-576/48875"
+  },
+  "approximation": {
+    "report": "verification/logdet_approximation_results.json",
+    "graph_parameter_examples": 12,
+    "maximum_trace_reference_error": 1.1102230246251565e-16,
+    "tail_bounds": "all tested bounds passed",
+    "maximum_dfs_stack_frames": 9,
+    "rooted_forest_identity": {
+      "name": "exact weighted rooted-forest identity",
+      "vertices": 4,
+      "edges": 5,
+      "edge_subsets_checked": 32,
+      "forests": 24,
+      "eta": "2/7",
+      "determinant": "18385/1372",
+      "weighted_rooted_forest_sum": "18385/1372",
+      "status": "PASS"
+    }
+  },
+  "attention": {
+    "report": "verification/attention_verification.json",
+    "status": "passed",
+    "format": {
+      "queries": 2,
+      "keys": 3,
+      "head_dimension": 2
+    },
+    "exact_label_gradient_identities": 4,
+    "exact_mixed_third_derivative_entries": 96,
+    "restricted_tensor_trace_identity": true,
+    "exponent_table": {
+      "0": "2",
+      "1/4": "2",
+      "1/2": "2",
+      "3/4": "25/12",
+      "1": "9/4"
+    },
+    "excess_above_quadratic_identity": true,
+    "right_derivative_at_half": "0",
+    "scope": "Finite symbolic identities only; imported asymptotic results assumed."
+  },
+  "mathematical_review": "Separate AI reviews found no gap in the stated reductions; final metadata and scope audit passed. These reviews are not independent human peer review.",
+  "pdfs": [
+    {
+      "file": "papers/attention_loss_complexity.pdf",
+      "pages": 6,
+      "build": "Tectonic; succeeded",
+      "visual_inspection": "Every page rendered with Poppler and visually inspected; final byline changes re-rendered and inspected. Other pages confirmed pixel-identical."
+    },
+    {
+      "file": "papers/expander_gaussian_hardness.pdf",
+      "pages": 12,
+      "build": "Tectonic; succeeded",
+      "visual_inspection": "Every page rendered with Poppler and visually inspected; final byline changes re-rendered and inspected. Other pages confirmed pixel-identical."
+    }
+  ],
+  "upstream_assumptions": "Accepted as requested. Revision and exact paths are recorded in metadata/sources.json."
+}

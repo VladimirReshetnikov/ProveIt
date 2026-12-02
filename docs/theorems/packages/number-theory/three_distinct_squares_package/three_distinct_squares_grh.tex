@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Cl}{C}
+
+\title{Sums of three distinct squares:\\ Shallit's conjecture under the generalized Riemann hypothesis}
+\author{}
+\date{2 December 2026}
+\begin{document}\sloppy
+\maketitle
+
+\begin{abstract}
+Assuming the generalized Riemann hypothesis for Dirichlet $L$-functions, we determine the positive
+integers that are sums of three distinct positive squares: an integer that is a sum of three
+squares fails to be one exactly when it is $4^j s$ with $s$ in an explicit set of $38$ integers,
+the largest of which is $697$. This was conjectured by Shallit in 2017. The same method removes the
+possible exceptional integer from Halter-Koch's theorem on sums of three distinct squares with zero
+allowed, and proves that every $n\equiv3\pmod 8$ except thirteen values is a sum of three distinct
+odd squares. The proof combines Gauss's formula for the number of representations by three squares
+with genus theory, which shows that an exception forces the squares of the form class group to have
+order at most two, and the census of imaginary quadratic fields of class-group exponent dividing
+four, which is complete under the hypothesis.
+\end{abstract}
+
+\section{Statements}
+
+Let
+\begin{align*}
+S_+=\{&1,2,3,5,6,9,10,11,13,17,18,19,22,25,27,33,34,37,43,51,57,58,67,\\
+&73,82,85,97,99,102,123,130,163,177,187,193,267,627,697\},\\
+S_0=\{&1,2,3,6,9,11,18,19,22,27,33,43,51,57,67,99,102,123,163,177,187,267,627\},
+\end{align*}
+so that $|S_+|=38$, $|S_0|=23$ and $S_0\subset S_+$.
+
+\begin{theorem}[uses Dirichlet GRH]\label{thm:pos}
+A positive integer $n$ is of the form $x^2+y^2+z^2$ with integers $0<x<y<z$ if and only if $n$ is
+neither of the form $4^j(8k+7)$ nor of the form $4^js$ with $j\ge0$ and $s\in S_+$.
+\end{theorem}
+
+\begin{theorem}[uses Dirichlet GRH]\label{thm:zero}
+A positive integer $n$ is of the form $x^2+y^2+z^2$ with integers $0\le x<y<z$ if and only if $n$ is
+neither of the form $4^j(8k+7)$ nor of the form $4^js$ with $j\ge0$ and $s\in S_0$.
+\end{theorem}
+
+\begin{corollary}[uses Dirichlet GRH]\label{cor:odd}
+Every positive integer $n\equiv3\pmod8$ is a sum of three distinct odd squares, except
+$3,11,19,27,43,51,67,99,123,163,187,267,627$.
+\end{corollary}
+
+Theorem~\ref{thm:pos} is the conjecture stated by J.~Shallit in the entry A004432 of the OEIS
+\cite{OEIS}. For Theorem~\ref{thm:zero}, the same entries record that Halter-Koch \cite{HK} proved
+the statement up to at most one further element of $S_0$, which would exceed $5\cdot10^{10}$;
+the theorem removes it. Corollary~\ref{cor:odd} is the conjecture recorded in the entry A343099.
+In a representation of $n\equiv3\pmod8$ all three squares are odd and nonzero, so the corollary is
+the case $n\equiv3\pmod8$ of Theorem~\ref{thm:pos}.
+
+The hypothesis enters only through the census of imaginary quadratic fields with class group of
+exponent $1$, $2$ and $4$: there are exactly $9$, $56$ and $203$ of them. This is
+Proposition \texttt{cls:prop:small} of the repository's article, which combines the enumeration and
+the conditional completeness theorem of Elsenhans, Kl\"uners and Nicolae \cite{EKN} with the source
+theorem on Dirichlet $L$-functions. For Theorem~\ref{thm:zero} and Corollary~\ref{cor:odd} the $65$ fields of
+exponent at most two suffice, by parts (b) and (c) of Lemma~\ref{lem:key} and the argument of
+Section~4.
+
+\section{Classical input}
+
+For a discriminant $\Delta<0$ let $\Cl(\Delta)$ be the class group of primitive positive definite
+binary quadratic forms of discriminant $\Delta$, $h(\Delta)$ its order, and $\Cl(\Delta)^2$ its
+subgroup of squares. Let $R_3(m)$ be the number of $(x,y,z)\in\Z^3$ with $x^2+y^2+z^2=m$ and
+$\gcd(x,y,z)=1$. For an integer $m$ let $t(m)$ be the number of odd primes dividing $m$.
+
+\begin{itemize}
+\item[(G1)] (Gauss; \cite[Ch.~4]{Grosswald}.) $R_3(m)=12\,h(-4m)$ for $m\equiv1,2\pmod4$, $m>1$, and
+$R_3(m)=24\,h(-m)$ for $m\equiv3\pmod 8$, $m>3$. Here $m$ need not be squarefree.
+\item[(G2)] (Genus theory; \cite[Theorems~3.15 and~6.1]{Cox}.) The index of $\Cl(\Delta)^2$ in
+$\Cl(\Delta)$ is $2^{t(m)}$ for $\Delta=-4m$, $m\equiv1,2\pmod 4$, and $2^{t(m)-1}$ for
+$\Delta=-m$, $m\equiv3\pmod4$.
+\item[(G3)] The forms $x^2+y^2$ and $x^2+2y^2$ have class number one, with $4$ and $2$ automorphisms.
+So the number of pairs $(x,y)$ with $\gcd(x,y)=1$ and $x^2+y^2=m$ is $4$ times the number of
+solutions $b \bmod 2m$ of $b^2\equiv-4\pmod{4m}$, and for $x^2+2y^2=m$ it is $2$ times the number of
+solutions of $b^2\equiv-8\pmod{4m}$ \cite[Lemma~2.5]{Cox}. For $4\nmid m$ these are at most
+$4\cdot2^{t(m)}$ and $2\cdot2^{t(m)}$.
+\item[(G4)] (\cite[Theorem~7.24]{Cox}.) For a prime $\ell$,
+$h(\ell^2\Delta)=h(\Delta)\,(\ell-(\Delta/\ell))/u$, where $u=2$ for $\Delta=-4$, $u=3$ for
+$\Delta=-3$ and $u=1$ otherwise.
+\end{itemize}
+
+The statements (G1)--(G3) and the conclusion of Lemma~\ref{lem:key} below were also checked
+numerically for all $m\le3000$ with $4\nmid m$, $m\not\equiv7\pmod 8$ \textup{(\texttt{gauss\_check.py})}.
+
+\section{The key lemma}
+
+For $m$ with $4\nmid m$ and $m\not\equiv7\pmod 8$ put $\Delta_m=-4m$ if $m\equiv1,2\pmod4$ and
+$\Delta_m=-m$ if $m\equiv3\pmod8$.
+
+\begin{lemma}\label{lem:key}
+Let $m>3$ with $4\nmid m$ and $m\not\equiv7\pmod8$.
+\begin{enumerate}
+\item[(a)] If $m\equiv1,2\pmod 4$ and $|\Cl(\Delta_m)^2|\ge3$, then $m=x^2+y^2+z^2$ with $0<x<y<z$.
+\item[(b)] If $m\equiv1,2\pmod 4$ and $|\Cl(\Delta_m)^2|\ge2$, then $m=x^2+y^2+z^2$ with $0\le x<y<z$.
+\item[(c)] If $m\equiv3\pmod 8$ and $|\Cl(\Delta_m)^2|\ge2$, then $m=x^2+y^2+z^2$ with $0<x<y<z$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $t=t(m)$. By (G1) and (G2), $R_3(m)=12\cdot2^t\,|\Cl(\Delta_m)^2|$ in all three cases.
+
+Let $E$ be the set of primitive representations in which two coordinates agree up to sign. Such a
+representation is a permutation of $(z,x,\pm x)$ with $z^2+2x^2=m$ and $\gcd(z,x)=1$. There are
+three places for $z$ and two signs, so by (G3), $|E|\le 6\cdot2\cdot2^t=12\cdot2^t$. Since $m>1$, a
+primitive representation with two zero coordinates does not exist.
+
+Let $Z$ be the set of primitive representations with a zero coordinate. By (G3),
+$|Z|\le3\cdot4\cdot2^t=12\cdot2^t$, and $Z$ is empty if $m\equiv3\pmod4$.
+
+In case (a), $R_3(m)\ge36\cdot2^t>|E|+|Z|$. In case (b), $R_3(m)\ge24\cdot2^t>|E|$. In case (c),
+$R_3(m)\ge24\cdot2^t>|E|$ and $Z=\emptyset$. A representation outside $E$ has three distinct
+squares, and outside $Z$ they are positive.
+\end{proof}
+
+\begin{lemma}\label{lem:ell}
+Let $n'$ be a positive integer with $4\nmid n'$, $n'\not\equiv7\pmod 8$, and let $\ell\ge13$ be a
+prime. Then $\ell^2n'=x^2+y^2+z^2$ with $0<x<y<z$.
+\end{lemma}
+\begin{proof}
+Put $n=\ell^2n'$. Then $n\equiv n'\pmod 8$ and $\Delta_n=\ell^2\Delta_{n'}$. By (G2) the index of
+the squares at most doubles from $\Delta_{n'}$ to $\Delta_n$, and it is at most $h(\Delta_{n'})$
+for $\Delta_{n'}$. By (G4),
+\[
+|\Cl(\Delta_n)^2|\ \ge\ \frac{h(\Delta_n)}{2\,h(\Delta_{n'})}\ \ge\ \frac{\ell-1}{2u}.
+\]
+If $n'\equiv1,2\pmod4$ then $u\le2$ and the right side is at least $3$. If $n'\equiv3\pmod 8$ then
+$u\le3$ and it is at least $2$. Lemma~\ref{lem:key}(a),(c) applies.
+\end{proof}
+
+\section{Proofs}
+
+Let $\mathcal D_+$ and $\mathcal D_0$ be the sets of integers of the form $x^2+y^2+z^2$ with
+$0<x<y<z$, respectively $0\le x<y<z$. Both are closed under multiplication by squares. If
+$4\mid n$ then every representation of $n$ has $x,y,z$ even, so $n\in\mathcal D_\ast$ if and only if
+$n/4\in\mathcal D_\ast$. Hence both theorems follow from the next statement.
+
+\begin{proposition}[uses Dirichlet GRH]\label{prop:main}
+Let $n$ be a positive integer with $4\nmid n$ and $n\not\equiv7\pmod 8$. Then
+$n\notin\mathcal D_+$ if and only if $n\in S_+$, and $n\notin\mathcal D_0$ if and only if $n\in S_0$.
+\end{proposition}
+
+\begin{proof}
+\emph{Computation.} The program \texttt{d3.c} decides membership in $\mathcal D_+$ and
+$\mathcal D_0$ for every $n\le N=10^8$ with $4\nmid n$, $n\not\equiv7\pmod8$. The integers outside
+$\mathcal D_+$ are exactly the $38$ elements of $S_+$, and those outside $\mathcal D_0$ are exactly
+the $23$ elements of $S_0$ \textup{(\texttt{outputs/d3\_output.txt})}. So the proposition holds for
+$n\le N$, and it remains to show that $n\notin\mathcal D_+$ implies $n\le N$; since
+$\mathcal D_+\subset\mathcal D_0$ this covers both statements.
+
+\emph{Squarefree case.} Let $m$ be squarefree, $m>3$, $m\not\equiv 7\pmod8$, $m\notin\mathcal D_+$.
+Then $\Delta_m$ is a fundamental discriminant and $\Cl(\Delta_m)$ is the class group of
+$K=\Q(\sqrt{-m})$. By Lemma~\ref{lem:key}, $|\Cl(\Delta_m)^2|\le2$, so the class group of $K$ has
+exponent dividing $4$. By the census, $K$ is one of $9+56+203=268$ fields. The program
+\texttt{census4.py} finds $268$ imaginary quadratic fields of exponent dividing four with
+$|\Delta|\le4\cdot10^9$, the largest being $\Delta=-435435$
+\textup{(\texttt{outputs/census4\_output.txt})}; these are therefore all of them. (The program tests the candidates produced by \texttt{cand.c},
+which discards $\Delta$ if a prime $p\le47$ with $4p^4<|\Delta|$ splits: if $\mathfrak p^4=(\alpha)$
+for a prime $\mathfrak p$ above a split $p$, then $\alpha=(a+b\sqrt{\Delta})/2$ with $b\ne0$ and
+$a^2+|\Delta|b^2=4p^4$.) Hence
+$m\le|\Delta_m|\le435435<N$.
+
+\emph{General case.} Let $n\notin\mathcal D_+$ with $4\nmid n$, $n\not\equiv7\pmod 8$, and write
+$n=f^2m$ with $m$ squarefree. Then $f$ is odd, and for every divisor $g$ of $f$ the integer
+$n/g^2$ is not in $\mathcal D_+$, is not divisible by $4$ and is $\equiv n\pmod 8$. We show
+$n\le N$ by induction on the number of prime factors of $f$. If $f=1$ this is the squarefree case.
+Otherwise let $\ell$ be a prime factor of $f$ and $n'=n/\ell^2$. By induction $n'\le N$, so
+$n'\in S_+$ by the computation and $n'\le697$. By Lemma~\ref{lem:ell}, $\ell\le11$. Hence
+$n\le121\cdot697=84337<N$.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[What is unconditional]
+Lemmas~\ref{lem:key} and~\ref{lem:ell} and the computations are unconditional. The hypothesis is
+used only for the completeness of the list of $268$ fields. The enumeration of \cite{EKN} is
+exhaustive for $|\Delta|\le3.1\cdot10^{20}$. So, unconditionally, an integer $n$ with $4\nmid n$
+that is a sum of three squares, is not a sum of three distinct positive squares and is not in
+$S_+$ has squarefree part larger than $7.7\cdot10^{19}$, and $\Q(\sqrt{-n})$ has class group of
+exponent dividing four.
+\end{remark}
+
+\begin{remark}[The exceptional sets]
+The elements of $S_+\setminus S_0=\{5,10,13,17,25,34,37,58,73,82,85,97,130,193,697\}$ are sums of
+three distinct squares only with a zero. All of them except $17,34,73,82,97,193,697$ are among
+the ten integers that are not sums of three positive squares.
+\end{remark}
+
+\begin{thebibliography}{9}\small
+\bibitem{Cox} D. A. Cox, \emph{Primes of the Form $x^2+ny^2$}, 2nd ed., Wiley, 2013.
+\bibitem{EKN} A.-S. Elsenhans, J. Kl\"uners and F. Nicolae, \emph{Imaginary quadratic number fields with class groups of small exponent}, Acta Arith. \textbf{193} (2020), 217--233.
+\bibitem{Grosswald} E. Grosswald, \emph{Representations of Integers as Sums of Squares}, Springer, 1985.
+\bibitem{HK} F. Halter-Koch, \emph{Darstellung nat\"urlicher Zahlen als Summe von Quadraten}, Acta Arith. \textbf{42} (1982), 11--20.
+\bibitem{OEIS} The On-Line Encyclopedia of Integer Sequences, entries A004432, A001974, A224449 and A343099, \url{https://oeis.org}.
+\end{thebibliography}
+\end{document}

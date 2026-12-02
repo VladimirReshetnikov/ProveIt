@@ -1,0 +1,147 @@
+# Independent review of the graph-minor lower bound
+
+## Scope and outcome
+
+The reviewed claim is conditional on the catalogue's matrix-multiplication
+border-rank lower bound. The new reduction itself is a finite-dimensional
+linear-algebra and derivative argument. I found no gap after checking the
+points below. This review does not certify the upstream claimed theorem or
+worldwide priority, and it is not a Lean formalization.
+
+## Computational model
+
+The circuit/tree must have scalar gates of a fixed maximum arity `a`. Each
+nonlinear gate computes a function that is C3 on an open neighborhood of
+its executed arguments. Arbitrary real constants and affine operations
+can be free. Branching uses ordinary sign or equality comparisons of
+continuous computed quantities. The tree is finite.
+
+An open execution cell exists by successively shrinking an open set at
+each comparison. If a comparison difference vanishes identically on the
+current open set, take the equality branch; otherwise choose a point of
+strict sign and a sufficiently small open neighborhood. Restrict primitive
+domains at each step. Thus some leaf circuit agrees with the target on
+an open set. No assumption that every branch region has interior is needed.
+
+Reverse differentiation of an affine-normal-form scalar circuit with `s`
+nonlinear gates yields its gradient using at most `(1+2a)s` scalar C2 gates
+of arity at most `b=max(a,2)`. First derivatives of the original C3 gate
+functions are legitimate C2 primitives for this auxiliary construction.
+The mixed second jet of this vector-valued circuit uses a single shared
+list of at most `b^2` fresh products of linear forms per gate. Output-vector
+coefficients of those products produce a three-factor tensor decomposition.
+Consequently the third derivative tensor of the original output, including
+any restriction to three independent variable blocks, has rank at most
+`K_a s`, where `K_a=(1+2a)b^2`. This avoids an erroneous quadratic-in-`s`
+count from expanding a naive third-order chain rule separately at each gate.
+
+## Continuation applies to the target tensor
+
+For `F(c)=log det(I+eta L_G(c))`, every third-derivative entry is rational
+in the edge weights, with denominators powers of the determinant. Any
+polynomial vanishing on the complex border-rank-at-most-`K_a s` variety
+therefore vanishes after substitution on the open execution cell.
+Clearing denominators gives a polynomial identity. The identity extends
+to every regular specialization, including zero deletion weights and
+arbitrarily large positive internal-tree weights. Closure then permits
+the limit as those internal weights tend to infinity.
+
+This continues the rational derivative tensor of the known target; it does
+**not** continue the original C3 primitives or assume they are analytic.
+
+## Unequal branch masses and arbitrary ports
+
+With a spanning tree in each minor branch set, the inverse of
+`I+eta t L_internal` converges to the block projection whose entries in a
+branch set `A` are `1/|A|`. This remains true when selected crossing edges
+attach at different vertices in the same branch set.
+
+For rank-one Laplacian directions with oriented incidence vectors `b_e`,
+the exact mixed derivative is
+
+`2 eta^3 (b_e^T R b_f)(b_f^T R b_g)(b_g^T R b_e)`,
+
+where `R=(I+eta t L_internal)^(-1)`. The orientations cancel in the full
+product. For edge families AB, BC, AC, the only nonzero limiting triples
+are the consistent triangles. Their coefficient is
+
+`-2 eta^3/(|A_i| |B_j| |C_k|)`.
+
+There are no extra mixed star terms: no one tripartite vertex belongs to
+edges of all three pair types. Rescaling `X_ij` by `|A_i|`, `Y_jk` by
+`|B_j|`, and `Z_ik` by `|C_k|` cancels all masses. This uses only nonzero
+rational diagonal rescalings; square roots are unnecessary.
+
+For a vertex-disjoint collection of minor models, all unused edges,
+including inter-model edges, are specialized to zero. The projection is
+block diagonal, so mixed triples from different models vanish. The limit
+is the direct sum of their matrix-multiplication tensors.
+
+## Expander consequence
+
+I independently checked Krivelevich--Nenadov, *Complete minors in graphs
+without sparse cuts*, arXiv:1812.01961v2, Theorem 1.2. Its hypotheses are
+maximum degree at most `d>=3` and edge-Cheeger constant at least `epsilon*d`.
+It guarantees a clique minor of size at least `beta*sqrt(n)`, for constants
+`beta>0` and `n0` depending on `epsilon`. The extra small-cut hypothesis in
+their Theorem 1.1 is not required for this square-root conclusion.
+
+Thus a fixed-degree expander has a `K_{m,m,m}` minor with
+`m=Omega(sqrt(n))`. The imported lower bound `border_rank(M_m)>=m^(9/4)`
+gives `Omega(n^(9/8))` scalar nonlinear gates for exact log determinant.
+For edge weights in `(1,2)` and maximum degree `d`, the eigenvalues of
+`I+eta L` lie in `[1,1+4d eta]`. Arbitrarily small fixed spectral neighborhoods
+of the identity therefore retain the same exact lower-bound exponent.
+
+Primary source: https://arxiv.org/html/1812.01961v2
+
+## Verified finite identities
+
+`check_minor_jet.py` passed with SymPy 1.14.0. Its report is
+`minor_jet_results.json`.
+
+- Unequal-mass `K_{2,2,2}` minor: 11 vertices, five internal tree edges,
+  12 selected crossing edges, eight deleted ambient edges, all 64 mixed
+  tensor coefficients, all symbolic limits, and rational mass rescaling.
+  One branch uses three distinct crossing ports.
+- Two disjoint triangle models: all eight coefficients, six cross-copy
+  zeros, and nine deleted ambient edges, including an inter-model edge.
+- An independent determinant Taylor expansion agrees with the resolvent
+  formula; the checked mixed derivative is exactly `-576/48875`.
+- Finite internal weights from 1 through 1024 approach the predicted
+  symbolic limit. These numerical displays illustrate convergence; the
+  pass criteria also check the exact symbolic limits.
+
+## Scope cautions for the paper
+
+The lower bound counts exact computation in the specified scalar smooth
+model. It is not a precision-dependent bit lower bound or an approximate
+numerical lower bound. Fixed arity is essential to a fixed constant `K_a`.
+The expander statement is a universal lower bound, not a matching upper
+bound on every expander. Passing from an exact determinant or positive
+normalizing factor to log determinant costs one additional logarithm gate;
+retain `s+1` where a finite, nonasymptotic inequality is stated.
+
+## Approximation and rooted-forest checks
+
+`check_logdet_approximation.py` also passed. It tests a path, cycle,
+Petersen graph, and a seeded bounded-degree graph at three values of
+`delta`, for 12 graph/parameter combinations and 96 trace powers.
+Sparse closed-walk enumeration uses an explicit depth-first stack of
+at most `k+1` frames, with no stored matrix powers. The largest discrepancy
+from the independent NumPy matrix-power traces was approximately
+`1.12e-16`. Every tested truncation satisfied the analytic tail bound.
+
+The bound
+
+`rho^(k+1) / ((k+1)(1-rho))`, with `rho=delta/(2+delta)`,
+
+is an error bound for the **normalized** log determinant `(1/N) log det Q`.
+For the unnormalized log determinant, multiply it by `N`. Fixed additive
+accuracy for the normalized statistic gives the stated linear-in-`N`
+arithmetic cost when degree, spectral width, and accuracy are fixed.
+
+An independent exact SymPy check enumerates all 32 edge subsets of a
+weighted four-vertex, five-edge graph. Its 24 forests give the rooted-forest
+sum `18385/1372`, exactly equal to `det(I+(2/7)L)`.
+The full report is `logdet_approximation_results.json`.

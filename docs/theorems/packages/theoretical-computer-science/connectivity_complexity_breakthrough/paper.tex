@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\conn}{\operatorname{Conn}}
+\newcommand{\sat}{\operatorname{\#SAT}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\Gfun}{\mathcal{G}}
+\title{Counting with Connectivity Gates at the New \#SAT Scale\\[4pt]\large Linear-variable parity projection, relative counting, and exact signed interpolation}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the recently catalogued deterministic bounded-width model-counting theorems of Anthropic and OpenAI. We show that arbitrary acyclic circuits of bounded-fan-in Boolean gates, bounded-width CNF predicates, and induced-connectivity predicates can be approximately counted in time
+\[
+ \poly(L,\epsilon^{-1},\log(1/\delta),b)\,
+ 2^{O(B\log\log(B+2)/\sqrt{\log(B+2)})},
+\]
+where $B$ charges one unit per ordinary gate or CNF predicate and one unit per vertex of every connectivity predicate, not per edge or clause; $L$ is explicit input length and $b$ is parameter encoding length. The result allows arbitrary positive and negative uses of connectivity. It improves the exponent scale in the ProveIt connected-set counting report of December 1, 2026, from $n(\log\log n)^{3/2}/(\log n)^{1/4}$ to $n\log\log n/\sqrt{\log n}$. The reduction uses a linear-variable parity projector and known linear-size pairwise-independent hash circuits; parity alone suffices for relative counting. For exact deterministic counting, a signed local-minimum projector works for graphs with bounded induced-path length, and a separate signed interpolation theorem works with a cost depending on the independence numbers of the graph gates. In particular, all connected induced sets of an arbitrary dense $P_t$-free graph, for fixed $t$, can be counted exactly at the same subexponential scale. The theorems extend to connected dominating sets, connected bipartitions, and Boolean combinations of connectivity tests. We also obtain a simultaneous relative approximation of node reliability and unreliability for every common vertex survival probability. The new reductions are proved here; the imported counting and hashing results are used as premises, not reproved.
+\end{abstract}
+
+\section{Overview and quantitative claims}
+All logarithms in complexity bounds are base two. To avoid small-argument conventions, put
+\[
+ \lambda_B=\log_2(B+2),\qquad
+ \ell_B=\log_2(\lambda_B+2),\qquad
+ g(B)=\frac{B\ell_B}{\sqrt{\lambda_B}}.
+\]
+The following table summarizes the results for one or a fixed number of graph predicates on $O(n)$ vertices with $O(n)$ additional ordinary and CNF gates. Input lengths and accuracy/confidence factors are suppressed; all graphs are explicit, and the exact results are deterministic.
+\begin{center}
+\begin{tabular}{@{}p{.43\linewidth}p{.49\linewidth}@{}}
+\toprule
+Problem / restriction & Running time (exponential factor)\\
+\midrule
+ProveIt previous relative counting bound \cite{parent} & $2^{O(n(\log\log n)^{3/2}/(\log n)^{1/4})}$\\[2pt]
+New parity, decision, approximate counting, near-uniform sampling & $2^{O(g(n))}$\\[2pt]
+New exact count, fixed induced-path exclusion & $2^{O(g(n))}$\\[2pt]
+New exact count, independence number $\alpha$ & $2^{O(g(n)(1+\log(\alpha+1)))}$\\[2pt]
+New exact count, $G(n,p)$ with fixed $0<p<1$, with high probability over the input & $2^{O(n(\log\log n)^2/\sqrt{\log n})}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The comparison is an improvement in the stated upper-bound exponent \emph{scale}, not a lower bound on the preceding algorithm. The ratio of those scales is $(\log n)^{1/4}\sqrt{\log\log n}$. For linear clause-density encodings, the sharper imported sparse-CNF theorem removes the $\log\log n$ factor from the new fixed-width exponent. The exact general-graph count is not claimed; the independence-number estimate can be worse than enumeration on some graphs.
+
+The parent report uses a modular projection of constraints, a small-alphabet nonvanishing test and sparse parity hashes, paying a Hamming-ball collision cost and enumerating capped buckets. Our replacement is twofold. First, a connectivity predicate has a parity-valued extension with only a linear number of variables; a selector makes this true even for its complement, with no branching over roots or over graph gates. Second, exact pairwise-independent hashing, implemented with a known linear-size circuit, converts the parity of sufficiently sparse buckets into relative count estimates. No bucket enumeration or weighted fingerprints are needed. The exact algorithms use a different mechanism: integer signed counts, not modular cancellation.
+
+\section{Imported theorems and computational model}
+\begin{theorem}[Imported fixed-width counting, OpenAI \cite{openai}]
+For each fixed $k\ge 2$, exact counting of an explicit $k$-CNF on $N$ declared variables and $m$ clauses takes deterministic bit time
+\[
+ (N+m)^{O_k(1)}2^{O_k(g(N))}
+\]
+and polynomial space. For $m=O(N)$ the bound improves to $(N+m)^{O_k(1)}2^{O_k(N/\sqrt{\lambda_N})}$, with constants also depending on the density bound.
+\end{theorem}
+\begin{theorem}[Imported uniform counting, Anthropic AF-E01 \cite{anthropic}]
+There is one deterministic finite-stack machine, and a universal constant $C$, that, on a normalized width-$k$ CNF with $N\ge 4$ variables and $m\ge2$ distinct clauses, takes at most
+\[
+ 2^{C\min\{km/\sqrt{\log_2 m},\,k^2N\log_2\log_2 N/\sqrt{\log_2 N}\}}
+\]
+steps to compute its exact model count. In particular the second term is uniform in $k$.
+\end{theorem}
+These are taken as stipulated in the question, not asserted as independently verified historical facts. We use the stated OpenAI manuscript bound (including space) for fixed width and the stated uniform Anthropic bound for growing width. A bounded number of tapes or stacks is simulable by a standard bit machine with polynomial overhead, changing only absolute constants in exponential bounds. Any irrelevant variables are factored out as powers of two, duplicate clauses and tautologies are removed, empty clauses and trivial formulas handled directly, and a constant number of forced dummy variables can be added to meet size conventions. Encodings and normalizations cost polynomial time in the explicit formula length. The imported theorem statements and inspected repository versions are identified in the references and companion provenance file.
+
+\begin{theorem}[Imported linear-size pairwise-independent hashing \cite{ikos,brehm,erasure}]
+\label{thm:hash}
+For every $q\ge1$ there is a uniformly polynomial-time constructible Boolean circuit of size $O(q)$ with bounded fan-in computing $h_s:\bits^q\to\bits^q$, with a seed of $O(q)$ independent fair bits, such that $h_s(u)$ is uniform and for all distinct $u,v$ the pair $(h_s(u),h_s(v))$ is uniform on $\bits^{2q}$. The seed is an input of the circuit, so fixing it does not increase size. Consequently, any prefix of length $k\le q$ has uniform and pairwise-independent outputs.
+\end{theorem}
+We use the constant-overhead hash theorem of Ishai, Kushilevitz, Ostrovsky and Sahai, not a dense random binary matrix (which would require a quadratic-size direct encoding). See also the explicitly stated linear-size hash lemma in \cite{erasure} and the bounded-independence construction in \cite{brehm}. The usual constant-factor padding and projection, where needed for admissible construction lengths, preserve pairwise independence and linear size. This use of hashing is not itself new.
+
+\begin{definition}[Linear-budget predicate descriptions]\label{def:desc}
+Fix a constant $a\ge2$. There are $n$ witness bits $x$, possibly $u$ further visible input bits, and an acyclic circuit with three kinds of gates:
+\begin{enumerate}
+\item ordinary Boolean gates of fan-in at most $a$;
+\item CNF-predicate gates, whose output is the truth value of an explicitly listed width-$a$ CNF on literals of earlier wires (no restriction on its number of clauses);
+\item connectivity-predicate gates: an explicitly listed finite simple undirected graph $H$, each vertex $v$ labelled with a literal $l_v$ of an earlier wire. Its output is $1$ iff the vertices with $l_v=1$ induce a nonempty connected graph.
+\end{enumerate}
+Constants can be supplied by fixed gates. The circuit can have a fixed-width hard CNF on visible bits and gate outputs, and acceptance pins. Write $S\subseteq\bits^n$ for the accepted witnesses; assume each accepted witness has at most one choice of the $u$ further input bits satisfying all requirements. (No promise is needed if $u=0$.) Let $B$ be $1+n+u+$ the number of gates $+$ the total number of vertices over graph gates. Let $L$ be the explicit bit length of the description, including every graph edge and every clause. All algorithms are for promised descriptions; no algorithm for checking the uniqueness promise is assumed.
+\end{definition}
+A long OR is the complement of a CNF gate consisting of negated unit clauses. A single bounded-width CNF with arbitrarily many clauses is therefore cheap in this budget. A graph predicate may feed another graph predicate. In particular, requiring its output to be zero is legitimate. The budget counts repeated graph instances separately. It is not the number of distinct underlying vertices if many gates reuse the same graph. All claims for general descriptions below include a polynomial factor in $L$.
+
+\section{A parity-valued truth projector}
+\begin{lemma}[Selector principle]\label{lem:selector}
+Suppose an active gadget on fixed visible inputs has $A$ extensions (or integer signed sum $A$), and an inactive gadget has exactly one extension of weight $+1$. Introduce an active bit $s$ and guessed output $b$ with $b\Rightarrow s$. For unsigned counts the extension count is $A$ if $b=1$ and $1+A$ if $b=0$. For signed counts, assigning an additional sign $(-1)^{s(1-b)}$ gives $A$ if $b=1$ and $1-A$ if $b=0$.
+\end{lemma}
+\begin{proof}
+If $b=1$, only $s=1$ is possible. If $b=0$, the two cases $s=0$ and $s=1$ give respectively $1$ and $A$, with the latter negated in the signed version. Thus modulo two, whenever $A\equiv P\pmod2$ for a bit $P$, the factor equals $\mathbf1_{b=P}$. Over the integers the signed version is the same truth projector when $A=P$ exactly.
+\end{proof}
+
+\begin{lemma}[Local connectivity parity gadget]\label{lem:cut}
+For any graph gate, there is a constant-width CNF gadget with $O(1+|V(H)|)$ auxiliary bits and explicit length polynomial in its graph description. For fixed vertex-selection literals it has precisely one inactive extension; if active, it has zero extensions for the empty selection and $2^{c-1}$ extensions for a nonempty selection having $c$ connected components. Hence its active parity is precisely the gate's truth value.
+\end{lemma}
+\begin{proof}
+Order the vertices $1,\dots,v$. Compute prefix ORs $p_0=0$, $p_i=p_{i-1}\lor l_i$, and root flags $r_i=l_i\land\neg p_{i-1}$ by ordinary gate equivalence clauses. All these bits are uniquely determined, also in the inactive case. The flags select exactly the first selected vertex when nonempty. Require $s\Rightarrow p_v$. For each vertex introduce a color bit $z_i$ and impose the three implications
+\[
+ z_i\Rightarrow s,\qquad z_i\Rightarrow l_i,\qquad z_i\Rightarrow\neg r_i.
+\]
+For each edge $ij$ impose
+\[
+ (\neg l_i\lor\neg l_j\lor\neg z_i\lor z_j),\quad
+ (\neg l_i\lor\neg l_j\lor z_i\lor\neg z_j).
+\]
+When inactive all colors are zero; the helper wires have a unique extension and the clauses hold. When active, all colors in a selected component agree. The component of the root has color zero, every other component is freely colored, and all unselected vertices have color zero. For empty graphs set $p_v=0$. The variable count is linear in vertices even in a complete graph. This is the classical consistent-cut cancellation \cite{cutcount} with a uniquely computed root and a switch.
+\end{proof}
+
+\begin{theorem}[Parity compiler]\label{thm:parity}
+From a description of budget $B$ one can deterministically construct in $\poly(L+B)$ time a width-$\max\{a+1,4\}$ CNF on $O(B)$ variables whose model count modulo two equals $|S|\bmod 2$. The same conclusion holds after any $O(B)$-gate bounded-fan-in Boolean restriction on the witness bits (including pins and fixed hash-bucket conditions).
+\end{theorem}
+\begin{proof}
+Guess every circuit output bit as a visible bit. Ordinary gates have their exact truth table enforced by clauses forbidding each false input/output pattern, using no extra bits and width at most $a+1$. A CNF-predicate gate with clauses $C_j$ uses Lemma~\ref{lem:selector}, with active bit $s$ and guarded clauses $\neg s\lor C_j$. For fixed visible values its active extension count is the predicate bit and its inactive extension count is one. Each connectivity gate uses Lemmas~\ref{lem:selector} and \ref{lem:cut}. Include the original hard clauses, pins and any ordinary Boolean restriction, with equivalence clauses rather than implications for the latter's gate wires.
+
+Fix all visible bits. Every gate's auxiliary variables are private to that gate, even if its output is used by other gates. Thus the product of their extension counts modulo two is one exactly when the entire circuit evaluation is consistent. Otherwise some factor is zero. Summing over visible assignments satisfying the hard clauses and pins yields one contribution for every accepted witness, by acyclicity, uniqueness of deterministic gate evaluation and the promised uniqueness of the additional visible input. The same holds after restriction. The size bound follows by charging $O(1)$ bits per ordinary or CNF gate and $O(1+v)$ per graph gate. Clause count can depend on edges and on all original CNF clauses, but no new bit is needed per such incidence. This distinction is essential for dense inputs.
+\end{proof}
+\begin{corollary}\label{cor:parity}
+Exact parity is deterministically computable in time $\poly(L+B)2^{O(g(B))}$ and polynomial space under the imported fixed-width theorem. If the sum of the original clause lists, hard clause count, and graph edge counts is $O(B)$, the time is $\poly(L+B)2^{O(B/\sqrt{\lambda_B})}$.
+\end{corollary}
+\begin{proof}
+Apply the imported model counter and reduce its integer output modulo two. A linear-size hash restriction preserves the stated linear clause-density condition.
+\end{proof}
+
+\section{Relative counting using only parity}
+\begin{lemma}[Odd buckets estimate the mean]\label{lem:odd}
+Let $C=|S|$. Pad distinct witnesses by zeros to $q$ bits and apply Theorem~\ref{thm:hash}. For the first $k\le q$ hash bits, set $X_k=|\{x\in S:h_s(x0^{q-n})_{[k]}=0^k\}|$, $\mu_k=C2^{-k}$, and $p_k=\Prb(X_k\text{ is odd})$. Then
+\[
+ 0\le \mu_k-p_k\le \mu_k^2.
+\]
+\end{lemma}
+\begin{proof}
+Uniformity gives $\E X_k=\mu_k$. Pairwise independence gives $\E[X_k(X_k-1)]=C(C-1)2^{-2k}\le\mu_k^2$. For every nonnegative integer $X$,
+$0\le X-\mathbf1_{X\text{ odd}}\le X(X-1)$. Take expectations. The argument also covers $k=0$.
+\end{proof}
+
+\begin{theorem}[Relative counting at the bounded-width counting scale]\label{thm:approx}
+Given a promised description, rational $0<\epsilon\le1$ and $0<\delta\le1/2$, a randomized algorithm returns a nonnegative rational $\widehat C$ such that
+\[
+ \Prb\bigl((1-\epsilon)|S|\le\widehat C\le(1+\epsilon)|S|\bigr)\ge1-\delta.
+\]
+If $S$ is empty, it returns zero with certainty. Its worst-case bit time is
+\[
+ \poly(L+B,b,\epsilon^{-1},\log(1/\delta))\,2^{O(g(B))},
+\]
+where $b$ is the combined binary length of the accuracy and confidence inputs. It uses polynomial space in $L+B+b$. Under the density condition of Corollary~\ref{cor:parity}, replace $g(B)$ by $B/\sqrt{\lambda_B}$.
+\end{theorem}
+\begin{proof}
+If $\epsilon\le2^{-n}$, enumerate all witnesses, querying the exact parity compiler with that witness fixed. Since each witness has at most one accepted extension, its parity equals its membership bit. The $2^n$ factor is at most $\epsilon^{-1}$, so the claim follows (this also handles $n=0$). Otherwise define
+\[
+ t=\epsilon/8,\qquad \eta=\epsilon t/64,\qquad
+ K=n+\lceil\log_2(1/t)\rceil.
+\]
+Then $n\le K\le 2n+4$. Use hash output length $q=K$ on padded witnesses. At every $k=0,\dots,K$, take independently
+\[
+ R=\lceil\eta^{-2}\rceil\left\lceil\log_2\frac{4(K+1)}{\delta}\right\rceil
+\]
+seeds and compute the exact parity of the corresponding bucket using Theorem~\ref{thm:parity}. Let $\widehat p_k$ be the fraction of odd buckets. Hoeffding's inequality and a union bound give, with probability at least $1-\delta$,
+\begin{equation}\label{eq:good}
+ |\widehat p_k-p_k|\le\eta\quad\text{for every }k.
+\end{equation}
+Indeed, $2e^{-2R\eta^2}\le\delta/(K+1)$ for the chosen $R$.
+Return zero if no $k$ satisfies $\widehat p_k\ge t/4$; otherwise take the \emph{largest} such $k$ and output $2^k\widehat p_k$.
+
+If $C=0$ then all parities are zero. If $C>0$, set $k_0=\lceil\log_2(C/t)\rceil$. It is in the tested range and $t/2<\mu_{k_0}\le t$. Lemma~\ref{lem:odd} yields $p_{k_0}\ge (1-t)t/2$. On event \eqref{eq:good}, $\widehat p_{k_0}>t/4$ since $t\le1/8$, $\eta\le t/64$. The chosen $k$ is therefore at least $k_0$, and hence $\mu_k\le t$. The selection condition gives $\mu_k\ge p_k\ge t/4-\eta\ge15t/64$. Consequently,
+\[
+ \frac{|\widehat p_k-\mu_k|}{\mu_k}
+ \le\mu_k+\frac{\eta}{\mu_k}
+ \le\frac{\epsilon}{8}+\frac{\epsilon}{15}<\epsilon.
+\]
+Rescaling by $2^k$ proves relative accuracy.
+
+The number of model-counter calls is $O((n+1)\epsilon^{-4}\log((n+1)/\delta))$ outside the enumeration branch, with absolute constants. Each hash circuit has $O(n+1)$ gates, so the compiled formula has $O(B)$ variables, fixed width and polynomial explicit length. Seeds, circuits and counts are processed sequentially; counters and the selected estimate require polynomially many bits in $L+B+b$. Ceilings of logarithms of positive rational inputs can be found by integer comparison to powers of two. The loop bounds hold on every outcome. Under linear incidence density each query still has $O(B)$ clauses. Apply Corollary~\ref{cor:parity}.
+\end{proof}
+
+\begin{corollary}[One-sided decision and witness extraction]\label{cor:decision}
+Nonemptiness can be decided with one-sided error at most $\delta$ in $\poly(L+B,b,\log(1/\delta))2^{O(g(B))}$ time. A witness can be produced, with failure probability at most $\delta$ on nonempty families, in the same bound with a different polynomial. A claimed witness can be verified deterministically within the parity bound.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:approx} at $\epsilon=1/2$ and test whether its output is positive. Empty families cannot yield false positives. For self-reduction, pin one additional witness bit at a time, testing both candidate prefixes with confidence $1-\delta/(2n+2)$, and descend into a prefix reported nonempty; report failure if neither is reported nonempty. The conditional probability guarantee applies to every fixed prefix, even when the prefix was chosen adaptively using earlier independent random bits. Union bound. At a complete witness the count is zero or one by the promise, so the deterministic parity test is a membership test.
+\end{proof}
+
+\begin{corollary}[Near-uniform generation]\label{cor:sampling}
+For nonempty $S$, a randomized sampler in $\poly(L+B,b,\epsilon^{-1})2^{O(g(B))}$ time outputs a distribution on $S$ plus a failure symbol whose total variation distance from uniform on $S$ is at most $\epsilon$.
+\end{corollary}
+\begin{proof}
+If $n=0$, return the empty witness. Otherwise, at each prefix estimate its two child counts using relative tolerance $\theta=\epsilon/(16n)$ and failure probability $\epsilon/(8n)$ each. On success, the estimated child ratio differs from the true ratio by at most $2\theta/(1-\theta)$. Choose the next bit with the estimated ratio rounded to a dyadic probability within $\epsilon/(8n)$, preserving probabilities zero and one. If both estimates vanish, output failure. For every valid prefix the sum of the conditional probability of a bad estimate, the ratio error and the rounding error is at most $\epsilon/n$. Couple the two walks (actual and exact-uniform) using maximal couplings at every common prefix. The probability of divergence over all steps is at most $\epsilon$. No invalid leaf is ever output because empty child families have estimate zero with certainty and rounding preserves zero. The per-step time and space follow from Theorem~\ref{thm:approx}.
+\end{proof}
+
+\section{Exact counts by signed local cancellation}
+Parity cuts kill disconnected sets only modulo two. A different cancellation gives an exact integer projector when short paths suffice. In the following, $d\ge1$ is an integer upper bound on the diameter of every nonempty connected induced subgraph of each graph gate (a singleton has diameter zero). It suffices to assume every graph is induced-$P_{d+2}$-free, where $P_j$ is a path on $j$ vertices: a shortest path is induced, so any distance exceeding $d$ would contain an induced $P_{d+2}$.
+
+\begin{lemma}[Signed local-minimum projector]\label{lem:marker}
+Under the diameter condition, a graph gate has an active signed CNF gadget of width at most $\max\{3,d+2\}$ with $O(1+v)$ bits, one inactive extension of weight $+1$, and active signed sum equal \emph{over the integers} to its connectivity predicate. The explicit gadget is constructible in $(v+2)^{d+O(1)}$ time (or by limiting $d$ to $v$).
+\end{lemma}
+\begin{proof}
+Compute the unique prefix and root helpers as before and require $s\Rightarrow p_v$. Replace colors by marker bits $m_i$, with $m_i\Rightarrow s,l_i,\neg r_i$. For every simple path $P$ of length $1\le h\le d$ from vertex $i$ to a vertex $j<i$, impose the clause
+\begin{equation}\label{eq:path}
+ \neg m_i\ \lor\ \bigvee_{v\in V(P)}\neg l_v.
+\end{equation}
+There are at most $(v+2)^{d+O(1)}$ such paths and the clause has at most $d+2$ literals. Inactive markers are all zero, giving one extension. With nonempty active selection, a nonroot selected vertex is eligible to carry a marker precisely if it cannot reach a smaller selected vertex by an entirely selected path of length at most $d$. All markers are independently free on eligible vertices and forced zero elsewhere.
+
+Give a marker assignment sign $(-1)^{\sum_i m_i}$. If there are $e$ eligible vertices, the signed sum is $(1-1)^e$ (equal to one if $e=0$). If the selection is disconnected, the least vertex of every component other than the root component is eligible, so $e>0$. If the selection is connected, every nonroot vertex has a path to the root of length at most $d$, and no marker is eligible. Empty selections cannot be active. This proves the integer projector. The proof for disconnected selections does not require the diameter assumption.
+\end{proof}
+\begin{remark}
+On unrestricted graphs the same gadget exactly tests a stronger ordered property: nonempty selection and every selected nonroot vertex can reach a smaller selected vertex within $d$ selected edges. It need not equal connectivity. For example an induced path whose only smaller vertex reachable from one local minimum is far away can fail the test despite being connected. We do not use this gadget as a general connectivity projector without the diameter hypothesis.
+\end{remark}
+
+\begin{lemma}[Signed counts reduce to two unsigned counts]\label{lem:sign}
+A CNF with sign $(-1)^{\sum_j t_j}$ attached to $O(B)$ Boolean bits or local constant-size Boolean functions can be evaluated as a signed sum using two ordinary exact CNF counts. This adds $O(B)$ variables and width at most three beyond the original width.
+\end{lemma}
+\begin{proof}
+Introduce one output for each local sign bit not already a variable. Compute the XOR of the sign bits by a chain of two-input XORs with exact truth-table clauses. Every original satisfying assignment has one extension to these wires. Count separately the formulas in which the final parity bit is zero and one, and subtract. If the list is empty its parity is fixed zero.
+\end{proof}
+
+\begin{theorem}[Exact counting on short-induced-path graphs]\label{thm:diam}
+For descriptions satisfying the diameter condition with fixed $d$, exact integer counting of $S$ is deterministic in $\poly(L+B)2^{O(g(B))}$ bit time and polynomial space. More generally, with supplied $d$ (capped at the maximum graph order, with minimum one) the uniform bound is
+\[
+ \poly(L+B)2^{O((\max\{a+1,4,d+2\})^2g(B)+(d+1)\lambda_B)}.
+\]
+In particular the time is $\poly(L+B)2^{o(B)}$ if $d=o(\lambda_B^{1/4}/\sqrt{\ell_B})$.
+\end{theorem}
+\begin{proof}
+Use the compiler of Theorem~\ref{thm:parity}, now with Lemma~\ref{lem:marker} in place of the color gadget, and the signed selector of Lemma~\ref{lem:selector} for both types of predicate. For each fixed visible assignment, each gate contributes exactly $\mathbf1_{b=P}$ over the integers, and private variables imply a product of these signed sums. Summing over visible assignments gives $|S|$ exactly. There are $O(B)$ sign bits (markers and one sign per selector) and $O(B)$ variables overall; apply Lemma~\ref{lem:sign}. The width is at most $k=\max\{a+1,4,d+2\}$. For fixed $d$ the path enumeration and full formula length are polynomial in $L+B$, so the fixed-width counter gives the first claim including its space bound. For variable $d$, construction, encoding and normalization take at most $\poly(L+B)(B+2)^{O(d+1)}$ time, and the uniform Anthropic theorem with its variable term gives $2^{O(k^2g(B))}$ time for each count. The stated sufficient condition on $d$ makes both exponents $o(B)$. We make no growing-width polynomial-space claim independent of the potentially large explicit path list.
+\end{proof}
+\begin{corollary}
+For any fixed $t\ge3$, the number of nonempty connected induced subsets of a $P_t$-free $n$-vertex graph can be computed deterministically in $2^{O(g(n))}\poly(L+n)$ time and polynomial space. The same is true of connected dominating sets, connected vertex covers and connected bipartitions within this graph class.
+\end{corollary}
+\begin{proof}
+Use $d=t-2$; the descriptions of the applications are given in Section~\ref{sec:apps}.
+\end{proof}
+
+\section{Exact counts by a component polynomial}\label{sec:interpolation}
+The following method applies to arbitrary graph gates, and the performance is controlled by the number of components that any selection can have, rather than by its diameter. The single-graph component-count polynomial is classical \cite{tittmann}; here we use its rooted variant, signed complement factors for circuit composition, and bounded-width model counting at positive integer evaluations. Let $H_j$ denote the graph of gate $j$, and let $\alpha(H)$ be its independence number, zero for the empty graph. Set
+\[
+ D=\sum_j\max\{0,\alpha(H_j)-1\}.
+\]
+Any induced subgraph has at most $\alpha(H_j)$ components: choose a single representative from each component to obtain an independent set of $H_j$. This is true for every guessed visible assignment, not just valid circuit evaluations.
+
+\begin{lemma}[Colored component polynomial]\label{lem:colorpoly}
+There is a polynomial $F(Q)\in\mathbb Z[Q]$ of degree at most $D$ such that $F(0)=|S|$. At any positive integer $q$, $F(q)$ is the signed count of a constant-width CNF on $O(B(1+\log(q+1)))$ variables and of length polynomial in $L+B+\log(q+1)$.
+\end{lemma}
+\begin{proof}
+For the graph projector use $q$ colors $0,\dots,q-1$, each encoded by $\lceil\log_2 q\rceil$ bits, with a comparator enforcing the range via $O(1+\log q)$ ordinary gates per vertex. At $q=1$ no color bits are needed. Enforce componentwise equality by the guarded edge clauses of Lemma~\ref{lem:cut} bit by bit. Force colors of unselected vertices, the root and all inactive vertices to zero. The prefix helpers and range-check helpers have unique extensions when legal. Active empty selections have no extension, inactive selections always have one, and active nonempty selections with $c$ components have exactly $q^{c-1}$ extensions. Use the signed selector on the output. CNF predicates also use signed selectors and ordinary gates remain deterministic.
+
+For every fixed visible assignment $w$, let
+\[
+ A_j(w;Q)=\begin{cases}
+ 0,&\text{selection at gate $j$ is empty},\\
+ Q^{c_j(w)-1},&\text{otherwise}.
+ \end{cases}
+\]
+Its graph-gate factor is $A_j$ if the guessed output is one, or $1-A_j$ if zero. Other gates contribute constants zero or one. The sum over visible assignments passing the hard requirements of the product of all factors is an integer polynomial $F(Q)$. The degree of each product is bounded by $D$, including inconsistent guesses. At zero, interpreting $Q^0$ as the constant one, each $A_j$ is exactly the connectivity bit. The selector therefore gives a truth projector, so $F(0)=|S|$ by the same uniqueness proof as before. At positive $q$, the described CNF evaluates each factor's integer signed value; private auxiliary variables ensure products and sums are valid. There are $O(B)$ sign bits, and the comparator and color gates need only the stated number of variables. Clause widths are bounded by $\max\{a+1,4\}$.
+\end{proof}
+
+\begin{theorem}[Independence-sensitive exact counting]\label{thm:alpha}
+For any description, there is a deterministic exact counting algorithm of time
+\[
+ \poly(L+B)\,2^{O(g(B)(1+\log(D+1)))}
+\]
+and polynomial space. Thus a sufficient condition for a $\poly(L+B)2^{o(B)}$ bound is $\log(D+1)=o(\sqrt{\lambda_B}/\ell_B)$. An upper bound on $D$ (capped at $B$) can be used instead, or $D$ itself can be computed within the displayed bound.
+\end{theorem}
+\begin{proof}
+Compute $F(i)$ at integers $i=1,\dots,D+1$ using Lemmas~\ref{lem:colorpoly} and \ref{lem:sign}. The finite difference identity $\Delta^{D+1}F(0)=0$ gives
+\begin{equation}\label{eq:interp}
+ F(0)=\sum_{i=1}^{D+1}(-1)^{i-1}\binom{D+1}{i}F(i).
+\end{equation}
+For $D=0$ this says $F(0)=F(1)$. Since $D\le B$, all evaluations have $N=O(B(1+\log(D+1)))$ variables, and $g(N)=O(g(B)(1+\log(D+1)))$ for this range of $N$. Formula lengths are polynomial in $L+B$. Signed counts have $O(N+1)$ bits in magnitude; binomial coefficients have $O(D+1)$ bits, so the sum can be accumulated using polynomial space.
+
+To obtain $D$, compute every $\alpha(H_j)$ by searching over cardinalities $r=0,\ldots,v_j$. Independence is the hard 2-CNF of clauses $\neg x_u\lor\neg x_v$ for each edge; the cardinality test uses a balanced tree of binary adders of $O(v_j)$ gates (at level $h$, $O(v_j/2^h)$ adders of width $O(h)$). Use the fixed-width model counter and check whether the count is positive. This takes polynomially many calls on $O(B)$ variables, hence at most $\poly(L+B)2^{O(g(B))}$ time and polynomial space. This cost is absorbed by the claimed bound.
+\end{proof}
+
+\begin{corollary}[Dense random inputs]\label{cor:random}
+For fixed $p\in(0,1)$, a graph $G\sim G(n,p)$ satisfies $\alpha(G)=O(\log n)$ with probability tending to one. Hence for a single such graph, the exact counting algorithms for the applications of Section~\ref{sec:apps} take $\poly(L+n)2^{O(n(\log\log n)^2/\sqrt{\log n})}$ time with probability tending to one over the graph. The algorithms themselves are deterministic and correct on every graph.
+\end{corollary}
+\begin{proof}
+For $r=\lceil c\log_2 n\rceil$, the union bound gives
+$\Prb(\alpha(G)\ge r)\le \binom nr(1-p)^{r(r-1)/2}$, tending to zero when $c>2/\log_2(1/(1-p))$. A fixed number of gates using that graph (including gates selecting complements of vertex sets) has $D=O(\log n)$. Apply Theorem~\ref{thm:alpha}. The probability is a property of the input distribution, not a failure probability of the exact counting algorithm.
+\end{proof}
+
+\section{Applications}\label{sec:apps}
+All the following descriptions use budget $B=O(n)$ on explicit $n$-vertex graphs, even with quadratically many edges. Ordinary gate count, CNF gate count, and graph-vertex budget are counted separately. Let $x_v$ be the witness bit for vertex $v$.
+\begin{itemize}
+\item \textbf{Connected induced sets and vertex covers.} Require one graph gate to be true; for vertex covers require also the CNF $\bigwedge_{uv\in E}(x_u\lor x_v)$.
+\item \textbf{Connected dominating sets.} For each vertex $v$, require the OR $\bigvee_{u\in N[v]}x_u$, implemented by a unit-clause CNF and a NOT gate. Require connectivity. This is $O(n)$ gates even for dense neighborhoods.
+\item \textbf{Connected bipartitions.} Require both the graph gate on $x_v$ and the graph gate on $\neg x_v$ to be true. Count ordered bipartitions, or require $x_1=1$ to count unordered bipartitions exactly once. For $n=0$ use count zero.
+\item \textbf{Inclusion-minimal dominating sets that are connected.} First require domination. For each $v$, form the bit $t_v$ for the width-two CNF $\bigwedge_{i,j\in N[v],\,i<j}(\neg x_i\lor\neg x_j)$. Under domination, $t_v=1$ iff exactly one selected vertex lies in $N[v]$. For each selected $i$ require $\bigvee_{v:i\in N[v]}t_v=1$. These are $O(n)$ gates and express the private-neighbor characterization of inclusion-minimal dominating sets: deleting a selected vertex preserves domination iff it has no private neighbor. The explicit clause list may be cubic. Require connectivity in addition. This does \emph{not} count inclusion-minimal sets among connected dominating sets, a different condition.
+\item \textbf{Boolean combinations of layer connectivity.} For a fixed number of explicit graphs on the same $n$ vertices, count subsets satisfying any fixed Boolean combination of their connectivity and disconnection conditions, with the same bounds. More generally the budget theorem allows a growing number of tests when the total graph-vertex budget remains small, including nesting through earlier outputs.
+\end{itemize}
+Cardinality constraints in all these applications can be encoded by the balanced adder construction in Theorem~\ref{thm:alpha}, using $O(n)$ gates. So can vertex membership pins. The approximation and sampling results apply to arbitrary explicit graphs; the exact results apply with the stated path or independence conditions. When $d$ is fixed and all graph degrees are bounded, the number of enumerated short paths is $O(n)$; thus the exact short-path algorithm also achieves the improved linear-density exponent provided the other clause lists have linear size. For connected dominating sets on bounded-degree graphs the parity compiler indeed has linear density. The same argument applies to the minimality encoding on bounded-degree graphs.
+
+\subsection{Simultaneous relative reliability and unreliability}
+For a Boolean predicate of $x\in\bits^n$ specified by a deterministic circuit as above (no auxiliary visible inputs, with all requirements absorbed in gates), define $R(p)$ to be its acceptance probability when vertices independently survive with common probability $p$. Its complement probability is $1-R(p)$. For ordinary node reliability take the acceptance predicate to be nonempty induced connectivity; the argument also allows other graph predicates.
+
+\begin{theorem}[Uniform relative reliability approximation]\label{thm:rel}
+In time
+\[
+ \poly(L+B,b,\epsilon^{-1},\log(1/\delta))2^{O(g(B))},
+\]
+output rational Bernstein coefficients $r_0,\dots,r_n\in[0,1]$ defining
+\[
+ \widetilde R(p)=\sum_{j=0}^n\binom nj r_jp^j(1-p)^{n-j}.
+\]
+With probability at least $1-\delta$, simultaneously for every real $p\in[0,1]$,
+\[
+ |\widetilde R(p)-R(p)|\le\epsilon R(p),\qquad
+ |(1-\widetilde R(p))-(1-R(p))|\le\epsilon(1-R(p)).
+\]
+The exact-counting algorithms, under their respective graph hypotheses, compute the exact Bernstein coefficients at their stated asymptotic time scales.
+\end{theorem}
+\begin{proof}
+Let $C_j$ be the accepted count at weight $j$ and $D_j=\binom nj-C_j$ the rejected count. Both are described by circuits of budget $O(B)$, by the cardinality test and pinning the deterministic acceptance output either to one or zero. Use Theorem~\ref{thm:approx} with tolerance $\theta=\epsilon/4$ and failure probability $\delta/(2(n+1))$ on each. Let their estimates be $A_j,B_j$. Set $r_j=A_j/(A_j+B_j)$ if the denominator is positive, and $r_j=0$ otherwise. On the simultaneous good event, $A_j+B_j\ge(1-\theta)\binom nj>0$. Writing $c_j=C_j/\binom nj$, the ratio bound gives
+\[
+ |r_j-c_j|\le \frac{2\theta}{1-\theta}c_j\le\epsilon c_j,
+ \quad
+ |(1-r_j)-(1-c_j)|\le\epsilon(1-c_j).
+\]
+Zero counts are respected. The Bernstein basis functions $\binom njp^j(1-p)^{n-j}$ are nonnegative and sum to one, so both inequalities transfer simultaneously by summation for every $p$, including the endpoints (with $0^0=1$ in the basis). Exact counts give the exact ratios directly. This is a uniform relative statement, including events with exponentially small probabilities; it is not merely an additive Monte Carlo estimate at a fixed $p$.
+\end{proof}
+
+\section{Novelty, limitations and further research}
+The closest internal comparison is \cite{parent}, which explicitly obtains the older relative-counting exponent and identifies removing its collision penalty and exact counting as directions for extension. The present argument supplies a concrete solution to the former at the fixed-width model-counting scale, and exact algorithms on two classes (with parameter-dependent bounds). Classical consistent cuts and pairwise-independent hashing are known; related use of linear-size hashing in subexponential projected counting appears in \cite{erasure}, which also uses complementary layer estimates and normalization for a different reliability problem. The single-graph component polynomial itself is classical \cite{tittmann}. The contribution claimed here is their combination with a compositional connectivity truth projector, a direct odd-bucket estimator, and two exact signed extensions. The signed local-minimum argument and the component polynomial do not depend on the hash theorem. These are candidate novel results and proofs relative to the stipulated source theorems; a focused source search is not a certification of global priority. We do not claim a new proof of the imported \#SAT result, a breakthrough in unconditional SAT complexity, or exact subexponential counting for unrestricted dense graphs. No new Lean formalization is claimed. The accompanying finite regressions check the reductions on small instances; they are not a replacement for the proofs or an implementation of the imported asymptotic counter/hash circuit.
+
+Three questions arise naturally. First, can the interpolation argument be compressed to avoid the $\log(D+1)$ factor, using graph-specific low-degree information or an exact sign gadget for arbitrary induced connectivity? Second, can linear-size hashing be replaced by an explicit small deterministic family of parity restrictions that suffices for relative counting or at least nonemptiness? Third, can a direct compiler handle minimality under \emph{connected} domination, without charging a separate $n$-vertex graph predicate for every possible deletion? The answers would expand the exact or deterministic scope of the current results.
+
+\begin{thebibliography}{9}\small
+\bibitem{parent} ProveIt, \emph{Connected counting research}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/ed8b97f3ff88035ab98adce4edabb26c57fe75cc/docs/theorems/packages/theoretical-computer-science/connected_counting_research/paper.tex}{Inspected TeX at pinned commit}.
+\bibitem{anthropic} Anthropic formal-math, exact $k$-CNF counting, main result AF-E01 in the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/ed8b97f3ff88035ab98adce4edabb26c57fe75cc/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{ProveIt web catalog}; \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{upstream Lean statement}.
+\bibitem{openai} OpenAI math, \emph{The Exponential Time Hypothesis is False}, October 25, 2026, theorem 378.1, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/ed8b97f3ff88035ab98adce4edabb26c57fe75cc/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time/378.1-the-exponential-time-hypothesis-is-false.md}{catalogued theorem}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/main_full_version.tex}{upstream manuscript source}.
+\bibitem{ikos} Y.~Ishai, E.~Kushilevitz, R.~Ostrovsky, A.~Sahai, Cryptography with Constant Computational Overhead, STOC 2008, pp.~433--442. \href{https://doi.org/10.1145/1374376.1374438}{DOI}; \href{https://web.cs.ucla.edu/~rafail/PUBLIC/91.pdf}{author copy}.
+\bibitem{brehm} Brehm, Ishai and Resch, Fast Bounded-Independence Functions and Their Duals, ITC 2026. \href{https://doi.org/10.4230/LIPIcs.ITC.2026.8}{DOI}.
+\bibitem{erasure} \emph{A subexponential algorithm for the erasure logical error rate of sparse stabilizer codes}, November 2026, especially the linear-size pairwise-independent hashing lemma. \href{https://aixiv.science/abs/aixiv.261111.000006}{Preprint record}.
+\bibitem{cutcount} M.~Cygan et al., Solving Connectivity Problems Parameterized by Treewidth in Single Exponential Time, FOCS 2011. \href{https://arxiv.org/abs/1103.0534}{arXiv:1103.0534}.
+\bibitem{tittmann} P.~Tittmann, I.~Averbouch, J.~A.~Makowsky, The Enumeration of Vertex Induced Subgraphs with Respect to the Number of Components, European Journal of Combinatorics 32 (2011), 954--974. \href{https://doi.org/10.1016/j.ejc.2011.03.017}{DOI}.
+\end{thebibliography}
+\end{document}

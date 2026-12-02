@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[letterpaper,margin=0.96in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Exact common bases below the exponential scale},pdfauthor={AI-assisted research note},pdfsubject={Conditional exact algorithms for determinant partition functions}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Exact common bases and determinant partition functions}\fancyhead[R]{Research note}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\hh}{\mathsf h}
+\newcommand{\RR}{\mathcal R}
+\title{Exact common bases below the exponential scale\\[4pt]\large A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests}
+\author{AI-assisted research note and reproducibility supplement}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the Boolean tensor-contraction theorem in the October 25, 2026 OpenAI manuscript catalogued in ProveIt. We prove a deterministic, polynomial-space compiler for sums of products of determinants of Boolean-selected submatrices, with running time $\poly(L+s)2^{O(s/\sqrt{\log(s+2)})}$, where $s$ measures mask-circuit size, row and column dimensions, coefficient precision, and the entropy of selected matrix entries. In particular, any number of explicitly represented totally unimodular matrices of linear total incidence size admits exact common-base counting in $2^{O(n/\sqrt{\log n})}$ bit time up to polynomial factors. A second compiler eliminates the cost of an $n$-bit ground-set mask: for a fixed number of rank-$r$ regular matroids on $n\le r^{O(1)}$ elements with $O(n)$ nonzeros per matrix, it counts common bases in $\poly(n)2^{O(r\log(2+n/r)/\sqrt{\log(r+2)})}$ time and polynomial space. The proof uses canonical selected-column quantiles, rank-encoded matching choices, and an exact three-part inversion-parity identity. Applications include common spanning trees and co-trees, simultaneous rooted forests, exact product determinantal-point-process normalization, arbitrary local quotas, and bounded-minor nonvanishing tests. The exact two-graph problem is \#P-complete and the three-graph existence problem is NP-complete even for simple cactus graphs with pinned labels. The results are deductions conditional on the catalogued contraction theorem; we do not claim independent verification of that theorem or established literature priority.
+\end{abstract}
+
+\section{Main results and scope}
+Let $\hh(s)=s/\sqrt{\log_2(s+2)}$. The main point is that a determinant is a signed sum over matchings, not a Boolean circuit whose determinant computation must be expanded into thousands of gates. Products of such determinants can be evaluated by a compact signed tensor network even when the selected rows and columns depend on a Boolean assignment. We exploit the exact counting theorem in OpenAI family 378 and the block sign/rank ideas in the ProveIt degree-constrained forest package \cite{eth,forest}. The approximate common-base theorem in family 114 \cite{fpras} is a complementary result for two matroids accessed by oracles, not an exact counting algorithm.
+
+Here are the principal specializations. All time bounds are bit bounds with polynomial working space, and suppress polynomial factors in the explicit input length.
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.49\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+\toprule
+Problem & New guaranteed exponential factor \\
+\midrule
+Common bases of sparse totally unimodular (TU) matrices, total dimensions and nonzeros $O(n)$ & $2^{O(\hh(n))}$, exact deterministic \\
+Common bases of a fixed number of rank-$r$ TU matrices, $n\le r^{O(1)}$, each with $O(n)$ nonzeros & $2^{O(r\log(2+n/r)/\sqrt{\log(r+2)})}$, exact deterministic \\
+Common spanning trees/co-trees, or rooted forests, with sparse Boolean filters & $2^{O(\hh(s))}$, $s$ the total incidence and filter size \\
+Products of sparse integer principal minors, including constrained determinantal measures & $2^{O(\hh(s))}$, with output precision included in $s$ \\
+Simultaneous nonvanishing of square minors of bounded absolute determinant & Same compiler, a constant-factor blowup for fixed bound \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are representation-sensitive algorithms. In particular, ``regular matroid'' here means that an explicit TU matrix is supplied (or that the graph incidence representation described below is available). We do not assert a corresponding bound for arbitrary independence oracles, or for arbitrary dense representations measured only by rank. The first and second rows use different encodings; the rank-sensitive one dispenses with a primary variable per ground-set element. All results are conditional on the single imported tensor theorem stated next, as requested.
+
+\section{Imported input and elementary sign identity}
+\begin{theorem}[Imported Boolean tensor contraction]\label{thm:import}
+Fix positive constants $C,A,b$. Let $s\ge2$ be an integer. A bipartite multigraph has at most $Cs$ edges (each carrying one Boolean bit), at most polynomially many vertices in $s$, and maximum degree at most $\lceil s^{9/10}\rceil$. Its vertex entries lie in
+\[
+ \RR_{p,\ell}=(\Z/2^p\Z)[V]/(V^\ell),\qquad 1\le p,\ell\le Cs.
+\]
+Let $\mathcal L$ be the graph and tensor-description length. Suppose every entry can be evaluated uniformly in time $(s+\mathcal L)^b2^{A s^{9/10}}$ and polynomial space. The contraction (sum over edge bits of the product of vertex entries) can be computed deterministically in $(s+\mathcal L)^{O(1)}2^{O(\hh(s))}$ bit operations and polynomial space.
+\end{theorem}
+This is Theorem \texttt{thm:tensor-contraction} in the quantitative-reduction appendix of \cite{eth}. The polynomial precision bound matters; we will never apply it with an unspecified field or unbounded precision. The imported result is accepted here rather than reproved. Logarithm bases affect only absolute constants.
+
+\begin{lemma}[Three-part inversion identity]\label{lem:sign}
+Let $E$ be a finite set with two total orders $<_{R}$ and $<_{C}$. Divide each order into consecutive blocks, and write $R_i,C_j$ for their blocks. For a subset $F\subseteq E$, let $a_{ij}=|F\cap R_i\cap C_j|$. Define $I_i$ to count inverted unordered pairs of elements of $F\cap R_i$ (pairs ordered differently in the two total orders). Define $J_j$ to count inverted pairs in $F\cap C_j$ whose first-order blocks are different. Then the total inversion number satisfies the integer identity
+\[
+ I(F)=\sum_i I_i+\sum_j J_j+\sum_{i<i',\ j>j'} a_{ij}a_{i'j'}.
+\]
+In particular its sign depends on block-local signs and the parities of the cell counts.
+\end{lemma}
+\begin{proof}
+Every inverted pair has either the same first-order block, different first-order blocks but the same second-order block, or different blocks in both orders. The first two cases contribute to the indicated local terms, and do not overlap. In the third case, orient the pair by increasing first block; the second block must decrease. Each ordered pair of such cells contributes the product of their counts. These three classes exhaust the pairs.
+\end{proof}
+For a matrix entry $e=(u,v)$ the orders are lexicographic by $(u,v)$ and $(v,u)$. When $F$ is a matching, all its row and column indices are distinct. The sign in the determinant of the submatrix on those rows and columns (both sorted) is exactly $(-1)^{I(F)}$. With many matrices, prefix both orders by the matrix index: there are no inversions between copies. The lemma is an instance of the block sign identity already used in \cite{forest}; the new use is to compile arbitrary determinant products with variable masks and to couple all copies through a common selected-column set.
+
+\section{A general masked-determinant compiler}\label{sec:general}
+\begin{definition}[Input and parameters]\label{def:input}
+Let $x\in\bits^n$, and let a supplied acyclic Boolean circuit of $g$ gates of fan-in at most two compute an acceptance bit $F(x)$ and a row mask $R_j(x)\subseteq[r_j]$ and column mask $C_j(x)\subseteq[c_j]$ for each of $q$ explicitly given sparse matrices $A_j\in\RR_{p,\ell}^{r_j\times c_j}$. Masks are lists of literals of primary or gate bits, or constants. Each primary bit may carry an arbitrary unary weight $w_i(0),w_i(1)\in\RR_{p,\ell}$. Let
+\begin{align*}
+ Z&=\sum_{x\in\bits^n} F(x)\prod_{i=1}^n w_i(x_i)\prod_{j=1}^q\det A_j[R_j(x),C_j(x)],\\
+ D&=2+n+g+q+\sum_{j=1}^q(r_j+c_j),\qquad M=\sum_{j=1}^q\nnz(A_j),\qquad R=\sum_{j=1}^q\min(r_j,c_j).
+\end{align*}
+A nonsquare submatrix has determinant zero by convention; the empty square has determinant one. The sparse input lists each nonzero position once; duplicate positions can first be combined. Write $L$ for the binary length of the explicit circuit, masks, positions and ring elements. Set $e(R,M)=0$ for $R=0$, and otherwise set
+\[
+ e(R,M)=R\left\lceil\log_2(2+M/R)\right\rceil,\qquad s=D+e(R,M)+p+\ell.
+\]
+If $R=0$ then necessarily $M=0$. Precision and polynomial truncation length are numeric parameters of the complexity bound.
+\end{definition}
+\begin{theorem}[Entropy-sensitive determinant partition function]\label{thm:general}
+Under Theorem~\ref{thm:import}, $Z$ can be computed exactly as an element of $\RR_{p,\ell}$ in $(L+s)^{O(1)}2^{O(\hh(s))}$ deterministic bit time and $(L+s)^{O(1)}$ working space. The constants are absolute, independent of the number of matrices and their ranks. One can instead enumerate the primary assignments in $2^n(L+s)^{O(1)}$ time if this is smaller.
+\end{theorem}
+\begin{proof}
+We give the entire reduction to the imported contraction theorem. Work throughout in the stated ring.
+
+\paragraph{Matching expansion.} For a fixed $x$, a determinant expands over subsets of its nonzero entries which contain exactly one entry in every active row and active column, and no entries in inactive rows and columns. Each such subset is a matching. Its weight is its entry product times its inversion sign. If the active row and column counts differ, there is no such matching, and the expansion gives zero. Empty masks give the empty matching with weight one. Combine the matching sets across all matrix copies into a set $F'$ of positions on the disjoint union of row and column indices, ordered by copy and then by the original index. The signs multiply since there are no cross-copy inversions.
+
+\paragraph{Blocks and records.} Let $B=\lceil D^{3/4}\rceil$. Partition the ordered row indices into consecutive blocks of size at most $B$, and likewise the column indices. Write $k_R,k_C=O(D^{1/4})$ for the numbers of blocks (zero if there are no corresponding indices). The cell pool $E_{ij}$ consists of all input nonzero positions between the two blocks. Put $M_{ij}=|E_{ij}|$. Enumerate arrays of integers $a_{ij}$ satisfying
+\[
+ 0\le a_{ij}\le \min(M_{ij},B),\quad \sum_j a_{ij}\le |R_i|,
+ \quad \sum_i a_{ij}\le |C_j|,\quad \sum_{ij}a_{ij}\le R.
+\]
+The conditions are necessary for any combined matching. Every matching has precisely one record, its array of cell sizes. The number of arrays examined is at most
+\begin{equation}\label{eq:records}
+ (B+1)^{k_Rk_C}=2^{O(D^{1/2}\log(D+2))}.
+\end{equation}
+We process records sequentially, without retaining the others.
+
+\paragraph{Rank wires.} For one record, connect its row-block and column-block tensors by $w_{ij}=\lceil\log_2\binom{M_{ij}}{a_{ij}}\rceil$ Boolean wires. Their bit pattern is the lexicographic rank of a selected $a_{ij}$-subset in a fixed ordering of the cell pool. If $w_{ij}=0$, the subset is unique and can be read from the record; otherwise out-of-range bit patterns give tensor value zero. Subset ranking and unranking use integer binomial coefficients and polynomial-time arithmetic. Each endpoint decodes the same chosen positions. A row-block tensor also receives the mask bits for its rows; a column-block tensor receives the masks for its columns. Constant masks need no wires; a negated mask is read as the complement of its bit.
+
+The row tensor verifies exactly one selected edge at each active row, and zero at every inactive row. On success it multiplies the entries at all its selected positions, and multiplies by $(-1)^{I_i}$ from Lemma~\ref{lem:sign}. The column tensor verifies the corresponding column conditions and contributes $(-1)^{J_j}$. The external scalar for the record is
+\[
+ (-1)^{\sum_{i<i',\ j>j'} a_{ij}a_{i'j'}}.
+\]
+Multiplication by this scalar after contraction implements the full sign without requiring a high-degree global tensor. No test depends on a determinant oracle.
+
+\paragraph{Masks, weights, and circuit.} Use one factor for each gate, requiring its output to equal the truth table of its input bits; also impose $F(x)=1$. Attach the unary weights to the primary bits, including a factor identically one if necessary to make an unused bit free. To share one bit over many factors (including mask ports), use a chain of equality tensors: one node for each occurrence, linked to its neighbors and to the occurrence by one edge. The degree is at most three. A variable with a single occurrence uses a unary equality node (both bits accepted). Multiple appearances in a factor may be treated as separate ports or identified. An assignment of the variable extends uniquely along its equality chain, and every nonzero term has all those bits equal. Constants and zero-port factors are handled directly. Acyclicity ensures that every primary assignment has exactly one compatible assignment to all gate outputs. Subdivide each edge once by a binary equality tensor, including rank wires; the resulting graph is bipartite, and the subdivision preserves the contraction.
+
+\paragraph{Identity and no multiplicity loss.} For each record, any term passing the Boolean gates and local row and column tests consists of one primary assignment, its unique gate bits, and one compatible matching in each selected square submatrix. Every cell choice has exactly one rank code. Conversely every such tuple has one record and precisely one assignment to all rank and equality wires. Row contributions contain each selected matrix entry once and the local signs; column contributions contain the remaining local signs. Lemma~\ref{lem:sign} and the external scalar supply the determinant signs, and the primary weights occur exactly once. Therefore summing the signed contractions over all records gives the displayed $Z$. Zero-valued weights do not affect this algebraic identity.
+
+\paragraph{Total wire count.} Put $a=\sum a_{ij}\le R$. The cell pools are disjoint; consequently
+\[
+ \prod_{ij}\binom{M_{ij}}{a_{ij}}\le\binom{M}{a},\qquad
+ \sum_{ij}w_{ij}\le k_Rk_C+\log_2\binom{M}{a}.
+\]
+For $a=0$ the logarithm is zero. Otherwise the estimate $\binom{M}{a}\le(eM/a)^a$, together with monotonicity of $u\log(eM/u)$ for $0<u\le M$, yields $\log_2\binom{M}{a}=O(e(R,M))$ when $R\le M$. If $R>M$, use the bound $M\le R$. The number of mask occurrences, gate ports, and weight ports is $O(D)$. Equality chains and subdivisions cost a constant factor per occurrence. Thus the total edge count is $O(D+e(R,M))=O(s)$, and the number of vertices is polynomial in $s$.
+
+\paragraph{Maximum degree.} For a row block, the number of selected entries is at most $B$, and each rank length obeys $w_{ij}\le 1+a_{ij}\log_2(M+1)$. The row degree is therefore $O(k_C+B\log(M+2)+B)$; the column bound is symmetric. Since $M\le\sum_j r_jc_j\le D^2$, this is $O(D^{3/4}\log(D+2))=o(D^{9/10})$. The other tensors have constant degree. This proves the required degree bound for sufficiently large $D$ (or by increasing the size parameter by a fixed factor); finitely many smaller $D$ can be evaluated directly in polynomial time in ring precision and input length. Note that no bound on the input degrees of individual rows or columns was needed. Each entry evaluator decodes ranks, counts inversions by comparing selected pairs, and carries out polynomially many ring operations, all in polynomial time and space in $s+L$. The network descriptions also have polynomial length in $s+L$.
+
+\paragraph{Time and space.} Apply Theorem~\ref{thm:import} to each record with the size parameter $s$ (fixed-factor inflation if needed). The logarithm of the number of records in \eqref{eq:records} is $o(\hh(D))$ and hence $O(\hh(s))$. This proves the time bound. The records, descriptions, each contraction workspace, and the modular accumulator can all be reused, so the space bound is polynomial. The alternative enumeration computes each determinant over the commutative ring by a division-free polynomial-time algorithm (e.g. Berkowitz); thus $2^n$ times a polynomial is also valid.
+\end{proof}
+
+\begin{remark}[A simpler no-record compiler for sparse inputs]\label{rem:simple}
+One can replace rank codes by one selection bit per nonzero. For each row and column, enforce that the selected incident bits sum to its mask (0 or 1) using a chain of partial sums in $\{0,1\}$; the ternary constraint is $u+z=v$ over the integers, and the extension is unique. For the sign, order the \emph{entries} rather than the row/column vertices, split each order into blocks of size $\lceil M^{2/3}\rceil$, and send one parity bit per nonempty cell. The row sign tensor checks the cell parities, the column sign tensor excludes pairs in the same row block, and one global tensor computes the third term of Lemma~\ref{lem:sign} modulo two. All sign tensors have degree $O(M^{2/3}+1)$, total wires $O(D+M)$, and their evaluators are polynomial. This gives the slightly weaker size parameter $D+M+p+\ell$ in a single contraction without records. Partitioning entries avoids the need to condition on high-degree rows. The reference implementation checks both versions of the sign identity; the rank-sensitive theorem uses the stronger record construction.
+\end{remark}
+
+\section{From residues to exact counting}\label{sec:exact}
+\begin{lemma}[Output precision]\label{lem:precision}
+For integer matrices and integer unary weights in Definition~\ref{def:input}, set
+\[
+ U=2^n\prod_i\max(1,|w_i(0)|,|w_i(1)|)
+ \prod_{j=1}^q\prod_{u=1}^{r_j}\max\Bigl(1,\sum_v|(A_j)_{uv}|\Bigr).
+\]
+Then $|Z|\le U$. Taking $p=1+\lceil\log_2(U+1)\rceil$ and $\ell=1$ recovers $Z$ uniquely as a signed integer from the residue. For a known nonnegative count bounded by $U_0$, $p=\max(1,\lceil\log_2(U_0+1)\rceil)$ is enough. The same nonnegative or signed bounds may be used coefficientwise for a statistic polynomial if they bound its coefficient absolute values.
+\end{lemma}
+\begin{proof}
+The absolute determinant of any selected square submatrix is at most the product of its row $\ell_1$ norms: expand the product of sums and retain only the bijective selections. Including the other rows with factor at least one only increases the bound. Apply the triangle inequality to the at most $2^n$ primary assignments. The signed residue interval has radius $2^{p-1}>U$ with our choice. The other assertion follows from $2^p>U_0$.
+\end{proof}
+For bounded integer matrix entries and weights, $\log_2 U=O(n+M)$, since $\log(1+Cd)\le O_C(d)$ for an integer row degree $d$. Larger entries are allowed, but their output precision is included in $s$ rather than silently ignored.
+
+\begin{theorem}[Common bases of many explicitly represented regular matroids]\label{thm:tu}
+Let $A_1,\ldots,A_t$ be full-row-rank totally unimodular integer matrices on a common ground set $[n]$, of equal rank $r$. Let a fan-in-two circuit of size $g$ filter subsets by their indicator vectors. Under Theorem~\ref{thm:import}, the number of common bases passing the filter is computable exactly in
+\[
+ L^{O(1)}2^{O\left(\min\left\{n,\hh\left(n+g+t+\sum_j(r+n+\nnz(A_j))\right)\right\}\right)}
+\]
+bit operations and polynomial working space. In particular, if the total displayed size is $O(n)$, the exponential factor is $2^{O(n/\sqrt{\log(n+2)})}$. The number $t$ need not be fixed in this theorem.
+\end{theorem}
+\begin{proof}
+A subset $S$ is a basis of the represented matroid iff it has $r$ elements and the corresponding square minor is nonzero. Under total unimodularity, that minor has determinant $1$ or $-1$ if nonzero. Thus, with the nonsquare convention,
+\[
+ \ind[S\text{ is a common basis}]=\prod_{j=1}^t\det A_j[:,S]^2.
+\]
+Use two copies of each matrix, row masks all one, column masks the subset indicator, and the given filter. The modular count is the true count modulo $2^{n+1}$ and is in $[0,2^n]$. The bound follows from Theorem~\ref{thm:general} and $e(R,M)=O(R+M)$; alternatively enumerate all subsets. All precision and network parameters are polynomial in $L$ for explicit instances. A rank mismatch between the matroids gives zero immediately, and rank zero causes no problem.
+\end{proof}
+
+\begin{theorem}[Simultaneous bounded-minor nonvanishing]\label{thm:bounded}
+In Definition~\ref{def:input}, suppose the matrices have integer entries and, for a given $\Delta\ge1$, every square submatrix selected by a primary assignment has determinant of absolute value at most $\Delta$. Count the accepted assignments for which every selected submatrix is square and has nonzero determinant. Set $S_0=D+M+n$. There is a deterministic exact algorithm with polynomial working space in $L+S_\Delta$ and time
+\[
+ (L+S_\Delta)^{O(1)}2^{O(\min\{n,\hh(S_\Delta)\})},\qquad
+ S_\Delta=O\bigl(\Delta S_0+q\Delta\log(\Delta+1)\bigr).
+\]
+Here $\Delta$ is a numeric parameter; for fixed $\Delta$, $S_\Delta=O(S_0)$ and the working space is polynomial in the explicit input length. The promise is not tested by this algorithm.
+\end{theorem}
+\begin{proof}
+Write $d_\Delta=(\Delta!)^2$ and
+\[
+ Q_\Delta(X)=d_\Delta-\prod_{a=1}^{\Delta}(a^2-X^2)=\sum_{h=1}^{\Delta}c_hX^{2h}.
+\]
+For every integer $|z|\le\Delta$, $Q_\Delta(z)$ equals $d_\Delta$ if $z\ne0$ and zero otherwise. Also $Q_\Delta(0)=0$, so our nonsquare convention is compatible. We compute $d_\Delta^q$ times the desired count without separately enumerating $\Delta^q$ monomials. For each matrix introduce $\Delta$ one-hot primary bits selecting a value $h\in[\Delta]$, enforced by a linear-size exact-one circuit. The selected bit contributes $c_h$ as a unary weight; every unselected bit contributes one. Make $2\Delta$ copies of that matrix. Copies with indices at most $2h$ use its original masks; all later copies have both masks empty and contribute determinant one. Suffix ORs of the one-hot bits give all active flags in $O(\Delta)$ gates, and masking each row and column uses a constant number of gates per copy per mask. The weight of any selection of $h$ is exactly the corresponding monomial, so summing the new primary variables multiplies by $Q_\Delta$ for each matrix. This remains true if the selected submatrix is nonsquare.
+
+The resulting modular sum is the nonnegative integer $d_\Delta^q C$, where $C\le2^n$ is the requested count. Its bit length is $O(n+q\Delta\log(\Delta+1))$. Choose $p$ larger than its upper-bound binary logarithm, recover the residue as a nonnegative integer, and divide by $d_\Delta^q$. Intermediate coefficients can be signed; they are reduced in the ring and impose no larger precision requirement. There are $O(\Delta S_0)$ dimensions, incidences and gates, and the coefficients of $Q_\Delta$ are computable and encodable in polynomial time in $\Delta$. Apply Theorem~\ref{thm:general}, or directly enumerate the original primary assignments and compute their integer determinants. This proves the stated bounds.
+\end{proof}
+The bounded-minor extension is a genuine zero-test compiler for bounded determinant values; the square trick alone would otherwise give a weighted rather than unweighted count. It includes matrices with maximal minors bounded by a fixed $\Delta$ when the masks select only maximal minors, and more general selected-minor promises. It does not give exact common-base counting of arbitrary binary matroids over $\mathbb F_2$: integer lifting does not turn finite-field nonvanishing into a bounded-minor promise.
+
+\section{A rank-sensitive compiler for common bases}\label{sec:rank}
+The primary subset mask of Theorem~\ref{thm:tu} has length $n$. When the rank is much smaller, we can avoid these $n$ bits altogether. The key is that a basis has exactly $r$ selected columns; rather than divide the ground set into fixed equal-size intervals, we divide it at quantiles of the \emph{selected} set.
+
+\begin{theorem}[Rank-sensitive exact common-base counting]\label{thm:rank}
+Fix constants $t,c\ge1$. Let $2\le r\le n\le r^c$ and let $A_1,\ldots,A_t$ be $r\times n$ integer TU matrices of full row rank. Let $M_j=\nnz(A_j)$. A supplied set of required and forbidden labels may restrict the common bases. Put
+\[
+ S=r\left(1+\left\lceil\log_2(2+n/r)\right\rceil+
+ \sum_{j=1}^t\left\lceil\log_2(2+M_j/r)\right\rceil\right).
+\]
+Under Theorem~\ref{thm:import}, the exact number of feasible common bases is computable in deterministic time
+\begin{equation}\label{eq:ranktime}
+ L^{O_{t,c}(1)}2^{O_{t,c}(\min\{\log_2\binom nr+1,\,\hh(S)\})}
+\end{equation}
+and polynomial working space. In the special case $M_j=O(n)$ for every $j$, the exponential factor is at most
+\begin{equation}\label{eq:sparserank}
+ 2^{O_{t,c}\left(r\log(2+n/r)/\sqrt{\log(r+2)}\right)}.
+\end{equation}
+For fixed $t$ this is subexponential in rank whenever $n/r=2^{o(\sqrt{\log r})}$. A histogram by the number of selected labels in any supplied set, and exact prefix counts, obey the same asymptotic bound.
+\end{theorem}
+\begin{proof}
+Take $q=2t$ determinant copies, with the same column order in all of them. For a common basis $T$ the product of their determinants is one. For a nonbasis it is zero. Thus it suffices to sum the signed products of all full-row matchings with exactly the same chosen column set in every copy. We do not include ground-set membership bits.
+
+\paragraph{Unique quantiles.} Set $b=\lceil r^{3/4}\rceil$, $k=\lceil r/b\rceil$. In each matrix copy split rows into $k$ consecutive blocks of sizes $b$ except the last. For the columns, enumerate all increasing $(k-1)$-tuples $u_1<\cdots<u_{k-1}$ in $[n-1]$. They define consecutive intervals ending at $u_1,\ldots,u_{k-1},n$. In every copy we require exactly $b$ chosen columns in each nonlast interval and exactly $r-(k-1)b$ in the last. Also require each $u_i$ to be chosen. If $T=\{v_1<\cdots<v_r\}$, these conditions force $u_i=v_{ib}$, and these choices do satisfy the conditions. Hence each valid column set has a unique cut tuple. No arbitrary selection of a cut can multiply its contribution.
+
+\paragraph{Records and rank codes.} For each copy $a$, row block $i$ and column interval $j$, enumerate the chosen position count $d_{aij}$, satisfying the pool bound, row sums equal to the row-block sizes, and column sums equal to the prescribed interval sizes. Each count lies in $[0,b]$. Between the row tensor for $(a,i)$ and the \emph{shared} column tensor for interval $j$, use $\lceil\log_2\binom{M_{aij}}{d_{aij}}\rceil$ rank wires for the chosen subset of nonzero positions of that cell. Both tensors decode the same list or reject an invalid rank. The shared column tensor receives lists for all copies. Its evaluator checks that in each copy the selected columns are distinct, and that the sets of selected column labels are identical across all copies. It checks the endpoint condition and all required/forbidden labels in its interval. The row tensor checks that every row in its block has one selected entry, and contributes the product of those entries.
+
+\paragraph{Signs and statistic.} Use the local $I_i$ on each row block of each copy, $J_j$ on each copy inside the shared column tensor, and the external scalar from Lemma~\ref{lem:sign} calculated separately for every copy from the counts. The shared column tensor can additionally contribute $V^{|T\cap H\cap C_j|}$ for a fixed set of labels $H$. This is contributed only once, not once per copy. All checks are local to the given interval; the row tests impose perfect row coverage. For every tuple of matchings with the same column set there is exactly one cut tuple and exactly one count array, each selected cell has one rank code, and there are no other choices in this network. The external sign and tensor entries reproduce its determinant-product summand. The sum over records is consequently the required basis count, or its histogram. A required or forbidden label is checked by the shared tensor in its unique interval. Contradictory pins are rejected immediately.
+
+\paragraph{Bounds.} The logarithm of the number of records (cut tuples and count arrays) is
+\[
+ O(k\log n+qk^2\log(r+2))=O_{t,c}(r^{1/2}\log(r+2))=o(\hh(r)).
+\]
+In each copy exactly $r$ positions are chosen, so by disjointness of its cell pools the total number of rank wires over all copies is at most
+\[
+ qk^2+\sum_{a=1}^q\log_2\binom{M_a}{r}=O_t(S),
+\]
+where $M_a$ is the number of positions of that copy. If any $M_a<r$, the count is zero. The maximum degree of a row tensor is $O(k+b\log(rn+2))$, and that of a shared column tensor is $O(q(k+b\log(rn+2)))$ because in each copy at most $b$ positions go to an interval. Since $t,c$ are fixed and $n\le r^c$, this is $O_{t,c}(r^{3/4}\log(r+2))=o(r^{9/10})$. Tensor evaluators decode and inspect the selected positions in polynomial time in $L+S$; they may scan the explicit labels or pins, including those of intervals with no selected positions. The networks are bipartite, with polynomially many tensors. Zero-wire cells have unique choices and are read directly. The ring precision $p=\max(1,\lceil\log_2(\binom nr+1)\rceil)$ suffices for the nonnegative final count or every histogram coefficient; set $\ell=r+1$ for the profile and $\ell=1$ otherwise. Both are $O(S)$. Consequently Theorem~\ref{thm:import} gives time $L^{O_{t,c}(1)}2^{O_{t,c}(\hh(S))}$ per record. The record overhead is absorbed, and polynomial space follows by streaming. Alternatively enumerate all $\binom nr$ subsets and check their minors. If $M_j=O(n)$, $S=O_t(r\log(2+n/r))$, and $\log S\ge\log r$, proving \eqref{eq:sparserank}. The cases $r=0,1$ are directly polynomial-time computable. This proof does not require computing quantiles of an unknown set efficiently: it enumerates a subexponential number of possible quantiles and certifies their uniqueness.
+\end{proof}
+\begin{remark}[Comparison with exponential-in-rank dynamic programming]
+For fixed $t$, another baseline processes columns in increasing order and keeps, for each of the $2t$ determinant copies, the subset of its rows already used. At a chosen column the algorithm chooses one unused row per copy, multiplies by entries and by the sign of the newly created inversions, and updates the row subsets. Skipping a column leaves the state unchanged. This uses $2^{2tr}\poly(L,r)$ time and exponential storage. Thus we do not claim \eqref{eq:sparserank} improves every known or elementary time bound for dense ground sets. Its strongest regime is $n/r=2^{o(\sqrt{\log r})}$ and $M_j=O(n)$, where it is subexponential in rank and uses polynomial space. In particular for $n=\Theta(r)$ the saving is a full $\sqrt{\log r}$ in the exponent. The rank-compressed construction also avoids paying for a primary bit for every ground-set element when $n/r$ grows.
+\end{remark}
+
+\section{Graph, quota, and statistical applications}\label{sec:apps}
+\begin{lemma}[Incidence minors]\label{lem:inc}
+Orient the edges of an undirected loopless graph arbitrarily and form its signed vertex-edge incidence matrix $A$. Let $T$ be a set of selected edge labels and $H$ a set of root vertices. Then
+\[
+ \det A[V(G)\setminus H,T]^2=\ind[(V(G),T)\text{ is a forest with exactly one root in every component}],
+\]
+with the nonsquare convention. In particular, if $G$ is connected and $H$ consists of one prescribed vertex, the right side is the spanning-tree indicator.
+\end{lemma}
+\begin{proof}
+A selected cycle makes the corresponding signed columns linearly dependent, before or after row deletion. If $T$ is acyclic, each component on $v$ vertices has $v-1$ columns and $v-h$ retained rows, where $h$ is the number of roots in that component. Permute rows and columns to group components. When the full matrix is square, a rectangular component block forces rank deficiency unless all components are square: if one has more columns than rows, it is deficient, and if one has fewer, there must be another with more. Thus $h=1$ in every component is necessary. With exactly one root in a tree, the reduced incidence determinant has absolute value one by deleting a nonroot leaf and its unique incident column, inductively down to the empty matrix. Isolated vertices are covered by the empty determinant convention. This proves the identity.
+\end{proof}
+
+\begin{corollary}[Simultaneous rooted forests and mixed tree/co-tree constraints]\label{cor:graphs}
+Let graphs $G_1,\ldots,G_t$ share the same set of $m$ labelled edges (their endpoints and vertex sets may differ). For each graph prescribe a root set or let its root bits be variables, and require either the chosen edge set $T$ or its complement to be a spanning forest with one root per component. An arbitrary supplied Boolean circuit may constrain the edge and root bits. Under Theorem~\ref{thm:import}, the number of admissible assignments to the edge bits and the variable root bits is computable exactly in deterministic time $L^{O(1)}2^{O(\hh(s))}$ and polynomial space, where
+\[
+ s=m+g+\sum_j(1+|V(G_j)|+m).
+\]
+For fixed connected graphs of equal vertex count $r+1$, with one root fixed per graph and no constraints other than pins on the common spanning tree, the rank-sensitive bound \eqref{eq:sparserank} also holds when $m\le r^{O(1)}$. It applies equally to common co-trees by taking complements globally.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:inc} on two copies per graph, with row mask the nonroots and column mask the selected or unselected edge labels as required. There are at most two nonzeros per column. The total number of primary bits, gates, row and column dimensions, and entries is $O(s)$, and the final count is at most two to the number of primary bits. Apply Theorem~\ref{thm:general}. For the rank-sensitive case remove the fixed root row in each connected graph. These incidence matrices are TU: every square submatrix has columns with at most two nonzero entries of opposite signs; if one has at most one nonzero, expand along it, and otherwise the rows sum to zero. Induction proves the TU property. The reduced matrices have rank $r$, and there are at most $2m$ nonzeros each. Invoke Theorem~\ref{thm:rank}; complements simply exchange pins. For variable roots we count assignments to the root sets as stated, not unrooted forests with root multiplicities discarded.
+\end{proof}
+
+\begin{corollary}[Quota constraints, profiles and exact sampling]\label{cor:quota}
+The common-base or graph count can be restricted to arbitrary allowed cardinalities on a family of label subsets $H_1,\ldots,H_a$, at additive size cost $O(a+\sum_i|H_i|)$ in the general compiler. For any supplied $H$, the exact histogram by $|T\cap H|$ has the same exponential bound up to a constant-factor increase of the size parameter. Exact feasibility, witness finding, lexicographic rank/unrank, and exact uniform generation of a nonempty feasible family have the same exponential time bounds up to polynomial factors (expected time for sampling). The rank-sensitive bound retains its stated size for pins and a single histogram, but not for arbitrary additional quota circuits.
+\end{corollary}
+\begin{proof}
+A balanced binary adder tree counts $d$ bits using $O(d)$ bounded-fan-in gates: level $h$ uses $O(d/2^h)$ adders of $O(h+1)$ bits, and the sum is $O(d)$. Pad to a power of two if necessary. A binary decision tree/multiplexer of $O(d+1)$ gates tests the prescribed membership table of allowed totals. The conjunction of all these tests gives the filter circuit. For the histogram, work over $\RR_{p,\ell}$ with $\ell=|H|+1$ (or $r+1$ for bases); a selected label in $H$ contributes a factor $V$. In the rank-sensitive network it is contributed by the corresponding shared column tensor. Each coefficient is a nonnegative count bounded by the same modulus as the total. The polynomial truncation is harmless since the total statistic degree is at most the stated maximum. Adding pins preserves the respective size bounds. For rank/unrank, conditional counts for successive primary bits split the ordered family into two intervals, giving an exact algorithm using linearly many calls. For sampling, draw a uniform integer in the interval of ranks by rejection from unbiased bits and unrank it. The expected number of rejection attempts is less than two except for the trivial singleton case, and no enumeration of the family is needed.
+\end{proof}
+
+\begin{corollary}[Product determinantal measures]\label{cor:dpp}
+Let $K_1,\ldots,K_t$ be integer positive semidefinite $n\times n$ matrices, with entries bounded in absolute value by a fixed constant. For a Boolean filter $F$ of size $g$, compute
+\[
+ Z_F=\sum_{T\subseteq[n]}F(\ind_T)\prod_{j=1}^t\det K_j[T,T].
+\]
+Under Theorem~\ref{thm:import} this is an exact deterministic computation in $L^{O(1)}2^{O(\hh(s))}$ time and polynomial space for $s=n+g+t+\sum_j(n+\nnz(K_j))$. If $Z_F>0$, the corresponding normalized distribution on subsets can be sampled exactly with expected time of the same order up to polynomial factors. The full cardinality distribution is also available.
+\end{corollary}
+\begin{proof}
+Use the same Boolean masks on rows and columns of each matrix. Positive semidefiniteness implies every principal minor is nonnegative. The bound of Lemma~\ref{lem:precision} has binary logarithm $O(n+\sum_j\nnz(K_j))$ for bounded entries, so the precision fits the stated size. For profiles use $V$ as in Corollary~\ref{cor:quota}. For sampling, regard the integer weight of a subset as its multiplicity and use conditional total weights instead of conditional counts. Unranking a uniform integer in $[0,Z_F-1]$ gives each subset exactly its normalized weight. This is a product of unnormalized determinantal $L$-ensemble weights, not a claim that their normalized intersection is itself a determinantal point process. Rational kernels of arbitrary precision require a separate bit-budget analysis or clearing denominators, and are not covered by this stated specialization.
+\end{proof}
+
+\section{A hardness boundary in a very restricted graph class}
+\begin{theorem}[Hardness with simple cactus graphs and pins]\label{thm:hard}
+Exact common spanning co-tree counting with required/forbidden edge labels in two connected simple cactus graphs is \#P-complete under polynomial-time counting reductions, even when every graph has maximum degree four. Equivalently, counting common spanning trees with the complementary pins is \#P-complete. For three such graphs, existence of a common pinned spanning co-tree (or tree) is NP-complete.
+\end{theorem}
+\begin{proof}
+We give a parsimonious construction from simultaneous partition transversals. Suppose a finite ground set $E$ is partitioned into nonempty blocks $P_1,\ldots,P_b$. For each block of size $d$, create a simple cycle of length $\max(3,d)$ whose edges carry its original labels plus $\max(0,3-d)$ dummy labels. Join consecutive cycles at a single identified vertex, using distinct articulation vertices on every internal cycle. This makes a connected simple cactus of maximum degree four. For several partitions of the same $E$, take a common dummy-label set of cardinality the largest number of padding labels needed by any partition. In each graph use as many as needed for cycle padding, and put the remaining dummy labels on a path attached at a nonarticulation vertex of an end cycle. All graph edge sets now have exactly the same labels. Forbid every dummy label in the chosen co-tree (equivalently require it in the spanning tree). A spanning tree contains every bridge and omits exactly one edge from each cycle. Therefore its co-tree consists of exactly one original label per partition block, with no other choices. This is a bijection and holds simultaneously across all the partitions. The number of additional labels and vertices is linear in the explicit partition sizes; the construction also handles singleton and two-element blocks. Instances with an empty required block are known to have zero transversals and can be mapped to a fixed infeasible pinned instance.
+
+For a bipartite graph with equal-sized parts, take $E$ to be its edges, and the two partitions to group edges by their left and right endpoints. The simultaneous transversals are exactly its perfect matchings, whose number is \#P-complete by Valiant's permanent theorem \cite{valiant}. The construction preserves the count. Membership in \#P follows by guessing one subset and verifying tree status and pins in polynomial time. Similarly the edges of a three-partite three-uniform hypergraph partition by each coordinate. Simultaneous transversals are precisely perfect three-dimensional matchings, an NP-complete problem \cite{karp}. The construction preserves existence and the witness, and membership in NP is immediate. If a part has an isolated vertex the original answer is zero; the fixed infeasible pinned instance can for example be a triangle whose co-tree is forbidden to use all three labels. This completes both reductions.
+\end{proof}
+The hardness statements are classical reductions in a convenient graph form, not separations such as $\mathsf{P}\ne\mathsf{NP}$. They show that our conditional algorithms apply to exact counting and decision problems that are hard even on extremely simple individual graph factors. In contrast, existence of a common basis of two matroids is already polynomial-time solvable by matroid intersection, and the recently catalogued family 114 gives a polynomial randomized relative approximation for its count. We improve neither of those polynomial-time results. We address exact counting, additional filters, and arbitrarily many explicit factors; the three-factor case crosses the NP-hardness boundary.
+
+\section{Source audit, limitations, and further questions}
+\paragraph{What is inherited.} The upstream Boolean contraction theorem is the sole nonclassical complexity premise. We inspected both the top-level theorem catalog and its web subtree, in particular the Anthropic fixed-width CNF and thin-product statements, OpenAI families 378 and 114, and the ProveIt degree-constrained forest and related counting packages. The forest package already gives a density-sensitive signed tensor algorithm for one forest problem, including the three-part sign factorization and subset-rank encoding. Those are not new here. Our contributions are their use for arbitrary Boolean-masked determinant products, a simultaneous bounded-minor indicator compiler without enumerating the product of polynomial monomials, and the quantile-based rank-sensitive common-base construction. The latter synchronizes all determinant copies in shared column tensors and eliminates ground-set membership wires. The comparison with family 114 is exact versus approximate, not a stronger oracle theorem.
+
+\paragraph{Verification scope.} The accompanying Python artifacts enumerate small instances independently using determinant expansions and test the rank-code compiler against direct calculations. They test the combinatorial identities and multiplicities, including empty masks, invalid rank codes, signs, shared column sets, pins, histogram weights, and the bounded-minor polynomial. The reference evaluates Boolean masks directly rather than implementing the gate/equality wiring; it joins per-copy matching sums for the shared column test. See the recorded verification output for the exact finite test counts. They do not implement or independently verify the imported subexponential contraction algorithm. The present proof is a human-readable conditional deduction, not a Lean formalization. The repository's theorem index and targeted prior-art search did not reveal the exact compiler statements; this is a candidate new extension, not a certified claim of first publication or resolution of a previously named open problem. The strongest bounds require the explicit size and sparsity assumptions stated in the theorems.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can the rank-sensitive algorithm be made $2^{o(r)}\poly(L)$ even for all polynomial-density graph or regular-matroid representations, without charging the $r\log(n/r)$ selection entropy? The present proof does not do this.
+\item Can Seymour decompositions of general regular matroids be compiled in near-linear total incidence without being given a sparse TU representation? The finite separator states of 1-, 2-, and 3-sums suggest a route, but a unique-extension proof is needed.
+\item Can the ring-based compiler count finite-field nonvanishing exactly for arbitrary binary matroids? Simple integer lifting and squaring does not suffice, and a bounded-minor assumption is not automatic.
+\item Can one independently formalize Lemma~\ref{lem:sign}, the rank-code bijections, and Theorems~\ref{thm:general} and \ref{thm:rank} in Lean, leaving Theorem~\ref{thm:import} as an explicit premise?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026. ProveIt web family 378. Source snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}; quantitative appendix, Theorem \texttt{thm:tensor-contraction}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Exact theorem source}.
+\bibitem{forest} ProveIt theorem package \emph{Rank-compressed signed tensor networks for exact degree-constrained forest counting}, December 1, 2026. Blob \texttt{64dae1ac914db61fdad62dc500237c1f76230b51}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/degree_constrained_forests/forest.tex}{Package source}, Section 3 and the rank-compression construction.
+\bibitem{fpras} OpenAI, \emph{Approximate counting of common bases of two matroids}, September 23, 2026. \href{https://github.com/openai/math/tree/main/preprints/Approximate-counting-of-common-bases-of-two-matroids-September-23-2026}{Source}; see also \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/114-approximate-counting-of-common-integer}{ProveIt web family 114}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}, inspected December 2, 2026. Further source hashes and audit scope in \texttt{SOURCES.md}.
+\bibitem{valiant} L. G. Valiant, The complexity of computing the permanent, \emph{Theoretical Computer Science} 8 (1979), 189--201. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}.
+\bibitem{karp} R. M. Karp, Reducibility among combinatorial problems, in \emph{Complexity of Computer Computations} (1972), 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\end{thebibliography}
+\end{document}

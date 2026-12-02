@@ -1,0 +1,952 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{17364A}
+\definecolor{accent}{HTML}{006D77}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Every Expander Is Hard for Exact Gaussian Normalization},
+ pdfauthor={Research prepared with AI assistance}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}GRAPH MINORS AND EXACT COMPLEXITY}
+\fancyhead[R]{\small 2 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Input}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\brank}{\underline{\mathrm R}_{\C}}
+\newcommand{\arank}{\widetilde{\mathrm R}_{\C}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\sourcecommit}{\texttt{e02689573120d7813977bf5340083e43ad3a3af8}}
+\newcommand{\Kgate}{K_a}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\title{\color{ink}\bfseries Every Expander Is Hard for\par Exact Gaussian Normalization\par\vspace{6pt}
+ \large Graph minors, smooth computation, and a universal $N^{9/8}$ lower bound}
+\author{Research prepared with AI assistance}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the matrix-multiplication border-rank theorem catalogued in
+ProveIt, we prove that every bounded-degree expander topology requires
+$\Omega(N^{9/8})$ operations for exact evaluation of its weighted
+Gaussian log normalizer. The same obstruction applies to the determinant,
+Gaussian entropy, likelihood at any fixed data set, and a positive
+rooted-forest partition function. All precision matrices have independently
+variable positive conductances, only constantly many nonzeros per row,
+and condition numbers arbitrarily close to one. The lower bound permits
+finite computation trees with comparisons and arbitrary bounded-arity
+$C^3$ scalar primitives, even with constants and affine operations free.
+
+The main theorem transfers a complete tripartite graph minor to the
+third differential of a log determinant. Its essential step continues
+the algebraic constraints on that differential from a local smooth
+execution to a contraction limit; it does not continue the program
+itself. Unequal branch sizes are absorbed by invertible coordinate
+scalings. Disjoint minor models yield direct-sum obstructions, including
+the catalogued exact rectangular rank formula. A classical clique-minor
+theorem then gives the universal expander bound without a logarithmic
+loss. We also give a self-contained deterministic linear-time algorithm
+for fixed additive accuracy in the per-vertex log determinant. The
+expander exponent is a lower bound, not a claimed matching upper bound.
+\end{abstract}
+
+\section{Results, assumptions, and what is new}
+\label{sec:overview}
+
+Let $G=(V,E)$ be a finite simple graph, $N=|V|$, and let each edge have
+an independent real conductance $c_e$. For an arbitrary orientation,
+put $b_e=e_u-e_v$ for the oriented edge $e=uv$ and define
+\begin{equation}\label{eq:model}
+ L_G(c)=\sum_{e\in E}c_e b_e b_e^{\mathsf T},\qquad
+ Q_G(c)=I_N+\eta L_G(c),\qquad
+ F_G(c)=\log\det Q_G(c),\quad \eta>0.
+\end{equation}
+For positive conductances, $Q_G(c)$ is positive definite. Its inverse
+is the covariance of a centered Gaussian with precision $Q_G(c)$.
+The topology and $\eta$ may be known in advance; the conductances remain
+inputs.
+
+The requested premise is used explicitly. The inspected ProveIt
+snapshot is
+\begin{center}\small\sourcecommit\end{center}
+Its top-level theorem catalog contains 205
+research packages; the inspection included the \texttt{web} catalog,
+especially OpenAI family 379.6. The proof below imports that family's
+matrix-multiplication lower bound, and uses established graph theory.
+It does not claim to verify the source's proof of that lower bound.
+
+\begin{assumption}[Catalogued square multiplication bound]\label{in:square}
+For every integer $m\ge2$, the complex geometric border rank of the
+matrix-multiplication tensor satisfies
+\begin{equation}\label{eq:square-input}
+ \brank(\MM_{m,m,m})\ge m^{9/4}.
+\end{equation}
+This is the finite-size assertion \texttt{cor:tight} in the source
+linked by web entry 379.6 \cite{catalog,openai}.
+\end{assumption}
+
+For $p,q,r\ge1$, our convention for the matrix-multiplication tensor is
+the trilinear form
+\begin{equation}\label{eq:mm}
+ \MM_{p,q,r}(X,Y,Z)=
+ \sum_{i=1}^p\sum_{j=1}^q\sum_{k=1}^r X_{ij}Y_{jk}Z_{ik}.
+\end{equation}
+The orientation of the third array is just a choice of coordinates.
+Geometric border rank is taken over $\C$, even though the computations
+and their valid input regions are real.
+
+\begin{definition}[Computation model]\label{def:model}
+Fix $a\ge1$. A permitted program is a finite computation tree whose
+scalar primitives have arity at most $a$ and are $C^3$ on open
+neighborhoods of their executed arguments. Branches compare existing
+continuous scalar registers using sign or equality tests. All real
+constants and arbitrary affine operations are free. The nonlinear cost
+$s$ is the largest number of non-affine primitive calls on a path.
+\end{definition}
+
+Thus arithmetic, logarithms, exponentials, and square roots on their
+regular domains are included when the arity bound permits them. A lower
+bound in this generous model also bounds the total scalar-operation
+count in the usual model. Operations such as bit extraction and
+arbitrary discontinuous branching predicates are not part of this
+model. A finite tree is required at each input dimension; its size or
+constants need not be uniform across dimensions.
+
+\begin{theorem}[Every bounded-degree expander]\label{thm:headline}
+Assume Input~\ref{in:square}. Fix $\Delta\ge3$, $h>0$, and the arity
+bound $a$. There are $c_0>0$ and $N_0$ depending only on these parameters
+such that the following holds. Suppose $G$ has $N\ge N_0$ vertices,
+maximum degree at most $\Delta$, and
+\begin{equation}\label{eq:expansion}
+ |E(S,V\setminus S)|\ge h|S|
+ \quad\text{for every }0<|S|\le N/2.
+\end{equation}
+For every $\delta>0$, set $\eta=\delta/(4\Delta)$. Any permitted
+program computing any one of
+\begin{equation}\label{eq:targets}
+ \log\det Q_G(c),\quad \det Q_G(c),\quad
+ Z_G(c)=\frac{(2\pi)^{N/2}}{\sqrt{\det Q_G(c)}},\quad
+ H_G(c)=\frac N2\log(2\pi e)-\frac12\log\det Q_G(c)
+\end{equation}
+exactly on any nonempty open subset of $(1,2)^E$ has
+\begin{equation}\label{eq:headline}
+ s+1\ge c_0 N^{9/8}.
+\end{equation}
+Every matrix in that box has at most $\Delta+1$ nonzero entries per row
+and satisfies
+\begin{equation}\label{eq:spectrum}
+ I_N\preceq Q_G(c)\preceq(1+\delta)I_N.
+\end{equation}
+The constant $c_0$ is independent of $\delta$.
+\end{theorem}
+
+In particular the statement allows a positive sequence $\delta_N$
+tending to zero at any rate. Exact computation must still recover the
+small interactions. No corresponding lower bound for fixed-accuracy
+numerical approximation is asserted.
+
+The main generalization relative to the catalog is structural. The
+sparse determinant paper \cite{sparse} proves an exact exponent for one
+explicit sparse graph family and rational circuits.
+The paper \emph{One scalar retains matrix-multiplication cost} treats smooth
+computations using tripartite \emph{subgraphs} \cite{scalar}.
+Here we prove a transfer for \emph{minors}, permit arbitrary unequal
+branch sizes, and preserve it for smooth comparison trees. This gives
+a lower bound for every topology satisfying \eqref{eq:expansion}.
+The existing sparse-family upper bound is not an upper bound for
+arbitrary expanders.
+
+\section{The graph-minor transfer theorem}
+\label{sec:transfer}
+
+A minor model of a graph $H$ in $G$ assigns to every vertex $v$ of $H$
+a nonempty connected branch set $B_v\subseteq V(G)$. These sets are
+pairwise disjoint, and every edge $uv$ of $H$ has an edge of $G$ between
+$B_u$ and $B_v$. Extra vertices and edges of $G$ are allowed. A
+collection of vertex-disjoint minor models means that all branch sets
+across the whole collection are disjoint.
+
+\begin{theorem}[Tripartite minors retain multiplication]\label{thm:minor}
+Let $G$ contain vertex-disjoint minor models of
+$K_{p_\ell,q_\ell,r_\ell}$ for $1\le\ell\le t$, and put
+\[
+ T=\bigoplus_{\ell=1}^t\MM_{p_\ell,q_\ell,r_\ell},\qquad
+ K_a=(1+2a)\max(a,2)^2.
+\]
+For any $\eta>0$, a permitted program of nonlinear cost $s$ computing
+$F_G$ on any nonempty open subset of the positive conductance orthant
+satisfies
+\begin{equation}\label{eq:minor-lower}
+ \boxed{\brank(T)\le K_a s.}
+\end{equation}
+For $\det Q_G$ or $Z_G$ the same assertion holds with $s+1$ in place
+of $s$. For $H_G$ it holds with $s$ itself.
+\end{theorem}
+
+This theorem is independent of Input~\ref{in:square}. Substitution of
+a tensor-rank lower bound is a separate step. It yields, for one
+$K_{m,m,m}$ minor,
+\begin{equation}\label{eq:minor-square}
+ s\ge K_a^{-1}m^{9/4}
+\end{equation}
+for log determinant under the stated input. The theorem does not
+require that a minor model be supplied to the program or efficiently
+found: a model is a certificate for the mathematical lower bound.
+
+\subsection{Why a contraction proof needs care}
+Deleting unwanted edges sets their weights to zero, while contracting
+a connected branch set is implemented by sending its internal
+conductances to infinity. Both operations leave the original box
+$(1,2)^E$. A smooth program that is correct only in that box need not
+remain defined or correct along this limit.
+
+Our proof uses a different object: the target's third differential.
+Its coefficients are rational in the conductances, although $F_G$
+contains a logarithm. Low border rank is an algebraic condition.
+Consequently low border rank on one open execution region propagates
+to every nonsingular conductance choice. Only this rational tensor
+family is continued, never the original smooth program.
+
+\section{A third-derivative bound for smooth computation}
+\label{sec:jets}
+
+We first record a dimension-independent mixed-derivative estimate.
+All tensor ranks in the following elementary lemmas can initially be
+taken over $\R$; passing to complex border rank only weakens a bound.
+
+\begin{lemma}[A shared list of bilinear products]\label{lem:second}
+Suppose a vector-valued map is computed near a regular input by a
+$C^2$ straight-line program with $S$ nonlinear gates of arity at most
+$b$, allowing free affine operations. For any two fixed linear
+direction maps $H_X,H_Y$, its mixed differential
+$D_XD_Y F$ has tensor rank at most $b^2S$, independently of the number
+of inputs and outputs.
+\end{lemma}
+\begin{proof}
+Normalize the circuit so each nonlinear gate is $g(u_1,\ldots,u_d)$,
+$d\le b$, with every $u_i$ affine in original inputs and previous
+nonlinear outputs. At the fixed base point, the first derivatives
+$D_Xu_i,D_Yu_j$ are linear forms in their respective direction
+variables. The chain rule gives
+\[
+ D_XD_Y g(u)=\sum_i g_i(u)D_XD_Yu_i+
+             \sum_{i,j}g_{ij}(u)(D_Xu_i)(D_Yu_j).
+\]
+The coefficients $g_i(u)$ and $g_{ij}(u)$ are scalars. Maintain one
+common list of products of an $X$-linear form and a $Y$-linear form.
+The first sum propagates linear combinations of products already on
+the list; the second adds at most $b^2$ products. Affine gates add
+none. At the end, the coefficient of a list product in all outputs is
+one output vector, which gives a tensor-rank decomposition with at
+most $b^2S$ terms. There is no factor for the output dimension.
+\end{proof}
+
+\begin{lemma}[Third differential of a scalar output]\label{lem:third}
+If a $C^3$ straight-line program of nonlinear cost $s$ and arity at
+most $a$ computes a scalar $f$, then at any regular point and for any
+three fixed linear direction maps,
+\begin{equation}\label{eq:jet-rank}
+ \mathrm R_{\R}\bigl(D^3f[H_X,H_Y,H_Z]\bigr)\le K_a s,
+ \qquad K_a=(1+2a)\max(a,2)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the affine normalization from Lemma~\ref{lem:second}. Reuse the
+$s$ forward gates. In a reverse pass, a nonlinear gate
+$z=g(u_1,\ldots,u_d)$ contributes the quantities
+$\bar z\,\partial_i g(u)$ for $i=1,\ldots,d$.
+Each first partial is a $C^2$ function of at most $a$ arguments.
+Evaluating the $d$ partials and multiplying them by the adjoint costs
+at most $2a$ additional nonlinear gates per original gate. Adjoint
+accumulation and propagation through affine forms are free. Hence
+the entire input gradient has a $C^2$ program with at most
+$(1+2a)s$ nonlinear gates and arity at most $b=\max(a,2)$.
+
+Apply Lemma~\ref{lem:second} to this vector of partial derivatives,
+with directions $H_X,H_Y$. Pairing the resulting vector with the
+independent linear direction $H_Z(Z)$ turns each output coefficient
+vector into a $Z$-linear form. The resulting tensor is exactly
+$D^3f[H_X,H_Y,H_Z]$. Its rank is at most
+$b^2(1+2a)s$.
+\end{proof}
+
+The use of derivative functions in this proof does not require an
+oracle available to the original algorithm. They provide a tensor-rank
+decomposition at a fixed point. The only property used in the second
+step is their $C^2$ regularity and bounded arity.
+
+\begin{lemma}[An open execution region]\label{lem:cell}
+A finite computation tree of Definition~\ref{def:model}, correct on
+a nonempty open set $U$, has a root-to-leaf path that computes the
+target on a nonempty open subset $U_0\subseteq U$.
+\end{lemma}
+\begin{proof}
+Maintain a nonempty open set on which the current path is followed.
+At a primitive, its regular domain is open, so restrict to a small
+open neighborhood of any current input if necessary. At a comparison,
+the difference of its registers is continuous. If it vanishes
+throughout the current open set, select the equality outcome.
+Otherwise it is nonzero somewhere, and has a fixed strict sign on a
+small open neighborhood of that point. Select that outcome and
+continue. The tree is finite, so this process reaches a leaf with
+an open set still present. On that set all executions follow the
+same straight-line path and the output is correct.
+\end{proof}
+
+\section{Continuing algebraic constraints on a differential}
+\label{sec:continuation}
+
+For fixed direction maps $H_X,H_Y,H_Z$ in conductance space, define
+\[
+ B(c)=D^3F_G(c)[H_X,H_Y,H_Z].
+\]
+For a matrix direction $A$, $D\log\det Q[A]=\tr(Q^{-1}A)$.
+Differentiating twice more shows that each coefficient of $B(c)$ is
+rational in $c$, with a denominator dividing $(\det Q_G(c))^3$.
+These rational coefficients are defined even where the real logarithm
+has no global interpretation, provided $\det Q_G(c)\ne0$.
+
+\begin{lemma}[Rational differential continuation]\label{lem:continue}
+Let $B(c)$ be a rational tensor family, with denominators nonzero on
+a nonempty real open set $U_0$. If $B(c)$ has complex border rank at
+most $r$ throughout $U_0$, then it has border rank at most $r$ at
+every real or complex parameter where its displayed rational
+coefficients are defined. Any coefficientwise finite limit of such
+tensors has border rank at most $r$ as well.
+\end{lemma}
+\begin{proof}
+Let $\mathcal V_r$ be the Zariski closure over $\C$ of tensors of
+rank at most $r$. For every polynomial $P$ vanishing on
+$\mathcal V_r$, the rational function $P(B(c))$ vanishes on $U_0$.
+Clearing denominators gives a complex polynomial in the real
+coordinates $c$ that vanishes on a real open set. Its real and
+imaginary parts vanish identically, so the polynomial itself is zero.
+Thus $P(B(c))=0$ wherever the rational family is defined. Since this
+holds for every polynomial in the vanishing ideal of $\mathcal V_r$,
+$B(c)\in\mathcal V_r$ at every such parameter. A complex algebraic
+set is Euclidean closed, which proves the limit assertion.
+\end{proof}
+
+Applying Lemmas~\ref{lem:cell} and \ref{lem:third} gives
+$B(c)\in\mathcal V_{K_as}$ on one open execution region. Lemma
+\ref{lem:continue} then applies to the rational target differential.
+Intermediate poles, changes of branch, and domains of the original
+smooth primitives cause no problem: none is evaluated at the later
+contraction parameters.
+
+\section{Contracting a minor and recovering a matrix product}
+\label{sec:contraction}
+
+First consider one $K_{p,q,r}$ minor. Denote its branch sets by
+$A_i$ ($1\le i\le p$), $B_j$ ($1\le j\le q$), and $C_k$
+($1\le k\le r$). Write their sizes as $\mu_{A_i},\mu_{B_j},\mu_{C_k}$.
+Choose a spanning tree inside every branch set and one representative
+crossing edge for each required pair. Let $\mathcal T$ be the union
+of the spanning trees. At the auxiliary center $c(t)$ set every
+tree-edge conductance to $t>0$ and every other conductance to zero.
+Then
+\[
+ Q_t=I+\eta tL_{\mathcal T},\qquad R_t=Q_t^{-1}.
+\]
+These are nonsingular matrices for every $t>0$.
+
+Let $P$ be the matrix whose columns are the indicator vectors of the
+branch sets, and let $D=\diag(\mu_v)$ be their size matrix.
+\begin{lemma}[The branch contraction limit]\label{lem:contract}
+On the union of the branch sets,
+\begin{equation}\label{eq:contract}
+ R_t\longrightarrow P D^{-1}P^{\mathsf T}
+ \quad(t\longrightarrow\infty).
+\end{equation}
+On unused vertices the limit is the identity.
+\end{lemma}
+\begin{proof}
+For a connected branch tree, its Laplacian has the constants as its
+kernel and positive eigenvalues on their orthogonal complement.
+The inverse of $I+\eta tL$ tends to the orthogonal projection onto
+that kernel, namely $\mu^{-1}\ones\ones^{\mathsf T}$. The different
+trees and the unused isolated vertices form independent blocks.
+\end{proof}
+
+Let $E_X$ be the Laplacian direction supported on the chosen $AB$
+edges, with weights $X_{ij}$, and define $E_Y$ on $BC$ edges and
+$E_Z$ on $AC$ edges in the same way. The directions do not contain
+the factor $\eta$. A formal Taylor expansion gives
+\begin{align}
+ [uvw]\log\det(Q_t+\eta uE_X+\eta vE_Y+\eta wE_Z)
+ &=\frac{\eta^3}{3}\sum_{\pi\in S_3}
+       \tr(R_t E_{\pi(1)}R_t E_{\pi(2)}R_t E_{\pi(3)})\notag\\
+ &=2\eta^3\tr(R_tE_XR_tE_YR_tE_Z).
+ \label{eq:cubic}
+\end{align}
+All six traces are equal by cyclicity of trace and transposition,
+because $R_t,E_X,E_Y,E_Z$ are symmetric. The coefficient $[uvw]$
+equals the mixed third derivative; no additional factorial occurs.
+
+\begin{lemma}[The limiting multiplication tensor]\label{lem:extract}
+The limit of \eqref{eq:cubic} is
+\begin{equation}\label{eq:extracted}
+ -2\eta^3\sum_{i,j,k}
+ \frac{X_{ij}Y_{jk}Z_{ik}}
+      {\mu_{A_i}\mu_{B_j}\mu_{C_k}}.
+\end{equation}
+It is isomorphic to $\MM_{p,q,r}$ by invertible linear changes in its
+three variable spaces.
+\end{lemma}
+\begin{proof}
+Substitute \eqref{eq:contract} into the finite matrix product in
+\eqref{eq:cubic}. The compressed direction
+$\bar E_X=P^{\mathsf T}E_XP$ is the weighted Laplacian of the
+$AB$ edges on the branch labels: its off-diagonal blocks are $-X$
+and $-X^{\mathsf T}$, and its diagonal blocks are the appropriate
+row and column sums. The other two compressed directions have the
+corresponding form. The limit divided by $2\eta^3$ is
+\[
+ \tr(D^{-1}\bar E_X D^{-1}\bar E_Y D^{-1}\bar E_Z).
+\]
+To contribute to this trace, an index walk must use an $AB$, a $BC$,
+and an $AC$ direction and return to its starting index. Three
+diagonal factors cannot contribute: no branch class belongs to all
+three edge types. One off-diagonal factor cannot close a walk. Two
+off-diagonal factors of distinct types cannot close it either. Thus
+the only surviving walk in this ordered trace is
+$A_i\to B_j\to C_k\to A_i$. Its three off-diagonal signs give a
+minus sign, and the three $D^{-1}$ factors give precisely the
+denominator in \eqref{eq:extracted}.
+
+All branch sizes are positive. For example, the substitutions
+$X_{ij}=\mu_{A_i}\widehat X_{ij}$,
+$Y_{jk}=\mu_{B_j}\widehat Y_{jk}$,
+$Z_{ik}=\mu_{C_k}\widehat Z_{ik}$ remove all denominators.
+The remaining nonzero scalar $-2\eta^3$ has no effect on border rank.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:minor}]
+Choose all the spanning trees and representative edges simultaneously
+for the disjoint minor models. Use independent direction variables
+for each model. Lemmas~\ref{lem:cell} and \ref{lem:third} bound the
+rank of the target's third differential by $K_as$ on an open set.
+Lemma~\ref{lem:continue} transports that bound to all centers $c(t)$
+and their limit. Lemma~\ref{lem:extract} identifies each model's
+limit with its multiplication tensor. Distinct models have disjoint
+vertex supports; hence no mixed trace can pass from one to another.
+The limiting tensor is isomorphic to their direct sum $T$.
+This proves \eqref{eq:minor-lower}.
+
+If the output is $\det Q$, append one logarithm to recover $F_G$.
+If it is $Z_G$, append a logarithm and apply
+$F_G=N\log(2\pi)-2\log Z_G$.
+If it is $H_G$, use the affine identity
+$F_G=N\log(2\pi e)-2H_G$.
+All appended logarithms are regular on the positive input region.
+\end{proof}
+
+\section{From minors to universal expander hardness}
+\label{sec:expanders}
+
+The needed graph-theoretic input is classical and separate from the
+assumed ProveIt result.
+
+\begin{assumption}[Published clique-minor theorem]\label{in:kn}
+For every $\varepsilon>0$ there are $\beta>0,N_0$ such that an
+$N\ge N_0$ vertex graph of maximum degree at most $d\ge3$ and
+edge Cheeger constant
+\[
+ h_E(G)=\min_{0<|S|\le N/2}\frac{|E(S,V\setminus S)|}{|S|}
+ \ge\varepsilon d
+\]
+contains a complete minor of order at least $\beta\sqrt N$.
+This is Krivelevich--Nenadov, Theorem 1.2 \cite{kn}; a full proof is
+also given as Theorem 8.4 of Krivelevich's survey \cite{survey}.
+\end{assumption}
+
+\begin{proof}[Proof of Theorem~\ref{thm:headline}]
+Use Input~\ref{in:kn} with $d=\Delta$ and
+$\varepsilon=h/\Delta$. A complete minor of order
+$\beta\sqrt N$ contains a $K_{m,m,m}$ minor for
+$m=\lfloor\beta\sqrt N/3\rfloor$. For sufficiently large $N$,
+$m\ge c\sqrt N$ for a positive constant depending only on $h,\Delta$.
+Theorems~\ref{thm:minor} and Input~\ref{in:square} imply
+\[
+ K_a(s+1)\ge m^{9/4}\ge c^{9/4}N^{9/8}.
+\]
+
+For $c_e\in(1,2)$, the weighted degree at a vertex is at most
+$2\Delta$. For any $x\in\R^N$,
+\[
+ x^{\mathsf T}L_G(c)x
+ =\sum_{uv\in E}c_{uv}(x_u-x_v)^2
+ \le 2\sum_v\Big(\sum_{e\ni v}c_e\Big)x_v^2
+ \le4\Delta\|x\|_2^2.
+\]
+Thus $0\preceq L_G(c)\preceq4\Delta I$ and the chosen
+$\eta=\delta/(4\Delta)$ proves \eqref{eq:spectrum}.
+The lower bound depends on $\eta$ only through a nonzero invertible
+rescaling of a tensor. Its constant is therefore independent of
+$\delta$.
+\end{proof}
+
+\begin{corollary}[A degree-sensitive spectral version]\label{cor:spectral}
+Fix $\varepsilon>0$. Let $G$ be a sufficiently large $d$-regular graph, $d\ge3$,
+with $N$ vertices and second-largest adjacency eigenvalue
+$\lambda_2<(1/2-\varepsilon)d$. Under Input~\ref{in:square}, every
+permitted exact program for the targets of \eqref{eq:targets} satisfies
+\begin{equation}\label{eq:degree}
+ s+1=\Omega_{a,\varepsilon}
+     \left(\left(\frac{Nd}{\log d}\right)^{9/8}\right).
+\end{equation}
+Taking $\eta=\delta/(4d)$ preserves \eqref{eq:spectrum}.
+\end{corollary}
+\begin{proof}
+Corollary 1.3 of \cite{kn} supplies a complete minor of order
+$\Omega_\varepsilon(\sqrt{Nd/\log d})$. Partition its branch labels
+into three equally sized classes, discard within-class minor edges,
+and apply Theorem~\ref{thm:minor} and Input~\ref{in:square}.
+\end{proof}
+
+For example, if $d=N^{\theta+o(1)}$ with $0<\theta\le1$ under
+the spectral condition, \eqref{eq:degree} has power
+$N^{9(1+\theta)/8-o(1)}$. At bounded degree the logarithm is a
+constant and the bound is $N^{9/8}$. No matching upper bound is
+claimed in this corollary.
+
+\section{Rectangular and direct-sum refinements}
+\label{sec:rectangular}
+
+Theorem~\ref{thm:minor} is more informative than a clique-minor
+parameter alone. It preserves the dimensions of each tripartite
+minor and the ability to pack disjoint models.
+
+For completeness, here is the additional catalogued input needed
+for its most precise numerical form \cite{sumformula}. For
+$\theta\in\R_{\ge0}^3$, put
+\[
+ D_*(\theta)=\theta_1+\theta_2+\theta_3-
+        \left(\theta_1^{-1}+\theta_2^{-1}+\theta_3^{-1}\right)^{-1},
+ \qquad \mathcal A=\{\theta\ge0:D_*(\theta)\le1\},
+\]
+where the reciprocal term is zero when any coordinate is zero.
+
+\begin{assumption}[Catalogued asymptotic sum formula]\label{in:sum}
+For positive integer triples $(p_\ell,q_\ell,r_\ell)$,
+\begin{equation}\label{eq:sum-input}
+ \arank\left(\bigoplus_\ell\MM_{p_\ell,q_\ell,r_\ell}\right)
+ =\max_{\theta\in\mathcal A}
+     \sum_\ell(p_\ell q_\ell)^{\theta_1}
+               (q_\ell r_\ell)^{\theta_2}
+               (r_\ell p_\ell)^{\theta_3}.
+\end{equation}
+This is the main theorem of the inspected package
+\texttt{asymptotic\_sum\_formula}; its rectangular input comes from
+the same tensor-geometry source \cite{sumformula,catalog}.
+\end{assumption}
+
+Asymptotic rank is at most geometric border rank over $\C$.
+One standard explanation is to take a fixed finite-degree
+one-parameter degeneration of rank $r$. In the $k$th tensor power,
+coefficient extraction incurs only a polynomial factor in $k$,
+giving rank at most $\operatorname{poly}(k)r^k$. Taking $k$th roots
+gives the assertion. We use this only for fixed finite tensors.
+
+\begin{corollary}[The full minor-packing obstruction]\label{cor:packing}
+Under Input~\ref{in:sum}, the hypotheses of Theorem~\ref{thm:minor}
+give
+\begin{align}
+ K_a s&\ge
+ \max_{\theta\in\mathcal A}
+     \sum_\ell(p_\ell q_\ell)^{\theta_1}
+               (q_\ell r_\ell)^{\theta_2}
+               (r_\ell p_\ell)^{\theta_3}\notag\\
+ &\ge\sum_\ell(p_\ell q_\ell r_\ell)^{3/4}.
+ \label{eq:packing}
+\end{align}
+In particular disjoint $K_{m_\ell,m_\ell,m_\ell}$ minor models force
+$K_as\ge\sum_\ell m_\ell^{9/4}$. For determinant and normalizer,
+replace $s$ with $s+1$.
+\end{corollary}
+\begin{proof}
+Combine \eqref{eq:minor-lower}, $\brank(T)\ge\arank(T)$, and
+\eqref{eq:sum-input}. For the last inequality choose
+$\theta=(3/8,3/8,3/8)$, for which $D_*(\theta)=1$.
+\end{proof}
+
+For one triple, define $x=\log p$, $y=\log q$, and $z=\log r$.
+Let $\mathcal T$ be the set of positive triples whose reciprocals
+satisfy the triangle inequalities, and put
+\begin{equation}\label{eq:rect}
+ \mathcal W(x,y,z)=
+ \begin{cases}
+ \dfrac{(xy+yz+zx)^2}{4xyz},
+ &(x,y,z)\in\mathcal T,\\[5pt]
+ x+y+z-\min\{x,y,z\},&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The same catalogued input states
+$\arank(\MM_{p,q,r})=\exp\mathcal W(\log p,\log q,\log r)$.
+Thus the minor transfer gives this entire curved rectangular lower
+bound, rather than just the symmetric value $(pqr)^{3/4}$.
+For multiple rectangular minors the maximum in \eqref{eq:packing}
+is a common maximum; independently maximizing every summand need
+not be valid.
+
+\section{An explicit rational-circuit constant}
+\label{sec:rational}
+
+If the program is a rational arithmetic circuit, the method of
+\cite{sparse} yields a smaller constant. This extension also gives
+a useful independent check on the smooth argument.
+
+\begin{proposition}[Rational determinant and selected covariance]\label{prop:rational}
+Suppose $G$ has a $K_{p,q,r}$ minor. Count only nonscalar
+multiplications and divisions, allowing affine operations free.
+An exact rational circuit of cost $s$ for $\det Q_G(c)$ on a
+nonempty real open set satisfies
+\begin{equation}\label{eq:explicit}
+ 6s+2\ge\brank(\MM_{p,q,r}).
+\end{equation}
+Choose one vertex in each $A_i$ and $C_k$ branch set. A circuit
+computing the resulting $p\times r$ block of $Q_G(c)^{-1}$ satisfies
+$2s\ge\brank(\MM_{p,q,r})$.
+\end{proposition}
+\begin{proof}
+At a regular point, the mixed coefficient of a multiplication
+introduces at most two products of an $X$-linear and a $Y$-linear
+form. A division $q=f/g$ satisfies
+\[
+ q_{XY}=(f_{XY}-q_0g_{XY}-q_Xg_Y-q_Yg_X)/g_0,
+\]
+and introduces at most two as well. One common product list therefore
+bounds the rank of the mixed coefficient of any output vector by
+$2s$.
+
+For $f=\det Q$, reverse differentiation seeded by $1/f$ computes
+all $h_e=(\partial_e f)/f$ using at most $3s+1$ nonlinear gates:
+the forward circuit costs $s$, the reverse pass at most $2s$, and
+the seed one division. On a chosen $AC$ probe edge with endpoints
+$u,v$,
+\[
+ h_{uv}=\eta\big((Q^{-1})_{uu}+(Q^{-1})_{vv}
+                         -2(Q^{-1})_{uv}\big).
+\]
+At the contraction centers the mixed $XY$ derivatives of the two
+diagonal entries vanish: one of the two edge-direction types has no
+support on the endpoint's branch class. The off-diagonal entry has
+limiting mixed coefficient
+\[
+ \eta^2\sum_j\frac{X_{ij}Y_{jk}}
+                    {\mu_{A_i}\mu_{B_j}\mu_{C_k}}.
+\]
+Thus the $AC$ probe vector has mixed tensor isomorphic to
+$\MM_{p,q,r}$, with an additional factor $-2\eta^3$.
+
+Correctness on a real open set identifies the rational output with
+the target rational function. The set of regular circuit evaluations
+is a nonempty Zariski-open set, so regular centers can approach the
+contraction centers and their limiting tensors. Equivalently, apply
+the rational continuation of Lemma~\ref{lem:continue} to the target
+mixed tensor. Its border rank is at most $2(3s+1)$, giving
+\eqref{eq:explicit}. For the selected covariance block, apply the
+same argument directly without reverse differentiation.
+\end{proof}
+
+\section{Statistical and combinatorial consequences}
+\label{sec:consequences}
+
+\subsection{Likelihood and divergence are already hard scalars}
+For a fixed data set $x^{(1)},\ldots,x^{(M)}\in\R^N$, $M\ge1$,
+the negative Gaussian log likelihood, up to an input-independent
+constant, is
+\[
+ \ell(c)=\frac12\sum_{j=1}^M(x^{(j)})^{\mathsf T}Q_G(c)x^{(j)}
+              -\frac M2\log\det Q_G(c).
+\]
+The first term is affine in the conductances. With the data fixed,
+recovering $F_G$ from $\ell$ uses only free affine operations.
+Likewise,
+\[
+ D_{\rm KL}\bigl(\mathcal N(0,I)\,\|\,\mathcal N(0,Q_G(c)^{-1})\bigr)
+ =\frac12\bigl(\tr Q_G(c)-N-\log\det Q_G(c)\bigr)
+\]
+differs from $-F_G/2$ by an affine function. All the minor and
+expander lower bounds consequently hold for these scalar targets.
+The result does not require computing an entire covariance matrix.
+
+\subsection{A positive rooted-forest partition function}
+\begin{proposition}[Forest identity]\label{prop:forest}
+For every finite graph,
+\begin{equation}\label{eq:forest}
+ \det(I+\eta L_G(c))=
+ \sum_{\substack{S\subseteq E\\(V,S)\text{ is a forest}}}
+ \eta^{|S|}\left(\prod_{e\in S}c_e\right)
+               \prod_{C\in\operatorname{comp}(V,S)}|C|.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $B$ be an oriented incidence matrix. Cauchy--Binet applied to
+$I+\eta B\diag(c)B^{\mathsf T}$ expands its determinant as
+\[
+ \sum_{S\subseteq E}\eta^{|S|}\prod_{e\in S}c_e\,
+                           \det(B_S^{\mathsf T}B_S),
+\]
+with terms having more than $N$ columns zero. A cycle makes the
+columns of $B_S$ dependent, so only forests survive. For a tree on
+$t$ vertices, every row-deleted square incidence minor has determinant
+$\pm1$, and Cauchy--Binet gives
+$\det(B_T^{\mathsf T}B_T)=t$. Components form independent blocks,
+yielding the product of component sizes. An isolated vertex
+contributes one.
+\end{proof}
+
+The factor $|C|$ chooses a root in each component. Hence
+Theorem~\ref{thm:headline} applies to the exact positive weighted
+rooted-forest sum on every bounded-degree expander, with the same
+independent weight domain. It is not a statement about the circuit
+complexity of one fixed, unweighted numerical count, which could
+be provided as a constant.
+
+\section{A deterministic approximation companion}
+\label{sec:approximation}
+
+To delimit the meaning of the exact lower bound, we give an elementary
+approximation algorithm. It applies to every bounded-degree graph,
+without expansion or any catalogued premise. Its dependence on
+accuracy is not claimed optimal.
+
+\begin{theorem}[Fixed-accuracy intensive statistics in linear time]\label{thm:approx}
+Suppose $G$ has maximum degree at most $\Delta\ge1$, $c_e\in[1,2]$, and
+$\eta=\delta/(4\Delta)$ with $\delta>0$. Define
+\[
+ \alpha=1+\delta/2,\quad B=Q_G(c)/\alpha-I,
+ \quad\rho=\frac{\delta}{2+\delta}<1.
+\]
+For every integer $k\ge0$ the quantity
+\begin{equation}\label{eq:approx}
+ A_k(c)=\log\alpha+
+ \frac1N\sum_{j=1}^k\frac{(-1)^{j+1}}j\tr(B^j)
+\end{equation}
+satisfies
+\begin{equation}\label{eq:tail}
+ \left|A_k(c)-\frac1N\log\det Q_G(c)\right|
+ \le\frac{\rho^{k+1}}{(k+1)(1-\rho)}.
+\end{equation}
+It can be evaluated deterministically in
+$O(N(k+1)(\Delta+1)^{k+1})$ scalar operations and
+$O(N\Delta+k)$ working words. Thus, for fixed $\Delta,\delta$
+and fixed positive additive tolerance, the running time is $O(N)$.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:spectrum} puts the spectrum of $B$ in
+$[-\rho,\rho]$. For $|x|\le\rho$, the scalar logarithm series has
+tail bounded by
+\[
+ \sum_{j=k+1}^{\infty}\frac{\rho^j}{j}
+ \le\frac{\rho^{k+1}}{(k+1)(1-\rho)}.
+\]
+Apply this to every eigenvalue of $B$, average, and add
+$\log\alpha$ to obtain \eqref{eq:tail}.
+
+The nonzero pattern of $B$ consists of the graph edges and its
+diagonal. The diagonal entry $(B^j)_{vv}$ is the sum of products
+along length-$j$ walks starting and ending at $v$, with diagonal
+entries represented as self-loops. Enumerate all such walks up to
+length $k$ from every starting vertex. At every prefix keep its
+product and, if it returns to its start, add that product to the
+appropriate trace accumulator. There are at most $\Delta+1$ choices
+per step. Depth-first traversal uses $O(k)$ auxiliary words plus the
+input graph and $k$ trace accumulators, and has the stated work
+bound. This computes \eqref{eq:approx} exactly as a real expression.
+\end{proof}
+
+For example, a sufficient truncation length is
+\[
+ k=\max\left\{0,
+ \left\lceil\frac{\log(1/(\varepsilon(1-\rho)))}
+                       {\log(1/\rho)}\right\rceil\right\}.
+\]
+The normalized entropy $H_G/N$ follows by an affine transformation.
+For fixed $\Delta,\delta$, this also gives an explicit polynomial
+dependence on $1/\varepsilon$, up to a logarithm, with exponent
+$\log(\Delta+1)/\log(1/\rho)$.
+
+\begin{remark}[Which approximation is easy]
+The error in Theorem~\ref{thm:approx} is additive in
+$N^{-1}\log\det Q$. It corresponds to a multiplicative uncertainty
+$e^{\pm\varepsilon N}$ for the determinant, not to fixed relative
+error in the determinant itself. The theorem is an exact-versus-fixed-
+accuracy distinction for an intensive statistic. It makes no claim
+about arbitrary precision, bit complexity, or lower bounds for
+approximate algorithms.
+\end{remark}
+
+\section{Comparison, verification, and remaining questions}
+\label{sec:scope}
+
+\subsection{Comparison with the inspected sources}
+\begin{center}\small
+\begin{tabular}{L{0.23\textwidth}L{0.31\textwidth}L{0.34\textwidth}}
+\toprule
+Source or result & Structural hypothesis & Computational conclusion\\
+\midrule
+Catalog sparse determinant paper \cite{sparse}
+& One explicit subcubic graph family
+& Exact rational lower bound and matching $9/8$ upper exponent.\\[4pt]
+Catalog smooth scalar paper \cite{scalar}
+& Tripartite subgraphs and banded or Gram structure
+& Smooth scalar lower bounds, with matching bounds in specified families.\\[4pt]
+Theorem~\ref{thm:minor}
+& Arbitrary tripartite minors, including disjoint models
+& Smooth comparison-tree lower bound on every open positive region.\\[4pt]
+Theorem~\ref{thm:headline}
+& Every bounded-degree edge-expander
+& $\Omega(N^{9/8})$ exact scalar lower bound, with uniform conditioning.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The broad connection between precise spectral computations and matrix
+multiplication predates this work. Musco, Netrapalli, Sidford, Ubaru,
+and Woodruff give fine-grained reductions for spectral sums and
+resistance computations \cite{musco}. Boyapati, Chillara, and Vempati
+prove strong sparse-determinant bounds in the more restricted
+multilinear-formula model \cite{boyapati}. Neither comparison should
+be read as an assertion that the elementary determinant--inverse
+relationship, differentiation of circuits, or polynomial approximation
+is new.
+
+The proposed contribution is the combination of a graph-minor
+differential transfer, continuation of its algebraic rank constraints
+under merely smooth local computation, and the resulting all-expander
+lower bound. A targeted search and inspection of the pinned catalog
+found no duplicate statement. Historical priority beyond those checks
+is not certified.
+
+\subsection{What has been verified}
+The archive includes executable checks of the extracted cubic
+coefficient for unequal branch sizes, contraction examples with
+different crossing-edge ports, and the closed-walk approximation.
+The symbolic checks test exact identities on finite examples; the
+numerical checks test convergence and the explicit analytic error
+bound. These are checks against sign, scaling, and implementation
+errors, not substitutes for the proofs above. The record of actual
+runs is included with the scripts.
+
+The mathematical arguments are human-readable proofs, reviewed for
+the stated reductions. No Lean or Rocq kernel verification is claimed.
+The code does not implement or independently verify the assumed
+matrix-multiplication theorem.
+
+\subsection{Natural next questions}
+The new lower bound leaves a genuine gap for general expander
+topologies: the usual dense exact algorithms give an exponent near
+$9/4$ in matrix order under the catalogued upper bound, whereas
+Theorem~\ref{thm:headline} gives $9/8$. We do not know the optimal
+exact exponent for generic independently weighted expander
+Laplacians. Another problem is to find comparably strong differential
+obstructions on planar graphs, where large complete minors are
+excluded. A third is a quantitative precision theorem between exact
+computation and the fixed additive accuracy of
+Theorem~\ref{thm:approx}; the present argument does not supply one.
+
+\appendix
+\section{Dependency and reproducibility guide}
+
+The principal dependency chain is
+\[
+ \text{smooth differential bound}
+ \ \Longrightarrow\ \text{minor transfer}
+ \ \xrightarrow[\text{clique-minor theorem}]{\text{catalogued border rank}}
+ \ \text{all-expander lower bound}.
+\]
+The first two steps are proved here without recent complexity
+assumptions. Input~\ref{in:square} supplies the numerical power;
+Input~\ref{in:kn} is the published graph-theoretic theorem. The
+rectangular and direct-sum formulas additionally use
+Input~\ref{in:sum}. The approximation and forest identity require
+none of those imported complexity assumptions.
+
+Build this paper with \texttt{pdflatex} twice, or run the archive's
+\texttt{build.sh}. Python requirements for the checks are listed in
+\texttt{requirements.txt}. The archive's \texttt{metadata} directory
+records source paths, pinned revisions, and checksums. The complete
+upstream manuscripts are linked rather than redistributed.
+
+\begin{thebibliography}{20}
+\raggedright
+\bibitem{catalog}
+V. Reshetnikov, \emph{ProveIt theorem collection}, snapshot
+\sourcecommit, inspected 2 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Web entry 379.6: The matrix multiplication exponent is nine fourths}.
+
+\bibitem{openai}
+OpenAI, \emph{The matrix multiplication exponent is nine fourths},
+24 November 2026; source commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{Introduction, including \texttt{cor:tight}}.
+Used as an assumed input, as requested.
+
+\bibitem{sparse}
+ProveIt research package \texttt{sparse\_gaussian\_9\_8},
+\emph{The exact $9/8$ exponent for sparse Gaussian determinants},
+pinned snapshot above.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex}{LaTeX source}.
+
+\bibitem{scalar}
+ProveIt research package \texttt{scalar\_matrix\_complexity\_2026-12-01},
+\emph{One scalar retains matrix-multiplication cost}, pinned snapshot above.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{LaTeX source}.
+
+\bibitem{sumformula}
+ProveIt research package \texttt{asymptotic\_sum\_formula},
+\emph{The exact asymptotic sum formula for matrix multiplication},
+pinned snapshot above.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{LaTeX source}.
+
+\bibitem{kn}
+M. Krivelevich and R. Nenadov,
+\emph{Complete minors in graphs without sparse cuts},
+arXiv:1812.01961v2, 29 March 2019, Theorem 1.2 and Corollary 1.3.
+\href{https://arxiv.org/abs/1812.01961v2}{arXiv record}.
+
+\bibitem{survey}
+M. Krivelevich, \emph{Expanders---how to find them, and what to find
+in them}, in \emph{Surveys in Combinatorics 2019}, especially
+Theorem 8.4 and its proof.
+\href{https://www.claymath.org/wp-content/uploads/2022/03/Krivelevich-Clay-Lecture.pdf}{Author's full survey}.
+
+\bibitem{baur}
+W. Baur and V. Strassen, \emph{The complexity of partial derivatives},
+Theoretical Computer Science 22 (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI}.
+
+\bibitem{musco}
+C. Musco, P. Netrapalli, A. Sidford, S. Ubaru, and D. P. Woodruff,
+\emph{Spectrum approximation beyond fast matrix multiplication:
+algorithms and hardness}, ITCS 2018, LIPIcs 94, article 8.
+\href{https://arxiv.org/abs/1704.04163v3}{Full version}.
+
+\bibitem{boyapati}
+P. Boyapati, S. Chillara, and P. Vempati,
+\emph{Multilinear formula lower bounds for sparse determinants},
+CCC 2026, LIPIcs 383, article 33.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2026.33}{DOI}.
+\end{thebibliography}
+\end{document}

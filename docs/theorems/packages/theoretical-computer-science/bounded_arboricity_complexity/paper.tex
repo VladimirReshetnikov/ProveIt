@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cN}{\mathcal N}
+\DeclareMathOperator{\sgn}{sgn}
+\title{Subexponential vertex deletion to bounded arboricity\\\large Signed orientation counting, disjoint density reduction,\\and exact few-cycle pseudoforest counts}
+\author{Research note prepared for the ProveIt project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the Boolean tensor-contraction theorem catalogued in ProveIt, we give deterministic polynomial-space algorithms on arbitrary simple $n$-vertex graphs for vertex deletion to arboricity or pseudoarboricity at most any fixed $d$. The bound is $\poly(n+m)2^{O_d(n(\log\log n)^{2/3}/(\log n)^{1/6})}$. More strongly, we compute by retained size the exact number of ordered $d$-forest edge partitions, and the exact number of bounded-outdegree orientations, summed over induced subgraphs. A signed orientation identity eliminates root multiplicities in tree components, and a block permutation-sign filter eliminates unwanted cycles. A canonical-root variant counts induced pseudoforests with exactly $h$ unicyclic components, without certificate multiplicity. All $h\le 2^{(\log n)^{1/12}}$ are allowed in a uniform $2^{O(n(\log\log n)^{2/3}/(\log n)^{5/36})}$ bound. A separate application computes exact joint size--edge histograms for induced subgraphs with at most $dn$ edges. No input sparsity, bounded treewidth, or randomness is required. The upstream result is a stipulated premise, not independently verified. Existing induced-forest counting is credited explicitly; the candidate new contributions are the multi-forest and rooted-cycle extensions and their complexity analysis.
+\end{abstract}
+
+\section{Statements and significance}
+All logarithms are base two. Throughout $G=(V,E)$ is a simple undirected graph, $n=|V|$, $m=|E|$, with labeled vertices. An induced subgraph on $S$ is $G[S]$. We allow arbitrary pins forcing individual vertices into or out of $S$. Define arboricity $\operatorname{arb}(H)$ as the least number of forests partitioning $E(H)$, and pseudoarboricity $\operatorname{pa}(H)$ as the least possible maximum outdegree of an orientation of $H$. Both are zero for edgeless graphs. A pseudoforest is a graph each of whose connected components has at most one undirected cycle, equivalently $\operatorname{pa}(H)\le1$ (proved below).
+
+Put $L=\log(n+4)$, $J=\log(L+2)$ and
+\[
+ R(n)=n J^{2/3}L^{-1/6}.
+\]
+For each fixed integer $d\ge1$ define
+\begin{align*}
+ A_{d,k}(G)&=\sum_{|S|=k}\#\{f:E(G[S])\to[d]: f^{-1}(i)\text{ is a forest for every }i\},\\
+ B_{d,k}(G)&=\sum_{|S|=k}\#\{\text{orientations of }G[S]\text{ with all outdegrees}\le d\}.
+\end{align*}
+Sums respect pins. Forests include isolated vertices. Color labels are ordered and empty colors are allowed.
+\begin{theorem}[Arboricity deletion and exact certificate histograms]\label{thm:arb}
+Under Hypothesis~\ref{hyp:source}, all $A_{d,k}$ and $B_{d,k}$ can be computed exactly by deterministic algorithms in $\poly(n+m)2^{O_d(R(n))}$ bit operations and polynomial working space. Consequently minimum vertex deletion to either $\operatorname{arb}\le d$ or $\operatorname{pa}\le d$, including an optimal retained set, is possible in the same bound on arbitrary graphs. The running-time constant can depend on the fixed $d$, not on the input graph or pins.
+\end{theorem}
+The coefficients count \emph{certificates}, not vertex subsets: a graph with multiple edge partitions contributes more than once. Positivity, however, is precisely the desired existence predicate. No claim about the unweighted number of all bounded-arboricity sets follows from positivity.
+
+Write $u(H)$ for the number of unicyclic components of a pseudoforest $H$. Let
+\[
+ C_{k,h}(G)=\#\{S\subseteq V: |S|=k,\ G[S]\text{ pseudoforest},\ u(G[S])=h\}.
+\]
+\begin{theorem}[Exact few-cycle pseudoforest counting]\label{thm:cycles}
+Under Hypothesis~\ref{hyp:source}, for every fixed $h\ge0$ the complete vector $(C_{k,h})_{k=0}^n$ can be computed exactly in $\poly(n+m)2^{O_h(R(n))}$ bit operations and polynomial space. There is also a uniform algorithm producing every coefficient with $0\le h\le H=\min(n,\lfloor 2^{L^{1/12}}\rfloor)$ in
+\[
+ \poly(n+m)2^{O(n J^{2/3}/L^{5/36})}
+\]
+bit operations and polynomial space. Both bounds support arbitrary pins, exact unranking, and uniform sampling from a nonempty specified size--cycle class with polynomial expected overhead. In the sampling claim only the choice of an exact uniform integer uses random bits.
+\end{theorem}
+The case $h=0$ is already known, with a better exponent \cite{wu}; the focus is positive $h$ and growing $h$. The theorem does not count all pseudoforests without a bound on their number of cyclic components. For a graph promised to have no more than $H$ vertex-disjoint cycles, summing the truncated histogram does give its full unweighted pseudoforest counts.
+
+\begin{theorem}[Exact sparse induced-subgraph histogram]\label{thm:edges}
+For fixed $d\ge1$, the joint counts
+\[
+ N_{k,j}=\#\{S\subseteq V: |S|=k,\ |E(G[S])|=j\},\qquad 0\le j\le dn,
+\]
+can be computed in $\poly(n+m)2^{O_d(R(n))}$ deterministic bit time and polynomial space, with pins. In particular this counts, without auxiliary multiplicities, all induced sets of size $k$ with at most $dk$ edges. One may further impose arbitrary supplied vertex-specific lists of permitted induced degrees.
+\end{theorem}
+All three results improve a naive $2^n\poly(n)$ search to $2^{o(n)}$ in the vertex parameter (conditional on the imported theorem). The input may have $\Theta(n^2)$ edges; sparsity is a property of the solution. The bound does not claim a best possible exponent.
+
+\section{Exact imported premise and source audit}\label{sec:premise}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\begin{hypothesis}[Boolean contraction]\label{hyp:source}
+Fix positive constants $C,A,b$. For $s\ge2$, a bipartite Boolean tensor network has at most $Cs$ edges, maximum degree at most $\lceil s^{9/10}\rceil$, and polynomially many vertices. Entries belong to
+\[
+ R_{p,\ell}=(\Z/2^p\Z)[X]/(X^\ell),\qquad 1\le p,\ell\le Cs.
+\]
+Given total description length $\mathcal L$, suppose an entry at a specified port assignment is uniformly evaluable in $(s+\mathcal L)^b2^{A s^{9/10}}$ bit time and $(s+\mathcal L)^b$ space. Then summing the products of entries over all edge-bit assignments takes deterministic bit time $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ and polynomial space. Constants depend only on the fixed bounds.
+\end{hypothesis}
+This is the quantitative contraction theorem (label \texttt{thm:tensor-contraction}, Theorem D.1) in OpenAI's October 25 manuscript \cite{eth}. The source file was retrieved via GitHub; the identifiers are
+\begin{quote}\small\ttfamily
+commit: 3344da59991ed94f9ba711217b29c1d760badfa6\\
+blob: 80389ac39d987133b71b2ddc2593e6fcdd99871a
+\end{quote}
+The ProveIt web catalog entry 378.1 records the top-level fixed-width counting theorem and points to the quantitative appendix \cite{catalog}. The package \texttt{degree\_constrained\_forests} \cite{forest} imports the same contraction theorem and uses marked functional-digraph cancellation and block permutation signs. We adapt those ideas to \emph{whole induced edge sets} and several edge colors, together with a different canonical-root filter. The existing paper of Wu and Wang \cite{wu} already uses a signed whole-edge forest identity and high-degree branching for induced forests. We give credit rather than claiming novelty for these ingredients or for feedback vertex set counting. No GRH, random-access oracle, or stronger \#SAT premise is assumed.
+
+\section{A disjoint reduction to low-density inputs}\label{sec:sparse}
+Here is a reusable outer lemma. Let $a\ge1$ be fixed. We want to count objects supported on a set $S$ satisfying $|E(G[S])|\le an$. Objects may include certificates; weights are allowed if they depend only on the original retained subgraph and the certificate. A leaf may impose pins and per-vertex induced-degree lower/upper bounds. All graphs at leaves are induced subgraphs of the original graph, with deleted vertices removed.
+
+\begin{lemma}[Disjoint density reduction]\label{lem:sparse}
+For integers $2\le t<D\le n$ with $2an/(t+1)<n/2$, there is a deterministic enumeration of pinned induced subgraphs $G'$ such that:
+\begin{enumerate}[label=(\roman*)]
+\item Each $G'$ has at most $n$ vertices and at most $an+nt+nD/2$ edges.
+\item Every $S$ with $|E(G[S])|\le an$ respecting original pins is represented in exactly one leaf, provided the leaf enforces the specified degree constraints. Conversely every leaf solution satisfying the desired property corresponds to the same $S$ in $G$.
+\item The number of leaves and total outer work, up to polynomial factors, is at most
+\[
+ 2^{O_a(n\log(t+2)/t+n(t+1)\log(D+1)/D)}.
+\]
+Enumeration uses polynomial working space.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For a solution define $H=\{v\in S:\deg_{G[S]}(v)>t\}$. By the degree sum $|H|\le\lfloor2an/(t+1)\rfloor$. Enumerate all such $H$ of size at most this bound; the sum of binomial coefficients is $2^{O_a(n\log(t+2)/t)}$ by the usual binomial estimate, with the empty set included. For a guess pin every vertex of $H$ to be retained, require its final induced degree to exceed $t$, and require every retained vertex outside $H$ to have induced degree at most $t$. Reject incompatible pins. Thus no final $S$ can appear under two guesses. Maintain disjoint sets $F,U,Z$ of forced retained, undecided, and excluded vertices; initially determined by pins and $H$.
+
+At each node, reject if $|E(G[F])|>an$ or any $v\in F\setminus H$ has more than $t$ neighbors in $F$. Move every undecided vertex with more than $t$ neighbors in $F$ to $Z$ (it is outside $H$ and cannot be retained). These moves can only decrease the undecided count. If $G[U]$ has a vertex $v$ with $b\ge D$ neighbors in $U$, choose one deterministically. In the deletion branch put $v$ in $Z$. In a retention branch put $v$ in $F$, choose an arbitrary subset $T\subseteq N(v)\cap U$ with $|T|\le t$, put its vertices in $F$, and put the remaining $b-|T|$ neighbors in $Z$. No valid $S$ is lost: the branch indexed by $S\cap N(v)\cap U$ is unique if $v\in S$. The condition may overallow branches if $v$ already has retained neighbors, but the degree tests eliminate them. When there is no such $v$, output the graph $G[F\cup U]$ with the pins and the degree caps. Every original solution retains exactly its original induced edges at this leaf; edges incident to excluded vertices are irrelevant.
+
+At a leaf, $|E(G[F])|\le an$, every undecided vertex has at most $t$ neighbors in $F$, and $G[U]$ has maximum degree less than $D$. These give (i). For the tree bound use the measure $u=|U|$. The deletion branch decreases $u$ by one, each retention branch by $b+1$; there are at most $(b+1)^{t+1}$ retention branches. Let
+\[
+ \lambda=4(t+1)\log(D+1)/D.
+\]
+If $\lambda\ge1$, the leaf count is trivially at most $2^n$ because all nonempty branch assignment classes are disjoint (each branch pins a different partial assignment); the same bound on nodes up to a factor $n+1$ holds. If $\lambda<1$, then $\log(b+1)/b\le\log(D+1)/D$ for $b\ge D$. Hence
+\[
+ (b+1)^{t+1}2^{-\lambda(b+1)}\le (D+1)^{-3(t+1)}\le \lambda/2\le1-2^{-\lambda}.
+\]
+The middle inequality follows directly from $D\ge3,t\ge2$; the last follows by concavity on $[0,1]$. Induction gives at most $2^{\lambda u}$ terminal nodes. The depth is at most $n$ and all candidate choices, pruning, and per-node work take polynomial time per generated node. The path, graph, and counters use polynomial space. Combining with the guess count proves (iii).\footnote{Rejected leaves still have disjoint partial assignments for a fixed guess; they may be counted in the bound. A pruned node with no surviving assignments is simply terminal.}
+\end{proof}
+
+\section{A whole-edge signed orientation identity}\label{sec:identity}
+For a fixed graph $K$ we give every edge one or both directions, and require each vertex to have at most one outgoing arc. Write $D(O)$ for the number of doubled edges. The allowed arc sets $O$ need not be acyclic. Since every edge is represented, a connected component with $e>v$ has no such orientation ($e\le\#\text{arcs}\le v$). A connected graph with $e\le v$ is a tree or unicyclic, including the one-vertex tree. This follows by starting from a spanning tree and counting additional edges.
+
+\begin{lemma}[Tree normalization and unicyclic multiplicity]\label{lem:orient}
+For a tree on $v$ vertices, the sum of $(-1)^{D(O)}$ over the allowed orientations is $1$. For a unicyclic graph it is $2$. Hence for every graph $K$ the signed sum is $2^{u(K)}$ if $K$ is a pseudoforest, and zero otherwise.
+\end{lemma}
+\begin{proof}
+For a tree, the $v-1$ edges use at least $v-1$ arcs and at most $v$, so either there is a unique outdegree-zero vertex (root), or there is exactly one doubled edge and every vertex has outdegree one. In the first case all arcs point along the unique path to the root, with $v$ choices. In the second they point toward the doubled root edge, with $v-1$ choices. To see uniqueness, follow successors; the only possible directed cycle in a tree is a doubled edge, and any other orbit terminates at the unique root or enters that edge. The signed difference is $v-(v-1)=1$. A unicyclic component uses exactly $v$ arcs, so every edge is singly oriented and every vertex has outdegree one. Its unique undirected cycle must be directed consistently, in either direction, and every attached tree points toward the cycle. Both have positive weight. The product over components gives the claim. It also proves the pseudoarboricity characterization by dropping signs and using the single-edge orientations toward tree roots.
+\end{proof}
+
+A marked arc is an arc in $O$ that is not on a doubled edge. Require the marked indegree and outdegree to agree and be at most one at every vertex. Thus the set $M$ of marked arcs is a union of entire directed cycles of length at least three (a finite directed graph with both degrees 1 on its active vertices consists of cycles). If $z_v$ indicates a marked outgoing arc, the map $\pi_M(v)$ to its target when marked, and to $v$ otherwise, is a permutation. Its weight
+\[
+ \epsilon(M)=(-1)^{\sum_v z_v}\sgn(\pi_M)=(-1)^{\#\text{marked cycles}}
+\]
+follows from the cycle sign formula. Summing over all markings for a fixed $O$ kills every unicyclic component, since each such cycle contributes $1-1$. Tree components have no eligible marked cycles, so their signed normalization stays 1. We obtain the exact identity
+\begin{equation}\label{eq:forest}
+ \ind[K\text{ forest}]=\sum_{O,M}(-1)^{D(O)}\epsilon(M).
+\end{equation}
+This is the needed whole-edge filter; it differs from simply counting rooted directed forests, which introduces a factor equal to the product of component orders.
+
+\section{Computing permutation signs with few wires}\label{sec:sign}
+We detail a module used in the leaf reductions. Its input is an ambient graph $G'$ of $n'\le n$ vertices and $m'$ edges, with fixed vertex ordering, and one mark bit per oriented arc. Only valid markings with balanced marked degrees at most one will be used. Set $s_0=n+m'+2$ (using original $n$ for convenient precision bounds).
+
+\begin{lemma}[Sign module]\label{lem:sign}
+For any fixed number $d$ of independent marking systems, the factor $\prod_{i=1}^d\sgn(\pi_{M_i})$ can be incorporated by a sum of at most $2^{O_d(s_0^{1/2}\log(n+2))}$ tensor networks with $O_d(s_0)$ additional Boolean wires and vertices, maximum additional tensor degree $O_d(s_0^{3/4})$, polynomial description length, and polynomial-time entry evaluation. This module can be combined with local constraints that refer to the same mark bits. Every valid marking has exactly one consistent metadata guess.
+\end{lemma}
+\begin{proof}
+Let $Q=\lceil s_0^{3/4}\rceil$, and call $v$ large if $\deg_{G'}(v)+1>Q$. The number of large vertices is $O(s_0/Q)$. Use consecutive singleton blocks for the large vertices and consecutive blocks of other vertices of total weight $\sum(\deg(v)+1)\le 2Q$ (accumulate until at least $Q$, or stop at a large vertex or end of list). There are $b=O(s_0/Q+1)$ blocks: each full light block has weight at least $Q$, and each light run contributes at most one incomplete block. The same order and blocks are used for the domain and range of each permutation.
+
+For each system guess the predecessor and successor under $\pi$ at every large vertex (each in $[n']$, including the vertex itself), and the parity $p_{ij}$ of the number of permutation edges whose source is in block $i$ and target in block $j$, for every ordered block pair. This requires $O_d(s_0^{1/4}\log(n+2)+s_0^{1/2})$ bits; the weaker stated bound suffices. Guess data not corresponding to valid neighbors, or with inconsistent large-vertex identity choices, can be rejected. Enforce the predecessor/successor guesses with unary conditions on all incident mark bits. A guess of self requires that all corresponding mark bits are zero; a different vertex requires the specified arc to be marked and all others unmarked. The degree-balanced condition supplies the consistency of identity and cycle membership.
+
+For each row block of light vertices, create one tensor with all its outgoing marked-arc bits. It reconstructs the list of permutation edges with sources in that block, inserting $(v,v)$ if there is no outgoing mark; it rejects multiple marks. It checks the prescribed row of $p$ and returns the sign $(-1)^{I_i}$, where $I_i$ counts inversions between these edges. At a large singleton, use its guessed edge, with no sign ports. For each light column block create a similar tensor using all incoming marked-arc bits and inserting identity edges at unmarked targets. Compute $J_j$, the number of inversions between edges with targets in this block but sources in distinct row blocks; return $(-1)^{J_j}$. A large singleton contributes sign 1, with no incoming sign ports. All tests and inversion counts are polynomial in $n+m'$ even if evaluated by pair enumeration. Mark bits are shared by equality trees; no exponential truth table is written.
+
+An inversion between two permutation edges is in exactly one of three classes: same source block, different source blocks but same target block, or different source and target blocks. In the last class it is an inversion iff the source block order is opposite the target block order. Its parity is therefore
+\[
+ K(p)=\sum_{i<i',\ j>j'}p_{ij}p_{i'j'}\pmod2.
+\]
+The product of the row and column signs, times the scalar $(-1)^{K(p)}$, is exactly $\sgn(\pi)$. Singleton rows have $I_i=0$, singleton columns have $J_j=0$. All edges, including identity edges, are included. The true marking determines unique metadata; no wrong metadata survives the unary constraints and row parity tests. Summing over metadata gives the asserted factor exactly. Each light block has $O(Q)$ ports and the sum of their numbers is $O(n+m')$ per marking system. This proves all resource claims.
+\end{proof}
+
+\section{Leaf network constructions}\label{sec:leaf}
+We explain the uniform factor-graph implementation, including the source theorem's degree and precision restrictions. Use a Boolean selector $x_v$ for each remaining vertex and pin it where necessary. Every factor referring to a repeated bit receives a distinct port connected by a tree of equality tensors. This uses linear size in the total incidences and gives exactly one wire extension per choice of the common value, including auxiliary deterministic gates. An unused selector is represented by a unary factor and can always be pinned or weighted.
+
+For a vertex of ambient degree $b$, the sum of its retained neighbors' selector bits is computed by a balanced binary tree of adders. At level $j$ of the tree there are $O(b/2^j)$ nodes adding $O(j)$-bit integers. Ripple-carry adders have $O(j)$ constant-size deterministic Boolean gates, hence the total number of gates is $O(b)$ by convergence of $\sum j/2^j$; output bits are unique. Padding with zero leaves to a power of two increases size by at most two. A degree comparison or membership in a supplied degree list is a factor of $O(\log(b+2))$ ports with a polynomial-time evaluator. Enforce the degree constraints of Lemma~\ref{lem:sparse} only when $x_v=1$. We also use this construction for an optional cardinality or edge count constraint. For caps such as outdegree at most one or at most $d$, an alternative is a balanced tree with saturated sums, each node using a constant number of bits for fixed $d$. Exact sums cost $O(b)$ gates even for general degree caps. All local constraint factors have entries $0$ or $1$ unless a sign or polynomial weight is explicitly specified.
+
+\subsection{Ordered forest partitions and orientations}
+For $A_{d,k}$ give every ambient edge a color $c\in\{0,1,\ldots,d\}$, with $c=0$ iff at least one endpoint is unselected. For every other edge, choose one or both directions, with optional marked arcs only on singly oriented edges. A bounded-arity edge tensor tests these conditions, and supplies $(-1)$ precisely on a doubled edge. For each vertex and color, impose outdegree at most one and equality of marked incoming and outgoing counts, each at most one. Bits of direction and marking in that color are obtained from the edge data by local deterministic gates (one-hot encoding is harmless since $d$ is fixed). Vertex factors give $(-1)^{z_v}$ for every color, with $z_v$ its marked-outgoing count. Incorporate the product of permutation signs by Lemma~\ref{lem:sign}. Supply one factor $X^{x_v}$ per vertex. The contraction sum over metadata, evaluated first over the integers as a formal polynomial, equals
+\[
+ \sum_{S\text{ satisfying pins/caps}} X^{|S|}\sum_{f:E(G'[S])\to[d]}\prod_{i=1}^d \ind[(V(G'[S]),f^{-1}(i))\text{ forest}]
+\]
+by applying \eqref{eq:forest} independently for each color. The sign factors multiply, and there is no root multiplicity. This expression has nonnegative coefficients and is supported on $|E(G'[S])|\le d|S|$. No partition of a disallowed graph can contribute. Pins and degree checks apply to all colors together because they refer to $G'[S]$.
+
+For $B_{d,k}$ a simpler network picks exactly one direction of every retained edge, none otherwise, and tests the total outdegree bound $d$ at every vertex. This gives the orientation count, with no signed filter. Again every nonzero contribution has $|E(G'[S])|\le d|S|$. The definitions ensure $A_{d,k}>0$ and $B_{d,k}>0$ exactly when an eligible retained $k$-set exists.
+
+For both networks the coefficient bound $2^n\max(2,d)^{dn}$ holds: there are at most $2^n$ retained sets and each has at most $dn$ edges if counted. Choose $p=2+n+dn\lceil\log\max(2,d)\rceil$ and $\ell=n+1$. Reducing the identity modulo $2^p$ and truncating at degree $n$ is legitimate even with negative intermediate terms: final coefficients are nonnegative below $2^p$. No monomial has negative degree, and each selector contributes once. Recover the integers as least nonnegative residues. The same modulus works for the sum over all disjoint leaves.
+
+\subsection{Exact normalization of a prescribed number of cyclic components}\label{sec:roots}
+For $C_{k,h}$ use the single-color whole-edge orientations of Lemma~\ref{lem:orient}. Guess $h$ distinct roots $r_1<\cdots<r_h$ in the retained vertices, in their original label order; guess two distinct neighbors $a_i,b_i$ of each root and require $a_i<b_i$. The root must have outgoing cycle arc $r_i\to a_i$ and incoming cycle arc $b_i\to r_i$. These are intended to be the two cycle neighbors, not attached-tree neighbors. Each guess uses $O(h\log(n+2))$ bits; incompatible pins or absent edges are rejected. For $h=0$ there is a single empty guess.
+
+In addition to the direction and marking bits, each arc has a label in $\{0,1,\ldots,h\}$. A nonzero label is permitted only on a present, singly oriented arc. At each vertex, the nonzero-labeled incoming and outgoing arcs either are both absent, or each is unique and their labels agree. Thus every nonzero label occupies whole directed cycles; it cannot enter a tree or a doubled root edge. If an arc has label $i>0$, both endpoints must be at least $r_i$ in the original order. At $r_i$, enforce the guessed two arcs of label $i$. Marking for the signed cancellation is \emph{independent} of labeling, except that no marked arc may be incident to any root. As before, only nondoubled arcs are markable, and marked in/out counts agree at each vertex and are at most one.
+
+\begin{lemma}[Canonical cyclic-component filter]\label{lem:roots}
+For a fixed retained graph, summing the signed weights $(-1)^{D(O)}\epsilon(M)$ over roots, neighbor guesses, orientations, labels, and markings as above gives 1 if it is a pseudoforest with precisely $h$ unicyclic components, and 0 otherwise.
+\end{lemma}
+\begin{proof}
+If a component has more edges than vertices, no allowed whole-edge orientation exists. For a pseudoforest, any root must lie on a directed cycle, by nonzero-label conservation and the root tests. Two roots cannot occupy the same directed cycle, because distinct nonzero labels are constant along a cycle. For any fixed orientation and labels, a cycle containing a root has no possible nonempty marking; any other unicyclic component has an independent pair of marking choices of weights $+1,-1$, whether labeled or not. Thus a component without a root cancels. The only surviving configurations have exactly $h$ unicyclic components, one root per cycle. The label restriction makes the root the smallest vertex on its cycle, and the prescribed inequality $a_i<b_i$ chooses exactly one of its two possible directions. Labels of all surviving cycles and all root neighbor guesses are forced. The attached trees point uniquely toward those cycles. Each tree component without a cycle contributes 1 by the signed orientation identity. Hence the total is exactly 1. In particular no division by $2^h$, cycle lengths, or component sizes is used. The empty graph works with $h=0$ only.
+\end{proof}
+
+Encoding a label takes $q=\lceil\log(h+1)\rceil$ bits (zero bits if $h=0$). Out-of-range codes reject. For nonzero-label conservation, combine incoming labels by a binary tree: a node returns the nonzero label if exactly one input is nonzero, zero if neither is nonzero, and rejects otherwise. The factor has $O(q+1)$ ports and polynomial entry evaluation; use the same tree for outgoing labels and compare the two outputs. This costs $O((q+1)(n+m'))$ wires. Endpoints of an arc and root list are part of its descriptor, so comparing endpoints to the root indexed by a label is a polynomial-time lookup, not additional wire data. Root neighbor pins are unary restrictions on the specified arc labels. The sign module is unchanged, since it involves only the single set of mark bits. With $X^{x_v}$ and $p=n+1,\ell=n+1$ the polynomial from summing metadata and root guesses has coefficients $C_{k,h}$ by Lemma~\ref{lem:roots}. Root guesses may be incompatible with the leaf pins; reject those. Canonical roots are based on original labels and therefore independent of the leaf or any internal order used for signs.
+
+One related full histogram is easy without labels or marking: the signed double-edge weight alone computes $\sum_{S\text{ pseudoforest}}2^{u(G[S])}X^{|S|}$ by Lemma~\ref{lem:orient}; choose $p=2n+1$. This is an exact \emph{weighted} count with no cutoff on $u$, not the unweighted total.
+
+\subsection{Exact edge histogram and local degree lists}
+For $N_{k,j}$ pin $\sum_v x_v=k$ by the balanced adder and evaluate a polynomial in $X$ with the edge factor $X^{x_u x_v}$ for $uv\in E(G')$. Work modulo $2^{n+1}$ and truncate at $\ell=dn+1$. Since all exponents are nonnegative, truncation discards exactly those monomials whose final degree exceeds $dn$. The $j$-th coefficient is the number of retained sets with $j$ edges at this leaf. Repeat for all $k$ and sum disjoint leaves. Vertex-specific degree lists may be imposed in the local adder output factors, along with the caps. They add only polynomial descriptor length. The output bound is $2^n$ per coefficient.
+
+\subsection{Network hypotheses and uniformity}\label{sec:resource}
+For a leaf set $s_0=n+m'+2$ and $s=\lceil s_0(q+1)\rceil$ for the label construction; for all other constructions take $s=s_0$. Fixed $d$ may multiply the constants. The total wires, including equality trees, direction/selector bits, arithmetic gates, and signs, are $O_d(s)$. There are polynomially many vertices; all tensor descriptions are polynomial in $n+m+h$. The largest port count is $O_d(s_0^{3/4}+q+\log(n+2))$, from the sign blocks or local lookup factors, below $\lceil s^{9/10}\rceil$ for sufficiently large $n$ when $q\le O(\log n)$; all smaller inputs can be handled by a fixed finite exception algorithm. Convert to a bipartite multigraph by subdividing each edge with a binary equality tensor. This doubles wires, preserves the contraction exactly, and does not raise maximum degree beyond 2. No loop is needed: factors and equality trees can always be made distinct. A scalar can be an isolated tensor. Entry evaluation (including sign checks) takes polynomial time and space in $s+\mathcal L$. Precision $p$ and truncation $\ell$ are $O_d(s)$; every needed ring operation has polynomial bit cost. Thus Hypothesis~\ref{hyp:source} applies with fixed constants. Each contraction takes
+\[
+ \poly(n+m+h)2^{O_d(s/\sqrt{\log s})}.
+\]
+Metadata guesses cost at most $2^{O_d(s_0^{1/2}\log(n+2))}$, and root guesses an additional $2^{O(h\log(n+2))}$. Process them sequentially, adding signed residues in the indicated ring. Polynomial space includes construction of each current network, arithmetic, and output coefficient arrays. In particular one does not materialize the exponentially many guesses or tables. A nonzero coefficient recovers a true positive integer because of the precision bounds on the \emph{final} objects, not on intermediate signed sums.
+
+\section{Time bounds and consequences}\label{sec:time}
+For Theorem~\ref{thm:arb} use Lemma~\ref{lem:sparse} with $a=d$; for Theorem~\ref{thm:cycles} use $a=1$; for Theorem~\ref{thm:edges} use $a=d$. The edge bound for each target object has been proved or imposed. With $q=O(1)$ for fixed $h$, all leaf contractions have $s=O_d(nD)$ since $t<D$. For large $n$, $\log s\ge\log n$ and $s/\sqrt{\log s}=O_d(nD/\sqrt L)$. The sign metadata exponent is $O_d(\sqrt{nD}\log n)$, negligible in the choices below. The outer branching exponent and leaf costs add:
+\begin{equation}\label{eq:total}
+ O_d\!\left(\frac{n\log(t+2)}t+\frac{n(t+1)\log(D+1)}D+\frac{nD(q+1)}{\sqrt L}+\sqrt{nD}\log(n+2)+h\log(n+2)\right).
+\end{equation}
+Here the final term is absent for other tasks. Polynomially many choices of $k$ or coefficients do not change the exponential factor. Take
+\[
+ t=\lceil L^{1/6}J^{1/3}\rceil,\qquad D=\lceil L^{1/3}J^{2/3}\rceil.
+\]
+The first two terms are $O(nJ^{2/3}L^{-1/6})$ and the third is the same for bounded $q$. These thresholds obey $t<D\le n$ and the size condition on $H$ in Lemma~\ref{lem:sparse} eventually. They may be computed with integer ceilings of dyadic-log approximations (constant-factor perturbations are immaterial). Bounded exceptional sizes use direct enumeration. The other terms are lower order. This proves the fixed-parameter bounds.
+
+For the uniform growing $h$ range, $q+1=O(L^{1/12})$. Put
+\[
+ t=\lceil L^{5/36}J^{1/3}\rceil,\qquad D=\lceil L^{5/18}J^{2/3}\rceil.
+\]
+The three leading terms of \eqref{eq:total} are then $O(nJ^{2/3}L^{-5/36})$: the third uses $5/18+1/12-1/2=-5/36$. Since $h\le2^{L^{1/12}}=n^{o(1)}$, both the root enumeration exponent $O(h\log n)$ and the logarithm of the number of requested $h$ are negligible. Computing a safe integer cutoff equivalent to the stated range can be done by rounding the logarithmic threshold upward within a constant (and computing all $h$ below that bound); no exact transcendental comparison is needed for correctness of any coefficient. All constants in this growing-label analysis are absolute. The memory for the root list and for all output coefficients is polynomial, since $h\le n$. This proves Theorem~\ref{thm:cycles}.
+
+\paragraph{Optimization and witnesses.} For arboricity and pseudoarboricity, find the largest index $k$ with positive coefficient. Pin vertices in order, retaining a pin choice with positive coefficient at size $k$. At least one choice exists by partitioning the family of certificates. After $n$ pins the retained set is fully determined and has the desired property. The minimum deletion set is its complement. If desired the ordered edge partition or orientation itself can be obtained by ordinary polynomial-time matroid partition or flow algorithms, but is not needed for the vertex witness. For $C$ and $N$, coefficient counts are genuine set counts, so the same partition into pin choices supplies lexicographic unranking: compare the requested rank with the number of solutions in the first branch and subtract that count when taking the second. Generating a uniform integer in $[0,C_{k,h}-1]$ by unbiased-bit rejection has expected polynomial cost (acceptance at least $1/2$), giving exact uniform sampling. Certificate-weighted sampling from $A,B$ is not uniform on vertex sets; only optimization is asserted for those polynomials. All self-reductions use at most polynomially many calls.
+
+\section{Related work, limitations, and further research}
+\paragraph{Prior art.} Wu and Wang (2 November 2026) \cite{wu} already report exact feedback vertex set counts, size--component counts, and induced tree/path counts in arbitrary graphs in time $\poly(n+m)2^{O(n(\log\log n)^2/\sqrt{\log n})}$. Their exponent is strictly better than our specialized $h=0$ bound. They use a whole-edge forest identity, subset-index compression, parity filtering and disjoint high-degree branching, so our density reduction and signed cancellation should be seen in this lineage. The ProveIt package \cite{forest} treats degree-constrained directed edge forests, rather than the new exact ordered edge decompositions of induced subgraphs or canonical-root counts. The catalogued \texttt{connected\_counting\_research} package reports relative approximation for connected sets, not the present exact cyclic-component classes. The existing dense quadratic approximation work in ProveIt reports approximate energy histograms; Theorem~\ref{thm:edges} is exact in the sparse tail. A targeted public search for bounded-arboricity deletion, pseudoforest counting, and exact few-cycle counts found no direct match; it is not a comprehensive priority review. The broad status is a conditional research contribution, not an independently certified breakthrough.
+
+\paragraph{Scope.} The principal algorithms are uniform under the stipulated source theorem and proved here by explicit reductions. No new Lean/Rocq verification or implementation of the fast contraction engine is provided. The accompanying Python tests validate finite signed identities, root normalization, block sign reconstruction, branch disjointness and example coefficients; they are not asymptotic benchmarks. The exponent is weaker than one might hope from rank-compressed incidence networks; the simple per-edge representation was chosen to make all wire and degree budgets transparent. Neither vertex-subexponential exact counting of all induced pseudoforests without a bound on cyclic components nor unweighted exact counting for arboricity $d>1$ is claimed. The theorem is in bit complexity and does not hide unit-cost large-integer arithmetic.
+
+\paragraph{Further research questions.} (1) Can the subset-index compression of \cite{wu,forest} be generalized to a multi-color signed decomposition to obtain the sharper $n(\log\log n)^{O(1)}/\sqrt{\log n}$ exponent? (2) Can every pseudoforest's cycle orientations be normalized without paying per-arc $\log h$ bits, allowing exact counts of all pseudoforests on arbitrary dense graphs? (3) Can one count bounded-arboricity vertex sets rather than certificates without carrying a global canonical forest partition? (4) Can the method extend to variable $d$ with a useful explicit tradeoff, or to deletion to bounded degeneracy (which needs a global acyclicity condition for orientations of outdegree greater than one)? (5) Can arbitrary dense bounded-width side constraints be combined with the signed networks using counting sparsification while preserving the best exponent? These questions are open here.
+
+\begin{thebibliography}{9}
+\bibitem{eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, 25 October 2026. Quantitative appendix, label \texttt{thm:tensor-contraction}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Pinned source}.
+\bibitem{catalog} ProveIt, \emph{Theorem collection}, snapshot inspected 2 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Main index}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web index}; \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time/378.1-the-exponential-time-hypothesis-is-false.md}{OpenAI entry 378.1}.
+\bibitem{forest} ProveIt, \emph{Rank-compressed signed tensor networks for exact degree-constrained forest counting}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/degree_constrained_forests}{Package and manuscript}.
+\bibitem{wu} M. Wu and M. Wang, \emph{Counting Feedback Vertex Sets of All Sizes in Subexponential Time, Conditionally}, 2 November 2026, \href{https://arxiv.org/abs/2611.02548}{arXiv:2611.02548}. Particularly Theorem 1 and Theorem 8. Abstract and theorem excerpt consulted; the full proof was not independently audited.
+\end{thebibliography}
+\end{document}

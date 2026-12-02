@@ -1,0 +1,442 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\MM}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\arank}{\widetilde{\mathrm R}}
+\newcommand{\rank}{\mathrm R}
+\newcommand{\brank}{\underline{\mathrm R}}
+\newcommand{\Loss}{\mathcal L}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\setlength{\emergencystretch}{2em}
+\title{One scalar attention loss retains the full\
+rectangular matrix multiplication exponent}
+\author{Research prepared with AI assistance}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a precise transfer from rectangular matrix multiplication to one
+scalar softmax cross-entropy loss with variable positive, row-stochastic
+labels.  The transfer holds on every nonempty relatively open input patch,
+including arbitrarily small neighborhoods of zero query/key matrices and
+uniform labels.  Its lower bound permits comparisons and arbitrary scalar
+primitives of fixed arity that are three times continuously differentiable
+at regular executions.  Assuming the ProveIt catalog's exact rectangular
+exponent, for $n$ queries, $n$ keys and head dimension $d=n^{\rho+o(1)}$,
+$0\le\rho\le1$, the exact nonuniform scalar-operation exponent is
+$2$ for $\rho\le1/2$ and $1+\rho+1/(4\rho)$ for $\rho\ge1/2$.
+The same exponent suffices for the loss, all first derivatives, and one
+Hessian-vector product together.  Independent identical losses retain an
+additive cost even when only their sum is requested.  These are results
+about exact computation with labels supplied as inputs; they do not give
+lower bounds for approximate attention or for a fixed one-hot label array.
+\end{abstract}
+
+\section{The problem, the model, and the accepted input}
+
+Let $m,d\ge1$ and $n\ge2$.  The query and key matrices are
+$Q\in\R^{m\times d}$ and $K\in\R^{n\times d}$.  The label matrix
+$P\in\R^{m\times n}$ has positive entries and row sums one.  Define
+\begin{equation}\label{eq:loss}
+ S=QK^{\mathsf T},\qquad
+ A_{ij}=\frac{e^{S_{ij}}}{\sum_{v=1}^n e^{S_{iv}}},\qquad
+ \Loss(P,Q,K)=-\sum_{i=1}^m\sum_{j=1}^nP_{ij}\log A_{ij}.
+\end{equation}
+Natural logarithms are used.  A prescribed positive temperature or the
+usual fixed head-dimension scaling can be absorbed into $Q$.  Division by
+$m$, or subtraction of the baseline $m\log n$, does not change any result.
+
+The independent coordinates for the labels are $p_{ij}$, $j<n$, with
+\begin{equation}\label{eq:chart}
+ P_{ij}=p_{ij}\quad(j<n),\qquad
+ P_{in}=1-\sum_{j<n}p_{ij}.
+\end{equation}
+Positivity defines an open set in these coordinates.  Throughout, an
+``open patch'' means a nonempty open subset of this affine coordinate
+space, together with all entries of $Q$ and $K$.
+
+\begin{definition}[Scalar computation model]\label{def:model}
+Fix an integer $a\ge2$.  An admissible computation is a finite tree whose
+scalar operations have arity at most $a$.  Each primitive is $C^3$ on an
+open neighborhood of the argument values where it is executed.
+Comparisons of existing scalar registers may branch the computation.
+Every scalar operation and comparison has unit cost; the worst root-to-leaf
+cost is denoted $s$.  Real constants and the choice of primitives may depend
+on the dimensions.  A primitive is required to have scalar output.
+\end{definition}
+
+This is a nonuniform exact real model, and includes arithmetic, exponential
+and logarithm gates on their regular domains.  The theorem remains true
+if arbitrary affine computations are made free.  The lower-bound constant
+depends on $a$, not on the values or precision of constants or on the size
+of the promised open patch.  A whole matrix product or a whole softmax is
+not a bounded-arity scalar primitive.
+
+Write $\MM{u}{v}{w}$ for the trilinear matrix multiplication tensor
+$\tr(XYZ)$ with dimensions $X:u\times v$, $Y:v\times w$, and
+$Z:w\times u$.  Its tensor rank is $\rank$ and asymptotic rank is
+$\arank$.  The numerical conclusions use the following catalog input,
+recorded with its arithmetic-exponent interpretation in
+\cite{sumformula} and in the catalog's OpenAI families 107 and 379.
+
+\paragraph{Accepted rectangular input R.}
+For all positive integers $u,v,w$,
+\begin{equation}\label{eq:accepted}
+ \log\arank_{\C}\MM{u}{v}{w}
+       =\Omega(\log u,\log v,\log w).
+\end{equation}
+If $x_1\ge x_2\ge x_3$ are the sorted coordinates of $(x,y,z)$, then
+\begin{equation}\label{eq:Omega}
+ \Omega(x,y,z)=x_1+x_2+
+ \frac{\max\{(x_1+x_2)x_3-x_1x_2,0\}^2}{4x_1x_2x_3},
+\end{equation}
+where the last term is zero when $x_3=0$.  The associated division-free
+arithmetic circuit exponent for rectangular multiplication over $\R$ is
+also $\Omega$.  As requested in the research brief, this input is assumed
+correct; it is not proved or independently verified here.
+
+An upper ``exponent $\tau$'' means that, for every $\varepsilon>0$, there
+are circuits of size $O_\varepsilon(n^{\tau+\varepsilon})$.
+This convention asserts nonuniform circuit existence.  A uniform
+implementation with the same bound requires a correspondingly uniform
+construction of the imported multiplication circuits; that construction
+is not supplied by this note.
+
+\section{The finite reduction}
+
+\begin{theorem}[Scalar loss contains a rectangular product]\label{thm:finite}
+Suppose an admissible computation of worst-case cost $s$ computes
+\eqref{eq:loss} exactly on a nonempty open patch.  Put
+$C_a=6(a^2+a^3)$.  Then
+\begin{equation}\label{eq:finite}
+ C_a s\ \ge\ \rank_{\R}\MM{m}{d}{n-1}
+       \ \ge\ \arank_{\C}\MM{m}{d}{n-1}.
+\end{equation}
+In particular, under input R,
+\begin{equation}\label{eq:finiteR}
+ s\ge C_a^{-1}
+       \exp\!\bigl(\Omega(\log m,\log d,\log(n-1))\bigr).
+\end{equation}
+The bound makes no assumption that the computation forms the score matrix,
+the probability matrix, or a gradient.
+\end{theorem}
+
+We prove the smooth-circuit ingredient explicitly.  It is the third-order
+version of the derivative method used for scalar matrix statistics in
+\cite{scalar}.  Giving the proof also fixes the computation model and its
+constant overhead.
+
+\begin{lemma}[Cubic derivatives have linear rank cost]\label{lem:jet}
+Let a scalar function $F$ be computed by a straight-line path of $s$
+bounded-arity $C^3$ primitives near an input $x_0$.  For arbitrary linear
+direction maps $H_X,H_Y,H_Z$, the trilinear form
+\[
+ D^3F(x_0)[H_X(X),H_Y(Y),H_Z(Z)]
+\]
+has real tensor rank at most $C_a s$.
+\end{lemma}
+\begin{proof}
+For an increment $h$, write the degree-one, degree-two and degree-three
+homogeneous Taylor components of register $v_i$ as
+$\ell_i(h),q_i(h),c_i(h)$.  Inputs have $q_i=c_i=0$.
+If register $i$ applies $g_i$ to predecessor registers indexed by $p$, let
+$g_{i,p},g_{i,pq},g_{i,pqr}$ be its derivatives at the execution point.
+They are scalar constants.  The chain rule gives
+\begin{align}
+ \ell_i&=\sum_p g_{i,p}\ell_p,\notag\\
+ q_i&=\sum_p g_{i,p}q_p+H_i,
+ &H_i&=\tfrac12\sum_{p,q}g_{i,pq}\ell_p\ell_q,\label{eq:jets}\\
+ c_i&=\sum_p g_{i,p}c_p+
+          \sum_{p,q}g_{i,pq}\ell_p\,q_q+J_i,
+ &J_i&=\tfrac16\sum_{p,q,r}g_{i,pqr}\ell_p\ell_q\ell_r.\notag
+\end{align}
+All nonlinear gates have at most $a$ arguments; affine gates have
+$H_i=J_i=0$.  The triangular linear
+recurrence for $q_i$ expresses each $q_i$ as a constant linear combination
+of the $H_j$.  Propagate the recurrence for $c_i$ to the scalar output and
+substitute those expressions.  Regrouping by $j$ gives
+\begin{equation}\label{eq:regroup}
+ c_{\rm out}(h)=\sum_j H_j(h)M_j(h)+\sum_i\lambda_iJ_i(h),
+\end{equation}
+where every $M_j$ is a linear form and every $\lambda_i$ is a scalar.
+This regrouping is only a proof of existence of linear forms; their
+construction cost is not being charged as an algorithm.
+There are at most $s$ terms of each type.  Each $H_jM_j$ is a sum of at
+most $a^2$ products of three linear forms, and each $J_i$ has at most
+$a^3$ such products.  Thus $c_{\rm out}$ is a sum of at most
+$s(a^2+a^3)$ products of three linear forms.
+
+For one product of three linear forms, substitute
+$h=\alpha H_X(X)+\beta H_Y(Y)+\gamma H_Z(Z)$.
+The coefficient of $\alpha\beta\gamma$ is a sum of at most six simple
+three-factor tensors.  This coefficient is precisely the stated mixed
+third derivative, with no extra factorial.  Summing proves the bound.
+Affine input substitutions of any density are already covered by the
+linear forms, so there is no hidden initialization cost.
+\end{proof}
+
+\begin{lemma}[An open patch with a fixed path]\label{lem:branch}
+A finite computation tree that is regular and correct on a nonempty open
+patch follows one path on some smaller nonempty open patch.
+\end{lemma}
+\begin{proof}
+Maintain an open patch while following the tree.  A comparison tests the
+sign of a continuous register difference.  If it vanishes throughout the
+patch, its outcome is fixed.  Otherwise, choose a point with nonzero
+difference and restrict to a neighborhood on which its sign is fixed.
+Regular primitive domains are open.  The finite depth makes this process
+terminate at a leaf with a nonempty open patch.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+The row-sum constraint gives the identity
+\begin{equation}\label{eq:separation}
+ \Loss(P,Q,K)=\sum_i\log\!\left(\sum_j e^{S_{ij}}\right)
+                         -\sum_{i,j}P_{ij}S_{ij}.
+\end{equation}
+In the independent coordinates \eqref{eq:chart},
+\begin{equation}\label{eq:gradient}
+ \frac{\partial\Loss}{\partial p_{ij}}
+       =-S_{ij}+S_{in}\qquad(j<n).
+\end{equation}
+Let $H\in\R^{m\times(n-1)}$ and extend it to a label direction by
+$H_{in}=-\sum_{j<n}H_{ij}$.  Let $U\in\R^{m\times d}$ be a query direction
+and $V\in\R^{n\times d}$ a key direction.  Differentiating
+\eqref{eq:gradient} gives, at \emph{every} base point,
+\begin{equation}\label{eq:derivative}
+ D_P D_Q D_K\Loss[H,U,V]
+   =-\sum_{i=1}^m\sum_{j<n}\sum_{\ell=1}^d
+          H_{ij}U_{i\ell}(V_{j\ell}-V_{n\ell}).
+\end{equation}
+Restrict the direction $V$ by $V_{n\ell}=0$.  The resulting form is the
+negative of $\MM{m}{d}{n-1}$, after transposing the second and third tensor
+factors as required by the trace convention.  Small motions along every
+such direction remain inside a sufficiently small neighborhood of an
+interior point of the patch.
+
+Choose the open fixed-path patch from Lemma~\ref{lem:branch}.  The mixed
+third derivative of its output is \eqref{eq:derivative}, and
+Lemma~\ref{lem:jet} bounds its tensor rank by $C_as$.  Restricting direction
+spaces cannot increase rank.  This proves the first inequality in
+\eqref{eq:finite}; the second follows since complexification cannot
+increase rank and asymptotic rank is at most rank.  Notice that no limiting
+argument at a possibly singular execution is needed: the desired mixed
+derivative is the same at every regular base point.  Input R gives
+\eqref{eq:finiteR}.
+\end{proof}
+
+\section{The sharp head-dimension threshold}
+
+\begin{theorem}[Complete exponent curve]\label{thm:phase}
+Assume input R.  Fix $0\le\rho\le1$, let
+$d=\max\{1,\lfloor n^\rho\rfloor\}$ and set $m=n$.
+For arbitrary sequences $r_n>0$ and $0<\delta_n<1$, restrict the inputs to
+\begin{equation}\label{eq:promise}
+ \|Q\|_F<r_n,\quad \|K\|_F<r_n,\quad
+ \sum_jP_{ij}=1,\quad |nP_{ij}-1|<\delta_n\quad\text{for every }i,j.
+\end{equation}
+The infimum nonuniform exact scalar-operation exponent of the loss is
+\begin{equation}\label{eq:phase}
+ \psi(\rho)=
+ \begin{cases}
+ 2,&0\le\rho\le\tfrac12,\\[2pt]
+ 1+\rho+\dfrac1{4\rho},&\tfrac12\le\rho\le1.
+ \end{cases}
+\end{equation}
+The lower bound holds for every fixed arity $a$ in
+Definition~\ref{def:model}.  Arithmetic, exponential and logarithm gates
+suffice for the matching upper exponent, on all real $Q,K$ and positive
+row-stochastic $P$, without the restrictions \eqref{eq:promise}.
+\end{theorem}
+\begin{proof}
+The promised domain is a nonempty relatively open set containing
+$(Q,K,P)=(0,0,\mathbf1\mathbf1^{\mathsf T}/n)$.
+Theorem~\ref{thm:finite} and the homogeneity and continuity of $\Omega$ give
+$s\ge n^{\Omega(1,\rho,1)-o(1)}$.
+For $\rho>0$, substituting $x_1=x_2=1$, $x_3=\rho$ into
+\eqref{eq:Omega} yields
+\[
+ \Omega(1,\rho,1)=2+
+        \frac{\max\{2\rho-1,0\}^2}{4\rho}=\psi(\rho).
+\]
+At $\rho=0$ the same value is $2$, directly from the zero-coordinate
+convention (or from the flattening rank $n(n-1)$).
+
+For the upper bound compute $S=QK^{\mathsf T}$ using the accepted
+rectangular circuits.  Evaluate its $n^2$ entrywise exponentials, $n$ row
+sums and logarithms, and the inner product $\sum P_{ij}S_{ij}$ in
+$O(n^2)$ further operations.  The logarithm arguments are strictly
+positive.  Since $\psi(\rho)\ge2$, these operations do not increase the
+exponent.  The floors and the replacement of $n$ by $n-1$ affect no
+exponent.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}ccp{66mm}@{}}
+\toprule
+Head dimension & Exact exponent & Consequence\\
+\midrule
+$d=n^{1/4}$ & $2$ & No exponent above the size of the label array.\\
+$d=n^{1/2}$ & $2$ & The threshold endpoint.\\
+$d=n^{3/4}$ & $25/12$ & A strictly superquadratic cost for one scalar.\\
+$d=n$ & $9/4$ & The full square matrix multiplication exponent.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+More generally, the same argument gives exponent
+$\Omega(\alpha,\gamma,\beta)$ when
+$m=n^{\alpha+o(1)}$, the number of keys is $n^{\beta+o(1)}$, and
+$d=n^{\gamma+o(1)}$, with positive $\alpha,\beta$ and $\gamma\ge0$.
+The formula automatically dominates the three input-size exponents.
+
+\begin{corollary}[The loss and differential information together]\label{cor:ad}
+Under the same assumptions, computing the loss, its full gradient in the
+independent input coordinates, and its Hessian applied to one supplied
+direction has exact exponent $\psi(\rho)$.
+\end{corollary}
+\begin{proof}
+The lower bound follows because the output includes the loss.  Apply
+reverse differentiation to the upper circuit and then forward
+differentiation to the resulting gradient circuit.  For each of
+$+,-,\times,\exp,\log$, all required first and second derivatives use
+a constant number of scalar arithmetic operations and previously computed
+values.  On the positive logarithm domain this produces the gradient and
+one Hessian-vector product with constant-factor operation overhead,
+apart from $O(n^2+nd)$ input and output handling.  This is an exponent
+statement, not a claim that an arbitrary Hessian can be output at that
+cost.
+\end{proof}
+
+\section{Batching and arbitrarily uniform probabilities}
+
+\begin{corollary}[One scalar sum of independent losses]\label{cor:batch}
+Assume, in addition, the exact asymptotic sum formula of
+\cite[Theorem C]{sumformula}, also a claimed catalog result.
+For $h$ independent instances with the same dimensions, computing only
+their sum on any nonempty open patch satisfies
+\[
+ C_a s\ge h\,
+       \exp\!\bigl(\Omega(\log m,\log d,\log(n-1))\bigr).
+\]
+For $m=n$, $d=n^{\rho+o(1)}$ and $h=n^{\kappa+o(1)}$, the exact exponent
+is $\kappa+\psi(\rho)$.
+\end{corollary}
+\begin{proof}
+The mixed third derivative is the direct sum of $h$ copies of the same
+matrix multiplication tensor.  Lemma~\ref{lem:jet} bounds its rank by
+$C_as$.  The accepted asymptotic sum formula gives
+$\arank(T\oplus\cdots\oplus T)=h\arank(T)$ for these identical summands:
+its maximization formula contains $h$ identical nonnegative terms.
+The upper bound evaluates the $h$ circuits separately and sums their
+outputs.  Shared inputs are not included in this assertion.
+\end{proof}
+
+\begin{proposition}[Uniform-looking instances and trivial approximation]\label{prop:flat}
+If $|S_{ij}|\le t$, then
+\begin{equation}\label{eq:flat}
+ e^{-2t}\le nA_{ij}\le e^{2t},\qquad
+ \left|\frac{\Loss}{m}-\log n\right|\le2t.
+\end{equation}
+In \eqref{eq:promise}, one may take $t=r_n^2$.
+\end{proposition}
+\begin{proof}
+The numerator $e^{S_{ij}}$ lies in $[e^{-t},e^t]$ and the row denominator
+in $[ne^{-t},ne^t]$.  Also
+$\log\sum_j e^{S_{ij}}-\log n\in[-t,t]$ and
+$\sum_jP_{ij}S_{ij}\in[-t,t]$ by positivity and the row-sum constraint.
+Use \eqref{eq:separation} and Cauchy--Schwarz for the last assertion.
+\end{proof}
+
+Thus the exact exponent persists while every probability approaches
+$1/n$ arbitrarily rapidly.  For an additive tolerance at least $2r_n^2$
+in the average loss, the constant answer $\log n$ already works.  This
+explicit distinction prevents an exact lower bound from being mistaken
+for a numerical lower bound at a fixed accuracy.
+
+\section{Relation to prior work and scope of the contribution}
+
+Matrix multiplication lower bounds for attention are already present in
+the literature.  Saha, Xu, Ye and Yu \cite{transformers} prove matching
+large-embedding lower bounds for multi-head, multi-layer Transformer
+computation in an arithmetic model enlarged by exponential and logarithm
+gates, using the Baur--Strassen derivative method.  Our statement concerns
+one scalar loss, with positive row-stochastic labels supplied as inputs,
+all rectangular head dimensions, and the larger class of fixed-arity
+$C^3$ comparison trees.  It is not a claim to have discovered the first
+connection between attention and matrix multiplication.
+
+Alman and Song \cite{bounded,gradient} study approximate attention and
+attention-network gradients, including a small-entry regime with fast
+approximation and conditional hardness in another regime.  Saha and Ye
+\cite{io} study data movement between memory levels.  Those objectives
+and resource models differ from the exact scalar-operation problem here.
+The present lower bound does not invoke SETH, does not concern I/O cost,
+and does not apply to labels that are fixed in advance or restricted to
+a discrete collection of one-hot vectors.
+
+The rectangular numerical curve and the batching statement are new
+deductions in this note from the accepted catalog inputs.  A targeted
+primary-source search on 2 December 2026, including the works just cited,
+did not locate this precise combination of scalar output, variable
+stochastic labels, rectangular curve and arbitrary smooth primitives.
+That search is not a proof of priority.  The differentiating calculation
+\eqref{eq:derivative}, the smooth-jet argument, the upper circuit, and the
+near-uniform approximation estimate are self-contained.  There is no
+machine-checked formal proof in this note.  Its exact-exponent conclusions
+remain explicitly conditional on the upstream rectangular theorem.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{sumformula}
+ProveIt research package, \emph{The exact asymptotic sum formula for matrix
+multiplication}, 1 December 2026.  Theorem C and Appendix A.
+Snapshot \texttt{e02689573120d7813977bf5340083e43ad3a3af8}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{scalar}
+ProveIt research package, \emph{One scalar retains matrix-multiplication
+cost: Sharp exact complexity of banded and rectangular Gram statistics
+arbitrarily close to the identity}, 1 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{Pinned LaTeX source}, especially the eight-component jet compiler and
+local third-derivative obstruction.
+
+\bibitem{transformers}
+B. Saha, Y. Xu, C. Ye and H. Yu,
+\emph{On the Computational Hardness of Transformers}, 2026.
+\href{https://arxiv.org/abs/2603.11332}{arXiv:2603.11332}.
+
+\bibitem{bounded}
+J. Alman and Z. Song, \emph{Fast Attention Requires Bounded Entries},
+Advances in Neural Information Processing Systems 36 (2023).
+\href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/c72861451d6fa9dfa64831102b9bb71a-Abstract-Conference.html}{Official proceedings}.
+
+\bibitem{gradient}
+J. Alman and Z. Song, \emph{The Fine-Grained Complexity of Gradient
+Computation for Training Large Language Models}, Advances in Neural
+Information Processing Systems 37 (2024).
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/70fa5df8e3300dc30bf19bee44a56155-Abstract-Conference.html}{Official proceedings}.
+
+\bibitem{io}
+B. Saha and C. Ye, \emph{The I/O Complexity of Attention, or How Optimal
+is Flash Attention?}, 2024.
+\href{https://arxiv.org/abs/2402.07443}{arXiv:2402.07443}.
+\end{thebibliography}
+\end{document}
