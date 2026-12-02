@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.PolyOps
+import IPRADerivations.Foundations.FiniteSetExponential
 
 /-!
 # GRH in iPRA, step 23: equality of coefficient words, and the commutative product
@@ -6,9 +7,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.PolyOps
 Ring identities between polynomials modulo `p` are equalities of words, which are quantifier-free.
 They follow from equal coefficients:
 
-* `word_ext`: two words below `p^N` with the same coefficients below `N` are equal. The proof is
-  one induction on `t ≤ N`, `a rem p^t = b rem p^t`, through the library's
-  `a rem (p^t·p) = p^t·(coefficient t) + a rem p^t` (`Division.div_mod_mul`);
+* `word_ext`: two words below `p^N` with the same coefficients below `N` are equal, since
+  `FiniteSetExponential.curry_ev` reconstructs each word from those coefficients;
 * `pmul_comm`: `a · b = b · a` (`GRH/Convolution.conv_comm`).
 
 The coefficient premise of `word_ext` is stated at the counter `var 0 < N` in the shifted context,
@@ -45,42 +45,24 @@ theorem rem_one (x : PTm k) : Γ ⊢[PRAAx] rem x (succ zero) ≐ zero := by
 
 /-! ## Word extensionality -/
 
+open Foundations.FiniteSetExponential in
 /-- Words below `p^N` with equal coefficients below `N` are equal. -/
 theorem word_ext {p N a b : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (ha : Γ ⊢[PRAAx] lt a (pw p N)) (hb : Γ ⊢[PRAAx] lt b (pw p N))
     (hc : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       coef (Syn.shift p) (Syn.shift a) (var 0) ≐ coef (Syn.shift p) (Syn.shift b) (var 0)) :
     Γ ⊢[PRAAx] a ≐ b := by
-  let sh : PTm k → PTm (k + 1) := Syn.shift
-  let P : Fm PTm (k + 1) := rem (sh a) (pw (sh p) (var 0)) ≐ rem (sh b) (pw (sh p) (var 0))
-  have hps : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (sh p) := Order.shift_one_le hp
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, sh, rem, pw, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact (congrAp2 remF (.eqRefl a) (pw_zero p)).eqTrans ((rem_one a).eqTrans
-      ((rem_one b).eqSymm.eqTrans (congrAp2 remF (.eqRefl b) (pw_zero p)).eqSymm))
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, sh, rem, pw, Fm.subst_eq, subst_ap2, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] rem (sh a) (pw (sh p) (var 0)) ≐ rem (sh b) (pw (sh p) (var 0)) := Prf.hyp1
-    have hcΔ : Δ ⊢[PRAAx] coef (sh p) (sh a) (var 0) ≐ coef (sh p) (sh b) (var 0) :=
-      hc.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    have hpΔ : Δ ⊢[PRAAx] le (succ zero) (sh p) := hps.wk.wk
-    have hP : Δ ⊢[PRAAx] pw (sh p) (var 0) ≐ succ (pred (pw (sh p) (var 0))) :=
-      Common.pos_of_one_le (pw_one_le hpΔ _)
-    have hpp : Δ ⊢[PRAAx] sh p ≐ succ (pred (sh p)) := Common.pos_of_one_le hpΔ
-    have split : ∀ x : PTm (k + 1), Δ ⊢[PRAAx] rem x (pw (sh p) (succ (var 0))) ≐
-        pw (sh p) (var 0) * coef (sh p) x (var 0) + rem x (pw (sh p) (var 0)) := fun x =>
-      (congrAp2 remF (.eqRefl x) (pw_succ _ _)).eqTrans
-        (Prf.andE₂ (Division.div_mod_mul (x := x) hP hpp))
-    exact (split (sh a)).eqTrans ((congrAdd (congrMul (.eqRefl _) hcΔ) ih).eqTrans (split (sh b)).eqSymm)
-  have h := qfIndAtMost (P := P) (le_refl N) trivial base step
-  simp only [P, sh, rem, pw, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  have hPN : Γ ⊢[PRAAx] pw p N ≐ succ (pred (pw p N)) := Common.pos_of_one_le (pw_one_le hp N)
-  exact (Prf.andE₂ (Division.div_mod_of_lt hPN ha)).eqSymm.eqTrans
-    (h.eqTrans (Prf.andE₂ (Division.div_mod_of_lt hPN hb)))
+  have hm := Common.pos_of_one_le hp
+  refine (curry_ev hm ha).eqSymm.eqTrans
+    ((sum_congr_bounded (cB evT) (cB evT) _ _ N (.allI (.impI ?_))).eqTrans (curry_ev hm hb))
+  simp only [shift_pairT]
+  let p' := Syn.shift p
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have hp' : Δ ⊢[PRAAx] p' ≐ succ (pred p') := Common.pos_of_one_le (Order.shift_one_le hp).wk
+  have read (w : PTm (k + 1)) : Δ ⊢[PRAAx]
+      inst2 (cB evT) (var 0) (pairT p' (pairT p' w)) ≐ coef p' w (var 0) * pw p' (var 0) :=
+    (cB_at evT (var 0) p' (pairT p' w)).eqTrans (congrMul (entry_dB hp' _ _) (.eqRefl _))
+  exact (read (Syn.shift a)).eqTrans ((congrMul hc (.eqRefl _)).eqTrans (read (Syn.shift b)).eqSymm)
 
 /-! ## The product is commutative -/
 

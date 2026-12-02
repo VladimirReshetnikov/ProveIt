@@ -9,8 +9,8 @@ Two coefficient facts used by the division congruence:
 * `mono_coef_at`, `mono_coef_below`, `mono_coef_above`: the monomial word `c · p^s` with `c < p` has
   coefficient `c` at `s` and `0` elsewhere.
 
-The proofs use the library's division (`div_mod_of_lt`, `div_mod_unique_at`) and the place-value
-factorization `p^s = p^i · p · p^{s−i−1}` of `Foundations/RuntimeWordAppend.higher_place`.
+The coefficient bounds use the library's division and the digit equations for appending a
+place to a word (`Foundations/RuntimeWordAppend`).
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
-open LeanProofs.IPRA.Foundations.RuntimeWordAppend (higher_place)
+open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append append_bound digit_new digit_before)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
@@ -34,46 +34,33 @@ theorem coef_high_zero {p N w i : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
   have hP : Γ ⊢[PRAAx] pw p i ≐ succ (pred (pw p i)) := Common.pos_of_one_le (pw_one_le hp i)
   exact (congrAp2 remF (Prf.andE₁ (Division.div_mod_of_lt hP hlt)) (.eqRefl _)).eqTrans (rem_zero p)
 
+/-- Every coefficient of the zero word is `0`. -/
+theorem coef_zero_word {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (j : PTm k) :
+    Γ ⊢[PRAAx] coef p zero j ≐ zero :=
+  coef_high_zero hp (lt_congr (.eqRefl _) (pw_zero _).eqSymm (le_refl _)) (zero_le j)
+
 /-! ## Monomials -/
 
 /-- The coefficient at `s` of `c · p^s` is `c`, for `c < p`. -/
 theorem mono_coef_at {p c s : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hc : Γ ⊢[PRAAx] lt c p) :
-    Γ ⊢[PRAAx] coef p (c * pw p s) s ≐ c := by
-  have hP : Γ ⊢[PRAAx] pw p s ≐ succ (pred (pw p s)) := Common.pos_of_one_le (pw_one_le hp s)
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  have e : Γ ⊢[PRAAx] c * pw p s ≐ pw p s * c + zero := by ipra_ring
-  have hq := Prf.andE₁ (div_mod_unique_at hP e (Order.zero_lt_of_eq_succ hP))
-  exact (congrAp2 remF hq (.eqRefl _)).eqTrans (Prf.andE₂ (Division.div_mod_of_lt hpp hc))
+    Γ ⊢[PRAAx] coef p (c * pw p s) s ≐ c :=
+  (coef_congr (.eqRefl _) (zero_add _).eqSymm (.eqRefl _)).eqTrans
+    (digit_new p s zero c hp (pw_one_le hp s) hc)
 
 /-- Below `s` the coefficients of `c · p^s` vanish. -/
 theorem mono_coef_below {p c s i : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hi : Γ ⊢[PRAAx] lt i s) :
-    Γ ⊢[PRAAx] coef p (c * pw p s) i ≐ zero := by
-  have hP : Γ ⊢[PRAAx] pw p i ≐ succ (pred (pw p i)) := Common.pos_of_one_le (pw_one_le hp i)
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  -- `c p^s = p^i · (p · (c p^{s−i−1}))`.
-  have hs := higher_place (Γ := Γ) p s i hi
-  have e : Γ ⊢[PRAAx] c * pw p s ≐ pw p i * (p * (c * pw p (monus s (succ i)))) + zero := by
-    ipra_lc 𝔞 c * natEq hs
-  have hq := Prf.andE₁ (div_mod_unique_at hP e (Order.zero_lt_of_eq_succ hP))
-  have e2 : Γ ⊢[PRAAx] p * (c * pw p (monus s (succ i))) ≐ p * (c * pw p (monus s (succ i))) + zero :=
-    (add_zero _).eqSymm
-  exact (congrAp2 remF hq (.eqRefl _)).eqTrans
-    (Prf.andE₂ (div_mod_unique_at hpp e2 (Order.zero_lt_of_eq_succ hpp)))
+    Γ ⊢[PRAAx] coef p (c * pw p s) i ≐ zero :=
+  (coef_congr (.eqRefl _) (zero_add _).eqSymm (.eqRefl _)).eqTrans
+    ((digit_before p s zero c i hp hi).eqTrans (coef_zero_word hp i))
 
 /-- Above `s` the coefficients of `c · p^s` vanish, for `c < p`. -/
 theorem mono_coef_above {p c s i : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hc : Γ ⊢[PRAAx] lt c p)
     (hi : Γ ⊢[PRAAx] lt s i) :
-    Γ ⊢[PRAAx] coef p (c * pw p s) i ≐ zero := by
-  -- `c p^s < p^{s+1}`.
-  have hw : Γ ⊢[PRAAx] lt (c * pw p s) (pw p (succ s)) := by
-    have hP1 := pw_one_le hp s
-    refine le_congr (.eqRefl _) (pw_succ p s).eqSymm ?_
-    ipra_le sl hc * 𝔞 (pw p s) + sl hP1
-  exact coef_high_zero hp hw hi
+    Γ ⊢[PRAAx] coef p (c * pw p s) i ≐ zero :=
+  coef_high_zero hp (lt_congr (zero_add _) (.eqRefl _)
+    (append_bound p s zero c (pw_one_le hp s) hc)) hi
 
 /-! ## The full word of a monic polynomial -/
-
-open LeanProofs.IPRA.Foundations.RuntimeWordAppend (append append_bound digit_new digit_before)
 
 /-- The full word `D + 1·p^d` of the monic polynomial `(d, D)`, leading coefficient included. -/
 abbrev fullWord (p d D : PTm k) : PTm k := append p d D (succ zero)

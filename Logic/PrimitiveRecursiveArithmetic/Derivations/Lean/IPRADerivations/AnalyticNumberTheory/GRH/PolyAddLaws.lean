@@ -33,11 +33,6 @@ theorem shf_zero : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
 theorem rem_zero_left {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] rem zero p ≐ zero :=
   Prf.andE₂ (Division.div_mod_of_lt (Common.pos_of_one_le hp) hp)
 
-/-- Every coefficient of the zero word is `0`. -/
-theorem coef_zero_word {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (j : PTm k) :
-    Γ ⊢[PRAAx] coef p zero j ≐ zero :=
-  coef_high_zero hp (lt_congr (.eqRefl _) (pw_zero _).eqSymm (le_refl _)) (zero_le j)
-
 theorem zero_lt_pw {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (N : PTm k) :
     Γ ⊢[PRAAx] lt zero (pw p N) :=
   pw_one_le hp N
