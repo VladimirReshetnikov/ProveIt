@@ -72,6 +72,17 @@ theorem full_lt_width {p d D N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     Γ ⊢[PRAAx] lt (fullWord p d D) (pw p N) :=
   lt_of_lt_of_le (full_lt hp2 hD) (pw_le_pw_exp (le_trans le_one_two hp2) hN)
 
+/-- The lower word of a monic: `fullWord p d D rem p^{d'} = D` for `d = d'`, `D < p^d`. -/
+theorem low_of_full {p d d' D : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
+    (hdd : Γ ⊢[PRAAx] d ≐ d') : Γ ⊢[PRAAx] rem (fullWord p d D) (pw p d') ≐ D := by
+  have hP := Common.pos_of_one_le (pw_one_le hp d')
+  have hw : Γ ⊢[PRAAx] pw p d ≐ pw p d' := congrAp2 powF hdd (.eqRefl p)
+  have e : Γ ⊢[PRAAx] fullWord p d D ≐ D + pw p d' * succ zero :=
+    show Γ ⊢[PRAAx] D + succ zero * pw p d ≐ D + pw p d' * succ zero from
+      congrAdd (.eqRefl _) ((mul_comm _ _).eqTrans (congrMul hw (.eqRefl _)))
+  exact (congrAp2 remF e (.eqRefl _)).eqTrans ((rem_add_mul' hP).eqTrans
+    (Prf.andE₂ (Division.div_mod_of_lt hP (lt_congr (.eqRefl _) hw hD))))
+
 /-- A monic word reconstructed at degree zero is the unit word. -/
 theorem fullWord_rem_at_zero_degree {p d Y : PTm k} (hd : Γ ⊢[PRAAx] d ≐ zero) :
     Γ ⊢[PRAAx] fullWord p d (rem Y (pw p d)) ≐ succ zero := by
@@ -338,6 +349,27 @@ theorem five_congr₁ (f : PR 5) {p e e' a d w : PTm k} (h : Γ ⊢[PRAAx] e ≐
   · exact .eqRefl _
   · exact .eqRefl _
 
+/-- A monic product `Y · (Dd + X^e) = Wd + X^d` with `Y < p^w` and `w + e ≤ N` forces `e ≤ d`. -/
+theorem deg_le_of_mul {p N e Dd Y w d Wd : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hDd : Γ ⊢[PRAAx] lt Dd (pw p e)) (hY : Γ ⊢[PRAAx] lt Y (pw p w)) (hwN : Γ ⊢[PRAAx] le (w + e) N)
+    (hWd : Γ ⊢[PRAAx] lt Wd (pw p d))
+    (hYF : Γ ⊢[PRAAx] pmul p N Y (fullWord p e Dd) ≐ fullWord p d Wd) :
+    Γ ⊢[PRAAx] le e d := by
+  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
+  refine .orE (lt_or_le d e) ?_ Prf.hyp0
+  refine .botE _ ?_
+  let Δ : List (Fm PTm k) := lt d e :: Γ
+  have hlt : Δ ⊢[PRAAx] lt (pmul p N Y (fullWord p e Dd)) (pw p e) :=
+    lt_congr hYF.wk.eqSymm (.eqRefl _)
+      (lt_of_lt_of_le (full_lt hp2.wk hWd.wk) (pw_le_pw_exp hp.wk Prf.hyp0))
+  -- Then `Y = 0`, so `W̃ = 0`, against its top coefficient `1`.
+  have hY0 := zero_of_mul_monic_lt hp2.wk hDd.wk hY.wk hwN.wk hlt
+  have hW0 : Δ ⊢[PRAAx] fullWord p d Wd ≐ zero :=
+    hYF.wk.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) hY0 (.eqRefl _)).eqTrans
+      (pmul_zero_left _ _ _ hp.wk))
+  exact succ_ne_zero' _ ((full_top hp2.wk hWd.wk).eqSymm.eqTrans
+    ((coef_congr (.eqRefl _) hW0 (.eqRefl _)).eqTrans (coef_zero_word hp.wk _)))
+
 /-- A product `Y · F = W̃` with `F` monic of degree `s ≤ d`, `W̃ = fullWord p d W`, and `Y` short
 enough: `Y` is the monic of degree `d − s`. -/
 theorem cofactor_full {p N s Dd d W Y w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
@@ -348,9 +380,8 @@ theorem cofactor_full {p N s Dd d W Y w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2)
     Γ ⊢[PRAAx] Y ≐ fullWord p (monus d s) (rem Y (pw p (monus d s))) := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have e₁ := eq_add_of_le hsd
-  have hds : Γ ⊢[PRAAx] succ d ≐ s + succ (monus d s) := by ipra_lc natEq e₁
-  have hds'' : Γ ⊢[PRAAx] d ≐ monus d s + s := by ipra_lc natEq e₁
-  have hds' : Γ ⊢[PRAAx] monus d s + s ≐ d := hds''.eqSymm
+  have hds := (congrSucc e₁).eqTrans (add_succ _ _).eqSymm
+  have hds' := (e₁.eqTrans (add_comm _ _)).eqSymm
   -- `Y < p^{(d − s) + 1}`.
   have hYs : Γ ⊢[PRAAx] lt Y (pw p (succ (monus d s))) := by
     refine lt_of_mul_monic hp2 hDd hY hvw hwN ?_
@@ -363,10 +394,8 @@ theorem cofactor_full {p N s Dd d W Y w : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2)
     rw [shf_pw, shift_succ''] at hYss
     have hps := Order.shift_one_le hp
     exact .allI (.impI (.impI (coef_high_zero hps.wk.wk hYss.wk.wk Prf.hyp1)))
-  have hM := Common.pos_of_one_le hp
   have htop : Γ ⊢[PRAAx] coef p Y (monus d s) ≐ succ zero := by
-    have h₁ := (pmul_coef p N Y (fullWord p s Dd) hp hsN).eqTrans
-      ((congrAp2 remF (top_conv hp2 hDd hsN hz) (.eqRefl _)).eqTrans (rem_rem' _ hM))
+    have h₁ := pmul_monic_top hp2 hDd hsN hz
     have h₂ : Γ ⊢[PRAAx] coef p (pmul p N Y (fullWord p s Dd)) (monus d s + s) ≐ succ zero :=
       (coef_congr (.eqRefl _) hYF hds').eqTrans (full_top hp2 hW)
     exact h₁.eqSymm.eqTrans h₂
@@ -392,6 +421,31 @@ theorem no_proper_factor {p N s Dd d W b : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2
   have hb' : Γ ⊢[PRAAx] lt Dd (pw p (pred s + num 1)) := lt_congr (.eqRefl _) (congrAp2 powF hs (.eqRefl p)) hDd
   have h0 := irred_no_div hirr ht hb'
   exact succ_ne_zero' _ (h1.eqSymm.eqTrans ((five_congr₁ _ hs).eqTrans h0))
+
+/-- A positive-degree monic factor of an accepted irreducible word is that word. -/
+theorem monic_factor_eq_of_irred {p N s Dd d W Y : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hirr : Γ ⊢[PRAAx] le (succ zero) (app PacketPolynomial.irred (three p d W)))
+    (hDd : Γ ⊢[PRAAx] lt Dd (pw p s)) (hW : Γ ⊢[PRAAx] lt W (pw p d))
+    (hs1 : Γ ⊢[PRAAx] le (succ zero) s) (hdN : Γ ⊢[PRAAx] lt d N)
+    (hY : Γ ⊢[PRAAx] lt Y (pw p (succ d))) (hwN : Γ ⊢[PRAAx] le (succ d + s) N)
+    (hprod : Γ ⊢[PRAAx] pmul p N Y (fullWord p s Dd) ≐ fullWord p d W) :
+    Γ ⊢[PRAAx] (s ≐ d) ⋏ (Dd ≐ W) := by
+  have hp := le_trans le_one_two hp2
+  have hsd := deg_le_of_mul hp2 hDd hY hwN hW hprod
+  have hQ := cofactor_full hp2 hDd hW hsd hdN hY hwN
+    (Order.succ_le_succ (Common.monus_le_self _ _)) hprod
+  refine .orE (lt_or_eq_of_le hsd) ?_ ?_
+  · have hlt : (lt s d :: Γ) ⊢[PRAAx] lt s d := Prf.hyp0
+    have hF := (four_congr mulProg (.eqRefl p) (.eqRefl N) (.eqRefl (fullWord p s Dd))
+      (hQ.wk (ψ := lt s d)).eqSymm).eqTrans ((pmul_comm p N (fullWord p s Dd) Y hp.wk).eqTrans hprod.wk)
+    exact .botE _ (no_proper_factor hp2.wk hirr.wk hDd.wk (rem_pw_lt hp.wk) hW.wk hs1.wk hlt hdN.wk hF)
+  · have he : ((s ≐ d) :: Γ) ⊢[PRAAx] s ≐ d := Prf.hyp0
+    have h1 := hQ.wk.eqTrans (fullWord_rem_at_zero_degree (monus_eq_zero_of_eq he))
+    have hF := full_lt_width hp2.wk hDd.wk (lt_congr he.eqSymm (.eqRefl _) hdN.wk)
+    have hw := hprod.wk.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) h1 (.eqRefl _)).eqTrans
+      (pmul_one_left _ _ _ hp2.wk hF))
+    exact .andI he ((low_of_full hp.wk hDd.wk (.eqRefl s)).eqSymm.eqTrans
+      ((congrAp2 remF hw.eqSymm (.eqRefl _)).eqTrans (low_of_full hp.wk hW.wk he.eqSymm)))
 
 /-- Read the product from a division identity with zero remainder. -/
 theorem eq_of_padd_left_zero {p N R X Y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
@@ -429,16 +483,9 @@ theorem next_ne_zero (hs1 : Γ ⊢[PRAAx] le (succ zero) (degD p N e Dh g Dg n))
   have hN1 := (inverse_width_bounds hN).1
   have hwN : Δ ⊢[PRAAx] le (succ e + degD p N e Dh g Dg n) N :=
     (le_trans (le_congr (add_comm _ _) (.eqRefl _) (add_le_add_right (succ e) (le_of_lt hs))) hN1).wk
-  have hvw : Δ ⊢[PRAAx] le (succ (monus e (degD p N e Dh g Dg n))) (succ e) :=
-    Order.succ_le_succ (Common.monus_le_self _ _)
-  have hQfull := cofactor_full hp2Δ hDd hDh.wk (le_of_lt hs).wk he1N.wk (quoS_lt hp2 hpr hDh hDg hN hn hne).wk
-    hwN hvw hQF
-  have hprod : Δ ⊢[PRAAx] pmul p N (fullWord p (degD p N e Dh g Dg n) (lowD p N e Dh g Dg n))
-      (fullWord p (monus e (degD p N e Dh g Dg n))
-        (rem (quoS p N e Dh g Dg n) (pw p (monus e (degD p N e Dh g Dg n))))) ≐ fullWord p e Dh :=
-    (four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) hQfull.eqSymm).eqTrans
-      ((pmul_comm _ _ _ _ hpΔ).eqTrans hQF)
-  exact no_proper_factor hp2Δ hirr.wk hDd (rem_pw_lt hpΔ) hDh.wk hs1.wk hs.wk he1N.wk hprod
+  have eq := monic_factor_eq_of_irred hp2Δ hirr.wk hDd hDh.wk hs1.wk he1N.wk
+    (quoS_lt hp2 hpr hDh hDg hN hn hne).wk hwN hQF
+  exact lt_irrefl _ _ (lt_congr (.eqRefl _) eq.andE₁.eqSymm hs.wk)
 
 end
 

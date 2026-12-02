@@ -185,17 +185,6 @@ theorem shf_three (f : PR 3) (a b c : PTm k) :
     Syn.shift (app f (three a b c)) = app f (three (Syn.shift a) (Syn.shift b) (Syn.shift c)) := by
   simp only [Syn.shift, subst_counter_app, subst_counter_args]
 
-/-- The lower word of a monic: `fullWord p d D rem p^{d'} = D` for `d = d'`, `D < p^d`. -/
-theorem low_of_full {p d d' D : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
-    (hdd : Γ ⊢[PRAAx] d ≐ d') : Γ ⊢[PRAAx] rem (fullWord p d D) (pw p d') ≐ D := by
-  have hP := Common.pos_of_one_le (pw_one_le hp d')
-  have hw : Γ ⊢[PRAAx] pw p d ≐ pw p d' := congrAp2 powF hdd (.eqRefl p)
-  have e : Γ ⊢[PRAAx] fullWord p d D ≐ D + pw p d' * succ zero :=
-    show Γ ⊢[PRAAx] D + succ zero * pw p d ≐ D + pw p d' * succ zero from
-      congrAdd (.eqRefl _) ((mul_comm _ _).eqTrans (congrMul hw (.eqRefl _)))
-  exact (congrAp2 remF e (.eqRefl _)).eqTrans ((rem_add_mul' hP).eqTrans
-    (Prf.andE₂ (Division.div_mod_of_lt hP (lt_congr (.eqRefl _) hw hD))))
-
 /-! ## The first residue -/
 
 /-- `G rem H ≠ 0` for distinct accepted irreducible labels. -/
@@ -219,34 +208,8 @@ theorem res_one_ne {p N e Dh g Dg : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   have hQ : Γ ⊢[PRAAx] lt (qmod p N e Dh (fullWord p g Dg)) (pw p (succ g)) :=
     qmod_small hp2 hDh heN heg1 (full_lt_width hp2 hDg (le_add_left _ _))
   have hwN := le_congr (add_comm _ _) (.eqRefl _) heg1
-  refine .orE (lt_or_le g e) ?_ ?_
-  · -- `g < e`: `G` is its own residue, and `G ≥ p^g ≥ 1`.
-    let Δ' : List (Fm PTm k) := lt g e :: Δ
-    have hGe : Δ' ⊢[PRAAx] lt (fullWord p g Dg) (pw p e) :=
-      full_lt_width hp2.wk.wk hDg.wk.wk Prf.hyp0
-    have hG0 := (rmod_low hp2.wk.wk hDh.wk.wk heN.wk.wk hGe).eqSymm.eqTrans hr0.wk
-    have hle : Δ' ⊢[PRAAx] le (pw p g) (fullWord p g Dg) :=
-      le_of_eq_add (d := Dg) (show Δ' ⊢[PRAAx] Dg + succ zero * pw p g ≐ pw p g + Dg by ipra_ring)
-    exact lt_zero_absurd _ (le_congr (.eqRefl _) hG0 (le_trans (pw_one_le hp.wk.wk g) hle))
-  · -- `e ≤ g`: the quotient is a monic word of degree `g − e`.
-    have heg : (le e g :: Δ) ⊢[PRAAx] le e g := Prf.hyp0
-    have hQfull := cofactor_full hp2.wk.wk hDh.wk.wk hDg.wk.wk heg hgN.wk.wk hQ.wk.wk hwN.wk.wk
-      (Order.succ_le_succ (Common.monus_le_self _ _)) hQG.wk
-    refine .orE (lt_or_eq_of_le heg) ?_ ?_
-    · have hprod := (four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) (hQfull.wk (ψ := lt e g)).eqSymm).eqTrans
-        ((pmul_comm _ _ _ _ hp.wk.wk.wk).eqTrans hQG.wk.wk)
-      exact no_proper_factor hp2.wk.wk.wk hirrG.wk.wk.wk hDh.wk.wk.wk (rem_pw_lt hp.wk.wk.wk) hDg.wk.wk.wk
-        he1.wk.wk.wk Prf.hyp0 hgN.wk.wk.wk hprod
-    · -- `e = g`: the quotient is one, so the labels coincide.
-      let Δ' : List (Fm PTm k) := (e ≐ g) :: le e g :: Δ
-      have hd : Δ' ⊢[PRAAx] e ≐ g := Prf.hyp0
-      have hQ1 := hQfull.wk.eqTrans (fullWord_rem_at_zero_degree (monus_eq_zero_of_eq hd))
-      have hHN := full_lt_width hp2 hDh (le_trans (le_add_left (succ e) e) hN1)
-      have hGH := hQG.wk.wk.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) hQ1 (.eqRefl _)).eqTrans
-        (pmul_one_left p N _ hp2.wk.wk.wk hHN.wk.wk.wk))
-      have hD := (low_of_full hp.wk.wk.wk hDh.wk.wk.wk (.eqRefl e)).eqSymm.eqTrans
-        ((congrAp2 remF hGH.eqSymm (.eqRefl _)).eqTrans (low_of_full hp.wk.wk.wk hDg.wk.wk.wk hd.eqSymm))
-      exact .impE hdist.wk.wk.wk (.andI hd hD)
+  exact .impE hdist.wk
+    (monic_factor_eq_of_irred hp2.wk hirrG.wk hDh.wk hDg.wk he1.wk hgN.wk hQ.wk hwN.wk hQG)
 
 /-! ## The invariant -/
 

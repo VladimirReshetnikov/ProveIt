@@ -20,7 +20,7 @@ The supporting facts:
   coefficient above `g + h`;
 * `pmul_shrink`: a product below `p^M` is the same word at the widths `N ≥ M` and `M` (this moves
   the packet's factorizations, read at width `r + 1`, to a common width);
-* `deg_le_of_mul`: a monic product `Y · F = W̃` forces `deg F ≤ deg W̃`;
+* `GRH/InverseStep.deg_le_of_mul` bounds the divisor degree by the product degree;
 * `bezV_lt`: the second Bézout row is below `p^{g+1}`.
 -/
 
@@ -69,28 +69,6 @@ theorem pmul_shrink {p N M a b : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (h
   have hjN : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
     lt_of_lt_of_le Prf.hyp0 (Order.shift_le hMN).wk
   exact (pmul_coef _ _ _ _ hps hjN).eqTrans (pmul_coef _ _ _ _ hps Prf.hyp0).eqSymm
-
-/-- `Y · F = W̃` with `F = Dd + X^e`, `W̃ = Wd + X^d` monic, `Y < p^w`, `w + e ≤ N`, `d < N`, forces
-`e ≤ d`. -/
-theorem deg_le_of_mul {p N e Dd Y w d Wd : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
-    (hDd : Γ ⊢[PRAAx] lt Dd (pw p e)) (hY : Γ ⊢[PRAAx] lt Y (pw p w)) (hwN : Γ ⊢[PRAAx] le (w + e) N)
-    (hWd : Γ ⊢[PRAAx] lt Wd (pw p d))
-    (hYF : Γ ⊢[PRAAx] pmul p N Y (fullWord p e Dd) ≐ fullWord p d Wd) :
-    Γ ⊢[PRAAx] le e d := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  refine .orE (lt_or_le d e) ?_ Prf.hyp0
-  refine .botE _ ?_
-  let Δ : List (Fm PTm k) := lt d e :: Γ
-  have hlt : Δ ⊢[PRAAx] lt (pmul p N Y (fullWord p e Dd)) (pw p e) :=
-    lt_congr hYF.wk.eqSymm (.eqRefl _)
-      (lt_of_lt_of_le (full_lt hp2.wk hWd.wk) (pw_le_pw_exp hp.wk Prf.hyp0))
-  -- Then `Y = 0`, so `W̃ = 0`, against its top coefficient `1`.
-  have hY0 := zero_of_mul_monic_lt hp2.wk hDd.wk hY.wk hwN.wk hlt
-  have hW0 : Δ ⊢[PRAAx] fullWord p d Wd ≐ zero :=
-    hYF.wk.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) hY0 (.eqRefl _)).eqTrans
-      (pmul_zero_left _ _ _ hp.wk))
-  exact succ_ne_zero' _ ((full_top hp2.wk hWd.wk).eqSymm.eqTrans
-    ((coef_congr (.eqRefl _) hW0 (.eqRefl _)).eqTrans (coef_zero_word hp.wk _)))
 
 /-! ## The size of the second Bézout row -/
 
