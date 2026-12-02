@@ -102,6 +102,31 @@ The catalog's text was moved, not edited. A script checked that every line of
 
 Formulas were not changed.
 
+## Hexagon catalogs
+
+Two standalone PDF catalogs, with their LaTeX sources, survey results
+deposited on [Hexagon](https://hexagonmath.org). Hexagon is a deposit
+platform that states it does not peer-review its papers. These catalogs are
+separate from the vendor tree above:
+
+- [`hexagon_catalog.pdf`](hexagon_catalog.pdf), from
+  [`hexagon_catalog.tex`](hexagon_catalog.tex), is titled *Important
+  Mathematics and Computer Science on Hexagon* (43 pages). It has 50
+  principal profiles on three reading paths:
+  - number theory, algebra and arithmetic geometry;
+  - computer science and quantum information;
+  - analysis, geometry and probability.
+
+  It adds 21 further results and 4 context entries.
+- [`hexagon_complexity_catalog.pdf`](hexagon_complexity_catalog.pdf), from
+  [`hexagon_complexity_catalog.tex`](hexagon_complexity_catalog.tex), is
+  titled *A Catalog of Important Asymptotic Complexity Results on Hexagon*
+  (24 pages). It has 30 detailed entries across 5 subject areas.
+
+Both are dated 2 December 2026. They assess the significance and scope of
+the reported results and record each deposit's own verification evidence.
+They do not certify the proofs.
+
 ## Main theorem catalog: Anthropic, OpenAI, and AxiomMath
 
 **Snapshot date: 1 December 2026.**

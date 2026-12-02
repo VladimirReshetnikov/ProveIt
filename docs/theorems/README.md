@@ -30,6 +30,38 @@ yet checked or formalized:
 
   The review screened the whole catalog and read the selected candidates'
   statements in detail. It did not check the proofs.
+- [`proveit_consequential_results.pdf`](proveit_consequential_results.pdf),
+  from [`proveit_consequential_results.tex`](proveit_consequential_results.tex),
+  is a 27-page companion review titled *Most consequential results in the
+  ProveIt research packages*. It covers the research packages only, not the
+  `web/` catalog, at the snapshot with 205 packages. It selects 40 result
+  families:
+  - Part A: 12 first-priority results;
+  - Part B: 28 further major results.
+
+  Each profile gives the result, its consequences, its essential hypotheses
+  and links to the sources. Results imported from `web/` appear only as
+  hypotheses. Like the highlights, it reviews statements and scope, not
+  proofs.
+- Two further catalogs in `web/` survey results deposited on
+  [Hexagon](https://hexagonmath.org), a deposit platform that states it does
+  not peer-review its papers:
+  - [`web/hexagon_catalog.pdf`](web/hexagon_catalog.pdf), from
+    [`web/hexagon_catalog.tex`](web/hexagon_catalog.tex), is a 43-page
+    catalog titled *Important Mathematics and Computer Science on Hexagon*.
+    It has 50 principal profiles on three reading paths (number theory,
+    algebra and arithmetic geometry; computer science and quantum
+    information; analysis, geometry and probability), plus 21 further
+    results and 4
+    context entries.
+  - [`web/hexagon_complexity_catalog.pdf`](web/hexagon_complexity_catalog.pdf),
+    from [`web/hexagon_complexity_catalog.tex`](web/hexagon_complexity_catalog.tex),
+    is a 24-page catalog titled *A Catalog of Important Asymptotic Complexity
+    Results on Hexagon*, with 30 detailed entries across 5 subject areas.
+
+  Both are dated 2 December 2026. They assess the significance and scope of
+  the reported results, and each entry states the deposit's own verification
+  evidence. They do not certify the proofs.
 
 "Proved" below means only that the package's paper contains a proof; it does
 not mean the proof has been reviewed.
