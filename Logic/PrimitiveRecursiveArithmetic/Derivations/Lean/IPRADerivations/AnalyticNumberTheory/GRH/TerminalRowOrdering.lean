@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowRanks
 import IPRADerivations.Foundations.RuntimePermutationSums
+import IPRADerivations.Core.Permutation
 
 /-!
 # Recovering selected rows in rank order
@@ -18,11 +19,11 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
-  (tuple distinct distinct_at range_at subst_distinct position encode subst_encode encode_bound encode_decode
+  (tuple subst_tuple distinct distinct_at range_at subst_distinct position encode subst_encode encode_bound encode_decode
     checker_reflection encoded_tuple)
 open LeanProofs.IPRA.Foundations.RuntimePermutationSums
   (reader data read reader_at read_congr subst_data permutation_sum)
-open LeanProofs.IPRA.Foundations.BoundedReflection (allB exB wit ex_cases ex_none ex_elim one_ne_zero)
+open LeanProofs.IPRA.Foundations.BoundedReflection (allB nB exB wit ex_cases ex_none ex_elim one_ne_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
 open TerminalRowRanks (rankVector subst_rankVector rank_tuple rankedReadback selectedRowB rank_lt_of_row_lt rank_vector_at
   rank_entry_of_position_eq)
@@ -215,5 +216,115 @@ theorem ordered_choice_readback (P Q : PTm n) {N i : PTm n}
   (entry_at_rank P hP hi).eqSymm.eqTrans
     ((entry_congr hRows (rank_entry_of_position_eq P Q hP hQ hOrder hi)).eqTrans
       (entry_at_rank Q hQ hi))
+
+/-! ## Row weights are unchanged by ordering -/
+
+private theorem rankIndex_of_entry (V : PTm n) {N i : PTm n}
+    (h : Γ ⊢[PRAAx] tuple V N) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] rankIndex V N (entry V i) ≐ i := by
+  have hit := permutation_hit h (range_at V N i h.andE₂.andE₁ hi)
+  have faithful := entry_eqb_of_distinct V h.andE₂.andE₂ hit.andE₁ hi
+  exact Common.eq_of_eqb (faithful.eqSymm.eqTrans (eqb_of_eq hit.andE₂))
+
+private def orderParameter (V N Q x : PTm n) : PTm n :=
+  pairT (pairT V N) (pairT Q x)
+
+private def forwardB : PTm 2 := entry (fstT (fstT (var 1))) (var 0)
+
+private def inverseB : PTm 2 := rankIndex (fstT (fstT (var 1))) (sndT (fstT (var 1))) (var 0)
+
+private theorem forward_at (V N Q x j : PTm n) :
+    Γ ⊢[PRAAx] inst2 forwardB j (orderParameter V N Q x) ≐ entry V j := by
+  simp only [inst2, forwardB, subst_entry, subst_fstT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact entry_congr ((congrFst (fst_pair _ _)).eqTrans (fst_pair V N)) (.eqRefl _)
+
+private theorem inverse_at (V N Q x j : PTm n) :
+    Γ ⊢[PRAAx] inst2 inverseB j (orderParameter V N Q x) ≐ rankIndex V N j := by
+  simp only [inst2, inverseB, rankIndex, wit, Search.mu, subst_ap2, subst_pairT, subst_sndT,
+    subst_fstT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact congrAp2 _ ((congrSnd (fst_pair _ _)).eqTrans (snd_pair V N))
+    (congrPairT (.eqRefl _) ((congrFst (fst_pair _ _)).eqTrans (fst_pair V N)))
+
+private def rowWeightB (w : PTm 2) : PTm 2 :=
+  inst2 w (entry (fstT (var 1)) (var 0)) (sndT (var 1))
+
+/-- Multiply the weights of the first `N` selected rows. -/
+def rowProduct (w : PTm 2) (P N x : PTm n) : PTm n :=
+  ap2 (prodF (rowWeightB w)) N (pairT P x)
+
+private theorem row_weight_at (w : PTm 2) (P x j : PTm n) :
+    Γ ⊢[PRAAx] inst2 (rowWeightB w) j (pairT P x) ≐ inst2 w (entry P j) x := by
+  change Γ ⊢[PRAAx] Syn.subst ![j, pairT P x] (rowWeightB w) ≐ _
+  simp only [rowWeightB, subst_inst2, subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact congrInst2 w (entry_congr (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
+
+private def liftedWeightB (w : PTm 2) : PTm 2 := inst2 (rowWeightB w) (var 0) (sndT (var 1))
+
+private theorem lifted_weight_at (w : PTm 2) (V N Q x j : PTm n) :
+    Γ ⊢[PRAAx] inst2 (liftedWeightB w) j (orderParameter V N Q x) ≐ inst2 w (entry Q j) x := by
+  change Γ ⊢[PRAAx] Syn.subst ![j, orderParameter V N Q x] (liftedWeightB w) ≐ _
+  simp only [liftedWeightB, subst_inst2, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact (congrInst2 (rowWeightB w) (.eqRefl j) (snd_pair _ _)).eqTrans (row_weight_at w Q x j)
+
+/-- Sorting a choice of distinct rows preserves the product of any natural row weights. -/
+theorem row_product_by_rank (w : PTm 2) (P N x : PTm n) (h : Γ ⊢[PRAAx] distinct P N) :
+    Γ ⊢[PRAAx] rowProduct w P N x ≐ rowProduct w (byRank P N) N x := by
+  let V := rankVector P N
+  let Q := byRank P N
+  let arg := orderParameter V N Q x
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have short : Γ.map Fm.shift ⊢[PRAAx] tuple (Syn.shift V) (Syn.shift N) := by
+    simpa only [Fm.shift, Syn.shift, subst_tuple] using (rank_tuple P N h).shift
+  have rankRange : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      lt (inst2 forwardB (var 0) (Syn.shift arg)) (Syn.shift N)) := by
+    refine .allI (.impI ?_)
+    have rankBound := range_at (Syn.shift V) (Syn.shift N) (var 0) short.andE₂.andE₁.wk Prf.hyp0
+    simpa only [Δ, arg, orderParameter, Syn.shift, subst_pairT] using
+      lt_congr (forward_at (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)).eqSymm
+        (.eqRefl _) rankBound
+  have inverse : Γ ⊢[PRAAx] Permutation.invAll forwardB inverseB N arg := by
+    refine .allI (.impI ?_)
+    have hj : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
+      Prf.hyp0
+    have hit := permutation_hit short.wk hj
+    have lookup := inverse_at (Γ := Δ) (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)
+    have decoded := (congrInst2 forwardB lookup (.eqRefl _)).eqTrans
+      ((forward_at (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) _).eqTrans hit.andE₂)
+    simpa only [Δ, arg, orderParameter, Syn.shift, subst_pairT] using
+      Prf.andI (lt_congr lookup.eqSymm (.eqRefl _) hit.andE₁) decoded
+  have returns : Γ ⊢[PRAAx] Permutation.retAll forwardB inverseB N arg := by
+    refine .allI (.impI ?_)
+    have lookup := forward_at (Γ := Δ) (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)
+    have decoded := (congrInst2 inverseB lookup (.eqRefl _)).eqTrans
+      ((inverse_at (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) _).eqTrans
+        (rankIndex_of_entry (Syn.shift V) short.wk Prf.hyp0))
+    simpa only [Δ, arg, orderParameter, Syn.shift, subst_pairT] using decoded
+  have sorted : Γ ⊢[PRAAx] ap2 (prodF (liftedWeightB w)) N arg ≐ rowProduct w Q N x := by
+    refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    simpa only [Δ, arg, orderParameter, Syn.shift, subst_pairT] using
+      (lifted_weight_at w (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)).eqTrans
+        (row_weight_at w (Syn.shift Q) (Syn.shift x) (var 0)).eqSymm
+  have original : Γ ⊢[PRAAx] ap2 (prodF (Permutation.FS (liftedWeightB w) forwardB)) N arg ≐
+      rowProduct w P N x := by
+    refine prod_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    rw [Permutation.inst2_FS]
+    have hs : Γ.map Fm.shift ⊢[PRAAx] distinct (Syn.shift P) (Syn.shift N) := by
+      simpa only [Fm.shift, Syn.shift, subst_distinct] using h.shift
+    let shiftedArg := orderParameter (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x)
+    have first := congrInst2 (liftedWeightB w)
+      (forward_at (Γ := Δ) (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x) (var 0)) (.eqRefl shiftedArg)
+    have second := lifted_weight_at (Γ := Δ) w (Syn.shift V) (Syn.shift N) (Syn.shift Q) (Syn.shift x)
+      (entry (Syn.shift V) (var 0))
+    have readback : Δ ⊢[PRAAx] entry (Syn.shift Q) (entry (Syn.shift V) (var 0)) ≐
+        entry (Syn.shift P) (var 0) := by
+      simpa only [V, Q, Syn.shift, subst_rankVector, subst_byRank] using
+        entry_at_rank (Γ := Δ) (i := var 0) (Syn.shift P) hs.wk Prf.hyp0
+    simpa only [Δ, arg, V, Q, shiftedArg, orderParameter, Syn.shift, subst_pairT, subst_entry, subst_rankVector, subst_byRank] using
+      first.eqTrans (second.eqTrans ((congrInst2 w readback (.eqRefl _)).eqTrans
+        (row_weight_at w (Syn.shift P) (Syn.shift x) (var 0)).eqSymm))
+  exact original.eqSymm.eqTrans ((Permutation.prod_perm_bounded rankRange inverse returns).eqTrans sorted)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowOrdering

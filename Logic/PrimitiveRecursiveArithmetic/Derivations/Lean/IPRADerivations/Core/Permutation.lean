@@ -92,28 +92,37 @@ theorem fiber_step {N M x : PTm n} (hσ : Γ ⊢[PRAAx] lt (inst2 S M x) N) :
 /-- `∀ i. σ(i, x) < N`. -/
 abbrev rangeAll (S : PTm 2) (N x : PTm n) : Fm PTm n := Fm.all (lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N))
 
-/-- The fiber identity: `∏_{i<M} F(σ(i)) = ∏_{j<N} F(j)^{m_M(j)}`. -/
-theorem fiber {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x) (M : PTm n) :
+/-- Group a bounded product by fibers when the map is in range on the product's indices. -/
+theorem fiber_bounded {N M x : PTm n}
+    (hr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
+      lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N))) :
     Γ ⊢[PRAAx] ap2 (prodF (FS F S)) M x ≐ ap3 (prod2F (fB F S)) N M x := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ap2 (prodF (FS F S)) (var 0) (Syn.shift x) ≐
-      ap3 (prod2F (fB F S)) (Syn.shift N) (var 0) (Syn.shift x)) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · simp only [Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+  let P : Fm PTm (n + 1) :=
+    ap2 (prodF (FS F S)) (var 0) (Syn.shift x) ≐
+      ap3 (prod2F (fB F S)) (Syn.shift N) (var 0) (Syn.shift x)
+  have result : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
+    refine qfIndUpTo M trivial ?_ ?_
+    · simp only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       refine (prod_zero _ _).eqTrans (prod2_one _ _ _ _ (.allI (.impI ?_))).eqSymm
       rw [inst3_fB]
       have e : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
       rw [e]
       exact (congrAp2 powF (sum2_zero _ _ _) (.eqRefl _)).eqTrans (pw_zero _)
-    · simp only [Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      have hσ := hr.allOpen
-      refine (prod_succ _ _ _).eqTrans ?_
+    · simp only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      refine .impI ((prod_succ _ _ _).eqTrans ?_)
+      have hσ : lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift ⊢[PRAAx]
+          lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N) :=
+        Prf.impE hr.allOpen.wk.wk Prf.hyp0
       have e : Syn.subst ![var 0, Syn.shift x] (FS F S) = inst2 F (inst2 S (var 0) (Syn.shift x)) (Syn.shift x) :=
         inst2_FS (var 0) (Syn.shift x)
       rw [e]
-      exact (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (fiber_step hσ.wk).eqSymm
-  have h := Prf.allE M hall
-  simp only [Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+      exact (congrMul Prf.hyp1 (.eqRefl _)).eqTrans (fiber_step (F := F) (S := S) hσ).eqSymm
+  simpa only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using result
+
+/-- The fiber identity with a global range hypothesis. -/
+theorem fiber {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x) (M : PTm n) :
+    Γ ⊢[PRAAx] ap2 (prodF (FS F S)) M x ≐ ap3 (prod2F (fB F S)) N M x :=
+  fiber_bounded (F := F) (S := S) (.allI (.impI hr.allOpen.wk))
 
 /-! ## Counting with an inverse -/
 
@@ -189,14 +198,22 @@ theorem prod2_eq_prod (F : PTm 2) (N p x : PTm n) :
 
 /-! ## The permutation theorem -/
 
-/-- `∏_{i<N} F(σ(i)) = ∏_{j<N} F(j)` for a permutation `σ` of `[0, N)` with inverse `τ`. -/
-theorem prod_perm {τ : PTm 2} {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x)
+/-- A permutation of the product's finite index range preserves the product. -/
+theorem prod_perm_bounded {τ : PTm 2} {N x : PTm n}
+    (hr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N)))
     (hinv : Γ ⊢[PRAAx] invAll S τ N x) (hret : Γ ⊢[PRAAx] retAll S τ N x) :
     Γ ⊢[PRAAx] ap2 (prodF (FS F S)) N x ≐ ap2 (prodF F) N x := by
-  refine (fiber hr N).eqTrans (.eqTrans ?_ (prod2_eq_prod F N N x))
+  refine (fiber_bounded (F := F) (S := S) hr).eqTrans (.eqTrans ?_ (prod2_eq_prod F N N x))
   refine prod2_congr_bounded _ _ _ _ _ _ _ (.allI (.impI ?_))
   rw [inst3_fB, inst3_ignore_parameter]
   have m := mult_one (j := var 0) Prf.hyp0 (shift_invAll hinv).wk (shift_retAll hret).wk
   exact (congrAp2 powF m (.eqRefl _)).eqTrans (pw_one _)
+
+/-- The product permutation theorem with a global range hypothesis. -/
+theorem prod_perm {τ : PTm 2} {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x)
+    (hinv : Γ ⊢[PRAAx] invAll S τ N x) (hret : Γ ⊢[PRAAx] retAll S τ N x) :
+    Γ ⊢[PRAAx] ap2 (prodF (FS F S)) N x ≐ ap2 (prodF F) N x :=
+  prod_perm_bounded (F := F) (S := S) (.allI (.impI hr.allOpen.wk)) hinv hret
 
 end LeanProofs.IPRA.Permutation
