@@ -110,104 +110,28 @@ theorem ginv_step {r c y P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hQ : Γ ⊢
     (ih : Γ ⊢[PRAAx] GInv aP aN r c y P Q)
     (hc : Γ ⊢[PRAAx] le (pw (Mab aP aN y Q) (k4 r)) (c * pw Q (succ (two * r)))) :
     Γ ⊢[PRAAx] GInv aP aN r c y P (succ Q) := by
-  have gs := g_step (Γ := Γ) aP aN (y := y) (P := P) hr hQ
-  have mb := m_bound' aP aN hr hQ hc
-  have jm := jj_mono hr hQ
-  have js := jj_step hr hQ
-  have hρ : Γ ⊢[PRAAx] rho r Q ≐ succ (pred (rho r Q)) := pos_of_one_le (rho_pos r Q)
-  have g4p : Γ ⊢[PRAAx] rho r Q * (Ac r c * UU r P Q * Hh r P) ≐
-      pred (rho r Q) * (Ac r c * UU r P Q * Hh r P) + Ac r c * UU r P Q * Hh r P :=
-    (congrMul hρ (.eqRefl _)).eqTrans (by ipra_ring)
-  -- `ρ'·(2^{h_P} u_P)·(2^{h_Q}|M(Q)|) ≤ ρ'·(2^{h_P} u_P)·(2 A u_Q)`
-  have f3 := le_mul_mono (le_refl (pred (rho r Q) * (Hh r P * uu r P))) mb
-  refine .orE (lt_or_le (jj r Q) (jj r (succ Q))) ?_ ?_
-  · let C : List (Fm PTm n) := lt (jj r Q) (jj r (succ Q)) :: Γ
-    have hJ : C ⊢[PRAAx] jj r (succ Q) ≐ succ (jj r Q) := le_antisymm js.wk Prf.hyp0
-    have eU : C ⊢[PRAAx] uu r (succ Q) ≐ rho r Q * uu r Q := uu_succ hr.wk hQ.wk
-    have eUU : C ⊢[PRAAx] UU r P (succ Q) ≐ rho r Q * UU r P Q :=
-      (congrMul (.eqRefl _) eU).eqTrans (by ipra_ring)
-    have f1 := le_mul_mono (le_refl (Hh r Q * Hh r P)) (gs.wk : C ⊢[PRAAx] _)
-    have f2 := le_mul_mono (le_refl (rho r Q)) (ih.wk : C ⊢[PRAAx] _)
-    refine .orE (LeanProofs.IPRA.AnalyticNumberTheory.RateShell.half_succ (Γ := C) (j := jj r Q)) ?_ ?_
-    · let D : List (Fm PTm n) := ((rem (jj r Q) two ≐ zero) ⋏ (quo (succ (jj r Q)) two ≐ quo (jj r Q) two) ⋏
-        (rem (succ (jj r Q)) two ≐ one)) :: C
-      have p0 : D ⊢[PRAAx] rem (jj r Q) two ≐ zero := Prf.andE₁ Prf.hyp0
-      have q0 : D ⊢[PRAAx] quo (succ (jj r Q)) two ≐ quo (jj r Q) two := Prf.andE₁ (Prf.andE₂ Prf.hyp0)
-      have p1 : D ⊢[PRAAx] rem (succ (jj r Q)) two ≐ one := Prf.andE₂ (Prf.andE₂ Prf.hyp0)
-      have eH : D ⊢[PRAAx] Hh r Q ≐ Hh r (succ Q) :=
-        (congrPw (.eqRefl _) ((congrAp2 quoF hJ.wk (.eqRefl _)).eqTrans q0)).eqSymm
-      have eP : D ⊢[PRAAx] one ≐ rem (jj r (succ Q)) two := ((congrAp2 remF hJ.wk (.eqRefl _)).eqTrans p1).eqSymm
-      have f2' : D ⊢[PRAAx] le (rho r Q * (Hh r Q * Hh r P * Gab aP aN r y P Q + Ac r c * UU r P Q * Hh r P * eight +
-          Ac r c * UU r P Q * Hh r Q * (two * rem (jj r P) two)))
-          (rho r Q * (Ac r c * UU r P Q * Hh r Q * eight + Ac r c * UU r P Q * Hh r P * (two * zero))) :=
-        le_congr (.eqRefl _) (congrMul (.eqRefl _) (congrAdd (.eqRefl _) (congrMul (.eqRefl _)
-          (congrMul (.eqRefl _) p0)))) f2.wk
-      have core : D ⊢[PRAAx] le (Hh r Q * Hh r P * Gab aP aN r y P (succ Q) +
-          Ac r c * (rho r Q * UU r P Q) * Hh r P * eight + Ac r c * (rho r Q * UU r P Q) * Hh r Q * (two * rem (jj r P) two))
-          (Ac r c * (rho r Q * UU r P Q) * Hh r Q * eight + Ac r c * (rho r Q * UU r P Q) * Hh r P * (two * one)) := by
-        have f1' := f1.wk (ψ := ((rem (jj r Q) two ≐ zero) ⋏ (quo (succ (jj r Q)) two ≐ quo (jj r Q) two) ⋏
-          (rem (succ (jj r Q)) two ≐ one)))
-        have f3' : D ⊢[PRAAx] _ := f3.wk.wk
-        have g4 := natEq (Γ := D) (g4p.wk.wk)
-        ipra_le sl f1' + sl f2' + sl f3' + 𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) with g4 + g4
-      exact le_congr (congrAdd (congrAdd (congrMul (congrMul eH (.eqRefl _)) (.eqRefl _))
-          (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) (.eqRefl _)) (.eqRefl _)))
-          (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) eH) (.eqRefl _)))
-        (congrAdd (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) eH) (.eqRefl _))
-          (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) (.eqRefl _)) (congrMul (.eqRefl _) eP))) core
-    · let D : List (Fm PTm n) := ((rem (jj r Q) two ≐ one) ⋏ (quo (succ (jj r Q)) two ≐ succ (quo (jj r Q) two)) ⋏
-        (rem (succ (jj r Q)) two ≐ zero)) :: C
-      have p0 : D ⊢[PRAAx] rem (jj r Q) two ≐ one := Prf.andE₁ Prf.hyp0
-      have q0 : D ⊢[PRAAx] quo (succ (jj r Q)) two ≐ succ (quo (jj r Q) two) := Prf.andE₁ (Prf.andE₂ Prf.hyp0)
-      have p1 : D ⊢[PRAAx] rem (succ (jj r Q)) two ≐ zero := Prf.andE₂ (Prf.andE₂ Prf.hyp0)
-      have eH : D ⊢[PRAAx] Hh r Q * two ≐ Hh r (succ Q) :=
-        ((congrPw (.eqRefl _) ((congrAp2 quoF hJ.wk (.eqRefl _)).eqTrans q0)).eqTrans (pw_succ two _)).eqSymm
-      have eP : D ⊢[PRAAx] zero ≐ rem (jj r (succ Q)) two := ((congrAp2 remF hJ.wk (.eqRefl _)).eqTrans p1).eqSymm
-      have f2' : D ⊢[PRAAx] le (rho r Q * (Hh r Q * Hh r P * Gab aP aN r y P Q + Ac r c * UU r P Q * Hh r P * eight +
-          Ac r c * UU r P Q * Hh r Q * (two * rem (jj r P) two)))
-          (rho r Q * (Ac r c * UU r P Q * Hh r Q * eight + Ac r c * UU r P Q * Hh r P * (two * one))) :=
-        le_congr (.eqRefl _) (congrMul (.eqRefl _) (congrAdd (.eqRefl _) (congrMul (.eqRefl _)
-          (congrMul (.eqRefl _) p0)))) f2.wk
-      have core : D ⊢[PRAAx] le (Hh r Q * two * Hh r P * Gab aP aN r y P (succ Q) +
-          Ac r c * (rho r Q * UU r P Q) * Hh r P * eight +
-          Ac r c * (rho r Q * UU r P Q) * (Hh r Q * two) * (two * rem (jj r P) two))
-          (Ac r c * (rho r Q * UU r P Q) * (Hh r Q * two) * eight + Ac r c * (rho r Q * UU r P Q) * Hh r P * (two * zero)) := by
-        have f1' := f1.wk (ψ := ((rem (jj r Q) two ≐ one) ⋏ (quo (succ (jj r Q)) two ≐ succ (quo (jj r Q) two)) ⋏
-          (rem (succ (jj r Q)) two ≐ zero)))
-        have f3' : D ⊢[PRAAx] _ := f3.wk.wk
-        have g4 := natEq (Γ := D) (g4p.wk.wk)
-        ipra_le sl f1' + sl f1' + sl f2' + sl f2' + sl f3' + sl f3' + 𝔞 (Ac r c * UU r P Q * Hh r P) +
-          𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P)
-          with g4 + g4 + g4 + g4
-      exact le_congr (congrAdd (congrAdd (congrMul (congrMul eH (.eqRefl _)) (.eqRefl _))
-          (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) (.eqRefl _)) (.eqRefl _)))
-          (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) eH) (.eqRefl _)))
-        (congrAdd (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) eH) (.eqRefl _))
-          (congrMul (congrMul (congrMul (.eqRefl _) eUU.wk.eqSymm) (.eqRefl _)) (congrMul (.eqRefl _) eP))) core
-  · let C : List (Fm PTm n) := le (jj r (succ Q)) (jj r Q) :: Γ
-    have hJ : C ⊢[PRAAx] jj r (succ Q) ≐ jj r Q := le_antisymm Prf.hyp0 jm.wk
-    have m0 : C ⊢[PRAAx] monus (jj r (succ Q)) (jj r Q) ≐ zero := (congrMonus hJ (.eqRefl _)).eqTrans (monus_self _)
-    have r1 : C ⊢[PRAAx] rho r Q ≐ one :=
-      (congrPw (.eqRefl _) (mul_eq_zero_of_right m0)).eqTrans (pw_zero two)
-    have r0 : C ⊢[PRAAx] pred (rho r Q) ≐ zero := (congrPred r1).eqTrans (pred_succ _)
-    have eG : C ⊢[PRAAx] le (Gab aP aN r y P (succ Q)) (Gab aP aN r y P Q) := by
-      refine le_congr (.eqRefl _) ?_ gs.wk
-      exact (congrAdd ((congrMul r1 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left r0)).eqTrans (add_zero _)
-    have eU : C ⊢[PRAAx] UU r P Q ≐ UU r P (succ Q) :=
-      congrMul (.eqRefl _) (congrPw (.eqRefl _) (congrMul (.eqRefl _) hJ.eqSymm))
-    have eH : C ⊢[PRAAx] Hh r Q ≐ Hh r (succ Q) := congrPw (.eqRefl _) (congrAp2 quoF hJ.eqSymm (.eqRefl _))
-    have eR : C ⊢[PRAAx] rem (jj r Q) two ≐ rem (jj r (succ Q)) two := congrAp2 remF hJ.eqSymm (.eqRefl _)
-    have m := le_mul_mono (le_refl (Hh r Q * Hh r P)) eG
-    have core : C ⊢[PRAAx] le (Hh r Q * Hh r P * Gab aP aN r y P (succ Q) + Ac r c * UU r P Q * Hh r P * eight +
-        Ac r c * UU r P Q * Hh r Q * (two * rem (jj r P) two))
-        (Ac r c * UU r P Q * Hh r Q * eight + Ac r c * UU r P Q * Hh r P * (two * rem (jj r Q) two)) := by
-      have ih' := ih.wk (ψ := le (jj r (succ Q)) (jj r Q))
-      ipra_le sl m + sl ih'
-    exact le_congr (congrAdd (congrAdd (congrMul (congrMul eH (.eqRefl _)) (.eqRefl _))
-        (congrMul (congrMul (congrMul (.eqRefl _) eU) (.eqRefl _)) (.eqRefl _)))
-        (congrMul (congrMul (congrMul (.eqRefl _) eU) eH) (.eqRefl _)))
-      (congrAdd (congrMul (congrMul (congrMul (.eqRefl _) eU) eH) (.eqRefl _))
-        (congrMul (congrMul (congrMul (.eqRefl _) eU) (.eqRefl _)) (congrMul (.eqRefl _) eR))) core
+  let B := Ac r c * UU r P Q
+  let C := B * (two * rem (jj r P) two)
+  have curr : Γ ⊢[PRAAx] ShellBudget (Hh r Q) (Hh r P * Gab aP aN r y P Q + C)
+      (eight * B) (Hh r P * B) (rem (jj r Q) two) := by
+    dsimp only [ShellBudget, B, C]
+    ipra_le sl ih
+  have drift : Γ ⊢[PRAAx] le (Hh r Q * (Hh r P * Gab aP aN r y P (succ Q) + rho r Q * C))
+      (rho r Q * (Hh r Q * (Hh r P * Gab aP aN r y P Q + C)) +
+        pred (rho r Q) * (two * (Hh r P * B))) := by
+    have g := le_mul_mono (le_refl (Hh r Q * Hh r P)) (g_step (Γ := Γ) aP aN (y := y) (P := P) hr hQ)
+    have m := le_mul_mono (le_refl (pred (rho r Q) * (Hh r P * uu r P))) (m_bound' aP aN hr hQ hc)
+    dsimp only [B, C]
+    ipra_le sl g + sl m
+  have next := shell_budget_step hr hQ curr drift
+  have eB : Γ ⊢[PRAAx] Ac r c * UU r P (succ Q) ≐ rho r Q * B :=
+    (congrMul (.eqRefl _) (congrMul (.eqRefl _) (uu_succ hr hQ))).eqTrans (by dsimp only [B]; ipra_ring)
+  dsimp only [ShellBudget, B, C] at next
+  dsimp only [B] at eB
+  have e := natEq eB
+  ipra_le sl next with
+    (8 * 𝔞 (Hh r (succ Q)) + 2 * 𝔞 (Hh r P) * 𝔞 (rem (jj r (succ Q)) two) -
+      8 * 𝔞 (Hh r P) - 2 * 𝔞 (Hh r (succ Q)) * 𝔞 (rem (jj r P) two)) * e
 
 /-! ## The invariant for every `Q ≥ P` -/
 
@@ -224,20 +148,9 @@ theorem ginv_all {r c y P : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hP : Γ ⊢[PR
       let φ : Fm PTm (n + 1) := le (Syn.shift P) (var 0) ⟶
         GInv aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) (Syn.shift P) (var 0)
       let Δ : List (Fm PTm (n + 1)) := le (Syn.shift P) (succ (var 0)) :: φ :: Γ.map Fm.shift
-      have hr' : Δ ⊢[PRAAx] le one (Syn.shift r) := by
-        have b : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift r) := by simpa [Fm.shift, Syn.shift] using hr.shift
-        exact b.wk.wk
-      have hP' : Δ ⊢[PRAAx] le one (Syn.shift P) := by
-        have b : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift P) := by simpa [Fm.shift, Syn.shift] using hP.shift
-        exact b.wk.wk
-      have hc' : Δ ⊢[PRAAx] InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := by
-        have b : (Γ.map Fm.shift) ⊢[PRAAx] InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := by
-          have h := hc.shift
-          simp only [InM, Fm.shift, Fm.subst_all, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, PTm.subst_monus,
-            ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, subst_up_shift_pal,
-            LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth.subst_sh] at h
-          exact h
-        exact b.wk.wk
+      have hr' : Δ ⊢[PRAAx] le one (Syn.shift r) := (Order.shift_one_le hr).wk.wk
+      have hP' : Δ ⊢[PRAAx] le one (Syn.shift P) := (Order.shift_one_le hP).wk.wk
+      have hc' : Δ ⊢[PRAAx] InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := (inM_shift aP aN hc).wk.wk
       have hle : Δ ⊢[PRAAx] le (Syn.shift P) (succ (var 0)) := Prf.hyp0
       refine .orE (lt_or_le (var 0) (Syn.shift P)) ?_ ?_
       · -- `P = Q + 1`
@@ -277,21 +190,15 @@ theorem final_g {r c y P Q : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hP : Γ ⊢[P
     (hc : Γ ⊢[PRAAx] InM aP aN r c y) (hPQ : Γ ⊢[PRAAx] le P Q) :
     Γ ⊢[PRAAx] le (Hh r P * Gab aP aN r y P Q) (eight * (Ac r c * UU r P Q) + two * (Ac r c * UU r P Q)) := by
   have gi := ginv_all aP aN hr hP hc hPQ
-  have hHQ : Γ ⊢[PRAAx] le one (Hh r Q) := one_le_pw' (by ipra_le 1) _
-  have hp : Γ ⊢[PRAAx] Hh r Q ≐ succ (pred (Hh r Q)) := pos_of_one_le hHQ
-  have hl := hh_le hr hP hPQ
-  have rm : Γ ⊢[PRAAx] le (rem (jj r Q) two) one := by
-    have d := Prf.andE₂ (div_mod_at (Γ := Γ) (x := jj r Q) (y := two) (c := one) (.eqRefl _))
-    ipra_le sl d
-  have s1 := le_mul_mono (le_refl (Ac r c * UU r P Q * Hh r P)) rm
-  have s2 := le_mul_mono (le_refl (Ac r c * UU r P Q)) hl
-  have core : Γ ⊢[PRAAx] le (Hh r Q * (Hh r P * Gab aP aN r y P Q))
-      (Hh r Q * (eight * (Ac r c * UU r P Q) + two * (Ac r c * UU r P Q))) := by
-    ipra_le sl gi + sl s1 + sl s1 + sl s2 + sl s2 + 𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) +
-      𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) +
-      𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) + 𝔞 (Ac r c * UU r P Q * Hh r P) +
-      𝔞 (Ac r c * UU r P Q * Hh r Q * rem (jj r P) two) + 𝔞 (Ac r c * UU r P Q * Hh r Q * rem (jj r P) two)
-  exact mul_le_cancel_at hp core
+  have curr : Γ ⊢[PRAAx] ShellBudget (Hh r Q)
+      (Hh r P * Gab aP aN r y P Q + Ac r c * UU r P Q * (two * rem (jj r P) two))
+      (eight * (Ac r c * UU r P Q)) (Hh r P * (Ac r c * UU r P Q)) (rem (jj r Q) two) := by
+    ipra_le sl gi
+  have hH : Γ ⊢[PRAAx] le one (Hh r Q) := one_le_pw' (by ipra_le 1) _
+  have bb := shell_budget_bound hH (shell_parity_bound _) curr
+  have hC := zero_le (Γ := Γ) (Ac r c * UU r P Q * (two * rem (jj r P) two))
+  have hB := zero_le (Γ := Γ) (two * (Ac r c * UU r P Q))
+  ipra_le sl bb + sl hC + sl hB
 
 /-! ## The Cauchy estimate -/
 
@@ -349,16 +256,8 @@ theorem threshold {r P t K : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hT : Γ ⊢[P
 
 /-- `16 A ≤ 2^{c+r+4}`. -/
 theorem kc_ge (r c : PTm n) :
-    Γ ⊢[PRAAx] le (two * (two * (two * (two * Ac r c)))) (pw two (Kc r c)) := by
-  have cb := LeanProofs.IPRA.Topology.CollisionScales.lt_pw_two (Γ := Γ) c
-  have cb' := le_mul_mono (le_refl (two * (two * (two * two)))) (le_mul_mono cb (le_refl (pw two r)))
-  have eK : Γ ⊢[PRAAx] pw two (Kc r c) ≐ two * (two * (two * two)) * (pw two c * pw two r) := by
-    refine ((pw_succ two _).eqTrans (congrMul ((pw_succ two _).eqTrans (congrMul ((pw_succ two _).eqTrans
-      (congrMul ((pw_succ two _).eqTrans (congrMul (pw_add two c r) (.eqRefl _))) (.eqRefl _))) (.eqRefl _)))
-      (.eqRefl _))).eqTrans ?_
-    ipra_ring
-  have f := natEq eK
-  ipra_le sl cb' with f
+    Γ ⊢[PRAAx] le (two * (two * (two * (two * Ac r c)))) (pw two (Kc r c)) :=
+  kc_majorizes r c
 
 /-- `thm:rate` (3), one order: for `P ≤ Q` above `2^{4r(t+K)}`, `2^t |W(P)u_Q − W(Q)u_P| ≤ u_P u_Q`, i.e.
 `|S_r(P) − S_r(Q)| ≤ 2^{−t}`, with `K = c + r + 4`. -/
