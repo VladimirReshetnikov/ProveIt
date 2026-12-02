@@ -142,25 +142,32 @@ theorem rs_step {i α β γ δ U k K : PTm n} (hα : Γ ⊢[PRAAx] le one α) (h
     (hβ : Γ ⊢[PRAAx] le one β) (hαβ : Γ ⊢[PRAAx] le β (α * U)) (hδ : Γ ⊢[PRAAx] le one δ)
     (hγδ : Γ ⊢[PRAAx] le δ (γ * U)) (hU : Γ ⊢[PRAAx] le one U) (hk : Γ ⊢[PRAAx] le k U)
     (ih : Γ ⊢[PRAAx] RF i α β γ δ U k K) : Γ ⊢[PRAAx] RF (succ i) α β γ δ U k K := by
-  have hβu : Γ ⊢[PRAAx] le β (α * (U + i * k)) := by ipra_le sl hαβ + 𝔞 (α * i * k)
-  have hβu1 : Γ ⊢[PRAAx] le β (α * (U + succ i * k)) := by ipra_le sl hαβ + 𝔞 (α * succ i * k)
-  have hδu : Γ ⊢[PRAAx] le δ (γ * (U + i * k)) := by ipra_le sl hγδ + 𝔞 (γ * i * k)
-  have hδu1 : Γ ⊢[PRAAx] le δ (γ * (U + succ i * k)) := by ipra_le sl hγδ + 𝔞 (γ * succ i * k)
-  have hDX : Γ ⊢[PRAAx] (α * (U + succ i * k)) * β ≐ (α * (U + i * k)) * β + α * k * β := by ipra_ring
-  have h2X : Γ ⊢[PRAAx] le ((α * (U + succ i * k)) * β) (two * ((α * (U + i * k)) * β)) := by
-    ipra_le 𝔞 (α * β) * sl hk + 𝔞 (α * β * i * k)
-  have hDY : Γ ⊢[PRAAx] (γ * (U + succ i * k)) * δ ≐ (γ * (U + i * k)) * δ + γ * k * δ := by ipra_ring
-  have h2Y : Γ ⊢[PRAAx] le ((γ * (U + succ i * k)) * δ) (two * ((γ * (U + i * k)) * δ)) := by
-    ipra_le 𝔞 (γ * δ) * sl hk + 𝔞 (γ * δ * i * k)
-  have tu := lo_lip_up hβ hβu hβ hβu1 hDX h2X K
-  have tl := lo_lip_low hδ hδu hδ hδu1 hDY h2Y K
-  have hu : Γ ⊢[PRAAx] le one (U + i * k) := by ipra_le sl hU + 𝔞 (i * k)
-  have hM : Γ ⊢[PRAAx] loD (α * (U + i * k)) β K * loD (γ * (U + i * k)) δ K * (U + i * k) * α * β * (γ * γ) * (δ * δ) ≐
-      succ (pred (loD (α * (U + i * k)) β K * loD (γ * (U + i * k)) δ K * (U + i * k) * α * β * (γ * γ) * (δ * δ))) :=
-    pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (loD_pos hβ hβu K) (loD_pos hδ hδu K)) (pos_of_one_le hu))
-      (pos_of_one_le hα)) (pos_of_one_le hβ)) (pos_mul (pos_of_one_le hγ) (pos_of_one_le hγ)))
-      (pos_mul (pos_of_one_le hδ) (pos_of_one_le hδ))
-  exact rs_alg hM ih tu tl
+  have meshLower (j : PTm n) : Γ ⊢[PRAAx] le U (uI U k j) := le_add_right _ _
+  have atMesh {a b : PTm n} (h : Γ ⊢[PRAAx] le b (a * U)) (j : PTm n) :
+      Γ ⊢[PRAAx] le b (a * uI U k j) :=
+    le_trans h (mul_le_mul_left a (meshLower j))
+  have advance : Γ ⊢[PRAAx] uI U k (succ i) ≐ uI U k i + k :=
+    (congrAdd (.eqRefl _) (succ_mul _ _)).eqTrans (add_assoc _ _ _).eqSymm
+  have step (a b : PTm n) :
+      (Γ ⊢[PRAAx] a * uI U k (succ i) * b ≐ a * uI U k i * b + a * k * b) ∧
+      (Γ ⊢[PRAAx] le (a * uI U k (succ i) * b) (two * (a * uI U k i * b))) := by
+    have split := (congrMul ((congrMul (.eqRefl a) advance).eqTrans (mul_add _ _ _)) (.eqRefl b)).eqTrans
+      (add_mul _ _ _)
+    have small := mul_le_mul_right b (mul_le_mul_left a (le_trans hk (meshLower i)))
+    have twice := (succ_mul (Γ := Γ) one (a * uI U k i * b)).eqTrans (congrAdd (one_mul _) (.eqRefl _))
+    exact ⟨split, le_congr split.eqSymm twice.eqSymm (add_le_add_left _ small)⟩
+  have hβu := atMesh hαβ i
+  have hδu := atMesh hγδ i
+  obtain ⟨hDX, h2X⟩ := step α β
+  obtain ⟨hDY, h2Y⟩ := step γ δ
+  have tu := lo_lip_up hβ hβu hβ (atMesh hαβ (succ i)) hDX h2X K
+  have tl := lo_lip_low hδ hδu hδ (atMesh hγδ (succ i)) hDY h2Y K
+  have product := pos_mul (loD_pos hβ hβu K) (loD_pos hδ hδu K)
+  have other := pos_mul (pos_of_one_le hγ) (pos_of_one_le hγ)
+  have denominator := pos_mul (pos_of_one_le hδ) (pos_of_one_le hδ)
+  have hp := pos_of_one_le (le_trans hU (meshLower i))
+  have scale := pos_mul (pos_mul (pos_mul product hp) (pos_of_one_le hα)) (pos_of_one_le hβ)
+  exact rs_alg (pos_mul (pos_mul scale other) denominator) ih tu tl
 
 theorem rs_zero (α β γ δ U k K : PTm n) : Γ ⊢[PRAAx] RF zero α β γ δ U k K := by
   ipra_le 0
