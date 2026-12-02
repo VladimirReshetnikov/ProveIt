@@ -240,6 +240,25 @@ theorem log_difference_bounds {m X K L : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (
   · ipra_le sl bounds.andE₂ + 𝔞 (quo (fact L) (succ (pred m + monus X m))) with
       natEq (read start) - natEq (read scale) + natEq lowerEndpoint - natEq upperEndpoint - natEq last
 
+/-- The quotient by one is the dividend. -/
+theorem quo_one (F : PTm n) : Γ ⊢[PRAAx] quo F (succ zero) ≐ F :=
+  quo_eq (Common.succ_pos _) (q := F) (r := zero)
+    (((congrAdd (one_mul _) (.eqRefl _)).eqTrans (add_zero _)).eqSymm) (le_refl _)
+
+/-- At the unit endpoint, the harmonic product lies between the sum and the sum minus one. -/
+theorem harmonic_product_bounds {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
+    (hX : Γ ⊢[PRAAx] le one X) (hL : Γ ⊢[PRAAx] le (K * X) L) :
+    Γ ⊢[PRAAx] le (S (K * X) (fact L)) (S K (fact L) + S X (fact L)) ⋏
+      le (S X (fact L) + S K (fact L)) (S (K * X) (fact L) + fact L) := by
+  let F := fact L
+  have bounds := log_difference_bounds (m := one) (Common.succ_pos _) hX (Common.pos_of_one_le hK) hL
+  have start := congrAp2 (Γ := Γ) (sumF hB) (Common.mul_one_right K) (.eqRefl F)
+  have unit := Harmonic.S_at_one (Γ := Γ) F
+  refine .andI (le_of_add_le_add_right (c := F) ?_) ?_
+  · exact le_congr (congrAdd (.eqRefl _) unit)
+      (congrAdd (congrAdd start (.eqRefl _)) (quo_one F)) bounds.andE₂
+  · exact le_congr (congrAdd (.eqRefl _) start) (congrAdd (.eqRefl _) unit) bounds.andE₁
+
 end LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement
 
 export_ipra AnalyticNumberTheory.LogRefinement (log_refine quo_mul)

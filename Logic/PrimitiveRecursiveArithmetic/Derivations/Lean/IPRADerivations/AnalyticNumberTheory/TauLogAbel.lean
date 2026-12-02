@@ -30,7 +30,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U U_one delta_paired S_le_scaled)
-open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (eta_bounds divisor_bounds_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (divisor_bounds_succ)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -58,18 +58,13 @@ theorem A_succ (N K F : PTm n) :
 abbrev CT (K X F : PTm n) : PTm n := monus (S X F + S K F) (S (K * X) F)
 
 theorem quo_one' (F : PTm n) : Γ ⊢[PRAAx] quo F (succ zero) ≐ F :=
-  quo_eq (Common.succ_pos _) (q := F) (r := zero) (by ipra_ring) (le_refl _)
+  LogRefinement.quo_one F
 
-/-- `0 ≤ c`: `S(KX) ≤ S(X) + S(K)` for `K, X ≥ 1`, `KX ≤ L` (`eta_bounds` at `m = 1`). -/
+/-- `0 ≤ c`: `S(KX) ≤ S(X) + S(K)` for `K, X ≥ 1`, `KX ≤ L` (unit-endpoint log refinement). -/
 theorem c_nonneg {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAAx] le one X)
     (hL : Γ ⊢[PRAAx] le (K * X) L) :
-    Γ ⊢[PRAAx] le (S (K * X) (fact L)) (S X (fact L) + S K (fact L)) := by
-  have c2 := Prf.andE₂ (eta_bounds (m := one) (le_refl _) hX hK hL)
-  have q1 : Γ ⊢[PRAAx] K * one ≐ K := by ipra_ring
-  have eK1 := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
-  have eSs := natEq (S_succ (Γ := Γ) zero (fact L))
-  have eS0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  ipra_le sl c2 with eK1 - eSs - eS0
+    Γ ⊢[PRAAx] le (S (K * X) (fact L)) (S X (fact L) + S K (fact L)) :=
+  le_congr (.eqRefl _) (add_comm _ _) (LogRefinement.harmonic_product_bounds hK hX hL).andE₁
 
 /-! ## The invariants -/
 

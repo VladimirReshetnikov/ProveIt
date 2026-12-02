@@ -26,8 +26,8 @@ The two final certificates (`excess_upper`, `excess_lower`) were found by elimin
 namespace LeanProofs.IPRA.AnalyticNumberTheory.BlockSigned
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt S_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicSignedMean (signed_upper signed_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBlock (eB gB)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockFloor (lB fB lam_sum_lo lam_sum_hi f_sum)
@@ -43,22 +43,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem log_pair {P K L : PTm n} (hP1 : Γ ⊢[PRAAx] le one P) (hK1 : Γ ⊢[PRAAx] le one K)
     (hKP : Γ ⊢[PRAAx] le (K * P) L) :
     Γ ⊢[PRAAx] le (S (K * P) (fact L)) (S K (fact L) + S P (fact L)) ⋏
-      le (S P (fact L) + S K (fact L)) (S (K * P) (fact L) + fact L) := by
-  have hP' : Γ ⊢[PRAAx] P ≐ succ zero + pred P :=
-    (pos_of_one_le hP1).eqTrans (by ipra_ring)
-  have lr := log_refine (c₁ := zero) (T := pred P) (pos_of_one_le hK1)
-    (le_congr (congrMul (.eqRefl K) hP') (.eqRefl L) hKP)
-  have cP := natEq (congrAp2 (Γ := Γ) (sumF hB) hP'.eqSymm (.eqRefl (fact L)))
-  have cKP := natEq (congrAp2 (Γ := Γ) (sumF hB) (congrMul (.eqRefl K) hP'.eqSymm) (.eqRefl (fact L)))
-  have k1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
-  have cK := natEq (congrAp2 (Γ := Γ) (sumF hB) k1 (.eqRefl (fact L)))
-  have c1 := natEq (Harmonic.S_at_one (Γ := Γ) (fact L))
-  have c0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  have m := S_mono (Γ := Γ) (fact L) (le_of_eq_add (d := one) (b := P) (a := zero + pred P)
-    (by ipra_lc natEq hP'))
-  refine .andI ?_ ?_
-  · ipra_le sl (Prf.andE₂ lr) + sl m with cKP + c0 - cK
-  · ipra_le sl (Prf.andE₁ lr) with cP + cK - cKP - c1
+      le (S P (fact L) + S K (fact L)) (S (K * P) (fact L) + fact L) :=
+  LogRefinement.harmonic_product_bounds hK1 hP1 hKP
 
 section Excess
 

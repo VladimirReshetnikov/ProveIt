@@ -25,8 +25,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ComparisonEnvelope
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U S_succ)
-open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (eta_bounds)
-open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (CT quo_one' c_nonneg)
+open LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel (CT c_nonneg)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergComparison (c16 c19 c22)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (qr Q4 Q4_pos)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -40,14 +39,8 @@ alias le_mul2 := Common.mul_le_mul
 /-- `H_X ≤ λ_K(X) + 1`: `S(X) + S(K) ≤ S(KX) + F` for `K, X ≥ 1`, `KX ≤ L`. -/
 theorem harm_one {K X L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hX : Γ ⊢[PRAAx] le one X)
     (hL : Γ ⊢[PRAAx] le (K * X) L) :
-    Γ ⊢[PRAAx] le (S X (fact L) + S K (fact L)) (S (K * X) (fact L) + fact L) := by
-  have c1 := Prf.andE₁ (eta_bounds (m := one) (le_refl _) hX hK hL)
-  have q1 : Γ ⊢[PRAAx] K * one ≐ K := by ipra_ring
-  have eK1 := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
-  have eSs := natEq (S_succ (Γ := Γ) zero (fact L))
-  have eS0 := natEq (sum_zero (Γ := Γ) hB (fact L))
-  have eq1 := natEq (quo_one' (Γ := Γ) (fact L))
-  ipra_le sl c1 with -eK1 + eSs + eS0 + eq1
+    Γ ⊢[PRAAx] le (S X (fact L) + S K (fact L)) (S (K * X) (fact L) + fact L) :=
+  (LogRefinement.harmonic_product_bounds hK hX hL).andE₂
 
 /-- `λ_K(r + 1) ≤ r`: `S(K(r+1)) ≤ S(K) + rF`. -/
 theorem lam_succ {K : PTm n} (r F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
