@@ -51,14 +51,14 @@ def rB : PTm 2 :=
 theorem lB_term (p a b c j i : PTm k) :
     Γ ⊢[PRAAx] inst2 lB i (pack5 p a b c j) ≐ coef p a i * coef p b (monus j i) := by
   simp only [inst2, lB, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrMul (coef_congr (pack5_p _ _ _ _ _) (pack5_a _ _ _ _ _) (.eqRefl i))
     (coef_congr (pack5_p _ _ _ _ _) (pack5_b _ _ _ _ _) (congrMonus (pack5_j _ _ _ _ _) (.eqRefl i)))
 
 theorem rB_term (p a b c j i : PTm k) :
     Γ ⊢[PRAAx] inst2 rB i (pack5 p a b c j) ≐ coef p a i * coef p c (monus j i) := by
   simp only [inst2, rB, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact congrMul (coef_congr (pack5_p _ _ _ _ _) (pack5_a _ _ _ _ _) (.eqRefl i))
     (coef_congr (pack5_p _ _ _ _ _) (pack5_c _ _ _ _ _) (congrMonus (pack5_j _ _ _ _ _) (.eqRefl i)))
 
@@ -81,30 +81,36 @@ theorem rem_mul_rem_right (a x : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ 
     Γ ⊢[PRAAx] rem (a * rem x M) M ≐ rem (a * x) M :=
   rem_mul_congr hM (.eqRefl _) (rem_rem' x hM)
 
+/-- Transfer termwise coefficient congruences to the remainder of a convolution. -/
+theorem rem_conv_eq_sum (g : PTm 2) (p a b j y : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (h : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx]
+      rem (coef (Syn.shift p) (Syn.shift a) (var 0) *
+        coef (Syn.shift p) (Syn.shift b) (monus (Syn.shift j) (var 0))) (Syn.shift p) ≐
+      rem (inst2 g (var 0) (Syn.shift y)) (Syn.shift p)) :
+    Γ ⊢[PRAAx] rem (conv p a b j) p ≐ rem (ap2 (sumF g) (succ j) y) p := by
+  refine rem_sum_congr convB g _ y (succ j) (Common.pos_of_one_le hp) (.allI (.impI ?_))
+  simp only [pack4, shift_pairT, shift_succ'']
+  exact (congrAp2 remF (conv_term _ _ _ _ _) (.eqRefl _)).eqTrans h
+
 /-! ## Distributivity, coefficientwise -/
 
 theorem conv_padd_right (p N a b c : PTm k) {j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rem (conv p a (padd p N b c) j) p ≐ rem (conv p a b j + conv p a c j) p := by
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
   -- Termwise: `a_i (b + c)_{j−i} ≡ a_i b_{j−i} + a_i c_{j−i}`.
   have hterms : Γ ⊢[PRAAx] rem (conv p a (padd p N b c) j) p ≐
       rem (ap2 (sumF (addBody lB rB)) (succ j) (pack5 p a b c j)) p := by
-    refine rem_sum_congr convB (addBody lB rB) _ _ (succ j) hpp (.allI ?_)
-    simp only [pack4, pack5, shift_pairT, shift_succ'', padd, shift_four]
-    refine .impI ?_
+    refine rem_conv_eq_sum _ _ _ _ _ _ hp ?_
+    simp only [pack5, shift_pairT, padd, shift_four]
     let sh : PTm k → PTm (k + 1) := Syn.shift
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (succ (sh j)) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] le (var 0) (sh j) := Order.le_of_lt_succ Prf.hyp0
     have hps : Δ ⊢[PRAAx] le (succ zero) (sh p) := (Order.shift_one_le hp).wk
     have hjs : Δ ⊢[PRAAx] lt (sh j) (sh N) := (Order.shift_lt hj).wk
     have hjiN : Δ ⊢[PRAAx] lt (monus (sh j) (var 0)) (sh N) :=
       lt_of_le_of_lt (Common.monus_le_self _ _) hjs
     have hMs : Δ ⊢[PRAAx] sh p ≐ succ (pred (sh p)) := Common.pos_of_one_le hps
     rw [inst2_addBody]
-    refine (congrAp2 remF (conv_term _ _ _ _ _) (.eqRefl _)).eqTrans ?_
-    refine (rem_mul_congr hMs (.eqRefl _) ((congrAp2 remF (padd_coef _ _ _ _ hps hjiN) (.eqRefl _)).eqTrans
-      (rem_rem' _ hMs))).eqTrans ?_
+    refine (rem_mul_congr hMs (.eqRefl _) (rem_eq_of_eq_rem hMs (padd_coef _ _ _ _ hps hjiN))).eqTrans ?_
     refine (congrAp2 remF (mul_add _ _ _) (.eqRefl _)).eqTrans ?_
     exact congrAp2 remF (congrAdd (lB_term _ _ _ _ _ _) (rB_term _ _ _ _ _ _)).eqSymm (.eqRefl _)
   refine hterms.eqTrans (congrAp2 remF ((LeanProofs.IPRA.sum_add lB rB _ _).eqTrans

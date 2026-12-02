@@ -31,10 +31,7 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 theorem subst_four {m : Nat} (σ : Fin k → PTm m) (f : PR 4) (a b c d : PTm k) :
     Syn.subst σ (app f (four a b c d)) =
       app f (four (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d)) := by
-  rw [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext i
-  rcases casesFour i with h | h | h | h <;> subst i <;> rfl
+  simp only [three, subst_counter_app, subst_counter_args]
 
 theorem shift_four (f : PR 4) (a b c d : PTm k) :
     Syn.shift (app f (four a b c d)) =
@@ -63,7 +60,7 @@ theorem word_ext {p N a b : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
       ((rem_one b).eqSymm.eqTrans (congrAp2 remF (.eqRefl b) (pw_zero p)).eqSymm))
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, sh, rem, pw, Fm.subst_eq, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+    simp only [P, sh, rem, pw, Fm.subst_eq, subst_ap2, Syn.subst_var,
       Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift

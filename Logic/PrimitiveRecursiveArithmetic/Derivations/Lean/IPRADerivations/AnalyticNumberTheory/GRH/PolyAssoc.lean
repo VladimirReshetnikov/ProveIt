@@ -82,18 +82,16 @@ theorem colSum_at (a : PTm 3) (M N x : PTm k) :
 
 /-! ## Rows: `Σ_{l ≤ J} [l ≤ i] a_l b_{i−l} c_{J−i} = conv(a, b, i) · c_{J−i}` -/
 
+private theorem assoc_row_zero {p a b c J i l : PTm k} (hlt : Γ ⊢[PRAAx] lt i l) :
+    Γ ⊢[PRAAx] inst2 (rowB assocB) l (pairT i (pack5 p a b c J)) ≐ zero := by
+  rw [inst2_rowB]
+  exact (congrInst3 assocB (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
+    ((assocB_at _ _ _ _ _ _ _).eqTrans (mul_eq_zero_of_left (leBit_of_lt hlt)))
+
 /-- A row term past the diagonal vanishes. -/
 theorem assoc_tail (p a b c J i t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (offB (rowB assocB)) t (pairT (succ i) (pairT i (pack5 p a b c J))) ≐ zero := by
-  rw [inst2_offB, inst2_rowB]
-  have h₁ : Γ ⊢[PRAAx] fstT (sndT (pairT (succ i) (pairT i (pack5 p a b c J)))) ≐ i :=
-    (congrFstT (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have h₂ : Γ ⊢[PRAAx] fstT (pairT (succ i) (pairT i (pack5 p a b c J))) + t ≐ succ i + t :=
-    congrAdd (fst_pair _ _) (.eqRefl _)
-  have h₃ : Γ ⊢[PRAAx] sndT (sndT (pairT (succ i) (pairT i (pack5 p a b c J)))) ≐ pack5 p a b c J :=
-    (congrSndT (snd_pair _ _)).eqTrans (snd_pair _ _)
-  refine (congrInst3 assocB h₁ h₂ h₃).eqTrans ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
-  exact (congrMul (leBit_of_lt (le_add_right (succ i) t)) (.eqRefl _)).eqTrans (zero_mul _)
+    Γ ⊢[PRAAx] inst2 (offB (rowB assocB)) t (pairT (succ i) (pairT i (pack5 p a b c J))) ≐ zero :=
+  (inst2_offB_pair (rowB assocB) t (succ i) _).eqTrans (assoc_row_zero (le_add_right (succ i) t))
 
 /-- A row term up to the diagonal, as a scaled convolution term. -/
 theorem assoc_head_term {p a b c J i l : PTm k} (hl : Γ ⊢[PRAAx] le l i) :
@@ -119,12 +117,9 @@ theorem assoc_head (p a b c J i : PTm k) :
 theorem assoc_row (p a b c : PTm k) {i J : PTm k} (hi : Γ ⊢[PRAAx] le i J) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB assocB)) (succ J) (pairT i (pack5 p a b c J)) ≐
       conv p a b i * coef p c (monus J i) := by
-  have hJ : Γ ⊢[PRAAx] succ J ≐ succ i + monus J i :=
-    (congrSucc (eq_add_of_le hi)).eqTrans (succ_add _ _).eqSymm
-  refine (congrAp2 (sumF (rowB assocB)) hJ (.eqRefl _)).eqTrans ((sum_split _ _ _ _).eqTrans ?_)
-  refine (congrAdd (assoc_head p a b c J i) (sum_zero_of_all _ _ ?_ _)).eqTrans (add_zero _)
+  refine (sum_cut_at (rowB assocB) (Order.succ_le_succ hi) (.allI ?_)).eqTrans (assoc_head p a b c J i)
   simp only [pack5, shift_pairT, shift_succ'']
-  exact .allI (assoc_tail _ _ _ _ _ _ _)
+  exact assoc_row_zero (le_add_right _ _)
 
 /-! ## Columns: `Σ_{i ≤ J} [l ≤ i] a_l b_{i−l} c_{J−i} = a_l · conv(b, c, J − l)` -/
 
@@ -134,21 +129,17 @@ theorem assoc_col_low {p a b c J i l : PTm k} (h : Γ ⊢[PRAAx] lt i l) :
   rw [inst2_colB]
   refine (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
     ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
-  exact (congrMul (leBit_of_lt h) (.eqRefl _)).eqTrans (zero_mul _)
+  exact mul_eq_zero_of_left (leBit_of_lt h)
 
 /-- The column term at `i = l + m`, as a scaled convolution term. -/
 theorem assoc_col_term {p a b c J l m : PTm k} (hl : Γ ⊢[PRAAx] le l J)
     (hm : Γ ⊢[PRAAx] le m (monus J l)) :
     Γ ⊢[PRAAx] inst2 (offB (colB assocB)) m (pairT l (pairT l (pack5 p a b c J))) ≐
       inst2 (Foundations.EigenvalueBound.mB convB) m (pairT (coef p a l) (pack4 p b c (monus J l))) := by
-  rw [inst2_offB, inst2_colB]
-  have h₁ : Γ ⊢[PRAAx] fstT (pairT l (pairT l (pack5 p a b c J))) + m ≐ l + m :=
-    congrAdd (fst_pair _ _) (.eqRefl _)
-  have h₂ : Γ ⊢[PRAAx] fstT (sndT (pairT l (pairT l (pack5 p a b c J)))) ≐ l :=
-    (congrFstT (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have h₃ : Γ ⊢[PRAAx] sndT (sndT (pairT l (pairT l (pack5 p a b c J)))) ≐ pack5 p a b c J :=
-    (congrSndT (snd_pair _ _)).eqTrans (snd_pair _ _)
-  refine (congrInst3 assocB h₁ h₂ h₃).eqTrans ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
+  refine (inst2_offB_pair (colB assocB) m l _).eqTrans ?_
+  rw [inst2_colB]
+  refine (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+    ((assocB_at _ _ _ _ _ _ _).eqTrans ?_)
   refine .eqTrans ?_ (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm
   refine .eqTrans ?_ (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm)
   refine (congrMul (leBit_of_le (le_add_right l m)) (.eqRefl _)).eqTrans ((one_mul _).eqTrans ?_)
@@ -186,34 +177,29 @@ def aT2B : PTm 2 :=
     conv (fstT (fstT (var 1))) (fstT (sndT (var 1))) (fstT (sndT (sndT (var 1))))
       (monus (sndT (sndT (sndT (var 1)))) (var 0))
 
+private theorem conv_congr {p p' a a' b b' j j' : PTm k}
+    (hp : Γ ⊢[PRAAx] p ≐ p') (ha : Γ ⊢[PRAAx] a ≐ a')
+    (hb : Γ ⊢[PRAAx] b ≐ b') (hj : Γ ⊢[PRAAx] j ≐ j') :
+    Γ ⊢[PRAAx] conv p a b j ≐ conv p' a' b' j' :=
+  congrAp2 (sumF convB) (congrSucc hj) (congrPairT (congrPairT hp ha) (congrPairT hb hj))
+
 theorem aT1_term (p a b c J i : PTm k) :
     Γ ⊢[PRAAx] inst2 aT1B i (pack5 p a b c J) ≐ conv p a b i * coef p c (monus J i) := by
   simp only [inst2, aT1B, conv, pack4, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2,
     subst_fstT, subst_sndT, subst_pairT, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   have hp := pack5_p (Γ := Γ) p a b c J
-  have ha := pack5_a (Γ := Γ) p a b c J
-  have hb := pack5_b (Γ := Γ) p a b c J
-  have hc := pack5_c (Γ := Γ) p a b c J
-  have hJ := pack5_j (Γ := Γ) p a b c J
-  exact congrMul
-    (congrAp2 (sumF convB) (.eqRefl _) (congrPairT (congrPairT hp ha) (congrPairT hb (.eqRefl _))))
-    (coef_congr hp hc (congrMonus hJ (.eqRefl _)))
+  exact congrMul (conv_congr hp (pack5_a _ _ _ _ _) (pack5_b _ _ _ _ _) (.eqRefl _))
+    (coef_congr hp (pack5_c _ _ _ _ _) (congrMonus (pack5_j _ _ _ _ _) (.eqRefl _)))
 
 theorem aT2_term (p a b c J i : PTm k) :
     Γ ⊢[PRAAx] inst2 aT2B i (pack5 p a b c J) ≐ coef p a i * conv p b c (monus J i) := by
   simp only [inst2, aT2B, conv, pack4, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2,
     subst_fstT, subst_sndT, subst_pairT, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   have hp := pack5_p (Γ := Γ) p a b c J
-  have ha := pack5_a (Γ := Γ) p a b c J
-  have hb := pack5_b (Γ := Γ) p a b c J
-  have hc := pack5_c (Γ := Γ) p a b c J
-  have hJ := pack5_j (Γ := Γ) p a b c J
-  have hd : Γ ⊢[PRAAx] monus (sndT (sndT (sndT (pack5 p a b c J)))) i ≐ monus J i :=
-    congrMonus hJ (.eqRefl _)
-  exact congrMul (coef_congr hp ha (.eqRefl _))
-    (congrAp2 (sumF convB) (congrSucc hd) (congrPairT (congrPairT hp hb) (congrPairT hc hd)))
+  exact congrMul (coef_congr hp (pack5_a _ _ _ _ _) (.eqRefl _))
+    (conv_congr hp (pack5_b _ _ _ _ _) (pack5_c _ _ _ _ _) (congrMonus (pack5_j _ _ _ _ _) (.eqRefl _)))
 
 /-- `Σ_{i ≤ J} conv(a, b, i) · c_{J−i} = Σ_{l ≤ J} a_l · conv(b, c, J − l)`, in the natural numbers. -/
 theorem conv_assoc_nat (p a b c J : PTm k) :
@@ -243,37 +229,31 @@ include hJ
 /-- `((a · b) · c)_J ≡ Σ_{i ≤ J} conv(a, b, i) · c_{J−i}`. -/
 theorem conv_pmul_left :
     Γ ⊢[PRAAx] rem (conv p (pmul p N a b) c J) p ≐ rem (ap2 (sumF aT1B) (succ J) (pack5 p a b c J)) p := by
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  refine rem_sum_congr convB aT1B _ _ (succ J) hpp (.allI ?_)
-  simp only [pack4, pack5, pmul, shift_pairT, shift_succ'', shift_four]
-  refine .impI ?_
+  refine rem_conv_eq_sum aT1B _ _ _ _ _ hp ?_
+  simp only [pack5, pmul, shift_pairT, shift_four]
   have hps : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
     (Order.shift_one_le hp).wk
   have hiN : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
     lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hJ).wk
   have hMs := Common.pos_of_one_le hps
-  refine (congrAp2 remF (conv_term _ _ _ _ _) (.eqRefl _)).eqTrans ?_
   refine .eqTrans ?_ (congrAp2 remF (aT1_term _ _ _ _ _ _).eqSymm (.eqRefl _))
   refine rem_mul_congr hMs ?_ (.eqRefl _)
-  exact (congrAp2 remF (pmul_coef _ _ _ _ hps hiN) (.eqRefl _)).eqTrans (rem_rem' _ hMs)
+  exact rem_eq_of_eq_rem hMs (pmul_coef _ _ _ _ hps hiN)
 
 /-- `(a · (b · c))_J ≡ Σ_{l ≤ J} a_l · conv(b, c, J − l)`. -/
 theorem conv_pmul_right :
     Γ ⊢[PRAAx] rem (conv p a (pmul p N b c) J) p ≐ rem (ap2 (sumF aT2B) (succ J) (pack5 p a b c J)) p := by
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  refine rem_sum_congr convB aT2B _ _ (succ J) hpp (.allI ?_)
-  simp only [pack4, pack5, pmul, shift_pairT, shift_succ'', shift_four]
-  refine .impI ?_
+  refine rem_conv_eq_sum aT2B _ _ _ _ _ hp ?_
+  simp only [pack5, pmul, shift_pairT, shift_four]
   have hps : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
     (Order.shift_one_le hp).wk
   have hjN : (lt (var 0) (succ (Syn.shift J)) :: Γ.map Fm.shift) ⊢[PRAAx]
       lt (monus (Syn.shift J) (var 0)) (Syn.shift N) :=
     lt_of_le_of_lt (Common.monus_le_self _ _) (Order.shift_lt hJ).wk
   have hMs := Common.pos_of_one_le hps
-  refine (congrAp2 remF (conv_term _ _ _ _ _) (.eqRefl _)).eqTrans ?_
   refine .eqTrans ?_ (congrAp2 remF (aT2_term _ _ _ _ _ _).eqSymm (.eqRefl _))
   refine rem_mul_congr hMs (.eqRefl _) ?_
-  exact (congrAp2 remF (pmul_coef _ _ _ _ hps hjN) (.eqRefl _)).eqTrans (rem_rem' _ hMs)
+  exact rem_eq_of_eq_rem hMs (pmul_coef _ _ _ _ hps hjN)
 
 /-- `((a · b) · c)_J ≡ (a · (b · c))_J`, before the outer reduction. -/
 theorem conv_pmul_assoc :

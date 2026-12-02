@@ -48,6 +48,11 @@ theorem rem_rem' (x : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
     Γ ⊢[PRAAx] rem (rem x M) M ≐ rem x M :=
   Division.rem_idempotent hM
 
+/-- An exact readback as a remainder also gives equality after reduction. -/
+theorem rem_eq_of_eq_rem {x y M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c)
+    (h : Γ ⊢[PRAAx] x ≐ rem y M) : Γ ⊢[PRAAx] rem x M ≐ rem y M :=
+  (congrAp2 remF h (.eqRefl _)).eqTrans (rem_rem' y hM)
+
 theorem rem_add_rems (x y : PTm k) {M c : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ c) :
     Γ ⊢[PRAAx] rem (x + y) M ≐ rem (rem x M + rem y M) M :=
   rem_add_congr hM (rem_rem' x hM).eqSymm (rem_rem' y hM).eqSymm

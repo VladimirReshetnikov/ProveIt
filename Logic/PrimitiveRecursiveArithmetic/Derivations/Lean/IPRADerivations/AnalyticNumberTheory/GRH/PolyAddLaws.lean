@@ -67,12 +67,12 @@ theorem padd_assoc (a b c : PTm k) :
   have hM := Common.pos_of_one_le hps
   -- Both sides are `(a_j + b_j + c_j) mod p`.
   refine (padd_coef _ _ _ _ hps hj).eqTrans ?_
-  refine (rem_add_congr hM ((congrAp2 remF (padd_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM))
+  refine (rem_add_congr hM (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps hj))
     (.eqRefl _)).eqTrans ?_
   refine (congrAp2 remF (add_assoc _ _ _) (.eqRefl _)).eqTrans ?_
   refine .eqTrans ?_ (padd_coef _ _ _ _ hps hj).eqSymm
   exact rem_add_congr hM (.eqRefl _)
-    ((congrAp2 remF (padd_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM)).eqSymm
+    (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps hj)).eqSymm
 
 theorem padd_zero_right {a : PTm k} (ha : Γ ⊢[PRAAx] lt a (pw p N)) : Γ ⊢[PRAAx] padd p N a zero ≐ a := by
   refine word_ext hp (padd_lt _ _ _ _ hp) ha ?_
@@ -103,7 +103,7 @@ theorem padd_neg (a : PTm k) : Γ ⊢[PRAAx] padd p N a (pneg p N a) ≐ zero :=
   refine (padd_coef _ _ _ _ hps hj).eqTrans ?_
   -- `a_j + ((p − 1) a_j mod p) ≡ a_j + (p − 1) a_j = 0 + p a_j ≡ 0`.
   refine (rem_add_congr hM (.eqRefl _)
-    ((congrAp2 remF (psmul_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM))).eqTrans ?_
+    (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj))).eqTrans ?_
   have hr : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       coef (Syn.shift p) (Syn.shift a) (var 0) + monus (Syn.shift p) (succ zero) * coef (Syn.shift p) (Syn.shift a) (var 0) ≐
         zero + (succ zero + monus (Syn.shift p) (succ zero)) * coef (Syn.shift p) (Syn.shift a) (var 0) := by
@@ -134,30 +134,27 @@ theorem psmul_padd (c a b : PTm k) :
   -- Both sides are `c (a_j + b_j) mod p`.
   refine (psmul_coef _ _ _ _ hps hj).eqTrans ?_
   refine (rem_mul_congr hM (.eqRefl _)
-    ((congrAp2 remF (padd_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM))).eqTrans ?_
+    (rem_eq_of_eq_rem hM (padd_coef _ _ _ _ hps hj))).eqTrans ?_
   refine (congrAp2 remF (mul_add _ _ _) (.eqRefl _)).eqTrans ?_
   refine .eqTrans ?_ (padd_coef _ _ _ _ hps hj).eqSymm
   exact rem_add_congr hM
-    ((congrAp2 remF (psmul_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM)).eqSymm
-    ((congrAp2 remF (psmul_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM)).eqSymm
+    (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj)).eqSymm
+    (rem_eq_of_eq_rem hM (psmul_coef _ _ _ _ hps hj)).eqSymm
 
 /-- `conv(c · a, b, j) ≡ c · conv(a, b, j)` modulo `p`, for `j < N`. -/
 theorem conv_psmul_left (c a b : PTm k) {j : PTm k} (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rem (conv p (psmul p N c a) b j) p ≐ rem (c * conv p a b j) p := by
-  have hpp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
-  refine (rem_sum_congr convB (Foundations.EigenvalueBound.mB convB) _ (pairT c (pack4 p a b j)) (succ j) hpp
-    (.allI ?_)).eqTrans (congrAp2 remF (Foundations.EigenvalueBound.sum_scale convB _ _ _) (.eqRefl _))
-  simp only [pack4, psmul, shift_pairT, shift_succ'', shift_four]
-  refine .impI ?_
+  refine (rem_conv_eq_sum (Foundations.EigenvalueBound.mB convB) _ _ _ _ _ hp
+    ?_).eqTrans (congrAp2 remF (Foundations.EigenvalueBound.sum_scale convB _ _ _) (.eqRefl _))
+  simp only [pack4, psmul, shift_pairT, shift_four]
   have hps : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
     (Order.shift_one_le hp).wk
   have hiN : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
     lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hj).wk
   have hMs := Common.pos_of_one_le hps
-  refine (congrAp2 remF (conv_term _ _ _ _ _) (.eqRefl _)).eqTrans ?_
   refine .eqTrans ?_ (congrAp2 remF (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm (.eqRefl _))
   refine .eqTrans ?_ (congrAp2 remF (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm) (.eqRefl _))
-  refine (rem_mul_congr hMs ((congrAp2 remF (psmul_coef _ _ _ _ hps hiN) (.eqRefl _)).eqTrans (rem_rem' _ hMs))
+  refine (rem_mul_congr hMs (rem_eq_of_eq_rem hMs (psmul_coef _ _ _ _ hps hiN))
     (.eqRefl _)).eqTrans ?_
   exact congrAp2 remF (mul_assoc _ _ _) (.eqRefl _)
 
@@ -173,7 +170,7 @@ theorem pmul_psmul_left (c a b : PTm k) :
   refine (pmul_coef _ _ _ _ hps hj).eqTrans ((conv_psmul_left _ _ hps _ _ _ hj).eqTrans ?_)
   refine .eqTrans ?_ (psmul_coef _ _ _ _ hps hj).eqSymm
   exact rem_mul_congr hM (.eqRefl _)
-    ((congrAp2 remF (pmul_coef _ _ _ _ hps hj) (.eqRefl _)).eqTrans (rem_rem' _ hM)).eqSymm
+    (rem_eq_of_eq_rem hM (pmul_coef _ _ _ _ hps hj)).eqSymm
 
 end
 
