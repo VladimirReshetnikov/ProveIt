@@ -21,7 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at bv bv_below tw Bs')
 open LeanProofs.IPRA.AnalyticNumberTheory.PointDeficit (dg)
-open LeanProofs.IPRA.AnalyticNumberTheory.HeadDeficit (hgB hg_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.HeadDeficit (hgB hg_at hg_factored)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -81,10 +81,10 @@ theorem hg_weight {x D₂ D₃ A Ds K L : PTm n} (h23 : Γ ⊢[PRAAx] le D₂ D�
   let masked := tw d a b * g
   have input := (term_at (Γ := Δ) gzB d (Syn.shift x) a b y (pairT k F)).eqTrans
     (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _))
-  have output := hg_at (Γ := Δ) d (Syn.shift x) a b (Syn.shift A) (Syn.shift Ds) k F
+  have output := hg_factored (Γ := Δ) d (Syn.shift x) a b (Syn.shift A) (Syn.shift Ds) k F
   refine le_congr (a := masked * U a k F) (b := masked * U d k F)
     (.eqTrans (by dsimp only [masked]; ipra_ring) (congrMul (.eqRefl _) input).eqSymm)
-    (.eqTrans (by dsimp only [masked, tw]; ipra_ring) (congrMul (.eqRefl _) output).eqSymm) ?_
+    (.eqTrans (by dsimp only [masked]; ipra_ring) (congrMul (.eqRefl _) output).eqSymm) ?_
   refine .orE (lt_or_le a d) ?_ ?_
   · have inside : (lt a d :: Δ) ⊢[PRAAx] lt a d := Prf.hyp0
     exact le_scale masked (monus_le_monus (S_mono F (le_scale k (le_of_lt inside))))

@@ -31,7 +31,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain (mtB main_term)
 open LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit (wbB Bd body_at mt_at head_eq Stage head_stage_at sum_drop_two_zeros)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockSums (biB bi_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at bv bv_in bv_above)
+open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at bv tw tw_in bv_above)
 open LeanProofs.IPRA.AnalyticNumberTheory.PointDeficit (dg)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
@@ -94,6 +94,13 @@ theorem hg_at (d X D₁ D₂ A Ds K F : PTm n) :
       (sg d * (bv d D₁ D₂ * U d K F)) * dg A Ds (Psi wt (quo X d) (pairT K F)) (F * quo X d) :=
   (hRB_at _ _ _ _ _).eqTrans (congrMul (congrMul (.eqRefl _) (wu_at _ _ _ _ _ _)) (gz_at _ _ _ _ _ _ _))
 
+/-- Read the weighted row with the block indicator factored out. -/
+theorem hg_factored (d X D₁ D₂ A Ds K F : PTm n) :
+    Γ ⊢[PRAAx] inst2 hgB d (pairT X (BlockSums.Y D₁ D₂ (pairT A Ds) (pairT K F))) ≐
+      tw d D₁ D₂ * (U d K F * dg A Ds (Psi wt (quo X d) (pairT K F)) (F * quo X d)) :=
+  (hg_at _ _ _ _ _ _ _ _).eqTrans
+    ((congrMul (mul_assoc _ _ _).eqSymm (.eqRefl _)).eqTrans (mul_assoc _ _ _))
+
 /-! ## The head deficit sum at `d = j + 2` -/
 
 section Head
@@ -107,23 +114,19 @@ theorem hd_eq (hMx : Γ ⊢[PRAAx] le (succ M) x) :
     Γ ⊢[PRAAx] ap2 (sumF hgB) (succ x) (HP M x A Ds K L) ≐
       ap2 (sumF (shiftBody (shiftBody hgB))) M (HP M x A Ds K L) := by
   have hS : Γ ⊢[PRAAx] le (succ (succ M)) (succ x) := Order.succ_le_succ hMx
-  have hM' : (Γ.map Fm.shift) ⊢[PRAAx] le zero (succ (Syn.shift M)) := zero_le _
   refine (sum_trunc hgB hS (.allI (.impI (.impI ?_)))).eqTrans ?_
   · simp only [shift_pairT, shift_fact', show Syn.shift (zero : PTm n) = zero by simp [Syn.shift],
       show Syn.shift (succ M) = succ (Syn.shift M) by simp [Syn.shift]]
-    have hv : (le (Syn.shift (succ (succ M))) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (succ (Syn.shift M)) (var 0) := by
-      have h0 : (le (Syn.shift (succ (succ M))) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-          le (Syn.shift (succ (succ M))) (var 0) := Prf.hyp0
-      have e : Syn.shift (succ (succ M)) = succ (succ (Syn.shift M)) := by simp [Syn.shift]
-      rw [e] at h0 ⊢; exact h0
-    have z := bv_above hM'.wk.wk hv
-    exact (hg_at _ _ _ _ _ _ _ _).eqTrans ((congrMul (congrMul (.eqRefl _) (congrMul z (.eqRefl _))) (.eqRefl _)).eqTrans
-      (by ipra_ring))
+    let Δ := le (Syn.shift (succ (succ M))) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift
+    have beyond : Δ ⊢[PRAAx] lt (succ (Syn.shift M)) (var 0) := by
+      change Δ ⊢[PRAAx] le (succ (succ (Syn.shift M))) (var 0)
+      rw [← show Syn.shift (succ (succ M)) = succ (succ (Syn.shift M)) by simp [Syn.shift]]
+      exact Prf.hyp0
+    exact (hg_factored _ _ _ _ _ _ _ _).eqTrans
+      (mul_eq_zero_of_left (mul_eq_zero_of_right (bv_above (zero_le _) beyond)))
   · refine sum_drop_two_zeros hgB M _ ?_ ?_
-    · exact (hg_at _ _ _ _ _ _ _ _).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-    · exact (hg_at _ _ _ _ _ _ _ _).eqTrans
-        (zero_mul_l (mul_eq_zero_of_right (mul_eq_zero_of_right (U_one K (fact L)))) _)
+    · exact (hg_factored _ _ _ _ _ _ _ _).eqTrans (mul_eq_zero_of_left (mul_eq_zero_of_left sg_zero))
+    · exact (hg_factored _ _ _ _ _ _ _ _).eqTrans (mul_eq_zero_of_right (mul_eq_zero_of_left (U_one K (fact L))))
 
 end Head
 
@@ -147,8 +150,7 @@ theorem hd_pt {j : PTm n} (hjM : Γ ⊢[PRAAx] lt j M)
   have hv : Γ ⊢[PRAAx] inst2 hgB (succ (succ j)) (HP M x A Ds K L) ≐
       U (succ (succ j)) K (fact L) *
         dg A Ds (Psi wt (quo x (succ (succ j))) (pairT K (fact L))) (fact L * quo x (succ (succ j))) :=
-    (hg_at _ _ _ _ _ _ _ _).eqTrans ((congrMul (congrMul (sg_succ _) (congrMul (bv_in hb1 hb2) (.eqRefl _)))
-      (.eqRefl _)).eqTrans (by ipra_ring))
+    (hg_factored _ _ _ _ _ _ _ _).eqTrans (mul_eq_of_left_one (tw_in hb1 hb2))
   have h := natEq hv
   have eg := natEq (eq_add_of_le hs)
   ipra_le 0 with 2 * 𝔞 A * 𝔞 (fact L) * m - 𝔞 Ds * b - 2 * 𝔞 (fact L) * h +
