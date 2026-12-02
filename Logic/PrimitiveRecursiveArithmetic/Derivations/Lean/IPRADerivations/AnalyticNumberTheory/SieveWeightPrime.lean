@@ -33,7 +33,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN prime_two swap kill co
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (phi_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (mul_cancel)
-open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (cop_of_mul pos_of_one_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts (g_supp)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN YP_at YN_at)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
@@ -55,14 +55,12 @@ theorem val_zero' {p a : PTm n} (hp2 : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAA
 /-! ## Order facts for `k p` -/
 
 /-- `p ≤ k p` for `k ≥ 1`. -/
-theorem p_le_mul {k : PTm n} (p : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) : Γ ⊢[PRAAx] le p (k * p) := by
-  refine le_of_eq_add (d := pred k * p) ?_
-  ipra_lc 𝔞 p * natEq hk
+theorem p_le_mul {k : PTm n} (p : PTm n) (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) : Γ ⊢[PRAAx] le p (k * p) :=
+  le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right p (Common.one_le_of_pos hk))
 
 /-- `k ≤ k p` for `p ≥ 1`. -/
-theorem k_le_mul {p : PTm n} (k : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) : Γ ⊢[PRAAx] le k (k * p) := by
-  refine le_of_eq_add (d := k * pred p) ?_
-  ipra_lc 𝔞 k * natEq hp
+theorem k_le_mul {p : PTm n} (k : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) : Γ ⊢[PRAAx] le k (k * p) :=
+  le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left k (Common.one_le_of_pos hp))
 
 /-! ## The case `p ∣ k` -/
 
@@ -108,24 +106,21 @@ theorem step_gen {p k P m1 m2 : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp 
   have b2 := phi_quo hk (le_trans (k_le_mul k hp1) hz)
   have hw : Γ ⊢[PRAAx] monus p one * quo (fact (sndT (sndT P))) (phi (k * p)) ≐
       quo (fact (sndT (sndT P))) (phi k) := mul_cancel (Order.phi_pos hk) (w_alg b1 b2 eφ)
-  refine .orE (eq_or_ne (gcd (k * p) (fstT P)) one) ?_ ?_
-  · let C : List (Fm PTm n) := (gcd (k * p) (fstT P) ≐ one) :: Γ
-    have g1 : C ⊢[PRAAx] gcd (k * p) (fstT P) ≐ one := Prf.hyp0
-    have g2 : C ⊢[PRAAx] gcd k (fstT P) ≐ one :=
-      cop_of_mul (pos_of_one_le hq.wk) ((congrGcd (mul_comm p k) (.eqRefl _)).eqTrans g1)
-    have l : C ⊢[PRAAx] monus p one * (eqb (gcd (k * p) (fstT P)) one *
-        ((sg (k * p) * m1) * quo (fact (sndT (sndT P))) (phi (k * p)))) ≐
-        monus p one * (one * ((one * m2) * quo (fact (sndT (sndT P))) (phi (k * p)))) :=
-      congrMul (.eqRefl _) (congrMul (eqb_of_eq g1) (congrMul (congrMul (sg_pos hkp.wk) hm.wk) (.eqRefl _)))
-    have r : C ⊢[PRAAx] eqb (gcd k (fstT P)) one * ((sg k * m2) * quo (fact (sndT (sndT P))) (phi k)) ≐
-        one * ((one * m2) * quo (fact (sndT (sndT P))) (phi k)) :=
-      congrMul (eqb_of_eq g2) (congrMul (congrMul (sg_pos hk.wk) (.eqRefl _)) (.eqRefl _))
-    exact le_congr (l.eqTrans ((mid_alg hw.wk).eqTrans r.eqSymm)).eqSymm (.eqRefl _) (le_refl _)
-  · have z : (neg (gcd (k * p) (fstT P) ≐ one) :: Γ) ⊢[PRAAx]
-        monus p one * (eqb (gcd (k * p) (fstT P)) one *
-          ((sg (k * p) * m1) * quo (fact (sndT (sndT P))) (phi (k * p)))) ≐ zero :=
-      mul_eq_zero_of_right (zero_mul_l (eqb_of_ne Prf.hyp0) _)
-    exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
+  let productBit := eqb (gcd (k * p) (fstT P)) one
+  let factorBit := eqb (gcd k (fstT P)) one
+  let F := fact (sndT (sndT P))
+  have divides := eqb_of_eq (dvd_of_eq' hk (w := p) (.eqRefl (k * p)))
+  have support : Γ ⊢[PRAAx] factorBit * productBit ≐ productBit := by
+    ipra_lc [factorBit, productBit] natEq (g_supp (r := k * p) hq hk) -
+      𝔞 factorBit * 𝔞 productBit * natEq divides + 𝔞 productBit * natEq divides
+  have bits := le_congr support (Common.mul_one_right _)
+    (mul_le_mul_left factorBit (Common.eqb_le_one (gcd (k * p) (fstT P)) one))
+  refine le_congr ?_ ?_ (mul_le_mul_right (m2 * quo F (phi k)) bits)
+  · refine (congrMul (.eqRefl _) (congrMul hm.eqSymm hw.eqSymm)).eqTrans ?_
+    ipra_lc [productBit, F]
+      -𝔞 productBit * 𝔞 (monus p one) * 𝔞 m1 * 𝔞 (quo F (phi (k * p))) * natEq (sg_pos hkp)
+  · exact congrMul (.eqRefl _)
+      (congrMul ((one_mul _).eqSymm.eqTrans (congrMul (sg_pos hk).eqSymm (.eqRefl _))) (.eqRefl _))
 
 /-- `(p − 1) Y⁺_{kp} ≤ Y⁻_k` and `(p − 1) Y⁻_{kp} ≤ Y⁺_k` for a prime `p ∤ k`, `k ≥ 1`, `kp ≤ z`, `q ≥ 1`. -/
 theorem Y_step {p k P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (hp : Γ ⊢[PRAAx] prime p)
