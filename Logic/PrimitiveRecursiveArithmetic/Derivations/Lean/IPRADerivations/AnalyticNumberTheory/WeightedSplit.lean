@@ -113,10 +113,8 @@ theorem dq_at (k K F : PTm n) : Γ ⊢[PRAAx] inst2 dqB k (pairT K F) ≐
     (congrAp2 quoF (snd_pair _ _) (fst_pair _ _))
 
 theorem hRB_at (h a : PTm 2) (d X y : PTm n) :
-    Γ ⊢[PRAAx] inst2 (hRB h a) d (pairT X y) ≐ (sg d * inst2 a d y) * inst2 h (quo X d) y := by
-  rw [inst2_hRB]
-  exact congrMul (congrMul (.eqRefl _) (congrInst2 a (.eqRefl _) (snd_pair _ _)))
-    (congrInst2 h (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
+    Γ ⊢[PRAAx] inst2 (hRB h a) d (pairT X y) ≐ (sg d * inst2 a d y) * inst2 h (quo X d) y :=
+  SummatoryCompose.hRB_at h a d X y
 
 theorem inst2_mul (f g : PTm 2) (k y : PTm n) : inst2 (f * g) k y = inst2 f k y * inst2 g k y := by simp [inst2]
 theorem inst2_add (f g : PTm 2) (k y : PTm n) : inst2 (f + g) k y = inst2 f k y + inst2 g k y := by simp [inst2]

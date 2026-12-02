@@ -32,8 +32,8 @@ variable (a b : PTm 2)
 /-- `b(k + 1, y)`. -/
 def bS : PTm 2 := Syn.subst ![succ (var 0), var 1] b
 
-theorem inst2_bS (k y : PTm n) : inst2 (bS b) k y = inst2 b (succ k) y := by
-  simp only [inst2, bS, Syn.subst_subst]; congr 1; funext i; fin_cases i <;> simp
+theorem inst2_bS (k y : PTm n) : inst2 (bS b) k y = inst2 b (succ k) y :=
+  inst2_shiftBody b k y
 
 /-- `B(m, y) = Σ_{k<m} b(k + 1, y)`. -/
 abbrev Bs (m y : PTm n) : PTm n := ap2 (sumF (bS b)) m y
@@ -116,18 +116,15 @@ theorem cs_step (x y : PTm n)
 
 private theorem cs₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] csF a b := by
   ipra_ind [subst_ap2, subst_pairT]
-  · have l := sum_succ' (Γ := ([] : List (Fm PTm 1))) (cvF a b) zero (var 0)
+  · have l := sum_singleton (Γ := ([] : List (Fm PTm 1))) (cvF a b) (var 0)
     rw [inst2_cvF] at l
-    have l0 := sum_zero (Γ := ([] : List (Fm PTm 1))) (cvF a b) (var 0)
-    have c := sum_succ' (Γ := ([] : List (Fm PTm 1))) (cvB a b) zero (pairT zero (var 0))
-    have c0 := sum_zero (Γ := ([] : List (Fm PTm 1))) (cvB a b) (pairT zero (var 0))
-    have cz : ([] : List (Fm PTm 1)) ⊢[PRAAx] inst2 (cvB a b) zero (pairT zero (var 0)) ≐ zero :=
-      (cv_at _ _ _ _ _).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-    have r := sum_succ' (Γ := ([] : List (Fm PTm 1))) (RB a b) zero (pairT zero (var 0))
-    have r0 := sum_zero (Γ := ([] : List (Fm PTm 1))) (RB a b) (pairT zero (var 0))
-    have rz : ([] : List (Fm PTm 1)) ⊢[PRAAx] inst2 (RB a b) zero (pairT zero (var 0)) ≐ zero :=
-      (RB_at a b _ _ _).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-    ipra_lc natEq l + natEq l0 + natEq c + natEq c0 + natEq cz - natEq r - natEq r0 - natEq rz
+    have c := sum_singleton (Γ := ([] : List (Fm PTm 1))) (cvB a b) (pairT zero (var 0))
+    have r := sum_singleton (Γ := ([] : List (Fm PTm 1))) (RB a b) (pairT zero (var 0))
+    have cz := (cv_at (Γ := ([] : List (Fm PTm 1))) a b zero zero (var 0)).eqTrans
+      (zero_mul_l (zero_mul_l sg_zero _) _)
+    have rz := (RB_at (Γ := ([] : List (Fm PTm 1))) a b zero zero (var 0)).eqTrans
+      (zero_mul_l (zero_mul_l sg_zero _) _)
+    exact (l.eqTrans (c.eqTrans cz)).eqTrans (r.eqTrans rz).eqSymm
   · exact cs_step a b _ _ Prf.hyp0
 
 /-- The summatory function of a convolution:

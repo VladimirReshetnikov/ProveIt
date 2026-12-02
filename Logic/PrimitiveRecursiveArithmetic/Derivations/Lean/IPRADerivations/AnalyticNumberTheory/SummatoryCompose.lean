@@ -10,8 +10,7 @@ Dirichlet convolution: for a body `H` with `H(0) = 0` and `H(k) ≤ H(k+1)`,
 
   `Σ_{1≤d≤x} a(d) H(⌊x/d⌋) = Σ_{n≤x} (a * ΔH)(n)`,  `ΔH(j) = H(j) − H(j − 1)`.
 
-* `dH`, `inst2_dH`, `tele`: `Σ_{k≤m} ΔH(k) = H(m) − H(0)` (closed QF induction; monotonicity is a schematic
-  hypothesis on the body, so it is used at the induction variable itself);
+* `dH`, `inst2_dH`, `tele`: `Σ_{k≤m} ΔH(k) = H(m) − H(0)`, by bounded additivity and `sum_shift`;
 * `hRB`, `compose`: the displayed identity, from `ConvSummatory.conv_summatory` with `b = ΔH`.
 -/
 
@@ -41,24 +40,17 @@ theorem inst2_dH (k y : PTm n) : inst2 (dH h) k y = monus (inst2 h k y) (inst2 h
 /-- Monotonicity of `H` at every argument and parameter, as a schematic hypothesis. -/
 def Mono : Prop := ∀ {m : ℕ} {Δ : List (Fm PTm m)} (k y : PTm m), Δ ⊢[PRAAx] le (inst2 h k y) (inst2 h (succ k) y)
 
-/-- `Σ_{k≤m} ΔH(k) + H(0) = H(m)`, over `0 = m`, `1 = y`. -/
-private abbrev teleF : Fm PTm 2 := Bs (dH h) (var 0) (var 1) + inst2 h zero (var 1) ≐ inst2 h (var 0) (var 1)
-
-private theorem tele₀ (hm : Mono h) : ([] : List (Fm PTm 2)) ⊢[PRAAx] teleF h := by
-  ipra_ind [subst_ap2, subst_inst2]
-  · exact (congrAdd (sum_zero _ _) (.eqRefl _)).eqTrans (zero_add _)
-  · have s := sum_succ' (Γ := [teleF h]) (bS (dH h)) (var 0) (var 1)
-    rw [inst2_bS, inst2_dH] at s
-    have mo := natEq (eq_add_of_le (hm (Δ := [teleF h]) (var 0) (var 1)))
-    have mo' : [teleF h] ⊢[PRAAx] monus (inst2 h (succ (var 0)) (var 1)) (inst2 h (pred (succ (var 0))) (var 1)) ≐
-        monus (inst2 h (succ (var 0)) (var 1)) (inst2 h (var 0) (var 1)) :=
-      congrMonus (.eqRefl _) (congrInst2 h (pred_succ _) (.eqRefl _))
-    ipra_lc natEq s + natEq (Prf.hyp0 : [teleF h] ⊢[PRAAx] _) + natEq mo' - mo
-
 /-- `Σ_{k<m} ΔH(k + 1) = H(m) − H(0)`. -/
 theorem tele (hm : Mono h) (m y : PTm n) : Γ ⊢[PRAAx] Bs (dH h) m y + inst2 h zero y ≐ inst2 h m y := by
-  have i := inst (Γ := Γ) (tele₀ h hm) (![m, y] : Fin 2 → PTm n)
-  simpa using i
+  have split : Γ ⊢[PRAAx] ap2 (sumF (bS h)) m y ≐ ap2 (sumF h) m y + Bs (dH h) m y := by
+    refine (sum_congr_bounded (bS h) (addBody h (bS (dH h))) y y m (.allI (.impI ?_))).eqTrans
+      (sum_add _ _ _ _)
+    rw [inst2_addBody, inst2_bS, inst2_bS, inst2_dH]
+    exact (eq_add_of_le (hm _ _)).eqTrans
+      (congrAdd (.eqRefl _) (congrMonus (.eqRefl _) (congrInst2 h (pred_succ _).eqSymm (.eqRefl _))))
+  refine add_left_cancel (a := ap2 (sumF h) m y) ((add_assoc _ _ _).eqSymm.eqTrans ?_)
+  refine (congrAdd split (.eqRefl _)).eqSymm.eqTrans ((add_comm _ _).eqTrans ?_)
+  exact (sum_shift h m y).eqSymm.eqTrans (sum_succ' h m y)
 
 variable (a : PTm 2)
 
@@ -76,16 +68,23 @@ theorem inst2_hRB (d z : PTm n) :
   simp only [inst2, hRB, PTm.subst_mul, ha, hh]
   simp [sg]
 
+theorem hRB_at (h a : PTm 2) (d X y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (hRB h a) d (pairT X y) ≐ (sg d * inst2 a d y) * inst2 h (quo X d) y := by
+  rw [inst2_hRB]
+  exact congrMul (congrMul (.eqRefl _) (congrInst2 a (.eqRefl _) (snd_pair _ _)))
+    (congrInst2 h (congrAp2 quoF (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
+
 /-- `Σ_{1≤d≤x} a(d) H(⌊x/d⌋) = Σ_{n≤x} (a * ΔH)(n)` for monotone `H` with `H(0) = 0`. -/
 theorem compose (hm : Mono h) (h0 : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (y : PTm m), Δ ⊢[PRAAx] inst2 h zero y ≐ zero)
     (x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (hRB h a)) (succ x) (pairT x y) ≐ ap2 (sumF (cvF a (dH h))) (succ x) y := by
   refine .eqTrans ?_ (conv_summatory a (dH h) x y).eqSymm
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [inst2_hRB, shift_pairT]
-  refine .eqTrans ?_ (RB_at a (dH h) _ _ _).eqSymm
-  ipra_lc (𝔞 (sg (var 0)) * 𝔞 (inst2 h (quo (fstT (pairT (Syn.shift x) (Syn.shift y))) (var 0)) (sndT (pairT (Syn.shift x) (Syn.shift y))))) * natEq (congrInst2 (Γ := (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift)) a (.eqRefl (var 0)) (snd_pair (Syn.shift x) (Syn.shift y))) +
-    𝔞 (sg (var 0)) * 𝔞 (inst2 a (var 0) (Syn.shift y)) * (natEq (congrInst2 (Γ := (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift)) h (congrAp2 quoF (fst_pair (Syn.shift x) (Syn.shift y)) (.eqRefl (var 0))) (snd_pair (Syn.shift x) (Syn.shift y))) - natEq (tele (Γ := (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift)) h hm (quo (Syn.shift x) (var 0)) (Syn.shift y)) + natEq (h0 (Δ := (lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift)) (Syn.shift y)))
+  rw [shift_pairT]
+  refine (hRB_at h a _ _ _).eqTrans (.eqTrans ?_ (RB_at a (dH h) _ _ _).eqSymm)
+  refine congrMul (.eqRefl _) ?_
+  exact (tele h hm _ _).eqSymm.eqTrans
+    ((congrAdd (.eqRefl _) (h0 _)).eqTrans (add_zero _))
 
 end Compose
 
