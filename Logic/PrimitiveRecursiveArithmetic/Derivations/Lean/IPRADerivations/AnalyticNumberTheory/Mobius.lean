@@ -244,7 +244,8 @@ theorem mu_parts_le_one (N d : PTm n) : Γ ⊢[PRAAx] le (muP N d + muN N d) one
   le_congr (mul_add _ _ _) (one_mul one)
     (le_mul_mono (Common.eqb_le_one (sq N d) zero) (eqb_zero_add_eqb_one_le (rem (om N d) two)))
 
-private theorem rem_par (w : PTm n) : Γ ⊢[PRAAx] rem w two ≐ par w := by
+/-- The remainder modulo two is the parity bit. -/
+theorem rem_par (w : PTm n) : Γ ⊢[PRAAx] rem w two ≐ par w := by
   refine rem_eq' two_pos' (half_par w) (.orE (par_cases w) ?_ ?_)
   · exact lt_congr Prf.hyp0.eqSymm (.eqRefl _) (le_succ_self one)
   · exact lt_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl two)

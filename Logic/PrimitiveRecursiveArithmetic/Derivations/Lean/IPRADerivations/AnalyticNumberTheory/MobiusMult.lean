@@ -29,7 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul val_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_coprime_cases)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (om sq muP muN omB sqB inst2_om inst2_sq zero_mul_l congrSg
-  congrEqb' congrVal par_succ shift_mul' one_ne_zero' zero_ne_one')
+  congrEqb' congrVal shift_mul' one_ne_zero' zero_ne_one')
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
@@ -49,11 +49,10 @@ theorem sg_add_l {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ zero) :
 /-- For `y = 0`, the same. -/
 theorem sg_add_r {x y : PTm n} (h : Γ ⊢[PRAAx] y ≐ zero) :
     Γ ⊢[PRAAx] (sg (x + y) ≐ sg x + sg y) ⋏ (sg (monus (x + y) one) ≐ sg (monus x one) + sg (monus y one)) := by
-  have e : Γ ⊢[PRAAx] x + y ≐ x := (congrAdd (.eqRefl _) h).eqTrans (add_zero x)
-  have s0 : Γ ⊢[PRAAx] sg y ≐ zero := (congrSg h).eqTrans sg_zero
-  have m0 : Γ ⊢[PRAAx] sg (monus y one) ≐ zero := (congrSg ((congrMonus h (.eqRefl _)).eqTrans (zero_monus _))).eqTrans sg_zero
-  exact .andI ((congrSg e).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) s0.eqSymm)))
-    ((congrSg (congrMonus e (.eqRefl _))).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) m0.eqSymm)))
+  have e := add_comm (Γ := Γ) x y
+  have h' := sg_add_l (y := x) h
+  exact .andI ((congrSg e).eqTrans (h'.andE₁.eqTrans (add_comm _ _)))
+    ((congrSg (congrMonus e (.eqRefl _))).eqTrans (h'.andE₂.eqTrans (add_comm _ _)))
 
 /-- Coprime numbers share no prime: `v_q(a) = 0` or `v_q(b) = 0`. -/
 theorem cop_val {q a b : PTm n} (hq : Γ ⊢[PRAAx] prime q) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
@@ -158,42 +157,38 @@ abbrev ParF (x y : PTm n) : Fm PTm n :=
   (ev (x + y) ≐ ev x * ev y + od x * od y) ⋏ (od (x + y) ≐ ev x * od y + od x * ev y)
 
 theorem par_add (x y : PTm n) : Γ ⊢[PRAAx] ParF x y := by
-  have hall : Γ ⊢[PRAAx] Fm.all (ParF (Syn.shift x) (var 0)) := by
-    ipra_qfind (⟨trivial, trivial⟩) [ParF, subst_eqb, subst_ap2]
-    · have r0 := rem_zero_two (Γ := Γ) (n := n)
-      have e0 : Γ ⊢[PRAAx] ev (zero : PTm n) ≐ one := (congrEqb' r0 (.eqRefl _)).eqTrans (eqb_of_eq (.eqRefl _))
-      have o0 : Γ ⊢[PRAAx] od (zero : PTm n) ≐ zero := (congrEqb' r0 (.eqRefl _)).eqTrans (eqb_of_ne zero_ne_one')
-      have ex : Γ ⊢[PRAAx] ev (x + zero) ≐ ev x := congrEqb' (congrAp2 remF (add_zero x) (.eqRefl _)) (.eqRefl _)
-      have ox : Γ ⊢[PRAAx] od (x + zero) ≐ od x := congrEqb' (congrAp2 remF (add_zero x) (.eqRefl _)) (.eqRefl _)
-      exact par_base_alg ex ox e0 o0
-    · let C : List (Fm PTm (n + 1)) := ParF (Syn.shift x) (var 0) :: Γ.map Fm.shift
-      have ih : C ⊢[PRAAx] ParF (Syn.shift x) (var 0) := Prf.hyp0
-      have es : C ⊢[PRAAx] Syn.shift x + succ (var 0) ≐ succ (Syn.shift x + var 0) := add_succ _ _
-      have ps := Mobius.par_succ (Γ := C) (Syn.shift x + var 0)
-      have py := Mobius.par_succ (Γ := C) (var 0 : PTm (n + 1))
-      have pe : C ⊢[PRAAx] ev (Syn.shift x + succ (var 0)) ≐ od (Syn.shift x + var 0) :=
-        (congrEqb' (congrAp2 remF es (.eqRefl _)) (.eqRefl _)).eqTrans (Prf.andE₁ ps)
-      have po : C ⊢[PRAAx] od (Syn.shift x + succ (var 0)) ≐ ev (Syn.shift x + var 0) :=
-        (congrEqb' (congrAp2 remF es (.eqRefl _)) (.eqRefl _)).eqTrans (Prf.andE₂ ps)
-      exact par_step_alg pe po (Prf.andE₁ ih) (Prf.andE₂ ih) (Prf.andE₁ py) (Prf.andE₂ py)
-  have h2 := Prf.allE y hall
-  simp only [ParF, Fm.subst_and, Fm.subst_eq, subst_eqb, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h2
-  exact h2
+  have split : Γ ⊢[PRAAx] x + y ≐ (x + par y) + two * half y := by
+    ipra_lc natEq (half_par (Γ := Γ) y)
+  have reduce := (congrAp2 remF split (.eqRefl two)).eqTrans (Division.div_mod_add_mul (.eqRefl two)).andE₂
+  have read := Mobius.rem_par (Γ := Γ) y
+  refine .orE (par_cases y) ?_ ?_
+  · let Δ := (par y ≐ zero) :: Γ
+    have h : Δ ⊢[PRAAx] par y ≐ zero := Prf.hyp0
+    have er := reduce.wk.eqTrans (congrAp2 remF ((congrAdd (.eqRefl x) h).eqTrans (add_zero x)) (.eqRefl two))
+    have ry := read.wk.eqTrans h
+    exact par_base_alg (congrEqb' er (.eqRefl zero)) (congrEqb' er (.eqRefl one))
+      (eqb_of_eq ry) ((congrEqb' ry (.eqRefl one)).eqTrans (eqb_of_ne zero_ne_one'))
+  · let Δ := (par y ≐ one) :: Γ
+    have h : Δ ⊢[PRAAx] par y ≐ one := Prf.hyp0
+    have step : Δ ⊢[PRAAx] x + par y ≐ succ x := by ipra_lc natEq h
+    have er := reduce.wk.eqTrans (congrAp2 remF step (.eqRefl two))
+    have ry := read.wk.eqTrans h
+    have swap := Mobius.par_succ (Γ := Δ) x
+    have bits := par_base_alg ((congrEqb' er (.eqRefl one)).eqTrans swap.andE₂)
+      ((congrEqb' er (.eqRefl zero)).eqTrans swap.andE₁)
+      (eqb_of_eq ry) ((congrEqb' ry (.eqRefl zero)).eqTrans (eqb_of_ne one_ne_zero'))
+    exact .andI bits.andE₂ bits.andE₁
 
 /-- `[x + y = 0] = [x = 0][y = 0]`. -/
 theorem eqb_add_zero (x y : PTm n) : Γ ⊢[PRAAx] eqb (x + y) zero ≐ eqb x zero * eqb y zero := by
-  refine .orE (zero_or_succ x) ?_ ?_
+  refine .orE (eq_or_ne x zero) ?_ ?_
   · have h0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    have e : ((x ≐ zero) :: Γ) ⊢[PRAAx] x + y ≐ y := (congrAdd h0 (.eqRefl _)).eqTrans (zero_add y)
+    have e := (congrAdd h0 (.eqRefl y)).eqTrans (zero_add y)
     exact (congrEqb' e (.eqRefl _)).eqTrans ((one_mul _).eqSymm.eqTrans (congrMul (eqb_of_eq h0).eqSymm (.eqRefl _)))
-  · let C : List (Fm PTm n) := (x ≐ succ (pred x)) :: Γ
-    have hs : C ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
-    have E : C ⊢[PRAAx] x + y ≐ succ (pred x + y) := by
-      ipra_lc natEq hs
-    have ne1 : C ⊢[PRAAx] neg (x + y ≐ zero) := .impI (succ_ne_zero' _ (E.wk.eqSymm.eqTrans Prf.hyp0))
-    have ne2 : C ⊢[PRAAx] neg (x ≐ zero) := .impI (succ_ne_zero' _ (hs.wk.eqSymm.eqTrans Prf.hyp0))
-    exact (eqb_of_ne ne1).eqTrans (zero_mul_l (eqb_of_ne ne2) _).eqSymm
+  · have hn : (neg (x ≐ zero) :: Γ) ⊢[PRAAx] neg (x ≐ zero) := Prf.hyp0
+    have ne : (neg (x ≐ zero) :: Γ) ⊢[PRAAx] neg (x + y ≐ zero) :=
+      .impI (.impE hn.wk (Common.add_eq_zero_left Prf.hyp0))
+    exact (eqb_of_ne ne).eqTrans (zero_mul_l (eqb_of_ne hn) _).eqSymm
 
 theorem mu_alg {S Sa Sb E O Ea Oa Eb Ob : PTm n} (hs : Γ ⊢[PRAAx] S ≐ Sa * Sb)
     (he : Γ ⊢[PRAAx] E ≐ Ea * Eb + Oa * Ob) (ho : Γ ⊢[PRAAx] O ≐ Ea * Ob + Oa * Eb) :
