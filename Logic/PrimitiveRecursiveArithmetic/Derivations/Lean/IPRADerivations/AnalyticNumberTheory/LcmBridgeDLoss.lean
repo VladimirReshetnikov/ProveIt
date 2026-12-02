@@ -134,13 +134,31 @@ theorem num_final {UHn UHd hn hd ln ld m tn td G R : PTm n}
     (F2 : Γ ⊢[PRAAx] le (num 54 * ln * hd) (num 54 * hn * ld + num 83 * ld * hd))
     (F3 : Γ ⊢[PRAAx] le (num 448 * ld) (num 81 * ln)) (hm : Γ ⊢[PRAAx] le (num 16) m) :
     Γ ⊢[PRAAx] le (UHn * hd * m) ((m + num 8) * hn * UHd) := by
-  have c : Γ ⊢[PRAAx] le (num 8503056 * m * tn * ld * G * R * td * (UHn * hd * m))
-      (num 8503056 * m * tn * ld * G * R * td * ((m + num 8) * hn * UHd)) := by
-    ipra_le 8503056 * 𝔞 (m * m) * sl U + 104976 * 𝔞 (R * UHd * hd * m * m * td * td * (ld + ln * m)) * sl hG +
-      531441 * 𝔞 (G * UHd * hd * ld * m * td * tn) * sl hR + 8608032 * 𝔞 (G * R * UHd * hd * td * (ld + ln * m)) * sl hθ +
-      1259712 * 𝔞 (G * R * UHd * m * td * tn) * sl F2 + 414720 * 𝔞 (G * R * UHd * hd * m * td * tn) * sl F3 +
-      2152008 * 𝔞 (G * R * UHd * hd * ld * td * tn) * sl hm + 78555015 * 𝔞 (G * R * UHd * hd * ld * m * td * tn)
-  exact mul_le_cancel_at hM c
+  let c : PTm n := num 8503056
+  have append {x y : PTm n} (z : PTm n) (e : Γ ⊢[PRAAx] x ≐ c * y) :
+      Γ ⊢[PRAAx] x * z ≐ c * (y * z) :=
+    (congrMul e (.eqRefl z)).eqTrans (mul_assoc _ _ _)
+  have reordered := append td (append R (append G (append ld (append tn (.eqRefl (c * m))))))
+  have g : Γ ⊢[PRAAx] le (num 8 * (G + one)) (num 9 * G) := by
+    ipra_le sl hG + 73
+  have r : Γ ⊢[PRAAx] le (two * m) R := by
+    ipra_le sl hR + 14 * 𝔞 m
+  have m2 : Γ ⊢[PRAAx] le two m := le_trans (by ipra_le 14) hm
+  have logBound : Γ ⊢[PRAAx] le (ln * hd) (hn * ld + two * ld * hd) := by
+    refine mul_le_cancel_at (pos_of_one_le (by ipra_le 53 : Γ ⊢[PRAAx] le one (num 54 : PTm n))) ?_
+    ipra_le sl F2 + 25 * 𝔞 ld * 𝔞 hd
+  have logLower : Γ ⊢[PRAAx] le (num 7 * ld * hd) (two * hn * ld) := by
+    refine mul_le_cancel_at (pos_of_one_le (by ipra_le 80 : Γ ⊢[PRAAx] le one (num 81 : PTm n))) ?_
+    ipra_le 2 * 𝔞 hd * sl F3 + 3 * sl F2 + 80 * 𝔞 ld * 𝔞 hd
+  have positive := pos_mul (pos_of_one_le (by ipra_le 7 : Γ ⊢[PRAAx] le one (num 8 : PTm n)))
+    (pos_of_eq_mul hM reordered)
+  apply mul_le_cancel_at positive
+  ipra_le 8 * 𝔞 (m * m) * sl U +
+    𝔞 (m * m * td * td * (m * ln + ld) * R * UHd * hd) * sl g +
+    9 * 𝔞 (td * (m * ln + ld) * G * R * UHd * hd) * sl hθ +
+    4 * 𝔞 (m * td * ld * tn * G * UHd * hd) * sl r +
+    18 * 𝔞 (ld * hd * td * tn * G * R * UHd) * sl m2 +
+    𝔞 (m * td * tn * G * R * UHd) * (36 * sl logBound + 14 * sl logLower + 4 * 𝔞 (ld * hd))
 
 /-! ## The loss -/
 
@@ -215,18 +233,24 @@ theorem uh_le {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ �
   have cge := C_ge_D (k := k) hm
   have psi := psi_le (k := k) (Kθ := Kθ) hm2
   have hTd : Γ ⊢[PRAAx] le one (Td' m k Kθ) := one_le_mul htd1 hld1
-  have hTT : Γ ⊢[PRAAx] le (Td' m k Kθ) (Tn' m k Kθ) := by ipra_le 𝔞 (tN m Kθ * lD m k) + 𝔞 (m * lN m k * tD m Kθ)
+  have hTT : Γ ⊢[PRAAx] le (Td' m k Kθ) (Tn' m k Kθ) := le_add_left _ _
   have hc2 : Γ ⊢[PRAAx] le one (Td' m k Kθ * tN m Kθ) := one_le_mul hTd (le_trans htd1 htn)
-  have hc : Γ ⊢[PRAAx] Tn' m k Kθ * tD m Kθ ≐ Td' m k Kθ * tN m Kθ + (m * lN m k * tD m Kθ + tD m Kθ * lD m k) * tD m Kθ := by
-    ipra_ring
+  have firstTerm : Γ ⊢[PRAAx] (tN m Kθ * lD m k) * tD m Kθ ≐ Td' m k Kθ * tN m Kθ :=
+    ((mul_assoc _ _ _).eqTrans (mul_comm _ _)).eqTrans (congrMul (mul_comm _ _) (.eqRefl _))
+  have hc : Γ ⊢[PRAAx] Tn' m k Kθ * tD m Kθ ≐ Td' m k Kθ * tN m Kθ +
+      (m * lN m k * tD m Kθ + tD m Kθ * lD m k) * tD m Kθ :=
+    ((congrMul (add_assoc _ _ _) (.eqRefl _)).eqTrans (add_mul _ _ _)).eqTrans (congrAdd firstTerm (.eqRefl _))
   have hc12 : Γ ⊢[PRAAx] le (Td' m k Kθ * tN m Kθ) (Tn' m k Kθ * tD m Kθ) := le_of_eq_add hc
   have b1 := RobinLogWidth.logI_width hD1 cge (rr (lcmu (m * m)) k)
-  have b2 := lo_mono hD1 cge hTd hTT (by ipra_le sl psi :
-    Γ ⊢[PRAAx] le (C1 (lcmu (m * m)) k * Td' m k Kθ) (Tn' m k Kθ * D1 (lcmu (m * m)) k)) (K3 (lcmu (m * m)) k)
+  have ratios := le_congr (mul_assoc _ _ _) (mul_comm _ _) psi
+  have b2 := lo_mono hD1 cge hTd hTT ratios (K3 (lcmu (m * m)) k)
   have b3 := lo_sub_up htd1 htn hc2 hc (K3 (lcmu (m * m)) k)
   have hxc1 : Γ ⊢[PRAAx] le one (tD m Kθ * (Td' m k Kθ * tN m Kθ)) := one_le_mul htd1 hc2
   have hxc2 : Γ ⊢[PRAAx] le (tD m Kθ * (Td' m k Kθ * tN m Kθ)) (tN m Kθ * (Tn' m k Kθ * tD m Kθ)) := le_mul_mono htn hc12
-  have ev := lo_val hxc1 hxc2 hTd hTT (by ipra_ring) (K3 (lcmu (m * m)) k)
+  have sameRatio : Γ ⊢[PRAAx] (tN m Kθ * (Tn' m k Kθ * tD m Kθ)) * Td' m k Kθ ≐
+      Tn' m k Kθ * (tD m Kθ * (Td' m k Kθ * tN m Kθ)) :=
+    ((mul_comm _ _).eqTrans (mul_assoc _ _ _).eqSymm).eqTrans ((mul_comm _ _).eqTrans (mul_assoc _ _ _))
+  have ev := lo_val hxc1 hxc2 hTd hTT sameRatio (K3 (lcmu (m * m)) k)
   have b4 := lo_le_pred hc2 hc12 (K3 (lcmu (m * m)) k)
   have b5 := lo_le_hi_any htd1 htn (K3 (lcmu (m * m)) k) Kh
   refine uh_alg ?_ b1 b2 ev b3 b4 hc b5
@@ -253,9 +277,13 @@ theorem dloss {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ �
     Γ ⊢[PRAAx] le k2 (K1 (lcmu (m * m)) k))
   have hld := loD_pos (Γ := Γ) (le_refl one) hP1 (K1 (lcmu (m * m)) k)
   refine num_final ?_ U hG hR hθ F2 F3 hm
-  exact pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_of_one_le (by ipra_le 8503055))
-      (pos_of_one_le (le_trans (by ipra_le 1) hm2))) (pos_of_one_le (le_trans htd1 htn))) hld)
-      (pos_of_one_le (by ipra_le sl hG + 80))) (pw_pos' two_pos' _)) (pos_of_one_le htd1)
+  have coefficientPos : Γ ⊢[PRAAx] num 8503056 ≐ succ (pred (num 8503056)) :=
+    pos_of_eq_succ (c := num 8503055) (.eqRefl (num 8503056))
+  have mPos := pos_of_one_le (le_trans (by ipra_le 1) hm2)
+  have tPos := pos_of_one_le (le_trans htd1 htn)
+  have gPos := pos_of_one_le (le_trans (by ipra_le 80) hG)
+  exact pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul coefficientPos mPos) tPos) hld) gPos)
+    (pw_pos' two_pos' _)) (pos_of_one_le htd1)
 
 /-! ## The transfer through `ϑ(m²)` -/
 
