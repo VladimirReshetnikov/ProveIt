@@ -15,12 +15,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowSpanPath
 open_ipra exports
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 open TerminalRowChild (child_coef_zero child_coef_succ)
-open TerminalRowSpanExtension (rowExtensionBit subst_rowExtensionBit row_extension_bit_of_visible)
+open TerminalRowSpanExtension (rowExtensionBit subst_rowExtensionBit row_extension_bit_of_visible row_extension_bit_cases)
 open TerminalRowMinor (rowSelectionTable)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (nullRows)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (vectorDot)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_cases inst2_sgB sgB)
+open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 
 set_option autoImplicit false
 
@@ -65,6 +67,33 @@ ipra_subst pathValid [subst_ap2, subst_pathData]
 /-- The empty path is valid. -/
 theorem path_zero (A b N v : PTm n) : Γ ⊢[PRAAx] pathValid A b N zero v ≐ one :=
   prod_zero stageB _
+
+/-- The cumulative validity is a bit, since each exact span test is a bit. -/
+theorem path_cases (A b N R v : PTm n) :
+    Γ ⊢[PRAAx] (pathValid A b N R v ≐ zero) ⋎ (pathValid A b N R v ≐ one) := by
+  let d := pathData A b N R v
+  have reflect : Γ ⊢[PRAAx] pathValid A b N R v ≐ allB stageB R d := by
+    refine prod_congr_bounded stageB (sgB stageB) d d R (.allI (.impI ?_))
+    simp only [inst2_sgB, d, Syn.shift, subst_pathData]
+    let A' := Syn.shift A
+    let b' := Syn.shift b
+    let N' := Syn.shift N
+    let R' := Syn.shift R
+    let v' := Syn.shift v
+    let i : PTm (n+1) := var 0
+    let s := stage A' b' N' R' v' i
+    let Δ := lt (var 0) R' :: Γ.map Fm.shift
+    have read := stage_at (Γ := Δ) A' b' N' R' v' i
+    have idempotent : Δ ⊢[PRAAx] s ≐ LeanProofs.IPRA.Signum.sg s := by
+      refine .orE (row_extension_bit_cases A' (digitRows b' (monus R' (succ i)) (quo v' (pw b' (succ i))))
+        (monus R' (succ i)) N' (coef b' v' i)) ?_ ?_
+      · have off : (s ≐ zero) :: Δ ⊢[PRAAx] s ≐ zero := Prf.hyp0
+        exact off.eqTrans (((Common.congrSg off).eqTrans sg_zero).eqSymm)
+      · have on : (s ≐ one) :: Δ ⊢[PRAAx] s ≐ one := Prf.hyp0
+        exact on.eqTrans (((Common.congrSg on).eqTrans (sg_succ zero)).eqSymm)
+    exact read.eqTrans (idempotent.eqTrans (Common.congrSg read.eqSymm))
+  exact .orE (all_cases stageB R d) (.orI₁ (reflect.wk.eqTrans Prf.hyp0))
+    (.orI₂ (reflect.wk.eqTrans Prf.hyp0))
 
 private theorem stage_congr {A N b R T u v r s : PTm n}
     (depth : Γ ⊢[PRAAx] R ≐ T) (word : Γ ⊢[PRAAx] u ≐ v) (digit : Γ ⊢[PRAAx] r ≐ s) :
