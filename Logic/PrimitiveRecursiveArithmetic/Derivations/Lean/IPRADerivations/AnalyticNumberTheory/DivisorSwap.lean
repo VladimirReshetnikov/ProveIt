@@ -19,7 +19,6 @@ a single term by `sum_delta` (`row_sw`, `col_sw`). `div_swap` is the instance `Z
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
@@ -36,43 +35,30 @@ abbrev zt (d e N : PTm n) : PTm n := (sg d * eqb (rem N d) zero) * eqb (quo N d)
 /-- `[d ≥ 1][d ∣ N][N/d = e] = [d ≥ 1][e ≥ 1][N = d e]` for `N ≥ 1`. -/
 theorem zt_half {d e N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] zt d e N ≐ (sg d * sg e) * eqb N (d * e) := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · ipra_lc (𝔞 (eqb (rem N d) zero) * 𝔞 (eqb (quo N d) e) - 𝔞 (sg e) * 𝔞 (eqb N (d * e))) * natEq ((congrSg Prf.hyp0).eqTrans sg_zero : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero)
-  · refine .orE (eq_or_ne (rem N d) zero) ?_ ?_
-    · let C : List (Fm PTm n) := (rem N d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-      have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d N)
-      have hk := pos_of_eq_mul hN.wk.wk eN
-      refine .orE (eq_or_ne (quo N d) e) ?_ ?_
-      · let C' : List (Fm PTm n) := (quo N d ≐ e) :: C
-        have hq : C' ⊢[PRAAx] quo N d ≐ e := Prf.hyp0
-        have sd := natEq ((congrSg hd.wk).eqTrans (sg_succ _) : C' ⊢[PRAAx] sg d ≐ one)
-        have se := natEq ((congrSg hq.eqSymm).eqTrans ((congrSg hk.wk).eqTrans (sg_succ _)) : C' ⊢[PRAAx] sg e ≐ one)
-        have hE := natEq (eqb_of_eq (Prf.hyp1 : C' ⊢[PRAAx] rem N d ≐ zero))
-        have hQ := natEq (eqb_of_eq hq)
-        have hB := natEq (eqb_of_eq (eN.wk.eqTrans (congrMul (.eqRefl _) hq)) : C' ⊢[PRAAx] eqb N (d * e) ≐ one)
-        apply deriveNat; ipra_simps
-        linear_combination 𝔞 (eqb (rem N d) zero) * 𝔞 (eqb (quo N d) e) * sd + 𝔞 (eqb (quo N d) e) * hE + hQ -
-          𝔞 (sg e) * 𝔞 (eqb N (d * e)) * sd - 𝔞 (eqb N (d * e)) * se - hB
-      · let C' : List (Fm PTm n) := neg (quo N d ≐ e) :: C
-        have hQ : C' ⊢[PRAAx] eqb (quo N d) e ≐ zero := eqb_of_ne Prf.hyp0
-        have hB : C' ⊢[PRAAx] eqb N (d * e) ≐ zero := by
-          refine eqb_of_ne (.impI ?_)
-          have c : ((N ≐ d * e) :: C') ⊢[PRAAx] quo N d ≐ e :=
-            mul_cancel hd.wk.wk (eN.wk.wk.eqSymm.eqTrans Prf.hyp0)
-          exact Prf.impE Prf.hyp1 c
-        exact (mul_eq_zero_of_right hQ).eqTrans
-          (mul_eq_zero_of_right hB).eqSymm
-    · let C : List (Fm PTm n) := neg (rem N d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-      have hE : C ⊢[PRAAx] eqb (rem N d) zero ≐ zero := eqb_of_ne Prf.hyp0
-      have hB : C ⊢[PRAAx] eqb N (d * e) ≐ zero := by
-        refine eqb_of_ne (.impI ?_)
-        have r : ((N ≐ d * e) :: C) ⊢[PRAAx] rem N d ≐ zero :=
-          dvd_congr_left hd.wk.eqSymm (dvd_of_eq (Prf.hyp0.eqTrans (congrMul hd.wk (.eqRefl _))))
-        exact Prf.impE Prf.hyp1 r
-      exact (zero_mul_l (mul_eq_zero_of_right hE) _).eqTrans
-        (mul_eq_zero_of_right hB).eqSymm
+  refine .orE (eq_or_ne N (d * e)) ?_ ?_
+  · have product : ((N ≐ d * e) :: Γ) ⊢[PRAAx] N ≐ d * e := Prf.hyp0
+    have hd := pos_of_eq_mul hN.wk (product.eqTrans (mul_comm _ _))
+    have he := pos_of_eq_mul hN.wk product
+    have qr := div_mod_unique_at hd (product.eqTrans (add_zero _).eqSymm) (Order.zero_lt_of_eq_succ hd)
+    have re := eqb_of_eq (Prf.andE₂ qr)
+    have qu := eqb_of_eq (Prf.andE₁ qr)
+    have se := (congrSg he).eqTrans (sg_succ _)
+    ipra_lc [zt] 𝔞 (sg d) * (𝔞 (eqb (quo N d) e) * natEq re + natEq qu) -
+      𝔞 (sg d) * (𝔞 (eqb N (d * e)) * natEq se + natEq (eqb_of_eq product))
+  · refine .orE (zero_or_succ (zt d e N)) ?_ ?_
+    · exact Prf.hyp0.eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp1)).eqSymm
+    · let C : List (Fm PTm n) := (zt d e N ≐ succ (pred (zt d e N))) :: neg (N ≐ d * e) :: Γ
+      have succTerm : C ⊢[PRAAx] zt d e N ≐ succ (pred (zt d e N)) := Prf.hyp0
+      have nonzero : C ⊢[PRAAx] neg (zt d e N ≐ zero) :=
+        .impI (succ_ne_zero (succTerm.wk.eqSymm.eqTrans Prf.hyp0))
+      have factors := Order.factors_ne_zero nonzero
+      have guards := Order.factors_ne_zero factors.andE₁
+      have hd : C ⊢[PRAAx] d ≐ succ (pred d) :=
+        .orE (zero_or_succ d)
+          (.botE _ (.impE guards.andE₁.wk ((congrSg Prf.hyp0).eqTrans sg_zero))) Prf.hyp0
+      have divides := Valuation.eq_of_eqb_ne guards.andE₂
+      have quotient := Valuation.eq_of_eqb_ne factors.andE₂
+      exact .botE _ (.impE Prf.hyp1 ((eq_of_dvd' hd divides).eqTrans (congrMul (.eqRefl _) quotient)))
 
 /-- The indicator is symmetric: `[d ∣ N][N/d = e] = [e ∣ N][N/e = d]` for `N ≥ 1`. -/
 theorem zt_symm {d e N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
