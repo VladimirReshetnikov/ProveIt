@@ -38,29 +38,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem eta_bounds {m X K L : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hmX : Γ ⊢[PRAAx] le m X)
     (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * X) L) :
     Γ ⊢[PRAAx] le (S X (fact L) + S (K * m) (fact L)) (S (K * X) (fact L) + S m (fact L)) ⋏
-      le (S (K * X) (fact L) + S m (fact L)) (S (K * m) (fact L) + S X (fact L) + quo (fact L) m) := by
-  have hmp := pos_of_lt_zero hm
-  have q1 : Γ ⊢[PRAAx] K * (succ (pred m) + monus X m) ≐ K * X := by
-    ipra_lc -(𝔞 K) * natEq hmp - 𝔞 K * natEq (eq_add_of_le hmX)
-  have r := log_refine (c₁ := pred m) (T := monus X m) (pos_of_lt_zero hK) (le_congr q1.eqSymm (.eqRefl _) hL)
-  have qa : Γ ⊢[PRAAx] succ (pred m) + monus X m ≐ X := by
-    ipra_lc -natEq hmp - natEq (eq_add_of_le hmX)
-  have qb : Γ ⊢[PRAAx] K * succ (pred m) ≐ K * m := by
-    ipra_lc -(𝔞 K) * natEq hmp
-  have qc : Γ ⊢[PRAAx] X ≐ succ (pred m + monus X m) := by
-    ipra_lc natEq (eq_add_of_le hmX) + natEq hmp
-  have e1 := natEq (congrAp2 (Γ := Γ) (sumF hB) qa (.eqRefl (fact L)))
-  have e2 := natEq (congrAp2 (Γ := Γ) (sumF hB) qb (.eqRefl (fact L)))
-  have e3 := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
-  have e4 := natEq (congrAp2 (Γ := Γ) (sumF hB) hmp.eqSymm (.eqRefl (fact L)))
-  have sM := (congrAp2 (sumF hB) hmp (.eqRefl (fact L))).eqTrans (Harmonic.S_at_succ _ _)
-  have sX := (congrAp2 (sumF hB) qc (.eqRefl (fact L))).eqTrans (Harmonic.S_at_succ _ _)
-  have eSm := natEq sM
-  have eSX := natEq sX
-  have eq := natEq (congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hmp)
-  refine .andI ?_ ?_
-  · ipra_le sl (Prf.andE₁ r) with e3 + e4 - e1 - e2
-  · ipra_le sl (Prf.andE₂ r) + 𝔞 (quo (fact L) (succ (pred m + monus X m))) with e2 - e3 + eSm - eSX - eq
+      le (S (K * X) (fact L) + S m (fact L)) (S (K * m) (fact L) + S X (fact L) + quo (fact L) m) :=
+  LogRefinement.log_difference_bounds (Common.pos_of_one_le hm) hmX (Common.pos_of_one_le hK) hL
 
 /-- `log(1 + d/a) ≤ d/a`: `a S(K(a + d)) ≤ a S(Ka) + dF`. -/
 theorem lam_upper {K : PTm n} (a d F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :

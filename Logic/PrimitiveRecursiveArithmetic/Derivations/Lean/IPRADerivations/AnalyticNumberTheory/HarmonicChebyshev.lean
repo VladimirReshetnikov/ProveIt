@@ -50,26 +50,16 @@ theorem harmonic_log_mul_bounds {M a b L : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ
       le (S (M * a) (fact L) + S (M * b) (fact L)) (S (M * (a * b)) (fact L) + S M (fact L)) ⋏
       le (S (M * (a * b)) (fact L) + S M (fact L))
         (S (M * a) (fact L) + S (M * b) (fact L) + quo (fact L) M) := by
-  have scale_b : Γ ⊢[PRAAx] M * b ≐ succ (pred M) + M * pred b := by
-    ipra_lc natEq hM + 𝔞 M * natEq hb
-  have scale_ab : Γ ⊢[PRAAx] M * (a * b) ≐ a * (succ (pred M) + M * pred b) := by
-    ipra_lc 𝔞 a * natEq scale_b
-  have scale_a : Γ ⊢[PRAAx] M * a ≐ a * succ (pred M) := by
-    ipra_lc 𝔞 a * natEq hM
-  have bounds := log_refine (c₁ := pred M) (T := M * pred b) ha (le_congr scale_ab (.eqRefl _) hL)
-  have harmonic {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx] S x (fact L) ≐ S y (fact L) :=
-    congrAp2 (sumF hB) h (.eqRefl _)
-  have step {x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ k) :
-      Γ ⊢[PRAAx] S x (fact L) ≐ S k (fact L) + quo (fact L) (succ k) :=
-    (harmonic h).eqTrans (Harmonic.S_at_succ k (fact L))
-  have ab := natEq (harmonic scale_ab)
-  have a' := natEq (harmonic scale_a)
-  refine .andI ?_ ?_
-  · ipra_le sl bounds.andE₁ with a' + natEq (harmonic scale_b) - ab - natEq (harmonic hM)
-  · have b' := step (scale_b.eqTrans (succ_add _ _))
-    have q := congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hM
-    ipra_le sl bounds.andE₂ + 𝔞 (quo (fact L) (succ (pred M + M * pred b))) with
-      ab + natEq (step hM) - a' - natEq b' - natEq q
+  have length : Γ ⊢[PRAAx] le M (M * b) :=
+    le_congr (Common.mul_one_right M) (.eqRefl _) (mul_le_mul_left M (Common.one_le_of_pos hb))
+  have scale : Γ ⊢[PRAAx] M * (a * b) ≐ a * (M * b) := by ipra_ring
+  have bounds := LogRefinement.log_difference_bounds hM length ha (le_congr scale (.eqRefl _) hL)
+  have start := congrAp2 (Γ := Γ) (sumF hB) (mul_comm a M) (.eqRefl (fact L))
+  have endpoint := congrAp2 (sumF hB) scale.eqSymm (.eqRefl (fact L))
+  exact .andI
+    (le_congr ((congrAdd (.eqRefl _) start).eqTrans (add_comm _ _)) (congrAdd endpoint (.eqRefl _)) bounds.andE₁)
+    (le_congr (congrAdd endpoint (.eqRefl _))
+      (congrAdd (congrAdd start (.eqRefl _)) (.eqRefl _)) bounds.andE₂)
 
 /-- Superadditivity of the harmonic logarithm: `λ_M(a) + λ_M(b) ≤ λ_M(ab)`, i.e.
 `S(Ma) + S(Mb) ≤ S(Mab) + S(M)` at the mesh `F = L!`, `Mab ≤ L`. -/

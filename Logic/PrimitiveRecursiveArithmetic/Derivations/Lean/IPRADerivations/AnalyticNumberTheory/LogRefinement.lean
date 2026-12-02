@@ -219,6 +219,27 @@ def refineFormula : Fm PTm 4 :=
 theorem refine_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4 refineFormula :=
   closeUniv 4 (.impI (log_refine (Common.succ_pos _) Prf.hyp0))
 
+/-- Refinement increases the harmonic log difference by at most one term at the lower endpoint. -/
+theorem log_difference_bounds {m X K L : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (hmX : Γ ⊢[PRAAx] le m X) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
+    (hL : Γ ⊢[PRAAx] le (K * X) L) :
+    Γ ⊢[PRAAx] le (S X (fact L) + S (K * m) (fact L)) (S (K * X) (fact L) + S m (fact L)) ⋏
+      le (S (K * X) (fact L) + S m (fact L)) (S (K * m) (fact L) + S X (fact L) + quo (fact L) m) := by
+  have endpoint := (congrAdd hm.eqSymm (.eqRefl (monus X m))).eqTrans (eq_add_of_le hmX).eqSymm
+  have scale := congrMul (.eqRefl K) endpoint
+  have start := congrMul (.eqRefl K) hm.eqSymm
+  have bounds := log_refine (c₁ := pred m) (T := monus X m) hK (le_congr scale.eqSymm (.eqRefl _) hL)
+  have read {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] S a (fact L) ≐ S b (fact L) :=
+    congrAp2 (sumF hB) h (.eqRefl _)
+  have lowerEndpoint := (read hm).eqTrans (Harmonic.S_at_succ _ _)
+  have upperEndpoint := (read (endpoint.eqSymm.eqTrans (succ_add _ _))).eqTrans (Harmonic.S_at_succ _ _)
+  have last := congrAp2 (Γ := Γ) quoF (.eqRefl (fact L)) hm
+  refine .andI ?_ ?_
+  · ipra_le sl bounds.andE₁ with natEq (read scale) + natEq (read hm.eqSymm) -
+      natEq (read endpoint) - natEq (read start)
+  · ipra_le sl bounds.andE₂ + 𝔞 (quo (fact L) (succ (pred m + monus X m))) with
+      natEq (read start) - natEq (read scale) + natEq lowerEndpoint - natEq upperEndpoint - natEq last
+
 end LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement
 
 export_ipra AnalyticNumberTheory.LogRefinement (log_refine quo_mul)
