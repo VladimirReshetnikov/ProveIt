@@ -122,16 +122,11 @@ theorem stepA (ih : Γ ⊢[PRAAx] IAf bP bN lP lN oP oN eP eN w N F C) :
 
 theorem stepB (ih : Γ ⊢[PRAAx] IBf bP bN lP lN oP oN eP eN w N F C) :
     Γ ⊢[PRAAx] IBf bP1 bN1 lP1 lN1 oP1 oN1 eP1 eN1 w1 (succ N) F C := by
-  have p1 := le_scale mp up; have p2 := le_scale mn lo
-  have p3 := le_scale (num 146 * (F * F * W0) + two * (F * F)) hμ
-  have fTw := natEq eTw; have fD := natEq eD; have fm := natEq em; have fBb := natEq eBb; have fW := natEq eW
-  have gbP := natEq ebP; have gbN := natEq ebN; have glP := natEq elP; have glN := natEq elN
-  have goP := natEq eoP; have goN := natEq eoN; have geP := natEq eeP; have geN := natEq eeN; have gw := natEq ew
-  ipra_le sl ih + sl p1 + sl p2 + sl p3 with
-    -(𝔞 F * (𝔞 mn - 𝔞 mp) * fTw) + 2 * 𝔞 C * 𝔞 F * (𝔞 mn - 𝔞 mp) * fD - 4 * 𝔞 C * 𝔞 C * (𝔞 mn - 𝔞 mp) * fm +
-    (𝔞 mn - 𝔞 mp) * fBb - 146 * 𝔞 F * 𝔞 F * fW + gbP - gbN - 2 * 𝔞 F * glP + 2 * 𝔞 F * glN +
-    2 * 𝔞 C * 𝔞 F * goP - 2 * 𝔞 C * 𝔞 F * goN - 4 * 𝔞 C * 𝔞 C * geP + 4 * 𝔞 C * 𝔞 C * geN +
-    146 * 𝔞 F * 𝔞 F * gw
+  have swapped := le_congr (add_comm mp mn) (.eqRefl _) hμ
+  have previous : Γ ⊢[PRAAx] IAf bN bP lN lP oN oP eN eP w N F C :=
+    le_congr (by ipra_ring) (by ipra_ring) ih
+  exact le_congr (by ipra_ring) (by ipra_ring)
+    (stepA lo up swapped eTw eD em eBb eW ebN ebP elN elP eoN eoP eeN eeP ew previous)
 
 end Step
 
@@ -148,11 +143,8 @@ theorem baseA : Γ ⊢[PRAAx] IAf bP bN lP lN oP oN eP eN w zero F C := by
   ipra_le 0 with -a1 + a2 + 2 * 𝔞 F * a3 - 2 * 𝔞 F * a4 - 2 * 𝔞 C * 𝔞 F * a5 + 2 * 𝔞 C * 𝔞 F * a6 +
     4 * 𝔞 C * 𝔞 C * a7 - 4 * 𝔞 C * 𝔞 C * a8 + 146 * 𝔞 F * 𝔞 F * a9
 
-theorem baseB : Γ ⊢[PRAAx] IBf bP bN lP lN oP oN eP eN w zero F C := by
-  have a1 := natEq zbP; have a2 := natEq zbN; have a3 := natEq zlP; have a4 := natEq zlN; have a5 := natEq zoP
-  have a6 := natEq zoN; have a7 := natEq zeP; have a8 := natEq zeN; have a9 := natEq zw
-  ipra_le 0 with a1 - a2 - 2 * 𝔞 F * a3 + 2 * 𝔞 F * a4 + 2 * 𝔞 C * 𝔞 F * a5 - 2 * 𝔞 C * 𝔞 F * a6 -
-    4 * 𝔞 C * 𝔞 C * a7 + 4 * 𝔞 C * 𝔞 C * a8 + 146 * 𝔞 F * 𝔞 F * a9
+theorem baseB : Γ ⊢[PRAAx] IBf bP bN lP lN oP oN eP eN w zero F C :=
+  le_congr (by ipra_ring) (by ipra_ring) (baseA (F := F) (C := C) zbN zbP zlN zlP zoN zoP zeN zeP zw)
 
 end Base
 
@@ -253,21 +245,23 @@ variable {bP bN lP lN oP oN eP eN w A Ls X1 X2 x F C : PTm n}
   (e5 : Γ ⊢[PRAAx] X1 ≐ x) (e4 : Γ ⊢[PRAAx] eP ≐ X2 + eN) (e6 : Γ ⊢[PRAAx] X2 ≐ one)
 include e1 e2 e3 e5 e4 e6
 
+private theorem fin_balance :
+    Γ ⊢[PRAAx] (bP + two * (C * (F * oP)) + two * (F * lN) + two * (two * (C * (C * eN)))) +
+      (two * (F * Ls) + two * (two * (C * C))) ≐
+      (two * (F * lP) + two * (two * (C * (C * eP))) + bN + two * (C * (F * oN))) +
+        (A + two * (C * (F * x))) := by
+  ipra_lc natEq e1 - 2 * 𝔞 F * natEq e2 + 2 * 𝔞 C * 𝔞 F * (natEq e3 + natEq e5) -
+    4 * 𝔞 C * 𝔞 C * (natEq e4 + natEq e6)
+
 theorem finA (ih : Γ ⊢[PRAAx] IAf bP bN lP lN oP oN eP eN w x F C) :
     Γ ⊢[PRAAx] le (A + two * (C * (F * x)))
       (two * (F * Ls) + two * (two * (C * C)) + num 146 * (F * F * w) + two * (F * F) * x) := by
-  have f1 := natEq e1; have f2 := natEq e2; have f3 := natEq e3; have f5 := natEq e5; have f4 := natEq e4
-  have f6 := natEq e6
-  ipra_le sl ih with f1 - 2 * 𝔞 F * f2 + 2 * 𝔞 C * 𝔞 F * f3 + 2 * 𝔞 C * 𝔞 F * f5 - 4 * 𝔞 C * 𝔞 C * f4 -
-    4 * 𝔞 C * 𝔞 C * f6
+  ipra_le sl ih with natEq (fin_balance (F := F) (C := C) e1 e2 e3 e5 e4 e6)
 
 theorem finB (ih : Γ ⊢[PRAAx] IBf bP bN lP lN oP oN eP eN w x F C) :
     Γ ⊢[PRAAx] le (two * (F * Ls) + two * (two * (C * C)))
       (A + two * (C * (F * x)) + num 146 * (F * F * w) + two * (F * F) * x) := by
-  have f1 := natEq e1; have f2 := natEq e2; have f3 := natEq e3; have f5 := natEq e5; have f4 := natEq e4
-  have f6 := natEq e6
-  ipra_le sl ih with -f1 + 2 * 𝔞 F * f2 - 2 * 𝔞 C * 𝔞 F * f3 - 2 * 𝔞 C * 𝔞 F * f5 + 4 * 𝔞 C * 𝔞 C * f4 +
-    4 * 𝔞 C * 𝔞 C * f6
+  ipra_le sl ih with -natEq (fin_balance (F := F) (C := C) e1 e2 e3 e5 e4 e6)
 
 end Final
 
