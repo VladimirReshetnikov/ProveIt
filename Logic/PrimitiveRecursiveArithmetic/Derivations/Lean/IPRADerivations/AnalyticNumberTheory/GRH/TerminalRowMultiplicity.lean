@@ -21,7 +21,10 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (distinct subst_distinct position subst_position)
 open TerminalRowRanks (rankVector subst_rankVector rank_position_lt_factorial)
-open TerminalRowOrdering (byRank subst_byRank ordered_choice_readback)
+open TerminalRowOrdering (byRank subst_byRank by_rank_entry_lt by_rank_eq_sequence by_rank_strict
+  ordered_choice_readback)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (code code_lt dg_lt ev_curry_of_lt)
 
 set_option autoImplicit false
 
@@ -34,14 +37,17 @@ def digitRows (b N a : PTm n) : PTm n := sequence digitB N (pairT b a)
 
 ipra_subst digitRows [subst_sequence, subst_pairT]
 
+private theorem digit_body_at (b a i : PTm n) :
+    Γ ⊢[PRAAx] inst2 digitB i (pairT b a) ≐ coef b a i := by
+  show Γ ⊢[PRAAx] Syn.subst ![i, pairT b a] digitB ≐ _
+  simp only [digitB, coef, rem, quo, pw, subst_ap2, subst_fstT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact coef_congr (fst_pair _ _) (snd_pair _ _) (.eqRefl _)
+
 /-- Reading the decoded sequence returns the corresponding digit of the word. -/
 theorem digit_rows_at (b a : PTm n) {i N : PTm n} (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] entry (digitRows b N a) i ≐ coef b a i := by
-  have eqAt : inst2 digitB i (pairT b a) = coef (fstT (pairT b a)) (sndT (pairT b a)) i := by
-    simp [inst2, digitB, coef, subst_ap2, subst_fstT, subst_sndT]
-  have read := sequence_decode digitB hi (x := pairT b a)
-  rw [eqAt] at read
-  exact read.eqTrans (coef_congr (fst_pair _ _) (snd_pair _ _) (.eqRefl _))
+    Γ ⊢[PRAAx] entry (digitRows b N a) i ≐ coef b a i :=
+  (sequence_decode digitB hi).eqTrans (digit_body_at b a i)
 
 /-- Within a fixed increasing row list, the rank ordinal determines the encoded word. -/
 theorem encoded_choice_order_injective {b N a d : PTm n}
@@ -70,6 +76,62 @@ theorem encoded_choice_order_injective {b N a d : PTm n}
   have hi : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
   have atIndex := ordered_choice_readback _ _ da'.wk dd'.wk rows'.wk order'.wk hi
   exact (digit_rows_at _ _ hi).eqSymm.eqTrans (atIndex.eqTrans (digit_rows_at _ _ hi))
+
+private def rowB : PTm 2 := entry (var 1) (var 0)
+
+private theorem row_at (P i : PTm n) : inst2 rowB i P = entry P i := by
+  simp [inst2, rowB]
+
+/-- Pack the increasing rank-indexed list in the same base and length as the input word. -/
+def rankedWord (b N a : PTm n) : PTm n := code rowB N b (byRank (digitRows b N a) N)
+
+ipra_subst rankedWord [subst_ap2, subst_pairT, subst_byRank, subst_digitRows]
+
+/-- The rank word lies within the original word bound, even for length zero. -/
+theorem ranked_word_bound {b : PTm n} (N a : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] lt (rankedWord b N a) (pw b N) :=
+  code_lt rowB (Common.pos_of_one_le hb) N _
+
+/-- The digits of the rank word are the original selected rows in increasing order. -/
+theorem ranked_word_digit {b N a i : PTm n} (hb : Γ ⊢[PRAAx] le one b)
+    (hd : Γ ⊢[PRAAx] distinct (digitRows b N a) N) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] coef b (rankedWord b N a) i ≐ entry (byRank (digitRows b N a) N) i := by
+  have range : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      lt (entry (Syn.shift (digitRows b N a)) (var 0)) (Syn.shift b)) := by
+    refine .allI (.impI ?_)
+    have hb' := Common.pos_of_one_le (Order.shift_one_le hb)
+    have hi' : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+    simpa only [Syn.shift, subst_digitRows] using
+      lt_congr (digit_rows_at (Syn.shift b) (Syn.shift a) hi').eqSymm (.eqRefl _)
+        (dg_lt hb'.wk (var 0) (Syn.shift a))
+  have bound := by_rank_entry_lt (digitRows b N a) hd hi range
+  have hdigit : Γ ⊢[PRAAx] lt (inst2 rowB i (byRank (digitRows b N a) N)) b := by
+    rwa [row_at]
+  simpa only [rankedWord, row_at] using ev_curry_of_lt rowB (Common.pos_of_one_le hb) hi hdigit
+
+/-- Decoding the bounded rank word gives the very same sequence code as rank ordering. -/
+theorem ranked_word_rows {b N a : PTm n} (hb : Γ ⊢[PRAAx] le one b)
+    (hd : Γ ⊢[PRAAx] distinct (digitRows b N a) N) :
+    Γ ⊢[PRAAx] digitRows b N (rankedWord b N a) ≐ byRank (digitRows b N a) N := by
+  refine (by_rank_eq_sequence digitB (digitRows b N a) N (pairT b (rankedWord b N a))
+    (.allI (.impI ?_))).eqSymm
+  have hd' : Γ.map Fm.shift ⊢[PRAAx] distinct (digitRows (Syn.shift b) (Syn.shift N) (Syn.shift a))
+      (Syn.shift N) := by
+    simpa only [Fm.shift, Syn.shift, subst_distinct, subst_digitRows] using hd.shift
+  have hi : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  simpa only [Syn.shift, subst_pairT, subst_rankedWord, subst_digitRows] using
+    (ranked_word_digit (Order.shift_one_le hb).wk hd'.wk hi).eqSymm.eqTrans
+      (digit_body_at (Syn.shift b) (rankedWord (Syn.shift b) (Syn.shift N) (Syn.shift a)) (var 0)).eqSymm
+
+/-- The decoded rank word is strictly increasing through the selected length. -/
+theorem ranked_word_strict {b N a i j : PTm n} (hb : Γ ⊢[PRAAx] le one b)
+    (hd : Γ ⊢[PRAAx] distinct (digitRows b N a) N)
+    (hij : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] lt (entry (digitRows b N (rankedWord b N a)) i)
+      (entry (digitRows b N (rankedWord b N a)) j) := by
+  have same := ranked_word_rows hb hd
+  exact lt_congr (entry_congr same (.eqRefl _)).eqSymm (entry_congr same (.eqRefl _)).eqSymm
+    (by_rank_strict _ hd hij hj)
 
 open LeanProofs.IPRA.Foundations.InjectionCount
   (coll viol clB rowCB vB inst2_clB inst2_rowCB inst2_vB injection_count)

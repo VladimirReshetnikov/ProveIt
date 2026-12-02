@@ -17,7 +17,7 @@ theorem. The full certificate composition theorem is not asserted here.
 namespace LeanProofs.IPRA.Foundations.SequenceComposition
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_length sequence_decode stack stack_zero stack_succ)
 open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 
@@ -38,6 +38,24 @@ theorem entry_congr {a b i j : PTm n} (hab : Γ ⊢[PRAAx] a ≐ b) (hij : Γ �
     (σ := ![a, i]) (σ' := ![b, j]) (fun k => by fin_cases k <;> assumption)
   simpa only [MasterCertificate.subst_entry, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one] using h
+
+/-- Two sequences constructed at the same length are equal when their source entries agree
+below that length. -/
+theorem sequence_congr_bounded (f g : PTm 2) (N x y : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)))) :
+    Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y := by
+  let P : Fm PTm (n + 1) := stack f (var 0) (Syn.shift x) ≐ stack g (var 0) (Syn.shift y)
+  have atN : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
+    refine qfIndUpTo N trivial ?_ ?_
+    · simpa only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
+        (stack_zero f x).eqTrans (stack_zero g y).eqSymm
+    · simp only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      refine .impI ((stack_succ f (var 0) (Syn.shift x)).eqTrans ?_)
+      exact (Common.congrPairT (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1).eqTrans
+        (stack_succ g (var 0) (Syn.shift y)).eqSymm
+  refine Common.congrPairT (.eqRefl N) ?_
+  simpa only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atN
 
 def appendValue (a b i : PTm n) : PTm n :=
   sg (monus (length a) i) * entry a i +

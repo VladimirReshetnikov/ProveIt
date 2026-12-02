@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowOrdering
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (tuple subst_tuple distinct distinct_at range_at subst_distinct position encode subst_encode encode_bound encode_decode
     checker_reflection encoded_tuple)
@@ -175,6 +175,35 @@ private theorem permutation_hit {V j N : PTm n} (h : Γ ⊢[PRAAx] tuple V N)
     have pending : Δ ⊢[PRAAx] neg (eqb j (entry V (rankIndex V N j)) ≐ zero) :=
       .impI (.impE hit.andE₂.wk ((mark_at V j (rankIndex V N j)).wk.eqTrans Prf.hyp0))
     exact (eq_of_eqb_ne pending).eqSymm
+
+/-- Every entry of the ranked list inherits a common bound on the original entries. -/
+theorem by_rank_entry_lt (P : PTm n) {N j B : PTm n}
+    (h : Γ ⊢[PRAAx] distinct P N) (hj : Γ ⊢[PRAAx] lt j N)
+    (bounds : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      lt (entry (Syn.shift P) (var 0)) (Syn.shift B))) :
+    Γ ⊢[PRAAx] lt (entry (byRank P N) j) B := by
+  let V := rankVector P N
+  let i := rankIndex V N j
+  have hit := permutation_hit (rank_tuple P N h) hj
+  have read := (entry_congr (.eqRefl (byRank P N)) hit.andE₂.eqSymm).eqTrans
+    (entry_at_rank P h hit.andE₁)
+  have atI := Prf.allE i bounds
+  simp only [Fm.subst_imp, subst_lt, subst_entry, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift] at atI
+  exact lt_congr read.eqSymm (.eqRefl B) (.impE atI hit.andE₁)
+
+/-- Reconstruct the ranked sequence from any source with the same entries at each rank. -/
+theorem by_rank_eq_sequence (f : PTm 2) (P N x : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (entry (byRank (Syn.shift P) (Syn.shift N)) (var 0) ≐ inst2 f (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] byRank P N ≐ sequence f N x := by
+  unfold byRank
+  refine sequence_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  have hi : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+  have entryAt := sequence_decode byRankB hi (x := pairT (Syn.shift N)
+    (pairT (rankVector (Syn.shift P) (Syn.shift N)) (Syn.shift P)))
+  simpa only [Syn.shift, subst_pairT, subst_rankVector, byRank] using
+    entryAt.eqSymm.eqTrans (.impE h.allOpen.wk hi)
 
 /-- For distinct rows, reading the computed sequence at increasing ranks reads increasing rows. -/
 theorem by_rank_strict (P : PTm n) {i j N : PTm n}
