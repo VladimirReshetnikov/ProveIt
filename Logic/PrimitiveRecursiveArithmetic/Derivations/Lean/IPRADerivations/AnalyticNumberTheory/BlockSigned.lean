@@ -88,75 +88,57 @@ theorem p_le_x : Γ ⊢[PRAAx] le (quo x D) x :=
 
 include hD1 hDx hK1 hPK hNN hKx hP
 
+local notation "P" => quo x D
+local notation "F" => fact L
+local notation "Q" => fact P
+local notation "r" => rem x D
+local notation "Ψ" => Psi wt P (pairT K F)
+local notation "E" b:max => ap2 (sumF (eB b)) (succ x) (pairT x (pairT D (pairT K F)))
+
+private theorem excess_bounds : Γ ⊢[PRAAx]
+    le (E lB) (E fB + num 12 * (F * x)) ⋏ le (E fB) (E lB + num 12 * (F * x)) := by
+  have hP1 := p_pos hD1 hDx
+  have hPx := p_le_x (x := x) hD1
+  have hKP := le_trans (le_scale K hPx) hKx
+  have hPL := le_trans (le_congr (one_mul P) (.eqRefl _) (le_mul_mono hK1 (le_refl P))) hKP
+  have h2 := le_trans (le_scale K (pw_exp_le (le_scale two (le_scale two hPx)))) hP
+  have eΛ := natEq (e_lam (Γ := Γ) (x := x) (pairT K F) hD1)
+  have eF := natEq (e_f (Γ := Γ) (x := x) (K := K) (L := L) hD1)
+  have div := natEq (Prf.andE₁ (div_mod_at (Γ := Γ) (x := x) (pos_of_one_le hD1)))
+  have level := natEq (eq_add_of_le hD1)
+  have harmonic := f_sum (Γ := Γ) (x := x) (D := D) (K := K) hPL
+  have log := log_pair hP1 hK1 hKP
+  have psi := psi_k hK1 hP hPx
+  have scale := le_congr (one_mul one) (.eqRefl _)
+    (le_mul_mono hP1 (Common.one_le_of_pos (Primes.fact_pos P)))
+  refine .andI (cancel_pos scale ?_) (cancel_pos scale ?_)
+  · have floor := lam_sum_lo (Γ := Γ) x P D (pairT K F)
+    have signed := signed_upper hP1 hK1 hNN h2
+    ipra_le 𝔞 P * sl floor + 𝔞 x * sl signed + 𝔞 P * 𝔞 Q * sl (harmonic.andE₂) +
+        𝔞 x * 𝔞 P * 𝔞 Q * sl (log.andE₁) + 𝔞 Q * 𝔞 r * sl psi +
+        𝔞 P * 𝔞 Q * 𝔞 F * (6 * 𝔞 P * 𝔞 (monus D one) + 5 * 𝔞 P + 3 * 𝔞 r) with
+      𝔞 Q * 𝔞 P * (eΛ - eF) + 𝔞 Q * (7 * 𝔞 F * 𝔞 P - 𝔞 Ψ) * div +
+        6 * 𝔞 F * 𝔞 Q * 𝔞 P * 𝔞 P * level
+  · have floor := lam_sum_hi (Γ := Γ) x P D (pairT K F)
+    have signed := signed_lower hP1 hK1 hPK hKP h2
+    ipra_le 𝔞 P * sl floor + 𝔞 x * sl signed + 𝔞 P * 𝔞 Q * sl (harmonic.andE₁) +
+        𝔞 x * 𝔞 P * 𝔞 Q * sl (log.andE₂) + 𝔞 P * 𝔞 Q * sl psi +
+        𝔞 Q * 𝔞 Ψ * 𝔞 r + 𝔞 P * 𝔞 Q * 𝔞 D * 𝔞 F * 𝔞 P +
+        𝔞 P * 𝔞 Q * 𝔞 F * (5 * 𝔞 P * 𝔞 (monus D one) + 𝔞 P + 5 * 𝔞 r) with
+      𝔞 Q * 𝔞 P * (eF - eΛ) + 𝔞 Q * (5 * 𝔞 F * 𝔞 P + 𝔞 Ψ) * div +
+        5 * 𝔞 F * 𝔞 Q * 𝔞 P * 𝔞 P * level
+
 /-- `E_Λ(D) ≤ E_F(D) + 12 F x`. -/
 theorem excess_upper :
     Γ ⊢[PRAAx] le (ap2 (sumF (eB lB)) (succ x) (pairT x (pairT D (pairT K (fact L)))))
-      (ap2 (sumF (eB fB)) (succ x) (pairT x (pairT D (pairT K (fact L)))) + num 12 * (fact L * x)) := by
-  have hP1 := p_pos hD1 hDx
-  have hPx := p_le_x (x := x) hD1
-  have hKP : Γ ⊢[PRAAx] le (K * quo x D) L := le_trans (le_scale K hPx) hKx
-  have hPL : Γ ⊢[PRAAx] le (quo x D) L := by
-    exact le_trans (le_of_eq_add (d := monus K one * quo x D) (by ipra_lc 𝔞 (quo x D) * natEq (eq_add_of_le hK1))) hKP
-  have h2 : Γ ⊢[PRAAx] le (K * pw two (two * (two * quo x D))) L :=
-    le_trans (le_scale K (pw_exp_le (le_scale two (le_scale two hPx)))) hP
-  have e1 := natEq (e_lam (Γ := Γ) (x := x) (pairT K (fact L)) hD1)
-  have e2 := natEq (e_f (Γ := Γ) (x := x) (K := K) (L := L) hD1)
-  have dD := div_mod_at (Γ := Γ) (x := x) (pos_of_one_le hD1)
-  have e3 := natEq (Prf.andE₁ dD)
-  have e4 := natEq (eq_add_of_le hD1)
-  have b1 := lam_sum_lo (Γ := Γ) x (quo x D) D (pairT K (fact L))
-  have su := signed_upper hP1 hK1 hNN h2
-  have f2 := Prf.andE₂ (f_sum (Γ := Γ) (x := x) (D := D) (K := K) hPL)
-  have kr := Prf.andE₁ (log_pair hP1 hK1 hKP)
-  have ps := psi_k hK1 hP hPx
-  have fp := natEq (Primes.fact_pos (Γ := Γ) (quo x D))
-  have pw1 := natEq (eq_add_of_le hP1)
-  refine cancel_pos (c := quo x D * fact (quo x D)) (by
-    ipra_le 𝔞 (monus (quo x D) one) * 𝔞 (fact (quo x D)) + 𝔞 (pred (fact (quo x D))) with
-      𝔞 (fact (quo x D)) * pw1 + fp) ?_
-  ipra_le 𝔞 (quo x D) * sl b1 + 𝔞 x * sl su + 𝔞 (quo x D) * 𝔞 (fact (quo x D)) * sl f2 +
-      𝔞 x * 𝔞 (quo x D) * 𝔞 (fact (quo x D)) * sl kr + 𝔞 (fact (quo x D)) * 𝔞 (rem x D) * sl ps +
-      𝔞 (quo x D) * 𝔞 (fact (quo x D)) * 𝔞 (fact L) *
-        (6 * 𝔞 (quo x D) * 𝔞 (monus D one) + 5 * 𝔞 (quo x D) + 3 * 𝔞 (rem x D)) with
-    𝔞 (fact (quo x D)) * 𝔞 (quo x D) * e1 - 𝔞 (fact (quo x D)) * 𝔞 (quo x D) * e2 +
-      𝔞 (fact (quo x D)) * (7 * 𝔞 (fact L) * 𝔞 (quo x D) - 𝔞 (Psi wt (quo x D) (pairT K (fact L)))) * e3 +
-      6 * 𝔞 (fact L) * 𝔞 (fact (quo x D)) * 𝔞 (quo x D) * 𝔞 (quo x D) * e4
+      (ap2 (sumF (eB fB)) (succ x) (pairT x (pairT D (pairT K (fact L)))) + num 12 * (fact L * x)) :=
+  (excess_bounds hD1 hDx hK1 hPK hNN hKx hP).andE₁
 
 /-- `E_F(D) ≤ E_Λ(D) + 12 F x`. -/
 theorem excess_lower :
     Γ ⊢[PRAAx] le (ap2 (sumF (eB fB)) (succ x) (pairT x (pairT D (pairT K (fact L)))))
-      (ap2 (sumF (eB lB)) (succ x) (pairT x (pairT D (pairT K (fact L)))) + num 12 * (fact L * x)) := by
-  have hP1 := p_pos hD1 hDx
-  have hPx := p_le_x (x := x) hD1
-  have hKP : Γ ⊢[PRAAx] le (K * quo x D) L := le_trans (le_scale K hPx) hKx
-  have hPL : Γ ⊢[PRAAx] le (quo x D) L := by
-    exact le_trans (le_of_eq_add (d := monus K one * quo x D) (by ipra_lc 𝔞 (quo x D) * natEq (eq_add_of_le hK1))) hKP
-  have h2 : Γ ⊢[PRAAx] le (K * pw two (two * (two * quo x D))) L :=
-    le_trans (le_scale K (pw_exp_le (le_scale two (le_scale two hPx)))) hP
-  have e1 := natEq (e_lam (Γ := Γ) (x := x) (pairT K (fact L)) hD1)
-  have e2 := natEq (e_f (Γ := Γ) (x := x) (K := K) (L := L) hD1)
-  have dD := div_mod_at (Γ := Γ) (x := x) (pos_of_one_le hD1)
-  have e3 := natEq (Prf.andE₁ dD)
-  have e4 := natEq (eq_add_of_le hD1)
-  have b2 := lam_sum_hi (Γ := Γ) x (quo x D) D (pairT K (fact L))
-  have sl' := signed_lower hP1 hK1 hPK hKP h2
-  have f1 := Prf.andE₁ (f_sum (Γ := Γ) (x := x) (D := D) (K := K) hPL)
-  have r1 := Prf.andE₂ (log_pair hP1 hK1 hKP)
-  have ps := psi_k hK1 hP hPx
-  have fp := natEq (Primes.fact_pos (Γ := Γ) (quo x D))
-  have pw1 := natEq (eq_add_of_le hP1)
-  refine cancel_pos (c := quo x D * fact (quo x D)) (by
-    ipra_le 𝔞 (monus (quo x D) one) * 𝔞 (fact (quo x D)) + 𝔞 (pred (fact (quo x D))) with
-      𝔞 (fact (quo x D)) * pw1 + fp) ?_
-  ipra_le 𝔞 (quo x D) * sl b2 + 𝔞 x * sl sl' + 𝔞 (quo x D) * 𝔞 (fact (quo x D)) * sl f1 +
-      𝔞 x * 𝔞 (quo x D) * 𝔞 (fact (quo x D)) * sl r1 + 𝔞 (quo x D) * 𝔞 (fact (quo x D)) * sl ps +
-      𝔞 (fact (quo x D)) * 𝔞 (Psi wt (quo x D) (pairT K (fact L))) * 𝔞 (rem x D) +
-      𝔞 (quo x D) * 𝔞 (fact (quo x D)) * 𝔞 D * 𝔞 (fact L) * 𝔞 (quo x D) +
-      𝔞 (quo x D) * 𝔞 (fact (quo x D)) * 𝔞 (fact L) *
-        (5 * 𝔞 (quo x D) * 𝔞 (monus D one) + 𝔞 (quo x D) + 5 * 𝔞 (rem x D)) with
-    - (𝔞 (fact (quo x D)) * 𝔞 (quo x D) * e1) + 𝔞 (fact (quo x D)) * 𝔞 (quo x D) * e2 +
-      𝔞 (fact (quo x D)) * (5 * 𝔞 (fact L) * 𝔞 (quo x D) + 𝔞 (Psi wt (quo x D) (pairT K (fact L)))) * e3 +
-      5 * 𝔞 (fact L) * 𝔞 (fact (quo x D)) * 𝔞 (quo x D) * 𝔞 (quo x D) * e4
+      (ap2 (sumF (eB lB)) (succ x) (pairT x (pairT D (pairT K (fact L)))) + num 12 * (fact L * x)) :=
+  (excess_bounds hD1 hDx hK1 hPK hNN hKx hP).andE₂
 
 end Excess
 
