@@ -182,10 +182,17 @@ theorem agg_sum_from_one {name : String} (body : E (name :: ctx)) (w : Fin ctx.l
       hf.weaken (List.subset_cons_of_subset _ (List.subset_cons_self _ _))
     exact (agg_sum_succ body (succ (var 0)) ws).eqTrans
       ((congrAdd (.eqRefl _) hb).eqTrans ((add_zero _).eqTrans ih))
-  have h := qfIndAtMost (P := P) (le_refl N) trivial base step
-  simp only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  simpa only [P, ws, aggAt, Fm.subst_eq, subst_cases_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
+    Syn.inst_zero, Syn.subst_inst_shift] using qfIndUpTo (P := P) N trivial base step
+
+/-- A nonempty sum whose later terms vanish is its term at zero. -/
+theorem agg_sum_first {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) {J : PTm k}
+    (hJ : Γ ⊢[PRAAx] le (succ zero) J)
+    (hf : (Γ.map Fm.shift) ⊢[PRAAx] bodyAt body (succ (var 0)) (fun i => Syn.shift (w i)) ≐ zero) :
+    Γ ⊢[PRAAx] aggAt .total body J w ≐ bodyAt body zero w := by
+  refine (aggAt_bound_congr .total body w (Common.pos_of_one_le hJ)).eqTrans
+    ((agg_sum_from_one body w (pred J) hf).eqTrans ((agg_sum_succ body zero w).eqTrans ?_))
+  exact (congrAdd (agg_zero_total body w) (.eqRefl _)).eqTrans (zero_add _)
 
 /-! ## The word of `X^m − 1` -/
 
@@ -195,12 +202,6 @@ theorem residue_eq (m p : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) (hp : Γ 
   let e5 : Fin 5 → PTm k := five m zero zero (succ zero) p
   have r : Γ ⊢[PRAAx] residueTm m p ≐ aggAt .total resBody m e5 :=
     readAgg .total "i" resBody (readVar _ _)
-  have hm' : Γ ⊢[PRAAx] m ≐ succ (pred m) := Common.pos_of_one_le hm
-  have c1 : Γ ⊢[PRAAx] aggAt .total resBody m e5 ≐ aggAt .total resBody (succ (pred m)) e5 := by
-    refine congrApp _ (fun i => ?_)
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact hm'
-    · exact .eqRefl _
   have hp' : (Γ.map Fm.shift) ⊢[PRAAx] le (num 2) (Syn.shift p) := by
     have h := Order.shift_le hp
     rw [show Syn.shift (num 2 : PTm k) = num 2 by simp [Syn.shift]] at h
@@ -211,12 +212,8 @@ theorem residue_eq (m p : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) (hp : Γ 
       (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
       (by show Syn.shift (zero : PTm k) = zero; simp [Syn.shift])
       (by show Syn.shift (succ zero : PTm k) = succ zero; simp [Syn.shift]) hp')
-  have c2 := agg_sum_from_one (Γ := Γ) resBody e5 (pred m) hf
-  have c3 := agg_sum_succ (Γ := Γ) resBody zero e5
-  have c5 : Γ ⊢[PRAAx] bodyAt resBody zero e5 ≐ monus p (succ zero) :=
-    (readResBody zero e5).eqTrans (res_term_zero e5 rfl rfl rfl hp)
-  exact r.eqTrans (c1.eqTrans (c2.eqTrans (c3.eqTrans
-    ((congrAdd (agg_zero_total resBody e5) c5).eqTrans (zero_add _)))))
+  exact r.eqTrans ((agg_sum_first resBody e5 hm hf).eqTrans
+    ((readResBody zero e5).eqTrans (res_term_zero e5 rfl rfl rfl hp)))
 
 /-! ## The factor count without the word -/
 

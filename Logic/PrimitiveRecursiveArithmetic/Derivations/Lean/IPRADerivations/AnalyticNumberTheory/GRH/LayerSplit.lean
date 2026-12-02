@@ -103,15 +103,6 @@ theorem six_last_congr (f : PR 6) (a b c d e : PTm k) {s t : PTm k} (h : Γ ⊢[
   · exact .eqRefl _
   · exact h
 
-/-- Congruence of a running aggregate in its bound. -/
-theorem aggAt_bound_congr (kind : Aggregate) {name : String} (body : E (name :: ctx))
-    (w : Fin ctx.length → PTm k) {J J' : PTm k} (h : Γ ⊢[PRAAx] J ≐ J') :
-    Γ ⊢[PRAAx] aggAt kind body J w ≐ aggAt kind body J' w := by
-  refine congrApp _ (fun i => ?_)
-  refine Fin.cases ?_ (fun j => ?_) i
-  · exact h
-  · exact .eqRefl _
-
 /-- `x ≥ 2` gives `b(x) ≥ 1`. -/
 theorem one_le_blog_of_two_le {x : PTm k} (hx : Γ ⊢[PRAAx] le (num 2) x) :
     Γ ⊢[PRAAx] le (succ zero) (blog x) := by

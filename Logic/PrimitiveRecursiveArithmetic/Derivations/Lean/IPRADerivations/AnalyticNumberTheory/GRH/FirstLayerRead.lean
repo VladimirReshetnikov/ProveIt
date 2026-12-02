@@ -46,14 +46,9 @@ theorem zbit_of_one {x : PTm k} (h : Γ ⊢[PRAAx] x ≐ succ zero) : Γ ⊢[PRA
 /-- For `t ≥ 1` the mask `[1 mod (t + 1) = 0]` is `0`. -/
 theorem mask_one_succ (V : Fin 4 → PTm k) (t : PTm k) (h1 : Γ ⊢[PRAAx] V 1 ≐ succ zero) :
     Γ ⊢[PRAAx] maskVal V (succ t) ≐ zero := by
-  have hy : Γ ⊢[PRAAx] succ t + num 1 ≐ succ (succ t) :=
-    (add_succ (succ t) zero).eqTrans (congrSucc (add_zero _))
-  have hy1 : Γ ⊢[PRAAx] le (succ zero) (succ t + num 1) :=
-    le_congr (.eqRefl _) hy.eqSymm (Order.succ_le_succ (zero_le (succ t)))
-  have hy2 : Γ ⊢[PRAAx] lt (succ zero) (succ t + num 1) :=
-    le_congr (.eqRefl _) hy.eqSymm (Order.succ_le_succ (Order.succ_le_succ (zero_le t)))
-  have hr : Γ ⊢[PRAAx] pmod (V 1) (succ t + num 1) ≐ succ zero :=
-    (pmod_congr h1 (.eqRefl _)).eqTrans (pmod_of_lt hy1 hy2)
+  have hy : Γ ⊢[PRAAx] lt (succ zero) (succ t + num 1) :=
+    le_congr (.eqRefl _) (succ_eq_add_one (succ t)) (Order.succ_le_succ (Order.succ_le_succ (zero_le t)))
+  have hr := (pmod_congr h1 (.eqRefl (succ t + num 1))).eqTrans (pmod_of_lt (le_of_lt hy) hy)
   show Γ ⊢[PRAAx] zbit (pmod (V 1) (succ t + num 1)) ≐ zero
   exact zbit_of_one hr
 
@@ -78,56 +73,27 @@ theorem fs_row_succ (V : Fin 4 → PTm k) (t : PTm k) (h1 : Γ ⊢[PRAAx] V 1 �
 theorem fs_first_layer (p d w : PTm k) (hd : Γ ⊢[PRAAx] le (succ zero) d) :
     Γ ⊢[PRAAx] app PacketPolynomial.factorSum (four p (succ zero) d w) ≐
       aggAt .total fsInner (pw p (zero + num 1)) (Fin.cases zero (four p (succ zero) d w)) := by
-  have hread : Γ ⊢[PRAAx] app PacketPolynomial.factorSum (four p (succ zero) d w) ≐
-      aggAt .total fsBody d (four p (succ zero) d w) :=
-    readAgg (Γ := Γ) .total "t" fsBody (readVar _ _)
-  have hd' : Γ ⊢[PRAAx] d ≐ succ (pred d) := Common.pos_of_one_le hd
-  have c1 : Γ ⊢[PRAAx] aggAt .total fsBody d (four p (succ zero) d w) ≐
-      aggAt .total fsBody (succ (pred d)) (four p (succ zero) d w) := by
-    refine congrApp _ (fun i => ?_)
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact hd'
-    · exact .eqRefl _
-  -- The rows after the first vanish.
-  have e1 : Syn.shift (succ zero : PTm k) = succ zero := by simp [Syn.shift]
-  have h1s : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift (four p (succ zero) d w 1) ≐ succ zero := by
-    show (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift (succ zero : PTm k) ≐ succ zero
-    rw [e1]
+  let V := four p (succ zero) d w
+  let Vs : Fin 4 → PTm (k + 1) := fun i => Syn.shift (V i)
+  have h1s : (Γ.map Fm.shift) ⊢[PRAAx] Vs 1 ≐ succ zero := by
+    change (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift (succ zero : PTm k) ≐ succ zero
+    rw [shift_succ'', shf_zero]
     exact .eqRefl _
-  have hf : (Γ.map Fm.shift) ⊢[PRAAx]
-      bodyAt fsBody (succ (var 0)) (fun i => Syn.shift (four p (succ zero) d w i)) ≐ zero :=
-    (readFs (succ (var 0)) (fun i => Syn.shift (four p (succ zero) d w i))).eqTrans
-      (fs_row_succ (fun i => Syn.shift (four p (succ zero) d w i)) (var 0) h1s)
-  have c2 := agg_sum_from_one (Γ := Γ) fsBody (four p (succ zero) d w) (pred d) hf
-  -- The first row.
-  have c3 := agg_sum_succ (Γ := Γ) fsBody zero (four p (succ zero) d w)
-  have c4 : Γ ⊢[PRAAx] aggAt .total fsBody zero (four p (succ zero) d w) +
-      bodyAt fsBody zero (four p (succ zero) d w) ≐ fsVal (four p (succ zero) d w) zero :=
-    (congrAdd (agg_zero_total fsBody (four p (succ zero) d w)) (readFs zero (four p (succ zero) d w))).eqTrans
-      (zero_add _)
-  have hz1 : Γ ⊢[PRAAx] (zero + num 1 : PTm k) ≐ succ zero := zero_add _
-  have c5 : Γ ⊢[PRAAx] fsVal (four p (succ zero) d w) zero ≐
-      aggAt .total fsInner (pw p (zero + num 1)) (Fin.cases zero (four p (succ zero) d w)) :=
-    (congrMul ((congrMul (mask_one_zero (four p (succ zero) d w) (.eqRefl (succ zero))) hz1).eqTrans
-      (one_mul _)) (.eqRefl _)).eqTrans (one_mul _)
-  exact hread.eqTrans (c1.eqTrans (c2.eqTrans (c3.eqTrans (c4.eqTrans c5))))
+  have hf : (Γ.map Fm.shift) ⊢[PRAAx] bodyAt fsBody (succ (var 0)) Vs ≐ zero :=
+    (readFs (succ (var 0)) Vs).eqTrans (fs_row_succ Vs (var 0) h1s)
+  refine (readAgg (Γ := Γ) .total "t" fsBody (readVar _ _)).eqTrans
+    ((agg_sum_first fsBody V hd hf).eqTrans ((readFs zero V).eqTrans ?_))
+  exact (congrMul ((congrMul (mask_one_zero V (.eqRefl _)) (zero_add _)).eqTrans
+    (one_mul _)) (.eqRefl _)).eqTrans (one_mul _)
 
 /-! ## Monic polynomials of degree one are irreducible -/
 
 /-- `irred(p, 1, a) = 1`: the scan over the degrees `t < 1 ∸ 1` is empty. -/
 theorem irred_one (p a : PTm k) :
     Γ ⊢[PRAAx] app PacketPolynomial.irred (three p (succ zero) a) ≐ succ zero := by
-  have hb : Γ ⊢[PRAAx] monus (succ zero) (num 1) ≐ (zero : PTm k) :=
-    (succ_monus_succ zero zero).eqTrans (zero_monus zero)
-  have hagg0 : Γ ⊢[PRAAx] aggAt .everyBit irrOuter (monus (succ zero) (num 1)) (three p (succ zero) a) ≐
-      aggAt .everyBit irrOuter zero (three p (succ zero) a) := by
-    refine congrApp _ (fun i => ?_)
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact hb
-    · exact .eqRefl _
   have hagg : Γ ⊢[PRAAx] aggAt .everyBit irrOuter (monus (succ zero) (num 1)) (three p (succ zero) a) ≐
       succ zero :=
-    hagg0.eqTrans (agg_zero_everyBit irrOuter (three p (succ zero) a))
+    (aggAt_bound_congr .everyBit irrOuter _ (monus_self _)).eqTrans (agg_zero_everyBit irrOuter _)
   have hl : Γ ⊢[PRAAx] leBit (num 1) (succ zero : PTm k) ≐ succ zero := leBit_of_le (le_refl _)
   exact (readIrred (three p (succ zero) a)).eqTrans ((congrMul hl hagg).eqTrans (one_mul _))
 

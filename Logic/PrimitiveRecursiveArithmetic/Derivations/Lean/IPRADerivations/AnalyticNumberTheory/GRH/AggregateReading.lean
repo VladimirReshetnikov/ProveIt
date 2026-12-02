@@ -224,6 +224,15 @@ abbrev aggAt (kind : Aggregate) {name : String} (body : E (name :: ctx)) (j : PT
     (w : Fin ctx.length → PTm k) : PTm k :=
   app (.prec (aggInitR ctx.length kind) (aggStepR (program (name :: ctx) body) kind)) (Fin.cases j w)
 
+/-- Congruence of a running aggregate in its bound. -/
+theorem aggAt_bound_congr (kind : Aggregate) {name : String} (body : E (name :: ctx))
+    (w : Fin ctx.length → PTm k) {J J' : PTm k} (h : Γ ⊢[PRAAx] J ≐ J') :
+    Γ ⊢[PRAAx] aggAt kind body J w ≐ aggAt kind body J' w := by
+  refine congrApp _ (fun i => ?_)
+  refine Fin.cases ?_ (fun j => ?_) i
+  · exact h
+  · exact .eqRefl _
+
 /-- The compiled body at the counter value `j`. -/
 abbrev bodyAt {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     PTm k :=
