@@ -12,7 +12,7 @@ multiplicative."
 * **`sigr_mul`**: `σ_r(mN) = σ_r(m) σ_r(N)` for coprime `m, N ≥ 1` (`DivisorFactor.divisor_factor` at `g(d) = d^r`,
   and `(ab)^r = a^r b^r`);
 * **`sigr_step`**: `σ_r(p · p^a) = p^r σ_r(p^a) + 1` for a prime `p` (the multiples of `p` reindexed, the other
-  divisors reduce to `d = 1`, `SigmaPrimePower.rest_pt`);
+  divisors reduce to `d = 1`, `SigmaPrimePower.rest_weight`);
 * `sigr_one`: `σ_r(1) = 1`; **`tau_pow`**: `τ(p^a) = a + 1`;
 * `geo x a = ∑_{j ≤ a} x^j`, `geo_rev` (`geo x (a+1) = x · geo x a + 1`);
   **`sigr_pow`**: `σ_r(p^a) = ∑_{j ≤ a} (p^r)^j`;
@@ -26,7 +26,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SigmaR
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.SigmaMult (sB sig inst2_sB)
-open LeanProofs.IPRA.AnalyticNumberTheory.SigmaPrimePower (dvd_scale rest_pt pos_pw sh_pw sh_P)
+open LeanProofs.IPRA.AnalyticNumberTheory.SigmaPrimePower (dvd_scale split_weight rest_weight pos_pw sh_pw sh_P)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor (Xp lB_at riB_at rB_at divisor_factor inst2_v1)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (one_le_of_pos)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul eq_of_rem_zero)
@@ -177,15 +177,10 @@ theorem split_core {p Q : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (d r :
     Γ ⊢[PRAAx] eqb (rem (p * Q) d) zero * pw d r ≐
       eqb (rem d p) zero * inst2 hrB (quo d p) (pairT p (pairT Q r)) +
         monus one (eqb (rem d p) zero) * (eqb (rem (p * Q) d) zero * pw d r) := by
-  refine .orE (eq_or_ne (rem d p) zero) ?_ ?_
-  · let C : List (Fm PTm n) := (rem d p ≐ zero) :: Γ
-    have hz : C ⊢[PRAAx] rem d p ≐ zero := Prf.hyp0
-    have ed : C ⊢[PRAAx] d ≐ p * quo d p := eq_of_rem_zero hp.wk hz
-    have h1 : C ⊢[PRAAx] inst2 hrB (quo d p) (pairT p (pairT Q r)) ≐ eqb (rem (p * Q) d) zero * pw d r :=
-      (hrB_at _ _ _ _).eqTrans (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) ed.eqSymm) (.eqRefl _))
-        (congrAp2 powF (.eqRefl _) ed.eqSymm))
-    exact split_alg1 (eqb_of_eq hz) (Common.eqb_compl_zero_of_eq hz) h1
-  · exact split_alg0 (eqb_of_ne Prf.hyp0) (Common.eqb_compl_one_of_ne Prf.hyp0)
+  refine split_weight ?_
+  have e := (eq_of_rem_zero (x := d) hp.wk Prf.hyp0).eqSymm
+  exact (hrB_at _ _ _ _).eqTrans (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) e) (.eqRefl _))
+    (congrAp2 powF (.eqRefl _) e))
 
 theorem split_r {p Q : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (d r : PTm n) :
     Γ ⊢[PRAAx] inst2 srB d (pairT (p * Q) r) ≐
@@ -212,39 +207,8 @@ theorem rot_alg {m E d : PTm n} (h : Γ ⊢[PRAAx] m * (E * d) ≐ zero) : Γ �
 
 /-- The non-multiples of `p` dividing `p · p^a`, with the weight `d^r`: only `d = 1`. -/
 theorem rest_w {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d r : PTm n) :
-    Γ ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * pw d r) ≐ eqb one d * one := by
-  have hp1 := prime_eq_succ_pred hp
-  have hP := pos_mul hp1 (pos_pw hp1 a)
-  have R := rest_pt hp a d
-  refine .orE (eqb_cases (Γ := Γ) one d) ?_ ?_
-  · -- `d ≠ 1`: the bit `m E` vanishes
-    let C : List (Fm PTm n) := (eqb one d ≐ zero) :: Γ
-    have h0 : C ⊢[PRAAx] eqb one d ≐ zero := Prf.hyp0
-    have Rz : C ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ zero :=
-      R.wk.eqTrans (mul_eq_zero_of_left h0)
-    have rz : C ⊢[PRAAx] eqb one d * one ≐ zero := mul_eq_zero_of_left h0
-    refine Prf.eqTrans ?_ rz.eqSymm
-    refine .orE (zero_or_succ d) ?_ ?_
-    · -- `d = 0` does not divide `P ≥ 1`
-      let C' : List (Fm PTm n) := (d ≐ zero) :: C
-      have hd : C' ⊢[PRAAx] d ≐ zero := Prf.hyp0
-      have rP : C' ⊢[PRAAx] rem (p * pw p a) d ≐ p * pw p a :=
-        (congrAp2 remF (.eqRefl _) hd).eqTrans (rem_by_zero _)
-      have ne : C' ⊢[PRAAx] neg (rem (p * pw p a) d ≐ zero) :=
-        .impI (succ_ne_zero' _ (hP.wk.wk.wk.eqSymm.eqTrans (rP.wk.eqSymm.eqTrans Prf.hyp0)))
-      have E0 : C' ⊢[PRAAx] eqb (rem (p * pw p a) d) zero ≐ zero := eqb_of_ne ne
-      exact mul_eq_zero_of_right (mul_eq_zero_of_left E0)
-    · let C' : List (Fm PTm n) := (d ≐ succ (pred d)) :: C
-      have hd : C' ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-      refine .orE (zero_or_zero_of_mul (rot_alg Rz.wk)) ?_ ?_
-      · exact zero_alg Prf.hyp0
-      · exact succ_ne_zero' _ (hd.wk.eqSymm.eqTrans Prf.hyp0)
-  · -- `d = 1`: `d^r = 1 = d`
-    let C : List (Fm PTm n) := (eqb one d ≐ one) :: Γ
-    have d1 : C ⊢[PRAAx] one ≐ d := eq_of_eqb Prf.hyp0
-    have w : C ⊢[PRAAx] d ≐ pw d r :=
-      d1.eqSymm.eqTrans ((pw_one_base r).eqSymm.eqTrans (congrAp2 powF (.eqRefl _) d1))
-    exact (bit_alg w).eqTrans R.wk
+    Γ ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * pw d r) ≐ eqb one d * one :=
+  rest_weight hp a ((congrAp2 powF (.eqRefl _) Prf.hyp0.eqSymm).eqTrans (pw_one_base r))
 
 theorem rest_r {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d r : PTm n) :
     Γ ⊢[PRAAx] inst2 nrB d (pairT p (pairT (p * pw p a) r)) ≐ inst2 (dB (var 1 : PTm 2)) d (pairT one one) := by
@@ -316,19 +280,6 @@ theorem tau_alg {S S1 P a : PTm n} (h : Γ ⊢[PRAAx] S1 ≐ P * S + one) (hP : 
     (ih : Γ ⊢[PRAAx] S ≐ succ a) : Γ ⊢[PRAAx] S1 ≐ succ (succ a) := by
   ipra_lc natEq h + 𝔞 S * natEq hP + natEq ih
 
-/-- **`τ(p^a) = a + 1`** for a prime `p` (`τ = σ_0`). -/
-theorem tau_pow {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a : PTm n) : Γ ⊢[PRAAx] sigr zero (pw p a) ≐ succ a := by
-  have hall : Γ ⊢[PRAAx] Fm.all (sigr zero (pw (Syn.shift p) (var 0)) ≐ succ (var 0)) := by
-    ipra_qfind (trivial) [subst_ap2, subst_pairT]
-    · exact (sigr_congr (pw_zero p)).eqTrans (sigr_one zero)
-    · let Δ : List (Fm PTm (n + 1)) := (sigr zero (pw (Syn.shift p) (var 0)) ≐ succ (var 0)) :: Γ.map Fm.shift
-      have hpr : Δ ⊢[PRAAx] prime (Syn.shift p) := (prime_shift hp).wk
-      exact tau_alg (sigr_succ hpr (var 0) zero) (pw_zero _) Prf.hyp0
-  have h2 := Prf.allE a hall
-  simp only [Fm.subst_eq, subst_ap2, subst_pairT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  exact h2
-
 /-! ## The geometric sum -/
 
 /-- `x^j` over `0 = j`, `1 = x`. -/
@@ -383,6 +334,13 @@ theorem sigr_pow {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a r : PTm n) :
   simp only [Fm.subst_eq, subst_ap2, subst_pairT, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] at h2
   exact h2
+
+/-- **`τ(p^a) = a + 1`** for a prime `p` (`τ = σ_0`). -/
+theorem tau_pow {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a : PTm n) : Γ ⊢[PRAAx] sigr zero (pw p a) ≐ succ a := by
+  refine (sigr_pow hp a zero).eqTrans ((congrAp2 (sumF geoB) (.eqRefl _) (pw_zero p)).eqTrans ?_)
+  refine Prf.eqTrans ?_ (LeanProofs.IPRA.sum_one_body (succ a) one)
+  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  simpa [inst2, Syn.shift] using (pw_one_base (var 0 : PTm (n + 1)))
 
 /-! ## `σ_1 = σ` -/
 

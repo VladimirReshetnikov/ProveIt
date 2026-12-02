@@ -96,77 +96,65 @@ theorem dvd_scale {p Q : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hQ : �
     exact GcdFiber.eqb_iff (.impI (GcdFiber.dvd_cancel hp.wk.wk hk.wk Prf.hyp0))
       (.impI (GcdFiber.dvd_mul_both hp.wk.wk hk.wk Prf.hyp0))
 
+/-- Split a weighted term using an equality indicator and its complement. -/
+theorem split_weight {s t X H : PTm n} (h : ((s ≐ t) :: Γ) ⊢[PRAAx] H ≐ X) :
+    Γ ⊢[PRAAx] X ≐ eqb s t * H + monus one (eqb s t) * X := by
+  refine .orE (eq_or_ne s t) ?_ ?_
+  · have h₁ := eqb_of_eq (Prf.hyp0 (Γ := Γ) (φ := s ≐ t))
+    have h₀ := Common.eqb_compl_zero_of_eq (Prf.hyp0 (Γ := Γ) (φ := s ≐ t))
+    ipra_lc -(𝔞 H * natEq h₁) - natEq h - 𝔞 X * natEq h₀
+  · have h₀ := eqb_of_ne (Prf.hyp0 (Γ := Γ) (φ := neg (s ≐ t)))
+    have h₁ := Common.eqb_compl_one_of_ne (Prf.hyp0 (Γ := Γ) (φ := neg (s ≐ t)))
+    ipra_lc -(𝔞 H * natEq h₀) - 𝔞 X * natEq h₁
+
 /-- The split of one divisor term: `[d ∣ pQ] d = [p ∣ d] h(d/p) + (1 − [p ∣ d]) [d ∣ pQ] d`. -/
 theorem split_pt {p Q : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (d : PTm n) :
     Γ ⊢[PRAAx] eqb (rem (p * Q) d) zero * d ≐
       eqb (rem d p) zero * inst2 hB (quo d p) (pairT p Q) + monus one (eqb (rem d p) zero) * (eqb (rem (p * Q) d) zero * d) := by
-  refine .orE (eqb_cases (Γ := Γ) (rem d p) zero) ?_ ?_
-  · have m1 : ((eqb (rem d p) zero ≐ zero) :: Γ) ⊢[PRAAx] monus one (eqb (rem d p) zero) ≐ one :=
-      (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
-    refine withEq Prf.hyp0 fun e => withEq m1 fun e' => ?_
-    apply deriveNat; ipra_simps; rw [e, e']; ring
-  · let C : List (Fm PTm n) := (eqb (rem d p) zero ≐ one) :: Γ
-    have m0 : C ⊢[PRAAx] monus one (eqb (rem d p) zero) ≐ zero :=
-      (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _)
-    have ed : C ⊢[PRAAx] d ≐ p * quo d p := eq_of_rem_zero hp.wk (eq_of_eqb Prf.hyp0)
-    have h1 : C ⊢[PRAAx] inst2 hB (quo d p) (pairT p Q) ≐ eqb (rem (p * Q) d) zero * d :=
-      (hB_at _ _ _).eqTrans (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) ed.eqSymm) (.eqRefl _)) ed.eqSymm)
-    refine withEq Prf.hyp0 fun e1 => withEq h1 fun e2 => withEq m0 fun e3 => ?_
-    apply deriveNat; ipra_simps; rw [e1, e2, e3]; ring
+  refine split_weight ?_
+  have e := (eq_of_rem_zero (x := d) hp.wk Prf.hyp0).eqSymm
+  exact (hB_at _ _ _).eqTrans
+    (congrMul (congrEqb' (congrAp2 remF (.eqRefl _) e) (.eqRefl _)) e)
+
+private theorem nonmultiple_divisor {p a d : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hd : Γ ⊢[PRAAx] dvd d (p * pw p a)) (hn : Γ ⊢[PRAAx] neg (dvd p d)) : Γ ⊢[PRAAx] d ≐ one := by
+  have pp := prime_eq_succ_pred hp
+  have pd := pos_of_dvd (pos_mul pp (pos_pw pp a)) hd
+  have g := cop_pow pd (gcd_comm_one pd (gcd_prime hp hn)) (succ a)
+  have h := LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep.congrGcd (Γ := Γ) (.eqRefl d)
+    ((mul_comm p (pw p a)).eqTrans (pw_succ p a).eqSymm)
+  exact eq_one_of_coprime_dvd pd (h.eqTrans g) hd
+
+/-- Among the divisors of `p · p^a` not divisible by `p`, only `1` contributes to a weight with value one there. -/
+theorem rest_weight {p d w : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a : PTm n)
+    (hw : ((one ≐ d) :: Γ) ⊢[PRAAx] w ≐ one) :
+    Γ ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * w) ≐ eqb one d * one := by
+  refine .orE (eq_or_ne one d) ?_ ?_
+  · let Δ : List (Fm PTm n) := (one ≐ d) :: Γ
+    have d1 : Δ ⊢[PRAAx] one ≐ d := Prf.hyp0
+    have hp2 := (Mobius.prime_two hp).wk (ψ := one ≐ d)
+    have r : Δ ⊢[PRAAx] rem d p ≐ one :=
+      (congrAp2 remF d1.eqSymm (.eqRefl _)).eqTrans (Euler.rem_small hp2 hp2)
+    have hn : Δ ⊢[PRAAx] neg (dvd p d) := .impI (succ_ne_zero' _ (r.wk.eqSymm.eqTrans Prf.hyp0))
+    have hd : Δ ⊢[PRAAx] dvd d (p * pw p a) :=
+      (congrAp2 remF (.eqRefl _) d1.eqSymm).eqTrans (rem_one _)
+    have wl := congrMul (Common.eqb_compl_one_of_ne hn) (congrMul (eqb_of_eq hd) hw)
+    have wr := congrMul (eqb_of_eq d1) (.eqRefl one)
+    exact wl.eqTrans ((one_mul _).eqTrans wr.eqSymm)
+  · have hne : (neg (one ≐ d) :: Γ) ⊢[PRAAx] neg (one ≐ d) := Prf.hyp0
+    have zr : (neg (one ≐ d) :: Γ) ⊢[PRAAx] eqb one d * one ≐ zero :=
+      mul_eq_zero_of_left (eqb_of_ne hne)
+    refine Prf.eqTrans ?_ zr.eqSymm
+    refine .orE (eq_or_ne (rem d p) zero) ?_ ?_
+    · exact mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq Prf.hyp0)
+    · refine .orE (eq_or_ne (rem (p * pw p a) d) zero) ?_ ?_
+      · exact .botE _ (.impE hne.wk.wk (nonmultiple_divisor hp.wk.wk.wk Prf.hyp0 Prf.hyp1).eqSymm)
+      · exact mul_eq_zero_of_right (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0))
 
 /-- The non-multiples of `p` dividing `p · p^a`: only `d = 1`. -/
 theorem rest_pt {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a d : PTm n) :
-    Γ ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ eqb one d * one := by
-  have hp1 := prime_eq_succ_pred hp
-  have hp2 : Γ ⊢[PRAAx] le two p := by have h := hp; unfold prime at h; exact Prf.andE₁ h
-  have hP := pos_mul hp1 (pos_pw hp1 a)
-  refine .orE (eqb_cases (Γ := Γ) (rem d p) zero) ?_ ?_
-  · -- `p ∤ d`
-    let C : List (Fm PTm n) := (eqb (rem d p) zero ≐ zero) :: Γ
-    have m1 : C ⊢[PRAAx] monus one (eqb (rem d p) zero) ≐ one :=
-      (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
-    refine .orE (eqb_cases (Γ := C) (rem (p * pw p a) d) zero) ?_ ?_
-    · -- `d ∤ P`, so `d ≠ 1`
-      let C' : List (Fm PTm n) := (eqb (rem (p * pw p a) d) zero ≐ zero) :: C
-      have l : C' ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ zero :=
-        (congrMul m1.wk (mul_eq_zero_of_left Prf.hyp0)).eqTrans (mul_zero _)
-      have r : C' ⊢[PRAAx] eqb one d ≐ zero := by
-        refine eqb_of_ne (.impI ?_)
-        have e : ((one ≐ d) :: C') ⊢[PRAAx] eqb (rem (p * pw p a) d) zero ≐ one :=
-          (congrEqb' (congrAp2 remF (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _)).eqTrans (eqb_of_eq (rem_one _))
-        exact succ_ne_zero' _ (e.eqSymm.eqTrans Prf.hyp1)
-      exact l.eqTrans (mul_eq_zero_of_left r).eqSymm
-    · -- `d ∣ P` and `p ∤ d`: `d = 1`
-      let C' : List (Fm PTm n) := (eqb (rem (p * pw p a) d) zero ≐ one) :: C
-      have hd : C' ⊢[PRAAx] dvd d (p * pw p a) := eq_of_eqb Prf.hyp0
-      have pd := pos_of_dvd hP.wk.wk hd
-      have nd : C' ⊢[PRAAx] neg (dvd p d) := by
-        refine .impI ?_
-        exact succ_ne_zero' _ ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans Prf.hyp1.wk)
-      have g1 : C' ⊢[PRAAx] gcd p d ≐ one := gcd_prime hp.wk.wk nd
-      have g2 : C' ⊢[PRAAx] gcd d p ≐ one := gcd_comm_one pd g1
-      have g3 : C' ⊢[PRAAx] gcd d (pw p (succ a)) ≐ one := cop_pow pd g2 (succ a)
-      have g4 : C' ⊢[PRAAx] gcd d (p * pw p a) ≐ one :=
-        (LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl _)
-          ((mul_comm _ _).eqTrans (pw_succ p a).eqSymm)).eqTrans g3
-      have d1 : C' ⊢[PRAAx] d ≐ one := eq_one_of_coprime_dvd pd g4 hd
-      have l : C' ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ one :=
-        (congrMul m1.wk (congrMul Prf.hyp0 d1)).eqTrans (by ipra_ring)
-      have r : C' ⊢[PRAAx] eqb one d * one ≐ one :=
-        (congrMul (eqb_of_eq d1.eqSymm) (.eqRefl _)).eqTrans (by ipra_ring)
-      exact l.eqTrans r.eqSymm
-  · -- `p ∣ d`: the term vanishes and `d ≠ 1`
-    let C : List (Fm PTm n) := (eqb (rem d p) zero ≐ one) :: Γ
-    have l : C ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ zero :=
-      mul_eq_zero_of_left ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))
-    have r : C ⊢[PRAAx] eqb one d ≐ zero := by
-      refine eqb_of_ne (.impI ?_)
-      have rs : ((one ≐ d) :: C) ⊢[PRAAx] rem one p ≐ one :=
-        LeanProofs.IPRA.AnalyticNumberTheory.Euler.rem_small hp2.wk.wk (hp2.wk.wk : ((one ≐ d) :: C) ⊢[PRAAx] lt one p)
-      have z : ((one ≐ d) :: C) ⊢[PRAAx] (one : PTm n) ≐ zero :=
-        rs.eqSymm.eqTrans ((congrAp2 remF Prf.hyp0 (.eqRefl _)).eqTrans (eq_of_eqb Prf.hyp1))
-      exact succ_ne_zero' _ z
-    exact l.eqTrans (mul_eq_zero_of_left r).eqSymm
+    Γ ⊢[PRAAx] monus one (eqb (rem d p) zero) * (eqb (rem (p * pw p a) d) zero * d) ≐ eqb one d * one :=
+  rest_weight hp a Prf.hyp0.eqSymm
 
 /-! ## The recursion `σ(p^{a+1}) = p σ(p^a) + 1` -/
 
