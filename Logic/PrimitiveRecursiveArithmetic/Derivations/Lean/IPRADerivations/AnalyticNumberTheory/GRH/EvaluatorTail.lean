@@ -48,7 +48,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_shift)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
@@ -112,12 +112,7 @@ theorem etl_a_at (χ : PTm 2) (i s q t B : PTm d) :
 theorem etl_g_at (G : PTm 2) (i A s z : PTm d) :
     Γ ⊢[PRAAx] inst2 (rccSndB (offB G)) i (pairT A (pairT s z)) ≐ inst2 G (s + i) z := by
   rw [inst2_rccSndB]
-  have e1 : Γ ⊢[PRAAx] inst2 (offB G) i (sndT (pairT A (pairT s z))) ≐ inst2 (offB G) i (pairT s z) :=
-    congrInst2 (offB G) (.eqRefl i) (snd_pair A (pairT s z))
-  have e2 : Γ ⊢[PRAAx] inst2 (offB G) i (pairT s z) ≐ inst2 G (s + i) z := by
-    rw [inst2_offB]
-    exact congrInst2 G (congrAdd (fst_pair s z) (.eqRefl i)) (snd_pair s z)
-  exact e1.eqTrans e2
+  exact (congrInst2 (offB G) (.eqRefl i) (snd_pair A (pairT s z))).eqTrans (offB_at G i s z)
 
 /-- The summand: `tailB χ G (i, ⟨⟨s, ⟨q, t⟩⟩, ⟨s, z⟩⟩) = χ((s + i) mod q, t) · G(s + i, z)`. -/
 theorem tailB_at (χ G : PTm 2) (i s q t z : PTm d) :
@@ -260,15 +255,10 @@ theorem etl_ser_tail_pt (χ W : PTm 2) (i N p y : PTm d)
       eqb (gcd (succ (N + i)) p) (succ zero) * inst2 χ (rem (succ (N + i)) p) p) :
     Γ ⊢[PRAAx] inst2 (offB (tabSerB W χ)) i (pairT N (pairT p (pairT y p))) ≐
       inst2 (tailB χ W) i (pairT (pairT (succ N) (pairT p p)) (pairT (succ N) y)) := by
-  have l1 : Γ ⊢[PRAAx] inst2 (offB (tabSerB W χ)) i (pairT N (pairT p (pairT y p))) ≐
-      inst2 (tabSerB W χ) (N + i) (pairT p (pairT y p)) := by
-    rw [inst2_offB]
-    exact congrInst2 (tabSerB W χ) (congrAdd (fst_pair N (pairT p (pairT y p))) (.eqRefl i))
-      (snd_pair N (pairT p (pairT y p)))
-  have es : Γ ⊢[PRAAx] succ N + i ≐ succ (N + i) := by ipra_ring
+  have es := succ_add (Γ := Γ) N i
   have r := (tailB_at (Γ := Γ) χ W i (succ N) p p y).eqTrans
     (congrMul (congrInst2 χ (congrAp2 remF es (.eqRefl p)) (.eqRefl p)) (congrInst2 W es (.eqRefl y)))
-  exact l1.eqTrans ((et_ser_at W χ (N + i) p y p).eqTrans ((etl_ring_uwx _ _ _).eqTrans
+  exact (offB_at (tabSerB W χ) i N (pairT p (pairT y p))).eqTrans ((et_ser_at W χ (N + i) p y p).eqTrans ((etl_ring_uwx _ _ _).eqTrans
     ((congrMul (.eqRefl _) hu.eqSymm).eqTrans ((mul_comm _ _).eqTrans r.eqSymm))))
 
 /-- The series tail `Σ_{i<R} tabSerB W χ (N + i)` is the window sum at `s = N + 1`. -/
@@ -309,7 +299,7 @@ theorem etl_quad_tail_le {p : PTm d} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd :
 `|U − V| ≤ c`. -/
 theorem etl_absd_cancel {U V A B X c : PTm d} (eU : Γ ⊢[PRAAx] U ≐ A + X) (eV : Γ ⊢[PRAAx] V ≐ B + X)
     (h : Γ ⊢[PRAAx] le (absd A B) c) : Γ ⊢[PRAAx] le (absd U V) c :=
-  le_trans (le_congr (abel_absd_congr eU eV).eqSymm (.eqRefl _) (absd_shift A B X)) h
+  cps_absd_cancel eU eV h
 
 /-- **Target 4**: the truncations of the weighted quadratic series of the evaluator table at `N ≤ M` differ by at
 most `2p · w_{N+1}`: with `S±(N) = Σ_{n<N} [gcd(n+1, p) = 1] w_{n+1} χ±((n+1) mod p)` (`tabSerB rwG quadP/quadM`)

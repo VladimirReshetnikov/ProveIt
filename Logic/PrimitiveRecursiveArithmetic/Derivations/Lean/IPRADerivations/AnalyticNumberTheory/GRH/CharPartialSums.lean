@@ -16,12 +16,11 @@ hypotheses are the bound `χp(c, t) + χm(c, t) ≤ 1` for `c < q` (the `hb` sha
 modulus first. A window starting at `s` is the `Core/SumSplit` tail `offB (perB χ)` read at
 `(n, ⟨s, ⟨q, t⟩⟩)` as `χ((s + n) mod q, t)` (`offPer_at`).
 
-1. **`per_block`**: `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)`. With `perA χ (i, j, x) = χ(j, x)`, the
-   flattened body `BlockSum.flatB (perA χ)` reads `(n, ⟨q, t⟩)` as `χ(n mod q, t)` too, so `BlockSum.flatten`
-   turns the sum into `Σ_{i<M} Σ_{j<q} χ(j, t)`; every row is the full period (`cps_row`) and a sum of `M`
-   equal terms is `M` times the term (`cps_sum_const`, `Core/SumOrder.sum_const_param`).
-2. **`per_rest_le`**: for `r ≤ q`, `Σ_{n<r} χp((qM + n) mod q) + Σ_{n<r} χm((qM + n) mod q) ≤ r`: below `r ≤ q`
-   the residue is `n` (`Multiplicative.rem_eq'`), so each term pair is at most `1` by the bound
+1. **`per_block`**: `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)`. The block sum groups the terms into
+   `M` consecutive windows of length `q`. Each window starts at a multiple of `q` and reads the same rows
+   (`per_aligned_sum`), so the outer sum is `M` times their sum (`cps_sum_const`).
+2. **`per_rest_le`**: when `r ≤ q`, the two windows of length `r` starting at `qM` read the initial `r`
+   rows by the same equality. The pointwise bound on their sum gives a total of at most `r`
    (`Core/SumOrder.sum_le_uniform_bound`).
 3. **`char_partial_le`** (main): `|Σ_{n<x} χp(n mod q) − Σ_{n<x} χm(n mod q)| ≤ q` for every `x`. Division gives
    `x = q · (x div q) + x mod q`; `sum_split` cuts the sum there (`cps_split`); the block parts are equal by 1 and
@@ -89,12 +88,29 @@ theorem perB_at (χ : PTm 2) (i q t : PTm k) :
   rw [inst2_perB]
   exact congrInst2 χ (congrAp2 remF (.eqRefl i) (fst_pair q t)) (snd_pair q t)
 
+/-- Reading a body on a window with offset `s`. -/
+theorem offB_at (f : PTm 2) (i s t : PTm k) :
+    Γ ⊢[PRAAx] inst2 (offB f) i (pairT s t) ≐ inst2 f (s + i) t := by
+  rw [inst2_offB]
+  exact congrInst2 f (congrAdd (fst_pair _ _) (.eqRefl i)) (snd_pair _ _)
+
 /-- The tail reading: `offB (perB χ) (n, ⟨A, ⟨q, t⟩⟩) = χ((A + n) mod q, t)`. -/
 theorem offPer_at (χ : PTm 2) (i A q t : PTm k) :
-    Γ ⊢[PRAAx] inst2 (offB (perB χ)) i (pairT A (pairT q t)) ≐ inst2 χ (rem (A + i) q) t := by
-  rw [inst2_offB]
-  exact (congrInst2 (perB χ) (congrAdd (fst_pair _ _) (.eqRefl i)) (snd_pair _ _)).eqTrans
-    (perB_at χ (A + i) q t)
+    Γ ⊢[PRAAx] inst2 (offB (perB χ)) i (pairT A (pairT q t)) ≐ inst2 χ (rem (A + i) q) t :=
+  (offB_at (perB χ) i A (pairT q t)).eqTrans (perB_at χ (A + i) q t)
+
+/-- A window through one period, starting at a multiple of `q`, reads the initial character rows. -/
+theorem per_aligned_sum (χ : PTm 2) {q r A : PTm k} (M t : PTm k) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (hA : Γ ⊢[PRAAx] A ≐ q * M) (hr : Γ ⊢[PRAAx] le r q) :
+    Γ ⊢[PRAAx] ap2 (sumF (offB (perB χ))) r (pairT A (pairT q t)) ≐ ap2 (sumF χ) r t := by
+  refine sum_congr_bounded _ _ _ _ r (.allI (.impI ?_))
+  simp only [shift_pairT]
+  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
+  have hn : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hr).wk
+  have hAs := Order.shift_eq hA
+  rw [SumPhi.shift_mul'] at hAs
+  exact (offPer_at χ _ _ _ _).eqTrans (congrInst2 χ
+    (Multiplicative.rem_eq' (Common.pos_shift hq).wk (congrAdd hAs.wk (.eqRefl _)) hn) (.eqRefl _))
 
 /-! ## Target 1: whole periods -/
 
@@ -119,17 +135,12 @@ theorem cps_row (χ : PTm 2) (i q t : PTm k) :
 /-- **Target 1**: `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)` for `q ≥ 1`. -/
 theorem per_block (χ : PTm 2) {q : PTm k} (M t : PTm k) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (q * M) (pairT q t) ≐ M * ap2 (sumF χ) q t := by
-  have hflat : Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (M * q) (pairT q t) ≐
-      ap2 (sumF (BlockSum.flatB (perA χ))) (M * q) (pairT q t) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact (perB_at χ _ _ _).eqTrans
-      ((BlockSum.flat_at (perA χ) _ _ _).eqTrans (perA_at χ _ _ _)).eqSymm
   refine (congrAp2 (sumF (perB χ)) (mul_comm q M) (.eqRefl _)).eqTrans
-    (hflat.eqTrans ((BlockSum.flatten (perA χ) hq).eqTrans ?_))
-  refine cps_sum_const (oB (perA χ)) (.allI (.impI ?_))
-  rw [shift_pairT, cps_sh_ap2]
-  exact (oB_at (perA χ) _ _ _).eqTrans (cps_row χ _ _ _)
+    ((BlockSum.block_sum (perB χ) M q (pairT q t)).eqTrans ?_)
+  refine cps_sum_const (BlockSum.blkB (perB χ)) (.allI (.impI ?_))
+  simp only [shift_pairT, cps_sh_ap2]
+  exact (BlockSum.blk_at (perB χ) _ _ _).eqTrans
+    (per_aligned_sum χ (var 0) (Syn.shift t) (Common.pos_shift hq).wk (mul_comm _ _) (le_refl _))
 
 /-! ## Target 2: the incomplete period -/
 
@@ -140,27 +151,11 @@ theorem per_rest_le (χp χm : PTm 2) {q t r : PTm k} (M : PTm k) (hq : Γ ⊢[P
     (hr : Γ ⊢[PRAAx] le r q) :
     Γ ⊢[PRAAx] le (ap2 (sumF (offB (perB χp))) r (pairT (q * M) (pairT q t)) +
       ap2 (sumF (offB (perB χm))) r (pairT (q * M) (pairT q t))) r := by
-  have s : Γ ⊢[PRAAx] ap2 (sumF (addBody (offB (perB χp)) (offB (perB χm)))) r (pairT (q * M) (pairT q t)) ≐
-      ap2 (sumF (offB (perB χp))) r (pairT (q * M) (pairT q t)) +
-        ap2 (sumF (offB (perB χm))) r (pairT (q * M) (pairT q t)) :=
-    sum_add (offB (perB χp)) (offB (perB χm)) r (pairT (q * M) (pairT q t))
-  have u : Γ ⊢[PRAAx] le (ap2 (sumF (addBody (offB (perB χp)) (offB (perB χm)))) r
-      (pairT (q * M) (pairT q t))) (r * succ zero) := by
-    refine sum_le_uniform_bound (addBody (offB (perB χp)) (offB (perB χm))) (.allI (.impI ?_))
-    rw [cps_sh_one, inst2_addBody]
-    simp only [shift_pairT, SumPhi.shift_mul']
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
-    have hq' : Δ ⊢[PRAAx] Syn.shift q ≐ succ (pred (Syn.shift q)) := (Common.pos_shift hq).wk
-    have hr' : Δ ⊢[PRAAx] le (Syn.shift r) (Syn.shift q) := (Order.shift_le hr).wk
-    have hn : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 hr'
-    have hrem : Δ ⊢[PRAAx] rem (Syn.shift q * Syn.shift M + var 0) (Syn.shift q) ≐ var 0 :=
-      Multiplicative.rem_eq' hq' (.eqRefl (Syn.shift q * Syn.shift M + var 0)) hn
-    have read (χ : PTm 2) : Δ ⊢[PRAAx] inst2 (offB (perB χ)) (var 0)
-        (pairT (Syn.shift q * Syn.shift M) (pairT (Syn.shift q) (Syn.shift t))) ≐
-        inst2 χ (var 0) (Syn.shift t) :=
-      (offPer_at χ _ _ _ _).eqTrans (congrInst2 χ hrem (.eqRefl _))
-    exact le_congr (congrAdd (read χp) (read χm)).eqSymm (.eqRefl _) (Prf.impE hb.allOpen.wk hn)
-  exact le_congr s (Common.mul_one_right r) u
+  have e := congrAdd (per_aligned_sum χp M t hq (.eqRefl _) hr) (per_aligned_sum χm M t hq (.eqRefl _) hr)
+  refine le_congr (e.eqTrans (sum_add χp χm r t).eqSymm).eqSymm (Common.mul_one_right r) ?_
+  refine sum_le_uniform_bound (addBody χp χm) (.allI (.impI ?_))
+  rw [cps_sh_one, inst2_addBody]
+  exact .impE hb.allOpen.wk (lt_of_lt_of_le Prf.hyp0 (Order.shift_le hr).wk)
 
 /-! ## Target 3: every prefix -/
 
@@ -171,12 +166,16 @@ theorem cps_split (χ : PTm 2) {q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred 
   refine (congrAp2 (sumF (perB χ)) (div_mod_at (x := x) hq).andE₁ (.eqRefl _)).eqTrans ?_
   exact (sum_split (perB χ) _ _ _).eqTrans (congrAdd (per_block χ (quo x q) t hq) (.eqRefl _))
 
+/-- Dropping a common additive term preserves a bound on the distance. -/
+theorem cps_absd_cancel {U V A B X c : PTm k} (eU : Γ ⊢[PRAAx] U ≐ A + X) (eV : Γ ⊢[PRAAx] V ≐ B + X)
+    (h : Γ ⊢[PRAAx] le (absd A B) c) : Γ ⊢[PRAAx] le (absd U V) c :=
+  le_trans (le_congr (cps_absd_congr eU eV).eqSymm (.eqRefl _) (AbsDiff.absd_shift A B X)) h
+
 /-- `P = B + u`, `M = B + v`, `u + v ≤ r ≤ c` give `|P − M| ≤ c`. -/
 theorem cps_absd_rest {P M B u v r c : PTm k} (eP : Γ ⊢[PRAAx] P ≐ B + u) (eM : Γ ⊢[PRAAx] M ≐ B + v)
-    (huv : Γ ⊢[PRAAx] le (u + v) r) (hr : Γ ⊢[PRAAx] le r c) : Γ ⊢[PRAAx] le (absd P M) c := by
-  have e := cps_absd_congr (eP.eqTrans (add_comm B u)) (eM.eqTrans (add_comm B v))
-  have h := Common.add_le_add (Γ := Γ) (Common.monus_le_self u v) (Common.monus_le_self v u)
-  exact le_congr e.eqSymm (.eqRefl _) (le_trans (AbsDiff.absd_shift u v B) (le_trans h (le_trans huv hr)))
+    (huv : Γ ⊢[PRAAx] le (u + v) r) (hr : Γ ⊢[PRAAx] le r c) : Γ ⊢[PRAAx] le (absd P M) c :=
+  cps_absd_cancel (eP.eqTrans (add_comm B u)) (eM.eqTrans (add_comm B v))
+    (le_trans (Common.add_le_add (Common.monus_le_self u v) (Common.monus_le_self v u)) (le_trans huv hr))
 
 /-- **Target 3**: for a real character modulo `q ≥ 1` with parts of equal period sums,
 `|Σ_{n<x} χp(n mod q, t) − Σ_{n<x} χm(n mod q, t)| ≤ q` for every `x`. -/
