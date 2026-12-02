@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PhiTwo
+import IPRADerivations.Foundations.StrongInduction
 
 /-!
 # The sharp lower bound `φ(n)² ≥ n` for `n ∉ {2, 6}`
@@ -192,20 +193,10 @@ theorem d2_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF o2B) N x ≐ zero) :
   exact (congrMul (.eqRefl _) ((Common.congrSg l).eqTrans sg_zero)).eqTrans
     (mul_zero _)
 
-private abbrev o2F : Fm PTm 2 := ap2 (sumF o2B) (var 0) (var 1) ≐ zero
-
-private theorem o2₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] o2F := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · exact (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 (d2_step Prf.hyp0)).eqTrans (add_zero _))
-
 /-- `φ(m)² ≥ 2m` for odd `m ∉ {1, 3}`. -/
 theorem phi_sq_odd2 {M : PTm n} (hodd : Γ ⊢[PRAAx] rem M two ≐ one) (h1 : Γ ⊢[PRAAx] neg (M ≐ one))
     (h3 : Γ ⊢[PRAAx] neg (M ≐ three)) : Γ ⊢[PRAAx] le (two * M) (phi M * phi M) := by
-  have h := inst (Γ := Γ) o2₀ (![succ M, zero] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  exact o2_read hodd h1 h3 (sum_zero_elim_last o2B h)
+  exact o2_read hodd h1 h3 (strong_ind o2B (fun _ _ h => d2_step h) M zero)
 
 /-! ## `φ(n)² ≥ n` for `n ∉ {2, 6}` -/
 

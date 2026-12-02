@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.TotientCorollaries
+import IPRADerivations.Foundations.StrongInduction
 
 /-!
 # The elementary lower bound `2 φ(n)² ≥ n`
@@ -152,19 +153,9 @@ theorem ob_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF obB) N x ≐ zero) :
   exact (congrMul (.eqRefl _) ((Common.congrSg hle).eqTrans sg_zero)).eqTrans
     (mul_zero _)
 
-private abbrev obF : Fm PTm 2 := ap2 (sumF obB) (var 0) (var 1) ≐ zero
-
-private theorem ob₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] obF := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · exact (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 (ob_step Prf.hyp0)).eqTrans (add_zero _))
-
 /-- `φ(n)² ≥ n` for odd `n`. -/
 theorem phi_sq_odd {N : PTm n} (hodd : Γ ⊢[PRAAx] rem N two ≐ one) : Γ ⊢[PRAAx] le N (phi N * phi N) := by
-  have h := inst (Γ := Γ) ob₀ (![succ N, zero] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  have z := sum_zero_elim_last obB h
+  have z := strong_ind (Γ := Γ) obB (fun _ _ h => ob_step h) N zero
   rw [inst2_ob] at z
   exact PhiDivides.sg_zero_inv ((one_mul _).eqSymm.eqTrans ((congrMul hodd.eqSymm (.eqRefl _)).eqTrans z))
 

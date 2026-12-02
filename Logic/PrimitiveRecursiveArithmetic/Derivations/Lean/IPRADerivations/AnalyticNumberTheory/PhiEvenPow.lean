@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Valuation
+import IPRADerivations.Foundations.StrongInduction
 import IPRADerivations.Core.SumSplit
 
 /-!
@@ -330,22 +331,11 @@ theorem ev_step {N x : PTm n} (hV : Γ ⊢[PRAAx] ap2 (sumF evB) N x ≐ zero) :
     · have hr0 := r_zero_of_none (Prf.hyp0 : (le (succ N) (wit N) :: (N ≐ succ (pred N)) :: Γ) ⊢[PRAAx] _)
       exact (congrAp2 remF (.eqRefl _) ((congrAp2 powF hr0 (.eqRefl _)).eqTrans (pw_zero _))).eqTrans (rem_one _)
 
-/-- Variables: `0 = N`, `1 = x`. -/
-private abbrev evF : Fm PTm 2 := ap2 (sumF evB) (var 0) (var 1) ≐ zero
-
-private theorem ev₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] evF := by
-  ipra_ind [subst_ap2]
-  · exact sum_zero _ _
-  · refine (sum_succ' _ _ _).eqTrans ((congrAdd Prf.hyp0 ?_).eqTrans (add_zero _))
-    rw [inst2_ev]
-    exact (Common.congrSg (ev_step Prf.hyp0)).eqTrans sg_zero
-
 /-- `thm:phi-even` (second part) at an arbitrary `n`: `2^{r(n)} ∣ φ(n)`. -/
 theorem phi_even_pow_at (N : PTm n) : Γ ⊢[PRAAx] dvd (pw two (oddR N)) (phi N) := by
-  have h := inst (Γ := Γ) ev₀ (![succ N, zero] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  have z := sum_zero_elim_last evB h
+  have z := strong_ind (Γ := Γ) evB (fun _ _ h => by
+    rw [inst2_ev]
+    exact (Common.congrSg (ev_step h)).eqTrans sg_zero) N zero
   rw [inst2_ev] at z
   exact PhiDivides.sg_zero_inv z
 
