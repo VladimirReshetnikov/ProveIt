@@ -35,9 +35,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos not_dvd_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (lpf_prime' lpf_dvd' one_le_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveCriterion (lpf_sq_le prime_of_lpf_eq)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveCriterion (prime_or_small_factor)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos val_pri)
-open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ isP_small congrPc)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ isP_small congrPc pc_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialThree (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB)
 open LeanProofs.IPRA.AnalyticNumberTheory.LegendreSieve (wB coB inst2_coB legendre_sieve)
@@ -54,8 +54,7 @@ theorem sz_alg {z q d : PTm n} (e : Γ ⊢[PRAAx] z ≐ q + d) : Γ ⊢[PRAAx] s
 /-- A prime `q ≤ z` divides `P(z)`. -/
 theorem dvd_pri {q z : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] le q z) : Γ ⊢[PRAAx] dvd q (pri z) := by
   have hq2 := prime_two hq
-  have m1 : Γ ⊢[PRAAx] monus (succ z) q ≐ succ (monus z q) := monus_of_eq (sz_alg (eq_add_of_le h))
-  have v : Γ ⊢[PRAAx] val q (pri z) ≐ one := (val_pri hq z).eqTrans ((congrSg m1).eqTrans (sg_succ _))
+  have v := (val_pri hq z).eqTrans (Totatives.sg_lt (Order.succ_le_succ h))
   have d := dvd_of_le_val (m := pri z) (t := one) hq2 (le_congr (.eqRefl _) v.eqSymm (le_refl one))
   exact (congrAp2 remF (.eqRefl _) (pw_one q).eqSymm).eqTrans d
 
@@ -99,19 +98,14 @@ theorem surv_prime {m z : PTm n} (hp : Γ ⊢[PRAAx] prime m) (hz : Γ ⊢[PRAAx
 /-- A composite `m < (z + 1)²` is not a survivor. -/
 theorem surv_comp {m z : PTm n} (h2 : Γ ⊢[PRAAx] le two m) (hI : Γ ⊢[PRAAx] isP m ≐ zero)
     (hB : Γ ⊢[PRAAx] lt m (succ z * succ z)) : Γ ⊢[PRAAx] eqb (gcd m (pri z)) one ≐ zero := by
-  have hne : Γ ⊢[PRAAx] neg (lpf m ≐ m) :=
-    .impI (one_ne_zero _ ((isP_of_prime (prime_of_lpf_eq h2.wk Prf.hyp0)).eqSymm.eqTrans hI.wk))
-  have sq := lpf_sq_le h2 hne
-  have hq := lpf_prime' h2
-  have hqz : Γ ⊢[PRAAx] le (lpf m) z := by
-    refine .orE (lt_or_le z (lpf m)) ?_ Prf.hyp0
-    have hl : (lt z (lpf m) :: Γ) ⊢[PRAAx] le (succ z) (lpf m) := Prf.hyp0
-    have sq' := sq.wk (ψ := lt z (lpf m))
-    have hB' := hB.wk (ψ := lt z (lpf m))
-    have bad : (lt z (lpf m) :: Γ) ⊢[PRAAx] le one zero := by
-      ipra_le sl hB' + sl sq' + sl hl * (𝔞 (lpf m) + 𝔞 z + 1)
-    exact lt_zero_absurd _ bad
-  exact not_coprime hq (lpf_dvd' h2) (dvd_pri hq hqz)
+  refine .orE (prime_or_small_factor h2) ?_ ?_
+  · exact one_ne_zero _ ((isP_of_prime Prf.hyp0).eqSymm.eqTrans hI.wk)
+  · let composite := prime (lpf m) ⋏ (dvd (lpf m) m ⋏ le (lpf m * lpf m) m)
+    have cert : composite :: Γ ⊢[PRAAx] composite := Prf.hyp0
+    have hqz : composite :: Γ ⊢[PRAAx] le (lpf m) z := by
+      refine .orE (lt_or_le z (lpf m)) ?_ Prf.hyp0
+      exact le_lt_absurd _ (le_trans (le_mul_mono Prf.hyp0 Prf.hyp0) cert.andE₂.andE₂.wk) hB.wk.wk
+    exact not_coprime cert.andE₁ cert.andE₂.andE₁ (dvd_pri cert.andE₁ hqz)
 
 /-! ## The minimum and the step -/
 
@@ -122,10 +116,14 @@ theorem mn_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] mn a b �
   (congrMonus (.eqRefl a) h).eqTrans (monus_zero a)
 
 theorem mn_ge {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx] mn a b ≐ b :=
-  monus_of_eq ((eq_add_of_le h).eqTrans (add_comm _ _))
+  Common.monus_monus_of_le h
 
 theorem pc_one : Γ ⊢[PRAAx] pc (one : PTm n) ≐ zero :=
   (pc_succ zero).eqTrans ((congrAdd pc_zero (isP_small (le_refl one))).eqTrans (zero_add zero))
+
+private theorem pc_mn_zero {a b : PTm n} (h : Γ ⊢[PRAAx] pc a ≐ zero) :
+    Γ ⊢[PRAAx] pc (mn a b) ≐ zero :=
+  le_antisymm (le_congr (.eqRefl _) h (pc_mono (Common.monus_le_self _ _))) (zero_le _)
 
 theorem pt0_alg {T M' E I M : PTm n} (a : Γ ⊢[PRAAx] T ≐ one) (b : Γ ⊢[PRAAx] M' ≐ zero)
     (c : Γ ⊢[PRAAx] E ≐ one) (d : Γ ⊢[PRAAx] I ≐ zero) (e : Γ ⊢[PRAAx] M ≐ zero) :
@@ -150,23 +148,12 @@ theorem pt_step {x z : PTm n} (hB : Γ ⊢[PRAAx] lt (succ x) (succ z * succ z))
     let C : List (Fm PTm n) := (x ≐ zero) :: Γ
     have h0 : C ⊢[PRAAx] x ≐ zero := Prf.hyp0
     have e1 : C ⊢[PRAAx] succ x ≐ one := congrSucc h0
-    have hpos : C ⊢[PRAAx] succ x ≐ succ (pred (succ x)) := congrSucc (pred_succ x).eqSymm
     have T1 : C ⊢[PRAAx] eqb (gcd (succ x) (pri z)) one ≐ one :=
-      eqb_of_eq (eq_one_of_dvd_one (gcd_pos hpos) (dvd_congr e1 (Prf.andE₁ (gcd_dvd' (b := pri z) hpos))))
+      eqb_of_eq ((DiophantineNumberTheory.QuarticStep.congrGcd e1 (.eqRefl _)).eqTrans (PowerResidue.gcd_one_left _))
     have E1 : C ⊢[PRAAx] eqb (succ x) one ≐ one := eqb_of_eq e1
     have I0 : C ⊢[PRAAx] isP (succ x) ≐ zero := isP_small (le_congr e1.eqSymm (.eqRefl _) (le_refl one))
-    have M0 : C ⊢[PRAAx] pc (mn x z) ≐ zero :=
-      (congrPc ((congrMonus h0 (.eqRefl _)).eqTrans (zero_monus _))).eqTrans pc_zero
-    have M1 : C ⊢[PRAAx] pc (mn (succ x) z) ≐ zero := by
-      refine .orE (zero_or_succ z) ?_ ?_
-      · have z0 : ((z ≐ zero) :: C) ⊢[PRAAx] z ≐ zero := Prf.hyp0
-        have a : ((z ≐ zero) :: C) ⊢[PRAAx] mn (succ x) z ≐ zero :=
-          (congrMonus (.eqRefl _) ((congrMonus (.eqRefl _) z0).eqTrans (monus_zero _))).eqTrans (monus_self _)
-        exact (congrPc a).eqTrans pc_zero
-      · have zp : ((z ≐ succ (pred z)) :: C) ⊢[PRAAx] z ≐ succ (pred z) := Prf.hyp0
-        have l : ((z ≐ succ (pred z)) :: C) ⊢[PRAAx] le (succ x) z :=
-          le_congr e1.wk.eqSymm (.eqRefl _) (one_le_pos zp)
-        exact (congrPc ((mn_le l).eqTrans e1.wk)).eqTrans pc_one
+    have M0 := pc_mn_zero (b := z) ((congrPc h0).eqTrans pc_zero)
+    have M1 := pc_mn_zero (b := z) ((congrPc e1).eqTrans pc_one)
     exact pt0_alg T1 M1 E1 I0 M0
   · -- `m ≥ 2`
     let C : List (Fm PTm n) := (x ≐ succ (pred x)) :: Γ
@@ -194,13 +181,8 @@ theorem pt_step {x z : PTm n} (hB : Γ ⊢[PRAAx] lt (succ x) (succ z * succ z))
       have mb : D ⊢[PRAAx] pc (mn x z) ≐ pc x := congrPc (mn_le (le_trans (le_succ_self x) hl))
       exact pt2_alg T0 ma E0.wk mb
 
-theorem sg_step (x : PTm n) : Γ ⊢[PRAAx] sg x + eqb (succ x) one ≐ one := by
-  refine .orE (zero_or_succ x) ?_ ?_
-  · have h0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    exact (congrAdd ((congrSg h0).eqTrans sg_zero) (eqb_of_eq (congrSucc h0))).eqTrans (zero_add one)
-  · have hx : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
-    exact (congrAdd ((congrSg hx).eqTrans (sg_succ _))
-      (eqb_zero_of_gt (Order.succ_le_succ (one_le_pos hx)))).eqTrans (add_zero one)
+theorem sg_step (x : PTm n) : Γ ⊢[PRAAx] sg x + eqb (succ x) one ≐ one :=
+  (add_comm _ _).eqTrans (SummatoryPhi.eqb_sg x)
 
 theorem fin_alg {U' U s1 T M' E I M sx px px' : PTm n} (a : Γ ⊢[PRAAx] U' ≐ U + s1 * T)
     (b : Γ ⊢[PRAAx] s1 ≐ one) (c : Γ ⊢[PRAAx] T + M' ≐ (E + I) + M) (d : Γ ⊢[PRAAx] U + M ≐ sx + px)
