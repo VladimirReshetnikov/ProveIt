@@ -48,6 +48,15 @@ theorem shf_topGap (p w N : PTm k) :
     Syn.shift (topGap p w N) = topGap (Syn.shift p) (Syn.shift w) (Syn.shift N) := by
   simp only [topGap, Search.mu, Syn.shift, subst_ap2, subst_pairT]
 
+theorem shf_wdeg (p w N : PTm k) :
+    Syn.shift (wdeg p w N) = wdeg (Syn.shift p) (Syn.shift w) (Syn.shift N) := by
+  simp only [wdeg, sh_monus, shift_succ'', shf_topGap]
+
+theorem deg_above_wdeg {p w N j : PTm k} (hg : Γ ⊢[PRAAx] lt (topGap p w N) N)
+    (hj : Γ ⊢[PRAAx] lt (wdeg p w N) j) (hN : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] coef p w j ≐ zero :=
+  deg_above (le_congr (Common.monus_succ_of_lt hg).eqSymm (.eqRefl _) hj) hN
+
 /-- Every remainder of long division is a word of length `d + K`. -/
 theorem remAt_lt (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hA : Γ ⊢[PRAAx] lt A (pw p (d + K)))
     (u : PTm k) : Γ ⊢[PRAAx] lt (remAt p d K D A u) (pw p (d + K)) := by
@@ -143,6 +152,16 @@ theorem top_conv {p u e D s N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : 
   · exact congrMul (Common.congrEqb (fst_pair _ _).eqSymm (.eqRefl _))
       ((cfB_at _ _ _).eqSymm.eqTrans (congrInst2 cfB (.eqRefl _) (snd_pair _ _).eqSymm))
 
+/-- Multiplication by a monic word copies the leading coefficient to the shifted index. -/
+theorem pmul_monic_top {p u e D s N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p e)) (hsN : Γ ⊢[PRAAx] lt (s + e) N)
+    (hz : Γ ⊢[PRAAx] Fm.all (lt (Syn.shift s) (var 0) ⟶
+      (lt (var 0) (Syn.shift N) ⟶ (coef (Syn.shift p) (Syn.shift u) (var 0) ≐ zero)))) :
+    Γ ⊢[PRAAx] coef p (pmul p N u (fullWord p e D)) (s + e) ≐ coef p u s := by
+  have hp := le_trans le_one_two hp2
+  exact (pmul_coef _ _ _ _ hp hsN).eqTrans
+    ((congrAp2 remF (top_conv hp2 hD hsN hz) (.eqRefl _)).eqTrans (rem_rem' _ (Common.pos_of_one_le hp)))
+
 /-! ## `(B − Q) · F = R` -/
 
 /-- From `R + Q · F = A` and `B · F = A`: `(B − Q) · F = R`. -/
@@ -164,16 +183,21 @@ theorem sub_mul_eq (p N : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) {R Q F A 
 /-- The difference `B − Q` of a cofactor and the quotient of long division. -/
 abbrev dvU (p e K D A B : PTm k) : PTm k := padd p (e + K) B (pneg p (e + K) (divQuot p e K D A))
 
+/-- The coefficient of a difference is zero when both input coefficients are zero. -/
+theorem sub_coef_zero {p N B Q j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hj : Γ ⊢[PRAAx] lt j N)
+    (hB : Γ ⊢[PRAAx] coef p B j ≐ zero) (hQ : Γ ⊢[PRAAx] coef p Q j ≐ zero) :
+    Γ ⊢[PRAAx] coef p (padd p N B (pneg p N Q)) j ≐ zero := by
+  have hq : Γ ⊢[PRAAx] coef p (pneg p N Q) j ≐ zero :=
+    (psmul_coef p N _ Q hp hj).eqTrans
+    ((congrAp2 remF ((congrMul (.eqRefl _) hQ).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hp))
+  exact (padd_coef _ _ _ _ hp hj).eqTrans
+    ((congrAp2 remF ((congrAdd hB hq).eqTrans (add_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hp))
+
 /-- `B − Q` has no coefficient at or above `K`. -/
 theorem sub_high {p N K B Q j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hB : Γ ⊢[PRAAx] lt B (pw p K))
     (hQ : Γ ⊢[PRAAx] lt Q (pw p K)) (hj₁ : Γ ⊢[PRAAx] le K j) (hj₂ : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] coef p (padd p N B (pneg p N Q)) j ≐ zero := by
-  have hq : Γ ⊢[PRAAx] coef p (pneg p N Q) j ≐ zero :=
-    (psmul_coef _ _ _ _ hp hj₂).eqTrans ((congrAp2 remF ((congrMul (.eqRefl _) (coef_high_zero hp hQ hj₁)).eqTrans
-      (mul_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hp))
-  refine (padd_coef _ _ _ _ hp hj₂).eqTrans ?_
-  refine (congrAp2 remF ((congrAdd (coef_high_zero hp hB hj₁) hq).eqTrans (add_zero _)) (.eqRefl _)).eqTrans ?_
-  exact rem_zero_left hp
+    Γ ⊢[PRAAx] coef p (padd p N B (pneg p N Q)) j ≐ zero :=
+  sub_coef_zero hp hj₂ (coef_high_zero hp hB hj₁) (coef_high_zero hp hQ hj₁)
 
 /-- A degree at or above `K` contradicts `sub_high`. -/
 theorem high_contra {p N K B Q : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hB : Γ ⊢[PRAAx] lt B (pw p K))
@@ -188,10 +212,8 @@ theorem top_contra {p e K D A B : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD 
     (hgN : Γ ⊢[PRAAx] lt (topGap p (dvU p e K D A B) (e + K)) (e + K))
     (hsK : Γ ⊢[PRAAx] lt (wdeg p (dvU p e K D A B) (e + K)) K) : Γ ⊢[PRAAx] Fm.bot := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hM := Common.pos_of_one_le hp
-  have hsN : Γ ⊢[PRAAx] lt (wdeg p (dvU p e K D A B) (e + K) + e) (e + K) := by
-    show Γ ⊢[PRAAx] le (succ (wdeg p (dvU p e K D A B) (e + K) + e)) (e + K)
-    ipra_le sl hsK
+  have hsN : Γ ⊢[PRAAx] lt (wdeg p (dvU p e K D A B) (e + K) + e) (e + K) :=
+    le_congr (succ_add _ _) (add_comm _ _) (add_le_add_right e hsK)
   -- Above the degree, below `e + K`, the coefficients of `U` vanish.
   have hz : Γ ⊢[PRAAx] Fm.all (lt (Syn.shift (wdeg p (dvU p e K D A B) (e + K))) (var 0) ⟶
       (lt (var 0) (Syn.shift (e + K)) ⟶
@@ -199,18 +221,12 @@ theorem top_contra {p e K D A B : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD 
     have hGs := Order.shift_lt hgN
     rw [shf_topGap] at hGs
     refine .allI ?_
-    simp only [sh_monus, shift_succ'', shf_topGap]
-    refine .impI (.impI ?_)
-    exact deg_above (le_congr (Common.monus_succ_of_lt hGs.wk.wk).eqSymm (.eqRefl _) Prf.hyp1) Prf.hyp0
-  have hc₁ : Γ ⊢[PRAAx] coef p (pmul p (e + K) (dvU p e K D A B) (fullWord p e D))
-      (wdeg p (dvU p e K D A B) (e + K) + e) ≐ coef p (dvU p e K D A B) (wdeg p (dvU p e K D A B) (e + K)) :=
-    (pmul_coef _ _ _ _ hp hsN).eqTrans ((congrAp2 remF (top_conv hp2 hD hsN hz) (.eqRefl _)).eqTrans
-      (rem_rem' _ hM))
-  have hse : Γ ⊢[PRAAx] le e (wdeg p (dvU p e K D A B) (e + K) + e) :=
-    le_congr (.eqRefl _) (add_comm _ _) (le_add_right e _)
+    rw [shf_wdeg]
+    exact .impI (.impI (deg_above_wdeg hGs.wk.wk Prf.hyp1 Prf.hyp0))
+  have hc₁ := pmul_monic_top hp2 hD hsN hz
   have hc₂ : Γ ⊢[PRAAx] coef p (pmul p (e + K) (dvU p e K D A B) (fullWord p e D))
       (wdeg p (dvU p e K D A B) (e + K) + e) ≐ zero :=
-    (coef_congr (.eqRefl _) hUF (.eqRefl _)).eqTrans (rem_final_zero p e K D A hp hse hsN)
+    (coef_congr (.eqRefl _) hUF (.eqRefl _)).eqTrans (rem_final_zero p e K D A hp (le_add_left e _) hsN)
   exact .impE (deg_top hgN) (hc₁.eqSymm.eqTrans hc₂)
 
 /-- Division of a multiple of the monic `F` leaves no remainder. -/

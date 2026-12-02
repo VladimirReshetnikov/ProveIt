@@ -86,39 +86,6 @@ theorem pmul_low {p N a b u v : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     Γ ⊢[PRAAx] lt (pmul p N a b) (pw p (u + v)) :=
   pmul_low_of_le_succ hp ha hb (le_succ_self _) huv
 
-/-- Scalar multiples keep a word below `p^w`, `w ≤ N`. -/
-theorem psmul_low {p N c a w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p w))
-    (hw : Γ ⊢[PRAAx] le w N) : Γ ⊢[PRAAx] lt (psmul p N c a) (pw p w) := by
-  refine lt_of_high hp (psmul_lt _ _ _ _ hp) hw ?_
-  have e : Syn.shift (psmul p N c a) = psmul (Syn.shift p) (Syn.shift N) (Syn.shift c) (Syn.shift a) :=
-    shift_four smulProg p N c a
-  rw [e]
-  have hps : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  have has := Order.shift_lt ha
-  rw [shf_pw] at has
-  exact (psmul_coef _ _ _ _ hps Prf.hyp1).eqTrans ((congrAp2 remF ((congrMul (.eqRefl _)
-    (coef_high_zero hps has.wk.wk Prf.hyp0)).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (rem_zero_left hps))
-
-theorem pneg_low {p N a w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p w))
-    (hw : Γ ⊢[PRAAx] le w N) : Γ ⊢[PRAAx] lt (pneg p N a) (pw p w) :=
-  psmul_low hp ha hw
-
-/-- Sums keep words below `p^w`, `w ≤ N`. -/
-theorem padd_low {p N a b w : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha : Γ ⊢[PRAAx] lt a (pw p w))
-    (hb : Γ ⊢[PRAAx] lt b (pw p w)) (hw : Γ ⊢[PRAAx] le w N) : Γ ⊢[PRAAx] lt (padd p N a b) (pw p w) := by
-  refine lt_of_high hp (padd_lt _ _ _ _ hp) hw ?_
-  rw [shf_padd]
-  have hps : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  have has := Order.shift_lt ha
-  rw [shf_pw] at has
-  have hbs := Order.shift_lt hb
-  rw [shf_pw] at hbs
-  exact (padd_coef _ _ _ _ hps Prf.hyp1).eqTrans ((congrAp2 remF ((congrAdd
-    (coef_high_zero hps has.wk.wk Prf.hyp0) (coef_high_zero hps hbs.wk.wk Prf.hyp0)).eqTrans (add_zero _))
-    (.eqRefl _)).eqTrans (rem_zero_left hps))
-
 /-- `(a + b) + (c + d) = (a + c) + (b + d)`. -/
 theorem padd_swap (p N : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (a b c d : PTm k) :
     Γ ⊢[PRAAx] padd p N (padd p N a b) (padd p N c d) ≐ padd p N (padd p N a c) (padd p N b d) := by
@@ -155,16 +122,6 @@ theorem rmod_congr_arg {p N d D A A' : PTm k} (h : Γ ⊢[PRAAx] A ≐ A') :
 
 theorem width_eq {d N : PTm k} (hdN : Γ ⊢[PRAAx] le d N) : Γ ⊢[PRAAx] d + monus N d ≐ N :=
   (eq_add_of_le hdN).eqSymm
-
-/-- Every remainder of a dividend below `p^{d+K}` lies below `p^d`. -/
-theorem rem_lt_low (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hA : Γ ⊢[PRAAx] lt A (pw p (d + K))) :
-    Γ ⊢[PRAAx] lt (remAt p d K D A K) (pw p d) := by
-  refine lt_of_high hp (remAt_lt p d K D A hp hA K) (le_add_right d K) ?_
-  rw [shf_remAt]
-  simp only [shf_add]
-  have hps : (le (Syn.shift d) (var 0) :: lt (var 0) (Syn.shift d + Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
-  exact rem_final_zero (Syn.shift p) (Syn.shift d) (Syn.shift K) (Syn.shift D) (Syn.shift A) hps Prf.hyp0 Prf.hyp1
 
 section
 variable {p N d D : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx] lt D (pw p d))
