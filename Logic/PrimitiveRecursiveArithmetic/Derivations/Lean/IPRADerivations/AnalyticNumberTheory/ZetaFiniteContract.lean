@@ -24,6 +24,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract
 
 open_ipra exports
 open LeanProofs.IPRA.Probability.FiniteCauchySchwarz (dist dist_sq)
+open LeanProofs.IPRA.Foundations.BoundedReflection (ex_intro ex_elim ex_least one_ne_zero zero_of_compl_ne)
 
 set_option autoImplicit false
 
@@ -122,21 +123,15 @@ theorem le_pow_self (x : PTm n) : Γ ⊢[PRAAx] le x (pw two x) :=
 theorem clog_spec (x : PTm n) : Γ ⊢[PRAAx] le x (pw two (clog x)) ⋏ le (clog x) x := by
   have hfit : Γ ⊢[PRAAx] neg (inst2 fitB x x ≐ zero) := by
     rw [inst2_fitB]
-    refine .impI ?_
-    have h0 : ((monus one (monus x (pw two x)) ≐ zero) :: Γ) ⊢[PRAAx] monus x (pw two x) ≐ zero := le_pow_self x
-    exact LeanProofs.IPRA.Foundations.BoundedReflection.one_ne_zero _
-      ((monus_zero one).eqSymm.eqTrans ((congrMonus (.eqRefl _) h0).eqSymm.eqTrans Prf.hyp0))
-  have ex := LeanProofs.IPRA.Foundations.BoundedReflection.ex_intro fitB hfit (le_refl (succ x))
-  have el := LeanProofs.IPRA.Foundations.BoundedReflection.ex_elim fitB ex
-  have hne := Prf.andE₂ el
+    exact .impI (one_ne_zero _ ((Common.monus_one_of_zero (le_pow_self x)).eqSymm.eqTrans Prf.hyp0))
+  have el := ex_elim fitB (ex_intro fitB hfit (le_refl (succ x)))
+  have hne := el.andE₂
   rw [inst2_fitB] at hne
-  refine .andI ?_ (Order.le_of_lt_succ el.andE₁)
-  refine .orE (lt_or_le (pw two (clog x)) x) ?_ Prf.hyp0
-  exact .botE _ (.impE hne.wk (Common.one_le_monus_of_lt _ _ Prf.hyp0))
+  exact .andI (zero_of_compl_ne hne) (Order.le_of_lt_succ el.andE₁)
 
 /-- `j < λ(x)` gives `2^j < x`. -/
 theorem clog_least {j x : PTm n} (hj : Γ ⊢[PRAAx] lt j (clog x)) : Γ ⊢[PRAAx] lt (pw two j) x := by
-  have z := LeanProofs.IPRA.Foundations.BoundedReflection.ex_least fitB hj
+  have z := ex_least fitB hj
   rw [inst2_fitB] at z
   exact LeanProofs.IPRA.Foundations.IntervalPacking.lt_of_monus_pos z
 

@@ -14,7 +14,7 @@ The packet's proof is the pointwise telescoping inequality `1/n^s ≤ 1/(n−1)^
 difference of powers. Here `s = t + 1` with `t = u + 1 ≥ 1`, and the rationals are cleared by a common numerator `F`
 (for instance `F = (M!)^s`, which makes every quotient below exact):
 
-* `key`: `m^t (m + 2) ≤ (m + 1)^{t+1}` for `t ≥ 1` (induction on `t`);
+* `key`: `m^t (m + 2) ≤ (m + 1)^{t+1}` for `t ≥ 1` (scaled from `t = 1`);
 * **`pt`**: for `m ≥ 1`, `n = m + 1` and `n^t ∣ F`, `m^t ∣ F`: `⌊F/n^s⌋ + F/n^t ≤ F/m^t`, the cleared form of
   `1/n^s ≤ 1/(n−1)^{s−1} − 1/n^{s−1}`. The proof multiplies by `n · m^t · n^t` and uses the certificate
   `n (n^t F − m^t F − n^t m^t Q) = F (n^{t+1} − m^t (n + 1)) + m^t (F − n^{t+1} Q)`;
@@ -31,7 +31,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ZetaTail
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos dvd_fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base pw_dvd_exp)
+open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base_exp)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
@@ -83,9 +83,11 @@ theorem core_mul {m u F Q : PTm n}
 
 theorem conv_alg {X Y Q Gn Gm F : PTm n} (e1 : Γ ⊢[PRAAx] F ≐ X * Gn) (e2 : Γ ⊢[PRAAx] F ≐ Y * Gm) :
     (Γ ⊢[PRAAx] X * Y * Q + Y * F ≐ (X * Y) * (Q + Gn)) ∧ (Γ ⊢[PRAAx] X * F ≐ (X * Y) * Gm) := by
-  have a := natEq e1; have b := natEq e2
-  exact ⟨by apply deriveNat; ipra_simps; linear_combination 𝔞 Y * a,
-    by ipra_lc 𝔞 X * b⟩
+  have left : Γ ⊢[PRAAx] Y * F ≐ (X * Y) * Gn :=
+    (congrMul (.eqRefl _) e1).eqTrans
+      ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (mul_comm _ _) (.eqRefl _)))
+  exact ⟨(congrAdd (.eqRefl _) left).eqTrans (LeanProofs.IPRA.mul_add _ _ _).eqSymm,
+    (congrMul (.eqRefl _) e2).eqTrans (mul_assoc _ _ _).eqSymm⟩
 
 /-- **The pointwise inequality**: for `m ≥ 1`, `n = m + 1`, `t = u + 1`, `n^t ∣ F` and `m^t ∣ F`,
 `⌊F/n^{t+1}⌋ + F/n^t ≤ F/m^t`. -/
@@ -96,12 +98,8 @@ theorem pt {m u F : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
   have Xp := pw_pos' (succ_pos' (Γ := Γ) m) (succ u)
   have Yp := pw_pos' hm (succ u)
   have Pp := pw_pos' (succ_pos' (Γ := Γ) m) (succ (succ u))
-  have e1 : Γ ⊢[PRAAx] F ≐ pw (succ m) (succ u) * quo F (pw (succ m) (succ u)) := eq_of_dvd' Xp hn
-  have e2 : Γ ⊢[PRAAx] F ≐ pw m (succ u) * quo F (pw m (succ u)) := eq_of_dvd' Yp hk
-  have h1 : Γ ⊢[PRAAx] le (pw (succ m) (succ (succ u)) * quo F (pw (succ m) (succ (succ u)))) F :=
-    le_of_eq_add (d := rem F (pw (succ m) (succ (succ u)))) (div_eq Pp)
-  have c := cancel_le (succ_pos' m) (core_mul h1)
-  have cv := conv_alg (Q := quo F (pw (succ m) (succ (succ u)))) e1 e2
+  have c := cancel_le (succ_pos' m) (core_mul (Division.mul_quo_le (x := F) Pp))
+  have cv := conv_alg (Q := quo F (pw (succ m) (succ (succ u)))) (eq_of_dvd' Xp hn) (eq_of_dvd' Yp hk)
   exact cancel_le (Combinatorics.Binomial.pos_mul Xp Yp) (le_congr cv.1 cv.2 c)
 
 /-! ## Exactness as one equation -/
@@ -198,8 +196,7 @@ theorem zeta_tail {N F u : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (K : 
 /-- `n^e ∣ (M!)^{e'}` for `1 ≤ n ≤ M` and `e ≤ e'`. -/
 theorem dvd_fact_pw {i M e e' : PTm n} (hi : Γ ⊢[PRAAx] lt i M) (he : Γ ⊢[PRAAx] le e e') :
     Γ ⊢[PRAAx] dvd (pw (succ i) e) (pw (fact M) e') :=
-  dvd_trans' (pw_pos' (succ_pos' i) e) (pw_pos' (fact_pos M) e)
-    (pw_dvd_base e (succ_pos' i) (dvd_fact hi)) (pw_dvd_exp (fact_pos M) he)
+  pw_dvd_base_exp (succ_pos' i) (fact_pos M) (dvd_fact hi) he
 
 /-- For `F = (M!)^{t+1}`: `n^t ∣ F` for `1 ≤ n ≤ M`. -/
 theorem exact_t (M u : PTm n) : Γ ⊢[PRAAx] Ex (pw (fact M) (succ (succ u))) u M ≐ zero := by
