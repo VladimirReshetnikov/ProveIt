@@ -24,27 +24,17 @@ theorem recover {n} {a : Fm PTm n} (ha : UniversalZero a) : (block a).form = a :
 
 theorem scheduled {a : Fm PTm 0} (ha : UniversalZero a) (g : PR 1) :
     Prf PRAAx [] (Fm.iff a ((block a).schedule g)) := by
-  have p := schedule_iff (block a) g
-  rw [recover ha] at p
-  exact p
+  simpa only [recover ha] using schedule_iff (block a) g
 
 theorem firstFailure {a : Fm PTm 0} (ha : UniversalZero a) :
     Prf PRAAx [] (Fm.iff (counter a) (block a).firstRadius) := by
-  have p := failure_iff_first_radius (block a)
-  rw [recover ha] at p
-  exact p
+  simpa only [recover ha] using failure_iff_first_radius (block a)
 
 theorem five (f : Family) (m : PR 5) : UniversalZero (f.close m) := by
-  cases f with
-  | riemann => exact .binder (.matrix _)
-  | dirichlet => exact .binder (.binder (.matrix _))
-  | dedekind => exact .binder (.binder (.binder (.binder (.binder (.matrix _)))))
+  cases f <;> repeat' constructor
 
 theorem eight (f : Family) (m : PR 8) : UniversalZero (f.close8 m) := by
-  cases f with
-  | riemann => exact .binder (.binder (.binder (.binder (.matrix _))))
-  | dirichlet => exact .binder (.binder (.binder (.binder (.binder (.matrix _)))))
-  | dedekind => exact .binder (.binder (.binder (.binder (.binder (.binder (.binder (.binder (.matrix _))))))))
+  cases f <;> repeat' constructor
 
 theorem taylorScheduled (f : Family) (s : Taylor.Schedule) (g : PR 1) :
     Prf PRAAx [] (Fm.iff (Taylor.statement f s) ((block (Taylor.statement f s)).schedule g)) :=

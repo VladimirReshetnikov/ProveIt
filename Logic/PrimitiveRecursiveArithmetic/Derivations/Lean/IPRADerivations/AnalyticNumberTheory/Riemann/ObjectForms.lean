@@ -92,7 +92,16 @@ private def fields {α : Type} (a b c d : α) : Fin 4 → α :=
 def sample (f : PR 5) (p : Fin 4 → PTm n) (j : PTm n) :=
   app f (tuple5 (p 0) (p 1) (p 2) (p 3) j)
 
-private def atStep (f : PR 5) : PR 6 := select f (tuple5 2 3 4 5 0)
+/-- Reindex the sample to the counter, accumulator, and parameters of a recursion step. -/
+def atStep (f : PR 5) : PR 6 := select f (tuple5 2 3 4 5 0)
+
+/-- The packet step reads the sample at the current counter. -/
+theorem atStep_eq (f : PR 5) (p : Fin 4 → PTm n) (j a : PTm n) :
+    Prf PRAAx Γ (app (atStep f) (Fin.cases j (Fin.cases a p)) ≐ sample f p j) := by
+  refine (evalSelect f _ _).eqTrans (congrApp f ?_)
+  exact Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun j =>
+    Fin.cases (Prf.eqRefl _) (fun k => Fin.cases (Prf.eqRefl _)
+      (fun _ => Prf.eqRefl _) k) j) i)
 
 private def step (f : PR 5) : PR 6 :=
   .comp bump (Fin.cases (atStep f) (fun _ => .proj 1))
@@ -116,13 +125,7 @@ private theorem countS (p : Fin 4 → PTm n) (j : PTm n) :
   apply Prf.eqTrans (PRA.precSucc _ _ j p)
   apply Prf.eqTrans (PRA.comp _ _ xs)
   apply congrApp bump
-  refine Fin.cases ?_ (fun _ => ?_)
-  · apply Prf.eqTrans (evalSelect f _ xs)
-    apply congrApp f
-    exact Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun j =>
-      Fin.cases (Prf.eqRefl _) (fun k => Fin.cases (Prf.eqRefl _)
-        (fun _ => Prf.eqRefl _) k) j) i)
-  · exact PRA.proj 1 xs
+  exact Fin.cases (atStep_eq f p j (countAt f p j)) (fun _ => PRA.proj 1 xs)
 
 
 private def raised (p : Fin 4 → PTm n) : Fin 4 → PTm (n+1) := fun i => Syn.shift (p i)
@@ -325,11 +328,11 @@ def GRH (form : Form) : Fm PTm 0 := .all (tests RiemannIPRA.excess form
 def ERH (form : Form) : Fm PTm 0 := .all (.all (.all (.all
   (tests RiemannIPRA.excess form (fields (var 3) (var 2) (var 1) (var 0))))))
 
-private theorem pointRH : RH .pointwise = RiemannIPRA.RH := by
+theorem pointRH : RH .pointwise = RiemannIPRA.RH := by
   simp [RH,tests,RiemannIPRA.RH,RHHierarchy.RHOf,RHHierarchy.atom,raised,sample,fields]
   rfl
 
-private theorem pointGRH : GRH .pointwise = RiemannIPRA.GRH := by
+theorem pointGRH : GRH .pointwise = RiemannIPRA.GRH := by
   simp [GRH,tests,RiemannIPRA.GRH,RHHierarchy.GRHOf,RHHierarchy.atom,raised,sample,fields]
   rfl
 
