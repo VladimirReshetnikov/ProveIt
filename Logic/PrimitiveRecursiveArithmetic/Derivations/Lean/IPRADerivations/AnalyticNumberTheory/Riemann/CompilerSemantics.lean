@@ -29,6 +29,17 @@ private theorem value_prec {k} (f : R k) (g : R (k+2)) (e : Fin (k+1) → Nat) :
     value (.prec f g) e = Nat.rec (value f (fun i => e i.succ))
       (fun j a => value g (Fin.cases j (Fin.cases a (fun i => e i.succ)))) (e 0) := by rw [value]
 
+/-- A sequence with the program's base value and step gives the value of its recursion. -/
+theorem value_prec_of {k} (f : R k) (g : R (k + 2)) (e : Fin (k + 1) → Nat) (v : Nat → Nat)
+    (hzero : value f (fun i => e i.succ) = v 0)
+    (hsucc : ∀ j, value g (Fin.cases j (Fin.cases (v j) (fun i => e i.succ))) = v (j + 1)) :
+    value (.prec f g) e = v (e 0) := by
+  rw [value_prec]
+  generalize e 0 = n
+  induction n with
+  | zero => exact hzero
+  | succ j ih => exact (congrArg (fun a => value g (Fin.cases j (Fin.cases a (fun i => e i.succ)))) ih).trans (hsucc j)
+
 @[simp] theorem value_proj {k} (i : Fin k) (e : Fin k → Nat) : value (.proj i) e = e i := by rw [value]
 @[simp] theorem value_zeroR {k} (e : Fin k → Nat) : value zeroR e = 0 := by simp [zeroR, value_comp, value]
 @[simp] theorem value_sucR {k} (f : R k) (e : Fin k → Nat) : value (sucR f) e = value f e + 1 := by
@@ -52,45 +63,37 @@ private theorem twoCases {α : Sort _} {n : Nat} (a : α) (g : Fin (n+2) → α)
     (Fin.cases a g : Fin (n+3) → α) 2 = g 1 := rfl
 
 theorem value_addR (e : Fin 2 → Nat) : value addR e = e 0 + e 1 := by
-  simp only [addR, value_prec, value_proj, value_sucR, finCases_one, Fin.cases_zero]
-  generalize e 0 = x
-  induction x with
-  | zero => simp
-  | succ j ih => simpa [Nat.succ_add] using congrArg Nat.succ ih
+  unfold addR
+  refine value_prec_of _ _ e (fun j => j + e 1) (Nat.zero_add _).symm ?_
+  intro j
+  simpa only [value_sucR, value_proj, finCases_one, Fin.cases_zero] using (Nat.succ_add j (e 1)).symm
 
 theorem value_mulR (e : Fin 2 → Nat) : value mulR e = e 0 * e 1 := by
-  simp only [mulR, value_prec, value_zeroR, value_binary, value_addR, pairEnv_zero, pairEnv_one,
-    value_proj, twoCases, finCases_one, Fin.cases_zero]
-  change Nat.rec (motive := fun _ => Nat) 0 (fun _ a => a + e 1) (e 0) = _
-  generalize e 0 = x
-  induction x with
-  | zero => simp
-  | succ j ih => exact (congrArg (· + e 1) ih).trans (Nat.succ_mul j (e 1)).symm
+  unfold mulR
+  refine value_prec_of _ _ e (fun j => j * e 1) (by simp) ?_
+  intro j
+  simpa only [value_binary, value_addR, pairEnv_zero, pairEnv_one, value_proj, twoCases, finCases_one, Fin.cases_zero,
+    Fin.succ_zero_eq_one] using (Nat.succ_mul j (e 1)).symm
 
 theorem value_predR (e : Fin 1 → Nat) : value predR e = (e 0).pred := by
   simp only [predR, value_prec, value_proj, Fin.cases_zero]
   cases e 0 <;> rfl
 
 private theorem value_revSub (e : Fin 2 → Nat) : value reversedSub e = e 1 - e 0 := by
-  simp only [reversedSub, value_prec, value_comp, value_proj, value_predR, finCases_one]
-  change Nat.rec (motive := fun _ => Nat) (e 1) (fun _ a => a.pred) (e 0) = _
-  generalize e 0 = x
-  induction x with
-  | zero => rfl
-  | succ j ih => change (Nat.rec (motive := fun _ => Nat) (e 1) (fun _ a => a.pred) j).pred = e 1 - (j + 1)
-                 rw [ih, Nat.pred_eq_sub_one, Nat.sub_sub]
+  unfold reversedSub
+  refine value_prec_of _ _ e (fun j => e 1 - j) rfl ?_
+  intro j
+  simp only [value_comp, value_proj, value_predR, finCases_one, Fin.cases_zero, Nat.pred_eq_sub_one, Nat.sub_sub]
 
 theorem value_subR (e : Fin 2 → Nat) : value subR e = e 0 - e 1 := by
   simp [subR, value_binary, value_revSub]
 
 theorem value_powR (e : Fin 2 → Nat) : value powR e = e 0 ^ e 1 := by
-  simp only [powR, value_binary, pairEnv_zero, pairEnv_one, value_prec, value_numeral,
-    value_mulR, value_proj, twoCases, finCases_one, Fin.cases_zero]
-  change Nat.rec (motive := fun _ => Nat) 1 (fun _ a => a * e 0) (e 1) = _
-  generalize e 1 = x
-  induction x with
-  | zero => rfl
-  | succ j ih => exact (congrArg (· * e 0) ih).trans (Nat.pow_succ (e 0) j).symm
+  simp only [powR, value_binary]
+  refine value_prec_of _ _ _ (fun j => e 0 ^ j) (by simp) ?_
+  intro j
+  simpa only [value_binary, value_mulR, value_proj, twoCases, finCases_one, Fin.cases_zero, pairEnv_zero, pairEnv_one,
+    Fin.succ_zero_eq_one] using (Nat.pow_succ (e 0) j).symm
 
 def bit (x : Nat) := if x = 0 then 0 else 1
 

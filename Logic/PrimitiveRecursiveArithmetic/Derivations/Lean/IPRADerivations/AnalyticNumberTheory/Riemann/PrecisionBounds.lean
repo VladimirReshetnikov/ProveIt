@@ -121,17 +121,11 @@ theorem erh : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (transform RiemannIPRA.ERH)) 
 
 open PacketLanguage in
 theorem numerical_scale (z k : Nat) : value scaleR (Fin.cases z fun _ => k) = z*k := by
-  change Nat.rec (motive := fun _ => Nat) (value (zeroR (n := 1)) (fun _ => k)) (fun j y => value (.comp addR (Fin.cases (.proj (2 : Fin 3)) fun _ => .proj 1))
-    (Fin.cases j (Fin.cases y (fun _ => k)))) z = _
-  rw [value_zeroR]
-  have hs : (fun j y : Nat => value (.comp addR (Fin.cases (.proj (2 : Fin 3)) fun _ => .proj 1))
-      (Fin.cases j (Fin.cases y (fun _ => k)))) = (fun _ y => k+y) := by
-    funext j y
-    rw [value, value_addR]
-    rfl
-  rw [hs]
-  induction z with
-  | zero => simp
-  | succ z ih => change k + _ = _; rw [ih,Nat.succ_mul,Nat.add_comm k]
+  unfold scaleR
+  refine value_prec_of _ _ _ (fun j => j * k) (by simp) ?_
+  intro j
+  rw [value, value_addR]
+  change k + j * k = (j + 1) * k
+  rw [Nat.succ_mul, Nat.add_comm]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PrecisionBounds
