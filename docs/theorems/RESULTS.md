@@ -1211,6 +1211,79 @@ Package notes: [`README.md`](packages/number-theory/elliptic_lifting/README.md).
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
+### extremal_prime_families
+
+**Simultaneous extremal prime splitting — Partial spreads, central extensions, and sharp family capacities** — [`paper.tex`](packages/number-theory/extremal_prime_families/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/extremal_prime_families/README.md).
+
+**Theorem** (Partial-spread structure) · `thm:struct`
+
+> In every extremal family, $`n=p^k`$ for a prime $`p`$ and integer $`k\ge1`$. There exist integers $`1\le e\le k`$, $`d\ge2e`$ and a normal elementary abelian subgroup $`K\cong\mathbb F_p^d`$ of $`G=\mathop{\mathrm{Gal}}(M/\mathbb Q)`$ such that, if $`N_i`$ is the kernel of the action on embeddings of $`L_i`$, then
+>
+> **1\.** $`N_i\le K`$, $`\dim(K/N_i)=e`$, $`N_i+N_j=K`$ for $`i\ne j`$, and $`\bigcap_iN_i=0`$.
+>
+> **2\.** The dual subspaces $`U_i=N_i^\perp\le K^*`$ have dimension $`e`$, intersect pairwise trivially and span $`K^*`$. In particular
+>
+> ```math
+> t\le\frac{p^d-1}{p^e-1}.
+> ```
+>
+> **3\.** For $`g\notin K`$ all fixed-point counts are equal. For $`g\in K`$ the $`i`$th count is $`n`$ on $`N_i`$ and zero elsewhere. Thus the incidence of $`K`$ with the $`N_i`$ gives the entire discrepancy pattern.
+>
+> **4\.** The common and pairwise compositum degrees are exactly
+>
+> ```math
+> \begin{aligned}
+> [M:\mathbb Q]&=p^{d+2(k-e)}(p^e-1),\\
+> [\widetilde L_i\widetilde L_j:\mathbb Q]&=n^2(p^e-1)\quad(i\ne j).
+> \end{aligned}
+> ```
+>
+> In particular, pair-minimality is equivalent to $`e=1`$.
+
+*Proof uses an imported input. Proved in "From a root clique to a partial spread", but takes the two-field pair structure theorem of another ProveIt paper as input.*
+
+**Theorem** (Sharp capacities) · `thm:capacity`
+
+> Fix $`p,k,d`$ with $`d\ge2`$. For pair-minimal extremal families with elementary abelian $`P/K`$ (including the trivial group), the largest possible size is exactly $`C_{p,r}(d)`$. More precisely:
+>
+> **1\.** Every pair-minimal family, without the Sylow quotient assumption, has $`t\le (p^d-1)/(p-1)`$.
+>
+> **2\.** If $`P/K`$ is elementary abelian, then $`t\le C_{p,r}(d)`$, and for every $`d\ge2`$ a family attaining this bound exists with precisely the specified compositum degree. In fact every $`d\le t\le C_{p,r}(d)`$ is achievable.
+>
+> **3\.** For $`k=1`$ and $`k=2`$, the elementary abelian assumption is automatic. For any $`k\ge3`$ and $`2\le d\le k-1`$, the upper bound in (1) is attained, so the capacity is exact even with no Sylow quotient assumption.
+>
+> **4\.** If $`p`$ is odd or $`k=1`$, the constructed families also have $`\delta_{\rm type}(L_i,L_j)=2/n^2`$ for all pairs. For $`p=2`$, $`k\ge2`$, and elementary abelian $`P/K`$, the exact capacity with this extra full-type condition is $`2^{d-1}`$, with every $`d\le t\le 2^{d-1}`$ achievable.
+>
+> All existence assertions can be fulfilled with $`M`$ totally real and every prime in an arbitrary specified finite list split completely in $`M`$.
+
+*Proof uses an imported input. Pfaffian, Warning and construction sections prove it, resting on the imported pair structure theorem and the structure theorem.*
+
+**Corollary** (Exact least common closure degree) · `cor:min`
+
+> For $`n=p`$ and $`t\ge2`$, the least common closure degree among extremal families is
+>
+> ```math
+> (p-1)p^{d_*},\qquad d_* = \min\lbrace d\ge2: (p^d-1)/(p-1)\ge t\rbrace .
+> ```
+>
+> For $`n=p^2`$ and $`t\ge2`$, the least common closure degree among *pair-minimal* extremal families is
+>
+> ```math
+> (p-1)p^{3+\lceil\log_p t\rceil}.
+> ```
+>
+> The same formulas hold for full splitting types in these respective classes. For $`k\ge3`$ and $`t`$ with $`d_*\le k-1`$, the exact least common closure degree in the pair-minimal class is $`(p-1)p^{2(k-1)+d_*}`$; for odd $`p`$ this also holds for full splitting types.
+
+*Proof uses an imported input. Derived in the closing consequences section from capacity bounds and construction; inherits the imported pair structure input.*
+
+**Proposition** (Binary full-type obstruction) · `prop:binary`
+
+> In a pair-minimal extremal family with $`p=2`$, $`r\gt 0`$, and elementary abelian $`Q=P/K`$, simultaneous full-type equality implies $`t\le2^{d-1}`$.
+
+<sub>Also in `paper.tex`, not listed: 2 lemmas.</sub>
+
 ### finite_integral_points_noncomputable
 
 **Finite Integral Point Sets of Noncomputable Size — A smooth geometrically rational family with weak approximation and local integral sections** — [`paper.tex`](packages/number-theory/finite_integral_points_noncomputable/paper.tex)
@@ -1990,6 +2063,44 @@ Package notes: [`README.md`](packages/number-theory/multiquadratic_rank_patterns
 > Fix $`E/\mathbb Q`$ and let $`S`$ be its odd bad primes. Put $`M_E=3+2|S|`$. In any degree-$`2^r`$ extension in the minimal-constituent regime, the normalized rank $`2^{-r}\mathop{\mathrm{rank}} E(K)`$ belongs to a finite set depending only on $`E`$, and the rank is divisible by $`2^{\max(0,r-M_E)}`$.
 
 <sub>Also in `rank_patterns.tex`, not listed: 5 lemmas.</sub>
+
+### octic_fractal_complexity
+
+**Fractal dimensions and analytical-hierarchy hardness on nearly round algebraic spheres — An exact dimension spectrum and a zero-dimensional countability barrier** — [`paper.tex`](packages/number-theory/octic_fractal_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/octic_fractal_complexity/README.md).
+
+**Theorem** (Fixed-dimensional dimension spectrum) · `thm:spectrum`
+
+> Assume M and Z. There exist a fixed $`d`$ and a computable family of polynomials $`H_e`$ with mark $`y`$, satisfying $`\mathcal P`$ in this same $`d`$, such that
+>
+> ```math
+> \lbrace \dim_{\mathrm H} K_{H_e}:e\in\mathbb N\rbrace
+>  =\lbrace \alpha\in[0,1]:\alpha\text{ is left-c.e. relative to }0''\rbrace .
+> ```
+>
+> The right side is also an upper bound for *every* octic satisfying $`\mathcal P`$, in any dimension. Some $`K_{H_e}`$ has Hausdorff dimension of Turing degree exactly $`0'''`$ (as a real given by arbitrarily accurate approximations).
+
+**Theorem** (Sharp arithmetic hierarchy) · `thm:arith`
+
+> Under the same inputs, on $`\mathcal P`$ the following comparisons have the indicated exact complexities. All lower bounds hold already on the fixed-dimensional family in Theorem \[thm:spectrum\].
+>
+> | Comparison | Range of fixed rational $`r`$ | Complete class |
+> | --- | --- | --- |
+> | $`\dim_{\mathrm H} K_H\gt r`$ | $`0\le r\lt 1`$ | $`\Sigma^0_3`$ |
+> | $`\dim_{\mathrm H} K_H\le r`$ | $`0\le r\lt 1`$ | $`\Pi^0_3`$ |
+> | $`\dim_{\mathrm H} K_H\lt r`$ | $`0\lt r\le1`$ | $`\Sigma^0_4`$ |
+> | $`\dim_{\mathrm H} K_H\ge r`$ | $`0\lt r\le1`$ | $`\Pi^0_4`$ |
+> | $`\dim_{\mathrm H} K_H=r`$ | $`0\lt r\le1`$ | $`\Pi^0_4`$ |
+> | $`\dim_{\mathrm H} K_H=0`$ | – | $`\Pi^0_3`$ |
+>
+> In the first two rows the reductions can be made with dimension either zero or one: in the zero case the compact set is countable, and in the one case it contains a nondegenerate interval. For the fourth and fifth rows the hard instances always have dimension at most $`r`$.
+
+**Theorem** (Analytical hierarchy at dimension zero) · `thm:analytic`
+
+> Assume M and Z. Deciding whether $`K_H`$ is countable is $`\Pi^1_1`$\-complete on $`\mathcal P`$; its complement is $`\Sigma^1_1`$\-complete. The hardness persists on a single fixed-dimensional computable subfamily for which every $`K_H`$ is contained in a fixed compact set of Hausdorff dimension zero, and for which there is a uniform computable algorithm giving finite rational $`2^{-m}`$\-Hausdorff approximations to $`K_H`$ from its family index and $`m`$. Every projection is nonempty; an uncountable projection has cardinality $`2^{\aleph_0}`$ and contains a homeomorphic copy of Cantor space. On this subfamily even an oracle for any fixed finite Turing jump is insufficient to decide countability.
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 ### octic_hasse_and_fractal_closures
 
@@ -3626,6 +3737,315 @@ Package notes: [`README.md`](packages/number-theory/proveit_rank_and_enclosure_2
 > ```
 
 <sub>Also in `papers/sharp_modulus.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
+
+### proveit_research_extensions_2026-12-01
+
+**Cubic elliptic-rank fluctuations and Brownian field flags — Exact cubic marginal laws, equal parity moments, and an invariance principle under growing Boolean perturbations** — [`arithmetic/cubic_rank_fluctuations.tex`](packages/number-theory/proveit_research_extensions_2026-12-01/arithmetic/cubic_rank_fluctuations.tex)
+
+**Joint density energies under a shared random environment — Exact moment domains, Pareto products, and arithmetic collisions** — [`probability/joint_density_moments.tex`](packages/number-theory/proveit_research_extensions_2026-12-01/probability/joint_density_moments.tex)
+
+Package notes: [`README.txt`](packages/number-theory/proveit_research_extensions_2026-12-01/README.txt).
+
+#### `arithmetic/cubic_rank_fluctuations.tex`
+
+**Theorem** (Cubic marginal laws) · `thm:marginal`
+
+> For any sequence satisfying \[eq:cubic\], if $`k\to\infty`$ and $`r-k\to\infty`$, then
+>
+> ```math
+> d_{\mathop{\mathrm{TV}}}\bigl(\mathcal L(X_{r,k}),\nu_{k\bmod2}\bigr)\longrightarrow0,
+> ```
+>
+> where the two symmetric measures $`\nu_0,\nu_1`$ are specified exactly in Definition \[def:law\]. Every fixed absolute moment is uniformly bounded, and all moments converge. The two measures have the same moments of every order; their even moments begin
+>
+> ```math
+> 1,\quad3,\quad15,\quad\frac{1845}{16},\quad\frac{22545}{16},\quad\frac{1884465}{64}.
+> ```
+>
+> Their zero masses are
+>
+> ```math
+> \begin{aligned}
+> \nu_0\lbrace 0\rbrace &=\frac{10}{27}+\frac\Delta3
+>        =0.4107451063712305\ldots,\\
+>  \nu_1\lbrace 0\rbrace &=\frac{10}{27}-\frac\Delta3
+>        =0.3299956343695102\ldots.
+> \end{aligned}
+> ```
+>
+> Their nonzero supports are respectively
+>
+> ```math
+> \lbrace \pm2^j,\ \pm3\cdot2^j:j\ge0\rbrace ,\qquad
+>  \lbrace \pm2^{j-1/2},\ \pm3\cdot2^{j-1/2}:j\ge0\rbrace .
+> ```
+>
+> In particular
+>
+> ```math
+> d_{\mathop{\mathrm{TV}}}(\nu_0,\nu_1)=\frac{17}{27}+\frac\Delta3.
+> ```
+>
+> Every realized curve satisfies full BSD over all the subfields in question, by the accepted arithmetic input.
+
+*Proof uses an imported input. Finite-field proof completes the law; arithmetic realization and full BSD come from an explicitly accepted, unverified imported theorem.*
+
+**Theorem** (Brownian law for the entire arithmetic flag) · `thm:arithmeticFCLT`
+
+> Define a linearly interpolated random function on $`[0,1]`$ by
+>
+> ```math
+> \mathcal H_r(j/r)=\frac1{\sqrt r}\sum_{i=1}^jX_{r,i}.
+> ```
+>
+> Under the hypotheses above,
+>
+> ```math
+> \mathcal H_r\Longrightarrow\sqrt{3+2\sqrt2}\,\mathcal B
+>  \quad\hbox{in }C[0,1],
+> ```
+>
+> where $`\mathcal B`$ is standard Brownian motion.
+
+*Proof uses an imported input. Follows from the bounded-core invariance principle with cubic core, but needs the accepted arithmetic realization theorem.*
+
+**Proposition** (Exact finite law up to a controlled sign bias) · `prop:finitecubic`
+
+> Let $`n\ge3`$, let $`Q_n`$ be a uniform quadratic on $`\mathbb F_2^n`$ with zero constant term, and put
+>
+> ```math
+> F_n=Q_n+x_1x_2x_3,\qquad W_n=\sum_x(-1)^{F_n(x)},\qquad Y_n=2^{-n/2}W_n.
+> ```
+>
+> The symmetrization of $`Y_n`$ is exactly the mixture of Definition \[def:law\] with $`p_{n-3,h}`$ in place of $`\pi_h`$. Its absolute-value law is already that of the mixture. For each $`w\gt 0`$ in the support of $`|W_n|`$,
+>
+> ```math
+> \mathbb P(W_n=\pm w\mid |W_n|=w)=\frac{1\pm w/2^n}{2}.
+> ```
+>
+> The total-variation distance from symmetrization is at most $`2^{-n/2-1}`$.
+
+**Corollary** (Cubic coefficient limits) · `cor:coefficientlimit`
+
+> Along $`n\equiv\epsilon\pmod2`$, the variables $`Y_n`$ of Proposition \[prop:finitecubic\] converge in total variation to $`\nu_\epsilon`$, with convergence of every absolute moment. All odd limiting moments vanish.
+
+**Proposition** (Explicit evaluation) · `prop:evaluation`
+
+> The measures in Definition \[def:law\] have the zero masses and supports in \[eq:zeros\]–\[eq:supports\]. They have identical moments of every order. For $`m\ge1`$, their common $`2m`$\-th moment is obtained by applying the linear functional
+>
+> ```math
+> \mathcal L(t^j)=\prod_{i=1}^j(1+2^i),\qquad j\ge0,
+> ```
+>
+> to the polynomial
+>
+> ```math
+> \begin{aligned}
+> T_m(t)=\frac{t^{m-4}}{2^{3m}}\bigg\lbrace &
+>  \frac{6^{2m}+7\cdot2^{2m}}8
+>  +\frac{14(t-1)(4^{2m}+4\cdot2^{2m})}{8}\\
+>  &+28(t-1)(t-2)2^{2m-1}
+>  +8(t-1)(t-2)(t-4)\bigg\rbrace .
+> \end{aligned}
+> ```
+>
+> For $`m=1,2,3`$, the apparent negative powers cancel.
+
+**Proposition** (Finite even moments) · `prop:finitemoments`
+
+> For $`Y_n`$ in Proposition \[prop:finitecubic\], put $`D=2^n`$. Then
+>
+> ```math
+> \begin{aligned}
+> \mathbb E Y_n^2&=1,& \mathbb E Y_n^4&=3-2/D,\\
+>  \mathbb E Y_n^6&=15-30/D+16/D^2,\\
+>  \mathbb E Y_n^8&=1845/16-630/D+1008/D^2-512/D^3.
+> \end{aligned}
+> ```
+
+**Theorem** (Bounded-core invariance principle) · `thm:generalFCLT`
+
+> Fix $`b\ge0`$ and a Boolean function $`\psi:\mathbb F_2^b\to\mathbb F_2`$. In each even dimension $`r`$, let $`Q_r`$ be a Boolean quadratic with $`Q_r(0)=0`$ and nonsingular polar form, and let $`L_{r,1},\ldots,L_{r,b}`$ be independent linear forms. Along a uniform complete flag define
+>
+> ```math
+> Z_{r,k}=2^{-k/2}\sum_{x\in U_k}(-1)^{Q_r(x)+\psi(L_{r,1}x,\ldots,L_{r,b}x)}.
+> ```
+>
+> The linearly interpolated cumulative paths $`r^{-1/2}\sum_{k\le rt}Z_{r,k}`$ converge in $`C[0,1]`$ to $`\sqrt{3+2\sqrt2}\,\mathcal B`$.
+
+**Theorem** (Growing-core invariance principle) · `thm:growingFCLT`
+
+> For each even $`r`$, let $`0\le b_r\le r`$, let $`\psi_r:\mathbb F_2^{b_r}\to\mathbb F_2`$ be any Boolean function, let $`Q_r`$ be a Boolean quadratic with $`Q_r(0)=0`$ and nonsingular polar form, and let $`L_{r,1},\ldots,L_{r,b_r}`$ be independent linear forms. Define
+>
+> ```math
+> c_{r,a}=2^{-b_r}\sum_{z\in\mathbb F_2^{b_r}}(-1)^{\psi_r(z)+a\cdot z},
+>  \qquad M_r=\sum_{a\in\mathbb F_2^{b_r}}|c_{r,a}|.
+> ```
+>
+> Suppose that
+>
+> ```math
+> \frac{M_r(b_r+\log_2r)}{\sqrt r}\longrightarrow0.
+> ```
+>
+> Along a uniform complete flag put
+>
+> ```math
+> Z_{r,k}=2^{-k/2}\sum_{x\in U_k}
+>  (-1)^{Q_r(x)+\psi_r(L_{r,1}x,\ldots,L_{r,b_r}x)}.
+> ```
+>
+> The path whose values at $`j/r`$ are $`r^{-1/2}\sum_{k=1}^jZ_{r,k}`$, linearly interpolated between those points, converges in $`C[0,1]`$ to $`\sqrt{3+2\sqrt2}\,\mathcal B`$.
+
+**Corollary** (Many marks and growing monomials) · `cor:growingcores`
+
+> The conclusion of Theorem \[thm:growingFCLT\] holds in each of the following regimes:
+>
+> **1\.** For any fixed $`\varepsilon\in(0,1)`$, $`b_r\le(1-\varepsilon)\log_2r`$ eventually and $`\psi_r`$ is arbitrary.
+>
+> **2\.** $`b_r\ge1`$, $`b_r=o(\sqrt r)`$, and $`\psi_r(z)=z_1\cdots z_{b_r}`$.
+
+<sub>Also in `arithmetic/cubic_rank_fluctuations.tex`, not listed: 1 definition, 5 lemmas, 1 remark.</sub>
+
+#### `probability/joint_density_moments.tex`
+
+**Theorem** (Joint density-energy moments) · `je:thm:joint`
+
+> Under \[je:eq:smoothing\], all the measures in \[je:eq:measures\] have $`L^2`$ densities almost surely. For $`q\in[0,\infty)^m`$, one has
+>
+> ```math
+> \mathbb E\prod_{i=1}^m Z_i^{q_i}\lt \infty
+>  \quad\Longleftrightarrow\quad
+>  Q_J\lt 1-e^{-H_J}
+>  \quad\hbox{for every nonempty }J\subseteq\lbrace i:q_i\gt 0\rbrace .
+> ```
+>
+> In particular, equality in any of these inequalities makes the moment infinite. The zero vector has moment one.
+>
+> After ordering the coordinates so that $`h_1\le\cdots\le h_m`$, the right side of \[je:eq:momentcriterion\] is equivalent to the following list of at most $`m`$ tests:
+>
+> ```math
+> \boxed{\quad
+>   \sum_{i=1}^k q_i
+>    \lt 1-\exp\left(-\sum_{i=1}^k h_iq_i\right)
+>   \quad\text{whenever }\sum_{i=1}^kq_i\gt 0,
+>   \qquad 1\le k\le m.\quad}
+> ```
+>
+> Thus the entire domain depends on the digit laws only through the collision probabilities $`a_i`$, and is independent of the locations of the digits.
+
+**Corollary** (Equal collision probabilities) · `je:cor:equal`
+
+> If $`h_1=\cdots=h_m=h\gt 1`$, let $`\kappa(h)\in(0,1)`$ solve
+>
+> ```math
+> 1-\kappa(h)=e^{-h\kappa(h)}.
+> ```
+>
+> Then
+>
+> ```math
+> \mathbb E\prod_i Z_i^{q_i}\lt \infty
+>  \quad\Longleftrightarrow\quad
+>  \sum_iq_i\lt \kappa(h).
+> ```
+>
+> The digit locations may differ between the measures.
+
+**Theorem** (A hierarchy of product-tail phases) · `je:thm:tails`
+
+> For every positive $`s`$,
+>
+> ```math
+> \mathbb E Y_\theta^s\lt \infty
+>  \quad\Longleftrightarrow\quad s\lt s_*(\theta).
+> ```
+>
+> Moreover
+>
+> ```math
+> \boxed{\qquad
+>  \lim_{z\to\infty}\frac{\log\mathbb P(Y_\theta\gt z)}{\log z}
+>       =-s_*(\theta).\qquad}
+> ```
+>
+> If a prefix $`k`$ attains the minimum in \[je:eq:tailparameters\], then for every $`z\ge1`$,
+>
+> ```math
+> \mathbb P(Y_\theta\gt z)
+>        \ge\bigl(1-\kappa(\overline h_k)\bigr)z^{-s_*(\theta)}.
+> ```
+>
+> The theorem asserts a logarithmic tail asymptotic in every phase. Theorem \[je:thm:pareto\] below strengthens it to a full power-tail asymptotic when the full prefix is uniquely controlling.
+
+**Theorem** (Regular variation in the full-prefix phase) · `je:thm:pareto`
+
+> Use the notation of \[je:eq:tailparameters\], and assume
+>
+> ```math
+> \frac{\kappa(\overline h_m)}{\Theta_m}
+>    \lt \frac{\kappa(\overline h_k)}{\Theta_k}
+>        \qquad(1\le k\lt m).
+> ```
+>
+> For $`m=1`$ this condition is empty. Put
+>
+> ```math
+> \Theta=\Theta_m,\qquad H=\sum_i\theta_ih_i,
+>  \qquad\kappa=\kappa(H/\Theta),\qquad s=\kappa/\Theta,
+>  \qquad A=e^{-H}U_1^{-\Theta}.
+> ```
+>
+> Let $`Y_\theta'`$ be the weighted product formed from the suffix environment. Then
+>
+> ```math
+> \mathbb P(Y_\theta\gt z)\sim C_\theta z^{-s}\qquad(z\to\infty),
+> ```
+>
+> where
+>
+> ```math
+> C_\theta=
+>  \frac{\mathbb E\left[Y_\theta^s-(A Y_\theta')^s\right]}
+>  {s\left(\Theta/(1-\kappa)-H\right)}
+>  \quad\text{satisfies}\quad 1-\kappa\le C_\theta\lt \infty.
+> ```
+>
+> The expectation is of a nonnegative integrable difference, not a difference of two infinite expectations.
+
+**Corollary** (Pareto products for a common collision entropy) · `je:cor:equalpareto`
+
+> If $`h_1=\cdots=h_m=h\gt 1`$ and all $`\theta_i\gt 0`$, then
+>
+> ```math
+> \mathbb P\left(\prod_iZ_i^{\theta_i}\gt z\right)
+>     \sim C_\theta z^{-\kappa(h)/(\sum_i\theta_i)},
+>  \qquad 0\lt C_\theta\lt \infty.
+> ```
+>
+> In particular, when the weights sum to one, every such geometric mean has the same Pareto exponent $`\kappa(h)`$ as each individual energy, even for different digit locations.
+
+**Proposition** (Every prefix phase occurs) · `je:prop:allphases`
+
+> For every $`m\ge1`$ and every $`1\le k\le m`$, there are finite positive digit laws satisfying \[je:eq:smoothing\] such that, for equal weights $`\theta_i=1/m`$, the unique minimizing prefix in \[je:eq:tailparameters\] has length $`k`$. The same conclusion persists on an open neighborhood of the resulting entropy and weight parameters.
+
+**Theorem** (Arithmetic collision moments) · `je:thm:arithmetic`
+
+> Assume \[je:eq:arithmeticinput\]. Let $`k_1,\ldots,k_m`$ be fixed integers at least three, and let $`q_1,\ldots,q_m`$ be nonnegative exponents, with $`Q=\sum_iq_i`$. Then, as an extended real limit,
+>
+> ```math
+> \lim_{t\to\infty}\left(\frac{e^t}{2}\right)^Q
+>  \left(\lim_{X\to\infty}
+>        \mathbb E_{\substack{3\le p\le X\\p\ \mathrm{prime}}}
+>                \prod_{i=1}^m F_{k_i,p}(t)^{q_i}\right)
+>    =\mathbb E\prod_{i=1}^m Z_{k_i,U}^{q_i}.
+> ```
+>
+> Order the $`k_i`$ increasingly and put $`h_i=-\log(4^{-k_i}\binom{2k_i}{k_i})`$. The limit in \[je:eq:arithmeticlimit\] is finite exactly when the prefix inequalities \[je:eq:prefixcriterion\] hold; it is infinite at every excluded equality boundary and everywhere outside that domain. For $`q=0`$ it equals one.
+>
+> All coordinates use the same prime $`p`$. The limits take $`X\to\infty`$ first and $`t\to\infty`$ second.
+
+<sub>Also in `probability/joint_density_moments.tex`, not listed: 3 lemmas.</sub>
 
 ### quadratic_preimage_trees
 
@@ -7104,6 +7524,106 @@ Stated in the paper but not proved there:
 
 <sub>Also in `equal_gcd/paper.tex`, not listed: 1 definition, 3 lemmas, 4 remarks.</sub>
 
+### ambiguity_gate_complexity
+
+**Superlinear lower bounds for circuits with bounded-ambiguity existential gates Signed witness-subset compilation and a uniform width–ambiguity tradeoff** — [`paper.tex`](packages/theoretical-computer-science/ambiguity_gate_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/ambiguity_gate_complexity/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (AF-E01, uniform bounded-width model counting, assumed) `in:af`; Theorem (OpenAI 378.1, fixed width, assumed) `in:oa`.
+
+**Theorem** (Counting and checking) · `thm:count`
+
+> Assume AF-E01. There is a single deterministic algorithm which, given a circuit description of bit length $`L`$, its width bound $`k`$, and its budgets, either rejects a nonadmissible circuit or returns the exact number of primary input strings for which the output is one. Its bit time is
+>
+> ```math
+> (L+N+\mathcal Q(C)+2)^{O(1)}\,2^{O(K^2h(N+\mathcal Q(C)+1))},
+> ```
+>
+> with absolute implied constants once AF-E01 is fixed. The algorithm works for growing $`k`$. If $`k`$ is fixed, assuming also the OpenAI fixed-width model-counting theorem, there is a polynomial-working-space version with time
+>
+> ```math
+> (L+N+\mathcal Q(C)+2)^{O_k(1)}2^{O_k(h(N+\mathcal Q(C)+1))}.
+> ```
+>
+> Both results also count completions of prescribed primary input bits.
+
+**Theorem** (Simultaneous width–ambiguity lower bound) · `thm:main`
+
+> Assume AF-E01. There are one language $`W\in\mathsf E^{\mathsf{NP}}`$, a constant $`c\gt 0`$, and an infinite set of lengths $`\mathcal I`$ such that for every $`N\in\mathcal I`$, every width $`k\ge1`$, and every admissible circuit $`C`$ of that width computing $`W`$ on $`N`$\-bit inputs,
+>
+> ```math
+> \boxed{\ K^2(N+\mathcal Q(C))\gt c\,NH(N).\ }
+> ```
+>
+> The constant and the hard lengths do not depend on $`k`$, the ambiguity budgets, or the gate descriptions. The language is obtained by the usual exponential-time witness-bit construction, not by assuming its circuits are easy to find.
+
+**Corollary** (CNF/DNF and few-witness gate lower bounds) · `cor:gate`
+
+> For each fixed $`k`$, the language of Theorem \[thm:main\] needs $`\Omega_k(NH(N))`$ gates on infinitely many lengths in the following models:
+>
+> **1\.** arbitrary-depth circuits whose gates compute arbitrary width-$`k`$ CNFs or DNFs on earlier wires, without a limit on the number of clauses or terms;
+>
+> **2\.** admissible width-$`k`$ existential or complemented existential gates satisfying $`\sum_i B_i(a_i+1)\le A g`$ for any fixed $`A`$ (the constant also depends on $`A`$).
+>
+> More generally, on the same hard lengths, if $`k=O((\log N)^\alpha)`$ and $`\sum_i B_i(a_i+1)=O(g(\log N)^\beta)`$, with $`\alpha,\beta\ge0`$ and $`2\alpha+\beta\lt 1/2`$, then
+>
+> ```math
+> g=\Omega\left(\frac{N(\log N)^{1/2-2\alpha-\beta}}{\log\log N}\right).
+> ```
+
+**Theorem** (Bounded-fiber projection) · `thm:project`
+
+> Let $`F(x,u)`$ be any width-$`k`$ CNF on $`n`$ visible and $`a`$ hidden Boolean variables, with input length $`L`$, and suppose that $`r(x)=\#\lbrace u:F(x,u)\rbrace`$ is at most $`B`$ for every $`x`$. Under AF-E01, the promise can be checked and the exact number
+>
+> ```math
+> P(F)=\#\lbrace x\in\lbrace 0,1\rbrace ^n:\exists u\ F(x,u)\rbrace
+> ```
+>
+> can be computed deterministically in
+>
+> ```math
+> (L+n+B(a+1)+2)^{O(1)}2^{O(K^2h(n+B(a+1)+1))}.
+> ```
+>
+> The same holds with arbitrary visible-bit pins. With fixed $`k`$, the OpenAI premise gives the polynomial-space alternative of Theorem \[thm:count\]. In particular, if $`B,k`$ are fixed, $`a=O(n)`$ and $`L=\mathop{\mathrm{poly}}(n)`$, this is deterministic $`2^{O(n\log\log n/\sqrt{\log n})}`$ time and polynomial space (using both premises for the space claim), even for arbitrarily dense relations.
+
+**Corollary** (Exact uniform sampling of distinct projections) · `cor:sample`
+
+> Under the hypotheses of Theorem \[thm:project\], either detect that the projection is empty or sample exactly uniformly from it in expected time polynomially larger than \[eq:projtime\]. The algorithm does not weight a projected assignment by its number of witnesses. Deterministic lexicographic ranking and unranking of the distinct projections have the same bound up to polynomial factors.
+
+**Corollary** (Images of bounded-to-one local maps)
+
+> Let $`f:\lbrace 0,1\rbrace ^a\to\lbrace 0,1\rbrace ^n`$ have each output bit specified by a truth table on at most $`d`$ input coordinates, and assume every fiber has size at most $`B`$. The cardinality of $`\mathop{\mathrm{im}}f`$ and exact uniform sampling from this image are computable by Theorem \[thm:project\] with $`k=d+1`$. The bound is subexponential in $`n+a`$ for fixed $`d,B`$ and polynomial input length, even though sampling a uniform input need not sample the image uniformly.
+
+Stated in the paper but not proved there:
+
+**Theorem** (AF-E01, uniform bounded-width model counting, assumed) · `in:af`
+
+> There is one deterministic finite-alphabet machine and an absolute constant $`C_0`$ which, for every $`k\ge1`$, counts the satisfying assignments of a width-$`k`$ CNF with $`v\ge4`$ occurring variables and $`m\ge2`$ distinct clauses within
+>
+> ```math
+> 2^{C_0\min\lbrace km/\sqrt{\log m},\ k^2 v\log\log v/\sqrt{\log v}\rbrace }
+> ```
+>
+> steps in its specified encoding. In particular the second bound alone is uniform in $`k`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (OpenAI 378.1, fixed width, assumed) · `in:oa`
+
+> For each fixed $`k\ge2`$, a width-$`k`$ CNF with $`v`$ declared variables and $`m`$ clauses can be counted in $`(v+m)^{O_k(1)}2^{O_k(v\log\log v/\sqrt{\log v})}`$ bit operations and $`(v+m)^{O_k(1)}`$ bits of workspace, for $`v`$ sufficiently large. The sparse bound in the source is stronger, but is not needed here.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Local reductions, Jahanjou–Miles–Viola) · `in:jmv`
+
+> For each fixed nondeterministic machine running in time $`2^{O(n)}`$, on input $`x\in\lbrace 0,1\rbrace ^n`$ one can construct in $`\mathop{\mathrm{poly}}(n)`$ time a circuit $`D_x`$ with $`\ell(n)=O(n)`$ index bits and $`O(n)`$ binary gates, describing a 3-CNF $`\varphi_x`$ by its indexed clauses, such that $`\varphi_x`$ is satisfiable exactly when the machine accepts $`x`$. Each clause is represented by three variable names of $`v(n)=O(n)`$ bits and three signs. The lengths can be fixed as functions of $`n`$ by padding. The list can be padded with tautologies to have $`2^{\ell(n)}`$ clauses.
+
+*Not proved in the paper. Cited published local reduction theorem of Jahanjou, Miles and Viola, stated with only a remark on its regime; no proof given.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas, 1 remark.</sub>
+
 ### asymptotic_sum_formula
 
 **The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles** — [`paper/paper.tex`](packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex)
@@ -7296,6 +7816,68 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper/paper.tex`, not listed: 1 example, 5 lemmas, 6 remarks.</sub>
+
+### binary_kernel_complexity
+
+**The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions** — [`paper.tex`](packages/theoretical-computer-science/binary_kernel_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/binary_kernel_complexity/README.md).
+
+**Theorem** (Binary-kernel classification, robust batch version) · `thm:classification`
+
+> Let $`T_j=\bigotimes_{i=1}^{d_j} A_{ji}`$, with each $`A_{ji}\in\mathrm{GL}_2(K)`$, for $`1\le j\le J`$. Suppose each $`T_j`$ has exactly $`k\ge1`$ nonmonomial factors, and let $`h=\sum_{j=1}^J 2^{d_j}`$. Set $`T=\bigoplus_j T_j`$. There are absolute $`c,\beta\gt 0`$ such that if
+>
+> ```math
+> T\in\mathop{\mathrm{cl}}\lbrace M+B:M\in\mathcal C_s(h),\ \mathop{\mathrm{rank}} B\le \beta h\rbrace ,
+> ```
+>
+> then $`s\ge c h\sqrt{k}`$. Conversely, for every $`\alpha\gt 1/2`$,
+>
+> ```math
+> C_K(T)\le C_\alpha h k^\alpha,
+> ```
+>
+> where the constant depends only on $`\alpha`$, not on $`K,J,d_j`$ or the entries of the factors. If $`k=0`$, $`T`$ is monomial and has zero linear-gate cost.
+
+**Corollary** (Boolean lattice transforms and convolutions) · `cor:main`
+
+> Let $`N=2^d`$, $`d\ge1`$, and let $`J\ge1`$. For each of the following operations on $`J`$ independent pairs or arrays of length $`N`$, the indicated bounds hold over every field, uniformly in $`J`$:
+>
+> | Operation | Lower bound | Upper bound ($`\alpha\gt 1/2`$) |
+> | --- | --- | --- |
+> | Subset zeta or Möbius | $`cJN\sqrt d`$ | $`O_\alpha(JN d^\alpha)`$ |
+> | Union or intersection convolution | $`cJN\sqrt d`$ | $`O_\alpha(JN d^\alpha)`$ |
+> | Disjoint subset convolution | $`cJN\sqrt d`$ | $`O_\alpha(JN d^{1+\alpha})`$ |
+>
+> The convolution bounds count binary field operations. The lower bounds remain valid for exact formal rational circuits (division allowed); the upper bounds are division-free. For the linear transforms the stronger feedback and global-rank statement of Theorem \[thm:classification\] holds.
+
+*Proof uses an imported input. Proved from classification and convolution reductions; relies on imported Fourier-paper price saturation, quotient lemmas and fast upper bounds.*
+
+**Theorem** (Robust saturated binary kernels) · `thm:saturated`
+
+> There exist absolute $`c_0,\beta_0,\eta_0\gt 0`$ with the following property. For every algebraically closed field and integer $`m\ge1`$, one can choose $`t\ne0,-1`$ such that for every $`J\ge1`$, $`N=2^m`$, $`h=JN`$, if
+>
+> ```math
+> I_J\otimes M_m(t)\in\mathop{\mathrm{cl}}\lbrace M'+B+Z': M'\in\mathcal C_s(h),\ \mathop{\mathrm{rank}} B\le\beta_0h,\ |\mathop{\mathrm{supp}} Z'|\le\eta_0 h2^{\sqrt m/8}\rbrace ,
+> ```
+>
+> then $`s\ge c_0 h\sqrt m`$. The rank and support corrections may mix all blocks.
+
+**Theorem** (Zeta direct-sum lower bound) · `thm:zeta`
+
+> Over any field $`K`$ there are absolute $`c_1,\beta_1\gt 0`$ such that for $`h=J2^m`$, $`m,J\ge1`$, if $`I_J\otimes Z_m`$ is in the closure of sums of $`s`$\-state systems and rank-$`\le\beta_1 h`$ errors, then $`s\ge c_1h\sqrt m`$. Moreover $`C_K(I_J\otimes Z_m)=O_\alpha(h m^\alpha)`$ for every $`\alpha\gt 1/2`$.
+
+**Corollary** (Unequal active dimensions) · `cor:hetero`
+
+> For blocks with varying active counts $`k_j`$ let $`h_u=\sum_{j:k_j\ge u}2^{d_j}`$ and $`k_{\max}=\max_j k_j`$. If $`k_{\max}\ge1`$, then
+>
+> ```math
+> c\max_{1\le u\le k_{\max}}h_u\sqrt u\ \le\ C_K(T)\ \le\ C_\alpha\sum_{j:k_j\ge1}2^{d_j}k_j^\alpha.
+> ```
+>
+> The same threshold lower bound applies to a rank-corrected border whenever its global error budget is at most $`\beta h_u`$ for that threshold. In particular the uncorrected lower bound controls $`\sum_j2^{d_j}\sqrt{k_j}`$ up to a factor $`1+\log k_{\max}`$.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
 
 ### checkerboard-permanent
 
@@ -8131,6 +8713,83 @@ Package notes: [`README.md`](packages/theoretical-computer-science/expander_cut_
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
+### finite_spectrum_circuit_bounds
+
+**Superlinear lower bounds for finite-spectrum counting and quantum circuits — Exact moments, polynomial decoding, and succinct witness verification** — [`paper.tex`](packages/theoretical-computer-science/finite_spectrum_circuit_bounds/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/finite_spectrum_circuit_bounds/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (AF-E01: exact bounded-width counting, assumed) `in:count`.
+
+**Theorem** (Finite-spectrum tradeoff) · `thm:finite`
+
+> Assume Input \[in:count\] below. There is one language $`L\in\mathsf{E}^{\mathsf{NP}}`$ and a constant $`c\gt 0`$ such that, for infinitely many $`n`$, every signed-counting representation of $`L|_{\lbrace 0,1\rbrace ^n}`$ satisfies
+>
+> ```math
+> r(s+1)\gt c n\sqrt{\log n}.
+> ```
+>
+> Assume also Input \[in:quantum\]. For each fixed finite algebraic gate set $`G`$, the same language satisfies \[eq:main\] for quantum finite-spectrum representations, with a constant $`c_G\gt 0`$ and infinitely many lengths. Moreover, for any fixed finite menu consisting of the classical model and finitely many such gate sets, there are infinitely many common lengths and a single positive constant for which \[eq:main\] holds in all models in the menu.
+
+**Corollary** (Unambiguous and bounded-ambiguity circuits) · `cor:amb`
+
+> At the classical hard lengths of Theorem \[thm:finite\], the following hold simultaneously.
+>
+> **(a)** Every unambiguous nondeterministic Boolean circuit computing $`L`$ (at most one accepting witness per input) has $`s+1\gt \tfrac{c}{2}n\sqrt{\log n}`$.
+>
+> **(b)** The same lower bound holds for every signed circuit with $`h_C(x)=L(x)`$, even if both accepting counts are exponentially large.
+>
+> **(c)** If a nondeterministic circuit computing $`L`$ has at most $`A`$ accepting witnesses per input, then
+>
+> ```math
+> s+1\gt \frac{c n\sqrt{\log n}}{A+1}.
+> ```
+>
+> In particular $`A=O((\log n)^\delta)`$, $`0\le\delta\lt 1/2`$, gives $`\Omega(n(\log n)^{1/2-\delta})`$ gates along these lengths.
+>
+> **(d)** If a nondeterministic circuit has exactly $`K_n\gt 0`$ accepting witnesses on every yes-input and zero on every no-input, it satisfies the bound in (a), with no upper bound on $`K_n`$ other than the witness space.
+
+**Corollary** (Finite-spectrum probabilistic circuits) · `cor:random`
+
+> For the same language, the lower bound \[eq:main\] holds for classical randomized circuits with $`r`$ distinct acceptance probabilities and a correct threshold decoder, and for quantum circuits over a fixed finite algebraic gate set with that property. In particular, constant-error circuits whose acceptance probabilities take a fixed number of values require $`\Omega(n\sqrt{\log n})`$ gates infinitely often. The probabilities themselves may depend on the length and need not be known to the verifier.
+
+**Theorem** (Polynomial-decoded readouts) · `thm:poly`
+
+> For the language of Theorem \[thm:finite\], each fixed model as above, and each fixed integer $`b_0\ge1`$, there is $`c_0\gt 0`$ such that, infinitely often, every circuit $`C`$ with $`s`$ gates (with unused witness bits deleted in the signed model) and every polynomial $`P\in K[t]`$ of degree at most $`d`$ satisfying
+>
+> ```math
+> \mathop{\mathrm{bits}}(P)\le n^{b_0},\qquad
+>  \lvert P(h_C(x))-L(x)\rvert\le 2^{-n}\quad(x\in\lbrace 0,1\rbrace ^n)
+> ```
+>
+> obey
+>
+> ```math
+> (d+1)(s+1)\gt c_0 n\sqrt{\log n}.
+> ```
+>
+> The simultaneous finite-menu version also holds, with one fixed coefficient-length exponent and a common positive constant. Exact decoding is a special case.
+
+**Corollary** (Finite-spectrum exact postselection) · `cor:post`
+
+> Fix a finite algebraic gate set. Suppose an exact postselected circuit computes $`L`$ upon a positive-probability postselection event, whose probability takes at most $`r`$ distinct values over all inputs. Assume the postselection event is a designated qubit being one and a second designated bit is the output. At infinitely many lengths, its gate count $`s`$ satisfies $`(r+1)(s+O(1))=\Omega(n\sqrt{\log n})`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (AF-E01: exact bounded-width counting, assumed) · `in:count`
+
+> The catalogued Anthropic theorem provides a single deterministic counting machine and absolute $`C`$ such that, for width $`k`$, $`v\ge4`$ occurring variables and $`m\ge2`$ distinct clauses, its exact count is returned in at most
+>
+> ```math
+> 2^{C\min\lbrace km/\sqrt{\log m},\ k^2v\log\log v/\sqrt{\log v}\rbrace }
+> ```
+>
+> steps in the specified encoding \[anthropic,catalogA\]. Consequently an explicit 3-CNF of $`m`$ clauses can be counted in $`2^{O(m/\sqrt{\log(m+2)})}`$ time, apart from polynomial preprocessing and accounting for free declared variables.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
+
 ### four_cycle_research
 
 **Sparse Four-Cycle Counting and All-Edge Sensitivity — A deterministic exponent of $`(13-\sqrt{19})/6`$** — [`paper.tex`](packages/theoretical-computer-science/four_cycle_research/paper.tex)
@@ -8456,6 +9115,87 @@ Package notes: [`README.md`](packages/theoretical-computer-science/gram_and_tran
 > If $`K`$ contains a nondegenerate planar circle, the exponent $`1/p`$ of $`W_p`$ cannot be increased in a uniform estimate over all laws on $`K`$, for any simultaneous coupling.
 
 <sub>Also in `sharp_transport/sharp_transport.tex`, not listed: 1 definition, 1 lemma.</sub>
+
+### hamiltonian_feedback_rank_2026-12-01
+
+**Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges — A uniform subexponential bound in the cycle structure of a sparse correction** — [`main.tex`](packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/main.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/README.md).
+
+**Theorem** (Feedback edges and rank) · `thm:main`
+
+> Assume Accepted Input \[inp:clique\]. There is one deterministic algorithm and absolute constants $`a,C,c`$ such that, given $`S\in\mathbb Q^{n\times n}`$ and $`U,V\in\mathbb Q^{n\times r}`$ with $`n\ge1`$ and $`0\le r\le n`$, it computes $`\mathop{\mathrm{HC}}(S+UV^{\mathsf T})`$ exactly in at most
+>
+> ```math
+> (L+1)^a\,2^{C\mathfrak f(\beta(S))}\,\mathcal D(n,r)^c
+> ```
+>
+> bit operations. Here $`L`$ is the complete explicit binary input length; the $`n`$ vertex labels (equivalently $`n`$ row delimiters) are explicitly represented, so $`L\ge n`$. The matrix $`S`$ may be supplied as a sparse list. Entries may have arbitrary signs and arbitrarily large numerators and denominators. If more than $`n`$ columns are supplied, polynomial-time rational linear algebra first replaces the low-rank part by a factorization with at most $`n`$ columns. The bound may use the actual rank of that part after this preprocessing.
+
+**Theorem** (Unconditional structural algorithm) · `thm:unconditional`
+
+> Without Accepted Input \[inp:clique\], the same exact quantity is computable deterministically in
+>
+> ```math
+> (L+1)^{O(1)}2^{O(\beta(S))}\mathcal D(n,r)^{O(1)}.
+> ```
+>
+> In particular, arbitrary rational forest corrections and every fixed low-rank width admit an unconditional polynomial-time algorithm. The clique premise improves the feedback-edge exponent from $`\beta`$ to $`\mathfrak f(\beta)`$.
+
+**Corollary** (Polynomial and subexponential regimes) · `cor:regimes`
+
+> Under Accepted Input \[inp:clique\]:
+>
+> **1\.** For every fixed $`r`$, forest corrections and, more generally, corrections with $`\beta=O(\log(n+2)\sqrt{\log\log(n+4)})`$ have polynomial bit complexity in $`L`$.
+>
+> **2\.** If $`L=n^{O(1)}`$, $`\beta=O(n)`$ and $`r=o(n)`$, the running time is $`2^{o(n)}`$.
+>
+> **3\.** With fixed $`r`$ and $`\beta=O(n^\delta)`$ for fixed $`0\lt \delta\le1`$, the running time is $`L^{O(1)}2^{O(n^\delta/\sqrt{\log(n+2)})}`$.
+
+**Corollary** (Complements of graphs with few feedback edges) · `cor:complement`
+
+> Let $`F`$ specify forbidden directed arcs on $`[n]`$, $`n\ge2`$, and let $`\beta`$ be the feedback edge number of the simple undirected union of their endpoints. The number of directed Hamiltonian cycles avoiding all forbidden arcs is computable in
+>
+> ```math
+> (L+1)^{O(1)}2^{O(\mathfrak f(\beta))}.
+> ```
+>
+> For an undirected forbidden graph and $`n\ge3`$, division by two gives the undirected count. In particular, deleting the edges of an arbitrary forest from a complete graph has polynomial exact counting complexity by this construction.
+
+**Proposition** (Polynomial reduction) · `prop:reduction`
+
+> Set
+>
+> ```math
+> P(x,y)=\sum_{\substack{I,J\subseteq[n]\setminus\lbrace o\rbrace \\|I|=|J|\le r}}
+>                     \det D_{I,J}\,Q_{I,J}(x,y).
+> ```
+>
+> Then $`\mathop{\mathrm{HC}}(A)=\Phi(P)`$. The total degree in each of the $`x`$ and $`y`$ blocks is at most $`n`$. There are at most $`\mathcal D(n,r)^2`$ pairs $`(I,J)`$.
+
+**Theorem** (All edge participation weights) · `thm:marginal`
+
+> In the setting of Theorem \[thm:main\], for $`n\ge2`$ all quantities
+>
+> ```math
+> C_{ij}=\sum_{\substack{\pi\text{ one cycle}\\\pi(i)=j}}
+>                      \prod_k A_{k,\pi(k)}
+> ```
+>
+> are computable within the same asymptotic bound \[eq:main\], with possibly different absolute polynomial exponents. If $`A`$ is entrywise nonnegative and $`\mathop{\mathrm{HC}}(A)\gt 0`$, all edge inclusion probabilities in the distribution proportional to cycle weight are therefore obtained exactly as $`C_{ij}/\mathop{\mathrm{HC}}(A)`$.
+
+**Theorem** (Weighted Hamiltonian paths) · `thm:paths`
+
+> Given additionally $`a,b\in\mathbb Q^n`$, the quantity
+>
+> ```math
+> \mathop{\mathrm{HP}}_{a,b}(A)=\sum_{(v_1,\ldots,v_n)\text{ a permutation of }[n]}
+>  a_{v_1}\left(\prod_{k=1}^{n-1}A_{v_k,v_{k+1}}\right)b_{v_n}
+> ```
+>
+> is computable with the exponential factor in \[eq:main\] and polynomial additional work in the enlarged input length. This includes all ordered endpoint counts, by polynomially many evaluations with unit vectors.
+
+<sub>Also in `main.tex`, not listed: 1 accepted input, 2 definitions, 8 lemmas, 2 remarks.</sub>
 
 ### integral_sums_of_squares_research
 
@@ -9188,6 +9928,286 @@ Package notes: [`README.md`](packages/theoretical-computer-science/pit-from-perm
 > There is a deterministic algorithm that, given a circuit $`\Phi`$ of size $`s`$ whose inputs are variables and integers of absolute value less than $`2^b`$ and whose output has syntactic degree at most $`d`$, decides whether $`\Phi`$ computes the zero polynomial in time $`T(N)\cdot b^{O(1)}`$, where $`N=\max(2s,d)`$.
 
 <sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 inputs, 5 lemmas, 6 remarks.</sub>
+
+### proveit_three_player_games_and_gaussian_moments_2026-12-01
+
+**Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction** — [`isotropic_normalization/gaussian_moment_hierarchy.tex`](packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/isotropic_normalization/gaussian_moment_hierarchy.tex)
+
+**The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games** — [`three_player_games/three_player_games.tex`](packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/three_player_games/three_player_games.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/README.md).
+
+#### `isotropic_normalization/gaussian_moment_hierarchy.tex`
+
+**Theorem** (Finite Gaussian moments with two hard observables) · `thm:main`
+
+> Fix integers $`n,L\ge1`$ and a rational $`0\lt \eta\le1/2`$. Put $`d=2L`$, $`N=dn`$ and $`m=2n`$. There are an explicit integer $`M_L\ge1`$ and real-analytic potentials $`U_A:\mathbb R^N\to\mathbb R`$, indexed by $`A\in[-1,1]^{n\times n}`$, with the following properties.
+>
+> **(i)** The origin is the known unique minimizer, $`U_A(0)=0`$, and
+>
+> ```math
+> (1-\eta)I_N\preceq\nabla^2 U_A(x)\preceq(1+\eta)I_N
+>  \quad\text{for every }x\in\mathbb R^N.
+> ```
+>
+> **(ii)** With $`\delta=\eta/(4m^2d)`$ and $`\lambda=\delta n^{-n}M_L^{-2dn}`$, the exact normalizer is
+>
+> ```math
+> Z_A:=Z(U_A)=1+\lambda\mathop{\mathrm{perm}}(A).
+> ```
+>
+> The density satisfies
+>
+> ```math
+> \left|\frac{d\pi_{U_A}}{d\gamma_N}-1\right|\le4\delta,
+>  \qquad \left\lVert \pi_{U_A}-\gamma_N\right\rVert_{\mathrm{TV}}\le2\delta.
+> ```
+>
+> **(iii)** For every polynomial $`p`$ of total degree less than $`4L`$,
+>
+> ```math
+> \mathbb E_{\pi_{U_A}}p(X)=\mathbb E_{\gamma_N}p(X).
+> ```
+>
+> In particular the entire law is centered and exactly isotropic.
+>
+> **(iv)** Every individual coordinate, and in particular $`X_1`$, satisfies
+>
+> ```math
+> T_A:=\frac{\mathbb E_{\pi_{U_A}}X_1^{4L}}{(4L-1)!!}
+>  =1-\rho_L+\frac{\rho_L}{Z_A},
+>  \qquad \rho_L=\frac{2^{4L}}{\binom{4L}{2L}^2}.
+> ```
+>
+> For $`\mathop{\mathrm{perm}}(A)\ne0`$ this moment differs from its Gaussian value.
+>
+> **(v)** The potential has a description using $`O(n^2+nL^2)`$ arithmetic, exponential, square-root and logarithm operations, with real algebraic constants of polynomial description length. Moreover $`\log_2 M_L=O(L+\log(L+1))`$. For rational $`A`$, both $`Z_A`$ and $`T_A`$ are rational numbers.
+
+**Corollary** (Dimension $`2n`$, rational data, hard kurtosis) · `cor:elementary`
+
+> Let $`0\lt \eta\le1/2`$ be rational and $`A\in[-1,1]^{n\times n}`$. Write $`x=(x_1,y_1,\ldots,x_n,y_n)`$ and set
+>
+> ```math
+> q(t)=t e^{-t^2/2},\qquad z_j=q(x_j)q(y_j),\qquad
+>  H_A=\prod_i\left(\frac1n\sum_j a_{ij}z_j\right)\prod_jz_j,
+> ```
+>
+> ```math
+> \delta=\frac{\eta}{128n^2},\qquad
+>  U_A(x)=\frac{\left\lVert x\right\rVert^2}{2}-\log(1+\delta H_A(x)).
+> ```
+>
+> The origin is the known unique minimizer, $`U_A(0)=0`$, and $`\nabla^2U_A`$ lies between $`(1-\eta)I`$ and $`(1+\eta)I`$. All joint moments of degree at most three are exactly Gaussian. Furthermore
+>
+> ```math
+> Z_A=1+\frac{\delta}{(27n)^n}\mathop{\mathrm{perm}}(A),\qquad
+>  \frac{\mathbb E_{\pi_{U_A}}X_1^4}{3}
+>  =\frac59+\frac4{9Z_A}.
+> ```
+>
+> The pointwise density-ratio and total-variation estimates in Theorem \[thm:main\] remain valid with this $`\delta`$.
+
+**Theorem** (Bit-complexity and required precision) · `thm:precision`
+
+> For every fixed $`L\ge1`$ and rational $`0\lt \eta\le1/2`$, exact evaluation of either $`Z_A`$ or $`T_A`$ from the displayed potential descriptions is \#P-hard on $`0`$–$`1`$ matrix inputs. The same holds if one only requests additive accuracies
+>
+> ```math
+> \varepsilon_Z=\lambda/4,\qquad
+>  \varepsilon_T=\rho_L\lambda/16,
+> ```
+>
+> respectively. Either approximation determines the exact integer permanent by one oracle call and rational arithmetic followed by rounding. The specified accuracies require at most
+>
+> ```math
+> O(nL^2+n\log n+\log(1/\eta))
+> ```
+>
+> bits after the binary point. This bound also holds when $`L`$ is supplied as a parameter; in particular it is polynomial when $`L`$ and $`\log(1/\eta)`$ are polynomially bounded in $`n`$.
+
+**Theorem** (Arithmetic lower bounds from the accepted premise) · `thm:circuits`
+
+> Assume the real permanent lower bound AF-V01/AF-V05 cataloged in ProveIt \[cataloglower\]. For all sufficiently large $`n`$, every exact rational arithmetic circuit computing either $`A\mapsto Z_A`$ or $`A\mapsto T_A`$ throughout the open cube $`(-1,1)^{n^2}`$ has size
+>
+> ```math
+> n^{\Omega((\log n)^{1/3})}.
+> ```
+>
+> The constants of the circuit may depend arbitrarily on $`n,L,\eta`$. Division-free circuits computing the polynomial $`Z_A`$ also inherit the corresponding border lower bound when AF-V02 is accepted.
+
+**Theorem** (Isotropic curvature rigidity) · `thm:rigidity`
+
+> Let $`U\in C^2(\mathbb R^N)`$ define an everywhere positive probability density proportional to $`e^{-U}`$. Assume it is centered and has covariance $`I_N`$, and that the integration-by-parts identities $`\mathbb E[X_i\partial_j U(X)]=\delta_{ij}`$ hold. These identities hold, in particular, for uniformly strongly convex potentials with bounded Hessian. If either
+>
+> ```math
+> \nabla^2U(x)\succeq I_N\quad\text{for all }x,
+>  \qquad\text{or}\qquad
+>  \nabla^2U(x)\preceq I_N\quad\text{for all }x,
+> ```
+>
+> then $`U(x)=\left\lVert x\right\rVert^2/2+C`$ and the law is exactly $`\gamma_N`$. If additionally $`U(0)=0`$, its Gaussian-relative normalizer is one.
+
+<sub>Also in `isotropic_normalization/gaussian_moment_hierarchy.tex`, not listed: 4 lemmas, 3 remarks.</sub>
+
+#### `three_player_games/three_player_games.tex`
+
+**Theorem** (Cubic rational universality) · `thm:main`
+
+> Given $`q_1,\ldots,q_s\in\mathbb Z[Y_1,\ldots,Y_n]`$, of degree at most two, with $`n,s\ge1`$, and rational $`0\lt \epsilon\le1`$, $`0\lt \eta\le1/4`$, one can construct in polynomial time an anonymous common-payoff three-player rational game with
+>
+> ```math
+> N=2(n+3s+19)
+> ```
+>
+> actions and the following properties.
+>
+> **(i)** It has a rational symmetric Nash equilibrium if and only if the source equations have a common rational zero.
+>
+> **(ii)** Every rational symmetric equilibrium $`p`$ has full support and obeys
+>
+> ```math
+> \max_{1\le j\le N}\lvert Np_j-1\rvert\le\epsilon/4\lt \epsilon.
+> ```
+>
+> **(iii)** Every pure-profile payoff lies in $`[1/2-\eta,1/2+\eta]`$. Every rational symmetric equilibrium has common payoff exactly $`1/2`$.
+>
+> **(iv)** An explicit fully mixed symmetric equilibrium over $`\mathbb Q(\sqrt2)`$ is supplied. Its probability vector depends on $`n,s,\epsilon`$ and is independent of the coefficients of the source quadratics.
+>
+> **(v)** The rational symmetric equilibrium set is in an explicit affine bijection with the rational points of a compact quadratic encoding $`C`$ of the source system. The rational decoding from $`C(\mathbb Q)`$ onto the source solution set has infinitely many points in every nonempty fiber.
+>
+> The output may be given as its complete table of $`\binom{N+2}{3}`$ multiset payoffs, or as an equivalent rational cubic formula.
+
+**Corollary** (Exact player threshold) · `cor:threshold`
+
+> For every rational symmetric two-player game a rational symmetric equilibrium exists. For every fixed integer $`r\ge3`$, rational symmetric equilibrium existence in anonymous common-payoff $`r`$\-player games is polynomial-time equivalent to $`\mathsf{Quad}_{\mathbb Q}`$. The hardness holds with the rational support, near-uniformity, and explicit real-witness promises above.
+>
+> Consequently, accepting OpenAI family 004.1 in the supplied `web` catalog \[h10\], the problem is undecidable for every fixed $`r\ge3`$. Accepting that source's degree refinement, its Turing degree is $`0'`$. Three is therefore the exact player threshold for this undecidability phenomenon.
+
+*Proof uses an imported input. Equivalence and two-player parts proved; the undecidability conclusion rests on the accepted undecidability of rational polynomial solvability.*
+
+**Corollary** (No computable denominator bound) · `cor:height`
+
+> Under the same undecidability premise, fix any admissible positive rational $`\epsilon,\eta`$. There is no total computable function of game-description length that bounds the least common denominator of some rational symmetric equilibrium on every soluble instance of the constructed three-player family.
+
+*Proof uses an imported input. Short argument by enumeration reduces denominator bound to deciding quadratic feasibility, contradicting the accepted undecidability premise.*
+
+**Proposition** (Exact rational locus) · `prop:locus`
+
+> The rational first-order constrained maximum points of $`F`$ on $`\Delta_N`$ are exactly
+>
+> ```math
+> p_{j,\pm}=\frac{1/k\pm z_j}{2},\qquad
+>  z=(rX,0,\ldots,0),\qquad X\in C(\mathbb Q).
+> ```
+>
+> Every such point is fully mixed. The same formula maps any real $`X\in C`$ to a real symmetric equilibrium, though it need not exhaust the real set.
+
+<sub>Also in `three_player_games/three_player_games.tex`, not listed: 6 lemmas.</sub>
+
+### quadratic_sparsification_research
+
+**Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems** — [`paper.tex`](packages/theoretical-computer-science/quadratic_sparsification_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/quadratic_sparsification_research/README.md).
+
+**Theorem** (Dense-to-sparse transfer) · `thm:main`
+
+> Assume the rank-sensitive exact partition-function theorem of ProveIt (Input R in Section \[sec:inputs\]). There is a deterministic algorithm with bit time
+>
+> ```math
+> (L+\varepsilon^{-1})^{O_k(1)}
+>  2^{O_k(\rho(n\varepsilon^{-2}+m+1))}
+> ```
+>
+> that constructs a rational $`C`$, a positive rational $`\Delta`$, and a nonnegative integer score $`J(s)`$ consisting of at most $`O(n\varepsilon^{-2})`$ weighted two-spin parity predicates, such that
+>
+> ```math
+> |F(s)-(C+\Delta J(s))|\le E:=\varepsilon W/2\quad\text{for all }s.
+> ```
+>
+> The degree bound $`A=\max_s J(s)`$ may be replaced by an explicit integer $`A_0=O(n\varepsilon^{-3})`$. The algorithm computes every coefficient of
+>
+> ```math
+> P(Z,Y)=\sum_{s\in\mathcal X}Z^{J(s)}Y^{\sum_i x_i}\in\mathbb Z[Z,Y],
+> ```
+>
+> where $`\mathcal X`$ is defined by $`H`$ alone (before any optional cardinality restriction). In particular, it detects infeasibility and finds a feasible assignment within $`\varepsilon W`$ of the maximum or minimum, including under a specified cardinality restriction. All output coefficients are exact. The degenerate case $`W=0`$ uses $`J=0`$ and $`\Delta=1`$.
+
+*Proof uses an imported input. Proved via compression and histogram sections, but uses accepted rank-sensitive counting theorem as a black box.*
+
+**Theorem** (Polynomial-space transfer for dense hard constraints) · `thm:space`
+
+> Assume the fixed-width, polynomial-space counting theorem of OpenAI (Input S in Section \[sec:inputs\]). The same outputs as Theorem \[thm:main\] can be computed in space polynomial in $`L+\varepsilon^{-1}`$ and deterministic bit time
+>
+> ```math
+> (L+\varepsilon^{-1})^{O_k(1)}2^{O_k(\rho_1(U))},
+>  \qquad U=1+n\varepsilon^{-2}(1+\log(1/\varepsilon)).
+> ```
+>
+> When $`m=O(U)`$, with a fixed implicit constant, $`\rho_1(U)`$ can be replaced by $`\rho(U)`$ (with the constant in the time bound allowed to depend on the density bound). More generally, the density-case exponent $`O_k(\rho(U+m))`$ is always available by adding forced variables. No hypothesis about the density of $`H`$ is needed for \[eq:space\].
+
+*Proof uses an imported input. Proved by histogram construction, but assumes the accepted fixed-width polynomial-space counting theorem (Input S).*
+
+**Corollary** (Vanishing error in subexponential time) · `cor:asymptotic`
+
+> For fixed $`0\lt a\lt 1/4`$, take $`\varepsilon\asymp(\log(2+n))^{-a}`$. With $`m=O(n)`$, \[eq:fast\] becomes
+>
+> ```math
+> L^{O_k(1)} 2^{O_k(n/(\log n)^{1/2-2a})}.
+> ```
+>
+> Even with dense hard constraints, the polynomial-space bound is
+>
+> ```math
+> L^{O_k(1)}2^{O_k(n(\log\log n)^2/(\log n)^{1/2-2a})}.
+> ```
+>
+> Both exponential factors are $`2^{o(n)}`$. For sparse hard constraints the faster, possibly exponential-space bound also works at the logarithmic boundary $`\varepsilon\asymp(\log n)^{-1/4}(\log\log n)^b`$ for any fixed $`b\gt 0`$, with exponential factor $`2^{O(n/(\log\log n)^{2b})}`$. One may choose rational dyadic approximations to these precisions within a factor two.
+
+*Proof uses an imported input. Derived by substitution into the main bounds in the asymptotics section; inherits the accepted counting theorems.*
+
+**Corollary** (Certified counting and thermodynamics) · `cor:counts`
+
+> Let $`\mathcal Y`$ be the nonempty feasible set, possibly a cardinality slice. Let $`D(t)=|\lbrace s\in\mathcal Y:F(s)\ge t\rbrace |`$ and $`\widetilde D(t)=|\lbrace s\in\mathcal Y:C+\Delta J(s)\ge t\rbrace |`$. The output histogram computes $`\widetilde D`$ exactly and satisfies, simultaneously for all real $`t`$,
+>
+> ```math
+> \widetilde D(t+E)\le D(t)\le\widetilde D(t-E).
+> ```
+>
+> For any $`\beta\in\mathbb R`$, let $`Z_\beta=\sum_{s\in\mathcal Y}\exp(\beta F(s))`$ and $`\widetilde Z_\beta`$ the same sum with the surrogate. Then
+>
+> ```math
+> |\log_{\rm e}Z_\beta-\log_{\rm e}\widetilde Z_\beta|\le |\beta|E.
+> ```
+>
+> All ordered empirical quantiles of $`F`$ and the surrogate differ by at most $`E`$. In particular the optimal value lies in $`[C+\Delta j_*-E,C+\Delta j_*+E]`$.
+
+**Corollary** (Dense weighted Boolean 2-CSP) · `cor:2csp`
+
+> Consider arbitrary nonnegative rational unary and binary payoff tables, with objective $`G(s)=\sum_f f(s)`$, no hard constraints. Put $`W_0=\sum_f\max f`$. For $`0\lt \xi\le1`$, there is a deterministic $`(1-\xi)`$\-approximation to the optimum in the time bounds of Theorems \[thm:main\] and \[thm:space\] with $`\varepsilon=\xi/24`$ and $`m=0`$. This includes nonnegative rational weighted Max-2-SAT and Max-2-LIN. The method additionally computes the certified histogram of Corollary \[cor:counts\]. With hard fixed-width constraints, the additive bound $`\xi W_0`$ is still available (use $`\varepsilon=\xi/6`$), without a general relative guarantee.
+
+**Corollary** (Dense Max-Bisection and all cut sizes) · `cor:bisection`
+
+> For arbitrary undirected graphs with nonnegative rational weights, not necessarily sparse, the same algorithm approximates simultaneously the maximum cut value of every prescribed part cardinality with additive error $`\varepsilon W_0`$, where $`W_0`$ is the total edge weight. In particular, Max-Bisection admits a deterministic $`(1-\xi)`$\-approximation with $`\varepsilon=\xi/2`$ in the stated time bounds. For fixed $`0\lt a\lt 1/4`$, this allows a relative error $`O((\log n)^{-a})`$ in subexponential time, even for dense graphs with arbitrary weight precision.
+
+**Theorem** (Uniform additive cut lower bound) · `thm:lower`
+
+> Let $`K_n`$ have unit edge weights, $`n\ge2`$, $`W=\binom n2`$. If a nonnegatively weighted graph $`G`$ on the same vertices, with $`h`$ nonzero edges, satisfies
+>
+> ```math
+> |\mathop{\mathrm{cut}}_G(S)-|S|(n-|S|)|\le\varepsilon W
+>  \quad\text{for every }S\subseteq[n],\qquad 0\lt \varepsilon\le1/16,
+> ```
+>
+> then
+>
+> ```math
+> h\ \ge\ n\left(\frac{5/16}{16\sqrt3\,\varepsilon+2/\sqrt{n-1}}\right)^2
+>  =\Omega\!\left(\min\lbrace n\varepsilon^{-2},n^2\rbrace \right).
+> ```
+>
+> Consequently the worst-case support-size order in this model is exactly $`\Theta(\min\lbrace n\varepsilon^{-2},n^2\rbrace )`$, by Lemma \[lem:bss\] and the option of retaining every edge. The lower bound is unconditional.
+
+<sub>Also in `paper.tex`, not listed: 1 lemma.</sub>
 
 ### quantile_product_research
 
@@ -10134,6 +11154,128 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `subquadratic_determinant_ilp.tex`, not listed: 1 definition, 9 lemmas.</sub>
+
+### subset_transform_complexity_2026-12-01
+
+**Faster Subset Convolution and Component Polynomials — Sharp Boolean-lattice transform complexity and a square-root saving in partition calculus, conditional on the catalogued Fourier bounds** — [`subset_transform_complexity.tex`](packages/theoretical-computer-science/subset_transform_complexity_2026-12-01/subset_transform_complexity.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/subset_transform_complexity_2026-12-01/README.md).
+
+**Theorem** (Whole component polynomials and graph coloring) · `thm:headline`
+
+> Assume Accepted inputs \[in:toeplitz\] and \[in:poly\]. For every $`\varepsilon\gt 0`$, every field $`K`$, and every simple graph $`G=(V,E)`$ with $`|V|=n`$, the following tasks admit division-free arithmetic circuits of size $`O_\varepsilon(2^n(n+1)^{3/2+\varepsilon})`$:
+>
+> **(i)** Given edge weights $`w_e\in K`$, compute all $`n+1`$ coefficients of
+>
+> ```math
+> Z_G(q,\mathbf w)=\sum_{A\subseteq E}
+>                 q^{k(V,A)}\prod_{e\in A}w_e
+> ```
+>
+> as a *formal polynomial in*$`q`$, where $`k(V,A)`$ counts connected components, including isolated vertices.
+>
+> **(ii)** Given also $`q\in K`$, compute $`Z_{G[S]}(q,\mathbf w)`$ simultaneously for every $`S\subseteq V`$.
+>
+> **(iii)** Compute the entire chromatic polynomial $`\chi_G(q)`$ in the monomial basis. Alternatively, compute every $`\chi_{G[S]}(q)`$ at one supplied $`q`$.
+>
+> For fixed $`n`$, $`K`$, and $`\varepsilon`$, the circuits can be chosen independently of the input graph: use all $`\binom n2`$ potential edge positions and represent an absent edge by weight zero. For chromatic input adjacency bits $`a_{uv}\in\lbrace 0,1\rbrace`$, specialize these weights to $`-a_{uv}`$. The statement about the whole polynomial concerns one graph; it does not assert the same bound for the full coefficient list of every induced graph. The edge weights are input field values; we do not output a full expansion in all edge variables.
+
+**Theorem** (Sharp logarithmic exponent, uniformly in batching) · `thm:zeta`
+
+> For every field and every $`\varepsilon\gt 0`$, $`J`$ independent zeta or Möbius transforms admit division-free arithmetic circuits of size
+>
+> ```math
+> O_\varepsilon\bigl(J2^n(n+1)^{1/2+\varepsilon}\bigr).
+> ```
+>
+> If $`\mathop{\mathrm{char}}K\ne2`$, every such formal arithmetic circuit has size $`\Omega(J2^n\sqrt n)`$, uniformly in $`J`$. Thus the logarithmic exponent in the table length is exactly $`1/2`$ in these characteristics.
+
+**Corollary** (The number of active coordinates) · `cor:active`
+
+> Fix $`w_1,\ldots,w_n\in K`$ and let
+>
+> ```math
+> T_{\mathbf w}=\bigotimes_{i=1}^n
+>        \begin{pmatrix}1&0\\w_i&1\end{pmatrix},\qquad
+>  r=|\lbrace i:w_i\ne0\rbrace |.
+> ```
+>
+> It has circuit size $`O_\varepsilon(2^n(1+r)^{1/2+\varepsilon})`$ over every field. If $`\mathop{\mathrm{char}}K\ne2`$, its size is $`\Omega(2^n\sqrt r)`$ for $`r\ge1`$. When $`r=0`$ the map is the identity.
+
+**Theorem** (Robust zeta lower bound) · `thm:robust-zeta`
+
+> Suppose $`\mathop{\mathrm{char}}K\ne2`$ and put $`h=J2^n`$, $`Z=I_J\otimes\mathsf Z_n`$. There are absolute $`c_0,\beta_0\gt 0`$ such that
+>
+> ```math
+> Z\in\overline{\lbrace M+B:M\in\mathcal F_s(h),\ \mathop{\mathrm{rank}} B\le\beta_0h\rbrace }
+>  \quad\Longrightarrow\quad s\ge c_0h\sqrt n.
+> ```
+>
+> Thus a free correction of fixed positive fractional rank, arbitrary binary linear feedback, and algebraic border limits still cannot reduce the logarithmic exponent below $`1/2`$.
+
+**Theorem** (Rank-truncated subset multiplication) · `thm:subset`
+
+> For $`0\le r\le n`$, all coefficients $`(f*g)(S)`$ with $`|S|\le r`$ can be computed over every field by a division-free circuit of size
+>
+> ```math
+> O_\varepsilon\bigl(2^n(r+1)(n+1)^{1/2+\varepsilon}\bigr).
+> ```
+>
+> In particular full multiplication has size
+>
+> ```math
+> \mathsf M_{\varepsilon}(n)=O_\varepsilon\bigl(2^n(n+1)^{3/2+\varepsilon}\bigr).
+> ```
+
+**Proposition** (A transpose with no extra asymptotic cost) · `prop:transpose`
+
+> Fix a table $`a`$ and let $`C_a(b)=a*b`$. With $`(\mathsf R_n w)(S)=w([n]\setminus S)`$,
+>
+> ```math
+> C_a^{\mathsf T}=\mathsf R_n C_a\mathsf R_n.
+> ```
+>
+> The transpose product therefore has the same arithmetic cost as subset convolution.
+
+**Corollary** · `cor:or`
+
+> Union and intersection convolution have circuit size $`O_\varepsilon(2^n(n+1)^{1/2+\varepsilon})`$ over every field. In characteristic other than two their logarithmic arithmetic-circuit exponent is exactly $`1/2`$, uniformly under batching.
+
+**Theorem** (Division-free Bell calculus) · `thm:bell`
+
+> The three maps $`\mathcal B`$, $`\mathcal C`$, and $`\mathcal I`$ have division-free circuit size $`O_\varepsilon(2^n(n+1)^{3/2+\varepsilon})`$ over every field. Moreover, $`\mathcal C(a)`$ and $`\mathcal I(a)`$ can be computed jointly using exactly two smaller subset products at each recursive level.
+
+**Proposition** (Additive weights become multiplicative units) · `prop:bell-group`
+
+> For zero-constant tables $`f,g`$ over any commutative ring,
+>
+> ```math
+> \mathcal B(f+g)=\mathcal B(f)*\mathcal B(g).
+> ```
+>
+> Consequently, for any field scalar $`q`$, the operation $`a^{[q]}=\mathcal B(q\mathcal C(a))`$ on constant-one tables obeys $`a^{[q+r]}=a^{[q]}*a^{[r]}`$ and $`(a^{[q]})^{[r]}=a^{[qr]}`$. For nonnegative integer $`q`$, it agrees with the $`q`$\-fold subset product.
+
+**Theorem** (Kernel evaluation and complete profiles) · `thm:profiles`
+
+> Over every field, all coordinates of $`E_\phi(f)`$ can be computed in $`O_\varepsilon(2^n(n+1)^{3/2+\varepsilon})`$ arithmetic gates. The entire vector $`(b_0(f,w),\ldots,b_n(f,w))`$ has the same bound. Both constructions are division-free and require no factorial inverses.
+
+**Corollary** (Explicit hypergraphs) · `cor:hyper`
+
+> The entire component-count polynomial of a weighted hypergraph, and all its induced-subhypergraph evaluations at one scalar $`q`$, have arithmetic circuit size
+>
+> ```math
+> O_\varepsilon\bigl(m+2^n(n+1)^{3/2+\varepsilon}\bigr)
+> ```
+>
+> over every field. This is a field-operation bound; reading an incidence encoding additionally costs its actual bit length.
+
+*Proof uses an imported input. Follows from the component compiler and transform bounds; relies on the accepted Toeplitz and polynomial multiplication inputs.*
+
+**Theorem** (Batched nonlinear lower bounds) · `thm:nonlinear`
+
+> Suppose $`\mathop{\mathrm{char}}K\ne2`$. For every $`J\ge1`$, any division-free formal arithmetic circuit computing $`J`$ independent instances of disjoint subset convolution, Bell transformation, inverse Bell transformation, or normalized unit inversion has $`\Omega(J2^n\sqrt n)`$ gates for sufficiently large $`n`$, uniformly in $`J`$.
+
+<sub>Also in `subset_transform_complexity.tex`, not listed: 4 accepted inputs, 1 example, 3 lemmas, 5 remarks.</sub>
 
 ### switched_wire_hierarchy
 
@@ -13833,6 +14975,99 @@ Package notes: [`README.md`](packages/probability-and-statistical-mechanics/crit
 > The restriction is away from the union of all alphabets, not merely from $`A_*`$, and no matching lower bound is asserted.
 
 <sub>Also in `critical_stick_intersections.tex`, not listed: 7 lemmas, 1 remark.</sub>
+
+### crossfield_consequences_2026-12-01
+
+**Six cross-field consequences of the ProveIt theorem catalog — Ground states, planar boundaries, hyperbolic volumes, Tate classes, bosonic capacities and free group factors** — [`paper.tex`](packages/probability-and-statistical-mechanics/crossfield_consequences_2026-12-01/paper.tex)
+
+Package notes: [`README.md`](packages/probability-and-statistical-mechanics/crossfield_consequences_2026-12-01/README.md).
+
+**Theorem** (Two ground states) · `thm:two`
+
+> Assume Input A. Almost surely, the only ground states of the disordered Ising ferromagnet on $`\mathbb Z^2`$ with couplings $`J`$ are $`\sigma\equiv+1`$ and $`\sigma\equiv-1`$.
+
+**Proposition** (Newman) · `prop:converse`
+
+> Fix couplings with $`J_e\gt 0`$. If the dual lattice has a bigeodesic $`\pi=(v_i)_{i\in\mathbb Z}`$, then there is a non-constant ground state whose set of domain walls is exactly $`\pi`$.
+
+**Theorem** (Domain walls leave every window) · `thm:window`
+
+> Assume Input A. Almost surely the following holds: for every finite $`W\subset\mathbb Z^2`$ there is $`R=R(J,W)\lt \infty`$ such that, for every finite $`\Lambda\supseteq B_R`$ and every boundary condition $`\eta`$, every finite-volume ground state in $`\Lambda`$ with boundary condition $`\eta`$ is constant on $`W`$.
+
+**Theorem** (Zero-temperature limits) · `thm:zero`
+
+> Assume Input A. Almost surely the following holds. If $`\beta_n\to\infty`$ and $`\mu_n\in\mathcal G_{\beta_n}(J)`$, then every weak limit point of $`(\mu_n)`$ is of the form $`\alpha\delta_{+}+(1-\alpha)\delta_{-}`$ with $`\alpha\in[0,1]`$, where $`\delta_\pm`$ are the point masses at the constant configurations. The same holds for finite-volume Gibbs measures in volumes $`\Lambda_n\uparrow\mathbb Z^2`$ with arbitrary boundary conditions.
+
+**Theorem** (Hyperbolic $`\mathrm{PD}(3)`$ groups) · `thm:pd3`
+
+> Assume Input B. For a torsion-free hyperbolic group $`G`$ the following are equivalent:
+>
+> **(i)** $`G`$ is a $`\mathrm{PD}(3)`$ group;
+>
+> **(ii)** $`\partial G`$ is homeomorphic to $`S^2`$;
+>
+> **(iii)** $`G`$ is the fundamental group of a closed hyperbolic $`3`$\-manifold.
+>
+> In particular every hyperbolic $`\mathrm{PD}(3)`$ group is the fundamental group of a closed aspherical $`3`$\-manifold, which is unique up to isometry.
+
+**Theorem** (Kapovich–Kleiner conjecture) · `thm:carpet`
+
+> Assume Input B. Let $`G`$ be a hyperbolic group whose boundary is homeomorphic to the Sierpiński carpet. Then $`G`$ acts properly discontinuously, cocompactly and isometrically on a convex subset of $`\mathbb H^3`$ with non-empty totally geodesic boundary.
+
+**Theorem** (Relative Cannon conjecture, toral case) · `thm:relative`
+
+> Assume Input B. Let $`(G,\mathcal P)`$ be a relatively hyperbolic pair with $`\partial(G,\mathcal P)\cong S^2`$ and all elements of $`\mathcal P`$ free abelian. Then $`G`$ is Kleinian.
+
+**Theorem** (Planar boundaries without $`2`$\-torsion) · `thm:planar`
+
+> Assume Input B. Let $`G`$ be a non-elementary hyperbolic group with planar boundary and without elements of order two. Then $`G`$ has a finite-index subgroup isomorphic to a convex-cocompact Kleinian group.
+
+**Theorem** (Irrational volumes) · `thm:volume`
+
+> Assume Input C.
+>
+> **(a)** The regular ideal octahedron in $`\mathbb H^3`$ has volume $`4G`$. Every hyperbolic $`3`$\-manifold that decomposes into $`m`$ regular ideal octahedra has volume $`4mG`$, which is irrational. Examples are the Whitehead link complement ($`4G`$), the $`(-2,3,8)`$ pretzel link complement ($`4G`$) and the Borromean rings complement ($`8G`$).
+>
+> **(b)** Let $`\Gamma`$ be an arithmetic Kleinian group whose invariant trace field is $`\mathbb Q(i)`$. Then $`\mathrm{vol}(\mathbb H^3/\Gamma)\in\mathbb Q^\times\cdot G`$; in particular it is irrational. For example $`\mathrm{vol}(\mathbb H^3/\mathrm{PSL}_2(\mathbb Z[i]))=G/3`$.
+>
+> **(c)** There are infinitely many commensurability classes of closed orientable hyperbolic $`3`$\-manifolds all of whose members have irrational volume.
+
+**Theorem** (Tate conjecture for CM abelian varieties) · `thm:tate`
+
+> Assume Input D. Let $`A`$ be an abelian variety over a number field $`k`$ such that $`A_{\bar k}`$ is of CM type. Then $`T^r(A/k,\ell)`$ holds for every $`r\ge0`$ and every prime $`\ell`$. The same is true over every finite extension of $`k`$ and for every power of $`A`$.
+
+**Corollary** (Varieties dominated by CM abelian varieties) · `cor:cmtype`
+
+> Assume Input D. Let $`X`$ be a smooth projective variety over a number field $`k`$. Suppose there are a finite extension $`k'/k`$, an abelian variety $`B`$ over $`k'`$ with $`B_{\bar k}`$ of CM type, and algebraic correspondences $`\alpha\in\mathrm{CH}^*(X_{k'}\times B)_\mathbb Q`$, $`\beta\in\mathrm{CH}^*(B\times X_{k'})_\mathbb Q`$ such that $`\beta_*\circ\alpha_*`$ is the identity on $`H^*_{\mathrm{et}}(X_{\bar k},\mathbb Q_\ell)`$. Then $`T^r(X/k,\ell)`$ holds for all $`r`$. This applies to products of curves whose Jacobians are of CM type, and to Fermat hypersurfaces $`x_0^m+\dots+x_{n+1}^m=0`$ of every degree and dimension.
+
+**Theorem** (Capacity region of the bosonic broadcast channel) · `thm:broadcast`
+
+> Assume Input E. For $`\tfrac12\le\eta\le1`$ and $`\bar N\gt 0`$ the capacity region of the pure-loss bosonic broadcast channel is
+>
+> ```math
+> \mathcal R=\bigcup_{0\le\beta\le1}\Bigl\lbrace (R_B,R_C):\ 0\le R_B\le g(\eta\beta\bar N),\ \
+> 0\le R_C\le g\bigl((1-\eta)\bar N\bigr)-g\bigl((1-\eta)\beta\bar N\bigr)\Bigr\rbrace .
+> ```
+>
+> For $`\eta\lt \tfrac12`$ the same holds with the roles of Bob and Charlie exchanged.
+
+**Theorem** (Trade-off capacity regions) · `thm:tradeoff`
+
+> Assume Input E. For $`\eta\ge\tfrac12`$ the two regions above are the full trade-off capacity regions of the pure-loss bosonic channel.
+
+**Theorem** · `thm:free`
+
+> Assume Input F.
+>
+> **(a)** Let $`G`$ and $`H`$ be countable amenable groups with $`|G|\ge2`$ and $`|H|\ge3`$. Then $`L(G*H)\cong L(\mathbb F_2)`$. In particular $`L(\mathrm{PSL}_2(\mathbb Z))\cong L(\mathbb F_2)`$, and $`L(\mathbb Z/2*\mathbb Z/q)\cong L(\mathbb F_2)`$ for every Hecke group, $`q\ge3`$.
+>
+> **(b)** More generally, let $`A`$ and $`B`$ be finite hyperfinite von Neumann algebras with faithful normal tracial states, $`\dim A\ge2`$ and $`\dim B\ge3`$. Then the free product $`A*B`$ is isomorphic to $`L(\mathbb F_2)\oplus D`$ with $`D`$ finite-dimensional, possibly zero.
+>
+> **(c)** Every standard invariant of a finite-index subfactor (standard $`\lambda`$\-lattice, subfactor planar algebra) is the standard invariant of a subfactor $`N\subset M`$ with $`N\cong M\cong L(\mathbb F_2)`$.
+>
+> **(d)** For every $`n\ge2`$ there is $`q_0(n)\gt 0`$ such that the $`q`$\-Gaussian algebras $`\Gamma_q(\mathbb R^n)`$ with $`|q|\lt q_0(n)`$ are isomorphic to $`L(\mathbb F_2)`$.
+
+<sub>Also in `paper.tex`, not listed: 1 input a, 1 input b, 1 input c, 1 input d, 1 input e, 1 input f, 3 lemmas, 1 remark, 5 remarks.</sub>
 
 ### four_state_critical_scaling_2026-11-30
 
