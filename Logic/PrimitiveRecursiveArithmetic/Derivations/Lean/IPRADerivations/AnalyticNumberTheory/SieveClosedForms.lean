@@ -19,20 +19,18 @@ indicators are absorbed into the weights:
   `q N ≤ X G + q L L'` and `X G ≤ q N + q L L'`, where `G` is that bilinear form and `L`, `L'` are the two weight
   sums. This is `|N − (X/q) Σ λ_d λ'_e / [d, e]| ≤ (Σ λ_d)(Σ λ'_e)` for natural weights.
 
-`χ = [2 ≤ q][gcd(a, q) = 1]`; both closed forms hold at all terms, by `Foundations/DoubleSumScale.dsum_scale`.
+`χ = [1 ≤ q][gcd(a, q) = 1]`; both closed forms hold at all terms, by `Foundations/DoubleSumScale.dsum_scale`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveClosedForms
 
 open_ipra exports
 open LeanProofs.IPRA.Signum (sg)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd' Cm inst3_Cm inst3_wB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (cB lB inst2_lB kT at1_kT)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveBilinear (Em inst3_Em ooq kq bil_upper bil_lower)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveBilinear (Em inst3_Em kq bil_upper bil_lower progression_indicator)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Lb inst3_Lb)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorExchange (LW)
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.Foundations.DoubleSumScale (at1 dsum_scale)
 open LeanProofs.IPRA.Probability.Independence (dsum pmB inst3_pmB sum_mul_sum)
 
@@ -112,14 +110,7 @@ theorem E_closed (Z y : PTm n) :
 theorem kX {X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (ha : Γ ⊢[PRAAx] gcd (fstT (sndT P)) (fstT P) ≐ one) :
     Γ ⊢[PRAAx] at1 kC (pairT X P) ≐ X := by
   rw [at1_kC]
-  have s := snd_pair (Γ := Γ) X P
-  have cq : Γ ⊢[PRAAx] fstT (sndT (pairT X P)) ≐ fstT P := congrFst s
-  have ca : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT X P))) ≐ fstT (sndT P) := congrFst (congrSnd s)
-  have k1 : Γ ⊢[PRAAx] eqb (monus one (fstT (sndT (pairT X P)))) zero ≐ one :=
-    (congrEqb' (congrMonus (.eqRefl _) cq) (.eqRefl _)).eqTrans (eqb_of_eq hq)
-  have k2 : Γ ⊢[PRAAx] eqb (gcd (fstT (sndT (sndT (pairT X P)))) (fstT (sndT (pairT X P)))) one ≐ one :=
-    (congrEqb' (congrGcd ca cq) (.eqRefl _)).eqTrans (eqb_of_eq ha)
-  exact (congrMul (congrMul k1 k2) (fst_pair X P)).eqTrans (ooq _)
+  exact (congrMul (progression_indicator hq ha) (fst_pair X P)).eqTrans (one_mul _)
 
 /-- `q N ≤ X G + q L L'`. -/
 theorem bil_le {X Z P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P))

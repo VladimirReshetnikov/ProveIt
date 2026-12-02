@@ -20,7 +20,7 @@ the module derives, for every `X`, `Z` and `P`,
   `Σ_{d<Z} Σ_{e<Z} Am(d, e) = χ · q · Σ_{m<X} [m ≡ a] (Σ_{e<Z} [e ∣ m] λ'_e) (Σ_{d<Z} [d ∣ m] λ_d)`      (`expansion`),
 
 where `Am` is the body of `SievePairSum` (the pair counts `K = cnt X q (lc d e) a` with their indicator `ind`) and
-`χ = [2 ≤ q][gcd(a, q) = 1]`. No hypothesis on `q` and `a` is needed: the indicators make both sides vanish outside
+`χ = [1 ≤ q][gcd(a, q) = 1]`. No hypothesis on `q` and `a` is needed: the indicators make both sides vanish outside
 the range of `SieveCount`.
 
 * `kn_cnt`: for `d, e ≥ 1` and `q ≥ 1`, the nested count `Σ_{m<X} [m ≡ a][d ∣ m][e ∣ m]` is `cnt X q (lc d e) a`;
@@ -33,11 +33,11 @@ the range of `SieveCount`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion
 
 open_ipra exports
-open LeanProofs.IPRA.Signum (sg sg_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg zero_mul_l congrEqb')
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveCount (fB cnt)
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairCount (lc pair_pt)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd' subst_lc Am inst3_Am inst3_wB)
+open LeanProofs.IPRA.AnalyticNumberTheory.SievePairBound (eqb_factor sg_factor eq_with_indicator)
+open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd' Am inst3_Am inst3_wB)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorExchange (mdB LW RW)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveSquare (SqR SqR_at inR_pt K_pt square_exchange)
 open LeanProofs.IPRA.Foundations.DoubleSumScale (at1 dsum_scale)
@@ -86,28 +86,14 @@ theorem kn_cnt {d e P : PTm n} (X : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred 
 /-! ## Equations with indicator factors -/
 
 theorem eqb_factor_eq {s t R A B : PTm n} (h : ((s ≐ t) :: Γ) ⊢[PRAAx] R * A ≐ R * B) :
-    Γ ⊢[PRAAx] (eqb s t * R) * A ≐ (eqb s t * R) * B := by
-  refine .orE (eq_or_ne s t) ?_ ?_
-  · have e1 : ((s ≐ t) :: Γ) ⊢[PRAAx] eqb s t ≐ one := eqb_of_eq Prf.hyp0
-    have c : ∀ Y : PTm n, ((s ≐ t) :: Γ) ⊢[PRAAx] (eqb s t * R) * Y ≐ R * Y := fun Y =>
-      congrMul ((congrMul e1 (.eqRefl _)).eqTrans (one_mul R)) (.eqRefl _)
-    exact (c A).eqTrans (h.eqTrans (c B).eqSymm)
-  · have e0 : (neg (s ≐ t) :: Γ) ⊢[PRAAx] eqb s t ≐ zero := eqb_of_ne Prf.hyp0
-    have z : ∀ Y : PTm n, (neg (s ≐ t) :: Γ) ⊢[PRAAx] (eqb s t * R) * Y ≐ zero := fun Y =>
-      zero_mul_l (zero_mul_l e0 R) Y
-    exact (z A).eqTrans (z B).eqSymm
+    Γ ⊢[PRAAx] (eqb s t * R) * A ≐ (eqb s t * R) * B :=
+  le_antisymm (eqb_factor (le_congr (.eqRefl _) h (le_refl _)))
+    (eqb_factor (le_congr h (.eqRefl _) (le_refl _)))
 
 theorem sg_factor_eq {d R A B : PTm n} (h : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] R * A ≐ R * B) :
-    Γ ⊢[PRAAx] (sg d * R) * A ≐ (sg d * R) * B := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have e0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    have z : ∀ Y : PTm n, ((d ≐ zero) :: Γ) ⊢[PRAAx] (sg d * R) * Y ≐ zero := fun Y =>
-      zero_mul_l (zero_mul_l e0 R) Y
-    exact (z A).eqTrans (z B).eqSymm
-  · have e1 : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] sg d ≐ one := sg_pos Prf.hyp0
-    have c : ∀ Y : PTm n, ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] (sg d * R) * Y ≐ R * Y := fun Y =>
-      congrMul ((congrMul e1 (.eqRefl _)).eqTrans (one_mul R)) (.eqRefl _)
-    exact (c A).eqTrans (h.eqTrans (c B).eqSymm)
+    Γ ⊢[PRAAx] (sg d * R) * A ≐ (sg d * R) * B :=
+  le_antisymm (sg_factor (le_congr (.eqRefl _) h (le_refl _)))
+    (sg_factor (le_congr h (.eqRefl _) (le_refl _)))
 
 theorem one_factor_eq {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] one * A ≐ one * B :=
   congrMul (.eqRefl _) h
@@ -119,19 +105,8 @@ theorem ind_cnt (W d e X P : PTm n) :
     Γ ⊢[PRAAx] SievePairBound.ind d e (fstT P) (fstT (sndT P)) *
         (W * (fstT P * (d * e) * cnt X (fstT P) (lc d e) (fstT (sndT P)))) ≐
       SievePairBound.ind d e (fstT P) (fstT (sndT P)) *
-        (W * (fstT P * (d * e) * ap2 (sumF (mdB (mdB cB))) X (pairT e (pairT d P)))) := by
-  refine eqb_factor_eq (eqb_factor_eq (sg_factor_eq (eqb_factor_eq (sg_factor_eq (eqb_factor_eq
-    (one_factor_eq ?_))))))
-  let C1 : List (Fm PTm n) := (monus one (fstT P) ≐ zero) :: Γ
-  let C2 : List (Fm PTm n) := (gcd (fstT (sndT P)) (fstT P) ≐ one) :: C1
-  let C3 : List (Fm PTm n) := (d ≐ succ (pred d)) :: C2
-  let C4 : List (Fm PTm n) := (gcd d (fstT P) ≐ one) :: C3
-  let C5 : List (Fm PTm n) := (e ≐ succ (pred e)) :: C4
-  let C6 : List (Fm PTm n) := (gcd e (fstT P) ≐ one) :: C5
-  have hq : C6 ⊢[PRAAx] le one (fstT P) := (Prf.hyp0 : C1 ⊢[PRAAx] monus one (fstT P) ≐ zero).wk.wk.wk.wk.wk
-  have hd : C6 ⊢[PRAAx] d ≐ succ (pred d) := (Prf.hyp0 : C3 ⊢[PRAAx] d ≐ succ (pred d)).wk.wk.wk
-  have he : C6 ⊢[PRAAx] e ≐ succ (pred e) := (Prf.hyp0 : C5 ⊢[PRAAx] e ≐ succ (pred e)).wk
-  exact congrMul (.eqRefl _) (congrMul (.eqRefl _) (kn_cnt X hd he hq).eqSymm)
+        (W * (fstT P * (d * e) * ap2 (sumF (mdB (mdB cB))) X (pairT e (pairT d P)))) :=
+  eq_with_indicator fun hd he hq _ _ _ => congrMul (.eqRefl _) (kn_cnt X hd he hq).eqSymm
 
 /-- The rearrangement of the weights: `(χ q) · (λ_d (λ'_e K)) = ind · ((U_d V_e) (q (d e) K))`. -/
 theorem weights_alg (c1 c2 sd gd se ge Ud Ve q d e K : PTm n) :

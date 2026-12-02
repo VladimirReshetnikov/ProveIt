@@ -85,53 +85,66 @@ theorem inst3_wB (i j x : PTm n) : inst3 (wB U V) i j x = inst2 U i (sndT x) * i
     simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
   simp only [inst3, wB, LeanProofs.IPRA.PTm.subst_mul, h1, h2]
 
-/-- `ind · U V · (q d e K)` over `(d, e, ⟨X, ⟨q, ⟨a, w⟩⟩⟩)`. -/
-def Am : PTm 3 :=
+/-- Apply the shared sieve indicator and weights to a three-variable summand. -/
+def guardedPairBody (body : PTm 3) : PTm 3 :=
   SievePairBound.ind (var 0) (var 1) (fstT (sndT (var 2))) (fstT (sndT (sndT (var 2)))) *
-    (wB U V * (fstT (sndT (var 2)) * (var 0 * var 1) *
-      cnt (fstT (var 2)) (fstT (sndT (var 2))) (lc (var 0) (var 1)) (fstT (sndT (sndT (var 2))))))
+    (wB U V * body)
+
+theorem inst3_guardedPairBody (body : PTm 3) (i j x : PTm n) :
+    inst3 (guardedPairBody U V body) i j x =
+      SievePairBound.ind i j (fstT (sndT x)) (fstT (sndT (sndT x))) *
+        (inst3 (wB U V) i j x * inst3 body i j x) := by
+  ipra_ind_simp [inst3, guardedPairBody, SievePairBound.ind, subst_eqb, subst_gcd', subst_fstT, subst_sndT,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+
+/-- The error term before multiplication by the indicator and weights. -/
+abbrev errorTermBody : PTm 3 := fstT (sndT (var 2)) * (var 0 * var 1)
+
+private abbrev mainTermBody : PTm 3 := gcd (var 0) (var 1) * fstT (var 2)
+
+private abbrev countTermBody : PTm 3 :=
+  errorTermBody * cnt (fstT (var 2)) (fstT (sndT (var 2))) (lc (var 0) (var 1)) (fstT (sndT (sndT (var 2))))
+
+/-- `ind · U V · (q d e K)` over `(d, e, ⟨X, ⟨q, ⟨a, w⟩⟩⟩)`. -/
+def Am : PTm 3 := guardedPairBody U V countTermBody
 
 /-- `ind · U V · (gcd(d, e) X + q d e)`. -/
-def Bm : PTm 3 :=
-  SievePairBound.ind (var 0) (var 1) (fstT (sndT (var 2))) (fstT (sndT (sndT (var 2)))) *
-    (wB U V * (gcd (var 0) (var 1) * fstT (var 2) + fstT (sndT (var 2)) * (var 0 * var 1)))
+def Bm : PTm 3 := guardedPairBody U V (mainTermBody + errorTermBody)
 
 /-- `ind · U V · (gcd(d, e) X)`. -/
-def Cm : PTm 3 :=
-  SievePairBound.ind (var 0) (var 1) (fstT (sndT (var 2))) (fstT (sndT (sndT (var 2)))) *
-    (wB U V * (gcd (var 0) (var 1) * fstT (var 2)))
+def Cm : PTm 3 := guardedPairBody U V mainTermBody
 
 /-- `ind · U V · (q d e K + q d e)`. -/
-def Dm : PTm 3 :=
-  SievePairBound.ind (var 0) (var 1) (fstT (sndT (var 2))) (fstT (sndT (sndT (var 2)))) *
-    (wB U V * (fstT (sndT (var 2)) * (var 0 * var 1) *
-      cnt (fstT (var 2)) (fstT (sndT (var 2))) (lc (var 0) (var 1)) (fstT (sndT (sndT (var 2)))) +
-        fstT (sndT (var 2)) * (var 0 * var 1)))
+def Dm : PTm 3 := guardedPairBody U V (countTermBody + errorTermBody)
 
 theorem inst3_Am (i j x : PTm n) : inst3 (Am U V) i j x =
     SievePairBound.ind i j (fstT (sndT x)) (fstT (sndT (sndT x))) *
       (inst3 (wB U V) i j x * (fstT (sndT x) * (i * j) *
         cnt (fstT x) (fstT (sndT x)) (lc i j) (fstT (sndT (sndT x))))) := by
-  ipra_ind_simp [inst3, Am, SievePairBound.ind, lc, subst_eqb, subst_gcd', subst_ap2, subst_pairT, subst_fstT,
-    subst_sndT, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [Am, inst3_guardedPairBody]
+  ipra_ind_simp [inst3, countTermBody, errorTermBody, lc, subst_gcd', subst_ap2, subst_pairT, subst_fstT, subst_sndT,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
 theorem inst3_Bm (i j x : PTm n) : inst3 (Bm U V) i j x =
     SievePairBound.ind i j (fstT (sndT x)) (fstT (sndT (sndT x))) *
       (inst3 (wB U V) i j x * (gcd i j * fstT x + fstT (sndT x) * (i * j))) := by
-  ipra_ind_simp [inst3, Bm, SievePairBound.ind, subst_eqb, subst_gcd', subst_fstT, subst_sndT, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [Bm, inst3_guardedPairBody]
+  ipra_ind_simp [inst3, mainTermBody, errorTermBody, subst_gcd', subst_fstT, subst_sndT,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
 theorem inst3_Cm (i j x : PTm n) : inst3 (Cm U V) i j x =
     SievePairBound.ind i j (fstT (sndT x)) (fstT (sndT (sndT x))) * (inst3 (wB U V) i j x * (gcd i j * fstT x)) := by
-  ipra_ind_simp [inst3, Cm, SievePairBound.ind, subst_eqb, subst_gcd', subst_fstT, subst_sndT, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [Cm, inst3_guardedPairBody]
+  ipra_ind_simp [inst3, mainTermBody, subst_gcd', subst_fstT,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
 theorem inst3_Dm (i j x : PTm n) : inst3 (Dm U V) i j x =
     SievePairBound.ind i j (fstT (sndT x)) (fstT (sndT (sndT x))) *
       (inst3 (wB U V) i j x * (fstT (sndT x) * (i * j) *
         cnt (fstT x) (fstT (sndT x)) (lc i j) (fstT (sndT (sndT x))) + fstT (sndT x) * (i * j))) := by
-  ipra_ind_simp [inst3, Dm, SievePairBound.ind, lc, subst_eqb, subst_gcd', subst_ap2, subst_pairT, subst_fstT,
-    subst_sndT, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [Dm, inst3_guardedPairBody]
+  ipra_ind_simp [inst3, countTermBody, errorTermBody, lc, subst_gcd', subst_ap2, subst_pairT, subst_fstT, subst_sndT,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
 /-! ## The summed bounds -/
 
@@ -158,56 +171,53 @@ theorem proj (X q a w : PTm n) :
     Prf.fstE (Prf.sndE s1)
   exact .andI (fst_pair _ _) (.andI s1 (.andI hq ha))
 
+private theorem weighted_at (i j X q a w : PTm n) {t T : PTm n}
+    (h : Γ ⊢[PRAAx] t ≐ T) :
+    Γ ⊢[PRAAx] SievePairBound.ind i j (fstT (sndT (pairT X (pairT q (pairT a w)))))
+          (fstT (sndT (sndT (pairT X (pairT q (pairT a w)))))) *
+        ((inst2 U i (sndT (pairT X (pairT q (pairT a w)))) *
+          inst2 V j (sndT (pairT X (pairT q (pairT a w))))) * t) ≐
+      SievePairBound.ind i j q a * ((inst2 U i (pairT q (pairT a w)) * inst2 V j (pairT q (pairT a w))) * T) := by
+  have H := snd_pair (Γ := Γ) X (pairT q (pairT a w))
+  exact congrMul (congrInd (Prf.fstE H) (Prf.fstE (Prf.sndE H)))
+    (congrMul (congrMul (congrInst2 U (.eqRefl _) H) (congrInst2 V (.eqRefl _) H)) h)
+
 theorem Am_at (i j X q a w : PTm n) :
     Γ ⊢[PRAAx] inst3 (Am U V) i j (pairT X (pairT q (pairT a w))) ≐
       SievePairBound.ind i j q a * ((inst2 U i (pairT q (pairT a w)) * inst2 V j (pairT q (pairT a w))) *
         (q * (i * j) * cnt X q (lc i j) a)) := by
-  have p := proj (Γ := Γ) X q a w
-  have hX := Prf.andE₁ p
-  have hP := Prf.andE₁ (Prf.andE₂ p)
-  have hq := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ p))
-  have ha := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ p))
   rw [inst3_Am, inst3_wB]
-  exact congrMul (congrInd hq ha) (congrMul (congrMul (congrInst2 U (.eqRefl _) hP) (congrInst2 V (.eqRefl _) hP))
-    (congrMul (congrMul hq (.eqRefl _)) (congrCnt hX hq ha)))
+  apply weighted_at U V
+  have H := snd_pair (Γ := Γ) X (pairT q (pairT a w))
+  have hq := Prf.fstE H
+  exact congrMul (congrMul hq (.eqRefl _)) (congrCnt (fst_pair _ _) hq (Prf.fstE (Prf.sndE H)))
 
 theorem Bm_at (i j X q a w : PTm n) :
     Γ ⊢[PRAAx] inst3 (Bm U V) i j (pairT X (pairT q (pairT a w))) ≐
       SievePairBound.ind i j q a * ((inst2 U i (pairT q (pairT a w)) * inst2 V j (pairT q (pairT a w))) *
         (gcd i j * X + q * (i * j))) := by
-  have p := proj (Γ := Γ) X q a w
-  have hX := Prf.andE₁ p
-  have hP := Prf.andE₁ (Prf.andE₂ p)
-  have hq := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ p))
-  have ha := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ p))
   rw [inst3_Bm, inst3_wB]
-  exact congrMul (congrInd hq ha) (congrMul (congrMul (congrInst2 U (.eqRefl _) hP) (congrInst2 V (.eqRefl _) hP))
-    (congrAdd (congrMul (.eqRefl _) hX) (congrMul hq (.eqRefl _))))
+  apply weighted_at U V
+  exact congrAdd (congrMul (.eqRefl _) (fst_pair _ _))
+    (congrMul (Prf.fstE (snd_pair _ _)) (.eqRefl _))
 
 theorem Cm_at (i j X q a w : PTm n) :
     Γ ⊢[PRAAx] inst3 (Cm U V) i j (pairT X (pairT q (pairT a w))) ≐
       SievePairBound.ind i j q a * ((inst2 U i (pairT q (pairT a w)) * inst2 V j (pairT q (pairT a w))) * (gcd i j * X)) := by
-  have p := proj (Γ := Γ) X q a w
-  have hX := Prf.andE₁ p
-  have hP := Prf.andE₁ (Prf.andE₂ p)
-  have hq := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ p))
-  have ha := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ p))
   rw [inst3_Cm, inst3_wB]
-  exact congrMul (congrInd hq ha) (congrMul (congrMul (congrInst2 U (.eqRefl _) hP) (congrInst2 V (.eqRefl _) hP))
-    (congrMul (.eqRefl _) hX))
+  apply weighted_at U V
+  exact congrMul (.eqRefl _) (fst_pair _ _)
 
 theorem Dm_at (i j X q a w : PTm n) :
     Γ ⊢[PRAAx] inst3 (Dm U V) i j (pairT X (pairT q (pairT a w))) ≐
       SievePairBound.ind i j q a * ((inst2 U i (pairT q (pairT a w)) * inst2 V j (pairT q (pairT a w))) *
         (q * (i * j) * cnt X q (lc i j) a + q * (i * j))) := by
-  have p := proj (Γ := Γ) X q a w
-  have hX := Prf.andE₁ p
-  have hP := Prf.andE₁ (Prf.andE₂ p)
-  have hq := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ p))
-  have ha := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ p))
   rw [inst3_Dm, inst3_wB]
-  exact congrMul (congrInd hq ha) (congrMul (congrMul (congrInst2 U (.eqRefl _) hP) (congrInst2 V (.eqRefl _) hP))
-    (congrAdd (congrMul (congrMul hq (.eqRefl _)) (congrCnt hX hq ha)) (congrMul hq (.eqRefl _))))
+  apply weighted_at U V
+  have H := snd_pair (Γ := Γ) X (pairT q (pairT a w))
+  have hq := Prf.fstE H
+  have h := congrMul hq (Prf.eqRefl (Γ := Γ) (i * j))
+  exact congrAdd (congrMul h (congrCnt (fst_pair _ _) hq (Prf.fstE (Prf.sndE H)))) h
 
 end Bodies
 

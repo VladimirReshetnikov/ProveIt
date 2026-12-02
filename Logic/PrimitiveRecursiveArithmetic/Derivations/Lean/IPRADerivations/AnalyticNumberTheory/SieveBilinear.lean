@@ -27,9 +27,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveBilinear
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairCount (lc)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_ind subst_gcd' subst_cnt wB Am Bm Cm Dm inst3_Am inst3_Bm
-  inst3_Cm inst3_Dm upper lower)
+open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (wB Am Bm Cm Dm inst3_Am inst3_Bm
+  inst3_Cm inst3_Dm upper lower guardedPairBody inst3_guardedPairBody errorTermBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (cB lB kT at1_kT expansion)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorExchange (LW)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
@@ -48,14 +47,12 @@ section Bilinear
 variable (U V : PTm 2)
 
 /-- `ind · U V · (q d e)` over `(d, e, ⟨X, ⟨q, ⟨a, w⟩⟩⟩)`. -/
-def Em : PTm 3 :=
-  SievePairBound.ind (var 0) (var 1) (fstT (sndT (var 2))) (fstT (sndT (sndT (var 2)))) *
-    (wB U V * (fstT (sndT (var 2)) * (var 0 * var 1)))
+def Em : PTm 3 := guardedPairBody U V errorTermBody
 
 theorem inst3_Em (i j x : PTm n) : inst3 (Em U V) i j x =
     SievePairBound.ind i j (fstT (sndT x)) (fstT (sndT (sndT x))) * (inst3 (wB U V) i j x * (fstT (sndT x) * (i * j))) := by
-  ipra_ind_simp [inst3, Em, SievePairBound.ind, subst_eqb, subst_gcd', subst_fstT, subst_sndT, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  rw [Em, inst3_guardedPairBody]
+  simp [inst3, errorTermBody]
 
 theorem Bm_pt (i j x : PTm n) : Γ ⊢[PRAAx] inst3 (Bm U V) i j x ≐ inst3 (Cm U V + Em U V) i j x := by
   rw [inst3_add', inst3_Bm, inst3_Cm, inst3_Em]
@@ -75,18 +72,23 @@ theorem Dm_split (Z y : PTm n) :
     Γ ⊢[PRAAx] dsum (Dm U V) Z Z y ≐ dsum (Am U V) Z Z y + dsum (Em U V) Z Z y :=
   (dsum_congr (Dm U V) (Am U V + Em U V) (fun i j x => Dm_pt U V i j x) Z Z y).eqTrans (dsum_add _ _ _ _ _)
 
+/-- The modulus and residue indicators are both one under the progression hypotheses. -/
+theorem progression_indicator {X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P))
+    (ha : Γ ⊢[PRAAx] gcd (fstT (sndT P)) (fstT P) ≐ one) :
+    Γ ⊢[PRAAx] eqb (monus one (fstT (sndT (pairT X P)))) zero *
+      eqb (gcd (fstT (sndT (sndT (pairT X P)))) (fstT (sndT (pairT X P)))) one ≐ one := by
+  have s := snd_pair (Γ := Γ) X P
+  have cq := congrFst s
+  have ca := congrFst (congrSnd s)
+  have k1 := (congrEqb' (congrMonus (.eqRefl one) cq) (.eqRefl zero)).eqTrans (eqb_of_eq hq)
+  have k2 := (congrEqb' (congrGcd ca cq) (.eqRefl one)).eqTrans (eqb_of_eq ha)
+  exact (congrMul k1 k2).eqTrans (one_mul one)
+
 /-- Under `q ≥ 1` and `gcd(a, q) = 1`, the factor `χ q` is `q`. -/
 theorem kq {X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) (ha : Γ ⊢[PRAAx] gcd (fstT (sndT P)) (fstT P) ≐ one) :
     Γ ⊢[PRAAx] at1 kT (pairT X P) ≐ fstT P := by
   rw [at1_kT]
-  have s := snd_pair (Γ := Γ) X P
-  have cq : Γ ⊢[PRAAx] fstT (sndT (pairT X P)) ≐ fstT P := congrFst s
-  have ca : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT X P))) ≐ fstT (sndT P) := congrFst (congrSnd s)
-  have k1 : Γ ⊢[PRAAx] eqb (monus one (fstT (sndT (pairT X P)))) zero ≐ one :=
-    (congrEqb' (congrMonus (.eqRefl _) cq) (.eqRefl _)).eqTrans (eqb_of_eq hq)
-  have k2 : Γ ⊢[PRAAx] eqb (gcd (fstT (sndT (sndT (pairT X P)))) (fstT (sndT (pairT X P)))) one ≐ one :=
-    (congrEqb' (congrGcd ca cq) (.eqRefl _)).eqTrans (eqb_of_eq ha)
-  exact (congrMul (congrMul k1 k2) cq).eqTrans (ooq _)
+  exact (congrMul (progression_indicator hq ha) (congrFst (snd_pair X P))).eqTrans (one_mul _)
 
 /-- The expanded square, times `q`, is the double sum of the pair counts. -/
 theorem qN {X Z P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P))
