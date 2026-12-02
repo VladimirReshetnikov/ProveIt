@@ -7,13 +7,12 @@ import IPRADerivations.DiophantineNumberTheory.ResidueFacts
 Packet: `analytic-number-theory/bertrand_ipra`, `bertrand.tex`, §"Two estimates from Pascal's triangle", the
 estimate (5): `C(2a + 1, a) ≤ 4^a`.
 
-The paper bounds twice the coefficient by the row sum `2^{2a+1}` through the symmetry of the row. Here the
-same bound comes from the central coefficients, with no row sum:
+The two equal middle terms of the odd binomial row are bounded by the row sum `2^{2a+1}`:
 
 * `cb_succ_odd`: `C(2k + 2, k + 1) = 2 C(2k + 1, k)`, from `(k + 1) C(2k + 2, k + 1) = 2 (2k + 1) C(2k, k)`
   and the two Catalan identities `(k + 1) Cat_k = C(2k, k)`, `(2k + 1) Cat_k = C(2k + 1, k)`;
 * `cb_succ_le`: `C(2k + 2, k + 1) ≤ 4 C(2k, k)`, from `2 Cat_k + C(2k + 2, k + 1) = 4 C(2k, k)`;
-* `cb_succ_half`: `C(2k + 2, k + 1) ≤ 2 · 4^k`, by induction;
+* `cb_succ_half`: `C(2k + 2, k + 1) ≤ 2 · 4^k`, by bounding the two middle terms of the odd row;
 * `odd_binom_le` (the estimate (5)): `C(2k + 1, k) ≤ 4^k`;
 * `odd_binom_pos`: `C(2k + 1, k) ≥ 1`.
 
@@ -24,8 +23,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.BertrandCentral
 
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel bBody inst2_b binom_sum_open)
+open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw congrBinom)
 open LeanProofs.IPRA.Combinatorics.Catalan (cb cat cb_rec cb_zero cat_spec cat_odd_binom cat_telescope succ_pos)
 open LeanProofs.IPRA.Combinatorics.CentralBinomial (central_pos)
 open LeanProofs.IPRA.DiophantineNumberTheory.ResidueFacts (pw_two)
@@ -58,22 +57,23 @@ theorem four_zero : Γ ⊢[PRAAx] pw two (two * (zero : PTm n)) ≐ one := by
   have e : Γ ⊢[PRAAx] two * (zero : PTm n) ≐ zero := by ipra_ring
   exact (congrPw (.eqRefl _) e).eqTrans (pw_zero two)
 
-/-- Variable: `0 = k` (induction). -/
-private abbrev halfF : Fm PTm 1 := le (cb (succ (var 0))) (two * pw two (two * var 0))
-
-private theorem half₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] halfF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · have p : ([] : List (Fm PTm 0)) ⊢[PRAAx] two * pw two (two * zero) ≐ two :=
-      (congrMul (.eqRefl _) four_zero).eqTrans ((mul_comm _ _).eqTrans (one_mul _))
-    exact le_congr cb_one.eqSymm p.eqSymm (le_refl two)
-  · have ih : [halfF] ⊢[PRAAx] le (cb (succ (var 0))) (two * pw two (two * var 0)) := Prf.hyp0
-    have E : [halfF] ⊢[PRAAx] (two * two) * (two * pw two (two * var 0)) ≐ two * pw two (two * succ (var 0)) := by
-      ipra_lc -2 * natEq (four_step (Γ := [halfF]) (var 0))
-    exact le_trans (cb_succ_le (succ (var 0))) (le_congr (.eqRefl _) E (le_mul_mono (le_refl (two * two)) ih))
-
 /-- `C(2k + 2, k + 1) ≤ 2 · 4^k`. -/
 theorem cb_succ_half (k : PTm n) : Γ ⊢[PRAAx] le (cb (succ k)) (two * pw two (two * k)) := by
-  simpa using inst (Γ := Γ) half₀ (![k] : Fin 1 → PTm n)
+  let row := succ (two * k)
+  have hk : Γ ⊢[PRAAx] le k (two * k) := le_of_eq_add (d := k) (by ipra_ring)
+  have hj := Order.succ_le_succ hk
+  have hc : Γ ⊢[PRAAx] monus (succ (two * k)) k ≐ succ k := Common.monus_of_eq (by ipra_ring)
+  have hs := (congrBinom (.eqRefl row) hc.eqSymm).eqTrans (Combinatorics.BellTriangle.binom_symm (le_of_lt hj))
+  have h₁ := term_le_sum (Γ := Γ) bBody (x := row) (le_refl (succ k))
+  have h₂ := sum_succ' (Γ := Γ) bBody (succ k) row
+  rw [inst2_b] at h₁ h₂
+  have middle : Γ ⊢[PRAAx] binom row k + binom row (succ k) ≐ cb (succ k) := by
+    ipra_lc natEq hs - natEq (cb_succ_odd (Γ := Γ) k)
+  have shortBound := le_congr middle h₂.eqSymm (add_le_add₂ h₁ (le_refl _))
+  have tail := SumReindex.sum_le_bound bBody (x := row) (Order.succ_le_succ hj)
+  have total : Γ ⊢[PRAAx] ap2 (sumF bBody) (succ row) row ≐ pw two row := by
+    simpa using inst (Γ := Γ) binom_sum_open ![row]
+  exact le_congr (.eqRefl _) (total.eqTrans ((pw_succ _ _).eqTrans (mul_comm _ _))) (le_trans shortBound tail)
 
 /-! ## The estimate (5) -/
 
@@ -83,11 +83,7 @@ theorem odd_binom_le (k : PTm n) : Γ ⊢[PRAAx] le (binom (succ (two * k)) k) (
 
 /-- `C(2k + 1, k) ≥ 1`. -/
 theorem odd_binom_pos (k : PTm n) :
-    Γ ⊢[PRAAx] binom (succ (two * k)) k ≐ succ (pred (binom (succ (two * k)) k)) := by
-  refine .orE (zero_or_succ (binom (succ (two * k)) k)) ?_ Prf.hyp0
-  refine succ_ne_zero' (a := monus (cb (succ k)) one) _ ?_
-  ipra_lc natEq ((cb_succ_odd (Γ := Γ) k).wk (ψ := binom (succ (two * k)) k ≐ zero)) +
-    2 * natEq (Prf.hyp0 (φ := binom (succ (two * k)) k ≐ zero)) -
-    natEq (eq_add_of_le (central_pos (Γ := (binom (succ (two * k)) k ≐ zero) :: Γ) (succ k)))
+    Γ ⊢[PRAAx] binom (succ (two * k)) k ≐ succ (pred (binom (succ (two * k)) k)) :=
+  DiophantineNumberTheory.Coprime.pos_of_eq_mul (Common.pos_of_one_le (central_pos (succ k))) (cb_succ_odd k)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BertrandCentral
