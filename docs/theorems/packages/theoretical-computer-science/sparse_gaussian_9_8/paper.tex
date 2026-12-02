@@ -1,0 +1,1020 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,graphicx,xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={The exact 9/8 exponent for sparse Gaussian determinants},pdfauthor={Research derivation prepared for Vladimir Reshetnikov},pdfsubject={Exact rational arithmetic complexity, sparse Gaussian models, determinants, and rooted forests}}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Sparse Gaussian determinants}
+\fancyhead[R]{\small Exact arithmetic exponent $9/8$}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\brank}{\underline{\operatorname{R}}}
+\newcommand{\MM}{\operatorname{MM}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\comp}{\operatorname{comp}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sourcecommit}{\texttt{f97b6ebdf6dc82fee04aee619f87c4768b6f09e0}}
+\title{The exact $9/8$ exponent for sparse Gaussian determinants\\[0.45em]
+\large A bounded-degree transfer of matrix-multiplication border rank,\\
+with matching elimination, covariance, and rooted-forest consequences}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a fixed family of simple graphs $J_m$ of maximum degree three
+with $N_m=12m^2-3m$ vertices and $M_m=15m^2-6m$ edges. For any fixed
+$\eta>0$, give every edge an independent conductance $c_e\in(1,2)$ and
+set $Q_m(c)=I+\eta L_{J_m}(c)$. Under the matrix-multiplication theorem
+in the supplied ProveIt catalog, exact computation of the single scalar
+$\det Q_m(c)$ requires at least $(m^{9/4}-2)/6$ nonscalar
+multiplications and divisions, even with arbitrary constants and free
+affine operations. For dyadic $m$, a recursive Schur-complement algorithm
+uses $O_\eps(N_m^{9/8+\eps})$ arithmetic operations for every $\eps>0$.
+Thus the exact arithmetic exponent is $9/8$.
+
+Every promised matrix has at most four nonzero entries per row and
+spectrum in $[1,1+12\eta]$. The lower bound therefore holds arbitrarily
+close to the identity. A designated $m\times m$ block of the inverse
+has the same exponent, and the determinant is a positive weighted
+rooted-forest partition function. In contrast, all those covariance
+entries admit fixed-additive-accuracy approximation in $O(N_m\log N_m)$
+randomized arithmetic work. The lower-bound proof extracts matrix
+multiplication from mixed derivatives after contracting incidence trees;
+normalized reverse differentiation handles the scalar output. An
+explicit boundary calculation supplies the matching upper bound.
+
+The imported premise is exactly the catalogued border-rank lower bound
+$\brank(\MM_m)\ge m^{9/4}$ and multiplication upper exponent $9/4$,
+taken as correct as requested. The transfer and algorithms are proved
+here. The result concerns exact rational arithmetic, not general bit
+complexity or approximation hardness.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Main results and their meaning}\label{sec:main}
+
+The objective is to obtain a precise asymptotic-complexity consequence
+from the supplied theorem collection, including its \texttt{web}
+subdirectory. The central result is a matching upper and lower exponent
+for a single scalar computation on a fixed sparse graph family.
+The graph topology is fully explicit and independent of its edge weights.
+
+For a graph $J=(V,E)$, orient its edges arbitrarily, put
+$b_e=e_u-e_v$ for an oriented edge $e=uv$, and define
+\[
+ L_J(c)=\sum_{e\in E}c_e b_e b_e^{\mathsf T}.
+\]
+The orientation has no effect on this matrix. Our matrices have the form
+\begin{equation}\label{eq:precision}
+ Q(c)=I+\eta L_J(c),\qquad c\in(1,2)^E,\quad \eta>0.
+\end{equation}
+They are precision matrices of genuine centered Gaussian distributions:
+the covariance is $Q^{-1}$. In particular, no non-Gaussian perturbation,
+high-order moment, or implicitly specified dense input is involved.
+
+\begin{theorem}[An explicit scalar with exponent $9/8$]\label{thm:main}
+Assume the imported input of Section~\ref{sec:input}. There is an explicit
+connected simple graph $J_m$, for each $m\ge2$, with
+\begin{equation}\label{eq:counts}
+ N_m=12m^2-3m,\qquad M_m=15m^2-6m,\qquad \Delta(J_m)\le3,
+\end{equation}
+such that, for every fixed $\eta>0$, the following statements hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item Every matrix $Q_m(c)=I+\eta L_{J_m}(c)$, $c\in(1,2)^{M_m}$,
+has at most four nonzero entries per row and satisfies
+\begin{equation}\label{eq:spectral}
+ I\preceq Q_m(c)\preceq(1+12\eta)I.
+\end{equation}
+\item Any real rational arithmetic circuit computing
+$f_m(c)=\det Q_m(c)$ exactly on a nonempty real open subset of that box
+uses at least
+\begin{equation}\label{eq:scalar-lower}
+ \left\lceil\frac{m^{9/4}-2}{6}\right\rceil
+\end{equation}
+nonscalar multiplication or division gates, even when all affine
+operations and all real constants are free.
+\item For every $\eps>0$, on $m=2^h$ the determinant can be computed
+in $O_\eps(N_m^{9/8+\eps})$ total arithmetic operations.
+\end{enumerate}
+Consequently the infimum of achievable arithmetic exponents, measured
+in the matrix order $N_m$, is exactly $9/8$ along this explicit dyadic family.
+\end{theorem}
+
+The upper assertion allows an arbitrarily small fixed loss in the
+exponent. It does not assert a proved running time $O(N^{9/8})$ with no
+loss. The lower bound is valid for all $m\ge2$, while the dyadic choice
+makes the matching recursive upper bound especially transparent.
+
+\begin{theorem}[Selected covariances have the same exponent]\label{thm:cov}
+The graph $J_m$ has marked vertices $a_1,\ldots,a_m,c_1,\ldots,c_m$.
+Any real rational circuit computing the $m^2$ entries
+\[
+ \bigl(Q_m(c)^{-1}\bigr)_{a_i,c_k},\qquad 1\le i,k\le m,
+\]
+exactly on a nonempty real open subset of the conductance box requires
+at least $\lceil m^{9/4}/2\rceil$ nonscalar multiplication or division
+gates. For dyadic $m$, the entire indicated block is computable in
+$O_\eps(N_m^{9/8+\eps})$ total arithmetic operations for every $\eps>0$.
+\end{theorem}
+
+There are $\Theta(N_m)$ inputs and $\Theta(N_m)$ requested covariance
+outputs. The exponent $9/8$ is therefore a computational obstruction
+beyond input or output size. The determinant result is stronger in this
+respect because its output is just one scalar.
+
+\begin{corollary}[Arbitrarily small spectral neighborhoods]\label{cor:near}
+For every fixed $\delta>0$, Theorems~\ref{thm:main} and~\ref{thm:cov}
+hold for matrices with spectrum contained in $[1,1+\delta]$, and hence
+with $\norm{Q-I}_2\le\delta$ and condition number at most $1+\delta$.
+\end{corollary}
+\begin{proof}
+Take $\eta=\delta/12$. Every extraction factor used below is a nonzero
+power of $\eta$, so the gate lower bounds do not deteriorate when this
+fixed positive parameter is small.
+\end{proof}
+
+\paragraph{A useful comparison.}
+The proofs also give the following consequences, developed in
+Sections~\ref{sec:consequences} and~\ref{sec:approx}.
+\begin{center}
+\begin{tabular}{@{}p{0.43\textwidth}p{0.49\textwidth}@{}}
+\toprule
+Task on the explicit family & Proven arithmetic complexity \\
+\midrule
+One exact determinant & Exponent $9/8$ \\
+$m^2=\Theta(N)$ exact selected covariances & Exponent $9/8$ \\
+Exact weighted rooted-forest partition function & Exponent $9/8$ \\
+Selected covariances, fixed additive accuracy and confidence & $O(N\log N)$ randomized work \\
+Exact queries after $O(N\operatorname{polylog}N)$ preprocessing & Worst-case query cost $\Omega(N^{1/8})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The approximation assertion is additive, so it does not promise small
+relative error for arbitrarily small off-diagonal entries.
+
+\section{Imported input, arithmetic model, and dependency boundary}\label{sec:input}
+
+\subsection{The catalogued theorem used}
+We pin the supplied repository to commit
+\begin{center}\small\sourcecommit.\end{center}
+The relevant entry is OpenAI family 379.6 in \texttt{docs/theorems/web},
+\emph{The matrix multiplication exponent is nine fourths}
+\cite{catalog,openai}. It points to the original manuscript at OpenAI
+commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+Only the following two consequences are imported:
+\begin{enumerate}[label=\textup{(I\arabic*)},leftmargin=2.5em]
+\item For every $m\ge2$, the geometric border rank over $\C$ of the
+bilinear matrix-multiplication tensor $T_m$ is at least $m^{9/4}$.
+\item For every $\theta>0$, two $r\times r$ matrices over $\R$ can be
+multiplied using $O_\theta(r^{9/4+\theta})$ arithmetic operations.
+\end{enumerate}
+The source states the corresponding claims over every field; our use
+needs only $\R$ and its algebraic closure $\C$.
+The claims are assumed correct as instructed. We do not independently
+reprove the source's geometric or tensor-network arguments.
+
+Every other component required for the new results is proved below:
+the graph construction, mixed-derivative gate bound, treatment of
+intermediate poles, scalar transfer, recursive boundary bound, dense
+Schur computation, forest identity, and approximation algorithm.
+
+\subsection{Exact arithmetic and border rank}
+A real rational circuit has scalar inputs, real constants, and gates
+for addition, subtraction, multiplication, and division. The circuit
+must be defined on the open set on which it is asserted correct.
+Its \emph{nonlinear cost} $s$ counts multiplications of two nonconstant
+quantities and divisions by a nonconstant denominator. Affine operations
+are free in the lower-bound model. A lower bound in this model also
+lower-bounds the total number of arithmetic operations.
+
+For finite-dimensional real spaces $U,V,W$, a bilinear map
+$B:U\times V\to W$ has tensor rank at most $r$ if
+\[
+ B(x,y)=\sum_{\ell=1}^r\alpha_\ell(x)\beta_\ell(y)w_\ell,
+\]
+with linear forms $\alpha_\ell,\beta_\ell$ and vectors $w_\ell$.
+Its geometric border rank over $\C$ is the least $r$ such that its
+complexification belongs to the Zariski closure of the rank-at-most-$r$
+tensors. A Euclidean limit of rank-at-most-$r$ real tensors belongs to
+that closure. Nonzero scalar rescaling preserves border rank.
+
+These are circuits for functions of all the input weights. A single
+numerically specified matrix could have its answer supplied as a circuit
+constant, and is not the object of a function-complexity lower bound.
+Likewise, the results do not lower-bound arbitrary Boolean algorithms,
+bit operations, or algorithms with nonalgebraic primitives.
+
+\subsection{A more general transfer viewpoint}
+Before substituting the numerical exponent, our proof gives
+\begin{equation}\label{eq:general-transfer}
+ 2s_{\rm cov}\ge\brank(T_m),\qquad
+ 6s_{\rm det}+2\ge\brank(T_m).
+\end{equation}
+If square multiplication has an arithmetic upper exponent $\alpha>2$,
+the same construction has determinant and selected-inverse upper bounds
+$O(m^{\alpha+o(1)})$ in the usual infimum-of-powers sense. Thus the
+graph construction and the transfer do not depend on the special value
+$9/4$. The supplied source identifies the numerical lower and upper
+powers, giving a sparse-matrix exponent one half as large.
+
+\section{The explicit graph and its spectral guarantees}\label{sec:graph}
+
+Begin with the complete tripartite graph on
+\[
+ A=\{A_1,\ldots,A_m\},\quad
+ B=\{B_1,\ldots,B_m\},\quad
+ C=\{C_1,\ldots,C_m\}.
+\]
+Every original vertex has degree $2m$. Replace each vertex by a disjoint
+rooted full binary tree having $2m$ leaves. Each leaf is a port for one
+incident original edge. Replace every original edge by one edge joining
+its two designated ports. The tree edges are called \emph{internal}
+and the port-to-port edges \emph{external}. The marked $a_i,c_k$ in
+Theorem~\ref{thm:cov} are the corresponding cluster roots.
+
+Choose the root's two child subtrees to correspond to the two other
+vertex classes. Each is an $m$-leaf balanced binary tree, whose leaves
+are in the natural order of the neighboring class. For dyadic $m$ these
+are perfect binary trees. For other $m$, split each consecutive index
+interval into its two nearly equal halves.
+
+A full binary tree with $2m$ leaves has
+\begin{equation}\label{eq:d}
+ d=4m-1
+\end{equation}
+vertices and $4m-2$ edges. Therefore
+\[
+ |V(J_m)|=3md=12m^2-3m,
+ \quad |E(J_m)|=3m(4m-2)+3m^2=15m^2-6m.
+\]
+Every tree root has degree two; other internal tree vertices have
+degree three; every port has its tree edge and its external edge.
+Hence the graph is simple, connected, and subcubic. Balanced trees
+also give diameter $O(\log m)$, although the complexity argument does
+not require that extra property.
+
+\begin{lemma}[Spectral bound]\label{lem:spectral}
+For every $c_e\in(1,2)$ and $\eta>0$,
+$I\preceq I+\eta L_{J_m}(c)\preceq(1+12\eta)I$.
+\end{lemma}
+\begin{proof}
+The lower bound follows from positive semidefiniteness of the Laplacian.
+For $x\in\R^{N_m}$,
+\[
+ x^{\mathsf T}L(c)x
+ =\sum_{uv\in E}c_{uv}(x_u-x_v)^2
+ \le2\sum_{uv\in E}c_{uv}(x_u^2+x_v^2)
+ \le12\sum_u x_u^2.
+\]
+The last inequality uses at most three incident edges of weight at most
+two. The same degree bound gives at most four nonzeros in each matrix
+row, including the diagonal.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/construction.pdf}{\includegraphics[width=\textwidth]{figures/construction.pdf}}{}
+\caption{The construction at $m=2$: six original vertices are replaced
+by seven-vertex incidence trees, producing $N=42$ vertices and $M=48$
+edges. The original tripartite topology is used in the lower-bound
+contraction. The port order also supplies the recursive separators for
+the upper bound.}
+\label{fig:construction}
+\end{figure}
+
+\section{Two circuit lemmas}\label{sec:circuits}
+
+\subsection{A mixed coefficient controls tensor rank}
+Let $p$ be a regular evaluation point of a rational circuit and let
+$X,Y$ denote two linear families of input perturbations. The notation
+$[uv]F(p+uX+vY)$ means the coefficient of $uv$ in its Taylor expansion.
+It is a bilinear map in $(X,Y)$; no factorial appears for this mixed
+coefficient.
+
+\begin{lemma}[One common list of bilinear products]\label{lem:mixed}
+If a vector of rational functions $F$ is computed by a circuit of
+nonlinear cost $s$, then at every point where all its gates are defined,
+\[
+ \rank\bigl([uv]F(p+uX+vY)\bigr)\le2s.
+\]
+The assertion permits any number of outputs and any fixed linear
+combinations of them.
+\end{lemma}
+\begin{proof}
+Work modulo $u^2=v^2=0$. At every gate write
+\[
+ g=g_{00}+u g_{10}+v g_{01}+uv g_{11}.
+\]
+The constant part is a scalar, the two first-degree parts are linear
+forms in $X$ and $Y$, and the mixed part is bilinear. Maintain one
+common list of products of an $X$-linear form and a $Y$-linear form,
+so that every mixed part already computed lies in its linear span.
+Affine gates add no products. At a multiplication,
+\[
+ (fg)_{11}=f_{00}g_{11}+g_{00}f_{11}
+                 +f_{10}g_{01}+g_{10}f_{01},
+\]
+so at most two new products are needed. For a division $q=f/g$, use
+$qg=f$ and $g_{00}\ne0$ to obtain
+\[
+ q_{11}=\frac{f_{11}-q_{00}g_{11}
+                    -q_{10}g_{01}-q_{01}g_{10}}{g_{00}}.
+\]
+Again at most two products are added. Scalar-linear gates add none.
+There are at most $2s$ products on the final common list. For each
+product collect its coefficients in all output mixed parts into a
+single output vector; this is a tensor-rank decomposition with at most
+$2s$ summands. There is no extra factor for the number of outputs.
+\end{proof}
+
+\subsection{A scalar output supplies all normalized derivatives}
+The next lemma records a version of reverse differentiation with an
+explicit constant; it is closely related to Baur--Strassen
+\cite{baurstrassen}. We give the proof because it is responsible for
+the factor six in the scalar lower bound.
+
+\begin{lemma}[Normalized reverse differentiation]\label{lem:reverse}
+If a nonzero scalar rational function $f$ has nonlinear circuit cost
+$s$, all functions $(\partial f/\partial c_e)/f$ together have nonlinear
+circuit cost at most $3s+1$.
+\end{lemma}
+\begin{proof}
+Evaluate the original circuit and store its values. In reverse
+differentiation seed the output adjoint with $1/f$, costing one division.
+For a forward multiplication $w=ab$, perform
+\[
+ \bar a\mathrel{+}=\bar w b,\qquad
+ \bar b\mathrel{+}=\bar w a.
+\]
+This uses at most two nonscalar multiplications. For a forward division
+$w=a/b$, compute $t=\bar w/b$ and perform
+\[
+ \bar a\mathrel{+}=t,\qquad
+ \bar b\mathrel{-}=tw.
+\]
+This uses at most one division and one multiplication. The stored
+forward value $w$ avoids a second division. Affine nodes have affine
+reverse updates. Updates to constant nodes are discarded, so free
+scalar-linear forward operations remain free in the reverse pass.
+The chain rule makes the input adjoints $(\partial_e f)/f$.
+Forward evaluation costs $s$, reverse propagation at most $2s$, and
+initialization one. All the derivatives are obtained simultaneously.
+\end{proof}
+
+\begin{remark}
+No logarithm gate is being computed. The expression
+$\partial_e\log f=(\partial_e f)/f$ is a useful identity on the positive
+domain, but the algorithmic objects throughout are rational functions.
+\end{remark}
+
+\section{Extracting multiplication from a sparse inverse}\label{sec:lower}
+
+Write the external $AB$, $BC$, and $AC$ edge weights as matrices
+$X=(x_{ij})$, $Y=(y_{jk})$, and $Z=(z_{ik})$. These letters will also
+denote their independent perturbation directions. Let $P$ be the
+$N_m\times3m$ cluster-indicator matrix: $P_{pv}=1$ precisely when
+the vertex $p$ belongs to cluster $v$.
+
+\subsection{An elementary contraction limit}
+For $t>0$, let $p_t$ be the input with all internal tree conductances
+equal to $t$ and all external conductances zero. These auxiliary inputs
+are used to study the rational function, not as promised inputs to an
+algorithm. At this point
+\[
+ Q_t=I+\eta tL_{\calT},\qquad G_t=Q_t^{-1},
+\]
+where $\calT$ is the disjoint union of the incidence trees.
+
+\begin{lemma}[Cluster averaging]\label{lem:average}
+For the fixed graph $J_m$,
+\begin{equation}\label{eq:average}
+ G_t\longrightarrow\frac1d PP^{\mathsf T}\qquad(t\to\infty),
+ \quad d=4m-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On a connected $d$-vertex tree, the zero eigenspace of the Laplacian
+is the span of $\one$, and every other eigenvalue is positive. The
+inverse of $I+\eta tL_T$ acts by one on that span and by
+$(1+\eta t\lambda)^{-1}\to0$ on each other eigenvector. Its limit is
+the orthogonal projection $d^{-1}\one\one^{\mathsf T}$. Take the direct
+sum over the clusters.
+\end{proof}
+
+Let $E_X,E_Y$ be the full-size Laplacian perturbation matrices for the
+$AB$ and $BC$ external edges, without the factor $\eta$. Differentiating
+an inverse twice, or multiplying its formal Neumann expansion, gives
+\begin{equation}\label{eq:inverse-mixed}
+ [uv](Q_t+\eta uE_X+\eta vE_Y)^{-1}
+ =\eta^2\bigl(G_tE_XG_tE_YG_t+G_tE_YG_tE_XG_t\bigr).
+\end{equation}
+There is no convergence of power series to justify: this is an identity
+of second Taylor coefficients at an invertible matrix.
+
+\begin{lemma}[The multiplication tensor in the inverse]\label{lem:extraction}
+For any chosen representatives in clusters $A_i$ and $C_k$,
+\begin{equation}\label{eq:cov-tensor}
+ \lim_{t\to\infty}[uv]\,G(p_t+uX+vY)_{A_i,C_k}
+ =\frac{\eta^2}{d^3}(XY)_{ik}.
+\end{equation}
+The mixed coefficients of the diagonal entries within $A$ or within
+$C$ are zero at every finite $t$.
+\end{lemma}
+\begin{proof}
+For fixed $m$ all the matrices have fixed finite dimension, so
+\eqref{eq:average} can be substituted directly into the finite product
+\eqref{eq:inverse-mixed}. The compressed matrices
+\[
+ \overline E_X=P^{\mathsf T}E_XP,\qquad
+ \overline E_Y=P^{\mathsf T}E_YP
+\]
+are precisely the Laplacian perturbations of the unsplit tripartite
+graph. The $AB$ block of $\overline E_X$ is $-X$; the $BC$ block of
+$\overline E_Y$ is $-Y$. The $AC$ block of
+$\overline E_X\overline E_Y+\overline E_Y\overline E_X$ is $XY$.
+Indeed, the only possible intermediate class is $B$, while the second
+product has zero $A$ rows. Diagonal row-sum terms contribute nothing
+to this block. This proves \eqref{eq:cov-tensor}.
+
+At finite $t$, $G_t$ is block diagonal across the clusters. In the
+$AA$ block, either the leftmost or the rightmost perturbation in each
+summand of \eqref{eq:inverse-mixed} is $E_Y$, which has no $A$ support.
+Both terms vanish. The $CC$ assertion follows in the same way from
+the missing $C$ support of $E_X$.
+\end{proof}
+
+\subsection{Why intermediate poles do not invalidate the reduction}
+The input points $p_t$ may lie on zeros of intermediate circuit
+denominators. It would be invalid simply to evaluate an arbitrary
+purported circuit there. The following argument is part of the proof,
+not a regularity assumption on algorithms.
+
+\begin{lemma}[Open-domain correctness and regular centers]\label{lem:regular}
+Suppose a rational circuit computes a rational map $F$ correctly on a
+nonempty real open set. Suppose $p_t$ are points at which $F$ is analytic
+and the mixed coefficient tensors $B_t=[uv]F(p_t+uX+vY)$ have a finite
+coefficientwise limit $B$. If the circuit has nonlinear cost $s$, then
+$\brank(B)\le2s$.
+\end{lemma}
+\begin{proof}
+Correctness on a real open set implies equality as rational functions:
+clear denominators and use that a polynomial vanishing on an open set
+is zero. The locus on which every circuit division is defined is a
+nonempty Zariski-open set $U$, and is Euclidean dense. For each integer
+$t$ choose $q_t\in U$ sufficiently close to $p_t$ that the mixed
+coefficient tensor of the target map at $q_t$ differs from $B_t$ by
+at most $1/t$ in any fixed coefficient norm. This is possible by density
+and continuity of the target's derivatives near $p_t$.
+
+At $q_t$ the circuit and target are equal as analytic functions, and
+Lemma~\ref{lem:mixed} bounds the mixed tensor rank by $2s$. Its limit
+is $B$, so $B$ belongs to the Euclidean, hence Zariski, closure of
+rank-at-most-$2s$ tensors. The points $q_t$ need not lie in the original
+promise box: that box has already supplied the rational identity.
+In our application they can also be chosen positive, since all zero
+external weights can be perturbed slightly positively and $Q(p_t)$
+is positive definite.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:cov}]
+Apply Lemma~\ref{lem:regular} to the marked $AC$ inverse block.
+Lemma~\ref{lem:extraction} identifies its limiting tensor as
+$\eta^2 T_m/d^3$. This is a nonzero scalar multiple of $T_m$.
+The imported lower bound gives
+\[
+ m^{9/4}\le\brank(T_m)\le2s.
+\]
+\end{proof}
+
+\subsection{From a single determinant to the tensor}
+For the probe edge $z_{ik}$, let $p_{ik}$ and $q_{ik}$ be its two actual
+port endpoints. They lie in clusters $A_i$ and $C_k$, but vary with
+the probe. Put $f=\det Q$ and $G=Q^{-1}$.
+The elementary determinant derivative identity gives
+\begin{equation}\label{eq:log-gradient}
+ h_{ik}:=\frac{\partial f/\partial z_{ik}}{f}
+ =\eta\bigl(G_{p_{ik},p_{ik}}+G_{q_{ik},q_{ik}}
+                       -2G_{p_{ik},q_{ik}}\bigr).
+\end{equation}
+For example, factor $Q$ from
+$Q+\tau\eta b b^{\mathsf T}$ and extract the coefficient of $\tau$
+in $\det(I+\tau\eta Q^{-1}bb^{\mathsf T})$; it is
+$\eta b^{\mathsf T}Q^{-1}b$.
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:main}]
+A cost-$s$ circuit for $f$ gives a circuit for the vector $(h_{ik})$
+of cost at most $3s+1$, by Lemma~\ref{lem:reverse}. Use the same
+points $p_t$, with all external weights zero, and perturb only $AB$
+and $BC$. The diagonal mixed coefficients in \eqref{eq:log-gradient}
+vanish. All port pairs converge to the corresponding cluster inverse
+entries, so Lemma~\ref{lem:extraction} yields
+\begin{equation}\label{eq:scalar-tensor}
+ \lim_{t\to\infty}[uv]h_{ik}(p_t+uX+vY)
+ =-\frac{2\eta^3}{d^3}(XY)_{ik}.
+\end{equation}
+The target $h$ is analytic at every $p_t$, since $Q(p_t)$ is positive
+definite and $f(p_t)>0$. Lemma~\ref{lem:regular}, now applied to the
+normalized derivative circuit, therefore gives
+\[
+ m^{9/4}\le\brank(T_m)\le2(3s+1)=6s+2.
+\]
+This proves \eqref{eq:scalar-lower}. No determinant limit, logarithm
+evaluation, or literal specialization of a circuit at infinity is used.
+\end{proof}
+
+\section{A matching exact elimination algorithm}\label{sec:upper}
+
+The lower bound alone would not identify the true exponent. The chosen
+port order supplies a recursive elimination whose boundary sizes are
+small enough to match it. Throughout this section $m$ is a power of two.
+
+\subsection{A crossbar made of trees}
+Define $R_r$, for dyadic $r$, as follows. Take $r$ disjoint row trees,
+each a perfect binary tree with $r$ leaves indexed by columns, and $r$
+disjoint column trees with $r$ leaves indexed by rows. Join the row-$i$,
+column-$j$ port to the column-$j$, row-$i$ port by a cell edge. Thus
+\begin{equation}\label{eq:crossbar-size}
+ |V(R_r)|=2r(2r-1)=4r^2-2r.
+\end{equation}
+Regard its $2r$ roots as attached to $2r$ parent vertices outside the
+component, one parent per root.
+
+\begin{lemma}[The exact separator boundary]\label{lem:separator}
+Deleting the $2r$ roots of $R_r$, for $r\ge2$, produces four disjoint
+copies of $R_{r/2}$. Each child has exactly $r$ distinct parent-boundary
+vertices, all among the deleted roots. No child has an edge to any
+more distant ancestor boundary. Deleting the $3m$ cluster roots of
+$J_m$ produces three copies of $R_m$, corresponding to $AB$, $BC$, and
+$AC$, each attached to its $2m$ distinct relevant cluster roots.
+\end{lemma}
+\begin{proof}
+Partition the row indices into two consecutive halves and do the same
+with the columns. Each row root separates its two column halves; each
+column root separates its two row halves. Every remaining cell edge
+belongs to exactly one of the four index quadrants. In a quadrant
+there are $r/2$ row subtrees and $r/2$ column subtrees, each with
+$r/2$ leaves, with exactly the required cell connections. This is
+$R_{r/2}$. Its only external edges go from these subtree roots to their
+old roots. Those old roots are distinct within the child boundary.
+The old roots separate the child from every more distant ancestor.
+
+At the top level each incidence cluster root separates the two other
+vertex classes. For each unordered pair of classes, their corresponding
+$m$-leaf subtrees and port edges form exactly $R_m$. These are the only
+remaining components after the cluster roots are deleted.
+\end{proof}
+
+The final boundary sentence is essential. It prevents a recursive
+elimination from accumulating a large boundary inherited from all
+ancestor levels.
+
+\subsection{Dense operations on a small front}
+\begin{lemma}[Dense positive-definite block arithmetic]\label{lem:dense}
+Under imported input \textup{(I2)}, a positive-definite matrix of order
+$r$ can be inverted and its determinant computed in
+$O_\theta(r^{9/4+\theta})$ arithmetic operations, for every $\theta>0$.
+The Schur complement of a block of order $O(r)$ in a matrix of order
+$O(r)$ has the same complexity.
+\end{lemma}
+\begin{proof}
+The multiplication primitive can be taken division-free without changing
+its exponent. For a rational circuit computing the bilinear product,
+choose one generic regular constant center and propagate the four
+coefficients modulo $u^2=v^2=0$ as in Lemma~\ref{lem:mixed}. Each gate
+costs a constant number of arithmetic operations, every division is by
+a nonzero constant, and the output mixed coefficient is $XY$. Thus no
+input-dependent poles are introduced by the multiplication primitive.
+
+Write a positive-definite matrix as
+$\bigl(\begin{smallmatrix}A&B\\B^{\mathsf T}&D\end{smallmatrix}\bigr)$
+with two nearly equal blocks. Compute $A^{-1}$ recursively, then
+$S=D-B^{\mathsf T}A^{-1}B$, and recursively compute $S^{-1}$.
+The usual block-inverse identity uses a constant number of dense matrix
+products to assemble the inverse; the determinant is $\det A\det S$.
+Both $A$ and $S$ are positive definite, so every recursive pivot is
+invertible on the promised input domain. Padding products to square
+size and using \textup{(I2)} gives the recurrence
+$D(r)\le2D(\lceil r/2\rceil)+O_\theta(r^{9/4+\theta})$,
+which is $O_\theta(r^{9/4+\theta})$. The Schur formula itself uses a
+constant number of these operations.
+\end{proof}
+
+\subsection{What each recursive call returns}
+A component interior $U$ with parent boundary $B$ returns two objects:
+the determinant of its interior pivot block, including the effects of
+all descendants, and the additive Schur update it induces on $B$.
+The input matrix is assembled once, including all Laplacian diagonal
+contributions. Boundary diagonals are not counted again inside children.
+
+After all four children of $R_r$ have been eliminated, the surviving
+interior is its separator $S$ of $2r$ roots. The parent boundary has
+$2r$ vertices. Thus the local frontal matrix is of order at most $4r$.
+If its relevant blocks are $K_{SS}$ and $K_{SB}$, eliminate $S$ by
+\begin{equation}\label{eq:schur}
+ K_{BB}\longleftarrow K_{BB}-K_{BS}K_{SS}^{-1}K_{SB},\qquad
+ D_{\rm total}\longleftarrow D_{\rm total}\det K_{SS}.
+\end{equation}
+All children communicate only through $S$. Their updates are added
+there before this pivot, and no child fills an edge to a more remote
+ancestor. This remains true for arbitrary positive input weights.
+
+\begin{theorem}[Exact upper bounds]\label{thm:upper}
+For dyadic $m$ and every $\theta>0$, one can compute $\det Q_m(c)$ and
+the inverse restricted to all $3m$ cluster roots in
+$O_\theta(m^{9/4+\theta})$ total arithmetic operations. The algorithm
+has no pivoting branches on $c\in(1,2)^{M_m}$.
+\end{theorem}
+\begin{proof}
+The cost $T(r)$ of eliminating one $R_r$ obeys
+\begin{equation}\label{eq:recurrence}
+ T(r)\le4T(r/2)+O_\theta(r^{9/4+\theta}),\qquad T(1)=O(1).
+\end{equation}
+At each call the dense work on a front of order at most $4r$ is covered
+by Lemma~\ref{lem:dense}. Assembling its four updates costs $O(r^2)$,
+which is smaller. At level $\ell$ there are $4^\ell$ calls of side
+$m/2^\ell$, so their total is bounded by
+\[
+ O_\theta(m^{9/4+\theta})
+ \sum_{\ell=0}^{\log_2m}2^{-\ell(1/4+\theta)}
+ =O_\theta(m^{9/4+\theta}).
+\]
+The three top components and the final dense Schur complement on the
+$3m$ cluster roots have the same order of cost. Multiplying all pivot
+determinants produces $\det Q_m$.
+
+Partition $Q_m$ into all eliminated vertices $U$ and all cluster roots
+$S$. The $S\times S$ block of the full inverse is
+\[
+ (Q_m^{-1})_{S,S}
+ =\bigl(Q_{SS}-Q_{SU}Q_{UU}^{-1}Q_{US}\bigr)^{-1}.
+\]
+Our elimination already produced this Schur complement. Inverting it
+therefore returns all the marked $AC$ covariances within the same
+bound. Positive definiteness of principal blocks and Schur complements
+ensures every division needed by the recursive block algorithm is valid.
+\end{proof}
+
+Since $N_m=\Theta(m^2)$, take $\theta=2\eps$ to obtain the stated
+$O_\eps(N_m^{9/8+\eps})$ upper bounds. Together with
+\eqref{eq:scalar-lower} and the covariance lower bound this completes
+Theorems~\ref{thm:main} and~\ref{thm:cov}.
+
+\begin{remark}[An algorithmic specification, not a numerical benchmark]
+The upper bound composes the explicit separator algorithm with the
+catalogued fast dense multiplication algorithm. The companion code uses
+ordinary exact rational matrix operations for small checks; it does not
+implement that imported multiplication algorithm. Its timings are not
+evidence for an asymptotic exponent.
+\end{remark}
+
+\section{Counting and data-structure consequences}\label{sec:consequences}
+
+\subsection{A weighted rooted-forest exponent}
+For a spanning acyclic edge set $F\subseteq E$, each connected component
+can be assigned one distinguished root. There are
+$\prod_{C\in\comp(V,F)}|C|$ such choices. Isolated vertices are included.
+
+\begin{proposition}[Matrix-forest identity]\label{prop:forest}
+For any finite weighted graph and any $\eta$,
+\begin{equation}\label{eq:forest}
+ \det(I+\eta L_J(c))
+ =\sum_{\substack{F\subseteq E\\F\text{ acyclic}}}
+   \eta^{|F|}\left(\prod_{e\in F}c_e\right)
+   \prod_{C\in\comp(V,F)}|C|.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $B$ be an oriented vertex-edge incidence matrix, so
+$L=B\diag(c)B^{\mathsf T}$. Cauchy--Binet, or the principal-minor
+expansion of $\det(I+UV)$, yields
+\[
+ \det(I+\eta L)=\sum_{F\subseteq E}
+    \eta^{|F|}\left(\prod_{e\in F}c_e\right)\det(B_F^{\mathsf T}B_F).
+\]
+If $F$ contains a cycle, its incidence columns are dependent and the
+term vanishes. For a tree on $r$ vertices, deleting any one vertex row
+of its incidence matrix gives a determinant $\pm1$: remove a leaf and
+induct. These are its $r$ maximal square minors. Cauchy--Binet therefore
+gives $\det(B_T^{\mathsf T}B_T)=r$. Tree components are in separate
+blocks and their factors multiply, proving \eqref{eq:forest}.
+\end{proof}
+
+\begin{corollary}[Exact counting interpretation]\label{cor:forest}
+For every fixed $\eta>0$, evaluation of the positive weighted
+rooted-forest partition function \eqref{eq:forest} on the explicit
+degree-three family $J_m$, with independent input weights $c_e\in(1,2)$,
+has arithmetic exponent $9/8$ on dyadic $m$.
+\end{corollary}
+\begin{proof}
+The target functions are identical by Proposition~\ref{prop:forest}.
+\end{proof}
+This concerns the weighted function, not the value of an unweighted
+fixed graph that could be precomputed once. It is also not a statement
+that counting forests is \#P-hard; determinant evaluation already gives
+a polynomial arithmetic algorithm.
+
+\subsection{Exact covariance indexing}
+\begin{corollary}[Preprocessing versus query cost]\label{cor:query}
+Suppose a rational arithmetic data structure for this graph family
+uses $P_m$ preprocessing operations, and its worst-case exact entry
+query cost is $T_m$. Then
+\begin{equation}\label{eq:query}
+ P_m+m^2T_m\ge\frac12m^{9/4}
+\end{equation}
+when costs are measured by nonscalar multiplication/division gates;
+the same lower bound holds for total arithmetic operations. In
+particular $P_m=o(N_m^{9/8})$ forces $T_m=\Omega(N_m^{1/8})$.
+\end{corollary}
+\begin{proof}
+Concatenate the preprocessing circuit with the fixed $m^2$ marked
+$AC$ queries. The resulting circuit computes the vector of
+Theorem~\ref{thm:cov} and has cost at most $P_m+m^2T_m$.
+\end{proof}
+The query circuits may depend on the requested fixed index pair. The
+statement requires input-dependent preprocessing to be charged and
+does not impose a storage lower bound. It is a worst-case aggregate
+tradeoff, not a claim that every individual query needs that much work.
+
+\subsection{Allowing arithmetic comparisons}
+The lower bounds extend to deterministic finite-depth algebraic
+computation trees using rational arithmetic and comparisons, with
+the same worst-case arithmetic count. For a fixed input size, their
+finitely many semialgebraic path regions cover an open conductance
+box. At least one region has nonempty interior: a finite union of
+semialgebraic sets with empty interior cannot contain an open set.
+On that interior the arithmetic path is one rational circuit, and the
+open-domain lower bound applies. This observation does not extend the
+model to arbitrary bit manipulations or uncharged nonalgebraic oracles.
+
+\section{A near-linear approximation algorithm}\label{sec:approx}
+
+The exact lower bound persists for very small interactions. To make
+its relationship to numerical computation concrete, we prove an
+elementary approximate algorithm. It applies to any subcubic graph,
+including $J_m$, and requires no black-box linear-system solver.
+
+\begin{theorem}[Simultaneous additive covariance approximation]\label{thm:approx}
+Fix $\eta>0$. Let $H$ be any simple graph on $N$ vertices of maximum
+degree three, $c_e\in[1,2]$, and $Q=I+\eta L_H(c)$. For a specified
+nonempty list $\calP$ of $q$ ordered vertex pairs, $0<\eps<1$, and
+$0<\delta<1$, a randomized arithmetic algorithm returns estimates with
+\[
+ \Pr\left[\max_{(i,j)\in\calP}
+       |\widehat\Sigma_{ij}-(Q^{-1})_{ij}|\le\eps\right]\ge1-\delta.
+\]
+It uses $O(N+q)$ real words and
+\begin{equation}\label{eq:approx-cost}
+ O_\eta\bigl((N+q)\eps^{-2}\log(2q/\delta)\log(2/\eps)\bigr)
+\end{equation}
+arithmetic operations. For $q=m^2=\Theta(N_m)$, fixed accuracy and
+confidence give $O_\eta(N_m\log N_m)$ work.
+\end{theorem}
+\begin{proof}
+Set
+\[
+ K=1+12\eta,\qquad \rho=1-1/K,\qquad R=I-Q/K.
+\]
+The matrix $R$ is entrywise nonnegative. Its off-diagonal entries are
+$\eta c_e/K$ and its diagonal is nonnegative because the weighted
+degree is at most six. Every row sums to $\rho$. In this proof
+$\norm{\cdot}_\infty$ is the induced maximum-row-sum matrix norm.
+Consequently
+\[
+ Q^{-1}=\frac1K\sum_{\ell=0}^\infty R^\ell,\qquad
+ B_k=\frac1K\sum_{\ell=0}^{k-1}R^\ell,
+ \quad \norm{Q^{-1}-B_k}_\infty=\rho^k.
+\]
+All entries of $B_k$ are nonnegative and each row sums to $1-\rho^k\le1$.
+Choose
+\[
+ k=\left\lceil\frac{\log(2/\eps)}{\log(1/\rho)}\right\rceil,
+ \qquad s=\left\lceil8\eps^{-2}\log(2q/\delta)\right\rceil.
+\]
+For each of $s$ independent Rademacher vectors $z\in\{-1,1\}^N$,
+compute $y=B_kz$ by $k$ sparse matrix-vector products and accumulate
+$y_i z_j$ for every requested pair. Output the sample average.
+
+For each pair, independence of the signs gives
+$\mathbb E[y_i z_j]=(B_k)_{ij}$. The row-sum bound gives
+$|y_i z_j|\le1$. Hoeffding's inequality yields
+\[
+ \Pr\left[\left|\frac1s\sum_{a=1}^s
+                 y_i^{(a)}z_j^{(a)}-(B_k)_{ij}\right|>\eps/2\right]
+ \le2\exp(-s\eps^2/8)\le\delta/q.
+\]
+A union bound and the deterministic truncation error
+$|(Q^{-1}-B_k)_{ij}|\le\rho^k\le\eps/2$ prove the assertion.
+Each sample costs $O(kN+q)$ because the graph has $O(N)$ edges.
+Processing samples sequentially uses $O(N+q)$ words, and the total
+cost implies \eqref{eq:approx-cost}. The number of random bits is $sN$.
+\end{proof}
+
+The result concerns real arithmetic with additive error, rather than
+floating-point rounding analysis. It can be implemented without an
+inverse or solve oracle. Exact tiny covariances can encode the full
+tensor in Section~\ref{sec:lower}, while a fixed additive tolerance
+need not resolve those contributions. There is therefore no conflict
+between Theorems~\ref{thm:cov} and~\ref{thm:approx}.
+
+\section{Relationship to the catalog and earlier work}\label{sec:related}
+
+\subsection{What was checked in the supplied collection}
+The pinned collection contains 177 research packages and a
+\texttt{web} catalog. Its top-level index and the extracted theorem
+statements were screened for related results, and the relevant source
+entry 379.6 was read directly. Existing packages cover permanent
+hardness near the identity, low-rank weighted counting, nonlinear
+near-Gaussian inference, and high cumulants of Gaussian squares.
+Those are different targets: our functions are a determinant and
+second moments of a Gaussian with a sparse precision matrix.
+
+The novelty candidate is the combined explicit-family theorem:
+bounded degree, independent positive weights in a fixed open box,
+condition number arbitrarily near one, unrestricted rational circuits,
+a scalar determinant lower bound with an explicit constant, and a
+matching recursive upper exponent. The numerical exponent uses the
+catalogued matrix-multiplication theorem. The ordinary determinant--
+inverse relationship, reverse differentiation, and the general idea of
+Schur elimination are not claimed as new.
+
+\subsection{Primary-literature comparisons}
+Baur and Strassen \cite{baurstrassen} established the fundamental
+constant-factor principle for computing derivatives and used it to
+relate determinants and inverses. Lemma~\ref{lem:reverse} is an
+explicit normalized version adapted to this proof.
+
+Musco, Netrapalli, Sidford, Ubaru, and Woodruff \cite{musco} previously
+gave fine-grained hardness reductions for precise spectral computations,
+including inverse traces and effective resistances, with positive
+definite and well-conditioned structured matrices among their settings.
+The present proof uses a finite-size border-rank obstruction on a
+specific subcubic family, and proves the matching exponent for exact
+rational computation. It should not be described as the first
+connection between resistance or Gaussian computations and fast
+matrix multiplication.
+
+Chen, Gao, Huang, Peng, and Wang \cite{chen} study reductions to
+low-degree graph Laplacians over finite fields and symbolic determinant
+identity testing. Their model and target differ from exact evaluation
+of positive real, uniformly conditioned matrices. Boyapati, Chillara,
+and Vempati \cite{boyapati} prove sparse-determinant lower bounds for
+multilinear formulas. Our lower bound permits unrestricted rational
+circuits, and its exponent matches an upper algorithm on the specified
+family; it does not assert a separation between formulas and circuits.
+
+Nearly linear approximate resistance computation is classical
+\cite{spielman}; the elementary covariance estimator in
+Section~\ref{sec:approx} is included to make the exact/approximate
+distinction self-contained for our setting. No claim is made that it
+is the best available approximation method.
+
+The targeted review found no duplicate of the combined theorem, but
+a proof and a bounded literature search do not certify historical
+priority. The deliverable presents a proved consequence of the assumed
+catalog inputs and a specific novelty claim for further mathematical
+review.
+
+\section{Verification, reproducibility, and formalization status}\label{sec:verification}
+
+The accompanying code constructs the actual finite graphs with ordered
+ports, checks their counts and degree bounds, verifies separator
+components and boundary containment, and compares recursive exact
+Schur elimination against independent dense determinant evaluation on
+small rational inputs, also allowing positive diagonal masses as a
+broader elimination check. Unit-mass instances of the stated family
+are checked separately. Additional checks verify the limiting tensor
+coefficient, determinant-gradient identity, forest interpretation,
+and approximation invariants. Recorded outputs distinguish exact
+identities from numerical illustrations.
+
+These checks guard against errors in indexing, signs, root factors,
+and separator bookkeeping. They do not verify the imported lower
+bound, certify tensor border rank by finite experiments, or replace
+the proofs. The finite reference determinant solver uses ordinary
+arithmetic rather than the imported fast multiplication routine.
+
+The full proofs are in this document. No new Lean or Rocq verification
+is claimed. The file \texttt{FORMALIZATION.txt} separates finite
+combinatorial and matrix identities from the analytic-limit and
+algebraic-complexity interfaces. A formal implementation would be a
+substantial additional project.
+
+\appendix
+\section{Elimination pseudocode and diagonal ownership}\label{app:pseudo}
+
+The following specification avoids an easy implementation error:
+adding a boundary diagonal once for each child. All full matrix entries,
+including the contribution of an edge to both endpoint diagonals, are
+assembled before elimination. A component owns only its interior
+vertices. Its boundary entries are updated, not independently rebuilt.
+
+\begin{enumerate}[leftmargin=2em]
+\item For each top crossbar, recursively eliminate its descendants.
+At a child call, the boundary is the exact set of parent roots from
+Lemma~\ref{lem:separator}.
+\item Add each child's negative Schur update to the current separator
+block. Multiply the running scalar by the child's pivot determinant.
+There are no edges between distinct child interiors.
+\item Let $S$ be the current $2r$ roots and $B$ its parent boundary.
+Compute $A=K_{SS}$, $A^{-1}$, and $\det A$.
+Return the update $-K_{BS}A^{-1}K_{SB}$ on $B$ and the product of
+$\det A$ with all descendant pivot determinants.
+\item After the three top calls, the surviving matrix on the $3m$
+cluster roots is the global Schur complement. Its determinant completes
+the scalar output. Its inverse contains every requested covariance.
+\end{enumerate}
+
+At $r=1$ a crossbar is just two vertices joined by a cell edge, each
+attached to its own boundary parent. The same two-vertex pivot formula
+is the base case. Each call touches only a front of order at most $4r$;
+there is no requirement to materialize a dense $N_m\times N_m$ matrix
+in the asymptotic algorithm. A sparse assembly costs $O(N_m)$, and the
+sum of front-entry storage over all recursion levels is
+$O(m^2\log m)=O(N_m\log N_m)$ if all fronts are stored. A depth-first
+implementation can release completed front matrices; no optimal space
+claim is needed for the time theorem.
+
+\section{A numerical exponent is not a bit lower bound}\label{app:scope}
+
+For rationally encoded inputs, exact output numerators and denominators
+have a bit cost of their own. The rational-circuit lower bound counts
+scalar algebraic operations and allows arbitrary real constants.
+Consequently it gives no unrestricted lower bound against Boolean
+circuits or machines using general bit operations. Likewise, the
+arithmetic upper bound does not automatically give the same exponent
+in bit time. The finite verification code uses rational arithmetic
+to check identities, rather than to make a bit-complexity claim.
+
+The same distinction applies to the promise $Q\approx I$. For any
+fixed positive $\eta$ the function remains algebraically nontrivial,
+and the extraction scale $\eta^2/d^3$ or $-2\eta^3/d^3$ is nonzero.
+At $\eta=0$ the determinant is the constant one and the covariance
+block vanishes; that case is excluded. A numerical tolerance can
+discard small terms at positive $\eta$, but an exact arithmetic circuit
+must compute them correctly.
+
+\begin{thebibliography}{20}
+\bibitem{catalog}
+V. Reshetnikov, \emph{ProveIt theorem collection}, pinned commit
+\sourcecommit. Web entry 379.6,
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f97b6ebdf6dc82fee04aee619f87c4768b6f09e0/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{The matrix multiplication exponent is nine fourths}.
+
+\bibitem{openai}
+OpenAI, \emph{The matrix multiplication exponent is nine fourths},
+November 24, 2026. Original source pinned to commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{introduction and finite-size border-rank statement},
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{complete manuscript directory}.
+
+\bibitem{baurstrassen}
+W. Baur and V. Strassen, \emph{The complexity of partial derivatives},
+Theoretical Computer Science 22 (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+
+\bibitem{musco}
+C. Musco, P. Netrapalli, A. Sidford, S. Ubaru, and D. P. Woodruff,
+\emph{Spectrum approximation beyond fast matrix multiplication:
+algorithms and hardness}, ITCS 2018, LIPIcs 94, 8:1--8:21.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2018.8}{doi:10.4230/LIPIcs.ITCS.2018.8}.
+Full version: \href{https://arxiv.org/abs/1704.04163}{arXiv:1704.04163}.
+
+\bibitem{chen}
+J. Chen, Y. Gao, Y. Huang, R. Peng, and R. Wang,
+\emph{Hardness of graph-structured algebraic and symbolic problems},
+\href{https://arxiv.org/abs/2109.12736v3}{arXiv:2109.12736v3}, 2022.
+
+\bibitem{boyapati}
+P. Boyapati, S. Chillara, and P. Vempati,
+\emph{Multilinear formula lower bounds for sparse determinants},
+CCC 2026, LIPIcs 383, article 33.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2026.33}{doi:10.4230/LIPIcs.CCC.2026.33}.
+
+\bibitem{spielman}
+D. A. Spielman and N. Srivastava,
+\emph{Graph sparsification by effective resistances},
+SIAM Journal on Computing 40 (2011), 1913--1926.
+\href{https://doi.org/10.1137/080734029}{doi:10.1137/080734029}.
+\end{thebibliography}
+\end{document}

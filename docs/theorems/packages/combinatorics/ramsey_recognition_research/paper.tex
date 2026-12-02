@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{xcolor,hyperref}
+\definecolor{linkink}{RGB}{22,75,91}
+\hypersetup{colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,pdftitle={The exact information complexity of Euclidean Ramsey recognition},pdfauthor={Research note}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\Sph}{\mathbb S}\newcommand{\FIN}{\mathsf{FIN}}\newcommand{\Ram}{\mathsf{Ram}}
+\newcommand{\trdeg}{\operatorname{trdeg}}\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Hd}{\mathcal H}\newcommand{\Id}{\mathbf 1_d}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries The exact information complexity of\\ Euclidean Ramsey recognition\\[4pt]\large A second-jump threshold, local Borel completeness,\\ and the six-dimensional locus of Ramsey circle configurations}
+\author{Research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Using the tensor-field characterization of finite Euclidean Ramsey configurations (OpenAI, family 172), we prove that Ramsey recognition from real-coordinate approximation oracles is strongly Weihrauch equivalent to deciding whether a binary stream has finitely many ones. Its positive locus is effectively $F_\sigma$, and on computable inputs recognition is $\Sigma^0_2$-complete on the promise of valid names, even for seven separated points on a fixed unit circle with polynomial-time computable coordinates. We give a finite polynomial-identity certificate and a terminating Gr\"obner-module algorithm when the full ideal of coordinate relations is supplied. The known small-spherical-set theorem then places the exact cardinality threshold at $d+5$ for configurations spanning a $d$-dimensional space ($d\ge2$). For every $n\ge7$, the Ramsey locus of ordered distinct $n$-tuples on a circle is $F_\sigma$-complete in every nonempty open set, has exactly Hausdorff dimension six, and has locally infinite but sigma-finite six-dimensional Hausdorff measure. It is dense, meager and null. We prove the required algebraic and topological reductions explicitly. Only the tensor characterization and, for the lower-cardinality side of the sharp threshold, the reported six-point/dimension theorem are imported nonclassical results. Priority and independent verification remain open.
+\end{abstract}
+
+\section{Main results and their status}
+A nonempty finite Euclidean set $A$ is \emph{Ramsey} if for every integer $r\ge2$ there is an ambient dimension $D$ such that every $r$-coloring of $\R^D$ contains a monochromatic congruent copy of $A$ at its original scale. The colorings are arbitrary. The property is hereditary under taking nonempty subsets, and invariant under similarities. In particular it is much stronger than the existence of a copy in a positive-density measurable set.
+
+For fixed integers $n,d\ge1$, put $\Ram_{n,d}(a)=1$ if the set of points of an ordered tuple $a\in(\R^d)^n$ is Ramsey, and $0$ otherwise. Repeated points are harmless. A real-coordinate oracle (a fast Cauchy name) returns a rational approximation within $2^{-k}$ in each coordinate on input $k$. Let $\FIN(b)=1$ if the binary stream $b\in\{0,1\}^{\N}$ has finite support, and $0$ otherwise. A strong Weihrauch reduction in this paper is a computable transformation of input names followed by one oracle call, with the same answer bit (in particular, no further access to the original input is needed). We use $F_\sigma$ for a countable union of closed sets, also written $\boldsymbol\Sigma^0_2$; the unbolded $\Sigma^0_2$ denotes the arithmetical hierarchy on natural-number indices.
+
+\begin{samepage}
+\begin{theorem}[Recognition and exact algebraic input]\label{thm:upper}
+For every $n,d$, the positive locus of $\Ram_{n,d}$ is an effectively enumerable union of rational locally closed semialgebraic sets, hence effectively $F_\sigma$. Uniformly in $n,d$, $\Ram_{n,d}\le_{\rm sW}\FIN$. On indices of valid computable coordinate names, the positive answer is $\Sigma^0_2$ on that promise. If, instead of approximation oracles, generators for the full prime ideal of rational polynomial relations among the coordinates are supplied, recognition is decidable by an explicit terminating polynomial-module algorithm.
+\end{theorem}
+\end{samepage}
+
+\begin{theorem}[Hardness with a fixed circle and exact cardinality threshold]\label{thm:hard}
+For each $d\ge2$ and $n\ge d+5$, restrict $\Ram_{n,d}$ to distinct points of the fixed unit sphere $\Sph^{d-1}$ that affinely span $\R^d$. Then it is strongly Weihrauch equivalent to $\FIN$. The index problem is $\Sigma^0_2$-complete on valid names, even on an explicit, compact, one-real-parameter analytic family with uniform pairwise separation, and even when its names are polynomial-time algorithms. In particular, $0''$ is sufficient and no weaker Turing oracle suffices uniformly on computable input indices. If one also imports the spherical $m+4$ theorem of Jones \cite{Jones}, then for $d+1\le n\le d+4$ the answer on the same spanning spherical promise is identically yes. Thus the recognition threshold is exactly $d+5$ in affine dimension $d$.
+\end{theorem}
+
+\begin{theorem}[Local topological and geometric classification]\label{thm:local}
+Let $n\ge7$ and let $\mathcal C_n$ be the manifold of ordered pairwise distinct points on the unit circle. Write $\mathcal R_n$ for its Ramsey subset. In every nonempty relatively open $U\subset\mathcal C_n$, the set $\mathcal R_n\cap U$ is $F_\sigma$-complete under continuous reductions from Cantor space. Both it and its complement are dense in $U$; it is meager and of zero $n$-dimensional measure. Moreover
+\[
+  \dim_H(\mathcal R_n\cap U)=6,\qquad
+  \Hd^6(\mathcal R_n\cap U)=\infty.
+\]
+The locus is a countable union of semialgebraic sets of dimension at most six, hence is countably six-rectifiable and has sigma-finite $\Hd^6$ measure. (Rectifiability here means coverage by countably many Lipschitz images of subsets of $\R^6$, with lower-dimensional pieces allowed.)
+\end{theorem}
+
+The sharp complexity statement is not simply undecidability of an existential polynomial problem. It gives a matching upper and lower information bound for a universal geometric Ramsey property, even though exact finite polynomial relations make the same question decidable. The local result describes the geometry of the entire positive locus rather than an isolated non-Ramsey example. The six-dimensional bound is consistent with, and can also be deduced from, the cross-ratio rigidity theorem in ProveIt's circle paper \cite{Circle}. Our additional conclusions concern local descriptive complexity and Hausdorff measure, not a new claim of that rigidity bound.
+
+\paragraph{Dependencies and novelty.} The main input is the tensor characterization \cite{OpenAI}, as catalogued in \texttt{docs/theorems/web/openai} of ProveIt. We use it as a hypothesis, not as a newly checked theorem. The seven-point configuration is P\'alv\"olgyi's \cite{Pal}; the generic-seven obstruction and algebraic spherical positivity are also known in the recent literature. We include short direct deductions of these facts from the tensor characterization to minimize imported dependencies. ProveIt's circle and anchored-sphere notes \cite{Circle,Anchored} informed the choice of problem; the two-group construction is related to Strinz \cite{Strinz}. The separate $m+4$ result is only used for the trivial side of the threshold, and its reported Lean scope is conditional on the classification for the Ramsey conclusion. The certificate enumeration, second-jump/one-call classification, local completeness and measure conclusions are the candidate new contributions. The source search was targeted, not an exhaustive priority investigation. All proofs below are mathematical arguments; no new Lean proof or independent review is claimed.
+
+\section{From tensor equations to finite polynomial certificates}
+\begin{theorem}[Imported characterization \cite{OpenAI}]\label{thm:input}
+Suppose $a_1,\ldots,a_n$ are distinct, with affine span $\R^d$, and $n\ge2$. Set $F=\Q(a_{ij})\subset\R$, $B=F\otimes_\Q F$, $p_i=(1,a_i)^T$, and let $\mu:B\to F$ be multiplication. Write $c^L=c\otimes1$, $c^R=1\otimes c$. Then the configuration is Ramsey if and only if there exists $P\in\operatorname{Mat}_{d+1}(B)$ satisfying
+\begin{equation}\label{eq:tensor}
+ (p_i^L)^T Pp_i^R=0\quad(1\le i\le n),\qquad
+ \mu(P_{\alpha\beta})=\delta_{\alpha\beta}\quad(1\le\alpha,\beta\le d).
+\end{equation}
+No normalization is imposed on the remaining row and column.
+\end{theorem}
+
+We first remove the full-span hypothesis without changing the coordinate-field formulation.
+\begin{lemma}[Field descent and ambient invariance]\label{lem:ambient}
+Equation \eqref{eq:tensor} characterizes Ramsey configurations for arbitrary finite nonempty tuples in $\R^d$, whether or not they affinely span. It is permissible to solve the equations over $E\otimes_\Q E$ for any real extension field $E/F$.
+\end{lemma}
+\begin{proof}
+For descent, choose an $F$-basis $(b_j)$ of $E$ containing $1$, and an $F$-linear functional $\ell:E\to F$ with $\ell(1)=1$. The elements $b_j\otimes b_k$ form a basis of $E\otimes_\Q E$ as a module over $B$. Define a $B$-linear map $\rho$ by
+\[
+ \rho(b_j\otimes b_k)=\ell(b_jb_k)\otimes1.
+\]
+On elementary tensors, $\mu_F\rho=\ell\mu_E$, hence this holds throughout. Because the evaluation equations have coefficients in $B$, applying $\rho$ entrywise preserves them, and the prescribed spatial block survives since $\ell(1)=1$.
+
+For ambient invariance, write $a_i=b+U z_i$, where $U$ is a real $d\times m$ matrix with orthonormal columns and the distinct points $z_i$ span $\R^m$, $m$ being the affine dimension. Enlarge the real field to $E$ containing the relevant coordinates and matrices. Define
+\[
+ L=\begin{pmatrix}1&0\\ b&U\end{pmatrix},\quad
+ C=\begin{pmatrix}1&0\\-U^Tb&U^T\end{pmatrix},\quad
+ V=I_d-UU^T,\quad D=(-Vb\mid V).
+\]
+Then $L(1,z_i)^T=p_i$, $Cp_i=(1,z_i)^T$, $Dp_i=0$. An ambient certificate $P$ yields the smaller certificate $(L^L)^T P L^R$ whose multiplied spatial block is $U^TI_dU=I_m$. Descend to the coordinate field of $z$. Conversely a certificate $P'$ for $z$ gives
+\[
+ P=(C^L)^TP'C^R+(D^L)^TD^R.
+\]
+Its evaluations vanish and its multiplied spatial block is $UU^T+V^TV=I_d$. Descend to $F$. If $m=0$ use the vacuous zero certificate in dimension zero, since the set is a singleton. Removing repeated rows does not affect solvability. The result follows from Theorem~\ref{thm:input} and invariance under isometry.
+\end{proof}
+
+Fix $a$ and introduce $k=nd$ indeterminates $X=(X_{i\alpha})$, a second list $Y$, and the prime ideal
+\[
+ I_a=\{f\in\Q[X]:f(a)=0\},\quad A=\Q[X]/I_a,\quad F=\operatorname{Frac}(A).
+\]
+Set $R=\Q[X,Y]$, $J=I_a(X)+I_a(Y)$, $p_i(X)=(1,X_{i1},\ldots,X_{id})^T$. The notation $I_a(Y)$ means the ideal generated by the renamed polynomials. The ring $A\otimes_\Q A=R/J$ embeds in $B$: tensoring the two injections $A\hookrightarrow F$ over the field $\Q$ is injective. The latter ring is the localization by nonzero elements of each factor; these elements need not be every nonzero element of $R/J$. This distinction prevents an erroneous field-of-fractions argument when the tensor ring has zero divisors.
+
+\begin{theorem}[Finite certificates]\label{thm:certificate}
+The tuple $a$ is Ramsey if and only if there exist a finite list $g_1,\ldots,g_s\in\Q[X]$, a polynomial matrix $C\in\operatorname{Mat}_{d+1}(\Q[X,Y])$, and $h\in\Q[X]$ such that
+\begin{align}
+ &g_j(a)=0\ (1\le j\le s),\qquad h(a)\ne0,\label{eq:tests}\\
+ &p_i(X)^T C(X,Y)p_i(Y)\in(g_j(X),g_j(Y):1\le j\le s),\label{eq:poly1}\\
+ &C_{\alpha\beta}(X,X)-\delta_{\alpha\beta}h(X)\in(g_1(X),\ldots,g_s(X))
+ \quad (1\le\alpha,\beta\le d).\label{eq:poly2}
+\end{align}
+An empty list is allowed. All ideal memberships are witnessed by finite lists of polynomial multipliers, so \eqref{eq:poly1}--\eqref{eq:poly2} are decidable syntactic identities when these multipliers are supplied.
+\end{theorem}
+\begin{proof}
+Suppose first that these conditions hold. Pass to $R/J$ and then to $B$. The entries of $C$ give a matrix with zero evaluations; multiplication substitutes the same coordinate into both lists and gives $h(a)I_d$ in the spatial block. Divide by the unit $h(a)^L$ to obtain \eqref{eq:tensor}.
+
+Conversely let $P$ be a tensor certificate. Clear all denominators by a common product $s(X)t(Y)$ with $s,t\notin I_a$. This is possible because every tensor entry is a finite sum of fractions from the two field factors. Represent the resulting entries in $R/J$ by $C(X,Y)$. The vanishing of their evaluations in $B$ implies vanishing in $R/J$ by injectivity, hence membership in $J$. The spatial diagonal equations give $C_{\alpha\beta}(X,X)-\delta_{\alpha\beta}s(X)t(X)\in I_a$. Take $h=st$, which does not vanish at $a$. Each ideal membership uses finitely many generators from $I_a$; their union supplies the list $g_j$. The same argument proves the statement when some coordinates are algebraically dependent or the tensor ring is not a domain.
+\end{proof}
+
+\paragraph{Descriptive upper bound.} Enumerate all rational polynomial data and all putative multipliers, retaining precisely the data for which the formal identities hold. For each retained record the allowable inputs are
+\[
+ V(g_1,\ldots,g_s)(\R)\cap\{x:h(x)\ne0\}
+ =\bigcup_{m\ge1}\{x:g_j(x)=0\ \forall j,\ |h(x)|\ge1/m\}.
+\]
+Each set on the right is closed semialgebraic over $\Q$, uniformly effectively closed. The equality of the union of these records with the Ramsey locus is exactly Theorem~\ref{thm:certificate}. This proves the effective $F_\sigma$ assertion for all tuples, including nonspherical ones.
+
+\paragraph{Consequences for specializations.} For an integral affine variety over $\Q$ given by a prime relation ideal $I$, if its generic coordinate tuple is realized in $\R$ and is Ramsey, the proof gives a single $h\notin I$ such that every real point of $V(I)$ with $h\ne0$ is Ramsey. Thus generic positivity specializes on a rational Zariski open set. One cannot reverse this argument: algebraic spherical points are always positive, even in families whose generic member is negative.
+
+\section{A terminating algorithm from the full relation ideal}
+This section does not presume an algorithm for obtaining the full ideal from a Cauchy name. That is precisely the missing information in numerical recognition.
+
+Suppose finite generators of $I_a$ are given and promised to be exact. Flatten the $(d+1)\times(d+1)$ polynomial matrix to a vector of length $m=(d+1)^2$. Let $M\in R^{n\times m}$ be the evaluation matrix whose row for label $i$ is $(p_{i\alpha}(X)p_{i\beta}(Y))_{\alpha,\beta}$. Form the finitely generated $R$-module
+\[
+ \mathcal K=\{c\in R^m:Mc\in JR^n\}.
+\]
+Compute generators $c^{(1)},\ldots,c^{(q)}$ of $\mathcal K$ as follows. Form a block matrix $[M\mid -G]$, where $G$ has columns $g e_i$ for every generator $g$ of $J$ and every standard basis vector $e_i\in R^n$. Compute its syzygy module over the polynomial ring $R$ by a standard module Gr\"obner-basis algorithm \cite{Groebner}, and project each generator to its first $m$ entries. The projections generate $\mathcal K$ because the projection of the syzygy module is exactly $\mathcal K$.
+
+Define $w_j\in F^{d^2}$ by extracting the spatial block of $c^{(j)}$, substituting $Y=X$, and reducing modulo $I_a$. Then the exact decision test is
+\begin{equation}\label{eq:span}
+          \operatorname{vec}(I_d)\in\operatorname{span}_F(w_1,\ldots,w_q).
+\end{equation}
+Indeed every $c\in\mathcal K$ has its diagonal spatial block in the $A$-module spanned by these $w_j$. A certificate with nonzero common diagonal denominator $h$ implies \eqref{eq:span} after division in $F$. Conversely if \eqref{eq:span} holds, clear denominators of the coefficients of the linear combination in $F$ to obtain an equality $\sum_j b_jw_j=h\operatorname{vec}(I_d)$ in $A^{d^2}$ with $b_j\in A$ and $h\in A\setminus\{0\}$. Lift $b_j,h$ to polynomials in $X$. Then $c=\sum_j b_j(X)c^{(j)}$ lies in $\mathcal K$ and satisfies the certificate conditions with the input generators of $I_a$. This proves equivalence and gives witness extraction on yes instances.
+
+All operations terminate: polynomial rings over $\Q$ are Noetherian and effective syzygy algorithms terminate; in $A$, equality is decided by normal form modulo a Gr\"obner basis of $I_a$. Arithmetic and Gaussian elimination in its fraction field $F$ are therefore effective. This completes the exact-input part of Theorem~\ref{thm:upper}. There is no claim of a polynomial runtime, or of extracting a generating ideal from finite-precision data.
+
+\section{The upper information bound}
+Using Theorem~\ref{thm:certificate}, enumerate all syntactically valid certificates by natural numbers. For each certificate, $h(a)\ne0$ is semidecidable from a Cauchy name, as are all events $g_j(a)\ne0$. This follows by rational interval evaluation with arbitrarily small error. A certificate is \emph{activated} as soon as the first inequality is verified; it is \emph{refuted} as soon as any of the equalities is violated. Refuted records stay refuted. The Ramsey property is exactly
+\[
+           \exists c\ (c\text{ is activated and is never refuted}).
+\]
+Implement this with dovetailing: at stage $s$ run finite amounts of the tests for the first $s$ records. Let $k_s$ be the least activated, unrefuted index at that stage, or $s+1$ when no such index is present (indices start at $0$ and only indices $\le s$ are tested). Emit $b_s=1$ if $k_s\ne k_{s-1}$ and $0$ otherwise, with arbitrary initial bit. If a true certificate exists, its least index is eventually active and all lower activated false certificates are eventually refuted, so $k_s$ stabilizes. If none exists, each fixed index is either never activated or eventually refuted; hence $k_s$ tends to infinity. Thus $\FIN(b)=\Ram_{n,d}(a)$, with no postprocessing. This is a uniform computable stream transformation, proving the claimed strong reduction.
+
+For an index of a promised valid computable coordinate name, the stage computations are ordinary effective tests, so the condition ``some record activates and is never refuted'' is $\exists c,s\ \forall t$ of a decidable stage relation (equivalently the produced stream is eventually zero). This gives a $\Sigma^0_2$ predicate agreeing with the answer on valid indices, and $0''$ decides it. We make no assertion about the complexity of separately checking that an arbitrary program is a valid name.
+
+\section{A sharp one-parameter hardness witness}
+We give the lower reduction with a fixed seven-label configuration rather than letting the number of vertices or dimension grow. Two simple tensor consequences will be useful.
+
+\begin{lemma}[Algebraic spherical configurations]\label{lem:alg}
+Every finite spherical set with real algebraic coordinates is Ramsey under Theorem~\ref{thm:input}.
+\end{lemma}
+\begin{proof}
+The field $F$ of its coordinates is a number field. The sphere equation can be taken over $F$: the equations $\|a_i\|^2-2b\cdot a_i+c=0$ are linear in $b,c$ and solvable over $\R$, hence over $F$. They give a symmetric matrix $J_0\in M_{d+1}(F)$ with spatial identity and $p_i^TJ_0p_i=0$. There is an idempotent $e\in F\otimes_\Q F$ with $\mu(e)=1$ and $e u^L=e u^R$ for all $u\in F$. To see this write $F=\Q(\theta)$, with separable minimal polynomial $f$, and in $F[Z]$ write $f(Z)=(Z-\theta)g(Z)$. The class $e=g(Z)/g(\theta)$ in $F[Z]/(f)$ has the stated properties by the Chinese remainder theorem (and the case $F=\Q$ is immediate). Now $P=e J_0^L$ satisfies \eqref{eq:tensor}. Apply Lemma~\ref{lem:ambient}.
+\end{proof}
+
+\begin{lemma}[Mixed derivation obstruction]\label{lem:deriv}
+Let $D:F\to F$ be a $\Q$-derivation. Suppose weights $w_i\in F$ satisfy
+\begin{equation}\label{eq:moments}
+ \sum_i w_i p_i p_i^T=0,\qquad \sum_i w_i p_i(Dp_i)^T=0,
+ \qquad \sum_i w_i\|Da_i\|^2\ne0.
+\end{equation}
+Then the configuration is not Ramsey.
+\end{lemma}
+\begin{proof}
+Extend $D$ to commuting derivations $D_L,D_R$ on $F\otimes_\Q F$ acting on the corresponding factor. If $P$ satisfies \eqref{eq:tensor}, apply $D_LD_R$ to each zero evaluation and then apply $\mu$. The four terms are
+\[
+ p_i^T\mu(D_LD_R P)p_i,
+ \quad (Dp_i)^T\mu(D_RP)p_i,
+ \quad p_i^T\mu(D_LP)Dp_i,
+ \quad (Dp_i)^T\mu(P)Dp_i.
+\]
+Sum after multiplication by $w_i$. The first three sums vanish by the matrix identities and their transposes. The fourth equals $\sum_i w_i\|Da_i\|^2$, because the constant component of $Dp_i$ is zero and the spatial block of $\mu(P)$ is the identity. This contradiction proves the assertion. The weights are multiplied \emph{after} differentiation; their derivatives are not involved.
+\end{proof}
+
+For $r\in[3,13/4]$, define P\'alv\"olgyi's heptagon \cite{Pal}
+\begin{equation}\label{eq:heptagon}
+ H_r=\{(0,0)\}\cup\{(j,\pm y_j):j\in\{1,3,4\}\},\qquad
+ y_j=\sqrt{j(2r-j)}.
+\end{equation}
+It lies on the circle $(x-r)^2+y^2=r^2$. It is pairwise distinct for every parameter in the interval. For completeness we give a direct tensor proof of its exact arithmetic switch.
+
+\begin{proposition}[Exact seven-point switch]\label{prop:switch}
+The unit-circle configuration
+\[
+ A_r=\{((x-r)/r,y/r):(x,y)\in H_r\}
+\]
+is Ramsey if and only if $r$ is algebraic over $\Q$.
+\end{proposition}
+\begin{proof}
+When $r$ is algebraic, the coordinates of $H_r$ are algebraic and Lemma~\ref{lem:alg} applies. For transcendental $r$, the field of $H_r$ is $F=\Q(r,y_1,y_3,y_4)$: indeed $r=(y_1^2+1)/2$. The derivation $D r=1$ of $\Q(r)$ extends uniquely to the finite separable extension $F$ (differentiate a minimal polynomial and divide by its nonzero derivative). Thus $D y_j=j/y_j$.
+
+For the point $(0,0)$ assign weight $-2$; for each point of the pairs at $j=1,3,4$ assign respective weights $2,-2,1$. Write the pair weights as $c_j$. Then $\sum c_j=1$, $\sum j c_j=\sum j^2 c_j=0$. The sign symmetry, $y_j^2=2rj-j^2$, and these identities imply $\sum w_i p_ip_i^T=0$. In the mixed matrix $\sum w_i p_i(Dp_i)^T$ only the bottom-right entry can be nonzero; it is $2\sum_j c_jj=0$. Finally, with $z=2r$,
+\begin{align*}
+ \sum_i w_i\|Da_i\|^2
+  &=2\left(\frac{2}{z-1}-\frac{6}{z-3}+\frac{4}{z-4}\right)\\
+  &=\frac{24}{(z-1)(z-3)(z-4)}>0.
+\end{align*}
+Lemma~\ref{lem:deriv} now applies. Similarity invariance transfers the answer from $H_r$ to $A_r$.
+\end{proof}
+
+\paragraph{The computable Liouville switch.} For a binary stream $b=(b_j)_{j\ge1}$ put $L_j=2^{j^2}$ and
+\begin{equation}\label{eq:liouville}
+ t(b)=\sum_{j\ge1}b_j 2^{-L_j}.
+\end{equation}
+Use the following fixed scaling to keep the parameter in the required compact interval:
+\begin{equation}\label{eq:scaled}
+             r(b)=3+\tfrac12 t(b).
+\end{equation}
+Indeed $t(b)\le1/4+\sum_{k\ge16}2^{-k}<1/2$. Each finite-support stream gives a rational $t$. If infinitely many $b_j=1$, the partial sums at those indices have denominators dividing $q_j=2^{L_j}$, and a nonzero tail smaller than $2^{1-L_{j+1}}$. Since $L_{j+1}/L_j=2^{2j+1}\to\infty$, these give arbitrarily strong rational approximations. The limit is irrational: for a fixed rational $p/q$ different from the partial sum the error is at least $1/(q q_j)$, eventually larger than this tail. It is transcendental by Liouville's theorem (a real algebraic irrational of degree $k$ has rational approximation error at least a positive constant times denominator to power $-k$). Thus $r(b)$ is algebraic exactly when $b$ has finite support. The map is computable and continuous: the tail estimate provides a uniform modulus and only finitely many bits are needed for each precision. The normalized coordinates in Proposition~\ref{prop:switch} are uniformly computable analytic functions on the compact interval, with positive radicands and denominators. Consequently
+\[
+                         \FIN(b)=\Ram_{7,2}(A_{r(b)}).
+\]
+This proves the lower strong reduction.
+
+\paragraph{Any affine dimension and cardinality.} Embed the unit circle in the first two coordinates of $\R^d$, adjoin $e_3,\ldots,e_d$, and if $n>d+5$ add $n-d-5$ distinct rational points in the first-two-coordinate circle with first coordinate $>4/5$. The normalized heptagon's first coordinates are $-1$ or $j/r-1\le1/3$, so none coincides with these extra points. The heptagon affinely spans the first plane and the $e_j$ complete the affine span. For each fixed $d,n$ the family is compact and all pairs remain distinct, hence their distances have a common strictly positive lower bound. For algebraic $r$ all coordinates are algebraic and the enlarged configuration is Ramsey by Lemma~\ref{lem:alg}; for transcendental $r$ its heptagon subset is not Ramsey. More generally the answer is yes exactly for algebraic $r$. This proves hardness at every claimed size.
+
+\paragraph{Arithmetical hardness and polynomial-time names.} Let $W_e$ denote the $e$-th computably enumerable set and $\mathrm{FinIndex}=\{e:W_e\text{ is finite}\}$, a standard $\Sigma^0_2$-complete set \cite{Soare}. Uniformly define $b_j=1$ if at least one previously unseen element is enumerated at stage $j$, using an enumeration in which stage $j$ is obtainable by simulating an enumerator for $j$ elementary steps (and stage $j$ outputs at most finitely many completed words). Then $\FIN(b)=1$ precisely on $\mathrm{FinIndex}$. A precision-$N$ approximation to \eqref{eq:scaled} only needs the bits with $L_j\le N+O(1)$. Those stages are $O(\sqrt{\log(N+2)})$, so bounded simulation and the needed dyadic arithmetic have time polynomial in $N$ for each fixed program $e$ (and can be compiled uniformly to clocked algorithms with explicit polynomial bounds in a standard machine model). The square roots in \eqref{eq:heptagon} can be approximated by integer square roots of scaled rationals or bisection in polynomial time in $N$; subsequent divisions are by quantities bounded away from zero. Hence $e$ is effectively mapped to valid polynomial-time Cauchy-name programs, with Ramsey answer exactly $e\in\mathrm{FinIndex}$. This yields many-one hardness on the promise and, combined with the upper predicate, $\Sigma^0_2$-completeness. Since $\mathrm{FinIndex}$ has Turing degree $0''$, any oracle that correctly decides all these promised instances computes $0''$. This is a uniform index assertion, not a claim that a single coordinate has noncomputable bits.
+
+For $d+1\le n\le d+4$, the reported Jones theorem \cite{Jones} proves that every spherical set of at most $m+4$ points in affine dimension $m$ satisfies the tensor criterion, with the Ramsey conclusion conditional on sufficiency of the criterion. Applying it with $m=d$ gives the claimed sharp lower-cardinality side. The hardness and the upper information bound do not depend on this additional imported result. This completes Theorems~\ref{thm:upper} and \ref{thm:hard}.
+
+\section{Local completeness on the circle}
+We now obtain the stronger local assertion, rather than just a single analytic family. For a finite real chart parameter $t$ write
+\[
+ \sigma(t)=\left(\frac{1-t^2}{1+t^2},\frac{2t}{1+t^2}\right).
+\]
+The chart omits $(-1,0)$; its inverse is $t=y/(1+x)$. A rational rotation can move the omitted point away from any finite configuration, and these charts cover the configuration manifold. For each tuple of distinct finite chart parameters, the coordinate field equals the field generated by the parameters.
+
+\begin{lemma}[A generic seven-point obstruction]\label{lem:generic}
+If $t_1,\ldots,t_7$ are algebraically independent real numbers over $\Q$, then $\{\sigma(t_i):1\le i\le7\}$ is not Ramsey.
+\end{lemma}
+\begin{proof}
+This is a direct mixed-derivation proof of a known generic obstruction. Put $F=\Q(t_1,\ldots,t_7)$, $x_i=\sigma(t_i)$, $p_i=(1,x_i)^T$, and let $Q(Z)=\prod_{i=1}^7(Z-t_i)$. The interpolation identity
+\[
+             \sum_{i=1}^7\frac{t_i^k}{Q'(t_i)}=0\quad(0\le k\le5)
+\]
+follows by comparing the coefficient of $Z^6$ in Lagrange interpolation of $Z^k$. The entries of $p_ip_i^T$ are evaluations at $t_i$ of rational functions with denominator $(1+t_i^2)^2$ and numerators of degree at most four. Define
+\[
+ c_i=\frac{(1+t_i^2)^2}{Q'(t_i)},\qquad u_i=c_i,
+ \qquad w_i=(\lambda+t_i)c_i,
+\]
+where $\lambda\in\Q$ is to be chosen. For every $\lambda$, both $u$ and $w$ give zero weighted sums of $p_ip_i^T$ by the interpolation identity.
+
+The rational function $\sum_i c_i/(Z+t_i)$ in $F(Z)$ is not identically zero: at each of its distinct simple poles its residue is the corresponding nonzero $c_i$. Choose a rational $\lambda$ that is neither a pole nor a zero of this function. Set $v_i=u_i/w_i=1/(\lambda+t_i)$. Algebraic independence gives a $\Q$-derivation $D$ of $F$ prescribed by
+\[
+       D t_i=\tfrac12(1+t_i^2)v_i.
+\]
+If $R_0=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, then $D x_i=v_i R_0 x_i$. The sum $\sum_i w_i p_i(Dp_i)^T$ is zero, because $w_iv_i=u_i$ and $Dp_i$ is $v_i$ times a fixed linear transformation of $p_i$ (zero on the constant coordinate, rotation on the spatial coordinates). Finally
+\[
+ \sum_i w_i\|D x_i\|^2=\sum_i w_i v_i^2
+           =\sum_i\frac{c_i}{\lambda+t_i}\ne0.
+\]
+Lemma~\ref{lem:deriv} applies. Notice that the rational interpolation identity is verified for the actual parameters; no limiting diagonal argument or numerical rank test is needed.
+\end{proof}
+
+\begin{corollary}[Arithmetic sparsity]\label{cor:trdeg}
+If a circle configuration with $n\ge7$ finite chart parameters is Ramsey, then $\trdeg_\Q\Q(t_1,\ldots,t_n)\le6$.
+\end{corollary}
+\begin{proof}
+A maximal algebraically independent subset of a finite generating set is a transcendence basis. If its size is at least seven, select seven independent labels and use Lemma~\ref{lem:generic} and heredity.
+\end{proof}
+
+This already proves that $\mathcal R_n$ is meager and null for $n\ge7$: on each chart it lies in the countable union of zero sets of nonzero rational polynomials (for instance in the first seven parameters). These zero sets are closed nowhere dense and have Lebesgue measure zero, by the elementary polynomial zero-set theorem. Algebraic chart tuples are dense, and all are Ramsey by Lemma~\ref{lem:alg}. Thus both answers occur densely in every open chart. The next argument shows the exact local Borel complexity, not merely density.
+
+\begin{lemma}[Uniform switch inside an arbitrary rational box]\label{lem:localreduce}
+Fix a nonempty open rational box $V\subset\R^n$ whose component intervals are pairwise disjoint. There is a computable continuous map $T:\{0,1\}^{\N}\to V$ such that $T(b)$ has rational coordinates when $b$ has finite support, and has algebraically independent coordinates when $b$ has infinite support.
+\end{lemma}
+\begin{proof}
+Enumerate all nonzero polynomials in $\Q[T_1,\ldots,T_n]$ as $f_1,f_2,\ldots$. Begin with a closed rational box $B_0\subset V$ of nonempty interior and rational center $c_0$. Read bits in stages $s=1,2,\ldots$. At a zero keep the current box and center. At the $k$-th one, at stage $s$, choose a smaller closed rational box with center $c_s\in\Q^n$ and nonempty interior, contained in the interior of the previous box and in the open sup-norm ball of radius $2^{-s}$ about the previous center. Require that none of $f_1,\ldots,f_k$ vanish anywhere on this new closed box.
+
+Such a choice is effective. The allowed open region is nonempty (it contains the previous center); the complement of finitely many nonzero polynomial zero sets is dense. Search rational centers for a point in this region where every polynomial is nonzero using exact rational evaluation. Shrink a rational box around it, using interval evaluation until all signs are certified nonzero and the containment conditions hold. The searches terminate. Fix any deterministic enumeration and search order.
+
+If the bits contain finitely many ones, the center is eventually a fixed rational tuple. If infinitely many, each polynomial is avoided by a closed box and all later boxes are nested inside it. The limit therefore avoids every polynomial. To see that the map has a computable uniform modulus, after stage $s$ either the center never changes or the first subsequent one occurs at stage $r>s$. All later centers then lie within $2^{-r}\le2^{-(s+1)}$ of the current center. Thus the sequence of centers converges, and the approximation error at stage $s$ is at most $2^{-(s+1)}$ in sup norm. The limit is in $B_0\subset V$. This also verifies continuity and computability without an effective time bound on the rational-box searches.
+\end{proof}
+
+Given any nonempty relatively open $U\subset\mathcal C_n$, choose a chart and a rational box as in Lemma~\ref{lem:localreduce} whose configurations lie in $U$. This is possible because the tuples omitting the chart pole form a dense open subset and distinct parameters can be put in disjoint intervals. The continuous map $b\mapsto(\sigma(T(b)_1),\ldots,\sigma(T(b)_n))$ has Ramsey answer exactly $\FIN(b)$ by Lemmas~\ref{lem:alg} and \ref{lem:generic}. Thus every open region contains a copy of the full information obstruction.
+
+For clarity, the finite-support set $\FIN^{-1}(1)$ is $F_\sigma$-complete under continuous reductions from Cantor space. It is the union over $k$ of the closed sets with every bit after $k$ zero. Conversely let $S=\bigcup_k C_k$ be any $F_\sigma$ subset of Cantor space with $C_k$ closed. At prefix length $s$ choose the least $k\le s$ for which the cylinder of the prefix intersects $C_k$, or $s+1$ if none. This index stabilizes if the input belongs to some $C_k$ (all smaller incorrect closed sets are eventually excluded by a prefix), and tends to infinity otherwise. The bits indicating changes therefore give a continuous reduction to the finite-support set. No effectiveness of the $C_k$ is needed for this topological claim. The finite-support set is not $G_\delta$, since it is countable, dense and meager in the perfect Baire space $\{0,1\}^{\N}$, whereas a dense $G_\delta$ would be comeager. Combining these facts with the effective $F_\sigma$ upper bound proves the local completeness claim of Theorem~\ref{thm:local}; in particular no relatively open region of $\mathcal C_n$ admits a continuous exact recognizer or a recognition procedure semidecidable on both answers.
+
+\section{Exact local Hausdorff dimension and measure}
+The geometric upper bound from Corollary~\ref{cor:trdeg} is stronger than merely having zero ambient measure. We record it carefully, since algebraic dependence alone is not a dimension statement about arbitrary sets.
+
+For a tuple of transcendence degree $r\le6$ choose $r$ of its coordinates as a transcendence basis with index set $I$. For every other coordinate $t_j$ there is a nonzero polynomial $F_j(T_I,Z)$ with rational coefficients such that $F_j(t_I,t_j)=0$ and its leading coefficient in $Z$ is nonzero at $t_I$. This follows by clearing denominators of an algebraic equation over $\Q(t_I)$. When $r=0$ the same statement uses polynomials in $Z$ only. For each fixed finite choice of these polynomial data the set of possible tuples is semialgebraic, and its projection onto the $I$ coordinates has finite fibers: each remaining coordinate lies in the finite root set of a nonzero univariate polynomial. By the finite-fiber dimension theorem for semialgebraic sets (or semialgebraic cell decomposition \cite{Semi}), its dimension is at most $r$; its Hausdorff dimension equals its semialgebraic dimension. There are only countably many choices. Thus the set of chart tuples of transcendence degree at most six has Hausdorff dimension at most six. The charts are locally bi-Lipschitz, and finitely or countably many rationally rotated charts cover $\mathcal C_n$.
+
+The semialgebraic certificate pieces in Theorem~\ref{thm:certificate}, intersected with the distinct-circle manifold, are themselves subsets of the Ramsey locus. Each has Hausdorff dimension at most six by the preceding bound and hence semialgebraic dimension at most six. Stratification into smooth semialgebraic submanifolds and countably many bounded local Lipschitz charts shows that each piece is countably six-rectifiable and has sigma-finite $\Hd^6$ measure. Their countable union inherits both conclusions.
+
+For the matching local lower bound we need many Ramsey configurations, not just rational points. We give an explicit version of the two-M\"obius-group construction \cite{Strinz,Circle} using only the tensor criterion.
+
+\begin{lemma}[Two projective blocks]\label{lem:blocks}
+Suppose distinct finite chart parameters are partitioned into two groups, each consisting of images of rational projective parameters under one real projective transformation. Then their circle configuration is Ramsey.
+\end{lemma}
+\begin{proof}
+Work in a real extension field $E$ containing the entries of two invertible $2\times2$ matrices $M_1,M_2$ implementing the transformations. Write $v(X)=(X,1)^T$ and in $(E\otimes_\Q E)[X,Y]$ set
+\[
+ G_k(X,Y)=\det\big((M_k^{-1})^L v(X), (M_k^{-1})^R v(Y)\big).
+\]
+This is a polynomial of degree at most one in each variable. If $t_i$ is in group $k$, the two columns at $(X,Y)=(t_i^L,t_i^R)$ are scalar multiples of the same rational projective seed in the two factors; hence $G_k$ vanishes at that pair. Also $\mu(G_k)=\det(M_k)^{-1}(X-Y)$, where $X,Y$ are kept formal under $\mu$. Therefore
+\[
+ H(X,Y)=(\det M_1\det M_2)^L G_1(X,Y)G_2(X,Y)
+\]
+vanishes at every required pair and $\mu(H)=(X-Y)^2$. Its degrees are at most two in each variable. With $b(X)=(1+X^2,1-X^2,2X)^T$, the three entries form a basis for polynomials of degree at most two. Write $-2H=b(X)^T P b(Y)$ for a unique $3\times3$ matrix over $E\otimes E$. The identity
+\[
+ b(X)^T\diag(-1,1,1)b(Y)=-2(X-Y)^2
+\]
+forces $\mu(P)=\diag(-1,1,1)$. Dividing the vanishing evaluations by the two units $(1+t_i^2)^L,(1+t_i^2)^R$ yields the tensor equations for the augmented circle coordinates. Apply Lemma~\ref{lem:ambient} to descend to the coordinate field and conclude.
+\end{proof}
+
+Now fix any nonempty relatively open region $U$ and a product of disjoint chart intervals inside it. Let the first six coordinates range over a small open six-dimensional box $W$. Given distinct $t_1,t_2,t_3$, there is a unique projectivity $M_1$ sending fixed distinct rational seeds $0,1,2$ to them. Given $t_4,t_5,t_6$ define $M_2$ in the same way. These transformations depend smoothly and rationally on the anchor triples in local projective coordinates.
+
+At a central choice of the first six parameters, the inverse of $M_1$ maps each of the remaining chart intervals to a nonempty open set of the real projective line. Choose a finite rational seed in each of these open sets; all seeds are distinct and avoid $0,1,2$. For label $7$ choose a whole nondegenerate closed interval of finite seeds, disjoint from the other chosen seeds and contained in the relevant inverse-image open set. Shrink $W$ if necessary, with nonzero volume and compact closure, so that for all anchors in its closure and all seeds in this closed interval, the images are finite and remain in their desired chart intervals; this uses continuity and compactness. For every rational seed $q$ in the interval, hold the seeds for labels $8,\ldots,n$ fixed, and form the graph over $W$ with label $7$ equal to $M_1(q)$ and the other added labels given by their fixed rational seeds under $M_1$. Every point on this graph is Ramsey by Lemma~\ref{lem:blocks} (the other block consists of labels $4,5,6$). These graphs are smooth semialgebraic sets. They are pairwise disjoint for distinct $q$: equality of tuples gives equal anchor triples, and a projectivity is injective.
+
+Each graph has $\Hd^6$ measure bounded below by a common positive constant: projection to the first six coordinates is $1$-Lipschitz in the chart and maps the graph onto $W$. On the compact chart boxes the passage to Euclidean circle coordinates is bi-Lipschitz with a uniform constant, so the lower bound persists in the manifold metric. Infinitely many distinct rational seeds give disjoint Borel graphs, and countable additivity of Hausdorff measure yields $\Hd^6(\mathcal R_n\cap U)=\infty$. Together with the upper bound this proves $\dim_H(\mathcal R_n\cap U)=6$. The earlier meagerness and null statements, local completeness, and sigma-finiteness now complete Theorem~\ref{thm:local}.
+
+\section{Discussion and further research}
+\paragraph{The two input models.} A full ideal of coordinate relations is finite data by Noetherianity, but there is no uniform way to recover enough of it from approximations to decide the property: the seven-point family rules out every oracle strictly below the second Turing jump on program indices. This is compatible with the exact Gr\"obner algorithm, which takes the entire ideal as a promise. It also distinguishes our result from numerical stability or undecidability caused by an unbounded dimension or an unbounded vertex count.
+
+\paragraph{Sharpness and local geometry.} The separate small-spherical-set theorem gives the trivial lower side of the spherical cardinality threshold; all results at and above $d+5$ use only the main classification. The local theorem is stronger in dimension two than the global hardness construction: within every open patch, positive and negative instances are dense, the positive locus has maximum possible local Hausdorff dimension six under the generic-seven obstruction, and its six-dimensional measure is locally infinite despite being null in the ambient dimension. The moduli result of \cite{Circle} gives a finer structural description at maximal transcendence degree, but is not required for our measure proof.
+
+\paragraph{Limitations.} This note is a deduction from a recent claimed classification; it does not independently establish that input or reproduce its Lean build. The six-point/dimension threshold uses a second explicitly named claimed theorem, solely for the all-positive sizes. The exact algorithm is specified and proved terminating using classical Gr\"obner-module algorithms; its general implementation and complexity are not benchmarked here. The attached verification code checks finite algebraic identities and the numerical-name construction by exact arithmetic, not the general mathematical proof. We do not claim a complete literature search, an unconditional resolution of an older open question, or a new formal proof.
+
+\paragraph{Further research questions.} Can effective dimension bounds for monochromatic copies be extracted from a polynomial certificate with bounded degrees and heights? Can one classify the maximal-dimensional Ramsey strata on higher-dimensional spheres, especially at the first nontrivial cardinality $d+5$? What is the descriptive complexity on a fixed rational algebraic family when the generic configuration is positive but specializations can lose the property on the certificate's exceptional divisor? Can one construct a seven-point non-Ramsey circle configuration whose entire coordinate field is purely transcendental of degree one, rather than the algebraic extension used in the heptagon? Finally, a Lean development of the finite polynomial certificate theorem and mixed derivation obstruction would provide useful reusable infrastructure for formal computations.
+
+\clearpage
+\begin{thebibliography}{12}
+\bibitem{OpenAI} OpenAI, \emph{A classification of finite Euclidean Ramsey configurations}, September 23, 2026, Theorem 1.1 (tensor classification).
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-classification-of-finite-Euclidean-Ramsey-configurations-September-23-2026}{Pinned manuscript sources};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md}{Lean scope};
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/combinatorics/172-classification-of-finite-euclidean}{ProveIt web catalog, family 172}.
+
+\bibitem{Pal} D. P\'alv\"olgyi, \emph{A cyclic non-Ramsey heptagon}, 2026, \href{https://arxiv.org/abs/2609.23327}{arXiv:2609.23327}. The seven-point family and generic obstruction are antecedents, not novelty claims here.
+
+\bibitem{Jones} JD Jones, \emph{Six concyclic points satisfy the Euclidean Ramsey tensor criterion}, 2026. \href{https://github.com/JD-Jones-ASES/six-concyclic-lean}{Repository and exact scope}; in particular \texttt{spherical\_fieldCriterion\_of\_card\_le\_finrank\_add\_four}. The Ramsey conclusions take the sufficiency half of the classification as a hypothesis.
+
+\bibitem{Circle} ProveIt research note, \emph{Quadratic images and sharp thresholds for Ramsey sets on a circle}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/ramsey-circle}{Package}. Source blob \texttt{1ac9e03de20464d8417aa6b186065cecd4ce0fd0}.
+
+\bibitem{Anchored} ProveIt research note, \emph{Three free vertices on algebraic spheres}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/combinatorics/anchored_spherical_ramsey}{Package}. Source blob \texttt{9833622943f9adc301c0640235db6a92f2a36ddf}.
+
+\bibitem{Strinz} W. Strinz, \emph{Two M\"obius groups suffice: Euclidean Ramsey sets on spheres of every dimension, after the tensor classification}, October 15, 2026. \href{https://doi.org/10.5281/zenodo.23407788}{Archived release}.
+
+\bibitem{Soare} R. I. Soare, \emph{Recursively Enumerable Sets and Degrees}, Springer, 1987. Standard arithmetical hierarchy and index-set completeness results.
+
+\bibitem{Groebner} D. Cox, J. Little and D. O'Shea, \emph{Using Algebraic Geometry}, 2nd ed., Springer, 2005. Polynomial modules, syzygies and effective algebra.
+
+\bibitem{Semi} J. Bochnak, M. Coste and M.-F. Roy, \emph{Real Algebraic Geometry}, Springer, 1998. Semialgebraic dimension, stratification and finite-fiber maps.
+\end{thebibliography}
+\end{document}

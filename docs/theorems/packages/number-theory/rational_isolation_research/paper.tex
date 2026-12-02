@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,geometry,booktabs,microtype,xcolor,xurl,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={The second jump at a rational point},pdfauthor={Research note for the ProveIt theorem collection}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}\newcommand{\Sn}{\mathbb S}
+\newcommand{\norm}[1]{\lVert#1\rVert}\newcommand{\abs}[1]{\lvert#1\rvert}
+\DeclareMathOperator{\Hess}{Hess}\DeclareMathOperator{\dist}{dist}
+\title{The second jump at a rational point\\[4pt]\large Exact distance spectra, undecidable perfectness, and noncomputable isolation radii on smooth nearly round octics}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a single smooth geometrically integral affine hypersurface of degree eight from any existential rational presentation of a set $S\subseteq\Q_{\ge0}$ and any positive rational scale $\lambda$. Its entire real locus bounds a strictly convex analytic body arbitrarily close to the unit ball in $C^2$, it contains the specified integral pole $p$, and every rational point lies on the exact unit sphere. The nonzero distances from $p$ to rational points are \emph{exactly} $\{2/\sqrt{1+\lambda^2+s^2}:s\in S\}$. Moreover, every rational point other than $p$ is non-isolated, and any nonempty $S$ gives infinitely many rational points. The geometric and distance-spectrum transfer is unconditional. Assuming the recently claimed Diophantine definition of $\Z$ in $\Q$, it yields $\Pi^0_2$-completeness of non-isolation at a known rational point and of perfectness of the rational-point closure, with fixed ambient dimension, degree eight, and infinitely many rational points on every output. Isolation is $\Sigma^0_2$-complete under the same promises. Every right-c.e. real in $[0,2]$ occurs as a capped optimal isolation radius; in particular a provably isolated integral point can have a halting-complete radius. These results extend the catalog's spherical rational universality constructions by a compactification of all witnesses except one controlled distance coordinate and an absolute irreducibility argument with two independent quadratic sums. The recent arithmetic inputs are taken as explicit premises, not independently certified here.
+\end{abstract}
+\tableofcontents
+
+\section{Statements and significance}
+The ProveIt theorem collection \cite{catalog} contains both delivered research packages and a separate web catalog \cite{webcatalog}. We use two closely related delivered constructions: the nearly round octics with a known rational point \cite{round}, and the smooth octic local--global and marked-coordinate transfer \cite{marked}. The former introduces a free rational parameter and hence has a known pole which accumulates whenever the encoded equation has a rational solution; the latter can preserve bounded rational projections but all of its rational fibers are infinite and it does not classify isolation at a specified pole. Our new step is to bound \emph{all} witnesses on an exactly prescribed sphere in a stereographic chart, leaving only the distance coordinate unbounded, while enforcing geometric integrality by a second independent weighted square-sum. This allows a genuine quantifier-level increase from existence to infinitude.
+
+All polynomial squared norms below are sums of squares, even over $\C$. On real vectors they are Euclidean squared norms. A subset of $\Q$ is Diophantine if it is the projection of the common rational zeros of a finite list of integer polynomials; the list, and the coordinate to project, form its presentation. A set is perfect here if it is closed and has no isolated points. We always use Euclidean topology, not the Zariski or adelic topology.
+
+\begin{theorem}[Exact radial universality]\label{thm:main}
+Given a Diophantine presentation of a set $S\subseteq\Q_{\ge0}$, a positive rational $\lambda$, and rational $0<\epsilon\le1/2$, there is a total computable construction of an integer polynomial $H$ of degree exactly eight in $d$ variables, with a specified integral point $p=(0,\ldots,0,1,0,\ldots,0)$, such that $V=\{H=0\}$ satisfies:
+\begin{enumerate}
+\item $V$ is smooth and geometrically integral over $\Q$. The point $p$ belongs to $V(\Z)$, so in particular every completion has a point.
+\item The entire real zero set is the boundary of a compact strictly convex body, an analytic radial graph $r(\omega)\omega$ for $\omega\in\Sn^{d-1}$. The sum of the supremum norms of $r-1$, its spherical gradient and its spherical Hessian is at most $\epsilon$, and all principal curvatures lie in $[1-\epsilon,1+\epsilon]$.
+\item Every rational point lies on the exact unit sphere. There is an explicit rational map from $V(\Q)\setminus\{p\}$ onto $S$, and the distance of each point mapping to $s$ is exactly
+\begin{equation}\label{eq:distance}
+ D_\lambda(s)=\frac{2}{\sqrt{1+\lambda^2+s^2}}.
+\end{equation}
+ Every $s\in S$ occurs; every nonempty fiber is infinite and none of its rational points is isolated in that fiber.
+\end{enumerate}
+If the presentation is a quadratic system in $m\ge1$ variables with the first coordinate marked, one can take $d=m+18$. The output contains no unmarked rational points outside the fibers and the pole.
+\end{theorem}
+
+Define the capped isolation radius at a specified point on a variety all of whose rational points are on the unit sphere by
+\begin{equation}\label{eq:radius}
+ I(V,p)=\inf\bigl(\{2\}\cup\{\norm{q-p}:q\in V(\Q),\ q\ne p\}\bigr).
+\end{equation}
+Thus $I=2$ if $p$ is the only rational point; a positive $I$ means that $p$ is isolated. If $S$ is nonempty, Theorem~\ref{thm:main} gives $I=D_\lambda(\sup S)$ with the convention $D_\lambda(+\infty)=0$.
+
+\begin{theorem}[Second-level completeness]\label{thm:hierarchy}
+Assume the Diophantine definition of $\Z$ in $\Q$ stated by Bhargava and Burungale \cite{bb}. For each fixed rational $0<\epsilon\le1/2$, there is a fixed dimension $d_0$ and a total computable sequence $V_e$ of octics as in Theorem~\ref{thm:main}, all with the same specified integral point $p$ and all with infinitely many rational points. On this sequence:
+\begin{align*}
+ \{e:p\text{ is non-isolated in }V_e(\Q)\}&\text{ is }\Pi^0_2\text{-complete},\\
+ \{e:\overline{V_e(\Q)}\text{ is perfect}\}&\text{ is }\Pi^0_2\text{-complete},\\
+ \{e:V_e(\Q)\text{ has an isolated point}\}&\text{ is }\Sigma^0_2\text{-complete}.
+\end{align*}
+Completeness is under computable many-one reductions. If there is an isolated point, it is exactly $p$. The same upper bounds and hardness hold for the corresponding promise problems on displayed smooth geometrically integral octics in dimension $d_0$ with the stated geometric promises, even with infinitely many rational points and a known integral point. In particular these problems have Turing degree $0''$ in the promise-oracle sense.
+\end{theorem}
+
+\begin{theorem}[Full range of isolation radii]\label{thm:real}
+Assume \cite{bb}. The possible numbers $I(V,p)$ on the class of Theorem~\ref{thm:main}, for any fixed tolerance $\epsilon$, are exactly the right-computably-enumerable reals in $[0,2]$. Every value in $[0,2)$ can be realized with infinitely many rational points, all non-isolated except possibly $p$. There is one such octic with infinitely many rational points for which $I(V,p)>1$ and $I(V,p)$ has Turing degree $0'$. Its rational-point closure is not a computable compact set in the Hausdorff representation, even though $p$ is an explicitly given isolated point with a known separating neighborhood.
+\end{theorem}
+
+The right-c.e. upper bound holds without any new arithmetic premise. The following weaker undecidability conclusion requires only the catalog's OpenAI family 004 \cite{h10}, rather than \cite{bb}.
+\begin{corollary}[Already from rational Hilbert ten]\label{cor:h10}
+If rational Hilbert ten is undecidable, deciding non-isolation at the specified integral pole is undecidable on the class in Theorem~\ref{thm:main}, even with infinitely many rational points on every instance. Under the stated $0'$ Turing-degree refinement of family 004, the problem is $0'$-hard. No second-jump hardness is asserted from that premise alone.
+\end{corollary}
+
+\section{Bound the witnesses, not the parameter}\label{sec:compact}
+An arithmetic circuit introduces one variable for each gate, with equations of the form $z=u+v$, $z=u-v$, $z=uv$, $z=c$, and an equation setting each required output to zero. Hence it suffices to begin with a quadratic list $q_i(a)$ in $m$ variables, with $a_1$ the projected coordinate. This process preserves the projection and is uniform. For a rational input $a$, let $Q_i(t,x)=t^2q_i(x/t)$ be the homogeneous quadratic polynomial obtained by expansion, also defined when $t=0$.
+
+Use a free chart coordinate $s$, and auxiliary coordinates
+\[
+ w=(t,x,u,h,v),\qquad x\in\Q^m,\quad u,v\in\Q^4,\quad t,h\in\Q.
+\]
+The following system consists entirely of equations of degree at most two:
+\begin{align}
+ Q_i(t,x)&=0\quad\text{for every }i, &x_1&=ts,\label{eq:system1}\\
+ t-\norm{x}^2-\norm{u}^2&=0, &2t+2h^2-1&=0,\label{eq:system2}\\
+ t^2+\norm{x}^2+\norm{u}^2+h^2+\norm{v}^2&=1.\label{eq:system3}
+\end{align}
+Call its rational solution set $B_1$. For general $\lambda\in\Q_{>0}$ put
+\[
+ B_\lambda=\{(s,\lambda w):(s,w)\in B_1\}.
+\]
+It is still the rational zero set of a quadratic list $g_1,\ldots,g_k$ with integer coefficients, obtained by substituting $w=w'/\lambda$ and clearing denominators separately in each equation. Its chart dimension is $N=m+11$.
+
+\begin{lemma}[Exact chart norm and fibers]\label{lem:compact}
+The projection of $B_\lambda$ onto $s$ is exactly $S$. At every point $(s,w')$ of $B_\lambda$ one has $\norm{w'}^2=\lambda^2$. Every rational point of $B_\lambda$ is a limit of other rational points in the same $s$-fiber.
+\end{lemma}
+\begin{proof}
+At a rational solution of \eqref{eq:system2}, $0\le t\le1/2$. If $t=0$, then $h^2=1/2$, impossible over $\Q$. Thus $t>0$ and $a=x/t$ satisfies $q_i(a)=0$ with $a_1=s$. Equation \eqref{eq:system3} gives $\norm w^2=1$.
+
+Conversely, for any $a\in\Q^m$ solving the original equations choose a rational $h$ approaching $1/\sqrt2$ from below so that $t=1/2-h^2>0$ and $t\norm a^2\le1$. Set $x=ta$ and $s=a_1$. The nonnegative rational $t-t^2\norm a^2$ is a sum of four rational squares by Lagrange's four-square theorem (write a positive rational $A/B$ as a sum of squares of integers divided by $B^2$, by representing $AB$). Choose $u$ to realize it. Then the squared norm of all auxiliaries other than $v$ equals
+\[
+ t^2+t+h^2=t^2+\tfrac12\le\tfrac34.
+\]
+A further four-square representation supplies $v$ with squared norm $1/2-t^2\ge1/4$. All equations hold. These lifts exist for every $a$ and can be found effectively given $a$ by enumeration of rational square representations.
+
+At every rational solution, hold $s,t,x,u,h$ fixed and vary $v$ on this positive-radius rational sphere. Given a point $v_0$ of that sphere, rational directions $b$ give rational points $v_0-2(v_0\cdot b)b/\norm b^2$. Choose a nonzero rational tangent direction $b_0$ orthogonal to $v_0$, and $b=b_0+\tau v_0$ with nonzero rational $\tau\to0$. This gives distinct-from-$v_0$ rational points tending to $v_0$. Scaling by $\lambda$ preserves the property.
+\end{proof}
+
+It is important that the projected parameter $s$ itself is not included in the norm constraint \eqref{eq:system3}. Without this separation, an arbitrarily large witness could create a spurious approach to the pole even when $S$ was finite.
+
+\section{An octic with precisely the required rational points}\label{sec:octic}
+We use the classical rank-zero gate from \cite{round,marked}:
+\begin{lemma}[Arithmetic gate]\label{lem:gate}
+If $U,V\in\Q$ and $V^2=U^3+U$, then $U=V=0$.
+\end{lemma}
+\begin{proof}
+For completeness, Fermat's descent excludes positive integers $a,b,c$ with $a^4+b^4=c^2$. In a solution minimizing $c$, $a,b$ are coprime and exactly one is even, say $b$. The primitive Pythagorean triple gives $a^2=A^2-B^2$, $b^2=2AB$, $c=A^2+B^2$ with $A>B>0$ coprime, $A$ odd, $B$ even (use $a^2\equiv1\pmod4$). It follows that $A=C^2$, $B=2D^2$. Apply the primitive triple parametrization again to $a^2+(2D^2)^2=C^4$: $a=L^2-J^2$, $D^2=LJ$, $C^2=L^2+J^2$ with $L,J$ coprime positive. Thus $L=E^2$, $J=F^2$, giving $E^4+F^4=C^2$ with $C<c$, a contradiction.
+
+In the gate, $U\ge0$. If $U=a/b>0$ in lowest positive terms, then $V^2=a(a^2+b^2)/b^3$ is reduced. Its denominator is a square, so $b=c_0^2$; its numerator is a square with coprime factors $a,a^2+c_0^4$. Thus $a=d_0^2$ and $d_0^4+c_0^4$ is a square, contrary to descent. Finally $U=0$ forces $V=0$.
+\end{proof}
+
+In ambient coordinates $X=(y,z,b,c)$ with $y\in\Q^N$, $z\in\Q$ and $b,c\in\Q^3$, write
+\begin{align*}
+ R_0&=\norm y^2+z^2,&R&=R_0+\norm b^2+\norm c^2,\\
+ P_0&=\sum_{j=1}^k \bigl((1-z)^2g_j(y/(1-z))\bigr)^2,&
+ P&=P_0+\norm b^2+2\norm c^2.
+\end{align*}
+The parenthesized terms in $P_0$ are expanded homogeneous quadratics in $(1-z,y)$. Thus $P\in\Z[X]$, $\deg P\le4$, and $p=(0_N,1,0_3,0_3)$ satisfies $R=1$, $P=0$. For a positive integer $M$ define
+\begin{equation}\label{eq:H}
+ \boxed{H_M=2M^2(R^4-1)-P^2.}
+\end{equation}
+Its degree is exactly eight: the coefficient of $b_1^8$ is $2M^2$ because $P$ is quadratic in $b_1$. The two auxiliary groups $b,c$ are not free rational parameters; they will vanish at every rational point. Their distinct weights are essential to the irreducibility proof in Section~\ref{sec:complex}.
+
+\begin{proposition}[Exact rational locus and distance]\label{prop:locus}
+For every positive integer $M$, the rational points of $H_M=0$ are precisely
+\[
+ \{p\}\ \cup\ \{(\sigma(a),0_3,0_3):a\in B_\lambda\},
+ \quad
+ \sigma(a)=\left(\frac{2a}{1+\norm a^2},\frac{\norm a^2-1}{1+\norm a^2}\right).
+\]
+\end{proposition}
+\begin{proof}
+For rational $X$, $R+1>0$, and the exact identity
+\[
+ \left(\frac{R-1}{R+1}\right)^3+\frac{R-1}{R+1}
+ -\left(\frac{P}{M(R+1)^2}\right)^2
+ =\frac{H_M}{M^2(R+1)^4}
+\]
+combined with Lemma~\ref{lem:gate} gives $H_M=0$ if and only if $R=1$ and $P=0$. The sum of squares forces $b=c=0$ and all the homogenized chart equations to vanish. On $R=1$ the point with $z=1$ is exactly $p$. At all other rational points the chart inverse is $a=y/(1-z)$, and the homogenized equations are equivalent to $g_j(a)=0$. Conversely the displayed rational stereographic map lies on the sphere, satisfies those equations for $a\in B_\lambda$, and avoids $p$. The point $p$ itself is a zero because every homogeneous quadratic vanishes at $(1-z,y)=(0,0)$.
+
+If $a=(s,w')\in B_\lambda$, Lemma~\ref{lem:compact} gives $\norm a^2=s^2+\lambda^2$. Direct calculation shows $\norm{\sigma(a)-(0_N,1)}^2=4/(1+\norm a^2)$, proving \eqref{eq:distance}. The stereographic map is continuous with continuous inverse away from the pole, so every rational point in a chart fiber is non-isolated there by Lemma~\ref{lem:compact}. All fibers are nonempty exactly for $s\in S$ and contain infinitely many rational points.
+\end{proof}
+
+\section{Smoothness and geometric integrality}\label{sec:complex}
+\begin{proposition}[Effective affine smoothness]\label{prop:smooth}
+For all but finitely many positive integers $M$, the complex affine hypersurface $H_M=0$ is smooth. One can find a smooth $M$ above any prescribed bound by exact polynomial ideal computations.
+\end{proposition}
+\begin{proof}
+At a zero with $P=0$, one has $R^4=1$; since $\nabla R=2X$, the gradient $16M^2R^3X$ is nonzero. On the complement of $P=0$, consider the regular function $g=2(R^4-1)/P^2$. A point of $H_M=0$ there is singular precisely if $g=1/M^2$ and $dg=0$, by differentiating $H_M=P^2(M^2g-1)$. The critical locus is a finite-type algebraic set over $\C$ with finitely many irreducible components. On each component, the restriction of $g$ has zero differential in its function field. In characteristic zero, in a finitely generated extension of $\C$ the only elements with zero differential over $\C$ are constants: a transcendental element can be included in a separating transcendence basis. Hence there are only finitely many critical values and thus only finitely many bad positive integers $M$. For each candidate, the Gr\"obner basis of the ideal generated by $H_M$ and its first derivatives over $\Q$ is the unit ideal exactly when there is no complex singularity (Nullstellensatz and scalar extension). Searching increasing $M$ terminates.
+\end{proof}
+
+\begin{proposition}[Absolute irreducibility at every scale]\label{prop:irreducible}
+For every positive integer $M$ and every quadratic chart list, $H_M$ is absolutely irreducible.
+\end{proposition}
+\begin{proof}
+Let $A=\C[y,z]$ and introduce independent variables $r,\pi$. The ring
+\[
+ B=A[r,\pi]/(\pi^2-2M^2(r^4-1))
+\]
+is a domain: over $\C(r)$ the radicand is not a square, since $r^4-1$ has four distinct simple roots; Gauss's lemma and adjoining the independent variables $y,z$ give the assertion. In $B$ put
+\[
+ S_b=2(r-R_0)-(\pi-P_0),\qquad
+ S_c=(\pi-P_0)-(r-R_0).
+\]
+Consider the iterated quotient
+\[
+ E=B[b,c]/\bigl(\norm b^2-S_b,\ \norm c^2-S_c\bigr).
+\]
+The first relation is monic in $b_1$, making the quotient a free module over $B[b_2,b_3]$ of rank two and in particular torsion-free over $B$. Over $\operatorname{Frac}(B)$ the polynomial is irreducible: a reducible degree-two polynomial factors into affine-linear factors, whose homogeneous quadratic part has rank at most two, whereas $\sum b_i^2$ has rank three. Thus the first quotient embeds in its domain localization at the nonzero elements of $B$, and is a domain. Apply the same argument to the second relation over the fraction field of that first quotient. This proves $E$ is a domain, including when either right-hand side is zero.
+
+The two relations solve for $r,\pi$ as $r=R_0+\norm b^2+\norm c^2=R$ and $\pi=P_0+\norm b^2+2\norm c^2=P$. Eliminating them gives exactly
+\[
+ E\cong \C[y,z,b,c]/(2M^2(R^4-1)-P^2).
+\]
+The latter is therefore a domain. This proves absolute irreducibility without any assumption on the source equations or $M$.
+\end{proof}
+
+\section{Explicit geometric estimates}\label{sec:geometry}
+The analytic estimates for the octic gate in \cite{marked} apply to our changed $P$. We include them to make the geometric claims and choice of $M$ independently checkable. Put $C_0=\max(1,\sum_\nu\abs{[X^\nu]P})$, $a=C_0^2/M^2$, and $\delta=da$. Take $M$ so large that $\delta\le\epsilon/100000$; the explicit lower bound $M\ge1000 C_0d/\epsilon$ suffices and is compatible with Proposition~\ref{prop:smooth}.
+
+For real $X$ put $W=P^2/(2M^2)$, $G=(1+W)^{1/4}$ and $F=R-G$. The signs of $F$ and $H_M$ agree. For $\rho=\norm X\ge2$, $\abs P\le C_0\rho^4$, hence $H_M/(2M^2)\ge(1-a/2)\rho^8-1>0$. For $\rho<1$, $H_M<0$. On $\rho\le2$, the coefficient norm gives $\abs P\le16C_0$, $\abs{\partial_i P}\le32C_0$, $\abs{\partial_{ij}P}\le48C_0$. Therefore
+\[
+ 0\le W\le128a,\quad \norm{\nabla W}\le512a\sqrt d,\quad
+ \norm{\Hess W}_{\mathrm{op}}\le1792ad.
+\]
+The first and second derivatives of $(1+w)^{1/4}$ on $w\ge0$ are bounded in absolute value by $1/4,3/16$. Since $a\le1/128$, the chain rule yields
+\begin{equation}\label{eq:derivatives}
+ 0\le G-1\le32a,\quad\norm{\nabla G}\le128a\sqrt d,\quad
+ \norm{\Hess G}_{\mathrm{op}}\le832\delta.
+\end{equation}
+Thus $\Hess F\succeq(2-832\delta)I\succeq I$ on the ball of radius two. The compact set $\{F\le0\}$ lies in that ball, contains the open unit ball, and is strictly convex by the Hessian bound along any segment. Each ray has a unique transverse root in $[1,2)$, since $F(\omega)\le0$, $F(2\omega)>0$ and $\partial_rF\ge2r-128a\sqrt d\ge1$ in the annulus. The implicit-function theorem gives the asserted analytic radial graph with $0\le r-1\le16a$.
+
+For angular derivatives of $F(r\omega)$ at fixed $r$, the bounds \eqref{eq:derivatives}, the spherical Hessian formula and $1\le r\le2$ give
+\[
+ \norm{F_\omega}\le256\delta,\quad \norm{F_{\omega\omega}}\le3584\delta,
+ \quad\norm{F_{r\omega}}\le1792\delta,\quad\abs{F_{rr}}\le3.
+\]
+Implicit differentiation using $F_r\ge1$ gives $\norm{\nabla_{\Sn}r}\le256\delta$ and
+\[
+ \norm{\Hess_{\Sn}r}\le3584\delta+2(1792\delta)(256\delta)+3(256\delta)^2
+ \le4000\delta.
+\]
+The sum of all three $C^2$ bounds is at most $4272\delta\le\epsilon$. At a boundary point the outward second fundamental form is the tangent restriction of $\Hess F$ divided by $\norm{\nabla F}$. The latter differs from $2$ by at most $2(r-1)+128a\sqrt d\le160\delta$ and is at least one. Consequently the principal curvatures differ from one by at most $(832+160)\delta\le\epsilon$.
+
+This completes the proof of Theorem~\ref{thm:main}: choose the scale by the explicit lower bound followed by the terminating smoothness search, and apply Propositions~\ref{prop:locus}--\ref{prop:irreducible}. In particular all complex and real geometry is independent of rational Hilbert ten or the integer-definition input. The naive projective homogenization is not asserted to be smooth. The leading form is positive on nonzero real vectors by the same coefficient estimate; an effective strong resolution of the projective closure, as in \cite{marked}, would retain the full real and rational loci but not the bounded degree of the displayed embedding.
+
+\section{The arithmetical hierarchy}\label{sec:hierarchy}
+\subsection{Which arithmetic premise is used?}
+OpenAI family 004 \cite{h10}, inspected in the web catalog, states undecidability of rational Hilbert ten and its $0'$ Turing-degree refinement. It does not by itself supply an existential definition of the integers. For the stronger results we instead use the specific additional claim of \cite{bb}: there exists a fixed polynomial $D(T,u)$ over $\Z$ such that
+\[
+ t\in\Z\quad\Longleftrightarrow\quad \exists u\in\Q^j:\ D(t,u)=0.
+\]
+This premise is also explicitly cited in \cite{marked}. The results below are logical consequences of it, not an independent proof of that preprint.
+
+\begin{lemma}[Uniform c.e. transfer]\label{lem:ce}
+Under the integer-definition premise, every computably enumerable relation on rational tuples is Diophantine over $\Q$, uniformly in a c.e. index once a fixed integer-definition polynomial and a classical DPRM representation are fixed. In particular the universal c.e. relation on natural numbers admits a single fixed rational Diophantine presentation.
+\end{lemma}
+\begin{proof}
+Encode rational numbers by pairs of signed numerators and positive denominators, using nonnegative integers for positive/negative numerator parts and denominator minus one. The relation on these integer codes that their decoded rational tuple belongs to the given c.e. relation is itself c.e. Apply the classical Davis--Putnam--Robinson--Matiyasevich theorem to the integer codes. Impose each required integer variable using the fixed polynomial $D$, and enforce nonnegativity by representing it as a sum of four \emph{integer} squares, imposing the same $D$ on the four summands. The decoding identities are polynomial equations over $\Q$ with a nonzero positive denominator. Combining the finite equations or converting them to quadratics preserves their existential projections. A single fixed universal c.e. relation has a fixed DPRM polynomial; an index variable can be specialized by an additional linear equation without changing the number of variables. No finite-fold or single-fold assumption about $D$ is needed: every witness is compressed in Section~\ref{sec:compact}.
+\end{proof}
+
+\subsection{Completeness of non-isolation and perfectness}
+Let $W_e$ be a standard effective enumeration of c.e. subsets of $\N=\{0,1,\ldots\}$, and set
+\begin{equation}\label{eq:Se}
+ S_e=\{0\}\cup\{n+1:n\in W_e\}.
+\end{equation}
+The relation $s\in S_e$ is uniformly c.e. on natural-number pairs. By Lemma~\ref{lem:ce}, take one fixed rational quadratic presentation of the relation with variables $s,e$ among its coordinates. Add the equation fixing the index to $e$ and project onto $s$. Apply Theorem~\ref{thm:main} with $\lambda=1$. The presentation has a fixed number of variables independent of the index, so the resulting ambient dimension $d_0$ is fixed. The set $S_e$ is nonempty; hence every $V_e$ has infinitely many rational points, and by Proposition~\ref{prop:locus} only $p$ could be isolated. Because $S_e\subseteq\N$, it is unbounded exactly when $W_e$ is infinite. The exact distance formula proves
+\begin{equation}\label{eq:equiv}
+ W_e\text{ infinite}\quad\Longleftrightarrow\quad I(V_e,p)=0
+ \quad\Longleftrightarrow\quad p\text{ is non-isolated}.
+\end{equation}
+
+The index set $\mathrm{INF}=\{e:W_e\text{ infinite}\}$ is $\Pi^0_2$-complete. Membership is expressed as ``for every $m$, some enumerated integer is larger than $m$.'' To see hardness, write any $\Pi^0_2$ predicate as $\forall k\exists t\,R(e,k,t)$ with $R$ computable; uniformly enumerate $n$ once witnesses for all $k\le n$ have been found. If the predicate holds the enumeration is infinite; otherwise it is finite. This is a computable many-one reduction. Its complement $\mathrm{FIN}$ is $\Sigma^0_2$-complete.
+
+For any displayed polynomial and known rational point, non-isolation has the $\Pi^0_2$ formula
+\[
+ \forall m\ge1\ \exists q\in\Q^d:\ H(q)=0,\qquad
+ 0<\norm{q-p}^2<1/m^2.
+\]
+All tests under the quantifiers are exact decidable rational tests, and rational tuples have an effective countable enumeration. The existential statement that \emph{some} rational point is isolated is $\Sigma^0_2$ (first existentially quantify a rational point and an integer $m$, then universally quantify other rational tuples). A point isolated in the closure of a set must be in the set itself: any sufficiently small open neighborhood of it meets the closure only there, yet must meet the original set. Conversely an isolated point of a set is isolated in its closure by shrinking a separating ball. Thus $\overline{V(\Q)}$ is perfect exactly when $V(\Q)$ has no isolated points. This gives the $\Pi^0_2$ upper bound and the equivalences on the sequence $V_e$. Equation \eqref{eq:equiv} and the completeness of $\mathrm{INF}$ prove Theorem~\ref{thm:hierarchy}. The upper tests work on arbitrary polynomial inputs and the lower reductions only query valid promised instances; no recognition of the geometric promises is assumed. The number $d_0$ is existential, not a numerical bound, because no concrete $D$ or universal DPRM circuit is extracted here.
+
+\subsection{A separate first-jump reduction}
+For an arbitrary integer polynomial $f(a)$, define a Diophantine set $S$ equal to $\{0\}$ if $f$ has no rational zero and to $\Q_{\ge0}$ otherwise. Here is a single polynomial presentation: take a Boolean branch variable $b$ with $b(b-1)=0$, impose $(1-b)s=0$, $bf(a)=0$, and $s=\sum_{i=1}^4 u_i^2$ with rational $u_i$. The $b=0$ branch always supplies $s=0$; the $b=1$ branch exists exactly when $f$ has a zero and then the four-square theorem supplies all nonnegative rational $s$. Convert to quadratics and apply Theorem~\ref{thm:main}. The pole is non-isolated exactly when $f$ has a rational zero, with infinitely many other rational points in both cases. This proves Corollary~\ref{cor:h10} without invoking $D$ or assuming a many-one reduction from halting to rational Hilbert ten.
+
+\section{Exact computability spectrum of the radius}\label{sec:radius}
+A real is right-c.e. if it is the limit of a computable decreasing sequence of rationals; left-c.e. is defined by increasing sequences. For any displayed polynomial and rational point on the unit sphere, enumerate all rational tuples, test $H(q)=0$, $q\ne p$ exactly and approximate their distances from above to arbitrary precision. Dovetail these approximations with the initial bound $2$, always replacing the current upper bound by a smaller certified upper bound if found. The resulting decreasing rational sequence converges to \eqref{eq:radius}; this includes the empty-other-point case. Hence every radius under consideration is right-c.e.
+
+Conversely let $\eta\in[0,2]$ be right-c.e. For $\eta=0$, take $S=\N$ using Lemma~\ref{lem:ce}. For $\eta=2$, take $S=\varnothing$, which has a trivial Diophantine presentation and yields only $p$. For $0<\eta<2$ choose any rational $\lambda>0$ so small that $1+\lambda^2<4/\eta^2$. Such a choice exists; given a decreasing approximation of $\eta$, a search for an upper bound strictly below $2$ provides a suitable scale. Then
+\[
+ \alpha=\sqrt{4/\eta^2-1-\lambda^2}>0
+\]
+is left-c.e., since the formula is a continuous decreasing computable function of its positive argument on the relevant domain. The set $S=\{0\}\cup\{s\in\Q:0\le s<\alpha\}$ is c.e.: enumerate rational lower approximations to $\alpha$ and all nonnegative rationals strictly below them. By Lemma~\ref{lem:ce} take a Diophantine presentation of $S$ and use Theorem~\ref{thm:main} with the chosen $\lambda$. The distance formula gives $I(V,p)=D_\lambda(\alpha)=\eta$. The set $S$ is nonempty, so there are infinitely many rational points and no other isolated points. The classification is an existence statement for every right-c.e. real; it does not require an effective decision of the endpoint cases from an arbitrary real index. On the exact unit sphere, radius two cannot occur with infinitely many other points, since only the antipode has distance two.
+
+For a concrete noncomputable example let $K$ be a standard complete c.e. halting set and
+\[
+ \alpha=\sum_{j\in K}4^{-(j+1)}\in[0,1/3],\qquad
+ S=\{0\}\cup(\Q\cap[0,\alpha)),\qquad \lambda=1.
+\]
+The real $\alpha$ is left-c.e. and has Turing degree $0'$: a $K$-oracle computes the series using geometric tails; in reverse, having subtracted all earlier membership bits, the remaining mass is at most $w_j/3$ if $j\notin K$ and at least $w_j$ if $j\in K$, where $w_j=4^{-(j+1)}$. Approximation to error less than $w_j/6$ distinguishes the cases and recovers the bits successively. The constructed radius
+\[
+ I(V,p)=\frac{2}{\sqrt{2+\alpha^2}}\ge \frac{6}{\sqrt{19}}>1
+\]
+has the same Turing degree, by computable inversion $\alpha=\sqrt{4/I^2-2}$ on the indicated interval. Thus $p$ is isolated by the explicit open ball of radius one, but its optimal radius is not computable.
+
+If the compact closure $A=\overline{V(\Q)}$ were computable in the Hausdorff metric by finite rational nets with prescribed errors, the minimum of any computable Lipschitz real function over $A$ would be computable (take the minimum over a finite net with the Lipschitz error bound). On $A$ every point other than $p$ has distance greater than or equal to $I>1$. Define the computable Lipschitz function on ambient space by
+\[
+ \Phi(x)=\norm{x-p}+3\max(0,1-\norm{x-p}).
+\]
+It equals $3$ at $p$ and equals the distance at every other point of $A$. As $S$ is nonempty, the infimum of these other distances is $I\le\sqrt2<3$. Therefore $\min_A\Phi=I$ would be computable, a contradiction. This establishes the final claim of Theorem~\ref{thm:real}.
+
+\section{Verification, limitations, and further research}
+\paragraph{Implementation.} The companion Python code constructs the compact quadratic chart and its stereographic homogenization, computes exact coefficients, implements the explicit scale bound, and provides a terminating exact search for affine smoothness. For faster tests, the singularity conditions can be split into three branches using the two independent square-sums. At any singularity $P\ne0$ define $k=4M^2R^3/P$. The derivative equations read $k\partial R=\partial P$. For $b\ne0$ they force $k=1$; for $c\ne0$ they force $k=2$, hence both groups cannot be active. In the all-zero branch put both norms zero. In the $b$-active branch set the other group to zero and replace $\norm b^2$ by a scalar variable, with $k=1$; in the $c$-active branch do the symmetric operation with $k=2$. In every branch impose $H_M=0$, $kP=4M^2R^3$, the base derivative equations and $Pj=1$ with an extra inverse variable $j$. Any complex value of an active norm can be realized by a nonzero vector of length three over $\C$, even when the value is zero (use $(1,i,0)$ for zero). Thus every branch solution lifts and every singular point belongs to a branch. This compressed Jacobian test is exact. The general search can be computationally expensive; finite implementation checks are not a formal proof of the general theorems.
+
+\paragraph{Comparison and novelty.} The cataloged marked octic package \cite{marked} already supplies arbitrary c.e. projections under the same integer-definition input, including a noncomputable coordinate supremum. It also includes an effective projective resolution transfer. The near-round package \cite{round} already supplies a pole and a stereographic bijection with an additional unbounded free coordinate, and first-level undecidability. Neither of the inspected manuscripts gives the exact distance profile \eqref{eq:distance}, the elimination of uncontrolled unbounded witnesses, the dichotomy of exactly one versus zero isolated points while both branches have infinitely many rational points, or the second-level completeness and full range of isolation radii proved here. These are the candidate new contributions, not a claim that the underlying Diophantine definitions, stereographic formulas, or Fermat gate are new. A targeted external search on rational-point isolation and the arithmetical hierarchy found related undecidability and topology-of-rational-points work, but no exact match; historical priority remains unverified. The catalog is too large for exhaustive comparison of every proof. No new Lean formalization or verification of the imported arithmetic theorems is claimed.
+
+\paragraph{Further research questions.} Can the degree eight be lowered without sacrificing complex smoothness or the second-jump classification? Can the isolated-point hierarchy be realized at infinitely many distinguished, explicitly enumerable rational points of a \emph{single} fixed octic? Can higher Cantor--Bendixson derivatives of rational-point closures be programmed in bounded degree and fixed dimension? Can projective degree and dimension be bounded explicitly while preserving the exact metric in an affine chart? Is there a useful numerical dimension bound from a concrete integer-definition polynomial and an optimized universal DPRM circuit? These questions are not settled by the present manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems}, repository catalog (inspected December 1, 2026). \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{round} ProveIt research package, \emph{Rational-point universality on nearly round algebraic spheres: An explicit degree-eight construction and its undecidability consequences}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/ai_math_research_extensions_2026-12-01/geometry/near_round_undecidability.tex}{Repository manuscript} (blob \texttt{0259ec523984104dc11475c8d0f3130f1165f971}).
+\bibitem{marked} ProveIt research package, \emph{Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/octic_hasse_and_fractal_closures/paper.tex}{Repository manuscript}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026, family 004, Theorem \texttt{thm:main} and Corollary \texttt{thm:degree-normal-form}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}{Catalog statement}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}{pinned source}. Imported premise only for Corollary~\ref{cor:h10}.
+\bibitem{bb} M. Bhargava and A. Burungale, \emph{A Diophantine definition of $\Z$ in $\Q$}, arXiv:2611.16130v2, revised November 19, 2026, \url{https://arxiv.org/abs/2611.16130v2}. Imported premise for the second-level and full-radius theorems; also cited in the catalog's degree-twelve spherical package.
+\bibitem{dprm} Y. Matiyasevich, \emph{Hilbert's Tenth Problem}, MIT Press, 1993. Classical DPRM theorem.
+\end{thebibliography}
+\end{document}

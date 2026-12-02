@@ -1,0 +1,775 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,graphicx,enumitem,xcolor,array}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={One scalar retains matrix-multiplication cost},pdfauthor={Research prepared for Vladimir Reshetnikov},pdfsubject={Sharp exact complexity of banded and rectangular Gram statistics},pdfkeywords={arithmetic complexity, matrix multiplication, determinant, Gram matrix, smooth computation}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact scalar matrix complexity}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\brank}{\underline{\operatorname{R}}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\Bband}{\mathcal B_{n,b}(\eta)}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\transpose}{\mathsf T}
+\title{One scalar retains matrix-multiplication cost\\[3pt]
+\large Sharp exact complexity of banded and rectangular Gram statistics\\
+arbitrarily close to the identity}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Let $A$ be an $n\times n$ real symmetric matrix of half-bandwidth $b$, with every
+diagonal entry equal to one and $\|A-I\|_2<\eta<1$. We prove that computing any
+one of $\det A$, $\log\det A$, $(\det A)^{-1/2}$, or $\tr(A^{-1})$ exactly requires
+$\Omega_a(nb^{\omega-1})$ operations in a broad model: finite computation trees
+whose scalar primitives have fixed arity at most $a$ and are $C^3$ near their
+execution points. Comparisons are allowed. Here $\omega$ is the ordinary matrix
+multiplication exponent. Classical blocked elimination, augmented by a backward
+inverse-diagonal recurrence, gives $O_\eps(nb^{\omega-1+\eps})$ upper bounds.
+The lower bound is uniform in the conditioning radius, even if it tends to zero
+with $n$. Taking the ProveIt catalog's claim $\omega=9/4$ as an accepted premise
+gives the sharp bandwidth exponent $nb^{5/4}$, or $n^{1+5\beta/4}$ when
+$b=n^{\beta+o(1)}$. A second theorem treats rectangular data: for an
+$N\times r$ matrix $X$, $r=N^{\rho+o(1)}\le N$, the same four statistics
+of $I_r+X^\transpose X$ and the quartic $\|X^\transpose X\|_F^2$ have
+optimal exponent $1+\rho+\rho^2/4$, assuming the exact rectangular
+exponent formula. This holds on an arbitrarily small open ball of data
+matrices, and we give uniform finite-shape bounds.
+
+The proof extracts a direct sum of matrix multiplication tensors from the third
+derivative of one scalar statistic. An eight-dimensional jet algebra converts
+bounded-arity smooth gates to ordinary arithmetic gates with constant overhead.
+Border rank handles branches or intermediate divisions that are singular at the
+identity. We also give a general sparse-pattern lower bound from disjoint
+tripartite subgraphs; the catalog's exact asymptotic sum formula sharpens this
+bound for unequal rectangular shapes. Exact rational code checks the finite
+identities and the upper-bound recurrences. The computational model is exact
+real scalar computation, not approximate numerical or unrestricted bit
+computation.
+\end{abstract}
+
+\section{Statement, significance, and source dependencies}
+
+The determinant is only one number. A banded positive definite matrix may be
+extremely well conditioned, may have known diagonal, and may have most entries
+fixed to zero. Nevertheless, an exact algorithm for that one number cannot
+avoid the same bandwidth exponent as fast block factorization. The result
+quantifies this assertion and shows that adding smooth nonlinear primitives
+does not remove the obstruction.
+
+Throughout, $n\ge2$, $1\le b\le n-1$, and $0<\eta<1$. Define
+\begin{equation}\label{eq:domain}
+ \Bband=\{A\in\R^{n\times n}:A=A^\transpose,\ A_{ii}=1,\
+ A_{ij}=0\ (|i-j|>b),\ \|A-I\|_2<\eta\}.
+\end{equation}
+The norm is the spectral norm. Every such matrix is positive definite, with
+eigenvalues in $(1-\eta,1+\eta)$ and condition number at most
+$(1+\eta)/(1-\eta)$. The independent input coordinates are the allowed
+off-diagonal entries. There are
+$nb-b(b+1)/2=\Theta(nb)$ of them. Openness below always means relative to this
+affine space of fixed diagonal and fixed zeros.
+
+\begin{theorem}[Optimal scalar bandwidth law]\label{thm:main}
+Fix an integer $a\ge2$. Let an exact algorithm for any one of
+\begin{equation}\label{eq:targets}
+ \det A,\qquad \log\det A,\qquad (\det A)^{-1/2},\qquad \tr(A^{-1})
+\end{equation}
+on $\Bband$ be a finite computation tree with scalar primitives of arity at
+most $a$, all $C^3$ on open neighborhoods of the values at which they are
+executed, together with comparisons of existing registers. Let $s$ be its
+worst-case number of scalar operations and comparisons. There is a positive
+constant $c_a$, independent of $n,b,\eta$, such that
+\begin{equation}\label{eq:lower}
+ s\ge c_a n b^{\omega-1}.
+\end{equation}
+For every fixed $\eps>0$, all four targets can be computed using
+\begin{equation}\label{eq:upper}
+ O_\eps(nb^{\omega-1+\eps})
+\end{equation}
+scalar operations. For the upper bounds, arithmetic primitives suffice for
+$\det A$ and $\tr(A^{-1})$; the other two targets additionally use a scalar
+logarithm or square root on its positive domain.
+\end{theorem}
+
+The lower bound even allows different smooth primitives and different real
+constants at every input dimension. Their arities, rather than their formulas,
+are bounded. The condition is strong enough to include ordinary arithmetic,
+division, square root, logarithm, exponential, and trigonometric primitives
+where they are smooth. It excludes treating a whole matrix as one scalar
+argument of a unit-cost determinant oracle.
+
+\begin{corollary}[Numerical exponent from the accepted catalog]\label{cor:nine}
+Assume the catalogued equality $\omega=9/4$ \cite{catalog379}. Then the bounds
+in Theorem~\ref{thm:main} are
+\begin{equation}\label{eq:nine}
+ \Omega_a(nb^{5/4})\qquad\hbox{and}\qquad
+ O_\eps(nb^{5/4+\eps}).
+\end{equation}
+For $b=n^{\beta+o(1)}$, $0\le\beta\le1$, the infimum attainable exponent of
+$n$ is $1+5\beta/4$. At the dense endpoint take $b\le n-1$.
+\end{corollary}
+
+The fixed-$\eps$ statement is deliberate: it does not assert a uniform effective
+schedule for selecting ever faster matrix multiplication programs. The lower
+bound remains valid for any positive radius $\eta=\eta(n,b)<1$, including a
+radius that shrinks faster than any prescribed computable function.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Half-bandwidth & Input exponent & Optimal exact exponent & Scalar elimination\\
+\midrule
+$O(1)$ & $1$ & $1$ & $1$\\
+$n^{1/4}$ & $5/4$ & $21/16$ & $3/2$\\
+$n^{1/2}$ & $3/2$ & $13/8$ & $2$\\
+$n^{3/4}$ & $7/4$ & $31/16$ & $5/2$\\
+$\Theta(n)$ & $2$ & $9/4$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.94\linewidth]{figures/bandwidth_exponents.pdf}
+\caption{Exponents derived from Corollary~\ref{cor:nine}. The shaded gap is
+$\beta/4$ beyond the number of input entries. This is a theorem plot, not a
+running-time benchmark.}
+\label{fig:law}
+\end{figure}
+
+\paragraph{The second main result.}
+Section~\ref{sec:gram} proves a distinct sharp law for rectangular Gram
+statistics. When $X$ has $N$ rows and $r=N^\rho$ columns, the optimal exact
+exponent for the four scalar statistics of $I_r+X^\transpose X$, and for
+the sum of squared column inner products, is
+\begin{equation}\label{eq:gramheadline}
+ g(\rho)=1+\rho+\frac{\rho^2}{4}.
+\end{equation}
+For example, $r=N^{1/2}$ gives exponent $25/16$, beyond the $3/2$ exponent
+of the number of data entries. A nonzero but arbitrarily small base data
+matrix exposes a rectangular matrix multiplication tensor in the third
+derivative. This avoids treating the boundary of the positive semidefinite
+Gram cone as an open input domain.
+
+\paragraph{What is imported.}
+The symbolic-$\omega$ transfer in Theorem~\ref{thm:main} uses classical
+algebraic complexity, in particular Sch\"onhage's asymptotic sum inequality
+\cite{schonhage}. Its numerical specialization uses the claim
+$\omega_F=9/4$ over every field, catalog family 379.6, not family 107's weaker
+upper bound. The Gram theorem in Section~\ref{sec:gram} uses the exact
+rectangular asymptotic-rank formula. The further extension in
+Section~\ref{sec:pattern} uses the exact asymptotic sum formula, both
+recorded in the repository package
+\texttt{asymptotic\_sum\_formula} \cite{sumformula}. These repository claims
+are accepted as instructed, without independently reproving them. The source
+snapshot is ProveIt commit
+\texttt{84212edfe024cdd2fc755feff6429e866edf877b}; its web catalog pins
+OpenAI/math to \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\paragraph{What the contribution is.}
+Fast banded elimination of cost $O(nb^{\omega-1})$ is classical
+\cite{eberly,pan,dietzfelbinger}. Dense determinant reductions are classical as
+well. The contribution developed here is the matching bandwidth-uniform
+lower bound for one scalar, with fixed diagonal, arbitrary proximity to the
+identity, and bounded-arity smooth branching computations. The rectangular
+Gram theorem supplies a second sharp scalar complexity law. Section
+\ref{sec:pattern} expresses the same obstruction through a sparsity pattern.
+We found no matching formulation in the targeted catalog and literature
+screen; that screen is not a certification of worldwide priority.
+
+\section{The local smooth-to-tensor principle}\label{sec:jets}
+
+We first prove a transfer principle that does not depend on determinants.
+For finite-dimensional real spaces $X,Y,Z$, a trilinear form $T(x,y,z)$ is
+identified with a tensor. Its rank is the smallest number of terms
+$\ell(x)m(y)r(z)$ whose sum equals $T$. For lower bounds we use complex
+geometric border rank: the smallest $r$ for which the complexified tensor
+belongs to the Zariski closure of tensors of rank at most $r$. An ordinary
+Euclidean limit of rank-at-most-$r$ real tensors has complex border rank at
+most $r$.
+
+\begin{lemma}[Trilinear circuits give low-rank tensors]\label{lem:tri}
+There is an absolute constant $C$ such that a scalar division-free arithmetic
+circuit of size $S$ computing a trilinear form $T(X,Y,Z)$ satisfies
+$\rank_\R(T)\le CS$.
+\end{lemma}
+\begin{proof}
+Reverse differentiation of a scalar arithmetic circuit produces all its
+partial derivatives with constant-factor overhead \cite{baur}. Here the
+derivatives with respect to $Z$ give the bilinear map corresponding to $T$.
+For completeness, the reverse rules send an output adjoint unchanged to both
+inputs of an addition and multiply it by the other input at a product. There
+are only constantly many operations per original edge. Unused input
+derivatives are the constant zero.
+
+Set all $Z$ inputs to zero after differentiation, which is valid because the
+resulting outputs do not depend on $Z$. At each gate retain the four
+bihomogeneous components of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in $X,Y$.
+At a product gate, its $(1,1)$ component is
+\[
+ u_{00}v_{11}+u_{11}v_{00}+u_{10}v_{01}+u_{01}v_{10}.
+\]
+The first two terms only propagate existing bilinear expressions with scalar
+coefficients. The last two terms introduce at most two products of an
+$X$-linear form and a $Y$-linear form. Consequently all outputs are linear
+combinations of at most a constant times $S$ such products. Reading their
+output coefficients as linear forms in $Z$ gives the required tensor
+decomposition. This proof also explains why the statement is specific to
+three tensor factors: arbitrary higher-order tensor rank is not controlled
+in this way by scalar circuit size.
+\end{proof}
+
+\begin{lemma}[Eight-component jet compiler]\label{lem:jet}
+Let a scalar computation path use $s$ primitives of arity at most $a$, each
+$C^3$ near its execution at an input $Q$. Let its output function be $F$ near
+$Q$. For three linear direction maps $H_X,H_Y,H_Z$ whose coordinate entries
+are either zero or individual variables, the trilinear form
+\begin{equation}\label{eq:third}
+ D^3F(Q)[H_X(X),H_Y(Y),H_Z(Z)]
+\end{equation}
+has tensor rank at most $K_a s$ for a constant $K_a$ depending only on $a$.
+\end{lemma}
+\begin{proof}
+Use the eight-dimensional algebra
+\[
+ J=\R[\alpha,\beta,\gamma]/(\alpha^2,\beta^2,\gamma^2).
+\]
+Its augmentation ideal has fourth power zero. Feed
+$Q+\alpha H_X+\beta H_Y+\gamma H_Z$ to the path. If a primitive $g$ has
+constant input vector $u$ and nilpotent increment $h$, evaluate it in $J$ by
+\begin{equation}\label{eq:taylor}
+ g(u)+Dg(u)[h]+\tfrac12D^2g(u)[h,h]+\tfrac16D^3g(u)[h,h,h].
+\end{equation}
+This is the ordinary third jet and respects composition by the chain rule.
+All derivatives in \eqref{eq:taylor} are real constants at the chosen
+execution point. Since the number of arguments is at most $a$ and $J$ has
+dimension eight, one primitive becomes $O_a(1)$ ordinary scalar arithmetic
+operations. Even a division primitive produces a division-free jet circuit:
+its reciprocal powers at the base point are constants.
+
+The coefficient of $\alpha\beta\gamma$ in the output is exactly
+\eqref{eq:third}, with no factorial factor. The input jets require only
+constants, zeros, and individual input-variable wires; there is no hidden
+quadratic initialization cost. Apply Lemma~\ref{lem:tri} to this
+$O_a(s)$-size arithmetic circuit. A path with no operations has zero third
+derivative and satisfies the same statement.
+\end{proof}
+
+\begin{lemma}[An open set with one execution path]\label{lem:cell}
+Every nonempty open subset of the promised input domain contains a nonempty
+open subset on which a finite smooth computation tree follows one path.
+\end{lemma}
+\begin{proof}
+Maintain a nonempty open subset as the path is followed. A comparison tests
+the sign of a continuous register difference. If it is identically zero on
+the current open subset, select the zero branch. Otherwise choose a point
+where it is nonzero and restrict to a smaller open neighborhood on which its
+sign is fixed. Smooth operation domains remain open around regular
+executions. Continue until a leaf; the bounded depth makes this a finite
+process. The resulting path computes its leaf function on a nonempty open
+subset. The argument applies to two-way comparisons by combining the
+corresponding sign outcomes.
+\end{proof}
+
+\begin{theorem}[Local third-derivative obstruction]\label{thm:local}
+Let $F$ be $C^3$ on an open neighborhood $U$ of $Q_*$ in an affine input
+space. Suppose a finite computation tree of worst-case cost $s$ computes
+$F$ exactly throughout $U$, with the primitives of Theorem~\ref{thm:main}.
+For fixed direction maps as in Lemma~\ref{lem:jet},
+\begin{equation}\label{eq:local}
+ \brank_\C\bigl(D^3F(Q_*)[H_X,H_Y,H_Z]\bigr)\le K_a s.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Inside successively smaller balls about $Q_*$ choose, by
+Lemma~\ref{lem:cell}, points $Q_j$ lying in open regions with a fixed
+execution path. The path function equals $F$ on a neighborhood of $Q_j$,
+so their third derivatives agree there. Lemma~\ref{lem:jet} bounds the rank
+of each trilinear derivative tensor by $K_a s$. Continuity of $D^3F$ gives
+coefficientwise convergence to the tensor at $Q_*$. The Zariski-closed
+border-rank locus contains this Euclidean limit, proving \eqref{eq:local}.
+The path may vary with $j$; only its uniform cost bound is used.
+\end{proof}
+
+This limiting step is essential. A rational computation can have intermediate
+denominators vanishing at $Q_*$ even when its output is a polynomial defined
+there. We never differentiate such a path at a singular point. We
+differentiate regular executions nearby and pass to border rank. Likewise,
+a branch chosen only on a thin set does not invalidate the argument, because
+the theorem uses open regions arbitrarily close to the target point.
+
+\section{Symmetric triangle gadgets retain independent matrix products}
+
+Write $\MM_{p,q,r}$ for the trilinear matrix multiplication tensor
+\[
+ (X,Y,Z)\longmapsto\tr(XYZ),\qquad
+ X\in\R^{p\times q},\quad Y\in\R^{q\times r},\quad
+ Z\in\R^{r\times p}.
+\]
+For independent triples $(X_i,Y_i,Z_i)$ define the symmetric block matrix
+\begin{equation}\label{eq:gadget}
+ H_i=\begin{pmatrix}
+ 0&X_i&Z_i^\transpose\\
+ X_i^\transpose&0&Y_i\\
+ Z_i&Y_i^\transpose&0
+ \end{pmatrix},\qquad H=\diag(H_1,\ldots,H_q,0).
+\end{equation}
+The final zero block is optional. Let $H_X,H_Y,H_Z$ denote the three
+matrix-valued directions carrying only their corresponding pair of
+off-diagonal blocks. Thus $H=H_X+H_Y+H_Z$.
+
+\begin{lemma}[The cubic coefficient]\label{lem:cubic}
+Put $P=\sum_i\tr(X_iY_iZ_i)$. The coefficient of
+$\alpha\beta\gamma$ at the identity, in the four targets evaluated on
+$I+\alpha H_X+\beta H_Y+\gamma H_Z$, is respectively
+\begin{equation}\label{eq:coeffs}
+ 2P,\qquad 2P,\qquad -P,\qquad -6P.
+\end{equation}
+In particular each third-derivative tensor is a nonzero scalar multiple of
+$\bigoplus_i\MM_{p_i,q_i,r_i}$.
+\end{lemma}
+\begin{proof}
+The gadget has zero trace, and closed walks of length three must traverse
+its three parts. Both orientations and all three starting parts contribute
+the same trace, giving
+\begin{equation}\label{eq:tracecube}
+ \tr(H^3)=6\sum_i\tr(X_iY_iZ_i).
+\end{equation}
+The mixed coefficient of $\alpha\beta\gamma$ in
+$\tr(\alpha H_X+\beta H_Y+\gamma H_Z)^3$ is also $6P$.
+
+For a matrix $K$ of small norm,
+\[
+ \log\det(I+K)=\tr K-\tfrac12\tr K^2+\tfrac13\tr K^3+O(\|K\|^4).
+\]
+Here the linear term vanishes identically. Exponentiating to recover the
+determinant changes no term of total degree three, because every nonlinear
+term of the exponential has degree at least four. This gives the first two
+coefficients in \eqref{eq:coeffs}. Taking the exponential of minus one half
+the logarithm gives the third. Finally,
+\[
+ \tr((I+K)^{-1})=n-\tr K+\tr K^2-\tr K^3+O(\|K\|^4),
+\]
+which gives the last coefficient. These identities are identities of
+Taylor coefficients, so no limiting norm restriction on the formal
+variables remains in the extracted polynomial.
+\end{proof}
+
+\begin{lemma}[Direct sums cost the sum of square exponents]\label{lem:asi}
+For positive integers $d_1,\ldots,d_q$,
+\begin{equation}\label{eq:asi}
+ \brank_\C\left(\bigoplus_{i=1}^q\MM_{d_i,d_i,d_i}\right)
+ \ge\sum_{i=1}^q d_i^\omega.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Sch\"onhage's asymptotic sum inequality states that a direct sum of
+rectangular products has border rank at least
+$\sum_i(p_iq_ir_i)^{\omega/3}$ \cite{schonhage}. Specialize to squares.
+When all $d_i=1$, the same conclusion follows directly by flattening the
+diagonal tensor of size $q$. This special case also avoids the usual
+nontriviality qualification in formulations of the asymptotic sum
+inequality.
+\end{proof}
+
+The exponent over $\R$ and $\C$ is the same: real arithmetic identities
+extend to complex inputs, and complex arithmetic can be simulated by a
+constant number of real operations on real and imaginary parts. Hence the
+complex border-rank lower bound and real arithmetic upper bound use the
+same $\omega$.
+
+\section{Uniform lower bound, including the narrow-band endpoint}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main} for $b\ge2$]
+Choose
+\begin{equation}\label{eq:blocks}
+ d=\left\lfloor\frac{b+1}{3}\right\rfloor,
+ \qquad q=\left\lfloor\frac{n}{3d}\right\rfloor.
+\end{equation}
+Place $q$ square triangle gadgets of side $d$ in consecutive blocks of
+$3d$ coordinates. Their largest index distance is $3d-1\le b$, so all
+directions lie in the allowed band. Their diagonal is zero, so $I+K$ has
+the prescribed unit diagonal. The identity is an interior point of
+$\Bband$, however small $\eta$ is.
+
+By Theorem~\ref{thm:local} and Lemma~\ref{lem:cubic}, a cost-$s$ computation
+for any named target satisfies
+\[
+ K_a s\ge
+ \brank_\C\left(\bigoplus_{i=1}^q\MM_{d,d,d}\right)
+ \ge qd^\omega.
+\]
+Multiplying a tensor by a nonzero scalar does not change its rank or
+border rank, so the different constants in \eqref{eq:coeffs} disappear.
+The elementary floor bounds
+\[
+ d\ge b/4,\qquad q\ge n/(6d)
+\]
+hold because $b\ge2$ and $3d\le b+1\le n$. Therefore
+\begin{equation}\label{eq:uniform}
+ s\ge\frac{n b^{\omega-1}}{6\,4^{\omega-1}K_a}.
+\end{equation}
+Since $2\le\omega\le3$, this yields a constant depending only on $a$.
+No step depends quantitatively on $\eta$.
+\end{proof}
+
+\begin{proof}[The endpoint $b=1$]
+Restrict to $q=\lfloor n/2\rfloor$ independent blocks
+\[
+ A_i=\begin{pmatrix}1&x_i\\x_i&1\end{pmatrix}
+\]
+and, if necessary, one residual entry $1$. In a small open box the targets
+become
+\[
+ \prod_i(1-x_i^2),\quad
+ \sum_i\log(1-x_i^2),\quad
+ \prod_i(1-x_i^2)^{-1/2},\quad
+ \sum_i\frac{2}{1-x_i^2}+\text{residual constant}.
+\]
+Each depends nontrivially on all $q$ variables on every open subbox. Choose
+an open fixed-path cell using Lemma~\ref{lem:cell}; its output expression
+must therefore depend on all those variables. A scalar expression graph
+with arity at most $a$ and $s$ internal nodes can join at most
+$1+(a-1)s$ distinct input ancestors. Thus $s=\Omega_a(q)=\Omega_a(n)$;
+the finitely many small dimensions can be included by adjusting the
+constant: each target is neither a constant nor an input variable, so it
+requires at least one operation even when $q=1$. The elementary
+tridiagonal recurrences give $O(n)$ upper bounds.
+\end{proof}
+
+\begin{remark}[Why exactness and the endpoints matter]
+For fixed diagonal one, bandwidth zero leaves only $I$, so every named
+target is constant. It is intentionally excluded. Also, an approximation
+algorithm need not reproduce the third derivative of its target. The proof
+therefore gives no accuracy-independent lower bound for approximate
+determinants or approximate Gaussian normalization. In fact, on a
+sufficiently small neighborhood, a constant already approximates these
+functions to a fixed tolerance.
+\end{remark}
+
+\section{Matching algorithms and inverse traces}\label{sec:upper}
+
+We provide the upper-bound recurrence to make the exact model and the
+scalar-output comparison explicit. Fast band arithmetic itself is
+classical \cite{eberly,pan,dietzfelbinger}.
+
+Partition the indices into consecutive blocks of size $b$, except for the
+possibly shorter last block. The band condition makes $A$ block
+tridiagonal:
+\[
+ A=\begin{pmatrix}
+ D_1&B_1&&\\
+ B_1^\transpose&D_2&B_2&\\
+ &B_2^\transpose&D_3&\ddots\\
+ &&\ddots&\ddots
+ \end{pmatrix}.
+\]
+There are $r=\lceil n/b\rceil=O(n/b)$ blocks. Define
+\begin{equation}\label{eq:schur}
+ S_1=D_1,\qquad
+ E_i=S_i^{-1}B_i,\qquad
+ S_{i+1}=D_{i+1}-B_i^\transpose E_i.
+\end{equation}
+All $S_i$ are positive definite Schur complements. The block factorization
+is $A=LDL^\transpose$, with $D=\diag(S_1,\ldots,S_r)$ and the only
+nonzero strict subdiagonal blocks of $L$ equal to $E_i^\transpose$.
+Consequently
+\begin{equation}\label{eq:detupper}
+ \det A=\prod_{i=1}^r\det S_i.
+\end{equation}
+
+A dense positive definite matrix of order at most $b$ can be inverted and
+have its determinant computed in $O_\eps(b^{\omega+\eps})$ arithmetic
+operations. To see the reduction directly, bisect its indices, recursively
+invert the leading principal block, form its Schur complement using fast
+matrix multiplication, and recursively invert that complement. The block
+inverse formula completes the inverse; the determinant is the product of
+the two recursive determinants. Every required inverse exists by positive
+definiteness. The recurrence has two half-sized recursive calls and
+$O_\eps(b^{\omega+\eps})$ additional work, and hence the stated solution.
+Rectangular edge blocks can be zero-padded to side $b$ for products.
+
+Equations \eqref{eq:schur}--\eqref{eq:detupper} therefore cost
+\[
+ O_\eps\bigl((n/b)b^{\omega+\eps}\bigr)
+ =O_\eps(nb^{\omega-1+\eps}).
+\]
+Taking one scalar logarithm or reciprocal square root gives the second and
+third targets with constant additional cost.
+
+\begin{proposition}[Backward selected inversion]\label{prop:inverse}
+Let $R_i$ be the $i$th diagonal block of $A^{-1}$. Then
+\begin{equation}\label{eq:inverse}
+ R_r=S_r^{-1},\qquad
+ R_i=S_i^{-1}+E_iR_{i+1}E_i^\transpose\quad(i=r-1,\ldots,1).
+\end{equation}
+The adjacent upper inverse block is $-E_iR_{i+1}$. Thus all diagonal blocks
+and $\tr(A^{-1})$ are computable within
+$O_\eps(nb^{\omega-1+\eps})$ operations.
+\end{proposition}
+\begin{proof}
+In $A^{-1}=L^{-\transpose}D^{-1}L^{-1}$, block row $i$ of
+$L^{-\transpose}$ consists of its leading identity followed by $-E_i$
+times the corresponding tail row starting at $i+1$. In the product with
+$D^{-1}$, the leading coordinate contributes $S_i^{-1}$ and the disjoint
+tail contributes $E_iR_{i+1}E_i^\transpose$. Pairing that row with row
+$i+1$ gives $-E_iR_{i+1}$. There are $O(n/b)$ products of blocks of size at
+most $b$. Finally sum their diagonal entries. This proves the remaining
+upper bound in Theorem~\ref{thm:main}.
+\end{proof}
+
+The recurrence computes selected inverse entries, not the entire inverse:
+the full inverse is generally dense and may have $\Theta(n^2)$ output
+entries. Reading the compact band representation costs $O(nb)$ and is
+absorbed by every displayed upper bound.
+
+\begin{corollary}[Exact Gaussian statistics]\label{cor:gauss}
+For precision matrices $A\in\Bband$, the Gaussian integral
+\[
+ Z(A)=\int_{\R^n}\exp(-x^\transpose Ax/2)\,dx
+     =(2\pi)^{n/2}(\det A)^{-1/2}
+\]
+and the differential entropy of the normalized Gaussian,
+\[
+ h(A)=\frac n2\log(2\pi e)-\frac12\log\det A,
+\]
+have the same optimal scalar exponent as Theorem~\ref{thm:main}, in models
+allowing the displayed scalar primitives and constants. So does the total
+marginal variance $\tr(A^{-1})$.
+\end{corollary}
+\begin{proof}
+The formulas follow by orthogonal diagonalization and the one-dimensional
+Gaussian integral. Their nonzero constant factors and additive constants
+do not affect the cubic tensor or require more than constantly many
+extra scalar operations. Theorem~\ref{thm:main} applies.
+\end{proof}
+
+\input{gram_section}
+
+\section{A general sparsity-pattern obstruction}\label{sec:pattern}
+
+The bandwidth argument is a specialization of a local graph principle.
+Let $G$ be a graph on $n$ vertices, and let $\mathcal U_G(\eta)$ contain all
+real symmetric unit-diagonal matrices $A$ with $A_{ij}=0$ for nonedges and
+$\|A-I\|_2<\eta$. Extra allowed entries may be zero.
+
+\begin{theorem}[Tripartite packing lower bound]\label{thm:packing}
+Suppose $G$ contains vertex-disjoint complete tripartite subgraphs
+$K_{p_i,q_i,r_i}$, $1\le i\le t$, with all part sizes positive. Computing
+any one of the four targets in \eqref{eq:targets} exactly on
+$\mathcal U_G(\eta)$ requires
+\begin{equation}\label{eq:packing}
+ s\ge K_a^{-1}\brank_\C
+       \left(\bigoplus_{i=1}^t\MM_{p_i,q_i,r_i}\right)
+ \ge K_a^{-1}\sum_{i=1}^t(p_iq_ir_i)^{\omega/3}.
+\end{equation}
+The first inequality holds independently of any catalog premise.
+\end{theorem}
+\begin{proof}
+Put the rectangular gadgets \eqref{eq:gadget} on the disjoint tripartite
+subgraphs. Their variables occupy allowed off-diagonal entries. Theorem
+\ref{thm:local} at $I$ and Lemma~\ref{lem:cubic} prove the first inequality;
+the asymptotic sum inequality proves the second. If at least one product
+$p_iq_ir_i$ exceeds one, apply that inequality to the whole direct sum,
+including every scalar summand. If all products equal one, the tensor is
+diagonal of size $t$ and flattening gives the bound $t$. No additivity of
+arbitrary border-rank lower bounds is being used.
+\end{proof}
+
+\paragraph{A sharper shape-sensitive form.}
+The accepted asymptotic sum formula \cite[Theorem C]{sumformula} states
+\begin{equation}\label{eq:curved}
+ \arank_\C\left(\bigoplus_i\MM_{p_i,q_i,r_i}\right)
+ =\max_{u\in\mathcal A}\sum_i(p_iq_i)^{u_1}
+                (q_ir_i)^{u_2}(r_ip_i)^{u_3},
+\end{equation}
+where
+\[
+ \mathcal A=\left\{u\in\R_{\ge0}^3:
+ u_1+u_2+u_3-\left(u_1^{-1}+u_2^{-1}+u_3^{-1}\right)^{-1}\le1\right\},
+\]
+and the reciprocal expression is defined as zero if any $u_i=0$.
+Since asymptotic rank is at most complex border rank, the maximum on the
+right of \eqref{eq:curved}, divided by $K_a$, is a further lower bound for
+$s$ in Theorem~\ref{thm:packing}. This uses an additional accepted source
+result, beyond $\omega=9/4$ alone. For square shapes the common maximizing
+point is $u=(3/8,3/8,3/8)$, giving $\sum_i d_i^{9/4}$. Rectangular shapes
+can force a strictly larger bound than the volume-only sum.
+
+\begin{proposition}[Further scalar targets]\label{prop:spectral}
+On any neighborhood of $I$ where the target is defined, the packing lower
+bounds also hold for $F(A)=\psi(\det A)$ when $\psi$ is
+$C^3$ near one and $\psi'(1)\ne0$, and for $F(A)=\tr f(A)$ when $f$ is
+real analytic near one and $f'''(1)\ne0$. No general matching upper bound
+for an arbitrary such $f$ or $\psi$ is asserted.
+\end{proposition}
+\begin{proof}
+Every first directional derivative of the determinant in a gadget group
+vanishes at $I$. The mixed cubic of $\psi(\det A)$ is consequently
+$2\psi'(1)P$; the higher derivatives of $\psi$ contribute no mixed cubic
+term. For the spectral trace, analyticity gives a convergent local matrix
+power series. With $K=\alpha H_X+\beta H_Y+\gamma H_Z$, its cubic mixed
+coefficient is $[\alpha\beta\gamma](f'''(1)\tr(K^3)/6)=f'''(1)P$.
+These are nonzero scalar multiples of the
+same tensor, so Theorem~\ref{thm:local} applies.
+\end{proof}
+
+The qualification concerning $b=1$ is genuine for this generalization:
+take $f(x)=(x-1)^3$. Every unit-diagonal tridiagonal matrix has a bipartite
+off-diagonal graph, so $\tr f(A)=0$. Thus a nonzero third scalar derivative
+alone does not imply a bandwidth-one lower bound. The four named targets
+were handled separately in Section 4.
+
+\section{Reproducibility, scope, and further directions}
+
+The accompanying Python code is a reference implementation over exact
+rational numbers. It implements the eight-component jet algebra, direct
+sums of rectangular triangle and Gram gadgets, block Schur complements, and the
+backward inverse-diagonal recurrence. The verifier checks all four cubic
+identities, checks all five Gram mixed coefficients at nonzero rational
+base points, uses independent Leibniz expansion on small examples, and
+compares blocked determinants and inverse diagonal blocks with independent
+dense calculations on rational positive definite band matrices. It also
+checks the floor inequalities used in the bandwidth accounting and the
+triangle-free exceptional case. The machine-readable
+\texttt{verification.json} records the actual executed checks.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.59\linewidth}@{}}
+\toprule
+Artifact & Purpose\\
+\midrule
+\texttt{paper.tex}, \texttt{gram\_section.tex}, \texttt{paper.pdf} & Complete mathematical argument.\\
+\texttt{code/reference.py} & Exact jet arithmetic and reference block algorithms.\\
+\texttt{code/verify.py} & Independent finite identity and recurrence checks.\\
+\texttt{verification.json} & Recorded output, seed, and scope of the checks.\\
+\texttt{code/make\_figure.py} & Reproduce the exponent plot.\\
+\texttt{README.md}, \texttt{Makefile} & Reproduction instructions and status.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What the checks establish.}
+They test the finite reductions and recurrences. The code uses ordinary
+cubic dense multiplication, so its observed runtime is not a benchmark of
+the imported $9/4$ multiplication algorithm. The asymptotic lower bound is
+the mathematical proof above. No new Lean or other proof-assistant
+verification is claimed.
+
+\paragraph{Computational limits of the theorem.}
+Inputs range over an open set of real matrices and outputs are exact.
+Arbitrary bit operations, floor, digit extraction, interval precision
+management, or a unit-cost matrix-valued oracle are not part of the smooth
+scalar model. The result does not give an unconditional Turing-machine
+lower bound for rational input bit strings, nor a lower bound for
+approximation to a specified tolerance. It is a worst-case result for a
+class of independent-entry sparsity patterns, not a claim that every
+Toeplitz, circulant, or otherwise constrained banded family is equally
+hard. The finite computation-tree statement is deterministic; no
+expected-time randomized lower bound is asserted.
+
+\paragraph{Source comparison.}
+We inspected the main package index and the web catalog, then examined the
+matrix multiplication family, the exact asymptotic sum package, and
+related tensor-simulation packages. The adopted square exponent provides
+the numerical banded lower bound. The exact rectangular theorem supplies
+the Gram exponent, and the direct-sum theorem supplies the optional
+sparsity-pattern refinement. Existing fast banded arithmetic and classical
+automatic differentiation supply established tools. The new object is the
+local third-derivative transfer for exact scalar statistics, its
+bandwidth-matched consequence, and the rectangular Gram exponent. This
+precise separation avoids relabeling
+the classical upper-bound algorithm as a new discovery.
+
+\paragraph{Questions left open.}
+For graphs without large tripartite subgraphs, a useful higher-order
+analogue may require a different complexity measure; ordinary tensor rank
+does not control scalar circuits in all higher degrees. A quantitative
+version for approximate scalar outputs would need derivative control or
+another stability hypothesis, since uniform value error alone is
+insufficient. It would also be valuable to characterize which sparse
+patterns admit upper bounds matching the full rectangular packing
+functional in \eqref{eq:curved}, and to formalize the jet compiler and
+block identities independently of the adopted exponent theorem.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{catalog379}
+ProveIt web catalog, OpenAI family 379.6,
+\emph{The matrix multiplication exponent is nine fourths},
+Theorem \texttt{thm:square} and Corollary \texttt{cor:tight}.
+Accepted source claim, snapshot 1 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/84212edfe024cdd2fc755feff6429e866edf877b/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Pinned catalog statement}.
+Original source: \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{pinned manuscript introduction}.
+
+\bibitem{sumformula}
+ProveIt research package,
+\emph{The exact asymptotic sum formula for matrix multiplication},
+Theorem C and the square-block specialization (1 December 2026).
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/84212edfe024cdd2fc755feff6429e866edf877b/docs/theorems/packages/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{schonhage}
+A. Sch\"onhage, Partial and total matrix multiplication,
+\emph{SIAM Journal on Computing} 10 (1981), 434--455.
+\href{https://doi.org/10.1137/0210032}{doi:10.1137/0210032}.
+For an accessible precise restatement of the asymptotic sum inequality,
+see \href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.36/LIPIcs.CCC.2026.36.html}{\emph{Asymptotic Rank Speedup Theorems, Revisited}, Theorem 2 (CCC 2026)}.
+
+\bibitem{baur}
+W. Baur and V. Strassen, The complexity of partial derivatives,
+\emph{Theoretical Computer Science} 22 (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+
+\bibitem{eberly}
+W. Eberly, On efficient band matrix arithmetic, \emph{FOCS 1992}, 457--463,
+\href{https://doi.org/10.1109/SFCS.1992.267806}{doi:10.1109/SFCS.1992.267806}.
+Journal version: Fast parallel band matrix arithmetic,
+\emph{Information and Computation} 116 (1995), 117--127.
+
+\bibitem{pan}
+V. Y. Pan, I. Sobze and A. Atinkpahoun,
+On parallel computations with banded matrices,
+\emph{Information and Computation} 120 (1995), 237--250.
+\href{https://doi.org/10.1006/inco.1995.1111}{doi:10.1006/inco.1995.1111}.
+
+\bibitem{dietzfelbinger}
+M. Dietzfelbinger and S. Walzer,
+Efficient Gauss elimination for near-quadratic matrices with one short random
+block per row, with applications, \emph{ESA 2019}, Article 39.
+Page 3 records the classical $O(nL^{\omega-1})$ band-system bound.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2019.39}{doi:10.4230/LIPIcs.ESA.2019.39}.
+
+\bibitem{brand}
+C. Brand, P. Kaski and J. Wang,
+Partition rank and algebraic circuit lower bounds, \emph{ESA 2026}, Article 63.
+Theorem 1 states the classical rank-versus-trilinear-circuit comparison;
+its discussion explains the higher-degree limitation.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2026.63}{doi:10.4230/LIPIcs.ESA.2026.63}.
+\end{thebibliography}
+\end{document}

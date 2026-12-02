@@ -1,0 +1,801 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{url}
+\Urlmuskip=0mu plus 2mu
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\Gam}{\operatorname{Gamma}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\Normal}{\mathcal N}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Ti}{Ti_2}
+\title{Logarithmic displacement of a spectral quantile transition\\[0.35em]
+\large Sharp conditional laws, an exact critical window, and two spectra with different boundary limits}
+\author{Research assistance for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\hypersetup{pdftitle={Logarithmic displacement of a spectral quantile transition},pdfauthor={Research assistance for Vladimir Reshetnikov}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $X=\sum_jG_j/\gamma_j^p$, where the $G_j$ are independent gamma variables and the deterministic spectral count is regularly varying with index $\alpha<p$. We study $X$ conditioned to be small and to place a prescribed fraction of its mass unusually far along the spectrum. A two-band exponential tilt gives a total-variation crossover: an independent unit exponential records the quantile constraint, while the total slack has density $\varphi(y+\beta)/\Phi(-\beta)$ on $y\ge0$. We prove sharp relative probability estimates, including their prefactors, and an exponential boundary law when the multiplier tends to zero outside the critical window.
+
+For counts $N(T)=CT(\log(QT)-1)+O(\log(T+2))$, the median transition at leading-order cutoff $c_*=1.626121\ldots$ is displaced by $1.078835\ldots/\log(Qu)$. This displacement is much larger than the critical width. At the fixed cutoff $c_*u$, the total slack is exponential on a logarithmically enlarged scale; the half-normal law occurs at an implicitly defined corrected cutoff. A regularly spaced spectrum has a half-normal law at the same leading-order cutoff. Thus the regular-variation index and the leading phase diagram do not determine the boundary law. The results resolve specified finite-scale questions in the supplied ProveIt article. The probability theorems are unconditional under their explicit counting hypotheses; identification with reciprocal completed $L$-functions is a separate, stated application.
+\end{abstract}
+
+\tableofcontents
+
+\section{Problem, contribution, and scope}
+
+Imagine a collection of independent positive random contributions, with those indexed farther along a deterministic list receiving smaller weights. Requiring their sum to be exceptionally small changes the distribution of every contribution. Requiring, in addition, that half the remaining mass lie unusually far along the list imposes a second constraint. There are two possible responses: redistribute a total still close to the permitted maximum, or reduce the total itself. The transition between these responses is the subject of this paper.
+
+The motivating source is the ProveIt article section \emph{The Li heat semigroup and random laws built from zeros}, at the immutable revision specified in \cref{sec:provenance}. Its results \texttt{lih:thm:quantile} and \texttt{lih:thm:quantilecurv} give a large-deviation rate and a change in its curvature. Its question \texttt{ana:q:condlaw} asks for the law of the total slack at that transition, and for the limiting quantile probability at the earlier, typical cutoff~\cite{ProveIt}. The source explicitly distinguishes these questions from its already proved leading-order statements.
+
+We answer these questions through the following results.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \Cref{thm:crossover} gives the entire critical window in total variation and a sharp relative probability estimate. Its finite centering is expressed by exact sums.
+\item \Cref{thm:endpoint} gives a uniform boundary law even when its positive multiplier tends to zero. This case is needed for the literal fixed critical cutoff of a logarithmic spectrum.
+\item \Cref{thm:dirichlet} computes the logarithmic displacement, an all-orders implicit center, and the resulting exponential versus half-normal laws.
+\item \Cref{cor:nonuniversal} compares a regular grid with a logarithmic spectrum. They have the same regular-variation index and leading critical cutoff, but different boundary scales and different onset probabilities.
+\end{enumerate}
+
+The general techniques have substantial precedents. Weighted gamma large deviations were studied by Saulis~\cite{Saulis}; conditional principles for weighted random measures by Gozlan~\cite{Gozlan}; and small Gaussian ellipsoids and their conditional moments by Mayer-Wolf and Zeitouni~\cite{MWZ}. Local limits followed by geometric Laplace integration are used in sharp asymptotic probability estimates such as Kaufmann's~\cite{Kaufmann}. A complementary error function at a coalescing regular endpoint and saddle is a classical phenomenon~\cite[\S2.4(vi)]{DLMF}. We claim neither the invention of these methods nor novelty for the truncated Gaussian distribution itself. The contribution here is their complete application to this spectral quantile problem, with exact finite centering, relative prefactors, and the explicit logarithmic displacement that changes the answer at the nominal transition.
+
+The proofs below do not assume that all claims in the source repository are correct. They establish the stated probability results directly. No formal Lean verification is claimed, and the targeted literature comparison does not establish field-wide priority.
+
+\section{Spectral sums and exact tilted quantities}
+
+\subsection{The probability model}
+
+Let $0<\gamma_1\le\gamma_2\le\cdots$ tend to infinity, with repetitions allowed. Write
+\[
+ N(T)=\#\{j:\gamma_j\le T\}.
+\]
+Throughout Sections~2--6 assume that $N$ is regularly varying with index $\alpha>0$:
+\begin{equation}\label{eq:rv}
+ \frac{N(rT)}{N(T)}\longrightarrow r^\alpha\qquad(T\to\infty),\quad r>0.
+\end{equation}
+Fix $p>\alpha$ and $\theta>0$. Let $G_j$ be independent $\Gam(\theta,1)$ variables, with the second parameter denoting the rate, and put
+\begin{equation}\label{eq:XK}
+ X=\sum_j\frac{G_j}{\gamma_j^p},\qquad
+ K(t)=\theta\sum_j\log\left(1+\frac{t}{\gamma_j^p}\right).
+\end{equation}
+The convergence of $\sum_j\gamma_j^{-p}$ follows from \eqref{eq:rv}; hence $X<\infty$ almost surely and $\EE e^{-tX}=e^{-K(t)}$.
+
+For $0<x<\EE X$ define the \emph{exact saddle} $t=t_x>0$ by $K'(t)=x$. It exists uniquely, since $K'$ is continuous and strictly decreasing from $\EE X$ to zero. Set
+\begin{equation}\label{eq:scale}
+ u=t^{1/p},\qquad r_j=\gamma_j/u,\qquad n=N(u),\qquad M=tx,
+ \qquad T_j=\frac{tG_j}{\gamma_j^p}.
+\end{equation}
+Under the original law, $T_j$ has gamma rate $r_j^p$. All limits below are as $x\downarrow0$, equivalently $u\to\infty$.
+
+Fix $\tau\in(0,1)$ and a possibly varying cutoff $c=c_u>0$. Write
+\begin{equation}\label{eq:bands}
+ S_1=\sum_{r_j\le c}T_j,\qquad S_2=\sum_{r_j>c}T_j,
+ \qquad S=S_1+S_2=tX,\qquad D=\tau S-S_1.
+\end{equation}
+The spectral quantile is
+\[
+ H_\tau=\min\left\{\gamma_j:
+ \sum_{\gamma_i\le\gamma_j}\frac{G_i}{\gamma_i^p}\ge\tau X\right\}.
+\]
+Repeated ordinates are included together. The event of interest is exactly
+\begin{equation}\label{eq:event}
+ E_u=\{S\le M,\ D>0\}=\{X\le x,\ H_\tau>cu\}.
+\end{equation}
+The strict inequality causes no issue because the two independent band sums have continuous laws for large $u$.
+
+\subsection{The two-band tilt}
+
+Choose $a=a_u,b=b_u$ to solve
+\begin{equation}\label{eq:exact-saddle}
+ \theta\sum_{r_j\le c}\frac1{r_j^p+a}=\tau M,
+ \qquad
+ \theta\sum_{r_j>c}\frac1{r_j^p+b}=(1-\tau)M.
+\end{equation}
+Near the limiting critical point constructed below these roots exist uniquely, have $a>0$, and keep all rates positive. Let $\QQ_u$ be the probability law under which the $T_j$ remain independent gamma variables of shape $\theta$, with rates $r_j^p+a$ on the lower band and $r_j^p+b$ on the upper band. Thus
+\[
+ \EE_{\QQ_u}S_1=\mu_1=\tau M,\qquad
+ \EE_{\QQ_u}S_2=\mu_2=(1-\tau)M.
+\]
+Define
+\begin{align}
+ \lambda&=\tau a+(1-\tau)b,&\Delta&=a-b,\label{eq:multipliers}\\
+ V_1&=\theta\sum_{r_j\le c}(r_j^p+a)^{-2},&
+ V_2&=\theta\sum_{r_j>c}(r_j^p+b)^{-2},\label{eq:variances}\\
+ v&=\left(\frac{\tau^2}{V_1}+\frac{(1-\tau)^2}{V_2}\right)^{-1},&
+ \beta_u&=\lambda\sqrt v.\label{eq:vbeta}
+\end{align}
+The two multipliers have distinct roles: $\lambda$ weights the unused total allowance $M-S$, and $\Delta$ weights the quantile deficit $D$.
+
+For exact probabilities we need the convergent product
+\begin{align}
+ Z(a,b)&=\EE\exp(-aS_1-bS_2)\notag\\
+ &=\prod_{r_j\le c}\left(\frac{r_j^p}{r_j^p+a}\right)^\theta
+   \prod_{r_j>c}\left(\frac{r_j^p}{r_j^p+b}\right)^\theta,
+ & Z_0&=e^{-K(t)}.\label{eq:Z}
+\end{align}
+Negative $b$ is allowed, but only on the upper band, where $r_j^p+b>0$. The ordinary one-constraint tilt has every rate $r_j^p+1$; under it $S$ has mean $M$ and variance
+\begin{equation}\label{eq:sigma0}
+ \sigma_0^2=\theta\sum_j(1+r_j^p)^{-2}.
+\end{equation}
+
+\section{The limiting critical point}
+
+Let $\nu(\dd r)=\alpha r^{\alpha-1}\dd r$, and put
+\begin{equation}\label{eq:C1}
+ C_1=\int_0^\infty\frac{\nu(\dd r)}{1+r^p}
+ =\frac{\alpha\pi}{p\sin(\pi\alpha/p)},\qquad
+ A(c)=\frac1{C_1}\int_0^c\frac{\nu(\dd r)}{1+r^p}.
+\end{equation}
+The first, typical cutoff $c_0$ is the unique solution of $A(c_0)=\tau$.
+
+To define the second cutoff, write $k=\tau/(1-\tau)$ and let $A_\tau\in(0,1/k)$ be the unique solution of
+\begin{equation}\label{eq:Atau}
+ \int_0^1\frac{\nu(\dd r)}{r^p+A_\tau}
+ =k\int_1^\infty\frac{\nu(\dd r)}{r^p-kA_\tau}.
+\end{equation}
+Existence and uniqueness follow because the left side is strictly decreasing from infinity, while the right side is strictly increasing to infinity. Set
+\begin{align}
+ B_\tau&=-kA_\tau,\qquad
+ M_\tau=\int_0^1\frac{\nu(\dd r)}{r^p+A_\tau}
+       +\int_1^\infty\frac{\nu(\dd r)}{r^p+B_\tau},\notag\\
+ c_*&=(M_\tau/C_1)^{1/(p-\alpha)},\qquad
+ a_*=c_*^pA_\tau,\qquad b_*=c_*^pB_\tau.\label{eq:critical}
+\end{align}
+Scaling $r=cs$ shows that these quantities solve the two limiting boundary equations
+\begin{equation}\label{eq:lim-saddle}
+ \int_0^{c_*}\frac{\nu(\dd r)}{r^p+a_*}=\tau C_1,
+ \qquad
+ \int_{c_*}^\infty\frac{\nu(\dd r)}{r^p+b_*}=(1-\tau)C_1,
+ \qquad\tau a_*+(1-\tau)b_*=0.
+\end{equation}
+In particular $a_*>0$, $b_*>-c_*^p$, and $\Delta_*=a_*-b_*>0$. Define
+\begin{equation}\label{eq:UVH}
+ U_* =\int_0^{c_*}\frac{\nu(\dd r)}{(r^p+a_*)^2},\quad
+ V_* =\int_{c_*}^\infty\frac{\nu(\dd r)}{(r^p+b_*)^2},\quad
+ \mathcal H_* =\frac{\tau^2}{U_*}+\frac{(1-\tau)^2}{V_*}.
+\end{equation}
+
+\begin{proposition}[Location and derivative]\label{prop:critical}
+One has $c_*>c_0$. For $c$ near $c_*$ let $a(c),b(c)$ solve the limiting boundary equations obtained from \eqref{eq:lim-saddle} with cutoff $c$, and let $\lambda(c)=\tau a(c)+(1-\tau)b(c)$. Then
+\begin{equation}\label{eq:lambda-derivative}
+ \lambda'(c_*)=-\frac{(p-\alpha)C_1\mathcal H_*}{c_*}<0.
+\end{equation}
+For any $c_u\to c_*$, the exact roots in \eqref{eq:exact-saddle} satisfy
+\begin{equation}\label{eq:scales}
+ a_u\to a_*,\quad b_u\to b_*,\quad
+ \frac{M}{\theta n}\to C_1,\quad
+ \frac{V_1}{\theta n}\to U_*,\quad
+ \frac{V_2}{\theta n}\to V_*,\quad
+ \frac v{\theta n}\to\mathcal H_*^{-1}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $c>0$ and total parameter $s>0$, solve the integral mean equations with right sides $\tau s,(1-\tau)s$. Their roots are smooth wherever the rates are positive. Differentiating in $s$ gives
+\[
+ \partial_s\lambda(c,s)
+ =-\frac{\tau^2}{U_c(a)}-\frac{(1-\tau)^2}{V_c(b)}<0,
+\]
+where $U_c,V_c$ are the corresponding squared-denominator integrals. The solution of $\lambda=0$ has total
+\[
+ s_{\rm free}(c)=c^{\alpha-p}M_\tau
+ =C_1(c_*/c)^{p-\alpha}.
+\]
+At $c_0,s=C_1$, both roots are $1$, so $\lambda=1>0$. The free root therefore has $s_{\rm free}(c_0)>C_1$, implying $c_0<c_*$. Differentiating $\lambda(c,s_{\rm free}(c))=0$ at $c_*$ gives \eqref{eq:lambda-derivative}.
+
+For completeness, regular variation implies the convergence of the measures $n^{-1}\sum_j\delta_{\gamma_j/u}$ on compact intervals of $(0,\infty)$ to $\nu$. The required integrands are bounded near zero and decay at least as $r^{-p}$ at infinity. The mass below $\varepsilon$ is $O(\varepsilon^{\alpha/2})$ for large $u$, while a dyadic bound $N(ru)/N(u)\le C_\epsilon r^{\alpha+\epsilon}$ controls the tail for $\epsilon<p-\alpha$. Splitting at $\varepsilon$ and $R$ proves convergence of their integrals. The argument is uniform for parameters in a compact admissible neighborhood of $(c_*,a_*,b_*)$; moving cutoffs follow by bracketing between fixed neighboring cutoffs. Strict monotonicity brackets the exact roots between any two fixed nearby parameter values on opposite sides of their limiting roots. This proves their convergence and all statements in \eqref{eq:scales}.
+\end{proof}
+
+\begin{remark}[Attainability under regular variation]
+The forthcoming general theorem assumes an exact finite-saddle condition on $\beta_u$. Regular variation alone need not make every limiting $\beta$ attainable by a sharp cutoff: an ordinate can have multiplicity $o(n)$ that is nevertheless much larger than $\sqrt n$. In the quantitative counting setting of \cref{sec:log}, multiplicities are $O(\log u)$ and the complete stated cutoff window is attainable.
+\end{remark}
+
+\section{The two limiting laws and sharp probabilities}
+
+Let $\varphi$ and $\Phi$ denote the standard normal density and distribution function. For $\beta\in\RR$, define the probability distribution $\mathsf H_\beta$ on $[0,\infty)$ by
+\begin{equation}\label{eq:Hbeta}
+ h_\beta(y)=\frac{\varphi(y+\beta)}{\Phi(-\beta)}\ind_{\{y\ge0\}}.
+\end{equation}
+Thus $\mathsf H_0$ is half-normal, and $\mathsf H_\beta$ is a translated normal conditioned to be nonnegative. We write $\Longrightarrow_\TV$ for convergence in total variation, with distance $\sup_B|P(B)-Q(B)|$.
+
+\begin{theorem}[The finite critical window]\label{thm:crossover}
+Assume \eqref{eq:rv}, $c_u\to c_*$, and $\beta_u=\lambda\sqrt v\to\beta\in\RR$, with all finite quantities defined by \eqref{eq:exact-saddle}--\eqref{eq:sigma0}. Then
+\begin{equation}\label{eq:crossover-law}
+ \Law\left(\frac{M-S}{\sqrt v},\,\Delta D\given E_u\right)
+ \Longrightarrow_\TV \mathsf H_\beta\otimes\Exp(1).
+\end{equation}
+The components in the limit are independent. The sharp relative asymptotics are
+\begin{align}
+ \PP(E_u)&\sim Z(a,b)e^{\lambda M}
+ \frac{\sqrt v}{\Delta\sqrt{2\pi V_1V_2}}
+ e^{\beta_u^2/2}\Phi(-\beta_u),\label{eq:critical-prob}\\
+ \PP(H_\tau>c_uu\mid X\le x)
+ &\sim \frac{Z(a,b)}{Z_0}e^{(\lambda-1)M}
+ \frac{\sigma_0\sqrt v}{\Delta\sqrt{V_1V_2}}
+ e^{\beta_u^2/2}\Phi(-\beta_u).\label{eq:critical-conditional-prob}
+\end{align}
+The relative errors tend to zero along every such sequence. They are uniform when the remaining parameters stay in the fixed admissible neighborhood above and $\beta_u$ stays in a compact set.
+\end{theorem}
+
+\begin{theorem}[An active boundary with a vanishing multiplier]\label{thm:endpoint}
+Assume \eqref{eq:rv}, $c_u\to c_*$, $\lambda>0$, and $\lambda\sqrt v\to\infty$. Then
+\begin{equation}\label{eq:endpoint-law}
+ \Law\bigl(\lambda(M-S),\,\Delta D\mid E_u\bigr)
+ \Longrightarrow_\TV \Exp(1)\otimes\Exp(1),
+\end{equation}
+and
+\begin{align}
+ \PP(E_u)&\sim
+ \frac{Z(a,b)e^{\lambda M}}{2\pi\Delta\lambda\sqrt{V_1V_2}},\label{eq:endpoint-prob}\\
+ \PP(H_\tau>c_uu\mid X\le x)&\sim
+ \frac{Z(a,b)}{Z_0}e^{(\lambda-1)M}
+ \frac{\sigma_0}{\sqrt{2\pi}\Delta\lambda\sqrt{V_1V_2}}.
+ \label{eq:endpoint-conditional-prob}
+\end{align}
+The same conclusion holds for an admissible fixed limiting cutoff with positive limiting $\lambda$ and $\Delta$.
+\end{theorem}
+
+The crossover factor matches the endpoint formula because
+$e^{\beta^2/2}\Phi(-\beta)\sim(\sqrt{2\pi}\beta)^{-1}$ as $\beta\to+\infty$. This consistency is useful, but \cref{thm:endpoint} is proved separately; no unproved uniform extrapolation is used.
+
+\begin{remark}[Preserve the exact exponential factor]
+The finite sums and products in \eqref{eq:critical-conditional-prob} and \eqref{eq:endpoint-conditional-prob} are intentional. Replacing $a,b,M$ by leading asymptotics inside an exponential can destroy relative accuracy. These formulas give more information than a logarithmic large-deviation rate, while making their computational input explicit.
+\end{remark}
+
+\begin{figure}[tb]
+\centering
+\IfFileExists{figures/transition_profiles.pdf}{\includegraphics[width=0.91\textwidth]{figures/transition_profiles.pdf}}{}
+\caption{The limiting total-slack densities $h_\beta$. The half-normal at $\beta=0$ belongs to the correctly centered window. Positive $\beta$ concentrates mass near the boundary; negative $\beta$ shifts the preferred total into the feasible region.}
+\label{fig:profiles}
+\end{figure}
+
+\section{Proof of the two-band theorems}
+
+\subsection{A local limit with a uniform density bound}
+
+\begin{lemma}[Band densities]\label{lem:local}
+Let the cutoff and tilt parameters converge to an admissible point with positive limiting band variances. Under $\QQ_u$, let $q_i$ be the density of $S_i$. Then
+\begin{equation}\label{eq:local}
+ \sup_{z\in\RR}\left|
+ \sqrt{V_i}\,q_i(\mu_i+\sqrt{V_i}z)-\varphi(z)\right|\longrightarrow0,
+ \qquad \sup_s q_i(s)\le\frac C{\sqrt n}.
+\end{equation}
+The same bound holds uniformly if all rates in either band are increased by any $\delta$ in a fixed compact interval of $[0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+Write the gamma rates in one band as $\rho_j$. They are bounded below by a positive constant, and $V=\theta\sum\rho_j^{-2}\asymp n$. The centered standardized characteristic function has logarithm
+\[
+ \theta\sum_j\left[-\frac{iz}{\rho_j\sqrt V}
+ -\log\left(1-\frac{iz}{\rho_j\sqrt V}\right)\right]
+ =-\frac{z^2}{2}+O_z(n^{-1/2}).
+\]
+Indeed $\sum\rho_j^{-3}=O(n)$, since the inverse rates are uniformly bounded and their squared sum is $O(n)$. Thus the characteristic function tends pointwise to $e^{-z^2/2}$.
+
+Choose a closed positive-length interval strictly inside the rescaled band. It contains at least $cn$ indices, by regular variation, and their rates are bounded above and below. Therefore, for constants $A,B>0$ independent of $u$,
+\begin{equation}\label{eq:fourier-envelope}
+ |\widehat q_{\rm std}(z)|
+ =\prod_j\left(1+\frac{z^2}{V\rho_j^2}\right)^{-\theta/2}
+ \le(1+Az^2/n)^{-Bn}.
+\end{equation}
+For $|z|\le\sqrt n$ the right side is bounded by $e^{-Cz^2}$. For $|z|>\sqrt n$, split its exponent in half: one factor is at most $(1+A)^{-Bn/2}$, and the integral of the other factor is $O(\sqrt n)$. The tails are therefore uniformly integrable and tend to zero after a growing truncation. Fourier inversion gives \eqref{eq:local}. Increasing the rates by bounded $\delta\ge0$ preserves both the annulus bounds and variances of order $n$, uniformly, proving the final assertion.
+
+For the infinite upper band, the squared and cubed inverse-rate sums converge; finite truncations converge in $L^2$ and their characteristic products converge. The same integrable envelope passes to the limit, justifying inversion and the density statements.
+\end{proof}
+
+\begin{lemma}[Lower-tail density domination]\label{lem:domination}
+For the lower band, uniformly in $h\ge0$,
+\begin{equation}\label{eq:domination}
+ q_1(\mu_1-h)\le\frac C{\sqrt n}\exp\left(-\frac{h^2}{2V_1}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The density vanishes when $h>\mu_1$. Otherwise let $\delta=h/V_1$, which is bounded because $\mu_1=O(n)$ and $V_1\asymp n$. For $Z_1=S_1-\mu_1$,
+\begin{align*}
+ \log\EE_{\QQ_u}e^{-\delta Z_1}
+ &=\theta\sum_{\rm lower}
+ \left[\frac\delta{\rho_j}-\log\left(1+\frac\delta{\rho_j}\right)\right]
+ \le\frac{\delta^2V_1}{2}.
+\end{align*}
+Here $z-\log(1+z)\le z^2/2$ for $z\ge0$. The auxiliary tilt proportional to $e^{-\delta Z_1}$ increases all lower rates by $\delta$, so its density is at most $C/\sqrt n$ by \cref{lem:local}. Undo the tilt at $Z_1=-h$ to obtain
+\[
+ q_1(\mu_1-h)\le\frac C{\sqrt n}
+ \exp\left(\frac{\delta^2V_1}{2}-\delta h\right),
+\]
+which is \eqref{eq:domination}.
+\end{proof}
+
+This lemma supplies the needed control for negative $\beta$. Uniform convergence of central densities alone would not justify integration against the growing factor $e^{|\beta|y}$.
+
+\subsection{An exact change of variables}
+
+The product definition \eqref{eq:Z} gives
+\begin{equation}\label{eq:RN}
+ \frac{\dd\PP}{\dd\QQ_u}
+ =Z(a,b)e^{aS_1+bS_2}
+ =Z(a,b)e^{\lambda S-\Delta D}.
+\end{equation}
+On $E_u$, set $y=M-S\ge0$ and $z=D\ge0$. Then
+\[
+ S_1=\mu_1-\tau y-z,\qquad
+ S_2=\mu_2-(1-\tau)y+z,
+\]
+and the absolute Jacobian is one. Thus the original joint density on this positive quadrant, before normalizing, is exactly
+\begin{equation}\label{eq:exact-density}
+ Z(a,b)e^{\lambda M}e^{-\lambda y-\Delta z}
+ q_1(\mu_1-\tau y-z)q_2(\mu_2-(1-\tau)y+z).
+\end{equation}
+This identity is the core of all subsequent limit laws.
+
+\subsection{Critical scaling}
+
+\begin{proof}[Proof of \cref{thm:crossover}]
+Set $y=\sqrt v\,w$ and $z=e/\Delta$. The Jacobian is $\sqrt v/\Delta$. For fixed $w,e\ge0$, \cref{lem:local} and \eqref{eq:vbeta} imply
+\begin{multline}\label{eq:pointwise}
+ q_1(\mu_1-\tau\sqrt v\,w-e/\Delta)
+ q_2(\mu_2-(1-\tau)\sqrt v\,w+e/\Delta)\\
+ \sim\frac1{2\pi\sqrt{V_1V_2}}e^{-w^2/2}.
+\end{multline}
+The exponent is precisely $-w^2/2$, since
+$v(\tau^2/V_1+(1-\tau)^2/V_2)=1$. The $e$-dependent shifts divided by $\sqrt{V_i}$ tend to zero.
+
+By \cref{lem:domination}, the lower density in \eqref{eq:pointwise} is bounded by
+\[
+ \frac C{\sqrt n}\exp\left[-\frac{(\tau\sqrt v\,w+e/\Delta)^2}{2V_1}\right];
+\]
+the upper density is bounded by $C/\sqrt n$. After division by the natural density factor $1/n$, the integrand in \eqref{eq:exact-density} is bounded by
+\[
+ C\exp(Bw-cw^2-e)
+\]
+when $|\beta_u|\le B$, for fixed positive $c$. This is integrable on the positive quadrant. Dominated convergence applies, and
+\[
+ \int_0^\infty e^{-\beta w-w^2/2}\dd w
+ =\sqrt{2\pi}\,e^{\beta^2/2}\Phi(-\beta).
+\]
+This proves \eqref{eq:critical-prob}. The normalized joint densities converge pointwise to $h_\beta(w)e^{-e}$; both sides integrate to one. Scheff\'e's lemma proves total-variation convergence and independence. Compact uniformity follows from the same domination and the uniform local-limit argument, or by a subsequence contradiction.
+
+The ordinary tilt has mean $M$, variance $\sigma_0^2\asymp n$, and density $q_0$ satisfying the same local limit. Consequently
+\begin{equation}\label{eq:denominator}
+ \PP(X\le x)=Z_0e^M\int_0^\infty e^{-y}q_0(M-y)\dd y
+ \sim\frac{Z_0e^M}{\sqrt{2\pi}\sigma_0}.
+\end{equation}
+Dividing \eqref{eq:critical-prob} by \eqref{eq:denominator} gives \eqref{eq:critical-conditional-prob}.
+\end{proof}
+
+\subsection{Boundary scaling outside the critical window}
+
+\begin{proof}[Proof of \cref{thm:endpoint}]
+In \eqref{eq:exact-density} put $y=w/\lambda$ and $z=e/\Delta$. For fixed $w,e$, the shifts from both band means are $o(\sqrt{V_i})$, since $\lambda\sqrt v\to\infty$, $\Delta$ has a positive limit, and $V_i/v$ has a positive finite limit. Therefore their density product, divided by $(2\pi\sqrt{V_1V_2})^{-1}$, tends to one. By the density supremum bound in \cref{lem:local}, this quotient is uniformly bounded everywhere. The remaining integrable factor is $e^{-w-e}$. Dominated convergence proves \eqref{eq:endpoint-prob}; normalization and Scheff\'e's lemma prove \eqref{eq:endpoint-law}. Division by \eqref{eq:denominator} gives \eqref{eq:endpoint-conditional-prob}. The same proof requires only admissible positive limiting variances and $\Delta>0$, so it also applies to the stated fixed-cutoff case.
+\end{proof}
+
+\section{The first transition and its probability}
+
+At the first cutoff $c_0$, the quantile condition changes from typical to atypical under the small-total conditioning. It also requires finite centering.
+
+Use the ordinary tilt, whose rates are $r_j^p+1$, and for $c_u\to c_0$ put
+\begin{align}
+ \mu_1^0&=\theta\sum_{r_j\le c_u}(1+r_j^p)^{-1},\quad
+ V_1^0=\theta\sum_{r_j\le c_u}(1+r_j^p)^{-2},\quad
+ V_2^0=\sigma_0^2-V_1^0,\notag\\
+ s_0&=\sqrt{\frac{V_1^0V_2^0}{\sigma_0^2}},\qquad
+ \eta_u=\frac{\mu_1^0-\tau M}{s_0}.\label{eq:eta}
+\end{align}
+
+\begin{theorem}[The onset window]\label{thm:onset}
+If $c_u\to c_0$ and $\eta_u\to\eta\in\RR$, then
+\begin{equation}\label{eq:onset-prob}
+ \PP(H_\tau>c_uu\mid X\le x)\longrightarrow\Phi(-\eta).
+\end{equation}
+After both constraints are imposed,
+\begin{equation}\label{eq:onset-law}
+ \Law(D/s_0,\,M-S\mid E_u)
+ \Longrightarrow_\TV\mathsf H_\eta\otimes\Exp(1).
+\end{equation}
+If instead $\eta_u\to-\infty$ or $+\infty$, the probability in \eqref{eq:onset-prob} tends respectively to $1$ or $0$.
+\end{theorem}
+
+\begin{proof}
+Let $y=M-S$ and $z=(D+\mu_1^0-\tau M)/s_0$. Then
+\[
+ S_1=\mu_1^0-s_0z-\tau y,\qquad
+ S_2=M-\mu_1^0+s_0z-(1-\tau)y.
+\]
+Under $X\le x$ the joint density is proportional to $e^{-y}$ times the two ordinary tilted band densities, with Jacobian $s_0$. The local limit gives a standard normal density in $z$, because $s_0^2(1/V_1^0+1/V_2^0)=1$. The denominator is already known from \eqref{eq:denominator}, and $s_0\sigma_0/\sqrt{V_1^0V_2^0}=1$. Thus the normalized densities converge pointwise to $\varphi(z)e^{-y}\ind_{\{y\ge0\}}$, which integrates to one. Scheff\'e proves total variation.
+
+Now $D/s_0=z-\eta_u$. Translation continuity in $L^1$ and $\eta_u\to\eta$ give the joint limit of this variable and $M-S$. The event $D>0$ has limiting probability $\Phi(-\eta)>0$ and null limiting boundary. Restriction and renormalization preserve total variation and produce \eqref{eq:onset-law}. For divergent $\eta_u$, tightness of $z$ proves the final claim.
+\end{proof}
+
+\section{A logarithmic spectrum: the displacement and its consequences}\label{sec:log}
+
+We now assume a quantitative count, with fixed constants $C,Q>0$:
+\begin{equation}\label{eq:log-count}
+ N(T)=CT\bigl(\log(QT)-1\bigr)+O(\log(T+2))\qquad(T\to\infty).
+\end{equation}
+This is a deterministic hypothesis. It has regular-variation index $1$. Take $p=2$ and, unless otherwise stated, $\tau=1/2$. Write
+\begin{equation}\label{eq:ell}
+ \ell=\log(Qu),\qquad t=u^2.
+\end{equation}
+
+\subsection{The universal constants}
+
+Let $w\in(0,1)$ solve $\arctan(1/w)=\artanh w$. The left side decreases and the right side increases, with opposite endpoint orderings, so the root is unique. The formulas of \cref{sec:log} use
+\begin{equation}\label{eq:median-constants}
+ c_* =\frac{4\artanh w}{\pi w},\qquad a_*=c_*^2w^2,\qquad b_*=-a_*.
+\end{equation}
+For $\alpha=1,p=2$ these are exactly \eqref{eq:critical}, since
+\[
+ \int_0^c\frac{\dd r}{r^2+a}=\frac{\arctan(c/\sqrt a)}{\sqrt a},\qquad
+ \int_c^\infty\frac{\dd r}{r^2-a}=\frac{\artanh(\sqrt a/c)}{\sqrt a}
+ \quad(0<a<c^2).
+\]
+Let $U_*,V_*,\mathcal H_*$ be \eqref{eq:UVH} at these parameters. Further define
+\begin{align}
+ J_1&=\int_0^{c_*}\frac{\log r}{r^2+a_*}\dd r,&
+ J_2&=\int_{c_*}^\infty\frac{\log r}{r^2-a_*}\dd r,\notag\\
+ \kappa&=\frac12\left(\frac{J_1}{U_*}+\frac{J_2}{V_*}\right),&
+ \kappa_c&=\frac{\pi\mathcal H_*}{2c_*},&
+ c_1&=\frac\kappa{\kappa_c}.\label{eq:kappa}
+\end{align}
+Numerical values, with signs and enclosing intervals checked by the accompanying rational interval certificate, are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value, rounded for display\\
+\midrule
+$w$ & $0.734095513758912756$\\
+$c_*$ & $1.626121264897106316$\\
+$a_*$ & $1.424987314835869462$\\
+$U_*$ & $0.415796487966860313$\\
+$V_*$ & $0.192377805665273108$\\
+$\mathcal H_*$ & $1.900781886168414035$\\
+$\kappa$ & $1.980862579027484047$\\
+$\kappa_c$ & $1.836112268675451111$\\
+$c_1$ & $1.078835217661528963$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The essential sign is $\kappa>0$, and hence $c_1>0$. \Cref{sec:certificate} explains how the certificate proves it using rational operations and explicit series remainders.
+
+\subsection{A center accurate enough for the critical window}
+
+Define $(c_\ell,a_\ell)$ to be the unique solution near $(c_*,a_*)$, for sufficiently large $\ell$, of
+\begin{equation}\label{eq:corrected-center}
+ \int_0^{c_\ell}\frac{\ell+\log r}{r^2+a_\ell}\dd r=\frac{\pi\ell}{4},
+ \qquad
+ \int_{c_\ell}^\infty\frac{\ell+\log r}{r^2-a_\ell}\dd r=\frac{\pi\ell}{4}.
+\end{equation}
+These equations enforce the zero-multiplier condition at the level of the two-term counting approximation. They specify the center to every algebraic order in $1/\ell$ without requiring a truncated expansion.
+
+\begin{theorem}[Displacement and the two median laws]\label{thm:dirichlet}
+Under \eqref{eq:log-count}, let $X$ and $u$ be defined by the exact saddle, with $p=2$ and fixed $\theta>0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item The local solution in \eqref{eq:corrected-center} exists uniquely for all sufficiently large $\ell$, is analytic in $1/\ell$, and
+\begin{equation}\label{eq:center-expansion}
+ c_\ell=c_*+\frac{c_1}{\ell}+O(\ell^{-2}),\qquad c_1>0.
+\end{equation}
+\item At the fixed, leading-order cutoff $c_*u$,
+\begin{equation}\label{eq:fixed-law}
+ \Law\left(\frac\kappa\ell u^2(x-X),\ 2a_*D
+ \given X\le x,\ H_{1/2}>c_*u\right)
+ \Longrightarrow_\TV \Exp(1)\otimes\Exp(1),
+\end{equation}
+where $D=u^2(X/2-X_x(c_*))$ and $X_x(c)=\sum_{\gamma_j\le cu}G_j/\gamma_j^2$.
+\item Put
+\begin{equation}\label{eq:Lscale}
+ L_u=\sqrt{\frac{\theta C u\ell}{\mathcal H_*}},\qquad
+ c(u)=c_\ell+\frac z{\kappa_cL_u},\quad z\in\RR.
+\end{equation}
+At this cutoff,
+\begin{equation}\label{eq:corrected-law}
+ \Law\left(\frac{u^2(x-X)}{L_u},\ 2a_*D
+ \given X\le x,\ H_{1/2}>c(u)u\right)
+ \Longrightarrow_\TV \mathsf H_{-z}\otimes\Exp(1),
+\end{equation}
+with $D=u^2(X/2-X_x(c(u)))$. In particular the total slack is half-normal at $z=0$. The sharp probability formulas of \cref{thm:crossover,thm:endpoint} hold with their exact finite quantities in the respective cases.
+\end{enumerate}
+\end{theorem}
+
+The nominal critical cutoff and the actual critical window are separated by
+\[
+ c_\ell-c_*\asymp\ell^{-1},\qquad
+ \text{window width}\asymp(u\ell)^{-1/2}.
+\]
+Their ratio tends to infinity. This is why the literal fixed-cutoff answer in \eqref{eq:fixed-law} is exponential even though the correctly centered law is half-normal. An $O(\ell^{-m})$ bound for a finite truncation, for fixed $m$, does not establish the much greater accuracy required for the window; \eqref{eq:corrected-center} supplies that accuracy.
+
+\begin{figure}[tb]
+\centering
+\IfFileExists{figures/center_displacement.pdf}{\includegraphics[width=0.93\textwidth]{figures/center_displacement.pdf}}{}
+\caption{The corrected median cutoff and its leading-order limit. The logarithmic displacement dominates the shrinking critical width. The plot evaluates the implicit center; the proof uses the uniform counting estimate and the exact finite saddle.}
+\label{fig:center}
+\end{figure}
+
+\subsection{Uniform counting approximation}
+
+\begin{lemma}[Two-term sums]\label{lem:counting}
+Under \eqref{eq:log-count}, uniformly for $(c,a,b)$ in a compact admissible neighborhood of $(c_*,a_*,-a_*)$,
+\begin{align}
+ M&=\frac{\theta C\pi u\ell}{2}+O(\log u),\label{eq:M-log}\\
+ \theta\sum_{r_j\le c}\frac1{r_j^2+a}
+ &=\theta Cu\int_0^c\frac{\ell+\log r}{r^2+a}\dd r+O(\log u),\label{eq:sum-lower}\\
+ \theta\sum_{r_j>c}\frac1{r_j^2+b}
+ &=\theta Cu\int_c^\infty\frac{\ell+\log r}{r^2+b}\dd r+O(\log u).
+ \label{eq:sum-upper}
+\end{align}
+The corresponding statements hold for first derivatives with respect to $a$ and $b$, and for the squared-denominator variance sums. No derivative of the discrete sums with respect to $c$ is asserted.
+\end{lemma}
+
+\begin{proof}
+Write $R(T)=N(T)-CT(\log(QT)-1)$ for $T>0$, extended by $R(0)=0$. Enlarging its bound on a compact interval gives $|R(T)|\le C_R\log(T+2)$ for all $T\ge0$. For a smooth test function $f$ on a band, Stieltjes integration gives the main integral against $Cu(\ell+\log r)\dd r$, a cutoff boundary term $f(c)R(cu)$, and an integral of $f'(r)R(ur)$. The boundary term is $O(\log u)$. On $(0,1]$ the error factor is $O(\log u)$ and $f'$ is integrable; on $[1,\infty)$ use $\log(ur+2)\le\log(u+2)+\log(r+1)$ and the inverse-power decay of $f'$. This proves the uniform errors. The same estimates apply after differentiating in $a$ or $b$, whose neighborhoods keep all denominators uniformly separated from zero. For the full ordinary sum, use
+\[
+ \int_0^\infty\frac{\dd r}{1+r^2}=\frac\pi2,
+ \qquad \int_0^\infty\frac{\log r}{1+r^2}\dd r=0,
+\]
+the second identity following from $r\mapsto1/r$. This proves \eqref{eq:M-log}.
+\end{proof}
+
+\subsection{Proof of the displacement and the fixed-cutoff law}
+
+\begin{proof}[Proof of \cref{thm:dirichlet}]
+First consider the corrected continuum equations. Put $a=c^2w'^2$ and set
+\begin{align*}
+ L(w')&=\frac{\arctan(1/w')}{w'},&
+ R(w')&=\frac{\artanh w'}{w'},\\
+ J_L(w')&=\int_0^1\frac{\log y}{y^2+w'^2}\dd y,&
+ J_R(w')&=\int_0^1\frac{-\log y}{1-w'^2y^2}\dd y.
+\end{align*}
+With $s=1/\ell$, \eqref{eq:corrected-center} is equivalent to
+\begin{align}
+ (1+s\log c)(L-R)+s(J_L-J_R)&=0,\label{eq:IFT1}\\
+ (1+s\log c)(L+R)+s(J_L+J_R)&=\pi c/2.\label{eq:IFT2}
+\end{align}
+At $s=0,c=c_*,w'=w$, the first equation has zero $c$ derivative and nonzero $w'$ derivative $L'(w)-R'(w)<0$; the second has $c$ derivative $-\pi/2$. The implicit function theorem gives a unique real-analytic branch near that point. This is a local argument: the weight $\ell+\log r$ is signed near zero, so no global positive-density monotonicity is being assumed.
+
+For the first coefficient it is shorter to inspect the boundary saddle at fixed $c=c_*$. Divide \eqref{eq:sum-lower} and \eqref{eq:sum-upper} by $\theta Cu\ell$, and use \eqref{eq:M-log}. The exact equations become
+\begin{align*}
+ \int_0^{c_*}\frac{\dd r}{r^2+a}
+ +\frac1\ell\int_0^{c_*}\frac{\log r}{r^2+a}\dd r
+ &=\frac\pi4+O(1/u),\\
+ \int_{c_*}^\infty\frac{\dd r}{r^2+b}
+ +\frac1\ell\int_{c_*}^\infty\frac{\log r}{r^2+b}\dd r
+ &=\frac\pi4+O(1/u).
+\end{align*}
+Their derivatives in $a,b$ at the limiting roots are $-U_*,-V_*$. Taylor expansion and the uniform derivative bounds give
+\begin{align}
+ a&=a_*+\frac{J_1}{U_*\ell}+O(\ell^{-2})+O(1/u),\notag\\
+ b&=-a_*+\frac{J_2}{V_*\ell}+O(\ell^{-2})+O(1/u),\notag\\
+ \lambda&=\frac\kappa\ell+O(\ell^{-2})+O(1/u).
+ \label{eq:lambda-log}
+\end{align}
+The continuum derivative in \eqref{eq:lambda-derivative} is $-\kappa_c$. Hence the displacement needed to make the corrected continuum multiplier zero has first coefficient $c_1=\kappa/\kappa_c$, proving \eqref{eq:center-expansion}. The certificate in \cref{sec:certificate} establishes its positive sign.
+
+Since $n\sim Cu\ell$, \cref{prop:critical} gives $v\sim\theta Cu\ell/\mathcal H_*=L_u^2$. At the fixed $c_*$, \eqref{eq:lambda-log} implies $\lambda>0$ eventually and $\lambda\sqrt v\to\infty$. Apply \cref{thm:endpoint}. Replacing $\lambda$ by $\kappa/\ell$ and $\Delta$ by $2a_*$ preserves total-variation convergence, because these ratios tend to one and the limiting exponential densities are continuous under such dilations. This proves \eqref{eq:fixed-law}.
+
+Finally consider $c(u)$ in \eqref{eq:Lscale}. At $c_\ell$, the corrected continuum roots are $(a_\ell,-a_\ell)$, so their multiplier vanishes exactly. The error in \cref{lem:counting}, divided by $\theta Cu\ell$, is $O(1/u)$. The mean equations have uniformly nonzero parameter derivatives. Thus the exact multiplier differs from the smooth corrected continuum multiplier by $O(1/u)$, uniformly for nearby cutoffs. The latter has derivative $-\kappa_c+o(1)$. It follows that
+\[
+ \lambda L_u\longrightarrow-z,\qquad \frac v{L_u^2}\longrightarrow1.
+\]
+These estimates use uniform approximations to a smooth function, not differentiation of the stepwise cutoff sums. All cutoff jumps contribute only the same $O(1/u)$ error. Since $L_u/u\to0$, \cref{thm:crossover} applies and gives \eqref{eq:corrected-law}.
+\end{proof}
+
+\subsection{The nominal first cutoff}
+
+\begin{corollary}[The fixed typical cutoff has limiting probability one]\label{cor:first-log}
+Under \eqref{eq:log-count}, for every fixed $\tau\in(0,1)$ and $c_0=\tan(\pi\tau/2)$,
+\begin{equation}\label{eq:first-one}
+ \PP(H_\tau>c_0u\mid X\le x)\longrightarrow1.
+\end{equation}
+The finite center for a nondegenerate onset window is instead the local solution $\widehat c_{\tau,\ell}$ of
+\begin{equation}\label{eq:first-center}
+ \ell\arctan\widehat c_{\tau,\ell}
+ +\int_0^{\widehat c_{\tau,\ell}}\frac{\log r}{1+r^2}\dd r
+ =\frac{\tau\pi\ell}{2}.
+\end{equation}
+In particular, at this centered cutoff the probability tends to $1/2$.
+\end{corollary}
+
+\begin{proof}
+Let $J(c)=\int_0^c\log r/(1+r^2)\dd r$. It is negative for $0<c\le1$; it then increases strictly to $J(\infty)=0$, so it is negative at every finite $c>0$. At the fixed $c_0$, \cref{lem:counting}, with ordinary rates, gives
+\[
+ \mu_1^0-\tau M=\theta CuJ(c_0)+O(\log u).
+\]
+The fluctuation scale $s_0$ is of order $\sqrt{u\ell}$, so $\eta_u\to-\infty$. Apply \cref{thm:onset}. Equation \eqref{eq:first-center} has a unique local solution by its positive limiting derivative; at this cutoff the discrepancy of the exact mean is $O(\log u)=o(s_0)$, giving $\eta_u\to0$ and probability $1/2$.
+\end{proof}
+
+The first-center correction for the median was already developed in the source article~\cite[\texttt{ana:thm:medianheight}]{ProveIt}. The second-center correction and its changed fixed-cutoff law are the additional result proved here.
+
+\section{Same leading phase diagram, different boundary laws}
+
+\begin{corollary}[A concrete failure of boundary universality]\label{cor:nonuniversal}
+Fix $p=2$ and $\theta>0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item For a regularly spaced spectrum $\gamma_j=j/C$ with $C>0$, at the fixed median cutoff $c_*u$,
+\[
+ \Law\left(\frac{u^2(x-X)}{\sqrt{\theta Cu/\mathcal H_*}},\ 2a_*D
+ \given X\le x,H_{1/2}>c_*u\right)
+ \Longrightarrow_\TV\mathsf H_0\otimes\Exp(1).
+\]
+At the first nominal cutoff $u$, $\PP(H_{1/2}>u\mid X\le x)\to1/2$.
+\item For a spectrum satisfying \eqref{eq:log-count}, the same fixed median cutoff $c_*u$ has the logarithmically scaled exponential law \eqref{eq:fixed-law}; at the first nominal cutoff $u$ the probability tends to $1$.
+\end{enumerate}
+Both counting functions are regularly varying with index $1$ and have the same $c_0=1,c_*,a_*,b_*$ and limiting saddle equations after normalization by $N(u)$. Thus this leading information does not specify either boundary law.
+\end{corollary}
+
+\begin{proof}
+For the grid, $N(T)=CT+O(1)$. Stieltjes integration, now with a bounded remainder, gives all the band mean integrals with error $O(1)$ rather than $O(\log u)$. At the fixed $c_*$, the exact saddle roots differ from $(a_*,-a_*)$ by $O(1/u)$, so $\lambda=O(1/u)$ and $\lambda\sqrt v\to0$, with $v\sim\theta Cu/\mathcal H_*$. Apply \cref{thm:crossover}. At the first cutoff the ordinary mean discrepancy is $O(1)$ while $s_0\asymp\sqrt u$, and \cref{thm:onset} gives $1/2$. The logarithmic assertions are \cref{thm:dirichlet,cor:first-log}.
+\end{proof}
+
+The comparison is fully unconditional. A logarithmic spectrum can be constructed without using zeros of any function: choose an eventually increasing $F(T)=CT(\log(QT)-1)$ and take its inverse at successive sufficiently large integers, adding finitely many positive ordinates at the start. Its count differs from $F(T)$ by $O(1)$, which is stronger than \eqref{eq:log-count}.
+
+\begin{center}
+\begin{tabular}{@{}p{0.30\textwidth}p{0.29\textwidth}p{0.29\textwidth}@{}}
+\toprule
+Feature & Regular grid & Logarithmic count\\
+\midrule
+Regular-variation index & $1$ & $1$\\[2pt]
+Nominal median transition & $c_*u$ & $c_*u$\\[2pt]
+Law of total slack there & Half-normal & Exponential\\[2pt]
+Scale of $u^2(x-X)$ there & $\sqrt{\theta Cu/\mathcal H_*}$ & $\ell/\kappa$\\[2pt]
+Probability at first cutoff $u$ & $1/2$ & $1$\\[2pt]
+Actual second-window center & $c_*+O(1/u)$ & $c_\ell+O(1/u)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Arithmetic interpretation and limits of the claim}
+
+For the positive ordinates of zeta zeros, counted with multiplicity, the classical zero-counting formula has the form \eqref{eq:log-count} with $C=1/(2\pi)$ and $Q=1/(2\pi)$. The same form holds for fixed collections of Dirichlet factors with the corresponding degree and conductor parameters. Using positive imaginary parts as a deterministic list is possible without asserting a critical-line theorem. Identifying the gamma-sum Laplace transform with a reciprocal completed $L$-function additionally requires the appropriate paired critical-line factorization; that is the only point at which such a hypothesis enters this interpretation~\cite{ProveIt,Gao}.
+
+For example, under that identification for zeta and shape $\theta=1$, the exact saddle obeys $x\sim\ell/(4u)$ with $\ell=\log(u/(2\pi))$. The fixed-cutoff conclusion becomes
+\[
+ \frac{1.980862579\ldots}{\ell}\,u^2(x-X)
+ \Longrightarrow \Exp(1)
+ \quad\text{given }X\le x,\ H_{1/2}>1.626121264\ldots\,u.
+\]
+At the corrected cutoff, the scale is instead
+\[
+ L_u=\sqrt{\frac{u\ell}{2\pi\mathcal H_*}},
+ \qquad \frac{u^2(x-X)}{L_u}\Longrightarrow |\Normal(0,1)|.
+\]
+These are laws of the auxiliary independent gamma weights. They assert no randomness, independence, simplicity, or spacing law for the zeros themselves.
+
+The results are for a fixed spectrum and fixed $\theta,\tau,C,Q$. They provide no rate for the limiting total-variation errors and no uniformity in a growing conductor or growing number of factors. The numerical certificate proves constants and signs, not the probabilistic limit theorems; those are proved analytically above. The exact product formulas can be evaluated when a spectrum is sufficiently available, but we do not claim an efficient black-box zero-recovery algorithm or a solution of an unrelated named conjecture.
+
+\section{Certificates, reproducibility, and source map}\label{sec:certificate}
+
+\subsection{A finite certificate for the essential positive constants}
+
+The executable artifact \texttt{code/certify\_constants.py} uses only the Python standard library and outward interval bounds. Its purpose is to certify the signs and enclosures of the displayed constants without treating a floating-point quadrature as proof. The following identities reduce the task to convergent series with explicit remainders.
+
+First, Machin's identity and alternating arctangent series enclose
+\[
+ \pi=16\arctan(1/5)-4\arctan(1/239).
+\]
+The root equation for $w$ is equivalently
+\begin{equation}\label{eq:w-series}
+ 4\sum_{j\ge0}\frac{w^{4j+1}}{4j+1}=\pi.
+\end{equation}
+Its left side is strictly increasing. Truncation after index $m-1$ has positive remainder bounded by
+\[
+ \frac{4w^{4m+1}}{(4m+1)(1-w^4)}.
+\]
+Rational endpoint evaluations bracket the root. The series for $\artanh w$, with its geometric tail bound, then gives $c_*$ and $a_*$.
+
+For the logarithmic moments use
+\begin{equation}\label{eq:Ti}
+ \Ti(w)=\sum_{j\ge0}\frac{(-1)^jw^{2j+1}}{(2j+1)^2},\qquad
+ J_L(w)=-\frac{\Ti(w)}w+\frac\pi{2w}\log w,
+ \qquad J_R(w)=\sum_{j\ge0}\frac{w^{2j}}{(2j+1)^2}.
+\end{equation}
+To verify the middle identity, integration by parts gives
+$J_L(w)=-\Ti(1/w)/w$, and differentiating in $w$ shows
+$\Ti(1/w)=\Ti(w)-(\pi/2)\log w$. Logarithms themselves can be enclosed using
+\[
+ \log x=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1},\qquad
+ z=\frac{x-1}{x+1},\qquad |z|<1,
+\]
+with an explicit geometric remainder. Since $L(w)=R(w)=\artanh(w)/w$,
+\[
+ J_1=\frac{\log(c_*)L(w)+J_L(w)}{c_*},\qquad
+ J_2=\frac{\log(c_*)L(w)+J_R(w)}{c_*}.
+\]
+Finally elementary integration gives
+\begin{align*}
+ U_*&=c_*^{-3}\left[\frac1{2w^2(1+w^2)}+
+ \frac{\artanh w}{2w^3}\right],\\
+ V_*&=c_*^{-3}\left[\frac1{2w^2(1-w^2)}-
+ \frac{\artanh w}{2w^3}\right].
+\end{align*}
+These formulas enclose $\mathcal H_*,\kappa,\kappa_c,c_1$ by rational interval arithmetic. In particular an enclosure contained in $(1.9808,1.9809)$ for $\kappa$ proves the decisive positive sign. The broader interval is stated here only for readability; the accompanying output records more digits.
+
+\subsection{What the artifacts establish}
+
+The archive contains this editable LaTeX source and its compiled PDF, the constant certificate and its output, numerical evaluations of the implicit center, and the two figures. Numerical evaluations illustrate the formulas; the theorem proofs do not depend on sampled simulations. Rebuilding the paper requires a standard LaTeX installation. The certificate needs no external Python package. Plotting dependencies and commands are listed in the archive's README.
+
+\subsection{Pinned source and correspondence}\label{sec:provenance}
+
+The source snapshot is ProveIt commit
+\begin{center}\small\texttt{f97b6ebdf6dc82fee04aee619f87c4768b6f09e0}.\end{center}
+The relevant file is
+\begin{center}\small\texttt{Analysis/GeneralizedRiemannHypothesis/Article/sections/lih.tex}.\end{center}
+The following map makes the incremental contribution reviewable.
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.49\textwidth}@{}}
+\toprule
+Source item & Relation to this paper\\
+\midrule
+\texttt{lih:thm:quantile} & Supplies the motivating macroscopic transition; no use of its proof is needed for our local laws.\\[3pt]
+\texttt{lih:thm:quantilecurv} & Its curvature constant reappears as $\mathcal H_*$; the required derivative is derived in \cref{prop:critical}.\\[3pt]
+\texttt{lih:cor:quantileexplicit} & Gives the limiting median cutoff $c_*$; this paper derives its displacement and boundary distribution.\\[3pt]
+\texttt{ana:q:condlaw} & The stated finite-scale questions are answered by \cref{thm:dirichlet,cor:first-log,cor:nonuniversal}.\\[3pt]
+\texttt{ana:thm:medianheight} & Already contains the first-center issue for the ordinary median; we distinguish it from the new second-center issue.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The repository describes its merged article as a collection of reports rather than an independent mathematical verification. The present paper therefore states its hypotheses explicitly and includes the local limit, domination, and saddle calculations on which its conclusions depend.
+
+\begin{thebibliography}{99}
+\bibitem{ProveIt}
+ProveIt Contributors, \emph{Beyond the Riemann hypothesis for Dirichlet $L$-functions: consequences, transfers and limits}, section \emph{The Li heat semigroup and random laws built from zeros}, source revision \texttt{f97b6ebdf6dc82fee04aee619f87c4768b6f09e0}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/f97b6ebdf6dc82fee04aee619f87c4768b6f09e0/Analysis/GeneralizedRiemannHypothesis/Article/sections/lih.tex}.
+
+\bibitem{Gozlan}
+N. Gozlan, Conditional principles for random weighted measures, \emph{ESAIM: Probability and Statistics} \textbf{9} (2005), 283--306.
+\url{https://doi.org/10.1051/ps:2005016}.
+
+\bibitem{Saulis}
+L. Saulis, Large deviation theorems for weighted summation of Gamma-distribution random variables, \emph{Lietuvos matematikos rinkinys} \textbf{42}, special issue (2002), 714--718.
+\url{https://doi.org/10.15388/LMR.2002.33064}.
+
+\bibitem{MWZ}
+E. Mayer-Wolf and O. Zeitouni, The probability of small Gaussian ellipsoids and associated conditional moments, \emph{Annals of Probability} \textbf{21} (1993), no.~1, 14--24.
+
+\bibitem{Kaufmann}
+T. Kaufmann, Sharp asymptotics for $q$-norms of random vectors in high-dimensional $\ell_p^n$-balls, \emph{Modern Stochastics: Theory and Applications} \textbf{8} (2021), no.~2, 239--274.
+\url{https://doi.org/10.15559/21-VMSTA182}.
+
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions, \S2.4(vi), Other coalescing critical points; see also \S2.3(v), coalescing endpoint and saddle. Accessed December 1, 2026.
+\url{https://dlmf.nist.gov/2.4.vi}.
+
+\bibitem{Gao}
+F. Gao, J. Hannig, T.-Y. Lee, and F. Torcaso, Laplace transforms via Hadamard factorization, \emph{Electronic Journal of Probability} \textbf{8} (2003), paper no.~13.
+
+\bibitem{Cover}
+J. M. Van Campenhout and T. M. Cover, Maximum entropy and conditional probability, \emph{IEEE Transactions on Information Theory} \textbf{27} (1981), no.~4, 483--489.
+
+\bibitem{Chaintron}
+L.-P. Chaintron, G. Conforti, and J. Reygner, Gibbs principle with infinitely many constraints: optimality conditions and stability, arXiv:2410.20858 (2024).
+\url{https://arxiv.org/abs/2410.20858}.
+\end{thebibliography}
+\end{document}

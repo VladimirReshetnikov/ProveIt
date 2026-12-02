@@ -1,0 +1,61 @@
+FORMALIZATION ROADMAP (NOT A MACHINE-CHECKED PROOF)
+
+The mathematical proofs are in paper.pdf / paper.tex. No Lean, Rocq, or
+other formal verification is asserted. This file gives a concrete possible
+decomposition for a later formalization, without adding unproved declarations
+to the delivered theorem.
+
+1. FINITE GRAPH CONSTRUCTION
+   Vertex types: one hub for each (layer,index); binary-prefix vertices for
+   each (layer,index,neighbor-layer,prefix). The m=2^h constructor in code
+   fixes this type without searching for a graph.
+   Prove counts N=12m^2-3m, M=15m^2-6m, simplicity, connectivity and degree3.
+   Prove the recursive crossbar partition and exact outside-neighborhood
+   equality. This is a finite combinatorial theorem; positivity is not used.
+
+2. MATRIX IDENTITIES
+   Define Q=I+eta sum_e c_e b_e b_e^T over the reals.
+   Prove Q positive definite and I <= Q <= (1+12eta)I on the promise box.
+   Prove the inverse mixed derivative identity by formal coefficients in
+   R[u,v]/(u^2,v^2), avoiding an analytic power-series convergence argument.
+   Prove the normalized determinant derivative by the rank-one determinant
+   identity and identify it with eta b_e^T Q^-1 b_e.
+
+3. CIRCUIT REPRESENTATION
+   A typed finite DAG of affine, multiplication, and division nodes;
+   distinguish scalar-linear gates from counted gates.
+   Formalize the four coefficients (00,10,01,11) at a regular center.
+   Maintain one shared list of separated bilinear products, proving its
+   length at most twice the nonlinear gate count for all outputs together.
+   Formalize normalized reverse AD, with seed1/f and the two-update division
+   rule, proving total nonlinear count <=3s+1. Constants have zero adjoints.
+
+4. LIMIT AND BORDER-RANK INTERFACE
+   On each connected tree, use the orthogonal decomposition into constants
+   and their complement to prove (I+eta*t*L)^-1 ->11^T/d.
+   Pass this limit through a fixed finite matrix product.
+   The imported statement is geometric border_rank(MM_m)>=m^(9/4).
+   Prove correctness on a nonempty open real set gives a rational identity.
+   Prove the common regular locus of a finite circuit is dense and choose
+   regular centers approaching each finite degeneration center.
+   A Euclidean limit of rank<=r tensors lies in the corresponding complex
+   Zariski closure. This is a mathematical algebraic-geometry interface,
+   not a claim that border rank was computed numerically.
+
+5. ALGORITHM AND COST
+   Establish an elimination invariant: each call owns interior diagonals,
+   returns its determinant factor and a Schur update on exactly its parent
+   boundary. Prove children have no edges to siblings or distant ancestors.
+   Prove positivity of every pivot by the Schur-complement theorem.
+   Import matrix multiplication upper exponent9/4; derive dense inverse
+   and determinant costs by a separate two-block recursion.
+   Solve T(r)<=4T(r/2)+O(r^(9/4+theta)), then substitute N=Theta(m^2).
+
+6. FORESTS AND APPROXIMATION
+   Prove the forest identity via Cauchy-Binet and the unimodular minors of
+   tree incidence matrices. For approximation, prove entrywise positivity
+   and row sums of R and its powers, followed by finite Rademacher
+   expectation and a concentration theorem.
+
+The finite Python checks cover examples of items1,2,5,6. They are not a
+formalization of these quantified statements or of the imported premise.

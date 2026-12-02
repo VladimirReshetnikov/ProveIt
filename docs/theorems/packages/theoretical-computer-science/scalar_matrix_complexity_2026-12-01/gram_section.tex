@@ -1,0 +1,234 @@
+\section{A sharp law for rectangular Gram statistics}\label{sec:gram}
+
+Let $N\ge2$, $1\le r\le N$, and let the input be a real data matrix
+$X\in\R^{N\times r}$. Set $G(X)=I_r+X^\transpose X$. The positive
+definiteness of $G$ is automatic. On $\|X\|_2<\eta$ its eigenvalues lie
+in $[1,1+\eta^2)$, so its condition number is at most $1+\eta^2$. The
+input domain is an open ball in the \emph{data coordinates} $X$, not an
+open set of independently variable Gram entries.
+
+The accepted rectangular input is the following finite-shape statement
+\cite[Theorem \texttt{thm:inputR}]{sumformula}. For $x\ge y\ge z\ge0$ set
+\begin{equation}\label{eq:Omega}
+ \Omega(x,y,z)=x+y+
+ \frac{\max(0,(x+y)z-xy)^2}{4xyz},
+\end{equation}
+where the fraction is zero when $xyz=0$, and extend symmetrically to
+unsorted arguments. For positive integer dimensions $p,q,r$,
+\begin{equation}\label{eq:rectinput}
+ \arank_\C(\MM_{p,q,r})=\exp\Omega(\log p,\log q,\log r),
+\end{equation}
+and the corresponding rectangular arithmetic exponent is $\Omega$ over
+$\R$ as well. This is stronger than knowing only $\omega=9/4$.
+Define the finite-shape scale
+\begin{equation}\label{eq:Fscale}
+ \mathcal F(N,r)=Nr\exp\left(\frac{(\log r)^2}{4\log N}\right).
+\end{equation}
+All logarithms in this expression are natural.
+
+\begin{theorem}[Uniform rectangular Gram complexity]\label{thm:gram}
+Assume \eqref{eq:rectinput} and its corresponding multiplication algorithms.
+For any $\eta>0$, each of the following exact scalar computations on
+$\{X\in\R^{N\times r}:\|X\|_2<\eta\}$ has worst-case cost at least
+$c_a\mathcal F(N,r)$ in the bounded-arity $C^3$ finite-tree model:
+\begin{equation}\label{eq:gramtargets}
+ \det G(X),\quad \log\det G(X),\quad
+ (\det G(X))^{-1/2},\quad \tr(G(X)^{-1}),
+\end{equation}
+and the quartic polynomial
+\begin{equation}\label{eq:frame}
+ \Phi(X)=\|X^\transpose X\|_F^2
+ =\sum_{j,\ell=1}^r\left(\sum_{i=1}^N X_{ij}X_{i\ell}\right)^2.
+\end{equation}
+The constant $c_a>0$ is independent of $N,r,\eta$. For every fixed
+$\eps>0$, all five targets have algorithms using
+$O_\eps(\mathcal F(N,r)N^\eps)$ scalar operations, uniformly in
+$1\le r\le N$, with the final logarithm or square root when needed.
+
+Consequently, for $r=N^{\rho+o(1)}\le N$, $0\le\rho\le1$, the optimal
+exponent is
+\begin{equation}\label{eq:gramexp}
+ g(\rho)=1+\rho+\rho^2/4.
+\end{equation}
+The same lower bounds hold under the stronger promise $\|X\|_F<\eta$.
+\end{theorem}
+
+\begin{proof}[Lower bound and the data gadget]
+First take $2\le r\le N$. Put $k=\lfloor r/2\rfloor$ and $p=N-k$,
+so $p\ge k$. Fix $0<t<\eta$ and use independent variable matrices
+$U,V\in\R^{p\times k}$ and $W\in\R^{k\times k}$. Restrict the input
+to affine directions about the following base point:
+\begin{equation}\label{eq:Xgadget}
+ X(\alpha,\beta,\gamma)=
+ \begin{pmatrix}\alpha U&\beta V\\tI_k&\gamma W\end{pmatrix},
+ \qquad
+ X_0=\begin{pmatrix}0&0\\tI_k&0\end{pmatrix}.
+\end{equation}
+Append one zero column if $r$ is odd. There are $p+k=N$ rows and the
+base point has norm $t<\eta$. It therefore lies in the interior of the
+promised data domain. For a Frobenius-norm promise choose instead
+$0<t<\eta/\sqrt{k}$; the proof is otherwise identical.
+
+In $J=\R[\alpha,\beta,\gamma]/(\alpha^2,\beta^2,\gamma^2)$, the
+nontrivial part of the Gram matrix is exactly
+\begin{equation}\label{eq:gramjet}
+ G(X)=\begin{pmatrix}cI_k&C\\C^\transpose&I_k\end{pmatrix},
+ \quad c=1+t^2,\quad C=\alpha\beta U^\transpose V+t\gamma W.
+\end{equation}
+The usual variable diagonal terms vanish because they contain squared
+parameters. Write $P=\tr(U^\transpose V W^\transpose)$. Schur
+complementation gives
+\[
+ \det G=c^k\det(I_k-c^{-1}C^\transpose C),\qquad
+ \tr(C^\transpose C)=2t\alpha\beta\gamma P.
+\]
+Every entry of $C^\transpose C$ is a multiple of the square-zero
+element $\alpha\beta\gamma$. The mixed coefficients of the first three
+targets in \eqref{eq:gramtargets} are consequently
+\begin{equation}\label{eq:gramcoeff}
+ -2tc^{k-1}P,\qquad -\frac{2t}{c}P,\qquad tc^{-k/2-1}P.
+\end{equation}
+
+For the inverse trace, introduce $\lambda$ near one. The mixed
+coefficient of $\log\det(\lambda I_r+X^\transpose X)$ is
+\[
+ -\frac{2t}{\lambda(\lambda+t^2)}P.
+\]
+Differentiate in $\lambda$ at one and use
+$\partial_\lambda\log\det(\lambda I_r+X^\transpose X)
+=\tr((\lambda I_r+X^\transpose X)^{-1})$.
+Analyticity permits interchanging differentiation and coefficient
+extraction. The fourth target's mixed coefficient is
+\begin{equation}\label{eq:graminversecoeff}
+ \frac{2t(2+t^2)}{(1+t^2)^2}P.
+\end{equation}
+Finally $X^\transpose X$ in $J$ has diagonal blocks $t^2I_k,0$ and
+off-diagonal blocks $C,C^\transpose$. Thus
+\[
+ [\alpha\beta\gamma]\Phi(X)
+ =2[\alpha\beta\gamma]\tr(C^\transpose C)=4tP.
+\]
+The optional zero column changes none of these coefficients.
+
+All five coefficients are nonzero scalar multiples of $P$, which is
+precisely the tensor $\MM_{k,p,k}$ after transposing variable names.
+Theorem~\ref{thm:local}, applied in the $X$-coordinate domain at $X_0$,
+gives
+\begin{equation}\label{eq:gramfinite}
+ K_a s\ge\brank_\C(\MM_{k,p,k})\ge\arank_\C(\MM_{k,p,k}).
+\end{equation}
+This is a third-derivative argument about the data, not an assumption
+that a scalar answer reveals all Gram entries.
+
+To compare with \eqref{eq:Fscale} with a uniform constant, observe that
+$r\le3k$ and $N\le2p$. The tensor $\MM_{r,N,r}$ is a restriction of
+\[
+ \MM_{3k,2p,3k}\simeq\MM_{k,p,k}\otimes\MM_{3,2,3}.
+\]
+The last fixed tensor has ordinary rank at most $3\cdot2\cdot3=18$.
+Monotonicity and submultiplicativity of asymptotic rank yield
+\[
+ \mathcal F(N,r)=\arank_\C(\MM_{r,N,r})
+ \le18\arank_\C(\MM_{k,p,k})\le18K_a s.
+\]
+The equality is \eqref{eq:rectinput} specialized to $(r,N,r)$. This
+also handles $k=p=1$ without division by a vanishing logarithm.
+
+When $r=1$, each target is a nonlinear function of
+$\sum_{i=1}^N X_{i1}^2$ and depends on all $N$ inputs on an open set.
+The open-cell input-ancestor argument of Section 4 gives
+$\Omega_a(N)=\Omega_a(\mathcal F(N,1))$. Adjusting the constant for
+the finitely many smallest cases completes the uniform lower bound.
+\end{proof}
+
+\begin{proof}[Uniform upper bound]
+Put $\theta=\log r/\log N\in[0,1]$. The rectangular formula gives
+\[
+ \Omega(\theta,1,\theta)=g(\theta)
+ =1+\theta+\theta^2/4,\qquad
+ \mathcal F(N,r)=N^{g(\theta)}.
+\]
+For each \emph{fixed} shape parameter the source supplies a matrix
+multiplication algorithm with arbitrarily small positive exponent slack.
+We need uniformity as $r$ varies. Fix $\eps>0$, choose a finite rational
+grid on $[0,1]$ of mesh $\delta\le\eps/6$, including both endpoints,
+and choose one multiplication algorithm with slack at most $\eps/3$
+for each grid point. For the input dimensions choose the smallest grid
+point $\theta'\ge\theta$, and pad the short dimensions to
+$\lceil N^{\theta'}\rceil$. Since $g'(\theta)\le3/2$,
+\[
+ g(\theta')-g(\theta)\le3\delta/2\le\eps/4.
+\]
+There are only finitely many selected programs, so their constants are
+bounded by one constant depending on $\eps$. The shape choice can be
+made by integer dimension comparisons on the rational grid; it requires
+no oracle for matrix values or exact real logarithms. This computes
+$X^\transpose X$ in $O_\eps(\mathcal F(N,r)N^\eps)$ operations.
+
+Add $I_r$ and use dense positive definite determinant or inverse
+computation. Its cost with slack $\eps/3$ is
+$O_\eps(r^{9/4+\eps/3})$, and
+\[
+ g(\theta)-9\theta/4=(1-\theta)(4-\theta)/4\ge0.
+\]
+It is therefore absorbed in the same upper bound. Summing inverse
+diagonal entries or applying the final scalar primitive completes
+\eqref{eq:gramtargets}. For $\Phi$, square and sum the $r^2$ Gram
+entries instead; $r^2\le Nr\le\mathcal F(N,r)$. Reading the $Nr$
+input entries is also absorbed. These steps are valid on the whole
+input space, so imposing the small-norm promise does not affect them.
+
+Finally, if $r=N^{\rho+o(1)}\le N$, formula \eqref{eq:Fscale} is
+$N^{1+\rho+\rho^2/4+o(1)}$. At $\rho=0$ this gives exponent one;
+it is not a claim of $O(N)$ time when $r$ grows subpolynomially.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Data columns & Input exponent & Optimal scalar exponent & Schoolbook Gram product\\
+\midrule
+$N^{1/4}$ & $5/4$ & $81/64$ & $3/2$\\
+$N^{1/2}$ & $3/2$ & $25/16$ & $2$\\
+$N^{3/4}$ & $7/4$ & $121/64$ & $5/2$\\
+$N$ & $2$ & $9/4$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The base point in \eqref{eq:Xgadget} is deliberately nonzero. At $X=0$
+all five targets are even in $X$, and their cubic terms vanish. Moving
+to an arbitrarily small nonzero data matrix makes the third-order
+obstruction visible. The fact that its coefficient may be extremely
+small is harmless for exact rank, though it would matter for a
+numerical approximation theorem.
+
+\begin{corollary}[Factored low-rank perturbations and effective dimension]
+\label{cor:lowrank}
+From an $N\times r$ factor $X$, the four statistics in
+\eqref{eq:gramtargets} for the implicit matrix $I_N+XX^\transpose$
+have the same bounds as Theorem~\ref{thm:gram}. So does the ridge
+effective dimension
+\[
+ d_{\rm eff}(X)=\tr\bigl(X^\transpose X(I_r+X^\transpose X)^{-1}\bigr).
+\]
+The input representation is the factor $X$, not an explicitly listed
+$N\times N$ matrix.
+\end{corollary}
+\begin{proof}
+The two block eliminations of
+$\left(\begin{smallmatrix}I_N&X\\-X^\transpose&I_r\end{smallmatrix}\right)$
+give Sylvester's determinant identity
+$\det(I_N+XX^\transpose)=\det(I_r+X^\transpose X)$.
+The elementary inverse identity
+\[
+ (I_N+XX^\transpose)^{-1}
+ =I_N-X(I_r+X^\transpose X)^{-1}X^\transpose
+\]
+is verified by multiplication. Taking traces gives
+$\tr((I_N+XX^\transpose)^{-1})
+=N-r+\tr((I_r+X^\transpose X)^{-1})$.
+Also $d_{\rm eff}(X)=r-\tr(G(X)^{-1})$. These are equality or
+constant affine changes of the scalar targets, so the same algorithms
+and the same nonzero third-derivative tensors apply.
+\end{proof}

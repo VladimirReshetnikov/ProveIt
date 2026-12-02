@@ -1,0 +1,66 @@
+PROOF REVIEW AND CLAIM STATUS
+
+Status: complete written proofs of the new transfer, algorithm, and
+consequences, relative to the two explicitly imported catalog statements.
+
+IMPORTED, ACCEPTED AS REQUESTED
+  geometric border_rank(MM_m) >= m^(9/4), m>=2;
+  square matrix multiplication has arithmetic exponent9/4.
+Neither is independently checked by this package.
+
+PROVED IN THE PAPER
+  Explicit subcubic graph construction and spectral interval.
+  Mixed coefficient tensor rank at most2s, simultaneously for all outputs.
+  Normalized reverse differentiation in at most3s+1 nonlinear gates.
+  Inverse and normalized-gradient matrix-multiplication extraction.
+  Generic regular centers handle all possible intermediate circuit poles.
+  Determinant lower bound6s+2>=m^(9/4) and covariance lower2s>=m^(9/4).
+  Exact recursive boundary, front size at most4r, no accumulated ancestors.
+  Matching arithmetic upper exponent9/8 on dyadic m.
+  Positive weighted rooted-forest interpretation.
+  Exact preprocessing/query tradeoff.
+  Elementary simultaneous additive covariance approximation.
+
+SPECIFIC PITFALLS CHECKED
+  1. The promised matrices are genuinely uniformly conditioned. A bare
+     graph Laplacian would not imply this; the identity mass term does.
+  2. The scalar lower bound uses rational normalized derivatives, not an
+     uncomputable logarithm in a rational-only gate model.
+  3. AC probes use different incidence leaves; cluster averaging makes
+     the extraction independent of that choice.
+  4. The AA and CC diagonal mixed terms vanish, leaving precisely -2XY.
+  5. Input-box correctness is used before going outside the box. No
+     arbitrary circuit is evaluated at zero or infinity.
+  6. Border rank, rather than ordinary rank, is the imported limit invariant.
+  7. All derivative outputs share one bilinear-product list; no hidden
+     factor equal to the number of outputs appears.
+  8. Normalized reverse AD seeds with1/f once; it does not divide each
+     of the m^2 outputs separately.
+  9. Every elimination child communicates only with its present parent
+     separator. Boundary diagonals are assembled only once.
+ 10. Upper exponent9/8 permits any fixed epsilon>0; no claim of an exact
+     O(N^(9/8)) algorithm or a leading-orderTheta bound is made.
+ 11. Approximation is additive and explicitly distinct from exact arithmetic.
+ 12. All lower bounds concern functions of independent edge weights on an
+     open set, not one numerical instance or a precomputed unweighted graph.
+
+FINITE VERIFICATION
+  separators.json: exact graph/separator checks through m32; independent
+    dense versus recursive exact determinant and root inverse at m1,2.
+    Those elimination examples allow positive diagonal masses as an
+    additional algorithm check; the paper's main result fixes masses1.
+  transfer.json: exhaustive small forest sums, exact determinant derivative
+    identities, all64 entries of the m2 multiplication extraction tensor
+    from independent finite determinant differences, a symbolic7-vertex
+    tree inverse and its49 rational limits, full42-vertex finite-scale
+    inverse derivatives,24 quotient-jet identities, and exact Neumann
+    row-sum/remainder identities.
+  A seeded floating-point approximation demonstration is identified as
+    illustrative, not an asymptotic benchmark or rounding-error certificate.
+
+LIMITS
+  No formal Lean/Rocq proof is included.
+  No unrestricted Boolean or bit-complexity lower bound is claimed.
+  No result for every subcubic topology is claimed; the matching exponent
+    is for the explicit ordered family.
+  No exhaustive historical priority certification is claimed.

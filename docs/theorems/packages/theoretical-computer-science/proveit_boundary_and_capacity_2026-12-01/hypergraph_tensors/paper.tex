@@ -1,0 +1,553 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\operatorname{Q}}
+\newcommand{\Qt}{\widetilde{\operatorname{Q}}}
+\newcommand{\PR}{\operatorname{PR}}
+\newcommand{\rank}{\operatorname{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Min}{\operatorname{Min}}
+\newcommand{\capc}{\mathcal C}
+\newcommand{\GHZ}{\operatorname{GHZ}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{4pt}
+\title{The minimum spectral prices of hypergraph shares\\[3pt]
+\large Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds}
+\author{Prepared for Vladimir Reshetnikov with AI assistance}
+\date{December 1, 2026}
+\hypersetup{pdftitle={The minimum spectral prices of hypergraph shares},pdfauthor={Prepared for Vladimir Reshetnikov with AI assistance}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For any fixed finite collection of hyperedges on a set of parties, we identify the entire coordinatewise minimal boundary of their simultaneous prices in Strassen's global asymptotic spectrum of tensors over an arbitrary field. It is exactly the minimal boundary of the convex hull of nontrivial cut-incidence vectors plus the nonnegative orthant. The proof first determines the asymptotic subrank of every fully tagged direct sum of hypergraph GHZ networks over every field: its logarithm is an entropy maximization with a minimum-cut term, equivalently a convex log-sum-exp minimization over the cut polytope. A strictly convex exposing construction then produces global spectral points with every minimal price vector. The characterization is stronger than a statement about the convex hull of existing spectral points.
+
+The regularized extraction rate has a certified approximation algorithm requiring one nonnegative hypergraph minimum cut per iteration. We also determine the first finite-copy activation exactly, and prove a sufficient cut-competition criterion that excludes the asymptotic endpoint for every finite exactly returned catalyst. For the direct sum of the $q$-level shares on all $r$-subsets of $k$ parties, $2\le r<k$, these results give
+\[
+\Qt(X)=\binom{k}{r}q^{r/k},\qquad
+\Q_{\rm cat}(X^{\otimes s})=
+\left\lceil\left(\binom{k}{r}q^{r/k}\right)^s\right\rceil-1.
+\]
+We prove a characteristic-independent version of the classical hypergraph extraction argument using formal coefficient extraction, then use diagonal partition rank and Strassen duality. No recent unverified matrix-multiplication or Riemann-hypothesis claim is an input.
+\end{abstract}
+
+\paragraph{Scope and novelty.}
+This is a proposed research extension with complete mathematical deductions and a bounded source audit, not a certification of historical priority. The motivating ProveIt tree-network result and its symmetric-tree catalytic endpoint are prior work. We extend its all-party extraction problem to arbitrary hypergraphs over every field and identify their minimal global spectral prices. The related catalogued finite graph-mixture formulas have a two-terminal wire as target, and do not solve this all-party problem. The new manuscript is not machine-formalized. The exact mathematical inputs and comparison appear in Section~\ref{sec:context}.
+
+\tableofcontents
+
+\section{Objects, targets, and the main formula}
+
+Let $V$ be a finite set of $k\ge2$ parties. Let $\F$ be an arbitrary field. All tensors and local linear maps are over $\F$; the complex case supplies the quantum interpretation. A restriction $T\ge S$ means that a product of one linear map at each party sends $T$ to $S$. Write
+\[
+\Delta_V(h)=\sum_{i=1}^{h}e_i^{\otimes k},\qquad
+\Q(T)=\max\{h:T\ge\Delta_V(h)\}.
+\]
+For a nonzero tensor the asymptotic subrank is
+\[
+\Qt(T)=\lim_{n\to\infty}\Q(T^{\otimes n})^{1/n}.
+\]
+The limit exists by supermultiplicativity and the finite-dimensional upper bound. Over $\C$, this is the exponential rate of exact all-party GHZ extraction by stochastic local operations with nonzero success probability. There is no claim about a lower bound on that probability.
+
+Fix a nonempty finite hyperedge set $E$, with $e\subseteq V$ and $2\le|e|\le k$ for each $e\in E$. Repeated copies of the same subset may either be kept as separate edge coordinates or combined by multiplying their dimensions. Define
+\[
+W_e(d)=\left(\sum_{i=1}^{d}\bigotimes_{v\in e}e_i^{(v,e)}\right)
+\otimes\left(\bigotimes_{v\notin e}1_v\right),\qquad
+G_E(d)=\bigotimes_{e\in E}W_e(d_e).
+\]
+At the end, factors at the same party are grouped together. A dimension of one means that an edge provides no nontrivial share.
+
+For modes $j=1,\ldots,s$, let $a_j\ge1$ and $d_{je}\ge1$ be integers. Our source is the fully tagged direct sum
+\begin{equation}\label{eq:source}
+X=\bigoplus_{j=1}^{s}a_j\cdot G_E(d_j).
+\end{equation}
+Here $a\cdot T$ denotes the direct sum of $a$ copies of $T$. Every party retains the mode and copy label. An untagged sum in fixed spaces, or a classical probabilistic mixture of density matrices, is a different object.
+
+Let $\capc$ contain one representative of each nontrivial bipartition of $V$. For $C\in\capc$, set
+\[
+\delta_C(e)=
+\begin{cases}1,&e\cap C\ne\varnothing\text{ and }e\setminus C\ne\varnothing,\\
+0,&\text{otherwise}.
+\end{cases}
+\]
+The two convex sets used below are
+\begin{equation}\label{eq:cutsets}
+K_E=\conv\{\delta_C:C\in\capc\},\qquad
+P_E=K_E+\R_{\ge0}^{E}.
+\end{equation}
+Thus $P_E$ is an upper-closed rational polyhedron. Put $c_{je}=\log d_{je}$, with natural logarithms, and $H(p)=-\sum_jp_j\log p_j$.
+
+\begin{theorem}[Exact rate for arbitrary tagged hypergraph networks]\label{thm:rate}
+For the source \eqref{eq:source},
+\begin{align}
+\log\Qt(X)
+&=\max_{p\in\Delta_s}\left[
+H(p)+\sum_jp_j\log a_j+
+\min_{C\in\capc}\sum_{j,e}p_jc_{je}\delta_C(e)\right]\label{eq:primal}\\
+&=\min_{\alpha\in K_E}
+\log\left(\sum_j a_j\prod_e d_{je}^{\alpha_e}\right).
+\label{eq:dual}
+\end{align}
+All extrema are attained. The minimum in \eqref{eq:dual} is unchanged if $K_E$ is replaced by $P_E$.
+\end{theorem}
+
+The minimum cut is taken over all nontrivial party bipartitions, not just cuts isolating one party. The formula is an exact regularized result. It does not assert that each finite tensor power attains its partition-rank upper bound; for cyclic networks such an assertion would require an additional argument.
+
+\section{Proof of the extraction formula}
+
+\subsection{The precise classical inputs}
+
+We use two established results, and make one field extension explicit. Vrana--Christandl's complex hypergraph GHZ theorem~\cite[Theorem~1]{VC17} gives asymptotic subrank $2^{\lambda}$ for a binary multihypergraph with minimum cut $\lambda$. We do not simply quote that theorem over arbitrary fields. Instead, we use their integer orthogonal representation~\cite[Theorem~3]{VC17} and supply the coefficient-extraction argument below. This avoids interpolation over a field with too few elements.
+
+Second, partition rank $\PR(T)$ is the smallest number of summands factoring across nontrivial bipartitions; the bipartition may vary between summands. It is restriction-monotone and subadditive. Naslund's diagonal lemma~\cite[Lemma~11]{Naslund} gives $\PR(\Delta_V(h))=h$. Consequently
+\begin{equation}\label{eq:prbound}
+\Q(T)\le\PR(T)\le\min_{C\in\capc}\operatorname{rank}(\operatorname{Flat}_C T).
+\end{equation}
+For $k=2$ these are the ordinary matrix-rank statements.
+
+\begin{lemma}[Formal coefficient extraction over every field]\label{lem:coefficients}
+Suppose $T$ and $S$ are nonzero $k$-party tensors over $\F$, $\Q(T)\ge2$, and polynomial local maps satisfy
+\[
+(A_1(z)\otimes\cdots\otimes A_k(z))T=z^aS+O(z^{a+1})
+\]
+as a formal polynomial identity. Then $\Qt(T)\ge\Qt(S)$, over every field, including finite fields. The same conclusion holds for Laurent-polynomial maps after shifting each map by a power of $z$.
+\end{lemma}
+\begin{proof}
+Let $D_i$ be the degree of $A_i$. Write
+$A_i(z)^{\otimes n}=\sum_{u=0}^{nD_i}z^uB_{i,u}$, where the coefficient maps $B_{i,u}$ are defined over $\F$. The coefficient of $z^{an}$ in the $n$th power of the displayed identity is exactly $S^{\otimes n}$. Therefore
+\[
+S^{\otimes n}=\sum_{u_1+\cdots+u_k=an}
+(B_{1,u_1}\otimes\cdots\otimes B_{k,u_k})T^{\otimes n}.
+\]
+There are at most $\prod_{i=1}^{k-1}(nD_i+1)$ terms, since the final index is determined by the others. A sum of $M$ local restrictions is a restriction of the fully tagged direct sum $M\cdot T^{\otimes n}$. Thus $\Delta_V(M_n)\otimes T^{\otimes n}\ge S^{\otimes n}$ for some $M_n=O(n^{k-1})$, with constants depending on the fixed polynomial maps. Since $T\ge\Delta_V(2)$, at most $\lceil\log_2M_n\rceil$ extra copies of $T$ supply the tag. We obtain
+\[
+\Q\bigl(T^{\otimes(n+O(\log n))}\bigr)\ge\Q(S^{\otimes n}).
+\]
+Taking roots proves the claim. This argument uses formal coefficient maps, not evaluation at field elements; it has no restriction on the characteristic or the number of elements of $\F$.
+\end{proof}
+
+\begin{proposition}[Hypergraph minimum cut is field-independent]\label{prop:field}
+Let $H$ be a finite multihypergraph with binary shares and minimum cut $\lambda$. Over every field,
+\[
+\Qt\left(\bigotimes_{e\in E(H)}W_e(2)\right)=2^\lambda.
+\]
+\end{proposition}
+\begin{proof}
+The upper bound is the cut-flattening rank. If $\lambda=0$, this upper bound is one and the tensor is nonzero, so equality follows. Write $m=|E(H)|$ and $d=m-\lambda$. If $d=0$, every edge is the full party set: otherwise a singleton cut outside a proper edge would cross at most $m-1$ edges. The product is then a diagonal of dimension $2^m$.
+
+Suppose $1\le d<m$. The classical geometric input~\cite[Theorem~3]{VC17} supplies integer vectors $c_e\in\mathbb Z^d$ with two properties: $c_e\cdot c_f=0$ for disjoint hyperedges, and any at most $d$ of the vectors are linearly independent over $\mathbb Q$. For edge labels $i_e\in\{0,\ldots,q-1\}$, the vector $\sum_ec_ei_e$ takes at most $Cq^d$ values, for a constant $C$ depending on the fixed integer vectors. For example, if $B=\max(1,\max_h\sum_e|(c_e)_h|)$, one may take $C=(2B+1)^d$. Some fiber
+\[
+\mathcal A_g=\{i:\sum_ec_ei_e=g\}
+\]
+has size $R\ge q^{m-d}/C=q^\lambda/C$.
+
+Consider the nonnegative integer exponent
+$E(i)=\|\sum_ec_ei_e-g\|^2$. In its expansion, a cross term involving $i_ei_f$ can be nonzero only when $e$ and $f$ meet. Assign that term to a party in their intersection, each single-edge term to a party incident with the edge, and the constant term to any party. This expresses $E(i)$ as a sum of integer functions, one of the incident labels at each party. The corresponding local diagonal Laurent-monomial maps multiply the coefficient of each support term by $z^{E(i)}$. Their leading coefficient is exactly the sum over $\mathcal A_g$.
+
+That coefficient is a diagonal after local relabelling. Indeed, two fiber elements agreeing on every edge incident to a party can differ on at most $m-\deg(v)\le m-\lambda=d$ edges. Linear independence of the corresponding $c_e$ forces them to be equal. Hence the local label at each party uniquely identifies the fiber element. Every surviving diagonal coefficient is one. The construction is a formal identity with integer exponents and coefficients zero and one, so it holds over every field; exponents are not reduced modulo the characteristic.
+
+For each fixed $q\ge2$, the connected network $G_H(q)$ restricts to $\Delta_V(q)$ by equating labels. Lemma~\ref{lem:coefficients} now gives $\Qt(G_H(q))\ge R$. Take $q=2^u$, so $G_H(q)$ is the $u$th power of the binary network. Thus its logarithmic rate is at least $\lambda-(\log_2C)/u$. Let $u\to\infty$. The coefficient-extraction limit for fixed $q$ precedes this last limit, so no uniform bound on degeneration degrees as $q$ grows is required.
+\end{proof}
+
+\begin{lemma}[Weighted hypergraph minimum cut]\label{lem:weighted}
+For every positive integer vector $d$,
+\[
+\log\Qt(G_E(d))=\min_{C\in\capc}\sum_e\delta_C(e)\log d_e.
+\]
+The right side is zero when the hyperedges with $d_e>1$ are disconnected.
+\end{lemma}
+\begin{proof}
+Across cut $C$, the flattening rank is exactly $\prod_e d_e^{\delta_C(e)}$, giving the upper bound. For an integer $L\ge1$, put $b_e=\lfloor L\log_2d_e\rfloor$. The binary network with $b_e$ parallel copies of each $e$ restricts from $G_E(d)^{\otimes L}$, since $2^{b_e}\le d_e^L$. Proposition~\ref{prop:field} gives
+\[
+L\log_2\Qt(G_E(d))\ge
+\min_C\sum_e\delta_C(e)\lfloor L\log_2d_e\rfloor.
+\]
+Divide by $L$ and let $L$ tend to infinity. The error is at most $|E|/L$, uniformly over cuts. This proves the lower bound. A disconnected nonzero tensor has a rank-one flattening, which covers that case as well.
+\end{proof}
+
+\subsection{The upper bound needs partition rank}
+
+For a type $n_1+\cdots+n_s=n$, expansion of $X^{\otimes n}$ gives
+\[
+\binom{n}{n_1,\ldots,n_s}\prod_j a_j^{n_j}
+\]
+separate copies of the network whose edge dimensions are $\prod_jd_{je}^{n_j}$. Subadditivity of partition rank and \eqref{eq:prbound} imply
+\begin{equation}\label{eq:Bn}
+\Q(X^{\otimes n})\le\PR(X^{\otimes n})\le B_n,
+\end{equation}
+where
+\[
+B_n=\sum_{\sum_jn_j=n}\binom{n}{n_1,\ldots,n_s}
+\prod_j a_j^{n_j}
+\exp\left(\min_C\sum_{j,e}n_jc_{je}\delta_C(e)\right).
+\]
+If $\Phi$ is the maximum in \eqref{eq:primal}, the elementary bound $\binom n{n_1,\ldots,n_s}\le e^{nH(n_1/n,\ldots,n_s/n)}$ and at most $(n+1)^s$ types give $B_n\le(n+1)^se^{n\Phi}$. Hence $\log\Qt(X)\le\Phi$.
+
+\subsection{A fixed rational type proves the matching lower bound}
+
+Fix $p_j=\ell_j/\ell$ with nonnegative integer $\ell_j$ and $\sum_j\ell_j=\ell$. Set
+\[
+T=\bigotimes_jG_E(d_j)^{\otimes\ell_j}.
+\]
+In $X^{\otimes N\ell}$, select all mode sequences with counts $N\ell_j$. Each selected block is isomorphic to $T^{\otimes N}$. Independently restrict every block to a largest diagonal and use disjoint output labels. This gives
+\[
+\Q(X^{\otimes N\ell})\ge
+\binom{N\ell}{N\ell_1,\ldots,N\ell_s}
+\prod_j a_j^{N\ell_j}\Q(T^{\otimes N}).
+\]
+Taking logarithms, dividing by $N\ell$, and letting $N\to\infty$, Stirling's formula and Lemma~\ref{lem:weighted} give the bracket in \eqref{eq:primal}. Rational types are dense, and that bracket is continuous. Taking the supremum proves equality. In particular, no uniform convergence theorem for a changing family of network tensors is being silently assumed: the type is fixed before its copy number tends to infinity.
+
+\subsection{Convex duality without a hidden spectral assumption}
+
+Write
+\[
+f(\alpha)=\log\sum_j a_j e^{c_j\cdot\alpha}.
+\]
+The Gibbs variational identity says
+\[
+f(\alpha)=\max_{p\in\Delta_s}\left[H(p)+\sum_jp_j\log a_j+
+\sum_jp_j c_j\cdot\alpha\right].
+\]
+Minimizing the bracket over $K_E$ gives the cut minimum in \eqref{eq:primal}, so weak duality gives $\Phi\le\min_{K_E}f$.
+
+For the reverse inequality choose a minimizer $\alpha^*$ and put
+\[
+p_j^*=\frac{a_je^{c_j\cdot\alpha^*}}{\sum_i a_ie^{c_i\cdot\alpha^*}},\qquad
+g=\sum_jp_j^*c_j=\nabla f(\alpha^*).
+\]
+The first-order condition is $g\cdot\delta_C\ge g\cdot\alpha^*$ for every cut. Since $\alpha^*$ is a convex combination of the cut vectors, equality holds for every cut given positive weight in that combination, and $\min_Cg\cdot\delta_C=g\cdot\alpha^*$. The Gibbs identity at $p^*$ gives the required reverse inequality. Finally $c_{je}\ge0$, so $f$ is coordinatewise nondecreasing and its minimum over $P_E=K_E+\R_{\ge0}^E$ is unchanged. This completes the proof of Theorem~\ref{thm:rate}.
+
+\section{The complete minimal boundary of global spectral prices}
+
+A global spectral point $F$ on $V$-party tensors over $\F$ is additive on direct sums, multiplicative on tensor products, monotone under local restriction, and normalized by $F(\Delta_V(h))=h$. Let $\mathfrak S_V$ be the set of all such points and define
+\[
+\alpha_e(F)=\log_2F(W_e(2)),\qquad
+\mathcal E_E=\{(\alpha_e(F))_{e\in E}:F\in\mathfrak S_V\}.
+\]
+The inequalities $1\le W_e(2)\le\Delta_V(2)$ imply $0\le\alpha_e(F)\le1$. Comparing powers of $d$ with adjacent powers of two proves
+\begin{equation}\label{eq:wirepower}
+F(W_e(d))=d^{\alpha_e(F)}\quad(d\ge1).
+\end{equation}
+For a partially ordered set of vectors, $\Min$ denotes the elements for which no distinct element is coordinatewise smaller.
+
+\begin{theorem}[Every minimal fractional-cut price is globally attained]\label{thm:spectrum}
+For every field $\F$ and every finite hyperedge family $E$,
+\[
+\mathcal E_E\subseteq P_E\cap[0,1]^E,
+\qquad
+\Min(P_E)\subseteq\mathcal E_E,
+\qquad
+\boxed{\Min(\mathcal E_E)=\Min(P_E).}
+\]
+In particular, each minimal point of the cut dominant is the simultaneous price vector of one spectral point defined on all tensors over $\F$ of this party order. This is not merely an assertion that it is a convex combination of spectral evaluations.
+\end{theorem}
+
+\paragraph{Additional classical input.}
+We use Strassen's subrank duality $\Qt(Z)=\min_{F\in\mathfrak S_V}F(Z)$ for tensors with $\Q(Z)\ge2$, and compactness of $\mathfrak S_V$ in the topology of pointwise convergence; see Christandl--Vrana--Zuiddam~\cite[Section~1.2]{CVZ18}. Compactness also follows from the closed spectral axioms and $0\le F(T)\le\rank(T)$ in every coordinate. We arrange $\Q(Z)\ge2$ explicitly in the exposing construction below.
+
+\begin{lemma}[Positive support at every minimal point]\label{lem:normal}
+Every $\alpha\in\Min(P_E)$ has a strictly positive supporting normal: there is $w\in\R_{>0}^E$ with $w\cdot\beta\ge w\cdot\alpha$ for all $\beta\in P_E$. If $\alpha$ is rational, $w$ can be rational. Rational minimal points are dense in $\Min(P_E)$.
+\end{lemma}
+\begin{proof}
+The upper-closed rational polyhedron $P_E$ has a finite rational inequality description $A\beta\ge b$ with every entry of $A$ nonnegative: any valid lower supporting inequality with finite infimum on an upper-closed set has a nonnegative normal. At a minimal point, each coordinate occurs with a positive coefficient in at least one active inequality. Otherwise a small decrease of that coordinate preserves all active inequalities and, by finiteness, all inactive ones, contradicting minimality. Summing the active rows gives a strictly positive rational normal $w$. The face where $w\cdot\beta=w\cdot\alpha$ is bounded, because $w>0$ and $P_E\subseteq\R_{\ge0}^E$, and it is a rational polytope. Every point of the face is minimal, and rational points are dense in it. This proves all assertions; in fact the displayed construction supplies rational $w$ even when $\alpha$ is irrational.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum}]
+Let $\alpha=\alpha(F)$. For every $b\in\N^E$, Lemma~\ref{lem:weighted}, spectral monotonicity, and \eqref{eq:wirepower} give
+\[
+\sum_e b_e\alpha_e\ge\min_C\sum_e b_e\delta_C(e).
+\]
+Scaling gives the inequality for nonnegative rational $b$, then continuity gives it for all $b\ge0$. These inequalities characterize $P_E$. Indeed, separation from an upper-closed convex set can use only nonnegative normals. Thus $\mathcal E_E\subseteq P_E$.
+
+Now take a rational $\alpha\in\Min(P_E)$ and a rational $w>0$ from Lemma~\ref{lem:normal}. A minimal point of $P_E$ lies in $K_E$: if $\alpha=z+u$ with $z\in K_E$ and $u\ge0$, minimality forces $u=0$. In particular $0\le\alpha_e\le1$. Choose $D\ge1$ so that $D\alpha_e$ is integral, let $q=2^D$, and choose an integer $M\ge1$ with all $Mw_e$ positive integers. Define
+\[
+a_e=Mw_e\,2^{D(1-\alpha_e)},\qquad
+Z=\bigoplus_{e\in E}a_e\cdot W_e(q).
+\]
+Increasing $M$ if necessary ensures $\sum_ea_e\ge2$, so $\Q(Z)\ge2$. The function
+\[
+z(\beta)=\sum_ea_e q^{\beta_e}
+\]
+is strictly convex, and
+\[
+\nabla z(\alpha)=Mq\log(q)\,w.
+\]
+The supporting-normal condition therefore makes $\alpha$ the unique minimizer of $z$ on $P_E$. Theorem~\ref{thm:rate} gives $\Qt(Z)=z(\alpha)$. Strassen duality supplies a global spectral point $F$ with $F(Z)=z(\alpha)$. By additivity and \eqref{eq:wirepower}, $F(Z)=z(\alpha(F))$, while the first part gives $\alpha(F)\in P_E$. Uniqueness forces $\alpha(F)=\alpha$.
+
+The coordinate map $F\mapsto(\log_2F(W_e(2)))_e$ is continuous, and its image $\mathcal E_E$ is compact. Rational density from Lemma~\ref{lem:normal} extends attainment to every real minimal point.
+
+Finally, every $\beta\in P_E$ dominates a minimal point: minimize the sum of coordinates on the compact nonempty set $P_E\cap\prod_e[0,\beta_e]$. That minimizer is minimal in $P_E$. Since all such points are attained, no nonminimal point of $P_E$ can be minimal in $\mathcal E_E$. Conversely a point minimal in $P_E$ cannot dominate a distinct attained vector. This proves the equality of minimal sets.
+\end{proof}
+
+\paragraph{Disconnected families and one edge.}
+If the union hypergraph is disconnected, a cut has zero incidence, so $P_E=\R_{\ge0}^E$ and its unique minimal point is zero. The separating flattening gives a spectral point attaining it. If there is one full-party edge, its price is one by normalization. Both cases are covered by the theorem and do not require an inadmissible use of subrank duality at a tensor of subrank one.
+
+\paragraph{What is not asserted.}
+In general we do not assert $K_E\subseteq\mathcal E_E$. A nonminimal average of cuts need not extend to an additive spectral point. Nor is the entire spectrum classified. The conclusion is its full coordinatewise minimal boundary on the specified share coordinates.
+
+\begin{proposition}[A sparse laminar certificate]\label{prop:laminar}
+Fix a root party and represent each cut by its side avoiding that root. Every $\alpha\in\Min(P_E)$ is a convex combination of the incidence vectors of a laminar family of at most $2k-3$ such cuts. Here laminar means that two sides are either disjoint or one contains the other. Consequently an optimizer in Theorem~\ref{thm:rate} can always be represented by at most $2k-3$ noncrossing cuts.
+\end{proposition}
+\begin{proof}
+Choose a strictly positive supporting normal $w$ for $\alpha$. In any representation $\alpha=\sum_C\lambda_C\delta_C$, every positive-weight cut minimizes $w\cdot\delta_C$. Among all representations choose one maximizing $\sum_C\lambda_C|C|^2$; compactness gives a maximizer. Suppose positive-weight sides $A,B$ overlap and neither contains the other. Their intersection is nonempty, and their union avoids the root, so both define admissible cuts. The elementary hyperedge cut inequality is coordinatewise
+\[
+\delta_A+\delta_B\ge\delta_{A\cap B}+\delta_{A\cup B}.
+\]
+Both left-hand cuts have minimum $w$-weight, while neither right-hand cut can have smaller weight. Thus equality holds after taking the dot product with $w$. Since $w>0$, equality holds in every coordinate. Moving a small equal mass from $A,B$ to $A\cap B,A\cup B$ preserves $\alpha$ and the total mass but increases the maximized potential by
+$2\varepsilon|A\setminus B||B\setminus A|>0$, a contradiction. The family is laminar. A laminar family of nonempty subsets of a $(k-1)$-element set has at most $2k-3$ members: complete it to a rooted inclusion forest with all singletons and suppress unary nodes, then count leaves and branching nodes. Finally, any minimizing point of $K_E$ dominates a minimal point of $P_E$, and the objective is coordinatewise nondecreasing. That minimal point is an optimizer with the stated certificate.
+\end{proof}
+
+\paragraph{Relation to recent noncrossing functionals.}
+Over $\C$, Vrana--Zuiddam~\cite[Theorem~6.8 and Corollary~6.15]{VZ26} provide global spectral points with the prescribed weighted noncrossing-cut values on graph tensors. Proposition~\ref{prop:laminar} makes graph-case attainment an alternative consequence of their construction. The same complex consequence extends to hyperedge shares by their irreducibility criterion: across a cut, the support of one crossing share is the diagonal span of its labels; simultaneous permutations of those labels and diagonal phases on an inside leg, canceled by inverse phases on an outside leg, act irreducibly and preserve the share. Internal edges give one-dimensional invariant supports. Independent edge actions tensor together, so their Theorems~6.6 and~6.8 apply. This hyperedge deduction is our inference from their criterion, rather than a claim that Corollary~6.15 already states it. We do not claim the first complex realization of these laminar prices. The independent proof here characterizes the complete minimal boundary over every field by the explicit coefficient argument, without assuming that recent theorem.
+
+\section{A polynomial cut-oracle algorithm for the regularized rate}\label{sec:algorithm}
+
+The source can be exponentially large as an explicit coefficient table. Its succinct description consists of the party set, hyperedges, dimensions $d_{je}$, and multiplicities $a_j$ in binary. The following algorithm operates on that description.
+
+\begin{theorem}[Certified convex approximation]\label{thm:algorithm}
+Let $L=\max_j\sum_e\log d_{je}$. In exact real arithmetic, the value $\log\Qt(X)$ has a conditional-gradient algorithm satisfying
+\[
+0\le f(\alpha_t)-\log\Qt(X)\le\frac{2L^2}{t+2}\quad(t\ge1).
+\]
+Each iteration uses one global nonnegative hypergraph minimum-cut computation and $O(s|E|)$ elementary arithmetic operations apart from exponentials and logarithms. At every iterate the same cut supplies the certified interval
+\[
+f(\alpha_t)-g_t\le\log\Qt(X)\le f(\alpha_t),\qquad
+g_t=\nabla f(\alpha_t)\cdot(\alpha_t-v_t),
+\]
+where $v_t$ is the minimizing cut-incidence vector. With controlled rational approximations, an additive error $\varepsilon>0$ is obtainable in bit complexity polynomial in the succinct input length and $1/\varepsilon$.
+\end{theorem}
+\begin{proof}
+Start at any cut vector $\alpha_0$. Given $\alpha_t$, compute
+\[
+p_j=\frac{a_je^{c_j\cdot\alpha_t}}{\sum_i a_ie^{c_i\cdot\alpha_t}},\qquad
+w_e=\sum_jp_jc_{je}\ge0.
+\]
+Choose a cut $v_t$ minimizing $w\cdot v_t$, and set
+\[
+\alpha_{t+1}=(1-\gamma_t)\alpha_t+\gamma_tv_t,
+\qquad \gamma_t=\frac{2}{t+2}.
+\]
+Thus the linear-optimization oracle is precisely a nonnegative minimum cut. Convexity gives $g_t\ge f(\alpha_t)-\min f$, which proves the interval.
+
+For any segment in $K_E$, its direction $u$ has coordinates in $[-1,1]$. The second derivative of $f$ along the segment is the variance, under the current Gibbs probabilities, of the numbers $c_j\cdot u$. Each is in $[-L,L]$, so the variance is at most $L^2$. Consequently
+\[
+h_{t+1}\le(1-\gamma_t)h_t+\tfrac12L^2\gamma_t^2,
+\qquad h_t=f(\alpha_t)-\min f.
+\]
+The first step has $\gamma_0=1$, giving $h_1\le L^2/2$. Induction gives the stated $2L^2/(t+2)$ bound. If $L=0$, the objective is constant and no iterations are necessary.
+
+For completeness, the hypergraph oracle reduces to ordinary directed cuts. Give hyperedge $e$ two auxiliary vertices $a_e,b_e$, the arc $a_e\to b_e$ of capacity $w_e$, and arcs $v\to a_e$ and $b_e\to v$ of capacity $M_0>\sum_ew_e$ for every $v\in e$. For a fixed nontrivial partition of the original vertices, the minimum extension to the auxiliaries costs exactly $w_e$ when $e$ crosses the partition and zero otherwise. Fixing one original root and solving root-to-$v$ cuts for all other original vertices gives the global minimum. The number of network vertices and arcs is polynomial in the incidence description.
+
+Here are sufficient finite-precision details. Approximating the gradient in $\ell_1$ to error $\eta/2$ and clipping tiny negative approximate weights to zero yields a cut whose true linear objective is within $\eta$ of optimal. The same recurrence then has an extra term $\gamma_t\eta$ and gives $h_t\le\eta+2L^2/(t+2)$. Approximate function values supply outward-rounded interval endpoints. Taking $\eta$ a fixed small multiple of $\varepsilon$ and $t=O(L^2/\varepsilon)$ gives the asserted accuracy. Logarithms, exponentials, and the normalized Gibbs probabilities on these bounded arguments can be evaluated to the required absolute error with polynomially many bits; use a maximum-subtracted log-sum-exp to avoid large intermediate exponentials. Since $L$ is bounded by a constant times the binary input length, the iteration count is polynomial. Moreover
+\[
+\alpha_t=\sum_{i=0}^{t-1}\frac{2(i+1)}{t(t+1)}v_i\quad(t\ge1),
+\]
+so the iterate coordinates have denominator dividing $t(t+1)$ and require only $O(\log t)$ bits. Rational max-flow/min-cut algorithms and the preceding error bounds complete the bit-complexity claim.
+\end{proof}
+
+The theorem computes the regularized rate and a mathematical certificate for its numerical value. It does not synthesize an asymptotically optimal physical extraction protocol in polynomial time, nor does it bound that protocol's success probability.
+
+\section{First activation and exact complete-hypergraph capacities}
+
+For a connected hypergraph $H=(V,E)$ with $m$ edges and an integer $q\ge2$, consider the single-share library
+\[
+X_{H,q}=\bigoplus_{e\in E}W_e(q).
+\]
+Let $\tau$ be the minimum number of hyperedges in a connected spanning subhypergraph, and let $N_\tau$ count the $\tau$-element edge subsets with this property.
+
+\begin{theorem}[Exact first activation]\label{thm:activation}
+For $1\le n<\tau$,
+\[
+\Q(X_{H,q}^{\otimes n})=m^n.
+\]
+At the first possible activation,
+\[
+\Q(X_{H,q}^{\otimes\tau})
+=m^\tau+\tau!N_\tau(q-1).
+\]
+All lower bounds here are witnessed by zero-one local matrices.
+\end{theorem}
+\begin{proof}
+Every mode sequence of length $n<\tau$ selects a disconnected spanning support. Its tensor is nonzero and has a rank-one flattening, hence both subrank and partition rank are one. Direct-sum restrictions and partition-rank subadditivity give exactly the number $m^n$ of mode sequences.
+
+At length $\tau$, a connected sequence has $\tau$ distinct hyperedges, or fewer distinct ones would already span connectedly. Its hypergraph is edge-minimal connected. Deleting any edge disconnects it, and a component of that deletion has a cut crossed by only the deleted edge. Thus its minimum cut has one edge, giving partition rank at most $q$. Equating all incident edge labels at every party restricts the connected tensor to $\Delta_V(q)$, so the subrank is exactly $q$. There are $\tau!N_\tau$ such sequences; all other sequences contribute one. Their disjoint output labels and matching partition-rank upper bounds prove the formula.
+\end{proof}
+
+For ordinary connected graphs, $\tau=k-1$ and $N_\tau$ is the number of spanning trees. In particular, for $K_k$, Cayley's count gives
+\[
+\Q(X_{K_k,q}^{\otimes(k-1)})=
+\binom{k}{2}^{k-1}+(k-1)!k^{k-2}(q-1).
+\]
+
+\begin{proposition}[Edge symmetry]\label{prop:symmetry}
+Suppose the automorphism group of $H$ is transitive on its $m$ hyperedges, and let $\lambda$ be its minimum cut size. Then
+\[
+\Qt(X_{H,q})=m q^{\lambda/m}.
+\]
+\end{proposition}
+\begin{proof}
+Every $\alpha\in K_E$ has $\sum_e\alpha_e\ge\lambda$. Hence the arithmetic--geometric mean inequality gives $\sum_eq^{\alpha_e}\ge m q^{\lambda/m}$. Average one minimum cut over the edge-transitive automorphism group. Its average incidence is the constant vector $\lambda/m$, which belongs to $K_E$ and attains the bound in Theorem~\ref{thm:rate}.
+\end{proof}
+
+\begin{corollary}[Complete uniform hypergraphs]\label{cor:complete}
+Let $E$ consist of all $r$-subsets of $[k]$, with $2\le r\le k$. Then
+\[
+\Qt(X_{k,r,q})=\binom{k}{r}q^{r/k}.
+\]
+For $r<k$, activation first occurs at
+\[
+\tau=\left\lceil\frac{k-1}{r-1}\right\rceil.
+\]
+\end{corollary}
+\begin{proof}
+The cut with $a$ vertices has
+\[
+\binom{k}{r}-\binom{a}{r}-\binom{k-a}{r}
+\]
+crossing edges. The sum of the last two terms is a discretely convex function of $a\in\{1,\ldots,k-1\}$, so its maximum occurs at an endpoint. Thus $\lambda=\binom{k-1}{r-1}$, and $\lambda/m=r/k$. Proposition~\ref{prop:symmetry} gives the rate.
+
+A connected $t$-edge $r$-uniform hypergraph can be ordered so that each edge after the first meets the previous union. It therefore covers at most $r+(t-1)(r-1)=1+t(r-1)$ vertices, proving the lower bound on $\tau$. It is attained by a chain that adds $r-1$ new vertices at each step until the last edge, which adds the remaining vertices and fills its other positions from the already covered set. This is possible since after the first edge at least $r$ vertices are available, and the final edge adds at least one new vertex. For $r=k$, one full-party share is already a GHZ tensor.
+\end{proof}
+
+\section{A strict catalytic boundary from competing cuts}
+
+Define $\Q_{\rm cat}(T)$ to be the largest integer $h\ge1$ for which there exists a finite-dimensional nonzero tensor $C$ with
+\[
+T\otimes C\ge\Delta_V(h)\otimes C.
+\]
+The catalyst is returned exactly. The local maps are over the same field as the source. Over $\C$, this remains a stochastic conversion model without a success-probability guarantee.
+
+\begin{theorem}[Competing optimal cuts exclude the endpoint]\label{thm:catalytic}
+For the library \eqref{eq:source}, suppose a minimizer $\alpha^*$ of \eqref{eq:dual} has a representation
+\[
+\alpha^*=\sum_{C\in\capc}\lambda_C\delta_C,\qquad
+\lambda_C\ge0,\quad\sum_C\lambda_C=1,
+\]
+and two positive-weight cuts $C_1,C_2$ have distinct mode profiles:
+\[
+\left(\sum_ec_{je}\delta_{C_1}(e)\right)_{j=1}^s
+\ne
+\left(\sum_ec_{je}\delta_{C_2}(e)\right)_{j=1}^s.
+\]
+Put $B=\Qt(X)$. Then $B_n/B^n\to0$ for the explicit upper bound \eqref{eq:Bn}, and for every integer $s_0\ge1$,
+\[
+\Q_{\rm cat}(X^{\otimes s_0})=\lceil B^{s_0}\rceil-1.
+\]
+\end{theorem}
+\begin{proof}
+Write $c_{jC}=\sum_ec_{je}\delta_C(e)$ and $c_{j*}=\sum_C\lambda_Cc_{jC}$. Let
+\[
+p_j=\frac{a_je^{c_{j*}}}{B}>0.
+\]
+Optimality gives $\sum_jp_jc_{jC}=\sum_jp_jc_{j*}$ for every cut with $\lambda_C>0$, as in the proof of duality. Let $J_1,\ldots,J_n$ be independent with distribution $p$. Directly expanding the expectation gives
+\begin{equation}\label{eq:tilt}
+\frac{B_n}{B^n}=
+\mathbb E\exp\left(\min_C\sum_{t=1}^n(c_{J_tC}-c_{J_t*})\right).
+\end{equation}
+Set $D_j=c_{jC_1}-c_{jC_2}$ and $S_n=\sum_tD_{J_t}$. The mean of $D_J$ is zero, and its variance is positive: all $p_j$ are positive and the profile difference is nonzero; a constant difference with mean zero would be identically zero.
+
+For $u_C=\sum_t(c_{J_tC}-c_{J_t*})$ one has $\sum_C\lambda_Cu_C=0$. If $u_{C_1}-u_{C_2}=S_n\ge0$, then $u_{C_1}\ge\min_Cu_C+S_n$, and hence $\min_Cu_C\le-\lambda_{C_1}S_n$. The other sign gives $\min_Cu_C\le-\lambda_{C_2}|S_n|$. Therefore, with $\eta=\min(\lambda_{C_1},\lambda_{C_2})>0$,
+\[
+\frac{B_n}{B^n}\le\mathbb E e^{-\eta|S_n|}\longrightarrow0.
+\]
+Indeed, for each fixed $M$, the central limit theorem gives $\Pr(|S_n|\le M)\to0$, while the expectation on $|S_n|>M$ is at most $e^{-\eta M}$. Let $n\to\infty$ and then $M\to\infty$. No lattice assumption or asserted polynomial prefactor is needed.
+
+Suppose $X^{\otimes s_0}\otimes C\ge\Delta_V(h)\otimes C$. Iterating the same conversion gives $X^{\otimes s_0N}\otimes C\ge\Delta_V(h^N)\otimes C\ge\Delta_V(h^N)$, because any nonzero tensor restricts to a scalar one. A rank decomposition of $C$ and a partition-rank decomposition of $X^{\otimes s_0N}$ show
+\[
+h^N\le\PR(X^{\otimes s_0N}\otimes C)
+\le\rank(C)B_{s_0N}.
+\]
+Thus $h>B^{s_0}$ is impossible by exponential rates, and $h=B^{s_0}$ is impossible because $B_{s_0N}/B^{s_0N}\to0$.
+
+Conversely let $1\le h<B^{s_0}$ and put $T=X^{\otimes s_0}$, $D=\Delta_V(h)$. By the definition of asymptotic subrank, some $N$ satisfies $T^{\otimes N}\ge D^{\otimes N}$. The standard telescoping catalyst~\cite[Theorem~10]{Chen10}
+\[
+C=\bigoplus_{i=0}^{N-1}T^{\otimes(N-1-i)}\otimes D^{\otimes i}
+\]
+has $T\otimes C\ge D\otimes C$: use the power conversion on its $T^{\otimes N}$ summand, and identify the other summands on both sides. This proves attainment of every integer below $B^{s_0}$, completing the formula.
+\end{proof}
+
+\begin{corollary}[Exact complete-hypergraph catalytic ceiling]\label{cor:catalytic}
+For $k\ge3$, $2\le r<k$, $q\ge2$, and $s_0\ge1$,
+\[
+\boxed{\displaystyle
+\Q_{\rm cat}(X_{k,r,q}^{\otimes s_0})=
+\left\lceil\left(\binom{k}{r}q^{r/k}\right)^{s_0}\right\rceil-1.}
+\]
+When the rate is an integer, its integer endpoint remains unattainable. For $r=k$, instead $X_{k,k,q}=\Delta_V(q)$ and the endpoint $q^{s_0}$ is attained without a catalyst.
+\end{corollary}
+\begin{proof}
+Average the $k$ singleton cuts with weights $1/k$. Every $r$-edge crosses exactly $r$ such cuts, so their average is the minimizing vector $r/k$. Two distinct singleton cuts have distinct edge profiles when $r<k$: there is an $r$-edge containing one specified vertex and not the other. Theorem~\ref{thm:catalytic} applies.
+\end{proof}
+
+\paragraph{Example.}
+Take four parties and the six pairwise $q$-level shares. Their direct sum $X$ has $\Q(X)=6$ and $\Q(X^{\otimes2})=36$. At three copies,
+\[
+\Q(X^{\otimes3})=216+96(q-1),
+\]
+because $K_4$ has sixteen spanning trees. Yet $\Qt(X)=6\sqrt q$. For $q=4$ the asymptotic rate is the integer twelve, while every finite exactly returned catalyst still permits at most eleven common labels from one copy. Every integer below twelve is possible with some finite catalyst. This statement concerns the pure tagged tensor, not a random choice of a pairwise state.
+
+\section{Source comparison, verification, and limitations}\label{sec:context}
+
+The source snapshot is ProveIt commit \texttt{f97b6ebdf6dc82fee04aee619f87c4768b6f09e0}. Its own catalog states that the packages have not been checked or formalized. We inspected the main index, the \texttt{web} catalog, and the relevant full sources.
+
+\begin{itemize}
+\item \texttt{tree\_tensor\_activation} proves the exact finite-power formula on a common tree, its entropy dual, the minimal edge-price simplex, and the symmetric-tree strict catalytic endpoint. Those are prior results. Our tree specialization agrees with them; the present exact finite-copy claim is only the first-activation formula, while the all-power extension is asymptotic.
+\item The packages \emph{Dimension hierarchies for tensor conversion} and \emph{Critical faces and finite-copy tensor extraction} solve extraction of a designated terminal wire from graph mixtures, including critical-face prefactors. Our target is a diagonal shared by every party. We do not claim the prior terminal-wire formulas or the half-integer prefactor law.
+\item The Euclidean tensor-geometry material in web family 379 motivates studying prices of shares on subsets. Its global existence claims are not needed here. In particular, we do not use the catalogued exact matrix-multiplication exponent.
+\item Vrana--Christandl's integer orthogonal representation is an established input. We prove the field-independent passage from its monomial degeneration to ordinary asymptotic subrank; diagonal partition rank and Strassen duality are also classical. The contribution is the arbitrary-library rate, the entire minimal spectral boundary over every field, the cut-oracle algorithm, and the stated activation and catalytic consequences.
+\end{itemize}
+
+Targeted literature searches for direct sums of hypergraph tensors, cut-dominant spectral prices, and tagged GHZ extraction did not locate the combined theorems stated here. Such searches are not proof of novelty. The explicit comparison after Proposition~\ref{prop:laminar} explains the overlap with recent noncrossing quantum functionals; no claim of first discovery of those functionals or their complex graph evaluations is made.
+
+The companion Python program enumerates finite cut and mode data, checks the first-activation identity, validates closed-form symmetric capacities by matching primal and dual certificates, and tests the conditional-gradient certificate against independent low-dimensional computations. It also checks complete sparse triangle coefficient-extraction identities in characteristics $2,3,5,7$, including tensor powers. Its 341 assertions pass. It uses no imported fast quantum algorithm and is not a proof of the classical hypergraph extraction theorem. The mathematical proofs above are independent of its output.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{VC17}
+P. Vrana and M. Christandl, \emph{Entanglement distillation from Greenberger--Horne--Zeilinger shares}, Communications in Mathematical Physics \textbf{352} (2017), 621--627, Theorem 1 and Section 3. \url{https://arxiv.org/abs/1603.03964}.
+
+\bibitem{Naslund}
+E. Naslund, \emph{The partition rank of a tensor and $k$-right corners in $\mathbb F_q^n$}, Journal of Combinatorial Theory, Series A \textbf{174} (2020), 105190. Lemma 11 in arXiv v3. \url{https://arxiv.org/abs/1701.04475}.
+
+\bibitem{CVZ18}
+M. Christandl, P. Vrana, and J. Zuiddam, \emph{Universal points in the asymptotic spectrum of tensors}, Proceedings of STOC 2018, 289--296, Section 1.2. \url{https://doi.org/10.1145/3188745.3188766}. Author manuscript: \url{https://ir.cwi.nl/pub/27873/27873.pdf}.
+
+\bibitem{Chen10}
+L. Chen, E. Chitambar, R. Duan, Z. Ji, and A. Winter, \emph{Tensor rank and stochastic entanglement catalysis for multipartite pure states}, Physical Review Letters \textbf{105} (2010), 200501, Theorem 10. \url{https://arxiv.org/abs/1003.3059}.
+
+\bibitem{ProveItTree}
+V. Reshetnikov, ProveIt theorem collection, \emph{Exact tensor extraction on trees}, package at the inspected snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/f97b6ebdf6dc82fee04aee619f87c4768b6f09e0/docs/theorems/packages/theoretical-computer-science/tree_tensor_activation}.
+
+\bibitem{ProveItTerminal}
+V. Reshetnikov, ProveIt theorem collection, \emph{Dimension hierarchies for tensor conversion}, package at the inspected snapshot.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/f97b6ebdf6dc82fee04aee619f87c4768b6f09e0/docs/theorems/packages/theoretical-computer-science/tensor_dimension_hierarchies}.
+
+\bibitem{ProveItCritical}
+V. Reshetnikov, ProveIt theorem collection, \emph{Critical faces and finite-copy tensor extraction}, in the \texttt{proveit\_research\_2026-12-01} package.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/f97b6ebdf6dc82fee04aee619f87c4768b6f09e0/docs/theorems/packages/algebraic-and-complex-geometry/proveit_research_2026-12-01}.
+
+\bibitem{Euclidean}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026. Motivating source only, not an input to the proofs above.
+\url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}.
+
+\bibitem{VZ26}
+P. Vrana and J. Zuiddam, \emph{The asymptotic spectrum of tensors is connected}, arXiv:2611.34664v1 (2026), Theorem 6.8 and Corollary 6.15. Used for comparison, not as an input.
+\url{https://arxiv.org/html/2611.34664v1}.
+\end{thebibliography}
+\end{document}

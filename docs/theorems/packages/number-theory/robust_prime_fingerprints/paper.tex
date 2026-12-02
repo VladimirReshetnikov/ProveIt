@@ -1,0 +1,381 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\raw}{\mathrm{raw}}
+\newcommand{\sfm}{\mathrm{sf}}
+\title{Two sharp identification thresholds for prime-splitting fingerprints\\[4pt]\large Poisson collisions, Gaussian ambiguity, and robust arithmetic identification}
+\author{Research note prepared with AI assistance}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an explicit family of totally real quartic $S_4$ fields, we determine the sharp exponential sample-size threshold for distinguishing every pair of fields by their splitting at the first $N$ primes, even with adversarial errors and erasures. The threshold for $r=\exp(RN+o(N))$ candidates is $R=\frac12 D(\delta\|215/288)$, where $\delta N$ is the allowed pairwise disagreement budget. The number of ambiguous pairs has a Poisson critical law, and its exact normalization is given by a heterogeneous Bernoulli tail including the local arithmetic correction. A different, strictly larger threshold governs whether a typical field can be uniquely identified from every admissibly corrupted transcript: its critical window has width $\sqrt N$ in $\log r$ and a Gaussian law for the fraction of individually identifiable fields. At zero error the two rates are half the order-two R\'enyi entropy and the Shannon entropy of the five splitting probabilities. The proof includes a strict three-word moment inequality for the $S_4$ class distribution and for the coarser root-count distribution, a local-limit estimate, and a conditional large-deviation central limit theorem. The arithmetic transfer uses ProveIt's explicit quartic family and its sampling law, based on the recent squarefree-values theorem for quartics. We also obtain an unconditional simultaneous-height version for the unconditioned polynomial family by CRT, with an explicit convergent correction for squarefree conditioning. No claim of worldwide priority or independent verification of the imported squarefree theorem is made.
+\end{abstract}
+
+\section{Arithmetic setting and statements}
+Let $p_j$ denote the $j$th prime and put
+\begin{align*}
+ f_n(X)&=X^4-6nX^2+X+1,\qquad K_n=\Q[X]/(f_n),\\
+ F(n)&=16(6n)^4+4(6n)^3-128(6n)^2-144(6n)+229.
+\end{align*}
+The polynomial discriminant is $F(n)$. We use two sampling schemes.
+In the squarefree scheme, let $S_T=\{1\le n\le T:F(n)\text{ squarefree}\}$ and take an ordered uniform $r$-tuple from $S_T$ whose discriminant squareclasses are independent in $\Q^\times/(\Q^\times)^2$. This is precisely the sampling scheme of \cite{family}. All these fields are pairwise nonisomorphic and have linearly disjoint Galois closures. Limits in this scheme are \emph{iterated}: $T\to\infty$ for fixed $r,N$, then $N\to\infty$ with $r=r_N$. The squarefree scheme assumes the correctness of the squarefree-values density theorem of \cite{sf}; no extended Riemann hypothesis is needed for the finite-coordinate statements used here.
+
+In the raw scheme, choose $r$ independent uniform positive integers at most $T$ with no squarefree requirement. For any good prime $p\nmid F(n)$, the splitting type is that of $f_n$ modulo $p$. Otherwise, record $*$, meaning unavailable (not necessarily ramified in the field in the raw scheme). The word for field parameter $n$ records $N$ such symbols. All comparisons will ignore coordinates where either candidate has $*$, rather than counting ramification itself as distinguishing evidence.
+
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+Symbol & Splitting type & Class size & Limiting weight\\
+\midrule
+$I$ & $1,1,1,1$ & 1 & $1/24$\\
+$T$ & $1,1,2$ & 6 & $6/24$\\
+$D$ & $2,2$ & 3 & $3/24$\\
+$R$ & $1,3$ & 8 & $8/24$\\
+$Q$ & $4$ & 6 & $6/24$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To avoid confusion, $T$ as a sampling height and $R$ as an exponential rate are scalar variables; the letters in the table are symbols only. We allow either the full alphabet or the coarsening to the number of degree-one primes, with weights respectively
+\begin{equation}\label{eq:weights}
+ w=\tfrac1{24}(1,6,3,8,6),\qquad
+ w'=\tfrac1{24}(1,6,8,9).
+\end{equation}
+In the second case the labels are $4,2,1,0$ (the last merges $D,Q$). Denote either weight vector by $w$, its alphabet by $\cl$, and set
+\[
+ q=\sum_{c\in\cl}w_c^2,\quad h=\sum_{c\in\cl}w_c^3,
+ \quad \mu=1-q,\quad
+ I(d)=D(d\|\mu)=d\log\frac d\mu+(1-d)\log\frac{1-d}{1-\mu}.
+\]
+Endpoints use the usual continuous convention. For full types $(q,h)=(73/288,9/128)$, and for root counts $(q,h)=(91/288,27/256)$. All logarithms are natural.
+
+For words $x,y$ define their good-prime disagreement count
+\begin{equation}\label{eq:distance}
+ d_N(x,y)=\sum_{j=1}^N\ind\{x_j,y_j\ne *,\ x_j\ne y_j\}.
+\end{equation}
+It need not satisfy the triangle inequality. Fix a budget $k_N\ge0$ with $k_N/N\to\delta\in[0,\mu)$. Join two distinct candidate indices by an edge if $d_N\le k_N$. Let $Z_N$ count edges, $U_N$ be the fraction of isolated indices, and $D_N$ the minimum pairwise disagreement (with $r\ge2$). The edge condition has an exact decoding interpretation (Section~\ref{sec:decode}).
+
+For either scheme write $v_{j,c}$ for the limiting local probability of label $c$ at $p_j$, including $v_{j,*}$. Define the pairwise disagreement probability and polynomial
+\begin{equation}\label{eq:Aj}
+ b_j=\left(\sum_{c\in\cl}v_{j,c}\right)^2-\sum_{c\in\cl}v_{j,c}^2,\quad a_j=1-b_j,\quad A_j(z)=a_j+b_j z,
+ \qquad P_{N,k}=\sum_{\ell=0}^k[z^\ell]\prod_{j=1}^NA_j(z).
+\end{equation}
+In particular $P_{N,k}$ is an exactly computable Poisson-binomial lower tail, not an approximation using independent identically distributed Frobenius classes.
+
+\begin{theorem}[All-candidate threshold and critical law]\label{thm:all}
+Assume the arithmetic product model of Lemma~\ref{lem:model}. Put $\lambda_N=\binom{r_N}{2}P_{N,k_N}$. Then:
+\begin{enumerate}
+\item $\log P_{N,k_N}=-NI(\delta)+o(N)$. If $\log r_N/N\to R<I(\delta)/2$, then $\PP(D_N>k_N)\to1$. If $R>I(\delta)/2$, it tends to zero.
+\item More precisely, if $\lambda_N\to\tau\in[0,\infty)$, then $Z_N$ converges in total variation to $\mathrm{Poisson}(\tau)$, and $\PP(D_N>k_N)\to e^{-\tau}$. With probability tending to one the bad-pair graph is a matching (isolated vertices are allowed). If $\lambda_N\to\infty$, then $Z_N/\lambda_N\to1$ in probability and $\PP(D_N>k_N)\to0$.
+\item For $\delta\in(0,\mu)$, put $d_N'=k_N/N$, $z_N=d_N'q/((1-d_N')\mu)$, $A(z)=q+\mu z$. The exact critical normalization is
+\begin{equation}\label{eq:tail}
+ P_{N,k_N}=\frac{\exp[-NI(d_N')]}{(1-z_N)\sqrt{2\pi N d_N'(1-d_N')}}
+ \prod_{j=1}^N\frac{A_j(z_N)}{A(z_N)}\,(1+o(1)).
+\end{equation}
+For a fixed integer $k\ge0$ instead,
+\begin{equation}\label{eq:fixedk}
+ P_{N,k}=\left(\prod_{j=1}^N a_j\right)\frac{N^k}{k!}(\mu/q)^k(1+o(1)).
+\end{equation}
+\end{enumerate}
+All probability conclusions transfer to the squarefree scheme with the iterated order above, and to the raw scheme if $r_N\prod_{j\le N}p_j/T_N\to0$.
+\end{theorem}
+
+\begin{theorem}[Typical-candidate threshold and Gaussian window]\label{thm:typ}
+For $d\in[0,\mu)$ define
+\begin{equation}\label{eq:J}
+ J(d)=\sup_{0<z\le1}\left\{d\log z-\sum_c w_c\log(w_c+(1-w_c)z)\right\}.
+\end{equation}
+If $d>0$, the unique maximizing $z=z(d)\in(0,1)$ solves
+\[
+ \sum_c w_c\frac{(1-w_c)z}{w_c+(1-w_c)z}=d.
+\]
+At $d=0$ set $z(0)=0$, $J(0)=-\sum_c w_c\log w_c$. Define
+\[
+ \sigma(d)^2=\operatorname{Var}_{C\sim w}\log(w_C+(1-w_C)z(d))>0.
+\]
+For either arithmetic scheme as in Theorem~\ref{thm:all}, if $k_N/N\to\delta\in[0,\mu)$, $\log r_N/N\to R$ and $R<J(\delta)$, then $U_N\to1$ in probability. If $R>J(\delta)$, then $U_N\to0$ in probability. In the critical regime $k_N=\lfloor\delta N\rfloor$ and
+\begin{equation}\label{eq:criticaltyp}
+ \log r_N=NJ(\delta)+s\sqrt N+o(\sqrt N),
+\end{equation}
+we have convergence in probability
+\begin{equation}\label{eq:gauss}
+ U_N\longrightarrow \Phi(-s/\sigma(\delta)),
+\end{equation}
+where $\Phi$ is the standard normal CDF. The same limiting probability holds for a uniformly chosen candidate to be individually robustly identifiable. For every $\delta\in[0,\mu)$, $J(\delta)>I(\delta)>0$.
+\end{theorem}
+
+These statements separate the complete-family birthday threshold $I/2$ from the much higher typical-field threshold $J$. At zero error the former is $-\frac12\log\sum w_c^2$, and the latter is Shannon entropy. In between, almost every field has a unique fingerprint, although some ambiguity is overwhelmingly likely somewhere in the family. The strict separation persists with a positive linear error budget.
+
+\section{Arithmetic product law and scope of the imported theorem}\label{sec:arith}
+For each rational prime let
+\begin{align*}
+ \rho_p&=\#\{a\bmod p^2:F(a)\equiv0\pmod{p^2}\},\\
+ B_{p,c}&=\#\{a\bmod p:F(a)\not\equiv0\pmod p,\ f_a\bmod p\text{ has label }c\}.
+\end{align*}
+Use summed counts for the coarsened alphabet.
+\begin{lemma}[Finite-coordinate model]\label{lem:model}
+For each fixed $N,r$, the squarefree arithmetic law tends in total variation to independent words with independent coordinates and
+\[
+ v^{\sfm}_{j,c}=\frac{p_j B_{p_j,c}}{p_j^2-\rho_{p_j}},\qquad
+ v^{\sfm}_{j,*}=1-\sum_c v^{\sfm}_{j,c}.
+\]
+This is a consequence of the squarefree-values theorem. For raw sampling the analogous law has $v^{\raw}_{j,c}=B_{p_j,c}/p_j$, with $v^{\raw}_{j,*}$ the complementary mass; the total variation error is at most $r Q_N/T$, where $Q_N=\prod_{j\le N}p_j$. In both cases, for large $p_j$,
+\begin{equation}\label{eq:approx}
+ v_{j,c}=w_c+O(p_j^{-1/2}),\qquad v_{j,*}=O(p_j^{-1/2}).
+\end{equation}
+In fact the latter probability is $O(1/p_j)$. The constants do not depend on $j$.
+\end{lemma}
+\begin{proof}
+The local part of \cite[Theorem 1 and its proof]{family} gives exactly the squarefree law and the estimate. We recount why the hypotheses are sufficient. The signs of $f_n$ at $-1,0,1$ and at both infinities give four distinct real roots for every $n\ge1$. Modulo 2 it is irreducible, and modulo 3 it has a linear and an irreducible cubic factor, both squarefree reductions. Its Galois group therefore contains a 4-cycle and a 3-cycle; its order is divisible by 12 and it cannot be the sole index-two subgroup $A_4$. Thus the group is $S_4$. A direct resultant gives $F(n)$, strictly increasing and greater than one for $n\ge1$. The quartic in $t=6n$ defining $F$ is irreducible modulo 3 (no linear or quadratic divisor), hence irreducible over $\Q$. Since $F(0)=229$ is prime, no prime square divides every value. The squarefree-values theorem \cite{sf} gives $|S_T|\sim cT$ with $c=\prod_p(1-\rho_p/p^2)>0$.
+
+For a fixed set of primes $P$, the CRT modulus $M=\prod_{p\in P}p^2$ and any allowed residue $a\bmod M$ give an irreducible admissible quartic $F(a+Mm)$. At primes in $P$ its squarefree local factors are 1; at all others they are unchanged. Applying the same density theorem gives a conditional limiting mass $\prod_{p\in P}(p^2-\rho_p)^{-1}$ for each allowed residue. At good residues modulo $p$ all $p$ lifts are allowed. The resulting coordinates are independent. The squarefree condition makes the polynomial index one. Distinct parameters have distinct field discriminants. Conditioning on independent squareclasses changes probabilities by $O_r(1/|S_T|)$: fix a nonempty subset in a possible relation and all but one coordinate; there is at most one remaining squarefree discriminant, hence at most one parameter. The union bound gives the asserted estimate. Independent squareclasses imply the direct-product Galois group by induction, as every nontrivial quotient of $S_4$ has a quotient $C_2$ and the unique quadratic subfield is $\Q(\sqrt{F(n)})$.
+
+For raw sampling, the residue of $n$ modulo $Q_N$ is within $Q_N/T$ of uniform in total variation (each residue frequency differs from $1/Q_N$ by at most $1/T$); apply CRT and the product coupling bound for $r$ independent draws.
+
+For completeness the common vertical estimate is the classical finite-field argument in \cite{family}. For $p>31$ the rational map $t=x^2+x^{-1}+x^{-2}$ has degree four; its four finite critical points have distinct critical values. The derivative numerator is $2x^4-x-2$, with discriminant $-2^2\cdot7\cdot19\cdot31$, and the discriminant in $t$ of $16t^4+4t^3-128t^2-144t+229$ is $-2^8\cdot7^3\cdot19^3\cdot31^3$. The four finite inertia generators are transpositions. The quotient of the geometric Galois cover by the normal subgroup they generate is tame and ramified only at infinity, so Riemann--Hurwitz forces it to have degree one. The transitive geometric group generated by transpositions is $S_4$; so is the arithmetic group, with constant field $\F_p$. The Galois cover has five geometric branch points (the infinity inertia is a double transposition), all of order two, and genus seven. Applying the Weil bound to its Frobenius twists gives $B_{p,c}=w_cp+O(\sqrt p)$: the number of rational lifts of each unramified point of class $C$ in its twist is the centralizer size, and is zero for other classes. The genus and number of deleted points are bounded absolutely. The polynomial $F$ has at most four roots mod $p$ and these roots lift uniquely mod $p^2$ for $p>31$. This proves $\rho_p\le4$ and \eqref{eq:approx} for both schemes. The bad-coordinate estimate follows by counting the at most four bad residues and their lifts.
+\end{proof}
+This proof uses only the finite-coordinate portion of the source theorem. The AxiomMath totally real ERH result \cite{erh} is used in \cite{family} for least-prime tail bounds and moment convergence of a different statistic; it is not needed here. No assumptions about the behavior of growing moduli in \cite{sf} are made. In particular the raw scheme does not depend on any recent conjectural analytic input.
+
+By the prime number theorem $p_j\sim j\log j$, so throughout
+\begin{equation}\label{eq:errsum}
+ \sum_{j\le N}p_j^{-1/2}=O(\sqrt{N/\log(N+1)})=o(\sqrt N).
+\end{equation}
+This smallness on the central limit scale, not simply convergence of the local probabilities, will be important.
+
+\section{The all-candidate threshold: a strict overlap inequality}
+Consider three independent words $X,Y,Z$. At a single prime the conditional probability of agreement in the sense of \eqref{eq:distance}, given $X_j=c$, is
+\[
+ m_j(c)=\begin{cases}v_{j,c}+v_{j,*},&c\ne *,\\1,&c=* .\end{cases}
+\]
+For $z\in[0,1]$ write $L_j(c,z)=m_j(c)+(1-m_j(c))z$. Then
+\[
+ \EE L_j(X_j,z)=A_j(z),\quad B_j(z)=\EE L_j(X_j,z)^2.
+\]
+In the limit $A_j(z)\to A(z)=q+\mu z$ and $B_j(z)\to B(z)=h+2(q-h)z+(1-2q+h)z^2$, uniformly on $[0,1]$. The following inequality is the main additional ingredient beyond the birthday heuristic.
+\begin{lemma}[Strict three-word bound]\label{lem:ineq}
+For both weight vectors \eqref{eq:weights} and every $0\le u<1$,
+\begin{equation}\label{eq:polyineq}
+ B(u^3)^2<A(u^4)^3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand $A(u^4)^3-B(u^3)^2=(1-u)^2P(u)/M$. For full types $M=23887872$ and for root counts $M=47775744$. Here are the integer coefficients of $P$ in ascending order:
+\begin{center}\small
+\begin{tabular}{r|rr}
+\toprule
+Degree & Full splitting & Root counts\\\midrule
+0 &270919&975701\\
+1 &541838&1951402\\
+2 &812757&2927103\\
+3 &-146876&-339976\\
+4 &2330696&6181087\\
+5 &4808268&12702150\\
+6 &2187844&5983079\\
+7 &-432580&-735992\\
+8 &7070271&13734651\\
+9 &4713514&9156434\\
+10 &2356757&4578217\\\bottomrule
+\end{tabular}
+\end{center}
+In each column the degree-two term dominates the negative degree-three term on $[0,1]$, and the degree-six term dominates the negative degree-seven term. All other coefficients are positive, including the constant. Thus $P(u)>0$. The companion program verifies the polynomial identities using exact integer/rational arithmetic.
+\end{proof}
+
+\begin{lemma}[Pair rate and overlapping edges]\label{lem:pair}
+If $k_N/N\to\delta\in[0,\mu)$, then $P_{N,k_N}=\exp[-NI(\delta)+o(N)]$. Moreover some $\eta=\eta(\delta,w)>0$ satisfies, for all large $N$,
+\[
+ H_N:=\PP(d_N(X,Y)\le k_N,\ d_N(X,Z)\le k_N)
+ \le\exp[-N(3I(\delta)/2+\eta)].
+\]
+\end{lemma}
+\begin{proof}
+The single distance is a sum of independent Bernoulli variables with parameters $b_j\to\mu$. The usual exponential tilt (proved more precisely in Section~\ref{sec:sharp}) gives its lower-tail rate $I(\delta)$ for $\delta>0$. For $\delta=0$ the all-match event gives the lower bound $\prod a_j=\exp[N\log q+o(N)]$, and the Chernoff bound with arbitrary fixed $z\in(0,1)$, followed by $z\downarrow0$, gives the matching upper exponent.
+
+For $0<\delta<\mu$, let $z=\delta q/((1-\delta)\mu)\in(0,1)$, and $u=z^{1/4}$. Conditional independence of $Y,Z$ given $X$ yields the exact joint generating function $\prod_j B_j(t)$ at $t$ for both distances. On the two-edge event its monomial is at least $t^{2k_N}$, so with $t=u^3$,
+\[
+ \frac1N\log H_N\le\log B(u^3)-6\delta\log u+o(1).
+\]
+By Lemma~\ref{lem:ineq} this is strictly smaller than
+\[
+ \tfrac32\log A(u^4)-6\delta\log u=-\tfrac32 I(\delta).
+\]
+For $\delta=0$, $B(0)=h<q^{3/2}$ by the strict inequality (or strict monotonicity of the $\ell^p$ norms of a positive vector with more than one entry). A fixed sufficiently small positive $t$ then gives a strict gap, since $k_N=o(N)$. This also handles budgets tending to zero proportionally but not fixed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all}, probability assertions]
+Work first in the independent-word model. Let $E_{ij}$ be the bad-pair indicator. Each has mean $P=P_{N,k_N}$. Indicators indexed by disjoint candidate pairs are independent, and a pair of distinct incident edges has joint mean $H_N$. Thus
+\[
+ \operatorname{Var}(Z_N)\le \lambda_N+O(r_N^3 H_N).
+\]
+The first-moment bound proves success if $\lambda_N\to0$. If $\lambda_N\to\infty$, eventually $r_N\ge P^{-1/2}$, and
+\[
+ \frac{r_N^3H_N}{\lambda_N^2}=O\!\left(\frac{H_N}{r_NP^2}\right)=O(H_N/P^{3/2})\to0.
+\]
+Chebyshev gives $Z_N/\lambda_N\to1$. In the bounded nonzero intensity regime, $r_N=O(P^{-1/2})$ and $r_N\to\infty$. Apply the dependency-neighborhood form of the Chen--Stein theorem \cite{agg}: the sum of dependent marginal products is $O(r_N^3P^2)$, and the sum of joint expectations of distinct dependent indicators is $O(r_N^3H_N)$. The first tends to zero and the second does also by Lemma~\ref{lem:pair}. There is no outside-neighborhood dependence. The distance in total variation to $\mathrm{Poisson}(\lambda_N)$ tends to zero. If $\lambda_N\to0$ the same conclusion follows by the first moment alone. When intensity is bounded the probability of any incident bad edges is $O(r_N^3H_N)\to0$, again by the strict gap. Therefore the bad-pair graph is asymptotically a matching. The rate dichotomy follows from the pair rate and the exact mean. Arithmetic transfer is by Lemma~\ref{lem:model}, applied before the outer limit in the squarefree case, or by the stated raw TV estimate.
+\end{proof}
+
+\section{Exact local normalization of the Poisson law}\label{sec:sharp}
+We give the lower-tail calculation in detail to make explicit why arithmetic drift cannot be dropped from the critical normalization.
+\begin{lemma}[Uniform Bernoulli local limit]\label{lem:lclt}
+Let $S$ be a sum of $N$ independent Bernoulli variables, at least $cN$ of whose success probabilities belong to $[\epsilon,1-\epsilon]$ for fixed positive $c,\epsilon$. Write $m=\EE S$, $V=\operatorname{Var}S$. Uniformly in such arrays and in integers $\ell$,
+\[
+ \sqrt V\,\PP(S=\ell)=\frac1{\sqrt{2\pi}}e^{-(\ell-m)^2/(2V)}+o(1).
+\]
+Also $\sup_\ell\PP(S=\ell)\ll N^{-1/2}$.
+\end{lemma}
+\begin{proof}
+For a centered Bernoulli variable of parameter $p$, the log characteristic function near zero is $-p(1-p)t^2/2+O(|t|^3)$, uniformly in $p\in[0,1]$. The squared modulus before centering is $1-4p(1-p)\sin^2(t/2)$. Thus the product modulus is bounded by $\exp[-2V\sin^2(t/2)]$ for $|t|\le\pi$. Since $V\asymp N$, Fourier inversion after rescaling $t=s/\sqrt V$ has pointwise Gaussian convergence of its centered integrand and an integrable bound $\exp(-c_0s^2)$. The difference from the Fourier integral of $e^{-s^2/2}$ tends to zero in $L^1(ds)$ uniformly over the arrays: on bounded $s$, the Taylor remainder is $O(N/V^{3/2})$, and the tails are uniformly Gaussian. Multiplication by the phase for $\ell-m$ does not affect the error. This proves both assertions.
+\end{proof}
+\begin{proof}[Proof of \eqref{eq:tail} and \eqref{eq:fixedk}]
+Take $0<\delta<\mu$, $d_N'=k_N/N$, and $z=z_N$ in Theorem~\ref{thm:all}. Tilt each Bernoulli parameter from $b_j$ to $b_j z/A_j(z)$, obtaining $S_z$. Its mean is $k_N+O(\sum_{j\le N}p_j^{-1/2})=k_N+o(\sqrt N)$, and its variance is $N d_N'(1-d_N')+o(N)$, by \eqref{eq:approx} and \eqref{eq:errsum}; finitely many initial coordinates are harmless. Here we used $\mu z/A(z)=d_N'$, and $z$ remains in a compact subinterval of $(0,1)$. The tilted parameters for all sufficiently large $j$ are bounded away from zero and one. Exact change of measure gives
+\begin{equation}\label{eq:tilt}
+ P_{N,k_N}=z^{-k_N}\prod_j A_j(z)\sum_{s=0}^{k_N}z^s\PP(S_z=k_N-s).
+\end{equation}
+For each fixed $s$, Lemma~\ref{lem:lclt} gives $(1+o(1))/\sqrt{2\pi N d_N'(1-d_N')}$ for the probability in the sum. Uniform $O(N^{-1/2})$ and a geometric dominating series give the factor $(1-z)^{-1}$, up to relative $o(1)$. Finally $z^{-k_N}A(z)^N=e^{-NI(d_N')}$, proving \eqref{eq:tail}. The product of local ratios has log $O(\sum p_j^{-1/2})=o(N)$; this proves the positive-$\delta$ part of the rate used in Lemma~\ref{lem:pair} without any circularity.
+
+For fixed $k$, expand the product $\prod_j a_j(1+(b_j/a_j)z)$. The odds $b_j/a_j$ are bounded, nonnegative, and converge to $\mu/q>0$. The $k$th elementary symmetric polynomial in these odds equals $(\sum b_j/a_j)^k/k!+O_k(N^{k-1})$, because tuples with repeated indices are $O_k(N^{k-1})$. Its lower-degree terms contribute $O_k(N^{k-1})$. At $k=0$ the identity is exact. This gives \eqref{eq:fixedk}.
+\end{proof}
+In the positive-budget regime, the sample size at which the expected number of ambiguous pairs tends to $\tau>0$ is
+\begin{equation}\label{eq:sample}
+ r_N\sim\sqrt{2\tau}\,e^{NI(d_N')/2}(1-z_N)^{1/2}
+ (2\pi N d_N'(1-d_N'))^{1/4}\left(\prod_{j\le N}\frac{A_j(z_N)}{A(z_N)}\right)^{-1/2}.
+\end{equation}
+This formulation respects integer rounding of the error budget. The local product may be subexponential yet much larger than the $N^{1/4}$ factor; replacing it by 1 is not justified by vertical equidistribution alone.
+
+\section{Typical fields: a distinct Gaussian law}\label{sec:typical}
+Condition on a word $X=x$. The distances from this word to $r-1$ independent other words are independent, each a sum of Bernoulli variables with parameters $1-m_j(x_j)$. Let
+\[
+ \pi_N(x)=\PP(d_N(x,Y)\le k_N\mid x),\qquad
+ G_N(t;x)=\sum_j\log L_j(x_j,e^t),\quad t\le0.
+\]
+The conditional isolation probability is exactly $(1-\pi_N(x))^{r-1}$. This is an identity, not a Poisson assumption about the graph.
+
+\begin{lemma}[Conditional tail fluctuations]\label{lem:quenched}
+If $k_N/N\to\delta\in[0,\mu)$, then $N^{-1}\log\pi_N(X)\to-J(\delta)$ in probability. For $k_N=\lfloor\delta N\rfloor$,
+\[
+ \frac{\log\pi_N(X)+NJ(\delta)}{\sqrt N}\ \Rightarrow\ \mathcal N(0,\sigma(\delta)^2).
+\]
+\end{lemma}
+\begin{proof}
+First let $0<\delta<\mu$. Put $z_*=z(\delta)$, $t_*=\log z_*$. For $X_j\sim v_j$, the variables $\log L_j(X_j,z_*)$ and their first two derivatives in $t$ are bounded uniformly in $j$ in a compact neighborhood of $t_*$. Their means differ from the corresponding expectations under $w$ by $O(p_j^{-1/2})$ for large $j$, because all $L_j(c,z_*)$ are bounded below by $z_*$ there. Their variance sums divided by $N$ converge to the limiting variances. In particular,
+\begin{align*}
+ G_N(t_*;X)&=N\sum_c w_c\log(w_c+(1-w_c)z_*)+O_{\PP}(\sqrt N),\\
+ G'_N(t_*;X)&=N\delta+O_{\PP}(\sqrt N).
+\end{align*}
+By \eqref{eq:errsum} the deterministic mean correction in the first line is $o(\sqrt N)$. The triangular-array bounded-variable central limit theorem gives a normal limit for its centered sum with variance $\sigma(\delta)^2$ per coordinate. The strict positivity follows because $w$ is nonuniform and the map $w_c\mapsto\log(w_c+(1-w_c)z_*)$ is strictly increasing.
+
+For each typical word, all but $o(N)$ coordinates are nonstar in probability (their expected star count is $o(N)$). For all sufficiently large $j$ with nonstar symbol, $m_j(X_j)$ is bounded away from zero and one, as is its tilt for $t$ in a fixed neighborhood of $t_*$. Consequently $G_N''(t;X)\asymp N$ uniformly on that neighborhood with probability tending to one. For $k_N=\lfloor\delta N\rfloor$, the equation $G'_N(\widehat t;X)=k_N$ has a solution with $\widehat t-t_*=O_{\PP}(N^{-1/2})$ by monotonicity and this derivative bound. For general $k_N/N\to\delta$ it has a solution with $\widehat t-t_*=o_{\PP}(1)$. The optimized exponent $G_N(\widehat t;X)-k_N\widehat t$ differs from $G_N(t_*;X)-k_N t_*$ by $O_{\PP}(1)$ in the fixed-$\delta$ window, or $o_{\PP}(N)$ in the general case, by Taylor's theorem and $G_N''\le N/4$.
+
+The conditional Chernoff upper bound for $\pi_N(X)$ is $\exp(G_N(\widehat t;X)-k_N\widehat t)$. The lower bound retaining only the term at $k_N$ after the same tilt is this expression times the tilted point probability at its mean. By Lemma~\ref{lem:lclt} that probability is $\asymp N^{-1/2}$, uniformly for the typical words just specified. Thus
+\[
+ \log\pi_N(X)=G_N(t_*;X)-k_Nt_*+O_{\PP}(\log N)
+\]
+for the critical window (and with $o_{\PP}(N)$ error in the general case). Combining the CLT and the mean formula proves the assertions for positive $\delta$.
+
+For $\delta=0$ with $k_N=0$, $\pi_N(X)=\prod_j m_j(X_j)$. Every sampled nonstar symbol has positive local probability and hence $m_j(X_j)>0$; for the finitely many initial coordinates take the minimum over their finite supports. For the remaining coordinates these probabilities are bounded below by a positive constant from $w$. The same triangular-array CLT for $\log m_j(X_j)$, with mean correction $o(\sqrt N)$, gives the asserted limit. For a general $k_N=o(N)$, the all-compatible event gives the same lower rate, and a conditional Chernoff upper bound with any fixed $t<0$ gives the upper rate after letting $t\to-\infty$. This proves the lemma at the endpoint.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:typ}]
+The mean tilted fraction on the left in the equation defining $z(d)$ is strictly increasing from zero to $\mu$ on $[0,1]$; the second derivative of the log mgf in $\log z$ is positive. This proves existence and uniqueness of its root for $d>0$. For $d=0$, the supremum is the stated limit at zero. Jensen's inequality is strict for each $z<1$ since the $w_c$ are not all equal:
+\[
+ \sum_c w_c\log(w_c+(1-w_c)z)<\log(q+\mu z).
+\]
+Evaluate at the pair-optimal $z=\delta q/((1-\delta)\mu)$ (or at zero by continuity) to obtain $J(\delta)>I(\delta)$.
+
+The conditional isolation identity and Lemma~\ref{lem:quenched} imply the two exponential regimes: $r\pi_N(X)$ tends in probability to 0 or to infinity according as $R<J$ or $R>J$. Use $1-(1-p)^{r-1}\le(r-1)p$ in the first case, and $(1-p)^{r-1}\le e^{-(r-1)p}$ in the second. The expected fraction of isolated vertices tends to 1 or 0 respectively, so the corresponding convergence in probability follows by Markov's inequality.
+
+Under \eqref{eq:criticaltyp}, set $V_N(x)=\log((r-1)\pi_N(x))/\sqrt N$; it converges in law under the one-word measure to $s+\sigma(\delta)G$ with $G$ standard normal. For any $\epsilon>0$, on $V_N(x)<-\epsilon$ the conditional probability of nonisolation is at most $e^{-\epsilon\sqrt N}$, and on $V_N(x)>\epsilon$ the conditional isolation probability is at most $\exp(-e^{\epsilon\sqrt N})$. Hence the expected fraction of indices where the isolation indicator differs from $\ind\{V_N(X_i)<0\}$ is bounded above by
+\[
+ \PP(|V_N(X)|\le\epsilon)+e^{-\epsilon\sqrt N}+\exp(-e^{\epsilon\sqrt N}).
+\]
+First let $N\to\infty$, then $\epsilon\downarrow0$, to see that the error fraction tends to zero in probability. The proxy indicators are iid across candidate indices because each is a deterministic function of that candidate word; their empirical average differs from their common mean by $o_{\PP}(1)$ since $r\to\infty$. The mean converges to $\Phi(-s/\sigma(\delta))$. This proves the stronger fraction statement, not just a marginal probability. The same arithmetic transfer applies as before.
+\end{proof}
+
+\section{Decoding, expurgation and finite height}\label{sec:decode}
+\begin{proposition}[Exact adversarial interpretation]\label{prop:decode}
+Let $t,e\ge0$ be integers with $2t+e\le N$. A transcript consists of $N$ reported symbols in $\cl\cup\{?\}$, at most $e$ of which are erased ($?$). A candidate is consistent if there are at most $t$ mismatches at coordinates that are neither erased nor $*$ in that candidate. Then two candidates admit a common consistent transcript if and only if their good-prime disagreement count is at most $2t+e$.
+\end{proposition}
+\begin{proof}
+At any coordinate where both candidates are known and differ, a common transcript must either erase it or incur a mismatch with at least one candidate. Thus the disagreement count is at most $e+2t$. Conversely, erase up to $e$ of those disagreeing coordinates; assign the remaining at most $2t$ positions to one or the other candidate's label, so that each incurs at most $t$ mismatches. At all other positions take the common known label, the only known label, or an arbitrary symbol if both are unavailable. This yields a common consistent transcript.
+\end{proof}
+Taking $k_N=2t_N+e_N$ in Theorems~\ref{thm:all} and \ref{thm:typ}, all-candidate robust identification is possible exactly when $Z_N=0$; robust identification of a given candidate for every consistent transcript is possible exactly when its vertex is isolated. The conclusion is information-theoretic: nearest-compatible-word search is a valid decoder but no efficient decoder for exponentially many candidates is claimed. The model includes unavailability of a candidate's local information, in addition to erasures of the observations themselves. With ordinary Hamming distance and no unavailable labels it reduces to the usual error-and-erasure criterion.
+
+\begin{corollary}[Almost-lossless expurgation]
+For any $R<J(\delta)$, with probability tending to one a fraction $1-o(1)$ of the sampled candidates forms a code robust to every combination of $t_N$ errors and $e_N$ erasures with $2t_N+e_N\le k_N$. At the all-candidate critical scale the minimum number of deletions needed has the same limiting Poisson distribution as $Z_N$.
+\end{corollary}
+\begin{proof}
+Retain all isolated vertices, using Theorem~\ref{thm:typ}. At bounded intensity the graph is a matching with probability tending to one; to eliminate each edge requires, and suffices to use, one deletion. Apply Theorem~\ref{thm:all}.
+\end{proof}
+We do not assert that $J$ is the optimal expurgated rate above its threshold: removing a small set of high-degree vertices could in principle rescue additional fields. Nor is $I/2$ a converse for deterministic code constructions. Both thresholds are exact for the specified random experiment and notion of robust identification.
+
+\begin{proposition}[Finite-height transfer and distinct fields]\label{prop:height}
+The raw conclusions hold along any $T_N$ with $r_N Q_N/T_N\to0$, for instance $T_N\ge N r_N Q_N$. If $\log r_N/N\to R<\infty$, this sufficient height has logarithm $O(N\log N)$. Furthermore, for any fixed $c>\max(1,2R/I(0))$, one can take $L_N=\lceil cN\rceil$ and $T_N\ge N r_N Q_{L_N}$. Then with probability tending to one all raw sampled fields are pairwise nonisomorphic, and every conclusion at length $N$ still holds after conditioning on this event.
+\end{proposition}
+\begin{proof}
+The first claim follows from the TV bound and $\log Q_N\sim p_N\sim N\log N$ by the prime number theorem. For the second, two isomorphic fields have identical splitting types at every prime good for both defining polynomials, by Dedekind factorization. Therefore they necessarily form a zero-disagreement pair at length $L_N$. Since $\log r_N/L_N\to R/c<I(0)/2$, Theorem~\ref{thm:all}, with budget zero and the CRT error bound at $L_N$, shows that the probability of any such pair tends to zero. The probability law changes by $o(1)$ in total variation after conditioning on an event of probability $1-o(1)$. The same argument covers the coarsened alphabet using its own $I(0)$. This proves existence of genuine pairwise nonisomorphic number-field samples, rather than merely unrelated polynomial labels. Independence of their Galois closures is not asserted in the raw scheme.
+\end{proof}
+
+\begin{proposition}[Squarefree conditioning changes the Poisson scale by an Euler product]\label{prop:euler}
+Write $P^{\sfm}_{N,k}$ and $P^{\raw}_{N,k}$ for the two model tails. For $k_N/N\to\delta\in(0,\mu)$,
+\begin{align*}
+ \frac{P^{\sfm}_{N,k_N}}{P^{\raw}_{N,k_N}}&\longrightarrow E(z),\qquad
+ E(z)=\prod_{p}\frac{1-(1-z)b^{\sfm}_{p}}{1-(1-z)b^{\raw}_{p}},\\
+ z&=\frac{\delta q}{(1-\delta)\mu},\qquad 0<E(z)\le1.
+\end{align*}
+For any fixed $k\ge0$ the same holds with $z=0$. Here $b_p$ denotes the local disagreement probability at prime $p$. The critical squarefree sample size is asymptotically $E(z)^{-1/2}$ times the raw sample size for the same mean number of ambiguous pairs.
+\end{proposition}
+\begin{proof}
+Each unramified label's probability under squarefree conditioning is its raw probability times $(1-\rho_p/p^2)^{-1}$. Consequently $b_p^{\sfm}=b_p^{\raw}(1-\rho_p/p^2)^{-2}\ge b_p^{\raw}$, and the difference is $O(p^{-2})$ for all large primes by the bound on $\rho_p$. The pair agreement probabilities are strictly positive, and bounded away from zero uniformly in $p$ (indeed they are at least the collision probability of the full finite alphabet). Thus the product defining $E$ converges absolutely in its logarithm, uniformly for $z\in[0,1]$, with each factor in $(0,1]$. Apply \eqref{eq:tail} in both schemes and use uniform convergence and $z_N\to z$. At fixed $k$, use \eqref{eq:fixedk}. The sample-size ratio follows by taking square roots of reciprocal probabilities.
+\end{proof}
+
+\section{Quantitative comparisons and limitations}
+The companion script computes local counts exactly using arithmetic modulo primes and prime squares, checks the strict-overlap polynomials, and gives numerical values of the two rates, variance, finite-length collision probabilities, and Euler-product truncations. For example at zero budget (rates in natural units per prime):
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Alphabet & $I(0)/2$ & $J(0)$\\\midrule
+Full splitting & 0.6863 & 1.4517\\
+Degree-one count & 0.5761 & 1.2130\\\bottomrule
+\end{tabular}
+\end{center}
+The exact formulas, rather than these rounded examples, are authoritative. At every fixed $0\le\delta<1-q'$ the full splitting statistic has a strictly higher all-pair threshold than the root-count statistic: for $d<\mu$, the derivative of $D(d\|\mu)$ in $\mu$ is $(\mu-d)/(\mu(1-\mu))>0$, and $\mu_{\mathrm{full}}>\mu_{\mathrm{root}}$. Thus the additional splitting data have a quantifiable benefit.
+
+\paragraph{Related work and contribution.}
+Classical random-coding results already relate the minimum distance of a uniform random code to a birthday-scale large-deviation exponent; see Barg--Forney \cite{bf}. Poisson approximation for locally dependent indicators is classical \cite{agg}. The prior ProveIt work \cite{family,repeat,transition} collects every simultaneous splitting pattern across a fixed family of fields. That is a different direction of comparison: here words are fields and coordinates are primes, and the obstruction is a pair of nearly indistinguishable words. ProveIt's prime fingerprints and Frobenius-moment methods \cite{finger,moments} give deterministic small-prime tests, not a random-sample decoding threshold. The new argument identifies the nonuniform $S_4$ overlap inequality, the precise Poisson-binomial correction, the distinct quenched Gaussian threshold including concentration of the isolated fraction, and the finite-height and squarefree-conditioning transfers. We make no claim to have invented the general probabilistic techniques. A targeted literature search on random-code minimum distance and number-field fingerprints found related coding-theory results, but was not exhaustive. Priority of these specific arithmetic formulations is unverified, and the results are not Lean-formalized.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item For which other transitive permutation groups and coarsenings does $B(u^3)^2<A(u^4)^3$ hold throughout $(0,1)$? A classification would give sharp birthday thresholds for arbitrary explicit Frobenius families, and identify possible clustering transitions when the bound fails.
+\item Is there a uniform squarefree specialization estimate sufficient for $N$ and $r$ to grow with $T$ in the squarefree scheme, at a height comparable to Proposition~\ref{prop:height}? The imported theorem only gives a fixed-polynomial asymptotic; the raw scheme avoids this obstacle but lacks guaranteed linearly disjoint Galois closures.
+\item Determine the optimal expurgation threshold for retaining a positive fraction of random fields when $R>J(\delta)$, and determine whether an explicit efficient decoder can exploit the polynomial family instead of scanning an entire candidate list.
+\item Determine a limiting arithmetic drift for the product in \eqref{eq:tail} by exploiting cancellation of finite-field Frobenius trace errors; the vertical Weil bound alone is insufficient to replace this product by a constant.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{sf} OpenAI/math, family 020, \emph{Squarefree values of quartics and power-free values of polynomials}, September 24, 2026. Catalog statement: \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/020-squarefree-quartics-and-power-free/020.1-squarefree-values-of-quartics-and-power.md}{Theorem thm:density}. Pinned upstream commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{family} ProveIt, \emph{A Gumbel law for collecting all simultaneous prime-splitting patterns}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/number-theory/prime_splitting_gumbel_research/prime_splitting.tex}{Source, Theorem 1 and local-law proof}.
+\bibitem{repeat} ProveIt, \emph{A Gaussian--Gumbel transition in repeated prime splitting}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/repeated_prime_splitting}{package}.
+\bibitem{transition} ProveIt, \emph{A Gaussian--Gumbel phase transition in repeated prime-splitting patterns}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/prime_splitting_transition}{package}.
+\bibitem{finger} ProveIt, \emph{Small primes distinguish number fields in prescribed progressions}, November 30, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/prime_fingerprints}{package}.
+\bibitem{moments} ProveIt, \emph{Polynomial-scale prime certificates for Frobenius identities}, November 30, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/number-theory/frobenius_prime_certificates}{package}.
+\bibitem{erh} AxiomMath, \emph{ERH over totally real fields}, catalog \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/axiommath/number-theory/erh-totally-real/statements.md}{statements AX-1--AX-7}; not a dependency of the present argument.
+\bibitem{agg} R. Arratia, L. Goldstein and L. Gordon, Two moments suffice for Poisson approximations: the Chen--Stein method, \emph{Ann. Probab.} 17 (1989), 9--25. \href{https://doi.org/10.1214/aop/1176991491}{doi:10.1214/aop/1176991491}.
+\bibitem{bf} A. Barg and G. D. Forney, Jr., Random codes: minimum distances and error exponents, \emph{IEEE Trans. Inform. Theory} 48 (2002), 2568--2573. \href{https://user.eng.umd.edu/~abarg/reprints/rce.pdf}{Author copy}.
+\end{thebibliography}
+\end{document}
