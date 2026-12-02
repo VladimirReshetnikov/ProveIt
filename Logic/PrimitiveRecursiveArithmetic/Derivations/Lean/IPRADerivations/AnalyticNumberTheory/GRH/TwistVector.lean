@@ -229,29 +229,22 @@ theorem tw_eval_principal (W : PTm 2) {N Q y d : PTm k} (hq : Γ ⊢[PRAAx] le (
 
 /-- `prinP(m mod Q, Q) = [gcd(m, Q) = 1]` for `Q ≥ 1`. -/
 theorem tw_prin_rem (m : PTm k) {Q : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] inst2 prinP (rem m Q) Q ≐ eqb (gcd m Q) (succ zero) := by
-  rw [inst2_prinP]
-  exact Common.congrEqb (Multiplicative.gcd_rem (Common.pos_of_one_le hq) m) (.eqRefl _)
+    Γ ⊢[PRAAx] inst2 prinP (rem m Q) Q ≐ eqb (gcd m Q) (succ zero) :=
+  rcc_prin_rem m hq
 
 /-- The lifted principal negative part vanishes. -/
-theorem tw_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero := by
-  refine (rcc_lift_read prinM c Q Q).eqTrans ?_
-  rw [inst2_prinM]
-  exact .eqRefl _
+theorem tw_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero :=
+  rcc_prinM_lift c Q
 
 /-- `quadTwistP(c) = quadP(c mod d, d) · prinP(c mod Q, Q)`. -/
 theorem tw_twistP_at (c d Q : PTm k) :
     Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
-  (rcc_readP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans
-    ((add_eq_of_right_zero (mul_eq_zero_of_right (tw_prinM_lift c Q))).eqTrans
-      (congrMul (rcc_lift_read quadP c d d) (rcc_lift_read prinP c Q Q)))
+  rcc_twist_readP c d Q
 
 /-- `quadTwistM(c) = quadM(c mod d, d) · prinP(c mod Q, Q)`. -/
 theorem tw_twistM_at (c d Q : PTm k) :
     Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
-  (rcc_readM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans
-    ((add_eq_of_left_zero (mul_eq_zero_of_right (tw_prinM_lift c Q))).eqTrans
-      (congrMul (rcc_lift_read quadM c d d) (rcc_lift_read prinP c Q Q)))
+  rcc_twist_readM c d Q
 
 theorem tw_ring_swap (G V A : PTm k) : Γ ⊢[PRAAx] G * (V * A) ≐ V * (A * G) := by ipra_ring
 

@@ -72,10 +72,8 @@ theorem unit_absorb (χ : PTm 2) {q t : PTm k}
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB χ)) q (pairT q t) ≐ ap2 (sumF χ) q t := by
   refine sum_congr_bounded (gaEvB gaUnitB χ) χ (pairT q t) t q (.allI (.impI ?_))
   rw [shift_pairT]
-  have h : (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift) ⊢[PRAAx]
-      inst2 χ (var 0) (Syn.shift t) ≐ inst2 gaUnitB (var 0) (Syn.shift q) * inst2 χ (var 0) (Syn.shift t) :=
-    Prf.impE hu.allOpen.wk Prf.hyp0
-  exact (gev_ev_at gaUnitB χ (var 0) (Syn.shift q) (Syn.shift t)).eqTrans h.eqSymm
+  exact (gev_ev_at gaUnitB χ (var 0) (Syn.shift q) (Syn.shift t)).eqTrans
+    (Prf.impE hu.allOpen.wk Prf.hyp0).eqSymm
 
 /-! ## Target 2: the quadratic character carries its unit factor -/
 
@@ -120,12 +118,9 @@ theorem quad_unit_factor (p : PTm k) :
 /-- Target 3: `Σ_{c<p} S(c) χp(c) = Σ_{c<p} S(c) χm(c)` for an odd prime `p`. -/
 theorem quad_hz {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadP)) p (pairT p p) ≐
-      ap2 (sumF (gaEvB gaUnitB quadM)) p (pairT p p) := by
-  have aP : Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadP)) p (pairT p p) ≐ ap2 (sumF quadP) p p :=
-    unit_absorb quadP (quad_unit_factorP p)
-  have aM : Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadM)) p (pairT p p) ≐ ap2 (sumF quadM) p p :=
-    unit_absorb quadM (quad_unit_factorM p)
-  exact aP.eqTrans ((quad_orth hp hodd).eqTrans aM.eqSymm)
+      ap2 (sumF (gaEvB gaUnitB quadM)) p (pairT p p) :=
+  (unit_absorb quadP (quad_unit_factorP p)).eqTrans
+    ((quad_orth hp hodd).eqTrans (unit_absorb quadM (quad_unit_factorM p)).eqSymm)
 
 /-! ## Target 6, quadratic part: the evaluator at the quadratic character -/
 
@@ -171,29 +166,24 @@ theorem mzb_sh_par (d Q : PTm k) :
   simp only [shift_pairT]
 
 theorem mzb_sh_sum (F : PTm 2) (a b : PTm k) :
-    Syn.shift (ap2 (sumF F) a b) = ap2 (sumF F) (Syn.shift a) (Syn.shift b) := by simp only [Syn.shift, subst_ap2]
+    Syn.shift (ap2 (sumF F) a b) = ap2 (sumF F) (Syn.shift a) (Syn.shift b) :=
+  ga_sh_ap2 (sumF F) a b
 
 /-! ## Target 4(a): reading the twisted character and its unit factor -/
 
 /-- The lifted principal negative part vanishes. -/
-theorem mzb_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero := by
-  refine (rcc_lift_read prinM c Q Q).eqTrans ?_
-  rw [inst2_prinM]
-  exact .eqRefl _
+theorem mzb_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero :=
+  rcc_prinM_lift c Q
 
 /-- `twistP(c) = quadP(c mod d, d) · prinP(c mod Q, Q)`. -/
 theorem mzb_twistP_at (c d Q : PTm k) :
-    Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q := by
-  refine (rcc_readP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans ?_
-  exact (congrAdd (congrMul (rcc_lift_read quadP c d d) (rcc_lift_read prinP c Q Q))
-    (mul_eq_zero_of_right (mzb_prinM_lift c Q))).eqTrans (add_zero _)
+    Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
+  rcc_twist_readP c d Q
 
 /-- `twistM(c) = quadM(c mod d, d) · prinP(c mod Q, Q)`. -/
 theorem mzb_twistM_at (c d Q : PTm k) :
-    Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q := by
-  refine (rcc_readM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans ?_
-  exact (congrAdd (mul_eq_zero_of_right (mzb_prinM_lift c Q))
-    (congrMul (rcc_lift_read quadM c d d) (rcc_lift_read prinP c Q Q))).eqTrans (zero_add _)
+    Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
+  rcc_twist_readM c d Q
 
 /-- A value that vanishes unless `gcd(c, q) = 1` is absorbed by `S(c, q)`. -/
 theorem mzb_absorb_of {T c q : PTm k} (h : Γ ⊢[PRAAx] (T ≐ zero) ⋎ (gcd c q ≐ succ zero)) :
@@ -211,15 +201,14 @@ theorem mzb_gate (F : PTm 2) {c d Q : PTm k} (hd : Γ ⊢[PRAAx] d ≐ succ (pre
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hF : Γ ⊢[PRAAx] inst2 F (rem c d) d ≐ inst2 gaUnitB (rem c d) d * inst2 F (rem c d) d) :
     Γ ⊢[PRAAx] (inst2 F (rem c d) d * inst2 prinP (rem c Q) Q ≐ zero) ⋎ (gcd c (d * Q) ≐ succ zero) := by
-  rw [inst2_prinP]
   have ed := (et_unit_at (Γ := Γ) (rem c d) d).eqTrans
     (Common.congrEqb (AnalyticNumberTheory.Multiplicative.gcd_rem hd c) (.eqRefl _))
-  have eQ := Common.congrEqb (AnalyticNumberTheory.Multiplicative.gcd_rem hQ c) (.eqRefl one)
+  have eQ := rcc_prin_rem c (Common.one_le_of_pos hQ)
   have eF := hF.eqTrans (congrMul ed (.eqRefl _))
   have eu := AnalyticNumberTheory.Multiplicative.cop_split hd hQ c
-  have e : Γ ⊢[PRAAx] inst2 F (rem c d) d * eqb (gcd (rem c Q) Q) one ≐
+  have e : Γ ⊢[PRAAx] inst2 F (rem c d) d * inst2 prinP (rem c Q) Q ≐
       eqb (gcd c (d * Q)) one * inst2 F (rem c d) d := by
-    ipra_lc 𝔞 (eqb (gcd (rem c Q) Q) one) * natEq eF +
+    ipra_lc 𝔞 (inst2 prinP (rem c Q) Q) * natEq eF +
       𝔞 (eqb (gcd c d) one) * 𝔞 (inst2 F (rem c d) d) * natEq eQ + 𝔞 (inst2 F (rem c d) d) * natEq eu
   refine .orE (Common.eqb_zero_or_one (gcd c (d * Q)) one) ?_ ?_
   · exact .orI₁ (e.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))
@@ -309,49 +298,26 @@ theorem mzb_cell_col (F : PTm 2) (c g Q d : PTm k) :
 /-- The row of `c`: `Σ_{g<Q} cell(c, g) = F(c mod d, d) · prinP(c mod Q, Q)` for `Q ≥ 1`. -/
 theorem mzb_row (F : PTm 2) {c Q : PTm k} (d : PTm k) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :
     Γ ⊢[PRAAx] inst2 (oB (twCellB F)) c (pairT Q (pairT Q d)) ≐ inst2 F (rem c d) d * inst2 prinP (rem c Q) Q := by
-  have h1 : Γ ⊢[PRAAx] inst2 (oB (twCellB F)) c (pairT Q (pairT Q d)) ≐
-      ap2 (sumF (rowB (twCellB F))) Q (pairT c (pairT Q d)) :=
-    oB_at (twCellB F) c Q (pairT Q d)
-  have hr : Γ ⊢[PRAAx] lt (rem c Q) Q := AnalyticNumberTheory.Multiplicative.rem_lt' hQ c
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift Q) ⟶ (neg (Syn.shift (rem c Q) ≐ var 0) ⟶
-      (inst2 (rowB (twCellB F)) (var 0) (Syn.shift (pairT c (pairT Q d))) ≐ zero))) := by
-    simp only [shift_pairT, ga_sh_rem]
-    refine .allI (.impI (.impI ?_))
+  refine (oB_at (twCellB F) c Q (pairT Q d)).eqTrans ?_
+  refine (ga_sum_single (rowB (twCellB F)) (AnalyticNumberTheory.Multiplicative.rem_lt' hQ c)
+    (.allI (.impI (.impI ?_)))).eqTrans ?_
+  · simp only [shift_pairT, ga_sh_rem]
     exact (mzb_cell_row F (var 0) (Syn.shift c) (Syn.shift Q) (Syn.shift d)).eqTrans
       (mul_eq_zero_of_left (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)))
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (rowB (twCellB F))) Q (pairT c (pairT Q d)) ≐
-      inst2 (rowB (twCellB F)) (rem c Q) (pairT c (pairT Q d)) :=
-    ga_sum_single (rowB (twCellB F)) hr hz
-  have hE : Γ ⊢[PRAAx] eqb (rem c Q) (rem c Q) * inst2 F (rem c d) d ≐ inst2 F (rem c d) d :=
-    (congrMul (eqb_of_eq (.eqRefl (rem c Q))) (.eqRefl _)).eqTrans (one_mul _)
-  have h3 : Γ ⊢[PRAAx] inst2 (rowB (twCellB F)) (rem c Q) (pairT c (pairT Q d)) ≐
-      inst2 F (rem c d) d * inst2 prinP (rem c Q) Q :=
-    (mzb_cell_row F (rem c Q) c Q d).eqTrans (congrMul hE (.eqRefl _))
-  exact h1.eqTrans (h2.eqTrans h3)
+  · exact (mzb_cell_row F (rem c Q) c Q d).eqTrans
+      (congrMul ((congrMul (eqb_of_eq (.eqRefl _)) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
 
 /-- The column of `g < Q`: `Σ_{c<dQ} cell(c, g) = (Σ_{b<d} F(b, d)) · prinP(g, Q)` for coprime `Q, d ≥ 1`. -/
 theorem mzb_col (F : PTm 2) {Q d g : PTm k} (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) (hg : Γ ⊢[PRAAx] lt g Q) :
     Γ ⊢[PRAAx] inst2 (pB (twCellB F)) g (pairT (d * Q) (pairT Q d)) ≐ ap2 (sumF F) d d * inst2 prinP g Q := by
-  have h1 : Γ ⊢[PRAAx] inst2 (pB (twCellB F)) g (pairT (d * Q) (pairT Q d)) ≐
-      ap2 (sumF (colB (twCellB F))) (d * Q) (pairT g (pairT Q d)) :=
-    ga_colSum_at (twCellB F) g (d * Q) (pairT Q d)
-  have hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
-      (inst2 (colB (twCellB F)) (var 0) (Syn.shift (pairT g (pairT Q d))) ≐
-        Syn.shift (inst2 prinP g Q) * inst2 (twistB F) (var 0) (Syn.shift (pairT (pairT Q d) (pairT g d))))) := by
-    refine .allI (.impI ?_)
-    simp only [shift_pairT, ga_sh_inst2]
+  refine (ga_colSum_at (twCellB F) g (d * Q) (pairT Q d)).eqTrans ?_
+  refine (gev_sum_scale (colB (twCellB F)) (twistB F) (K := inst2 prinP g Q)
+    (x := pairT (pairT Q d) (pairT g d)) (.allI (.impI ?_))).eqTrans ?_
+  · simp only [shift_pairT, ga_sh_inst2]
     exact mzb_cell_col F (var 0) (Syn.shift g) (Syn.shift Q) (Syn.shift d)
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (colB (twCellB F))) (d * Q) (pairT g (pairT Q d)) ≐
-      inst2 prinP g Q * ap2 (sumF (twistB F)) (d * Q) (pairT (pairT Q d) (pairT g d)) :=
-    gev_sum_scale (colB (twCellB F)) (twistB F) (N := d * Q) (K := inst2 prinP g Q)
-      (x := pairT (pairT Q d) (pairT g d)) (y := pairT g (pairT Q d)) hp
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (twistB F)) (d * Q) (pairT (pairT Q d) (pairT g d)) ≐ ap2 (sumF F) d d :=
-    (congrAp2 (sumF (twistB F)) (mul_comm d Q) (.eqRefl _)).eqTrans (crt_fiber_sum F d hQ hd hc hg)
-  have h4 : Γ ⊢[PRAAx] inst2 prinP g Q * ap2 (sumF (twistB F)) (d * Q) (pairT (pairT Q d) (pairT g d)) ≐
-      ap2 (sumF F) d d * inst2 prinP g Q :=
-    (congrMul (.eqRefl _) h3).eqTrans (mul_comm _ _)
-  exact h1.eqTrans (h2.eqTrans h4)
+  · exact (congrMul (.eqRefl _) ((congrAp2 (sumF (twistB F)) (mul_comm d Q) (.eqRefl _)).eqTrans
+      (crt_fiber_sum F d hQ hd hc hg))).eqTrans (mul_comm _ _)
 
 /-- `Σ_{c<dQ} Σ_{g<Q} cell(c, g) = (Σ_{b<d} F(b, d)) · Σ_{g<Q} prinP(g, Q)` for coprime `Q, d ≥ 1`. -/
 theorem mzb_fiber_sum (F : PTm 2) {d Q : PTm k} (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
@@ -406,17 +372,10 @@ theorem twist_sum {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢
 theorem twist_hz {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadTwistP)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) ≐
-      ap2 (sumF (gaEvB gaUnitB quadTwistM)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) := by
-  have aP : Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadTwistP)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) ≐
-      ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) :=
-    unit_absorb quadTwistP (twist_unit_factorP hp hQ)
-  have aM : Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadTwistM)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) ≐
-      ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) :=
-    unit_absorb quadTwistM (twist_unit_factorM hp hQ)
-  have e : Γ ⊢[PRAAx] ap2 (sumF quadP) d d * ap2 (sumF prinP) Q Q ≐
-      ap2 (sumF quadM) d d * ap2 (sumF prinP) Q Q :=
-    congrMul (quad_orth hp hodd) (.eqRefl _)
-  exact aP.eqTrans ((twist_sumP hp hQ hc).eqTrans (e.eqTrans (aM.eqTrans (twist_sumM hp hQ hc)).eqSymm))
+      ap2 (sumF (gaEvB gaUnitB quadTwistM)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) :=
+  ((unit_absorb quadTwistP (twist_unit_factorP hp hQ)).eqTrans (twist_sumP hp hQ hc)).eqTrans
+    ((congrMul (quad_orth hp hodd) (.eqRefl _)).eqTrans
+      ((unit_absorb quadTwistM (twist_unit_factorM hp hQ)).eqTrans (twist_sumM hp hQ hc)).eqSymm)
 
 /-! ## Target 6, twisted part: the evaluator at the twisted character -/
 

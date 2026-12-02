@@ -514,6 +514,32 @@ abbrev quadTwistM : PTm 2 := mulMB (liftB quadP) (liftB quadM) (liftB prinP) (li
 /-- The parameter `⟨⟨d, d⟩, ⟨Q, Q⟩⟩` of the twisted character. -/
 abbrev quadTwistPar (d Q : PTm k) : PTm k := pairT (pairT d d) (pairT Q Q)
 
+/-- The principal positive part is unchanged by taking a residue. -/
+theorem rcc_prin_rem (c : PTm k) {Q : PTm k} (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
+    Γ ⊢[PRAAx] inst2 prinP (rem c Q) Q ≐ eqb (gcd c Q) (succ zero) := by
+  rw [inst2_prinP]
+  exact Common.congrEqb (AnalyticNumberTheory.Multiplicative.gcd_rem (Common.pos_of_one_le hQ) c) (.eqRefl _)
+
+/-- The negative part of the principal character vanishes after lifting. -/
+theorem rcc_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero := by
+  refine (rcc_lift_read prinM c Q Q).eqTrans ?_
+  rw [inst2_prinM]
+  exact .eqRefl _
+
+/-- The positive twist is the product of the two positive residue values. -/
+theorem rcc_twist_readP (c d Q : PTm k) :
+    Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
+  (rcc_readP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans
+    ((add_eq_of_right_zero (mul_eq_zero_of_right (rcc_prinM_lift c Q))).eqTrans
+      (congrMul (rcc_lift_read quadP c d d) (rcc_lift_read prinP c Q Q)))
+
+/-- The negative twist uses the negative quadratic part and the positive principal part. -/
+theorem rcc_twist_readM (c d Q : PTm k) :
+    Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
+  (rcc_readM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM) c (pairT d d) (pairT Q Q)).eqTrans
+    ((add_eq_of_left_zero (mul_eq_zero_of_right (rcc_prinM_lift c Q))).eqTrans
+      (congrMul (rcc_lift_read quadM c d d) (rcc_lift_read prinP c Q Q)))
+
 /-- An odd prime is `≥ 1`. -/
 theorem rcc_prime_one_le {d : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) : Γ ⊢[PRAAx] le (succ zero) d :=
   Common.one_le_of_pos (Common.pos_of_two_le (AnalyticNumberTheory.Mobius.prime_two hp))
@@ -553,21 +579,19 @@ theorem twist_bound {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ �
 
 theorem twist_oneP {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] inst2 quadTwistP (rem (succ zero) (d * Q)) (quadTwistPar d Q) ≐ succ zero := by
-  have hd : Γ ⊢[PRAAx] le (succ zero) d := rcc_prime_one_le hp
-  exact mul_oneP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM)
-    (q := d * Q) (t := pairT d d) (s := pairT Q Q)
-    (lift_oneP quadP (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_oneP hp))
-    (lift_oneM quadM (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_oneM hp))
-    (lift_oneP prinP (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_oneP hQ))
-    (lift_oneM prinM (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_oneM Q))
+  have hd := rcc_prime_one_le hp
+  refine (rcc_twist_readP _ d Q).eqTrans ?_
+  have ep := (congrInst2 quadP (rcc_rem_rem hd hQ (.eqRefl (d * Q)) (succ zero)) (.eqRefl d)).eqTrans
+    (quad_oneP hp)
+  have eQ := (congrInst2 prinP (rcc_rem_rem hQ hd (mul_comm d Q) (succ zero)) (.eqRefl Q)).eqTrans
+    (prin_oneP hQ)
+  exact (congrMul ep eQ).eqTrans (one_mul _)
 
 theorem twist_oneM {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] inst2 quadTwistM (rem (succ zero) (d * Q)) (quadTwistPar d Q) ≐ zero := by
-  have hd : Γ ⊢[PRAAx] le (succ zero) d := rcc_prime_one_le hp
-  exact mul_oneM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM)
-    (q := d * Q) (t := pairT d d) (s := pairT Q Q)
-    (lift_oneM quadM (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_oneM hp))
-    (lift_oneM prinM (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_oneM Q))
+  refine (rcc_twist_readM _ d Q).eqTrans (mul_eq_zero_of_left ?_)
+  exact (congrInst2 quadM (rcc_rem_rem (rcc_prime_one_le hp) hQ (.eqRefl (d * Q)) (succ zero))
+    (.eqRefl d)).eqTrans (quad_oneM hp)
 
 /-- The twisted quadratic character `(· / d) × 1_Q`, lifted to `d · Q`, is a real character modulo `d · Q`
 (parameter `quadTwistPar d Q`): the five shared hypotheses. -/
