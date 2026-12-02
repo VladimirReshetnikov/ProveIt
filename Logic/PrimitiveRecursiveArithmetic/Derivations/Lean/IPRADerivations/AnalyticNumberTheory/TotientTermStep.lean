@@ -51,16 +51,16 @@ theorem gt_dvd {a F d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ 
 /-! ## The split -/
 
 theorem all0 {X Y e : PTm n} (hX : Γ ⊢[PRAAx] X ≐ zero) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
-    Γ ⊢[PRAAx] X ≐ Y + e * X := by
-  ipra_lc natEq hX - natEq hY - 𝔞 e * natEq hX
+    Γ ⊢[PRAAx] X ≐ Y + e * X :=
+  hX.eqTrans (((congrAdd hY (mul_eq_zero_of_right hX)).eqTrans (zero_add _)).eqSymm)
 
 theorem nd_alg {X Y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ zero) (h : Γ ⊢[PRAAx] X ≐ Y) :
-    Γ ⊢[PRAAx] X ≐ Y + e * X := by
-  ipra_lc natEq h - 𝔞 X * natEq he
+    Γ ⊢[PRAAx] X ≐ Y + e * X :=
+  h.eqTrans (((congrAdd (.eqRefl Y) (mul_eq_zero_of_left he)).eqTrans (add_zero _)).eqSymm)
 
 theorem yd_alg {X Y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ one) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
-    Γ ⊢[PRAAx] X ≐ Y + e * X := by
-  ipra_lc -natEq hY - 𝔞 X * natEq he
+    Γ ⊢[PRAAx] X ≐ Y + e * X :=
+  ((congrAdd hY (mul_eq_of_left_one he)).eqTrans (zero_add _)).eqSymm
 
 theorem comm_mul_alg (a p : PTm n) : Γ ⊢[PRAAx] a * p ≐ p * a := mul_comm a p
 
@@ -93,18 +93,20 @@ theorem split_pt {p a F : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PRAA
 /-! ## The scaling -/
 
 theorem phi_p_alg {p ph : PTm n} (h1 : Γ ⊢[PRAAx] ph + one ≐ p) (h2 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
-    Γ ⊢[PRAAx] ph ≐ pred p := by
-  ipra_lc natEq h1 + natEq h2
+    Γ ⊢[PRAAx] ph ≐ pred p :=
+  add_right_cancel (h1.eqTrans (h2.eqTrans (succ_eq_add_one _)))
 
 theorem fact_alg {Fz ppk pp phk php Q : PTm n} (e1 : Γ ⊢[PRAAx] Fz ≐ ppk * Q) (e2 : Γ ⊢[PRAAx] ppk ≐ php * phk)
     (e3 : Γ ⊢[PRAAx] php ≐ pp) : Γ ⊢[PRAAx] Fz ≐ phk * (pp * Q) + zero := by
-  ipra_lc natEq e1 + 𝔞 Q * natEq e2 + 𝔞 Q * 𝔞 phk * natEq e3
+  have factor := e1.eqTrans (congrMul (e2.eqTrans (mul_comm _ _)) (.eqRefl Q))
+  have regroup := factor.eqTrans (mul_assoc _ _ _)
+  exact regroup.eqTrans ((congrMul (.eqRefl phk) (congrMul e3 (.eqRefl Q))).eqTrans (add_zero _).eqSymm)
 
-theorem ap_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a ≐ k * w) : Γ ⊢[PRAAx] a * p ≐ (p * k) * w := by
-  ipra_lc 𝔞 p * natEq e
+theorem ap_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a ≐ k * w) : Γ ⊢[PRAAx] a * p ≐ (p * k) * w :=
+  (congrMul e (.eqRefl p)).eqTrans ((mul_comm _ _).eqTrans (mul_assoc _ _ _).eqSymm)
 
-theorem cancel_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a * p ≐ (p * k) * w) : Γ ⊢[PRAAx] p * a ≐ p * (k * w) := by
-  ipra_lc natEq e
+theorem cancel_alg {a k w p : PTm n} (e : Γ ⊢[PRAAx] a * p ≐ (p * k) * w) : Γ ⊢[PRAAx] p * a ≐ p * (k * w) :=
+  (mul_comm p a).eqTrans (e.eqTrans (mul_assoc _ _ _))
 
 theorem zero_scale {c X Y : PTm n} (hX : Γ ⊢[PRAAx] X ≐ zero) (hY : Γ ⊢[PRAAx] Y ≐ zero) :
     Γ ⊢[PRAAx] c * X ≐ Y :=
