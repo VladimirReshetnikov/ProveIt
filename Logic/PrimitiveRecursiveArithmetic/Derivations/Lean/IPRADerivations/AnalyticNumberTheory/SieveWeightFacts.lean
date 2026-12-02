@@ -22,24 +22,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
-open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (phi_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (cop_of_mul pos_of_one_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveRough (two_le_of)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The totient divides the factorial -/
 
+set_option linter.unusedVariables false in
 /-- `φ(r) ≤ r` for `r ≥ 1`. -/
 theorem phi_le {r : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) : Γ ⊢[PRAAx] le (phi r) r := by
-  refine .orE (eq_or_ne r one) ?_ ?_
-  · have h1 : ((r ≐ one) :: Γ) ⊢[PRAAx] r ≐ one := Prf.hyp0
-    have e : ((r ≐ one) :: Γ) ⊢[PRAAx] phi r ≐ r :=
-      (congrAp2 (sumF totBody) h1 h1).eqTrans (phi_one.eqTrans h1.eqSymm)
-    exact le_congr e.eqSymm (.eqRefl _) (le_refl r)
-  · exact le_of_lt (phi_lt (two_le_of (hr.wk (ψ := neg (r ≐ one))) Prf.hyp0))
+  refine le_congr (.eqRefl _) (Common.mul_one_right r)
+    (sum_le_uniform_bound (L := one) totBody (.allI (.impI ?_)))
+  rw [inst2_tot, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  exact Common.eqb_le_one _ _
 
 /-- `φ(r) · (z! / φ(r)) = z!` for `1 ≤ r ≤ z`. -/
 theorem phi_quo {r z : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hrz : Γ ⊢[PRAAx] le r z) :
@@ -61,19 +58,15 @@ theorem cop_dvd {d r q : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx
 theorem g_supp {d r q : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] eqb (gcd d q) one * (eqb (rem r d) zero * eqb (gcd r q) one) ≐
       eqb (rem r d) zero * eqb (gcd r q) one := by
-  refine .orE (eq_or_ne (rem r d) zero) ?_ ?_
-  · refine .orE (eq_or_ne (gcd r q) one) ?_ ?_
-    · let C : List (Fm PTm n) := (gcd r q ≐ one) :: (rem r d ≐ zero) :: Γ
-      have hdr : C ⊢[PRAAx] dvd d r := Prf.hyp1
-      have hg : C ⊢[PRAAx] gcd d q ≐ one := cop_dvd hq.wk.wk hd.wk.wk hdr Prf.hyp0
-      exact (congrMul (eqb_of_eq hg) (.eqRefl _)).eqTrans (one_mul _)
-    · have z : (neg (gcd r q ≐ one) :: (rem r d ≐ zero) :: Γ) ⊢[PRAAx]
-          eqb (rem r d) zero * eqb (gcd r q) one ≐ zero :=
-        mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)
-      exact (mul_eq_zero_of_right z).eqTrans z.eqSymm
-  · have z : (neg (rem r d ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem r d) zero * eqb (gcd r q) one ≐ zero :=
-      zero_mul_l (eqb_of_ne Prf.hyp0) _
-    exact (mul_eq_zero_of_right z).eqTrans z.eqSymm
+  let joint := eqb (rem r d) zero * eqb (gcd r q) one
+  refine .orE (eq_or_ne joint zero) ?_ ?_
+  · have absent : ((joint ≐ zero) :: Γ) ⊢[PRAAx] joint ≐ zero := Prf.hyp0
+    exact (mul_eq_zero_of_right absent).eqTrans absent.eqSymm
+  · have present : (neg (joint ≐ zero) :: Γ) ⊢[PRAAx] neg (joint ≐ zero) := Prf.hyp0
+    have factors := Order.factors_ne_zero present
+    have coprime := cop_dvd hq.wk hd.wk
+      (Valuation.eq_of_eqb_ne factors.andE₁) (Valuation.eq_of_eqb_ne factors.andE₂)
+    exact (congrMul (eqb_of_eq coprime) (.eqRefl _)).eqTrans (one_mul _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts
 
