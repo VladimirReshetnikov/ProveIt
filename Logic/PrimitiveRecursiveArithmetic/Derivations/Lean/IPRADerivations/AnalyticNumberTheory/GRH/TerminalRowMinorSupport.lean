@@ -24,7 +24,8 @@ open TerminalRowIncreasing (increasingRows increasingWordBit subst_increasingWor
 open TerminalRowGrouping (distinctChoices distinct_choices_at canonicalWeight represented
   represented_cases representativePreimage represented_preimage representativeWeightB representative_weight_at)
 open TerminalRowMinor (rowMinor minorNonzeroBit subst_minorNonzeroBit
-  minor_nonzero_reflection nonvanishingChoices subst_nonvanishingChoices represented_minor_nonzero)
+  minor_nonzero_reflection nonvanishingChoices subst_nonvanishingChoices represented_minor_nonzero
+  distinct_choices_of_nonvanishing)
 open TerminalRowOrdering (rowProduct)
 open TerminalRowExtensionBound (selectionData selectionMask prefixWeight extension_product_le_representative_mass)
 open TerminalRowWeights (extensions)
@@ -156,5 +157,17 @@ theorem extension_product_le_minor_support (valid : PTm 3) (w bounds : PTm 2) (A
   have aligned := le_congr (congrAp2 _ horizon (.eqRefl _)) (congrAp2 _ horizon (.eqRefl _)) step
   exact le_trans (extension_product_le_representative_mass valid w bounds b N x hb h0 hs hd)
     (mul_le_mul_left (factorial N) aligned)
+
+/-- Nonvanishing of the active terminal minors suffices for the extension product bound. -/
+theorem extension_product_le_minor_support_of_nonvanishing (valid : PTm 3) (w bounds : PTm 2)
+    (A b N x : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (h0 : Γ ⊢[PRAAx] neg (inst3 valid zero zero x ≐ zero))
+    (hs : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      extensions (prefixWeight valid w) bounds (var 0) (Syn.shift b) (Syn.shift (pairT b x))))
+    (hn : Γ ⊢[PRAAx] nonvanishingChoices (selectionMask valid) A (selectionData b N x)) :
+    Γ ⊢[PRAAx] le (ap2 (prodF bounds) N (pairT b (pairT b x)))
+      (factorial N * ap2 (sumF (minorSupportWeightB w)) (pw b N) (pairT A (selectionData b N x))) :=
+  extension_product_le_minor_support valid w bounds A b N x hb h0 hs
+    (distinct_choices_of_nonvanishing (selectionMask valid) hn) hn
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorSupport

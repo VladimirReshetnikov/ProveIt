@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowMultiplicity
 import IPRADerivations.AnalyticNumberTheory.GRH.TerminalRowGrouping
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantRowSelection
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantRepeatedRows
 
 /-!
 # Ordering a presented terminal row minor
@@ -21,6 +22,8 @@ open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalar_det_congr subst_scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantRowSelection
   (selected selected_lookup selected_determinant_zero subst_selected)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantRepeatedRows
+  (equalRows scalar_det_zero_of_ordered_equal_rows)
 open LeanProofs.IPRA.Analysis.GaussianScalarColumnSelection (cell_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (equal_values_of_recode_equal)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
@@ -52,6 +55,45 @@ theorem row_minor_at (A P : PTm n) {N i j : PTm n}
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
   exact recode_congr (cell_congr (fst_pair _ _) (entry_congr (snd_pair _ _) (.eqRefl _)) (.eqRefl _))
+
+/-- Selecting the same row at two positions makes the actual square minor vanish. -/
+theorem row_minor_zero_of_duplicate (A P : PTm n) {N i j : PTm n}
+    (hij : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] lt j N)
+    (he : Γ ⊢[PRAAx] entry P i ≐ entry P j) :
+    Γ ⊢[PRAAx] scalarDet (rowMinor A P N) N ≐ qzero := by
+  refine scalar_det_zero_of_ordered_equal_rows _ _ i j hij hj (.allI (.impI ?_))
+  let N' := Syn.shift N
+  let Δ := lt (var 0) N' :: Γ.map Fm.shift
+  have rowI : Δ ⊢[PRAAx] lt (Syn.shift i) N' :=
+    (Order.shift_lt (lt_of_lt_of_le hij (le_of_lt hj))).wk
+  have rowJ : Δ ⊢[PRAAx] lt (Syn.shift j) N' := (Order.shift_lt hj).wk
+  have entries : Γ.map Fm.shift ⊢[PRAAx]
+      entry (Syn.shift P) (Syn.shift i) ≐ entry (Syn.shift P) (Syn.shift j) := by
+    simpa only [Fm.shift, Syn.shift, Fm.subst_eq, subst_entry] using he.shift
+  have column : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
+  have left := row_minor_at (Syn.shift A) (Syn.shift P) rowI column
+  have right := row_minor_at (Syn.shift A) (Syn.shift P) rowJ column
+  have same := left.eqTrans
+    ((recode_congr (cell_congr (.eqRefl _) entries.wk (.eqRefl _))).eqTrans right.eqSymm)
+  simpa only [equalRows, N', Δ, Syn.shift, subst_rowMinor] using
+    equal_values_of_recode_equal _ _ (recode_congr same)
+
+/-- Nonvanishing of the actual selected minor certifies distinct row labels. -/
+theorem distinct_of_minor_nonzero (A P N : PTm n)
+    (hn : Γ ⊢[PRAAx] neg (scalarDet (rowMinor A P N) N ≐ qzero)) : Γ ⊢[PRAAx] distinct P N := by
+  refine .allI (.impI (.allI (.impI (.impI ?_))))
+  let N' := Syn.shift (Syn.shift N)
+  let A' := Syn.shift (Syn.shift A)
+  let P' := Syn.shift (Syn.shift P)
+  let Δ := lt (var 0) (var 1) :: List.map Fm.shift (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+  have earlier : Δ ⊢[PRAAx] lt (var 0) (var 1) := Prf.hyp0
+  have later : Δ ⊢[PRAAx] lt (var 1) N' :=
+    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk
+  have nonzero : Δ ⊢[PRAAx] neg (scalarDet (rowMinor A' P' N') N' ≐ qzero) := by
+    simpa only [Δ, A', P', N', List.map_cons, neg, Fm.shift, Fm.subst_imp, Fm.subst_eq, Fm.subst_bot,
+      Syn.shift, subst_scalarDet, subst_rowMinor, LeanProofs.IPRA.Analysis.GaussianRationalHorner.subst_qzero]
+      using hn.shift.shift.wk.wk
+  exact .impE nonzero.wk (row_minor_zero_of_duplicate A' P' earlier.wk later.wk Prf.hyp0.eqSymm)
 
 private def rowMatches (f : PTm 2) (P Q N x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶
@@ -206,6 +248,15 @@ private theorem nonvanishing_choice_at (c : PTm 2) {A y i : PTm n}
     subst_sndT, subst_rowMinor, subst_digitRows, subst_scalarDet, LeanProofs.IPRA.Analysis.GaussianRationalHorner.subst_qzero,
     Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] at all
   exact .impE (.impE all hi) active
+
+/-- A nonzero minor for each active choice already certifies distinctness for each choice. -/
+theorem distinct_choices_of_nonvanishing (c : PTm 2) {A y : PTm n}
+    (hn : Γ ⊢[PRAAx] nonvanishingChoices c A y) : Γ ⊢[PRAAx] distinctChoices c y := by
+  refine .allI (.impI (.impI ?_))
+  have nonzero : Γ.map Fm.shift ⊢[PRAAx] nonvanishingChoices c (Syn.shift A) (Syn.shift y) := by
+    simpa only [Fm.shift, Syn.shift, subst_nonvanishingChoices] using hn.shift
+  exact distinct_of_minor_nonzero (Syn.shift A) _ _
+    (nonvanishing_choice_at c nonzero.wk.wk Prf.hyp1 Prf.hyp0)
 
 /-- Every representative retained by the grouped weight has a nonzero selected minor if
 the active terminal selections are distinct and have nonzero minors. -/
