@@ -26,7 +26,7 @@ parameter `u`, with value `f(c) = f⁺(c, u) − f⁻(c, u)` at a residue `c < q
 
 1. `absd_sum_le`: `|Σ_{i<N} a_i − Σ_{i<N} b_i| ≤ Σ_{i<N} |a_i − b_i|` (the library's `AbsDiff.absd_sum`);
 2. `absd_mul_le`: `|(x p + y m) − (x m + y p)| ≤ |x − y| · |p − m|`, the signed product of two signed
-   scalars (four certificates, one for each order of `x, y` and of `p, m`);
+   scalars (one certificate using the two complementary differences of each pair);
 3. `ga_norm_mul_le`: `‖f ∗ g‖₁ ≤ ‖f‖₁ ‖g‖₁` for `q ≥ 1`. For each `c` the two parts of `(f ∗ g)(c)`
    are double sums `Σ_x Σ_y` of the cells `[x y ≡ c] f±(x) g±(y)`; the triangle inequality for sums
    (twice) and target 2 at each cell bound `|(f ∗ g)⁺(c) − (f ∗ g)⁻(c)|` by
@@ -84,7 +84,7 @@ theorem inst2_gaSPosB (fp fm gp gm : PTm 2) (c P : PTm k) :
 
 theorem inst2_gaSNegB (fp fm gp gm : PTm 2) (c P : PTm k) :
     inst2 (gaSNegB fp fm gp gm) c P = inst2 (gaMulB fp gm) c P + inst2 (gaMulB fm gp) c P :=
-  inst2_addBody (gaMulB fp gm) (gaMulB fm gp) c P
+  inst2_gaSPosB fp fm gm gp c P
 
 theorem inst2_gaSubPB (xm : PTm 2) (c z : PTm k) :
     inst2 (gaSubPB xm) c z = inst2 gaIdB c (fstT z) + inst2 xm c (sndT z) := by
@@ -102,7 +102,7 @@ theorem inst2_gasCellPB (fp fm gp gm : PTm 2) (i z : PTm k) :
 
 theorem inst2_gasCellNB (fp fm gp gm : PTm 2) (i z : PTm k) :
     inst2 (gasCellNB fp fm gp gm) i z = inst2 (rowB (gaCellB fp gm)) i z + inst2 (rowB (gaCellB fm gp)) i z :=
-  inst2_addBody (rowB (gaCellB fp gm)) (rowB (gaCellB fm gp)) i z
+  inst2_gasCellPB fp fm gm gp i z
 
 theorem inst2_gasRowPB (fp fm gp gm : PTm 2) (i z : PTm k) :
     inst2 (gasRowPB fp fm gp gm) i z = inst2 (rowB (gaRowB fp gp)) i z + inst2 (rowB (gaRowB fm gm)) i z :=
@@ -110,7 +110,7 @@ theorem inst2_gasRowPB (fp fm gp gm : PTm 2) (i z : PTm k) :
 
 theorem inst2_gasRowNB (fp fm gp gm : PTm 2) (i z : PTm k) :
     inst2 (gasRowNB fp fm gp gm) i z = inst2 (rowB (gaRowB fp gm)) i z + inst2 (rowB (gaRowB fm gp)) i z :=
-  inst2_addBody (rowB (gaRowB fp gm)) (rowB (gaRowB fm gp)) i z
+  inst2_gasRowPB fp fm gm gp i z
 
 /-- `(e − X)⁺(c) = e(c) + X⁻(c)` at `⟨q, w⟩`. -/
 theorem ga_sub_pos_at (xm : PTm 2) (c q w : PTm k) :
@@ -165,54 +165,40 @@ theorem ga_norm_unit {q : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
 
 /-! ## Target 2: the product of two signed scalars
 
-With `A = x ∸ y`, `B = y ∸ x`, `C = p ∸ m`, `D = m ∸ p`, the right side minus the left side of
-`gas_half` is `(x − y)(m − p) + (A + B)(C + D)`. In each order case one of `A, B` and one of `C, D`
-vanish, and the certificate is `0` or `2 B C` or `2 A D`. -/
-
-theorem gas_half_ll {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le x y) (h₂ : Γ ⊢[PRAAx] le p m) :
-    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) := by
-  have z₁ := natEq h₁; have z₂ := natEq h₂
-  have e₁ := natEq (eq_add_of_le h₁); have e₂ := natEq (eq_add_of_le h₂)
-  ipra_le 0 with 𝔞 p * e₁ - 𝔞 m * e₁ - 𝔞 (monus y x) * e₂ + 𝔞 (monus p m) * z₁ + 𝔞 (monus m p) * z₁ +
-    𝔞 (monus y x) * z₂
-
-theorem gas_half_lg {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le x y) (h₂ : Γ ⊢[PRAAx] le m p) :
-    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) := by
-  have z₁ := natEq h₁; have z₂ := natEq h₂
-  have e₁ := natEq (eq_add_of_le h₁); have e₂ := natEq (eq_add_of_le h₂)
-  ipra_le 2 * 𝔞 (monus y x) * 𝔞 (monus p m) with 𝔞 p * e₁ - 𝔞 m * e₁ + 𝔞 (monus y x) * e₂ +
-    𝔞 (monus p m) * z₁ + 𝔞 (monus m p) * z₁ + 𝔞 (monus y x) * z₂
-
-theorem gas_half_gl {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le y x) (h₂ : Γ ⊢[PRAAx] le p m) :
-    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) := by
-  have z₁ := natEq h₁; have z₂ := natEq h₂
-  have e₁ := natEq (eq_add_of_le h₁); have e₂ := natEq (eq_add_of_le h₂)
-  ipra_le 2 * 𝔞 (monus x y) * 𝔞 (monus m p) with 𝔞 m * e₁ - 𝔞 p * e₁ + 𝔞 (monus x y) * e₂ +
-    𝔞 (monus x y) * z₂ + 𝔞 (monus p m) * z₁ + 𝔞 (monus m p) * z₁
-
-theorem gas_half_gg {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le y x) (h₂ : Γ ⊢[PRAAx] le m p) :
-    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) := by
-  have z₁ := natEq h₁; have z₂ := natEq h₂
-  have e₁ := natEq (eq_add_of_le h₁); have e₂ := natEq (eq_add_of_le h₂)
-  ipra_le 0 with 𝔞 m * e₁ - 𝔞 p * e₁ - 𝔞 (monus x y) * e₂ + 𝔞 (monus x y) * z₂ + 𝔞 (monus p m) * z₁ +
-    𝔞 (monus m p) * z₁
+For two naturals, the difference of their complementary truncated differences
+represents their signed difference. The product bound uses the same certificate
+for all four possible orders. -/
 
 /-- `x p + y m ≤ (x m + y p) + |x − y| |p − m|`. -/
 theorem gas_half (x y p m : PTm k) :
     Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) := by
-  refine .orE (le_total x y) (.orE (le_total p m) ?_ ?_) (.orE (le_total p m) ?_ ?_)
-  · have h₁ : (le p m :: le x y :: Γ) ⊢[PRAAx] le x y := Prf.hyp1
-    have h₂ : (le p m :: le x y :: Γ) ⊢[PRAAx] le p m := Prf.hyp0
-    exact gas_half_ll h₁ h₂
-  · have h₁ : (le m p :: le x y :: Γ) ⊢[PRAAx] le x y := Prf.hyp1
-    have h₂ : (le m p :: le x y :: Γ) ⊢[PRAAx] le m p := Prf.hyp0
-    exact gas_half_lg h₁ h₂
-  · have h₁ : (le p m :: le y x :: Γ) ⊢[PRAAx] le y x := Prf.hyp1
-    have h₂ : (le p m :: le y x :: Γ) ⊢[PRAAx] le p m := Prf.hyp0
-    exact gas_half_gl h₁ h₂
-  · have h₁ : (le m p :: le y x :: Γ) ⊢[PRAAx] le y x := Prf.hyp1
-    have h₂ : (le m p :: le y x :: Γ) ⊢[PRAAx] le m p := Prf.hyp0
-    exact gas_half_gg h₁ h₂
+  have ex := natEq (monus_max (Γ := Γ) x y)
+  have ep := natEq (monus_max (Γ := Γ) p m)
+  ipra_le 2 * (𝔞 (monus x y) * 𝔞 (monus m p) + 𝔞 (monus y x) * 𝔞 (monus p m)) with
+    (𝔞 p - 𝔞 m) * ex + (𝔞 (monus x y) - 𝔞 (monus y x)) * ep
+
+section
+
+-- The original order hypotheses are retained as named arguments.
+set_option linter.unusedVariables false
+
+theorem gas_half_ll {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le x y) (h₂ : Γ ⊢[PRAAx] le p m) :
+    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) :=
+  gas_half x y p m
+
+theorem gas_half_lg {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le x y) (h₂ : Γ ⊢[PRAAx] le m p) :
+    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) :=
+  gas_half x y p m
+
+theorem gas_half_gl {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le y x) (h₂ : Γ ⊢[PRAAx] le p m) :
+    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) :=
+  gas_half x y p m
+
+theorem gas_half_gg {x y p m : PTm k} (h₁ : Γ ⊢[PRAAx] le y x) (h₂ : Γ ⊢[PRAAx] le m p) :
+    Γ ⊢[PRAAx] le (x * p + y * m) ((x * m + y * p) + absd x y * absd p m) :=
+  gas_half x y p m
+
+end
 
 /-- Target 2: `|(x p + y m) − (x m + y p)| ≤ |x − y| · |p − m|`. -/
 theorem absd_mul_le (x y p m : PTm k) :
@@ -257,6 +243,18 @@ theorem gas_row_pt (fp fm gp gm : PTm 2) (x y c q u v : PTm k) :
     hab.eqSymm
     (gas_cell_le (eqb (rem (x * y) q) c) (inst2 fp x u) (inst2 fm x u) (inst2 gp y v) (inst2 gm y v))
 
+private theorem gas_sum_abs_le (pos₁ pos₂ neg₁ neg₂ target : PTm 2) (q w : PTm k)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 (adB (addBody pos₁ pos₂) (addBody neg₁ neg₂)) (var 0) (Syn.shift w))
+        (inst2 target (var 0) (Syn.shift w)))) :
+    Γ ⊢[PRAAx] le
+      (absd (ap2 (sumF pos₁) q w + ap2 (sumF pos₂) q w)
+        (ap2 (sumF neg₁) q w + ap2 (sumF neg₂) q w))
+      (ap2 (sumF target) q w) :=
+  le_congr (ga_absd_congr (sum_add pos₁ pos₂ q w) (sum_add neg₁ neg₂ q w)) (.eqRefl _)
+    (le_trans (absd_sum (addBody pos₁ pos₂) (addBody neg₁ neg₂) q w)
+      (sum_le_params _ target w w q h))
+
 /-- The row `x` of the coefficient `c`: `|Σ_y (cells⁺) − Σ_y (cells⁻)| ≤ Σ_y cell(|f|, |g|)`. -/
 theorem gas_row_le (fp fm gp gm : PTm 2) (x c q u v : PTm k) :
     Γ ⊢[PRAAx] le (absd
@@ -265,25 +263,9 @@ theorem gas_row_le (fp fm gp gm : PTm 2) (x c q u v : PTm k) :
         (ap2 (sumF (rowB (gaCellB fp gm))) q (pairT x (pairT c (pairT q (pairT u v)))) +
           ap2 (sumF (rowB (gaCellB fm gp))) q (pairT x (pairT c (pairT q (pairT u v))))))
       (ap2 (sumF (rowB (gaCellB (adB fp fm) (adB gp gm)))) q (pairT x (pairT c (pairT q (pairT u v))))) := by
-  have s₁ : Γ ⊢[PRAAx] ap2 (sumF (gasCellPB fp fm gp gm)) q (pairT x (pairT c (pairT q (pairT u v)))) ≐
-      ap2 (sumF (rowB (gaCellB fp gp))) q (pairT x (pairT c (pairT q (pairT u v)))) +
-        ap2 (sumF (rowB (gaCellB fm gm))) q (pairT x (pairT c (pairT q (pairT u v)))) :=
-    sum_add (rowB (gaCellB fp gp)) (rowB (gaCellB fm gm)) q (pairT x (pairT c (pairT q (pairT u v))))
-  have s₂ : Γ ⊢[PRAAx] ap2 (sumF (gasCellNB fp fm gp gm)) q (pairT x (pairT c (pairT q (pairT u v)))) ≐
-      ap2 (sumF (rowB (gaCellB fp gm))) q (pairT x (pairT c (pairT q (pairT u v)))) +
-        ap2 (sumF (rowB (gaCellB fm gp))) q (pairT x (pairT c (pairT q (pairT u v)))) :=
-    sum_add (rowB (gaCellB fp gm)) (rowB (gaCellB fm gp)) q (pairT x (pairT c (pairT q (pairT u v))))
-  have t := absd_sum (Γ := Γ) (gasCellPB fp fm gp gm) (gasCellNB fp fm gp gm) q
-    (pairT x (pairT c (pairT q (pairT u v))))
-  have w : Γ ⊢[PRAAx] le
-      (ap2 (sumF (adB (gasCellPB fp fm gp gm) (gasCellNB fp fm gp gm))) q (pairT x (pairT c (pairT q (pairT u v)))))
-      (ap2 (sumF (rowB (gaCellB (adB fp fm) (adB gp gm)))) q (pairT x (pairT c (pairT q (pairT u v))))) := by
-    refine sum_le_params (adB (gasCellPB fp fm gp gm) (gasCellNB fp fm gp gm))
-      (rowB (gaCellB (adB fp fm) (adB gp gm))) (pairT x (pairT c (pairT q (pairT u v))))
-      (pairT x (pairT c (pairT q (pairT u v)))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gas_row_pt fp fm gp gm (Syn.shift x) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v)
-  exact le_congr (ga_absd_congr s₁ s₂) (.eqRefl _) (le_trans t w)
+  refine gas_sum_abs_le _ _ _ _ _ q (pairT x (pairT c (pairT q (pairT u v)))) (.allI (.impI ?_))
+  simp only [shift_pairT]
+  exact gas_row_pt fp fm gp gm (Syn.shift x) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v)
 
 /-- The term `x` of the coefficient `c`, as a row body. -/
 theorem gas_term_le (fp fm gp gm : PTm 2) (x c q u v : PTm k) :
@@ -301,25 +283,13 @@ theorem gas_coef_le (fp fm gp gm : PTm 2) (c q u v : PTm k) :
     Γ ⊢[PRAAx] le (inst2 (adB (gaSPosB fp fm gp gm) (gaSNegB fp fm gp gm)) c (gaPar q u v))
       (gaMul (adB fp fm) (adB gp gm) q c u v) := by
   rw [inst2_adB, inst2_gaSPosB, inst2_gaSNegB]
-  have hP : Γ ⊢[PRAAx] gaMul fp gp q c u v + gaMul fm gm q c u v ≐
-      ap2 (sumF (gasRowPB fp fm gp gm)) q (pairT c (pairT q (pairT u v))) :=
-    (congrAdd (ga_mul_at fp gp q c u v) (ga_mul_at fm gm q c u v)).eqTrans
-      (sum_add (rowB (gaRowB fp gp)) (rowB (gaRowB fm gm)) q (pairT c (pairT q (pairT u v)))).eqSymm
-  have hN : Γ ⊢[PRAAx] gaMul fp gm q c u v + gaMul fm gp q c u v ≐
-      ap2 (sumF (gasRowNB fp fm gp gm)) q (pairT c (pairT q (pairT u v))) :=
-    (congrAdd (ga_mul_at fp gm q c u v) (ga_mul_at fm gp q c u v)).eqTrans
-      (sum_add (rowB (gaRowB fp gm)) (rowB (gaRowB fm gp)) q (pairT c (pairT q (pairT u v)))).eqSymm
-  have t := absd_sum (Γ := Γ) (gasRowPB fp fm gp gm) (gasRowNB fp fm gp gm) q (pairT c (pairT q (pairT u v)))
-  have w : Γ ⊢[PRAAx] le
-      (ap2 (sumF (adB (gasRowPB fp fm gp gm) (gasRowNB fp fm gp gm))) q (pairT c (pairT q (pairT u v))))
-      (ap2 (sumF (rowB (gaRowB (adB fp fm) (adB gp gm)))) q (pairT c (pairT q (pairT u v)))) := by
-    refine sum_le_params (adB (gasRowPB fp fm gp gm) (gasRowNB fp fm gp gm))
-      (rowB (gaRowB (adB fp fm) (adB gp gm))) (pairT c (pairT q (pairT u v)))
-      (pairT c (pairT q (pairT u v))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gas_term_le fp fm gp gm (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v)
-  exact le_congr (ga_absd_congr hP hN).eqSymm (ga_mul_at (adB fp fm) (adB gp gm) q c u v).eqSymm
-    (le_trans t w)
+  refine le_congr (ga_absd_congr
+    (congrAdd (ga_mul_at fp gp q c u v) (ga_mul_at fm gm q c u v))
+    (congrAdd (ga_mul_at fp gm q c u v) (ga_mul_at fm gp q c u v))).eqSymm
+    (ga_mul_at (adB fp fm) (adB gp gm) q c u v).eqSymm ?_
+  refine gas_sum_abs_le _ _ _ _ _ q (pairT c (pairT q (pairT u v))) (.allI (.impI ?_))
+  simp only [shift_pairT]
+  exact gas_term_le fp fm gp gm (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v)
 
 /-- Target 3: `‖(f⁺, f⁻) ∗ (g⁺, g⁻)‖₁ ≤ ‖(f⁺, f⁻)‖₁ · ‖(g⁺, g⁻)‖₁` for `q ≥ 1`. -/
 theorem ga_norm_mul_le (fp fm gp gm : PTm 2) {q u v : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
