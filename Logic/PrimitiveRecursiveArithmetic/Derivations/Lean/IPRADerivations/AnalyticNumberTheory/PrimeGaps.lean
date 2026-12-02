@@ -19,19 +19,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimeGaps
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime dvd_fact fact_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_succ congrPc pc_step_le succ_le_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_succ congrPc succ_le_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (piB inst2_piB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- A prime has no divisor `d` with `2 ≤ d < p`. -/
 theorem prime_no_divisor {p d : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h2 : Γ ⊢[PRAAx] le two d)
-    (hlt : Γ ⊢[PRAAx] lt d p) : Γ ⊢[PRAAx] neg (dvd d p) := by
-  have hp' := hp
-  unfold prime at hp'
-  have a := Prf.allE d (Prf.andE₂ hp')
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_neg, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at a
-  exact Prf.impE (Prf.impE a h2) hlt
+    (hlt : Γ ⊢[PRAAx] lt d p) : Γ ⊢[PRAAx] neg (dvd d p) :=
+  .impI (lt_irrefl d _ (le_congr (.eqRefl _) (prime_eq_of_dvd hp.wk h2.wk Prf.hyp0).eqSymm hlt.wk))
 
 theorem lt_add_pos {f j : PTm n} (fp : Γ ⊢[PRAAx] f ≐ succ (pred f)) : Γ ⊢[PRAAx] lt j (f + j) :=
   le_congr ((succ_add zero j).eqTrans (congrSucc (zero_add j))) (.eqRefl _)
@@ -60,43 +56,43 @@ theorem gap_step {N t : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ t)) N) :
     (congrIsP es.eqSymm).eqTrans (composite_run (two_le_ss t) h)
   exact (congrPc es).eqTrans ((pc_succ _).eqTrans ((congrAdd (.eqRefl _) z).eqTrans (add_zero _)))
 
+/-- The increase in the prime count over `(u, u + j]` is the offset sum of the primality bits. -/
+theorem pc_interval (u j : PTm n) :
+    Γ ⊢[PRAAx] pc (u + j) ≐ pc u + ap2 (sumF (offB piB)) j (pairT (succ u) zero) :=
+  (congrAp2 (sumF piB) (succ_add u j).eqSymm (.eqRefl _)).eqTrans (sum_split piB (succ u) j zero)
+
 /-- Variables: `0 = t`, `1 = N`. -/
 abbrev runF : Fm PTm 2 :=
   le (succ (var 0)) (var 1) ⟶ (pc (fact (var 1) + succ (var 0)) ≐ pc (fact (var 1) + one))
 
-theorem run_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] runF := by
-  ipra_ind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-  · exact .impI (.eqRefl _)
-  · refine .impI ?_
-    have h : (le (succ (succ (var 0))) (var 1) :: [runF]) ⊢[PRAAx] le (succ (succ (var 0))) (var 1) := Prf.hyp0
-    have h' : (le (succ (succ (var 0))) (var 1) :: [runF]) ⊢[PRAAx] le (succ (var 0)) (var 1) :=
-      le_trans (le_succ_self _) h
-    exact (gap_step h).eqTrans (.impE Prf.hyp1 h')
-
 /-- The prime count is constant on `[N! + 1, N! + N]`: `π(N! + t + 1) = π(N! + 1)` for `t + 1 ≤ N`. -/
 theorem pc_run {N t : PTm n} (h : Γ ⊢[PRAAx] le (succ t) N) :
     Γ ⊢[PRAAx] pc (fact N + succ t) ≐ pc (fact N + one) := by
-  have i := inst (Γ := Γ) run_open (![t, N] : Fin 2 → PTm n)
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, PTm.subst_add, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  exact .impE i h
+  have h' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift t)) (Syn.shift N) := by
+    simpa [Syn.shift] using Order.shift_le h
+  have z : Γ ⊢[PRAAx] ap2 (sumF (offB piB)) t (pairT (succ (fact N + one)) zero) ≐ zero := by
+    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+    have hs : Syn.shift (pairT (succ (fact N + one)) zero) =
+        pairT (succ (fact (Syn.shift N) + one)) zero := by simp [Syn.shift]
+    rw [hs, inst2_offB, inst2_piB]
+    refine (congrIsP (congrAdd (fst_pair _ _) (.eqRefl _))).eqTrans ?_
+    refine Prf.eqTrans ?_ (composite_run (two_le_ss (var 0)) (le_trans (succ_le_succ Prf.hyp0) h'.wk))
+    exact congrIsP (by ipra_ring)
+  exact (congrPc (by ipra_ring)).eqTrans
+    ((pc_interval (fact N + one) t).eqTrans ((congrAdd (.eqRefl _) z).eqTrans (add_zero _)))
+
+theorem run_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] runF := .impI (pc_run Prf.hyp0)
 
 /-! ## The increments of the prime count -/
 
 /-- `π(u + j) ≤ π(u) + j`: with `PrimeRank.pc_mono`, `0 ≤ π(v) − π(u) ≤ v − u` for `u ≤ v`. -/
 theorem pc_lipschitz (u j : PTm n) : Γ ⊢[PRAAx] le (pc (u + j)) (pc u + j) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (pc (Syn.shift u + var 0)) (pc (Syn.shift u) + var 0)) := by
-    ipra_qfind (trivial) [subst_le, subst_ap2]
-    · exact le_congr (congrPc (add_zero u).eqSymm) (add_zero _).eqSymm (le_refl _)
-    · let D : List (Fm PTm (n + 1)) :=
-        le (pc (Syn.shift u + var 0)) (pc (Syn.shift u) + var 0) :: Γ.map Fm.shift
-      have ih : D ⊢[PRAAx] le (pc (Syn.shift u + var 0)) (pc (Syn.shift u) + var 0) := Prf.hyp0
-      have es : D ⊢[PRAAx] Syn.shift u + succ (var 0) ≐ succ (Syn.shift u + var 0) := add_succ _ _
-      have es2 : D ⊢[PRAAx] pc (Syn.shift u) + succ (var 0) ≐ succ (pc (Syn.shift u) + var 0) := add_succ _ _
-      exact le_congr (congrPc es.eqSymm) es2.eqSymm (le_trans (pc_step_le _) (succ_le_succ ih))
-  have r := Prf.allE j hall
-  simp only [subst_le, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at r
-  exact r
+  refine le_congr (pc_interval u j).eqSymm (congrAdd (.eqRefl _) (sum_one_body j zero)) ?_
+  refine add_le_add₂ (le_refl _) (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
+  rw [inst2_offB, inst2_piB, Mobius.one_inst]
+  let i : PTm (n + 1) := fstT (Syn.shift (pairT (succ u) zero)) + var 0
+  refine .orE (isP_01 i) ?_ ?_
+  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one)
+  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PrimeGaps

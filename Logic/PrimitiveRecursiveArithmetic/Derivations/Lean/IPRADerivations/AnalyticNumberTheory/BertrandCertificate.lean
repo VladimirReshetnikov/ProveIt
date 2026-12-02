@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.BertrandCertificate
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.BertrandSearch (found limit exclude_interval_prime)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num num_le num_lt)
+open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num num_le num_lt num_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -51,50 +51,41 @@ theorem prime_883 : Γ ⊢[PRAAx] prime (num 883 : PTm n) :=
 theorem interval {x : PTm n} (p lo hi : ℕ) (h1 : hi < p) (h2 : p + 3 ≤ 2 * lo)
     (hp : Γ ⊢[PRAAx] prime (num p)) (fail : Γ ⊢[PRAAx] found x ≐ zero)
     (hlo : Γ ⊢[PRAAx] le (num lo) x) (hhi : Γ ⊢[PRAAx] le x (num hi)) : Γ ⊢[PRAAx] Fm.bot := by
-  obtain ⟨c, hc⟩ : ∃ c, 2 * lo = p + 3 + c := ⟨2 * lo - (p + 3), by omega⟩
-  have l2 : Γ ⊢[PRAAx] le two (two * x) := by
-    ipra_le 2 * sl hlo + ((p + 1 + c : ℕ) : Groth (Q Γ)) using
-      (have k := congrArg (fun t : ℕ => (t : Groth (Q Γ))) hc
-       push_cast at k ⊢
-       linear_combination k)
-  have e := natEq (eq_add_of_le l2)
+  have bound : Γ ⊢[PRAAx] le (num (p + 3)) (two * x) :=
+    le_trans (num_le h2) (le_congr (num_mul 2 lo) (.eqRefl _) (le_mul_mono (le_refl two) hlo))
+  have low : Γ ⊢[PRAAx] le two (two * x) :=
+    le_trans (num_le (a := 2) (b := p + 3) (by omega)) bound
   have up : Γ ⊢[PRAAx] lt (num p) (limit x) := by
-    ipra_le 2 * sl hlo + (c : Groth (Q Γ)) using
-      (have k := congrArg (fun t : ℕ => (t : Groth (Q Γ))) hc
-       push_cast at k ⊢
-       linear_combination k - e)
+    change Γ ⊢[PRAAx] le (succ (succ (succ (num p)))) (two * x) at bound
+    ipra_le sl bound with -natEq (eq_add_of_le low)
   exact exclude_interval_prime fail (lt_of_le_of_lt hhi (num_lt h1)) up hp
+
+/-- The failure hypothesis forces the input past any certified block that it has reached. -/
+private theorem past_row {x : PTm n} (p lo hi : ℕ) (h1 : hi < p) (h2 : p + 3 ≤ 2 * lo)
+    (hp : Γ ⊢[PRAAx] prime (num p)) (fail : Γ ⊢[PRAAx] found x ≐ zero)
+    (hlo : Γ ⊢[PRAAx] le (num lo) x) : Γ ⊢[PRAAx] lt (num hi) x :=
+  .orE (lt_or_le (num hi) x) Prf.hyp0 (.botE _ (interval p lo hi h1 h2 hp.wk fail.wk hlo.wk Prf.hyp0))
 
 /-- One row: either `x` is beyond the block, or the block's prime refutes the failure. -/
 theorem row {x : PTm n} (p lo hi : ℕ) (h1 : hi < p) (h2 : p + 3 ≤ 2 * lo)
     (hp : Γ ⊢[PRAAx] prime (num p)) (fail : Γ ⊢[PRAAx] found x ≐ zero)
     (hlo : Γ ⊢[PRAAx] le (num lo) x) (rest : (lt (num hi) x :: Γ) ⊢[PRAAx] Fm.bot) : Γ ⊢[PRAAx] Fm.bot :=
-  .orE (lt_or_le (num hi) x) rest (interval p lo hi h1 h2 hp.wk fail.wk hlo.wk Prf.hyp0)
+  .impE (.impI rest) (past_row p lo hi h1 h2 hp fail hlo)
 
 /-! ## The table -/
 
 /-- A failed search is impossible for `4 ≤ x ≤ 882`. -/
 theorem small {x : PTm n} (fail : Γ ⊢[PRAAx] found x ≐ zero) (h4 : Γ ⊢[PRAAx] le (num 4) x)
     (hle : Γ ⊢[PRAAx] le x (num 882)) : Γ ⊢[PRAAx] Fm.bot := by
-  refine row 5 4 4 (by norm_num) (by norm_num) prime_5 fail h4 ?_
-  have f1 := fail.wk (ψ := lt (num 4) x)
-  refine row 7 5 6 (by norm_num) (by norm_num) prime_7 f1 Prf.hyp0 ?_
-  have f2 := f1.wk (ψ := lt (num 6) x)
-  refine row 11 7 10 (by norm_num) (by norm_num) prime_11 f2 Prf.hyp0 ?_
-  have f3 := f2.wk (ψ := lt (num 10) x)
-  refine row 19 11 18 (by norm_num) (by norm_num) prime_19 f3 Prf.hyp0 ?_
-  have f4 := f3.wk (ψ := lt (num 18) x)
-  refine row 31 19 30 (by norm_num) (by norm_num) prime_31 f4 Prf.hyp0 ?_
-  have f5 := f4.wk (ψ := lt (num 30) x)
-  refine row 59 31 58 (by norm_num) (by norm_num) prime_59 f5 Prf.hyp0 ?_
-  have f6 := f5.wk (ψ := lt (num 58) x)
-  refine row 113 59 112 (by norm_num) (by norm_num) prime_113 f6 Prf.hyp0 ?_
-  have f7 := f6.wk (ψ := lt (num 112) x)
-  refine row 223 113 222 (by norm_num) (by norm_num) prime_223 f7 Prf.hyp0 ?_
-  have f8 := f7.wk (ψ := lt (num 222) x)
-  refine row 443 223 442 (by norm_num) (by norm_num) prime_443 f8 Prf.hyp0 ?_
-  have f9 := f8.wk (ψ := lt (num 442) x)
-  refine row 883 443 882 (by norm_num) (by norm_num) prime_883 f9 Prf.hyp0 ?_
-  exact le_lt_absurd _ (hle.weaken (by intro a ha; simp [ha])) Prf.hyp0
+  have h5 := past_row 5 4 4 (by norm_num) (by norm_num) prime_5 fail h4
+  have h7 := past_row 7 5 6 (by norm_num) (by norm_num) prime_7 fail h5
+  have h11 := past_row 11 7 10 (by norm_num) (by norm_num) prime_11 fail h7
+  have h19 := past_row 19 11 18 (by norm_num) (by norm_num) prime_19 fail h11
+  have h31 := past_row 31 19 30 (by norm_num) (by norm_num) prime_31 fail h19
+  have h59 := past_row 59 31 58 (by norm_num) (by norm_num) prime_59 fail h31
+  have h113 := past_row 113 59 112 (by norm_num) (by norm_num) prime_113 fail h59
+  have h223 := past_row 223 113 222 (by norm_num) (by norm_num) prime_223 fail h113
+  have h443 := past_row 443 223 442 (by norm_num) (by norm_num) prime_443 fail h223
+  exact le_lt_absurd _ hle (past_row 883 443 882 (by norm_num) (by norm_num) prime_883 fail h443)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BertrandCertificate

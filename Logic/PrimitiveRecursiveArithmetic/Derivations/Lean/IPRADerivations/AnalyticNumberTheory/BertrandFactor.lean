@@ -117,19 +117,16 @@ theorem case_third {q x : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h3 : Γ ⊢[PRAAx
 theorem top_absurd {q x : PTm n} (hq : Γ ⊢[PRAAx] prime q) (fail : Γ ⊢[PRAAx] found x ≐ zero)
     (h4 : Γ ⊢[PRAAx] le (two + two) x) (hxq : Γ ⊢[PRAAx] lt x q)
     (hqT : Γ ⊢[PRAAx] lt q (pred (two * x))) : Γ ⊢[PRAAx] Fm.bot := by
-  refine .orE (lt_or_le q (limit x)) ?_ ?_
+  have h2 := two_x_ge h4
+  have end_le : Γ ⊢[PRAAx] le q (limit x) := by
+    ipra_le sl hqT with natEq (p_pos h2) - natEq (eq_add_of_le h2)
+  refine .orE (lt_or_eq_of_le end_le) ?_ ?_
   · exact exclude_interval_prime fail.wk hxq.wk Prf.hyp0 hq.wk
-  · have hl : (le (limit x) q :: Γ) ⊢[PRAAx] le (limit x) q := Prf.hyp0
-    have h4' : (le (limit x) q :: Γ) ⊢[PRAAx] le (two + two) x := h4.wk
-    have hqT' : (le (limit x) q :: Γ) ⊢[PRAAx] lt q (pred (two * x)) := hqT.wk
-    have x2 : (le (limit x) q :: Γ) ⊢[PRAAx] le two x := by ipra_le sl h4' + 2
-    have hxn := natEq (p_pos (two_x_ge h4'))
-    have limn := natEq (eq_add_of_le (two_x_ge h4'))
-    have xpn := natEq (p_pos x2)
-    have a : (le (limit x) q :: Γ) ⊢[PRAAx] le q (two * pred x) := by ipra_le sl hqT' with hxn - 2 * xpn
-    have b : (le (limit x) q :: Γ) ⊢[PRAAx] le (two * pred x) q := by ipra_le sl hl with 2 * xpn - limn
-    have px2 : (le (limit x) q :: Γ) ⊢[PRAAx] le two (pred x) := by ipra_le sl h4' + 1 with xpn
-    exact even_not_prime hq.wk (le_antisymm a b) px2
+  · have hx := p_pos (show Γ ⊢[PRAAx] le two x by ipra_le sl h4 + 2)
+    have even : Γ ⊢[PRAAx] limit x ≐ two * pred x := by
+      ipra_lc 2 * natEq hx - natEq (eq_add_of_le h2)
+    have px : Γ ⊢[PRAAx] le two (pred x) := by ipra_le sl h4 + 1 with natEq hx
+    exact even_not_prime hq.wk (Prf.hyp0.eqTrans even.wk) px.wk
 
 /-- A prime `q > x` with `2x < q²` occurs in `C(2x, x)` at most as often as in `2x − 1`, after a failed search. -/
 theorem case_top {q x : PTm n} (hq : Γ ⊢[PRAAx] prime q) (fail : Γ ⊢[PRAAx] found x ≐ zero)
