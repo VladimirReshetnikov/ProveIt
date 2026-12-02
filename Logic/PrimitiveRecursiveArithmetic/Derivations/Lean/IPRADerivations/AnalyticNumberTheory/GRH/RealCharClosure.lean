@@ -6,10 +6,10 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ModArith
 
 A *real character modulo `q`* (parameter `t`) is a pair of bodies `χp χm : PTm 2` (variable `0` = residue,
 variable `1` = parameter) satisfying the five shared hypotheses of step 56 (`GRH/GroupAlgebraEval`):
-multiplicativity of the two parts (`hmP`, `hmM`, residue `rem (x y) q`, `x` the outer binder), the bound
-`χp + χm ≤ 1` below `q` (`hb`) and `χp(1 mod q) = 1`, `χm(1 mod q) = 0` (`h1P`, `h1M`). The twisted family of
-`dsk:group-twist` consists of products of real characters lifted to a common modulus; this module proves both
-closure operations at the level of the five hypotheses, with the outputs in exactly the same shapes.
+multiplicativity of the two parts (`realCharMulP`, `realCharMulM`, residue `rem (x y) q`, `x` the outer binder),
+the bound `χp + χm ≤ 1` below `q` (`hb`), and `χp(1 mod q) = 1`, `χm(1 mod q) = 0` (`h1P`, `h1M`). The twisted
+family of `dsk:group-twist` consists of products of real characters lifted to a common modulus. This module proves
+both closure operations at the level of the five hypotheses.
 
 **Lift** along `q = q₁ · M` (`q₁, M ≥ 1`): `liftB χ` reads `χ(c mod q₁, t)` at the parameter `⟨q₁, t⟩`
 (`pairT q₁ t`). `lift_mulP`, `lift_mulM`, `lift_bound`, `lift_oneP`, `lift_oneM`: a real character modulo `q₁`
@@ -312,6 +312,21 @@ theorem rcc_mul_bound_at (χp χm ψp ψm : PTm 2) {c t s : PTm k}
 
 /-! ## Products: the five hypotheses -/
 
+private abbrev rccMulLaw (w a b a' b' : PTm 2) (q t : PTm k) : Fm PTm k :=
+  Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
+    (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
+      (inst2 w (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
+        inst2 a (var 1) (Syn.shift (Syn.shift t)) * inst2 b (var 0) (Syn.shift (Syn.shift t)) +
+        inst2 a' (var 1) (Syn.shift (Syn.shift t)) * inst2 b' (var 0) (Syn.shift (Syn.shift t))))))
+
+/-- The positive part of a signed multiplicativity law for residues modulo `q`. -/
+abbrev realCharMulP (χp χm : PTm 2) (q t : PTm k) : Fm PTm k :=
+  rccMulLaw χp χp χp χm χm q t
+
+/-- The negative part of a signed multiplicativity law for residues modulo `q`. -/
+abbrev realCharMulM (χp χm : PTm 2) (q t : PTm k) : Fm PTm k :=
+  rccMulLaw χm χp χm χm χp q t
+
 /-- Open a law under the two bounds used in character multiplicativity. -/
 private theorem rcc_open_mul (q : PTm k) {φ : Fm PTm (k + 2)}
     (h : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
@@ -320,75 +335,36 @@ private theorem rcc_open_mul (q : PTm k) {φ : Fm PTm (k + 2)}
       (Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx] φ :=
   .impE (.impE h.allOpen.allOpen.wk.wk Prf.hyp1) Prf.hyp0
 
+private theorem mul_mulPM (χp χm ψp ψm : PTm 2) {q t s : PTm k}
+    (hχP : Γ ⊢[PRAAx] realCharMulP χp χm q t) (hχM : Γ ⊢[PRAAx] realCharMulM χp χm q t)
+    (hψP : Γ ⊢[PRAAx] realCharMulP ψp ψm q s) (hψM : Γ ⊢[PRAAx] realCharMulM ψp ψm q s) :
+    (Γ ⊢[PRAAx] realCharMulP (mulPB χp χm ψp ψm) (mulMB χp χm ψp ψm) q (pairT t s)) ∧
+    (Γ ⊢[PRAAx] realCharMulM (mulPB χp χm ψp ψm) (mulMB χp χm ψp ψm) q (pairT t s)) := by
+  have χP := rcc_open_mul q hχP
+  have χM := rcc_open_mul q hχM
+  have ψP := rcc_open_mul q hψP
+  have ψM := rcc_open_mul q hψM
+  constructor
+  · refine .allI (.allI (.impI (.impI ?_)))
+    simp only [shift_pairT]
+    exact rcc_mul_atP χp χm ψp ψm χP χM ψP ψM
+  · refine .allI (.allI (.impI (.impI ?_)))
+    simp only [shift_pairT]
+    exact rcc_mul_atM χp χm ψp ψm χP χM ψP ψM
+
 /-- Multiplicativity of the positive part of a product of two real characters modulo `q`. -/
 theorem mul_mulP (χp χm ψp ψm : PTm 2) {q t s : PTm k}
-    (hχP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hχM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)))))))
-    (hψP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 ψp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift s)) ≐
-        inst2 ψp (var 1) (Syn.shift (Syn.shift s)) * inst2 ψp (var 0) (Syn.shift (Syn.shift s)) +
-        inst2 ψm (var 1) (Syn.shift (Syn.shift s)) * inst2 ψm (var 0) (Syn.shift (Syn.shift s)))))))
-    (hψM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 ψm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift s)) ≐
-        inst2 ψp (var 1) (Syn.shift (Syn.shift s)) * inst2 ψm (var 0) (Syn.shift (Syn.shift s)) +
-        inst2 ψm (var 1) (Syn.shift (Syn.shift s)) * inst2 ψp (var 0) (Syn.shift (Syn.shift s))))))) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 (mulPB χp χm ψp ψm) (rem (var 1 * var 0) (Syn.shift (Syn.shift q)))
-          (Syn.shift (Syn.shift (pairT t s))) ≐
-        inst2 (mulPB χp χm ψp ψm) (var 1) (Syn.shift (Syn.shift (pairT t s))) *
-          inst2 (mulPB χp χm ψp ψm) (var 0) (Syn.shift (Syn.shift (pairT t s))) +
-        inst2 (mulMB χp χm ψp ψm) (var 1) (Syn.shift (Syn.shift (pairT t s))) *
-          inst2 (mulMB χp χm ψp ψm) (var 0) (Syn.shift (Syn.shift (pairT t s))))))) := by
-  refine .allI (.allI (.impI (.impI ?_)))
-  simp only [shift_pairT]
-  exact rcc_mul_atP χp χm ψp ψm
-    (rcc_open_mul q hχP) (rcc_open_mul q hχM) (rcc_open_mul q hψP) (rcc_open_mul q hψM)
+    (hχP : Γ ⊢[PRAAx] realCharMulP χp χm q t) (hχM : Γ ⊢[PRAAx] realCharMulM χp χm q t)
+    (hψP : Γ ⊢[PRAAx] realCharMulP ψp ψm q s) (hψM : Γ ⊢[PRAAx] realCharMulM ψp ψm q s) :
+    Γ ⊢[PRAAx] realCharMulP (mulPB χp χm ψp ψm) (mulMB χp χm ψp ψm) q (pairT t s) :=
+  (mul_mulPM χp χm ψp ψm hχP hχM hψP hψM).1
 
 /-- Multiplicativity of the negative part of a product of two real characters modulo `q`. -/
 theorem mul_mulM (χp χm ψp ψm : PTm 2) {q t s : PTm k}
-    (hχP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)))))))
-    (hχM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)))))))
-    (hψP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 ψp (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift s)) ≐
-        inst2 ψp (var 1) (Syn.shift (Syn.shift s)) * inst2 ψp (var 0) (Syn.shift (Syn.shift s)) +
-        inst2 ψm (var 1) (Syn.shift (Syn.shift s)) * inst2 ψm (var 0) (Syn.shift (Syn.shift s)))))))
-    (hψM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 ψm (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift s)) ≐
-        inst2 ψp (var 1) (Syn.shift (Syn.shift s)) * inst2 ψm (var 0) (Syn.shift (Syn.shift s)) +
-        inst2 ψm (var 1) (Syn.shift (Syn.shift s)) * inst2 ψp (var 0) (Syn.shift (Syn.shift s))))))) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 (mulMB χp χm ψp ψm) (rem (var 1 * var 0) (Syn.shift (Syn.shift q)))
-          (Syn.shift (Syn.shift (pairT t s))) ≐
-        inst2 (mulPB χp χm ψp ψm) (var 1) (Syn.shift (Syn.shift (pairT t s))) *
-          inst2 (mulMB χp χm ψp ψm) (var 0) (Syn.shift (Syn.shift (pairT t s))) +
-        inst2 (mulMB χp χm ψp ψm) (var 1) (Syn.shift (Syn.shift (pairT t s))) *
-          inst2 (mulPB χp χm ψp ψm) (var 0) (Syn.shift (Syn.shift (pairT t s))))))) := by
-  refine .allI (.allI (.impI (.impI ?_)))
-  simp only [shift_pairT]
-  exact rcc_mul_atM χp χm ψp ψm
-    (rcc_open_mul q hχP) (rcc_open_mul q hχM) (rcc_open_mul q hψP) (rcc_open_mul q hψM)
+    (hχP : Γ ⊢[PRAAx] realCharMulP χp χm q t) (hχM : Γ ⊢[PRAAx] realCharMulM χp χm q t)
+    (hψP : Γ ⊢[PRAAx] realCharMulP ψp ψm q s) (hψM : Γ ⊢[PRAAx] realCharMulM ψp ψm q s) :
+    Γ ⊢[PRAAx] realCharMulM (mulPB χp χm ψp ψm) (mulMB χp χm ψp ψm) q (pairT t s) :=
+  (mul_mulPM χp χm ψp ψm hχP hχM hψP hψM).2
 
 /-- A product of two real characters is bounded: `mulP(c) + mulM(c) ≤ 1` below `q`. -/
 theorem mul_bound (χp χm ψp ψm : PTm 2) {q t s : PTm k}
@@ -441,6 +417,13 @@ theorem mul_oneM (χp χm ψp ψm : PTm 2) {q t s : PTm k}
 
 /-! ## Lifts: multiplicativity at terms -/
 
+private theorem rcc_lift_rem_read (χ : PTm 2) (x : PTm k) {q q₁ M t : PTm k}
+    (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
+    (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M) :
+    Γ ⊢[PRAAx] inst2 (liftB χ) (rem x q) (pairT q₁ t) ≐ inst2 χ (rem x q₁) t :=
+  (rcc_lift_read χ (rem x q) q₁ t).eqTrans
+    (congrInst2 χ (rcc_rem_rem hq₁ hM hfac x) (.eqRefl t))
+
 /-- The lifted multiplicativity equation at `x`, `y`, from the input equation at `x mod q₁`, `y mod q₁`. -/
 theorem rcc_lift_mul_at (w a b a' b' : PTm 2) {q q₁ M x y t : PTm k}
     (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
@@ -452,23 +435,15 @@ theorem rcc_lift_mul_at (w a b a' b' : PTm 2) {q q₁ M x y t : PTm k}
       inst2 (liftB a) x (pairT q₁ t) * inst2 (liftB b) y (pairT q₁ t) +
       inst2 (liftB a') x (pairT q₁ t) * inst2 (liftB b') y (pairT q₁ t) := by
   have hq₁p := Common.pos_of_one_le hq₁
-  have rr := (rcc_rem_rem hq₁ hM hfac (x * y)).eqTrans (rem_mul_rems x y hq₁p)
   have hx := AnalyticNumberTheory.Multiplicative.rem_lt' hq₁p x
   have hy := AnalyticNumberTheory.Multiplicative.rem_lt' hq₁p y
-  exact (rcc_lift_read w (rem (x * y) q) q₁ t).eqTrans
-    ((congrInst2 w rr (.eqRefl t)).eqTrans
+  exact (rcc_lift_rem_read w (x * y) hq₁ hM hfac).eqTrans
+    ((congrInst2 w (rem_mul_rems x y hq₁p) (.eqRefl t)).eqTrans
       ((Prf.impE (Prf.impE hW hx) hy).eqTrans
         (congrAdd (congrMul (rcc_lift_read a x q₁ t) (rcc_lift_read b y q₁ t))
           (congrMul (rcc_lift_read a' x q₁ t) (rcc_lift_read b' y q₁ t))).eqSymm))
 
 /-! ## Lifts: the five hypotheses -/
-
-private abbrev rccMulLaw (w a b a' b' : PTm 2) (q t : PTm k) : Fm PTm k :=
-  Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-    (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 w (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift t)) ≐
-        inst2 a (var 1) (Syn.shift (Syn.shift t)) * inst2 b (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 a' (var 1) (Syn.shift (Syn.shift t)) * inst2 b' (var 0) (Syn.shift (Syn.shift t))))))
 
 private theorem rcc_lift_mul (w a b a' b' : PTm 2) {q q₁ M t : PTm k}
     (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
@@ -486,37 +461,15 @@ private theorem rcc_lift_mul (w a b a' b' : PTm 2) {q q₁ M t : PTm k}
 /-- Multiplicativity of the positive part of a real character modulo `q₁`, lifted along `q = q₁ M`. -/
 theorem lift_mulP (χp χm : PTm 2) {q q₁ M t : PTm k}
     (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
-    (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M)
-    (hmP : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q₁)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q₁)) ⟶
-      (inst2 χp (rem (var 1 * var 0) (Syn.shift (Syn.shift q₁))) (Syn.shift (Syn.shift t)) ≐
-        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t))))))) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 (liftB χp) (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift (pairT q₁ t))) ≐
-        inst2 (liftB χp) (var 1) (Syn.shift (Syn.shift (pairT q₁ t))) *
-          inst2 (liftB χp) (var 0) (Syn.shift (Syn.shift (pairT q₁ t))) +
-        inst2 (liftB χm) (var 1) (Syn.shift (Syn.shift (pairT q₁ t))) *
-          inst2 (liftB χm) (var 0) (Syn.shift (Syn.shift (pairT q₁ t))))))) :=
+    (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M) (hmP : Γ ⊢[PRAAx] realCharMulP χp χm q₁ t) :
+    Γ ⊢[PRAAx] realCharMulP (liftB χp) (liftB χm) q (pairT q₁ t) :=
   rcc_lift_mul χp χp χp χm χm hq₁ hM hfac hmP
 
 /-- Multiplicativity of the negative part of a real character modulo `q₁`, lifted along `q = q₁ M`. -/
 theorem lift_mulM (χp χm : PTm 2) {q q₁ M t : PTm k}
     (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
-    (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M)
-    (hmM : Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q₁)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q₁)) ⟶
-      (inst2 χm (rem (var 1 * var 0) (Syn.shift (Syn.shift q₁))) (Syn.shift (Syn.shift t)) ≐
-        inst2 χp (var 1) (Syn.shift (Syn.shift t)) * inst2 χm (var 0) (Syn.shift (Syn.shift t)) +
-        inst2 χm (var 1) (Syn.shift (Syn.shift t)) * inst2 χp (var 0) (Syn.shift (Syn.shift t))))))) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift q)) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-      (inst2 (liftB χm) (rem (var 1 * var 0) (Syn.shift (Syn.shift q))) (Syn.shift (Syn.shift (pairT q₁ t))) ≐
-        inst2 (liftB χp) (var 1) (Syn.shift (Syn.shift (pairT q₁ t))) *
-          inst2 (liftB χm) (var 0) (Syn.shift (Syn.shift (pairT q₁ t))) +
-        inst2 (liftB χm) (var 1) (Syn.shift (Syn.shift (pairT q₁ t))) *
-          inst2 (liftB χp) (var 0) (Syn.shift (Syn.shift (pairT q₁ t))))))) :=
+    (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M) (hmM : Γ ⊢[PRAAx] realCharMulM χp χm q₁ t) :
+    Γ ⊢[PRAAx] realCharMulM (liftB χp) (liftB χm) q (pairT q₁ t) :=
   rcc_lift_mul χm χp χm χm χp hq₁ hM hfac hmM
 
 /-- A lifted real character is bounded: `χp(c mod q₁) + χm(c mod q₁) ≤ 1` for every `c` (in particular
@@ -527,52 +480,28 @@ theorem lift_bound (χp χm : PTm 2) {q q₁ t : PTm k} (hq₁ : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 (liftB χp) (var 0) (Syn.shift (pairT q₁ t)) + inst2 (liftB χm) (var 0) (Syn.shift (pairT q₁ t)))
         (succ zero)) := by
-  have hq₁' : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (Syn.shift q₁) := Order.shift_one_le hq₁
-  have hB : Γ.map Fm.shift ⊢[PRAAx] lt (rem (var 0) (Syn.shift q₁)) (Syn.shift q₁) ⟶
-      le (inst2 χp (rem (var 0) (Syn.shift q₁)) (Syn.shift t) +
-        inst2 χm (rem (var 0) (Syn.shift q₁)) (Syn.shift t)) (succ zero) :=
-    rcc_bound_hyp_at χp χm hb (rem (var 0) (Syn.shift q₁))
+  have hq₁' := Order.shift_one_le hq₁
+  have hB := rcc_bound_hyp_at χp χm hb (rem (var 0) (Syn.shift q₁))
   refine .allI (.impI ?_)
-  simp only [LeanProofs.IPRA.shift_pairT]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
-  have hp : Δ ⊢[PRAAx] Syn.shift q₁ ≐ succ (pred (Syn.shift q₁)) := Common.pos_of_one_le hq₁'.wk
-  have hx : Δ ⊢[PRAAx] lt (rem (var 0) (Syn.shift q₁)) (Syn.shift q₁) :=
-    AnalyticNumberTheory.Multiplicative.rem_lt' hp (var 0)
-  have h : Δ ⊢[PRAAx] le (inst2 χp (rem (var 0) (Syn.shift q₁)) (Syn.shift t) +
-      inst2 χm (rem (var 0) (Syn.shift q₁)) (Syn.shift t)) (succ zero) :=
-    Prf.impE hB.wk hx
-  have e : Δ ⊢[PRAAx] inst2 (liftB χp) (var 0) (pairT (Syn.shift q₁) (Syn.shift t)) +
-        inst2 (liftB χm) (var 0) (pairT (Syn.shift q₁) (Syn.shift t)) ≐
-      inst2 χp (rem (var 0) (Syn.shift q₁)) (Syn.shift t) + inst2 χm (rem (var 0) (Syn.shift q₁)) (Syn.shift t) :=
-    congrAdd (rcc_lift_read χp (var 0) (Syn.shift q₁) (Syn.shift t))
-      (rcc_lift_read χm (var 0) (Syn.shift q₁) (Syn.shift t))
-  exact le_congr e.eqSymm (.eqRefl _) h
+  simp only [shift_pairT]
+  exact le_congr (congrAdd (rcc_lift_read χp _ _ _) (rcc_lift_read χm _ _ _)).eqSymm (.eqRefl _)
+    (Prf.impE hB.wk (AnalyticNumberTheory.Multiplicative.rem_lt' (Common.pos_of_one_le hq₁'.wk) (var 0)))
 
 /-- `χp(1 mod q)` of the lift is `χp(1 mod q₁) = 1`. -/
 theorem lift_oneP (χp : PTm 2) {q q₁ M t : PTm k}
     (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
     (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M)
     (h1P : Γ ⊢[PRAAx] inst2 χp (rem (succ zero) q₁) t ≐ succ zero) :
-    Γ ⊢[PRAAx] inst2 (liftB χp) (rem (succ zero) q) (pairT q₁ t) ≐ succ zero := by
-  have l0 : Γ ⊢[PRAAx] inst2 (liftB χp) (rem (succ zero) q) (pairT q₁ t) ≐
-      inst2 χp (rem (rem (succ zero) q) q₁) t :=
-    rcc_lift_read χp (rem (succ zero) q) q₁ t
-  have l1 : Γ ⊢[PRAAx] inst2 χp (rem (rem (succ zero) q) q₁) t ≐ inst2 χp (rem (succ zero) q₁) t :=
-    congrInst2 χp (rcc_rem_rem hq₁ hM hfac (succ zero)) (.eqRefl t)
-  exact l0.eqTrans (l1.eqTrans h1P)
+    Γ ⊢[PRAAx] inst2 (liftB χp) (rem (succ zero) q) (pairT q₁ t) ≐ succ zero :=
+  (rcc_lift_rem_read χp (succ zero) hq₁ hM hfac).eqTrans h1P
 
 /-- `χm(1 mod q)` of the lift is `χm(1 mod q₁) = 0`. -/
 theorem lift_oneM (χm : PTm 2) {q q₁ M t : PTm k}
     (hq₁ : Γ ⊢[PRAAx] le (succ zero) q₁) (hM : Γ ⊢[PRAAx] le (succ zero) M)
     (hfac : Γ ⊢[PRAAx] q ≐ q₁ * M)
     (h1M : Γ ⊢[PRAAx] inst2 χm (rem (succ zero) q₁) t ≐ zero) :
-    Γ ⊢[PRAAx] inst2 (liftB χm) (rem (succ zero) q) (pairT q₁ t) ≐ zero := by
-  have l0 : Γ ⊢[PRAAx] inst2 (liftB χm) (rem (succ zero) q) (pairT q₁ t) ≐
-      inst2 χm (rem (rem (succ zero) q) q₁) t :=
-    rcc_lift_read χm (rem (succ zero) q) q₁ t
-  have l1 : Γ ⊢[PRAAx] inst2 χm (rem (rem (succ zero) q) q₁) t ≐ inst2 χm (rem (succ zero) q₁) t :=
-    congrInst2 χm (rcc_rem_rem hq₁ hM hfac (succ zero)) (.eqRefl t)
-  exact l0.eqTrans (l1.eqTrans h1M)
+    Γ ⊢[PRAAx] inst2 (liftB χm) (rem (succ zero) q) (pairT q₁ t) ≐ zero :=
+  (rcc_lift_rem_read χm (succ zero) hq₁ hM hfac).eqTrans h1M
 
 /-! ## The twisted quadratic character modulo `d · Q` -/
 
@@ -589,39 +518,28 @@ abbrev quadTwistPar (d Q : PTm k) : PTm k := pairT (pairT d d) (pairT Q Q)
 theorem rcc_prime_one_le {d : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) : Γ ⊢[PRAAx] le (succ zero) d :=
   Common.one_le_of_pos (Common.pos_of_two_le (AnalyticNumberTheory.Mobius.prime_two hp))
 
-theorem twist_mulP {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
+private theorem twist_mulPM {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (inst2 quadTwistP (rem (var 1 * var 0) (Syn.shift (Syn.shift (d * Q)))) (Syn.shift (Syn.shift (quadTwistPar d Q))) ≐
-        inst2 quadTwistP (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistP (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q))) +
-        inst2 quadTwistM (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistM (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q))))))) := by
-  have hd : Γ ⊢[PRAAx] le (succ zero) d := rcc_prime_one_le hp
-  exact mul_mulP (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM)
+    (Γ ⊢[PRAAx] realCharMulP quadTwistP quadTwistM (d * Q) (quadTwistPar d Q)) ∧
+    (Γ ⊢[PRAAx] realCharMulM quadTwistP quadTwistM (d * Q) (quadTwistPar d Q)) := by
+  have hd := rcc_prime_one_le hp
+  have hfac : Γ ⊢[PRAAx] d * Q ≐ Q * d := mul_comm d Q
+  exact mul_mulPM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM)
     (q := d * Q) (t := pairT d d) (s := pairT Q Q)
     (lift_mulP quadP quadM (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_mulP hp hodd))
     (lift_mulM quadP quadM (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_mulM hp hodd))
-    (lift_mulP prinP prinM (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_mulP hQ))
-    (lift_mulM prinP prinM (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_mulM Q))
+    (lift_mulP prinP prinM (q := d * Q) (M := d) hQ hd hfac (prin_mulP hQ))
+    (lift_mulM prinP prinM (q := d * Q) (M := d) hQ hd hfac (prin_mulM Q))
+
+theorem twist_mulP {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
+    Γ ⊢[PRAAx] realCharMulP quadTwistP quadTwistM (d * Q) (quadTwistPar d Q) :=
+  (twist_mulPM hp hodd hQ).1
 
 theorem twist_mulM {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (inst2 quadTwistM (rem (var 1 * var 0) (Syn.shift (Syn.shift (d * Q)))) (Syn.shift (Syn.shift (quadTwistPar d Q))) ≐
-        inst2 quadTwistP (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistM (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q))) +
-        inst2 quadTwistM (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistP (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q))))))) := by
-  have hd : Γ ⊢[PRAAx] le (succ zero) d := rcc_prime_one_le hp
-  exact mul_mulM (liftB quadP) (liftB quadM) (liftB prinP) (liftB prinM)
-    (q := d * Q) (t := pairT d d) (s := pairT Q Q)
-    (lift_mulP quadP quadM (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_mulP hp hodd))
-    (lift_mulM quadP quadM (q := d * Q) (M := Q) hd hQ (.eqRefl _) (quad_mulM hp hodd))
-    (lift_mulP prinP prinM (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_mulP hQ))
-    (lift_mulM prinP prinM (q := d * Q) (M := d) hQ hd (mul_comm d Q) (prin_mulM Q))
+    Γ ⊢[PRAAx] realCharMulM quadTwistP quadTwistM (d * Q) (quadTwistPar d Q) :=
+  (twist_mulPM hp hodd hQ).2
 
 theorem twist_bound {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
@@ -655,25 +573,14 @@ theorem twist_oneM {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ �
 (parameter `quadTwistPar d Q`): the five shared hypotheses. -/
 theorem twist_char {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    (Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (inst2 quadTwistP (rem (var 1 * var 0) (Syn.shift (Syn.shift (d * Q)))) (Syn.shift (Syn.shift (quadTwistPar d Q))) ≐
-        inst2 quadTwistP (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistP (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q))) +
-        inst2 quadTwistM (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistM (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q)))))))) ∧
-    (Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (lt (var 0) (Syn.shift (Syn.shift (d * Q))) ⟶
-      (inst2 quadTwistM (rem (var 1 * var 0) (Syn.shift (Syn.shift (d * Q)))) (Syn.shift (Syn.shift (quadTwistPar d Q))) ≐
-        inst2 quadTwistP (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistM (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q))) +
-        inst2 quadTwistM (var 1) (Syn.shift (Syn.shift (quadTwistPar d Q))) *
-          inst2 quadTwistP (var 0) (Syn.shift (Syn.shift (quadTwistPar d Q)))))))) ∧
+    (Γ ⊢[PRAAx] realCharMulP quadTwistP quadTwistM (d * Q) (quadTwistPar d Q)) ∧
+    (Γ ⊢[PRAAx] realCharMulM quadTwistP quadTwistM (d * Q) (quadTwistPar d Q)) ∧
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
       le (inst2 quadTwistP (var 0) (Syn.shift (quadTwistPar d Q)) + inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q)))
         (succ zero))) ∧
     (Γ ⊢[PRAAx] inst2 quadTwistP (rem (succ zero) (d * Q)) (quadTwistPar d Q) ≐ succ zero) ∧
     (Γ ⊢[PRAAx] inst2 quadTwistM (rem (succ zero) (d * Q)) (quadTwistPar d Q) ≐ zero) :=
-  ⟨twist_mulP hp hodd hQ, twist_mulM hp hodd hQ, twist_bound hp hQ, twist_oneP hp hQ, twist_oneM hp hQ⟩
+  let ⟨hmP, hmM⟩ := twist_mulPM hp hodd hQ
+  ⟨hmP, hmM, twist_bound hp hQ, twist_oneP hp hQ, twist_oneM hp hQ⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
