@@ -7,8 +7,8 @@ import IPRADerivations.Foundations.RuntimeWordAppend
 One fixed three-variable entry body supplies all original raw values.
 Both sides use the SAME existing finite-sum and product folds. Little-
 endian word append, actual block flattening and scalar sum transport
-prove the successor law; the guarded QF induction derives positive
-radix only at a nonempty successor. Zero length has one empty word,
+prove the successor law. A separate empty-sum case extends the
+successor law and the expansion to radix zero. Zero length has one empty word,
 including radix zero. All dimensions, prefix lengths, words and data
 are numerical, with no distributive, selector or decoding law premise.
 -/
@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qadd_congr qmul_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qadd_congr qmul_congr qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_index_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod product_index_congr)
 
@@ -164,6 +164,33 @@ theorem tuple_sum_succ (f : PTm 3) (m d x : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   exact (sum_index_congr (tupleBody f) (pw_succ m d) (.eqRefl _)).eqTrans
     ((GaussianRationalBlockSums.sum_blocks (tupleBody f) (pw m d) m (tupleData m (succ d) x)).eqTrans
       ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries).eqTrans (GaussianRationalFiniteSum.sum_multiply _ _ _ _)))
+
+/-- The successor recurrence includes radix zero, when both sums are empty. -/
+theorem tuple_sum_succ_total (f : PTm 3) (m d x : PTm n) : Γ ⊢[PRAAx]
+    tupleSum f m (succ d) x ≐ qmul (tupleSum f m d x) (GaussianRationalFubini.row f d m x) := by
+  refine .orE (zero_or_succ m) ?_ ?_
+  · have hm : (m ≐ zero) :: Γ ⊢[PRAAx] m ≐ zero := Prf.hyp0
+    have horizonZero := (pw_succ m d).eqTrans (mul_eq_zero_of_right hm)
+    have emptyTuple := (sum_index_congr (tupleBody f) horizonZero (.eqRefl (tupleData m (succ d) x))).eqTrans
+      (GaussianRationalFiniteSum.sum_zero _ _)
+    have emptyRow : (m ≐ zero) :: Γ ⊢[PRAAx] GaussianRationalFubini.row f d m x ≐ qzero :=
+      (sum_index_congr (GaussianRationalFubini.rowBody f) hm (.eqRefl _)).eqTrans
+        (GaussianRationalFiniteSum.sum_zero _ _)
+    exact emptyTuple.eqTrans ((qmul_congr (.eqRefl _) emptyRow).eqTrans (qmul_zero_right _)).eqSymm
+  · exact tuple_sum_succ f m d x (Order.zero_lt_of_eq_succ Prf.hyp0)
+
+/-- The number of factors and the common summation bound are independent. -/
+theorem expansion_total (f : PTm 3) (m d x : PTm n) : Γ ⊢[PRAAx]
+    rowProduct f m d x ≐ tupleSum f m d x := by
+  have all : Γ ⊢[PRAAx] .all
+      (rowProduct f (Syn.shift m) (var 0) (Syn.shift x) ≐
+        tupleSum f (Syn.shift m) (var 0) (Syn.shift x)) := by
+    ipra_qfind [subst_rowProduct, subst_tupleSum]
+    · exact (row_product_zero _ _ _).eqTrans (tuple_sum_zero _ _ _).eqSymm
+    · exact (row_product_succ _ _ _ _).eqTrans
+        ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (tuple_sum_succ_total _ _ _ _).eqSymm)
+  simpa only [Fm.subst_eq,subst_rowProduct,subst_tupleSum,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
+    using all.allE d
 
 def expansionLaw (f : PTm 3) (m d x : PTm n) : Fm PTm n := le d m ⟶ rowProduct f m d x ≐ tupleSum f m d x
 ipra_subst expansionLaw
