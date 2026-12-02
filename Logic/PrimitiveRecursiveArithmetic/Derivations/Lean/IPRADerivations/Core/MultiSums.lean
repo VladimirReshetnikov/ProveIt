@@ -122,6 +122,23 @@ theorem inst3_ignore_parameter (F : PTm 2) (i p x : PTm n) :
   funext j
   fin_cases j <;> rfl
 
+/-- Variables: `0 = N`, `1 = p`, `2 = x`. -/
+private abbrev sumEqF (F : PTm 2) : Fm PTm 3 :=
+  ap3 (sum2F (Syn.subst ![var 0, var 2] F)) (var 0) (var 1) (var 2) ≐ ap2 (sumF F) (var 0) (var 2)
+
+private theorem sum2_eq_sum_ignore_parameter₀ (F : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] sumEqF F := by
+  ipra_ind [subst_ap2, subst_ap3]
+  · exact (sum2_zero _ _ _).eqTrans (sum_zero _ _).eqSymm
+  · refine (sum2_succ _ _ _ _).eqTrans (.eqTrans ?_ (sum_succ' _ _ _).eqSymm)
+    rw [inst3_ignore_parameter]
+    exact congrAdd Prf.hyp0 (.eqRefl _)
+
+/-- A sum body that ignores the middle parameter computes the same sum without it. -/
+theorem sum2_eq_sum_ignore_parameter (F : PTm 2) (N p x : PTm n) :
+    Γ ⊢[PRAAx] ap3 (sum2F (Syn.subst ![var 0, var 2] F)) N p x ≐ ap2 (sumF F) N x := by
+  have h := inst (Γ := Γ) (sum2_eq_sum_ignore_parameter₀ F) (![N, p, x] : Fin 3 → PTm n)
+  simpa using h
+
 /-- A factor body that ignores the middle parameter computes the same product without it. -/
 theorem prod2_eq_prod_ignore_parameter (F : PTm 2) (N p x : PTm n) :
     Γ ⊢[PRAAx] ap3 (prod2F (Syn.subst ![var 0, var 2] F)) N p x ≐ ap2 (prodF F) N x := by

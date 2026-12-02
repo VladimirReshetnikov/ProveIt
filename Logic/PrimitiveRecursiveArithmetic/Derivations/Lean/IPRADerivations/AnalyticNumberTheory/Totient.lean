@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Fermat
 import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.MultiSums
+import IPRADerivations.Core.SumOrder
 
 /-!
 # Euler's totient at prime powers
@@ -14,7 +16,7 @@ Packet: `analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15`, Definitio
 * For every `j`, `[gcd(j, p^{k+1}) = 1] + [p ∣ j] = 1` (`indicator_sum`): a common divisor
   argument in one direction, and `coprime_pow` (coprimality to `p` passes to its powers)
   in the other.
-* `∑_{t<j} [p ∣ t] = ⌈j/p⌉ = (j + p − 1) / p` (`count_multiples`), by induction on `j`.
+* `∑_{t<j} [p ∣ t] = ⌈j/p⌉ = (j + p − 1) / p` (`count_multiples`), the unit-weight case of `Multiples.reindex`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Totient
@@ -129,25 +131,73 @@ by
         (lt_of_le_of_lt (le_congr (.eqRefl _) hR.eqSymm (le_succ_self _)) hr.wk)
     exact (quo_succ_add_pred hp.wk).eqTrans (by ipra_lc -natEq q - natEq (eqb_of_ne hne))
 
-/-- Variables: `0 = j`, `1 = p`. -/
-private abbrev countF : Fm PTm 2 :=
-  (var 1 ≐ succ (pred (var 1))) ⟶ ap2 (sumF mulBody) (var 0) (var 1) ≐ quo (var 0 + pred (var 1)) (var 1)
+/-! ## Weighted multiple sums -/
 
-private theorem count₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] countF := by
-  ipra_ind (⟨trivial, trivial⟩) [subst_ap2]
-  · refine .impI ((sum_zero _ _).eqTrans (quo_eq (q := zero) (r := pred (var 0)) Prf.hyp0 ?_ (pred_lt Prf.hyp0)).eqSymm)
-    ipra_ring
-  · refine .impI ?_
-    refine (sum_succ' _ (var 0) (var 1)).eqTrans ?_
-    rw [inst2_mul]
-    exact (congrAdd (.impE Prf.hyp1 Prf.hyp0) (.eqRefl _)).eqTrans (quo_step Prf.hyp0).eqSymm
+namespace Multiples
+
+theorem quo_exact {K d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] rem K d ≐ zero) :
+    Γ ⊢[PRAAx] quo (K + pred d) d ≐ quo K d := by
+  refine quo_eq hd (r := pred d) ?_ (pred_lt hd)
+  ipra_lc natEq (Prf.andE₁ (div_mod_at (x := K) hd)) + natEq h
+
+/-- `[d ∣ k] g(k/d, x)`, over `0 = k`, `1 = d`, `2 = x`. -/
+def rB (g : PTm 2) : PTm 3 := eqb (rem (var 0) (var 1)) zero * Syn.subst ![quo (var 0) (var 1), var 2] g
+
+theorem inst3_rB (g : PTm 2) (k d x : PTm n) :
+    inst3 (rB g) k d x = eqb (rem k d) zero * inst2 g (quo k d) x := by
+  ipra_ind_simp [inst3, inst2, rB, subst_eqb, subst_ap2, Syn.subst_subst]
+  congr 2; funext i; fin_cases i <;> simp
+
+theorem reindex_step {g : PTm 2} {K d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (ih : Γ ⊢[PRAAx] ap3 (sum2F (rB g)) K d x ≐ ap2 (sumF g) (quo (K + pred d) d) x) :
+    Γ ⊢[PRAAx] ap3 (sum2F (rB g)) (succ K) d x ≐ ap2 (sumF g) (quo (succ K + pred d) d) x := by
+  refine (sum2_succ _ _ _ _).eqTrans ?_
+  rw [inst3_rB]
+  refine .eqTrans ?_ (congrAp2 (sumF g) (quo_step hd).eqSymm (.eqRefl x))
+  refine .orE (eq_or_ne (rem K d) zero) ?_ ?_
+  · have h : ((rem K d ≐ zero) :: Γ) ⊢[PRAAx] rem K d ≐ zero := Prf.hyp0
+    have hq := quo_exact hd.wk h
+    have e₁ := eqb_of_eq h
+    refine (congrAdd ih.wk (congrMul e₁ (congrInst2 g hq.eqSymm (.eqRefl x)))).eqTrans ?_
+    refine (congrAdd (.eqRefl _) (one_mul _)).eqTrans
+      ((sum_succ' g _ x).eqSymm.eqTrans (congrAp2 (sumF g) ?_ (.eqRefl x)))
+    exact (succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) e₁.eqSymm)
+  · have e₀ := eqb_of_ne (Prf.hyp0 : (neg (rem K d ≐ zero) :: Γ) ⊢[PRAAx] neg (rem K d ≐ zero))
+    refine (congrAdd ih.wk ((congrMul e₀ (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
+      ((add_zero _).eqTrans (congrAp2 (sumF g) ?_ (.eqRefl x)))
+    exact (add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) e₀.eqSymm)
+
+/-- Variables: `0 = K`, `1 = d`, `2 = x`. -/
+private abbrev reF (g : PTm 2) : Fm PTm 3 :=
+  (var 1 ≐ succ (pred (var 1))) ⟶
+    ap3 (sum2F (rB g)) (var 0) (var 1) (var 2) ≐ ap2 (sumF g) (quo (var 0 + pred (var 1)) (var 1)) (var 2)
+
+private theorem reindex₀ (g : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] reF g := by
+  ipra_ind (⟨trivial, trivial⟩) [subst_ap2, subst_ap3]
+  · refine .impI ((sum2_zero _ _ _).eqTrans ((congrAp2 (sumF g)
+      (quo_eq Prf.hyp0 (z := zero + pred (var 0)) (q := zero) (r := pred (var 0)) (by ipra_ring) (pred_lt Prf.hyp0))
+      (.eqRefl _)).eqTrans (sum_zero _ _)).eqSymm)
+  · exact .impI (reindex_step Prf.hyp0 (.impE Prf.hyp1 Prf.hyp0))
+
+/-- `∑_{k<K} [d ∣ k] g(k/d, x) = ∑_{a<⌈K/d⌉} g(a, x)` for `d ≥ 1`. -/
+theorem reindex (g : PTm 2) {K d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
+    Γ ⊢[PRAAx] ap3 (sum2F (rB g)) K d x ≐ ap2 (sumF g) (quo (K + pred d) d) x := by
+  have h := inst (Γ := Γ) (reindex₀ g) (![K, d, x] : Fin 3 → PTm n)
+  simp only [Fm.subst_imp, Fm.subst_eq, subst_ap2, subst_ap3, PTm.subst_add, PTm.subst_pred, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons,
+    ConciseIPRA.PTm.subst_succ] at h
+  exact .impE h hd
+
+end Multiples
 
 theorem count_multiples {j p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] ap2 (sumF mulBody) j p ≐ quo (j + pred p) p := by
-  have h := inst (Γ := Γ) count₀ (![j, p] : Fin 2 → PTm n)
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_ap2, PTm.subst_add, PTm.subst_pred, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] at h
-  exact .impE h hp
+  refine (sum2_eq_sum_ignore_parameter mulBody j p p).eqSymm.eqTrans ?_
+  refine (sum2_congr_bounded _ (Multiples.rB one) p p p p j (.allI (.impI ?_))).eqTrans
+    ((Multiples.reindex one hp).eqTrans (sum_one_body _ _))
+  rw [inst3_ignore_parameter, inst2_mul, Multiples.inst3_rB]
+  simp only [inst2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
 
 /-- The count of multiples of positive `p` in `[0, x]` is `⌊x/p⌋ + 1`. -/
 theorem count_multiples_succ {x p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :

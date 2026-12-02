@@ -48,21 +48,9 @@ theorem prod2_pw_two (e : PTm 3) (N p q : PTm n) :
   have h := inst (Γ := Γ) (prod2_pw_two₀ e) (![N, p, q] : Fin 3 → PTm n)
   simpa using h
 
-/-- Variables: `0 = N`, `1 = p`, `2 = x`. -/
-private abbrev sumEqF (F : PTm 2) : Fm PTm 3 :=
-  ap3 (sum2F (Syn.subst ![var 0, var 2] F)) (var 0) (var 1) (var 2) ≐ ap2 (sumF F) (var 0) (var 2)
-
-private theorem sum2_eq_sum₀ (F : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] sumEqF F := by
-  ipra_ind [subst_ap2, subst_ap3]
-  · exact (sum2_zero _ _ _).eqTrans (sum_zero _ _).eqSymm
-  · refine (sum2_succ _ _ _ _).eqTrans (.eqTrans ?_ (sum_succ' _ _ _).eqSymm)
-    rw [inst3_ignore_parameter]
-    exact congrAdd Prf.hyp0 (.eqRefl _)
-
 theorem sum2_eq_sum (F : PTm 2) (N p x : PTm n) :
-    Γ ⊢[PRAAx] ap3 (sum2F (Syn.subst ![var 0, var 2] F)) N p x ≐ ap2 (sumF F) N x := by
-  have h := inst (Γ := Γ) (sum2_eq_sum₀ F) (![N, p, x] : Fin 3 → PTm n)
-  simpa using h
+    Γ ⊢[PRAAx] ap3 (sum2F (Syn.subst ![var 0, var 2] F)) N p x ≐ ap2 (sumF F) N x :=
+  sum2_eq_sum_ignore_parameter F N p x
 
 /-- Variables: `0 = N`, `1 = p`, `2 = q`. -/
 private abbrev zF : Fm PTm 3 := ap3 (sum2F zero) (var 0) (var 1) (var 2) ≐ zero
