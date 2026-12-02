@@ -31,18 +31,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Floor arithmetic -/
 
+/-- The quotient advances exactly when the new remainder is zero, including at divisor zero. -/
+theorem quo_succ_readback (N d : PTm n) :
+    Γ ⊢[PRAAx] quo (succ N) d ≐ quo N d + eqb (rem (succ N) d) zero := by
+  refine .orE (Common.eqb_zero_or_one (succ (rem N d)) d) ?_ ?_
+  · have qr := Division.div_mod_succ_no_carry (Γ := (eqb (succ (rem N d)) d ≐ zero) :: Γ) (z := N) (K := d) Prf.hyp0
+    have e := (congrEqb' qr.andE₂ (.eqRefl zero)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0)))
+    exact qr.andE₁.eqTrans ((congrAdd (.eqRefl _) e).eqTrans (add_zero _)).eqSymm
+  · have qr := Division.div_mod_succ_carry (Γ := (eqb (succ (rem N d)) d ≐ one) :: Γ) (z := N) (K := d) Prf.hyp0
+    exact qr.andE₁.eqTrans ((succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) (eqb_of_eq qr.andE₂).eqSymm))
+
+set_option linter.unusedVariables false in
 /-- `⌊(N+1)/d⌋ = ⌊N/d⌋ + [d ∣ N+1]` for `d ≥ 1`. -/
 theorem quo_succ {N d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
-    Γ ⊢[PRAAx] quo (succ N) d ≐ quo N d + eqb (rem (succ N) d) zero := by
-  refine .orE (lt_or_eq_of_le (rem_lt' hd N)) ?_ ?_
-  · have h : (lt (succ (rem N d)) d :: Γ) ⊢[PRAAx] lt (succ (rem N d)) d := Prf.hyp0
-    have qr := Division.div_mod_succ_no_carry (z := N) (eqb_zero_of_lt h)
-    have e := (congrEqb' (Prf.andE₂ qr) (.eqRefl zero)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0)))
-    exact (Prf.andE₁ qr).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) e.eqSymm))
-  · have h : ((succ (rem N d) ≐ d) :: Γ) ⊢[PRAAx] succ (rem N d) ≐ d := Prf.hyp0
-    have qr := Division.div_mod_succ_carry (z := N) (eqb_of_eq h)
-    exact (Prf.andE₁ qr).eqTrans
-      ((succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) (eqb_of_eq (Prf.andE₂ qr)).eqSymm))
+    Γ ⊢[PRAAx] quo (succ N) d ≐ quo N d + eqb (rem (succ N) d) zero :=
+  quo_succ_readback N d
 
 /-- `e · e = e` for an equality indicator. -/
 theorem eqb_sq (a b : PTm n) : Γ ⊢[PRAAx] eqb a b * eqb a b ≐ eqb a b :=
@@ -81,12 +84,18 @@ theorem inst2_IP (d N : PTm n) :
 theorem inst2_IN (d N : PTm n) :
     inst2 INB d N = (sg d * muN (succ d) d) * (eqb (rem (succ N) d) zero * (two * quo N d + one)) := by simp [inst2]
 
+private theorem sq_step_of_readback {N d : PTm n} (X : PTm n) :
+    Γ ⊢[PRAAx] X * (quo (succ N) d * quo (succ N) d) ≐
+      X * (quo N d * quo N d) + X * (eqb (rem (succ N) d) zero * (two * quo N d + one)) := by
+  ipra_lc 𝔞 X * (𝔞 (quo (succ N) d) + 𝔞 (quo N d) + 𝔞 (eqb (rem (succ N) d) zero)) * natEq (quo_succ_readback N d) +
+    𝔞 X * natEq (eqb_sq (rem (succ N) d) zero)
+
+set_option linter.unusedVariables false in
 /-- `X ⌊(N+1)/d⌋² = X ⌊N/d⌋² + X [d ∣ N+1] (2⌊N/d⌋ + 1)` for `d ≥ 1`. -/
 theorem sq_step {N d : PTm n} (X : PTm n) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] X * (quo (succ N) d * quo (succ N) d) ≐
-      X * (quo N d * quo N d) + X * (eqb (rem (succ N) d) zero * (two * quo N d + one)) := by
-  ipra_lc 𝔞 X * (𝔞 (quo (succ N) d) + 𝔞 (quo N d) + 𝔞 (eqb (rem (succ N) d) zero)) * natEq (quo_succ (N := N) hd) +
-    𝔞 X * natEq (eqb_sq (rem (succ N) d) zero)
+      X * (quo N d * quo N d) + X * (eqb (rem (succ N) d) zero * (two * quo N d + one)) :=
+  sq_step_of_readback X
 
 theorem sg_zero_case {d : PTm n} (h : Γ ⊢[PRAAx] d ≐ zero) (Y Z : PTm n) : Γ ⊢[PRAAx] (sg d * Y) * Z ≐ zero :=
   zero_mul_l (zero_mul_l ((congrSg h).eqTrans sg_zero) Y) Z
@@ -95,12 +104,7 @@ theorem dp_step (d N : PTm n) :
     Γ ⊢[PRAAx] (inst2 DPB d (succ N) ≐ inst2 DPB d N + inst2 IPB d N) ⋏
       (inst2 DNB d (succ N) ≐ inst2 DNB d N + inst2 INB d N) := by
   rw [inst2_DP, inst2_DP, inst2_IP, inst2_DN, inst2_DN, inst2_IN]
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have h : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
-    exact .andI ((sg_zero_case h _ _).eqTrans ((congrAdd (sg_zero_case h _ _) (sg_zero_case h _ _)).eqTrans
-      (add_zero _)).eqSymm) ((sg_zero_case h _ _).eqTrans ((congrAdd (sg_zero_case h _ _) (sg_zero_case h _ _)).eqTrans
-      (add_zero _)).eqSymm)
-  · exact .andI (sq_step _ Prf.hyp0) (sq_step _ Prf.hyp0)
+  exact .andI (sq_step_of_readback _) (sq_step_of_readback _)
 
 /-- `⌊N/(N+1)⌋ = 0`. -/
 theorem quo_lt_self (N : PTm n) : Γ ⊢[PRAAx] quo N (succ N) ≐ zero :=

@@ -10,7 +10,7 @@ The reversal is the hyperbola-free swap of a convolution's summatory function, p
 
   `Σ_{n≤x} (a * b)(n, y) = Σ_{1≤d≤x} a(d, y) B(⌊x/d⌋, y)`,   `B(m, y) = Σ_{1≤k≤m} b(k, y)`   (`conv_summatory`).
 
-The proof is one QF induction on `x`: the step `⌊(x+1)/d⌋ = ⌊x/d⌋ + [d ∣ x+1]` (`SummatoryPhi.quo_succ`) adds
+The proof is one QF induction on `x`: the step `⌊(x+1)/d⌋ = ⌊x/d⌋ + [d ∣ x+1]` (`SummatoryPhi.quo_succ_readback`) adds
 exactly the terms `a(d) b((x+1)/d)` of `(a * b)(x+1)` (`row_step`).
 -/
 
@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryPhi (quo_lt_self)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryPhi (quo_lt_self quo_succ_readback)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 
 set_option autoImplicit false
 
@@ -58,37 +58,19 @@ theorem row_step (d x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (RB a b) d (pairT (succ x) y) ≐
       inst2 (RB a b) d (pairT x y) + inst2 (cvB a b) d (pairT (succ x) y) := by
   refine (RB_at a b _ _ _).eqTrans (.eqTrans ?_ (congrAdd (RB_at a b _ _ _) (cv_at _ _ _ _ _)).eqSymm)
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have s0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    ipra_lc (𝔞 (inst2 a d y) * 𝔞 (Bs b (quo (succ x) d) y) - 𝔞 (inst2 a d y) * 𝔞 (Bs b (quo x d) y) - 𝔞 (eqb (rem (succ x) d) zero) * 𝔞 (inst2 a d y) * 𝔞 (inst2 b (quo (succ x) d) y)) * natEq s0
-  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have q := LeanProofs.IPRA.AnalyticNumberTheory.SummatoryPhi.quo_succ (N := x) hd
-    refine .orE (eq_or_ne (rem (succ x) d) zero) ?_ ?_
-    · let D : List (Fm PTm n) := (rem (succ x) d ≐ zero) :: C
-      have e1 : D ⊢[PRAAx] eqb (rem (succ x) d) zero ≐ one := eqb_of_eq Prf.hyp0
-      have qs : D ⊢[PRAAx] quo (succ x) d ≐ succ (quo x d) :=
-        q.wk.eqTrans ((congrAdd (.eqRefl _) e1).eqTrans (by ipra_ring))
-      have bs : D ⊢[PRAAx] Bs b (quo (succ x) d) y ≐ Bs b (quo x d) y + inst2 b (succ (quo x d)) y := by
-        refine (congrAp2 _ qs (.eqRefl _)).eqTrans ?_
-        have s := sum_succ' (Γ := D) (bS b) (quo x d) y
-        rw [inst2_bS] at s
-        exact s
-      have bq : D ⊢[PRAAx] inst2 b (quo (succ x) d) y ≐ inst2 b (succ (quo x d)) y := congrInst2 b qs (.eqRefl _)
-      have w1 := natEq bs; have w2 := natEq bq; have w3 := natEq e1
-      apply deriveNat; ipra_simps
-      linear_combination 𝔞 (sg d) * 𝔞 (inst2 a d y) * w1 -
-        𝔞 (sg d) * 𝔞 (eqb (rem (succ x) d) zero) * 𝔞 (inst2 a d y) * w2 -
-        𝔞 (sg d) * 𝔞 (inst2 a d y) * 𝔞 (inst2 b (succ (quo x d)) y) * w3
-    · let D : List (Fm PTm n) := neg (rem (succ x) d ≐ zero) :: C
-      have e0 : D ⊢[PRAAx] eqb (rem (succ x) d) zero ≐ zero := eqb_of_ne Prf.hyp0
-      have qs : D ⊢[PRAAx] quo (succ x) d ≐ quo x d :=
-        q.wk.eqTrans ((congrAdd (.eqRefl _) e0).eqTrans (add_zero _))
-      have bs : D ⊢[PRAAx] Bs b (quo (succ x) d) y ≐ Bs b (quo x d) y := congrAp2 _ qs (.eqRefl _)
-      have w1 := natEq bs; have w3 := natEq e0
-      apply deriveNat; ipra_simps
-      linear_combination 𝔞 (sg d) * 𝔞 (inst2 a d y) * w1 -
-        𝔞 (sg d) * 𝔞 (inst2 a d y) * 𝔞 (inst2 b (quo (succ x) d) y) * w3
+  have step := quo_succ_readback (Γ := Γ) x d
+  refine .orE (Common.eqb_zero_or_one (rem (succ x) d) zero) ?_ ?_
+  · have e : ((eqb (rem (succ x) d) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem (succ x) d) zero ≐ zero := Prf.hyp0
+    have q := step.wk.eqTrans ((congrAdd (.eqRefl _) e).eqTrans (add_zero _))
+    have same := congrAp2 (sumF (bS b)) q (.eqRefl y)
+    ipra_lc 𝔞 (sg d) * 𝔞 (inst2 a d y) * (natEq same - 𝔞 (inst2 b (quo (succ x) d) y) * natEq e)
+  · have e : ((eqb (rem (succ x) d) zero ≐ one) :: Γ) ⊢[PRAAx] eqb (rem (succ x) d) zero ≐ one := Prf.hyp0
+    have q := step.wk.eqTrans ((congrAdd (.eqRefl _) e).eqTrans (succ_eq_add_one _).eqSymm)
+    have sum := sum_succ' (Γ := (eqb (rem (succ x) d) zero ≐ one) :: Γ) (bS b) (quo x d) y
+    rw [inst2_bS] at sum
+    have next := (congrAp2 (sumF (bS b)) q (.eqRefl y)).eqTrans sum
+    have term := congrInst2 b q (.eqRefl y)
+    ipra_lc 𝔞 (sg d) * 𝔞 (inst2 a d y) * (natEq next - natEq term - 𝔞 (inst2 b (quo (succ x) d) y) * natEq e)
 
 /-- Variables `0 = x`, `1 = y`. -/
 private abbrev csF : Fm PTm 2 :=
