@@ -163,24 +163,28 @@ theorem fl_step (N y : PTm n) :
 private abbrev flF : Fm PTm 2 :=
   Lw w (fact (var 0)) (var 1) ≐ ap2 (sumF (FLB w)) (succ (var 0)) (pairT (var 0) (var 1))
 
+/-- The weighted logarithm vanishes at `0!`. -/
+theorem lw_fact_zero (y : PTm n) : Γ ⊢[PRAAx] Lw w (fact zero) y ≐ zero := by
+  refine (congrLw w y (fact_zero zero)).eqTrans ?_
+  refine (sum_succ' _ _ _).eqTrans ((congrAdd (sum_singleton _ _) (.eqRefl _)).eqTrans ?_)
+  have h0 := (ell_at (Γ := Γ) w zero one y).eqTrans (zero_mul_l (zero_mul_l isP_zero _) _)
+  have h1 := (ell_at (Γ := Γ) w one one y).eqTrans (zero_mul_l (zero_mul_l isP_one _) _)
+  exact (congrAdd h0 h1).eqTrans (add_zero _)
+
+/-- The weighted logarithm of a factorial gains `L_w(N + 1)` at each step. -/
+theorem lw_fact_succ (N y : PTm n) :
+    Γ ⊢[PRAAx] Lw w (fact (succ N)) y ≐ Lw w (fact N) y + Lw w (succ N) y :=
+  (congrLw w y (fact_succ N zero)).eqTrans (lw_mul w (fact_pos N) (Common.succ_pos N))
+
 theorem fl_base (y : PTm n) :
-    Γ ⊢[PRAAx] Lw w (fact zero) y ≐ ap2 (sumF (FLB w)) (succ zero) (pairT zero y) := by
-  have l1 : Γ ⊢[PRAAx] Lw w (fact zero) y ≐ zero := by
-    refine (congrLw w y (fact_zero zero)).eqTrans ?_
-    refine (sum_succ' _ _ _).eqTrans ((congrAdd ((sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) ?_).eqTrans
-      (zero_add _))) ?_).eqTrans (add_zero _))
-    · rw [inst2_ell]; exact zero_mul_l (zero_mul_l isP_zero _) _
-    · rw [inst2_ell]; exact zero_mul_l (zero_mul_l isP_one _) _
-  have r0 : Γ ⊢[PRAAx] ap2 (sumF (FLB w)) (succ zero) (pairT zero y) ≐ zero :=
-    (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) ((FL_at w _ _ _).eqTrans
-      (zero_mul_l (lam_zero w y) _))).eqTrans (add_zero _))
-  exact l1.eqTrans r0.eqSymm
+    Γ ⊢[PRAAx] Lw w (fact zero) y ≐ ap2 (sumF (FLB w)) (succ zero) (pairT zero y) :=
+  (lw_fact_zero w y).eqTrans ((sum_singleton _ _).eqTrans
+    ((FL_at w _ _ _).eqTrans (zero_mul_l (lam_zero w y) _))).eqSymm
 
 private theorem fl₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] flF w := by
   ipra_ind [subst_ap2, subst_pairT]
   · exact fl_base w _
-  · refine (congrLw w _ (fact_succ _ _)).eqTrans ?_
-    refine (lw_mul w (fact_pos _) (Common.succ_pos _)).eqTrans ?_
+  · refine (lw_fact_succ w _ _).eqTrans ?_
     exact (congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (fl_step w _ _).eqSymm
 
 /-- `thm:factorial-lambda`: `L_w(N!) = ∑_{d ≤ N} Λ_w(d) ⌊N/d⌋` for every weight `w`. -/

@@ -28,6 +28,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertens (subadd le_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (Sw harmonic_sandwich)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorTrace (trT tr_zero lpf_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lw_fact_succ)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -105,10 +106,7 @@ theorem t_step {k M L N : PTm n} (h : Γ ⊢[PRAAx] Hf (succ k) M L N) (ih : Γ 
   have hs : Γ ⊢[PRAAx] succ k ≐ succ (pred (succ k)) := Common.succ_pos _
   have dl := delta_le (Γ := Γ) k (fact L) hMp
   have ll := lw_lower (lt_zero_of_pos hs) hM (le_trans (le_scale M hk) hL)
-  have lf : Γ ⊢[PRAAx] Lw wt (fact (succ k)) (pairT M (fact L)) ≐
-      Lw wt (fact k) (pairT M (fact L)) + Lw wt (succ k) (pairT M (fact L)) :=
-    (congrLw (w := wt) _ (fact_succ k zero)).eqTrans (lw_mul (w := wt) (Primes.fact_pos k) hs)
-  have e := natEq lf
+  have e := natEq (lw_fact_succ (Γ := Γ) wt k (pairT M (fact L)))
   ipra_le sl ih + sl dl + sl ll + 𝔞 k * 𝔞 (quo (fact L) M) with -e
 
 /-- `N λ_M(N) ≤ L_w(N!) + N + N²/M` for `M ≥ 1`, `MN ≤ L`. -/

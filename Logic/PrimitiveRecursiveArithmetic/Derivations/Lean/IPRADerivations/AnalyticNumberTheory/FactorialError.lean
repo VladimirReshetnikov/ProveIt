@@ -27,6 +27,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicMertensLower (fact_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSum (P P_succ Hl log_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam Lw)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lw_fact_zero lw_fact_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.ErrorEquation (T2 cheb_upper cheb_lower hKx' hxx' eU')
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -41,8 +42,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## `L_w(m!)` against `Σ u_k` -/
 
 theorem lfact_zero (y : PTm n) : Γ ⊢[PRAAx] Lw wt (fact zero) y ≐ zero :=
-  (factorial_lambda wt zero y).eqTrans ((sum_singleton _ _).eqTrans
-    ((FL_at wt _ _ _).eqTrans (mul_eq_zero_of_left (lam_zero wt _))))
+  lw_fact_zero wt y
 
 /-- `L_w(k!) + k S(K) ≤ Σ_{j<k} S(K(j+1))`. -/
 abbrev Pf (k K L : PTm n) : Fm PTm n :=
@@ -60,10 +60,7 @@ theorem pf_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hl (succ k) K L N0) (ih : 
   have hk := Prf.andE₂ (Prf.andE₂ h)
   have hs : Γ ⊢[PRAAx] succ k ≐ succ (pred (succ k)) := Common.succ_pos _
   have hl := harmonic_lw (lt_zero_of_pos hs) hK (le_trans (le_scale K hk) hL)
-  have lf : Γ ⊢[PRAAx] Lw wt (fact (succ k)) (pairT K (fact L)) ≐
-      Lw wt (fact k) (pairT K (fact L)) + Lw wt (succ k) (pairT K (fact L)) :=
-    (congrLw (w := wt) _ (fact_succ k zero)).eqTrans (lw_mul (w := wt) (Primes.fact_pos k) hs)
-  have ef := natEq lf
+  have ef := natEq (lw_fact_succ (Γ := Γ) wt k (pairT K (fact L)))
   have ep := natEq (P_succ (Γ := Γ) k K (fact L))
   ipra_le sl ih + sl hl with ep - ef
 
