@@ -92,29 +92,11 @@ theorem prod_le_prod_pw (f g e : PTm 2) (x y w C N : PTm k)
     have hb : Θ ⊢[PRAAx] le (inst2 f (var 0) (Syn.shift x))
         (inst2 g (var 0) (Syn.shift y) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))) :=
       .impE h.allOpen.wk.wk Prf.hyp0
-    have eF : Θ ⊢[PRAAx] ap2 (prodF f) (succ (var 0)) (Syn.shift x) ≐
-        ap2 (prodF f) (var 0) (Syn.shift x) * inst2 f (var 0) (Syn.shift x) :=
-      prod_succ_inst f (var 0) (Syn.shift x)
-    have eG : Θ ⊢[PRAAx] ap2 (prodF g) (succ (var 0)) (Syn.shift y) ≐
-        ap2 (prodF g) (var 0) (Syn.shift y) * inst2 g (var 0) (Syn.shift y) :=
-      prod_succ_inst g (var 0) (Syn.shift y)
-    have eS : Θ ⊢[PRAAx] pw (Syn.shift C) (ap2 (sumF e) (succ (var 0)) (Syn.shift w)) ≐
-        pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w)) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w)) :=
-      (congrAp2 powF (sum_succ' e (var 0) (Syn.shift w)) (.eqRefl (Syn.shift C))).eqTrans
-        (pw_add (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w)) (inst2 e (var 0) (Syn.shift w)))
-    have eM : Θ ⊢[PRAAx]
-        (ap2 (prodF g) (var 0) (Syn.shift y) * pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w))) *
-            (inst2 g (var 0) (Syn.shift y) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))) ≐
-          ap2 (prodF g) (var 0) (Syn.shift y) * inst2 g (var 0) (Syn.shift y) *
-            (pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w)) *
-              pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))) :=
-      mul_mul_swap_mid _ _ _ _
-    have eR : Θ ⊢[PRAAx]
-        (ap2 (prodF g) (var 0) (Syn.shift y) * pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w))) *
-            (inst2 g (var 0) (Syn.shift y) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))) ≐
-          ap2 (prodF g) (succ (var 0)) (Syn.shift y) *
-            pw (Syn.shift C) (ap2 (sumF e) (succ (var 0)) (Syn.shift w)) :=
-      eM.eqTrans (congrMul eG.eqSymm eS.eqSymm)
+    have eF := prod_succ_inst (Γ := Θ) f (var 0) (Syn.shift x)
+    have eG := prod_succ_inst (Γ := Θ) g (var 0) (Syn.shift y)
+    have eS := (congrAp2 powF (sum_succ' (Γ := Θ) e (var 0) (Syn.shift w)) (.eqRefl (Syn.shift C))).eqTrans
+      (pw_add _ _ _)
+    have eR := (mul_mul_swap_mid (Γ := Θ) _ _ _ _).eqTrans (congrMul eG.eqSymm eS.eqSymm)
     exact le_congr eF.eqSymm eR (Common.mul_le_mul ih hb)
   have hres := qfIndUpTo (P := P) N hP base step
   simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero,
@@ -125,20 +107,14 @@ theorem prod_le_prod_pw (f g e : PTm 2) (x y w C N : PTm k)
 theorem pow_div_le {m r X Y C : PTm k} (h : Γ ⊢[PRAAx] dvd r m ⟶ le X (Y * C)) :
     Γ ⊢[PRAAx] le (pw X (eqb (rem m r) zero * phi r))
       (pw Y (eqb (rem m r) zero * phi r) * pw C (eqb (rem m r) zero * phi r)) := by
-  refine .orE (eq_or_ne (rem m r) zero) ?_ ?_
-  · have hd : ((rem m r ≐ zero) :: Γ) ⊢[PRAAx] rem m r ≐ zero := Prf.hyp0
-    have hXY : ((rem m r ≐ zero) :: Γ) ⊢[PRAAx] le X (Y * C) := .impE h.wk hd
-    exact le_congr (.eqRefl _) (pw_mul_bases Y C _) (pw_le_pw _ hXY)
-  · have hne : (neg (rem m r ≐ zero) :: Γ) ⊢[PRAAx] neg (rem m r ≐ zero) := Prf.hyp0
-    have he : (neg (rem m r ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem m r) zero * phi r ≐ zero :=
-      mul_eq_zero_of_left (eqb_of_ne hne)
-    have e1 : (neg (rem m r ≐ zero) :: Γ) ⊢[PRAAx] pw X (eqb (rem m r) zero * phi r) ≐ succ zero :=
-      (congrAp2 powF he (.eqRefl X)).eqTrans (pw_zero X)
-    have e2 : (neg (rem m r ≐ zero) :: Γ) ⊢[PRAAx]
-        pw Y (eqb (rem m r) zero * phi r) * pw C (eqb (rem m r) zero * phi r) ≐ succ zero :=
-      (congrMul ((congrAp2 powF he (.eqRefl Y)).eqTrans (pw_zero Y))
-        ((congrAp2 powF he (.eqRefl C)).eqTrans (pw_zero C))).eqTrans (one_mul _)
-    exact le_congr e1.eqSymm e2.eqSymm (le_refl _)
+  refine le_congr (.eqRefl _) (pw_mul_bases Y C _) ?_
+  refine .orE (eq_or_ne (rem m r) zero) (pw_le_pw _ (.impE h.wk Prf.hyp0)) ?_
+  let Θ := neg (rem m r ≐ zero) :: Γ
+  have he : Θ ⊢[PRAAx] eqb (rem m r) zero * phi r ≐ zero :=
+    mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)
+  have at_zero (base : PTm k) : Θ ⊢[PRAAx] pw base (eqb (rem m r) zero * phi r) ≐ succ zero :=
+    (congrAp2 powF he (.eqRefl base)).eqTrans (pw_zero base)
+  exact le_congr (at_zero X).eqSymm (at_zero (Y * C)).eqSymm (le_refl _)
 
 /-- The factor of `F_m(x)` at `r` is `P(x; r)^{[r ∣ m] φ(r)}`. -/
 theorem ppB_pow (r m x : PTm k) :
@@ -246,6 +222,22 @@ abbrev modBackward : Fm PTm 3 :=
 
 /-! ## The per-index bounds -/
 
+private theorem mod_pointwise {Δ : List (Fm PTm 2)} {a b : PTm 3}
+    (bound : ([] : List (Fm PTm 3)) ⊢[PRAAx]
+      lt (Syn.shift (wideK mAt * wideK mAt)) (Syn.shift nLo) ⟶
+        (dvd (var 0) (Syn.shift mAt) ⟶ le a (b * cst3)))
+    (hL : Δ ⊢[PRAAx] largeRange) :
+    (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
+      le (pw a expoAt) (pw b expoAt * pw cst3 expoAt) :=
+  pow_div_le (.impE (Prf.ofNil bound) (Order.shift_lt hL).wk)
+
+private theorem ppLo_square {Γ : List (Fm PTm 3)} :
+    Γ ⊢[PRAAx] inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) *
+      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) ≐
+        pw (pLo3 * pLo3) expoAt := by
+  have read := ppB_pow (Γ := Γ) (var 0) (Syn.shift mAt) (Syn.shift nLo)
+  exact (congrMul read read).eqTrans (pw_mul_bases pLo3 pLo3 expoAt).eqSymm
+
 theorem fwd_pointwise {Δ : List (Fm PTm 2)} (fwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modForward)
     (hL : Δ ⊢[PRAAx] largeRange) :
     Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ mAt)) ⟶
@@ -255,24 +247,8 @@ theorem fwd_pointwise {Δ : List (Fm PTm 2)} (fwd : ([] : List (Fm PTm 3)) ⊢[P
   refine .allI (.impI ?_)
   rw [shift_pairT mAt nHi, shift_pairT mAt nLo, inst2_dp (var 0) (Syn.shift mAt),
     inst2_prodMul ppB ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)), shift_pw_num 2 modBudget]
-  have hR : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      lt (Syn.shift (wideK mAt * wideK mAt)) (Syn.shift nLo) := (Order.shift_lt hL).wk
-  have hP : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      dvd (var 0) (Syn.shift mAt) ⟶ le pHi3 ((pLo3 * pLo3) * cst3) := .impE (Prf.ofNil fwd) hR
-  have h1 : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      le (pw pHi3 expoAt) (pw (pLo3 * pLo3) expoAt * pw cst3 expoAt) := pow_div_le hP
-  have eHi : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nHi)) ≐ pw pHi3 expoAt :=
-    ppB_pow (var 0) (Syn.shift mAt) (Syn.shift nHi)
-  have eLo : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) ≐ pw pLo3 expoAt :=
-    ppB_pow (var 0) (Syn.shift mAt) (Syn.shift nLo)
-  have eR : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      pw (pLo3 * pLo3) expoAt * pw cst3 expoAt ≐
-        inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) *
-          inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) * pw cst3 expoAt :=
-    congrMul ((pw_mul_bases pLo3 pLo3 expoAt).eqTrans (congrMul eLo.eqSymm eLo.eqSymm)) (.eqRefl _)
-  exact le_congr eHi.eqSymm eR h1
+  exact le_congr (ppB_pow _ _ _).eqSymm (congrMul ppLo_square.eqSymm (.eqRefl _))
+    (mod_pointwise fwd hL)
 
 theorem bwd_pointwise {Δ : List (Fm PTm 2)} (bwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modBackward)
     (hL : Δ ⊢[PRAAx] largeRange) :
@@ -283,27 +259,8 @@ theorem bwd_pointwise {Δ : List (Fm PTm 2)} (bwd : ([] : List (Fm PTm 3)) ⊢[P
   refine .allI (.impI ?_)
   rw [shift_pairT mAt nLo, shift_pairT mAt nHi, inst2_dp (var 0) (Syn.shift mAt),
     inst2_prodMul ppB ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)), shift_pw_num 2 modBudget]
-  have hR : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      lt (Syn.shift (wideK mAt * wideK mAt)) (Syn.shift nLo) := (Order.shift_lt hL).wk
-  have hP : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      dvd (var 0) (Syn.shift mAt) ⟶ le (pLo3 * pLo3) (pHi3 * cst3) := .impE (Prf.ofNil bwd) hR
-  have h1 : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      le (pw (pLo3 * pLo3) expoAt) (pw pHi3 expoAt * pw cst3 expoAt) := pow_div_le hP
-  have eHi : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nHi)) ≐ pw pHi3 expoAt :=
-    ppB_pow (var 0) (Syn.shift mAt) (Syn.shift nHi)
-  have eLo : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) ≐ pw pLo3 expoAt :=
-    ppB_pow (var 0) (Syn.shift mAt) (Syn.shift nLo)
-  have eL : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) *
-          inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nLo)) ≐ pw (pLo3 * pLo3) expoAt :=
-    (congrMul eLo eLo).eqTrans (pw_mul_bases pLo3 pLo3 expoAt).eqSymm
-  have eR : (lt (var 0) (Syn.shift (succ mAt)) :: Δ.map Fm.shift) ⊢[PRAAx]
-      pw pHi3 expoAt * pw cst3 expoAt ≐
-        inst2 ppB (var 0) (pairT (Syn.shift mAt) (Syn.shift nHi)) * pw cst3 expoAt :=
-    congrMul eHi.eqSymm (.eqRefl _)
-  exact le_congr eL.eqSymm eR h1
+  exact le_congr ppLo_square.eqSymm (congrMul (ppB_pow _ _ _).eqSymm (.eqRefl _))
+    (mod_pointwise bwd hL)
 
 /-! ## The products over the divisors -/
 
@@ -312,31 +269,30 @@ theorem budget_sum {Δ : List (Fm PTm 2)} :
     Δ ⊢[PRAAx] pw (pw (num 2) modBudget) (ap2 (sumF dpB) (succ mAt) mAt) ≐ pw (num 2) (modBudget * mAt) :=
   (congrAp2 powF (sum_phi_div mAt (degree_one_le _)) (.eqRefl _)).eqTrans (pw_pow (num 2) modBudget mAt)
 
+private theorem product_bound {Δ : List (Fm PTm 2)} (f g : PTm 2) {x y a b : PTm 2}
+    (left : Δ ⊢[PRAAx] ap2 (prodF f) (succ mAt) x ≐ a)
+    (right : Δ ⊢[PRAAx] ap2 (prodF g) (succ mAt) y ≐ b)
+    (pointwise : Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (succ mAt)) ⟶
+      le (inst2 f (var 0) (Syn.shift x))
+        (inst2 g (var 0) (Syn.shift y) *
+          pw (Syn.shift (pw (num 2) modBudget)) (inst2 dpB (var 0) (Syn.shift mAt))))) :
+    Δ ⊢[PRAAx] le a (b * pw (num 2) (modBudget * mAt)) :=
+  le_congr left (congrMul right budget_sum)
+    (prod_le_prod_pw f g dpB x y mAt (pw (num 2) modBudget) (succ mAt) pointwise)
+
 /-- `F_m(2n) ≤ F_m(n)² · 2^{B·m}`. -/
 theorem phi_forward {Δ : List (Fm PTm 2)} (fwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modForward)
     (hL : Δ ⊢[PRAAx] largeRange) :
     Δ ⊢[PRAAx] le phiHi ((phiLo * phiLo) * pw (num 2) (modBudget * mAt)) := by
-  have h2 : Δ ⊢[PRAAx] le (ap2 (prodF ppB) (succ mAt) (pairT mAt nHi))
-      (ap2 (prodF (ppB * ppB)) (succ mAt) (pairT mAt nLo) *
-        pw (pw (num 2) modBudget) (ap2 (sumF dpB) (succ mAt) mAt)) :=
-    prod_le_prod_pw ppB (ppB * ppB) dpB (pairT mAt nHi) (pairT mAt nLo) mAt (pw (num 2) modBudget) (succ mAt)
-      (fwd_pointwise fwd hL)
-  have eL : Δ ⊢[PRAAx] ap2 (prodF (ppB * ppB)) (succ mAt) (pairT mAt nLo) ≐ phiLo * phiLo :=
-    prod_mul_body ppB ppB (succ mAt) (pairT mAt nLo)
-  exact le_congr (.eqRefl _) (congrMul eL budget_sum) h2
+  exact product_bound ppB (ppB * ppB) (.eqRefl _)
+    (prod_mul_body ppB ppB (succ mAt) (pairT mAt nLo)) (fwd_pointwise fwd hL)
 
 /-- `F_m(n)² ≤ F_m(2n) · 2^{B·m}`. -/
 theorem phi_backward {Δ : List (Fm PTm 2)} (bwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modBackward)
     (hL : Δ ⊢[PRAAx] largeRange) :
     Δ ⊢[PRAAx] le (phiLo * phiLo) (phiHi * pw (num 2) (modBudget * mAt)) := by
-  have h2 : Δ ⊢[PRAAx] le (ap2 (prodF (ppB * ppB)) (succ mAt) (pairT mAt nLo))
-      (ap2 (prodF ppB) (succ mAt) (pairT mAt nHi) *
-        pw (pw (num 2) modBudget) (ap2 (sumF dpB) (succ mAt) mAt)) :=
-    prod_le_prod_pw (ppB * ppB) ppB dpB (pairT mAt nLo) (pairT mAt nHi) mAt (pw (num 2) modBudget) (succ mAt)
-      (bwd_pointwise bwd hL)
-  have eL : Δ ⊢[PRAAx] ap2 (prodF (ppB * ppB)) (succ mAt) (pairT mAt nLo) ≐ phiLo * phiLo :=
-    prod_mul_body ppB ppB (succ mAt) (pairT mAt nLo)
-  exact le_congr eL (congrMul (.eqRefl _) budget_sum) h2
+  exact product_bound (ppB * ppB) ppB
+    (prod_mul_body ppB ppB (succ mAt) (pairT mAt nLo)) (.eqRefl _) (bwd_pointwise bwd hL)
 
 /-! ## The arithmetic of the exponents -/
 
@@ -351,13 +307,8 @@ theorem budget_poly {Δ : List (Fm PTm 2)} :
 theorem fwd_exponent {Δ : List (Fm PTm 2)} :
     Δ ⊢[PRAAx] le (succ (modBudget * mAt + succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))) priceAt := by
   have hpoly := fwd_mod_poly (Γ := Δ) (m := mAt) (b := blog nHi) (root_pos (Syn.var 0)) (root_double_le nLo)
-  have e1 : Δ ⊢[PRAAx]
-      succ (num 1000 * rootAt * ((mAt + num 1) * (mAt + num 1) * (mAt + num 1)) *
-          ((num 1 + blog nHi) * (num 1 + blog nHi)) * mAt +
-        succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)) ≐
-      succ (modBudget * mAt + succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)) :=
-    (congrSucc (congrAdd (congrMul budget_poly (.eqRefl mAt)) (.eqRefl _))).eqSymm
-  exact le_congr e1 (price_eq (Syn.var 1) (Syn.var 0)).eqSymm hpoly
+  exact le_congr (congrSucc (congrAdd (congrMul budget_poly (.eqRefl mAt)) (.eqRefl _))).eqSymm
+    (price_eq (Syn.var 1) (Syn.var 0)).eqSymm hpoly
 
 /-- `B·m + 2·(b(n)+1)·m·b(n)·(h+1) ≤ hA`. -/
 theorem bwd_exponent {Δ : List (Fm PTm 2)} :
@@ -368,83 +319,37 @@ theorem bwd_exponent {Δ : List (Fm PTm 2)} :
     ipra_le 𝔞 (cutoffTm (Syn.var 0))
   have hb : Δ ⊢[PRAAx] le (blog nLo) (blog nHi) := blog_mono hn
   have hpoly := bwd_mod_poly (Γ := Δ) (m := mAt) (root_pos (Syn.var 0)) hb
-  have e1 : Δ ⊢[PRAAx]
-      num 1000 * rootAt * ((mAt + num 1) * (mAt + num 1) * (mAt + num 1)) *
-          ((num 1 + blog nHi) * (num 1 + blog nHi)) * mAt +
-        (succ (blog nLo) * mAt * blog nLo * succ rootAt + succ (blog nLo) * mAt * blog nLo * succ rootAt) ≐
-      modBudget * mAt +
-        (succ (blog nLo) * mAt * blog nLo * succ rootAt + succ (blog nLo) * mAt * blog nLo * succ rootAt) :=
-    (congrAdd (congrMul budget_poly (.eqRefl mAt)) (.eqRefl _)).eqSymm
-  exact le_congr e1 (price_eq (Syn.var 1) (Syn.var 0)).eqSymm hpoly
+  exact le_congr (congrAdd (congrMul budget_poly (.eqRefl mAt)) (.eqRefl _)).eqSymm
+    (price_eq (Syn.var 1) (Syn.var 0)).eqSymm hpoly
 
 /-! ## Targets 3 and 4: the progression bounds from the per-modulus bounds -/
 
 /-- `2·F_m(2n)·E_m(2n) ≤ 2·F_m(n)²·2^{Bm}·2^{X} = F_m(n)²·2^{1+Bm+X} ≤ F_m(n)²·2^{hA}`. -/
 theorem prog_forward_of_mod {Δ : List (Fm PTm 2)} (fwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modForward)
     (hL : Δ ⊢[PRAAx] largeRange) : Δ ⊢[PRAAx] progForward := by
-  have hF := phi_forward fwd hL
+  let B := modBudget * mAt
+  let X := succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)
   have hx : Δ ⊢[PRAAx] le (succ zero) nHi := le_trans le_one_two (double_cutoff_two_le _)
-  have hE : Δ ⊢[PRAAx] le (errAt nHi)
-      (pw (num 2) (succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))) :=
-    err_le_pw nHi mAt hx
-  have hLHS : Δ ⊢[PRAAx] le (num 2 * phiHi * errAt nHi)
-      (num 2 * ((phiLo * phiLo) * pw (num 2) (modBudget * mAt)) *
-        pw (num 2) (succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))) :=
-    Common.mul_le_mul (Common.mul_le_mul (le_refl (num 2)) hF) hE
-  have eP : Δ ⊢[PRAAx]
-      pw (num 2) (modBudget * mAt) * pw (num 2) (succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)) * num 2 ≐
-        pw (num 2) (succ (modBudget * mAt + succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))) :=
-    (congrMul (pw_add (num 2) (modBudget * mAt) (succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)))
-      (.eqRefl (num 2))).eqSymm.eqTrans
-      (pw_succ (num 2) (modBudget * mAt + succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))).eqSymm
-  have eR : Δ ⊢[PRAAx]
-      num 2 * ((phiLo * phiLo) * pw (num 2) (modBudget * mAt)) *
-          pw (num 2) (succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)) ≐
-        (phiLo * phiLo) *
-          pw (num 2) (succ (modBudget * mAt + succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))) :=
-    (rearr_two (num 2) (phiLo * phiLo) (pw (num 2) (modBudget * mAt))
-      (pw (num 2) (succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi)))).eqTrans (congrMul (.eqRefl _) eP)
-  have hfin : Δ ⊢[PRAAx]
-      le ((phiLo * phiLo) *
-          pw (num 2) (succ (modBudget * mAt + succ (blog nHi) * mAt * blog nHi * succ (isqrt nHi))))
-        ((phiLo * phiLo) * pw (num 2) priceAt) :=
-    Common.mul_le_mul (le_refl _) (pw_le_pw_exp le_one_two fwd_exponent)
-  exact le_trans (le_congr (.eqRefl _) eR hLHS) hfin
+  have hE := err_le_pw nHi mAt hx
+  have h := Common.mul_le_mul (Common.mul_le_mul (le_refl (num 2)) (phi_forward fwd hL)) hE
+  have eP : Δ ⊢[PRAAx] pw (num 2) B * pw (num 2) X * num 2 ≐ pw (num 2) (succ (B + X)) :=
+    (congrMul (pw_add (num 2) B X) (.eqRefl _)).eqSymm.eqTrans (pw_succ (num 2) (B + X)).eqSymm
+  have e := (rearr_two (Γ := Δ) (num 2) (phiLo * phiLo) (pw (num 2) B) (pw (num 2) X)).eqTrans
+    (congrMul (.eqRefl _) eP)
+  exact le_trans (le_congr (.eqRefl _) e h)
+    (mul_le_mul_left (phiLo * phiLo) (pw_le_pw_exp le_one_two fwd_exponent))
 
 /-- `F_m(n)²·E_m(n)² ≤ F_m(2n)·2^{Bm}·2^{X'}·2^{X'} = F_m(2n)·2^{Bm+2X'} ≤ F_m(2n)·2^{hA}`. -/
 theorem prog_backward_of_mod {Δ : List (Fm PTm 2)} (bwd : ([] : List (Fm PTm 3)) ⊢[PRAAx] modBackward)
     (hL : Δ ⊢[PRAAx] largeRange) : Δ ⊢[PRAAx] progBackward := by
-  have hF := phi_backward bwd hL
-  have hE : Δ ⊢[PRAAx] le (errAt nLo) (pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt)) :=
-    err_le_pw nLo mAt (cutoff_pos _)
-  have hLHS : Δ ⊢[PRAAx] le ((phiLo * phiLo) * (errAt nLo * errAt nLo))
-      ((phiHi * pw (num 2) (modBudget * mAt)) *
-        (pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt) *
-          pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt))) :=
-    Common.mul_le_mul hF (Common.mul_le_mul hE hE)
-  have eX : Δ ⊢[PRAAx]
-      pw (num 2) (modBudget * mAt) *
-          (pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt) *
-            pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt)) ≐
-        pw (num 2) (modBudget * mAt +
-          (succ (blog nLo) * mAt * blog nLo * succ rootAt + succ (blog nLo) * mAt * blog nLo * succ rootAt)) :=
-    (congrMul (.eqRefl _) (pw_add (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt)
-      (succ (blog nLo) * mAt * blog nLo * succ rootAt)).eqSymm).eqTrans
-      (pw_add (num 2) (modBudget * mAt)
-        (succ (blog nLo) * mAt * blog nLo * succ rootAt + succ (blog nLo) * mAt * blog nLo * succ rootAt)).eqSymm
-  have eR : Δ ⊢[PRAAx]
-      (phiHi * pw (num 2) (modBudget * mAt)) *
-          (pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt) *
-            pw (num 2) (succ (blog nLo) * mAt * blog nLo * succ rootAt)) ≐
-        phiHi * pw (num 2) (modBudget * mAt +
-          (succ (blog nLo) * mAt * blog nLo * succ rootAt + succ (blog nLo) * mAt * blog nLo * succ rootAt)) :=
-    (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) eX)
-  have hfin : Δ ⊢[PRAAx]
-      le (phiHi * pw (num 2) (modBudget * mAt +
-          (succ (blog nLo) * mAt * blog nLo * succ rootAt + succ (blog nLo) * mAt * blog nLo * succ rootAt)))
-        (phiHi * pw (num 2) priceAt) :=
-    Common.mul_le_mul (le_refl _) (pw_le_pw_exp le_one_two bwd_exponent)
-  exact le_trans (le_congr (.eqRefl _) eR hLHS) hfin
+  let B := modBudget * mAt
+  let X := succ (blog nLo) * mAt * blog nLo * succ rootAt
+  have hE := err_le_pw (Γ := Δ) nLo mAt (cutoff_pos _)
+  have h := Common.mul_le_mul (phi_backward bwd hL) (Common.mul_le_mul hE hE)
+  have eP : Δ ⊢[PRAAx] pw (num 2) B * (pw (num 2) X * pw (num 2) X) ≐ pw (num 2) (B + (X + X)) :=
+    (congrMul (.eqRefl _) (pw_add (num 2) X X).eqSymm).eqTrans (pw_add (num 2) B (X + X)).eqSymm
+  have e := (mul_assoc phiHi _ _).eqTrans (congrMul (.eqRefl _) eP)
+  exact le_trans (le_congr (.eqRefl _) e h) (mul_le_mul_left phiHi (pw_le_pw_exp le_one_two bwd_exponent))
 
 /-! ## Target 5: the endpoint -/
 
