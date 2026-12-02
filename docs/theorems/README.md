@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 237 research packages as delivered,
+- [`packages/`](packages/) holds 248 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -69,23 +69,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1753 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1848 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1671 results have a proof in their paper.
+- 1763 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 77 are imported inputs: published or upstream results that a package
+- 80 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1357 results). The other 319 results
+statement or names its label (1436 results). The other 332 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 244 of them. A
+uses one of the package's imported inputs, and it did for 256 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -225,7 +225,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 99 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 110 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -236,7 +236,9 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [anisotropic_theta_complexity](RESULTS.md#anisotropic_theta_complexity) | Exact Contraction Exponents Beyond Constant-Width Theta Networks — A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition | 6 |
 | [asymptotic_complexity_2026-12-02](RESULTS.md#asymptotic_complexity_2026-12-02) | One scalar attention loss retains the full rectangular matrix multiplication exponent / Every Expander Is Hard for Exact Gaussian Normalization Graph minors, smooth computation, and a universal $`N^{9/8}`$ lower bound | 12 |
 | [asymptotic_complexity_2026-12-02_2](RESULTS.md#asymptotic_complexity_2026-12-02_2) | Sharp amortization constants and certified polynomial-time stochastic games — Two advances in asymptotic complexity derived from the ProveIt theorem collection | 7 |
+| [asymptotic_complexity_barriers_2026-12-02](RESULTS.md#asymptotic_complexity_barriers_2026-12-02) | Convex Mixing Cannot Shorten Local Face Search — Exact reachability and superpolynomial depth for Euclidean projection / Computing Asymptotic Algebraic Complexity Is Hard — Exact counting and approximation hardness for convolution on elementary two-step nilpotent groups / Two Barriers in Asymptotic Complexity — Counting the optimal cost of convolution, and the depth of local convex optimization | 14 |
 | [asymptotic_complexity_research_2026-12-02](RESULTS.md#asymptotic_complexity_research_2026-12-02) | Hard Multiplication Invisible to One-Element Calculations — Exact complexity in commutative local algebras and polynomial coordinates on additive groups / Removing the degree restriction from subexponential quantum energy approximation / Three conditional advances in asymptotic complexity — Research derived from the ProveIt theorem collection / One coefficient at the Fourier complexity scale — A characteristic trichotomy, a quadratic threshold, and regular implicit computation | 14 |
+| [asymptotic_complexity_research_2026-12-02_2](RESULTS.md#asymptotic_complexity_research_2026-12-02_2) | New complexity consequences of the ProveIt theorem collection — Random-access space simulation, sharp tensor exponents, and smooth computation / A Two-Thirds Space Exponent for Random-Access Computation — Serial memory replay, multidimensional locality, and a sharp movement-profile optimization / Exact smooth computation is almost nowhere cheap — Permanent lower bounds, continuous superposition, and a quantitative derivative barrier / A sharp parity law for tensor-network complexity — Every maximum degree, arbitrary bond dimensions, and linear workspace | 19 |
 | [asymptotic_sum_formula](RESULTS.md#asymptotic_sum_formula) | The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles | 18 |
 | [binary_kernel_complexity](RESULTS.md#binary_kernel_complexity) | The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions | 5 |
 | [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
@@ -251,6 +253,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [connectivity_complexity_breakthrough](RESULTS.md#connectivity_complexity_breakthrough) | Counting with Connectivity Gates at the New #SAT Scale — Linear-variable parity projection, relative counting, and exact signed interpolation | 13 |
 | [cubic_matching_research](RESULTS.md#cubic_matching_research) | Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation | 3 |
 | [cubical_tensor_conversion](RESULTS.md#cubical_tensor_conversion) | The square-root law for switched tensor networks — Exact leading conversion rates, entropic corrections, and cubical rigidity over every field | 3 |
+| [cycle_profile_research](RESULTS.md#cycle_profile_research) | Exact cycle profiles of dense matrices with sparse block corrections — Cycle-space inclusion–exclusion, rank-transition completion, and subexponential fugacity evaluation | 7 |
 | [degree_constrained_forests](RESULTS.md#degree_constrained_forests) | Rank-compressed signed tensor networks for exact degree-constrained forest counting | 6 |
 | [dense_cnf_gate_complexity](RESULTS.md#dense_cnf_gate_complexity) | Dense-CNF gates do not evade superlinear circuit lower bounds — A signed compilation and an adaptive width–gate tradeoff | 7 |
 | [dense_mixed_circuit_research](RESULTS.md#dense_mixed_circuit_research) | Exact counting and superlinear lower bounds for dense mixed-basis Boolean circuits | 7 |
@@ -268,8 +271,10 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [gaussian_inference_research](RESULTS.md#gaussian_inference_research) | Exact Inference Is Hard Arbitrarily Close to a Gaussian — A permanent encoding with bounded analytic features and invisible lower moments | 4 |
 | [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
+| [grid_spin_complexity](RESULTS.md#grid_spin_complexity) | Exact inference on an arbitrarily weakly interacting square lattice A fixed-coupling binary-spin projection, a single-site lower bound, and an exact–approximate complexity separation | 8 |
 | [hamiltonian_feedback_rank_2026-12-01](RESULTS.md#hamiltonian_feedback_rank_2026-12-01) | Exact Hamiltonian-cycle sums with a low-rank part and few feedback edges — A uniform subexponential bound in the cycle structure of a sparse correction | 7 |
 | [heterogeneous_matrix_batches](RESULTS.md#heterogeneous_matrix_batches) | Sharp logarithmic amortization for heterogeneous matrix multiplication batches — Optimal spectral discretization and a fully polynomial approximation scheme | 4 |
+| [hidden_complexity_2026-12-02](RESULTS.md#hidden_complexity_2026-12-02) | Hidden complexity and a sharp convolution transition — Three asymptotic-complexity consequences of the ProveIt theorem collection | 8 |
 | [incidence_complexity](RESULTS.md#incidence_complexity) | Faster multiplication in incidence algebras of product posets — Two spectral decompositions, a certified Boolean-lattice exponent, and near-linear high-degree families | 4 |
 | [integral_sums_of_squares_research](RESULTS.md#integral_sums_of_squares_research) | A determinant-parameter quantum algorithm for integral sums of squares | 4 |
 | [interaction_cycle_rank_simulation](RESULTS.md#interaction_cycle_rank_simulation) | Subexponential Exact Quantum Simulation in Interaction Cycle Rank — Arbitrary coefficient precision and polynomial workspace | 5 |
@@ -277,15 +282,19 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [local_probabilities_and_rational_rank](RESULTS.md#local_probabilities_and_rational_rank) | Local optical probabilities require superpolynomial smooth and algebraic computation / Undecidable Rational Orthogonal Rank with Complete Local Realizability | 11 |
 | [logarithmic_girth_hardcore_circuits](RESULTS.md#logarithmic_girth_hardcore_circuits) | Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs — A transfer theorem for the multivariate independence polynomial | 3 |
 | [low_rank_product_research](RESULTS.md#low_rank_product_research) | The Exact Complexity of Low-Rank Matrix Products — Deterministic rank-adaptive recovery, a heterogeneous chain law, and matching arithmetic lower bounds | 2 |
+| [markov_parallel_complexity](RESULTS.md#markov_parallel_complexity) | A sharp parallel-complexity barrier for rapidly mixing Markov chains — Superpolynomial formulas, optimal circuit depth, and indistinguishable early returns | 7 |
 | [mass_budget_counting](RESULTS.md#mass_budget_counting) | Subexponential exact counting in nonnegative integer programming — Incidence-mass compression for arbitrary hypergraphs and sparse transportation systems | 6 |
 | [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
+| [nonabelian_convolution_complexity](RESULTS.md#nonabelian_convolution_complexity) | The Exact Complexity of Nonabelian Convolution — An entropy–rectangular-exponent law and a rare-representation phase transition | 5 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
 | [ordered_matrix_testing](RESULTS.md#ordered_matrix_testing) | Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries | 6 |
 | [persistent_triangle_research](RESULTS.md#persistent_triangle_research) | The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$ | 7 |
+| [pfaffian_monoid_complexity](RESULTS.md#pfaffian_monoid_complexity) | Exact global constraints in Pfaffian networks — Deterministic subpolynomial-exponent time from catalogued arithmetic lower bounds | 7 |
 | [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
 | [planar_boundary_complexity](RESULTS.md#planar_boundary_complexity) | Hardness at the boundary of planar hard-core models — Superpolynomial border complexity with unit interior activities, polynomial girth, and deterministic approximation | 4 |
 | [planar_laplacian_complexity_2026-12-02](RESULTS.md#planar_laplacian_complexity_2026-12-02) | A sharp $`9/8`$ exponent for planar shifted Laplacians — Exact determinants, local Gaussian covariance, and rooted-forest statistics with positive bounded weights | 4 |
+| [prime_pattern_complexity](RESULTS.md#prime_pattern_complexity) | Exact prime patterns and large-factor profiles in subpower time — From arithmetic counting packages to Goldbach counts, joint smoothness, and Farey random access | 12 |
 | [projected_constraint_counting](RESULTS.md#projected_constraint_counting) | Projected Counting at the Subexponential SAT Scale — Prime-power projectors, exact list-permutation constraints, and canonical component roots | 14 |
 | [proveit_asymptotic_complexity_2026-12-01_2](RESULTS.md#proveit_asymptotic_complexity_2026-12-01_2) | Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity / Complete witnesses below quadratic preprocessing — Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope | 23 |
 | [proveit_boundary_and_capacity_2026-12-01](RESULTS.md#proveit_boundary_and_capacity_2026-12-01) | The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds / Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits | 17 |
@@ -299,7 +308,9 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [rank_interaction_counting](RESULTS.md#rank_interaction_counting) | Subexponential exact partition functions for low-rank interaction systems | 7 |
 | [rational_optimal_policy_threshold](RESULTS.md#rational_optimal_policy_threshold) | The Four-Stage Threshold for Rational Optimal Policies — Exact arithmetic undecidability in blind finite-horizon control, and the affine geometry of cubic optima | 6 |
 | [rational_team_games](RESULTS.md#rational_team_games) | Undecidable Rational Symmetric Equilibria in Four-Player Team Games — Full support, near-uniformity, explicit real equilibria, and fractal rational loci | 5 |
+| [regular_graph_sdp_threshold](RESULTS.md#regular_graph_sdp_threshold) | A Sharp Semidefinite Complexity Threshold for Regular-Graph Polytopes — Robust cut-parity relaxations, matching faces, and efficient exact sampling | 5 |
 | [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
+| [robust_border_complexity](RESULTS.md#robust_border_complexity) | Finite-precision arithmetic hardness on small rational test sets — A linear sampling law from border-circuit lower bounds | 3 |
 | [scalar_matrix_complexity_2026-12-01](RESULTS.md#scalar_matrix_complexity_2026-12-01) | One scalar retains matrix-multiplication cost — Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity | 9 |
 | [sharp_tensor_simulation_research](RESULTS.md#sharp_tensor_simulation_research) | A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses | 7 |
 | [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
