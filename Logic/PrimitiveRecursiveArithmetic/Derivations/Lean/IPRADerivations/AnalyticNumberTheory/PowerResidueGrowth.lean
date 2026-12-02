@@ -168,63 +168,52 @@ theorem subst_InR {m : ℕ} (σ : Fin n → PTm m) (q y r c : PTm n) :
   ipra_ind_simp [lt, subst_le, subst_ex2, subst_pairT, Syn.up_zero, subst_up_shift_pal]
   try rfl
 
+-- The same residue hypotheses and input index are used in both directions.
+private theorem transfer_AF (bP bN sP sN : PTm 2) {x z h k c : PTm n}
+    (hh : Γ ⊢[PRAAx] le two h) (H : Γ ⊢[PRAAx] AF (AB (mask bP)) (AB (mask bN)) x (succ (two * k)) c)
+    (step : ∀ {Δ : List (Fm PTm (n + 2))},
+      (Δ ⊢[PRAAx] le two (Syn.shift (Syn.shift h))) →
+      (Δ ⊢[PRAAx] InR bP bN (fstT (var 1)) (Syn.shift (Syn.shift x)) (succ (Syn.shift (Syn.shift k)))
+        (Syn.shift (Syn.shift c))) →
+      (Δ ⊢[PRAAx] var 1 ≐ pairT (fstT (var 1)) (sndT (var 1))) →
+      (Δ ⊢[PRAAx] le two (fstT (var 1))) →
+      (Δ ⊢[PRAAx] lt (sndT (var 1)) (fstT (var 1))) →
+      (Δ ⊢[PRAAx] gcd (sndT (var 1)) (fstT (var 1)) ≐ one) →
+      (Δ ⊢[PRAAx] PowerDivisorGrowth.Mat sP sN (pairT (var 1) (Syn.shift (Syn.shift z)))
+        (Syn.shift (Syn.shift k)) (Cout (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift c))) (var 0))) :
+    Γ ⊢[PRAAx] AF sP sN z k (Cout k c) := by
+  refine .allI (.impI (.impI (.impI (.impI ?_))))
+  let Θ : List (Fm PTm (n + 1)) := (gcd (sndT (var 0)) (fstT (var 0)) ≐ one) :: lt (sndT (var 0)) (fstT (var 0)) ::
+    le two (fstT (var 0)) :: (var 0 ≐ pairT (fstT (var 0)) (sndT (var 0))) :: Γ.map Fm.shift
+  have H1 : Θ ⊢[PRAAx] AF (AB (mask bP)) (AB (mask bN)) (Syn.shift x) (succ (two * Syn.shift k)) (Syn.shift c) := by
+    have b := H.shift
+    rw [shift_AF, show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
+    exact b.wk.wk.wk.wk
+  have hR := (toInR bP bN (Prf.hyp1.wk : Θ ⊢[PRAAx] le two (fstT (var 0))) H1).shift
+  simp only [Fm.shift, subst_InR, subst_fstT, Syn.subst_var, ConciseIPRA.PTm.subst_succ, subst_sh] at hR
+  obtain ⟨o0, o1, o2, o3⟩ := ok_shift (Θ := Θ) Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0
+  have hh2 : Θ.map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift h)) :=
+    (two_le_shift (two_le_shift hh)).wk.wk.wk.wk
+  apply Prf.allI
+  rw [show Syn.shift (Syn.shift (Cout k c)) = Cout (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift c)) by simp [Syn.shift]]
+  exact step hh2 hR o0 o1 o2 o3
+
 /-- Forward: the `A` matrix at `2k + 1` gives the `B` matrix at `k` with the witness `C_r(c)`. -/
 theorem fwd_AF {y h k c : PTm n} (hh : Γ ⊢[PRAAx] le two h)
     (H : Γ ⊢[PRAAx] AF (AB (mask aP)) (AB (mask aN)) y (succ (two * k)) c) :
     Γ ⊢[PRAAx] AF (AB (mask (bvB aP))) (AB (mask (bvB aN))) (pairT h y) k (Cout k c) := by
-  refine .allI (.impI (.impI (.impI (.impI ?_))))
-  let Θ : List (Fm PTm (n + 1)) := (gcd (sndT (var 0)) (fstT (var 0)) ≐ one) :: lt (sndT (var 0)) (fstT (var 0)) ::
-    le two (fstT (var 0)) :: (var 0 ≐ pairT (fstT (var 0)) (sndT (var 0))) :: Γ.map Fm.shift
-  have H1 : Θ ⊢[PRAAx] AF (AB (mask aP)) (AB (mask aN)) (Syn.shift y) (succ (two * Syn.shift k)) (Syn.shift c) := by
-    have b := H.shift
-    rw [shift_AF, show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    exact b.wk.wk.wk.wk
-  have hR := toInR aP aN (Prf.hyp1.wk : Θ ⊢[PRAAx] le two (fstT (var 0))) H1
-  obtain ⟨o0, o1, o2, o3⟩ := ok_shift (Θ := Θ) Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-  refine .allI ?_
-  have hR' : Θ.map Fm.shift ⊢[PRAAx] InR aP aN (fstT (var 1)) (Syn.shift (Syn.shift y)) (succ (Syn.shift (Syn.shift k)))
-      (Syn.shift (Syn.shift c)) := by
-    have b := hR.shift
-    simp only [Fm.shift, subst_InR, subst_fstT, Syn.subst_var, ConciseIPRA.PTm.subst_succ, subst_sh] at b
-    exact b
-  have hh2 : Θ.map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift h)) := by
-    have b : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift h)) := two_le_shift (two_le_shift hh)
-    exact b.wk.wk.wk.wk
-  have f := fwd_mat aP aN hh2 hR' o0 o1 o2 o3 (var 0)
-  rw [show Syn.shift (Syn.shift (pairT h y)) = pairT (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift y)) by
-      simp only [shift_pairT],
-    show Syn.shift (Syn.shift (Cout k c)) = Cout (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift c)) by simp [Syn.shift]]
-  exact f
+  refine transfer_AF aP aN _ _ hh H ?_
+  intro Δ hh' hR o0 o1 o2 o3
+  simpa only [shift_pairT] using fwd_mat aP aN hh' hR o0 o1 o2 o3 (var 0)
 
 /-- Backward: the `B` matrix at `2k + 1` gives the `A` matrix at `k` with the witness `C_r(c)`. -/
 theorem bwd_AF {y h k c : PTm n} (hh : Γ ⊢[PRAAx] le two h)
     (H : Γ ⊢[PRAAx] AF (AB (mask (bvB aP))) (AB (mask (bvB aN))) (pairT h y) (succ (two * k)) c) :
     Γ ⊢[PRAAx] AF (AB (mask aP)) (AB (mask aN)) y k (Cout k c) := by
-  refine .allI (.impI (.impI (.impI (.impI ?_))))
-  let Θ : List (Fm PTm (n + 1)) := (gcd (sndT (var 0)) (fstT (var 0)) ≐ one) :: lt (sndT (var 0)) (fstT (var 0)) ::
-    le two (fstT (var 0)) :: (var 0 ≐ pairT (fstT (var 0)) (sndT (var 0))) :: Γ.map Fm.shift
-  have H1 : Θ ⊢[PRAAx] AF (AB (mask (bvB aP))) (AB (mask (bvB aN))) (Syn.shift (pairT h y)) (succ (two * Syn.shift k))
-      (Syn.shift c) := by
-    have b := H.shift
-    rw [shift_AF, show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    exact b.wk.wk.wk.wk
-  have hR := toInR (bvB aP) (bvB aN) (Prf.hyp1.wk : Θ ⊢[PRAAx] le two (fstT (var 0))) H1
-  obtain ⟨o0, o1, o2, o3⟩ := ok_shift (Θ := Θ) Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-  refine .allI ?_
-  have hR' : Θ.map Fm.shift ⊢[PRAAx] InR (bvB aP) (bvB aN) (fstT (var 1))
-      (pairT (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift y))) (succ (Syn.shift (Syn.shift k)))
-      (Syn.shift (Syn.shift c)) := by
-    have b := hR.shift
-    simp only [Fm.shift, subst_InR, subst_fstT, subst_pairT, Syn.subst_var, ConciseIPRA.PTm.subst_succ, subst_sh,
-      shift_pairT] at b
-    exact b
-  have hh2 : Θ.map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift h)) := by
-    have b : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le two (Syn.shift (Syn.shift h)) := two_le_shift (two_le_shift hh)
-    exact b.wk.wk.wk.wk
-  have f := bwd_mat aP aN hh2 hR' o0 o1 o2 o3 (var 0)
-  rw [show Syn.shift (Syn.shift (Cout k c)) = Cout (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift c)) by simp [Syn.shift]]
-  exact f
-
+  refine transfer_AF (bvB aP) (bvB aN) _ _ hh H ?_
+  intro Δ hh' hR o0 o1 o2 o3
+  simp only [shift_pairT] at hR
+  exact bwd_mat aP aN hh' hR o0 o1 o2 o3 (var 0)
 
 /-! ## The sentences -/
 
