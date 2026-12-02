@@ -70,8 +70,8 @@ abbrev hsF : Fm PTm 3 :=
 
 theorem hs_zero (K F : PTm n) : Γ ⊢[PRAAx]
     two * ap2 (sumF udB) zero (pairT K F) ≐ U (succ zero) K F * U (succ zero) K F + ap2 (sumF ddB) zero (pairT K F) := by
-  have z1 := natEq (sum_zero (Γ := Γ) udB (pairT K F)); have z2 := natEq (sum_zero (Γ := Γ) ddB (pairT K F))
-  ipra_lc 2 * z1 - z2 - 𝔞 (U (succ zero) K F) * natEq (U_one K F)
+  exact (mul_eq_zero_of_right (sum_zero _ _)).eqTrans
+    (((add_eq_of_right_zero (sum_zero _ _)).eqTrans (mul_eq_zero_of_left (U_one K F))).eqSymm)
 
 theorem hs_step {M K F : PTm n} (ih : Γ ⊢[PRAAx]
       two * ap2 (sumF udB) M (pairT K F) ≐ U (succ M) K F * U (succ M) K F + ap2 (sumF ddB) M (pairT K F)) :
@@ -101,14 +101,13 @@ theorem half_square (M K F : PTm n) :
 theorem dd_pt {K : PTm n} (j F : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] le (Dl j K F * Dl j K F) (quo (F * F) (succ j * succ j)) := by
   have d := dlt_k hK (succ j) F
-  have p := le_mul2 d d
-  refine le_quo_of_mul_le (FloorTelescope.sq_pos j) ?_
-  ipra_le sl p
+  exact le_quo_of_mul_le (FloorTelescope.sq_pos j)
+    (le_congr (by ipra_ring) (.eqRefl _) (le_mul2 d d))
 
 /-- `Σ_{2≤k≤M+1} Δ_k² ≤ 2F²`. -/
 theorem dd_le {K : PTm n} (M F : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] le (ap2 (sumF ddB) M (pairT K F)) (two * (F * F)) := by
-  have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
+  have hK' := Order.shift_one_le hK
   have p := sum_le_params (Γ := Γ) ddB qB (pairT K F) (F * F) M (.allI (.impI (by
     rw [shift_pairT, inst2_qB, show Syn.shift (F * F) = Syn.shift F * Syn.shift F by simp [Syn.shift]]
     exact le_congr (dd_at _ _ _).eqSymm (.eqRefl _) (dd_pt _ _ hK'.wk))))
