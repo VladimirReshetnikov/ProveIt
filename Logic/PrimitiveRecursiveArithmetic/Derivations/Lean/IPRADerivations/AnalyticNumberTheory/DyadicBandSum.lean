@@ -90,12 +90,14 @@ theorem g_base : Γ ⊢[PRAAx] Gs (zero : PTm n) + two ≐ two * pw two zero := 
   apply deriveNat; ipra_simps
   rw [z, p]; ring
 
+private theorem remainder_step {J S S' d r r' C : PTm n}
+    (step : Γ ⊢[PRAAx] S' ≐ S + S + d) (balance : Γ ⊢[PRAAx] d + r' ≐ r + r)
+    (ih : Γ ⊢[PRAAx] S + r ≐ C * pw two J) : Γ ⊢[PRAAx] S' + r' ≐ C * pw two (succ J) := by
+  ipra_lc natEq step + natEq balance + 2 * natEq ih - 𝔟 C * natEq (pw_succ (Γ := Γ) two J)
+
 theorem g_step {J : PTm n} (ih : Γ ⊢[PRAAx] Gs J + two ≐ two * pw two J) :
-    Γ ⊢[PRAAx] Gs (succ J) + two ≐ two * pw two (succ J) := by
-  have es := natEq (G_succ (Γ := Γ) J); have ep := natEq (pw_succ (Γ := Γ) two J)
-  have i := natEq ih
-  apply deriveNat; ipra_simps
-  rw [es, ep]; linear_combination 2 * i
+    Γ ⊢[PRAAx] Gs (succ J) + two ≐ two * pw two (succ J) :=
+  remainder_step (G_succ J) (.eqRefl _) ih
 
 theorem r_base :
     Γ ⊢[PRAAx] Rs (zero : PTm n) + (succ (succ zero) + succ (succ zero)) ≐ (two + two) * pw two zero := by
@@ -104,39 +106,36 @@ theorem r_base :
   rw [z, p]; ring
 
 theorem r_step {J : PTm n} (ih : Γ ⊢[PRAAx] Rs J + (succ (succ J) + succ (succ J)) ≐ (two + two) * pw two J) :
-    Γ ⊢[PRAAx] Rs (succ J) + (succ (succ (succ J)) + succ (succ (succ J))) ≐ (two + two) * pw two (succ J) := by
-  have es := natEq (R_succ (Γ := Γ) J); have ep := natEq (pw_succ (Γ := Γ) two J)
-  have i := natEq ih
-  apply deriveNat; ipra_simps
-  rw [es, ep]; linear_combination 2 * i
+    Γ ⊢[PRAAx] Rs (succ J) + (succ (succ (succ J)) + succ (succ (succ J))) ≐ (two + two) * pw two (succ J) :=
+  remainder_step (R_succ J) (by ipra_ring) ih
 
-private theorem geometric₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] (Gs (var 0) + two ≐ two * pw two (var 0)) := by
-  ipra_ind [subst_ap2]
-  · exact g_base
-  · exact g_step Prf.hyp0
+private theorem remainders₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx]
+    (Gs (var 0) + two ≐ two * pw two (var 0)) ⋏
+    (Rs (var 0) + (succ (succ (var 0)) + succ (succ (var 0))) ≐ (two + two) * pw two (var 0)) := by
+  ipra_ind (⟨trivial, trivial⟩) [subst_ap2]
+  · exact .andI g_base r_base
+  · exact .andI (g_step Prf.hyp0.andE₁) (r_step Prf.hyp0.andE₂)
+
+private theorem remainders (J : PTm n) : Γ ⊢[PRAAx]
+    (Gs J + two ≐ two * pw two J) ⋏
+    (Rs J + (succ (succ J) + succ (succ J)) ≐ (two + two) * pw two J) := by
+  simpa using inst (Γ := Γ) remainders₀ (![J] : Fin 1 → PTm n)
 
 /-- `G_J + 2 = 2 · 2^J`: `∑_{j<J} 2^{-j} = 2 − 2^{1−J}`. -/
-theorem geometric (J : PTm n) : Γ ⊢[PRAAx] Gs J + two ≐ two * pw two J := by
-  have h := inst (Γ := Γ) geometric₀ (![J] : Fin 1 → PTm n)
-  simpa using h
-
-private theorem weighted₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx]
-    (Rs (var 0) + (succ (succ (var 0)) + succ (succ (var 0))) ≐ (two + two) * pw two (var 0)) := by
-  ipra_ind [subst_ap2]
-  · exact r_base
-  · exact r_step Prf.hyp0
+theorem geometric (J : PTm n) : Γ ⊢[PRAAx] Gs J + two ≐ two * pw two J := (remainders J).andE₁
 
 /-- `R_J + 2 (J + 2) = 4 · 2^J`: `∑_{j<J} (j + 1) 2^{-j} = 4 − (J + 2) 2^{1−J}`. -/
 theorem weighted (J : PTm n) :
-    Γ ⊢[PRAAx] Rs J + (succ (succ J) + succ (succ J)) ≐ (two + two) * pw two J := by
-  have h := inst (Γ := Γ) weighted₀ (![J] : Fin 1 → PTm n)
-  simpa using h
+    Γ ⊢[PRAAx] Rs J + (succ (succ J) + succ (succ J)) ≐ (two + two) * pw two J :=
+  (remainders J).andE₂
 
 /-- The band sum is at most `2a + 4b`, for every number of bands:
 `a G_J + b R_J ≤ 2^J (2a + 4b)`. -/
 theorem band_sum (a b J : PTm n) :
     Γ ⊢[PRAAx] le (a * Gs J + b * Rs J) (pw two J * (a + a + (b + b + b + b))) := by
-  have eG := natEq (geometric (Γ := Γ) J); have eR := natEq (weighted (Γ := Γ) J)
+  have bounds := remainders (Γ := Γ) J
+  have eG := natEq bounds.andE₁
+  have eR := natEq bounds.andE₂
   ipra_le 𝔟 a + 𝔟 a + 𝔟 b * (𝔟 J + 𝔟 J + 4) using linear_combination (-𝔟 a) * eG - 𝔟 b * eR
 
 end LeanProofs.IPRA.AnalyticNumberTheory.DyadicBandSum
