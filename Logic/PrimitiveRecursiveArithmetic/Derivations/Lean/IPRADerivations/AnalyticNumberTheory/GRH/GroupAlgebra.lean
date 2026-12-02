@@ -35,8 +35,9 @@ Results, for arbitrary bodies and terms:
    (`PowerResidue.res`, `res_unique`), and `x₀` is a unit exactly when `c` is (`ga_unit_transport`);
 6. `ga_unit_mass`: `Σ_{c<q} s(c) = φ(q)`.
 
-The two sum tools `ga_sum_single` (a sum whose terms vanish off one index is that term) and
-`ga_sum_delta_const` (`Σ_{j<N} [c = j]·X = X` for `c < N`) are read off `Core/Fubini.sum_delta`.
+The sum lemma `ga_sum_delta_of` specializes `Core/Fubini.sum_delta` to any body equal to
+an equality bit times a weight. Its consequences are `ga_sum_delta_const` for a constant weight
+and `ga_sum_single` for sums whose terms vanish away from one index.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -71,34 +72,37 @@ theorem ga_sh_inst2 (f : PTm 2) (x u : PTm k) :
 theorem ga_sh_one : Syn.shift (succ zero : PTm k) = succ zero := by
   simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
-/-! ## Two sum tools -/
+/-! ## Bounded sums with one selected index -/
 
 theorem ga_inst2_var1 (i x : PTm k) : inst2 (var 1 : PTm 2) i x = x := by
   simp [inst2]
+
+/-- An equality bit in a bounded sum selects the corresponding value of a weight body. -/
+theorem ga_sum_delta_of (h f : PTm 2) {N c x z : PTm k} (hc : Γ ⊢[PRAAx] lt c N)
+    (hf : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 h (var 0) (Syn.shift z) ≐ eqb (Syn.shift c) (var 0) * inst2 f (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ inst2 f c x := by
+  refine (sum_congr_bounded h (dB f) z (pairT c x) N (.allI (.impI ?_))).eqTrans (sum_delta f hc)
+  rw [shift_pairT, inst2_dB]
+  exact (Prf.impE hf.allOpen.wk Prf.hyp0).eqTrans
+    (congrMul (Common.congrEqb (fst_pair _ _).eqSymm (.eqRefl _)) (congrInst2 f (.eqRefl _) (snd_pair _ _).eqSymm))
 
 /-- `Σ_{j<N} [c = j] · X = X` for `c < N`, for a body equal to `[c = j] · X` below `N`. -/
 theorem ga_sum_delta_const (h : PTm 2) {N c X z : PTm k} (hc : Γ ⊢[PRAAx] lt c N)
     (hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 h (var 0) (Syn.shift z) ≐ eqb (Syn.shift c) (var 0) * Syn.shift X))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ X := by
-  have e : Γ ⊢[PRAAx] inst2 (var 1 : PTm 2) c X ≐ X := by
-    rw [ga_inst2_var1]; exact .eqRefl _
-  have hd : Γ ⊢[PRAAx] ap2 (sumF (dB (var 1))) N (pairT c X) ≐ X := (sum_delta (var 1) hc).eqTrans e
-  refine (sum_congr_bounded h (dB (var 1)) z (pairT c X) N (.allI (.impI ?_))).eqTrans hd
-  rw [shift_pairT, inst2_dB, ga_inst2_var1]
-  exact (Prf.impE hz.allOpen.wk Prf.hyp0).eqTrans
-    (congrMul (Common.congrEqb (fst_pair _ _).eqSymm (.eqRefl _)) (snd_pair _ _).eqSymm)
+  simpa only [ga_inst2_var1] using ga_sum_delta_of h (var 1) (x := X) hc
+    (by simpa only [ga_inst2_var1] using hz)
 
 /-- A sum whose terms below `N` vanish away from one index `c < N` is its term at `c`. -/
 theorem ga_sum_single (h : PTm 2) {N c z : PTm k} (hc : Γ ⊢[PRAAx] lt c N)
     (hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (neg (Syn.shift c ≐ var 0) ⟶ (inst2 h (var 0) (Syn.shift z) ≐ zero)))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ inst2 h c z := by
-  refine ga_sum_delta_const h hc (.allI (.impI ?_))
-  rw [ga_sh_inst2]
+  refine ga_sum_delta_of h h hc (.allI (.impI ?_))
   refine .orE (eq_or_ne (Syn.shift c) (var 0)) ?_ ?_
-  · exact (congrInst2 h Prf.hyp0.eqSymm (.eqRefl _)).eqTrans
-      ((one_mul _).eqSymm.eqTrans (congrMul (eqb_of_eq Prf.hyp0).eqSymm (.eqRefl _)))
+  · exact ((congrMul (eqb_of_eq Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
   · exact (.impE (.impE hz.allOpen.wk.wk Prf.hyp1) Prf.hyp0 : _ ⊢[PRAAx] inst2 h (var 0) (Syn.shift z) ≐ zero).eqTrans
       (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
 
@@ -293,21 +297,19 @@ theorem ga_id_cell_off (f : PTm 2) {y c q v : PTm k} (hq : Γ ⊢[PRAAx] le (suc
 theorem ga_id_on (f : PTm 2) {c q v : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) (hc : Γ ⊢[PRAAx] lt c q) :
     Γ ⊢[PRAAx] inst2 (rowB (gaRowB gaIdB f)) (rem (succ zero) q) (pairT c (pairT q (pairT q v))) ≐
       inst2 f c v := by
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶ (neg (Syn.shift c ≐ var 0) ⟶
-      (inst2 (rowB (gaCellB gaIdB f)) (var 0)
-        (Syn.shift (pairT (rem (succ zero) q) (pairT c (pairT q (pairT q v))))) ≐ zero))) := by
-    simp only [shift_pairT, ga_sh_rem, ga_sh_one]
-    exact .allI (.impI (.impI (ga_id_cell_off f (Order.shift_one_le hq).wk.wk Prf.hyp1 Prf.hyp0)))
-  have h1 : Γ ⊢[PRAAx] eqb (rem (rem (succ zero) q * c) q) c ≐ succ zero := eqb_of_eq (ga_rem_one_mul hq hc)
-  have h2 : Γ ⊢[PRAAx] inst2 gaIdB (rem (succ zero) q) q ≐ succ zero := by
-    rw [inst2_gaIdB]; exact eqb_of_eq (.eqRefl _)
-  have hd : Γ ⊢[PRAAx] inst2 (rowB (gaCellB gaIdB f)) c
-      (pairT (rem (succ zero) q) (pairT c (pairT q (pairT q v)))) ≐ inst2 f c v := by
-    refine (ga_row_at (gaCellB gaIdB f) (rem (succ zero) q) c (pairT c (pairT q (pairT q v)))).eqTrans
-      ((ga_cell_at gaIdB f (rem (succ zero) q) c c q q v).eqTrans ?_)
-    exact (congrMul h1 (congrMul h2 (.eqRefl _))).eqTrans ((one_mul _).eqTrans (one_mul _))
-  exact (ga_term_at gaIdB f (rem (succ zero) q) c q q v).eqTrans
-    ((ga_sum_single (rowB (gaCellB gaIdB f)) hc hz).eqTrans hd)
+  refine (ga_term_at gaIdB f (rem (succ zero) q) c q q v).eqTrans
+    (ga_sum_delta_of (rowB (gaCellB gaIdB f)) f hc (.allI (.impI ?_)))
+  simp only [shift_pairT, ga_sh_rem, ga_sh_one]
+  let r := rem (succ zero) (Syn.shift q)
+  have hr := ga_rem_one_mul (y := var 0) (Order.shift_one_le hq).wk Prf.hyp0
+  have hu : lt (var 0) (Syn.shift q) :: Γ.map Fm.shift ⊢[PRAAx] inst2 gaIdB r (Syn.shift q) ≐ succ zero := by
+    rw [inst2_gaIdB]
+    exact eqb_of_eq (.eqRefl _)
+  refine (ga_row_at (gaCellB gaIdB f) r (var 0) _).eqTrans
+    ((ga_cell_at gaIdB f r (var 0) _ _ _ _).eqTrans ?_)
+  exact congrMul ((Common.congrEqb hr (.eqRefl _)).eqTrans
+    (GcdFiber.eqb_iff (.impI Prf.hyp0.eqSymm) (.impI Prf.hyp0.eqSymm)))
+    ((congrMul hu (.eqRefl _)).eqTrans (one_mul _))
 
 /-- Target 1: `(e ∗ f)(c) = f(c)` for `c < q`. -/
 theorem ga_id_left (f : PTm 2) {q c v : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) (hc : Γ ⊢[PRAAx] lt c q) :
@@ -710,23 +712,17 @@ theorem ga_translate_at {q a c x0 : PTm k} (hq : Γ ⊢[PRAAx] le two q) (ha : �
     (haq : Γ ⊢[PRAAx] lt a q) (hc : Γ ⊢[PRAAx] lt c q) (hx0lt : Γ ⊢[PRAAx] lt x0 q)
     (hx0 : Γ ⊢[PRAAx] rem (a * x0) q ≐ rem c q) :
     Γ ⊢[PRAAx] gaMul gaUnitB gaPtB q c q a ≐ inst2 gaUnitB c q := by
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶ (neg (Syn.shift x0 ≐ var 0) ⟶
-      (inst2 (rowB (gaRowB gaUnitB gaPtB)) (var 0) (Syn.shift (pairT c (pairT q (pairT q a)))) ≐ zero))) := by
-    simp only [shift_pairT]
-    refine .allI (.impI (.impI ?_))
-    have hx0s : Γ.map Fm.shift ⊢[PRAAx] rem (Syn.shift a * Syn.shift x0) (Syn.shift q) ≐
-        rem (Syn.shift c) (Syn.shift q) := by
-      simpa only [ga_sh_rem, ga_sh_mul] using Order.shift_eq hx0
-    exact ga_tr_off (Euler.shift_le_two hq).wk.wk (Euler.shift_cop ha).wk.wk
-      (Order.shift_lt haq).wk.wk (Order.shift_lt hc).wk.wk Prf.hyp1
-      (Order.shift_lt hx0lt).wk.wk hx0s.wk.wk Prf.hyp0
-  have r0 := ga_point_residue_eq hq hc hx0
-  have hd : Γ ⊢[PRAAx] eqb (rem (x0 * a) q) c * inst2 gaUnitB x0 q ≐ inst2 gaUnitB c q :=
-    (congrMul (eqb_of_eq r0) (.eqRefl _)).eqTrans ((one_mul _).eqTrans (ga_unit_transport hq ha hx0))
-  exact (ga_mul_at gaUnitB gaPtB q c q a).eqTrans
-    ((ga_sum_single (rowB (gaRowB gaUnitB gaPtB)) hx0lt hz).eqTrans
-      ((ga_term_at gaUnitB gaPtB x0 c q q a).eqTrans
-        ((ga_pt_row gaUnitB (x := x0) (c := c) (u := q) haq).eqTrans hd)))
+  refine (ga_mul_at gaUnitB gaPtB q c q a).eqTrans
+    ((ga_sum_delta_of (rowB (gaRowB gaUnitB gaPtB)) gaUnitB hx0lt (.allI (.impI ?_))).eqTrans
+      (ga_unit_transport hq ha hx0))
+  simp only [shift_pairT]
+  have hx0s : Γ.map Fm.shift ⊢[PRAAx] rem (Syn.shift a * Syn.shift x0) (Syn.shift q) ≐
+      rem (Syn.shift c) (Syn.shift q) := by
+    simpa only [ga_sh_rem, ga_sh_mul] using Order.shift_eq hx0
+  exact (ga_term_at gaUnitB gaPtB (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift q) (Syn.shift a)).eqTrans
+    ((ga_pt_row gaUnitB (Order.shift_lt haq).wk).eqTrans
+      (congrMul (ga_point_hit (Euler.shift_le_two hq).wk (Euler.shift_cop ha).wk
+        (Order.shift_lt hc).wk Prf.hyp0 (Order.shift_lt hx0lt).wk hx0s.wk) (.eqRefl _)))
 
 /-- Target 5: `(s ∗ [a])(c) = s(c)` for a unit `a < q`, `c < q`, `q ≥ 2`. -/
 theorem ga_norm_translate {q a c : PTm k} (hq : Γ ⊢[PRAAx] le two q) (ha : Γ ⊢[PRAAx] gcd a q ≐ succ zero)

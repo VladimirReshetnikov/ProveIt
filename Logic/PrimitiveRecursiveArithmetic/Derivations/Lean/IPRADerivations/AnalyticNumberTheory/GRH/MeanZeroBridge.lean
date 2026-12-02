@@ -36,7 +36,7 @@ evaluator's eigenvalue at both.
    * `twist_sum` (`twist_sumP`, `twist_sumM`): `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`
      and the same with `quadM`. The product `F(c mod d, d) · prinP(c mod Q, Q)` is the row sum
      `Σ_{g<Q} cell(c, g)` of the cell `twCellB F` (`cell(c, g) = twistB F (c, ⟨⟨Q, d⟩, ⟨g, d⟩⟩) · prinP(g, Q)`,
-     collapsed by `ga_sum_single` at `g = c mod Q`, `mzb_row`); `Core/Fubini.fubini` exchanges the sums, each
+     collapsed by `ga_sum_delta_of` at `g = c mod Q`, `mzb_row`); `Core/Fubini.fubini` exchanges the sums, each
      column is `prinP(g, Q) · Σ_{c<dQ} twistB F = prinP(g, Q) · Σ_{b<d} F(b, d)` (`gev_sum_scale`, then
      `crt_fiber_sum` after `d Q = Q d`, `mzb_col`), and `gev_sum_scale` pulls the constant out of the outer sum
      (`mzb_fiber_sum`).
@@ -293,14 +293,14 @@ theorem mzb_cell_col (F : PTm 2) (c g Q d : PTm k) :
 /-- The row of `c`: `Σ_{g<Q} cell(c, g) = F(c mod d, d) · prinP(c mod Q, Q)` for `Q ≥ 1`. -/
 theorem mzb_row (F : PTm 2) {c Q : PTm k} (d : PTm k) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :
     Γ ⊢[PRAAx] inst2 (oB (twCellB F)) c (pairT Q (pairT Q d)) ≐ inst2 F (rem c d) d * inst2 prinP (rem c Q) Q := by
+  let weight := inst2 F (rem c d) d
   refine (oB_at (twCellB F) c Q (pairT Q d)).eqTrans ?_
-  refine (ga_sum_single (rowB (twCellB F)) (AnalyticNumberTheory.Multiplicative.rem_lt' hQ c)
-    (.allI (.impI (.impI ?_)))).eqTrans ?_
-  · simp only [shift_pairT, ga_sh_rem]
-    exact (mzb_cell_row F (var 0) (Syn.shift c) (Syn.shift Q) (Syn.shift d)).eqTrans
-      (mul_eq_zero_of_left (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)))
-  · exact (mzb_cell_row F (rem c Q) c Q d).eqTrans
-      (congrMul ((congrMul (eqb_of_eq (.eqRefl _)) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
+  refine (ga_sum_delta_of (rowB (twCellB F)) (Foundations.EigenvalueBound.mB prinP)
+    (x := pairT weight Q) (AnalyticNumberTheory.Multiplicative.rem_lt' hQ c) (.allI (.impI ?_))).eqTrans
+    (Foundations.EigenvalueBound.mB_at prinP (rem c Q) weight Q)
+  simp only [weight, shift_pairT, ga_sh_rem, ga_sh_inst2]
+  exact (mzb_cell_row F (var 0) (Syn.shift c) (Syn.shift Q) (Syn.shift d)).eqTrans
+    ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (Foundations.EigenvalueBound.mB_at prinP _ _ _).eqSymm))
 
 /-- The column of `g < Q`: `Σ_{c<dQ} cell(c, g) = (Σ_{b<d} F(b, d)) · prinP(g, Q)` for coprime `Q, d ≥ 1`. -/
 theorem mzb_col (F : PTm 2) {Q d g : PTm k} (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))

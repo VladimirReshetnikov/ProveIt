@@ -283,12 +283,10 @@ theorem ga_eval_sep (f g w a b a' b' : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRA
 theorem gev_unit_mass (w : PTm 2) {q t V : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q)
     (hw : Γ ⊢[PRAAx] inst2 w (rem (succ zero) q) t ≐ V) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaIdB w)) q (pairT q t) ≐ V := by
-  refine (ga_sum_single (gaEvB gaIdB w) (rem_lt (succ zero) q hq) (.allI (.impI (.impI ?_)))).eqTrans ?_
-  · simp only [shift_pairT, ga_sh_rem, ga_sh_one]
-    exact (gev_id_ev w (var 0) (Syn.shift q) (Syn.shift t)).eqTrans
-      (mul_eq_zero_of_left (eqb_of_ne (Order.ne_symm Prf.hyp0)))
-  · exact (gev_id_ev w (rem (succ zero) q) q t).eqTrans
-      ((congrMul (eqb_of_eq (.eqRefl _)) hw).eqTrans (one_mul _))
+  refine (ga_sum_delta_of (gaEvB gaIdB w) w (rem_lt (succ zero) q hq) (.allI (.impI ?_))).eqTrans hw
+  simp only [shift_pairT, ga_sh_rem, ga_sh_one]
+  exact (gev_id_ev w (var 0) (Syn.shift q) (Syn.shift t)).eqTrans
+    (congrMul (GcdFiber.eqb_iff (.impI Prf.hyp0.eqSymm) (.impI Prf.hyp0.eqSymm)) (.eqRefl _))
 
 /-- `Σ_{c<q} 0 · w(c, t) = 0`. -/
 theorem gev_zero_mass (w : PTm 2) (q u t : PTm k) :
