@@ -29,6 +29,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 abbrev lcm (m N : PTm n) : PTm n := quo (m * N) (gcd m N)
 
+private theorem product_div_gcd {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
+    Γ ⊢[PRAAx] m * N ≐ gcd m N * lcm m N := by
+  have hd := gcd_pos (B := N) hm
+  exact eq_of_dvd' hd (dvd_mul' hd N (gcd_dvd' (b := N) hm).andE₁)
+
 section GL
 
 variable {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
@@ -37,35 +42,23 @@ include hm hN
 /-- `lcm(m, n) = d (m/d)(n/d)` with `d = gcd(m, n)`. -/
 theorem lcm_eq : Γ ⊢[PRAAx] lcm m N ≐ gcd m N * (quo m (gcd m N) * quo N (gcd m N)) := by
   have hd := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  refine quo_eq hd (r := zero) ?_ (zero_lt' hd)
-  ipra_lc Groth.ι (Q.mk _ N) * natEq (eq_of_dvd' hd (Prf.andE₁ hgd)) +
-    Groth.ι (Q.mk _ (gcd m N)) * Groth.ι (Q.mk _ (quo m (gcd m N))) * natEq (eq_of_dvd' hd (Prf.andE₂ hgd))
+  have div := gcd_dvd' (b := N) hm
+  refine mul_cancel hd ((product_div_gcd (N := N) hm).eqSymm.eqTrans
+    ((congrMul (eq_of_dvd' hd div.andE₁) (eq_of_dvd' hd div.andE₂)).eqTrans ?_))
+  ipra_ring
 
 /-- `φ(gcd) φ(lcm) = φ(m) φ(n)`. -/
 theorem gcd_lcm_at : Γ ⊢[PRAAx] phi (gcd m N) * phi (lcm m N) ≐ phi m * phi N := by
   have hd := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  have hL := lcm_eq hm hN
-  have em := natEq (eq_of_dvd' hd (Prf.andE₁ hgd))
-  have en := natEq (eq_of_dvd' hd (Prf.andE₂ hgd))
-  -- `mn = lcm · d`, `lcm ≥ 1`, `d ∣ lcm`.
-  have hmn : Γ ⊢[PRAAx] m * N ≐ lcm m N * gcd m N := by
-    have h₁ := natEq hL
-    apply deriveNat; ipra_simps
-    linear_combination Groth.ι (Q.mk _ N) * em +
-      Groth.ι (Q.mk _ (gcd m N)) * Groth.ι (Q.mk _ (quo m (gcd m N))) * en -
-      Groth.ι (Q.mk _ (gcd m N)) * h₁
-  have hLp : Γ ⊢[PRAAx] lcm m N ≐ succ (pred (lcm m N)) := by
-    refine .orE (zero_or_succ (lcm m N)) ?_ Prf.hyp0
-    exact succ_ne_zero' _ ((pos_mul hm hN).wk.eqSymm.eqTrans (hmn.wk.eqTrans
-      (mul_eq_zero_of_left Prf.hyp0)))
+  have prod := product_div_gcd (N := N) hm
+  have hLp := pos_of_eq_mul (pos_mul hm hN) prod
   have hdL : Γ ⊢[PRAAx] dvd (gcd m N) (pw (lcm m N) one) :=
-    dvd_congr (pw_one _).eqSymm (dvd_of_eq' hd (w := quo m (gcd m N) * quo N (gcd m N)) hL)
+    dvd_congr (pw_one _).eqSymm (dvd_of_eq' hd (lcm_eq hm hN))
+  have hmn := prod.eqTrans (mul_comm _ _)
   have hφ := (congrAp2 (sumF totBody) hmn hmn).eqTrans (PhiPower.phi_mul_pow_at hLp hd hdL)
   have hg := GeneralMul.general_mul_at hm hN
-  refine mul_cancel hd ?_
-  ipra_lc -Groth.ι (Q.mk _ (phi (gcd m N))) * natEq hφ + natEq hg
+  refine mul_cancel hd (Prf.eqTrans ?_ ((congrMul hφ.eqSymm (.eqRefl _)).eqTrans (hg.eqTrans (mul_comm _ _))))
+  exact (congrMul (.eqRefl _) (mul_comm _ _)).eqTrans (mul_assoc _ _ _).eqSymm
 
 end GL
 
