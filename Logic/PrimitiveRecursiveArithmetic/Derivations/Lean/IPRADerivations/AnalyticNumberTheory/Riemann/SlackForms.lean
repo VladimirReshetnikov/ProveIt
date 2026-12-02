@@ -1,6 +1,6 @@
 import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
-import IPRADerivations.Core.Order
+import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hypotheses
 import IPRADerivations.AnalyticNumberTheory.Riemann.RHCounterexamples
 
@@ -58,47 +58,35 @@ private theorem slack0 (a : PTm n) : Eql Γ (bin slack zero a) zero := by
 private theorem slackS (b a : PTm n) : Eql Γ (bin slack (succ b) a)
     (ZeroTest.selectAt (a ⊖ b) (succ (bin slack b a)) (bin slack b a)) := by
   let xs := ZeroTest.args b (bin slack b a) a
-  apply Prf.eqTrans (PRA.precSucc _ _ b (fun _ => a))
-  apply Prf.eqTrans (PRA.comp _ _ xs)
-  apply congrApp _
-  refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun _ => ?_) i)
-  · exact Prf.eqTrans (PRA.comp _ _ xs) (congrApp reversedSub (Fin.cases (PRA.proj 0 xs) (fun _ => PRA.proj 2 xs)))
-  · exact Prf.eqTrans (PRA.comp _ _ xs) (congrSucc (PRA.proj 1 xs))
+  refine (PRA.precSucc _ _ b (fun _ => a)).eqTrans
+    (ZeroTest.select_comp residual (sucR (.proj 1)) (.proj 1) xs ?_ ?_ ?_)
+  · exact (PRA.comp _ _ xs).eqTrans (congrApp reversedSub (Fin.cases (PRA.proj 0 xs) (fun _ => PRA.proj 2 xs)))
+  · exact (PRA.comp _ _ xs).eqTrans (congrSucc (PRA.proj 1 xs))
   · exact PRA.proj 1 xs
 
-private theorem invariantStep (b a : PTm n)
-    (ih : Eql Γ ((a ⊖ b) +ᵒ b) (bin slack b a +ᵒ a)) :
-    Eql Γ ((a ⊖ succ b) +ᵒ succ b) (bin slack (succ b) a +ᵒ a) := by
-  simp only [packetAdd_eq, packetMonus_eq] at ih ⊢
-  let r := LeanProofs.IPRA.PTm.monus a b
-  let w := bin slack b a
+private theorem slackStep (b a : PTm n) (ih : Eql Γ (bin slack b a) (PTm.monus b a)) :
+    Eql Γ (bin slack (succ b) a) (PTm.monus (succ b) a) := by
   have next := slackS (Γ := Γ) b a
-  simp only [packetMonus_eq] at next
-  apply Prf.orE (zero_or_succ r)
-  · have h := Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := r ≐ zero)
-    have hrem := (monus_succ a b).eqTrans ((congrPred h).eqTrans (pred_zero.eqTrans h.eqSymm))
-    have hw := next.wk.eqTrans (ZeroTest.selectAt_of_eq_zero _ _ h)
-    exact (congrAdd hrem (Prf.eqRefl _)).eqTrans ((add_succ r b).eqTrans
-      ((congrSucc ih.wk).eqTrans ((congrAdd hw (Prf.eqRefl _)).eqTrans (succ_add w a)).eqSymm))
-  · have h := Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := r ≐ succ (LeanProofs.IPRA.PTm.pred r))
-    have hw := next.wk.eqTrans (ZeroTest.selectAt_of_eq_succ _ _ h)
-    have left := (congrAdd (monus_succ a b) (Prf.eqRefl (succ b))).eqTrans
-      ((add_succ _ _).eqTrans ((congrAdd h (Prf.eqRefl b)).eqTrans (succ_add _ _)).eqSymm)
-    exact left.eqTrans (ih.wk.eqTrans (congrAdd hw (Prf.eqRefl a)).eqSymm)
+  rw [packetMonus_eq] at next
+  refine Prf.orE (lt_or_le b a) ?_ ?_
+  · have h : Prf PRAAx (lt b a :: Γ) (lt b a) := Prf.hyp0
+    have hn : Prf PRAAx (lt b a :: Γ) ((PTm.monus a b ≐ zero) ⟶ Fm.bot) :=
+      .impI (le_lt_absurd _ Prf.hyp0 h.wk)
+    exact (next.wk.eqTrans (ZeroTest.selectAt_of_ne_zero _ _ hn)).eqTrans
+      (ih.wk.eqTrans ((le_of_lt h).eqTrans h.eqSymm))
+  · have h : Prf PRAAx (le a b :: Γ) (le a b) := Prf.hyp0
+    exact (next.wk.eqTrans (ZeroTest.selectAt_of_eq_zero _ _ h)).eqTrans
+      ((congrSucc ih.wk).eqTrans (Common.monus_succ_of_le h).eqSymm)
 
-private theorem invariant (b a : PTm n) : Eql Γ ((a ⊖ b) +ᵒ b) (bin slack b a +ᵒ a) := by
-  let P := ((Syn.shift a ⊖ (var 0 : PTm (n+1))) +ᵒ var 0) ≐
-    (bin slack (var 0) (Syn.shift a) +ᵒ Syn.shift a)
+private theorem slack_eq (b a : PTm n) : Eql Γ (bin slack b a) (PTm.monus b a) := by
+  let P := (bin slack (var 0 : PTm (n+1)) (Syn.shift a) ≐ PTm.monus (var 0) (Syn.shift a))
   have h : Prf PRAAx Γ (.all P) := by
     apply PRA.qfInd P trivial
-    · simp only [P, Fm.subst_eq, subBin, subst_var, inst_zero, subst_inst_shift,
-        packetAdd_eq, packetMonus_eq, LeanProofs.IPRA.PTm.subst_add,
-        LeanProofs.IPRA.PTm.subst_monus]
-      exact (add_zero _).eqTrans ((monus_zero a).eqTrans
-        ((congrAdd (slack0 a) (Prf.eqRefl a)).eqTrans (zero_add a)).eqSymm)
-    · simp only [P,Fm.subst_eq,subBin,subst_var,repl_zero,replShift]
-      exact invariantStep _ _ Prf.hyp0
-  simpa [P] using Prf.allE b h
+    · simp only [P, Fm.subst_eq, subBin, subst_var, inst_zero, subst_inst_shift, PTm.subst_monus]
+      exact (slack0 a).eqTrans (zero_monus a).eqSymm
+    · simp only [P, Fm.subst_eq, subBin, subst_var, repl_zero, replShift, PTm.subst_monus]
+      exact slackStep _ _ Prf.hyp0
+  simpa only [P, Fm.subst_eq, subBin, subst_var, inst_zero, subst_inst_shift, PTm.subst_monus] using Prf.allE b h
 
 private theorem swapSub (a b : PTm n) : Eql Γ (bin subR a b) (a ⊖ b) :=
   Prf.eqTrans (PRA.comp _ _ (args a b))
@@ -106,10 +94,17 @@ private theorem swapSub (a b : PTm n) : Eql Γ (bin subR a b) (a ⊖ b) :=
 
 private theorem writeCanonical (a b : PTm n) (h : Eql Γ (bin subR a b) zero) :
     Eql Γ (bin slack b a +ᵒ a) b := by
-  have balance := invariant (Γ := Γ) b a
-  have residualZero := (swapSub a b).eqSymm.eqTrans h
-  simp only [packetAdd_eq, packetMonus_eq] at balance residualZero ⊢
-  exact balance.eqSymm.eqTrans ((congrAdd residualZero (Prf.eqRefl b)).eqTrans (zero_add b))
+  have hle : Prf PRAAx Γ (le a b) := by
+    simpa only [le, packetMonus_eq] using (swapSub a b).eqSymm.eqTrans h
+  rw [packetAdd_eq]
+  exact (congrAdd (slack_eq b a) (.eqRefl a)).eqTrans
+    ((add_comm _ _).eqTrans (eq_add_of_le hle).eqSymm)
+
+private theorem readWitness {a b w : PTm n} (h : Eql Γ (w +ᵒ a) b) : Eql Γ (bin subR a b) zero := by
+  rw [packetAdd_eq] at h
+  refine (swapSub a b).eqTrans ?_
+  rw [packetMonus_eq]
+  exact le_of_eq_add (h.eqSymm.eqTrans (add_comm _ _))
 
 /-- Primitive-recursive subtraction vanishes iff there is a positive-form
 additive certificate. Zero is allowed as the slack. -/
@@ -124,13 +119,7 @@ theorem monus_iff_slack (a b : PTm n) :
   · apply Prf.impI
     apply Prf.exE Prf.hyp0
     simp only [Fm.shift, Fm.subst_eq, subBin, PTm.subst_zero]
-    apply Prf.eqTrans (swapSub _ _)
-    simp only [packetMonus_eq]
-    apply le_of_eq_add
-    refine Prf.eqTrans ?_ (add_comm (var 0) (Syn.shift a))
-    simpa only [packetAdd_eq, Syn.shift] using
-      (Prf.hyp0 (Ax := PRAAx) (φ := (var 0 +ᵒ Syn.shift a) ≐ Syn.shift b)).eqSymm
-
+    exact readWitness (Prf.hyp0 (φ := (var 0 +ᵒ Syn.shift a) ≐ Syn.shift b))
 
 private abbrev inputCtx := ["degreeOffset","H","u","v","start"]
 private def components : E inputCtx × E inputCtx :=
@@ -152,17 +141,19 @@ private theorem readExcess (xs : Fin 5 → PTm n) : Eql Γ (app RiemannIPRA.exce
 private def fields (d H u v t : PTm n) : Fin 5 → PTm n :=
   Fin.cases d (Fin.cases H (Fin.cases u (Fin.cases v (fun _ => t))))
 
+private theorem atom_readback (d H u v t : PTm n) :
+    let xs := fields d H u v t
+    Prf PRAAx Γ (Fm.iff (RHHierarchy.atom RiemannIPRA.excess d H u v t)
+      (bin subR (app leftCode xs) (app rightCode xs) ≐ zero)) :=
+  Prf.eqIff (readExcess (fields d H u v t)) (.eqRefl zero)
+
 def witnessAtom (d H u v t : PTm n) : Fm PTm n :=
   let xs := fields d H u v t
   .ex (bin addR (var 0) (Syn.shift (app leftCode xs)) ≐ Syn.shift (app rightCode xs))
 
 theorem atom_iff_slack (d H u v t : PTm n) :
-    Prf PRAAx Γ (Fm.iff (RHHierarchy.atom RiemannIPRA.excess d H u v t) (witnessAtom d H u v t)) := by
-  let xs := fields d H u v t
-  have he := readExcess (Γ := Γ) xs
-  have hs := monus_iff_slack (Γ := Γ) (app leftCode xs) (app rightCode xs)
-  exact Prf.iffI (Prf.impI (Prf.iffMp hs.wk (Prf.eqTrans (Prf.eqSymm he.wk) Prf.hyp0)))
-    (Prf.impI (Prf.eqTrans he.wk (Prf.iffMpr hs.wk Prf.hyp0)))
+    Prf PRAAx Γ (Fm.iff (RHHierarchy.atom RiemannIPRA.excess d H u v t) (witnessAtom d H u v t)) :=
+  (atom_readback d H u v t).iffTrans (monus_iff_slack _ _)
 
 def RH : Fm PTm 0 := .all (witnessAtom zero zero zero (succ zero) (var 0))
 def GRH : Fm PTm 0 := .all (.all (witnessAtom (var 1) zero zero (succ zero) (var 0)))
@@ -216,29 +207,20 @@ theorem monus_iff_certificate (style : Certificate) (a b : PTm n) :
     | calculated => exact h
     | unique => exact withUnique a b _ h
   · apply Prf.impI
-    apply Prf.iffMpr (monus_iff_slack a b)
     cases style with
-    | calculated =>
-      apply Prf.exI (bin slack b a)
-      simp only [Fm.subst_eq,subBin,subst_var,inst_zero,subst_inst_shift]
-      exact Prf.hyp0
+    | calculated => exact readWitness Prf.hyp0
     | unique =>
       apply Prf.exE Prf.hyp0
-      apply Prf.exI (var 0)
-      simp only [Fm.subst_up_succ_inst]
-      exact Prf.andE₁ Prf.hyp0
+      simp only [Fm.shift, Fm.subst_eq, subBin, PTm.subst_zero]
+      exact readWitness (Prf.andE₁ Prf.hyp0)
 
 def certAtom (style : Certificate) (d H u v t : PTm n) : Fm PTm n :=
   let xs := fields d H u v t
   claim style (app leftCode xs) (app rightCode xs)
 
 private theorem atom_iff_cert (style : Certificate) (d H u v t : PTm n) :
-    Prf PRAAx Γ (Fm.iff (RHHierarchy.atom RiemannIPRA.excess d H u v t) (certAtom style d H u v t)) := by
-  let xs := fields d H u v t
-  have he := readExcess (Γ := Γ) xs
-  have hs := monus_iff_certificate (Γ := Γ) style (app leftCode xs) (app rightCode xs)
-  exact Prf.iffI (Prf.impI (Prf.iffMp hs.wk (Prf.eqTrans (Prf.eqSymm he.wk) Prf.hyp0)))
-    (Prf.impI (Prf.eqTrans he.wk (Prf.iffMpr hs.wk Prf.hyp0)))
+    Prf PRAAx Γ (Fm.iff (RHHierarchy.atom RiemannIPRA.excess d H u v t) (certAtom style d H u v t)) :=
+  (atom_readback d H u v t).iffTrans (monus_iff_certificate style _ _)
 
 def certRH (style : Certificate) : Fm PTm 0 := .all (certAtom style zero zero zero (succ zero) (var 0))
 def certGRH (style : Certificate) : Fm PTm 0 := .all (.all (certAtom style (var 1) zero zero (succ zero) (var 0)))

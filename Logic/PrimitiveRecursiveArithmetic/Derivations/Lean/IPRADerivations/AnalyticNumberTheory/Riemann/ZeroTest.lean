@@ -24,6 +24,12 @@ def selectAt (t a b : PTm n) : PTm n := app select (args t a b)
   apply congrArg (app _)
   exact funext (Fin.cases rfl fun i => Fin.cases rfl (fun _ => rfl) i)
 
+/-- Read a composed zero test from readings of its three inputs. -/
+theorem select_comp {k : Nat} (f g h : PR k) (xs : Fin k → PTm n) {t a b : PTm n}
+    (ht : Prf PRAAx Γ (app f xs ≐ t)) (ha : Prf PRAAx Γ (app g xs ≐ a)) (hb : Prf PRAAx Γ (app h xs ≐ b)) :
+    Prf PRAAx Γ (app (.comp select (args f g h)) xs ≐ selectAt t a b) :=
+  (PRA.comp _ _ xs).eqTrans (congrApp select (Fin.cases ht (fun i => Fin.cases ha (fun _ => hb) i)))
+
 theorem selectAt_zero (a b : PTm n) : Prf PRAAx Γ (selectAt zero a b ≐ a) :=
   (PRA.precZero _ _ (Fin.cases a fun _ => b)).eqTrans (PRA.proj 0 _)
 

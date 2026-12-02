@@ -43,14 +43,12 @@ private theorem law (z a : PTm n) : Prf PRAAx Γ
       (.impI ((ZeroTest.selectAt_of_eq_succ _ _ .hyp1).eqSymm.eqTrans (.andE₁ .hyp0)))
 
 private theorem upperAt (s : Fin 5 → PTm n) :
-    Prf PRAAx Γ (app (matrix true) s ≐ ZeroTest.selectAt (app positivePart s) zero (app excess s)) := by
-  apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrApp _ (Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (zeroK_eq _) (fun _ => Prf.eqRefl _) i))
+    Prf PRAAx Γ (app (matrix true) s ≐ ZeroTest.selectAt (app positivePart s) zero (app excess s)) :=
+  ZeroTest.select_comp positivePart zeroR excess s (.eqRefl _) (zeroK_eq _) (.eqRefl _)
 
 private theorem lowerAt (s : Fin 5 → PTm n) :
-    Prf PRAAx Γ (app (matrix false) s ≐ ZeroTest.selectAt (app positivePart s) (app excess s) zero) := by
-  apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrApp _ (Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun _ => zeroK_eq _) i))
+    Prf PRAAx Γ (app (matrix false) s ≐ ZeroTest.selectAt (app positivePart s) (app excess s) zero) :=
+  ZeroTest.select_comp positivePart excess zeroR s (.eqRefl _) (.eqRefl _) (zeroK_eq _)
 
 private theorem atomPair (s : Fin 5 → PTm n) :
     Prf PRAAx [] (Fm.iff (app excess s ≐ zero)

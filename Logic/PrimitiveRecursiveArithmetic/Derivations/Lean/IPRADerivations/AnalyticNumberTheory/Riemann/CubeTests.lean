@@ -343,13 +343,9 @@ private def hit (f : PR (k+1)) : PR (k+1) := .prec PacketLanguage.zeroR
 private theorem hitS (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
     Prf PRAAx Γ (applyAt (hit f) (succ x) s ≐ ZeroTest.selectAt (applyAt f x s) (applyAt (hit f) x s) x) := by
   let args := cons x (cons (applyAt (hit f) x s) s)
-  apply Prf.eqTrans (PRA.precSucc _ _ _ s)
-  apply Prf.eqTrans (PRA.comp _ _ args)
-  apply congrApp ZeroTest.select
-  refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun _ => ?_) i)
-  · exact stepSample f x _ s
-  · exact PRA.proj 1 args
-  · exact PRA.proj 0 args
+  exact (PRA.precSucc _ _ x s).eqTrans
+    (ZeroTest.select_comp (reindex f (cons 0 (fun i => i.succ.succ))) (.proj 1) (.proj 0) args
+      (stepSample f x _ s) (PRA.proj 1 args) (PRA.proj 0 args))
 
 private theorem hitStep (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n)
     (ih : Prf PRAAx Γ (neg (applyAt (scan f) x s ≐ zero) ⟶ neg (applyAt f (applyAt (hit f) x s) s ≐ zero))) :

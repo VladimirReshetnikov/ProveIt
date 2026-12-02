@@ -357,17 +357,14 @@ def firstAt (p : Fin 4 → PTm n) (j : PTm n) : PTm n :=
 private theorem firstS (p : Fin 4 → PTm n) (j : PTm n) :
     Prf PRAAx Γ (firstAt f p (succ j) ≐ ZeroTest.selectAt (countAt f p j) j (firstAt f p j)) := by
   let xs : Fin 6 → PTm n := Fin.cases j (Fin.cases (firstAt f p j) p)
-  apply Prf.eqTrans (PRA.precSucc _ _ j p)
-  apply Prf.eqTrans (PRA.comp _ _ xs)
-  apply congrApp ZeroTest.select
-  refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun _ => ?_) i)
-  · apply Prf.eqTrans (evalSelect (counts f) _ xs)
-    apply congrApp (counts f)
-    exact Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun j =>
-      Fin.cases (Prf.eqRefl _) (fun k => Fin.cases (Prf.eqRefl _)
-        (fun a => Fin.cases (Prf.eqRefl _) (fun t => t.elim0) a) k) j) i)
-  · exact PRA.proj 0 xs
-  · exact PRA.proj 1 xs
+  refine (PRA.precSucc _ _ j p).eqTrans
+    (ZeroTest.select_comp (select (counts f) (tuple5 0 2 3 4 5)) (.proj 0) (.proj 1) xs
+      ?_ (PRA.proj 0 xs) (PRA.proj 1 xs))
+  apply Prf.eqTrans (evalSelect (counts f) _ xs)
+  apply congrApp (counts f)
+  exact Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun j =>
+    Fin.cases (Prf.eqRefl _) (fun k => Fin.cases (Prf.eqRefl _)
+      (fun a => Fin.cases (Prf.eqRefl _) (fun t => t.elim0) a) k) j) i)
 
 private theorem firstClean (p : Fin 4 → PTm n) (j : PTm n)
     (h : Prf PRAAx Γ (countAt f p j ≐ zero)) : Prf PRAAx Γ (firstAt f p (succ j) ≐ j) :=
