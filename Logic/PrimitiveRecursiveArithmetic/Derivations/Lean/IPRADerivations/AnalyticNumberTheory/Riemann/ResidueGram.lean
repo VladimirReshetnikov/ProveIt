@@ -14,10 +14,7 @@ open LeanProofs.ConciseIPRA PacketLanguage DivisorMatrices ResidueSpace
 /-- Rows i<K correspond to generators R_{i+2}; row K is the target. -/
 def sample (tar : Target) : PR 4 := program ["K","m","i","n"] <|
   iteE (eqB (v "i") (v "K"))
-    (match tar with
-     | .one => 1
-     | .step => leB (v "m") (v "n")
-     | .singleton => eqB (v "m") (v "n"))
+    (targetAt tar (v "m") (v "n"))
     (modE (v "n") (v "i"+2))
 
 /-- All entries are scaled by (J+1)P_J. -/

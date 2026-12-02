@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.ArithmeticReading
 import IPRADerivations.AnalyticNumberTheory.Riemann.UniversalCriteria
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
@@ -142,16 +143,6 @@ private theorem denLane {ctx} (w b h : E ctx) (slot : Nat) (e) :
   rw [Discrete.power, Discrete.plus, Discrete.times]
   rfl
 
-private theorem overSum (f : Nat → Nat) (n : Nat) :
-    overRange 0 (fun i a => a+f i) n = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp [overRange]
-  | succ n ih => simpa [Finset.sum_range_succ,overRange] using congrArg (fun a => a+f n) ih
-
-private theorem denSum {ctx} (s : String) (n : E ctx) (g : E (s::ctx)) (e) :
-    denote (sumTo s n g) e = ∑ j ∈ Finset.range (denote n e), denote g (Fin.cases j e) :=
-  overSum _ _
-
 def rowSide (p : Data) (neg : Bool) (i m N w b row : Nat) : Nat :=
   ∑ j ∈ Finset.range (row+1),
     (coeff p neg i m N (row-j) * dig w b j 0 + coeff p (!neg) i m N (row-j) * dig w b j 1)
@@ -161,7 +152,7 @@ theorem output_reading (neg : Bool) (e : Fin 10 → Nat) :
     rowSide ⟨e 0,e 1,e 2,e 3⟩ neg (e 4) (e 5) (e 6) (e 7) (e 8) (e 9) := by
   unfold outputSide
   rw [value_program]
-  simp only [denSum, Discrete.plus, Discrete.minus, Discrete.times, denCoeff, denLane]
+  simp only [ev_sum, Discrete.plus, Discrete.minus, Discrete.times, denCoeff, denLane]
   rfl
 
 private theorem denOutput {ctx} (s : Bool) (d H u v i m N w b h : E ctx) (e) :
@@ -190,7 +181,7 @@ theorem excess_reading (mode : Test) (e : Fin 9 → Nat) :
     value (excess9 mode) e = 0 ↔
     check mode ⟨e 0,e 1,e 2,e 3⟩ (e 4) (e 5) (e 6) (e 7) (e 8) := by
   cases mode <;> unfold excess9 <;> rw [value_program] <;>
-    simp only [squares, mag, crossSide, component, term, z, denOutput, denCoeff, denSum,
+    simp only [squares, mag, crossSide, component, term, z, denOutput, denCoeff, ev_sum,
       denLane, denBudget, Discrete.power, Discrete.times, Discrete.plus, Discrete.minus,
       Nat.sub_eq_zero_iff_le] <;> rfl
 

@@ -1,6 +1,8 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.ArithmeticReading
 import IPRADerivations.AnalyticNumberTheory.Riemann.DivisorMatrices
 import IPRADerivations.AnalyticNumberTheory.Riemann.DiscreteForms
 import IPRADerivations.AnalyticNumberTheory.Riemann.EnergyInequality
+import Mathlib.Data.Nat.SuccPred
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_formalization_2026-11-20`,
 `ResidueSpace.lean`: the namespace is placed under `LeanProofs.IPRA.AnalyticNumberTheory.Riemann`, the imports
@@ -25,7 +27,7 @@ def budget : PR 5 := program ["K","H","u","w","D"] <|
   v "D" + (sumTo "i" (v "K") <|
     (digitE (v "u") (v "H"+2) (v "i") + digitE (v "w") (v "H"+2) (v "i")) * (v "i"+1))
 
-private def targetAt {ctx} (target : Target) (m n : E ctx) : E ctx :=
+def targetAt {ctx} (target : Target) (m n : E ctx) : E ctx :=
   match target with
   | .one => 1
   | .singleton => eqB m n
@@ -163,14 +165,6 @@ section Reading
 open RiemannIPRA.Discrete
 open scoped BigOperators
 
-private theorem read_sum {ctx} (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
-    denote (sumTo name b s) e = ∑ i ∈ Finset.range (denote b e), denote s (Fin.cases i e) := by
-  change overRange 0 (fun i a => a + denote s (Fin.cases i e)) (denote b e) = _
-  generalize denote b e = n
-  induction n with
-  | zero => simp [overRange]
-  | succ n ih => rw [Finset.sum_range_succ, ← ih]; rfl
-
 private theorem read_prod {ctx} (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
     denote (prodTo name b s) e = ∏ i ∈ Finset.range (denote b e), denote s (Fin.cases i e) := by
   change overRange 1 (fun i a => a * denote s (Fin.cases i e)) (denote b e) = _
@@ -181,25 +175,6 @@ private theorem read_prod {ctx} (name : String) (b : E ctx) (s : E (name::ctx)) 
 
 private theorem read_call {ctx r} (f : PR r) (xs : List (E ctx)) (h : xs.length = r) (e) :
     denote (call f xs h) e = value f (fun i => denote (xs[i.val]'(h ▸ i.isLt)) e) := rfl
-
-private theorem read_le {ctx} (a b : E ctx) (e) :
-    denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) := by
-  change value isZeroR _ = _
-  rw [value_isZeroR]
-  change (if denote (a-b) e = 0 then 1 else 0) = _
-  simp [minus, Nat.sub_eq_zero_iff_le]
-
-private theorem read_eq {ctx} (a b : E ctx) (e) :
-    denote (eqB a b) e = (if denote a e = denote b e then 1 else 0) := by
-  simp only [eqB, times, read_le]
-  split <;> split <;> split <;> first | rfl | omega
-
-private theorem read_ite {ctx} (a b c : E ctx) (e) :
-    denote (iteE a b c) e = (if denote a e = 0 then denote c e else denote b e) := by
-  simp only [iteE, plus, times, read_call, value_clipR, value_isZeroR]
-  change bit (denote a e)*denote b e + (if denote a e = 0 then 1 else 0)*denote c e = _
-  unfold bit
-  split <;> simp
 
 def digit (h word i : ℕ) := word / (h+2)^i % (h+2)
 def rowValue (k h word n : ℕ) := ∑ i ∈ Finset.range k, digit h word i * (n % (i+2))
@@ -215,26 +190,31 @@ def errorValue (target : Target) (m k h u w d n : ℕ) :=
   (a-b)+(b-a)
 
 private theorem read_pow {ctx} (a b : E ctx) (e) :
-    denote (a^b) e = denote a e ^ denote b e := power a b e
+    denote (a^b) e = denote a e ^ denote b e := ev_pow a b e
+
+private theorem read_digit {ctx} (h word i : E ctx) (e) :
+    denote (digitE word (h+2) i) e = digit (denote h e) (denote word e) (denote i e) := by
+  simp only [digitE, denote_modE, denote_divE, ev_add, read_pow]
+  rfl
 
 private theorem read_row (e) : value row e = rowValue (e 0) (e 1) (e 2) (e 3) := by
   unfold row
   rw [value_program]
-  simp only [read_sum, times, digitE, denote_modE, denote_divE, plus,read_pow]
+  simp only [ev_sum, times, read_digit, denote_modE, plus]
   rfl
 
 private theorem read_budget (e) : value budget e = budgetValue (e 0) (e 1) (e 2) (e 3) (e 4) := by
   unfold budget
   rw [value_program]
-  simp only [read_sum, times, digitE, denote_modE, denote_divE, plus,read_pow]
+  simp only [ev_sum, times, read_digit, plus]
   rfl
 
 private theorem read_target {ctx} (tar : Target) (m n : E ctx) (e) :
     denote (targetAt tar m n) e = targetValue tar (denote m e) (denote n e) := by
   cases tar with
   | one => rfl
-  | singleton => exact read_eq _ _ _
-  | step => exact read_le _ _ _
+  | singleton => exact ev_eq _ _ _
+  | step => exact ev_le _ _ _
 
 private theorem read_residual (tar : Target) (e) : value (residual tar) e =
     errorValue tar (e 0) (e 1) (e 2) (e 3) (e 4) (e 5) (e 6) := by
@@ -277,7 +257,7 @@ private theorem read_num (tar : Target) (e) : value (numerator tar) e =
     rnum (errorValue tar (e 0) (e 1) (e 2) (e 3) (e 4) (e 5)) (e 6) := by
   unfold numerator
   rw [value_program]
-  simp only [read_sum,read_prod,times,power,read_ite,read_eq,plus,read_res_call]
+  simp only [ev_sum,read_prod,times,power,ev_ite,ev_eq,plus,read_res_call]
   change (∑ i ∈ Finset.range (e 6), _ * (∏ j ∈ Finset.range (e 6),
     if (if i=j then 1 else 0 : ℕ) = 0 then (j+1)*(j+2) else 1)) = _
   simp only [ite_eq_right_iff,one_ne_zero,imp_false,ite_not]
@@ -289,12 +269,8 @@ private theorem rden_pos (N : ℕ) : 0 < rden N :=
 private theorem split_den {i N : ℕ} (hi : i ∈ Finset.range N) :
     rden N = (i+1)*(i+2)*(∏ j ∈ Finset.range N, if i=j then 1 else (j+1)*(j+2)) := by
   unfold rden
-  rw [← Finset.mul_prod_erase _ _ hi, ← Finset.mul_prod_erase _ (fun j => if i=j then 1 else (j+1)*(j+2)) hi]
-  simp only [ite_true,one_mul]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro j hj
-  simp [Ne.symm (Finset.mem_erase.mp hj).1]
+  rw [Finset.prod_ite, Finset.prod_const_one, one_mul, Finset.filter_ne]
+  exact (Finset.mul_prod_erase _ _ hi).symm
 
 private theorem energy_sum (g : ℕ → ℕ) (N : ℕ) :
     energy g N = ∑ i ∈ Finset.range N, (g (i+1) : ℚ)^2 / ((i+1 : ℕ) * ((i+2 : ℕ) : ℚ)) := by
@@ -333,25 +309,22 @@ private theorem read_budget_call {ctx} (k h u w d : E ctx) (e) :
 private theorem read_den_call {ctx} (n : E ctx) (e) :
     denote (call denominator [n]) e = rden (denote n e) := by rw [read_call, read_den]; rfl
 
-private theorem test_good (g : ℕ → ℕ) (d t n : ℕ) :
-    t*rnum g n ≤ d^2*rden n ↔ (t : ℚ)*energy g n ≤ (d : ℚ)^2 := by
-  rw [← Nat.cast_le (α := ℚ)]
-  push_cast
-  rw [clear_denominators, ← mul_assoc]
-  exact mul_le_mul_iff_left₀ (by exact_mod_cast rden_pos n)
-
-private theorem test_cert (g : ℕ → ℕ) (b d t n : ℕ) :
-    t*((n+1)*rnum g n + b^2*rden n) ≤ d^2*(n+1)*rden n ↔
-      (t : ℚ)*(energy g n + (b : ℚ)^2 / ((n+1 : ℕ) : ℚ)) ≤ (d : ℚ)^2 := by
+private theorem test_scaled (g : ℕ → ℕ) (a b d t n : ℕ) (ha : 0 < a) :
+    t*(a*rnum g n + b^2*rden n) ≤ d^2*a*rden n ↔
+      (t : ℚ)*(energy g n + (b : ℚ)^2 / (a : ℚ)) ≤ (d : ℚ)^2 := by
   rw [← Nat.cast_le (α := ℚ)]
   push_cast
   rw [clear_denominators]
-  have hn : (0 : ℚ) < n + 1 := by positivity
-  have hd : (0 : ℚ) < rden n := by exact_mod_cast rden_pos n
+  have ha' : (0 : ℚ) < a := by exact_mod_cast ha
+  have hp : (0 : ℚ) < rden n := by exact_mod_cast rden_pos n
   calc
-    _ ↔ (t : ℚ)*(((n : ℚ)+1)*energy g n + (b : ℚ)^2)*rden n ≤ (d : ℚ)^2*(n+1)*rden n := by ring_nf
-    _ ↔ (t : ℚ)*(((n : ℚ)+1)*energy g n + (b : ℚ)^2) ≤ (d : ℚ)^2*(n+1) := mul_le_mul_iff_left₀ hd
-    _ ↔ _ := by field_simp
+    _ ↔ (t : ℚ)*(a*energy g n + (b : ℚ)^2)*rden n ≤ (d : ℚ)^2*a*rden n := by ring_nf
+    _ ↔ (t : ℚ)*(a*energy g n + (b : ℚ)^2) ≤ (d : ℚ)^2*a := mul_le_mul_iff_left₀ hp
+    _ ↔ _ := by field_simp [ha']
+
+private theorem test_good (g : ℕ → ℕ) (d t n : ℕ) :
+    t*rnum g n ≤ d^2*rden n ↔ (t : ℚ)*energy g n ≤ (d : ℚ)^2 := by
+  simpa using test_scaled g 1 0 d t n Nat.zero_lt_one
 
 private theorem prefix_atom {ctx} (tar : Target) (m k h u w d t n : E ctx) (e) :
     denote (excess tar false m k h u w d t n) e = 0 ↔
@@ -368,7 +341,7 @@ private theorem cert_atom {ctx} (tar : Target) (m k h u w d t n : E ctx) (e) :
          ((denote n e + 1 : ℕ) : ℚ)) ≤ (denote d e : ℚ)^2 := by
   simp only [excess,if_true,minus,plus,times,power,read_num_call,read_den_call,read_budget_call,
     Nat.sub_eq_zero_iff_le]
-  exact test_cert _ _ _ _ _
+  exact test_scaled _ _ _ _ _ _ (Nat.zero_lt_succ _)
 
 open RiemannIPRA in
 private theorem read_atom {ctx} (a : E ctx) (e) :
@@ -406,35 +379,26 @@ theorem reading_fixed (tar : Target) :
   simp only [sentence,read_all,read_ex,read_atom,cert_atom,read_budget_call,plus,times,power]
   rfl
 
+private def witnessFamily (tar : Target) (m : ℕ) (c : ℕ × ℕ × ℕ × ℕ × ℕ) : Witness :=
+  residueWitness tar m c.1 c.2.1 c.2.2.1 c.2.2.2.1 c.2.2.2.2
+
 open RiemannIPRA in
 theorem closed_fixed_iff_prefix (tar : Target) :
     naturalTerms.Holds (sentence tar .fixedCutoff) Fin.elim0 ↔
     naturalTerms.Holds (sentence tar .prefixes) Fin.elim0 := by
-  rw [reading_fixed,reading_prefix]
-  constructor
-  · intro h m t
-    obtain ⟨k,s,u,w,d,hc⟩ := h m t
-    exact ⟨k,s,u,w,d,cert_covers _ hc⟩
-  · intro h m t
-    obtain ⟨k,s,u,w,d,hc⟩ := h m (2*t+1)
-    refine ⟨k,s,u,w,d,fixed_of_prefix _ _ ?_⟩
-    rwa [show 2*(t+1) = 2*t+1+1 by omega]
+  rw [reading_fixed, reading_prefix]
+  refine forall_congr' fun m => ?_
+  simpa only [witnessFamily, Nat.pos_iff_ne_zero, Nat.forall_ne_zero_iff, Prod.exists] using
+    fixed_iff_prefix (witnessFamily tar (m+1))
 
 open RiemannIPRA in
 theorem closed_cert_iff_prefix (tar : Target) :
     naturalTerms.Holds (sentence tar .certificate) Fin.elim0 ↔
     naturalTerms.Holds (sentence tar .prefixes) Fin.elim0 := by
-  constructor
-  · rw [reading_cert,reading_prefix]
-    intro h m t
-    obtain ⟨k,s,u,w,d,J,hc⟩ := h m t
-    exact ⟨k,s,u,w,d,cert_covers _ hc⟩
-  · intro h
-    have hh := (reading_fixed tar).mp ((closed_fixed_iff_prefix tar).mpr h)
-    apply (reading_cert tar).mpr
-    intro m t
-    obtain ⟨k,s,u,w,d,hc⟩ := hh m t
-    exact ⟨k,s,u,w,d,_,hc⟩
+  rw [reading_cert, reading_prefix]
+  refine forall_congr' fun m => ?_
+  simpa only [witnessFamily, Nat.pos_iff_ne_zero, Nat.forall_ne_zero_iff, Prod.exists] using
+    cert_iff_prefix (witnessFamily tar (m+1))
 
 /-- Mixed-radix identity used to transport a rational approximation by dilation. -/
 theorem dilation_row (n m k : ℕ) :

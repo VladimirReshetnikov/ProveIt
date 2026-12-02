@@ -1,9 +1,12 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.CompilerSemantics
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-! Imported from the packet `analytic-number-theory/riemann_hypotheses_ipra_2026-11-20`,
 `ArithmeticReading.lean`: the namespace is placed under `LeanProofs.IPRA.AnalyticNumberTheory.Riemann`, the imports
 are rewritten to the library, and axioms are audited in `Checks/Axioms.lean`. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage
+
+open scoped BigOperators
 
 variable {ctx : List String}
 /-- A unary call reads its single argument in the current environment. -/
@@ -43,6 +46,14 @@ theorem ev_ite (t a b : E ctx) (e) :
     denote (iteE t a b) e = (if denote t e = 0 then denote b e else denote a e) := by
   simp only [iteE, ev_add, ev_mul, ev_clip, ev_zero, bit]
   split <;> simp
+theorem ev_sum (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
+    denote (sumTo name b s) e = ∑ i ∈ Finset.range (denote b e), denote s (Fin.cases i e) := by
+  change overRange 0 (fun i a => a + denote s (Fin.cases i e)) (denote b e) = _
+  generalize denote b e = n
+  induction n with
+  | zero => simp [overRange]
+  | succ n ih => rw [Finset.sum_range_succ, ← ih]; rfl
+
 private theorem ev_maxTo (name : String) (k : E ctx) (s : E (name::ctx)) (e) :
     denote (maxTo name k s) e =
       overRange 0 (fun i a => max a (denote s (Fin.cases i e))) (denote k e) := rfl
