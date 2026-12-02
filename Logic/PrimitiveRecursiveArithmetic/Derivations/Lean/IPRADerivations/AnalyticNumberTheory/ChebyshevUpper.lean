@@ -30,9 +30,9 @@ The Proposition "Integer Chebyshev bounds" of `prime-counting-ipra` in its own f
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevUpper
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ pc_step_le congrPc succ_le_succ pc_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_add_split congrPc pc_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_succ pri_le congrPri)
-open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi (exp_le_of_pw_le cb_lower cb_le_pi)
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevPi (exp_le_of_pw_le cb_lower cb_le_pi pc_power_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,16 +42,18 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Variable `0 = x`. -/
 abbrev pcLeF : Fm PTm 1 := le (pc (var 0)) (var 0)
 
-theorem pc_le_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] pcLeF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact le_congr pc_zero.eqSymm (.eqRefl _) (le_refl zero)
-  · have ih : [pcLeF] ⊢[PRAAx] le (pc (var 0)) (var 0) := Prf.hyp0
-    exact le_trans (pc_step_le (var 0)) (succ_le_succ ih)
-
 /-- `π(x) ≤ x`. -/
 theorem pc_le (x : PTm n) : Γ ⊢[PRAAx] le (pc x) x := by
-  have i := inst (Γ := Γ) pc_le_open ![x]
-  simpa [subst_le, subst_ap2] using i
+  have e := (congrPc (Γ := Γ) (zero_add x).eqSymm).eqTrans
+    ((pc_add_split zero x).eqTrans ((congrAdd pc_zero (.eqRefl _)).eqTrans (zero_add _)))
+  refine le_congr e.eqSymm (sum_one_body x zero)
+    (sum_le_params (offB PiTheta.piB) one (pairT (succ zero) zero) zero x (.allI (.impI ?_)))
+  rw [inst2_offB, PiTheta.inst2_piB]
+  simp only [inst2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact PrimeRank.isP_le_one _
+
+theorem pc_le_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] pcLeF :=
+  pc_le (var 0)
 
 /-! ## The primes of a window -/
 
@@ -66,13 +68,11 @@ theorem assoc_alg (A B C : PTm n) : Γ ⊢[PRAAx] (A * B) * C ≐ A * (B * C) :=
 theorem window_step {Y m : PTm n} (hY : Γ ⊢[PRAAx] le Y (succ m))
     (ih : Γ ⊢[PRAAx] le (pw Y (pc m)) (pw Y (pc Y) * pri m)) :
     Γ ⊢[PRAAx] le (pw Y (pc (succ m))) (pw Y (pc Y) * pri (succ m)) := by
-  have ex : Γ ⊢[PRAAx] pw Y (pc (succ m)) ≐ pw Y (pc m) * pw Y (isP (succ m)) :=
-    (congrAp2 powF (pc_succ m) (.eqRefl _)).eqTrans (pw_add _ _ _)
   have fac : Γ ⊢[PRAAx] le (pw Y (isP (succ m))) (pw (succ m) (isP (succ m) * one)) :=
     le_congr (.eqRefl _) (congrAp2 powF (mul_one_r _).eqSymm (.eqRefl _)) (pw_le_pw (isP (succ m)) hY)
   have er : Γ ⊢[PRAAx] (pw Y (pc Y) * pri m) * pw (succ m) (isP (succ m) * one) ≐ pw Y (pc Y) * pri (succ m) :=
     (assoc_alg _ _ _).eqTrans (congrMul (.eqRefl _) (pri_succ m).eqSymm)
-  exact le_congr ex.eqSymm er (le_mul_mono ih fac)
+  exact le_congr (pc_power_succ Y m).eqSymm er (le_mul_mono ih fac)
 
 /-- `Y^{π(Y + j)} ≤ Y^{π(Y)} · ∏_{p ≤ Y + j} p`. -/
 theorem prime_window (Y j : PTm n) : Γ ⊢[PRAAx] le (pw Y (pc (Y + j))) (pw Y (pc Y) * pri (Y + j)) := by

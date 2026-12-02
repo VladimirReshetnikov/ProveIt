@@ -82,6 +82,11 @@ theorem factor_le_pw {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : P
   · have h1 : ((isP i ≐ one) :: Γ) ⊢[PRAAx] isP i ≐ one := Prf.hyp0
     exact le_congr (.eqRefl _) ((congrAp2 powF h1 (.eqRefl P)).eqTrans (pw_one P)).eqSymm (factor_le hP.wk i)
 
+/-- Raising a base to the prime count adds one indicator power at the next index. -/
+theorem pc_power_succ (A j : PTm n) :
+    Γ ⊢[PRAAx] pw A (pc (succ j)) ≐ pw A (pc j) * pw A (isP (succ j)) :=
+  (congrAp2 powF (pc_succ j) (.eqRefl A)).eqTrans (pw_add _ _ _)
+
 /-- `∏_{i ≤ j} i^{[i prime] v_i(L_P)} ≤ P^{π(j)}` for `P ≥ 1`. -/
 theorem prod_le_pi {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (j : PTm n) :
     Γ ⊢[PRAAx] le (ap2 (prodF (PE vB)) (succ j) P) (pw P (pc j)) := by
@@ -91,10 +96,7 @@ theorem prod_le_pi {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (j : PTm
     exact le_congr (.eqRefl _) p0.eqSymm (le_refl _)) (by
     rw [inst2_PE, inst2_XE, inst2_vB]
     simp [inst2]
-    have e : Γ.map Fm.shift ⊢[PRAAx] pw (Syn.shift P) (pc (succ (var 0))) ≐
-        pw (Syn.shift P) (pc (var 0)) * pw (Syn.shift P) (isP (succ (var 0))) :=
-      (congrAp2 powF (pc_succ _) (.eqRefl _)).eqTrans (pw_add _ _ _)
-    exact le_congr (.eqRefl _) e.eqSymm
+    exact le_congr (.eqRefl _) (pc_power_succ _ _).eqSymm
       (le_mul_mono (le_refl _) (factor_le_pw (Common.pos_shift hP) (succ (var 0)))))
   simpa [inst2] using h
 
