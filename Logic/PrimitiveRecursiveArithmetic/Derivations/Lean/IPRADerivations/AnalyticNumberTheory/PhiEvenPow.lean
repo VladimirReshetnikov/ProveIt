@@ -151,11 +151,9 @@ theorem odd_far {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n)
 
 theorem sum_extend {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF oddB) (succ m + k) m ≐ ap2 (sumF oddB) (succ m) m := by
-  refine (sum_split oddB (succ m) k m).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
-  refine sum_zero_of_all _ _ (.allI ?_) _
-  rw [show Syn.shift (pairT (succ m) m) = pairT (succ (Syn.shift m)) (Syn.shift m) by simp [Syn.shift]]
-  rw [inst2_offB]
-  exact (congrInst2 oddB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans (odd_far (shift_pos hm) _)
+  refine sum_cut_add oddB (succ m) k m (.allI ?_)
+  rw [show Syn.shift (succ m) = succ (Syn.shift m) by simp [Syn.shift]]
+  exact odd_far (shift_pos hm) _
 
 /-! ## `r(p^a m) = r(m) + 1` -/
 

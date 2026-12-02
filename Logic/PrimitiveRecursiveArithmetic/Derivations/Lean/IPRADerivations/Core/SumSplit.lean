@@ -10,7 +10,8 @@ The second summand needs the offset `M` as well as `x`, so its body reads the pa
 `y = ⟨M, x⟩`: `offB g (i, y) = g(fst y + i, snd y)`.
 
 * `sum_split`: the identity above, by induction on `K`;
-* `sum_split₃`: the split at two cut points.
+* `sum_split₃`: the split at two cut points;
+* `sum_cut_add`, `sum_cut_at`: discard a suffix whose terms vanish.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -73,5 +74,20 @@ theorem sum_split₃ (g : PTm 2) (A R H x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF g) (A + R + H) x ≐
       ap2 (sumF g) A x + ap2 (sumF (offB g)) R (pairT A x) + ap2 (sumF (offB g)) H (pairT (A + R) x) :=
   (sum_split g (A + R) H x).eqTrans (congrAdd (sum_split g A R x) (.eqRefl _))
+
+/-- A suffix with zero terms does not contribute to the sum. -/
+theorem sum_cut_add (g : PTm 2) (M K x : PTm n)
+    (hz : Γ ⊢[PRAAx] Fm.all (inst2 g (Syn.shift M + var 0) (Syn.shift x) ≐ zero)) :
+    Γ ⊢[PRAAx] ap2 (sumF g) (M + K) x ≐ ap2 (sumF g) M x := by
+  refine (sum_split g M K x).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
+  refine sum_zero_of_all _ _ (.allI ?_) K
+  rw [show Syn.shift (pairT M x) = pairT (Syn.shift M) (Syn.shift x) by simp [Syn.shift], inst2_offB]
+  exact (congrInst2 g (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans hz.allOpen
+
+/-- Terms vanishing from `M` on can be dropped from a sum with bound `N ≥ M`. -/
+theorem sum_cut_at (g : PTm 2) {M N x : PTm n} (hMN : Γ ⊢[PRAAx] le M N)
+    (hz : Γ ⊢[PRAAx] Fm.all (inst2 g (Syn.shift M + var 0) (Syn.shift x) ≐ zero)) :
+    Γ ⊢[PRAAx] ap2 (sumF g) N x ≐ ap2 (sumF g) M x :=
+  (congrAp2 (sumF g) (eq_add_of_le hMN) (.eqRefl x)).eqTrans (sum_cut_add g M (monus N M) x hz)
 
 end LeanProofs.IPRA

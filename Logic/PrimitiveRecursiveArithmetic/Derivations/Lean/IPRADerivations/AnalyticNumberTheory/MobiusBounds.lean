@@ -32,17 +32,9 @@ theorem sum_ext (g : PTm 2) {B N x : PTm n}
     (hz : ∀ (Δ : List (Fm PTm (n + 1))) (a : PTm (n + 1)), Γ.map Fm.shift ⊆ Δ →
       (Δ ⊢[PRAAx] lt (Syn.shift B) a) → (Δ ⊢[PRAAx] inst2 g a (Syn.shift x) ≐ zero))
     (hN : Γ ⊢[PRAAx] le (succ B) N) : Γ ⊢[PRAAx] ap2 (sumF g) N x ≐ ap2 (sumF g) (succ B) x := by
-  refine (congrAp2 (sumF g) (eq_add_of_le hN) (.eqRefl x)).eqTrans ?_
-  refine (sum_split g (succ B) (monus N (succ B)) x).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
-  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  rw [inst2_offB, shift_pairT]
-  have hs : Syn.shift (succ B) = succ (Syn.shift B) := by simp [Syn.shift]
-  rw [hs]
-  let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (monus N (succ B))) :: Γ.map Fm.shift
-  have hl : Δ ⊢[PRAAx] lt (Syn.shift B) (succ (Syn.shift B) + var 0) :=
-    le_add_right _ _
-  exact (congrInst2 g (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-    (hz Δ _ (List.subset_cons_of_subset _ (List.Subset.refl _)) hl)
+  refine sum_cut_at g hN (.allI ?_)
+  rw [show Syn.shift (succ B) = succ (Syn.shift B) by simp [Syn.shift]]
+  exact hz _ _ (List.Subset.refl _) (le_add_right _ _)
 
 /-- A pair of bounded pointwise equalities gives equalities of the two sums. -/
 theorem sum_congr_pair (A B C D : PTm 2) (K X Y : PTm n)

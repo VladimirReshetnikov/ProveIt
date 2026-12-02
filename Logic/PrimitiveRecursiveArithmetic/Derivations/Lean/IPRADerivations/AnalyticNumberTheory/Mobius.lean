@@ -405,13 +405,9 @@ theorem split_reindex (F G : PTm 2) {M : PTm n} (hM : Γ ⊢[PRAAx] le two M)
     ipra_lc (-𝔞 (inst2 F (var 0) (Syn.shift M))) * e
   -- extend the multiple part to `(succ M + pred (lpf M) * M) = (M + 1) + (p − 1) M`
   have ex : Γ ⊢[PRAAx] ap2 (sumF (pdB * F)) (succ M + pred (lpf M) * M) M ≐ ap2 (sumF (pdB * F)) (succ M) M := by
-    refine (sum_split (pdB * F) (succ M) (pred (lpf M) * M) M).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
-    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-    have hs : Syn.shift (succ M) = succ (Syn.shift M) := by simp [Syn.shift]
-    rw [inst2_offB, shift_pairT, inst2_mulB, hs]
-    refine (congrMul (.eqRefl _) ((congrInst2 F (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-      (hT hM'.wk ?_))).eqTrans (by ipra_ring)
-    exact le_of_eq_add (d := var 0) (by apply deriveNat; ipra_simps; try ring)
+    refine sum_cut_add (pdB * F) (succ M) _ M (.allI ?_)
+    rw [inst2_mulB, show Syn.shift (succ M) = succ (Syn.shift M) by simp [Syn.shift]]
+    exact mul_eq_zero_of_right (hT hM' (le_add_right _ _))
   -- reindex
   have r₁ : Γ ⊢[PRAAx] ap2 (sumF (pdB * F)) (succ M + pred (lpf M) * M) M ≐
       ap3 (sum2F (GcdFiber.rB (mB F))) (succ M + pred (lpf M) * M) (lpf M) M := by

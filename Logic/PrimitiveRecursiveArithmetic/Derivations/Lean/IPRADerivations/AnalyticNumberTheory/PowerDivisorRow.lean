@@ -38,12 +38,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Terms vanishing from `M` on: `Σ_{i<N} g = Σ_{i<M} g` for `M ≤ N`. -/
 theorem sum_cut (g : PTm 2) {M N x : PTm n} (hMN : Γ ⊢[PRAAx] le M N)
     (hz : Γ ⊢[PRAAx] Fm.all (inst2 g (Syn.shift M + var 0) (Syn.shift x) ≐ zero)) :
-    Γ ⊢[PRAAx] ap2 (sumF g) N x ≐ ap2 (sumF g) M x := by
-  refine (congrAp2 (sumF g) (eq_add_of_le hMN) (.eqRefl x)).eqTrans ?_
-  refine (sum_split g M (monus N M) x).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
-  refine sum_zero_of_all _ _ (.allI ?_) _
-  rw [show Syn.shift (pairT M x) = pairT (Syn.shift M) (Syn.shift x) by simp [Syn.shift], inst2_offB]
-  exact (congrInst2 g (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans hz.allOpen
+    Γ ⊢[PRAAx] ap2 (sumF g) N x ≐ ap2 (sumF g) M x :=
+  sum_cut_at g hMN hz
 
 /-- `x < (x+1)^h` for `h ≥ 1`. -/
 theorem lt_succ_pw {h : PTm n} (hp : Γ ⊢[PRAAx] h ≐ succ (pred h)) (x : PTm n) :

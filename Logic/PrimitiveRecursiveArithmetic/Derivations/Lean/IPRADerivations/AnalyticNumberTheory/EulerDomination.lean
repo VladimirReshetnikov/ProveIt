@@ -184,62 +184,60 @@ theorem term_one_big {L F m : PTm n} (hm : Γ ⊢[PRAAx] le two m) : Γ ⊢[PRAA
 theorem sgm_succ (N F : PTm n) : Γ ⊢[PRAAx] sg (monus (succ N) one) * F ≐ sg N * F :=
   congrMul (congrSg ((succ_monus_succ _ _).eqTrans (monus_zero _))) (.eqRefl _)
 
+private theorem smooth_one_two (L F : PTm n) : Γ ⊢[PRAAx] Sm one L F two ≐ F := by
+  have first : Γ ⊢[PRAAx] Sm one L F one ≐ zero :=
+    (sum_singleton gB _).eqTrans ((g_at _ _ _ _).eqTrans (term_zero (.eqRefl zero)))
+  have second : Γ ⊢[PRAAx] term one L F one ≐ F :=
+    (term_pos (Common.succ_pos zero) (Euler.rem_one _)).eqTrans (quo_one _)
+  exact (Sm_succ one L F one).eqTrans ((congrAdd first second).eqTrans (zero_add _))
+
+private theorem smooth_one (L F N : PTm n) :
+    Γ ⊢[PRAAx] Sm one L F N ≐ sg (monus N one) * F := by
+  refine .orE (lt_or_le one N) ?_ ?_
+  · refine (sum_cut_at gB Prf.hyp0 (.allI ?_)).eqTrans
+      ((smooth_one_two L F).eqTrans (mul_eq_of_left_one
+        ((congrSg (Common.monus_succ_of_lt Prf.hyp0)).eqTrans (sg_succ _))).eqSymm)
+    rw [shift_par, show Syn.shift (one : PTm n) = one by simp [Syn.shift],
+      show Syn.shift (two : PTm n) = two by simp [Syn.shift]]
+    exact (g_at _ _ _ _).eqTrans (term_one_big (le_add_right _ _))
+  · have hN : (le N one :: Γ).map Fm.shift ⊢[PRAAx] le (Syn.shift N) one := by
+      simpa [Syn.shift] using Order.shift_le (Prf.hyp0 : (le N one :: Γ) ⊢[PRAAx] le N one)
+    refine (sum_zero_of_bounded gB _ N (.allI (.impI ?_))).eqTrans
+      (mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)).eqSymm
+    rw [shift_par, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+    refine (g_at _ _ _ _).eqTrans (term_zero ?_)
+    exact .orE (Order.lt_succ_cases (lt_of_lt_of_le Prf.hyp0 hN.wk))
+      (lt_zero_absurd _ Prf.hyp0) Prf.hyp0
+
 section Base
+
+set_option linter.unusedVariables false
 
 variable {N L F : PTm n} (ih : Γ ⊢[PRAAx] le (Sm one L F N) (sg (monus N one) * F))
 include ih
 
+set_option linter.unusedSectionVars false in
+theorem base_step : Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) :=
+  le_congr (smooth_one L F (succ N)).eqSymm (.eqRefl _) (le_refl _)
+
 theorem base_zero (h0 : Γ ⊢[PRAAx] N ≐ zero) :
-    Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) := by
-  have r0 : Γ ⊢[PRAAx] sg (monus N one) * F ≐ zero :=
-    mul_eq_zero_of_left ((congrSg ((congrMonus h0 (.eqRefl _)).eqTrans (zero_monus _))).eqTrans sg_zero)
-  have S0 := eq_zero_of_le_zero (le_congr (.eqRefl _) r0 ih)
-  exact le_zero_of ((Sm_succ _ _ _ _).eqTrans ((congrAdd S0 (term_zero h0)).eqTrans (add_zero _)))
+    Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) :=
+  base_step ih
 
 theorem base_one (h1 : Γ ⊢[PRAAx] N ≐ one) :
-    Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) := by
-  have r0 : Γ ⊢[PRAAx] sg (monus N one) * F ≐ zero :=
-    mul_eq_zero_of_left ((congrSg ((congrMonus h1 (.eqRefl _)).eqTrans (Order.succ_le_succ (monus_zero _)))).eqTrans
-      sg_zero)
-  have S0 := eq_zero_of_le_zero (le_congr (.eqRefl _) r0 ih)
-  have t : Γ ⊢[PRAAx] le (term one L F N) F :=
-    le_congr (.eqRefl _) ((congrAp2 quoF (.eqRefl _) h1).eqTrans (quo_one F)) (term_le_quo _ _ _ _)
-  have eR : Γ ⊢[PRAAx] sg (monus (succ N) one) * F ≐ F :=
-    (sgm_succ N F).eqTrans ((congrMul ((congrSg h1).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _))
-  exact le_congr ((Sm_succ _ _ _ _).eqTrans ((congrAdd S0 (.eqRefl _)).eqTrans (zero_add _))).eqSymm eR.eqSymm t
+    Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) :=
+  base_step ih
 
 theorem base_big (h2 : Γ ⊢[PRAAx] le two N) :
-    Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) := by
-  have eR : Γ ⊢[PRAAx] sg (monus (succ N) one) * F ≐ F :=
-    (sgm_succ N F).eqTrans ((congrMul ((congrSg (pos_of_two_le h2)).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans
-      (one_mul _))
-  have b : Γ ⊢[PRAAx] le (sg (monus N one) * F) F :=
-    le_congr (.eqRefl _) (one_mul _) (le_mul_mono (sg_le_one _) (le_refl F))
-  exact le_congr ((Sm_succ _ _ _ _).eqTrans ((congrAdd (.eqRefl _) (term_one_big h2)).eqTrans (add_zero _))).eqSymm
-    eR.eqSymm (le_trans ih b)
-
-theorem base_step : Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) :=
-  .orE (zero_or_succ N) (base_zero ih.wk Prf.hyp0)
-    (.orE (zero_or_succ (pred N)) (base_one ih.wk.wk (Prf.hyp1.eqTrans (congrSucc Prf.hyp0)))
-      (base_big ih.wk.wk (le_of_eq_add (d := pred (pred N))
-        (Prf.hyp1.eqTrans ((congrSucc Prf.hyp0).eqTrans (two_add _).eqSymm)))))
+    Γ ⊢[PRAAx] le (Sm one L F (succ N)) (sg (monus (succ N) one) * F) :=
+  base_step ih
 
 end Base
 
-/-- Variables: `0 = N`, `1 = L`, `2 = F`. -/
-private abbrev baseF : Fm PTm 3 :=
-  le (Sm one (var 1) (var 2) (var 0)) (sg (monus (var 0) one) * var 2)
-
-private theorem base₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] baseF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-  · exact le_zero_of (sum_zero _ _)
-  · exact base_step Prf.hyp0
-
 /-- `Sm(1) ≤ F`: only `m = 1` is `1`-smooth. -/
-theorem base_le (L F N : PTm n) : Γ ⊢[PRAAx] le (Sm one L F N) F := by
-  have i := inst (Γ := Γ) base₀ (![N, L, F] : Fin 3 → PTm n)
-  simp at i
-  exact le_trans i (le_congr (.eqRefl _) (one_mul _) (le_mul_mono (sg_le_one _) (le_refl F)))
+theorem base_le (L F N : PTm n) : Γ ⊢[PRAAx] le (Sm one L F N) F :=
+  le_congr (smooth_one L F N).eqSymm (one_mul _)
+    (le_mul_mono (sg_le_one _) (le_refl _))
 
 /-! ## The prime step, summed -/
 
