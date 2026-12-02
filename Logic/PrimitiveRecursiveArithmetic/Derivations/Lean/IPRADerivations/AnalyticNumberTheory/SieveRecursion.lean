@@ -31,10 +31,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors (not_coprime le_of_dvd_pri)
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (quo_small)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 export Euler (shift_cop)
 export SumPhi (shift_mul')
@@ -71,7 +68,7 @@ theorem pt {m p P : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hP : Γ ⊢[PRAAx] P �
   · -- `m = 0`
     have h0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero := Prf.hyp0
     have q0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] quo m p ≐ zero :=
-      (congrAp2 quoF h0 (.eqRefl _)).eqTrans (quo_small hp1.wk (zero_lt' hp1.wk))
+      (congrAp2 quoF h0 (.eqRefl _)).eqTrans (quo_zero p)
     exact z_alg ((congrSg h0).eqTrans sg_zero) ((congrSg q0).eqTrans sg_zero)
   · let C : List (Fm PTm n) := (m ≐ succ (pred m)) :: Γ
     have hm : C ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
@@ -86,51 +83,19 @@ theorem pt {m p P : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hP : Γ ⊢[PRAAx] P �
       have b1 : D ⊢[PRAAx] eqb (gcd m (P * p)) one ≐ zero :=
         not_coprime hp.wk.wk hd (dvd_of_eq' hp1.wk.wk (mul_comm P p))
       have e1 : D ⊢[PRAAx] eqb (rem m p) zero ≐ one := eqb_of_eq hd
-      have hPp : D ⊢[PRAAx] gcd P p ≐ one := gcd_comm_one hP.wk.wk hc.wk.wk
-      have b23 : D ⊢[PRAAx] eqb (gcd (quo m p) P) one ≐ eqb (gcd m P) one := by
-        refine .orE (eqb_cases (gcd (quo m p) P) one) ?_ ?_
-        · let E : List (Fm PTm n) := (eqb (gcd (quo m p) P) one ≐ zero) :: D
-          have z : E ⊢[PRAAx] eqb (gcd (quo m p) P) one ≐ zero := Prf.hyp0
-          have nn : E ⊢[PRAAx] neg (gcd m P ≐ one) := by
-            refine .impI ?_
-            have g : ((gcd m P ≐ one) :: E) ⊢[PRAAx] gcd m P ≐ one := Prf.hyp0
-            have du : ((gcd m P ≐ one) :: E) ⊢[PRAAx] dvd (quo m p) m :=
-              dvd_of_eq' hu.wk.wk (e.wk.wk.eqTrans (mul_comm _ _))
-            have gu := coprime_dvd_left hu.wk.wk du g
-            exact one_ne_zero _ ((eqb_of_eq gu).eqSymm.eqTrans z.wk)
-          exact z.eqTrans (eqb_of_ne nn).eqSymm
-        · let E : List (Fm PTm n) := (eqb (gcd (quo m p) P) one ≐ one) :: D
-          have o : E ⊢[PRAAx] eqb (gcd (quo m p) P) one ≐ one := Prf.hyp0
-          have gPu : E ⊢[PRAAx] gcd P (quo m p) ≐ one := gcd_comm_one hP.wk.wk.wk (eq_of_eqb o)
-          have gPm : E ⊢[PRAAx] gcd P (p * quo m p) ≐ one := coprime_mul hP.wk.wk.wk hPp.wk gPu
-          have gPm' : E ⊢[PRAAx] gcd P m ≐ one := (congrGcd (.eqRefl _) e.wk).eqTrans gPm
-          have gm : E ⊢[PRAAx] gcd m P ≐ one := gcd_comm_one hm.wk.wk gPm'
-          exact o.eqTrans (eqb_of_eq gm).eqSymm
+      have b23 : D ⊢[PRAAx] eqb (gcd (quo m p) P) one ≐ eqb (gcd m P) one :=
+        ((congrEqb' (congrGcd e (.eqRefl _)) (.eqRefl _)).eqTrans
+          ((CoprimeModulus.cop_mul_bit hP.wk.wk).eqTrans
+            (mul_eq_of_left_one (eqb_of_eq hc.wk.wk)))).eqSymm
       exact a_alg s1.wk b1 e1 su1 b23
     · -- `p ∤ m`
       let D : List (Fm PTm n) := neg (rem m p ≐ zero) :: C
       have hn : D ⊢[PRAAx] neg (dvd p m) := Prf.hyp0
       have e0 : D ⊢[PRAAx] eqb (rem m p) zero ≐ zero := eqb_of_ne hn
       have gmp : D ⊢[PRAAx] gcd m p ≐ one := gcd_comm_one hm.wk (gcd_prime hp.wk.wk hn)
-      have hPp1 : D ⊢[PRAAx] P * p ≐ succ (pred (P * p)) := pos_mul hP.wk.wk hp1.wk.wk
-      have b13 : D ⊢[PRAAx] eqb (gcd m (P * p)) one ≐ eqb (gcd m P) one := by
-        refine .orE (eqb_cases (gcd m P) one) ?_ ?_
-        · let E : List (Fm PTm n) := (eqb (gcd m P) one ≐ zero) :: D
-          have z : E ⊢[PRAAx] eqb (gcd m P) one ≐ zero := Prf.hyp0
-          have nn : E ⊢[PRAAx] neg (gcd m (P * p) ≐ one) := by
-            refine .impI ?_
-            have g : ((gcd m (P * p) ≐ one) :: E) ⊢[PRAAx] gcd m (P * p) ≐ one := Prf.hyp0
-            have g1 := gcd_comm_one hPp1.wk.wk g
-            have dP : ((gcd m (P * p) ≐ one) :: E) ⊢[PRAAx] dvd P (P * p) :=
-              dvd_of_eq' hP.wk.wk.wk.wk (.eqRefl _)
-            have g2 := coprime_dvd_left hP.wk.wk.wk.wk dP g1
-            have g3 := gcd_comm_one hm.wk.wk.wk g2
-            exact one_ne_zero _ ((eqb_of_eq g3).eqSymm.eqTrans z.wk)
-          exact (eqb_of_ne nn).eqTrans z.eqSymm
-        · let E : List (Fm PTm n) := (eqb (gcd m P) one ≐ one) :: D
-          have o : E ⊢[PRAAx] eqb (gcd m P) one ≐ one := Prf.hyp0
-          have g : E ⊢[PRAAx] gcd m (P * p) ≐ one := coprime_mul hm.wk.wk (eq_of_eqb o) gmp.wk
-          exact (eqb_of_eq g).eqTrans o.eqSymm
+      have b13 : D ⊢[PRAAx] eqb (gcd m (P * p)) one ≐ eqb (gcd m P) one :=
+        (Multiplicative.cop_split hP.wk.wk hp1.wk.wk m).eqSymm.eqTrans
+          ((congrMul (.eqRefl _) (eqb_of_eq gmp)).eqTrans (Common.mul_one_right _))
       exact b_alg e0 b13
 
 /-! ## The sum -/
