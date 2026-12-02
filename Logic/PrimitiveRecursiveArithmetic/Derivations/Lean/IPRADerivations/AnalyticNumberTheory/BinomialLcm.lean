@@ -114,15 +114,16 @@ theorem binom_val {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
     Γ ⊢[PRAAx] val p (cb k) + two * ap2 (sumF qB') (two * k) (pairT p k) ≐
       ap2 (sumF qB') (two * k) (pairT p (two * k)) := by
   have hp2 := prime_two hp
-  have e1 := natEq (val_fact_factor hp (cb_fact k))
-  have f2 := natEq (legendre_fact (Γ := Γ) hp (two * k))
-  have f1 := natEq (legendre_fact (Γ := Γ) hp k)
   have e : Γ ⊢[PRAAx] ap2 (sumF qB') (two * k) (pairT p k) ≐ ap2 (sumF qB') k (pairT p k) := by
     refine (congrAp2 (sumF qB') (by ipra_ring) (.eqRefl _)).eqTrans
       (sum_cut_add qB' k k _ (.allI ?_))
     rw [shift_pairT]
     exact (qB'_at _ _ _).eqTrans (qz (shift_le_two hp2) (le_add_right _ _))
-  ipra_lc -e1 + f2 - 2 * f1 + 2 * natEq e
+  have small := (legendre_fact hp k).eqTrans e.eqSymm
+  refine ((legendre_fact hp (two * k)).eqSymm.eqTrans
+    ((val_fact_factor hp (cb_fact k)).eqTrans
+      ((congrAdd (congrAdd small small) (.eqRefl _)).eqTrans ?_))).eqSymm
+  ipra_ring
 
 /-! ## The upper valuation bound -/
 
@@ -139,23 +140,18 @@ theorem pr_fst {p k e : PTm n} : Γ ⊢[PRAAx] fstT (fstT (pairT (pairT p k) e))
 theorem pr_snd {p k e : PTm n} : Γ ⊢[PRAAx] sndT (fstT (pairT (pairT p k) e)) ≐ k :=
   Prf.sndE (fst_pair _ _)
 
+private theorem packed_quo {p k e j a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] quo a (pw (fstT (fstT (pairT (pairT p k) e))) (succ j)) ≐ quo b (pw p (succ j)) :=
+  congrAp2 quoF h (Combinatorics.BinomialTheorem.congrPw pr_fst (.eqRefl _))
+
 theorem hB_at (j p k e : PTm n) :
     Γ ⊢[PRAAx] inst2 hB j (pairT (pairT p k) e) ≐ quo (two * k) (pw p (succ j)) := by
-  have h : inst2 hB j (pairT (pairT p k) e) =
-      quo (two * sndT (fstT (pairT (pairT p k) e))) (pw (fstT (fstT (pairT (pairT p k) e))) (succ j)) := by
-    simp [inst2]
-  rw [h]
-  exact congrAp2 quoF (congrMul (.eqRefl _) pr_snd) (Combinatorics.BinomialTheorem.congrPw pr_fst (.eqRefl _))
+  simpa [inst2] using packed_quo (p := p) (k := k) (e := e) (j := j) (congrMul (.eqRefl two) pr_snd)
 
 theorem gB_at (j p k e : PTm n) :
     Γ ⊢[PRAAx] inst2 gB j (pairT (pairT p k) e) ≐ two * quo k (pw p (succ j)) + sg (monus e j) := by
-  have h : inst2 gB j (pairT (pairT p k) e) =
-      two * quo (sndT (fstT (pairT (pairT p k) e))) (pw (fstT (fstT (pairT (pairT p k) e))) (succ j)) +
-        sg (monus (sndT (pairT (pairT p k) e)) j) := by
-    simp [inst2]
-  rw [h]
-  exact congrAdd (congrMul (.eqRefl _) (congrAp2 quoF pr_snd (Combinatorics.BinomialTheorem.congrPw pr_fst (.eqRefl _))))
-    (congrSg (congrMonus (snd_pair _ _) (.eqRefl _)))
+  simpa [inst2] using congrAdd (congrMul (.eqRefl two) (packed_quo (p := p) (j := j) pr_snd))
+    (congrSg (congrMonus (snd_pair (pairT p k) e) (.eqRefl j)))
 
 theorem inst2_tB (j x : PTm n) : inst2 tB j x = two * inst2 qB' j x := by simp [inst2]
 
@@ -314,13 +310,8 @@ abbrev g2B : PTm 2 := two * quo (sndT (fstT (var 1))) (pw (fstT (fstT (var 1))) 
 
 theorem g2B_at (j p k c : PTm n) :
     Γ ⊢[PRAAx] inst2 g2B j (pairT (pairT p k) c) ≐ two * quo k (pw p (succ j)) + eqb c j := by
-  have h : inst2 g2B j (pairT (pairT p k) c) =
-      two * quo (sndT (fstT (pairT (pairT p k) c))) (pw (fstT (fstT (pairT (pairT p k) c))) (succ j)) +
-        eqb (sndT (pairT (pairT p k) c)) j := by
-    simp [inst2]
-  rw [h]
-  exact congrAdd (congrMul (.eqRefl _) (congrAp2 quoF pr_snd (Combinatorics.BinomialTheorem.congrPw pr_fst (.eqRefl _))))
-    (congrEqb' (snd_pair _ _) (.eqRefl _))
+  simpa [inst2] using congrAdd (congrMul (.eqRefl two) (packed_quo (p := p) (j := j) pr_snd))
+    (congrEqb' (snd_pair (pairT p k) c) (.eqRefl j))
 
 /-- The pointwise lower bound `2⌊k/q^{j+1}⌋ + [V − 1 = j] ≤ ⌊2k/q^{j+1}⌋` when `k < q^V ≤ 2k`, `V ≥ 1`. -/
 theorem low_pt {q k j V : PTm n} (hq2 : Γ ⊢[PRAAx] le two q) (ep : Γ ⊢[PRAAx] V ≐ succ (pred V))

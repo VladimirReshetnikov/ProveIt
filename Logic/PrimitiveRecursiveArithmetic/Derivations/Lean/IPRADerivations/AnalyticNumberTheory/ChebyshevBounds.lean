@@ -25,7 +25,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_dvd one_le_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos lcmu_dvd lcmu_succ lcmu_zero lcm_valuation
-  prime_le_of_val_pos val_le_of_lt_pow le_val_of_pow_le)
+  val_zero_of_lt_prime val_le_of_lt_pow le_val_of_pow_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le Pw PE cB XE val_PE inst2_XE inst2_cB
   window_dvd central_dvd_lcm PE_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
@@ -68,11 +68,11 @@ theorem val_double {q k : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
   have cutoff : Γ ⊢[PRAAx] lt (two * k) (pw q (succ (succ (val q (lcmu k))))) :=
     lt_of_lt_of_le (le_of_eq_add (d := one) (by ipra_ring) : Γ ⊢[PRAAx] lt (two * k) (succ k * two))
       (le_congr (.eqRefl _) (pw_succ _ _).eqSymm (le_mul_mono B2 (prime_two hq)))
-  refine .orE (zero_or_succ (val q (lcmu (two * k)))) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)) ?_
-  let C : List (Fm PTm n) := (val q (lcmu (two * k)) ≐ succ (pred (val q (lcmu (two * k))))) :: Γ
-  have Ep : C ⊢[PRAAx] val q (lcmu (two * k)) ≐ succ (pred (val q (lcmu (two * k)))) := Prf.hyp0
-  have s1 : C ⊢[PRAAx] sg (monus (succ (two * k)) q) ≐ one :=
-    sg_lt (Order.succ_le_succ (prime_le_of_val_pos hq.wk Ep))
+  refine .orE (lt_or_le (two * k) q) ?_ ?_
+  · exact le_congr (val_zero_of_lt_prime hq.wk Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
+  let C : List (Fm PTm n) := le q (two * k) :: Γ
+  have hqk : C ⊢[PRAAx] le q (two * k) := Prf.hyp0
+  have s1 := sg_lt (Order.succ_le_succ hqk)
   have rhs : C ⊢[PRAAx] val q (lcmu k) + (isP q * sg (monus (pw q (val q (lcmu (two * k)))) k)) *
       sg (monus (succ (two * k)) q) ≐ val q (lcmu k) + sg (monus (pw q (val q (lcmu (two * k)))) k) :=
     congrAdd (.eqRefl _) ((congrMul ((congrMul (isP_of_prime hq.wk) (.eqRefl _)).eqTrans (one_mul _)) s1).eqTrans
