@@ -23,8 +23,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_dvd one_le_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos lcmu_dvd lcmu_succ lcmu_zero lcm_valuation
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (one_le_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu lcmu_pos lcmu_succ lcmu_zero lcm_valuation
   val_zero_of_lt_prime val_le_of_lt_pow le_val_of_pow_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le Pw PE cB XE val_PE inst2_XE inst2_cB
   window_dvd central_dvd_lcm PE_pos)
@@ -39,24 +39,19 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Monotonicity of `lcm(1, …, N)` -/
 
-theorem lcmu_dvd_add (a d : PTm n) : Γ ⊢[PRAAx] dvd (lcmu a) (lcmu (a + d)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (dvd (lcmu (Syn.shift a)) (lcmu (Syn.shift a + var 0))) := by
-    ipra_qfind (trivial) [subst_dvd, subst_ap2]
-    · exact (congrAp2 remF (congrAp2 LcmUpto.lcmuF (add_zero _) (.eqRefl _)) (.eqRefl _)).eqTrans (dvd_self' (lcmu_pos a))
-    · let D : List (Fm PTm (n + 1)) := dvd (lcmu (Syn.shift a)) (lcmu (Syn.shift a + var 0)) :: Γ.map Fm.shift
-      have h2 := Prf.andE₁ (lcmu_dvd (Γ := D) (Syn.shift a + var 0))
-      have e : D ⊢[PRAAx] lcmu (Syn.shift a + succ (var 0)) ≐ lcmu (succ (Syn.shift a + var 0)) :=
-        congrAp2 LcmUpto.lcmuF (add_succ _ _) (.eqRefl _)
-      exact (congrAp2 remF e (.eqRefl _)).eqTrans (dvd_trans' (lcmu_pos _) (lcmu_pos _) Prf.hyp0 h2)
-  have h := Prf.allE d hall
-  simp only [subst_dvd, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] at h
-  exact h
+private theorem lcmu_dvd_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] dvd (lcmu a) (lcmu b) := by
+  refine dvd_of_all_val_le (lcmu_pos a) (lcmu_pos b) (.allI (.impI ?_))
+  have hp := prime_of_isP (Prf.hyp0 (Γ := Γ.map Fm.shift) (φ := isP (var 0) ≐ one))
+  have cutoff := (lcm_valuation hp (Syn.shift b)).andE₂
+  simpa [Syn.shift] using val_le_of_lt_pow hp (lt_of_le_of_lt (Order.shift_le h).wk cutoff)
+
+theorem lcmu_dvd_add (a d : PTm n) : Γ ⊢[PRAAx] dvd (lcmu a) (lcmu (a + d)) :=
+  lcmu_dvd_of_le (le_add_right a d)
 
 /-- `lcm(1, …, a) ≤ lcm(1, …, b)` for `a ≤ b`. -/
 theorem lcmu_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (lcmu a) (lcmu b) :=
-  dvd_le' (lcmu_pos a) ((congrAp2 remF (congrAp2 LcmUpto.lcmuF (eq_add_of_le h) (.eqRefl _)) (.eqRefl _)).eqTrans
-    (lcmu_dvd_add a _)) (lcmu_pos b)
+  dvd_le' (lcmu_pos a) (lcmu_dvd_of_le h) (lcmu_pos b)
 
 /-! ## The doubling bound -/
 
