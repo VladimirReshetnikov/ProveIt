@@ -1,0 +1,77 @@
+\section{Geometry and finite numerical diagnostics}
+\label{sec:tensor_diagnostics}
+
+Figure~\ref{fig:densities} displays the two different rank-weighted
+probability densities proved above. Coordinates in this picture are
+reciprocal-arm parameters of the optimal spectral price, rather than
+unscaled matrix dimensions. A probability density is stated with respect to
+\(dw_1dw_2\), where \(w_3=1-w_1-w_2\); the equilateral drawing is
+only a convenient view of that coordinate simplex.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/optimal_shape_densities.pdf}
+\caption{The unique macroscopic laws of asymptotically optimal workloads.
+Left: individual log-rank cap, density \(\rho/V\). Right: dimension cap,
+density \(\rho/(sW)\). Both measures assign zero mass to the boundary.
+Weights refer to individual asymptotic rank, not to an unweighted count
+of different matrix shapes.}
+\label{fig:densities}
+\end{figure}
+
+For the first cap, the finite lower construction uses an interior cutoff
+\(\Delta_\delta\). Its limiting coefficient is \(V_\delta/\pi\), which
+increases to the sharp coefficient as \(\delta\) decreases. Selected
+quadrature values are
+\begin{center}
+\begin{tabular}{@{}rr@{}}
+\toprule
+Cutoff \(\delta\) & \(V_\delta/\pi\)\\
+\midrule
+0.100 & 0.04657648220\\
+0.050 & 0.06494615397\\
+0.020 & 0.07508171389\\
+0.010 & 0.07777066921\\
+0.005 & 0.07881757997\\
+0.002 & 0.07927608243\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact limiting value is \(3\log2-2=0.07944154168\ldots\).
+These decimal values illustrate the proved integral formulas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.76\textwidth]{figures/gaussian_response_diagnostic.pdf}
+\caption{A finite-price search and local numerical optimization for the
+continuous truncated workload. The vertical quantity is the largest
+normalized response found, multiplied by \(LV_\delta/\pi\); the theorem
+predicts limit one at each fixed cutoff. These searches are diagnostics,
+not certified global maximizations, and their reciprocals are not proved
+finite-cap gain bounds.}
+\label{fig:localization}
+\end{figure}
+
+The boundary is quantitatively important at finite cap. For example, at a
+small fixed cutoff a coordinate price can dominate well after the central
+Gaussian approximation has become accurate. Figure~\ref{fig:localization}
+includes coordinate prices and very near-boundary candidates to make this
+visible. The analytic boundary estimates in the proofs cover every price;
+the numerical plot is not being used to infer that coverage.
+
+The verification script independently integrates both metric areas and
+checks the algebraic identities used in their closed-form evaluations.
+The Gaussian normalizations, the use of natural logarithms, and the choice
+of \(dw_1dw_2\) rather than three-dimensional surface area are all made
+explicit to prevent otherwise easy constant-factor mistakes.
+
+\subsection{Questions that remain open}
+The results determine the unrestricted finite-batch supremum to first
+order. They do not determine the sharp law when the number of terms is
+constrained to be a fixed multiple of \(L\), or the second-order term in
+either cap. A weakly convergent distribution alone need not attain the
+optimum: its points may cluster on the \(L^{-1/2}\) scale and create a
+larger price response. Quantitative stability at that scale, minimal
+multiplicity constructions, and explicit near-optimal bilinear circuits
+remain separate problems. No such conclusion is needed for the theorems
+proved here.

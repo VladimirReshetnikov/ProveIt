@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype,graphicx,xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{bookmark}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Sharp asymptotic complexity consequences}
+\fancyhead[R]{\small ProveIt research derivation}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Input}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\diag}{\operatorname{diag}}
+\hypersetup{pdftitle={Sharp amortization constants and certified polynomial-time stochastic games},pdfauthor={AI-assisted research derivation},pdfsubject={New deductions from the ProveIt theorem collection, with explicit imported premises}}
+\title{\vspace{-1.2em}\textbf{Sharp amortization constants and certified\break polynomial-time stochastic games}\\[0.6em]
+\large Two advances in asymptotic complexity\break derived from the ProveIt theorem collection}
+\author{Research report with full proofs and reproducible checks}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Taking the claimed results of the specified ProveIt collection as premises,
+we derive two independent sets of complexity results. First, for arbitrary
+finite heterogeneous batches of matrix multiplication tensors, the maximal
+ratio between the sum of the individual asymptotic ranks and the joint
+asymptotic rank is
+\((3\log2-2)L+o(L)\) when each individual log rank is at most \(L\).
+When every matrix dimension is at most \(N\), the exact answer is
+\(\bigl(\frac34-\frac{9\sqrt3}{8\pi}\bigr)\log N+o(\log N)\).
+These constants refine a catalogued order-of-growth theorem and settle its
+explicit leading-constant question. We identify the unique rank-weighted
+limiting shape law and prove saturation of the individual rank cap.
+The proofs use Gaussian localization on a curved spectral region, explicit
+control of its boundary, and finite integer realizations.
+
+Second, the catalogued max-norm contraction algorithm implies deterministic
+\(\poly(B,k)\)-bit-time computation of \(2^{-k}\)-accurate values and
+stationary strategies for irreducible concurrent mean-payoff games of input
+length \(B\). The result extends to games with a common recurrent reference
+state, allowing exponentially long transients. Outputs include rational
+gain--bias certificates with polynomial verification cost and pathwise
+guarantees against arbitrary behavioral opponents. This transfer uses the
+logarithm of a hitting-time bound, rather than its numerical size.
+
+The new deductions are proved here. The imported sum formula and contraction
+algorithm are explicitly isolated and accepted as requested. Code checks
+algebraic identities, quadrature diagnostics, structural recognition and
+exact rational certificates; it does not implement the imported solvers or
+constitute a Lean formalization.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Results, significance and dependency boundary}
+\label{sec:overview}
+
+\subsection{The research question and source snapshot}
+The supplied repository is inspected at ProveIt commit
+\begin{center}\small\texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}.\end{center}
+We inspected the research packages and the \texttt{web} directory, then
+compared the proposed results with the relevant statements, proofs and open
+questions. The external OpenAI inputs are pinned to
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+The accompanying source manifest records paths, blob identifiers and hashes.
+
+As instructed, the claimed source theorems are accepted as premises.
+The new arguments are mathematical proofs, with computational checks
+serving as additional error detection.
+
+\subsection{First advance: exact constants and an optimal shape law}
+For a field \(F\), let \(T(A,B,C)=\MM_F(A,B,C)\) denote the tensor for
+the bilinear map multiplying an \(A\times B\) matrix by a \(B\times C\)
+matrix. Its asymptotic rank is
+\[
+ \ar_F(T)=\lim_{q\to\infty}\mathrm R_F(T^{\otimes q})^{1/q}.
+\]
+Here tensor rank counts scalar multiplications of linear forms in a
+separated decomposition; the limit is the usual asymptotic tensor-power rate.
+For a nonempty finite list \(\mathcal B=(T_1,\ldots,T_m)\), define
+\[
+ \mathcal G_F(\mathcal B)=
+ \frac{\sum_i\ar_F(T_i)}{\ar_F(\bigoplus_iT_i)}.
+\]
+Repeated shapes are allowed and the list length may grow with the cap.
+All logarithms used in the tensor results are natural.
+
+The catalogued \emph{heterogeneous matrix batches} package proves
+\(\mathcal G=\Theta(\min\{m,1+L\})\) in the worst case under an
+individual log-rank cap \(L\), and explicitly asks for the leading constant
+and the optimal shape distribution~\cite{batches}. We prove
+\begin{align}
+ \sup_{\mathcal B:\,\log\ar_F(T_i)\le L}\mathcal G_F(\mathcal B)
+   &=(3\log2-2)L+o(L),\label{eq:headline_rank}\\
+ \sup_{\mathcal B:\,A_i,B_i,C_i\le N}\mathcal G_F(\mathcal B)
+   &=\left(\frac34-\frac{9\sqrt3}{8\pi}\right)\log N
+       +o(\log N).\label{eq:headline_dim}
+\end{align}
+The constants are approximately \(0.07944154168\) and
+\(0.12975499265\), respectively. Under the input formula these conclusions
+are identical over every field.
+
+The shape distribution is also rigid. In reciprocal-arm coordinates
+\(w=(w_1,w_2,w_3)\), \(w_j\ge0\), \(\sum_jw_j=1\), the unique
+limiting rank-weighted shape density for \eqref{eq:headline_rank} is
+\[
+ \frac1{\pi(3\log2-2)}
+ \frac{\sqrt{w_1w_2w_3}}{(1-w_1)(1-w_2)(1-w_3)}\,dw_1dw_2.
+\]
+For any asymptotically optimal sequence, almost all its individual-rank
+weight must have log rank \((1-o(1))L\). Boundary concentration and a
+uniform rank-weighted distribution in the \(w\) coordinates are therefore
+excluded from asymptotic optimality.
+
+These are exact asymptotic statements about an invariant, not a one-shot
+runtime claim for multiplying a batch. For a fixed batch with
+\(S=\sum_i\ar_F(T_i)\) and \(T_\oplus=\bigoplus_iT_i\), the precise
+operational interpretation is
+\begin{equation}\label{eq:power_interpretation}
+ \lim_{q\to\infty}
+ \left(\frac{S^q}{\mathrm R_F(T_\oplus^{\otimes q})}\right)^{1/q}
+ =\mathcal G_F(\mathcal B).
+\end{equation}
+The numerator is an independent-rate benchmark. It is not the sum of
+optimal ranks of the heterogeneous tensor products inside that power.
+
+\subsection{Second advance: mean payoff with polynomial accuracy cost}
+In a concurrent stochastic game, Max and Min choose their actions
+simultaneously at every state. The next state is sampled from the selected
+rational transition row, and Max receives a rational reward. The objective
+is the limiting average reward over an infinite play. Let \(B\) be the
+binary input length and \(k\) the requested number of accuracy bits.
+
+Assuming the catalogued contraction theorem~\cite{OAILP}, we prove a
+deterministic \(\poly(B,k)\)-time algorithm for the class in which every
+pure stationary action-pair selection induces an irreducible Markov chain.
+The algorithm also recognizes this condition in polynomial time. More
+generally, it suffices that one state belongs to the unique recurrent class
+of every pure stationary selection. This larger class is also polynomially
+recognizable and permits transient states.
+
+The output consists of a common value interval \([\ell,u]\) of width at
+most \(2^{-k}\), rational stationary strategies, and a rational vector
+\(h\) making the following one-step inequalities explicit:
+\[
+ \mathbb E_\sigma[r+h(\text{next})\mid i,b]\ge h_i+\ell,
+ \qquad
+ \mathbb E_\tau[r+h(\text{next})\mid i,a]\le h_i+u.
+\]
+They are checked for each state and each pure action of the opponent.
+Telescoping and a martingale argument convert them into almost-sure lower
+and upper mean-payoff guarantees against every behavioral opponent.
+
+The main complexity improvement is polynomial dependence on the full
+binary input, including tiny transition probabilities, together with
+polynomial dependence on \(k=\log_2(1/\epsilon)\). The 2023 relative
+iteration result already has logarithmic accuracy dependence, with a
+probability-dependent prefactor~\cite{AGNT23}; that distinction matters.
+Our derivation uses a discount gap whose inverse may be exponential,
+while the imported contraction algorithm depends only on its logarithm.
+The algorithm is not claimed to be strongly polynomial or to decide exact
+comparison with a rational threshold.
+
+\subsection{Which conclusions use which premises}
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.33\textwidth}>{\raggedright\arraybackslash}p{.36\textwidth}@{}}
+\toprule
+New conclusion & Accepted source input & New argument here\\
+\midrule
+Exact batching constants & Exact matrix asymptotic sum formula
+\cite{sumformula}; geometric coordinates from \cite{batches}
+& Two-sided Gaussian localization, boundary control, integer realization,
+and two exact metric-area integrals\\[.4em]
+Unique shape law & The same sum formula & Test-function domination,
+boundary tightness and cap saturation\\[.4em]
+Certified mean-payoff approximation & Max-norm contraction algorithm
+\cite{OAILP} & Polynomial recognition, uniform hitting bounds,
+discount-to-bias conversion and pathwise certificates\\
+\bottomrule
+\end{tabular}
+\end{center}
+No implication between the tensor premise and the game premise is needed.
+The game proof uses ordinary rational linear programming, so it does not
+require the separate strongly polynomial LP assertion of its source.
+
+\clearpage
+\part{Exact amortization and rigidity for matrix batches}
+\input{sections/sharp_constant}
+\input{sections/rigidity}
+\input{sections/dimension_cap}
+\input{sections/tensor_diagnostics}
+
+\clearpage
+\part{Certified polynomial-time mean-payoff approximation}
+\input{sections/ergodic_games}
+
+\clearpage
+\part{Verification, provenance and formalization}
+\input{sections/verification}
+
+\begin{thebibliography}{20}
+\bibitem{catalog} V. Reshetnikov, \emph{ProveIt theorem collection},
+snapshot specified in Section~\ref{sec:overview}, inspected December 2, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems}{Pinned catalog},
+including its \texttt{web} subdirectory.
+
+\bibitem{sumformula} ProveIt research package,
+\emph{The exact asymptotic sum formula for matrix multiplication},
+December 1, 2026, Theorem 1.2.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{batches} ProveIt research package,
+\emph{Sharp logarithmic amortization for heterogeneous matrix multiplication
+batches: optimal spectral discretization and a fully polynomial approximation
+scheme}, December 2, 2026, especially the loss identity and further questions.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/heterogeneous_matrix_batches/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{geometry} OpenAI mathematical manuscript collection,
+\emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026, family 379.1.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Pinned web-catalog statement}.
+
+\bibitem{matrixscope} OpenAI mathematical manuscript collection,
+exact rectangular matrix exponent, family 107/379 formalization scope,
+upstream snapshot specified in Section~\ref{sec:overview}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{Scope note}.
+The tensor results in this paper import the stronger sum formula directly.
+
+\bibitem{OAILP} OpenAI mathematical manuscript collection,
+\emph{Strongly polynomial linear programming}, November 24, 2026,
+Theorem \texttt{thm:contraction}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strongly-polynomial-linear-programming-November-24-2026/build/contractions.tex}{Pinned contraction source};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/openai/theoretical-computer-science/380-strongly-polynomial-time-linear/380.1-strongly-polynomial-linear-programming.md}{web-catalog statement}.
+
+\bibitem{ProveItShapley} ProveIt research package,
+\emph{Model checking, max-plus systems, Shapley games and shortest paths
+below \(n^{5/2}\)}, December 1, 2026, section on Shapley's concurrent games.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/model_checking_tropical_shapley_apsp_2026-12-01/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{CIJ14} K. Chatterjee and R. Ibsen-Jensen,
+\emph{The complexity of ergodic mean-payoff games}, 2014.
+\href{https://arxiv.org/abs/1404.5734}{arXiv:1404.5734}.
+
+\bibitem{AGNT23} M. Akian, S. Gaubert, U. Naepels and B. Terver,
+\emph{Solving irreducible stochastic mean-payoff games and entropy games by
+relative Krasnoselskii--Mann iteration}, MFCS 2023, LIPIcs 272,
+10:1--10:15.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2023.10}{doi:10.4230/LIPIcs.MFCS.2023.10}.
+
+\bibitem{AlmanLi26} J. Alman and B. Li,
+\emph{Asymptotic rank speedup theorems, revisited}, CCC 2026,
+LIPIcs 383, article 36.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2026.36}{doi:10.4230/LIPIcs.CCC.2026.36}.
+General background on direct sums and asymptotic-rank speedups;
+not a premise for the new constants.
+\end{thebibliography}
+\end{document}

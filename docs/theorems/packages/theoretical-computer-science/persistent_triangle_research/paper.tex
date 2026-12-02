@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.00in,right=1.00in,top=0.92in,bottom=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}\lhead{\small\scshape Research note}\rhead{\small Persistent sparse products}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\N}{\mathcal N}
+\newcommand{\wc}{\mathsf{TC}}
+\newcommand{\spq}{\mathsf{SPQ}}
+\newcommand{\pv}{\mathsf{PV}}
+\newcommand{\dt}{\mathsf{DT}}
+\title{\textbf{The static complexity of fully persistent sparse products}\\[5pt]\large Cross-version dot products, dynamic triangle traces, and an exponent of $18/13$}
+\author{Independent research note for the ProveIt collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic, near-linear-size reduction from offline sparse matrix-product queries across two independently branching version histories to a single static masked matrix product. The reduction does not materialize any historical matrix. It handles additions, deletions, signed polynomial-magnitude integer assignments, arbitrary pairs of historical versions, and independent time-window restrictions. Static per-edge triangle counting, offline fully dynamic triangle traces, and even insert-only triangle traces starting from the empty graph are consequently equivalent at the level of polynomial time exponents. Assuming the catalogued complex matrix-multiplication rank-exponent bound $\omega\leq 9/4$, we obtain deterministic exact word-RAM time $O_\epsilon(N^{18/13+\epsilon})$ for all these offline tasks, where $N$ measures the input history, initial nonzeros and requested answers. For graphs with at most $m$ simultaneously active edges, batches of $m$ known updates cost $O_\epsilon(m^{18/13+\epsilon})$, or amortized $O_\epsilon(m^{5/13+\epsilon})$ per update. Separately, the catalogued thin-product data structure yields subquadratic preprocessing and sublinear-in-inner-dimension adaptive cross-version entry queries, once the histories are fixed. All reductions are proved explicitly; the numerical exponent is conditional on the cited catalogued result. The included exact reference implementation tests the identities, not the high-performance arithmetic kernel.
+\end{abstract}
+
+\section{Results and scope}
+
+The key observation is that a sparse coefficient's lifetime can be written as a sum over disjoint nodes of a binary interval tree. At any version, only a root-to-leaf chain matters. Tagging the \emph{outer} indices of the two matrices by the appropriate interval nodes makes these sums compatible with ordinary matrix multiplication. The middle index remains untagged. A cross-version dot product is then a sum of only $O(\log^2 N)$ ordinary product entries, regardless of how large the historical matrices are.
+
+For a rooted version tree, write $A^{(u)}$ for the sparse matrix at version $u$. The two histories may be entirely independent. Given a query $(i,j,u,v)$, the requested integer is
+\begin{equation}\label{eq:query}
+ Q(i,j,u,v)=\sum_k A^{(u)}_{ik} B^{(v)}_{kj}.
+\end{equation}
+An assignment at a node changes a single entry from its value at the parent, or from the value after preceding assignments at the same node. Initial matrices are encoded as assignments at the root. A zero assignment removes an entry. We allow repeated assignments, negative integers and assignments that leave an entry unchanged. All the queries and histories are available to the offline algorithm.
+
+\begin{theorem}[Main reduction and exponent]\label{thm:main}
+Let $N\ge 2$ be the total number of version nodes, initial nonzeros, assignment records, and queries in two sparse histories. Identifiers and assigned integers are of magnitude $N^{O(1)}$ (the exponent is fixed). In deterministic $\softO(N)$ time, all requests \eqref{eq:query} can be reduced to a single static integer masked product with $O(N\log N)$ nonzero input entries in total and at most $O(N\log^2 N)$ distinct requested output entries. Its values can be decoded in $O(N\log^2 N)$ arithmetic operations. The integer magnitudes remain polynomially bounded.
+
+Assuming the catalogued rank-exponent result \cite{mm}, for every $\epsilon>0$ the original requests can be answered exactly in $O_\epsilon(N^{18/13+\epsilon})$ deterministic word operations.
+\end{theorem}
+
+\begin{theorem}[Fine-grained equivalence]\label{thm:equiv}
+The following four problems have the same deterministic polynomial time exponent, in the sense of Definition~\ref{def:exponent}:
+\begin{enumerate}
+\item unweighted per-edge triangle counting in a simple undirected graph;
+\item static masked sparse integer matrix-product queries;
+\item offline cross-version queries \eqref{eq:query} for two rooted sparse histories;
+\item offline exact triangle counts after each single-edge insertion or deletion, given the initial simple graph and the whole legal update sequence.
+\end{enumerate}
+The equivalence continues to hold if the last problem is allowed signed polynomially bounded edge weights and assignments, and if the third problem is restricted to ordinary time lines with queries at the same time in both operands. The equivalence also includes insert-only triangle traces starting from the empty graph. In the reverse reduction, first build a bipartite graph, then insert the query edges without any deletions.
+\end{theorem}
+
+Theorem~\ref{thm:equiv} does not assert that $18/13$ is optimal. It says that the offline persistence and update requirements do not themselves impose a larger exponent than static per-edge counting. Any future improvement to the latter automatically transfers. The reduction is independent of the truth of the new matrix-multiplication bound.
+
+\begin{center}
+\begin{tabular}{@{}p{0.50\linewidth}p{0.41\linewidth}@{}}
+\toprule
+Problem or regime & Deterministic bound from this work \\
+\midrule
+Static per-edge triangle counts & $O_\epsilon(N^{18/13+\epsilon})$ \\
+Two independent branching histories & $O_\epsilon(N^{18/13+\epsilon})$ \\
+Independent time windows of edge events & $O_\epsilon(N^{18/13+\epsilon})$ \\
+Fully dynamic or insert-only triangle trace & $O_\epsilon(N^{18/13+\epsilon})$ \\
+Offline batches, at most $m$ active edges & $O_\epsilon(m^{5/13+\epsilon})$ amortized/update \\
+Fixed thin histories, $2\le D\le N^{1/18}$ & $\softO(N^2/D^{0.063})$ preprocessing; $\softO(D^{0.437})$ per online query \\
+\bottomrule
+\end{tabular}
+\end{center}
+All rows use the respective catalogued assumptions; the first row is a baseline, not claimed as a new static algorithm. In the fifth row batches contain $\Theta(m)$ updates, with the qualifications of Corollary~\ref{cor:batch}. The sixth row uses the independent Anthropic thin-product theorem \cite{thin}, not the $9/4$ theorem.
+
+\section{Computational model and the static oracle}
+
+We use a deterministic word RAM with $O(\log N)$-bit words (a sufficiently large constant factor), integer addition, multiplication, division, comparisons and indexed memory. Polynomially bounded integers, including intermediate output integers, fit in a constant number of words. Sorting and balanced search trees may replace hashing at polylogarithmic overhead. All coordinate identifiers can be compressed to consecutive indices, and unused coordinates never need be enumerated. We use $\softO$ to suppress factors polynomial in $\log(N+2)$. Constants may depend on the fixed magnitude exponent and on any stated accuracy parameter.
+
+\begin{definition}[Static problem and exponent]\label{def:exponent}
+The problem $\spq$ takes two sparse integer matrices $X,Y$ and a list $W$ of requested pairs $(i,j)$, and returns $(XY)_{ij}$ for every pair in the list. Its size is $M=2+\nnz(X)+\nnz(Y)+|W|$, including explicit labels if they are supplied. Isolated labels may be discarded. Define a problem's polynomial time exponent as the infimum of the real $a\ge 1$ such that for every $\eta>0$ there exists a deterministic algorithm using $O_\eta(N^{a+\eta})$ word operations for inputs of size $N$. For polynomially bounded integer inputs, the algorithm may depend on the fixed magnitude exponent. Near-linear size and polylogarithmically many calls preserve this notion of exponent.
+\end{definition}
+
+\begin{lemma}[Static sparse masked multiplication]\label{lem:static}
+If square integer matrices of side $h$ with polynomially bounded entries can be multiplied in $O_\eta(h^{\alpha+\eta}\operatorname{polylog} M)$ word operations, for fixed $\alpha\ge2$, then $\spq$ has exponent at most $2\alpha/(\alpha+1)$. Here the entries may be polynomially bounded in $M$ rather than in $h$; the words and the logarithms refer to $M$.
+\end{lemma}
+\begin{proof}
+Let $S=\nnz(X)+\nnz(Y)$ and choose a degree threshold $d\ge1$. Build sorted sparse row lists of $X$, column lists of $Y$, and middle-coordinate incidence lists. Deduplicate $W$ and retain an output map. For a requested $(i,j)$ such that row $i$ or column $j$ has at most $d$ nonzeros, enumerate the smaller list and look up the other entries; this costs $\softO(|W|d)$.
+
+At most $S/d$ rows and at most $S/d$ columns have degree exceeding $d$. Restrict attention to these heavy endpoints and their queried pairs. For each middle index $k$ whose total degree in the two restricted incidence lists is at most $d$, enumerate pairs of incident heavy endpoints. If their list lengths are $a_k,b_k$, then $a_kb_k\le d(a_k+b_k)$; summing gives at most $Sd$ pairs. For each pair in the query map add $X_{ik}Y_{kj}$. A middle index with degree exceeding $d$ is heavy; there are at most $S/d$ such indices. Form the two dense submatrices on heavy rows, heavy middle indices and heavy columns, padding to square side $h\le\lceil M/d\rceil$. Multiply and add the requested heavy-middle contributions. Every middle index has been assigned to precisely one case. The total time is
+\begin{equation}\label{eq:staticbound}
+ \softO(Md)+O_\eta\big((1+M/d)^{\alpha+\eta}\operatorname{polylog}M\big).
+\end{equation}
+The dense arrays cost $O((1+M/d)^2)$ to construct and read, which is absorbed. Setting $d=\lceil M^{(\alpha-1)/(\alpha+1)}\rceil$ balances the exponents at $2\alpha/(\alpha+1)$, since $1+(\alpha-1)/(\alpha+1)=2\alpha/(\alpha+1)$. Take $\eta$ small enough and absorb logarithms into an arbitrary exponent slack.
+\end{proof}
+
+\subsection{Why the complex rank bound suffices on a word RAM}
+The catalogued theorem \cite{mm} is an arithmetic theorem over $\mathbb C$. It is not by itself a word-time assertion. We use the stronger exact-rank statement proved in the source (proof of its main theorem and following remark, lines 652--697 of its \LaTeX{} source), as follows.
+
+\begin{lemma}[Fixed algebraic kernel, modular execution]\label{lem:word}
+Assume that the complex exact-rank exponent of square matrix multiplication is at most $\alpha$. For every $\eta>0$, exact square multiplication of integer matrices of side $h\le M$ and entry magnitude at most $M^C$ costs $O_{C,\eta}(h^{\alpha+\eta}\operatorname{polylog}M)$ deterministic word operations. In particular no uniform bound over varying finite fields needs to be assumed.
+\end{lemma}
+\begin{proof}
+Fix $\eta>0$. The exact-rank exponent gives a fixed integer $b\ge2$ and a bilinear formula with $r<b^{\alpha+\eta/2}$ scalar products for side $b$. The rank identities are finitely many polynomial equations with integer coefficients. Their complex solvability implies solvability over $\overline{\mathbb Q}$ by the Nullstellensatz, as also noted in \cite{mm}. All coefficients lie in one fixed number field $K$. By the primitive element theorem and scaling, write $K=\mathbb Q(\theta)$ with $\theta$ an algebraic integer. Write $f\in\Z[z]$ for its monic minimal polynomial. A fixed positive integer $D_0$ clears all denominators when the coefficients are written in the power basis. Thus they lie in $R=\Z[\theta,1/D_0]$.
+
+Fix a prime $p$ not dividing $D_0$. For a particular input choose $e$ such that $p^e>2M^{2C+1}+1$, with $e=O(\log M)$. The map
+\[
+ R\longrightarrow R_e=(\Z/p^e\Z)[z]/(f(z))
+\]
+sends $\theta$ to the residue of $z$ and uses the inverse of $D_0$ modulo $p^e$. This map exists: monicity of $f$ identifies $\Z[\theta]$ with $\Z[z]/(f)$, and the denominators are units in $R_e$. The exact bilinear identities survive the map. The quotient need not be a field, since no divisions by input-dependent quantities occur. Its fixed-degree power basis represents each element by a constant number of $O(\log M)$-bit words. Addition and multiplication, with reduction modulo $f$ and $p^e$, use a constant number of elementary word operations. Preparation of the modulus and constants is polylogarithmic.
+
+Use the fixed bilinear formula recursively on blocks, padding to the next power of $b$. Its identities hold for blocks because coefficients are central and products preserve left/right order. The recurrence is $T(h)\le rT(h/b)+O((h/b)^2)$ with fixed constants, so $T(h)=O(h^{\alpha+\eta})$ (the borderline $r=b^2$ incurs only a logarithm). Input integers embed as constant residue classes. The output identity implies that all nonconstant coefficients vanish modulo $p^e$, and the constant coefficient is the residue of the true integer entry. The true entry has absolute value at most $hM^{2C}\le M^{2C+1}$, so centered residue decoding is unique. This proves the claimed bound. The chosen bilinear formula, field, and prime are fixed for each accuracy parameter; their existence does not give a practically efficient small kernel.
+\end{proof}
+
+From \cite{mm} we may take $\alpha=9/4$. Thus the degree threshold in Lemma~\ref{lem:static} can be taken to be $M^{5/13}$ and the dense side is $O(M^{8/13})$:
+\[
+ 1+\frac5{13}=\frac94\cdot\frac8{13}=\frac{18}{13}.
+\]
+For comparison, using $\alpha=3$ would give $3/2$. The improvement $3/2-18/13=3/26$ is a polynomial saving. The word-model proof is important when signed integers are aggregated across histories rather than supplied as exact complex numbers.
+
+\section{The dyadic compiler}
+
+\subsection{Interval records and a single product}
+We first solve a more general interval model. Operand $A$ has $a$ time positions $0,\ldots,a-1$; operand $B$ has $b$ positions. Each record $(i,k,l,r,w)$ in the first operand contributes $w$ to $A_{ik}(t)$ precisely when $l\le t<r$. Records add, even when several overlap. Records for $B$ are of the form $(k,j,l,r,w)$. We allow empty intervals, which contribute nothing. Queries give independent times $(s,t)$ and request
+\begin{equation}\label{eq:intervalquery}
+ \sum_k A_{ik}(s)B_{kj}(t).
+\end{equation}
+Use complete binary trees on $P_A=2^{\lceil\log_2 a\rceil}$ and $P_B=2^{\lceil\log_2 b\rceil}$ leaves. An interval is represented by its canonical disjoint dyadic cover, denoted $\mathcal C([l,r))$. A time $t$ determines the chain $\mathcal P(t)$ of all nodes containing its leaf. For every interval and every genuine time,
+\begin{equation}\label{eq:identity}
+ \sum_{s\in\mathcal C([l,r))}\ind\{s\in\mathcal P(t)\}=\ind\{l\le t<r\}.
+\end{equation}
+Indeed, exactly one of the disjoint covering intervals contains $t$ when $t$ is in the original interval, and none otherwise. Every cover has at most $2(1+\log_2 P)$ nodes, and every chain at most $1+\log_2 P$ nodes. Both can be constructed by the elementary segment-tree algorithm in logarithmic time. If a time horizon is given in binary and very large, compress the endpoints and query times into their sorted order first; all membership tests are preserved. For the version model the horizons are already bounded by the input length.
+
+Define the expanded matrices by aggregating records into the following sparse entries:
+\begin{align}
+ X_{(i,s),k}&=\sum_{(i,k,l,r,w)} w\,\ind\{s\in\mathcal C_A([l,r))\},\label{eq:X}\\
+ Y_{k,(j,t)}&=\sum_{(k,j,l,r,w)} w\,\ind\{t\in\mathcal C_B([l,r))\}.\label{eq:Y}
+\end{align}
+The sums are over records with the indicated two spatial indices. A missing row, column or entry has value zero. Crucially, $k$ is the same index in both expansions. No time coordinate is attached to it, and the dyadic nodes of the two operands need not belong to the same tree.
+
+\begin{theorem}[One-product interval compilation]\label{thm:interval}
+Let $N$ bound the number of interval records, time positions (after any compression), and point queries. Equations \eqref{eq:X}--\eqref{eq:Y} and the requested set
+\begin{equation}\label{eq:W}
+ W=\bigcup_{(i,j,u,v)\text{ queried}}\big\{((i,s),(j,t)):s\in\mathcal P_A(u),\ t\in\mathcal P_B(v)\big\}
+\end{equation}
+produce a single instance of $\spq$ with $O(N\log N)$ nonzeros and $O(N\log^2 N)$ masks. Every answer is recovered by summing the product entries in its chain-pair list.
+\end{theorem}
+\begin{proof}
+From \eqref{eq:identity} we have exactly
+\[
+ A_{ik}(u)=\sum_{s\in\mathcal P_A(u)}X_{(i,s),k},\qquad
+ B_{kj}(v)=\sum_{t\in\mathcal P_B(v)}Y_{k,(j,t)}.
+\]
+By distributivity and finite summation,
+\begin{align*}
+ \sum_k A_{ik}(u)B_{kj}(v)
+ &=\sum_{s\in\mathcal P_A(u)}\sum_{t\in\mathcal P_B(v)}\sum_k X_{(i,s),k}Y_{k,(j,t)}\\
+ &=\sum_{s\in\mathcal P_A(u)}\sum_{t\in\mathcal P_B(v)}(XY)_{(i,s),(j,t)}.
+\end{align*}
+Each record makes $O(\log N)$ contributions. Aggregate identical keys by sorting and summing, dropping zero entries if desired. Each query produces $O(\log^2 N)$ masks, which can be deduplicated by sorting with a reverse map. Sorting costs $\softO(N)$ word operations. Every expanded coefficient is a sum of at most $N$ polynomially bounded weights, so it remains polynomially bounded. Both all product values and final sums are polynomially bounded as well. Decoding uses $O(N\log^2 N)$ additions and lookups in the reverse map. The proof does not require nonnegative records, disjoint lifetimes, or synchronous clocks.
+\end{proof}
+
+\subsection{Full persistence by Euler traversal}
+For a rooted version tree, perform a depth-first preorder traversal. Give node $u$ an entry time $\operatorname{in}(u)$ and exclusive subtree end time $\operatorname{out}(u)$. Then $u$ is an ancestor of $v$ (possibly equal) if and only if
+\[
+ \operatorname{in}(v)\in[\operatorname{in}(u),\operatorname{out}(u)).
+\]
+For an additive update at $u$, put its increment into one interval record on this subtree interval. The coefficient at a version is precisely the sum of the increments from its ancestors. Root increments encode the initial matrix.
+
+For an assignment update, traverse with a dictionary of current nonzero entries, compute the increment $w=\text{new}-\text{old}$, and store the same subtree interval. Roll back assignments in reverse order on leaving a node. A root assignment is made relative to zero. Every assignment is visited and undone once. Even repeated assignments at the same node telescope to the last value, and a sibling sees the original parent value. The work is $\softO(N)$, and there is at most one additive record per assignment. This is an exact reduction for any branching structure, not only for paths.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Convert both version trees into the independent interval models above, and map requested version nodes to their preorder entry times. Apply Theorem~\ref{thm:interval}. The size and time estimates follow. Lemmas~\ref{lem:static} and \ref{lem:word} with $\alpha=9/4$ solve the static instance in $O_\epsilon(N^{18/13+\epsilon})$, after absorbing the polylogarithmic increase and choosing a sufficiently small slack in the inner algorithm.
+\end{proof}
+
+\begin{remark}[Independent time windows, not just snapshots]\label{rem:windows}
+The dual construction handles point events $(i,k,u,w)$ in $A$ and $(k,j,v,w')$ in $B$. Insert an event's weight into every ancestor of its time leaf, rather than into a canonical cover. A query supplies two independent half-open ranges $I,J$ and asks
+\[
+ \sum_k\left(\sum_{(i,k,u,w):\,u\in I}w\right)
+       \left(\sum_{(k,j,v,w'):\,v\in J}w'\right).
+\]
+For each range, use its canonical cover instead of the chain. The same identity \eqref{eq:identity}, with its two sides interchanged, proves the formula; the same size and runtime bounds hold. In particular, for temporal graphs this counts pairs of weighted edge events sharing a middle vertex in independently prescribed time windows for each queried pair of endpoints. It does not claim to count all temporal triangle models with joint inequalities between the two event times. The static product can mix a snapshot operand with a window operand by choosing the corresponding expansion on each side separately.
+\end{remark}
+
+\begin{corollary}[Fixed-dimensional orthogonal filters]\label{cor:boxes}
+The same polynomial exponent holds if each operand's event times are replaced by points in a fixed number of ordered coordinates, and each query uses a separate axis-aligned box on each side. Likewise, additive coefficient records active on axis-aligned boxes can be queried at points.
+\end{corollary}
+\begin{proof}
+Compress each coordinate independently. Take the Cartesian product of the one-dimensional canonical covers or chains. For $d$ coordinates each has size $O(\log^d N)$, and the indicator identity is the product of the $d$ one-dimensional identities. Attach the resulting tuple of node labels to the outer index only. The proof of Theorem~\ref{thm:interval} is unchanged; size grows by at most $O(\log^{d_A+d_B}N)$ for fixed dimensions $d_A,d_B$.
+\end{proof}
+
+\section{Dynamic triangles and a fine-grained equivalence}
+
+Consider a loopless undirected graph with signed integer weights $a_{ij}=a_{ji}$, and $a_{ii}=0$. Zero means absent. Define the weighted triangle statistic
+\begin{equation}\label{eq:tau}
+ \tau(A)=\sum_{i<j<k}a_{ij}a_{jk}a_{ki}.
+\end{equation}
+With weights $0,1$ it is the ordinary triangle count. Let an update assign weight $a'_{ij}$ to one unordered edge $\{i,j\}$, and put $\delta=a'_{ij}-a_{ij}$. Only triangles containing this edge change. Therefore the exact difference is
+\begin{equation}\label{eq:delta}
+ \tau(A')-\tau(A)=\delta\sum_k a_{ik}a_{kj}=\delta(A^2)_{ij}.
+\end{equation}
+Because the graph is loopless, terms $k=i,j$ vanish. No other factor changes in any triangle. This identity remains true for deletions, reinsertions and negative weights. The initial value can also be computed from
+\begin{equation}\label{eq:initial}
+ \tau(A_0)=\frac13\sum_{i<j:\,a_{ij}\ne0}a_{ij}(A_0^2)_{ij},
+\end{equation}
+since every unordered triangle contributes for each of its three edges. The numerator is divisible by three even with signed weights.
+
+\begin{corollary}[Full offline dynamic triangle trace]\label{cor:trace}
+Given an initial graph with $m_0$ nonzero edges and $T$ subsequent edge assignments, all $T+1$ values of \eqref{eq:tau} can be computed deterministically in $O_\epsilon((2+m_0+T)^{18/13+\epsilon})$ word operations, conditional on \cite{mm}. There is no fixed support envelope requirement. Vertices introduced by updates are permitted.
+\end{corollary}
+\begin{proof}
+Represent both operands by the same version path, with two symmetric entry assignments per edge assignment. Query \eqref{eq:initial} at version zero and query \eqref{eq:delta} for every update at the version immediately \emph{before} that update. The entire list of queries is known. There are $O(m_0+T)$ records and queries. Compute old weights and increments by replay in a dictionary. Apply Theorem~\ref{thm:main}, then take the initial sum and prefix sums of differences. Active vertex count is irrelevant except for vertices appearing in the input; all labels can be compressed. Values of \eqref{eq:tau} and their differences are polynomially bounded.
+\end{proof}
+
+The same construction works on a \emph{branching graph history}: evaluate each edge assignment against its immediate prior state, then propagate \eqref{eq:delta} along the version tree. If a node has several assignments, replace it by a path of microversions and keep the final version as the original node. The number of added nodes is linear. This gives all branch triangle statistics without replaying every branch from the root.
+
+\begin{corollary}[Bounded active size, offline batches]\label{cor:batch}
+Suppose at most $m$ edges are nonzero at any time. If the update sequence of length $T$ is given in advance, process consecutive batches of $m$ updates (with a shorter last batch). All counts are computable in $O_\epsilon((m+T)m^{5/13+\epsilon})$ deterministic time for $m\ge2$. For $T\ge m$ this is amortized $O_\epsilon(m^{5/13+\epsilon})$ per update, including initial processing.
+\end{corollary}
+\begin{proof}
+At the start of a batch there are at most $m$ active edges. The batch has at most $m$ update records, so Corollary~\ref{cor:trace} gives time $O_\epsilon(m^{18/13+\epsilon})$ for that batch. Carry the final sparse graph and count to the next batch, replaying assignments in $\softO(m)$ time. If word sizes and weight magnitudes are measured in the full input size $m+T+2$ instead of the batch size, prepare the fixed modular kernel of Lemma~\ref{lem:word} once for the full magnitude bound, and reuse it in every batch. All ring operations still take a constant number of full-input words, and the one-time polylogarithmic preparation cost is absorbed in the displayed bound. There are at most $1+T/m$ batches (including initial processing). Multiply the bounds. The algorithm can return all answers at the end of each known batch; it does not promise an answer before the next unknown update.
+\end{proof}
+
+\subsection{Reverse reductions and exact equivalence}
+\begin{lemma}[Static weighted products reduce to unweighted triangles]\label{lem:bit}
+The exponent of $\spq$ equals that of unweighted per-edge triangle counting $\wc$. All reductions are deterministic and use only near-linear size and polylogarithmically many calls.
+\end{lemma}
+\begin{proof}
+For Boolean $X,Y$, make a simple tripartite graph with left vertices $i$, middle vertices $k$, right vertices $j$. For each nonzero $X_{ik}$ put an $i$--$k$ edge; for each nonzero $Y_{kj}$ put a $k$--$j$ edge; for each distinct requested $(i,j)$ put an $i$--$j$ edge. A triangle through the last edge is exactly a witness $k$ contributing one to $(XY)_{ij}$. Counts through other edges may be ignored. Size is $O(M)$.
+
+For signed polynomially bounded entries, let $L=O(\log M)$ bound their bit lengths. Write
+\[
+ X=\sum_{b=0}^{L-1}2^b(X_b^+-X_b^-),\qquad
+ Y=\sum_{c=0}^{L-1}2^c(Y_c^+-Y_c^-),
+\]
+where $X_b^+$ (respectively $X_b^-$) marks bit $b$ of the absolute value of strictly positive (respectively negative) entries, and similarly for $Y$. Apply the Boolean reduction to the $4L^2$ pairs of planes, keeping the same requested mask. Signed weighted recombination reconstructs each exact output. Every call has $O(M)$ size, and construction and decoding are near-linear up to logarithms. This proves one direction. Conversely for any undirected simple graph with adjacency $A$, the triangle count through edge $\{i,j\}$ is $(A^2)_{ij}$; query once per edge. This gives a linear-size instance of $\spq$.
+\end{proof}
+
+\begin{lemma}[Static per-edge counting is no harder than a triangle trace]\label{lem:reverse}
+There is a linear-size deterministic reduction from $\wc$ to the unweighted insert-only offline triangle trace problem, starting at the empty graph. It uses at most five insertions per original edge. Consequently it also reduces to $\dt$.
+\end{lemma}
+\begin{proof}
+Let $G$ be the input graph and form three disjoint copies $L,M,R$ of its nonisolated vertices. For every directed incidence $(i,k)$ of $G$, put edges $L_iM_k$ and $M_kR_i$ into the initial graph. It is bipartite with parts $M$ and $L\cup R$, and has zero triangles. Build it by inserting its edges into the empty graph. Next, for each original unordered edge $\{i,j\}$, in a fixed orientation $i<j$, insert $L_iR_j$ and subtract the preceding total from the new total. Every triangle uses exactly one edge of each of the three part pairs. In particular, no triangle contains two left--right edges. The newly created triangles are precisely those with the new query edge and a common middle neighbor $M_k$, corresponding exactly to a triangle through $\{i,j\}$ in $G$. Previously inserted query edges do not affect this increment. There are at most $4|E(G)|$ bipartite-edge insertions and $|E(G)|$ query-edge insertions, all legal. If desired, a separate variant deletes every query edge immediately after its insertion, so that each new total rather than each difference gives the answer.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:equiv}]
+Write $P\preceq Q$ for exponent-preserving deterministic reduction. Lemma~\ref{lem:bit} gives $\wc\equiv\spq$. Theorem~\ref{thm:interval} with the Euler traversal gives $\pv\preceq\spq$, and a one-version history on each side gives $\spq\preceq\pv$. Corollary~\ref{cor:trace}'s construction gives $\dt\preceq\pv$ (independently of any time bound for the static solver). Lemma~\ref{lem:reverse} gives $\wc\preceq\mathsf{IT}\preceq\dt$, where $\mathsf{IT}$ is the insert-only trace problem from the empty graph. Thus all five exponents agree. A path with simultaneous queries is enough for the trace construction, and one-vertex version trees realize static queries. Signed weights in the trace are covered by \eqref{eq:delta} and \eqref{eq:initial}, and the unweighted instances remain special cases. This proves both stated variants.
+\end{proof}
+
+\section{Adaptive queries into fixed thin histories}
+
+The previous theorem needs every query in advance; the expansion of the \emph{operands}, however, does not. This yields another application of a different recently catalogued result, Anthropic AF-F14 \cite{thin}. The theorem says that for $P\ge D^{18}$, an integer $P\times D$ by $D\times P$ product with polynomially bounded entries can be deterministically indexed in $O(P^2/D^{0.063})$ time and space, with entry queries in $O(D^{0.437})$ word operations. Its more general form AF-F12 allows $D\le P^\varepsilon$, $\varepsilon<\log4/(5\log10)$, with preprocessing $O(P^2\log^2D/D^\gamma)$ and query $O(D^q\log D)$ for every fixed $q>0$ and suitable $\gamma>0$.
+
+\begin{theorem}[Adaptive historical-entry index]\label{thm:index}
+Assume AF-F14. Let the two sparse histories, of total size $N$ excluding future queries, have a common inner dimension $D$ with $2\le D\le N^{1/18}$. After deterministic $\softO(N^2/D^{0.063})$ time and space preprocessing, any subsequently supplied cross-version query \eqref{eq:query}, even chosen adaptively, takes $\softO(D^{0.437})$ word operations. The two version trees can branch independently. No future assignments are allowed; the version trees and all their assignments are fixed before preprocessing.
+
+More generally, assume AF-F12. For any fixed $0<\varepsilon<\log4/(5\log10)$ and $q>0$, if $2\le D\le N^\varepsilon$, there is a $\gamma>0$ yielding $\softO(N^2/D^\gamma)$ preprocessing and space, and $\softO(D^q)$ adaptive query time.
+\end{theorem}
+\begin{proof}
+Construct $X,Y$ by \eqref{eq:X}--\eqref{eq:Y}, independently of query masks. Keep a dictionary of distinct nonzero tagged rows and tagged columns. Their counts are bounded by $O(N\log N)$; absent tags have zero entries. Pad the outer dimensions to the same $P=\Theta(N\log(N+2))\ge N$, leaving the shared middle dimension unchanged. Materializing the dense $P\times D$ and $D\times P$ arrays costs $O(PD)$ time and space. In the concrete regime this is dominated by $O(P^2/D^{0.063})$ because $D^{1.063}\le P$. Apply AF-F14 and store the version preorder maps and tag dictionaries. For a subsequent query, compute its two chains, look up the corresponding tagged row and column indices, skip absent tags, and ask the index for each nonzero-tag pair. The sum of at most $O(\log^2 N)$ exact answers is the desired result by Theorem~\ref{thm:interval}. This also proves correctness when queries depend on previous answers, since the operands and index never change.
+
+In the general regime use AF-F12. If necessary reduce its positive saving exponent $\gamma$ to $\min\{\gamma, (1/\varepsilon-1)/2\}$; a larger preprocessing allowance remains valid and $PD$ is absorbed by it. Because $D\le N^\varepsilon\le P^\varepsilon$, all hypotheses hold. The logarithms from padding, entry queries, chain enumeration and deterministic dictionaries are absorbed by $\softO$. Expanded entries have polynomial magnitude, as required. The same proof using Remark~\ref{rem:windows} handles two point-event histories with subsequently supplied independent ranges, when the time coordinates are preprocessed by sorting. Query bounds are in terms of $D$ and polylogarithms in the fixed input size; they are not a claim of a polynomial saving when $D$ is constant.
+\end{proof}
+
+For example with $D=\lfloor N^{1/18}\rfloor$, the concrete theorem gives preprocessing exponent $2-0.063/18=1.9965$ and query exponent $0.437/18\approx0.02428$ up to polylogarithms. Scanning a dense inner dimension would have query exponent $1/18\approx0.05556$. This is a fixed-history index with arbitrary historical-version choice, not a fully online dynamic update algorithm. It is distinct from the offline total-time bound, which does not assume a thin shared dimension.
+
+\section{Relation to earlier results and verification}
+
+\paragraph{Source basis.} The primary source is the OpenAI matrix multiplication result catalogued as family 107 in the requested \texttt{docs/theorems/web} tree \cite{catalog,mmcat,mm}. The exact-rank argument and the algebraic-coefficient remark were checked directly in the pinned source, not inferred from the numerical exponent alone. The second source is the thin-product entry-query result, catalog entries AF-F12 and AF-F14 \cite{thin}. We take their claims as hypotheses, in accordance with the research task; we do not independently certify their proofs or rerun Lean. The reductions, finite-ring transfer and graph identities in this manuscript are proved separately. Both the local package index and the web index were inspected. The local package \cite{witness} already treats thin-product reporting and dynamic weights on a fixed support envelope. The present note instead compiles complete assignment histories, including changing supports and arbitrary branch pairs; the index in Theorem~\ref{thm:index} only permits online queries into \emph{fixed} histories.
+
+\paragraph{Prior work and novelty limits.} Duraj, Kleiner, Polak and Vassilevska Williams \cite{range} establish a substantial near-linear-size equivalence class linking range queries and per-edge triangle counting, including the classical $m^{2\omega/(\omega+1)}$ bound. The static heavy/light argument and the static Boolean set-intersection encoding are classical in this setting. Kara et al.~\cite{dynamic} study online dynamic triangle maintenance, with a square-root update bound and conditional lower bounds in their model. The present offline model has information unavailable to an online algorithm; thus the exponent $5/13$ is not a refutation of an online lower bound. In particular, the prior range-query equivalences are conceptually close to the dyadic construction. Our specific contribution is the one-product compilation for two independent full-persistence trees, the explicit two-way dynamic-trace reductions, and their simultaneous word-RAM and thin-history consequences. A targeted literature and package-index search did not identify precisely this formulation, but does not establish publication priority or the absence of an equivalent known theorem. The numerical bound is a new-source-dependent consequence; no claim of a new optimal static exponent is made.
+
+\paragraph{Exact tests.} The archive contains \texttt{reference.py} and \texttt{verify.py}. The reference builds tagged sparse operands, deduplicates masks, evaluates static products using simple exact Python integer arithmetic, and decodes answers. It also implements the static heavy/light partition with a naive dense multiplication kernel and a signed bit-plane version of the Boolean triangle reduction. Tests compare against independently materialized historical matrices, direct range sums, and brute-force weighted triangle counts. The recorded run reports:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Number \\
+\midrule
+Dyadic stabbing identities (including padded horizons) & 335,790 \\
+Cross-version queries against materialized versions & 12,000 \\
+History instances also tested with signed bit planes & 50 \\
+Independent time-window queries & 6,000 \\
+Exhaustive single toggles on all simple four-vertex graphs & 384 \\
+Random weighted dynamic traces & 350 \\
+Triangle states checked (exhaustive and random) & 6,484 \\
+Edges tested in each reverse-reduction variant & 1,162 \\
+\bottomrule
+\end{tabular}
+\end{center}
+All comparisons passed. These are finite checks, not the proof of asymptotic complexity. They exercise branch rollback, repeated assignments, zero coefficients, signed cancellation, empty windows, deduplication and deletions. The implementation is not a practical realization of the catalogued high-speed square or thin kernels; no runtime speedup is inferred from the tests. No formal Lean or Rocq proof of the new reductions is claimed.
+
+\section{Further research questions}
+\begin{enumerate}
+\item Can one combine the near-linear-size persistent compilation with sharper rectangular or degree-sensitive static bounds, particularly when the query count, the number of versions and the number of spatial coordinates are highly unbalanced?
+\item Is there a direct output-sensitive deterministic algorithm for reporting all historical common-neighbor witnesses, with near-linear dependence on the total output rather than treating each witness as a fresh query? The existing thin-product reporting results in \cite{witness} may supply a starting point.
+\item Can the batch result be extended to an online model with a bounded-error forecast of future updates, or with a small explicit lookahead, and can a sharp dependence on forecast error be proved?
+\item For temporal triangles with joint time inequalities between both witness edges, can the tagged-product technique avoid replicating all query pairs across many time splits?
+\item Can analogous near-linear-size compilers be derived for higher-degree multilinear graph statistics, such as certain four-cycle or motif traces, using the catalogued sparse chain-product and rectangular tensor results? The triangle case uses a bilinear derivative, a feature that does not automatically extend to higher motifs.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Research package index and Web theorem catalog}, accessed 2 Dec. 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Local package index}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog} (snapshot dated 1 Dec. 2026).
+\bibitem{mmcat} ProveIt web catalog, OpenAI 107.1, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/107.1-an-upper-bound-of-9-4-for-the-matrix.md}{An Upper Bound of 9/4 for the Matrix Multiplication Exponent}.
+\bibitem{mm} OpenAI, \emph{An Upper Bound of $9/4$ for the Matrix Multiplication Exponent}, 2 Oct. 2026, pinned source commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/build/paper.tex#L652-L697}{proof of main theorem and algebraic-coefficient remark}.
+\bibitem{thin} ProveIt web catalog, Anthropic A2, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{Thin matrix products, 3SUM, APSP, and related algorithms}, AF-F12 and AF-F14 (Theorem 24 and Corollary 26). \href{https://arxiv.org/abs/2610.06783}{Underlying preprint}.
+\bibitem{witness} ProveIt local package, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/witness_index/paper.tex}{Complete witnesses below quadratic preprocessing}, 1 Dec. 2026.
+\bibitem{range} L. Duraj, K. Kleiner, A. Polak, V. Vassilevska Williams, Equivalences between triangle and range query problems, SODA 2020, pp. 30--47. \href{https://doi.org/10.1137/1.9781611975994.3}{doi:10.1137/1.9781611975994.3}; \href{https://arxiv.org/abs/1908.11819}{arXiv:1908.11819}.
+\bibitem{dynamic} A. Kara, H. Q. Ngo, M. Nikoli\'c, D. Olteanu, H. Zhang, Counting triangles under updates in worst-case optimal time, ICDT 2019. \href{https://doi.org/10.4230/LIPIcs.ICDT.2019.4}{doi:10.4230/LIPIcs.ICDT.2019.4}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,433 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{inputC}{Input C}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+
+\title{Closed-form exponents for sparse matrix multiplication,\\ dominance products and lowest common ancestors\\[4pt]
+\large Consequences of the catalogued exact rectangular exponents}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ProveIt web catalogue records the exact exponent of rectangular matrix
+multiplication over every field (OpenAI family 379). Taking that formula as
+given, we work out three classical algorithms whose running times are
+governed by rectangular products. (1)~Two $n\times n$ matrices with $m_A$ and
+$m_B$ nonzero entries, $m_Am_B=n^{2\sigma}$, are multiplied in
+$n^{E(\sigma)+o(1)}$ operations, where $E(\sigma)=2$ for $\sigma\le5/4$,
+$E(\sigma)=\tfrac14\bigl(6\sigma+1-\sqrt{(2\sigma-1)^2-2}\bigr)$ for
+$5/4\le\sigma\le13/8$, and $E(\sigma)=9/4$ beyond. Thus matrices with up to
+$n^{5/4}$ nonzeros are multiplied in $n^{2+o(1)}$ time, which is optimal
+once the matrices have $n$ nonzeros.
+(2)~The dominance product of two real $n\times n$ matrices is computed in
+$n^{(13-\sqrt7)/4+o(1)}$ time; the exponent is about $2.5886$.
+(3)~Minimum witnesses of Boolean matrix products, and lowest common
+ancestors for all pairs of vertices of a directed acyclic graph, are computed
+in $n^{5/2+o(1)}$ time. The tail estimate behind the sparse algorithm is
+proved with its sharp constant $1/4$. Two scripts check the exponent algebra
+exactly and test the algorithms on random instances.
+\end{abstract}
+
+\section{Input and results}
+
+For positive reals $a,b,c$ and a field $F$ let $\omega(F;a,b,c)$ be the
+exponent of multiplying an $n^a\times n^b$ matrix by an $n^b\times n^c$
+matrix: the infimum of the $\tau$ for which this product can be computed with
+$O(n^\tau)$ arithmetic operations in $F$.
+
+\begin{inputC}[OpenAI 379, formalization scope ``Matrix multiplication'']
+Over every field $F$, if the weights $a,b,c$ are written in decreasing order
+as $x\ge y\ge z>0$, then
+\begin{equation}\label{eq:rect}
+\omega(F;a,b,c)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\end{equation}
+In particular $\omega(F;1,1,1)=9/4$ and the dual exponent is $1/2$.
+\end{inputC}
+
+This is quoted from the ProveIt web catalogue at commit \texttt{b95cab0},
+where it is listed with Lean declarations. We use it as a hypothesis and
+write $\omega(a,b,c)$, since the value does not depend on $F$.
+
+\paragraph{Model.}
+Running times count arithmetic operations in the ground field together with
+unit-cost index manipulation, sorting and comparisons on a random-access
+machine. For integer matrices with polynomially bounded entries one computes
+modulo a prime exceeding the size of the result, and the bit cost has the
+same exponent.
+
+\begin{theorem}[Sparse matrix multiplication]\label{thm:sparse}
+Assume Input~C. Let $A,B$ be $n\times n$ matrices over a field with $m_A$
+and $m_B$ nonzero entries, given by their lists of nonzero entries, and
+write $m_Am_B=n^{2\sigma}$. Then $AB$ is computed in $n^{E(\sigma)+o(1)}$
+time, where
+\[
+E(\sigma)=
+\begin{cases}
+2,&\sigma\le\tfrac54,\\[3pt]
+\dfrac{6\sigma+1-\sqrt{(2\sigma-1)^2-2}}{4},&\tfrac54\le\sigma\le\tfrac{13}8,\\[8pt]
+\tfrac94,&\sigma\ge\tfrac{13}8 .
+\end{cases}
+\]
+For $m_A=m_B=n^\sigma$ with $1\le\sigma\le2$, every algorithm in the
+arithmetic model needs $n^{e(\sigma)-o(1)}$ operations, where
+$e(\sigma)=\max\{2,\,\omega(1,\sigma-1,1)\}$. Hence the exponent of sparse matrix multiplication is exactly
+$2$ for $1\le\sigma\le5/4$ and exactly $9/4$ at $\sigma=2$.
+\end{theorem}
+
+\begin{theorem}[Dominance product]\label{thm:dom}
+Assume Input~C. For $A,B\in\R^{n\times n}$ the matrix
+$C_{ij}=\#\{k:A_{ik}\le B_{kj}\}$ is computed in
+\[
+n^{(13-\sqrt7)/4+o(1)}\qquad\bigl((13-\sqrt7)/4=2.58856\ldots\bigr)
+\]
+time. The entries may come from any totally ordered set.
+\end{theorem}
+
+\begin{theorem}[Minimum witnesses and lowest common ancestors]\label{thm:lca}
+Assume Input~C.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item For Boolean $n\times n$ matrices $A,B$, the matrix of minimum witnesses
+$W_{ij}=\min\{k:A_{ik}=B_{kj}=1\}$ is computed in $n^{5/2+o(1)}$ time.
+\item For a directed acyclic graph on $n$ vertices, a lowest common ancestor
+of every pair of vertices that has a common ancestor is computed in
+$n^{5/2+o(1)}$ time.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Context.}
+The three algorithms are those of Yuster and Zwick~\cite{YZ05}, of
+Matou\v{s}ek~\cite{Mat91} in the rectangular form of Yuster~\cite{Yus09}, and
+of Czumaj, Kowaluk and Lingas~\cite{CKL07}. Their published bounds are
+$O(m^{0.7}n^{1.2}+n^{2+o(1)})$, $O(n^{2.684})$ and $O(n^{2.575})$, obtained
+from the bounds on rectangular exponents then available. With an exact
+formula for $\omega(1,r,1)$ the balancing equations can be solved in closed
+form, which is what this note does. Substituting $\omega=9/4$ and
+$\alpha=1/2$ into the Yuster--Zwick bound, which interpolates
+$\omega(1,r,1)$ linearly, would give $m^{2/3}n^{7/6}$; the curve
+$E(\sigma)$ lies strictly below it for $5/4<\sigma<13/8$
+(Table~\ref{tab:sparse}). We do not claim that the three algorithms are
+optimal, except where Theorem~\ref{thm:sparse} says so. The package
+\texttt{asymptotic\_sum\_formula} of the collection already records the
+value $\mu=1/2$ for Zwick's shortest-path algorithm and the clique
+exponents; the results here are not among its statements.
+
+\section{Two one-variable functions}
+
+\begin{lemma}\label{lem:shapes}
+Assume Input~C.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item For $0<r\le1$: $\omega(1,r,1)=2$ if $r\le\frac12$, and
+$\omega(1,r,1)=2+\dfrac{(2r-1)^2}{4r}$ if $r\ge\frac12$. This function is
+nondecreasing and continuous.
+\item For $s\ge0$: $\omega(1,1+s,1)=2+s+\dfrac1{4(1+s)}$, which is strictly
+increasing.
+\item For reals $0<r\le2$, every $n$ and every $\ell\le n^r$, an
+$n\times\ell$ matrix is multiplied by an $\ell\times n$ matrix in
+$n^{\omega(1,r,1)+o(1)}$ operations.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The weights in decreasing order are $1,1,r$, and \eqref{eq:rect} gives
+$2+\max\{0,2r-1\}^2/(4r)$; its derivative for $r>\frac12$ is
+$(4r^2-1)/(4r^2)>0$. (b) The order is $1+s,1,1$, so
+$(x+y)z-xy=1$ and \eqref{eq:rect} gives the formula; the derivative is
+$1-1/(4(1+s)^2)>0$. (c) Pad with zeros to inner dimension
+$\lceil n^{r}\rceil$ and use the definition of the exponent together with
+the continuity of \eqref{eq:rect}.
+\end{proof}
+
+\section{Sparse matrix multiplication}
+
+For an inner index $k$ let $a_k$ be the number of nonzeros in column $k$ of
+$A$ and $b_k$ the number of nonzeros in row $k$ of $B$. Then
+$AB=\sum_kA_{\cdot k}B_{k\cdot}$, and the $k$-th outer product has $a_kb_k$
+nonzero terms.
+
+\begin{lemma}[Tail estimate]\label{lem:tail}
+Let $a_k,b_k\ge0$ with $\sum_ka_k\le m_A$ and $\sum_kb_k\le m_B$, and order
+the indices so that $a_1b_1\ge a_2b_2\ge\cdots$. Then for every $\ell\ge1$
+\[
+\sum_{k>\ell}a_kb_k\le\frac{m_Am_B}{4\ell}.
+\]
+\end{lemma}
+\begin{proof}
+Put $q_k=\sqrt{a_kb_k}$ and $S=\sum_kq_k$. By the Cauchy--Schwarz
+inequality $S\le\sqrt{m_Am_B}$. Since the $q_k$ are nonincreasing,
+$\sum_{k\le\ell}q_k\ge\ell q_\ell$, so
+\[
+\sum_{k>\ell}q_k^2\le q_\ell\sum_{k>\ell}q_k\le q_\ell\,(S-\ell q_\ell)\le
+\max_{t}\,t(S-\ell t)=\frac{S^2}{4\ell}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}\label{rem:sharp}
+The constant $1/4$ is sharp: if $2\ell$ indices have $a_k=b_k=c$ and all
+others have $a_k=b_k=0$, then $m_A=m_B=2\ell c$ and the tail is
+$\ell c^2=m_Am_B/(4\ell)$. Yuster and Zwick state the estimate with constant
+$1$, which suffices for exponents.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}, upper bound]
+Compute all $a_k,b_k$ and sort the inner indices by decreasing $a_kb_k$, in
+$O(m_A+m_B+n\log n)$ time. Fix $\ell\le n$, call the first $\ell$ indices
+heavy and the others light. The heavy part
+$\sum_{k\text{ heavy}}A_{\cdot k}B_{k\cdot}$ is the product of an
+$n\times\ell$ and an $\ell\times n$ matrix; with $\ell=\lceil n^r\rceil$ it
+costs $n^{\omega(1,r,1)+o(1)}$ by Lemma~\ref{lem:shapes}(c). The light part
+is accumulated term by term into an $n\times n$ array, which costs
+$O(n^2+m_Am_B/\ell)$ by Lemma~\ref{lem:tail}. If $\ell=n$ there is no light
+part. The total is therefore
+\[
+n^{\max\{2,\ \omega(1,r,1),\ 2\sigma-r\}+o(1)}\quad(0<r<1),\qquad
+n^{9/4+o(1)}\quad(r=1).
+\]
+If $\sigma\le\frac54$ take $r=\frac12$: then $\omega(1,r,1)=2$ and
+$2\sigma-r\le2$. If $\sigma\ge\frac{13}8$ take $r=1$. Let
+$\frac54<\sigma<\frac{13}8$. By Lemma~\ref{lem:shapes}(a) the function
+$\omega(1,r,1)$ is nondecreasing and $2\sigma-r$ is decreasing, so the
+maximum is minimized where they cross. For $r\ge\frac12$ the equation
+$2+(2r-1)^2/(4r)=2\sigma-r$ is
+\[
+8r^2-(8\sigma-4)r+1=0,\qquad
+r_\pm=\frac{(2\sigma-1)\pm\sqrt{(2\sigma-1)^2-2}}4 .
+\]
+The product of the roots is $\frac18$, and at $\sigma=\frac54$ they are
+$\frac12$ and $\frac14$; as $\sigma$ increases $r_+$ increases, and
+$r_+=1$ exactly when $\sigma=\frac{13}8$. So $r_+\in(\frac12,1)$ is the
+crossing point, and the common value is
+$2\sigma-r_+=\frac14\bigl(6\sigma+1-\sqrt{(2\sigma-1)^2-2}\bigr)$.
+\end{proof}
+
+\begin{proposition}[Lower bound]\label{prop:lower}
+Assume Input~C and let $1\le\sigma\le2$. Any arithmetic algorithm that
+multiplies all pairs of $n\times n$ matrices with at most $n^\sigma$ nonzero
+entries each, and which may depend arbitrarily on the supports, uses at least
+$n^{\max\{2,\omega(1,\sigma-1,1)\}-o(1)}$ operations, where
+$\omega(1,\sigma-1,1)=2+\dfrac{(2\sigma-3)^2}{4(\sigma-1)}$ for
+$\sigma\ge\frac32$ and $2$ otherwise.
+\end{proposition}
+\begin{proof}
+\emph{The term $2$.} If $A$ is supported on one column and $B$ on one row,
+the entries of $AB$ are $n^2$ pairwise distinct polynomials, none of which
+is an input or a constant, and each operation produces one new value.
+
+\emph{The term $\omega(1,\sigma-1,1)$.} Let $\sigma>\frac32$, fix
+$\varepsilon>0$, and let $\ell=\lfloor n^{\sigma-1}\rfloor$. Matrices $A$
+supported on the first $\ell$ columns and $B$ supported on the first $\ell$
+rows have at most $n\ell\le n^\sigma$ nonzeros, and on this support $AB$ is
+the general product of an $n\times\ell$ by an $\ell\times n$ matrix. Suppose
+it is computed with $n^\tau$ operations. By the standard passage from
+arithmetic circuits to bilinear algorithms \cite[Chs.~14--15]{BCS97}, the tensor
+of this product has rank at most $2n^{\tau}$, and the rank of the $j$-th
+tensor power is at most the $j$-th power of the rank. So for $N=n^j$ the
+product of format $N\times\ell^j\times N$ has rank at most $2^jN^\tau$. Here
+$\ell^j\ge N^{\sigma-1}/2^j=N^{\sigma-1-\delta}$ and $2^j=N^{\delta}$ with
+$\delta=1/\log_2n$. Padding handles the dimensions between consecutive
+powers of $n$ at the cost of a constant factor, so
+$\omega(1,\sigma-1-\delta,1)\le\tau+\delta$. The right side of
+\eqref{eq:rect} is continuous, hence
+$\tau\ge\omega(1,\sigma-1,1)-\varepsilon$ for all sufficiently large $n$.
+For $\sigma\le\frac32$ the second term equals $2$ by
+Lemma~\ref{lem:shapes}(a).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\sigma$ & interpolated $\min\{\frac23\sigma+\frac76,\frac94\}$ & exact
+$E(\sigma)$ & lower bound\\
+\midrule
+$1.25$ & $2.0000$ & $2.0000$ & $2.0000$\\
+$1.3$ & $2.0333$ & $2.0129$ & $2.0000$\\
+$1.375$ & $2.0833$ & $2.0548$ & $2.0000$\\
+$1.4375$ & $2.1250$ & $2.0985$ & $2.0000$\\
+$1.5$ & $2.1667$ & $2.1464$ & $2.0000$\\
+$1.5625$ & $2.2083$ & $2.1972$ & $2.0069$\\
+$1.625$ & $2.2500$ & $2.2500$ & $2.0250$\\
+$1.75$ & $2.2500$ & $2.2500$ & $2.0833$\\
+$2$ & $2.2500$ & $2.2500$ & $2.2500$\\
+\bottomrule
+\end{tabular}
+\caption{Sparse matrix multiplication with $m_A=m_B=n^\sigma$: the exponent
+obtained by linear interpolation of $\omega(1,r,1)$, the exponent of
+Theorem~\ref{thm:sparse}, and the lower bound of
+Proposition~\ref{prop:lower}.}\label{tab:sparse}
+\end{table}
+
+For $\frac54<\sigma<2$ these arguments do not determine the exponent. The
+heavy/light scheme cannot do better with the dense product as a black box:
+on the instances of Remark~\ref{rem:sharp} with $2\ell=n^{r_+}$ and
+$2\ell c=n^\sigma$, a split with fewer than $\ell$ heavy indices leaves a
+light part of size at least $\ell c^2=n^{2\sigma-r_+}/2$, and a split with
+at least $\ell$ heavy indices calls a dense product of inner dimension
+$n^{r_+}/2$. The lower bound, on the other hand, only uses supports that
+are full rectangles.
+
+\section{Dominance products}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dom}]
+Fix $g\le n$ and let $t=\lceil2n/g\rceil$. For each $k$ sort the $2n$ items
+$A_{1k},\dots,A_{nk}$ and $B_{k1},\dots,B_{kn}$ by value, placing items of
+$A$ before items of $B$ of equal value. Then $A_{ik}\le B_{kj}$ holds exactly
+when $A_{ik}$ precedes $B_{kj}$ in this order. Cut the sorted list into
+consecutive buckets of $t$ items; there are at most $g+1$ buckets.
+
+\emph{Different buckets.} Define 0/1 matrices $A'$ of format
+$n\times(g+1)n$ and $B'$ of format $(g+1)n\times n$, with inner index
+$(\beta,k)$, by
+\begin{align*}
+A'_{i,(\beta,k)}=1&\iff A_{ik}\text{ lies in bucket }\beta\text{ of }k,\\
+B'_{(\beta,k),j}=1&\iff B_{kj}\text{ lies in a bucket after bucket }\beta\text{ of }k .
+\end{align*}
+Then $(A'B')_{ij}$ counts the $k$ for which $A_{ik}$ and $B_{kj}$ lie in
+different buckets with $A_{ik}$ first. Writing $g=n^s$, the matrices are
+built in $O(gn^2)=O(n^{2+s})$ time and multiplied over the rationals in
+$n^{\omega(1,1+s,1)+o(1)}$ operations.
+
+\emph{Same bucket.} For each $k$ and each bucket, compare every item of $A$
+in the bucket with the items of $B$ that follow it in the same bucket. This takes $O(n\cdot g\cdot t^2)=
+O(n^3/g)$ comparisons and adds the remaining contributions to $C$.
+
+The total is $n^{\max\{\omega(1,1+s,1),\,3-s\}+o(1)}$. By
+Lemma~\ref{lem:shapes}(b) the first term is increasing in $s$ and the second
+is decreasing, so the best choice solves
+$2+s+\frac1{4(1+s)}=3-s$, that is
+\[
+8s^2+4s-3=0,\qquad s^*=\frac{\sqrt7-1}4=0.41143\ldots,
+\]
+and the exponent is $3-s^*=(13-\sqrt7)/4$.
+\end{proof}
+
+\begin{remark}
+With $g$ separate square products instead of one rectangular product the
+same scheme costs $n^{\max\{s+9/4,\,3-s\}}$, which is Matou\v{s}ek's
+$n^{(3+\omega)/2}=n^{21/8}$, balanced at $s=\frac38$.
+\end{remark}
+
+\section{Minimum witnesses and lowest common ancestors}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lca}]
+(a) Let $\ell=\lceil n^{r}\rceil$ and cut the inner indices into
+$\lceil n/\ell\rceil$ consecutive blocks of at most $\ell$ indices. For each
+block $I$ compute the integer product $P^I=A_{\cdot I}B_{I\cdot}$ of format
+$n\times\ell\times n$; this costs $n^{1-r+\omega(1,r,1)+o(1)}$ in total.
+For each pair $(i,j)$ find the first block with $P^I_{ij}\ne0$, in
+$O(n/\ell)$ steps, and scan that block for the least $k$ with
+$A_{ik}=B_{kj}=1$, in $O(\ell)$ steps. The total is
+\[
+n^{\max\{1-r+\omega(1,r,1),\ 3-r,\ 2+r\}+o(1)} .
+\]
+At $r=\frac12$ all three exponents equal $\frac52$, by
+Lemma~\ref{lem:shapes}(a). For $r<\frac12$ the second exceeds $\frac52$ and
+for $r>\frac12$ the third does, so $\frac52$ is the optimum of this scheme.
+
+(b) Number the vertices in a topological order, so that every edge goes
+from a smaller to a larger number, and let $R_{kv}=1$ when there is a
+directed path, possibly empty, from $k$ to $v$. The matrix $R$ is the
+reflexive transitive closure and is computed by $O(\log n)$ Boolean
+squarings in $n^{9/4+o(1)}$ time. For vertices $u,v$ with a common ancestor
+let $w$ be the common ancestor with the largest number, that is, the maximum
+witness of $\sum_kR_{ku}R_{kv}$. Then $w$ is a lowest common ancestor: a
+proper descendant of $w$ has a larger number than $w$, so it is not a common
+ancestor of $u$ and $v$. Maximum witnesses are minimum witnesses after
+reversing the order of the inner index, so (a) applies to $R^{\mathsf T}$
+and $R$.
+\end{proof}
+
+\begin{remark}
+Three further exponents follow from Input~C by substitution into published
+bounds; we list them without proof. Triangles in a graph with $m$ edges are
+found in $m^{2\omega/(\omega+1)}=m^{18/13}$ time~\cite{AYZ97}. The
+$(\max,\min)$ product, and with it all-pairs bottleneck paths, takes
+$n^{(3+\omega)/2}=n^{21/8}$ time~\cite{DP09}. The linear programming bound
+$n^{\max\{\omega,\,5/2-\alpha/2,\,2+1/6\}}$ of \cite{CLS21} becomes
+$n^{9/4}$; its first two terms coincide, since
+$\frac52-\frac\alpha2=\frac94$ at $\alpha=\frac12$.
+\end{remark}
+
+\section{Scope and verification}
+
+\paragraph{Scope.}
+All three theorems are statements about specific algorithmic schemes under
+Input~C, together with one lower bound. The upper bounds are of the form
+$n^{e+o(1)}$ because Input~C gives exponents and no explicit algorithms. No
+optimality is claimed for the dominance and witness exponents, nor for
+$E(\sigma)$ on $\frac54<\sigma<2$. The algorithms themselves are those of
+\cite{YZ05,Mat91,Yus09,CKL07}; what is new here is the closed form of the
+exponents under Input~C, the exactness statement of
+Theorem~\ref{thm:sparse}, and the sharp constant of Lemma~\ref{lem:tail}.
+
+\paragraph{Computational checks.}
+The directory \texttt{verification/} contains two dependency-free Python
+scripts; their recorded outputs are in \texttt{verification/outputs/}.
+\begin{itemize}[leftmargin=*]
+\item \texttt{exponents\_check.py} verifies Lemma~\ref{lem:shapes} from
+\eqref{eq:rect} in exact rational arithmetic on grids. It checks the closed
+form of $E(\sigma)$ exactly at seven rational points where the square root is
+rational, and against exhaustive minimization over $r$ on a grid of
+$\sigma\in[1,2]$. It checks $8s^2+4s-3=0$ and the dominance exponent to
+fifty digits, the value $\frac52$ of the witness scheme exactly, and
+reproduces Table~\ref{tab:sparse}.
+\item \texttt{algorithms\_check.py} implements the three algorithms with
+the dense rectangular product as a black box that records its formats. It
+compares the sparse product with direct evaluation on 400 random instances
+and four splits each, verifies Lemma~\ref{lem:tail} with constant $\frac14$
+on all of them, and confirms equality on the family of
+Remark~\ref{rem:sharp}. It compares the dominance algorithm with the
+definition on 250 instances with many ties, and the witness and
+lowest-common-ancestor algorithms with their definitions on 250 Boolean
+pairs and 250 random directed acyclic graphs.
+\end{itemize}
+The scripts test the derivations of this note. They do not test Input~C.
+
+\begin{thebibliography}{9}\small
+
+\bibitem{AYZ97} N. Alon, R. Yuster and U. Zwick, Finding and counting given
+length cycles, \emph{Algorithmica} \textbf{17} (1997), 209--223.
+
+\bibitem{BCS97} P. B\"urgisser, M. Clausen and M. A. Shokrollahi,
+\emph{Algebraic Complexity Theory}, Springer, 1997.
+
+\bibitem{CLS21} M. B. Cohen, Y. T. Lee and Z. Song, Solving linear programs
+in the current matrix multiplication time, \emph{J. ACM} \textbf{68} (2021),
+Art.~3.
+
+\bibitem{CKL07} A. Czumaj, M. Kowaluk and A. Lingas, Faster algorithms for
+finding lowest common ancestors in directed acyclic graphs, \emph{Theoret.
+Comput. Sci.} \textbf{380} (2007), 37--46.
+
+\bibitem{DP09} R. Duan and S. Pettie, Fast algorithms for $(\max,\min)$-matrix
+multiplication and bottleneck shortest paths, in \emph{Proc.\ 20th ACM--SIAM
+Symposium on Discrete Algorithms}, 2009, 384--391.
+
+\bibitem{Mat91} J. Matou\v{s}ek, Computing dominances in $E^n$, \emph{Inform.
+Process. Lett.} \textbf{38} (1991), 277--278.
+
+\bibitem{Yus09} R. Yuster, Efficient algorithms on sets of permutations,
+dominance, and real-weighted APSP, in \emph{Proc.\ 20th ACM--SIAM Symposium
+on Discrete Algorithms}, 2009, 950--957.
+
+\bibitem{YZ05} R. Yuster and U. Zwick, Fast sparse matrix multiplication,
+\emph{ACM Trans. Algorithms} \textbf{1} (2005), 2--13.
+
+\end{thebibliography}
+\end{document}

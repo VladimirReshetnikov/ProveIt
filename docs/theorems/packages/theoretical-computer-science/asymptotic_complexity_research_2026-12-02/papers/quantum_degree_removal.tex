@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\HH}{\mathcal H}
+\title{Removing the degree restriction from subexponential quantum energy approximation}
+\author{Research derivation from the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the bounded-degree quantum energy-density algorithm in ProveIt's theorem collection, which in turn assumes its catalogued exact Boolean counting theorem. We prove a deterministic $2^{o(n)}$ algorithm for constant-additive-density approximation of an arbitrary two-local Hamiltonian with $O(n)$ bounded-norm terms. There is no bound on maximum interaction degree. A degree-gap decomposition, a quantum conditional-information argument, and a finite net of hub Pauli expectations reduce the problem to bounded-degree instances and semidefinite programs on a small subsystem. For each fixed cutoff $D$, the exponential part of the running time is
+\[
+2^{O_{C,\eps}(n\log(2+D)/D)+O_{C,\eps,D}(n/\sqrt{\log n})}.
+\] Uniform dovetailing removes the remaining linear exponential term. Extracting the source\textquotesingle s explicit degree dependence strengthens the time to $2^{O_{C,\eps}(n\log\log\log n/\log\log n)}$. Matrix concentration further gives a randomized $2^{o(n)}$ approximation for arbitrary polynomial-size weighted two-local Hamiltonians, with error proportional to the sum of local interaction norms. The information-rounding and high/low-degree ideas have classical precedents; the new contribution is their quantitative transfer to the accepted subexponential solver, beyond the catalog's bounded-degree hypothesis. Global priority and formal verification are not asserted.
+\end{abstract}
+\tableofcontents
+
+\section{Statements and accepted input}
+
+Let $E_0(H)=\lambda_{\min}(H)$. A two-local Hamiltonian on $n$ qubits is an explicitly given sum $H=\sum_{e=1}^{m}h_e$, where each Hermitian $h_e$ has Gaussian-rational entries and acts on at most two named qubits. Scalar terms are removed and added to the final energy. Repeated supports and signed coefficients are allowed. Let $L$ be the binary input length, with $n$ charged explicitly. The following is the sole nonclassical algorithmic input.
+
+\paragraph{Accepted bounded-degree solver.}
+For every fixed $d$ and every fixed rational $a>0$, a Hamiltonian on $N$ qubits with local terms of norm at most one and with each qubit in at most $d$ terms admits a deterministic certified interval for $E_0$, of width at most $aN$, in time
+\begin{equation}\label{eq:bd}
+ \poly_{d,a}(L+N)\,2^{O_{d,a}(N/\sqrt{\log(2+N)})}.
+\end{equation}
+We use the explicit, effective construction in Theorem~1.1, label \texttt{thm:ground}, of the package \texttt{quantum\_energy\_density\_2026-12-01} \cite{catalogquantum}. It also returns a positive rational tensor-state description attaining its upper endpoint. The parameter choices and program are effective in $d,a$, as is clear from its finite product-formula and four-count construction. The source derives this theorem from the uniform counting premise AF-E01 in the web directory \cite{counthyp}. All claimed source results are accepted as stipulated; they are not independently reverified here.
+
+\begin{theorem}[Sparse Hamiltonians without a degree restriction]\label{thm:sparse}
+Fix $C\ge1$, a rational $0<\eps\le1$, and an input-length exponent $b$. Assuming \eqref{eq:bd}, there is one deterministic algorithm which, on every two-local Hamiltonian with $m\le Cn$, $\norm{h_e}\le1$, and $L\le n^b$ (with finitely many small inputs handled separately), returns rationals $L_H,U_H$ such that
+\[
+ L_H\le E_0(H)\le U_H,\qquad U_H-L_H\le\eps n,
+\]
+in time $2^{o(n)}$. The interaction graph may have vertices of degree $\Theta(n)$. More quantitatively, for each sufficiently large fixed integer cutoff $D$, a uniform effective algorithm has time
+\begin{equation}\label{eq:family}
+ \poly_{C,\eps,D}(L+n)
+ 2^{\kappa_{C,\eps}(D)n+
+ O_{C,\eps,D}(n/\sqrt{\log(2+n)})},
+ \qquad \kappa_{C,\eps}(D)=O_{C,\eps}\!\left(\frac{\log(2+D)}D\right).
+\end{equation}
+Every member of this algorithm family is correct on every input in the stated sparse class, independently of its running time. Using the explicit source construction, the same problem has the stronger deterministic bit-time bound
+\[
+ (L+n)^{O_{C,\eps}(1)}
+ 2^{O_{C,\eps}\left(n\log\log\log n/\log\log n\right)}
+\]
+for sufficiently large $n$, as proved in Theorem~\ref{thm:explicit}.
+\end{theorem}
+
+The polynomial-encoding hypothesis makes the phrase $2^{o(n)}$ unambiguous. Formula~\eqref{eq:family} keeps the input-reading cost for unrestricted coefficient precision. This theorem gives fixed energy-density accuracy; it does not assert a particular vanishing-error rate for arbitrary degrees.
+
+\begin{corollary}[Arbitrary weighted two-local inputs]\label{cor:dense}
+Fix a rational $0<\eps\le1$ and a polynomial input-length bound. Under the same accepted premise, every two-local rational Hamiltonian on $n$ qubits admits a randomized classical estimate $\widehat E$ satisfying
+\[
+ \Pr\left[|\widehat E-E_0(H)|\le
+ \eps\sum_e\norm{h_e}\right]\ge 2/3
+\]
+in time $2^{o(n)}$, and with the explicit rate of Theorem~\ref{thm:explicit}. No density or maximum-degree condition is imposed. Failure probability $\delta$ can be obtained with $O(\log(1/\delta))$ repetitions and the median. This is additive accuracy in interaction scale, not relative accuracy in $E_0(H)$ or a ground-state decision algorithm at inverse-polynomial absolute gap.
+\end{corollary}
+
+\section{An asymmetric information-rounding lemma}
+
+The following argument keeps all hub qubits as one subsystem. It does not assume that they are independent. Entropies and mutual information in this section use natural logarithms.
+
+\begin{lemma}[One-qubit tomography and information]\label{lem:tom}
+Let $A$ be any finite-dimensional quantum system and $v$ a qubit. Measure $v$ with the six-outcome POVM
+\[
+ M_{a,s}=\frac{I+s\sigma_a}{6},
+ \qquad a\in\{X,Y,Z\},\ s\in\{-1,1\}.
+\]
+For any state $\rho_{Av}$, if $Y_v$ is the classical outcome, then
+\[
+ \norm{\rho_{Av}-\rho_A\otimes\rho_v}_1
+ \le3\sqrt{2I(A:Y_v)}.
+\]
+The conditional form, averaged over any earlier classical record $Z$, is
+\[
+ \E_z\norm{\rho^z_{Av}-\rho_A^z\otimes\rho_v^z}_1
+ \le3\sqrt{2I(A:Y_v\mid Z)}.
+\]
+\end{lemma}
+\begin{proof}
+Set $\Delta=\rho_{Av}-\rho_A\otimes\rho_v$. Since $\Tr_v\Delta=0$, write
+\[
+ \Delta=\frac12\sum_{a=X,Y,Z}A_a\otimes\sigma_a,
+ \qquad A_a=\Tr_v((I\otimes\sigma_a)\Delta).
+\]
+The measurement-channel image has block $(a,s)$ equal to $sA_a/6$. Hence its trace norm is $\frac13\sum_a\norm{A_a}_1$, while the triangle inequality and $\norm{\sigma_a}_1=2$ give $\norm{\Delta}_1\le\sum_a\norm{A_a}_1$. Quantum Pinsker's inequality, applied to the classical-quantum outcome state and the product of its marginals, bounds the channel-image norm by $\sqrt{2I(A:Y_v)}$. Applying the first bound in each conditional branch and using concavity of the square root proves the second.
+\end{proof}
+
+\begin{lemma}[Hub separation after a small deletion]\label{lem:round}
+Let $K$ be a two-local Hamiltonian whose qubits are partitioned into a hub subsystem $A$ of $h\ge1$ qubits and light qubits $B$. Suppose each light qubit occurs in fewer than $d$ terms, every term has norm at most one, and the sum of norms of terms crossing $A:B$ is at most $W$. For any positive integer $\ell$, either $|B|<\ell$ and all light qubits can be deleted, or there is a set $T\subseteq B$ with $|T|<\ell$ such that, after deleting all terms incident to $T$, the resulting Hamiltonian $K_T$ has a product state $\alpha_A\otimes\beta_{B\setminus T}$ with
+\begin{equation}\label{eq:round}
+ \Tr(K_T(\alpha\otimes\beta))
+ \le E_0(K)+\Delta_T+
+ 3W\sqrt{\frac{2h\log2}{\ell}}.
+\end{equation}
+Here $\Delta_T$ is the sum of the norms of deleted terms, so $\Delta_T\le d|T|$. If all light qubits are deleted, the same conclusion holds with the final square-root term omitted and $\Delta_T$ unchanged.
+\end{lemma}
+\begin{proof}
+Start with a ground state of $K$. Perform the POVM of Lemma~\ref{lem:tom} sequentially on distinct light qubits, for $\ell$ steps. The choices can be nonadaptive: at each stage, among the unmeasured qubits select one maximizing the conditional mutual information $I(A:Y_v\mid Z)$, averaged over the complete earlier measurement record $Z$. Such choices are used only to prove existence; the algorithm will enumerate possible deleted sets.
+
+The chain rule and the Holevo entropy bound imply that the sum of the chosen conditional mutual informations is
+\[
+ I(A:Y_{v_1}\cdots Y_{v_\ell})
+ \le S(\rho_A)\le h\log2.
+\]
+Consequently at some stage $t<\ell$, before the next measurement, every remaining qubit satisfies $I(A:Y_v\mid Z_t)\le h\log2/\ell$. Let $T=\{v_1,\ldots,v_t\}$. In each outcome branch replace the state on $A(B\setminus T)$ by the product of its two reduced states. Averaging this replacement preserves all hub-only and light-only energies. For each crossing term incident to an unmeasured qubit, Lemma~\ref{lem:tom} bounds the change by its norm times $3\sqrt{2h\log2/\ell}$. The sum of changes is bounded by the final term of~\eqref{eq:round}.
+
+Deleting the terms incident to $T$ changes the expectation of the original ground state by at most $\Delta_T$. Measurements on $T$, when their outcomes are averaged, do not change reduced states on the unmeasured systems. Thus the average energy of the product states is bounded by the right-hand side of~\eqref{eq:round}; one branch has no larger energy. This proves the assertion. If all light qubits are deleted, the reduced hub state alone suffices.
+
+The argument deliberately starts with a ground state of $K$ before $T$ is selected. Applying it to a ground state of the $T$-dependent $K_T$ would be circular and is not needed.
+\end{proof}
+
+\section{Solving the product problem across a small hub set}
+
+Expand every two-qubit term in Pauli matrices. For a Hermitian term of norm at most one each Pauli coefficient is real rational of magnitude at most one, since it is $2^{-k}\Tr(P h)$, $k\le2$. Remove the identity coefficient. At most fifteen nonconstant terms replace each original term. Thus it suffices to prove Theorem~\ref{thm:sparse} for signed rational Pauli terms $c_eP_e$, $|c_e|\le1$, with at most $Cn$ terms, after changing the fixed constant $C$.
+
+Suppose a Pauli Hamiltonian $K$ is split into hubs $A$ and lights $B$. Write $K_A$ for the hub-only Hamiltonian. For a vector $y\in[-1,1]^{3h}$ of putative single-hub-qubit Pauli expectations, let $K_B(y)$ replace each crossing factor $\sigma_u^a\otimes\sigma_v^b$ by $y_{u,a}\sigma_v^b$, retaining all light-only terms. Put $W_{AB}=\sum_{e\text{ crossing}}|c_e|$ and
+\begin{equation}\label{eq:penalty}
+ a(y)=\min_{\rho\succeq0,\,\Tr\rho=1}
+ \left\{\Tr(K_A\rho)+W_{AB}
+ \max_{u,a}|\Tr(\sigma_u^a\rho)-y_{u,a}|\right\}.
+\end{equation}
+If $h=0$ there is no hub optimization. If $W_{AB}=0$, only one hub SDP is needed.
+
+\begin{lemma}[Finite-net product optimization]\label{lem:net}
+Let $E_{\rm prod}(K)$ be the minimum energy over product states across $A:B$. Let $Q_\eta\subset[-1,1]$ be a rational grid containing both endpoints $-1,1$ and having mesh at most $\eta$. Then
+\begin{equation}\label{eq:net}
+ E_{\rm prod}(K)\le
+ \min_{y\in Q_\eta^{3h}}\bigl(a(y)+E_0(K_B(y))\bigr)
+ \le E_{\rm prod}(K)+2W_{AB}\eta.
+\end{equation}
+Each $a(y)$ admits an additive-$\zeta$ rational upper approximation in deterministic time $2^{O(h)}\poly(L+n+\operatorname{bits}(\eta)+\log(2+1/\zeta))$, with harmless polynomial dependence on an explicit objective bound. Each light Hamiltonian retains its original degree bound and local term-norm bound.
+\end{lemma}
+\begin{proof}
+For any $\rho_A$ and any light state, the difference between the true crossing energy and the crossing energy with moments $y$ is at most $W_{AB}\norm{m(\rho_A)-y}_\infty$. Taking a minimizer in~\eqref{eq:penalty} and a ground state of $K_B(y)$ shows that their actual product energy is at most $a(y)+E_0(K_B(y))$. This proves the first inequality. Conversely take an optimal product pair $(\rho_*,\tau_*)$ and a grid vector with $\norm{y-m(\rho_*)}_\infty\le\eta$. Substitution of $\rho_*$ in~\eqref{eq:penalty} costs at most $W_{AB}\eta$, and substitution of $\tau_*$ in $K_B(y)$ costs at most another $W_{AB}\eta$. This proves the second inequality.
+
+The epigraph formulation of~\eqref{eq:penalty} is an SDP on a $2^h$-dimensional density matrix and a scalar $t$, with
+\[
+ -t\le\Tr(\sigma_u^a\rho)-y_{u,a}\le t,
+ \qquad 0\le t\le4.
+\]
+It has the strict feasible point $\rho=I/2^h,t=3$ and a ball of radius inverse-polynomial in $2^h$ in its affine trace-one subspace. The feasible region has polynomially bounded radius in that dimension, and the objective has an explicit bound $O(Cn)$. Standard rational weak SDP optimization \cite{sdp} therefore gives a feasible rational upper approximation with the stated bit complexity. Complex Hermitian matrices can be represented by their usual real block matrices; the dimension grows by only a constant factor. Strict feasibility avoids the numerical pathology of exact feasibility at a boundary. For clarity, even an implementation returning only weak feasibility can be repaired. Let $d_A=2^h$ and arrange that the rational approximate matrix has trace exactly one, eigenvalues at least $-\xi$, and scalar epigraph violations at most $\xi$. Affine trace elimination enforces the first condition exactly. Replace it by
+\[
+ \rho'=\frac{\rho+\xi I}{1+d_A\xi}.
+\]
+For $\xi\le1/d_A$, this is a rational density matrix and $\norm{\rho'-\rho}_1\le4d_A\xi$. Increasing the epigraph scalar by $5d_A\xi$, after replacing a negative value by zero, restores all moment inequalities; it can be capped at four because every actual mismatch of two numbers in $[-1,1]$ is at most two. The objective changes by at most $10Cn d_A\xi$. Choose $\xi\le\zeta/(40Cn d_A)$ and a weak objective tolerance $\zeta/2$. The repaired feasible rational objective is then an upper approximation within $\zeta$. All added precision is $O(h+\log(n+1)+\log(2+1/\zeta))$ bits, preserving the complexity bound. The replaced crossing terms have coefficient $c_e y_{u,a}$ of magnitude at most one and touch the same light qubit as before, so degree and norm do not increase.
+\end{proof}
+
+The penalty is useful: it removes any need to decide exact membership in the set of physically realizable hub moments. It also keeps the grid mesh independent of the number of hubs. A sum-of-coordinate-errors penalty would unnecessarily introduce a factor $h$ and spoil the fixed-cutoff exponential estimate.
+
+\section{A degree gap and the algorithm family}
+
+Fix the Pauli-term constant $C\ge1$ and desired accuracy $0<\eps\le1$. Choose integers
+\begin{equation}\label{eq:constants}
+ A=\left\lceil(1024C/\eps)^2\right\rceil,
+ \quad R=\left\lceil128AC/\eps\right\rceil,
+ \quad J=\left\lceil128C/\eps\right\rceil.
+\end{equation}
+These large constants are chosen for a transparent error ledger, not optimized. For a base degree $D$ use thresholds $d_j=DR^j$ for $0\le j\le J$. The degree of a qubit is its number of incident terms, counting multiplicity. Since there are at most $Cn$ terms, the total degree is at most $2Cn$.
+
+The $J$ disjoint ranges $[d_j,d_{j+1})$ cannot all have incidence sum greater than $2Cn/J$. Choose a range with incidence sum at most that amount. Delete every term touching a qubit in this middle range. The sum of absolute deleted coefficients is at most
+\begin{equation}\label{eq:middle}
+ \delta_0\le2Cn/J\le\eps n/64.
+\end{equation}
+Let $H_0$ be the remaining Hamiltonian. Let $A_H$ contain all original-degree-$\ge d_{j+1}$ qubits and let $B_H$ contain those of degree $<d_j$. Then
+\begin{equation}\label{eq:gap}
+ h:=|A_H|\le\frac{2Cn}{d_{j+1}},
+ \qquad\deg(v)<d_j\quad(v\in B_H).
+\end{equation}
+The deleted middle qubits are isolated and irrelevant to the energy.
+
+If $h=0$, apply the accepted bounded-degree solver directly. Otherwise enumerate all sets $T\subseteq B_H$ with $|T|\le Ah$, or all subsets if $Ah>|B_H|$. Delete their incident terms as well, obtaining $H_T$. Write $\delta_T$ for the sum of absolute coefficients removed in this step. Uniformly over all enumerated sets,
+\begin{equation}\label{eq:deletion}
+ \delta_T\le d_jAh\le\frac{2ACn}{R}\le\eps n/64.
+\end{equation}
+Use Lemma~\ref{lem:net} with grid mesh $\eta=\eps/(128C)$. Compute an upper approximation to every SDP value with error at most $\eps n/128$, and an accepted bounded-degree upper approximation to every light ground energy with fixed per-qubit tolerance $\eps/128$. Since at most $n$ light qubits remain, its total error is at most $\eps n/128$. The zero-qubit case is a scalar.
+
+For every candidate $T,y$ form
+\[
+ U_{T,y}=a^+(y)+E_B^+(y)+\delta_0+\delta_T,
+\]
+where the superscript indicates a certified upper approximation. Set $U_H=\min_{T,y}U_{T,y}$ and $L_H=U_H-\eps n$, restoring the scalar term removed at the start.
+
+\begin{proof}[Correctness and error ledger]
+Every candidate is an upper bound for the original ground energy: Lemma~\ref{lem:net} gives a product state of $H_T$ with energy at most $a^+(y)+E_B^+(y)$; adding back deleted terms changes its energy by at most $\delta_0+\delta_T$, independently of how isolated qubits are filled.
+
+For a good set $T$ supplied by Lemma~\ref{lem:round} with $\ell=Ah$, use $W\le Cn$ and~\eqref{eq:constants} to bound its information-rounding loss by
+\[
+ 3Cn\sqrt{2\log2/A}<\eps n/64.
+\]
+If all light qubits are deleted the loss is zero. The lemma says that the product optimum of $H_T$ is at most $E_0(H_0)+\delta_T+\eps n/64$. The grid error is at most $2Cn\eta=\eps n/64$; the two numerical upper errors sum to $\eps n/64$. Since $E_0(H_0)\le E_0(H)+\delta_0$, the selected candidate satisfies
+\[
+ U_H\le E_0(H)+2\delta_0+2\delta_T+
+ 3\eps n/64
+ \le E_0(H)+7\eps n/64<E_0(H)+\eps n.
+\]
+Together with the universal upper-bound property this proves the interval guarantee. The entropy argument is existential only; exhaustive enumeration of $T$ and the finite grid supplies the good candidate algorithmically.
+\end{proof}
+
+\begin{proof}[Running time of one cutoff algorithm]
+For sufficiently large fixed $D$, set $\alpha_D=2AC/(DR)\le1/2$. By~\eqref{eq:gap}, $Ah\le\alpha_D n$. Thus the number of candidate sets is at most
+\[
+ \sum_{r\le\alpha_D n}\binom nr
+ \le(n+1)\exp(n H_2(\alpha_D))
+ =2^{O_{C,\eps}(n\log(2+D)/D)},
+\]
+where $H_2(x)=-x\log x-(1-x)\log(1-x)$. Rounding integer cutoffs changes only polynomial factors. There are at most $|Q_\eta|^{3h}=2^{O_{C,\eps}(n/D)}$ grid points. The SDP dimension contributes $2^{O(h)}=2^{O_C(n/D)}$. All light instances have maximum degree below $DR^J$, a constant for fixed $C,\eps,D$, and local norm at most one. Their precision is fixed relative to $n$, so~\eqref{eq:bd} costs the second exponential in~\eqref{eq:family}. Matrix construction, exact deletion norms, grid enumeration, and output arithmetic have the stated polynomial overhead. Multiplication of the costs proves~\eqref{eq:family}.
+\end{proof}
+
+\section{Uniformization to one subexponential machine}
+
+An algorithm for each fixed positive exponential slack is not by itself one subexponential algorithm. Here uniformization is possible because every cutoff program is correct and the family is effectively generated.
+
+\begin{lemma}[Uniform race]\label{lem:race}
+Suppose $(M_D)_{D\ge1}$ is an effectively generated sequence of deterministic algorithms for the same total task, and every $M_D$ is correct. If, on inputs of size parameter $n$ and length at most $n^b$, its worst-case time is $2^{\kappa_D n+o_D(n)}$ and $\kappa_D\to0$, then one deterministic algorithm solves the task in worst-case time $2^{o(n)}$.
+\end{lemma}
+\begin{proof}
+Dovetail all programs using a fair schedule in which program $D$ receives a fraction comparable to $2^{-D}$ of the simulation steps, and return the first completed answer. A standard multitape universal simulation has at most a fixed polynomial slowdown; using a larger fixed exponent only multiplies $\kappa_D$ by an absolute constant. For each fixed $D$, the race terminates no later than $2^{O(D)}$ times a fixed polynomial in the running time of $M_D$. Therefore its normalized worst-case log running time has limsup at most $c\kappa_D$ for every fixed $D$. Taking the infimum over $D$ gives zero. Correctness follows because every possible winning program is correct. Polynomial factors with a $D$-dependent degree are $2^{o_D(n)}$ under the polynomial input-length hypothesis.
+\end{proof}
+
+Apply this lemma to~\eqref{eq:family}. All needed routines are effective in $D$: arithmetic threshold construction, finite enumeration, ordinary weak SDP optimization, and the explicit bounded-degree source construction. No guessed oracle answer, unidentified convergence rate, or unverified candidate output is used by the race. This proves Theorem~\ref{thm:sparse}.
+
+\section{An explicit subexponential rate}\label{sec:explicit}
+
+The uniform race establishes a safe qualitative theorem from an effective
+fixed-degree solver. The explicit constants in the accepted source yield a
+stronger quantitative result. This section uses those constants, not an
+unstated uniformity assumption about a big-$O_d$ expression.
+
+\begin{lemma}[Extracting the source's degree dependence]\label{lem:variable-degree}
+For every fixed rational accuracy $a>0$, the source's order-two construction
+is uniform for variable degree $d\ge1$. A Hamiltonian on $N$ qubits with
+term norms at most one and maximum term-incidence degree $d$ has a certified
+additive-$aN$ energy algorithm with bit time
+\begin{equation}\label{eq:variable-degree}
+ (L+N+S)^{O(1)}2^{O(S/\sqrt{\log(2+S)})},
+ \qquad
+ S\le K_aN(d+1)^4 4^d.
+\end{equation}
+The constants in the outer polynomial and exponential are independent of
+$d,N,L$; $K_a$ is effectively computable.
+\end{lemma}
+\begin{proof}
+We extract the parameters from the accepted paper's
+Lemma \texttt{lem:extensive-product},
+equation \texttt{eq:gate-bits}, and Sections
+\texttt{sec:four-counts} and \texttt{sec:algorithm}
+\cite{catalogquantum}. Set locality $k=2$ and product order $2p=2$.
+The source uses at most $q=2d-1$ disjoint-support layers and the explicit
+constants
+\[
+ N_*=q2^{q+1},\qquad s_*=2^{q+1}+2+4d,\qquad
+ a_*=d(s_*+2),
+\]
+\[
+ t_0^{-1}=\max(4a_*,2N_*),\qquad
+ B_*=2a_*^2+4da_*+2N_*^2,\qquad C_*=\frac{dB_*}{3}.
+\]
+The following deliberately loose inequalities hold for every $d\ge1$:
+\begin{equation}\label{eq:source-constants}
+ N_*\le2d4^d,\quad a_*\le5d4^d,\quad
+ t_0^{-1}\le20d4^d,\quad C_*\le26d^3 16^d.
+\end{equation}
+The first two follow by substitution; the last follows from
+$B_*\le78d^2 16^d$.
+
+The norm-two version used after rational rounding multiplies $C_*$ by
+eight and divides the allowed step by two. The source chooses a dyadic
+step within a factor two below
+\[
+ \min\left\{\frac{t_0}{2},1,
+              \left(\frac{a}{128C_*}\right)^{1/2}\right\}.
+\]
+Consequently its reciprocal is at most
+$K'_a(d+1)^{3/2}4^d$. Inverse temperature is $8/a$, so the even number
+of repetitions is at most $K''_a(d+1)^{3/2}4^d$. At order two the
+positive forward-and-reverse product uses at most twice the number
+of local terms per repetition, hence
+\[
+ G\le K'''_aN(d+1)^{5/2}4^d
+\]
+local gates. Each gate acts on at most two qubits.
+
+The source rounds each local half-step with error at most a fixed
+multiple of $a\tau/d$, where $\tau$ is the actual step. Its
+equation \texttt{eq:gate-bits} therefore gives numerator and denominator
+bit length
+\[
+ b=O(1+\log(d+1)+\log(1/a)+\log(1/\tau))
+   =O_a(d+1).
+\]
+At order two no large powers or inverses of these gates are necessary.
+Idle wires are suppressed, giving $O(G+N)$ wire segments. The
+four-count construction thus has $O((G+N)(b+1))$ clauses, bounded
+by $K_aN(d+1)^4 4^d$. Its clause width is three, independent of $d$,
+and AF-E01 has an absolute constant for its clause-count branch.
+This yields the exponential in~\eqref{eq:variable-degree}.
+
+All other operations have polynomial bit cost with absolute polynomial
+degree: rational Taylor evaluation is on matrices of dimension at most
+four with precision $O_a(d+1)$; the circuits and formulas are explicitly
+constructed in their size; and at most $O(Nd)$ local matrix-unit
+contractions produce the energy upper endpoint. Exact count outputs
+and normalizations have polynomial length in $L+S$. This proves the
+uniform bit bound, including arbitrary input precision.
+\end{proof}
+
+\begin{theorem}[An explicit rate without a degree hypothesis]\label{thm:explicit}
+Under the explicit accepted source construction, for each fixed
+$C,\eps>0$, the sparse theorem has deterministic bit time
+\begin{equation}\label{eq:explicit}
+ (L+n)^{O_{C,\eps}(1)}
+ 2^{\,O_{C,\eps}\left(
+       n\,\dfrac{\log\log\log n}{\log\log n}\right)}
+\end{equation}
+for sufficiently large $n$. Equivalently, one may replace every
+logarithm's argument by a sufficiently large fixed additive constant
+to obtain an everywhere-positive all-size bound. The dense weighted
+corollary has the same exponential factor, with randomized success
+probability at least $2/3$. The exponent saving is in the original
+number of qubits.
+\end{theorem}
+\begin{proof}
+Keep the constants $A,R,J$ from~\eqref{eq:constants} fixed.
+Let $t(n)$ be a computable integer within one below
+$\log_2\log_2(n+16)$, and choose
+\[
+ D(n)=\max\left\{1,\left\lfloor\frac{t(n)}{32R^J}\right\rfloor\right\}.
+\]
+Such $t(n)$ is obtained with two binary-length operations; replacing
+the inner logarithm by its integer floor changes the result by at
+most another constant. For sufficiently large $n$ we have
+$D(n)=\Theta_{C,\eps}(\log\log n)$ and every surviving light degree
+is below $D(n)R^J\le t(n)/32$.
+
+Using $a=\eps/128$ in Lemma~\ref{lem:variable-degree}, the largest
+counting parameter is bounded by
+\[
+ S=O_{C,\eps}\left(
+ n(\log\log n)^4(\log n)^{1/16}\right)
+ =O_{C,\eps}\left(n(\log n)^{1/8}\right).
+\]
+Its counting exponent is consequently
+$O_{C,\eps}(n/(\log n)^{3/8})$.
+All source preparation costs are polynomial in $L+n+S$.
+
+The hub count is $O_{C,\eps}(n/\log\log n)$.
+The set enumeration bound in the preceding proof becomes
+$2^{O_{C,\eps}(n\log\log\log n/\log\log n)}$.
+The moment grid and the hub SDPs contribute
+$2^{O_{C,\eps}(n/\log\log n)}$.
+Multiplying the costs gives~\eqref{eq:explicit}, because the
+set-enumeration exponent dominates both other exponential terms.
+All choices are explicit; no asymptotic race is required for this
+quantitative algorithm. Finitely many smaller sizes use the already
+correct fixed-cutoff algorithm and are absorbed into the constants.
+The dense extension below produces $O_\eps(n)$ sampled terms of
+polynomial bit length, so the same analysis applies to it.
+\end{proof}
+
+\section{Dense weighted Hamiltonians by operator sampling}
+
+Write the general input, after Pauli expansion and removal of its scalar part, as
+\[
+ H-cI=\sum_{r=1}^M c_rP_r,
+ \qquad W=\sum_r|c_r|.
+\]
+Here $P_r$ is a nonidentity Pauli tensor acting on one or two qubits and $c_r$ is a real rational. If $W=0$ the answer is $c$. If the original local terms are $h_e$, then
+\begin{equation}\label{eq:W}
+ W\le15\sum_e\norm{h_e}.
+\end{equation}
+It is enough to estimate the energy within any prescribed constant multiple of $\eps W$ and then replace $\eps$ by $\eps/15$.
+
+Independently sample $X_i=\operatorname{sgn}(c_r)P_r$ with probability $|c_r|/W$. Then $\norm{X_i}\le1$ and $\E X_i=(H-cI)/W$. The self-adjoint matrix Hoeffding bound \cite{tropp}, with matrix dimension $2^n$, implies that for $s=O_\eps(n+1)$,
+\begin{equation}\label{eq:sample}
+ \Pr\left[\norm{\frac1s\sum_{i=1}^sX_i-\frac{H-cI}{W}}\le\eps/8\right]\ge0.99.
+\end{equation}
+For example the standard bound $2^{n+1}\exp(-s\eps^2/512)$ suffices, so a fixed large multiple of $(n+1)\eps^{-2}$ samples works. Set
+\[
+ G=\frac ns\sum_{i=1}^sX_i.
+\]
+Choose $s\ge n$. This is a two-local Hamiltonian with $O_\eps(n)$ terms, each of norm at most one, and polynomial encoding length. Theorem~\ref{thm:sparse} gives a certified upper approximation $U_G$ with $0\le U_G-E_0(G)\le\eps n/4$ in $2^{o(n)}$ time. On event~\eqref{eq:sample}, Weyl's elementary eigenvalue perturbation inequality gives
+\[
+ \left|c+\frac Wn U_G-E_0(H)\right|\le3\eps W/8.
+\]
+
+Sampling can be implemented with a fixed bit budget. Approximate the rational cumulative probabilities by monotone dyadic cumulative thresholds of mesh $2^{-q}$, with $q=O(\log(Ms))$ large enough that the total variation distance between all $s$ sampled sequences is at most $0.01$. Draw exactly $q$ fair bits for each sample and use binary search. Thus no unbounded rejection loop is hidden in the worst-case time. Together with~\eqref{eq:sample}, success exceeds $2/3$. Applying~\eqref{eq:W}, and taking a median for amplification, proves Corollary~\ref{cor:dense}.
+
+\section{Contribution, limitations, and comparison}
+
+The catalogued predecessor permits arbitrary bounded-degree topology, including expanders, and gives explicit vanishing-density-error rates. The new theorem permits unbounded degree at each fixed additive-density accuracy. The effective race first proves a qualitative result; Section~\ref{sec:explicit} then extracts the explicit running time $2^{O_{C,\eps}(n\log\log\log n/\log\log n)}$. It does not inherit the predecessor\textquotesingle s explicit logarithmic accuracy rate. Sparse inputs are deterministic. The passage from arbitrary weighted dense inputs uses randomness only in the operator sampler.
+
+High/low-degree decompositions and information-theoretic product-state approximations are established tools in quantum approximation. Brand\~ao and Harrow \cite{bh} and Bergamaschi \cite{bergamaschi} are direct precedents. Our one-qubit tomography argument is included to expose the precise asymmetric dependence on the number of hubs. The finite moment net with an $\ell_\infty$ penalty, the degree-gap deletion ledger, and the uniform race provide the transfer to the accepted solver. These components, together with the explicit degree-dependence extraction, are presented as a new deduction relative to the inspected ProveIt catalog, not as a claim that the underlying information-rounding technique is new.
+
+This result concerns two-local qubit Hamiltonians. A naive extension to arbitrary fixed locality would require controlling correlations between the hub subsystem and several light qubits at once; the one-qubit lemma does not provide that automatically. The theorem does not establish efficient physical preparation of the states, relative partition-function approximation, inverse-polynomial absolute energy accuracy, a polynomial-time solution of a QMA-complete problem, or a resolution of quantum PCP. The imported counting and bounded-degree energy theorems remain stipulated premises.
+
+\begin{thebibliography}{9}
+\bibitem{catalogquantum} ProveIt, \emph{Subexponential approximation of quantum energy density from exact counting}, package \texttt{quantum\_energy\_density\_2026-12-01}, Theorem \texttt{thm:ground}. Snapshot \texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/packages/theoretical-computer-science/quantum_energy_density_2026-12-01}{Pinned package sources}.
+\bibitem{counthyp} ProveIt web catalog, Anthropic A3, \emph{A subexponential algorithm for k-CNF counting}, AF-E01. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Pinned web-catalog statement}.
+\bibitem{bh} F. G. S. L. Brand\~ao and A. W. Harrow, \emph{Product-state approximations to quantum ground states}, arXiv:1310.0017; published as \emph{Product-State Approximations to Quantum States}, Communications in Mathematical Physics 342 (2016), 47--80. \url{https://arxiv.org/abs/1310.0017}.
+\bibitem{bergamaschi} T. Bergamaschi, \emph{Improved Product-State Approximation Algorithms for Quantum Local Hamiltonians}, ICALP 2023, LIPIcs 261, article 20. \url{https://doi.org/10.4230/LIPIcs.ICALP.2023.20}.
+\bibitem{sdp} E. de Klerk and F. Vallentin, \emph{On the Turing Model Complexity of Interior Point Methods for Semidefinite Programming}, SIAM Journal on Optimization 26 (2016), 1944--1961. \url{https://doi.org/10.1137/15M103114X}.
+\bibitem{tropp} J. A. Tropp, \emph{User-Friendly Tail Bounds for Sums of Random Matrices}, Foundations of Computational Mathematics 12 (2012), 389--434. \url{https://arxiv.org/abs/1004.4389}.
+\end{thebibliography}
+\end{document}

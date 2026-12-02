@@ -1,0 +1,466 @@
+\section{Polynomial bit complexity for ergodic concurrent mean-payoff games}
+\label{sec:ergodic}
+
+This section uses the catalogued max-norm contraction algorithm, rather than
+an exact algorithm for concurrent mean-payoff games. Its new conclusion is a
+polynomial-time algorithm for arbitrarily accurate values and stationary
+strategies in the irreducible concurrent case. The running time is polynomial
+in the \emph{number of requested accuracy bits}, even when every elementary
+hitting-time bound is exponentially large in the input length.
+
+\subsection{Imported input and scope}
+
+\begin{assumption}[Catalogued contraction algorithm]\label{in:gamecontraction}
+For $C=[-1,1]^n$, let $f:C\to C$ have max-norm Lipschitz constant at most
+$1-2^{-b}$, where $b$ is a nonnegative integer. Given an evaluation oracle
+which, on a dyadic $x\in C$ and a precision $m$, returns a dyadic point of
+$C$ within $2^{-m}$ of $f(x)$, one can compute a dyadic point within
+$2^{-K}$ of the unique fixed point in deterministic bit time polynomial in
+$n,b,K$, including all query and answer bits. If oracle evaluations take
+polynomial bit time in their input lengths, so does the resulting algorithm.
+\end{assumption}
+
+This is precisely the contraction part of Theorem~\texttt{thm:contraction}
+in the catalogued \emph{Strongly polynomial linear programming} manuscript
+\cite{OAILP}; its parameter is $b=\log_2(1/\gamma)$ for contraction gap
+$\gamma$, rather than $1/\gamma$. The upstream game section already derives
+polynomial-bit approximation for \emph{discounted} simultaneous-move games.
+The local ProveIt package \cite{ProveItShapley} does so as well, and explicitly
+does not extend that result to general concurrent mean-payoff objectives.
+The uniform hitting argument below is the additional ingredient used here.
+
+A game has states $S=[n]$, nonempty finite action sets $A_i,B_i$, rational
+rewards $r_i(a,b)$, and rational transition probabilities
+$P_{ij}(a,b)\ge0$ summing to one over $j$. Both players observe the entire
+past and choose their actions simultaneously and independently at each
+stage. Their behavioral strategies may otherwise depend arbitrarily on
+history. Max receives the reward and Min its negative. The input explicitly
+lists the action-pair matrices and transition rows; write $B$ for its full
+binary length. Initially assume $0\le r_i(a,b)\le1$.
+
+\begin{definition}[Irreducibility condition]\label{def:gameergodicity}
+Condition $\mathcal E$ holds if, for every choice of one action $a_i\in A_i$
+and one action $b_i\in B_i$ at every state, the stochastic matrix
+$\bigl(P_{ij}(a_i,b_i)\bigr)_{i,j\in S}$ is irreducible.
+\end{definition}
+
+This is a structural condition on the transition supports; it is independent
+of the rewards. It is stronger than merely requiring the existence of some
+irreducible policy pair or that the game have a state-independent value.
+It allows zero transition probabilities and periodic chains.
+
+\begin{theorem}[Certified mean-payoff approximation]\label{thm:ergodicpoly}
+Assume Input~\ref{in:gamecontraction}. There is a deterministic algorithm
+which, given a rational concurrent game of binary length $B$ and an integer
+$k\ge0$, first decides condition $\mathcal E$. When it holds, the algorithm
+runs in time $\operatorname{poly}(B,k)$ and returns rational numbers
+$\ell\le u$, a rational vector $h\in\mathbb Q^n$, and rational stationary
+strategies $\sigma,\tau$ satisfying
+\begin{align}
+ u-\ell&\le 2^{-k},\label{eq:gamewidth}\\
+ \sum_{a\in A_i}\sigma_i(a)
+ \left(r_i(a,b)+\sum_jP_{ij}(a,b)h_j\right)
+ &\ge h_i+\ell\quad(i\in S,\ b\in B_i),\label{eq:gamecertmax}\\
+ \sum_{b\in B_i}\tau_i(b)
+ \left(r_i(a,b)+\sum_jP_{ij}(a,b)h_j\right)
+ &\le h_i+u\quad(i\in S,\ a\in A_i).\label{eq:gamecertmin}
+\end{align}
+All output numerators and denominators have bit lengths polynomial in $B,k$.
+The displayed inequalities, together with the simplex constraints on the
+strategies, form a certificate checkable by exact rational arithmetic in
+polynomial time.
+
+There is a common mean-payoff value $g$ for all initial states, with
+$\ell\le g\le u$. Against every behavioral strategy of Min, $\sigma$
+guarantees
+\[
+ \liminf_{N\to\infty}\frac1N\sum_{t=0}^{N-1}r_t\ge\ell
+ \quad\text{almost surely}.
+\]
+Against every behavioral strategy of Max, $\tau$ guarantees the corresponding
+almost-sure limsup bound at most $u$. Thus the output strategies are
+$2^{-k}$-optimal for the expected liminf and expected limsup objectives, and
+$(\ell+u)/2$ approximates $g$ to error at most $2^{-k-1}$.
+
+If $\mathcal E$ fails, the recognition phase returns a pure stationary pair
+and a nonempty proper subset closed under its transition matrix.
+\end{theorem}
+
+The time bound is a bit-complexity result, not a strongly polynomial bound.
+It neither computes an exact algebraic value nor solves exact comparison
+with a rational threshold. No promise of a polynomial mixing time is needed.
+
+\subsection{Recognizing the condition and controlling hitting times}
+
+Put $p=\min\{P_{ij}(a,b):P_{ij}(a,b)>0\}$. For $n\ge2$, define
+\begin{equation}\label{eq:gameH}
+ d=n-1,\qquad q=p^d,\qquad H=\frac{d}{p^d}.
+\end{equation}
+The rational number $H$ may be exponentially large, but its binary length
+is $O(nB+\log n)$.
+
+\begin{lemma}[Universal predecessor layers]\label{lem:gamelayers}
+Fix a target $t$. Starting with $R_0=\{t\}$, set
+\[
+ R_{j+1}=R_j\cup
+ \left\{i:\ \forall(a,b)\in A_i\times B_i,
+        \ \sum_{v\in R_j}P_{iv}(a,b)>0\right\}.
+\]
+Condition $\mathcal E$ holds if and only if these layers reach all states
+for every target. In the affirmative case they do so by step $n-1$.
+The test and a witnessing family of layers have polynomial size and are
+computable in polynomial time.
+\end{lemma}
+
+\begin{proof}
+If the construction stalls at a proper set $R$, then for each $i\notin R$
+there is an action pair $(a_i,b_i)$ with no transition into $R$. Choose it
+at $i$ and choose arbitrary actions inside $R$. The nonempty proper set
+$S\setminus R$ is closed under the resulting pure stationary pair, so its
+chain is reducible.
+
+Conversely, suppose all target constructions reach $S$. For any fixed pure
+stationary pair and any target, each state outside the target has a
+positive-probability transition to a smaller layer. Repetition produces a
+directed path to the target. Every state therefore reaches every other state
+in the support graph, which is precisely irreducibility. A successful
+construction adds a state at every unfinished iteration and hence needs at
+most $n-1$ iterations. Scanning the explicit transition rows for every target
+and layer uses polynomially many rational comparisons and additions.
+\end{proof}
+
+\begin{lemma}[History-uniform hitting estimate]\label{lem:gamehitting}
+Suppose $n\ge2$ and $\mathcal E$ holds. For every target $t$, every initial
+state, and every pair of behavioral strategies, let $T_t$ be the first
+hitting time of $t$. Then
+\[
+ \Pr(T_t>md)\le(1-q)^m\quad(m\ge0),\qquad
+ \mathbb E T_t\le H.
+\]
+The same bounds hold conditionally after any finite history which has not
+yet hit $t$.
+\end{lemma}
+
+\begin{proof}
+Give each state its first layer number for target $t$. For every action pair
+at a state of positive layer, the probability of moving to a smaller layer
+is at least $p$. This remains true after independently randomizing actions,
+or indeed after any mixture of action pairs. Whatever the preceding history,
+successive layer decreases reach $t$ within $d$ steps with probability at
+least $p^d=q$. Applying this bound conditionally to consecutive blocks gives
+the geometric tail. Summing the tail in blocks yields
+$\mathbb ET_t\le d\sum_{m\ge0}(1-q)^m=d/q=H$.
+\end{proof}
+
+In particular every state is visited infinitely often almost surely under
+every strategy pair. Thus the condition used here is the usual irreducible
+form of ergodicity, not a quantitative strengthening requiring rapid mixing.
+
+\subsection{Discounted values have uniformly bounded span}
+
+For a matrix $M$, write $\operatorname{val}(M)$ for its zero-sum matrix-game
+value with rows maximizing. The value is monotone in the entries, commutes
+with addition of a scalar to every entry, and changes by at most
+$\max_{a,b}|M_{ab}-M'_{ab}|$ under an entrywise perturbation.
+For $0<\alpha<1$, put $\beta=1-\alpha$ and define
+\begin{align*}
+ (T_\beta x)_i&=\operatorname{val}_{a,b}
+       \left(r_i(a,b)+\beta\sum_jP_{ij}(a,b)x_j\right),\\
+ (Tx)_i&=\operatorname{val}_{a,b}
+       \left(r_i(a,b)+\sum_jP_{ij}(a,b)x_j\right).
+\end{align*}
+The map $T_\beta$ is a $\beta$-contraction with a unique fixed point $V$ in
+$[0,1/\alpha]^n$. The usual one-step saddle inequalities, iterated for a
+finite horizon and then letting the discounted terminal term tend to zero,
+show that $V$ is the discounted value vector and that the matrix-game saddle
+strategies at $V$ are stationary optimal against arbitrary behavioral
+opponents. This argument proves the required discounted interpretation
+directly from finite-dimensional minimax and contraction.
+
+Write $\operatorname{sp}(x)=\max_i x_i-\min_i x_i$.
+
+\begin{lemma}[Discount-independent span bound]\label{lem:gamespan}
+Under $\mathcal E$, for every $0<\beta<1$ the discounted value satisfies
+$\operatorname{sp}(V)\le H$.
+\end{lemma}
+
+\begin{proof}
+Fix states $i,j$. Max can play arbitrarily until first hitting $j$ and then
+switch to a discounted optimal stationary strategy. The pre-hit rewards are
+nonnegative. Against every opponent, the conditional expected discounted
+tail from the hitting time is at least $V_j$. Consequently this strategy
+guarantees at least $\mathbb E[\beta^{T_j}]V_j$. Since
+$1-\beta^m\le\alpha m$, $V_j\le1/\alpha$, and
+$\mathbb ET_j\le H$, it guarantees at least $V_j-H$. Thus
+$V_i\ge V_j-H$ for all $i,j$, giving the claimed span bound.
+The stopping time is finite almost surely by Lemma~\ref{lem:gamehitting};
+the discounted tail is bounded, so the conditioning and limit passage are
+legitimate.
+\end{proof}
+
+\begin{lemma}[From a discounted approximation to a narrow certificate]
+\label{lem:gameresidual}
+If $\|\widetilde V-V\|_\infty\le\eta$ and
+$h=\widetilde V-(\min_i\widetilde V_i)\mathbf1$, then
+\[
+ \operatorname{sp}(Th-h)\le\alpha H+4\eta,
+ \qquad 0\le h_i\le H+2\eta.
+\]
+\end{lemma}
+
+\begin{proof}
+The entries of the matrix defining $TV$ differ from those defining
+$T_\beta V=V$ by $\alpha\sum_jP_{ij}(a,b)V_j$, which lies between
+$\alpha\min_jV_j$ and $\alpha\max_jV_j$. Monotonicity and scalar
+translation of matrix-game values imply
+\[
+ \alpha\min_jV_j\le(TV-V)_i\le\alpha\max_jV_j.
+\]
+Therefore $\operatorname{sp}(TV-V)\le\alpha H$. Since $T$ is
+nonexpansive, each coordinate of
+$(T\widetilde V-\widetilde V)-(TV-V)$ has absolute value at most
+$2\eta$, and its addition increases the span by at most $4\eta$.
+Finally $T(x+c\mathbf1)=Tx+c\mathbf1$, so anchoring by a constant leaves
+the residual unchanged. The range bound on $h$ follows from the span bound
+on $V$ and the approximation error.
+\end{proof}
+
+\subsection{Algorithm, precision budget, and certificates}
+
+For $n=1$, solve the single rational matrix game exactly and return its
+saddle strategies, $h=0$, and $\ell=u$ equal to its value. Hence suppose
+$n\ge2$. Let $\epsilon=2^{-k}$. Compute the least positive integer $b$ with
+\[
+ 2^{-b}H\le\epsilon/8,
+\]
+and set
+\begin{equation}\label{eq:gameprecision}
+ \alpha=2^{-b},\quad \beta=1-\alpha,\quad
+ \eta=2^{-k-4},\quad K=b+k+4.
+\end{equation}
+The integer $b$ is $O(k+nB+\log n)$ and can be found by integer comparisons
+on the numerator and denominator of $H$; no loop proportional to $H$ is
+required.
+
+Apply Input~\ref{in:gamecontraction} to
+\[
+ F(w)_i=\operatorname{val}_{a,b}
+    \left(\alpha r_i(a,b)+\beta\sum_jP_{ij}(a,b)w_j\right)
+       \quad(w\in[-1,1]^n).
+\]
+The entries in each stage matrix lie in $[-\beta,1]$, so $F$ preserves the
+cube. It contracts max norm by at most $\beta=1-2^{-b}$ and has fixed point
+$w^*=\alpha V$. For a rational query, each coordinate is a rational matrix
+game value and is evaluated by a bit-polynomial linear-programming
+algorithm. Rounding to an $m$-bit dyadic in the cube supplies the required
+oracle. All LP input and output lengths are polynomial in $B,b$ and the
+query length.
+
+An approximation $\widetilde w$ with error $2^{-K}$ gives
+$\widetilde V=\widetilde w/\alpha$ with error at most $\eta$. Form $h$ as
+in Lemma~\ref{lem:gameresidual}. Solve the $n$ rational stage games
+defining $Th$ exactly, obtaining saddle strategies $\sigma_i,\tau_i$ and
+values $z_i$. Return
+\[
+ \ell=\min_i(z_i-h_i),\qquad u=\max_i(z_i-h_i).
+\]
+By the precision choices,
+\[
+ u-\ell\le\alpha H+4\eta
+       \le\epsilon/8+\epsilon/4=3\epsilon/8<\epsilon.
+\]
+The stage-game saddle inequalities are exactly
+\eqref{eq:gamecertmax}--\eqref{eq:gamecertmin}.
+The imported computation has parameters polynomial in $B,k$. The surrounding
+arithmetic and LP computations, and every rational output, have polynomial
+bit complexity as well. This establishes the algorithmic assertions.
+
+\begin{lemma}[Pathwise meaning of the certificate]\label{lem:gamepathwise}
+For any finite concurrent game with bounded rewards, rational or otherwise,
+any finite $h,\ell,u,\sigma,\tau$ satisfying
+\eqref{eq:gamecertmax}--\eqref{eq:gamecertmin} has the pathwise guarantees
+in Theorem~\ref{thm:ergodicpoly}. No ergodicity assumption is needed for this
+verification statement. In addition, for every horizon $N\ge1$,
+\[
+ \mathbb E_\sigma\left[\frac1N\sum_{t<N}r_t\right]
+     \ge\ell-\frac{\operatorname{sp}(h)}N,
+ \qquad
+ \mathbb E_\tau\left[\frac1N\sum_{t<N}r_t\right]
+     \le u+\frac{\operatorname{sp}(h)}N,
+\]
+uniformly over the initial state and the opposing behavioral strategy.
+\end{lemma}
+
+\begin{proof}
+Fix $\sigma$ and an arbitrary opponent. Conditional on the history before
+stage $t$, the first certificate inequality and independence of the two
+players' randomizations give
+\[
+ \mathbb E[r_t+h(s_{t+1})-h(s_t)\mid\mathcal F_t]\ge\ell.
+\]
+The difference between the bracketed random variable and its conditional
+expectation is a bounded martingale difference. Its partial sums divided by
+$N$ tend to zero almost surely: for example, the Azuma--Hoeffding tail bound
+is summable in $N$ for every fixed positive error, and Borel--Cantelli
+applies. The bound may depend on the fixed game and $h$, which is harmless
+for this asymptotic assertion. Summing, telescoping the $h$ terms, dividing
+by $N$ and taking liminf proves the lower pathwise guarantee. Taking
+expectations before the limit gives the finite-horizon inequality. The
+second certificate gives the upper conclusions in the same way.
+\end{proof}
+
+To complete the value claim without assuming a mean-payoff determinacy
+theorem, run the construction for arbitrarily large $k$. For each initial
+state the lower expected-liminf value is at least $\ell$ and the upper one
+is at most $u$. The lower value is at most the upper value by elementary
+minimax inequality, and $u-\ell\to0$, so they agree. The same intervals work
+for every initial state and for the limsup objective, proving that all these
+values coincide. For the particular output, $\ell\le g\le u$ then proves
+the announced optimality guarantees.
+
+\subsection{A stronger theorem: one common recurrent reference state}
+
+Full irreducibility can be relaxed. Fix a reference state $o$ and run only
+its universal-predecessor construction in Lemma~\ref{lem:gamelayers}.
+Call $o$ a \emph{common recurrent reference state} if the construction
+reaches $S$. This terminology describes the following exact property:
+every pure stationary action-pair selection has a unique recurrent class,
+and that class contains $o$. Indeed, a closed class avoiding $o$ prevents
+universal hitting, while every recurrent class must contain $o$ if all
+states reach it under every selection.
+
+This property is recognized in polynomial time. If the test fails, its
+stalled complement and the action pairs selected in
+Lemma~\ref{lem:gamelayers} are an explicit closed-set witness avoiding $o$.
+If no reference is supplied, testing the $n$ choices finds one whenever
+one exists, still in polynomial time.
+
+For a successful target construction, let $d_o$ be the largest layer
+number, and set
+\[
+ p_o=\min_{\substack{i\ne o\\a\in A_i,\ b\in B_i}}
+       \sum_{j:\,\operatorname{layer}(j)<\operatorname{layer}(i)}
+           P_{ij}(a,b)>0,
+ \qquad H_o=\frac{d_o}{p_o^{d_o}}.
+\]
+Here $n\ge2$, so $d_o\ge1$. Using the original minimum positive
+transition probability and $n-1$ in place of $p_o,d_o$ gives the previous,
+possibly less sharp bound. The proof of Lemma~\ref{lem:gamehitting} gives
+$\mathbb ET_o\le H_o$ uniformly over all histories and strategies.
+
+\begin{theorem}[Polynomial approximation with a common recurrent state]
+\label{thm:anchorpoly}
+Under Input~\ref{in:gamecontraction}, every conclusion of
+Theorem~\ref{thm:ergodicpoly} holds for the larger class of rational
+concurrent games having a common recurrent reference state. The class is
+polynomially recognizable, the value and stationary-strategy algorithm has
+bit complexity $\operatorname{poly}(B,k)$, and the output includes the same
+independently checkable gain--bias certificate.
+\end{theorem}
+
+\begin{proof}
+The lower hitting-time comparison with the reference gives
+$V_i\ge V_o-H_o$ as before. For the upper comparison, Min can play
+arbitrarily until hitting $o$ and then switch to its discounted optimal
+strategy. The discounted pre-hit rewards are at most $T_o$, and the tail is
+at most $\beta^{T_o}V_o\le V_o$, since $V_o\ge0$. Hence
+$V_i\le V_o+H_o$. This proves
+\[
+ |V_i-V_o|\le H_o,\qquad \operatorname{sp}(V)\le2H_o.
+\]
+Replace $H$ by $2H_o$ in Lemma~\ref{lem:gameresidual} and in the
+precision condition $2^{-b}H\le\epsilon/8$. Every other step of the
+algorithm, the polynomial bit budget, and the pathwise verification is
+unchanged. The common-value conclusion follows from the arbitrarily narrow
+certificates exactly as before.
+\end{proof}
+
+The extension is strict: one may add transient states to an irreducible
+game, with a positive probability of entering its original state set at
+each visit. The enlarged chain is reducible, but every pure stationary pair
+can still have one recurrent class containing the chosen reference.
+The accompanying rational example adds a transient state whose expected
+escape time is $2^{40}$, while its certificate uses only a modest number
+of additional bits. Thus the extension includes exponentially long
+transients, with no simulation of those transients in the algorithm.
+
+\subsection{General rewards and an exact-value boundary}
+
+Arbitrary rational rewards are reduced to $[0,1]$ by subtracting their
+minimum $r_-$ and dividing by their range $R=r_+-r_-$. If $R=0$, the
+constant value is immediate. Otherwise request enough normalized accuracy
+bits that the normalized error is at most $2^{-k}/R$, then transform the
+certificate back using
+\[
+ h'=Rh,\qquad \ell'=r_-+R\ell,\qquad u'=r_-+Ru.
+\]
+At most $O(B)$ additional accuracy bits are needed because the reward range
+has an $O(B)$-bit rational representation. Thus the theorem remains
+$\operatorname{poly}(B,k)$ for arbitrary rational rewards.
+
+\begin{proposition}[Irrational value with uniformly positive transitions]
+\label{prop:gameirrational}
+There is a two-state game satisfying $\mathcal E$, with every transition
+probability at least $1/4$, whose common value is
+\[
+ g=\frac{\sqrt{41}-5}{16}.
+\]
+\end{proposition}
+
+\begin{proof}
+At state $1$, both players have two actions, with reward matrix
+$\left(\begin{smallmatrix}1&0\\0&1/2\end{smallmatrix}\right)$.
+The probability of next being at state $1$ is $3/4$ for pair $(1,1)$ and
+$1/4$ for the other three pairs. At state $2$ there is one action for each
+player, reward zero, and the probabilities of states $1,2$ are $1/4,3/4$.
+All transition entries are positive, so $\mathcal E$ holds.
+Set $h=(x,0)$. The state-$1$ stage matrix equals $x/4$ times the all-ones
+matrix plus
+\[
+ \begin{pmatrix}1+x/2&0\\0&1/2\end{pmatrix}.
+\]
+For $x>0$, the latter has value $(x+2)/(2x+6)$, while $(Th)_2=x/4$.
+The equation $Th=h+g\mathbf1$ is therefore equivalent to
+\[
+ g=x/4,\qquad x=\frac{x+2}{2x+6},\qquad
+ 2x^2+5x-2=0.
+\]
+Its positive solution is $x=(\sqrt{41}-5)/4$. Matrix-game saddle strategies
+at this $h$ give a certificate with $\ell=u=g$, so
+Lemma~\ref{lem:gamepathwise} identifies the value. It is irrational.
+\end{proof}
+
+\subsection{Novelty and limitations}
+
+The mathematical ingredients of the transfer---hitting-time bounds,
+discounted dynamic programming, matrix minimax, and gain--bias
+certificates---are classical. The contribution is their quantitative
+combination with the imported algorithm's logarithmic dependence on the
+inverse contraction gap. This yields a polynomial bound in the binary input
+size and in $k$, with an explicit independently checkable output.
+Chatterjee and Ibsen-Jensen~\cite{CIJ14} give exponential-time approximation
+bounds for ergodic concurrent games and establish important strategy and
+approximation complexity results. Akian, Gaubert, Naepels and
+Terver~\cite{AGNT23}, Corollary~20, subsequently give logarithmic dependence
+on inverse accuracy for concurrent unichain games. Their iteration bound
+contains the factor $j\theta^{-j}$, where $j\le n$ is a structural index
+and $\theta=p_{\min}/(1+p_{\min})$ for the smallest nonzero off-diagonal
+transition probability. That factor may be exponentially large in the
+binary input length. Thus logarithmic accuracy dependence by itself is
+\emph{not} new here. The improvement is a polynomial total bit bound in the
+entire binary input and accuracy parameter, including binary-encoded tiny
+probabilities, together with explicit rational strategy certificates. The
+common-reference class used here is a subclass of their unichain class;
+we do not claim the theorem for every unichain concurrent game.
+
+These comparisons do not establish priority over all intervening work; the
+new claim is the proved transfer theorem relative to
+Input~\ref{in:gamecontraction}, absent from the inspected pinned catalog and
+upstream game/contraction sections.
+
+The algorithm is not an implementation of the imported contraction solver;
+the accompanying code checks the combinatorial recognition and rational
+certificates on finite examples. The theorem does not give polynomial-time
+exact threshold decision, and does not extend to all concurrent mean-payoff
+games. In a general game, the uniform hitting estimate and bounded-span
+lemma can both fail.

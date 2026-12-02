@@ -1,0 +1,826 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}\lhead{Exact counting in cyclic blocks}\rhead{2 December 2026}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cost}[1]{\frac{#1}{\sqrt{\log_2(#1+2)}}}
+\newcommand{\Hist}{\operatorname{Hist}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\git}[1]{\texttt{#1}}
+\title{Exact Counting Below the Exponential Scale\\[3pt]\large Arbitrary-degree histogram constraints, rank-one interactions,\\ and the largest cyclic block}
+\author{Research note based on the ProveIt theorem collection}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the recently catalogued Boolean tensor-contraction and
+precision-lifting theorems, we establish an exact deterministic
+algorithm for graph partition functions with arbitrary vertex degrees,
+fixed finite half-edge alphabets, arbitrary rational edge matrices,
+and arbitrary vertex-local functions of typed label histograms. If
+$b$ is the largest cycle rank of a biconnected block after rank-one
+edge interactions are removed, the bit complexity is
+\[
+ (L+1)^{O(1)}2^{O\left(b/\sqrt{\log_2(b+2)}\right)},
+\]
+with polynomial working space in the explicit binary input length $L$.
+There is no bound on the degrees, the number of cyclic blocks, or the
+bit precision of the weights. The proof combines exact elimination
+of independent ports, a histogram-valued block-cut recursion,
+path suppression, and a linear-wire Boolean counter compilation.
+It yields the same bound for exact weighted model counting with
+unbounded-arity symmetric constraints (including CNF of arbitrary
+width), arbitrary degree-list graph factors, finite-state neighborhood
+histogram models, exact marginals, and exact sampling for nonnegative
+weights. In particular $b=O(\log L\sqrt{\log\log(L+2)})$ is a
+polynomial-time regime. We prove the new transfer, not the upstream
+contraction premise; we make no claim of global historical priority
+or optimality.
+\end{abstract}
+
+\section{Statement and significance}
+All computational bounds are bit bounds; logarithms in them are base two.
+Fix two positive integers $q\ge 2$ and $t\ge 1$ once and for all. We use a
+loopless undirected multigraph $G=(V,E)$; parallel edges are permitted.
+An edge $e=uv$ has two distinguishable ports, one at each endpoint. Each
+port has a fixed type in $[t]=\{1,\ldots,t\}$, and a variable label in
+$[q]$. Edge orientations are chosen only to specify matrix order.
+The label at the $v$-port of $e$ is denoted $x_{v,e}$.
+
+\begin{definition}[Typed-histogram partition function]
+Let $d_{v,j}$ count the ports of type $j$ at vertex $v$. Its histogram
+$h_v(x)=(h_{v,j,a}(x))_{j\in[t],a\in[q]}$ records how many of those ports
+have label $a$. Let
+\[
+ \mathcal H_v=\{h\in\Z_{\ge0}^{tq}:\ \sum_a h_{j,a}=d_{v,j}\quad(j\in[t])\}.
+\]
+The input provides an arbitrary table $f_v:\mathcal H_v\to\Q$ for
+ each vertex and an arbitrary rational matrix $W_e\in\Q^{q\times q}$ for
+ each edge. We compute exactly
+\begin{equation}\label{eq:Z}
+ Z(G,f,W)=\sum_{x\in[q]^{2|E|}}
+  \prod_{v\in V} f_v(h_v(x))
+  \prod_{e=uv\in E}W_e(x_{u,e},x_{v,e}).
+\end{equation}
+The input length $L$ includes the graph, types, and all rational
+entries in binary. Empty products have value one. At an isolated
+vertex, the histogram is zero and its factor is simply $f_v(0)$.
+\end{definition}
+
+This generalizes symmetric Holant problems: equality matrices identify
+the labels on the two halves of an edge, whereas arbitrary edge
+matrices allow different endpoint labels. Types permit a fixed number
+of groups of inputs to be treated differently. For fixed $q,t$, a
+histogram table has at most $(d_v+1)^{tq}$ entries; the model is not
+an explicit exponential-size table on all incident labels.
+
+Remove all edges whose matrix has rank at most one, obtaining the
+\emph{interaction graph} $G_{\mathrm{int}}$. A rank-zero edge makes
+$Z=0$ and can be detected first. Define blocks as the edge blocks of
+the usual block-cut decomposition (a bridge is a block; parallel
+edges can form a block). Each nonempty block $B$ is connected and
+has cycle rank
+\[
+ \beta_B=|E(B)|-|V(B)|+1.
+\]
+Set $b=\max_B\beta_B$ with maximum zero when there are no edges.
+
+\begin{theorem}[Block-local subexponential contraction]\label{thm:main}
+Assume the precision-robust Boolean contraction theorem of
+\cite{cycle} recalled in Section~\ref{sec:premise}. For every fixed
+$q,t$, there are constants $A,C>0$ and a single deterministic
+algorithm computing \eqref{eq:Z} in at most
+\begin{equation}\label{eq:bound}
+ (L+1)^A2^{C\cost{b}}
+\end{equation}
+bit operations and at most $(L+1)^A$ bits of working space, after
+increasing $A$ if necessary. The constants do not depend on any
+vertex degree, number of blocks, or entry bit length.
+\end{theorem}
+
+\paragraph{Comparison.}
+A classical baseline conditions on the two port labels of every edge
+in a feedback edge set of size $\beta_B$ in a block. The remaining
+network is a forest and can be evaluated by histogram convolutions.
+This costs at most $q^{2\beta_B}\poly(L)$ per block. Theorem
+\ref{thm:main} replaces the exponential dependence on the maximum
+block cycle rank by a subexponential one, retaining polynomial
+space. Both the parameter localization and the ability to deal
+with general large-degree count-dependent weights matter: a direct
+Boolean encoding of all incidences would instead charge the total
+number of wires of the original graph. The earlier ProveIt cycle-rank
+result handles bounded-degree, constant-bond networks; it does not
+by itself provide a linear-size reduction for the count-dependent
+high-degree tensors used here.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.37\linewidth}p{0.53\linewidth}@{}}
+\toprule
+Instance family & Consequence of Theorem~\ref{thm:main} \\
+\midrule
+Effective interaction forest & Exact polynomial bit time \\
+Unbounded number of blocks, each of bounded cycle rank & Exact polynomial bit time \\
+$b=O(\log L\sqrt{\log\log(L+2)})$ & Exact polynomial bit time \\
+$b=\Theta(n)$ and $L=n^{O(1)}$ & $2^{O(n/\sqrt{\log(n+2)})}$ bit time \\
+$b=o(n\sqrt{\log(n+2)})$, $L=n^{O(1)}$ & $2^{o(n)}$ bit time \\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last row, split into $b\le n$ and $b>n$ to check the
+little-oh bound. For the third row, if $b\le\log L$ the claim is
+immediate; otherwise $\log(b+2)\ge\log\log L$. In all rows the
+space remains polynomial. A connected graph can have an arbitrarily
+large total cycle rank while all its blocks are small. Similarly a
+dense input can have a small interaction graph because the rank-one
+matrices do not couple its endpoint labels. These are properties of
+the given representation, not of every equivalent representation.
+
+\section{Accepted theorem and dependency boundary}\label{sec:premise}
+The supplied collection contains the October 25, 2026 OpenAI
+manuscript \emph{The Exponential Time Hypothesis is False} in its
+web catalog, family 378, and the underlying Boolean contraction
+argument \cite{openai}. Its quantitative appendix proves a
+subexponential contraction theorem in the number of Boolean wires,
+for bipartite networks, maximum degree at most a $9/10$ power of the
+size parameter, and controlled coefficient rings. The local research
+package \texttt{interaction\_cycle\_rank\_simulation} proves a
+precision lift using digit-polynomial contractions and reconstruction
+from small moduli \cite{cycle}. We invoke its exact integer-table
+version, not merely a decision or unweighted \#SAT result.
+
+\begin{theorem}[Accepted source: precision-robust Boolean contraction]\label{thm:input}
+A bipartite Boolean tensor network with $M\ge2$ wires, explicitly
+represented signed integer tables of total binary length $D$, and
+maximum degree at most $\lceil M^{9/10}\rceil$ can be contracted
+exactly, in
+\[
+ (M+D+1)^{O(1)}2^{O(M/\sqrt{\log_2(M+2)})}
+\]
+bit operations and polynomial workspace. Fixed changes of the
+size parameter and finitely many small cases can be absorbed in
+constants. Isolated scalar factors can be multiplied separately.
+\end{theorem}
+This is the bipartite, source-degree-bounded case of the theorem
+entitled ``Precision-robust Boolean contraction'' in \cite{cycle}.
+The original source input specifies at most $Cs$ Boolean edges,
+maximum degree at most $\lceil s^{9/10}\rceil$, and bounded initial
+ring parameters. The extension in \cite{cycle} replaces the ring
+restriction by an arbitrary explicit integer table, with polynomial
+input overhead and polynomial workspace. The present proof uses
+exactly the latter assertion and does not infer arbitrary-precision
+weighted counting from the \#CNF theorem. In particular, we do not
+need the bound on maximum degree to be a fixed constant: logarithmic
+arity at the final table lookup will suffice.
+
+For clarity, the source's precision extension is important even on
+an input with small coefficients, because messages from earlier
+blocks can have many bits. One can also apply the rational-table
+corollary of \cite{cycle}, but in the proof below we clear denominators
+before processing the graph. The Anthropic uniform counting result
+in the web catalog (AF-E01/02) \cite{anthropic} is a related source;
+its counting statement is not substituted for Theorem~\ref{thm:input}.
+All catalogued claims used are accepted as instructed. No new proof
+assistant verification of them or of this manuscript is claimed.
+
+\section{Eliminating independent interactions}\label{sec:rank}
+For each input table and each input matrix multiply by the least
+common multiple of its positive denominators. Keep the product
+$D_0>0$ of these scaling factors outside the computation. The
+new entries are signed integers; the new partition function is
+$D_0Z$. All the scales, numerators and their products have polynomial
+bit length in $L$. We work with the scaled data until the end.
+
+For a nonzero rank-one integer edge matrix $W_e$, choose a nonzero
+pivot $p_e=W_e(i_e,j_e)$, set
+\[
+ a_e(i)=W_e(i,j_e),\qquad c_e(j)=W_e(i_e,j),
+\]
+ and use the exact identity $p_e W_e(i,j)=a_e(i)c_e(j)$. The pivot
+may be negative. Save $P=\prod_e p_e$ over these removed edges.
+There is no division inside the remaining network; the unnormalized
+value after the replacement is $PD_0Z$. A rank-zero edge gives zero
+immediately. For fixed alphabet, checking rank and selecting pivots
+is polynomial-time exact integer arithmetic.
+
+Write $\mathbf e_{j,a}$ for the unit histogram vector. At vertex $v$,
+each removed port of type $j$ has a unary weight vector $u(a)$, equal
+to the appropriate $a_e$ or $c_e$. Form the finite histogram array
+\[
+ U_v(g)=\sum_{\substack{y\text{ on removed ports at }v\\
+                           \Hist(y)=g}}\prod_{p}u_p(y_p).
+\]
+It is the coefficient array of the product of the one-port sums
+$\sum_{a=1}^q u_p(a)X^{\mathbf e_{j(p),a}}$. Equivalently initialize
+$U_v(0)=1$ and add the ports successively using discrete convolution
+on $\Z_{\ge0}^{tq}$. Every histogram coordinate is at most $2|E|$,
+so this computation is polynomial in $L$ for fixed $q,t$.
+
+\begin{lemma}[Rank-one elimination]\label{lem:rank}
+For the retained ports at $v$, put
+\[
+ f^{\mathrm{int}}_v(h)=\sum_g U_v(g)f_v(h+g).
+\]
+The partition function on $G_{\mathrm{int}}$ with these modified
+integer tables and the retained integer matrices equals $PD_0Z$.
+The reduction is polynomial time and space, and retains the same
+fixed type and label alphabets.
+\end{lemma}
+\begin{proof}
+After the pivot identities, the two labels at every removed edge
+occur in separate unary factors and separate vertex tables. For
+fixed retained labels, the sum over the removed labels therefore
+factors over vertices. Grouping the local choices by $g$ gives the
+stated formula, including vertices with no retained ports. The
+bounded-dimensional convolution and table update give the claimed
+polynomial bounds. The exact integer scales saved outside the
+network restore $Z$ by division.
+\end{proof}
+This step is specific to actual matrix rank, not matrix sparsity.
+A matrix with all positive entries can have rank one, and an edge
+with only two nonzero entries can have rank two. No approximation
+or numerical rank test is used.
+
+\section{Localizing the expensive computation to blocks}\label{sec:blocks}
+We work on $G_{\mathrm{int}}$ with the modified vertex tables and
+suppress the superscript. The incidence forest having one node for
+every block and one node for every original vertex, with membership
+edges $vB$, is a tree on each connected component of the interaction
+graph. This is the standard block-cut tree with nonarticulation
+vertices included as leaves. It follows from the edge-block
+decomposition: distinct blocks intersect in at most one vertex,
+and a cycle of alternating distinct blocks and shared vertices would
+join those blocks into one. Isolated vertices are isolated tree
+nodes. The decomposition can be computed by depth-first search,
+using an edge stack and the discovery/lowlink indices; bridges are
+singleton edge blocks. Edge indices distinguish parallel edges.
+
+Root each component tree at any vertex. A block $B$ then has one
+parent vertex $r$, and its other vertices are its children.
+At a vertex node $v$, let $B_0$ be its parent block, if any, and
+$B_1,\ldots,B_k$ its child blocks. For $B_i$ let
+$M_{B_i\to v}(g_i)$ be the exact total contribution of the subtree
+rooted at $B_i$, fixing its histogram at $v$ to be $g_i$ but
+\emph{excluding} the factor $f_v$. These arrays are indexed by
+feasible histograms of the ports at $v$ belonging to $B_i$.
+
+For arrays $A,B$ on histograms define
+\[
+ (A*B)(g)=\sum_{h+h'=g}A(h)B(h').
+\]
+Compute the child convolution $D_v=M_{B_1\to v}*\cdots*
+M_{B_k\to v}$, with $D_v=\delta_0$ when $k=0$. The effective
+vertex table for the parent block is
+\begin{equation}\label{eq:vertexmessage}
+ F_{v\to B_0}(h)=\sum_g f_v(h+g)D_v(g),
+\end{equation}
+where $h$ runs over the histogram of the parent-block ports.
+At a root vertex with no parent block, evaluate this expression at
+$h=0$ to get the component partition function.
+
+At block node $B$ with parent vertex $r$, all child-vertex tables
+$F_{v\to B}$ have already been computed. For each feasible histogram
+$g$ of the $B$-ports at $r$, contract the network on $B$ with
+these tables for $v\ne r$, the original retained matrices, and the
+replacement table $\ind[h_r=g]$ at $r$. Denote this scalar by
+$M_{B\to r}(g)$. No factor $f_r$ is included here. All entries for a
+block are computed with the same precomputed child tables, rather
+than recomputing any descendant subtree. The number of distinct
+$g$ is at most $(2|E|+1)^{tq}$.
+
+\begin{lemma}[Block message identity]\label{lem:block}
+This bottom-up algorithm returns the exact interaction-graph
+partition function. It uses a polynomial number of arithmetic
+operations and block scalar contractions outside the latter's own
+cost; the only nonpolynomial operations can be contractions of
+single blocks, each with arbitrary typed-histogram tables.
+\end{lemma}
+\begin{proof}
+Induct on the rooted tree. The subtrees of the child blocks at $v$
+contain disjoint edge sets and disjoint other vertex factors.
+Conditioning on their histograms at $v$ separates their sums, so
+convolution combines their weights, and \eqref{eq:vertexmessage}
+inserts $f_v$ once and only once. At a block the internal factors
+are exactly the effective child tables, together with the original
+edge matrices and the histogram indicator on the parent. This
+is precisely the required conditional sum. At the component root
+there are no outside ports, giving the full sum. Multiplication
+across connected components gives the total. All array dimensions
+are fixed and all coordinates bounded by the number of ports,
+which proves the polynomial operation and query count. The bit
+bound is proved in Section~\ref{sec:bits}.
+\end{proof}
+
+The graph parameter is consequently a \emph{maximum}, not the sum
+$\sum_B\beta_B$. The messages may couple arbitrary numbers of
+incident blocks through an arbitrary original table, rather than
+requiring the vertex factor itself to factor across blocks.
+
+\section{A linear cyclic kernel for a single block}\label{sec:kernel}
+Fix a block $B$ with $m$ edges, $n$ vertices, and cycle rank
+$\beta=m-n+1$. Its tables are the arbitrary integer tables from
+the preceding recursion. A bridge is contracted by summing over
+$q^2$ choices of its labels. A block with $\beta\ge1$ has minimum
+degree two. Indeed a degree-one edge in a nonsingleton block would
+be a bridge. When $\beta=1$, the sum of degrees is $2n$, so all
+degrees are two and $B$ is a cycle, including the two-parallel-edge
+case. Each degree-two vertex is a $q\times q$ matrix on its two
+ports, obtained by evaluating its table at the two-port histogram.
+Together with the edge matrices in cyclic order, the contraction
+is the trace of their matrix product (transpose a matrix if
+traversed against its indexing orientation). For fixed $q$ this
+requires $O_q(m)$ integer operations.
+
+For $\beta\ge2$, let $S$ be the vertices of degree at least three.
+The degree identity gives
+\begin{equation}\label{eq:degree}
+ \sum_{v\in S}(d_v-2)=2(\beta-1),\qquad
+ |S|\le 2(\beta-1),\qquad
+ \sum_{v\in S}d_v\le6(\beta-1).
+\end{equation}
+Since $S$ is nonempty and the block is connected, every maximal
+chain through degree-two vertices has both endpoints in $S$.
+Replace each such path by one two-port matrix obtained by multiplying
+its edge and degree-two-vertex matrices. This may create a loop or
+parallel edges; a loop has two distinct endpoint ports at the same
+vertex. Preserve the types on the original endpoint ports, so the
+histogram at each surviving vertex is unchanged for fixed endpoint
+labels. All internal labels on the path have been summed out.
+The resulting graph has at most $2(\beta-1)$ vertices and at most
+$3(\beta-1)$ two-port matrices, counting loops with two ports.
+The reductions require polynomial time and space. In particular,
+a very long degree-two path incurs no exponential charge.
+
+\begin{lemma}[Kernel correctness]\label{lem:kernel}
+The contraction of the suppressed block equals the original one.
+Its remaining ports number at most $6(\beta-1)$, without any
+upper bound on the original maximum degree.
+\end{lemma}
+\begin{proof}
+For fixed labels at the surviving endpoints, all internal choices
+on distinct chains are independent, and summation along each chain
+is exactly matrix multiplication. The surviving vertex tables are
+untouched. The port count is \eqref{eq:degree}.
+\end{proof}
+The graph with few ports is not necessarily bounded-degree: its
+branching vertices could still have degree $\Theta(\beta)$. Treating
+these large-degree histogram tables as direct Boolean factors
+would not satisfy Theorem~\ref{thm:input}. This is the main
+remaining obstacle.
+
+\section{Compiling a histogram into linearly many wires}\label{sec:compile}
+\begin{lemma}[Linear-wire histogram circuit]\label{lem:counter}
+For fixed $q,t$, a vertex with $d$ typed ports of alphabet $[q]$
+and arbitrary integer histogram table can be replaced by a
+Boolean tensor gadget with $O_{q,t}(d+1)$ wires. The gadget's
+boundary consists of $\lceil\log_2 q\rceil$ bits per port; invalid
+encodings contribute zero. On every valid fixed boundary, its
+contraction is exactly the table entry. All internal factors are
+constant-arity zero-one tables except for one integer lookup table
+of arity $O_{q,t}(\log(d+2))$, with explicit representation of
+size polynomial in $d$ and the supplied entry bit lengths.
+\end{lemma}
+\begin{proof}
+Represent each symbol by its unique binary encoding using
+$\lceil\log_2q\rceil$ bits. An indicator encoder per port computes
+the $q$ bits $z_a=\ind[x=a]$, rejecting unused codes. This is a
+constant-size factor because $q$ is fixed. For each type $j$ and
+label $a$, add the $d_j$ indicator bits in a balanced binary tree.
+Pad the input of this tree with constant zeroes to a power of two
+less than $2d_j$ when $d_j>0$; if $d_j=0$ the count is the known
+constant zero. At height $i\ge1$, each partial sum fits in $i+1$
+bits and there are at most $2d_j/2^i$ additions. A ripple-carry
+adder uses $O(i+1)$ bounded-fan-in Boolean gates and wires. Thus
+\[
+ \sum_{i\ge1}O\left(\frac{d_j}{2^i}(i+1)\right)=O(d_j).
+\]
+Summing over $a,j$ gives $O_{q,t}(d)$ wires. Constant fan-out can be
+realized by equality or copy factors. More generally, every use of
+a gate output can be joined by a binary copy tree with size linear
+in the number of uses; the circuit already has a linear number of
+input pins. Constants are pinned by unary factors. Each gate is
+represented by its deterministic zero-one truth-table constraint.
+
+Retain only $\lceil\log_2(d_j+1)\rceil$ output bits per count (padding
+bits that must be zero can be pinned). Join the count outputs to a
+single factor whose entry is the supplied histogram weight if the
+histogram is feasible, and zero otherwise. This factor has at most
+$q\sum_j\lceil\log_2(d_j+1)\rceil$ ports; allowing a fixed number
+of constant ports does not change the bound. Its full binary table
+has at most $(2d+2)^{tq}$ entries. Feasible entries are obtained by
+ordinary table lookup. Crucially, the weight is a tensor entry,
+not a binary circuit that has to compute the arbitrary table.
+
+For a valid boundary assignment the deterministic encoders,
+adders and copies have one and only one satisfying assignment to
+the internal wires. The resulting product equals the requested
+weight, without multiplicities. Invalid boundary assignments have
+no allowed encoder assignment. This proves the exact identity and
+the wire and description bounds.
+\end{proof}
+
+For each two-port matrix of the suppressed block, use a single
+Boolean factor on two encoded labels, of fixed arity
+$2\lceil\log_2 q\rceil$, with entries equal to the matrix and zero
+for invalid codes. Connect each of its two endpoints to the
+appropriate gadget of Lemma~\ref{lem:counter}; a loop simply has
+both endpoints at the same gadget. This is a normal tensor network,
+where every wire joins two tensor ports; no free multiway variables
+remain after copy factors are inserted. To make it bipartite,
+subdivide every wire once by an equality factor $\ind[a=b]$.
+This doubles the number of wires and preserves the scalar.
+
+\begin{proposition}[Exact small-block solver]\label{prop:small}
+Under Theorem~\ref{thm:input}, an integer-table block $B$ as above
+can be contracted in
+\[
+ (L_B+1)^{O(1)}2^{O\left(\beta_B/\sqrt{\log_2(\beta_B+2)}\right)}
+\]
+bit time and polynomial space, where $L_B$ is its full binary
+description length. The implicit constants depend only on $q,t$
+and the accepted contraction theorem.
+\end{proposition}
+\begin{proof}
+For $\beta_B=0,1$ use the direct algorithms of Section~\ref{sec:kernel}.
+Otherwise the compiled network has $M=O_{q,t}(\beta_B)$ wires
+by \eqref{eq:degree} and Lemma~\ref{lem:counter}. It has at least
+$\beta_B$ wires, since the suppressed graph has $\beta_B+|S|-1$
+matrices, each with at least one label bit on each endpoint. All
+factor arities are bounded by $O_{q,t}(\log(\beta_B+2))$, which
+is at most $\lceil M^{9/10}\rceil$ for sufficiently large $\beta_B$.
+For the fixed smaller range exhaustive evaluation of the kernel
+has constant parameter cost. The compiled tables, including
+intermediate matrix entries and lookup tables, have polynomial
+encoding size in $L_B$ (see Section~\ref{sec:bits} for a full
+bit ledger). Apply the accepted theorem, whose exponential term
+with $M=O(\beta_B)$ has the displayed order. All transformations
+and the backend are exact and preserve polynomial space.
+\end{proof}
+
+\section{Bit complexity and proof of the main theorem}\label{sec:bits}
+A statement in arithmetic operations alone would not imply our
+bit-time bound. We give a uniform bound on the sizes of the exact
+integer weights throughout the algorithm. After the initial clearing
+of denominators, let $A_v\ge1$ be the largest absolute value of
+an entry of the scaled vertex table (or 1), and let $C_e\ge1$
+be the corresponding bound for an edge matrix. Denominator clearing
+costs only a polynomial in $L$: for example the sum of the bit
+lengths of the lcm denominators is bounded by the sum of all
+input denominator bit lengths, and each new entry has bit length
+at most the sum for its original table plus its numerator bits.
+Consequently the sum of the logarithms of the maxima is polynomial
+in $L$. The pivot decomposition of an original rank-one edge
+uses two unary integer factors, each bounded by $C_e$, and a
+saved pivot of magnitude at most $C_e$. Let
+\[
+ H=2+2|E|\lceil\log_2q\rceil+
+       \sum_v\lceil\log_2(A_v+1)\rceil+
+       2\sum_e\lceil\log_2(C_e+1)\rceil .
+\]
+Then $H=\poly(L)$. Every structural message is a sum over
+assignments to a subset of the original ports of products of
+original integer factors or split unary factors, with each factor
+used at most once in each term. Any histogram indicators have
+absolute value at most 1. Thus its absolute value is at most
+$q^{2|E|}\prod_v A_v\prod_e C_e^2<2^H$.
+
+The same estimate bounds the absolute sums in the convolution
+recursions and path products: multiplication always combines
+disjoint original factors, and partial summations use only
+subsets of the choices. The degree-two vertex weight in a
+suppressed path is an already-computed block-effective table;
+its descendant factors do not occur in another path or surviving
+vertex table within the same block. Although separate histogram
+queries reuse their input data, they are distinct computations,
+not factors multiplied together. This observation avoids a false
+bound exponential in the height of the block tree. Gate tables
+in the Boolean compilation contain only 0 and 1, and lookup
+entries are exactly the previously bounded weights. Hence each
+call has polynomial description length in $L$, even with arbitrary
+binary rational inputs, and the accepted exact backend is allowed
+all these precisions. The external denominator $PD_0$ also has
+polynomial bit length. The result can be returned as a reduced
+rational via integer gcd. Cases with a zero total contribution do
+not require division by an intermediate zero.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Clear denominators and apply Lemma~\ref{lem:rank}. Decompose the
+remaining graph and implement Lemma~\ref{lem:block}, using
+Proposition~\ref{prop:small} for every block scalar query.
+There are polynomially many table entries and queries because
+$q,t$ are fixed, and the bit ledger above applies to all of them.
+The function $x/\sqrt{\log_2(x+2)}$ is increasing for $x\ge0$:
+its derivative is positive since
+$2(x+2)\ln(x+2)>x$. Thus every call's exponential cost is at most
+$2^{O(b/\sqrt{\log_2(b+2)})}$. Polynomially many such costs
+combine into \eqref{eq:bound}; the polynomial exponent is
+independent of $b$ and of the precision. Store only polynomially
+many message arrays and call the backend sequentially. This uses
+polynomial workspace, not a table of all assignments. Finally
+rescale by the saved denominator. This proves the theorem.
+\end{proof}
+
+\section{Applications}\label{sec:applications}
+\subsection{Unbounded-width model counting and arbitrary cardinality CSP}
+\begin{corollary}[Weighted incidence-block counting]\label{cor:csp}
+Consider a finite-domain constraint problem with fixed alphabet
+$[q]$, arbitrary arity of each constraint, and at most a fixed
+number $t$ of incidence types. Each constraint is an arbitrary
+rational function of the counts of each value in each type.
+Variables may have arbitrary unary rational weights. Let $I$
+be the incidence multigraph and $b_I$ the largest cycle rank of
+an edge block of $I$. The exact weighted sum of assignments can
+be computed deterministically in
+\[
+ (L+1)^{O(1)}2^{O\left(b_I/\sqrt{\log_2(b_I+2)}\right)}
+\]
+bit time and polynomial space. This includes unbounded-width
+\#CNF, weighted CNF, generalized cardinality constraints, and
+arbitrary signed sums of such constraints. The length counts
+the explicitly given incidences and the tables or their
+polynomial-size expansions.
+\end{corollary}
+\begin{proof}
+Use the incidence graph, with one vertex for each variable and
+one for each constraint. On every incidence put the equality
+matrix $I_q$ (full rank). At a variable of positive degree,
+the table is zero unless every incident label equals the same
+symbol $a$, in which case it is the unary weight of $a$. This
+condition depends only on the histogram. An isolated variable
+contributes the sum of its unary weights. At a constraint vertex
+use its prescribed typed-histogram table. Each assignment to the
+original variables has exactly one allowed assignment to the
+incidence labels, so the partition function is the required
+weighted sum. Use Theorem~\ref{thm:main}.
+
+For Boolean CNF, give a positive literal port type 1 and a negative
+literal port type 2, and use the indicator that the sum of the
+number of positive ones and negative zeroes is nonzero. Empty
+clauses give a zero scalar. Repeated incidences, including repeated
+literals and clauses, are allowed. The table size per constraint
+is polynomial in its arity. No bound on clause width is invoked.
+\end{proof}
+In particular the result differs from a fixed-width model-counting
+transfer that charges all variables introduced by an arbitrary-width
+clause encoding. It charges the largest feedback-edge parameter
+of the incidence blocks even if the total formula is much larger.
+If this parameter is $O(n)$, where $n$ is the number of Boolean
+variables and the input length is polynomial in $n$, the time is
+$2^{O(n/\sqrt{\log(n+2)})}$ regardless of the maximum clause width.
+This is not a general subexponential algorithm for unrestricted CNF:
+its incidence blocks may have cycle rank much larger than $n$.
+
+\subsection{General graph factors, edge colorings and orientations}
+\begin{corollary}[Exact local edge constraints]\label{cor:edge}
+The same parameter bound applies to the following arbitrary-degree
+problems on loopless multigraphs, with a fixed finite set of edge
+states: counting subgraphs with arbitrary prescribed per-vertex
+lists of degrees; weighted counts of $b$-matchings and general
+factors with fixed edge capacities; counting edge colorings with
+prescribed vertex-local color multiplicities; and counting graph
+orientations with arbitrary allowed in-degree and out-degree
+lists. The weights can be arbitrary rational local histogram
+weights and nonuniform edge-state weights.
+\end{corollary}
+\begin{proof}
+For selected edges take labels 0 and 1 and let the edge matrix
+be diagonal, with its two weights. Choose the vertex table from
+the degree list or local weight. For capacities in a fixed finite
+set, use the corresponding finite alphabet and have the local
+table depend on the sum of the label values. For edge colorings,
+use equality across the edge and test the color multiplicities
+locally. For an orientation, the two endpoint states must be
+opposite (incoming/outgoing); use an off-diagonal matrix with
+the two orientation weights. In every case the local conditions
+are typed-histogram tables and the allowed labels are in bijection
+with the desired configurations. Apply Theorem~\ref{thm:main}.
+\end{proof}
+For example, exact counting of degree-constrained subgraphs of
+an arbitrary sparse graph with $m=O(n)$ edges takes time
+$2^{O(n/\sqrt{\log(n+2)})}\poly(L)$ and polynomial space, with no
+maximum-degree hypothesis. The theorem does not cover capacities
+whose alphabets grow arbitrarily with the input; fixed alphabet is
+essential to the stated polynomial exponents.
+
+\subsection{Vertex configurations with neighborhood-count rules}
+\begin{corollary}[Finite-state local stability]\label{cor:spin}
+Fix a finite spin alphabet $[r]$ and a fixed number of neighbor
+types. Let each vertex $v$ have an arbitrary rational factor
+$g_v(a,h)$ of its own spin $a$ and the typed histogram $h$ of
+its neighbors' spins. Allow arbitrary pairwise edge weights
+$J_e(a,b)$. The exact sum
+\[
+ \sum_{s\in[r]^V}\prod_v g_v(s_v,\Hist(s_{N(v)}))
+                          \prod_{e=uv}J_e(s_u,s_v)
+\]
+has the same time and space bound with $b$ at most the largest
+cycle rank of a block of the underlying graph. Here $N(v)$ counts
+neighbors with multiplicity for parallel edges.
+\end{corollary}
+\begin{proof}
+Use the half-edge alphabet $[r]\times[r]$ of fixed size $r^2$.
+A label $(a,c)$ at $v$ claims own spin $a$ and neighbor spin $c$.
+For an edge $uv$, require swapped labels $(a,c)$ at $u$ and
+$(c,a)$ at $v$ and give that pair weight $J_e(a,c)$; all other
+entries are zero. At a nonisolated vertex the histogram determines
+whether the first component is constant across ports. If it is
+constant $a$, recover the typed histogram of the second components
+and assign $g_v(a,h)$; otherwise assign zero. An isolated vertex
+contributes $\sum_a g_v(a,0)$. Nonzero-consistent label assignments
+correspond to exactly one spin assignment, and vice versa for
+configurations obeying the consistency constraints; the resulting
+products equal the intended weights even when some are zero.
+Apply Theorem~\ref{thm:main} with the new alphabet. Removing
+rank-one matrices cannot increase any block cycle rank.
+\end{proof}
+This gives exact counts of dominating sets, independent dominating
+sets, perfect codes, degree-constrained induced vertex sets and
+locally stable configurations of threshold networks. It also
+counts pure Nash equilibria of fixed-action graphical games whose
+payoff functions depend on the typed neighbor-action counts:
+choose $g_v$ to test all best-response inequalities at the local
+histogram. Payoff comparisons are exact rational operations on
+explicit tables. None of these applications assumes bounded graph
+degree. Connectivity or global reachability is not a local
+histogram rule and is \emph{not} asserted as an application.
+
+\subsection{Exact statistics, inference and generation}
+\begin{corollary}[Profiles and exact inference]\label{cor:profile}
+Suppose every vertex and/or edge supplies an additional
+nonnegative integer local statistic $s_v(h)$ or $s_e(a,b)$,
+whose total maximum $D$ is polynomially bounded in the explicit
+input length. The full polynomial
+\[
+ Z(z)=\sum_x\left(\prod_v f_v(h_v(x))\prod_e W_e(x_{u,e},x_{v,e})\right)
+             z^{\sum_v s_v(h_v(x))+\sum_e s_e(x_{u,e},x_{v,e})}
+\]
+can be computed in $(L+1)^{O(1)}2^{O(b'/\sqrt{\log_2(b'+2)})}$
+bit time and polynomial space, where $b'$ bounds the largest
+block cycle rank of the interaction graphs of the evaluated edge
+matrices. If statistics occur only at vertices, $b'=b$ suffices.
+One may take $b'$ equal to the largest original block cycle rank
+when edge statistics are arbitrary. The same statement holds for
+a fixed number of statistics with polynomial individual ranges.
+\end{corollary}
+\begin{proof}
+Evaluate at $z=1,2,\ldots,D+1$, inserting powers in the local
+tables and matrices. Their bit lengths remain polynomial because
+$D$ is polynomial. Apply Theorem~\ref{thm:main} to each evaluation
+and recover the coefficients by exact rational interpolation.
+The Vandermonde system has polynomial size and polynomial-bit
+entries; standard rational linear algebra, or finite differences,
+uses polynomial bit time and space. A fixed-dimensional grid
+handles several statistics. Edge weights multiplied entrywise by
+powers need not preserve matrix rank, which is the reason for
+$b'$ instead of $b$ in the general statement.
+\end{proof}
+
+For a nonnegative rational instance with $Z>0$ there is an exact
+probability law proportional to the product of weights. To obtain
+a port marginal, fix its label by zeroing all other rows (or columns)
+of the corresponding matrix and compute the resulting partition
+function. For any fixed set of port assignments this is the same
+operation repeated. The ratio of the restricted and unrestricted
+partition functions is the exact probability.
+
+\begin{corollary}[Exact sampling]\label{cor:sample}
+Nonnegative rational instances with positive total weight admit an
+exact fair-coin sampler, of expected bit time
+$(L+1)^{O(1)}2^{O(b/\sqrt{\log_2(b+2)})}$ and polynomial workspace.
+All one-port marginals, or any specified conditional probability
+of a partial label assignment, are computable deterministically
+in the same asymptotic bound. A zero conditioning weight is
+detected exactly.
+\end{corollary}
+\begin{proof}
+Order the $2|E|$ ports. Given a prefix, compute the $q$ restricted
+partition functions for its extensions and sample the next label
+with probabilities proportional to them. The restrictions are
+row and column projections and cannot increase matrix rank. Hence
+the new interaction graph is a subgraph of the original interaction
+graph. Every block of a subgraph lies in an original block, and
+cycle rank is monotone under taking subgraphs (extend an acyclic
+edge set to a spanning forest, or use the dimension of the cycle
+space). Thus $b$ does not increase. The sampling choices telescope
+to the desired law. Exact rational probabilities can be converted
+to integer interval lengths with a common denominator of polynomial
+bit length, by the bit ledger. To sample uniformly below a positive
+integer $M$, generate $\lceil\log_2 M\rceil$ fair bits and reject
+out-of-range values; the expected number of trials is at most two.
+Process the polynomial number of oracle calls and random choices
+sequentially. For $M=1$ no bits are needed. No positivity claim is
+made for signed instances.
+\end{proof}
+
+\section{Novelty, checks and further questions}
+\paragraph{Source comparison.}
+The ProveIt main index and \texttt{web} index were inspected, including
+OpenAI families 107, 116, 120, 130, 137, 142, 378--380 and Anthropic's
+fine-grained and \#CNF statements. The proof uses the Boolean
+contraction and precision-lift line of work, not the matrix
+multiplication or number-theoretic claims. The relevant local
+packages inspected include \texttt{interaction\_cycle\_rank\_simulation},
+\texttt{degree\_constrained\_forests}, \texttt{mass\_budget\_counting},
+and \texttt{connectivity\_complexity\_breakthrough}. The first
+bounds contraction by total cycle rank for bounded degree; the
+second handles directed forests using a signed cycle filter; the
+third uses selected incidence mass as a parameter; the fourth
+studies counting with connectivity predicates. The theorem here
+has a different scope and parameter, namely block-local cycle rank
+after exact rank-one deletion, for general typed-histogram
+partition functions. Its proof does not require any of the
+additional directed-forest or connectivity reductions.
+
+The classical ingredients (block-cut trees, rank-one factorization,
+path suppression, histogram convolution, balanced adders,
+self-reduction) are not claimed to be new. A targeted external
+search also found an earlier study of symmetric-tensor adder
+gadgets and graph-separator algorithms \cite{adder}; this is
+relevant prior art for the compilation idea, not the source of the
+accepted Boolean contraction bound. The contribution proved here
+is the combination with an exact bit-time, polynomial-space
+subexponential solver, the use of logarithmic-arity arbitrary
+lookup factors, and the localization to the largest effective
+cyclic block with arbitrary vertex degree. We did not find this
+combined statement in the inspected catalog, but the literature
+search is not exhaustive. We therefore assert a new deduction
+relative to these sources rather than claiming priority on a
+named open problem. In particular, the result has no claimed
+matching lower bound and no practical crossover estimate.
+
+\paragraph{Finite verification.}
+The accompanying standard-library Python program implements exact
+rational rank-one removal, edge-block decomposition, histogram
+messages, degree-two suppression and exhaustive residual-core
+contraction. It compares the resulting value with exhaustive
+original-label enumeration on signed rational examples, including
+parallel edges and articulation points. Independent tests verify
+local spin encodings and balanced binary addition circuits. The
+recorded output is in \texttt{verification.json}. The implementation
+checks the new identities and finite cases; it deliberately uses
+exhaustive contraction on the small residual core instead of
+implementing the accepted fast theorem. The complexity theorem
+is justified by the proofs above, not by extrapolating test results.
+The full dependency and limitation ledger is supplied separately.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Can the maximum-block bound be refined by decomposing along
+separators of two or more vertices while controlling the growth
+of multivertex histogram messages and the cyclic rank of the
+augmented torsos?
+\item Can the fixed-alphabet restriction be weakened by using
+mixed-radix or sparse histogram encoding with near-linear wire
+count in the label-entropy budget?
+\item Can repeated elimination of newly created rank-one path
+matrices be made uniformly bit-efficient, with a smaller
+computable effective parameter and no hidden denominator blowup?
+\item Can global connectedness or exact component counts be added
+without paying for vertex identifiers of logarithmic length on
+every port? A parity or relative-counting result alone would not
+suffice for the exact weighted sum here.
+\item Can the accepted contraction exponent be sharpened on these
+special histogram gadgets, or can one prove a matching conditional
+lower bound in an explicitly stated computational model?
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is
+False}, 25 October 2026. Quantitative appendix, Boolean tensor
+contraction theorem and its proof. Pinned snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Theorem/interface};
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{contraction proof}.
+\bibitem{cycle} ProveIt research package, \emph{Subexponential Exact
+Quantum Simulation in Interaction Cycle Rank: Arbitrary coefficient
+precision and polynomial workspace}. Theorem ``Precision-robust
+Boolean contraction'' and its rational extension.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/4fc4202881085aa54b81cc73502337eb51ed121d/docs/theorems/packages/theoretical-computer-science/interaction_cycle_rank_simulation/paper.tex}{Pinned LaTeX source}.
+\bibitem{catalog} ProveIt, \emph{Theorem collection}, main index and
+web catalog. Snapshot commit \texttt{4fc4202881085aa54b81cc73502337eb51ed121d}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/4fc4202881085aa54b81cc73502337eb51ed121d/docs/theorems/README.md}{Main index};
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/4fc4202881085aa54b81cc73502337eb51ed121d/docs/theorems/web/README.md}{web index}.
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for
+$k$-CNF counting}, catalog AF-E01 and AF-E02.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/4fc4202881085aa54b81cc73502337eb51ed121d/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Pinned catalog statements}.
+\bibitem{adder} \emph{Exponential time complexity for contracting
+tensor networks}, The Computer Journal 69(4), 613--626 (2026).
+\href{https://doi.org/10.1093/comjnl/bxaf082}{doi:10.1093/comjnl/bxaf082}.
+Related symmetric tensor adder and separator constructions.
+\end{thebibliography}
+\end{document}

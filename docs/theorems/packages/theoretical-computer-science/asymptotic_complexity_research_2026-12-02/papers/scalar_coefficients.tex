@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{microtype,booktabs,array,xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=teal!55!black,urlcolor=blue!45!black,breaklinks=true]{hyperref}
+\usepackage{bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small One coefficient at Fourier complexity}
+\fancyhead[R]{\small Conditional research theorem}
+\fancyfoot[C]{\thepage}
+\hypersetup{pdftitle={One coefficient at the Fourier complexity scale},pdfauthor={Research derivation prepared for Vladimir Reshetnikov},pdfsubject={A characteristic trichotomy, a quadratic threshold, and regular implicit computation}}
+\title{One coefficient at the Fourier complexity scale\\[0.45em]
+\large A characteristic trichotomy, a quadratic threshold,\\and regular implicit computation}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact Fourier and formal-convolution complexity theorems recorded
+in the supplied ProveIt catalog. We prove that computing just one coefficient
+$[t^N]A(t)^3$ has optimal logarithmic exponent $1/2$ outside characteristics
+two and three: it requires $\Omega(N\sqrt{\log N})$ total arithmetic gates
+and admits $O_\epsilon(N(\log N)^{1/2+\epsilon})$ gates for every fixed
+$\epsilon>0$. The same polynomial has linear complexity in characteristic
+two and constant complexity in characteristic three. Independent instances
+retain additive cost even when their outputs are summed into one scalar.
+
+Over the reals we prove a broader threshold. For a fixed scalar formal
+series $f$, a single coefficient of $f(c+A(t))$ is constant-cost for affine
+$f$, linear-cost for genuinely quadratic $f$, and requires
+$\Omega(N\sqrt{\log N})$ as soon as the Taylor series contains a term of
+degree at least three. The lower bound holds on every nonempty open input
+patch, for arbitrary fixed-arity $C^2$ primitives and even regular implicit
+networks. Matching upper bounds follow for polynomials, rational functions,
+exponentials, logarithms and fixed powers. Applications include one weighted
+composition count, one recurrence coefficient and one cumulant from feasible
+moments. The source premises are isolated; all transfers are proved here.
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{Results, dependencies and interpretation}
+
+The object of study is a single scalar output. For example,
+\[
+ [t^4]A(t)^3
+ =3a_0^2a_4+6a_0a_1a_3+3a_0a_2^2+3a_1^2a_2.
+\]
+At growing order $N$, asking for only one coefficient still retains the
+Fourier complexity scale. The characteristic of the coefficient field
+changes that conclusion sharply.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+\toprule
+Exact scalar task & Complexity under Inputs C and F\\
+\midrule
+$[t^N]A^3$, characteristic different from $2,3$
+& Lower $\Omega(N\sqrt{\log N})$; upper $O_\epsilon(N(\log N)^{1/2+\epsilon})$\\[0.5em]
+The same coefficient in characteristic $2$ & $\Theta(N)$\\[0.3em]
+The same coefficient in characteristic $3$ & $O(1)$\\[0.3em]
+$[t^N]f(c+A)$ over $\mathbb R$, genuinely quadratic $f$ & $\Theta(N)$\\[0.3em]
+$[t^N]f(c+A)$, fixed rational nonquadratic $f$ & Optimal logarithmic exponent $1/2$\\[0.3em]
+One cumulant or one reciprocal-series coefficient & Optimal logarithmic exponent $1/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here the logarithmic exponent is the infimum of $\alpha$ for which the
+complexity is $O(N(\log N)^\alpha)$. The upper bounds allow every fixed
+positive exponent slack. We do not claim the sharper bound
+$O(N\sqrt{\log N})$ without that slack.
+
+\subsection{Two imported inputs}
+
+The repository snapshot is
+\begin{center}\small\texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}.\end{center}
+The only new research premises are the following assertions from the
+catalog's OpenAI family 379.4~\cite{Catalog,Fourier}, accepted as correct
+under the research brief.
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+\item[Input C: exact formal convolution.]
+Over every field, and uniformly in the number of independent products,
+the total gate complexity of multiplying degree-less-than-$n$ polynomials
+lies between $cn\sqrt{\log n}$ and
+$C_\epsilon n(1+\log n)^{1/2+\epsilon}$. All product coefficients are
+outputs. For $J$ independent products the bounds acquire a factor $J$.
+The lower statement concerns division-free circuits.
+\item[Input F: robust Fourier lower bound.]
+A direct sum of $J$ Fourier transforms of common length $n$ cannot lie
+in the Zariski closure of binary linear feedback computations with fewer
+than $cJn\sqrt{\log n}$ states. The states have a unique solution for every
+input. The source also allows low-rank and sparse error corrections;
+we use its special case with both corrections zero.
+\end{description}
+
+Input C proves Theorem~\ref{thm:char}, including rational circuits through
+an explicitly justified field-extension argument. Input F proves the
+stronger open-patch and implicit-network conclusions of
+Theorem~\ref{thm:threshold}. Classical differentiation and Newton methods
+are proved in the forms needed below and credited to their literature.
+No source theorem or theorem in this note is represented as independently
+Lean-checked by this project.
+
+\subsection{Models and what is being counted}
+
+All total-complexity bounds count scalar arithmetic or fixed-arity scalar
+primitive operations, including additions and multiplication by constants.
+Circuits and primitives may be nonuniform and may use arbitrary constants.
+Upper bounds assert circuit existence; a uniform construction with the
+same cost would require the corresponding uniform source algorithm.
+A fixed scalar output does not make processing the variable input free.
+
+In the smooth model, primitives have scalar outputs and arity at most one
+fixed integer $a$. They are $C^2$, or $C^3$ where specified, on neighborhoods
+of their executed argument values. A finite computation tree may use
+comparisons; its worst path length is charged. For an implicit network,
+each scalar state is specified by a fixed-arity equation
+$z_i=g_i(x,z)$ and the state Jacobian $I-G_z$ must be invertible on the
+regular branch. Its cost is the number of scalar states. This is a
+representation lower bound even if the solution of the network is supplied
+without charging a numerical iteration count.
+
+A rational circuit over a finite field computes a formal polynomial or
+rational-function identity. Agreement as functions on the finite set of
+field-valued inputs is a different requirement. All approximation,
+precision and Boolean bit-complexity questions are separate from these
+exact scalar-operation results.
+
+\section{One coefficient, three characteristics}
+
+For $N\ge 1$, define the scalar polynomial
+\[
+ P_N(a_0,\ldots,a_N)=[t^N]\left(\sum_{i=0}^N a_i t^i\right)^3.
+\]
+We count all binary arithmetic gates, including additions and scalar
+multiplications. Constants and wiring are free. A rational circuit is
+required to compute the indicated rational-function identity, rather than
+merely agreeing on the finitely many points of a finite field.
+
+The imported input \textbf{C}, from web entry 379.4~\cite{Catalog,Fourier}, is the all-field, all-batch convolution theorem: for every field $K$, $m\ge2$ and $J\ge1$, $J$
+independent products of degree-less-than-$m$ polynomials require
+$cJm\sqrt{\log m}$ gates in a binary division-free circuit, while for
+every fixed $\epsilon>0$ they admit circuits of size
+$C_\epsilon Jm(1+\log m)^{1/2+\epsilon}$. The lower-bound constant is
+absolute and the upper-bound constant is uniform in $K,m,J$.
+
+\begin{theorem}[A one-output characteristic trichotomy]\label{thm:char}
+Assume the imported convolution theorem. Let $C_K(P_N)$ be the minimum
+total size of a rational arithmetic circuit computing $P_N$ over $K$.
+For $\operatorname{char}K\notin\{2,3\}$,
+\[
+ c_0 N\sqrt{\log(N+2)}\le C_K(P_N)
+ \le C_\epsilon N(1+\log N)^{1/2+\epsilon}
+\]
+for all sufficiently large $N$, with absolute $c_0>0$ and each fixed
+$\epsilon>0$. In characteristic two, $C_K(P_N)=\Theta(N)$. In
+characteristic three, $C_K(P_N)=O(1)$; explicitly it is $a_{N/3}^3$ when
+$3\mid N$, and zero otherwise.
+
+For $\operatorname{char}K\notin\{2,3\}$, the scalar sum
+$\sum_{j=1}^J\lambda_jP_N(a^{(j)})$, on disjoint input blocks and with
+all $\lambda_j\ne0$, has lower bound $\Omega(JN\sqrt{\log N})$ and
+matching upper logarithmic exponent $1/2$, uniformly in $J$.
+\end{theorem}
+
+\begin{proof}
+Put $m=\lfloor N/2\rfloor+1$ and $d=N-2m+2\in\{0,1\}$. Let $U,V$
+have degree less than $m$, and let $W$ have degree at most $2m-2$. In
+the eight-dimensional algebra
+$K[u,v,w]/(u^2,v^2,w^2)$ substitute
+\[
+ A(t)=uU(t)+vV(t)+w t^dW(t).
+\]
+Then
+\[
+ [uvw]P_N(A)=6[t^{2m-2}]U(t)V(t)W(t).
+\]
+Every original input coefficient has at most three nonzero components.
+An addition or multiplication in the eight-dimensional algebra costs an
+absolute constant number of field operations. Therefore a division-free
+circuit of size $s$ for $P_N$ yields a division-free circuit of size
+$O(s+N)$ for the displayed trilinear form. Reverse differentiation, in the sense of Baur--Strassen~\cite{BaurStrassen}, with
+respect to every coefficient $W_i$ costs only a constant factor: initialize
+the output adjoint to one, and at every sum or product propagate the
+adjoint along its two incoming edges using the product rule. The outputs
+are the reversed coefficient vector of $6UV$. Division by the nonzero
+constant six recovers the complete product. The imported lower bound
+therefore gives $s+N=\Omega(m\sqrt{\log m})$, which is
+$s=\Omega(N\sqrt{\log N})$ after increasing the fixed threshold.
+
+For rational circuits choose an algebraically independent base vector
+$b=(b_0,\ldots,b_N)$ and work over $K(b)$. Every intermediate denominator
+is nonzero at this generic base. Substitute $A=b+uU+vV+wt^dW$ instead.
+The coefficient of $uvw$ remains the same because $P_N$ is cubic.
+Inverting a register with nonzero constant component in the
+eight-dimensional algebra has constant arithmetic cost; its constant
+inverse belongs to the new coefficient field. All nonconstant operations
+in the extracted-component circuit are division-free. The imported lower
+bound holds uniformly over this field extension, giving the same result.
+
+For the upper bound compute $A^2$ and then $A^3$, retaining only degrees
+at most $N$ at each step. Two calls to the imported multiplication circuit
+with linear-size padding suffice. This remains valid over every field.
+
+In characteristic two, the Frobenius identity gives
+\[
+ P_N=\sum_{0\le j\le\lfloor N/2\rfloor}a_j^2a_{N-2j},
+\]
+so $O(N)$ gates suffice. These are distinct monomials, and at least
+$\lfloor N/2\rfloor+1$ independent variables occur. A binary circuit with
+one scalar output and $s$ internal gates can have at most $s+1$ distinct
+input ancestors. Thus its size is $\Omega(N)$. In characteristic three,
+$A(t)^3=\sum_i a_i^3t^{3i}$ gives the stated constant-size formula.
+
+For the batch lower bound perform the same substitution simultaneously
+in all input blocks, using common nilpotent parameters $u,v,w$ but
+independent coefficient vectors $U_j,V_j,W_j$. The $uvw$ coefficient is
+$6\sum_j\lambda_j[t^{2m-2}]U_jV_jW_j$. One reverse pass with respect to
+all $W_j$ yields all $J$ independent products. The imported batch lower
+bound applies directly. Independent upper circuits followed by $J-1$
+additions prove the upper bound.
+\end{proof}
+
+\paragraph{Real smooth computation.}
+The same $\Omega(JN\sqrt{\log N})$ lower bound holds over $\mathbb R$
+for a finite computation tree using arbitrary scalar $C^3$ primitives of
+fixed arity, comparisons, and arbitrary constants, provided it computes
+the scalar polynomial on a nonempty open input set and all executed
+primitives are regular near their argument values. One path is correct
+on a nonempty open subset. At any point of that subset, its degree-three
+Taylor computation in the eight-dimensional algebra has constant cost
+per gate, with primitive derivatives as constants. The third derivative
+of $P_N$ is independent of the base point, so the same reduction applies.
+The constants in the lower bound may depend on the fixed primitive arity.
+
+\begin{proposition}[Linear cost when affine operations are free]\label{prop:cost}
+Over every infinite field of characteristic other than two or three,
+$P_N$ has an arithmetic circuit with $O(N)$ nonscalar multiplication
+gates when affine operations are free. Over $\mathbb R$, its nonscalar
+complexity is $\Theta(N)$, whereas its total complexity has the sharp
+logarithmic exponent $1/2$ above.
+\end{proposition}
+\begin{proof}
+Choose $3N+1$ distinct field points. The evaluations of $A$ at these
+points are affine forms, their cubes require two nonscalar
+multiplications each, and interpolation of the coefficient of $t^N$ is
+one affine combination. Thus at most $6N+2$ nonscalar multiplications
+suffice. For the real lower bound use the Hessian. At the point
+$A(t)=t$, its submatrix indexed by $a_1,\ldots,a_{N-2}$ is six times
+the anti-diagonal permutation matrix, so it has rank $N-2$.
+This rank persists generically. At a regular point, every nonscalar
+multiplication or division contributes a matrix of rank at most two to
+the output Hessian after chain-rule propagation; all affine gates
+contribute zero. Hence at least $(N-2)/2$ such gates are necessary.
+This comparison explains why the total-operation convention is essential.
+\end{proof}
+
+\section{A scalar-series threshold under smooth computation}
+
+Fix a real formal series
+$f(c+x)=\sum_{k\ge0}b_kx^k$; only its first $N+1$ coefficients enter
+\[
+ F_{f,N}(a_1,\ldots,a_N)
+   =[t^N]f\left(c+\sum_{i=1}^Na_it^i\right).
+\]
+This is a polynomial in the displayed real inputs even if $f$ is originally
+specified only as a germ. We now use imported input \textbf{F}, the robust Fourier lower bound in web
+entry 379.4~\cite{Catalog,Fourier}: a direct sum of $J$ Fourier matrices of common order $m$ is
+not in the Zariski closure of binary linear feedback computations with
+fewer than $cJm\sqrt{\log m}$ states. Its stronger low-rank and sparse
+error allowances are not needed here.
+
+\begin{lemma}[A Hessian-vector circuit has linear size]\label{lem:hessian}
+Let a scalar function on $n$ real inputs be computed on a regular path
+of $s$ scalar $C^2$ gates of arity at most $a$. At every regular base point,
+its Hessian-vector map has a binary linear circuit of size
+$O_a(s+n)$, with arbitrary real coefficients. The same statement holds
+with linear feedback circuits if the original computation is a regular
+implicit network of $s$ fixed-arity $C^2$ equations whose state Jacobian
+is invertible.
+\end{lemma}
+\begin{proof}
+We spell out the forward/reverse differentiation argument underlying Hessian-vector products~\cite{Pearlmutter}. Fix the primal state values and all first and second primitive derivatives
+as constants. A forward pass computes directional state derivatives by
+weighted sums over incoming edges. Compute the usual reverse adjoints
+at the base point and regard them too as constants. Differentiating the
+reverse pass gives each adjoint tangent as a sum of first-derivative
+coefficients times successor adjoint tangents and second-derivative
+coefficients times forward tangents. There are $O_a(s)$ summands.
+The adjoint tangents at the input nodes are exactly the Hessian-vector
+product. Binary summation realizes them using $O_a(s+n)$ gates.
+
+For implicit equations $z=G(x,z)$ put $B=I-G_z$ at the base point.
+The forward tangents solve $B\dot z=G_xh$, while the adjoint tangents
+solve a system with coefficient matrix $B^{\mathsf T}$ and a right-hand
+side linear in $(h,\dot z)$. The adjoint itself, solving
+$B^{\mathsf T}\lambda=e_o$, is fixed at the base point and supplies only
+constants. All entries and summands come from the same $O_a(s)$ local
+first and second partial derivatives. Expand each sum into binary
+addition states. The resulting sparse linear feedback system has
+$O_a(s+n)$ states and a unique solution because its two diagonal blocks
+are $B$ and $B^{\mathsf T}$. Its readout is the input adjoint tangent.
+\end{proof}
+
+\begin{theorem}[Quadratic threshold for one coefficient]\label{thm:threshold}
+Assume the robust Fourier input. If some $b_d\ne0$ with $d\ge3$, let
+$d$ be the least such index. Any regular fixed-arity $C^2$ circuit or
+finite computation tree computing $F_{f,N}$ on any nonempty open subset
+of $\mathbb R^N$ has size $\Omega_f(N\sqrt{\log N})$. The same holds
+for regular implicit networks as defined in the preceding lemma.
+For a scalar sum of $J$ independent copies with nonzero fixed weights,
+the lower bound is $\Omega_f(JN\sqrt{\log N})$, uniformly in $J$.
+
+If all $b_k$ for $k\ge3$ vanish, then $F_{f,N}$ has complexity $O(1)$
+when $b_2=0$, and $\Theta(N)$ when $b_2\ne0$ and $N\to\infty$.
+For fixed rational $f$, fixed polynomial $f$, $f(x)=\exp x$, $\log x$
+at a positive base point, and $f(x)=x^\alpha$ at a positive base point
+with fixed $\alpha$, the nonlinear case has matching upper bound
+$O_{f,\epsilon}(N(1+\log N)^{1/2+\epsilon})$.
+\end{theorem}
+
+\begin{proof}[Lower bound]
+Let $A(t)=\sum_{i=1}^Na_it^i$ and write
+$g(t)=f''(c+A(t))=\sum_kg_kt^k$. Direct formal differentiation gives
+\[
+ \frac{\partial^2F_{f,N}}{\partial a_i\partial a_j}
+    =g_{N-i-j},\qquad g_k=0\quad(k<0).
+\]
+The coefficients $g_0=2b_2$ and $g_1,\ldots,g_{d-3}=0$ are fixed.
+Writing $b=d(d-1)b_d\ne0$, the remaining coefficients satisfy
+\[
+ g_{d-2}=b a_1^{d-2},\qquad
+ g_{d-2+k}=b(d-2)a_1^{d-3}a_{k+1}
+                   +Q_k(a_1,\ldots,a_k)\quad(k\ge1).
+\]
+Consequently the map from $a_1,\ldots,a_{N-d+1}$ to
+$g_{d-2},\ldots,g_{N-2}$ has invertible triangular Jacobian wherever
+$a_1\ne0$ (and everywhere in the case $d=3$). Every nonempty open
+input patch contains such points and its image contains a nonempty
+open set of these independent $g$ coordinates.
+
+The Hessian-vector lemma puts every resulting Hankel matrix into a
+binary linear (or feedback) circuit class with $L=O_a(s+N)$ states.
+The Zariski closure of this class therefore contains the entire complex
+affine family of Hankel matrices with the indicated fixed initial
+coefficients. Indeed every polynomial vanishing on the class vanishes
+on a real open subset of that affine family, and hence identically on
+its complexification.
+
+Put $m=\lfloor(N-d+2)/2\rfloor$ and choose a primitive $2m$th complex
+root $q$. Specify the free coefficients, for every index needed below,
+by
+\[
+ g_k=q^{(N-k)^2},\qquad N-2m\le k\le N-2.
+\]
+They are free because $N-2m\ge d-2$. The leading $m$-by-$m$ Hessian
+block, indexed by $i,j=1,\ldots,m$, is then
+\[
+ g_{N-i-j}=q^{(i+j)^2}
+          =q^{i^2}(q^2)^{ij}q^{j^2}.
+\]
+It is diagonally equivalent to the cyclic Fourier matrix of order $m$.
+Input and output restriction and fixed diagonal scaling preserve the
+linear-feedback class up to $O(m)$ extra states, and preserve closure.
+The robust Fourier lower bound yields
+$s+N=\Omega(m\sqrt{\log m})$. Since $d$ is fixed, this is the asserted
+$\Omega(N\sqrt{\log N})$ bound. The argument does not analytically
+continue the primitive functions: only the algebraic affine family of
+their computed Hessians is continued in Zariski closure.
+
+For $J$ summands the Hessian is block diagonal. The coefficient maps
+in independent blocks have open product image; each nonzero summand
+weight is removed by fixed diagonal scaling. The same construction
+places $J$ independent Fourier blocks in the closure, giving
+$s+JN=\Omega(Jm\sqrt{\log m})$ and the stated uniform lower bound.
+
+For a finite computation tree, first restrict to a nonempty open
+regular execution path. A continuous comparison either vanishes on
+an open subset or has a constant strict sign on some open subset;
+iterating this choice through the finite tree produces such a path.
+The same argument applies to finitely many regular implicit branches.
+\end{proof}
+
+\begin{proof}[Upper bounds and elementary cases]
+In the quadratic case the output is
+$b_1a_N+b_2\sum_{i=1}^{N-1}a_ia_{N-i}$, so $O(N)$ gates suffice and
+the function depends on $\Theta(N)$ distinct inputs if $b_2\ne0$.
+If $b_2=0$, it is a fixed multiple of $a_N$. These observations also
+give the lower bounds by counting input ancestors (or input occurrences
+in an implicit network).
+
+Put $M(n)=O_\epsilon(n(1+\log n)^{1/2+\epsilon})$. Fixed-degree
+polynomials require only a constant number of multiplications modulo
+$t^{N+1}$. For reciprocal series with nonzero constant coefficient use
+Newton doubling $R\leftarrow R(2-AR)\pmod {t^{2k}}$. The work over
+doubling precisions is $O(\sum_jM(2^j))=O(M(N))$. A fixed rational
+function combines fixed-degree numerator/denominator evaluation with
+one reciprocal. Formal differentiation and integration cost $O(N)$.
+Thus $\log A=\log A(0)+\int A'/A$ costs $O(M(N))$.
+
+For $\exp A$, normalize $A(0)=0$ and double a tentative $E$ using
+$E\leftarrow E(1+A-\log E)\pmod {t^{2k}}$. The logarithm and products
+at each precision cost $O(M(k))$, giving $O(M(N))$ overall. Fixed
+powers follow from $A^\alpha=A(0)^\alpha\exp(\alpha\log(A/A(0)))$.
+Only coefficient-field constants and arithmetic are needed; no scalar
+transcendental evaluation on variable inputs is hidden in this formula.
+Finally retain the single requested coefficient. Sum independent
+circuits for the batch upper bound.
+\end{proof}
+
+\paragraph{One recurrence coefficient.}
+Let $r_0=1$ and
+$r_n=\sum_{i=1}^n a_i r_{n-i}$. Then
+$r_N=[t^N](1-\sum_{i\ge1}a_it^i)^{-1}$ is the weighted enumerator of
+all ordered compositions of $N$. Computing this single output exactly
+has the sharp logarithmic exponent $1/2$, including on every nonempty
+open positive-weight box and in the regular smooth or implicit models.
+The full sequence through $N$ has the same upper bound.
+
+\paragraph{One cumulant from moments.}
+Given $\mu_1,\ldots,\mu_N$, put
+\[
+ \kappa_N=N![t^N]\log\left(1+\sum_{i=1}^N\frac{\mu_i}{i!}t^i\right).
+\]
+Input and output scalings cost $O(N)$ and the logarithm is nonquadratic,
+so one cumulant has the same sharp total-operation exponent. The lower
+bound survives the promise that these are moments of a probability
+measure on $[0,1]$: choose $N+1$ distinct nodes in that interval. Strictly
+positive weights summing to one give an open simplex whose first $N$
+moments form a full-dimensional open set by the Vandermonde determinant.
+It survives any smaller nonempty open patch of this moment set. This is
+an exact arithmetic result, not a finite-precision sampling lower bound.
+
+\paragraph{Boundaries.}
+The robust smooth lower bound requires fixed scalar arity and a regular
+state Jacobian in the implicit model. Arbitrary large vector primitives,
+singular implicit encodings, discontinuous lookup operations and
+finite-precision approximation are outside its scope. For a general
+fixed formal series the lower bound holds, but an $O(M(N))$ upper bound
+does not follow merely from nonquadraticity. The listed elementary and
+rational functions have separately proved matching upper bounds.
+
+
+\section{Related work and the contribution boundary}
+
+Reverse differentiation and scalar-to-vector reductions are classical.
+Baur and Strassen~\cite{BaurStrassen} proved constant-factor derivative
+bounds in algebraic complexity, including applications to single symmetric
+functions and determinants. Pearlmutter~\cite{Pearlmutter} developed exact
+Hessian-vector evaluation by forward/reverse differentiation, including
+recurrent computation. Lemma~\ref{lem:hessian} gives the sparse linear
+feedback form required for Input F; the differentiation technique itself
+is not claimed as new.
+
+The fast formal-series operations used in the upper bounds are part of
+the classical framework of Brent and Kung~\cite{BrentKung}. Kalorkoti's
+work on reciprocals~\cite{Kalorkoti} gives, among other results, a lower
+bound of $N/2$ nonscalar operations for one coefficient of a general
+reciprocal series in characteristic zero. That lower bound counts
+nonlinear operations with affine work free. Our sharp lower bound counts
+\emph{all} scalar operations. Proposition~\ref{prop:cost} demonstrates
+why this distinction is material: for the cubic target, the nonlinear
+cost is linear even when total cost is superlinear.
+
+The conditional conclusions developed here are the explicit one-output
+characteristic trichotomy, its additive batch form, and the sharp local
+quadratic threshold for scalar-series coefficient functionals under
+regular smooth and implicit computation. The Fourier and convolution
+lower bounds that supply the logarithmic scale are imported, not proved
+in this note. A targeted scan of the supplied catalog did not find these
+statements. This is a claim of a new derivation relative to that inspected
+catalog, not a verified worldwide priority claim.
+
+\clearpage
+\section{Exact checks and reproducibility}
+
+The companion script \texttt{verify\_scalar\_series.py} uses integer,
+rational and symbolic arithmetic. Its recorded result is
+\texttt{verification.json}. It performs the following finite checks.
+
+\begin{center}
+\begin{tabular}{@{}p{0.72\textwidth}r@{}}
+\toprule
+Check & Cases\\
+\midrule
+Formal cubic identities in characteristics two and three & 51\\
+Eight-component cubic jets at nonzero generic integer bases & 116\\
+Symbolic Hessian formulas and triangular coefficient maps & 417\\
+Exact integer exponent identities for the Fourier chirp block & 256,544\\
+Recurrence, ordered compositions, cumulants and moment interiors & 29\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The chirp tests work modulo the root-of-unity order and use no approximate
+complex evaluations. Cumulants are checked against the independent
+moment--cumulant recurrence. The characteristic identities compare formal
+monomial coefficient dictionaries, rather than only values at points of
+a finite field. All listed checks passed with SymPy 1.14.0.
+
+Run
+\begin{quote}\ttfamily
+python3 verify\_scalar\_series.py --output verification.json
+\end{quote}
+from the directory containing the script. The script checks finite
+algebraic identities and indexing. It does not implement the imported
+fast multiplication circuits or verify the asymptotic lower bounds.
+Those conclusions rest on the proofs and the stated source inputs.
+
+\begin{thebibliography}{9}
+\bibitem{Catalog}
+Vladimir Reshetnikov, \emph{ProveIt theorem catalog}, OpenAI entry 379.4,
+``The logarithmic exponent of finite Fourier transforms,'' snapshot
+\texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}, accessed December 2, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.4-the-logarithmic-exponent-of-finite.md}{Pinned catalog statement}.
+
+\bibitem{Fourier}
+OpenAI, \emph{The logarithmic exponent of finite Fourier transforms},
+November 24, 2026 manuscript, upstream snapshot
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+Input C is Corollary \texttt{cor:conv-exponent}; Input F is Theorem
+\texttt{bch:uniform-robust}.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{Pinned source directory}.
+
+\bibitem{BaurStrassen}
+W.~Baur and V.~Strassen, ``The complexity of partial derivatives,''
+\emph{Theoretical Computer Science} \textbf{22}(3) (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{doi:10.1016/0304-3975(83)90110-X}.
+
+\bibitem{Pearlmutter}
+B.~A. Pearlmutter, ``Fast exact multiplication by the Hessian,''
+\emph{Neural Computation} \textbf{6}(1) (1994), 147--160.
+\href{https://doi.org/10.1162/neco.1994.6.1.147}{doi:10.1162/neco.1994.6.1.147}.
+
+\bibitem{Kalorkoti}
+K.~Kalorkoti, ``Inverting polynomials and formal power series,''
+\emph{SIAM Journal on Computing} \textbf{22}(3) (1993), 552--559.
+\href{https://doi.org/10.1137/0222037}{doi:10.1137/0222037}.
+
+\bibitem{BrentKung}
+R.~P. Brent and H.~T. Kung, ``Fast algorithms for manipulating formal
+power series,'' \emph{Journal of the ACM} \textbf{25}(4) (1978), 581--595.
+\href{https://maths-people.anu.edu.au/~brent/pub/pub045.html}{Author's publication page and manuscript}.
+\end{thebibliography}
+\end{document}

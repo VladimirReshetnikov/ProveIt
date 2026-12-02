@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{microtype,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cost}{\mathsf c}
+\newcommand{\Om}{\Omega}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\tr}{\operatorname{tr}}
+\title{\bfseries Exact Contraction Exponents Beyond Constant-Width Theta Networks\\[.35em]\large A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition}
+\author{Research derivation from the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The December 2 ProveIt block-network paper explicitly asks for a complexity law for multi-theta tensor networks with nonconstant bond dimensions within each path. We give a partial resolution with matching unrestricted formal arithmetic lower and upper exponents. Fix the topology, let every bond dimension grow as a fixed power of a base scale, and allow arbitrary independent dense entries at each vertex. For each path, replace every other path by its minimum-width label and form a weighted cycle. The maximum of these cycle exponents and the input-size exponent is a universal lower bound. It is exact whenever each hub has at most one nonminimum incident path width; more generally it is exact when each hub has at most one oversized endpoint that fails an explicit harmonic inequality. Thus arbitrarily many paths may have arbitrarily varying interior widths and oversized endpoints. For every profile, a greedy algorithm minimizes the upper exponent among serial independently compiled half-path contractions with prescribed minimum cuts. Its exponent differs from the lower bound by at most the residual endpoint excess after removing the largest excess at each hub, and is at most $9/8$ times the explicit input exponent. A family with fixed-size hub exponents has an exact input-linear/superlinear transition as just one internal bond width varies. All statements are conditional on the catalogued exact rectangular matrix-multiplication theorem, not on the optimality of a contraction order. We identify a concrete remaining gap outside the exact classes.
+\end{abstract}
+
+\section{Scope and motivation}
+The main ProveIt theorem index \cite{catalog} and its web catalog \cite{webcatalog} contain many recent complexity results. In particular the package \emph{Exact Exponents for Block Tensor Networks and Improved Fine-Grained Bounds} \cite{blocks} establishes an articulation composition rule, a weighted-cycle theorem, and a multi-theta theorem with constant width along each individual path. Its first further research question asks whether a min--max law holds when widths vary within paths. This paper extends that theorem, rather than restating its constant-width case. It gives a matching answer for a substantial subclass and a provable computable interval for all other profiles.
+
+\paragraph{Imported premise.} We accept the exact rectangular exponent stated in the OpenAI family 379 Lean interface \cite{web379,mmchallenge,mmproof}, as stipulated. Write $\omega_F(a,b,c)$ for the exponent of multiplication of $\lceil N^a\rceil\times\lceil N^b\rceil$ and $\lceil N^b\rceil\times\lceil N^c\rceil$ matrices over a field $F$. For positive weights, let $x\ge y\ge z$ be the decreasing rearrangement of $a,b,c$. The imported identity is
+\begin{equation}\label{eq:omega}
+ \omega_F(a,b,c)=\Om(a,b,c):=x+y+\frac{\bigl(\max\{0,(x+y)z-xy\}\bigr)^2}{4xyz}.
+\end{equation}
+In particular $\omega_F(1,1,1)=9/4$. The exact rectangular identity is stronger than just the square result in the accompanying manuscript. We use the full declared identity, not a deduction from the square result. The comparator declaration has a placeholder; the catalog links a separate implementation. We do not claim an independent Lean rebuild or audit. Except for explicitly stated classical facts of arithmetic circuits, \eqref{eq:omega} is our only substantive external mathematical premise. The upper/lower profile and greedy scheduling arguments below even work with $\omega_F$ in place of $\Om$; the harmonic criterion and numerical bounds use \eqref{eq:omega}.
+
+\paragraph{Model.} A fixed loopless multigraph has edge weights $w_e>0$ and edge dimensions $d_e=\lceil N^{w_e}\rceil$. Every vertex has its own independent dense tensor, one index per incident edge. The scalar contraction is the polynomial
+\begin{equation}\label{eq:Z}
+ Z_G=\sum_{(x_e)\in\prod_e[d_e]}\prod_v T_v((x_e)_{e\ni v}).
+\end{equation}
+Circuits are formal, with field constants and binary $+,-,\times$ gates, and correctness means equality in a polynomial ring, also over finite fields. Their cost is the number of arithmetic gates. The exact exponent $\cost_F(G)$ is the infimum of $t$ for which, for every $\eps>0$, size $O(N^{t+\eps})$ is possible. This is a fixed-topology, growing-dimension model; there is no claim about graph-size complexity, approximation, or the exponent in a general bit model. The equality is in the exponent sense, not a literal $O(N^t)$ bound. Rounded products of dimensions are $\Theta(N^{\sum w_e})$, and padding by a constant factor does not change an exponent: one may split into constantly many blocks or increase the base scale by a constant factor.
+
+\section{Two algebraic preliminaries}
+\begin{lemma}[Trilinear trace and input size]\label{lem:trace}
+The scalar $\sum_{i,j,k}X_{ij}Y_{jk}W_{ki}$ has exact exponent $\omega_F(a,b,c)$ for the three index dimensions of weights $a,b,c$. For \eqref{eq:Z} on a connected graph with at least two vertices, the input exponent $L_G=\max_v\sum_{e\ni v}w_e$ is a lower bound on $\cost_F(G)$.
+\end{lemma}
+\begin{proof}
+Multiply $X,Y$ and take the entrywise pairing with $W$. The output size is no larger in exponent than $\omega_F$: the product polynomials are distinct, nonconstant, and not input registers, so there is at least one gate per output. Conversely, the formal partial derivatives of the scalar with respect to all $W$ entries give the product $XY$. Reverse-mode differentiation of a division-free straight-line program costs $O(s)$ gates for a scalar circuit of size $s$: traverse its gates in reverse topological order, start the output adjoint at one, and propagate adjoints through each addition, subtraction or multiplication by the ordinary formal chain rule. Each gate has two inputs, so the total number of contributions and their additions is $O(s)$. This holds over every field, including characteristic two. In \eqref{eq:Z}, every input entry appears in a monomial with coefficient one; distinct edge assignments give distinct monomials because each edge label is read at its endpoints. Hence all input entries are essential. A scalar circuit using $s$ binary gates can reference at most $2s$ distinct input variables (up to the trivial single-register case). This proves the lower bound.
+\end{proof}
+
+The rectangular exponent is symmetric by the trace lemma, nondecreasing in each argument by restriction, and satisfies the one-coordinate Lipschitz estimate
+\begin{equation}\label{eq:lip}
+ 0\le \omega_F(p+h,a,b)-\omega_F(p,a,b)\le h\qquad(h\ge0).
+\end{equation}
+For the upper inequality, partition the enlarged index into $O(N^h)$ blocks of size $O(N^p)$ and compute one rectangular product per block; if the enlarged index is the inner index, sum their contributions, at cost no greater in exponent than the products. This also covers rounded dimensions. By symmetry it applies to every coordinate. Under \eqref{eq:omega}, one also has
+\begin{equation}\label{eq:98}
+ \max(a+b,b+c,c+a)\le\Om(a,b,c)\le\tfrac98\max(a+b,b+c,c+a).
+\end{equation}
+Indeed for sorted $x\ge y\ge z$ the lower bound follows from the formula. For the upper bound, monotonicity bounds the correction by its value at $z=y$, namely $y^2/(4x)\le(x+y)/8$.
+
+\begin{lemma}[Weighted cycle law; recalled with proof]\label{lem:cycle}
+For a cycle of $k\ge3$ vertices with consecutive bond weights $z_0,\ldots,z_{k-1}$ and $d=\min_j z_j$, the scalar exponent is
+\[
+ \max_j\omega_F(d,z_j,z_{j+1}),\qquad z_k=z_0.
+\]
+\end{lemma}
+\begin{proof}
+This is the cycle theorem of \cite{blocks}. Start at a minimum bond; multiply the rectangular matrices in order while retaining that initial dimension, then close the trace by an entrywise pairing. Every multiplication is covered by the displayed maximum. For a lower bound, at any two consecutive bonds leave their common vertex matrix arbitrary. Leave its neighboring vertex matrices arbitrary on the slices of their other indices of dimension $\lceil N^d\rceil$. Along the complementary path set the remaining matrices to rectangular partial identities passing that dimension. This restriction is exactly a trilinear trace; the complementary edge of a triangle needs only slicing, not any extra matrix. Apply Lemma~\ref{lem:trace} and maximize over the consecutive bonds.
+\end{proof}
+
+\section{A universal lower envelope}
+A multi-theta graph has two hubs $u,v$ joined by $r\ge2$ internally vertex-disjoint paths. Direct parallel edges are allowed. On path $i$ write the positive edge-weight list as
+\[
+ w_i=(w_{i,0},w_{i,1},\ldots,w_{i,k_i}),\qquad k_i\ge0.
+\]
+There are $k_i$ internal vertices (rectangular matrix inputs). Put
+\begin{align*}
+ a_i&=w_{i,0}, & b_i&=w_{i,k_i}, & m_i&=\min_j w_{i,j},\\
+ M&=\sum_i m_i, & P_i&=M-m_i, & \delta_i&=\min(m_i,P_i).
+\end{align*}
+The explicit input exponent is
+\begin{equation}\label{eq:L}
+ L=\max\left\{\sum_i a_i,\ \sum_i b_i,\ \max_{i,\,0\le j<k_i}(w_{i,j}+w_{i,j+1})\right\},
+\end{equation}
+where an empty maximum is omitted. For a nontrivial path ($k_i\ge1$) augment its weight list by a closing bond of weight $P_i$. Its cycle exponent is
+\begin{equation}\label{eq:Ci}
+ C_i=\max\left\{\Om(\delta_i,P_i,a_i),\ \Om(\delta_i,P_i,b_i),\ \max_{0\le j<k_i}\Om(\delta_i,w_{i,j},w_{i,j+1})\right\}.
+\end{equation}
+Set $C_i=0$ for direct edges: the two-hub pairing on a bundle of direct edges must not be treated as a three-vertex cycle. Define $B=\max(L,\max_i C_i)$.
+
+\begin{theorem}[Bottleneck lower envelope]\label{thm:lower}
+Every such multi-theta has $\cost_F(G)\ge B$. Each $C_i$ is an actual cycle restriction of the original scalar polynomial, with no assumption that a product of matrices can realize an arbitrary larger matrix.
+\end{theorem}
+\begin{proof}
+The input lower bound is Lemma~\ref{lem:trace}. Fix a path $i$ containing a matrix. For every other path $j$, transmit a common label of size $d_{m_j}=\lceil N^{m_j}\rceil$ through all its matrices by setting each matrix to the rectangular partial identity on that initial coordinate block. Restrict both original hub tensors to those slices. For a direct edge $j$, the same label is already shared, so it requires no substitution. Flatten the tuple of labels from the other paths into one index of dimension $D_i=\prod_{j\ne i}d_{m_j}$. The original hub entries on the slices are independent variables, so the two hubs become arbitrary matrices of shapes $D_i\times d_{a_i}$ and $d_{b_i}\times D_i$. Leave all matrices on path $i$ arbitrary. This is the cycle with weights $(P_i,w_{i,0},\ldots,w_{i,k_i})$, up to a constant-factor rounded dimension. We can restrict the batch dimension further to $\lceil N^{P_i}\rceil$, since the integer product $D_i$ is at least $N^{P_i}$. Lemma~\ref{lem:cycle} proves the claimed bound for each $i$. No intermediate tensor of a circuit is assumed independent.
+\end{proof}
+
+\section{The half-path algorithm and a greedy minimax rule}
+\subsection{Cutting at a minimum}
+For each path choose any occurrence of its minimum weight $m_i$, and cut the network at that edge (retain its label on both sides). The left and right hub now have independent families of matrix chains, each ending at the chosen cut. On either side let
+\[
+ q_i=(q_{i,0},\ldots,q_{i,t_i}),\qquad q_{i,0}=e_i,\quad q_{i,t_i}=m_i,
+\]
+be the half-path weight list oriented outwards from that hub. Here $e_i$ equals $a_i$ on the left and $b_i$ on the right; a list of length one has no matrices. The two hub tensors, after their respective half-path contractions, have exactly the same shape $(d_{m_1},\ldots,d_{m_r})$. Their entrywise inner product equals $Z_G$ by expanding each transformed entry and summing each cut label exactly once.
+
+During one side's processing, each completed mode has weight $m_j$, and each uncompleted mode still has weight $e_j$. Write $T$ for the sum of current mode weights; initially $T=\sum_i e_i$. The next job $i$ has batch weight $p=T-e_i$ and reduces $T$ by $e_i-m_i$ upon completion.
+
+\begin{lemma}[Exact isolated half-path profile]\label{lem:half}
+Define $H(q,p)=0$ for a list of length one. Otherwise, with $q_0=e$ and $q_t=m=\min_jq_j$, put
+\begin{equation}\label{eq:H}
+ H(q,p)=\max\left\{\Om(p,e,m),\ \max_{0\le j<t}\Om(\min(p,m),q_j,q_{j+1})\right\}.
+\end{equation}
+Applying the half-path to a dense batch of weight $p$ has an upper exponent $H(q,p)$. If the input batch tensor and all path matrices are independent and the whole output is required, this is the exact exponent for a nonempty chain. For every $q$, the function is nondecreasing in $p$ and increases by at most $h$ when $p$ increases by $h\ge0$.
+\end{lemma}
+\begin{proof}
+Flatten the other modes into the batch index. If $p\le m$, apply the matrices one by one to the $N^p$-by-$N^e$ batch. The exponent is at most the maximum of $\Om(p,q_j,q_{j+1})$. The endpoint term $\Om(p,e,m)$ is bounded by the first of these terms, since $q_1\ge m$. If $p\ge m$, compute the product of the path matrices in reverse order from the minimum end, retaining the terminal dimension $N^m$. Each internal multiplication is bounded by $\Om(m,q_j,q_{j+1})$; then multiply the batch by the product at cost $\Om(p,e,m)$. These choices establish the upper bound. For exactness of the isolated problem, pair the output with an independent closing array of dimensions $N^p\times N^m$. The resulting cycle has weights $(p,q_0,\ldots,q_t)$ and minimum $\min(p,m)$. Its internal consecutive-pair terms are exactly the second family in \eqref{eq:H}. If $p\ge m$ its first hub term equals $\Om(p,e,m)$; if $p\le m$ this term is not necessary since the first internal term dominates it. The final hub term is bounded by the displayed maximum (use $e\ge m$ when $p\ge m$, and $q_{t-1}\ge m$ when $p\le m$). Thus its cycle exponent is precisely $H$. A circuit for the full isolated output gives the scalar at overhead proportional to the output size; the isolated product has distinct non-input output polynomials, so this overhead does not increase the exponent. Lemma~\ref{lem:cycle} gives equality. Finally \eqref{eq:lip} applies to the first term and to the varying minimum coordinate in every other term, proving both monotonicity and the Lipschitz estimate.
+\end{proof}
+
+For an ordering $\pi$ of the half-paths at a hub define the stage maximum
+\begin{equation}\label{eq:schedule}
+ J(\pi)=\max_{1\le l\le r}H\left(q_{\pi_l},\,P_{\pi_l}+\sum_{s>l}(e_{\pi_s}-m_{\pi_s})\right).
+\end{equation}
+The expression for the batch is the sum of all other minimum weights plus the surplus of the still-unprocessed other modes. Let $J_u^*,J_v^*$ be the minima over orders for the two chosen families of half-paths. Define $U=\max(L,J_u^*,J_v^*)$. These depend on the minimum-edge cuts, which may be chosen arbitrarily; if there are several minima, one may evaluate more than one cut choice and use the smallest upper bound.
+
+\begin{theorem}[Greedy minimax scheduling]\label{thm:greedy}
+At a hub, repeatedly choose an unprocessed path minimizing its current cost $H(q_i,T-e_i)$, replace $T$ by $T-(e_i-m_i)$, and repeat. This minimizes $J(\pi)$ exactly. Consequently $\cost_F(G)\le U$ for every set of chosen minimum cuts. For rational weights, the schedule can be computed with $O(r^2)$ cost-profile evaluations and polynomial bit complexity in the rational profile description.
+\end{theorem}
+\begin{proof}
+Let an optimal remaining order have maximal cost $K$. The greedy first choice $i$ has immediate cost at most the first cost of that order, hence at most $K$. Move $i$ to the front of the optimal order. Every job originally before $i$ now runs with total weight reduced by $e_i-m_i\ge0$ and thus has no larger batch or cost. Every job originally after $i$ sees the same completed set. The new order has maximal cost at most $K$ and begins with the greedy choice. Induct on the remaining jobs, or apply this exchange to each prefix. This is a minimax argument, not an interchange theorem for the sum of gate counts. There are at most $r(r+1)/2$ candidate evaluations; each evaluates rational expressions in the input profile with polynomial bit length. For the circuit upper bound, implement the independently compiled half-path steps from Lemma~\ref{lem:half} on each hub, then pair the compressed tensors at cost $O(N^M)$. Since $M\le L$ and the number of steps is fixed, the exponent is at most $U$.
+\end{proof}
+
+\section{Matching bounds and exact classes}
+\begin{lemma}[The zero-surplus identity]\label{lem:zero}
+For each path, let $q_i^u,q_i^v$ be its two half-path lists. For every minimum-edge cut,
+\begin{equation}\label{eq:zero}
+ \max\{H(q_i^u,P_i),H(q_i^v,P_i)\}=C_i.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A direct edge has two empty chains and both sides are zero. Otherwise every internal consecutive pair occurs in exactly one half, with the minimum coordinate $\delta_i$. If $P_i\ge m_i$, the additional endpoint term at a nonempty half equals the corresponding hub term in \eqref{eq:Ci}. If one half is empty its hub endpoint equals $m_i$, and its omitted hub term is dominated by the other half's endpoint term since the other endpoint is at least $m_i$. If $P_i\le m_i$, the two hub terms with minimum coordinate $P_i$ are dominated by the corresponding first or last internal-pair term, since every path weight is at least $m_i\ge P_i$. The extra $\Om(P_i,e_i,m_i)$ in \eqref{eq:H} is also bounded by the adjacent internal-pair term on that half. All terms thus agree after taking the maximum.
+\end{proof}
+
+\begin{theorem}[General quantitative sandwich]\label{thm:sandwich}
+Write $D_h=\sum_i(e_i^h-m_i)$ and $d_h=\max_i(e_i^h-m_i)$ for $h\in\{u,v\}$. For any prescribed minimum cuts,
+\begin{equation}\label{eq:sandwich}
+ \boxed{\quad B\ \le\ \cost_F(G)\ \le\ U\ \le\ \min\{\tfrac98 L,\ B+\max_h(D_h-d_h)\}.\quad}
+\end{equation}
+In particular if each hub is incident to at most one path whose endpoint exceeds its own minimum, then $\cost_F(G)=B$, with no restrictions on the widths or lengths of the interiors of the paths.
+\end{theorem}
+\begin{proof}
+The first two inequalities follow from Theorems~\ref{thm:lower} and \ref{thm:greedy}. For the additive estimate, at each hub process a maximum-surplus job first, all other positive-surplus jobs next, then the zero-surplus jobs. At every stage the surplus of the batch above $P_i$ is at most $D_h-d_h$: this is immediate at the first job, and the remaining total surplus is at most that much thereafter. By Lemmas~\ref{lem:half} and \ref{lem:zero}, every such stage costs at most $C_i+D_h-d_h$ in exponent. Taking the maximum and using greedy optimality proves the additive estimate, including the case $D_h=0$.
+
+For the $9/8$ estimate, examine the terms of \eqref{eq:H}. In an internal term the two largest weights are the consecutive path weights, whose sum is at most $L$. In the endpoint term $\Om(p,e,m)$, the two largest weights sum to at most $\max(p+e,e+m)$. The first quantity is the current total hub weight, at most its original weight sum and hence at most $L$. If a half-path is nonempty, its first internal pair has weight sum at least $e+m$, so the second quantity is also at most $L$. Empty halves cost zero. Apply \eqref{eq:98} to every term; $U\le9L/8$. When each hub has at most one positive surplus, both differences $D_h-d_h$ vanish, proving equality.
+\end{proof}
+
+The following criterion covers many genuinely multi-oversized-endpoint profiles. Call an oversized endpoint $e_i>m_i$ \emph{saturated} if
+\begin{equation}\label{eq:sat}
+ m_i\le \frac{e_iP_i}{e_i+P_i},\qquad\text{equivalently}\quad \frac1{m_i}\ge\frac1{e_i}+\frac1{P_i}.
+\end{equation}
+It is an inequality on fixed exponents, not on dimensions. A direct edge cannot have an oversized endpoint.
+\begin{theorem}[Harmonic exactness criterion]\label{thm:harm}
+Suppose that at each hub, at most one oversized endpoint fails \eqref{eq:sat}. Then $\cost_F(G)=B$. In particular one may have arbitrarily many oversized endpoints at both hubs and arbitrarily varying interior weights, provided all but possibly one oversized endpoint at each hub satisfy \eqref{eq:sat}.
+\end{theorem}
+\begin{proof}
+Process all saturated oversized endpoints first at each hub. At such a job, the batch $p$ is at least $P_i$. Inequality \eqref{eq:sat} implies $m_i<e_i,P_i$ and $m_i\le e_ip/(e_i+p)$; hence the sorted formula \eqref{eq:omega} gives $\Om(p,e_i,m_i)=p+e_i\le L$. The internal terms in \eqref{eq:H} use minimum $m_i=\delta_i$, since $p\ge P_i>m_i$. They are bounded by $C_i$. Thus each of these jobs costs at most $B$. Next process the one possible remaining oversized endpoint; all other modes at that hub are already at their minimum weights (some zero-surplus jobs still have matrices but their current width equals the minimum). Its batch is precisely $P_i$, and its cost is at most $C_i$ by \eqref{eq:zero}. Finally the zero-surplus jobs do not change the hub dimensions; each also has batch $P_i$ and cost at most $C_i$. This constructs an order of exponent at most $B$. The lower envelope is matching.
+\end{proof}
+
+A useful further exactness certificate is simply $U=B$ computed by the greedy algorithm, even if the harmonic test fails for multiple endpoints. The converse is not asserted: a gap between $U$ and $B$ is not a lower bound against other algorithms.
+
+\section{Sharp transitions and examples}
+\subsection{An internal bottleneck changes the exact exponent}
+Fix $r\ge3$. Take $r-1$ direct edges of weight one and one three-edge path with weights $(1,t,1)$, where $0<t\le1$. Both hubs always have tensor-size exponent $r$; the two internal matrices each have size exponent $1+t$. Thus the input exponent is $L=r$ independently of $t$. On the nontrivial path, $P=r-1$ and $\delta=t$, so its cycle exponent is $\Om(r-1,1,t)$ (the internal terms are no larger by monotonicity). Each hub has only one oversized endpoint. Theorem~\ref{thm:sandwich} proves the exact law
+\begin{equation}\label{eq:phase}
+ \boxed{\cost_F(G)=r+\frac{\max\{0,rt-(r-1)\}^2}{4(r-1)t}.}
+\end{equation}
+The computation is input-linear in exponent exactly when $t\le(r-1)/r$, and provably superlinear above that threshold. The relative input-size exponent is $\cost_F(G)/r$. At $t=1$ the earlier constant-width formula gives $r+1/[4(r-1)]$, as it should. The new transition is obtained without changing either hub's input dimension. For example $r=3$ gives the threshold $2/3$ and at $t=1$ the exponent $25/8$; the input-size exponent there is $25/24$.
+
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$r$ & $t$ & exact exponent in $N$ & exact exponent in input size\\
+\midrule
+3 & $1/2$ & $3$ & $1$\\
+3 & $2/3$ & $3$ & $1$\\
+3 & $4/5$ & $121/40$ & $121/120$\\
+3 & $1$ & $25/8$ & $25/24$\\
+4 & $3/4$ & $4$ & $1$\\
+4 & $1$ & $49/12$ & $49/48$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Several severe bottlenecks, and a certificate beyond them}
+Let every path of a network with $r\ge3$ have widths $(4,1,4)$. Here both hub weights sum to $4r$, and each endpoint satisfies \eqref{eq:sat} because $P_i=r-1\ge2$. The lower cycle exponents and the input exponent give $B=4r$ (the cycle endpoint term $\Om(r-1,4,1)$ equals $r+3$, while $\Om(1,4,1)=81/16$). Thus even though every hub has $r$ oversized endpoints, the contraction is input-linear in exponent. More generally take every path to have weights $(1,t,1)$, $r\ge3$. Every half is a single matrix, and the greedy cost at either hub is maximized by its first job, by monotonicity: $U=\max(r,\Om(r-1,1,t))$. For $t\le(r-1)/r$, this gives $U=L=r$ and hence exact input-linear exponent. This example includes profiles that fail the harmonic criterion on all paths, demonstrating why the computable certificate is useful.
+
+\subsection{An honest unresolved profile}
+Take three paths with weights $(1,9/10)$ each, one internal matrix per path. The left hub is oversized in all three modes. Here $L=3$; the cycle lower bound has $P_i=9/5$, and the formula gives $B=3$. The best serial upper exponent is
+\[
+ U=\Om(2,1,9/10)=3+\frac{(7/10)^2}{4\cdot2\cdot1\cdot(9/10)}
+   =\frac{2209}{720}\approx3.06806.
+\]
+The first shrink determines the greedy upper and all three choices are identical. Our result leaves the interval $[3,2209/720]$. One cannot replace the batch by the minima of all other modes in an upper bound without actually shrinking those modes, or replace them by all initial widths in the cycle lower bound without proving that those large labels can pass through the other paths. This is a genuine obstacle to extending the exact formula by a naive argument, not a proof that either endpoint of the interval is the true exponent.
+
+\section{Extensions and uniform evaluation}
+\begin{corollary}[Block networks and derivative outputs]\label{cor:block}
+For a fixed graph obtained by gluing bridges, cycles and the exact-class multi-theta blocks of Theorem~\ref{thm:sandwich} or \ref{thm:harm} at single vertices, its exponent equals the maximum of its full local input exponent and the individual block exponents. The same exponent suffices and is necessary for the joint scalar, every local environment (gradient), and one Hessian-vector product. For unrestricted variable-width blocks one instead obtains corresponding maxima of their lower and upper envelopes.
+\end{corollary}
+\begin{proof}
+Use the articulation rule of \cite{blocks}, or the following argument. Restrict every exterior block to the assignment of a fixed label on its exterior edges by taking basis tensors; slice original shared tensors accordingly. This realizes an individual block, so the maximum of its exponents and the full input exponent is a lower bound. For the upper bound root the block tree and eliminate leaf blocks by messages on their shared vertex. The message is the gradient with respect to a dummy tensor at that vertex in the leaf block; the dummy can be evaluated at zero since the block polynomial is linear in it. Reverse-mode differentiation from Lemma~\ref{lem:trace} computes the entire message at constant factor overhead. Contract the message with the actual shared tensor over the leaf-block indices, keeping the remaining indices; this is at most the cost of reading that original tensor. Repeat at finitely many leaf blocks and evaluate the root block. The largest original tensor exponent and the largest block exponent bound all operations. For the joint outputs, formal reverse differentiation computes every first derivative in $O(s)$ operations. Apply forward differentiation in one direction to that gradient program using the ring of dual numbers, or the product rule at each gate, with constant overhead per gate. The output is the Hessian-vector product; computing the scalar is included and gives the lower bound. No division or numerical conditioning is involved.
+\end{proof}
+
+\begin{proposition}[Deterministic exact integer evaluation]\label{prop:bit}
+For fixed positive rational weights and fixed topology, an upper exponent $U$ obtained above yields, for each $\eps>0$, a deterministic integer-input algorithm with bit cost
+\[
+ O_{G,\eps}\bigl(N^{U+\eps}(b+\log(2N))^2\bigr)
+\]
+up to address overhead absorbed in $\eps$, when the input entries have at most $b\ge1$ bits. This is an existence statement conditional on \eqref{eq:omega}, not an implementation of the source algorithm.
+\end{proposition}
+\begin{proof}
+For each of the finitely many fixed rational rectangular shapes used by the algorithm, work over $\Q$ and select a sufficiently large fixed base scale $N_0$. The assumed exponent provides a division-free circuit of size at most $N_0^{\Om+\eta}$ for any fixed small slack $\eta>0$ and large enough $N_0$. Taking its $(1,1)$ bidegree part in the two input groups yields a bilinear decomposition of rank at most twice its gate count: at each multiplication only the two products of bidegrees $(1,0),(0,1)$ are new products of linear forms, while the $(1,1)$ pieces of earlier gates propagate linearly with constant coefficients. The rank dominates the three pairwise dimension products by tensor flattening. Tensor powers of the fixed decomposition then give a uniform recursive rectangular multiplication algorithm at cost $O(N^{\Om+O(\eta)})$ (the fixed linear combination work at each recursion level is bounded by a base-dependent constant times the corresponding power of the rank, with at most logarithmically many levels). Pad to powers of the base dimensions, using rounding upward and the same exponent slack. The finitely many rational coefficients have common denominator $D$; fix a prime $p\nmid D$ once. All identities remain valid modulo $p^k$. The scalar absolute value is at most $\prod_e d_e\,2^{b|V|}$; its logarithm is $O_G(b+\log(2N))$. Choose $k$ so $p^k$ exceeds twice this bound, perform the circuit operations in that ring, and recover the signed integer. Elementary modular arithmetic costs $O_G((b+\log(2N))^2)$ per operation. Choosing slack small enough proves the claim. With $b=O(\log N)$ the extra polylogarithmic factors fit into any positive exponent slack. The existence proof hardcodes a finite base decomposition for each shape and does not bound its practical constant or give a bit-model lower bound.
+\end{proof}
+
+\section{Context, audit, and further research}
+The prior ProveIt block paper supplies the weighted-cycle law and the constant-width multi-theta formula. The principal new mathematical step here is to compare a cycle restriction using \emph{all other path minima} with a two-sided contraction algorithm that actually realizes those minima in a feasible order. The exact half-path profile, the greedy minimax exchange, the residual-surplus bound, and the harmonic exactness criterion are distinct additions. The example \eqref{eq:phase} gives a matching nonconstant-width phase law. In particular we have not simply substituted varying weights into the old formula, which would not justify the needed batch dimension.
+
+The classical literature includes optimal contraction-order algorithms for tree tensor networks \cite{stoian}, and graph-separator algorithms for finite-dimensional tensor networks \cite{wang}. Those concern different cost models or different asymptotic parameters. The targeted literature and catalog screen did not reveal the present variable-width theta classification; it is not an exhaustive priority search. We deliberately do not claim that a general tensor-network contraction lower bound or a full solution of the variable-width question has been achieved. We also make no independent claim of correctness of the assumed exact rectangular exponent.
+
+The included \texttt{verify.py} uses exact rational exponent calculations and signed integer contractions. It checks 500 rational profiles, compares 1000 greedy schedules with exhaustive permutation search, checks the exactness certificates and the quantitative sandwich, and checks the explicit phase law at 140 rational points. It also compares split-mode contraction with independent enumeration of the original edge-label sum on 120 finite examples. It does not implement the imported multiplication circuits or certify asymptotic lower bounds. No new Lean formalization is included. The proofs above, not the tests, establish the conditional mathematical results.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Resolve the three-path $(1,9/10)$ example: is the true exponent input-linear, the serial upper, or between them? Seek a simultaneous multi-mode algorithm or an unrestricted circuit lower bound that detects the surplus.
+\item Is $B$ always exact for variable-width multi-theta networks? The present harmonic criterion and greedy certificates identify profiles where a proof via serial contraction suffices.
+\item Improve the upper envelope by permitting cuts away from a minimum or interleaving individual path matrices, and quantify when this helps. Can choices of minimum cuts be optimized jointly in polynomial time when the topology is no longer fixed?
+\item Extend the cycle-restriction technique to two-vertex gluing of general series-parallel networks. At two-vertex interfaces the intermediate tensor is constrained, so arbitrary-matrix lower substitutions require a separate argument.
+\item Formalize the transfer in Lean with the exact rectangular theorem as an explicit dependency. Obtain effective base decompositions and practical algorithms for particular finite dimension profiles.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems}, package index, accessed December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Repository directory}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Catalog directory}.
+\bibitem{blocks} ProveIt research package, \emph{Exact Exponents for Block Tensor Networks and Improved Fine-Grained Bounds}, December 2, 2026, especially the cycle and multi-theta theorems and further research question 1. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_complexity_dec02}{Package}.
+\bibitem{web379} ProveIt web catalog, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, Lean scope. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalog entry}.
+\bibitem{mmchallenge} OpenAI math, \texttt{ComparatorChallenges/MatrixExponent.lean}, \texttt{rectangular\_exponent}, lines 121--131, pinned commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean#L121-L131}{Statement interface}.
+\bibitem{mmproof} OpenAI math, \texttt{OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}, same commit. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{Linked implementation}.
+\bibitem{stoian} M. Stoian, R. M. Milbradt, and C. B. Mendl, \emph{On the Optimal Linear Contraction Order of Tree Tensor Networks, and Beyond}, SIAM J. Sci. Comput. \href{https://doi.org/10.1137/23M161286X}{doi:10.1137/23M161286X}.
+\bibitem{wang} J. Wang, \emph{Exponential time complexity for contracting tensor networks}, The Computer Journal 69 (2026), 613--626. \href{https://doi.org/10.1093/comjnl/bxaf082}{doi:10.1093/comjnl/bxaf082}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,121 @@
+\section{Verification and reproducibility}
+\label{sec:verification}
+
+\subsection{Exact algebra and numerical diagnostics}
+The Python script \texttt{code/verify\_tensor.py} checks the loss identity,
+price normalization, determinant of the two-dimensional quadratic form,
+the map from shape parameters to logarithmic dimensions, and both
+closed-form area evaluations by symbolic arithmetic. It also checks 10,830
+rational grid-rounding cases. Independent one-dimensional and
+two-dimensional quadratures agree with the exact constants.
+
+The full recorded run has 20 finite-cap localization diagnostics, at four
+interior cutoffs and five cap values. Their labels distinguish finite
+searches from global optimality certificates. Neither floating-point
+optimization nor quadrature substitutes for the analytic proofs of the
+supremum bounds. The recorded runtime versions and commands make the
+numerical output reproducible.
+
+\subsection{Exact game certificates}
+The script \texttt{code/verify\_game\_certificates.py} uses Python's exact
+\texttt{Fraction} arithmetic. Its acceptance checks verify transition rows,
+probability-simplex constraints, every linear inequality in
+\eqref{eq:gamecertmax}--\eqref{eq:gamecertmin}, and the requested interval
+width. Binary floating-point numbers are rejected as exact certificate
+inputs. Recognition returns universal-predecessor layers or an explicit
+closed-set witness.
+
+The supplied examples include the irrational-value two-state game and an
+extension with a transient state which escapes with probability
+\(2^{-40}\) at each step. Both have valid 40-bit certificates whose largest
+numerator or denominator has 92 bits. The transient has expected duration
+\(2^{40}\), so the example illustrates how a large numerical time scale
+can coexist with a short rational certificate. The recognition routine is
+also compared against exhaustive pure-policy reachability on 251 small
+random target tests. A deliberately altered certificate is rejected, and
+examples with 0, 8, 24, 64 and 128 requested bits pass.
+
+These examples are constructed from an analytically solved family.
+The code implements recognition and certificate checking; it does not
+implement the imported polynomial contraction solver. Accordingly, the
+recorded executions are not claimed to be empirical runtime experiments
+for that solver or for general stochastic games.
+
+\subsection{Commands and archive layout}
+The archive contains the complete LaTeX source tree, this compiled PDF,
+the verification programs, exact and numerical outputs, reusable figures,
+source manifests and proof-audit notes. With Python 3 and the listed
+dependencies installed, use:
+\begin{verbatim}
+python3 code/verify_tensor.py --skip-diagnostics
+python3 code/verify_game_certificates.py
+python3 code/make_figures.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error research.tex
+\end{verbatim}
+Alternatively, \texttt{make pdf-tectonic} builds the PDF with Tectonic,
+which was used for the delivered document.
+Omitting \texttt{--skip-diagnostics} reproduces the full numerical search.
+The \texttt{Makefile} separates exact checks, diagnostics, figure generation
+and PDF rebuilding. The game verifier can also validate the supplied JSON
+certificates or new certificates with the same schema.
+
+\section{Novelty audit and mathematical status}
+
+\subsection{Comparison with the pinned collection}
+For the tensor results, the exact asymptotic sum formula is an imported
+result, and the previous package already establishes logarithmic-order
+amortization and a universal approximation net. That package explicitly
+asks for a leading constant and an optimal shape distribution. The present
+proofs answer these questions, add a separate sharp constant for a
+dimension cap, and prove necessity of the two macroscopic shape laws and
+cap saturation. The Gaussian localization, boundary correction and
+finite integer construction are supplied in full.
+
+For games, the source contraction theorem and the prior discounted-game
+transfer are accepted inputs. Their statements do not already give the
+common-reference concurrent mean-payoff theorem proved here. The new steps
+control the discounted span by a succinct hitting bound and convert the
+result into rational stationary certificates. The comparison with
+\cite{AGNT23} distinguishes logarithmic accuracy dependence from
+polynomial dependence on the full binary input.
+
+Targeted primary-source searches provide context, including
+\cite{CIJ14,AGNT23,AlmanLi26}. This work makes a source-relative novelty
+claim and supplies proofs of the deductions. It does not certify priority
+over every unpublished or unindexed result. The arguments have been
+cross-checked within this research session but have not been externally
+refereed or formally checked in Lean.
+
+\subsection{Formalization plan}
+No unfinished Lean file is presented as a proof. A faithful formalization
+can keep the two imported results as explicitly named assumptions and
+organize the new work as follows.
+\begin{enumerate}
+\item Define the compact price body, support function, reciprocal-arm
+parameterization and quadratic matrix over the reals. Formalize the
+variational identity and objective classification using elementary
+convexity and Lagrange multipliers, or a direct support inequality.
+\item Prove the two uniform compact-interior localization lemmas with
+Bochner/Lebesgue integration, dominated Gaussian tails and explicit
+coordinate changes. Treat the boundary using a finite rational grid;
+no manifold integration convention is needed.
+\item Prove the two area identities, rational quadrature approximation and
+integer-dimension rounding bounds. Then derive the gain bounds from the
+imported sum formula. Weak convergence and cap saturation form a separate
+measure-theoretic layer.
+\item Encode a finite rational stochastic game, support layers and the
+closed-set witness. The layer algorithm and certificate checker are
+finite combinatorial and rational-arithmetic developments.
+\item Prove the history-uniform hitting estimate, discounted saddle
+interpretation, span estimate and residual-width lemma. Apply the
+imported contraction algorithm with the stated precision budget and use
+rational LP for the local saddle strategies.
+\item Formalize the pathwise certificate lemma via bounded martingale
+differences, followed by the common-value and stationary-strategy
+conclusions. Keep the bit-complexity accounting separate from existence
+of real-valued fixed points.
+\end{enumerate}
+
+This plan identifies the transitive dependencies and the actual analytic
+work required. It does not imply that a proof assistant has already
+accepted the manuscript.

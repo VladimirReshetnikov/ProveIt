@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\Z}{Z}
+\newcommand{\lb}{\mathcal{L}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ind}{\mathbf{1}}
+\title{Hardness at the boundary of planar hard-core models\\[3pt]\large Superpolynomial border complexity with unit interior activities, polynomial girth, and deterministic approximation}
+\author{Research note based on the ProveIt theorem catalog}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the arithmetic lower bounds catalogued in ProveIt, we construct an explicit family of connected planar bipartite graphs of maximum degree three on which the independence polynomial, with variables only at cofacial vertices and every other activity exactly one, has arithmetic circuit complexity at least $\exp(\Omega((\log N)^2/(\log\log N)^2))$, where $N$ is the graph order. The bound holds even for the Zariski border of truncated circuit outputs. For every fixed $\beta<1/2$ with $\beta>0$, the family can be made to have girth $\Omega(N^\beta)$, without weakening the form of the lower bound. Yet a deterministic fully polynomial approximation scheme evaluates the same partition functions when the boundary activities lie in $[1/2,1]$. A second, single-component construction with two fixed positive activities, one transcendental, allows every fixed girth exponent $\beta<1$. The proof uses a planar signed Boolean compiler, an injective family of logarithmic-size unweighted trees for interpolation, and cofacial selectors to package the interpolation into one connected graph. The imported complexity theorems are assumed as requested; all transfer arguments are given here.
+\end{abstract}
+
+\section{Statement and significance}
+For a finite simple graph $G=(V,E)$ and $B\subseteq V$, define the boundary independence polynomial
+\[
+ Z_{G,B}(X)=\sum_{I\subseteq V\,\text{independent}}\prod_{v\in I\cap B}X_v.
+\]
+Every vertex outside $B$ has activity exactly $1$. The graph and its boundary set are fixed in advance; the activities $X_v$ are independent inputs. A planar embedding is allowed to have bridges. By \emph{cofacial} we mean that every vertex in $B$ is incident with the same face, which we take as the outer face.
+
+We count binary $+,-,\times$ gates over $\RR$ (scalar constants and variables are free). For $d\ge0$, let $\pi_{\le d}$ retain all monomials of total degree at most $d$, and let $\pi_d$ retain just degree $d$. Define $\underline L_{\le d}(f)$ as the least $s$ for which $f$ is in the complex Zariski closure of $\pi_{\le d}$ of the outputs of size-$s$ circuits over $\CC$. Intermediate polynomials and untruncated output degree are unrestricted. Define $\underline L^{[d]}$ analogously with $\pi_d$. This is at least as permissive as the usual bounded-output-degree border model. The real exact circuit size is at least the truncated complex border size whenever $\deg f\le d$.
+
+\begin{theorem}[Unit-activity boundary hardness]\label{thm:main}
+Assume Input O below. For every fixed rational $0<\beta<1/2$, there is a deterministically constructible family $(G_n,B_n)$, with $N_n=|V(G_n)|=n^{O_\beta(1)}$ and $N_n\ge n^2$, such that:
+\begin{enumerate}
+\item $G_n$ is simple, connected, planar, bipartite, and has maximum degree at most three; $B_n$ is cofacial.
+\item The girth of $G_n$ is $\Omega_\beta(N_n^\beta)$ (acyclic graphs have infinite girth).
+\item For $b_n=|B_n|$, for all sufficiently large $n$,
+\[
+\underline L_{\le b_n}(Z_{G_n,B_n})\ \ge\ 
+\exp\!\left(\Omega_\beta\!\left(\frac{(\log N_n)^2}{(\log\log N_n)^2}\right)\right).
+\]
+In particular, no polynomial-size arithmetic circuit family evaluates these polynomials exactly, even if correctness is only required on $X\in(1/2,1)^{B_n}$.
+\item There is a deterministic FPTAS, uniform in the graph, for $Z_{G_n,B_n}(X)$ on rational $X\in[1/2,1]^{B_n}$. Its bit running time is polynomial in $N_n$, the encoding length of $X$, and $1/\varepsilon$ for relative error $\varepsilon\in(0,1)$.
+\end{enumerate}
+The construction also gives a logarithmic-girth family with $N_n=O(n^8(\log n)^3)$.
+\end{theorem}
+
+The rational restriction on $\beta$ is inessential: for a real $\beta<1/2$ choose any rational exponent strictly between it and $1/2$. An analogous observation applies to Theorem~\ref{thm:trans}. The order parameter is the actual number of vertices, not a hidden tensor dimension. The lower bound is on formal arithmetic computation, not on general Boolean computation of rational values. In particular, approximation does not contradict it. Although the family is explicit in the polynomial-time sense, the constants and polynomial degrees of the construction are large; the construction is not proposed as a practical hard instance generator.
+
+\paragraph{Two distinct imported bounds.} We use the following source claims as hypotheses rather than re-proving their foundational results.
+\begin{description}
+\item[Input O (OpenAI 379.3, theorem \texttt{thm:main}).]
+For characteristic zero there is $c>0$ such that, over $\CC$ and for sufficiently large $n$,
+\begin{equation}\label{eq:openai}
+ \underline L^{[n]}(\Per_n)\ge \exp\!\left(c\frac{(\log n)^2}{(\log\log n)^2}\right),\qquad
+ \Per_n(X)=\sum_{\sigma\in S_n}\prod_{i=1}^nX_{i,\sigma(i)}.
+\end{equation}
+The catalogued claim is in the degree-component Zariski border model, with no degree bound on intermediate polynomials. See \cite{openai}. This is the quantitative input for the main theorem.
+\item[Input A (Anthropic AF-V01/AF-V02).] Over every characteristic-zero field, the permanent requires more than $n^{c'(\log_2 n)^{1/3}}$ gates, including gates with Laurent-series constants approximating the polynomial in the coefficientwise sense, for sufficiently large $n$; see \cite{anthropic}. This gives a weaker independent transfer: ordinary exact and Laurent-border size $\exp(\Omega_\beta((\log N_n)^{4/3}))$ for the unit-activity family, without using Input O. Input A counts scalar and variable gates as well. A free-input circuit of $s$ binary gates uses at most $2s+1$ input occurrences, so this convention changes bounds only by a constant factor (and subtraction can use a scalar $-1$).
+\end{description}
+These inputs are read from the \texttt{web} catalog; the source and model comparison in Section~\ref{sec:related} also uses the main package catalog. No assertion about an unconditional breakthrough is made independently of the accepted inputs.
+
+\section{A signed planar compiler for the permanent}\label{sec:compiler}
+For vertex weights $w_v$ in a field of characteristic zero, write
+\[
+ Z_G(w)=\sum_{x\in\{0,1\}^{V}}\prod_v w_v^{x_v}\prod_{uv\in E}A_{x_u,x_v},\qquad
+ A=\begin{pmatrix}1&1\\1&0\end{pmatrix}.
+\]
+A gadget with terminal spins is evaluated by summing the internal spins, including their activities, but not the activities of its terminals. Gluing gadgets at common terminals therefore multiplies their signatures before summing the shared spins. All fixed activities used in this section are $\pm1$.
+
+\begin{lemma}[Elementary signatures]\label{lem:gadgets}
+The following planar gadgets implement their indicated signatures, with all terminals cofacial.
+\begin{enumerate}
+\item Equality $\ind\{a=b\}$: a length-six path with internal weights $-1,-1,1,-1,-1$.
+\item Pins $\ind\{a=1\}$ and $\ind\{a=0\}$: for the first, attach a $-1$ leaf to $a$; for the second, join $a$ to a new vertex of weight $1$ and pin that vertex to one.
+\item Parity $-2\ind\{a+b+c\equiv0\pmod2\}$: a central $-1$ vertex joined to each of three terminals through its own midpoint. The midpoint has weight $-1$ and a pendant two-vertex path with weights $-1,1$, in order away from the midpoint.
+\item Nonoverflowing addition $-2\ind\{p+b=q\}$, where the equality is over the integers for bits: use parity on $(p,b,q)$ and add the edge $pb$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $D=\operatorname{diag}(1,-1)$. The length-three path with both internal activities $-1$ has signature $ADADA=\operatorname{diag}(-1,1)$; concatenating two such paths with weight $1$ at their shared endpoint gives the identity. The pin-one signature is $0$ for $a=0$ (the leaf sums to $1-1$), and $1$ for $a=1$. The pin-zero construction then follows from the edge matrix.
+
+For parity, summing the pendant path gives factor $1$ when its midpoint is zero and factor $2$ when its midpoint is one, before the midpoint's own weight. Thus it realizes a midpoint with effective weight $-2$. The branch matrix from central spin to terminal is
+\[
+ A\operatorname{diag}(1,-2)A=\begin{pmatrix}-1&1\\1&1\end{pmatrix}.
+\]
+Summing the central spin with activity $-1$ gives $(-1)^{3-a-b-c}-1$, which is $-2$ for even parity and zero otherwise. Adding the direct edge forbids $p=b=1$ and converts the parity constraint into ordinary nonoverflowing addition. The parity gadget is a tree. The one extra edge for addition may be drawn along the outside between its two specified terminals. All three terminals remain on the outside; the gadget can be rotated or reflected for any ordering of three ports.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.9,every node/.style={circle,draw,inner sep=2.6pt,font=\small},neg/.style={fill=black!12},term/.style={fill=white,thick}]
+\node[neg] (s) at (0,0) {$-1$};
+\foreach \a/\name/\lab in {90/a/a,210/b/b,330/c/c}{
+  \node[neg] (m\name) at (\a:1.35) {$-1$};
+  \node[term] (t\name) at (\a:2.6) {$\lab$};
+  \draw (s)--(m\name)--(t\name);
+  \node[neg] (p\name) at ($(m\name)+(\a+75:0.85)$) {$-1$};
+  \node (q\name) at ($(p\name)+(\a+75:0.85)$) {$1$};
+  \draw (m\name)--(p\name)--(q\name);
+}
+\end{tikzpicture}
+\caption{The parity gadget. The three branches, including their pendant paths, realize the displayed branch matrix. Terminal activities are excluded from the signature.}
+\end{figure}
+
+\begin{lemma}[Planar crossover]\label{lem:cross}
+There is a constant-size signed planar gadget with terminals $a,b,d,e$ in this cyclic order on its outer face and signature
+\[
+ (-2)^3\ind\{a=d,\ b=e\}.
+\]
+\end{lemma}
+\begin{proof}
+Use one internal spin $c$ of activity one and parity factors on $(a,b,c)$, $(c,b,d)$, $(c,d,e)$. The first forces $c=a\oplus b$, the second forces $d=a$, the third forces $e=b$. There is exactly one consistent $c$. The incidence skeleton consists of two squares sharing an edge, with one terminal leaf on each of the two upper outside factor nodes; see Figure~\ref{fig:cross}. Each parity factor is replaced by its planar gadget. The resulting terminal order is alternating, as required for a crossing of two equality wires.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.1,v/.style={circle,draw,minimum size=6mm,inner sep=1pt},f/.style={rectangle,rounded corners=1pt,draw,fill=black!8,minimum size=7mm,inner sep=2pt}]
+\node[v] (a) at (-2.4,1) {$a$};\node[f] (f1) at (-1.2,1) {$P$};\node[v] (c) at (0,1) {$c$};\node[f] (f3) at (1.2,1) {$P$};\node[v] (e) at (2.4,1) {$e$};
+\node[v] (b) at (-1.2,-.2) {$b$};\node[f] (f2) at (0,-.2) {$P$};\node[v] (d) at (1.2,-.2) {$d$};
+\draw (a)--(f1)--(c)--(f3)--(e) (f1)--(b)--(f2)--(d)--(f3) (f2)--(c);
+\end{tikzpicture}
+\caption{Crossover skeleton. Each square node is a three-terminal parity factor; the circles are spins. The outer order $a,b,d,e$ is the order needed to connect opposite ports.}\label{fig:cross}
+\end{figure}
+
+\begin{lemma}[Cofacial permanent compiler]\label{lem:compiler}
+There is an explicit connected simple planar graph $J_n$ with $O(n^4)$ vertices and edges, fixed activities in $\{1,-1\}$ and $n^2$ distinct variable vertices of degree one on the outer face, such that its signed partition function is $K_n\Per_n(X)$ for a nonzero integer $K_n$. Each graph is constructible in deterministic time polynomial in $n$.
+\end{lemma}
+\begin{proof}
+For each row of an $n$-by-$n$ binary matrix $b=(b_{ij})$, introduce the prefix states $p_0,\ldots,p_n$ and the constraints $p_0=0$, $p_n=1$, $p_{j-1}+b_{ij}=p_j$. The states are bits. This enforces exactly one selected entry in the row and uniquely determines the states. Do the same for each column. Use one spin for each $b_{ij}$, shared between its row and column constraints by equality wires, and a separate degree-one leaf with activity $X_{ij}$ attached by an equality wire. The abstract constraint network has $2n^2$ three-port addition nodes, $4n$ pin nodes, $n^2$ input/fanout nodes, and $O(n^2)$ wires. Each successful bit assignment is a permutation matrix, has exactly one extension to the prefix states, and contributes the monomial $\prod X_{ij}^{b_{ij}}$. The constant factor of every successful assignment is $(-2)^{2n^2}$ from the additions.
+
+Here is an explicit planar routing construction that keeps every variable leaf outside. Arrange all abstract nodes on a horizontal baseline in disjoint small patches below it. Give each port a different integer horizontal coordinate, with ports of any one node consecutive. Give each wire a different positive integer height. Draw the wire vertically up from its first port to its height, horizontally to the second port's coordinate, then vertically down. Crossings occur only between a horizontal segment and a vertical segment of another wire, with no triple crossings. A pair of wires has at most two crossings. Replace each crossing by Lemma~\ref{lem:cross}, with the two original wires joined to opposite ports. Replace each wire segment between nodes or crossing ports by an equality gadget. Realize each abstract node in its patch by the appropriate local gadget. At an input patch, the variable leaf is attached towards the unbounded lower side; it is incident with the outer face. The distinct crossing neighborhoods and wire segments are disjoint in the drawing. Hence the result is planar and all variable leaves are cofacial.
+
+The $O(n^2)$ wires have $O(n^4)$ crossings in total, so all gadgets and subdivided wire segments require $O(n^4)$ vertices and edges. Each crossing contributes a fixed nonzero factor $(-2)^3$ and uniquely determines the logical wire labels once the end labels are given. All wire equality factors are exactly one. The resulting factor is $K_n=(-2)^{2n^2+3C_n}$, where $C_n$ is the crossing count. The underlying row and column chains are connected through the inputs, and the gadgets are connected. All introduced internal vertices are distinct, so the graph is simple. Integer-coordinate routing and sorting crossings along each wire give a polynomial-time construction.
+\end{proof}
+
+\section{Subcubic, bipartite, large-girth reduction}\label{sec:stretch}
+The compiler has two remaining issues: some degrees exceed three, and a negative-weight vertex may not have room for a pendant edge. We solve both before increasing the girth.
+
+\begin{lemma}[Degree splitting]\label{lem:split}
+A planar signed vertex of degree $d$ with activity $w$ can be replaced, without changing its contribution, by $d+1$ copies $v_0,\ldots,v_d$ connected consecutively by equality paths. Vertex $v_0$ carries $w$, the other copies carry $1$, and the original incident edges attach one per $v_i$, $1\le i\le d$, in the original cyclic order. The replacement has maximum degree three and gives $v_0$ degree one.
+\end{lemma}
+\begin{proof}
+The equality paths force all the copies to carry the same bit and contribute factor one. Thus their product of vertex weights is exactly $w^x$, and every incident edge sees the original bit $x$. Draw the copies consecutively along the boundary of a small disk around the replaced vertex, with the equality paths just inside and external edges continuing from their original ports. This preserves planarity. A vertex of degree $d$ is replaced with $O(d)$ vertices and edges. Cofacial variable leaves need not be split.
+\end{proof}
+Apply the lemma to every vertex of degree greater than three and every negative-weight vertex of degree three. The resulting graph $J'_n$ still has $O(n^4)$ vertices and edges, the same polynomial, and all negative-weight vertices have degree at most two. The interior vertices of the new equality paths themselves have degree two, so no further splitting is necessary.
+
+\begin{lemma}[Even stretch]\label{lem:stretch}
+For every $L\equiv4\pmod6$, $L\ge4$, replacing an edge by a path of length $L$ whose internal vertices have weight $-1$ implements the signature $-A$. Thus stretching all edges of $J'_n$ produces a connected simple planar bipartite subcubic graph $H_n$ of girth at least $L$, of size $O(n^4 L)$, such that
+\begin{equation}\label{eq:signed}
+ Z_{H_n}(-1,X)=k_n\Per_n(X),\qquad k_n=(-1)^{|E(J'_n)|}K_n\ne0.
+\end{equation}
+Here $-1$ denotes the common activity of every negative vertex; the other fixed vertices have activity one. All negative vertices have degree at most two. The variable vertices are still degree-one cofacial vertices.
+\end{lemma}
+\begin{proof}
+Direct multiplication gives $(AD)^3=-I_2$. The stretched signature is $(AD)^{L-1}A=-A$ since $L-1\equiv3\pmod6$. Internal path spins sum independently across edges, so the product of signs is $(-1)^{|E(J'_n)|}$. Each path has even length; put all original vertices in one bipartition class and alternate along each path. Every cycle must traverse whole stretched paths, since internal vertices have degree two, and has length at least $L$. Stretching preserves planarity, connectivity and the outer-face incidences of the variable leaves. The new negative vertices have degree two.
+\end{proof}
+
+For clarity, denote by $S=|V(H_n)|$ and $M$ the number of negative vertices, and write $F(t,X)$ for its polynomial with every negative weight replaced by the \emph{same} indeterminate $t$. The degree in $t$ is at most $M\le S$. Equation~\eqref{eq:signed} says $F(-1,X)=k_n\Per_n(X)$.
+
+\section{Removing all signed activities using small unweighted trees}\label{sec:positive}
+The next step is essential. Merely allowing formal substitution of negative numbers into input variables would not show hardness with all nonboundary weights fixed to one. Instead, we generate many positive evaluation points with very small unweighted trees, then use a fixed connected graph to package their polynomials.
+
+\begin{lemma}[Exponential palette of rooted trees]\label{lem:trees}
+For each $k\ge0$ there are $2^k$ rooted trees of at most $2k+1$ vertices, each with unit activities, maximum degree three, and root degree at most two, with pairwise distinct occupation ratios $r=B/A\in[1/4,1]$. Here $A$ counts independent sets with the root absent and $B$ counts those with it present. All are constructible from length-$k$ binary words.
+\end{lemma}
+\begin{proof}
+Start with a single root, so $(A,B)=(1,1)$. Read the word sequentially. At a zero bit append a new parent above the old root; at a one bit also attach a fresh leaf to the new parent. The new parent becomes the root. The ratios evolve by
+\[
+ f_0(r)=\frac{1}{1+r},\qquad f_1(r)=\frac{1}{2(1+r)}.
+\]
+Both maps preserve $[1/4,1]$. Their image intervals, $[1/2,4/5]$ and $[1/4,2/5]$, are disjoint, and each is injective. The last bit and previous ratio can therefore be recovered uniquely. Induction proves distinctness for all words of fixed length. Each step adds at most two vertices, and root degree is at most two; when it ceases to be the root it gains only one edge.
+\end{proof}
+
+\begin{lemma}[Positive interpolation instances]\label{lem:interpolate}
+There exist $M+1$ explicit connected simple planar bipartite subcubic graphs $H^{(j)}$, $0\le j\le M$, each of order $O(S+M\log(M+2))$, with precisely the original $n^2$ boundary variables and every other vertex of weight one, such that
+\begin{equation}\label{eq:interp}
+ Z_{H^{(j)}}(X)=a_j F(t_j,X),\qquad a_j>0,\quad t_j\in[1/2,4/5],\quad t_i\ne t_j\ (i\ne j).
+\end{equation}
+All $t_j,a_j$ are rational, and girth is not decreased.
+\end{lemma}
+\begin{proof}
+Set $k=\lceil\log_2(M+1)\rceil$. Select the first $M+1$ words of length $k$, with the empty word permitted when $M=0$. For word $j$, attach a copy of its rooted tree to every negative vertex of $H_n$ by a single edge to the root, and change the old negative weight to one. If the old vertex is absent, the attached tree contributes $A_j+B_j$; if present, the root must be absent and contributes $A_j$. Thus the effective weight is $t_j=A_j/(A_j+B_j)=1/(1+r_j)$ and the overall factor is $a_j=(A_j+B_j)^M$. Lemma~\ref{lem:trees} gives the claimed distinctness and interval. The attachment edge fits because every negative vertex has degree at most two. It is a bridge, and the attached tree is planar and bipartite. All attachments can be made locally without burying an existing outer-face variable. There are no new cycles. The size bound follows from the tree size. For a fixed $n$, interpolation gives the exact identity of polynomials
+\begin{equation}\label{eq:lagrange}
+ k_n\Per_n(X)=F(-1,X)=\sum_{j=0}^{M}\ell_j(-1)a_j^{-1}Z_{H^{(j)}}(X),
+ \qquad \ell_j(t)=\prod_{i\ne j}\frac{t-t_i}{t_j-t_i}.
+\end{equation}
+There is no numerical extrapolation in this argument: the interpolation is a formal linear identity over $\QQ$.
+\end{proof}
+
+\section{One connected positive graph, rather than an oracle family}\label{sec:unite}
+We now assemble $G_n$ from the disjoint copies $H^{(0)},\ldots,H^{(M)}$. Distinguish the variable labels between copies. For each consecutive pair, choose one boundary variable leaf of each copy (the same chosen leaf may be used for both neighbors) and add a new vertex of variable weight $Y_j$ joined to these two leaves. These new vertices are called switches. Place the copies in disjoint disks with the selected leaves facing the unbounded region and draw the connecting paths there. Each path is a bridge connection between components; their incidence graph is a path. No new cycle arises. The chosen leaf has original degree one and gains at most two edges, and the switches have degree two. All variable leaves and switches are cofacial. The copies may be oriented in their bipartitions so that the chosen leaves all have the same color and the switches have the opposite color. Thus $G_n$ has all the graph properties of Theorem~\ref{thm:main}.
+
+Its boundary set $B_n$ consists of the $(M+1)n^2$ independent copy variables and $M$ switches. Set all $Y_j=0$; the switches are then forced absent and the partition polynomial factors as the product of the copy polynomials. For $j\in\{0,\ldots,M\}$, let $R_j$ be the substitution setting all variables other than those in copy $j$ to zero, and relabel the remaining variables as $X_{i\ell}$. Every substitution is homogeneous (zero or a variable, never a nonzero scalar). Consequently
+\begin{equation}\label{eq:select}
+ R_j Z_{G_n,B_n} = C_j Z_{H^{(j)}}(X),\qquad
+ C_j=\prod_{i\ne j} Z_{H^{(i)}}(0)>0.
+\end{equation}
+The constants $C_j$ are positive integers: after all marked activities are zero, at least the empty independent set remains. They need not be computed by a small circuit in the reduction, since the model allows arbitrary field constants. Combining \eqref{eq:lagrange} and \eqref{eq:select} yields
+\begin{equation}\label{eq:transfer}
+ \boxed{\displaystyle \Per_n(X)=\sum_{j=0}^{M}\gamma_j R_j Z_{G_n,B_n},\qquad
+ \gamma_j=\frac{\ell_j(-1)}{k_n a_j C_j}\in\QQ.}
+\end{equation}
+This identity is the central transfer: a single boundary polynomial, with all nonboundary weights fixed to one, computes the permanent under polynomially many homogeneous substitutions and a linear combination. The constants may have large bit complexity; the nonuniform arithmetic lower bound does not require uniform computation of them.
+
+The graph construction itself is uniform. From $S=O(n^4L)$ and $M\le S$,
+\begin{equation}\label{eq:size}
+ N_n\le (M+1)\bigl(S+M(2k+1)\bigr)+M
+   =O\bigl(n^8L^2\log(nL+2)\bigr).
+\end{equation}
+All graph operations are polynomial time in $n$ when $L$ is polynomial in $n$. In particular, take $L$ to be the smallest integer $\equiv4\pmod6$ at least $\log_2(n+2)$ for the logarithmic-girth version, or at least $n^a$ for a fixed positive integer $a$. In the latter case $N_n=O(n^{8+2a}\log n)$. Given $0<\beta<1/2$, choose $a>8\beta/(1-2\beta)$. Then $N_n^\beta=O(n^{\beta(8+2a)}(\log n)^\beta)=o(n^a)$, so the girth is at least $L=\Omega(N_n^\beta)$. In the former case \eqref{eq:size} gives $N_n=O(n^8(\log n)^3)$ and $L=\Omega(\log N_n)$. These arguments do not require every graph to have a finite girth.
+
+\section{Arithmetic and border lower bounds}\label{sec:lower}
+Let $b=|B_n|$. The polynomial $Z_{G_n,B_n}$ is multiaffine and has degree at most $b$. Suppose it has truncated border size at most $s$. For an arbitrary size-$s$ circuit output $q$, build
+\[
+ \sum_{j=0}^M\gamma_j R_j q
+\]
+using $M+1$ copies of that circuit and $O(M+1)$ scalar and addition gates. Thus its size is at most $(M+1)(s+2)$ in the free-input model (allowing one extra gate is harmless). Because every $R_j$ is homogeneous, it commutes with extraction of degree $n$, and because $b\ge n$, degree $n$ is unchanged by truncation to degree $\le b$. Hence the linear map
+\[
+ \mathcal T(f)=\pi_n\!\left(\sum_{j=0}^M\gamma_j R_j f\right)
+\]
+from the finite-dimensional coefficient space of degree $\le b$ polynomials to degree $n$ forms sends every truncated size-$s$ output into the set of degree-$n$ components of circuits of size at most $(M+1)(s+2)$. A linear map is Zariski continuous, so the image of a closure lies in the closure of the image. By \eqref{eq:transfer}, $\mathcal T(Z_{G_n,B_n})=\Per_n$, giving
+\[
+ \underline L^{[n]}(\Per_n)\le (M+1)(s+2).
+\]
+Input O then implies $s+2\ge \exp(c(\log n)^2/(\log\log n)^2)/(M+1)$. Since $M+1=n^{O_\beta(1)}$, the polynomial factor is absorbed by the superpolynomial bound. Since $n^2\le N_n=n^{O_\beta(1)}$, the order parameter can be replaced by $N_n$, proving the lower bound of Theorem~\ref{thm:main}. The same argument works for ordinary Laurent-border circuits using the substitutions and linear combination directly on the Laurent coefficients, without any Zariski closure assumption. With Input A it gives the weaker exponent $(\log N_n)^{4/3}$. No equality between differing notions of border complexity is needed.
+
+A real division-free arithmetic circuit that agrees with this polynomial on a nonempty open box agrees formally, since the difference is a polynomial vanishing on an open set. Hence the lower bound applies to exact computation on the positive box itself.
+
+\begin{corollary}[Divisions do not remove the bound]
+A straight-line real rational circuit with divisions, whose gates are well-defined throughout some nonempty open subset of $(1/2,1)^{B_n}$ and whose output agrees there with $Z_{G_n,B_n}$, also requires $\exp(\Omega_\beta((\log N_n)^2/(\log\log N_n)^2))$ gates under Input O.
+\end{corollary}
+\begin{proof}
+Fix a point $a$ of that subset, and replace each input $X_v$ by $a_v+U_v$. Propagate the Taylor coefficients in a formal scalar $z$ of each gate after substituting $U_v\mapsto zU_v$, truncated at degree $b$. Addition and multiplication of these lists cost $O(b^2)$ operations per gate. For a denominator with nonzero constant term $d_0$, the reciprocal coefficients satisfy $r_0=1/d_0$ and $r_i=-d_0^{-1}\sum_{j=1}^i d_jr_{i-j}$, costing $O(b^2)$ operations with $d_0^{-1}$ an allowed constant. The final truncated list sums to the translated polynomial because the target has degree at most $b$. Substituting $U_v=X_v-a_v$ gives a division-free circuit of size $O((s+1)(b+1)^2+b)$. This is a polynomial overhead in $N_n$, and so cannot change the asserted superpolynomial exponent. The argument concerns straight-line rational circuits, not arbitrary real primitives or branching models.
+\end{proof}
+
+\section{A deterministic approximation algorithm on the same inputs}\label{sec:approx}
+The following elementary proof avoids any additional complexity assumption or appeal to a particular implementation of correlation decay. It works for all maximum-degree-three graphs, not just planar ones.
+
+\begin{proposition}[Uniform FPTAS on the positive box]\label{prop:fptas}
+For a graph $G$ of maximum degree three and rational activities $\lambda_v\in[1/2,1]$, its hard-core partition function admits a deterministic FPTAS in the ordinary bit model.
+\end{proposition}
+\begin{proof}
+For an induced subgraph $J$ and vertex $v$, let $R_J(v)=\lambda_v Z_{J-N[v]}/Z_{J-v}$ be its occupation ratio. If $u_1,\ldots,u_d$ are the neighbors of $v$ in $J$, telescoping the deletion of the neighbors gives the exact recursion
+\begin{equation}\label{eq:recursion}
+ R_J(v)=\lambda_v\prod_{i=1}^d\frac{1}{1+R_{J-v-u_1-\cdots-u_{i-1}}(u_i)}.
+\end{equation}
+Indeed each reciprocal is the ratio of a partition function with $u_i$ deleted to the one before that deletion. Every nonroot recursive vertex has lost at least the edge to its parent, hence has at most two children; the root has at most three. Induced subgraphs preserve the activity bounds. Every exact ratio lies in $[1/16,1]$, by \eqref{eq:recursion} and $d\le3$ (or directly from its definition for the upper bound).
+
+Truncate the recursion at depth $h$, returning $\lambda_v$ there, and compute exact leaves when there are no neighbors. Every approximate ratio is also in $[1/16,1]$ by induction. For an interior nonleaf node both its true and approximated ratio are at most $1/(1+1/16)=16/17$, because at least one child contributes such a denominator. In log-ratio coordinates the update is
+\[
+ \log R=\log\lambda_v-\sum_i\log(1+e^{x_i}),\qquad x_i=\log R_i.
+\]
+The absolute derivative with respect to $x_i$ is $R_i/(1+R_i)$. At the cutoff this is at most $1/2$ along the segment between the exact and approximate log messages. One level above the cutoff the nonroot update therefore has total error at most the maximum child error. At earlier levels each child is either an exact leaf (zero error) or an interior nonleaf, and then the derivative is at most $16/33$. The total factor for a nonroot update is at most $32/33$. The root's total factor is at most $3/2$. Since cutoff log errors are bounded by $\log16$, for $h\ge2$ the root error is at most
+\[
+ \tfrac32\log16\,(32/33)^{h-2}.
+\]
+This uniform bound also holds when a branch terminates early.
+
+Order the vertices and let $G_i$ be the remaining induced graph at step $i$. Then $Z_G=\prod_{i=1}^N(1+R_{G_i}(v_i))$, since deleting a vertex multiplies the partition function by $1/(1+R)$. The map $x\mapsto\log(1+e^x)$ is $1$-Lipschitz. Taking $h=O(\log(N/\varepsilon))$ large enough that the root error is at most $\varepsilon/(2N)$ gives a product estimate with log error at most $\varepsilon/2$, hence relative error at most $\varepsilon$ for $0<\varepsilon<1$.
+
+The truncated tree has at most $1+3(2^h-1)$ nodes. Compute its rational ratios exactly, then multiply the $N$ rational factors. Numerator and denominator bit lengths are polynomial in the input encoding length and tree size: each update uses a constant number of sums and products of children's numerator/denominator pairs, and the unreduced bit length is bounded by a constant times the total leaf and internal input bit lengths. The final product likewise has polynomial bit length. Maintaining explicit induced-subgraph descriptions per recursive call costs at most a polynomial in $N$. Thus the bit time is polynomial in $N$, the activity encoding length, and $1/\varepsilon$. This proves the approximation assertion of Theorem~\ref{thm:main} as well.
+\end{proof}
+
+\section{A second result: almost-linear girth with two fixed activities}\label{sec:trans}
+For the next variant, do not perform tree interpolation or assemble the copies. Instead, exploit the algebraic closedness of the border-size model. This variant has a much smaller polynomial blowup, but uses a transcendental fixed constant and is not a unit-interior-activity statement.
+
+\begin{theorem}[Fixed positive palette and girth approaching linear]\label{thm:trans}
+Assume Input O. Fix any transcendental real $t_0\in[1/2,1]$ and any fixed $0<\beta<1$. There is an explicit family of connected planar bipartite subcubic graphs $H_n$ with girth $\Omega_\beta(|V(H_n)|^\beta)$, precisely $n^2$ variable leaves on the outer face, and all other activities fixed in $\{1,t_0\}$, such that the degree-$n$ component of its boundary partition function has Zariski border size
+\[
+ \exp\!\left(\Omega_\beta\!\left(\frac{(\log |V(H_n)|)^2}{(\log\log |V(H_n)|)^2}\right)\right).
+\]
+In particular this is a lower bound on exact computation of the full partition function, and also on its degree-$\le n^2$ truncated border size. For computable constants with polynomial-time precision, e.g. $t_0=1/2+1/(4e)$, the same deterministic FPTAS holds for rational boundary activities in $[1/2,1]$.
+\end{theorem}
+\begin{proof}
+Use $H_n$ from Lemma~\ref{lem:stretch} with $L\equiv4\pmod6$ of order $n^a$, choosing an integer $a>4\beta/(1-\beta)$. Since $|V(H_n)|=O(n^{4+a})$, the girth bound follows. Put $p(t)=\pi_n F(t,X)$ in the coefficient space of degree-$n$ forms. This is a polynomial map defined over $\QQ$. At $t=-1$, $p(-1)=k_n\Per_n$, so its degree-component border size is at least the imported lower bound minus one (multiply by $k_n^{-1}$ if necessary).
+
+For fixed $n$ and $s$, the Zariski-closed set $V_s$ of degree-$n$ components of size-$s$ circuits (after taking closure) is defined over $\QQ$. To see this explicitly, fix an architecture, variable labels and positions of scalar inputs, treating its scalar constants as indeterminates. The coefficient map is polynomial with integer coefficients. There are finitely many architectures for fixed $s$ and variable count. A complex polynomial vanishes on an architecture's image precisely when its substitution in the coefficient map is identically zero in the scalar indeterminates. On polynomials up to any fixed degree this is a finite homogeneous linear system over $\QQ$. Intersecting the systems for all architectures is still rational. Its complex solution space is spanned by rational solutions. Consequently if a point is outside $V_s$, there is a polynomial with rational coefficients vanishing on $V_s$ but not at that point.
+
+For $s$ strictly below the bound at $p(-1)$, choose such a polynomial $Q$ with $Q(p(-1))\ne0$. The univariate polynomial $Q(p(t))\in\QQ[t]$ is nonzero. It cannot vanish at a transcendental $t_0$. Thus $p(t_0)\notin V_s$. This argument works for every $s$ below the bound and every transcendental $t_0$ in the interval, not just almost every $t_0$. Converting $n$ to graph order changes only the constant in the exponent. The bound on the full polynomial follows by the continuous projection to its degree-$n$ component.
+
+For the approximation claim, use a certified rational approximation to $t_0$ inside $[1/2,1]$, with relative error in log activity at most $\varepsilon/(4|V(H_n)|)$. Every monomial changes by a factor in $[e^{-\varepsilon/4},e^{\varepsilon/4}]$, hence so does the partition function, whose coefficients are nonnegative. Apply Proposition~\ref{prop:fptas} with log error at most $\varepsilon/4$ to the rational instance. The resulting total log error is at most $\varepsilon/2$. A fixed constant such as $1/2+1/(4e)$ has the required polynomial-time rational approximations by the convergent factorial series for $e$; its transcendence follows from that of $e$.
+\end{proof}
+
+\section{Comparison with the catalog and previous work}\label{sec:related}
+The source review used the main \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/README.md}{package index} and the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{web catalog}, especially their theoretical computer science entries. The most closely related internal package is \emph{Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs} \cite{girth}. It already transfers the permanent/Hamiltonian lower bounds to independence polynomials and uses high-girth graph constructions, but its advertised restrictions are different. The extension here is the simultaneous boundary-only variable restriction, planarity, all fixed weights equal to one, and polynomial girth. The other relevant catalogued packages include expander cut hardness \cite{expander}, planar shifted Laplacian complexity, and the November 24 path/tree/grid hierarchy separation; these concern different graph models or polynomials. The present proof is based directly on the imported web theorems, not on their validity in Lean beyond the status stated in those sources.
+
+The classical literature already establishes that exact counting of independent sets is \#P-complete even on planar bipartite bounded-degree graphs (Vadhan \cite{vadhan}), and that interpolation can preserve severe graph restrictions. Classical algebraic VNP-completeness of independence/vertex-cover polynomials is also known (see the paper \emph{A dichotomy theorem for polynomial evaluation} and its Theorem 4 \cite{dichotomy}). The approximate algorithm belongs to the general correlation-decay paradigm (Weitz \cite{weitz}); we supply a self-contained contraction proof in the narrower interval used here. The new contribution is not the discovery of planar counting hardness, interpolation, or correlation decay in isolation. It is the explicit boundary-only, unit-activity formal border reduction with the stated order and girth control, and the fixed-transcendental palette strengthening. A targeted literature search did not establish priority for this combination; it is not a comprehensive novelty certification.
+
+\paragraph{Why the conclusion is substantive.} General planar graph models permit many independent interior tensors or vertex weights. The present family puts all formal data on one face, gives the entire interior the same numerical activity, and keeps all degrees at most three. Even though the graph becomes arbitrarily close to a tree in girth scale (in the second variant, $N^\beta$ for any fixed $\beta<1$), the formal algebraic computation remains superpolynomial under the accepted lower bound. The numerical problem on a positive box is nevertheless uniformly approximable. Neither \#P-hardness nor the claimed separation $\mathsf{VP}\ne\mathsf{VNP}$ alone identifies these restrictions or implies a quantitative lower bound without a size-controlled transfer.
+
+\section{Verification and limitations}
+The accompanying Python generator gives the baseline routing, parity and crossover gadgets, degree splitting using a planar embedding, even path stretching, rooted-tree interpolation and connected union. The default verification enumerates the elementary local signatures, checks the crossover contraction for all sixteen terminal assignments, checks the even-stretch matrices, verifies distinct tree messages for 510 finite words, and evaluates the interpolation identity exactly on a small connected positive graph. An integration run also checked the actual signed permanent compiler at $n=1,2$ by exact integer elimination and the positive tree decoration at $n=1$; the subsequent $n=2$ positive-decoration test exceeded the execution time limit. The complete full graph family is polynomial size but already too large for routine materialization at small $n$; the generator has a size guard. The proof is written mathematics, not a Lean formalization; numerical checks do not establish the asymptotic source claims or replace the proof.
+
+\paragraph{Further research questions.}
+Can the all-unit construction achieve girth $N^\beta$ for $\beta\ge1/2$ without a transcendental constant? Can a single connected positive graph replace the $M+1$ interpolation copies at nearly linear overhead? Can all boundary vertices be made leaves (including the switches), or can the variable set be made one contiguous interval on the outer boundary? Can the transfer be extended to characteristic two, where the present parity signature vanishes, and to fixed positive characteristic without the rational interpolation denominators? Can an exact bit-complexity separation for rational evaluation be obtained from different imported hypotheses? These questions are not asserted as solved.
+
+\begin{thebibliography}{9}
+\bibitem{openai} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, November 24, 2026, theorem \texttt{thm:main}. ProveIt \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.3-circuit-lower-bounds-for-hamiltonian.md}{web statement 379.3}; upstream \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex\#L22-L32}{source theorem}.
+\bibitem{anthropic} Anthropic, \emph{VP $\ne$ VNP over every field}, AF-V01, AF-V02. ProveIt \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/arithmetic-circuit-lower-bounds/statements.md}{statements}; upstream \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/vp-vnp/Statement.lean}{Lean definitions and statements}.
+\bibitem{girth} ProveIt research package, \emph{Arithmetic hardness with fast numerical evaluation on logarithmic-girth cubic bipartite graphs}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/logarithmic_girth_hardcore_circuits}{Package}.
+\bibitem{expander} ProveIt research package, \emph{Formal arithmetic hardness on every expander}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/expander_cut_research}{Package}.
+\bibitem{vadhan} S. P. Vadhan, \emph{The complexity of counting in sparse, regular, and planar graphs}, SIAM J. Comput. 31 (2001), 398--427. \href{https://doi.org/10.1137/S0097539797321602}{DOI}.
+\bibitem{dichotomy} \emph{A dichotomy theorem for polynomial evaluation}, Theorem 4 and preceding independent-set reduction. \href{https://citeseerx.ist.psu.edu/document?doi=4cfd712b142269a9c0ddee7fd6a79f954a3f4428\&repid=rep1\&type=pdf}{Manuscript}.
+\bibitem{weitz} D. Weitz, \emph{Counting independent sets up to the tree threshold}, Proc. 38th ACM STOC (2006), 140--149.
+\end{thebibliography}
+\end{document}

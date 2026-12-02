@@ -1,0 +1,356 @@
+\section{An exact leading constant for heterogeneous matrix batches}
+
+The tensor results use the following accepted input from the exact sum formula package~\cite{sumformula}:
+\[
+ \widetilde R_F\!\left(\bigoplus_i\langle A_i,B_i,C_i\rangle\right)
+ =\max_{a\in K}\sum_i e^{b_i\cdot a},\qquad
+ b_i=(\log(A_iB_i),\log(B_iC_i),\log(C_iA_i)),
+\]
+where
+\[
+ h(a)=\left(\sum_{j=1}^3a_j^{-1}\right)^{-1},\quad
+ D(a)=\sum_j a_j-h(a),\quad K=\{a\ge0:D(a)\le1\},
+\]
+with $h(a)=0$ on the coordinate boundary.  Let $G_F(L)$ denote the
+supremum, over all nonempty finite lists of positive integer triples
+with $\log\widetilde R_F\langle A_i,B_i,C_i\rangle\le L$, of
+\[
+ \frac{\sum_i\widetilde R_F\langle A_i,B_i,C_i\rangle}
+ {\widetilde R_F(\bigoplus_i\langle A_i,B_i,C_i\rangle)}.
+\]
+Repetitions are allowed, and the length of the list is not bounded.
+
+\begin{theorem}[Sharp logarithmic coefficient]\label{thm:sharp_rank}
+Over every field, under the imported sum formula,
+\[
+ \boxed{\displaystyle
+ \lim_{L\to\infty}\frac{G_F(L)}L=3\log2-2.}
+\]
+The convergence statement is uniform over fields because all quantities
+in the imported formula depend only on the integer dimensions.
+\end{theorem}
+
+\subsection{The local geometry and its area}
+Write
+\[
+ \Delta=\{w\ge0:w_1+w_2+w_3=1\},\quad
+ \Delta_\delta=\{w\in\Delta:w_j\ge\delta\ (j=1,2,3)\}.
+\]
+For $v\in\Delta^\circ$, put
+\[
+ \kappa(v)=\left(\sum_jv_j^{-1}-1\right)^{-1},\qquad
+ a(v)_j=\frac{\kappa(v)}{v_j}.
+\]
+Then $D(a(v))=1$, and these are exactly the positive points of $D=1$.
+We record the elementary geometry behind the already catalogued loss
+identity, so that the only substantive tensor input is the exact sum formula.
+
+\begin{lemma}[Support geometry]\label{lem:supportgeometry}
+The set $K$ is compact and convex, contains the coordinate vectors $e_j$,
+and satisfies $\sum_j a_j\le9/8$. For every nonzero $b\ge0$, let
+$t=\max_{a\in K}b\cdot a$. Either some coordinate vector maximizes
+this objective, or there is a positive $w\in\Delta$ with
+$b_j=t(1-w_j^2)$ and a maximizer $a(w)$.
+For every positive $w$, the support value of $(1-w_j^2)_j$ is one.
+\end{lemma}
+\begin{proof}
+Weighted Cauchy--Schwarz, including the zero-coordinate case by continuity,
+gives
+\[
+ h(a)=\min_{w\in\Delta}\sum_j a_jw_j^2,
+ \qquad D(a)=\max_{w\in\Delta}\sum_j a_j(1-w_j^2).
+\]
+For positive $a$ the minimizer is $w_j=h(a)/a_j$; when a coordinate
+is zero its unit vector attains zero. Thus $D$ is continuous, convex and
+homogeneous. The inequality
+$(\sum_j a_j)(\sum_j a_j^{-1})\ge9$ implies
+\[
+ \frac89\sum_j a_j\le D(a)\le\sum_j a_j.
+\]
+This proves compactness, convexity and the asserted sum bound on $K$.
+Every maximizing price for a nonzero nonnegative objective is normalized
+by $D(a)=1$. If it has a zero coordinate then $\sum_j a_j=1$, so its
+objective is at most $\max_jb_j$, which a coordinate vector attains.
+Otherwise the Lagrange multiplier rule applies and
+\[
+ b_j=\lambda\left(1-(h(a)/a_j)^2\right).
+\]
+Euler's identity for homogeneous $D$ gives $\lambda=b\cdot a=t$.
+Setting $w_j=h(a)/a_j$ yields $w\in\Delta^\circ$ and $a=a(w)$.
+The variational formula bounds $(1-w_j^2)_j\cdot a$ by one for all
+$a\in K$, and equality holds at $a(w)$.
+\end{proof}
+
+The exact loss identity is
+\[
+ 1-\sum_j(1-w_j^2)a(v)_j
+ =\sum_j a(v)_j(w_j-v_j)^2=:Q_v(w-v).
+\tag{T1}
+\]
+Indeed $a(v)_jv_j=\kappa(v)$ for every $j$. On expanding the right
+side, the cross term vanishes because $\sum_j(w_j-v_j)=0$; the
+remaining expression is $1-\sum_j(1-w_j^2)a(v)_j$ by $D(a(v))=1$.
+Here $w$ can lie on the closed simplex.  On $D(a)=1$ with some $a_j=0$,
+the corresponding loss is $\sum_j a_jw_j^2$ and $\sum_j a_j=1$.
+
+In the two independent coordinates $(w_1,w_2)$, the quadratic matrix is
+\[
+ M(v)=\begin{pmatrix}a_1+a_3&a_3\\a_3&a_2+a_3\end{pmatrix}.
+\]
+Set $p=v_1v_2v_3$, $q=v_1v_2+v_1v_3+v_2v_3$.  Since
+$\kappa=p/(q-p)$ and $v_1+v_2+v_3=1$,
+\[
+ \det M(v)=a_1a_2+a_1a_3+a_2a_3
+ =\frac{p}{(q-p)^2},\qquad
+ \rho(v):=\sqrt{\det M(v)}
+ =\frac{\sqrt{v_1v_2v_3}}{(1-v_1)(1-v_2)(1-v_3)}.
+\tag{T2}
+\]
+The measure throughout is $dv_1\,dv_2$, not the surface area of the
+simplex as embedded in $\mathbb R^3$.  Formula (T2) is the corresponding
+coordinate invariant metric area density; changing coordinates changes
+both the determinant and the Lebesgue element compatibly.
+
+\begin{lemma}[Exact area]
+The density $\rho$ is integrable and
+\[
+ V:=\int_\Delta\rho(v)\,dv_1dv_2=\pi(3\log2-2).
+\]
+\end{lemma}
+\begin{proof}
+Put $x=v_1$, $y=v_2$, $v_3=1-x-y$, and $s=1-x$.
+The elementary Stieltjes integral
+\[
+ \int_0^s\frac{\sqrt{y(s-y)}}{1-y}\,dy
+ =\pi\left(1-\frac s2-\sqrt{1-s}\right),\quad 0\le s\le1,
+\tag{T3}
+\]
+follows, for example, by $y=s(1+\cos\theta)/2$ and the standard
+integral $\int_0^\pi(A+B\cos\theta)^{-1}d\theta
+=\pi/\sqrt{A^2-B^2}$ for $A>|B|$; the endpoint follows by monotone
+convergence.  Alternatively polynomial division in the cosine
+variable proves (T3) directly.
+The partial fraction identity
+\[
+ \frac1{(1-y)(x+y)}=\frac1{1+x}
+ \left(\frac1{1-y}+\frac1{x+y}\right)
+\]
+and the symmetry $y\leftrightarrow s-y$ show that the two terms have
+the same integral.  Tonelli's theorem now gives
+\begin{align*}
+ V&=\pi\int_0^1\frac{\sqrt x(1-\sqrt x)^2}{1-x^2}\,dx\\
+  &=2\pi\int_0^1\frac{r^2(1-r)}{(1+r)(1+r^2)}\,dr\\
+  &=2\pi\int_0^1\left(-1+\frac1{1+r}+\frac r{1+r^2}\right)dr
+   =\pi(3\log2-2).
+\end{align*}
+This finite evaluation proves integrability as well.
+\end{proof}
+
+\subsection{Two uniform Gaussian localization estimates}
+Define the loss kernel on two simplex points by
+\[
+ K_L(w,v)=\exp[-LQ_v(w-v)],\quad v\in\Delta^\circ.
+\]
+For a normalized boundary price $a$, use
+$K_L(w,a)=\exp[-L\sum_j a_jw_j^2]$.
+
+\begin{lemma}[Forward localization]\label{lem:forward}
+For every fixed $0<\delta<1/3$,
+\[
+ \inf_{w\in\Delta_\delta}
+ \int_\Delta\rho(v)K_L(w,v)\,dv
+ \ge\frac\pi L(1-o_\delta(1)).
+\tag{T4}
+\]
+\end{lemma}
+\begin{proof}
+On a fixed compact interior neighborhood of $\Delta_\delta$, $\rho$
+and $M$ are uniformly continuous, $\rho>0$, and $M$ is uniformly
+positive definite.  For each fixed radius $R$, substitute
+$v=w+z/\sqrt L$ and restrict the integral to $\|z\|\le R$.
+The integrand converges uniformly for all such $w,z$ to
+$\rho(w)\exp[-z^{\mathsf T}M(w)z]$.  The full limiting integral is
+$\rho(w)\pi/\sqrt{\det M(w)}=\pi$.  Uniform positive definiteness
+makes the omitted limiting Gaussian tails uniformly small as
+$R\to\infty$.  First choosing $R$ and then $L$ proves (T4).
+No assertion about the singular boundary is used here.
+\end{proof}
+
+\begin{lemma}[Reverse localization, including all prices]\label{lem:reverse}
+For every fixed $0<\delta<1/3$,
+\[
+ \sup_{a\in K}\int_{\Delta_\delta}
+ \rho(w)\exp\!\left[L\!\left(\sum_j(1-w_j^2)a_j-1\right)\right]dw
+ \le\frac\pi L(1+o_\delta(1)).
+\tag{T5}
+\]
+\end{lemma}
+\begin{proof}
+Radial normalization to $D(a)=1$ can only increase the integrand,
+because each $1-w_j^2$ is nonnegative.  The zero price is negligible.
+If normalized $a$ is on the coordinate boundary, its loss is
+$\sum_j a_jw_j^2\ge\delta^2$, so its integral is exponentially small.
+Otherwise $a=a(v)$.
+
+Suppose $v_j=\min_kv_k<\delta/2$.  The formula
+\[
+ a(v)_j=\frac1{\sum_kv_j/v_k-v_j}\ge\frac13
+\]
+gives $Q_v(w-v)\ge\delta^2/12$ for all $w\in\Delta_\delta$.
+This case is again exponentially small.
+
+It remains to take $v\in\Delta_{\delta/2}$.  On this compact set,
+$M(v)$ is uniformly positive definite and $\rho$ is uniformly
+continuous and bounded away from zero.  For fixed small $r>0$, the
+part with $\|w-v\|\ge r$ is uniformly exponentially small.  The other
+part is bounded by
+\[
+ [\rho(v)+\omega(r)]\int_{\mathbb R^2}
+ e^{-Lz^{\mathsf T}M(v)z}\,dz
+ =\frac\pi L\left(1+\frac{\omega(r)}{\rho(v)}\right),
+\]
+where $\omega$ is a uniform modulus of continuity on a slightly
+larger compact interior region.  First let $L\to\infty$ and then
+$r\downarrow0$.  This gives (T5), uniformly in all prices.
+\end{proof}
+
+\subsection{Universal measure and the upper bound}
+Let $M=\max\{3,\lceil\sqrt{18L}\rceil\}$ and
+\[
+ V_M=\{(k_1,k_2,k_3)/M:k_j\ge1,\ k_j\in\mathbb Z,\ \sum k_j=M\}.
+\]
+The rounding used in the existing batch paper gives, for every
+$w\in\Delta$, a $v\in V_M$ with
+$\|w-v\|_\infty\le4/M$.  Since $\sum_j a(v)_j\le9/8$,
+\[
+ LQ_v(w-v)\le18L/M^2\le1.
+\tag{T6}
+\]
+Fix $\delta>0$.  Let
+$B_{M,\delta}=\{v\in V_M:\min_jv_j\le2\delta\}$.
+For sufficiently large $L$, a point $w\notin\Delta_\delta$ has a
+rounded $v\in B_{M,\delta}$.  The number of such grid points satisfies
+\[
+ |B_{M,\delta}|\le6\delta M^2.
+\tag{T7}
+\]
+Indeed, for each chosen small coordinate there are at most
+$\lfloor2\delta M\rfloor$ choices and at most $M$ choices for the
+second coordinate; union bound over the three small-coordinate choices.
+
+On the price set $K$, form the following finite positive measure:
+the pushforward of $\rho(v)dv$ by $a(v)$; mass $e\pi/L$ at every
+$a(v)$ with $v\in B_{M,\delta}$; and mass $\pi/L$ at each $e_j$.
+Its total mass is at most
+\[
+ V+108e\pi\delta+o(1).
+\tag{T8}
+\]
+For each nonnegative objective $b$ with
+$t=\max_{a\in K}b\cdot a\le L$, either a coordinate price $e_j$
+maximizes it, or the elementary multiplier characterization gives
+$b_j=t(1-w_j^2)$ for a $w\in\Delta^\circ$.
+In the coordinate-maximizer case, the corresponding atom alone
+integrates $e^{b\cdot a-t}$ to at least $\pi/L$.
+In the second case, $t\le L$ and nonnegative loss imply
+$e^{b\cdot a(v)-t}\ge K_L(w,v)$.  If $w\in\Delta_\delta$, (T4)
+gives integral at least $(1-o_\delta(1))\pi/L$; otherwise (T6) and
+the boundary-grid atom give at least $\pi/L$.  The case $b=0$ is
+also covered by any coordinate price.
+
+For a batch, multiply these inequalities by the individual ranks
+$e^{t_i}$ and sum.  The maximum of the batch objective is at least
+its average under the normalized measure.  Therefore
+\[
+ \limsup_{L\to\infty}\frac{G_F(L)}L
+ \le\frac{V+108e\pi\delta}{\pi}.
+\]
+Finally $\delta\downarrow0$ proves the desired upper bound $V/\pi$.
+This proves explicitly that singular edge and corner objectives
+cannot contribute a larger leading coefficient.
+
+\subsection{Adversarial workloads and integer realization}
+Fix rational $\delta\in(0,1/3)$ and let
+$V_\delta=\int_{\Delta_\delta}\rho(w)dw$.  The continuous workload
+distribution $\mu_\delta(dw)=\rho(w)dw/V_\delta$ assigns to $w$
+the ideal exponent vector $b(w,L)=L(1-w_j^2)_{j=1}^3$.
+Every such ideal singleton has rank $e^L$; by (T5), its joint
+normalized workload has maximum price at most
+\[
+ \frac\pi{LV_\delta}(1+o_\delta(1)).
+\tag{T9}
+\]
+
+Here is a fully finite integer realization of the same estimate.
+For each $L$, approximate $\mu_\delta$ by a finite rational atomic
+probability measure $\sum_i p_i\delta_{w_i}$, with all $w_i$ rational
+in $\Delta_\delta$, so that uniformly over $a\in K$ the integrals
+of
+\[
+ f_{L,a}(w)=\exp\!\left[L\!\left(\sum_j(1-w_j^2)a_j-1\right)\right]
+\]
+differ by $o(1/L)$.  Such approximation is constructive: partition
+the compact rational triangle $\Delta_\delta$ into cells of diameter
+at most $L^{-4}$ and pick rational representatives.  The gradient
+bound $\|\nabla_w f_{L,a}\|_2\le C L$ holds uniformly, using
+$f_{L,a}\le1$ and $\sum a_j\le9/8$.  Thus spatial replacement has
+error $O(L^{-3})$.  Compute rational cell weights with total
+variation error $O(L^{-3})$, preserving total mass one.  The smooth
+algebraic density on this fixed compact region is computable by
+ordinary interval quadrature.  A common denominator converts the
+rational weights into positive integer multiplicities $n_i$.
+
+For each representative, choose positive integer dimensions
+\begin{align*}
+ A_i&=\left\lfloor\exp[L(w_{i,2}+w_{i,1}w_{i,3})]\right\rfloor,\\
+ B_i&=\left\lfloor\exp[L(w_{i,3}+w_{i,1}w_{i,2})]\right\rfloor,\\
+ C_i&=\left\lfloor\exp[L(w_{i,1}+w_{i,2}w_{i,3})]\right\rfloor.
+\end{align*}
+The three ideal logarithms lie in $[\delta L,L]$, and their pair
+sums are exactly $L(1-w_{i,j}^2)$.  For all sufficiently large $L$,
+rounding gives pair-log vectors $b'_i\le b_i$ with
+\[
+ 0\le(b_i-b'_i)\cdot a\le r_L:=\frac92e^{-\delta L}
+ \qquad(a\in K).
+\tag{T10}
+\]
+This follows from
+$0\le u-\log\lfloor e^u\rfloor\le2e^{-u}$ and
+$\sum a_j\le9/8$.  Hence the actual singleton ranks belong to
+$[e^{L-r_L},e^L]$, so the required cap is satisfied exactly.
+The joint rank of $n_i$ copies of each shape is at most
+\[
+ e^L\Bigl(\sum_i n_i\Bigr)
+ \left[\frac\pi{LV_\delta}(1+o_\delta(1))+O(L^{-3})\right],
+\]
+while the sum of their individual ranks is at least
+$e^{L-r_L}\sum_i n_i$.  The resulting ratio is at least
+$(LV_\delta/\pi)(1-o_\delta(1))$.  Consequently
+\[
+ \liminf_{L\to\infty}\frac{G_F(L)}L\ge V_\delta/\pi.
+\]
+Since $V_\delta\uparrow V$ as $\delta\downarrow0$, this completes
+the theorem.
+
+\paragraph{An effective attaining sequence.}
+The proof constructs finite integer batches for every fixed rational
+$\delta>0$ and sufficiently large $L$. Taking $L$ to infinity first,
+then $\delta$ to zero, gives attaining sequences. One may make the diagonal
+choice effective on integer $L$: enumerate rational cutoffs and finite
+quadratures, then certify each current candidate using the universal price
+net of the source package~\cite{batches}. That net applies to positive
+weighted sums as well as unweighted lists. For every fixed cutoff the
+required tolerance is eventually met. The argument does not assert that a
+numerical certificate at one $L$ proves a bound for every larger $L$.
+This constructs dimensions and multiplicities, not optimal tensor
+rank decompositions.
+
+\paragraph{New content and source dependence.}
+The exact sum formula is imported from the catalogued package
+\cite{sumformula}; the reciprocal-arm loss identity from \cite{batches}
+is reproved above. The latter package proves
+only order $\Theta(L)$ and explicitly asks for the leading constant
+and the optimal shape distribution.  The metric area calculation,
+the minimax localization argument, the treatment of all boundary
+shapes, and the resulting coefficient are new deductions here.
+No priority claim beyond this inspected source comparison is made.

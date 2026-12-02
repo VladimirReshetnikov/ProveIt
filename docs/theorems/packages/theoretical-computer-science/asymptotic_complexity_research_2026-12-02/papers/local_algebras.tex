@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,xurl}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\m}{\mathfrak m}
+\newcommand{\ch}{\operatorname{char}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\Id}{\mathbf 1}
+\newcommand{\Om}{\Omega}
+\title{Hard Multiplication Invisible to One-Element Calculations\\[4pt]
+\large Exact complexity in commutative local algebras and polynomial coordinates on additive groups}
+\author{Research deduction from the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the catalogued all-field rectangular matrix-multiplication exponent, we construct explicit commutative local algebras of dimension $D=3n^2+1$ whose multiplication has exact arithmetic exponent $9/8$ in $D$. In characteristic two, inversion costs $\Theta(D)$, and every polynomial or rational function of one algebra element can be evaluated with only linear overhead in $D$. The radical has cube zero, every individual radical element has square zero, the semisimple quotient is the ground field, and the regular representation has only one eigenvalue. An easy algebra on the identical coordinate space has exactly the same one-element functional-calculus maps, while its binary multiplication costs only $O(D)$. Nevertheless the two-input multiplication law retains the full matrix-multiplication cost. The subgroup $1+\m$ is polynomially isomorphic to ordinary addition; an explicit quadratic involution realizes the isomorphism in characteristic two. Its exact exponent, and the optimal combined exponent of a polynomial chart and its inverse, are $9/8$. In other characteristics inversion has the same exponent as multiplication. Rectangular variants give a continuous family of dimension exponents between $1$ and $9/8$. The constructions and reductions are elementary; the sharp superlinear exponents are conditional consequences of the accepted catalog input.
+\end{abstract}
+
+\section{Model and accepted input}
+Fix a field $F$. A formal arithmetic circuit has binary $+,-,\times$ gates, field constants, unrestricted reuse, and independent scalar input variables. Each arithmetic operation has unit cost. Outputs may reuse existing wires. Rational straight-line circuits also permit division by a nonzero rational function; they compute identities in a rational-function field. We never identify a formal identity with agreement only on the finite set of $F$-rational inputs. This distinction matters in characteristic two.
+
+For a family parameterized by $n$, an \emph{exact exponent} $\gamma$ means that $O_\varepsilon(n^{\gamma+\varepsilon})$ circuits exist for every fixed $\varepsilon>0$, while no $O(n^{\gamma-\varepsilon})$ family exists for any fixed $\varepsilon>0$. This does not assert a sharp endpoint bound $O(n^\gamma)$.
+
+The only nonclassical premise is the all-field rectangular exponent recorded in ProveIt's web catalog, family 379, including the \texttt{rectangular\_exponent} interface \cite{catalog,interface,block}. For fixed positive $x,y,z$, let $x_1\ge x_2\ge x_3$ be their decreasing rearrangement. Multiplication of a $\lceil n^x\rceil\times\lceil n^y\rceil$ matrix by a $\lceil n^y\rceil\times\lceil n^z\rceil$ matrix has exact formal arithmetic exponent
+\begin{equation}\label{eq:input}
+ \Om(x,y,z)=x_1+x_2+
+ \frac{\bigl[\max\{0,(x_1+x_2)x_3-x_1x_2\}\bigr]^2}
+ {4x_1x_2x_3}.
+\end{equation}
+In particular $\Om(1,1,1)=9/4$. We accept this input as instructed; this paper does not rebuild or audit its formal proof. The reductions below remain true with the actual rectangular exponent in place of \eqref{eq:input}.
+
+The exact input is stronger than merely the square value $9/4$. Only the final rectangular continuum uses its full formula. Our source snapshot is ProveIt commit
+\begin{center}\texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}.\end{center}
+
+\section{An explicit local algebra}
+For positive integers $p,q,r$, write
+\[
+ U=F^{p\times q},\qquad V=F^{q\times r},\qquad W=F^{p\times r},
+ \qquad \A_{p,q,r}=F\oplus U\oplus V\oplus W.
+\]
+An element is written $(a,X,Y,Z)$. Its dimension is
+$D=1+pq+qr+pr$. Define multiplication by
+\begin{equation}\label{eq:mul}
+\begin{split}
+ &(a,X,Y,Z)(b,X',Y',Z')\\
+ &\quad=\bigl(ab,\ aX'+bX,\ aY'+bY,
+             \ aZ'+bZ+XY'+X'Y\bigr).
+\end{split}
+\end{equation}
+Only ordinary rectangular matrix multiplication occurs on the right. The structure constants in the displayed bases are $0$ and $1$; there is no hidden basis change.
+
+\begin{proposition}[Algebra structure]\label{prop:algebra}
+The operation \eqref{eq:mul} makes $\A_{p,q,r}$ a commutative associative unital local $F$-algebra, with identity $(1,0,0,0)$ and unique maximal ideal
+$\m=\{0\}\oplus U\oplus V\oplus W$. Moreover
+\[
+ \m^2=\{0\}\oplus\{0\}\oplus\{0\}\oplus W,\qquad
+ \m^3=0,\qquad \A_{p,q,r}/\m\cong F.
+\]
+For $u=(0,X,Y,Z)\in\m$ one has $u^2=(0,0,0,2XY)$.
+Consequently every radical element has square zero when $\ch F=2$.
+\end{proposition}
+\begin{proof}
+Bilinearity and commutativity are immediate. Products of two radical elements land in $W$, and $W$ annihilates the radical. Thus every product of three radical elements is zero in either parenthesization. Expand arbitrary triples into their scalar and radical parts. Terms with zero, one, or two radical factors agree by scalar associativity and bilinearity; terms with three radical factors vanish. This proves associativity. The displayed identity is a two-sided identity.
+
+The product of $(0,E_{ij},0,0)$ with $(0,0,E_{jk},0)$ is $(0,0,0,E_{ik})$. Every matrix unit of $W$ is therefore in $\m^2$, proving equality. The ideal $\m$ is nilpotent, and every element with nonzero scalar part is invertible by the finite geometric series proved below. The elements with zero scalar part are nilpotent and cannot be units. Therefore the nonunits form exactly $\m$, which is the unique maximal ideal. The remaining assertions follow from \eqref{eq:mul}.
+\end{proof}
+
+\begin{theorem}[Exact multiplication complexity]\label{thm:mul}
+Fix positive weights $x,y,z$ and put
+$p=\lceil n^x\rceil$, $q=\lceil n^y\rceil$, $r=\lceil n^z\rceil$ and
+$L=\max\{x+y,y+z,z+x\}$. Then multiplication in the coordinates of $\A_{p,q,r}$ has exact formal arithmetic exponent $\Om(x,y,z)$ in $n$, and $\Om(x,y,z)/L$ in $D=\Theta(n^L)$.
+The result remains valid if rational straight-line circuits are allowed.
+In particular, multiplication in $\A_{n,n,n}$ has exact exponent $9/8$ in $D=3n^2+1$.
+\end{theorem}
+\begin{proof}
+Two rectangular matrix products and $O(D)$ additional operations implement \eqref{eq:mul}. The input exponent satisfies $\Om(x,y,z)\ge L$, so this gives the upper bound. For the division-free lower bound specialize the first operand to $(0,X,0,0)$ and the second to $(0,0,Y',0)$. The central output is exactly $XY'$. Thus a multiplication circuit gives a matrix-product circuit without extra arithmetic. The rectangular input supplies the lower bound. The rational case follows from the next lemma applied to the homogeneous quadratic multiplication map, followed by the same specialization. The lemma may pass to an algebraic closure, but the accepted exponent is the same over every field. This also proves the square claim.
+\end{proof}
+
+\begin{lemma}[Quadratic extraction from rational circuits]\label{lem:jets}
+Suppose a rational straight-line circuit of size $s$ computes a polynomial map of total degree at most two in $M$ variables over $F$. Over the fixed field $\overline F$, its homogeneous quadratic part has a division-free circuit of size $O(s+M)$. More generally, any prescribed coefficient of order at most two in a one-parameter affine perturbation of a regular input point can be extracted with this cost.
+\end{lemma}
+\begin{proof}
+Choose a point $b$ in the infinite field $\overline F$ at which every intermediate denominator is defined and nonzero. Such a point exists because finitely many nonzero polynomials cannot cover affine space by their zero sets. Replace every input $u_i$ by $b_i+t v_i$ and compute each gate in $\overline F[v][t]/(t^3)$.
+
+Write an intermediate value as $(c_0,c_1,c_2)$, its coefficients of $1,t,t^2$. Addition and multiplication use constantly many scalar gates. When dividing by $d=d_0+t d_1+t^2d_2$, the constant $d_0$ is a nonzero field element, and
+\[
+ d^{-1}=d_0^{-1}-t d_0^{-2}d_1
+       +t^2\bigl(d_0^{-3}d_1^2-d_0^{-2}d_2\bigr)\pmod{t^3}.
+\]
+Thus division too is simulated with constantly many division-free operations; inverses of nonzero constants are field constants. For a polynomial map of degree at most two, the coefficient of $t^2$ after the shift is its homogeneous quadratic part evaluated at $v$. The same calculation proves the perturbation statement. All sizes are uniform in the circuit. For a family of circuits, the same fixed algebraic closure supplies suitable points for every $n$.
+\end{proof}
+
+\section{Inversion and all one-element functions}
+For any $a\ne0$ and $u\in\m$, the identity $u^3=0$ gives
+\[
+ (a\Id+u)^{-1}=a^{-1}\Id-a^{-2}u+a^{-3}u^2.
+\]
+In coordinates this is
+\begin{equation}\label{eq:inv}
+ (a,X,Y,Z)^{-1}=
+ \bigl(a^{-1},-a^{-2}X,-a^{-2}Y,-a^{-2}Z+2a^{-3}XY\bigr).
+\end{equation}
+
+\begin{theorem}[A characteristic-dependent inversion gap]\label{thm:inverse}
+In characteristic two, inversion on the unit group of $\A_{p,q,r}$ has rational straight-line complexity $\Theta(D)$. If $\ch F\ne2$, the rectangular families of Theorem~\ref{thm:mul} have inversion exponent $\Om(x,y,z)$ in $n$ and $\Om(x,y,z)/L$ in $D$.
+Thus the square family has inversion exponent $1$ in characteristic two and $9/8$ in every other characteristic, while its multiplication exponent is always $9/8$.
+\end{theorem}
+\begin{proof}
+In characteristic two the last term in \eqref{eq:inv} vanishes. A constant number of scalar operations produces $a^{-1}$ and $a^{-2}$; scale the $D-1$ radical coordinates. This costs $O(D)$. Each of the $D-1$ functions $a^{-2}u_j$ is a distinct rational function that is neither an input nor a field constant, even up to multiplication by a field constant. A scalar circuit must supply a distinct gate value for each, so the size is $\Omega(D)$.
+
+Suppose $\ch F\ne2$. Formula \eqref{eq:inv} gives the upper bound by one matrix product and $O(D)$ work. For the lower bound, take any rational circuit for inversion. Choose a point $(a_0,X_0,Y_0,Z_0)$ over $\overline F$ where $a_0\ne0$ and all its intermediate denominators are regular. Perturb only $X$ and $Y$, replacing them by $X_0+tP$ and $Y_0+tQ$. The coefficient of $t^2$ in the central output is $2a_0^{-3}PQ$. Lemma~\ref{lem:jets} extracts it with $O(s+D)$ gates, and the nonzero constant factor can be removed. Hence matrix multiplication is reducible to inversion with constant-factor overhead and an additive $O(D)$ term. The input-size lower bound supplies $\Omega(D)$ at the boundary $\Om=L$; when $\Om>L$, the additive term cannot conceal any fixed saving in the exponent. Applying the all-field premise over the fixed field $\overline F$ proves the claim.
+\end{proof}
+
+The $\Theta(D)$ statement concerns the formal map with variable scalar coordinate $a$. On the normalized subgroup $1+\m$, inversion in characteristic two is the identity. Over the literal set of $\mathbb F_2$-rational points every unit lies in that subgroup; no pointwise finite-set $\Theta(D)$ lower bound is asserted there.
+
+The use of a regular generic point in this proof is necessary: a rational circuit may have an intermediate denominator vanishing identically under the tempting specialization $a=1$, $Z=0$. The coefficient argument avoids that invalid specialization.
+
+\begin{theorem}[All one-element calculus is easy in characteristic two]\label{thm:calculus}
+Suppose $\ch F=2$. For every polynomial $f\in F[t]$ and $u\in\m$,
+\begin{equation}\label{eq:calculus}
+ f(a\Id+u)=f(a)\Id+f'(a)u.
+\end{equation}
+If $f$ has degree $d$ and its coefficients are supplied as inputs, this entire algebra element is computable using $O(D+d)$ scalar operations. For a rational function $f=p/q$ with $q(a)\ne0$, the same formula and complexity $O(D+\deg p+\deg q)$ hold, allowing division. In particular every fixed rational one-element operation has at most linear cost, even though multiplication of two independent elements has exponent $9/8$ in the square family.
+\end{theorem}
+\begin{proof}
+Every $u\in\m$ has $u^2=0$. The binomial expansion therefore terminates after its linear term, proving \eqref{eq:calculus} for monomials and then polynomials, in every extension of $F$. Evaluate $(f(a),f'(a))$ by Horner's rule over the dual numbers: when processing a coefficient $c$, replace $(v,v')$ by $(av+c,av'+v)$. This requires $O(d)$ field operations. Scale the radical coordinates by $f'(a)$ in $O(D)$ operations.
+
+For a rational function, first apply the polynomial identity to $p$ and $q$. The algebra element $q(a)+q'(a)u$ is invertible exactly when $q(a)\ne0$, and its inverse is $q(a)^{-1}-q'(a)q(a)^{-2}u$. Multiplication of these two symbolic first-order expressions gives the ordinary quotient derivative, with no use of the hard general multiplication routine. Evaluate the needed scalar values and derivatives in linear time in the two degrees, then scale $u$.
+\end{proof}
+
+\begin{corollary}[Identical unary operations, different binary complexity]\label{cor:unary-indistinguishable}
+In characteristic two there are two commutative algebra structures on the same coordinate space $F^D$, with the same addition, scalar multiplication, identity and unit set, such that every one-element polynomial or rational functional-calculus map is identical coordinate by coordinate, but their binary multiplication complexities differ. For $D=3n^2+1$ the first has multiplication cost $O(D)$ and the second has exact exponent $9/8$.
+\end{corollary}
+\begin{proof}
+Take the hard algebra $\A_{n,n,n}$, and on the same vector space define the easy product
+\[
+ (a,u)\circ(b,v)=(ab,av+bu),\qquad u,v\in F^{D-1}.
+\]
+Its radical has square zero, so it is associative, commutative and local. Both structures have the unit set $a\ne0$. In each structure every individual radical element has square zero, and Theorem~\ref{thm:calculus} gives exactly the same coordinate formula $f(a)\Id+f'(a)u$ for every univariate $f$. The easy product uses only $O(D)$ operations, whereas Theorem~\ref{thm:mul} gives the hard exponent. The two multiplication laws are genuinely different: a unit in the $X$ matrix block times a matching unit in the $Y$ block produces a nonzero $Z$ matrix unit only in the hard algebra.
+\end{proof}
+
+\begin{corollary}[Spectral invariants and the radical threshold]\label{cor:spectrum}
+In characteristic two, left multiplication by $a\Id+u$ has the form $aI_D+N$ with $N^2=0$. Its characteristic polynomial is $(t-a)^D$, its determinant is $a^D$, and its trace is $Da$. Nonetheless the multiplication of two independent algebra elements has the exponent in Theorem~\ref{thm:mul}.
+In natural split coordinates, every local algebra $F\oplus\m$ with $\m^2=0$ has multiplication cost $O(D)$, so radical nilpotence index three is the first possible index for the explicit superlinear phenomenon exhibited here.
+\end{corollary}
+\begin{proof}
+The regular representation is an algebra homomorphism, so $N^2=L_{u^2}=0$. Over an algebraic closure a nilpotent matrix has only the eigenvalue zero, giving the characteristic polynomial and its trace and determinant. These are identities over $F$. For the final assertion, when $\m^2=0$ one has $(a,u)(b,v)=(ab,av+bu)$, which needs only $O(D)$ operations.
+\end{proof}
+
+\section{Hard polynomial coordinates on ordinary addition}
+Let $G_{p,q,r}=1+\m$, identified with triples $(X,Y,Z)$. Its multiplication is
+\begin{equation}\label{eq:group}
+ (X,Y,Z)\star(X',Y',Z')=
+ (X+X',Y+Y',Z+Z'+XY'+X'Y).
+\end{equation}
+It is a commutative algebraic group over every field. Introduce the polynomial maps
+\begin{equation}\label{eq:chart}
+ \Phi(X,Y,Z)=(X,Y,Z-XY),\qquad
+ \Phi^{-1}(X,Y,Z)=(X,Y,Z+XY).
+\end{equation}
+
+\begin{theorem}[Optimal exponent for reversible linearization]\label{thm:chart}
+The maps in \eqref{eq:chart} are inverse polynomial isomorphisms from $G_{p,q,r}$ to additive affine space $\mathbb G_a^{D-1}$. Each has the matrix-multiplication exponent of Theorem~\ref{thm:mul}. Suppose $\Om(x,y,z)>L$. For any family of polynomial group isomorphisms $\Psi_n:G_{p,q,r}\longrightarrow\mathbb G_a^{D-1}$, let $s_n,t_n$ be sizes of circuits computing $\Psi_n,\Psi_n^{-1}$. No such pair can have
+\[
+ s_n+t_n=O(n^{\Om(x,y,z)-\varepsilon})
+\]
+for any fixed $\varepsilon>0$. The exhibited pair attains the optimal exponent $\Om(x,y,z)$.
+In characteristic two $\Phi=\Phi^{-1}$ is a quadratic involution, and every element of $G_{p,q,r}$ is its own inverse, despite the superlinear cost of its multiplication law.
+\end{theorem}
+\begin{proof}
+The maps plainly compose to the identity. For their homomorphism property expand
+\begin{align*}
+ &Z+Z'+XY'+X'Y-(X+X')(Y+Y')\\
+ &\qquad=(Z-XY)+(Z'-X'Y').
+\end{align*}
+Thus $\Phi(g\star h)=\Phi(g)+\Phi(h)$ in every characteristic.
+A single matrix product computes either map. Conversely set $Z=0$ and read the final block to recover $XY$, up to a sign. The same specialization proves that \eqref{eq:group} retains matrix-multiplication cost by taking $g=(X,0,0)$ and $h=(0,Y',0)$.
+
+For any other polynomial isomorphism,
+\[
+ g\star h=\Psi_n^{-1}\bigl(\Psi_n(g)+\Psi_n(h)\bigr).
+\]
+Composition gives a group-law circuit of size at most $2s_n+t_n+O(D)$, then the preceding specialization gives matrix multiplication. Since $\Om>L$, the additive $O(D)$ term has strictly smaller exponent. The asserted forbidden exponent bound follows from the accepted matrix-multiplication lower bound. The explicit chart and its inverse give the matching upper bound.
+
+In characteristic two the signs in \eqref{eq:chart} coincide. Also $g\star g=(0,0,0)$ because every doubled coordinate and both equal cross terms vanish. This proves the final statement.
+\end{proof}
+
+\begin{remark}[Boundary convention]
+At the endpoint $\Om=L$, the explicit chart still has exponent $L$ by its matrix-product specialization. We make no optimality assertion there for all other chart pairs: the additive $O(D)$ term in the composition reduction alone would not establish such an assertion.
+\end{remark}
+
+\section{A continuum of exponents}
+\begin{corollary}[Continuous dimension spectrum]\label{cor:continuum}
+For $x=y=1$ and $z=\rho\in[1/2,1]$, the algebras above have dimension $D=\Theta(n^2)$ and multiplication exponent
+\[
+ \gamma(\rho)=1+\frac{(2\rho-1)^2}{8\rho}.
+\]
+This is continuous, strictly increasing on $(1/2,1]$, and maps $[1/2,1]$ onto $[1,9/8]$. In characteristic two all these families retain the linear inversion and one-element calculus bounds. For $\rho>1/2$, the optimal combined exponent of a polynomial chart and its inverse is $\gamma(\rho)$.
+\end{corollary}
+\begin{proof}
+Substitute $(1,1,\rho)$ in \eqref{eq:input} and divide by $L=2$. The derivative of $(2\rho-1)^2/\rho=4\rho-4+1/\rho$ is $4-\rho^{-2}$, positive for $\rho>1/2$. The endpoint values are immediate. The preceding theorems give the other claims. Arbitrary real fixed $\rho$ uses the nonuniform exponent convention of the input; rational $\rho$ gives a dense family with straightforward uniform integer dimension schedules.
+\end{proof}
+
+\section{What is new and what is inherited}
+The classical algebraic-complexity literature studies multiplication in associative algebras and the influence of the radical and semisimple quotient; see, for example, Bl\"aser, Mayer and Shringi \cite{bms}. Their multilinear results vary the number of multiplied elements in a fixed algebra. Here the algebra dimension grows and the task uses two independent elements. These are different asymptotic regimes.
+
+The algebra construction is a standard kind of square-annihilating extension of a bilinear map, and \eqref{eq:chart} is an elementary triangular polynomial change of coordinates. We do not claim either general technique as new. The contribution relative to the inspected ProveIt catalog is the explicit sharp complexity package: commutative local algebras with exponent $9/8$, easy single-element functional calculus in characteristic two, a characteristic-sensitive inversion gap, and an optimal reversible coordinate-change obstruction for an algebraic group isomorphic to ordinary addition. Exact exponents depend on the accepted matrix-multiplication theorem. A search of the catalog and a targeted literature check did not find this combined statement; these checks are not a proof of worldwide priority.
+
+The supplied reference program verifies identities over several small finite fields and displays rectangular exponent values. Those finite checks supplement, and do not replace, the algebraic proofs. It uses ordinary cubic matrix multiplication and is not an implementation of the imported asymptotically fast algorithm.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{catalog} Vladimir Reshetnikov, \emph{ProveIt theorem catalog}, snapshot \texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems}.
+\bibitem{interface} ProveIt web catalog, OpenAI family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}, \texttt{lean.md}, rectangular-exponent interface.\newline
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/e5cf580f3f474a983f3c1122c8a5af9cac276b42/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}.
+\bibitem{block} \emph{Exact Exponents for Block Tensor Networks}, ProveIt package \texttt{proveit\_complexity\_dec02}, December 2, 2026. Its Input M spells out the same formal arithmetic model and rectangular formula used here.
+\bibitem{bms} Markus Bl\"aser, Hendrik Mayer and Devansh Shringi. \emph{On the Multilinear Complexity of Associative Algebras}. STACS 2023, LIPIcs 254, 12:1--12:18.\newline
+\url{https://doi.org/10.4230/LIPIcs.STACS.2023.12}.
+\end{thebibliography}
+\end{document}

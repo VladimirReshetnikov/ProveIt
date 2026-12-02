@@ -1,0 +1,173 @@
+\section{Rigidity of asymptotically optimal workloads}
+The leading constant also determines the only possible limiting distribution
+of the shapes in an optimal workload.  The appropriate distribution weights
+a block by its individual asymptotic rank, rather than counting distinct
+shapes equally.
+
+For a batch at cap $L$, put
+\[
+ t_i=\max_{a\in K}b_i\cdot a=\log\widetilde R_F(T_i),\qquad
+ S_L=\sum_i e^{t_i},\qquad p_i=\frac{e^{t_i}}{S_L},\qquad
+ M_L=\frac{\widetilde R_F(\bigoplus_iT_i)}{S_L}.
+\]
+Thus the amortization factor is $1/M_L$.  Call an index \emph{curved}
+if $t_i>\max_j b_{i,j}$.  The objective characterization in the preceding
+proof supplies for each such index a unique $w_i\in\Delta^\circ$ with
+\[
+ b_{i,j}=t_i(1-w_{i,j}^2),\qquad
+ w_{i,j}=\sqrt{1-b_{i,j}/t_i}.
+\]
+For every other index some coordinate price $e_j$ is a maximizer;
+assign to that index any point $w_i\in\Delta$, for example the barycenter.
+These choices will not affect the limit.
+
+\begin{theorem}[Unique shape law and saturation of the rank cap]\label{thm:rigidity}
+Let $L\to\infty$ along any sequence, and let each member of the sequence
+be a finite batch of integer matrix shapes with $0\le t_i\le L$.
+Suppose its amortization is asymptotically optimal:
+\[
+ \frac{1}{L M_L}\longrightarrow\frac V\pi=3\log2-2.
+\]
+Then its rank-weighted empirical probability measure satisfies
+\[
+ \boxed{\displaystyle
+ \sum_i p_i\,\delta_{(w_i,t_i/L)}
+ \ \Longrightarrow\
+ \frac{\rho(w)}V\,dw_1dw_2\otimes\delta_1.}
+\]
+In particular, the weight of coordinate-maximizing objectives tends to
+zero, no limiting weight is supported on an edge or corner of the shape
+simplex, and for every fixed $0<r<1$,
+\[
+ \sum_{i:\ t_i\le rL}p_i\longrightarrow0.
+\]
+Equivalently, for every continuous function $f$ on
+$\Delta\times[0,1]$,
+\[
+ \sum_i p_i f(w_i,t_i/L)
+ \longrightarrow\frac1V\int_\Delta\rho(w)f(w,1)\,dw_1dw_2.
+\]
+\end{theorem}
+
+\begin{proof}
+By the exact sum formula, the normalized response of the batch at any
+price $a\in K$ is
+\[
+ Z_L(a)=\sum_i p_i e^{b_i\cdot a-t_i}\le M_L,
+ \qquad L M_L\longrightarrow\frac\pi V.                 \tag{R1}
+\]
+For a curved index, its summand at the price $a(v)$ is
+$p_iK_{t_i}(w_i,v)$.  Since $t_i\le L$ and the loss is nonnegative,
+$K_{t_i}(w_i,v)\ge K_L(w_i,v)$.
+
+\paragraph{Coordinate objectives and the boundary have negligible weight.}
+Partition the noncurved indices according to a chosen maximizing
+coordinate $e_j$.  At that coordinate their normalized individual
+responses are all one.  Equation (R1) therefore bounds their total weight
+by $3M_L=O(1/L)$.
+
+Fix $0<\delta<1/3$, and use the boundary grid $B_{M,\delta}$ from the
+upper-bound proof, where $M=\max\{3,\lceil\sqrt{18L}\rceil\}$.
+For each curved index with $w_i\notin\Delta_\delta$, some grid price
+$a(v)$ has normalized response at least $e^{-1}$.  Sum over all those
+indices and then all grid prices.  Equation (R1) and the bound
+$|B_{M,\delta}|\le6\delta M^2$ give
+\[
+ \sum_{\substack{i\ \mathrm{curved}\\w_i\notin\Delta_\delta}}p_i
+ \le e|B_{M,\delta}|M_L,
+ \qquad
+ \limsup_{L\to\infty}
+ \sum_{\substack{i\ \mathrm{curved}\\w_i\notin\Delta_\delta}}p_i
+ \le\frac{108e\pi}{V}\,\delta.                         \tag{R2}
+\]
+Thus every weak subsequential limit of the $w$-marginals gives zero
+mass to the boundary of $\Delta$.
+
+\paragraph{Identification of the interior density.}
+For every nonnegative continuous $\phi$ compactly supported in
+$\Delta^\circ$, uniform Gaussian localization gives
+\[
+ L\int_\Delta\phi(v)\rho(v)K_L(w,v)\,dv
+ =\pi\phi(w)+o(1),                                   \tag{R3}
+\]
+uniformly for $w\in\Delta$.
+For completeness, on a compact interior neighborhood of the support,
+substitute $v=w+z/\sqrt L$ and use uniform continuity of $\phi\rho$
+and $M$.  The limiting integral is
+$\phi(w)\rho(w)\pi/\sqrt{\det M(w)}=\pi\phi(w)$.
+Uniform positive definiteness controls the Gaussian tails.  Outside
+that neighborhood, $w$ is a positive distance from the support and
+the integral is uniformly exponentially small.  This proves the
+uniform statement, including points $w$ on the simplex boundary.
+
+Integrate (R1) against $L\phi(v)\rho(v)dv$, retain only curved
+indices, and use $K_{t_i}\ge K_L$ and (R3).  The noncurved weight is
+$o(1)$, so
+\[
+ \pi\sum_i p_i\phi(w_i)+o(1)
+ \le L M_L\int_\Delta\phi(v)\rho(v)dv.
+\]
+Every weak subsequential limit $\mu$ of the $w$-marginals consequently
+satisfies, as an inequality of measures on the open simplex,
+\[
+ \mu\big|_{\Delta^\circ}\le\frac{\rho(w)}V\,dw.
+\]
+By (R2), $\mu(\Delta^\circ)=1$.  The measure on the right also has
+total mass one.  The inequality is therefore equality.  Compactness
+of $\Delta$ and uniqueness of all subsequential limits show that the
+entire sequence of $w$-marginals converges to $\rho(w)dw/V$.
+
+\paragraph{The rank cap must be asymptotically saturated.}
+Fix $0<r<1$ and $0<\delta<1/3$.  Let
+\[
+ A_{L,\delta}=\sum_{\substack{i\ \mathrm{curved}\\w_i\in\Delta_\delta}}p_i,
+ \qquad
+ B_{L,\delta,r}=
+ \sum_{\substack{i\ \mathrm{curved}\\w_i\in\Delta_\delta\\t_i\le rL}}p_i.
+\]
+The forward localization estimate, first at $L$ and then at $rL$,
+combined with monotonicity in the kernel parameter, yields
+\[
+ \int_\Delta\rho(v)K_{t_i}(w_i,v)dv
+ \ge\frac\pi L(1-o(1))
+\]
+uniformly over the indices counted by $A_{L,\delta}$; for an index
+counted by $B_{L,\delta,r}$ the stronger lower bound is
+$\pi(1-o(1))/(rL)$.  Here $r,\delta$ remain fixed, so both errors
+can be replaced by one uniform error tending to zero.  Integrating
+(R1) against $\rho(v)dv$ therefore gives
+\[
+ \frac\pi L(1-o(1))
+ \left[A_{L,\delta}+(r^{-1}-1)B_{L,\delta,r}\right]
+ \le V M_L.                                          \tag{R4}
+\]
+Write $V_\delta=\int_{\Delta_\delta}\rho$.
+The marginal convergence already proved implies
+$A_{L,\delta}\to V_\delta/V$, since the polygonal boundary of
+$\Delta_\delta$ has zero limiting measure.  Equation (R4) gives
+\[
+ \limsup_{L\to\infty}B_{L,\delta,r}
+ \le\frac{1-V_\delta/V}{r^{-1}-1}.
+\]
+Adding the weight outside $\Delta_\delta$ and the negligible
+noncurved indices bounds the full lower-rank weight by
+\[
+ \limsup_{L\to\infty}\sum_{i:t_i\le rL}p_i
+ \le\frac{1-V_\delta/V}{1-r}.
+\]
+Let $\delta\downarrow0$.  Integrability of $\rho$ makes the right
+side tend to zero.  Thus $t_i/L\to1$ in rank-weighted probability.
+Combining this with the marginal convergence, and using uniform
+continuity of $f$ on the compact product space, proves the asserted
+joint weak convergence.
+\end{proof}
+
+\paragraph{Scope of the rigidity conclusion.}
+The theorem does not claim that an unweighted count of distinct shapes
+has this limit, that a finite maximizer exists, or that the distribution
+alone is sufficient for sharp amortization.  Fine-scale clustering can
+increase the maximum response while preserving the same weak limit.
+The theorem supplies necessary conditions for asymptotic optimality;
+the finite constructions in the preceding proof supply attaining
+sequences.  In particular, the result identifies a unique macroscopic
+shape law without making an unsupported claim of microscopic uniqueness.

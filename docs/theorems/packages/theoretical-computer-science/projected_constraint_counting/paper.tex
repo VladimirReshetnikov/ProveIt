@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black,pdftitle={Projected counting at the subexponential SAT scale}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{d_{\rm TV}}
+\newcommand{\cnt}{\operatorname{\#SAT}}
+\newcommand{\hh}{g}
+\setlength{\emergencystretch}{2em}
+\title{Projected Counting at the Subexponential SAT Scale\\[4pt]\large Prime-power projectors, exact list-permutation constraints, and canonical component roots}
+\author{AI-assisted research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the uniform bounded-width exact CNF counting theorem AF-E01 catalogued in ProveIt, we establish a variable-linear compiler for arbitrary acyclic Boolean circuits augmented with local modular counting predicates. For a prime $q$, precision $s$, variable budget $B$, and local clause width $k$, the exact projected count modulo $q^s$ is computable deterministically with exponential factor $2^{O((k+1)^2g(qsB))}$, where $g(u)=u\log\log(u+4)/\sqrt{\log(u+2)}$. The proof lifts finite-field truth projectors to prime powers by a degree-linear majority polynomial. For fixed width and modulus, linear-size pairwise-independent hashing gives relative counting and almost-uniform generation in $2^{O(g(B))}$ time up to polynomial factors. Applications include arbitrary dense induced list-permutation systems, signed graph balance, odd-cycle transversals, and selected affine systems. For exact integer counting we introduce a different component polynomial: ordered, distinct feasible label tuples are weighted by a positive integer palette at interpolation points and by $(-1)^{j+1}/j!$ at the target. This yields exact projected counts with exponent $O(g(B)(1+\log(A+2)))$, where $A$ bounds the aggregate number of induced components. A canonical-root signed construction instead achieves the original $g(B)$ scale on fixed induced-path-free graphs, regardless of independence number. All new reductions are proved; the upstream model-counting result is assumed, not independently certified. The included code checks the algebra and representative instances, not the imported running time or global novelty.
+\end{abstract}
+\section{Overview and significance}
+All logarithms are base two. For $u\ge 1$ put
+\[
+ g(u)=\frac{u\log_2\log_2(u+4)}{\sqrt{\log_2(u+2)}}.
+\]
+The explicit input bit length is $L\ge2$. Polynomial factors in this length and in explicitly stated numeric parameters will be displayed or suppressed as indicated. A circuit is acyclic, all of its ordinary gates have bounded fan-in, and all its nonordinary gates refer only to earlier visible wires. A \emph{projected} count counts each assignment of the primary bits exactly once, even when an auxiliary predicate has many possible witnesses. In particular, exact model counting of the naive witness formula is not sufficient.
+
+Our graph application is the following. Give each vertex of an explicitly represented undirected simple graph a list of admissible labels in $[D]$. Each edge has an orientation for notation and a permutation of $[D]$; traversing in reverse uses the inverse permutation. A chosen induced graph is feasible if it admits a list-respecting labeling satisfying all edge permutations. Two labels with the swap permutation on every edge give bipartiteness. An arbitrary pattern of swap and identity permutations gives signed-graph balance (with possible pins). A regular group action gives finite-group synchronization. The empty induced graph is feasible. This is the satisfiability version of a list unique game, not its approximate optimization version.
+
+\begin{theorem}[Graph consequences, informal overview]\label{thm:overview}
+Assume AF-E01. For a fixed alphabet size $D$, one or a fixed number of such explicitly given $n$-vertex graphs, and a linear-size ordinary Boolean circuit of selection bits and outputs, one can count accepted primary assignments under arbitrary Boolean combinations of induced feasibility and induced connectivity predicates as follows. The polynomial factors in $L$ and accuracy parameters are omitted below.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.53\linewidth}p{.40\linewidth}@{}}
+\toprule
+Task or graph condition & Exponential factor \\
+\midrule
+Exact count modulo a fixed prime $q>D$ & $2^{O(g(n))}$ \\
+Exact count modulo $q^s$ & $2^{O(g(sn))}$ \\
+Randomized relative count, almost-uniform sample & $2^{O(g(n))}$ \\
+Exact integer count; supplied component bound $A$ & $2^{O(g(n)(1+\log(A+2)))}$ \\
+Exact integer count; fixed induced path excluded & $2^{O(g(n))}$ \\
+Exact integer count; $\alpha(G)=O(\log n)$ & $2^{O(n(\log\log n)^2/\sqrt{\log n})}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $A$ bounds the sum of the possible component counts of all graph gates. Independence-number bounds suffice. The exact algorithms may fall back to direct enumeration when faster. The random counting algorithm returns a relative $\eps$-approximation with probability $1-\delta$, and returns zero surely on an empty family.
+\end{theorem}
+
+The full versions below allow arbitrary numbers of gates with aggregate variable budget $B$, and dense edge and clause lists. The subexponential savings are in the number of selection variables and auxiliary vertices, not the edge count. The exact algorithm on fixed path-free classes and the exact component-polynomial algorithm address different regimes: for example a disjoint union of cliques has unbounded independence number but no induced four-vertex path. Dense random graphs have small independence number but need not exclude any fixed path.
+
+\paragraph{Relationship to the source repository.}
+We inspected both the local theorem index and the external web index, the theoretical-computer-science family list, AF-E01, family 378, and the local papers on connectivity gates and linear-hash connectivity counting \cite{catalog,web,afe,eth,conn,hashconn}. The preceding connectivity paper has a parity projector, a signed exact construction for fixed induced-path exclusion, and a component-count interpolation for connectivity. We extend the projector to arbitrary modular predicates and lift it to prime powers. The exact graph extension is not achieved by substituting a bipartite-coloring predicate for a connectivity predicate: colorings contribute variable multiplicities and may have nontrivial cycle monodromy. The ordered-tuple polynomial and rooted signs below remove this multiplicity. The older hashing and interpolation techniques are credited explicitly. The source scan was targeted, not exhaustive; global publication priority and the adjective ``breakthrough'' are not certified.
+
+\section{Imported complexity inputs}
+\begin{theorem}[AF-E01, imported]\label{input:count}
+There is a single deterministic finite-stack machine and an absolute constant $C$ that exactly counts models of normalized width-$k$ CNFs on $N\ge4$ variables, each occurring, with $m\ge2$ distinct clauses, in at most
+\[
+ 2^{C\min\{km/\sqrt{\log m},\; k^2N\log\log N/\sqrt{\log N}\}}
+\]
+steps in its stipulated binary encoding. The machine and $C$ are uniform in $k,N,m$.
+\end{theorem}
+This is the first main result in the Anthropic web entry \cite{afe}, accepted as instructed. A standard bit-machine simulation of a fixed finite number of stacks costs at most polynomial overhead. We use only the second term, so the time bounds below do not require linear clause density. An arbitrary explicit CNF is normalized by deleting repeated and tautological clauses and factoring unused variables as powers of two. Trivial and contradictory instances are handled directly, and forced dummy variables and distinct unit clauses may be added to meet the nondegenerate conventions. The polynomial preprocessing includes the original explicit input length. The resulting bound is
+\begin{equation}\label{eq:count}
+ \poly(L')\,2^{O(k^2g(N+1))},
+\end{equation}
+for length $L'$ and $N$ declared variables. We do not assume a polynomial-space bound from AF-E01. Family 378 is related but is not required in our reductions.
+
+\begin{theorem}[Linear-size hashing, imported]\label{input:hash}
+For every $m\ge1$ there is a uniformly constructible family of maps $h:\bits^m\to\bits^m$, with independent random seed of $O(m)$ bits and bounded-fan-in Boolean circuit size $O(m)$, such that for distinct $x,x'$ the pair $(h(x),h(x'))$ is uniform on $\bits^{2m}$. The circuit can be constructed in polynomial time in $m$ and the seed can be fixed to constants. Prefixes have the corresponding pairwise independence.
+\end{theorem}
+This is the classical constant-overhead hash input of Ishai, Kushilevitz, Ostrovsky and Sahai \cite{ikos}, as used in \cite{conn,hashconn}. Standard padding and projection cover arbitrary input lengths. We use exact pairwise independence, not pseudorandomness assumptions. It is essential for the quantitative exponent that we encode the linear-size circuit rather than a dense random matrix.
+
+\section{A polynomial-to-CNF compiler}
+\subsection{A local signed evaluator}
+Let $F(u,y)$ be an explicit width-$k$ CNF, where $u$ denotes already visible Boolean literals and $y$ is a list of $t$ private bits. Write $a(u)=\#\{y:F(u,y)\}$. We regard $0^0$ as $1$ in polynomial evaluation. For a proposed gate-output bit $b$, let integer polynomials $P_b(X)=\sum_{j=0}^d c_{b,j}X^j$ be given. Let $H\ge1$ bound the binary lengths of the absolute coefficients, including zero. A \emph{signed count} of an explicit formula with a distinguished sign bit $z$ is the count with $z=0$ minus the count with $z=1$.
+
+\begin{lemma}[Local polynomial compiler]\label{lem:polynomial}
+There is a uniform explicit CNF with a sign bit, using $O((d+1)(t+1)+H)$ private bits, width at most $\max\{k+1,3\}$, and description length polynomial in the explicit input and numeric $d,H$. For fixed $u,b$ its signed count is exactly $P_b(a(u))$. For nonnegative coefficients the sign bit can be fixed zero.
+\end{lemma}
+\begin{proof}
+Use one-hot bits $e_0,\dots,e_d$ selecting exactly one degree $j$. Pairwise exclusions and a chain of OR gates enforce exactly one, using $O(d+1)$ bits and width three. Use a uniquely determined suffix-OR chain to compute $r_i=\bigvee_{j\ge i}e_j$ for $1\le i\le d$. Make $d$ copies $y^{(i)}$. For each copy include $(\neg r_i\lor C)$ for every clause $C$ of $F(u,y^{(i)})$, and $(r_i\lor\neg y^{(i)}_v)$ for each of its private bits. If degree $j$ is chosen, exactly $j$ copies are active; the remaining copies have one extension (all zero). This contributes $a(u)^j$.
+
+To realize the coefficient, choose $H+1$-bit threshold wires $T$ and a sign wire $z$. For each $b,j$ fix the wires to $|c_{b,j}|$ and the corresponding sign by implications guarded by $b,e_j$, each of width at most three. Add $H+1$ free bits $w$, with a ripple comparator circuit computing $[w<T]$ and pin its result to one. This has $O(H)$ gates, all uniquely extended, and exactly $|c_{b,j}|$ possible $w$ values. Zero coefficient has no extension. Boolean gate equivalences use width at most three. Multiplying by the sign and summing over the one-hot choice proves the identity. All chains, truth-table clauses and copies are explicitly constructible. A constant private-bit overhead handles $d=0$ or $t=0$.
+\end{proof}
+
+\subsection{Composition without a depth penalty}
+\begin{lemma}[Truth-projector composition]\label{lem:compose}
+Let each gate $i$ have true output $f_i(u)\in\bits$. Suppose for fixed earlier wires $u$ and guessed output $b_i$ its private gadget has signed count congruent to $\mathbf1[b_i=f_i(u)]$ modulo $M$, with disjoint private bits across gates. Then a circuit with these gates, hard acceptance constraints, and ordinary uniquely extended gates has signed count equal to the number of accepted primary assignments modulo $M$. If each local identity holds over the integers with an extra positive constant factor $D_i$ independent of $u,b_i$, the global signed count is exactly $\prod_i D_i$ times the projected count.
+\end{lemma}
+\begin{proof}
+Guess each nonordinary output bit just once and share it in all later gates. For fixed primary bits and all guessed outputs, local private counts multiply, because only visible wires are shared. Compute the XOR of the local sign bits using a chain of uniquely extended gates; its sign is the product of the local signs. Sum over all guessed outputs that satisfy the hard constraints and over all ordinary internal wires. Ordinary gates uniquely determine their outputs. The local factors annihilate every assignment of the nonordinary outputs except the unique one obtained in topological order. The latter has weight one modulo $M$, or $\prod_i D_i$ over the integers. This argument permits fan-out and arbitrarily many alternating positive and negative uses; it does not recursively inline gates.
+\end{proof}
+
+\section{Modular truth gates and prime-power lifting}
+\begin{definition}[Modular gate budget]\label{def:budget}
+A gate of width $k$ consists of an explicit width-$k$ CNF $F_i(u,y_i)$ with $t_i$ declared private bits and a truth table $\chi_i:\F_q\to\bits$ for a common prime $q$. Its output is $\chi_i(a_i(u)\bmod q)$, where $a_i=\#\{y_i:F_i(u,y_i)\}$. Private bits cannot be used as earlier visible wires in other gates. The circuit has $n$ primary bits, $h$ ordinary fan-in-two gates, $r$ modular gates and optionally an explicit width-$k$ hard CNF on visible wires. Its budget is $B=2+n+h+\sum_{i=1}^r(1+t_i)$. Its length $L$ includes every listed clause, gate truth table and variable reference. The accepted set $S$ is the set of primary assignments for which all hard requirements hold.
+\end{definition}
+
+\begin{theorem}[Modular compilation at prime-power precision]\label{thm:mod}
+For any $k\ge1$, any prime $q$ and integer $s\ge1$, the exact residue $|S|\bmod q^s$ is deterministically computable under AF-E01 in bit time
+\begin{equation}\label{eq:modtime}
+ \poly(L,q,s,B)\,2^{O((k+1)^2g(qsB))}.
+\end{equation}
+The constants in the exponent are absolute; the polynomial is uniform. All gates test residues modulo the same prime $q$, not arbitrary residues modulo $q^s$. No restriction is placed on the number of clauses of a gate beyond explicit input length.
+\end{theorem}
+\begin{proof}
+Over $\F_q$ define
+\[
+ U_i(X)=\sum_{a:\chi_i(a)=1}\left(1-(X-a)^{q-1}\right).
+\]
+Fermat's theorem gives $U_i(a_i)\equiv\chi_i(a_i\bmod q)\pmod q$. Its degree is at most $q-1$. Choose integer representatives for its coefficients and define the integer polynomial
+\[
+ J_s(Y)=\sum_{j=s}^{2s-1}\binom{2s-1}{j}Y^j(1-Y)^{2s-1-j}.
+\]
+If $Y\equiv0\pmod q$, every summand contains $Y^s$ and is zero modulo $q^s$. If $Y\equiv1\pmod q$, the complementary binomial sum $1-J_s(Y)$ has a factor $(1-Y)^s$ in every term and is zero modulo $q^s$. These statements hold for arbitrary integer $Y$, not only probabilities. Thus set
+\[
+ P_{i,1}=J_s(U_i(X)),\qquad P_{i,0}=1-P_{i,1},
+\]
+reduce all coefficients modulo $q^s$ into $[0,q^s-1]$, and apply Lemma~\ref{lem:polynomial}. Its degree is at most $(2s-1)(q-1)$, coefficient bit length at most $1+s\log q$, and it has precisely the required truth-projector congruence. Polynomial multiplication and modular reduction construct the coefficients in polynomial time in $q,s$. Since coefficients are nonnegative, no sign sum is necessary. The total compiled variable count is $O(qsB)$, width $\max\{k+1,3\}$, and length polynomial in $L,q,s,B$. Lemma~\ref{lem:compose} and \eqref{eq:count} finish the proof. To replace $g(CqsB)$ by $O(g(qsB))$ use the explicit definition of $g$ for fixed absolute $C$.
+\end{proof}
+\begin{remark}
+Euler's theorem would yield the nonzero-residue projector modulo $q^s$ using exponent $q^{s-1}(q-1)$. The degree of our lifted projector is only $(2s-1)(q-1)$. This is a genuine reduction in the dependence on modular precision. In fact the linear dependence on $s$ is necessary in order for an integer-polynomial projector when $q=2$: if $P(x)$ agrees modulo $2^s$ with $x\bmod 2$ for all nonnegative integers $x$, its $s$-th forward difference at zero equals $(-1)^{s-1}2^{s-1}$ modulo $2^s$ (expand the difference of $(1-(-1)^x)/2$). This is nonzero, so $\deg P\ge s$. Thus even a single parity projector has degree $\Omega(s)$, although the exact optimal degree is not asserted. The lift does not imply subexponential exact integer counting for all inputs: recovering an unrestricted $n$-bit answer via $s=\Theta(n)$ can exceed the enumeration bound.
+\end{remark}
+
+\section{Relative counting and generation}
+We now keep $q,k$ fixed and use $s=1$. The next argument needs only a modular-count oracle under additional hard constraints, and applies even if the true count is divisible by $q$.
+\begin{theorem}[Relative counting]\label{thm:approx}
+Under AF-E01 and Theorem~\ref{input:hash}, there is a randomized algorithm giving $(1\pm\eps)|S|$ with probability at least $1-\delta$ in
+\[
+ \poly(L,B,b,\eps^{-1},\log(1/\delta))\,2^{O_{k,q}(g(B))}
+\]
+bit operations on every random tape, for rational $0<\eps\le1$, $0<\delta\le1/2$ with joint encoding length $b$. If $S$ is empty it always returns zero. Nonemptiness therefore has a one-sided-error randomized algorithm. The result also holds under any prefix pins on the primary bits.
+\end{theorem}
+\begin{proof}
+Write $C=|S|$. Set $m=n+\lceil\log(4/\eps)\rceil+1$; pad every primary string with zero bits to length $m$. For a fresh pairwise-independent hash and prefix length $j\in\{0,\dots,m\}$, let $X_j$ count the members of $S$ with zero hash prefix. With $\lambda_j=C2^{-j}$, pairwise independence yields
+\[
+ \E X_j=\lambda_j,\qquad \E[X_j(X_j-1)]\le\lambda_j^2.
+\]
+A modular count query under the hash constraint returns $X_j\bmod q$. Let $p_j=\Prb(X_j\not\equiv0\pmod q)$. Since $X_j=1$ implies a nonzero residue, and a nonzero residue implies $X_j\ge1$,
+\begin{equation}\label{eq:bucket}
+ \lambda_j-\lambda_j^2\le \Prb(X_j=1)\le p_j\le\lambda_j.
+\end{equation}
+The first inequality uses $X\mathbf1_{X\ge2}\le X(X-1)$ pointwise. The zero prefix requires only an $O(m)$-gate ordinary circuit and unit pins. No extra modular gates are required.
+
+For every $j$, estimate $p_j$ by the mean $\widehat p_j$ of $R=\lceil 2^{-1} a^{-2}\ln(2(m+1)/\delta)\rceil$ independent Bernoulli trials, where $a=\eps^2/1024$. By Hoeffding and a union bound, with probability at least $1-\delta$ all estimates differ by at most $a$. Choose the largest $j$ with $\widehat p_j\ge\eps/16$; if none exists return zero; otherwise return $2^j\widehat p_j$. For $C=0$ all residues vanish exactly. If $C>0$, the integer $j_* =\lceil\log(4C/\eps)\rceil$ is in the tested range, with $\eps/8<\lambda_{j_*}\le\eps/4$. Equation~\eqref{eq:bucket} gives $p_{j_*}\ge3\eps/32$ (using the weaker non-strict lower bound). Thus the selected $j\ge j_*$ exists on the good event. We have $\lambda_j\le\eps/4$ and $\lambda_j\ge\eps/16-a\ge\eps/17$. Consequently
+\[
+ \frac{|\widehat p_j-\lambda_j|}{\lambda_j}
+ \le\lambda_j+\frac{a}{\lambda_j}
+ \le\frac{\eps}{4}+\frac{17\eps}{1024}<\eps.
+\]
+This also proves the one-sided decision statement. The number of calls is polynomial in $m,\eps^{-1},\log(1/\delta)$; each uses budget $O(B+m)$ at fixed modulus and width. The elementary bound $g(u+v)=O(g(u)+v+1)$ follows by splitting into $v\le u$ and $v>u$, using $g(v)=O(v)$ and bounded-factor growth. Hence adding $O(\log(1/\eps))$ bits to the budget is absorbed in the polynomial accuracy factor. All loops and sample counts are predetermined. Logarithms and rounding in choosing $m,R$ can use safe integer upper bounds of the same orders.
+\end{proof}
+\begin{corollary}[Almost-uniform generation]\label{cor:sample}
+For a nonempty accepted family, an algorithm with the same exponential factor and polynomial dependence on $1/\eta$ outputs a distribution on $\bits^n\cup\{\bot\}$ at total-variation distance at most $\eta$ from uniform on $S$. The algorithm may return $\bot$ with probability at most $\eta$. If the predicates are polynomial-time evaluable on fixed visible inputs (as for the graph and affine applications), invalid outputs can always be converted to $\bot$ by direct verification. Repetition until a verified valid output gives an almost-uniform sampler on $S$ with expected time of the same order.
+\end{corollary}
+\begin{proof}
+For each prefix of a candidate string, approximate the counts of its two child prefixes with relative error $\rho=\eta/(32\max(1,n))$ and failure probability $\eta/(16\max(1,n))$ per call. Choose the next bit with probability proportional to the estimates (if both zero, return $\bot$). The true conditional probability is proportional to the exact child counts. On simultaneous successful estimates at a nonempty prefix, the binary probability changes by at most $2\rho/(1-\rho)$. Round the probability to a dyadic grid of mesh at most $\rho$, costing $O(\log(1/\rho))$ fresh bits. Sequential coupling with the ideal uniform sampler bounds total variation by the sum of the per-step discrepancies and failure probabilities, less than $\eta/2$ for $0<\eta\le1$. Adaptive prefixes pose no issue because each fresh estimate has its stated guarantee conditional on the current prefix. On an empty child the true estimator always returns zero; rounding may be defined to preserve zero and one. Verification, when available, cannot increase distance to a distribution supported on $S$. For repeated verified sampling use internal error at most $\eta/4$; the success probability is at least $1-\eta/4$, and conditioning on success changes the distribution by at most an additional $\eta/4$. This proves the claimed time and distance. The $n=0$ case is a direct test.
+\end{proof}
+
+\section{Applications of the modular compiler}
+\subsection{List-permutation and connectivity gates}
+For a graph $H=(V,E)$ each vertex $v$ has a selection literal $l_v$ from an earlier wire, list $L_v\subseteq[D]$, and each edge has permutation $\pi_{uv}$ in a fixed orientation. An active label assignment uses one label $z_v\in[D]$ for selected vertices, and a fixed dummy value for unselected vertices. On a selected edge require $z_v=\pi_{uv}(z_u)$. Let $a_H$ count label assignments.
+\begin{lemma}[Component fiber structure]\label{lem:fiber}
+For each selected connected component $K$, fix a root $v_K$. A feasible labeling is uniquely determined by its root label. If $h_K$ of the $D$ root labels extend consistently and respect the lists, then $a_H=\prod_K h_K$. Here $0\le h_K\le D$ and the empty product is one. In particular for any prime $q>D$, $a_H\not\equiv0\pmod q$ if and only if the selected graph is feasible.
+\end{lemma}
+\begin{proof}
+Along any path, permutations determine the label at the endpoint from the label at the start. A spanning tree determines the entire assignment, and all remaining edges and lists are consistency tests; each root choice gives either one labeling or none. Different components are independent. Since $q>D$, each nonzero factor is a unit modulo $q$. The same argument provides a polynomial-time evaluator (try every root label in each component).
+\end{proof}
+Encode each label in $\lceil\log(D+1)\rceil$ bits with a distinguished dummy value. Forbid invalid labels, disallowed list values, and each forbidden pair on an edge, using a clause of negated matching literals guarded by the relevant selection literals. Force dummy on unselected vertices and non-dummy on selected vertices. The number of variables is $O(|V|\log(D+1))$, independent of edge density; clause width is at most $2\lceil\log(D+1)\rceil+2$. Each edge needs at most $(D+1)^2$ clauses. Hence the consistency predicate is a modular gate with $\chi(a)=\mathbf1[a\ne0]$.
+
+Connectivity can use the \emph{same} prime $q$. Compute by prefix ORs and root flags the first selected vertex (if any). Require nonempty selection. Assign each selected vertex one of $q$ colors, constrain colors equal on every selected edge, pin the root color zero and unselected vertices zero. This uses $O(|V|\log(q+1))$ bits, including the uniquely determined prefix and root flags. It has $q^{c-1}$ extensions for a nonempty selected set of $c$ components, and zero for an empty set. Its residue is one precisely for nonempty connectivity. This generalizes the parity gadget of \cite{conn}. A bounded-width hard CNF or a truth gate for such a CNF with no private variables is also allowed.
+
+\begin{corollary}[Dense graph selection and a growing alphabet]\label{cor:graphs}
+For fixed $D$ and one or a fixed number of graph gates with at most $n$ vertices each, $O(n)$ primary bits and $O(n)$ ordinary gates, the first three lines of Theorem~\ref{thm:overview} hold, with $q>D$ fixed. For a single list-permutation predicate on $n$ vertices, the growing alphabet $D=D(n)\ge2$ admits the deterministic modular bound (choose a prime $D<q<2D$)
+\[
+ \poly(L,D,n)\,2^{O\left(Dn(\log(D+1))^3
+       \frac{\log\log(Dn\log(D+1)+4)}{\sqrt{\log(Dn\log(D+1)+2)}}\right)}.
+\]
+The same exponent, up to absolute constants, suffices for relative counting with inverse-polynomial or constant accuracy and constant failure probability. In particular $D\le(\log n)^{1/2-\gamma}$ for any fixed $0<\gamma<1/2$ gives $2^{o(n)}$ time up to polynomial input factors.
+\end{corollary}
+\begin{proof}
+For fixed alphabet the graph gadgets have linear aggregate budget and constant width. Apply Theorems~\ref{thm:mod}, \ref{thm:approx} and Corollary~\ref{cor:sample}. The prime may be found by trial search and elementary primality testing in time polynomial in numeric $D$ (Bertrand's postulate). For variable $D$, the total budget is $O(n\log(D+1))$, width $O(\log(D+1))$, and $q=O(D)$. Inserting these in \eqref{eq:modtime} gives the formula. The proof of Theorem~\ref{thm:approx} with inverse-polynomial accuracy adds $O(n+\log n)$ ordinary wires and only polynomially many calls. If $D$ is at most the displayed power of $\log n$, the ratio of the exponent to $n$ is $O((\log n)^{-\gamma}(\log\log n)^4)=o(1)$. For larger $D$ no subexponential claim is made.
+\end{proof}
+
+\paragraph{Concrete families.} In particular count all $S$ such that $G[S]$ is bipartite, or such that $G[V\setminus S]$ is bipartite (odd-cycle transversals), and optionally require $G[S]$ to be connected. One can additionally impose prescribed cardinalities: sum $n$ bits by a balanced tree of binary adders using $O(n)$ gates, since at height $j$ there are $O(n/2^j)$ additions on $O(j)$-bit integers. A comparator with the desired integer adds $O(\log n)$ gates. Prescribed membership pins, dominating or independent selection (explicit clauses or CNF predicate), multiple signed-graph constraints and Boolean combinations are equally valid. A family with a negative feasibility predicate is not naturally counted by the witness CNF. For example, a proper 2-coloring count gives $2^c$ for a feasible graph with $c$ components and zero otherwise; modular or exact projection removes this multiplicity rather than approximating it.
+
+\subsection{Affine gates and nullity residues}
+Consider an explicit collection of affine equations over a fixed finite field $\F_p$ of prime order $p$ on $m$ private field variables. Each equation has at most $w$ variables for fixed $w$, and is activated by a fixed-width Boolean condition on earlier bits (or an earlier activation wire). Right-hand sides may depend on a fixed number of earlier bits. Using binary encodings and forbidden local assignments gives width $O(w\log p+1)$ and $O(m\log p)$ private bits, independent of the number of equations. Constant-width conditions can be encoded by forbidding each violating joint assignment. For fixed visible inputs, the solution count is zero or $p^d$, where $d$ is the nullity.
+\begin{corollary}[Rank and consistency predicates]\label{cor:affine}
+For fixed $p,w$, a gate may test consistency, or consistency together with any specified residue class of nullity modulo $h=\operatorname{ord}_q(p)$, for a common prime $q\ne p$. Arbitrary circuits of these gates admit the modular and relative-counting bounds with fixed-width aggregate budget. Taking $q=p$ instead gives a unique-solvability gate (the only possible nonzero residue of a consistent fiber is then $1$ when its nullity is zero).
+\end{corollary}
+\begin{proof}
+When $q\ne p$, the values $1,p,\ldots,p^{h-1}$ are distinct nonzero residues and inconsistent fibers give zero. Thus the predicate is a truth table on $\F_q$. When $q=p$, $p^d$ is nonzero modulo $p$ exactly for $d=0$. Apply Theorems~\ref{thm:mod} and \ref{thm:approx}. No arbitrary-width row equations are implied without paying their encoding cost.
+\end{proof}
+
+\section{Exact integer projection by component polynomials}
+The modular theorem only supplies residues and randomized approximation for unrestricted fibers. We now develop an exact integer method for graph gates. The signed selector below is the same elementary mechanism as in the preceding ProveIt connectivity paper; the new component factor is the ordered-tuple polynomial.
+\begin{lemma}[Signed selector]\label{lem:selector}
+Suppose an active gadget on fixed inputs has signed count $A$ and an inactive gadget has one extension of sign $+1$. Guess output $b$ and active bit $a$, impose $b\Rightarrow a$, and multiply the sign by $(-1)^{a(1-b)}$. For fixed $b$, the signed counts are $A$ for $b=1$ and $1-A$ for $b=0$.
+\end{lemma}
+\begin{proof}
+If $b=1$ only the active choice is allowed. For $b=0$ the inactive choice contributes one and the active choice contributes $-A$. The sign can be computed by ordinary Boolean gates. If the active gadget itself has auxiliary sign bits, XOR them with the selector sign.
+\end{proof}
+
+\subsection{An ordered-tuple palette}
+Fix a global alphabet bound $D\ge2$, put $J=D!$, and define for $1\le j\le D$
+\[
+ W_j(T)=\begin{cases}
+  (J^2/j!)T^2,&j\text{ odd},\\
+  (J/j!)T,&j\text{ even}.
+ \end{cases}
+\]
+All coefficients are nonnegative integers. At the common rational point $T_0=-1/J$, $W_j(T_0)=(-1)^{j+1}/j!$. For an integer $h\in[0,D]$ let $(h)_j=h(h-1)\cdots(h-j+1)$, interpreted as zero for $j>h$, and define
+\begin{equation}\label{eq:Q}
+ Q_h(T)=\sum_{j=1}^D(h)_j W_j(T).
+\end{equation}
+This polynomial has degree at most two, even when $D$ is large, and
+\begin{equation}\label{eq:Qeval}
+ Q_h(T_0)=\sum_{j=1}^{h}(-1)^{j+1}\binom hj=\mathbf1[h>0].
+\end{equation}
+The binomial identity is simply $(1-1)^h=0$ for $h>0$.
+
+\begin{lemma}[Palette count for a permutation gate]\label{lem:palette}
+For fixed visible selections and a positive integer $T$, there is an explicit CNF with $O_D(|V|(1+\log(T+1)))$ private bits and constant width depending only on $D$, whose exact count is
+\[
+ A_H(T)=\prod_K Q_{h_K}(T),
+\]
+where $h_K$ is as in Lemma~\ref{lem:fiber}. Its length is polynomial in the graph input and $\log(T+1)$ for fixed $D$. Thus $A_H(T)$ is a polynomial of degree at most twice the number of selected components, and $A_H(T_0)$ is exactly the feasibility bit.
+\end{lemma}
+\begin{proof}
+For each selected vertex store $j\in[1,D]$, an ordered tuple of $j$ distinct labels in $[D]$ (padded by fixed zeros up to length $D$), and a binary palette index $r\in[0,W_j(T)-1]$. Each tuple coordinate must obey the vertex list. On an edge between selected vertices require equal $j$, coordinatewise permutation transport, and equal palette index. Unselected vertices have a unique dummy state. For a fixed component and a fixed $j$, the ordered root tuple can be any ordered $j$-tuple of distinct feasible singleton root labels. Conversely a consistent ordered tuple gives a feasible singleton labeling in each coordinate. There are exactly $(h_K)_j$ choices, each uniquely transported around the graph. The common palette index has exactly $W_j(T)$ choices. Components are independent, giving the asserted product.
+
+The local tuple state has constant bit length for fixed $D$, so its constraints and pairwise edge transport can be encoded by forbidden patterns of constant width. Palette indices need $O_D(1+\log(T+1))$ bits. For each vertex use ordinary ripple comparators against the $D$ possible bounds (with all comparator gates uniquely extended), and conditional implications from its tuple length; this needs $O_D(1+\log(T+1))$ gates per vertex, \emph{not per edge}. Guarded bitwise equalities on each selected edge have constant width. No auxiliary bits per edge are required. The component factor has degree at most two and \eqref{eq:Qeval} yields the last claim.
+\end{proof}
+\begin{remark}[Why ordered tuples are essential]
+It is not enough to propagate unordered subsets of labels. In a triangle whose every edge swaps two labels, the subset containing both labels is invariant under the cycle permutation, although no singleton labeling is feasible. Coordinatewise propagation forces every chosen label to be fixed by all cycle constraints, and the factorial in $W_j(T_0)$ removes ordering multiplicities without choosing a canonical root.
+\end{remark}
+
+\subsection{Combining exact connectivity and feasibility}
+At a positive integer $T$ use $JT+1$ colors in the rooted connectivity gadget (root color zero and all unselected colors zero). For nonempty selected sets the count is $(JT+1)^{c-1}$; for empty sets it is zero. The degree is at most $c-1$, and at $T_0=-1/J$ the value is exactly the connectivity bit, including the case $c=1$ where the polynomial is identically one. Binary color indices and comparators cost $O_D(|V|(1+\log(T+1)))$ bits, while edge equalities are guarded bitwise clauses. The prefix root flags use only $O(|V|)$ bits. As before, bounded-width CNF truth predicates can use an active formula with no extra witnesses, and a signed selector for its complement.
+
+\begin{theorem}[Exact counting with bounded aggregate component number]\label{thm:exact}
+Fix $D$ and the width of ordinary hard CNF predicates. Consider an acyclic circuit of list-permutation gates, connectivity gates, ordinary gates and bounded-width CNF truth predicates. The graph gates have explicit base graphs and vertex-selection literals of earlier wires. Put $B=2+n+h+r+\sum_i |V(H_i)|$, where $h$ is the number of ordinary gates and $r$ counts all nonordinary gates. Suppose supplied integers $a_i\le |V(H_i)|$ bound the number of components of every induced subgraph of $H_i$, and put $A=\sum_i a_i$ (zero is allowed for an empty graph). Then the exact number of accepted primary assignments can be computed deterministically in
+\begin{equation}\label{eq:exact}
+ \poly(L,B)\,2^{O_D(g(B)(1+\log(A+2)))}.
+\end{equation}
+One may always use $a_i=|V(H_i)|$, but the improvement requires small $A$; for example a supplied upper bound on the independence number of each base graph is sufficient. The bound is uniform under the promise on the $a_i$.
+\end{theorem}
+\begin{proof}
+For each integer $T=1,2,\ldots,2A+1$, replace each graph predicate by the signed selector of Lemma~\ref{lem:selector} with active gadget of Lemma~\ref{lem:palette} or the rooted connectivity palette. Include $(b\Rightarrow a)$, guard all active constraints with $a$, and force private bits to a designated dummy assignment when inactive; for ordinary helper circuits one may instead guard their equivalence clauses and pin all their private wires. Inactive gadgets then have exactly one extension. The single extra guard raises the width by at most one. Use the signed selector for the CNF truth gates, too, and compute the XOR of all selector signs. For fixed primary and guessed visible wires, the total signed count is a product of factors $A_i(T)$ or $1-A_i(T)$, or constant truth factors. Summing over visible assignments subject to the hard constraints produces a single polynomial $P(T)$ of degree at most $2A$. This conclusion does not require the guessed visible outputs to be correct at the integer evaluation points. The component bounds hold for \emph{every} selection, including those obtained from arbitrary guessed outputs. Ordinary gates uniquely determine their values. At $T=T_0$, Lemma~\ref{lem:compose} shows $P(T_0)$ equals the exact projected count.
+
+At each evaluation, take two exact CNF counts for the global sign bit. The number of variables is $O_D(B(1+\log(A+2)))$, the width is constant and the length polynomial in $L,B$. Since $A\le B$, $g(C B(1+\log(A+2)))=O_C(g(B)(1+\log(A+2)))$: the logarithms of the two arguments are comparable. Exact Lagrange interpolation at $T_0$ uses $2A+1\le2B+1$ evaluations; their integer lengths are bounded by the compiled variable count plus one, and the products of integer differences and denominators have bit lengths $O_D(A\log(A+2))$. Hence the rational arithmetic is polynomial in $L,B$ and the result is an integer. A graph of $c$ components contains an independent set of size $c$ (choose one vertex per component), so $\alpha(H_i)$ is an admissible bound. This proves \eqref{eq:exact}.
+\end{proof}
+
+\begin{corollary}[Typical dense graphs]\label{cor:random}
+For fixed edge density $p_0\in(0,1)$, a graph $G\sim G(n,p_0)$ has, with probability tending to one, an exact deterministic algorithm for the projected graph counts of Theorem~\ref{thm:overview} with time $\poly(L)2^{O(n(\log\log n)^2/\sqrt{\log n})}$, for arbitrary edge permutations and vertex lists on that graph. More precisely, there is an always-correct algorithm whose stated bound holds with high probability over $G$, using direct enumeration as a fallback.
+\end{corollary}
+\begin{proof}
+For $a=\lceil K\log n\rceil$ and sufficiently large constant $K=K(p_0)$,
+\[
+ \Prb(\alpha(G)\ge a)\le\binom na(1-p_0)^{\binom a2}=2^{-\Omega((\log n)^2)}.
+\]
+The bound $\alpha(G)<a$ can itself be checked by examining all $a$-subsets, in $2^{O((\log n)^2)}$ time. On success use $a$ as the component bound for each of a fixed number of gates on this graph. Otherwise enumerate primary assignments and directly evaluate the graph predicates. The fast branch has the claimed time by Theorem~\ref{thm:exact}. The result is a high-probability input-class guarantee, not an expected running-time bound over the graph distribution.
+\end{proof}
+
+\section{Exact counting via canonical roots in induced-path-free graphs}
+The palette construction is useful when the number of components is small. A different exact signed construction handles arbitrarily many small or short-diameter components without any palette.
+\begin{lemma}[Canonical root truth gadget]\label{lem:roots}
+Fix $t\ge3$ and suppose $H$ has no induced path on $t$ vertices. For every selected vertex $v$, the predicate ``$v$ is the least-indexed vertex of its selected component'' has a CNF truth description of width at most $t-1$ on the selection literals alone. The predicate is false for an unselected vertex. Its explicit length, summed over all vertices, is $|V|^{O(t)}$.
+\end{lemma}
+\begin{proof}
+A shortest path in an induced selected graph is induced also in the base graph, because a chord would shorten it. Every selected connected component has diameter at most $t-2$. Let the CNF consist of the unit $l_v$ and, for every simple path of length between one and $t-2$ from $v$ to a smaller-index vertex, the clause $\bigvee_{w\text{ on path}}\neg l_w$. If any smaller vertex lies in the selected component, a shortest path of this kind has every vertex selected and violates its clause. Conversely a violated path clause exhibits such a smaller vertex. Thus the formula is exactly the desired root predicate. Enumerating paths of constant maximum length has the stated polynomial cost.
+\end{proof}
+
+\begin{theorem}[Exact projected counting on $P_t$-free graphs]\label{thm:path}
+Fix $D,t$ and hard clause width. In the setting of Theorem~\ref{thm:exact}, if every base graph is induced-$P_t$-free, the exact projected count is computable deterministically in
+\[
+ \poly_{D,t}(L,B)\,2^{O_{D,t}(g(B))}
+\]
+bit time. There is no restriction on independence number or edge density. The input promise can be checked in polynomial time for fixed $t$.
+\end{theorem}
+\begin{proof}
+For each vertex introduce a guessed root bit and enforce its truth by the signed selector applied to the root CNF in Lemma~\ref{lem:roots}. This CNF has no hidden variables, and its active count is one if true, zero otherwise. By Lemma~\ref{lem:compose}, the signed root factors annihilate every incorrect root assignment in the total sum. Root truth gadgets share only visible wires, and use $O(1)$ private bits per vertex despite the potentially dense clause list.
+
+For an active list-permutation predicate, use the same ordered distinct tuples as in Lemma~\ref{lem:palette}, but omit all palette indices. At each vertex flagged as root, require the tuple to be in increasing numeric order, and multiply the sign by $(-1)^{j+1}$ at this root. With correct root flags every selected component has exactly one root. For a component with $h$ feasible root labels, the number of sorted root tuples of length $j$ is $\binom hj$ and transport is unique. Its signed count is therefore
+\[
+ \sum_{j=1}^{h}(-1)^{j+1}\binom hj=\mathbf1[h>0].
+\]
+Products over components give exactly the consistency bit, including the empty selection. The signed selector realizes either value of the outer gate. Root flags can be compiled separately from the outer selector: even when the tuple gadget is inactive the root factors project to a unique correct visible root assignment, and the inactive tuple has one extension. The local sign for root tuple parity is gated by activity. This avoids any dependence of the root projector on private tuple variables.
+
+For a connectivity gate, the correct root flags determine connectivity by the requirement that exactly one root be present. An ordinary linear-size circuit can maintain two prefix flags (at least one and at least two roots so far); the final output is the first flag and the negation of the second. This computes the exact-one predicate for all guessed root assignments, without imposing a hard exclusion on the case of output zero. Signed root projection then removes incorrect flags. For the hard CNF predicates, use the same signed selector as before. All local tuple conditions have constant-width truth-table encodings since $D$ is fixed. Total variable count is $O_{D,t}(B)$, width constant, and length polynomial in $L,B$; the global XOR of signs is linear in the number of local signs. Two exact counts of the compiled CNF give the desired integer, by the multiplication argument of Lemma~\ref{lem:compose}. To check the graph promise, enumerate all ordered $t$-tuples and test whether their induced edges form a path, in polynomial time for fixed $t$.
+\end{proof}
+
+\subsection{Growing alphabets and sparse input refinements}
+The exact constructions can also be kept uniform in the alphabet size. This is useful because a direct constant-width table of complete tuple states would have size exponential in $D$.
+\begin{theorem}[Uniform exact graph bound for growing alphabets]\label{thm:growexact}
+In Theorem~\ref{thm:exact}, let $D\ge2$ vary, with explicit lists and permutations. Write
+\[
+ N_* = B\bigl(D\log(D+1)+1+\log(A+2)\bigr).
+\]
+The exact projected count takes deterministic bit time
+\[
+ \poly(L,B,D)\,2^{O((k_0+\log(D+1))^2g(N_*))},
+\]
+where $k_0$ is the maximum width of the other hard or truth-predicate clauses, and the exponent constant is absolute. For the induced-$P_t$-free construction one may instead take $N_*=B(D\log(D+1)+1)$ and replace $k_0$ by $\max(k_0,t)$, with an extra $B^{O(t)}$ construction factor. In particular for a fixed number of $n$-vertex graphs with $B=O(n)$, fixed hard width, and either $A=O(\log n)$ or fixed $t$, exact counting remains subexponential for every $D\le(\log n)^{1/2-\gamma}$ with fixed $0<\gamma<1/2$.
+\end{theorem}
+\begin{proof}
+For each vertex use a one-hot length selector $j\in\{0,\ldots,D\}$, with $j=0$ exactly when the vertex is unselected. Suffix ORs give uniquely determined activation bits for tuple coordinates $i\le j$. Each of the $D$ coordinates uses $\lceil\log(D+1)\rceil$ bits for a label or dummy zero. Forbid each out-of-list active label and pin inactive coordinates to zero. For each pair of coordinates, forbid equality to a nonzero label; these pattern clauses have width at most $2\lceil\log(D+1)\rceil$. On each selected edge, equate the length flags and impose permutation transport independently on each coordinate by forbidding bad label pairs, extending the permutation to fix zero. All these clauses have width $O(\log(D+1))$ and number polynomial in $D$ and graph size; no variables per edge or per forbidden pattern are necessary.
+
+At an integer palette evaluation, $W_j(T)$ has bit length $O(D\log(D+1)+\log(T+1))$ since $J=D!$. Use a common binary threshold register per vertex, fix its bits by implications from the one-hot length selector, and use a single ordinary ripple comparator. This avoids $D$ separate comparators. Force the palette index zero at unselected vertices. Edge equalities of palette bits cost clauses but not variables. The connectivity palette $JT+1$ has the same bit-length bound. Thus the number of variables is $O(N_*)$, the width is $O(k_0+\log(D+1))$, and all construction and interpolation arithmetic is polynomial in $L,B,D$ (the denominator bit lengths additionally include $O(A D\log(D+1))$). Apply AF-E01. In the rooted version, sorted order at a root is enforced by forbidding nonincreasing pairs of consecutive active coordinates; there are polynomially many forbidden patterns. The sign at the root is determined by the parity of the one-hot length. There is no palette register. Lemma~\ref{lem:roots} supplies the only additional width and enumeration cost. For the final asymptotic claim, $N_*=O(n(D\log(D+1)+\log\log n+1))$ and the exponent divided by $n$ tends to zero just as in Corollary~\ref{cor:graphs}.
+\end{proof}
+
+\begin{corollary}[Linear clause density]\label{cor:sparse}
+For fixed $D,q$ and fixed hard width, if the aggregate edge count and the aggregate number of other input clauses are $O(B)$, the modular algorithm at fixed precision and the relative counter have exponential factor $2^{O(B/\sqrt{\log(B+2)})}$, instead of $2^{O(g(B))}$. The palette algorithm under the same density condition has factor $2^{O(B(1+\log(A+2))/\sqrt{\log(B+2)})}$. The canonical-root method also has the first, sharper factor if the base graphs have fixed maximum degree and fixed induced-path exclusion.
+\end{corollary}
+\begin{proof}
+With fixed alphabet, modulus and precision, each edge or input clause expands into only a constant number of clauses, apart from palette equality clauses, which use $O(1+\log(A+2))$ bits each. All gate-equivalence clauses have the same order as the variable budget; all selectors of fixed length have constant cost. Prefix and exact-one root circuits have linear size. In the rooted case, fixed maximum degree and fixed path length give $O(1)$ paths per starting vertex. Thus the normalized clause count is $O(B)$ or $O(B(1+\log(A+2)))$ respectively. Use the first term of AF-E01, noting $x/\sqrt{\log(x+2)}=O(U/\sqrt{\log(U+2)})$ for $2\le x\le O(U)$. Hash circuits add only $O(B+\log(1/\eps))$ clauses, and the accuracy-dependent part of the bound is absorbed as before. Normalization and small instances are handled as in Section~2.
+\end{proof}
+
+\paragraph{Exact sampling and ranking.} Whenever an exact integer-counting result applies, adding primary-bit pins preserves its hypotheses and increases length only polynomially. Counts of the two prefix children therefore give exact lexicographic ranking and unranking of accepted strings in $O(n)$ count calls. Draw an exactly uniform integer in $[0,|S|-1]$ by rejection from $\lceil\log |S|\rceil$ random bits (expected fewer than two trials when $|S|>1$), and unrank it. This is an exactly uniform sampler with expected time of the same exponential order, for nonempty families. No randomized approximate-counting input is needed in these exact regimes.
+
+\section{An exact algebraic variant: bounded affine fibers}
+There is an analogous exact projection for affine gates without a component structure if the dimension of any nonempty fiber is small.
+\begin{theorem}[Exact affine consistency with bounded nullity]\label{thm:affineexact}
+Fix prime $p$ and fixed local equation width. In a circuit of the affine consistency gates from Corollary~\ref{cor:affine}, suppose a supplied bound $r_i\le m_i$ holds on the nullity of every consistent affine system at gate $i$, for all earlier wire assignments. Set $r=\max_i r_i$ (zero for no gates), and let $B$ be the original Boolean variable budget including binary field encodings, gate outputs and ordinary gates. Then exact integer projected counting takes deterministic time
+\[
+ \poly(L,B)\,2^{O_p(g((r+1)B))},
+\]
+where the exponent constant also depends on the fixed equation width. In particular constant nullity gives the original $g(B)$ scale, and $r=o(\sqrt{\log B}/\log\log B)$ gives a subexponential bound in $B$.
+\end{theorem}
+\begin{proof}
+For gate $i$ the possible counts are $0,p^0,\ldots,p^{r_i}$. Put $D_i=p^{r_i(r_i+1)/2}$ and
+\[
+ P_{i,0}(X)=\prod_{j=0}^{r_i}(p^j-X),\qquad
+ P_{i,1}(X)=D_i-P_{i,0}(X).
+\]
+The pair is exactly $D_i$ times the two truth projectors on all possible counts. The degree is $r_i+1$, and coefficient magnitudes have binary lengths $O((r_i+1)^2\log p)$, since the sum of absolute coefficients of the product is $\prod_{j=0}^{r_i}(p^j+1)\le2^{r_i+1}D_i$. Lemma~\ref{lem:polynomial} gives local signed CNFs with $O((r_i+1)(t_i+1)+(r_i+1)^2\log p)$ bits. For $m_i\ge1$, $r_i\le m_i$ and $t_i=m_i\lceil\log p\rceil$, so the budget is $O_p((r_i+1)(t_i+1))$. For $m_i=0$ it is constant. Summing, the compiled budget is $O_p((r+1)B)$. Divide the global signed count by $\prod_iD_i$ using Lemma~\ref{lem:compose}; its denominator bit length is polynomial in $B$. Equation~\eqref{eq:count} gives the claimed bound. Because $r\le B$, the logarithms of $(r+1)B$ and $B$ are comparable, and the stated condition on $r$ makes the exponent $o(B)$.
+\end{proof}
+
+\section{Verification, limitations, and further questions}
+The accompanying Python code checks polynomial identities, builds the modular polynomial CNF gadget and counts tiny examples using a reference exact counter, tests the ordered-tuple multiplicity against explicit transport on cyclic graphs, tests both exact graph methods, and evaluates interpolated signed counts for joint graph predicates on small graphs. These are finite regression tests, not proofs of asymptotic running time. The mathematical proof is the construction above together with the imported AF-E01 and hashing theorems. The source statements and blob IDs are recorded in the provenance file. No new Lean development or independent verification of AF-E01 is claimed.
+
+The principal limitations are: (i) all modular gates use a common prime and bounded local clause width, with explicit clauses; (ii) relative counting is randomized, and the generic modular predicate need not itself be efficiently checkable for verification of a sampled assignment; (iii) general exact integer counting is not implied by small-prime residues; (iv) the exact graph algorithms need a component-number bound or an induced-path restriction, or may be slower than enumeration; (v) this is not an algorithm for arbitrary fixed-alphabet CSPs: e.g. general three-coloring constraints are not edge permutations and their fibers can have uncontrolled prime divisors; (vi) the constants hidden in AF-E01 need not yield useful finite-size performance. All time bounds are conditional on the stipulated catalogued results, with no claim of a matching lower bound. We have not proved that every result here is previously unpublished.
+
+\paragraph{Further research questions.} Can the palette projection be evaluated at its negative rational target using signed local constraints with no root or independence restriction? Can arbitrary dense graph projected counting be exact at $2^{o(n)}$ time? Can a different, non-polynomial-in-fiber-count encoding improve the linear precision cost (the polynomial degree itself cannot be logarithmic, by the parity lower bound)? Which other constraint languages have all nonempty fiber sizes in a multiplicative monoid avoiding a fixed prime? Can root certificates with substantially smaller aggregate variable budgets be constructed in graphs of unbounded induced diameter? Finally, can linear-size hashing be derandomized in this model or can a deterministic relative counter exploit the stronger AF-E01 machine structure?
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorem catalog}, main branch, inspected December 2, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{web} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{afe} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, AF-E01, catalog statement. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{ProveIt web entry}. Pinned upstream statement: \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{MainResults.lean}.
+\bibitem{eth} OpenAI, \emph{The Exponential Time Hypothesis is False}, family 378, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/378-disproof-of-the-exponential-time}{web entry}; upstream snapshot 3344da59991ed94f9ba711217b29c1d760badfa6. Related, not needed as an additional premise.
+\bibitem{conn} ProveIt research package, \emph{Counting with Connectivity Gates at the New \#SAT Scale}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/connectivity_complexity_breakthrough/paper.tex}{Source paper}.
+\bibitem{hashconn} ProveIt research package, \emph{Removing the Exponent Loss in Connected-Subset Counting}, December 2, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/complexity_transfers_2026-12-02/linear_hash_connectivity.tex}{Source paper}.
+\bibitem{ikos} Y.~Ishai, E.~Kushilevitz, R.~Ostrovsky, A.~Sahai. Cryptography with constant computational overhead. STOC 2008, pp.~433--442. \href{https://doi.org/10.1145/1374376.1374438}{DOI: 10.1145/1374376.1374438}.
+\end{thebibliography}
+\end{document}

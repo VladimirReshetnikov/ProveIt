@@ -1,0 +1,426 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,xcolor}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Three conditional advances in asymptotic complexity}
+\fancyhead[R]{\small Research overview}
+\fancyfoot[C]{\thepage}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\m}{\mathfrak m}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\hypersetup{pdftitle={Three conditional advances in asymptotic complexity},pdfauthor={Research prepared for Vladimir Reshetnikov}}
+\title{\vspace{-9mm}\textbf{Three conditional advances\\in asymptotic complexity}\\[5pt]
+\large Research derived from the ProveIt theorem collection}
+\author{Prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Main result.}
+Under the stipulated counting and quantum-energy theorems, the maximum-degree
+restriction can be removed from subexponential approximation of sparse
+two-body quantum ground energies. For fixed accuracy, the resulting
+deterministic bit-time bound is
+\[
+ (L+n)^{O_{C,\eps}(1)}
+ 2^{O_{C,\eps}\left(n\,\frac{\log\log\log n}{\log\log n}\right)}.
+\]
+Here $n$ is the number of qubits and $L$ is the binary input length.
+Two companion papers establish sharp one-output lower bounds and explicit
+commutative algebras with easy unary operations but hard multiplication.
+
+\section*{What is proved}
+\renewcommand{\arraystretch}{1.23}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}
+>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+Direction & New conclusion under the accepted inputs\\
+\midrule
+Quantum algorithms &
+Every two-local $n$-qubit Hamiltonian with $O(n)$ bounded-norm terms
+has a deterministic certified ground-energy interval of width $\eps n$,
+in the time above, with arbitrary maximum degree. A sampling corollary
+handles general weighted inputs at error $\eps\sum_e\norm{h_e}$.\\
+One scalar coefficient &
+Computing $[t^N]A(t)^3$ has optimal logarithmic exponent $1/2$ outside
+characteristics two and three, linear complexity in characteristic two,
+and constant complexity in characteristic three. A broader real
+quadratic threshold survives arbitrary fixed-arity $C^2$ primitives
+and regular implicit computation.\\
+Commutative algebras &
+In characteristic two, two explicit algebra structures on the same
+$F^D$ have exactly the same one-element polynomial and rational maps,
+yet their binary products cost $O(D)$ versus exact exponent $9/8$.
+Their normalized unit groups are polynomially isomorphic to addition.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Accepted inputs and provenance}
+All claims in the supplied repository are accepted as requested.
+The new arguments use a small, explicit subset of those claims:
+AF-E01 exact Boolean counting; the bounded-degree quantum-energy
+construction; web family 379.4 on formal convolution and robust Fourier
+lower bounds; and family 379.6 with its all-field rectangular
+matrix-multiplication interface.
+
+The entire dependency ledger is pinned to commit
+\begin{center}
+\small\texttt{e5cf580f3f474a983f3c1122c8a5af9cac276b42}.
+\end{center}
+The archive records exact source paths, links, Git blob identifiers and
+SHA-256 hashes. Each paper separates accepted inputs from its new proofs.
+These are conditional research deductions, with novelty assessed against
+the inspected catalog and targeted literature. They are not a certification
+of worldwide priority or a new formal verification of the imported results.
+
+\noindent\textbf{Reading order:}
+this overview, followed by the quantum, scalar-coefficient and local-algebra
+manuscripts. Those three papers contain the complete proofs.
+
+\clearpage
+\section*{1. Quantum energy approximation without a degree bound}
+
+\paragraph{The theorem.}
+Fix $C\ge1$ and rational $\eps>0$. Let
+$H=\sum_{e=1}^m h_e$ be a two-local Hamiltonian on $n$ qubits,
+with Gaussian-rational entries, $m\le Cn$ and $\norm{h_e}\le1$.
+The algorithm returns rational numbers
+\[
+ L_H\le E_0(H)\le U_H,\qquad U_H-L_H\le\eps n,
+\]
+with no maximum-degree assumption. Its time is the explicit bound on
+page one, hence $2^{o(n)}$ for polynomial-length inputs.
+Constants depend on fixed $C,\eps$; they are not practical constants.
+
+\paragraph{Why the extension requires work.}
+A sparse interaction graph can still have vertices incident to a linear
+number of terms. Removing every such interaction may lose linear energy
+with an uncontrolled constant. The proof instead separates a small
+subsystem of highly connected qubits while retaining all quantum
+correlations within that subsystem.
+
+\paragraph{Degree gaps.}
+First expand local terms in Pauli matrices, increasing $C$ by at most a
+fixed factor. For fixed large constants $A,R,J$ determined by $C,\eps$,
+inspect the degree ranges $[DR^j,DR^{j+1})$, $0\le j<J$.
+Because the total incidence is at most $2Cn$, one range carries only
+$O(\eps n)$ incidence. Delete its incident terms.
+The remaining hubs number
+$h\le2Cn/(DR^{j+1})$; each remaining light qubit has degree below $DR^j$.
+
+\paragraph{Asymmetric information rounding.}
+Let $A_H$ denote the entire hub subsystem. A six-outcome Pauli measurement
+on a light qubit $v$ obeys
+\[
+ \norm{\rho_{A_Hv}-\rho_{A_H}\otimes\rho_v}_1
+ \le 3\sqrt{2I(A_H:Y_v)}.
+\]
+The chain rule and Holevo bound limit the total information revealed by
+measurements on distinct light qubits to $h\log2$. After fewer than
+$Ah$ suitably selected measurements, all remaining single-qubit
+correlations are small on average. Delete the measured qubits' incident
+terms. A product state across \emph{whole hubs versus whole remaining
+lights} then approximates the energy, with error controlled by
+\[
+ 3W\sqrt{2h\log2/(Ah)}.
+\]
+Here $W$ is the total crossing interaction norm. The chosen degree gap
+also makes deleting $Ah$ light qubits inexpensive. The argument proves
+existence; enumeration supplies the unknown deleted set.
+
+\paragraph{A finite moment net and a small semidefinite program.}
+Only $3h$ one-qubit Pauli expectations of the hubs enter cross interactions.
+For a grid vector $y$, replace those expectations in the light Hamiltonian,
+obtaining $K_B(y)$, and solve
+\[
+ a(y)=\min_{\rho\succeq0,\ \Tr\rho=1}
+ \left(\Tr(K_A\rho)+W\max_i|\Tr(\sigma_i\rho)-y_i|\right).
+\]
+The matrix dimension is $2^h$. The maximum-coordinate penalty makes the
+grid mesh a constant independent of $h$. It also permits unrealizable
+grid vectors without an exact quantum-marginal feasibility oracle.
+If the mesh is $\eta$,
+\[
+ E_{\rm prod}(K)\le\min_y\{a(y)+E_0(K_B(y))\}
+ \le E_{\rm prod}(K)+2W\eta.
+\]
+All light instances have the controlled maximum degree needed by the
+accepted solver. Rational weak SDP optimization, with explicit
+feasibility repair, provides certified upper values.
+
+\paragraph{Where the explicit exponent comes from.}
+Tracking the source's order-two product formula yields counting instances
+of size
+\[
+ S\le K_a N(d+1)^4 4^d
+\]
+at fixed accuracy $a$ and variable light degree $d$.
+Choose $D=\Theta_{C,\eps}(\log\log n)$ small enough that
+$d\le(\log_2\log_2 n)/32$. Counting then costs
+$2^{O(n/(\log n)^{3/8})}$.
+Enumerating $O(n/\log\log n)$ deleted qubits dominates, with exponent
+$O(n\log\log\log n/\log\log n)$. The full paper also gives an independent
+uniform-dovetail argument requiring only an effective fixed-degree solver.
+
+\clearpage
+\section*{2. One coefficient can retain full Fourier complexity}
+
+\paragraph{A characteristic trichotomy.}
+For $A(t)=\sum_{i=0}^N a_it^i$, consider the single scalar
+\[
+ P_N(a_0,\ldots,a_N)=[t^N]A(t)^3.
+\]
+Count all binary scalar arithmetic gates, including additions and
+constant multiplications. Rational circuits compute formal identities.
+Under the accepted convolution theorem:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Characteristic & Complexity of this one output\\
+\midrule
+Different from $2,3$ &
+$\Omega(N\sqrt{\log N})$ and
+$O_\delta(N(\log N)^{1/2+\delta})$ for every $\delta>0$\\
+$2$ & $\Theta(N)$\\
+$3$ & $O(1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The upper bound permits an arbitrarily small logarithmic exponent slack;
+an endpoint $\Theta(N\sqrt{\log N})$ claim is not made.
+Even a nonzero weighted sum of $J$ independent such scalar targets
+requires $\Omega(JN\sqrt{\log N})$ outside characteristics two and three.
+
+\paragraph{The reduction hidden in a cubic coefficient.}
+Let $m=\lfloor N/2\rfloor+1$ and $r=N-2m+2\in\{0,1\}$.
+Evaluate a circuit in the constant-dimensional truncated algebra
+$F[u,v,w]/(u^2,v^2,w^2)$ under the substitution
+\[
+ A(t)=B(t)+uU(t)+vV(t)+w t^rW(t).
+\]
+Its $uvw$ component is
+$6[t^{2m-2}]U(t)V(t)W(t)$, independent of the base $B$.
+Reverse differentiation with respect to the coefficients of $W$
+recovers every coefficient of $UV$ at constant-factor overhead.
+A generic base avoids intermediate denominator poles in rational circuits.
+The source convolution lower bound therefore transfers to the single output.
+
+Frobenius explains the other two cases exactly:
+\[
+ \operatorname{char}F=2:\quad
+ P_N=\sum_{j=0}^{\lfloor N/2\rfloor}a_j^2a_{N-2j},
+ \qquad
+ \operatorname{char}F=3:\quad
+ P_N=\begin{cases}a_{N/3}^3&3\mid N,\\0&3\nmid N.\end{cases}
+\]
+
+\paragraph{A broader quadratic threshold over the reals.}
+Fix a real formal series $f(c+x)=\sum_{k\ge0}b_kx^k$ and let
+$A(t)=\sum_{i=1}^Na_it^i$. For
+$F_{f,N}=[t^N]f(c+A(t))$, an affine germ costs $O(1)$; a genuinely
+quadratic germ costs $\Theta(N)$; any nonzero $b_d$ with fixed $d\ge3$
+forces $\Omega_f(N\sqrt{\log N})$.
+The lower bound holds on every nonempty open input patch, for fixed-arity
+$C^2$ primitives and regular implicit networks with invertible state Jacobian.
+
+The Hessian has Hankel form
+$H_{ij}=[t^{N-i-j}]f''(c+A(t))$.
+A triangular coefficient map gives a real-open family of its free tail
+parameters. Its complex Zariski closure therefore includes a chirp matrix
+\[
+ H_{ij}=q^{(i+j)^2}=q^{i^2}(q^2)^{ij}q^{j^2},
+\]
+which is a Fourier transform up to diagonal scaling. Hessian-vector
+computation has only linear overhead; in the implicit model it is
+represented by two uniquely solvable sparse feedback systems. The robust
+Fourier lower bound then applies.
+
+\paragraph{Consequences and the cost model.}
+Newton doubling supplies matching logarithmic-exponent upper bounds for
+fixed polynomials, rational functions, exponentials, logarithms and powers
+where their chosen germs exist. Examples include one reciprocal-series
+coefficient, one recurrence value, and one cumulant from the first $N$
+moments, even with a probability-measure promise on $[0,1]$.
+This is exact operation complexity. If all affine operations are free,
+the cubic uses only $O(N)$ nonscalar multiplications over infinite fields;
+the superlinear lower bound concerns total work.
+
+\clearpage
+\section*{3. Hard multiplication invisible to one-element calculations}
+
+\paragraph{The algebra.}
+Over any field $F$, define
+\[
+ \A_{p,q,r}=F\oplus F^{p\times q}\oplus F^{q\times r}
+                  \oplus F^{p\times r},
+ \qquad D=1+pq+qr+pr,
+\]
+with multiplication
+\[
+\begin{split}
+ (a,X,Y,Z)(b,X',Y',Z')
+ =\bigl(&ab,\ aX'+bX,\ aY'+bY,\\
+        &aZ'+bZ+XY'+X'Y\bigr).
+\end{split}
+\]
+It is commutative, associative and local. The radical
+$\m=0\oplus F^{p\times q}\oplus F^{q\times r}\oplus F^{p\times r}$
+satisfies $\m^3=0$ and has residue field $F$. Products of two radical
+elements land in the last summand, which annihilates the radical.
+This proves associativity without any noncommutative algebra structure.
+
+\paragraph{Exact multiplication exponent.}
+Two rectangular matrix products and $O(D)$ additional work give an upper
+bound. Conversely, multiplying $(0,X,0,0)$ by $(0,0,Y,0)$ outputs $XY$
+in the last coordinate block. Rational circuits obey the same lower bound
+after second-order coefficient extraction at a regular generic base.
+Under the square matrix exponent $9/4$, the case $p=q=r=n$ therefore has
+exact exponent $9/8$ in $D=3n^2+1$.
+
+\paragraph{All unary functional calculus collapses in characteristic two.}
+For $u\in\m$, one has $u^2=(0,0,0,2XY)$. In characteristic two every
+individual radical element therefore squares to zero, even though
+$\m^2\ne0$. Thus
+\[
+ f(a1+u)=f(a)1+f'(a)u
+\]
+for every polynomial or defined rational function $f$.
+A supplied polynomial of degree $d$ costs $O(D+d)$ to evaluate;
+a fixed rational function costs $O(D)$.
+In particular, formal unit inversion is linear:
+\[
+ (a,X,Y,Z)^{-1}=(a^{-1},a^{-2}X,a^{-2}Y,a^{-2}Z)
+ \quad\text{in characteristic two}.
+\]
+Outside characteristic two, its last block also contains
+$2a^{-3}XY$, and inversion has exponent $9/8$.
+
+Now put the easy product
+$(a,u)\circ(b,v)=(ab,av+bu)$ on exactly the same coordinate space.
+This algebra has radical square zero and multiplication cost $O(D)$.
+Its one-element functional-calculus maps are \emph{identical, coordinate
+by coordinate}, to those of the hard algebra in characteristic two.
+Thus all these unary maps, even taken together, fail to determine
+the asymptotic cost of the binary operation.
+
+\paragraph{A hard coordinate system on addition.}
+The normalized unit group has law
+\[
+ (X,Y,Z)\star(X',Y',Z')
+ =(X+X',Y+Y',Z+Z'+XY'+X'Y).
+\]
+The polynomial chart
+$\Phi(X,Y,Z)=(X,Y,Z-XY)$ identifies it with ordinary vector addition.
+In characteristic two, $\Phi$ is a quadratic involution and every
+group element is its own inverse. Yet computing $\Phi$ has exponent $9/8$.
+More generally, a polynomial chart and its inverse cannot both have
+exponent below $9/8$: composing them with addition computes the hard group law.
+
+\paragraph{A continuum of exact exponents.}
+Using the accepted rectangular formula with dimensions
+$n,n,n^\rho$, $1/2\le\rho\le1$, gives
+\[
+ \gamma(\rho)=1+\frac{(2\rho-1)^2}{8\rho}\in[1,9/8].
+\]
+The same elementary construction therefore realizes every exponent
+in that interval, with the same characteristic-two unary collapse.
+\emph{Exact exponent} permits arbitrarily small polynomial slack in upper
+bounds; no endpoint $O(D^\gamma)$ bound is asserted.
+
+\clearpage
+\section*{4. Scope, validation and reproducibility}
+
+\paragraph{The weighted quantum corollary.}
+For arbitrary polynomial-size weighted two-local input, Pauli expansion
+gives $H-cI=\sum_r c_rP_r$ and
+$W=\sum_r|c_r|\le15\sum_e\norm{h_e}$.
+Matrix concentration gives $s=O_\eps(n)$ sampled Pauli terms, with $s\ge n$,
+whose average approximates $(H-cI)/W$ in operator norm.
+Set $G=(n/s)\sum_{i=1}^sX_i$, apply the sparse theorem to $G$,
+and return $\widehat E=c+(W/n)U_G$. Choosing both the sampling error
+and the sparse energy-density error at most $\eps/60$ yields, with
+probability at least $2/3$,
+\[
+ |\widehat E-E_0(H)|\le\eps\sum_e\norm{h_e}
+\]
+in the same subexponential time. The normalized error is essential:
+this is not an $\eps n$ guarantee for unrestricted interaction weight.
+Randomness enters only this sampling extension.
+
+\paragraph{Boundaries of the claims.}
+The quantum theorem uses fixed additive accuracy, two-local qubit
+interactions and the stipulated counting input. It does not establish
+polynomial time, inverse-polynomial absolute energy resolution, efficient
+physical state preparation or a resolution of quantum PCP.
+The algebraic theorems use exact formal arithmetic identities rather than
+finite-precision or Boolean computation. In characteristic two the
+$\Theta(D)$ formal inversion statement treats the scalar coordinate as
+a variable; inversion on $1+\m$, and hence on literal $\mathbb F_2$-rational
+units, is simply the identity.
+
+\paragraph{What is new in this package.}
+The main addition is the transfer from bounded degree to arbitrary degree
+for sparse quantum inputs, including explicit bit complexity and a dense
+weighted corollary. Information rounding and degree decompositions have
+established precedents; the papers cite those precedents.
+The scalar addition is a one-output trichotomy and the open-patch
+quadratic threshold, including regular implicit computation and scalar
+aggregation of independent instances.
+The algebra construction is elementary; its contribution here is the
+sharp conditional complexity classification, especially identical unary
+calculus alongside different binary complexity.
+The separate novelty note records the comparison and avoids a claim of
+independently established worldwide priority.
+
+\paragraph{Checks accompanying the proofs.}
+The complete logical arguments are in the three papers. Supporting
+programs test finite identities and numerical inequalities:
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}r
+>{\raggedright\arraybackslash}p{0.59\textwidth}@{}}
+\toprule
+Program & Cases & Checked objects\\
+\midrule
+Quantum & 814 &
+Tomography, information chain, moment penalty, exact error ledger,
+and explicit degree constants; a mixture of floating-point and exact checks.\\
+Scalar & 257,157 &
+Formal characteristic identities, nilpotent jets, Hessians,
+triangular coefficient maps, exact chirp exponents, recurrence and cumulants.\\
+Algebra & 27,102 &
+Finite-field algebra laws, inverse and coordinate charts,
+easy/hard unary agreement, and exact rectangular exponent identities.\\
+\bottomrule
+\end{tabular}
+\end{center}
+All recorded checks pass. Independent proof review addressed denominator
+specializations, uniformity, feasibility repair, the energy error ledger,
+and the Zariski-closure step. Every PDF was compiled and visually inspected.
+These checks are not a machine proof of the asymptotic theorems and do not
+execute the imported fast counting or matrix-multiplication algorithms.
+
+\paragraph{Archive guide.}
+The \texttt{papers/} directory contains this overview and all three
+complete manuscripts in \texttt{.tex} and \texttt{.pdf}.
+\texttt{code/} contains the reference checks and a single runner;
+\texttt{verification/} holds their JSON reports.
+\texttt{provenance/} records accepted inputs and hashes;
+\texttt{review/} records proof and novelty assessments.
+The root \texttt{README.md} gives reproduction commands,
+\texttt{requirements.txt} lists the Python dependencies,
+and \texttt{SHA256SUMS} covers the packaged files.
+
+\noindent The complete deliverable is intended to be readable without
+running software: the proofs stand on their stated mathematical premises,
+and the programs provide an additional reproducible audit trail.
+\end{document}
