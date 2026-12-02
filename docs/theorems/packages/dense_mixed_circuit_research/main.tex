@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathsf{E}^{\mathsf{NP}}}
+\newcommand{\NTIME}{\mathsf{NTIME}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cnt}{\operatorname{\#}}
+\newcommand{\lgp}{\operatorname{lg}}
+\title{Exact counting and superlinear lower bounds\\for dense mixed-basis Boolean circuits}
+\author{Research derivation for the ProveIt theorem collection}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the uniform subexponential exact CNF-counting theorem recorded in the Anthropic section of ProveIt's web theorem catalog. We prove a new counting interface for arbitrary-depth circuits in which a single gate may be an explicitly listed bounded-width DNF or CNF on all preceding wires, and exceptional gates may compute arbitrary readouts of dense weighted modular sums. With $N$ input-plus-gate wires, maximum certificate width $k$, $b$ exceptional gates, common modulus $q\ge2$, and description length $L$, the deterministic exact counting time is
+\[
+ L^{O(1)}2^{O\left(b\log q+(k+1)^2 N\log(q+1)\frac{\log\log(N+16)}{\sqrt{\log(N+16)}}\right)}.
+\]
+No wire-count or depth bound is imposed. A signed cancellation compiler combined with integer Ramanujan-sum filtering is responsible for the bound. A local-reduction argument produces a single language in $\E$ that, at infinitely many lengths $n$, simultaneously resists all such circuits satisfying a quantitative joint width--gate--modulus budget. For fixed width and modulus, the gate lower bound is $\Omega(n\sqrt{\log n}/\log\log n)$ even with a sufficiently small linear number of arbitrary dense modular gates. Unlike previously reported extended-basis bounds, both types of rich gates are allowed in the same circuit. The method also counts prime implicants of arbitrary CNFs and inclusion-minimal dominating sets of dense graphs in subexponential time, including their cardinality distributions. All asymptotic consequences are relative to the accepted counting theorem; no priority or independent formal-verification claim is made.
+\end{abstract}
+
+\section{Inputs, model and results}
+All logarithms in asymptotic formulas are base two. Define
+\[
+ h(t)=\frac{\log\log(t+16)}{\sqrt{\log(t+16)}},\qquad
+ B(t)=\frac{\lfloor\sqrt{\lceil\log(t+2)\rceil}\rfloor}
+ {\lceil\log(\lceil\log(t+2)\rceil+2)\rceil}.
+\]
+Thus $B(t)=\Theta(1/h(t))$. The function $h$ is eventually decreasing; in particular $h(u)\le C h(t)$ whenever $u\ge t\ge1$, for an absolute constant $C$. The integer-computable rational $B$ is used to avoid rounding issues in the lower-bound algorithm.
+
+\begin{theorem}[Accepted counting input, AF-E01]\label{thm:input}
+There is one deterministic finite-alphabet machine and an absolute constant $A$ such that for every $K\ge1$, a CNF with $v\ge4$ occurring variables, $m\ge2$ distinct clauses, and width at most $K$ can be counted exactly within
+\[
+ 2^{A\min\{Km/\sqrt{\log m},\ K^2v\log\log v/\sqrt{\log v}\}}
+\]
+steps, in the source's binary encoding.
+\end{theorem}
+This is the uniform-in-$K$ assertion in \cite{anthropic,catalog}; it is stronger than a separate fixed-width guarantee. We use only its second bound. Duplicate clauses, contradictory/tautological clauses, and repeated literals can be normalized in polynomial time. Unused declared variables contribute a factor $2$ each; instances with fewer than four occurring variables or fewer than two clauses are handled directly. Width may be capped by the number of variables after normalization. Thus, on any explicitly given width-$K$ formula of length $L'$ with at most $V$ declared variables, the bound we use is
+\begin{equation}\label{eq:normalized}
+ \operatorname{poly}(L'+V)\,2^{O(K^2 V h(V))}.
+\end{equation}
+For this implication, $t h(t)$ is eventually increasing, with bounded small-$t$ exceptions. Conversion to the specified encoding and simulation on a standard multitape machine incur only polynomial overhead in time, absorbed by absolute constants. For fixed $K$, the OpenAI result \cite{openai} independently supplies the same variable exponent (with constants depending on $K$) and polynomial working space. We will distinguish the space statements accordingly.
+
+\begin{definition}[Mixed basis]\label{def:model}
+A circuit has $a$ primary Boolean inputs and $g$ noninput Boolean gates in topological order, with one designated output. Put $N=a+g$ (unused inputs are counted). Constants and complemented wires may be used freely. The permitted gates are:
+\begin{enumerate}[label=(\roman*)]
+\item A \emph{width-$k$ gate}: an explicitly listed DNF of conjunctions of at most $k$ signed earlier wires, or an explicitly listed CNF of disjunctions of at most $k$ signed earlier wires. The outer fan-in is unrestricted. Empty conjunctions/disjunctions and constants have their usual meanings.
+\item An \emph{exceptional gate}: $y=f(c+\sum_i a_i x_i\bmod q)$, with $q\ge2$ a common modulus, coefficients and offset in $\Z/q\Z$, and a Boolean table $f$ on the $q$ residues. The sum is over earlier wires, with zero coefficients omitted. There are $b$ such gates.
+\end{enumerate}
+The description lists the terms, clauses, coefficients and readout tables; its bit length is $L$, including the input count in unary or equivalent explicit input list. Terms and clauses can be normalized to distinct literal sets; repeated weighted wires can be collected modulo $q$. In the absence of exceptional gates use $q=2$. We take $k\ge2$ throughout; this includes every binary Boolean gate. The size measure is $g$, not $L$ and not the number of literal occurrences.
+\end{definition}
+\begin{theorem}[Mixed-basis exact counting]\label{thm:count}
+Under Theorem~\ref{thm:input}, there is a single deterministic algorithm computing the number of accepting primary-input assignments of every circuit in Definition~\ref{def:model} in bit time
+\begin{equation}\label{eq:countbound}
+ (L+N)^{O(1)} 2^{O\left(b\log q+(k+1)^2 N\log(q+1)h(N)\right)}.
+\end{equation}
+All constants in the exponent and polynomial overhead can be chosen absolute. The same bound, up to a polynomial factor, applies after fixing any subset of inputs or gate values, to finding an accepting assignment, and to obtaining the exact Hamming-weight profile of the primary inputs. For fixed $k$ and $q$, there is also a polynomial-working-space algorithm with time $(L+N)^{O_{k,q}(1)}2^{O_{k,q}(b+Nh(N))}$, using \cite{openai} instead of Theorem~\ref{thm:input}.
+\end{theorem}
+For example, if $k,q$ are fixed, $g=O(a)$, and $b=o(a)$, then exact counting is $2^{o(a)}$ on polynomial-length inputs, even when every rich gate reads all the previous wires. If $k$ grows and $q$ is fixed, the condition $k=o((\log a)^{1/4}/\sqrt{\log\log a})$ still suffices for $g=O(a)$ and $b=o(a)$, with normalized descriptions of length $2^{o(a)}$.
+
+\begin{theorem}[One language, simultaneous lower bound]\label{thm:lower}
+Under Theorem~\ref{thm:input}, there exist a language $W\in\E$ and positive rational constants $c,\delta$ such that at infinitely many input lengths $n$, \emph{no} circuit of Definition~\ref{def:model} computes $W$ on $\bits^n$ while satisfying both
+\begin{align}
+ (k+1)^2\lceil\log(q+1)\rceil(n+g)&\le c n B(n),\label{eq:budget1}\\
+ b\lceil\log q\rceil &\le\delta n.\label{eq:budget2}
+\end{align}
+The hard lengths and language are simultaneous for all admissible choices of $k,q,g,b$, not just one fixed parameter sequence. They do not depend on the circuit's depth or wire count.
+\end{theorem}
+\begin{corollary}[Fixed modulus and width]\label{cor:fixed}
+For each fixed $k\ge2$ and $q\ge2$, the same $W$ at the hard lengths of Theorem~\ref{thm:lower} requires more than
+\[
+ c_{k,q}\, n\frac{\sqrt{\log n}}{\log\log n}
+\]
+noninput gates if at most $\delta_q n$ gates are exceptional, where $c_{k,q},\delta_q>0$. For example, all ordinary gates can be arbitrary 2-DNFs/2-CNFs, while up to $\delta_q n$ gates are arbitrary weighted MOD-$q$ gates. Any fixed finite family of moduli is covered by choosing a common multiple. At the same hard lengths, for each fixed $0<\eta<1/4$ and widths $k\le(\log n)^{1/4-\eta}$ with fixed $q$, one obtains a lower bound of order $n(\log n)^{2\eta}/\log\log n$ under the same exceptional-gate restriction.
+\end{corollary}
+For the last assertion substitute the stated $k$ in \eqref{eq:budget1}; the resulting bound dominates $n$, so the $n$ term in $n+g$ can be absorbed. For fixed modulus $q$, take $\delta_q=\delta/\lceil\log q\rceil$. Gates modulo a divisor of $q$ are implemented by reducing the residue in their readout. When $q$ varies, \eqref{eq:budget1}--\eqref{eq:budget2} rather than the fixed-parameter corollary are the precise tradeoff.
+
+\section{Cancellation without paying for the outer fan-in}
+Let $z$ denote all $N$ wire values, including gate outputs. Let $y$ be the output literal of a DNF gate $D=\bigvee_{j\in J}T_j$, each $T_j$ a conjunction of at most $k$ literals. We allow $y$ itself to be a negative literal for use below. Introduce a private marker $u$ and impose the following ordinary CNF clauses:
+\begin{align}
+ y\lor\bigvee_{\ell\in T_j}\neg\ell &\qquad(j\in J),\label{eq:force}\\
+ \neg u\lor y,\qquad
+ \neg u\lor\bigvee_{\ell\in T_j}\neg\ell &\qquad(j\in J).\label{eq:mark}
+\end{align}
+The notation in the second line includes the single clause $\neg u\lor y$ once, irrespective of $J$. Give the marker weight $(-1)^u$. Every clause has width at most $k+1$. We pay one marker per gate, not one marker per term.
+\begin{lemma}[Pointwise signed gate identity]\label{lem:signed}
+For every fixed assignment to the original wires, the sum over $u\in\bits$ of $(-1)^u$ times the indicator of \eqref{eq:force}--\eqref{eq:mark} equals $\mathbf 1_{y=D}$.
+\end{lemma}
+\begin{proof}
+If some $T_j$ is true, \eqref{eq:force} forces $y=1$ and \eqref{eq:mark} forces $u=0$. If no term is true, \eqref{eq:force} is vacuous; with $y=0$ only $u=0$ is allowed, whereas with $y=1$ both markers are allowed and cancel. These are all cases, including empty terms and an empty DNF. For a CNF gate apply the same construction to $\neg y$ and the DNF obtained by negating its clauses.
+\end{proof}
+
+Apply Lemma~\ref{lem:signed} to all ordinary gates of the circuit, producing a formula $F(z,u)$, and append the unit clause for acceptance and any requested fixed values. For a wire assignment $z$ write
+\[
+ I(z)=\sum_{u}(-1)^{\sum u_i}\mathbf1_{F(z,u)}.
+\]
+By independence of the private markers, $I(z)$ equals the indicator of all ordinary gate constraints, acceptance and fixings. In particular it is always 0 or 1, even if the ordinary gates' inputs include outputs of exceptional gates. The eventual signed sum is therefore pointwise correct, not merely a global inclusion--exclusion heuristic.
+
+The sign can be implemented by two calls to an ordinary unweighted CNF counter. Compute $p=\bigoplus_i u_i$ by a chain of binary XOR gates (at most one per marker, plus a constant). For each binary gate with output variable $v$ and inputs $x,y$, the four clauses forbidding inconsistent values of $(x,y,v)$ enforce the gate uniquely. Consequently the number of new variables is $O(g)$ and width at most 3. Use unit clauses $p=0$ and $p=1$ in two separate calls, and subtract. Every assignment to the old wires and markers has exactly one extension to these binary gates. If there are no markers, use a constant zero parity. These identities also apply with arbitrary other constraints on the original wires.
+
+\section{Dense weighted modular constraints}
+For $j=1,\dots,b$ write the exceptional constraint as
+\[
+ y_j=f_j(S_j(z)),\qquad S_j(z)=c_j+\sum_i a_{ji}z_i\pmod q.
+\]
+We avoid a separate binary-adder circuit for each dense modular gate. The idea is to enumerate residue vectors and combine all the modular equations into \emph{one} modular sum per call. This reduces the binary arithmetic overhead from $O(bN\log q)$ to $O(N\log q)$ variables per call. Define the integer Ramanujan sum
+\[
+ R_q(t)=\sum_{\substack{d\mid q\\d\mid t}}d\,\mu(q/d),
+\]
+where $\mu$ is the M\"obius function. It also equals $\sum_{v\in(\Z/q\Z)^\times}\exp(2\pi i vt/q)$, as follows by inserting the divisor identity $\mathbf1_{\gcd(v,q)=1}=\sum_{d\mid\gcd(v,q)}\mu(d)$ into the sum. Hence $|R_q(t)|\le\varphi(q)$, where $\varphi$ is Euler's totient function.
+\begin{lemma}[Exact integer orthogonality]\label{lem:ram}
+For every $d\in(\Z/q\Z)^b$,
+\begin{equation}\label{eq:orth}
+ \sum_{h\in(\Z/q\Z)^b}R_q(h\cdot d)=\varphi(q)q^b\mathbf1_{d=0}.
+\end{equation}
+This holds for composite moduli, including zero divisors, and for $b=0$.
+\end{lemma}
+\begin{proof}
+Use the root-of-unity expression for $R_q$, exchange the two finite sums, and for each unit $v$ factor the sum over $h$ into $b$ geometric sums. A factor is $q$ if $vd_i=0$ modulo $q$ and 0 otherwise. Multiplication by a unit preserves nonzero residues. The empty product is 1.
+\end{proof}
+For $r,h\in(\Z/q\Z)^b$, $t\in\Z/q\Z$, define the signed count
+\begin{equation}\label{eq:branch}
+ D_{r,h,t}=\sum_{z,u}(-1)^{\sum u_i}\mathbf1_{F(z,u)}
+ \prod_{j=1}^b\mathbf1_{y_j=f_j(r_j)}\,
+ \mathbf1_{h\cdot(S(z)-r)=t\bmod q}.
+\end{equation}
+Each branch fixes exceptional gate values by unit clauses, and imposes one dense linear modular equation on the original wire values. The exact answer is
+\begin{equation}\label{eq:master}
+ \boxed{\displaystyle \cnt C=\frac{1}{\varphi(q)q^b}
+ \sum_{r,h\in(\Z/q\Z)^b}\sum_{t=0}^{q-1}R_q(t)D_{r,h,t}.}
+\end{equation}
+Indeed, swap finite sums and apply Lemma~\ref{lem:ram} to $S(z)-r$; only $r=S(z)$ survives. The sign cancellation now imposes the ordinary gates, and the fixed readouts impose all exceptional gates. Since the circuit is acyclic, every primary-input assignment has a unique consistent gate assignment, giving exactly the desired count. No interpolation error, complex arithmetic, or probabilistic step remains. All quantities in \eqref{eq:master} are integers except for the final exact division.
+
+\begin{lemma}[Linear-size modular accumulator]\label{lem:adder}
+A single condition $d_0+\sum_{i=1}^{N}d_i z_i=t\pmod q$, with the coefficients in $\Z/q\Z$, has a parsimonious auxiliary-variable encoding by a CNF of width at most 3, with $O(N\log(q+1))$ new variables and clauses. Construction time is polynomial in $N\log(q+1)$.
+\end{lemma}
+\begin{proof}
+Maintain the residue in $\ell=\lceil\log q\rceil$ bits, initialized to $d_0$. Add $d_i z_i$ (each bit is either zero or $z_i$), keeping $\ell+1$ bits. The sum is less than $2q$. Compare with $q$, subtract $q$ if needed, and retain the low $\ell$ bits. A ripple-carry adder, constant subtraction and bitwise selection use $O(\ell+1)$ fan-in-two gates per step. More explicitly, adding $2^{\ell+1}-q$ to the $(\ell+1)$-bit sum produces a carry precisely when the sum is at least $q$; select the subtraction result on carry and the original otherwise. Output bits are constrained to the binary expansion of $t$. Every binary gate is encoded by its constant-size truth-table clauses. The gate values are unique given $z$, so the encoding introduces no multiplicity. This argument also handles $q=2$ and zero coefficients.
+\end{proof}
+For each branch \eqref{eq:branch}, collect the coefficients of $h\cdot S(z)$ modulo $q$ before applying Lemma~\ref{lem:adder}; there is no need to compute all $S_j$ as separate circuits. The parity gadget of Section~2 gives $D_{r,h,t}$ as the difference of two unweighted CNF counts. The CNF has $V=O(N\log(q+1))$ variables, width $K=\max(3,k+1)$, and length polynomial in $L+N$ (the table of length $q$ is explicit whenever $b>0$; when $b=0$ use $q=2$). Coefficients can be collected by straightforward modular arithmetic in polynomial time. Unused variables are still counted as declared variables as in \eqref{eq:normalized}.
+
+There are at most $2q^{2b+1}$ calls. With $V$ padded to a suitable constant multiple of $N\log(q+1)$, $V\ge N$ and $h(V)=O(h(N))$. Applying \eqref{eq:normalized}, the call time is bounded by a polynomial factor times $2^{O((k+1)^2N\log(q+1)h(N))}$. The extra factor $q$ is polynomial in $L+N$; $q^{2b}=2^{2b\log q}$. Each individual count has at most $V+1$ bits. The running numerator of \eqref{eq:master} has at most $O(V+(b+1)\log q)$ bits (use the triangle inequality even before cancellation), so all exact integer accumulation and division cost polynomial time per call. Computing $R_q$ and $\varphi(q)$ by divisor enumeration and trial division takes polynomial time in the explicit $q$. Branches are generated and consumed one at a time. This proves the time assertion of Theorem~\ref{thm:count}.
+
+Fixings merely add unit clauses, and self-reduction with at most $a+1$ counts finds an accepting assignment. If desired, exact uniform sampling uses the two conditioned counts as integer probability numerators and a fair-bit rejection sampler, with polynomial expected overhead. To obtain the Hamming-weight profile, build a binary addition tree on the $a$ input bits: at height $j$ there are $O(a/2^j)$ additions of $O(j)$-bit numbers, for a total $O(a)$ fan-in-two gates. Fix the final weight to each of $0,\dots,a$ in turn. This adds $O(a)$ gates and only polynomially many calls, preserving the exponent. The accumulator, compiler and integer sums are polynomial space; for fixed $k,q$ the fixed-width OpenAI input has polynomial space, proving the space variant of Theorem~\ref{thm:count}. No space bound for growing $k$ is inferred from AF-E01 alone.
+
+\section{The lower bound: a single witness language}
+We give details because gate-count savings are relevant only if the verifier, its guessed descriptions and all parameter choices are charged. Use two standard results: the nondeterministic time hierarchy \cite{hierarchy} and the local reductions theorem of Jahanjou, Miles and Viola \cite{jmv}. The latter gives, for a fixed nondeterministic computation of time $2^s\operatorname{poly}(s)$ on $x\in\bits^s$, a 3-CNF $\phi_x$ with $2^{s+O(\log s)}$ indexed clauses. In $\operatorname{poly}(s)$ time one can construct a circuit $D_x$ which, given an $s+O(\log s)$-bit clause index, returns the three variable addresses (each of $O(s)$ bits) and the literal signs. Each output bit depends on $O(1)$ input bits (take the fixed local-reduction parameter $r=2$), so the entire multi-output circuit has $O(s)$ fan-in-two gates. Address and index lengths can be padded uniformly; unused indices return tautologies. This is the local form used also in the ProveIt binary-basis lower-bound package \cite{proveit}.
+
+By the hierarchy choose $A\in\NTIME(2^s)\setminus\NTIME(2^{\lceil3s/4\rceil})$. Apply the local reduction to $A$; then $x\in A$ iff $\phi_x$ is satisfiable. Write $v(s)=O(s)$ for the padded address length. On satisfiable $\phi_x$, let $w_x$ be the lexicographically first satisfying assignment on all addressed variables (unconstrained bits are zero); otherwise let $w_x$ be identically zero. Define
+\[
+ W(0^s1xu)=w_x(u),\qquad |x|=s,\quad |u|=v(s),
+\]
+and reject invalid encodings. The relevant input length is $n(s)=2s+1+v(s)$, with $s\le n(s)\le\kappa s$ for a fixed $\kappa$ and all large $s$. To decide $W$, expand $\phi_x$ in deterministic time $2^{O(s)}$, ask a SAT oracle whether it is satisfiable, then recover the lexicographically first satisfying assignment using at most $2^{O(s)}$ SAT queries, each of length $2^{O(s)}$. Thus $W\in\E$. This definition is independent of $k,q,c,\delta$.
+
+Suppose for contradiction that at every sufficiently large length $n$ there is some circuit computing $W_n$ satisfying \eqref{eq:budget1} and \eqref{eq:budget2}. On input $x$ of length $s$, a nondeterministic machine guesses $k,q,g,b$ and a circuit $U$ on $n(s)$ inputs satisfying both budgets. The integers must obey the bounds before its description is guessed. One may guess a fixed bounded-length padded encoding, reject malformed encodings, and normalize terms/clauses and coefficients. A circuit in the model always has a representation of this bounded length without changing its function or gate count. Indeed, for $N=n+g$ the number of distinct noncontradictory width-at-most-$k$ literal sets is at most $(2N+1)^{k+1}$. Duplicate terms/clauses can be omitted, empty and constant cases encoded directly, and all modular coefficients can be collected into $N$ residues per gate. Hence
+\[
+ \log(L+2)=O((k+1)\log(N+2)+\log(q+1)+\log(g+2)).
+\]
+The budgets imply $N=O(s\sqrt{\log s})$, $k=O((\log s)^{1/4})$ and $\log(q+1)=O(\sqrt{\log s})$ even on an adversarial guess. Therefore the guessed description has length $2^{o(s)}$, uniformly over all guesses. Its production, syntax checking, and copying take $2^{o(s)}$ time. No gate may contain an arbitrary implicit oracle for its term list or modular readout.
+
+Fix the first $2s+1$ inputs of $U$ to the prefix $0^s1x$, leaving an address-to-bit circuit. Construct the clause-violation circuit $V_x$ on the clause index: use $D_x$ to produce the three addresses and literal signs, use three disjoint copies of the restricted $U$ on those addresses, and test with a constant number of binary gates whether all three literals are false. Constants and restriction do not increase the ordinary gate width or modulus. Its input-plus-gate count $N'$ and exceptional count $b'$ satisfy
+\[
+ s\le N'\le C_1(n(s)+g),\qquad b'\le3b,
+\]
+for a fixed $C_1$ (padding the index with dummy inputs if necessary preserves satisfiability; alternatively use the $s+O(\log s)$ local index length). Its width is at most $k$ since $k\ge2$. Count its accepting inputs by Theorem~\ref{thm:count}; accept precisely when the count is zero.
+
+If $x\notin A$, every assignment to $\phi_x$ violates a clause, so every guessed address circuit is rejected. If $x\in A$, a guessed true circuit for $W_n$ supplies $w_x$, so one guess accepts. This uses the lower-bound hypothesis only for completeness. For every guess, using $n=n(s)$, the exponent in \eqref{eq:countbound} is bounded by
+\begin{align*}
+ O(b'\log q+(k+1)^2N'\log(q+1)h(N'))
+ &\le C_2\bigl(\delta n+c n B(n)h(n)\bigr)\\
+ &\le C_3\kappa(\delta+c)s.
+\end{align*}
+Here $N'\ge s$ and $n\le\kappa s$ imply $h(N')=O(h(n))$; the constants are absolute except for the fixed local reduction. The polynomial description factor contributes $2^{o(s)}$ uniformly. Choose fixed rational $c,\delta>0$ so that the last display is at most $s/4$. The nondeterministic machine thus decides $A$ in time at most $2^{s/2}$ for all sufficiently large $s$, hardwiring the finitely many small inputs. This contradicts the hierarchy choice. Accordingly there must be infinitely many lengths with no circuit satisfying the simultaneous budgets. This proves Theorem~\ref{thm:lower} and Corollary~\ref{cor:fixed}.
+
+\section{Why the model is genuinely richer}
+\begin{proposition}\label{prop:rich}
+For every sufficiently large $d$ there is a function of $d$ bits computable by one width-2 DNF gate that requires $\Omega(d)$ gates over the basis of unbounded AND/OR and all binary Boolean gates (with free wire complementation). More generally, for fixed $k\ge2$, some width-$k$ monotone DNF on $d$ inputs requires $\Omega(\min\{\binom dk/d,\sqrt{\binom dk}\})$ such gates.
+\end{proposition}
+\begin{proof}
+For every $k$-uniform hypergraph $H$ on $[d]$, use $f_H(x)=\bigvee_{e\in H}\bigwedge_{i\in e}x_i$. Its values on Hamming-weight-$k$ inputs recover $H$, so the family contains $2^{\binom dk}$ distinct functions. A topologically ordered circuit of $s$ unbounded AND/OR or binary gates has at most $2^{O(s(d+s)+\log(d+s+2))}$ descriptions: each AND/OR selects a subset of at most $2(d+s)+O(1)$ signed wires, and a binary gate chooses a pair and a constant-size truth table. The output designation costs logarithmically many bits. Summing over up to $s$ gates does not change this estimate. Taking $s$ a sufficiently small constant times the displayed minimum makes the description count less than the function count. For $k=2$ the minimum is $\Theta(d)$.
+\end{proof}
+This is a counting separation of gate models, not an explicit lower bound for a particular $H$. It explains why substituting a bounded-width DNF for an AND/OR gate is not a constant-factor rephrasing of existing lower bounds. Similarly, a dense weighted modular gate is not a single binary gate; replacing it by a bounded-fan-in arithmetic computation would lose the gate-count budget. Our theorem does not claim unrestricted modular circuits with $b$ comparable to $g$ when $g/n\to\infty$.
+
+\section{Exact counting of minimal combinatorial objects}
+\begin{theorem}[Prime implicant enumerator]\label{thm:prime}
+Assume the fixed-width instance of Theorem~\ref{thm:input} (or \cite{openai}). Given an arbitrary CNF with $a$ declared variables and $m$ clauses, regardless of widths or incidence density, the polynomial
+\[
+ P_F(X)=\sum_{p\text{ a prime implicant of }F}X^{|p|}
+\]
+can be computed exactly in deterministic time $\operatorname{poly}(L+a+m)2^{O((a+m)h(a+m))}$ and polynomial working space using \cite{openai}. Here a prime implicant is an inclusion-minimal consistent partial assignment that forces $F=1$ on all completions, and $|p|$ counts its assigned variables. This includes unsatisfiable CNFs, tautologies, and arbitrary signed literals.
+\end{theorem}
+\begin{proof}
+Delete tautological clauses and duplicate literals. Use two primary bits $x_{i,+},x_{i,-}$ per variable, indicating the chosen signed literals. Forbid choosing both. For each remaining clause $C_j$ compute
+\[
+ U_j=\bigvee_{\ell\in C_j}x_\ell,\qquad
+ V_j=\bigvee_{\{\ell,\ell'\}\subseteq C_j}(x_\ell\land x_{\ell'}),\qquad
+ P_j=U_j\land\neg V_j.
+\]
+The first two are single width-1 and width-2 DNF gates. The third indicates exactly one chosen literal in $C_j$. For each signed literal $\ell$ compute $R_\ell=\bigvee_{j:\ell\in C_j}P_j$, and impose $x_\ell\Rightarrow R_\ell$. Require every $U_j=1$ and all consistency and implication tests. The circuit has $2a$ inputs, $O(a+m)$ gates, width 2, no exceptional gates, and polynomial description length (each clause contributes at most quadratically many pairs).
+
+A consistent partial assignment forces a non-tautological clause iff it chooses a literal in that clause: if none is chosen, all unassigned literals can simultaneously be falsified because no variable occurs with both signs. Thus forcing the whole CNF is equivalent to hitting each remaining clause. Such a hit set is inclusion-minimal iff every selected literal has a private clause hit by it alone. The implications express exactly this condition: when $x_\ell=1$, a singleton-hit clause containing $\ell$ must have $\ell$ as that singleton. Conversely any private clause makes the implication true. The circuit therefore accepts precisely the prime implicants, once each. The weight of the primary bits equals $|p|$; apply the profile part of Theorem~\ref{thm:count}. An empty clause forces $U_j=0$, and an empty formula accepts only the empty partial assignment, so the edge cases require no exception.
+\end{proof}
+\begin{corollary}[Dense hypergraphs and graphs]\label{cor:dom}
+For an arbitrary hypergraph on $a$ vertices and $m$ explicitly given edges, the size distribution of all inclusion-minimal transversals is computable in the bound of Theorem~\ref{thm:prime}. For an arbitrary simple undirected graph on $a$ vertices (including dense graphs), the size distribution of all inclusion-minimal dominating sets is computable in deterministic time $\operatorname{poly}(a)2^{O(ah(a))}$ and polynomial working space. The smallest and largest sizes and their exact multiplicities follow from the polynomial. The analogous bound holds for inclusion-minimal total dominating sets, with the open rather than closed neighborhoods as edges.
+\end{corollary}
+\begin{proof}
+Use the monotone CNF with one positive clause per hyperedge. Its prime implicants select only positive literals: a negative chosen literal hits no clause and cannot be indispensable. The positive choices are precisely minimal transversals. In a graph, domination is hitting every closed neighborhood, giving $m=a$. Total domination uses open neighborhoods; an isolated vertex then creates an empty clause. All statements follow, including graphs with no such set.
+\end{proof}
+The same count oracle with input fixings allows lexicographic enumeration of these objects with delay $\operatorname{poly}(L+a+m)2^{O((a+m)h(a+m))}$ and polynomial space: depth-first traversal of the prefix tree discards a child iff its conditioned count is zero. Between consecutive outputs at most $O(a)$ nodes and discarded siblings are visited (each live node has an output descendant). This does not bound the total output size and does not resolve the polynomial-delay hypergraph-dualization problem.
+
+\section{Comparison, scope and further questions}
+The source catalog contains a fixed-width dense-CNF counter \cite{openai}, a uniform-width counter \cite{anthropic}, and a pre-existing $n\sqrt{\log n}$ binary-gate lower bound \cite{proveit}. We use the variable-sensitive part, not the clause-sensitive part, since the compiled instances can be dense. The latter binary bound is numerically stronger for its smaller basis. The signed-selection idea has explicit antecedents: Bannach--Demaine--Gomez--Hecher \cite{bannach} reduce long-clause counting to signed binary-clause counting and remove signs by subtraction. Wu--Wang \cite{wu} already report the $n\sqrt{\log n}/\log\log n$ lower bound for unbounded AND/OR with binary XOR and a different $n\sqrt{\log n}$ lower bound for a binary basis with budgeted symmetric gates. We do not claim either result as new. Our derivation permits width-$k$ DNF/CNF gates of unrestricted outer fan-in together with weighted modular gates, with one uniform joint budget and an integer reduction using only ordinary CNF counting. In particular, the width and modulus are not required to be fixed, and Proposition~\ref{prop:rich} demonstrates a genuine increase in per-gate expressiveness. The prime-implicant profile and minimal-transversal specialization use this richer basis rather than just counting all satisfying assignments. General domination and weighted counting also have recent antecedents \cite{weighted}; no novelty is claimed for counting ordinary dominating sets.
+
+\paragraph{Limitations.} The claimed counting premise is accepted as requested, not independently re-proved or Lean-checked here. The lower bound is infinitely often, for a specific language in $\E$, not an explicit function in P or NP; it is superlinear but not superpolynomial. Arbitrary unbounded-depth threshold/symmetric circuits, $\mathsf{P}$ versus $\mathsf{NP}$, and fully unrestricted circuit satisfiability are not settled. The gate measure is nonstandard: explicit rich-gate descriptions may be far larger than the gate count. For growing $k$ or $q$, a polynomial-space conclusion is not available from the uniform theorem alone. The algorithms are asymptotic; the reference checker uses exhaustive counting, not the upstream fast counter. We performed a targeted source and literature screen, not a complete survey of every manuscript in the 375-family catalog or an exhaustive priority search.
+
+\paragraph{Further research questions.} Can the dense-variable $\log\log n$ loss be removed for this specific signed CNF structure, without contradicting known limitations of existing sparsification interfaces? Can the Fourier branch factor be replaced by a structural rank parameter for nonlinear readouts, or avoided by an exact contraction theorem for a larger class of dense modular constraints? Can one handle arbitrary dense threshold gates at gate-count cost without a multiplicative $\log q$ in the accumulator? Can the lower bound be transferred to a smaller complexity class with a suitable easy-witness theorem? Can the prime-implicant count be sharpened from dependence on $a+m$ to dependence only on $a$ for arbitrary polynomially many clauses?
+
+\begin{thebibliography}{9}
+\bibitem{anthropic} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, source statement, pinned commit \texttt{487d55985d80f85f6b749248c513ec43eae38336}. \url{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}.
+\bibitem{catalog} ProveIt, web theorem catalog, AF-E01 and AF-E02 (retrieved 1 December 2026). \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, 25 October 2026, Theorem \texttt{thm:main}; ProveIt catalog family 378. \url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}.
+\bibitem{jmv} H. Jahanjou, E. Miles and E. Viola, \emph{Local reductions}, ICALP 2015, arXiv:1311.3171. \url{https://arxiv.org/abs/1311.3171}.
+\bibitem{hierarchy} S. \v{Z}\'ak, A Turing machine time hierarchy, \emph{Theoretical Computer Science} 26 (1983), 327--333; J. I. Seiferas, M. J. Fischer and A. R. Meyer, Separating nondeterministic time complexity classes, \emph{JACM} 25 (1978), 146--167.
+\bibitem{proveit} ProveIt, \emph{A superlinear circuit lower bound for $\mathsf{E}^{\mathsf{NP}}$ from sub-exponential satisfiability}, 1 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/ai_theorem_consequences_2026-12-01/enp_circuits}.
+\bibitem{bannach} M. Bannach, E. D. Demaine, T. Gomez and M. Hecher, A Novel Reduction from \#SAT to \#2SAT Based on Symmetry: Simply Drop the Large Clauses, SOSA 2026, 254--265. \url{https://doi.org/10.1137/1.9781611978964.19}.
+\bibitem{wu} M. Wu and M. Wang, \emph{Circuit Lower Bounds for Extended Gate Bases from Subexponential Counting}, 2 November 2026, arXiv:2611.02560. \url{https://arxiv.org/abs/2611.02560}.
+\bibitem{weighted} D. Bhattacharjee, \emph{Subexponential Weighted Counting and Exact Optimisation}, companion source and verification archive, 27 October 2026. \url{https://zenodo.org/records/23718560}.
+\end{thebibliography}
+\end{document}

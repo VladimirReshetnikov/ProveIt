@@ -1,0 +1,744 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,graphicx,enumitem,fancyhdr,needspace}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{23,54,81}
+\usepackage[colorlinks=true,allcolors=navy]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Matrix currents: uniform continuum comparison}
+\fancyhead[R]{\small December 2026}\fancyfoot[C]{\thepage}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}\newcommand{\T}{\mathbb T}
+\newcommand{\I}{I_m}\newcommand{\F}{\mathcal F}
+\newcommand{\Hc}{\mathcal H}\newcommand{\Cl}{\mathsf C}
+\newcommand{\dd}{\,\mathrm d}\newcommand{\1}{\mathbf 1}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\sgn}{sgn}\DeclareMathOperator{\Herm}{Herm}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={Uniform continuum comparison for matrix currents and a fractional-power Fermi-sea transition},pdfauthor={AI-assisted research prepared for Vladimir Reshetnikov}}
+\title{Uniform continuum comparison for matrix currents\texorpdfstring{\\}{ }and a fractional-power Fermi-sea transition}
+\author{AI-assisted research prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For fermionic one-particle states on the normalized flat torus, we compare
+the minimum kinetic energy at prescribed constant matrix density and
+arbitrary constant Hermitian matrix currents with its continuous-momentum
+counterpart. The matrices need not commute. If the particle number is
+$N$, the difference lies between $-dN/12$ and $dN/4$, uniformly in every
+current and in the internal dimension. A tensor-product interpolation
+preserves all matrix moments and the Pauli occupation constraint exactly.
+The upper coefficient is optimal in every spatial dimension, and the
+lower coefficient is optimal in dimension one. Both variational problems
+have attained finite-dimensional matrix duals; the continuum minimizer
+is a unique compactly supported spectral projection, up to null sets.
+The comparison gives a uniform $O(\rho^{-2/d})$ scaled high-density
+limit, with no regularity assumption on its Fermi surface. For isotropic
+Clifford currents we solve the continuum problem explicitly in every
+$d\ge2$. When a signed radial occupation interval crosses zero, the
+constrained energy has an exact $|r-r_c|^{1+1/d}$ singularity and an
+unbounded second derivative. The finite-torus error identifies the
+shrinking current windows in which that singularity is resolved.
+\end{abstract}
+
+\section{Scope and relation to the repository}
+
+The ProveIt manuscript \emph{Sharp curvature costs and exact shell filling
+for noncommuting matrix currents} \cite{clifford} formulates the
+higher-dimensional torus constrained search, proves a nuclear-norm
+current lower bound, and solves the isotropic Clifford case by a discrete
+occupation problem on signed lattice radii. It builds on the matrix
+kinetic-energy direction cataloged in the repository's \texttt{web}
+family 262 \cite{web262}. We use the same normalization and extend that
+direction to arbitrary constant Hermitian matrix currents.
+
+The principal extension is a comparison valid at \emph{every} density and
+\emph{every} current, with an additive error depending only on particle
+number. Its proof is constructive. It does not use a smooth-boundary
+lattice-point estimate or require that an asymptotic parameter remain
+away from a change in Fermi-surface topology. We also give the complete
+matrix dual for the anisotropic problem and evaluate its isotropic
+continuum specialization.
+
+The annular Fermi sea of the two-dimensional Rashba model is established
+physics; for example, Sonin \cite{sonin} discusses its two occupancy
+regimes. We do not claim that topology as new. The specific results
+developed here are the uniform comparison under all matrix moment
+constraints, its exact constants and spectral description, and the
+all-dimensional constrained-current singularity with a quantitative
+transfer to the torus. A check against the repository's 160 packages
+found no statement of these theorems. This is not a certification of
+priority across the entire literature.
+
+All arguments below are proved directly from Fourier analysis,
+finite-dimensional convex duality, elementary integration, and matrix
+spectral calculus. The user-authorized assumption that the repository's
+claims are correct is therefore stronger than the input needed here:
+the source supplies the question and notation, while the new comparison
+does not rely on a conjectural sharp Lieb--Thirring constant.
+
+\section{The two constrained searches}
+
+Fix integers $d,m\ge1$. Write $R\in\Herm_m$ for a positive-definite
+matrix and $J=(J_1,\ldots,J_d)\in\Herm_m^d$ for arbitrary Hermitian
+matrices. The particle number is
+\[
+ N=\tr R.
+\]
+No commutation relation between these matrices is assumed. All matrix
+traces are unnormalized.
+
+On $\T^d=(\R/2\pi\Z)^d$, use normalized measure
+$\dd\mu=(2\pi)^{-d}\dd x$, Fourier modes $e^{ik\cdot x}$, and kinetic
+operator $-\Delta$. For a positive trace-class operator $0\le\Gamma\le I$
+of finite kinetic energy, write a spectral decomposition
+$\Gamma=\sum_\ell \nu_\ell|\psi_\ell\rangle\langle\psi_\ell|$ and define
+\begin{align}
+ R_\Gamma(x)&=\sum_\ell\nu_\ell\psi_\ell(x)\psi_\ell(x)^*,\\
+ J_{i,\Gamma}(x)&=\frac1{2i}\sum_\ell\nu_\ell
+ \big((\partial_i\psi_\ell)\psi_\ell^*
+       -\psi_\ell(\partial_i\psi_\ell)^*\big).
+\end{align}
+We impose the constant fields $R_\Gamma=R$, $J_{i,\Gamma}=J_i$ almost
+everywhere. The corresponding infimum is denoted $\F(R,J)$.
+
+\begin{lemma}[Fourier reduction]\label{lem:fourier}
+The torus constrained search equals
+\begin{equation}\label{eq:discrete}
+ \F(R,J)=\inf\left\{\sum_{k\in\Z^d}|k|^2\tr M_k:
+ 0\le M_k\le I_m,\quad \sum_kM_k=R,\quad
+ \sum_k k_iM_k=J_i\ (1\le i\le d)\right\}.
+\end{equation}
+The series are interpreted in trace norm, with finite energy and mass.
+\end{lemma}
+\begin{proof}
+Average $\Gamma$ over torus translations. The average exists in trace
+norm, preserves $0\le\Gamma\le I$, and kills distinct Fourier blocks.
+The density and currents are integrable and commute with averaging in
+the weak sense. Since their prescribed values are constant, averaging
+preserves them. To check preservation of kinetic energy, first use the
+bounded Fourier multiplier $\min\{|k|^2,L\}$, which commutes with
+translations, then let $L\to\infty$ by monotone convergence. This gives
+blocks $M_k\in[0,I_m]$ with the displayed moments. Conversely these
+blocks define a positive contraction by Fourier direct sum and yield
+the desired fields. The first moments converge absolutely because
+$\sum_k|k|\tr M_k\le(\sum_k\tr M_k)^{1/2}
+(\sum_k|k|^2\tr M_k)^{1/2}$.
+\end{proof}
+
+Its continuous-momentum counterpart is
+\begin{equation}\label{eq:continuous}
+ \Hc(R,J)=\inf\left\{\int_{\R^d}|p|^2\tr M(p)\dd p:
+ \begin{array}{l}
+ M:\R^d\to\Herm_m\text{ measurable},\ 0\le M(p)\le I_m,\\
+ \int M(p)\dd p=R,\quad\int p_iM(p)\dd p=J_i\ (1\le i\le d)
+ \end{array}\right\}.
+\end{equation}
+Lebesgue measure here is ordinary $\dd p$, matching the unit covolume of
+$\Z^d$. Fractional occupations are allowed in both searches. We do not
+impose that the one-particle state be a projection.
+
+\section{A uniform comparison with exact moment preservation}
+
+\begin{theorem}[Universal lattice-to-continuum bracket]\label{thm:bracket}
+For every $d,m\ge1$, every $R\succ0$, and all Hermitian currents $J_i$,
+both constrained searches are feasible and attained, and
+\begin{equation}\label{eq:bracket}
+ \boxed{\quad
+ \Hc(R,J)-\frac d{12}\tr R
+ \ \le\ \F(R,J)\ \le\
+ \Hc(R,J)+\frac d4\tr R.
+ \quad}
+\end{equation}
+The construction of the upper bound preserves density, each matrix
+current, and the occupation bounds exactly. It sends every compactly
+supported continuum feasible field to a finite-support Fourier state.
+The coefficient $d/4$ is optimal in every dimension. The coefficient
+$1/12$ in the dimension-uniform lower bound $d\tr R/12$ is optimal
+already when $d=1$.
+\end{theorem}
+
+The statement is uniform as $\norm{J_i}\to\infty$, as currents become
+anisotropic, and as a Fermi surface changes topology. It is additive in
+particle number, not an error relative to the current energy.
+
+\begin{proof}[Proof of the comparison]
+First take a discrete feasible family and set
+\[
+ M^{\square}(p)=M_k\quad
+ (p\in k+[-1/2,1/2)^d).
+\]
+Cube symmetry gives $\int M^{\square}=\sum M_k=R$ and
+$\int p_iM^{\square}=\sum k_iM_k=J_i$. The pointwise matrix bounds
+are unchanged. Moreover,
+\begin{equation}\label{eq:cubeenergy}
+ \int|p|^2\tr M^{\square}(p)\dd p
+ =\sum_k\left(|k|^2+\frac d{12}\right)\tr M_k.
+\end{equation}
+Taking the discrete infimum proves the lower inequality.
+
+For the converse, put $h(t)=(1-|t|)_+$ and define the tent weights
+\[
+ w_k(p)=\prod_{i=1}^d h(p_i-k_i),\qquad k\in\Z^d.
+\]
+They satisfy the four exact identities
+\begin{align}
+ &w_k\ge0,\qquad \int_{\R^d}w_k(p)\dd p=1,\label{eq:hatmass}\\
+ &\sum_kw_k(p)=1,\qquad \sum_k k_iw_k(p)=p_i,\label{eq:hatfirst}\\
+ &\sum_k|k|^2w_k(p)
+ =|p|^2+\sum_{i=1}^d\{p_i\}(1-\{p_i\})
+ \le |p|^2+\frac d4.\label{eq:hatsecond}
+\end{align}
+Here $\{t\}=t-\lfloor t\rfloor\in[0,1)$. In one dimension the only
+nonzero weights, away from an integer, are $1-\{p\}$ and $\{p\}$ at
+$\lfloor p\rfloor$ and $\lfloor p\rfloor+1$. This proves the moment
+identities; products give the $d$-dimensional formulas.
+
+Given a continuum feasible $M$, define
+\begin{equation}\label{eq:hatmap}
+ \widetilde M_k=\int_{\R^d}w_k(p)M(p)\dd p.
+\end{equation}
+Positivity and \eqref{eq:hatmass} imply
+$0\le\widetilde M_k\le I_m$. Tonelli's theorem, followed by absolute
+integrability for first moments, gives
+$\sum_k\widetilde M_k=R$ and $\sum_k k_i\widetilde M_k=J_i$.
+Equation \eqref{eq:hatsecond} gives
+\[
+ \sum_k|k|^2\tr\widetilde M_k
+ \le\int|p|^2\tr M(p)\dd p+\frac d4\tr R.
+\]
+Taking the continuum infimum proves the upper inequality. Compact
+support enlarges by at most one coordinate unit under the tent map,
+so its image has finite Fourier support. Feasibility and attainment
+are proved below independently of taking either infimum.
+\end{proof}
+
+\begin{proposition}[Sharp constants]\label{prop:sharp}
+The constant assertions in Theorem~\ref{thm:bracket} hold.
+\end{proposition}
+\begin{proof}
+For the upper coefficient fix any $d,m$ and let
+$R=\rho I_m$, $J_i=(\rho/2)I_m$, with $\rho\downarrow0$.
+Since $k_i^2\ge k_i$ for every integer $k_i$,
+$\F\ge md\rho/2$. Equality is attained, for $\rho\le2^d$, by
+$M_k=(\rho/2^d)I_m$ on the $2^d$ vertices of $\{0,1\}^d$.
+In the continuum a translation by $(1/2,\ldots,1/2)$ reduces the
+problem to zero first moment. Filling a ball independently in every
+internal channel gives, and the scalar bathtub principle proves,
+\[
+ \Hc=\frac{md\rho}{4}
+ +m\frac d{d+2}\kappa_d^{-2/d}\rho^{1+2/d},
+\]
+where $\kappa_d$ is the unit-ball volume. Thus
+$(\F-\Hc)/\tr R\to d/4$.
+
+For the lower coefficient take $d=1$, $R=(2q+1)I_m$, $J_1=0$,
+and fill all Fourier modes $-q,\ldots,q$ completely. This is a
+minimum by the scalar filling principle. The continuum minimizer
+fills $[-q-1/2,q+1/2]$ completely. Formula \eqref{eq:cubeenergy}
+then gives $\Hc-\F=\tr R/12$ exactly. This proves sharpness of
+the universal numerical coefficient, without asserting sharpness
+of the lower coefficient separately in every $d>1$.
+\end{proof}
+
+\section{Feasibility, exact matrix duals, and the continuum minimizer}
+
+For Hermitian $X$, let $X_+$ be its positive part, and let
+$\1_{(0,\infty)}(X)$ be its positive spectral projection. Matrix
+duality below is with the real pairing $\tr(AB)$ on $\Herm_m$.
+
+\begin{theorem}[Attained matrix duals]\label{thm:dual}
+For $R\succ0$ and arbitrary Hermitian $J_i$,
+\begin{align}
+ \Hc(R,J)&=\max_{D,B_1,\ldots,B_d\in\Herm_m}
+ \left\{\tr(DR)+\sum_i\tr(B_iJ_i)
+ -\int_{\R^d}\tr\left(D+\sum_i p_iB_i-|p|^2I_m\right)_+\dd p\right\},
+ \label{eq:continuumdual}\\
+ \F(R,J)&=\max_{D,B_1,\ldots,B_d\in\Herm_m}
+ \left\{\tr(DR)+\sum_i\tr(B_iJ_i)
+ -\sum_{k\in\Z^d}\tr\left(D+\sum_i k_iB_i-|k|^2I_m\right)_+\right\}.
+ \label{eq:latticedual}
+\end{align}
+The integral and sum have bounded support for every choice of dual
+matrices. The continuum primal minimizer is unique up to Lebesgue-null
+sets. For any maximizing continuum multipliers it is
+\begin{equation}\label{eq:projector}
+ M_*(p)=\1_{(0,\infty)}
+ \left(D+\sum_i p_iB_i-|p|^2I_m\right).
+\end{equation}
+It has compact support. The discrete search has a finite-support
+minimizer; nonuniqueness and partial occupation are possible on zero
+eigenspaces of the dual matrix at a lattice point.
+\end{theorem}
+
+This reduces arbitrary anisotropic and noncommuting constant currents
+to $(d+1)m^2$ real dual variables. It is an exact variational
+representation, not a claim of a polynomial-time algorithm or a closed
+formula for the resulting integral.
+
+\begin{lemma}[Finite feasibility on an open moment domain]\label{lem:feasible}
+Both moment-value functions are finite on the open convex set
+\[
+ \mathcal D=\{(R,J):R\succ0,\ J_i\in\Herm_m\}.
+\]
+They are convex and locally bounded above there.
+\end{lemma}
+\begin{proof}
+Choose $L>0$ large enough that
+\[
+ Q_i^\pm=\frac{R}{4d}\pm\frac{J_i}{2L}\succeq0
+ \quad(1\le i\le d),\qquad Q_0=R/2.
+\]
+For example it suffices that
+$L\ge2d\max_i\norm{R^{-1/2}J_iR^{-1/2}}$.
+These matrices sum to $R$, and
+$L(Q_i^+-Q_i^-)=J_i$.
+Let $\phi$ be the normalized indicator of a centered cube of volume
+$V\ge\norm R$. Set
+\[
+ M(p)=Q_0\phi(p)+\sum_{i=1}^d
+ \big(Q_i^+\phi(p-Le_i)+Q_i^-\phi(p+Le_i)\big).
+\]
+Its mass is $R$ and its first moments are exactly $J_i$. It is compactly
+supported, positive, and bounded by $R/V\preceq I_m$. Thus its energy
+is finite. On a sufficiently small neighborhood of any point in
+$\mathcal D$, the same $L,V$ and the same support size work, giving a
+uniform finite energy bound. Apply the tent map to obtain the same
+properties for the discrete search. Finally convex combinations of
+feasible occupations preserve the bounds and interpolate all moments,
+so both infimum functions are convex.
+\end{proof}
+
+\begin{lemma}[Primal attainment]\label{lem:attainment}
+Both infima are attained.
+\end{lemma}
+\begin{proof}
+Take a minimizing sequence of energies bounded by $E_0<\infty$.
+For the continuum, use weak-star compactness on each bounded ball
+and a diagonal subsequence to obtain a measurable matrix field in
+$[0,I_m]$. The same argument can be stated entrywise; there are only
+finitely many matrix entries. Uniform energy bounds give
+\[
+ \int_{|p|>K}\tr M(p)\dd p\le E_0/K^2,
+ \qquad
+ \int_{|p|>K}|p|\tr M(p)\dd p\le E_0/K.
+\]
+Since the absolute value of every matrix entry of a positive matrix
+is bounded by its trace, these bounds pass all mass and first-moment
+constraints to the limit. Truncation of the energy to balls gives
+lower semicontinuity. The limiting field therefore attains the
+infimum. The discrete proof uses a diagonal subsequence of the
+compact matrix intervals $[0,I_m]$, the identical tail estimates for
+sums, and Fatou's lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual}]
+A finite convex function on an open finite-dimensional convex domain
+has a supporting affine functional at every point. Apply this to
+either moment-value function on $\mathcal D$, using
+Lemma~\ref{lem:feasible}. At the target point let its subgradient
+be $(D,B_1,\ldots,B_d)$.
+
+For every occupation field $M$ of finite mass and energy whose total
+mass is positive definite, the subgradient inequality gives
+\begin{align*}
+ &\int\tr\left((|p|^2I_m-D-\sum_i p_iB_i)M(p)\right)\dd p\\
+ &\hspace{15mm}\ge
+ \Hc(R,J)-\tr(DR)-\sum_i\tr(B_iJ_i).
+\end{align*}
+The same inequality holds if the total mass is singular: mix $M$ with
+an arbitrarily small amount of the fixed positive-definite feasible
+field from Lemma~\ref{lem:feasible}, apply the inequality, and let
+the mixing amount tend to zero. Pointwise minimization over
+$0\le M\le I_m$ now gives the negative integral of the positive
+part in \eqref{eq:continuumdual}. Its pointwise minimizer is
+\eqref{eq:projector}. The matrix
+\[
+ A(p)=D+\sum_i p_iB_i-|p|^2I_m
+\]
+is strictly negative definite once
+$|p|^2>\norm D+|p|(\sum_i\norm{B_i}^2)^{1/2}$, so the integral
+is finite and this pointwise minimizer has finite mass and energy.
+Weak duality gives the reverse inequality. The chosen subgradient
+therefore attains the dual maximum.
+
+Take any attained primal minimizer. Equality in the integrated
+pointwise inequality forces it to minimize at almost every $p$.
+If $A(p)$ is nonsingular, that minimizer is uniquely its positive
+spectral projection. The polynomial $\det A(p)$ is not identically
+zero: its highest homogeneous part is $(-1)^m|p|^{2m}$.
+A nonzero real polynomial has a Lebesgue-null zero set. Thus the
+primal minimizer is unique almost everywhere and equals
+\eqref{eq:projector}. It vanishes outside a bounded ball.
+
+Repeat the same supporting-functional argument for the discrete
+value function. Pointwise minimization is now over $M_k\in[0,I_m]$,
+and the sum is finite because the corresponding matrix is negative
+definite for all sufficiently large $|k|$. Every discrete primal
+minimizer must vanish there. This proves attainment, the dual
+formula, and finite support. At zero eigenvalues the objective does
+not specify occupation, so no uniqueness is asserted.
+\end{proof}
+
+\section{The uniform high-density limit}
+
+\begin{corollary}[Uniform second-order scaled error]\label{cor:scaling}
+Let $A_1,\ldots,A_d\in\Herm_m$ be arbitrary and $\rho>0$. Then
+\begin{equation}\label{eq:scaling}
+ \Hc(\rho I_m,\rho^{1+1/d}A)
+ =\rho^{1+2/d}\Hc(I_m,A),
+\end{equation}
+and
+\begin{equation}\label{eq:scalederror}
+ -\frac{md}{12}\rho^{-2/d}
+ \le \frac{\F(\rho I_m,\rho^{1+1/d}A)}{\rho^{1+2/d}}
+           -\Hc(I_m,A)
+ \le\frac{md}{4}\rho^{-2/d}.
+\end{equation}
+The bounds hold simultaneously for all Hermitian $A_i$, including
+$\rho$-dependent unbounded choices.
+\end{corollary}
+\begin{proof}
+The bijective rescaling $M(p)\mapsto M(p/\rho^{1/d})$ multiplies
+mass, first moments and energy by $\rho$, $\rho^{1+1/d}$ and
+$\rho^{1+2/d}$, respectively. The occupation bounds are unchanged.
+Equation \eqref{eq:scalederror} then follows from
+Theorem~\ref{thm:bracket} and $\tr(\rho I_m)=m\rho$.
+\end{proof}
+
+The error in \eqref{eq:scalederror} requires neither a curvature bound
+nor a nondegenerate Fermi level. In particular it remains valid at the
+transition analyzed next.
+
+\section{Exact continuum energy for isotropic Clifford currents}
+
+Assume now $d\ge2$ and choose Hermitian Clifford generators
+$\Cl_1,\ldots,\Cl_d\in M_m(\C)$ satisfying
+\[
+ \Cl_i\Cl_j+\Cl_j\Cl_i=2\delta_{ij}I_m.
+\]
+No irreducibility is needed. Their traces vanish and
+$\tr(\Cl_i\Cl_j)=m\delta_{ij}$. For $p\ne0$ define
+\[
+ P_\pm(p)=\tfrac12(I_m\pm\Cl(p/|p|)),\qquad
+ \Cl(v)=\sum_i v_i\Cl_i.
+\]
+These are orthogonal rank-$m/2$ projections.
+
+We prescribe $R=\rho I_m$ and $J_i=\rho a\Cl_i$.
+The value is unchanged by replacing $a$ with $-a$, by reflecting
+$p\mapsto-p$. Write $r=d|a|$ and define the energy per internal
+component
+\[
+ E_d(\rho,r)=\frac1m
+ \Hc(\rho I_m,(\rho(r/d)\Cl_i)_{i=1}^d).
+\]
+For $a<0$ reverse $p$ in the minimizer below.
+
+\begin{theorem}[Exact parametric continuum formula]\label{thm:radial}
+Let
+\begin{equation}\label{eq:K}
+ K=(2\rho/\kappa_d)^{1/d}.
+\end{equation}
+For each $r\ge0$ there is a unique pair $L<U$, with
+$L\ge-K/2^{1/d}$ and $U>0$, satisfying
+\begin{align}
+ U^d-L|L|^{d-1}&=K^d,\label{eq:massLU}\\
+ r&=\frac{d}{(d+1)K^d}
+        \big(U^{d+1}-|L|^{d+1}\big).\label{eq:meanLU}
+\end{align}
+The exact value is
+\begin{equation}\label{eq:energyLU}
+ \boxed{\quad E_d(\rho,r)=
+ \frac{\rho d}{(d+2)K^d}
+       \big(U^{d+2}-L|L|^{d+1}\big).\quad}
+\end{equation}
+For positive $a$, the unique continuum minimizer is, almost everywhere,
+\begin{equation}\label{eq:radialM}
+ M_*(p)=\1_{\{L<|p|<U\}}P_+(p)
+              +\1_{\{L<-|p|<U\}}P_-(p).
+\end{equation}
+An attained matrix dual certificate is
+\[
+ D=-LU I_m,\qquad B_i=(L+U)\Cl_i.
+\]
+\end{theorem}
+
+\begin{proof}
+Spherical integration gives the signed-radius capacity density
+\begin{equation}\label{eq:capacitydensity}
+ c_d(x)=\frac{d\kappa_d}{2}|x|^{d-1}\quad(x\in\R).
+\end{equation}
+For a general feasible $M(p)$, integrate
+$m^{-1}\tr(P_\pm(p)M(p))$ over each sphere $|p|=s$.
+These radial occupations $n(\pm s)$ satisfy $0\le n(x)\le c_d(x)$,
+and
+\[
+ \int n(x)\dd x=\rho,\qquad
+ \int x n(x)\dd x=\rho r,\qquad
+ \int x^2n(x)\dd x=\frac1m\int|p|^2\tr M(p)\dd p.
+\]
+The middle equality follows by contracting the matrix currents with
+$\Cl_i$ and summing in $i$.
+
+Conversely, any scalar occupation $n$ with these constraints is
+realized by
+$M(p)=f_+(|p|)P_+(p)+f_-(|p|)P_-(p)$, where
+$f_\pm(s)=n(\pm s)/c_d(s)$ for $s>0$. Spherical symmetry gives
+$\int P_\pm(p)\dd\omega=(d\kappa_d/2)I_m$ and
+$\int \omega_i\Cl(\omega)\dd\omega=\kappa_d\Cl_i$.
+Consequently the full density and every matrix current, not merely
+their scalar contractions, have the prescribed values. Thus the
+matrix minimum equals the scalar moment minimum with capacity
+\eqref{eq:capacitydensity}.
+
+For $L<U$ the scalar function
+$-LU+(L+U)x-x^2=(x-L)(U-x)$ is positive exactly on $(L,U)$.
+Therefore the occupation $n(x)=c_d(x)\1_{(L,U)}(x)$ minimizes
+the corresponding scalar Lagrangian. Its mass, moment and energy
+are respectively \eqref{eq:massLU}, \eqref{eq:meanLU} and
+\eqref{eq:energyLU}, by elementary integration.
+
+It remains to show that it realizes every $r\ge0$. Put
+$U=(K^d+L|L|^{d-1})^{1/d}$ for
+$L\ge-K/2^{1/d}$. At the left endpoint $U=-L$ and $r=0$.
+For $L\ne0$,
+\begin{equation}\label{eq:rprime}
+ \frac{\dd U}{\dd L}=\left(\frac{|L|}{U}\right)^{d-1},
+ \qquad
+ \frac{\dd r}{\dd L}=
+ \frac d{K^d}|L|^{d-1}(U-L)>0.
+\end{equation}
+The derivative vanishes only at $L=0$, and $r\to\infty$ as
+$L\to\infty$, so the correspondence is strictly increasing and
+onto $[0,\infty)$. The scalar Lagrange inequality proves optimality.
+Equivalently, the displayed matrix multipliers have positive
+spectral projection exactly \eqref{eq:radialM}, proving the dual
+certificate. Uniqueness follows from Theorem~\ref{thm:dual}.
+\end{proof}
+
+\section{A fractional-power transition in every dimension}
+
+The three regimes of \eqref{eq:radialM} have an exact boundary:
+\[
+ r_c=\frac d{d+1}K,\qquad a_c=\frac K{d+1}.
+\]
+When $0\le r<r_c$, $L<0$ and the two helicities occupy balls of
+radii $U$ and $-L$. The central ball is completely occupied in both
+helicities. At $r=r_c$, the negative-helicity ball shrinks to zero.
+When $r>r_c$, $L>0$ and only positive helicity remains, on the annulus
+$L<|p|<U$.
+
+\begin{theorem}[Exact singularity and divergent curvature]\label{thm:cusp}
+For every $d\ge2$, put
+$E_c=\rho dK^2/(d+2)$ and $\delta=r-r_c$. Then
+\begin{equation}\label{eq:cusp}
+ \boxed{\quad
+ E_d(\rho,r)=E_c+\rho K\delta
+ +\frac{\rho d}{d+1}K^{(d-1)/d}|\delta|^{1+1/d}
+ +O(|\delta|^{1+2/d}).\quad}
+\end{equation}
+The constant in the remainder is for fixed $d,\rho$ as $\delta\to0$.
+The energy is continuously differentiable at $r_c$ and is twice
+continuously differentiable on either side, but is not twice
+differentiable at $r_c$. More precisely,
+\begin{equation}\label{eq:curvaturecusp}
+ \frac{\partial^2 E_d}{\partial r^2}(\rho,r)
+ \sim\frac\rho d K^{(d-1)/d}
+      |r-r_c|^{-(d-1)/d}
+ \qquad(r\to r_c,\ r\ne r_c).
+\end{equation}
+All formulas are per internal component; multiply by $m$ for the
+full energy.
+\end{theorem}
+
+\begin{proof}
+Differentiate the energy and moment formulas with respect to $L$.
+Away from zero, \eqref{eq:rprime} gives
+\begin{equation}\label{eq:derivatives}
+ \frac{\partial E_d}{\partial r}=\rho(L+U),\qquad
+ \frac{\partial^2 E_d}{\partial r^2}=
+ \frac{\rho K^d\left(1+(|L|/U)^{d-1}\right)}
+ {d|L|^{d-1}(U-L)}.
+\end{equation}
+The first formula extends continuously to $L=0$ with value $\rho K$.
+Near zero,
+\begin{align}
+ U&=K+\frac{L|L|^{d-1}}{dK^{d-1}}+O(|L|^{2d}),\\
+ \delta&=\frac{L|L|^{d-1}}{K^{d-1}}
+ -\frac d{d+1}\frac{|L|^{d+1}}{K^d}+O(|L|^{2d}).
+ \label{eq:deltaexpand}
+\end{align}
+Here constants absorb fixed powers of $K$. In particular
+\[
+ L=\sgn(\delta)K^{(d-1)/d}|\delta|^{1/d}
+        +O(|\delta|^{2/d}).
+\]
+Since $d\ge2$, the first formula of \eqref{eq:derivatives} becomes
+\[
+ \frac{\partial E_d}{\partial r}
+ =\rho K+\rho\sgn(\delta)K^{(d-1)/d}|\delta|^{1/d}
+       +O(|\delta|^{2/d}).
+\]
+Integrating from zero proves \eqref{eq:cusp}. Substitution in the
+second formula of \eqref{eq:derivatives} gives
+\eqref{eq:curvaturecusp}, proving the claimed regularity and failure
+of a finite second derivative.
+\end{proof}
+
+\begin{corollary}[A resolved transition for the finite torus]\label{cor:resolved}
+Let $e_d(s)=E_d(1,s)$,
+$K_0=(2/\kappa_d)^{1/d}$, $s_c=dK_0/(d+1)$, and
+$c_d^*=dK_0^{(d-1)/d}/(d+1)$. For the torus Clifford functional
+write $\F_d(\rho,a)=\F(\rho I_m,(\rho a\Cl_i)_i)$.
+For all $\rho>0$ and all $s\ge0$,
+\begin{equation}\label{eq:scalarbracket}
+ -\frac d{12}\rho^{-2/d}\le
+ \frac{\F_d(\rho,\rho^{1/d}s/d)}{m\rho^{1+2/d}}
+             -e_d(s)
+ \le\frac d4\rho^{-2/d}.
+\end{equation}
+If $q_\rho\to0$, $q_\rho\ne0$, and
+$\rho^{2/d}|q_\rho|^{1+1/d}\to\infty$, then
+\begin{equation}\label{eq:resolvecusp}
+ \frac{
+ \F_d(\rho,\rho^{1/d}(s_c+q_\rho)/d)/(m\rho^{1+2/d})
+       -e_d(s_c)-K_0q_\rho}
+ {|q_\rho|^{1+1/d}}
+ \longrightarrow c_d^*.
+\end{equation}
+Equivalently, every shrinking scaled-current window
+$|q_\rho|\gg\rho^{-2/(d+1)}$ resolves the continuum singularity.
+\end{corollary}
+\begin{proof}
+Apply Corollary~\ref{cor:scaling} and divide by $m$. Subtract the
+linear tangent in Theorem~\ref{thm:cusp}, use its remainder at
+density one, and divide by $|q_\rho|^{1+1/d}$. The analytic remainder
+is $O(|q_\rho|^{1/d})$ after division; the lattice error is
+$O(\rho^{-2/d}|q_\rho|^{-1-1/d})$. Both tend to zero under the
+stated hypotheses.
+\end{proof}
+
+Equation \eqref{eq:resolvecusp} concerns values of the finite-torus
+minimum. It does not assert convergence of second derivatives or a
+single smooth phase transition at finite density; discrete shell
+changes remain present.
+
+\section{The two-dimensional formula}
+
+For $d=2$, $\kappa_2=\pi$, $K=\sqrt{2\rho/\pi}$,
+\[
+ r_c=\frac23\sqrt{\frac{2\rho}{\pi}},\qquad
+ a_c=\frac13\sqrt{\frac{2\rho}{\pi}},\qquad E_c=\frac{\rho^2}{\pi}.
+\]
+The exact answer can be evaluated from one monotone scalar parameter.
+Writing $u=|L|$, one obtains:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime & Mean signed radius $r$ & Energy per component $E_2$\\
+\midrule
+$0\le r\le r_c$ &
+$\displaystyle\frac{2}{3K^2}\big((K^2-u^2)^{3/2}-u^3\big)$ &
+$\displaystyle\frac\pi4\big((K^2-u^2)^2+u^4\big)$\\[10pt]
+$r\ge r_c$ &
+$\displaystyle\frac{2}{3K^2}\big((K^2+u^2)^{3/2}-u^3\big)$ &
+$\displaystyle\frac\pi4\big((K^2+u^2)^2-u^4\big)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first row $0\le u\le K/\sqrt2$, and increasing $u$ decreases
+$r$. In the second row $u\ge0$ and increasing $u$ increases $r$.
+At $r=0$, $E_2=\rho^2/(2\pi)$; the critical value is twice this
+zero-current Fermi energy. The current itself accounts for part of
+that increase, and the noncommutative constraint accounts for the rest.
+The singularity is
+\[
+ E_2(\rho,r)=\frac{\rho^2}{\pi}+\rho K(r-r_c)
+ +\frac{2\rho\sqrt K}{3}|r-r_c|^{3/2}+O((r-r_c)^2).
+\]
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/continuum_transition.pdf}
+\caption{The density-one continuum energy per internal component.
+Left: the exact $d=2$ energy and its tangent at the transition.
+Right: the nonlinear residual divided by its predicted leading
+coefficient, on logarithmic axes, for $d=2,3,4$. Dashed lines have
+the theoretical slopes $1+1/d$. These are evaluations of the proved
+parametric formula, not empirical evidence for the theorem.}
+\label{fig:transition}
+\end{figure}
+
+\section{Verification, limits, and possible formalization}
+
+The accompanying program \texttt{verification/verify\_currents.py}
+performs three types of checks. Exact rational checks verify the
+tent partition of unity, first-moment identity, and second-moment
+formula. Symbolic checks verify the derivatives and moment formulas
+on both sides of the transition. Numerical checks solve finite
+signed-radius linear programs in dimension two and compare their
+values with the continuum bracket; a dual support check makes sure
+the chosen lattice radius includes every potentially occupied mode.
+High-precision evaluations check the singularity coefficient on both
+sides in several dimensions. Recorded outputs state the individual
+tolerances. These checks support implementation and transcription;
+the general proof is the argument in this paper.
+
+The inequalities concern an ensemble one-particle constrained search.
+They do not solve an interacting many-body Hamiltonian, enforce an
+integer particle number, or prove a new general Lieb--Thirring
+inequality. Our definition of current is the Hermitian paramagnetic
+matrix moment written in Section~2; comparison with physical spin
+transport currents requires the corresponding conventions and
+Hamiltonian. No finite-density differentiability claim is made for
+the discrete torus minimum.
+
+For formalization, the finite rational tent identities and the cube
+second moment are the shortest independent components. The matrix
+order argument is entry-free: integrating a scalar nonnegative weight
+against $0\preceq M\preceq I_m$ preserves Loewner order. The remaining
+interfaces are trace-norm Fourier averaging, weak-star compactness,
+supporting hyperplanes for finite convex functions, and the spectral
+positive-part variational formula. No Lean proof is claimed here.
+
+\begin{thebibliography}{9}
+\bibitem{clifford}
+ProveIt research package,
+\emph{Sharp curvature costs and exact shell filling for noncommuting
+matrix currents}, December 1, 2026.
+Pinned repository revision
+\texttt{2df1f4df10406ce14a833d94e6b42984e5020495}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/proveit_new_results_2026-12-01/clifford_currents/paper.tex}{Pinned LaTeX source}.
+
+\bibitem{web262}
+ProveIt web catalog, OpenAI family 262,
+\emph{Sharp finite-matrix Lieb--Thirring inequalities and all equality
+cases}, same pinned ProveIt revision.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/web/openai/mathematical-physics/262-sharp-finite-matrix-lieb-thirring}{Catalog and source links}.
+The catalog points to OpenAI mathematical manuscripts at revision
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\bibitem{sonin}
+E.~B. Sonin,
+\emph{Equilibrium spin currents in the Rashba medium},
+Physical Review B \textbf{76} (2007), 033306;
+erratum, \textbf{77} (2008), 039901.
+\href{https://doi.org/10.1103/PhysRevB.76.033306}{doi:10.1103/PhysRevB.76.033306};
+\href{https://arxiv.org/abs/cond-mat/0703468}{arXiv:cond-mat/0703468}.
+\end{thebibliography}
+\end{document}

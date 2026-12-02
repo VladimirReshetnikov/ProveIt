@@ -1,0 +1,87 @@
+INDEPENDENT MATHEMATICAL REVIEW: critical_faces.tex
+Reviewer: probability/analysis research subagent, December 1, 2026.
+Scope: manuscript present at review, including exact extraction, critical-face
+law, lattice constants, conditional CLT, output law, rational-cone realization,
+and 1:4:16 weighted-path example. This is a written proof review, not a formal
+verification or literature-priority certificate.
+
+Conclusion: No correctness gap found in the reviewed arguments.
+
+1. Exact operational formula.
+The individual graph min-cut upper bound and edge-disjoint-path contraction
+lower bound are valid over arbitrary fields. Partywise direct-sum blocks stay
+separate before local maps; rank subadditivity bounds each resulting output
+matrix by the sum of branch ranks. Block-diagonal terminal outputs attain it.
+Disconnected branches and one-dimensional nonterminal factors cause no issue.
+
+2. Entropy point and the minimal face.
+Strict entropy concavity gives uniqueness and positive coordinates. The active
+supergradient is unique because two possible cut combinations producing the
+same Gibbs ratios differ by a constant vector, whose p-inner product is zero.
+Rows of D are independent of the all-ones vector because Dp=0 and sum p=1.
+The support function phi is coercive precisely on minimal-face differences;
+using all active cut differences would indeed be wrong at boundary multipliers.
+
+3. Gaussian cone.
+An exposed-face vector can be centered by subtracting (sum z)p without changing
+active-cut differences, proving nonempty cone interior in ker D intersect the
+sum-zero space. An outside-cut functional cannot vanish identically there:
+that would put its cut vector in aff F, and a polytope meets aff F in F.
+Thus cone boundaries have zero Gaussian mass. The zero-dimensional tangent
+case is correctly handled and forces no outside face cut.
+
+4. Lattice and conditional local limit theorem.
+The projected step differences generate Lambda, the actual difference lattice.
+Their annihilator gives exactly the modulus-one points of the characteristic
+function; inversion on one dual fundamental domain has factor covol(Lambda).
+Dp=0 removes the mean. The covariance is positive definite by row independence
+from the all-ones vector. Uniform local mass bound follows from the Gaussian
+modulus estimate and exponential complement. The inserted s/sqrt(n) Fourier
+perturbation produces the Schur-complement conditional covariance stated.
+For fixed s a completed-square Gaussian bound supplies domination. All fixed
+allowable lattice points are eventually feasible as their local limits are
+strictly positive. Irrational p introduces no extra phase since Dp=0 exactly.
+
+5. Main asymptotic and output law.
+Face-cut penalty is exactly phi(t) after conditioning DK=t. Inactive cuts have
+negative order-n offsets and disappear by conditional tightness. Outside face
+active cuts either suppress the weight exponentially or disappear according
+to the sign of the limiting cone functional. Boundary nullity justifies this
+step. Summability of exp(-phi(t)) together with the uniform local mass estimate
+permits dominated convergence over the full coset. The same domination proves
+the stated joint limit and independence of lattice and cone-Gaussian factors.
+A different integer row basis changes lattice covolume and covariance square
+root by the same determinant, preserving constants.
+
+6. Rational-cone realization.
+Integer normals can be centered on the sum-zero space. Adding M times the
+all-ones row makes all edge capacities nonnegative while preserving the cone.
+Path cuts crossing multiple edges cannot undercut the least single edge.
+At the uniform entropy point the designated rows are active, and an interior
+cone vector exposes c0 as a vertex. Thus the minimal-face dimension is zero
+and the leading constant equals the desired Gaussian solid angle. The explicit
+1/3 example is correct by exchangeability and zero tie probability.
+
+7. Explicit weighted-path calculations.
+Water-filling multiplier has support exactly weights strictly below y; weights
+equal to y are active but have zero multiplier, so they add Gaussian constraints
+rather than bounded lattice dimensions. For q=64: p=(1/3,1/3,1/3), v=(2/3,1/3,0),
+D=(1,-1,0), variance=2/3, Lambda=Z, cone probability=1/2, lattice sum=7/5.
+The resulting coefficient 7 sqrt(3)/(20 sqrt(pi)) is correct.
+For q>64 the two-row D has covariance determinant1/3 and lattice covolume3;
+the coset condition t1+t2 congruent n mod3 is correct. Subtracting the minimum
+of the counts yields the stated unique nonnegative z with min z=0. The root
+filter numerator 1-1/q is correct because prod(mu)=q.
+The q=512 rational constant was checked independently in exact SymPy arithmetic:
+(5617+3540u+1866u^2)/4681 times (1-u/32)(1-u/8)(1-u/2), modulo u^3-1,
+is exactly 1-1/512.
+
+8. Planned r=0 prefactor gap.
+If added, the gap (1/2,1) is valid: r=0 gives C=gamma with no lattice factor.
+No outside active cuts gives gamma=1. At least one outside active cut is a
+nonzero centered Gaussian linear inequality, so the cone is contained in a
+halfspace of mass1/2 and gamma<=1/2. Positivity was already proved.
+
+No source-priority assertion follows from this review. The theorem is a
+mathematical asymptotic for a fixed mixture and fixed parameters, as stated;
+it is not uniform through q-dependent critical windows.

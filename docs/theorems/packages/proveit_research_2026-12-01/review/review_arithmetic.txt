@@ -1,0 +1,96 @@
+INDEPENDENT MATHEMATICAL REVIEW: chow_generation.tex
+Reviewer: probability/analysis research subagent, December 1, 2026.
+Scope: full manuscript including the slope matrix, positive/parity atoms,
+phase-kernel law, exact stable exterior and Chow generation, descent period,
+Honda-Tate examples, and the explicit elliptic curve. Input G and Input C are
+accepted as stipulated by the task. This review does not audit those inputs
+or establish worldwide publication priority.
+
+Conclusion: No substantive correctness gap found.
+
+1. Normalized slope kernel.
+For an integer exponent vector of even coordinate sum, q^(-sum(u)/2) lies
+in the same number field as the roots. Bu=0 annihilates all normalized
+valuations above p, since selected rows span the full row space. Away from p
+both alpha and q/alpha are algebraic integers and q is a unit, so all alpha
+are units. Negative exponents therefore cause no difficulty. The resulting
+algebraic unit has every archimedean conjugate of absolute value one, and
+Kronecker's theorem gives exactly a root of unity. The converse is immediate.
+The pairing makes opposite columns and rank <=g. The row-selected lattice
+index D(B)/gcd(maximal minors) is correct and invariant under changing the
+independent row set. Hadamard gives delta^(delta/2)m^delta as written.
+
+2. Positive Graver elements and parity.
+A nonnegative kernel atom is exactly a nonnegative Graver element. Every
+nonnegative relation decomposes by induction on coordinate sum. In an atom
+of the even submonoid, an even original atom must be the whole element;
+otherwise every original atom is odd, and any pair is already a nonzero
+even element. Hence exactly two odd atoms suffice and the norm bound doubles.
+Dividing by two for codimension recovers the stated B_delta Delta bound.
+The exact finite semigroup description does not require Input G: atoms are
+coordinatewise-minimal nonzero members of the integer cone, so Dickson's
+lemma gives finiteness. I requested this short clarification in the text;
+the later algorithm section already provides an independent finiteness route.
+
+3. Cyclic phase kernel.
+The phase image is a finite submonoid of the roots of unity and hence a
+cyclic subgroup. Its order is the lcm of generator orders, namely tau.
+For the kth-power map the image order is tau/gcd(tau,k). Decomposing a
+kernel atom into geometric atoms yields a minimal zero-sum sequence. Its
+preterminal partial sums must be distinct, so its length is at most the
+finite group order. The claimed multiplier and atom-degree bounds follow.
+
+4. Exact stable generation in the exterior algebra.
+Type multiplicities remember eigenvalues including multiplicity. Every
+allowed eigenmonomial can be partitioned into disjoint actual basis vectors
+with the prescribed Hilbert-basis multidegrees, so wedge products realize
+atom decompositions without a spurious zero. A type atom h occurs on
+n>=max_i h_i copies and has no component in the square of the positive-degree
+invariant ideal. This proves the lower bound and exact generation degree.
+Each degree-2c atom uses at most 2c copies, giving the stated coordinate
+pullback bound. The argument remains valid with repeated Frobenius roots.
+
+5. Faithful scalar descent and Chow transfer.
+Over a finite ell-adic splitting field, semisimple Frobenius diagonalizes,
+and the normalized even eigenmonomials are exactly those indexed by S_k
+or S_infinity. Individual eigenmonomials need not be rational, which the text
+correctly acknowledges. A nonzero vector-space quotient remains nonzero under
+field extension, and formation of the positive-degree ideal square commutes
+with scalar extension. Thus both upper and lower generator degrees descend
+to Q. Input C is precisely the additional product-compatible injective cycle
+class identification needed for rational Chow groups. No explicit algebraic
+cycle representatives are silently assumed.
+
+6. Simultaneous descent period.
+If tau divides k, all geometric phases are killed and every power has the
+same invariant and geometric Tate algebra. If not, an atom whose phase
+survives witnesses a missing class on a power with at most 2c_geom factors.
+The faithful scalar argument also applies to this failure of surjectivity.
+Since a root of unity of order tau belongs to L, phi(tau)<=degree L; the
+proved product inequality phi(t)^2>=t/2 yields tau<=2 degree(L)^2, and the
+splitting field degree bound ((2g)!) is valid even with repeated roots.
+
+7. Honda-Tate cyclotomic family.
+For odd M and p congruent -1 modulo M, p is unramified in Q(zeta_M) and has
+residue degree two. The Weil p^2-number p zeta_M has degree phi(M). Every
+p-adic division-algebra invariant is 2*(1/2)=0 in Q/Z; all others vanish,
+and there are no real places. Hence the division algebra is its center and
+2 dim(A_M)=phi(M), with one occurrence of each conjugate root. The variety
+is supersingular. Because M is odd, the geometric atom 2e_1 has phase order
+M. After degree k the pure vector 2d e_1, d=M/gcd(M,k), is an atom: a proper
+nonzero even summand 2r e_1 would require d|r, impossible for 0<r<d.
+This matches the upper bound exactly. The ratio 2M/phi(M) is unbounded
+along odd primorials, so no uniform linear dimension bound follows.
+
+8. Independent finite checks.
+I independently enumerated the field F5[u]/(u^2-2) and all affine points on
+ y^2=x^3+(1+2u). Including infinity the count is 31, giving trace -5 and
+Frobenius polynomial T^2+5T+25 as claimed. Independent binomial summation gave
+base-field codimension ranks [1, 36, 225, 402, 225, 36, 1] and geometric ranks [1, 66, 495, 924, 495, 66, 1].
+The two pure type atoms (6,0),(0,6) each occur exactly once on E^6; the
+balanced degree-six contribution is binom(6,3)^2=400, so total dimension402
+and indecomposable quotient dimension2 are correct. All six primes in the
+example table were independently checked for primality and p congruent -1
+modulo the listed M; dimensions and ratios match Euler's phi function.
+
+No claims beyond the stated inputs and fixed arithmetic setup are inferred.

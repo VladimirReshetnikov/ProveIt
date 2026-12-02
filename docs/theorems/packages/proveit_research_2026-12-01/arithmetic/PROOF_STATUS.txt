@@ -1,0 +1,74 @@
+ARITHMETIC RESULT: PROOF STATUS AND REPRODUCTION
+
+Manuscript: chow_generation.tex / chow_generation.pdf
+Verification: python3 verify_semigroups.py
+Recorded results: verification_results.json
+
+Main new deductions relative to the supplied catalog:
+1. Exact stable Chow generator codimension = maximal half-weight of the
+   positive even Frobenius-relation Hilbert basis.
+2. Determinant-sensitive bound c_geom <= B_delta Delta_Lambda
+   <= K^delta delta^(delta/2) m^delta, with separate rank-zero case c_geom=1.
+3. Exact all-power rational-class descent period tau, arithmetic Hilbert
+   bases as cyclic phase kernels, and c_k <= tau/gcd(tau,k) * c_geom.
+4. Sharp Honda-Tate cyclotomic family, for odd M and p=-1 mod M:
+   dimension phi(M)/2; exact c_k=M/gcd(M,k); c_geom=1; tau=M.
+   The ratio c_base/dimension=2M/phi(M) is unbounded.
+5. Explicit E/F25: y^2=x^3+(1+2u), u^2=2.
+   31 points, trace -5, Frobenius T^2+5T+25.
+   All powers through E^5 divisor-generated over F25.
+   CH^3(E^6) dimension402; divisor products dimension400.
+   Cubic extension makes all powers divisor-generated.
+
+Dependency separation:
+- The semigroup description, exterior-algebra proofs, root-of-unity
+  phase law, and cohomological cyclotomic family use classical results.
+- Rational Chow conclusions use accepted Input C from
+  abelian_type_chow_finite_fields/paper.tex.
+- The improved determinant bound uses accepted Input G from
+  ai_math_research/determinant_bounds.tex and its Euclidean Steinitz input.
+- The universal Steinitz constant is not numerically specified.
+  Exact Hilbert-basis computation does not require that numerical constant.
+
+Key gap checks:
+- Valuation zero gives a root of unity, not equality1; phase is retained.
+- Signed lattice generators are not used as positive monoid generators.
+  Positive Graver atoms plus parity lemma give the positive bound.
+- Minimal cyclic zero-sum sequences have length at most image-group order.
+- Repeated eigenvalue occurrences are handled by labelled eigenbasis
+  coordinates and sufficiently many powers.
+- The lower bound survives rational scalar descent through the
+  nonzero indecomposable quotient, not by falsely calling an eigenmonomial
+  itself Q-rational.
+- Honda-Tate: p=-1 mododdM has residue degree2; slope1/2 times local
+  degree2 makes all division-algebra invariants0. Dimension=phi(M)/2.
+- The cyclotomic family is simple over its specified finite field;
+  absolute simplicity is not asserted.
+- Descent refers to rational Chow classes, not every subvariety.
+
+Review:
+The probability agent independently checked the complete argument and
+the finite-field/rank/table arithmetic; no substantive gap was found.
+Its sole requested clarification (Dickson finiteness independent of
+Input G) was incorporated.
+The corresponding separate review file is
+../review/review_arithmetic.txt in this archive.
+
+Prior work:
+Zarhin already proved dimension-only existence and finite detection
+results. The 2025 corrigendum repairs a missing implication in
+Proposition6.6. Our exterior-algebra proof establishes both directions
+independently.
+Dupuy-Kedlaya-Zureick-Brown (arXiv:2112.02455, Theorem1.8) give a signed
+relation-group bound g m^(2delta) delta^(delta+1).
+The new statement bounds positive even atoms using the intrinsic
+column-lattice determinant, not merely a group generating set.
+Bibliographic priority is not certified by a finite literature search.
+No Lean/Rocq formalization is asserted.
+
+Exact checks:
+Ten complete small Hilbert-basis enumerations pass:
+M=3,k=1,2,3; M=5,k=1,5; M=7,k=1,7; M=9,k=1,3,9.
+Largest search contains 76,713 candidate vectors.
+All recorded assertions and exact point counts pass.
+

@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,geometry,microtype,booktabs,xcolor,xurl,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={The Three-Player Threshold for Rational Symmetric Nash Equilibria},pdfauthor={Research note for the ProveIt theorem collection}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}
+\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\NE}{NE}
+\title{The Three-Player Threshold for Rational Symmetric Nash Equilibria\\[3pt]\large Undecidability in anonymous common-payoff games, with a known real equilibrium}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a polynomial-time, rational reduction from arbitrary rational quadratic feasibility to the existence of a rational symmetric Nash equilibrium of a three-player anonymous common-payoff game. No support or welfare condition is imposed on the decision problem. Nevertheless every rational symmetric equilibrium has full support, lies arbitrarily close to uniformity, and has exactly the same prescribed rational welfare. A coefficient-independent, explicit real equilibrium over $\Q(\sqrt2)$ is supplied for every instance. The construction uses a cubic paired-multiplier potential, three auxiliary actions with pairwise nonsquare ratios, a mass-balancing penalty, and a radial constraint. Accepting the negative solution of Hilbert's tenth problem over $\Q$ and its degree refinement as catalogued in ProveIt, this proves undecidability of Turing degree $0'$; two-player rational symmetric equilibrium existence is trivial, so the number of players is optimal. We also obtain marked rational-locus universality, noncomputable denominator bounds, and an exact-versus-approximate separation. The reduction improves the four-player theorem in the ProveIt collection in player count, but does not preserve its stronger promises concerning all real equilibria or global welfare maximization. Historical priority beyond the inspected sources is not established.
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{Results and context}
+An anonymous $k$-player common-payoff game with $N$ actions has a rational tensor $A_{i_1\dots i_k}$ invariant under permutation of its indices; every player receives the same tensor entry at a pure profile. Write $\Delta_N=\{p\in\R^N:p_i\ge0,\ \sum_i p_i=1\}$. A symmetric Nash equilibrium is a profile $(p,\ldots,p)$ against arbitrary unilateral deviations. It is rational if $p\in\Q^N$. Denote the set of its rational symmetric equilibrium vectors by $\mathcal E_{\Q}(A)$.
+
+\begin{theorem}[Three-player rational-equilibrium universality]\label{thm:main}
+Given $s\ge1$ polynomials $q_1,\ldots,q_s\in\Z[Y_1,\ldots,Y_n]$ of degree at most two, $n\ge1$, and rational $0<\epsilon\le1$, $0<\eta\le1/4$, one can construct in polynomial time an anonymous three-player common-payoff game $A$ with
+\[
+ N=n+2s+18
+\]
+actions, satisfying the following properties.
+\begin{enumerate}
+\item All its pure payoffs are in $[1/2-\eta,1/2+\eta]$.
+\item Every rational symmetric equilibrium $p$ has full support and $\max_i|Np_i-1|<\epsilon$. Every such equilibrium has expected payoff exactly $1/2$.
+\item A symmetric real equilibrium $p^*\in\Q(\sqrt2)^N$ is supplied explicitly, with the same support, near-uniformity and payoff properties, independently of the coefficients of the $q_i$ (for fixed dimensions and $\epsilon$).
+\item There is a rational decoding map on $\mathcal E_{\Q}(A)$ onto $\{Y\in\Q^n:q_1(Y)=\cdots=q_s(Y)=0\}$, with infinite fibers over every point. In particular the game has a rational symmetric equilibrium if and only if the input has a rational zero.
+\end{enumerate}
+The construction and these conclusions are unconditional.
+\end{theorem}
+
+\begin{corollary}[Sharp player threshold]\label{cor:threshold}
+Accept OpenAI family 004, as recorded in the ProveIt web catalog \cite{h10}, including its quadratic feasibility degree theorem. Then, for any fixed rational $\epsilon,\eta$ in the indicated ranges, rational symmetric Nash equilibrium existence in rational anonymous three-player common-payoff games is undecidable, even on the promised family of Theorem~\ref{thm:main} with $p^*$ supplied. The problem has Turing degree $0'$ (on this promised family, in the promise-oracle sense, and without promises in the whole game class). In contrast every rational anonymous two-player common-payoff game has a rational symmetric equilibrium. Thus three is the smallest number of players for this decision problem.
+\end{corollary}
+
+\begin{corollary}[Height and approximation]\label{cor:height}
+Under the same arithmetic input, no total computable function of the bit length of the explicit game tensor bounds the smallest common denominator of a rational symmetric equilibrium, even on soluble instances of the promised family. In contrast, given any positive rational $\delta$, a rational symmetric $\delta$-equilibrium of any game in the promised family can be produced in polynomial time in the input length and $\log(1/\delta)$ for $0<\delta\le1$, using the supplied $p^*$.
+\end{corollary}
+
+The source \cite{four} proves a four-player analogue by a quartic potential with an elliptic-curve gate and an inward estimate ruling out \emph{every real} boundary equilibrium. Its compact quadratic encoding is used below. The decisive new step is a cubic guard which rules out \emph{every rational} boundary equilibrium, rather than merely encoding totally mixed equilibria. This makes the unqualified rational symmetric existence question equivalent to the arithmetic input. Earlier universality of totally mixed equilibria in general three-person games \cite{datta} and real-algebraic complexity results for multiplayer symmetric games \cite{garg,bert} provide relevant context, but their stated conclusions do not give this combination of anonymity, identical payoffs, unrestricted rational symmetric existence, and an explicit real witness. We make no claim of an exhaustive priority search.
+
+\section{Compactifying the arithmetic input}
+We recall and prove the compactification used in \cite{four}. Set $d=n+10$, $m=s+2$. Write $X=(t,h,w,z,b)$, with $h\in\R^n$, $w,b\in\R^4$, and scalars $t,z$. Let
+\begin{align*}
+ L_j(X)&=t^2q_j(h/t)\quad (1\le j\le s),\\
+ L_{s+1}(X)&=t-\norm h^2-\norm w^2,\\
+ L_{s+2}(X)&=2t+2z^2-1,
+\end{align*}
+where homogenization is interpreted as a polynomial even at $t=0$.
+
+\begin{lemma}[Compact quadratic system]\label{lem:compact}
+The set $C=\{X\in\R^d:\norm X^2=1,\ L_i(X)=0\ (1\le i\le m)\}$ has an explicit point $X^*$ over $\Q(\sqrt2)$ independent of the input coefficients. Its rational points map onto the input rational zero set by $X\mapsto h/t$, with every nonempty fiber infinite.
+\end{lemma}
+\begin{proof}
+At a rational point, $t=\norm h^2+\norm w^2\ge0$. If $t=0$, then $z^2=1/2$, impossible over $\Q$. Hence $t>0$ and $h/t$ solves every $q_j$.
+Conversely, fix a rational solution $Y$. Choose rational $z$ approaching $1/\sqrt2$ from below, with $t=1/2-z^2>0$ so small that $t\norm Y^2\le1$. Put $h=tY$. The nonnegative rational $t-t^2\norm Y^2$ is a sum of four rational squares (the integral four-square theorem applied to the numerator times the denominator). Use these as $w$. The partial squared norm is then $t^2+t+z^2=t^2+1/2\le3/4$. Fill the deficit with four rational squares $b$. Varying $z$ gives infinitely many lifts.
+For the real witness take $z=b_1=1/\sqrt2$ and all other coordinates zero. Every homogenized equation vanishes there. All claims follow.
+\end{proof}
+
+\section{A cubic stationary-point compiler}\label{sec:cubic}
+Let $M=d+2m+1$ and $N=M+3$. Use $M-1$ affine variables $\xi=(x,a,b)$, where $x\in\R^d$ and $a,b\in\R^m$ (the letter $b$ here denotes a new multiplier block). Set
+\[
+ r=\frac{\epsilon}{16N^2},\qquad
+ f(\xi)=\sum_{i=1}^m\left[(a_i-b_i)L_i(x/r)-\frac{a_i^3+b_i^3}{3}\right].
+\]
+This is a rational polynomial of degree at most three. Unlike a squared quadratic residual, it fits the diagonal payoff of a three-player game.
+
+\begin{lemma}[Paired cubic multipliers]\label{lem:paired}
+Over the reals, $\nabla f=0$ is equivalent to $a=b=0$ and $L_i(x/r)=0$ for all $i$. At every such stationary point $f=0$.
+\end{lemma}
+\begin{proof}
+The two multiplier derivatives are
+\[
+ \partial_{a_i}f=L_i(x/r)-a_i^2,\qquad
+ \partial_{b_i}f=-L_i(x/r)-b_i^2.
+\]
+Their sum is $-a_i^2-b_i^2$. Thus if both vanish, $a_i=b_i=0$ and $L_i(x/r)=0$. Conversely these identities kill both derivatives and all $x$ derivatives, as well as the value of $f$.
+\end{proof}
+
+The lemma alone is not a reduction to unqualified equilibrium existence: a simplex boundary point need not be stationary in the affine coordinates. We next address this gap with a separate guard construction. The input sphere constraint is also not yet imposed.
+
+\section{Three-action arithmetic guard}\label{sec:guard}
+Partition the actions into $M$ data actions with probabilities $u=(u_1,\ldots,u_M)$ and three guard actions with probabilities $v=(v_1,v_2,v_3)$. Introduce the homogeneous linear forms
+\[
+ T=\sum_{j=1}^M u_j,\quad S=\sum_{i=1}^3 v_i,\quad H=T+S,\quad c=1/M,\quad D=S-3cT.
+\]
+On the simplex $H=1$. When $T>0$, set $\xi_j=u_j/T-c$ for $1\le j<M$; the last normalized data probability is $c-\sum_{j<M}\xi_j$. The variable $\xi$ is the affine vector in Section~\ref{sec:cubic}.
+Let $B=\max(1,\sum_\nu |[\xi^\nu]f|)$ and $\lambda=r^2/(12B)$. Define the homogeneous cubic
+\[
+ F_0(u)=\lambda T^3 f\big((u_j/T-c)_{j<M}\big),
+\]
+with its polynomial interpretation by homogenizing each monomial; there is no division by $T$ in the resulting polynomial. For nonnegative $u$ with $T>0$,
+\begin{equation}\label{eq:f0bound}
+ |F_0(u)|\le r^2 T^3/12,
+\end{equation}
+since every affine coordinate is in $[-1,1]$. The estimate extends to $T=0$ by homogeneity. Define the radial quadratic and guard cubic
+\[
+ Q(u)=\sum_{j<M}(u_j-cT)^2-r^2T^2,
+ \qquad G(u,v)=-\frac13\sum_{i=1}^3 d_i(v_i-cT)^3,
+\]
+where $(d_1,d_2,d_3)=(1,5/4,7/4)$. Their pairwise ratios are not rational squares; also $1\le d_i\le7/4$.
+The final unnormalized homogeneous cubic is
+\begin{equation}\label{eq:P}
+ \boxed{P=F_0 + DQ + G - KHD^2.}
+\end{equation}
+Take $C_0=\max(1,\sum_\alpha |[p^\alpha](F_0+DQ+G)|)$ in the $N$ original probability variables $p=(u,v)$ and $K=30(C_0+1)/c$. All these are explicit positive rationals (including the two coefficient norms, which are computable from the given polynomials).
+
+\begin{lemma}[First-order Nash criterion]\label{lem:nash}
+For a homogeneous cubic $P$ with symmetric polarization as a common-payoff tensor, a point $p\in\Delta_N$ is a symmetric Nash equilibrium precisely when
+\begin{equation}\label{eq:KKT}
+ \partial_i P(p)\le 3P(p)\quad(1\le i\le N),\qquad
+ \partial_iP(p)=3P(p)\text{ if }p_i>0.
+\end{equation}
+Equivalently, the derivative in every direction $q-p$, $q\in\Delta_N$, is nonpositive.
+\end{lemma}
+\begin{proof}
+For the trilinear polarization $U$, $\partial_iP(p)=3U(e_i,p,p)$. The expected payoff at $p$ is $P(p)=U(p,p,p)$, so each pure deviation must have value at most $P(p)$. By Euler's identity, the $p$-weighted mean of the derivatives is $3P(p)$; thus equality holds on the support. Pure deviations suffice by linearity.
+\end{proof}
+
+\begin{lemma}[Mass balance at every real equilibrium]\label{lem:mass}
+At any symmetric real equilibrium for $P$, one has
+\[
+ |D|<c/10,\qquad T>0,\quad S>0,\qquad S>\tfrac52 cT.
+\]
+At least two guard actions have positive probabilities.
+\end{lemma}
+\begin{proof}
+Each coordinate derivative of $P_0=F_0+DQ+G$ has absolute value at most $3C_0$ on the simplex, because each differentiated cubic monomial has coefficient multiplier at most three and all probabilities belong to $[0,1]$. A transfer of mass between two individual actions has directional derivative for $P_0$ bounded by $6C_0$ in absolute value.
+If $D\ge c/10$, then some guard action has positive mass. Transfer an infinitesimal unit of mass from that guard to a data action. Along this direction $H$ is constant and $D$ changes at rate $-(1+3c)$. The directional derivative of $-KHD^2$ is $2KD(1+3c)\ge 6(C_0+1)(1+3c)>6C_0$. Hence the directional derivative of $P$ is positive, contradicting \eqref{eq:KKT}. The same argument for $D\le-c/10$ transfers mass from a positive data action to a guard. Therefore $|D|<c/10$. In particular $T,S>0$, since otherwise $D=1$ or $D=-3c$. As $c\le1$, $T=(1-D)/(1+3c)>9/40>1/5$, so $|D|<cT/2$ and $S=3cT+D>5cT/2$.
+
+For two guard indices $i,j$, all terms except $G$ depend on guard probabilities only through $S$. Therefore
+\begin{equation}\label{eq:diff}
+ \partial_{v_i}P-\partial_{v_j}P=-d_i(v_i-cT)^2+d_j(v_j-cT)^2.
+\end{equation}
+If only $v_i=S$ is positive, choose an absent guard $j$. The right-hand side is strictly less than $(-9/4+7/4)c^2T^2<0$, since $S-cT>3cT/2$. This contradicts the condition that a supported action has maximal deviation payoff. Hence at least two guards are supported.
+\end{proof}
+
+\begin{lemma}[Rational rigidity of guard probabilities]\label{lem:rigid}
+At every rational symmetric equilibrium, $v_i=cT$ for all three $i$, and consequently $D=0$, $T=M/N$, $v_i=1/N$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:mass} there are two supported guard actions $i\ne j$. Equality of their derivatives and \eqref{eq:diff} imply
+\[
+ d_i(v_i-cT)^2=d_j(v_j-cT)^2.
+\]
+The differences in parentheses are rational. Since $d_i/d_j$ is not a square in $\Q$, both differences vanish. Each supported guard can be paired with another supported guard and is thus equal to $cT$. If just two were supported, $S=2cT$, contradicting $S>5cT/2$. All three are present. Normalization gives the claimed values.
+\end{proof}
+
+\section{Exact classification of rational equilibria}\label{sec:classification}
+\begin{theorem}[Guarded cubic classification]\label{thm:class}
+The rational symmetric equilibria of the tensor polarized from $P$ are exactly
+\begin{equation}\label{eq:class}
+ v_i=1/N,\quad T=M/N,\quad
+ \xi=(rX,0,0),\quad X\in C(\Q),
+\end{equation}
+where the $u_j$ are reconstructed from $T$ and $\xi$. At each such point $P=0$ and $\nabla P=0$. The same recipe produces a real equilibrium from any $X\in C(\R)$.
+\end{theorem}
+\begin{proof}
+At a rational symmetric equilibrium, Lemma~\ref{lem:rigid} shows that $D=0$ and $v_i-cT=0$. In particular $P=F_0$ and, for each guard action,
+\[
+ \partial_{v_i}P=Q(u).
+\]
+Indeed the derivative of $DQ$ is $Q$ in a guard direction and the other guard derivatives of $G$ and $-KHD^2$ vanish. Since the guard has positive mass, \eqref{eq:KKT} yields the key identity
+\begin{equation}\label{eq:radial}
+ Q(u)=3F_0(u).
+\end{equation}
+Combining this with \eqref{eq:f0bound}, $T\le1$ and $T>0$ gives
+\[
+ \norm\xi^2=r^2+3F_0/T^2\le r^2+\tfrac14r^2T\le \tfrac54 r^2.
+\]
+Thus $\norm\xi<2r$. For $j<M$, $u_j/T=c+\xi_j>0$ because $2r<c$. For the last data coordinate, $|\sum_{j<M}\xi_j|\le\sqrt{M-1}\norm\xi<2r\sqrt{M-1}<c$. The last inequality follows from $r\le1/(16N^2)$ and $M<N$. All data actions now have positive mass. This is the step that excludes rational boundary equilibria without a support promise.
+
+For every $j<M$, use equality of the derivatives for data actions $j$ and $M$, i.e., differentiate along $e_j-e_M$. The direction leaves $T,S,H,D$ constant. At $D=0$, the contribution from $DQ$ vanishes, and the guard and mass penalty contributions vanish too. The derivative of $F_0$ is $\lambda T^2\partial_{\xi_j}f$. Hence $\nabla f=0$. Lemma~\ref{lem:paired} gives $a=b=0$ and $L_i(x/r)=0$, with $f=0$. In particular $F_0=0$ and \eqref{eq:radial} gives $Q=0$, so $\norm x^2=r^2$. This proves the forward inclusion in \eqref{eq:class}.
+
+Conversely let $X\in C(\R)$ and reconstruct $p$ by \eqref{eq:class}. The preceding coordinate bounds (now $\norm\xi=r$) show that $p$ is in the relative interior. We have $f=0$, $\nabla f=0$, $D=Q=0$ and $v_i-cT=0$. By the product and chain rules, every coordinate derivative of $F_0$ vanishes, as do those of the three other terms in \eqref{eq:P}. Hence $P=0$, $\nabla P=0$, which is sufficient by \eqref{eq:KKT}. Rationality is preserved when $X$ is rational. This proves the converse and the real-witness assertion.
+\end{proof}
+
+\begin{remark}[Why three guard actions?]
+Two guard actions would force two supported probabilities to be their prescribed masses, but the total guard mass close to $2cT$ would permit one supported guard with deviation close to $cT$. With three actions, a lone guard would have deviation larger than $3cT/2$, so a missing guard is a profitable deviation even with unequal coefficients. The nonsquare-ratio equations then turn an approximate mass balance into exact arithmetic rigidity.
+\end{remark}
+
+\section{Tensor, bit complexity and undecidability}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $P(p)=\sum_{|\alpha|=3}P_\alpha p^\alpha$ in homogeneous coordinates. For every ordered pure outcome whose multiplicity vector is $\alpha$, assign the payoff $P_\alpha/\binom{3}{\alpha}$, using zero for absent monomials. This symmetric tensor has diagonal payoff exactly $P$. Let $B_P=\max(1,\sum_\alpha|P_\alpha|)$ and replace each entry $z$ by $1/2+\eta z/B_P$. This is a positive affine rescaling, so it preserves all equilibria and places all payoffs in the required interval. At all the classified points the normalized expected payoff is exactly $1/2$.
+
+For $p$ of form \eqref{eq:class}, the guard coordinates are $1/N$. For data coordinates $j<M$, $u_j-1/N=T\xi_j$, and for $j=M$ the deviation is $-T\sum_{j<M}\xi_j$. Hence
+\[
+ \max_i|Np_i-1|\le NT\sqrt{M-1}\,r<\epsilon.
+\]
+Lemma~\ref{lem:compact} supplies the decoding and the explicit real witness $X^*$. The number of actions is $d+2m+4=n+2s+18$. The real witness is a vector of rational expressions in $\sqrt2$, not a numerical approximation.
+
+For the complexity claim, use the explicit encoding of the list of degree-two polynomials with its declared variable count (or remove unused variables first for sparse encodings). Expansions of degree at most three in $N$ variables have $O(N^3)$ monomials. All coefficients, $r$, $c$, the two norms, $\lambda$, $K$ and $B_P$ have polynomial bit length: the expressions use polynomially many rational additions and products, fixed-degree expansions, and reciprocals of explicit nonzero rationals. There are $N^3$ ordered pure outcomes. All tensor entries can thus be computed in polynomial time in the quadratic-list input length and the bit lengths of the two tolerances. No rational feasibility query is made by the compiler.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:threshold}]
+The web theorem \cite{h10} asserts that rational feasibility of a finite quadratic list has Turing degree $0'$. Theorem~\ref{thm:main} is a many-one reduction from this list problem (not an assertion that the source itself is many-one complete). On the promised family, a rational symmetric equilibrium can be semidecided by enumerating rational simplex vectors and evaluating the finitely many pure-deviation inequalities exactly. The same works for arbitrary rational three-player games in this class. Thus the halting oracle gives an upper bound and the reduction gives the matching lower Turing bound.
+
+For two players, a real symmetric equilibrium of a common-payoff symmetric matrix $A$ exists by maximizing the continuous quadratic $p^TAp$ on the compact simplex and using the first-order condition. Let $I$ be its nonempty support. The linear system in $p,w$
+\[
+ \sum_j p_j=1,\quad p_j\ge0,\quad p_j=0\ (j\notin I),\quad
+ (Ap)_i=w\ (i\in I),\quad (Ap)_i\le w\ (i\notin I)
+\]
+is feasible and has rational coefficients. Every nonempty rational polyhedron contains a rational point, e.g. by rational elimination. Its rational solution is a symmetric equilibrium (zero entries in $I$ cause no problem). For one player a best pure action suffices. Thus the unqualified rational symmetric existence problem is trivial with at most two players. If additional full-support or specified-payoff conditions are desired for two players, support enumeration and rational linear feasibility also decide them: strict positivity is handled by maximizing a common lower bound on supported coordinates.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:height}]
+Suppose a total computable denominator bound existed. For each game, enumerate all rational simplex vectors whose least common denominator is at most that bound, a finite list, and test equilibrium exactly. This would decide the promised undecidable problem, a contradiction.
+
+For approximation, the given $p^*$ can be approximated to any rational $\ell^1$ tolerance in polynomial time using rational interval bisection for $\sqrt2$ and rounding in the simplex. For instance, take $L$ large enough that the error in each of the first $N-1$ probabilities is at most $\delta/(16N)$, and round down to nonnegative multiples of $2^{-L}$, using the remaining mass for the last probability. With a certified lower approximation to each coordinate, one can achieve $\norm{p-p^*}_1\le\delta/8$: the error in the last coordinate equals the sum of errors in the first $N-1$. For a tensor with payoffs in $[0,1]$, changing each of two independent opponent distributions from $p^*$ to $p$ changes any fixed pure deviation payoff by at most $2\norm{p-p^*}_1$, by telescoping the two tensor contractions. The diagonal payoff changes by at most $3\norm{p-p^*}_1$. Thus the deviation gain is at most $5\norm{p-p^*}_1$; the preceding rounding tolerance gives a gain below $\delta$. This requires $O(\log N+\log(1/\delta))$ rounding bits, plus the polynomial bit length of the supplied witness. The algorithm works without deciding whether an exact rational equilibrium exists.
+\end{proof}
+
+\section{Marked universality and noncomputable rational loci}
+\begin{theorem}[Marked rational-locus universality]\label{thm:marked}
+Let $W\subseteq\Q^\ell$ be Diophantine over $\Q$ with an existential polynomial presentation and the promise $\norm y\le1/4$ for every $y\in W$. For any $\epsilon,\eta$ as above there is a three-player game satisfying the support, payoff and witness promises of Theorem~\ref{thm:main}, with $\ell$ designated action coordinates and an explicit rational affine projection $\pi$, such that
+\[
+ \pi(\mathcal E_{\Q}(A))=W,\qquad
+ \pi(\overline{\mathcal E_{\Q}(A)})=\overline W.
+\]
+Every fiber above a rational point of $W$ is infinite.
+\end{theorem}
+\begin{proof}
+Quadratize an existential presentation by arithmetic-circuit gate variables and take the first $\ell$ input coordinates to be the marks. In Lemma~\ref{lem:compact}, add $\ell$ variables $J$ and equations $h_j-tJ_j=0$ for $1\le j\le\ell$. When lifting a rational solution set $J_j=Y_j$; the partial squared norm is at most $3/4+1/16<1$. Fill the deficit by four rational squares as before. The real witness extends with $J=0$. Now apply the construction with the enlarged dimensions and list. At a rational equilibrium the data action corresponding to $J_j$ has $u_{J_j}=1/N+TrJ_j$ with $T=M/N$. Thus the explicit projection $\pi_j=(u_{J_j}-1/N)/(Tr)$ realizes the marks exactly. For any subset of a compact simplex, a continuous map takes its closure onto the closure of its image: continuity gives one inclusion, while compactness and closedness of the image of the closure give the other. This proves the closure identity, including the empty case. Infinite fibers follow from the free choice of $z$ in the lift.
+\end{proof}
+
+\begin{corollary}[Fractal equilibrium closure, with additional catalog premise]\label{cor:fractal}
+Accept also the fractal rational-point closure statement used in the four-player source \cite{four}, including its stated Diophantine integer-definability premise. Then there exists a single finite rational three-player anonymous common-payoff game with continuum-many connected components in the closure of its rational symmetric equilibrium vectors, and a designated action whose probability supremum over those vectors has Turing degree $0'$.
+\end{corollary}
+\begin{proof}
+The four-player source records a rational algebraic set on a unit sphere with two marked rational coordinates whose projected rational-point closure is $(C_{\rm Cantor}/8)\times[0,\alpha]$, where $\alpha=\sum_{j\in K}4^{-(j+2)}$ for a fixed halting set $K$ and $\alpha$ has degree $0'$. Scale the marks by $1/4$ to meet the boundedness promise and take their existential projection as $W$. Theorem~\ref{thm:marked} gives projected closure $(C_{\rm Cantor}/32)\times[0,\alpha/4]$. A connected set in the equilibrium closure has connected projection and hence constant Cantor coordinate. Every Cantor coordinate occurs, giving at least continuum-many connected components and, as a subset of a finite-dimensional Euclidean space, at most continuum-many. The affine relation of the second mark to its action probability has a nonzero positive rational slope, so its supremum has exactly the degree of $\alpha$. In particular the closure cannot be a computable compact set in the representation by finite rational Hausdorff nets, because a coordinate supremum of such a compact set is computable.
+\end{proof}
+
+\section{Scope, checks and further questions}
+\begin{center}
+\begin{tabular}{@{}p{.42\linewidth}p{.22\linewidth}p{.22\linewidth}@{}}
+\toprule
+Property & Four-player source & This construction\\\midrule
+Unqualified rational symmetric existence reduction & Yes & Yes\\
+Number of players & 4 & 3 (optimal)\\
+All rational equilibria near uniform, full support & Yes & Yes\\
+Known algebraic real equilibrium & Yes & Yes\\
+All real symmetric equilibria near uniform, full support & Yes & Not proved\\
+Rational equilibria maximize diagonal welfare & Yes & Not claimed\\
+Payoff interval arbitrarily small & Yes & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+The main reduction is a theorem about \emph{symmetric} Nash equilibria. It says nothing about existence of arbitrary, possibly asymmetric rational Nash equilibria in team games: these always have a pure equilibrium, for instance a pure profile maximizing the common payoff. Nor does the construction imply that a rational symmetric equilibrium is a local maximum of the diagonal potential; a first-order stationary point suffices. The example real witness may be irrational even on soluble inputs. The decision problem concerns an unbounded number of actions, not a fixed action count. No independent verification of the upstream arithmetic theorems is asserted; they are used as requested premises. Corollary~\ref{cor:fractal} has a separately stronger arithmetic dependency than the threshold theorem.
+
+The accompanying \texttt{compile\_game.py} implements the sparse polynomial construction, symmetric polarization and exact rational equilibrium tests. The tests check the guard differences symbolically, coefficient bounds, a rational lift of a simple soluble system, and exact gradient vanishing at the known real witness in $\Q(\sqrt2)$. They do not replace the universal proof or decide an unsolvable input. An insoluble example is supplied with its proof of infeasibility; no search for absence of rational equilibria is claimed.
+
+Further research questions: Can all real symmetric equilibria of a three-player instance be forced into the interior without losing rational universality? Can the construction be made with a fixed number of actions, using a fixed universal rational Diophantine family if one is available? Can the payoffs be restricted to a fixed finite alphabet rather than an arbitrarily small rational interval? Can one achieve rational universality specifically for stable symmetric equilibria, or is the quartic construction essential for that stronger property?
+
+\begin{thebibliography}{9}
+\bibitem{four} ProveIt theorem collection, \emph{Undecidable Rational Symmetric Equilibria in Four-Player Team Games}, December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/rational_team_games/paper.tex}. Compact encoding (Lemma \texttt{lem:compact}), main theorem, and marked/fractal results.
+\bibitem{h10} OpenAI math, family 004.1, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026; catalogued statements \texttt{thm:main} and \texttt{thm:degree-normal-form}. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}. Source snapshot \url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}.
+\bibitem{datta} R. S. Datta, \emph{Universality of Nash Equilibria}, Mathematics of Operations Research 28(3), 424--432, 2003. \url{https://doi.org/10.1287/moor.28.3.424.16397}.
+\bibitem{garg} J. Garg, R. Mehta, V. V. Vazirani, S. Yazdanbod, \emph{$\exists\R$-completeness for decision versions of multi-player (symmetric) Nash equilibria}, ACM Transactions on Economics and Computation 6(1), 2018. \url{https://doi.org/10.1145/3175494}.
+\bibitem{bert} S. K. Berthelsen and K. A. Hansen, \emph{$\exists\R$-complete Decision Problems about (Symmetric) Nash Equilibria in (Symmetric) Multi-player Games}, ACM Transactions on Economics and Computation, 2021. \url{https://doi.org/10.1145/3456758}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,53 @@
+Independent mathematical review of matrix_current_continuum.tex
+Reviewer: tensor-research subagent; December 1, 2026.
+
+Conclusion: No mathematical defect found in the sections examined. I checked
+the universal comparison, feasibility, primal/dual attainment, almost-everywhere
+uniqueness, the Clifford normalization, and the fractional-power cusp directly.
+This is a human-style mathematical review, not a formal proof certification.
+
+1. The continuum-to-lattice tent map preserves matrix mass and every matrix
+   first moment exactly. Its pointwise occupation bound follows from positivity
+   and integral(w_k)=1, including for noncommuting matrices. The second-moment
+   error is precisely sum_i frac(p_i)(1-frac(p_i)) <= d/4.
+
+2. The reverse unit-cube map adds exactly d Tr(R)/12, with no current error.
+   The small-density half-lattice-center example attains the upper coefficient
+   in the limit. The filled symmetric one-dimensional interval gives exact
+   lower equality, matching the manuscript's stated scope of sharpness.
+
+3. Feasibility on the open domain R>0 is valid: the positive Q_i^+/- sum to
+   R/2, together with Q_0=R/2. Even when translated cubes overlap, their sum
+   is bounded in Loewner order by R/V <= I. The same finite support works on
+   a small parameter neighborhood, giving finite convex value functions.
+
+4. Finite convex functions on the open moment domain admit subgradients.
+   Extending their supporting inequality to singular-mass test occupations
+   by convex mixing is legitimate. Pointwise minimization then yields the
+   stated attained dual, since its matrix polynomial is strictly negative
+   outside a ball. This does not require a global Slater point with an
+   impossible uniform strict inequality on all momenta.
+
+5. The determinant of D+sum p_i B_i-|p|^2 I has nonzero highest homogeneous
+   part (-1)^m |p|^(2m). Thus its zero set is null, and the continuum
+   pointwise optimizer is uniquely the positive spectral projection almost
+   everywhere. Primal existence follows from energy-tail compactness; it
+   also proves the dual projector has exactly the prescribed moments.
+
+6. Clifford radial reduction has correct factors: signed capacity is
+   d kappa_d |x|^(d-1)/2, total signed moment per internal component is
+   d rho a = rho r, and the reconstructed matrix current is rho r C_i/d.
+   The dual eigenvalues equal (x-L)(U-x) for signed radius x.
+
+7. Direct differentiation gives r'(L)=d |L|^(d-1)(U-L)/K^d,
+   E_r=rho(L+U), and the stated E_rr. Near L=0,
+   r-r_c = L|L|^(d-1)/K^(d-1) + O(|L|^(d+1)). Therefore the
+   coefficient rho*d*K^((d-1)/d)/(d+1) in |r-r_c|^(1+1/d) and the
+   curvature coefficient rho*K^((d-1)/d)/d both agree with the draft.
+
+8. The scaled lattice error is O(rho^(-2/d)) uniformly in currents.
+   A cusp amplitude |q_rho|^(1+1/d) dominates it precisely under the
+   stated condition rho^(2/d)|q_rho|^(1+1/d)->infinity.
+
+No revision requested. Literature priority and numerical scripts were not
+audited in this independent pass.

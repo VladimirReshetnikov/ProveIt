@@ -1,0 +1,136 @@
+PROVENANCE, PRIOR WORK, AND REVIEW SCOPE
+December 1, 2026
+
+SNAPSHOTS AND WHAT WAS INSPECTED
+
+The ProveIt snapshot used throughout is
+  2df1f4df10406ce14a833d94e6b42984e5020495
+  https://github.com/VladimirReshetnikov/ProveIt
+
+The requested docs/theorems index and RESULTS.md were screened, including
+the web catalog. Selected full package sources and relevant web entries were
+then read. The index at this snapshot describes 160 packages. This work does
+not claim a proof-by-proof audit of every result in those packages.
+
+The relevant web entries link to OpenAI mathematics sources pinned at
+  3344da59991ed94f9ba711217b29c1d760badfa6
+  https://github.com/openai/math
+
+sources.json gives exact repository paths, pinned URLs, roles, and SHA-256
+hashes for ten specific source files actually present and inspected locally.
+It also records their Git blob identities from the repository trees. The
+local text materialization introduced one extra final line-feed byte; the
+manifest gives both local-byte and canonical repository-byte hashes, and
+verifies the canonical bytes against the Git blob identities. Remote source
+directories and literature URLs are not assigned invented content hashes.
+
+ARITHMETIC: CHOW GENERATION AND EXACT DESCENT
+
+Input C is the abelian-variety case of the supplied Tate--Beilinson theorem
+in abelian_type_chow_finite_fields/paper.tex: Theorem A and cor:closure.
+It identifies rational Chow groups, after extension of coefficients to
+Q_l, with Frobenius-invariant classes over finite fields and with classes
+fixed by some Frobenius power over the algebraic closure. The required
+injectivity is rational-equivalence injectivity, not just numerical cycle
+equivalence. This input is accepted under the user's instruction. Its
+upstream chain runs through the claimed Tate corollary in the CM-Hodge
+manuscript, represented by web family 032.
+
+Input G is thm:main in ai_math_research/determinant_bounds.tex: the l1 norm
+of a Graver element is bounded by B_delta times the intrinsic column-lattice
+determinant. That supplied paper in turn uses the Euclidean Steinitz estimate
+with an absolute constant C_S, represented by web family 097. The new
+manuscript leaves C_S symbolic; it supplies no invented numerical value.
+
+The new arithmetic arguments identify positive semigroup atoms with the
+exact stable generation codimension for all powers, prove a determinant-
+sensitive bound, derive an exact simultaneous descent period tau(A), and
+construct a sharp cyclotomic law M/gcd(M,k). The semigroup and cohomological
+arguments are separated from their transfer to rational Chow rings: Input C
+is needed for that transfer; Input G is needed for the stated determinant
+bound. Classical Honda--Tate theory supplies the abelian varieties.
+
+Zarhin's earlier bounded-generation existence results, including the cited
+corrigendum, and the effective relation bounds of Dupuy--Kedlaya--Zureick-
+Brown are acknowledged. The archive does not claim first proof of bounded
+generation itself. The proposed advances are the exact semigroup/descent
+description, determinant dependence, and sharp cyclotomic examples.
+
+TENSORS: CRITICAL FACES, PERIODIC CONSTANTS, AND THE HALF-GAP
+
+The finite-power graph-mixture extraction formula and entropy--min-cut
+exponential rate are prior results in tensor_dimension_hierarchies/paper.tex.
+The finite formula is reproved in the new paper using min-cut ranks,
+edge-disjoint paths, and disjoint terminal output blocks.
+
+tree_tensor_activation/sections/asymptotics.tex already proves the uniform-
+tree n^(-(m-1)/2) prefactor and periodic constants. Its main paper also
+describes the strict catalytic endpoint and catalyst-size consequences.
+Those results are explicitly treated as prior work, not rediscovered
+contributions of this archive.
+
+The new result treats arbitrary fixed finite weighted graph mixtures,
+including degenerate critical parameters. It gives
+  Q_n = C_(n mod h) B^n n^(-r/2) (1+o(1)),
+where r is the dimension of the smallest active-cut face containing the
+entropy-gradient mixture. Gaussian cone probabilities and lattice sums give
+the constants. Further deductions are the universal forbidden interval
+(1/2,1) for the limiting normalized fraction, a rational-cone realization
+theorem, and independent lattice/Gaussian limits for optimal output-label
+counts. The 1:4:16 path exhibits two critical changes and explicit constants.
+
+The inspected web family 379 supplies the motivating Euclidean tensor-
+geometry context. The new proof does not require the stronger existence
+theorem for Euclidean spectral prices. Its target is one terminal wire,
+not arbitrary multipartite or multiterminal conversion; no success-
+probability bound for normalized quantum operations is asserted.
+
+MATRIX CURRENTS: UNIFORM COMPARISON AND THE CONSTRAINED CUSP
+
+The prior question and normalization come from
+proveit_new_results_2026-12-01/clifford_currents/paper.tex, which studies
+noncommuting matrix currents and discrete Clifford shell filling. Web
+family 262 supplies related matrix kinetic-energy context. Neither its
+sharp Lieb--Thirring theorem nor any unverified sharp constant is needed
+for the new proof.
+
+The new comparison is valid for every positive-definite matrix density R
+and arbitrary constant Hermitian current matrices J_i on the normalized
+torus. With N=Tr R, it proves
+  H(R,J) - dN/12 <= F(R,J) <= H(R,J) + dN/4.
+The upper coefficient is sharp in every dimension; sharpness of the lower
+coefficient is established in dimension one. Exact moment preservation,
+attained matrix duals, a unique almost-everywhere compactly supported
+continuum projector, and an all-dimensional Clifford constrained-current
+singularity are proved directly. The cusp has power 1+1/d, with the stated
+finite-torus resolution window.
+
+The annular versus two-band Fermi-sea geometry of the two-dimensional
+Rashba model is prior physics; Sonin's paper and erratum are cited for
+that context. The archive does not claim that geometry as new. The proposed
+advances are the uniform matrix-moment comparison and constants, exact
+spectral description, and all-dimensional constrained-current formula
+and quantitative singularity transfer.
+
+REVIEW AND LIMITS OF THE EVIDENCE
+
+The new manuscripts contain human-readable proofs. The supplied programs
+check finite exact identities, algebraic constants, and numerical examples;
+they do not establish the accepted upstream theorems or replace the proofs.
+No new Lean, Rocq, or other machine-checked proof is claimed.
+
+The tensor manuscript received an independent internal mathematical review
+from the probability/analysis subagent, recorded in review_tensor.txt.
+The matrix-current manuscript received an independent internal mathematical
+review from the tensor subagent, recorded in review_physics.txt. These
+reviews found no correctness gap in the reviewed arguments; they are not
+external peer review. The arithmetic manuscript also received an independent internal review from
+the probability/analysis subagent, recorded in review_arithmetic.txt; no
+substantive gap was found and its finite examples were independently checked.
+These reviews do not re-audit the accepted Input C or Input G.
+
+The novelty comparisons are targeted comparisons with the inspected
+repository material and cited literature. They support the stated
+distinctions from earlier work, but are not worldwide priority certification.
+The accepted research inputs are used as requested; their acceptance is
+kept separate from the proofs newly developed in this archive.

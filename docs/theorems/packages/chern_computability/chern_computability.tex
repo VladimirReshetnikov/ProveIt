@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,booktabs,microtype,enumitem,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{\textbf{The computability hierarchy of gapped ground-state topology}\\[4pt]\large A universal degree-five bosonic realization of limit-computable Chern numbers}
+\author{Research note based on the ProveIt theorem catalog}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the single-fold Diophantine representation theorem in OpenAI's mathematics repository (family 242). We prove that one polynomial Hamiltonian template, with a fixed finite number of bosonic number operators, five internal levels, and occupation degree at most five, realizes every limit-computable binary function as the first Chern number of its ground-state line over the two-torus. Every promised instance has compact resolvent, finite Gibbs trace at every positive inverse temperature, a unique ground state, an \emph{exact} spectral gap of one at every torus point, and parameter derivatives of norm at most one. The halting problem already occurs with a common ground-energy interval $[-7,0]$. We give a converse for effectively presented occupation-diagonal matrix-block families: their binary Chern classifications are limit-computable, and a computable ground-energy lower bound forces a computably bounded number of answer changes. Thus the finite-change, computably bounded-change, and arbitrary finite-per-input change regimes admit precise realizations. The obstruction is not gap estimation or dynamical simulation, but locating the ground-state block. A certified coarse ground-energy estimate at one point restores decidability. All conclusions are mathematical deductions relative to the stated arithmetic input; the universal coefficients themselves are not available from that input.
+\end{abstract}
+\tableofcontents
+
+\section{Result and its scope}
+The recent ProveIt catalog contains both the single-fold arithmetic theorem and several constructions of noncomputable Gibbs traces in fixed-degree oscillator Hamiltonians \cite{singlefold,gapped,gibbs,turing}. Those constructions hide a finite-energy state at an occupation tuple whose size has no computable uniform bound. We use this mechanism for a different invariant: an eigenline bundle with nonzero first Chern class. A finite sequence of arithmetic witnesses records the changes in a computable approximation, and the lowest energy selects the last change, rather than merely testing whether a witness exists.
+
+Throughout, $\N=\{0,1,\ldots\}$. The parameter torus is $\T^2=(\mathbb R/2\pi\Z)^2$, oriented by $dk_1\wedge dk_2$. We use the mathematical Chern convention for a smooth orthogonal rank-one projection $\Pi$,
+\begin{equation}\label{eq:chern}
+ \Ch(\Pi)=\frac{i}{2\pi}\int_{\T^2}\Tr\bigl(\Pi[\partial_1\Pi,\partial_2\Pi]\bigr)\,dk_1\,dk_2.
+\end{equation}
+With the opposite sign convention one obtains $0,-1$ instead of $0,1$. The ground-state line is a complex line bundle over the external parameters, not a claim about spatial locality, interacting lattice topological order, or a thermodynamic-limit Hall conductance.
+
+A binary function $f:\N\to\{0,1\}$ is \emph{limit-computable} if there is a total computable binary approximation $g(a,t)$ with $\lim_{t\to\infty}g(a,t)=f(a)$. We always initialize with a virtual value $0$ before stage zero. The number of changes of $g(a,\cdot)$ includes the transition from this initial value to $g(a,0)$. A set is called $n$-c.e. here if it has such an approximation with at most $n$ changes per input, and $\omega$-c.e. if it has one with a total computable bound $B(a)$ on the number of changes. The limit-computable sets are exactly $\Delta^0_2$ by the limit lemma. These conventions make the finite levels unambiguous.
+
+\begin{theorem}[Universal exact-gap realization]\label{thm:main}
+Assume the single-fold representation theorem stated in Section~\ref{sec:arithmetic}. There exists an integer $m$ and a single Hermitian matrix-valued polynomial template
+\[
+ H_{e,a}(k)=H(e,a,N_1,\ldots,N_m;k)
+\]
+on $\ell^2(\N^m)\otimes\C^5$. Its occupation degree is at most five, its dependence on $k$ is a matrix trigonometric polynomial with only constant and first-coordinate harmonics, and its coefficients are computable integers (or Gaussian integers in the Hermitian off-diagonal entries) in the algebra generated by $\sin k_i,\cos k_i$. Here $e$ is an index of a binary approximation program and $a$ is its input. For every $e$ computing a total stabilizing approximation, and every $a$, the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item $H_{e,a}(k)$ is self-adjoint, bounded below, and has compact resolvent. Its Gibbs trace is finite for every $\beta>0$.
+\item The ground state is unique for all $k$, and $\gap H_{e,a}(k)=1$ exactly.
+\item The $k$-dependent part is bounded, with $\norm{\partial_i H_{e,a}}\le1$ for $i=1,2$. The family is analytic in $k$ in the sense of bounded perturbations on a common domain for each input.
+\item Writing $M_e(a)$ for the number of changes, the ground energy at $k_*= (0,0)$ is
+\[
+ E_{e,a}(k_*)=\begin{cases}0,&M_e(a)=0,\\-4M_e(a)-1,&M_e(a)>0.\end{cases}
+\]
+The first Chern number of the ground-state line is $M_e(a)\bmod 2=f_e(a)$.
+\item The dynamics $\exp(-itH_{e,a}(k))$ and the resolvent $(H_{e,a}(k)-i)^{-1}$ are uniformly strongly computable for computable $t,k$ and input $e,a$.
+\end{enumerate}
+The template is independent of the approximation program, except for the integer parameter $e$. In particular every limit-computable set is realized by a section of this one template.
+\end{theorem}
+
+\begin{corollary}[A known exact gap does not decide topology]\label{cor:halting}
+There exists a single polynomial family indexed by $a\in\N$, satisfying all conclusions above, such that $E_a(k)\in[-7,0]$ for all $a,k$, and deciding whether its ground Chern number is $1$ is many-one equivalent to the halting problem. The dimension of the internal space and the number of oscillator modes do not grow with $a$.
+\end{corollary}
+
+The theorem is an existence result. The source states that some fixed arithmetic constants are not numerically specified; accordingly, no expanded universal coefficient list or numerical value of $m$ is asserted. Once the source polynomial is supplied, the conversion below is effective using elementary algebra.
+
+\section{Single-fold compilation}\label{sec:arithmetic}
+\paragraph{Accepted arithmetic input.} OpenAI family 242, Theorem \texttt{thm:main}, states: for every recursively enumerable $S\subseteq\N^n$, there exist $q\ge1$ and $P\in\Z[A_1,\ldots,A_n,W_1,\ldots,W_q]$ such that
+\[
+ \#\{w\in\N^q:P(A,w)=0\}=\id_S(A).
+\]
+The full witness tuple is unique when a witness exists. We assume this result as requested, without reproving or rebuilding its formalization. Ordinary many-witness DPRM would not by itself ensure the uniqueness of the selected ground line in our construction.
+
+\begin{lemma}[Quadratic single-fold normal form]\label{lem:compile}
+For a fixed integer polynomial $P(A,w)$, one can effectively construct a sum of squares of integer polynomials of total degree at most two,
+\[
+ Q(A,z)=\sum_{\ell=1}^L F_\ell(A,z)^2,
+\]
+where $z$ extends $w$ by a fixed number of nonnegative integer wires, with $\deg Q\le4$. For every $A$, projection onto $w$ is a bijection between zeros of $Q(A,\cdot)$ and zeros of $P(A,\cdot)$. For all other natural tuples, $Q\ge1$.
+\end{lemma}
+\begin{proof}
+Split $P=P_+-P_-$ into polynomials with nonnegative integer coefficients. Compute each by a straight-line circuit over nonnegative integers using constants, addition and multiplication. For each gate introduce a new natural wire $u$ and impose $u-c=0$, $u-v-w'=0$, or $u-vw'=0$ as appropriate, where inputs can be original variables or earlier wires. Impose equality of the two final outputs (a final linear residual). The gate constraints uniquely specify their wires in topological order, and every determined wire is nonnegative. Conversely any zero of the sum of squares satisfies all constraints and gives $P=0$. All residuals have total degree at most two, including the parameters if counted as variables. A nonzero sum of integer squares is at least one.
+\end{proof}
+
+\begin{lemma}[Universal change-event relation]\label{lem:events}
+There is one recursively enumerable relation $R(e,a,j,b)$, with $j\in\N$ and $b\in\{0,1\}$, such that for every total stabilizing binary approximation with index $e$ and input $a$, its fiber in $(j,b)$ is exactly
+\[
+ \{(1,1),(2,0),(3,1),\ldots,(M_e(a),M_e(a)\bmod 2)\}.
+\]
+For every $(e,a,j,b)$ the relation has a single-fold quadratic normal form.
+\end{lemma}
+\begin{proof}
+Simulate program $e$ sequentially on inputs $(a,0),(a,1),\ldots$, beginning with current value $0$. Each completed binary output differing from the current value increments a counter $j$ and enumerates $(e,a,j,b)$ with the new value $b$. A nonbinary output may stop that simulation. Dovetail over $(e,a)$, so the relation is recursively enumerable even for programs outside the promise. A binary sequence alternates on successive changes, proving the displayed description. Apply the accepted theorem to $R\subseteq\N^4$, then Lemma~\ref{lem:compile}.
+\end{proof}
+
+Let $j$ now be the first occupation coordinate, and let $z=(j,w,\text{wires})\in\N^d$. We write $Q_b(e,a,z)$ for $Q(e,a,j,b,w,\text{wires})$. This has degree at most four, with $e,a,b$ considered parameters or formal variables. For each change index $j$ there is exactly one tuple in the correct $b$ sector, and no tuple in the opposite sector. For all other tuples $Q_b\ge1$. In particular, $j=0$ is never a valid change event.
+
+\section{A two-band Chern switch}
+The Pauli matrices $\sigma_x,\sigma_y,\sigma_z$ satisfy $(v\cdot\bm\sigma)^2=\norm v^2 I_2$ and $[v\cdot\bm\sigma,w\cdot\bm\sigma]=2i(v\times w)\cdot\bm\sigma$. Define
+\begin{align}
+ d_0(k)&=(0,0,1),& D_0(k)&=\sigma_z,\\
+ d_1(k)&=(\sin k_1,\sin k_2,-1+\cos k_1+\cos k_2),& D_1(k)&=d_1(k)\cdot\bm\sigma.
+\end{align}
+\begin{lemma}[The Chern switch]\label{lem:chern}
+Both matrices have eigenvalues $\pm\norm{d_b(k)}$, with $1\le\norm{d_b(k)}\le3$; the lower eigenline has Chern number $b$. At $k_*$ both have lower eigenvalue $-1$. For each parameter, $\norm{\partial_iD_b}\le1$.
+\end{lemma}
+\begin{proof}
+For $b=0$ all conclusions are immediate. For $b=1$,
+\[
+ \norm{d_1}^2=1+2(1-\cos k_1)(1-\cos k_2)\in[1,9].
+\]
+The derivatives have Euclidean norm one, hence matrix norm one. Set $n=d_1/\norm{d_1}$. The lower projection is $\Pi=(I-n\cdot\bm\sigma)/2$. Substituting the Pauli identities in \eqref{eq:chern} gives
+\[
+ \Tr(\Pi[\partial_1\Pi,\partial_2\Pi])=-\frac i2\,n\cdot(\partial_1n\times\partial_2n),
+ \qquad \Ch(\Pi)=\deg(n).
+\]
+The north pole of the sphere has precisely one preimage: the sines must vanish, and among the four combinations of $0,\pi$, the third component is positive only at $(0,0)$. At this point the differential of the first two normalized coordinates is the identity. The north pole is regular and this preimage has positive orientation. Consequently $\deg(n)=1$, with no numerical integration needed.
+\end{proof}
+
+\section{The polynomial Hamiltonian and its spectrum}
+Let $|z|_1=\sum_{i=1}^d z_i$, and adjoin one independent oscillator $r\in\N$. Its sole role is to make the gap exactly one. For each occupation $(z,r)$ define a five-by-five block
+\begin{align}
+ H_{e,a}(k;z,r)&=rI_5+\operatorname{diag}\left(4|z|_1,\ B_0(e,a,k,z),\ B_1(e,a,k,z)\right),\label{eq:H}\\
+ B_b(e,a,k,z)&=\left[(5+4j+|z|_1)Q_b(e,a,z)-4j\right]I_2+D_b(k).\label{eq:branch}
+\end{align}
+Here the diagonal means a block direct sum of sizes $1,2,2$. The variables are the commuting bosonic number operators $N_i$ on $\ell^2(\N^{d+1})$. The formal total polynomial degree in occupations is at most five; the same bound holds when the two integer external parameters are counted too. No position, momentum, or spatial interaction model is implicit. If represented in creation and annihilation operators, the occupation part has word degree at most ten. The five-dimensional internal space is not an additional oscillator. Set $m=d+1$.
+
+\begin{lemma}[Exact ordering of the blocks]\label{lem:ordering}
+Fix a promised input with $M=M_e(a)<\infty$. Before adding $r$, the baseline at $z=0$ has energy zero; all other baseline energies are at least four. Every invalid $b$ block has both eigenvalues at least $2+|z|_1$. The valid block of change $j$ has eigenvalues $-4j\pm\norm{d_b(k)}$. If $M=0$ the unique lowest eigenline is the baseline vacuum; otherwise it is the lower eigenline of the unique block for $j=M$. In either case the gap before adding $r$ is at least two.
+\end{lemma}
+\begin{proof}
+On an invalid block $Q_b\ge1$, so the scalar in \eqref{eq:branch} is at least $5+|z|_1$; Lemma~\ref{lem:chern} subtracts at most three. On a valid block $Q_b=0$, giving the asserted pair. When $M=0$ the baseline vacuum is alone at zero. When $M>0$ the winning lower energy is at most $-4M-1$. The lowest possible energy of any valid earlier block $j\le M-1$ is at least $-4(M-1)-3=-4M+1$. The upper eigenvalue of the winning block lies at least two above its lower eigenvalue. The baseline and invalid energies are nonnegative, separated by at least five from the winning lower eigenvalue. Single-foldness, including all circuit wires, gives exactly one winning occupation tuple; its lower eigenvalue is simple. These estimates prove the claim uniformly on the torus.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, spectral and topological parts]
+The Hilbert space is the orthogonal sum of finite-dimensional blocks indexed by $(z,r)$. Define the operator on the maximal domain
+\[
+ \mathcal D_{e,a,k}=\left\{\psi=(\psi_{z,r}):\sum_{z,r}\norm{H_{e,a}(k;z,r)\psi_{z,r}}^2<\infty\right\}.
+\]
+The direct sum of the finite Hermitian matrices is self-adjoint on this domain (the resolvents at $\pm i$ are the direct sums of matrices of norm at most one). Finite support is a core by truncation in graph norm. All $k$ dependence is through a bounded finite matrix acting identically on each occupation, so the domains coincide for all $k$ and this dependence is analytic as a bounded operator. Its first derivatives have norm at most one.
+
+Lemma~\ref{lem:ordering} shows that the operator is bounded below and has a unique base ground line. Adding $r$ shifts every eigenvalue by a nonnegative integer. Thus the ground has $r=0$ and is unchanged, and its $r=1$ copy is the unique first excited state, exactly one unit above it. Every other base level is at least two above the base ground, so the gap is exactly one.
+
+For any real energy bound $L$, the invalid levels below $L$ obey $r+|z|_1\le L-2$, the baseline levels obey $r+4|z|_1\le L$, and there are only $M$ valid base blocks with finitely many permitted $r$ values. Consequently every bounded energy sublevel has finite multiplicity, and the eigenvalues escape to $+\infty$; the resolvent is compact. More explicitly the spectral projection below any bound has finite rank, and its complement has resolvent norm tending to zero as the bound increases. Moreover with $q=e^{-\beta}\in(0,1)$,
+\begin{align*}
+ \Tr e^{-\beta H_{e,a}(k)}
+ &\le\frac{1}{1-q}\left[(1-q^4)^{-d}+4q^2(1-q)^{-d}
+          +2\sum_{j=1}^M q^{-4j-3}\right]<\infty.
+\end{align*}
+The bounds on the two geometric sums count all occupations, which overcounts invalid blocks but is harmless. Finiteness needs only finite $M$, not a computable bound on the occupations of valid blocks.
+
+If $M=0$, the ground line is constant. If $M>0$, the ground is the fixed occupation $(z_M,0)$, the fixed sector $b=M\bmod2$, and the lower line of $D_b(k)$. The tensor factor given by this fixed occupation and sector has no Chern contribution. Lemma~\ref{lem:chern} therefore gives $\Ch=M\bmod2$. The energy formula at $k_*$ follows from the common lower eigenvalue $-1$ of the two matrices. Since the approximation starts at zero, its final value is exactly that parity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, computability part]
+A computable vector in the Hilbert space is supplied by a fast norm-convergent sequence of finitely supported rational complex vectors. Given a finite support, each block in \eqref{eq:H} is computable from $e,a,k$, and its exponential and resolvent are computable finite matrices. For the infinite direct sums, the exponential has norm one for real $t$, and the resolvent at $i$ has norm at most one, uniformly. Given a desired error, approximate the input vector to half that error by a finite support, then compute the action on that support to the remaining error. This establishes strong computability uniformly even though a lowest-energy occupation cannot generally be found. The argument for the evolution uses no effective ground-energy lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:halting}]
+Take $g(a,t)=1$ exactly when machine $a$ has halted by stage $t$. Then $M\in\{0,1\}$, and the only nonconstant candidate ground energy is $-4-\norm{d_1}\in[-7,-5]$. The Chern number is exactly the halting bit. All inputs obey the promise. The map $a\mapsto H_{e,a}$ is a computable specialization of a fixed integer template. Its phase-label set is the halting set itself.
+\end{proof}
+
+\section{Sharp upper bounds: the computability hierarchy}\label{sec:converse}
+A lower bound alone can show undecidability, but it does not identify the full class of possible answers. The following converse makes the construction sharp within a broad block model.
+
+\begin{definition}[Effective occupation-block family]\label{def:block}
+For each input $a$, let $K_a(k)=\bigoplus_{z\in\N^m} K_{a,z}(k)$ be a family of finite Hermitian matrix trigonometric polynomial blocks, given by a uniform algorithm outputting their rational complex coefficients and dimensions. Assume for all $a,k$ that it is self-adjoint, bounded below, has a unique ground state and a gap at least a fixed supplied rational $\delta>0$. Assume also, for each input, a common finite Lipschitz constant for all $K_{a,z}$ on the torus (it may depend on $a$; it need not be computed for the argument below). The ground Chern number is promised binary. The upper bounds below do not require compact resolvent, provided the promised isolated ground eigenstate exists.
+\end{definition}
+Our template is a special case. Uniform block Lipschitzness excludes a discontinuous change of the lowest block through states escaping to infinity, which would invalidate a bundle argument.
+
+\begin{lemma}[Finite-block certification]\label{lem:certify}
+For a given finite Hermitian matrix trigonometric polynomial $A(k)$ with rational complex coefficients, there is a partial algorithm that halts if and only if its smallest eigenvalue is simple everywhere, and on halting returns the integer Chern number of its smallest eigenline. In dimension one it returns zero immediately.
+\end{lemma}
+\begin{proof}
+Finite matrix entries and all their derivatives are computable with explicit uniform derivative bounds, obtained by summing absolute coefficient bounds times powers of the Fourier frequencies. For dimension at least two, each of the two lowest eigenvalues is Lipschitz by the finite-dimensional min-max principle, so their difference has Lipschitz constant at most twice that of $A$. Successively refine a rational torus grid and approximate the two eigenvalues at its nodes with certified errors (e.g., use Hermitian eigenvalue computation by interval isolation of the characteristic polynomial at roots of unity). The grid minimum minus the error and Lipschitz mesh loss is a certified lower bound for the gap. If the gap is everywhere positive, compactness implies a positive minimum and eventually the bound is positive. If it vanishes somewhere, no positive certificate can occur.
+
+After a positive lower gap $\gamma$ is certified, the rank-one spectral projection is computable at every $k$ by integrating the finite resolvent along a circle centered at the lowest eigenvalue and of radius $\gamma/3$. For derivatives at that point hold the circle fixed in a neighborhood and differentiate the resolvent, using $\partial_i(\zeta I-A)^{-1}=(\zeta I-A)^{-1}(\partial_i A)(\zeta I-A)^{-1}$. The contour distance to the spectrum is at least $\gamma/3$ at its center point, so first and second derivatives of the projector have effective uniform bounds from the first and second derivatives of $A$ and powers of $3/\gamma$. Thus the integrand of \eqref{eq:chern} is computable with an effective Lipschitz bound, and certified quadrature gives its integral to error less than $1/4$. The integral is an integer, the first Chern number of the line bundle; rounding recovers it. This algorithm needs no global eigenvector gauge.
+\end{proof}
+
+\begin{theorem}[Converse and bounded-change classification]\label{thm:converse}
+For every family in Definition~\ref{def:block}, the ground Chern bit is limit-computable. If a total computable lower bound $L(a)\le E_a(k_*)$ is supplied, the bit is $\omega$-c.e. If in addition a common constant upper and lower bound for $E_a(k_*)$ is supplied, it is $n$-c.e. for some finite $n$ depending only on these bounds and $\delta$.
+\end{theorem}
+\begin{proof}
+Write $\lambda_z(k)$ for the smallest eigenvalue in the $z$ block. At any $k_0$, the unique ground state belongs to one block $z_0$ and every other block has bottom at least $E_a(k_0)+\delta$. The common Lipschitz constant, together with min-max, implies that $z_0$ is still strictly lower than all other blocks in some neighborhood of $k_0$ (take radius less than $\delta/(2\max(1,L_{\rm Lip}))$). Hence the index is locally constant, and connectedness of the torus gives a single winning block $z_*$. Its lower eigenvalue is simple everywhere and separated from all its other levels by at least $\delta$. The full ground bundle is its lower eigenline.
+
+Dovetail the procedures of Lemma~\ref{lem:certify} over all blocks, so the winning block is eventually certified. When a new certified block is returned, compute its smallest eigenvalue at $k_*$ to error at most $\delta/8$, and store the resulting rational $v_z$ once. Define a computable rational $U(a)$ bounding the lowest eigenvalue from above: for example a rational upper bound on the expectation of the matrix in the first basis vector of the first block at $k_*$. If a common upper bound is supplied, use that instead.
+
+Initialize a register at $U(a)+\delta$ with output zero. Upon receiving a certified block, accept it precisely if its stored $v_z$ is smaller than the register by more than $\delta/2$, replacing the register by $v_z$ and outputting one if its computed Chern number is one, zero otherwise. All comparisons are rational. Simulate this process for $t$ elementary steps to give a total computable binary approximation (a fair dovetail includes finite eigenvalue computations and certificates). Every accepted value is at least $E_a(k_*)-\delta/8$. Thus the decreasing register changes only finitely often, even if no lower bound is known effectively.
+
+When the winning block is processed, it must be accepted unless it has already been accepted. Indeed, if a wrong block is incumbent, its value exceeds $v_{z_*}$ by at least $\delta-2(\delta/8)=3\delta/4$. If the register is still initial, it exceeds $v_{z_*}$ by at least $7\delta/8$. No wrong block can replace the winner. The final bit is therefore the correct Chern number.
+
+If $L(a)$ is supplied, the number of acceptances, hence the number of output changes, is bounded by the computable integer
+\[
+ B(a)=1+\left\lceil\frac{2(U(a)-L(a)+9\delta/8)}{\delta}\right\rceil.
+\]
+With constant $U,L$ this is a constant. This proves all claims.
+\end{proof}
+
+\begin{corollary}[Exact realizable classes]\label{cor:classes}
+Within the class of effective block families with a supplied positive gap and binary Chern labels, the realizable label sets are precisely the limit-computable sets. If a computable lower ground-energy bound at $k_*$ is required, the realizable sets are exactly the $\omega$-c.e. sets. If constant upper and lower ground-energy bounds are required, the realizable sets are exactly the union of the finite $n$-c.e. levels. The realizing examples may always be taken from Theorem~\ref{thm:main}, with exact gap one and degree five.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:converse} supplies the necessary conditions. Conversely, a total computable approximation with computable change bound $B(a)$ gives through Theorem~\ref{thm:main} the lower bound $-4B(a)-3$ and upper bound zero at all torus points. A constant change bound yields constant energy bounds. In the unrestricted case Theorem~\ref{thm:main} realizes every limit-computable set. For a fixed approximation in the realizing template, the equivalence is even exact: the formula at $k_*$ shows that a computable lower bound on energy exists if and only if a computable bound on its number of changes exists. The same holds for constant bounds.
+\end{proof}
+
+\begin{remark}[Why the distinction is real]
+There exist limit-computable sets not $\omega$-c.e. One direct diagonal argument enumerates pairs of programs $(g_e,B_e)$ purporting to give a binary approximation and its total computable change bound. On input $e$, begin at zero; wait for $B_e(e)$ to halt with a natural value $B$, then follow the complement of the sequential binary outputs of $g_e(e,\cdot)$, allowing at most $B+1$ changes from the initial zero, and freeze if this would be exceeded. Invalid outputs or stalled computations cause no further changes. Each input has a finite number of changes whether the purported bound is valid or not, so the resulting set is limit-computable. If a pair really gave an approximation with that bound, the complement needs at most $B+1$ changes and eventually disagrees at $e$. Thus no such pair computes the diagonal set. In our theorem some families consequently have no total computable lower ground-energy bound at even one fixed torus point. This does not contradict boundedness below of each individual instance.
+\end{remark}
+
+\section{Certificates, stability, and nonuniform truncation}
+\begin{theorem}[A single coarse energy certificate restores decidability]\label{thm:certificate}
+For the class in Definition~\ref{def:block}, suppose a rational interval $[l,u]$ of width less than $\delta$ is supplied containing $E_a(k_*)$. The winning block and its Chern number are uniformly computable from this interval and the presentation. In particular the conclusion holds with a known numerical ground energy, or a computable ground-energy function at $k_*$.
+\end{theorem}
+\begin{proof}
+Choose a rational threshold $s$ with $u<s<l+\delta$. The winning block has bottom at most $u<s$; every wrong block has bottom at least $l+\delta>s$. Dovetail certified eigenvalue approximations at $k_*$ until a block is proved to have bottom below $s$. Precisely the winner meets this strict inequality, so the search halts and finds it. Lemma~\ref{lem:certify} computes the Chern number. For a computable energy, first approximate it to sufficiently small certified error.
+\end{proof}
+
+\begin{corollary}[Guiding state and projection certificates]\label{cor:guiding}
+For the effective block class, a computable state at $k_*$ with a supplied positive lower bound on its absolute overlap with the ground line suffices to compute the Chern number. A uniformly computable ground projection at $k_*$, even just in the strong sense on computable vectors, also suffices. Conversely, a computable ground-energy function at $k_*$ permits computation of the projection uniformly on the torus.
+\end{corollary}
+\begin{proof}
+Let $\psi$ have overlap at least $\eta>0$ with a unit ground vector. Find a finite supported approximation with tail norm less than $\eta/2$; the ground block must be among these finitely many blocks, otherwise its overlap is smaller than $\eta/2$. The minimum bottom at $k_*$ among this finite list is achieved only by the winner, separated by $\delta$ from any competitor; compute it by finite eigenvalue approximations. If the rank-one projection is strongly computable, dovetail over a dense basis to find a basis vector with projected norm certified positive. It lies in the winning block. For the converse, Theorem~\ref{thm:certificate} finds the winner and its finite-dimensional Riesz projection is computable uniformly in $k$ by the certified gap.
+\end{proof}
+
+\begin{proposition}[Exact but ineffectively convergent finite truncations]\label{prop:truncation}
+For a promised instance of \eqref{eq:H}, truncate to occupations $|z|_1\le L$ and $0\le r\le L$ for a natural integer $L\ge1$. Every such finite compression has a unique ground line, exact gap one, and a computable Chern number. Its Chern label eventually equals the full label, and its ground projection equals the full one identically on the torus for all sufficiently large $L$ (after embedding the finite space in the full one). For the halting family in Corollary~\ref{cor:halting}, no total computable function of $a$ bounds a cutoff with correct Chern label for all $a$; in particular no computable modulus of eventual convergence exists.
+\end{proposition}
+\begin{proof}
+The baseline vacuum always occurs. The same energy comparison as in Lemma~\ref{lem:ordering} selects the valid block with largest included $j$, if any, otherwise the baseline. The rectangular cutoff includes the $r=1$ copy of every permitted $z$ for $L\ge1$, and hence has gap exactly one. (A cutoff by total occupation $|z|_1+r\le L$ instead has gap at least one; it may lose the $r=1$ copy of a boundary ground tuple.) The finite list of $Q_b$ values can be evaluated by integer arithmetic and the Chern label is the parity of the largest permitted valid $j$ or zero. When the true final tuple is included, the ground projection agrees exactly for every $k$. If a computable cutoff returned the correct label for every input, evaluating the finite list would decide the halting problem, contradiction.
+\end{proof}
+
+\begin{proposition}[Stability under noncommuting perturbations]\label{prop:robust}
+Let $V_a(k)$ be a norm-continuous bounded self-adjoint perturbation with $\sup_k\norm{V_a(k)}\le\varepsilon<1/2$. For every promised instance the perturbed Hamiltonian has a unique ground line with Chern number unchanged, compact resolvent, finite Gibbs trace at every positive temperature, and gap at least $1-2\varepsilon$. The gap need not remain exactly one. If the perturbation is smooth, the ground projection is smooth; continuity suffices for its topological Chern class.
+\end{proposition}
+\begin{proof}
+Along $H+tV$, $0\le t\le1$, self-adjointness on the original domain follows from bounded perturbation. Compactness of the resolvent follows from the resolvent identity, since the unperturbed resolvent is compact and the perturbed resolvent is bounded at a nonreal point. The min-max principle moves each ordered eigenvalue by at most $t\varepsilon$. The gap remains at least $1-2t\varepsilon>0$; uniqueness and existence follow. Each heat trace is at most $e^{\beta\varepsilon}\Tr e^{-\beta H}$ by the eigenvalue bound. On local neighborhoods of $(t,k)$ a fixed Riesz contour separates the bottom eigenvalue because the varying part is norm-continuous and the gap is positive. The resulting rank-one projection is continuous on $[0,1]\times\T^2$, defining a line bundle there. Restriction at the endpoints gives isomorphic line bundles by homotopy invariance, so their Chern numbers agree. Smoothness follows from differentiating local resolvents if $V$ is smooth.
+\end{proof}
+
+\section{Significance, comparison, and research questions}
+The new step is the energy ordering of the last change in a computation, combined with a fixed Chern switch. It separates a known unit gap, bounded parameter derivatives and computable evolution from algorithmic knowledge of ground-state topology. In the bounded-energy halting case even a fixed global lower bound does not solve the classification problem. The converse in Theorem~\ref{thm:converse} identifies exactly what the effective block model can express, rather than merely supplying a one-way undecidability reduction.
+
+The result is distinct in scope from the undecidability of the spectral gap for spatially local quantum spin systems \cite{cubitt}, where the gap is itself the target. Imamura et al. \cite{imamura} develop Chern-number algorithms for gapped Hamiltonian families, including access to ground-state copies at a reference point. Our certificate result explains why an effective gap alone does not provide such access in the unbounded oscillator setting. Neither result contradicts the other. The fixed matrix $D_1$ is a familiar two-band Chern model; the Chern calculation is standard and is not claimed as new. The finite-change coding and exact computability classification are the proposed contribution. Earlier ProveIt oscillator work \cite{gapped,gibbs,turing} concerns Gibbs traces and thermal observables, not this Chern hierarchy. A targeted catalog and literature search found no matching theorem, but global novelty and publication priority have not been established.
+
+\paragraph{Further research questions.} Can the five internal levels be reduced while preserving the universal template and the derivative bounds? Can a comparable exact classification be proved for non-block-diagonal unbounded operator families with a computable core but no explicit occupation decomposition? Is there a spatially local or finite-dimensional thermodynamic-limit realization with an equally strong gap promise and a well-defined topological observable? Can the arithmetic construction be made effective with numerically specified coefficients, or can the single-fold premise be replaced by a weaker uniqueness mechanism? Can a proof assistant verify the quadratic compiler, block inequalities and topological degree calculation as separate modules? These are not claimed to be solved.
+
+\paragraph{Verification boundary.} The accompanying code checks the polynomial compiler on explicit decidable examples, the scalar spectrum inequalities, the Pauli/norm identities and a numerical Chern integral. The latter is only a sanity check; the proof in Lemma~\ref{lem:chern} uses an exact regular-value count. The code cannot verify the unspecified universal source polynomial, nor does a finite test prove the undecidability conclusions. This manuscript is not Lean-verified or externally peer reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{singlefold} OpenAI, \emph{Single-fold Diophantine representations}, September 24, 2026, family 242, Theorem \texttt{thm:main}. Pinned source \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex\#L56-L64}{main.tex, lines 56--64}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations}{ProveIt web catalog}.
+\bibitem{gapped} ProveIt, \emph{A gapped polynomial Hamiltonian with noncomputable thermal equilibrium}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/gapped_polynomial_thermodynamics_2026-11-30}{Research package}.
+\bibitem{gibbs} ProveIt, \emph{Quintic Gibbs ensembles with prescribed computability}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/polynomial_gibbs_trace_2026-11-30}{Research package}.
+\bibitem{turing} ProveIt, \emph{Turing-complete thermodynamics in fixed-degree bosonic systems}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/turing_complete_bosonic_thermodynamics_2026-11-30}{Research package}.
+\bibitem{cubitt} T. S. Cubitt, D. Perez-Garcia and M. M. Wolf, \emph{Undecidability of the spectral gap}, Nature 528 (2015), 207--211, \href{https://doi.org/10.1038/nature16059}{doi:10.1038/nature16059}.
+\bibitem{imamura} S. Imamura, S. Ae, K. Sakamoto, R. Hayakawa and C. Kiumi, \emph{Chern-number estimation: nearly optimal quantum algorithm and provable quantum speedup}, September 2026, \href{https://arxiv.org/abs/2609.35978}{arXiv:2609.35978}.
+\end{thebibliography}
+\end{document}

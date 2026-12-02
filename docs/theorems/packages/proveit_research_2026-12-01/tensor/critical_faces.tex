@@ -1,0 +1,839 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\res}{\preceq}
+\title{\textbf{Critical faces and finite-copy tensor extraction}\\[4pt]
+\large A general half-integer loss law, periodic constants, and a weighted-path phase diagram}
+\author{Research manuscript prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite direct sum of graph tensors, the exact dimension of a wire extractable between two terminals is a multinomial sum with a minimum over cuts in its exponent. The exponential growth of this sum is an entropy--min-cut variational problem. We determine its full leading asymptotic for every fixed positive integer weighted graph mixture:
+\[
+\Q_n=C_{n\bmod h}\,B^n n^{-r/2}(1+o(1)).
+\]
+Here $C_0,\ldots,C_{h-1}$ are explicit positive constants, and $r$ is the dimension of the \emph{minimal face} of the active cut polytope containing the entropy-gradient mixture. The constants factor into a conditional Gaussian cone probability and an exponentially convergent lattice sum. Consequently the limiting fraction $\lim\Q_n/B^n$ always exists and is either $1$ or at most $1/2$: a universal forbidden interval separates full asymptotic utilization from every persistent loss. This minimal-face rule matters at critical boundaries, where counting all active-cut constraints gives an incorrect power of $n$. For a three-edge path with alternative multiplicities $1,4,16$, the leading base is piecewise $q+20$, $4\sqrt q+16$, and $12q^{1/3}$; the polynomial losses are respectively $1$, $n^{-1/2}$, and $n^{-1}$, with Gaussian half factors at $q=4$ and $q=64$. The proof is self-contained after elementary max-flow and Fourier inversion. It extends, rather than repeats, the balanced-tree prefactor already recorded in the repository. It is an ordinary mathematical proof, not a new Lean formalization; publication priority is not established.
+\end{abstract}
+
+\section{What is new, and what is used}
+
+The ProveIt collection contains two closely related inputs. The manuscript
+\emph{Dimension hierarchies for tensor conversion} gives the exact finite-power
+single-wire extraction formula for alternatives of arbitrary graph tensors,
+and its entropy--min-cut exponential rate~\cite{dimension}. The package
+\emph{Exact tensor extraction on trees} proves a sharp periodic prefactor for the
+\emph{uniform mixture of single edges on a tree}; it also treats the strict
+catalytic endpoint and quantitative catalyst-size obstruction~\cite{tree}.
+Those results are prior inputs, and are not claimed again as new results here.
+
+The present contribution is a general asymptotic classification for arbitrary
+finite graph mixtures and positive multiplicities. Its main new feature is
+the treatment of \emph{degenerate critical points}. The zero-penalty set at
+such a point can be a proper cone rather than a linear subspace. The number
+of active cuts alone then overcounts the directions that must be confined
+to bounded lattice distance. Theorem~\ref{thm:main} gives the correct face
+invariant and a complete leading constant, including the critical cone.
+
+The source audit included the theorem collection's \texttt{web} directory
+and its Euclidean tensor geometry entry~\cite{catalog,web,euclid}.
+Euclidean spectral prices motivate the setting, but the theorem below does
+not need the existence of those prices: it follows from the explicit
+single-wire extraction formula, which we reprove. Thus it remains valid
+independently of that stronger upstream spectral theorem. This distinction
+also avoids identifying graph routing with general multipartite tensor
+conversion: the target here is \emph{one wire between two fixed terminals}.
+
+\section{Exact operational model}
+
+Fix an arbitrary field $\F$, a finite party set $V$, two distinct terminals
+$s,t\in V$, an integer $q\ge2$, and undirected multigraphs
+$G_1,\ldots,G_J$ on $V$. Each edge carries a $q$-dimensional identity wire
+\[
+ E_{uv}(q)=\sum_{a=1}^q e_a^{(u)}\otimes e_a^{(v)},
+\]
+with one-dimensional local factors at the other parties. Parallel edges
+are allowed. Let $X_j$ be the product of all the edge wires of $G_j$.
+For integers $w_j\ge1$, define the genuine partywise direct sum
+\[
+ X=\bigoplus_{j=1}^J\bigoplus_{a=1}^{w_j}X_j.
+\]
+The multiplicities are numbers of disjoint blocks, never scalars in $\F$.
+Consequently the construction and all conclusions are characteristic
+independent. Each party can distinguish every branch label locally.
+
+Write $Y\res Z$ when local linear maps take $Z$ to $Y$. Define
+\[
+ \Q_n=\max\{L\in\N:E_{st}(L)\res X^{\otimes n}\}.
+\]
+The output factors at nonterminals are one-dimensional. The quantity is a
+matrix dimension, not a success probability of a normalized quantum
+operation. Over $\C$ the restrictions have their usual stochastic local
+interpretation, with no lower bound on success probability asserted.
+
+Let $\mathcal U$ be the finite set of cuts $U\subseteq V$ with
+$s\in U$, $t\notin U$. For $U\in\mathcal U$ put
+\[
+ c_U=(c_{U1},\ldots,c_{UJ})\in\Z_{\ge0}^J,
+ \qquad c_{Uj}=|\delta_{G_j}U|.
+\]
+Repeated cut vectors can be removed without changing any formula.
+
+\begin{proposition}[Exact finite-power extraction; prior formula]\label{prop:exact}
+For every $n\ge1$,
+\begin{equation}\label{eq:exact}
+ \Q_n=
+ \sum_{\substack{k\in\Z_{\ge0}^J\\\one^{\mathsf T}k=n}}
+ \frac{n!}{\prod_jk_j!}\prod_jw_j^{k_j}\,
+ q^{\min_{U\in\mathcal U}c_U\cdot k}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For one graph tensor, flattening across $U$ has rank $q^{|\delta U|}$.
+A wire between $s,t$ of dimension $L$ has rank $L$ across every terminal
+cut, so local maps give the upper bound $L\le q^{\min_U|\delta U|}$.
+The integral max-flow/min-cut theorem supplies $\min_U|\delta U|$
+edge-disjoint paths. Contract the two path indices at each internal vertex using
+$e_a\otimes e_b\mapsto\mathbf1_{a=b}$, fix every unused edge label, and
+retain the path labels at the two terminals. This gives exactly a wire of
+dimension $q^{\min_U|\delta U|}$ over every field.
+
+Expand $X^{\otimes n}$ into its word blocks. A word with multiplicity
+vector $k$ gives the graph with added capacities, hence the optimal wire
+dimension $q^{\min_U c_U\cdot k}$. For any proposed restriction, its
+output matrix is the sum of the output matrices from the word blocks.
+Matrix rank subadditivity bounds its rank by the sum of these optima.
+Conversely, implement the optimal path contractions separately on each
+block at every nonterminal, and choose mutually disjoint output blocks at
+both terminals. These local maps give the block-diagonal direct sum of
+the optimal identity matrices, attaining their summed ranks. There are
+$n!\prod_j w_j^{k_j}/\prod_jk_j!$ words of type $k$, proving the formula.
+\end{proof}
+
+\section{The entropy point and its critical face}
+
+All logarithms in the proof are natural. Let
+\[
+ \Delta_J=\{p\in\R_{\ge0}^J:\one^{\mathsf T}p=1\},\qquad
+ H(p)=-\sum_jp_j\log p_j,
+\]
+with $0\log0=0$, and set
+\begin{equation}\label{eq:objective}
+ f(p)=H(p)+\sum_jp_j\log w_j
+       +(\log q)\min_U c_U\cdot p.
+\end{equation}
+
+\begin{lemma}[Unique entropy point]\label{lem:entropy}
+The function $f$ has a unique maximizer $p\in\relint\Delta_J$.
+Let
+\[
+ \mathcal A=\{c_U:c_U\cdot p=\min_W c_W\cdot p\}
+\]
+be its set of active cut vectors. There is a unique vector
+$v\in\conv\mathcal A$ for which
+\begin{equation}\label{eq:gibbs}
+ p_j=\frac{w_jq^{v_j}}B,\qquad
+ B=\sum_jw_jq^{v_j},\qquad \log B=f(p).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Entropy is strictly concave, the minimum of finitely many linear functions
+is concave, and the remaining term is linear. Hence $f$ is strictly
+concave and has a unique maximum on the compact simplex. A zero coordinate
+cannot occur at a maximum: transfer a mass $\varepsilon$ to it from a
+positive coordinate. The entropy gain is $-\varepsilon\log\varepsilon
++O(\varepsilon)$, whereas all the other changes are $O(\varepsilon)$.
+
+At an interior maximum, the superdifferential of the minimum term is the
+convex hull of its active gradients. The first-order condition on the
+simplex therefore gives a convex combination $v$ of active cuts such that
+$-\log p_j-1+\log w_j+(\log q)v_j$ is independent of $j$.
+This gives the first two formulas in~\eqref{eq:gibbs}. Substituting back
+and using $v\cdot p=\min_U c_U\cdot p$ gives $f(p)=\log B$.
+If $v'$ is another such vector, the ratios $p_i/p_j$ show that $v'-v$
+is a multiple of $\one$. But both vectors have the same scalar product
+with $p$, so that multiple is zero.
+\end{proof}
+
+Let $F$ be the smallest face of the polytope $\conv\mathcal A$ containing
+$v$. Equivalently, $v\in\relint F$. Put
+\[
+ r=\dim F,\qquad \mathcal A_F=\mathcal A\cap F.
+\]
+The key invariant will be $r$, not $\dim\conv\mathcal A$.
+
+Choose $c_0\in\mathcal A_F$. If $r>0$, select $r$ linearly independent
+vectors among $\{c-c_0:c\in\mathcal A_F\}$ and use them as the rows of
+an integer matrix $D\in\Z^{r\times J}$. Its row space is
+$E=\operatorname{span}(F-v)$. Since all face cuts are active,
+\begin{equation}\label{eq:Dp}
+ Dp=0.
+\end{equation}
+Also $\one$ is independent of the rows of $D$: a constant vector in their
+span would have scalar product zero with $p$, hence would vanish.
+For $r=0$ take $D$ to be the empty matrix and use the conventions below.
+
+Define the full-rank lattice and the step vector
+\begin{equation}\label{eq:lattice}
+ \Lambda=D\{z\in\Z^J:\one^{\mathsf T}z=0\}\subseteq\Z^r,
+ \qquad a=De_J.
+\end{equation}
+Its covolume is the absolute determinant of any lattice basis.
+Let $h$ be the order of $a$ in the finite group $\Z^r/\Lambda$.
+Every integer count vector of total $n$ has $Dk\in na+\Lambda$.
+Conversely this coset is exactly the image under $D$ of all integer
+vectors of total $n$, without a nonnegativity constraint.
+
+For $c\in\mathcal A_F$, write uniquely
+\[
+ v-c=\beta_c^{\mathsf T}D,\qquad \beta_c\in\R^r,
+\]
+and put
+\begin{equation}\label{eq:phi}
+ \phi(t)=(\log q)\max_{c\in\mathcal A_F}\beta_c\cdot t.
+\end{equation}
+Because $v$ is in the relative interior of $F$, $\phi$ is positive on
+$\R^r\setminus\{0\}$ and there is $b>0$ with
+$\phi(t)\ge b\|t\|$. Indeed $0$ is in the relative interior of
+$\conv\{v-c:c\in\mathcal A_F\}$, so its support function bounds a
+positive multiple of the norm on $E$, and the coordinate map is an
+isomorphism. In particular the lattice series used below converges
+exponentially.
+
+Set
+\begin{equation}\label{eq:cov}
+ \Sigma=\diag(p)-pp^{\mathsf T},\qquad V_D=D\Sigma D^{\mathsf T}.
+\end{equation}
+For $r>0$ the matrix $V_D$ is positive definite. Let $Z_F$ be the centered
+Gaussian with covariance
+\begin{equation}\label{eq:conditionalcov}
+ \Sigma_F=\Sigma-\Sigma D^{\mathsf T}V_D^{-1}D\Sigma.
+\end{equation}
+Its support is $T_F=\{z:\one^{\mathsf T}z=0,\ Dz=0\}$, on which it is
+nondegenerate. Define
+\begin{equation}\label{eq:gamma}
+ \gamma_F=\Prob\{(c-c_0)\cdot Z_F\ge0
+                    \text{ for every }c\in\mathcal A\setminus F\}.
+\end{equation}
+When there are no cuts outside $F$ this probability is one.
+
+The cone in~\eqref{eq:gamma} has nonempty relative interior in $T_F$.
+To see this, expose the face $F$ by a vector $z$ satisfying
+$(c-c_0)\cdot z=0$ on $F$ and $>0$ on $\mathcal A\setminus F$.
+Replace it by $z-(\one^{\mathsf T}z)p$; all these scalar products are
+unchanged because the cuts are active, and the new vector lies in $T_F$.
+Each outside-cut functional is nonzero on $T_F$: otherwise
+$c-c_0\in E+\R\one$, and its scalar product with $p$ removes the constant
+term, forcing $c\in\operatorname{aff}F$ and therefore $c\in F$.
+It follows that $\gamma_F>0$ and the cone boundary has Gaussian measure
+zero. This includes the zero-dimensional case: then no outside-cut
+functional can occur, and the probability is one.
+
+For $r=0$ use $\Lambda=\{0\}$, $a=0$, $h=1$, $\covol\Lambda=1$,
+$\det V_D=1$, $\phi(0)=0$, and $\Sigma_F=\Sigma$.
+
+\section{Main theorem: the complete leading asymptotic}
+
+\begin{theorem}[Critical-face law]\label{thm:main}
+For the graph mixture in Proposition~\ref{prop:exact}, use the entropy
+point, face, lattice, penalty, and Gaussian cone defined above.
+For every residue
+$b\in\{0,\ldots,h-1\}$, as $n\to\infty$ with $n\equiv b\pmod h$,
+\begin{equation}\label{eq:main}
+ \Q_n\sim C_b\,B^n n^{-r/2},
+\end{equation}
+where
+\begin{equation}\label{eq:constant}
+ C_b=
+ \frac{\gamma_F\,\covol\Lambda}
+ {(2\pi)^{r/2}\sqrt{\det V_D}}
+ \sum_{t\in ba+\Lambda}e^{-\phi(t)}.
+\end{equation}
+Every $C_b$ is finite and strictly positive. In particular
+\[
+ \log_q\Q_n
+   =n\log_q B-\frac r2\log_q n+\log_q C_{n\bmod h}+o(1).
+\]
+The definitions are independent of the choice of integral row basis $D$,
+in the sense that the resulting constants and exponent are unchanged.
+\end{theorem}
+
+The statement includes degenerate active sets, redundant cuts, disconnected
+graph branches, and cuts on the boundary of the multiplier simplex. No
+genericity or strict positivity of all active-cut multipliers is assumed.
+
+\subsection{A finite-support lattice lemma}
+
+\begin{lemma}[Local Gaussian mass and conditional limit]\label{lem:lclt}
+Let $K_n$ have the multinomial law with parameters $n$ and an interior
+probability vector $p\in\Delta_J$. Let $D\in\Z^{r\times J}$ have full row
+rank, $Dp=0$, and $\one$ independent of its rows. Define
+$\Lambda,a,V_D,\Sigma_F$ as above. There is a constant $M$ such that
+\begin{equation}\label{eq:uniformmass}
+ n^{r/2}\Prob(DK_n=t)\le M
+ \quad\text{for all }n\ge1\text{ and }t\in\R^r.
+\end{equation}
+For every fixed $t\in\Z^r$, along any sequence for which
+$t\in na+\Lambda$,
+\begin{equation}\label{eq:localmass}
+ n^{r/2}\Prob(DK_n=t)
+ \longrightarrow
+ A_D:=\frac{\covol\Lambda}{(2\pi)^{r/2}\sqrt{\det V_D}}.
+\end{equation}
+Along the same sequence, the conditional law of
+$(K_n-np)/\sqrt n$ given $DK_n=t$ converges to the centered Gaussian with
+covariance $\Sigma_F$.
+\end{lemma}
+\begin{proof}
+Write $K_n=Y_1+\cdots+Y_n$, where the independent variables $Y_i$ take
+the coordinate vectors with probabilities $p_j>0$, and let $y_j=De_j$.
+The differences $y_j-y_J$ generate precisely $\Lambda$. The characteristic
+function $\psi(u)=\sum_jp_j e^{iu\cdot y_j}$ has modulus one precisely
+when all $u\cdot(y_j-y_J)$ are integral multiples of $2\pi$.
+Thus, modulo the dual lattice $2\pi\Lambda^*$, zero is its only
+modulus-one point. Off the coset $na+\Lambda$ the probability is zero
+by support. For $t$ in that coset, Fourier inversion on one fundamental
+dual domain has factor $\covol\Lambda/(2\pi)^r$.
+
+Near zero, $Dp=0$ and the finite support imply
+\[
+ \psi(u)=1-\tfrac12u^{\mathsf T}V_Du+O(\|u\|^3).
+\]
+The covariance is positive definite because $u\cdot DY$ can have zero
+variance only when $u^{\mathsf T}D$ is constant, which independence from
+$\one$ excludes. Hence $|\psi(u)|\le e^{-c\|u\|^2}$ near zero. On the
+rest of the compact dual torus its modulus is at most $1-\eta$.
+Taking absolute values in Fourier inversion proves the uniform bound.
+For fixed allowable $t$, set $u=x/\sqrt n$ in a small neighborhood of
+zero, use the expansion and Gaussian domination, and discard the
+exponentially small complement. The limiting integral is
+$\int_{\R^r}e^{-x^{\mathsf T}V_Dx/2}\,dx
+=(2\pi)^{r/2}/\sqrt{\det V_D}$, giving~\eqref{eq:localmass}.
+
+For completeness the same inversion proves the conditional assertion,
+so a separate conditional limit theorem is not needed. For $s\in\R^J$
+insert $\exp(is\cdot(K_n-np)/\sqrt n)$ into the numerator of the
+conditional characteristic function. The integrand becomes
+\[
+ e^{-iu\cdot t-i\sqrt n\,s\cdot p}
+ \left(\sum_j p_j
+ e^{iu\cdot y_j+is_j/\sqrt n}\right)^n.
+\]
+After $u=x/\sqrt n$, its centered second-order expansion converges to
+\[
+ \exp\left[-\tfrac12
+ (s+D^{\mathsf T}x)^{\mathsf T}
+ \Sigma(s+D^{\mathsf T}x)\right].
+\]
+For fixed $s$, the same positive covariance bound, with a completed
+square, gives domination by $C_s e^{-c_s\|x\|^2}$ locally; the complement
+remains exponentially small because the perturbation is $O(n^{-1/2})$.
+Integrate the displayed Gaussian in $x$ and divide by the mass
+asymptotic. The result is
+$\exp(-s^{\mathsf T}\Sigma_Fs/2)$.
+Convergence of characteristic functions proves the conditional limit.
+For $r=0$, the mass statement is $1=1$ and the same Taylor expansion is
+the ordinary finite-support central limit proof.
+\end{proof}
+
+\subsection{Proof of the critical-face law}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $K_n\sim\operatorname{Mult}(n,p)$ for the entropy point. The Gibbs
+identity~\eqref{eq:gibbs} changes~\eqref{eq:exact} into the exact identity
+\begin{equation}\label{eq:tilt}
+ \frac{\Q_n}{B^n}
+ =\E\exp[-g(K_n)],\qquad
+ g(k)=(\log q)\max_U(v-c_U)\cdot k.
+\end{equation}
+Since $v$ is a convex combination of active cuts, $g(k)\ge0$ for every
+$k$. Restricting the maximum to face cuts gives
+\begin{equation}\label{eq:majorization}
+ g(k)\ge\phi(Dk)\ge b\|Dk\|.
+\end{equation}
+
+Fix $t\in ba+\Lambda$ and take $n\equiv b\pmod h$. Conditional on
+$DK_n=t$, the maximum over $\mathcal A_F$ is exactly $\phi(t)$.
+Put $Z_n=(K_n-np)/\sqrt n$. An inactive cut has
+$(v-c_U)\cdot p<0$, so its expression in the maximum is
+$-n\delta_U+O(\sqrt n\|Z_n\|)$ with $\delta_U>0$.
+The conditional limit lemma makes $Z_n$ tight, so such cuts disappear
+from the maximum with conditional probability tending to one.
+
+For an active cut outside $F$, its expression is
+$(\log q)\sqrt n\,(v-c)\cdot Z_n$. On $T_F$, $v\cdot z=c_0\cdot z$.
+Thus, in the strict interior of the cone in~\eqref{eq:gamma}, all these
+expressions tend to $-\infty$; outside the cone at least one tends to
+$+\infty$. The Gaussian limit assigns zero mass to its boundary.
+The bounded factor
+$\exp(\phi(t)-g(K_n))\in[0,1]$ consequently has conditional expectation
+tending to $\gamma_F$. One can make this last step explicit by excluding
+an arbitrarily thin fixed neighborhood of the finitely many boundary
+hyperplanes, using weak convergence there, and then shrinking that
+neighborhood. Therefore
+\begin{equation}\label{eq:conditionalweight}
+ \E[e^{-g(K_n)}\mid DK_n=t]\longrightarrow
+ \gamma_F e^{-\phi(t)}.
+\end{equation}
+
+Decompose~\eqref{eq:tilt} by $t$. For each fixed element of the coset,
+Lemma~\ref{lem:lclt} and~\eqref{eq:conditionalweight} give limiting
+contribution $A_D\gamma_Fe^{-\phi(t)}$ after multiplication by $n^{r/2}$.
+All contributions are bounded by $M e^{-\phi(t)}$ by
+\eqref{eq:uniformmass} and~\eqref{eq:majorization}. That lattice series
+is summable. Dominated convergence proves~\eqref{eq:constant} and
+\eqref{eq:main}. Positivity follows from $\gamma_F>0$ and nonempty
+cosets. The logarithmic statement follows by taking logarithms.
+
+If another integer row basis $D'=AD$ is used, where $A$ is invertible
+over $\R$, the lattice, coset, and summation variable are carried to
+their images by $A$. Both $\covol\Lambda$ and $\sqrt{\det V_D}$ are
+multiplied by $|\det A|$, the penalty is unchanged, and the conditional
+Gaussian and cone are the same. This proves the stated invariance.
+\end{proof}
+
+\begin{corollary}[All logarithmic losses are half-integers]\label{cor:halfinteger}
+For every fixed graph mixture, the coefficient of $-\log n$ in
+$\log\Q_n-n\log B$ belongs to
+$\{0,\tfrac12,1,\ldots,\tfrac{J-1}{2}\}$. At a critical parameter the
+coefficient is determined by the smallest face containing $v$, even if
+the full active-cut polytope has larger dimension.
+\end{corollary}
+\begin{proof}
+All active cut vectors lie in the affine hyperplane
+$c\cdot p=\min_Uc_U\cdot p$, so $0\le r\le J-1$.
+Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[A universal half-gap]\label{cor:halfgap}
+For every fixed graph mixture in Proposition~\ref{prop:exact}, the
+limit
+\[
+ L=\lim_{n\to\infty}\frac{\Q_n}{B^n}
+\]
+exists and satisfies
+\[
+ L\in[0,1/2]\cup\{1\}.
+\]
+In particular no such mixture has a limiting normalized extractable
+dimension strictly between one half and one. Both endpoints $1/2$
+and $1$ occur.
+\end{corollary}
+\begin{proof}
+If $r>0$, the finitely many positive constants in the main theorem
+give $L=0$. If $r=0$, the lattice has period one and the constant is
+exactly $\gamma_F$. When there are no active cuts outside $F$, this
+is one. Otherwise the critical cone lies in at least one nontrivial
+centered Gaussian half-space, whose probability is $1/2$, so
+$\gamma_F\le1/2$. The relevant linear functional is nonzero on the
+Gaussian support by the argument following~\eqref{eq:gamma}.
+The weighted-path example below gives $L=1$ at $q=2,3$ and $L=1/2$
+at $q=4$.
+\end{proof}
+
+\begin{remark}[What the periodicity means]
+There are no irrational quasiperiodic phases hidden in the constant,
+even when $p$ is irrational. The confining rows are integer cut
+differences and satisfy $Dp=0$ exactly. Consequently the normal
+deviation is $D(K_n-np)=DK_n$, and its possible values depend only on
+the finite residue class $na+\Lambda$. Tangential irrationality affects
+the Gaussian covariance but not the period.
+\end{remark}
+
+\subsection{The distribution of branch counts at optimal extraction}
+
+The canonical optimal protocol in Proposition~\ref{prop:exact} uses
+disjoint output blocks for the word branches. Choose one of its $\Q_n$
+output basis labels uniformly and record its branch-count vector $K$.
+The resulting probability law is
+\begin{equation}\label{eq:outputlaw}
+ \Prob_{\rm out,n}(K=k)=\frac1{\Q_n}
+ \frac{n!}{\prod_j k_j!}\prod_jw_j^{k_j}
+ q^{\min_Uc_U\cdot k},\qquad \one^{\mathsf T}k=n.
+\end{equation}
+This is a law for the labels of this specified optimal algebraic
+protocol, not a statement about all possible normalized quantum
+implementations.
+
+\begin{corollary}[Independent lattice and Gaussian-cone limits]\label{cor:output}
+Along $n\equiv b\pmod h$, under~\eqref{eq:outputlaw},
+\[
+ \left(DK,\frac{K-np}{\sqrt n}\right)
+ \ \Longrightarrow\ (T_b,Z_C),
+\]
+where $T_b$ and $Z_C$ are independent. The lattice law is
+\[
+ \Prob(T_b=t)=\frac{e^{-\phi(t)}}
+ {\sum_{u\in ba+\Lambda}e^{-\phi(u)}},\qquad t\in ba+\Lambda,
+\]
+and $Z_C$ is the Gaussian with covariance $\Sigma_F$, conditioned on
+the cone in~\eqref{eq:gamma}. Thus normal cut imbalances have bounded
+lattice scale, while the remaining fluctuations have scale $\sqrt n$
+and are cut off by the critical cone.
+\end{corollary}
+\begin{proof}
+Insert a bounded function of $DK$ and a bounded continuous function of
+$(K-np)/\sqrt n$ into~\eqref{eq:tilt}. For each fixed $DK=t$, the
+conditional limit argument in~\eqref{eq:conditionalweight} now gives
+the integral of that function over the same Gaussian cone, multiplied
+by $e^{-\phi(t)}$. The uniform mass bound and the summable
+$e^{-\phi(t)}$ dominate the sum just as in the main proof. Divide by
+the asymptotic normalization~\eqref{eq:constant}. The limiting
+expression factors into the two stated expectations, proving both
+joint convergence and independence.
+\end{proof}
+
+At the $q=64$ transition below, this gives an independent bounded
+integer imbalance between the first two branch counts and a
+one-sided Gaussian fluctuation of the third. In the full-face regime
+$q>64$, no Gaussian direction remains: all three counts differ from
+each other by only bounded lattice fluctuations under the output law.
+
+\subsection{Every rational critical cone is realizable}
+
+\begin{proposition}[Critical solid-angle realization]\label{prop:cone}
+Let $J\ge2$, and let $C$ be a full-dimensional rational polyhedral cone
+in $T=\{z\in\R^J:\one^{\mathsf T}z=0\}$. For every integer $q\ge2$
+there is a direct sum of $J$ graph tensors on a path, with an integer
+$M\ge0$, whose endpoint extraction dimensions satisfy
+\[
+ \frac{\Q_n}{(Jq^M)^n}\longrightarrow\Prob(G\in C),
+\]
+where $G$ is an isotropic centered Gaussian on $T$. In particular the
+leading constant at a degenerate critical point need not be $1$ or
+$1/2$.
+\end{proposition}
+\begin{proof}
+Represent $C$ as $d_i\cdot z\ge0$ with finitely many integer normals
+$d_i\in T$, discarding zero inequalities. Rational inequalities on
+$T$ can be put in this form by subtracting their average coefficient
+and clearing denominators. Choose $M$ so large that
+$c_0=M\one$ and $c_i=M\one+d_i$ are all coordinatewise nonnegative.
+Make a path with one edge for each of these rows; graph branch $j$
+has $c_{ij}$ parallel wires on edge $i$. Its minimum terminal-cut
+capacity is the minimum of these edge capacities. Additional cuts
+of the path cross several edges and cannot have lower capacity,
+so they do not change the extraction formula.
+
+Take all multiplicities equal to one. The vector $p=\one/J$ and
+$v=c_0$ satisfy the Gibbs condition, with $B=Jq^M$. All designated
+rows are active. Because $C$ is full-dimensional, an interior vector
+makes every nonzero defining inequality strict, so $c_0$ is an
+exposed vertex of their convex hull. Its minimal face has dimension
+zero. The residual cone is exactly $C$, and
+$\Sigma=J^{-1}I-J^{-2}\one\one^{\mathsf T}$ is isotropic on $T$.
+Apply Theorem~\ref{thm:main}. If there are no inequalities, use the
+single row $c_0$, giving the whole cone and constant one.
+\end{proof}
+
+For a concrete constant $1/3$, take $J=3$, $M=1$, and rows
+\[
+ c_0=(1,1,1),\qquad c_1=(2,0,1),\qquad c_2=(2,1,0).
+\]
+The cone is $G_1\ge G_2$ and $G_1\ge G_3$. Exchangeability and the
+zero probability of ties show that its Gaussian probability is
+exactly $1/3$. Thus this explicit three-branch graph mixture satisfies
+$\Q_n\sim(3q)^n/3$ for every fixed integer $q\ge2$.
+
+\section{Weighted paths: an explicit solvable family}
+
+Take a path with $m$ edges and terminal endpoints, and let branch $j$
+consist of its $j$th edge alone, with multiplicity $w_j>0$. Then
+\begin{equation}\label{eq:path}
+ \Q_n=\sum_{k_1+\cdots+k_m=n}
+ \binom{n}{k_1,\ldots,k_m}\prod_jw_j^{k_j}
+ q^{\min_jk_j}.
+\end{equation}
+In this section the $w_j$ are positive integers for the tensor
+interpretation; the asymptotic formulas also hold for positive real
+weights as a statement about this finite sum.
+
+\begin{proposition}[Water-level formula]\label{prop:water}
+There is a unique number $y>\min_jw_j$ satisfying
+\begin{equation}\label{eq:water}
+ \sum_{j=1}^m\left(\log\frac{y}{w_j}\right)_+=\log q.
+\end{equation}
+The exponential base and entropy point are
+\begin{equation}\label{eq:waterpoint}
+ B=\sum_j\max(w_j,y),\qquad
+ p_j=\frac{\max(w_j,y)}B,
+\end{equation}
+and the multiplier is
+\[
+ v_j=\frac{(\log(y/w_j))_+}{\log q}.
+\]
+Let $\ell=|\{j:w_j<y\}|$ and $z=|\{j:w_j=y\}|$. Then
+$\dim F=\ell-1$, whereas the full active-cut polytope has dimension
+$\ell+z-1$. Thus the loss is $n^{-(\ell-1)/2}$, including at a
+boundary where $z>0$.
+\end{proposition}
+\begin{proof}
+The left side of~\eqref{eq:water} is continuous, vanishes up to the
+smallest weight, and then increases strictly to infinity, giving a
+unique solution. Its positive terms define a nonnegative vector $v$
+of total mass one. In~\eqref{eq:waterpoint}, precisely the indices
+$w_j\le y$ attain the minimum coordinate $p_j=y/B$. The cut vectors
+are the coordinate vectors $e_j$, so $v$ is in the simplex spanned by
+these active indices and satisfies~\eqref{eq:gibbs}. The first-order
+condition and strict concavity identify the optimizer. The smallest
+face containing $v$ is spanned exactly by its positive coordinates,
+namely the $\ell$ indices with $w_j<y$.
+\end{proof}
+
+For unequal weights, zero multiplier and active cut are therefore
+different concepts. A newly active edge at a transition imposes a
+Gaussian one-sided condition, not another bounded lattice coordinate.
+
+\subsection{The three-edge 1:4:16 phase diagram}
+
+Let
+\[
+ X_q=E_{01}(q)\oplus
+       \bigoplus_{a=1}^{4}E_{12}(q)\oplus
+       \bigoplus_{a=1}^{16}E_{23}(q),\qquad q\in\Z_{\ge2}.
+\]
+The exact dimension extractable from $n$ copies between parties $0,3$
+is
+\begin{equation}\label{eq:exampleexact}
+ \Q_n(q)=\sum_{k_1+k_2+k_3=n}
+ \frac{n!}{k_1!k_2!k_3!}\,4^{k_2}16^{k_3}
+ q^{\min(k_1,k_2,k_3)}.
+\end{equation}
+The water level and exponential base are
+\begin{align}
+ y(q)&=\begin{cases}
+ q,&2\le q\le4,\\
+ 2\sqrt q,&4\le q\le64,\\
+ 4q^{1/3},&q\ge64,
+ \end{cases}\label{eq:ylevel}\\
+ B(q)&=\begin{cases}
+ q+20,&2\le q\le4,\\
+ 4\sqrt q+16,&4\le q\le64,\\
+ 12q^{1/3},&q\ge64.
+ \end{cases}\label{eq:Bexample}
+\end{align}
+The formulas agree, together with their first derivatives, at both
+transition points when viewed as real-variable formulas.
+
+\begin{theorem}[Two critical transitions]\label{thm:example}
+The following asymptotics hold as $n\to\infty$:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Wire dimension & Exponential base & Leading normalized dimension\\
+\midrule
+$q=2,3$ & $q+20$ & $\Q_n/B^n\to1$\\
+$q=4$ & $24$ & $\Q_n/24^n\to\tfrac12$\\
+$4<q<64$ & $4\sqrt q+16$ & $\Q_n/B^n\sim C(q)n^{-1/2}$\\
+$q=64$ & $48$ & $\Q_n/48^n\sim\dfrac{7\sqrt3}{20\sqrt\pi}n^{-1/2}$\\
+$q>64$ & $12q^{1/3}$ & $\Q_n/B^n\sim C_{n\bmod3}(q)n^{-1}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $4<q<64$, set $s=2\sqrt q/B(q)$. Then
+\begin{equation}\label{eq:Cmiddle}
+ C(q)=\frac1{\sqrt{4\pi s}}
+ \left(1+\frac1{2\sqrt q-1}+\frac1{\sqrt q/2-1}\right).
+\end{equation}
+For $q>64$, put $\mu=(4q^{1/3},q^{1/3},q^{1/3}/4)$ and define
+\begin{equation}\label{eq:Cupper}
+ C_b(q)=\frac{3\sqrt3}{2\pi}
+ \sum_{\substack{z\in\Z_{\ge0}^3\\\min_j z_j=0\\
+                   z_1+z_2+z_3\equiv b\pmod3}}
+ \mu_1^{-z_1}\mu_2^{-z_2}\mu_3^{-z_3}.
+\end{equation}
+These sums are positive and exponentially convergent.
+\end{theorem}
+\begin{proof}
+For $q<4$, the only active cut is $e_1$, $v=e_1$, and the Gaussian
+cone is the entire tangent space. Thus $r=0$ and $C=1$. At $q=4$,
+$e_2$ becomes active but still has multiplier zero: $v=e_1$, so
+$r=0$. The cone is the half-space $Z_2-Z_1\ge0$ in a centered
+nondegenerate Gaussian, giving $C=1/2$.
+
+For $4<q<64$, the active face is the segment between $e_1,e_2$.
+Take $D=(1,-1,0)$. The two equal coordinates of $p$ are $s$, the
+projected variance is $V_D=2s$, the lattice is $\Z$, and its period
+is one. Let
+\[
+ \lambda_1=\frac{\log(2\sqrt q)}{\log q},\qquad
+ \lambda_2=\frac{\log(\sqrt q/2)}{\log q}.
+\]
+Both are positive and sum to one. The lattice penalty is
+$\phi(t)=(\log q)\lambda_1t$ for $t\ge0$ and
+$\phi(t)=(\log q)\lambda_2(-t)$ for $t\le0$. Summing its two geometric
+tails gives the parenthesis in~\eqref{eq:Cmiddle}. No outside active
+cut is present, so $\gamma_F=1$.
+
+At $q=64$, all three counts are tied at $p_j=1/3$, but the multiplier
+is $v=(2/3,1/3,0)$. Its minimal face is still the segment, not the
+full active triangle. Conditional on $Z_1-Z_2=0$, the remaining
+Gaussian direction is one-dimensional; the additional condition
+$Z_3-Z_1\ge0$ has probability $1/2$. The lattice sum is
+$1+(16-1)^{-1}+(4-1)^{-1}=7/5$, and
+$1/\sqrt{4\pi s}=\sqrt3/(2\sqrt\pi)$. Multiplying by $1/2$ gives
+$7\sqrt3/(20\sqrt\pi)$.
+
+For $q>64$, all three multipliers are positive, the full triangle is
+the minimal face, and $p_j=1/3$. Take
+\[
+ D=\begin{pmatrix}1&0&-1\\0&1&-1\end{pmatrix}.
+\]
+Then $V_D=\frac13\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$
+has determinant $1/3$, the lattice has covolume three, and the coset
+condition is $t_1+t_2\equiv n\pmod3$. There is no residual Gaussian
+direction, so $\gamma_F=1$. Subtract the minimum from the three
+integer counts to obtain the unique vector $z\ge0$ with $\min z=0$;
+its sum is congruent to $n$ modulo three. The penalty is
+$\sum_j z_j\log\mu_j$. Formula~\eqref{eq:Cupper} is therefore exactly
+the lattice sum of Theorem~\ref{thm:main}.
+\end{proof}
+
+The critical coefficient at $q=64$ is one half of
+$\lim_{q\uparrow64}C(q)$. Immediately above $64$ the exponent changes
+to $n^{-1}$ and the full-face coefficient diverges as $q\downarrow64$.
+This causes no contradiction: the asymptotics are for each fixed
+parameter, and the limits in $n$ and $q$ do not commute. A corresponding
+phenomenon occurs at $q=4$.
+
+\subsection{Exact rational evaluation of the periodic constants}
+
+For $q>64$, let $\zeta=e^{2\pi i/3}$. The lattice sum in
+\eqref{eq:Cupper} can be evaluated by the roots-of-unity filter:
+\begin{equation}\label{eq:filter}
+ S_b(q)=\frac{1-q^{-1}}3
+ \sum_{\ell=0}^2\zeta^{-b\ell}
+ \prod_{j=1}^3(1-\zeta^\ell/\mu_j)^{-1},\qquad
+ C_b(q)=\frac{3\sqrt3}{2\pi}S_b(q).
+\end{equation}
+Indeed the generating series for the nonnegative $z$ with minimum zero
+is
+\[
+ (1-u^3/q)\prod_{j=1}^3(1-u/\mu_j)^{-1}.
+\]
+The subtracted factor removes exactly the triples with all coordinates
+positive; use $\prod_j\mu_j=q$. The filter selects total degree
+congruent to $b$.
+
+When $q$ is a perfect cube, all $\mu_j$ are rational, and each $S_b(q)$
+is rational. The accompanying program evaluates them in
+$\Q[u]/(u^3-1)$ by exact fraction arithmetic, with no complex rounding.
+At $q=512$, for example, $\mu=(32,8,2)$ and exact coefficient
+extraction in the quotient ring gives
+\[
+ (S_0,S_1,S_2)=\frac1{4681}(5617,3540,1866).
+\]
+Thus $(C_0,C_1,C_2)$ is approximately
+$(0.992356677713,\,0.625412611555,\,0.329666647786)$.
+The exact equality can be checked simply by multiplying the degree-two
+polynomial with these three coefficients by
+$\prod_j(1-u/\mu_j)$ modulo $u^3-1$; the product is $1-1/512$.
+Periodicity is a real feature of the asymptotic, not an error from
+rounding $n/3$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/finite_copy_phases.pdf}
+\caption{Direct numerical evaluation of the exact positive sum.
+Left: the normalized dimensions exhibit constant, inverse-square-root,
+and inverse-linear losses. Right: division by the proved leading
+coefficient gives convergence to one. The $q=512$ curve uses
+$n\equiv0\pmod3$; the other two residues have different constants.
+The plots are illustrative numerical checks; the theorem is proved
+independently.}
+\label{fig:checks}
+\end{figure}
+
+\section{Scope, comparison, and reproducibility}
+
+The main theorem proves a precise operational statement about all finite
+mixtures of graph tensors with a fixed pair of terminals. It does not
+solve arbitrary multiterminal conversion, determine the complete tensor
+spectrum, or bound normalized conversion probabilities. Its constants
+are explicit mathematical quantities, but computing the active cut face
+may involve exponentially many cuts. No polynomial-time algorithm for
+that optimization is asserted.
+
+The balanced case $w_1=\cdots=w_m=1$ in Proposition~\ref{prop:water}
+has $y=q^{1/m}>1$, $r=m-1$, and no Gaussian cone factor. It recovers the
+periodic prefactor in~\cite{tree}. The strict catalytic endpoint and
+catalyst-rank lower bounds obtained there from such a vanishing
+prefactor are likewise prior work. The general critical-face theorem,
+its rational lattice mechanism, and the weighted critical boundaries
+are the extensions established here. A search of the pinned source
+collection is a comparison with that collection, not a proof of
+worldwide novelty.
+
+The code supplied with this manuscript performs the following separate
+checks:
+\begin{enumerate}
+\item evaluates~\eqref{eq:exampleexact} exactly with integer arithmetic
+for moderate $n$ and verifies its agreement with an independent
+convolution/dynamic count;
+\item evaluates larger-$n$ normalized sums in logarithmic floating-point
+arithmetic and compares each of the five regimes with its proved
+coefficient;
+\item evaluates the periodic lattice constants by exact rational
+arithmetic, checks a truncated positive lattice sum against them, and
+records the deterministic truncation bound;
+\item checks the entropy first-order identities, active-face dimensions,
+and the special critical constant.
+\end{enumerate}
+These computations test formulas and examples. They are not a substitute
+for the proof or a machine-checked formalization of it. The general
+theorem includes all $n\to\infty$, and its proof does not depend on the
+numerical tests.
+
+\begin{thebibliography}{9}
+\bibitem{dimension}
+ProveIt research package,
+\emph{Dimension hierarchies for tensor conversion}, December 1, 2026,
+Section 4, Theorems ``Exact finite-power wire extraction'' and
+``Entropy--min-cut duality''.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/tensor_dimension_hierarchies/paper.tex}{Pinned source}.
+\bibitem{tree}
+ProveIt research package,
+\emph{Exact tensor extraction on trees: finite powers, spectral prices,
+and catalysis}, December 1, 2026,
+\texttt{sections/asymptotics.tex} and \texttt{sections/catalysis.tex}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/packages/tree_tensor_activation}{Pinned package}.
+\bibitem{catalog}
+Vladimir Reshetnikov, \emph{ProveIt theorem collection}, snapshot
+\texttt{2df1f4df10406ce14a833d94e6b42984e5020495}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems}{Repository}.
+\bibitem{web}
+ProveIt, \emph{Web theorem catalog}, including family 379,
+``Euclidean tensor geometry and its consequences''.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems/web}{Pinned web catalog}.
+\bibitem{euclid}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned source repository}.
+\end{thebibliography}
+\end{document}

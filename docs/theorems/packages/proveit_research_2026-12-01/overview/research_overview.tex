@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,microtype,graphicx,xcolor}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\CH}{\operatorname{CH}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\geom}{\mathrm{geom}}
+\newcommand{\covol}{\operatorname{covol}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\definecolor{ink}{RGB}{25,51,75}
+\title{\color{ink}\textbf{Three mathematical extensions of ProveIt}\\[7pt]
+\large Sharp cycle-generation laws, critical tensor faces,\\
+and uniform matrix-current energetics}
+\author{Research prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\begin{center}
+{\color{ink}\LARGE\bfseries Three mathematical extensions of ProveIt\par}
+\vspace{8pt}
+{\large Sharp cycle-generation laws, critical tensor faces,\\
+and uniform matrix-current energetics\par}
+\vspace{7pt}
+Research prepared with AI assistance\quad$\cdot$\quad December 1, 2026
+\end{center}
+
+\section*{Results and reading guide}
+This collection contains three complete manuscripts with proofs, exact examples,
+verification programs, and provenance records. The strongest concise conclusions are:
+
+\begin{enumerate}
+\item \textbf{Arithmetic geometry.} There is no universal bound linear in
+the dimension of an abelian variety for the codimension needed to generate
+the rational Chow rings of all its powers over the original finite field.
+A sharp family satisfies
+\[
+ c(A_M/\F_{p^{2k}})=\frac{M}{\gcd(M,k)},\qquad
+ \dim A_M=\frac{\varphi(M)}2,\qquad c_{\geom}(A_M)=1.
+\]
+The Chow formulation uses the supplied Chow--Tate theorem. The corresponding
+cohomological assertion is proved with classical inputs.
+\item \textbf{Tensor theory.} Every finite graph mixture has the complete leading
+single-wire extraction law
+\[
+ Q_n=C_{n\bmod h}B^n n^{-r/2}(1+o(1)),
+ \qquad \lim_{n\to\infty}\frac{Q_n}{B^n}\in[0,\tfrac12]\cup\{1\}.
+\]
+The correct exponent is determined by a minimal polytope face; degenerate
+critical points contribute Gaussian cone probabilities.
+\item \textbf{Analysis and mathematical physics.} For arbitrary Hermitian matrix
+currents and a positive-definite constant density matrix of trace $N$,
+the discrete and continuous constrained kinetic energies obey
+\[
+ \mathcal H-\frac{dN}{12}\le\mathcal F
+ \le\mathcal H+\frac{dN}{4}.
+\]
+This gives a uniform quantitative continuum limit and a rigorous transfer
+of an exact $|r-r_c|^{1+1/d}$ energy singularity.
+\end{enumerate}
+
+\subsection*{What has been assumed}
+As requested, the claimed results in the supplied repository are accepted.
+The arithmetic manuscript explicitly labels its two imported research inputs:
+the Chow--Tate identification and the determinant-sensitive Graver bound.
+The tensor and current manuscripts reprove the operational or analytic
+ingredients they need, without invoking stronger upstream conjectural claims.
+
+\subsection*{Scope of novelty}
+The work was compared against the 160-package repository catalog, selected
+proofs, the requested \texttt{web} subdirectory, and relevant primary literature.
+The papers identify the specific extensions and credit nearby earlier results.
+These are human-readable proofs with internal independent reviews; neither
+worldwide priority nor external peer review nor machine formalization is claimed.
+
+\clearpage
+\section*{I. Exact cycle generation and finite-field descent}
+
+For an abelian variety $A/\F_q$, let $c(A/\F_q)$ be the least $c$ for which
+\emph{every} algebra $\CH^*(A^n)_\Q$, for every $n\ge1$, is generated in
+codimensions at most $c$. Write $c_{\geom}(A)$ for the algebraic-closure version.
+The parameter concerns all powers at once.
+
+Let $\alpha_1,\ldots,\alpha_{2g}$ be the Frobenius eigenvalues. Choose an
+integer matrix $B$ of independent normalized Newton-slope rows, and set
+\[
+ S_\infty=\{u\in\Z_{\ge0}^{2g}:Bu=0,\ \textstyle\sum_i u_i\text{ even}\}.
+\]
+For $u\in S_\infty$, the number
+$\zeta(u)=q^{-\sum_i u_i/2}\prod_i\alpha_i^{u_i}$ is a root of unity. Put
+\[
+ S_k=\{u\in S_\infty:\zeta(u)^k=1\},\qquad
+ \tau=\mathop{\mathrm{lcm}}_{h\in\Hilb(S_\infty)}\operatorname{ord}\zeta(h).
+\]
+The manuscript proves the exact formulas
+\[
+ c_{\geom}(A)=\max_{h\in\Hilb(S_\infty)}\frac{\sum_i h_i}{2},\qquad
+ c(A/\F_{q^k})=\max_{h\in\Hilb(S_k)}\frac{\sum_i h_i}{2},
+\]
+and the bound
+\[
+ c(A/\F_{q^k})\le\frac{\tau}{\gcd(\tau,k)}c_{\geom}(A).
+\]
+Every rational cycle class on every power descends to $\F_{q^k}$ exactly when
+$\tau\mid k$. Geometric classes on powers with at most $2c_{\geom}(A)$ factors
+already detect failure of this simultaneous descent.
+
+\textbf{Why the formulas are exact.} After diagonalizing Frobenius, cohomology
+is an exterior algebra. An invariant wedge monomial has a type vector in
+$S_k$ or $S_\infty$. Decomposing that vector into semigroup atoms decomposes
+the wedge into invariant factors. Conversely, an atom gives a nonzero element
+in the quotient by products of positive-degree elements. This obstruction
+survives descent of coefficients. The supplied Chow--Tate identification then
+transfers both statements to rational equivalence.
+
+If $B$ has rank $\delta>0$, slope denominator $m$, and intrinsic maximal
+column-lattice index $\Delta$, the supplied Graver bound gives
+\[
+ c_{\geom}(A)\le\mathcal B_\delta\Delta
+ \le K^\delta\delta^{\delta/2}m^\delta.
+\]
+Here $K$ is an absolute constant inherited from the supplied Steinitz theorem;
+no numerical value is asserted. Parity costs at most two primitive relations,
+and a cyclic phase group of order $d$ costs at most $d$ geometric atoms.
+
+\textbf{Sharp family.} For odd $M\ge3$ and a prime $p\equiv-1\pmod M$,
+Honda--Tate theory gives a simple supersingular $A_M/\F_{p^2}$ with Frobenius
+$p\zeta_M$ and dimension $\varphi(M)/2$. A pure eigenvector wedge of length
+$2M/\gcd(M,k)$ proves the sharp law on the first page. Thus
+$c(A_M/\F_{p^2})/\dim A_M=2M/\varphi(M)$ is unbounded.
+
+\textbf{A fully explicit example.} Over $\F_{25}=\F_5[u]/(u^2-2)$,
+$E:y^2=x^3+(1+2u)$ has $31$ points and Frobenius polynomial $T^2+5T+25$.
+Every $E^n$ with $n\le5$ is divisor-generated. On $E^6$, $\CH^3$ has
+dimension $402$, while divisor products span dimension $400$.
+After the cubic field extension every power is divisor-generated.
+
+\clearpage
+\section*{II. Critical faces in finite-copy tensor extraction}
+
+Fix two terminals, a wire dimension $q\ge2$, and graphs $G_1,\ldots,G_J$ on
+the same parties. Let $X$ be a genuine partywise direct sum of $w_j$ copies
+of each graph tensor, with positive integer $w_j$. If $c_U$ records the
+edge counts of a terminal cut in the graphs, the optimal exact output
+dimension from $n$ copies is
+\[
+ Q_n=\sum_{\substack{k\ge0\\\sum_jk_j=n}}
+ \frac{n!}{\prod_jk_j!}\prod_jw_j^{k_j}\,
+ q^{\min_U c_U\cdot k}.
+\]
+This prior repository formula is reproved by integral max-flow and matrix-rank
+subadditivity. The output is an algebraic wire dimension, not a success probability.
+
+Let $p$ maximize
+$H(p)+\sum_jp_j\log w_j+(\log q)\min_Uc_U\cdot p$.
+The maximizer is unique and interior. There is a unique vector $v$ in the
+convex hull of the active cuts such that $p_j=w_jq^{v_j}/B$.
+If $F$ is the smallest face of that polytope containing $v$, then
+\[
+ \boxed{Q_n=C_{n\bmod h}B^n n^{-\dim F/2}(1+o(1)).}
+\]
+The constants are explicit: a lattice covolume divided by a Gaussian
+normalization, multiplied by a conditional Gaussian cone probability and
+an exponentially convergent positive lattice series. The finite period $h$
+comes from integer count-vector cosets, even if $p$ is irrational.
+
+\textbf{Why a face appears.} Exponential tilting turns $Q_n/B^n$ into a
+multinomial expectation with a piecewise-linear penalty. Directions parallel
+to the critical face must stay at bounded lattice distance and contribute
+$n^{-1/2}$ each. The remaining directions fluctuate on the $\sqrt n$ scale
+and must lie in a Gaussian cone. A Fourier local limit argument and a summable
+bound justify the full constant, including at critical boundaries.
+
+\textbf{The half-gap.} If $\dim F>0$, the normalized limit is zero. If
+$\dim F=0$, it is the probability of a full-dimensional centered Gaussian
+cone. The cone is either the whole tangent space, giving $1$, or lies in a
+nontrivial centered half-space, giving at most $1/2$. Therefore no limit lies
+strictly between $1/2$ and $1$. A path construction realizes every rational
+full-dimensional cone; one example gives $Q_n\sim(3q)^n/3$.
+
+\textbf{A resolved phase diagram.} For
+$X_q=E_{01}(q)\oplus4E_{12}(q)\oplus16E_{23}(q)$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Range & Exponential base $B(q)$ & $Q_n/B(q)^n$\\
+\midrule
+$q=2,3$ & $q+20$ & $1+o(1)$\\
+$q=4$ & $24$ & $1/2+o(1)$\\
+$4<q<64$ & $4\sqrt q+16$ & $C(q)n^{-1/2}(1+o(1))$\\
+$q=64$ & $48$ & $\dfrac{7\sqrt3}{20\sqrt\pi}n^{-1/2}(1+o(1))$\\[5pt]
+$q>64$ & $12q^{1/3}$ & $C_{n\bmod3}(q)n^{-1}(1+o(1))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $q=64$ all three path cuts are active, but the relevant face is a segment.
+Counting active constraints would incorrectly predict an additional
+$n^{-1/2}$ loss. The manuscript also proves the joint limiting output-count
+distribution: independent bounded lattice fluctuations and conditioned
+Gaussian fluctuations.
+
+\clearpage
+\section*{III. Matrix currents: uniform comparison and a singular energy law}
+
+Let $R\succ0$ be an $m\times m$ density matrix, $N=\tr R$, and
+$J_1,\ldots,J_d$ arbitrary Hermitian currents. Minimize
+$\sum_{k\in\Z^d}|k|^2\tr M_k$ subject to
+\[
+ 0\le M_k\le I_m,\qquad \sum_kM_k=R,\qquad \sum_k k_iM_k=J_i.
+\]
+Call this discrete minimum $\mathcal F(R,J)$. Replacing the sum by
+Lebesgue integration over $\R^d$ defines $\mathcal H(R,J)$. Fourier averaging
+identifies the discrete problem with the constant-density, constant-current
+fermionic constrained search on the normalized torus.
+
+\textbf{Uniform theorem.} For every such density and current tuple,
+\[
+ \boxed{\mathcal H(R,J)-\frac{dN}{12}\le\mathcal F(R,J)
+ \le\mathcal H(R,J)+\frac{dN}{4}.}
+\]
+There is no commutation, small-current, isotropy, or matrix-size restriction.
+The upper numerical coefficient is sharp in every dimension. The lower
+universal coefficient is sharp already in dimension one.
+
+\textbf{Proof mechanism.} Put each lattice occupation uniformly on its
+centered unit cube. The matrix mass and first moments are unchanged;
+the energy increases by exactly $dN/12$. In the opposite direction use
+\[
+ w_k(p)=\prod_{i=1}^d(1-|p_i-k_i|)_+,
+ \qquad \widetilde M_k=\int w_k(p)M(p)\,dp.
+\]
+The identities $\int w_k=1$, $\sum_kw_k=1$, and $\sum_k k_iw_k=p_i$
+preserve the occupation cap and every matrix constraint exactly. Moreover
+$\sum_k|k|^2w_k=|p|^2+\sum_i\{p_i\}(1-\{p_i\})$, whose excess is at most
+$d/4$. This proves the other bound.
+
+Both minimizations have attained finite-dimensional matrix duals. The
+continuous minimizer is uniquely, almost everywhere,
+\[
+ M_*(p)=\mathbf1_{(0,\infty)}
+ \left(D+\sum_i p_iB_i-|p|^2I_m\right),
+\]
+and has compact support. Consequently the error in the high-density scaled
+energy is $O(\rho^{-2/d})$, uniformly even for growing anisotropic currents.
+
+\textbf{An exact singularity.} Suppose $d\ge2$ and
+$J_i=\rho a C_i$, where $C_iC_j+C_jC_i=2\delta_{ij}I_m$.
+Write $r=d|a|$, $K=(2\rho/\kappa_d)^{1/d}$, and $r_c=dK/(d+1)$,
+where $\kappa_d$ is the unit-ball volume. For the minimum energy per internal
+component $E_d$, the manuscript proves
+\begin{align*}
+ E_d(\rho,r)&=\frac{\rho dK^2}{d+2}+\rho K(r-r_c)\\
+ &\quad+\frac{\rho d}{d+1}K^{(d-1)/d}|r-r_c|^{1+1/d}
+ +O\!\left(|r-r_c|^{1+2/d}\right).
+\end{align*}
+Thus the energy is $C^1$ but not $C^2$; the curvature diverges with exponent
+$-(d-1)/d$. This is a $3/2$ singularity in two dimensions.
+The uniform comparison resolves it on shrinking scaled-current windows
+$|r-r_c|/\rho^{1/d}\gg\rho^{-2/(d+1)}$.
+The familiar Rashba annulus geometry is credited to prior physics;
+the proved additions are the uniform matrix comparison, exact constrained
+energy law, and quantitative finite-torus transfer.
+
+\clearpage
+\section*{Verification, sources, and reproduction}
+
+\subsection*{What the archive contains}
+Each manuscript directory contains a complete \texttt{.tex} source and a
+compiled \texttt{.pdf}, together with its scripts and recorded check results.
+The tensor and current papers also contain publication figures as PDF and PNG.
+The combined volume presents this overview followed by arithmetic, tensor,
+and current manuscripts, with PDF bookmarks.
+
+\begin{center}
+\begin{tabular}{p{0.20\linewidth}p{0.72\linewidth}}
+\toprule
+Directory & Contents\\
+\midrule
+\texttt{arithmetic/} & Exact Hilbert-basis laws, determinant bound, descent theorem,
+sharp cyclotomic family, and finite-field point counts.\\
+\texttt{tensor/} & Critical-face theorem, local limit proof, half-gap, cone realization,
+joint output-count limit, and weighted-path constants.\\
+\texttt{currents/} & Uniform energy bracket, primal and dual attainment, unique
+continuum projector, Clifford transition, and finite-torus error.\\
+\texttt{review/} & Independent internal proof-review notes and prior-work distinctions.\\
+\texttt{provenance/} & Pinned input paths, URLs, and hashes of inspected sources.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Evidence accompanying the proofs}
+Arithmetic checks use exact integer and finite-field arithmetic to verify the
+small phase semigroups, the explicit curve, and the dimension tables.
+Tensor checks include 95 exact finite comparisons, all five phase regimes
+through $n=2592$, and all three residues at $q=512$. The latter has exact lattice
+sums $(5617,3540,1866)/4681$; its positive-series truncation error is bounded
+by $1.073\times10^{-12}$.
+
+Current checks include 124 exact rational tent identities, 14 symbolic
+derivative identities, high-precision checks of the cusp and curvature,
+and 25 finite linear-program comparisons with recorded residuals and dual gaps.
+Numerical checks support the examples; the general assertions rest on the
+written proofs. Each manuscript was separately reviewed by another research
+agent, and the PDFs were rendered and visually inspected.
+
+\subsection*{Pinned source context}
+The source is the
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/2df1f4df10406ce14a833d94e6b42984e5020495/docs/theorems}{ProveIt theorem collection}
+at revision
+{\small\texttt{2df1f4df10406ce14a833d94e6b42984e5020495}}.
+The requested \texttt{web} material was examined, including families 032
+(CM Hodge and Tate), 097 (Euclidean Steinitz), 262 (matrix Lieb--Thirring),
+and 379 (Euclidean tensor geometry).
+
+The papers credit Zarhin's existence theorems and correction, the signed-relation
+bounds of Dupuy--Kedlaya--Zureick-Brown, the repository's graph-mixture formula
+and symmetric-tree prefactor, and Sonin's Rashba geometry. Full references
+and precise dependencies are in the papers and provenance records.
+
+\subsection*{Reproduction}
+The root \texttt{README.txt} gives the commands. Arithmetic checks use standard
+Python; other checks use NumPy, SciPy, SymPy, mpmath, and Matplotlib.
+\texttt{build.py} rebuilds the papers with TeX Live and merges them with pypdf.
+\texttt{SHA256SUMS.txt} records the delivered files. The arithmetic algorithm
+computes spectral generator degrees and witnesses, not efficient equations
+for cycle representatives.
+
+\end{document}

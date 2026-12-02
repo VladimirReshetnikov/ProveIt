@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,geometry,booktabs,xurl,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\TV}{TV}
+\title{The Three-Player Threshold for Rational Symmetric Nash Equilibria\\[5pt]\large Cubic team-game universality with rational interiority and nearly uniform real equilibria}
+\author{Research note for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We reduce rational quadratic feasibility to exact rational symmetric Nash equilibrium existence in three-player anonymous identical-payoff games. Every rational symmetric equilibrium is fully mixed, has a prescribed rational welfare, and is relatively arbitrarily close to the uniform strategy. Every real symmetric equilibrium, including possible boundary equilibria, is close to uniform in total variation and has support on almost all actions. An explicit interior equilibrium over $\Q(\sqrt2)$ is given on every instance. The compiler is unconditional; the undecidability and halting Turing degree follow from the catalogued negative solution of Hilbert's tenth problem over $\Q$. Two-player symmetric rational games always have a rational symmetric equilibrium, giving a sharp player-count threshold. The key is to implement the classical noncongruent-number curve $b^2=a-a^3$ as the stationary equations of a cubic potential, with a protected block of actions that is fully mixed even when other actions are absent. This replaces the quartic gate in the ProveIt four-player construction. A separate cubic rigidity result explains why the full-support/global-maximizer promises of that construction cannot all be carried over verbatim. Historical priority beyond the consulted sources has not been established.
+\end{abstract}
+
+\section{Statements and dependencies}
+An anonymous identical-payoff three-player game is a rational array $A_{ijk}$ on $[N]^3$ invariant under all permutations of its three indices. At every pure outcome all players receive the same number $A_{ijk}$. A symmetric equilibrium is a Nash equilibrium of the form $(p,p,p)$, $p\in\Delta_N=\{p\ge0:\sum p_i=1\}$. It is rational when $p\in\Q^N$. Let $\mathcal E_{\Q}(A)$ denote the set of rational symmetric equilibrium strategies and let $\bar p=(1/N,\dots,1/N)$.
+
+\begin{theorem}[Cubic equilibrium universality]\label{main}
+Given a nonempty list of integral quadratics $q_1,\ldots,q_h$ in $n\ge1$ variables (degree at most two), and rational $0<\epsilon\le1$, $0<\eta\le1/4$, one can effectively construct an anonymous identical-payoff three-player game $A$ and an explicit interior symmetric equilibrium $p^*\in\Q(\sqrt2)^N$ such that:
+\begin{enumerate}
+\item All pure payoffs lie in $[1/2-\eta,1/2+\eta]$.
+\item Every real symmetric equilibrium $p$ satisfies $\TV(p,\bar p)<\epsilon$ and has support of size at least $(1-\epsilon/8)N$, where $\TV(p,q)=\tfrac12\norm{p-q}_1$.
+\item Every rational symmetric equilibrium has full support, satisfies $\max_i|Np_i-1|<\epsilon$, and has expected payoff $1/2$.
+\item There is an effective rational decoding map $\mathcal E_{\Q}(A)\to\{Y\in\Q^n:q_1(Y)=\cdots=q_h(Y)=0\}$ that is onto, with infinite fibers. In particular rational equilibrium existence is exactly equivalent to rational feasibility.
+\item $p^*$ depends only on $n,h,\epsilon$ (not on the coefficients), has payoff $1/2$, and is irrational. The global symmetric welfare maximum is strictly greater than $1/2$; no rational symmetric equilibrium attains it.
+\end{enumerate}
+The construction has polynomial bit complexity in the explicit quadratic-list input for fixed $\epsilon,\eta$; more generally the cost is polynomial in the input bit length, tolerance bit lengths and $1/\epsilon$. The whole payoff tensor may be produced in this bound.
+\end{theorem}
+
+\begin{corollary}[Sharp player threshold and unbounded heights]\label{undec}
+Accept OpenAI family 004 as catalogued in the ProveIt \texttt{web} directory \cite{h10}. For any fixed tolerances as above, rational symmetric equilibrium existence in the promised three-player games is undecidable. Under the same source's degree refinement it has Turing degree $0'$ in the promise-oracle sense. No total computable function of the explicit game-description length bounds the smallest common denominator of a rational equilibrium on positive instances. In contrast every two-player symmetric rational game has a rational symmetric equilibrium. For all fixed player counts $r\ge3$, undecidability holds in anonymous identical-payoff games (with the analogous promises).
+\end{corollary}
+
+\begin{theorem}[Marked universality]\label{marked}
+Suppose $S\subseteq\Q^\ell\cap\{z:\norm z\le1/4\}$ is given by an existential rational polynomial presentation, with the indicated boundedness promise. The construction can preserve its marked coordinates: there exist a game with the preceding promises, a rational $r_0>0$, and designated action indices $J=(j_1,\ldots,j_\ell)$ such that
+\[
+\pi(p)=r_0^{-1}(p_{j_1}-1/N,\ldots,p_{j_\ell}-1/N),\qquad
+\pi(\mathcal E_{\Q}(A))=S,\quad
+\pi(\overline{\mathcal E_{\Q}(A)})=\overline S.
+\]
+Every nonempty rational fiber is infinite. The rational equilibrium closure is taken in the full simplex, not merely its interior.
+\end{theorem}
+
+The arithmetic undecidability input is only the negative H10($\Q$) theorem and its quadratic-list Turing-degree corollary in the pinned OpenAI manuscript \cite{h10}. The compact encoding below is adapted from the four-player package \cite{four}. The stationary cubic gate, two-block localization, and player-count reduction are the new arguments. General multiplayer and symmetric equilibrium hardness is not new: see Datta \cite{datta}, Garg et al. \cite{garg}, and Berthelsen--Hansen \cite{bh}. The additional restrictions here are a common payoff, three interchangeable players, rational interiority, and a supplied real equilibrium. We do not claim that this is the first such result in all literature.
+
+\section{A compact quadratic feasibility encoding}
+\begin{lemma}\label{compact}
+From the input quadratics form a list $L_1,\ldots,L_{h+2}$ in $d=n+10$ variables $X=(t,H,w,z,c)$, where $H\in\R^n$, $w,c\in\R^4$, and $t,z\in\R$. The set
+\[
+C=\{X:\norm X^2=1,\ L_i(X)=0\ (1\le i\le h+2)\}
+\]
+has an explicit $\Q(\sqrt2)$ point independent of the coefficients. Its rational points map onto the source rational zero set with infinite fibers. With $\ell$ marked source coordinates of norm at most $1/4$, we may increase $d$ and the number of residuals by $\ell$ so that ordinary coordinates of $X$ equal those marks on rational points.
+\end{lemma}
+\begin{proof}
+Use the degree-two homogenizations $L_i=t^2q_i(H/t)$, expanded as polynomials including at $t=0$, and append
+\[
+L_{h+1}=t-\norm H^2-\norm w^2,\qquad L_{h+2}=2t+2z^2-1.
+\]
+If $X$ is rational then $t\ge0$, and $t=0$ would give $z^2=1/2$, a contradiction. Thus decode $Y=H/t$. Conversely, given rational $Y$, choose rational $z$ sufficiently close to $1/\sqrt2$ from below so that $0<t=1/2-z^2$ and $t\norm Y^2\le1$. Put $H=tY$. The nonnegative rational $t-t^2\norm Y^2$ is a sum of four rational squares, by Lagrange's four-square theorem applied to numerator times denominator. Choose $w$ accordingly. The squared norm so far is $t^2+t+z^2=t^2+1/2\le3/4$. Fill the deficit with four rational squares $c$. Infinitely many choices of $z$ give distinct lifts. These choices can be found by rational enumeration. The point $X^*$ with $t=H=w=0$, $z=c_1=1/\sqrt2$ and the other $c$ coordinates zero is an explicit real point.
+
+For marks $Y_1,\ldots,Y_\ell$, append variables $M$ and equations $H_j-tM_j=0$. At a rational point, $M_j=Y_j$. In a lift the squared norm before adding $c$ is at most $3/4+1/16<1$. At the displayed real point set $M=0$. For a general existential polynomial presentation, first introduce arithmetic-circuit variables to turn it into a quadratic list, retaining the original marked variables.
+\end{proof}
+
+\section{A cubic arithmetic gate}
+\begin{lemma}[Fermat's area-one obstruction]\label{fermat}
+If $a,b\in\Q$ satisfy $b^2=a-a^3$ and $|a|<1$, then $a=b=0$.
+\end{lemma}
+\begin{proof}
+Recall the elementary descent showing that no positive integer right triangle has square area. Take one with smallest hypotenuse; after dividing out the common gcd it is primitive (the resulting integral area is still a rational square, hence an integer square). Write its legs $2mn,m^2-n^2$ with coprime $m>n>0$ of opposite parity. The area $mn(m+n)(m-n)$ is square and the four factors are pairwise coprime. Hence $m=r^2,n=s^2,m+n=u^2,m-n=v^2$. Here $u,v$ are odd. Since $u^2-v^2=2s^2$ is divisible by eight, $s$ is even. The positive integers $(u+v)/2,(u-v)/2$ form the legs of a right triangle of hypotenuse $r$, and its area is $s^2/4$, a square. Its hypotenuse is smaller, contradicting minimality.
+
+A rational right triangle of area one would yield an integer triangle of square area after clearing denominators. If $x=-a$ and $b\ne0$, then $b^2=x^3-x$ and the rational positive lengths
+\[
+\abs{(x^2-1)/b},\qquad\abs{2x/b},\qquad\abs{(x^2+1)/b}
+\]
+form such a triangle, with area $|x(x^2-1)|/b^2=1$. Thus $b=0$, and the three roots $a=0,\pm1$ leave only zero in the specified range.
+\end{proof}
+
+For a quadratic residual $Q(x)$, put
+\begin{equation}\label{gate}
+G(a,u,b;x)=-u^2+ua^2-\tfrac12 a^2+(a-4)b^2+bQ(x).
+\end{equation}
+Unlike the previous quartic potential, this has total degree at most three. Its gate derivatives are
+\begin{equation}\label{derivs}
+G_u=-2u+a^2,\quad G_a=2ua-a+b^2,\quad G_b=2(a-4)b+Q(x).
+\end{equation}
+If all three vanish and $a,u,b,x$ are rational with $|a|<1$, then $u=a^2/2$, $b^2=a-a^3$, hence by Lemma~\ref{fermat}, $a=u=b=Q(x)=0$. Conversely those equalities imply that all gate derivatives and all $x$ derivatives vanish, over $\R$ as well. The difference from a standard Lagrange multiplier is that the three gate coordinates have a strictly positive inward radial derivative away from a small neighborhood of zero. This allows their stationarity to be enforced on a closed simplex without assuming the other coordinates are interior.
+
+\section{Protected action block and quantitative localization}
+Use $v=d+1$ variable actions and $k=3m+1$ gate actions, with $N=v+k$. Include the $h+2$ compact residuals and $L_0(X)=\norm X^2-1$; in the marked case include the extra residuals. Choose $m$ at least the number of residuals and sufficiently large that
+\begin{equation}\label{padding}
+v/N\le\epsilon/8.
+\end{equation}
+Pad with zero residuals if needed. The least such integer $m$ is effective and $O((v+h+\ell)/\epsilon)$. Each block has one anchor action. For any $p\in\Delta_N$ let $s$ be its total mass in the gate block. Use independent affine coordinates
+\[
+\begin{split}
+\tau&=s-s_0,\qquad s_0=k/N,\\
+x_j&=p_{X_j}-(1-s)/v\quad(1\le j\le d),\\
+g_j&=\tfrac14(p_{G_j}-s/k)\quad(1\le j\le 3m).
+\end{split}
+\]
+The gate variables $g$ are ordered in triples $(a_i,u_i,b_i)$, $1\le i\le m$. The two anchors have probabilities $(1-s)/v-\sum_jx_j$ and $s/k-4\sum_jg_j$. This gives a rational affine isomorphism of the hyperplane $\sum p_i=1$ with $\R^{N-1}$. Uniformity corresponds to $\tau=x=g=0$. Throughout the simplex, $|x_j|\le1$, $|g_j|\le1/4$.
+
+Define rational scales
+\[
+\sigma=\frac{\epsilon}{16N},\qquad \gamma=\frac{\epsilon}{64Nk},\qquad
+r_0=\frac{\epsilon}{16Nv},\qquad M_0=\frac{32m}{\sigma^2}.
+\]
+For each padded residual, let $P_i(x)$ be its polynomial after substituting $X=x/r_0$. For a polynomial $P$, write $|P|_1$ for its sum of absolute coefficient values, including the constant. Put
+\begin{equation}\label{residualscale}
+Q_i(x)=\frac{\gamma P_i(x)}{4m\max(1,|P_i|_1)}.
+\end{equation}
+Each $|Q_i|_1\le\gamma/(4m)<1$; its zeros are unchanged. Define the cubic potential
+\begin{equation}\label{potential}
+F(\tau,x,g)=-M_0\tau^2+\sum_{i=1}^m G(a_i,u_i,b_i;x),
+\end{equation}
+with $Q_i$ in the $i$th gate.
+
+\begin{lemma}[Localization of every constrained stationary point]\label{localize}
+Suppose $p\in\Delta_N$ satisfies $D F(p)[q-p]\le0$ for all $q\in\Delta_N$. Then $|s-s_0|<\sigma$, $\norm g<\gamma$, and every gate action including its anchor is positive. Moreover every gate action probability obeys $|Np_j-1|<\epsilon/8$.
+\end{lemma}
+\begin{proof}
+The direction to $\bar p$ negates every centered coordinate. For $E_{x,g}=x\cdot\nabla_x+g\cdot\nabla_g$, the derivative toward uniformity is
+\[
+D=2M_0\tau^2-E_{x,g}\sum_i G_i.
+\]
+Each $G_i$ has coefficient norm at most $1+1+1/2+1+4+1<9$. On the unit cube a degree-three polynomial satisfies $|EP|\le3|P|_1$. Thus $D\ge 2M_0\tau^2-27m>0$ if $|\tau|\ge\sigma$. Stationarity excludes this, and in particular $0<s<1$ because $\sigma<\min(s_0,1-s_0)$.
+
+Now hold $s,x$ fixed and move all gate probabilities toward uniformity \emph{within their own block}. This is a feasible direction, sending $g$ toward zero. Its derivative for the $i$th gate is
+\[
+-E_gG_i=2u_i^2+(1-3u_i)a_i^2+(8-3a_i)b_i^2-b_i Q_i(x).
+\]
+Since $|u_i|,|a_i|\le1/4$, use $|b_iQ_i|\le(b_i^2+Q_i^2)/2$ to bound it below by
+\[
+\tfrac14(a_i^2+u_i^2+b_i^2)-\tfrac12Q_i(x)^2.
+\]
+Summing, the derivative is at least $\norm g^2/4-\gamma^2/(32m)$, strictly positive when $\norm g\ge\gamma$. Therefore $\norm g<\gamma$. For each non-anchor gate probability the deviation from $1/N$ is at most $|\tau|/k+4\norm g$; for the anchor it is at most $|\tau|/k+4\sqrt{3m}\norm g$. Both are bounded strictly by
+\[
+\sigma/k+4k\gamma\le\epsilon/(8N).
+\]
+Thus every gate probability is positive and the stated relative bound holds.
+\end{proof}
+
+This argument uses only feasible directions. In particular, no condition on the support in the variable block was presumed. For an equilibrium with $|\tau|<\sigma$, the variable block has mass $v/N-\tau$; its $\ell^1$ distance to the corresponding uniform coordinates is bounded by $2v/N+\sigma$. Combining this with the gate bound gives
+\[
+\TV(p,\bar p)<\tfrac12(\epsilon/8+2v/N+\sigma)\le7\epsilon/32<\epsilon.
+\]
+At least $k=N-v\ge(1-\epsilon/8)N$ actions are in support, proving the geometric promises for all real equilibria once polarization is established.
+
+\section{Exact rational stationary locus}
+\begin{proposition}\label{locus}
+The rational constrained stationary points of $F$ on $\Delta_N$ are exactly the points in affine coordinates
+\begin{equation}\label{exact}
+\tau=0,\qquad g=0,\qquad x=r_0X,\quad X\in C(\Q).
+\end{equation}
+Every such point is interior and has $F=0$. The same formula with the explicit $X^*$ of Lemma~\ref{compact} gives an interior real constrained stationary point independent of the input coefficients.
+\end{proposition}
+\begin{proof}
+At a rational constrained stationary point, all gate probabilities are positive by Lemma~\ref{localize}. Both signs of every individual gate coordinate direction are feasible locally, with $s,x$ fixed (transfer mass between that gate action and its anchor). Thus all derivatives in \eqref{derivs} vanish. Rationality and the arithmetic gate force every $g$ coordinate and every $Q_i(x)$ to vanish. Consequently every $x$ derivative of $F$ also vanishes. The direction to uniformity then has derivative $2M_0\tau^2$, so stationarity forces $\tau=0$. The zero radial residual gives $\norm x=r_0$, and the others give $X=x/r_0\in C(\Q)$.
+
+Conversely, at any displayed point every affine partial derivative vanishes. It is feasible and interior: the variable non-anchor probability deviations from $1/N$ are at most $r_0$, and the variable anchor deviation is at most $\sqrt d\,r_0\le v r_0=\epsilon/(16N)$. All gate probabilities equal $1/N$. Therefore every relative deviation is at most $\epsilon/16<\epsilon$. Its potential is zero. The same argument is valid over the reals for $X^*$, whose coordinate $z=1/\sqrt2$ gives an irrational non-anchor probability because $r_0$ is rational and nonzero.
+\end{proof}
+
+\section{Polarization and welfare}
+\begin{lemma}[Cubic polarization]\label{polar}
+A rational degree-at-most-three polynomial in rational affine simplex coordinates is the diagonal expected payoff of a rational symmetric order-three tensor. Its symmetric equilibria are precisely its constrained stationary points in the maximization sense above.
+\end{lemma}
+\begin{proof}
+Write each affine coordinate as $L_j(p)$, interpreted as a homogeneous linear form after replacing its constant by that constant times $S=\sum p_i$. For a monomial $cL_{j_1}\cdots L_{j_t}$, $0\le t\le3$, homogenize by $S^{3-t}$. Equivalently, assign to pure outcome $(i_1,i_2,i_3)$ its contribution
+\[
+\frac{c}{6}\sum_{\rho\in\mathfrak S_3}\prod_{h=1}^t L_{j_h}(e_{i_{\rho(h)}}).
+\]
+The empty product is one. The array is symmetric and its multilinear expectation $U$ satisfies $U(p,p,p)=F(p)$ on the simplex. Hence
+\[
+D F(p)[q-p]=3\bigl(U(q,p,p)-U(p,p,p)\bigr).
+\]
+The Nash conditions are precisely nonpositivity for all $q$; testing pure deviations is sufficient by linearity. This identity also holds at the boundary, where both-sided derivatives need not be feasible.
+\end{proof}
+
+Every centered affine coordinate evaluated on a pure action has absolute value at most one. With $B=\max(1,|F|_1)$ in the $(\tau,x,g)$ coordinates, every entry of the polarized tensor lies in $[-B,B]$. Replace it by $1/2+(\eta/B)$ times the entry (that is, $A=\tfrac12+\tfrac\eta B A^{\rm raw}$). This positive affine normalization preserves equilibria and gives the payoff promise. Proposition~\ref{locus} gives payoff $1/2$ at all rational equilibria and the explicit real witness.
+
+There is a strictly higher symmetric payoff: set $\tau=0$, $x=0$, $g=0$ except for the $b$ coordinate of the radial residual $Q_i$. At $x=0$ that residual is a nonzero negative rational. Choose $b$ of the same sign and sufficiently small magnitude that the gate anchor and action remain positive and $|b|<|Q_i(0)|/4$. Then $F=-4b^2+bQ_i(0)>0$. A global maximum exists on the compact simplex and is a symmetric equilibrium, but cannot be rational by Proposition~\ref{locus}. This is not an undecidability claim for the maximum value itself.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Lemmas~\ref{compact}, \ref{localize}, \ref{polar} and Proposition~\ref{locus}, followed by payoff normalization. Decoding divides the $H$ coordinates of $X=x/r_0$ by its positive rational $t$ coordinate; Lemma~\ref{compact} proves surjectivity and infinite fibers. All arithmetic uses rational coefficients. The number of monomials is polynomial in the explicit input length and $1/\epsilon$, as is $N$; substitution uses only degree two and positive rational scales. Sums, products, comparisons and divisions here have polynomial bit lengths, including $M_0$ and $B$. The displayed six-term polarization formula permits polynomial-time enumeration of all $N^3$ entries. The real witness uses simple exact elements of $\Q(\sqrt2)$. No rational feasibility oracle is used to construct the game.
+\end{proof}
+
+\section{Computability and the player threshold}
+\begin{proof}[Proof of Corollary~\ref{undec}]
+The catalogued family 004 states undecidability of rational zeros of integral polynomials and Turing degree $0'$ even for a finite list of quadratics, expressed as a sum of their squares. Independently, reducing an arbitrary polynomial to quadratic equations via arithmetic-circuit intermediates preserves rational feasibility. Theorem~\ref{main} gives a uniform many-one reduction from quadratic feasibility to rational symmetric equilibrium existence, so undecidability follows under the catalog premise. Its degree refinement yields the lower Turing bound. The upper bound follows from enumerating rational points of the simplex and checking the finitely many pure-deviation inequalities by exact arithmetic; hence the property is c.e. The degree statement uses Turing completeness of the source, not an unverified many-one completeness claim. A purported total computable bound on the least common denominator would allow a finite exhaustive search of all probability vectors of bounded denominator, deciding the promised problem.
+
+For two-player symmetric rational games (even without identical payoff), a real symmetric Nash equilibrium exists. This follows from the usual symmetric Nash existence theorem, or by applying Brouwer to the map that adds positive unilateral payoff excess to each probability and renormalizes. Fix its support $I$. Set $p_j=0$ off $I$; impose $p\ge0,\sum p_i=1$, equality of all pure payoffs on $I$, and the corresponding weak inequalities off $I$. These conditions define a nonempty rational polytope, since expected pure payoffs against one opponent are linear in $p$. A nonempty rational polytope has a rational point (for example a rational vertex); its support is a subset of $I$, so it is a rational symmetric equilibrium. The one-player case is immediate. Thus three is the sharp threshold for the undecidability of exact rational symmetric existence, under the accepted arithmetic input.
+
+For $r>3$, homogenize the same affine potential to degree $r$ by multiplication by $S^{r-3}$ at the homogeneous level, or average the three-player raw payoff over all $\binom r3$ subsets of the players in a pure profile. This is again anonymous and identical-payoff, with the same diagonal potential and hence the same stationary locus, using the factor $r$ in place of three. The payoff interval is preserved by the averaging construction.
+\end{proof}
+
+\begin{corollary}[Fixed action count, under the stronger arithmetic input]\label{fixed}
+Assume additionally the Diophantine definition of $\Z$ in $\Q$ cited by the octic package \cite{octic,BB}. For any fixed $\epsilon,\eta$, there is a fixed action count $N_0$ and a computable sequence of three-player games with exactly $N_0$ actions, all satisfying Theorem~\ref{main}, whose rational-symmetric-equilibrium existence index set is many-one equivalent to the halting set.
+\end{corollary}
+\begin{proof}
+Take a fixed DPRM polynomial presenting a complete c.e. halting set with a single external natural-number index and finitely many natural-number witnesses. Represent each witness as a sum of four squares of rational variables required to be integers by the fixed existential definition of $\Z$. This encodes exactly the nonnegative integers by the four-square theorem. Append the existential variables of those fixed definitions. The resulting rational polynomial system has a fixed number of variables and a fixed expression structure, with only the external index varying as an integer constant. Convert to quadratics using one fixed arithmetic circuit with an additional equation fixing the external index. The counts $n,h$ can be held fixed, even when some coefficients specialize to zero. Our compiler then has fixed $d,m,N_0$ and a computable varying rational tensor. Its rational symmetric equilibrium existence is equivalent to halting by Theorem~\ref{main}; enumeration of rational equilibria gives the upper many-one reduction to a complete c.e. set. No numerical value of $N_0$ or explicit universal integer-definition polynomial is asserted. This strengthens the Turing-degree conclusion under a distinct additional premise, and does not require the family 004 input.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{marked}]
+Use the marked compact construction and keep the designated non-anchor variable actions for the $M$ coordinates. At each rational equilibrium $\tau=0$ and $x=r_0X$, so the stated affine projection is exactly $M$. The image equals $S$ by the compact lifting proof. For any subset $T$ of a compact simplex and continuous $\pi$, $\pi(\overline T)=\overline{\pi(T)}$: continuity gives the forward inclusion and the compact image is closed and contains $\pi(T)$, giving the reverse. This proves the claim, including for empty sets.
+\end{proof}
+
+\begin{corollary}[Fractal rational equilibrium closure]\label{fractal}
+Accept also the octic package's fractal rational-point theorem, including its extra Diophantine integer-definition premise \cite{octic,four}. For any fixed tolerances, one finite three-player anonymous rational team game with the promises of Theorem~\ref{main} has a nonempty rational equilibrium closure with exactly continuum-many connected components and a coordinate supremum of Turing degree $0'$. The closure is not a computable compact set in the Hausdorff-net representation.
+\end{corollary}
+\begin{proof}
+The cited theorem, as used in the four-player package, gives a bounded Diophantine rational projection whose closure after a rational rescaling is $(C_{\rm Cantor}/32)\times[0,\alpha/4]$, where $\alpha=\sum_{j\in K}4^{-(j+2)}$ has degree $0'$ for a halting set $K$. The rescaling ensures norm at most $1/4$ (the original projection lies on a unit sphere). Apply Theorem~\ref{marked}. Every connected subset of the rational equilibrium closure projects to a singleton in its Cantor coordinate; surjectivity onto the Cantor set forces continuum-many components, and the ambient finite-dimensional space gives the matching upper bound. The supremum of the second designated action probability is $1/N+r_0\alpha/4$, of the same degree. A computable compact set would have computable coordinate suprema by approximation using finite rational Hausdorff nets. The extra premise is needed for this corollary and Corollary~\ref{fixed}, not the three-player undecidability theorem.
+\end{proof}
+
+\section{A rigidity obstruction to the stronger quartic promises}
+\begin{theorem}[Cubic maxima on a simplex]\label{rigid}
+Let $F$ be a polynomial of degree at most three on a simplex. If all its first-order constrained stationary points are interior, its global maximizer is unique. More generally, if two distinct interior points are local maxima, the polynomial is constant on the line through them (restricted to the affine hyperplane). In particular two distinct interior global maxima force a boundary global maximum, which is itself a constrained stationary point.
+\end{theorem}
+\begin{proof}
+For two interior local maxima $p,q$, consider $f(t)=F(p+t(q-p))$, a polynomial of degree at most three. Both $0$ and $1$ are stationary, so $f'(t)=c\,t(t-1)$ for some real $c$ (including zero). Local maximality implies $f''(0)\le0$ and $f''(1)\le0$, namely $-c\le0$ and $c\le0$. Thus $c=0$. The restriction is constant on the entire line. If both are global maxima, extend the line within the compact simplex to a boundary endpoint, which has the same maximum value and satisfies the first-order inequalities. If all constrained stationary points are interior, any global maximum is interior and no two can exist.
+\end{proof}
+
+The four-player package \cite{four} obtains all real symmetric equilibria interior, all rational symmetric equilibria global maximizers, and infinite rational fibers. Theorem~\ref{rigid} shows that these three guarantees together are impossible for cubic potentials with a nonempty rational locus. In particular a supplied irrational \emph{global maximizer} and a rational global maximizer could not coexist under the all-real-interior promise. Our theorem instead supplies a real stationary witness and controls every rational equilibrium's support, while allowing real boundary equilibria. It resolves the player threshold for unrestricted rational symmetric existence, not the remaining question of undecidability under an all-real-full-support promise alone.
+
+\section{Scope, related results, and further research}
+The proof is a reduction for symmetric profiles only: an identical-payoff game always has a pure (possibly asymmetric) equilibrium, obtained by taking a pure outcome maximizing the common payoff. Rational approximate symmetric equilibria are easy to obtain by approximating the known algebraic $p^*$; their existence does not address exact rational feasibility. The result does not establish hardness of computing an arbitrary real equilibrium. The degree of the rational closure's marked supremum is a separate phenomenon from real semialgebraic optimization.
+
+The earlier ProveIt note explicitly leaves three-player anonymous team games with its stronger promises unaddressed. The present construction uses its compact quadratic normal form but changes both the rank-zero elliptic gate and the proof of boundary control. The related literature already supplies algebraic universality in general games and existential-real hardness for symmetric and zero-sum games \cite{datta,garg,bh}. A targeted literature search was not exhaustive, and no worldwide priority or peer-reviewed status is asserted. The imported December 2026 claims are accepted as stipulated, not independently verified.
+
+Further research questions include: Can all real symmetric equilibria be forced fully mixed with a different cubic gate, without the impossible global-maximizer promises? Can the explicit action count be reduced by combining gates, or bounded independently of the instance using only the family 004 input rather than the stronger integer-definition premise? Can exact rational universality be retained with additional payoff sparsity or a bounded alphabet? Can one prove a many-one halting-completeness statement from a stronger arithmetic input? A Lean formalization of the descent, block localization, and cubic polarization would also give useful independent checking.
+
+\begin{thebibliography}{9}
+\bibitem{h10} OpenAI math, family 004, \emph{Hilbert's tenth problem over the rational numbers}, October 6, 2026; catalogued theorem \texttt{thm:main} and corollary \texttt{thm:degree-normal-form}. Pinned manuscript snapshot \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q}.
+\bibitem{four} ProveIt research package, \emph{Undecidable Rational Symmetric Equilibria in Four-Player Team Games}, December 1, 2026, especially Lemma \texttt{lem:compact}, and its concluding discussion. Paper blob \texttt{6b56d275f1ab29ca6fbc6247d5ba61d57e245605}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/rational_team_games}.
+\bibitem{octic} ProveIt research package, \emph{Undecidable Hasse principles and fractal rational-point closures on nearly round algebraic spheres of degree eight}, fractal-closure corollary (extra integer-definability assumption). \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/octic_hasse_and_fractal_closures}.
+\bibitem{BB} M. Bhargava and A. Burungale, \emph{A Diophantine definition of $\Z$ in $\Q$}, arXiv:2611.16130v2, as cited in the octic package; additional accepted premise.
+\bibitem{datta} R. S. Datta, Universality of Nash equilibria, \emph{Mathematics of Operations Research} 28 (2003), 424--432.
+\bibitem{garg} J. Garg, R. Mehta, V. V. Vazirani, S. Yazdanbod, $\exists\R$-completeness for decision versions of multi-player (symmetric) Nash equilibria, \emph{ACM Transactions on Economics and Computation} 6 (2018).
+\bibitem{bh} M. L. T. Berthelsen, K. A. Hansen, On the computational complexity of decision problems about multi-player Nash equilibria, \url{https://arxiv.org/abs/2001.05196} (2020 preprint).
+\end{thebibliography}
+\end{document}

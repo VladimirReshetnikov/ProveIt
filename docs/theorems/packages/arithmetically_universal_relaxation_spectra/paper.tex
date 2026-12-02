@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\ess}{\operatorname{ess}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\one}{\mathbf 1}
+\title{Arithmetically universal relaxation spectra\\[3pt]\large Exact low-energy multiplicities, second-level gap undecidability,\\ and computable equilibrium on a fixed decorated lattice}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the single-fold Diophantine representation theorem in OpenAI family 242. We construct a fixed-dimensional, bounded-degree decorated lattice with a family of irreducible reversible continuous-time Markov chains whose stationary law is the same explicit product-geometric law in every instance. All nonzero jump rates are positive, bounded, rational, and given by fixed rational functions of degree at most five in numerator and denominator. The corresponding bounded stoquastic Hamiltonians have one common known simple ground state. For each computably enumerable set $W_e$, the spectral projection on $(0,1/25)$ has rank exactly $2|W_e|$, including infinite cardinality; the interval $(3/100,1/20)$ is free of spectrum. Positive gap is $\Sigma^0_2$-complete. Below $1/25$ all positive spectrum is discrete, with zero as its only possible accumulation point. The exact census holds on every reflecting finite box and its infinite-volume limit has no computable cutoff even under a uniform positive-gap promise. The low-energy projection is uniformly computable on computable vectors but has noncomputable rank. A uniform stretched-exponential stationary covariance bound coexists with gaplessness. Separately, a dense reversible chain with the same kind of explicitly computable equilibrium realizes every right-c.e. real in $[0,1]$ as its exact continuous-time spectral gap. These are deductions from the stated arithmetic input, not a claim about translation-invariant quantum spin systems or an independently certified priority claim.
+\end{abstract}
+
+\section{Results and relation to the source catalog}
+The ProveIt theorem index and its \texttt{web} index list a large collection of recent results \cite{catalog,webcatalog}. The main input chosen here is the single-fold representation theorem, family 242 \cite{singlefold}; the polynomial-energy constructions in \cite{thermal,gibbs,hagedorn} motivate replacing a diagonal energy encoding by a reversible \emph{dynamical} encoding. Those papers put arithmetic information in a thermal trace or its convergence domain, with a prescribed spectral gap. Here the stationary law is deliberately independent of the arithmetic input and has effective tails. Instead, low-energy excitations of a non-diagonal operator carry the information. No additional theorem from the catalog is assumed in the proof.
+
+Write $\N=\{0,1,\ldots\}$ and fix a standard effective enumeration $(W_e)_{e\in\N}$ of computably enumerable (c.e.) subsets of $\N$. A right-c.e. real is a limit of a computable decreasing sequence of rationals, equivalently a real with c.e. strict upper rational cut. We use standard computable many-one reductions and the arithmetical hierarchy. Cardinalities of countably infinite sets are denoted $\infty$.
+
+\begin{theorem}[Local spectral universality]\label{thm:main}
+Assume the single-fold theorem. There exist a fixed integer $d\ge 2$, a fixed integer polynomial $Q(e,a,w)$ of degree at most four, with $w\in\N^{d-1}$ and $Q$ a sum of squares of quadratic polynomials, and a family of reversible generators $-L_e$ on
+\[
+ \Omega=\N^d\times\{0,1,2\},\qquad
+ \pi(x,b)=\frac{1}{3}\left(\frac34\right)^d4^{-|x|_1},
+ \quad x=(a,w),
+\]
+with the following properties.
+\begin{enumerate}
+\item The graph is independent of $e$, connected, and of maximum degree $2d+2$. Rates on its edges are strictly positive and at most one, with fixed degree-five rational formulas. The generator is bounded and self-adjoint on $L^2(\pi)$ and its negative generates a conservative Markov semigroup. Its unitarily conjugate Hamiltonian $H_e$ on $\ell^2(\Omega)$ has rational entries, nonpositive off-diagonal entries, and the common normalized simple ground state $\psi=\sqrt\pi$ of energy zero.
+\item $\spec(H_e)\cap(3/100,1/20)=\varnothing$, and the exact census is
+\begin{equation}\label{eq:census}
+ \rank\one_{(0,1/25)}(H_e)=2|W_e|.
+\end{equation}
+For every $a\in W_e$ there is an explicit eigenvector supported on two leaves, with eigenvalue $1/(100(a+1))$.
+\item Every positive spectral value below $1/20$ is an isolated eigenvalue of finite multiplicity. If $W_e$ is infinite, zero is an essential spectral point and an accumulation point of positive eigenvalues. If $W_e$ is finite, the spectrum has a positive gap above zero. More precisely, with
+\[
+ M_e=\max(\{1\}\cup\{a+1:a\in W_e\})\quad(\max=\infty\text{ if unbounded}),
+\]
+we have $\gap(H_e)\ge \min\{1/20,1/(200M_e)\}$, and if $W_e\ne\varnothing$ then $\gap(H_e)\le 1/(100M_e)$ (with $1/\infty=0$). For the empty set the gap is at least $1/20$.
+\item The same band exclusion and exact census hold on every reflecting box $\{0,\ldots,R\}^d\times\{0,1,2\}$, replacing $|W_e|$ by the number of complete representing tuples inside that box and normalizing the restricted stationary law.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Effective and statistical consequences]\label{thm:effective}
+For this one family the index sets for positive gap and for infinite low-energy rank are respectively $\Sigma^0_2$-complete and $\Pi^0_2$-complete. For every fixed integer $k\ge1$, low-energy rank at least $2k$ is $\Sigma^0_1$-complete, rank at most $2k$ is $\Pi^0_1$-complete, and rank exactly $2k$ is complete for differences of two c.e. sets. Rank zero is $\Pi^0_1$-complete.
+
+There is no uniform algorithm approximating the gap to absolute error $1/100$ even on a computably parametrized subfamily with a known gap lower bound $1/200$ and low-energy rank either zero or two. Nor is there a uniform computable box size at which the exact low-energy count stabilizes on that subfamily. Nevertheless, the low-energy projection, the ground-state projection, and the bounded-time evolution act uniformly computably on computable Hilbert-space vectors. The low-energy projection is computable in the strong-action sense, not necessarily in a computable finite-rank or trace-norm representation.
+\end{theorem}
+
+We also prove a uniform mixing bound (Theorem~\ref{thm:mix}) for bounded stationary observables, a robust band-count statement (Proposition~\ref{prop:robust}), and an exact gap-value realization with nonlocal rates (Theorem~\ref{thm:dense}). The first two theorems address local lattice dynamics. The nonlocal exact-value theorem has a different graph and must not be interpreted as a strengthening of the locality assertion.
+
+\section{Arithmetic compiler and local dynamics}
+\subsection{Single-fold input and fixed-degree reduction}
+The precise input is: for every c.e. $S\subseteq\N^n$ there are $m$ and an integer polynomial $P(a,z)$ such that the equation $P(a,z)=0$ has exactly one solution $z\in\N^m$ when $a\in S$, and none otherwise \cite{singlefold}. Apply this once to $S=\{(e,a):a\in W_e\}$. The resulting $P$ is fixed for the entire family.
+
+\begin{lemma}[Quadratic residual normal form]\label{lem:compiler}
+There is a fixed sum of squares $Q(e,a,w)$ of quadratic integer polynomials, with a fixed number of natural-number witness coordinates, satisfying
+\[
+ \#\{w:Q(e,a,w)=0\}=\one_{W_e}(a).
+\]
+For nonzeros on the natural lattice, $Q\ge1$. Given the coefficient list of $P$, the reduction to $Q$ is effective.
+\end{lemma}
+\begin{proof}
+Write $P=P_+-P_-$ by separating positive and negative monomial coefficients. Both $P_+$ and $P_-$ have nonnegative integer coefficients. Evaluate them using a finite straight-line circuit of addition, multiplication, and nonnegative constants. Introduce a natural variable $v$ for each gate; impose $v-u-u'=0$, $v-uu'=0$, or $v-c=0$ as appropriate. Also impose equality of the two final values. Let $Q$ be the sum of the squares of these residuals. Every residual has degree at most two, including the original input coordinates; hence $Q$ has degree at most four. Each assignment of the original variables determines exactly one full assignment of all gate variables by induction along the circuit. Over $\N$, the squared residual sum vanishes precisely when all residuals vanish. This preserves the complete-witness count and gives the nonzero integer lower bound. Include a dummy zero coordinate if needed to ensure $d\ge2$.
+\end{proof}
+
+Put $x=(a,w)$ and write $Z_e=\{x:Q(e,x)=0\}$. Projection to $a$ is a bijection $Z_e\to W_e$. Define
+\begin{equation}\label{eq:h}
+ h_e(x)=\frac{Q(e,x)+1/(100(a+1))}{Q(e,x)+1}
+       =\frac{100(a+1)Q(e,x)+1}{100(a+1)(Q(e,x)+1)}.
+\end{equation}
+This is strictly positive and at most one, with numerator and denominator degree at most five. At a root it equals $1/(100(a+1))$; at a nonroot it is at least $1/2$. At every point it is at least $1/(100(a+1))$. The factor $100$ is a convenient separation constant, not an optimized threshold. The source theorem leaves some arithmetic constants unspecified; accordingly $d$ and the universal coefficient list are existential, although the subsequent compiler is explicit.
+
+\subsection{Graph, rates, and Hamiltonian}
+At each $x\in\N^d$ take a backbone vertex $(x,0)$ and two leaves $(x,1),(x,2)$. The backbone is the ordinary nearest-neighbor orthant graph. For each coordinate $i$, a backbone step in the $+i$ direction has rate $1/4$, and its reverse has rate one. At the boundary the nonexistent reverse edge is omitted. Connect $(x,0)$ to each of its leaves with rate $h_e(x)$ in both directions. There are no other edges. This is a fixed decorated lattice, not an interacting many-body lattice of finite-dimensional spins.
+
+With $c(s,t)$ denoting the rates, define
+\[
+ (L_ef)(s)=\sum_{t\sim s}c(s,t)(f(s)-f(t)).
+\]
+The stated $\pi$ is a probability law because $\sum_{n\ge0}(3/4)4^{-n}=1$. Detailed balance follows from the factor $1/4$ in the backbone stationary ratio and the equal masses in each leaf pair. Thus on finitely supported functions the Dirichlet identity is
+\begin{equation}\label{eq:dirichlet}
+ \langle f,L_ef\rangle_\pi=\E_e(f)=\frac12\sum_{s,t}\pi(s)c(s,t)|f(s)-f(t)|^2.
+\end{equation}
+The exit rate is at most $B=(5/4)d+2$. The form is bounded above by $2B\|f\|^2_\pi$, using detailed balance and $|u-v|^2\le2|u|^2+2|v|^2$. It extends to a bounded positive self-adjoint operator with $\|L_e\|\le2B$. For example, uniformization gives
+\[
+ e^{-tL_e}=e^{-Bt}\sum_{j\ge0}\frac{(Bt)^j}{j!}(I-L_e/B)^j.
+\]
+Here $I-L_e/B$ is a stochastic kernel preserving $\pi$, so the semigroup is conservative, positivity preserving and contractive on $L^\infty$. Irreducibility follows from the graph and strictly positive rates. Equation \eqref{eq:dirichlet} shows that the kernel consists exactly of constant functions.
+
+The unitary $Uf(s)=\sqrt{\pi(s)}f(s)$ takes $L^2(\pi)$ to $\ell^2(\Omega)$ and defines $H_e=UL_eU^{-1}$. The diagonal entries are the outgoing rate sums. For a backbone edge the off-diagonal entry is $-\sqrt{(1/4)\cdot1}=-1/2$; for a vertical edge it is $-h_e(x)$. Thus all entries are rational and nonpositive off-diagonal (stoquastic in this basis), with finite hopping range on the decorated graph. The normalized ground state is $\sqrt\pi$ and its amplitudes are a fixed normalization times $2^{-|x|_1}$. All static probabilities and occupation moments of this state are computable; indeed the squared amplitudes are the same product distribution for every parameter.
+
+\section{A uniform Poincar\'e inequality}
+We establish constants carefully because a separated band, not merely gaplessness, is needed for the census.
+
+\begin{lemma}[Biased backbone]\label{lem:backbone}
+On $\N^d$ with product law $\mu(x)=(3/4)^d4^{-|x|_1}$, the backbone Dirichlet form $\E_X$ obeys
+\[
+ \E_X(g)\ge\tfrac14\Var_\mu(g).
+\]
+This also holds on every reflecting product box with the normalized restriction of $\mu$.
+\end{lemma}
+\begin{proof}
+In one dimension put $\rho=1/4$. With $u_n=\sqrt{(1-\rho)\rho^n}g_n$, the form is $\sum_{n\ge0}|u_{n+1}-\sqrt\rho\,u_n|^2=\|Du\|^2$, where $D=S^*-\sqrt\rho I$ and $S$ is the unilateral shift. Since $S^*S=I$,
+\[
+ DD^*=(1+\rho)I-\sqrt\rho(S+S^*)\ge (1-\sqrt\rho)^2I=\tfrac14 I.
+\]
+The kernel of $D$ is the geometric ground vector. The range of $D^*$ is closed because $\|D^*v\|\ge\|v\|/2$, and is the orthogonal complement of that kernel. For $u=D^*v$ the inequality $(DD^*)^2\ge\frac14 DD^*$ proves $\|Du\|^2\ge\frac14\|u\|^2$. This yields the assertion for centered functions. On a finite interval the rectangular difference matrix has the same tridiagonal $DD^*$, with the finite shift in the off-diagonals, so the same argument applies (a singleton has zero variance). Finally tensorize: the product variance is bounded by the sum of the expected conditional variances in the individual coordinates. This follows by iterating conditional variance decomposition and Jensen's inequality. The full form is the corresponding sum of the one-dimensional forms.
+\end{proof}
+
+For a function $f$ on the full graph write $f_b(x)=f(x,b)$. Equation \eqref{eq:dirichlet} becomes
+\begin{equation}\label{eq:form}
+ \E_h(f)=\frac13\E_X(f_0)+\frac13\sum_{b=1}^2\sum_x\mu(x)h(x)|f_b(x)-f_0(x)|^2.
+\end{equation}
+This formula also defines a chain for any positive rates $h\le1$ on the same graph.
+\begin{lemma}[Star comparison]\label{lem:compare}
+If $h\ge\eta>0$, then
+\[
+ \gap(L_h)\ge\min\{1/20,\eta/2\}.
+\]
+The same bound holds when both leaves at an arbitrary subset of backbone sites are deleted and the stationary law is the normalized restriction of $\pi$, provided all retained vertical rates are at least $\eta$. The finite-box statements remain valid.
+\end{lemma}
+\begin{proof}
+Choose $c=\sum_x\mu(x)f_0(x)$. Since variance is the minimum of the squared distance to a constant, using $|f_b-c|^2\le2|f_b-f_0|^2+2|f_0-c|^2$ yields
+\begin{align*}
+ \Var_\pi(f)&\le \frac53\Var_\mu(f_0)+\frac23\sum_{b=1}^2\sum_x\mu(x)|f_b-f_0|^2\\
+ &\le20\,\E_{\rm back}(f)+\frac2\eta\,\E_{\rm leaf}(f),
+\end{align*}
+where the two form terms include the factors $1/3$ in \eqref{eq:form}. For deleted leaves, use the same constant $c$ and the unnormalized restricted measure. The sum over retained leaves of the $|f_0-c|^2$ terms is bounded by the unrestricted sum; the displayed argument is unchanged. Normalizing the measure multiplies both variance and form by the same factor. Lemma~\ref{lem:backbone} includes finite boxes.
+\end{proof}
+
+For nonempty finite $W_e$, $h_e\ge\min(1/2,1/(100M_e))=1/(100M_e)$; the same inequality with right side zero is automatic when $W_e$ is infinite. When $W_e$ is empty, $h_e\ge1/2$. This gives the gap lower bounds in Theorem~\ref{thm:main}.
+
+At any site $x$, the function with values $+1,-1$ on its two leaves, zero elsewhere, is a mean-zero eigenfunction: the two contributions at the backbone cancel, and on each leaf the generator multiplies its value by $h_e(x)$. This gives the asserted exact eigenvalues and gap upper bound (including the limit for unbounded $a$). The eigenfunctions at distinct sites are orthogonal. In particular, positivity of the gap is equivalent to finiteness of $W_e$.
+
+\section{Exact low-energy count and an empty spectral band}
+\subsection{Cutting the slow leaves}
+Work in the conjugated Hilbert space, or equivalently in $L^2(\pi)$ with the same inner product. Remove the two vertical edges at each root $x\in Z_e$, keeping all vertices. Let $H_e^{\rm cut}$ be the resulting operator. It splits as the connected core plus isolated root leaves. The core has one constant ground state (normalized on the core), and gap at least $1/20$ by Lemma~\ref{lem:compare}, because every retained leaf has rate at least $1/2$. Consequently
+\begin{equation}\label{eq:cut}
+ \spec(H_e^{\rm cut})\subset\{0\}\cup[1/20,2B],\qquad
+ \dim\ker H_e^{\rm cut}=1+2|Z_e|.
+\end{equation}
+The restored star at $x$ contributes the positive operator $h_e(x)$ times the three-vertex star Laplacian. Its three eigenvalues are $0,h_e(x),3h_e(x)$. In the conjugated space all three masses at a site are equal, so this is the literal symmetric $3\times3$ matrix. Distinct restored stars have disjoint supports. Hence
+\begin{equation}\label{eq:pert}
+ H_e=H_e^{\rm cut}+V_e,\qquad 0\le V_e\le (3/100)I.
+\end{equation}
+When $Z_e$ is finite, $\rank V_e=2|Z_e|$. In every case $V_e$ is compact: for each $\varepsilon>0$ only finitely many $a$ can have $3/(100(a+1))\ge\varepsilon$, and single-foldness gives at most one root site for each $a$. Truncating the direct sum gives norm convergence to $V_e$. This is one place where uniqueness of the \emph{complete} witness is essential.
+
+\begin{lemma}[Band separation]\label{lem:band}
+If $A\ge0$ is bounded self-adjoint and $\spec(A)\subset\{0\}\cup[\gamma,\infty)$, and $0\le V\le\varepsilon I$ with $\varepsilon<\gamma$, then
+\[
+ \spec(A+V)\cap(\varepsilon,\gamma)=\varnothing.
+\]
+\end{lemma}
+\begin{proof}
+Decompose into $K=\ker A$ and $K^\perp$. For $\lambda\in(\varepsilon,\gamma)$ the compression of $A+V-\lambda I$ to $K$ is bounded above by $-(\lambda-\varepsilon)I$; call this block $C$. Its inverse exists and is negative. The other diagonal block $D$ is bounded below by $(\gamma-\lambda)I$. If the off-diagonal block is $T$, the Schur complement $D-T^*C^{-1}T\ge(\gamma-\lambda)I$ is invertible. Block Gaussian elimination gives a bounded inverse of the full operator. The argument includes an infinite-dimensional kernel, as well as either zero-dimensional block by omission.
+\end{proof}
+Equations \eqref{eq:cut}--\eqref{eq:pert} with Lemma~\ref{lem:band} prove the band exclusion. In particular the low-energy projector may be defined with any cutoff strictly between $3/100$ and $1/20$.
+
+\subsection{Counting all excited modes}
+Let $\lambda=1/25$. On the full ground-orthogonal subspace $\one^\perp$ in $L^2(\pi)$ define $E=\operatorname{Ran}\one_{(0,\lambda)}(L_e)$. We prove exact rank by two variational arguments, rather than just counting the explicit antisymmetric eigenvectors.
+
+For the lower bound let $A$ be the set of root leaves (both leaves, not the backbone). Its stationary mass is at most $2/3$. Take all finitely supported $f$ on $A$ and center them: $g=f-\langle\one,f\rangle_\pi\one$ (complex convention can equivalently use the mean). The centering map is injective because $f$ vanishes on the backbone. Cauchy--Schwarz gives
+\[
+ \|g\|_\pi^2=\|f\|_\pi^2-|\pi(f)|^2\ge(1-\pi(A))\|f\|_\pi^2\ge\tfrac13\|f\|_\pi^2.
+\]
+The form is unchanged by centering; only leaf edges contribute for $f$ and their rates are at most $1/100$. Thus $\E_e(g)\le(3/100)\|g\|^2$. If the spectral projection to $E$ had a nonzero kernel on this centered subspace, that vector would have Rayleigh quotient at least $\lambda>3/100$ by the spectral theorem. Therefore the projection is injective there, proving $\dim E\ge2|Z_e|$, interpreted by arbitrary finite-dimensional subspaces in the infinite case.
+
+For the upper bound in the finite case replace the two rates at every root site by $1/2$, leaving all nonroot rates unchanged. Let $\widetilde H_e$ be the conjugated operator. Its gap is at least $1/20$ by Lemma~\ref{lem:compare}. The difference $\widetilde H_e-H_e$ has rank at most $2|Z_e|$ (one rank-one operator per edge), and the ground state is unchanged. If $\dim E>2|Z_e|$, its conjugate contains a nonzero vector annihilated by this difference, whose Rayleigh quotient for $\widetilde H_e$ is less than $\lambda$. This contradicts its $1/20$ gap. If $Z_e$ is infinite, the lower bound already gives infinite rank in a separable space. We conclude \eqref{eq:census} in all cases.
+
+\subsection{Nature of the spectrum and finite truncations}
+By the compact perturbation theorem for bounded self-adjoint operators (Weyl's theorem), $H_e$ and $H_e^{\rm cut}$ have the same essential spectrum, where the essential spectrum excludes isolated eigenvalues of finite multiplicity. The core part of the latter has gap $1/20$ and a simple zero, and the isolated-leaf block is zero. Thus no point in $(0,1/20)$ is essential; zero is essential exactly when $Z_e$ is infinite. In the infinite case the distinct explicit antisymmetric eigenvalues tend to zero. In the finite case the gap bound already excludes accumulation there. This proves the asserted discrete nature of the low positive spectrum. It does not assert discreteness of the entire spectrum above $1/20$.
+
+On a reflecting box remove edges leaving the box and normalize $\pi$ there. The backbone bound was proved for every such box. The same cut decomposition, perturbation norm and rank, and centered-subspace argument work word for word, with $Z_e$ replaced by $Z_e\cap\{0,\ldots,R\}^d$. Thus the finite-box rank is exactly twice the number of complete roots found in that box. In particular these ranks are nondecreasing in $R$, though individual eigenvalues need not be monotone. The finite Hamiltonian's matrix entries remain rational. Its ground-state vector is proportional to $2^{-|x|_1}$; normalization is immaterial for this argument.
+
+\begin{proposition}[Robustness of the band count]\label{prop:robust}
+If $T$ is any bounded self-adjoint perturbation with $\|T\|<1/100$, then
+\[
+ \rank\one_{(-\infty,1/25)}(H_e+T)=1+2|W_e|.
+\]
+If additionally $T\ge0$ and $T\psi=0$, the ground state is still simple at zero and the count on $(0,1/25)$ is unchanged.
+\end{proposition}
+\begin{proof}
+The spectral inclusion under a bounded self-adjoint perturbation follows from the resolvent identity and a Neumann series: a real point at distance greater than $\|T\|$ from the original spectrum stays in the resolvent. By the excluded band, every $H_e+tT$, $0\le t\le1$, has a common open spectral-free neighborhood of $1/25$. Its spectral projection below that point varies norm-continuously along the path, by continuous functional calculus with a common continuous cutoff on a compact interval containing all spectra (or uniform polynomial approximation). Two orthogonal projections at norm distance less than one have isomorphic ranges: each is bounded below on the other's range, and the two inclusions imply equal Hilbert dimension; for finite dimension this is just injectivity both ways. A finite subdivision of the path preserves the dimension. At $t=0$ it is $1+2|W_e|$. If $T$ is positive and kills $\psi$, a zero vector of the perturbed quadratic form must already be in the original kernel, proving the last assertion. For arbitrary signed perturbations the count is below the cutoff including any negative energies; no stability of the zero gap is claimed.
+\end{proof}
+
+\section{Computability classifications}
+\subsection{Second-level completeness and exact counts}
+The set $\mathrm{FIN}=\{e:W_e\text{ is finite}\}$ is $\Sigma^0_2$-complete. For clarity, membership has the formula $\exists M\,\forall a\,\forall s\,(a\ge M\Rightarrow a\notin W_{e,s})$, where $W_{e,s}$ is the finite stage-$s$ approximation. Conversely for any $\Sigma^0_2$ predicate $\exists b\,\forall t\,R(n,b,t)$ with recursive $R$, enumerate at stage $s$ the least $b\le s$ satisfying $R(n,b,t)$ for all $t\le s$, or $s+1$ if no candidate exists. Previously refuted candidates stay refuted. If a permanent candidate exists, this sequence eventually stabilizes at the least such candidate. Otherwise its values tend to infinity. The enumerated set is finite exactly in the first case, and an index for it is computable from $n$ by the usual parameter theorem for programs. This proves hardness. Its complement $\mathrm{INF}$ is $\Pi^0_2$-complete.
+
+The gap dichotomy and \eqref{eq:census} transfer these exact index-set complexities. They also yield an independent variational upper bound in the hierarchy: positivity of a bounded reversible rational-rate operator's gap here is the assertion that there exists a positive rational $q$ such that $\E(f)\ge q\Var_\pi(f)$ for every finitely supported rational function $f$. Such functions are dense; the form and variance are continuous, and for the local graph their values are rational and exactly computable. Thus this is an existential-universal recursive predicate. Gaplessness is the complementary universal-existential predicate. We are speaking of the spectral gap of this infinite-dimensional operator above its known ground state, not a thermodynamic-limit gap of a translation-invariant family.
+
+The threshold $|W_e|\ge k$ is c.e., by waiting for $k$ distinct enumerated elements; for $k\ge1$, it is halting-complete by enumerating $k$ fixed elements if and only if a given computation halts. Complements give the asserted at-most thresholds. For $k\ge1$, $|W_e|=k$ is the difference of the two c.e. threshold sets for $k$ and $k+1$. Conversely, for any difference $A\setminus B$ of c.e. sets replace $B$ by $A\cap B$, so $B\subseteq A$. Given $n$, start an enumerator with $k-1$ elements, add one new element if $n$ enters $A$, and a different one if $n$ enters $B$. Its final size is $k$ precisely on $A\setminus B$. This is a uniform many-one reduction. The zero count is the complement of a halting-complete threshold.
+
+\subsection{Known positive gap does not make gap approximation effective}
+Given a program and input $p$, let $e(p)$ be an effectively constructed index of an enumerator that outputs only $0$ if $p$ halts, and nothing otherwise. This subfamily is always gapped. If the computation does not halt then $\gap\ge1/20$; if it halts the eigenvalue at its unique root is $1/100$, so $1/200\le\gap\le1/100$. Any algorithm approximating the gap to absolute error $1/100$ would distinguish the two disjoint approximation ranges (for example compare its output with $3/100$) and decide halting. All instances in the reduction have the certified gap lower bound $1/200$.
+
+If a uniform computable $R(e(p))$ guaranteed that the reflecting box at radius $R(e(p))$ had the full low-energy census, evaluating the residual at every tuple in that finite box would decide whether $p$ halts. Thus no such cutoff exists, even on this promised subfamily. Equivalently, no computable uniform bound on the coordinates of the unique possible witness can be extracted from the known mixing constant and fixed-degree description. These statements do not rule out convergence of any single instance's finite-box sequence, nor do they claim any particular rate for eigenvalue convergence.
+
+\subsection{Computable spectral projections with noncomputable rank}
+In the standard computable Hilbert-space representation of $\ell^2(\Omega)$, a vector is supplied through finite rational vectors converging in norm with a known error. The bounded operator $H_e$ acts computably and uniformly: on a finitely supported rational vector it has finite support in the one-step neighborhood and rational coefficients, and $2B$ is a uniform norm bound. Approximation of arbitrary vectors follows by that bound. Polynomial expressions in $H_e$ therefore act computably. Power-series truncation with the same bound gives computable $e^{-tH_e}$ and $e^{-itH_e}$ at any computable finite $t$, uniformly on supplied vectors.
+
+Let $F$ on $[0,2B]$ equal one up to $3/100$, decrease linearly to zero at $1/20$, and equal zero thereafter. By the separated band, $F(H_e)=\one_{[0,1/25)}(H_e)$. This functional calculus has effective uniform polynomial approximations. For example, for a Lipschitz function $G$ on $[0,1]$, its degree-$n$ Bernstein polynomial differs from $G$ by at most $\mathrm{Lip}(G)/(2\sqrt n)$: interpret the polynomial as the expectation of $G(X/n)$ for a binomial $X$, and use its variance and Cauchy--Schwarz. Apply this to $G(u)=F(2Bu)$; all coefficients are rational and the bound is effective. Hence $F(H_e)$ acts computably, uniformly in $e$. The ground vector $\psi$ has explicitly geometric norm tails, so its rank-one projection acts computably too. Their difference is the excited low-energy projection.
+
+In the halting subfamily this difference is an orthogonal projection of rank zero or two. Its operator norm is respectively zero or one. Its trace norm is respectively zero or two. Neither norm can be uniformly computed from the given parameter, despite the uniformly computable action on vectors and an effective functional-calculus approximation by polynomials in $H_e$. In particular the polynomial approximation is not a claim of approximation by computable finite matrices in operator norm. This distinction is the computability obstruction, not an inconsistency with the spectral calculus.
+
+\section{Uniform equilibrium relaxation without a uniform spectral gap}
+Although the full $L^2$ spectral gap is undecidable, the stationary law and the dependence of the slow rates on $a$ give a uniform, quantitative weak Poincar\'e inequality. Here bounded observables are measured in $L^\infty(\pi)$ and complex covariances use the usual conjugate inner product.
+
+\begin{theorem}[Uniform stationary covariance bound]\label{thm:mix}
+For every member of the local family, every bounded centered $f$, and $t\ge1$,
+\[
+ \|e^{-tL_e}f\|_\pi^2\le \frac{19}{3}\|f\|_\infty^2e^{-\sqrt t/200}.
+\]
+In particular for bounded centered $f,g$ and $t\ge2$,
+\[
+ |\langle f,e^{-tL_e}g\rangle_\pi|
+ \le \frac{19}{3}\|f\|_\infty\|g\|_\infty e^{-\sqrt{t/2}/200}.
+\]
+Among chains of the same residual construction (even explicit decidable residuals of degree two), the exponent $1/2$ cannot be replaced uniformly by any larger power of $t$ in an estimate with positive exponential rate. This sharpness claim is about the construction class, not about a specified numerical universal polynomial.
+\end{theorem}
+\begin{proof}
+Let $m\ge1$ be an integer. In the comparison proof, split the leaf difference sums into $a<m$ and $a\ge m$. On the first set $h_e\ge1/(100m)$; on the second the total $\mu$-mass is $4^{-m}$ and $|f_b-f_0|\le2\|f\|_\infty$. Consequently
+\begin{equation}\label{eq:weak}
+ \Var_\pi(f)\le200m\E_e(f)+\tfrac{16}{3}4^{-m}\|f\|_\infty^2.
+\end{equation}
+For centered $f$, put $f_t=e^{-tL_e}f$ and $v(t)=\|f_t\|_\pi^2$. The semigroup preserves the mean and contracts the sup norm, and boundedness of $L_e$ gives $v'=-2\E_e(f_t)$. Solving the differential inequality for a fixed $m$ yields
+\[
+ v(t)\le e^{-t/(100m)}v(0)+\tfrac{16}{3}4^{-m}\|f\|_\infty^2.
+\]
+Choose $m=\lceil\sqrt t\rceil$, so $t/m\ge\sqrt t/2$ for $t\ge1$. The first estimate follows since $v(0)\le\|f\|_\infty^2$ and $4^{-m}\le e^{-\sqrt t/200}$. For the second use self-adjointness to write the covariance as $\langle e^{-tL_e/2}f,e^{-tL_e/2}g\rangle_\pi$ and apply Cauchy--Schwarz.
+
+For sharpness take the explicit residual $Q(x)=\sum_{i=1}^{d-1}w_i^2$, so each $a$ has the unique root $w=0$. The bounded centered function $f(x,1)=1$, $f(x,2)=-1$, $f(x,0)=0$ lies in the orthogonal sum of antisymmetric leaf eigenspaces. Its covariance at time $t$ is
+\[
+ \frac23\sum_x\mu(x)e^{-t h(x)}
+ \ge \frac23(3/4)^d\sum_{a\ge0}4^{-a}e^{-t/(100(a+1))}.
+\]
+For $t\ge1$ choose $a=\lfloor\sqrt t\rfloor$. This one term is at least $\frac23(3/4)^d\exp[-(\log4+1/100)\sqrt t]$, which rules out a larger stretched-exponential exponent even for this one member of the wider explicit residual class.
+\end{proof}
+
+The equilibrium tail is so effective that local finite-time probabilities can also be computed uniformly by uniformization: truncate the Poisson sum with a computable tail, then sum over the finitely many states reachable in a bounded number of local steps. For a point initial state, strong convergence in $L^2(\pi)$ follows from the simple kernel and the spectral theorem. Its density relative to $\pi$ lies in $L^2(\pi)$, so this gives convergence in total variation as well. Since $\pi$ has effective tails and finite-time distributions can be approximated effectively, searching integer times certifies a mixing time for any fixed starting state and accuracy. This is compatible with the noncomputability of the uniform $L^2$ gap: the starting state can have exponentially tiny equilibrium mass, and the slow excitations lie there. No uniform total-variation mixing time over all starting states is asserted.
+
+\section{Exact values of the gap in a dense rational-rate model}
+The previous construction controls the gap up to constants and gives an exact spectral census. The next construction makes the gap itself exactly a prescribed real. It sacrifices the finite-neighbor condition but retains a fixed, known equilibrium distribution and rational entries.
+
+\begin{theorem}[Exact right-c.e. gap realization]\label{thm:dense}
+Assume the single-fold theorem. There is a fixed polynomial-template family of bounded irreducible reversible continuous-time Markov generators on $\N^D\times\{1,2,3,4\}$, with the common explicitly known probability law
+\[
+ \pi'(y,j)=\frac14(3/4)^D4^{-|y|_1},
+\]
+whose entries are rational and uniformly computable. Every right-c.e. real $\alpha\in[0,1]$ is the exact spectral gap of a member. Conversely, every member's spectral gap is right-c.e. The indices realizing the prescribed value can be chosen from indices enumerating the strict upper rational cut of $\alpha$.
+\end{theorem}
+\begin{proof}
+Use a separate application of Lemma~\ref{lem:compiler} to the universal c.e. relation on triples $(e,u,v)$, yielding $Q'(e,u,v,w)$ of degree at most four. For $y=(u,v,w)$ let
+\[
+ q(u,v)=\frac{2(u+1)}{u+v+2}\in(0,2),\qquad
+ r_e(y)=\frac{2Q'(e,y)+q(u,v)}{Q'(e,y)+1}.
+\]
+The values of $q$ exhaust the rationals in $(0,2)$: express $q/2$ as a reduced fraction $p/n$ with $1\le p<n$, set $u=p-1$, $v=n-p-1$. The function $r_e$ lies strictly between zero and two; at a root it equals $q$, and at a nonroot it is at least one. Its numerator and denominator after clearing the rational $q$ have degree at most five. On the four states at $y$, assign the rates parameter
+\[
+ r(y,1)=r(y,2)=r_e(y),\qquad r(y,3)=r(y,4)=4-r_e(y).
+\]
+Thus $0<r<4$ and $\bar r=\sum_s\pi'(s)r(s)=2$ exactly, independent of the input. Between distinct states define the jump rate $c(s,t)=r(s)r(t)\pi'(t)/2$. It is strictly positive and rational and the total exit rate is at most $r(s)\le4$. Detailed balance holds, and bounded uniformization gives a conservative reversible process. In fact the jump mechanism can be implemented by attempts at rate $r(s)$, proposing $t$ with law $r(t)\pi'(t)/2$; proposals equal to the current state may be ignored. This law can be sampled by rejection from $\pi'$ with acceptance probability $r(t)/4$, since its mean acceptance is $1/2$.
+
+For any $f\in L^2(\pi')$ its form is exactly
+\begin{align*}
+ \E(f)&=\sum_s\pi'(s)r(s)|f(s)|^2-\frac{1}{\bar r}\left|\sum_s\pi'(s)r(s)f(s)\right|^2\\
+ &=\min_{c\in\mathbb C}\sum_s\pi'(s)r(s)|f(s)-c|^2\ge(\inf_s r(s))\Var_{\pi'}(f).
+\end{align*}
+The first identity follows by expanding the pairwise Dirichlet form; the second is weighted least squares. For each $y$ the antisymmetric vector on its first two states is mean zero and has weighted mean zero. In the formula $Lf(s)=r(s)f(s)-r(s)\sum_t\pi'(t)r(t)f(t)/2$, it is an eigenvector of eigenvalue $r_e(y)$. The other two states give the complementary eigenvalue by the same argument. Because complementary rates exceed two, it follows that
+\begin{equation}\label{eq:densegap}
+ \gap=\inf_y r_e(y).
+\end{equation}
+Every member has right-c.e. gap by enumerating the rational values in this infimum and taking running minima.
+
+Given a right-c.e. $\alpha\in[0,1]$, the pairs $(u,v)$ with $q(u,v)>\alpha$ are c.e. Choose $e$ to enumerate exactly this set (an upper-cut enumeration suffices). The single-fold representation yields a root for exactly those pairs. All nonroot rates are at least one, all root rates are strictly above $\alpha$, and their infimum is $\alpha$ by rational density. Equation \eqref{eq:densegap} proves exact realization, including both endpoints. The case $\alpha=0$ still has strictly positive rates at every state. The construction does not require a uniform effective decreasing sequence with a known modulus.
+\end{proof}
+
+For instance, choosing a noncomputable right-c.e. real in $[0,1]$ (one minus a left-c.e. halting probability is a classical example) gives a \emph{single} chain whose numerical gap is noncomputable, even though all rates and the stationary distribution are computable. The positivity of its gap need not itself be undecidable once a particular real is fixed; the index-set statement in the local theorem is a different quantification. The dense construction only uses computable rational rates and a product-geometric law; its rates contain the geometric factor in the destination and are not claimed to be low-degree rational functions of both full state labels without that factor.
+
+\section{Scope, novelty, and further research}
+\paragraph{What is proved.} The arithmetic input is precisely the stated single-fold theorem, taken as correct under the research request. All spectral, probabilistic, and computability deductions are supplied here. Classical DPRM without uniqueness would already give the basic finite-index-versus-gap dichotomy (the rates depend on the index rather than the witness size), but it would not ensure that finite sets have finite exact multiplicities or that the restored edge operator is compact. Single-foldness is what gives the exact census and the fine spectral statement. The dense gap-value realization likewise does not need uniqueness for its infimum formula; uniqueness supplies a uniform arithmetic normal form shared with the local construction.
+
+\paragraph{Comparison.} The classical undecidability of the spectral gap of Cubitt, P\'erez-Garc\'ia, and Wolf concerns translation-invariant finite-local-dimensional quantum spin systems in the thermodynamic limit \cite{cpw}. The present problem is different: one bounded infinite-dimensional lattice operator, with spatially varying rational jump rates and a fully specified ground state, not a stronger result for their class. The second-level classification, exact finite-volume spectral census, computable band projection with undecidable rank, and fixed equilibrium distinguish this proposal from the selected ProveIt thermal papers. A targeted literature search was made for spectral-gap undecidability for countable reversible Markov chains and computable spectra. It found the established many-body precedent and standard Poincar\'e methods; no identical combination was located in the limited search. This is not an exhaustive literature review, an independently verified novelty claim, or a resolution of a named conjecture. Neither the imported Lean development nor these new proofs was machine-checked in this session.
+
+\paragraph{Artifacts.} The companion code compiles finite integer-polynomial inputs to quadratic gate residuals, evaluates rates exactly, builds rational finite-box Hamiltonians, checks detailed balance and the known ground vector, and counts eigenvalues below rational cutoffs by exact symmetric inertia. It tests decidable surrogate polynomials, not a numerical universal Diophantine polynomial. The finite tests illustrate and check the algebraic construction; the infinite-volume results follow from the proofs above, not numerical experiments.
+
+\paragraph{Further research questions.} (i) Can exact right-c.e. gap realization be achieved on the same bounded-degree lattice without the dense rank-one resampling mechanism? (ii) Can one enforce polynomial rather than rational dependence of the bounded nonzero rates on integer coordinates, perhaps by a finite local gadget or an unbounded generator with controlled domains? A nonconstant polynomial cannot remain bounded on the entire orthant, so the precise model change matters. (iii) Can the dimension be made numerical by extracting the constants of the single-fold proof or by using a different explicit representation? (iv) Can the exact census be realized in a translation-invariant finite-local-dimensional model with a known product ground state and an equally strong hierarchy classification? This would require a different notion of locality and limit and is not established here. (v) Can the complete proof, including effective functional calculus and the finite-box inertia certificate, be formalized in Lean?
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems}, package index, main branch, accessed 1 Dec. 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, snapshot dated 1 Dec. 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}.
+\bibitem{singlefold} OpenAI/math, family 242, \emph{Single-fold Diophantine representations}, 24 Sept. 2026, Theorem 1.1 (source label \texttt{thm:main}); pinned commit \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex\#L56-L64}{Source statement}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/SingleFold/Main.lean}{Lean solution}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations}{ProveIt web catalog entry}.
+\bibitem{thermal} ProveIt, \emph{A gapped polynomial Hamiltonian with noncomputable thermal equilibrium}, 30 Nov. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/gapped_polynomial_thermodynamics_2026-11-30}{research package}.
+\bibitem{gibbs} ProveIt, \emph{Quintic Gibbs ensembles with prescribed computability}, 30 Nov. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/polynomial_gibbs_trace_2026-11-30}{research package}.
+\bibitem{hagedorn} ProveIt, \emph{A second-jump Hagedorn temperature in a fixed polynomial oscillator system}, 1 Dec. 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/hagedorn_threshold_research}{research package}.
+\bibitem{cpw} T. S. Cubitt, D. P\'erez-Garc\'ia, M. M. Wolf, Undecidability of the spectral gap, \emph{Nature} 528 (2015), 207--211, \href{https://doi.org/10.1038/nature16059}{doi:10.1038/nature16059}; full proof in \emph{Forum of Mathematics, Pi} 10 (2022), e14, \href{https://doi.org/10.1017/fmp.2021.15}{doi:10.1017/fmp.2021.15}.
+\end{thebibliography}
+\end{document}
