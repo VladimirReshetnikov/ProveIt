@@ -315,47 +315,8 @@ theorem count_eq_gcd {p m g c s t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
 /-- `X^s · X^n = X^{s+n}` at width `N ≥ s + n + 2`. -/
 theorem xw_mul {p N s n : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (hN : Γ ⊢[PRAAx] le (succ (succ (s + n))) N) :
-    Γ ⊢[PRAAx] pmul p N (xw p s) (xw p n) ≐ xw p (s + n) := by
-  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  let P : Fm PTm (k + 1) :=
-    pmul (Syn.shift p) (Syn.shift N) (xw (Syn.shift p) (var 0)) (xw (Syn.shift p) (Syn.shift n)) ≐
-      xw (Syn.shift p) (var 0 + Syn.shift n)
-  -- At `0`: `1 · X^n = X^n`.
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, Fm.subst_eq, subst_pmul, subst_xw, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift]
-    have hnN : Γ ⊢[PRAAx] le (succ n) N := by ipra_le sl hN + 𝔞 s + 1
-    have hxn : Γ ⊢[PRAAx] lt (xw p n) (pw p N) :=
-      lt_of_lt_of_le (full_lt hp2 (zero_lt_pw hp n)) (pw_le_pw_exp hp hnN)
-    exact (four_congr mulProg (.eqRefl _) (.eqRefl _) (xw_zero_eq p) (.eqRefl _)).eqTrans
-      ((pmul_one_left p N _ hp2 hxn).eqTrans (full_deg_congr (zero_add n).eqSymm))
-  -- Each step: `X^{i+1} X^n = X (X^i X^n) = X X^{i+n} = X^{i+n+1}`.
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift s) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, Fm.subst_eq, subst_pmul, subst_xw, PTm.subst_add, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift s) :: P :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] pmul (Syn.shift p) (Syn.shift N) (xw (Syn.shift p) (var 0)) (xw (Syn.shift p) (Syn.shift n)) ≐
-        xw (Syn.shift p) (var 0 + Syn.shift n) := Prf.hyp1
-    have hv : Δ ⊢[PRAAx] lt (var 0) (Syn.shift s) := Prf.hyp0
-    have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk.wk
-    have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := le_trans le_one_two hp2s
-    have hNs : Δ ⊢[PRAAx] le (succ (succ (Syn.shift s + Syn.shift n))) (Syn.shift N) := by
-      have h := Order.shift_le hN
-      simp only [shift_succ'', shf_add] at h
-      exact h.wk.wk
-    have hNi : Δ ⊢[PRAAx] le (succ (succ (var 0))) (Syn.shift N) := by
-      ipra_le sl hv + sl hNs + 𝔞 (Syn.shift n) + 1
-    have hNin : Δ ⊢[PRAAx] le (succ (succ (var 0 + Syn.shift n))) (Syn.shift N) := by
-      ipra_le sl hv + sl hNs + 1
-    have e : Δ ⊢[PRAAx] succ (var 0 + Syn.shift n) ≐ succ (var 0) + Syn.shift n := by ipra_ring
-    exact (four_congr mulProg (.eqRefl _) (.eqRefl _) (xw_succ hp2s hNi).eqSymm (.eqRefl _)).eqTrans
-      ((pmul_assoc _ _ _ _ _ hps).eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) ih).eqTrans
-        ((xw_succ hp2s hNin).eqTrans (full_deg_congr e))))
-  have h := qfIndAtMost (P := P) (le_refl s) trivial base step
-  simp only [P, Fm.subst_eq, subst_pmul, subst_xw, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h
-  exact h
+    Γ ⊢[PRAAx] pmul p N (xw p s) (xw p n) ≐ xw p (s + n) :=
+  xw_mul_word hp2 (le_trans (le_succ_self _) hN)
 
 /-- `X^g ≡ 1` modulo `F = X^g − 1`: `X^g = 1 + 1 · F`. -/
 theorem rmod_xg {p N g : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hg1 : Γ ⊢[PRAAx] le (succ zero) g)
