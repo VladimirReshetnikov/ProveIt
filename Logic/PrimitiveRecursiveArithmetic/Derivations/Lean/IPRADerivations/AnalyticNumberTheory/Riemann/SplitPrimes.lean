@@ -10,6 +10,7 @@ completely. Every prime contributes its first power only. -/
 set_option maxRecDepth 4096
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.SplitPrimes
 open LeanProofs.ConciseIPRA PacketLanguage Discrete
+open scoped BigOperators
 
 private def ztest {c} (a : E c) := call isZeroR [a]
 private def isPrimeE {c} (p : E c) := eqB (call primeCode [p]) 1
@@ -129,6 +130,10 @@ def prod (f : Nat → Nat) : Nat → Nat
 private theorem prod_readback (f : Nat → Nat) (n : Nat) :
     overRange 1 (fun i a => a * f i) n = prod f n :=
   overRange_prod_rec f _ rfl (fun _ => rfl) n
+
+private theorem prod_eq_range (f : Nat → Nat) (n : Nat) :
+    prod f n = ∏ i ∈ Finset.range n, f i :=
+  (prod_readback f n).symm.trans (overRange_prod f n)
 
 private theorem readProd {c} (j : String) (N : E c) (s : E (j::c)) (e) :
     denote (prodTo j N s) e = prod (fun i => denote s (Fin.cases i e)) (denote N e) :=
@@ -353,23 +358,23 @@ private theorem odd_product_positive (n : Nat) : 0 < prod (progressionFactor 2) 
 
 private theorem linear_ratio (H u v j : Nat) :
     prod (fieldFactor 1 H u v) (j+3) = 2 * prod (progressionFactor 2) (j+3) := by
-  induction j with
-  | zero =>
-    have h0 : primeBit 0 ≠ 1 := fun h => by have := ((primeBit_iff _).mp h).1; omega
-    have h1 : primeBit 1 ≠ 1 := fun h => by have := ((primeBit_iff _).mp h).1; omega
-    have h2 : primeBit 2 = 1 := (primeBit_iff _).mpr ⟨by decide,fun d h h' => by omega⟩
-    simp [prod,linear_factor,progressionFactor,h0,h1,h2]
-  | succ j ih =>
-    let p := j+3
-    have atp : fieldFactor 1 H u v p = progressionFactor 2 p := by
-      rw [linear_factor]; unfold progressionFactor
-      by_cases h : primeBit p=1
-      · have hm := ((primeBit_iff _).mp h).2 2 (by decide) (by dsimp [p]; omega)
-        have h1 : p%2=1 := by omega
-        simp [h,h1]
-      · simp [h]
-    change prod _ (j+3)*fieldFactor 1 H u v p = 2*(prod _ (j+3)*progressionFactor 2 p)
-    rw [ih,atp,Nat.mul_assoc]
+  let extra (p : Nat) := if p = 2 then 2 else 1
+  have factors (p : Nat) : fieldFactor 1 H u v p = extra p * progressionFactor 2 p := by
+    rw [linear_factor]
+    unfold progressionFactor
+    by_cases hp : p = 2
+    · subst p
+      have h2 : primeBit 2 = 1 := (primeBit_iff _).mpr ⟨by decide, fun d h h' => by omega⟩
+      simp [extra, h2]
+    · by_cases h : primeBit p = 1
+      · have prime := (primeBit_iff p).mp h
+        have hm := prime.2 2 (by decide) (by have := prime.1; omega)
+        have odd : p % 2 = 1 := by omega
+        simp [extra, hp, h, odd]
+      · simp [extra, hp, h]
+  have exceptional : (∏ p ∈ Finset.range (j + 3), extra p) = 2 :=
+    (Finset.prod_eq_single_of_mem 2 (Finset.mem_range.mpr (by omega)) (fun p _ hp => if_neg hp)).trans (if_pos rfl)
+  simp only [prod_eq_range, factors, Finset.prod_mul_distrib, exceptional]
 
 /-- Above the prime two the bit-log of a linear input differs from the odd
 prime bit-log by exactly one. -/
@@ -473,11 +478,8 @@ private theorem bit_nonzero (n : Nat) : bit n ≠ 0 ↔ n ≠ 0 := by
 
 private theorem every_nonzero (f : Nat → Nat) (n : Nat) :
     every f n ≠ 0 ↔ ∀ i < n, f i ≠ 0 := by
-  induction n with
-  | zero => simp [every, overRange]
-  | succ n ih =>
-    change every f n * bit (f n) ≠ 0 ↔ _
-    rw [Nat.mul_ne_zero_iff, bit_nonzero, ih, Nat.forall_lt_succ_right]
+  simpa only [every, Nat.pos_iff_ne_zero, bit_nonzero] using
+    overRange_prod_pos (fun i => bit (f i)) n
 
 private theorem some_nonzero (f : Nat → Nat) (n : Nat) :
     someEntry f n ≠ 0 ↔ ∃ i < n, f i ≠ 0 := by
