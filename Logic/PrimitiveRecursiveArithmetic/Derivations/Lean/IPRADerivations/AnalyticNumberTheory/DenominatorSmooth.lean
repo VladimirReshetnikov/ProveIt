@@ -29,8 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
-open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (dvd_mul_mul pw_dvd_base pw_dvd_exp K_eq lpf_two K_split
-  cof_pos cof_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base_exp prod_prefix_dvd K_eq lpf_two K_split cof_pos cof_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors (sz_alg)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (Sm gB par g_at term term_pos le_zero_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep (Gs)
@@ -57,24 +56,17 @@ theorem Aq_dvd_step {y d q : PTm n} (ih : Γ ⊢[PRAAx] dvd (Aq y q) (Aq (y + d)
     (congrAp2 (prodF (PE totBody)) (congrSucc (add_succ y d).eqSymm) (.eqRefl _)))
     (dvd_mul' (Aq_pos y q) _ ih)
 
+/-- `A_q(y) ∣ A_q(y')` for `y ≤ y'`. -/
+theorem Aq_dvd_mono {y y' : PTm n} (q : PTm n) (h : Γ ⊢[PRAAx] le y y') :
+    Γ ⊢[PRAAx] dvd (Aq y q) (Aq y' q) :=
+  prod_prefix_dvd (PE totBody) q (Aq_pos y q) (Order.succ_le_succ h)
+
 /-- Variables: `0 = d`, `1 = y`, `2 = q`. -/
 abbrev monoF : Fm PTm 3 :=
   dvd (ap2 (prodF (PE totBody)) (succ (var 1)) (var 2)) (ap2 (prodF (PE totBody)) (succ (var 1 + var 0)) (var 2))
 
-theorem mono_open : ([] : List (Fm PTm 3)) ⊢[PRAAx] monoF := by
-  ipra_ind [subst_ap2]
-  · exact dvd_congr (congrAp2 (prodF (PE totBody)) (congrSucc (add_zero (var 0)).eqSymm) (.eqRefl _))
-      (dvd_self' (Aq_pos (var 0) (var 1)))
-  · exact Aq_dvd_step (Prf.hyp0 (Γ := []) (φ := monoF))
-
-/-- `A_q(y) ∣ A_q(y')` for `y ≤ y'`. -/
-theorem Aq_dvd_mono {y y' : PTm n} (q : PTm n) (h : Γ ⊢[PRAAx] le y y') :
-    Γ ⊢[PRAAx] dvd (Aq y q) (Aq y' q) := by
-  have i := inst (Γ := Γ) mono_open (![monus y' y, y, q] : Fin 3 → PTm n)
-  simp only [monoF, Fm.subst_eq, subst_ap2, PTm.subst_add, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at i
-  exact dvd_congr (congrAp2 (prodF (PE totBody)) (congrSucc (eq_add_of_le h).eqSymm) (.eqRefl _)) i
+theorem mono_open : ([] : List (Fm PTm 3)) ⊢[PRAAx] monoF :=
+  Aq_dvd_mono (var 2) (le_add_right (var 1) (var 0))
 
 /-! ## Peeling the least prime factor -/
 
@@ -162,10 +154,8 @@ theorem smooth_coprime {m q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h
 /-- **For `1 ≤ m ≤ z` coprime to `q`, `m ∣ A_q(z)^z`**. -/
 theorem dvd_Aq_pow {m z q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hc : Γ ⊢[PRAAx] gcd m q ≐ one)
     (hmz : Γ ⊢[PRAAx] le m z) : Γ ⊢[PRAAx] dvd m (pw (Aq z q) z) :=
-  dvd_trans' hm (pw_pos' (Aq_pos _ _) _)
-    (dvd_trans' hm (pw_pos' (Aq_pos _ _) _) (smooth_coprime hm hc)
-      (pw_dvd_base _ (Aq_pos _ _) (Aq_dvd_mono q hmz)))
-    (pw_dvd_exp (Aq_pos _ _) hmz)
+  dvd_trans' hm (pw_pos' (Aq_pos _ _) _) (smooth_coprime hm hc)
+    (pw_dvd_base_exp (Aq_pos _ _) (Aq_pos _ _) (Aq_dvd_mono q hmz) hmz)
 
 /-! ## The comparison of the sums -/
 

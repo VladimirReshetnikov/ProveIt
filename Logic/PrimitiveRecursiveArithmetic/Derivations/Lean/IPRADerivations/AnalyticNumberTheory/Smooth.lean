@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.SumReindex
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Foundations.StrongInduction
 
 /-!
@@ -45,6 +46,19 @@ theorem pw_dvd_exp {x e₁ e₂ : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)
   dvd_of_eq' (pw_pos' hx e₁) (w := pw x (monus e₂ e₁))
     ((congrPw (.eqRefl _) (eq_add_of_le h)).eqTrans (pw_add _ _ _))
 
+/-- Divisibility of positive bases extends to powers when the exponent also increases. -/
+theorem pw_dvd_base_exp {x y e₁ e₂ : PTm n}
+    (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (hy : Γ ⊢[PRAAx] y ≐ succ (pred y))
+    (hd : Γ ⊢[PRAAx] dvd x y) (he : Γ ⊢[PRAAx] le e₁ e₂) :
+    Γ ⊢[PRAAx] dvd (pw x e₁) (pw y e₂) :=
+  dvd_trans' (pw_pos' hx e₁) (pw_pos' hy e₁) (pw_dvd_base e₁ hx hd) (pw_dvd_exp hy he)
+
+/-- A positive product divides every longer prefix product of the same factors. -/
+theorem prod_prefix_dvd (f : PTm 2) (x : PTm n) {M N : PTm n}
+    (hp : Γ ⊢[PRAAx] ap2 (prodF f) M x ≐ succ (pred (ap2 (prodF f) M x)))
+    (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd (ap2 (prodF f) M x) (ap2 (prodF f) N x) :=
+  dvd_of_eq' hp ((congrAp2 (prodF f) (eq_add_of_le h) (.eqRefl x)).eqTrans (prod_split_at f M (monus N M) x))
+
 /-! ## The primorial -/
 
 theorem A_dvd_step {M d : PTm n} (ih : Γ ⊢[PRAAx] dvd (A M) (A (M + d))) :
@@ -52,19 +66,9 @@ theorem A_dvd_step {M d : PTm n} (ih : Γ ⊢[PRAAx] dvd (A M) (A (M + d))) :
   dvd_congr ((A_succ (M + d)).eqSymm.eqTrans (congrAp2 (prodF pB) (add_succ _ _).eqSymm (.eqRefl _)))
     (dvd_mul' (A_pos M) (pBt (M + d)) ih)
 
-/-- Variables: `0 = d`, `1 = M`. -/
-private abbrev monoF : Fm PTm 2 := dvd (A (var 1)) (A (var 1 + var 0))
-
-private theorem mono₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] monoF := by
-  ipra_ind [subst_ap2]
-  · exact dvd_congr (congrAp2 (prodF pB) (add_zero _) (.eqRefl _)).eqSymm (dvd_self' (A_pos _))
-  · exact A_dvd_step Prf.hyp0
-
 /-- `M ≤ N → A(M) ∣ A(N)`. -/
-theorem A_dvd_mono {M N : PTm n} (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd (A M) (A N) := by
-  have i := inst (Γ := Γ) mono₀ (![monus N M, M] : Fin 2 → PTm n)
-  simp at i
-  exact dvd_congr (congrAp2 (prodF pB) (eq_add_of_le h).eqSymm (.eqRefl _)) i
+theorem A_dvd_mono {M N : PTm n} (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd (A M) (A N) :=
+  prod_prefix_dvd pB zero (A_pos M) h
 
 /-- A prime `p < N` divides `A(N)`. -/
 theorem prime_dvd_A {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] lt p N) : Γ ⊢[PRAAx] dvd p (A N) := by
@@ -173,10 +177,8 @@ theorem smooth_self {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) : Γ �
 /-- `1 ≤ m ≤ N → m ∣ A(N + 1)^N`. -/
 theorem smooth_all {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] le m N) :
     Γ ⊢[PRAAx] dvd m (pw (A (succ N)) N) :=
-  dvd_trans' hm (pw_pos' (A_pos _) _)
-    (dvd_trans' hm (pw_pos' (A_pos _) _) (smooth_self hm)
-      (pw_dvd_base _ (A_pos _) (A_dvd_mono (Order.succ_le_succ h))))
-    (pw_dvd_exp (A_pos _) h)
+  dvd_trans' hm (pw_pos' (A_pos _) _) (smooth_self hm)
+    (pw_dvd_base_exp (A_pos _) (A_pos _) (A_dvd_mono (Order.succ_le_succ h)) h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Smooth
 
