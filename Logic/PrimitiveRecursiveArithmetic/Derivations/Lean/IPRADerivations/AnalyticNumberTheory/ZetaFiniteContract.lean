@@ -43,18 +43,14 @@ theorem sq_le_pow (m : PTm n) : Γ ⊢[PRAAx] le (succ m * succ m) (pw two m * p
 /-- `4 n² 2^n ≤ 2^{3n²}` for `n = m + 1`: the cleared form of `4 n² 2^{−3n²} ≤ 2^{−n}`. -/
 theorem theta_term (m : PTm n) :
     Γ ⊢[PRAAx] le (num 4 * (succ m * succ m) * pw two (succ m)) (pw two (num 3 * (succ m * succ m))) := by
-  have h1 := sq_le_pow (Γ := Γ) m
-  have e1 := natEq (pw_succ (Γ := Γ) (two : PTm n) m)
-  -- `2^{3n} = 2^n 2^n 2^n`
-  have h3 : Γ ⊢[PRAAx] num 3 * succ m ≐ (succ m + succ m) + succ m := by ipra_ring
-  have e3 := natEq ((congrPw2 h3).eqTrans ((pw_add (Γ := Γ) two (succ m + succ m) (succ m)).eqTrans
-    (congrMul (pw_add (Γ := Γ) two (succ m) (succ m)) (.eqRefl _))))
-  -- `2^{3n} ≤ 2^{3n²}`
-  have hle : Γ ⊢[PRAAx] le (num 3 * succ m) (num 3 * (succ m * succ m)) := by
+  have square := BrunElementary.sq_le_pow (Γ := Γ) m
+  have scale : Γ ⊢[PRAAx] pw two (two * m + two) ≐ pw two (two * m) * num 4 :=
+    pw_add_numeral 2 2 (two * m)
+  have product := natEq (pw_add (Γ := Γ) two (two * m + two) (succ m))
+  have exponent : Γ ⊢[PRAAx] le (two * m + two + succ m) (num 3 * (succ m * succ m)) := by
     ipra_le 3 * 𝔞 m * 𝔞 m + 3 * 𝔞 m
-  have mono := pw_le_pw_exp (a := two) (le_succ_self one) hle
-  ipra_le sl mono + 4 * 𝔞 (pw two (succ m)) * sl h1
-    with e3 + (𝔞 (pw two (succ m)) * 𝔞 (pw two (succ m)) + 2 * 𝔞 (pw two (succ m)) * 𝔞 (pw two m)) * e1
+  have mono := pw_le_pw_exp (a := two) (le_succ_self one) exponent
+  ipra_le sl mono + 4 * 𝔞 (pw two (succ m)) * sl square with -product - 𝔞 (pw two (succ m)) * natEq scale
 
 /-- For `n = N + 1 + j`: `n² ≥ (N + 1)² + j`. -/
 theorem square_gap (N j : PTm n) : Γ ⊢[PRAAx] le (succ N * succ N + j) ((succ N + j) * (succ N + j)) := by

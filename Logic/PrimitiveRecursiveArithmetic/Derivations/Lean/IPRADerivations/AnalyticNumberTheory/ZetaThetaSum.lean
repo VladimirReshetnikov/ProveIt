@@ -47,46 +47,38 @@ def thInv (k : PTm n) : Fm PTm n :=
 
 ipra_subst thInv [subst_ap2]
 
+/-- Rescale the previous sum and add the next term bounded by the halved geometric remainder. -/
+private theorem cleared_geometric_step {P D S r a : PTm n}
+    (previous : Γ ⊢[PRAAx] le (P * S + D) (D * P))
+    (term : Γ ⊢[PRAAx] le (a * (P * two)) (D * r)) :
+    Γ ⊢[PRAAx] le ((P * two) * (S * r + a) + D * r) ((D * r) * (P * two)) := by
+  ipra_le 2 * 𝔞 r * sl previous + sl term
+
+private theorem th_step {k : PTm n} (ih : Γ ⊢[PRAAx] thInv k) : Γ ⊢[PRAAx] thInv (succ k) := by
+  have eP := pw_succ (Γ := Γ) (two : PTm n) k
+  have eS := S_succ (Γ := Γ) k
+  have exponent : Γ ⊢[PRAAx] num 3 * (succ k * succ k) ≐ num 3 * (k * k) + (num 6 * k + num 3) := by
+    ipra_ring
+  have eD := (congrPw2 exponent).eqTrans (pw_add two (num 3 * (k * k)) (num 6 * k + num 3))
+  have term := le_congr (congrMul (.eqRefl _) eP) eD (theta_term k)
+  exact le_congr (congrAdd (congrMul eP.eqSymm eS.eqSymm) eD.eqSymm) (congrMul eD.eqSymm eP.eqSymm)
+    (cleared_geometric_step ih term)
+
 /-- `Σ_{n=1}^{k} 4n² 2^{−3n²} ≤ 1 − 2^{−k}`, cleared over `2^{3k²}`. -/
 theorem theta_sum (k : PTm n) :
     Γ ⊢[PRAAx] le (pw two k * Sk k + pw two (num 3 * (k * k))) (pw two (num 3 * (k * k)) * pw two k) := by
   have hall : Γ ⊢[PRAAx] Fm.all (thInv (var 0)) := by
     ipra_qfind (le_QF _ _) [subst_thInv]
-    · have e0 := natEq (S_zero (Γ := Γ) (n := n))
-      have z : Γ ⊢[PRAAx] pw two (num 3 * (zero * zero)) ≐ one :=
-        (congrPw2 (show Γ ⊢[PRAAx] num 3 * (zero * zero) ≐ (zero : PTm n) by ipra_ring)).eqTrans
-          (pw_zero _)
-      have e1 := natEq z
-      have e2 := natEq (pw_zero (Γ := Γ) (two : PTm n))
-      show Γ ⊢[PRAAx] le (pw two zero * Sk zero + pw two (num 3 * (zero * zero)))
-        (pw two (num 3 * (zero * zero)) * pw two zero)
-      ipra_le 0 with 𝔞 (pw two zero) * e1 - 𝔞 (pw two zero) * e0 + e2 - e1
-    · let Δ : List (Fm PTm (n + 1)) := thInv (var 0) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] le (pw two (var 0) * Sk (var 0) + pw two (num 3 * (var 0 * var 0)))
-          (pw two (num 3 * (var 0 * var 0)) * pw two (var 0)) := Prf.hyp0
-      have th := theta_term (Γ := Δ) (var 0)
-      have eS := natEq (S_succ (Γ := Δ) (var 0))
-      have eP := natEq (pw_succ (Γ := Δ) two (var 0))
-      have eE := natEq ((congrPw2 (Γ := Δ) (show Δ ⊢[PRAAx] num 3 * (succ (var 0) * succ (var 0)) ≐
-          num 3 * (var 0 * var 0) + (num 6 * var 0 + num 3) by ipra_ring)).eqTrans
-        (pw_add (Γ := Δ) two (num 3 * (var 0 * var 0)) (num 6 * var 0 + num 3)))
-      show Δ ⊢[PRAAx] le (pw two (succ (var 0)) * Sk (succ (var 0)) + pw two (num 3 * (succ (var 0) * succ (var 0))))
-        (pw two (num 3 * (succ (var 0) * succ (var 0))) * pw two (succ (var 0)))
-      ipra_le 2 * 𝔞 (pw two (num 6 * var 0 + num 3)) * sl ih + sl th with
-        (𝔞 (pw two (num 3 * (succ (var 0) * succ (var 0)))) -
-            𝔞 (Sk (var 0)) * 𝔞 (pw two (num 6 * var 0 + num 3))) * eP -
-          𝔞 (pw two (succ (var 0))) * eS + (2 * 𝔞 (pw two (var 0)) - 2) * eE
+    · ipra_le 0 with 𝔞 (pw two (num 3 * (zero * zero))) * natEq (pw_zero (Γ := Γ) two) -
+        𝔞 (pw two zero) * natEq (S_zero (Γ := Γ))
+    · exact th_step Prf.hyp0
   have h := Prf.allE k hall
   rw [subst_thInv] at h
-  simp only [Syn.subst_var, Syn.inst_zero] at h
-  exact h
+  simpa only [thInv, Syn.subst_var, Syn.inst_zero] using h
 
 /-- The theta majorant sums to at most `1`: `S_k ≤ 2^{3k²}`. -/
 theorem theta_sum_le_one (k : PTm n) : Γ ⊢[PRAAx] le (Sk k) (pw two (num 3 * (k * k))) := by
-  have t := theta_sum (Γ := Γ) k
-  have pos := DiophantineNumberTheory.FLTMultiples.pw_pos (Γ := Γ) one k
-  have hP : Γ ⊢[PRAAx] le (pw two k * Sk k) (pw two k * pw two (num 3 * (k * k))) := by
-    ipra_le sl t + 𝔞 (pw two (num 3 * (k * k)))
-  exact mul_le_cancel_at pos hP
+  refine mul_le_cancel_at (pw_pos' (Common.succ_pos one) k) ?_
+  ipra_le sl (theta_sum k) + 𝔞 (pw two (num 3 * (k * k)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ZetaThetaSum
