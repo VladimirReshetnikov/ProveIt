@@ -66,27 +66,34 @@ theorem tag_row_bound (A R N j : PTm n) (hj : Γ ⊢[PRAAx] lt j N)
     lt (pivotRow (finalHistory A R N) j) R :=
   le_congr (positive_tag_row _ _ hNZ) (.eqRefl _) (GaussianRationalEliminationTagProfile.tag_bound A R N N j hj)
 
-theorem full_marked_cell (A R N j k : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
-    (hMarked : Γ ⊢[PRAAx] allMarked (finalHistory A R N) N)
-    (hj : Γ ⊢[PRAAx] lt j N) (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx]
+/-- Two individually marked columns have delta entries at the first column's pivot row. -/
+theorem marked_cell (A R N j k : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hj : Γ ⊢[PRAAx] lt j N) (hk : Γ ⊢[PRAAx] lt k N)
+    (jNZ : Γ ⊢[PRAAx] neg (entry (finalHistory A R N) j ≐ zero))
+    (kNZ : Γ ⊢[PRAAx] neg (entry (finalHistory A R N) k ≐ zero)) : Γ ⊢[PRAAx]
     pivot (finalMatrix A R N) (pivotRow (finalHistory A R N) j) k ≐ delta j k := by
   let H := finalHistory A R N
   let r := pivotRow H j
-  have jNZ := allMarked_at H N j hMarked hj
   have tagJ := positive_tag_row H j jNZ
   have hr := tag_row_bound A R N j hj jNZ
   refine .orE (eq_or_ne k j) ?_ ?_
   · exact (recode_congr (entry_congr (.eqRefl _) Prf.hyp0)).eqTrans
       ((GaussianRationalEliminationPivotColumns.pivot_one_at A R N N j r hA.wk (le_refl N) hj.wk hr.wk tagJ.wk).eqTrans
         (GaussianRationalLagrangeCardinals.delta_equal j k Prf.hyp0.eqSymm).eqSymm)
-  · have kNZ := allMarked_at (Γ := neg (k ≐ j) :: Γ) H N k hMarked.wk hk.wk
-    have other : neg (k ≐ j) :: Γ ⊢[PRAAx] neg (entry H k ≐ succ r) := by
+  · have other : neg (k ≐ j) :: Γ ⊢[PRAAx] neg (entry H k ≐ succ r) := by
       refine .impI (.impE Prf.hyp1 ?_)
-      exact GaussianRationalEliminationTagProfile.equal_tags_unique A R N N k j hk.wk.wk hj.wk.wk kNZ.wk
+      exact GaussianRationalEliminationTagProfile.equal_tags_unique A R N N k j hk.wk.wk hj.wk.wk kNZ.wk.wk
         (Prf.hyp0.eqTrans tagJ.wk.wk.eqSymm)
     have different : neg (k ≐ j) :: Γ ⊢[PRAAx] neg (j ≐ k) := .impI (.impE Prf.hyp1 Prf.hyp0.eqSymm)
-    exact (GaussianRationalEliminationPivotColumns.pivot_zero_at A R N N k r hA.wk (le_refl N) hk.wk hr.wk kNZ other).eqTrans
+    exact (GaussianRationalEliminationPivotColumns.pivot_zero_at A R N N k r hA.wk (le_refl N) hk.wk hr.wk kNZ.wk other).eqTrans
       (GaussianRationalLagrangeCardinals.delta_unequal j k different).eqSymm
+
+theorem full_marked_cell (A R N j k : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hMarked : Γ ⊢[PRAAx] allMarked (finalHistory A R N) N)
+    (hj : Γ ⊢[PRAAx] lt j N) (hk : Γ ⊢[PRAAx] lt k N) : Γ ⊢[PRAAx]
+    pivot (finalMatrix A R N) (pivotRow (finalHistory A R N) j) k ≐ delta j k :=
+  marked_cell A R N j k hA hj hk
+    (allMarked_at _ _ _ hMarked hj) (allMarked_at _ _ _ hMarked hk)
 
 theorem reader_at (v j : PTm n) : inst2 reader j v = entry v j := by simp [reader,inst2]
 
