@@ -158,11 +158,9 @@ theorem root_ne_zero {p a : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (ha1 : 
 
 /-- `1 + (p − 1) ≡ 0`. -/
 theorem rem_one_add_pred {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
-    Γ ⊢[PRAAx] rem (succ zero + monus p (succ zero)) p ≐ zero := by
-  have hM := Common.pos_of_one_le hp
-  have e₁ := eq_add_of_le hp
-  have e : Γ ⊢[PRAAx] zero + p * succ zero ≐ succ zero + monus p (succ zero) := by ipra_lc natEq e₁
-  exact (congrAp2 remF e.eqSymm (.eqRefl p)).eqTrans ((rem_add_mul' hM).eqTrans (rem_zero_left hp))
+    Γ ⊢[PRAAx] rem (succ zero + monus p (succ zero)) p ≐ zero :=
+  (congrAp2 remF (eq_add_of_le hp).eqSymm (.eqRefl p)).eqTrans
+    ((pmod_eq_rem p p hp).eqSymm.eqTrans (pmod_self hp))
 
 /-- `(p − 1) + 1 ≡ 0`. -/
 theorem rem_pred_add_one {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
@@ -181,8 +179,9 @@ theorem one_of_cyc_zero {p y : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     (h : Γ ⊢[PRAAx] rem (y + monus p (succ zero)) p ≐ zero) : Γ ⊢[PRAAx] rem y p ≐ succ zero := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hM := Common.pos_of_one_le hp
-  have e : Γ ⊢[PRAAx] y + p * succ zero ≐ (y + monus p (succ zero)) + succ zero := by
-    ipra_lc natEq (eq_add_of_le hp)
+  have e : Γ ⊢[PRAAx] y + p * succ zero ≐ (y + monus p (succ zero)) + succ zero :=
+    (congrAdd (.eqRefl _) ((Common.mul_one_right _).eqTrans ((eq_add_of_le hp).eqTrans (add_comm _ _)))).eqTrans
+      (add_assoc _ _ _).eqSymm
   exact (rem_add_mul' hM).eqSymm.eqTrans ((congrAp2 remF e (.eqRefl _)).eqTrans
     ((rem_add_congr hM (h.eqTrans (rem_zero_left hp).eqSymm) (.eqRefl _)).eqTrans
       ((congrAp2 remF (zero_add _) (.eqRefl _)).eqTrans (rem_one_p hp2))))
@@ -388,13 +387,16 @@ theorem row_cover {p g u W N a : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
       app PacketPolynomial.divides (five p (succ zero) a u W)) := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hpm1 : Γ ⊢[PRAAx] le (succ zero) (monus p (succ zero)) := Common.one_le_monus_of_lt (succ zero) p hp2
-  have e₁ := eq_add_of_le hp
   have hgw : Γ ⊢[PRAAx] lt (monus p (succ zero)) (pw p g) := cyclo_word_lt hp2 hg1
-  -- Working widths.
   have hNp := cyclo_width hp hN
-  have hNu : Γ ⊢[PRAAx] le (succ (succ u)) N := by ipra_le sl hN + sl hg1 + 1 with natEq e₁ + natEq hug
-  have hNg : Γ ⊢[PRAAx] le (succ (succ g)) N := by ipra_le sl hN + 𝔞 u with natEq e₁ + natEq hug
-  have huv : Γ ⊢[PRAAx] le (succ zero + u + succ g) N := by ipra_le sl hN with natEq e₁ + natEq hug
+  have width_sum := le_congr (congrSucc (congrSucc hug)) (.eqRefl _) hNp
+  have hNu := le_trans (Order.succ_le_succ (Order.succ_le_succ (le_add_right u g))) width_sum
+  have hNg := le_trans (Order.succ_le_succ (Order.succ_le_succ (le_add_left g u))) width_sum
+  have one_add_u : Γ ⊢[PRAAx] succ zero + u ≐ succ u :=
+    (succ_add zero u).eqTrans (congrSucc (zero_add u))
+  have widths : Γ ⊢[PRAAx] succ zero + u + succ g ≐ succ (succ (u + g)) :=
+    (congrAdd one_add_u (.eqRefl _)).eqTrans ((succ_add u (succ g)).eqTrans (congrSucc (add_succ u g)))
+  have huv := le_congr widths.eqSymm (.eqRefl _) width_sum
   have hJ := full_lt hp2 hW
   have hF := full_lt hp2 hgw
   -- The root `−a` is a unit, so Fermat kills `X^{p−1} − 1` at it.
@@ -402,9 +404,8 @@ theorem row_cover {p g u W N a : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   have hA : Γ ⊢[PRAAx] resL p N a (fullWord p (monus p (succ zero)) (monus p (succ zero))) ≐ zero :=
     (res_cyclo hp2 ha hpm1 hNp).eqTrans (cyc_zero_of_one hp2 (fermat_root hp2 hpr hx0 (rem_lt _ p hp)))
   -- `res(J) · res(F) ≡ res(J F) = 0`.
-  have e1u : Γ ⊢[PRAAx] succ u ≐ succ zero + u := by ipra_ring
   have hJ1 : Γ ⊢[PRAAx] lt (fullWord p u W) (pw p (succ zero + u)) :=
-    lt_congr (.eqRefl _) (congrAp2 powF e1u (.eqRefl p)) hJ
+    lt_congr (.eqRefl _) (congrAp2 powF one_add_u.eqSymm (.eqRefl p)) hJ
   have hprod : Γ ⊢[PRAAx]
       rem (resL p N a (fullWord p u W) * resL p N a (fullWord p g (monus p (succ zero)))) p ≐ zero :=
     (res_mul hp2 ha hJ1 hF huv).eqSymm.eqTrans
@@ -431,7 +432,10 @@ theorem row_cover_inst {p g u W N a : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
 
 theorem step_add {v A B a b : PTm k} (ih : Γ ⊢[PRAAx] le v (A + B))
     (row : Γ ⊢[PRAAx] le (succ zero) (a + b)) : Γ ⊢[PRAAx] le (succ v) ((A + a) + (B + b)) := by
-  ipra_le sl ih + sl row
+  have es : Γ ⊢[PRAAx] v + succ zero ≐ succ v := (add_succ _ _).eqTrans (congrSucc (add_zero _))
+  have e : Γ ⊢[PRAAx] (A + B) + (a + b) ≐ (A + a) + (B + b) :=
+    ((add_assoc _ _ _).eqSymm.eqTrans (congrAdd (add_right_comm _ _ _) (.eqRefl _))).eqTrans (add_assoc _ _ _)
+  exact le_congr es e (Common.add_le_add ih row)
 
 /-- `S(g, p ∸ 1) + S(u, W) ≥ p − 1`: summing `row_cover` over `1 ≤ a ≤ p − 1`. -/
 theorem count_pair_lower {p g u W N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
@@ -506,8 +510,9 @@ theorem count_le_deg {p u W : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
     exact le_congr (count_zero_deg hp2.wk hu hW.wk).eqSymm (.eqRefl _) (zero_le u)
 
 theorem lower_of_cover {n S T u g : PTm k} (hlow : Γ ⊢[PRAAx] le n (S + T)) (hT : Γ ⊢[PRAAx] le T u)
-    (hn : Γ ⊢[PRAAx] n ≐ u + g) : Γ ⊢[PRAAx] le g S := by
-  ipra_le sl hlow + sl hT with natEq hn
+    (hn : Γ ⊢[PRAAx] n ≐ u + g) : Γ ⊢[PRAAx] le g S :=
+  le_of_add_le_add_right (le_congr (hn.eqTrans (add_comm _ _)) (.eqRefl _)
+    (le_trans hlow (add_le_add_left S hT)))
 
 /-- `S(g, p ∸ 1) ≥ g` for `g ∣ p − 1`, `g ≥ 1`. -/
 theorem count_gcd_lower {p g t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
