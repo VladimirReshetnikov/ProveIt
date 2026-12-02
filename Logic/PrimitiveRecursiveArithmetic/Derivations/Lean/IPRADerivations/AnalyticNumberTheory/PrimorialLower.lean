@@ -29,10 +29,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero f_one f_pos one_l
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_val_le PE XE val_PE inst2_XE inst2_PE PE_pos
   central_dvd_lcm)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (lcmu_le two_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (pw_val_le_of_pos prime_le_of_val_pos val_le_of_lt_pow)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -61,21 +61,12 @@ theorem val_small {q m : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
     Γ ⊢[PRAAx] le (val q (lcmu (m * m)))
       (isP q * val q (lcmu (m * m)) * sg (monus (succ m) q) +
         isP q * one * sg (monus (succ (m * m)) q)) := by
-  have hq2 := prime_two hq
-  have qpos := p_pos hq2
   have ip := isP_of_prime hq
-  have I := lcm_valuation hq (m * m)
-  have A1 := Prf.andE₁ I
   refine .orE (zero_or_succ (val q (lcmu (m * m)))) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)) ?_
   let C : List (Fm PTm n) := (val q (lcmu (m * m)) ≐ succ (pred (val q (lcmu (m * m))))) :: Γ
   have Ep : C ⊢[PRAAx] val q (lcmu (m * m)) ≐ succ (pred (val q (lcmu (m * m)))) := Prf.hyp0
-  have sE : C ⊢[PRAAx] sg (val q (lcmu (m * m))) ≐ one := (congrSg Ep).eqTrans (sg_succ _)
-  have pE : C ⊢[PRAAx] le (pw q (val q (lcmu (m * m)))) (m * m) :=
-    le_congr ((congrMul sE (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) A1.wk
-  have qE : C ⊢[PRAAx] le q (pw q (val q (lcmu (m * m)))) :=
-    le_base_pw (Order.zero_lt_of_eq_succ Ep)
   have s2 : C ⊢[PRAAx] sg (monus (succ (m * m)) q) ≐ one :=
-    sg_lt (Order.succ_le_succ (le_trans qE pE))
+    sg_lt (Order.succ_le_succ (prime_le_of_val_pos hq.wk Ep))
   refine .orE (lt_or_le q (succ m)) ?_ ?_
   · -- `q ≤ m`: the first bracket is the whole exponent
     let C1 : List (Fm PTm n) := lt q (succ m) :: C
@@ -89,17 +80,11 @@ theorem val_small {q m : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
         isP q * one * sg (monus (succ (m * m)) q)) := by
       refine le_of_eq_add (d := isP q * val q (lcmu (m * m)) * sg (monus (succ m) q)) ?_
       ipra_lc 𝔞 (sg (monus (succ (m * m)) q)) * natEq (ip.wk.wk : C2 ⊢[PRAAx] _) + natEq (s2.wk : C2 ⊢[PRAAx] _)
-    refine .orE (lt_or_le one (val q (lcmu (m * m)))) ?_ (le_trans Prf.hyp0 one_rhs.wk)
-    -- `2 ≤ v`: `(m + 1)² ≤ q² ≤ q^v ≤ m²`, absurd
-    let C3 : List (Fm PTm n) := lt one (val q (lcmu (m * m))) :: C2
-    have h2 : C3 ⊢[PRAAx] le two (val q (lcmu (m * m))) := Prf.hyp0
-    have p1 := le_trans (PowerCleared.pw_le_exp qpos.wk.wk.wk h2) pE.wk.wk
-    have p2 : C3 ⊢[PRAAx] le (q * q) (m * m) :=
-      le_congr (Common.pw_two q) (.eqRefl _) p1
-    have p3 := le_trans (le_mul_mono hm.wk hm.wk) p2
-    have p4 : C3 ⊢[PRAAx] le (succ (m * m)) (succ m * succ m) :=
+    have hs : C2 ⊢[PRAAx] lt (m * m) (succ m * succ m) :=
       le_of_eq_add (d := two * m) (by ipra_ring)
-    exact not_succ_le_self _ _ (le_trans p4 p3)
+    have cutoff := lt_of_lt_of_le hs
+      (le_congr (.eqRefl _) (Common.pw_two q).eqSymm (le_mul_mono hm hm))
+    exact le_trans (val_le_of_lt_pow hq.wk.wk cutoff) one_rhs
 
 /-- `lcm(1, …, m²) ∣ ∏_{i ≤ m} i^{[i prime] v_i(lcm(1, …, m²))} · ∏_{p ≤ m²} p`. -/
 theorem lcm_dvd (m : PTm n) : Γ ⊢[PRAAx] dvd (lcmu (m * m)) (Sm m (m * m) * prim (m * m)) := by
@@ -133,12 +118,8 @@ theorem factor_le {P : PTm n} (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (i : PTm 
   let C : List (Fm PTm n) := (isP i ≐ one) :: Γ
   have hi : C ⊢[PRAAx] prime i := prime_of_isP Prf.hyp0
   refine le_congr (f_one Prf.hyp0).eqSymm (.eqRefl _) ?_
-  have A1 := Prf.andE₁ (lcm_valuation hi P)
-  refine .orE (zero_or_succ (val i (lcmu P))) ?_ ?_
-  · exact le_congr ((congrAp2 powF Prf.hyp0 (.eqRefl i)).eqTrans (pw_zero i)).eqSymm (.eqRefl _) o.wk.wk
-  · have sE : ((val i (lcmu P) ≐ succ (pred (val i (lcmu P)))) :: C) ⊢[PRAAx] sg (val i (lcmu P)) ≐ one :=
-      (congrSg Prf.hyp0).eqTrans (sg_succ _)
-    exact le_congr ((congrMul sE (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) A1.wk
+  refine .orE (zero_or_succ (val i (lcmu P))) ?_ (pw_val_le_of_pos hi.wk Prf.hyp0)
+  exact le_congr ((congrAp2 powF Prf.hyp0 (.eqRefl i)).eqTrans (pw_zero i)).eqSymm (.eqRefl _) o.wk.wk
 
 /-- Bound the valuation product by an envelope that absorbs the next factor at each step. -/
 theorem valuation_prod_le_of_step (bound : PTm 2) (P j : PTm n)

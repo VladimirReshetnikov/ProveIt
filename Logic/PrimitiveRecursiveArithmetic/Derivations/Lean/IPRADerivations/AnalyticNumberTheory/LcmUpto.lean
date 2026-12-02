@@ -217,6 +217,35 @@ theorem lcm_valuation {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) : Γ 
     Matrix.cons_val_one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
   exact Prf.impE i (Valuation.isP_of_prime hp)
 
+/-- A positive lcm valuation gives a power within the endpoint. -/
+theorem pw_val_le_of_pos {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (he : Γ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N)))) :
+    Γ ⊢[PRAAx] le (pw p (val p (lcmu N))) N :=
+  le_congr ((congrMul ((congrSg he).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _))
+    (.eqRefl _) (Prf.andE₁ (lcm_valuation hp N))
+
+/-- A prime that occurs in the lcm lies within the endpoint. -/
+theorem prime_le_of_val_pos {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (he : Γ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N)))) : Γ ⊢[PRAAx] le p N :=
+  le_trans (le_base_pw (Common.one_le_of_pos he)) (pw_val_le_of_pos hp he)
+
+/-- If the next power lies beyond the endpoint, its exponent exceeds the lcm valuation. -/
+theorem val_le_of_lt_pow {p N c : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] lt N (pw p (succ c))) : Γ ⊢[PRAAx] le (val p (lcmu N)) c := by
+  refine .orE (lt_or_le c (val p (lcmu N))) ?_ Prf.hyp0
+  have hc : (lt c (val p (lcmu N)) :: Γ) ⊢[PRAAx] le (succ c) (val p (lcmu N)) := Prf.hyp0
+  have he := Common.pos_of_one_le (le_trans (Common.one_le_succ c) hc)
+  have hp1 := le_trans (le_succ_self one) (prime_two hp)
+  exact le_lt_absurd _ (le_trans (pw_le_pw_exp hp1.wk hc) (pw_val_le_of_pos hp.wk he)) h.wk
+
+/-- A prime power within the endpoint has exponent at most the lcm valuation. -/
+theorem le_val_of_pow_le {p N e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] le (pw p e) N) : Γ ⊢[PRAAx] le e (val p (lcmu N)) := by
+  refine .orE (lt_or_le (val p (lcmu N)) e) ?_ Prf.hyp0
+  have hp1 := le_trans (le_succ_self one) (prime_two hp)
+  exact le_lt_absurd _ (le_trans (pw_le_pw_exp hp1.wk Prf.hyp0) h.wk)
+    (Prf.andE₂ (lcm_valuation hp N)).wk
+
 /-- `thm:lcm-quotient`, valuation form: `v_p(lcm(1, …, N+1)) = v_p(lcm(1, …, N)) + [N + 1 is a positive
 power of p]` for a prime `p`. -/
 theorem val_lcmu_succ {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :

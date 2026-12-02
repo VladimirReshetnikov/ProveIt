@@ -22,11 +22,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ellB Lw inst2_ell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP val)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (Psi lcmu lcmuF lcm_valuation lcmu_dvd lcmu_pos psi_lcm)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (Psi lcmu lcmuF lcmu_dvd lcmu_pos psi_lcm
+  pw_val_le_of_pos val_le_of_lt_pow)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrVal zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.PiTheta (thB inst2_thB Theta split_at wt_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 
 set_option autoImplicit false
 
@@ -38,16 +38,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem pe_le {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (he : Γ ⊢[PRAAx] val p (lcmu N) ≐ succ (pred (val p (lcmu N)))) :
     Γ ⊢[PRAAx] le (pw p (val p (lcmu N))) N :=
-  le_congr ((congrMul (sg_of_pos he) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) (Prf.andE₁ (lcm_valuation hp N))
-
-private theorem val_le_of_lt_pow {p N c : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (h : Γ ⊢[PRAAx] lt N (pw p (succ c))) : Γ ⊢[PRAAx] le (val p (lcmu N)) c := by
-  refine .orE (lt_or_le c (val p (lcmu N))) ?_ Prf.hyp0
-  let Δ : List (Fm PTm n) := lt c (val p (lcmu N)) :: Γ
-  have hc : Δ ⊢[PRAAx] le (succ c) (val p (lcmu N)) := Prf.hyp0
-  have he := pos_of_one_le (le_trans (Common.one_le_succ c) hc)
-  have hp1 := pos_of_one_le (le_trans (le_succ_self one) (prime_two (Γ := Δ) hp.wk))
-  exact le_lt_absurd _ (le_trans (pw_le_exp hp1 hc) (pe_le hp.wk he)) h.wk
+  pw_val_le_of_pos hp he
 
 theorem v_tail {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hNp : Γ ⊢[PRAAx] lt N p) :
     Γ ⊢[PRAAx] val p (lcmu N) ≐ zero :=

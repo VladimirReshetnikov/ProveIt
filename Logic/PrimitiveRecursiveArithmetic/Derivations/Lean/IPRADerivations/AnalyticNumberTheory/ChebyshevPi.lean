@@ -32,13 +32,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (f_zero f_one one_le_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_val_le PE XE val_PE inst2_XE inst2_PE PE_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (prime_le_of_val_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (vB inst2_vB Sm factor_le two_pow_lcm)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimeRank (pc pc_zero pc_succ congrPc)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
 open LeanProofs.IPRA.Combinatorics.Catalan (cb cat cb_zero cat_spec cat_telescope)
 open LeanProofs.IPRA.Combinatorics.CentralBinomial (central_pos)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -52,17 +52,11 @@ theorem alg_full {I V S : PTm n} (i : Γ ⊢[PRAAx] I ≐ one) (s : Γ ⊢[PRAAx
 theorem val_full {q P : PTm n} (hq : Γ ⊢[PRAAx] prime q) :
     Γ ⊢[PRAAx] le (val q (lcmu P)) (isP q * val q (lcmu P) * sg (monus (succ P) q)) := by
   have ip := isP_of_prime hq
-  have A1 := Prf.andE₁ (lcm_valuation hq P)
   refine .orE (zero_or_succ (val q (lcmu P))) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)) ?_
   let C : List (Fm PTm n) := (val q (lcmu P) ≐ succ (pred (val q (lcmu P)))) :: Γ
   have Ep : C ⊢[PRAAx] val q (lcmu P) ≐ succ (pred (val q (lcmu P))) := Prf.hyp0
-  have sE : C ⊢[PRAAx] sg (val q (lcmu P)) ≐ one := (congrSg Ep).eqTrans (sg_succ _)
-  have pE : C ⊢[PRAAx] le (pw q (val q (lcmu P))) P :=
-    le_congr ((congrMul sE (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) A1.wk
-  have qE : C ⊢[PRAAx] le q (pw q (val q (lcmu P))) :=
-    le_base_pw (Order.zero_lt_of_eq_succ Ep)
   have s2 : C ⊢[PRAAx] sg (monus (succ P) q) ≐ one :=
-    sg_lt (Order.succ_le_succ (le_trans qE pE))
+    sg_lt (Order.succ_le_succ (prime_le_of_val_pos hq.wk Ep))
   exact le_of_eq_add (d := zero) (alg_full ip.wk s2)
 
 /-- `L_P ∣ ∏_{i ≤ P} i^{[i prime] v_i(L_P)}`. -/

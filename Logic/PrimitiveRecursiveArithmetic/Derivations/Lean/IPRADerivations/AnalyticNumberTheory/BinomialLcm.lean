@@ -28,7 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime pw_pos' lt_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (R fB f_zero f_one f_pos R_pos R_succ reconstruct subst_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu Inv lcm_valuation lcmu_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcmu Inv lcm_valuation lcmu_pos pw_val_le_of_pos le_val_of_pow_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_fact_factor)
 open LeanProofs.IPRA.Combinatorics.Catalan (cb cb_fact)
@@ -350,22 +350,16 @@ theorem binom_val_ge {q k : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hqk : Γ ⊢[PR
     Γ ⊢[PRAAx] le (sg (monus (pw q (val q (lcmu (two * k)))) k)) (val q (cb k)) := by
   have hq2 := prime_two hq
   have qpos := p_pos hq2
-  have I := lcm_valuation hq (two * k)
-  have I1 := Prf.andE₁ I; have I2 := Prf.andE₂ I
+  have I1 := Prf.andE₁ (lcm_valuation hq (two * k))
   refine .orE (lt_or_le k (pw q (val q (lcmu (two * k))))) ?_ ?_
   swap
   · exact le_congr (sg_le Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
   let C : List (Fm PTm n) := lt k (pw q (val q (lcmu (two * k)))) :: Γ
   have hk : C ⊢[PRAAx] lt k (pw q (val q (lcmu (two * k)))) := Prf.hyp0
-  -- `e ≥ 1`, since `q ≤ 2k < q^{e+1}`
-  have epos : C ⊢[PRAAx] val q (lcmu (two * k)) ≐ succ (pred (val q (lcmu (two * k)))) := by
-    refine .orE (zero_or_succ (val q (lcmu (two * k)))) ?_ Prf.hyp0
-    have c1 : ((val q (lcmu (two * k)) ≐ zero) :: C) ⊢[PRAAx] lt (two * k) q :=
-      lt_congr (.eqRefl _) ((Combinatorics.BinomialTheorem.congrPw (.eqRefl _) (congrSucc Prf.hyp0)).eqTrans (pw_one _)) I2.wk.wk
-    exact le_lt_absurd _ hqk.wk.wk c1
-  have se : C ⊢[PRAAx] sg (val q (lcmu (two * k))) ≐ one := (congrSg epos).eqTrans (sg_succ _)
-  have pe : C ⊢[PRAAx] le (pw q (val q (lcmu (two * k)))) (two * k) :=
-    le_congr ((congrMul se (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) I1.wk
+  have hpower := le_congr (pw_one (Γ := Γ) q).eqSymm (.eqRefl _) hqk
+  have epos : C ⊢[PRAAx] val q (lcmu (two * k)) ≐ succ (pred (val q (lcmu (two * k)))) :=
+    Common.pos_of_one_le (le_val_of_pow_le hq.wk hpower.wk)
+  have pe : C ⊢[PRAAx] le (pw q (val q (lcmu (two * k)))) (two * k) := pw_val_le_of_pos hq.wk epos
   have eL := e_le (Γ := C) hq2.wk I1.wk
   have hp2' := shift_le_two hq2
   let x : PTm n := pairT (pairT q k) (pred (val q (lcmu (two * k))))
