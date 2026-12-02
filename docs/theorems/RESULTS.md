@@ -6027,6 +6027,36 @@ Package notes: [`README.md`](packages/number-theory/stark-cm-class-numbers/READM
 
 <sub>Also in `main.tex`, not listed: 2 definitions, 4 lemmas, 2 remarks.</sub>
 
+### three_distinct_squares_package
+
+**Sums of three distinct squares: Shallit's conjecture under the generalized Riemann hypothesis** — [`three_distinct_squares_grh.tex`](packages/number-theory/three_distinct_squares_package/three_distinct_squares_grh.tex)
+
+Package notes: [`README.md`](packages/number-theory/three_distinct_squares_package/README.md).
+
+**Theorem** (uses Dirichlet GRH) · `thm:pos`
+
+> A positive integer $`n`$ is of the form $`x^2+y^2+z^2`$ with integers $`0\lt x\lt y\lt z`$ if and only if $`n`$ is neither of the form $`4^j(8k+7)`$ nor of the form $`4^js`$ with $`j\ge0`$ and $`s\in S_+`$.
+
+*Proof uses an imported input. Section "Proofs" via the key lemma; assumes GRH for Dirichlet L-functions and the conditional Elsenhans-Kluners-Nicolae field enumeration.*
+
+**Theorem** (uses Dirichlet GRH) · `thm:zero`
+
+> A positive integer $`n`$ is of the form $`x^2+y^2+z^2`$ with integers $`0\le x\lt y\lt z`$ if and only if $`n`$ is neither of the form $`4^j(8k+7)`$ nor of the form $`4^js`$ with $`j\ge0`$ and $`s\in S_0`$.
+
+*Proof uses an imported input. Section "Proofs" via the key lemma; assumes GRH for Dirichlet L-functions and the conditional Elsenhans-Kluners-Nicolae field enumeration.*
+
+**Corollary** (uses Dirichlet GRH) · `cor:odd`
+
+> Every positive integer $`n\equiv3\pmod8`$ is a sum of three distinct odd squares, except $`3,11,19,27,43,51,67,99,123,163,187,267,627`$.
+
+*Proof uses an imported input. Section "Proofs", the odd case of the main theorems; assumes GRH for Dirichlet L-functions.*
+
+**Proposition** (uses Dirichlet GRH) · `prop:main`
+
+> Let $`n`$ be a positive integer with $`4\nmid n`$ and $`n\not\equiv7\pmod 8`$. Then $`n\notin\mathcal D_+`$ if and only if $`n\in S_+`$, and $`n\notin\mathcal D_0`$ if and only if $`n\in S_0`$.
+
+<sub>Also in `three_distinct_squares_grh.tex`, not listed: 2 lemmas, 2 remarks.</sub>
+
 ### three_squares_package
 
 **Sums of three positive squares under the Riemann hypothesis for imaginary quadratic fields** — [`three_positive_squares_grh.tex`](packages/number-theory/three_squares_package/three_positive_squares_grh.tex)
@@ -8289,6 +8319,209 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas, 1 remark.</sub>
 
+### asymptotic_complexity_2026-12-02
+
+**One scalar attention loss retains the full rectangular matrix multiplication exponent** — [`papers/attention_loss_complexity.tex`](packages/theoretical-computer-science/asymptotic_complexity_2026-12-02/papers/attention_loss_complexity.tex)
+
+**Every Expander Is Hard for Exact Gaussian Normalization Graph minors, smooth computation, and a universal $`N^{9/8}`$ lower bound** — [`papers/expander_gaussian_hardness.tex`](packages/theoretical-computer-science/asymptotic_complexity_2026-12-02/papers/expander_gaussian_hardness.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/asymptotic_complexity_2026-12-02/README.txt).
+
+#### `papers/attention_loss_complexity.tex`
+
+**Theorem** (Scalar loss contains a rectangular product) · `thm:finite`
+
+> Suppose an admissible computation of worst-case cost $`s`$ computes \[eq:loss\] exactly on a nonempty open patch. Put $`C_a=6(a^2+a^3)`$. Then
+>
+> ```math
+> C_a s\ \ge\ \mathrm R_{\mathbb R}\langle m,d,n-1\rangle
+>        \ \ge\ \widetilde{\mathrm R}_{\mathbb C}\langle m,d,n-1\rangle.
+> ```
+>
+> In particular, under input R,
+>
+> ```math
+> s\ge C_a^{-1}
+>        \exp\!\bigl(\Omega(\log m,\log d,\log(n-1))\bigr).
+> ```
+>
+> The bound makes no assumption that the computation forms the score matrix, the probability matrix, or a gradient.
+
+**Theorem** (Complete exponent curve) · `thm:phase`
+
+> Assume input R. Fix $`0\le\rho\le1`$, let $`d=\max\lbrace 1,\lfloor n^\rho\rfloor\rbrace`$ and set $`m=n`$. For arbitrary sequences $`r_n\gt 0`$ and $`0\lt \delta_n\lt 1`$, restrict the inputs to
+>
+> ```math
+> \|Q\|_F\lt r_n,\quad \|K\|_F\lt r_n,\quad
+>  \sum_jP_{ij}=1,\quad |nP_{ij}-1|\lt \delta_n\quad\text{for every }i,j.
+> ```
+>
+> The infimum nonuniform exact scalar-operation exponent of the loss is
+>
+> ```math
+> \psi(\rho)=
+>  \begin{cases}
+>  2,&0\le\rho\le\tfrac12,\\[2pt]
+>  1+\rho+\dfrac1{4\rho},&\tfrac12\le\rho\le1.
+>  \end{cases}
+> ```
+>
+> The lower bound holds for every fixed arity $`a`$ in Definition \[def:model\]. Arithmetic, exponential and logarithm gates suffice for the matching upper exponent, on all real $`Q,K`$ and positive row-stochastic $`P`$, without the restrictions \[eq:promise\].
+
+**Corollary** (The loss and differential information together) · `cor:ad`
+
+> Under the same assumptions, computing the loss, its full gradient in the independent input coordinates, and its Hessian applied to one supplied direction has exact exponent $`\psi(\rho)`$.
+
+**Corollary** (One scalar sum of independent losses) · `cor:batch`
+
+> Assume, in addition, the exact asymptotic sum formula of \[sumformula, Theorem C\], also a claimed catalog result. For $`h`$ independent instances with the same dimensions, computing only their sum on any nonempty open patch satisfies
+>
+> ```math
+> C_a s\ge h\,
+>        \exp\!\bigl(\Omega(\log m,\log d,\log(n-1))\bigr).
+> ```
+>
+> For $`m=n`$, $`d=n^{\rho+o(1)}`$ and $`h=n^{\kappa+o(1)}`$, the exact exponent is $`\kappa+\psi(\rho)`$.
+
+**Proposition** (Uniform-looking instances and trivial approximation) · `prop:flat`
+
+> If $`|S_{ij}|\le t`$, then
+>
+> ```math
+> e^{-2t}\le nA_{ij}\le e^{2t},\qquad
+>  \left|\frac{\mathcal L}{m}-\log n\right|\le2t.
+> ```
+>
+> In \[eq:promise\], one may take $`t=r_n^2`$.
+
+<sub>Also in `papers/attention_loss_complexity.tex`, not listed: 1 definition, 2 lemmas.</sub>
+
+#### `papers/expander_gaussian_hardness.tex`
+
+**Theorem** (Every bounded-degree expander) · `thm:headline`
+
+> Assume Input \[in:square\]. Fix $`\Delta\ge3`$, $`h\gt 0`$, and the arity bound $`a`$. There are $`c_0\gt 0`$ and $`N_0`$ depending only on these parameters such that the following holds. Suppose $`G`$ has $`N\ge N_0`$ vertices, maximum degree at most $`\Delta`$, and
+>
+> ```math
+> |E(S,V\setminus S)|\ge h|S|
+>  \quad\text{for every }0\lt |S|\le N/2.
+> ```
+>
+> For every $`\delta\gt 0`$, set $`\eta=\delta/(4\Delta)`$. Any permitted program computing any one of
+>
+> ```math
+> \log\det Q_G(c),\quad \det Q_G(c),\quad
+>  Z_G(c)=\frac{(2\pi)^{N/2}}{\sqrt{\det Q_G(c)}},\quad
+>  H_G(c)=\frac N2\log(2\pi e)-\frac12\log\det Q_G(c)
+> ```
+>
+> exactly on any nonempty open subset of $`(1,2)^E`$ has
+>
+> ```math
+> s+1\ge c_0 N^{9/8}.
+> ```
+>
+> Every matrix in that box has at most $`\Delta+1`$ nonzero entries per row and satisfies
+>
+> ```math
+> I_N\preceq Q_G(c)\preceq(1+\delta)I_N.
+> ```
+>
+> The constant $`c_0`$ is independent of $`\delta`$.
+
+**Theorem** (Tripartite minors retain multiplication) · `thm:minor`
+
+> Let $`G`$ contain vertex-disjoint minor models of $`K_{p_\ell,q_\ell,r_\ell}`$ for $`1\le\ell\le t`$, and put
+>
+> ```math
+> T=\bigoplus_{\ell=1}^t\mathsf M_{p_\ell,q_\ell,r_\ell},\qquad
+>  K_a=(1+2a)\max(a,2)^2.
+> ```
+>
+> For any $`\eta\gt 0`$, a permitted program of nonlinear cost $`s`$ computing $`F_G`$ on any nonempty open subset of the positive conductance orthant satisfies
+>
+> ```math
+> \boxed{\underline{\mathrm R}_{\mathbb C}(T)\le K_a s.}
+> ```
+>
+> For $`\det Q_G`$ or $`Z_G`$ the same assertion holds with $`s+1`$ in place of $`s`$. For $`H_G`$ it holds with $`s`$ itself.
+
+**Corollary** (A degree-sensitive spectral version) · `cor:spectral`
+
+> Fix $`\varepsilon\gt 0`$. Let $`G`$ be a sufficiently large $`d`$\-regular graph, $`d\ge3`$, with $`N`$ vertices and second-largest adjacency eigenvalue $`\lambda_2\lt (1/2-\varepsilon)d`$. Under Input \[in:square\], every permitted exact program for the targets of \[eq:targets\] satisfies
+>
+> ```math
+> s+1=\Omega_{a,\varepsilon}
+>      \left(\left(\frac{Nd}{\log d}\right)^{9/8}\right).
+> ```
+>
+> Taking $`\eta=\delta/(4d)`$ preserves \[eq:spectrum\].
+
+**Corollary** (The full minor-packing obstruction) · `cor:packing`
+
+> Under Input \[in:sum\], the hypotheses of Theorem \[thm:minor\] give
+>
+> ```math
+> \begin{aligned}
+> K_a s&\ge
+>  \max_{\theta\in\mathcal A}
+>      \sum_\ell(p_\ell q_\ell)^{\theta_1}
+>                (q_\ell r_\ell)^{\theta_2}
+>                (r_\ell p_\ell)^{\theta_3}\\
+>  &\ge\sum_\ell(p_\ell q_\ell r_\ell)^{3/4}.
+> \end{aligned}
+> ```
+>
+> In particular disjoint $`K_{m_\ell,m_\ell,m_\ell}`$ minor models force $`K_as\ge\sum_\ell m_\ell^{9/4}`$. For determinant and normalizer, replace $`s`$ with $`s+1`$.
+
+**Proposition** (Rational determinant and selected covariance) · `prop:rational`
+
+> Suppose $`G`$ has a $`K_{p,q,r}`$ minor. Count only nonscalar multiplications and divisions, allowing affine operations free. An exact rational circuit of cost $`s`$ for $`\det Q_G(c)`$ on a nonempty real open set satisfies
+>
+> ```math
+> 6s+2\ge\underline{\mathrm R}_{\mathbb C}(\mathsf M_{p,q,r}).
+> ```
+>
+> Choose one vertex in each $`A_i`$ and $`C_k`$ branch set. A circuit computing the resulting $`p\times r`$ block of $`Q_G(c)^{-1}`$ satisfies $`2s\ge\underline{\mathrm R}_{\mathbb C}(\mathsf M_{p,q,r})`$.
+
+**Proposition** (Forest identity) · `prop:forest`
+
+> For every finite graph,
+>
+> ```math
+> \det(I+\eta L_G(c))=
+>  \sum_{\substack{S\subseteq E\\(V,S)\text{ is a forest}}}
+>  \eta^{|S|}\left(\prod_{e\in S}c_e\right)
+>                \prod_{C\in\mathop{\mathrm{comp}}(V,S)}|C|.
+> ```
+
+**Theorem** (Fixed-accuracy intensive statistics in linear time) · `thm:approx`
+
+> Suppose $`G`$ has maximum degree at most $`\Delta\ge1`$, $`c_e\in[1,2]`$, and $`\eta=\delta/(4\Delta)`$ with $`\delta\gt 0`$. Define
+>
+> ```math
+> \alpha=1+\delta/2,\quad B=Q_G(c)/\alpha-I,
+>  \quad\rho=\frac{\delta}{2+\delta}\lt 1.
+> ```
+>
+> For every integer $`k\ge0`$ the quantity
+>
+> ```math
+> A_k(c)=\log\alpha+
+>  \frac1N\sum_{j=1}^k\frac{(-1)^{j+1}}j\mathop{\mathrm{tr}}(B^j)
+> ```
+>
+> satisfies
+>
+> ```math
+> \left|A_k(c)-\frac1N\log\det Q_G(c)\right|
+>  \le\frac{\rho^{k+1}}{(k+1)(1-\rho)}.
+> ```
+>
+> It can be evaluated deterministically in $`O(N(k+1)(\Delta+1)^{k+1})`$ scalar operations and $`O(N\Delta+k)`$ working words. Thus, for fixed $`\Delta,\delta`$ and fixed positive additive tolerance, the running time is $`O(N)`$.
+
+<sub>Also in `papers/expander_gaussian_hardness.tex`, not listed: 1 definition, 3 inputs, 6 lemmas, 1 remark.</sub>
+
 ### asymptotic_sum_formula
 
 **The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles** — [`paper/paper.tex`](packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex)
@@ -8543,6 +8776,44 @@ Package notes: [`README.md`](packages/theoretical-computer-science/binary_kernel
 > The same threshold lower bound applies to a rank-corrected border whenever its global error budget is at most $`\beta h_u`$ for that threshold. In particular the uncorrected lower bound controls $`\sum_j2^{d_j}\sqrt{k_j}`$ up to a factor $`1+\log k_{\max}`$.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
+### bounded_arboricity_complexity
+
+**Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts** — [`paper.tex`](packages/theoretical-computer-science/bounded_arboricity_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/bounded_arboricity_complexity/README.md).
+
+**Theorem** (Arboricity deletion and exact certificate histograms) · `thm:arb`
+
+> Under Hypothesis \[hyp:source\], all $`A_{d,k}`$ and $`B_{d,k}`$ can be computed exactly by deterministic algorithms in $`\mathop{\mathrm{poly}}(n+m)2^{O_d(R(n))}`$ bit operations and polynomial working space. Consequently minimum vertex deletion to either $`\mathop{\mathrm{arb}}\le d`$ or $`\mathop{\mathrm{pa}}\le d`$, including an optimal retained set, is possible in the same bound on arbitrary graphs. The running-time constant can depend on the fixed $`d`$, not on the input graph or pins.
+
+*Proof uses an imported input. Sections on the sparse reduction, sign computation and leaf networks, ending in "Time bounds and consequences"; assumes the imported Boolean tensor-contraction theorem.*
+
+**Theorem** (Exact few-cycle pseudoforest counting) · `thm:cycles`
+
+> Under Hypothesis \[hyp:source\], for every fixed $`h\ge0`$ the complete vector $`(C_{k,h})_{k=0}^n`$ can be computed exactly in $`\mathop{\mathrm{poly}}(n+m)2^{O_h(R(n))}`$ bit operations and polynomial space. There is also a uniform algorithm producing every coefficient with $`0\le h\le H=\min(n,\lfloor 2^{L^{1/12}}\rfloor)`$ in
+>
+> ```math
+> \mathop{\mathrm{poly}}(n+m)2^{O(n J^{2/3}/L^{5/36})}
+> ```
+>
+> bit operations and polynomial space. Both bounds support arbitrary pins, exact unranking, and uniform sampling from a nonempty specified size–cycle class with polynomial expected overhead. In the sampling claim only the choice of an exact uniform integer uses random bits.
+
+*Proof uses an imported input. Sections on cyclic components and time bounds; assumes the imported Boolean tensor-contraction theorem (catalog entry 378.1).*
+
+**Theorem** (Exact sparse induced-subgraph histogram) · `thm:edges`
+
+> For fixed $`d\ge1`$, the joint counts
+>
+> ```math
+> N_{k,j}=\#\lbrace S\subseteq V: |S|=k,\ |E(G[S])|=j\rbrace ,\qquad 0\le j\le dn,
+> ```
+>
+> can be computed in $`\mathop{\mathrm{poly}}(n+m)2^{O_d(R(n))}`$ deterministic bit time and polynomial space, with pins. In particular this counts, without auxiliary multiplicities, all induced sets of size $`k`$ with at most $`dk`$ edges. One may further impose arbitrary supplied vertex-specific lists of permitted induced degrees.
+
+*Proof uses an imported input. Sections on the edge histogram and time bounds; assumes the imported Boolean tensor-contraction theorem (catalog entry 378.1).*
+
+<sub>Also in `paper.tex`, not listed: 1 hypothesis, 4 lemmas.</sub>
 
 ### checkerboard-permanent
 
@@ -8988,6 +9259,131 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas.</sub>
 
+### connectivity_complexity_breakthrough
+
+**Counting with Connectivity Gates at the New #SAT Scale — Linear-variable parity projection, relative counting, and exact signed interpolation** — [`paper.tex`](packages/theoretical-computer-science/connectivity_complexity_breakthrough/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/connectivity_complexity_breakthrough/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported fixed-width counting, OpenAI \[openai\]); Theorem (Imported uniform counting, Anthropic AF-E01 \[anthropic\]); Theorem (Imported linear-size pairwise-independent hashing \[ikos,brehm,erasure\]) `thm:hash`.
+
+**Theorem** (Parity compiler) · `thm:parity`
+
+> From a description of budget $`B`$ one can deterministically construct in $`\mathop{\mathrm{poly}}(L+B)`$ time a width-$`\max\lbrace a+1,4\rbrace`$ CNF on $`O(B)`$ variables whose model count modulo two equals $`|S|\bmod 2`$. The same conclusion holds after any $`O(B)`$\-gate bounded-fan-in Boolean restriction on the witness bits (including pins and fixed hash-bucket conditions).
+
+**Corollary** · `cor:parity`
+
+> Exact parity is deterministically computable in time $`\mathop{\mathrm{poly}}(L+B)2^{O(g(B))}`$ and polynomial space under the imported fixed-width theorem. If the sum of the original clause lists, hard clause count, and graph edge counts is $`O(B)`$, the time is $`\mathop{\mathrm{poly}}(L+B)2^{O(B/\sqrt{\lambda_B})}`$.
+
+**Theorem** (Relative counting at the bounded-width counting scale) · `thm:approx`
+
+> Given a promised description, rational $`0\lt \epsilon\le1`$ and $`0\lt \delta\le1/2`$, a randomized algorithm returns a nonnegative rational $`\widehat C`$ such that
+>
+> ```math
+> \mathbb P\bigl((1-\epsilon)|S|\le\widehat C\le(1+\epsilon)|S|\bigr)\ge1-\delta.
+> ```
+>
+> If $`S`$ is empty, it returns zero with certainty. Its worst-case bit time is
+>
+> ```math
+> \mathop{\mathrm{poly}}(L+B,b,\epsilon^{-1},\log(1/\delta))\,2^{O(g(B))},
+> ```
+>
+> where $`b`$ is the combined binary length of the accuracy and confidence inputs. It uses polynomial space in $`L+B+b`$. Under the density condition of Corollary \[cor:parity\], replace $`g(B)`$ by $`B/\sqrt{\lambda_B}`$.
+
+**Corollary** (One-sided decision and witness extraction) · `cor:decision`
+
+> Nonemptiness can be decided with one-sided error at most $`\delta`$ in $`\mathop{\mathrm{poly}}(L+B,b,\log(1/\delta))2^{O(g(B))}`$ time. A witness can be produced, with failure probability at most $`\delta`$ on nonempty families, in the same bound with a different polynomial. A claimed witness can be verified deterministically within the parity bound.
+
+**Corollary** (Near-uniform generation) · `cor:sampling`
+
+> For nonempty $`S`$, a randomized sampler in $`\mathop{\mathrm{poly}}(L+B,b,\epsilon^{-1})2^{O(g(B))}`$ time outputs a distribution on $`S`$ plus a failure symbol whose total variation distance from uniform on $`S`$ is at most $`\epsilon`$.
+
+**Theorem** (Exact counting on short-induced-path graphs) · `thm:diam`
+
+> For descriptions satisfying the diameter condition with fixed $`d`$, exact integer counting of $`S`$ is deterministic in $`\mathop{\mathrm{poly}}(L+B)2^{O(g(B))}`$ bit time and polynomial space. More generally, with supplied $`d`$ (capped at the maximum graph order, with minimum one) the uniform bound is
+>
+> ```math
+> \mathop{\mathrm{poly}}(L+B)2^{O((\max\lbrace a+1,4,d+2\rbrace )^2g(B)+(d+1)\lambda_B)}.
+> ```
+>
+> In particular the time is $`\mathop{\mathrm{poly}}(L+B)2^{o(B)}`$ if $`d=o(\lambda_B^{1/4}/\sqrt{\ell_B})`$.
+
+**Corollary**
+
+> For any fixed $`t\ge3`$, the number of nonempty connected induced subsets of a $`P_t`$\-free $`n`$\-vertex graph can be computed deterministically in $`2^{O(g(n))}\mathop{\mathrm{poly}}(L+n)`$ time and polynomial space. The same is true of connected dominating sets, connected vertex covers and connected bipartitions within this graph class.
+
+**Theorem** (Independence-sensitive exact counting) · `thm:alpha`
+
+> For any description, there is a deterministic exact counting algorithm of time
+>
+> ```math
+> \mathop{\mathrm{poly}}(L+B)\,2^{O(g(B)(1+\log(D+1)))}
+> ```
+>
+> and polynomial space. Thus a sufficient condition for a $`\mathop{\mathrm{poly}}(L+B)2^{o(B)}`$ bound is $`\log(D+1)=o(\sqrt{\lambda_B}/\ell_B)`$. An upper bound on $`D`$ (capped at $`B`$) can be used instead, or $`D`$ itself can be computed within the displayed bound.
+
+**Corollary** (Dense random inputs) · `cor:random`
+
+> For fixed $`p\in(0,1)`$, a graph $`G\sim G(n,p)`$ satisfies $`\alpha(G)=O(\log n)`$ with probability tending to one. Hence for a single such graph, the exact counting algorithms for the applications of Section \[sec:apps\] take $`\mathop{\mathrm{poly}}(L+n)2^{O(n(\log\log n)^2/\sqrt{\log n})}`$ time with probability tending to one over the graph. The algorithms themselves are deterministic and correct on every graph.
+
+**Theorem** (Uniform relative reliability approximation) · `thm:rel`
+
+> In time
+>
+> ```math
+> \mathop{\mathrm{poly}}(L+B,b,\epsilon^{-1},\log(1/\delta))2^{O(g(B))},
+> ```
+>
+> output rational Bernstein coefficients $`r_0,\dots,r_n\in[0,1]`$ defining
+>
+> ```math
+> \widetilde R(p)=\sum_{j=0}^n\binom nj r_jp^j(1-p)^{n-j}.
+> ```
+>
+> With probability at least $`1-\delta`$, simultaneously for every real $`p\in[0,1]`$,
+>
+> ```math
+> |\widetilde R(p)-R(p)|\le\epsilon R(p),\qquad
+>  |(1-\widetilde R(p))-(1-R(p))|\le\epsilon(1-R(p)).
+> ```
+>
+> The exact-counting algorithms, under their respective graph hypotheses, compute the exact Bernstein coefficients at their stated asymptotic time scales.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported fixed-width counting, OpenAI \[openai\])
+
+> For each fixed $`k\ge 2`$, exact counting of an explicit $`k`$\-CNF on $`N`$ declared variables and $`m`$ clauses takes deterministic bit time
+>
+> ```math
+> (N+m)^{O_k(1)}2^{O_k(g(N))}
+> ```
+>
+> and polynomial space. For $`m=O(N)`$ the bound improves to $`(N+m)^{O_k(1)}2^{O_k(N/\sqrt{\lambda_N})}`$, with constants also depending on the density bound.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported uniform counting, Anthropic AF-E01 \[anthropic\])
+
+> There is one deterministic finite-stack machine, and a universal constant $`C`$, that, on a normalized width-$`k`$ CNF with $`N\ge 4`$ variables and $`m\ge2`$ distinct clauses, takes at most
+>
+> ```math
+> 2^{C\min\lbrace km/\sqrt{\log_2 m},\,k^2N\log_2\log_2 N/\sqrt{\log_2 N}\rbrace }
+> ```
+>
+> steps to compute its exact model count. In particular the second term is uniform in $`k`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Imported linear-size pairwise-independent hashing \[ikos,brehm,erasure\]) · `thm:hash`
+
+> For every $`q\ge1`$ there is a uniformly polynomial-time constructible Boolean circuit of size $`O(q)`$ with bounded fan-in computing $`h_s:\lbrace 0,1\rbrace ^q\to\lbrace 0,1\rbrace ^q`$, with a seed of $`O(q)`$ independent fair bits, such that $`h_s(u)`$ is uniform and for all distinct $`u,v`$ the pair $`(h_s(u),h_s(v))`$ is uniform on $`\lbrace 0,1\rbrace ^{2q}`$. The seed is an input of the circuit, so fixing it does not increase size. Consequently, any prefix of length $`k\le q`$ has uniform and pairwise-independent outputs.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 1 remark.</sub>
+
 ### cubic_matching_research
 
 **Hard perfect matching on logarithmic-girth cubic graphs — Quadratic-size odd-cut-preserving projections, a sharp SDP relaxation threshold, and fast numerical evaluation** — [`paper.tex`](packages/theoretical-computer-science/cubic_matching_research/paper.tex)
@@ -9341,6 +9737,106 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `main.tex`, not listed: 1 definition, 3 lemmas.</sub>
+
+### determinant_partition_research
+
+**Exact common bases below the exponential scale — A signed tensor compiler for determinant partition functions, regular-matroid intersections, and simultaneous graph forests** — [`paper.tex`](packages/theoretical-computer-science/determinant_partition_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/determinant_partition_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported Boolean tensor contraction) `thm:import`.
+
+**Theorem** (Entropy-sensitive determinant partition function) · `thm:general`
+
+> Under Theorem \[thm:import\], $`Z`$ can be computed exactly as an element of $`\mathcal R_{p,\ell}`$ in $`(L+s)^{O(1)}2^{O(\mathsf h(s))}`$ deterministic bit time and $`(L+s)^{O(1)}`$ working space. The constants are absolute, independent of the number of matrices and their ranks. One can instead enumerate the primary assignments in $`2^n(L+s)^{O(1)}`$ time if this is smaller.
+
+**Theorem** (Common bases of many explicitly represented regular matroids) · `thm:tu`
+
+> Let $`A_1,\ldots,A_t`$ be full-row-rank totally unimodular integer matrices on a common ground set $`[n]`$, of equal rank $`r`$. Let a fan-in-two circuit of size $`g`$ filter subsets by their indicator vectors. Under Theorem \[thm:import\], the number of common bases passing the filter is computable exactly in
+>
+> ```math
+> L^{O(1)}2^{O\left(\min\left\lbrace n,\mathsf h\left(n+g+t+\sum_j(r+n+\mathop{\mathrm{nnz}}(A_j))\right)\right\rbrace \right)}
+> ```
+>
+> bit operations and polynomial working space. In particular, if the total displayed size is $`O(n)`$, the exponential factor is $`2^{O(n/\sqrt{\log(n+2)})}`$. The number $`t`$ need not be fixed in this theorem.
+
+**Theorem** (Simultaneous bounded-minor nonvanishing) · `thm:bounded`
+
+> In Definition \[def:input\], suppose the matrices have integer entries and, for a given $`\Delta\ge1`$, every square submatrix selected by a primary assignment has determinant of absolute value at most $`\Delta`$. Count the accepted assignments for which every selected submatrix is square and has nonzero determinant. Set $`S_0=D+M+n`$. There is a deterministic exact algorithm with polynomial working space in $`L+S_\Delta`$ and time
+>
+> ```math
+> (L+S_\Delta)^{O(1)}2^{O(\min\lbrace n,\mathsf h(S_\Delta)\rbrace )},\qquad
+>  S_\Delta=O\bigl(\Delta S_0+q\Delta\log(\Delta+1)\bigr).
+> ```
+>
+> Here $`\Delta`$ is a numeric parameter; for fixed $`\Delta`$, $`S_\Delta=O(S_0)`$ and the working space is polynomial in the explicit input length. The promise is not tested by this algorithm.
+
+**Theorem** (Rank-sensitive exact common-base counting) · `thm:rank`
+
+> Fix constants $`t,c\ge1`$. Let $`2\le r\le n\le r^c`$ and let $`A_1,\ldots,A_t`$ be $`r\times n`$ integer TU matrices of full row rank. Let $`M_j=\mathop{\mathrm{nnz}}(A_j)`$. A supplied set of required and forbidden labels may restrict the common bases. Put
+>
+> ```math
+> S=r\left(1+\left\lceil\log_2(2+n/r)\right\rceil+
+>  \sum_{j=1}^t\left\lceil\log_2(2+M_j/r)\right\rceil\right).
+> ```
+>
+> Under Theorem \[thm:import\], the exact number of feasible common bases is computable in deterministic time
+>
+> ```math
+> L^{O_{t,c}(1)}2^{O_{t,c}(\min\lbrace \log_2\binom nr+1,\,\mathsf h(S)\rbrace )}
+> ```
+>
+> and polynomial working space. In the special case $`M_j=O(n)`$ for every $`j`$, the exponential factor is at most
+>
+> ```math
+> 2^{O_{t,c}\left(r\log(2+n/r)/\sqrt{\log(r+2)}\right)}.
+> ```
+>
+> For fixed $`t`$ this is subexponential in rank whenever $`n/r=2^{o(\sqrt{\log r})}`$. A histogram by the number of selected labels in any supplied set, and exact prefix counts, obey the same asymptotic bound.
+
+**Corollary** (Simultaneous rooted forests and mixed tree/co-tree constraints) · `cor:graphs`
+
+> Let graphs $`G_1,\ldots,G_t`$ share the same set of $`m`$ labelled edges (their endpoints and vertex sets may differ). For each graph prescribe a root set or let its root bits be variables, and require either the chosen edge set $`T`$ or its complement to be a spanning forest with one root per component. An arbitrary supplied Boolean circuit may constrain the edge and root bits. Under Theorem \[thm:import\], the number of admissible assignments to the edge bits and the variable root bits is computable exactly in deterministic time $`L^{O(1)}2^{O(\mathsf h(s))}`$ and polynomial space, where
+>
+> ```math
+> s=m+g+\sum_j(1+|V(G_j)|+m).
+> ```
+>
+> For fixed connected graphs of equal vertex count $`r+1`$, with one root fixed per graph and no constraints other than pins on the common spanning tree, the rank-sensitive bound \[eq:sparserank\] also holds when $`m\le r^{O(1)}`$. It applies equally to common co-trees by taking complements globally.
+
+**Corollary** (Quota constraints, profiles and exact sampling) · `cor:quota`
+
+> The common-base or graph count can be restricted to arbitrary allowed cardinalities on a family of label subsets $`H_1,\ldots,H_a`$, at additive size cost $`O(a+\sum_i|H_i|)`$ in the general compiler. For any supplied $`H`$, the exact histogram by $`|T\cap H|`$ has the same exponential bound up to a constant-factor increase of the size parameter. Exact feasibility, witness finding, lexicographic rank/unrank, and exact uniform generation of a nonempty feasible family have the same exponential time bounds up to polynomial factors (expected time for sampling). The rank-sensitive bound retains its stated size for pins and a single histogram, but not for arbitrary additional quota circuits.
+
+**Corollary** (Product determinantal measures) · `cor:dpp`
+
+> Let $`K_1,\ldots,K_t`$ be integer positive semidefinite $`n\times n`$ matrices, with entries bounded in absolute value by a fixed constant. For a Boolean filter $`F`$ of size $`g`$, compute
+>
+> ```math
+> Z_F=\sum_{T\subseteq[n]}F(\mathbf 1_T)\prod_{j=1}^t\det K_j[T,T].
+> ```
+>
+> Under Theorem \[thm:import\] this is an exact deterministic computation in $`L^{O(1)}2^{O(\mathsf h(s))}`$ time and polynomial space for $`s=n+g+t+\sum_j(n+\mathop{\mathrm{nnz}}(K_j))`$. If $`Z_F\gt 0`$, the corresponding normalized distribution on subsets can be sampled exactly with expected time of the same order up to polynomial factors. The full cardinality distribution is also available.
+
+**Theorem** (Hardness with simple cactus graphs and pins) · `thm:hard`
+
+> Exact common spanning co-tree counting with required/forbidden edge labels in two connected simple cactus graphs is #P-complete under polynomial-time counting reductions, even when every graph has maximum degree four. Equivalently, counting common spanning trees with the complementary pins is #P-complete. For three such graphs, existence of a common pinned spanning co-tree (or tree) is NP-complete.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported Boolean tensor contraction) · `thm:import`
+
+> Fix positive constants $`C,A,b`$. Let $`s\ge2`$ be an integer. A bipartite multigraph has at most $`Cs`$ edges (each carrying one Boolean bit), at most polynomially many vertices in $`s`$, and maximum degree at most $`\lceil s^{9/10}\rceil`$. Its vertex entries lie in
+>
+> ```math
+> \mathcal R_{p,\ell}=(\mathbb Z/2^p\mathbb Z)[V]/(V^\ell),\qquad 1\le p,\ell\le Cs.
+> ```
+>
+> Let $`\mathcal L`$ be the graph and tensor-description length. Suppose every entry can be evaluated uniformly in time $`(s+\mathcal L)^b2^{A s^{9/10}}`$ and polynomial space. The contraction (sum over edge bits of the product of vertex entries) can be computed deterministically in $`(s+\mathcal L)^{O(1)}2^{O(\mathsf h(s))}`$ bit operations and polynomial space.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 3 lemmas, 2 remarks.</sub>
 
 ### deterministic_global_rigidity
 
