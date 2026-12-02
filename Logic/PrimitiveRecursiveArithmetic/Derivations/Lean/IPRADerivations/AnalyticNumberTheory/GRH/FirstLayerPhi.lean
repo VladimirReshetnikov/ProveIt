@@ -182,11 +182,8 @@ private theorem pfub₀ (a : PTm 3) : ([] : List (Fm PTm 3)) ⊢[PRAAx] pfubF a 
   ipra_ind [subst_ap2, subst_pairT]
   · refine (prod_zero _ _).eqTrans (.eqSymm ?_)
     -- every column product over `i < 0` is `1`
-    refine (prod_congr_bounded (colProdB a) (one : PTm 2) (pairT zero (var 1)) (pairT zero (var 1)) (var 0)
-      (.allI (.impI ?_))).eqTrans (prod_one _ _)
-    have e : inst2 (one : PTm 2) (var 0 : PTm 3) (Syn.shift (pairT (zero : PTm 2) (var 1))) = one := by
-      simp [inst2]
-    rw [e, inst2_colProdB, shift_pairT, shf_zero]
+    refine (prod_const_of (colProdB a) (var 0) one (pairT zero (var 1)) (.allI (.impI ?_))).eqTrans (pw_base_one _)
+    rw [shift_succ'', shf_zero, shift_pairT, shf_zero, inst2_colProdB]
     exact (congrAp2 (prodF (colB a)) (fst_pair _ _) (.eqRefl _)).eqTrans (prod_zero _ _)
   · exact pfub_step a Prf.hyp0
 
@@ -217,61 +214,64 @@ theorem layerT_eq (p r m : PTm k) :
   rw [inst3_layerT]
   exact .eqRefl _
 
+/-- Keep `a` when the bit is one and substitute the multiplicative unit when it is zero. -/
+private abbrev layerMask (b a : PTm k) : PTm k := succ zero + b * monus a (succ zero)
+
+private theorem layerMask_zero (a : PTm k) {b : PTm k} (h : Γ ⊢[PRAAx] b ≐ zero) :
+    Γ ⊢[PRAAx] layerMask b a ≐ succ zero :=
+  (congrAdd (.eqRefl _) (mul_eq_zero_of_left h)).eqTrans (add_zero _)
+
+private theorem layerMask_one {b a : PTm k} (h : Γ ⊢[PRAAx] b ≐ succ zero)
+    (ha : Γ ⊢[PRAAx] le (succ zero) a) : Γ ⊢[PRAAx] layerMask b a ≐ a :=
+  (congrAdd (.eqRefl _) (mul_eq_of_left_one h)).eqTrans (eq_add_of_le ha).eqSymm
+
+/-- The bit can be applied to the base, the exponent, or the resulting power. -/
+private theorem layerMask_pow (a e : PTm k) {b : PTm k}
+    (hb : Γ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ succ zero)) (ha : Γ ⊢[PRAAx] le (succ zero) a) :
+    Γ ⊢[PRAAx] (pw (layerMask b a) e ≐ pw a (b * e)) ⋏ (pw a (b * e) ≐ layerMask b (pw a e)) := by
+  refine .orE hb ?_ ?_
+  · have h : (b ≐ zero) :: Γ ⊢[PRAAx] pw a (b * e) ≐ succ zero :=
+      (congrAp2 powF (mul_eq_zero_of_left Prf.hyp0) (.eqRefl a)).eqTrans (pw_zero a)
+    exact .andI (((congrAp2 powF (.eqRefl _) (layerMask_zero a Prf.hyp0)).eqTrans (pw_base_one e)).eqTrans h.eqSymm)
+      (h.eqTrans (layerMask_zero (pw a e) Prf.hyp0).eqSymm)
+  · have h : (b ≐ succ zero) :: Γ ⊢[PRAAx] pw a (b * e) ≐ pw a e :=
+      congrAp2 powF (mul_eq_of_left_one Prf.hyp0) (.eqRefl a)
+    exact .andI ((congrAp2 powF (.eqRefl _) (layerMask_one Prf.hyp0 ha.wk)).eqTrans h.eqSymm)
+      (h.eqTrans (layerMask_one Prf.hyp0 (pw_one_le ha.wk e)).eqSymm)
+
 /-- At a non-prime every term is `1`. -/
 theorem layerT_nonprime {p r m : PTm k} (hs : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ zero) :
     Γ ⊢[PRAAx] inst3 layerT p r m ≐ succ zero := by
   rw [inst3_layerT, inst2_apB]
-  exact (congrAp2 powF (.eqRefl _) ((congrAdd (.eqRefl _) (mul_eq_zero_of_left (mul_eq_zero_of_left hs))).eqTrans
-    (add_zero _))).eqTrans (pw_base_one _)
+  exact (congrAp2 powF (.eqRefl _) (layerMask_zero p (mul_eq_zero_of_left hs))).eqTrans (pw_base_one _)
 
 /-- At a prime `p ≥ 1`: `T(p, r, m) = p^{[r ∣ m] [r ∣ p − 1] φ(r)}`, the exponent being the summand of
 `GcdPhiSum.gcd_phi_sum` at `⟨m, p − 1⟩`. -/
 theorem layerT_prime {p r m : PTm k} (hs : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ succ zero)
     (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     Γ ⊢[PRAAx] inst3 layerT p r m ≐ pw p (inst2 GcdPhiSum.gB r (pairT m (monus p (succ zero)))) := by
-  rw [inst3_layerT, inst2_apB]
-  refine .eqTrans ?_ (congrAp2 powF (GcdPhiSum.gB_at r m (monus p (succ zero))).eqSymm (.eqRefl p))
-  refine .orE (Common.eqb_zero_or_one (rem (monus p (succ zero)) r) zero) ?_ ?_
-  · -- `r ∤ p − 1`: the base is `1` and the exponent `0`.
-    have he : ((eqb (rem (monus p (succ zero)) r) zero ≐ zero) :: Γ) ⊢[PRAAx]
-        eqb (rem (monus p (succ zero)) r) zero ≐ zero := Prf.hyp0
-    have hb : ((eqb (rem (monus p (succ zero)) r) zero ≐ zero) :: Γ) ⊢[PRAAx]
-        succ zero + sg (ap1 primeCode p) * eqb (rem (monus p (succ zero)) r) zero * monus p (succ zero) ≐
-          succ zero :=
-      (congrAdd (.eqRefl _) (mul_eq_zero_of_left (mul_eq_zero_of_right he))).eqTrans (add_zero _)
-    have hx : ((eqb (rem (monus p (succ zero)) r) zero ≐ zero) :: Γ) ⊢[PRAAx]
-        eqb (rem m r) zero * eqb (rem (monus p (succ zero)) r) zero * phi r ≐ zero :=
-      mul_eq_zero_of_left (mul_eq_zero_of_right he)
-    exact ((congrAp2 powF (.eqRefl _) hb).eqTrans (pw_base_one _)).eqTrans
-      ((congrAp2 powF hx (.eqRefl p)).eqTrans (pw_zero p)).eqSymm
-  · -- `r ∣ p − 1`: the base is `1 + (p − 1) = p`.
-    have he : ((eqb (rem (monus p (succ zero)) r) zero ≐ one) :: Γ) ⊢[PRAAx]
-        eqb (rem (monus p (succ zero)) r) zero ≐ succ zero := Prf.hyp0
-    have e₁ : ((eqb (rem (monus p (succ zero)) r) zero ≐ one) :: Γ) ⊢[PRAAx]
-        p ≐ succ zero + monus p (succ zero) := (eq_add_of_le hp).wk
-    have hb : ((eqb (rem (monus p (succ zero)) r) zero ≐ one) :: Γ) ⊢[PRAAx]
-        succ zero + sg (ap1 primeCode p) * eqb (rem (monus p (succ zero)) r) zero * monus p (succ zero) ≐ p :=
-      (congrAdd (.eqRefl _) ((congrMul (congrMul hs.wk he) (.eqRefl _)).eqTrans
-        ((congrMul (one_mul _) (.eqRefl _)).eqTrans (one_mul _)))).eqTrans e₁.eqSymm
-    have hx : ((eqb (rem (monus p (succ zero)) r) zero ≐ one) :: Γ) ⊢[PRAAx]
-        eqb (rem m r) zero * phi r ≐ eqb (rem m r) zero * eqb (rem (monus p (succ zero)) r) zero * phi r :=
-      ((congrMul (congrMul (.eqRefl _) he) (.eqRefl _)).eqTrans
-        (congrMul (Common.mul_one_right _) (.eqRefl _))).eqSymm
-    exact congrAp2 powF hx hb
+  let bit := eqb (rem (monus p (succ zero)) r) zero
+  let degreeBit := eqb (rem m r) zero
+  have hbase : Γ ⊢[PRAAx] inst2 apB p r ≐ layerMask bit p := by
+    rw [inst2_apB]
+    exact congrAdd (.eqRefl _) (congrMul (mul_eq_of_left_one hs) (.eqRefl _))
+  have hexp : Γ ⊢[PRAAx] bit * (degreeBit * phi r) ≐ inst2 GcdPhiSum.gB r (pairT m (monus p (succ zero))) :=
+    ((mul_assoc bit degreeBit (phi r)).eqSymm.eqTrans (congrMul (mul_comm bit degreeBit) (.eqRefl _))).eqTrans
+      (GcdPhiSum.gB_at r m (monus p (succ zero))).eqSymm
+  have h := layerMask_pow p (degreeBit * phi r) (Common.eqb_zero_or_one (rem (monus p (succ zero)) r) zero) hp
+  exact (layerT_eq p r m).eqTrans ((congrAp2 powF (.eqRefl _) hbase).eqTrans
+    (h.andE₁.eqTrans (congrAp2 powF hexp (.eqRefl _))))
 
 /-! ## Rows: `layerOneB(p, m) = Π_{r ≤ m} T(p, r, m)` -/
 
 theorem row_nonprime {p m : PTm k} (hs : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ zero) :
     Γ ⊢[PRAAx] ap2 (prodF (rowB layerT)) (succ m) (pairT p m) ≐ inst2 layerOneB p m := by
   rw [inst2_layerOneB]
-  refine .eqTrans ?_ ((congrAdd (.eqRefl _) (mul_eq_zero_of_left hs)).eqTrans (add_zero _)).eqSymm
-  refine (prod_congr_bounded (rowB layerT) (one : PTm 2) (pairT p m) (pairT p m) (succ m)
-    (.allI (.impI ?_))).eqTrans (prod_one _ _)
-  have e1 : inst2 (one : PTm 2) (var 0 : PTm (k + 1)) (Syn.shift (pairT p m)) = one := by simp [inst2]
-  rw [e1, inst2_rowB, shift_pairT p m]
-  have hs' : (lt (var 0) (Syn.shift (succ m)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      sg (ap1 primeCode (Syn.shift p)) ≐ zero := (shift_bit_zero hs).wk
-  exact (congrInst3 layerT (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans (layerT_nonprime hs')
+  refine .eqTrans ?_ (layerMask_zero _ hs).eqSymm
+  refine (prod_const_of (rowB layerT) (succ m) one (pairT p m) (.allI (.impI ?_))).eqTrans (pw_base_one _)
+  simp only [shift_succ'', shf_zero, inst2_rowB, shift_pairT]
+  exact (congrInst3 layerT (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
+    (layerT_nonprime (shift_bit_zero hs).wk)
 
 theorem row_prime {p m : PTm k} (hs : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ succ zero)
     (hm : Γ ⊢[PRAAx] le (succ zero) m) :
@@ -294,10 +294,8 @@ theorem row_prime {p m : PTm k} (hs : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ suc
   -- Step 1: the exponent is `gcd(m, p − 1)`.
   have hg := GcdPhiSum.gcd_phi_sum (e := monus p (succ zero)) (Common.pos_of_one_le hm) (le_refl m)
   have hpos : Γ ⊢[PRAAx] le (succ zero) (pw p (gcd m (monus p (succ zero)))) := pw_one_le hp _
-  have e := eq_add_of_le hpos
   rw [inst2_layerOneB]
-  exact hpow.eqTrans ((congrAp2 powF hg (.eqRefl p)).eqTrans
-    (e.eqTrans (congrAdd (.eqRefl _) ((one_mul _).eqSymm.eqTrans (congrMul hs.eqSymm (.eqRefl _))))))
+  exact hpow.eqTrans ((congrAp2 powF hg (.eqRefl p)).eqTrans (layerMask_one hs hpos).eqSymm)
 
 /-- Step 3: `layerOneB(p, m) = Π_{r ≤ m} T(p, r, m)` for `m ≥ 1`. -/
 theorem layer_row {p m : PTm k} (hm : Γ ⊢[PRAAx] le (succ zero) m) :
@@ -336,19 +334,9 @@ theorem layer_col (r m x : PTm k) :
     Γ ⊢[PRAAx] inst2 (colProdB layerT) r (pairT (succ x) m) ≐ inst2 ppB r (pairT m x) := by
   have hA : Γ ⊢[PRAAx] le (succ zero) (apProd x r) :=
     prod_one_le_bounded apB r (succ x) (.allI (.impI (apB_pos _ _)))
-  have hP : Γ ⊢[PRAAx] le (succ zero) (pw (apProd x r) (phi r)) := pw_one_le hA _
-  have e := eq_add_of_le hP
-  refine (colProdB_at layerT r (succ x) m).eqTrans ((col_pow (succ x) r m).eqTrans
-    (.eqTrans ?_ (ppB_at r m x).eqSymm))
-  refine .orE (Common.eqb_zero_or_one (rem m r) zero) ?_ ?_
-  · -- `r ∤ m`: both sides are `1`.
-    have hd : ((eqb (rem m r) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem m r) zero ≐ zero := Prf.hyp0
-    exact ((congrAp2 powF (mul_eq_zero_of_left hd) (.eqRefl _)).eqTrans (pw_zero _)).eqTrans
-      ((congrAdd (.eqRefl _) (mul_eq_zero_of_left hd)).eqTrans (add_zero _)).eqSymm
-  · -- `r ∣ m`: `P^{φ(r)} = 1 + (P^{φ(r)} − 1)`, as `P ≥ 1`.
-    have hd : ((eqb (rem m r) zero ≐ one) :: Γ) ⊢[PRAAx] eqb (rem m r) zero ≐ succ zero := Prf.hyp0
-    exact (congrAp2 powF ((congrMul hd (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _)).eqTrans
-      (e.wk.eqTrans (congrAdd (.eqRefl _) ((one_mul _).eqSymm.eqTrans (congrMul hd.eqSymm (.eqRefl _)))))
+  have h := layerMask_pow (apProd x r) (phi r) (Common.eqb_zero_or_one (rem m r) zero) hA
+  exact (colProdB_at layerT r (succ x) m).eqTrans ((col_pow (succ x) r m).eqTrans
+    (h.andE₂.eqTrans (ppB_at r m x).eqSymm))
 
 /-! ## The first layer -/
 
