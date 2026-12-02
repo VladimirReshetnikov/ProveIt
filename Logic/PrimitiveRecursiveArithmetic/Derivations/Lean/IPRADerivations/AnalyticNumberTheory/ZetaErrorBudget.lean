@@ -33,10 +33,19 @@ theorem pw2_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (pw
 
 /-- `x ≤ 2^L` and `L + c ≤ E` give `x 2^c ≤ 2^E`. -/
 theorem pow_absorb {x L c E : PTm n} (hx : Γ ⊢[PRAAx] le x (pw two L)) (hE : Γ ⊢[PRAAx] le (L + c) E) :
-    Γ ⊢[PRAAx] le (x * pw two c) (pw two E) := by
-  have eadd := natEq (pw_add (Γ := Γ) two L c)
-  have mono := pw2_mono hE
-  ipra_le sl mono + 𝔞 (pw two c) * sl hx with eadd
+    Γ ⊢[PRAAx] le (x * pw two c) (pw two E) :=
+  le_trans (le_congr (.eqRefl _) (pw_add two L c).eqSymm (mul_le_mul_right (pw two c) hx)) (pw2_mono hE)
+
+/-- Multiplying a power of two by four raises its exponent by two. -/
+theorem four_mul_pow_two (a : PTm n) : Γ ⊢[PRAAx] num 4 * pw two a ≐ pw two (succ (succ a)) :=
+  (by ipra_ring : Γ ⊢[PRAAx] num 4 * pw two a ≐ (pw two a * two) * two).eqTrans
+    ((pw_succ two (succ a)).eqTrans (congrMul (pw_succ two a) (.eqRefl _))).eqSymm
+
+/-- Use the least power of two covering the input for a bounded shift of its exponent. -/
+theorem clog_absorb {x p c : PTm n} (h : Γ ⊢[PRAAx] le c (p + num 4)) :
+    Γ ⊢[PRAAx] le (x * pw two c) (pw two (p + clog x + num 4)) :=
+  pow_absorb (clog_spec x).andE₁ (by ipra_le sl h)
+
 
 /-- The parameters of the contract. -/
 abbrev Tp (p B : PTm n) : PTm n := p + clog (fact B) + num 4
@@ -45,16 +54,17 @@ abbrev Dp (p B : PTm n) : PTm n := num 2 * (B + num 2) * pw (Tp p B) B
 abbrev qp (p B : PTm n) : PTm n := p + clog (Tp p B * Dp p B) + num 4
 abbrev rp (p B : PTm n) : PTm n := p + clog (Tp p B) + num 4
 
+/-- The common tail budget for any exponent up to `p + 7`. -/
+theorem tail_bound {p c : PTm n} (B : PTm n) (h : Γ ⊢[PRAAx] le c (p + num 7)) :
+    Γ ⊢[PRAAx] le (two * fact B * pw two c) (pw two (num 2 * Tp p B)) := by
+  have a := pow_absorb (clog_spec (fact B)).andE₁
+    (show Γ ⊢[PRAAx] le (clog (fact B) + succ c) (num 2 * Tp p B) by ipra_le sl h + 𝔞 p + 𝔞 (clog (fact B)))
+  exact le_congr ((congrMul (.eqRefl _) (pw_succ two c)).eqTrans (by ipra_ring)) (.eqRefl _) a
+
 /-- `t > T`: `2 B! 2^{−2T} ≤ 2^{−p−3}`. -/
 theorem err_tail (p B : PTm n) :
-    Γ ⊢[PRAAx] le (num 2 * fact B * pw two (p + num 3)) (pw two (num 2 * Tp p B)) := by
-  have hx := Prf.andE₁ (clog_spec (Γ := Γ) (fact B))
-  have hE : Γ ⊢[PRAAx] le (clog (fact B) + (p + num 4)) (num 2 * Tp p B) := by
-    ipra_le 𝔞 p + 𝔞 (clog (fact B)) + 4
-  have a := pow_absorb hx hE
-  have e := natEq ((congrPw2 (show Γ ⊢[PRAAx] p + num 4 ≐ succ (p + num 3) by ipra_ring)).eqTrans
-    (pw_succ (Γ := Γ) two (p + num 3)))
-  ipra_le sl a with 𝔞 (fact B) * e
+    Γ ⊢[PRAAx] le (num 2 * fact B * pw two (p + num 3)) (pw two (num 2 * Tp p B)) :=
+  tail_bound B (by ipra_le 4)
 
 /-- `n > N`: `4 T^{B+1} 2^{−3(N+1)²} ≤ 2^{−p−3}`. -/
 theorem err_series (p B : PTm n) :
@@ -63,26 +73,24 @@ theorem err_series (p B : PTm n) :
   have hT := Prf.andE₁ (clog_spec (Γ := Γ) (Tp p B))
   have hTB : Γ ⊢[PRAAx] le (pw (Tp p B) (succ B)) (pw two (clog (Tp p B) * succ B)) :=
     le_congr (.eqRefl _) (AnalyticNumberTheory.RSA.pw_mul two (clog (Tp p B)) (succ B)) (pw_le_pw (succ B) hT)
-  have hE : Γ ⊢[PRAAx] le (clog (Tp p B) * succ B + (p + num 5)) (num 3 * (succ (Np p B) * succ (Np p B))) := by
-    ipra_le 2 * (𝔞 p + 𝔞 B * 𝔞 (clog (Tp p B)) + 𝔞 (clog (Tp p B)) + 5) *
-        (𝔞 p + 𝔞 B * 𝔞 (clog (Tp p B)) + 𝔞 (clog (Tp p B)) + 5) +
-      (𝔞 p + 𝔞 B * 𝔞 (clog (Tp p B)) + 𝔞 (clog (Tp p B)) + 5) *
-        (𝔞 p + 𝔞 B * 𝔞 (clog (Tp p B)) + 𝔞 (clog (Tp p B)) + 4)
-  have a := pow_absorb hTB hE
-  have e := natEq ((congrPw2 (show Γ ⊢[PRAAx] p + num 5 ≐ succ (succ (p + num 3)) by
-    ipra_ring)).eqTrans
-      ((pw_succ (Γ := Γ) two (succ (p + num 3))).eqTrans (congrMul (pw_succ (Γ := Γ) two (p + num 3)) (.eqRefl _))))
-  ipra_le sl a with 𝔞 (pw (Tp p B) (succ B)) * e
+  let t := succ (Np p B)
+  have hE : Γ ⊢[PRAAx] le t (num 3 * (t * t)) :=
+    le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left t (Common.one_le_succ _)))
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (by ipra_le 2)))
+  have he : Γ ⊢[PRAAx] clog (Tp p B) * succ B + succ (succ (p + num 3)) ≐ t := by
+    dsimp only [t]
+    ipra_ring
+  have a := pow_absorb hTB (le_congr he.eqSymm (.eqRefl _) hE)
+  exact le_congr ((congrMul (.eqRefl _) (four_mul_pow_two (p + num 3)).eqSymm).eqTrans (by ipra_ring))
+    (.eqRefl _) a
 
 /-- The left-rectangle mesh: `T D 2^{−q} ≤ 2^{−p−3}`. -/
 theorem err_mesh (p B : PTm n) :
-    Γ ⊢[PRAAx] le (Tp p B * Dp p B * pw two (p + num 3)) (pw two (qp p B)) := by
-  have hx := Prf.andE₁ (clog_spec (Γ := Γ) (Tp p B * Dp p B))
-  exact pow_absorb hx (by ipra_le 1)
+    Γ ⊢[PRAAx] le (Tp p B * Dp p B * pw two (p + num 3)) (pw two (qp p B)) :=
+  clog_absorb (by ipra_le 1)
 
 /-- Point evaluation: `T 2^{−r} ≤ 2^{−p−3}`. -/
-theorem err_point (p B : PTm n) : Γ ⊢[PRAAx] le (Tp p B * pw two (p + num 3)) (pw two (rp p B)) := by
-  have hx := Prf.andE₁ (clog_spec (Γ := Γ) (Tp p B))
-  exact pow_absorb hx (by ipra_le 1)
+theorem err_point (p B : PTm n) : Γ ⊢[PRAAx] le (Tp p B * pw two (p + num 3)) (pw two (rp p B)) :=
+  clog_absorb (by ipra_le 1)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ZetaErrorBudget

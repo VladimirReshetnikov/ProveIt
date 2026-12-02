@@ -26,8 +26,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ZetaPrecision
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec le_pow_self sq_le_pow)
-open LeanProofs.IPRA.AnalyticNumberTheory.ZetaErrorBudget (pow_absorb Tp Dp qp rp)
+open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (le_pow_self)
+open LeanProofs.IPRA.AnalyticNumberTheory.ZetaErrorBudget (pow_absorb four_mul_pow_two clog_absorb tail_bound Tp Dp qp rp)
 
 set_option autoImplicit false
 
@@ -35,22 +35,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- "The first error is at most `2^(−p−7)`": `2 B! 2^{p+7} ≤ 2^{2T}`. -/
 theorem err_tail_sharp (p B : PTm n) :
-    Γ ⊢[PRAAx] le (two * fact B * pw two (p + num 7)) (pw two (num 2 * Tp p B)) := by
-  have hx := Prf.andE₁ (clog_spec (Γ := Γ) (fact B))
-  have hE : Γ ⊢[PRAAx] le (clog (fact B) + succ (p + num 7)) (num 2 * Tp p B) := by
-    ipra_le 𝔞 p + 𝔞 (clog (fact B))
-  have a := pow_absorb hx hE
-  have e := natEq (pw_succ (Γ := Γ) two (p + num 7))
-  ipra_le sl a with 𝔞 (fact B) * e
+    Γ ⊢[PRAAx] le (two * fact B * pw two (p + num 7)) (pw two (num 2 * Tp p B)) :=
+  tail_bound B (le_refl _)
 
 /-- "The last two are at most `2^(−p−4)` each" — the mesh: `T D 2^{p+4} ≤ 2^q`. -/
 theorem err_mesh_sharp (p B : PTm n) :
     Γ ⊢[PRAAx] le (Tp p B * Dp p B * pw two (p + num 4)) (pw two (qp p B)) :=
-  pow_absorb (Prf.andE₁ (clog_spec (Γ := Γ) (Tp p B * Dp p B))) (by ipra_le 0)
+  clog_absorb (le_refl _)
 
 /-- … and the point evaluation: `T 2^{p+4} ≤ 2^r`. -/
 theorem err_point_sharp (p B : PTm n) : Γ ⊢[PRAAx] le (Tp p B * pw two (p + num 4)) (pw two (rp p B)) :=
-  pow_absorb (Prf.andE₁ (clog_spec (Γ := Γ) (Tp p B))) (by ipra_le 0)
+  clog_absorb (le_refl _)
 
 /-- One summand of `JHat`: with `v = u + 2U + C + 4`, `C 2^{−v} ≤ 2^{−u−2U−4}`. -/
 theorem summand_exponent (u U C : PTm n) :
@@ -59,11 +54,9 @@ theorem summand_exponent (u U C : PTm n) :
 
 /-- `4A² ≤ 2^{2A+2}`. -/
 theorem four_sq (A : PTm n) : Γ ⊢[PRAAx] le (num 4 * (A * A)) (pw two (succ (succ (A + A)))) := by
-  have s := sq_le_pow (Γ := Γ) A
-  have e1 := natEq (pw_succ (Γ := Γ) two (succ (A + A)))
-  have e2 := natEq (pw_succ (Γ := Γ) two (A + A))
-  have e3 := natEq (pw_add (Γ := Γ) two A A)
-  ipra_le 4 * sl s + 8 * 𝔞 A + 4 with e1 + 2 * e2 + 4 * e3
+  have h := le_pow_self (Γ := Γ) A
+  have e := (congrMul (.eqRefl _) (pw_add (Γ := Γ) two A A).eqSymm).eqTrans (four_mul_pow_two (A + A))
+  exact le_congr (.eqRefl _) e (mul_le_mul_left (num 4) (Common.mul_le_mul h h))
 
 /-- The common xi approximation: with `pJ = w + 4A + 8`, `4A² 2^{−pJ} ≤ 2^{−w}`. -/
 theorem xi_budget (A w : PTm n) :
@@ -74,11 +67,7 @@ theorem xi_budget (A w : PTm n) :
 factor `2^{8A+5}` is at most `2^{−w−4}`. -/
 theorem factor_budget (A w : PTm n) :
     Γ ⊢[PRAAx] le (num 4 * A * pw two (num 8 * A + num 5 + (w + num 4))) (pw two (w + num 16 * A + num 30)) := by
-  have hA := le_pow_self (Γ := Γ) A
-  have e1 := natEq (pw_succ (Γ := Γ) two (succ A))
-  have e2 := natEq (pw_succ (Γ := Γ) two A)
-  have hx : Γ ⊢[PRAAx] le (num 4 * A) (pw two (succ (succ A))) := by
-    ipra_le 4 * sl hA with e1 + 2 * e2
+  have hx := le_congr (.eqRefl _) (four_mul_pow_two A) (mul_le_mul_left (num 4) (le_pow_self (Γ := Γ) A))
   exact pow_absorb hx (by ipra_le 7 * 𝔞 A + 19)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ZetaPrecision
