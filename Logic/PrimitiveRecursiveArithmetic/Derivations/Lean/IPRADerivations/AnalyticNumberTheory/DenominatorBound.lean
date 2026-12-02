@@ -39,7 +39,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrSg congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (shift_mul')
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiPower (pow_point phi_mul_pow_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (lpf_two K_split cof_pos cof_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (lpf_two K_split cof_pos factor_zero_step)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_le le_quo_of_mul_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (le_zero_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.FiniteSieve (finite_sieve)
@@ -221,30 +221,25 @@ theorem of_viol {K A B : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
 
 theorem fac_step {K y : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF wB) K y ≐ zero) :
     Γ ⊢[PRAAx] sg K * sg (monus (phi K * Hq one (fstT y) (sndT y)) (K * Hq K (fstT y) (sndT y))) ≐ zero := by
-  refine .orE (zero_or_succ K) ?_ ?_
-  · exact zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _
-  · let C : List (Fm PTm n) := (K ≐ succ (pred K)) :: Γ
-    have hKp : C ⊢[PRAAx] K ≐ succ (pred K) := Prf.hyp0
-    refine .orE (eq_or_ne K one) ?_ ?_
-    · have e1 : ((K ≐ one) :: C) ⊢[PRAAx] K ≐ one := Prf.hyp0
-      refine viol_of (le_congr ?_ ?_ (le_refl (one * Hq one (fstT y) (sndT y))))
-      · exact congrMul (phi_one.eqSymm.eqTrans (congrAp2 (sumF totBody) e1.eqSymm e1.eqSymm)) (.eqRefl _)
-      · exact congrMul e1.eqSymm (congrAp2 (sumF hqB) (.eqRefl _) (congrPairT e1.eqSymm (.eqRefl _)))
-    · let E : List (Fm PTm n) := neg (K ≐ one) :: C
-      have hK : E ⊢[PRAAx] le two K := CoprimeModulus.two_le_of_ne (Common.one_le_of_pos hKp.wk) Prf.hyp0
-      have hp := Prf.andE₁ (lpf_two hK)
-      have mpos := cof_pos hK
-      have z := sum_zero_elim wB ih.wk.wk (cof_lt hK)
-      rw [inst2_w] at z
-      have ihm := of_viol mpos z
-      have eK := K_split hK
-      have core : E ⊢[PRAAx] le (phi (lpf K * quo K (lpf K)) * Hq one (fstT y) (sndT y))
-          ((lpf K * quo K (lpf K)) * Hq (lpf K * quo K (lpf K)) (fstT y) (sndT y)) := by
-        refine .orE (eq_or_ne (rem (quo K (lpf K)) (lpf K)) zero) ?_ ?_
-        · exact step_dvd hp.wk mpos.wk Prf.hyp0 ihm.wk
-        · exact step_coprime hp.wk mpos.wk Prf.hyp0 ihm.wk
-      exact viol_of (le_congr (congrMul (congrAp2 (sumF totBody) eK.eqSymm eK.eqSymm) (.eqRefl _))
-        (congrMul eK.eqSymm (congrAp2 (sumF hqB) (.eqRefl _) (congrPairT eK.eqSymm (.eqRefl _)))) core)
+  rw [← inst2_w]
+  refine factor_zero_step wB ih ?_ ?_ ?_
+  · rw [inst2_w]
+    exact zero_mul_l sg_zero _
+  · rw [inst2_w]
+    exact viol_of (le_congr (congrMul phi_one.eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _))
+  · intro Δ hK z
+    rw [inst2_w] at z ⊢
+    have hp := (lpf_two hK).andE₁
+    have mpos := cof_pos hK
+    have ihm := of_viol mpos z
+    have eK := K_split hK
+    have core : Δ ⊢[PRAAx] le (phi (lpf K * quo K (lpf K)) * Hq one (fstT y) (sndT y))
+        ((lpf K * quo K (lpf K)) * Hq (lpf K * quo K (lpf K)) (fstT y) (sndT y)) := by
+      refine .orE (eq_or_ne (rem (quo K (lpf K)) (lpf K)) zero) ?_ ?_
+      · exact step_dvd hp.wk mpos.wk Prf.hyp0 ihm.wk
+      · exact step_coprime hp.wk mpos.wk Prf.hyp0 ihm.wk
+    exact viol_of (le_congr (congrMul (congrAp2 (sumF totBody) eK.eqSymm eK.eqSymm) (.eqRefl _))
+      (congrMul eK.eqSymm (congrAp2 (sumF hqB) (.eqRefl _) (congrPairT eK.eqSymm (.eqRefl _)))) core)
 
 theorem Hq_proj (a F N : PTm n) :
     Γ ⊢[PRAAx] Hq a (fstT (pairT F N)) (sndT (pairT F N)) ≐ Hq a F N :=

@@ -133,6 +133,20 @@ end Peel
 
 /-! ## The strong induction -/
 
+/-- A vanishing prefix supplies the cofactor case of strong induction, with base cases at `0` and `1`. -/
+theorem factor_zero_step (v : PTm 2) {K y : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF v) K y ≐ zero)
+    (hzero : Γ ⊢[PRAAx] inst2 v zero y ≐ zero) (hone : Γ ⊢[PRAAx] inst2 v one y ≐ zero)
+    (step : ∀ {Δ : List (Fm PTm n)}, (Δ ⊢[PRAAx] le two K) →
+      (Δ ⊢[PRAAx] inst2 v (quo K (lpf K)) y ≐ zero) → (Δ ⊢[PRAAx] inst2 v K y ≐ zero)) :
+    Γ ⊢[PRAAx] inst2 v K y ≐ zero := by
+  refine .orE (zero_or_succ K) ?_ ?_
+  · exact (congrInst2 v Prf.hyp0 (.eqRefl _)).eqTrans hzero.wk
+  · refine .orE (lt_or_le one K) ?_ ?_
+    · exact step Prf.hyp0 (sum_zero_elim v ih.wk.wk (cof_lt Prf.hyp0))
+    · have eq : (le K one :: (K ≐ succ (pred K)) :: Γ) ⊢[PRAAx] K ≐ one :=
+        le_antisymm Prf.hyp0 (Common.one_le_of_pos Prf.hyp1)
+      exact (congrInst2 v eq (.eqRefl _)).eqTrans hone.wk.wk
+
 /-- The violation `sg(m) · sg(A(m+1)^m mod m)`. -/
 abbrev vB : PTm 2 := sg (var 0) * sg (rem (pw (A (succ (var 0))) (var 0)) (var 0))
 
@@ -148,21 +162,15 @@ theorem viol_of {m : PTm n} (h : Γ ⊢[PRAAx] dvd m (pw (A (succ m)) m)) :
 
 private theorem sm_step_at {K x : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K x ≐ zero) :
     Γ ⊢[PRAAx] sg K * sg (rem (pw (A (succ K)) K) K) ≐ zero := by
-  refine .orE (zero_or_succ K) ?_ ?_
-  · exact mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero)
-  · refine .orE (zero_or_succ (pred K)) ?_ ?_
-    · -- `K = 1`.
-      have e1 : ((pred K ≐ zero) :: (K ≐ succ (pred K)) :: Γ) ⊢[PRAAx] K ≐ one :=
-        Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-      refine viol_of (dvd_congr_left e1.eqSymm (dvd_of_eq' (Common.succ_pos _)
-        (w := pw (A (succ K)) K) (one_mul _).eqSymm))
-    · -- `K ≥ 2`.
-      have hK : ((pred K ≐ succ (pred (pred K))) :: (K ≐ succ (pred K)) :: Γ) ⊢[PRAAx] le two K := by
-        refine le_of_eq_add (d := pred (pred K)) (Prf.hyp1.eqTrans ((congrSucc Prf.hyp0).eqTrans ?_))
-        ipra_ring
-      have z := sum_zero_elim vB ih.wk.wk (cof_lt hK)
-      rw [inst2_v] at z
-      exact viol_of (sm_core hK (of_viol (cof_pos hK) z))
+  rw [← inst2_v]
+  refine factor_zero_step vB ih ?_ ?_ ?_
+  · rw [inst2_v]
+    exact mul_eq_zero_of_left sg_zero
+  · rw [inst2_v]
+    exact viol_of (dvd_of_eq' Common.one_pos (w := pw (A (succ one)) one) (one_mul _).eqSymm)
+  · intro Δ hK z
+    rw [inst2_v] at z ⊢
+    exact viol_of (sm_core hK (of_viol (cof_pos hK) z))
 
 theorem sm_step {K : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K zero ≐ zero) :
     Γ ⊢[PRAAx] sg K * sg (rem (pw (A (succ K)) K) K) ≐ zero :=

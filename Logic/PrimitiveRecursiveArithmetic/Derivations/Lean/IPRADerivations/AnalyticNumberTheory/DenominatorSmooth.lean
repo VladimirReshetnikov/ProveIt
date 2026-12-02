@@ -29,7 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
-open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base_exp prod_prefix_dvd K_eq lpf_two K_split cof_pos cof_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (pw_dvd_base_exp prod_prefix_dvd K_eq lpf_two K_split cof_pos cof_lt factor_zero_step)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors (sz_alg)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (Sm gB par g_at term term_pos le_zero_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep (Gs)
@@ -127,22 +127,20 @@ theorem two_alg {K P Q : PTm n} (h1 : Γ ⊢[PRAAx] K ≐ succ P) (h2 : Γ ⊢[P
 
 theorem sm_step {K q : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K q ≐ zero) :
     Γ ⊢[PRAAx] sg K * (eqb (gcd K q) one * sg (rem (pw (Aq K q) K) K)) ≐ zero := by
-  refine coprime_term_orE (m := K) (q := q) (X := sg (rem (pw (Aq K q) K) K)) Prf.hyp0 ?_
-  let C : List (Fm PTm n) := (gcd K q ≐ one) :: (K ≐ succ (pred K)) :: Γ
-  have hc : C ⊢[PRAAx] gcd K q ≐ one := Prf.hyp0
-  have hm : C ⊢[PRAAx] K ≐ succ (pred K) := Prf.hyp1
-  refine .orE (eq_or_ne K one) ?_ ?_
-  · exact viol_of (dvd_congr_left Prf.hyp0.eqSymm (dvd_of_eq' Common.one_pos
-      (w := pw (Aq K q) K) (one_mul _).eqSymm))
-  · let E : List (Fm PTm n) := neg (K ≐ one) :: C
-    have hK : E ⊢[PRAAx] le two K := CoprimeModulus.two_le_of_ne (Common.one_le_of_pos hm.wk) Prf.hyp0
-    have mpos := cof_pos hK
-    have z := sum_zero_elim vB ih.wk.wk.wk (cof_lt hK)
-    rw [inst2_v] at z
-    have dmK : E ⊢[PRAAx] dvd (quo K (lpf K)) K :=
-      dvd_of_eq' mpos ((K_split hK).eqTrans (mul_comm _ _))
-    have hcm := coprime_dvd_left mpos dmK hc.wk
-    exact viol_of (sm_core hK hc.wk (of_viol mpos hcm z))
+  rw [← inst2_v]
+  refine factor_zero_step vB ih ?_ ?_ ?_
+  · rw [inst2_v]
+    exact mul_eq_zero_of_left sg_zero
+  · rw [inst2_v]
+    exact viol_of (dvd_of_eq' Common.one_pos (w := pw (Aq one q) one) (one_mul _).eqSymm)
+  · intro Δ hK z
+    rw [inst2_v] at z ⊢
+    refine .orE (eq_or_ne (gcd K q) one) ?_ ?_
+    · have hc : ((gcd K q ≐ one) :: Δ) ⊢[PRAAx] gcd K q ≐ one := Prf.hyp0
+      have mpos := cof_pos (hK.wk (ψ := gcd K q ≐ one))
+      have dmK := dvd_of_eq' mpos ((K_split hK.wk).eqTrans (mul_comm _ _))
+      exact viol_of (sm_core hK.wk hc (of_viol mpos (coprime_dvd_left mpos dmK hc) z.wk))
+    · exact mul_eq_zero_of_right (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0))
 
 /-- **Every `m ≥ 1` coprime to `q` divides `A_q(m)^m`**. -/
 theorem smooth_coprime {m q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hc : Γ ⊢[PRAAx] gcd m q ≐ one) :
