@@ -65,29 +65,17 @@ theorem pos_comb {S S1 T M : PTm n} (E : Γ ⊢[PRAAx] S ≐ S1 + T) (F : Γ ⊢
 
 /-- `Σ_{m<X} [1 ≤ m < Z] ≤ Z − 1`. -/
 theorem count_pos (X Z : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF lowP) X Z) (pred Z) := by
-  refine .orE (zero_or_succ X) ?_ ?_
-  · exact zero_le_of ((congrAp2 (sumF lowP) Prf.hyp0 (.eqRefl _)).eqTrans (sum_zero _ _))
-  · let C : List (Fm PTm n) := (X ≐ succ (pred X)) :: Γ
-    have e : C ⊢[PRAAx] X ≐ one + pred X :=
-      Prf.hyp0.eqTrans (by ipra_ring)
-    have E := (congrAp2 (sumF lowP) e (.eqRefl Z)).eqTrans (sum_split lowP one (pred X) Z)
-    have F : C ⊢[PRAAx] ap2 (sumF lowP) one Z ≐ zero := by
-      refine (sum_singleton lowP Z).eqTrans ?_
-      rw [inst2_lowP]
-      exact zero_mul_l sg_zero _
-    have T : C ⊢[PRAAx] le (ap2 (sumF (offB lowP)) (pred X) (pairT one Z)) (ap2 (sumF lowB) (pred X) (pred Z)) := by
-      refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-      have s1 : Syn.shift (pairT one Z) = pairT one (Syn.shift Z) := by simp [Syn.shift]
-      have s2 : Syn.shift (pred Z) = pred (Syn.shift Z) := by simp [Syn.shift]
-      rw [s1, s2, inst2_offB, inst2_lowB]
-      have a1 : (lt (var 0) (Syn.shift (pred X)) :: C.map Fm.shift) ⊢[PRAAx]
-          fstT (pairT one (Syn.shift Z)) + var 0 ≐ succ (var 0) :=
-        (congrAdd (fst_pair _ _) (.eqRefl _)).eqTrans (by ipra_ring)
-      have a2 := congrInst2 lowP a1 (snd_pair (Γ := lt (var 0) (Syn.shift (pred X)) :: C.map Fm.shift)
-        one (Syn.shift Z))
-      rw [inst2_lowP (succ (var 0)) (Syn.shift Z)] at a2
-      exact le_congr a2.eqSymm (.eqRefl _) (lowP_succ _ _)
-    exact pos_comb E F (le_trans T (count_below (pred X) (pred Z)))
+  have initial : Γ ⊢[PRAAx] inst2 lowP zero Z ≐ zero := by
+    rw [inst2_lowP]
+    exact zero_mul_l sg_zero _
+  have extended : Γ ⊢[PRAAx] le (ap2 (sumF lowP) X Z) (ap2 (sumF lowP) (succ X) Z) :=
+    le_congr (.eqRefl _) (sum_succ' lowP X Z).eqSymm (le_add_right _ _)
+  have shifted : Γ ⊢[PRAAx] le (ap2 (sumF (shiftBody lowP)) X Z) (ap2 (sumF lowB) X (pred Z)) := by
+    refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
+    rw [inst2_shiftBody, inst2_lowP, inst2_lowB, show Syn.shift (pred Z) = pred (Syn.shift Z) by simp [Syn.shift]]
+    exact lowP_succ _ _
+  exact le_trans extended
+    (pos_comb (sum_shift lowP X Z) initial (le_trans shifted (count_below X (pred Z))))
 
 /-! ## The pointwise bound -/
 

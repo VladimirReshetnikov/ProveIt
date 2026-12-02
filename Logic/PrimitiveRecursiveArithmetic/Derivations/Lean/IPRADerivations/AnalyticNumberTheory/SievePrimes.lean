@@ -86,23 +86,10 @@ theorem low_le (N Z : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF lowB) N Z) N := by
 theorem count_below (X Z : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF lowB) X Z) Z := by
   refine .orE (le_total X Z) ?_ ?_
   · exact le_trans (low_le X Z) Prf.hyp0
-  · have hX : (le Z X :: Γ) ⊢[PRAAx] X ≐ Z + monus X Z := eq_add_of_le Prf.hyp0
-    have sp := sum_split (Γ := le Z X :: Γ) lowB Z (monus X Z) Z
-    have tail : (le Z X :: Γ) ⊢[PRAAx] ap2 (sumF (offB lowB)) (monus X Z) (pairT Z Z) ≐ zero := by
-      refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-      rw [inst2_offB, inst2_lowB, shift_pairT]
-      have f1 := fst_pair (Γ := lt (var 0) (Syn.shift (monus X Z)) :: (le Z X :: Γ).map Fm.shift)
-        (Syn.shift Z) (Syn.shift Z)
-      have s1 := snd_pair (Γ := lt (var 0) (Syn.shift (monus X Z)) :: (le Z X :: Γ).map Fm.shift)
-        (Syn.shift Z) (Syn.shift Z)
-      have m0 : (lt (var 0) (Syn.shift (monus X Z)) :: (le Z X :: Γ).map Fm.shift) ⊢[PRAAx]
-          monus (sndT (pairT (Syn.shift Z) (Syn.shift Z))) (fstT (pairT (Syn.shift Z) (Syn.shift Z)) + var 0) ≐
-            zero :=
-        (congrMonus s1 (congrAdd f1 (.eqRefl _))).eqTrans (le_add_right (Syn.shift Z) (var 0))
-      exact (congrSg m0).eqTrans sg_zero
-    have e : (le Z X :: Γ) ⊢[PRAAx] ap2 (sumF lowB) X Z ≐ ap2 (sumF lowB) Z Z :=
-      (congrAp2 (sumF lowB) hX (.eqRefl _)).eqTrans (sp.eqTrans ((congrAdd (.eqRefl _) tail).eqTrans (add_zero _)))
-    exact le_congr e.eqSymm (.eqRefl _) (low_le Z Z)
+  · have cut := sum_cut_at (Γ := le Z X :: Γ) lowB (M := Z) (N := X) (x := Z) Prf.hyp0 (.allI (by
+      rw [inst2_lowB]
+      exact (congrSg (le_add_right _ _)).eqTrans sg_zero))
+    exact le_congr cut.eqSymm (.eqRefl _) (low_le Z Z)
 
 /-! ## The pointwise bound -/
 
