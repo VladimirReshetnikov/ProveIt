@@ -76,27 +76,22 @@ theorem bit_alg {A B p : PTm n} (e : Γ ⊢[PRAAx] A ≐ B + succ p) : Γ ⊢[PR
 
 /-- `[A ≠ B] + B ≤ A` for `B ≤ A`. -/
 theorem bit_le {A B : PTm n} (h : Γ ⊢[PRAAx] le B A) : Γ ⊢[PRAAx] le (sg (monus A B) + B) A := by
-  have eA := eq_add_of_le h
-  refine .orE (zero_or_succ (monus A B)) ?_ ?_
-  · have h0 : ((monus A B ≐ zero) :: Γ) ⊢[PRAAx] monus A B ≐ zero := Prf.hyp0
-    exact le_congr ((zero_add B).eqSymm.eqTrans (congrAdd ((congrSg h0).eqTrans sg_zero).eqSymm (.eqRefl _)))
-      (.eqRefl _) h.wk
-  · have hs : ((monus A B ≐ succ (pred (monus A B))) :: Γ) ⊢[PRAAx] monus A B ≐ succ (pred (monus A B)) :=
-      Prf.hyp0
-    have s1 := (congrSg hs).eqTrans (sg_succ _)
-    exact le_congr (congrAdd s1.eqSymm (.eqRefl _)) (.eqRefl _)
-      (le_of_eq_add (bit_alg (eA.wk.eqTrans (congrAdd (.eqRefl _) hs))))
+  let d := monus A B
+  have small : Γ ⊢[PRAAx] le (sg d) d :=
+    .orE (zero_or_succ d)
+      (le_congr ((congrSg Prf.hyp0).eqTrans sg_zero).eqSymm Prf.hyp0.eqSymm (le_refl zero))
+      (le_trans (Common.sg_le_one _) (Common.one_le_of_pos Prf.hyp0))
+  exact le_congr (.eqRefl _) ((add_comm _ _).eqTrans (eq_add_of_le h).eqSymm) (add_le_add₂ small (le_refl B))
+
+private theorem quotient_change_le (i N : PTm n) : Γ ⊢[PRAAx]
+    le (inst2 chB i N + quo N (succ (succ i))) (quo N (succ i)) := by
+  rw [inst2_chB]
+  exact bit_le (quo_anti (succ_pos i) (le_succ_self (succ i)))
 
 /-- A change lowers the quotient: `D(x + 1) + ⌊N/(x + 2)⌋ ≤ D(x) + ⌊N/(x + 1)⌋`. -/
 theorem step_le (x N : PTm n) :
     Γ ⊢[PRAAx] le (Dc (succ x) N + quo N (succ (succ x))) (Dc x N + quo N (succ x)) := by
-  have ss := sum_succ' (Γ := Γ) chB x N
-  rw [inst2_chB] at ss
-  have e := natEq ss
-  have hBA : Γ ⊢[PRAAx] le (quo N (succ (succ x))) (quo N (succ x)) :=
-    quo_anti (succ_pos x) (le_succ_self (succ x))
-  have b := bit_le hBA
-  ipra_le sl b with -e
+  ipra_le sl (quotient_change_le (Γ := Γ) x N) with -natEq (sum_succ' (Γ := Γ) chB x N)
 
 /-- Variables: `0 = k`, `1 = s`, `2 = N`. -/
 abbrev teleF : Fm PTm 3 :=
@@ -108,19 +103,26 @@ theorem tele_congr {x x' s N : PTm n} (e : Γ ⊢[PRAAx] x ≐ x')
     Γ ⊢[PRAAx] le (Dc x' N + quo N (succ x')) (Dc s N + quo N (succ s)) :=
   le_congr (congrAdd (congrAp2 (sumF chB) e (.eqRefl _)) (congrAp2 quoF (.eqRefl _) (congrSucc e))) (.eqRefl _) h
 
-theorem tele_open : ([] : List (Fm PTm 3)) ⊢[PRAAx] teleF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact tele_congr (add_zero (var 0)).eqSymm (le_refl _)
-  · exact tele_congr (add_succ (var 1) (var 0)).eqSymm
-      (le_trans (step_le (var 1 + var 0) (var 2)) (Prf.hyp0 (Γ := []) (φ := teleF)))
+private abbrev quotientBody : PTm 2 := quo (var 1) (succ (var 0))
+
+private theorem quotient_at (i s N : PTm n) :
+    Γ ⊢[PRAAx] inst2 (offB quotientBody) i (pairT s N) ≐ quo N (succ (s + i)) :=
+  by simpa [quotientBody, inst2] using (inst2_offB_pair (Γ := Γ) quotientBody i s N)
 
 /-- `D(s + k) + ⌊N/(s + k + 1)⌋ ≤ D(s) + ⌊N/(s + 1)⌋`. -/
 theorem tele (k s N : PTm n) :
     Γ ⊢[PRAAx] le (Dc (s + k) N + quo N (succ (s + k))) (Dc s N + quo N (succ s)) := by
-  have i := inst (Γ := Γ) tele_open (![k, s, N] : Fin 3 → PTm n)
-  simp only [teleF, subst_le, subst_ap2, PTm.subst_add, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_succ] at i
-  exact i
+  have suffix := sum_le_of_decrease (Γ := Γ) (offB chB) (offB quotientBody) k (pairT s N) (.allI (.impI (by
+    rw [shift_pairT]
+    refine le_congr (congrAdd (inst2_offB_pair chB _ _ _) ?_).eqSymm
+      (quotient_at _ _ _).eqSymm (quotient_change_le _ _)
+    exact (quotient_at _ _ _).eqTrans (congrAp2 quoF (.eqRefl _) (congrSucc (add_succ _ _))))))
+  have first := (quotient_at (Γ := Γ) zero s N).eqTrans (congrAp2 quoF (.eqRefl _) (congrSucc (add_zero _)))
+  ipra_le sl suffix with natEq (sum_split (Γ := Γ) chB s k N) -
+    natEq (quotient_at (Γ := Γ) k s N) + natEq first
+
+theorem tele_open : ([] : List (Fm PTm 3)) ⊢[PRAAx] teleF :=
+  tele (var 0) (var 1) (var 2)
 
 theorem sq_succ (s : PTm n) : Γ ⊢[PRAAx] (s + one) * (s + one) ≐ succ s * succ s := by
   ipra_ring

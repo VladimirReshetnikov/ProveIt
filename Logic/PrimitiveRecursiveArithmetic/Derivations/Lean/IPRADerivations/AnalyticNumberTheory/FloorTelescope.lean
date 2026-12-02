@@ -69,16 +69,14 @@ theorem inst2_qB (j x : PTm n) : inst2 qB j x = quo x (succ j * succ j) := by si
 /-- `Σ_{j≤k+1} ⌊x/j²⌋ ≤ 2x`. -/
 theorem floor_square_sum (k x : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF qB) (succ k) x) (two * x) := by
   let g : PTm 2 := quo (var 1) (succ (var 0))
-  have compared := sum_le_params (Γ := Γ) (addBody (shiftBody qB) (shiftBody g)) g x x k
-    (.allI (.impI (by
-      rw [inst2_addBody, inst2_shiftBody, inst2_shiftBody, inst2_qB]
-      simpa [g, inst2] using floor_step (Syn.shift x) (Common.succ_pos (var 0)))))
-  have h := le_congr (sum_add (shiftBody qB) (shiftBody g) k x) (.eqRefl _) compared
+  have h := sum_le_of_decrease (Γ := Γ) (shiftBody qB) g k x (.allI (.impI (by
+    rw [inst2_shiftBody, inst2_qB]
+    simpa [g, inst2] using floor_step (Syn.shift x) (Common.succ_pos (var 0)))))
   have first : Γ ⊢[PRAAx] inst2 g zero x ≐ x := by simpa [g, inst2] using quo_one' (Γ := Γ) x
   have qFirst := (congrAp2 quoF (.eqRefl x) (one_mul (Γ := Γ) one)).eqTrans (quo_one' x)
   have sumWithFirst := sum_shift (Γ := Γ) qB k x
   rw [inst2_qB] at sumWithFirst
   ipra_le sl h + sl (zero_le (Γ := Γ) (inst2 g k x)) with
-    natEq sumWithFirst + natEq qFirst + natEq first - natEq (sum_shift_balance (Γ := Γ) g k x)
+    natEq sumWithFirst + natEq qFirst + natEq first
 
 end LeanProofs.IPRA.AnalyticNumberTheory.FloorTelescope

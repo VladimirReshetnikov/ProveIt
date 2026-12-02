@@ -41,6 +41,19 @@ theorem sum_le_params (f g : PTm 2) (x y N : PTm n)
         (add_le_add₂ Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))
   simpa [P] using atBound
 
+/-- Sum `f(i) + g(i + 1) ≤ g(i)` to obtain `∑ f(i) + g(N) ≤ g(0)`. -/
+theorem sum_le_of_decrease (f g : PTm 2) (N x : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (inst2 f (var 0) (Syn.shift x) + inst2 g (succ (var 0)) (Syn.shift x))
+        (inst2 g (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] le (ap2 (sumF f) N x + inst2 g N x) (inst2 g zero x) := by
+  have compared := sum_le_params (addBody f (shiftBody g)) g x x N (.allI (.impI (by
+    rw [inst2_addBody, inst2_shiftBody]
+    exact .impE h.allOpen.wk Prf.hyp0)))
+  refine le_of_eq_add (d := monus (ap2 (sumF g) N x) (ap2 (sumF (addBody f (shiftBody g))) N x)) ?_
+  ipra_lc natEq (sum_shift_balance (Γ := Γ) g N x) + natEq (eq_add_of_le compared) +
+    natEq (sum_add (Γ := Γ) f (shiftBody g) N x)
+
 /-- Summing the constant body that reads its parameter gives the length times that parameter. -/
 theorem sum_const_param (N L : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (var 1 : PTm 2)) N L ≐ N * L := by
   have all : Γ ⊢[PRAAx] Fm.all
