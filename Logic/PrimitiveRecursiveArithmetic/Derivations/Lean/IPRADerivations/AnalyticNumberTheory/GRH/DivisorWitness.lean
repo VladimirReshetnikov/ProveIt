@@ -70,7 +70,6 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] P := Prf.hyp1
     have hM : Δ ⊢[PRAAx] le (witAt body (var 0) ws) (var 0) := .andE₁ ih
-    have recM := agg_max_succ (Γ := Δ) (witBody body) (var 0) ws
     have recS := agg_any_succ (Γ := Δ) body (var 0) ws
     have rw0 := readWit (Γ := Δ) body (var 0) ws
     refine .orE (zero_or_succ (bodyAt body (var 0) ws)) ?_ ?_
@@ -79,11 +78,8 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       have hb : Δ0 ⊢[PRAAx] bodyAt body (var 0) ws ≐ zero := Prf.hyp0
       have hsg : Δ0 ⊢[PRAAx] sg (bodyAt body (var 0) ws) ≐ zero :=
         (Common.congrSg hb).eqTrans sg_zero
-      have eM : Δ0 ⊢[PRAAx] witAt body (succ (var 0)) ws ≐ witAt body (var 0) ws := by
-        refine recM.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus (rw0.wk.eqTrans
-          (mul_eq_zero_of_right hsg)) (.eqRefl _))).eqTrans ?_
-        exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (add_zero _)
+      have eM := agg_max_succ_of_zero (witBody body) (var 0) ws
+        (rw0.wk.eqTrans (mul_eq_zero_of_right hsg))
       have eS : Δ0 ⊢[PRAAx] aggAt .someBit body (succ (var 0)) ws ≐ sg (aggAt .someBit body (var 0) ws) :=
         recS.wk.eqTrans (Common.congrSg (add_eq_of_right_zero hb))
       refine .andI (le_congr eM.eqSymm (.eqRefl _) (le_trans hM.wk (le_succ_self _))) (.impI ?_)
@@ -99,11 +95,8 @@ theorem any_elim {name : String} (body : E (name :: ctx)) (w : Fin ctx.length �
       have hb : Δ1 ⊢[PRAAx] bodyAt body (var 0) ws ≐ succ (pred (bodyAt body (var 0) ws)) := Prf.hyp0
       have hsg : Δ1 ⊢[PRAAx] sg (bodyAt body (var 0) ws) ≐ succ zero :=
         (Common.congrSg hb).eqTrans (sg_succ _)
-      have eM : Δ1 ⊢[PRAAx] witAt body (succ (var 0)) ws ≐ var 0 := by
-        refine recM.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus (rw0.wk.eqTrans ((congrMul (.eqRefl _) hsg).eqTrans (Common.mul_one_right _)))
-          (.eqRefl _))).eqTrans ?_
-        exact (eq_add_of_le hM.wk).eqSymm
+      have entry := rw0.wk.eqTrans ((congrMul (.eqRefl _) hsg).eqTrans (Common.mul_one_right _))
+      have eM := agg_max_succ_of_le (witBody body) (var 0) ws entry hM.wk
       refine .andI (le_congr eM.eqSymm (.eqRefl _) (le_succ_self _)) (.impI (.andI ?_ ?_))
       · exact lt_congr eM.wk.eqSymm (.eqRefl _) (le_refl _)
       · exact le_congr (.eqRefl _) (bodyAt_congr body ws eM.wk).eqSymm

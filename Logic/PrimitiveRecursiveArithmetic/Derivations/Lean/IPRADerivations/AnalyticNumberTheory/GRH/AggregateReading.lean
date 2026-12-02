@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ExcessReading
 import IPRADerivations.Core.Signum
 import IPRADerivations.Core.Powers
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.CommonLemmas
 
 /-!
 # GRH in iPRA, step 3: bounded aggregates and tests of the packet language, read in iPRA
@@ -152,13 +153,8 @@ theorem weighted_select_right {a b X Y : PTm k} (ha : Γ ⊢[PRAAx] a ≐ zero) 
 theorem leBit_of_le {x y : PTm k} (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] leBit x y ≐ succ zero :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)
 
-theorem leBit_of_lt {x y : PTm k} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] leBit x y ≐ zero := by
-  -- `x = (y + 1) + d`, so `x ∸ y = d + 1` and `1 ∸ (d + 1) = 0`.
-  have e : Γ ⊢[PRAAx] x ≐ succ (monus x (succ y)) + y :=
-    (eq_add_of_le h).eqTrans (by ipra_ring)
-  have m : Γ ⊢[PRAAx] monus x y ≐ succ (monus x (succ y)) :=
-    (congrMonus e (.eqRefl y)).eqTrans (add_monus _ _)
-  exact (congrMonus (.eqRefl _) m).eqTrans ((succ_monus_succ _ _).eqTrans (zero_monus _))
+theorem leBit_of_lt {x y : PTm k} (h : Γ ⊢[PRAAx] lt y x) : Γ ⊢[PRAAx] leBit x y ≐ zero :=
+  Common.one_le_monus_of_lt y x h
 
 /-- A positive comparison bit gives the comparison itself. -/
 theorem le_of_leBit_pos {x y : PTm k} (h : Γ ⊢[PRAAx] le (succ zero) (leBit x y)) :
@@ -344,6 +340,21 @@ theorem agg_max_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : F
       aggAt .maximum body j w + monus (bodyAt body j w) (aggAt .maximum body j w) := by
   refine (PRA.precSucc _ _ j w).eqTrans ((readAggBinary maxR _ j _ w).eqTrans (maxCore _))
 
+/-- A zero entry leaves the running maximum unchanged. -/
+theorem agg_max_succ_of_zero {name : String} (body : E (name :: ctx)) (j : PTm k)
+    (w : Fin ctx.length → PTm k) (h : Γ ⊢[PRAAx] bodyAt body j w ≐ zero) :
+    Γ ⊢[PRAAx] aggAt .maximum body (succ j) w ≐ aggAt .maximum body j w :=
+  (agg_max_succ body j w).eqTrans
+    ((congrAdd (.eqRefl _) ((congrMonus h (.eqRefl _)).eqTrans (zero_monus _))).eqTrans (add_zero _))
+
+/-- An entry at least as large as the running maximum becomes the next maximum. -/
+theorem agg_max_succ_of_le {name : String} (body : E (name :: ctx)) (j : PTm k)
+    (w : Fin ctx.length → PTm k) {v : PTm k} (hv : Γ ⊢[PRAAx] bodyAt body j w ≐ v)
+    (h : Γ ⊢[PRAAx] le (aggAt .maximum body j w) v) :
+    Γ ⊢[PRAAx] aggAt .maximum body (succ j) w ≐ v :=
+  (agg_max_succ body j w).eqTrans
+    ((congrAdd (.eqRefl _) (congrMonus hv (.eqRefl _))).eqTrans (eq_add_of_le h).eqSymm)
+
 theorem agg_any_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : Fin ctx.length → PTm k) :
     Γ ⊢[PRAAx] aggAt .someBit body (succ j) w ≐ sg (aggAt .someBit body j w + bodyAt body j w) := by
   refine (PRA.precSucc _ _ j w).eqTrans ((readUnaryApp clipR _ _ ?_).eqTrans (clip_eq_sg _))
@@ -383,10 +394,7 @@ theorem agg_max_threshold {m : Nat} {name : String} (b : E (name :: ctx)) (w : F
     refine qfIndUpTo J (P := P) ⟨le_QF _ _, lt_QF _ _, le_QF _ _, lt_QF _ _⟩ ?_ ?_
     · simp only [P, M, j, ws, ps, maxThresholdSpec, Fm.subst_and, Fm.subst_or, subst_le, subst_lt,
         subst_counter_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have hZ := agg_zero_maximum (Γ := Γ) b w
-      have hM := (agg_max_succ b zero w).eqTrans
-        ((congrAdd hZ (congrMonus hb0 hZ)).eqTrans
-          ((congrAdd (.eqRefl _) (zero_monus _)).eqTrans (zero_add _)))
+      have hM := (agg_max_succ_of_zero b zero w hb0).eqTrans (agg_zero_maximum b w)
       exact .andI (le_congr (threshold_congr f p hM).eqSymm (.eqRefl _) h0)
         (.andI (lt_congr hM.eqSymm (.eqRefl _) (le_refl _))
           (.orI₁ (le_congr (.eqRefl _) (congrSucc hM).eqSymm (le_refl _))))
@@ -398,13 +406,11 @@ theorem agg_max_threshold {m : Nat} {name : String} (b : E (name :: ctx)) (w : F
       let y := Syn.shift x
       have ih : Δ ⊢[PRAAx] P := Prf.hyp1
       have hlt : Δ ⊢[PRAAx] lt M j := ih.andE₂.andE₁
-      have hstep := (agg_max_succ (Γ := Δ) b j ws).eqTrans
-        (congrAdd (.eqRefl _) (congrMonus hb.wk.wk (.eqRefl _)))
+      have entry : Δ ⊢[PRAAx] bodyAt b j ws ≐ j * leBit (T j) y := hb.wk.wk
       refine .orE (lt_or_le y (T j)) ?_ ?_
       · have hx : (lt y (T j) :: Δ) ⊢[PRAAx] lt y (T j) := Prf.hyp0
-        have hz := (congrMul (.eqRefl j) (leBit_of_lt hx)).eqTrans (mul_zero _)
-        have he := hstep.wk.eqTrans ((congrAdd (.eqRefl _) (congrMonus hz (.eqRefl _))).eqTrans
-          ((congrAdd (.eqRefl _) (zero_monus _)).eqTrans (add_zero _)))
+        have hz := entry.wk.eqTrans ((congrMul (.eqRefl j) (leBit_of_lt hx)).eqTrans (mul_zero _))
+        have he := agg_max_succ_of_zero b j ws hz
         refine .andI (le_congr (threshold_congr f ps he).eqSymm (.eqRefl _) ih.andE₁.wk)
           (.andI (lt_congr he.eqSymm (.eqRefl _) (le_trans hlt.wk (le_succ_self _))) (.orI₂ ?_))
         refine .orE ih.andE₂.andE₂.wk ?_ ?_
@@ -413,9 +419,8 @@ theorem agg_max_threshold {m : Nat} {name : String} (b : E (name :: ctx)) (w : F
           exact lt_congr (.eqRefl _) (threshold_congr f ps ((congrSucc he.wk).eqTrans hj)).eqSymm hx.wk
         · exact lt_congr (.eqRefl _) (threshold_congr f ps (congrSucc he.wk)).eqSymm Prf.hyp0
       · have hx : (le (T j) y :: Δ) ⊢[PRAAx] le (T j) y := Prf.hyp0
-        have hj := (congrMul (.eqRefl j) (leBit_of_le hx)).eqTrans ((mul_comm _ _).eqTrans (one_mul _))
-        have he := hstep.wk.eqTrans ((congrAdd (.eqRefl _) (congrMonus hj (.eqRefl _))).eqTrans
-          (eq_add_of_le (le_of_lt hlt.wk)).eqSymm)
+        have hj := entry.wk.eqTrans ((congrMul (.eqRefl j) (leBit_of_le hx)).eqTrans (Common.mul_one_right _))
+        have he := agg_max_succ_of_le b j ws hj (le_of_lt hlt.wk)
         exact .andI (le_congr (threshold_congr f ps he).eqSymm (.eqRefl _) hx)
           (.andI (lt_congr he.eqSymm (.eqRefl _) (le_refl _))
             (.orI₁ (le_congr (.eqRefl _) (congrSucc he).eqSymm (le_refl _))))
