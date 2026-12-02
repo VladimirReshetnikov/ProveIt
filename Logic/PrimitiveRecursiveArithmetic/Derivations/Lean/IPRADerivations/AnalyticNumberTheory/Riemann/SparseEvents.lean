@@ -86,16 +86,11 @@ theorem count_ok (x : Nat) : count x ≠ 0 ↔ HasPower x := by
   simp only [denSum, plus, ev_ite, ev_call1, ev_eq, power]
   change sumF (fun p => if pBit p = 0 then 0 else sumF (fun j =>
     if p^(j+1) = x then 1 else 0) x) (x+1) ≠ 0 ↔ _
-  simp only [sumF, overRange_total, total_ne_zero_iff]
-  unfold HasPower
-  apply exists_congr; intro p
-  apply and_congr_right; intro _
-  by_cases h : pBit p = 0
-  · simp [h]
-  · simp only [h, if_false, ne_eq, not_false_eq_true, true_and, total_ne_zero_iff]
-    apply exists_congr; intro j
-    apply and_congr_right; intro _
-    split <;> simp_all
+  have guard (P : Prop) [Decidable P] (a : Nat) : (if P then 0 else a) ≠ 0 ↔ ¬P ∧ a ≠ 0 := by
+    by_cases h : P <;> simp [h]
+  have selected (P : Prop) [Decidable P] : (if P then (1 : Nat) else 0) ≠ 0 ↔ P := by
+    by_cases h : P <;> simp [h]
+  simp only [sumF, overRange_total, total_ne_zero_iff, HasPower, guard, selected]
 
 private theorem log_mono {x y : Nat} (h : x ≤ y) : x.log2 ≤ y.log2 := by
   by_cases hx : x = 0
@@ -108,13 +103,12 @@ private theorem log_static (x : Nat) (hx : 0 < x) (hn : ¬ HasPower (x+1)) :
   apply Nat.le_antisymm _ (log_mono (by omega))
   apply (Nat.le_log2 (by omega : x ≠ 0)).mpr
   have hp := Nat.log2_self_le (by omega : x+1 ≠ 0)
-  by_cases hh : 2^(x+1).log2 ≤ x
-  · exact hh
-  · have he : 2^(x+1).log2 = x+1 := by omega
-    have hpos : (x+1).log2 ≠ 0 := by intro h; rw [h] at he; simp at he; omega
-    have hj := Nat.log2_le_self (x+1)
-    exact False.elim (hn ⟨2,by omega,two_ok,(x+1).log2-1,by omega,
-      by rwa [Nat.sub_add_cancel (by omega : 1 ≤ (x+1).log2)]⟩)
+  refine Nat.le_of_not_gt fun hh => hn ?_
+  have he : 2^(x+1).log2 = x+1 := by omega
+  have hpos : (x+1).log2 ≠ 0 := by intro h; rw [h] at he; simp at he; omega
+  have hj := Nat.log2_le_self (x+1)
+  exact ⟨2, by omega, two_ok, (x+1).log2-1, by omega,
+    by rwa [Nat.sub_add_cancel (by omega : 1 ≤ (x+1).log2)]⟩
 
 private theorem prod_congr (n : Nat) (f g : Nat → Nat) (h : ∀ i, i < n → f i = g i) :
     prod f n = prod g n := by
@@ -123,10 +117,8 @@ private theorem prod_congr (n : Nat) (f g : Nat → Nat) (h : ∀ i, i < n → f
 
 private theorem product_static (D : Data) (x : Nat) (hx : 0 < x) (hn : ¬ HasPower (x+1)) :
     prodVal D (x+1) = prodVal D x := by
-  have hnew : pBit (x+1) = 0 := by
-    by_cases hz : pBit (x+1) = 0
-    · exact hz
-    · exact False.elim (hn ⟨x+1,by omega,hz,0,by omega,by simp⟩)
+  have hnew : pBit (x+1) = 0 :=
+    Decidable.byContradiction fun hz => hn ⟨x+1, by omega, hz, 0, by omega, by simp⟩
   change prod (row D (x+1)) (x+1) * row D (x+1) (x+1) = _
   rw [show row D (x+1) (x+1) = 1 by simp [row,hnew], Nat.mul_one]
   apply prod_congr; intro p hp
