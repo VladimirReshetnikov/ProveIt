@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PowerCleared
+import IPRADerivations.Core.SumSplit
 
 /-!
 # Summing over multiples
@@ -19,9 +20,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SumReindex
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.DiophantineNumberTheory.FermatQuartic (zo_eqb eq_of_eqb congrPair)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (quo_eq mulBody inst2_mul count_multiples)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (mulBody inst2_mul count_multiples)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_ones)
 open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 
@@ -29,22 +29,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Monotonicity in the bound -/
 
-/-- Variables: `0 = d`, `1 = a`, `2 = x`. -/
-private abbrev boundF (f : PTm 2) : Fm PTm 3 :=
-  le (ap2 (sumF f) (var 1) (var 2)) (ap2 (sumF f) (var 1 + var 0) (var 2))
-
-private theorem bound₀ (f : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] boundF f := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact le_congr (.eqRefl _) (congrAp2 (sumF f) (add_zero _) (.eqRefl _)).eqSymm (le_refl _)
-  · exact le_trans Prf.hyp0 (le_of_eq_add (d := inst2 f (var 1 + var 0) (var 2))
-      ((congrAp2 (sumF f) (add_succ _ _) (.eqRefl _)).eqTrans (sum_succ' f _ _)))
-
 /-- `a ≤ b → ∑_{i<a} f(i, x) ≤ ∑_{i<b} f(i, x)`. -/
 theorem sum_le_bound (f : PTm 2) {a b x : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) a x) (ap2 (sumF f) b x) := by
-  have i := inst (Γ := Γ) (bound₀ f) (![monus b a, a, x] : Fin 3 → PTm n)
-  simp at i
-  exact le_congr (.eqRefl _) (congrAp2 (sumF f) (eq_add_of_le h).eqSymm (.eqRefl _)) i
+    Γ ⊢[PRAAx] le (ap2 (sumF f) a x) (ap2 (sumF f) b x) :=
+  le_of_eq_add ((congrAp2 (sumF f) (eq_add_of_le h) (.eqRefl _)).eqTrans
+    (sum_split f a (monus b a) x))
 
 /-! ## A floor bound -/
 
@@ -75,51 +64,23 @@ theorem cM_le (N p : PTm n) : Γ ⊢[PRAAx] le (cM N p) N := by
   rw [inst2_mul, e]
   exact eqb_le_one _ _
 
-theorem reindex_step (h : PTm 2) {p N x : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
-    (ih : Γ ⊢[PRAAx] ap2 (sumF (riB h)) N (pairT p x) ≐ ap2 (sumF h) (cM N p) x) :
-    Γ ⊢[PRAAx] ap2 (sumF (riB h)) (succ N) (pairT p x) ≐ ap2 (sumF h) (cM (succ N) p) x := by
-  have eL := sum_succ' (Γ := Γ) (riB h) N (pairT p x)
-  rw [inst2_riB] at eL
-  have tE : Γ ⊢[PRAAx] eqb (rem N (fstT (pairT p x))) zero *
-      inst2 h (quo N (fstT (pairT p x))) (sndT (pairT p x)) ≐ eqb (rem N p) zero * inst2 h (quo N p) x :=
-    congrMul (congrEqb (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _))
-      (congrInst2 h (congrAp2 quoF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _))
-  have eC := sum_succ' (Γ := Γ) mulBody N p
-  rw [inst2_mul] at eC
-  refine .orE (zo_eqb (rem N p) zero) ?_ ?_
-  · have h0 : ((eqb (rem N p) zero ≐ zero) :: Γ) ⊢[PRAAx] eqb (rem N p) zero ≐ zero := Prf.hyp0
-    refine (eL.wk.eqTrans (congrAdd ih.wk (tE.wk.eqTrans (mul_eq_zero_of_left h0)))).eqTrans
-      ((add_zero _).eqTrans ?_)
-    exact (congrAp2 (sumF h) (eC.wk.eqTrans ((congrAdd (.eqRefl _) h0).eqTrans (add_zero _))) (.eqRefl _)).eqSymm
-  · have h1 : ((eqb (rem N p) zero ≐ one) :: Γ) ⊢[PRAAx] eqb (rem N p) zero ≐ one := Prf.hyp0
-    have hd := eq_of_eqb h1
-    have hz : ((eqb (rem N p) zero ≐ one) :: Γ) ⊢[PRAAx] N + pred p ≐ p * quo N p + pred p :=
-      congrAdd (eq_of_dvd' hp.wk hd) (.eqRefl _)
-    have hlt : ((eqb (rem N p) zero ≐ one) :: Γ) ⊢[PRAAx] lt (pred p) p :=
-      le_congr (.eqRefl _) hp.wk.eqSymm (le_refl _)
-    have hq : ((eqb (rem N p) zero ≐ one) :: Γ) ⊢[PRAAx] quo N p ≐ cM N p :=
-      (quo_eq hp.wk hz hlt).eqSymm.eqTrans (count_multiples hp.wk).eqSymm
-    refine (eL.wk.eqTrans (congrAdd ih.wk (tE.wk.eqTrans ((congrMul h1 (congrInst2 h hq (.eqRefl _))).eqTrans
-      (one_mul _))))).eqTrans ?_
-    refine (sum_succ' h (cM N p) x).eqSymm.eqTrans (congrAp2 (sumF h) ?_ (.eqRefl _))
-    exact ((succ_eq_add_one _).eqTrans (congrAdd (.eqRefl _) h1.eqSymm)).eqTrans eC.wk.eqSymm
-
-/-- Variables: `0 = N`, `1 = p − 1`, `2 = x`. -/
-private abbrev riF (h : PTm 2) : Fm PTm 3 :=
-  ap2 (sumF (riB h)) (var 0) (pairT (succ (var 1)) (var 2)) ≐ ap2 (sumF h) (cM (var 0) (succ (var 1))) (var 2)
-
-private theorem reindex₀ (h : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] riF h := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact (sum_zero _ _).eqTrans ((congrAp2 (sumF h) (sum_zero _ _) (.eqRefl _)).eqTrans (sum_zero _ _)).eqSymm
-  · exact reindex_step h (Common.succ_pos _) Prf.hyp0
-
 /-- `∑_{m<N} [p ∣ m] h(m/p, x) = ∑_{k<c(N)} h(k, x)`. -/
 theorem reindex_eq (h : PTm 2) {p x : PTm n} (N : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] ap2 (sumF (riB h)) N (pairT p x) ≐ ap2 (sumF h) (cM N p) x := by
-  have i := inst (Γ := Γ) (reindex₀ h) (![N, pred p, x] : Fin 3 → PTm n)
-  simp at i
-  exact (congrAp2 (sumF (riB h)) (.eqRefl _) (congrPair hp (.eqRefl _))).eqTrans
-    (i.eqTrans (congrAp2 (sumF h) (congrAp2 (sumF mulBody) (.eqRefl _) hp.eqSymm) (.eqRefl _)))
+  refine (SumPhi.sum2_eq_sum (riB h) N p (pairT p x)).eqSymm.eqTrans ?_
+  refine .eqTrans (sum2_congr_bounded _ (GcdFiber.rB h) _ _ p x N (.allI (.impI ?_)))
+    ((GcdFiber.reindex h hp).eqTrans (congrAp2 (sumF h) (count_multiples hp).eqSymm (.eqRefl _)))
+  have shift_params : Syn.shift (pairT p x) = pairT (Syn.shift p) (Syn.shift x) := by simp [Syn.shift]
+  rw [inst3_ignore_parameter, inst2_riB, GcdFiber.inst3_rB, shift_params]
+  exact congrMul (congrEqb (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (.eqRefl _))
+    (congrInst2 h (congrAp2 quoF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _))
+
+set_option linter.unusedVariables false in
+/-- The successor case of reindexing, with the induction hypothesis retained in the interface. -/
+theorem reindex_step (h : PTm 2) {p N x : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
+    (ih : Γ ⊢[PRAAx] ap2 (sumF (riB h)) N (pairT p x) ≐ ap2 (sumF h) (cM N p) x) :
+    Γ ⊢[PRAAx] ap2 (sumF (riB h)) (succ N) (pairT p x) ≐ ap2 (sumF h) (cM (succ N) p) x :=
+  reindex_eq h (succ N) hp
 
 /-- `∑_{m<N} [p ∣ m] h(m/p, x) ≤ ∑_{k<N} h(k, x)`. -/
 theorem reindex_le (h : PTm 2) {p x : PTm n} (N : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
