@@ -118,54 +118,48 @@ theorem isP_ne {q p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h0 : Γ ⊢[PRAAx] is
 theorem zero_mul_l {x : PTm n} (h : Γ ⊢[PRAAx] x ≐ zero) (z : PTm n) : Γ ⊢[PRAAx] x * z ≐ zero :=
   (congrMul h (.eqRefl _)).eqTrans (by ipra_ring)
 
-/-- `[q prime] sg(v_q(a p)) = [q prime] sg(v_q(a)) + [q = p]` for `p ∤ a`. -/
-theorem om_pt {q a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
-    (hpa : Γ ⊢[PRAAx] val p a ≐ zero) : Γ ⊢[PRAAx] inst2 omB q (a * p) ≐ inst2 omB q a + eqb q p := by
-  rw [inst2_om, inst2_om]
+/-- The support and square-divisor indicators use the same valuation cases for a fresh prime factor. -/
+private theorem om_sq_pt {q a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (hpa : Γ ⊢[PRAAx] val p a ≐ zero) :
+    Γ ⊢[PRAAx] (inst2 omB q (a * p) ≐ inst2 omB q a + eqb q p) ⋏ (inst2 sqB q (a * p) ≐ inst2 sqB q a) := by
+  rw [inst2_om, inst2_om, inst2_sq, inst2_sq]
   refine .orE (isP_01 q) ?_ ?_
-  · let C : List (Fm PTm n) := (isP q ≐ zero) :: Γ
-    have h0 : C ⊢[PRAAx] isP q ≐ zero := Prf.hyp0
+  · have h0 : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q ≐ zero := Prf.hyp0
     have ne := eqb_of_ne (isP_ne hp.wk h0)
-    exact (zero_mul_l h0 _).eqTrans ((congrAdd (zero_mul_l h0 _) ne).eqTrans (add_zero _)).eqSymm
+    exact .andI
+      ((zero_mul_l h0 _).eqTrans ((congrAdd (zero_mul_l h0 _) ne).eqTrans (add_zero _)).eqSymm)
+      ((zero_mul_l h0 _).eqTrans (zero_mul_l h0 _).eqSymm)
   · let C : List (Fm PTm n) := (isP q ≐ one) :: Γ
     have h1 : C ⊢[PRAAx] isP q ≐ one := Prf.hyp0
     have hv := val_mul_prime (prime_of_isP h1) hp.wk ha.wk
     refine .orE (eq_or_ne q p) ?_ ?_
     · let D : List (Fm PTm n) := (q ≐ p) :: C
       have e : D ⊢[PRAAx] q ≐ p := Prf.hyp0
-      have v0 : D ⊢[PRAAx] val q a ≐ zero := (congrVal e (.eqRefl a)).eqTrans hpa.wk.wk
+      have v0 := (congrVal e (.eqRefl a)).eqTrans hpa.wk.wk
       have eb := eqb_of_eq e
-      have s1 : D ⊢[PRAAx] sg (val q (a * p)) ≐ one :=
-        (congrSg (hv.wk.eqTrans ((congrAdd v0 eb).eqTrans (zero_add _)))).eqTrans (sg_succ zero)
-      have s0 : D ⊢[PRAAx] sg (val q a) ≐ zero := (congrSg v0).eqTrans sg_zero
-      refine (congrMul h1.wk s1).eqTrans (.eqTrans ?_ (congrAdd (congrMul h1.wk s0) eb).eqSymm)
-      ipra_ring
-    · let D : List (Fm PTm n) := neg (q ≐ p) :: C
-      have eb := eqb_of_ne (Prf.hyp0 : D ⊢[PRAAx] _)
-      have s : D ⊢[PRAAx] sg (val q (a * p)) ≐ sg (val q a) :=
-        congrSg (hv.wk.eqTrans ((congrAdd (.eqRefl _) eb).eqTrans (add_zero _)))
-      exact (congrMul (.eqRefl _) s).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) eb.eqSymm))
+      have v1 := hv.wk.eqTrans ((congrAdd v0 eb).eqTrans (zero_add _))
+      have s1 := (congrSg v1).eqTrans (sg_succ zero)
+      have s0 := (congrSg v0).eqTrans sg_zero
+      have m := ((congrMonus v1 (.eqRefl _)).eqTrans (monus_self one)).eqTrans
+        ((congrMonus v0 (.eqRefl one)).eqTrans (zero_monus one)).eqSymm
+      refine .andI ?_ (congrMul (.eqRefl _) (congrSg m))
+      exact (congrMul h1.wk s1).eqTrans ((Common.mul_one_right _).eqTrans
+        ((congrAdd (mul_eq_zero_of_right s0) eb).eqTrans (zero_add _)).eqSymm)
+    · have eb := eqb_of_ne (Prf.hyp0 : (neg (q ≐ p) :: C) ⊢[PRAAx] _)
+      have v := hv.wk.eqTrans ((congrAdd (.eqRefl _) eb).eqTrans (add_zero _))
+      exact .andI
+        ((congrMul (.eqRefl _) (congrSg v)).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) eb.eqSymm)))
+        (congrMul (.eqRefl _) (congrSg (congrMonus v (.eqRefl _))))
+
+/-- `[q prime] sg(v_q(a p)) = [q prime] sg(v_q(a)) + [q = p]` for `p ∤ a`. -/
+theorem om_pt {q a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+    (hpa : Γ ⊢[PRAAx] val p a ≐ zero) : Γ ⊢[PRAAx] inst2 omB q (a * p) ≐ inst2 omB q a + eqb q p := by
+  exact Prf.andE₁ (om_sq_pt hp ha hpa)
 
 /-- `[q prime] sg(v_q(a p) ∸ 1) = [q prime] sg(v_q(a) ∸ 1)` for `p ∤ a`. -/
 theorem sq_pt {q a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (hpa : Γ ⊢[PRAAx] val p a ≐ zero) : Γ ⊢[PRAAx] inst2 sqB q (a * p) ≐ inst2 sqB q a := by
-  rw [inst2_sq, inst2_sq]
-  refine .orE (isP_01 q) ?_ ?_
-  · have h0 : ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q ≐ zero := Prf.hyp0
-    exact (zero_mul_l h0 _).eqTrans (zero_mul_l h0 _).eqSymm
-  · let C : List (Fm PTm n) := (isP q ≐ one) :: Γ
-    have h1 : C ⊢[PRAAx] isP q ≐ one := Prf.hyp0
-    have hv := val_mul_prime (prime_of_isP h1) hp.wk ha.wk
-    refine congrMul (.eqRefl _) (congrSg ?_)
-    refine .orE (eq_or_ne q p) ?_ ?_
-    · let D : List (Fm PTm n) := (q ≐ p) :: C
-      have e : D ⊢[PRAAx] q ≐ p := Prf.hyp0
-      have v0 : D ⊢[PRAAx] val q a ≐ zero := (congrVal e (.eqRefl a)).eqTrans hpa.wk.wk
-      have l : D ⊢[PRAAx] monus (val q (a * p)) one ≐ zero :=
-        (congrMonus (hv.wk.eqTrans (congrAdd v0 (eqb_of_eq e))) (.eqRefl _)).eqTrans (add_monus _ _)
-      exact l.eqTrans ((congrMonus v0 (.eqRefl _)).eqTrans (zero_monus _)).eqSymm
-    · have eb := eqb_of_ne (Prf.hyp0 : (neg (q ≐ p) :: C) ⊢[PRAAx] _)
-      exact congrMonus (hv.wk.eqTrans ((congrAdd (.eqRefl _) eb).eqTrans (add_zero _))) (.eqRefl _)
+  exact Prf.andE₂ (om_sq_pt hp ha hpa)
 
 /-- `p² ∣ a p` when `p ∣ a`: the square indicator at `p` is `1`. -/
 theorem sq_kill_pt {a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))

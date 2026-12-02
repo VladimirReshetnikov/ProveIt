@@ -63,21 +63,19 @@ theorem dv_symm (N i j : PTm n) :
     Γ ⊢[PRAAx] (sg i * eqb (rem N i) zero) * (sg j * eqb (rem (quo N i) j) zero) ≐
       (sg j * eqb (rem N j) zero) * (sg i * eqb (rem (quo N j) i) zero) := by
   refine .orE (zero_or_succ i) ?_ ?_
-  · have s : ((i ≐ zero) :: Γ) ⊢[PRAAx] sg i ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    have a := natEq s
-    apply deriveNat; ipra_simps; linear_combination
-      (𝔞 (eqb (rem N i) zero) * 𝔞 (sg j) * 𝔞 (eqb (rem (quo N i) j) zero) -
-        𝔞 (sg j) * 𝔞 (eqb (rem N j) zero) * 𝔞 (eqb (rem (quo N j) i) zero)) * a
+  · have hz : ((i ≐ zero) :: Γ) ⊢[PRAAx] sg i ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
+    exact (zero_mul_l (zero_mul_l hz _) _).eqTrans
+      (mul_eq_zero_of_right (zero_mul_l hz _)).eqSymm
   · refine .orE (zero_or_succ j) ?_ ?_
-    · have s : ((j ≐ zero) :: (i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] sg j ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-      have a := natEq s
-      apply deriveNat; ipra_simps; linear_combination
-        (𝔞 (sg i) * 𝔞 (eqb (rem N i) zero) * 𝔞 (eqb (rem (quo N i) j) zero) -
-          𝔞 (eqb (rem N j) zero) * 𝔞 (sg i) * 𝔞 (eqb (rem (quo N j) i) zero)) * a
+    · have hz : ((j ≐ zero) :: (i ≐ succ (pred i)) :: Γ) ⊢[PRAAx] sg j ≐ zero :=
+        (congrSg Prf.hyp0).eqTrans sg_zero
+      exact (mul_eq_zero_of_right (zero_mul_l hz _)).eqTrans
+        (zero_mul_l (zero_mul_l hz _) _).eqSymm
     · let C : List (Fm PTm n) := (j ≐ succ (pred j)) :: (i ≐ succ (pred i)) :: Γ
       have hj : C ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
       have hi : C ⊢[PRAAx] i ≐ succ (pred i) := Prf.hyp1
-      ipra_lc 𝔞 (sg i) * 𝔞 (sg j) * (natEq (dv_prod (N := N) hi hj) - natEq (dv_prod (N := N) hj hi) + natEq (congrEqb' (congrAp2 remF (.eqRefl N) (mul_comm (Γ := C) i j)) (.eqRefl zero)))
+      have comm := congrEqb' (congrAp2 remF (.eqRefl N) (mul_comm (Γ := C) i j)) (.eqRefl zero)
+      ipra_lc 𝔞 (sg i) * 𝔞 (sg j) * (natEq (dv_prod (N := N) hi hj) - natEq (dv_prod (N := N) hj hi) + natEq comm)
 
 theorem shift_inst2 (g : PTm 2) (a b : PTm n) : Syn.shift (inst2 g a b) = inst2 g (Syn.shift a) (Syn.shift b) := by
   simp only [inst2, Syn.shift, Syn.subst_subst]
@@ -86,25 +84,44 @@ theorem shift_inst2 (g : PTm 2) (a b : PTm n) : Syn.shift (inst2 g a b) = inst2 
 /-- `[N/e = 1] = [N = e]` when `N = e k`, `e ≥ 1`. -/
 theorem eqb_quo {N e k : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] N ≐ e * k) :
     Γ ⊢[PRAAx] eqb k one ≐ eqb N e := by
-  refine .orE (eq_or_ne k one) ?_ ?_
-  · have k1 : ((k ≐ one) :: Γ) ⊢[PRAAx] k ≐ one := Prf.hyp0
-    have Ne : ((k ≐ one) :: Γ) ⊢[PRAAx] N ≐ e :=
-      h.wk.eqTrans ((congrMul (.eqRefl _) k1).eqTrans (by ipra_ring))
-    exact (eqb_of_eq k1).eqTrans (eqb_of_eq Ne).eqSymm
-  · have ne : (neg (k ≐ one) :: Γ) ⊢[PRAAx] neg (N ≐ e) := by
-      refine .impI ?_
-      have c : ((N ≐ e) :: neg (k ≐ one) :: Γ) ⊢[PRAAx] k ≐ one := by
-        refine LeanProofs.IPRA.Combinatorics.BinomialIdentities.mul_cancel he.wk.wk ?_
-        ipra_lc -natEq (h.wk.wk : (N ≐ e) :: neg (k ≐ one) :: Γ ⊢[PRAAx] _) +
-          natEq (Prf.hyp0 : (N ≐ e) :: neg (k ≐ one) :: Γ ⊢[PRAAx] _)
-      exact Prf.impE Prf.hyp1 c
-    exact (eqb_of_ne Prf.hyp0).eqTrans (eqb_of_ne ne).eqSymm
+  refine GcdFiber.eqb_iff (.impI ?_) (.impI ?_)
+  · exact h.wk.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (Common.mul_one_right _))
+  · exact Common.mul_cancel_eq he.wk
+      (h.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans (Common.mul_one_right _).eqSymm))
+
+/-- Close a gated row by scaling the inner sum and substituting its value at a positive divisor. -/
+private theorem close_mobius_row (a : PTm 3) (I : PTm 2) (d N Z P F μ : PTm n)
+    (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
+    (hI : ∀ {Δ : List (Fm PTm (n + 1))}, Δ ⊢[PRAAx]
+      inst3 a (Syn.shift d) (var 0) (Syn.shift Z) ≐
+        Syn.shift ((sg d * eqb (rem N d) zero) * μ) * inst2 I (var 0) (Syn.shift P))
+    (hF : ∀ {C : List (Fm PTm n)}, (C ⊢[PRAAx] quo N d ≐ succ (pred (quo N d))) →
+      (C ⊢[PRAAx] le (succ (quo N d)) (succ N)) → (C ⊢[PRAAx] ap2 (sumF I) (succ N) P ≐ F)) :
+    Γ ⊢[PRAAx] inst2 (oB a) d (pairT (succ N) Z) ≐ ((sg d * eqb (rem N d) zero) * μ) * F := by
+  rw [inst2_oB]
+  refine (congrAp2 (sumF (rowB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
+    ((sum_scale (rowB a) I (succ N) _ P (pairT d Z) (.allI (.impI ?_))).eqTrans
+      (DivisorCases.divisor_quo_congr μ hN hF))
+  rw [inst2_rowB, shift_pairT]
+  exact (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans hI
+
+/-- Transport both summands of a signed inversion along the same bounded row identities. -/
+private theorem inversion_sum_of_rows (AP AN QP QN : PTm 2) (M X Z V : PTm n)
+    (inv : Γ ⊢[PRAAx] ap2 (sumF AP) M X ≐ ap2 (sumF AN) M X + V)
+    (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
+      (inst2 AP (var 0) (Syn.shift X) ≐ inst2 QP (var 0) (Syn.shift Z)) ⋏
+      (inst2 AN (var 0) (Syn.shift X) ≐ inst2 QN (var 0) (Syn.shift Z)))) :
+    Γ ⊢[PRAAx] ap2 (sumF QP) M Z ≐ V + ap2 (sumF QN) M Z := by
+  have atRow := Prf.impE rows.allOpen.wk Prf.hyp0
+  have cP := sum_congr_bounded AP QP X Z M (.allI (.impI (Prf.andE₁ atRow)))
+  have cN := sum_congr_bounded AN QN X Z M (.allI (.impI (Prf.andE₂ atRow)))
+  ipra_lc -natEq cP + natEq inv + natEq cN
 
 end LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversionP
 
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (dv_symm eqb_quo shift_inst2)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (dv_symm eqb_quo shift_inst2 close_mobius_row inversion_sum_of_rows)
 
 section Inversion
 
@@ -166,46 +183,32 @@ theorem col_pt {e Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))
     Γ ⊢[PRAAx] ap2 (sumF (colB (aP f))) (succ (fstT Z)) (pairT e Z) ≐
       ap2 (sumF (colB (aN f))) (succ (fstT Z)) (pairT e Z) + eqb (fstT Z) e * inst2 f e Z := by
   have cs := col_scale (Γ := Γ) f e Z
-  have van : ∀ (Δ : List (Fm PTm n)), Γ ⊆ Δ → (Δ ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ zero) →
-      (Δ ⊢[PRAAx] eqb (fstT Z) e ≐ zero) → (Δ ⊢[PRAAx] ap2 (sumF (colB (aP f))) (succ (fstT Z)) (pairT e Z) ≐
-        ap2 (sumF (colB (aN f))) (succ (fstT Z)) (pairT e Z) + eqb (fstT Z) e * inst2 f e Z) := by
-    intro Δ hs hc hq
-    have z₁ := ((Prf.andE₁ cs).weaken hs).eqTrans (zero_mul_l (zero_mul_l hc _) _)
-    have z₂ := ((Prf.andE₂ cs).weaken hs).eqTrans (zero_mul_l (zero_mul_l hc _) _)
-    exact z₁.eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd z₂.eqSymm (zero_mul_l hq _).eqSymm))
-  refine .orE (zero_or_succ e) ?_ ?_
-  · let C : List (Fm PTm n) := (e ≐ zero) :: Γ
-    have hc : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ zero := zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _
-    have hq : C ⊢[PRAAx] eqb (fstT Z) e ≐ zero :=
-      eqb_of_ne (.impI (succ_ne_zero' _ (hN.wk.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans Prf.hyp1))))
-    exact van _ (List.subset_cons_of_subset _ (List.Subset.refl _)) hc hq
-  · refine .orE (eq_or_ne (rem (fstT Z) e) zero) ?_ ?_
-    · let C : List (Fm PTm n) := (rem (fstT Z) e ≐ zero) :: (e ≐ succ (pred e)) :: Γ
-      have he : C ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp1
-      have hd : C ⊢[PRAAx] dvd e (fstT Z) := Prf.hyp0
-      have eN := eq_of_dvd' he hd
-      have hk := pos_of_eq_mul hN.wk.wk eN
-      have w := natEq eN; have wp := natEq he
-      have hkN : C ⊢[PRAAx] le (succ (quo (fstT Z) e)) (succ (fstT Z)) := by
-        refine Order.succ_le_succ (le_of_eq_add (d := pred e * quo (fstT Z) e) ?_)
-        ipra_lc w + 𝔞 (quo (fstT Z) e) * wp
-      have one₁ : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ one :=
-        (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (by ipra_ring)
-      ipra_lc natEq ((Prf.andE₁ cs).wk.wk : C ⊢[PRAAx] _) - natEq ((Prf.andE₂ cs).wk.wk : C ⊢[PRAAx] _) +
-        𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * natEq (cancel_gen hk hkN hkN) +
-        𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * natEq (eqb_quo he eN) +
-        𝔞 (inst2 f e Z) * 𝔞 (eqb (fstT Z) e) * natEq one₁
-    · let C : List (Fm PTm n) := neg (rem (fstT Z) e ≐ zero) :: (e ≐ succ (pred e)) :: Γ
-      have he : C ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp1
-      have hc : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ zero :=
-        (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
-      have hq : C ⊢[PRAAx] eqb (fstT Z) e ≐ zero := by
-        refine eqb_of_ne (.impI ?_)
-        have r : ((fstT Z ≐ e) :: C) ⊢[PRAAx] rem (fstT Z) e ≐ zero :=
-          (congrAp2 remF Prf.hyp0 (.eqRefl e)).eqTrans
-            (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' he.wk)
-        exact Prf.impE Prf.hyp1 r
-      exact van _ (fun x hx => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx)) hc hq
+  refine DivisorCases.divisor_orE (d := e) (N := fstT Z) ?_ ?_
+  · let C : List (Fm PTm n) := (sg e * eqb (rem (fstT Z) e) zero ≐ zero) :: Γ
+    have hc : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ zero := Prf.hyp0
+    have hq : C ⊢[PRAAx] eqb (fstT Z) e ≐ zero := by
+      refine eqb_of_ne (.impI ?_)
+      have eN : ((fstT Z ≐ e) :: C) ⊢[PRAAx] fstT Z ≐ e := Prf.hyp0
+      have he := Common.pos_of_succ (eN.eqSymm.eqTrans hN.wk.wk)
+      have hd := (congrAp2 remF eN (.eqRefl e)).eqTrans
+        (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' he)
+      have hOne := (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (one_mul _)
+      exact succ_ne_zero' _ (hOne.eqSymm.eqTrans hc.wk)
+    have z₁ := (Prf.andE₁ cs).wk.eqTrans (zero_mul_l (zero_mul_l hc _) _)
+    have z₂ := (Prf.andE₂ cs).wk.eqTrans (zero_mul_l (zero_mul_l hc _) _)
+    exact z₁.eqTrans (((congrAdd z₂ (zero_mul_l hq _)).eqTrans (add_zero _)).eqSymm)
+  · let C : List (Fm PTm n) := (rem (fstT Z) e ≐ zero) :: (e ≐ succ (pred e)) :: Γ
+    have he : C ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp1
+    have hd : C ⊢[PRAAx] dvd e (fstT Z) := Prf.hyp0
+    have eN := eq_of_dvd' he hd
+    have hk := pos_of_eq_mul hN.wk.wk eN
+    have hkN := DivisorCases.quo_lt' (N := fstT Z) he
+    have one₁ : C ⊢[PRAAx] sg e * eqb (rem (fstT Z) e) zero ≐ one :=
+      (congrMul ((congrSg he).eqTrans (sg_succ _)) (eqb_of_eq hd)).eqTrans (one_mul _)
+    ipra_lc natEq ((Prf.andE₁ cs).wk.wk : C ⊢[PRAAx] _) - natEq ((Prf.andE₂ cs).wk.wk : C ⊢[PRAAx] _) +
+      𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * natEq (cancel_gen hk hkN hkN) +
+      𝔞 (sg e) * 𝔞 (eqb (rem (fstT Z) e) zero) * 𝔞 (inst2 f e Z) * natEq (eqb_quo he eN) +
+      𝔞 (inst2 f e Z) * 𝔞 (eqb (fstT Z) e) * natEq one₁
 
 /-- `[fst (snd y) = e] f(e, snd y)`, over `0 = e`, `1 = y`. -/
 def dltB : PTm 2 := eqb (fstT (sndT (var 1))) (var 0) * Syn.subst ![var 0, sndT (var 1)] f
@@ -253,32 +256,15 @@ theorem row_closed_p (I : PTm 2) (d Z P F : PTm n) (hN : Γ ⊢[PRAAx] fstT Z �
         ((sg d * eqb (rem (fstT Z) d) zero) * muP (succ (fstT Z)) d) * F) ⋏
       (inst2 (oB (aN f)) d (pairT (succ (fstT Z)) Z) ≐
         ((sg d * eqb (rem (fstT Z) d) zero) * muN (succ (fstT Z)) d) * F) := by
-  rw [inst2_oB, inst2_oB]
-  have f₁ : Γ ⊢[PRAAx] fstT (pairT (succ (fstT Z)) Z) ≐ succ (fstT Z) := fst_pair _ _
-  have s₁ : Γ ⊢[PRAAx] sndT (pairT (succ (fstT Z)) Z) ≐ Z := snd_pair _ _
-  have hcP : Syn.shift ((sg d * eqb (rem (fstT Z) d) zero) * muP (succ (fstT Z)) d) =
-      (sg (Syn.shift d) * eqb (rem (fstT (Syn.shift Z)) (Syn.shift d)) zero) *
-        muP (succ (fstT (Syn.shift Z))) (Syn.shift d) := by
-    simp [Syn.shift]
-  have hcN : Syn.shift ((sg d * eqb (rem (fstT Z) d) zero) * muN (succ (fstT Z)) d) =
-      (sg (Syn.shift d) * eqb (rem (fstT (Syn.shift Z)) (Syn.shift d)) zero) *
-        muN (succ (fstT (Syn.shift Z))) (Syn.shift d) := by
-    simp [Syn.shift]
   refine .andI
-    ((congrAp2 (sumF (rowB (aP f))) f₁ (congrPairT (.eqRefl d) s₁)).eqTrans
-      ((sum_scale (rowB (aP f)) I (succ (fstT Z)) ((sg d * eqb (rem (fstT Z) d) zero) * muP (succ (fstT Z)) d) P
-        (pairT d Z) (.allI (.impI ?_))).eqTrans (DivisorCases.divisor_quo_congr _ hN hF)))
-    ((congrAp2 (sumF (rowB (aN f))) f₁ (congrPairT (.eqRefl d) s₁)).eqTrans
-      ((sum_scale (rowB (aN f)) I (succ (fstT Z)) ((sg d * eqb (rem (fstT Z) d) zero) * muN (succ (fstT Z)) d) P
-        (pairT d Z) (.allI (.impI ?_))).eqTrans (DivisorCases.divisor_quo_congr _ hN hF)))
-  · rw [inst2_rowB, shift_pairT, hcP]
-    refine (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ?_
+    (close_mobius_row (aP f) I d (fstT Z) Z P F _ hN ?_ hF)
+    (close_mobius_row (aN f) I d (fstT Z) Z P F _ hN ?_ hF)
+  · intro Δ
     rw [inst3_aP]
-    exact congrMul (.eqRefl _) hI
-  · rw [inst2_rowB, shift_pairT, hcN]
-    refine (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ?_
+    simpa [Syn.shift] using congrMul (.eqRefl _) hI
+  · intro Δ
     rw [inst3_aN]
-    exact congrMul (.eqRefl _) hI
+    simpa [Syn.shift] using congrMul (.eqRefl _) hI
 
 /-- Möbius inversion with a parameter and the rows in closed form: if the row of `d` is `Q^±(d, Z)` (`row`), then
 `∑_{d ≤ N} Q⁺(d, Z) = f(N, Z) + ∑_{d ≤ N} Q⁻(d, Z)` for `N = fst Z ≥ 1`. -/
@@ -290,21 +276,12 @@ theorem inversion_of_rows_p (QP QN : PTm 2) {Z : PTm n} (hN : Γ ⊢[PRAAx] fstT
         (inst2 (oB (aN f)) (var 0) (pairT (succ (fstT (Syn.shift Z))) (Syn.shift Z)) ≐
           inst2 QN (var 0) (Syn.shift Z)))) :
     Γ ⊢[PRAAx] ap2 (sumF QP) (succ (fstT Z)) Z ≐ inst2 f (fstT Z) Z + ap2 (sumF QN) (succ (fstT Z)) Z := by
-  have inv := mobius_inversion_p (Γ := Γ) f hN
   have hN' := shift_pos hN
   rw [show Syn.shift (fstT Z) = fstT (Syn.shift Z) by simp [Syn.shift]] at hN'
-  have hs : Syn.shift (succ (fstT Z)) = succ (fstT (Syn.shift Z)) := by simp [Syn.shift]
-  have cP : Γ ⊢[PRAAx] ap2 (sumF (oB (aP f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) ≐
-      ap2 (sumF QP) (succ (fstT Z)) Z := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, hs]
-    exact Prf.andE₁ (row hN'.wk)
-  have cN : Γ ⊢[PRAAx] ap2 (sumF (oB (aN f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) ≐
-      ap2 (sumF QN) (succ (fstT Z)) Z := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, hs]
-    exact Prf.andE₂ (row hN'.wk)
-  ipra_lc -natEq cP + natEq inv + natEq cN
+  refine inversion_sum_of_rows (oB (aP f)) (oB (aN f)) QP QN _ _ Z _
+    (mobius_inversion_p f hN) (.allI (.impI ?_))
+  rw [shift_pairT, show Syn.shift (succ (fstT Z)) = succ (fstT (Syn.shift Z)) by simp [Syn.shift]]
+  exact row hN'.wk
 
 end Inversion
 
@@ -407,30 +384,15 @@ theorem row_closed (I : PTm 2) (d N P F : PTm n) (hN : Γ ⊢[PRAAx] N ≐ succ 
       (C ⊢[PRAAx] le (succ (quo N d)) (succ N)) → (C ⊢[PRAAx] ap2 (sumF I) (succ N) P ≐ F)) :
     Γ ⊢[PRAAx] (inst2 (oB (aP f)) d (pairT (succ N) N) ≐ ((sg d * eqb (rem N d) zero) * muP (succ N) d) * F) ⋏
       (inst2 (oB (aN f)) d (pairT (succ N) N) ≐ ((sg d * eqb (rem N d) zero) * muN (succ N) d) * F) := by
-  rw [inst2_oB, inst2_oB]
-  have f₁ : Γ ⊢[PRAAx] fstT (pairT (succ N) N) ≐ succ N := fst_pair _ _
-  have s₁ : Γ ⊢[PRAAx] sndT (pairT (succ N) N) ≐ N := snd_pair _ _
-  have hcP : Syn.shift ((sg d * eqb (rem N d) zero) * muP (succ N) d) =
-      (sg (Syn.shift d) * eqb (rem (Syn.shift N) (Syn.shift d)) zero) * muP (succ (Syn.shift N)) (Syn.shift d) := by
-    simp [Syn.shift]
-  have hcN : Syn.shift ((sg d * eqb (rem N d) zero) * muN (succ N) d) =
-      (sg (Syn.shift d) * eqb (rem (Syn.shift N) (Syn.shift d)) zero) * muN (succ (Syn.shift N)) (Syn.shift d) := by
-    simp [Syn.shift]
   refine .andI
-    ((congrAp2 (sumF (rowB (aP f))) f₁ (congrPairT (.eqRefl d) s₁)).eqTrans
-      ((sum_scale (rowB (aP f)) I (succ N) ((sg d * eqb (rem N d) zero) * muP (succ N) d) P (pairT d N)
-        (.allI (.impI ?_))).eqTrans (DivisorCases.divisor_quo_congr _ hN hF)))
-    ((congrAp2 (sumF (rowB (aN f))) f₁ (congrPairT (.eqRefl d) s₁)).eqTrans
-      ((sum_scale (rowB (aN f)) I (succ N) ((sg d * eqb (rem N d) zero) * muN (succ N) d) P (pairT d N)
-        (.allI (.impI ?_))).eqTrans (DivisorCases.divisor_quo_congr _ hN hF)))
-  · rw [inst2_rowB, shift_pairT, hcP]
-    refine (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ?_
+    (close_mobius_row (aP f) I d N N P F _ hN ?_ hF)
+    (close_mobius_row (aN f) I d N N P F _ hN ?_ hF)
+  · intro Δ
     rw [inst3_aP]
-    exact congrMul (.eqRefl _) hI
-  · rw [inst2_rowB, shift_pairT, hcN]
-    refine (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ?_
+    simpa [Syn.shift] using congrMul (.eqRefl _) hI
+  · intro Δ
     rw [inst3_aN]
-    exact congrMul (.eqRefl _) hI
+    simpa [Syn.shift] using congrMul (.eqRefl _) hI
 
 /-- Möbius inversion with the rows in closed form: if the row of `d` is `Q^±(d, N)` (`row`), then
 `∑_{d ≤ N} Q⁺(d, N) = f(N) + ∑_{d ≤ N} Q⁻(d, N)` for `N ≥ 1`. -/
@@ -440,18 +402,11 @@ theorem inversion_of_rows (QP QN : PTm 2) {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ 
           inst2 QP (var 0) (Syn.shift N)) ⋏
         (inst2 (oB (aN f)) (var 0) (pairT (succ (Syn.shift N)) (Syn.shift N)) ≐ inst2 QN (var 0) (Syn.shift N)))) :
     Γ ⊢[PRAAx] ap2 (sumF QP) (succ N) N ≐ inst2 f N N + ap2 (sumF QN) (succ N) N := by
-  have inv := mobius_inversion (Γ := Γ) f hN
   have hN' := shift_pos hN
-  have hs : Syn.shift (succ N) = succ (Syn.shift N) := by simp [Syn.shift]
-  have cP : Γ ⊢[PRAAx] ap2 (sumF (oB (aP f))) (succ N) (pairT (succ N) N) ≐ ap2 (sumF QP) (succ N) N := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, hs]
-    exact Prf.andE₁ (row hN'.wk)
-  have cN : Γ ⊢[PRAAx] ap2 (sumF (oB (aN f))) (succ N) (pairT (succ N) N) ≐ ap2 (sumF QN) (succ N) N := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [shift_pairT, hs]
-    exact Prf.andE₂ (row hN'.wk)
-  ipra_lc -natEq cP + natEq inv + natEq cN
+  refine inversion_sum_of_rows (oB (aP f)) (oB (aN f)) QP QN _ _ N _
+    (mobius_inversion f hN) (.allI (.impI ?_))
+  rw [shift_pairT, show Syn.shift (succ N) = succ (Syn.shift N) by simp [Syn.shift]]
+  exact row hN'.wk
 
 end Inversion3
 
@@ -476,12 +431,9 @@ theorem inst2_QN (d N : PTm n) : inst2 QN d N = ((sg d * eqb (rem N d) zero) * m
 /-- `[a ∣ k] = 0` for `a > k ≥ 1`. -/
 theorem eqb_rem_big {k a : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (h : Γ ⊢[PRAAx] lt k a) :
     Γ ⊢[PRAAx] eqb (rem k a) zero ≐ zero := by
-  have w := natEq (eq_add_of_le h)
-  have ha : Γ ⊢[PRAAx] a ≐ succ (pred a) :=
-    LeanProofs.IPRA.AnalyticNumberTheory.Primes.eq_succ_pred (y := k + monus a (succ k))
-      (by ipra_lc w)
-  have r : Γ ⊢[PRAAx] rem k a ≐ k := rem_eq' ha (q := zero) (by ipra_ring) h
-  exact (congrEqb' r (.eqRefl _)).eqTrans (eqb_of_ne (.impI (succ_ne_zero' _ (hk.wk.eqSymm.eqTrans Prf.hyp0))))
+  have ha := Common.pos_of_one_le (le_trans (Common.one_le_succ k) h)
+  have r := Prf.andE₂ (Division.div_mod_of_lt ha h)
+  exact (congrEqb' r (.eqRefl _)).eqTrans (eqb_zero_of_gt (Order.zero_lt_of_eq_succ hk))
 
 /-- `∑_{e ≤ N} [e ≥ 1][e ∣ k] φ(e) = k` for `1 ≤ k ≤ N`. -/
 theorem inner_sum {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : Γ ⊢[PRAAx] le (succ k) (succ N)) :
@@ -490,8 +442,7 @@ theorem inner_sum {k N : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) (hkN : 
   have cut : Γ ⊢[PRAAx] ap2 (sumF innerB) (succ N) k ≐ ap2 (sumF innerB) (succ k) k := by
     refine sum_ext innerB (fun Δ a hs hl => ?_) hkN
     rw [inst2_inner]
-    exact zero_mul_l ((congrMul (.eqRefl _) (eqb_rem_big (hk'.weaken hs) hl)).eqTrans
-      (by ipra_ring)) _
+    exact zero_mul_l (mul_eq_zero_of_right (eqb_rem_big (hk'.weaken hs) hl)) _
   refine cut.eqTrans ((sum_congr_bounded innerB SumPhi.dpB _ _ _ (.allI (.impI ?_))).eqTrans
     (SumPhi.sum_phi_at hk))
   rw [inst2_inner, SumPhi.inst2_dp]
