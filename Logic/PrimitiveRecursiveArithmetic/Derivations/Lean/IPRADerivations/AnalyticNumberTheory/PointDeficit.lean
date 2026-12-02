@@ -31,37 +31,31 @@ theorem absd_ge {P Q : PTm n} (h : Γ ⊢[PRAAx] le Q P) : Γ ⊢[PRAAx] absd P 
 theorem absd_le' {P Q : PTm n} (h : Γ ⊢[PRAAx] le P Q) : Γ ⊢[PRAAx] absd P Q ≐ monus Q P :=
   (congrAdd h (.eqRefl _)).eqTrans (zero_add _)
 
+private theorem deficit_direction {S D P Q : PTm n} (hs : Γ ⊢[PRAAx] le (D * absd P Q) S)
+    (hh : Γ ⊢[PRAAx] le (two * (D * monus P Q)) S) :
+    Γ ⊢[PRAAx] le (S + D * P) (num 3 * monus S (D * absd P Q) + D * Q) := by
+  have bound : Γ ⊢[PRAAx] le (two * (D * monus P Q) + D * monus Q P) S := by
+    refine .orE (le_total P Q) ?_ ?_
+    · have drift := natEq (Prf.hyp0 : (le P Q :: Γ) ⊢[PRAAx] monus P Q ≐ zero)
+      ipra_le sl (hs.wk (ψ := le P Q)) with 𝔞 D * drift
+    · have drift := natEq (Prf.hyp0 : (le Q P :: Γ) ⊢[PRAAx] monus Q P ≐ zero)
+      ipra_le sl (hh.wk (ψ := le Q P)) with 𝔞 D * drift
+  ipra_le 2 * sl bound with 3 * natEq (eq_add_of_le hs) - 𝔞 D * natEq (monus_max (Γ := Γ) P Q)
+
 /-- `D|P − Q| ≤ AQ`, `2D(P ∸ Q) ≤ AQ` ⟹ `AQ + DP ≤ 3g + DQ`. -/
 theorem def_lo {A D P Q : PTm n} (hs : Γ ⊢[PRAAx] le (D * absd P Q) (A * Q))
     (hh : Γ ⊢[PRAAx] le (two * (D * monus P Q)) (A * Q)) :
-    Γ ⊢[PRAAx] le (A * Q + D * P) (num 3 * dg A D P Q + D * Q) := by
-  refine .orE (le_total Q P) ?_ ?_
-  · have ea := natEq (absd_ge (Γ := ((le Q P) :: Γ)) Prf.hyp0)
-    have ep := natEq (eq_add_of_le (Prf.hyp0 : ((le Q P) :: Γ) ⊢[PRAAx] le Q P))
-    have hh' := hh.wk (ψ := le Q P)
-    have eg' := natEq (eq_add_of_le (hs.wk (ψ := le Q P)))
-    ipra_le 2 * sl hh' with 3 * eg' + 3 * 𝔞 D * ea + 𝔞 D * ep
-  · have ea := natEq (absd_le' (Γ := ((le P Q) :: Γ)) Prf.hyp0)
-    have ep := natEq (eq_add_of_le (Prf.hyp0 : ((le P Q) :: Γ) ⊢[PRAAx] le P Q))
-    have hs' := hs.wk (ψ := le P Q)
-    have eg' := natEq (eq_add_of_le hs')
-    ipra_le 2 * sl hs' with 3 * eg' + 𝔞 D * ea - 𝔞 D * ep
+    Γ ⊢[PRAAx] le (A * Q + D * P) (num 3 * dg A D P Q + D * Q) :=
+  deficit_direction hs hh
 
 /-- `D|P − Q| ≤ AQ`, `2D(Q ∸ P) ≤ AQ` ⟹ `AQ + DQ ≤ 3g + DP`. -/
 theorem def_hi {A D P Q : PTm n} (hs : Γ ⊢[PRAAx] le (D * absd P Q) (A * Q))
     (hh : Γ ⊢[PRAAx] le (two * (D * monus Q P)) (A * Q)) :
     Γ ⊢[PRAAx] le (A * Q + D * Q) (num 3 * dg A D P Q + D * P) := by
-  refine .orE (le_total Q P) ?_ ?_
-  · have ea := natEq (absd_ge (Γ := ((le Q P) :: Γ)) Prf.hyp0)
-    have ep := natEq (eq_add_of_le (Prf.hyp0 : ((le Q P) :: Γ) ⊢[PRAAx] le Q P))
-    have hs' := hs.wk (ψ := le Q P)
-    have eg' := natEq (eq_add_of_le hs')
-    ipra_le 2 * sl hs' with 3 * eg' + 𝔞 D * ea - 𝔞 D * ep
-  · have ea := natEq (absd_le' (Γ := ((le P Q) :: Γ)) Prf.hyp0)
-    have ep := natEq (eq_add_of_le (Prf.hyp0 : ((le P Q) :: Γ) ⊢[PRAAx] le P Q))
-    have hh' := hh.wk (ψ := le P Q)
-    have eg' := natEq (eq_add_of_le (hs.wk (ψ := le P Q)))
-    ipra_le 2 * sl hh' with 3 * eg' + 3 * 𝔞 D * ea + 𝔞 D * ep
+  have swap := congrMul (.eqRefl D) (AbsDiff.absd_symm (Γ := Γ) P Q)
+  have reverse := deficit_direction (le_congr swap (.eqRefl _) hs) hh
+  exact le_congr (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMonus (.eqRefl _) swap.eqSymm)) (.eqRefl _))
+    reverse
 
 /-- `2D|P − Q| ≤ AQ` ⟹ `AQ ≤ 2g`. -/
 theorem def_mid {A D P Q : PTm n} (hm : Γ ⊢[PRAAx] le (two * (D * absd P Q)) (A * Q)) :
