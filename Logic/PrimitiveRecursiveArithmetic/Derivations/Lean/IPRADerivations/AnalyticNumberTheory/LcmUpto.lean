@@ -8,8 +8,8 @@ import IPRADerivations.AnalyticNumberTheory.ValuationAdd
 Packet: `analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15`, Lemma `lem:lcm-valuation`.
 
 * `val_lcm`: `v_p(lcm(m, N)) = max(v_p(m), v_p(N))`, written `v_p(m) + (v_p(N) ∸ v_p(m))`, for a prime
-  `p` and `m, N ≥ 1`: with `g = gcd(m, N)`, `lcm = g (m/g)(N/g)` and the coprime cofactors cannot
-  both be divisible by `p` (`cop_val`);
+  `p` and `m, N ≥ 1`. The exact product `mN = gcd(m, N) lcm(m, N)` adds the two valuations, and the
+  gcd valuation is their minimum.
 * `lcmu N = lcm(1, …, N)` by the primitive recursion `lcmu 0 = 1`, `lcmu (N+1) = lcm(lcmu N, N+1)`
   (`lcmu_zero`, `lcmu_succ`), and `lcmu N ≥ 1` (`lcmu_pos`);
 * `lcm_valuation` (`lem:lcm-valuation`): for a prime `p`, `e = v_p(lcmu N)` is the largest exponent
@@ -22,6 +22,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
+open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (product_div_gcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ppI)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
@@ -46,25 +47,28 @@ theorem cop_val {p A B : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx]
 theorem val_lcm {p m N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] val p (lcm m N) ≐ val p m + monus (val p N) (val p m) := by
+  let a := val p m
+  let b := val p N
+  let g := val p (gcd m N)
+  have hp2 := prime_two hp
+  have prod := product_div_gcd (N := N) hm
   have gpos := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  have eA := eq_of_dvd' gpos (Prf.andE₁ hgd)
-  have eB := eq_of_dvd' gpos (Prf.andE₂ hgd)
-  have mp := pos_of_eq_mul hm eA
-  have Np := pos_of_eq_mul hN eB
-  have v1 := (ValuationMul.val_congr p (lcm_eq hm hN)).eqTrans
-    ((ValuationMul.val_mul hp gpos (Combinatorics.Binomial.pos_mul mp Np)).eqTrans
-      (congrAdd (.eqRefl _) (ValuationMul.val_mul hp mp Np)))
-  have vm := (ValuationMul.val_congr p eA).eqTrans (ValuationMul.val_mul hp gpos mp)
-  have vN := (ValuationMul.val_congr p eB).eqTrans (ValuationMul.val_mul hp gpos Np)
-  have r := (congrMonus vN vm).eqTrans
-    ((congrMonus (add_comm _ _) (add_comm _ _)).eqTrans (monus_add_add _ _ _))
-  have d : Γ ⊢[PRAAx] monus (val p (quo N (gcd m N))) (val p (quo m (gcd m N))) ≐
-      val p (quo N (gcd m N)) := by
-    refine .orE (cop_val hp mp Np (coprime_quotients hm)) ?_ ?_
-    · exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_zero _)
-    · exact (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans ((zero_monus _).eqTrans Prf.hyp0.eqSymm)
-  exact v1.eqTrans ((add_assoc _ _ _).eqSymm.eqTrans (congrAdd vm.eqSymm (r.eqTrans d).eqSymm))
+  have lpos := pos_of_eq_mul (Common.pos_mul hm hN) prod
+  have total : Γ ⊢[PRAAx] g + val p (lcm m N) ≐ a + b :=
+    (ValuationMul.val_mul hp gpos lpos).eqSymm.eqTrans
+      ((ValuationMul.val_congr p prod).eqSymm.eqTrans (ValuationMul.val_mul hp hm hN))
+  have bounds := ValuationAdd.val_gcd_le hp2 hm hN
+  have difference : Γ ⊢[PRAAx] g + monus b a ≐ b := by
+    refine .orE (lt_or_le a b) ?_ ?_
+    · have h : (lt a b :: Γ) ⊢[PRAAx] le a b := le_of_lt Prf.hyp0
+      have eg := le_antisymm bounds.andE₁.wk (ValuationAdd.val_gcd_ge hp2.wk hm.wk (le_refl _) h)
+      exact (congrAdd eg (.eqRefl _)).eqTrans (eq_add_of_le h).eqSymm
+    · have h : (le b a :: Γ) ⊢[PRAAx] le b a := Prf.hyp0
+      have eg := le_antisymm bounds.andE₂.wk (ValuationAdd.val_gcd_ge hp2.wk hm.wk h (le_refl _))
+      exact (congrAdd eg h).eqTrans (add_zero _)
+  refine add_left_cancel (total.eqTrans (Prf.eqSymm ?_))
+  exact (add_assoc _ _ _).eqSymm.eqTrans ((congrAdd (add_comm _ _) (.eqRefl _)).eqTrans
+    ((add_assoc _ _ _).eqTrans (congrAdd (.eqRefl _) difference)))
 
 /-! ## `lcm(1, …, N)` -/
 
@@ -94,12 +98,8 @@ theorem lt_zero_of_pos {X : PTm n} (h : Γ ⊢[PRAAx] X ≐ succ (pred X)) : Γ 
 
 /-- `lcm(m, N) ≥ 1` for `m, N ≥ 1`. -/
 theorem lcm_pos {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
-    Γ ⊢[PRAAx] lcm m N ≐ succ (pred (lcm m N)) := by
-  have gpos := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  have mp := pos_of_eq_mul hm (eq_of_dvd' gpos (Prf.andE₁ hgd))
-  have Np := pos_of_eq_mul hN (eq_of_dvd' gpos (Prf.andE₂ hgd))
-  exact Common.pos_of_succ ((lcm_eq hm hN).eqTrans (Common.pos_mul gpos (Common.pos_mul mp Np)))
+    Γ ⊢[PRAAx] lcm m N ≐ succ (pred (lcm m N)) :=
+  pos_of_eq_mul (Common.pos_mul hm hN) (product_div_gcd hm)
 
 private abbrev posF : Fm PTm 1 := lt zero (lcmu (var 0))
 
@@ -269,12 +269,12 @@ theorem lcmu_dvd (N : PTm n) :
   have hN : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := Common.succ_pos _
   have gpos := gcd_pos (B := succ N) hm
   have hgd := gcd_dvd' (b := succ N) hm
-  refine .andI (DiophantineNumberTheory.Coprime.dvd_of_eq' hm (w := quo (succ N) (gcd (lcmu N) (succ N))) ?_)
-    (DiophantineNumberTheory.Coprime.dvd_of_eq' hN (w := quo (lcmu N) (gcd (lcmu N) (succ N))) ?_)
-  · ipra_lc natEq ((lcmu_succ (Γ := Γ) N).eqTrans (lcm_eq hm hN)) -
-      𝔞 (quo (succ N) (gcd (lcmu N) (succ N))) * natEq (eq_of_dvd' gpos (Prf.andE₁ hgd))
-  · ipra_lc natEq ((lcmu_succ (Γ := Γ) N).eqTrans (lcm_eq hm hN)) -
-      𝔞 (quo (lcmu N) (gcd (lcmu N) (succ N))) * natEq (eq_of_dvd' gpos (Prf.andE₂ hgd))
+  have factored := (lcmu_succ (Γ := Γ) N).eqTrans (lcm_eq hm hN)
+  have left := factored.eqTrans
+    ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (eq_of_dvd' gpos hgd.andE₁).eqSymm (.eqRefl _)))
+  have right := factored.eqTrans ((congrMul (.eqRefl _) (mul_comm _ _)).eqTrans
+    ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (eq_of_dvd' gpos hgd.andE₂).eqSymm (.eqRefl _))))
+  exact .andI (dvd_of_eq' hm left) (dvd_of_eq' hN right)
 
 /-! ## The weighted Chebyshev sum -/
 

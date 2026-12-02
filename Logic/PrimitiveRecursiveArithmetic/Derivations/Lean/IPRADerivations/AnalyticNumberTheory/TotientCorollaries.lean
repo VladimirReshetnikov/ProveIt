@@ -29,7 +29,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 abbrev lcm (m N : PTm n) : PTm n := quo (m * N) (gcd m N)
 
-private theorem product_div_gcd {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
+/-- Multiplying the exact LCM quotient by the gcd recovers the product. -/
+theorem product_div_gcd {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] m * N ≐ gcd m N * lcm m N := by
   have hd := gcd_pos (B := N) hm
   exact eq_of_dvd' hd (dvd_mul' hd N (gcd_dvd' (b := N) hm).andE₁)
