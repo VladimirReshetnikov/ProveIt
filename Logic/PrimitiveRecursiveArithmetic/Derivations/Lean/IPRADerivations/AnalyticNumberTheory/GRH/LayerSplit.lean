@@ -115,18 +115,13 @@ theorem aggAt_bound_congr (kind : Aggregate) {name : String} (body : E (name :: 
 /-- `x ≥ 2` gives `b(x) ≥ 1`. -/
 theorem one_le_blog_of_two_le {x : PTm k} (hx : Γ ⊢[PRAAx] le (num 2) x) :
     Γ ⊢[PRAAx] le (succ zero) (blog x) := by
-  have hX : Γ ⊢[PRAAx] x ≐ succ (pred x) := Common.pos_of_one_le (le_trans le_one_two hx)
-  have e : Γ ⊢[PRAAx] blog (succ (pred x)) ≐ blog x := (congrAp1 logCode hX).eqSymm
+  have hX := Common.pos_of_one_le (le_trans le_one_two hx)
+  have e := (congrAp1 logCode hX).eqSymm
   have hlt : Γ ⊢[PRAAx] lt x (pw (num 2) (succ (blog x))) :=
     lt_congr hX.eqSymm (congrAp2 powF (congrSucc e) (.eqRefl _)) (lt_blog (pred x))
-  refine .orE (zero_or_succ (blog x)) ?_ ?_
-  · -- `b(x) = 0` would give `x < 2^1 = 2`.
-    have hz : ((blog x ≐ zero) :: Γ) ⊢[PRAAx] blog x ≐ zero := Prf.hyp0
-    have h2 : ((blog x ≐ zero) :: Γ) ⊢[PRAAx] pw (num 2) (succ (blog x)) ≐ num 2 :=
-      (congrAp2 powF (congrSucc hz) (.eqRefl _)).eqTrans (pw_one (num 2))
-    exact le_lt_absurd _ hx.wk (lt_congr (.eqRefl _) h2 hlt.wk)
-  · have hs : ((blog x ≐ succ (pred (blog x))) :: Γ) ⊢[PRAAx] blog x ≐ succ (pred (blog x)) := Prf.hyp0
-    exact le_congr (.eqRefl _) hs.eqSymm (Order.succ_le_succ (zero_le _))
+  have powerLe : Γ ⊢[PRAAx] le (pw (num 2) (succ zero)) x :=
+    le_congr (pw_one (num 2)).eqSymm (.eqRefl _) hx
+  exact le_of_pw_two_lt_succ (lt_of_le_of_lt powerLe hlt)
 
 /-! ## Step 1: splitting off the factor at `j = 0` -/
 
@@ -142,32 +137,22 @@ theorem agg_prod_split_first {name : String} (body body2 : E (name :: ctx)) (w :
   let P : Fm PTm (k + 1) :=
     aggAt .product body (succ (var 0)) ws ≐
       Syn.shift (bodyAt body zero w) * aggAt .product body2 (succ (var 0)) ws
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simpa only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
+  refine qfIndUpTo N (P := P) trivial ?_ ?_
+  · simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, ConciseIPRA.PTm.subst_succ,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have a1 : Γ ⊢[PRAAx] aggAt .product body (succ zero) w ≐ bodyAt body zero w :=
-      (agg_prod_succ body zero w).eqTrans
-        ((congrMul (agg_zero_product body w) (.eqRefl _)).eqTrans (one_mul _))
-    have a2 : Γ ⊢[PRAAx] aggAt .product body2 (succ zero) w ≐ succ zero :=
-      (agg_prod_succ body2 zero w).eqTrans ((congrMul (agg_zero_product body2 w) h0).eqTrans (one_mul _))
-    exact a1.eqTrans ((Common.mul_one_right _).eqSymm.eqTrans (congrMul (.eqRefl _) a2.eqSymm))
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, ConciseIPRA.PTm.subst_succ,
+    have headFactor := (agg_prod_succ (Γ := Γ) body zero w).eqTrans
+      ((congrMul (agg_zero_product body w) (.eqRefl _)).eqTrans (one_mul _))
+    have masked := (agg_prod_succ body2 zero w).eqTrans
+      ((congrMul (agg_zero_product body2 w) h0).eqTrans (one_mul _))
+    exact headFactor.eqTrans ((Common.mul_one_right _).eqSymm.eqTrans (congrMul (.eqRefl _) masked.eqSymm))
+  · simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, ConciseIPRA.PTm.subst_succ,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        aggAt .product body (succ (var 0)) ws ≐
-          Syn.shift (bodyAt body zero w) * aggAt .product body2 (succ (var 0)) ws := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        bodyAt body2 (succ (var 0)) ws ≐ bodyAt body (succ (var 0)) ws :=
-      hs.weaken (List.subset_cons_of_subset _ (List.subset_cons_self _ _))
-    exact (agg_prod_succ body (succ (var 0)) ws).eqTrans ((congrMul ih hb.eqSymm).eqTrans
-      ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (agg_prod_succ body2 (succ (var 0)) ws).eqSymm)))
-  have h := qfIndAtMost (P := P) (le_refl N) trivial base step
-  simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+    refine .impI ((agg_prod_succ body (succ (var 0)) ws).eqTrans ?_)
+    exact (congrMul (Prf.hyp1 (φ := P)) hs.wk.wk.eqSymm).eqTrans
+      ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (agg_prod_succ body2 (succ (var 0)) ws).eqSymm))
 
 /-! ## Step 2: the factor of `p` -/
 
@@ -178,10 +163,9 @@ theorem outer_nonprime (p : PTm k) (w : Fin 5 → PTm k) (hz : Γ ⊢[PRAAx] ap1
   have hsg : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ zero :=
     (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hz)).eqTrans sg_zero
   have hL : Γ ⊢[PRAAx] layerOneVal' p (w 0) ≐ succ zero :=
-    (congrAdd (.eqRefl _) ((congrMul hsg (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (add_zero _)
-  have hO : Γ ⊢[PRAAx] bodyAt outerBody p w ≐ num 1 := (readOuter p w).eqTrans (ite_of_zero hz)
-  have hH : Γ ⊢[PRAAx] bodyAt outerHi p w ≐ num 1 := (readOuterHi p w).eqTrans (ite_of_zero hz)
-  exact hO.eqTrans ((one_mul (num 1)).eqSymm.eqTrans (congrMul hL.eqSymm hH.eqSymm))
+    (congrAdd (.eqRefl _) (mul_eq_zero_of_left hsg)).eqTrans (add_zero _)
+  exact ((readOuter p w).eqTrans (ite_of_zero hz)).eqTrans
+    ((one_mul (num 1)).eqSymm.eqTrans (congrMul hL.eqSymm ((readOuterHi p w).eqTrans (ite_of_zero hz)).eqSymm))
 
 set_option maxHeartbeats 800000 in
 /-- `p ≤ x` passes the prime test: the factor of `p` is `p^{gcd(m, p − 1)}` times its higher factor. -/
@@ -191,53 +175,37 @@ theorem outer_prime (p : PTm k) (w : Fin 5 → PTm k)
     (hm : Γ ⊢[PRAAx] le (succ zero) (w 0)) (hx : Γ ⊢[PRAAx] le (num 2) (w 4))
     (hpx : Γ ⊢[PRAAx] le p (w 4)) :
     Γ ⊢[PRAAx] bodyAt outerBody p w ≐ layerOneVal' p (w 0) * bodyAt outerHi p w := by
-  have hpc : Γ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) :=
-    le_congr (.eqRefl _) hq.eqSymm (Order.succ_le_succ (zero_le _))
+  have hpc := Common.one_le_of_pos hq
   have hp2 : Γ ⊢[PRAAx] le (num 2) p := Prf.andE₁ (test_facts hpc)
-  -- The factor at `j = 0`: `[p ≤ x] p^{rootDegree(m, 0, 0, 1, p, 1)} = p^{gcd(m, p − 1)}`.
   have hrd : Γ ⊢[PRAAx] app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p (succ zero)) ≐
       gcd (w 0) (monus p (succ zero)) := by
     rw [h1, h2, h3]
     exact root_degree_one hpc hp2 hm
-  have hpw1 : Γ ⊢[PRAAx] pw p (zero + num 1) ≐ p :=
+  let j : PTm k := zero + num 1
+  let exponent := app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p j)
+  let args : Fin 6 → PTm k := Fin.cases p w
+  let scale := pw p (gcd (w 0) (monus p (succ zero)))
+  have hpw1 : Γ ⊢[PRAAx] pw p j ≐ p :=
     (congrAp2 powF (zero_add (num 1)) (.eqRefl p)).eqTrans (pw_one p)
-  have hle : Γ ⊢[PRAAx] le (pw p (zero + num 1)) (w 4) := le_congr hpw1.eqSymm (.eqRefl _) hpx
-  have r1 : Γ ⊢[PRAAx] bodyAt innerBody zero (Fin.cases p w) ≐
-      sg (leBit (pw p (zero + num 1)) (w 4)) *
-          pw p (app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p (zero + num 1))) +
-        monus (succ zero) (leBit (pw p (zero + num 1)) (w 4)) * num 1 :=
-    readInner zero (Fin.cases p w)
-  have r2 : Γ ⊢[PRAAx] sg (leBit (pw p (zero + num 1)) (w 4)) *
-          pw p (app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p (zero + num 1))) +
-        monus (succ zero) (leBit (pw p (zero + num 1)) (w 4)) * num 1 ≐
-      pw p (app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p (zero + num 1))) :=
-    ite_of_succ (X := pw p (app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p (zero + num 1))))
-      (Y := num 1) (leBit_of_le hle)
-  have r3 : Γ ⊢[PRAAx] pw p (app PacketPolynomial.rootDegree (six (w 0) (w 1) (w 2) (w 3) p (zero + num 1))) ≐
-      pw p (gcd (w 0) (monus p (succ zero))) :=
-    congrAp2 powF ((six_last_congr PacketPolynomial.rootDegree (w 0) (w 1) (w 2) (w 3) p
+  have hle : Γ ⊢[PRAAx] le (pw p j) (w 4) := le_congr hpw1.eqSymm (.eqRefl _) hpx
+  have hfirst : Γ ⊢[PRAAx] bodyAt innerBody zero args ≐ scale := by
+    refine (readInner zero args).eqTrans ?_
+    refine (ite_of_succ (X := pw p exponent) (Y := num 1) (leBit_of_le hle)).eqTrans ?_
+    exact congrAp2 powF ((six_last_congr PacketPolynomial.rootDegree (w 0) (w 1) (w 2) (w 3) p
       (zero_add (num 1))).eqTrans hrd) (.eqRefl p)
-  have hfirst : Γ ⊢[PRAAx] bodyAt innerBody zero (Fin.cases p w) ≐ pw p (gcd (w 0) (monus p (succ zero))) :=
-    r1.eqTrans (r2.eqTrans r3)
-  -- The first-layer factor at a prime: `1 + (p^g ∸ 1) = p^g`.
-  have hsg : Γ ⊢[PRAAx] sg (ap1 primeCode p) ≐ succ zero :=
-    (congrMonus (.eqRefl _) (congrMonus (.eqRefl _) hq)).eqTrans (sg_succ _)
-  have hp1 : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hpg : Γ ⊢[PRAAx] le (succ zero) (pw p (gcd (w 0) (monus p (succ zero)))) := pw_one_le hp1 _
-  have hL : Γ ⊢[PRAAx] layerOneVal' p (w 0) ≐ pw p (gcd (w 0) (monus p (succ zero))) :=
-    (congrAdd (.eqRefl _) ((congrMul hsg (.eqRefl _)).eqTrans (one_mul _))).eqTrans (eq_add_of_le hpg).eqSymm
-  -- The inner product over `j < b(x) = (b(x) ∸ 1) + 1` splits off its factor at `j = 0`.
-  have hB : Γ ⊢[PRAAx] blog (w 4) ≐ succ (pred (blog (w 4))) :=
-    Common.pos_of_one_le (one_le_blog_of_two_le hx)
-  have hO : Γ ⊢[PRAAx] bodyAt outerBody p w ≐
-      aggAt .product innerBody (succ (pred (blog (w 4)))) (Fin.cases p w) :=
-    (readOuter p w).eqTrans ((ite_of_succ hq).eqTrans (aggAt_bound_congr .product innerBody (Fin.cases p w) hB))
-  have hH : Γ ⊢[PRAAx] bodyAt outerHi p w ≐
-      aggAt .product innerHi (succ (pred (blog (w 4)))) (Fin.cases p w) :=
-    (readOuterHi p w).eqTrans ((ite_of_succ hq).eqTrans (aggAt_bound_congr .product innerHi (Fin.cases p w) hB))
-  have h0 : Γ ⊢[PRAAx] bodyAt innerHi zero (Fin.cases p w) ≐ succ zero :=
-    (readInnerHi zero (Fin.cases p w)).eqTrans (ite_of_zero (.eqRefl _))
-  have hsplit := agg_prod_split_first (Γ := Γ) innerBody innerHi (Fin.cases p w) (pred (blog (w 4))) h0
+  have hsg := Common.sg_of_one_le hpc
+  have hpg : Γ ⊢[PRAAx] le (succ zero) scale := pw_one_le (le_trans le_one_two hp2) _
+  have hL : Γ ⊢[PRAAx] layerOneVal' p (w 0) ≐ scale :=
+    (congrAdd (.eqRefl _) (mul_eq_of_left_one hsg)).eqTrans (eq_add_of_le hpg).eqSymm
+  let J := pred (blog (w 4))
+  have hB : Γ ⊢[PRAAx] blog (w 4) ≐ succ J := Common.pos_of_one_le (one_le_blog_of_two_le hx)
+  have hO : Γ ⊢[PRAAx] bodyAt outerBody p w ≐ aggAt .product innerBody (succ J) args :=
+    (readOuter p w).eqTrans ((ite_of_succ hq).eqTrans (aggAt_bound_congr .product innerBody args hB))
+  have hH : Γ ⊢[PRAAx] bodyAt outerHi p w ≐ aggAt .product innerHi (succ J) args :=
+    (readOuterHi p w).eqTrans ((ite_of_succ hq).eqTrans (aggAt_bound_congr .product innerHi args hB))
+  have h0 : Γ ⊢[PRAAx] bodyAt innerHi zero args ≐ succ zero :=
+    (readInnerHi zero args).eqTrans (ite_of_zero (.eqRefl _))
+  have hsplit := agg_prod_split_first innerBody innerHi args J h0
     ((readInnerHi _ _).eqTrans (ite_of_succ (.eqRefl _)))
   exact hO.eqTrans (hsplit.eqTrans (congrMul (hfirst.eqTrans hL.eqSymm) hH.eqSymm))
 
@@ -265,34 +233,20 @@ theorem agg_prod_lib_mul {name : String} (body body2 : E (name :: ctx)) (g : PTm
   let ws : Fin ctx.length → PTm (k + 1) := fun l => Syn.shift (w l)
   let P : Fm PTm (k + 1) :=
     aggAt .product body (var 0) ws ≐ ap2 (prodF g) (var 0) (Syn.shift x) * aggAt .product body2 (var 0) ws
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, subst_ap2, Syn.subst_var,
+  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst J) by
+    simpa only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, subst_ap2, Syn.subst_var,
+      Syn.inst_zero, Syn.subst_inst_shift] using h
+  refine qfIndUpTo J (P := P) trivial ?_ ?_
+  · simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, subst_ap2, Syn.subst_var,
       Syn.inst_zero, Syn.subst_inst_shift]
     exact (agg_zero_product body w).eqTrans ((one_mul (succ zero)).eqSymm.eqTrans
       (congrMul (prod_zero g x).eqSymm (agg_zero_product body2 w).eqSymm))
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, subst_ap2,
-      ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        aggAt .product body (var 0) ws ≐
-          ap2 (prodF g) (var 0) (Syn.shift x) * aggAt .product body2 (var 0) ws := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        bodyAt body (var 0) ws ≐ inst2 g (var 0) (Syn.shift x) * bodyAt body2 (var 0) ws :=
-      hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    have sw : (lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        ap2 (prodF g) (var 0) (Syn.shift x) * aggAt .product body2 (var 0) ws *
-            (inst2 g (var 0) (Syn.shift x) * bodyAt body2 (var 0) ws) ≐
-          ap2 (prodF g) (var 0) (Syn.shift x) * inst2 g (var 0) (Syn.shift x) *
-            (aggAt .product body2 (var 0) ws * bodyAt body2 (var 0) ws) :=
-      mul_mul_swap_mid _ _ _ _
-    exact (agg_prod_succ body (var 0) ws).eqTrans ((congrMul ih hb).eqTrans (sw.eqTrans
-      (congrMul (prod_succ g (var 0) (Syn.shift x)).eqSymm (agg_prod_succ body2 (var 0) ws).eqSymm)))
-  have h := qfIndAtMost (P := P) (le_refl J) trivial base step
-  simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, subst_ap2, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  · simp only [P, ws, aggAt, Fm.subst_eq, PTm.subst_mul, subst_cases_app, subst_ap2,
+      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    refine .impI ((agg_prod_succ body (var 0) ws).eqTrans ?_)
+    have factor := hf.weaken (List.cons_subset_cons _ (List.subset_cons_self P _))
+    exact (congrMul (Prf.hyp1 (φ := P)) factor).eqTrans ((mul_mul_swap_mid _ _ _ _).eqTrans
+      (congrMul (prod_succ g (var 0) (Syn.shift x)).eqSymm (agg_prod_succ body2 (var 0) ws).eqSymm))
 
 /-! ## Step 4: the split -/
 
