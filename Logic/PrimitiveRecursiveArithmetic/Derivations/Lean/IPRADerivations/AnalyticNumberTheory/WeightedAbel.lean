@@ -29,7 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.AbelParts (agB upB dnB inst2_agB inst2
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB lamB0 first_weighted sg_mul_body_of_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit (lamW uw luB uw_at hRB_at inst2_add inst2_mul sz)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightBridge (sum_ordered_error shift_weight_bounds)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation (gZ inst2_gZ gB nabsB inst2_nabs g_at quo_self_succ absdC
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedVariation (gZ inst2_gZ gB nabsB inst2_nabs g_at absdC
   variation)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB inst2_hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (auB lwB lam_bridge pw_exp_le)
@@ -259,15 +259,10 @@ theorem inst2_nu (k z : PTm n) : inst2 nuB k z = k * monus (inst2 gB (succ k) z)
 
 theorem g_end {x K L : PTm n} : Γ ⊢[PRAAx] inst2 gB (succ x) (pairT x (pairT K (fact L))) ≐ zero := by
   refine (g_at (succ x)).eqTrans ?_
-  have q := quo_self_succ (Γ := Γ) x
-  have p0 := WeightedBound.psi_zero (Δ := Γ) (pairT K (fact L))
-  rw [WeightedBound.inst2_psiB] at p0
-  have p : Γ ⊢[PRAAx] WeightedVariation.Pv (succ x) x K L ≐ zero :=
-    (congrAp2 _ (congrSucc q) (.eqRefl _)).eqTrans p0
-  have r : Γ ⊢[PRAAx] WeightedVariation.Qv (succ x) x L ≐ zero := mul_eq_zero_of_right q
+  have h := WeightedVariation.value_parts_end (Γ := Γ) (x := x) (K := K) (L := L)
   have zz : Γ ⊢[PRAAx] absd (zero : PTm n) zero ≐ zero :=
     (congrAdd (zero_monus _) (zero_monus _)).eqTrans (add_zero _)
-  exact (absdC p r).eqTrans zz
+  exact (absdC h.andE₁ h.andE₂).eqTrans zz
 
 section Parts
 variable {x K L : PTm n} (hx : Γ ⊢[PRAAx] le one x) (hK : Γ ⊢[PRAAx] le one K) (hx4 : Γ ⊢[PRAAx] le (Q4 x) K)

@@ -23,12 +23,8 @@ set_option autoImplicit false
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `b + (c ∸ b) = c + (b ∸ c)` (both are `max(b, c)`). -/
-theorem max_eq (b c : PTm n) : Γ ⊢[PRAAx] b + monus c b ≐ c + monus b c := by
-  refine .orE (le_total b c) ?_ ?_
-  · have h : (le b c :: Γ) ⊢[PRAAx] le b c := Prf.hyp0
-    ipra_lc -natEq (eq_add_of_le h) - natEq h
-  · have h : (le c b :: Γ) ⊢[PRAAx] le c b := Prf.hyp0
-    ipra_lc natEq (eq_add_of_le h) + natEq h
+theorem max_eq (b c : PTm n) : Γ ⊢[PRAAx] b + monus c b ≐ c + monus b c :=
+  (add_comm _ _).eqTrans ((monus_max c b).eqTrans (add_comm _ _))
 
 section Parts
 
@@ -41,8 +37,8 @@ abbrev upB : PTm 2 := ap2 (sumF a) (succ (var 0)) (var 1) * monus (Syn.subst ![s
 /-- `A(n)(g(n) ∸ g(n+1))`. -/
 abbrev dnB : PTm 2 := ap2 (sumF a) (succ (var 0)) (var 1) * monus g (Syn.subst ![succ (var 0), var 1] g)
 
-theorem inst2_g1 (k y : PTm n) : Syn.subst ![k, y] (Syn.subst ![succ (var 0), var 1] g) = inst2 g (succ k) y := by
-  simp only [inst2, Syn.subst_subst]; congr 1; funext i; fin_cases i <;> simp
+theorem inst2_g1 (k y : PTm n) : Syn.subst ![k, y] (Syn.subst ![succ (var 0), var 1] g) = inst2 g (succ k) y :=
+  inst2_shiftBody g k y
 
 theorem inst2_agB (k y : PTm n) : inst2 (agB a g) k y = inst2 a k y * inst2 g k y := by simp [inst2]
 
@@ -76,12 +72,10 @@ theorem parts_step {N y : PTm n} (ih : Γ ⊢[PRAAx]
 theorem parts_zero (y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (agB a g)) (succ zero) y + ap2 (sumF (upB a g)) (succ zero) y ≐
       ap2 (sumF a) (succ zero) y * inst2 g (succ zero) y + ap2 (sumF (dnB a g)) (succ zero) y := by
-  have s1 := sum_succ' (Γ := Γ) (agB a g) zero y; rw [inst2_agB] at s1
-  have s2 := sum_succ' (Γ := Γ) (upB a g) zero y; rw [inst2_upB] at s2
-  have s3 := sum_succ' (Γ := Γ) (dnB a g) zero y; rw [inst2_dnB] at s3
-  have s4 := sum_succ' (Γ := Γ) a zero y
-  ipra_lc natEq s1 + natEq s2 - natEq s3 + natEq (sum_zero (agB a g) y) + natEq (sum_zero (upB a g) y) -
-    natEq (sum_zero (dnB a g) y) - 𝔞 (inst2 g zero y) * (natEq s4 + natEq (sum_zero a y)) +
+  have s1 := sum_singleton (Γ := Γ) (agB a g) y; rw [inst2_agB] at s1
+  have s2 := sum_singleton (Γ := Γ) (upB a g) y; rw [inst2_upB] at s2
+  have s3 := sum_singleton (Γ := Γ) (dnB a g) y; rw [inst2_dnB] at s3
+  ipra_lc natEq s1 + natEq s2 - natEq s3 - 𝔞 (inst2 g zero y) * natEq (sum_singleton a y) +
     𝔞 (ap2 (sumF a) (succ zero) y) * natEq (max_eq (inst2 g zero y) (inst2 g (succ zero) y))
 
 private theorem parts₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] partsF a g := by

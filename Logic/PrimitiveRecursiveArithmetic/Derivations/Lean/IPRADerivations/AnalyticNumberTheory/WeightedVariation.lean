@@ -121,14 +121,16 @@ theorem h_at (k : PTm n) : Γ ⊢[PRAAx] inst2 hB k (pairT x (pairT K (fact L)))
   rw [inst2_add, inst2_psiB, inst2_qB]
   exact congrAdd (.eqRefl _) (congrMul (snd_pair _ _) (.eqRefl _))
 
-theorem h_end : Γ ⊢[PRAAx] inst2 hB (succ x) (pairT x (pairT K (fact L))) ≐ zero := by
-  refine (h_at (succ x)).eqTrans ?_
+theorem value_parts_end :
+    Γ ⊢[PRAAx] (Pv (succ x) x K L ≐ zero) ⋏ (Qv (succ x) x L ≐ zero) := by
   have q := quo_self_succ (Γ := Γ) x
   have p0 := WeightedBound.psi_zero (Δ := Γ) (pairT K (fact L))
   rw [inst2_psiB] at p0
-  have p : Γ ⊢[PRAAx] Pv (succ x) x K L ≐ zero := (congrAp2 _ (congrSucc q) (.eqRefl _)).eqTrans p0
-  have r : Γ ⊢[PRAAx] Qv (succ x) x L ≐ zero := mul_eq_zero_of_right q
-  exact (congrAdd p r).eqTrans (add_zero _)
+  exact .andI ((congrAp2 _ (congrSucc q) (.eqRefl _)).eqTrans p0) (mul_eq_zero_of_right q)
+
+theorem h_end : Γ ⊢[PRAAx] inst2 hB (succ x) (pairT x (pairT K (fact L))) ≐ zero := by
+  have h := value_parts_end (Γ := Γ) (x := x) (K := K) (L := L)
+  exact (h_at (succ x)).eqTrans ((congrAdd h.andE₁ h.andE₂).eqTrans (add_zero _))
 
 /-- `h` decreases: `h_{k+1} ≤ h_k` for `k ≥ 1`. -/
 theorem P_dec {k : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) : Γ ⊢[PRAAx] le (Pv (succ k) x K L) (Pv k x K L) :=
@@ -175,30 +177,21 @@ theorem var_le (x K L : PTm n) :
 theorem dn_eq (x K L : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF ndhB) (succ x) (pairT x (pairT K (fact L))) ≐
       ap2 (sumF (agB sgB hB)) (succ x) (pairT x (pairT K (fact L))) := by
-  -- the upward part vanishes
-  have up : Γ ⊢[PRAAx] le (ap2 (sumF (upB sgB hB)) (succ x) (pairT x (pairT K (fact L)))) (succ x * zero) :=
-    sum_le_const _ (.allI (.impI (by
-      simp only [shift_pairT, shift_fact']
-      rw [inst2_upB, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-      refine .orE (zero_or_succ (var 0)) ?_ ?_
-      · have a0 : ((var 0 ≐ zero) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-            ap2 (sumF sgB) (succ (var 0)) (pairT (Syn.shift x) (pairT (Syn.shift K) (fact (Syn.shift L)))) ≐ zero :=
-          (congrAp2 (sumF sgB) (congrSucc Prf.hyp0) (.eqRefl _)).eqTrans (sg_sum zero _)
-        exact le_congr (zero_mul_l a0 _).eqSymm (.eqRefl _) (le_refl _)
-      · have hk : ((var 0 ≐ succ (pred (var 0))) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-            var 0 ≐ succ (pred (var 0)) := Prf.hyp0
-        have hd := le_congr (h_at (succ (var 0))).eqSymm (h_at (var 0)).eqSymm
-          (by have p := P_dec (x := Syn.shift x) (K := Syn.shift K) (L := Syn.shift L) hk
-              have q := Q_dec (x := Syn.shift x) (L := Syn.shift L) hk
-              ipra_le sl p + sl q)
-        exact le_congr (zero_mul_l' hd _).eqSymm (.eqRefl _) (le_refl _))))
+  have up : Γ ⊢[PRAAx] ap2 (sumF (upB sgB hB)) (succ x) (pairT x (pairT K (fact L))) ≐ zero := by
+    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+    simp only [shift_pairT, shift_fact', inst2_upB]
+    refine (congrMul (sg_sum _ _) (.eqRefl _)).eqTrans ?_
+    refine .orE (zero_or_succ (var 0)) (zero_mul_l Prf.hyp0 _) ?_
+    apply mul_eq_zero_of_right
+    refine le_congr (h_at (succ (var 0))).eqSymm (h_at (var 0)).eqSymm ?_
+    exact Common.add_le_add (P_dec Prf.hyp0) (Q_dec Prf.hyp0)
   have c := sum_congr_bounded (Γ := Γ) ndhB (dnB sgB hB) (pairT x (pairT K (fact L))) (pairT x (pairT K (fact L)))
     (succ x) (.allI (.impI (by
       rw [inst2_ndh, inst2_dnB]
       exact congrMul (sg_sum _ _).eqSymm (.eqRefl _))))
   ipra_lc natEq c - natEq (abel_parts sgB hB x (pairT x (pairT K (fact L)))) -
     𝔞 (ap2 (sumF sgB) (succ x) (pairT x (pairT K (fact L)))) * natEq (h_end (x := x) (K := K) (L := L)) +
-    natEq (le_antisymm (le_congr (.eqRefl _) (mul_zero _) up) (zero_le _))
+    natEq up
 
 /-! ## `Σ h_n ≤ 5x S(x, F)` -/
 
@@ -230,8 +223,7 @@ theorem h_pt {k x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hP : Γ ⊢[PRAAx]
     have p := psi_k hK.wk hP.wk hm
     have ef := natEq ((fact_quo (le_congr hk (.eqRefl _) hkL.wk)).eqTrans
       (congrMul hk.eqSymm (congrAp2 quoF (.eqRefl _) hk.eqSymm)))
-    have dm := div_mod_at (Γ := D) (x := x) hk
-    have hdm : D ⊢[PRAAx] le (k * quo x k) x := le_of_eq_add (d := rem x k) (Prf.andE₁ dm)
+    have hdm := Division.mul_quo_le (x := x) hk
     have fm : D ⊢[PRAAx] le (fact L * quo x k) (x * quo (fact L) k) := by
       have q := le_scale (quo (fact L) k) hdm
       ipra_le sl q with 𝔞 (quo x k) * ef
