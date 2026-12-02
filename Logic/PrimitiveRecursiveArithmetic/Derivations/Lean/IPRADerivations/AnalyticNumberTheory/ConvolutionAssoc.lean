@@ -74,6 +74,16 @@ theorem sg_mul_pos {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (q : PTm
   · exact (congrSg (mul_eq_zero_of_right Prf.hyp0)).eqTrans (congrSg Prf.hyp0).eqSymm
   · exact (sg_pos (pos_mul' hd.wk Prf.hyp0)).eqTrans (sg_pos Prf.hyp0).eqSymm
 
+/-- A term vanishing at index zero already includes the positive-index restriction. -/
+theorem sg_mul_eq_of_zero {d t : PTm n} (h0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] t ≐ zero) :
+    Γ ⊢[PRAAx] sg d * t ≐ t :=
+  .orE (zero_or_succ d) ((mul_eq_zero_of_right h0).eqTrans h0.eqSymm)
+    ((congrMul (sg_pos Prf.hyp0) (.eqRefl _)).eqTrans (one_mul _))
+
+theorem sg_mul_body_of_zero (f : PTm 2) (d y : PTm n) (h0 : Γ ⊢[PRAAx] inst2 f zero y ≐ zero) :
+    Γ ⊢[PRAAx] sg d * inst2 f d y ≐ inst2 f d y :=
+  sg_mul_eq_of_zero ((congrInst2 f Prf.hyp0 (.eqRefl y)).eqTrans h0.wk)
+
 theorem eqb_succ_zero (a : PTm n) : Γ ⊢[PRAAx] eqb (succ a) zero ≐ zero :=
   eqb_of_ne (.impI (succ_ne_zero Prf.hyp0))
 

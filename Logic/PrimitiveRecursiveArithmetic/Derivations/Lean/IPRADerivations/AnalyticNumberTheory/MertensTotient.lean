@@ -62,19 +62,11 @@ theorem inst2_phi (d y : PTm n) : inst2 phiB d y = phi d := by simp [inst2, subs
 theorem phi_zero : Γ ⊢[PRAAx] phi (zero : PTm n) ≐ zero := sum_zero _ _
 
 theorem sg_phi (d : PTm n) : Γ ⊢[PRAAx] sg d * phi d ≐ phi d := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have h0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
-    have pz : ((d ≐ zero) :: Γ) ⊢[PRAAx] phi d ≐ zero := (congrAp2 _ h0 h0).eqTrans phi_zero
-    exact (mul_eq_zero_of_right pz).eqTrans pz.eqSymm
-  · have hp : ((d ≐ succ (pred d)) :: Γ) ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    exact (congrMul (sg_pos hp) (.eqRefl _)).eqTrans (one_mul _)
+  refine ConvolutionAssoc.sg_mul_eq_of_zero ?_
+  exact (congrAp2 _ Prf.hyp0 Prf.hyp0).eqTrans phi_zero
 
-theorem sg_self (a : PTm n) : Γ ⊢[PRAAx] sg a * a ≐ a := by
-  refine .orE (zero_or_succ a) ?_ ?_
-  · have h0 : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero := Prf.hyp0
-    exact (mul_eq_zero_of_right h0).eqTrans h0.eqSymm
-  · have hp : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp0
-    exact (congrMul (sg_pos hp) (.eqRefl _)).eqTrans (one_mul _)
+theorem sg_self (a : PTm n) : Γ ⊢[PRAAx] sg a * a ≐ a :=
+  ConvolutionAssoc.sg_mul_eq_of_zero Prf.hyp0
 
 theorem term_alg {S E P : PTm n} (h : Γ ⊢[PRAAx] S * P ≐ P) : Γ ⊢[PRAAx] (S * E) * (P * one) ≐ E * P := by
   ipra_lc 𝔞 E * natEq h

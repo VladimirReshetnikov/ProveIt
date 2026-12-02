@@ -98,11 +98,8 @@ theorem s1P (m K L : PTm n) :
 theorem inst2_lamW (d y : PTm n) : inst2 lamW d y = Lam wt d y := by simp [inst2]
 
 theorem sg_mul_body_of_zero (f : PTm 2) (d y : PTm n) (h0 : Γ ⊢[PRAAx] inst2 f zero y ≐ zero) :
-    Γ ⊢[PRAAx] sg d * inst2 f d y ≐ inst2 f d y := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have h := (congrInst2 f (Γ := (d ≐ zero) :: Γ) Prf.hyp0 (.eqRefl y)).eqTrans h0.wk
-    exact (mul_eq_zero_of_right h).eqTrans h.eqSymm
-  · exact (congrMul ((congrSg Prf.hyp0).eqTrans (sg_succ _)) (.eqRefl _)).eqTrans (one_mul _)
+    Γ ⊢[PRAAx] sg d * inst2 f d y ≐ inst2 f d y :=
+  ConvolutionAssoc.sg_mul_body_of_zero f d y h0
 
 /-- `[d ≥ 1] Λ(d) = Λ(d)`. -/
 theorem sg_lam (d y : PTm n) : Γ ⊢[PRAAx] sg d * Lam wt d y ≐ Lam wt d y := by
