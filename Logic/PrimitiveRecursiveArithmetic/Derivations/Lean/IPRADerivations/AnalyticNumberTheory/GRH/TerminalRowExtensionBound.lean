@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowExtensionBound
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial subst_factorial)
-open TerminalRowMultiplicity (rowBase rowLength choiceBound choiceRows maskedRowWeightB masked_row_weight_at)
+open TerminalRowMultiplicity (digitRows subst_digitRows rowBase rowLength choiceBound choiceRows maskedRowWeightB masked_row_weight_at)
 open TerminalRowOrdering (rowProduct)
 open TerminalRowGrouping (distinctChoices representativeWeightB ordered_weight_le_representatives)
 open TerminalRowWeights (layerB mass_at extensions ordered_weight_lower)
@@ -60,6 +60,23 @@ private theorem prefix_at (valid : PTm 3) (w : PTm 2) (N a t : PTm n) :
   simp only [prefixWeight, selectionData, subst_inst2, subst_pairT, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
+
+/-- Read the masked prefix weight at its original length, word, and weight data. -/
+theorem prefix_weight_at (valid : PTm 3) (w : PTm 2) (b N x a : PTm n) :
+    Γ ⊢[PRAAx] inst3 (prefixWeight valid w) N a (pairT b x) ≐
+      rowProduct w (digitRows b N a) N x * LeanProofs.IPRA.Signum.sg (inst3 valid N a x) := by
+  rw [prefix_at]
+  let y := selectionData b N x
+  have data := congrPairT (fst_pair (Γ := Γ) b x) (congrPairT (.eqRefl N) (snd_pair b x))
+  refine (congrInst2 (maskedRowWeightB (selectionMask valid) w) (.eqRefl a) data).eqTrans ?_
+  rw [masked_row_weight_at]
+  have rows : Γ ⊢[PRAAx] choiceRows y a ≐ digitRows b N a := by
+    change Γ ⊢[PRAAx] digitRows (rowBase y) (rowLength y) a ≐ digitRows b N a
+    have base : Γ ⊢[PRAAx] rowBase y ≐ b := fst_pair _ _
+    ipra_congr (digitRows (var 0) (var 1) (var 2) : PTm 3)
+      with [base, selection_length b N x, .eqRefl a] using [subst_digitRows]
+  exact congrMul (congrAp2 _ (selection_length b N x) (congrPairT rows (selection_extra b N x)))
+    (Common.congrSg (selection_mask_at valid b N x a))
 
 private theorem layer_at (valid : PTm 3) (w : PTm 2) (b N x a : PTm n) :
     Γ ⊢[PRAAx] inst2 (layerB (prefixWeight valid w)) a (pairT N (pairT b x)) ≐
