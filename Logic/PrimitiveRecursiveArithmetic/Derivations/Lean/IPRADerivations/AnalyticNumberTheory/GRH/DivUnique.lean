@@ -14,9 +14,8 @@ The proof is the usual one, by degrees:
   `u · F` has coefficient `u_s` at `s + e` (the library's delta sum, `Core/Fubini.sum_delta`);
 * with `U = B − Q`, the ring laws of `GRH/PolyLaws`, `GRH/PolyAssoc` and `GRH/PolyAddLaws` give
   `U · F = A − Q · F = R` (`sub_mul_eq`);
-* if `U ≠ 0`, its degree `s` (`GRH/WordDegree`) is below `K`, and coefficient `s + e` of `R` would
-  be `U_s ≠ 0`, although long division clears every coefficient from `e` on
-  (`GRH/PolyDivide.rem_final_zero`). So `U = 0` and `R = U · F = 0`.
+* `lt_of_mul_monic` bounds the width of a word by the width of its monic product. Here `U < p^K`
+  and `U · F = R < p^e`, so `zero_of_mul_monic_lt` gives `U = 0` and thus `R = 0`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -57,6 +56,13 @@ theorem deg_above_wdeg {p w N j : PTm k} (hg : Γ ⊢[PRAAx] lt (topGap p w N) N
     Γ ⊢[PRAAx] coef p w j ≐ zero :=
   deg_above (le_congr (Common.monus_succ_of_lt hg).eqSymm (.eqRefl _) hj) hN
 
+/-- Above the degree, every coefficient vanishes. -/
+theorem coef_above_wdeg {p u w j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
+    (hu : Γ ⊢[PRAAx] lt u (pw p w)) (hg : Γ ⊢[PRAAx] lt (topGap p u w) w)
+    (hj : Γ ⊢[PRAAx] lt (wdeg p u w) j) : Γ ⊢[PRAAx] coef p u j ≐ zero :=
+  .orE (lt_or_le j w)
+    (deg_above_wdeg hg.wk hj.wk Prf.hyp0) (coef_high_zero hp.wk hu.wk Prf.hyp0)
+
 /-- Every remainder of long division is a word of length `d + K`. -/
 theorem remAt_lt (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hA : Γ ⊢[PRAAx] lt A (pw p (d + K)))
     (u : PTm k) : Γ ⊢[PRAAx] lt (remAt p d K D A u) (pw p (d + K)) := by
@@ -65,6 +71,68 @@ theorem remAt_lt (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hA :
       (remAt_zero _ _ _ _ _)).eqSymm (.eqRefl _) hA.wk
   · exact lt_congr (remAt_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0).eqSymm
       (.eqRefl _) (remAt_succ_lt p d K D A (pred u) hp.wk)
+
+/-! ## Widths of the compiled words -/
+
+theorem shf_rem (x y : PTm k) : Syn.shift (rem x y) = rem (Syn.shift x) (Syn.shift y) := by
+  simp only [Syn.shift, rem, subst_ap2]
+
+theorem shf_padd (p N a b : PTm k) :
+    Syn.shift (padd p N a b) = padd (Syn.shift p) (Syn.shift N) (Syn.shift a) (Syn.shift b) :=
+  shift_four addProg p N a b
+
+theorem shf_pneg (p N a : PTm k) :
+    Syn.shift (pneg p N a) = pneg (Syn.shift p) (Syn.shift N) (Syn.shift a) := by
+  simp only [pneg, psmul, shift_four, sh_monus, shift_succ'', shf_zero]
+
+/-- Below `w`, the coefficients of `X rem p^w` are those of `X`. -/
+theorem coef_trunc {p X w i : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hi : Γ ⊢[PRAAx] lt i w) :
+    Γ ⊢[PRAAx] coef p (rem X (pw p w)) i ≐ coef p X i := by
+  have hW := Common.pos_of_one_le (pw_one_le hp w)
+  have d := Prf.andE₁ (div_mod_at (x := X) hW)
+  have hs := Foundations.RuntimeWordAppend.higher_place (Γ := Γ) p w i hi
+  -- `X = (X rem p^w) + p^i · (p · (q · p^{w−i−1}))` with `q = X quo p^w`.
+  have e : Γ ⊢[PRAAx] X ≐
+      rem X (pw p w) + pw p i * (p * (quo X (pw p w) * pw p (monus w (succ i)))) := by
+    ipra_lc natEq d + 𝔞 (quo X (pw p w)) * natEq hs
+  have hP := Common.pos_of_one_le (pw_one_le hp i)
+  have q := (congrAp2 quoF e (.eqRefl (pw p i))).eqTrans (Prf.andE₁ (Division.div_mod_add_mul hP))
+  exact ((congrAp2 remF q (.eqRefl p)).eqTrans
+    (Prf.andE₂ (Division.div_mod_add_mul (Common.pos_of_one_le hp)))).eqSymm
+
+/-- A word below `p^N` whose coefficients at `w ≤ j < N` vanish is below `p^w`. -/
+theorem lt_of_high {p X w N : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hX : Γ ⊢[PRAAx] lt X (pw p N))
+    (hwN : Γ ⊢[PRAAx] le w N)
+    (hc : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      coef (Syn.shift p) (Syn.shift X) (var 0) ≐ zero) :
+    Γ ⊢[PRAAx] lt X (pw p w) := by
+  have hW := Common.pos_of_one_le (pw_one_le hp w)
+  have hr : Γ ⊢[PRAAx] lt (rem X (pw p w)) (pw p w) := Prf.andE₂ (div_mod_at (x := X) hW)
+  have hrN : Γ ⊢[PRAAx] lt (rem X (pw p w)) (pw p N) := lt_of_lt_of_le hr (pw_le_pw_exp hp hwN)
+  have he : Γ ⊢[PRAAx] X ≐ rem X (pw p w) := by
+    refine word_ext hp hX hrN ?_
+    rw [shf_rem, shf_pw]
+    have hps : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) :=
+      (Order.shift_one_le hp).wk
+    refine .orE (lt_or_le (var 0) (Syn.shift w)) ?_ ?_
+    · exact (coef_trunc hps.wk Prf.hyp0).eqSymm
+    · have hrs : (le (Syn.shift w) (var 0) :: lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+          lt (rem (Syn.shift X) (pw (Syn.shift p) (Syn.shift w))) (pw (Syn.shift p) (Syn.shift w)) :=
+        Prf.andE₂ (div_mod_at (Common.pos_of_one_le (pw_one_le hps.wk (Syn.shift w))))
+      exact hc.eqTrans (coef_high_zero hps.wk hrs Prf.hyp0).eqSymm
+  exact lt_congr he.eqSymm (.eqRefl _) hr
+
+/-- Every remainder of a dividend below `p^{d+K}` lies below `p^d`. -/
+theorem rem_lt_low (p d K D A : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hA : Γ ⊢[PRAAx] lt A (pw p (d + K))) :
+    Γ ⊢[PRAAx] lt (remAt p d K D A K) (pw p d) := by
+  refine lt_of_high hp (remAt_lt p d K D A hp hA K) (le_add_right d K) ?_
+  rw [shf_remAt]
+  simp only [shf_add]
+  have hps : (le (Syn.shift d) (var 0) :: lt (var 0) (Syn.shift d + Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx]
+      le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk.wk
+  exact rem_final_zero (Syn.shift p) (Syn.shift d) (Syn.shift K) (Syn.shift D) (Syn.shift A) hps Prf.hyp0 Prf.hyp1
+
+/-! ## Leading coefficients of products -/
 
 theorem full_top {p e D : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD : Γ ⊢[PRAAx] lt D (pw p e)) :
     Γ ⊢[PRAAx] coef p (fullWord p e D) e ≐ succ zero :=
@@ -162,6 +230,55 @@ theorem pmul_monic_top {p u e D s N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
   exact (pmul_coef _ _ _ _ hp hsN).eqTrans
     ((congrAp2 remF (top_conv hp2 hD hsN hz) (.eqRefl _)).eqTrans (rem_rem' _ (Common.pos_of_one_le hp)))
 
+/-- Multiplication by a monic word copies the coefficient at the scanned degree. -/
+theorem pmul_monic_top_of_width {p u e D w N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p e)) (hu : Γ ⊢[PRAAx] lt u (pw p w))
+    (hg : Γ ⊢[PRAAx] lt (topGap p u w) w) (hsN : Γ ⊢[PRAAx] lt (wdeg p u w + e) N) :
+    Γ ⊢[PRAAx] coef p (pmul p N u (fullWord p e D)) (wdeg p u w + e) ≐ coef p u (wdeg p u w) := by
+  have hgs := Order.shift_lt hg
+  rw [shf_topGap] at hgs
+  refine pmul_monic_top hp2 hD hsN (.allI ?_)
+  rw [shf_wdeg]
+  exact .impI (.impI (coef_above_wdeg (Order.shift_one_le (le_trans le_one_two hp2)).wk.wk
+    (shift_lt_pw hu).wk.wk hgs.wk.wk Prf.hyp1))
+
+/-- `Y < p^w`, `w + e ≤ N` and `Y · F < p^{e+v}` give `Y < p^v`, for the monic `F = D + X^e`. -/
+theorem lt_of_mul_monic {p e D Y w v N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p e)) (hY : Γ ⊢[PRAAx] lt Y (pw p w)) (hvw : Γ ⊢[PRAAx] le v w)
+    (hwN : Γ ⊢[PRAAx] le (w + e) N)
+    (hYF : Γ ⊢[PRAAx] lt (pmul p N Y (fullWord p e D)) (pw p (e + v))) :
+    Γ ⊢[PRAAx] lt Y (pw p v) := by
+  have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
+  refine .orE (lt_or_le (topGap p Y w) w) ?_ ?_
+  · let Δ : List (Fm PTm k) := lt (topGap p Y w) w :: Γ
+    have hg : Δ ⊢[PRAAx] lt (topGap p Y w) w := Prf.hyp0
+    have hs : Δ ⊢[PRAAx] lt (wdeg p Y w) v := by
+      refine .orE (lt_or_le (wdeg p Y w) v) Prf.hyp0 (.botE _ ?_)
+      let C : List (Fm PTm k) := le v (wdeg p Y w) :: Δ
+      have hsN : C ⊢[PRAAx] lt (wdeg p Y w + e) N :=
+        le_trans (le_congr (succ_add _ _) (.eqRefl _) (add_le_add_right e (deg_lt hg.wk))) hwN.wk.wk
+      have hc := pmul_monic_top_of_width hp2.wk.wk hD.wk.wk hY.wk.wk hg.wk hsN
+      have hz := coef_high_zero (Γ := C) hp.wk.wk hYF.wk.wk
+        (le_congr (add_comm v e) (.eqRefl _) (add_le_add_right e Prf.hyp0))
+      exact .impE (deg_top hg.wk) (hc.eqSymm.eqTrans hz)
+    refine lt_of_high hp.wk hY.wk hvw.wk ?_
+    have hgs := Order.shift_lt hg
+    have hss := Order.shift_lt hs
+    rw [shf_topGap] at hgs
+    rw [shf_wdeg] at hss
+    exact coef_above_wdeg (Order.shift_one_le hp.wk).wk.wk (shift_lt_pw hY.wk).wk.wk hgs.wk.wk
+      (lt_of_lt_of_le hss.wk.wk Prf.hyp0)
+  · exact lt_congr (word_zero_of_gap hp.wk hY.wk Prf.hyp0).eqSymm (.eqRefl _) (zero_lt_pw hp.wk v)
+
+/-- A product of a word with a degree-`e` monic word has width below `e` only if the word is zero. -/
+theorem zero_of_mul_monic_lt {p e D Y w N : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
+    (hD : Γ ⊢[PRAAx] lt D (pw p e)) (hY : Γ ⊢[PRAAx] lt Y (pw p w))
+    (hwN : Γ ⊢[PRAAx] le (w + e) N)
+    (hYF : Γ ⊢[PRAAx] lt (pmul p N Y (fullWord p e D)) (pw p e)) : Γ ⊢[PRAAx] Y ≐ zero := by
+  have h := lt_of_mul_monic hp2 hD hY (zero_le w) hwN
+    (lt_congr (.eqRefl _) (congrAp2 powF (add_zero e).eqSymm (.eqRefl p)) hYF)
+  exact le_antisymm (Order.le_of_lt_succ (lt_congr (.eqRefl _) (pw_zero p) h)) (zero_le _)
+
 /-! ## `(B − Q) · F = R` -/
 
 /-- From `R + Q · F = A` and `B · F = A`: `(B − Q) · F = R`. -/
@@ -199,6 +316,18 @@ theorem sub_high {p N K B Q j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hB
     Γ ⊢[PRAAx] coef p (padd p N B (pneg p N Q)) j ≐ zero :=
   sub_coef_zero hp hj₂ (coef_high_zero hp hB hj₁) (coef_high_zero hp hQ hj₁)
 
+/-- The difference of a cofactor `B < p^K` and the quotient is below `p^K`. -/
+theorem cof_sub_lt (p e K D A B : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) (hB : Γ ⊢[PRAAx] lt B (pw p K)) :
+    Γ ⊢[PRAAx] lt (padd p (e + K) B (pneg p (e + K) (divQuot p e K D A))) (pw p K) := by
+  refine lt_of_high hp (padd_lt _ _ _ _ hp) (le_add_left K e) ?_
+  rw [shf_padd, shf_pneg, shf_add, shf_divQuot]
+  have hQ := shift_lt_pw (quot_lt p e K D A hp)
+  rw [shf_divQuot] at hQ
+  exact sub_high (N := Syn.shift e + Syn.shift K)
+    (Q := divQuot (Syn.shift p) (Syn.shift e) (Syn.shift K) (Syn.shift D) (Syn.shift A))
+    (Order.shift_one_le hp).wk.wk (shift_lt_pw hB).wk.wk
+    hQ.wk.wk Prf.hyp0 Prf.hyp1
+
 /-- A degree at or above `K` contradicts `sub_high`. -/
 theorem high_contra {p N K B Q : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hB : Γ ⊢[PRAAx] lt B (pw p K))
     (hQ : Γ ⊢[PRAAx] lt Q (pw p K))
@@ -214,16 +343,7 @@ theorem top_contra {p e K D A B : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD 
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
   have hsN : Γ ⊢[PRAAx] lt (wdeg p (dvU p e K D A B) (e + K) + e) (e + K) :=
     le_congr (succ_add _ _) (add_comm _ _) (add_le_add_right e hsK)
-  -- Above the degree, below `e + K`, the coefficients of `U` vanish.
-  have hz : Γ ⊢[PRAAx] Fm.all (lt (Syn.shift (wdeg p (dvU p e K D A B) (e + K))) (var 0) ⟶
-      (lt (var 0) (Syn.shift (e + K)) ⟶
-        (coef (Syn.shift p) (Syn.shift (dvU p e K D A B)) (var 0) ≐ zero))) := by
-    have hGs := Order.shift_lt hgN
-    rw [shf_topGap] at hGs
-    refine .allI ?_
-    rw [shf_wdeg]
-    exact .impI (.impI (deg_above_wdeg hGs.wk.wk Prf.hyp1 Prf.hyp0))
-  have hc₁ := pmul_monic_top hp2 hD hsN hz
+  have hc₁ := pmul_monic_top_of_width hp2 hD (padd_lt _ _ _ _ hp) hgN hsN
   have hc₂ : Γ ⊢[PRAAx] coef p (pmul p (e + K) (dvU p e K D A B) (fullWord p e D))
       (wdeg p (dvU p e K D A B) (e + K) + e) ≐ zero :=
     (coef_congr (.eqRefl _) hUF (.eqRefl _)).eqTrans (rem_final_zero p e K D A hp (le_add_left e _) hsN)
@@ -235,18 +355,12 @@ theorem div_unique (p e K D A B : PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) p) (hD 
     (hAB : Γ ⊢[PRAAx] pmul p (e + K) B (fullWord p e D) ≐ A) :
     Γ ⊢[PRAAx] remAt p e K D A K ≐ zero := by
   have hp : Γ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two hp2
-  have hQ := quot_lt p e K D A hp
-  have hR := remAt_lt p e K D A hp hA K
   have hUF : Γ ⊢[PRAAx] pmul p (e + K) (dvU p e K D A B) (fullWord p e D) ≐ remAt p e K D A K :=
-    sub_mul_eq _ _ hp (long_division p e K D A hp2 hD hA) hAB hR
-  refine .orE (lt_or_le (topGap p (dvU p e K D A B) (e + K)) (e + K)) ?_ ?_
-  · refine .botE _ (.orE (lt_or_le (wdeg p (dvU p e K D A B) (e + K)) K) ?_ ?_)
-    · exact top_contra hp2.wk.wk hD.wk.wk hUF.wk.wk Prf.hyp1 Prf.hyp0
-    · exact high_contra hp.wk.wk hB.wk.wk hQ.wk.wk Prf.hyp1 Prf.hyp0
-  · -- No nonzero coefficient: `B − Q = 0`, so `R = 0 · F = 0`.
-    have hU0 : ((le (e + K) (topGap p (dvU p e K D A B) (e + K))) :: Γ) ⊢[PRAAx] dvU p e K D A B ≐ zero :=
-      word_zero_of_gap hp.wk (padd_lt _ _ _ _ hp.wk) Prf.hyp0
-    exact hUF.wk.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) hU0 (.eqRefl _)).eqTrans
-      (pmul_zero_left _ _ _ hp.wk))
+    sub_mul_eq _ _ hp (long_division p e K D A hp2 hD hA) hAB (remAt_lt p e K D A hp hA K)
+  have hU0 := zero_of_mul_monic_lt hp2 hD (cof_sub_lt p e K D A B hp hB)
+    (le_congr (.eqRefl _) (add_comm K e) (le_refl _))
+    (lt_congr hUF.eqSymm (.eqRefl _) (rem_lt_low p e K D A hp hA))
+  exact hUF.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) hU0 (.eqRefl _)).eqTrans
+    (pmul_zero_left _ _ _ hp))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -81,13 +81,11 @@ theorem deg_le_of_mul {p N e Dd Y w d Wd : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2
   refine .orE (lt_or_le d e) ?_ Prf.hyp0
   refine .botE _ ?_
   let Δ : List (Fm PTm k) := lt d e :: Γ
-  have hde : Δ ⊢[PRAAx] le (succ d) (e + zero) := le_congr (.eqRefl _) (add_zero e).eqSymm Prf.hyp0
-  have hlt : Δ ⊢[PRAAx] lt (pmul p N Y (fullWord p e Dd)) (pw p (e + zero)) :=
-    lt_congr hYF.wk.eqSymm (.eqRefl _) (lt_of_lt_of_le (full_lt hp2.wk hWd.wk) (pw_le_pw_exp hp.wk hde))
-  -- So `Y < p^0`, `Y = 0`, and `W̃ = 0`, against its top coefficient `1`.
-  have hY1 := lt_of_mul_monic hp2.wk hDd.wk hY.wk (zero_le w) hwN.wk hlt
-  have hY0 : Δ ⊢[PRAAx] Y ≐ zero :=
-    le_antisymm (Order.le_of_lt_succ (lt_congr (.eqRefl _) (pw_zero p) hY1)) (zero_le _)
+  have hlt : Δ ⊢[PRAAx] lt (pmul p N Y (fullWord p e Dd)) (pw p e) :=
+    lt_congr hYF.wk.eqSymm (.eqRefl _)
+      (lt_of_lt_of_le (full_lt hp2.wk hWd.wk) (pw_le_pw_exp hp.wk Prf.hyp0))
+  -- Then `Y = 0`, so `W̃ = 0`, against its top coefficient `1`.
+  have hY0 := zero_of_mul_monic_lt hp2.wk hDd.wk hY.wk hwN.wk hlt
   have hW0 : Δ ⊢[PRAAx] fullWord p d Wd ≐ zero :=
     hYF.wk.eqSymm.eqTrans ((four_congr mulProg (.eqRefl _) (.eqRefl _) hY0 (.eqRefl _)).eqTrans
       (pmul_zero_left _ _ _ hp.wk))
