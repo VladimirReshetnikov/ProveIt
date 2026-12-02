@@ -38,6 +38,14 @@ variable (a : PTm 2)
 /-- `A(M, y) = Σ_{m<M} a(m+1, y)`. -/
 abbrev Apre (M y : PTm n) : PTm n := ap2 (sumF (shiftBody a)) M y
 
+/-- A base above the dividend gives an empty quotient prefix for a positive exponent. -/
+theorem prefix_zero_beyond_base {N t h : PTm n} (hh : Γ ⊢[PRAAx] le one h)
+    (ht : Γ ⊢[PRAAx] lt N t) (y : PTm n) : Γ ⊢[PRAAx] Apre a (quo N (pw t h)) y ≐ zero := by
+  have tp := pos_of_one_le (le_trans (Common.one_le_succ N) ht)
+  have hp := pos_of_one_le hh
+  have bound := le_congr tp.eqSymm (congrAp2 powF hp tp).eqSymm (le_self_pw (pred t) (pred h))
+  exact (congrAp2 _ (quo_small (Common.pos_pw tp h) (le_trans ht bound)) (.eqRefl _)).eqTrans (sum_zero _ _)
+
 /-- The term `A(⌊N/(d+1)^h⌋)` over `0 = d`, `1 = ⟨⟨N, h⟩, y⟩`. -/
 def btB : PTm 2 :=
   ap2 (sumF (shiftBody a)) (quo (fstT (fstT (var 1))) (pw (succ (var 0)) (sndT (fstT (var 1))))) (sndT (var 1))
@@ -148,7 +156,6 @@ theorem prefix_identity_of (outer correction prefixBody param : PTm 2)
       have ih : Δ ⊢[PRAAx] φ := Prf.hyp0
       have hShift : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift h) := by
         simpa [Fm.shift, Syn.shift] using hh.shift
-      have hp : Δ ⊢[PRAAx] Syn.shift h ≐ succ (pred (Syn.shift h)) := pos_of_one_le hShift.wk
       have split : Δ ⊢[PRAAx]
           ap2 (sumF outer) (succ (var 0)) (pairT (pairT (succ (var 0)) (Syn.shift h)) (Syn.shift y)) ≐
           ap2 (sumF outer) (succ (var 0)) (pairT (pairT (var 0) (Syn.shift h)) (Syn.shift y)) +
@@ -161,15 +168,11 @@ theorem prefix_identity_of (outer correction prefixBody param : PTm 2)
         let Λ : List (Fm PTm (n + 2)) := lt (var 0) (Syn.shift (succ (var 0))) :: Δ.map Fm.shift
         have hq : Λ ⊢[PRAAx] pw (succ (var 0)) (Syn.shift (Syn.shift h)) ≐
             succ (pred (pw (succ (var 0)) (Syn.shift (Syn.shift h)))) :=
-          pos_of_one_le (one_le_pw' (by ipra_le 𝔞 (var 0)) _)
+          Common.pos_pw (Common.succ_pos _) _
         refine (outerAt _ _ _ _).eqTrans ((step_pt a hq).eqTrans ?_)
         exact congrAdd (outerAt _ _ _ _).eqSymm (correctionAt _ _ _ _).eqSymm
-      have hlt : Δ ⊢[PRAAx] lt (var 0) (pw (succ (var 0)) (Syn.shift h)) :=
-        le_congr (.eqRefl _) (congrAp2 powF hp.eqSymm (.eqRefl _)) (le_self_pw _ _)
-      have hq : Δ ⊢[PRAAx] pw (succ (var 0)) (Syn.shift h) ≐ succ (pred (pw (succ (var 0)) (Syn.shift h))) :=
-        pos_of_one_le (one_le_pw' (by ipra_le 𝔞 (var 0)) _)
       have last : Δ ⊢[PRAAx] inst2 outer (var 0) (pairT (pairT (var 0) (Syn.shift h)) (Syn.shift y)) ≐ zero :=
-        (outerAt _ _ _ _).eqTrans ((congrAp2 _ (quo_small hq hlt) (.eqRefl _)).eqTrans (sum_zero _ _))
+        (outerAt _ _ _ _).eqTrans (prefix_zero_beyond_base a hShift.wk (Order.lt_succ_of_le (le_refl _)) _)
       have oldSum := (sum_succ _ _ _).eqTrans ((congrAdd (.eqRefl _) last).eqTrans (add_zero _))
       have nextPrefix := (sum_succ (Γ := Δ) prefixBody (var 0) (pairT (Syn.shift h) (Syn.shift y))).eqTrans
         (congrAdd (.eqRefl _) (prefixAt (var 0) (Syn.shift h) (Syn.shift y)))

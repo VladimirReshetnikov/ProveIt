@@ -24,7 +24,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq cM)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (quo_small)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' congrSg)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
@@ -75,16 +74,11 @@ theorem row_bt {h : PTm n} (hh : Γ ⊢[PRAAx] le one h) (N d y : PTm n) (hdN : 
     Γ ⊢[PRAAx] Bpre a (quo N (pw d h)) h y ≐
       ap2 (sumF (btB a)) N (pairT (pairT (quo N (pw d h)) h) y) := by
   refine (prefix_identity a hh _ y).eqSymm.eqTrans (sum_cut (btB a) hdN (.allI ?_)).eqSymm
-  rw [show Syn.shift (pairT (pairT (quo N (pw d h)) h) y) =
-    pairT (pairT (quo (Syn.shift N) (pw (Syn.shift d) (Syn.shift h))) (Syn.shift h)) (Syn.shift y) by simp [Syn.shift],
-    show Syn.shift (quo N (pw d h)) = quo (Syn.shift N) (pw (Syn.shift d) (Syn.shift h)) by simp [Syn.shift]]
-  have hp : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift h ≐ succ (pred (Syn.shift h)) := by
-    have b := (pos_of_one_le hh).shift
-    simpa [Fm.shift, Syn.shift] using b
-  have hl : (Γ.map Fm.shift) ⊢[PRAAx] lt (quo (Syn.shift N) (pw (Syn.shift d) (Syn.shift h)))
-      (pw (succ (quo (Syn.shift N) (pw (Syn.shift d) (Syn.shift h)) + var 0)) (Syn.shift h)) :=
-    le_trans (by ipra_le 𝔞 (var 0)) (lt_succ_pw hp _)
-  refine (btB_at a _ _ _ _).eqTrans ((congrAp2 _ (quo_small (pw_pos1 _) hl) (.eqRefl _)).eqTrans (sum_zero _ _))
+  simp only [shift_pairT]
+  have hh' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift h) := by
+    simpa [Syn.shift] using Order.shift_le hh
+  exact (btB_at a _ _ _ _).eqTrans
+    (prefix_zero_beyond_base a hh' (Order.lt_succ_of_le (le_add_right _ _)) _)
 
 /-- Each term of the row is `G(d(e+1))`. -/
 theorem row_G {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (N e y : PTm n) :
@@ -226,15 +220,12 @@ theorem row_identity {d h : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hh 
       exact b.wk
     refine (btB_at a _ _ _ _).eqTrans ((row_G a hd' (Syn.shift N) (var 0) (Syn.shift y)).eqTrans ?_)
     exact ((one_mul _).eqSymm.eqTrans (congrMul (sg_succ _).eqSymm (.eqRefl _))).eqTrans (hB_at a _ _ _ _ _).eqSymm
+  have hh' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift h) := by
+    simpa [Syn.shift] using Order.shift_le hh
   have vanishes : Γ.map Fm.shift ⊢[PRAAx]
       inst2 (GB a) (succ (Syn.shift N) + var 0) (Syn.shift Z) ≐ zero := by
     simp only [Z, shift_pairT]
-    have index := succ_add (Γ := Γ.map Fm.shift) (Syn.shift N) (var 0)
-    have positive := Common.pos_pw (pos_of_eq_succ index) (Syn.shift h)
-    have above := lt_of_le_of_lt (le_add_right (Γ := Γ.map Fm.shift) (Syn.shift N) (var 0))
-      (lt_succ_pw (Common.pos_shift (pos_of_one_le hh)) (Syn.shift N + var 0))
-    have beyond := lt_congr (.eqRefl _) (congrAp2 powF (.eqRefl _) index.eqSymm) above
-    exact (GB_at a _ _ _ _).eqTrans ((congrAp2 _ (quo_small positive beyond) (.eqRefl _)).eqTrans (sum_zero _ _))
+    exact (GB_at a _ _ _ _).eqTrans (prefix_zero_beyond_base a hh' (le_add_right _ _) _)
   exact s1.eqTrans (s2.eqTrans (reindex_positive_multiples (GB a) N Z hd vanishes))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow

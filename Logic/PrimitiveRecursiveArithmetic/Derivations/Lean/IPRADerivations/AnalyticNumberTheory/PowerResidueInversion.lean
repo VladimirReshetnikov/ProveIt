@@ -31,13 +31,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res res_lt res_cop res_c
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (cop_mul cop_of_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tBt tbtB tbtB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp wP wN)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (sum_cut lt_succ_pw pw_pos1)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (quo_small)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (sum_cut pw_pos1 reindex_positive_multiples)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix (prefix_zero_beyond_base)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb' congrSg)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSwap (quo_lt')
 open LeanProofs.IPRA.Combinatorics.Binomial (eq_of_rem_zero)
 
 set_option autoImplicit false
@@ -141,16 +140,8 @@ theorem Rt_at (m N q b h y : PTm n) :
 
 /-- `G(t) = 0` for `t > N`. -/
 theorem Gt_vanish {t N q b h y : PTm n} (hh : Γ ⊢[PRAAx] le one h) (ht : Γ ⊢[PRAAx] lt N t) :
-    Γ ⊢[PRAAx] inst2 (Gt a) t (Zp N h (Xp q b h y)) ≐ zero := by
-  have t1 : Γ ⊢[PRAAx] le one t := by ipra_le sl ht + 𝔞 N
-  have tp : Γ ⊢[PRAAx] t ≐ succ (pred t) := pos_of_one_le t1
-  have hp : Γ ⊢[PRAAx] h ≐ succ (pred h) := pos_of_one_le hh
-  have l1 := lt_succ_pw hp (pred t)
-  have l2 : Γ ⊢[PRAAx] lt N (pw t h) :=
-    le_trans ht (le_congr tp.eqSymm (congrAp2 powF (.eqRefl _) tp.eqSymm) l1)
-  have hq : Γ ⊢[PRAAx] pw t h ≐ succ (pred (pw t h)) := pos_of_one_le (one_le_pw' t1 _)
-  refine (Gt_at a _ _ _ _ _ _).eqTrans ?_
-  exact mul_eq_zero_of_right ((congrAp2 _ (quo_small hq l2) (.eqRefl _)).eqTrans (sum_zero _ _))
+    Γ ⊢[PRAAx] inst2 (Gt a) t (Zp N h (Xp q b h y)) ≐ zero :=
+  (Gt_at a _ _ _ _ _ _).eqTrans (mul_eq_zero_of_right (prefix_zero_beyond_base (mask a) hh ht _))
 
 /-- `G(1) = A_{q,b}(N)`. -/
 theorem Gt_one {q b : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b q) (N h y : PTm n) :
@@ -277,25 +268,13 @@ theorem row_res_at {q b h d N y : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ 
         MB a (quo N (pw d h)) q (res (pw d h) q b) h y := (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
     have l1 := masked_B a hq.wk hbD hcD hh.wk (quo N (pw d h)) y
     -- extend the twisted sum from `⌊N/D⌋` to `N`
-    have hDp : C ⊢[PRAAx] pw d h ≐ succ (pred (pw d h)) :=
-      pos_of_one_le (one_le_pw' (le_congr (.eqRefl _) hd.wk.eqSymm (by ipra_le 𝔞 (pred d))) _)
-    have hMN : C ⊢[PRAAx] le (quo N (pw d h)) N := by
-      have q := quo_lt' (N := N) hDp
-      ipra_le sl q
+    have hMN := Division.quo_le_self (Γ := C) (x := N) (Common.pos_pw hd.wk h)
     have l2 : C ⊢[PRAAx] tBt (tw a) (quo N (pw d h)) h (Xp q (res (pw d h) q b) h y) ≐
         ap2 (sumF (tbtB (tw a))) N (Zp (quo N (pw d h)) h (Xp q (res (pw d h) q b) h y)) := by
       refine (sum_cut (tbtB (tw a)) hMN (.allI ?_)).eqSymm
-      rw [show Syn.shift (Zp (quo N (pw d h)) h (Xp q (res (pw d h) q b) h y)) =
-          Zp (Syn.shift (quo N (pw d h))) (Syn.shift h) (Syn.shift (Xp q (res (pw d h) q b) h y)) by
-          simp only [shift_pairT]]
-      have hp' : (C.map Fm.shift) ⊢[PRAAx] Syn.shift h ≐ succ (pred (Syn.shift h)) := by
-        have b : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift h ≐ succ (pred (Syn.shift h)) := pos_of_one_le hh'
-        exact b.wk
-      have hl : (C.map Fm.shift) ⊢[PRAAx] lt (Syn.shift (quo N (pw d h)))
-          (pw (succ (Syn.shift (quo N (pw d h)) + var 0)) (Syn.shift h)) :=
-        le_trans (by ipra_le 𝔞 (var 0)) (lt_succ_pw hp' _)
-      exact (tbtB_at (tw a) _ _ _ _).eqTrans ((congrAp2 _ (quo_small (pw_pos1 _) hl) (.eqRefl _)).eqTrans
-        (sum_zero _ _))
+      simp only [Zp, shift_pairT]
+      exact (tbtB_at (tw a) _ _ _ _).eqTrans
+        (prefix_zero_beyond_base (tw a) hh'.wk (Order.lt_succ_of_le (le_add_right _ _)) _)
     -- the terms are `sg(e+1) G(d(e+1))`
     have l3 : C ⊢[PRAAx] ap2 (sumF (tbtB (tw a))) N (Zp (quo N (pw d h)) h (Xp q (res (pw d h) q b) h y)) ≐
         ap2 (sumF (shiftBody (hBg (Gt a)))) N (pairT d (Zp N h (Xp q b h y))) := by
@@ -317,17 +296,11 @@ theorem row_res_at {q b h d N y : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ 
       refine (term_twist a (b := Syn.shift b) hq'.wk.wk hd'.wk.wk hu' (Syn.shift N) (var 0) (Syn.shift y)).eqTrans ?_
       exact (congrMul (.eqRefl _) (Gt_at a _ _ _ _ _ _).eqSymm).eqTrans (hBg_at (Gt a) _ _ _).eqSymm
     -- reindex by the multiples of `d`
-    have hz : (Δ : List (Fm PTm (n + 1))) → (t : PTm (n + 1)) → C.map Fm.shift ⊆ Δ →
-        (Δ ⊢[PRAAx] lt (Syn.shift N) t) →
-        (Δ ⊢[PRAAx] inst2 (Gt a) t (Zp (Syn.shift N) (Syn.shift h) (Syn.shift (Xp q b h y))) ≐ zero) := by
-      intro Δ t s ht
-      rw [shift_X]
-      have hh'' : Δ ⊢[PRAAx] le one (Syn.shift h) :=
-        hh'.weaken (fun _ hx => s (List.mem_cons_of_mem _ hx))
-      exact Gt_vanish a hh'' ht
     have l4 : C ⊢[PRAAx] ap2 (sumF (shiftBody (hBg (Gt a)))) N (pairT d (Zp N h (Xp q b h y))) ≐
-        ap2 (sumF (dmBg (Gt a))) (succ N) (pairT d (Zp N h (Xp q b h y))) :=
-      multiples_g (Gt a) hd.wk hz
+        ap2 (sumF (dmBg (Gt a))) (succ N) (pairT d (Zp N h (Xp q b h y))) := by
+      refine reindex_positive_multiples (Gt a) N (Zp N h (Xp q b h y)) hd.wk ?_
+      simp only [Zp, shift_pairT, shift_X]
+      exact Gt_vanish a hh'.wk (le_add_right _ _)
     exact l0.eqTrans (l1.eqTrans (l2.eqTrans (l3.eqTrans l4)))
 
 /-- The row identity as the schema `RowHyp` of `PowerAbstractInversion`. -/
