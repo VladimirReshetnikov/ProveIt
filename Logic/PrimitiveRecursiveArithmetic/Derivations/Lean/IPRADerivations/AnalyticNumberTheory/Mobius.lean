@@ -235,39 +235,31 @@ theorem sq_kill {N a p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpN : Γ ⊢[PRAAx
 theorem one_ne_zero' : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ zero) := .impI (succ_ne_zero' _ Prf.hyp0)
 theorem zero_ne_one' : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) := .impI (succ_ne_zero' _ (Prf.hyp0).eqSymm)
 
+private theorem rem_par (w : PTm n) : Γ ⊢[PRAAx] rem w two ≐ par w := by
+  refine rem_eq' two_pos' (half_par w) (.orE (par_cases w) ?_ ?_)
+  · exact lt_congr Prf.hyp0.eqSymm (.eqRefl _) (le_succ_self one)
+  · exact lt_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl two)
+
+private theorem parity_indicators {x y : PTm n} (x0 : Γ ⊢[PRAAx] x ≐ zero) (y1 : Γ ⊢[PRAAx] y ≐ one) :
+    Γ ⊢[PRAAx] (eqb x zero ≐ eqb y one) ⋏ (eqb x one ≐ eqb y zero) := by
+  refine .andI ((congrEqb' x0 (.eqRefl _)).eqTrans ?_) ((congrEqb' x0 (.eqRefl _)).eqTrans ?_)
+  · exact (eqb_of_eq (.eqRefl zero)).eqTrans
+      (((congrEqb' y1 (.eqRefl one)).eqTrans (eqb_of_eq (.eqRefl one))).eqSymm)
+  · exact (eqb_comm' zero one).eqTrans (congrEqb' y1 (.eqRefl _)).eqSymm
+
 /-- Parity of `w + 1` against parity of `w`. -/
 theorem par_succ (w : PTm n) :
     Γ ⊢[PRAAx] (eqb (rem (succ w) two) zero ≐ eqb (rem w two) one) ⋏
       (eqb (rem (succ w) two) one ≐ eqb (rem w two) zero) := by
-  have rl := rem_lt' (two_pos' (Γ := Γ)) w
-  refine .orE (zero_or_succ (rem w two)) ?_ ?_
-  · let C : List (Fm PTm n) := (rem w two ≐ zero) :: Γ
-    have r0 : C ⊢[PRAAx] rem w two ≐ zero := Prf.hyp0
-    have e0 := natEq r0
-    have dv := natEq (div_eq (Γ := C) (j := w) two_pos')
-    have r1 : C ⊢[PRAAx] rem (succ w) two ≐ one :=
-      rem_eq' two_pos' (q := quo w two) (by apply deriveNat; ipra_simps; linear_combination dv + e0)
-        (le_refl _)
-    refine .andI ((congrEqb' r1 (.eqRefl _)).eqTrans ((eqb_of_ne one_ne_zero').eqTrans
-      ((congrEqb' r0 (.eqRefl _)).eqTrans (eqb_of_ne zero_ne_one')).eqSymm)) ?_
-    exact (congrEqb' r1 (.eqRefl _)).eqTrans ((eqb_of_eq (.eqRefl _)).eqTrans
-      ((congrEqb' r0 (.eqRefl _)).eqTrans (eqb_of_eq (.eqRefl _))).eqSymm)
-  · let C : List (Fm PTm n) := (rem w two ≐ succ (pred (rem w two))) :: Γ
-    have hs : C ⊢[PRAAx] rem w two ≐ succ (pred (rem w two)) := Prf.hyp0
-    have r1 : C ⊢[PRAAx] rem w two ≐ one := by
-      have l : C ⊢[PRAAx] le (pred (rem w two)) zero :=
-        Order.le_of_lt_succ ((congrMonus hs.eqSymm (.eqRefl _)).eqTrans
-          ((succ_monus_succ _ _).eqSymm.eqTrans rl.wk))
-      exact hs.eqTrans (congrSucc (le_antisymm l (zero_le _)))
-    have e1 := natEq r1
-    have dv := natEq (div_eq (Γ := C) (j := w) two_pos')
-    have r0 : C ⊢[PRAAx] rem (succ w) two ≐ zero :=
-      rem_eq' two_pos' (q := succ (quo w two)) (by apply deriveNat; ipra_simps; linear_combination dv + e1)
-        (zero_lt' two_pos')
-    refine .andI ((congrEqb' r0 (.eqRefl _)).eqTrans ((eqb_of_eq (.eqRefl _)).eqTrans
-      ((congrEqb' r1 (.eqRefl _)).eqTrans (eqb_of_eq (.eqRefl _))).eqSymm)) ?_
-    exact (congrEqb' r0 (.eqRefl _)).eqTrans ((eqb_of_ne zero_ne_one').eqTrans
-      ((congrEqb' r1 (.eqRefl _)).eqTrans (eqb_of_ne one_ne_zero')).eqSymm)
+  have cur := rem_par (Γ := Γ) w
+  have next := (rem_par (Γ := Γ) (succ w)).eqTrans (LeanProofs.IPRA.par_succ w)
+  refine .orE (par_cases w) ?_ ?_
+  · have p0 : ((par w ≐ zero) :: Γ) ⊢[PRAAx] par w ≐ zero := Prf.hyp0
+    have h := parity_indicators (cur.wk.eqTrans p0) (next.wk.eqTrans (Common.monus_one_of_zero p0))
+    exact .andI h.andE₂.eqSymm h.andE₁.eqSymm
+  · have p1 : ((par w ≐ one) :: Γ) ⊢[PRAAx] par w ≐ one := Prf.hyp0
+    exact parity_indicators (next.wk.eqTrans ((congrMonus (.eqRefl one) p1).eqTrans (le_refl one)))
+      (cur.wk.eqTrans p1)
 
 /-! ## Swap and kill -/
 
