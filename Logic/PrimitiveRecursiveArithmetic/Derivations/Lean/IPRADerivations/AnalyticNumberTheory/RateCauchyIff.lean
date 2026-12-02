@@ -49,8 +49,8 @@ abbrev Rate3S (y : PTm n) : Fm PTm n :=
     (Fm.all (Fm.all (Fm.all (CMat aP aN
       (Syn.shift (Syn.shift (Syn.shift (Syn.shift (Syn.shift y))))) (var 4) (var 3) (var 2) (var 1) (var 0)))))))
 
-theorem inm_shift (r c y : PTm n) : Fm.shift (InM aP aN r c y) = InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) := by
-  ipra_ind_simp [InM, Fm.shift, Fm.subst_all, subst_le, subst_ap2, Syn.up_zero, subst_up_shift_pal, subst_sh]
+theorem inm_shift (r c y : PTm n) : Fm.shift (InM aP aN r c y) = InM aP aN (Syn.shift r) (Syn.shift c) (Syn.shift y) :=
+  shift_inM_formula aP aN r c y
 
 /-- The modulus part of (1) ⇒ (3), under its three binders. -/
 theorem cauchy_all {y k c : PTm n} {X K C : PTm (n + 1)} {X3 k3 K3 : PTm (n + 3)}

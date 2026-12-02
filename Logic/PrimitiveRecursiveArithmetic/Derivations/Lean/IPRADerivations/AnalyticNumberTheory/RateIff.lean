@@ -80,14 +80,8 @@ theorem rate_to_growth (y : PTm n) :
 theorem inm_of_growth_matrix {y k c : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (PowerDivisorGrowth.Mat (AB aP) (AB aN) (Syn.shift y)
       (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
-    Γ ⊢[PRAAx] InM aP aN (succ k) c y := by
-  refine .allI ?_
-  have b := h.allOpen
-  simp only [PowerDivisorGrowth.Mat, inst2_AB] at b
-  rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-  rw [ConvSummatory.shift_succ_x]
-  have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
-  exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
+    Γ ⊢[PRAAx] InM aP aN (succ k) c y :=
+  inA_of_matrix aP aN h
 
 /-- One `∀N` of (1) ⇒ (2). -/
 theorem fwd_all {y k c : PTm n} {X K C X' Kk KK : PTm (n + 1)}

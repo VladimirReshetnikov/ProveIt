@@ -172,12 +172,17 @@ private theorem crossed_difference_zero {mp mn wp wn : PTm n}
   le_congr (absd_eq_zero ((congrAdd (.eqRefl _) hn).eqTrans
     ((add_comm _ _).eqTrans (congrAdd (.eqRefl _) hp.eqSymm)))).eqSymm (.eqRefl _) (le_refl zero)
 
-private theorem crossed_succ (a b : PTm 2) (r y N : PTm n)
-    (hρ : Γ ⊢[PRAAx] rho r N ≐ succ (pred (rho r N))) :
-    Γ ⊢[PRAAx] (Mv a y (succ N) + Wv b r y (succ N)) ≐
-      (Mv a y N + Wv b r y N + pred (rho r N) * Wv b r y N) +
-        (inst2 a (succ N) y + inst2 b (succ N) y) := by
-  ipra_lc natEq (M_succ a y N) + natEq (W_succ b r y N) + 𝔞 (Wv b r y N) * natEq hρ
+/-- The signed difference of the prefixes changes by `−(ρ_N − 1) W(N)`. -/
+theorem prefix_difference_balance (r y N : PTm n) :
+    let p := fun k => Mv aP y k + Wv aN r y k
+    let m := fun k => Mv aN y k + Wv aP r y k
+    Γ ⊢[PRAAx] p (succ N) + (one * m N + pred (rho r N) * Wv aP r y N) ≐
+      m (succ N) + (one * p N + pred (rho r N) * Wv aN r y N) := by
+  dsimp only
+  have hρ := pos_of_one_le (rho_pos (Γ := Γ) r N)
+  ipra_lc natEq (M_succ aP y N) + natEq (W_succ aN r y N) -
+    natEq (M_succ aN y N) - natEq (W_succ aP r y N) +
+    (𝔞 (Wv aN r y N) - 𝔞 (Wv aP r y N)) * natEq hρ
 
 /-- One step of the difference: `D(N+1) = D(N) − (ρ_N − 1) W(N)` gives the bound at `N + 1` (`N ≥ 1`). -/
 theorem diff_step {r y K N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[PRAAx] le one N)
@@ -185,14 +190,10 @@ theorem diff_step {r y K N : PTm n} (hr : Γ ⊢[PRAAx] le one r) (hN : Γ ⊢[P
     (hW : Γ ⊢[PRAAx] le (absd (Wv aP r y N) (Wv aN r y N)) (pw two K * uu r N)) :
     Γ ⊢[PRAAx] DiffF aP aN r y K (succ N) := by
   have hρ := pos_of_one_le (rho_pos (Γ := Γ) r N)
-  have eP := crossed_succ aP aN r y N hρ
-  have eN := (crossed_succ aN aP r y N hρ).eqTrans (congrAdd (.eqRefl _) (add_comm _ _))
-  have e := (absd_congr eP eN).eqTrans (absd_add_same _ _ _)
-  refine le_congr e.eqSymm (.eqRefl _) (le_trans (absd_add _ _ _ _) ?_)
-  have hd := absd_scale (Γ := Γ) (pred (rho r N)) (Wv aN r y N) (Wv aP r y N)
+  have step := absd_affine_bound (prefix_difference_balance (Γ := Γ) aP aN r y N)
   have w := le_congr (absd_symm _ _) (.eqRefl _) hW
   have u := congrMul (.eqRefl (pw two K)) ((uu_succ hr hN).eqTrans (congrMul hρ (.eqRefl _)))
-  ipra_le sl ih + sl hd + 𝔞 (pred (rho r N)) * sl w with natEq u
+  ipra_le sl step + sl ih + 𝔞 (pred (rho r N)) * sl w with natEq u
 
 /-- The two signed prefixes agree at the first step. -/
 theorem prefix_difference_one (r y : PTm n) :

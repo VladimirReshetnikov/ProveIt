@@ -132,9 +132,8 @@ theorem error_step_balance (r y N : PTm n) :
       m (succ N) + (rho r N * p N + pred (rho r N) * Mv aP y N) := by
   dsimp only
   have hρ := pos_of_one_le (rho_pos (Γ := Γ) r N)
-  ipra_lc natEq (W_succ aP r y N) + natEq (M_succ aN y N) -
-    natEq (W_succ aN r y N) - natEq (M_succ aP y N) +
-    (𝔞 (Mv aP y N) - 𝔞 (Mv aN y N)) * natEq hρ
+  ipra_lc natEq (prefix_difference_balance aN aP r y N) +
+    (𝔞 (Mv aP y N) + 𝔞 (Wv aN r y N) - 𝔞 (Mv aN y N) - 𝔞 (Wv aP r y N)) * natEq hρ
 
 /-- `E(N+1) = ρ_N E(N) + (ρ_N − 1) M(N)`, so `|E(N+1)| ≤ ρ_N |E(N)| + (ρ_N − 1)|M(N)|`. -/
 theorem e_step (r y N : PTm n) :
