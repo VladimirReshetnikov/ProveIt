@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.Core.Order
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hypotheses
 import IPRADerivations.AnalyticNumberTheory.Riemann.RHCounterexamples
@@ -47,18 +48,8 @@ private theorem packetMonus_eq (a b : PTm n) : a ⊖ b = LeanProofs.IPRA.PTm.mon
   funext i
   fin_cases i <;> rfl
 
-private def select₃ : PR 3 := .prec (.proj 0) (.proj 3)
-private def tern {α} (a b c : α) : Fin 3 → α := Fin.cases a (Fin.cases b (fun _ => c))
-private def pick (x a b : PTm n) := app select₃ (tern x a b)
-private theorem pick0 (a b : PTm n) : Eql Γ (pick zero a b) a :=
-  Prf.eqTrans (PRA.precZero _ _ (args a b)) (PRA.proj 0 _)
-private theorem pickS (z a b : PTm n) : Eql Γ (pick (succ z) a b) b :=
-  Prf.eqTrans (PRA.precSucc _ _ z (args a b)) (PRA.proj 3 _)
-private theorem pickCongr {u v : PTm n} (a b : PTm n) (h : Eql Γ u v) :
-    Eql Γ (pick u a b) (pick v a b) := congrApp _ (Fin.cases h (fun _ => Prf.eqRefl _))
-
 private def residual : PR 3 := .comp reversedSub (args (.proj 0) (.proj 2))
-private def update : PR 3 := .comp select₃ (tern residual (sucR (.proj 1)) (.proj 1))
+private def update : PR 3 := .comp ZeroTest.select (ZeroTest.args residual (sucR (.proj 1)) (.proj 1))
 
 /-- Counts steps after the residual has reached zero, with b first, a second. -/
 def slack : PR 2 := .prec zeroR update
@@ -68,8 +59,8 @@ private theorem slack0 (a : PTm n) : Eql Γ (bin slack zero a) zero := by
   exact zeroK_eq _
 
 private theorem slackS (b a : PTm n) : Eql Γ (bin slack (succ b) a)
-    (pick (a ⊖ b) (succ (bin slack b a)) (bin slack b a)) := by
-  let xs := tern b (bin slack b a) a
+    (ZeroTest.selectAt (a ⊖ b) (succ (bin slack b a)) (bin slack b a)) := by
+  let xs := ZeroTest.args b (bin slack b a) a
   apply Prf.eqTrans (PRA.precSucc _ _ b (fun _ => a))
   apply Prf.eqTrans (PRA.comp _ _ xs)
   apply congrApp _
@@ -89,11 +80,11 @@ private theorem invariantStep (b a : PTm n)
   apply Prf.orE (zero_or_succ r)
   · have h := Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := r ≐ zero)
     have hrem := (monus_succ a b).eqTrans ((congrPred h).eqTrans (pred_zero.eqTrans h.eqSymm))
-    have hw := next.wk.eqTrans ((pickCongr _ _ h).eqTrans (pick0 _ _))
+    have hw := next.wk.eqTrans (ZeroTest.selectAt_of_eq_zero _ _ h)
     exact (congrAdd hrem (Prf.eqRefl _)).eqTrans ((add_succ r b).eqTrans
       ((congrSucc ih.wk).eqTrans ((congrAdd hw (Prf.eqRefl _)).eqTrans (succ_add w a)).eqSymm))
   · have h := Prf.hyp0 (Ax := PRAAx) (Γ := Γ) (φ := r ≐ succ (LeanProofs.IPRA.PTm.pred r))
-    have hw := next.wk.eqTrans ((pickCongr _ _ h).eqTrans (pickS _ _ _))
+    have hw := next.wk.eqTrans (ZeroTest.selectAt_of_eq_succ _ _ h)
     have left := (congrAdd (monus_succ a b) (Prf.eqRefl (succ b))).eqTrans
       ((add_succ _ _).eqTrans ((congrAdd h (Prf.eqRefl b)).eqTrans (succ_add _ _)).eqSymm)
     exact left.eqTrans (ih.wk.eqTrans (congrAdd hw (Prf.eqRefl a)).eqSymm)

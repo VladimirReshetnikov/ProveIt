@@ -1,3 +1,5 @@
+import IPRADerivations.Core.Order
+import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hypotheses
 import IPRADerivations.AnalyticNumberTheory.Riemann.RHCounterexamples
 
@@ -14,17 +16,12 @@ open PTm (app zero succ)
 
 variable {n k m : Nat} {Γ : List (Fm PTm n)}
 
-private theorem appCongr (f : PR k) {xs ys : Fin k → PTm n}
-    (h : ∀ i, Prf PRAAx Γ (xs i ≐ ys i)) :
-    Prf PRAAx Γ (app f xs ≐ app f ys) := by
-  simpa using Prf.eqCongr (app f (Syn.var : Fin k → PTm k)) h
-
 private def select (f : PR k) (s : Fin k → Fin m) : PR m :=
   .comp f (fun i => .proj (s i))
 
 private theorem evalSelect (f : PR k) (s : Fin k → Fin m) (xs : Fin m → PTm n) :
     Prf PRAAx Γ (app (select f s) xs ≐ app f (fun i => xs (s i))) :=
-  Prf.eqTrans (PRA.comp _ _ _) (appCongr f (fun i => PRA.proj (s i) xs))
+  Prf.eqTrans (PRA.comp _ _ _) (congrApp f (fun i => PRA.proj (s i) xs))
 
 /-- On a nonzero excess, increment the old count exactly once. -/
 def bump : PR 2 := .prec (.proj 0) (select .succ (fun _ => 2))
@@ -38,20 +35,9 @@ private theorem tickS (x a : PTm n) : Prf PRAAx Γ (tick (succ x) a ≐ succ a) 
   Prf.eqTrans (PRA.precSucc _ _ x (fun _ => a)) (evalSelect _ _ _)
 
 private theorem selfNeSucc (a : PTm n) :
-    Prf PRAAx Γ ((succ a ≐ a) ⟶ Fm.bot) := by
-  let P : Fm PTm (n+1) := (succ (var 0) ≐ var 0) ⟶ Fm.bot
-  have hi : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P
-    · exact ⟨trivial,trivial⟩
-    · simpa [P] using PRA.succNeZero (Γ := Γ) (zero : PTm n)
-    · simp only [P, Fm.subst_imp, Fm.subst_eq, PTm.subst_succ, subst_var, repl_zero,
-        Fm.subst_bot]
-      apply Prf.impI
-      apply Prf.impE Prf.hyp1
-      have inj := Prf.ax (Γ := (succ (succ (var 0)) ≐ succ (var 0)) :: P :: Γ.map Fm.shift) PRAAx.succInj
-        (Fin.cases (succ (var 0 : PTm (n+1))) (fun _ => var 0))
-      exact Prf.impE (by simpa using inj) Prf.hyp0
-  simpa [P] using Prf.allE a hi
+    Prf PRAAx Γ ((succ a ≐ a) ⟶ Fm.bot) :=
+  Prf.impI (not_succ_le_self a Fm.bot
+    ((congrMonus Prf.hyp0 (Prf.eqRefl a)).eqTrans (monus_self a)))
 
 private def specification (x a : PTm n) : Fm PTm n :=
   Fm.iff (tick x a ≐ a) (x ≐ zero) ⋏
@@ -91,14 +77,9 @@ private theorem specS (x a : PTm n) : Prf PRAAx Γ (specification (succ x) a) :=
 
 private theorem specAt (x a : PTm n) : Prf PRAAx Γ (specification x a) := by
   let P := specification (var 0) (Syn.shift a)
-  have hi : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P
-    · exact ⟨⟨⟨trivial,trivial⟩,⟨trivial,trivial⟩⟩,
-        ⟨⟨trivial,⟨trivial,trivial⟩⟩,⟨⟨trivial,trivial⟩,trivial⟩⟩⟩
-    · simpa [P] using spec0 (Γ := Γ) a
-    · simpa [P] using
-        specS (Γ := P :: Γ.map Fm.shift) (var 0) (Syn.shift a)
-  simpa [P] using Prf.allE x hi
+  simpa [P] using ZeroTest.byCases (Γ := Γ) P x
+    (by simpa [P] using spec0 (Γ := Γ) a)
+    (fun t => by simpa [P] using specS (Γ := Γ) t a)
 
 private def tuple5 {α : Type} (a b c d e : α) : Fin 5 → α :=
   Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (fun _ => e))))
@@ -126,18 +107,17 @@ variable (f : PR 5)
 private theorem count0 (p : Fin 4 → PTm n) :
     Prf PRAAx Γ (countAt f p zero ≐ zero) := by
   apply Prf.eqTrans (PRA.precZero _ _ p)
-  apply Prf.eqTrans (PRA.comp _ _ p)
-  exact appCongr .zero (fun i => i.elim0)
+  exact zeroK_eq p
 
 private theorem countS (p : Fin 4 → PTm n) (j : PTm n) :
     Prf PRAAx Γ (countAt f p (succ j) ≐ tick (sample f p j) (countAt f p j)) := by
   let xs : Fin 6 → PTm n := Fin.cases j (Fin.cases (countAt f p j) p)
   apply Prf.eqTrans (PRA.precSucc _ _ j p)
   apply Prf.eqTrans (PRA.comp _ _ xs)
-  apply appCongr bump
+  apply congrApp bump
   refine Fin.cases ?_ (fun _ => ?_)
   · apply Prf.eqTrans (evalSelect f _ xs)
-    apply appCongr f
+    apply congrApp f
     exact Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun j =>
       Fin.cases (Prf.eqRefl _) (fun k => Fin.cases (Prf.eqRefl _)
         (fun _ => Prf.eqRefl _) k) j) i)
@@ -177,22 +157,29 @@ private theorem stationaryAt (p : Fin 4 → PTm n) (j : PTm n) :
 /-- `advance k j` is the cutoff obtained by taking k successors from j. -/
 def advance (k j : PTm n) := app PacketLanguage.addR (Fin.cases k (fun _ => j))
 
+theorem advance_eq_add (a b : PTm n) : advance a b = a + b := by
+  rw [LeanProofs.IPRA.PTm.add_def]
+  change app LeanProofs.IPRA.Sym.add (Fin.cases a fun _ => b) =
+    app LeanProofs.IPRA.Sym.add ![a, b]
+  apply congrArg (app _)
+  funext i
+  fin_cases i <;> rfl
+
 @[simp] private theorem substAdvance (σ : Fin n → PTm m) (k j : PTm n) :
     subst σ (advance k j) = advance (subst σ k) (subst σ j) := by
   unfold advance
   apply congrArg (app _)
   exact funext (Fin.cases rfl (fun _ => rfl))
 
-private theorem advance0 (j : PTm n) : Prf PRAAx Γ (advance zero j ≐ j) :=
-  Prf.eqTrans (PRA.precZero _ _ (fun _ => j)) (PRA.proj 0 _)
+private theorem advance0 (j : PTm n) : Prf PRAAx Γ (advance zero j ≐ j) := by
+  simpa only [advance_eq_add] using zero_add (Γ := Γ) j
 
-private theorem advanceS (k j : PTm n) : Prf PRAAx Γ (advance (succ k) j ≐ succ (advance k j)) :=
-  Prf.eqTrans (PRA.precSucc _ _ k (fun _ => j))
-    (evalSelect .succ (fun _ : Fin 1 => (1 : Fin 3)) _)
+private theorem advanceS (k j : PTm n) : Prf PRAAx Γ (advance (succ k) j ≐ succ (advance k j)) := by
+  simpa only [advance_eq_add] using succ_add (Γ := Γ) k j
 
 private theorem countCongr (p : Fin 4 → PTm n) {a b : PTm n}
     (h : Prf PRAAx Γ (a ≐ b)) : Prf PRAAx Γ (countAt f p a ≐ countAt f p b) :=
-  appCongr (counts f) (Fin.cases h (fun _ => Prf.eqRefl _))
+  congrApp (counts f) (Fin.cases h (fun _ => Prf.eqRefl _))
 
 /-- A larger clean prefix certifies every specified earlier sample. The
 induction formula has one implication between two atomic equalities. -/
@@ -446,36 +433,8 @@ theorem erh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (ERH form))
 
 /-! ### Extracting an actual first failure -/
 
-private def choose : PR 3 := .prec (.proj 0) (.proj 3)
-
-private def chooseAt (z a b : PTm n) : PTm n := app choose (Fin.cases z (Fin.cases a (fun _ => b)))
-
-@[simp] private theorem substChoose (σ : Fin n → PTm m) (z a b : PTm n) :
-    subst σ (chooseAt z a b) = chooseAt (subst σ z) (subst σ a) (subst σ b) := by
-  apply congrArg (app _)
-  exact funext (Fin.cases rfl (fun i => Fin.cases rfl (fun _ => rfl) i))
-
-private theorem choose0 (a b : PTm n) : Prf PRAAx Γ (chooseAt zero a b ≐ a) :=
-  Prf.eqTrans (PRA.precZero _ _ (Fin.cases a (fun _ => b))) (PRA.proj 0 _)
-
-private theorem chooseS (z a b : PTm n) : Prf PRAAx Γ (chooseAt (succ z) a b ≐ b) :=
-  Prf.eqTrans (PRA.precSucc _ _ z (Fin.cases a (fun _ => b))) (PRA.proj 3 _)
-
-private theorem chooseNonzero (z a b : PTm n) :
-    Prf PRAAx Γ (RHCounterexamples.neg (z ≐ zero) ⟶ (chooseAt z a b ≐ b)) := by
-  let P : Fm PTm (n+1) :=
-    RHCounterexamples.neg (var 0 ≐ zero) ⟶ (chooseAt (var 0) (Syn.shift a) (Syn.shift b) ≐ Syn.shift b)
-  have hi : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P
-    · exact ⟨⟨trivial,trivial⟩,trivial⟩
-    · simp [P,RHCounterexamples.neg]
-      exact Prf.impI (Prf.botE _ (Prf.impE Prf.hyp0 (Prf.eqRefl zero)))
-    · simp [P,RHCounterexamples.neg]
-      exact Prf.impI (chooseS _ _ _)
-  simpa [P,RHCounterexamples.neg] using Prf.allE z hi
-
 private def firstStep (g : PR 5) : PR 6 :=
-  .comp choose (Fin.cases (select (counts g) (tuple5 0 2 3 4 5))
+  .comp ZeroTest.select (Fin.cases (select (counts g) (tuple5 0 2 3 4 5))
     (Fin.cases (.proj 0) (fun _ => .proj 1)))
 
 /-- Retain the last index whose incoming count is zero, initialized at zero. -/
@@ -490,14 +449,14 @@ def firstAt (p : Fin 4 → PTm n) (j : PTm n) : PTm n :=
   exact funext (Fin.cases rfl (fun _ => rfl))
 
 private theorem firstS (p : Fin 4 → PTm n) (j : PTm n) :
-    Prf PRAAx Γ (firstAt f p (succ j) ≐ chooseAt (countAt f p j) j (firstAt f p j)) := by
+    Prf PRAAx Γ (firstAt f p (succ j) ≐ ZeroTest.selectAt (countAt f p j) j (firstAt f p j)) := by
   let xs : Fin 6 → PTm n := Fin.cases j (Fin.cases (firstAt f p j) p)
   apply Prf.eqTrans (PRA.precSucc _ _ j p)
   apply Prf.eqTrans (PRA.comp _ _ xs)
-  apply appCongr choose
+  apply congrApp ZeroTest.select
   refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun _ => ?_) i)
   · apply Prf.eqTrans (evalSelect (counts f) _ xs)
-    apply appCongr (counts f)
+    apply congrApp (counts f)
     exact Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun j =>
       Fin.cases (Prf.eqRefl _) (fun k => Fin.cases (Prf.eqRefl _)
         (fun a => Fin.cases (Prf.eqRefl _) (fun t => t.elim0) a) k) j) i)
@@ -505,15 +464,13 @@ private theorem firstS (p : Fin 4 → PTm n) (j : PTm n) :
   · exact PRA.proj 1 xs
 
 private theorem firstClean (p : Fin 4 → PTm n) (j : PTm n)
-    (h : Prf PRAAx Γ (countAt f p j ≐ zero)) : Prf PRAAx Γ (firstAt f p (succ j) ≐ j) := by
-  apply Prf.eqTrans (firstS f p j)
-  apply Prf.eqTrans _ (choose0 j (firstAt f p j))
-  exact appCongr choose (Fin.cases h (fun _ => Prf.eqRefl _))
+    (h : Prf PRAAx Γ (countAt f p j ≐ zero)) : Prf PRAAx Γ (firstAt f p (succ j) ≐ j) :=
+  (firstS f p j).eqTrans (ZeroTest.selectAt_of_eq_zero _ _ h)
 
 private theorem firstDirty (p : Fin 4 → PTm n) (j : PTm n)
     (h : Prf PRAAx Γ (RHCounterexamples.neg (countAt f p j ≐ zero))) :
     Prf PRAAx Γ (firstAt f p (succ j) ≐ firstAt f p j) :=
-  Prf.eqTrans (firstS f p j) (Prf.impE (chooseNonzero _ _ _) h)
+  (firstS f p j).eqTrans (ZeroTest.selectAt_of_ne_zero _ _ h)
 
 def firstFailure (p : Fin 4 → PTm n) (j : PTm n) :=
   (countAt f p j ≐ zero) ⋏ RHCounterexamples.neg (sample f p j ≐ zero)
@@ -526,7 +483,7 @@ private theorem moveFailure (p : Fin 4 → PTm n) {j k : PTm n}
     (eq : Prf PRAAx Γ (j ≐ k)) (h : Prf PRAAx Γ (firstFailure f p j)) :
     Prf PRAAx Γ (firstFailure f p k) := by
   let P := firstFailure f (raised p) (var 0)
-  have hj : Prf PRAAx Γ (P.subst (inst j)) := by simpa [P,raised] using h
+  have hj : Prf PRAAx Γ (P.subst (Syn.inst j)) := by simpa [P,raised] using h
   simpa [P,raised] using Prf.eqSubst1 P eq hj
 
 private theorem extractStep (p : Fin 4 → PTm n) (j : PTm n)

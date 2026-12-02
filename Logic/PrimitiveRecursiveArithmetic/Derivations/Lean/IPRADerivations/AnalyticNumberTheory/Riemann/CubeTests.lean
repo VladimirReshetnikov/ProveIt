@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.Core.Semiring
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
 
@@ -23,13 +24,8 @@ private theorem reindexAt (f : PR k) (p : Fin k → Fin m) (s : Fin m → PTm n)
 
 private def plus (s t : PTm n) := app PacketLanguage.addR (cons s fun _ => t)
 
-private theorem plus_eq (a b : PTm n) : plus a b = a + b := by
-  rw [LeanProofs.IPRA.PTm.add_def]
-  change app LeanProofs.IPRA.Sym.add (cons a fun _ => b) =
-    app LeanProofs.IPRA.Sym.add ![a, b]
-  apply congrArg (app _)
-  funext i
-  fin_cases i <;> rfl
+private theorem plus_eq (a b : PTm n) : plus a b = a + b :=
+  PacketAudit.advance_eq_add a b
 
 private theorem add0 (a : PTm n) : Prf PRAAx Γ (plus zero a ≐ a) := by
   simpa only [plus_eq] using zero_add (Γ := Γ) a
@@ -64,20 +60,19 @@ private theorem joinSpec (x a : PTm n) :
     Prf PRAAx Γ (Fm.iff (join x a ≐ zero) ((x ≐ zero) ⋏ (a ≐ zero))) := by
   let A := Syn.shift a
   let P := Fm.iff (join (var 0) A ≐ zero) (((var 0) ≐ zero) ⋏ (A ≐ zero))
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P
-    · exact ⟨⟨trivial,trivial,trivial⟩,⟨⟨trivial,trivial⟩,trivial⟩⟩
-    · simp only [P,A,Fm.iff,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subJoin,
-        subst_var,PTm.subst_zero,inst_zero,subst_inst_shift]
-      exact Prf.iffI (Prf.impI (Prf.andI (Prf.eqRefl _)
-        (Prf.eqTrans (Prf.eqSymm (join0 _)) Prf.hyp0)))
-        (Prf.impI (Prf.eqTrans (join0 _) (Prf.andE₂ Prf.hyp0)))
-    · simp only [P,A,Fm.iff,Fm.subst_imp,Fm.subst_and,Fm.subst_eq,subJoin,
-        subst_var,PTm.subst_zero,repl_zero,replShift]
-      exact Prf.iffI (Prf.impI (Prf.botE _ (Prf.impE (PRA.succNeZero _)
-        (Prf.eqTrans (Prf.eqSymm (joinS _ _)) Prf.hyp0))))
-        (Prf.impI (Prf.botE _ (Prf.impE (PRA.succNeZero _) (Prf.andE₁ Prf.hyp0))))
-  simpa [P,A,Fm.iff] using Prf.allE x h
+  suffices h : Prf PRAAx Γ (P.subst (Syn.inst x)) by simpa [P, A, Fm.iff] using h
+  apply ZeroTest.byCases
+  · simp only [P, A, Fm.iff, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subJoin,
+      subst_var, PTm.subst_zero, inst_zero, subst_inst_shift]
+    exact Prf.iffI (Prf.impI (Prf.andI (Prf.eqRefl _)
+      ((join0 _).eqSymm.eqTrans Prf.hyp0)))
+      (Prf.impI ((join0 _).eqTrans (Prf.andE₂ Prf.hyp0)))
+  · intro t
+    simp only [P, A, Fm.iff, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subJoin,
+      subst_var, PTm.subst_zero, inst_zero, subst_inst_shift]
+    exact Prf.iffI
+      (Prf.impI (succ_ne_zero' _ ((joinS t a).eqSymm.eqTrans Prf.hyp0)))
+      (Prf.impI (succ_ne_zero' _ (Prf.andE₁ Prf.hyp0)))
 
 private def applyAt (f : PR (k+1)) (x : PTm n) (s : Fin k → PTm n) := app f (cons x s)
 
@@ -349,42 +344,16 @@ theorem schedule_iff (b : Block n) (lag : PR 1) : Prf PRAAx [] (Fm.iff b.form (b
 
 private abbrev neg (A : Fm PTm n) := RHCounterexamples.neg A
 
-private def pickCode : PR 3 := .prec (.proj 0) (.proj 3)
-private def pick (z a b : PTm n) := app pickCode (cons z (cons a fun _ => b))
-
-@[simp] private theorem subPick (σ : Fin n → PTm m) (z a b : PTm n) :
-    subst σ (pick z a b) = pick (subst σ z) (subst σ a) (subst σ b) := by
-  apply congrArg (app _)
-  exact funext (Fin.cases rfl fun i => Fin.cases rfl (fun _ => rfl) i)
-
-private theorem pick0 (a b : PTm n) : Prf PRAAx Γ (pick zero a b ≐ a) :=
-  Prf.eqTrans (PRA.precZero _ _ _) (PRA.proj 0 _)
-private theorem pickS (z a b : PTm n) : Prf PRAAx Γ (pick (succ z) a b ≐ b) :=
-  Prf.eqTrans (PRA.precSucc _ _ _ _) (PRA.proj 3 _)
-
-private theorem pickPos (z a b : PTm n) :
-    Prf PRAAx Γ (neg (z ≐ zero) ⟶ (pick z a b ≐ b)) := by
-  let A := Syn.shift a
-  let B := Syn.shift b
-  let P := neg (var 0 ≐ zero) ⟶ (pick (var 0) A B ≐ B)
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P ⟨⟨trivial,trivial⟩,trivial⟩
-    · simp [P,A,B,neg,RHCounterexamples.neg]
-      exact Prf.impI (Prf.botE _ (Prf.impE Prf.hyp0 (Prf.eqRefl _)))
-    · simp [P,A,B,neg,RHCounterexamples.neg]
-      exact Prf.impI (pickS _ _ _)
-  simpa [P,A,B,neg,RHCounterexamples.neg] using Prf.allE z h
-
 /-- Rightmost bad sample, with default zero for a clean prefix. -/
 private def hit (f : PR (k+1)) : PR (k+1) := .prec PacketLanguage.zeroR
-  (.comp pickCode (cons (reindex f (cons 0 fun i => i.succ.succ)) (cons (.proj 1) fun _ => .proj 0)))
+  (.comp ZeroTest.select (cons (reindex f (cons 0 fun i => i.succ.succ)) (cons (.proj 1) fun _ => .proj 0)))
 
 private theorem hitS (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
-    Prf PRAAx Γ (applyAt (hit f) (succ x) s ≐ pick (applyAt f x s) (applyAt (hit f) x s) x) := by
+    Prf PRAAx Γ (applyAt (hit f) (succ x) s ≐ ZeroTest.selectAt (applyAt f x s) (applyAt (hit f) x s) x) := by
   let args := cons x (cons (applyAt (hit f) x s) s)
   apply Prf.eqTrans (PRA.precSucc _ _ _ s)
   apply Prf.eqTrans (PRA.comp _ _ args)
-  apply congrApp pickCode
+  apply congrApp ZeroTest.select
   refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun _ => ?_) i)
   · apply Prf.eqTrans (reindexAt f _ args)
     exact congrApp _ (Fin.cases (Prf.eqRefl _) fun _ => Prf.eqRefl _)
@@ -397,16 +366,14 @@ private theorem hitStep (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n)
   apply Prf.impI
   apply Prf.orE (RHCounterexamples.zero_decidable (applyAt f x s))
   · let ctx := (applyAt f x s ≐ zero) :: neg (applyAt (scan f) (succ x) s ≐ zero) :: Γ
-    have eqn := Prf.eqTrans (hitS (Γ := ctx) f s x) (Prf.eqTrans
-      (congrApp pickCode (Fin.cases Prf.hyp0 fun _ => Prf.eqRefl _))
-      (pick0 (applyAt (hit f) x s) x))
+    have eqn := (hitS (Γ := ctx) f s x).eqTrans (ZeroTest.selectAt_of_eq_zero _ _ Prf.hyp0)
     have old : Prf PRAAx ctx (neg (applyAt (scan f) x s ≐ zero)) := Prf.impI (Prf.impE (Prf.hyp (by simp [ctx]) : Prf PRAAx _
         (neg (applyAt (scan f) (succ x) s ≐ zero)))
       (Prf.iffMpr (scanStep f s x) (Prf.andI Prf.hyp1 Prf.hyp0)))
     apply Prf.impI
     exact Prf.impE (Prf.impE ih.wk.wk old).wk (Prf.eqTrans (Prf.eqSymm (headEq f s eqn.wk)) Prf.hyp0)
   · let ctx := neg (applyAt f x s ≐ zero) :: neg (applyAt (scan f) (succ x) s ≐ zero) :: Γ
-    have eqn := Prf.eqTrans (hitS (Γ := ctx) f s x) (Prf.impE (pickPos _ _ _) Prf.hyp0)
+    have eqn := (hitS (Γ := ctx) f s x).eqTrans (ZeroTest.selectAt_of_ne_zero _ _ Prf.hyp0)
     apply Prf.impI
     exact Prf.impE Prf.hyp1 (Prf.eqTrans (Prf.eqSymm (headEq f s eqn.wk)) Prf.hyp0)
 

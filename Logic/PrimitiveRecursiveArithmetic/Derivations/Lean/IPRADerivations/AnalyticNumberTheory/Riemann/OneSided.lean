@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.AnalyticNumberTheory.Riemann.UniversalCriteria
 import IPRADerivations.AnalyticNumberTheory.Riemann.GridInterpolation
 
@@ -18,79 +19,48 @@ def positivePart : PR 5 := program ["d","H","u","v","t"] <|
   let logAt := fun x => call logProduct [v "d"+1,v "H",v "u",v "v",x]
   logAt (2*n) - 2*logAt n
 
-private def choose : PR 3 := .prec (.proj 0) (.proj 3)
-private def triple {α : Type} (z a b : α) : Fin 3 → α :=
-  Fin.cases z (Fin.cases a (fun _ => b))
-
 /-- At positive D keep the full excess in the upper row. At D ≤ 0 keep it in
 the lower row. This partitions exact ties without duplicating positive failures. -/
 def matrix (upper : Bool) : PR 5 :=
-  .comp choose (if upper then triple positivePart zeroR excess
-                else triple positivePart excess zeroR)
+  .comp ZeroTest.select (if upper then ZeroTest.args positivePart zeroR excess
+                else ZeroTest.args positivePart excess zeroR)
 
 def statement (f : Family) (upper : Bool) : Fm PTm 0 := f.close (matrix upper)
 
-private def pick {n} (z a b : PTm n) := app choose (triple z a b)
 private def pairLaw {n} (z a b : PTm n) : Fm PTm n :=
-  Fm.iff (a ≐ zero) ((pick z b a ≐ zero) ⋏ (pick z a b ≐ zero))
+  Fm.iff (a ≐ zero) ((ZeroTest.selectAt z b a ≐ zero) ⋏ (ZeroTest.selectAt z a b ≐ zero))
 
 variable {n m : Nat} {Γ : List (Fm PTm n)}
-
-@[simp] private theorem subPick (σ : Fin n → PTm m) (z a b : PTm n) :
-    subst σ (pick z a b) = pick (subst σ z) (subst σ a) (subst σ b) := by
-  apply congrArg (app _)
-  exact funext (Fin.cases rfl (fun i => Fin.cases rfl (fun _ => rfl) i))
 
 @[simp] private theorem subLaw (σ : Fin n → PTm m) (z a b : PTm n) :
     (pairLaw z a b).subst σ = pairLaw (subst σ z) (subst σ a) (subst σ b) := by
   simp [pairLaw,Fm.iff]
 
-private theorem atZero (a b : PTm n) : Prf PRAAx Γ (pick zero a b ≐ a) :=
-  Prf.eqTrans (PRA.precZero _ _ (Fin.cases a (fun _ => b))) (PRA.proj 0 _)
-
-private theorem atSucc (z a b : PTm n) : Prf PRAAx Γ (pick (succ z) a b ≐ b) :=
-  Prf.eqTrans (PRA.precSucc _ _ z (Fin.cases a (fun _ => b))) (PRA.proj 3 _)
-
 private theorem base (a : PTm n) : Prf PRAAx Γ (pairLaw zero a zero) := by
   apply Prf.iffI
-  · exact Prf.impI (Prf.andI (atZero _ _) (Prf.eqTrans (atZero _ _) Prf.hyp0))
-  · exact Prf.impI (Prf.eqTrans (Prf.eqSymm (atZero _ _)) (Prf.andE₂ Prf.hyp0))
+  · exact Prf.impI (Prf.andI (ZeroTest.selectAt_zero _ _) (Prf.eqTrans (ZeroTest.selectAt_zero _ _) Prf.hyp0))
+  · exact Prf.impI (Prf.eqTrans (Prf.eqSymm (ZeroTest.selectAt_zero _ _)) (Prf.andE₂ Prf.hyp0))
 
 private theorem step (z a : PTm n) : Prf PRAAx Γ (pairLaw (succ z) a zero) := by
   apply Prf.iffI
-  · exact Prf.impI (Prf.andI (Prf.eqTrans (atSucc _ _ _) Prf.hyp0) (atSucc _ _ _))
-  · exact Prf.impI (Prf.eqTrans (Prf.eqSymm (atSucc _ _ _)) (Prf.andE₁ Prf.hyp0))
-
-@[simp] private theorem replShift (s : PTm (n+1)) (a : PTm n) :
-    subst (repl s) (Syn.shift a) = Syn.shift a := by
-  rw [Syn.subst_shift]; rfl
+  · exact Prf.impI (Prf.andI (Prf.eqTrans (ZeroTest.selectAt_succ _ _ _) Prf.hyp0) (ZeroTest.selectAt_succ _ _ _))
+  · exact Prf.impI (Prf.eqTrans (Prf.eqSymm (ZeroTest.selectAt_succ _ _ _)) (Prf.andE₁ Prf.hyp0))
 
 private theorem law (z a : PTm n) : Prf PRAAx Γ (pairLaw z a zero) := by
   let P := pairLaw (var 0) (Syn.shift a) zero
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P
-    · exact ⟨⟨trivial,trivial,trivial⟩,⟨⟨trivial,trivial⟩,trivial⟩⟩
-    · simpa [P] using base (Γ := Γ) a
-    · simpa [P] using
-        step (Γ := P :: Γ.map Fm.shift) (var 0) (Syn.shift a)
-  simpa [P] using Prf.allE z h
-
-private theorem congrApp (f : PR m) {xs ys : Fin m → PTm n}
-    (h : ∀ i, Prf PRAAx Γ (xs i ≐ ys i)) : Prf PRAAx Γ (app f xs ≐ app f ys) := by
-  simpa using Prf.eqCongr (app f (var : Fin m → PTm m)) h
-
-private theorem zeroAt (s : Fin 5 → PTm n) : Prf PRAAx Γ (app zeroR s ≐ zero) :=
-  Prf.eqTrans (PRA.comp _ _ _) (congrApp .zero (fun i => i.elim0))
+  simpa [P] using ZeroTest.byCases (Γ := Γ) P z
+    (by simpa [P] using base (Γ := Γ) a)
+    (fun t => by simpa [P] using step (Γ := Γ) t a)
 
 private theorem upperAt (s : Fin 5 → PTm n) :
-    Prf PRAAx Γ (app (matrix true) s ≐ pick (app positivePart s) zero (app excess s)) := by
+    Prf PRAAx Γ (app (matrix true) s ≐ ZeroTest.selectAt (app positivePart s) zero (app excess s)) := by
   apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrApp _ (Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (zeroAt _) (fun _ => Prf.eqRefl _) i))
+  exact congrApp _ (Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (zeroK_eq _) (fun _ => Prf.eqRefl _) i))
 
 private theorem lowerAt (s : Fin 5 → PTm n) :
-    Prf PRAAx Γ (app (matrix false) s ≐ pick (app positivePart s) (app excess s) zero) := by
+    Prf PRAAx Γ (app (matrix false) s ≐ ZeroTest.selectAt (app positivePart s) (app excess s) zero) := by
   apply Prf.eqTrans (PRA.comp _ _ _)
-  exact congrApp _ (Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun _ => zeroAt _) i))
+  exact congrApp _ (Fin.cases (Prf.eqRefl _) (fun i => Fin.cases (Prf.eqRefl _) (fun _ => zeroK_eq _) i))
 
 private theorem atomPair (s : Fin 5 → PTm n) :
     Prf PRAAx [] (Fm.iff (app excess s ≐ zero)
@@ -129,13 +99,13 @@ def sideSize (p : Data) (upper : Bool) (n : Nat) : Nat :=
   if upper then p.logP (2*n) - 2*p.logP n else 2*p.logP n - p.logP (2*n)
 
 private theorem runPick (z a b : Nat) :
-    value choose (triple z a b) = if z = 0 then a else b := by cases z <;> rfl
+    value ZeroTest.select (ZeroTest.args z a b) = if z = 0 then a else b := by cases z <;> rfl
 
 private theorem selectRead (x a b : PR 5) (e : Fin 5 → Nat) :
-    value (.comp choose (triple x a b)) e =
+    value (.comp ZeroTest.select (ZeroTest.args x a b)) e =
       if value x e = 0 then value a e else value b e := by
   rw [value]
-  have h : (fun i => value (triple x a b i) e) = triple (value x e) (value a e) (value b e) := by
+  have h : (fun i => value (ZeroTest.args x a b i) e) = ZeroTest.args (value x e) (value a e) (value b e) := by
     exact funext (Fin.cases rfl (fun i => Fin.cases rfl (fun _ => rfl) i))
   rw [h, runPick]
 
@@ -237,7 +207,7 @@ private theorem subAtom {m n : Nat} (σ : Fin n → PTm m) (k : PR 5) (a b c d t
     Fin.cases rfl (fun _ => rfl) i) i) i) i
 
 private theorem justOpen {q} {Γ : List (Fm PTm q)} {A : Fm PTm (q+1)}
-    (t : PTm q) (h : Prf PRAAx Γ (.all A)) : Prf PRAAx Γ (A.subst (inst t)) := Prf.allE t h
+    (t : PTm q) (h : Prf PRAAx Γ (.all A)) : Prf PRAAx Γ (A.subst (Syn.inst t)) := Prf.allE t h
 
 theorem to_rotating (f : Family) (u : Bool) (g : Grid) :
     Prf PRAAx [] (.imp (statement f u) (rotating f u g)) := by

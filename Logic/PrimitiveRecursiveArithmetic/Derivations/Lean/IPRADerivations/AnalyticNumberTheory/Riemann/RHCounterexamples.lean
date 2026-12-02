@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Order
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hierarchy
 
 /-! Imported from the packet `analytic-number-theory/riemann_hypotheses_ipra_2026-11-20`,
@@ -31,16 +32,8 @@ def zeroCases {n : Nat} (t : PTm n) : Fm PTm n :=
 
 /-- Decidability of every term's zero-test in iPRA itself. -/
 theorem zero_decidable {n : Nat} {Γ : List (Fm PTm n)} (t : PTm n) :
-    Prf PRAAx Γ (zeroCases t) := by
-  let A : Fm PTm (n+1) := zeroCases (var 0)
-  have h : Prf PRAAx Γ (.all A) := by
-    apply PRA.qfInd A
-    · exact ⟨trivial, trivial, trivial⟩
-    · simpa [A, zeroCases, neg] using (Prf.orI₁ (ψ := neg (PTm.zero ≐ PTm.zero))
-        (Prf.eqRefl (Ax := PRAAx) (Γ := Γ) PTm.zero))
-    · simpa [A, zeroCases, neg] using (Prf.orI₂ (φ := PTm.succ (var 0) ≐ PTm.zero)
-        (PRA.succNeZero (Γ := A :: Γ.map Fm.shift) (var 0)))
-  simpa [A, zeroCases, neg] using Prf.allE t h
+    Prf PRAAx Γ (zeroCases t) :=
+  eq_or_ne t PTm.zero
 
 private theorem ex_at_var {n : Nat} {C : Fm PTm (n+1)}
     {Γ : List (Fm PTm (n+1))} (h : Prf PRAAx Γ C) :
