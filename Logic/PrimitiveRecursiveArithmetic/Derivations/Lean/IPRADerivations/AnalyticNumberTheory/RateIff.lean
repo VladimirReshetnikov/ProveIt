@@ -55,14 +55,13 @@ theorem back_all {y k K : PTm n} {X Kk KK X' K' C' : PTm (n + 1)}
     Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X' K' C' (var 0)) := by
   subst hX hk hK hX' hK' hC'
   refine .allI ?_
-  have hr : (Γ.map Fm.shift) ⊢[PRAAx] le one (succ (Syn.shift k)) := by ipra_le 𝔞 (Syn.shift k)
   have hW : (Γ.map Fm.shift) ⊢[PRAAx] WBound aP aN (succ (Syn.shift k)) (Syn.shift y) (Syn.shift K) := by
     have h := H.shift
     simp only [Fm.shift, Fm.subst_all, subst_RMat, subst_up_shift_pal, subst_sh] at h
     have e1 : Syn.shift (succ (Syn.shift k)) = succ (Syn.shift (Syn.shift k)) := by simp [Syn.shift]
     simp only [WBound, e1]
     exact h
-  have f := recover aP aN hr hW (var 0)
+  have f := recover aP aN (Common.one_le_succ _) hW (var 0)
   have e2 : Syn.shift (Crec k K) = Crec (Syn.shift k) (Syn.shift K) := by simp [Syn.shift]
   rw [e2]
   simp only [Mat, inst2_AB]
@@ -74,9 +73,21 @@ theorem rate_to_growth (y : PTm n) :
   refine all_ex_imp (Crec (var 1) (var 0)) ?_
   simp only [Fm.subst_all, subst_Mat, inst_v0, subst_up_shift_pal, Syn.subst_inst_shift, Syn.up_zero, upf_one, upf_two,
     Syn.subst_var, subst_sh, Fin.succ_zero_eq_one, Syn.shift_var, Syn.up_succ, Syn.inst_succ]
-  exact back_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (K := var 0)
-    (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift])
-    (by simp [Syn.shift]) Prf.hyp0
+  refine back_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (K := var 0)
+    ?_ ?_ ?_ ?_ ?_ ?_ Prf.hyp0 <;> simp [Syn.shift]
+
+/-- The growth estimate at index `2k + 1` supplies the Abel input at order `k + 1`. -/
+theorem inm_of_growth_matrix {y k c : PTm n}
+    (h : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) (Syn.shift y)
+      (Syn.shift (succ (two * k))) (Syn.shift c) (var 0))) :
+    Γ ⊢[PRAAx] InM aP aN (succ k) c y := by
+  refine .allI ?_
+  have b := h.allOpen
+  simp only [Mat, inst2_AB] at b
+  rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
+  rw [ConvSummatory.shift_succ_x]
+  have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
+  exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
 
 /-- One `∀N` of (1) ⇒ (2). -/
 theorem fwd_all {y k c : PTm n} {X K C X' Kk KK : PTm (n + 1)}
@@ -85,20 +96,8 @@ theorem fwd_all {y k c : PTm n} {X K C X' Kk KK : PTm (n + 1)}
     (H : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X K C (var 0))) :
     Γ ⊢[PRAAx] Fm.all (RMat aP aN X' Kk KK (var 0)) := by
   subst hX hK hC hX' hk hKK
-  have hr : Γ ⊢[PRAAx] le one (succ k) := by ipra_le 𝔞 k
-  have hc : Γ ⊢[PRAAx] InM aP aN (succ k) c y := by
-    refine .allI ?_
-    have b := H.allOpen
-    simp only [Mat, inst2_AB] at b
-    rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
-    have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
-    exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
-  have w := w_all aP aN hr hc
-  simp only [WBound] at w
-  have e1 : Syn.shift (succ k) = succ (Syn.shift k) := by simp [Syn.shift]
-  rw [e1] at w
-  exact w
+  have w := w_all aP aN (Common.one_le_succ k) (inm_of_growth_matrix aP aN H)
+  simpa only [WBound, ConvSummatory.shift_succ_x] using w
 
 /-- `thm:rate` (1) ⇒ (2). -/
 theorem growth_to_rate (y : PTm n) :
@@ -106,9 +105,8 @@ theorem growth_to_rate (y : PTm n) :
   refine all_ex_imp_at (succ (two * var 0)) (Kc (succ (var 1)) (var 0)) ?_
   simp only [Fm.subst_all, subst_Mat, inst_v0, subst_up_shift_pal, Syn.subst_inst_shift, Syn.up_zero, upf_one, upf_two,
     Syn.subst_var, subst_sh, Fin.succ_zero_eq_one, Syn.shift_var, Syn.up_succ, Syn.inst_succ, subst_RMat]
-  exact fwd_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (c := var 0)
-    (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift])
-    (by simp [Syn.shift]) Prf.hyp0
+  refine fwd_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (c := var 0)
+    ?_ ?_ ?_ ?_ ?_ ?_ Prf.hyp0 <;> simp [Syn.shift]
 
 /-- `thm:rate`, (1) ↔ (2): `(∀k ∃c ∀N |M(N)|^{2(k+1)} ≤ cN^{k+2}) ↔ (∀k ∃K ∀N |S_{k+1}(N)| ≤ 2^K)` in object iPRA,
 for arbitrary signed coefficient bodies, with the packet's witnesses `K = c + r + 4` and `c = 2^{2r(K+1)}`. -/

@@ -24,7 +24,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RateIff
 open LeanProofs.IPRA.AnalyticNumberTheory.RateCauchy
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (k4)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
 set_option autoImplicit false
 
@@ -61,26 +60,11 @@ theorem cauchy_all {y k c : PTm n} {X K C : PTm (n + 1)} {X3 k3 K3 : PTm (n + 3)
     (H : Γ ⊢[PRAAx] Fm.all (Mat (AB aP) (AB aN) X K C (var 0))) :
     Γ ⊢[PRAAx] Fm.all (Fm.all (Fm.all (CMat aP aN X3 k3 K3 (var 2) (var 1) (var 0)))) := by
   subst hX hK hC hX3 hk3 hK3
-  have hc : Γ ⊢[PRAAx] InM aP aN (succ k) c y := by
-    refine .allI ?_
-    have b := H.allOpen
-    simp only [Mat, inst2_AB] at b
-    rw [show Syn.shift (succ (two * k)) = succ (two * Syn.shift k) by simp [Syn.shift]] at b
-    rw [show Syn.shift (succ k) = succ (Syn.shift k) by simp [Syn.shift]]
-    have ex := exps (Γ := Γ.map Fm.shift) (Syn.shift k)
-    exact le_congr (congrPw (.eqRefl _) ex.1) (congrMul (.eqRefl _) (congrPw (.eqRefl _) ex.2)) b
-  have hc3 : ((Γ.map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx]
-      InM aP aN (succ (Syn.shift (Syn.shift (Syn.shift k)))) (Syn.shift (Syn.shift (Syn.shift c)))
-        (Syn.shift (Syn.shift (Syn.shift y))) := by
-    have b := hc.shift.shift.shift
-    rw [inm_shift, inm_shift, inm_shift] at b
-    rw [show Syn.shift (Syn.shift (Syn.shift (succ k))) = succ (Syn.shift (Syn.shift (Syn.shift k))) by
-      simp [Syn.shift]] at b
-    exact b
-  have hr : ((Γ.map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx] le one (succ (Syn.shift (Syn.shift (Syn.shift k)))) := by
-    ipra_le 𝔞 (Syn.shift (Syn.shift (Syn.shift k)))
+  have hc := inm_of_growth_matrix aP aN H
+  have hc3 := hc.shift.shift.shift
+  simp only [inm_shift, ConvSummatory.shift_succ_x] at hc3
   refine .allI (.allI (.allI (.impI (.impI ?_))))
-  exact cauchy aP aN hr.wk.wk hc3.wk.wk Prf.hyp1 Prf.hyp0
+  exact cauchy aP aN (Common.one_le_succ _) hc3.wk.wk Prf.hyp1 Prf.hyp0
 
 /-- `thm:rate` (1) ⇒ (3). -/
 theorem growth_to_rate3 (y : PTm n) :
@@ -90,14 +74,10 @@ theorem growth_to_rate3 (y : PTm n) :
     Syn.subst_var, subst_sh, Fin.succ_zero_eq_one, Syn.shift_var, Syn.up_succ, Syn.inst_succ, Fm.subst_and, subst_RMat,
     subst_CMat, LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorUniform.upf_three, upf_four]
   refine .andI ?_ ?_
-  · exact fwd_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (c := var 0)
-      (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift])
-      (by simp [Syn.shift]) Prf.hyp0
-  · exact cauchy_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (c := var 0)
-      (by simp [Syn.shift]) (by simp [Syn.shift]) (by simp [Syn.shift])
-      (by simp [Syn.shift])
-      (by simp [Syn.shift])
-      (by simp [Syn.shift]) Prf.hyp0
+  · refine fwd_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (c := var 0)
+      ?_ ?_ ?_ ?_ ?_ ?_ Prf.hyp0 <;> simp [Syn.shift]
+  · refine cauchy_all aP aN (y := Syn.shift (Syn.shift y)) (k := var 1) (c := var 0)
+      ?_ ?_ ?_ ?_ ?_ ?_ Prf.hyp0 <;> simp [Syn.shift]
 
 /-- Renaming the binder forms of a prefix-bound matrix. -/
 theorem rmat_eq {X k K X' k' K' : PTm (n + 1)} (hX : X = X') (hk : k = k') (hK : K = K')
