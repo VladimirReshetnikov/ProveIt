@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Semiring
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_prime_criteria_2026-11-20`,
@@ -12,10 +13,6 @@ open scoped Fm
 open PTm (app zero succ)
 variable {k n m : Nat} {Γ : List (Fm PTm n)}
 
-private theorem congrApp (f : PR k) {s t : Fin k → PTm n}
-    (p : ∀ i, Prf PRAAx Γ (s i ≐ t i)) : Prf PRAAx Γ (app f s ≐ app f t) := by
-  simpa using Prf.eqCongr (app f (var : Fin k → PTm k)) p
-
 private def cons {α} {q : Nat} (a : α) (s : Fin q → α) : Fin (q+1) → α := Fin.cases a s
 
 private def reindex (f : PR k) (p : Fin k → Fin m) : PR m := .comp f (fun i => .proj (p i))
@@ -26,75 +23,27 @@ private theorem reindexAt (f : PR k) (p : Fin k → Fin m) (s : Fin m → PTm n)
 
 private def plus (s t : PTm n) := app PacketLanguage.addR (cons s fun _ => t)
 
+private theorem plus_eq (a b : PTm n) : plus a b = a + b := by
+  rw [LeanProofs.IPRA.PTm.add_def]
+  change app LeanProofs.IPRA.Sym.add (cons a fun _ => b) =
+    app LeanProofs.IPRA.Sym.add ![a, b]
+  apply congrArg (app _)
+  funext i
+  fin_cases i <;> rfl
+
+private theorem add0 (a : PTm n) : Prf PRAAx Γ (plus zero a ≐ a) := by
+  simpa only [plus_eq] using zero_add (Γ := Γ) a
+
+private theorem addS (a b : PTm n) : Prf PRAAx Γ (plus (succ a) b ≐ succ (plus a b)) := by
+  simpa only [plus_eq] using succ_add (Γ := Γ) a b
+
 @[simp] private theorem subPlus (σ : Fin n → PTm m) (s t : PTm n) :
     subst σ (plus s t) = plus (subst σ s) (subst σ t) := by
   apply congrArg (app _)
   exact funext (Fin.cases rfl fun _ => rfl)
 
-private theorem add0 (a : PTm n) : Prf PRAAx Γ (plus zero a ≐ a) :=
-  Prf.eqTrans (PRA.precZero _ _ _) (PRA.proj 0 _)
-
-private theorem addS (a b : PTm n) : Prf PRAAx Γ (plus (succ a) b ≐ succ (plus a b)) :=
-  Prf.eqTrans (PRA.precSucc _ _ _ _) (reindexAt .succ (fun _ : Fin 1 => (1 : Fin 3)) _)
-
-private theorem liftSucc {s t : PTm n} (h : Prf PRAAx Γ (s ≐ t)) :
-    Prf PRAAx Γ (succ s ≐ succ t) := congrApp .succ fun _ => h
-
-private theorem leftAdd (s : PTm n) {a b : PTm n} (h : Prf PRAAx Γ (a ≐ b)) :
-    Prf PRAAx Γ (plus s a ≐ plus s b) := congrApp _ (Fin.cases (Prf.eqRefl s) fun _ => h)
-
-private theorem rightAdd (s : PTm n) {a b : PTm n} (h : Prf PRAAx Γ (a ≐ b)) :
-    Prf PRAAx Γ (plus a s ≐ plus b s) := congrApp _ (Fin.cases h fun _ => Prf.eqRefl s)
-
 @[simp] private theorem replShift (s : PTm (n+1)) (t : PTm n) :
     subst (repl s) (Syn.shift t) = Syn.shift t := by rw [Syn.subst_shift]; rfl
-
-private theorem addAssoc (a b c : PTm n) :
-    Prf PRAAx Γ (plus a (plus b c) ≐ plus (plus a b) c) := by
-  let B := Syn.shift b
-  let C := Syn.shift c
-  let P := plus (var 0) (plus B C) ≐ plus (plus (var 0) B) C
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simp only [P,B,C,Fm.subst_eq,subPlus,subst_var,inst_zero,subst_inst_shift]
-      exact Prf.eqTrans (add0 _) (Prf.eqSymm (rightAdd _ (add0 _)))
-    · simp only [P,B,C,Fm.subst_eq,subPlus,subst_var,repl_zero,replShift]
-      exact Prf.eqTrans (addS _ _) (Prf.eqTrans (liftSucc (Prf.hyp0 (φ := P)))
-        (Prf.eqSymm (Prf.eqTrans (rightAdd _ (addS _ _)) (addS _ _))))
-  simpa [P,B,C] using Prf.allE a h
-
-private theorem addRight0 (a : PTm n) : Prf PRAAx Γ (plus a zero ≐ a) := by
-  let P : Fm PTm (n+1) := plus (var 0) zero ≐ var 0
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simpa [P] using add0 (Γ := Γ) (zero : PTm n)
-    · simp only [P,Fm.subst_eq,subPlus,subst_var,repl_zero,PTm.subst_zero]
-      exact Prf.eqTrans (addS _ _) (liftSucc (Prf.hyp0 (φ := P)))
-  simpa [P] using Prf.allE a h
-
-private theorem addRightS (a b : PTm n) : Prf PRAAx Γ (plus a (succ b) ≐ succ (plus a b)) := by
-  let B := Syn.shift b
-  let P := plus (var 0) (succ B) ≐ succ (plus (var 0) B)
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simp only [P,B,Fm.subst_eq,subPlus,subst_var,PTm.subst_succ,inst_zero,subst_inst_shift]
-      exact Prf.eqTrans (add0 _) (Prf.eqSymm (liftSucc (add0 _)))
-    · simp only [P,B,Fm.subst_eq,subPlus,subst_var,PTm.subst_succ,repl_zero,replShift]
-      exact Prf.eqTrans (addS _ _) (Prf.eqTrans (liftSucc (Prf.hyp0 (φ := P)))
-        (Prf.eqSymm (liftSucc (addS _ _))))
-  simpa [P,B] using Prf.allE a h
-
-private theorem addComm (a b : PTm n) : Prf PRAAx Γ (plus a b ≐ plus b a) := by
-  let B := Syn.shift b
-  let P := plus (var 0) B ≐ plus B (var 0)
-  have h : Prf PRAAx Γ (.all P) := by
-    apply PRA.qfInd P trivial
-    · simp only [P,B,Fm.subst_eq,subPlus,subst_var,inst_zero,subst_inst_shift]
-      exact Prf.eqTrans (add0 _) (Prf.eqSymm (addRight0 _))
-    · simp only [P,B,Fm.subst_eq,subPlus,subst_var,repl_zero,replShift]
-      exact Prf.eqTrans (addS _ _) (Prf.eqTrans (liftSucc (Prf.hyp0 (φ := P)))
-        (Prf.eqSymm (addRightS _ _)))
-  simpa [P,B] using Prf.allE a h
 
 /-- Return the old accumulator if the current sample is zero, and one otherwise. -/
 private def latch : PR 2 := .prec (.proj 0) (PacketLanguage.numeral 1)
@@ -105,14 +54,11 @@ private def join (x a : PTm n) := app latch (cons x fun _ => a)
   apply congrArg (app _)
   exact funext (Fin.cases rfl fun _ => rfl)
 
-private theorem zeroCode (s : Fin k → PTm n) : Prf PRAAx Γ (app PacketLanguage.zeroR s ≐ zero) :=
-  Prf.eqTrans (PRA.comp _ _ _) (congrApp _ fun i => i.elim0)
-
 private theorem join0 (a : PTm n) : Prf PRAAx Γ (join zero a ≐ a) :=
   Prf.eqTrans (PRA.precZero _ _ _) (PRA.proj 0 _)
 
 private theorem joinS (x a : PTm n) : Prf PRAAx Γ (join (succ x) a ≐ succ zero) :=
-  Prf.eqTrans (PRA.precSucc _ _ _ _) (Prf.eqTrans (PRA.comp _ _ _) (liftSucc (zeroCode _)))
+  Prf.eqTrans (PRA.precSucc _ _ _ _) (Prf.eqTrans (PRA.comp _ _ _) (congrSucc (zeroK_eq _)))
 
 private theorem joinSpec (x a : PTm n) :
     Prf PRAAx Γ (Fm.iff (join x a ≐ zero) ((x ≐ zero) ⋏ (a ≐ zero))) := by
@@ -146,7 +92,7 @@ private def scan (f : PR (k+1)) : PR (k+1) := .prec PacketLanguage.zeroR
 
 private theorem scan0 (f : PR (k+1)) (s : Fin k → PTm n) :
     Prf PRAAx Γ (applyAt (scan f) zero s ≐ zero) :=
-  Prf.eqTrans (PRA.precZero _ _ s) (zeroCode s)
+  Prf.eqTrans (PRA.precZero _ _ s) (zeroK_eq s)
 
 private theorem scanS (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
     Prf PRAAx Γ (applyAt (scan f) (succ x) s ≐ join (applyAt f x s) (applyAt (scan f) x s)) := by
@@ -297,14 +243,17 @@ private theorem extend (b : Block k) (row : Row b n) (l N : PTm n) (h : Fits Γ 
   | bind b ih =>
     obtain ⟨x,xs⟩ := row
     obtain ⟨⟨d,hd⟩,tail⟩ := h
-    exact ⟨⟨plus l d,Prf.eqTrans (leftAdd l hd) (addAssoc _ _ _)⟩,ih xs tail⟩
+    refine ⟨⟨plus l d, ?_⟩, ih xs tail⟩
+    simp only [plus_eq] at hd ⊢
+    exact (congrAdd (Prf.eqRefl l) hd).eqTrans (add_assoc _ _ _).eqSymm
 
 private theorem fitsHorizon (b : Block k) (row : Row b n) : Fits Γ b row (horizon b row) := by
   induction b with
   | test => trivial
   | bind b ih =>
     obtain ⟨x,xs⟩ := row
-    exact ⟨⟨horizon b xs,addComm _ _⟩,extend b xs _ _ (ih xs)⟩
+    refine ⟨⟨horizon b xs, ?_⟩, extend b xs _ _ (ih xs)⟩
+    simpa only [horizon, plus_eq] using add_comm (Γ := Γ) (succ x) (horizon b xs)
 
 private theorem readBox (b : Block k) (N : PTm n) (s : Fin k → PTm n) (row : Row b n)
     (covers : Fits Γ b row N) (ok : Prf PRAAx Γ (valueAt b N s ≐ zero)) :
@@ -499,7 +448,7 @@ private theorem badTuple (b : Block k) (N : PTm n) (s : Fin k → PTm n)
       Prf.impI (Prf.impE dirtySample.wk (Prf.eqTrans (swapEq b x N s) Prf.hyp0))
     apply Prf.exI x
     rw [Fm.subst_subst]
-    have eqargs : (fun i => subst (inst x) (up s i)) = cons x s := by
+    have eqargs : (fun i => subst (Syn.inst x) (up s i)) = cons x s := by
       exact funext (Fin.cases (by simp [cons]) fun i => by simp [cons])
     rw [eqargs]
     exact ih _ dirtyChild
@@ -538,7 +487,7 @@ theorem failure_iff (b : Block n) : Prf PRAAx []
       let N := horizon b row
       apply Prf.impI
       apply Prf.exI N
-      change Prf PRAAx _ (neg ((((valueAt b (var 0) (fun i => var i.succ) ≐ zero).subst (up η)).subst (inst N))))
+      change Prf PRAAx _ (neg ((((valueAt b (var 0) (fun i => var i.succ) ≐ zero).subst (up η)).subst (Syn.inst N))))
       simp only [Fm.subst_eq,valueAt,subAt,PTm.subst_zero,subst_var,up_zero,up_succ,inst_zero,subst_inst_shift]
       apply Prf.impI
       apply Prf.impE Prf.hyp1
