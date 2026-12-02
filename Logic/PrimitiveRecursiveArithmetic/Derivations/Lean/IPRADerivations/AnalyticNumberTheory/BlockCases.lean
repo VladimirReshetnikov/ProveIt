@@ -23,7 +23,7 @@ The certificates are exact: `16D·(case) + 16D²·(mean) + 16DA·(mass) + 16DAx�
 namespace LeanProofs.IPRA.AnalyticNumberTheory.BlockCases
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h quo_anti)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockSums (biB pzB fzB block_mean_upper block_mean_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockMass (mass_lower)
@@ -40,26 +40,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `S(b) ≥ S(a) + (b − a)⌊F/b⌋` for `a ≤ b`. -/
 theorem S_gap {a b : PTm n} (F : PTm n) (hab : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (monus b a * quo F b + S a F) (S b F) := by
-  have hab' : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) := by simpa [Fm.shift, Syn.shift] using hab.shift
-  have sp := natEq ((congrAp2 (Γ := Γ) (sumF hB) (eq_add_of_le hab) (.eqRefl F)).eqTrans (sum_split hB a (monus b a) F))
-  have lo := sum_lower (Γ := Γ) (f := offB hB) (N := monus b a) (x := pairT a F) (m := quo F b) (.allI (.impI (by
-    simp only [shift_pairT]
-    rw [inst2_offB, inst2_h, show Syn.shift (quo F b) = quo (Syn.shift F) (Syn.shift b) by simp [Syn.shift]]
-    have hv : (lt (var 0) (Syn.shift (monus b a)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (monus (Syn.shift b) (Syn.shift a)) := by
-      have h0 : (lt (var 0) (Syn.shift (monus b a)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift (monus b a)) :=
-        Prf.hyp0
-      have e : Syn.shift (monus b a) = monus (Syn.shift b) (Syn.shift a) := by simp [Syn.shift]
-      rw [e] at h0 ⊢; exact h0
-    have e' := natEq (eq_add_of_le (hab'.wk (ψ := lt (var 0) (Syn.shift (monus b a)))))
-    have hle : (lt (var 0) (Syn.shift (monus b a)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (succ (Syn.shift a + var 0)) (Syn.shift b) := by
-      ipra_le sl hv with e'
-    exact le_congr (.eqRefl _) (congrAp2 quoF (snd_pair _ _).eqSymm
-        (congrSucc (congrAdd (fst_pair _ _) (.eqRefl _))).eqSymm)
-      (quo_anti (Common.succ_pos _) hle))))
-  ipra_le sl lo with sp
+    Γ ⊢[PRAAx] le (monus b a * quo F b + S a F) (S b F) :=
+  HarmonicUpper.block_lower F hab
 
 /-- `(b − a) F⌊x/b⌋ ≤ Σ_{a<d≤b} F⌊x/d⌋ + F b` for `1 ≤ b ≤ min(x, L)`. -/
 theorem mass_interior {x a b K L w : PTm n} (hab : Γ ⊢[PRAAx] le a b) (hbx : Γ ⊢[PRAAx] le b x)

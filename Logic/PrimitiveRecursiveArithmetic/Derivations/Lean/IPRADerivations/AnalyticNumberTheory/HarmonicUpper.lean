@@ -4,7 +4,7 @@ import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.OrderCertificates
 
 /-!
-# The dyadic upper bound for harmonic numbers
+# Dyadic bounds for harmonic numbers
 
 Packets: `diophantine-number-theory/hurwitz_khinchin_ipra`, `khinchin.tex` (K6):
 "`Σ_{d=2}^{2^k} 1/d ≤ k` ... the second splits the sum into the `k` blocks `(2^{j−1}, 2^j]`, each of
@@ -15,6 +15,8 @@ With `S(N, F) = Σ_{i<N} ⌊F/(i+1)⌋` (`Harmonic.S`):
 
 * `block_up`: `S(M + d, F) ≤ S(M, F) + d ⌊F/(M+1)⌋` for all `M, d` (each new quotient has a
   denominator `≥ M + 1`);
+* `block_lower`: the last denominator bounds each quotient in the tail from below;
+* `scaled_dyadic_bounds`: the upper and lower bounds along the same sequence `M · 2^j`;
 * `harmonic_upper`: `S(2^k, F) ≤ (k + 1) F` for all `k, F`, by induction on `k`: the block
   `2^k < m ≤ 2^{k+1}` adds at most `2^k ⌊F/(2^k + 1)⌋ ≤ F`;
 * `harmonic_upper_closed` (closed sentence): with `F = N!`, `N = 2^k`, the floors are exact and this
@@ -59,6 +61,24 @@ theorem tail_sum_upper (M d F : PTm n) :
 theorem block_up {Γ : List (Fm PTm n)} (d F M : PTm n) : Γ ⊢[PRAAx] blockInv d F M :=
   le_congr (sum_split hB M d F).eqSymm (.eqRefl _) (add_le_add₂ (le_refl _) (tail_sum_upper M d F))
 
+/-- The last denominator bounds every term in the tail from below. -/
+theorem block_lower {a b : PTm n} (F : PTm n) (hab : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] le (monus b a * quo F b + S a F) (S b F) := by
+  have split := (congrAp2 (sumF hB) (eq_add_of_le hab) (.eqRefl F)).eqTrans (sum_split hB a (monus b a) F)
+  have htail := uniform_bound_le_sum (Γ := Γ) (offB hB) (N := monus b a) (x := pairT a F) (L := quo F b)
+    (.allI (.impI (by
+      rw [show Syn.shift (pairT a F) = pairT (Syn.shift a) (Syn.shift F) by simp [Syn.shift],
+        show Syn.shift (quo F b) = quo (Syn.shift F) (Syn.shift b) by simp [Syn.shift]]
+      let Δ := lt (var 0) (Syn.shift (monus b a)) :: Γ.map Fm.shift
+      have hi : Δ ⊢[PRAAx] lt (var 0) (monus (Syn.shift b) (Syn.shift a)) := by
+        rw [← show Syn.shift (monus b a) = monus (Syn.shift b) (Syn.shift a) by simp [Syn.shift]]
+        exact Prf.hyp0
+      have hb := eq_add_of_le (Γ := Δ) (Order.shift_le hab).wk
+      have hindex : Δ ⊢[PRAAx] le (succ (Syn.shift a + var 0)) (Syn.shift b) := by
+        ipra_le sl hi with natEq hb
+      exact le_congr (.eqRefl _) (tail_at _ _ _).eqSymm (quo_anti (Common.succ_pos _) hindex))))
+  ipra_le sl htail with natEq split
+
 /-! ## The dyadic induction -/
 
 def dyInv (k F : PTm n) : Fm PTm n := le (S (pw two k) F) (succ k * F)
@@ -73,30 +93,53 @@ theorem block_le {Γ : List (Fm PTm n)} (K F : PTm n) : Γ ⊢[PRAAx] le (K * qu
 theorem double_upper (K F : PTm n) : Γ ⊢[PRAAx] le (S (K + K) F) (S K F + F) :=
   le_trans (block_up K F K) (add_le_add₂ (le_refl _) (block_le K F))
 
-/-- `λ_M(2^m) ≤ m`: `S(M 2^m) ≤ S(M) + m F`. -/
-theorem scaled_dyadic (M F m : PTm n) : Γ ⊢[PRAAx] le (S (M * pw two m) F) (S M F + m * F) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (S (Syn.shift M * pw two (var 0)) (Syn.shift F))
-      (S (Syn.shift M) (Syn.shift F) + var 0 * Syn.shift F)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_ap2]
+/-- A doubling adds at least half the mesh after allowing for the integer remainder. -/
+theorem double_lower {K : PTm n} (F : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] le (two * S K F + F + one) (two * S (K + K) F + two * K) := by
+  have sg := block_lower (Γ := Γ) F (le_add_right K K)
+  have em := natEq (add_monus (Γ := Γ) K K)
+  have hKK : Γ ⊢[PRAAx] le one (K + K) := le_trans hK (le_add_right K K)
+  have dm := div_mod_at (Γ := Γ) (x := F) (Common.pos_of_one_le hKK)
+  ipra_le 2 * sl sg + sl dm.andE₂ with 2 * 𝔞 (quo F (K + K)) * em - natEq dm.andE₁
+
+/-- The upper and lower harmonic bounds follow by iterating the same dyadic endpoints. -/
+theorem scaled_dyadic_bounds (M F m : PTm n) :
+    Γ ⊢[PRAAx] le (S (M * pw two m) F) (S M F + m * F) ⋏
+      (le one M ⟶ le (two * S M F + m * F) (two * S (M * pw two m) F + two * (M * pw two m))) := by
+  let bound (M F j : PTm (n + 1)) := le (S (M * pw two j) F) (S M F + j * F) ⋏
+    (le one M ⟶ le (two * S M F + j * F) (two * S (M * pw two j) F + two * (M * pw two j)))
+  have hall : Γ ⊢[PRAAx] Fm.all (bound (Syn.shift M) (Syn.shift F) (var 0)) := by
+    ipra_qfind (⟨le_QF _ _, ⟨le_QF _ _, le_QF _ _⟩⟩) [bound, subst_le, subst_ap2]
     · have e0 : Γ ⊢[PRAAx] M * pw two zero ≐ M := by
         ipra_lc 𝔞 M * natEq (pw_zero (two : PTm n))
-      have e := natEq (congrAp2 (Γ := Γ) (sumF hB) e0 (.eqRefl F))
-      ipra_le 0 with e
-    · let Δ : List (Fm PTm (n + 1)) := le (S (Syn.shift M * pw two (var 0)) (Syn.shift F))
-          (S (Syn.shift M) (Syn.shift F) + var 0 * Syn.shift F) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] le (S (Syn.shift M * pw two (var 0)) (Syn.shift F))
-          (S (Syn.shift M) (Syn.shift F) + var 0 * Syn.shift F) := Prf.hyp0
-      have sd := double_upper (Γ := Δ) (Syn.shift M * pw two (var 0)) (Syn.shift F)
-      have ek : Δ ⊢[PRAAx] Syn.shift M * pw two (succ (var 0)) ≐
-          Syn.shift M * pw two (var 0) + Syn.shift M * pw two (var 0) := by
-        ipra_lc 𝔞 (Syn.shift M) * natEq (pw_succ (Γ := Δ) two (var 0))
-      have e := natEq (congrAp2 (Γ := Δ) (sumF hB) ek (.eqRefl (Syn.shift F)))
-      ipra_le sl ih + sl sd with e
+      have e := congrAp2 (sumF hB) e0 (.eqRefl F)
+      refine .andI ?_ (.impI ?_)
+      · ipra_le 0 with natEq e
+      · ipra_le 2 * 𝔞 M with -2 * natEq e.wk - 2 * natEq e0.wk
+    · let I := bound (Syn.shift M) (Syn.shift F) (var 0)
+      let Δ := I :: Γ.map Fm.shift
+      let K := Syn.shift M * pw two (var 0)
+      have ih : Δ ⊢[PRAAx] I := Prf.hyp0
+      have ek : Δ ⊢[PRAAx] Syn.shift M * pw two (succ (var 0)) ≐ K + K := by
+        ipra_lc [K] 𝔞 (Syn.shift M) * natEq (pw_succ (Γ := Δ) two (var 0))
+      have read := congrAp2 (sumF hB) ek (.eqRefl (Syn.shift F))
+      refine .andI ?_ (.impI ?_)
+      · have step := double_upper (Γ := Δ) K (Syn.shift F)
+        ipra_le sl ih.andE₁ + sl step with natEq read
+      · have hM : (le one (Syn.shift M) :: Δ) ⊢[PRAAx] le one (Syn.shift M) := Prf.hyp0
+        have hK : (le one (Syn.shift M) :: Δ) ⊢[PRAAx] le one K :=
+          Common.one_le_of_pos (Common.pos_mul (Common.pos_of_one_le hM) (Harmonic.pw2_pos _))
+        have step := double_lower (Syn.shift F) hK
+        have previous := Prf.impE ih.andE₂.wk hM
+        dsimp only [K, Δ, I, bound] at previous step read ek
+        ipra_le sl previous + sl step + 1 with 2 * natEq read.wk + 2 * natEq ek.wk
   have h := Prf.allE m hall
-  simp only [subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  exact h
+  simpa only [bound, Fm.subst_and, Fm.subst_imp, subst_le, subst_ap2, PTm.subst_add, PTm.subst_mul,
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h
 
+/-- `λ_M(2^m) ≤ m`: `S(M 2^m) ≤ S(M) + m F`. -/
+theorem scaled_dyadic (M F m : PTm n) : Γ ⊢[PRAAx] le (S (M * pw two m) F) (S M F + m * F) :=
+  (scaled_dyadic_bounds M F m).andE₁
 
 /-- `S(2^k, F) ≤ (k + 1) F`. -/
 theorem harmonic_upper {Γ : List (Fm PTm n)} (k F : PTm n) : Γ ⊢[PRAAx] dyInv k F := by
