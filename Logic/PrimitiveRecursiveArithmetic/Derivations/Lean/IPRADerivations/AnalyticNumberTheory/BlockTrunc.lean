@@ -25,10 +25,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (sg_lam)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBlock (eB gB eB_at gB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockFloor (lB fB lB_at fB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos pos_of_one_le)
-open LeanProofs.IPRA.Probability.Variance (sum_const_of)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusSummatory (gS inst2_gS)
+open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (sum_sg_one)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg sg_zero)
 
 set_option autoImplicit false
 
@@ -55,18 +56,12 @@ theorem le_quo_of_le {x D k : PTm n} (hk1 : Γ ⊢[PRAAx] le one k) (hk : Γ ⊢
 theorem e_trunc (b : PTm 2) {x D z : PTm n} (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] ap2 (sumF (eB b)) (succ x) (pairT x (pairT D z)) ≐
       ap2 (sumF (eB b)) (succ (quo x D)) (pairT x (pairT D z)) := by
-  have hD' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift D) := by simpa [Fm.shift, Syn.shift] using hD.shift
   have hP := Order.succ_le_succ (Division.quo_le_self (x := x) (pos_of_one_le hD))
-  refine sum_trunc (eB b) hP (.allI (.impI (.impI ?_)))
+  refine sum_cut_at (eB b) hP (.allI ?_)
   simp only [shift_pairT]
-  have hv : (le (Syn.shift (succ (quo x D))) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ (quo (Syn.shift x) (Syn.shift D))) (var 0) := by
-    have h0 : (le (Syn.shift (succ (quo x D))) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (Syn.shift (succ (quo x D))) (var 0) := Prf.hyp0
-    have e : Syn.shift (succ (quo x D)) = succ (quo (Syn.shift x) (Syn.shift D)) := by simp [Syn.shift]
-    rw [e] at h0 ⊢; exact h0
-  have q := quo_le_of_gt hD'.wk.wk hv
-  exact (eB_at _ _ _ _ _).eqTrans (congrMul (.eqRefl _) q |>.eqTrans (by ipra_ring))
+  rw [show Syn.shift (succ (quo x D)) = succ (quo (Syn.shift x) (Syn.shift D)) by simp [Syn.shift]]
+  have q := quo_le_of_gt (x := Syn.shift x) (Order.shift_one_le hD) (le_add_right _ (var 0))
+  exact (eB_at _ _ _ _ _).eqTrans ((congrMul (.eqRefl _) q).eqTrans (mul_zero _))
 
 /-- `[n ≥ 1] D b(n)` over `0 = n`, `1 = (x, (D, z))`. -/
 abbrev dB (b : PTm 2) : PTm 2 := fstT (sndT (var 1)) * (sg (var 0) * Syn.subst ![var 0, sndT (var 1)] b)
@@ -118,23 +113,12 @@ theorem d_lam (N x D z : PTm n) :
 /-- `Σ_{n≤P} D F = D (F P)`. -/
 theorem d_f (N x D K L : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (dB fB)) (succ N) (pairT x (pairT D (pairT K (fact L)))) ≐ D * (fact L * N) := by
-  refine (sum_shift _ _ _).eqTrans ?_
-  have z0 : Γ ⊢[PRAAx] inst2 (dB fB) zero (pairT x (pairT D (pairT K (fact L)))) ≐ zero :=
-    (dB_at _ _ _ _ _).eqTrans (by
-      ipra_lc 𝔞 D * 𝔞 (inst2 fB zero (pairT D (pairT K (fact L)))) * natEq (sg_zero))
-  have c := sum_const_of (Γ := Γ) (shiftBody (dB fB)) N (D * fact L) (pairT x (pairT D (pairT K (fact L))))
+  have scaled := sum_scale (Γ := Γ) (dB fB) (gS one) (succ N) (D * fact L) zero (pairT x (pairT D (pairT K (fact L))))
     (.allI (.impI (by
-      rw [inst2_shiftBody]
-      simp only [shift_pairT, shift_fact']
+      simp only [shift_pairT, shift_fact', inst2_gS, Mobius.one_inst]
       rw [show Syn.shift (D * fact L) = Syn.shift D * fact (Syn.shift L) by simp [Syn.shift]]
-      refine (dB_at _ _ _ _ _).eqTrans ?_
-      have s := natEq (sg_succ (Γ := (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)) (var 0))
-      have f := natEq (fB_at (Γ := (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)) (succ (var 0)) (Syn.shift D)
-        (Syn.shift K) (fact (Syn.shift L)))
-      apply deriveNat; ipra_simps
-      linear_combination 𝔞 (Syn.shift D) * 𝔞 (inst2 fB (succ (var 0)) (pairT (Syn.shift D)
-        (pairT (Syn.shift K) (fact (Syn.shift L))))) * s + 𝔞 (Syn.shift D) * f)))
-  refine (congrAdd z0 c).eqTrans ?_
-  ipra_ring
+      exact (dB_at _ _ _ _ _).eqTrans
+        ((congrMul (.eqRefl _) (congrMul (.eqRefl _) (fB_at _ _ _ _))).eqTrans (by ipra_ring)))))
+  exact scaled.eqTrans ((congrMul (.eqRefl _) (sum_sg_one N zero)).eqTrans (mul_assoc _ _ _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BlockTrunc

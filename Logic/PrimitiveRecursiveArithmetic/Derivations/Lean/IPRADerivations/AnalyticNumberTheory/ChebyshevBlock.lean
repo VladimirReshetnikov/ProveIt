@@ -61,19 +61,9 @@ theorem bs_low {m D z : PTm n} (h : Γ ⊢[PRAAx] le m D) : Γ ⊢[PRAAx] Bs iB 
 
 /-- `Σ_{k<m} [k + 1 ≤ D] = D` for `D ≤ m`. -/
 theorem bs_high {m D z : PTm n} (h : Γ ⊢[PRAAx] le D m) : Γ ⊢[PRAAx] Bs iB m (pairT D z) ≐ D := by
-  have e := eq_add_of_le h
-  have sp := sum_split (Γ := Γ) (bS iB) D (monus m D) (pairT D z)
-  have lo := bs_low (Γ := Γ) (z := z) (le_refl D)
-  have hi := sum_const_of (Γ := Γ) (offB (bS iB)) (monus m D) zero (pairT D (pairT D z)) (.allI (.impI (by
-    rw [inst2_offB, inst2_bS, shift_pairT, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-    have c : (lt (var 0) (Syn.shift (monus m D)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        succ (fstT (pairT (Syn.shift D) (Syn.shift (pairT D z))) + var 0) ≐ succ (Syn.shift D + var 0) :=
-      congrSucc (congrAdd (fst_pair _ _) (.eqRefl _))
-    refine (congrInst2 iB c (snd_pair _ _)).eqTrans ?_
-    rw [shift_pairT]
-    exact ind_zero (Order.succ_le_succ (le_add_right _ _)))))
-  refine (congrAp2 (sumF (bS iB)) e (.eqRefl _)).eqTrans (sp.eqTrans ?_)
-  exact (congrAdd lo hi).eqTrans (by ipra_ring)
+  refine (sum_cut_at (bS iB) h (.allI ?_)).eqTrans (bs_low (le_refl D))
+  simp only [inst2_bS, shift_pairT]
+  exact ind_zero (Order.succ_le_succ (le_add_right _ _))
 
 /-- `min(q, D) + (q ∸ D) = q`. -/
 theorem min_add (q D z : PTm n) : Γ ⊢[PRAAx] Bs iB q (pairT D z) + monus q D ≐ q := by

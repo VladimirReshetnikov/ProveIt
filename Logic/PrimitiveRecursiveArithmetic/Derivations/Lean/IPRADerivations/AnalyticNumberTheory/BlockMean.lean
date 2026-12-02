@@ -47,6 +47,21 @@ theorem g_f_indep (x D D' K F : PTm n) :
   exact (gB_at _ _ _ _).eqTrans ((congrMul (congrMul (.eqRefl _) ((fB_at _ _ _ _).eqTrans (fB_at _ _ _ _).eqSymm))
     (.eqRefl _)).eqTrans (gB_at _ _ _ _).eqSymm)
 
+private abbrev excess (b : PTm 2) (x D z : PTm n) : PTm n :=
+  ap2 (sumF (eB b)) (succ x) (pairT x (pairT D z))
+
+/-- The common totals cancel between the two levels and the two bodies. -/
+private theorem block_balance (x D₁ D₂ K F : PTm n) :
+    let z := pairT K F
+    Γ ⊢[PRAAx] (T lB x D₁ z + T fB x D₂ z) + (excess lB x D₁ z + excess fB x D₂ z) ≐
+      (T lB x D₂ z + T fB x D₁ z) + (excess lB x D₂ z + excess fB x D₁ z) := by
+  let z := pairT K F
+  have l := (block_id (Γ := Γ) lB x D₁ z).eqTrans
+    ((g_lam_indep x D₁ D₂ z).eqTrans (block_id lB x D₂ z).eqSymm)
+  have f := (block_id (Γ := Γ) fB x D₂ z).eqTrans
+    ((g_f_indep x D₁ D₂ K F).eqSymm.eqTrans (block_id fB x D₁ z).eqSymm)
+  ipra_lc natEq l + natEq f
+
 section Block
 
 variable {x D₁ D₂ K L : PTm n}
@@ -62,30 +77,20 @@ theorem block_upper :
     Γ ⊢[PRAAx] le (T lB x D₂ (pairT K (fact L)) + T fB x D₁ (pairT K (fact L)))
       (T lB x D₁ (pairT K (fact L)) + T fB x D₂ (pairT K (fact L)) + num 24 * (fact L * x)) := by
   have h2 : Γ ⊢[PRAAx] le one D₂ := le_trans h1 h12
-  have bl1 := natEq (block_id (Γ := Γ) lB x D₁ (pairT K (fact L)))
-  have bl2 := natEq (block_id (Γ := Γ) lB x D₂ (pairT K (fact L)))
-  have bf1 := natEq (block_id (Γ := Γ) fB x D₁ (pairT K (fact L)))
-  have bf2 := natEq (block_id (Γ := Γ) fB x D₂ (pairT K (fact L)))
-  have gl := natEq (g_lam_indep (Γ := Γ) x D₁ D₂ (pairT K (fact L)))
-  have gf := natEq (g_f_indep (Γ := Γ) x D₁ D₂ K (fact L))
+  have balance := natEq (block_balance (Γ := Γ) x D₁ D₂ K (fact L))
   have u1 := excess_upper h1 (le_trans h12 h2x) hK1 hPK hNN hKx hP
   have l2 := excess_lower h2 h2x hK1 hPK' hNN' hKx hP
-  ipra_le sl u1 + sl l2 with bl1 - bl2 + bf2 - bf1 + gl - gf
+  ipra_le sl u1 + sl l2 with balance
 
 /-- `Σ_{D₁<d≤D₂} F⌊x/d⌋ ≤ Σ_{D₁<d≤D₂} ψ(⌊x/d⌋) + 24 F x`. -/
 theorem block_lower :
     Γ ⊢[PRAAx] le (T fB x D₂ (pairT K (fact L)) + T lB x D₁ (pairT K (fact L)))
       (T fB x D₁ (pairT K (fact L)) + T lB x D₂ (pairT K (fact L)) + num 24 * (fact L * x)) := by
   have h2 : Γ ⊢[PRAAx] le one D₂ := le_trans h1 h12
-  have bl1 := natEq (block_id (Γ := Γ) lB x D₁ (pairT K (fact L)))
-  have bl2 := natEq (block_id (Γ := Γ) lB x D₂ (pairT K (fact L)))
-  have bf1 := natEq (block_id (Γ := Γ) fB x D₁ (pairT K (fact L)))
-  have bf2 := natEq (block_id (Γ := Γ) fB x D₂ (pairT K (fact L)))
-  have gl := natEq (g_lam_indep (Γ := Γ) x D₁ D₂ (pairT K (fact L)))
-  have gf := natEq (g_f_indep (Γ := Γ) x D₁ D₂ K (fact L))
+  have balance := natEq (block_balance (Γ := Γ) x D₁ D₂ K (fact L))
   have l1 := excess_lower h1 (le_trans h12 h2x) hK1 hPK hNN hKx hP
   have u2 := excess_upper h2 h2x hK1 hPK' hNN' hKx hP
-  ipra_le sl l1 + sl u2 with bf1 - bf2 + bl2 - bl1 + gf - gl
+  ipra_le sl l1 + sl u2 with -balance
 
 end Block
 
