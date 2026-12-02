@@ -26,7 +26,7 @@ in the packet's `L² = 𝟏 * (Λ * Λ + 𝒟Λ)` (`lam_conv_L`, `selberg_diviso
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv DwB inst2_cvB inst2_DwB cv_at conv_cut)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv DwB inst2_cvB inst2_DwB cv_at cv_at_zero conv_cut)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergLeibniz (lamF lam_conv_one selberg_leibniz)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (dv_prod shift_inst2)
@@ -95,13 +95,6 @@ variable (f g h : PTm 2)
 
 /-- `[d ∣ m]` with `d ≥ 1`. -/
 abbrev dv (d m : PTm n) : PTm n := sg d * eqb (rem m d) zero
-
-private theorem dv_zero {d m : PTm n} (hd : Γ ⊢[PRAAx] d ≐ zero) : Γ ⊢[PRAAx] dv d m ≐ zero :=
-  mul_eq_zero_of_left ((congrSg hd).eqTrans sg_zero)
-
-private theorem cv_at_zero {d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ zero) :
-    Γ ⊢[PRAAx] inst2 (cvB f g) d (pairT m y) ≐ zero :=
-  (cv_at f g d m y).eqTrans (mul_eq_zero_of_left (dv_zero hd))
 
 private theorem shift_dv_mul (a : PTm 2) (d m i y : PTm n) :
     Syn.shift (dv d m * inst2 a i y) = dv (Syn.shift d) (Syn.shift m) * inst2 a (Syn.shift i) (Syn.shift y) := by

@@ -17,7 +17,7 @@ exactly the terms `a(d) b((x+1)/d)` of `(a * b)(x+1)` (`row_step`).
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at conv_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryPhi (quo_lt_self quo_succ_readback)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 
@@ -100,13 +100,10 @@ private theorem cs₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] csF a b := by
   ipra_ind [subst_ap2, subst_pairT]
   · have l := sum_singleton (Γ := ([] : List (Fm PTm 1))) (cvF a b) (var 0)
     rw [inst2_cvF] at l
-    have c := sum_singleton (Γ := ([] : List (Fm PTm 1))) (cvB a b) (pairT zero (var 0))
     have r := sum_singleton (Γ := ([] : List (Fm PTm 1))) (RB a b) (pairT zero (var 0))
-    have cz := (cv_at (Γ := ([] : List (Fm PTm 1))) a b zero zero (var 0)).eqTrans
-      (zero_mul_l (zero_mul_l sg_zero _) _)
     have rz := (RB_at (Γ := ([] : List (Fm PTm 1))) a b zero zero (var 0)).eqTrans
       (zero_mul_l (zero_mul_l sg_zero _) _)
-    exact (l.eqTrans (c.eqTrans cz)).eqTrans (r.eqTrans rz).eqSymm
+    exact (l.eqTrans (conv_zero a b (var 0))).eqTrans (r.eqTrans rz).eqSymm
   · exact cs_step a b _ _ Prf.hyp0
 
 /-- The summatory function of a convolution:

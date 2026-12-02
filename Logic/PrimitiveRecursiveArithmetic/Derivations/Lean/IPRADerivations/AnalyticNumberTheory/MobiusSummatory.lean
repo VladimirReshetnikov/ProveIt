@@ -132,10 +132,8 @@ theorem pt_n (N y : PTm n) :
   refine .orE (zero_or_succ N) ?_ ?_
   · let C : List (Fm PTm n) := (N ≐ zero) :: Γ
     have h0 : C ⊢[PRAAx] N ≐ zero := Prf.hyp0
-    have cz : ∀ (a : PTm 2), C ⊢[PRAAx] conv a (bF g) N y ≐ zero := fun a => by
-      refine (congrAp2 _ (congrSucc h0) (congrPairT h0 (.eqRefl _))).eqTrans ?_
-      refine (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (cv_at _ _ _ _ _)).eqTrans ?_)
-      exact (congrAdd (.eqRefl _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)
+    have cz (a : PTm 2) : C ⊢[PRAAx] conv a (bF g) N y ≐ zero :=
+      (congrAp2 _ (congrSucc h0) (congrPairT h0 (.eqRefl _))).eqTrans (DirichletLeibniz.conv_zero a (bF g) y)
     have g0 : C ⊢[PRAAx] sg N * inst2 g N y ≐ zero := zero_mul_l ((congrSg h0).eqTrans sg_zero) _
     ipra_lc natEq (cz aPB) - natEq (cz aNB) - natEq g0
   · let C : List (Fm PTm n) := (N ≐ succ (pred N)) :: Γ

@@ -23,7 +23,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SymmetrySum
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv conv_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergMobiusP (Gx QSP QSN inst2_QSP inst2_QSN selberg_mobius_p)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sg_mu_bound sum_congr_pair)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (RB conv_summatory)
@@ -119,17 +119,11 @@ theorem pt_n (N y : PTm n) :
   refine .orE (zero_or_succ N) ?_ ?_
   · let C : List (Fm PTm n) := (N ≐ zero) :: Γ
     have h0 : C ⊢[PRAAx] N ≐ zero := Prf.hyp0
-    have cz : ∀ (a : PTm 2), C ⊢[PRAAx] conv a (bL w) N y ≐ zero := fun a => by
-      refine (congrAp2 _ (congrSucc h0) (congrPairT h0 (.eqRefl _))).eqTrans ?_
-      refine (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (cv_at _ _ _ _ _)).eqTrans ?_)
-      exact (congrAdd (.eqRefl _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)
-    have g0 : C ⊢[PRAAx] Gx w N y ≐ zero := by
-      refine (congrGx1 w h0).eqTrans ?_
-      have l0 := lam_zero (Γ := C) w y
-      have c0 : C ⊢[PRAAx] conv (lamF w) (lamF w) zero y ≐ zero :=
-        (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (cv_at _ _ _ _ _)).eqTrans
-          ((congrAdd (.eqRefl _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)))
-      exact (congrAdd (mul_eq_zero_of_right l0) c0).eqTrans (add_zero _)
+    have cz (a : PTm 2) : C ⊢[PRAAx] conv a (bL w) N y ≐ zero :=
+      (congrAp2 _ (congrSucc h0) (congrPairT h0 (.eqRefl _))).eqTrans (conv_zero a (bL w) y)
+    have g0 : C ⊢[PRAAx] Gx w N y ≐ zero :=
+      (congrGx1 w h0).eqTrans
+        ((congrAdd (mul_eq_zero_of_right (lam_zero w y)) (conv_zero (lamF w) (lamF w) y)).eqTrans (add_zero _))
     ipra_lc natEq (cz aPB) - natEq (cz aNB) - natEq g0
   · let C : List (Fm PTm n) := (N ≐ succ (pred N)) :: Γ
     have hN : C ⊢[PRAAx] fstT (pairT N y) ≐ succ (pred (fstT (pairT N y))) :=

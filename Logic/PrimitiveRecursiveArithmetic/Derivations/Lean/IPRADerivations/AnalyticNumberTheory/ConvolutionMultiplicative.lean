@@ -22,7 +22,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionMultiplicative
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionDivisorWeights
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv cv_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor
   (Xp lB riB rB lB_at riB_at rB_at divisor_factor pos_sh on_coprime_divisor_pairs shift_succ_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
@@ -110,10 +110,8 @@ theorem conv_on_divisor_rectangle_closed (f g : PTm 2) :
 
 theorem conv_at_one (f g : PTm 2) (y : PTm n) :
     Γ ⊢[PRAAx] conv f g one y ≐ inst2 f one y * inst2 g one y := by
-  have z : Γ ⊢[PRAAx] inst2 (cvB f g) zero (pairT one y) ≐ zero :=
-    (cv_at f g zero one y).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-  have u : Γ ⊢[PRAAx] ap2 (sumF (cvB f g)) one (pairT one y) ≐ zero :=
-    (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) z).eqTrans (zero_add _))
+  have u := (sum_singleton (Γ := Γ) (cvB f g) (pairT one y)).eqTrans
+    (DirichletLeibniz.cv_at_zero f g (.eqRefl zero))
   have onePos : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := pos_of_eq_succ (c := zero) (.eqRefl _)
   have o := (weight_true f g (y := y) onePos (dvd_self zero)).eqTrans
     (congrMul (.eqRefl _) (congrInst2 g (RSA.quo_one one) (.eqRefl _)))

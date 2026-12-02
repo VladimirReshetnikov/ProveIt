@@ -46,8 +46,7 @@ theorem bs_shift (b : PTm 2) (m y : PTm n) :
 
 /-- `(f * g)(0) = 0`. -/
 theorem conv_zero (f g : PTm 2) (y : PTm n) : Γ ⊢[PRAAx] conv f g zero y ≐ zero :=
-  (sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (cv_at _ _ _ _ _)).eqTrans
-    ((congrAdd (.eqRefl _) (zero_mul_l (zero_mul_l sg_zero _) _)).eqTrans (add_zero _)))
+  DirichletLeibniz.conv_zero f g y
 
 theorem shift_one'' : Syn.shift (one : PTm n) = one := by simp [Syn.shift]
 

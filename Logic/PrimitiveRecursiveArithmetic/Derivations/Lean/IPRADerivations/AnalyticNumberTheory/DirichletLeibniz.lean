@@ -63,6 +63,15 @@ theorem cv_at (f g : PTm 2) (d m y : PTm n) : Γ ⊢[PRAAx] inst2 (cvB f g) d (p
   exact congrMul (congrMul (.eqRefl _) (congrEqb' (congrAp2 remF f₁ (.eqRefl _)) (.eqRefl _)))
     (congrMul (congrInst2 f (.eqRefl _) s₁) (congrInst2 g (congrAp2 quoF f₁ (.eqRefl _)) s₁))
 
+/-- A term of a Dirichlet convolution at divisor zero vanishes. -/
+theorem cv_at_zero (f g : PTm 2) {d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ zero) :
+    Γ ⊢[PRAAx] inst2 (cvB f g) d (pairT m y) ≐ zero :=
+  (cv_at f g d m y).eqTrans (mul_eq_zero_of_left (mul_eq_zero_of_left ((congrSg hd).eqTrans sg_zero)))
+
+/-- `(f * g)(0) = 0`. -/
+theorem conv_zero (f g : PTm 2) (y : PTm n) : Γ ⊢[PRAAx] conv f g zero y ≐ zero :=
+  (sum_singleton _ _).eqTrans (cv_at_zero f g (.eqRefl zero))
+
 /-- A divisor term: `[d ∣ m] (L_w(d) f(d) g(m/d) + f(d) L_w(m/d) g(m/d)) = L_w(m) [d ∣ m] f(d) g(m/d)`. -/
 theorem leib_pt (f g : PTm 2) {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] inst2 (cvB (DwB w f) g) d (pairT m y) + inst2 (cvB f (DwB w g)) d (pairT m y) ≐
@@ -70,17 +79,12 @@ theorem leib_pt (f g : PTm 2) {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pr
   refine (congrAdd (cv_at _ _ _ _ _) (cv_at _ _ _ _ _)).eqTrans
     (.eqTrans ?_ (congrMul (.eqRefl _) (cv_at _ _ _ _ _)).eqSymm)
   rw [inst2_DwB, inst2_DwB]
-  refine DivisorCases.divisor_orE (d := d) (N := m) ?_ ?_
-  · let C : List (Fm PTm n) := (sg d * eqb (rem m d) zero ≐ zero) :: Γ
-    have z {X : PTm n} : C ⊢[PRAAx] (sg d * eqb (rem m d) zero) * X ≐ zero :=
-      zero_mul_l Prf.hyp0 _
-    exact (congrAdd z z).eqTrans ((add_zero _).eqTrans (mul_eq_zero_of_right z).eqSymm)
-  · let C : List (Fm PTm n) := (rem m d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-    have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d m)
-    have hk := pos_of_eq_mul hm.wk.wk eN
-    ipra_lc -(𝔞 (sg d) * 𝔞 (eqb (rem m d) zero) * 𝔞 (inst2 f d y) * 𝔞 (inst2 g (quo m d) y)) *
-      natEq ((congrLw w y eN).eqTrans (lw_mul w hd hk))
+  let C : List (Fm PTm n) := dvd d m :: (d ≐ succ (pred d)) :: Γ
+  have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
+  have factor := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d m)
+  have add := (congrLw w y factor).eqTrans (lw_mul w hd (pos_of_eq_mul hm.wk.wk factor))
+  have weighted := DivisorCases.divisor_congr (inst2 f d y * inst2 g (quo m d) y) add.eqSymm
+  ipra_lc natEq weighted
 
 /-- `thm:dirichlet-leibniz`: `D_w(f * g) = (D_w f) * g + f * (D_w g)`, at every `m ≥ 1`. -/
 theorem dirichlet_leibniz (f g : PTm 2) {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
