@@ -30,9 +30,10 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum (one_le_mul one_le_of_pos' lo_val lo_sub_up)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipBound (lo_le_pred lo_four)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeDPsi (pw_mono_exp eb_ge psi_le theta_hi lam_ge pw_two_eight)
+open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeDPsi
+  (pw_mono_exp psi_le theta_hi lam_ge square_lcm_bounds raise_log_lower_bound lo_ge_above_square)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
-  (eb eb_spec Kp c3 loN loD hiN hiD lo_mono lo_le_hi_any loD_pos hiD_pos)
+  (eb c3 loN loD hiN hiD lo_mono lo_le_hi_any loD_pos hiD_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (rr K1)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (C1 D1 K3 UHn UHd EhN EhD cndU Uup Uud NegR)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2)
@@ -58,22 +59,19 @@ theorem G81 {K : PTm n} (hK : Γ ⊢[PRAAx] le two K) : Γ ⊢[PRAAx] le (num 81
     (by ipra_le 2 * sl hK : Γ ⊢[PRAAx] le (succ (succ (succ (succ zero)))) (two * K))
   exact le_congr pw3_4 (.eqRefl _) h
 
-theorem le_lcm {m : PTm n} (hm2 : Γ ⊢[PRAAx] le two m) : Γ ⊢[PRAAx] le (m * m) (lcmu (m * m)) := by
-  have hm1 : Γ ⊢[PRAAx] m ≐ succ (pred m) := pos_of_one_le (le_trans (by ipra_le 1) hm2)
-  exact LcmBridgeTransfer.le_lcmu (pos_mul hm1 hm1)
+theorem le_lcm {m : PTm n} (hm2 : Γ ⊢[PRAAx] le two m) : Γ ⊢[PRAAx] le (m * m) (lcmu (m * m)) :=
+  Prf.andE₁ (square_lcm_bounds hm2)
 
 /-- `16 m ≤ 2^r`, `r = k + e(L) + 17`. -/
 theorem R_ge {m k : PTm n} (hm2 : Γ ⊢[PRAAx] le two m) : Γ ⊢[PRAAx] le (num 16 * m) (pw two (rr (lcmu (m * m)) k)) := by
-  have hL1 : Γ ⊢[PRAAx] le one (lcmu (m * m)) := one_le_of_pos' (lcmu_pos _)
-  have hmL := le_lcm hm2
-  have s := Prf.andE₂ (eb_spec (le_refl one) hL1)
+  have s := Prf.andE₂ (square_lcm_bounds hm2)
   have ea := natEq (pw_add (Γ := Γ) (two : PTm n) (succ (eb (lcmu (m * m)) one)) (succ (succ (succ (succ zero)))))
   have e16 := natEq (LcmBridgeDPsi.pw2_4 (Γ := Γ))
   have h := pw_mono_exp (Γ := Γ) (p := two) (by ipra_le 1)
     (by ipra_le 𝔞 k + 12 :
       Γ ⊢[PRAAx] le (succ (eb (lcmu (m * m)) one) + succ (succ (succ (succ zero)))) (rr (lcmu (m * m)) k))
   have em := natEq (pos_of_one_le (le_trans (by ipra_le 1) hm2) : Γ ⊢[PRAAx] m ≐ succ (pred m))
-  ipra_le sl h + 16 * sl s + 16 * sl hmL + 16 * 𝔞 (m * pred m) + 16 with
+  ipra_le sl h + 16 * sl s + 16 * 𝔞 (m * pred m) with
     ea + 𝔞 (pw two (succ (eb (lcmu (m * m)) one))) * e16 + 16 * 𝔞 m * em
 
 /-- `D₁ ≤ C₁`: the upper name of `log L` is at least `1`. -/
@@ -81,19 +79,10 @@ theorem C_ge_D {m k : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) : Γ ⊢[PRAAx] 
   have hm2 : Γ ⊢[PRAAx] le two m := le_trans (by ipra_le 14) hm
   have hL1 : Γ ⊢[PRAAx] le one (lcmu (m * m)) := one_le_of_pos' (lcmu_pos _)
   have hK : Γ ⊢[PRAAx] le k2 (K1 (lcmu (m * m)) k) := by ipra_le 𝔞 k + 2 * 𝔞 (eb (lcmu (m * m)) one) + 19
-  have lg := LcmBridgeTheta.lo_ge (le_refl one) hL1 hK
-  have m2 := le_mul_mono hm hm
-  have e8 := natEq (pw_two_eight (Γ := Γ))
-  have h8 := eb_ge hL1 (le_trans (by ipra_le sl m2 with -e8 : Γ ⊢[PRAAx] le (pw two (LcmBridgeDPsi.four + LcmBridgeDPsi.four)) (m * m)) (le_lcm hm2))
-  have hle := lo_le_hi_any (le_refl one) hL1 (K1 (lcmu (m * m)) k) (K1 (lcmu (m * m)) k)
-  have c : Γ ⊢[PRAAx] le (num 81 * loD (lcmu (m * m)) one (K1 (lcmu (m * m)) k) * D1 (lcmu (m * m)) k)
-      (num 81 * loD (lcmu (m * m)) one (K1 (lcmu (m * m)) k) * C1 (lcmu (m * m)) k) := by
-    ipra_le 81 * sl hle + 𝔞 (D1 (lcmu (m * m)) k) * sl lg +
-      56 * 𝔞 (D1 (lcmu (m * m)) k * loD (lcmu (m * m)) one (K1 (lcmu (m * m)) k)) * sl h8 +
-      367 * 𝔞 (D1 (lcmu (m * m)) k * loD (lcmu (m * m)) one (K1 (lcmu (m * m)) k))
-  have hp := pos_mul (pos_of_one_le (by ipra_le 80 : Γ ⊢[PRAAx] le one (num 81 : PTm n)))
-    (loD_pos (Γ := Γ) (le_refl one) hL1 (K1 (lcmu (m * m)) k))
-  exact mul_le_cancel_at hp c
+  have lower := lo_ge_above_square hm (le_lcm hm2) hK
+  have upper := raise_log_lower_bound (KU := K1 (lcmu (m * m)) k) (le_refl one) hL1 lower
+  refine mul_le_cancel_at (pos_of_one_le (by ipra_le 80 : Γ ⊢[PRAAx] le one (num 81 : PTm n))) ?_
+  ipra_le sl upper + 367 * 𝔞 (D1 (lcmu (m * m)) k)
 
 /-! ## Abstract algebra -/
 
@@ -152,16 +141,9 @@ theorem num_final {UHn UHd hn hd ln ld m tn td G R : PTm n}
 theorem td_le_tn {m Kθ : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ ⊢[PRAAx] le k2 Kθ) :
     Γ ⊢[PRAAx] le (hiD (prim (m * m)) one Kθ) (hiN (prim (m * m)) one Kθ) := by
   have hθ := theta_hi hm hK
-  have m2 := le_mul_mono hm hm
-  have m2td := le_mul_mono m2 (le_refl (hiD (prim (m * m)) one Kθ))
-  refine .orE (lt_or_le (hiN (prim (m * m)) one Kθ) (hiD (prim (m * m)) one Kθ)) ?_ Prf.hyp0
-  let C : List (Fm PTm n) := lt (hiN (prim (m * m)) one Kθ) (hiD (prim (m * m)) one Kθ) :: Γ
-  have hlt : C ⊢[PRAAx] lt (hiN (prim (m * m)) one Kθ) (hiD (prim (m * m)) one Kθ) := Prf.hyp0
-  have hθ' : C ⊢[PRAAx] _ := hθ.wk
-  have m2td' : C ⊢[PRAAx] _ := m2td.wk
-  have h : C ⊢[PRAAx] le (num 4) zero := by
-    ipra_le 4 * sl hlt + sl hθ' + sl m2td' + 252 * 𝔞 (hiD (prim (m * m)) one Kθ)
-  exact le_lt_absurd _ h (by ipra_le 3)
+  have m2td := le_mul_mono (le_mul_mono hm hm) (le_refl (hiD (prim (m * m)) one Kθ))
+  refine mul_le_cancel_at (pos_of_one_le (by ipra_le 3 : Γ ⊢[PRAAx] le one (num 4 : PTm n))) ?_
+  ipra_le sl hθ + sl m2td + 252 * 𝔞 (hiD (prim (m * m)) one Kθ)
 
 /-- `λ ≤ H_θ + 3/2 + 1/27`, with `λ = lo(log m², K₁)` and `H_θ = hi(log Θ, K_h)`. -/
 theorem hth_le {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ ⊢[PRAAx] le k2 Kθ) :
@@ -185,16 +167,10 @@ theorem hth_le {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ 
     (by ipra_le 4 * sl m2 + 1020) (le_refl one) hP1 (by ipra_ring) (K1 (lcmu (m * m)) k)
   have four := lo_four (Γ := Γ) (K1 (lcmu (m * m)) k)
   have hG := G81 (Γ := Γ) (K := K1 (lcmu (m * m)) k) (by ipra_le 𝔞 k + 2 * 𝔞 (eb (lcmu (m * m)) one) + 19)
-  have hM : Γ ⊢[PRAAx] loD (m * m * num 4) (num 4 * one) (K1 (lcmu (m * m)) k) * loD (m * m) (num 4) (K1 (lcmu (m * m)) k) *
-      loD (num 4) one (K1 (lcmu (m * m)) k) * Rv (K1 (lcmu (m * m)) k) c3 *
-      loD (hiN (prim (m * m)) one Kθ) (hiD (prim (m * m)) one Kθ) (K1 (lcmu (m * m)) k) ≐
-      succ (pred (loD (m * m * num 4) (num 4 * one) (K1 (lcmu (m * m)) k) * loD (m * m) (num 4) (K1 (lcmu (m * m)) k) *
-      loD (num 4) one (K1 (lcmu (m * m)) k) * Rv (K1 (lcmu (m * m)) k) c3 *
-      loD (hiN (prim (m * m)) one Kθ) (hiD (prim (m * m)) one Kθ) (K1 (lcmu (m * m)) k))) :=
-    pos_mul (pos_mul (pos_mul (pos_mul (loD_pos (by ipra_le 3) (by ipra_le 4 * sl m2 + 1020) _)
+  refine hth_alg ?_ ev sub four mono hle hG
+  exact pos_mul (pos_mul (pos_mul (pos_mul (loD_pos (by ipra_le 3) (by ipra_le 4 * sl m2 + 1020) _)
       (loD_pos h4 h4P _)) (loD_pos (le_refl one) h4 _)) (pos_of_one_le (by ipra_le sl hG + 80)))
       (loD_pos htd1 htn _)
-  exact hth_alg hM ev sub four mono hle hG
 
 /-! ## Names used in the statements -/
 
@@ -246,19 +222,9 @@ theorem uh_le {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ �
   have ev := lo_val hxc1 hxc2 hTd hTT (by ipra_ring) (K3 (lcmu (m * m)) k)
   have b4 := lo_le_pred hc2 hc12 (K3 (lcmu (m * m)) k)
   have b5 := lo_le_hi_any htd1 htn (K3 (lcmu (m * m)) k) Kh
-  have hM : Γ ⊢[PRAAx] loD (C1 (lcmu (m * m)) k) (D1 (lcmu (m * m)) k) (K3 (lcmu (m * m)) k) *
-      loD (Tn' m k Kθ) (Td' m k Kθ) (K3 (lcmu (m * m)) k) *
-      loD (tN m Kθ * (Tn' m k Kθ * tD m Kθ)) (tD m Kθ * (Td' m k Kθ * tN m Kθ)) (K3 (lcmu (m * m)) k) *
-      loD (tN m Kθ) (tD m Kθ) (K3 (lcmu (m * m)) k) *
-      loD (Tn' m k Kθ * tD m Kθ) (Td' m k Kθ * tN m Kθ) (K3 (lcmu (m * m)) k) ≐
-      succ (pred (loD (C1 (lcmu (m * m)) k) (D1 (lcmu (m * m)) k) (K3 (lcmu (m * m)) k) *
-      loD (Tn' m k Kθ) (Td' m k Kθ) (K3 (lcmu (m * m)) k) *
-      loD (tN m Kθ * (Tn' m k Kθ * tD m Kθ)) (tD m Kθ * (Td' m k Kθ * tN m Kθ)) (K3 (lcmu (m * m)) k) *
-      loD (tN m Kθ) (tD m Kθ) (K3 (lcmu (m * m)) k) *
-      loD (Tn' m k Kθ * tD m Kθ) (Td' m k Kθ * tN m Kθ) (K3 (lcmu (m * m)) k))) :=
-    pos_mul (pos_mul (pos_mul (pos_mul (loD_pos hD1 cge _) (loD_pos hTd hTT _)) (loD_pos hxc1 hxc2 _))
+  refine uh_alg ?_ b1 b2 ev b3 b4 hc b5
+  exact pos_mul (pos_mul (pos_mul (pos_mul (loD_pos hD1 cge _) (loD_pos hTd hTT _)) (loD_pos hxc1 hxc2 _))
       (loD_pos htd1 htn _)) (loD_pos hc2 hc12 _)
-  exact uh_alg hM b1 b2 ev b3 b4 hc b5
 
 /-- `lcm_bridge.tex`, `D(m²) ≤ 8/m`, multiplicative form on the names: for `m ≥ 16`, `K_θ ≥ 2` and every `K_h`,
 `UH ≤ (1 + 8/m) H_θ`, cleared: `UHn · hD · m ≤ (m + 8) · hN · UHd`. -/
@@ -279,13 +245,10 @@ theorem dloss {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ �
   have F3 := lam_ge hm (by ipra_le 𝔞 k + 2 * 𝔞 (eb (lcmu (m * m)) one) + 19 :
     Γ ⊢[PRAAx] le k2 (K1 (lcmu (m * m)) k))
   have hld := loD_pos (Γ := Γ) (le_refl one) hP1 (K1 (lcmu (m * m)) k)
-  have hM : Γ ⊢[PRAAx] num 8503056 * m * tN m Kθ * lD m k * Rv (K3 (lcmu (m * m)) k) c3 * pw two (rr (lcmu (m * m)) k) *
-      tD m Kθ ≐ succ (pred (num 8503056 * m * tN m Kθ * lD m k * Rv (K3 (lcmu (m * m)) k) c3 *
-        pw two (rr (lcmu (m * m)) k) * tD m Kθ)) :=
-    pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_of_one_le (by ipra_le 8503055))
+  refine num_final ?_ U hG hR hθ F2 F3 hm
+  exact pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_mul (pos_of_one_le (by ipra_le 8503055))
       (pos_of_one_le (le_trans (by ipra_le 1) hm2))) (pos_of_one_le (le_trans htd1 htn))) hld)
       (pos_of_one_le (by ipra_le sl hG + 80))) (pw_pos' two_pos' _)) (pos_of_one_le htd1)
-  exact num_final hM U hG hR hθ F2 F3 hm
 
 /-! ## The transfer through `ϑ(m²)` -/
 

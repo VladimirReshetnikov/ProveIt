@@ -28,7 +28,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipName (Rv)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipSum (one_le_mul one_le_of_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipBound (lo_pow)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
-  (eb eb_spec exp_le Kp c3 loN loD hiN hiD lo_mono lo_le_hi_any loD_pos hiD_pos)
+  (eb eb_spec exp_le c3 loN loD hiN hiD lo_mono lo_le_hi_any loD_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (rr K1 pw_lit)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (C1 D1)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2)
@@ -56,18 +56,23 @@ theorem eb_ge {a j : PTm n} (h1 : Γ ⊢[PRAAx] le one a) (h : Γ ⊢[PRAAx] le 
 
 /-! ## The two errors -/
 
+/-- The square frontier lies below the first power of two strictly above its lcm. -/
+theorem square_lcm_bounds {m : PTm n} (hm2 : Γ ⊢[PRAAx] le two m) :
+    Γ ⊢[PRAAx] le (m * m) (lcmu (m * m)) ⋏ le (m * m) (pw two (succ (eb (lcmu (m * m)) one))) := by
+  have hm1 := pos_of_one_le (le_trans (by ipra_le 1) hm2)
+  have lower := LcmBridgeTransfer.le_lcmu (pos_mul hm1 hm1)
+  have hL1 : Γ ⊢[PRAAx] le one (lcmu (m * m)) := one_le_of_pos' (lcmu_pos _)
+  have upper := Prf.andE₂ (eb_spec (le_refl one) hL1)
+  exact .andI lower (by ipra_le sl lower + sl upper + 1)
+
 /-- `2m(P − 1) ≤ 9^{K₁}`: `m⁴ ≤ L² < 4^{e+1} ≤ 3^{2K₁}`. -/
 theorem err_G {m k : PTm n} (hm2 : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] le (two * m * monus (m * m) one) (Rv (K1 (lcmu (m * m)) k) c3) := by
   have hm1 : Γ ⊢[PRAAx] m ≐ succ (pred m) := pos_of_one_le (le_trans (by ipra_le 1) hm2)
   have hP := pos_mul hm1 hm1
-  have hL1 : Γ ⊢[PRAAx] le one (lcmu (m * m)) := one_le_of_pos' (lcmu_pos _)
-  have hmL := LcmBridgeTransfer.le_lcmu hP
-  have s := Prf.andE₂ (eb_spec (le_refl one) hL1)
   have h23 : Γ ⊢[PRAAx] le (two : PTm n) c3 := by ipra_le 1
   have p23 := pw_le_pw (Γ := Γ) (succ (eb (lcmu (m * m)) one)) h23
-  have h1 : Γ ⊢[PRAAx] le (m * m) (pw c3 (succ (eb (lcmu (m * m)) one))) := by
-    ipra_le sl hmL + sl s + sl p23 + 1
+  have h1 := le_trans (Prf.andE₂ (square_lcm_bounds hm2)) p23
   have h4 := le_mul_mono h1 h1
   have h5 := pw_add (Γ := Γ) (c3 : PTm n) (succ (eb (lcmu (m * m)) one)) (succ (eb (lcmu (m * m)) one))
   have h6 := pw_mono_exp (Γ := Γ) (p := c3) (by ipra_le 2)
@@ -125,29 +130,27 @@ theorem psi_le {m k Kθ : PTm n} (hm2 : Γ ⊢[PRAAx] le two m) :
   have e1 := err_G (k := k) hm2
   have e2 := err_R (Γ := Γ) (lcmu (m * m)) k
   have hR := pw_pos' (Γ := Γ) two_pos' (rr (lcmu (m * m)) k)
-  have hM : Γ ⊢[PRAAx] two * pw two (rr (lcmu (m * m)) k) * loD (lcmu (m * m)) one (K1 (lcmu (m * m)) k) *
-      loD (prim (m * m) * pw (m * m) m) one (K1 (lcmu (m * m)) k) * loD (prim (m * m)) one (K1 (lcmu (m * m)) k) *
-      Rv (K1 (lcmu (m * m)) k) c3 ≐ succ (pred (two * pw two (rr (lcmu (m * m)) k) *
-      loD (lcmu (m * m)) one (K1 (lcmu (m * m)) k) * loD (prim (m * m) * pw (m * m) m) one (K1 (lcmu (m * m)) k) *
-      loD (prim (m * m)) one (K1 (lcmu (m * m)) k) * Rv (K1 (lcmu (m * m)) k) c3)) :=
-    pos_mul (pos_mul (pos_mul (pos_mul (pos_mul two_pos' hR) (loD_pos (le_refl one) hL1 _))
+  refine psi_alg ?_ w1 mono hpw hle e1 e2
+  exact pos_mul (pos_mul (pos_mul (pos_mul (pos_mul two_pos' hR) (loD_pos (le_refl one) hL1 _))
       (loD_pos (le_refl one) hY1 _)) (loD_pos (le_refl one) hPi1 _))
       (pw_pos' (pos_of_one_le (by ipra_le 2 : Γ ⊢[PRAAx] le one (c3 : PTm n))) _)
-  exact psi_alg hM w1 mono hpw hle e1 e2
 
 /-! ## The two lower bounds -/
+
+/-- A scaled lower bound for a lower logarithm endpoint holds for an upper endpoint at any precision. -/
+theorem raise_log_lower_bound {a b A B KL KU : PTm n}
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b a)
+    (h : Γ ⊢[PRAAx] le (A * loD a b KL) (B * loN a b KL)) :
+    Γ ⊢[PRAAx] le (A * hiD a b KU) (B * hiN a b KU) := by
+  have order := lo_le_hi_any hb hab KL KU
+  refine mul_le_cancel_at (loD_pos hb hab KL) ?_
+  ipra_le 𝔞 (hiD a b KU) * sl h + 𝔞 B * sl order
 
 /-- `Θ = hi(log ∏_{p≤m²} p, K_θ) ≥ m²/4` for `m ≥ 16`, `K_θ ≥ 2`. -/
 theorem theta_hi {m Kθ : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ ⊢[PRAAx] le k2 Kθ) :
     Γ ⊢[PRAAx] le (m * m * hiD (prim (m * m)) one Kθ) (num 4 * hiN (prim (m * m)) one Kθ) := by
-  have t := LcmBridgeSide.theta_m16 hm hK
   have hPi1 : Γ ⊢[PRAAx] le one (prim (m * m)) := one_le_of_pos' (prim_pos _)
-  have h := lo_le_hi_any (le_refl one) hPi1 Kθ Kθ
-  have c : Γ ⊢[PRAAx] le (loD (prim (m * m)) one Kθ * (m * m * hiD (prim (m * m)) one Kθ))
-      (loD (prim (m * m)) one Kθ * (num 4 * hiN (prim (m * m)) one Kθ)) := by
-    ipra_le 𝔞 (hiD (prim (m * m)) one Kθ) * sl t + 4 * sl h
-  have hp := loD_pos (Γ := Γ) (le_refl one) hPi1 Kθ
-  exact mul_le_cancel_at hp c
+  exact raise_log_lower_bound (le_refl one) hPi1 (LcmBridgeSide.theta_m16 hm hK)
 
 abbrev four : PTm n := succ (succ (succ (succ zero)))
 
@@ -159,14 +162,21 @@ theorem pw2_4 : Γ ⊢[PRAAx] pw two (four : PTm n) ≐ (num 16 : PTm n) := by
 theorem pw_two_eight : Γ ⊢[PRAAx] pw two ((four : PTm n) + four) ≐ (num 256 : PTm n) :=
   (pw_add _ _ _).eqTrans ((congrMul pw2_4 pw2_4).eqTrans (by ipra_ring))
 
+/-- `lo(log a, K) ≥ 448/81` above a square frontier with `m ≥ 16` and `K ≥ 2`. -/
+theorem lo_ge_above_square {m a K : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m)
+    (hma : Γ ⊢[PRAAx] le (m * m) a) (hK : Γ ⊢[PRAAx] le k2 K) :
+    Γ ⊢[PRAAx] le (num 448 * loD a one K) (num 81 * loN a one K) := by
+  have m2 := le_mul_mono hm hm
+  have ha1 : Γ ⊢[PRAAx] le one a := by ipra_le sl m2 + sl hma + 255
+  have e8 := natEq (pw_two_eight (Γ := Γ))
+  have hPow : Γ ⊢[PRAAx] le (pw two (four + four)) a := by ipra_le sl m2 + sl hma with -e8
+  have h8 := eb_ge ha1 hPow
+  have lg := LcmBridgeTheta.lo_ge (le_refl one) ha1 hK
+  ipra_le 56 * 𝔞 (loD a one K) * sl h8 + sl lg
+
 /-- `λ = lo(log m², K) ≥ 448/81` for `m ≥ 16`, `K ≥ 2`. -/
 theorem lam_ge {m K : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (hK : Γ ⊢[PRAAx] le k2 K) :
-    Γ ⊢[PRAAx] le (num 448 * loD (m * m) one K) (num 81 * loN (m * m) one K) := by
-  have m2 := le_mul_mono hm hm
-  have hP1 : Γ ⊢[PRAAx] le one (m * m) := by ipra_le sl m2 + 255
-  have e8 := natEq (pw_two_eight (Γ := Γ))
-  have h8 := eb_ge hP1 (by ipra_le sl m2 with -e8 : Γ ⊢[PRAAx] le (pw two (four + four)) (m * m))
-  have lg := LcmBridgeTheta.lo_ge (le_refl one) hP1 hK
-  ipra_le 56 * 𝔞 (loD (m * m) one K) * sl h8 + sl lg
+    Γ ⊢[PRAAx] le (num 448 * loD (m * m) one K) (num 81 * loN (m * m) one K) :=
+  lo_ge_above_square hm (le_refl _) hK
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeDPsi
