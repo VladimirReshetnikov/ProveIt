@@ -118,30 +118,7 @@ theorem blocks_of (hE0 : Γ ⊢[PRAAx] le one E0)
     (hst : Γ ⊢[PRAAx] OnBlock x E0 N (stg x A Ds K L)) :
     Γ ⊢[PRAAx] Blocks x E0 (pw two (h + h)) B A Ds K L (num 3 * (A * (A * (fact L * x)))) (num 48 * Ds)
       (num 100 * (A * (Ds * (fact L * (N + quo x E0))))) := by
-  have s1 : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift E0) := by simpa [Fm.shift, Syn.shift] using hE0.shift
-  have s2 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift E0 * pw (pw two (Syn.shift h + Syn.shift h)) (Syn.shift B))
-      (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using hBN.shift
-  have s3 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift N) (Syn.shift x) := by simpa [Fm.shift, Syn.shift] using hNx.shift
-  have s4 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift x) (Syn.shift L) := by simpa [Fm.shift, Syn.shift] using hxL.shift
-  have s5 : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK1.shift
-  have s6 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift x) (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hxK.shift
-  have s7 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw (Syn.shift x) (Syn.shift x)) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hNN.shift
-  have s8 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * Syn.shift x) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hKx.shift
-  have s9 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift] using hP.shift
-  have s10 : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift A) := by simpa [Fm.shift, Syn.shift] using hA1.shift
-  have s11 : (Γ.map Fm.shift) ⊢[PRAAx] le (Syn.shift A) (two * (two * Syn.shift Ds)) := by
-    simpa [Fm.shift, Syn.shift] using hA4.shift
-  have s12 : (Γ.map Fm.shift) ⊢[PRAAx] le (num 3 * (Syn.shift A * Syn.shift A) + num 384 * (Syn.shift Ds * Syn.shift Ds))
-      (num 16 * (Syn.shift Ds * (Syn.shift A * Syn.shift H0))) := by
-    simpa [Fm.shift, Syn.shift] using hH0.shift
-  have s13 : (Γ.map Fm.shift) ⊢[PRAAx] le (two * Syn.shift H0 + one) (Syn.shift h) := by
-    simpa [Fm.shift, Syn.shift] using hh.shift
-  have s14 : (Γ.map Fm.shift) ⊢[PRAAx] le (two * Syn.shift x) (fact (Syn.shift L)) := by
-    simpa [Fm.shift, Syn.shift] using hF.shift
-  have s15 : (Γ.map Fm.shift) ⊢[PRAAx] OnBlock (Syn.shift x) (Syn.shift E0) (Syn.shift N)
+  have shiftedStage : (Γ.map Fm.shift) ⊢[PRAAx] OnBlock (Syn.shift x) (Syn.shift E0) (Syn.shift N)
       (stg (Syn.shift x) (Syn.shift A) (Syn.shift Ds) (Syn.shift K) (Syn.shift L)) := by
     have a := hst.shift
     simp only [OnBlock, stg, BlockDeficit.Pm, BlockDeficit.Qm, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_le,
@@ -156,8 +133,19 @@ theorem blocks_of (hE0 : Γ ⊢[PRAAx] le one E0)
       num 100 * (Syn.shift A * (Syn.shift Ds * (fact (Syn.shift L) * (Syn.shift N + quo (Syn.shift x) (Syn.shift E0)))))
       by simp [Syn.shift],
     show Syn.shift (pw two (h + h)) = pw two (Syn.shift h + Syn.shift h) by simp [Syn.shift]]
-  exact block_at Prf.hyp0 s1.wk s2.wk s3.wk s4.wk s5.wk s6.wk s7.wk s8.wk s9.wk s10.wk s11.wk s12.wk s13.wk s14.wk
-    s15.wk
+  have chainEnd := Order.shift_le hBN
+  have exponent := Order.shift_le hNN
+  have scale := Order.shift_le hKx
+  have dyadic := Order.shift_le hP
+  have slope := Order.shift_le hA4
+  have deficit := Order.shift_le hH0
+  have mesh := Order.shift_le hh
+  have factorial := Order.shift_le hF
+  simp [Syn.shift] at chainEnd exponent scale dyadic slope deficit mesh factorial
+  exact block_at Prf.hyp0 (Order.shift_one_le hE0).wk chainEnd.wk
+    (Order.shift_le hNx).wk (Order.shift_le hxL).wk (Order.shift_one_le hK1).wk
+    (Order.shift_le hxK).wk exponent.wk scale.wk dyadic.wk
+    (Order.shift_one_le hA1).wk slope.wk deficit.wk mesh.wk factorial.wk shiftedStage.wk
 
 /-- The chain bound: `B u_{E₀} 3A²Fx ≤ 48 D Σ_{E₀<d≤E_B} u_d g + B u_N 100 A D F (N + ⌊x/E₀⌋)`. -/
 theorem chain_deficit (hE0 : Γ ⊢[PRAAx] le one E0)
