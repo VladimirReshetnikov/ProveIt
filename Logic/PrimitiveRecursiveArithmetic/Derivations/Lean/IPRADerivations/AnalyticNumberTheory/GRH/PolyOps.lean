@@ -47,13 +47,13 @@ abbrev opCtx : List String := ["p", "N", "a", "b"]
 abbrev ip0 : Fin opCtx.length := ⟨0, by decide⟩
 
 abbrev addDigit : E ("j" :: opCtx) :=
-  modE (digitE (v "a") (v "p") (v "j") + digitE (v "b") (v "p") (v "j")) (v "p")
+  wordRemDigit (digitE (v "a") (v "p") (v "j") + digitE (v "b") (v "p") (v "j")) ip0
 abbrev smulDigit : E ("j" :: opCtx) :=
-  modE (v "a" * digitE (v "b") (v "p") (v "j")) (v "p")
+  wordRemDigit (v "a" * digitE (v "b") (v "p") (v "j")) ip0
 abbrev xpowDigit : E ("j" :: opCtx) :=
-  modE (leB (v "a") (v "j") * digitE (v "b") (v "p") (v "j" - v "a")) (v "p")
+  wordRemDigit (leB (v "a") (v "j") * digitE (v "b") (v "p") (v "j" - v "a")) ip0
 abbrev mulDigit : E ("j" :: opCtx) :=
-  modE (call (sumF convB) [v "j" + 1, pairE (pairE (v "p") (v "a")) (pairE (v "b") (v "j"))]) (v "p")
+  wordRemDigit (call (sumF convB) [v "j" + 1, pairE (pairE (v "p") (v "a")) (pairE (v "b") (v "j"))]) ip0
 
 def addProg : PR 4 := program opCtx (sumTo "j" (v "N") (wordBody addDigit ip0))
 def smulProg : PR 4 := program opCtx (sumTo "j" (v "N") (wordBody smulDigit ip0))
@@ -101,55 +101,39 @@ variable (p N a b : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p)
 include hp
 
 theorem padd_lt : Γ ⊢[PRAAx] lt (padd p N a b) (pw p N) :=
-  lt_congr (readAgg .total "j" _ (readVar _ _)).eqSymm (.eqRefl _)
-    (word_lt addDigit ip0 (four p N a b) N hp
-      (lt_congr (readAddDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)))
+  word_rem_lt ip0 (four p N a b) N hp (readAgg .total "j" _ (readVar _ _))
 
 theorem psmul_lt : Γ ⊢[PRAAx] lt (psmul p N a b) (pw p N) :=
-  lt_congr (readAgg .total "j" _ (readVar _ _)).eqSymm (.eqRefl _)
-    (word_lt smulDigit ip0 (four p N a b) N hp
-      (lt_congr (readSmulDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)))
+  word_rem_lt ip0 (four p N a b) N hp (readAgg .total "j" _ (readVar _ _))
 
 theorem pxpow_lt : Γ ⊢[PRAAx] lt (pxpow p N a b) (pw p N) :=
-  lt_congr (readAgg .total "j" _ (readVar _ _)).eqSymm (.eqRefl _)
-    (word_lt xpowDigit ip0 (four p N a b) N hp
-      (lt_congr (readXpowDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)))
+  word_rem_lt ip0 (four p N a b) N hp (readAgg .total "j" _ (readVar _ _))
 
 theorem pmul_lt : Γ ⊢[PRAAx] lt (pmul p N a b) (pw p N) :=
-  lt_congr (readAgg .total "j" _ (readVar _ _)).eqSymm (.eqRefl _)
-    (word_lt mulDigit ip0 (four p N a b) N hp
-      (lt_congr (readMulDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)))
+  word_rem_lt ip0 (four p N a b) N hp (readAgg .total "j" _ (readVar _ _))
 
 variable {j : PTm k} (hj : Γ ⊢[PRAAx] lt j N)
 include hj
 
 theorem padd_coef : Γ ⊢[PRAAx] coef p (padd p N a b) j ≐ rem (coef p a j + coef p b j) p :=
-  (coef_congr (.eqRefl _) (readAgg .total "j" _ (readVar _ _)) (.eqRefl _)).eqTrans
-    ((word_coef addDigit ip0 (four p N a b) hp
-      (lt_congr (readAddDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)) hj).eqTrans
-      ((readAddDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
-        (congrAp2 remF (congrAdd (digit_lib p a j hp) (digit_lib p b j hp)) (.eqRefl _)))))
+  (word_rem_coef ip0 (four p N a b) hp (readAgg .total "j" _ (readVar _ _)) hj).eqTrans
+    ((readAddDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
+      (congrAp2 remF (congrAdd (digit_lib p a j hp) (digit_lib p b j hp)) (.eqRefl _))))
 
 theorem psmul_coef : Γ ⊢[PRAAx] coef p (psmul p N a b) j ≐ rem (a * coef p b j) p :=
-  (coef_congr (.eqRefl _) (readAgg .total "j" _ (readVar _ _)) (.eqRefl _)).eqTrans
-    ((word_coef smulDigit ip0 (four p N a b) hp
-      (lt_congr (readSmulDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)) hj).eqTrans
-      ((readSmulDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
-        (congrAp2 remF (congrMul (.eqRefl _) (digit_lib p b j hp)) (.eqRefl _)))))
+  (word_rem_coef ip0 (four p N a b) hp (readAgg .total "j" _ (readVar _ _)) hj).eqTrans
+    ((readSmulDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
+      (congrAp2 remF (congrMul (.eqRefl _) (digit_lib p b j hp)) (.eqRefl _))))
 
 theorem pxpow_coef : Γ ⊢[PRAAx] coef p (pxpow p N a b) j ≐ rem (leBit a j * coef p b (monus j a)) p :=
-  (coef_congr (.eqRefl _) (readAgg .total "j" _ (readVar _ _)) (.eqRefl _)).eqTrans
-    ((word_coef xpowDigit ip0 (four p N a b) hp
-      (lt_congr (readXpowDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)) hj).eqTrans
-      ((readXpowDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
-        (congrAp2 remF (congrMul (.eqRefl _) (digit_lib p b _ hp)) (.eqRefl _)))))
+  (word_rem_coef ip0 (four p N a b) hp (readAgg .total "j" _ (readVar _ _)) hj).eqTrans
+    ((readXpowDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
+      (congrAp2 remF (congrMul (.eqRefl _) (digit_lib p b _ hp)) (.eqRefl _))))
 
 theorem pmul_coef : Γ ⊢[PRAAx] coef p (pmul p N a b) j ≐ rem (conv p a b j) p :=
-  (coef_congr (.eqRefl _) (readAgg .total "j" _ (readVar _ _)) (.eqRefl _)).eqTrans
-    ((word_coef mulDigit ip0 (four p N a b) hp
-      (lt_congr (readMulDigit (var 0) _).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)) hj).eqTrans
-      ((readMulDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
-        (congrAp2 remF (congrAp2 (sumF convB) (succ_eq_add_one j).eqSymm (.eqRefl _)) (.eqRefl _)))))
+  (word_rem_coef ip0 (four p N a b) hp (readAgg .total "j" _ (readVar _ _)) hj).eqTrans
+    ((readMulDigit j _).eqTrans ((pmod_eq_rem _ _ hp).eqTrans
+      (congrAp2 remF (congrAp2 (sumF convB) (succ_eq_add_one j).eqSymm (.eqRefl _)) (.eqRefl _))))
 
 end
 

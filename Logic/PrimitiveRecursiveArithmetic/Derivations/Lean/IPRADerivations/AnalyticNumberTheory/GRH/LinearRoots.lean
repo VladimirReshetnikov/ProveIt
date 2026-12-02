@@ -93,12 +93,6 @@ theorem coef_const {p y j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hy : �
     (hj : Γ ⊢[PRAAx] le (succ zero) j) : Γ ⊢[PRAAx] coef p y j ≐ zero :=
   coef_high_zero hp (lin_lt hy) hj
 
-/-- The coefficient `0` of a constant `y < p` is `y`. -/
-theorem coef_const_zero {p y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hy : Γ ⊢[PRAAx] lt y p) :
-    Γ ⊢[PRAAx] coef p y zero ≐ y :=
-  (coef_congr (.eqRefl _) ((Common.mul_one_right y).eqSymm.eqTrans (congrMul (.eqRefl y) (pw_zero p).eqSymm))
-    (.eqRefl _)).eqTrans (mono_coef_at hp hy)
-
 theorem rem_one_p {p : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) : Γ ⊢[PRAAx] rem (succ zero) p ≐ succ zero :=
   Prf.andE₂ (Division.div_mod_of_lt (Common.pos_of_one_le (le_trans le_one_two hp2))
     (hp2 : Γ ⊢[PRAAx] lt (succ zero) p))
@@ -106,28 +100,6 @@ theorem rem_one_p {p : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) : Γ ⊢[PRAAx]
 /-- `p − 1 < p`. -/
 theorem pred_word_lt {p : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (monus p (succ zero)) p :=
   Common.monus_succ_lt p zero hp
-
-/-- A constant `c < p` times a word is the scalar multiple. -/
-theorem pmul_const {p N c Y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hc : Γ ⊢[PRAAx] lt c p) :
-    Γ ⊢[PRAAx] pmul p N c Y ≐ psmul p N c Y := by
-  have e : Γ ⊢[PRAAx] c ≐ c * pw p zero :=
-    (Common.mul_one_right c).eqSymm.eqTrans (congrMul (.eqRefl c) (pw_zero p).eqSymm)
-  have h2 : Γ ⊢[PRAAx] pmul p N (c * pw p zero) Y ≐ psmul p N c Y := by
-    refine word_ext hp (pmul_lt _ _ _ _ hp) (psmul_lt _ _ _ _ hp) ?_
-    have hsh : Syn.shift (c * pw p zero) = Syn.shift c * pw (Syn.shift p) (Syn.shift zero) := by
-      simp only [Syn.shift, PTm.subst_mul, pw, subst_ap2]
-    have e4 : Syn.shift (psmul p N c Y) = psmul (Syn.shift p) (Syn.shift N) (Syn.shift c) (Syn.shift Y) :=
-      shift_four smulProg _ _ _ _
-    rw [shf_pmul p N (c * pw p zero) Y, hsh, e4, shf_zero]
-    let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
-    have hcs : Δ ⊢[PRAAx] lt (Syn.shift c) (Syn.shift p) := (Order.shift_lt hc).wk
-    have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-    have hm := mono_conv (D := Syn.shift Y) hps hcs (zero_le (var 0))
-    exact (pmul_coef _ _ _ _ hps hj).eqTrans ((congrAp2 remF (hm.eqTrans (congrMul (.eqRefl _)
-      (coef_congr (.eqRefl _) (.eqRefl _) (monus_zero _)))) (.eqRefl _)).eqTrans
-      (psmul_coef _ _ _ _ hps hj).eqSymm)
-  exact (four_congr mulProg (.eqRefl _) (.eqRefl _) e (.eqRefl _)).eqTrans h2
 
 /-- Scalar multiples of a constant word `y < p` are constants. -/
 theorem psmul_low_word {p N r y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hy : Γ ⊢[PRAAx] lt y p)
@@ -256,38 +228,15 @@ theorem res_x {p N a : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PR
 
 /-! ## Powers of `X` -/
 
-/-- Below `s` the convolution with `c · p^s` vanishes. -/
-theorem mono_conv_below {p c s D j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hj : Γ ⊢[PRAAx] lt j s) :
-    Γ ⊢[PRAAx] conv p (c * pw p s) D j ≐ zero := by
-  refine sum_zero_of_bounded convB (pack4 p (c * pw p s) D j) (succ j) (.allI ?_)
-  have hsh : Syn.shift (c * pw p s) = Syn.shift c * pw (Syn.shift p) (Syn.shift s) := by
-    simp only [Syn.shift, PTm.subst_mul, pw, subst_ap2]
-  simp only [pack4, shift_pairT, shift_succ'']
-  rw [hsh]
-  refine .impI ((conv_term _ _ _ _ _).eqTrans ?_)
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift
-  have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
-  have hi0 : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift j)) := Prf.hyp0
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift s) :=
-    lt_of_le_of_lt (Order.le_of_lt_succ hi0) (Order.shift_lt hj).wk
-  exact (congrMul (mono_coef_below hps hi) (.eqRefl _)).eqTrans (zero_mul _)
-
 theorem xw_coef_below {p n i : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) (hi : Γ ⊢[PRAAx] lt i n) :
     Γ ⊢[PRAAx] coef p (xw p n) i ≐ zero :=
   (full_coef_below hp hi).eqTrans ((monic_coef hp hi).eqTrans (coef_zero_word hp i))
 
 private theorem xw_coef_eqb {p n i : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) :
-    Γ ⊢[PRAAx] coef p (xw p n) i ≐ eqb i n := by
-  have hp := le_trans le_one_two hp2
-  have hz := zero_lt_pw hp n
-  refine .orE (lt_or_le i n) ?_ ?_
-  · exact (xw_coef_below hp.wk Prf.hyp0).eqTrans (eqb_of_ne (Common.ne_of_lt Prf.hyp0)).eqSymm
-  · refine .orE (lt_or_le n i) ?_ ?_
-    · exact (full_above hp2.wk.wk hz.wk.wk Prf.hyp0).eqTrans
-        (eqb_of_ne (Order.ne_symm (Common.ne_of_lt Prf.hyp0))).eqSymm
-    · have e : (le i n :: le n i :: Γ) ⊢[PRAAx] i ≐ n := le_antisymm Prf.hyp0 Prf.hyp1
-      exact ((coef_congr (.eqRefl _) (.eqRefl _) e).eqTrans (full_top hp2.wk.wk hz.wk.wk)).eqTrans
-        (eqb_of_eq e).eqSymm
+    Γ ⊢[PRAAx] coef p (xw p n) i ≐ eqb i n :=
+  (coef_congr (.eqRefl _) (zero_add _) (.eqRefl _)).eqTrans
+    ((mono_coef_eqb (le_trans le_one_two hp2) hp2).eqTrans
+      ((Common.mul_one_right _).eqTrans (congrMonus (.eqRefl _) (add_comm _ _))))
 
 /-- Coefficient `i` of `X^n` is coefficient `i + 1` of `X^{n+1}`. -/
 theorem xw_coef_shift {p n i : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) :

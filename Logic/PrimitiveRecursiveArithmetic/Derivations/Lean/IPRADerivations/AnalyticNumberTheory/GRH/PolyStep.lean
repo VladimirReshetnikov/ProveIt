@@ -48,6 +48,30 @@ theorem rem_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAA
 theorem pmod_lt (x p : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) : Γ ⊢[PRAAx] lt (pmod x p) p :=
   lt_congr (pmod_eq_rem x p hp).eqSymm (.eqRefl _) (rem_lt x p hp)
 
+/-! ## Words with reduced digits -/
+
+/-- Reduce a digit expression modulo the base of the word. -/
+abbrev wordRemDigit {name : String} {ctx : List String} (dg : E (name :: ctx)) (ip : Fin ctx.length) :
+    E (name :: ctx) :=
+  modE dg (E.var ip.succ)
+
+theorem word_rem_digit_lt {name : String} {ctx : List String} (dg : E (name :: ctx)) (ip : Fin ctx.length)
+    (w : Fin ctx.length → PTm k) (N : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) (w ip)) :
+    (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      lt (bodyAt (wordRemDigit dg ip) (var 0) (fun l => Syn.shift (w l))) (Syn.shift (w ip)) :=
+  lt_congr (readModE (.eqRefl _) (readVar _ _)).eqSymm (.eqRefl _) (pmod_lt _ _ (Order.shift_one_le hp).wk)
+
+theorem word_rem_lt {name : String} {ctx : List String} {dg : E (name :: ctx)} (ip : Fin ctx.length)
+    (w : Fin ctx.length → PTm k) (N : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) (w ip)) {W : PTm k}
+    (hW : Γ ⊢[PRAAx] W ≐ wordAt (wordRemDigit dg ip) ip N w) : Γ ⊢[PRAAx] lt W (pw (w ip) N) :=
+  lt_congr hW.eqSymm (.eqRefl _) (word_lt _ ip w N hp (word_rem_digit_lt dg ip w N hp))
+
+theorem word_rem_coef {name : String} {ctx : List String} {dg : E (name :: ctx)} (ip : Fin ctx.length)
+    (w : Fin ctx.length → PTm k) {N j W : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) (w ip))
+    (hW : Γ ⊢[PRAAx] W ≐ wordAt (wordRemDigit dg ip) ip N w) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] coef (w ip) W j ≐ bodyAt (wordRemDigit dg ip) j w :=
+  (coef_congr (.eqRefl _) hW (.eqRefl _)).eqTrans (word_coef _ ip w hp (word_rem_digit_lt dg ip w N hp) hj)
+
 /-! ## The step as a packet program -/
 
 /-- The outer variables of the step: `p, N, d, D, R, s, c`. -/
@@ -58,9 +82,9 @@ abbrev ipS : Fin stepCtx.length := ⟨0, by decide⟩
 
 /-- The new coefficient `j`: `(R_j + (p − c) · [s ≤ j] · D_{j−s}) mod p`. -/
 abbrev stepDigit : E ("j" :: stepCtx) :=
-  modE (digitE (v "R") (v "p") (v "j") +
+  wordRemDigit (digitE (v "R") (v "p") (v "j") +
       (v "p" - v "c") * leB (v "s") (v "j") *
-        call PacketPolynomial.monicAt [v "p", v "d", v "D", v "j" - v "s"]) (v "p")
+        call PacketPolynomial.monicAt [v "p", v "d", v "D", v "j" - v "s"]) ipS
 
 /-- `step(p, N, d, D, R, s, c)`. -/
 def stepProg : PR 7 :=
@@ -94,23 +118,17 @@ theorem readStep (p N d D R s c : PTm k) :
 theorem step_digit_lt (p N d D R s c : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       lt (bodyAt stepDigit (var 0) (fun l => Syn.shift (seven p N d D R s c l))) (Syn.shift p) :=
-  lt_congr (readStepDigit _ _).eqSymm (.eqRefl _)
-    (pmod_lt _ _ (Order.shift_one_le hp).wk)
+  word_rem_digit_lt _ ipS (seven p N d D R s c) N hp
 
 theorem step_lt (p N d D R s c : PTm k) (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     Γ ⊢[PRAAx] lt (stepTm p N d D R s c) (pw p N) :=
-  lt_congr (readStep p N d D R s c).eqSymm (.eqRefl _)
-    (word_lt stepDigit ipS (seven p N d D R s c) N hp
-      (step_digit_lt p N d D R s c hp))
+  word_rem_lt ipS (seven p N d D R s c) N hp (readStep p N d D R s c)
 
 /-- Coefficient `j < N` of the step. -/
 theorem step_coef (p N d D R s c : PTm k) {j : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p)
     (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] coef p (stepTm p N d D R s c) j ≐ stepVal p d D R s c j :=
-  (coef_congr (.eqRefl _) (readStep p N d D R s c) (.eqRefl _)).eqTrans
-    ((word_coef stepDigit ipS (seven p N d D R s c) hp
-      (step_digit_lt p N d D R s c hp) hj).eqTrans
-      (readStepDigit j _))
+  (word_rem_coef ipS (seven p N d D R s c) hp (readStep p N d D R s c) hj).eqTrans (readStepDigit j _)
 
 /-! ## The step clears the top coefficient and keeps the higher ones -/
 

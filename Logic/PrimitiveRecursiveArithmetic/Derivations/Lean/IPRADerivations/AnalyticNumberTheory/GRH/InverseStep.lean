@@ -39,13 +39,9 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 
 /-! ## The unit word -/
 
-private theorem unit_as_monomial (p : PTm k) : Γ ⊢[PRAAx] succ zero ≐ succ zero * pw p zero :=
-  ((one_mul _).eqTrans (pw_zero p)).eqSymm
-
 theorem coef_one_zero {p : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) :
     Γ ⊢[PRAAx] coef p (succ zero) zero ≐ succ zero :=
-  (coef_congr (.eqRefl _) (unit_as_monomial p) (.eqRefl _)).eqTrans
-    (mono_coef_at (le_trans le_one_two hp2) hp2)
+  coef_const_zero (le_trans le_one_two hp2) hp2
 
 theorem coef_one_high {p t : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ht : Γ ⊢[PRAAx] le (succ zero) t) :
     Γ ⊢[PRAAx] coef p (succ zero) t ≐ zero :=
@@ -60,13 +56,9 @@ theorem pmul_one_left (p N a : PTm k) (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : �
   let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk
   have hps := le_trans le_one_two hp2s
-  have e := four_congr mulProg (.eqRefl (Syn.shift p)) (.eqRefl (Syn.shift N))
-    (unit_as_monomial (Γ := Δ) (Syn.shift p)) (.eqRefl (Syn.shift a))
-  refine (coef_congr (.eqRefl _) e (.eqRefl _)).eqTrans ((pmul_coef _ _ _ _ hps Prf.hyp0).eqTrans ?_)
-  have hconv := mono_conv (c := succ zero) (D := Syn.shift a) hps hp2s (zero_le (var 0))
-  exact (congrAp2 remF (hconv.eqTrans ((one_mul _).eqTrans
-    (coef_congr (.eqRefl _) (.eqRefl _) (monus_zero _)))) (.eqRefl _)).eqTrans
-      (rem_rem' _ (Common.pos_of_one_le hps))
+  exact (pmul_coef _ _ _ _ hps Prf.hyp0).eqTrans
+    ((congrAp2 remF ((conv_const_left hps hp2s).eqTrans (one_mul _)) (.eqRefl _)).eqTrans
+      (rem_rem' _ (Common.pos_of_one_le hps)))
 
 /-! ## Monic words -/
 
