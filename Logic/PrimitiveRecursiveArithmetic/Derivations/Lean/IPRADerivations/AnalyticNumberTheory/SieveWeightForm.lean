@@ -38,9 +38,9 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (phi_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveInversion (wB dual_inversion)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Ab Ab_at Bb Bb_at a2 Lb diag diag_term)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveClosedForms (gU inst2_gU sgV inst2_sgV)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightRows (uB Ab_sum Bb_sum)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveDiagonal (Ab Ab_at Bb a2 Lb diag diag_term)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveClosedForms (gU inst2_gU sgV)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightRows (uB Ab_sum Bb_at_scale Bb_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (y0P y0N YP YN YP_at YN_at aP_indep aN_indep Y_disj
   phi_YP phi_YN)
 open LeanProofs.IPRA.Probability.Independence (dsum)
@@ -116,15 +116,9 @@ theorem Ab_add (U1 U2 : PTm 2) (N s Y : PTm n) :
 
 theorem Bb_add_pt (U1 U2 : PTm 2) (e s Y : PTm n) :
     Γ ⊢[PRAAx] inst2 (Bb (sndB (sgV (addBody U1 U2)))) e (pairT s Y) ≐
-      inst2 (Bb (sndB (sgV U1))) e (pairT s Y) + inst2 (Bb (sndB (sgV U2))) e (pairT s Y) := by
-  have f : ∀ U : PTm 2, Γ ⊢[PRAAx] inst2 (Bb (sndB (sgV U))) e (pairT s Y) ≐
-      eqb (rem e s) zero * ((sg e * eqb (gcd e (fstT (sndT Y))) one) * inst2 U e (sndT Y)) * phi s := fun U => by
-    refine (Bb_at _ e s Y).eqTrans ?_
-    rw [inst2_sndB, inst2_sgV]
-    exact .eqRefl _
-  have m := f (addBody U1 U2)
-  rw [inst2_addBody] at m
-  exact m.eqTrans ((dist_b _ _ _ _ _).eqTrans (congrAdd (f U1).eqSymm (f U2).eqSymm))
+      inst2 (Bb (sndB (sgV U1))) e (pairT s Y) + inst2 (Bb (sndB (sgV U2))) e (pairT s Y) :=
+  (Bb_at_scale _ _ _ _).eqTrans ((congrMul (.eqRefl _) (Ab_add_pt U1 U2 e s Y)).eqTrans
+    ((mul_add _ _ _).eqTrans (congrAdd (Bb_at_scale U1 e s Y).eqSymm (Bb_at_scale U2 e s Y).eqSymm)))
 
 theorem Bb_add (U1 U2 : PTm 2) (N s Y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (Bb (sndB (sgV (addBody U1 U2))))) N (pairT s Y) ≐
@@ -159,14 +153,12 @@ theorem alphaN {r X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) :
 theorem betaP {r X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) :
     Γ ⊢[PRAAx] ap2 (sumF (Bb (sndB (sgV UPw)))) (succ (sndT (sndT P))) (pairT r (pairT X P)) ≐
       phi r * tT YP aPB r P + phi r * tT YN aNB r P :=
-  (Bb_add _ _ _ _ _).eqTrans (congrAdd (Bb_sum y0P aPB (fun i p p' => aP_indep i p p') hq)
-    (Bb_sum y0N aNB (fun i p p' => aN_indep i p p') hq))
+  (Bb_scale _ _ _ _).eqTrans ((congrMul (.eqRefl _) (alphaP hq)).eqTrans (mul_add _ _ _))
 
 theorem betaN {r X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) :
     Γ ⊢[PRAAx] ap2 (sumF (Bb (sndB (sgV UNw)))) (succ (sndT (sndT P))) (pairT r (pairT X P)) ≐
       phi r * tT YN aPB r P + phi r * tT YP aNB r P :=
-  (Bb_add _ _ _ _ _).eqTrans (congrAdd (Bb_sum y0N aPB (fun i p p' => aP_indep i p p') hq)
-    (Bb_sum y0P aNB (fun i p p' => aN_indep i p p') hq))
+  (Bb_scale _ _ _ _).eqTrans ((congrMul (.eqRefl _) (alphaN hq)).eqTrans (mul_add _ _ _))
 
 /-! ## The summand identity -/
 

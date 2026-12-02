@@ -66,6 +66,14 @@ theorem r5_alg (H S g T F : PTm n) : Γ ⊢[PRAAx] H * ((S * g) * T) * F ≐ F *
 
 /-! ## The summand at `s` and at `s = 1` -/
 
+/-- Evaluate a summand of an inverted weight as its guarded divisor factors. -/
+theorem wB_read (y a : PTm 2) (d r s p : PTm n) :
+    Γ ⊢[PRAAx] inst3 (wB y a) d r (pairT s p) ≐
+      ((sg d * eqb (rem r d) zero) * (eqb (rem d s) zero * inst2 a (quo r d) s)) * (sg r * inst2 y r p) := by
+  have h := (wB_at (Γ := Γ) y a d r s p).eqTrans (congrMul (cv_at hS a d r s) (.eqRefl _))
+  rw [inst2_hS] at h
+  exact h
+
 section Rows
 
 variable (y0 a : PTm 2)
@@ -75,18 +83,9 @@ theorem wB_s (y : PTm 2)
     (ha : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (i p p' : PTm k), Δ ⊢[PRAAx] inst2 a i p ≐ inst2 a i p')
     (d r s p : PTm n) :
     Γ ⊢[PRAAx] inst3 (wB y a) d r (pairT s p) ≐ eqb (rem d s) zero * inst3 (wB y a) d r (pairT one p) := by
-  have e1 : Γ ⊢[PRAAx] inst3 (wB y a) d r (pairT s p) ≐
-      ((sg d * eqb (rem r d) zero) * (eqb (rem d s) zero * inst2 a (quo r d) s)) * (sg r * inst2 y r p) := by
-    have h := (wB_at (Γ := Γ) y a d r s p).eqTrans (congrMul (cv_at hS a d r s) (.eqRefl _))
-    rw [inst2_hS] at h
-    exact h
-  have e2 : Γ ⊢[PRAAx] inst3 (wB y a) d r (pairT one p) ≐
-      ((sg d * eqb (rem r d) zero) * (eqb (rem d one) zero * inst2 a (quo r d) one)) * (sg r * inst2 y r p) := by
-    have h := (wB_at (Γ := Γ) y a d r one p).eqTrans (congrMul (cv_at hS a d r one) (.eqRefl _))
-    rw [inst2_hS] at h
-    exact h
-  have h1 : Γ ⊢[PRAAx] eqb (rem d one) zero ≐ one := eqb_of_eq (rem_one d)
-  exact e1.eqTrans ((r1_alg h1 (ha _ _ _)).eqTrans (congrMul (.eqRefl _) e2.eqSymm))
+  have h1 := eqb_of_eq (Γ := Γ) (rem_one d)
+  exact (wB_read y a d r s p).eqTrans
+    ((r1_alg h1 (ha _ _ _)).eqTrans (congrMul (.eqRefl _) (wB_read y a d r one p).eqSymm))
 
 /-- `[d ≥ 1] · ([gcd(d, q) = 1] · ([d ∣ r] [gcd(r, q) = 1])) = [d ≥ 1] · ([d ∣ r] [gcd(r, q) = 1])`. -/
 theorem sg_supp {d r q : PTm n} (hq : Γ ⊢[PRAAx] le one q) :
@@ -101,12 +100,8 @@ theorem sg_supp {d r q : PTm n} (hq : Γ ⊢[PRAAx] le one q) :
 theorem wB_g {d r p : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT p)) :
     Γ ⊢[PRAAx] (sg d * eqb (gcd d (fstT p)) one) * inst3 (wB (gU y0) a) d r (pairT one p) ≐
       inst3 (wB (gU y0) a) d r (pairT one p) := by
-  have e2 : Γ ⊢[PRAAx] inst3 (wB (gU y0) a) d r (pairT one p) ≐
-      ((sg d * eqb (rem r d) zero) * (eqb (rem d one) zero * inst2 a (quo r d) one)) *
-        (sg r * (eqb (gcd r (fstT p)) one * inst2 y0 r p)) := by
-    have h := (wB_at (Γ := Γ) (gU y0) a d r one p).eqTrans (congrMul (cv_at hS a d r one) (.eqRefl _))
-    rw [inst2_hS, inst2_gU] at h
-    exact h
+  have e2 := wB_read (Γ := Γ) (gU y0) a d r one p
+  rw [inst2_gU] at e2
   exact (congrMul (.eqRefl _) e2).eqTrans ((r2_alg (sg_idem d) (sg_supp hq)).eqTrans e2.eqSymm)
 
 /-- The summand at `s`, for `y = [gcd(r, q) = 1] y₀`: `[s ∣ d] [d ≥ 1][gcd(d, q) = 1]` times the summand at `1`. -/
@@ -183,39 +178,39 @@ theorem Ab_sum (ha : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (i p p' : PTm k), Δ �
   rw [s1, s2]
   exact Ab_row y0 a ha hq'.wk
 
+/-- For the same weight, the second diagonal summand is `φ(s)` times the first. -/
+theorem Bb_at_scale (U : PTm 2) (d s Y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (Bb (sndB (sgV U))) d (pairT s Y) ≐
+      phi s * inst2 (Ab (sndB (gU U))) d (pairT s Y) := by
+  have a := Ab_at (Γ := Γ) (sndB (gU U)) d s Y
+  have b := Bb_at (Γ := Γ) (sndB (sgV U)) d s Y
+  rw [inst2_sndB, inst2_gU] at a
+  rw [inst2_sndB, inst2_sgV] at b
+  refine b.eqTrans (Prf.eqTrans ?_ (congrMul (.eqRefl _) a.eqSymm))
+  ipra_ring
+
+/-- The same scaling relation for the sums over multiples. -/
+theorem Bb_scale (U : PTm 2) (N s Y : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (Bb (sndB (sgV U)))) N (pairT s Y) ≐
+      phi s * ap2 (sumF (Ab (sndB (gU U)))) N (pairT s Y) := by
+  refine sum_scale _ _ N (phi s) _ _ (.allI (.impI ?_))
+  rw [shift_pairT, show Syn.shift (phi s) = phi (Syn.shift s) by simp only [Syn.shift, subst_ap2]]
+  exact Bb_at_scale U _ _ _
+
 /-- The summand of the second sum of `diag_term` at `e`, for the weight `sgV (uB y a)`: `φ(s)` times the row at
 `s`. -/
 theorem Bb_row (ha : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (i p p' : PTm k), Δ ⊢[PRAAx] inst2 a i p ≐ inst2 a i p')
     {e s X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) :
     Γ ⊢[PRAAx] inst2 (Bb (sndB (sgV (uB a (gU y0))))) e (pairT s (pairT X P)) ≐
-      phi s * inst2 (oB (wB (gU y0) a)) e (pairT (succ (sndT (sndT P))) (pairT s P)) := by
-  have l : Γ ⊢[PRAAx] inst2 (Bb (sndB (sgV (uB a (gU y0))))) e (pairT s (pairT X P)) ≐
-      eqb (rem e s) zero * ((sg e * eqb (gcd e (fstT P)) one) *
-        ap2 (sumF (rowB (wB (gU y0) a))) (succ (sndT (sndT P))) (pairT e (pairT one P))) * phi s := by
-    refine (Bb_at _ e s (pairT X P)).eqTrans (congrMul (congrMul (.eqRefl _) ?_) (.eqRefl _))
-    rw [inst2_sndB]
-    refine (congrInst2 _ (.eqRefl _) (snd_pair X P)).eqTrans ?_
-    rw [inst2_sgV, inst2_uB]
-    exact .eqRefl _
-  exact l.eqTrans ((r5_alg _ _ _ _ _).eqTrans (congrMul (.eqRefl _)
-    ((row_s y0 a ha (succ (sndT (sndT P))) hq).eqSymm.eqTrans (oB_at _ _ _ _).eqSymm)))
+      phi s * inst2 (oB (wB (gU y0) a)) e (pairT (succ (sndT (sndT P))) (pairT s P)) :=
+  (Bb_at_scale _ _ _ _).eqTrans (congrMul (.eqRefl _) (Ab_row y0 a ha hq))
 
 /-- `Σ_{e ≤ z} [s ∣ e] [e ≥ 1][gcd(e, q) = 1] U_e φ(s) = φ(s) ·` the double sum of `dual_inversion`. -/
 theorem Bb_sum (ha : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (i p p' : PTm k), Δ ⊢[PRAAx] inst2 a i p ≐ inst2 a i p')
     {s X P : PTm n} (hq : Γ ⊢[PRAAx] le one (fstT P)) :
     Γ ⊢[PRAAx] ap2 (sumF (Bb (sndB (sgV (uB a (gU y0)))))) (succ (sndT (sndT P))) (pairT s (pairT X P)) ≐
-      phi s * dsum (wB (gU y0) a) (succ (sndT (sndT P))) (succ (sndT (sndT P))) (pairT s P) := by
-  refine sum_scale _ (oB (wB (gU y0) a)) (succ (sndT (sndT P))) (phi s) _ _ (.allI (.impI ?_))
-  have hq' : (Γ.map Fm.shift) ⊢[PRAAx] le one (fstT (Syn.shift P)) := by
-    simpa [Fm.shift, Syn.shift] using hq.shift
-  have s1 : Syn.shift (pairT s (pairT X P)) = pairT (Syn.shift s) (pairT (Syn.shift X) (Syn.shift P)) := by
-    simp [Syn.shift]
-  have s2 : Syn.shift (pairT (succ (sndT (sndT P))) (pairT s P)) =
-      pairT (succ (sndT (sndT (Syn.shift P)))) (pairT (Syn.shift s) (Syn.shift P)) := by
-    simp [Syn.shift]
-  have s3 : Syn.shift (phi s) = phi (Syn.shift s) := by simp only [Syn.shift, subst_ap2]
-  rw [s1, s2, s3]
-  exact Bb_row y0 a ha hq'.wk
+      phi s * dsum (wB (gU y0) a) (succ (sndT (sndT P))) (succ (sndT (sndT P))) (pairT s P) :=
+  (Bb_scale _ _ _ _).eqTrans (congrMul (.eqRefl _) (Ab_sum y0 a ha hq))
 
 end Rows
 

@@ -130,27 +130,26 @@ theorem zero_alg {φ g s m w B : PTm n} (hs : Γ ⊢[PRAAx] s ≐ zero) :
     Γ ⊢[PRAAx] φ * ((g * ((s * m) * w)) * (g * ((s * m) * w))) ≐ B * (g * ((s * m) * w)) := by
   ipra_lc (𝔞 φ * (𝔞 g * ((𝔞 s + 0) * 𝔞 m * 𝔞 w)) * 𝔞 g * 𝔞 m * 𝔞 w - 𝔞 B * 𝔞 g * 𝔞 m * 𝔞 w) * natEq hs
 
+private theorem phi_guarded {r P m : PTm n}
+    (hrz : Γ ⊢[PRAAx] le r (sndT (sndT P))) (hm : Γ ⊢[PRAAx] m * m ≐ m) :
+    let y := eqb (gcd r (fstT P)) one * ((sg r * m) * quo (fact (sndT (sndT P))) (phi r))
+    Γ ⊢[PRAAx] phi r * (y * y) ≐ fact (sndT (sndT P)) * y := by
+  refine .orE (zero_or_succ r) ?_ ?_
+  · exact zero_alg ((congrSg Prf.hyp0).eqTrans sg_zero)
+  · exact phi_alg (eqb_idem _ _) (Common.mul_self_eq_of_zero_or_one (Common.sg_zero_or_one r))
+      hm.wk (phi_quo Prf.hyp0 hrz.wk)
+
 /-- `φ(r) (Y⁺_r)² = z! · Y⁺_r` for `r ≤ z`. -/
 theorem phi_YP {r P : PTm n} (hrz : Γ ⊢[PRAAx] le r (sndT (sndT P))) :
     Γ ⊢[PRAAx] phi r * (inst2 YP r P * inst2 YP r P) ≐ fact (sndT (sndT P)) * inst2 YP r P := by
   rw [YP_at]
-  refine .orE (zero_or_succ r) ?_ ?_
-  · exact zero_alg ((congrSg Prf.hyp0).eqTrans sg_zero)
-  · have hr : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
-    have s1 : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] sg r ≐ one := sg_pos hr
-    exact phi_alg (eqb_idem _ _) ((congrMul s1 s1).eqTrans ((one_mul one).eqTrans s1.eqSymm)) (muP_idem _ _)
-      (phi_quo hr (hrz.wk (ψ := r ≐ succ (pred r))))
+  exact phi_guarded hrz (muP_idem _ _)
 
 /-- `φ(r) (Y⁻_r)² = z! · Y⁻_r` for `r ≤ z`. -/
 theorem phi_YN {r P : PTm n} (hrz : Γ ⊢[PRAAx] le r (sndT (sndT P))) :
     Γ ⊢[PRAAx] phi r * (inst2 YN r P * inst2 YN r P) ≐ fact (sndT (sndT P)) * inst2 YN r P := by
   rw [YN_at]
-  refine .orE (zero_or_succ r) ?_ ?_
-  · exact zero_alg ((congrSg Prf.hyp0).eqTrans sg_zero)
-  · have hr : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] r ≐ succ (pred r) := Prf.hyp0
-    have s1 : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] sg r ≐ one := sg_pos hr
-    exact phi_alg (eqb_idem _ _) ((congrMul s1 s1).eqTrans ((one_mul one).eqTrans s1.eqSymm)) (muN_idem _ _)
-      (phi_quo hr (hrz.wk (ψ := r ≐ succ (pred r))))
+  exact phi_guarded hrz (muN_idem _ _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues
 

@@ -34,9 +34,9 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN om_two_one sq_two_one congrSg zero_mul_l congrEqb')
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryInstances (rem_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi quo_eq)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveInversion (hS inst2_hS wB wB_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveInversion (wB)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveExpansion (lB inst2_lB)
-open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightRows (sg_idem uB inst2_uB)
+open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightRows (sg_idem uB inst2_uB wB_read)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN YP_at YN_at muP_idem muN_idem mu_disj)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightForm (UPw UNw kyB inst2_kyB)
 open LeanProofs.IPRA.Probability.Independence (row_pt sum_scale)
@@ -77,9 +77,7 @@ theorem kill_alg {m m' s g w : PTm n} (h : Γ ⊢[PRAAx] m * m' ≐ zero) :
 /-- The summand of the inverted weight at `d = 1`: `a(r) [r ≥ 1] y_r`. -/
 theorem w_one (y a : PTm 2) (r p : PTm n) :
     Γ ⊢[PRAAx] inst3 (wB y a) one r (pairT one p) ≐ inst2 a r one * (sg r * inst2 y r p) := by
-  have h := (wB_at (Γ := Γ) y a one r one p).eqTrans (congrMul (cv_at hS a one r one) (.eqRefl _))
-  rw [inst2_hS] at h
-  exact h.eqTrans ((congrMul (congrMul (congrMul (sg_pos one_pos) (eqb_of_eq (rem_one r)))
+  exact (wB_read y a one r one p).eqTrans ((congrMul (congrMul (congrMul (sg_pos one_pos) (eqb_of_eq (rem_one r)))
     (congrMul (eqb_of_eq (rem_one one)) (congrInst2 a (quo_one r) (.eqRefl _)))) (.eqRefl _)).eqTrans
     (one_alg _ _))
 
