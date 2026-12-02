@@ -32,7 +32,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.FermatQuartic (congrSg zo_eqb zo_sg
 open LeanProofs.IPRA.DiophantineNumberTheory.Hurwitz (add_le_add)
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
-open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_le le_quo_of_mul_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB cM cM_le reindex_eq sum_le_bound le_quo_of_mul_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared (A Dn pB dB pBt dBt A_succ Dn_succ A_pos pBt_zero pBt_one
   dBt_zero dBt_one ProdP DenE NumP sum_bounds_product)
 open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (smooth_all)
@@ -345,14 +345,19 @@ theorem leB : Γ ⊢[PRAAx] le (p * ap2 (sumF bT) N (zz p a L F)) (ap2 (sumF bR)
   exact le_congr (congrMul (zz_p _ _ _ _) (bT_at _ _ _ _ _)).eqSymm (bR_at _ _ _ _ _).eqSymm
     (ptB (AnalyticNumberTheory.GcdFiber.shift_pos (prime_eq_succ_pred hp)).wk)
 
-/-- `p · Sm(ap) ≤ p · Sm(a) + Sm(ap)`. -/
-theorem prime_step : Γ ⊢[PRAAx] le (p * Sm (a * p) L F N) (p * Sm a L F N + Sm (a * p) L F N) := by
+/-- The multiples of `p` below `N` contribute only the first `cM N p` terms after reindexing. -/
+theorem prime_step_truncated :
+    Γ ⊢[PRAAx] le (p * Sm (a * p) L F N) (p * Sm a L F N + Sm (a * p) L F (cM N p)) := by
   have h1 : Γ ⊢[PRAAx] le (Sm (a * p) L F N) (Sm a L F N + ap2 (sumF bT) N (zz p a L F)) :=
     le_congr (sAP hp N) (congrAdd (sA hp N) (.eqRefl _)) (leA hp N)
-  have h2 : Γ ⊢[PRAAx] le (p * ap2 (sumF bT) N (zz p a L F)) (Sm (a * p) L F N) :=
-    le_trans (leB hp N) (le_congr (sR hp N).eqSymm (.eqRefl _) (reindex_le gB N (prime_eq_succ_pred hp)))
-  refine le_trans (le_mul_mono (le_refl p) h1) (le_congr ?_ (.eqRefl _) (add_le_add (le_refl (p * Sm a L F N)) h2))
-  ipra_ring
+  have h2 : Γ ⊢[PRAAx] le (p * ap2 (sumF bT) N (zz p a L F)) (Sm (a * p) L F (cM N p)) :=
+    le_congr (.eqRefl _) ((sR hp N).eqTrans (reindex_eq gB N (prime_eq_succ_pred hp))) (leB hp N)
+  exact le_trans (le_mul_mono (le_refl p) h1)
+    (le_congr (LeanProofs.IPRA.mul_add p _ _).eqSymm (.eqRefl _) (add_le_add (le_refl _) h2))
+
+/-- `p · Sm(ap) ≤ p · Sm(a) + Sm(ap)`. -/
+theorem prime_step : Γ ⊢[PRAAx] le (p * Sm (a * p) L F N) (p * Sm a L F N + Sm (a * p) L F N) :=
+  le_trans (prime_step_truncated hp N) (add_le_add (le_refl _) (sum_le_bound gB (cM_le N p)))
 
 end PrimeStep
 
