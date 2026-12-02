@@ -75,35 +75,49 @@ private theorem scaled_sum_bounds {a b : String} {ac bc : List String}
 
 private abbrev harmonicWeightContext := ["p", "M", "F", "d", "H", "u", "v", "x"]
 
-private abbrev harmonicExponent : E harmonicWeightContext :=
-  call (program ["p", "d", "H", "u", "v", "x"] outerWeightExponent)
+private abbrev harmonicExponent (weight : E ["p", "d", "H", "u", "v", "x"]) :
+    E harmonicWeightContext :=
+  call (program ["p", "d", "H", "u", "v", "x"] weight)
     [v "p", v "d", v "H", v "u", v "v", v "x"]
 
-/-- The original compiled total exponent times the harmonic numerator at p. -/
-abbrev harmonicPrimeWeight : E harmonicWeightContext :=
-  harmonicExponent * (call (sumF hB) [v "M" * v "p", v "F"] -
+/-- Apply a selected exponent table to the harmonic numerator at each prime index. -/
+abbrev harmonicWeightedBody (weight : E ["p", "d", "H", "u", "v", "x"]) : E harmonicWeightContext :=
+  harmonicExponent weight * (call (sumF hB) [v "M" * v "p", v "F"] -
     call (sumF hB) [v "M", v "F"])
+
+/-- The original compiled total exponent times the harmonic numerator at p. -/
+abbrev harmonicPrimeWeight : E harmonicWeightContext := harmonicWeightedBody outerWeightExponent
 
 private abbrev harmonicEnv (M F : PTm k) (w : Fin 5 → PTm k) : Fin 7 → PTm k :=
   Fin.cases M (Fin.cases F w)
 
-/-- The harmonic table uses exactly the same selected exponent as the
-literal dyadic table. -/
-theorem read_harmonic_prime_weight (p M F : PTm k) (w : Fin 5 → PTm k) :
-    Γ ⊢[PRAAx] bodyAt harmonicPrimeWeight p (harmonicEnv M F w) ≐
-      bodyAt outerWeightExponent p w * harmonicLogNumerator M p F := by
+/-- Environment shared by both the full harmonic table and its layer tables. -/
+abbrev harmonicLayerEnv (M F : PTm k) (w : Fin 5 → PTm k) : Fin 7 → PTm k :=
+  harmonicEnv M F w
+
+/-- Exact readback of the selected exponent times the harmonic numerator. -/
+theorem read_harmonic_weighted_body (weight : E ["p", "d", "H", "u", "v", "x"])
+    (p M F : PTm k) (w : Fin 5 → PTm k) :
+    Γ ⊢[PRAAx] bodyAt (harmonicWeightedBody weight) p (harmonicEnv M F w) ≐
+      bodyAt weight p w * harmonicLogNumerator M p F := by
   let env : Fin 8 → PTm k := Fin.cases p (harmonicEnv M F w)
-  let g := program ["p", "d", "H", "u", "v", "x"] outerWeightExponent
+  let g := program ["p", "d", "H", "u", "v", "x"] weight
   have args : six p (w 0) (w 1) (w 2) (w 3) (w 4) = Fin.cases p w := by
     funext i
     fin_cases i <;> rfl
-  have read : Reads (Γ := Γ) harmonicExponent env (app g (six p (w 0) (w 1) (w 2) (w 3) (w 4))) :=
+  have read : Reads (Γ := Γ) (harmonicExponent weight) env (app g (six p (w 0) (w 1) (w 2) (w 3) (w 4))) :=
     readCall6 _ (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _)
-  have eq : app g (six p (w 0) (w 1) (w 2) (w 3) (w 4)) = bodyAt outerWeightExponent p w :=
+  have eq : app g (six p (w 0) (w 1) (w 2) (w 3) (w 4)) = bodyAt weight p w :=
     congrArg (fun a => app g a) args
   exact readMul (eq ▸ read)
     (readSub (readCall2 _ (readMul (readVar _ _) (readVar _ _)) (readVar _ _))
       (readCall2 _ (readVar _ _) (readVar _ _)))
+
+/-- The full harmonic table uses exactly the same exponent as the literal dyadic table. -/
+theorem read_harmonic_prime_weight (p M F : PTm k) (w : Fin 5 → PTm k) :
+    Γ ⊢[PRAAx] bodyAt harmonicPrimeWeight p (harmonicEnv M F w) ≐
+      bodyAt outerWeightExponent p w * harmonicLogNumerator M p F :=
+  read_harmonic_weighted_body outerWeightExponent p M F w
 
 /-- The harmonic table sum at the literal inputs and the chosen common mesh. -/
 abbrev primeWeightHarmonic (M F : PTm k) (w : Fin 5 → PTm k) : PTm k :=

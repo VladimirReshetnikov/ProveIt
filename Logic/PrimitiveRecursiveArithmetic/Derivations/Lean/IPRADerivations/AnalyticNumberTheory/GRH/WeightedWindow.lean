@@ -150,6 +150,19 @@ private theorem readInnerWeightExponent (i : PTm k) (e : Fin 6 → PTm k) :
     (readCall6 _ (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _) (readVar _ _)
       (readAdd (readVar _ _) (readNum _ _))) (readNum 0 _)
 
+/-- A selected inner index reads its literal root degree. -/
+theorem inner_weight_exponent_selected (i : PTm k) (e : Fin 6 → PTm k)
+    (h : Γ ⊢[PRAAx] le (pw (e 0) (i + num 1)) (e 5)) :
+    Γ ⊢[PRAAx] bodyAt innerWeightExponent i e ≐
+      app PacketPolynomial.rootDegree (six (e 1) (e 2) (e 3) (e 4) (e 0) (i + num 1)) :=
+  (readInnerWeightExponent i e).eqTrans (ite_of_succ (leBit_of_le h))
+
+/-- An inner index beyond the cutoff contributes zero. -/
+theorem inner_weight_exponent_unselected (i : PTm k) (e : Fin 6 → PTm k)
+    (h : Γ ⊢[PRAAx] lt (e 5) (pw (e 0) (i + num 1))) :
+    Γ ⊢[PRAAx] bodyAt innerWeightExponent i e ≐ zero :=
+  (readInnerWeightExponent i e).eqTrans (ite_of_zero (leBit_of_lt h))
+
 private theorem inner_factor_as_power (i : PTm k) (e : Fin 6 → PTm k) :
     Γ ⊢[PRAAx] bodyAt innerBody i e ≐ pw (e 0) (bodyAt innerWeightExponent i e) := by
   have read := readInnerWeightExponent (Γ := Γ) i e
@@ -167,6 +180,13 @@ private theorem readOuterWeightExponent (p : PTm k) (w : Fin 5 → PTm k) :
         monus (succ zero) (ap1 primeCode p) * num 0 :=
   readIte (readCall1 primeCode (readVar _ _))
     (readAgg .total "j" innerWeightExponent (readCall1 logCode (readVar _ _))) (readNum 0 _)
+
+/-- An accepted prime index reads the sum over its selected powers. -/
+theorem outer_weight_exponent_at_prime (p : PTm k) (w : Fin 5 → PTm k)
+    (h : Γ ⊢[PRAAx] le one (ap1 primeCode p)) :
+    Γ ⊢[PRAAx] bodyAt outerWeightExponent p w ≐
+      aggAt .total innerWeightExponent (blog (w 4)) (Fin.cases p w) :=
+  (readOuterWeightExponent p w).eqTrans (ite_of_succ (Common.pos_of_one_le h))
 
 private theorem shift_fin_cases {n : Nat} (x : PTm k) (w : Fin n → PTm k) :
     (fun i => Syn.shift ((Fin.cases x w : Fin (n + 1) → PTm k) i)) =
@@ -415,7 +435,7 @@ theorem grh_of_weighted_sieve_gap (D : PTm 2)
 
 /-- A running total lies below a term that starts nonnegative and increases by
 at least each summand. -/
-private theorem agg_sum_le_of_steps {name : String} {ctx : List String}
+theorem agg_sum_le_of_steps {name : String} {ctx : List String}
     (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) (N : PTm k) (T : PTm (k + 1))
     (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (T + bodyAt body (var 0) (fun i => Syn.shift (w i))) (Syn.subst (Syn.repl (succ (var 0))) T)) :
