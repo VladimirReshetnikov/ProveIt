@@ -54,30 +54,19 @@ theorem wt_at (d K F : PTm n) : Γ ⊢[PRAAx] inst2 wt d (pairT K F) ≐ U d K F
 
 theorem th_pt (d y : PTm n) : Γ ⊢[PRAAx] le (isP d * inst2 wt d y) (Lam wt d y) := by
   refine .orE (isP_01 d) ?_ ?_
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ zero) :: Γ) ⊢[PRAAx] isP d ≐ zero)
-    ipra_le 𝔞 (Lam wt d y) with 𝔞 (inst2 wt d y) * e
+  · exact le_congr (mul_eq_zero_of_left Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
   · have h1 : ((isP d ≐ one) :: Γ) ⊢[PRAAx] isP d ≐ one := Prf.hyp0
-    have hp := prime_of_isP h1
-    have e1 : ((isP d ≐ one) :: Γ) ⊢[PRAAx] pw d one ≐ d := pw_one d
-    have L := lam_pw' wt hp (pos_of_one_le (le_refl one)) y
-    have L' : ((isP d ≐ one) :: Γ) ⊢[PRAAx] Lam wt d y ≐ inst2 wt d y :=
-      (congrAp2 (sumF (lamB wt)) (congrSucc e1.eqSymm) (congrPairT e1.eqSymm (.eqRefl y))).eqTrans L
-    have e := natEq h1
-    have l := natEq L'
-    ipra_le 0 with l - 𝔞 (inst2 wt d y) * e
+    have ed := (pw_one (Γ := (isP d ≐ one) :: Γ) d).eqSymm
+    have value := (congrAp2 (sumF (lamB wt)) (congrSucc ed) (congrPairT ed (.eqRefl y))).eqTrans
+      (lam_pw' wt (prime_of_isP h1) (Common.one_pos) y)
+    exact le_congr ((congrMul h1 (.eqRefl _)).eqTrans (one_mul _)).eqSymm value.eqSymm (le_refl _)
 
 /-- `u_Y ≤ u_d` gives `[d prime] u_x ≤ [d prime] u_d + (u_x − u_Y)[d prime]`. -/
 theorem tl_pt {d Y x K F : PTm n} (hYd : Γ ⊢[PRAAx] le Y d) (hYx : Γ ⊢[PRAAx] le Y x) :
     Γ ⊢[PRAAx] le (U x K F * isP d) (one * (isP d * U d K F) + monus (U x K F) (U Y K F) * isP d) := by
-  have h1 := u_mono K F hYd
-  have hux := u_mono K F hYx
-  refine .orE (isP_01 d) ?_ ?_
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ zero) :: Γ) ⊢[PRAAx] isP d ≐ zero)
-    ipra_le 0 with (𝔞 (U d K F) + 𝔞 (monus (U x K F) (U Y K F)) - 𝔞 (U x K F)) * e
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ one) :: Γ) ⊢[PRAAx] isP d ≐ one)
-    have h1' := h1.wk (ψ := isP d ≐ one)
-    have e1 := natEq (eq_add_of_le (hux.wk (ψ := isP d ≐ one)))
-    ipra_le sl h1' with (𝔞 (U d K F) + 𝔞 (monus (U x K F) (U Y K F)) - 𝔞 (U x K F)) * e - e1
+  have h := add_le_add_right (monus (U x K F) (U Y K F)) (u_mono K F hYd)
+  have eq := (eq_add_of_le (u_mono K F hYx)).eqSymm
+  exact le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (isP d) (le_congr eq (.eqRefl _) h))
 
 /-! ## Comparisons of the sums -/
 
@@ -88,25 +77,13 @@ theorem theta_le_psi (x y : PTm n) : Γ ⊢[PRAAx] le (Theta x y) (Psi wt x y) :
 
 /-- `[d prime] u_d ≤ u_x [d prime]` for `d ≤ x`. -/
 theorem tp_pt {d x K F : PTm n} (hdx : Γ ⊢[PRAAx] le d x) :
-    Γ ⊢[PRAAx] le (one * (isP d * U d K F)) (U x K F * isP d) := by
-  have h1 := u_mono K F hdx
-  refine .orE (isP_01 d) ?_ ?_
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ zero) :: Γ) ⊢[PRAAx] isP d ≐ zero)
-    ipra_le 0 with (𝔞 (U x K F) - 𝔞 (U d K F)) * e
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ one) :: Γ) ⊢[PRAAx] isP d ≐ one)
-    have h1' := h1.wk (ψ := isP d ≐ one)
-    ipra_le sl h1' with (𝔞 (U x K F) - 𝔞 (U d K F)) * e
+    Γ ⊢[PRAAx] le (one * (isP d * U d K F)) (U x K F * isP d) :=
+  le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (isP d) (u_mono K F hdx))
 
 /-- `u_Y [d prime] ≤ [d prime] u_d` for `Y ≤ d`. -/
 theorem tc_pt {d Y K F : PTm n} (hYd : Γ ⊢[PRAAx] le Y d) :
-    Γ ⊢[PRAAx] le (U Y K F * isP d) (one * (isP d * U d K F)) := by
-  have h1 := u_mono K F hYd
-  refine .orE (isP_01 d) ?_ ?_
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ zero) :: Γ) ⊢[PRAAx] isP d ≐ zero)
-    ipra_le 0 with (𝔞 (U d K F) - 𝔞 (U Y K F)) * e
-  · have e := natEq (Prf.hyp0 : ((isP d ≐ one) :: Γ) ⊢[PRAAx] isP d ≐ one)
-    have h1' := h1.wk (ψ := isP d ≐ one)
-    ipra_le sl h1' with (𝔞 (U d K F) - 𝔞 (U Y K F)) * e
+    Γ ⊢[PRAAx] le (U Y K F * isP d) (one * (isP d * U d K F)) :=
+  le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (isP d) (u_mono K F hYd))
 
 /-- `θ(x) ≤ π(x) u_x`. -/
 theorem theta_le_pi (x K F : PTm n) :
