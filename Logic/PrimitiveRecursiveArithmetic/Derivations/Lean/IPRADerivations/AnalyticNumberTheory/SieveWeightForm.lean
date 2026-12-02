@@ -82,16 +82,15 @@ theorem sum_five (L1 L2 R1 R2 K : PTm 2) (N x p : PTm n)
         (inst2 R1 (var 0) (Syn.shift x) + inst2 R2 (var 0) (Syn.shift x)) + inst2 K (var 0) (Syn.shift p)) :
     Γ ⊢[PRAAx] ap2 (sumF L1) N x + ap2 (sumF L2) N x ≐
       (ap2 (sumF R1) N x + ap2 (sumF R2) N x) + ap2 (sumF K) N p := by
-  have a := sum_mix (Γ := Γ) L1 L2 N x x
-  have b := sum_mix (Γ := Γ) (mixB R1 R2) K N (pairT x x) p
-  have c := sum_mix (Γ := Γ) R1 R2 N x x
-  have m : Γ ⊢[PRAAx] ap2 (sumF (mixB L1 L2)) N (pairT x x) ≐
-      ap2 (sumF (mixB (mixB R1 R2) K)) N (pairT (pairT x x) p) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact (mix_at L1 L2 _ _ _).eqTrans (h.eqTrans
-      ((mix_at (mixB R1 R2) K _ _ _).eqTrans (congrAdd (mix_at R1 R2 _ _ _) (.eqRefl _))).eqSymm)
-  exact a.eqSymm.eqTrans (m.eqTrans (b.eqTrans (congrAdd c (.eqRefl _))))
+  refine (sum_add L1 L2 N x).eqSymm.eqTrans ?_
+  refine (sum_congr_bounded (addBody L1 L2) (mixB (addBody R1 R2) K) x (pairT x p) N
+    (.allI (.impI ?_))).eqTrans
+      ((sum_mix (addBody R1 R2) K N x p).eqTrans (congrAdd (sum_add R1 R2 N x) (.eqRefl _)))
+  rw [shift_pairT, inst2_addBody]
+  have e := mix_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+    (addBody R1 R2) K (var 0) (Syn.shift x) (Syn.shift p)
+  rw [inst2_addBody] at e
+  exact h.eqTrans e.eqSymm
 
 /-! ## Additivity of the sums over multiples in the weight -/
 
@@ -122,10 +121,9 @@ theorem Bb_add_pt (U1 U2 : PTm 2) (e s Y : PTm n) :
 
 theorem Bb_add (U1 U2 : PTm 2) (N s Y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (Bb (sndB (sgV (addBody U1 U2))))) N (pairT s Y) ≐
-      ap2 (sumF (Bb (sndB (sgV U1)))) N (pairT s Y) + ap2 (sumF (Bb (sndB (sgV U2)))) N (pairT s Y) := by
-  refine sum_add2 _ _ _ (.allI (.impI ?_))
-  simp only [shift_pairT]
-  exact Bb_add_pt U1 U2 _ _ _
+      ap2 (sumF (Bb (sndB (sgV U1)))) N (pairT s Y) + ap2 (sumF (Bb (sndB (sgV U2)))) N (pairT s Y) :=
+  (Bb_scale _ N s Y).eqTrans ((congrMul (.eqRefl _) (Ab_add U1 U2 N s Y)).eqTrans
+    ((mul_add _ _ _).eqTrans (congrAdd (Bb_scale U1 N s Y).eqSymm (Bb_scale U2 N s Y).eqSymm)))
 
 /-! ## The weights -/
 

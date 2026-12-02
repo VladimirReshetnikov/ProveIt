@@ -120,12 +120,8 @@ theorem u_keep (a y Yb : PTm 2)
 theorem u_kill (a y : PTm 2)
     (hpt : ∀ {k : ℕ} {Δ : List (Fm PTm k)} (r P : PTm k),
       Δ ⊢[PRAAx] inst3 (wB y a) one r (pairT one P) ≐ zero) (P : PTm n) :
-    Γ ⊢[PRAAx] inst2 (uB a y) one P ≐ zero := by
-  rw [inst2_uB]
-  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  have s1 : Syn.shift (pairT one (pairT one P)) = pairT one (pairT one (Syn.shift P)) := by simp [Syn.shift]
-  rw [s1]
-  exact (row_pt (wB y a) _ _ _).eqTrans (hpt _ _)
+    Γ ⊢[PRAAx] inst2 (uB a y) one P ≐ zero :=
+  (u_keep a y zero (fun r Q => by simpa [inst2] using hpt r Q) P).eqTrans (sum_zeroB _ _)
 
 /-- `A = z! G = Σ_{r ≤ z} (Y⁺_r + Y⁻_r)`, for `P = ⟨q, ⟨a, z⟩⟩`. -/
 abbrev Asum (P : PTm n) : PTm n :=
