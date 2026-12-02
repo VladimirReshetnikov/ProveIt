@@ -38,7 +38,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_add absd_scale absd_sum adB inst2_adB)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_add absd_scale_eq absd_sum adB inst2_adB)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
@@ -56,12 +56,8 @@ theorem abel_absd_congr {a a' b b' : PTm k} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h�
 /-- `|A − B| ≤ K` gives `|A d − B d| ≤ K d`. -/
 theorem abel_absd_mul_le {A B d K : PTm k} (h : Γ ⊢[PRAAx] le (absd A B) K) :
     Γ ⊢[PRAAx] le (absd (A * d) (B * d)) (K * d) := by
-  have s : Γ ⊢[PRAAx] le (absd (d * A) (d * B)) (d * absd A B) := absd_scale d A B
-  have s' : Γ ⊢[PRAAx] le (absd (A * d) (B * d)) (d * absd A B) :=
-    le_congr (abel_absd_congr (mul_comm d A) (mul_comm d B)) (.eqRefl _) s
-  have t : Γ ⊢[PRAAx] le (d * absd A B) (K * d) :=
-    le_congr (.eqRefl _) (mul_comm d K) (mul_le_mul_left d h)
-  exact le_trans s' t
+  have e := (abel_absd_congr (mul_comm A d) (mul_comm B d)).eqTrans (absd_scale_eq (Γ := Γ) d A B)
+  exact le_congr e.eqSymm (mul_comm d K) (mul_le_mul_left d h)
 
 /-- If `f(i, x) ≤ K h(i, y)` for `i < N`, then `Σ_{i<N} f(i, x) ≤ K Σ_{i<N} h(i, y)`. -/
 theorem abel_sum_le_scale (f h : PTm 2) (x y K N : PTm k)
@@ -91,8 +87,8 @@ theorem abel_antitone (a g : PTm 2) (N y : PTm k)
         monus (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y)) ≐ zero :=
       .impE hg.allOpen.wk Prf.hyp0
     exact mul_eq_zero_of_right hm
-  have p := AbelParts.abel_parts (Γ := Γ) a g N y
-  ipra_lc natEq p - natEq hz
+  exact ((congrAdd (.eqRefl _) hz).eqTrans (add_zero _)).eqSymm.eqTrans
+    (AbelParts.abel_parts a g N y)
 
 /-! ## Target 3: Abel's inequality -/
 
@@ -111,12 +107,13 @@ theorem telescope_antitone (g : PTm 2) (M y : PTm k)
       le (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] ap2 (sumF (abTB g)) M y + inst2 g M y ≐ inst2 g zero y := by
   have split : Γ ⊢[PRAAx] ap2 (sumF g) M y ≐
-      ap2 (sumF (abTB g)) M y + ap2 (sumF (shiftBody g)) M y := by
-    refine (sum_congr_bounded g (addBody (abTB g) (shiftBody g)) y y M
+      ap2 (sumF (shiftBody g)) M y + ap2 (sumF (abTB g)) M y := by
+    refine (sum_congr_bounded g (addBody (shiftBody g) (abTB g)) y y M
       (.allI (.impI ?_))).eqTrans (sum_add _ _ _ _)
     rw [inst2_addBody, inst2_abTB, inst2_shiftBody]
-    exact (eq_add_of_le (.impE hg.allOpen.wk Prf.hyp0)).eqTrans (add_comm _ _)
-  ipra_lc -natEq (tele_nat (Γ := Γ) g M y) - natEq split
+    exact eq_add_of_le (.impE hg.allOpen.wk Prf.hyp0)
+  exact add_left_cancel (a := ap2 (sumF (shiftBody g)) M y) ((add_assoc _ _ _).eqSymm.eqTrans
+    ((congrAdd split (.eqRefl _)).eqSymm.eqTrans (tele_nat g M y).eqSymm))
 
 /-- Target 3 (Abel's inequality): for coefficient bodies `a⁺`, `a⁻` and a weight body `g` antitone up to `N`, if
 `|A⁺(n) − A⁻(n)| ≤ K` for every `n ≤ N`, then `|Σ_{n≤N} a⁺(n) g(n) − Σ_{n≤N} a⁻(n) g(n)| ≤ K · g(0)`. -/
@@ -164,7 +161,7 @@ theorem abel_bound (ap am g : PTm 2) (N y K : PTm k)
         (ap2 (sumF am) (succ N) y * inst2 g (succ N) y) (ap2 (sumF (AbelParts.dnB am g)) (succ N) y))
   have tel := telescope_antitone g (succ N) y hg
   have eK : Γ ⊢[PRAAx] K * inst2 g (succ N) y + K * ap2 (sumF (abTB g)) (succ N) y ≐ K * inst2 g zero y := by
-    ipra_lc 𝔞 K * natEq tel
+    exact (mul_add K _ _).eqSymm.eqTrans (congrMul (.eqRefl _) ((add_comm _ _).eqTrans tel))
   exact le_congr (.eqRefl _) eK (le_trans h₁ (add_le_add₂ hb hs))
 
 /-! ## Target 2: the signed identity -/
@@ -180,6 +177,6 @@ theorem abel_signed (ap am g : PTm 2) (N y : PTm k)
         (ap2 (sumF ap) (succ N) y * inst2 g (succ N) y + ap2 (sumF (AbelParts.dnB ap g)) (succ N) y) := by
   have ep := abel_antitone ap g N y hg
   have em := abel_antitone am g N y hg
-  ipra_lc natEq ep - natEq em
+  exact (congrAdd ep (.eqRefl _)).eqTrans ((add_comm _ _).eqTrans (congrAdd em.eqSymm (.eqRefl _)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
