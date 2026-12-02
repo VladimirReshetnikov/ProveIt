@@ -60,9 +60,8 @@ abbrev wP : PTm 2 := muP (succ (fstT (fstT (var 1)))) (var 0)
 abbrev wN : PTm 2 := muN (succ (fstT (fstT (var 1)))) (var 0)
 
 theorem pB_at (b : PTm 3) (m M Z : PTm n) :
-    Γ ⊢[PRAAx] inst2 (pB b) m (pairT M Z) ≐ ap2 (sumF (colB b)) M (pairT m Z) := by
-  rw [inst2_pB]
-  exact congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
+    Γ ⊢[PRAAx] inst2 (pB b) m (pairT M Z) ≐ ap2 (sumF (colB b)) M (pairT m Z) :=
+  LeanProofs.IPRA.pB_at b m M Z
 
 /-- The column sums of `μ^±` are the divisor sums `Σ_{d ∣ m} μ^±(d)` of `MobiusBounds`. -/
 theorem kB_mu (m N h y : PTm n) :

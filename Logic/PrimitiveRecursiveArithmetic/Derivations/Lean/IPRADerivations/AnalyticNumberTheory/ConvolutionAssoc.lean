@@ -13,7 +13,7 @@ formula": "All convolution rearrangements below are rearrangements of finite div
 
 for the convolution `DirichletLeibniz.conv`. The proof writes the right side as the double sum
 `Σ_{k ≤ m} Σ_{d ≤ m} [k ∣ m][d ∣ k] f(d) g(k/d) h(m/k)` (`rhs_row`: the inner range `d ≤ k` extends to
-`d ≤ m` since larger `d` do not divide `k ≥ 1`, `MobiusBounds.sum_ext`), exchanges it (`Core/Fubini`),
+`d ≤ m` since larger `d` do not divide `k ≥ 1`, `DirichletLeibniz.conv_cut`), exchanges it (`Core/Fubini`),
 and reindexes each column `k = d e` (`SumReindex.reindex_eq`, with `⌊m/d⌋ + 1` multiples of `d` up to
 `m`, `multiples_upto`) to `Σ_{e ≤ m/d} [de ∣ m] f(d) g(e) h(m/(de))` (`col_pt`). The same sum is the
 row `d` of the left side (`row_pt`), by `[d ∣ m][e ∣ m/d] = [de ∣ m]` (`MobiusInversion.dv_prod`) and
@@ -26,16 +26,15 @@ in the packet's `L² = 𝟏 * (Λ * Λ + 𝒟Λ)` (`lam_conv_L`, `selberg_diviso
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv DwB inst2_cvB inst2_DwB cv_at)
+open LeanProofs.IPRA.AnalyticNumberTheory.DirichletLeibniz (cvB conv DwB inst2_cvB inst2_DwB cv_at conv_cut)
 open LeanProofs.IPRA.AnalyticNumberTheory.SelbergLeibniz (lamF lam_conv_one selberg_leibniz)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (dv_prod shift_inst2)
-open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumReindex (riB inst2_riB reindex_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (zero_mul_l congrEqb' congrSg)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' pos_of_eq_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit (pos_of_dvd)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 set_option autoImplicit false
@@ -193,25 +192,15 @@ theorem rhs_row {k m y : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ m)) :
   have sc := sum_scale (Γ := Γ) (rowB (aT f g h)) (cvB f g) (succ m) (dv k m * inst2 h (quo m k) y) (pairT k y)
     (pairT k (pairT m y)) (.allI (.impI ?_))
   · refine .eqTrans ?_ sc.eqSymm
-    refine .orE (zero_or_succ k) ?_ ?_
-    · have dz : (k ≐ zero) :: Γ ⊢[PRAAx] dv k m ≐ zero := dv_zero Prf.hyp0
-      exact (zero_mul_l dz _).eqTrans (zero_mul_l (zero_mul_l dz _) _).eqSymm
-    · let Δ : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
-      have hk1 : Δ ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
-      have ext : Δ ⊢[PRAAx] ap2 (sumF (cvB f g)) (succ m) (pairT k y) ≐ conv f g k y := by
-        refine sum_ext (cvB f g) (fun Δ' a hs hl => ?_) (hk.wk : Δ ⊢[PRAAx] le (succ k) (succ m))
-        rw [shift_pairT]
-        refine (cv_at f g a _ _).eqTrans (zero_mul_l ?_ _)
-        have hk' := (shift_pos hk1).weaken hs
-        refine mul_eq_zero_of_right ((congrEqb' ((rem_small hl).eqTrans hk') (.eqRefl _)).eqTrans
-          (eqb_succ_zero _))
+    refine DivisorCases.divisor_orE (d := k) (N := m) ?_ ?_
+    · exact (zero_mul_l Prf.hyp0 _).eqTrans (zero_mul_l (zero_mul_l Prf.hyp0 _) _).eqSymm
+    · let Δ : List (Fm PTm n) := (rem m k ≐ zero) :: (k ≐ succ (pred k)) :: Γ
+      have ext := conv_cut (Γ := Δ) f g (y := y) Prf.hyp1 hk.wk.wk
       refine (congrMul (.eqRefl _) (congrMul ext.eqSymm (.eqRefl _))).eqTrans ?_
       ipra_ring
-  · simp only [shift_pairT]
-    rw [inst2_rowB, shift_dv_mul,
-      show Syn.shift (quo m k) = quo (Syn.shift m) (Syn.shift k) by simp [Syn.shift]]
-    refine (congrInst3 (aT f g h) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-      ((aT_at f g h _ _ _ _).eqTrans ?_)
+  · simp only [shift_pairT, shift_dv_mul]
+    rw [show Syn.shift (quo m k) = quo (Syn.shift m) (Syn.shift k) by simp [Syn.shift]]
+    refine (Probability.Independence.row_pt (aT f g h) _ _ _).eqTrans ((aT_at f g h _ _ _ _).eqTrans ?_)
     ipra_ring
 
 /-! ## The columns -/
@@ -220,8 +209,8 @@ theorem rhs_row {k m y : PTm n} (hk : Γ ⊢[PRAAx] lt k (succ m)) :
 theorem col_pt {k d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] inst2 (colB (aT f g h)) k (pairT d (pairT m y)) ≐
       inst2 (riB (HB f g h)) k (pairT d (pairT d (pairT m y))) := by
-  rw [inst2_colB, inst2_riB]
-  refine (congrInst3 (aT f g h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+  rw [inst2_riB]
+  refine (Probability.Independence.col_pt (aT f g h) _ _ _).eqTrans
     ((aT_at f g h _ _ _ _).eqTrans ?_)
   refine (congrMul (congrMul (.eqRefl (dv k m)) (cv_at f g d k y)) (.eqRefl _)).eqTrans ?_
   have fd : Γ ⊢[PRAAx] fstT (pairT d (pairT d (pairT m y))) ≐ d := fst_pair _ _
@@ -253,14 +242,13 @@ theorem col_eq {d m y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
 /-- A column of the rectangle equals the corresponding row of `f * (g * h)`. -/
 theorem col_row (d m y : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (aT f g h)) d (pairT (succ m) (pairT m y)) ≐ inst2 (cvB f (cvF g h)) d (pairT m y) := by
-  rw [inst2_pB]
-  refine (congrAp2 (sumF (colB (aT f g h))) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
+  refine (pB_at (aT f g h) _ _ _).eqTrans ?_
   refine .orE (zero_or_succ d) ?_ ?_
   · let Δ : List (Fm PTm n) := (d ≐ zero) :: Γ
     have hz : Δ ⊢[PRAAx] ap2 (sumF (colB (aT f g h))) (succ m) (pairT d (pairT m y)) ≐ zero := by
       refine sum_zero_of_all _ _ (.allI ?_) _
-      simp only [inst2_colB, shift_pairT]
-      refine (congrInst3 (aT f g h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+      simp only [shift_pairT]
+      refine (Probability.Independence.col_pt (aT f g h) _ _ _).eqTrans
         ((aT_at f g h _ _ _ _).eqTrans ?_)
       have hd0 : Δ.map Fm.shift ⊢[PRAAx] Syn.shift d ≐ zero := by
         have hd' := (Prf.hyp0 : Δ ⊢[PRAAx] d ≐ zero).shift
@@ -304,14 +292,10 @@ theorem lamL_pt {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
       inst2 (cvB (lamF w) (cvF (lamF w) one)) d (pairT m y) := by
   refine (cv_at _ _ _ _ _).eqTrans (.eqTrans ?_ (cv_at _ _ _ _ _).eqSymm)
   rw [inst2_DwB, inst2_cvF, show inst2 (one : PTm 2) (quo m d) y = one by simp [inst2]]
-  refine .orE (eq_or_ne (rem m d) zero) ?_ ?_
-  · have hd : (dvd d m :: Γ) ⊢[PRAAx] dvd d m := Prf.hyp0
-    have hq := pos_of_eq_mul hm.wk (eq_of_dvd' (pos_of_dvd hm.wk hd) hd)
-    refine congrMul (.eqRefl _) (congrMul (.eqRefl _) ?_)
-    exact ((mul_comm _ _).eqTrans (one_mul _)).eqTrans (lam_conv_one w hq).eqSymm
-  · have hr : (neg (dvd d m) :: Γ) ⊢[PRAAx] neg (dvd d m) := Prf.hyp0
-    have e0 : (neg (dvd d m) :: Γ) ⊢[PRAAx] dv d m ≐ zero := mul_eq_zero_of_right (eqb_of_ne hr)
-    exact (zero_mul_l e0 _).eqTrans (zero_mul_l e0 _).eqSymm
+  refine (mul_assoc _ _ _).eqSymm.eqTrans
+    ((DivisorCases.divisor_quo_congr (inst2 (lamF w) d y) hm ?_).eqTrans (mul_assoc _ _ _))
+  intro Δ hq _
+  exact ((mul_comm _ _).eqTrans (one_mul _)).eqTrans (lam_conv_one w hq).eqSymm
 
 /-- `(Λ_w * L_w)(m) = ((Λ_w * Λ_w) * 𝟏)(m)` for `m ≥ 1`. -/
 theorem lam_conv_L {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :

@@ -70,25 +70,17 @@ theorem leib_pt (f g : PTm 2) {d m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pr
   refine (congrAdd (cv_at _ _ _ _ _) (cv_at _ _ _ _ _)).eqTrans
     (.eqTrans ?_ (congrMul (.eqRefl _) (cv_at _ _ _ _ _)).eqSymm)
   rw [inst2_DwB, inst2_DwB]
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have s0 : ((d ≐ zero) :: Γ) ⊢[PRAAx] sg d ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
-    have z : ∀ {X : PTm n}, ((d ≐ zero) :: Γ) ⊢[PRAAx] (sg d * eqb (rem m d) zero) * X ≐ zero :=
-      fun {X} => zero_mul_l (zero_mul_l s0 _) _
-    exact (congrAdd z z).eqTrans ((add_zero _).eqTrans
-      (mul_eq_zero_of_right z).eqSymm)
-  · refine .orE (eq_or_ne (rem m d) zero) ?_ ?_
-    · let C : List (Fm PTm n) := (rem m d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
-      have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d m)
-      have hk := pos_of_eq_mul hm.wk.wk eN
-      ipra_lc -(𝔞 (sg d) * 𝔞 (eqb (rem m d) zero) * 𝔞 (inst2 f d y) * 𝔞 (inst2 g (quo m d) y)) * natEq ((congrLw w y eN).eqTrans (lw_mul w hd hk))
-    · let C : List (Fm PTm n) := neg (rem m d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
-      have zz : C ⊢[PRAAx] sg d * eqb (rem m d) zero ≐ zero :=
-        (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans (by ipra_ring)
-      have z : ∀ {X : PTm n}, C ⊢[PRAAx] (sg d * eqb (rem m d) zero) * X ≐ zero :=
-        fun {X} => zero_mul_l zz _
-      exact (congrAdd z z).eqTrans ((add_zero _).eqTrans
-        (mul_eq_zero_of_right z).eqSymm)
+  refine DivisorCases.divisor_orE (d := d) (N := m) ?_ ?_
+  · let C : List (Fm PTm n) := (sg d * eqb (rem m d) zero ≐ zero) :: Γ
+    have z {X : PTm n} : C ⊢[PRAAx] (sg d * eqb (rem m d) zero) * X ≐ zero :=
+      zero_mul_l Prf.hyp0 _
+    exact (congrAdd z z).eqTrans ((add_zero _).eqTrans (mul_eq_zero_of_right z).eqSymm)
+  · let C : List (Fm PTm n) := (rem m d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
+    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
+    have eN := eq_of_dvd' hd (Prf.hyp0 : C ⊢[PRAAx] dvd d m)
+    have hk := pos_of_eq_mul hm.wk.wk eN
+    ipra_lc -(𝔞 (sg d) * 𝔞 (eqb (rem m d) zero) * 𝔞 (inst2 f d y) * 𝔞 (inst2 g (quo m d) y)) *
+      natEq ((congrLw w y eN).eqTrans (lw_mul w hd hk))
 
 /-- `thm:dirichlet-leibniz`: `D_w(f * g) = (D_w f) * g + f * (D_w g)`, at every `m ≥ 1`. -/
 theorem dirichlet_leibniz (f g : PTm 2) {m y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :

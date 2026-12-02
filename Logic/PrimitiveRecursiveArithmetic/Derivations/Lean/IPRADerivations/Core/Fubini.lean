@@ -74,19 +74,19 @@ theorem oB_at (a : PTm 3) (M N x : PTm n) :
   rw [inst2_oB]
   exact congrAp2 (sumF (rowB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
 
+/-- The column sum at `j`, as an outer term. -/
+theorem pB_at (a : PTm 3) (j M x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (pB a) j (pairT M x) ≐ ap2 (sumF (colB a)) M (pairT j x) := by
+  rw [inst2_pB]
+  exact congrAp2 (sumF (colB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
+
 theorem fub_point (a : PTm 3) (M j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB a) j (pairT (succ M) x) ≐ inst2 (addBody (pB a) (rowB a)) j (pairT M x) := by
-  rw [inst2_addBody, inst2_pB, inst2_pB, inst2_rowB]
-  have e₁ : Γ ⊢[PRAAx] ap2 (sumF (colB a)) (fstT (pairT (succ M) x)) (pairT j (sndT (pairT (succ M) x))) ≐
-      ap2 (sumF (colB a)) M (pairT j x) + inst3 a M j x := by
-    refine (congrAp2 (sumF (colB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
-      ((sum_succ' (colB a) M (pairT j x)).eqTrans (congrAdd (.eqRefl _) ?_))
-    rw [inst2_colB]
-    exact congrInst3 a (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
-  have e₂ : Γ ⊢[PRAAx] ap2 (sumF (colB a)) (fstT (pairT M x)) (pairT j (sndT (pairT M x))) ≐
-      ap2 (sumF (colB a)) M (pairT j x) :=
-    congrAp2 (sumF (colB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
-  exact e₁.eqTrans (congrAdd e₂ (congrInst3 a (fst_pair _ _) (.eqRefl _) (snd_pair _ _))).eqSymm
+  rw [inst2_addBody]
+  refine (pB_at a j (succ M) x).eqTrans ((sum_succ' _ M (pairT j x)).eqTrans (congrAdd (pB_at a j M x).eqSymm ?_))
+  rw [inst2_colB, inst2_rowB]
+  exact (congrInst3 a (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
+    (congrInst3 a (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm
 
 theorem fub_step (a : PTm 3) {M N x : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (sumF (oB a)) M (pairT N x) ≐ ap2 (sumF (pB a)) N (pairT M x)) :
@@ -113,8 +113,8 @@ private theorem fub₀ (a : PTm 3) : ([] : List (Fm PTm 3)) ⊢[PRAAx] fubF a :=
     have e : inst2 (zero : PTm 2) (var 0 : PTm 3) (Syn.shift (pairT (zero : PTm 2) (var 1))) = zero := by
       simp [inst2]
     have e0 : Syn.shift (zero : PTm 2) = zero := by simp [Syn.shift]
-    rw [e, inst2_pB, shift_pairT, e0]
-    exact (congrAp2 (sumF (colB a)) (fst_pair _ _) (.eqRefl _)).eqTrans (sum_zero _ _)
+    rw [e, shift_pairT, e0]
+    exact (pB_at a _ zero _).eqTrans (sum_zero _ _)
   · exact fub_step a Prf.hyp0
 
 /-- `∑_{i<M} ∑_{j<N} a(i, j, x) = ∑_{j<N} ∑_{i<M} a(i, j, x)`. -/

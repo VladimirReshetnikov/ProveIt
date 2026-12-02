@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.MobiusBounds
 import IPRADerivations.AnalyticNumberTheory.DivisorCases
 import IPRADerivations.Core.Reindex
+import IPRADerivations.Foundations.SignedSums
 
 /-!
 # Möbius inversion and the Möbius formula for `φ`
@@ -98,12 +99,10 @@ private theorem close_mobius_row (a : PTm 3) (I : PTm 2) (d N Z P F μ : PTm n)
     (hF : ∀ {C : List (Fm PTm n)}, (C ⊢[PRAAx] quo N d ≐ succ (pred (quo N d))) →
       (C ⊢[PRAAx] le (succ (quo N d)) (succ N)) → (C ⊢[PRAAx] ap2 (sumF I) (succ N) P ≐ F)) :
     Γ ⊢[PRAAx] inst2 (oB a) d (pairT (succ N) Z) ≐ ((sg d * eqb (rem N d) zero) * μ) * F := by
-  rw [inst2_oB]
-  refine (congrAp2 (sumF (rowB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
-    ((sum_scale (rowB a) I (succ N) _ P (pairT d Z) (.allI (.impI ?_))).eqTrans
-      (DivisorCases.divisor_quo_congr μ hN hF))
-  rw [inst2_rowB, shift_pairT]
-  exact (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans hI
+  refine (oB_at a d _ _).eqTrans ((sum_scale (rowB a) I (succ N) _ P (pairT d Z) (.allI (.impI ?_))).eqTrans
+    (DivisorCases.divisor_quo_congr μ hN hF))
+  rw [shift_pairT]
+  exact (Probability.Independence.row_pt a _ _ _).eqTrans hI
 
 /-- Transport both summands of a signed inversion along the same bounded row identities. -/
 private theorem inversion_sum_of_rows (AP AN QP QN : PTm 2) (M X Z V : PTm n)
@@ -173,10 +172,10 @@ theorem col_scale (e Z : PTm n) :
       pairT (succ (fstT (Syn.shift Z))) (quo (fstT (Syn.shift Z)) (Syn.shift e)) := by
     simp [Syn.shift]
   refine .andI (sum_scale _ _ _ _ _ _ (.allI (.impI ?_))) (sum_scale _ _ _ _ _ _ (.allI (.impI ?_)))
-  · rw [inst2_colB, shift_pairT, hc, hp]
-    exact (congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans (Prf.andE₁ (a_pt f _ _ _))
-  · rw [inst2_colB, shift_pairT, hc, hp]
-    exact (congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans (Prf.andE₂ (a_pt f _ _ _))
+  · rw [shift_pairT, hc, hp]
+    exact (Probability.Independence.col_pt (aP f) _ _ _).eqTrans (Prf.andE₁ (a_pt f _ _ _))
+  · rw [shift_pairT, hc, hp]
+    exact (Probability.Independence.col_pt (aN f) _ _ _).eqTrans (Prf.andE₂ (a_pt f _ _ _))
 
 /-- A column: `C⁺(e) = C⁻(e) + [N = e] f(e, Z)` for `N = fst Z ≥ 1`. -/
 theorem col_pt {e Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred (fstT Z))) :
@@ -223,24 +222,20 @@ theorem mobius_inversion_p {Z : PTm n} (hN : Γ ⊢[PRAAx] fstT Z ≐ succ (pred
     Γ ⊢[PRAAx] ap2 (sumF (oB (aP f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) ≐
       ap2 (sumF (oB (aN f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) + inst2 f (fstT Z) Z := by
   have hN' := shift_pos hN
-  rw [show Syn.shift (fstT Z) = fstT (Syn.shift Z) by simp [Syn.shift]] at hN'
-  have hs : Syn.shift (succ (fstT Z)) = succ (fstT (Syn.shift Z)) := by simp [Syn.shift]
+  have hf : Syn.shift (fstT Z) = fstT (Syn.shift Z) := by simp [Syn.shift]
+  rw [hf] at hN'
   have cs : Γ ⊢[PRAAx] ap2 (sumF (pB (aP f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) ≐
-      ap2 (sumF (addBody (pB (aN f)) (dltB f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) := by
+      ap2 (sumF (pB (aN f))) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) + inst2 f (fstT Z) Z := by
+    refine .eqTrans ?_ ((sum_mix (pB (aN f)) (dB f) _ _ _).eqTrans
+      (congrAdd (.eqRefl _) (sum_delta f (monus_self _))))
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    rw [inst2_addBody, inst2_pB, inst2_pB, inst2_dlt, shift_pairT, hs]
-    refine (congrAp2 (sumF (colB (aP f))) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
-      ((col_pt f (e := var 0) (Z := Syn.shift Z) hN'.wk).eqTrans ?_)
-    exact congrAdd (congrAp2 (sumF (colB (aN f))) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
-      (congrMul (congrEqb' (congrFst (snd_pair _ _)).eqSymm (.eqRefl _)) (congrInst2 f (.eqRefl _) (snd_pair _ _).eqSymm))
-  have dl : Γ ⊢[PRAAx] ap2 (sumF (dltB f)) (succ (fstT Z)) (pairT (succ (fstT Z)) Z) ≐ inst2 f (fstT Z) Z := by
-    refine (sum_congr_bounded (dltB f) (dB f) _ (pairT (fstT Z) Z) (succ (fstT Z)) (.allI (.impI ?_))).eqTrans
-      (sum_delta f (monus_self _))
-    rw [inst2_dlt, inst2_dB, shift_pairT, shift_pairT, hs, show Syn.shift (fstT Z) = fstT (Syn.shift Z) by simp [Syn.shift]]
-    exact congrMul (congrEqb' ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _).eqSymm) (.eqRefl _))
-      (congrInst2 f (.eqRefl _) ((snd_pair _ _).eqTrans (snd_pair _ _).eqSymm))
-  ipra_lc natEq (fubini (aP f) (succ (fstT Z)) (succ (fstT Z)) Z) + natEq cs +
-    natEq (sum_add (pB (aN f)) (dltB f) (succ (fstT Z)) (pairT (succ (fstT Z)) Z)) + natEq dl -
+    simp only [shift_pairT, shift_succ'', hf]
+    refine (pB_at _ _ _ _).eqTrans ((col_pt f hN'.wk).eqTrans ?_)
+    refine .eqTrans ?_ (mix_at _ _ _ _ _).eqSymm
+    rw [inst2_dB]
+    exact congrAdd (pB_at _ _ _ _).eqSymm
+      (congrMul (congrEqb' (fst_pair _ _).eqSymm (.eqRefl _)) (congrInst2 f (.eqRefl _) (snd_pair _ _).eqSymm))
+  ipra_lc natEq (fubini (aP f) (succ (fstT Z)) (succ (fstT Z)) Z) + natEq cs -
     natEq (fubini (aN f) (succ (fstT Z)) (succ (fstT Z)) Z)
 
 /-- A row of the double sum in closed form, with a parameter: if `I(e, P)` is the summand
@@ -340,16 +335,15 @@ theorem oB_sum_congr (a a' : PTm 3) {N Z : PTm n} (M : PTm n) (hZ : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] ap2 (sumF (oB a)) M (pairT M N) ≐ ap2 (sumF (oB a')) M (pairT M Z) := by
   have h1 : Γ.map Fm.shift ⊢[PRAAx] fstT (Syn.shift Z) ≐ Syn.shift N := by simpa [Fm.shift, Syn.shift] using hZ.shift
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT, inst2_oB, inst2_oB]
-  refine (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
-    (Prf.eqTrans ?_ (congrAp2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm)
+  rw [shift_pairT, shift_pairT]
+  refine (oB_at a _ _ _).eqTrans (.eqTrans ?_ (oB_at a' _ _ _).eqSymm)
   have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
       fstT (Syn.shift (Syn.shift Z)) ≐ Syn.shift (Syn.shift N) := by
     simpa [Fm.shift, Syn.shift] using (h1.wk (ψ := lt (var 0) (Syn.shift M))).shift
   refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT, inst2_rowB, inst2_rowB]
-  exact (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-    ((h h2.wk _ _).eqTrans (congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm)
+  rw [shift_pairT, shift_pairT]
+  exact (Probability.Independence.row_pt a _ _ _).eqTrans
+    ((h h2.wk _ _).eqTrans (Probability.Independence.row_pt a' _ _ _).eqSymm)
 
 section Inversion3
 
