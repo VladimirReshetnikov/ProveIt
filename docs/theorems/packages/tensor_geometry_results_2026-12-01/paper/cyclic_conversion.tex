@@ -1,0 +1,980 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Cyclic tensor conversion: planar optimization and sharp leading rates},pdfauthor={AI-assisted research note}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Rate}{\mathcal R}
+\newcommand{\Spec}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\CAT}{\operatorname{CAT}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\title{Cyclic tensor conversion:\\planar optimization and sharp leading rates}
+\author{AI-assisted research note}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the Euclidean-price and spectral-curvature theorems in OpenAI's
+November 24, 2026 manuscript, we determine the leading exact local-restriction
+rate from a coherent switch of the edges of an arbitrary weighted cycle to
+an arbitrary product of pairwise wires. The reciprocal rate is a finite
+semidefinite optimization problem. Its Gram matrix always has an optimum
+of rank at most two: a convex planar polygon suffices, irrespective of the
+number of parties or the demand pattern. The proof combines spectral
+comparison with Reshetnyak's classical polygon majorization theorem, and
+gives a uniform finite-alphabet error bound. We derive an explicit dual
+certificate and closed formulas for every circulant demand. For the
+all-pairs target on $n$ parties, the true large-alphabet rate is
+$4\sin^2(\pi/(2n))/n$, whereas the best bound from any bipartite flattening
+tends to $1/\lfloor n^2/4\rfloor$. Their ratio grows as $4n/\pi^2$.
+Rescaling the source gives a fixed-binary-demand family for which every
+bipartite grouping admits exact one-copy conversion, yet the true
+amortized source cost is asymptotic to $4n/\pi^2$. The switch has only
+$n$ branches. An elementary spanning-tree bound shows that this linear
+order is optimal within the full connected switched-edge model at
+leading alphabet scale; an elementary path example attains the sharp
+universal factor $n-1$. The new statements are proved below from
+explicitly identified inputs. No formal verification, efficient
+construction of the optimal local maps, or exhaustive priority claim
+is asserted.
+\end{abstract}
+
+\section{The operational problem and the main theorem}
+Fix a field $\F$, an integer $n\ge3$, and the party set
+$V=\mathbb Z/n\mathbb Z$. Addition of party labels is modulo $n$.
+A wire of dimension $m$ between distinct parties $i,j$ is
+\[
+ E_{ij}(m)=\sum_{r=1}^{m} e_r^{(i)}\otimes e_r^{(j)},
+\]
+padded with a one-dimensional nonzero factor at every other party.
+All tensor products below are grouped party by party. A direct sum separates
+the summands at \emph{every} party, including the parties at which a wire
+has only its padding factor. Thus it carries a common branch label.
+
+Write $X\succeq Y$ if one linear map at each party takes $X$ to $Y$.
+For nonzero tensors on these parties, set
+\begin{equation}\label{eq:rate}
+ \Rate(X\to Y)=\sup\{r\ge0:X^{\otimes m}\succeq
+ Y^{\otimes\lfloor rm\rfloor}\text{ for all sufficiently large }m\}.
+\end{equation}
+The restrictions in this definition are exact. All dimensions and the
+number of parties are fixed while taking $m\to\infty$.
+
+Choose positive integers $b_0,\ldots,b_{n-1}$ and nonnegative integers
+$a_{ij}$ for $0\le i<j<n$, with at least one $a_{ij}>0$. For an integer
+$q\ge2$, define
+\begin{equation}\label{eq:tensors}
+ U_q=\bigoplus_{i=0}^{n-1}E_{i,i+1}(q^{b_i}),
+ \qquad
+ T_q=\bigotimes_{0\le i<j<n}E_{ij}(q^{a_{ij}}).
+\end{equation}
+A zero demand means a trivial factor. Put $\ell_i=1/b_i$, and let
+$\mathcal D=\{\{i,j\}:a_{ij}>0\}$ be the demand support.
+
+\begin{definition}[The geometric constant]\label{def:C}
+With $x_0=0$, define
+\begin{equation}\label{eq:C}
+ C(b,a)=\max\left\{
+ \sum_{\{i,j\}\in\mathcal D}a_{ij}\norm{x_i-x_j}:
+ x_i\in\R^{n-1},\quad
+ \norm{x_i-x_{i+1}}\le\ell_i\quad(0\le i<n)
+ \right\}.
+\end{equation}
+The constant is finite, positive, and attained. Finiteness and compactness
+follow from the cycle paths and $x_0=0$; positivity follows by choosing a
+sufficiently small configuration in which a demanded pair is distinct.
+\end{definition}
+
+\begin{theorem}[Exact leading cyclic conversion rate]\label{thm:main}
+Assume the imported spectral-price results stated in Section~\ref{sec:inputs}.
+For every field, every choice in \eqref{eq:tensors}, and every $q\ge2$,
+\begin{equation}\label{eq:sandwich}
+ \boxed{\quad
+ \frac1{C(b,a)}\le\Rate(U_q\to T_q)
+ \le\frac{1+\frac12(\sum_i b_i^{-1})\log_q n}{C(b,a)}.
+ \quad}
+\end{equation}
+Consequently, for fixed $n,b,a$,
+\begin{equation}\label{eq:limit}
+ \lim_{q\to\infty}\Rate(U_q\to T_q)=\frac1{C(b,a)}.
+\end{equation}
+Every rate strictly below the lower bound is attained by exact local maps
+on all sufficiently large powers without an external catalyst. The upper
+bound remains valid for exactly returned nonzero catalysts and a
+subexponential common-diagonal overhead.
+
+Moreover, the maximum in \eqref{eq:C} has an optimum in $\R^2$, with the
+vertices in their prescribed cyclic order on a convex polygon, allowing
+degeneracy. The semidefinite formulation in Section~\ref{sec:sdp} therefore
+always has an optimal Gram matrix of rank at most two.
+\end{theorem}
+
+The source is a switch between single-edge resources; it is not the
+product of the cycle edges. The distinction is essential. The theorem
+determines a full arbitrary-demand family, rather than only one symmetric
+target. The optimization has $O(n^2)$ scalar variables and one matrix of
+order $n$; neither its size nor the rank-two conclusion depends on $q$.
+
+\begin{corollary}[A linear loss in all flattening tests]\label{cor:cutgap}
+Let $b_i=1$ and $a_{ij}=1$ for every pair. Then
+\begin{equation}\label{eq:allpairrate}
+ \lim_{q\to\infty}\Rate(U_q\to T_q)
+ =\frac{4\sin^2(\pi/(2n))}{n}
+ \sim\frac{\pi^2}{n^3}\qquad(n\to\infty).
+\end{equation}
+If $B_{n,q}$ denotes the smallest rate upper bound supplied by a bipartite
+flattening, then
+\begin{equation}\label{eq:cutgap}
+ \lim_{q\to\infty}
+ \frac{B_{n,q}}{\Rate(U_q\to T_q)}
+ =\frac{n}{4\sin^2(\pi/(2n))\lfloor n^2/4\rfloor}
+ \sim\frac{4n}{\pi^2}.
+\end{equation}
+There is also a single joint limit: for any integers $q_n\ge n^n$,
+\begin{equation}\label{eq:jointgap}
+ \frac{B_{n,q_n}}{\Rate(U_{q_n}\to T_{q_n})}
+ \ge\frac{2}{3}\,
+ \frac{n}{4\sin^2(\pi/(2n))\lfloor n^2/4\rfloor}
+ =\Omega(n).
+\end{equation}
+The switch in all these examples has exactly $n$ branches.
+\end{corollary}
+
+Corollary~\ref{cor:binary} strengthens this separation to exact one-copy
+conversion after every bipartite grouping, using binary target wires and
+larger source wire bundles. Theorem~\ref{thm:universal-linear} proves the
+optimality of the linear order within a broader switched-edge model.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/cycle_geometry.pdf}
+\caption{The unweighted cycle source is a direct sum of alternative
+edge resources. The target is their all-pairs product. The plotted
+rates are limits as $q\to\infty$, with $n$ fixed in each limit.}
+\label{fig:cycle}
+\end{figure}
+
+\section{Imported spectral results and rate duality}\label{sec:inputs}
+We accept the following results of the specified OpenAI manuscript
+\cite{euclidean}, as requested. These are mathematical inputs, not new
+claims of this note. We use commit \texttt{3344da5}; the full identifier
+is recorded in the archive's source manifest and the pinned bibliography.
+
+\paragraph{Spectral points and wires.}
+A normalized spectral point $F$ is additive on partywise direct sums,
+multiplicative on tensor products, and monotone under restrictions, with
+$F(0)=0$ and $F(1)=1$. The space $\Spec_V(\F)$ of these points is compact.
+Every nonzero tensor has $1\le F(X)\le R(X)$, where $R(X)$ is ordinary
+rank. For the full common diagonal
+$\Delta_V(r)=\sum_{j=1}^r\bigotimes_{i\in V}e_j$ one has
+$F(\Delta_V(r))=r$. Write
+\begin{equation}\label{eq:wire}
+ d_F(i,j)=\log_2F(E_{ij}(2)).
+ \qquad F(E_{ij}(r))=r^{d_F(i,j)}\quad(r\in\N).
+\end{equation}
+The function $d_F$ is a pseudometric. The formula for all integer wire
+dimensions follows from tensoring wires and comparing integer dimensions
+with powers of two. The triangle inequality follows by contracting two
+successive wires. Zero distances may be identified without changing
+the placed-tensor prices. These facts are in the manuscript's
+\texttt{prices.tex}.
+
+\paragraph{Curvature.}
+The curvature theorem, source label \texttt{thm:geometry} in
+\texttt{curvature.tex}, embeds every spectral space with its prices in a
+complete geodesic $\CAT(0)$ spectral space. In particular, after identifying
+zero distances, every $d_F$ is the restriction of a $\CAT(0)$ metric.
+We use the full theorem, not just its four-point quadratic consequence.
+
+\paragraph{Euclidean prices.}
+Theorem 1.1 of the manuscript supplies a compatible price system on every
+real Hilbert space. For any finite site set $S$ of positive diameter,
+the resulting normalized spectral point satisfies
+\begin{equation}\label{eq:EP}
+ F_S(E_{xy}(r))=r^{\norm{x-y}/W(S)},\qquad
+ W(S)=\sqrt{2\pi}\,\mathbb E\max_{x\in S}\ip{g}{x},
+\end{equation}
+where $g$ is a standard Gaussian vector in the span. The normalization
+gives a segment its length. On a convex planar polygon, $W$ is half the
+perimeter. Placing several parties at one site is allowed by grouping
+their indices. Equivalently, coincident placements can be handled by
+perturbation and compactness. We use Euclidean prices only for upper
+bounds on the rate.
+
+\paragraph{Strict spectral comparison.}
+The manuscript's Lemma 2.2 states that if $F(Y)<F(X)$ for every
+spectral point, then there is a fixed integer $K\ge1$ such that
+\begin{equation}\label{eq:strict}
+ \Delta_V(K)X^{\otimes m}\succeq Y^{\otimes m}
+ \quad\text{for every integer }m\ge1.
+\end{equation}
+This is the form of Strassen's spectral comparison used below.
+
+\begin{lemma}[Unassisted rate duality]\label{lem:rate}
+If $X\succeq\Delta_V(2)$ and $F(Y)>1$ at some spectral point, then
+\begin{equation}\label{eq:duality}
+ \Rate(X\to Y)=
+ \min_{F\in\Spec_V(\F):F(Y)>1}
+ \frac{\log_2F(X)}{\log_2F(Y)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Monotonicity gives the upper bound. Compactness gives attainment: the
+numerator is at least one, so a minimizing sequence cannot have denominator
+tending to zero. For the reverse bound, take any nonnegative $r$ below the
+displayed minimum and a rational $p/h$ strictly between them. At every
+spectral point,
+$F(X^{\otimes h})>F(Y^{\otimes p})$, including points with $F(Y)=1$.
+Apply \eqref{eq:strict} to get a fixed $K$ with
+$\Delta_V(K)X^{\otimes hm}\succeq Y^{\otimes pm}$ for all $m$.
+Choose fixed $s$ with $2^s\ge K$. The hypothesis supplies
+$X^{\otimes s}\succeq\Delta_V(K)$, hence
+$X^{\otimes(hm+s)}\succeq Y^{\otimes pm}$.
+For each sufficiently large integer $M$, set
+$m=\lfloor(M-s)/h\rfloor$. Discard surplus source copies by nonzero
+rank-one contractions, and then discard surplus target copies. Since
+$pm\ge\lfloor rM\rfloor$ for all large $M$, this proves \eqref{eq:rate}.
+\end{proof}
+
+Each branch of $U_q$ restricts to a nonzero rank-one tensor, so
+$U_q\succeq\Delta_V(n)$. A bipartite flattening separating a demanded
+pair has $F(T_q)>1$. The lemma therefore applies to our source and target.
+The proof is an existence argument for exact local maps. It supplies
+neither a practical algorithm for those maps nor a bound on their sizes.
+
+\section{Polygon majorization and the conversion proof}\label{sec:geometry}
+The geometric ingredient is classical. We give the finite formulation
+needed here and specify precisely where it is imported.
+
+\begin{lemma}[Reshetnyak polygon majorization]\label{lem:majorization}
+Let $z_0,\ldots,z_{n-1}$ be a cyclic list of points in a $\CAT(0)$ space.
+There are planar points $y_0,\ldots,y_{n-1}$, in the boundary order of a
+convex possibly degenerate polygon, such that
+\begin{equation}\label{eq:maj}
+ \norm{y_i-y_{i+1}}=d(z_i,z_{i+1}),\qquad
+ \norm{y_i-y_j}\ge d(z_i,z_j)\quad\text{for every }i,j.
+\end{equation}
+\end{lemma}
+\begin{proof}[Explanation from the imported majorization theorem]
+Reshetnyak's theorem majorizes the closed geodesic polygon by a convex
+planar domain: a distance-nonincreasing map from that domain traces the
+original boundary curve while preserving arclength. If $y_i,y_{i+1}$
+correspond to successive original vertices, then
+\[
+ d(z_i,z_{i+1})\le\norm{y_i-y_{i+1}}
+ \le\text{length of the corresponding boundary arc}
+ =d(z_i,z_{i+1}).
+\]
+Thus the arc is straight and the side length is preserved. The
+distance-nonincreasing map gives all other inequalities in \eqref{eq:maj}.
+A precise finite theorem, including convexity, is Toyoda
+\cite[Theorems 1.4--1.5]{toyoda}; his result applies in the more general
+$\mathrm{Cycl}_4(0)$ setting. Zero consecutive distances can be removed
+and the repeated labels reinstated. If the reduced cyclic list has only
+one or two entries, use a point or a segment traversed twice. These
+cases also give \eqref{eq:maj}.
+\end{proof}
+
+\begin{lemma}[Planar optimality]\label{lem:planar}
+In Definition~\ref{def:C}, allowing an arbitrary Hilbert space does not
+change $C(b,a)$. A convex planar polygon attains the same maximum.
+Moreover every $\CAT(0)$ configuration with
+$d(z_i,z_{i+1})\le\ell_i$ satisfies
+\begin{equation}\label{eq:CATbound}
+ \sum_{\{i,j\}\in\mathcal D}a_{ij}d(z_i,z_j)\le C(b,a).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Any $n$ Hilbert-space points lie in an affine space of dimension at most
+$n-1$. Apply Lemma~\ref{lem:majorization}. Its planar polygon satisfies
+the same side bounds and does not decrease any nonnegative term of the
+objective. This proves both assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix a spectral point $F$ and abbreviate $d=d_F$. Put
+\[
+ t=\max_i b_i d(i,i+1),\qquad
+ D=\sum_{\{i,j\}\in\mathcal D}a_{ij}d(i,j).
+\]
+One has $t>0$. Indeed, a product of binary wires on any spanning tree
+restricts to $\Delta_V(2)$ by equating the incident wire labels at every
+vertex, so $1\le\sum_{e\in\text{tree}}d(e)$. After scaling the
+$\CAT(0)$ metric by $1/t$, its cycle sides are at most $\ell_i$.
+Lemma~\ref{lem:planar} therefore gives $D\le Ct$. On the other hand,
+\begin{equation}\label{eq:spectralbounds}
+ \log_q F(U_q)=\log_q\sum_i q^{b_i d(i,i+1)}\ge t,
+ \qquad \log_q F(T_q)=D.
+\end{equation}
+At every point with $D>0$, the ratio in \eqref{eq:duality} is at least
+$1/C$. Rate duality proves the lower bound.
+
+For the upper bound, choose an optimal planar polygon $y$ from
+Lemma~\ref{lem:planar}, and set
+$P=\sum_i\norm{y_i-y_{i+1}}$ and $W=W(\{y_i\})=P/2$.
+The polygon has positive diameter since $C>0$. At least one weighted
+side constraint is tight: otherwise dilating the polygon would increase
+the positive objective. Hence
+$\max_i b_i\norm{y_i-y_{i+1}}=1$.
+At its Euclidean spectral point, \eqref{eq:EP} gives
+\[
+ F(T_q)=q^{C/W},\qquad
+ F(U_q)=\sum_iq^{b_i\norm{y_i-y_{i+1}}/W}
+ \le n q^{1/W}.
+\]
+The resulting ratio is at most
+$C^{-1}(1+W\log_q n)$. Since
+$W=P/2\le\frac12\sum_i\ell_i$, this proves \eqref{eq:sandwich}.
+For a degenerate polygon the same perimeter identity uses the two
+traversals of its segment; alternatively take a limit of nondegenerate
+placements. The limiting formula \eqref{eq:limit} follows immediately.
+
+For completeness, if
+$U_q^{\otimes m}\otimes Z\otimes\Delta_V(R)
+\succeq T_q^{\otimes k}\otimes Z$ with nonzero $Z$, apply the same
+Euclidean spectral point and cancel $F(Z)>0$. The logarithmic inequality
+is
+$m\log_qF(U_q)+\log_qR\ge k\log_qF(T_q)$.
+An overhead with $\log R=o(m)$ vanishes after division by $m$; an exactly
+returned catalyst cancels even if it varies with $m$. This proves the
+robustness assertion.
+\end{proof}
+
+\begin{remark}[Why only the leading rate is claimed]
+Majorization preserves the side distances and increases the demand
+distances, but it does not preserve the normalization of a general
+spectral point on the common diagonal. Consequently the proof does not
+reduce the exact finite-$q$ rate to Euclidean spectral points. It also
+does not infer a flat ambient spectral space merely from a planar
+realization of finitely many wire distances.
+\end{remark}
+
+\section{A finite SDP and its dual certificates}\label{sec:sdp}
+Let $e_i$ be the standard coordinate vectors of $\R^n$, and set
+\[
+ L_{ij}=(e_i-e_j)(e_i-e_j)^{\mathsf T},\qquad
+ L_E(\mu)=\sum_{i=0}^{n-1}\mu_iL_{i,i+1},\qquad
+ L_D(\lambda)=\sum_{p\in\mathcal D}\lambda_pL_p.
+\]
+A centered Gram matrix satisfies $G\one=0$. Its squared distances are
+$d_p(G)=\tr(L_pG)$.
+
+\begin{theorem}[Primal and dual formulas]\label{thm:sdp}
+The constant $C=C(b,a)$ is the optimal value of the semidefinite program
+\begin{equation}\label{eq:primal}
+\begin{aligned}
+ \text{maximize}\quad &\sum_{p\in\mathcal D}a_p z_p\\
+ \text{subject to}\quad
+ &G\succeq0,\quad G\one=0,\\
+ &\tr(L_{i,i+1}G)\le\ell_i^2\quad(0\le i<n),\\
+ &z_p\ge0,\qquad
+ \begin{pmatrix}\tr(L_pG)&z_p\\z_p&1\end{pmatrix}\succeq0
+ \quad(p\in\mathcal D).
+\end{aligned}
+\end{equation}
+An optimal $G$ has rank at most two. The exact dual formula is
+\begin{equation}\label{eq:dualSDP}
+ \boxed{\quad
+ C=\min_{\substack{\mu_i\ge0,\ \lambda_p>0\\
+ L_E(\mu)-L_D(\lambda)\succeq0}}
+ \left(\sum_i\mu_i\ell_i^2+
+       \sum_{p\in\mathcal D}\frac{a_p^2}{4\lambda_p}\right).
+ \quad}
+\end{equation}
+Both optima are attained. Positive semidefiniteness in the dual can
+equivalently be imposed only on $\one^\perp$.
+\end{theorem}
+\begin{proof}
+The $2\times2$ constraints are precisely
+$z_p^2\le d_p(G)$. Every Gram matrix gives a Euclidean configuration,
+and every centered Euclidean configuration gives such a Gram matrix.
+Because all supported $a_p$ are positive, one may take
+$z_p=\sqrt{d_p(G)}$ at the maximum. Thus \eqref{eq:primal} equals
+\eqref{eq:C}. Centering fixes translation, so connectedness and the side
+bounds make the feasible Gram matrices compact. Lemma~\ref{lem:planar}
+gives a rank-at-most-two optimal Gram matrix.
+
+For direct weak duality, for every $s\ge0$ and $\lambda>0$,
+\begin{equation}\label{eq:sqrtdual}
+ a\sqrt{s}\le\lambda s+\frac{a^2}{4\lambda},
+\end{equation}
+by completing a square. If $(\mu,\lambda)$ is feasible in
+\eqref{eq:dualSDP}, then
+\[
+ \sum_pa_p\sqrt{d_p(G)}
+ \le\tr(L_D(\lambda)G)+\sum_p\frac{a_p^2}{4\lambda_p}
+ \le\sum_i\mu_i\ell_i^2+\sum_p\frac{a_p^2}{4\lambda_p}.
+\]
+
+We verify that this dual bound is exact. Work on the subspace
+$\one^\perp$, so positive definiteness of $G$ there is an interior
+condition. The Lagrangian for $d_e(G)\le\ell_e^2$ and
+$z_p^2\le d_p(G)$, with multipliers $\mu_e,\lambda_p\ge0$, is
+\[
+ \sum_e\mu_e\ell_e^2+
+ \tr\bigl((L_D(\lambda)-L_E(\mu))G\bigr)+
+ \sum_p(a_pz_p-\lambda_pz_p^2).
+\]
+Its supremum over $G\succeq0,z_p\ge0$ is finite exactly when
+$L_E(\mu)-L_D(\lambda)\succeq0$ and every $\lambda_p>0$; the latter
+condition uses $a_p>0$. In that case the supremum is the objective in
+\eqref{eq:dualSDP}. Slater's condition holds: choose
+$G=\varepsilon(I-\one\one^{\mathsf T}/n)$, with
+$0<2\varepsilon<\min_i\ell_i^2$, and $z_p=\sqrt{\varepsilon}$.
+Then $d_p(G)=2\varepsilon$ and all scalar inequalities are strict.
+Finite-dimensional convex duality therefore gives equality and dual
+attainment. Both Laplacians annihilate $\one$, so positivity on
+$\one^\perp$ is the same as positivity on $\R^n$.
+\end{proof}
+
+The matrix inequality in \eqref{eq:dualSDP} is a checkable certificate of
+an upper bound on $C$, hence a lower bound on the achievable rate.
+A concrete planar configuration gives the converse certificate. The
+rank-two conclusion is an exact property of this particular cyclic
+optimization; a generic SDP of this size does not have that property.
+Polynomial-size convex optimization determines the constant to prescribed
+numerical accuracy, but it does not construct the local tensor maps.
+For exact conclusions one should use a proved matrix inequality or
+certified numerical bounds, not merely a floating-point solver status.
+
+\section{All circulant demands have closed formulas}\label{sec:circulant}
+Suppose now that $b_i=1$. Put $h=\lfloor n/2\rfloor$ and
+$\theta=\pi/n$. For $1\le k\le h$, let $\mathcal E_k$ be the unordered
+pairs at cyclic distance $k$. Thus
+\[
+ m_k=|\mathcal E_k|=
+ \begin{cases}n,&k<n/2,\\n/2,&n\text{ even and }k=n/2.\end{cases}
+\]
+Give every pair in $\mathcal E_k$ the common demand $a_k\ge0$. Define
+\begin{equation}\label{eq:rk}
+ r_k=\frac{\sin(k\theta)}{\sin\theta}.
+\end{equation}
+These are the chord lengths of a regular $n$-gon of side one.
+
+\begin{lemma}[A trigonometric bound]\label{lem:trig}
+For $1\le k\le n/2$ and $1\le j\le n-1$,
+\begin{equation}\label{eq:trig}
+ \frac{|\sin(kj\theta)|}{\sin(j\theta)}\le r_k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The case $k=1$ is immediate. Reflect $j\theta$ around $\pi/2$ if
+necessary; the quotient is unchanged because $k$ is an integer. Thus
+we need $x\in[\theta,\pi/2]$. The function
+$f(x)=\sin(kx)/\sin x$ is positive and decreasing on $(0,\pi/k)$:
+its logarithmic derivative is $k\cot(kx)-\cot x<0$, since
+$t\cot t$ decreases on $(0,\pi)$.
+If $x\le\pi/k$, this proves the claim. If $x\ge\pi/k$, then
+\[
+ \frac{|\sin(kx)|}{\sin x}\le\frac1{\sin(\pi/k)}
+ \le\frac1{\sin(\pi/(2k))}
+ =f(\pi/(2k))\le f(\theta),
+\]
+using $\theta\le\pi/(2k)$ and $k\ge2$. This covers the remaining
+interval. For the asserted monotonicity,
+$(t\cot t)'=(\sin t\cos t-t)/\sin^2t<0$.
+\end{proof}
+
+\begin{lemma}[The cyclic chord inequality]\label{lem:chord}
+For any cyclic list $x_0,\ldots,x_{n-1}$ in a Hilbert space,
+\begin{equation}\label{eq:Fourier}
+ \sum_i\norm{x_{i+k}-x_i}^2
+ \le r_k^2\sum_i\norm{x_{i+1}-x_i}^2.
+\end{equation}
+Consequently, for every $\CAT(0)$ configuration with cycle sides at most
+one,
+\begin{equation}\label{eq:chord}
+ \sum_{\{i,j\}\in\mathcal E_k}d(x_i,x_j)\le m_k r_k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply the discrete Fourier transform to the finite-dimensional span of
+the $x_i$. On Fourier mode $j$, the squared multiplier of a shift by $k$
+is $4\sin^2(kj\theta)$, whereas that of a shift by one is
+$4\sin^2(j\theta)$. The constant mode vanishes in both expressions.
+Parseval's identity and Lemma~\ref{lem:trig} give \eqref{eq:Fourier}.
+If the sides are at most one, Cauchy--Schwarz gives
+$\sum_i\norm{x_{i+k}-x_i}\le nr_k$. For an antipodal shift each
+unordered pair occurs twice; otherwise it occurs once. This yields
+\eqref{eq:chord} for Hilbert-space configurations. Majorize a general
+$\CAT(0)$ polygon by Lemma~\ref{lem:majorization} to obtain the same
+inequality. This is a discrete Wirtinger-type argument, included here
+so no separate chord-inequality input is needed.
+\end{proof}
+
+\begin{theorem}[Complete circulant formula]\label{thm:circulant}
+For the preceding circulant demand,
+\begin{equation}\label{eq:circulant}
+ \boxed{\qquad C(\one,a)=\sum_{k=1}^{h}m_k a_k
+ \frac{\sin(k\pi/n)}{\sin(\pi/n)}.\qquad}
+\end{equation}
+The regular $n$-gon of side one attains the maximum. If every source
+exponent is the same positive integer $b$, divide this value of $C$
+by $b$.
+\end{theorem}
+\begin{proof}
+Multiply \eqref{eq:chord} by $a_k$ and add. The regular polygon has all
+the listed chord lengths, so it attains every bound simultaneously.
+The last statement follows by scaling all positions by $1/b$.
+\end{proof}
+
+There is also an exact dual certificate. For each supported pair at
+cyclic distance $k$, take
+\begin{equation}\label{eq:circulardual}
+ \lambda_{ij}=\frac{a_k}{2r_k},\qquad \mu_i=\frac{C}{2n}.
+\end{equation}
+In Fourier coordinates, \eqref{eq:Fourier} says
+$L_{\mathcal E_k}\preceq r_k^2L_{\mathcal E_1}$ for $k<n/2$;
+at the antipodal shift the right coefficient is $r_k^2/2$ because
+edges are counted only once. Summing with weights $a_k/(2r_k)$ proves
+$L_D(\lambda)\preceq(C/(2n))L_{\mathcal E_1}$.
+The two terms in the dual objective are each $C/2$. Thus
+\eqref{eq:circulardual} verifies \eqref{eq:circulant} independently
+once the Fourier inequality is established.
+
+\subsection{Explicit examples}
+For a five-cycle switch and the five step-two demands, let
+$\varphi=(1+\sqrt5)/2$. Then
+\begin{equation}\label{eq:five}
+ C=5\varphi,\qquad
+ \lim_{q\to\infty}\Rate(U_q\to T_q)=\frac1{5\varphi}.
+\end{equation}
+The optimum is a regular pentagon; the target uses its five star chords.
+The exact dual certificate is
+$\mu_i=\varphi/2$ on the five cycle edges and
+$\lambda_p=1/(2\varphi)$ on the five star edges.
+
+For even $n$ with one unit demand on every antipodal pair,
+\begin{equation}\label{eq:antipodal}
+ C=\frac{n}{2\sin(\pi/n)},\qquad
+ \lim_{q\to\infty}\Rate(U_q\to T_q)=\frac{2\sin(\pi/n)}{n}
+ \sim\frac{2\pi}{n^2}.
+\end{equation}
+For all-pairs unit demand, sum the regular-polygon chords:
+\begin{align}
+ C&=\frac{n}{2\sin\theta}\sum_{k=1}^{n-1}\sin(k\theta)
+   =\frac{n}{2\sin\theta}\cot(\theta/2)
+   =\frac{n}{4\sin^2(\theta/2)}.\label{eq:allC}
+\end{align}
+The finite trigonometric sum follows, for example, by taking the
+imaginary part of a geometric series. Formula~\eqref{eq:allC} proves
+the value used in Corollary~\ref{cor:cutgap}.
+
+\section{A linear gap beyond bipartite flattenings}\label{sec:cuts}
+We prove the remainder of Corollary~\ref{cor:cutgap}. A bipartite
+flattening turns a tensor into a matrix and takes its matrix rank.
+This rank is a normalized spectral point. For a nonempty proper subset
+$A\subset V$, let $s=|A|$ and let $c(A)$ be the number of cycle edges
+crossing $A\mid A^c$. For the all-pairs target and unweighted source,
+\begin{equation}\label{eq:flattenings}
+ F_A(U_q)=c(A)q+n-c(A),\qquad
+ F_A(T_q)=q^{s(n-s)}.
+\end{equation}
+Indeed a source wire has flattening rank $q$ when its endpoints are
+separated, and rank one otherwise; direct sums add these ranks.
+The target has exactly $s(n-s)$ independent crossing wires, whose
+ranks multiply. Therefore
+\begin{equation}\label{eq:B}
+ B_{n,q}=\min_{\varnothing\ne A\subsetneq V}
+ \frac{\log_q\bigl(c(A)q+n-c(A)\bigr)}{|A|(n-|A|)}.
+\end{equation}
+Every such cut crosses at least two edges, and $s(n-s)$ is at most
+$\lfloor n^2/4\rfloor$. A contiguous block of
+$\lfloor n/2\rfloor$ parties attains both extremal values. Thus the
+minimum has the exact finite-alphabet formula
+\begin{equation}\label{eq:Bclosed}
+ \boxed{\qquad B_{n,q}=
+ \frac{\log_q(2q+n-2)}{\lfloor n^2/4\rfloor}.\qquad}
+\end{equation}
+For fixed $n$ its numerator tends to one as $q\to\infty$. Hence
+\[
+ \lim_{q\to\infty}B_{n,q}=\frac1{\lfloor n^2/4\rfloor}.
+\]
+Combining this with \eqref{eq:limit} and \eqref{eq:allC} gives
+\eqref{eq:cutgap}. The asymptotic equivalents follow from
+$\sin x\sim x$ at zero.
+
+For the joint limit no interchange of limits is needed. Formula
+\eqref{eq:B} implies $B_{n,q}\ge1/\lfloor n^2/4\rfloor$ for every
+$q\ge2$. If $q\ge n^n$, then
+$\frac n2\log_q n\le1/2$, and Theorem~\ref{thm:main} gives
+$\Rate(U_q\to T_q)\le3/(2C)$. Divide the two inequalities to obtain
+\eqref{eq:jointgap}.
+
+The comparison has a precise meaning: each individual bipartite
+flattening bounds the same exact conversion rate, and their best bound
+is a linear factor larger than that rate. We do not assert that an
+arbitrary combination of all algebraic information obtainable after
+merging parties is equivalent to these rank tests. The result quantifies
+the limitation of flattening ranks themselves.
+
+\subsection{Binary target wires and exact conversion after every cut}
+The alphabet limit can be replaced by a growing source bundle while the
+target wire dimension stays fixed. For nonzero tensors define the
+amortized exact copy cost
+\[
+ c(X,Y)=\inf\{m/k:m,k\ge1,\ X^{\otimes m}\succeq Y^{\otimes k}\}.
+\]
+Whenever the rate is positive and finite, $c(X,Y)=1/\Rate(X\to Y)$.
+Indeed, repeating any fixed restriction and discarding surplus copies
+attains every rate strictly below $k/m$. Conversely the restrictions
+in the definition of any achievable rate give costs arbitrarily close
+to its reciprocal.
+
+\begin{corollary}[Binary demands with an obstruction invisible to every cut]
+\label{cor:binary}
+Fix an integer $q\ge2$, put $b_n=\lfloor n^2/4\rfloor$, and define
+\[
+ \widehat U_{n,q}=\bigoplus_{i=0}^{n-1}E_{i,i+1}(q^{b_n}),\qquad
+ \widehat T_{n,q}=\bigotimes_{i<j}E_{ij}(q),\qquad
+ C_n=\frac{n}{4\sin^2(\pi/(2n))}.
+\]
+After every bipartite grouping of the parties there is an exact
+one-copy restriction from $\widehat U_{n,q}$ to $\widehat T_{n,q}$.
+Nevertheless their global rate and cost satisfy
+\begin{align}
+ \frac{b_n}{C_n}
+ &\le\Rate(\widehat U_{n,q}\to\widehat T_{n,q})
+ \le\frac{b_n+(n/2)\log_q n}{C_n},\label{eq:binaryrate}\\
+ \frac{C_n}{b_n+(n/2)\log_q n}
+ &\le c(\widehat U_{n,q},\widehat T_{n,q})
+ \le\frac{C_n}{b_n}.\label{eq:binarycost}
+\end{align}
+For each fixed $q$, as $n\to\infty$,
+\begin{equation}\label{eq:binaryasymptotic}
+ \Rate(\widehat U_{n,q}\to\widehat T_{n,q})
+ =\frac{\pi^2}{4n}\left(1+O_q\!\left(\frac{\log n}{n}\right)\right),
+ \qquad
+ c(\widehat U_{n,q},\widehat T_{n,q})\sim\frac{4n}{\pi^2}.
+\end{equation}
+The best flattening rate bound is exactly
+\begin{equation}\label{eq:binaryB}
+ \widehat B_{n,q}
+ =\frac{\log_q(2q^{b_n}+n-2)}{b_n}
+ =1+O_q(n^{-2}),
+ \qquad
+ \frac{\widehat B_{n,q}}{
+ \Rate(\widehat U_{n,q}\to\widehat T_{n,q})}
+ \sim\frac{4n}{\pi^2}.
+\end{equation}
+The lower bound on the cost remains valid with exactly returned
+nonzero catalysts and subexponential common-diagonal assistance;
+the unassisted upper bound therefore gives the same leading cost
+even with these forms of assistance.
+\end{corollary}
+\begin{proof}
+For a cut of size $s$ crossing $c$ cycle edges, the flattening ranks are
+\[
+ c q^{b_n}+n-c\ge q^{b_n}\ge q^{s(n-s)}.
+\]
+The right side is the target rank. Matrix rank dominance is sufficient
+for an exact restriction of bipartite tensors over every field, proving
+the one-copy statement. A balanced contiguous block attains both
+$c=2$ and $s(n-s)=b_n$. As in \eqref{eq:Bclosed}, these simultaneously
+minimize the numerator and maximize the denominator of the rank ratio,
+giving the exact formula in \eqref{eq:binaryB}.
+
+Scaling the geometric constant in \eqref{eq:allC} gives
+$C(b_n\one,\one)=C_n/b_n$. Theorem~\ref{thm:main} now yields
+\eqref{eq:binaryrate}, and taking reciprocals yields
+\eqref{eq:binarycost}. Since
+$b_n/C_n=(\pi^2/(4n))(1+O(n^{-2}))$, the relative interval width
+is $n\log_q n/(2b_n)=O_q((\log n)/n)$. Finally,
+\[
+ \widehat B_{n,q}
+ =1+\frac{\log_q(2+(n-2)q^{-b_n})}{b_n},
+\]
+which proves the remaining asymptotics. The assisted cost statement
+uses the same Euclidean spectral obstruction as Theorem~\ref{thm:main}.
+\end{proof}
+
+At $q=2$ every demanded edge is a binary wire. Each source branch
+supplies a bundle of $b_n$ binary wires on a single cycle edge; its wire
+dimension is $2^{b_n}$, not two. The source and target local dimensions
+are respectively $2q^{b_n}+n-2$ and $q^{n-1}$. Thus this corollary does
+not impose bounded source wire dimensions. Some numerical values of
+the proved cost interval \eqref{eq:binarycost} at $q=2$ are:
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+$n$ & Lower cost bound & Upper cost bound & Best flattening rate bound\\
+\midrule
+10 & $2.4552$ & $4.0863$ & $1.0400000$\\
+100 & $35.7778$ & $40.5318$ & $1.0004000$\\
+1000 & $397.3650$ & $405.2851$ & $1.0000040$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The entries are rounded evaluations of the displayed exact formulas.
+
+\section{Comparison with path routing}\label{sec:routing}
+There is a simple class of explicit protocols: select one edge branch
+from each source copy and use the resulting wires to route demanded
+independent labels along cycle paths. In this class each unit demand
+at cyclic distance $k$ consumes at least $k$ selected edge wires, and
+a shortest path realizes that cost. As there is no prescribed quota
+on how often a given branch may be selected, the minimum total cost
+for a circulant demand is
+\begin{equation}\label{eq:routing}
+ L_{\mathrm{route}}=\sum_{k=1}^{h}m_k a_k k.
+\end{equation}
+The best asymptotic rate within this specified branch-selection and
+path-routing class is $1/L_{\mathrm{route}}$.
+
+For even $n$ and antipodal demand, $L_{\mathrm{route}}=n^2/4$.
+The ratio of the leading optimal rate to the routing rate is
+\begin{equation}\label{eq:pispeedup}
+ \frac{L_{\mathrm{route}}}{C}
+ =\frac n2\sin(\pi/n)\longrightarrow\frac\pi2.
+\end{equation}
+Thus the globally optimal algebraic restrictions have a definite
+constant advantage over this elementary routing class. For the
+five-cycle star the factor is $2/\varphi$.
+
+For all-pairs demand, direct summation gives
+$L_{\mathrm{route}}=n^3/8$ for even $n$ and
+$n(n^2-1)/8$ for odd $n$. Consequently its ratio to $C$ tends to
+$\pi^2/8$. This routing comparison and the linear flattening gap
+measure different phenomena: routing is a restricted construction,
+whereas flattening is a family of necessary tests.
+
+\section{The linear order is optimal for switched-edge resources}
+
+The linear separation has the largest possible order, at leading
+alphabet scale, within the general model of connected switched-edge
+sources and products of pairwise wires. This bound does not require
+the Euclidean spectral theorem.
+
+Let $G=(V,E)$ be a connected finite graph on $n$ vertices, with $m=|E|$,
+positive integer edge budgets $b_e$, and nonnegative integer pair demands
+$a_{ij}$, not all zero. Put
+\[
+ U_q=\bigoplus_{e\in E}E_e(q^{b_e}),\qquad
+ T_q=\bigotimes_{i<j}E_{ij}(q^{a_{ij}}).
+\]
+For a nonempty proper cut $A\subset V$, let $\delta_G(A)$ be the source
+edges crossing it, and set
+\[
+ B(A)=\max_{e\in\delta_G(A)}b_e,\qquad
+ D(A)=\sum_{\substack{\{i,j\}\\|\{i,j\}\cap A|=1}}a_{ij},\qquad
+ \beta=\min_{A:D(A)>0}\frac{B(A)}{D(A)}.
+\]
+Connectedness makes every $B(A)$ positive. Let $B_q$ denote the best
+flattening rate bound for these source and target tensors.
+
+\begin{theorem}[Universal spanning-tree bound]\label{thm:universal-linear}
+Over every field and for every $q\ge2$,
+\[
+ \Rate(U_q\to T_q)\ge\frac{\beta}{n-1}.
+\]
+For a fixed graph, budgets, and demands, $B_q\to\beta$ as $q\to\infty$,
+and consequently
+\[
+ \limsup_{q\to\infty}\frac{B_q}{\Rate(U_q\to T_q)}\le n-1.
+\]
+More quantitatively, with $b_{\min}=\min_{e\in E}b_e$,
+\[
+ \frac{B_q}{\Rate(U_q\to T_q)}
+ \le(n-1)\left(1+\frac{\log_q m}{b_{\min}}\right).
+\]
+If $D(A)\le B(A)$ for every cut, then already
+$U_q^{\otimes(n-1)}\succeq T_q$.
+\end{theorem}
+\begin{proof}
+Choose a maximum-total-weight spanning tree $\mathcal T$ of $G$, using
+$b_e$ as weights. Removing a tree edge $e$ gives a fundamental cut
+$A_e$. Every source edge crossing this cut has weight at most $b_e$:
+replacing $e$ by a heavier crossing edge would increase the tree's total
+weight. Thus $B(A_e)=b_e$.
+
+Route each demand along its unique tree path. The required number of
+independent $q$-dimensional wire units on $e$ is exactly $D(A_e)$, so
+\[
+ L_{\mathcal T}:=\sum_{e\in\mathcal T}\frac{D(A_e)}{b_e}
+ \le\frac{n-1}{\beta}.
+\]
+Choose a positive integer $M$ divisible by every $b_e$ on the tree.
+For each $e$, select its branch from $M D(A_e)/b_e$ source copies.
+These copies supply exactly $M D(A_e)$ independent $q$-dimensional
+wires on that edge. Splitting their labels and joining the appropriate
+labels along the tree paths gives $M$ target copies. These are exact
+local restrictions with zero-one coefficients, over every field.
+Repeating this block and discarding surplus copies gives rate
+$1/L_{\mathcal T}\ge\beta/(n-1)$.
+If $D(A_e)\le b_e$, one selected source copy per tree edge suffices,
+with surplus wire labels discarded; this proves the last assertion.
+
+For a cut $A$ with positive demand, its flattening rate bound is
+\[
+ \frac{\log_q\bigl(\sum_{e\in\delta_G(A)}q^{b_e}
+                        +m-|\delta_G(A)|\bigr)}{D(A)}.
+\]
+The sum lies between $q^{B(A)}$ and $m q^{B(A)}$, so this expression
+tends to $B(A)/D(A)$. There are finitely many cuts; hence $B_q\to\beta$.
+At a cut attaining $\beta$, the same upper estimate gives
+\[
+ B_q\le\beta\left(1+\frac{\log_q m}{B(A)}\right)
+ \le\beta\left(1+\frac{\log_q m}{b_{\min}}\right).
+\]
+Combining with the routing lower bound proves both ratio estimates.
+\end{proof}
+
+\begin{proposition}[An elementary sharpness benchmark]\label{prop:path}
+For $n=m+1\ge3$ parties on a path, set
+\[
+ U_q^{\mathrm{path}}=\bigoplus_{i=0}^{m-1}E_{i,i+1}(q),\qquad
+ T_q^{\mathrm{end}}=E_{0,m}(q).
+\]
+Assuming the spectral inputs of Section~\ref{sec:inputs}, the exact
+finite-$q$ rate and best flattening bound are
+\[
+ \Rate(U_q^{\mathrm{path}}\to T_q^{\mathrm{end}})
+ =\frac1m+\log_q m,\qquad
+ B_q^{\mathrm{path}}=\log_q(q+m-1).
+\]
+In particular their ratio tends to $m=n-1$ as $q\to\infty$.
+\end{proposition}
+\begin{proof}
+For a spectral point with $t=d_F(0,m)>0$, one has $t\le1$ because
+$\Delta_V(q)\succeq E_{0,m}(q)$. The triangle inequality gives
+$\sum_i d_F(i,i+1)\ge t$. Convexity of the exponential therefore gives
+\[
+ F(U_q^{\mathrm{path}})\ge m q^{t/m},\qquad
+ \frac{\log_qF(U_q^{\mathrm{path}})}{\log_qF(T_q^{\mathrm{end}})}
+ \ge\frac1m+\frac{\log_q m}{t}
+ \ge\frac1m+\log_q m.
+\]
+The Euclidean spectral point at equally spaced sites $i/m$ on the unit
+interval has width one, endpoint distance one, and all consecutive
+distances $1/m$; it attains equality. Lemma~\ref{lem:rate} proves the
+rate formula. A cut separating the endpoints has target rank $q$ and
+crosses at least one path edge. A prefix cut crosses exactly one, giving
+source rank $q+m-1$ and the best flattening bound. Finally take
+$q\to\infty$ with $m$ fixed.
+\end{proof}
+
+Thus the universal factor $n-1$ in Theorem~\ref{thm:universal-linear}
+is sharp. The existence of a linear flattening gap by itself already
+has this elementary path explanation; the cycle results supply the
+arbitrary-demand SDP and the fixed-binary-demand separation.
+The cycle all-pairs family has gap asymptotic to $4n/\pi^2$ and
+therefore attains the optimal order in the general bound. The binary-demand
+family also satisfies $D(A)\le B(A)$ for every cut, but its cost is
+asymptotic to $4n/\pi^2$. Thus the exact $(n-1)$-copy guarantee in that
+normalized class has optimal order. The condition $D(A)\le B(A)$ is
+stronger than finite-$q$ flattening rank dominance alone; no such stronger
+universal conclusion is inferred merely from the latter condition.
+
+\section{Relation to prior work and the scope of the contribution}\label{sec:scope}
+The ProveIt collection was inspected at commit
+\texttt{5dc8cd904a263e24703890b7ae6e8a9413951bfc}, including
+\texttt{docs/theorems/RESULTS.md}, the \texttt{web} catalog, and the
+relevant tensor packages \cite{proveit,web,cubical,gap}.
+The existing \emph{Square-root law for switched tensor networks}
+package treats Boolean cubes, proves translation-invariant conversion
+formulas, and develops entropy corrections and cubical rigidity.
+It explicitly asks for analogous sharp comparisons for other graphs.
+Our cycle result allows arbitrary edge budgets and arbitrary pairwise
+demands and reduces the entire leading-rate problem to one exact SDP.
+The rank-two optimum follows from classical polygon majorization;
+the tensor conversion formula, the linear all-pairs flattening gap,
+its fixed-binary-demand version, and the spanning-tree comparison
+are the deductions established here.
+
+Reshetnyak majorization itself is not new, nor is its use in recent
+tensor geometry. Anand's \emph{The Asymptotic Rank of the Five-Cycle
+Tensor} \cite{anand} uses the same geometric majorization input
+(its Theorem 2.5) in a different operational problem: production of
+a five-cycle graph tensor from common diagonals, with asymptotic
+rank exponent $49/12$. Here the source is a direct sum of individual
+cycle wires, the target is an arbitrary wire product, and the conclusion
+is an exact leading conversion rate with a finite convex certificate.
+The five-party star example in \eqref{eq:five} is therefore not a
+claim to reprove or replace the five-cycle asymptotic-rank theorem.
+
+The present theorem is a candidate new consequence relative to the
+inspected sources. A targeted source comparison is not an exhaustive
+proof of worldwide novelty, and the term ``breakthrough'' is not used
+as a mathematical hypothesis or conclusion. The substantive claims are
+the precise formulas, their proofs, the rank-two SDP property, and the
+optimal-order separations in Corollaries~\ref{cor:cutgap}
+and~\ref{cor:binary}.
+
+All fields are covered because the imported spectral theorems have
+that scope. The planar optimization is real and independent of the
+tensor field. The result concerns exact algebraic local restriction;
+over the complex field its stochastic-local-operation interpretation
+does not provide a nonvanishing success probability. It is not a
+deterministic-LOCC or approximate-state conversion theorem. We have
+not formally verified the new proof in Lean, and the operational
+achievability remains nonconstructive through spectral separation.
+The finite-$q$ bounds need not coincide.
+
+\begin{thebibliography}{99}
+\bibitem{euclidean}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors},
+November 24, 2026 edition.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned manuscript and sources}.
+Theorem 1.1; source \texttt{prices.tex}, Lemma
+\texttt{lem:spectral-comparison}; source \texttt{curvature.tex},
+Theorem \texttt{thm:geometry}.
+
+\bibitem{toyoda}
+Tetsu Toyoda, \emph{A non-geodesic analogue of Reshetnyak's majorization
+theorem}, Analysis and Geometry in Metric Spaces \textbf{11} (2023),
+article 20220151.
+\href{https://doi.org/10.1515/agms-2022-0151}{doi:10.1515/agms-2022-0151};
+\href{https://arxiv.org/abs/1907.09067v4}{arXiv:1907.09067v4}.
+Theorems 1.4--1.5.
+
+\bibitem{strassen}
+Volker Strassen, \emph{The asymptotic spectrum of tensors}, Journal
+f\"ur die reine und angewandte Mathematik \textbf{384} (1988), 102--152.
+
+\bibitem{proveit}
+Vladimir Reshetnikov, ProveIt,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems}{theorem collection},
+snapshot inspected December 1, 2026; \texttt{README.md} and
+\texttt{RESULTS.md}.
+
+\bibitem{web}
+ProveIt,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/web}{web theorem catalog},
+including the natural-language statements and formalization scope of
+OpenAI family 379.
+
+\bibitem{cubical}
+ProveIt research package, \emph{The square-root law for switched tensor
+networks: Exact leading conversion rates, entropic corrections, and
+cubical rigidity over every field}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/cubical_tensor_conversion/paper.tex}{Pinned source}.
+
+\bibitem{gap}
+ProveIt research package, \emph{An unbounded gap beyond non-crossing
+tensor spectra: Sharp-order multipartite conversion costs invisible
+to every tripartite coarsening}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/tensor_spectrum_conversion_gap/paper.tex}{Pinned source}.
+
+\bibitem{anand}
+Emile Anand, \emph{The Asymptotic Rank of the Five-Cycle Tensor},
+\href{https://arxiv.org/abs/2611.36285}{arXiv:2611.36285} (2026).
+Theorem 2.5 and the five-cycle asymptotic-rank result.
+\end{thebibliography}
+\end{document}

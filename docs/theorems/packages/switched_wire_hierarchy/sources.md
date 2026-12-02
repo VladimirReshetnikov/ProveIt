@@ -1,0 +1,20 @@
+# Source provenance
+
+Inspected on 2026-12-01 using GitHub repository reads. Main branch links are snapshots that can change. Blob SHA values below identify retrieved file contents where recorded. The user requested that claimed upstream results be taken as correct; this is not an independent certification of those results.
+
+## ProveIt
+
+- [Theorem index directory](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems). Listing included README.md, RESULTS.md, highlights.tex/pdf, packages and web. The top-level README index was scanned for relevant topics; the relevant RESULTS.md sections were read, including `tensor_spectrum_conversion_gap`, `cubical_tensor_conversion` and `asymptotic_sum_formula`. README blob SHA `5adde6aaa55d6ae7cf967aa9f9a114ace4a0f7b0`; RESULTS.md blob SHA `b63a1fa5682a455523ee5ea65e868d865ff73716`.
+- [Web catalog](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md), blob SHA `985b403abcdc6749a166aefe6a974b19fb85d911`. This is a December 1 catalog of Anthropic, OpenAI and AxiomMath results. Read the catalog layout, OpenAI numbered family index, and targeted relevant family 379.
+- [Family 379 README and manuscripts](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its). The family README blob SHA is `92b6cf9ab0e5bd915d630024d9efd9eb649a71a1`; [379.1 statement file](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md), blob SHA `f6a58c284d1bd7de5a938ce2659547c8286bfc15`. Read the relevant theorem statement and surrounding explanation. Did not read all 730 manuscript statement files or all unrelated packets.
+- [An unbounded gap beyond non-crossing tensor spectra](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/tensor_spectrum_conversion_gap/paper.tex), blob SHA `4fa923a12219e3c96ad3ae2eeb9134067c38b5b1`. Relevant prior construction: grid and perfect-matching switch, exact tripartite grouping, and square-root-logarithmic-order separation. Our source is a different (concentrated single-wire) class.
+- [The square-root law for switched tensor networks](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/cubical_tensor_conversion/paper.tex). Relevant prior construction: single-edge switch on Boolean cube, square-root rate via CAT(0) inequality, entropy corrections and rigidity. The path switch in the present note borrows the source architecture, not the cubical rate result. The new proofs do not need its curvature or spectral comparison inputs.
+
+## OpenAI
+
+- [Euclidean geometry in the asymptotic spectrum of tensors](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026). Read README, build directory and `build/intro.tex`, including Theorem 1.1. README blob SHA `be4db1541e858fefe0545a95d303a6dbf0e10ec0`; intro.tex blob SHA `badaa033ae1b8c48848922d57a6ac5d4e6aaebac`.
+- [Pinned theorem statement from the catalog's cited commit](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58). Only the existence of a normalized additive/multiplicative/monotone spectral point with Euclidean wire prices (including the width normalization) is imported. No claim of complete formal verification of the upstream manuscript is made.
+
+## Prior-art check
+
+A limited public web search on tensor restriction, grouping/coarsening, switched cube tensor conversion, and graph-tensor obstructions was conducted. It did not establish the existence of the same extremal profile or uniform harmonic crossover in prior work. This is not an exhaustive literature search or a claim of established priority. The two closest identified repository packets are explicitly compared above and in the manuscript.

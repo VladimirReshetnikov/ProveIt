@@ -1,0 +1,445 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\hypersetup{pdftitle={A sharp coarsening barrier in the asymptotic spectrum of tensors},pdfauthor={Research note},pdfsubject={Tensor restrictions and discrete entropy transport}}
+\setlist{nosep}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\D}{\Delta}
+\newcommand{\len}{\ell}
+\newcommand{\KL}{\mathrm{D}_{\mathrm{KL}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\M}{\mathcal M}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\cmp}{\succeq}
+\newcommand{\OO}{\mathcal O}
+\title{\textbf{A sharp coarsening barrier in the asymptotic spectrum of tensors}\\[5pt]\large Discrete transport, a lattice--continuum phase transition,\\ and growing-order blindness of exact local restrictions}
+\author{Research note}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the Euclidean-price theorem of OpenAI (24 November 2026). We construct explicit switched perfect-matching tensors over every field whose one-copy restrictions succeed after \emph{every} grouping into at most $r$ superparties, but whose ungrouped exact asymptotic conversion cost grows without bound. On the $d$-dimensional even $k$-point product grid, the largest lower bound furnished by its Euclidean spectral point, among such switched matchings, has the sharp order
+\[
+\min\left\{\sqrt{d/b},\ \sqrt{k}(d/b)^{1/4}\right\},\qquad
+b=\min\{d,\lfloor\log_2 r\rfloor\}.
+\]
+The quarter-power term is a discrete-lattice obstruction, proved using a quantile transport estimate with an entropy-dependent discretization error and a converse based on block-sign partitions. In the fine-grid regime $k\asymp\sqrt{d/\log r}$, explicit local routing shows that the \emph{true} amortized exact copy cost is $\Theta(\sqrt{d/\log r})$, not just a lower bound. A partition into $r^{O(1)}$ groups already detects failure, although all partitions into $r$ groups pass. For any fixed prescribed cost, one can take $r$ to grow as a positive power of the number of parties. We also prove an exponential lower bound on the number of matching branches needed to hide a large obstruction. These results extend the tripartite-coarsening construction in ProveIt to a sharp, growing-order hierarchy. The new mathematical arguments are supplied in full; the Euclidean-price theorem is an imported premise.
+\end{abstract}
+
+\section{Setup and main results}
+Let $\F$ be any field. For tensors on the same set of parties write $S\cmp T$ if a product of local linear maps sends $S$ to $T$. Products are partywise Kronecker products, and direct sums are formed in separate blocks at \emph{every} party. For nonzero tensors define
+\begin{equation}\label{eq:cost}
+ c(S,T)=\inf\{m/n:m,n\in\mathbb Z_{>0},\ S^{\otimes m}\cmp T^{\otimes n}\},
+\end{equation}
+with $\inf\varnothing=+\infty$. Repetition of a finite exact restriction makes this the infimum of achievable amortized ratios. Our lower bounds also apply to returned catalysts and subexponential common-diagonal assistance, as specified in Section~\ref{sec:input}.
+
+For an integer $d\ge1$ and an even integer $k\ge2$, set
+\[
+ X=X_{d,k}=\{(i+1/2)/k:0\le i<k\}^{d},\qquad N=k^d,\quad h=N/2.
+\]
+A perfect matching $M$ on $X$ gives a tensor
+\[
+ P_M(q)=\bigotimes_{xy\in M} E_{xy}(q),\qquad
+ E_{xy}(q)=\sum_{a=1}^{q} e_a\otimes e_a,
+\]
+where the wire is at $x,y$ and all other factors of that wire are one-dimensional. Every party of $P_M(q)$ has dimension $q$. Its mean Euclidean wire length is
+\[
+ \len(M)=h^{-1}\sum_{xy\in M}\norm{x-y}_2.
+\]
+The target matching $M_*$ pairs $x$ with $\bar x=\mathbf 1-x$. It has no fixed points since $k$ is even. Write $T_q=P_{M_*}(q)$ and, for a finite nonempty family $\M$ of perfect matchings, write
+\[
+ S_q=\bigoplus_{M\in\M}P_M(q),\quad L=|\M|,\quad B=\max_{M\in\M}\len(M),\quad \len_*=\len(M_*).
+\]
+Repetitions may be counted with multiplicity, or removed. A coloring $\pi:X\to[r]$ merges all parties of each nonempty color class into one superparty. Denote merged tensors by $S_{q,\pi},T_{q,\pi}$. A \emph{quotient signature} records the number of matching edges of each unordered color pair, allowing equal colors. If two matchings have identical signatures, the corresponding merged tensors are locally isomorphic: order the wire factors at each superparty according to their matching partners, identifying the corresponding wire factors, including internal wires. The resulting basis permutation maps one tensor exactly to the other. Thus a branch of $S_q$ with the target signature suffices for one-copy restriction after merging. Grouping a direct sum produces its grouped direct sum up to unused ambient blocks; projecting to or including those blocks gives mutual restrictions.
+
+The main parameters are
+\begin{equation}\label{eq:params}
+ b=\min\{d,\floor{\log_2 r}\},\; A_r=\ln(r(r+1)),\;
+ D_{d,k,r}=\max\left\{\sqrt b,\frac{(bd)^{1/4}}{\sqrt{k}}\right\},
+ \; B_0=\sqrt{2A_r+\frac{2\sqrt{2dA_r}}{k}}.
+\end{equation}
+Throughout $r\ge2$ is an integer; one may assume $r\le N$, since larger values simply allow every partition. The logarithm $\ln$ is natural, and $\log_2$ is base two.
+
+For each placement $X$ the imported Euclidean-price theorem gives a spectral point $F_X$ with prescribed wire values. Define its \emph{effective source length} and \emph{certified copy ratio} by
+\begin{equation}\label{eq:effective}
+ \mathcal E_q(\M)=\frac{W(X)}{h\log_2 q}\log_2 F_X(S_q),\qquad
+ G_q(\M)=\frac{\log_2 F_X(T_q)}{\log_2 F_X(S_q)}
+ =\frac{\len_*}{\mathcal E_q(\M)}.
+\end{equation}
+Here $W(X)$ is the normalized mean width, and the expressions do not depend on which spectral point realizing the Euclidean placement is chosen. Notice that $G_q$ concerns a particular geometric certificate; it is not asserted to be the full conversion cost in arbitrary regimes.
+
+\begin{theorem}[Sharp coarsening phase diagram]\label{thm:phase}
+Assume Euclidean prices. For every field, every $d\ge1$, every even $k\ge2$, and every integer $r\ge2$, let $\mathfrak G_{d,k}(r)$ be the supremum of $G_q(\M)$ over $q\ge2$ and finite nonempty matching families for which $S_{q,\pi}\cmp T_{q,\pi}$ for every coloring into at most $r$ nonempty classes. Then
+\begin{equation}\label{eq:phase}
+ \frac{1}{10}\frac{\sqrt d}{D_{d,k,r}}
+ \ \le\ \mathfrak G_{d,k}(r)\ \le\ 64\frac{\sqrt d}{D_{d,k,r}}.
+\end{equation}
+The lower bound is achieved as an inequality by an explicit family and a single finite alphabet, $q=(4r)^{512d}$. It has $L\le(4r)^N$ and $B\le\min\{\sqrt d,B_0\}$. A branch with exactly the target signature exists for every such coloring. In addition, all compatible-cut spectral tests pass simultaneously as described in Proposition~\ref{prop:compatible}. The upper bound holds even if one assumes only that every grouped Euclidean spectral comparison used in the proof passes at unit rate (in particular if every grouped amortized copy cost is at most one).
+\end{theorem}
+
+The two regimes are sharply different: the ratio is of order $\sqrt{d/b}$ when $k\ge\sqrt{d/b}$, but only of order $\sqrt k(d/b)^{1/4}$ when $k\le\sqrt{d/b}$. In particular, already on the binary cube ($k=2$, $N=2^d$), the obstruction grows like $(d/b)^{1/4}$ as $b=o(d)$; the earlier continuous-grid rounding estimate does not establish this for fixed $k$.
+
+\begin{theorem}[Growing-order blindness with matching operational bounds]\label{thm:operational}
+Let $r\ge2$, $d\ge\ceil{32A_r}$, and choose the even grid size
+\begin{equation}\label{eq:kchoice}
+ k=2\ceil{\tfrac12\sqrt{d/A_r}},\qquad q=(4r)^{512d}.
+\end{equation}
+There is an explicit family $\M$ with $L\le(4r)^N$ such that, over every field:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $S_{q,\pi}\cmp T_{q,\pi}$ exactly for every partition into at most $r$ superparties. Every compatible-cut spectral test also passes.
+\item $S_q^{\otimes 2k}\cmp T_q$ exactly, with no auxiliary catalyst.
+\item Assuming Euclidean prices, the ungrouped conversion cost satisfies
+\begin{equation}\label{eq:costbound}
+ \frac16\sqrt{d/A_r}\ \le\ c(S_q,T_q)\ \le\ 2k\ \le\ 4\sqrt{d/A_r}.
+\end{equation}
+The lower bound survives returned catalysts and subexponential common-diagonal overhead.
+\item Some partition into $2^{\ceil{32A_r}}$ nonempty classes has a Euclidean-certified grouped copy cost of at least $256/255$, so not even unit-rate amortized conversion is possible after that grouping. In particular the smallest number of groups detecting exact failure is strictly greater than $r$ and at most $2^{\ceil{32A_r}}\le 2[r(r+1)]^{32\ln 2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[A positive power of all parties can be merged]\label{cor:poly}
+For every fixed integer $K\ge2$, there are an even integer $k$ and an explicit sequence of $N=k^d$-party pairs of tensors over every field such that $c(S,T)\ge K$, yet every grouping into at most $N^{\eta-o(1)}$ superparties admits a one-copy exact restriction, where $\eta=1/(k^2\ln k)>0$ and one can take $k=12K$. The lower bound assumes Euclidean prices. Alternatively, for any fixed $0<\alpha<1$, one may have $r=2^{\lfloor d^\alpha\rfloor}$ and $c(S,T)=\Theta(d^{(1-\alpha)/2})$.
+\end{corollary}
+
+\begin{theorem}[Necessary branch entropy]\label{thm:branches}
+Let $t=2\floor{r/2}$ and $B\le\sqrt d/4$. If, for every coloring into at most $r$ classes, some branch has the target quotient signature, then, unconditionally,
+\begin{equation}\label{eq:branchsharp}
+ L\ge t^{h/8}=t^{N/16}.
+\end{equation}
+Assuming Euclidean prices, if $d\ge\ceil{32A_r}$ and $q=(4r)^{512d}$, then even the weaker condition of unit-rate grouped spectral comparison for every coloring implies
+\begin{equation}\label{eq:branchfinite}
+ L\ge t^{h/16}=t^{N/32}.
+\end{equation}
+Consequently, in the large-gap regime $d\ge80A_r$ of Theorem~\ref{thm:operational}, the order $\log L=\Theta(N\log r)$ of our switched-matching construction is necessary, not an artifact of enumerating colorings. This necessity is specific to the matching-switch model.
+\end{theorem}
+
+\section{Imported theorem and exact spectral accounting}\label{sec:input}
+The indispensable premise is Theorem 1.1 of \cite{EP}, in the supplied November 24, 2026 edition. We use the following finite-set consequence, taking it as correct as requested.
+\begin{quote}
+For every finite set $Y$ of at least two distinct points in a real Hilbert space and every field, there is a normalized, restriction-monotone semiring homomorphism $F_Y$ on tensors placed at $Y$. It satisfies
+\[
+ W(Y)\log_2 F_Y(E_{uv}(q))=\norm{u-v}_2\log_2 q,
+ \qquad F_Y(\D_Y(R))=R,
+\]
+where $W(Y)=\sqrt{2\pi}\E\max_{y\in Y}\langle g,y\rangle$ with standard Gaussian $g$. Here $\D_Y(R)$ is the tensor sharing one common $R$-valued label at all the sites. Coincident wire ends after grouping are local nonzero vectors and have price zero.
+\end{quote}
+All arguments below that use this theorem are conditional on that supplied result; the manuscript's full existence theorem is not independently verified here. We do not replace the homomorphism by a geometric mean of cut ranks, which would not in general be additive on direct sums.
+
+For any placement $Y$ of the groups of a coloring, multiplicativity on wires and additivity on the matching branches give the exact equality
+\begin{equation}\label{eq:sumprice}
+ W(Y)\log_2 F_Y(S_{q,\pi})
+ =W(Y)\log_2\sum_{M\in\M} q^{h\len_Y(M)/W(Y)},
+\end{equation}
+where $\len_Y(M)$ averages the distances between the sites assigned to the two endpoints of each matching edge. The same expression without the sum gives the target price $h\len_Y(M_*)\log_2 q$. On the original grid $W(X)=d(1-1/k)$: its convex hull is a translate of the axis-aligned box of side length $1-1/k$, and the Gaussian support function separates by coordinates, using $\E|g_1|=\sqrt{2/\pi}$. Also
+\begin{equation}\label{eq:targetlen}
+ \frac{\sqrt d}{2}\le\len_*\le\sqrt d.
+\end{equation}
+Indeed, $\norm{2x-\mathbf 1}_2\ge d^{-1/2}\sum_i |2x_i-1|$, each summand averages exactly $1/2$ over the even grid, and no coordinate difference exceeds one.
+
+Let
+\begin{equation}\label{eq:premium}
+ a=\frac{\log_2 L}{h\log_2 q}.
+\end{equation}
+For the effective length in \eqref{eq:effective}, the sum in \eqref{eq:sumprice} implies
+\begin{equation}\label{eq:sandwich}
+ \max\{B,W(X)a\}\le\mathcal E_q(\M)\le B+W(X)a.
+\end{equation}
+The second term of the lower bound uses $q^{h\len(M)/W(X)}\ge1$. If $S_q^{\otimes m}\otimes C\otimes\D_X(R)\cmp T_q^{\otimes n}\otimes C$ for any nonzero catalyst $C$ on the same parties, apply the homomorphism and cancel $F_X(C)>0$ (any nonzero tensor restricts to the unit). This yields
+\begin{equation}\label{eq:assisted}
+ \frac mn\ge G_q(\M)-\frac{\log_2 R}{n\log_2 F_X(S_q)}.
+\end{equation}
+Thus $c(S_q,T_q)\ge G_q(\M)$; the bound on the limiting ratio is unchanged for arbitrary returned catalysts, even varying with the powers, and $\log_2 R=o(n)$. In the grouped case the same calculation uses that placement's spectral point. For a grouped unit-rate comparison to pass it is necessary that
+\begin{equation}\label{eq:necessary}
+ \max_{M\in\M}\len_Y(M)+W(Y)a\ge\len_Y(M_*).
+\end{equation}
+This necessary condition applies to exact one-copy restrictions, unit amortized cost, and the just-described asymptotically negligible assistance. It is the only spectral inequality needed for the converse arguments.
+
+\section{Discrete entropy transport and universal matching lifts}\label{sec:transport}
+The earlier tripartite-coarsening result \cite{Gap} uses a continuous transport bound followed by grid rounding. The rounding term $\sqrt d/k$ obscures the lattice regime. We instead couple the discrete quantiles directly, retaining the fact that the rounding error occurs only when a step boundary is crossed.
+
+\begin{lemma}[One-dimensional quantile transport]\label{lem:1d}
+Let $u$ be uniform on the $k$ centers of the interval, $p$ any law on them, and $\delta=\TV(p,u)=\frac12\sum_i|p_i-1/k|$. For $U$ uniform on $(0,1)$, couple $Z=F_p^{-1}(U)$ and $Y=F_u^{-1}(U)$ using their quantiles (in grid-coordinate units). Then
+\[
+ \E|Z-Y|\le\delta,\qquad |Z-Y|\le\delta+1/k\ \text{a.s.},\qquad
+ \E|Z-Y|^2\le\delta^2+\delta/k.
+\]
+\end{lemma}
+\begin{proof}
+At every threshold $j/k$ between consecutive centers the two cumulative probabilities differ by at most $\delta$. The common-quantile coupling crosses this threshold with probability equal to the absolute difference of the two cumulative probabilities. Summing over the $k-1$ thresholds and multiplying by their step size $1/k$ proves the first inequality. For the pointwise bound, if $Z=(i+1/2)/k$ then the uniform input $U$ lies between the two neighboring cumulative probabilities of $p$, which are within $\delta$ of $i/k$ and $(i+1)/k$. Hence $|Z-U|\le\delta+1/(2k)$; likewise $|Y-U|\le1/(2k)$. The product of the pointwise bound and the first-moment bound gives the squared estimate.
+\end{proof}
+
+\begin{lemma}[Product-grid transport with a lattice term]\label{lem:transport}
+Let $u_X$ be uniform on $X$ and $p$ any probability distribution there, with natural relative entropy $D=\KL(p\Vert u_X)$. There is a coupling $(Z,Y)$ of $p,u_X$ such that
+\begin{equation}\label{eq:transport}
+ \E\norm{Z-Y}_2^2\le \frac D2+\frac{\sqrt{dD/2}}{k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take independent uniforms $U_1,\ldots,U_d$ in $(0,1)$. Let $Y_i$ be the uniform-grid quantile of $U_i$, and set $Z_i$ recursively to the quantile of the conditional law of coordinate $i$ under $p$, given $Z_{<i}$, at input $U_i$. This has the stated marginals. At a prefix with positive probability let $D_i$ be the conditional relative entropy against the uniform one-coordinate distribution and let $\delta_i$ be the corresponding total variation distance. Pinsker's inequality in natural units gives $\delta_i^2\le D_i/2$. For completeness, apply the log-sum inequality to the set where $p_i$ is at least the reference mass and its complement. The resulting binary divergence, as a function of the first probability with the second fixed, has second derivative $1/t+1/(1-t)\ge4$ and vanishing value and first derivative at equality, proving the claimed bound (endpoint cases follow by continuity). By Lemma~\ref{lem:1d} and independence of $U_i$ from the prefix,
+\[
+ \E\norm{Z-Y}_2^2\le\sum_i\E(\delta_i^2+\delta_i/k).
+\]
+The entropy chain rule gives $\sum_i\E D_i=D$; Cauchy--Schwarz gives $\sum_i\E\delta_i\le\sqrt{dD/2}$. Combine them to obtain \eqref{eq:transport}. Zero-probability prefixes can be assigned arbitrary conditional distributions.
+\end{proof}
+
+\begin{lemma}[Matching equal subsets]\label{lem:matching}
+If $U,V\subset X$ are disjoint, $|U|=|V|=m>0$, their minimum-total-squared-length bipartite matching has mean \emph{squared} length at most
+\begin{equation}\label{eq:pair}
+ 2\ln(N/m)+\frac{2\sqrt{2d\ln(N/m)}}{k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:transport} to the uniform law of each subset, which has divergence $D=\ln(N/m)$. Use the same independent uniforms in both triangular quantile constructions, so that their common comparison variable is the same $Y$. The $L^2$ triangle inequality gives root mean square distance between the two subset variables at most $2\sqrt{D/2+\sqrt{dD/2}/k}$. Squaring yields \eqref{eq:pair}. The coupling is a fractional bipartite matching: its probability matrix times $m$ is doubly stochastic. It is a convex combination of permutation matrices. Indeed the positive support has a perfect matching by Hall's theorem; subtract the smallest entry along it, and repeat after rescaling, eliminating at least one support entry at each iteration. Thus some permutation has mean squared distance no larger than the fractional cost, and the minimum does as well.
+\end{proof}
+
+\begin{proposition}[Every colored matching quotient has a cheap lift]\label{prop:lift}
+For any coloring of $X$ into at most $r$ classes and any perfect matching $M_*$, there is a perfect matching $M$ with identical quotient signature and
+\begin{equation}\label{eq:lift}
+ \len(M)\le\min\{\sqrt d,B_0\}.
+\end{equation}
+The matching can be constructed by at most $r(r+1)/2$ bipartite assignments with rational squared costs.
+\end{proposition}
+\begin{proof}
+Partition the edges of $M_*$ by their unordered color pair, including equal colors. For each of the $s\le r(r+1)/2$ nonempty types orient the edges consistently by color, or lexicographically if both endpoints have the same color. Their left and right endpoint sets $U_j,V_j$ are disjoint, have common cardinality $m_j>0$, and all $2s$ sets partition $X$. Replace this set of $m_j$ edges by a minimum-total-squared-length bipartite matching between $U_j,V_j$. This preserves the entire signature and gives a perfect matching on $X$. With $p_j=m_j/h$ and $D_j=\ln(N/m_j)=\ln2-\ln p_j$, the average squared distance is bounded by
+\begin{align*}
+ \sum_j p_j\left(2D_j+\frac{2\sqrt{2dD_j}}{k}\right)
+ &\le 2(\ln2+H(p))+\frac{2\sqrt{2d(\ln2+H(p))}}{k}\\
+ &\le 2\ln(r(r+1))+\frac{2\sqrt{2d\ln(r(r+1))}}{k}.
+\end{align*}
+Here $H(p)=-\sum_jp_j\ln p_j\le\ln s$, and concavity of the square root was used. The average length is at most its root mean square. Every edge also has length at most the grid diameter, which is at most $\sqrt d$. Squared distances are rational multiples of $1/k^2$, so the assignments can use exact integer costs; use a deterministic ordered scan to break assignment ties if a deterministic family is desired.
+\end{proof}
+
+\subsection{The family and compatible-cut strengthening}
+For every map $X\to[r]$ include the matching from Proposition~\ref{prop:lift}, applied to the antipodal matching. This uses at most $r^N$ branches. Projection onto the selected branch and the local factor permutation after grouping give the exact restriction over every field. No spectral theorem is needed for this assertion.
+
+For comparison with the earlier tripartite result, we may also include the following matchings. For every partition into two or three nonempty classes each of cardinality at most $h$, take an interclass perfect matching of mean length at most $\min\{\sqrt d,B_0\}$. To see existence with the same bound, for two classes the cardinalities are both $h$ and Lemma~\ref{lem:matching} applies. For three classes of sizes $n_1,n_2,n_3$, pair classes $i,j$ using $m_{ij}=n_i+n_j-h\ge0$ edges. These numbers sum to $h$ and give the correct degree $n_i$ at each class. Split the vertices into the corresponding disjoint endpoint sets, and match them as in Proposition~\ref{prop:lift}. Now the number of nonempty types is at most three, so the entropy bound is $\ln6\le A_r$; the same length estimate follows. This adds at most $3^N$ branches. It is exactly the cut-saturation mechanism of \cite{Gap}, here with the improved discrete length estimate.
+
+\begin{proposition}[All compatible cuts pass]\label{prop:compatible}
+For the augmented family, every compatible family of bipartitions of $X$ has a single matching branch that saturates each cut, i.e. crosses it $\min(|A|,N-|A|)$ times for each side $A$. Consequently $F(S_q)\ge F(T_q)$ for every spectral point whose wire metric is a nonnegative linear combination of the cut metrics of some compatible family.
+\end{proposition}
+\begin{proof}
+Two cuts are compatible if at least one of the four intersections of their two sides is empty. For $N=2$ the unique perfect matching saturates every cut, so assume $N\ge4$. Fix one leaf as root and orient every cut by its side not containing the root; these sides are laminar. Arrange the nested subsets and singleton leaves as an inclusion tree, with the whole set at the root of the inclusion hierarchy. Each oriented cut is represented by an edge. A centroid of this tree with unit weights at the leaves has all its incident components of leaf size at most $h$ and is not a weighted leaf (since $N-1>h$): if a component has more than $h$ leaves, move into it, which strictly decreases the sum of distances to leaves, and repeat. Merge component leaf sets whenever their union has size at most $h$. At termination there are two or three parts, since four nonmergeable parts would have total cardinality greater than $2h$. The side of every represented cut not containing the centroid is contained in one part and has size at most $h$. An interclass perfect matching for this partition saturates every such cut. (A component with no leaves can be ignored.)
+
+If $d_F(x,y)=\log_2 F(E_{xy}(2))$ is the stated combination, then $\log_q F(E_{xy}(q))=d_F(x,y)$ by comparison of powers of $q$ and two. For a matching, sum these wire evaluations. Saturation simultaneously maximizes each cut count, so $F(P_M(q))\ge F(T_q)$. Since $P_M(q)$ is a restriction of $S_q$, the assertion follows. In particular the statement includes all flattening ranks. We do not claim that arbitrary spectral points have compatible-cut metrics.
+\end{proof}
+
+Optional routing matchings will be added in Section~\ref{sec:routing}. Even after adding two branches, $L\le r^N+3^N+2\le(4r)^N$ for $r,N\ge2$. In all uses of this family set $q=(4r)^{512d}$; then by \eqref{eq:premium},
+\begin{equation}\label{eq:smallpremium}
+ a\le\frac1{256d},\qquad W(X)a\le\frac1{256}.
+\end{equation}
+
+\section{A converse by block-sign partitions}\label{sec:converse}
+We now show that the two terms in the transport estimate are both needed. This is a converse for arbitrary matching families, not just for the construction in Section~\ref{sec:transport}.
+
+\begin{lemma}[Moments of block sums]\label{lem:moments}
+Let $s\ge1$, and let $Y$ be the sum of $s$ independent centered uniform grid coordinates. Write $\sigma^2=(k^2-1)/(12k^2)$ for the variance of one coordinate. Then
+\[
+ \tfrac14\le\sigma\le\tfrac1{\sqrt{12}},\qquad
+ \E Y^2=s\sigma^2,\qquad \E Y^4\le4s^2\sigma^4,\qquad
+ \E|Y|\ge\tfrac12\sigma\sqrt{s}.
+\]
+\end{lemma}
+\begin{proof}
+The variance follows from the finite arithmetic progression. A single centered coordinate has absolute value at most $1/2$, so its fourth moment is at most $\sigma^2/4\le4\sigma^4$. Expanding the fourth moment of the sum (all odd contributions vanish) gives at most $4s\sigma^4+3s(s-1)\sigma^4\le4s^2\sigma^4$. Finally H\"older interpolation gives $\E Y^2\le(\E|Y|)^{2/3}(\E Y^4)^{1/3}$, and rearrangement proves the last assertion.
+\end{proof}
+
+For any integer $1\le b\le d$, take $b$ disjoint coordinate blocks $I_j$ each of size $s$, where $s$ is the largest odd integer at most $d/b$. Then $bs\le d$ and $s\ge d/(3b)$. Define
+\begin{equation}\label{eq:blockcolor}
+ Y_j(x)=\sum_{i\in I_j}(x_i-1/2),\qquad
+ \pi_b(x)_j=\mathbf 1_{\{Y_j(x)>0\}}.
+\end{equation}
+No block sum vanishes: in units of $1/(2k)$ it is a sum of an odd number of odd integers. Each binary color occurs, and $\pi_b(\bar x)=\mathbf1-\pi_b(x)$. Put the $2^b$ merged parties at the cube vertices $\{0,1\}^b$. Its width is $b$, and the mean target distance is $\sqrt b$.
+
+\begin{lemma}[Robust geometric cost of almost complementary colors]\label{lem:robust}
+For a perfect matching $M$, let $\ell_b(M)$ be its mean length after the grouping \eqref{eq:blockcolor} and this cube placement. If
+\[
+ \ell_b(M)\ge (1-\varepsilon)\sqrt b,\qquad 0\le\varepsilon\le1/32,
+\]
+then
+\begin{equation}\label{eq:robust}
+ \len(M)\ge\max\left\{\frac{\sqrt b}{8},\ \frac{(bd)^{1/4}}{16\sqrt k}\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $m(x)$ be the partner of vertex $x$ in $M$, and $J_j(x)=1$ if $\pi_b(x)_j\ne\pi_b(m(x))_j$ and zero otherwise. Average over a uniform vertex $x$ (equivalently over a uniformly oriented matching edge). Put $Z(x)=\sum_j J_j(x)|Y_j(x)|$. Jensen's inequality applied to $\sqrt{\sum_jJ_j(x)}$ shows $\E_x\sum_j J_j(x)\ge(1-\varepsilon)^2b\ge(1-2\varepsilon)b$. Averaging over $(x,j)$ and using Cauchy--Schwarz and Lemma~\ref{lem:moments},
+\begin{align*}
+ \E_x Z(x)&\ge b\sigma\sqrt s\left(\tfrac12-\sqrt{2\varepsilon}\right)
+ \ge\tfrac14 b\sigma\sqrt s,\\
+ \E_x Z(x)^2&\le b\sum_j\E_x Y_j(x)^2=b^2s\sigma^2.
+\end{align*}
+If signs differ in a block, the $\ell_1$ length of the edge on that block is at least $|Y_j(x)|+|Y_j(m(x))|$. Thus its total $\ell_1$ length on the selected coordinates is at least $Z(x)+Z(m(x))$. Cauchy--Schwarz over the $bs$ coordinates gives
+\[
+ \len(M)\ge\frac{2\E Z}{\sqrt{bs}}\ge\frac{\sigma\sqrt b}{2}\ge\frac{\sqrt b}{8}.
+\]
+Each coordinate difference is an integer multiple of $1/k$, so its square is at least its absolute value divided by $k$. Hence the squared Euclidean edge length is at least $(Z(x)+Z(m(x)))/k$. Use $\sqrt{u+v}\ge(\sqrt u+\sqrt v)/\sqrt2$ and H\"older interpolation $\E Z\le(\E\sqrt Z)^{2/3}(\E Z^2)^{1/3}$ to obtain
+\begin{align*}
+ \len(M)&\ge\sqrt{2/k}\,\E\sqrt Z\ge
+ \sqrt{2/k}\frac{(\E Z)^{3/2}}{(\E Z^2)^{1/2}}\\
+ &\ge\frac{\sqrt2}{8\sqrt k}\sqrt{b\sigma\sqrt s}
+ \ge\frac{\sqrt2}{16\,3^{1/4}}\frac{(bd)^{1/4}}{\sqrt k}
+ \ge\frac{(bd)^{1/4}}{16\sqrt k}.
+\end{align*}
+The use of the lattice step, not a continuous rounding bound, gives the second term.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:phase}]
+Use $b=\min(d,\lfloor\log_2 r\rfloor)$, so this grouping has at most $r$ classes. By \eqref{eq:necessary} there is a branch with
+\[
+ \ell_b(M)\ge\sqrt b-ba=(1-\sqrt b\,a)\sqrt b.
+\]
+If $\sqrt b\,a\le1/32$, Lemma~\ref{lem:robust} implies $B\ge D_{d,k,r}/16$, and \eqref{eq:sandwich} bounds the effective length from below by $B$. Otherwise
+\[
+ \mathcal E_q(\M)\ge W(X)a\ge(d/2)a>\frac{d}{64\sqrt b}\ge\frac{\sqrt d}{64}\ge\frac{D_{d,k,r}}{64}.
+\]
+In both cases $\mathcal E_q(\M)\ge D_{d,k,r}/64$. Equation \eqref{eq:targetlen} proves the upper bound. In particular this proof needs only the grouped spectral comparison, not an exact grouped local map.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:phase}]
+Use the augmented family of Section~\ref{sec:transport} and alphabet $q$ there. If $r\ge2^d$, then $b=d$ and $D_{d,k,r}=\sqrt d$, and we have $B\le\sqrt d$. Otherwise $b=\lfloor\log_2 r\rfloor\ge1$ and $r(r+1)\le 2^{2(b+1)}$, so $A_r\le 2(b+1)\ln 2\le 4b\ln 2<3b$. Consequently
+\[
+ B^2\le B_0^2\le 6b+\frac{2\sqrt{6db}}{k}\le 11D_{d,k,r}^2.
+\]
+In either case $\mathcal E_q(\M)\le B+1/256\le4D_{d,k,r}$, using $D_{d,k,r}\ge1$. With \eqref{eq:targetlen} this gives even $G_q\ge\sqrt d/(8D_{d,k,r})$, hence the stated $1/10$ bound. Proposition~\ref{prop:lift} proves the grouped restrictions, Proposition~\ref{prop:compatible} the compatible-cut claim.
+\end{proof}
+
+\begin{remark}[A purely combinatorial minimax consequence]
+Even without Euclidean prices, the worst, over all colorings with at most $r$ classes, of the minimum mean length of a matching with the target quotient signature is $\Theta(D_{d,k,r})$. The upper bound is Proposition~\ref{prop:lift} (and the diameter bound when $r\ge2^d$); the lower bound follows by choosing the block-sign partition, because an exact signature forces every edge to join complementary colors, so Lemma~\ref{lem:robust} applies with $\varepsilon=0$. This isolates the new transport phenomenon from the spectral premise. Theorem~\ref{thm:phase} is stronger: it allows arbitrary matching families and spectral unit-rate comparisons, including the direct-sum premium at every finite alphabet.
+\end{remark}
+
+\section{Sharp true copy cost and detection threshold}\label{sec:routing}
+In the parameter regime of Theorem~\ref{thm:operational}, $\sqrt{d/A_r}\ge\sqrt{32}>2$, so
+\begin{equation}\label{eq:kbound}
+ \sqrt{d/A_r}\le k\le2\sqrt{d/A_r},\qquad B_0^2\le(2+2\sqrt2)A_r<5A_r.
+\end{equation}
+Here we add two explicit matching branches, following the parallel reversal mechanism in \cite{Gap}. We reproduce the routing argument to make the operational bound self-contained.
+
+On the one-coordinate index set $\{0,\ldots,k-1\}$ let
+\[
+ p=(0\ 1)(2\ 3)\cdots(k-2\ k-1),\quad
+ v=(1\ 2)(3\ 4)\cdots(k-3\ k-2),
+\]
+where $v$ fixes $0,k-1$. Apply $p^{\times d}$ at odd stages and $v^{\times d}$ at even stages for $k$ stages. The first involution is a perfect matching. The second fixes only the corner vectors with all coordinates in $\{0,k-1\}$; complete its moving edges to a perfect matching by pairing those corners via the first coordinate. These completion edges are never used by the permutation. All moving edges have length at most $\sqrt d/k$, and completion edges have length less than one. Since $\sqrt d/k\le\sqrt{A_r}$ and $B_0\ge\sqrt{2A_r}>1$, both extra branches satisfy the existing length bound $B\le B_0$. They also obey the diameter bound.
+
+\begin{lemma}[Parallel reversal and exact routing]\label{lem:routing}
+The $k$ stages compose to $x\mapsto\bar x$. Two copies of the matching tensor at each stage suffice to restrict exactly to $T_q$, over any field.
+\end{lemma}
+\begin{proof}
+In one coordinate, a particle starting at an even index $i$ moves right for $k-1-i$ steps, stays at $k-1$ on the next even stage, and moves left for the remaining $i$ stages, ending at $k-1-i$. A particle starting at an odd $i$ moves left for $i$ steps, stays at zero on the following even stage, and moves right for the remaining $k-1-i$ stages, with the same endpoint. Apply this independently in all coordinates. Select one starting vertex from every antipodal pair and follow its trajectory, dropping stationary steps. Positions of the $h$ trajectories before each stage are distinct, since each stage is a permutation; at most two trajectories traverse any one transposition at that stage. Two independent copies of that matching supply disjoint wire factors for these traversals. Factors belonging to distinct stages are independent as well. Along each path equate consecutive wire labels by local linear maps at intermediate vertices and retain the free label at its two endpoints. This is a product of local maps, including when several paths meet at a vertex or a trajectory revisits a vertex: distinct incidences use distinct factors. Fix unused wires to one basis label at both ends. Each surviving endpoint assignment has exactly one consistent assignment of the path labels, hence no field-dependent multiplicity. The output is precisely the product of the target wires.
+\end{proof}
+
+Because both stage matching tensors occur as branches, each selected copy is obtained from a copy of $S_q$ by local projection. This proves $S_q^{\otimes2k}\cmp T_q$. By \eqref{eq:smallpremium}, \eqref{eq:kbound}, and \eqref{eq:targetlen},
+\[
+ c(S_q,T_q)\ge G_q(\M)\ge\frac{\sqrt d}{2(\sqrt{5A_r}+1/256)}\ge\frac16\sqrt{d/A_r}.
+\]
+Together with the routing and \eqref{eq:assisted}, this proves (i)--(iii) of Theorem~\ref{thm:operational}.
+
+To prove (iv), take $j=\ceil{32A_r}\le d$. Color by the sign of each of the first $j$ centered coordinates (one-coordinate blocks, with all remaining coordinates ignored). For this coloring the target mean coarse length is $\sqrt j$. If some matching has mean coarse length at least $(1-1/128)\sqrt j$, apply the proof of Lemma~\ref{lem:robust} using $s=1$ and the exact expectation $\E|x_i-1/2|=1/4$. It yields
+\[
+ \len(M)\ge2\left(\tfrac14-\sigma\sqrt{2/128}\right)\sqrt j
+ \ge\left(\tfrac12-\tfrac1{4\sqrt{12}}\right)\sqrt j
+ >\tfrac25\sqrt j\ge\tfrac25\sqrt{32A_r}>\sqrt{5A_r}.
+\]
+This contradicts $B\le B_0<\sqrt{5A_r}$. Therefore every branch has coarse mean less than $(1-1/128)\sqrt j$. In the grouped sum formula the additional premium divided by the target length is $\sqrt j\,a\le\sqrt j/(256d)\le1/256$. It follows that $\log F(S_{q,\pi})/\log F(T_{q,\pi})\le255/256$, as asserted. Every color is nonempty. Because all smaller groupings up to $r$ pass exactly, this establishes a quantitative hierarchy rather than merely an isolated failure.
+
+\begin{proof}[Proof of Corollary~\ref{cor:poly}]
+For fixed $K$ set $k=12K$ (even) and $r=\lfloor\exp(d/k^2)\rfloor$ for all sufficiently large integers $d$. Then $A_r=(2+o(1))d/k^2$, so $\sqrt{d/A_r}\le k\le2\sqrt{d/A_r}$ for large $d$ and $d\ge32A_r$ since $k\ge24$. The proof of Theorem~\ref{thm:operational} only uses these inequalities, not the precise rounding formula for $k$. Thus it applies directly at this fixed grid size. In particular its lower bound is $(1+o(1))k/(6\sqrt2)>K$, while $\ln r=(1+o(1))d/k^2$ and $\ln N=d\ln k$. This gives $r=N^{\eta-o(1)}$ (or $N^{\eta+o(1)}$, with the floor rounding downward). For the second assertion choose the grid size by \eqref{eq:kchoice} and note $A_r=\Theta(d^\alpha)$, so \eqref{eq:costbound} gives the claimed rate. In that regime $\ln N=\Theta(d\ln d)$, and equivalently the cost is $\Theta((\ln N/\ln\ln N)^{(1-\alpha)/2})$ while $r=\exp(\Theta((\ln N/\ln\ln N)^\alpha))$.
+\end{proof}
+
+\section{Why exponentially many branches are necessary}\label{sec:branches}
+The construction's branch count is large. We next show that in this model and in the large-gap regime, its exponential order cannot be avoided, even when exact signature matching is not required.
+
+Fix $t=2\lfloor r/2\rfloor\ge2$, and a palette of $t$ colors with a fixed-point-free involution $u\mapsto u^*$. Orient each edge of $M_*$ once and color its first endpoint arbitrarily, its second endpoint by the complementary color. There are exactly $t^h$ such labeled colorings, possibly with unused colors. Every target edge is complementary. Call an edge of $M$ \emph{good} for this coloring if its endpoint colors are complementary.
+
+\begin{lemma}[Counting the compatible colorings of a matching]\label{lem:colorcount}
+The multigraph union of two perfect matchings $M,M_*$ is a disjoint union of alternating even cycles, counting a shared edge as a doubled edge cycle. Let $c_M$ be the number of cycles and $u_M$ the number of shared edges. Then
+\begin{equation}\label{eq:cycles}
+ c_M\le\tfrac12(h+u_M),\qquad h-c_M\ge\frac{h(\len_*-\len(M))}{2\sqrt d}.
+\end{equation}
+Exactly $t^{c_M}$ of the above colorings make every edge of $M$ good. More generally, the number with at most $e$ bad edges is bounded by
+\begin{equation}\label{eq:approxcount}
+ t^{c_M+e}\sum_{i=0}^e\binom hi.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A nontrivial alternating cycle contains at least two target edges, proving the first inequality. The total length of the target edges not shared by $M$ is at most $(h-u_M)\sqrt d$, while the sum of lengths of shared edges is no larger than the sum for $M$. This proves the second inequality. On an alternating cycle, good edges of both matchings require colors to alternate between one color and its complement. This is consistent because the cycle is even, with exactly $t$ choices. For the approximate count, collapse each target edge to a variable specifying the color at its first endpoint. Source edges impose equality or complement constraints between these variables (possibly loops). There are $c_M$ connected components. Deleting $i$ constraints creates at most $i$ additional components, each with at most $t$ assignments after one variable is fixed. For any choice of $i\le e$ deleted constraints the number of assignments is thus at most $t^{c_M+i}$. Sum over the possible choices to obtain \eqref{eq:approxcount}.
+\end{proof}
+
+\begin{proof}[Proof of the unconditional part of Theorem~\ref{thm:branches}]
+If $B\le\sqrt d/4$, then by \eqref{eq:targetlen} and \eqref{eq:cycles}, $c_M\le7h/8$ for every branch. Exact target signature forces all source edges to be good for each of our $t^h$ colorings. One branch can cover at most $t^{7h/8}$ colorings. Since all are covered, $L\ge t^{h/8}$.
+\end{proof}
+
+\begin{proof}[Proof of the finite-alphabet part of Theorem~\ref{thm:branches}]
+Place the colors at the vertices $\pm e_j$ of the $t/2$-dimensional unit cross-polytope so that complement means antipode. Only the used colors are included in the placement; at least two are used. Its width is at most
+\[
+ \sqrt{2\pi}\E\max_{1\le i\le t}\langle g,v_i\rangle\le\sqrt{4\pi\ln t}<4\sqrt{\ln t}.
+\]
+The Gaussian maximum bound follows from Jensen and $\E e^{\lambda\langle g,v_i\rangle}=e^{\lambda^2/2}$, minimizing $\ln(t)/\lambda+\lambda/2$. Good edges have length two, all others have length at most $\sqrt2$. The target has mean length two. If the grouped spectral comparison passes, \eqref{eq:necessary} forces some branch with bad-edge fraction at most
+\begin{equation}\label{eq:badfraction}
+ \delta=\frac{4\sqrt{\ln t}\,\log_2 L}{(2-\sqrt2)h\log_2 q}.
+\end{equation}
+If $\log_2 L\ge h\log_2 t$, we are done. Otherwise, since $q=(4r)^{512d}$ and $2-\sqrt2>1/2$, we get $\delta<\sqrt{\ln t}/(64d)$. By $d\ge32A_r\ge64\ln r$ and $t\le r$ this is at most $1/(4096\sqrt{\ln2})<1/1024$.
+
+Let $\delta_0=1/1024$. In \eqref{eq:approxcount} use $e=\lfloor\delta_0h\rfloor$ and $c_M\le7h/8$. The standard binomial entropy inequality $\sum_{i\le\delta_0h}\binom hi\le2^{h H_2(\delta_0)}$ follows by summing Bernoulli probabilities with parameter $\delta_0$; each term's factor $\delta_0^i(1-\delta_0)^{h-i}$ is at least $2^{-hH_2(\delta_0)}$ for such $i$. Here $H_2(z)=-z\log_2 z-(1-z)\log_2(1-z)$. We have $H_2(\delta_0)\le(\ln 1024+1)/(1024\ln2)<1/32$. A union bound over the branches gives
+\begin{align*}
+ t^h&\le L\,t^{(7/8+\delta_0)h}2^{hH_2(\delta_0)},\\
+ \log_2 L&\ge h\big[(1/8-\delta_0)\log_2 t-H_2(\delta_0)\big]
+ \ge \tfrac{h}{16}\log_2 t,
+\end{align*}
+using $\log_2 t\ge1$. This proves \eqref{eq:branchfinite}. In the regime $d\ge80A_r$, the constructed family's length bound $B<\sqrt{5A_r}\le\sqrt d/4$ meets the hypothesis. Since $t\ge r-1$ (and $t=2$ when $r=2$), its branch entropy and the upper bound $\log_2 L\le N\log_2(4r)$ have the same order.
+\end{proof}
+
+\section{Illustrative scales, scope, and research directions}
+\subsection{Examples of the parameter hierarchy}
+The following table uses the explicit parameters of Theorem~\ref{thm:operational}. The entries are computed from the displayed formulas, not by constructing the exponentially large tensors. It reports a certified lower bound (rounded down to two decimals) $\sqrt d/[2(B_0+1/256)]$, upper bound $2k$, and the logarithms of the party count and alphabet. The number of allowed groups is $r=2^u$.
+\begin{center}
+\input{table.tex}
+\end{center}
+These numerical choices are illustrative. The theorem is an asymptotic result, and no efficiency in the number of branches or local tensor dimensions is claimed. The alphabet is finite and explicit but large. The input family is specified by exact assignments rather than a listing of all its coefficients.
+
+\subsection{Novelty and precise dependencies}
+The ProveIt theorem index, its \texttt{web} catalog and the Euclidean geometry family 379 \cite{Catalog} were inspected through GitHub at the pinned revisions listed below; in particular the main Euclidean-price statement and the earlier local tensor-conversion packages \cite{Gap,Cube} were examined. The earlier matching result gives a tripartite grouping guarantee and a growing fine-grid gap; the cubical result gives exact rates for a different switch resource. Neither of the inspected statements gives the sharp general-grid coarsening parameter $b$, the discrete transport term with its matching converse, the polynomial-order grouping guarantee, the finite-alphabet detection hierarchy, or the color-counting necessity of $\Theta(N\log r)$ switch entropy established here. These are proposed new consequences of the supplied results; a targeted public literature search is not a proof of priority. No claim is made that a named longstanding open problem has been resolved.
+
+The matching lift, cut-saturation extension, exact routing, lattice minimax result, and exact-signature branch lower bound are unconditional elementary arguments (with standard Hall's theorem, H\"older, and basic entropy inequalities). The spectral lower bounds, finite-alphabet spectral converse, detection threshold, and weaker-hypothesis branch lower bound use \cite{EP}. We do not assume the stronger companion matrix-multiplication exponent claim, nor the full CAT(0) extension or any unproved identification of the whole spectrum with Euclidean points. The true cost is sharply bounded in the adaptive fine-grid regime; the quarter-power theorem for fixed coarse $k$ is a sharp statement about the prescribed Euclidean certificate, \emph{not} a claim about the entire asymptotic spectrum or optimal conversion rate there. No Lean proof of the new results is asserted. The provided finite checks illustrate the exact combinatorial steps and transport estimates, but do not replace the proofs.
+
+\subsection{Further research questions}
+\begin{enumerate}
+\item Determine the true conversion rate in the lattice regime $k\ll\sqrt{d/\log r}$. Does a non-Euclidean spectral point certify a stronger obstruction than the sharp Euclidean one? Can routing be improved beyond coordinate blocks?
+\item Establish the leading constants in the minimax quotient-lifting problem. For fine grids and fixed $r$, which colorings maximize minimal matching length? For growing $r$, are product block-sign partitions asymptotically extremal?
+\item Can a compressed or hierarchical switch tensor achieve the same local-coarsening blindness with substantially smaller local dimensions? The branch-counting theorem rules this out only for the explicit direct sum of perfect-matching branches, not for arbitrary tensor resources.
+\item Generalize the quotient method from pair wires to shared labels on hyperedges, where Euclidean prices involve mean widths rather than just distances. Is there a comparable coarsening phase diagram for uniform hypergraphs?
+\item Find sharper universal coarsening tests for general placed tensors and compare them with non-crossing functionals and all higher-order spectral points.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{EP} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026 edition, Theorem 1.1 and Section 2.\quad
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned source directory}.
+\bibitem{Gap} ProveIt theorem package, \emph{An unbounded gap beyond non-crossing tensor spectra: Sharp-order multipartite conversion costs invisible to every tripartite coarsening},\quad
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/packages/tensor_spectrum_conversion_gap}{Pinned source directory}.
+\bibitem{Cube} ProveIt theorem package, \emph{The square-root law for switched tensor networks: Exact leading conversion rates, entropic corrections, and cubical rigidity over every field},\quad
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/packages/cubical_tensor_conversion}{Pinned source directory}.
+\bibitem{Catalog} ProveIt, \emph{Theorems and web theorem catalog}, snapshot inspected December 1, 2026,\quad
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems}{Theorem index};\quad
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{Web family 379}.
+\end{thebibliography}
+\end{document}

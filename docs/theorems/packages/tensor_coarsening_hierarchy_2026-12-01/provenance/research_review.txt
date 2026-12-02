@@ -1,0 +1,169 @@
+RESEARCH PROVENANCE AND NOVELTY REVIEW
+Growing-group tensor conversion hierarchy
+Reviewed against the final paper.tex, December 1, 2026
+
+1. Precise predecessor and resolved question
+
+The closest predecessor is ProveIt's package "An unbounded gap beyond
+non-crossing tensor spectra: Sharp-order multipartite conversion costs
+invisible to every tripartite coarsening", at the pinned source:
+
+https://github.com/VladimirReshetnikov/ProveIt/blob/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/tensor_spectrum_conversion_gap/paper.tex
+
+Its main theorem gives exact one-copy conversion after every grouping
+into at most three superparties, despite a growing ungrouped copy cost.
+The closing research question (iv) asks:
+
+"Can one hide the obstruction from all r-party coarsenings for fixed r>3?"
+
+The present main theorem answers that source-relative question and gives
+a uniform quantitative extension in which r grows with the auxiliary
+dimension. The prior three-party degree argument is replaced by matching
+the entire table of wire multiplicities between groups, including edges
+internal to a group. This gives a within-group factor permutation sending
+the selected source matching tensor exactly to the target.
+
+The optimized final parameters are
+
+  ell = ln(r+1), D = d/ell >= 16, d >= 32,
+  k = 2 ceil(sqrt(D)/2), N = k^d,
+  b = ceil(d log_2(r+1)), q = 2^b, L = r^N + 2.
+
+The main bounds are
+
+  sqrt(D)/10 <= c(S,T) <= 3 sqrt(D),
+
+with an explicit finite restriction S^(2k) >= T. The entropy bound gives
+mean source-matching length at most 3 sqrt(ell), and the same optimized
+grid makes the adjacent-swap routing cost O(sqrt(D)). These are the final
+parameters; no larger unoptimized grid is assumed in this review.
+
+2. Imported theorem and dependence
+
+The sole deep input for the main separation and the coherent-source
+converse is the finite-set Euclidean spectral-point theorem, Theorem 1.1
+of OpenAI's November 24, 2026 manuscript:
+
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex
+
+For distinct Euclidean sites X, this supplies a restriction-monotone,
+multiplicative, direct-sum-additive spectral point with wire values
+q^(distance/W(X)) and full diagonal values q. It is accepted under the
+user's explicit assumption, not independently proved by the new paper
+or its finite verification program.
+
+The exact grouped conversions, table-preserving matching construction,
+routing upper bound, and sign-partition matching extremizer are proved
+by the paper's elementary algebraic, combinatorial, and analytic
+arguments. The entropy-transport lemma and adjacent-swap routing develop
+tools already present in the predecessor, and are appropriately credited.
+Their proofs are reproduced. The paper does not require a matrix
+multiplication exponent formula, a spectral sufficiency theorem, or the
+external interpolation paper as an additional assumption.
+
+The requested web subdirectory was inspected, especially OpenAI family
+379, which indexes the Euclidean theorem and its companion applications:
+
+https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its
+
+3. What the finite-alphabet converse establishes
+
+The coherent-source converse permits any direct sum U of L perfect-
+matching tensors with a common alphabet q >= 2 on the specified grid.
+If U converts to the antipodal target after grouping by the first t
+coordinate halves, some source matching has mean original-grid length
+at least
+
+  sqrt(t)/2 - (2t/h) log_q L,       h = N/2.
+
+The grouped local maps may combine source blocks. No assumption is made
+that one block itself supplies the grouped restriction. Spectral
+additivity on the grouped direct sum, including the removal of unused
+mixed-tag slots, is therefore an essential step.
+
+With the main theorem's alphabet and the size budget L' <= (r+1)^N,
+taking t=floor(log_2 r) forces one matching's mean length to be at least
+sqrt(t)/4. Consequently the original-grid Euclidean witness ratio is
+at most 4 sqrt(d/t). This proves sharp order for that specified witness
+within the stated matching-direct-sum and size budgets.
+
+It does not give a universal upper bound on the true conversion cost of
+all possible sources. Other tensors, different size budgets, or different
+spectral points are not ruled out from exhibiting larger gaps. The
+constants 1/10 and 3 are explicit bounds, not optimal constants.
+
+The unconditional prescribed-table theorem has a separate sharpness
+claim: the coloring by t coordinate halves has minimum compatible
+matching mean length exactly sqrt(t)/2. The half-grid translation attains
+it. This exact matching extremizer should not be confused with an exact
+global tensor-conversion constant.
+
+4. Comparison with neighboring packages
+
+The cubical_tensor_conversion package proves leading rates, entropy
+corrections, and geometric rigidity for a source switching among
+individual cube edges. It already gives an unbounded gap over individual
+flattening bounds. The present source switches among perfect matchings,
+passes all allowed grouped conversion tests, and supplies the coherent
+finite-alphabet converse. No "first flattening gap" claim is warranted.
+
+The asymptotic_sum_formula package concerns three-party matrix
+multiplication, direct-sum spectral formulas, and algebra/group
+consequences. It does not provide the growing-party hierarchy here.
+
+The predecessor also proves simultaneous maximal saturation of arbitrary
+compatible cut families. The new source preserves the target's group-
+pair tables instead. The final paper correctly avoids claiming that
+the predecessor's maximal-saturation property follows automatically.
+
+5. External literature and the limit of the novelty claim
+
+The targeted audit checked Vrana and Zuiddam's primary paper:
+
+  The asymptotic spectrum of tensors is connected,
+  arXiv:2611.34664v1, submitted November 25, 2026.
+  https://arxiv.org/abs/2611.34664
+  https://arxiv.org/html/2611.34664v1
+
+Its interpolation, merging, and non-crossing functional results provide
+relevant context. Targeted searches concerning tensor coarsenings,
+multipartite grouping, conversion costs, and the asymptotic spectrum did
+not locate the same quantitative growing-r theorem. This is a limited
+source and literature comparison, not exhaustive proof of priority.
+
+The accurate conclusion is a proved extension relative to the stated
+Euclidean-price input, resolving an explicit question in the supplied
+collection. No external field-wide novelty guarantee, independently
+certified breakthrough, or resolution of a longstanding named conjecture
+is established by this review.
+
+6. Operational and verification boundaries
+
+Coarsening merges all original parties into groups; it is not a partial
+trace, a marginal, or a test on only r original sites. The grouped source
+is proved to convert to the grouped target; equivalence or two-way
+indistinguishability is not claimed.
+
+Restrictions are exact products of local linear maps over any field.
+There is no deterministic-LOCC claim or norm-approximation theorem.
+Returned catalysts are exact, nonzero, and may have arbitrary dimension.
+The paper also explains additional catalyst-only parties. Subexponential
+diagonal assistance is measured with each constructed pair S,T fixed in
+the tensor-power limit.
+
+A certificate for any explicitly requested grouping is computable in
+polynomial time in the explicit grid size and input bit parameters.
+The complete source nevertheless contains r^N+2 blocks, with local
+dimension Lq versus q for the target. This is not a polynomial-size full
+tensor construction or a lower bound against arbitrary algorithms.
+
+The finite verification program checks incidence tables, local factor
+permutations, binary coefficients, assignment optimality certificates,
+routing paths, sign extremizers, and numerical parameter inequalities.
+It is not a formal proof of the general theorem or imported input.
+No compiled Lean formalization is claimed.
+
+Review conclusion: the final paper preserves these distinctions and
+uses the optimized grid consistently. No remaining provenance or scope
+concern was identified in this review.
+

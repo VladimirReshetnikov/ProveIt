@@ -1,0 +1,292 @@
+{
+  "status": "all checks passed",
+  "python_dependencies": "standard library only",
+  "exhaustive_four_vertex_checks": {
+    "grid": [
+      2,
+      2
+    ],
+    "targets": 3,
+    "cases_by_r": {
+      "1": 3,
+      "2": 48,
+      "3": 243
+    },
+    "cases": 294
+  },
+  "randomized_and_structured_matching_checks": {
+    "seed": 20261201,
+    "grids": [
+      {
+        "dimension": 2,
+        "side_count": 4,
+        "vertices": 16,
+        "cases": 100
+      },
+      {
+        "dimension": 3,
+        "side_count": 2,
+        "vertices": 8,
+        "cases": 60
+      },
+      {
+        "dimension": 3,
+        "side_count": 4,
+        "vertices": 64,
+        "cases": 60
+      },
+      {
+        "dimension": 4,
+        "side_count": 2,
+        "vertices": 16,
+        "cases": 60
+      },
+      {
+        "dimension": 4,
+        "side_count": 4,
+        "vertices": 256,
+        "cases": 20
+      }
+    ],
+    "cases": 300
+  },
+  "routing_checks": [
+    {
+      "dimension": 1,
+      "side_count": 2,
+      "vertices": 2,
+      "stages": 2,
+      "source_copies": 4,
+      "target_paths": 1,
+      "maximum_edge_congestion": 1,
+      "used_wire_copies": 1
+    },
+    {
+      "dimension": 1,
+      "side_count": 4,
+      "vertices": 4,
+      "stages": 4,
+      "source_copies": 8,
+      "target_paths": 2,
+      "maximum_edge_congestion": 2,
+      "used_wire_copies": 6
+    },
+    {
+      "dimension": 1,
+      "side_count": 6,
+      "vertices": 6,
+      "stages": 6,
+      "source_copies": 12,
+      "target_paths": 3,
+      "maximum_edge_congestion": 2,
+      "used_wire_copies": 15
+    },
+    {
+      "dimension": 2,
+      "side_count": 2,
+      "vertices": 4,
+      "stages": 2,
+      "source_copies": 4,
+      "target_paths": 2,
+      "maximum_edge_congestion": 1,
+      "used_wire_copies": 2
+    },
+    {
+      "dimension": 2,
+      "side_count": 4,
+      "vertices": 16,
+      "stages": 4,
+      "source_copies": 8,
+      "target_paths": 8,
+      "maximum_edge_congestion": 2,
+      "used_wire_copies": 28
+    },
+    {
+      "dimension": 2,
+      "side_count": 6,
+      "vertices": 36,
+      "stages": 6,
+      "source_copies": 12,
+      "target_paths": 18,
+      "maximum_edge_congestion": 2,
+      "used_wire_copies": 102
+    },
+    {
+      "dimension": 3,
+      "side_count": 2,
+      "vertices": 8,
+      "stages": 2,
+      "source_copies": 4,
+      "target_paths": 4,
+      "maximum_edge_congestion": 1,
+      "used_wire_copies": 4
+    },
+    {
+      "dimension": 3,
+      "side_count": 4,
+      "vertices": 64,
+      "stages": 4,
+      "source_copies": 8,
+      "target_paths": 32,
+      "maximum_edge_congestion": 2,
+      "used_wire_copies": 120
+    },
+    {
+      "dimension": 3,
+      "side_count": 6,
+      "vertices": 216,
+      "stages": 6,
+      "source_copies": 12,
+      "target_paths": 108,
+      "maximum_edge_congestion": 2,
+      "used_wire_copies": 636
+    }
+  ],
+  "parameter_checks": {
+    "cases": 77,
+    "checks": [
+      "t is exactly ceil(log2(r))",
+      "r(r+1) <= 6^t",
+      "k is the smallest even integer at least sqrt(d/t)",
+      "2k <= 4sqrt(d/t)",
+      "the exact one-coordinate antipodal absolute mean is 1/2"
+    ],
+    "sample_cases": [
+      {
+        "r": 2,
+        "t": 1,
+        "d": 4,
+        "k": 2
+      },
+      {
+        "r": 2,
+        "t": 1,
+        "d": 5,
+        "k": 4
+      },
+      {
+        "r": 2,
+        "t": 1,
+        "d": 8,
+        "k": 4
+      },
+      {
+        "r": 2,
+        "t": 1,
+        "d": 9,
+        "k": 4
+      },
+      {
+        "r": 2,
+        "t": 1,
+        "d": 16,
+        "k": 4
+      },
+      {
+        "r": 2,
+        "t": 1,
+        "d": 25,
+        "k": 6
+      },
+      {
+        "r": 2,
+        "t": 1,
+        "d": 36,
+        "k": 6
+      }
+    ]
+  },
+  "sharpness_checks": {
+    "seed": 20261202,
+    "random_matchings": 108,
+    "exact_coordinate_inequalities": 216,
+    "coarse_energy_inequalities": 216,
+    "combined_fine_coarse_inequalities": 216,
+    "complementary_orthant_profile_matchings": 18,
+    "exact_half_period_equality_matchings": 18,
+    "minimum_scaled_coordinate_slack": 0,
+    "minimum_energy_slack": 0.0,
+    "minimum_combined_slack": 0.0,
+    "minimum_profile_mean_slack": 0.0,
+    "scope": "Coordinate inequalities and equality examples use exact integers; square-root inequalities are floating-point diagnostics."
+  },
+  "balanced_coloring_count_checks": {
+    "cases": 6,
+    "balanced_colorings_enumerated": 3360,
+    "compatible_colorings_enumerated": 180,
+    "compatibility": "Every fixed matching edge joins colors paired by c -> c xor 1.",
+    "formula": "2^h h! / (a!)^(r/2), with h=N/2 and a=N/r",
+    "rows": [
+      {
+        "vertices": 4,
+        "colors": 2,
+        "class_size": 2,
+        "balanced_colorings_enumerated": 6,
+        "compatible_colorings_enumerated": 4,
+        "formula": 4
+      },
+      {
+        "vertices": 4,
+        "colors": 4,
+        "class_size": 1,
+        "balanced_colorings_enumerated": 24,
+        "compatible_colorings_enumerated": 8,
+        "formula": 8
+      },
+      {
+        "vertices": 6,
+        "colors": 2,
+        "class_size": 3,
+        "balanced_colorings_enumerated": 20,
+        "compatible_colorings_enumerated": 8,
+        "formula": 8
+      },
+      {
+        "vertices": 6,
+        "colors": 6,
+        "class_size": 1,
+        "balanced_colorings_enumerated": 720,
+        "compatible_colorings_enumerated": 48,
+        "formula": 48
+      },
+      {
+        "vertices": 8,
+        "colors": 2,
+        "class_size": 4,
+        "balanced_colorings_enumerated": 70,
+        "compatible_colorings_enumerated": 16,
+        "formula": 16
+      },
+      {
+        "vertices": 8,
+        "colors": 4,
+        "class_size": 2,
+        "balanced_colorings_enumerated": 2520,
+        "compatible_colorings_enumerated": 96,
+        "formula": 96
+      }
+    ]
+  },
+  "statistics": {
+    "assignment_problems": 2461,
+    "assignment_dual_certificates": 2461,
+    "largest_assignment_order": 128,
+    "matching_cases": 594,
+    "exact_factor_permutations": 594,
+    "binary_tensor_entry_checks": 4704,
+    "minimum_mean_length_bound_slack": 1.384516803702,
+    "minimum_pair_rms_bound_slack": 1.030963413109,
+    "maximum_mean_length_bound_ratio": 0.271951045472
+  },
+  "scope": [
+    "Exact integer primal-dual certificates verify every solved assignment.",
+    "Exact group-preserving factor permutations verify matching-tensor isomorphisms.",
+    "All 16 binary entries are checked in every exhaustive four-vertex case.",
+    "Routing reversal and doubled edge congestion are checked exactly.",
+    "Balanced-coloring counts are verified by full exact enumeration in six cases.",
+    "Coordinate displacement lower bounds and half-period equality examples are checked exactly.",
+    "Mean-length and RMS bounds are finite floating-point diagnostics.",
+    "These checks do not prove the infinite-family theorem, Euclidean prices, or border monotonicity.",
+    "The full direct-sum source tensor is never materialized."
+  ]
+}

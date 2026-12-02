@@ -1,0 +1,596 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,aliascnt}
+\usepackage{graphicx,booktabs,array,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={Universal under Every Coarse View},pdfauthor={Research note prepared for Vladimir Reshetnikov},pdfsubject={Tensor conversion, coarse grouping, Euclidean spectral prices}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Universal tensor sources under coarse grouping}
+\fancyhead[R]{\small December 1, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}\aliascntresetthe{corollary}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}\aliascntresetthe{proposition}
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}\aliascntresetthe{lemma}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}\aliascntresetthe{definition}
+\newaliascnt{remark}{theorem}
+\theoremstyle{remark}\newtheorem{remark}[remark]{Remark}\aliascntresetthe{remark}
+\crefname{corollary}{corollary}{corollaries}\Crefname{corollary}{Corollary}{Corollaries}
+\crefname{proposition}{proposition}{propositions}\Crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{lemma}{lemmas}\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{definition}{definition}{definitions}\Crefname{definition}{Definition}{Definitions}
+\crefname{remark}{remark}{remarks}\Crefname{remark}{Remark}{Remarks}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\cE}{c_{\mathrm{ex}}}
+\newcommand{\cA}{c_{\mathrm{ab}}}
+\newcommand{\restr}{\succeq}
+\newcommand{\brest}{\succeq_{\mathrm b}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\coarse}[1]{\mathcal G_{#1}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\rank}{rank}
+\title{Universal under Every Coarse View\\[3pt]
+\large Quantitative obstructions to tensor conversion,\\
+an exact spectral optimum, and the size of universal matching libraries}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Using the accepted Euclidean-price theorem for the asymptotic spectrum of tensors, we construct one tensor that can simulate every perfect-matching tensor whenever its parties are merged into at most $r$ groups. Nevertheless, an explicit matching target requires $\Theta(\sqrt{d/\log r})$ copies of the source on a suitable $d$-dimensional grid. The lower bound allows algebraic border restriction, arbitrary exactly returned catalysts, and subexponential common-diagonal assistance; the upper bound uses exact maps over the original field. Thus every fixed number of groups misses unbounded conversion costs. More strongly, for every prescribed factor $A$, all groupings into $N^{\delta_A}$ groups can pass while the true cost exceeds $A$, for some fixed $\delta_A>0$. This answers the fixed-$r$ and border questions posed in the catalog's earlier three-group construction.
+
+We also solve an exact optimization problem for the Euclidean certificate: passing one orthant grouping forces a sharp minimum price, even if many direct-sum components cooperate. This proves the optimal order of the dependence on $r$ within the stated geometric method. Finally, a counting theorem determines the exponential order of the number of components needed for universality witnessed by a single matching component. All additional arguments are proved here. The archive includes a deterministic finite verifier with exact assignment certificates; it does not include a Lean formalization or a claim of certified literature-wide priority.
+\end{abstract}
+
+\section{Results and their meaning}\label{sec:results}
+
+A matching tensor describes independent shared labels: every party is paired with one other party, and the two ends of each pair carry the same $q$-valued label. Distinct pairs have independent labels. A local tensor transformation lets each party apply a linear map to its own factor. Merging parties into groups gives each group more freedom, because one linear map may then act jointly on all factors inside the group.
+
+The result below exhibits a strong failure of inference from such merged views. The source is fixed before either the grouping or the matching target is chosen. Every permitted grouping admits the desired conversion, but global conversion can still be expensive. The maps witnessing the grouped conversions are allowed to depend on the grouping and target.
+
+Throughout, logarithms written $\ln$ are natural, and $\log_2$ has base two. Put
+\[
+ X_{d,k}=\left\{\frac{i+1/2}{k}:0\le i<k\right\}^{d},\qquad
+ N=k^d,\qquad h=N/2,
+\]
+where $k\ge2$ is even. For a perfect matching $M$ on $X=X_{d,k}$, let
+\[
+ P_M(q)=\bigotimes_{\{x,y\}\in M}
+       \left(\sum_{j=1}^q e_j^{(x)}\otimes e_j^{(y)}\right),
+ \qquad
+ \len(M)=\sum_{\{x,y\}\in M}\norm{x-y}_2.
+\]
+Tensor products are regrouped partywise. Let $M_*$ be the reflection matching $x\leftrightarrow\mathbf1-x$, and set
+\[
+ T=P_{M_*}(q),\quad
+ W=d(1-1/k),\quad \mu=\len(M_*)/h,\quad
+ C_{d,k,r}=\sqrt{2\ln(r(r+1))}+\frac{\sqrt d}{k}.
+\]
+We write $A\restr B$ if $B$ is a local-linear image of $A$. The notation $A\brest B$ means that $B$ lies in the Zariski closure of those images, in fixed output spaces over an algebraically closed field. A grouping $\pi$ is a partition of the party set; $\coarse\pi$ merges its blocks.
+
+\begin{theorem}[Universal source and finite conversion obstruction]\label{thm:finite}
+Let $d\ge1$, let $k\ge2$ be even, and let $r,q\ge2$ be integers. There is an explicitly specified list $\mathcal M$ of perfect matchings on $X_{d,k}$, with repetitions permitted, such that
+\[
+ L=|\mathcal M|\le r^{2N}+2,\qquad
+ S=\bigoplus_{M\in\mathcal M}P_M(q)
+\]
+has the following properties over every field $\F$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textbf{Universality after grouping.} For every perfect matching $M$ and every partition $\pi$ into at most $r$ nonempty groups,
+\[
+                 \coarse\pi(S)\restr\coarse\pi(P_M(q)).
+\]
+In fact, one component $P_{M'}(q)$ of $S$ becomes isomorphic to $P_M(q)$ after grouping, by permutations of the original factors within each group.
+\item \textbf{Exact global upper bound.} $S^{\otimes 2k}\restr T$, using maps with entries zero or one over $\F$.
+\item \textbf{Finite lower bound with assistance.} Assume the Euclidean-price input in \cref{thm:EP}. Let $K$ be an algebraic closure of $\F$, let $Z$ be any nonzero tensor on the same parties over $K$, and let $m\ge0$, $n\ge1$, $R\ge1$ be integers. If
+\begin{equation}\label{eq:conversion}
+ S_K^{\otimes m}\otimes Z\otimes\Delta_X(R)
+       \brest T_K^{\otimes n}\otimes Z,
+\end{equation}
+then
+\begin{equation}\label{eq:finite}
+ m\left(C_{d,k,r}+\frac{W\log_2 L}{h\log_2 q}\right)
+       +\frac{W\log_2 R}{h\log_2 q}\ \ge\ n\mu.
+\end{equation}
+Here $\Delta_X(R)=\sum_{j=1}^R\bigotimes_{x\in X}e_j$ shares one common label among all parties. The same catalyst $Z$ is returned in \eqref{eq:conversion}; its dimension is unrestricted.
+\end{enumerate}
+The mean length of every source matching is at most $C_{d,k,r}$, and $\mu\ge\sqrt d/2$. The source has local dimension $Lq$ at each original party, while each target matching has local dimension $q$.
+\end{theorem}
+
+The following parameter choice makes the tradeoff uniform and avoids an unspecified large-alphabet limit.
+
+\begin{corollary}[Quantitative obstruction at growing arity]\label{cor:main}
+For integers $r\ge2$ and $d\ge4t$, where $t=\lceil\log_2r\rceil$, set
+\begin{equation}\label{eq:parameters}
+ \alpha=\sqrt{d/t},\qquad
+ k=2\left\lceil\alpha/2\right\rceil,\qquad
+ N=k^d,\qquad q=(2r)^{4d}.
+\end{equation}
+The tensors in \cref{thm:finite} satisfy
+\begin{equation}\label{eq:maincost}
+ \boxed{\quad
+  \frac18\sqrt{\frac d{\lceil\log_2r\rceil}}
+  \ \le\ \cA(S,T)\ \le\ \cE(S,T)
+  \ \le\ 2k\ \le\ 4\sqrt{\frac d{\lceil\log_2r\rceil}}.
+ \quad}
+\end{equation}
+Here $\cE$ is the asymptotic number of source copies per target copy under exact restrictions over $\F$. The smaller cost $\cA$ allows border restriction over $K$, arbitrary exactly returned catalysts depending on the number of target copies, and assistance $\Delta_X(R_n)$ with $\log_2R_n=o(n)$. Every grouping into at most $r$ parties still admits the one-copy conversions of \cref{thm:finite}(i).
+\end{corollary}
+
+The two bounds in \eqref{eq:maincost} have the same order; their constants are not asserted to be optimal. Nor is an exact leading coefficient for the true conversion cost determined.
+
+\begin{corollary}[Polynomially many groups can miss any prescribed factor]\label{cor:polynomial}
+Fix an even integer $k\ge2$. For each integer $u\ge1$, take
+\[
+ r=2^u,\qquad d=u k^2,\qquad N=k^{u k^2},\qquad
+\delta_k=\frac1{k^2\log_2 k},\qquad q=(2r)^{4d}.
+\]
+Use the tensors $S,T$ of \cref{cor:main}. Then $r=N^{\delta_k}$ exactly, every grouping into at most $N^{\delta_k}$ groups admits all matching targets from one source copy, and
+\[
+                  k/8\le\cA(S,T)\le\cE(S,T)\le2k.
+\]
+Consequently, for every $A>0$, choosing an even $k>8A$ gives infinitely many party counts for which all these grouped conversions exist but the true global cost exceeds $A$. The positive exponent $\delta_k$ depends on $A$.
+\end{corollary}
+
+Two further results strengthen the interpretation. \Cref{thm:sharp} determines the \emph{exact} smallest fine-grid Euclidean price among switched matching sources that pass one particular orthant grouping. It implies that the $\sqrt{d/\log r}$ order of our geometric certificate cannot be improved for this grid and class of sources. \Cref{thm:count} proves that a universal matching library witnessed by individual components needs exponentially many components, of order $\exp(\Theta(N\log r))$ in the stated regime.
+
+\section{Inputs, scope, and asymptotic costs}\label{sec:input}
+
+\subsection{The accepted spectral theorem}
+
+A spectral point $F$ on tensors with a fixed finite set of at least two parties is nonnegative, normalized by $F(0)=0$, $F(1)=1$, additive on direct sums, multiplicative on partywise tensor products, and monotone under restriction. Ordinary sums in fixed output spaces satisfy
+\begin{equation}\label{eq:sum}
+ F(A_1+\cdots+A_b)\le\sum_{j=1}^bF(A_j),
+\end{equation}
+because block-addition maps send the direct sum to the ordinary sum. A nonzero scalar multiplier does not change $F$. Every nonzero tensor restricts to $1$ by selecting a nonzero coordinate and rescaling, so $F(A)\ge1$ for $A\ne0$.
+
+\begin{theorem}[Accepted input: Euclidean prices \cite{EP}]\label{thm:EP}
+For every field and every finite set $Y$ of distinct Euclidean points with positive diameter, there is a spectral point $F_Y$ satisfying
+\[
+ F_Y(E_{xy}(q))=q^{\norm{x-y}_2/W(Y)},\qquad
+ F_Y(\Delta_Y(q))=q,
+\]
+where a wire has one-dimensional factors at unused sites, and
+\[
+              W(Y)=\sqrt{2\pi}\,\E\max_{y\in Y}\langle g,y\rangle
+\]
+for a standard Gaussian $g$ in the affine span after a translation. Equivalently, $H_Y(A)=W(Y)\log_2F_Y(A)$ is an additive price on tensor products, and a $q$-valued wire costs its Euclidean length times $\log_2q$.
+\end{theorem}
+
+Only this finite-dimensional part of the cited theorem is used. No assertion about the full Hilbert-space extension, circuit lower bounds, or the matrix-multiplication exponent is needed. The input is accepted as requested. We prove every additional lemma used in the construction, apart from standard finite-dimensional linear algebra and elementary probability facts explained where they enter.
+
+For a matching tensor and a direct sum of such tensors, the input gives exact evaluations:
+\begin{equation}\label{eq:evaluations}
+ F_Y(P_M(q))=q^{\len_Y(M)/W(Y)},\qquad
+ F_Y\left(\bigoplus_M P_M(q)\right)
+          =\sum_M q^{\len_Y(M)/W(Y)}.
+\end{equation}
+These formulas use one spectral point simultaneously. An average of logarithmic flattening ranks would not justify the direct-sum identity.
+
+\subsection{Costs and the role of grouping}
+
+Define $a_n=\min\{m:S^{\otimes m}\restr T^{\otimes n}\}$. The upper construction makes $a_n$ finite. Since $a_{n+n'}\le a_n+a_{n'}$, the limit
+\[
+                  \cE(S,T)=\lim_{n\to\infty}a_n/n
+                           =\inf_{n\ge1}a_n/n
+\]
+exists by the elementary subadditivity lemma. To define $\cA$, take the infimum of $\liminf m_n/n$ over conversions \eqref{eq:conversion} with arbitrary nonzero $Z_n$ and $\log R_n=o(n)$. Grid, alphabet, and tensors are fixed in this $n\to\infty$ limit. Exact conversions are allowed in the latter model, so $\cA\le\cE$.
+
+This is an algebraic conversion model. It places no norm or success-probability constraint on local maps. Over $\mathbb C$, it should therefore not be identified with deterministic LOCC conversion. Border restriction is algebraic closure in fixed spaces; it is not approximate return of a changing catalyst.
+
+If every grouped restriction exists, then every quantity monotone under those grouped restrictions compares in the permitted direction. This includes all spectral tests at that arity. It does not say that arbitrary algorithms inspecting the complete coefficient descriptions of grouped tensors cannot recover information about the original tensor.
+
+\section{Matching prescribed color profiles at low geometric cost}\label{sec:transport}
+
+The key construction replaces a target matching by a short matching without changing which groups its edges join. Unlike the degree argument for three groups in \cite{Gap}, it works with any number of groups and preserves their full edge-count profile.
+
+\subsection{A dimension-free coupling estimate}
+
+Partition $[0,1]^d$ into the $N$ grid cells centered at $X$. For nonempty $A\subset X$, let $\nu_A$ be uniform measure on the union of its cells, and let $\lambda$ be uniform measure on the cube. Direct calculation gives
+\begin{equation}\label{eq:cellentropy}
+                         \KL(\nu_A\Vert\lambda)=\ln(N/|A|).
+\end{equation}
+
+\begin{lemma}[Entropy controls displacement]\label{lem:transport}
+If $p$ is a probability density on $[0,1]^d$ with relative entropy $D$ against uniform measure, there is a coupling $(Z,U)$ with $Z\sim p$, $U\sim\lambda$, and
+\[
+                         \E\norm{Z-U}_2^2\le D/2.
+\]
+Moreover, $Z$ can be obtained as a measurable triangular function of $U$.
+\end{lemma}
+\begin{proof}
+In one dimension let $G$ be the cumulative distribution function and let $\eps=\TV(p,1)$. The definition of total variation gives $|G(x)-x|\le\eps$. Thus the quantile map $Q$ obeys $|Q(u)-u|\le\eps$ for almost every $u\in(0,1)$.
+
+For completeness, $D\ge2\eps^2$ follows by splitting the interval into the set where $p\ge1$ and its complement and applying the log-sum inequality. The resulting binary relative entropy has, as a function of its first probability, zero value and derivative at the reference probability, and second derivative $1/v+1/(1-v)\ge4$. Integrating this second-derivative bound gives the claimed inequality. Consequently $\E|Q(U)-U|^2\le D/2$.
+
+In dimension $d$, start with independent uniform $U_1,\ldots,U_d$. Generate $Z_1$ using the first marginal quantile; after $Z_1,\ldots,Z_{i-1}$ have been generated, use the conditional quantile of the $i$th coordinate evaluated at $U_i$. Induction gives the desired joint law. The one-dimensional bound conditional on the preceding coordinates, followed by summation, gives
+\[
+ \E\norm{Z-U}_2^2
+ \le\frac12\sum_i\E\KL(p_{i\mid Z_{<i}}\Vert\lambda_1)
+ =\frac12\KL(p\Vert\lambda).
+\]
+The last equality is the entropy chain rule, obtained by expanding the logarithm of the product of conditional densities. Null exceptional prefixes can be assigned arbitrary quantiles. In our application all densities arise from finite cell unions.
+\end{proof}
+
+\begin{lemma}[Pairing two equal subsets]\label{lem:pair}
+Let $A,B\subset X$ be disjoint with $|A|=|B|=m>0$. A bijection minimizing the sum of squared Euclidean distances has root mean square distance, and hence mean distance, at most
+\begin{equation}\label{eq:pair}
+                       \sqrt{2\ln(N/m)}+\sqrt d/k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the same uniform vector in the triangular couplings of \cref{lem:transport} for $\nu_A$ and $\nu_B$. By the triangle inequality in $L^2$, their coupled points have root mean square separation at most $2\sqrt{\ln(N/m)/2}$. Rounding both points to their cell centers adds at most $\sqrt d/k$. The rounded marginals are uniform on $A$ and $B$.
+
+Multiplying the joint probability matrix by $m$ gives a doubly stochastic matrix. Such a matrix is a convex combination of permutation matrices: its positive support has a perfect matching by Hall's counting condition; subtract a positive multiple of that matching and repeat. At least one positive entry vanishes at each step, so the procedure terminates. Some permutation in the combination has squared cost no larger than the coupling average. A minimizing permutation does at least as well. This proves \eqref{eq:pair}. Squared distances are rational multiples of $1/k^2$, so the minimizing assignment is a finite exact computation.
+\end{proof}
+
+\begin{proposition}[Short realization of every color profile]\label{prop:profile}
+Fix a coloring $\sigma:X\to[r]$ and any target perfect matching $M$. There is a perfect matching $M'$ with exactly the same numbers of edges of every unordered color type $\{a,b\}$, including $a=b$, such that
+\begin{equation}\label{eq:profilecost}
+                  \len(M')/h\le C_{d,k,r}.
+\end{equation}
+The two matching tensors become isomorphic after grouping by $\sigma$.
+\end{proposition}
+\begin{proof}
+Let $m_{ab}$ be the target's number of edges of type $\{a,b\}$, $a\le b$. Allocate, within each color class, disjoint sets of endpoints of the required sizes. For $a<b$ the two endpoint sets have cardinality $m_{ab}$. For $a=b$, split its allocated $2m_{aa}$ vertices into two equal sets. Apply \cref{lem:pair} independently to each nonempty type. The resulting edges form a perfect matching with the required profile.
+
+There are at most $K=r(r+1)/2$ nonempty types. Write $p_j=m_j/h$ for their proportions. Jensen's inequality for the square root and the entropy bound $-\sum p_j\ln p_j\le\ln K$ give
+\begin{align*}
+ \len(M')/h
+ &\le\sum_jp_j\sqrt{2\ln(N/m_j)}+\sqrt d/k\\
+ &\le\sqrt{2\left(\ln2-\sum_jp_j\ln p_j\right)}+\sqrt d/k\\
+ &\le\sqrt{2\ln(r(r+1))}+\sqrt d/k.
+\end{align*}
+The entropy bound itself follows from nonnegativity of relative entropy against the uniform distribution on the $K$ types.
+
+To obtain the tensor isomorphism, biject the source edges of each type with target edges of that type. Match their endpoints within the corresponding color classes, choosing an orientation for internal edges. Every vertex occurs once, so these endpoint correspondences are permutations inside the groups. The induced permutations of their $q$-dimensional factors send one matching tensor exactly to the other.
+\end{proof}
+
+\begin{remark}[Sharp order of the entropy term]\label{rem:profilesharp}
+Let $s=\lfloor\log_2r\rfloor\le d$ and color the grid by its first $s$ lower/upper coordinate halves. A matching with the reflection target's color profile crosses every one of those $s$ midpoint cuts at every edge. For each coordinate, the mean displacement is exactly $1/2$, because the coordinate means in the two halves are $1/4$ and $3/4$. Since $\|v\|_2\ge\sum_{i\le s}|v_i|/\sqrt s$, its mean length is at least $\sqrt s/2$. Thus the $\sqrt{\log r}$ term in \eqref{eq:profilecost} is necessary in order when the mesh term is no larger. \Cref{thm:sharp} will extend this idea to sources whose components may cooperate.
+\end{remark}
+
+\section{One source for all groupings and targets}\label{sec:source}
+
+Here is a deterministic finite specification of $\mathcal M$. Order the grid lexicographically. Enumerate pairs of functions $\sigma,\tau:X\to[r]$, and put
+\[
+                  A_{ab}=\{x:\sigma(x)=a,\ \tau(x)=b\}.
+\]
+Keep a pair precisely when $|A_{ab}|=|A_{ba}|$ for every $a<b$ and each $|A_{aa}|$ is even. Match $A_{ab}$ with $A_{ba}$ by a minimum squared-cost assignment. Split $A_{aa}$ into its first and last halves in lexicographic order and match those halves in the same way. Break assignment ties deterministically, for example by lexicographic order. Include the resulting perfect matching, retaining duplicates if desired. Finally include the two routing matchings described in \cref{sec:routing}.
+
+There are at most $r^{2N}$ pairs of functions, hence at most $r^{2N}+2$ listed matchings. The proof of \cref{prop:profile} bounds all the enumerated matchings by $hC_{d,k,r}$.
+
+Given an arbitrary target matching $M$ and grouping coloring $\sigma$, define $\tau(x)=\sigma(M(x))$, where $M(x)$ denotes the partner of $x$. This pair of functions is valid. Its prescribed endpoint blocks have exactly the target's color-pair counts. Therefore its listed matching becomes isomorphic to the target after grouping. Projection onto this direct-sum component, followed by the within-group factor permutation, proves \cref{thm:finite}(i). Empty colors cause no difficulty, so the construction covers every partition with at most $r$ nonempty blocks.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/matching_example.pdf}
+\caption{A finite illustration of profile-preserving replacement. Colors denote groups. The short matching and the reflection target have identical edge counts between every pair of groups, including internal edges; permutations within the groups identify their tensors. This low-dimensional example illustrates the construction, not a quantitative asymptotic separation.}
+\label{fig:matching}
+\end{figure}
+
+\section{Exact routing with a matching number of source copies}\label{sec:routing}
+
+On $\{0,\ldots,k-1\}$ define the involutions
+\[
+ a=(0\ 1)(2\ 3)\cdots(k-2\ k-1),\qquad
+ b=(1\ 2)(3\ 4)\cdots(k-3\ k-2).
+\]
+The second fixes the two endpoints. Apply $a$ simultaneously in all coordinates at odd stages and $b$ simultaneously in all coordinates at even stages, for $k$ stages in total. The nontrivial transpositions of $a^{\times d}$ form a perfect matching $M_A$. The fixed points of $b^{\times d}$ are exactly the $2^d$ corner index vectors. Pair these corners by switching their first coordinate from $0$ to $k-1$ or conversely; this completes the other transpositions to a perfect matching $M_B$.
+
+Every moving edge has length at most $\sqrt d/k$, and each added corner edge has length $(k-1)/k<1$. These two mean-length bounds are below $C_{d,k,r}$, since $r\ge2$. Thus the added matchings respect the estimate used in \cref{thm:finite}.
+
+\begin{lemma}[Parallel reversal]\label{lem:reverse}
+The composition of the $k$ stages sends each index vector $(i_1,\ldots,i_d)$ to $(k-1-i_1,\ldots,k-1-i_d)$.
+\end{lemma}
+\begin{proof}
+Consider one coordinate. A token starting at even $i$ moves right for $k-1-i$ stages, waits once at $k-1$, and then moves left for the remaining $i$ stages. A token starting at odd $i$ moves left for $i$ stages, waits once at $0$, and moves right for the remaining $k-i-1$ stages. Both finish at $k-1-i$. The coordinatewise product gives the assertion. The extra corner edges in $M_B$ are not used when a stage fixes a corner.
+\end{proof}
+
+Choose one initial endpoint from each of the $h$ reflection pairs and follow its trajectory through these stages. At each stage all occupied positions are distinct. A transposition can therefore carry at most two trajectories, one from each endpoint. Two independent wire copies of the stage's matching suffice for these traversals. Wires used at different stages belong to different factors.
+
+An edge-disjoint collection of such paths converts to the desired target wires by local maps: at each internal occurrence of a path, require equality of the two incident wire labels; at its endpoints retain the label. At a vertex shared by different paths, the conditions act on separate tensor factors. Fix unused wire labels to one chosen basis vector. For every retained label there is exactly one consistent assignment along a path, so no field-characteristic-dependent factor appears. If a trajectory revisits a vertex, its separate occurrences can be handled on their separate factors, or loops can be removed.
+
+There are $k$ stages and two copies per stage. Project each of $2k$ copies of $S$ to the required $M_A$ or $M_B$ component. The path maps then give $S^{\otimes2k}\restr T$, proving \cref{thm:finite}(ii).
+
+\section{Spectral obstruction, border restriction, and catalysts}\label{sec:lower}
+
+\subsection{Algebraic closure of spectral inequalities}
+
+\begin{lemma}[Border monotonicity]\label{lem:border}
+Over an algebraically closed field, every spectral point is monotone under border restriction in fixed finite-dimensional output spaces.
+\end{lemma}
+\begin{proof}
+Fix a source $A$ and output tensor space $V$ of dimension $D$. Let $\mathcal O$ be the set of all local-linear images of $A$ in $V$, and suppose $B\in\overline{\mathcal O}^{\mathrm{Zar}}$. Zero cases are immediate, so assume $D\ge1$ and $A,B\ne0$.
+
+For each integer $\ell\ge1$, the polynomial map $v_\ell:X\mapsto X^{\otimes\ell}$ has coordinate functions that are monomials of degree $\ell$ in $D$ variables. Its image spans a space of dimension at most
+\[
+                         M_\ell=\binom{D+\ell-1}{D-1}.
+\]
+If a linear functional annihilates every $v_\ell(X)$ with $X\in\mathcal O$, its composition with $v_\ell$ is a polynomial vanishing on $\mathcal O$, hence also at $B$. Finite-dimensional linear duality therefore implies
+\[
+ B^{\otimes\ell}\in\spanop\{X^{\otimes\ell}:X\in\mathcal O\}.
+\]
+Select a spanning subfamily of at most $M_\ell$ elements. Each term in the resulting linear combination is a restriction of $A^{\otimes\ell}$ after absorbing its scalar coefficient in one party. Regroup the tensor copies partywise and apply \eqref{eq:sum}:
+\[
+                  F(B)^\ell\le M_\ell F(A)^\ell.
+\]
+For fixed $D$, $M_\ell^{1/\ell}\to1$, proving $F(B)\le F(A)$. Counting monomials uses neither polarization nor division by $\ell!$, so the proof is valid in positive characteristic as well.
+\end{proof}
+
+This proof is useful for the field boundary: we may evaluate Euclidean prices over an algebraic closure of any starting field. The exact upper construction still works over the original field. If a catalyst occurs, include it in the fixed source and output tensors before applying the lemma. Its dimension can be arbitrarily large; it is fixed during this particular $\ell\to\infty$ argument.
+
+\subsection{Evaluating the grid and the reflection target}
+
+The convex hull of $X_{d,k}$ is a translated cube with side $1-1/k$. Its Gaussian support function separates by coordinates. Since $\E\max(g_i,0)=1/\sqrt{2\pi}$,
+\begin{equation}\label{eq:width}
+                         W(X_{d,k})=d(1-1/k)=W.
+\end{equation}
+For a uniform grid point $U$,
+\[
+ \mu=\E\norm{2U-\mathbf1}_2
+ \ge\frac1{\sqrt d}\sum_{i=1}^d\E|2U_i-1|
+ =\frac{\sqrt d}{2}.
+\]
+The last identity holds for every even $k$: the two half-grids have coordinate means $1/4$ and $3/4$.
+
+Using \eqref{eq:evaluations} at the grid,
+\begin{equation}\label{eq:sourceprice}
+ F_X(S)\le Lq^{hC_{d,k,r}/W},\qquad
+ F_X(T)=q^{h\mu/W},\qquad F_X(\Delta_X(R))=R.
+\end{equation}
+For a nonzero catalyst $Z$, $F_X(Z)\ge1$, so it is positive and cancels from the multiplicative inequality furnished by \cref{lem:border}. Taking logarithms in \eqref{eq:conversion} and using \eqref{eq:sourceprice} gives \eqref{eq:finite}. This completes \cref{thm:finite}.
+
+\subsection{Uniform constants and assistance cost}
+
+For \eqref{eq:parameters}, $k\ge\sqrt{d/t}$ and $r\le2^t$. Since $t\ge1$,
+\[
+ r(r+1)\le(3/2)4^t\le6^t<e^{2t},
+ \qquad C_{d,k,r}<3\sqrt t.
+\]
+Also $L\le r^{2N}+2\le(2r)^{2N}$, giving
+\[
+ \frac{W\log_2 L}{h\log_2q}
+ \le\frac{W\,2N\log_2(2r)}{(N/2)\,4d\log_2(2r)}
+ =W/d\le1.
+\]
+Hence every conversion \eqref{eq:conversion} satisfies the simpler finite inequality
+\begin{equation}\label{eq:cleanfinite}
+ m(3\sqrt t+1)+\frac{W\log_2R}{h\log_2q}
+                         \ge n\sqrt d/2.
+\end{equation}
+After division by $n$, subexponential assistance contributes $o(1)$. Thus $\cA\ge\sqrt d/[2(3\sqrt t+1)]\ge\alpha/8$. The routing upper bound obeys $2k<2\alpha+4\le4\alpha$ because $\alpha\ge2$. This proves \cref{cor:main}; substitution proves \cref{cor:polynomial}.
+
+\begin{corollary}[An exponential assistance cost below the bound]\label{cor:tax}
+Under \eqref{eq:parameters}, if a finite conversion \eqref{eq:conversion} uses $m/n\le\alpha/16$, then
+\[
+ \log_2R\ge\frac{nh\sqrt d\log_2q}{4W}
+             \ge\frac{nN\log_2q}{8\sqrt d}.
+\]
+Thus a protocol in this range cannot hide its deficit in a subexponential common-diagonal resource, regardless of the returned catalyst's size.
+\end{corollary}
+\begin{proof}
+The source term in \eqref{eq:cleanfinite} is at most $n\sqrt d/4$, because $3\sqrt t+1\le4\sqrt t$. Rearranging and using $h=N/2$, $W\le d$ proves the claim.
+\end{proof}
+
+\section{An exact optimum for the Euclidean certificate}\label{sec:sharp}
+
+The main lower bound is not merely an artifact of estimating each component separately. The next theorem considers \emph{any} direct sum of matching tensors on the grid; a grouped conversion may use all components together.
+
+Fix $1\le s\le d$ and group the grid into $2^s$ blocks by membership in the lower or upper half of each of the first $s$ coordinates. Denote this partition by $\pi_s$, and place its blocks at the vertices of $\{0,1\}^s$. The normalized width of these coarse sites is $s$.
+
+\begin{theorem}[Exact minimum fine-grid price under one coarse test]\label{thm:sharp}
+Let $k$ be even, $q\ge2$, and $W=d(1-1/k)\ge2s$. Let $T=P_{M_*}(q)$ be the reflection target. Among all nonempty finite direct sums
+\[
+                 U=\bigoplus_{M\in\mathcal F}P_M(q)
+\]
+whose grouped tensors satisfy $\coarse{\pi_s}(U)\restr\coarse{\pi_s}(T)$, the exact minimum is
+\begin{equation}\label{eq:exactminimum}
+                 \min_U H_X(U)=\frac{h\sqrt s}{2}\log_2q.
+\end{equation}
+The same lower bound follows from only the corresponding coarse Euclidean spectral inequality, and therefore also holds for border or exactly catalytic grouped conversion. The minimum is attained by a single matching tensor.
+
+Consequently the original-grid Euclidean certificate for conversion to $T$ obeys
+\begin{equation}\label{eq:certceiling}
+ \frac{\log F_X(T)}{\log F_X(U)}
+ =\frac{H_X(T)}{H_X(U)}\le\frac{2\mu}{\sqrt s}.
+\end{equation}
+Equality is attained within the class passing this particular grouping.
+\end{theorem}
+\begin{proof}
+For an edge $e$ of a matching $M$, let $a_e$ count the first $s$ coordinate halves that separate its endpoints. Its coarse length is $\sqrt{a_e}$. Write
+\[
+ \ell_c(M)=\sum_e\sqrt{a_e},\quad \ell_f(M)=\len(M),\quad
+ B(M)=\sum_e(s-a_e).
+\]
+The identity $s-a=(\sqrt s-\sqrt a)(\sqrt s+\sqrt a)$ implies
+\begin{equation}\label{eq:missing}
+                B(M)\le2\sqrt s\bigl(h\sqrt s-\ell_c(M)\bigr).
+\end{equation}
+
+For a first-$s$ coordinate, let $c_j$ be the number of crossing edges. Each half contains $h$ points, with coordinate means $1/4$ and $3/4$. The difference of the two full coordinate sums is therefore $h/2$. Removing the $h-c_j$ noncrossing endpoints from each half can reduce this difference by at most $h-c_j$, since all coordinates lie in $[0,1]$. Hence the sum of absolute coordinate displacements on the crossing edges, and therefore on all edges, is at least $h/2-(h-c_j)$. Summing coordinates and using $\|v\|_2\ge\sum_{j\le s}|v_j|/\sqrt s$ gives
+\[
+ \ell_f(M)\ge h\sqrt s/2-B(M)/\sqrt s
+             \ge2\ell_c(M)-3h\sqrt s/2.
+\]
+Equivalently,
+\begin{equation}\label{eq:coarsetofine}
+                   \ell_c(M)\le\ell_f(M)/2+3h\sqrt s/4.
+\end{equation}
+
+Grouping a direct sum is restriction-equivalent to the direct sum of the grouped components. Indeed, at each group the tensor is supported on the subspace with a consistent original component label; inclusion and projection between this subspace and the grouped ambient space give the two restrictions. Thus the coarse spectral value is $\sum_Mq^{\ell_c(M)/s}$, including edges internal to a group at length zero. Put
+\[
+                    u_M=q^{\ell_f(M)/W},\qquad a=W/(2s)\ge1.
+\]
+Using \eqref{eq:coarsetofine} and $\sum u_M^a\le(\sum u_M)^a$,
+\[
+ F_{\{0,1\}^s}(\coarse{\pi_s}(U))
+ \le q^{3h/(4\sqrt s)}\sum_Mu_M^a
+ \le q^{3h/(4\sqrt s)}F_X(U)^a.
+\]
+Every reflection edge has coarse length $\sqrt s$, so the required coarse inequality makes the left side at least $q^{h/\sqrt s}$. It follows that
+\[
+               \log_q F_X(U)\ge h\sqrt s/(2W),
+\]
+which proves the lower bound in \eqref{eq:exactminimum}.
+
+For attainment, shift each of the first $s$ coordinate indices by $k/2$ modulo $k$, leaving the remaining indices fixed. This is a fixed-point-free involution, and each of its edges has physical length exactly $\sqrt s/2$. It pairs each coarse block with its complementary block, with the same multiplicities as reflection. After grouping, its matching tensor is therefore isomorphic to the grouped target. Its fine price is exactly the right side of \eqref{eq:exactminimum}, proving attainment and \eqref{eq:certceiling}.
+\end{proof}
+
+\begin{corollary}[Optimal order of the matching-source witness]\label{cor:witnessorder}
+Suppose a switched matching source on this grid passes every grouping into at most $r$ groups. If $s=\lfloor\log_2r\rfloor\ge1$ and $d\ge4s$, then
+\[
+                 \frac{H_X(T)}{H_X(U)}\le2\sqrt{d/s}.
+\]
+Thus the $\Theta(\sqrt{d/\log r})$ strength achieved by the construction is optimal in order for the original-grid Euclidean certificate among such sources, independently of the alphabet and number of components.
+\end{corollary}
+\begin{proof}
+The hypothesis includes $\pi_s$. Also $W\ge d/2\ge2s$, while $\mu\le\sqrt d$. Apply \cref{thm:sharp}.
+\end{proof}
+
+The exact attainment in \cref{thm:sharp} concerns one orthant grouping. The attaining matching need not pass every grouping of the same arity. Moreover, \eqref{eq:certceiling} bounds this particular spectral certificate, not the true conversion cost of arbitrary other sources; another spectral point could impose a larger obstruction.
+
+For completeness, if $W<2s$, the same proof with $\sum u_M^a\le L^{1-a}(\sum u_M)^a$ yields the finite alternative
+\[
+ H_X(U)\ge\frac{h\sqrt s}{2}\log_2q-(2s-W)_+\log_2L.
+\]
+Only the $W\ge2s$ case is used for the exact optimum and the main hierarchy.
+
+\section{How large must a universal matching library be?}\label{sec:count}
+
+Our construction selects a component and then transforms it after grouping. The following theorem gives a lower bound for any matching library with this property, even if the transformation of the selected component is allowed to be an arbitrary local linear map.
+
+\begin{theorem}[Exact counting lower bound for component universality]\label{thm:count}
+Let $N=2h$, let $r\ge2$ be even with $r\mid N$, and put $a=N/r$. Suppose a family $\mathcal F$ of perfect matchings has the following property: for every grouping into $r$ groups of $a$ vertices and every matching target, some single tensor $P_M(q)$ with $M\in\mathcal F$ restricts to the target after grouping, for a fixed $q\ge2$. Then
+\begin{equation}\label{eq:count}
+       |\mathcal F|\ge
+       \left\lceil\frac{(N-1)!!}{(a!)^{r/2}}\right\rceil.
+\end{equation}
+In particular,
+\[
+ \ln|\mathcal F|\ge\frac N2\ln r-O(r\ln(N+1)).
+\]
+When $r\ln N=o(N\ln r)$, the upper bound $r^{2N}+2$ from the construction and this lower bound have the same order in their logarithms: $\ln|\mathcal F|=\Theta(N\ln r)$ for a smallest such universal library.
+\end{theorem}
+\begin{proof}
+Consider all balanced labeled colorings by $[r]$. There are $N!/(a!)^r$. For each coloring, choose a target matching joining group $1$ only to $2$, group $3$ only to $4$, and so forth, with $a$ wires on each paired group edge.
+
+At every group this target has full local flattening rank $q^a$. A selected matching component has the same local ambient dimension $q^a$. If it restricts to the target, every local map is therefore invertible. All bipartite flattening ranks are preserved. For a grouped matching tensor, the logarithm to base $q$ of the rank across a cut is the number of matching edges crossing that cut. These numbers determine every intergroup edge multiplicity through
+\[
+ 2m_{ij}=\operatorname{cut}(\{i\})+\operatorname{cut}(\{j\})
+                            -\operatorname{cut}(\{i,j\}).
+\]
+Thus the selected matching must itself join only the designated paired colors.
+
+Fix a matching $M$. To produce a balanced coloring compatible with these designated color pairs, allocate its $h$ distinct edges to the $r/2$ pairs, $a$ edges to each, and orient the two colors at each edge. The exact number is
+\[
+                    \frac{h!}{(a!)^{r/2}}\,2^h.
+\]
+Covering all balanced colorings therefore requires at least
+\[
+ \frac{N!/(a!)^r}{2^h h!/(a!)^{r/2}}
+       =\frac{N!}{2^h h!(a!)^{r/2}}
+       =\frac{(N-1)!!}{(a!)^{r/2}}
+\]
+matchings. Taking the ceiling proves \eqref{eq:count}. Stirling's estimate $\ln(n!)=n\ln n-n+O(\ln(n+1))$ gives the logarithmic bound; the main terms simplify to $(N/2)\ln r$.
+\end{proof}
+
+For $r=2$, \eqref{eq:count} is $\binom{N}{h}/2^h$, the balanced-cut count already observed in \cite{Gap}. For $r=N$, it is $(N-1)!!$, forcing every matching. The general interpolation and the single-component restriction argument are the extensions here. The bound does not apply to arbitrary source tensors, or to grouped conversions that combine several direct-sum components.
+
+\section{Party-count form, provenance, and practical limits}\label{sec:discussion}
+
+\subsection{Rewriting the hierarchy using \texorpdfstring{$N$ and $r$}{N and r}}
+
+Along the party counts in \eqref{eq:parameters}, put $x=\ln N/\ln(r+1)$. Since $t\asymp\ln(r+1)$, $d/t=\alpha^2$, and $\alpha\le k<\alpha+2\le2\alpha$,
+\[
+ x\asymp\alpha^2\ln k\asymp\alpha^2\ln(2+\alpha^2).
+\]
+The constants are absolute for $\alpha\ge2$. Taking logarithms of the last comparison gives $\ln(2+x)\asymp\ln(2+\alpha^2)$, hence
+\begin{equation}\label{eq:intrinsic}
+ \cA(S,T)\asymp\cE(S,T)\asymp
+ \sqrt{\frac{\ln N}{\ln(r+1)\,
+          \ln\!\left(2+\frac{\ln N}{\ln(r+1)}\right)}}.
+\end{equation}
+This is a statement along the explicit constructed counts, not for every integer $N$. Important regimes are:
+\begin{center}
+\begin{tabular}{@{}p{.37\linewidth}p{.53\linewidth}@{}}
+\toprule
+Number of permitted groups & Proved cost order\\
+\midrule
+Fixed $r\ge2$ & $\sqrt{\ln N/\ln\ln N}$\\[3pt]
+$r=\Theta((\ln N)^A)$, fixed $A>0$, along compatible sequences & $\sqrt{\ln N}/\ln\ln N$\\[3pt]
+$r=N^{\delta_k}$ in \cref{cor:polynomial} & Between $k/8$ and $2k$; $k$ can be chosen arbitrarily large\\
+\bottomrule
+\end{tabular}
+\end{center}
+Compatible polylogarithmic sequences can be obtained by taking $r(d)$ of order $(d\ln d)^A$ and using \eqref{eq:parameters}. Then $\ln N\asymp d\ln d$ and the second row follows.
+
+\subsection{What has been added to the inspected sources}
+
+The starting collection \cite{Catalog} was inspected at ProveIt commit
+\begin{center}\small\texttt{5dc8cd904a263e24703890b7ae6e8a9413951bfc}.\end{center}
+This included its full result index, package index, web directory, and OpenAI family 379. The Euclidean manuscript was read at OpenAI Math commit
+\begin{center}\small\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.\end{center}
+Pinned URLs and dependency details are recorded in the archive's provenance files.
+
+The closest predecessor \cite{Gap} proves exact grouped conversions for at most three groups, with a growing global cost. Its concluding question (iv) asks: ``Can one hide the obstruction from all $r$-party coarsenings for fixed $r>3$?'' The construction here answers that question and allows $r$ to grow, with one source universal over matching targets. Its question (v) asks for a quantitative border version with explicit closure and field-extension requirements; \cref{lem:border,thm:finite} supply one.
+
+The entropy coupling and parallel routing are inherited ideas from that predecessor and are reproved here. The new steps are the universal pair-of-colorings construction, arbitrary-arity quantitative optimization, the exact fine-price optimum allowing cooperation among components, and the general library-counting theorem. Border monotonicity is a standard spectral mechanism, supplied explicitly rather than presented as a new general theorem.
+
+Nearby packets on cubical conversion and simultaneous crossings address different tests and conversion families \cite{Cube,Cross}. In particular, the cubical packet has a larger $\sqrt{\log N}$ gap against bipartite flattenings; our result does not improve that numerical gap under the same hypotheses. It establishes the stronger requirement of exact conversion after every permitted grouping. The recent weighted-graph work \cite{ThreeBlock} concerns rank bounds for individual graph tensors and three-block partitions, not the universal switched-source problem considered here. General spectral background is provided by \cite{CVZ}.
+
+The source audit and targeted public searches did not locate these arbitrary-arity universality and exact optimization statements. This supports presenting them as candidate new extensions of the supplied collection, not as certified worldwide priority or a resolution of a named longstanding conjecture.
+
+\subsection{Size and verification boundary}
+
+The source list is finite and explicit but can have exponentially many components. The wire alphabet and local dimensions are stated in \eqref{eq:parameters} and \cref{thm:finite}. We make no polynomial-time construction claim. \Cref{thm:count} shows that large component lists are intrinsic to the specified component-universal model, while leaving open more general compressed tensor constructions.
+
+The paper proves all new assertions relative to \cref{thm:EP}. The accompanying program verifies finite combinatorial instances; it does not evaluate an unknown spectral point or replace the infinite-family proofs. No Lean or Rocq checking is claimed. The results do not establish a strict separation between every two adjacent arities, a universal upper bound on conversion costs for arbitrary tensors, or robustness under approximately returned catalysts.
+
+\appendix
+\section{Reproducibility and proof checks}\label{sec:verify}
+
+Run \texttt{python3 code/verify.py} from the archive root. It uses only the Python standard library and records its results in \texttt{verification/summary.json}. The verification covers:
+\begin{itemize}
+\item Exhaustive four-vertex cases over all three perfect-matching targets and all colorings with one, two, or three colors; direct checks of all binary tensor entries.
+\item Further deterministic-seed cases on grids of up to $256$ vertices, with exact group-preserving factor permutations.
+\item Integer-cost assignment problems with primal and dual solutions satisfying exact feasibility and complementary slackness; these certify optimality of every computed assignment.
+\item Parallel reversal and doubled-edge routing for dimensions $1,2,3$ and side counts $2,4,6$.
+\item Exact parameter identities, small balanced-coloring counts, and the coordinate displacement inequalities used in the sharpness proof.
+\end{itemize}
+Square-root and logarithmic cost comparisons are explicitly labeled floating-point diagnostics. The program never materializes the enormous direct-sum source. The figure is reproducible with \texttt{python3 code/make\_figure.py}; that optional script uses Matplotlib. Build the paper with
+\begin{center}
+\texttt{latexmk -pdf -halt-on-error -interaction=nonstopmode paper.tex}.
+\end{center}
+The archive supplies the figure files, so rebuilding the manuscript does not require Python plotting dependencies. File hashes and exact verification output accompany the source.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{EP} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026, Theorem 1.1. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex}{Pinned theorem source}; \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{manuscript and proof files}.
+\bibitem{Gap} ProveIt research packet, \emph{An unbounded gap beyond non-crossing tensor spectra: sharp-order multipartite conversion costs invisible to every tripartite coarsening}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/tensor_spectrum_conversion_gap/paper.tex}{Pinned source}, especially the transport and routing sections and concluding questions (iv)--(v).
+\bibitem{Catalog} V. Reshetnikov, \emph{ProveIt theorem collection}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems}{Pinned collection}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{web family 379}.
+\bibitem{Cube} ProveIt research packet, \emph{The square-root law for switched tensor networks: exact leading conversion rates, entropic corrections, and cubical rigidity over every field}. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/cubical_tensor_conversion/paper.tex}{Pinned source}.
+\bibitem{Cross} ProveIt research packet, \emph{Simultaneous crossing decompositions over every field: a restricted Fock construction and a sharp weighted rank law}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/simultaneous_crossing_law_2026-11-30}{Pinned directory}.
+\bibitem{ThreeBlock} Z. Wang, Y. Cao, H. Li, and X.-S. Gao, \emph{Three-block bounds for the asymptotic rank of weighted graph tensors}, arXiv:2611.37796, November 27, 2026. \url{https://arxiv.org/abs/2611.37796}.
+\bibitem{CVZ} M. Christandl, P. Vrana, and J. Zuiddam, \emph{Universal points in the asymptotic spectrum of tensors}, J. Amer. Math. Soc. 36 (2023), 31--79. \url{https://arxiv.org/abs/1709.07851}.
+\end{thebibliography}
+\end{document}

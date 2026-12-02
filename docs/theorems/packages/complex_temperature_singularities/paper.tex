@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Computable thermodynamics and complex singularities}\rhead{\small Research note}\cfoot{\thepage}
+\setlength{\parskip}{3pt}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N_0}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}\newcommand{\D}{\mathbb D}\newcommand{\T}{\mathbb T}\newcommand{\Tr}{\operatorname{Tr}}\newcommand{\SF}{\mathsf{SF}}\newcommand{\clust}{\operatorname{Clust}}\newcommand{\Sing}{\operatorname{Sing}}\newcommand{\ind}{\mathbf 1}
+\title{\textbf{Programmable complex-temperature singularities\\in computable polynomial oscillator systems}\\[5pt]\large Exact effective classification, smooth Hagedorn boundaries, and second-jump analytic continuation}
+\author{Research note for the ProveIt project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the single-fold Diophantine representation theorem in the ProveIt web catalog (OpenAI family 242), we prove an exact realization theorem for complex-temperature singularities. One fixed finite-mode, degree-five integer polynomial Hamiltonian template realizes precisely all conjugation-invariant closed subsets of the unit circle that contain $1$ and are effectively closed relative to the halting oracle. Each instance has the same distinct spectrum $\N$, a known unique vacuum and first excited state, exact unit gap, compact resolvent, computable finite-energy eigenbases, and nonnegative commuting interactions on at most four modes. All have critical inverse temperature $\log 2$ and finite, effectively computable Gibbs trace and every energy moment at the boundary. Yet the Gibbs trace may have a natural boundary, or may extend across any prescribed allowed open part of the boundary. In a single fixed system, the set of singular points among a specified computable sequence is $\Pi^0_2$-complete. The natural-boundary decision problem is also $\Pi^0_2$-complete even under these effective smoothness promises. The key new ingredient is an effective positive-coefficient rational-kernel construction with diagonal derivative spikes; integer rounding changes it only by a function analytic past the critical circle. All analytic and computability arguments are supplied; the universal Diophantine coefficients remain existential in the accepted input.
+\end{abstract}
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+
+\section{Statements and significance}
+Write $\T=\{z:|z|=1\}$, $\D=\{z:|z|<1\}$ and $\beta_c=\log 2$. The physical inverse temperature is the real variable $\beta$; its complexification is denoted by the same letter. We use the normalized fugacity
+\[
+ z=2e^{-\beta},\qquad G_H(z)=\sum_{n\ge0}m_H(n)2^{-n}z^n,
+ \qquad Z_H(\beta)=G_H(2e^{-\beta}),
+\]
+where $m_H(n)$ is the energy-$n$ multiplicity. Thus the critical line $\Re\beta=\beta_c$ maps locally biholomorphically onto $\T$, with period $2\pi i$. For a holomorphic $G$ on $\D$, let $\Sing(G)$ be the set of $\xi\in\T$ at which no holomorphic function on a neighborhood of $\xi$ agrees with $G$ on the interior overlap. This is a closed set. A natural boundary means $\Sing(G)=\T$.
+
+An effectively open set in a computable metric space is a union of an effectively enumerated list of rational basic open balls. A set is effectively closed relative to $0'$ if its complement is effectively open with the halting oracle. All effectiveness statements about $\T$ use its ordinary computable compact metric structure. A complex number is computable if rational approximations of arbitrary prescribed accuracy can be computed. An effective moment bound means an algorithm producing an upper bound on the tail of each energy moment to arbitrary accuracy, not just a computable list of finite eigenvalues.
+
+\begin{theorem}[Exact singularity-set realization]\label{thm:main}
+Assume $\SF$ (Theorem~\ref{thm:sf}). There exist a fixed integer $D$ and $h\in\Z[E,X_1,\ldots,X_D]$, of joint total degree at most five, with the following properties. For each $e\in\N$, let $H_e=h(e,\widehat N_1,\ldots,\widehat N_D)$ be the diagonal operator in the number basis of $D$ bosonic modes.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item Each $H_e$ has nonnegative integer energies, distinct spectrum $\N$, unique known vacuum and energy-one state, exact unit gap and compact resolvent. Each is a sum of nonnegative commuting polynomial terms supported on at most four modes. Multiplicities and complete finite-energy eigenbases are uniformly computable.
+\item $Z_{H_e}(\beta)$ converges absolutely on $\Re\beta\ge\log2$, and the real trace diverges for $\beta<\log2$. On the closed half-plane the trace and all its derivatives from the interior extend continuously and are uniformly computable at computable points. The heat operator and all its energy-weighted versions are uniformly computable in trace norm there. In particular the boundary Gibbs state, all energy moments, entropy, and all one-sided derivatives of the real partition function and free energy are finite and computable.
+\item The sets $\Sing(G_{H_e})$, as $e$ varies, are exactly the closed $K\subseteq\T$ satisfying
+\begin{equation}\label{eq:K}
+ 1\in K,\qquad \{\bar z:z\in K\}=K,\qquad
+ K\text{ effectively closed relative to }0'.
+\end{equation}
+The same sets describe failure of local meromorphic continuation. At critical complex temperatures the singular set is the full periodic inverse image of $K$ under $z=2e^{-\beta}$.
+\end{enumerate}
+Conversely, for any radius-one power series with nonnegative real coefficients and computable holomorphic function on the disk (uniformly on compact subsets), its boundary singularity set satisfies \eqref{eq:K}. Thus the characterization is exact in a substantially broader analytic class.
+\end{theorem}
+``Critical'' is a trace-convergence threshold; it does not assert a phase transition in a spatial thermodynamic limit.
+
+\begin{theorem}[Sharp computational complexity]\label{thm:hard}
+The same template has the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item The set of $e$ such that $Z_{H_e}$ has a natural boundary on $\Re\beta=\log2$ is $\Pi^0_2$-complete under computable many-one reductions. In the hardness reduction the only two possible singular sets are $\{1\}$ and $\T$.
+\item For a fixed rational unit point $\xi=-1$, the set of $e$ such that $\xi\in\Sing(G_{H_e})$ is $\Pi^0_2$-complete, already for singular sets $\{1\}$ or $\{1,-1\}$.
+\item There is one fixed $H_*$ and an explicitly specified computable sequence of rational unit points $\xi_n\ne1$ such that
+\[
+ \{n:\xi_n\in\Sing(G_{H_*})\}\equiv_T 0'',
+\]
+and this set is $\Pi^0_2$-complete. Indeed every $\Pi^0_2$ set can be encoded on the same sequence by a suitable member of the template.
+\end{enumerate}
+\end{theorem}
+
+These theorems separate effective equilibrium from effective analyticity. The catalog's earlier Hagedorn constructions \cite{threshold,programmable} control the real abscissa and possible noncomputability of boundary values. We instead fix the abscissa and impose computability of the boundary and every energy moment, while making the analytic continuation locus maximally expressive. The proof needs neither noncomputable occupation multiplicities nor a thermodynamic limit. The construction of the analytic functions and all reductions below is unconditional; the degree-five Hamiltonian realization uses the accepted arithmetic input.
+
+\section{A positive rational-kernel construction}
+A rational unit point is an element of $\T\cap\Q(i)$. These points are computably dense, via $(1-t^2+2it)/(1+t^2)$ for rational $t$, together with $-1$. Let $(\zeta_j)_{j\ge1}$ be any computable sequence of rational unit points in which $1$ occurs infinitely often. The cluster set of a sequence consists of limits of subsequences with indices tending to infinity. Define
+\[
+ K=\clust(\zeta_j)\cup\clust(\overline{\zeta_j}).
+\]
+In particular, $K$ is compact, symmetric and contains $1$.
+
+\begin{lemma}[Effective positive-coefficient singularity synthesis]\label{lem:synth}
+Uniformly from a program for the sequence (under totality), there is a power series $F(z)=\sum_{n\ge0}b_nz^n$ with nonnegative computable real coefficients, radius exactly one, and $\Sing(F)=K$. The series of derivatives of every order converges effectively and uniformly on $|z|\le1$. In addition, one can compute nonnegative rational approximants $b_n^{[N]}$ with $0\le b_n-b_n^{[N]}\le 2^{-N}$, uniformly in $n,N$.
+\end{lemma}
+\begin{proof}
+Use the rational function at stage $j$,
+\begin{equation}\label{eq:kernel}
+ U_j(z)=w_j\left(\frac{2}{1-r_jz}+\frac{1}{1-r_j\overline{\zeta_j}z}+\frac{1}{1-r_j\zeta_jz}\right),
+ \quad r_j=1-\delta_j,\quad w_j=\delta_j^{j+1/2},
+\end{equation}
+where $\delta_j=2^{-2s_j}$ with an integer $s_j\ge j$. All coefficients of $U_j$ are nonnegative rational numbers, since the coefficient at $z^n$ is
+\begin{equation}\label{eq:coeff}
+ u_{j,n}=w_jr_j^n(2+\zeta_j^n+\overline{\zeta_j}^{\,n})\ge0.
+\end{equation}
+For $k\ge0$ use normalized derivatives $D_k f=f^{(k)}/k!$. Differentiating each simple fraction gives, for $|z|\le1$,
+\begin{equation}\label{eq:small}
+ |D_kU_j(z)|\le 4w_j\delta_j^{-k-1}.
+\end{equation}
+In particular for $k<j$ the right side is at most $4\sqrt{\delta_j}$.
+
+At stage $j$ let $S_{j-1}=\sum_{i<j}U_i$. Select the least $s_j\ge j$ satisfying the following two rational tests:
+\begin{equation}\label{eq:tests}
+ 4\cdot 2^{-s_j}\le 2^{-j},\qquad
+ |D_j(S_{j-1}+U_j)(\zeta_j)|>2^{j^2}+1.
+\end{equation}
+The second test is implemented by squaring the absolute value in $\Q(i)$. It eventually succeeds. Indeed at $z=\zeta_j$, the fraction with denominator $1-r_j\overline{\zeta_j}z$ contributes
+\[
+ w_j r_j^j\overline{\zeta_j}^{\,j}\delta_j^{-j-1}
+ =r_j^j\overline{\zeta_j}^{\,j}\delta_j^{-1/2}
+\]
+to $D_jU_j(\zeta_j)$. Its magnitude tends to infinity as $\delta_j\downarrow0$. Any other fraction with the same limiting pole contributes in exactly the same complex direction, with positive multiplier. All other denominators stay separated from zero and their contributions tend to zero. The preceding finite sum has no pole on $\T$ and is fixed during the search. Thus the search terminates using exact rational arithmetic, without needing to decide any limiting property of the target sequence.
+
+Now put $F=\sum_{j\ge1}U_j$. For each fixed $k$ all terms $j>k$ satisfy $\|D_kU_j\|_{\overline\D}\le 2^{-j}$; hence the tail after $N\ge k$ has norm at most $2^{-N}$. Uniform convergence of the derivatives and holomorphy on the open disk follow. At $1$ the coefficient sum of each $U_j$ equals $U_j(1)\le2^{-j}$ (by the $k=0$ bound), so the sum of all coefficients of all tail terms after $N$ is at most $2^{-N}$. Equation \eqref{eq:coeff} gives the claimed rational approximants $b_n^{[N]}=\sum_{j\le N}u_{j,n}$. All coefficient and derivative rearrangements on the closed disk are absolutely valid; this follows also from positivity and the uniform bounds at $1$ on the factorial moments.
+
+The derivative spike at stage $j$ persists in the final function: the tail with $i>j$ has normalized derivative at most $2^{-j}$. Consequently
+\begin{equation}\label{eq:spike}
+ |D_jF(\zeta_j)|>2^{j^2}.
+\end{equation}
+By real coefficients the same holds at $\overline{\zeta_j}$. If $\xi\in K$ admitted an analytic extension to some disk about $\xi$, choose a smaller closed disk on which the extension is bounded by $M$. For arbitrarily large $j$ a target point or its conjugate belongs to this smaller disk. Cauchy's estimate on disks of a common positive radius $R$ gives $|D_jF(\zeta_j)|\le MR^{-j}$ (or at the conjugate). Boundary derivatives agree with those of the extension by continuity from inside. The bound contradicts \eqref{eq:spike}. Thus every point of $K$ is singular.
+
+If $\xi\notin K$, there are $J$ and $\eta>0$ such that the distance of $\xi$ to all three points $1,\zeta_j,\overline{\zeta_j}$ is at least $\eta$ for $j\ge J$. For $a$ any of their conjugates and $0\le r\le1$, the continuous function $|1-ra\xi|$ has a uniform positive lower bound on the compact set with $|a\xi-1|\ge\eta$. This bound persists in a small complex neighborhood of $\xi$. There the tail of \eqref{eq:kernel} converges normally because $\sum_jw_j<\infty$; the finitely many early rational functions can be accommodated by shrinking the neighborhood to avoid their poles. Hence $F$ extends there. Since it is singular at $1$ and holomorphic on $\D$, its Taylor radius is exactly one. This proves all assertions.
+\end{proof}
+
+\begin{remark}[Why the induction matters]
+A naive superposition of rotated singular functions need not preserve singularities, due to cancellation. The stage test avoids that problem explicitly: a single pole is moved close enough to the desired boundary point to force a derivative of order $j$, while all lower derivatives are made tiny, uniformly on the disk. All later stages leave that derivative nearly unchanged. The compensating positive-real kernel makes the Taylor coefficients nonnegative without weakening the spike, even at the exceptional targets $\pm1$.
+\end{remark}
+
+\section{Exact effective classification of cluster sets}
+The next lemma is needed to pass from a prescribed cluster sequence to an arbitrary effectively described closed set. In particular it does not assume that $K$ has a computable dense subset of its own points.
+\begin{lemma}[Relative closed sets as cluster sets]\label{lem:cluster}
+Every nonempty $K\subseteq\T$ effectively closed relative to $0'$ is the cluster set of an ordinary computable sequence of rational unit points. If $1\in K$, the sequence can be required to contain $1$ infinitely often. Conversely the cluster set of any computable sequence of unit points is effectively closed relative to $0'$.
+\end{lemma}
+\begin{proof}
+For necessity, a point is outside the cluster set exactly when some neighborhood contains only finitely many sequence elements. Enumerate rational open balls $B$ together with slightly larger rational closed balls $C$ containing $\overline B$ in their interiors. The condition that all sequence elements after some index avoid $C$ can be written with a positive uniform separation by using a still smaller ball if needed. Equivalently, enumerate balls $B(q,r)$ for which there exist $N$ and a rational $R>r$ with $|x_j-q|\ge R$ for all $j\ge N$. The universal condition is $\Pi^0_1$ for computable $x_j$, uniformly decidable in $0'$. These balls cover exactly the complement. The centers can be from any fixed dense computable rational set.
+
+For sufficiency, parametrize the circle by $t\mapsto e^{2\pi it}$ for $0\le t\le1$. For each finite binary string $\sigma$ of length $d$, let $I_\sigma$ be the image of the closed dyadic interval $[k2^{-d},(k+1)2^{-d}]$ indexed by $\sigma$. Its diameter is at most $2\pi 2^{-d}$; the two endpoint arcs may meet at $1$, which does not cause a problem. The predicate
+\[
+ P(\sigma):\ I_\sigma\cap K\ne\varnothing
+\]
+is $\Pi^0_2$, uniformly in $\sigma$. Indeed disjointness is semidecidable relative to $0'$: enumerate the open complement and look for a finite open cover of the effectively compact arc. Finite-cover verification is semidecidable via a sufficiently fine computable net and positive Lebesgue margin. By the standard arithmetical hierarchy characterization of $0'$-c.e. predicates, write $P(\sigma)$ as $\forall u\exists v\,R(\sigma,u,v)$ for a total computable predicate $R$. This conversion can be made uniformly from an oracle enumeration index (a finite oracle computation transcript has $\Sigma^0_2$ correctness when its negative halting answers are universally checked).
+
+At finite stage $s$ inspect all nodes of depth $d\le s$. A node is eligible when for every prefix $\tau\preceq\sigma$ and every $u<d$ a witness $v\le s$ satisfies $R(\tau,u,v)$. Output each node at most once, the first time it is eligible, in a fixed finite order within each stage. For each emitted node choose a rational unit point within $2^{-d}$ of the midpoint of $I_\sigma$; the dense rational parametrization makes this a computable operation. Since $K$ is nonempty there are true nodes at arbitrary depth, and every true node is eventually emitted (all its prefixes are true). Thus there are infinitely many outputs, and the concatenation of the finite lists is a total computable sequence.
+
+Every $x\in K$ lies on arcs of arbitrarily large depth meeting $K$; their emitted points converge to $x$. Conversely a false node $\tau$ has some failed requirement $u_0$ for which no witness exists. No descendant of depth $d>u_0$ can ever be emitted. Only finitely many emitted nodes descend from $\tau$. For $x\notin K$, choose a fixed positive distance from $x$ to $K$ and then a depth $m$ so fine that every depth-$m$ arc near $x$ is disjoint from $K$. Any sufficiently deep output sufficiently near $x$ must descend from one of these finitely many false nodes. There are only finitely many such outputs; the finitely many nodes of smaller depth cannot produce a cluster point either. Hence $x$ is not a cluster point. If $1\in K$, interleave the output sequence with the constant point $1$. This neither adds unwanted cluster points nor removes any. The proof also gives a uniform construction from the $\Pi^0_2$ predicate under the nonemptiness promise.
+\end{proof}
+
+\section{Integer multiplicities and a fixed Hamiltonian}
+\subsection{Effective rounding without a floor oracle}
+Although the coefficients $b_n$ are computable, exact floor of a computable real is not uniformly computable. We avoid it by rounding a finite rational approximation. For $n\ge2$ set
+\begin{equation}\label{eq:round}
+ d_n=\left\lfloor 2^n b_n^{[n]}\right\rfloor,\qquad d_0=d_1=0.
+\end{equation}
+This is an ordinary integer computation. By Lemma~\ref{lem:synth},
+\begin{equation}\label{eq:rounderror}
+ 0\le b_n-2^{-n}d_n<2^{1-n}\qquad(n\ge2).
+\end{equation}
+Consequently $F(z)-\sum_{n\ge2}d_n2^{-n}z^n$ is analytic on $|z|<2$, since the first two coefficients only give a polynomial. Thus integer multiplicities preserve every boundary singularity, not just the radius. Positivity also gives $2^{-n}d_n\le b_n$ for all $n$.
+
+To obtain a total family for \emph{all} program indices $e$, fix a universal enumeration of ordinary machines that may print rational unit points; require a convention with at most one completed record per step. At stage $j=2s-1$ use target $1$; at stage $j=2s$ use the valid point printed at simulation step $s$, or $1$ if none. Check the exact rational unit equation and ignore invalid records. Finite simulation suffices for every $j$, regardless of the behavior of $e$. If a machine prints a total infinite sequence, all its points occur in order, interspersed with $1$. In all cases the stage search in \eqref{eq:tests} halts. This gives a total computable $d(e,n)$ by \eqref{eq:round}. The two parameters of Lemma~\ref{lem:cluster} and the universal simulation are ordinary effective constructions, not oracle executions inside the Hamiltonian.
+
+\subsection{Accepted arithmetic input and compiler}
+\begin{theorem}[Accepted input $\SF$; OpenAI family 242]\label{thm:sf}
+For every c.e. relation $S\subseteq\N^r$ there are $m\ge1$ and $P\in\Z[A_1,\ldots,A_r,W_1,\ldots,W_m]$ with exactly one complete nonnegative-integer auxiliary tuple solving $P(a,w)=0$ if $a\in S$, and no such tuple otherwise.
+\end{theorem}
+This is the main statement of the web catalog entry \cite{web242,openai242}, accepted as requested. Its source does not specify all numerical arithmetic constants. The following compiler is the controlled multiplicity lemma from the ProveIt Hagedorn package \cite{threshold}; a proof is reproduced in condensed form to make the exact dependency and the analytic background explicit.
+\begin{lemma}[Polynomial spectral compiler]\label{lem:compiler}
+Under $\SF$, for any total computable $d(e,n)\in\N$ with $d(e,0)=d(e,1)=0$ there is one polynomial template satisfying the structural properties in Theorem~\ref{thm:main}(i) and
+\begin{equation}\label{eq:m}
+ m_e(n)=1+d(e,n)+c_e(n),\qquad 0\le c_e(n)\le \binom{n+D}{D}.
+\end{equation}
+The correction $c_e(n)$ is uniformly computable and vanishes at $n=0,1$.
+\end{lemma}
+\begin{proof}
+Apply $\SF$ to $S=\{(e,n,b):b<d(e,n)\}$, obtaining a fixed $P(e,n,b,w)$. Introduce a selector $s$ and equations $s(s-1)=0$, $(1-s)b=0$, $(1-s)w_i=0$, $sP=0$. Quadratize the last equation parsimoniously: for each signed monomial, begin its multiplication chain with $s$ and introduce one nonnegative variable per product, with residual $v-xy$. Add positive and negative monomials separately using linear accumulators and equate the sums. The parameter $e$ is a constant at each instance. Every auxiliary value is uniquely determined; all are zero if $s=0$. Each residual $r_\nu$ has joint degree at most two and depends on at most three occupation variables. Write $y$ for all occupations other than the label $n$ (including $s,b,w$ and all gate variables), $L(y)=\sum_i y_i$, $D=1+\dim y$, and define
+\begin{equation}\label{eq:ham}
+ h(e,n,y)=n+(1+L(y))\sum_\nu r_\nu(e,n,y)^2.
+\end{equation}
+This is a degree-at-most-five integer polynomial; splitting the product into individual summands proves nonnegative commuting four-mode locality on nonnegative occupations.
+
+On the common zero set of residuals there is one inactive state $(n,0)$ and precisely $d(e,n)$ active states, by complete-witness uniqueness. All have energy $n$. Outside that zero set the sum of squares is an integer at least one, and $h\ge n+1+L(y)$. Invalid states of energy $m$ therefore lie in a finite enumerable simplex of total occupation at most $m$, of cardinality $\binom{m+D}{D}$. This gives $c_e(m)$ and its bound. All invalid states have some nonzero $y$, so their energy is at least two. There are no active states at zero or one. This gives the known vacuum, known first excited state, and exact integer spectrum and gap.
+
+The diagonal maximal multiplication operator on $\ell^2(\N^D)$ is self-adjoint, with finite-support vectors a core. Every finite energy interval contains finitely many basis states. Its complete finite-energy basis is computable: first compute the required total count by \eqref{eq:m}; enumerate tuples in increasing total occupation and stop on finding that many states. This terminates, regardless of the size of the valid witnesses. The diagonal resolvent is the norm limit of finite-rank truncations, with remainder bounded by $1/(B+2)$ after truncating at energy $B$. This establishes effective compactness and the stated compiler.
+\end{proof}
+
+\subsection{Preservation of the entire singular set}
+Apply Lemma~\ref{lem:compiler} to \eqref{eq:round}. For each $e$, abbreviate $F=F_e$. Then
+\begin{align}\label{eq:transfer}
+ G_{H_e}(z)&=F_e(z)+A_e(z),\\
+ A_e(z)&=\sum_{n\ge0}\big((1+c_e(n))2^{-n}+d(e,n)2^{-n}-b_n\big)z^n.\nonumber
+\end{align}
+By \eqref{eq:rounderror} and \eqref{eq:m}, the coefficients of $A_e$ are bounded in magnitude by a polynomial in $n$ times $2^{-n}$, apart from the harmless first two coefficients. Thus $A_e$ is analytic on $|z|<2$, uniformly effectively on compact subsets for this fixed template. Adding a holomorphic function defined in a neighborhood cannot create or erase a singularity of the original germ. Therefore
+\begin{equation}\label{eq:singtransfer}
+ \Sing(G_{H_e})=\Sing(F_e)=\clust(\zeta_j)\cup\clust(\overline{\zeta_j}).
+\end{equation}
+In particular the radius of $G_{H_e}$ is exactly one; since all its coefficients are nonnegative, its trace diverges for real $z>1$. This establishes the real critical value $\beta_c=\log2$ for every program, including programs that never print a point. Lemma~\ref{lem:cluster} realizes each $K$ satisfying \eqref{eq:K}; interleaving with $1$ is harmless and conjugation does not change a symmetric $K$.
+
+\section{Effective thermodynamics at the boundary}
+\begin{lemma}[Effective moment tails]\label{lem:moments}
+For every $k\ge0$ the sums $M_{e,k}=\sum_{n\ge0} n^k m_e(n)2^{-n}$ (with $n^0=1$) are finite and uniformly computable, with uniformly computable tail bounds.
+\end{lemma}
+\begin{proof}
+Use $n^k=\sum_{l=0}^k S(k,l)(n)_l$, where $S(k,l)$ are Stirling numbers of the second kind, $(n)_l$ is the falling factorial, and $(n)_0=1$. By positivity and the derivative convergence in Lemma~\ref{lem:synth},
+\[
+ \sum_{n\ge0}(n)_l b_n=F_e^{(l)}(1),
+\]
+a uniformly computable nonnegative real. For example a rational upper bound for $F_e^{(l)}(1)/l!$ is the finite sum of the first $l$ rational derivatives there plus $2^{-l}$; the first $l$ terms are absent at $l=0$. Thus the full power moments of $(b_n)$ have effective upper bounds. The rounded contribution is dominated coefficientwise by $(b_n)$, and the baseline/correction in \eqref{eq:m} has effective polynomial-geometric moment bounds, using the fixed dimension $D$. Hence one can compute a rational upper bound $B_{e,k+1}$ on $M_{e,k+1}$. For integers $N\ge1$,
+\begin{equation}\label{eq:tail}
+ \sum_{n>N} n^k m_e(n)2^{-n}\le B_{e,k+1}/N.
+\end{equation}
+Truncated sums are rational and computable, giving the claimed full moment computation and effective tails. The formula does not assume access to an undecidable convergence modulus.
+\end{proof}
+For complex $\beta$ with $\Re\beta\ge\log2$, the trace-norm error after omitting energies $>N$ from $H_e^k e^{-\beta H_e}$ is exactly the sum of the absolute diagonal coefficients in that tail, bounded by \eqref{eq:tail}. The finite energy eigenbasis is computable by Lemma~\ref{lem:compiler}; the remaining diagonal entries are computable complex numbers for computable $\beta$. This proves trace-norm computability and uniform continuity of each trace derivative on the closed half-plane. Termwise differentiation is valid on the open half-plane and extends to the boundary by uniform convergence, including tangential derivatives and one-sided real derivatives. For real $\beta\ge\log2$, $Z\ge1$ due to the vacuum; division gives a uniformly computable Gibbs density operator in trace norm, with moments $M_k(\beta)/Z(\beta)$. Its entropy satisfies
+\[
+ S(\rho_\beta)=\beta\,\Tr(H_e\rho_\beta)+\log Z_{H_e}(\beta),
+\]
+by summing the diagonal probabilities, so is finite and computable. Differentiating $-\beta^{-1}\log Z$ gives finite computable one-sided derivatives of every order, since $\beta>0$ and $Z>0$ on the real domain. At every boundary point the trace is continuous and bounded on a local closed interior neighborhood; a local meromorphic extension therefore cannot have a pole there. A meromorphic germ without a pole is holomorphic. This proves the meromorphic claim as well.
+
+In particular no real model in the family has an analytic partition function across the real critical value, even though every one-sided derivative is finite. This is compatible with (and distinct from) the earlier catalog's noncomputable boundary partition values: here the derivatives can all be computed to arbitrary precision. The complex singularity is an obstruction to an analytic extension, not a divergence of boundary moments.
+
+\section{The converse and the sharp decision problems}
+\subsection{Effective analytic continuation certificates}
+\begin{lemma}[Taylor-disk criterion]\label{lem:taylor}
+Let $G$ be holomorphic and computable on $\D$ (uniformly on compact subsets). For rational complex $c\in\D$, positive rational $R$, and positive integer $M$, consider
+\begin{equation}\label{eq:cert}
+ \forall k\ge0:\quad |G^{(k)}(c)/k!|\le M R^{-k}.
+\end{equation}
+The certified disks $B(c,R)$ are enumerable relative to $0'$; their union intersected with $\T$ is exactly $\T\setminus\Sing(G)$.
+\end{lemma}
+\begin{proof}
+The Taylor coefficients are uniformly computable, e.g. by effective Cauchy integration on a rational-radius circle inside $\D$. A strict violation of \eqref{eq:cert} is semidecidable; the universal test is therefore $\Pi^0_1$ and decidable by $0'$. The inequality implies convergence of the Taylor series on $B(c,R)$. Its germ agrees with $G$ near $c$ and hence on the connected intersection of the disks by the identity theorem. If this ball contains $\xi\in\T$, it certifies analytic extension there.
+
+Conversely if $G$ extends to a neighborhood of $\xi$, choose $c\in\Q(i)\cap\D$ sufficiently near $\xi$, and a rational $R>|c-\xi|$ so that the closed radius-$R$ disk about $c$ lies in that neighborhood. The continuation is bounded on this compact disk, so Cauchy's estimates yield \eqref{eq:cert} for some integer $M$. This certifies $\xi$. Both implications hold even if extension values outside the disk are not computable a priori.
+\end{proof}
+For nonnegative real coefficients, the set is conjugation invariant. The positive point $1$ is singular if the power series has radius exactly one, by the positive-coefficient singularity theorem (Pringsheim); here is the direct argument. If an extension existed at $1$, all derivatives there would be the finite limits of the derivatives as $r\uparrow1$, and monotone convergence would give $G^{(k)}(1)/k!=\sum_{n\ge k}a_n\binom nk\ge0$. Choose sufficiently small $u>0$ within the radius of the Taylor expansion about $1$. The finite value of that expansion and Tonelli's theorem imply
+\[
+ \sum_{k\ge0}\frac{G^{(k)}(1)}{k!}u^k
+ =\sum_{n\ge0}a_n\sum_{k=0}^n\binom nk u^k
+ =\sum_{n\ge0}a_n(1+u)^n<\infty,
+\]
+contradicting radius one. Lemma~\ref{lem:taylor} gives the remaining effective closedness property, finishing the converse and Theorem~\ref{thm:main}.
+
+\subsection{Upper bounds in the arithmetical hierarchy}
+For the common family the Taylor coefficient computation in Lemma~\ref{lem:taylor} is uniform in $e$ (also directly from Lemma~\ref{lem:moments}). Failure of the natural-boundary property is equivalent to existence of a certified disk with $R>1-|c|$. Thus it is $\Sigma^0_2$: existentially quantify the disk and integer bound in \eqref{eq:cert}, then universally check the recursive finite-precision nonviolation conditions. Strict rational/algebraic comparisons of the geometry are decidable. Likewise extension at any specified rational unit point is $\Sigma^0_2$, using $R>|c-\xi|$. The same upper bound holds uniformly for the sequence of rational points below. The complementary singularity and natural-boundary predicates are $\Pi^0_2$. No decision procedure with oracle $0'$ is implied by the fact that individual derivative values are computable.
+
+\subsection{Hardness, including in one fixed system}
+Fix a standard effective enumeration $W_a$ of c.e. subsets of $\N$, with computable finite stage approximations and monotone enumeration. We use the standard $\Pi^0_2$-complete set
+\[
+ \mathrm{INF}=\{a:W_a\text{ is infinite}\}.
+\]
+For completeness, $\mathrm{INF}$ is $\Pi^0_2$ since it asserts that for every $n$ a finite stage has seen at least $n$ different elements. If $A=\{a:\forall u\exists v\,R(a,u,v)\}$ for recursive $R$, enumerate $n$ into $W_{g(a)}$ as soon as witnesses for all $u<n$ are found; dovetail the finite searches. If the universal condition holds the set is infinite; otherwise a first failed requirement bounds the enumerated $n$. The index map is computable by ordinary program parameterization.
+
+For natural-boundary hardness, on each stage when $W_a$ gains a new element, print the next point from a computable sequence of rational unit points with cluster set $\T$ (for example enumerate successively finer rational nets). On other stages print $1$ or nothing. If $a\in\mathrm{INF}$, the resulting cluster set is $\T$; otherwise it is $\{1\}$ after insertion of defaults by the universal interpreter. The polynomial parameter is the index of this program, a computable function of $a$. Equation \eqref{eq:singtransfer} proves the reduction. For the fixed-point decision problem instead print $-1$ on each new-element stage. The two possible cluster sets are then $\{1,-1\}$ and $\{1\}$, with $-1$ singular exactly when $a\in\mathrm{INF}$.
+
+For a single fixed system, take
+\begin{equation}\label{eq:points}
+ t_n=\frac1{n+2},\qquad \xi_n=\frac{1-t_n^2+2it_n}{1+t_n^2}\quad(n\ge0).
+\end{equation}
+These rational unit points are distinct in the upper half-plane, tend to $1$, and each is isolated among $\{1,\xi_m,\overline{\xi_m}:m\ge0\}$. Dovetail all $W_n$: for example enumerate pairs $(n,s)$ in a computable order, and print $\xi_n$ if $W_n$ gained at least one new element at stage $s$, printing $1$ otherwise. Each pair occurs once. For fixed $n$, the point $\xi_n$ is printed infinitely often if and only if $W_n$ is infinite. Its isolation implies it is a cluster point if and only if this happens. The interpreter and conjugate kernels do not change that equivalence. One single program index $e_*$ therefore yields
+\[
+ \Sing(G_{H_*})=\{1\}\cup\{\xi_n,\overline{\xi_n}:n\in\mathrm{INF}\},\qquad H_*=H_{e_*}.
+\]
+The set is closed because the only possible accumulation of the listed distinct pairs is $1$. By the above reduction and upper bound it encodes exactly a $\Pi^0_2$-complete set, of Turing degree $0''$. Replacing $W_n$ by $W_{g(n)}$ realizes any given $\Pi^0_2$ set on the same points. This concludes Theorem~\ref{thm:hard}.
+
+\section{Consequences, checks and limitations}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Boundary singular set & Example target program \\
+\midrule
+$\{1\}$ & Always print $1$ \\
+$\{1,-1\}$ & Alternate $1,-1$ \\
+$\{1,i,-i\}$ & Alternate $1,i$ \\
+$\T$ & Print increasingly fine rational nets \\
+$\{1\}\cup\{\xi_n,\bar\xi_n:n\in A\}$ & Dovetail c.e. sets with infinity predicate $A$ \\
+Any allowed relative closed set & Dyadic prefix construction, Lemma~\ref{lem:cluster} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every row has exactly the same real trace threshold, known integer energy-level set, unit spectral gap, effective compactness and computable finite boundary moments. Thus those invariants do not determine even whether any complex continuation exists. In particular, the real-temperature Gibbs state and its derivatives can be effectively evaluated, while no algorithm with a halting oracle can decide the continuation question in the fixed model of Theorem~\ref{thm:hard}(iii).
+
+The accompanying exact-arithmetic Python artifact checks the two stage inequalities, positivity and finite coefficient rounding on sample rational target sequences, and exercises the finite-prefix eligibility mechanism on a toy predicate. It is not a formal proof or a numerical Hamiltonian diagonalization. The proofs of the infinite limiting statements are in the paper. The diagonal spectral template is a finite-mode number-operator polynomial; it is not a bounded-degree lattice Hamiltonian with a geometrically local interaction graph. No claim is made about stability of the precise singularity locus under arbitrary bounded perturbations, which can disrupt cancellations and integer energy periodicity. The necessary singular-set characterization is purely analytic, whereas physical realization is relative to $\SF$; the accepted theorem gives no explicit numerical representing polynomial or mode count. Thus the family is proved to exist and is effectively programmable once its fixed coefficient list is supplied, not numerically instantiated here. No Lean build or independent formal verification was performed.
+
+\paragraph{Comparison and novelty scope.} The source packages \cite{threshold,programmable} establish the compiler and real thermal classification; neither of their stated main results gives a classification of complex boundary singularities with computable all-order moments. The elementary analytic ingredients are classical (Taylor estimates, positivity, normal convergence). The extension proposed here is the combination of effective derivative-spike synthesis, exact relative-closed-set realization, integer multiplicity rounding, and the uniform degree-five transfer, yielding the sharp fixed-system continuation hardness. A targeted repository search and a limited external search were made; historical priority and the label ``breakthrough'' are not independently certified.
+
+\paragraph{Further research questions.} (1) Can one prescribe the singular locus under a fixed Gevrey bound on all boundary derivatives, or under an arbitrarily slowly growing nonanalytic Denjoy--Carleman sequence? (2) What is the exact continuation complexity for the free energy as a complex logarithm, including zeros of the trace and branch monodromy? (3) Is a similarly sharp theorem possible for noncommuting Hamiltonians with a geometric nearest-neighbor architecture? (4) Which singular sets survive bounded or relatively bounded perturbations, perhaps after weakening exact periodicity? (5) Can the fixed arithmetic input be made numerical and the mode count optimized? These questions are not claimed solved.
+
+\begin{thebibliography}{9}
+\bibitem{web242} ProveIt web theorem catalog, OpenAI family 242.1, \emph{Single-fold Diophantine representations}, snapshot described as 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/mathematical-logic/242-single-fold-diophantine-representations/242.1-single-fold-diophantine-representations.md}{Catalog statement} (retrieved blob \texttt{5b26cc13346ad4d32fdadf3839cceb9b9b644975}).
+\bibitem{openai242} OpenAI, \emph{Single-fold Diophantine representations}, 24 September 2026, Theorem 1.1 (label \texttt{thm:main}). \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Single-fold-Diophantine-representations-September-24-2026/build/main.tex}{Pinned LaTeX source}.
+\bibitem{threshold} ProveIt research package, \emph{A second-jump Hagedorn temperature in a fixed polynomial oscillator system}, 1 December 2026, controlled multiplicity compiler (label \texttt{lem:compiler}). \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/hagedorn_threshold_research/paper.tex}{LaTeX source} (retrieved blob \texttt{c97acaa061be422b1c15fa74f347956d5968a3e3}).
+\bibitem{programmable} ProveIt research package, \emph{Programmable Hagedorn temperatures with computable spectra}, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/programmable_hagedorn_temperatures/paper.tex}{LaTeX source}.
+\bibitem{catalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem package index} and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}. The indices were screened, with detailed reading focused on the entries above rather than every one of the 160 packages or 730 web manuscripts.
+\end{thebibliography}
+\end{document}

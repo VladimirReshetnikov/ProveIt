@@ -1,0 +1,54 @@
+Tensor coarsening hierarchy: reproducibility checks
+Command: python3 code/verify.py
+Status: PASS; Python 3.12.16; standard library only
+Seed: 20261201; numeric tolerance: 2e-12
+Elapsed: 2.763 seconds
+
+Exact and numerical verification totals:
+  assertions: 155816
+  assignment_dual_checks: 85542
+  binary_coefficients: 1059840
+  binary_routing_labelings: 50
+  bruteforce_assignment_optima: 35
+  certified_assignment_instances: 17092
+  constructed_partition_matchings: 4475
+  eight_vertex_partitions: 4140
+  eight_vertex_partitions_at_most_four_groups: 2795
+  entropy_profile_instances: 4460
+  exact_sign_partition_instances: 15
+  exhaustive_binary_tensor_identities: 4140
+  finite_alphabet_libraries_tested: 3600
+  finite_alphabet_library_implications_checked: 1900
+  finite_alphabet_pointwise_matching_checks: 315
+  grouped_local_isomorphisms: 4475
+  numeric_inequalities: 42352
+  random_partition_colorings: 320
+  routed_target_pairs: 622
+  routing_grid_instances: 15
+  scalar_parameter_instances: 70
+
+Minimum numerical slacks (negative values within tolerance are rounding):
+  block_tag_overhead_slack: 0.063691132123907757
+  entropy_cardinality_slack: 0
+  entropy_profile_bound_slack: 0.91311228291099056
+  equal_subset_transport_slack: 0.91311228291099056
+  finite_alphabet_library_bound_slack: 0.03125
+  finite_alphabet_sharpness_constant_slack: 0.10355339059327379
+  hamming_deficit_slack: 0
+  jensen_entropy_slack: 0
+  optimized_color_length_slack: 0
+  optimized_lower_constant_slack: 0.010102164775800393
+  optimized_rounding_slack: -8.8817841970012523e-16
+  optimized_routing_cost_slack: 2.1965792740274992e-08
+  pair_profile_bound_slack: 0.91311228291099056
+  routing_A_mean_slack: 0
+  routing_B_mean_slack: 0
+  sign_partition_lower_slack: -1.1102230246251565e-16
+  spatial_deficit_slack: 0
+  universal_color_bound_slack: 0.91311228291099056
+
+Every integer assignment has a checked primal-dual optimum certificate.
+All 4,140 set partitions of the eight-vertex cube were checked.
+All 256 binary coefficients were checked for each corresponding local isomorphism.
+Routing uses labeled wire copies; completion edges at fixed B vertices are unused.
+These are finite checks, not proofs of the general analytic or spectral theorem.

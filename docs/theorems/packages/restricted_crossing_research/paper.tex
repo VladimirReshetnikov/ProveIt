@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgnset}{\{\pm1\}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\left|#1\right|}
+\title{Restricted transversal decompositions of identity tensors\\\large A sharp missing-cut theorem, rank-budget tradeoffs, and fusion laws}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the partial-transpose rank of an identity tensor when only a prescribed subset of transversal bipartitions may be used. Assuming the Euclidean-price and shifted-crossing theorems of OpenAI's November 24, 2026 preprint, we establish a sharp missing-cut phenomenon: for three wires of dimension $N$, the optimal common rank exponents for one, two, three, and four permitted transversal cuts are respectively $3,\sqrt5,2,\sqrt3$. Thus deleting just one of the four cuts raises the exponent from $\sqrt3$ to $2$. More generally, for three wires of logarithmic sizes $(a,b,b)$ with $0<a\le b$, the exact exponent with one cut forbidden is $(a+\sqrt{a^2+8b^2})/2$. We prove exact regions of unequal rank budgets, a complete two-cut tradeoff for arbitrary numbers of wires, a finite-size semidefinite lower-bound certificate for any cut family, and an exact root-sum-square fusion law for families with sharp geometric certificates. The latter yields exponentially sparse cut families with explicitly determined exponents. The results hold over every field and for geometric border decompositions. The new proofs are conditional on the stated source results, as requested; no claim of verified global priority or new Lean formalization is made.
+\end{abstract}
+
+\section{The problem and headline results}
+A rank-one term across a specified bipartition is a product of two factors, one on each side. Allowing several bipartitions can make an identity matrix substantially cheaper to express as a sum of such terms. The recent Euclidean geometry of spectral prices \cite{euclid} gives lower bounds, while its shifted crossing identity gives upper bounds. The known unrestricted partial-transpose exponent is the Euclidean norm of the vector of logarithmic wire dimensions \cite{sra,pokutta}. We ask what happens when some bipartitions are unavailable.
+
+Fix a field $\F$, an integer $m\ge1$, and two separate factors $i^+,i^-$ of dimension $d_i$ for each $i\in[m]$. Put
+\[
+ E_i(d_i)=\sum_{j=1}^{d_i}e_j^{(i,+)}\otimes e_j^{(i,-)},\qquad
+ I(d)=\bigotimes_{i=1}^m E_i(d_i).
+\]
+A \emph{transversal cut} $C_s$, for $s\in\sgnset^m$, puts $i^{s_i}$ on one side and $i^{-s_i}$ on the other. Cuts are unoriented, so $C_s=C_{-s}$. A family $\calC$ is a nonempty subset of these $2^{m-1}$ cuts; we use one representative sign vector per cut. Write $\rk_s(T)$ for the rank of the associated matrix flattening. Define
+\begin{equation}\label{eq:def}
+ R_\calC(d)=\min\left\{\max_{s\in\calC}\rk_s(T_s): I(d)=\sum_{s\in\calC} T_s\right\}.
+\end{equation}
+Zero summands are allowed. A decomposition with several summands assigned to one cut can be combined by rank subadditivity. If instead one minimizes the total number of rank-one terms, the optimum is between $R_\calC(d)$ and $|\calC| R_\calC(d)$. Thus for fixed $m,\calC$ the exponent is the same as restricted partial-transpose rank in the sense motivated by \cite{rossman}.
+
+For positive weights $a_i$, let $d_i(n)$ be any positive integers such that
+\begin{equation}\label{eq:scale}
+ \log_2 d_i(n)=n a_i+o(n)\qquad(n\to\infty).
+\end{equation}
+The geometric border quantity $\underline R_\calC(d)$ is defined by replacing membership in the set of sums in \eqref{eq:def}, at each fixed common integer rank cap, by membership in its Zariski closure over $\overline\F$. Plainly $\underline R_\calC(d)\le R_\calC(d)$. More generally a vector $r=(r_s)_{s\in\calC}$ of nonnegative real \emph{rank budgets} is achievable if for every $\epsilon>0$, for all sufficiently large $n$, a decomposition exists with
+\[
+ \rk_s(T_s)\le 2^{n(r_s+\epsilon)}\quad\text{for all }s\in\calC.
+\]
+The analogous definition allows the Zariski closure of the set of sums with the individual rank caps. Budget zero allows subexponential rank, not necessarily a zero tensor. A forbidden cut, on the other hand, cannot be used even with budget zero.
+
+\begin{theorem}[Three-wire missing-cut theorem]\label{thm:main}
+Suppose $m=3$, the weights are $(a,b,b)$, and $0<a\le b$. For any family of exactly three of the four transversal cuts, over every field,
+\[
+ \lim_{n\to\infty}\frac{\log_2\underline R_\calC(d(n))}{n}
+ =\lim_{n\to\infty}\frac{\log_2 R_\calC(d(n))}{n}
+ =\frac{a+\sqrt{a^2+8b^2}}{2}.
+\]
+In particular, for three equal dimensions $N$, the asymptotic exponents are as follows (independently of which cuts are selected):
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Number of permitted cuts & Exact exponent in base $N$ & Approximation\\
+\midrule
+1 & $3$ & $3.0000$\\
+2 & $\sqrt5$ & $2.2361$\\
+3 & $2$ & $2.0000$\\
+4 & $\sqrt3$ & $1.7321$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+We will prove the stronger rank-budget statement of Theorem~\ref{thm:arc}, the two-cut characterization (Theorem~\ref{thm:two}), and the fusion theorem (Theorem~\ref{thm:fusion}). All the lower bounds apply to border decompositions. The new ingredient is not merely repeated unshifted crossing: we deliberately create a term on an unavailable cut at very small rank and pay for moving it to a permitted cut, using unequal intermediate energy budgets. A Euclidean placement with nonorthogonal terminal directions gives precisely the converse obstruction.
+
+\section{Imported theorems and dependency boundary}\label{sec:inputs}
+We use the following inputs from the source \cite{euclid}, treating its claims as correct rather than attempting to reprove them.
+
+\paragraph{EP (Euclidean prices).} Theorem~1.1 (source label \texttt{thm:main}) asserts that for every field and every real Hilbert space there is a compatible assignment of prices $H(T;x)$ to placed tensors. For every finite output site set $S$ of positive diameter, $H=W(S)\log_2 F_S$ for a spectral point $F_S$; $W(S)$ is the normalized mean width
+\[
+ W(S)=\sqrt{2\pi}\,\mathbb E\max_{x\in S}\inner{g}{x},
+\]
+where $g$ is standard Gaussian in the span (translation of all points is harmless). The price of a wire of dimension $q$ between two sites $x,y$ equals $\norm{x-y}\log_2 q$. Prices add under tensor products and cannot increase under local restriction. Coincident roles are grouped at their site, and unused auxiliary sites can be adjoined or removed without changing the price. The zero tensor has price $-\infty$. In particular ordinary sums on a fixed output site set obey
+\begin{equation}\label{eq:sum}
+ H\left(\sum_{j=1}^J T_j\right)\le\max_j H(T_j)+W(S)\log_2 J.
+\end{equation}
+Indeed the sum is a restriction of a direct sum and $F_S$ is additive on direct sums. As in the source's fixed-placement closure lemma (\texttt{lem:spectral-closure}, \texttt{prices.tex}), a uniform price bound on a set of tensors in a fixed format passes to its Zariski closure. To see this, for each $k$ the span of the $k$th tensor powers of the set contains the $k$th powers of its closure, by polynomiality. In ambient dimension $D$ this span has dimension at most $\binom{k+D-1}{D-1}$. Apply \eqref{eq:sum} to an expression of a closure point's $k$th power in that span, then divide by $k$ and let $k\to\infty$ with $D$ fixed. Nonzero scalar multiples have the same price. For geometric closure apply EP over the algebraic closure of the field.
+
+\paragraph{SC (shifted crossing).} Theorem~4.1 of the source (\texttt{thm:crossing} in \texttt{curvature.tex}) states: for $t,u>0$, $S_0=t^2+u^2$, and $-S_0<\delta<S_0$, there exist wire dimensions with logarithms $nt+o(n),nu+o(n)$ such that their product is a sum of two tensors, on the two crossing transversal cuts, with flattening rank exponents at most $\sqrt{S_0+\delta}$ and $\sqrt{S_0-\delta}$ respectively. The decompositions and matrix factorizations can be chosen integrally and hence work over every field.
+
+The fixed-placement closure argument above is included for convenience. No additional asymptotic-spectrum results, no rectangular matrix multiplication formulas, and no assertions about physical LOCC or efficient uniform algorithms are used.
+
+\section{A general geometric rank-budget obstruction}\label{sec:lower}
+\begin{theorem}[Finite rank-budget certificate]\label{thm:cert}
+Let $\ell_i=\log_2 d_i>0$, $A=\sum_i\ell_i$, and choose arbitrary unit vectors $u_i$ in a real Euclidean space. Set $S=\{\pm u_i:1\le i\le m\}$ and
+\[
+ L_s=\norm{\sum_i s_i\ell_i u_i},\qquad K=\sqrt{A W(S)\log_2|\calC|}.
+\]
+If $I(d)$ has a decomposition using $\calC$ with integer caps $B_s\ge1$ (or belongs to the geometric border set with these caps), then for some $s\in\calC$,
+\begin{equation}\label{eq:finite}
+ \log_2 B_s\ge L_s-K.
+\end{equation}
+Moreover $W(S)\le\sqrt{4\pi\ln(2m)}$.
+\end{theorem}
+\begin{proof}
+Work at terminal placements $i^\pm=\pm u_i$. The target price is $2A$ by multiplicativity and the wire price law. If $T_s$ has flattening rank at most $B_s$, represent it as a product of terminal wires of dimensions $d_i$ to a center on its respective side, and a single internal wire of dimension $B_s$ between the two centers. Contract the two local factors of a matrix factorization at the centers. This is a local restriction of the product of wires. The factorization is just ordinary matrix rank; no assumption about ranks on other cuts is made.
+
+Write $b_s=\log_2 B_s$. Suppose $g_0=\min_s(L_s-b_s)>0$ (otherwise the conclusion is immediate). Each $L_s$ is positive. Put $z_s=(\sum_i s_i\ell_i u_i)/L_s$. Choose the two centers for term $s$ at $\pm\tau z_s$ with $\tau\ge0$. Compatibility of EP lets us use different centers in different terms. The inequality $\sqrt{1+x}\le1+x/2$ for $x\ge-1$ gives
+\[
+ \norm{s_i u_i-\tau z_s}\le 1-\tau\inner{s_i u_i}{z_s}+\tau^2/2.
+\]
+Thus the price of $T_s$ is at most
+\begin{align*}
+ 2\sum_i\ell_i\norm{s_i u_i-\tau z_s}+2\tau b_s
+ &\le 2A-2\tau(L_s-b_s)+A\tau^2\\
+ &\le 2A-2\tau g_0+A\tau^2.
+\end{align*}
+The same holds for a zero term with price $-\infty$. Choose $\tau=g_0/A$. By \eqref{eq:sum}, the sum has price at most $2A-g_0^2/A+W(S)\log_2|\calC|$. This bound is uniform on all sums with the prescribed rank caps and hence on their geometric closure. The target price $2A$ implies $g_0\le K$, proving \eqref{eq:finite}. Finally, $\inner{g}{u_i}$ are centered Gaussians of variance one (not necessarily independent). For $t>0$ the exponential moment bound and Jensen's inequality give $\mathbb E\max_i|\inner{g}{u_i}|\le \ln(2m)/t+t/2$. Optimize over $t$ and multiply by $\sqrt{2\pi}$.
+\end{proof}
+
+\begin{corollary}[Semidefinite obstruction]\label{cor:sdp}
+For weights $a_i>0$, let
+\[
+ \mathcal E(a)=\{G\in\R^{m\times m}:G=G^\mathsf T\succeq0,\ G_{ii}=a_i^2\}.
+\]
+Every achievable budget vector, including in the border model, satisfies
+\begin{equation}\label{eq:sdpbudget}
+ \max_{G\in\mathcal E(a)}\min_{s\in\calC}\big(s^\mathsf TGs-r_s^2\big)\le0.
+\end{equation}
+In particular the common exponent has lower limit at least
+\begin{equation}\label{eq:sdp}
+ \Lambda(\calC,a)=\sqrt{\max_{G\in\mathcal E(a)}\min_{s\in\calC}s^\mathsf TGs}.
+\end{equation}
+The expression under the square root is a semidefinite program: maximize $\lambda$ subject to $G\in\mathcal E(a)$ and $s^\mathsf TGs\ge\lambda$ for every permitted $s$.
+\end{corollary}
+\begin{proof}
+Every such Gram matrix has vectors $v_i=a_i u_i$ with unit $u_i$. For fixed $m,\calC$, the correction in \eqref{eq:finite} is $O(\sqrt n)$ under \eqref{eq:scale}, and $L_s/n\to\norm{\sum_i s_i v_i}=\sqrt{s^\mathsf TGs}$. Strict domination of every budget would contradict Theorem~\ref{thm:cert}, even if the cap is enlarged by a sufficiently small fixed $\epsilon$ before $n\to\infty$. Compactness of $\mathcal E(a)$ ensures the maximum exists. The uniform budget case gives \eqref{eq:sdp}.
+\end{proof}
+
+\begin{remark}
+This is a necessary condition for arbitrary cut families; we do not assert its sufficiency in general. Its convex form can also be written using minimax: the square in \eqref{eq:sdp} equals $\min_{p\in\Delta(\calC)}\max_{G\in\mathcal E(a)}\sum_s p_s s^\mathsf TGs$, where $\Delta(\calC)$ is the probability simplex. This follows from the finite-dimensional bilinear minimax theorem. The easy universal choices of unit directions give the lower bounds $\Lambda\ge\norm{a}_2$ (mutually orthogonal directions) and $\Lambda\ge A_0/\sqrt{|\calC|}$, where $A_0=\sum_i a_i$: for the latter put $u_i=(s_i)_{s\in\calC}/\sqrt{|\calC|}$ and use the coordinate corresponding to each cut. The latter bound is useful for a small number of permitted cuts.
+\end{remark}
+
+\section{Upper-bound operations}\label{sec:upper}
+\begin{lemma}[Padding shifted crossing]\label{lem:padding}
+For any positive exponents $t,u$, and positive $p,q$ with $p^2+q^2=2(t^2+u^2)$, the two-wire identity with dimensions bounded by $2^{nt+o(n)},2^{nu+o(n)}$ admits a decomposition across its two transversal cuts with rank exponents at most $p,q$ respectively, in the budget sense. The same holds for an arbitrary pair of factored tensors substituted for the two wires, with the corresponding ranks on the four groups of terminals.
+\end{lemma}
+\begin{proof}
+Use SC with $\delta=p^2-(t^2+u^2)$. For every fixed $\eta>0$, apply SC at index $\lceil(1+\eta)n\rceil$, so its two dimensions eventually dominate both desired dimensions, since $t,u>0$. Restrict both endpoints of each wire to the desired coordinates; this preserves or decreases each flattening rank. The bounds are $2^{n((1+\eta)p+o(1))}$ and $2^{n((1+\eta)q+o(1))}$. Take $\eta$ arbitrarily small. This proves the asserted budgets for all sufficiently large $n$, not only on the special sequence provided by SC.
+
+For substitution, a tensor of rank $k$ across a bipartition is the image of an identity wire of dimension $k$ under two linear maps to the two half-tensor spaces. For two such tensors, apply the four maps to the crossing identity on the two internal wires. In either crossing cut, each of the four groups lies entirely on one side; applying the maps therefore cannot increase that flattening rank. Zero tensors can be ignored. This gives the substitution assertion. If the input ranks themselves are known only in the budget sense, choose their tolerance sufficiently small and the padding sufficiently large, then pass to arbitrarily small output tolerance. In particular any fixed finite iteration of the lemma is valid.
+\end{proof}
+
+\begin{lemma}[Changing cuts]\label{lem:transfer}
+If two transversal cuts differ by reversing the signs of a set $J\subseteq[m]$, then for every tensor $T$,
+\begin{equation}\label{eq:transfer}
+ \rk_{s'}(T)\le\rk_s(T)\prod_{i\in J}d_i^2.
+\end{equation}
+Consequently a term with budget $h$ on one cut may be moved to the other cut at budget $h+2\sum_{i\in J}a_i$. After moving it, adding it to an existing term on that cut costs only a maximum of the two budgets.
+\end{lemma}
+\begin{proof}
+Write the tensor as a sum of $\rk_s(T)$ outer products. Each factor of each outer product, when split by the new cut, has rank at most $\prod_{i\in J}d_i$: it has exactly one moved index of dimension $d_i$ for every $i\in J$. The product of the two factors has rank at most the product of these two bounds. Rank subadditivity proves \eqref{eq:transfer}. The logarithmic statements follow from \eqref{eq:scale} and the fact that the exponent of a sum of a fixed number of rank bounds is the maximum of their exponents.
+\end{proof}
+
+\begin{remark}[Rigid groups of wires]\label{rem:group}
+If a group of original wires is always oriented together across all available cuts (after fixed endpoint relabelings), its product is exactly a single wire between two grouped half-tensor spaces of dimension $\prod_i d_i$. The weight of that wire is the sum of the weights in the group. Regrouping or ungrouping these spaces does not change the ranks on the selected cuts. For lower bounds in the original format we may choose all unit directions in a group equal, with the fixed signs restored if needed. This is an exact reduction, not a relaxation of the decomposition problem.
+\end{remark}
+
+\section{The complete two-cut tradeoff}\label{sec:two}
+\begin{theorem}[Two permitted cuts]\label{thm:two}
+For two distinct transversal cuts on any number of wires, partition the wires into two nonempty groups according to whether their signs in representatives of the two cuts agree or disagree. Let the two total weights be $A_1,A_2>0$ and put $S_0=A_1^2+A_2^2$, $M=A_1+A_2$. A nonnegative budget pair $(p,q)$ is achievable, exactly or in the geometric border model, if and only if
+\begin{equation}\label{eq:2region}
+ p\ge M\quad\text{or}\quad q\ge M\quad\text{or}\quad p^2+q^2\ge2S_0.
+\end{equation}
+The optimal common exponent is $\sqrt{A_1^2+A_2^2}$.
+\end{theorem}
+\begin{proof}
+Relabel endpoints so that the first cut selects all plus endpoints, and group wires with agreeing and disagreeing signs using Remark~\ref{rem:group}. Both cuts separate every wire, so the rank of the identity on either cut is the product of all wire dimensions, with exponent $M$. This proves sufficiency of the first two alternatives. If $p^2+q^2\ge2S_0$, choose nonnegative $p'\le p,q'\le q$ with $p'^2+q'^2=2S_0$. If both are positive use Lemma~\ref{lem:padding}. If one vanishes, the other is $\sqrt{2S_0}\ge M$, so a single cut suffices.
+
+For necessity, suppose $p,q<M$ and $p^2+q^2<2S_0$. A number $z$ exists in $[-2A_1A_2,2A_1A_2]$ with
+\[
+ p^2-S_0<z<S_0-q^2.
+\]
+Indeed the open interval has positive length; its left endpoint is less than $2A_1A_2$ since $p<M$, and its right endpoint exceeds $-2A_1A_2$ since $q<M$. Take two vectors of lengths $A_1,A_2$ with inner product $z/2$ and choose the unit directions accordingly on the two groups. The squared norms of the two signed sums are $S_0+z$ and $S_0-z$, strictly exceeding the two squared budgets. Corollary~\ref{cor:sdp} gives a contradiction. The common-exponent statement follows by setting $p=q$ and observing $M>\sqrt{S_0}$.
+\end{proof}
+
+For a single cut the exponent is exactly $\sum a_i$ even for border rank, by matrix rank (its determinantal rank loci are closed). For the unrestricted family on $m$ wires, repeated unshifted fusion by Lemma~\ref{lem:padding} yields exponent $\norm{a}_2$, and orthogonal unit directions give the matching lower bound. This recovers the unrestricted result already in \cite{sra,pokutta}. The novelty below is the sharp treatment of genuinely missing cuts.
+
+\section{Three cuts: a sharp deletion penalty}\label{sec:three}
+For three wires, endpoint relabeling can make the forbidden cut be $s^{(0)}=(+,+,+)$. The permitted cuts are represented by $s^{(i)}$, the sign vector with a minus precisely in position $i$. This is because a sign vector and its negative define the same cut. Assume weights $(a,b,b)$ with $0<a\le b$ and use budget $r$ for cut $s^{(1)}$ and the same budget $s$ (written $s_*$ in formulas) for cuts $s^{(2)},s^{(3)}$.
+
+\begin{theorem}[Exact portions of the symmetric three-cut budget region]\label{thm:arc}
+For $0<a\le b$, define
+\[
+ f(r)=\sqrt{4b^2-r^2+2ar},\qquad M=a+2b.
+\]
+In both the exact and geometric border models, the least achievable budget $s_*$ for the last two cuts, with the first budget fixed at $r$, is
+\begin{equation}\label{eq:arc}
+ \begin{cases}
+ \sqrt{a^2+4b^2},&0\le r\le a,\\
+ f(r),&2a\le r<M,\\
+ 0,&r\ge M.
+ \end{cases}
+\end{equation}
+On the intervening interval $a<r<2a$, every achievable pair satisfies $s_*\ge f(r)$, while $s_*=\sqrt{a^2+4b^2}$ is achievable. No equality claim is made there.
+\end{theorem}
+\begin{proof}
+\emph{A geometric family of certificates.} For any $\rho\in[a,M]$, choose orthonormal $e_1,e_2$ and put
+\begin{equation}\label{eq:v}
+ v_1=-ae_1,\qquad v_2=xe_1+ye_2,\qquad v_3=xe_1-ye_2,
+ \quad x=(\rho-a)/2,\quad y=\sqrt{b^2-x^2}.
+\end{equation}
+These vectors have the specified lengths. The signed sums for the four cuts have lengths
+\begin{equation}\label{eq:norms}
+ \begin{array}{c|cccc}
+ \text{cut}&0&1&2&3\\\hline
+ \text{length}&|\rho-2a|&\rho&f(\rho)&f(\rho).
+ \end{array}
+\end{equation}
+In fact the cut-1 sum is $(2x+a)e_1$, and the cut-2 and cut-3 sums are $-ae_1\mp2ye_2$. Their squared norms are $a^2+4b^2-(\rho-a)^2=f(\rho)^2$.
+
+If $r<a$, take $\rho=a$; if $a\le r<M$, take $\rho>r$ arbitrarily close to $r$. Corollary~\ref{cor:sdp} forbids any $s_*<\sqrt{a^2+4b^2}$ in the first case and any $s_*<f(r)$ in the second, since all three permitted lengths would strictly exceed the budgets. At $r=a$, these two formulas coincide. This proves the required lower bounds.
+
+\emph{The upper bound for $2a<r<M$.} Write $\alpha=r-a$ and $\beta=\sqrt{4b^2-\alpha^2}$. Both are strictly positive. First use a shifted crossing of wires 2 and 3 to produce the same-sign branch at rank exponent $\alpha$ and the opposite-sign branch at exponent $\beta$. This is allowed because $\alpha^2+\beta^2=4b^2=2(b^2+b^2)$.
+
+Tensor each branch with wire 1 and apply the substitution form of shifted crossing to its rank factorization. For the same-sign branch choose the two new exponents
+\[
+ h=r-2a,\quad r;
+ \qquad h^2+r^2=2(\alpha^2+a^2).
+\]
+Assign $h$ to cut 0 and $r$ to cut 1. For the opposite-sign branch, use the unshifted crossing with exponents $\sqrt{\beta^2+a^2}=f(r)$ on cuts 2 and 3. This gives four terms, initially using the forbidden cut 0. Now move that term to cut 1 by Lemma~\ref{lem:transfer} with $J=\{1\}$, so its rank exponent is at most $h+2a=r$. Merge it with the existing term on cut 1. The final decomposition uses exactly the allowed family and budgets $(r,f(r),f(r))$. All shifts are strict in the interior $2a<r<M$; no use of SC with an inadmissible endpoint shift is made.
+
+For $r=2a$, let an interior parameter tend down to $2a$. For each budget tolerance, a sufficiently close interior value works, because $f$ is continuous. This establishes achievability at the endpoint by the definition of a budget. If $r\ge M$, use the single cut 1 for the full identity. Finally, for $0\le r<2a$, cuts 2 and 3 alone give common exponent $\sqrt{a^2+(2b)^2}$ by Theorem~\ref{thm:two}: they agree on wire 1 and disagree on the other two. Put the term on cut 1 equal to zero. This completes all assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The positive root $R$ of $R^2-aR-2b^2=0$ equals $(a+\sqrt{a^2+8b^2})/2$. Since $a\le b$, one has $2a\le R<M$, and $f(R)=R$. Theorem~\ref{thm:arc} gives a decomposition of budgets $(R,R,R)$. The vectors \eqref{eq:v} at $\rho=R$ have signed sums of length exactly $R$ on all three permitted cuts. Theorem~\ref{thm:cert} therefore gives a lower limit of at least $R$, with the explicit finite-size deficit stated there. Hence both exact and border limits exist and equal $R$. For three unit weights, $R=2$. Every two-cut family has group weights 1 and 2, so Theorem~\ref{thm:two} gives $\sqrt5$. The one-cut and four-cut results follow from the observations after that theorem. The result for arbitrary integer $N\to\infty$ follows either from the same padding proof with $n=\lceil\log_2 N\rceil$, or by monotonicity between consecutive powers of two.
+\end{proof}
+
+\begin{corollary}[Quantitative deletion gap]\label{cor:gap}
+For weights $(a,b,b)$, $0<a\le b$, the squared exponent rises from $a^2+2b^2$ with every cut available to $R^2=aR+2b^2$ with one cut deleted. The increase is $a(R-a)>0$. In particular for dimensions all $N$, the ratio of restricted to unrestricted optimal ranks is $N^{2-\sqrt3+o(1)}$.
+\end{corollary}
+\begin{proof}
+Apply the established unrestricted and restricted limits. The identity for the difference is the quadratic equation for $R$; $R\ge2a>a$.
+\end{proof}
+
+\section{Fusion of restricted cut families}\label{sec:fuse}
+Partition the original wires into $k$ nonempty blocks $B_1,\ldots,B_k$. On each block let $\calC_j$ be a nonempty family of unoriented transversal cuts. Define the fused family $\mathcal F(\calC_1,\ldots,\calC_k)$ to be the set of global transversal cuts whose restriction to each block lies in $\calC_j$, with all relative orientations between blocks allowed. It has $2^{k-1}\prod_j|\calC_j|$ elements: choose one orientation for the first block, then either orientation for each of the others.
+
+\begin{theorem}[Sharp fusion law]\label{thm:fusion}
+Suppose each block has a common achievable exact rank budget $R_j>0$ and a Euclidean Gram certificate with all its permitted signed sums of norm at least $R_j$. Then for the fused family the exact and border common exponents exist and both equal
+\begin{equation}\label{eq:fuse}
+ R_{\mathrm{fused}}=\sqrt{\sum_{j=1}^k R_j^2}.
+\end{equation}
+The fused family also has a Gram certificate attaining this bound. More generally, common exact upper budgets always fuse according to \eqref{eq:fuse}, and Gram lower certificates fuse by the same formula, whether or not they match.
+\end{theorem}
+\begin{proof}
+First combine two blocks. Expand their identity tensors as sums of the permitted rank-bounded terms. For each pair of terms, use their matrix factorizations across their respective cuts and apply unshifted crossing to the two internal rank indices by Lemma~\ref{lem:padding}. Both resulting global cut orientations are allowed, and the common rank budget is $\sqrt{R_1^2+R_2^2}$. Merge any summands assigned to the same global cut; there are only finitely many, independently of $n$. This proves the upper budget. Induction on the fixed number of blocks yields the general upper bound.
+
+For the lower bound, take the certificates within mutually orthogonal Euclidean subspaces. For any permitted global cut, the signed sum is the orthogonal sum of the block signed sums, possibly with some signs globally reversed within blocks. Its squared norm is the sum of the squared block norms and hence at least $\sum_jR_j^2$. Apply Corollary~\ref{cor:sdp}. The construction is itself a Gram certificate. For matching budgets this proves both limits.
+\end{proof}
+
+The hypotheses are satisfied by the one-cut, two-cut, unrestricted, and missing-cut templates above, including versions with rigid groups of wires. This gives a class of restricted crossing languages of arbitrarily large fixed arity with exact rank exponents. For example:
+
+\begin{corollary}[Exponentially sparse cut families]\label{cor:sparse}
+For $m=3k$ equal wires of dimension $N$, divide them into $k$ triples and forbid one of the four cuts within each triple, allowing every relative orientation. Exactly $6^k/2$ global cuts are permitted out of $8^k/2$, and the restricted common rank exponent is $2\sqrt{k}$, versus $\sqrt{3k}$ without restrictions. The rank penalty is $N^{(2-\sqrt3)\sqrt{k}+o(1)}$ for every fixed $k$. If instead one fixes $j$ of the $m$ signs into a single rigid block (one cut), with all transversal choices allowed on the remaining $m-j$ singleton blocks and all relative orientations, the exact exponent is $\sqrt{j^2+m-j}$.
+\end{corollary}
+\begin{proof}
+Each triple supplies the exact exponent $2$ and three allowed cuts. Apply Theorem~\ref{thm:fusion} and the family counting formula. The second construction has one block of exponent $j$ and $m-j$ singletons of exponent one; fuse them in the same manner.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$k$ & Wires & Allowed cuts & All cuts & Exact restricted exponent\\
+\midrule
+1 & 3 & 3 & 4 & $2$\\
+2 & 6 & 18 & 32 & $2\sqrt2$\\
+3 & 9 & 108 & 256 & $2\sqrt3$\\
+4 & 12 & 648 & 2048 & $4$\\
+5 & 15 & 3888 & 16384 & $2\sqrt5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Significance, limitations, and further questions}
+The restricted quantity counts rank-one terms with a specified set of partial-transpose patterns, up to a constant factor for fixed arity. In matrix language, we seek a sum of matrices, each of low rank after an allowed subset of pairwise index transpositions. Unlike the unrestricted problem, not all ways of exchanging the two ends of a factor are available. The missing-cut theorem gives a polynomially growing penalty for forbidding a single pattern. The two-cut theorem further shows that the full unequal-budget region is not just one circle: when the weights differ, the single-cut alternatives enlarge the region. The exact three-cut arc is an instance where changing a cut incurs a linear cost in its weight, but squared crossing budgets can be reallocated so that this cost is precisely paid. The geometric certificate detects the same cost through a nonorthogonal arrangement.
+
+The main new results relative to the sources inspected are the restricted-budget certificate for arbitrary cut families (including its semidefinite formulation), the exact two-cut budget region, the sharp missing-cut exponent and exact arc, and their restricted-family fusion consequences. The general unrestricted root-sum-square law and fusion construction without restrictions have prior treatments \cite{sra,pokutta}; we use them only as background and do not claim them as new. The two ProveIt packages closest in subject are \cite{cubical,gap}, which study asymptotic local tensor conversion of switched networks and obstructions invisible to cut tests, rather than the restricted flattening-decomposition problem. The web catalog, especially family 379 and its first manuscript, was consulted \cite{catalog,webcat}. The catalog contains thousands of results, and this was a targeted inspection, not a complete proof-level review of every package and manuscript. Searches for restricted transversal cuts and partial-transpose rank did not locate the particular missing-cut theorem, but global novelty and breakthrough status remain unverified.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Determine the missing interval $a<r<2a$ in Theorem~\ref{thm:arc}, and the full asymmetric three-budget region. Does the semidefinite obstruction in \eqref{eq:sdpbudget} already describe the region, or are there nongeometric restrictions?
+\item Compute the common exponent for arbitrary three unequal wire weights with one forbidden cut, and for the four-wire family with just one of its eight cuts deleted. Is there a generalized elimination operation more efficient than the rank transfer in Lemma~\ref{lem:transfer}?
+\item For a fixed number of cuts $K$ and an arbitrary number of equal wires, optimize over all choices of $K$ cuts. The simple lower bound $m/\sqrt K$ and the rigid-group constructions do not generally match. Can code-like cut sets attain the semidefinite bound?
+\item Obtain finite-size upper bounds matching the $O(\sqrt n)$ deficit in Theorem~\ref{thm:cert}, with effective constants, and study the regime where the number of wires grows with $n$. Our repeated-crossing argument takes the arity fixed.
+\item Formalize the finite algebraic transfer lemma, padded substitution lemma, and the three-cut energy identities in Lean; separate these from the imported geometric and crossing theorems. Construct explicit small-dimensional decompositions from the integral crossing data and investigate applications to restricted arithmetic circuit models.
+\end{enumerate}
+
+\paragraph{Verification status.} The accompanying Python verifier checks exact rational identities for the Gram witnesses and energy budgets, finite rank transfer over several finite fields, and the cut-family counting formula. It does not independently validate EP or SC, compute an asymptotic spectrum, or constitute a formal proof of the general results. The proofs are given above. No claim about efficient realization of the exponential-sized decompositions, a new circuit lower bound for unrestricted circuits, or an improvement of the matrix multiplication exponent is made.
+
+\begin{thebibliography}{9}
+\bibitem{euclid} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026 edition. Theorem 1.1; shifted crossing theorem (Theorem 4.1); fixed-placement closure lemma. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript and sources}.
+\bibitem{sra} S. Sra, \emph{Euclidean Tensor Prices and Sharp Multiquadratic Composition Bounds}, November 25, 2026. \href{https://hexagonmath.org/2611.01066v1}{Preprint entry}.
+\bibitem{pokutta} S. Pokutta, \emph{Exact-energy crossing decompositions and balanced fusion}, November 27, 2026. \href{https://lemmata.iol.berlin/energy-shell-crossings}{Repository entry}.
+\bibitem{rossman} B. Rossman and D. Zhu, \emph{Multi-Quadratic Sum-Of-Squares Lower Bounds Imply $\mathrm{VNC}^1\ne\mathrm{VNP}$}, ITCS 2026, Section 3. \href{https://doi.org/10.4230/LIPIcs.ITCS.2026.113}{DOI}.
+\bibitem{catalog} Vladimir Reshetnikov, \emph{ProveIt: Theorems}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{catalog and packages}, accessed December 1, 2026.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{index}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{OpenAI family 379}, snapshot December 1, 2026.
+\bibitem{cubical} ProveIt, \emph{The square-root law for switched tensor networks}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/cubical_tensor_conversion}{Package}.
+\bibitem{gap} ProveIt, \emph{An unbounded gap beyond non-crossing tensor spectra}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/tensor_spectrum_conversion_gap}{Package}.
+\end{thebibliography}
+\end{document}

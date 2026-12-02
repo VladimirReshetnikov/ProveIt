@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{enumitem,xcolor,xurl,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Undecidable rational product ground states on planar subcubic quantum systems}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{\textbf{Undecidable rational product ground states\\on planar subcubic quantum systems}\\[5pt]\large Fixed seven-dimensional sites, a finite projector alphabet,\\and exact local--global separation}
+\author{Research manuscript based on the ProveIt theorem collection}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the rational Hilbert tenth theorem in OpenAI family 004, we prove that exact zero-energy product-state feasibility over the rationals is undecidable for a finite two-local quantum Hamiltonian on seven-dimensional sites, even when the interaction graph is simple, planar, bipartite and of maximum degree three, and every edge projector comes from one fixed finite rational alphabet. The problem on the constructed family has Turing degree $0'$. Every output has an explicit normalized real product ground state over $\Q(\sqrt2)$, an explicit rational ground-state pure density operator with entanglement confined to one adjacent pair, and product solutions to its defining equations over every $\Q_p$ with integral chart representatives. All but one edge can be satisfied exactly by normalized rational product states with arbitrarily small total energy. Nevertheless no computable bound on the height of an exact rational product witness is possible. A polynomial-size compiler uses a compact arithmetic chart with four-square slack, a two-site projective-copy constraint, split arithmetic gates, bounded-degree occurrence chains, and a two-channel planar crossover. The reduction is unconditional as a geometric and algebraic construction; only the undecidability conclusion uses the accepted arithmetic theorem. Exact finite-instance checks and an executable compiler accompany the proof. No assertion of undecidability of ordinary complex quantum SAT, a spectral-gap hardness theorem, or certified literature priority is made.
+\end{abstract}
+\section{Statement and significance}
+Let $G=(V,E)$ be a finite simple bipartite graph with a specified orientation of its edges from the left part to the right part. A site has Hilbert space $\C^d$. An edge is labeled by an orthogonal projector $P_e\in\Q^{d^2\times d^2}$, acting on its ordered pair of sites, and the Hamiltonian is
+\[
+ H=\sum_{e\in E}P_e\otimes I_{V\setminus e}.
+\]
+The terms are positive semidefinite, so zero energy means that each term annihilates the state. A rational product ground state means a state $\bigotimes_{v\in V}u_v$ with $u_v\in\Q^d$, $\|u_v\|_2=1$, and $H\bigotimes_v u_v=0$. The field in this definition is the real field $\Q$, not the Gaussian rationals. A rational product ray instead permits any nonzero $u_v\in\Q^d$. The two conventions need not agree for general instances; our instances enforce their equivalence.
+
+\begin{theorem}[Planar rational product-SAT universality]\label{main}
+There is an absolute finite set $\mathcal P\subseteq\Q^{49\times49}$ of real symmetric orthogonal projectors and a polynomial-time construction that maps any integer polynomial $f\in\Z[X_1,\ldots,X_m]$ (in sparse binary encoding, or given by an arithmetic circuit) to an instance $H_f$ with $d=7$, satisfying:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item The underlying graph is planar, simple, bipartite, and has maximum degree at most three. Each edge projector belongs to $\mathcal P$; its rational coefficients have absolute bounded bit length.
+\item $H_f$ has a rational product ground state if and only if $f$ has a rational zero. The same equivalence holds for rational product rays. A rational zero can be decoded effectively from any rational product witness, and a witness can be constructed effectively from any rational zero.
+\item An explicit normalized product ground state over $\Q(\sqrt2)$ is known for every output, even when $f$ has no rational zero. Its coordinates can be made rational on all sites except two adjacent sites. Moreover a rational pure density operator of zero energy has an explicit tensor description, entangled on at most this one edge.
+\item The projective bilinear constraint system has a solution over every $\Q_p$, with all site representatives in $\Z_p^7$ and first coordinate one. Its integral equations thus have solutions modulo every positive integer with first coordinates one. The projectors themselves need not be integral at a prime.
+\item For every $\eta>0$, a normalized rational product state of energy less than $\eta$ can be constructed effectively. It satisfies every edge except possibly the distinguished scale edge exactly.
+\end{enumerate}
+The construction uses $O(s^2)$ sites and edges for an arithmetic circuit of size $s$ after compiling coefficients to $0,1$ and the operations $+, -,\times$. It is independent of the heights of actual rational solutions.
+\end{theorem}
+
+\begin{corollary}[Computability separation]\label{undec}
+Assume the negative solution and Turing-degree assertion for $\mathrm{H10}(\Q)$ in OpenAI family 004 \cite{h10}. On the promised outputs of Theorem~\ref{main}, exact rational product ground-state existence is undecidable. The set of positive instances indexed by the compiler's input codes has Turing degree $0'$. Even on this family, no total computable function of the number of sites bounds the minimum coordinate height of a rational normalized product ground state when one exists. The analogous rational-product-ray height bound also fails.
+\end{corollary}
+
+This is an arithmetic obstruction to exact unentangled preparation in an otherwise extremely restricted quantum model. Real and complex product satisfiability on the output family are trivial, a solution of the ordinary linear ground-space problem is known, and the infimum of rational product energies is always zero. Thus the obstruction is not merely computational difficulty in finding the ordinary ground energy. It concerns the field of exact product amplitudes, not measurement resolution.
+
+\paragraph{Inputs and research status.} The ProveIt theorem index and its web catalog were screened \cite{catalog,webcat}. The two specific inputs are the rational-solvability theorem and its Turing-degree refinement (family 004), and the compact arithmetic encoding and everywhere-local selector in the ProveIt package \texttt{octic\_spheres\_research} \cite{octic}. The arithmetic selector and chart mechanism are recalled with proof; the quantum reduction below is new to this manuscript. The main construction does not rely on the asserted existence of the smooth octic hypersurface itself. The only unproved recent mathematical premise needed for Corollary~\ref{undec} is family 004, which is accepted as requested. We do not independently validate that premise or run Lean. A targeted literature and repository search (see the source audit) did not establish an identical simultaneous set of restrictions, but cannot certify priority or breakthrough status.
+
+\section{Arithmetic with global and local witnesses}
+\subsection{An everywhere-local disjunction without rational escape}
+Define the fixed integer polynomials
+\[
+ h(S)=S^3-S-1,\qquad j(S)=S^2-S+6,\qquad g(S)=h(S)j(S).
+\]
+This is the selector used in \cite{octic}.
+\begin{lemma}[Selector]\label{selector}
+The polynomial $g$ has no rational root and has a root in $\Z_p$ for every prime $p$.
+\end{lemma}
+\begin{proof}
+The rational-root test makes $h$ irreducible, and $j$ has negative discriminant $-23$. Both discriminants are $-23$. For an odd prime $p\ne23$, the cubic is separable modulo $p$. If it has a root, Hensel's lemma applies. Otherwise it is irreducible, so Frobenius permutes its three roots as a three-cycle. Its Vandermonde product is fixed, and the nonzero discriminant is a square modulo $p$. Then $j$ has a simple root. At $23$, $h(3)=23$ and $h'(3)=26$ is a unit. At $2$, $j$ has simple roots modulo $2$. Hensel's lemma completes the proof.
+\end{proof}
+For the input $f$ introduce a fresh variable $S$ and replace its output equation by the two equations
+\begin{equation}\label{selector-eq}
+ g(S)f(X)=0,\qquad Sg(S)=0.
+\end{equation}
+Over $\Q$, these are equivalent to $f(X)=0$ and $S=0$. Over $\Z_p$, take $X=0$ and any integral root of $g$. In particular there is an integral solution for every prime regardless of $f$.
+
+Compile both left-hand sides into a division-free acyclic arithmetic circuit using only constants $0,1$ and gates $z=x+y$, $z=x-y$, $z=xy$. Mark its two output variables as required zero. Binary coefficients are compiled by doubling and addition, negative coefficients by subtraction from zero, and binary exponents by repeated squaring. For circuit inputs with integer constants given in binary the same preprocessing works; use a circuit computing the original polynomial, not an expanded expression. The extra selector circuit has constant size. Unused input variables may be discarded and assigned zero on decoding. Values of all intermediate gates are forced by the original inputs, over any field or ring.
+
+\subsection{One common scale and bounded arithmetic}
+For every circuit variable $b$ introduce its scaled counterpart $v_b$ and a common scalar $t$. Transform the gate equations into
+\begin{equation}\label{gates}
+\begin{array}{rcll}
+ v_z&=&ct,&c\in\{0,1\},\\
+ v_z&=&v_x+v_y,&\text{addition},\\
+ v_z&=&v_x-v_y,&\text{subtraction},\\
+ v_z t&=&v_xv_y,&\text{multiplication}.
+\end{array}
+\end{equation}
+Both marked outputs are constrained to be zero. A single distinguished equation introduces $r$:
+\begin{equation}\label{scale}
+ t+2r^2=1.
+\end{equation}
+Over $\Q$ this implies $t\ne0$: otherwise $r^2=1/2$. Division by $t$ decodes each gate, so every rational solution of the scaled constraints gives a rational zero of $f$. This argument does not require $t>0$ for a decoded solution.
+
+Conversely, given a rational zero of $f$, set $S=0$ and evaluate the circuit to obtain a finite list of rational gate values $b$. Choose rational $r$ approaching $1/\sqrt2$ from below, with $0<t=1-2r^2$ so small that
+\begin{equation}\label{small}
+ |t|<1/2,\qquad |tb|<1/2\quad\text{for every circuit value }b.
+\end{equation}
+Then $v_b=tb$ satisfies \eqref{gates} and the marked outputs. This choice is effective by rational enumeration or dyadic approximation. Over $\R$, on the other hand, a known escape solution exists: $t=0$, every $v_b=0$, and $r=1/\sqrt2$. The escape is precisely excluded over $\Q$. Finally over $\Z_p$ take the selector solution of Lemma~\ref{selector}, $t=1$, $r=0$, and the integral circuit values themselves as $v_b$. No real boundedness requirement is imposed in a nonarchimedean field.
+
+\section{The two-site projective arithmetic chart}
+\subsection{Bilinear forms as quantum projectors}
+For $d=7$ write a site column as
+\[
+ U=(a,b,c,u_1,u_2,u_3,u_4)^T,
+\]
+indexed by $0,1,2,3,4,5,6$; $a=U_0$. For two sites $L,R$, every integer bilinear equation $B(U,V)=0$ is a row-vector equation $w^T(U\otimes V)=0$. It becomes a rank-one projector $ww^T/(w^Tw)$ for a nonzero integer column $w$. To combine finitely many forms on the same edge, let $A$ be a matrix whose rows form a rational basis of their row span. Then
+\begin{equation}\label{proj}
+ P=A^T(AA^T)^{-1}A
+\end{equation}
+is a rational symmetric orthogonal projector. The Gram matrix is invertible because the rows are linearly independent over $\R$. It is invertible over every characteristic-zero extension of $\Q$ because its rational determinant is nonzero. Thus in each such field, $P(U\otimes V)=0$ if and only if all the forms vanish. For the quantum problem over $\C$, this is an ordinary positive projector. The row-span equations, not reduction of rational denominators, define the integral model used modulo primes.
+
+\subsection{Copy and norm block}
+A block consists of a left site $U$ and right site $V$ connected by an internal edge. Every such edge includes the forms
+\begin{equation}\label{copy}
+ U_iV_j-U_jV_i=0\quad(0\le i<j\le6),\qquad
+ \sum_{i=1}^{6}U_i V_i-3U_0V_0=0.
+\end{equation}
+The first family enforces projective equality: for nonzero site vectors over any field, $V=\lambda U$ with $\lambda\ne0$. Over $\Q$ or $\R$, the last form then implies
+\[
+ \sum_{i=1}^6 U_i^2=3 U_0^2.
+\]
+Since a sum of real squares vanishes only when every term vanishes, $U_0\ne0$, and likewise $V_0\ne0$. The two sites encode identical scalar slots
+\[
+ x=U_1/U_0=V_1/V_0,\qquad y=U_2/U_0=V_2/V_0.
+\]
+The other four coordinates serve as slack. Any rational ray satisfying \eqref{copy} has a rational unit representative: divide the vector by $2U_0$ because $\sum_{i=0}^6 U_i^2=4U_0^2$. This fixes the first coordinate to $1/2$.
+
+\begin{lemma}[Slot lifting]\label{lift}
+For any rational scalars $x,y$ with $x^2+y^2\le3$, there is a rational unit vector satisfying the block equations with these slots. For any $p$ and any $x,y\in\Z_p$, there is an integral representative with first coordinate one. The same real lift holds for real $x,y$ in the disk $x^2+y^2\le3$.
+\end{lemma}
+\begin{proof}
+In the chart $a=1$, choose four slack coordinates whose squares sum to $3-x^2-y^2$. Over $\Q$, a nonnegative rational $A/B$ with $A\ge0$, $B>0$ integers is a sum of four rational squares: express $AB$ as four integer squares by Lagrange's theorem and divide each coordinate by $B$. A search finds such a representation. Over $\Z_p$, the set of four-square sums is compact and hence closed as the continuous image of $\Z_p^4$. It contains the nonnegative integers by Lagrange and these are dense in $\Z_p$, so it is all of $\Z_p$. The real assertion is immediate. Use the same chart vector on both sites, and in the real or rational case divide by two for unit representatives. All equations are homogeneous in each site, so the scaling is harmless.
+\end{proof}
+Any unused scalar slot is fixed to zero by adding the bilinear form $U_i V_0=0$ to the internal edge. Its chart meaning is exact. Additional equations on a block also go on that edge, through formula \eqref{proj}.
+
+\subsection{Wires and gate macros}
+A directed wire goes from a left site $U$ to a right site $V$ and carries a single scalar equality. The slot indices $i,j\in\{1,2\}$ can differ. Its form is
+\begin{equation}\label{wire}
+ U_i V_0-U_0 V_j=0.
+\end{equation}
+Over $\Q$ or $\R$, nonzero chart denominators mean that \eqref{wire} equates precisely the specified slots. For all local-field witnesses we set every first coordinate to one, so it has the same meaning there.
+
+A constant gate uses one block with slots $(t,v_z)$ and internal extra form $U_2V_0-cU_1V_0$. A zero-output block has slots $(v_z,0)$ with extra form $U_1V_0$. The scale block uses $(t,r)$ with extra form
+\begin{equation}\label{scaleblock}
+ U_1V_0+2U_2V_2-U_0V_0.
+\end{equation}
+Only the $t$ slot of this special block is wired externally; $r$ is private. It enforces exactly \eqref{scale}.
+
+Addition, subtraction and multiplication use two blocks $A,B$, with internal edges as usual. Join the left site of $A$ to the right site of $B$ by an extra gate edge. In the table $U$ denotes that left site and $V$ that right site; the other two sites only carry their block copy constraints and wires.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Gate & Slots of $A$ & Slots of $B$ & Extra gate-edge form\\
+\midrule
+$z=x+y$ & $(v_x,v_y)$ & $(v_z,0)$ & $U_1V_0+U_2V_0-U_0V_1$\\
+$z=x-y$ & $(v_x,v_y)$ & $(v_z,0)$ & $U_1V_0-U_2V_0-U_0V_1$\\
+$z=xy$ & $(v_x,v_z)$ & $(v_y,t)$ & $U_1V_1-U_2V_2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dividing by $U_0V_0$ recovers exactly \eqref{gates}. A two-block gate macro has the shape of a four-vertex path $A_R-A_L-B_R-B_L$. At most one external scalar wire is attached to each vertex: slot 1 of $A$ uses $A_R$, slot 2 uses $A_L$, slot 1 of $B$ uses $B_R$, slot 2 (if used) uses $B_L$. All vertices thus have degree at most three. One-block constant gates have one external port at each site; zero-output and scale blocks need only one port. A port denotes the chosen endpoint and slot, not a new vertex.
+
+\section{Bounded degree, planarity, and the finite alphabet}
+\subsection{Occurrence chains}
+Each occurrence of a scalar variable (including $t$) at a macro port receives its own new occurrence block with slots $(v,0)$. For a variable with $m$ occurrences, connect its occurrence blocks in any fixed order by wires from the left site of block $i$ to the right site of block $i+1$, carrying slot 1. Connect each occurrence block to its corresponding macro port, using the complementary bipartition side of its site and carrying the corresponding slot. Even when the same variable occurs twice in one gate, its occurrences receive distinct blocks. Every occurrence block has at most one incoming and one outgoing chain wire, and at most one additional macro wire. Its left and right sites each have the internal edge and at most two external wires. The graph is simple and bipartite. The scalar values agree all along a chain over $\Q$ and $\R$; conversely any consistent assignment of values to circuit variables extends to these chains whenever the slots can be lifted.
+
+The gate macros and occurrence blocks together use $O(s)$ sites and wires. This is already a subcubic two-local universality result. To achieve planarity we will route only equality wires through crossings, never a nontrivial arithmetic or copy edge.
+
+\subsection{Two-channel crossing}
+\begin{lemma}[Planar crossover]\label{cross}
+Suppose two equality wires cross in a drawing, with their four ends alternating cyclically around the crossing. They can be replaced by one block with two scalar slots and four equality wires so that the resulting local graph is planar, bipartite and subcubic. For rational or real chart solutions this enforces the original two scalar equalities. Conversely if both transported rational values have absolute value at most $1/2$, they can simultaneously be lifted through the crossover. The same holds over $\Z_p$ for arbitrary integral transported values.
+\end{lemma}
+\begin{proof}
+Orient both wires left-to-right according to the bipartition, not the direction in the drawing. The two incoming ends are adjacent cyclically: there is one from each opposite pair. The two outgoing ends are likewise adjacent. Place the right site of the new block on the incoming side and its left site on the outgoing side. Attach each incoming end to the right site, and each outgoing end to the left site. Assign slot 1 to one wire and slot 2 to the other. The internal edge fits between the two sites in the small crossing disk without intersecting any port. The two sites each have degree three. The copy equations and \eqref{wire} transport the slots independently. For the converse use Lemma~\ref{lift}: the sum of squares of two values of absolute value at most $1/2$ is at most $1/2<3$, and integral values impose no restriction over $\Z_p$. In particular the crossover does not copy quantum states or require a SWAP operation; it enforces two classical coordinate equalities on product assignments.
+\end{proof}
+
+\paragraph{Explicit polynomial-size drawing.} Put each macro in its own rectangle immediately below a horizontal line, with the four sites of a split gate in their path order, or the two sites of a single block in edge order. Arrange all external ports on the top boundary in consecutive order by site; two ports on one site can be drawn as a small fan. Macro internal edges run inside the rectangle without intersections. Give each external endpoint a distinct integer horizontal coordinate. For wire $i$, draw an upward vertical segment, a horizontal segment at height $i+1$, and a downward vertical segment to its other endpoint. Distinct endpoint abscissas and distinct wire heights ensure crossings are transverse between one horizontal and one vertical segment; they never occur at a bend or involve three wires. Two wires have at most two crossings. Replace crossings in their order along each oriented wire using Lemma~\ref{cross}. Each resulting wire segment still goes from a left site to a right site. It does not matter that this orientation may go leftward geometrically. To avoid any parallel edges (for example, if two wire segments run between the same crossing blocks), subdivide every such segment by its own fresh one-slot copy block, carrying the corresponding scalar. The same subdivision may be applied to all segments for uniformity. Each new block has an internal edge and one wire on each side, and the subdivision preserves planarity, the degree bound, and bipartiteness. Its slot is bounded or integral in the constructed witnesses. Each subdivided segment has its own distinct intermediate block, and the unsubdivided segments had no duplicate endpoints, hence the final graph has no parallel edges. The resulting graph size and construction time are polynomial, with $O(s^2)$ blocks. The implementation detects and handles parallel segments by this same subdivision rule.
+
+\subsection{A fixed finite library}
+All edge forms used in the construction belong to finitely many explicitly described types, independent of $f$: the fixed 21 wedge equations and one norm equation on copy edges, optional zero-slot equations, and one of the constant, zero-output or scale extra forms; the three arithmetic edge forms in the table; and the four possible choices of slot indices on equality wires. The rows of these forms have integer coefficients in $\{-3,-2,-1,0,1,2,3\}$ (indeed not all of these occur). Take the finite library of their indicated row-space projectors, using \eqref{proj}. It is independent of the size of the graph, coefficient heights, and the field of the witnesses. Every matrix is $49\times49$ with bounded rational entries and finite absolute bit length. We use one projector per edge, not a promise of rank one on every edge. Replacing a projector by the list of individual rank-one projectors onto its defining rows preserves its zero-energy product and full ground spaces, with constant multiplicity per edge; the one-projector version keeps the simple interaction graph convention clean.
+
+\section{Proof of the main theorem}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Parts (i) and the size bound follow from the macro compiler, occurrence chains, crossover construction and finite library. All transformations require only bounded-size operations per block except for the explicit polynomial routing. The construction does not test rational feasibility.
+
+For (ii), take a rational product ray annihilated by every edge. The copy and norm constraints of every block ensure nonzero first coordinates, so divide each factor by its first coordinate to use the chart. The zero-slot constraints, internal equations, gate edges and wire equalities yield a single value for each circuit variable and a common $t$. The scale block ensures $t\ne0$ over $\Q$. The division $b=v_b/t$ gives the ordinary circuit equations, in particular \eqref{selector-eq}. Lemma~\ref{selector} forces $S=0$ and $f(X)=0$. This decodes any rational product ray, and normalized rational factors are a special case.
+
+For the reverse implication choose the bounded scaled circuit assignment of \eqref{small}. Set the two scalar slots of each block to their intended values, with unused slots zero. The scale block has $t^2+r^2<1$ since $|t|<1/2$ and $r^2<1/2$. Every other block contains at most two values of absolute value at most $1/2$. Lemma~\ref{lift} therefore gives rational normalized block representatives, including for every crossover and subdivision block. All required bilinear forms vanish by construction; the product is a ground state. The proof gives effective decoding and effective lifting, with no asserted complexity bound for witness construction in terms of the input alone.
+
+For (iii), set all scaled circuit values to zero and $t=0$, $r=1/\sqrt2$. Choose the unnormalized chart vector
+\[
+ W_0=(1,0,0,1,1,1,0)^T
+\]
+on every block except the scale block, where use
+\[
+ W_*=(1,0,1/\sqrt2,1,1,1/2,1/2)^T.
+\]
+Each has squared norm four, the copy and norm equations hold, and the scale equation holds exactly. All wire and arithmetic constraints hold, including the zero outputs. Dividing every site vector by two gives the promised normalized real product ground state, with irrational coordinates only on the adjacent sites of the scale block. The rational ground-state density operator is proved immediately below.
+
+For (iv), fix $p$. Take the integral selector solution of Lemma~\ref{selector}, evaluate the circuit over $\Z_p$, and choose $t=1$, $r=0$. All gates and the marked outputs satisfy the scaled equations. Apply the local version of Lemma~\ref{lift} at every block, including crossings and subdivisions. Every vector has first coordinate one. This annihilates every edge projector over $\Q_p$ by \eqref{proj}. Reduction modulo $p^k$ gives solutions of the integer bilinear equations; combining coordinatewise by the Chinese remainder theorem supplies solutions modulo every positive integer. No use of positivity of p-adic squares or a projective chart theorem over $\Q_p$ was made.
+
+For (v), keep $t=0$ and all scaled circuit values zero. Choose a rational $r$ arbitrarily close to $1/\sqrt2$ and use Lemma~\ref{lift} to choose four rational slack coordinates on the scale block summing in square to $3-r^2$. All other blocks retain $W_0$. After normalization by two, all forms vanish except possibly \eqref{scaleblock}, whose value on the normalized pair is $(2r^2-1)/4$. The norm and copy forms of that edge vanish. Its energy is $\|P_*(U\otimes V)\|^2$, which is a fixed quadratic form in the evaluations of an independent row basis by \eqref{proj}. Since all row evaluations other than the scale form vanish, this is bounded by an absolute constant times $(2r^2-1)^2$. This tends to zero. Rational approximation and four-square search are effective; a rational upper bound for the fixed constant is computable from the projector. Hence any requested positive rational tolerance is attainable, satisfying every other edge exactly.
+\end{proof}
+
+\begin{proposition}[A known rational ground-state density operator]\label{entangled}
+Every output admits an explicit rational rank-one density operator, with its pure state separable across all sites except for the two scale sites; its Schmidt rank on that pair is two.
+\end{proposition}
+\begin{proof}
+Work with the unnormalized fallback product. Its factors outside the scale pair are rational. Write $W_*=w+(\sqrt2/2)e$, where $e$ is the coordinate vector of slot 2 and $w=(1,0,0,1,1,1/2,1/2)^T$. Then
+\[
+ W_*\otimes W_*=w\otimes w+\tfrac12 e\otimes e
+ +\sqrt2\,\tfrac12(w\otimes e+e\otimes w).
+\]
+The full unnormalized ground vector is $A+\sqrt2 B$ with rational vectors $A,B$. As the matrix of $H_f$ is rational, its annihilation of this vector implies separately $H_f A=H_f B=0$ by linear independence of $1,\sqrt2$ over $\Q$. The vector $A$ is nonzero (its all-first-coordinates component is one). On the scale pair $A$ has the factor $w\otimes w+\frac12 e\otimes e$, of Schmidt rank two since $w,e$ are nonzero and orthogonal. Elsewhere it is a product of the known rational vectors. Thus $AA^T/(A^T A)$ is a rational pure density operator with zero energy, described using only one two-site tensor and single-site vectors. The assertion is about the density matrix and a rational nonzero ray; it does not require the globally normalized ket to have rational coordinates.
+\end{proof}
+
+\section{Consequences for exact preparation and verification}
+\begin{proof}[Proof of Corollary~\ref{undec}]
+The accepted theorem states that deciding whether an integral polynomial has a rational zero is impossible and that its decision set has Turing degree $0'$ \cite{h10}. The compiler is a total computable many-one reduction from that decision set to rational product ground-state existence. The latter set is computably enumerable: enumerate finite tuples of rational unit vectors (or nonzero rational rays) and check the finitely many edge equations exactly by rational arithmetic. Thus its restriction indexed by compiler inputs is Turing-equivalent to the halting problem. The same promise problem is decidable with a halting oracle by asking whether witness enumeration terminates. No many-one completeness assertion beyond the reduction from $\mathrm{H10}(\Q)$ is needed.
+
+Define the height of a normalized rational product witness as the maximum of the absolute reduced numerators and positive denominators of its coordinates, after choosing signs if desired. For rays one can use primitive integer representatives, up to sign. Suppose a total computable function $B(n)$ bounded the minimal witness height of all positive outputs with $n$ sites. For a given compiled instance enumerate all tuples of candidates with height at most $B(n)$, a finite set, and check them. If none work, the instance is negative. This decides $\mathrm{H10}(\Q)$, a contradiction. The argument applies to both conventions, even though their heights differ. It also excludes computable uniform bounds in the input encoding length. The fixed alphabet and bounded degree mean that unbounded heights are not concealed in local matrix coefficient bit lengths.
+\end{proof}
+
+\begin{corollary}[One-layer rational orthogonal preparation]\label{prepare}
+On the same promise, it is undecidable whether a tensor product of rational orthogonal single-site gates can prepare a zero-energy state from $e_0^{\otimes |V|}$. Such preparations achieve arbitrarily small energy on every instance. An exact product preparation using $\Q(\sqrt2)$ entries is always known.
+\end{corollary}
+\begin{proof}
+Every rational unit vector $v\ne e_0$ is the image of $e_0$ under the Householder reflection
+\[
+ O=I-\frac{2(e_0-v)(e_0-v)^T}{(e_0-v)^T(e_0-v)}.
+\]
+Indeed $(e_0-v)^T(e_0-v)=2(1-v_0)$, and direct substitution gives $Oe_0=v$. The matrix is rational and orthogonal. For $v=e_0$ take $O=I$. Conversely a rational orthogonal gate maps $e_0$ to a rational unit vector. Apply these observations at each site, and use Theorem~\ref{main}. The same reflection formula works over the real quadratic field for the known fallback. The statement allows arbitrary rational orthogonal matrices as local gates; it is not a claim about a specified finite generating gate set.
+\end{proof}
+
+\begin{corollary}[Nonattainment of rational separable optimization]\label{nonattain}
+Let $\mathcal C_{\Q}$ be the set of finite convex combinations, with rational weights, of pure states of normalized rational product vectors. Every $H_f$ has
+\[
+ \inf_{\rho\in\mathcal C_{\Q}}\Tr(H_f\rho)=0.
+\]
+Deciding whether the infimum is attained is undecidable. The real separable optimization problem always attains zero, and an explicit rational (not necessarily separable) pure ground-state density operator is known.
+\end{corollary}
+\begin{proof}
+Positivity and Theorem~\ref{main}(v) give the infimum. If a convex combination attains zero, every positive-weight term has zero energy because each term's energy is nonnegative. At least one such term exists, hence a rational product witness exists. The converse uses a single term. The real and rational nonseparable ground states were constructed in Theorem~\ref{main}(iii) and Proposition~\ref{entangled}.
+\end{proof}
+
+\section{Scope, related work, and verification}
+Quantum satisfiability and product satisfiability have a substantial literature. For example, Montanaro, Shao and Verdon study property testing of quantum satisfiability \cite{montanaro}; recent work on product quantum SAT and multihomogeneous systems studies their algebraic encoding and matching-based promises \cite{unholy}. The present reduction uses the same elementary observation that a local product amplitude is multihomogeneous. Its distinguishing target is exact rational, not complex-algebraic, feasibility under simultaneous structural and local-solubility promises. We make no claim that rational feasibility in an unrestricted polynomial system, arithmetic-circuit encodings, or the use of multihomogeneous equations is new. The specific contribution is the construction combining all restrictions of Theorem~\ref{main}. Ordinary finite-dimensional rational-matrix quantum SAT remains decidable by exact linear algebra; product SAT over $\C$ or $\R$ is decidable by algebraic methods. There is no conflict with those facts or with finite-precision or promise-gap complexity results. Here even the infimum over rational product states is zero on NO instances. The proof does not give a noncomputability result for the finite-matrix ground energy.
+
+\paragraph{Checks.} The companion \texttt{verify.py} implements the arithmetic gate compiler, occurrence chains, crossing-order routing, duplicate-edge subdivision, finite projector construction and rational witness verification. It checks two illustrative instances, $X^2-4$ (YES) and $X^2-2$ (NO), using explicit witnesses rather than an undecidability oracle. Both have the exact quadratic-field fallback. Modular witnesses are checked at $8,9,25,49,23,121$, including the exceptional selector prime and a dyadic power. NetworkX independently checks planarity, bipartiteness and degree. SymPy verifies rational symmetry, row-space action and trace of the distinct used projectors. A row-span projector is idempotent by its displayed formula. The generated JSON files describe the two example Hamiltonians via integer rows, not dense exponentially large global matrices. The test NO assertion follows from the elementary irrationality of $\sqrt2$, not from failure to find a witness. See \texttt{verification.json} for actual counts. The code is not a Lean formalization and tests only finite examples.
+
+\paragraph{Further research questions.} Can the dimension be reduced to three or even two, while retaining two-locality and a finite coefficient alphabet? Can each edge be a single rank-one constraint (without increasing the graph degree), or can the result be placed on a fixed nearest-neighbor lattice with a fixed periodic interaction alphabet and a program boundary? Can similar arithmetic obstructions be realized for specified real number fields, or for rational complex amplitudes? The compact chart used here exploits formal reality; it does not exclude complex isotropic points. A further question is whether one can force the ordinary quantum ground-space dimension to be bounded independently of the instance while maintaining the rational product-state obstruction. Neither a uniform spectral gap nor commutativity of the projectors is asserted. A systematic priority search and formalization of the compiler and its correctness would be valuable next steps.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Theorems}, catalog README and RESULTS, retrieved 1 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
+\bibitem{webcat} ProveIt, \emph{Web theorem catalog}, including OpenAI, Anthropic and AxiomMath snapshots. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+\bibitem{h10} OpenAI, \emph{Hilbert's tenth problem over the rational numbers}, family 004.1, theorem \texttt{thm:main} and corollary \texttt{thm:degree-normal-form}; accepted as a premise. Catalog statement: \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/number-theory/004-hilberts-tenth-problem-over-q/004.1-hilberts-tenth-problem-over.md}. Pinned upstream: \url{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Hilberts-tenth-problem-over-the-rational-numbers-October-6-2026}.
+\bibitem{octic} ProveIt research package, \emph{Undecidable Hasse principles on nearly round smooth algebraic spheres of degree eight}, section on arithmetic preprocessing and compact encoding, 1 December 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/octic_spheres_research/paper.tex}.
+\bibitem{montanaro} A. Montanaro, C. Shao, D. Verdon, \emph{Testing Quantum Satisfiability}, Communications in Mathematical Physics 406 (2025), 241. \url{https://doi.org/10.1007/s00220-025-05377-4}.
+\bibitem{unholy} \emph{An Unholy Trinity: TFNP, Polynomial Systems, and the Quantum Satisfiability Problem}, ITCS 2026, article 7. \url{https://doi.org/10.4230/LIPIcs.ITCS.2026.7}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathcal C}\newcommand{\Hh}{\mathcal H}\newcommand{\rk}{\operatorname{rank}}\newcommand{\norm}[1]{\lVert#1\rVert}\newcommand{\ip}[2]{\langle#1,#2\rangle}\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\diag}{diag}
+\title{The exact Hadamard rank-budget frontier\\[3pt]\large A solution of the restricted-cut hierarchy for dyadic tensor products}
+\author{Research note prepared with AI assistance}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a product of $k$ independent identity wires, with allowed decompositions as ordinary sums of tensors of small flattening rank on specified transversal cuts. The existing Euclidean-price and simultaneous-crossing results give the unrestricted common rank exponent $\norm{t}_2$, and a Sylvester--Hadamard construction needs only $k$ cuts when $k$ is a power of two. We replace its constant energy invariant by a conditional budget invariant. For $k=2^h$ equal wires of dimension $N$, every nonempty subset $C$ of the Sylvester--Hadamard types has the complete asymmetric rank region
+\[\sum_{s\in C} a_s^2\ge k^2\]
+for budgets $N^{a_s+o(1)}$, over every field, also in the algebraic border model. Consequently the best common exponent with $M$ allowed cut types is exactly $k/\sqrt{\min(M,k)}$, resolving the cut-count question for all dyadic $k$. The upper argument generalizes to arbitrary weights and synchronized fusion schedules; it handles truly forbidden cuts, not merely zero exponents. A universal squared-budget lower bound and a weighted orthogonality rigidity theorem apply to every cut family. We further obtain exact weighted frontiers on balanced groups, quantitative bounds for non-dyadic $k$, and an exact four-budget region for three unequal wires under a checkable Gram condition. These are deductions conditional on two explicitly identified inputs, whose correctness is assumed as requested.
+\end{abstract}
+
+\section{Problem and main results}
+For a field $\F$, define the identity wire of dimension $d$ by
+\[E_i(d)=\sum_{j=1}^d e^{(i,+)}_j\otimes e^{(i,-)}_j.\]
+Fix a number $k\ge1$ of wires and nonnegative real rates $t_1,\ldots,t_k$ with $L=\sum_i t_i>0$. Put $S=\sum_i t_i^2$. We study
+\[I_N=\bigotimes_{i=1}^k E_i(\lceil N^{t_i}\rceil).\]
+A transversal cut splits every wire. We identify cuts with sign patterns $s\in\{+1,-1\}^k$ modulo simultaneous reversal, using $s_1=+1$ as representative. Its left side consists of slots $(i,s_i)$ and its right side of $(i,-s_i)$. Write $\rk_s$ for matrix rank across this cut. In matrix language this is ordinary rank after a partial transpose on the factors with negative sign. We take all logarithms to base two unless a natural logarithm is explicitly denoted by $\ln$.
+
+\begin{definition}[Allocated and border exponents]\label{def:allocation}
+Let $C$ be a nonempty family of distinct transversal cuts and $a_s\ge0$ for $s\in C$. The profile $a=(a_s)_{s\in C}$ is attainable if for every $\delta>0$ and all sufficiently large integer $N$ there is an identity
+\[I_N=\sum_{s\in C}T_s,\qquad \rk_s(T_s)\le N^{a_s+\delta}.\]
+Zero pieces are allowed. For a forbidden cut $s\notin C$, no piece is allowed, even of rank one. The algebraic border definition replaces membership in the set of these sums by membership in its Zariski closure over $\overline{\F}$ at each fixed $N$ and integer rank bound. This is not approximation at fixed positive numerical error.
+\end{definition}
+
+Write $\upsilon(C,t)$ for the infimum common exponent of the cuts of $C$, and $\gamma(k,M)$ for the smallest common exponent over all families of at most $M$ types when $t_i=1$ ($1\le M\le 2^{k-1}$). All numbers of wires and all rates are fixed before $N$ grows. Our principal theorem follows.
+
+\begin{theorem}[Exact Hadamard budget region]\label{thm:hadamard}
+Let $k=2^h$, and index the wires by $x\in\mathbb F_2^h$. For $y\in\mathbb F_2^h$, let the sign pattern $s_y(x)=(-1)^{x\cdot y}$, with the wire $x=0$ as first wire. Let $C$ be any nonempty subset of the $k$ resulting cut types. If $t_i=\tau>0$ for all $i$, then an arbitrary nonnegative budget profile $a$ on $C$ is attainable if and only if
+\begin{equation}\label{eq:exact-region}
+\boxed{\ \sum_{s\in C}a_s^2\ge k^2\tau^2.\ }
+\end{equation}
+The region is identical for exact and algebraic border decompositions over every field.
+\end{theorem}
+
+\begin{corollary}[The dyadic cut-count hierarchy]\label{cor:hierarchy}
+For every $k=2^h$ and $1\le M\le2^{k-1}$,
+\[\boxed{\gamma(k,M)=\frac{k}{\sqrt{\min(M,k)}}.}\]
+With $t_i=\tau$, multiply the right side by $\tau$. With $M\le k$, \emph{every} $M$-element subset of the Sylvester family attains the optimal common exponent; with $M\ge k$ the full family suffices. The conclusions also hold for border decompositions.
+\end{corollary}
+
+Unlike a common exponent, the complete region in Theorem~\ref{thm:hadamard} resolves all simultaneous tradeoffs. Its coordinatewise minimal points are exactly the nonnegative sphere of radius $k\tau$. A zero coordinate can be omitted entirely: when the other budgets meet the squared sum condition, simply apply the theorem to the smaller family. For example, for eight equal wires any three Hadamard cuts can be assigned squared budgets $16,20,28$, so exponents $4,2\sqrt5,2\sqrt7$ lie on the exact frontier. The common exponent on three such cuts is $8/\sqrt3$, whereas on eight it is $\sqrt8$.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Wires $k$ & Allowed types $M$ & Optimal common exponent & Unrestricted exponent\\
+\midrule
+8 & 3 & $8/\sqrt3$ & $\sqrt8$\\
+16 & 5 & $16/\sqrt5$ & $4$\\
+32 & 7 & $32/\sqrt7$ & $\sqrt{32}$\\
+64 & 16 & $16$ & $8$\\
+64 & 64 & $8$ & $8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Relation to existing results.}
+The November 24 Euclidean geometry manuscript \cite{EG}, also indexed in the web theorem catalog \cite{Web}, gives the essential spectral invariant. Sra \cite{Sra} and the existing ProveIt notes give the common exponent with all cuts, and the two-cut tradeoff and special three-wire allocations \cite{PT,RA}. The ProveIt note on few cut types \cite{Few} proves the $k$-type Hadamard optimum, a lower bound $L/\sqrt M$, and the full cut-count hierarchy for four equal wires. Its proof uses simultaneous pieces from \cite{SC} and chooses a common orientation at each level to keep total squared energy from growing. It explicitly leaves the $M$-type hierarchy beyond four wires open. Our contribution is the conditional-budget selection invariant, its complete allocation consequence for every Hadamard subset, and the universal allocated lower bound and rigidity. The upper argument uses more than a preassigned two-term shifted crossing: the same piece must admit both preferred rank bounds before the cut is chosen.
+
+\section{Accepted inputs and uniform rank-index fusion}
+The following are the only non-elementary source inputs. Their proofs are not reverified here; we take them as correct under the premise of the problem.
+
+\paragraph{EP (Euclidean prices).}
+Theorem 1.1 and Section 2 of \cite{EG} give a price $H(T;x)$ for tensors whose slots are placed at sites of a real Hilbert space, compatible under adding unused sites and grouping coincident sites. On a fixed terminal set $A$ of positive diameter, $H=W(A)\log_2 F_A$ for a normalized spectral point $F_A$. Wire prices equal Euclidean length times logarithmic dimension; prices add on tensor products and cannot increase under local linear maps. An ordinary sum satisfies
+\begin{equation}\label{eq:price-sum}
+ 2^{H(\sum_jT_j)/W(A)}\le\sum_j2^{H(T_j)/W(A)}.
+\end{equation}
+The scale $W(A)$ is the mean width normalized to give a segment its length, namely $\sqrt{2\pi}\,\mathbb E\max_{x\in A}\ip g x$ for a standard Gaussian $g$ in its finite span. Set $H(0)=-\infty$. The source also establishes closure of fixed-placement spectral sublevels; a short proof is recalled below.
+
+\paragraph{SC (simultaneous crossing).}
+In \cite[Theorem ``Finite simultaneous uncrossing'' and Corollary ``A simultaneous rank disk'']{SC}, the product of two wires of dimensions $2^{nu+o(n)}$ and $2^{nv+o(n)}$, where $u,v>0$, is a sum of $O(n^2)$ pieces. For each nonzero piece $P$, a parameter $\lambda\in[-1,1]$ gives both bounds
+\begin{equation}\label{eq:sc}
+\log_2\rk_{+}(P)\le n\sqrt{(u^2+v^2)(1+\lambda)}+o(n),\quad
+\log_2\rk_{-}(P)\le n\sqrt{(u^2+v^2)(1-\lambda)}+o(n).
+\end{equation}
+Here $+$ joins the two positive slots on one side; $-$ reverses the second wire's orientation. The errors are uniform among pieces. This is the precise form used in \cite[Theorem 2.1]{Few}, derived from the per-piece energy bounds in \cite{SC}, and holds over every field. Only this form and EP are needed. In particular, the integral shifted crossing of \cite{EG} is not a substitute for SC in the proof below.
+
+\begin{lemma}[Fusion with uniform padding]\label{lem:uniform}
+Fix a field, an error $\eps>0$, and a finite energy bound $B>0$. Let tensors $U,V$ on disjoint slots have selected bipartitions and preferred rank bounds $2^{n(\sqrt p+\eps)}$, $2^{n(\sqrt q+\eps)}$ with $0\le p,q\le B$. For sufficiently large $n$, uniformly in $p,q,U,V$, their product is a sum of at most $D n^2$ pieces. Each nonzero piece has both representations obtained by keeping or reversing the orientation of $V$, with squared energy parameters
+\[q_+=(p+q)(1+\lambda),\qquad q_-=(p+q)(1-\lambda)\]
+for some $\lambda\in[-1,1]$, and preferred logarithmic ranks at most $n(\sqrt{q_\pm}+5\eps)$. The constant $D$ and the sufficiently-large threshold depend only on the fixed field, $B$, and $\eps$.
+\end{lemma}
+\begin{proof}
+Zero input tensors can be dropped. Factor each nonzero tensor across its selected cut using at most its preferred rank coordinates. Replace the two tensors temporarily by identity wires on the corresponding rank indices. A crossing piece for these wires maps back by the two factor maps for each tensor; for either orientation those maps act entirely within one side of its cut. Hence neither preferred rank grows.
+
+For uniformity choose $u$ to be the least positive multiple of $\eps$ at least $\sqrt p+\eps$, and similarly choose $v$ from $q$. They lie in finite sets and satisfy $u\le\sqrt p+2\eps$, $v\le\sqrt q+2\eps$. Apply SC to the fixed dimensions $\lceil2^{nu}\rceil,\lceil2^{nv}\rceil$. Each dominates the actual rank index. Coordinate projections restrict the padded identity wires to those indices. For the finitely many $(u,v)$ there is a common threshold and a common bound $Dn^2$ so that the error in \eqref{eq:sc} is at most $n\eps$. Since
+\[\sqrt{u^2+v^2}\le\sqrt{p+q}+2\sqrt2\,\eps,\]
+and $\sqrt{1\pm\lambda}\le\sqrt2$, the error from padding is at most $4\eps$ after normalization by $n$. This gives the claimed $5\eps$ bound, including zero energy cases. All factor maps are over the original field. No claim of one simultaneous coefficient array in all characteristics is needed.
+\end{proof}
+
+\section{A universal allocated lower bound}
+\label{sec:lower}
+We begin with the vector obstruction (the geometric argument also appears in \cite{Peng,PT,RA,Few}). The new use below is a choice of the terminal vectors depending on the entire budget profile.
+
+\begin{lemma}[Quantitative two-hub inequality]\label{lem:hubs}
+Take wire dimensions $d_i\ge1$, $\ell_i=\log_2 d_i$, $\ell=\sum_i\ell_i>0$. Fix unit Euclidean vectors $u_i$ and put terminal $i$ at $u_i,-u_i$. For $s\in C$ define
+\[p_s=\norm{\sum_i s_i\ell_i u_i},\qquad b_s=\log_2\max(1,R_s),\qquad e_s=(p_s-b_s)_+,
+\]
+where $R_s$ are integer rank caps. If the target identity belongs to the set of permitted sums or its geometric Zariski closure, then
+\begin{equation}\label{eq:hub-bound}
+ 1\le\sum_{s\in C}2^{-e_s^2/(\ell W)},\qquad W=W(\{u_i,-u_i\}_{i=1}^k)>0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A nonzero piece of rank at most $R_s$ can be supplied by a full-dimensional wire from each terminal to its corresponding hub and a connecting wire between the two hubs of dimension $R_s$. The hubs implement the two local factors of the matrix factorization. Put them at $az,-az$, with $z=(\sum_i s_i\ell_i u_i)/p_s$ and $a=e_s/\ell$ when $e_s>0$. If $e_s=0$, put both at the origin. The cost of the network is bounded using, for unit $v,z$,
+\[\norm{v-az}=\sqrt{1-2a\ip v z+a^2}\le1-a\ip v z+a^2/2.\]
+Consequently the price of the piece is at most
+\[2\sum_i\ell_i\norm{s_i u_i-az}+2ab_s
+\le 2\ell-2a(p_s-b_s)+\ell a^2=2\ell-e_s^2/\ell.\]
+The origin and the hubs lie in the convex hull of the terminals: $az$ is a nonnegative linear combination of the $s_i u_i$ with coefficients summing to $e_s/p_s\le1$, with the remaining weight placed at the origin. EP permits these auxiliary sites and keeps the terminal price scale $W$. The identity itself has price $2\ell$. Applying \eqref{eq:price-sum} and dividing by its spectral value yields \eqref{eq:hub-bound}; zero pieces only decrease the sum.
+
+For border, every permitted sum satisfies the same uniform upper bound on its spectral value. A spectral sublevel on a fixed format is Zariski closed: if $F(X)\le B_0$ on a set $\mathcal A$ in a $D_0$-dimensional tensor space and $T$ lies in its closure, every linear form vanishing on the span of $X^{\otimes m}$ for $X\in\mathcal A$ vanishes on $T^{\otimes m}$ (by the polynomial map $X\mapsto X^{\otimes m}$). That span has dimension at most $\binom{D_0+m-1}{D_0-1}$ by monomial expansion, in any characteristic. Express $T^{\otimes m}$ in this many powers, absorb scalar coefficients in local maps, and use additivity on direct sums and monotonicity on ordinary sums. This gives $F(T)^m\le\binom{D_0+m-1}{D_0-1}B_0^m$. Taking $m$th roots and the limit with format fixed proves $F(T)\le B_0$. Apply this over $\overline{\F}$ to the preceding network bound.
+\end{proof}
+
+\begin{corollary}[Vector obstruction]\label{cor:vector}
+For any attainable budget $a$ and any unit vectors $u_1,\ldots,u_k$, at least one $s\in C$ obeys
+\begin{equation}\label{eq:vector}
+ a_s\ge\norm{\sum_i s_i t_i u_i}.
+\end{equation}
+This includes algebraic border attainability.
+\end{corollary}
+\begin{proof}
+If all inequalities were strict in the reverse direction, choose fixed sufficiently small exponent slack in Definition~\ref{def:allocation}. All gaps in Lemma~\ref{lem:hubs} then grow at least as a positive constant times $\log_2 N$, whereas $\ell=O(\log N)$ and $W$ is fixed. The right side of \eqref{eq:hub-bound} tends to zero, a contradiction.
+\end{proof}
+
+\begin{theorem}[Universal squared-budget obstruction and rigidity]\label{thm:lower}
+For every allowed family $C$, every exact or border attainable profile satisfies
+\begin{equation}\label{eq:lower}
+\boxed{\sum_{s\in C}a_s^2\ge L^2,\qquad\max_{s\in C}a_s\ge\sqrt S.}
+\end{equation}
+If equality holds in the squared sum, the active rows $C_+=\{s:a_s>0\}$ are pairwise orthogonal for the weighted inner product
+\begin{equation}\label{eq:orth}
+\sum_i t_i s_i r_i=0\qquad(s\ne r\text{ in }C_+).
+\end{equation}
+In particular, there are at most as many active rows as positive-rate wires. If all $t_i>0$ and exactly $k$ rows are active at equality, all rates are equal and their sign matrix is Hadamard.
+\end{theorem}
+\begin{proof}
+Choose any probability vector $p$ on $C$. In $\R^{C}$ let the $i$th unit vector have coordinate $\sqrt{p_r}\,r_i$ in position $r$. The squared norm on the right side of \eqref{eq:vector} is then
+\begin{equation}\label{eq:gram-cert}
+ Q_s(p)=\sum_{r\in C}p_r\Bigl(\sum_i t_i s_i r_i\Bigr)^2\ \ge\ p_s L^2.
+\end{equation}
+If $\sum_s a_s^2<L^2$, choose $p_s>a_s^2/L^2$ for every $s$, possible since the sum of the thresholds is less than one. This makes $Q_s(p)>a_s^2$ for every allowed cut, violating Corollary~\ref{cor:vector}. Choosing $u_i$ mutually orthogonal instead gives the second bound in \eqref{eq:lower}.
+
+Now suppose equality $\sum a_s^2=L^2$ holds. Take $p_s=a_s^2/L^2$. If two active rows have nonzero weighted overlap, some active row $s_0$ has strict excess $Q_{s_0}(p)>a_{s_0}^2$. Decrease $p_{s_0}$ by a sufficiently small positive number and spread it equally among every other row. The excess on $s_0$ persists by continuity; every other $p_s$ strictly exceeds $a_s^2/L^2$, so \eqref{eq:gram-cert} gives a strict excess there as well. This contradicts \eqref{eq:vector} and proves \eqref{eq:orth}. The vectors $(\sqrt{t_i}s_i)_i$ are orthogonal, proving the dimension bound. If there are $k$ such rows and all $t_i>0$, the square matrix with these rows has row Gram matrix $L I_k$, hence also column Gram matrix $L I_k$. Its $i$th column has squared norm $kt_i=L$, so all $t_i=L/k$ and the sign matrix is Hadamard.
+\end{proof}
+
+The first inequality strengthens the common-budget lower bound $L/\sqrt{|C|}$ by allocating all individual caps. The equality condition is for the caps themselves: an active cap means $a_s>0$, not an assertion that its piece is nonzero. Thus an attempt to attain the minimal squared sum with two positive caps on nonorthogonal cuts fails even if one hopes to omit one of the pieces.
+
+\begin{corollary}[Finite-size form]\label{cor:finite}
+For fixed dimensions $d_i$ and nonzero $\ell=\sum\log_2d_i$, put $M=|C|$, $W_*=2\sqrt{\pi\ln(2k)}$, and $E=\sqrt{\ell W_*\log_2 M}$. If the identity has a permitted exact or border decomposition with rank caps $R_s$ and $b_s=\log_2\max(1,R_s)$, then
+\[\sum_s (b_s+E)^2\ge \ell^2,\quad
+\norm{b}_2\ge\ell-\sqrt M\,E,\quad
+\max_s b_s\ge\max\{\ell/\sqrt M,\sqrt{\sum_i\ell_i^2}\}-E.\]
+\end{corollary}
+\begin{proof}
+For a terminal set of unit vectors and their negatives, the Gaussian maximum of its $2k$ unit linear forms has expectation at most $\sqrt{2\ln(2k)}$. Indeed, for $v>0$, Jensen's inequality and the Gaussian moment-generating function bound it by $(\ln(2k)+v^2/2)/v$; minimize in $v$. Thus $W\le W_*$. If the first displayed inequality fails, use \eqref{eq:gram-cert} with rates $\ell_i$ and choose $p_s>(b_s+E)^2/\ell^2$. Then every gap in Lemma~\ref{lem:hubs} exceeds $E$, so each summand is strictly less than $1/M$. This contradicts that lemma. The norm inequality follows by the triangle inequality, and the maximum bound follows from the first inequality together with the same hub argument for mutually orthogonal terminal directions. The case $M=1$ uses $E=0$ and the same strict contradiction.
+\end{proof}
+
+\section{Conditional budgets for synchronized crossing}
+\label{sec:upper}
+The key new construction is a simple budget-selection argument valid for a whole class of fusion schedules.
+
+\begin{definition}[Synchronized schedule]\label{def:schedule}
+Begin with the $k$ singleton wire blocks. In each of $r$ predetermined rounds pair some disjoint current blocks and merge each pair, leaving unpaired blocks unchanged. At least one merge occurs in each round, and the final partition consists of one block. In every block designate an anchor wire, initially the singleton itself. Order the two children of every merge and take the left child's anchor as the parent's anchor. All block sign patterns have positive sign at their anchors. At round $j$, a common sign $\sigma_j\in\{+,-\}$ is used for the relative orientation of every pair: retain the left pattern and multiply the right pattern by $\sigma_j$. Each of the $2^r$ sign words produces a final transversal type, up to global reversal. Let $\C_{\rm sch}$ be this family.
+\end{definition}
+All these types are distinct. Indeed, a relative sign at a particular merge is the product of the final signs of its two child anchors; later orientations multiply the whole merged block by the same sign and do not change this product. Each round has a merge, so the complete final sign pattern determines every round sign. The anchor of the final block fixes global orientation.
+
+\begin{theorem}[Arbitrary budgets for a synchronized schedule]\label{thm:upper}
+Let $\C_{\rm sch}$ be a schedule with $r$ rounds on weights $t_i\ge0$. For every nonempty subset $C\subseteq\C_{\rm sch}$, any nonnegative budgets on $C$ are attainable over every field provided
+\begin{equation}\label{eq:upper}
+\boxed{\sum_{s\in C}a_s^2\ge 2^r S.}
+\end{equation}
+Cuts outside $C$ are genuinely omitted. The construction uses ordinary exact sums, so also proves border attainability.
+\end{theorem}
+\begin{proof}
+We first prove an abstract selection rule. Put $b_s\in\R$ on \emph{all} $2^r$ leaves, with $2^{-r}\sum b_s\ge S$. For a prefix $p$ of round signs let $B(p)$ be the arithmetic mean of its descendant leaf budgets. Then
+\[B(p)=\tfrac12(B(p+)+B(p-)).\]
+At a given prefix a product of current block pieces carries one preferred cut per block and a nonnegative squared energy $q_b$ per block. Let $Q=\sum_b q_b$. We maintain
+\begin{equation}\label{eq:invariant}
+ Q\le B(p).
+\end{equation}
+At the root $q_{\{i\}}=t_i^2$, so $Q=S\le B(\varnothing)$.
+
+In round $j+1$, apply simultaneous crossing to each sibling pair of blocks in the current product. Expand the product of those sums. For \emph{each tuple of crossing pieces} in the expansion, let $\lambda_{bc}$ be its parameters for the merged pairs. Both representations are valid for each of these pieces. If we choose a common sign $\sigma\in\{+1,-1\}$, the new total squared energy is
+\begin{equation}\label{eq:choice}
+ Q_\sigma=Q+\sigma\sum_{\{b,c\}}(q_b+q_c)\lambda_{bc},
+\qquad \frac{Q_++Q_-}{2}=Q.
+\end{equation}
+Unpaired blocks contribute their old energies in both alternatives. At least one choice satisfies $Q_\sigma\le B(p\sigma)$, since otherwise adding both strict inequalities gives $Q>B(p)$. Choose such a sign separately for each tuple. This changes only the chosen preferred cuts and their rank bounds, not the tensors in the sum. Thus the expansion remains an exact identity and \eqref{eq:invariant} persists. At the leaf $s$ there is one block, and its nonnegative energy is at most $b_s$. In particular a leaf with $b_s<0$ can never be chosen.
+
+To implement this with asymptotic ranks, take $n=\lceil\log_2 N\rceil$, so $n/\log_2 N\to1$. For any initial error $\eps>0$, each singleton rank is bounded by $2^{n(t_i+\eps)}$ for large $N$. At level $j$ use Lemma~\ref{lem:uniform} with error $5^j\eps$; the initial bound and induction give the preferred rank $\le2^{n(\sqrt{q_b}+5^j\eps)}$ for every current block. An unmerged block already satisfies the weaker next error. Since $Q\le B(p)\le \max_s b_s$ and every energy is nonnegative, the energy bound used in Lemma~\ref{lem:uniform} is uniform. Only finitely many levels and padding grids are used. The number of final pieces is at most $(D'n^2)^{k-1}$, since there are exactly $k-1$ pair merges. On each selected leaf the rank of each piece is at most $2^{n(\sqrt{b_s}+5^r\eps)}$. Adding all pieces assigned to the same cut increases the logarithmic rank by at most $(k-1)\log_2(D'n^2)=o(n)$. Thus each cut with $b_s\ge0$ has exponent at most $\sqrt{b_s}$ in the limit $\eps\downarrow0$; a cut with $b_s<0$ has no piece at all. This limit means choosing fixed error first for a prescribed final slack and only then taking $N$ sufficiently large, not using an uncontrolled $N$-dependent SC input.
+
+Finally let the budgets $a$ obey \eqref{eq:upper}. If every leaf is allowed, choose $b_s=a_s^2$. Otherwise, fix $\eta>0$ and write $m=|C|$, $J=2^r$. Choose
+\[b_s=\begin{cases}a_s^2+\eta&s\in C,\\-m\eta/(2(J-m))&s\notin C.\end{cases}\]
+The total leaf budget is at least $JS+m\eta/2$. Therefore the construction uses only allowed cuts and their exponents are at most $\sqrt{a_s^2+\eta}\le a_s+\sqrt\eta$. For any prescribed slack choose $\eta$ and the fusion errors sufficiently small. This proves attainability including the boundary and cuts of budget zero. The case of zero rounds (one wire) is the same argument without any merge.
+\end{proof}
+
+\paragraph{A worked branch selection.}
+Four equal wires have initial total energy $4$. Take the four leaves in round order $++, +-, -+, --$ and give them squared budgets $4.5,5.5,7.5,-1$. The mean is $4.125$. If the two round-one crossing pieces have $\lambda=1,0$, their combined total energy would be $6$ for sign $+$ and $2$ for sign $-$. The child budgets are $5,3.25$, so choose $-$. In the second round, if $\lambda=1/2$, the final energies are $3,1$, and the child budgets $7.5,-1$. Choose $+$. This tuple is assigned to leaf $-+$; the forbidden leaf cannot be chosen. The positive budgets can be viewed as a slackened allocation with squared caps $4,5,7$, whose sum is $16$.
+
+\section{Exact consequences and extensions}
+\subsection{Hadamard cuts and all dyadic cut counts}
+For $k=2^h$ use the full balanced binary merging schedule: after round $j$, each block contains $2^j$ successive wires. Index the wires by binary vectors $x=(x_1,\ldots,x_h)$ in the corresponding order (the first bit is the least significant bit). A round sign $(-1)^{y_j}$ multiplies the right half of each level-$j$ block, so the final pattern is exactly $(-1)^{\sum_j x_j y_j}$. Thus $r=h$ and $\C_{\rm sch}=\Hh_k$, the Sylvester family. For equal weights $S=k\tau^2$, hence $2^r S=k^2\tau^2=L^2$. Theorem~\ref{thm:upper} proves sufficiency of \eqref{eq:exact-region}; Theorem~\ref{thm:lower} proves necessity. This proves Theorem~\ref{thm:hadamard}.
+
+For a common rank exponent $a_s=\rho$, Theorem~\ref{thm:lower} forces $\rho\ge\max\{k\tau/\sqrt M,\sqrt k\,\tau\}$ for any family of at most $M$ types. Choose any $M$ Hadamard cuts if $M\le k$, and apply Theorem~\ref{thm:hadamard} with $\rho=k\tau/\sqrt M$. If $M\ge k$, choose all $k$ types with $\rho=\sqrt k\,\tau$. This proves Corollary~\ref{cor:hierarchy}. If a family of exactly $M$ permitted cuts is desired, enlarge the chosen family by unused cuts; zero terms are allowed.
+
+\subsection{Weighted groups and near-balanced non-dyadic sizes}
+\begin{theorem}[Grouped Hadamard frontier]\label{thm:groups}
+Partition the wires into $g=2^r$ disjoint groups, each of positive total rate $w_j=\sum_{i\text{ in group }j}t_i$. Use a Hadamard cut on the group labels and expand it to the original wires by giving all wires in a group the same sign. For any nonempty subset $C$ of these $g$ types, budgets are attainable whenever
+\[\sum_{s\in C}a_s^2\ge g\sum_{j=1}^g w_j^2.\]
+If all group totals are equal (not necessarily the individual rates), the exact and border allocation region is precisely $\sum a_s^2\ge L^2$.
+\end{theorem}
+\begin{proof}
+Tie the positive slots in each group into a single positive super-slot and likewise the negative slots. The product of its identity wires becomes one identity wire of dimension the product of their dimensions, with logarithmic rate $w_j$. The synchronized proof works verbatim for these dimensions because their log rates converge to $w_j$. Undo the grouping at the end; the allowed cuts do not split a super-slot, so preferred ranks do not change. The groups are nonempty, hence the expanded Hadamard cuts are distinct. Apply Theorem~\ref{thm:upper}; if $w_j=L/g$, its upper condition equals the lower bound in Theorem~\ref{thm:lower}.
+\end{proof}
+
+For equal individual rates this solves the common-exponent hierarchy at additional non-dyadic sizes: if $g$ is a power of two dividing $k$ and $1\le M\le g$, use groups of $k/g$ wires. The exact exponent is $k\tau/\sqrt M$. We can also bound the loss for arbitrary $k$.
+
+\begin{corollary}[A quantitative non-dyadic approximation]\label{cor:nondyadic}
+For equal rates $1$, let $1\le M\le k$, $g=2^{\lceil\log_2 M\rceil}$, and write $k=ag+r_0$ with $0\le r_0<g$. Then
+\begin{equation}\label{eq:non-dyadic}
+\frac{k}{\sqrt M}\le\gamma(k,M)\le
+\sqrt{\frac{k^2+r_0(g-r_0)}{M}}.
+\end{equation}
+The same holds for border. In particular the ratio between the bounds is at most
+\[\sqrt{1+g^2/(4k^2)}\le\sqrt{1+M^2/k^2}.\]
+It tends to one if $M=o(k)$ and equals one if $g$ divides $k$.
+\end{corollary}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:lower}. Take $r_0$ groups of size $a+1$ and $g-r_0$ of size $a$. If some groups are empty, give them dummy wires of dimension one; dropping these afterwards cannot increase any preferred rank. Apply the synchronized Hadamard upper bound to any $M$ rows with common squared budget $g\sum_j w_j^2/M$. At most $M$ distinct real cuts remain (coincident patterns can be combined at constant-factor rank overhead). The dimension identity
+\[g\sum_jw_j^2=g\bigl(r_0(a+1)^2+(g-r_0)a^2\bigr)=k^2+r_0(g-r_0)\]
+gives the result. The estimate on the ratio uses $r_0(g-r_0)\le g^2/4$ and $g<2M$ for $M>1$ (the case $M=1$ is exact).
+\end{proof}
+
+When $M\ge 2^{\lceil\log_2 k\rceil}$ and this many cuts are available, the padded equal-energy Hadamard construction gives the unrestricted exponent $\sqrt k$ (already proved in \cite{Few}). We do not claim the exact hierarchy at intermediate non-dyadic sizes for which \eqref{eq:non-dyadic} has a gap.
+
+\subsection{Arbitrary full cut budgets and a four-budget region}
+The same construction also applies to a sequential schedule: merge the first wire block with one new singleton per round, keeping the remaining singletons unchanged. Every transversal orientation is obtained exactly once, so $r=k-1$.
+\begin{corollary}[Full family sufficient condition]\label{cor:full}
+For any number of wires with arbitrary rates, any nonempty subset of all $2^{k-1}$ transversal types has its budgets attainable if
+\[\sum_{s\in C}a_s^2\ge 2^{k-1}S.\]
+The other types may be forbidden, including at the boundary.
+\end{corollary}
+\begin{proof}
+Use the sequential schedule in Theorem~\ref{thm:upper}.
+\end{proof}
+
+There is an exact converse on a substantial subdomain of the full-budget problem. It is particularly simple for three wires, for which every function on transversal cuts has a quadratic Walsh expansion. For all $k$, let $b_s=a_s^2$ be a nonnegative profile on \emph{all} types, and let $\bar b$ be its mean. Suppose that
+\begin{equation}\label{eq:walsh}
+ b_s-\bar b=\sum_{i<j}c_{ij}s_i s_j,
+ \qquad G_{ii}=t_i^2,\quad G_{ij}=G_{ji}=c_{ij}/2
+\end{equation}
+for a positive semidefinite real matrix $G$. The expansion is on sign patterns modulo overall reversal; its characters $s_i s_j$ are distinct. For $k=1$ the sum is empty.
+
+\begin{theorem}[Exact quadratic allocation region]\label{thm:quadratic}
+Under \eqref{eq:walsh}, the full-family budget profile $a$ is attainable if and only if $\bar b\ge S$, including in the border model. In particular for $k=3$ and positive $t_i$, put
+\[c_{ij}=\tfrac14\sum_{s:s_1=1}b_s s_i s_j.\]
+Whenever the resulting $3\times3$ matrix $G$ in \eqref{eq:walsh} is positive semidefinite, the exact four-budget condition is $\sum_s a_s^2\ge4S$. This includes the entire neighborhood $\max_s|b_s-\bar b|\le\min_i t_i^2$.
+\end{theorem}
+\begin{proof}
+Sufficiency follows from Corollary~\ref{cor:full} and does not require the Gram hypothesis. For necessity, write $G$ as a Gram matrix of real vectors $v_i$ of lengths $t_i$. For positive $t_i$ use $u_i=v_i/t_i$ (for zero rates choose any unit vector). Then
+\[\norm{\sum_i s_i t_i u_i}^2=s^{\mathsf T}Gs=S+b_s-\bar b.\]
+If $\bar b<S$, this quantity strictly exceeds every corresponding $b_s$, contradicting Corollary~\ref{cor:vector}. For $k=3$, the three nonconstant characters $s_1s_2,s_1s_3,s_2s_3$, together with the constant, form the full orthogonal character basis, giving the displayed formula. Finally $|c_{ij}|\le \max_s|b_s-\bar b|$. Each off-diagonal absolute row sum of $G$ is at most this maximum, so the stated neighborhood makes $G$ diagonally dominant with nonnegative diagonal. Such a symmetric matrix is positive semidefinite, e.g. by bounding each cross term using $2|x_i x_j|\le x_i^2+x_j^2$.
+\end{proof}
+
+For instance with rates $(1,2,3)$ and squared caps $(10,13,15,18)$ in sign order $(+++),(++-),(+-+),(+--)$, the mean equals $S=14$. The matrix $G$ has diagonal $(1,4,9)$ and off-diagonal entries $-5/4,-3/4,0$; its leading principal minors are positive, including determinant $315/16$. Subtracting a common positive amount from the four squared caps (while keeping them nonnegative) preserves $G$ and violates the threshold, so is impossible. This is an exact unequal four-budget frontier point, not a full solution of the unrestricted four-budget region outside the Gram condition.
+
+\section{Scope, verification, and further research}
+\paragraph{What is proved here.}
+The strongest result is the full Hadamard subset allocation region, including the dyadic cut-count hierarchy. It uses a new conditional mean invariant rather than the previously known constant energy argument. The universal allocated lower bound and equality rigidity do not depend on the Hadamard construction. The grouped, non-dyadic, and quadratic profile results follow from these two tools. The common unrestricted norm, the two-hub price argument, the simultaneous crossing primitive, and the balanced Hadamard family itself are explicitly prior work. The source comparison is against the supplied repository, its web theorem catalog, and the relevant recent public literature. It is not a worldwide historical priority certificate.
+
+\paragraph{Reproducibility.}
+The accompanying \texttt{code/verify.py} uses rational arithmetic. It checks the conditional mean and nonnegative energy invariant under exhaustive small and seeded larger adversarial crossing parameters, exclusion of negative-budget leaves, the signed Gram lower certificates and equality rigidity examples, Walsh coefficients, and non-dyadic grouping identities. These are checks of the new exponent-level argument, not a formal proof of EP or SC and not a numerical construction of the exponentially large coefficient tensors. The proof of existence of the tensor decompositions uses SC and rank-index fusion; the supplied verifier does not implement the source's characteristic-dependent Fock algebra. No Lean formalization is asserted.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Determine the exact budget region on arbitrary non-Sylvester orthogonal sign families. Theorem~\ref{thm:lower} supplies a necessary equality condition, not a general construction for such families.
+\item Close the non-dyadic gaps in Corollary~\ref{cor:nondyadic}, including the minimum number of cuts for exact unrestricted rank when the next dyadic order is not optimal.
+\item Extend the four-budget result beyond positive semidefinite quadratic profiles and determine the exact rank exponent for three unequal wires with a forbidden cut. The present arguments do not resolve that known gap.
+\item Study conditional-budget schedules that use different fusion patterns adaptively, and quantify finite-size upper errors directly from the source's restricted partition entropy estimate. The current upper proof is for fixed wire counts and does not assert a uniformly growing number of wires.
+\item Formalize the finite budget selection lemma, rank-index composition, and the Gram obstruction in Lean, with the two accepted deep input theorems isolated as interfaces.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+\bibitem{EG} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 November 2026 edition, Theorem 1.1, Section 2, and Theorem 4.1. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned source directory}.
+\bibitem{SC} \emph{Simultaneous crossing decompositions over every field: A restricted Fock construction and a sharp weighted rank law}, ProveIt, 30 November 2026. Finite simultaneous uncrossing and simultaneous rank disk, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/packages/simultaneous_crossing_law_2026-11-30/sections/03_upper.tex}{source section}.
+\bibitem{Few} \emph{Uncrossing wires with few cut types: Simultaneous pieces, a semidefinite bound and Hadamard families}, ProveIt, 1 December 2026. Theorems 1.2--1.5, Section 3, and open problems. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/packages/uncrossing_few_cut_types}{Pinned package}.
+\bibitem{RA} \emph{Sharp allocation laws for partial-transpose rank}, ProveIt, 1 December 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/packages/tensor_rank_allocation_2026-12-01}{Pinned package}.
+\bibitem{PT} \emph{Sharp partial-transpose rank tradeoffs}, ProveIt, 30 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/packages/partial_transpose_rank}{Pinned package}.
+\bibitem{Web} ProveIt, \emph{Web theorem catalog}, 1 December 2026, family 379. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/b95cab0fbf993a8ae59463d02f8ea50924d8be54/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{Pinned web family}.
+\bibitem{Sra} S. Sra, \emph{Euclidean Tensor Prices and Sharp Multiquadratic Composition Bounds}, Hexagon 2611.01066v1, 25 November 2026. \url{https://hexagonmath.org/2611.01066v1}.
+\bibitem{Peng} X. Peng, \emph{Restricted partition rank of products of diagonal tensors}, Hexagon 2611.01470v1, November 2026. \url{https://hexagonmath.org/2611.01470v1}.
+\bibitem{Pokutta} S. Pokutta, \emph{Exact-energy crossing decompositions and balanced fusion}, 27 November 2026. \url{https://lemmata.iol.berlin/energy-shell-crossings}.
+\bibitem{Strassen} V. Strassen, The asymptotic spectrum of tensors, \emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\end{thebibliography}
+\end{document}

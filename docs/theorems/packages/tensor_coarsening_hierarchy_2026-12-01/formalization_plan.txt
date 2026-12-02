@@ -1,0 +1,242 @@
+FORMALIZATION PLAN
+A quantitative hierarchy for multipartite tensor conversion
+
+Status
+------
+This is a proposed implementation plan, not a formal proof. The delivery
+contains no complete Lean or Rocq formalization of the new theorems. The
+Python checks are finite computational checks and do not establish the
+infinite-family statements in a proof assistant. No unverified library
+declaration names or successful proof-assistant builds are asserted here.
+
+The references below are the stable LaTeX labels in paper.tex. An initial
+formal development should separate (a) finite tensor algebra, (b) analytic
+matching estimates, and (c) the imported spectral theorem. The main result
+must explicitly retain the imported theorem as a named hypothesis until
+it has been connected to a separately checked source development.
+
+1. Exact objects and conventions
+-------------------------------
+Fix an arbitrary field F and a nonempty finite party type P. A concrete
+coordinate representation is sufficient: for positive local dimensions
+n_p, a tensor is a function (product over p of Fin(n_p)) -> F. Define a
+restriction by local matrices A_p using the finite sum
+
+  (A*T)(y) = sum_x T(x) * product_p A_p(y_p,x_p).
+
+Package the dimensions with the coefficient function. Define partywise
+tensor product using fixed finite-index bijections; define direct sum by
+placing the two coefficient arrays in their all-left and all-right local
+blocks and setting mixed-block coefficients to zero. Prove the expected
+dimension-renaming and composition laws rather than relying on literal
+equality of differently parenthesized shapes.
+
+Define unit, zero, powers, the common diagonal Delta_P(q), and E_uv(q).
+For a perfect matching M, define P_M(q) either as a product of wires or as
+the zero-one coefficient function enforcing equality across every edge;
+prove these definitions agree. Use fixed-point-free involutions as one
+convenient representation of perfect matchings.
+
+A grouping chi:P -> Q has Q equal to the nonempty image of the coloring.
+Its local indices are the products over the fibers of chi. Record the
+canonical finite-index equivalences explicitly. Internal matching edges
+become local nonzero vectors; they are not traced.
+
+Represent the grid by P=(Fin k)^d with embedding
+  i -> ((i_j+1/2)/k)_j in real Euclidean d-space.
+Use integer coordinates for matching costs. k^2 times a squared distance
+is sum_j (i_j-i'_j)^2. Define the antipodal involution i_j -> k-1-i_j,
+N=k^d, h=N/2, total matching length, and mean matching length.
+
+Define exact copy cost as the infimum of m/n over positive integers with
+S^m restricting to T^n, using an extended nonnegative real convention for
+an empty set. For the constructed family, prop:upper proves that the set
+is nonempty and the cost finite.
+
+2. Explicit imported interface: thm:EP
+-------------------------------------
+For each injective placement of a finite party set in Euclidean space,
+with positive diameter, import a spectral function F_X on the tensor
+objects above. Required fields of the interface are:
+
+  * F_X(0)=0 and F_X(unit)=1;
+  * monotonicity for the concrete local-matrix restriction relation;
+  * multiplicativity for partywise products;
+  * additivity for direct sums;
+  * F_X(E_uv(q)) = q^(distance(u,v)/W(X));
+  * F_X(Delta_X(q)) = q, for positive integer q;
+  * W(X)=sqrt(2*pi) E[max_x <g,x>] for a standard Gaussian g.
+
+The real power on the wire formula is positive. Derive F_X(C)>=1 for
+nonzero C by selecting one nonzero coefficient and rescaling a coordinate
+functional. This supplies catalyst cancellation and legitimate logarithms.
+
+Only two placement types are needed: the grid cube, of width d(1-1/k),
+and the unit t-cube, of width t. One implementation may first expose these
+two instances as specialized consequences of the full imported interface.
+They must not silently become independent, unexplained axioms.
+
+The imported source is OpenAI's Euclidean-price theorem, Theorem 1.1,
+commit 3344da59991ed94f9ba711217b29c1d760badfa6. Neither this plan nor the
+finite code verifies that theorem.
+
+3. Finite algebraic and combinatorial lemmas
+-------------------------------------------
+Implement these first; none needs the Euclidean spectral hypothesis.
+
+  lem:groupsum
+    Give explicit local inclusions and projections proving that grouping
+    a direct sum is restriction-equivalent to the direct sum of grouped
+    blocks. Mixed local block-label subspaces carry zero coefficients.
+
+  Group-pair incidence
+    For each color pair a<=b count target edges t_ab, including loops.
+    Prove 2*t_aa + sum_{b!=a} t_ab = size(color class a) and sum t_ab=h.
+    Split ordered classes into partner subsets, with two separate subsets
+    for an internal edge type. Show these pieces are disjoint and exhaustive.
+
+  lem:iso
+    Equal group-pair tables give a bijection of edges preserving their
+    types. Orient internal edges consistently. Derive an endpoint
+    permutation preserving each color class and prove its local tensor
+    factor permutations map one matching tensor exactly to the other.
+
+  lem:reverse
+    Define the two adjacent-swap involutions on Fin k. Prove their k
+    alternating stages reverse every coordinate. Define M_A and M_B;
+    complete B's fixed corners by flipping only the first coordinate.
+    Keep the completion matching distinct from the B permutation, which
+    leaves these corners stationary. Prove the pointwise length bounds.
+
+  lem:paths and prop:upper
+    Select one endpoint of each antipodal pair and follow its trajectories.
+    Positions at each time are distinct, so each stage edge has at most
+    two uses. Assign separate copies for the two directions. Give explicit
+    local delta matrices for path contractions, keeping endpoint labels
+    and fixing unused wires to one basis label. Prove uniqueness of the
+    surviving internal assignment. Repeated spatial visits use distinct
+    indexed factors; no closed wire is traced. Conclude S^(2k) >= T over F.
+
+  sec:costmeaning
+    Repeat any finite m-to-n conversion. For a target count z=an+b,
+    0<=b<n, use b copies of the 2k-to-1 fallback. Prove the source-to-target
+    ratio tends to m/n, then pass to the infimum. This avoids any appeal
+    to a spectral sufficiency or asymptotic-comparison theorem.
+
+4. Analytic matching component
+-----------------------------
+The main analytic chain is
+
+  lem:transport -> lem:equalsets -> thm:table.
+
+For lem:transport, formalize the one-dimensional CDF/quantile estimate
+|G^-1(u)-u| <= TV(p,uniform), the binary log-sum proof of Pinsker with
+natural logarithms, and the conditional quantile recursion. Check that
+U_i is independent of all preceding samples and use the entropy chain
+rule. For the full lemma as stated, almost-everywhere conditional densities,
+measurable quantile choices, and the relevant integration identities need
+formal justification.
+
+A smaller initial proof target may restrict this argument to densities
+uniform on finite unions of grid cells, which suffices for the main
+theorem. Conditional laws then depend only on the finite prefix of cell
+indices. Their densities are constant on the k subintervals; a piecewise
+affine inverse-CDF sampler and finite entropy identities avoid general
+measure disintegration. Explicitly distinguish this sufficient special
+case from a formalization of the full general lemma in the paper.
+
+For lem:equalsets, couple both cell-union distributions to the same uniform
+vector, use Minkowski in L2, and bound each rounding displacement by
+sqrt(d)/(2k). Formalize the doubly stochastic center coupling and its
+decomposition into permutation matrices. A minimum squared-cost
+permutation exists because the permutation set is finite. Show its mean
+length is at most its root mean square. This is why the construction uses
+minimum squared-distance assignment, not minimum mean-distance assignment.
+
+For thm:table, apply that result to the equal-size partner pieces. Prove
+the weights p_j=m_j/h form a probability vector, apply concavity of sqrt,
+and use entropy(p)<=ln J with J<=r(r+1)/2. Handle zero table entries by
+omitting them. Obtain both the entropy-sensitive and uniform estimates.
+
+Existence by finite minimization does not prove the polynomial-time
+certificate claim. That additional claim requires a cost model and a
+verified assignment algorithm, or an explicitly cited verified algorithm
+interface. Prove the cubic assignment count, sum m_j^3<=h^3, and integer
+cost bit bounds separately. The supplied Hungarian program has executable
+dual-certificate checks but is not a formally verified algorithm.
+
+5. Constructing the source and proving thm:main
+---------------------------------------------
+Fix d>=32, r>=2, ell=ln(r+1), D=d/ell>=16. Define the natural numbers
+k=2*ceil(sqrt(D)/2), b=ceil(d*log_2(r+1)), q=2^b, and L=r^N+2. Prove
+all positivity, parity, and ceiling inequalities before subsequent use.
+For executable q construction, b may equivalently be the least integer
+with 2^b >= (r+1)^d; prove this equivalence to the logarithmic definition.
+
+Index one matching block by each coloring P -> Fin r, using the fixed
+deterministic assignment procedure; adjoin M_A and M_B. Retain duplicate
+blocks. Prove local dimensions Lq and q. Theorem thm:table bounds every
+coloring block's mean length by 3*sqrt(ell); the routing blocks have mean
+length at most sqrt(ell). lem:iso gives the grouped restriction for every
+coloring. prop:upper gives the finite ungrouped restriction.
+
+For the lower bound, prove eq:width, lem:mu, the matching spectral formula,
+L <= (r+1)^N, and W*log_q(L)/h <=2. Then prove prop:assisted by applying
+F_X, cancelling the positive catalyst value, and taking logarithms.
+Use mu>=sqrt(d)/2 to derive c>=sqrt(D)/10; use 2k<2sqrt(D)+4<=3sqrt(D)
+for the upper bound.
+
+Formalize the assisted asymptotic statement with d,r,S,T fixed, arbitrary
+nonzero C_n of varying local dimensions, and positive integers R_n with
+log(R_n)/n -> 0. The finite inequality gives the stated lower bound on
+liminf(m_n/n). It does not establish equality of assisted and unassisted
+optimal costs or cover approximately returned catalysts.
+
+6. Sharpness and coherent sources
+--------------------------------
+  thm:minimax
+    Color by the first t coordinate halves. Show every table-preserving
+    matching crosses each selected midpoint on every edge. Sum endpoint
+    distances to obtain h/2 per coordinate, then use the finite l1/l2
+    inequality. Prove exact attainment by adding k/2 modulo k in those
+    coordinates. Set t=floor(log_2 r) for the minimax lower bound.
+
+  thm:coherent
+    Apply the imported spectral interface to the 2^t sign classes placed
+    at the unit-cube vertices. lem:groupsum justifies direct-sum additivity
+    after merging. A maximum summand has sum_e sqrt(H_e) at least
+    h*sqrt(t)-t*log_q L. Bound the missing sign crossings by
+    2*t^(3/2)*log_q L, then translate this to original-grid length to get
+    sqrt(t)/2-(2t/h)*log_q L. No block-selection assumption is permitted.
+
+  cor:witness
+    Use log_q(L')/h<=2/d and t<=d/(16 ln2)<=d^2/256 to obtain a block
+    of mean length at least sqrt(t)/4. Keep the conclusion scoped to the
+    specified Euclidean spectral witness, not all possible true costs.
+
+7. Final consequences and proof dependency order
+------------------------------------------------
+After thm:main, formalize cor:tests directly from restriction monotonicity.
+For eq:Nform prove x=D ln k and uniformly invert x=Theta(D ln D), with
+D>=16, to D=Theta(x/ln(2+x)). Use an explicit definition of the constructed
+parameter family rather than asserting existence for every arbitrary N,r.
+For cor:G set d=ceil(100*G^2*ln(r+1)); verify G<=c<=31G and the stated
+fixed-G polynomial-party-count asymptotics.
+
+Recommended implementation order:
+
+  1. Finite coordinate tensors, restrictions, powers, direct sums, grouping.
+  2. Grid matchings, incidence tables, groupwise permutations, routing.
+  3. Analytic equal-subset estimate and table-preserving cheap matchings.
+  4. Source construction and unconditional grouped/finite conversions.
+  5. Named Euclidean spectral interface, widths, and finite assisted bound.
+  6. Main cost theorem, asymptotic cost semantics, and assisted sequences.
+  7. Sharp sign partitions, coherent-source converse, and scaling corollaries.
+  8. Separately, verified algorithmic complexity of certificate computation.
+
+The largest unformalized components are the imported spectral theorem,
+the chosen probability/entropy infrastructure, the exact tensor-index
+bookkeeping for grouping and routing, and the algorithmic running-time
+claim. The displayed finite tests and independent mathematical reviews
+should guide formalization but must not be treated as proof-assistant
+certificates for any of those components.

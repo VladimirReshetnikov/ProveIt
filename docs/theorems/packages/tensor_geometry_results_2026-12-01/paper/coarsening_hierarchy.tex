@@ -1,0 +1,471 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[T1]{fontenc}\usepackage{lmodern,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\D}{\Delta}\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\KL}{\operatorname{D}_{\mathrm{KL}}}
+\title{An obstruction invisible to every growing-party coarsening\\
+\large A sharp quantitative hierarchy for exact tensor conversion}
+\author{AI-assisted research note}
+\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Assume the Euclidean-price theorem in the November 24, 2026 tensor-spectrum
+manuscript. We extend the three-superparty obstruction in the ProveIt
+collection to every coarsening into at most $r$ superparties, with $r$ allowed
+to grow. Our explicit $N$-party tensors admit an exact one-copy conversion
+after every such grouping, although their true amortized conversion cost is
+$\Theta(\sqrt{d/\log(r+1)})$ for a grid parameter $d$.
+The upper and lower bounds match in order and remain valid when arbitrary
+exactly returned catalysts and subexponential common-diagonal assistance
+are allowed. In particular, for each fixed $A>0$ there are examples invisible
+to all groupings into $(\log N)^A$ superparties whose true cost is
+$\Theta(\sqrt{\log N}/\log\log N)$.
+The new step preserves the entire matrix of intergroup wire multiplicities,
+using an entropy bound to realize it by short perfect matchings.
+This resolves the fixed-$r>3$ extension question posed in the earlier packet
+and supplies a quantitative growing-$r$ version. The result is algebraic;
+it does not assert deterministic physical LOCC conversion or an efficient
+description of the source tensor.
+\end{abstract}
+
+\section{Precise statement and assumptions}
+
+Fix a field $\mathbb F$. A restriction $S\succeq T$ is a product of linear
+maps, one at each party, taking $S$ exactly to $T$. Products of tensors are
+grouped partywise. A direct sum is taken in disjoint blocks at every party.
+For distinct parties $u,v$ let
+\[
+ E_{uv}(q)=\sum_{j=1}^q e_j\otimes e_j
+\]
+with one-dimensional factors at the other parties. For a perfect matching
+$M$ write $P_M(q)=\bigotimes_{uv\in M}E_{uv}(q)$. It has local dimension
+$q$ at every party. If $X$ is the party set, the common diagonal is
+$\D_X(q)=\sum_{j=1}^q\bigotimes_{x\in X}e_j$.
+
+The exact amortized copy cost is
+\[
+ c(S,T)=\inf\{m/n:m,n\geq1,\ S^{\otimes m}\succeq T^{\otimes n}\}.
+\]
+A partition $\pi$ of the parties defines a \emph{coarsening}: tensor factors
+in each block of $\pi$ are grouped into a single superparty. Denote the
+coarsened tensor by $S_\pi$.
+
+We use precisely this consequence of the supplied Euclidean-price theorem
+\cite[Theorem 1.1]{EP}. On a finite set $X$ of distinct Euclidean points,
+of positive diameter, there is a normalized spectral point $F_X$, additive
+on direct sums, multiplicative on partywise products, and monotone for
+restrictions, with
+\begin{equation}\label{eq:EP}
+ F_X(E_{uv}(q))=q^{\norm{u-v}/W(X)},\qquad F_X(\D_X(q))=q,
+ \quad W(X)=\sqrt{2\pi}\,\E\max_{x\in X}\langle G,x\rangle.
+\end{equation}
+Here $G$ is standard Gaussian. We assume this input over every field, as
+requested, and do not reprove it. All other ingredients are proved below.
+
+\begin{theorem}[Growing coarsening hierarchy]\label{thm:main}
+Let $r\geq2$ be an integer, put $t=\ln(r+1)$, and let $d$ be an integer with
+$d\geq\max\{2,t\}$. Set
+\[
+ k=2\left\lceil\frac12\sqrt{d/t}\right\rceil,\qquad
+ N=k^d,\quad h=N/2,\quad q=(r+1)^d.
+\]
+On the grid
+\[
+ X=\{(i+\tfrac12)/k:0\leq i<k\}^{d}
+\]
+there is an explicit family $\mathcal M$ of perfect matchings, of cardinality
+$L\leq r^N+2$, such that the tensors
+\[
+ S=\bigoplus_{M\in\mathcal M}P_M(q),\qquad
+ T=P_{M_*}(q),\quad M_* = \{\{x,\mathbf1-x\}:x\in X\},
+\]
+where each target edge is counted once, satisfy the following.
+\begin{enumerate}
+\item For every partition $\pi$ into at most $r$ nonempty blocks,
+$S_\pi\succeq T_\pi$ exactly, using one copy. In fact a single matching
+summand of $S_\pi$ is locally isomorphic to $T_\pi$ by basis permutations.
+\item Over every field, $S^{\otimes 2k}\succeq T$.
+\item Assuming \eqref{eq:EP},
+\begin{equation}\label{eq:costsandwich}
+ \frac1{20}\sqrt{\frac d{\ln(r+1)}}
+ \ \leq\ c(S,T)\ \leq\ 2k
+ \ \leq\ 6\sqrt{\frac d{\ln(r+1)}}.
+\end{equation}
+The lower bound continues to hold for asymptotic conversions using arbitrary
+exactly returned nonzero catalysts and assistance $\D_X(R_n)$ with
+$\ln R_n=o(n)$, with $d,r$ fixed while $n\to\infty$.
+\end{enumerate}
+The construction and the first two claims do not depend on the Euclidean
+spectral input.
+\end{theorem}
+
+The matching order concerns this constructed family; no universally optimal tradeoff over all possible tensors is asserted. The lower constant is deliberately rounded for readability. The proof gives
+the sharper finite formula \eqref{eq:finite}. The growth in $r$ concerns
+how much joint access the observer receives: each block can contain an
+arbitrary number of original parties. Thus the theorem defeats all
+restrictions and all monotone invariants of every such coarsening, not only
+chosen rank inequalities.
+
+\section{A short matching with any prescribed group multiplicities}
+
+Each grid point is the center of a half-open cube of side $1/k$ in
+$[0,1]^d$. Let $\lambda$ be uniform measure on the whole unit cube $[0,1]^d$. For nonempty
+$A\subset X$ let $\nu_A$ be uniform measure on the union of its cells.
+Then
+\begin{equation}\label{eq:entropy}
+ \KL(\nu_A\Vert\lambda)=\ln(N/|A|).
+\end{equation}
+
+\begin{lemma}[An elementary continuous transport bound]\label{lem:transport}
+For any density $p$ on $[0,1]^d$ with finite relative entropy
+$D=\KL(p\Vert\lambda)$, there is a coupling $(Z,U)$ of $p$ and $\lambda$
+such that $\E\norm{Z-U}^2\leq D/2$.
+\end{lemma}
+\begin{proof}
+First take $d=1$ and write $G$ for the cumulative distribution function of
+$p$. The total variation distance $v$ from the uniform law satisfies
+$|G(x)-x|\leq v$. Consequently its generalized inverse satisfies
+$|G^{-1}(u)-u|\leq v$ for almost every $u$. Pinsker's inequality here follows
+directly by partitioning at $\{p\geq1\}$ and using the log-sum inequality:
+relative entropy decreases to the Bernoulli relative entropy of the two
+masses. For fixed $s\in(0,1)$ that Bernoulli divergence, as a function of
+the first mass $z$, has second derivative $1/z+1/(1-z)\geq4$, vanishes
+at $z=s$, and has derivative zero there. It is therefore at least
+$2(z-s)^2$. Endpoints follow by limits. Thus $v^2\leq D/2$ and the
+quantile coupling gives the assertion in one dimension.
+
+For general $d$, take independent uniform variables $U_1,\ldots,U_d$.
+Generate $Z_i$ successively by the conditional quantile map for the
+$i$th coordinate of $p$ given $Z_1,\ldots,Z_{i-1}$, evaluated at $U_i$.
+The resulting vector has density $p$. The one-dimensional assertion and
+the entropy chain rule give
+\[
+ \sum_i\E|Z_i-U_i|^2
+ \leq\frac12\sum_i\E\KL(p_{i\mid Z_{<i}}\Vert\lambda_1)=D/2.
+\]
+Conditional laws need only be defined almost everywhere; arbitrary choices
+on null prefixes do not change the conclusion. In our applications all
+densities are constant on a finite partition into boxes.
+\end{proof}
+
+\begin{lemma}[Two-set matching]\label{lem:matching}
+If $A,B\subset X$ are disjoint with $|A|=|B|=m>0$, there is a perfect
+matching between them with mean Euclidean length at most
+\begin{equation}\label{eq:twosets}
+ \sqrt{2\ln(N/m)}+\frac{\sqrt d}{k}.
+\end{equation}
+A minimum-total-squared-length matching satisfies this estimate.
+\end{lemma}
+\begin{proof}
+Use the triangular maps of Lemma~\ref{lem:transport} for $\nu_A$ and
+$\nu_B$ on the same uniform vector $U$. Their two images $Z_A,Z_B$ obey
+\[
+ (\E\norm{Z_A-Z_B}^2)^{1/2}\leq\sqrt{2\ln(N/m)}
+\]
+by the triangle inequality in $L^2$. Round each image to its cell center.
+Each rounding moves by at most $\sqrt d/(2k)$, so the resulting coupling
+of uniform points on $A,B$ has root mean square distance bounded by
+\eqref{eq:twosets}. Multiplying its joint probability matrix by $m$ gives
+a doubly stochastic matrix, hence a convex combination of permutation
+matrices. To see the latter directly, the positive support has a perfect
+matching by Hall's condition; subtract the least positive entry on it and
+repeat after rescaling. At least one positive entry disappears per step.
+A minimum squared-cost matching has no larger average squared cost than
+the original coupling. Its average distance is at most its root mean
+square distance, proving the lemma.
+\end{proof}
+
+\begin{lemma}[Prescribing the whole group matrix]\label{lem:groupmatrix}
+Partition $X$ into at most $r$ nonempty groups $V_1,\ldots,V_s$.
+Let $m_{ij}$, $1\leq i\leq j\leq s$, be nonnegative integers satisfying
+\[
+ 2m_{ii}+\sum_{j\ne i}m_{\min(i,j),\max(i,j)}=|V_i|.
+\]
+There is a perfect matching $M$ with exactly $m_{ij}$ edges of group type
+$\{i,j\}$, and with
+\begin{equation}\label{eq:C}
+ \frac1h\sum_{uv\in M}\norm{u-v}
+ \leq C(d,k,r):=\sqrt{2\ln(r(r+1))}+\frac{\sqrt d}{k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Split each $V_i$ into disjoint subsets according to the required incidences.
+For an off-diagonal type $i<j$, reserve $m_{ij}$ vertices in each group.
+For an internal type $i=i$, reserve $2m_{ii}$ vertices and split them
+into two sets of size $m_{ii}$. The incidence conditions use every vertex
+exactly once. Apply Lemma~\ref{lem:matching} to each nonzero type and
+take the union of the resulting matchings.
+
+Let $J$ be the number of nonzero types, index their edge counts by $m_j$,
+and set $p_j=m_j/h$. Then $J\leq r(r+1)/2$, $\sum_jp_j=1$, and
+$N/m_j=2/p_j$. Concavity of the square root gives
+\begin{align*}
+ \frac1h\sum_{uv\in M}\norm{u-v}
+ &\leq\sum_jp_j\sqrt{2\ln(2/p_j)}+\frac{\sqrt d}{k}\\
+ &\leq\sqrt{2\bigl(\ln2-\sum_jp_j\ln p_j\bigr)}
+       +\frac{\sqrt d}{k}\\
+ &\leq\sqrt{2\ln(2J)}+\frac{\sqrt d}{k}\leq C(d,k,r).
+\end{align*}
+All choices are finite and explicit: use lexicographic splitting and a
+minimum integer-squared-cost assignment, with lexicographic tie-breaking.
+\end{proof}
+
+The number of possible edge types is quadratic in the number of groups,
+but its cost enters only through the entropy, producing $\sqrt{\log r}$.
+Preserving the full matrix replaces the degree-only argument that worked
+for three superparties in \cite{Earlier}.
+
+\section{Construction and exact conversion after every coarsening}
+
+For every coloring $c:X\to\{1,\ldots,r\}$, discard empty color classes,
+and count the numbers $m_{ij}$ of target antipodal edges with endpoints in
+those classes. These counts satisfy the incidence equations in
+Lemma~\ref{lem:groupmatrix}. Choose the matching $M_c$ from that lemma.
+There are at most $r^N$ such matchings before duplicate removal.
+Add the two routing matchings of Section~\ref{sec:routing}, and remove
+duplicates if desired. This defines $\mathcal M$.
+
+Fix any partition $\pi$ into at most $r$ blocks and choose a coloring
+inducing it. Project every original party onto the $M_c$ block of the
+direct sum. After grouping, $P_{M_c}(q)$ and $P_{M_*}(q)$ have exactly
+the same number of wires between each pair of superparties and the same
+number of internal wires in each superparty. Reordering their local basis
+factors therefore takes one tensor to the other. An internal wire is just
+the nonzero vector $\sum_j e_j\otimes e_j$ in a single superparty; equal
+internal counts also match by factor permutations. This proves the first
+part of Theorem~\ref{thm:main}, including the claimed local isomorphism of
+the selected summand. Every partition appears among the colorings, whether
+its blocks are spatially simple or highly interlaced.
+
+\section{A universal routing upper bound}\label{sec:routing}
+
+On the coordinate indices $\{0,\ldots,k-1\}$ put
+\[
+ a=(0\ 1)(2\ 3)\cdots(k-2\ k-1),\qquad
+ b=(1\ 2)(3\ 4)\cdots(k-3\ k-2),
+\]
+where $b$ fixes $0,k-1$. Let $A=a^{\times d}$ and $B=b^{\times d}$ act
+on all coordinates simultaneously. Both are involutions; $A$ has no fixed
+points, so its transpositions form a perfect matching $M_A$. The fixed
+points of $B$ are exactly the $2^d$ corners with indices in $\{0,k-1\}^d$.
+Complete its nontrivial transpositions to a perfect matching $M_B$ by
+pairing those corners through a flip of their first coordinate.
+
+The moving edges have length at most $\sqrt d/k$. The added corner edges
+have length $(k-1)/k<1$. Thus every routing edge has length at most
+$\max\{1,\sqrt d/k\}\leq C(d,k,r)$ for $r\geq2$.
+
+\begin{lemma}[Parallel reversal]\label{lem:reversal}
+The composition of $k$ stages, applying $A$ at odd stages and $B$ at even
+stages, is the antipodal permutation $x\mapsto\mathbf1-x$.
+\end{lemma}
+\begin{proof}
+In one coordinate an even starting index $i$ moves to the right for
+$k-1-i$ stages. This number is odd, so it then waits at $k-1$ for the
+next $b$ stage. It moves left for the remaining $i$ stages, ending at
+$k-1-i$. An odd starting index moves left $i$ times, waits at zero for
+the next $b$ stage, then moves right for $k-i-1$ stages, with the same
+endpoint. Apply this independently in every coordinate. The extra
+corner-completion edges in $M_B$ are not used by $B$ itself.
+\end{proof}
+
+Choose one endpoint of each of the $h$ antipodal pairs and follow its
+trajectory through these stages. Before every stage the $h$ positions are
+distinct, since the previous stages are permutations. A transposition can
+therefore be traversed by at most two trajectories. Supply two independent
+copies of the matching for that stage, assigning distinct copies to the
+two traversals if both occur. Ignore stationary steps. All trajectories
+now use disjoint wire copies.
+
+At every internal trajectory occurrence, a local linear map enforces
+equality of its two incident wire labels. At the endpoints retain the
+label. If several trajectories visit one party, these equality constraints
+act on their separate tensor factors. Fix unused wire labels to a single
+basis value. For each chosen endpoint label there is exactly one consistent
+assignment along its trajectory, so no unwanted scalar multiplicity
+appears, in any characteristic. The resulting restriction is exactly
+$P_{M_*}(q)$. Each required matching is a summand of $S$, selected by
+local block projections. Consequently $S^{\otimes2k}\succeq T$.
+
+\section{Euclidean obstruction, including catalysts}
+
+The convex hull of $X$ is a translated cube of side $1-1/k$.
+The Gaussian support formula separates by coordinates, giving
+\[
+ W(X)=d(1-1/k)=:W.
+\]
+Let $\mu$ be the mean length of a target antipodal edge. For $U$ uniform
+on the grid, $\mu=\E\norm{2U-\mathbf1}$. Each coordinate satisfies
+$\E(2U_i-1)^2=(1-k^{-2})/3$. Since $\norm{2U-\mathbf1}^2\leq d$,
+the inequality $\sqrt z\geq z/\sqrt d$ on $[0,d]$ gives
+\begin{equation}\label{eq:mu}
+ \mu\geq\frac{\sqrt d}{3}(1-k^{-2})\geq\frac{\sqrt d}{4}.
+\end{equation}
+Using \eqref{eq:EP} and the matching cost bound,
+\[
+ F_X(T)=q^{h\mu/W},\qquad
+ F_X(S)=\sum_{M\in\mathcal M}q^{\sum_{uv\in M}\norm{u-v}/W}
+ \leq Lq^{hC/W},\quad C=C(d,k,r).
+\]
+For a nonzero tensor $Z$, some product of coordinate functionals produces
+a nonzero scalar, which can be rescaled to one. Hence $F_X(Z)\geq1$.
+An exactly returned nonzero catalyst can therefore be canceled from the
+spectral inequality. Explicitly, for every $m,n,R\geq1$,
+\begin{equation}\label{eq:assisted}
+ S^{\otimes m}\otimes Z\otimes\D_X(R)
+ \succeq T^{\otimes n}\otimes Z
+ \quad\Longrightarrow\quad
+ m\left(C+\frac{W\log_q L}{h}\right)
+ +\frac Wh\log_q R\geq n\mu.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:finite}
+ c(S,T)\geq
+ \frac{\mu}{\sqrt{2\ln(r(r+1))}+\sqrt d/k+W\log_q L/h}.
+\end{equation}
+
+For the parameters in Theorem~\ref{thm:main}, write $z=\sqrt{d/t}\geq1$.
+Then $z\leq k<z+2\leq3z$, and
+\[
+ C\leq2\sqrt t+\sqrt t=3\sqrt t.
+\]
+Since $N\geq4$, $L\leq r^N+2\leq(r+1)^N$. Thus
+\[
+ \frac{W\log_q L}{h}\leq
+ \frac{dN}{hd}=2.
+\]
+Now $t=\ln(r+1)>1$, so $C+2\leq5\sqrt t$. Equations
+\eqref{eq:finite} and \eqref{eq:mu} prove the lower bound in
+\eqref{eq:costsandwich}; the routing upper bound and $k\leq3z$ prove its
+upper bound. If $\ln R=o(n)$ for fixed $d,r$, the assistance term in
+\eqref{eq:assisted} divided by $n$ tends to zero. The same argument permits
+the catalyst $Z$ to vary arbitrarily with $m,n$, because its value cancels
+separately in every finite conversion. This proves the theorem.
+
+\section{Concrete regimes}
+
+\begin{corollary}[Every fixed coarsening depth]
+For every fixed integer $r\geq2$ there is an infinite sequence of party
+counts $N$ for which every grouping into at most $r$ superparties admits an
+exact one-copy conversion, while
+\[
+ c(S,T)=\Theta_r\!\left(\sqrt{\frac{\ln N}{\ln\ln N}}\right).
+\]
+\end{corollary}
+\begin{proof}
+For fixed $r$, the parameter $t=\ln(r+1)$ is constant,
+$k=(1+o(1))\sqrt{d/t}$ and $\ln N=(1/2+o(1))d\ln d$.
+Substitute these relations into Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Every polylogarithmic coarsening can miss an unbounded cost]
+\label{cor:polylog}
+For every real $A>0$ there is an infinite sequence of party counts $N$ and
+pairs of explicit $N$-party tensors such that every coarsening into at most
+$\lfloor(\ln N)^A\rfloor$ superparties admits an exact one-copy conversion,
+whereas
+\[
+ c(S,T)=\Theta_A\left(\frac{\sqrt{\ln N}}{\ln\ln N}\right).
+\]
+The same order holds for the assisted cost of Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+Take $r=\lceil d^{A+1}\rceil$ and let $d\to\infty$ through integers.
+Then $t=(A+1+o(1))\ln d$ and
+\[
+ k=(1+o(1))\sqrt{\frac{d}{(A+1)\ln d}},\quad
+ \ln N=\left(\frac12+o(1)\right)d\ln d,\quad
+ \ln\ln N=(1+o(1))\ln d.
+\]
+Moreover $r/(\ln N)^A\to\infty$. The required coarsenings are therefore
+included, and substituting these relations into
+\eqref{eq:costsandwich} proves the result.
+\end{proof}
+
+\begin{corollary}[Polynomially many superparties can miss any fixed cost]
+\label{cor:polynomial}
+For every fixed even integer $K\geq2$ there is an infinite sequence
+$N=K^d$ and examples admitting exact one-copy conversion after every
+grouping into at most
+\[
+ r_d=\left\lfloor\exp(d/K^2)\right\rfloor
+       =N^{1/(K^2\ln K)}(1+o(1))
+\]
+superparties, while their global cost satisfies
+\[
+ K/20-o(1)\leq c(S,T)\leq2K.
+\]
+In particular choosing $K$ sufficiently large makes the forced copy cost
+exceed any prescribed constant despite tests with a positive power of
+$N$ superparties.
+\end{corollary}
+\begin{proof}
+Take $r=r_d$ and $t=\ln(r_d+1)$. Then $t>d/K^2$ and
+$t=d/K^2+o(1)$; hence $\sqrt{d/t}<K$ and tends to $K$ from below.
+For all sufficiently large $d$, the even integer
+$2\lceil\tfrac12\sqrt{d/t}\rceil$ is exactly $K$. Apply the main theorem.
+\end{proof}
+
+\begin{remark}[Why the range matters]
+If $\ln(r+1)=o(d)$, the cost diverges. For example,
+$r=\lfloor e^{d^\alpha}\rfloor$, $0<\alpha<1$, yields
+$c(S,T)=\Theta(d^{(1-\alpha)/2})$ while the observer can group into
+exponentially many superparties in $d^\alpha$. The exact formulas in the
+main theorem are preferable to suppressing this parameter tradeoff.
+\end{remark}
+
+\section{Relation to the catalog and reproducibility}
+
+The source packet \cite{Earlier} already supplies the entropy--transport
+matching estimate, the parallel routing construction, and an unbounded
+gap invisible to every three-superparty coarsening. Its Section
+``Interpretation, limitations, and further questions,'' question (iv), asks
+whether the obstruction can be hidden from every fixed $r>3$ coarsening.
+The answer above is yes, with an explicit dependence on growing $r$.
+The new ingredient is Lemma~\ref{lem:groupmatrix}: realizing the exact
+target group multiplicities, including internal pair counts, removes the
+three-party degree argument entirely. Adjusting the grid mesh to the
+$\sqrt{\ln r}$ matching cost yields the matching upper and lower orders.
+
+The neighboring \texttt{cubical\_tensor\_conversion} package determines
+large-alphabet capacities for translation-invariant cube demands and
+their entropy correction. It does not have the all-partition quantifier
+used here. The \texttt{asymptotic\_sum\_formula} package concerns
+three-party matrix multiplication sums. The web subcatalog's family 379
+records the Euclidean spectral input and its complexity applications.
+The comparison establishes novelty relative to these inspected sources;
+it is not a certification of priority over all mathematical literature.
+
+The construction enumerates at most $r^N$ colorings and has source local
+dimension $Lq$, target local dimension $q$. It is explicit but is not
+asserted to have a polynomial-size description. The accompanying
+\texttt{verify\_hierarchy.py} checks the full group-multiplicity identity,
+short matching bound, perfect matching property, reversal permutation,
+and wire congestion on finite grids. These computations check the
+construction; the analytic and asymptotic proofs are the arguments above.
+No Lean verification of this new theorem is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{EP} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of
+tensors}, November 24, 2026, Theorem 1.1.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned manuscript and sources}.
+\bibitem{Earlier} ProveIt research packet, \emph{An unbounded gap beyond
+non-crossing tensor spectra: sharp-order multipartite conversion costs
+invisible to every tripartite coarsening}, December 1, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems/packages/tensor_spectrum_conversion_gap}{Pinned research packet}.
+Source blob consulted: \texttt{paper.tex}; its exact Git blob identity is recorded in the archive source manifest.
+\bibitem{Catalog} Vladimir Reshetnikov, ProveIt theorem collection,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/5dc8cd904a263e24703890b7ae6e8a9413951bfc/docs/theorems}{Pinned theorem collection},
+including \texttt{web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}.
+\end{thebibliography}
+\end{document}

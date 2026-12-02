@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={A sharp hierarchy of multipartite tensor conversion tests}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cost}{\mathsf c}
+\newcommand{\C}{\mathsf C}
+\newcommand{\res}{\succeq}
+\newcommand{\E}{\mathbb E}
+\newcommand{\D}{\Delta}
+\newcommand{\HH}{\mathsf H}
+\title{A sharp hierarchy of multipartite tensor conversion tests\\[4pt]\large Extremal coarsenings, linear separations, and an exact entropy crossover for switched wires}
+\author{Research note prepared with AI assistance}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming OpenAI's Euclidean-price theorem of November 24, 2026, we prove sharp extremal results for exact asymptotic restriction from a coherent switch of edge wires on a connected graph to a perfect-matching tensor. Write $N=2h$ for the number of parties and $s=r-1$ for the maximum number of merged parties minus one. In the large-alphabet limit the worst conversion cost among all such graphs, matchings and coarsenings into at most $r$ parties is exactly
+\[
+ s-\frac{\lfloor s^2/4\rfloor}{h}.
+\]
+A single path and its reflection matching attain the entire profile simultaneously. For each $2\le r<N$ explicit tensor powers pass every coarsening into at most $r$ groups exactly, but fail a particular $(r+1)$-group test even with an arbitrary returned catalyst. For every fixed alphabet $q\ge2$, as $N\to\infty$ the extremal profile is uniformly asymptotic to
+\[
+ \left(\frac{1}{r-1}+\frac{\log_2(N-1)}{h\log_2 q}\right)^{-1}.
+\]
+The constructive upper bound uses multinomial branch multiplicities to distill a common diagonal \emph{while} routing the demanded wires; the lower bound uses a collinear Euclidean spectral placement. In particular the binary full-system cost is asymptotic to $N/(2\log_2 N)$, although every fixed-size coarsening costs only a constant. With growing alphabets the gap is linear in $N$. These conclusions concern the switched-wire model, not a universal bound for arbitrary tensors. The new proofs are ordinary mathematical proofs conditional only on the cited price theorem, not machine-checked formalizations.
+\end{abstract}
+
+\section{Setup and main statements}
+Let $V$ be a set of $N=2h\ge4$ parties. All tensor products below are grouped partywise; unused sites have one-dimensional factors. For distinct $u,v\in V$ let
+\[
+ E_{uv}(a)=\sum_{i=1}^{a} e_i\otimes e_i
+\]
+be a wire of dimension $a$. A direct sum separates all summands at \emph{every} party, including parties unused by an individual wire. Thus it carries a common coherent branch label. The relation $A\res B$ means that a product of local linear maps sends $A$ to $B$. A partition $\pi$ of $V$ merges all parties in each block into one superparty; $A_\pi$ denotes the resulting tensor. Merging preserves restrictions, products and direct sums up to insertion or deletion of zero-padded spaces. Wires within a single block become nonzero local vectors, equivalent to the tensor unit.
+
+For a connected simple graph $G=(V,E)$ and any perfect matching $M$ of the set $V$ (not required to be contained in $E$), put
+\begin{equation}\label{eq:source}
+ U=U_{G,q}:=\bigoplus_{uv\in E} E_{uv}(q^h),\qquad
+ T=T_{M,q}:=\bigotimes_{uv\in M} E_{uv}(q),\qquad q\in\mathbb Z,\quad q\ge2.
+\end{equation}
+The source has just $L=|E|$ branches, each carrying $h$ independent $q$-valued labels on one graph edge; the target carries exactly $h$ such labels on disjoint pairs. Write $Q=\log_2 q$ and $K=hQ$. There is no requirement that the local dimensions of source and target agree. In the binary example the target has precisely one binary wire incident to every party, and source branches carry $h$ binary wires, not a fixed-dimensional single bit.
+
+Define the exact asymptotic cost
+\begin{equation}\label{eq:cost}
+ \cost(A,B)=\inf\{c\ge0:A^{\otimes\lceil cn\rceil}\res B^{\otimes n}
+ \text{ for all sufficiently large integers }n\}.
+\end{equation}
+The tensor unit is the zeroth tensor power. A surplus nonzero source copy can always be discarded by a product of linear forms with nonzero evaluation, followed by scalar normalization. For a fixed graph and matching let
+\[
+ \C_r(G,M;q)=\max_{\pi:|\pi|\le r}\cost(U_\pi,T_\pi),\qquad 2\le r\le N.
+\]
+In particular $\C_N=\cost(U,T)$ since merging cannot increase cost. Let $\mathcal C_r(N,q)$ denote the maximum of $\C_r$ over connected simple graphs and perfect matchings on $N$ labeled vertices. All maxima are finite since the underlying sets are finite. Define
+\begin{equation}\label{eq:B}
+ B_s=sh-\lfloor s^2/4\rfloor,\qquad b_s=B_s/h,\qquad 1\le s\le N-1.
+\end{equation}
+These numbers are strictly increasing, with $B_1=h$ and $B_{N-1}=h^2$.
+
+The extremizing candidate is the path $P_N$ on vertices $1,\ldots,N$ and the reflection matching
+\begin{equation}\label{eq:reflection}
+ M_*=\{\{i,N+1-i\}:1\le i\le h\}.
+\end{equation}
+We denote its coarsening profile by $\C_r^*(N,q)$.
+
+\begin{theorem}[Sharp large-alphabet hierarchy]\label{thm:large}
+For all fields, all $N=2h\ge4$, all integers $q\ge2$, and $s=r-1\in[1,N-1]$, we have
+\begin{equation}\label{eq:sandwich}
+ \frac{B_sQ}{s\log_2\bigl(s\,2^{hQ/s}+N-1-s\bigr)}
+ \le \C_r^*(N,q)\le\mathcal C_r(N,q)\le b_s.
+\end{equation}
+In particular
+\[
+ \lim_{q\to\infty}\C_r^*(N,q)=\lim_{q\to\infty}\mathcal C_r(N,q)=b_s,
+\]
+with $N,r$ held fixed. The lower bound remains valid with exactly returned nonzero catalysts of arbitrary dimension and common-diagonal assistance of subexponential dimension in the target-copy count. The upper bound is achieved asymptotically by explicit exact local restrictions without assistance.
+\end{theorem}
+
+\begin{theorem}[Strict adjacent levels, exactly]\label{thm:hierarchy}
+Fix $N=2h\ge4$. Choose a single integer $q=2^Q$ with
+\begin{equation}\label{eq:Qlarge}
+ Q>2h^2\log_2(N-1).
+\end{equation}
+Use the path source and target in \eqref{eq:source}--\eqref{eq:reflection}. For every $2\le r<N$, set $s=r-1$ and
+\[
+ S_r=U^{\otimes B_s},\qquad Z=T^{\otimes h}.
+\]
+For every partition into at most $r$ groups, $(S_r)_\pi\res Z_\pi$ exactly. There is an explicit consecutive-interval partition into $r+1$ groups for which the asymptotic conversion cost from $(S_r)_\pi$ to $Z_\pi$ is strictly greater than $1$. In particular a single copy does not suffice even with an exactly returned nonzero catalyst. Nor can a one-for-one asymptotic protocol with subexponential common-diagonal assistance succeed. The same $U,T,q$ serve all adjacent levels.
+\end{theorem}
+
+\begin{theorem}[Uniform fixed-alphabet crossover]\label{thm:fixed}
+For every fixed integer $q\ge2$, as $N=2h\to\infty$ through even integers,
+\begin{equation}\label{eq:fixed}
+ \C_r^*(N,q)=(1+o(1))\,\mathcal C_r(N,q)
+ =(1+o(1))\left(\frac1{r-1}+\frac{\log_2(N-1)}{hQ}\right)^{-1},
+\end{equation}
+uniformly for $2\le r\le N$ and over all fields. Here the lower estimates remain valid under the assistance specified in Theorem~\ref{thm:large}. In particular the path with $q=2$ satisfies
+\[
+ \cost(U,T)=(1+o(1))\frac{N}{2\log_2 N}.
+\]
+For $r-1\ll hQ/\log_2 N$ the extremal cost is asymptotic to $r-1$; for $r-1\gg hQ/\log_2 N$ it is asymptotic to $hQ/\log_2 N$. In the transition the two rates, not the two costs, add.
+\end{theorem}
+
+\section{Imported result and proof scope}
+We take the supplied recent results as correct, as requested. The only non-elementary input needed for our theorems is the following part of OpenAI's \emph{Euclidean geometry in the asymptotic spectrum of tensors}, Theorem 1.1 (source label \texttt{thm:main}) \cite{EP}. For every field and any finite set $X$ of distinct Euclidean sites of positive diameter, a normalized spectral point $F_X$ exists, additive on direct sums, multiplicative on grouped tensor products, and monotone under local restriction. If $W(X)$ is normalized mean width, then
+\begin{equation}\label{eq:ep}
+ F_X(E_{uv}(a))=a^{\|u-v\|/W(X)},\qquad F_X(\D_X(a))=a.
+\end{equation}
+On a line segment $W(X)$ is its length. Here $\D_X(a)=\sum_{i=1}^a\bigotimes_{u\in X}e_i$ is a common diagonal. Every nonzero tensor $C$ restricts to the tensor unit, so $F_X(C)\ge1$; hence exactly returned catalysts cancel in multiplicative comparisons. We use no conjecture about the full spectrum, no classification of its points, and no Strassen converse. All achievability proofs below are constructive algebraic routing and branch-label manipulations. In particular the strong fixed-alphabet upper bound does not depend on Euclidean prices at all.
+
+We read the ProveIt theorem index and its web catalog, including the OpenAI family 379 index and its Euclidean geometry statement file \cite{index,webcat,family,webstatement}. The two particularly close existing packets are \emph{An unbounded gap beyond non-crossing tensor spectra} \cite{gap} (perfect-matching switch, all tripartite coarsenings, a $\Theta(\sqrt{\log N/\log\log N})$ gap), and \emph{The square-root law for switched tensor networks} \cite{cube} (a switch between individual cube-edge wires, exact leading rates and entropy corrections, an all-cut gap of order $\sqrt{\log N}$). Our construction borrows the coherent edge-switch architecture of the latter but chooses a path, and optimizes over \emph{all} connected graphs and numbers of merged parties within \eqref{eq:source}. Its strict hierarchy, weighted-tree extremal inequality, simultaneous routing/tag protocol and uniform harmonic crossover are the new deductions in this note. The path is not a matching-switch resource: its summands have a single high-dimensional wire. Thus the improvement in scaling is not a stronger result under the balanced per-branch matching constraints of \cite{gap}. A limited prior-art search did not establish a prior identical theorem; priority in the full literature is not certified.
+
+\section{Universal upper bounds: trees and coherent tags}
+\subsection{Routing in the quotient}
+Fix a partition $\pi$ with $u+1\ge2$ nonempty groups. The quotient of $G$ (discard loops) is connected. Pick any spanning tree $J$ of the quotient, and for each of its $u$ edges choose one original edge of $G$ joining the corresponding groups. This choice selects an actual branch of $U$ via local projection. Each selected branch becomes a wire of dimension $q^h$ across the tree edge. Let $k_e$ be the number of target matching edges whose endpoints lie on opposite sides of the cut of $J$ formed by deleting $e$. Then $0\le k_e\le h$.
+
+\begin{lemma}[Exact routing]\label{lem:routing}
+For each positive integer $n$, the grouped target $T_\pi^{\otimes n}$ can be obtained from $U_\pi^{\otimes m}$ with
+\[
+ m=\sum_{e\in E(J)}\left\lceil\frac{n k_e}{h}\right\rceil,
+\]
+where zero terms require no copies. In particular $u$ copies suffice for one target, and
+\begin{equation}\label{eq:routing}
+ \cost(U_\pi,T_\pi)\le\frac1h\sum_e k_e.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Each chosen source branch of dimension $q^h$ is isomorphic to $h$ independent dimension-$q$ wires. Route each target label along the unique tree path between its endpoint groups. For $n$ targets the number of labels traversing $e$ is $nk_e$; the indicated number of branches supplies at least that many independent wire factors. For a length-two path the local contraction at its middle site, sending $e_i\otimes e_j$ to $\delta_{ij}$, joins the two wires into one. Apply these contractions separately to the allocated factors for every path, leaving endpoint indices exposed. Unused factors can be discarded by taking a product of endpoint coordinate functionals. Target factors entirely within a group are nonzero local vectors and can be appended by local linear maps. This yields exactly the target over every field, with no division or probabilistic assumption. Rounding costs at most $u$ extra source copies, which vanishes in the asymptotic ratio. When $n=h$, no rounding is needed. A one-group partition is trivial: any nonzero vector can be sent to any specified vector by a linear map.
+\end{proof}
+
+\subsection{A sharp weighted-tree inequality}
+\begin{lemma}[Central-cut majorization]\label{lem:tree}
+Let $J$ be a tree with $u+1$ vertices of positive integer weights summing to $2h$. For each edge let $a_e$ be the smaller total weight of its two sides. Then
+\[
+ \sum_{e\in E(J)} a_e\le uh-\lfloor u^2/4\rfloor=B_u.
+\]
+More precisely, if the deficits $h-a_e$ are sorted as $d_1\le\cdots\le d_u$, then $d_i\ge\lfloor i/2\rfloor$.
+\end{lemma}
+\begin{proof}
+Fix an integer $j\ge0$ with $j<h$. Mark the edges for which $a_e\ge h-j$ and contract every unmarked edge. If there are $v\ge1$ marked edges, the resulting weighted tree has $v+1$ vertices, positive integer weights and the same total weight. Each leaf has weight at least $h-j$: its incident edge is marked and its leaf side is precisely this contracted vertex. Pick any two leaves. The remaining $v-1$ vertices have weight at least one. Hence
+\[
+ 2h\ge 2(h-j)+(v-1),\qquad v\le2j+1.
+\]
+The same inequality holds if $v=0$. Thus at most $2j+1$ deficits are at most $j$, and $d_i\ge\lfloor i/2\rfloor$. Summing gives the assertion because $\sum_{i=1}^u\lfloor i/2\rfloor=\lfloor u^2/4\rfloor$. This is sharp: take $u$ consecutive integer cuts nearest the center of a path with $2h$ unit-weight vertices, then contract the other edges. The remaining deficits are $0,1,1,2,2,\ldots$ truncated to length $u$.
+\end{proof}
+Assign to each quotient-tree vertex the cardinality of its group. Matching edges are vertex-disjoint, so $k_e\le a_e$: every crossing consumes one distinct original vertex on the smaller side. Lemmas~\ref{lem:routing} and \ref{lem:tree} give $\cost(U_\pi,T_\pi)\le B_u/h\le B_s/h$ for $u\le s$. This establishes the universal upper bound in Theorem~\ref{thm:large}. Also, for $n=h$, the exact source count is at most $B_u\le B_s$, proving the positive assertion in Theorem~\ref{thm:hierarchy} even for arbitrary connected $G$ and matching $M$.
+
+\subsection{Routing and diagonal extraction at the same time}
+The direct sum in \eqref{eq:source} has a second resource that should not be discarded. It restricts to $\D_V(L)$: each branch restricts to a nonzero rank-one tensor, and direct sum preserves the branch labels. Moreover $\D_V(q^h)\res T$ by expanding the $h$ independent labels into $q^h$ product terms; the same holds after grouping. Thus
+\begin{equation}\label{eq:tagonly}
+ \cost(U_\pi,T_\pi)\le \frac{K}{\log_2 L}\qquad(L\ge N-1).
+\end{equation}
+For the full unmerged target the rank upper bound $q^h$ is also a lower bound by flattening across one endpoint of each matching pair, but only the upper bound is needed.
+
+\begin{lemma}[Simultaneous routing and tag distillation]\label{lem:types}
+For a partition into $u+1\ge2$ groups,
+\begin{equation}\label{eq:harmonic}
+ \cost(U_\pi,T_\pi)\le\left(\frac1u+\frac{\log_2 u}{K}\right)^{-1}.
+\end{equation}
+All rates strictly below the reciprocal on the right are attainable by exact local maps without external resources. The second term vanishes at $u=1$.
+\end{lemma}
+\begin{proof}
+Retain only the $u$ selected branches of the quotient spanning tree. In the $um$-th tensor power, select all words in these branches in which each selected edge occurs exactly $m$ times. There are
+\[
+ D_m=\frac{(um)!}{(m!)^u}
+\]
+such words. Distributivity of tensor product over direct sum, and independent local factor permutations within each branch block, identify their direct sum with
+\begin{equation}\label{eq:factor}
+ \left(\bigotimes_{e\in E(J)} E_e(q^{hm})\right)\otimes\D_{\pi}(D_m),
+\end{equation}
+up to zero padding. The branch label is retained coherently at every superparty. For precision, locally identify the block for each word with the same ordered tensor product of edge factors, using the word to choose its permutation. The resulting ambient direct sum of copies of a common local space is the tensor product of that space and the local branch-label space. The coefficient array has matching branch labels across all superparties and identical wire tensors in every block, which proves \eqref{eq:factor} over every field.
+
+The first factor routes $m$ complete copies of the grouped target by Lemma~\ref{lem:routing}. Independently the second factor supplies $\lfloor\log_2 D_m/K\rfloor$ additional copies by the product-term expansion of $T$. Thus we obtain $m+\lfloor\log_2 D_m/K\rfloor$ targets from $um$ sources. For fixed $u$ and $m\to\infty$, Stirling's formula gives $\log_2 D_m=um\log_2 u-O(u\log(um+1))$. This yields target rate $1/u+\log_2 u/K$. Any strictly smaller rate satisfies the all-sufficiently-large convention in \eqref{eq:cost}: choose one finite block with better rate and repeat it, then discard excess copies. Taking infima proves the lemma.
+\end{proof}
+
+\begin{remark}
+This is an achievability argument, not just a necessary spectral inequality. The multinomial resource is an actual common diagonal, not an entropy assigned to a classical mixture. An optional refinement is to use nonuniform branch frequencies proportional to $k_e$, which gives asymptotic rate at least $h/(\sum_e k_e)+\HH(p)/K$ when the sum is positive and $p_e=k_e/\sum k_e$. Indeed a rational type equal to $p$ routes $nh/\sum_e k_e$ targets up to rounding and retains multinomial entropy $n\HH(p)+o(n)$. We do not need this refinement for the sharp uniform results.
+\end{remark}
+
+\section{Euclidean obstruction and exact hierarchy}
+Take the path $P_N$, $L=N-1$, and matching $M_*$. The path cut after vertex $j$ crosses exactly $\min(j,N-j)$ reflection pairs. For $1\le s\le L$ choose the $s$ cuts with largest crossing counts (break ties by the smaller cut index). They partition the path into $s+1$ nonempty consecutive intervals. Place these intervals at $0,1,\ldots,s$ on a line. Precisely the selected $s$ source edges are between adjacent sites; all others become local vectors. The normalized mean width is $s$.
+
+Use \eqref{eq:ep}. By direct-sum additivity, the value of the grouped source is exactly
+\begin{equation}\label{eq:Fsource}
+ F(U_\pi)=s\,2^{K/s}+L-s.
+\end{equation}
+The sum of Euclidean lengths of the target wires in the placement is the sum of the selected crossing counts, namely $B_s$. This follows by counting each target path once at every selected cut it crosses. Therefore
+\begin{equation}\label{eq:Ftarget}
+ F(T_\pi)=2^{QB_s/s}.
+\end{equation}
+For any spectral point with $F(B)>1$, the definition of restriction gives $\cost(A,B)\ge\log_2 F(B)/\log_2 F(A)$ if $F(A)>1$. Indeed $F(A)^m\ge F(B)^n$ whenever the powers restrict. The same inequality with an additive $\log_2 R$ on the source logarithm holds if an exactly returned nonzero catalyst and $\D_\pi(R)$ are allowed; the catalyst cancels. If $\log_2 R=o(n)$ with $N,q$ fixed, dividing by $n$ leaves the same asymptotic lower bound. Thus \eqref{eq:Fsource}--\eqref{eq:Ftarget} prove the first inequality of \eqref{eq:sandwich}, and in fact the lower bound for every $t\le s$ using just $t+1$ groups. The simpler estimate
+\begin{equation}\label{eq:lower_simple}
+ \C_r^*(N,q)\ge \frac{B_sQ}{K+s\log_2 L}
+\end{equation}
+follows from $F(U_\pi)\le L\,2^{K/s}$. Holding $N,s$ fixed and letting $q\to\infty$ gives $B_s/h$, completing Theorem~\ref{thm:large}.
+
+For Theorem~\ref{thm:hierarchy}, use the partition with $s+1$ selected cuts, hence $s+2=r+1$ groups. On this partition, the ratio of target to source logarithmic prices for $U,T$ is at least
+\[
+ \frac{B_{s+1}Q}{hQ+(s+1)\log_2 L}.
+\]
+It exceeds $B_s/h$ whenever
+\begin{equation}\label{eq:strict}
+ Q>\frac{B_s(s+1)\log_2 L}{h(B_{s+1}-B_s)}.
+\end{equation}
+Here $B_{s+1}-B_s=h-\lceil s/2\rceil\ge1$ for $s\le2h-2$, $B_s\le h^2$, and $s+1\le2h-1$. Condition \eqref{eq:Qlarge} implies \eqref{eq:strict} simultaneously at every level. For $S_r=U^{B_s}$ and $Z=T^h$, the same ratio is multiplied by $h/B_s$ and is strictly greater than one. This proves the negative assertion, including its exact catalyst and asymptotic overhead versions. No unproved converse of a spectral obstruction is being used. Together with the exact routing for $n=h$ this completes the proof of Theorem~\ref{thm:hierarchy}.
+
+\begin{corollary}[A simpler binary adjacent-level separation]\label{cor:binary}
+For $2\le r<N$ put $S=U^{\otimes(r-1)}$ and use $T$ rather than $T^h$. These tensors pass every at-most-$r$ grouping exactly. If
+\begin{equation}\label{eq:binarycond}
+ h>\lfloor r^2/4\rfloor+\frac{r(r-1)\log_2 L}{Q},
+\end{equation}
+they fail the explicit $(r+1)$-grouping even asymptotically one-for-one with returned catalysts and subexponential diagonal assistance. In particular this works at $q=2$ whenever $r=o(\sqrt{N/\log N})$ along $N\to\infty$.
+\end{corollary}
+\begin{proof}
+Exact routing uses at most $r-1$ sources for one target. For $s=r$ in \eqref{eq:lower_simple}, the price ratio exceeds $r-1$ precisely under the sufficient condition \eqref{eq:binarycond}. Divide by $r-1$. For the asymptotic assertion the right side of \eqref{eq:binarycond} is $o(h)$.
+\end{proof}
+
+\section{Proof of the uniform fixed-alphabet crossover}
+Fix $q$ and put $A=\log_2 L=\log_2(2h-1)$ for the path; for comparison with any other graph use the same $A$ (its branch count is at least $2h-1$). Define
+\[
+ f_h(v)=\frac{K}{K/v+A}\quad(v\ge1),\qquad K=hQ.
+\]
+This is increasing. We show the upper and lower estimates uniformly in $s=r-1$.
+
+\paragraph{Upper estimate, every graph.} For a partition into $u+1\le r$ groups with $u\ge1$, the routing and type estimates give
+\[
+ \cost(U_\pi,T_\pi)\le\min\left(u,\frac{K}{K/u+\log_2 u}\right).
+\]
+If $u<h/A^2$, the ratio $u/f_h(u)=1+uA/K\le1+1/(QA)$. If $u\ge h/A^2$, then $\log_2 u\ge A-O(\log A)$; since $u\le L$, the ratio of the second upper bound to $f_h(u)$ is at most $1+O(\log A/A)$. Both estimates are independent of the field, partition, graph and matching. As $f_h(u)\le f_h(s)$, taking the maximum yields
+\begin{equation}\label{eq:uniform_upper}
+ \mathcal C_r(N,q)\le (1+O(\log A/A))f_h(s).
+\end{equation}
+The case of one merged group has cost zero and does not affect the maximum.
+
+\paragraph{Lower estimate, the path.} For all sufficiently large $h$, choose
+\[
+ t=\min\{s,\lceil h/\sqrt A\rceil\}.
+\]
+Use the placement with $t$ central cuts (allowed in the maximum for $r$). By \eqref{eq:lower_simple},
+\[
+ \C_r^*(N,q)\ge \frac{QB_t}{K+tA}
+ =f_h(t)\left(1-\frac{\lfloor t^2/4\rfloor}{th}\right)
+ \ge f_h(t)(1-O(A^{-1/2})).
+\]
+If $t=s$ there is no further loss. Otherwise $K/t=O_q(\sqrt A)$ and $f_h(t)\ge (1-O_q(A^{-1/2}))K/A\ge (1-O_q(A^{-1/2}))f_h(s)$. This proves
+\begin{equation}\label{eq:uniform_lower}
+ \C_r^*(N,q)\ge(1-O_q(A^{-1/2}))f_h(s),
+\end{equation}
+again uniformly. Equations \eqref{eq:uniform_upper} and \eqref{eq:uniform_lower} prove Theorem~\ref{thm:fixed}. The bounds hold even though each field may have a different asymptotic spectrum, since the construction and the imported Euclidean evaluation apply to every field.
+
+\section{Consequences, limits, and further questions}
+\paragraph{Linear and near-linear invisibility.} For every fixed $r\ge2$ set $S=U^{r-1}$ on the path. Every partition into at most $r$ groups admits $S_\pi\res T_\pi$ exactly. For the full parties, scaling the number of source copies gives $\cost(S,T)=\cost(U,T)/(r-1)$ (this follows immediately from repeating blocks and discarding excess copies in \eqref{eq:cost}). At $q=2$ the true cost is $(1+o(1))N/(2(r-1)\log_2 N)$ by Theorem~\ref{thm:fixed}. With $Q/\log_2 N\to\infty$, \eqref{eq:lower_simple} with $s=L$ and the upper bound $B_L/h=h$ give instead $(1+o(1))N/(2(r-1))$. Already $q=2^{\lceil\log_2 N\rceil}$ gives a constant-times-linear gap: the lower bound is at least $h/3$ before scaling. These latter alphabets can be implemented as parallel binary labels; their effective edge dimension grows with $N$. At fixed binary dimension per target edge the near-linear, not linear, asymptotic is proved. The lower bounds survive catalysts and vanishing-rate diagonal assistance as above.
+
+\paragraph{Optimality in this model.} The large-alphabet curve $b_s$ and the fixed-alphabet harmonic curve are universal upper bounds (exact in the former limit, asymptotic in the latter) for \emph{all} connected simple graph switches \eqref{eq:source} with unweighted perfect-matching demand. A path attains both. This establishes a genuine extremal theorem, rather than only exhibiting a spectral witness with no matching construction. It does not say that every general tensor pair passing $r$-group tests obeys these bounds. The source has very large local dimensions, even in the binary case: each active branch has local dimension $q^h$ at its two endpoints; $L$ is only linear for the path, but the coefficient arrays are huge. The representation by graph, matching, alphabet and powers is succinct; no claim of efficient explicit dense local maps, deterministic conversion with bounded success probability, or norm-approximate conversion is made. For fixed $q$ the statement is about first taking the tensor-power asymptotic for each $N$, and then letting $N$ grow, not a single joint finite-copy limit.
+
+\paragraph{Further research questions.} (1) Determine $\C_r^*(N,q)$ exactly for finite $N,q$, not only with the explicit bounds and the two sharp limits. The weighted frequency variant of Lemma~\ref{lem:types} suggests a finite convex dual involving the target crossing counts and common diagonal production. (2) Obtain equally sharp profiles for sources constrained to have bounded per-branch local dimension and perfect-matching rather than single-edge branches. The present separation relies on concentrated capacity. (3) Generalize the weighted-tree majorization to nonmatching multicommodity demand with bounded vertex capacities. (4) Identify other graph classes attaining the extremal profiles, and investigate stability of near-extremizers. (5) Extend the lower bounds to other operational notions (approximate conversion, success-probability constraints) with precise error control; spectral monotonicity alone does not justify such an extension. (6) Formalize the quotient-tree and type-routing lemmas in Lean and connect the Euclidean-price assumption to the exact scope of the upstream formal development.
+
+\section*{Reproducibility}
+The companion \texttt{verify.py} checks the tree inequality exhaustively on small labeled trees with positive integer weights, verifies the central-cut identity and constructive routing loads for all set partitions of the six-vertex path, checks the finite strict-hierarchy inequalities, and produces example numerical tables. These finite checks support the proof and arithmetic, not the imported spectral theorem. See \texttt{README.md}, \texttt{sources.md}, and \texttt{verification.txt}. The archive includes the source and its compiled PDF. No upstream repository files are modified.
+
+\begin{thebibliography}{9}
+\bibitem{EP} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026 edition, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript and source}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58}{pinned statement}.
+\bibitem{index} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{Theorem catalog}, main index and \texttt{RESULTS.md}, inspected December 1, 2026.
+\bibitem{webcat} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/README.md}{Web theorem catalog}, snapshot December 1, 2026.
+\bibitem{family} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{OpenAI family 379: Euclidean tensor geometry and its applications to complexity and combinatorics}.
+\bibitem{webstatement} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.1-euclidean-geometry-in-the-asymptotic.md}{Family 379.1: Euclidean geometry in the asymptotic spectrum of tensors}, cataloged source statements.
+\bibitem{gap} ProveIt, \emph{An unbounded gap beyond non-crossing tensor spectra: Sharp-order multipartite conversion costs invisible to every tripartite coarsening}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/tensor_spectrum_conversion_gap/paper.tex}{paper.tex}, inspected December 1, 2026.
+\bibitem{cube} ProveIt, \emph{The square-root law for switched tensor networks: Exact leading conversion rates, entropic corrections, and cubical rigidity over every field}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/cubical_tensor_conversion/paper.tex}{paper.tex}, December 1, 2026.
+\end{thebibliography}
+\end{document}

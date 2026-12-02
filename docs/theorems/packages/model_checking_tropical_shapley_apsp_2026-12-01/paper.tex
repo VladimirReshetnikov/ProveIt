@@ -1,0 +1,935 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}{Input}
+\renewcommand{\theinputthm}{\Alph{inputthm}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Rmax}{\R_{\max}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\Sub}{\mathrm{Sub}}
+\newcommand{\val}{\mathrm{val}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\cM}{\mathsf{c}}
+\newcommand{\rM}{\mathsf{r}}
+\DeclareMathOperator{\size}{size}
+
+\title{Model checking, max-plus systems, Shapley games\\ and shortest paths below $n^{5/2}$\\[4pt]
+\large Consequences of catalogued algorithmic theorems from three sources}
+\author{Research note prepared for the ProveIt theorem collection}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ProveIt web catalogue records algorithmic theorems from three sources
+whose statements we take as given: polynomial-time solution of turn-based mean-payoff, parity
+and discounted games together with a polynomial algorithm for fixed points of
+max-norm contractions (OpenAI family 380); the exact rectangular exponents of
+matrix multiplication (OpenAI family 379); and truly subcubic $(\min,+)$
+matrix products with a small-weight shortest-path theorem (Anthropic project
+A2). From these we derive the following.
+(1)~Model checking for the modal $\mu$-calculus is in $\mathsf P$, with a
+bound polynomial in the structure and the formula and independent of the
+alternation depth; the same holds for Boolean equation systems and for
+emptiness of parity tree automata.
+(2)~Two-sided max-plus linear systems $A\otimes x\le B\otimes x$ with real
+coefficients are decided, and solved with a certificate, in strongly
+polynomial time; the support of the solution set over $\R\cup\{-\infty\}$ is
+computed as well. The max-atom problem, AND/OR precedence constraints with
+arbitrary time lags, and tropical linear-fractional programming follow.
+(3)~The value of Shapley's concurrent discounted stochastic games is
+approximated to $k$ bits in time polynomial in the binary input size and $k$,
+and rectangular robust Markov decision processes with polyhedral uncertainty
+are solved exactly.
+(4)~All-pairs shortest paths in directed graphs with polylogarithmic integer
+weights take $O(n^{5/2-\varepsilon})$ time; the Zwick exponent has the closed
+form $2+\tfrac12\bigl(t+\sqrt{1+t^2}\bigr)$ for weights up to $n^t$.
+(5)~$(\min,+)$-convolution of polynomially bounded integer sequences takes
+$O(n^{1.99971})$ time, and unbounded knapsack takes
+$\widetilde O(n+t^{1.99971})$.
+Every proof is given in full except where a classical theorem is quoted with
+a reference. Four scripts cross-check the reductions on random instances.
+\end{abstract}
+
+\section{Inputs and results}
+
+\subsection{The imported statements}
+
+The four inputs below are quoted from the ProveIt web catalogue at commit
+\texttt{b95cab0}. We use them as hypotheses and prove nothing about them.
+Section~\ref{sec:scope} records which of them have a listed formalization.
+
+A \emph{turn-based arena} has finitely many states, each owned by Max or
+Min, and at least one action at every state. In a \emph{deterministic} arena
+an action at $u$ is an edge $(u,v)$ carrying a real reward. For an infinite
+play with rewards $r_1,r_2,\dots$ the \emph{mean payoff} is
+$\liminf_N \frac1N\sum_{k\le N}r_k$. In a \emph{parity game} every edge has a
+positive integer priority and Max wins a play when the least priority
+occurring infinitely often is even. A \emph{policy} is a positional
+strategy.
+
+\begin{inputthm}[Games; OpenAI 380.1, Theorem \texttt{thm:games} and the paragraph
+``Reachability and parity'']\label{in:games}
+For discounted and priority mean-payoff games on finite turn-based arenas of
+perfect information, a deterministic algorithm computes the exact value
+vector $v$ and a pair of policies such that, from every initial state $i$,
+the Max policy guarantees payoff at least $v_i$ and the Min policy
+guarantees at most $v_i$ against every strategy of the opponent. On a
+deterministic arena the number of steps (exact scalar arithmetic,
+comparisons and control work) is polynomial in the size of the arena, for
+arbitrary real rewards; on rational input all intermediate numbers have
+polynomial bit length. Parity games are the special case in which the reward
+of an edge is $1$ when its priority is even and $0$ otherwise, and the
+priority mean payoff of a play is its win indicator.
+\end{inputthm}
+
+\begin{inputthm}[Contractions; OpenAI 380.1, Theorem \texttt{thm:contraction}]\label{in:contr}
+Let $C=[-1,1]^n$ and let $f\colon C\to C$ satisfy
+$\|f(x)-f(y)\|_\infty\le(1-\gamma)\|x-y\|_\infty$ with $\gamma=2^{-b}$; let
+$v$ be its fixed point. Suppose an oracle accepts a dyadic point $x\in C$ and
+a precision $m$ and returns a dyadic point of $C$ with $m$ bits after the
+binary point at max-norm distance at most $2^{-m}$ from $f(x)$. Then, given
+$b$ and $k$, one can compute a dyadic $x\in C$ with
+$\|x-v\|_\infty\le2^{-k}$ in deterministic bit time polynomial in $n,b,k$,
+including all query and answer bits.
+\end{inputthm}
+
+\begin{inputthm}[Rectangular exponents; OpenAI 379, formalization scope
+``Matrix multiplication'']\label{in:rect}
+Over every field $F$, for positive weights $a,b,c$ written in decreasing
+order as $x\ge y\ge z>0$, the exponent of multiplying an
+$n^a\times n^b$ matrix by an $n^b\times n^c$ matrix is
+\begin{equation}\label{eq:rect}
+\omega(F;a,b,c)=x+y+\frac{\max\{0,(x+y)z-xy\}^2}{4xyz}.
+\end{equation}
+In particular $\omega(F;1,1,1)=9/4$ and the dual exponent is $\alpha(F)=1/2$.
+\end{inputthm}
+
+\begin{inputthm}[Thin products; Anthropic A2, entries AF-F11, AF-F18 and AF-F19]\label{in:thin}
+\emph{(a)} For every fixed $\nu$, the $(\min,+)$-product of two $n\times n$
+integer matrices with entries of magnitude at most $n^\nu$ is computed
+deterministically in $\widetilde O(n^{3-0.00175/3})$ time.
+\emph{(b)} Let $\mu$ be the solution of $\omega(1,\mu,1)=1+2\mu$. There is
+$\varepsilon''>0$ such that, for every fixed $c$, all-pairs shortest paths on
+a directed $n$-vertex graph with integer weights of magnitude at most
+$(\log n)^c$ and no negative cycle are computed deterministically in
+$O(n^{2+\mu-\varepsilon''})$ time. This includes unweighted directed graphs.
+\end{inputthm}
+
+\subsection{Results}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Statement & Inputs\\
+\midrule
+Theorem~\ref{thm:mu} & $\mu$-calculus model checking in $\mathsf P$ & \ref{in:games}\\
+Corollary~\ref{cor:bes} & Boolean equation systems; parity tree automata & \ref{in:games}\\
+Theorem~\ref{thm:trop} & two-sided max-plus systems, strongly polynomial & \ref{in:games}\\
+Corollary~\ref{cor:maxatom} & max-atom problem; AND/OR precedence constraints & \ref{in:games}\\
+Proposition~\ref{prop:tlfp} & tropical linear-fractional programming & \ref{in:games}\\
+Theorem~\ref{thm:shapley} & Shapley games to $k$ bits in polynomial time & \ref{in:contr}\\
+Corollary~\ref{cor:robust} & rectangular robust MDPs, exactly & \ref{in:contr}\\
+Theorem~\ref{thm:apsp} & small-weight directed APSP in $O(n^{5/2-\varepsilon})$ & \ref{in:rect}, \ref{in:thin}(b)\\
+Theorem~\ref{thm:conv} & $(\min,+)$-convolution in $O(n^{1.99971})$ & \ref{in:thin}(a)\\
+Corollary~\ref{cor:knap} & unbounded knapsack in $\widetilde O(n+t^{1.99971})$ & \ref{in:thin}(a)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The main statements were open before the inputs. Model checking for the modal
+$\mu$-calculus has been known to lie in $\mathsf{NP}\cap\mathsf{coNP}$ since
+Emerson, Jutla and Sistla~\cite{EJS01}. Polynomial solvability of two-sided
+max-linear systems is a standard open problem of max-algebra~\cite{But10}, and
+the complexity of AND/OR precedence constraints with arbitrary time lags was
+left open in~\cite{MSS04}. Approximating the value of Shapley's games was
+placed in $\mathsf{PPAD}$ by Etessami and Yannakakis~\cite{EY10}. The bound
+$n^{5/2}$ for unweighted directed APSP and the quadratic bound for
+$(\min,+)$-convolution are the hypotheses of \cite{CVX21} and of
+\cite{CMWW19,KPS17}.
+
+The game-theoretic reductions in Sections \ref{sec:mu} and~\ref{sec:trop}
+are classical in content. What is new is their combination with
+Input~\ref{in:games}, the self-contained treatment of solutions with infinite
+coordinates in Theorem~\ref{thm:trop}, and Sections \ref{sec:shapley}
+and~\ref{sec:fine}.
+
+\section{Model checking for the modal \texorpdfstring{$\mu$}{mu}-calculus}\label{sec:mu}
+
+A \emph{Kripke structure} is $K=(S,R,\lambda)$ with a finite set $S$ of
+states, a relation $R\subseteq S\times S$ and a labelling
+$\lambda\colon S\to2^{\mathrm{Prop}}$. Formulas in positive normal form are
+\[
+\varphi::=p\mid\neg p\mid X\mid\varphi\wedge\varphi\mid\varphi\vee\varphi\mid
+\Diamond\varphi\mid\Box\varphi\mid\mu X.\varphi\mid\nu X.\varphi ,
+\]
+where $p$ is a proposition and $X$ a variable. We consider closed formulas in
+which every variable is bound exactly once. Every closed formula with
+negations in which bound variables occur under an even number of negations has
+an equivalent of this form of linear size. $\Sub(\varphi)$ is the set of
+subformula occurrences and $|\varphi|=|\Sub(\varphi)|$. The semantics
+$\sem\varphi_K\subseteq S$ is the usual one: $\mu X.\psi$ and $\nu X.\psi$
+denote the least and the greatest fixed point of
+$U\mapsto\sem\psi_{K,X\mapsto U}$.
+
+For a bound variable $X$ let $\psi_X$ be the body of its binder. The binders
+of $\varphi$ form a forest under nesting. Define the priority $\Omega(X)$ by
+recursion from the roots: a root gets $0$ if it is a $\nu$-binder and $1$ if
+it is a $\mu$-binder; a binder with parent $Y$ gets $\Omega(Y)$ if it has the
+same type as $Y$ and $\Omega(Y)+1$ otherwise. Thus $\Omega(X)$ is even exactly
+for $\nu$-variables, $\Omega$ is non-decreasing along nesting, and
+$\Omega\le|\varphi|$.
+
+\begin{definition}[Model-checking game]\label{def:mcgame}
+$G(K,\varphi)$ is the parity game with positions $S\times\Sub(\varphi)$ and
+the following moves. Verifier is Max and Refuter is Min.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+position & owner & moves to\\
+\midrule
+$(s,\psi_1\vee\psi_2)$ & Verifier & $(s,\psi_1)$, $(s,\psi_2)$\\
+$(s,\psi_1\wedge\psi_2)$ & Refuter & $(s,\psi_1)$, $(s,\psi_2)$\\
+$(s,\Diamond\psi)$ & Verifier & $(t,\psi)$ for $(s,t)\in R$\\
+$(s,\Box\psi)$ & Refuter & $(t,\psi)$ for $(s,t)\in R$\\
+$(s,\mu X.\psi)$, $(s,\nu X.\psi)$ & --- & $(s,\psi)$\\
+$(s,X)$ & --- & $(s,\psi_X)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A position $(s,p)$ or $(s,\neg p)$ has a single loop, of priority $0$ if the
+literal holds at $s$ and $1$ otherwise. A position $(s,\Diamond\psi)$ without
+successor has a loop of priority $1$, and $(s,\Box\psi)$ without successor a
+loop of priority $0$. A position $(s,X)$ has priority $\Omega(X)$. Every
+other position has priority $\Omega_{\max}+2$ rounded up to an even number,
+where $\Omega_{\max}$ is the largest variable priority. The priority of an
+edge is that of its source.
+\end{definition}
+
+\begin{lemma}\label{lem:mcsize}
+$G(K,\varphi)$ has $|S|\,|\varphi|$ positions and at most
+$(2|S|+|R|)\,|\varphi|$ edges, and every position has a move. On every
+infinite play that is not eventually a loop, the least priority seen
+infinitely often is $\Omega(X)$ for a variable $X$ that is unfolded
+infinitely often and whose binder contains the binder of every other variable
+unfolded infinitely often.
+\end{lemma}
+\begin{proof}
+The counts are read off from the table: a position $(s,\psi)$ has at most
+$\max\{2,\deg(s)\}$ moves. A play that is not eventually a loop strictly
+descends in the syntax tree except at variable positions, so it unfolds
+variables infinitely often, and the filler priority exceeds every variable
+priority. Let $\mathcal X$ be the set of variables unfolded infinitely often.
+After a variable $X$ is unfolded the play stays inside $\psi_X$ until it
+unfolds a variable, which is then either bound inside $\psi_X$ or free in
+$\psi_X$. From some point on only variables of $\mathcal X$ are unfolded.
+Take $X\in\mathcal X$ whose binder is outermost among those of $\mathcal X$.
+If some $Y\in\mathcal X$ were not bound inside $\psi_X$, the play would have
+to leave $\psi_X$ after an unfolding of $X$, through a variable free in
+$\psi_X$; the first such variable is bound outside the binder of $X$ and
+contains it, contradicting the choice of $X$. Hence all binders of
+$\mathcal X$ lie below that of $X$, and $\Omega(X)=\min_{\mathcal X}\Omega$
+because $\Omega$ is non-decreasing along nesting.
+\end{proof}
+
+\begin{theorem}[Emerson--Jutla; Stirling]\label{thm:fund}
+For every state $s$: $s\in\sem\varphi_K$ if and only if Verifier wins
+$G(K,\varphi)$ from $(s,\varphi)$.
+\end{theorem}
+
+This is the fundamental theorem of model-checking games
+\cite{EJ91,EJS01}; see \cite[Section~3]{BW18}. Its proof uses only the two
+properties of the priorities that Lemma~\ref{lem:mcsize} isolates: the
+winner of an infinite play is determined by the type of the outermost
+variable unfolded infinitely often, and that variable has the least priority
+among those unfolded infinitely often.
+
+\begin{theorem}\label{thm:mu}
+Assume Input~\ref{in:games}. Given a finite Kripke structure $K=(S,R,\lambda)$
+and a closed $\mu$-calculus formula $\varphi$, the set $\sem\varphi_K$ is
+computed in time polynomial in $(|S|+|R|)\,|\varphi|$. The bound does not
+depend on the alternation depth of $\varphi$. Consequently the model-checking
+problem for the modal $\mu$-calculus is $\mathsf P$-complete.
+\end{theorem}
+\begin{proof}
+Build $G(K,\varphi)$, which by Lemma~\ref{lem:mcsize} is a deterministic
+turn-based arena of size $O((|S|+|R|)|\varphi|)$ in which every state has an
+action. Shift all priorities by $2$ so that they are positive. Give an edge
+reward $1$ if its priority is even and $0$ otherwise. By
+Input~\ref{in:games} the value vector of the resulting priority mean-payoff
+game is computed in a number of steps polynomial in the size of the arena,
+and the value at a position is $1$ exactly when Max has a policy all of whose
+plays have even least recurring priority, that is, when Verifier wins. The
+rewards are $0$ and $1$, so the bit complexity is polynomial. By
+Theorem~\ref{thm:fund}, $\sem\varphi_K=\{s:\text{the value at }(s,\varphi)
+\text{ is }1\}$. Hardness for $\mathsf P$ holds already for the fixed
+alternation-free formula $\mu X.\bigl(p\vee(q\wedge\Diamond X)\vee
+(\neg q\wedge\Box X\wedge\Diamond(p\vee\neg p))\bigr)$, which expresses
+alternating graph accessibility, a $\mathsf P$-complete
+problem~\cite{Imm81}.
+\end{proof}
+
+\begin{corollary}\label{cor:bes}
+Assume Input~\ref{in:games}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item The solution of a Boolean equation system with $N$ variables and
+right-hand sides of total size $L$, with arbitrarily many alternating blocks
+of least and greatest fixed points, is computed in time polynomial in $N+L$.
+\item Emptiness of a nondeterministic parity tree automaton with state set
+$Q$ and transition relation $\Delta\subseteq Q\times\Sigma\times Q^d$ is
+decided in time polynomial in $|Q|+d\,|\Delta|$, independently of the number
+of priorities.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(i) A Boolean equation system in simple form is a parity game: a variable
+whose right-hand side is a disjunction belongs to Max, one whose right-hand
+side is a conjunction to Min, the moves go to the variables of the
+right-hand side, and the priority of a variable is given by the index and
+type of its block \cite{Mad97}. (ii) The automaton accepts some tree if and
+only if the first player wins the emptiness game, in which she picks a
+transition $(q,a,q_1,\dots,q_d)$ at state $q$ and the opponent picks a
+direction $i$, the play continuing at $q_i$ with the priority of $q_i$
+\cite[Chapter~8]{GTW02}. This game has $|Q|+|\Delta|$ positions and
+$(d+1)|\Delta|$ edges. In both cases apply Input~\ref{in:games}.
+\end{proof}
+
+\begin{remark}
+Dawar and Gr\"adel proved that the winning regions of parity games with an
+unbounded number of priorities are definable in least fixed-point logic on
+finite game graphs if and only if they are computable in polynomial
+time~\cite{DG08}. Under Input~\ref{in:games} they are therefore
+$\mathsf{LFP}$-definable.
+\end{remark}
+
+\section{Two-sided max-plus systems}\label{sec:trop}
+
+Let $\Rmax=\R\cup\{-\infty\}$. For $A=(a_{ij})\in\Rmax^{m\times n}$ and
+$x\in\Rmax^n$ write $(A\otimes x)_i=\max_j(a_{ij}+x_j)$. We study the system
+\begin{equation}\label{eq:sys}
+\max_{1\le j\le n}(a_{ij}+x_j)\;\le\;\max_{1\le j\le n}(b_{ij}+x_j),
+\qquad i=1,\dots,m,
+\end{equation}
+that is, $A\otimes x\le B\otimes x$. The vector $x\equiv-\infty$ is always a
+solution. A row of $A$ that is identically $-\infty$ imposes no condition and
+is deleted.
+
+\begin{definition}\label{def:tropgame}
+$\Gamma(A,B)$ is the deterministic mean-payoff arena with Min states
+$\cM_1,\dots,\cM_n$ and Max states $\rM_1,\dots,\rM_m$ and the following
+actions.
+\begin{itemize}[leftmargin=*]
+\item $\cM_j\to\rM_i$ with reward $-a_{ij}$, for every $a_{ij}\ne-\infty$;
+if there is none, a loop at $\cM_j$ with reward $0$.
+\item $\rM_i\to\cM_k$ with reward $b_{ik}$, for every $b_{ik}\ne-\infty$; if
+there is none, a loop at $\rM_i$ with reward $-1$.
+\end{itemize}
+Its value vector is denoted $\nu$.
+\end{definition}
+
+We use two classical facts about deterministic mean-payoff games
+\cite{EM79,ZP96}: the players have policies that are optimal from every
+state, and the values satisfy $\nu(u)=\min_{(u,v)}\nu(v)$ at Min states and
+$\nu(u)=\max_{(u,v)}\nu(v)$ at Max states. Input~\ref{in:games} computes
+$\nu$ and such policies. For a Max policy $\sigma$ let $G_\sigma$ be the
+graph that keeps all actions of Min and only the actions $\sigma$ of Max. If
+$\sigma$ is optimal then $\nu(\sigma(u))=\nu(u)$, because a play from
+$\sigma(u)$ consistent with $\sigma$ extends to one from $u$ with the same
+mean payoff.
+
+\begin{theorem}\label{thm:trop}
+Let $A,B\in\Rmax^{m\times n}$, with no row of $A$ identically $-\infty$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item System \eqref{eq:sys} has a solution $x\in\Rmax^n$ with
+$x_j\ne-\infty$ if and only if $\nu(\cM_j)\ge0$. In particular it has a
+finite solution $x\in\R^n$ if and only if $\nu\ge0$ at every state.
+\item Let $\sigma$ be an optimal Max policy and $W=\{u:\nu(u)\ge0\}$. Then
+$G_\sigma$ maps $W$ into $W$, has no cycle of negative reward inside $W$, and
+\[
+x_j=\begin{cases}p(\cM_j)&\cM_j\in W,\\-\infty&\cM_j\notin W,\end{cases}
+\qquad
+p(u)=\min\{\text{reward of a finite walk of }G_\sigma\text{ from }u\},
+\]
+is a solution of \eqref{eq:sys} whose support is the largest possible. Here
+the empty walk has reward $0$. If the finite entries of $A,B$ are integers,
+so are the finite $x_j$, and $-(n+m-1)w\le x_j\le0$ where $w$ bounds the
+magnitudes of the finite entries.
+\item Assume Input~\ref{in:games}. Then the set $\{j:\nu(\cM_j)\ge0\}$ and
+the solution of \textup{(b)} are computed with a number of arithmetic
+operations and comparisons polynomial in $m+n$, for arbitrary real finite
+entries, and in polynomial bit time on rational input.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Solutions give nonnegative values.} Let $x$ solve \eqref{eq:sys} and
+$x_j\ne-\infty$. Put $\phi(\cM_k)=x_k$ and
+$\phi(\rM_i)=\max_k(b_{ik}+x_k)$, and let $F$ be the set of states where
+$\phi$ is finite. At a state $\rM_i\in F$ let Max play an action attaining
+the maximum; elsewhere Max plays arbitrarily. We claim that every play from
+$\cM_j$ against this policy stays in $F$ and that each of its edges
+$(u,u')$ with reward $r$ satisfies $\phi(u)\le r+\phi(u')$. At $\cM_k\in F$
+Min either uses the loop, where the claim is trivial, or moves to some
+$\rM_i$ with $a_{ik}\ne-\infty$; then row $i$ of \eqref{eq:sys} gives
+$x_k\le-a_{ik}+\phi(\rM_i)$, so $\rM_i\in F$ and the inequality holds. At
+$\rM_i\in F$ the chosen action $\rM_i\to\cM_k$ has
+$\phi(\rM_i)=b_{ik}+x_k$, so $\cM_k\in F$. Summing along the first $N$ edges,
+the total reward is at least $\phi(u_0)-\phi(u_N)\ge-2\max_F|\phi|$. The
+mean payoff of the play is therefore at least $0$, and $\nu(\cM_j)\ge0$.
+
+\emph{Structure of $W$.} Let $\sigma$ be optimal. If $u\in W$ is a Min state,
+all its successors $v$ have $\nu(v)\ge\nu(u)\ge0$; if $u\in W$ is a Max
+state, $\nu(\sigma(u))=\nu(u)$. So $G_\sigma$ maps $W$ into $W$. Suppose a
+cycle of $G_\sigma$ inside $W$ had negative total reward. From a state $u$ on
+it, Min can follow the cycle forever, because at its Max states the cycle
+uses the edges of $\sigma$. The resulting play is consistent with $\sigma$ and
+has negative mean payoff, contradicting the guarantee $\nu(u)\ge0$ of
+$\sigma$. Hence there is no negative cycle in $G_\sigma[W]$. A finite walk
+then has reward at least that of a simple path obtained by deleting cycles,
+so $p$ is well defined on $W$, $p\le0$, and
+\begin{equation}\label{eq:pot}
+p(u)\le r+p(u')\qquad\text{for every edge }(u,u')\text{ of }G_\sigma[W]
+\text{ with reward }r .
+\end{equation}
+
+\emph{The vector $x$ of \textup{(b)} is a solution.} Fix a row $i$. If
+$\rM_i\notin W$, then every $\cM_j$ with $a_{ij}\ne-\infty$ lies outside $W$,
+since $\nu(\cM_j)\le\nu(\rM_i)<0$; so the left-hand side of row $i$ is
+$-\infty$. If $\rM_i\in W$, then $\nu(\rM_i)\ge0$ excludes the loop of reward
+$-1$, so $\sigma(\rM_i)=\cM_k$ with $b_{ik}\ne-\infty$ and $\cM_k\in W$. By
+\eqref{eq:pot}, $p(\rM_i)\le b_{ik}+x_k\le\max_l(b_{il}+x_l)$. For every $j$
+with $a_{ij}\ne-\infty$ and $\cM_j\in W$ the edge $\cM_j\to\rM_i$ lies in
+$G_\sigma[W]$, and \eqref{eq:pot} gives $x_j\le-a_{ij}+p(\rM_i)$. Together,
+$a_{ij}+x_j\le\max_l(b_{il}+x_l)$ for all $j$, which is row $i$.
+
+This proves the converse direction of (a) and all of (b): the support is
+maximal by the first part, integrality is clear, and the range bound holds
+because a simple path has at most $n+m-1$ edges. For (c), the arena has $n+m$
+states and at most $2mn+m+n$ actions. Input~\ref{in:games} returns $\nu$ and
+an optimal $\sigma$ in strongly polynomial time, and $p$ is computed by the
+Bellman--Ford recursion in $O((m+n)mn)$ additions and comparisons.
+\end{proof}
+
+\begin{remark}
+Part~(a) is the theorem of Akian, Gaubert and Guterman that tropical
+polyhedral cones are equivalent to mean-payoff games~\cite{AGG12}; their
+proof goes through the cycle-time vector of the min--max operator
+$T(x)_j=\min_i\bigl(-a_{ij}+\max_k(b_{ik}+x_k)\bigr)$, for which
+\eqref{eq:sys} reads $x\le T(x)$. The proof above uses only positional
+optimality and produces the certificate of~(b). An equation
+$A\otimes x=B\otimes x$ is the pair of systems $(A,B)$ and $(B,A)$ stacked,
+and an affine system is homogenized by one extra coordinate, which a finite
+solution may normalize to $0$. Theorem~\ref{thm:trop} therefore decides
+two-sided max-linear systems, in the sense of \cite[Chapter~7]{But10}, in
+strongly polynomial time.
+\end{remark}
+
+\begin{corollary}\label{cor:maxatom}
+Assume Input~\ref{in:games}. The following are decided, and solved when
+solvable, in strongly polynomial time and in polynomial bit time on rational
+input.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item The max-atom problem \cite{BNR10}: satisfiability over $\Z$ of a
+conjunction of atoms $\max(x_{j_1}+c_1,\dots,x_{j_l}+c_l)\ge x_j$.
+\item Feasibility of AND/OR precedence constraints with arbitrary time lags
+\cite{MSS04}: start times $S\in\R^n$ with
+$S_j\ge\min_{i\in X}(S_i+d_{X,i,j})$ for each waiting condition $(X,j)$,
+where the $d_{X,i,j}$ are reals of either sign.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+An atom is the row of \eqref{eq:sys} whose left-hand side has the single
+finite entry $a_j=0$ and whose right-hand side has the entries $c_1,\dots,c_l$
+in columns $j_1,\dots,j_l$. A real solution exists if and only if $\nu\ge0$
+everywhere, and then Theorem~\ref{thm:trop}(b) supplies an integral one,
+because the constants of the max-atom problem are integers. For
+(ii) substitute $x=-S$: the constraint becomes
+$x_j\le\max_{i\in X}(x_i-d_{X,i,j})$, an atom with real constants.
+\end{proof}
+
+\begin{proposition}[Tropical linear-fractional programming]\label{prop:tlfp}
+Assume Input~\ref{in:games}. Let $A,B\in(\Z\cup\{-\infty\})^{m\times n}$ and
+$c,d\in(\Z\cup\{-\infty\})^n$, neither identically $-\infty$, with finite
+entries of magnitude at most $w$. Let
+\[
+\Lambda=\bigl\{\lambda\in\R:\ \exists x\in\R^n,\ A\otimes x\le B\otimes x,\
+\textstyle\max_j(c_j+x_j)\le\lambda+\max_j(d_j+x_j)\bigr\}.
+\]
+Then $\Lambda$ is empty, or all of $\R$, or $[\lambda^*,\infty)$ with
+$\lambda^*\in\Z$ and $|\lambda^*|\le(n+m+1)w$. Which case holds, the value
+$\lambda^*=\min_x\bigl(\max_j(c_j+x_j)-\max_j(d_j+x_j)\bigr)$ and a minimizer
+are found in time polynomial in $m$, $n$ and $\log w$.
+\end{proposition}
+\begin{proof}
+For fixed $\lambda$ the condition is system \eqref{eq:sys} for the matrices
+$A_\lambda,B_\lambda$ obtained by appending the row $c$ to $A$ and the row
+$\lambda+d$ to $B$. Let $\rM_0$ be the new Max state. We claim that
+$\lambda\in\Lambda$ if and only if some Max policy $\sigma$ has no negative
+cycle in $G_\sigma$. If $\lambda\in\Lambda$, then $\nu\ge0$ everywhere by
+Theorem~\ref{thm:trop}(a) and an optimal $\sigma$ has this property by~(b).
+Conversely, such a $\sigma$ uses no loop of reward $-1$, the potential $p$
+of~(b) is defined on all states, and the argument of~(b) with $W$ the set of
+all states shows that $p$ solves the system. Now fix $\sigma$. Only the edge
+$\sigma(\rM_0)$ depends on $\lambda$, with reward $\lambda+d_k$, and a simple
+cycle uses it at most once. So the set of $\lambda$ for which $G_\sigma$ has
+no negative cycle is empty if a cycle avoiding $\rM_0$ is negative, and
+otherwise equals $\R$ or $[\lambda_\sigma,\infty)$, where $-\lambda_\sigma$
+is the least reward, at $\lambda=0$, of a simple cycle through $\rM_0$. A
+simple cycle has at most $n+m+1$ edges, so
+$\lambda_\sigma\in\Z$ and $|\lambda_\sigma|\le(n+m+1)w$. $\Lambda$ is the
+union of these sets over the finitely many $\sigma$, which gives the
+trichotomy. To compute, test $\lambda=-(n+m+1)w-1$: if it is feasible then
+$\Lambda=\R$. Test $\lambda=(n+m+1)w$: if it is infeasible then
+$\Lambda=\emptyset$. Otherwise bisect over the integers in between with
+$O(\log((n+m)w))$ applications of Theorem~\ref{thm:trop}(c), and return the
+solution of~(b) at $\lambda^*$.
+\end{proof}
+
+Gaubert, Katz and Sergeev reduced this problem to parametric mean-payoff
+games and obtained pseudo-polynomial algorithms~\cite{GKS12}. Two further
+problems are known to reduce to the games of Input~\ref{in:games} and so
+become polynomial: feasibility of the generic non-archimedean semidefinite
+programs treated in~\cite{AGS18}, which reduces to stochastic mean-payoff
+games, and the solution of Richman and random-turn games on
+directed graphs, which are simple stochastic games with fair coin tosses.
+
+\section{Shapley's concurrent games}\label{sec:shapley}
+
+A \emph{concurrent discounted game} has a finite state set $S$, finite
+action sets $\mathcal A_s,\mathcal B_s$, rewards $r(s,a,b)\in\Q$, transition
+distributions $q(\cdot\mid s,a,b)$ with rational entries, and a discount
+factor $\beta\in[0,1)\cap\Q$. At state $s$ the players choose
+$a\in\mathcal A_s$ and $b\in\mathcal B_s$ simultaneously, Max receives
+$r(s,a,b)$ and the next state is drawn from $q(\cdot\mid s,a,b)$. The payoff
+is the expected $\beta$-discounted sum of rewards. For $v\in\R^S$ let
+$M_s(v)$ be the matrix with entries
+$r(s,a,b)+\beta\sum_{s'}q(s'\mid s,a,b)v_{s'}$ and let
+$T(v)_s=\val M_s(v)$ be the value of this matrix game. Shapley
+proved that the game has a value vector $v^*$, the unique fixed point of
+$T$, and that strategies optimal in the matrix games $M_s(v^*)$ are optimal
+stationary strategies~\cite{Sha53}. The value can be irrational
+(Remark~\ref{rem:irr}), so approximation is the natural task.
+
+\begin{lemma}\label{lem:shapop}
+Let $\rho\ge\max|r(s,a,b)|$ be a positive integer and $D=\rho/(1-\beta)$. The
+map $f(x)=T(Dx)/D$ sends $C=[-1,1]^S$ into itself and satisfies
+$\|f(x)-f(y)\|_\infty\le\beta\|x-y\|_\infty$; its fixed point is $v^*/D$.
+For rational $x$ the vector $f(x)$ is rational and is computed in time
+polynomial in the bit size of $x$ and of the game.
+\end{lemma}
+\begin{proof}
+The value of a matrix game is monotone in the entries and commutes with
+adding a constant to all entries, so $|\val M-\val M'|\le\max|M-M'|$. The
+entries of $M_s(u)-M_s(v)$ are bounded by $\beta\|u-v\|_\infty$, which gives
+the contraction. If $\|v\|_\infty\le D$ the entries of $M_s(v)$ are bounded
+by $\rho+\beta D=D$, so $T$ preserves $[-D,D]^S$. The value of a rational
+matrix game is the optimum of a linear program with those coefficients; it
+is rational, of polynomial bit size, and computed in polynomial
+time~\cite{Kha79}.
+\end{proof}
+
+\begin{theorem}\label{thm:shapley}
+Assume Input~\ref{in:contr}. Given a concurrent discounted game with rational
+data in binary, including $\beta$, and an integer $k\ge0$, a vector
+$\hat v\in\Q^S$ with $\|\hat v-v^*\|_\infty\le2^{-k}$ is computed in time
+polynomial in the bit size of the game and in $k$.
+\end{theorem}
+\begin{proof}
+Write $1-\beta=u/t$ in lowest terms and let $b=\lceil\log_2t\rceil$, so
+that $1-\beta\ge2^{-b}$ and $b$ is at most the input size. The map $f$ of
+Lemma~\ref{lem:shapop} is a self-map of $C$ with contraction factor
+$\beta\le1-2^{-b}$. The oracle of Input~\ref{in:contr} is implemented by
+computing $f(x)$ exactly and rounding each coordinate to the nearest multiple
+of $2^{-m}$; the result lies in $C$ and is within $2^{-m-1}$ of $f(x)$. Its
+cost is polynomial in $m$ and the sizes of $x$ and of the game. Apply
+Input~\ref{in:contr} with accuracy $k'=k+\lceil\log_2D\rceil\le k+b+
+\lceil\log_2\rho\rceil$ to get $x$ with $\|x-v^*/D\|_\infty\le2^{-k'}$, and
+output $\hat v=Dx$. All queries have polynomially many bits, so the total
+time is polynomial in the input size and $k$.
+\end{proof}
+
+\begin{proposition}\label{prop:strat}
+Let $\|\hat v-v^*\|_\infty\le\varepsilon'$ and let $\sigma_s$ be an optimal
+strategy of Max in the matrix game $M_s(\hat v)$ for each $s$. Then the
+stationary strategy $\sigma$ guarantees Max at least
+$v^*_s-2\varepsilon'/(1-\beta)$ from every state $s$, and symmetrically for
+Min. Hence, under Input~\ref{in:contr}, $\varepsilon$-optimal stationary
+strategies are computed in time polynomial in the input size and
+$\log(1/\varepsilon)$.
+\end{proposition}
+\begin{proof}
+Let $T_\sigma(v)_s=\min_b\sum_a\sigma_s(a)M_s(v)_{a,b}$. This is a
+$\beta$-contraction whose fixed point $w$ is the payoff that $\sigma$
+guarantees, and $T_\sigma(\hat v)=T(\hat v)$ by the choice of $\sigma$. Then
+$\|w-\hat v\|_\infty\le\|T_\sigma(\hat v)-\hat v\|_\infty/(1-\beta)$ and
+$\|T(\hat v)-\hat v\|_\infty\le\|T(\hat v)-T(v^*)\|_\infty+
+\|v^*-\hat v\|_\infty\le(1+\beta)\varepsilon'$. So
+$w\ge\hat v-\frac{1+\beta}{1-\beta}\varepsilon'\ge
+v^*-\frac{2}{1-\beta}\varepsilon'$ coordinatewise. For the last claim take
+$\varepsilon'=\varepsilon(1-\beta)/2$ in Theorem~\ref{thm:shapley}.
+\end{proof}
+
+\begin{remark}\label{rem:irr}
+Consider one non-absorbing state with actions $\{1,2\}$ for both players,
+$\beta=1/2$, rewards $r(1,1)=3$, $r(2,2)=1$ and $r(1,2)=r(2,1)=0$; the pair
+$(1,1)$ keeps the state and every other pair leads to an absorbing state with
+reward $0$. The fixed-point equation is $v=(3+v/2)/(4+v/2)$, so
+$v^*=(\sqrt{73}-7)/2$. Etessami and Yannakakis showed that approximating the
+value of Shapley's games is in $\mathsf{PPAD}$ and that comparing it with a
+rational threshold is at least as hard as the square-root sum
+problem~\cite{EY10}. Theorem~\ref{thm:shapley} moves the approximation
+problem into $\mathsf{FP}$ and does not touch the exact comparison. Value
+iteration needs of the order of $(1-\beta)^{-1}$ steps per bit, which is
+exponential in the size of $\beta$. Concurrent games with reachability or
+mean-payoff objectives are not covered: there $T$ is only nonexpansive and
+the residual guarantee of Input~\ref{in:contr} does not locate the value.
+\end{remark}
+
+\begin{corollary}[Rectangular robust Markov decision processes]\label{cor:robust}
+Assume Input~\ref{in:contr}. Consider a discounted Markov decision process
+with states $S$, actions $\mathcal A_s$, rational rewards $r(s,a)$, rational
+discount $\beta<1$, and for each $(s,a)$ a nonempty polytope
+$P_{s,a}=\{q\in\R^S:q\ge0,\ \sum q=1,\ H_{s,a}q\le h_{s,a}\}$ of admissible
+transition laws with rational data. Its robust value, the fixed point of
+\[
+T(v)_s=\max_{a\in\mathcal A_s}\ \min_{q\in P_{s,a}}\bigl(r(s,a)+\beta\,q\cdot v\bigr),
+\]
+is computed exactly in time polynomial in the binary input size.
+\end{corollary}
+\begin{proof}
+$T$ is a $\beta$-contraction of $[-D,D]^S$ as in Lemma~\ref{lem:shapop}, and
+$T(v)$ is obtained from $\sum_s|\mathcal A_s|$ linear programs. So the proof
+of Theorem~\ref{thm:shapley} gives $\hat v$ with
+$\|\hat v-v^*\|_\infty\le2^{-k}$ in time polynomial in the input size and
+$k$. For each $s$ choose $a_s$ attaining the maximum in $T(v^*)_s$ and a
+vertex $q_s$ of $P_{s,a_s}$ attaining the minimum. Then
+$v^*=r_a+\beta Qv^*$, where $Q$ has rows $q_s$, so
+$v^*=(I-\beta Q)^{-1}r_a$. The vertices are basic solutions of rational
+systems, so by Cramer's rule every $v^*_s$ is a rational whose denominator
+has at most $L$ bits, with $L$ polynomial in the input size. Taking $k=2L+2$,
+each $v^*_s$ is the unique rational with denominator below $2^L$ within
+$2^{-k}$ of $\hat v_s$, and it is recovered by continued fractions.
+\end{proof}
+
+The polytopes are given by inequalities and may have exponentially many
+vertices, so the robust process is not a turn-based game of polynomial size
+and Input~\ref{in:games} does not apply directly. The classical algorithms
+are value and policy iteration \cite{Iye05,NE05}, which are polynomial only
+for a fixed discount factor.
+
+\section{Shortest paths, convolution and knapsack}\label{sec:fine}
+
+\subsection{The exponent \texorpdfstring{$\mu$}{mu} and directed shortest paths}
+
+\begin{proposition}\label{prop:mu}
+Assume Input~\ref{in:rect}. For $0\le t\le3/4$ the equation
+$\omega(1,\mu,1)=1+2\mu-t$ has exactly one solution $\mu\in(0,1]$, namely
+\[
+\mu(t)=\frac{t+\sqrt{1+t^2}}2 .
+\]
+In particular $\mu(0)=1/2$ and $\mu(3/4)=1$.
+\end{proposition}
+\begin{proof}
+For $0<\mu\le1$ the weights in decreasing order are $1,1,\mu$, and
+\eqref{eq:rect} gives $\omega(1,\mu,1)=2+\max\{0,2\mu-1\}^2/(4\mu)$. If
+$\mu\le1/2$ the equation reads $2=1+2\mu-t$, that is $\mu=(1+t)/2$, which is
+compatible with $\mu\le1/2$ only for $t=0$, $\mu=1/2$. If $\mu\ge1/2$,
+multiplying by $4\mu$ turns the equation into $4\mu^2-4t\mu-1=0$, whose only
+positive root is $\mu(t)$. Finally $\mu(t)\ge1/2$, and $\mu(t)\le1$ if and
+only if $\sqrt{1+t^2}\le2-t$, that is $t\le3/4$.
+\end{proof}
+
+\begin{theorem}\label{thm:apsp}
+Assume Inputs \ref{in:rect} and \ref{in:thin}\textup{(b)}. There is
+$\varepsilon>0$ such that, for every fixed $c$, all-pairs shortest paths on
+a directed $n$-vertex graph with integer edge weights of magnitude at most
+$(\log n)^c$ and no negative cycle are computed deterministically in
+$O(n^{5/2-\varepsilon})$ time. In particular this holds for unweighted
+directed graphs.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:mu} with $t=0$ the constant $\mu$ of
+Input~\ref{in:thin}(b) equals $1/2$. Take $\varepsilon=\varepsilon''$.
+\end{proof}
+
+\begin{remark}\label{rem:zwick}
+Zwick's algorithm computes APSP in directed graphs with integer weights of
+magnitude at most $n^t$ in $\widetilde O(n^{2+\mu})$ time, where $\mu$ solves
+$\omega(1,\mu,1)=1+2\mu-t$ \cite{Zwi02}. Under Input~\ref{in:rect} its
+exponent is therefore
+\[
+2+\frac{t+\sqrt{1+t^2}}2\qquad(0\le t\le\tfrac34),
+\]
+which is $5/2$ at $t=0$ and reaches $3$ at $t=3/4=3-\omega$. The value $5/2$
+is also what $\omega=2$ would give, and Chan, Vassilevska Williams and Xu
+proposed as a hypothesis that unweighted directed APSP requires
+$n^{5/2-o(1)}$ time~\cite{CVX21}. Theorem~\ref{thm:apsp} shows that the
+catalogued statements contradict this hypothesis: the exact value
+$\alpha=1/2$ from one source places the exponent at $5/2$, and the thin-product
+method from the other goes below it. Formula \eqref{eq:rect} also gives the
+exponents $\omega(\lfloor k/3\rfloor,\lceil(k-1)/3\rceil,\lceil k/3\rceil)$
+of the $k$-clique algorithm of \cite{EG04} in closed form; for
+$k=3,\dots,9$ they are $\tfrac94,\tfrac{25}8,4,\tfrac92,\tfrac{16}3,
+\tfrac{49}8,\tfrac{27}4$.
+\end{remark}
+
+\subsection{\texorpdfstring{$(\min,+)$}{(min,+)}-convolution}
+
+The $(\min,+)$-convolution of $a,b\in\Z^n$, indexed from $0$, is
+$c_k=\min_{i+j=k}(a_i+b_j)$ for $0\le k\le2n-2$.
+
+\begin{lemma}\label{lem:conv}
+Let $s=\lceil\sqrt n\rceil$ and let $U$ bound the magnitudes of the entries
+of $a,b\in\Z^n$. The convolution of $a$ and $b$ is obtained from $s$
+$(\min,+)$-products of an $(s+1)\times s$ by an $s\times(s+1)$ integer matrix
+with entries of magnitude at most $4U+1$, and $O(n^{3/2})$ further
+operations.
+\end{lemma}
+\begin{proof}
+Put $\Theta=4U+1$ and extend $a_i=b_i=\Theta$ for indices outside
+$[0,n)$. For $0\le x,z\le s$, $0\le y<s$ and $0\le r<s$ let
+\[
+\mathsf A_{x,y}=a_{sx+y},\qquad \mathsf B^{(r)}_{y,z}=b_{sz+r-y},\qquad
+\mathsf C^{(r)}_{x,z}=\min_y\bigl(\mathsf A_{x,y}+\mathsf B^{(r)}_{y,z}\bigr).
+\]
+Every pair $(i,j)$ of valid indices with $i+j=sq+r$ arises exactly once as
+$i=sx+y$, $j=sz+r-y$ with $x=\lfloor i/s\rfloor$, $y=i\bmod s$, $z=q-x$, and
+$0\le z\le s$ because $-s<r-y<s$ and $0\le j<n\le s^2$. A sum of two valid
+entries is at most $2U$ in absolute value, and a sum involving a sentinel is
+at least $3U+1$. Hence
+\[
+c_{sq+r}=\min\bigl\{\mathsf C^{(r)}_{x,z}:\ x+z=q,\ \mathsf C^{(r)}_{x,z}\le2U\bigr\}.
+\]
+There are $s$ products, and the minima over antidiagonals cost $O(s^3)$.
+\end{proof}
+
+\begin{theorem}\label{thm:conv}
+Assume Input~\ref{in:thin}\textup{(a)}. For every fixed $\nu$, the
+$(\min,+)$-convolution of two integer sequences of length $n$ with entries of
+magnitude at most $n^\nu$ is computed deterministically in
+\[
+\widetilde O\bigl(n^{2-0.00175/6}\bigr)\le O\bigl(n^{1.99971}\bigr)
+\]
+time. The same bound holds for $(\max,+)$-convolution.
+\end{theorem}
+\begin{proof}
+In Lemma~\ref{lem:conv} pad the matrices to side $s+1$ with sentinels. Their
+entries have magnitude at most $4n^\nu+1\le(s+1)^{2\nu+3}$, so
+Input~\ref{in:thin}(a) multiplies them in
+$\widetilde O(s^{3-0.00175/3})$ time. The total is
+$\widetilde O\bigl(n^{1/2}\cdot n^{(3-0.00175/3)/2}\bigr)$, and
+$2-0.00175/6=47993/24000<1.99971$. Negating the input turns
+$(\max,+)$ into $(\min,+)$.
+\end{proof}
+
+The reduction to square products is that of Bremner et al.~\cite{BCD+14}.
+Input~\ref{in:thin} also contains a subquadratic 3SUM bound, and the route
+through 3SUM of \cite{CMWW19} may give a larger saving; we have not tracked
+its exponent.
+
+\begin{lemma}\label{lem:ukp}
+Let items $(w_i,v_i)$, $1\le i\le n$, have integer weights $w_i\ge1$ and
+values $v_i\ge0$, and let $t\ge1$. Define $f\in(\Z\cup\{-\infty\})^{t+1}$ by
+$f_0=0$ and $f_c=\max\{v_i:w_i=c\}$ for $c\ge1$. After
+$\lceil\log_2t\rceil$ squarings $f\leftarrow(f\oplus f)|_{[0,t]}$ under
+$(\max,+)$-convolution truncated to indices at most $t$, the maximum entry of
+$f$ is the optimum of the unbounded knapsack problem with capacity $t$.
+\end{lemma}
+\begin{proof}
+By induction, after $l$ squarings $f_c$ is the largest value of a multiset of
+at most $2^l$ items of total weight exactly $c$; the entry $f_0=0$ allows
+fewer items. A multiset of total weight at most $t$ has at most $t$ items.
+\end{proof}
+
+\begin{corollary}\label{cor:knap}
+Assume Input~\ref{in:thin}\textup{(a)}. Unbounded knapsack with $n$ items,
+capacity $t$ and values at most $t^{\nu}$, for fixed $\nu$, is solved
+deterministically in $\widetilde O\bigl(n+t^{2-0.00175/6}\bigr)$ time.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:ukp}. All finite entries stay below $t^{\nu+1}$, and
+$-\infty$ is represented by the sentinel $-4t^{\nu+1}-1$ as in
+Lemma~\ref{lem:conv}, with sums below $-2t^{\nu+1}$ reset to the sentinel
+after each squaring. Each squaring is one $(\max,+)$-convolution of length
+$t+1$, done by Theorem~\ref{thm:conv}.
+\end{proof}
+
+Cygan, Mucha, W\k{e}grzycki and W\l odarczyk proved that $(\min,+)$-convolution,
+unbounded knapsack and 0/1 knapsack are equivalent under subquadratic
+reductions, some of them randomized, and that tree sparsity, maximum
+consecutive subsums and $\ell_\infty$-necklace alignment reduce to
+$(\min,+)$-convolution~\cite{CMWW19}. With Theorem~\ref{thm:conv} each of
+these problems has a truly subquadratic algorithm on polynomially bounded
+integers; in particular 0/1 knapsack is solved in randomized time
+$O((n+t)^{2-\varepsilon})$ for some $\varepsilon>0$. We do not track the
+exponents through those reductions.
+
+\section{Scope and verification}\label{sec:scope}
+
+\paragraph{Status of the inputs.}
+The catalogue lists Lean declarations for strongly polynomial linear
+programming in family 380, and for the square, dual and rectangular exponents
+in family 379 (Input~\ref{in:rect}). It lists none for the games theorem or
+the contraction theorem, so Inputs \ref{in:games} and~\ref{in:contr} rest on
+the manuscript 380.1. Input~\ref{in:thin} is quoted from the Anthropic
+project A2; see the catalogue for its formalization status. The dependence of
+each result on the inputs is the table of Section~1.
+
+\paragraph{What is not claimed.}
+Theorem~\ref{thm:mu} concerns model checking, not satisfiability. Rabin and
+Streett conditions are outside Corollary~\ref{cor:bes}.
+Theorem~\ref{thm:trop} is strongly polynomial, but
+Proposition~\ref{prop:tlfp} is polynomial only in the bit model, since it
+bisects. Theorem~\ref{thm:shapley} gives approximations for discounted
+payoffs only. Theorem~\ref{thm:apsp} inherits an unspecified $\varepsilon$.
+The model of Input~\ref{in:rect} counts arithmetic operations over a field;
+Input~\ref{in:thin}(b) is formulated with the same exponent function, and we
+use it exactly as stated there. The exponents in Theorem~\ref{thm:conv} and
+Corollary~\ref{cor:knap} are those forced by Input~\ref{in:thin}(a) through
+Lemma~\ref{lem:conv} and are not optimized.
+
+\paragraph{Computational checks.}
+The directory \texttt{verification/} contains four dependency-free Python
+scripts; their recorded outputs are in \texttt{verification/outputs/}.
+\begin{itemize}[leftmargin=*]
+\item \texttt{mu\_calculus\_check.py} builds the game of
+Definition~\ref{def:mcgame} for 4000 random pairs $(K,\varphi)$, with up to
+eight distinct variable priorities, solves it by Zielonka's algorithm and
+compares the result with the semantics computed by nested fixed-point
+iteration. It also checks the size bounds of Lemma~\ref{lem:mcsize}.
+\item \texttt{tropical\_check.py} compares, on 1500 random systems, the
+criterion of Theorem~\ref{thm:trop}(a) with a decision procedure that does
+not use the game, and substitutes the certificate of~(b) back into the
+system. On 700 further systems with many $-\infty$ entries it checks that the
+columns of nonnegative value are exactly the support of the greatest
+solution. It then checks the integrality and monotonicity statement of
+Proposition~\ref{prop:tlfp} on random parametric families.
+\item \texttt{shapley\_check.py} verifies Lemma~\ref{lem:shapop} and
+Proposition~\ref{prop:strat} in exact rational arithmetic on random
+concurrent games and confirms the example of Remark~\ref{rem:irr}.
+\item \texttt{finegrained\_check.py} verifies Proposition~\ref{prop:mu} from
+\eqref{eq:rect} in exact arithmetic, the clique exponents of
+Remark~\ref{rem:zwick}, the reductions of Lemmas \ref{lem:conv}
+and~\ref{lem:ukp} against direct computation, and the exponent arithmetic of
+Theorem~\ref{thm:conv}.
+\end{itemize}
+The scripts test the reductions of this note. They do not test the inputs,
+whose algorithms are not reproduced here.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{AGG12} M. Akian, S. Gaubert and A. Guterman, Tropical polyhedra are
+equivalent to mean payoff games, \emph{Internat. J. Algebra Comput.}
+\textbf{22} (2012), 1250001.
+
+\bibitem{AGS18} X. Allamigeon, S. Gaubert and M. Skomra, Solving generic
+nonarchimedean semidefinite programs using stochastic game algorithms,
+\emph{J. Symbolic Comput.} \textbf{85} (2018), 25--54.
+
+\bibitem{BNR10} M. Bezem, R. Nieuwenhuis and E. Rodr\'iguez-Carbonell, Hard
+problems in max-algebra, control theory, hypergraphs and other areas,
+\emph{Inform. Process. Lett.} \textbf{110} (2010), 133--138.
+
+\bibitem{BW18} J. Bradfield and I. Walukiewicz, The mu-calculus and
+model checking, in \emph{Handbook of Model Checking}, Springer, 2018,
+871--919.
+
+\bibitem{BCD+14} D. Bremner, T. M. Chan, E. D. Demaine, J. Erickson,
+F. Hurtado, J. Iacono, S. Langerman, M. P\u{a}tra\c{s}cu and P. Taslakian,
+Necklaces, convolutions, and $X+Y$, \emph{Algorithmica} \textbf{69} (2014),
+294--314.
+
+\bibitem{But10} P. Butkovi\v{c}, \emph{Max-linear Systems: Theory and
+Algorithms}, Springer, 2010.
+
+\bibitem{CVX21} T. M. Chan, V. Vassilevska Williams and Y. Xu, Algorithms,
+reductions and equivalences for small weight variants of all-pairs shortest
+paths, in \emph{ICALP 2021}, LIPIcs 198, 47:1--47:21.
+
+\bibitem{CMWW19} M. Cygan, M. Mucha, K. W\k{e}grzycki and M. W\l odarczyk, On
+problems equivalent to $(\min,+)$-convolution, \emph{ACM Trans. Algorithms}
+\textbf{15} (2019), Art.~14.
+
+\bibitem{DG08} A. Dawar and E. Gr\"adel, The descriptive complexity of parity
+games, in \emph{CSL 2008}, LNCS 5213, 354--368.
+
+\bibitem{EM79} A. Ehrenfeucht and J. Mycielski, Positional strategies for
+mean payoff games, \emph{Internat. J. Game Theory} \textbf{8} (1979),
+109--113.
+
+\bibitem{EG04} F. Eisenbrand and F. Grandoni, On the complexity of fixed
+parameter clique and dominating set, \emph{Theoret. Comput. Sci.}
+\textbf{326} (2004), 57--67.
+
+\bibitem{EJ91} E. A. Emerson and C. S. Jutla, Tree automata, mu-calculus and
+determinacy, in \emph{FOCS 1991}, 368--377.
+
+\bibitem{EJS01} E. A. Emerson, C. S. Jutla and A. P. Sistla, On model
+checking for the $\mu$-calculus and its fragments, \emph{Theoret. Comput.
+Sci.} \textbf{258} (2001), 491--522.
+
+\bibitem{EY10} K. Etessami and M. Yannakakis, On the complexity of Nash
+equilibria and other fixed points, \emph{SIAM J. Comput.} \textbf{39} (2010),
+2531--2597.
+
+\bibitem{GKS12} S. Gaubert, R. D. Katz and S. Sergeev, Tropical
+linear-fractional programming and parametric mean payoff games, \emph{J.
+Symbolic Comput.} \textbf{47} (2012), 1447--1478.
+
+\bibitem{GTW02} E. Gr\"adel, W. Thomas and T. Wilke (eds.), \emph{Automata,
+Logics, and Infinite Games}, LNCS 2500, Springer, 2002.
+
+\bibitem{Imm81} N. Immerman, Number of quantifiers is better than number of
+tape cells, \emph{J. Comput. System Sci.} \textbf{22} (1981), 384--406.
+
+\bibitem{Iye05} G. N. Iyengar, Robust dynamic programming, \emph{Math. Oper.
+Res.} \textbf{30} (2005), 257--280.
+
+\bibitem{Kha79} L. G. Khachiyan, A polynomial algorithm in linear
+programming, \emph{Soviet Math. Dokl.} \textbf{20} (1979), 191--194.
+
+\bibitem{KPS17} M. K\"unnemann, R. Paturi and S. Schneider, On the
+fine-grained complexity of one-dimensional dynamic programming, in
+\emph{ICALP 2017}, LIPIcs 80, 21:1--21:15.
+
+\bibitem{Mad97} A. Mader, \emph{Verification of Modal Properties Using Boolean
+Equation Systems}, PhD thesis, Technische Universit\"at M\"unchen, 1997.
+
+\bibitem{MSS04} R. H. M\"ohring, M. Skutella and F. Stork, Scheduling with
+AND/OR precedence constraints, \emph{SIAM J. Comput.} \textbf{33} (2004),
+393--415.
+
+\bibitem{NE05} A. Nilim and L. El Ghaoui, Robust control of Markov decision
+processes with uncertain transition matrices, \emph{Oper. Res.} \textbf{53}
+(2005), 780--798.
+
+\bibitem{Sha53} L. S. Shapley, Stochastic games, \emph{Proc. Nat. Acad. Sci.
+USA} \textbf{39} (1953), 1095--1100.
+
+\bibitem{Zwi02} U. Zwick, All pairs shortest paths using bridging sets and
+rectangular matrix multiplication, \emph{J. ACM} \textbf{49} (2002),
+289--317.
+
+\bibitem{ZP96} U. Zwick and M. Paterson, The complexity of mean payoff games
+on graphs, \emph{Theoret. Comput. Sci.} \textbf{158} (1996), 343--359.
+
+\end{thebibliography}
+\end{document}
