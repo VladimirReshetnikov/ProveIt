@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\W}{\mathcal W}
+\newcommand{\C}{\mathcal C}
+\newcommand{\E}{\mathcal E}
+\title{\bfseries The Exact Complexity of Output-Sparse Matrix Chains\\[.35em]\large A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions}
+\author{Research note}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the exact rectangular matrix-multiplication exponent in the ProveIt theorem catalog, we determine the optimal deterministic arithmetic exponent for computing the unknown sparse final product of an arbitrary fixed chain of dense matrices over $\Q$. No sparsity is required of intermediate products. For three or more square $n\times n$ factors with at most $O(n^s)$ final nonzeros, the exponent is exactly $2$ for $s\le1$ and $1+s/2+1/(2s)$ for $1<s\le2$. For two factors the corresponding transition is at $s=3/2$. At $s=3/2$ the exponents are $2$ and $25/12$, respectively. More generally, for arbitrary fixed dimension exponents, the answer is the maximum of the dense input exponent and at most five explicit dense-chain exponents, each computable from the rectangular formula. The upper bound uses Graia's nested deterministic sparse recovery applied to two-sided sketches of the final product. The lower bound reduces cyclic trace contractions to matrix multiplication by fixing identity slices and differentiating a scalar output. It applies to adaptive exact arithmetic algorithms with zero tests and even division over $\Q$. We also obtain an exact exponent for fixed sums of independent matrix chains with arbitrary cancellations, and an explicit phase diagram for chains with square-root-size internal dimensions. These are conditional research derivations; publication priority and independent verification of the imported theorems are not asserted.
+\end{abstract}
+
+\section{Results and computational model}
+For a fixed integer $k\ge2$ and nonnegative real numbers $a_0,\ldots,a_k$, let $d_i=\lceil n^{a_i}\rceil$ and let $A_i\in\Q^{d_{i-1}\times d_i}$. Matrices are supplied as dense arrays. Write
+\[
+ P=A_1\cdots A_k,\qquad L=\max_{1\le i\le k}(a_{i-1}+a_i).
+\]
+For a fixed $0\le s\le a_0+a_k$, we are given an integer upper bound $K$ with $\nnz(P)\le K\le C n^s$, where $C$ is a fixed positive constant. The output is the canonical list of all nonzero entries, with their indices and values. The promise concerns the numerical product, not its structural support: signs and exact cancellations are allowed. There is no promise about intermediate products. For lower bounds it suffices to give the algorithm $K=\min(d_0d_k,\lceil Cn^s\rceil)$; take $C\ge 4$ without loss for the exponent. Equivalently use floor dimensions in the padded instances below.
+
+We count exact rational field operations, equality-to-zero tests, input reads, output writes and operations on $O(\log n)$-bit indices. Field elements occupy abstract scalar registers; no bit inspection or unit-cost operations on encodings of arbitrarily long integers are allowed. Division by a nonzero scalar may be used. Index computation may depend on zero-test outcomes but not on direct conversion of field elements to addresses. A program must be correct on every promised rational input. Upper bounds mean $O_\eps(n^{e+\eps})$ for every fixed $\eps>0$, with one finite algorithm for each slack and fixed dimensions. Lower bounds exclude $O(n^{e-\eps})$ for every fixed $\eps>0$; they hold even against nonuniform programs in this model. They are worst-case asymptotic statements, not finite-size lower bounds or bit-complexity claims. All lengths and dimension exponents are fixed, not growing with $n$.
+
+\paragraph{Imported exponent.} The ProveIt catalog records the exact division-free formal polynomial matrix-product exponent over every field \cite{catalog107,catalog379,openaiformula}. With $x\ge y\ge z>0$ the decreasing rearrangement of $(u,v,w)$, put
+\begin{equation}\label{eq:w}
+ \W(u,v,w)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz},
+ \qquad [r]_+=\max(r,0).
+\end{equation}
+When $z=0$ define $\W=x+y$. We accept this equality as a premise of the problem. The zero boundary follows from elementary matrix-vector or outer-product algorithms and input/output dependence. In particular $\W(1,1,1)=9/4$, and for $0\le t\le1$,
+\begin{equation}\label{eq:curve}
+ \W(1,1,t)=\begin{cases}2&0\le t\le1/2,\\1+t+1/(4t)&1/2\le t\le1.\end{cases}
+\end{equation}
+
+For a vector $b=(b_0,\ldots,b_k)$ define $b_{k+1}=b_0$, $m(b)=\min_i b_i$, and
+\begin{equation}\label{eq:chain}
+ \C(b)=\max_{0\le i\le k}\W(m(b),b_i,b_{i+1}).
+\end{equation}
+The edge $k\to0$ is included; it corresponds to the explicit output dimensions or, equivalently, to a test matrix in a trace.
+
+\begin{theorem}[Dense and output-sparse chain exponents]\label{thm:general}
+Under \eqref{eq:w}, the dense-output exponent of $A_1\cdots A_k$ is exactly $\C(a_0,\ldots,a_k)$. Its unknown-support output-sparse exponent is exactly
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle \E_a(s)=\max\left\{L,\ \max_{\substack{0\le x\le a_0,\ 0\le z\le a_k\\x+z\le s}}\C(x,a_1,\ldots,a_{k-1},z)\right\}.}
+\end{equation}
+The upper bound uses the deterministic nested recovery theorem of Graia \cite{graia}; the lower bound needs only the corresponding rectangular multiplication lower bounds.
+\end{theorem}
+
+\begin{theorem}[Five-profile evaluation]\label{thm:five}
+Let $h=\min_{1\le i\le k-1}a_i$, and set $\ell=\max(0,s-a_k)$, $r=\min(a_0,s)$. Define the set of at most five numbers
+\begin{equation}\label{eq:profiles}
+ \mathcal P=\{\ell,r,s/2,h,s-h\}\cap[\ell,r].
+\end{equation}
+Then the inner maximum in \eqref{eq:main} equals
+\[
+ \max_{x\in\mathcal P}\C(x,a_1,\ldots,a_{k-1},s-x).
+\]
+Thus the optimal exponent can be evaluated with $O(k)$ calls to the explicit function \eqref{eq:w}; no continuous optimization is necessary.
+\end{theorem}
+
+\begin{corollary}[Square-factor transition]\label{cor:square}
+If all $a_i=1$, write $E_k(s)=\E_a(s)$, $0\le s\le2$. Then
+\begin{align}
+ E_2(s)&=\begin{cases}2&0\le s\le3/2,\\s+1/(4(s-1))&3/2<s\le2,\end{cases}\label{eq:two}\\
+ E_k(s)&=\begin{cases}2&0\le s\le1,\\1+s/2+1/(2s)&1<s\le2,\end{cases}\qquad k\ge3.\label{eq:three}
+\end{align}
+For $1<s<2$ the latter exponent is strictly larger. At $s=3/2$ it is $25/12$ instead of $2$; this gives a sharp separation of $1/12$ in the power of $n$. For fixed $k\ge3$ and $s>1$, the excess over the input exponent is $(s-1)^2/(2s)$.
+\end{corollary}
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=.88\linewidth]{phase_diagram.pdf}
+ \caption{Exact exponents for square factors (conditional on the catalogued rectangular exponent). The first interior edge of size $n\times n$ in a chain changes the output-sparsity threshold from $n^{3/2}$ to $n$.}
+ \label{fig:phase}
+\end{figure}
+
+\section{Rectangular arithmetic facts and uniformity}
+We record standard consequences of formal matrix multiplication exponents. The function $\W$ is symmetric, monotone in each dimension exponent, positively homogeneous, and satisfies
+\begin{equation}\label{eq:convex}
+ \W(u+u',v+v',w+w')\le \W(u,v,w)+\W(u',v',w').
+\end{equation}
+Symmetry follows from the trilinear representation or bilinear rank. Padding gives monotonicity, tensor products of bilinear algorithms give subadditivity, and changing the scale parameter gives homogeneity. Therefore $\W$ is convex. Also
+\begin{equation}\label{eq:lips}
+ \max(u+v,u+w,v+w)\le\W(u,v,w)\le u+v+w.
+\end{equation}
+The lower bound follows from the three flattenings of the matrix-multiplication tensor (or input/output dependence); the upper bound is the schoolbook algorithm. Together with monotonicity and subadditivity this implies that increasing coordinates by $\Delta_i\ge0$ increases $\W$ by at most $\sum_i\Delta_i$, and hence $\W$ is continuous, including at zero. Alternatively these properties can be obtained directly from the stated rectangular exponent or from standard rectangular multiplication theory \cite{graia}.
+
+\begin{lemma}[Uniform upper bounds from formal exponents]\label{lem:uniform}
+For each fixed nonnegative rational triple $(u,v,w)$ and each $\eta>0$, the formal upper exponent $\W(u,v,w)$ yields a uniform deterministic exact arithmetic algorithm using $O_\eta(n^{\W(u,v,w)+\eta})$ operations over $\Q$. The algorithm includes dense input and output handling.
+\end{lemma}
+\begin{proof}
+Choose a sufficiently large fixed integer base $N$ for which a formal division-free circuit exists with size $O(N^{\W+\eta/4})$. Keep only components of each gate of bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two input matrices. Each original multiplication contributes at most two products of linear forms of the different groups; all other contributions to bidegree $(1,1)$ are linear combinations of previously produced bilinear products. Thus one obtains a bilinear algorithm with $R\le2S$ scalar products for a circuit of size $S$, with rational linear maps before and after the products. Its constant overhead may be huge, but is fixed once $N$ is fixed. Choose $N$ large enough that $R\le N^{\W+\eta/2}$. Also $R$ is at least each of the three pairwise base-dimension products, by flattening rank. Recurse on blocks using this one finite bilinear identity. For $j$ levels the work is $O(j R^j)$, since the linear maps on blocks at each level cost at most a fixed constant times the largest of the pairwise base-dimension products per recursive scale. For arbitrary $n$, use $j=\lceil\log_N n\rceil$ and zero padding; the recursively available dimensions dominate $\lceil n^u\rceil,\lceil n^v\rceil,\lceil n^w\rceil$. The fixed padding factor and $j$ are absorbed in the slack. The identity works on compatible rectangular blocks, because it is bilinear and preserves the order of the two block factors. A finite base algorithm may be hardcoded; if desired, existence also permits exhaustive rational identity search for the fixed base/slack. The proof supplies no reasonable crossover size.
+\end{proof}
+
+Whenever an algorithm below invokes a matrix product with dimensions varying over a bounded interval of exponents, choose in advance a finite rational grid of mesh $\eta$, and pad each dimension to the next grid exponent (with a fixed constant absorbed by padding). Use Lemma~\ref{lem:uniform} for these finitely many shapes. The change in $\W$ is $O(\eta)$ by \eqref{eq:lips}. Similarly $\C$ is monotone and continuous: increasing every coordinate by at most $\eta$ increases each triple in \eqref{eq:chain} by at most $3\eta$ in total. Thus a finite grid suffices throughout, including if the fixed dimension parameters are real rather than rational. One can compare integer dimensions against rational powers by fixed integer powers of indices. This does not require real-valued input parameters as oracle advice.
+
+\section{Exact dense-chain complexity}
+\begin{lemma}[A minimum-dimension fan is optimal]\label{lem:dense}
+The dense-output exponent of a chain with $k\ge2$ factors is $\C(a)$ from \eqref{eq:chain}.
+\end{lemma}
+\begin{proof}[Upper bound]
+Choose an index $j$ with $a_j=m(a)$. If $0<j<k$, multiply the left subchain starting from its rightmost factor and extending leftwards, keeping its right dimension $d_j$ throughout. Multiply the right subchain starting from its leftmost factor and extending rightwards, keeping its left dimension $d_j$. Every nontrivial multiplication has dimensions corresponding to a triple $(a_j,a_i,a_{i+1})$. Finally multiply the two subchain products across $d_j$, with exponent $\W(a_j,a_0,a_k)$. If $j$ is an endpoint, simply multiply successively away from that endpoint. The largest exponent is bounded by \eqref{eq:chain}. All inputs and dense outputs fit the bound by \eqref{eq:lips}; the number of products is fixed.
+\end{proof}
+
+For the lower bound, we use two elementary observations about algebraic computation.
+
+\begin{lemma}[Generic-path specialization]\label{lem:generic}
+Suppose an adaptive exact rational arithmetic program has worst-case cost $T$ on every input of a polynomially parameterized family, with the parameters independent over $\Q$. Suppose its requested scalar result is a polynomial in those parameters, and any needed output formatting costs $O(T)$. There is a rational arithmetic circuit of size $O(T)$ computing that polynomial formally, with divisions permitted.
+\end{lemma}
+\begin{proof}
+For each fixed size, follow the symbolic path which answers a zero test true precisely when its rational-function argument is identically zero. Every nonzero rational test and every nonzero denominator excludes only a proper algebraic subset. Inductively the symbolic path agrees with the algorithm on a nonempty Zariski-open subset of parameter space: a finite collection of nonzero rational polynomials has a simultaneous nonzero rational evaluation. A division along this path has nonzero formal denominator, since the algorithm is valid on that open subset. The symbolic run terminates within $T$ steps, or its first $T+1$ steps would be realized on a rational input and violate the bound. On the resulting open set the output circuit agrees with the polynomial. Equality of rational functions follows because $\Q$ is infinite. Numeric zero-test outcomes and index computations become fixed in the circuit. In applications the parameterization inserts variables, zeros and constants, so input substitution adds no arithmetic cost.
+\end{proof}
+
+\begin{lemma}[A scalar triangle has matrix-product complexity]\label{lem:trace}
+If a rational circuit of size $S$ computes $\tr(UVW)$, with independent entries of $U,V,W$ of compatible rectangular sizes, then the full bilinear product $UV$ has a division-free formal circuit of size $O(S)$ (up to linear input/output handling). Hence its exponent cannot be smaller than the rectangular exponent for the three dimensions.
+\end{lemma}
+\begin{proof}
+Reverse automatic differentiation computes all first partial derivatives of one scalar rational circuit with a constant-factor overhead \cite{baur}. For completeness, store the forward values, initialize the output adjoint to $1$, and traverse backwards. Addition and subtraction propagate adjoints linearly; at $z=xy$ propagate $y\bar z$ to $x$ and $x\bar z$ to $y$; at $z=x/y$ propagate $\bar z/y$ and $-x\bar z/y^2$. Shared wires add their adjoints. In particular,
+\[
+ \frac{\partial}{\partial W_{ji}}\tr(UVW)=(UV)_{ij}.
+\]
+Set $W$ to generic rational constants avoiding identically zero denominators in the differentiated circuit. Such constants exist by infinitude of $\Q$. The resulting rational circuit computes the bilinear product. Choose one rational point $(U_0,V_0)$ avoiding every denominator and replace $U,V$ by $U_0+tU,V_0+tV$ in the truncated series ring $\Q[t]/(t^3)$. Each gate can be simulated by three coefficients using a constant number of division-free operations: the constant term of a denominator is a fixed nonzero rational, so its inverse is a rational constant, and the other coefficients of the inverse follow by the geometric-series identity. The coefficient of $t^2$ in the output is precisely $UV$. This removes all divisions at constant arithmetic overhead. Reading and writing the three matrix arrays is bounded by the original trace cost when the variables are independent and each affects the scalar; in particular the derivative output length is no larger than the size needed to read the corresponding independent test matrix.
+\end{proof}
+
+\begin{proof}[Lower bound of Lemma~\ref{lem:dense}]
+Adjoin an independent test matrix $Z\in\Q^{d_k\times d_0}$ and form the scalar
+\begin{equation}\label{eq:cycle}
+ F=\tr(A_1\cdots A_k Z).
+\end{equation}
+The extra scalar contraction costs $O(d_0d_k)$, no greater than the dense-output running time. By Lemma~\ref{lem:generic}, the scalar has a formal rational circuit with the same exponent even if the chain algorithm is adaptive. Regard \eqref{eq:cycle} as a cyclic tensor contraction on vertices $0,\ldots,k$ and oriented matrix edges, with $Z$ closing the cycle.
+
+Fix any one cycle edge $(i,i+1)$ (indices modulo $k+1$). Keep this matrix variable, and keep the first and last matrices on the complementary directed path variable. There are at least two complementary edges since $k\ge2$. Restrict every intermediate vertex of that path to its first $d_* = \lceil n^{m(a)}\rceil$ indices. Set every edge strictly between the two kept path edges to an identity on those indices and zero elsewhere. The retained end matrices are arbitrary $d_{i+1}\times d_*$ and $d_*\times d_i$ arrays, extended by zeros if necessary. The scalar becomes exactly a triangle trace of sizes $(d_i,d_{i+1},d_*)$, even if the minimum-dimension vertex was one of the preserved endpoints. The reduction only inserts variables and constants; it is a formal identity. By Lemma~\ref{lem:trace}, the original exponent is at least $\W(a_i,a_{i+1},m(a))$. Taking the maximum over all cycle edges proves the lower bound. This also covers the closing edge $Z$, not just the original input edges.
+\end{proof}
+
+\section{Output-sparse chain upper bound}
+\subsection{The recovery interface}
+We use the following precise form of the nested recovery result of Omar Graia, \emph{Optimal Deterministic Fully Sparse Matrix Multiplication}, Algorithm 1 and Theorem 3.3 \cite{graia}. For an unknown $r\times c$ matrix $P$ over a ring, with at most $K\ge1$ nonzeros, and any fixed $\alpha>0$, it recovers $P$ from $O(1+\log(1+\min(r,K)))$ measurements of the form
+\begin{equation}\label{eq:measurement}
+ HPG^{\mathsf T}.
+\end{equation}
+Here $H,G$ are binary, with polylogarithmic column sparsity in $\max(r,c,2)$. Its additional cost (including construction of sketch matrices, residual correction and decoding) is $\widetilde O(r+c+K^{1+\alpha})$ ring and word operations. In each round there are capacities $q\le r,p\le c$ with $pq=O(K\log(\max(r,c,2)))$; the measurement row counts are
+\[
+ m_H\le \min\{r,O(q^{1+\alpha}\operatorname{polylog}n)\},\quad
+ m_G\le \min\{c,O(p^{1+\alpha}\operatorname{polylog}n)\}.
+\]
+These facts follow from the parameter definitions, Claim 1 in the proof of Theorem 3.3, and its identity fallback when a compressed dimension exceeds the original one. The theorem is stated for arbitrary rings, so it applies to $\Q$. We use it as a published black-box result, not as a newly proved recovery theorem. No promise that all columns are sparse at the same rate is needed.
+
+To explain why two-sided recovery works, the method doubles a true column-sparsity threshold $t$ in successive rounds. It maintains a sparse tentative matrix $D$ that is already correct on columns with true sparsity at most the preceding threshold. At most $O(K/t)$ columns can still be wrong. It therefore decodes the outer measurements of the residual exactly as a sparse vector of column sketches. The inner decoder may return a wrong but bounded-support update for a dense residual column; this is safe because the next larger threshold accounts for the previously stored support. At the final threshold every column has been corrected. The crucial resource fact is that the product of the two sketch sizes is $K^{1+O(\alpha)}$ up to polylogarithms, not $K^2$.
+
+\subsection{Evaluation of a sketch without forming the product}
+Take $r=d_0$, $c=d_k$. Every required measurement \eqref{eq:measurement} factors as
+\begin{equation}\label{eq:sketch}
+ HPG^{\mathsf T}=(HA_1)A_2\cdots A_{k-1}(A_kG^{\mathsf T}).
+\end{equation}
+When $k=2$ the middle sequence is empty. Form $HA_1$ by distributing each input entry to the nonzero positions of its column of $H$, and form $A_kG^{\mathsf T}$ similarly. Because sketch columns have polylogarithmic weight and the output sketch dimensions are capped by the original dimensions, the complete dense sketch factors can be initialized and computed in $\widetilde O(n^L)$ operations. No interior matrix is changed. Use Lemma~\ref{lem:dense} for the dense-output chain in \eqref{eq:sketch}.
+
+In a given round put $x=\log_n m_H$, $z=\log_n m_G$ (take $n\ge2$). The sketch bounds imply
+\begin{align*}
+ 0\le x&\le a_0+o(1),\qquad 0\le z\le a_k+o(1),\\
+ x+z&\le s(1+\alpha)+o(1).
+\end{align*}
+For every fixed small $\alpha>0$ these exponents lie within $O(\alpha)+o(1)$, coordinatewise, of the feasible polygon in \eqref{eq:main}: cap each coordinate, then decrease nonnegative coordinates until their sum is at most $s$. The needed decrease is at most the excess in the sum plus the individual caps. By the continuity and explicit Lipschitz bound after Lemma~\ref{lem:uniform}, the chain exponent is bounded by the inner maximum in \eqref{eq:main} plus $O(\alpha)+o(1)$. The finite-grid padding method makes this uniform over all rounds and all possible sketch dimensions. This also works at $s=0$ and at zero dimension exponents.
+
+The recovery overhead has exponent at most $\max(a_0,a_k,s(1+\alpha))$ plus $o(1)$. The exponent $L$ dominates $a_0,a_k$. The maximum in \eqref{eq:main} is at least $s$, since there is a feasible $x+z=s$ and the closing-edge term is at least $x+z$ by \eqref{eq:lips}. Thus all extra overhead, including writing the sparse list, is within $O_\eps(n^{\E_a(s)+\eps})$ by choosing $\alpha$ and grid slack sufficiently small. Logarithmically many rounds are absorbed in $\eps$. If $K=0$, return the empty list; the worst-case exponent for the stated promise with $K\ge1$ is unaffected.
+
+\section{Matching lower bound for the output-sparse problem}
+\subsection{The input term is necessary even on tiny outputs}
+Fix any factor $A_i$. Choose the other factors as constants such that their left product, if nonempty, has only its first row nonzero and that row consists of ones, and their right product, if nonempty, has only its first column nonzero and that column consists of ones. These rank-one maps can be factored through every positive intermediate dimension by using the first coordinate. At an endpoint the corresponding missing product is an identity. Set $A_i=0$. The final product is zero. If any one entry of $A_i$ is changed from $0$ to $1$, the product has exactly one nonzero entry: it is in the first output row/column on each nonempty side, and in the changed row/column on an empty side. These instances obey even the $K=1$ promise. On the zero instance every entry of $A_i$ must be read; otherwise an unread single-entry change gives an indistinguishable input with a different correct result. Thus the exponent is at least $a_{i-1}+a_i$ for every $i$, giving $L$. This argument uses no algebraic lower bound.
+
+\subsection{Every feasible dense profile is embedded}
+Fix any $x,z$ in the polygon of \eqref{eq:main}. Take an arbitrary dense chain whose first and last dimensions are $\lfloor n^x\rfloor$ and $\lfloor n^z\rfloor$, retaining all internal dimensions $d_1,\ldots,d_{k-1}$. Pad its first factor with zero rows up to $d_0$ and its last factor with zero columns up to $d_k$. The product is zero outside the designated upper-left block, so its numerical support has size at most $\lfloor n^x\rfloor\lfloor n^z\rfloor\le n^s$. The output-sparse algorithm, with a common promised upper bound $K\ge\lfloor n^x\rfloor\lfloor n^z\rfloor$, computes this block exactly. The padding is implicit: an access to an unused position returns a fixed zero, and accesses to a live position read the corresponding independent variable. There is no cost of materializing the larger zero regions in the reduction. On generic inputs all entries of the block are nonzero (each is a nonzero polynomial), so writing the sparse answer costs at least the block size. Its indices are fixed on a generic path, and converting it to dense output or contracting with a test matrix takes $O(T)$ extra work if the original cost was $T$.
+
+Lemma~\ref{lem:generic} applied to this family, followed by the triangle specialization of Lemma~\ref{lem:dense}, yields a formal rectangular matrix multiplication algorithm with at most a constant-factor overhead for each triple in \eqref{eq:chain}. Floors versus ceilings do not affect any exponent: constant padding and, equivalently, replacing $n$ by a fixed constant multiple, compare the two families (dimension exponent zero is exactly one). Therefore the original exponent is at least $\C(x,a_1,\ldots,a_{k-1},z)$ for every feasible $x,z$. Taking the maximum and combining with the input term proves Theorem~\ref{thm:general}. The lower bound does not assume that any intermediate product is explicitly computed, and applies to algorithms that attempt global cancellation or exploit the sparsity promise by branching.
+
+\section{Eliminating the continuous maximum}
+\begin{proof}[Proof of Theorem~\ref{thm:five}]
+The inner objective of \eqref{eq:main} is coordinatewise nondecreasing, so its maximum over the polygon is attained with $x+z=s$: if the sum is smaller, one or both coordinates can be increased within their caps because $s\le a_0+a_k$. On this line, $x\in[\ell,r]$, $z=s-x$ and
+\[
+ m(b)=\min(h,x,s-x).
+\]
+The last function is affine on each interval obtained by cutting $[\ell,r]$ at $h,s-h,s/2$ when these points lie inside. On each such interval every triple $(m(b),b_i,b_{i+1})$ is an affine function of $x$. By convexity of $\W$ the individual terms are convex on that interval, and their pointwise maximum $\C$ is convex there as well. A convex function on a compact interval has a maximum at an endpoint. The endpoints of these intervals are exactly among \eqref{eq:profiles}; evaluating them proves the theorem. This argument does not require differentiating the piecewise rectangular formula or assuming a unique maximum.
+\end{proof}
+
+\section{Two sharp phase diagrams}
+\subsection{All dimensions equal}
+\begin{proof}[Proof of Corollary~\ref{cor:square}]
+For $k\ge3$ there is an interior edge with both dimension exponents equal to $1$. At a feasible profile with $x+z=s$, $0\le x,z\le1$, its term in \eqref{eq:chain} is $\W(1,1,\min(x,z))$. Every other term is bounded by that same value, since its other two arguments are at most $1$. The balanced profile $x=z=s/2$ is feasible and maximizes $\min(x,z)$. Thus $E_k(s)=\W(1,1,s/2)$, including the input term $2$. Substitution in \eqref{eq:curve} proves \eqref{eq:three}.
+
+For $k=2$, the cycle has vertices of exponents $(x,1,z)$ and $m(b)=\min(x,z)$. Its maximum term is $\W(1,x,z)$, since the edge joining the larger endpoint to the internal vertex realizes this triple and all other terms are smaller by monotonicity. On $x+z=s$, $\W(1,x,s-x)$ is convex and symmetric about $s/2$. The extreme profiles maximize it, giving $\W(1,s,0)=1+s$ if $s\le1$ and $\W(1,1,s-1)$ if $s\ge1$. The input term $2$ absorbs the first case. Formula \eqref{eq:two} follows from \eqref{eq:curve}. For $1<s\le3/2$, \eqref{eq:three} exceeds $2$ by $(s-1)^2/(2s)>0$. For $3/2<s<2$, $s/2>s-1>1/2$, and \eqref{eq:curve} is strictly increasing above $1/2$. This proves strict separation throughout $(1,2)$ and equality at $s=2$.
+\end{proof}
+
+The distinction is not a difference in input count: two or three square factors both have $\Theta(n^2)$ input entries. The additional difficulty is the full-size internal edge, which the lower-bound trace can pair with a balanced $n^{s/2}\times n^{s/2}$ output block. A simple direct illustration for $k=3$ is a chain $X B Y$ with $X$ of shape $n^{s/2}\times n$, $B$ of shape $n\times n$, and $Y$ of shape $n\times n^{s/2}$. A scalar test $\tr(X B Y Z)$, with $Z$ set to identity, has gradient in $X$ equal to the transpose of $BY$, a rectangular multiplication of dimensions $(n,n,n^{s/2})$. The full proof handles arbitrary aspect ratios, additional factors, and adaptive algorithms.
+
+\subsection{Square-root internal dimensions}
+\begin{corollary}\label{cor:half}
+For any $k\ge2$ with $a_0=a_k=1$ and every internal $a_i=1/2$, the exact sparse-output exponent is
+\begin{equation}\label{eq:half}
+ \E_a(s)=\begin{cases}
+ 3/2 & 0\le s\le4/3,\\[2pt]
+ 3/2+\dfrac{(3s-4)^2}{8(s-1)} & 4/3<s\le3/2,\\[5pt]
+ s+\dfrac{(2-s)^2}{8(s-1)} & 3/2<s\le2.
+ \end{cases}
+\end{equation}
+Here the input exponent is $3/2$; the threshold $4/3$ is strictly smaller than that exponent, and the dense output is quadratic.
+\end{corollary}
+\begin{proof}
+On the line $x+z=s$ put $t=\min(x,z,1/2)$. When $s\le1$, each endpoint term $\W(t,x,1/2)$ or $\W(t,z,1/2)$ is at most $s+1/2$ by the schoolbook bound and $t\le\min(x,z)$. The closing term is at most $s+1/2$, and the interior terms are at most $\W(1/2,1/2,1/2)=9/8$. Hence $L=3/2$ dominates.
+
+For $1\le s\le3/2$, the possible candidates are $x=s-1,1,s/2,1/2,s-1/2$. At either extreme $x=1$ or $z=1$, the largest term is $\W(1,1/2,s-1)$; the closing term there is no larger. At the remaining candidates $t=1/2$ and both endpoints are at least $1/2$, so the closing term $\W(1/2,x,z)$ dominates all others. It is bounded by the extreme value by convexity and symmetry of $\W(1/2,x,s-x)$ on $[s-1,1]$. For $3/2\le s\le2$ every feasible profile has $t=1/2$ and both endpoints are at least $1/2$, so the same convexity argument maximizes the closing term at an extreme. Thus in both ranges $s\ge1$ the exponent is $\W(1,1/2,s-1)$, which already dominates $3/2$. In the first range the order is $(1,1/2,s-1)$, and the positive-part term in \eqref{eq:w} first turns on at $s-1=1/3$. In the second range the order is $(1,s-1,1/2)$. Substituting gives \eqref{eq:half} with the stated boundaries. The formulas agree at $s=3/2$ (value $25/16$) and at $s=4/3$ (value $3/2$).
+\end{proof}
+
+\section{Extension: sparse sums with cancellation}
+\begin{theorem}[Fixed sums of independent matrix chains]\label{thm:sum}
+Let $P=\sum_{j=1}^J P_j$, where $J$ is fixed, $P_j$ is a chain of $k_j\ge2$ independent input matrices, and all chains have the same output dimensions $n^{a_0}\times n^{a_k}$ (up to ceiling). They may have different intermediate dimension exponents. Let $a^{(j)}$ denote each chain's profile. If only $P$ is promised to have at most $O(n^s)$ nonzeros, its exact exponent in our model is
+\[
+ \max_{1\le j\le J}\E_{a^{(j)}}(s).
+\]
+In particular this holds if the summands are individually dense and their sum is sparse because of exact cancellation. Fixed nonzero rational coefficients on the summands do not change the result.
+\end{theorem}
+\begin{proof}
+Apply nested recovery to the unknown sum $P$, not to each summand. Its sketch is the sum of the sketches of the chains. Evaluate each sketch as in \eqref{eq:sketch}, sum the resulting dense sketch matrices and decode. The number of chains is fixed; the sketch size and all recovery overhead are bounded by the maximum of the individual exponents. No assumption about the support of a summand is used. Conversely, fix every other chain to zero by setting one of its factors to zero; the sparse-sum algorithm now solves the selected chain's output-sparse problem, with only constant entries inserted. A nonzero rational coefficient can be removed by multiplying by its reciprocal at constant cost per output entry. The lower bound of Theorem~\ref{thm:general} applies to every selected chain, so the maximum is necessary.
+\end{proof}
+
+The independence of input factors matters to the lower bound. For expressions with shared matrices, such as commutators, powers, or alternating products involving transposes, the sketch upper bound still applies when each term is a fixed matrix chain, but the above lower bound does not automatically apply: one cannot in general set one occurrence to zero while preserving another. Likewise, growing $J$ or $k$ would incur additional costs and is outside the theorem.
+
+\section{Scope, provenance, and further questions}
+The new derivation uses the exact rectangular exponent from the web catalog and the general sparse recovery interface in \cite{graia}. The top-level theorem catalog was inspected as well: notably its \emph{Sparse Four-Cycle Counting and All-Edge Sensitivity} package \cite{fourcycle} uses a different graph decomposition and the same rectangular premise; its low-rank Gaussian work \cite{gaussian} uses scalar differentiation to recover a product. Those are relevant inspirations rather than sources of the chain exponent. The previously known two-factor output-sparse result follows from Graia's Corollary 1.2 and its lower-bound reduction (see also Bennett et al.~\cite{bennett}); substituting the rectangular curve gives \eqref{eq:two}. We do not claim that two-factor case as new. The contributions here are the dense cyclic-edge characterization, its extension to unknown-support heterogeneous chains and fixed sums, the five-profile simplification, and the three-factor threshold. They are proved in this note, subject to the stated imported results. A targeted literature search did not establish earlier versions of these chain results, but it is not a priority audit. The catalog and upstream statements are accepted as requested; no independent replay of Lean or proof of the imported results is claimed.
+
+The accompanying Python scripts verify the finite algebraic reductions, exact rational phase formulas, and the nested sketch invariant using small reference examples. They intentionally use elementary multiplication and exhaustive small sparse decoders, not the asymptotically fast upstream algorithms. Their tests cannot establish asymptotic lower bounds, which instead follow from the mathematical proofs. All results concern arithmetic operation count; the bit lengths of rational values and practical wall-clock performance are not bounded here. The generic-path lower bound requires an infinite field in the adaptive model. It does not justify the same lower bounds for arbitrary finite-field branching programs, randomized algorithms with two-sided error, or algorithms exploiting integer encodings.
+
+\paragraph{Further research questions.}
+Can the lower bound be extended to bounded-error randomized computation or to a uniform bit model with polynomial-bit inputs? Can an exact analogue of \eqref{eq:main} be proved for shared-factor polynomials such as commutators and matrix powers, where zeroing one chain is impossible? For more general tensor networks, which graphs admit an optimal contraction formula comparable to the minimum-dimension fan for cycles? Is there a sharp analogue when only selected factors or the final approximation are sparse? Can the nested recovery method be made output-sensitive in space as well as time, and can the algorithm be made practically competitive for moderate dimensions?
+
+\begin{thebibliography}{9}\small
+\bibitem{catalog107} ProveIt, theorem catalog, OpenAI family 107, exact square and rectangular matrix-multiplication scope. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/107-matrix-multiplication-with-exponent/lean.md}{Catalog entry}.
+\bibitem{catalog379} ProveIt, theorem catalog, OpenAI family 379, Euclidean tensor geometry, formalization scope. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{Catalog entry}.
+\bibitem{openaiformula} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026, and exact rectangular formalization scope. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{Scope}, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{comparator statement}.
+\bibitem{graia} O. Graia, \emph{Optimal Deterministic Fully Sparse Matrix Multiplication}, arXiv:2608.18496v1, August 19, 2026. Algorithm 1, Theorem 3.3, Claim 1, and Corollary 1.2. \url{https://arxiv.org/abs/2608.18496}.
+\bibitem{bennett} H. Bennett, K. Gajulapalli, A. Golovnev, E. Warton, \emph{Output-Sparse Matrix Multiplication Using Compressed Sensing}, APPROX/RANDOM 2026. \href{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2026.40}{doi:10.4230/LIPIcs.APPROX/RANDOM.2026.40}.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330.
+\bibitem{fourcycle} ProveIt, \emph{Sparse Four-Cycle Counting and All-Edge Sensitivity}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/four_cycle_research}{Package}.
+\bibitem{gaussian} ProveIt, \emph{Exact arithmetic complexity of low-rank Gaussian normalization}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2/lowrank_gaussian}{Package}.
+\end{thebibliography}
+\end{document}

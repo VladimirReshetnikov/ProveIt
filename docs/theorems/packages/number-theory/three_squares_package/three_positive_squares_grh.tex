@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+
+\title{Sums of three positive squares under the Riemann hypothesis\\ for imaginary quadratic fields}
+\author{}
+\date{2 December 2026}
+\begin{document}\sloppy
+\maketitle
+
+\begin{abstract}
+Assuming the Riemann hypothesis for the Dedekind zeta functions of imaginary quadratic fields, a
+special case of the generalized Riemann hypothesis for Dirichlet $L$-functions, we prove that a
+positive integer $n$ is a sum of three positive squares if and only if $n$ is neither of the form
+$4^a(8b+7)$ nor of the form $4^at$ with $t\in\{1,2,5,10,13,25,37,58,85,130\}$. Unconditionally it
+was known that at most one further value of $t$ can occur. The proof is direct: for
+$m>1.7\cdot10^{8}$ an explicit Chebotarev bound gives a small prime that splits in $\Q(\sqrt{-m})$,
+hence a binary quadratic form of discriminant $-4m$ whose class has order greater than two, and
+Gauss's formula for the number of representations then forces a representation without a zero.
+Below the threshold every integer is checked by computer.
+\end{abstract}
+
+\section{Statement}
+
+By Legendre's theorem $n$ is a sum of three squares of integers exactly when $n$ is not of the form
+$4^a(8b+7)$. The question which $n$ are sums of three \emph{positive} squares is classical.
+Grosswald, Calloway and Calloway \cite{GCC} proved that there is a finite set $T$ of integers not
+divisible by $4$ such that the exceptions are exactly the integers $4^a(8b+7)$ and $4^at$, $t\in T$;
+that $T\supseteq T_{10}=\{1,2,5,10,13,25,37,58,85,130\}$; and that $T$ has at most one further
+element, which would be very large \cite[Ch.~4]{Grosswald}.
+
+\begin{theorem}[uses Dirichlet GRH]\label{thm:main}
+Assume the Riemann hypothesis for $\zeta_F$ for every imaginary quadratic field $F$. Then a positive
+integer $n$ is a sum of three positive squares if and only if $n$ is not of the form $4^a(8b+7)$
+and not of the form $4^at$ with $t\in T_{10}$.
+\end{theorem}
+
+Equivalently: for $n\not\equiv0,4,7\pmod 8$ and $n>130$, the sphere $x^2+y^2+z^2=n$ contains a lattice point
+off the three coordinate planes. For $F=\Q(\sqrt{-m})$ one has $\zeta_F(s)=\zeta(s)L(s,\chi)$ with a
+real primitive Dirichlet character $\chi$, so the hypothesis is supplied by the source theorem of
+the repository's article on Dirichlet GRH.
+
+Since $x^2+y^2+z^2\equiv0\pmod 4$ forces $x,y,z$ even, $n$ is a sum of three positive squares if
+and only if $n/4$ is, for $4\mid n$. So Theorem~\ref{thm:main} follows from the next two statements,
+where $N_0=13015^2=169\,390\,225$.
+
+\begin{proposition}[uses Dirichlet GRH]\label{prop:large}
+Let $m\ge N_0$ with $m\equiv1,2\pmod4$, and assume the Riemann hypothesis for $\zeta_F$,
+$F=\Q(\sqrt{-m})$. Then $m$ is a sum of three positive squares.
+\end{proposition}
+
+\begin{proposition}[unconditional]\label{prop:rest}
+\begin{enumerate}
+\item[(a)] Every $m\equiv3\pmod 8$ is a sum of three positive squares.
+\item[(b)] Every $n\le N_0$ that is not of the form $4^a(8b+7)$ or $4^at$, $t\in T_{10}$, is a sum of
+three positive squares, and no integer of these forms is \textup{(}computer-assisted\textup{)}.
+\end{enumerate}
+\end{proposition}
+
+\section{Classical input}
+
+Let $h(D)$ be the number of classes of primitive positive definite binary quadratic forms of
+discriminant $D<0$, and let $R_3(m)$ be the number of triples $(x,y,z)\in\mathbb Z^3$ with
+$x^2+y^2+z^2=m$ and $\gcd(x,y,z)=1$.
+
+\begin{itemize}
+\item[(G1)] (Gauss; \cite[Ch.~4, Thm.~2]{Grosswald}.) For $m>1$ with $m\equiv1,2\pmod 4$,
+$R_3(m)=12\,h(-4m)$. For $m\equiv3\pmod 8$, $R_3(m)>0$.
+\item[(G2)] (Genus theory; \cite[Thm.~3.15 and Thm.~6.1]{Cox}.) Let $m\equiv1,2\pmod4$ have $t$
+distinct odd prime divisors. The classes of discriminant $-4m$ form a group $C$, the squares $C^2$
+have index $2^{t}$ in $C$, and so $h(-4m)=2^{t}\,|C^2|$.
+\item[(G3)] (\cite[Lemma~3.10]{Cox}.) A reduced primitive form $ax^2+bxy+cy^2$ has order at most
+$2$ in $C$ exactly when $b=0$, $a=b$ or $a=c$.
+\item[(G4)] The number of pairs $(x,y)$ with $x^2+y^2=m$ and $\gcd(x,y)=1$ is at most
+$4\cdot2^{t}$, where $t$ is the number of distinct odd prime divisors of $m$.
+\end{itemize}
+
+\begin{lemma}\label{lem:form}
+Let $m>1$, $m\equiv1,2\pmod4$, and let $p$ be an odd prime with $p\nmid m$, $\leg{-m}p=1$ and
+$p<\sqrt m$. Then $m$ is a sum of three positive squares.
+\end{lemma}
+\begin{proof}
+Choose $b_0$ with $0<b_0<p/2$ and $b_0^2\equiv-m\pmod p$, and put $c=(b_0^2+m)/p$. The form
+$f=px^2+2b_0xy+cy^2$ has discriminant $-4m$ and is primitive, because $p\nmid2b_0$. Since
+$c>m/p>p>2b_0>0$ it is reduced, and by (G3) its class has order greater than $2$. So $C^2\neq1$, and
+by (G1) and (G2), $R_3(m)\ge24\cdot2^{t}$. A primitive representation of $m>1$ with a zero coordinate
+has exactly one zero, and by (G4) there are at most $3\cdot4\cdot2^{t}=12\cdot2^{t}$ of them. Hence
+some primitive representation has no zero coordinate.
+\end{proof}
+
+\section{Proofs}
+
+We use the explicit Chebotarev theorem of Grenié and Molteni \cite[Corollary~1.2]{GM} for a
+quadratic field $F$ of discriminant $\Delta_F$: if the Riemann hypothesis holds for $\zeta_F$, then
+for $x\ge2$ the number $\pi_{\mathrm{split}}(F;x)$ of primes $p\le x$ that split in $F$ satisfies
+\begin{equation}\label{eq:GM}
+2\,\pi_{\mathrm{split}}(F;x)\ \ge\ \int_2^x\frac{du}{\log u}
+-\sqrt x\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log x}\Bigr)\log|\Delta_F|
++\frac{\log x}{4\pi}+\frac1{2\pi}+\frac{12}{\log x}\Bigr].
+\end{equation}
+
+\begin{lemma}\label{lem:ineq}
+For every real $X\ge X_0=13014$,
+\begin{equation}\label{eq:star}
+\frac{\sqrt X}{\log^2X}\ >\ \Bigl(\frac1{2\pi}+\frac3{\log X}\Bigr)\frac{2\log(2(X+1))}{\log X}
++\frac1{4\pi}+\frac1{\log X}\Bigl(\frac1{2\pi}+\frac{12}{\log X}\Bigr)
++\frac{2\log(X+1)/\log3+4}{\sqrt X\log X}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $X>e^4$ the left side is increasing and every term on the right is decreasing. At $X=13014$ the
+left side is $1.271039\ldots$ and the right side is $1.271008\ldots$ \textup{(\texttt{threshold.py})}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:large}]
+Put $X=\sqrt m-1\ge X_0$ and $F=\Q(\sqrt{-m})$, so $|\Delta_F|\le4m$ and
+$\log|\Delta_F|\le2\log(2(X+1))$. An odd prime $p$ that splits in $F$ and does not divide $m$ has
+$\leg{-m}p=1$. An odd split prime that divides $m$ divides it to an even power, and the number $v$ of
+odd primes $q$ with $q^2\mid m$ satisfies $9^v\le m$, so $v\le\log(X+1)/\log3$. By
+Lemma~\ref{lem:form} it therefore suffices to show $\pi_{\mathrm{split}}(F;X)\ge v+2$, since then some
+odd split prime $p\le X<\sqrt m$ does not divide $m$. By \eqref{eq:GM} this follows from
+\[
+\int_2^X\frac{du}{\log u}\ \ge\ \sqrt X\Bigl[\Bigl(\frac1{2\pi}+\frac3{\log X}\Bigr)2\log(2(X+1))
++\frac{\log X}{4\pi}+\frac1{2\pi}+\frac{12}{\log X}\Bigr]+\frac{2\log(X+1)}{\log3}+4 .
+\]
+The left side is at least $X/\log X$ for $X\ge100$, and dividing by $\sqrt X\log X$ gives
+\eqref{eq:star}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rest}]
+(a) By (G1) there is a primitive representation $m=x^2+y^2+z^2$. No coordinate is zero, because a sum
+of two squares is not $\equiv3\pmod 4$.
+
+(b) The program \texttt{sq3.c} marks all integers $y^2+z^2\le N_0$ with $y,z\ge1$ and then, for every
+$n\le N_0$ not of the form $4^a(8b+7)$, searches for $x\ge1$ with $n-x^2$ marked. It finds a
+representation for every such $n$ except those of the form $4^at$, $t\in T_{10}$, and for none of
+the latter. Its output is in \texttt{outputs/sq3\_output.txt}: there are no disagreements with the
+predicted set up to $N_0=169\,390\,225$.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[Relation to the literature and to idoneal numbers]
+The ten elements of $T_{10}$ are exactly Euler's idoneal numbers that are $\equiv1,2\pmod4$ and are
+sums of two coprime squares. By (G1), (G2) and (G4), an integer $m\equiv1,2\pmod4$ has all its primitive
+representations on the coordinate planes exactly when $m$ is a sum of two coprime squares and the
+class group of discriminant $-4m$ has exponent at most $2$. So Theorem~\ref{thm:main} also follows
+from the completeness of Euler's list, which is proved under the same hypothesis in the repository's
+article, and it has long been understood that the generalized Riemann hypothesis removes the possible
+eleventh element of $T$. The proof above is independent of the classification of idoneal numbers and
+of any class-number bound.
+\end{remark}
+
+\begin{remark}[What is unconditional]
+The hypothesis is used only in \eqref{eq:GM}. Unconditionally, by Lemma~\ref{lem:form}: if
+$m\equiv1,2\pmod 4$ is not a sum of three positive squares, then no odd prime $p<\sqrt m$ with
+$p\nmid m$ splits in $\Q(\sqrt{-m})$.
+\end{remark}
+
+\begin{thebibliography}{9}\small
+\bibitem{Cox} D. A. Cox, \emph{Primes of the Form $x^2+ny^2$}, 2nd ed., Wiley, 2013.
+\bibitem{GM} L. Greni\'e and G. Molteni, \emph{An explicit Chebotarev density theorem under GRH}, J. Number Theory \textbf{200} (2019), 441--485; arXiv:1709.07609.
+\bibitem{Grosswald} E. Grosswald, \emph{Representations of Integers as Sums of Squares}, Springer, 1985.
+\bibitem{GCC} E. Grosswald, A. Calloway and J. Calloway, \emph{The representation of integers by three positive squares}, Proc. Amer. Math. Soc. \textbf{10} (1959), 451--455.
+\end{thebibliography}
+\end{document}

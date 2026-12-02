@@ -1,0 +1,305 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\suppf}{\Lambda}
+\newcommand{\dotp}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\net}{\mathcal N}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\title{Sharp logarithmic amortization for heterogeneous\break matrix multiplication batches\\[5pt]\large Optimal spectral discretization and a fully polynomial approximation scheme}
+\author{Research note prepared for the ProveIt project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assume the exact rectangular matrix-multiplication exponent and the corresponding exact asymptotic sum formula recorded in the ProveIt theorem catalog. We prove a quantitative law not contained in the sum formula's existing additivity criterion: for at most $m$ rectangular matrix-multiplication tensors, each of asymptotic rank at most $e^L$, the largest possible ratio of the sum of their individual asymptotic ranks to their joint asymptotic rank is $\Theta(\min\{m,1+L\})$, uniformly over fields. In particular, for dimension bound $N$, heterogeneous batching can save a factor of order $\log N$, and no larger order is possible. An explicit family of distinct, nondegenerate integer shapes of comparable individual rank attains this order. We also construct a universal set of $O(1+L/\varepsilon)$ spectral price tests giving relative factor $e^\varepsilon$ approximation for every batch, and prove a matching $\Omega(L/\varepsilon)$ lower bound on the size of any universal price-test set for a broad precision range. The resulting deterministic FPTAS estimates asymptotic rank from a succinct list of dimensions. The main idea is a quadratic loss identity in reciprocal-arm coordinates, which remains uniformly useful even near the boundary of the spectral region. These are conditional mathematical deductions, not a new proof of the imported results or an explicit tensor-rank algorithm.
+\end{abstract}
+
+\section{Input and statements}
+All logarithms in this paper are natural. Let $F$ be an arbitrary field, $T(A,B,C)=\MM_F(A,B,C)$ the tensor for multiplying an $A\times B$ matrix by a $B\times C$ matrix, and $\ar(T)=\lim_{q\to\infty}\mathrm R_F(T^{\otimes q})^{1/q}$ its asymptotic tensor rank. Tensor products group corresponding legs; direct sums concatenate them. In particular, $\ar$ refers to the exponential rate of bilinear multiplication counts, not the total cost of a single arithmetic circuit. Define
+\[
+ b(A,B,C)=(\log(AB),\log(BC),\log(CA)),\qquad
+ \Delta=\{w\in\R_{\ge0}^3:\textstyle\sum_j w_j=1\}.
+\]
+For $a\in\R_{\ge0}^3$ put
+\[
+ h(a)=\begin{cases}(\sum_j a_j^{-1})^{-1},&a_1a_2a_3>0,\\0,&\text{otherwise},\end{cases}
+ \quad D(a)=\sum_j a_j-h(a),\quad K=\{a\ge0:D(a)\le1\}.
+\]
+The input is the following result, imported in full rather than reproved.
+
+\paragraph{Assumption S (exact asymptotic sum formula).}
+For every field $F$ and finite nonempty list of positive integer triples $(A_i,B_i,C_i)$, writing $T_i=T(A_i,B_i,C_i)$ and $b_i=b(A_i,B_i,C_i)$,
+\begin{equation}\label{eq:input}
+ \ar\left(\bigoplus_{i=1}^m T_i\right)=\max_{a\in K}\sum_{i=1}^m e^{\dotp{b_i}{a}}.
+\end{equation}
+This is Theorem 1.2 of the cataloged research package \emph{The exact asymptotic sum formula for matrix multiplication} \cite{sumformula}, dated December 1, 2026. That package derives it from the exact rectangular exponent (family 107 of the web catalog, with the related geometric work in family 379) \cite{scope,geometry,ninefourths}. Its input is the claimed all-field formula, for sorted positive weights $x\ge y\ge z$,
+\[
+ \omega_F(x,y,z)=x+y+\frac{[\max(0,(x+y)z-xy)]^2}{4xyz}.
+\]
+The current work uses \eqref{eq:input}, not just $\omega_F(1,1,1)=9/4$ or the dual exponent. All results about matrix tensors below are conditional on Assumption S, accepted as requested. The convex-geometric lemmas themselves are unconditional. We make no independent claim that the upstream formalization has been checked here.
+
+For any $b\ge0$ let $\suppf(b)=\max_{a\in K}\dotp{b}{a}$. By \eqref{eq:input} for a singleton, $\log\ar(T_i)=\suppf(b_i)$. Write $R_i=\ar(T_i)$, $R_\oplus=\ar(\bigoplus T_i)$. The central question is how large the nonadditivity ratio $G=(\sum_i R_i)/R_\oplus$ can be.
+
+\begin{theorem}[Sharp amortization law]\label{thm:main}
+For $m\ge1$, $L\ge1$, define $G_F(m,L)$ as the supremum of $G$ over nonempty batches of at most $m$ matrix-multiplication tensors satisfying $\log R_i\le L$. There are universal positive constants $c,C$, independent of $F,m,L$, such that
+\[
+ c\min\{m,1+L\}\le G_F(m,L)\le C\min\{m,1+L\}.
+\]
+The same estimates hold for batches of exactly $m$ tensors (allowing repeated shapes). For all sufficiently large $L$, a family of $\Theta(L)$ \emph{distinct} integer triples satisfies
+\[
+ R_i\asymp e^L,\qquad R_\oplus=\Theta(e^L),\qquad \sum_i R_i=\Theta(Le^L).
+\]
+Its three logarithmic dimensions all lie in $[L/4-o(1),5L/8]$.
+\end{theorem}
+
+\begin{corollary}[Dimension-limited workloads]\label{cor:dim}
+If all matrix dimensions are at most $N\ge2$, the worst possible amortization factor among batches of at most $m$ tensors is
+\[
+ \Theta\bigl(\min\{m,1+\log N\}\bigr).
+\]
+\end{corollary}
+
+The second main result makes the maximization in \eqref{eq:input} algorithmically transparent. A \emph{price test} is a point $a\in K$ evaluated on the batch via the sum in \eqref{eq:input}.
+\begin{theorem}[Universal approximation net]\label{thm:net}
+For $L\ge1$ and $0<\varepsilon\le1$ there is an explicit set $\net_{L,\varepsilon}\subset K$, independent of the batch and the field, with cardinality $O(1+L/\varepsilon)$, such that for every nonempty batch with $\log R_i\le L$,
+\begin{equation}\label{eq:approx}
+ \widehat R:=\max_{a\in\net_{L,\varepsilon}}\sum_i e^{\dotp{b_i}{a}}
+ \ \le R_\oplus\le e^\varepsilon\widehat R.
+\end{equation}
+For $L>384$ and $5e^{-L/4}\le\varepsilon\le1$, any fixed universal price-test set satisfying \eqref{eq:approx} even for singletons has at least $L/(65536\varepsilon)$ points. Thus the order of the universal net size is sharp in this regime.
+\end{theorem}
+\begin{corollary}[FPTAS]\label{cor:fptas}
+For a batch specified by binary integer dimensions and a rational $0<\delta\le1$, one can deterministically approximate $R_\oplus$ to relative factor $1+\delta$ in time polynomial in the input bit length and $1/\delta$. At the level of real arithmetic and elementary function evaluations, the algorithm uses $O(m(1+L_0/\delta))$ terms, where $L_0$ is a computable upper bound on the maximum individual log rank of size $O(1+\log N)$.
+\end{corollary}
+The lower bound in Theorem~\ref{thm:net} concerns batch-independent price-test sets, not general or adaptive algorithms. It does not assert a lower bound on arithmetic operations for matrix multiplication itself.
+
+\section{A uniform quadratic loss identity}\label{sec:identity}
+\begin{lemma}[Variational geometry]\label{lem:var}
+For $a\ge0$,
+\begin{equation}\label{eq:var}
+ h(a)=\min_{w\in\Delta}\sum_j a_jw_j^2,\qquad
+ D(a)=\max_{w\in\Delta}\sum_j a_j(1-w_j^2).
+\end{equation}
+The function $D$ is continuous, convex and homogeneous of degree one, and
+\begin{equation}\label{eq:sum}
+ \tfrac89\sum_j a_j\le D(a)\le\sum_j a_j.
+\end{equation}
+Consequently $K$ is compact, convex, contains the unit coordinate vectors, and $\sum a_j\le9/8$ on $K$.
+\end{lemma}
+\begin{proof}
+For positive $a$, weighted Cauchy--Schwarz gives
+$1=(\sum w_j)^2\le(\sum a_jw_j^2)(\sum a_j^{-1})$; equality occurs at $w_j=h(a)/a_j$. If some $a_j=0$, the corresponding unit vector gives the minimum zero. This proves both formulas in \eqref{eq:var}. The maximum of linear forms over a compact set is continuous and convex; homogeneity is immediate. By Cauchy--Schwarz, $(\sum a_j)(\sum a_j^{-1})\ge9$ when $a>0$, yielding $h(a)\le(\sum a_j)/9$; the same inequality holds on the boundary. This proves \eqref{eq:sum}. The remaining statements follow.
+\end{proof}
+
+For a strictly positive $v\in\Delta$, define
+\begin{equation}\label{eq:alpha}
+ \kappa(v)=\left(\sum_j v_j^{-1}-1\right)^{-1},\qquad
+ a(v)_j=\frac{\kappa(v)}{v_j}.
+\end{equation}
+Then $h(a(v))=\kappa(v)$ and $D(a(v))=1$. Conversely every strictly positive $a$ with $D(a)=1$ has the form $a(v)$ for $v_j=h(a)/a_j$. This follows by substitution and the normalization of $v$. The point $a(v)$ is rational when $v$ is rational.
+
+\begin{lemma}[Exact loss]\label{lem:loss}
+For $w\in\Delta$, $t>0$, define $b(w,t)_j=t(1-w_j^2)$. For every positive $v\in\Delta$,
+\begin{equation}\label{eq:loss}
+ t-\dotp{b(w,t)}{a(v)}=t\sum_j a(v)_j(w_j-v_j)^2.
+\end{equation}
+For a boundary point $a\in K$ with $D(a)=1$ and some $a_j=0$ the loss equals $t\sum_j a_jw_j^2$. If $w$ is positive, then $\suppf(b(w,t))=t$, achieved at $a(w)$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:var}, $\dotp{b(w,t)}{a}\le tD(a)\le t$ on $K$. For $a=a(v)$ we have $D(a)=\sum a_j-\sum a_jv_j^2=1$. Subtracting $\dotp{b(w,t)}{a}$ from $t$ gives $t\sum a_j(w_j^2-v_j^2)$. Expand the squares; the cross term vanishes because $a_jv_j=\kappa(v)$ for every $j$ and $\sum_j(w_j-v_j)=0$. On the boundary with a zero coordinate, $\sum a_j=1$, so the loss is as stated. Taking $v=w$ gives equality for positive $w$.
+\end{proof}
+
+\begin{lemma}[All nonnegative objectives]\label{lem:all}
+If $b\ge0$ and $\lambda=\suppf(b)>0$, either a coordinate vector $e_j$ maximizes $\dotp{b}{a}$ on $K$, or there is a positive $w\in\Delta$ with $b=b(w,\lambda)$ and a maximizer $a(w)$.
+\end{lemma}
+\begin{proof}
+Every maximizing $a$ has $D(a)=1$, since otherwise scaling it up strictly increases a positive objective. If a maximizing $a$ has a zero coordinate, $\sum a_j=1$ and its objective is at most $\max_j b_j$; coordinate vectors belong to $K$, hence some coordinate vector is also a maximizer. Otherwise pick a strictly positive maximizing $a$. The smooth constraint $D(a)=1$ has gradient
+$\partial_j D=1-(h(a)/a_j)^2>0$. The Lagrange multiplier rule gives $b=\mu\nabla D(a)$. Euler's identity for homogeneous $D$ yields $\mu=\dotp{b}{a}=\lambda$. Set $w_j=h(a)/a_j$, which is positive and sums to one. The inverse formula \eqref{eq:alpha} and the gradient formula prove the claim.
+\end{proof}
+
+\section{Upper bounds and algorithm}\label{sec:upper}
+\subsection{Constructing the net}
+For an integer $M\ge3$, use the grid
+\[
+ V_M=\left\{(k_1,k_2,k_3)/M:k_j\in\mathbb Z_{\ge1},\ \sum_j k_j=M\right\},\qquad
+ \net_M=\{e_1,e_2,e_3\}\cup\{a(v):v\in V_M\}.
+\]
+Its cardinality is $3+\binom{M-1}{2}$. For each $w\in\Delta$, take $k_j=1+\lfloor(M-3)w_j\rfloor$ and distribute the remaining (at most two) units among distinct coordinates. Then $v=k/M\in V_M$ and $\|v-w\|_\infty\le 4/M$ (the looser constant simplifies all boundary cases). This construction also covers points arbitrarily close to the edges of $\Delta$.
+
+\begin{lemma}[Linear objective net]\label{lem:linear}
+For $b\ge0$ with $\suppf(b)\le L$, the net $\net_M$ satisfies
+\[
+ 0\le\suppf(b)-\max_{a\in\net_M}\dotp{b}{a}\le18L/M^2.
+\]
+\end{lemma}
+\begin{proof}
+If $b=0$ or a coordinate vector is a maximizer, the loss is zero. Otherwise apply Lemma~\ref{lem:all} and round its $w$ to $v\in V_M$. By \eqref{eq:loss} and \eqref{eq:sum}, the loss is at most $\lambda(9/8)(4/M)^2\le18L/M^2$.
+\end{proof}
+Take $M=\max\{3,\lceil\sqrt{18L/\varepsilon}\rceil\}$ to get the promised $\net_{L,\varepsilon}=\net_M$.
+
+\subsection{A single net approximates the entire sum}
+Simply approximating individual summands does not show that one price test approximates the sum: their maximizers may differ. The following argument resolves that issue without any uniform bound on the curvature of $K$ in its original coordinates.
+
+\begin{proof}[Proof of the upper half of Theorem~\ref{thm:net}]
+Let $Z(a)=\sum_i e^{\dotp{b_i}{a}}$ and $f(a)=\log Z(a)$. Choose a maximizer $a_*$ of $f$ on compact $K$. At $a_*$ let
+\[
+ p_i=\frac{e^{\dotp{b_i}{a_*}}}{Z(a_*)},\qquad \bar b=\sum_i p_i b_i.
+\]
+The tangent inequality for log-sum-exp (equivalently Jensen's inequality) says that for every $a\in K$,
+\begin{equation}\label{eq:jensen}
+ f(a)-f(a_*)=\log\sum_i p_i e^{\dotp{b_i}{a-a_*}}\ge\dotp{\bar b}{a-a_*}.
+\end{equation}
+Since the left side is nonpositive, $a_*$ maximizes the linear objective $\bar b$. Furthermore $\suppf(\bar b)\le\sum_i p_i\suppf(b_i)\le L$. Lemma~\ref{lem:linear} supplies an $a\in\net_M$ with $\dotp{\bar b}{a-a_*}\ge-\varepsilon$. Now \eqref{eq:jensen} gives $Z(a)\ge e^{-\varepsilon}Z(a_*)$. The opposite bound holds because $\net_M\subset K$. By Assumption S this is exactly \eqref{eq:approx}.
+\end{proof}
+
+The argument works unchanged if positive multiplicities $q_i$ are specified in binary: replace each term by $q_i e^{\dotp{b_i}{a}}$ and absorb the weights in $p_i$. Thus the evaluation need not explicitly expand repeated shapes.
+
+\subsection{Bound on amortization}
+\begin{proof}[Proof of the upper half of Theorem~\ref{thm:main}]
+Use the net with $\varepsilon=1$. For each summand, Lemma~\ref{lem:linear} provides some net point with evaluation at least $e^{-1}R_i$. Hence
+\[
+ |\net_{L,1}|R_\oplus\ge\sum_{a\in\net_{L,1}}Z(a)\ge e^{-1}\sum_i R_i.
+\]
+This bounds $G$ by $e|\net_{L,1}|=O(1+L)$. Also $R_\oplus\ge\max_i R_i$ and $R_\oplus\le\sum_i R_i$ by \eqref{eq:input}, so $1\le G\le m$. Combining gives the stated bound.
+\end{proof}
+
+\subsection{Bit complexity and output guarantee}
+\begin{proof}[Proof of Corollary~\ref{cor:fptas}]
+Let $B\ge1$ be the largest bit length of any dimension. The naive tensor decomposition uses at most the product of the three dimensions. Consequently $\log R_i\le3B$. Use $L_0=3B$. Choose an internal log-error tolerance $\eta=\delta/16$ and the mesh parameter
+\[M=\max(3,\lceil\sqrt{18L_0/\eta}\rceil).\]
+$M$ can be computed by integer arithmetic on a rational number. There are $O(1+B/\delta)$ price tests, and each coordinate of \eqref{eq:alpha} has numerator and denominator of bit size $O(\log M)$.
+
+For each price, approximate all $\log A_i,\log B_i,\log C_i$ to absolute error $O(\eta)$, with constants chosen so that every dot product has error at most $\eta$ (use $\sum a_j\le9/8$). With rational arithmetic and standard polynomial-time elementary-function evaluation, compute $\log Z(a)$ to total absolute error at most $2\eta$. For clarity, one can subtract the largest approximated exponent before evaluating the exponential terms, obtaining terms in $(0,1]$ and sum in $[1,m]$; absolute accuracy $O(\eta/m)$ for each term suffices. Terms with exponent less than $-\lceil\log(10m/\eta)\rceil$ may be discarded with a controlled error. Rational interval arithmetic or power series with range reduction evaluate the remaining logs and exponentials in polynomial time in $B,\log m,\log M,\log(1/\eta)$. Logs of binary multiplicities can be handled in the same way if present.
+
+Let $z$ be the maximum approximated log sum. By the net theorem and the evaluation error, $\log R_\oplus\in[z-2\eta,z+3\eta]$. Return this certified log interval, or exponentiate the lower endpoint with an additional downward relative error at most $e^\eta$. The latter yields a rational lower estimate with ratio at most $e^{6\eta}=e^{3\delta/8}\le1+\delta$ to $R_\oplus$, by $\log(1+\delta)\ge\delta/2$ for $0<\delta\le1$. The binary length of such a rational estimate is polynomial: $\log R_\oplus\le L_0+\log m$. The total term count is $O(m(1+B/\delta))$, and the bit computation is polynomial in the input bit length and $1/\delta$.
+\end{proof}
+This is an approximation scheme for the limiting rank invariant given the dimensions. It does not output the bilinear decomposition certifying that limiting rate, nor does it approximate arbitrary input tensors.
+
+\section{Sharp lower construction}\label{sec:lower}
+The following rounding device transfers continuous convex-geometric examples to actual integer matrix dimensions.
+\begin{lemma}[Integer realization]\label{lem:round}
+Let $t\ge4$ and $w\in\Delta$ have every coordinate in $[1/4,1/2]$. Write $b=b(w,t)$, and set
+\[
+ u_A=\tfrac12(b_1+b_3-b_2),\quad
+ u_B=\tfrac12(b_1+b_2-b_3),\quad
+ u_C=\tfrac12(b_2+b_3-b_1).
+\]
+Then $u_A,u_B,u_C\in[t/4,5t/8]$. Set $A=\lfloor e^{u_A}\rfloor$, $B=\lfloor e^{u_B}\rfloor$, $C=\lfloor e^{u_C}\rfloor$, and let $b'=b(A,B,C)$. For each $a\in K$,
+\begin{equation}\label{eq:roundloss}
+ 0\le\dotp{b-b'}{a}\le r_t:=\tfrac92e^{-t/4}.
+\end{equation}
+In particular $t-r_t\le\log\ar(T(A,B,C))\le t$ under Assumption S.
+\end{lemma}
+\begin{proof}
+Each $b_j$ belongs to $[3t/4,t]$, which gives the asserted interval for each $u$. Because $u\ge t/4\ge1$, $e^{-u}<1/2$ and $\log\lfloor e^u\rfloor\ge u+\log(1-e^{-u})\ge u-2e^{-t/4}$. Each pair log $b'_j$ is below its target by at most $4e^{-t/4}$. Use $\sum a_j\le9/8$ for \eqref{eq:roundloss}, and evaluate at $a(w)$ for the lower bound on the singleton rank. The upper bound follows from Lemma~\ref{lem:loss}.
+\end{proof}
+
+\begin{lemma}[Uniform off-peak bounds]\label{lem:peak}
+Suppose $w_j\in[1/4,1/2]$ for all $j$. For any $a\ge0$ with $D(a)=1$:
+\begin{enumerate}[label=(\roman*)]
+\item If $a$ has a zero coordinate, then $t-\dotp{b(w,t)}{a}\ge t/16$.
+\item If $a=a(v)$ and $\min_jv_j<1/8$, then $t-\dotp{b(w,t)}{a}\ge t/192$.
+\item If $a=a(v)$ and every $v_j\ge1/8$, then $t-\dotp{b(w,t)}{a}\ge(t/24)\|w-v\|_2^2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), use $\sum a_j=1$ and the boundary loss formula. For (ii), let $j$ minimize $v_j$. Since $v_j/v_\ell\le1$, we have
+$a(v)_j=1/(\sum_\ell v_j/v_\ell-v_j)\ge1/3$. Also $w_j-v_j>1/8$, so \eqref{eq:loss} implies (ii). For (iii), $\sum_j1/v_j\le24$, hence $\kappa(v)\ge1/24$ and each $a(v)_j\ge1/24$; apply \eqref{eq:loss}.
+\end{proof}
+For an $a\in K$ with $0<D(a)<1$, scaling to $a/D(a)$ can only increase all nonnegative objectives. At $a=0$ all exponents are zero; one may replace it by any normalized point to bound the maximum. Thus it suffices throughout to consider normalized prices.
+
+\subsection{Many shapes with bounded joint peak}
+For real $t\ge4$, put $M=\lceil\sqrt t\rceil$, $J=\lfloor M/16\rfloor$, and take the two-dimensional family
+\begin{equation}\label{eq:packing}
+ \mathcal W_t=\{(1/4+i/M,\ 1/4+j/M,\ 1/2-(i+j)/M):0\le i,j\le J\}.
+\end{equation}
+Here $i,j$ are integers. All coordinates lie in $[1/4,1/2]$. Its cardinality $q=(J+1)^2$ satisfies $t/256\le q\le9t$. For each $w\in\mathcal W_t$ use the rounded integer triple of Lemma~\ref{lem:round}, with corresponding tensor $T_w$ and pair-log vector $b'_w$.
+
+\begin{lemma}[Bounded overlap]\label{lem:overlap}
+There is an absolute constant $C_0$ such that for every $t\ge4$,
+\[
+ \max_{a\in K}\sum_{w\in\mathcal W_t}e^{\dotp{b'_w}{a}}\le C_0e^t.
+\]
+The same upper bound holds for any subfamily.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:roundloss}, it suffices to bound the unrounded sum. Normalize $a$ as above. In cases (i) and (ii) of Lemma~\ref{lem:peak}, the sum divided by $e^t$ is at most $9te^{-t/192}$, bounded by $1728/e$ for all $t>0$.
+
+In case (iii), put $x=M(v_1-1/4)$ and $y=M(v_2-1/4)$. Since $M\le2\sqrt t$, we have $t/(24M^2)\ge1/96$. Discarding the third squared coordinate in the exponent gives
+\begin{align*}
+ e^{-t}\sum_{w\in\mathcal W_t}e^{\dotp{b(w,t)}{a(v)}}
+ &\le\sum_{i,j\in\mathbb Z}\exp\left(-\frac{(i-x)^2+(j-y)^2}{96}\right)\\
+ &\le\left(2\sum_{k=0}^\infty e^{-k^2/96}\right)^2
+ \le (2+\sqrt{96\pi})^2.
+\end{align*}
+The middle inequality follows because at most two integers have distance from any real $x$ in $[k,k+1)$; the last follows from the integral bound for a decreasing Gaussian. For example, $C_0=1728+(2+\sqrt{96\pi})^2$ suffices in all cases. Omitting terms cannot increase the sum.
+\end{proof}
+
+\begin{proof}[Proof of the lower half of Theorem~\ref{thm:main}]
+Set $t=L$ for $L\ge400$. For every $w$, $R_w\in[e^{L-r_L},e^L]$, with $r_L<1$. The batch of all $q$ shapes has $R_\oplus\in[e^{L-1},C_0e^L]$ by Assumption S and Lemma~\ref{lem:overlap}, while $\sum R_w\ge qe^{L-1}$. The shapes are distinct for sufficiently large $L$: two different $w$ differ in at least one of their first two coordinates by $1/M$, so the corresponding $b(w,L)$ differ in that coordinate by at least $L/(2M)$. The error in each coordinate upon rounding is at most $4e^{-L/4}$; this cannot make those two log vectors coincide for large $L$. Lemma~\ref{lem:round} supplies the dimension bounds. Moreover $\max_j b'_j\le15L/16<L-r_L$ for large $L$. Thus none of the singleton optima occurs at a zero-coordinate price: the shapes are in the strict nondegenerate region of the imported formula.
+
+If $m\le q$, take any $m$ members; their sum is at least $me^{L-1}$ and the joint rank is at most $C_0e^L$. If $m>q$, the entire family proves the lower bound for batches of at most $m$. For exactly $m$ tensors, repeat each shape either $\lfloor m/q\rfloor$ or $\lceil m/q\rceil$ times, distributing the remainder. The joint rank is at most $\lceil m/q\rceil C_0e^L$ and the individual-rank sum is at least $me^{L-1}$. Because $m/\lceil m/q\rceil\ge q/2$, the ratio is at least $q/(2eC_0)$. Since $q\ge L/256$, these estimates give the required universal lower bound. For $1\le L<400$ the trivial singleton or a batch of unit tensors has ratio 1, sufficient after decreasing the universal constant.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dim}]
+If every dimension is at most $N$, the naive rank upper bound gives $\log R_i\le3\log N$, so Theorem~\ref{thm:main} supplies the upper estimate. Conversely take $t=\log N$ for sufficiently large $N$. By Lemma~\ref{lem:round}, the construction has each integer dimension at most $e^{5t/8}\le N$. The subset/repetition argument proves the matching lower bound; bounded $N$ is absorbed by changing the universal constants.
+\end{proof}
+
+\section{Optimal number of universal price tests}\label{sec:netlower}
+\begin{proof}[Proof of the lower half of Theorem~\ref{thm:net}]
+Let $t=L>384$ and $5e^{-t/4}\le\varepsilon\le1$. Use the same square patch as in \eqref{eq:packing}, but replace $1/M$ by
+\[
+ s=16\sqrt{\varepsilon/t},\qquad J=\lfloor1/(16s)\rfloor.
+\]
+The new family $\mathcal W$ has cardinality $(J+1)^2\ge 1/(256s^2)=t/(65536\varepsilon)$. Its pairwise Euclidean separation is at least $s$ and all coordinates lie in $[1/4,1/2]$. Round to integer triples via Lemma~\ref{lem:round}. By the condition on $\varepsilon$, $r_t\le\varepsilon$ and $\suppf(b'_w)\in[t-r_t,t]$.
+
+Suppose a test point $a\in K$ approximates one of these singleton ranks within the factor $e^\varepsilon$. Then $\dotp{b'_w}{a}\ge\suppf(b'_w)-\varepsilon\ge t-2\varepsilon$. We may radially normalize $a$ in a batch-independent fashion, because every objective is nonnegative (a zero point cannot pass). Since $b'_w\le b(w,t)$ coordinatewise, its unrounded loss at the normalized point is at most $2\varepsilon$. By Lemma~\ref{lem:peak} and $t>384$, the point must be $a(v)$ with all $v_j\ge1/8$. The same lemma gives
+\[
+ \|w-v\|_2\le\sqrt{48\varepsilon/t}.
+\]
+One test point cannot pass for two different packed shapes: twice this radius is strictly less than $s$. In particular the rounded triples are distinct (if they coincided, a singleton maximizer would pass for both). Any fixed test set which approximates all the singleton ranks must therefore contain at least $|\mathcal W|$ price points. This is the required lower bound.
+\end{proof}
+
+The source spectral-hull theorem in \cite{sumformula} additionally identifies every positive normalized price with a genuine spectral point and bounds every genuine spectral point's value on matrix multiplication by some price in $K$. Coordinate vectors are realized by flattening ranks. Thus, using this additional imported statement, the upper net can be realized by actual spectral tests, and the lower bound applies to fixed universal sets of such tests as well. The mathematical proofs of Theorems~\ref{thm:main}--\ref{thm:net} themselves require only Assumption S.
+
+\section{Interpretation, limitations, and further questions}
+\paragraph{Tensor-power interpretation.} Let $T_\oplus=\bigoplus_i T_i$ be a fixed heterogeneous batch, with $S=\sum_i R_i$. At tensor-power depth $q$, the workload $T_\oplus^{\otimes q}$ decomposes into all ordered products of $q$ members. The independent-rate benchmark $S^q$ charges the product of individual asymptotic ranks for every such ordered product. The best joint rank has the exponential rate $R_\oplus$:
+\[
+ \lim_{q\to\infty}\left(\frac{S^q}{\mathrm R_F(T_\oplus^{\otimes q})}\right)^{1/q}=G.
+\]
+The lower construction therefore gives a multiplicatively growing separation at rate $\Theta(\log N)$ per tensor-power level. This benchmark is deliberately not the sum of the optimal ranks of each ordered product, since an individual heterogeneous tensor product can itself enjoy an asymptotic saving. Neither a one-shot $\Theta(\log N)$ speedup nor a bound on ordinary addition counts follows automatically.
+
+\paragraph{What is new relative to the inspected inputs.} The December 1 exact sum formula already characterizes when nondegenerate shapes have additive asymptotic rank. The present work gives a sharp quantitative law for how badly additivity can fail, an explicit equal-rate family attaining it, a universal approximation net and a matching size lower bound. The key strengthening beyond the formula is the exact quadratic loss in the reciprocal-arm coordinates and the log-sum-exp tangent argument. An external related-work search located Strassen-calculus and asymptotic-spectrum surveys \cite{survey,speedup}; no matching quantitative law was located in this limited search. Priority is not established by this search.
+
+\paragraph{Scope.} The new arguments are elementary, self-contained deductions from the stated input. They have not been formalized in Lean, independently refereed, or used to produce concrete near-optimal matrix multiplication circuits. The input comes from the supplied theorem catalog and is treated as true per the task. Numerical checks of identities and sample nets are included in the archive solely as regression checks, not as a substitute for proofs. All constants here are intentionally conservative.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Determine the leading constant in the maximum amortization ratio as $L\to\infty$. This is a weighted covering/packing problem for the local quadratic loss on the two-dimensional simplex, with degeneracy near its edges.
+\item Characterize the asymptotically optimal distribution of shapes, including possible concentration on the boundary. Does an equilibrium measure determined by the quadratic form in \eqref{eq:loss} attain the leading constant?
+\item Develop faster \emph{adaptive} approximation algorithms for a single batch. The universal-net lower bound does not constrain such algorithms; convex maximization of this special log-sum-exp objective might permit a more efficient deterministic search.
+\item Translate the rank savings into explicit, size-uniform bilinear circuits with controlled additions and coefficients. Quantify the required tensor-power depth and the overhead in constructive spectral duality.
+\item Generalize the argument to other tensor families with a finite-dimensional smooth spectral hull. The combination of a uniform quadratic loss and $d$-dimensional packing suggests $L^{d/2}$ amortization in favorable cases; this is a research direction, not a theorem about general tensors.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{sumformula} ProveIt theorem catalog, \emph{The exact asymptotic sum formula for matrix multiplication}, research package dated December 1, 2026, especially Theorems 1.1--1.3 and Corollary 1.4. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula}{Package and source}. Manuscript blob: \texttt{7fab5eef0c437e5b5d4e0fdb051f63b4f440f40c}.
+\bibitem{scope} OpenAI, \emph{Matrix multiplication with exponent at most 9/4}, Lean scope note and exact rectangular exponent comparator. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/107.md}{Pinned scope note}; \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{Comparator statement}.
+\bibitem{geometry} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Pinned source}.
+\bibitem{ninefourths} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{Pinned source}. The square theorem alone is insufficient for the present analysis.
+\bibitem{survey} A. Wigderson and J. Zuiddam, \emph{Asymptotic spectra: Theory, applications, and extensions}, Bull. Amer. Math. Soc. 63 (2026), 199--331. \href{https://doi.org/10.1090/bull/1880}{doi:10.1090/bull/1880}.
+\bibitem{speedup} \emph{Asymptotic Rank Speedup Theorems, Revisited}, CCC 2026, LIPIcs 383, Article 36; see section 4 on Strassen calculus. \href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.36/LIPIcs.CCC.2026.36.html}{Article}.
+\end{thebibliography}
+\end{document}

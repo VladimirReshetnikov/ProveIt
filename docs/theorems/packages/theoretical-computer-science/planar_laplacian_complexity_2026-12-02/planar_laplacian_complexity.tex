@@ -1,0 +1,655 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,array,graphicx,xcolor,enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=teal!60!black,urlcolor=blue!50!black,breaklinks=true]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={A sharp 9/8 exponent for planar shifted Laplacians},pdfauthor={Research derivation prepared for Vladimir Reshetnikov},pdfsubject={Conditional exact arithmetic complexity; positive planar Laplacians, local covariance, and rooted forests}}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Planar shifted Laplacians}
+\fancyhead[R]{\small Exact arithmetic complexity}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Q}{\mathbb Q}
+\newcommand{\brank}{\underline{\mathrm R}}
+\newcommand{\MM}{\mathrm{MM}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf1}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\pin}{\texttt{f3da832e0404a3b6837e250fd8da5c72b7e2627b}}
+\title{A sharp $9/8$ exponent for planar shifted Laplacians\\[0.5em]
+\large Exact determinants, local Gaussian covariance,\\and rooted-forest statistics with positive bounded weights}
+\author{Research derivation prepared for Vladimir Reshetnikov}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the matrix-multiplication theorem recorded in the supplied ProveIt
+catalog, we determine the exact arithmetic exponent of a highly restricted
+planar determinant problem. An explicit simple connected planar graph
+$H_r$ has $N_r=(2r+1)(4r+1)$ vertices and maximum degree four. Every edge
+has an independent conductance $c_e\in(1,2)$, and the matrix is
+$Q_r=I+\eta L_{H_r}(c)$ for any fixed $\eta>0$. Every such matrix has at
+most five nonzero entries per row and spectrum in $[1,1+16\eta]$.
+Writing $m=\lfloor4r/3\rfloor$, any rational circuit for the single scalar
+$\det Q_r$ uses at least $(m^{9/4}-2)/6$ nonscalar multiplication or
+division gates, even with free affine operations and arbitrary constants.
+Planar nested dissection supplies an $O_\eps(N_r^{9/8+\eps})$ upper bound
+for every $\eps>0$.
+
+The new transfer uses the invertible differential of a classical circular
+planar electrical-response map. Two copies with cancelling signed
+conductances expose an arbitrary dense symmetric inverse in the normalized
+gradient of the full fixed-mass determinant. The signs occur only in the
+algebraic proof; all promised inputs have positive bounded conductances.
+We also obtain the same exact exponent for all original-edge difference
+variances, all local covariance data, and all rooted-forest edge-inclusion
+probabilities. A deterministic local power-series algorithm approximates
+these variances and the normalized log determinant in
+$O_\eta(N_r(1+\log(1/\eps))^3)$ arithmetic operations. The proof is
+accompanied by independent exact-rational checks, an explicit reference
+implementation, a dependency ledger, and a comparison with existing planar
+perfect-matching hardness.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Results and their scope}\label{sec:results}
+
+Planarity, sparsity, and good conditioning are useful sources of structure
+in numerical linear algebra. This paper shows that their simultaneous
+presence still permits an exact superlinear arithmetic barrier for a
+single determinant. More precisely, the planar separator exponent is
+attained by positive weighted graph Laplacians with a fixed identity shift.
+The proof extends the catalog's sparse Gaussian determinant argument to a
+planar family, using an electrical inverse-problem theorem to supply the
+missing dense degrees of freedom.
+
+\subsection{The imported premise}
+
+We use the following two statements exactly as recorded in the supplied
+catalog's web entry 379.6~\cite{CatalogMM}:
+\begin{equation}\label{eq:import}
+ \brank_{\C}(\MM_m)\ge m^{9/4}\quad(m\ge2),
+ \qquad \omega_F=9/4\quad\text{over every field }F.
+\end{equation}
+Here $\MM_m$ is the tensor of the bilinear map $(A,B)\mapsto AB$ on
+$m\times m$ matrices, and geometric border rank is the minimum rank
+allowed after taking a limit. The upper-bound meaning of $\omega_F=9/4$
+is that, for every fixed $\delta>0$, multiplication uses
+$O_\delta(m^{9/4+\delta})$ field operations. The lower bound for $m=1$
+is the elementary rank-one fact.
+
+The numerical exponent $9/8$ in our results is conditional on
+\eqref{eq:import}, taken as correct as requested. The main transfer
+inequalities to matrix-multiplication border rank are proved here and do
+not assume that numerical exponent. Classical electrical response and
+nested dissection are separate published inputs~\cite{CM,CIM,AY}.
+
+\subsection{Computational model}
+
+A rational arithmetic circuit has real scalar inputs and constants and
+uses addition, subtraction, multiplication, and division by a nonzero
+rational function. Its output must equal the target on its promised open
+input domain. The \emph{nonlinear cost} counts multiplications with two
+nonconstant operands and divisions with nonconstant denominator; arbitrary
+affine maps are free. An upper bound on \emph{total cost} counts all scalar
+arithmetic operations. A nonlinear lower bound is therefore also a lower
+bound on total arithmetic cost.
+
+This strong lower-bound model is useful here: a fixed, possibly dense
+linear change of input coordinates may be used in a reduction without
+incurring extra nonlinear gates. We do not claim that evaluating that
+change is a fast practical algorithm. The lower bounds also apply to
+bounded-length deterministic algebraic computation trees with rational
+operations and comparisons: one of the finitely many execution paths is
+valid on a nonempty open subset, and the circuit argument applies to
+that path. They do not assert bit-complexity lower bounds or bounds for
+arbitrary smooth or transcendental primitive operations.
+
+\subsection{A sharp determinant theorem}
+
+For an undirected graph $H$, put
+\[
+ L_H(c)=\sum_{e=uv\in E(H)}c_e b_e b_e^{\mathsf T},
+ \qquad b_e=e_u-e_v.
+\]
+The explicit graph $H_r$ in Section~\ref{sec:graph} consists of two
+standard circular planar networks glued along their boundary vertices.
+
+\begin{theorem}[Exact planar determinant exponent]\label{thm:main}
+For $r\ge1$, let
+\[
+ b=4r+1,\quad N_r=(2r+1)(4r+1),\quad E_r=4r(4r+1),
+ \quad m=\lfloor4r/3\rfloor.
+\]
+The graph $H_r$ is simple, connected, planar, and of maximum degree at most
+four. Fix $\eta>0$ and let
+\[
+ Q_r(c)=I_{N_r}+\eta L_{H_r}(c),\qquad c\in(1,2)^{E_r}.
+\]
+Then $I\preceq Q_r(c)\preceq(1+16\eta)I$. If a rational circuit of
+nonlinear cost $s$ computes $\det Q_r$ on any nonempty open subset of this
+box, then
+\begin{equation}\label{eq:main-transfer}
+ \brank_{\C}(\MM_m)\le6s+2.
+\end{equation}
+Under \eqref{eq:import},
+\begin{equation}\label{eq:main-lower}
+ s\ge\left\lceil\frac{m^{9/4}-2}{6}\right\rceil
+ =\Omega(N_r^{9/8}).
+\end{equation}
+For every fixed $\eps>0$, the determinant can be computed in
+$O_\eps(N_r^{9/8+\eps})$ total arithmetic operations. Its exact
+arithmetic exponent is consequently $9/8$.
+\end{theorem}
+
+The exponent is an infimum: we prove the displayed lower bound and an
+upper bound for every fixed positive $\eps$. We do not replace these
+statements by an unproved uniform $O(N^{9/8})$ bound.
+
+For any prescribed $\kappa>1$, choosing
+$0<\eta\le(\kappa-1)/16$ makes the condition number at most $\kappa$ at
+every input and every size. In fact $\norm{Q_r-I}_2\le16\eta$. No
+small eigenvalues or large input conductances are present in the promised
+instances. Since the argument starts with an open-set identity, the same
+lower bound holds after restricting conductances to any smaller nonempty
+open box.
+
+\subsection{Local statistics and a different approximation scale}
+
+Define the edge difference variance and edge-inclusion probability by
+\begin{equation}\label{eq:rp}
+ R_e(c)=b_e^{\mathsf T}Q_r(c)^{-1}b_e,
+ \qquad p_e(c)=\eta c_e R_e(c).
+\end{equation}
+The interpretation of $p_e$ as a rooted-forest probability is proved in
+Section~\ref{sec:forest}.
+
+\begin{theorem}[Exact local observables]\label{thm:observables}
+A rational circuit of nonlinear cost $s$ computing any one of the
+following complete outputs on the promised box satisfies
+$\brank_{\C}(\MM_m)\le2s$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+ \item $(R_e)_{e\in E(H_r)}$;
+ \item all diagonal entries of $Q_r^{-1}$ together with all entries
+ $(Q_r^{-1})_{uv}$ for $uv\in E(H_r)$;
+ \item $(p_e)_{e\in E(H_r)}$.
+\end{enumerate}
+Under \eqref{eq:import}, each task has exact arithmetic exponent $9/8$:
+its nonlinear cost is at least $\lceil m^{9/4}/2\rceil$, and its total
+cost is $O_\eps(N_r^{9/8+\eps})$ for every $\eps>0$.
+\end{theorem}
+
+Each output above has only $O(N_r)$ entries. The claim concerns the
+complete indicated vector; it does not assert the same lower bound for
+one prescribed edge or provide the full $N_r\times N_r$ inverse within
+this complexity.
+
+\begin{theorem}[Deterministic fixed-accuracy counterpart]\label{thm:approx}
+For fixed $\eta>0$ and $0<\eps<1/2$, all edge variances $R_e$ and the
+normalized log determinant
+\[
+ \mathcal F_r(c)=N_r^{-1}\log\det Q_r(c)
+\]
+can be approximated to additive error at most $\eps$ in
+\[
+ O_\eta\!\left(N_r(1+\log(1/\eps))^3\right)
+\]
+deterministic arithmetic operations. The same bound applies to all local
+covariance entries and, after adjusting an $\eta$-dependent constant, to
+all $p_e$. Rational output is possible for rational input and rational
+$\eta$.
+\end{theorem}
+
+Thus fixed additive accuracy has linear cost on this family. For the
+determinant, the approximation target in this theorem is the log
+determinant \emph{per vertex}; an additive error $\eps$ there permits a
+factor $\exp(N_r\eps)$ in the determinant and is not a fixed relative
+determinant-error guarantee.
+
+\section{The explicit planar graph}\label{sec:graph}
+\input{sections/graph.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\textwidth]{figures/doubled_planar_network.pdf}
+\caption{An exact planar drawing of $H_2$. Blue and teal are the two disk
+interiors; the nine gold vertices are the identified boundary. The graph
+has $45$ vertices and $72$ edges. Its concentric representation also
+exhibits its two-dimensional local geometry.}
+\label{fig:graph}
+\end{figure}
+
+There is also a useful cylindrical coordinate description. Take levels
+$i=-r,\ldots,r$ and positions $j\in\mathbb Z/b\mathbb Z$. Join
+$(i,j)$ to $(i+1,j)$ at every consecutive pair of levels, and join
+$(i,j)$ to $(i,j+1)$ on every level except $i=0$. The central level is
+the shared boundary. This is the same graph, up to reversing the radial
+order on one disk. In these coordinates every ball of graph radius $K$
+contains at most $(2K+1)^2$ vertices, a fact used in the approximation
+theorem.
+
+\section{Electrical response transfers dense complexity}\label{sec:proof}
+\input{sections/response_proof.tex}
+
+\begin{remark}[A general transfer theorem]\label{rem:general}
+The proof uses the standard ring only to obtain an invertible response
+differential with $O(b^2)$ vertices and bounded degree. More generally,
+take a connected disk network with $b$ boundary vertices and positive
+base conductances at which the response differential surjects onto
+$\mathcal S_b^0$. A linear right inverse supplies $\ell$, and the same
+two-copy argument gives
+$\brank(\MM_{\lfloor(b-1)/3\rfloor})\le6s+2$ for its full fixed-mass
+determinant. Planarity of the double follows from the disk embedding.
+This transfer statement is independent of the numerical value in
+\eqref{eq:import}.
+\end{remark}
+
+\clearpage
+\section{The matching arithmetic upper bound}\label{sec:upper}
+
+The upper bound uses only the upper half of \eqref{eq:import} and
+classical planar elimination. We supply both the general theorem that
+justifies it and the size calculation for the present geometry.
+
+\begin{lemma}[Planar positive-definite elimination]\label{lem:upper}
+Let $Q$ be a positive-definite symmetric matrix whose graph is planar
+and of bounded degree. If $N$ is its order and square multiplication has
+cost $O_\delta(k^{9/4+\delta})$, then its determinant has total arithmetic
+cost $O_\eps(N^{9/8+\eps})$ for every fixed $\eps>0$.
+The same bound computes all diagonal inverse entries and all inverse
+entries on original edges.
+\end{lemma}
+\begin{proof}
+Planar separator trees can be constructed in $O(N\log N)$ time.
+Alon--Yuster~\cite[Lemma~2.15]{AY}, in their formulation of generalized
+nested dissection, gives $LDL^{\mathsf T}$ factorization in
+$O(N^{\omega\beta})$ arithmetic operations for a pivoting-free
+bounded-degree matrix with the required weak separator tree. For
+planarity $\beta=1/2$. Use any implemented square multiplication
+exponent $9/4+2\eps$. Positive definiteness makes every principal pivot
+and every Schur complement nonsingular; only rational arithmetic, with
+no square roots, is needed. Multiplying the diagonal of $D$ costs
+$O(N)$ more operations.
+
+To obtain the inverse entries, regard the diagonal entries $q_{vv}$ and
+the symmetric entries $q_{uv}=q_{vu}$ on original edges as independent
+parameters of the determinant algorithm. Ordinary reverse
+differentiation has constant-factor total cost. Jacobi's formula gives
+\[
+ \frac{\partial_{q_{vv}}\det Q}{\det Q}=(Q^{-1})_{vv},\qquad
+ \frac{\partial_{q_{uv}}\det Q}{\det Q}=2(Q^{-1})_{uv}
+ \quad(u\ne v).
+\]
+There are $O(N)$ normalizations and final scalar multiplications.
+Positive definiteness makes every denominator valid in a neighborhood
+of the given matrix. These independent parameters are an auxiliary
+device for differentiating the upper-bound circuit; its inputs may
+then be specialized to the matrices $Q_r(c)$ with fixed unit masses.
+\end{proof}
+
+For $H_r$, opening one meridian of the cylinder exposes a rectangular
+mesh of bounded aspect ratio, retaining $O(r)$ meridian vertices until
+the end. Recursively dissecting rectangles gives $O(4^\ell)$ fronts of
+order $O(r/2^\ell)$ at depth $\ell$. Their dense elimination costs sum to
+\[
+ O_\delta\!\left(r^{9/4+\delta}
+  \sum_{\ell\ge0}2^{-(1/4+\delta)\ell}\right)
+ =O_\delta(r^{9/4+\delta}).
+\]
+The final meridian front has order $O(r)$ and the same upper bound.
+Since $N_r=\Theta(r^2)$, this agrees with Lemma~\ref{lem:upper}.
+The cited general theorem handles all separator bookkeeping; the
+geometric calculation explains why the dense order is $\sqrt{N_r}$.
+
+\section{Local Gaussian data and rooted forests}\label{sec:forest}
+
+\subsection{All edge variances already contain the dense inverse}
+
+For a centered Gaussian with precision $Q_r$, the covariance is
+$Q_r^{-1}$ and
+\[
+ \operatorname{Var}(X_u-X_v)=R_{uv}.
+\]
+The integral of $\exp(-x^{\mathsf T}Q_rx/2)$ is
+$(2\pi)^{N_r/2}/\sqrt{\det Q_r}$. Our rational normalization quantity is
+$\det Q_r$, equivalently the squared reciprocal of that integral up to
+its known constant. An exact square root is not treated as a rational
+circuit operation.
+
+Let $L_\ell$ denote the matrix of the fixed lift $\ell$ in independent
+symmetric coordinates. Under the signed specialization in
+\eqref{eq:planar-specialization}, differentiation gives exactly
+\begin{equation}\label{eq:variance-lift}
+ \nabla_Y\log F_t(Y)=L_\ell^{\mathsf T} R_t^+(Y),
+\end{equation}
+where $R_t^+$ lists the edge variances in the first disk. The factor
+$\eta$ from Jacobi's formula cancels the $\eta^{-1}$ in the input map.
+A circuit already producing every $R_e$ therefore produces the dense
+normalized-gradient limit through free affine maps, without a reverse
+sweep. The mixed-derivative lemma gives
+$\brank(\MM_m)\le2s$. Diagonal and original-edge covariance entries give
+every $R_e$ by a free linear combination, so they satisfy the same bound.
+Lemma~\ref{lem:upper} supplies the matching upper exponents.
+
+\subsection{The determinant counts positively weighted rooted forests}
+
+A \emph{rooted spanning forest} is an acyclic spanning subgraph with
+one chosen root in every connected component. Let
+\begin{equation}\label{eq:forest-sum}
+ Z_{\rm forest}(c)
+ =\sum_{F\text{ spanning forest}}
+       \eta^{|E(F)|}\prod_{e\in E(F)}c_e
+       \prod_{C\in\operatorname{comp}(F)}|V(C)|.
+\end{equation}
+The final product counts the root choices, including the unique root
+choice of an isolated vertex.
+
+\begin{proposition}[Exact forest identity]\label{prop:forest}
+For every finite graph and every positive conductance vector,
+\[
+ Z_{\rm forest}(c)=\det(I+\eta L(c)).
+\]
+If a rooted forest is sampled with probability proportional to its edge
+weight, its edge-inclusion probability is $p_e=\eta c_e R_e$.
+\end{proposition}
+\begin{proof}
+Choose an oriented incidence matrix $B$. Cauchy--Binet applied to
+$[I\ B\diag(\sqrt{\eta c})]$ gives a sum over edge selections and
+complementary identity columns. Equivalently one can use its polynomial
+version without square roots. If a selected edge set contains a cycle,
+the incidence columns are dependent and its contribution is zero. For
+a forest, a square minor formed with complementary identity columns has
+determinant $\pm1$ exactly when one identity column is selected for each
+tree component. Successively remove leaves to verify this determinant
+statement. Thus its squared determinant is one, the number of possible
+root sets is $\prod_C|V(C)|$, and its weight is
+$\eta^{|E(F)|}\prod_{e\in E(F)}c_e$. Summing proves the identity.
+
+The polynomial is multiaffine in each conductance. Multiplying its
+$c_e$ derivative by $c_e$ keeps exactly the terms using $e$. Dividing
+by the positive total gives the inclusion probability. Jacobi's
+determinant derivative yields $\partial_{c_e}\log Z=\eta R_e$.
+\end{proof}
+
+Consequently Theorem~\ref{thm:main} also determines the exact exponent
+of a positive rooted-forest partition function on a planar degree-four
+graph, even for arbitrarily small fixed fugacity $\eta$.
+
+\subsection{A direct lower bound for every inclusion probability}
+
+It would suffice asymptotically to divide $p_e$ by $\eta c_e$, but a
+limit gives the stronger finite bound stated in
+Theorem~\ref{thm:observables}. Since the response base is $c_0=\one$,
+\[
+ t\,p_t^+(Y)=(\one+tL_\ell Y)\odot R_t^+(Y),
+\]
+where $\odot$ is coordinatewise multiplication. The inverse of the full
+specialized matrix extends analytically to $t=0$ near the dense base
+$Z=I$. To see this, the inverse of its combined interior block is
+analytic and $O(t)$; multiplication by the boundary-interior coupling
+removes that factor $t$ and leaves an analytic bounded matrix. The
+boundary Schur complement is analytic with an invertible limit.
+The block-inverse formula therefore proves the assertion for every
+block of $Q_t^{-1}$. In particular $R_t^+$ and all its fixed-order
+$Y$ derivatives are bounded there.
+
+It follows that
+\[
+ L_\ell^{\mathsf T}(t p_t^+)-L_\ell^{\mathsf T}R_t^+
+ =tL_\ell^{\mathsf T}\diag(L_\ell Y)R_t^+
+ \longrightarrow0
+\]
+with all mixed derivatives used in the proof. Multiplication of the
+output by the scalar $t$ is free at each fixed $t$. Thus a circuit for
+the complete probability vector has the same dense inverse limit, and
+its nonlinear cost $s$ satisfies $\brank(\MM_m)\le2s$.
+Generic pole avoidance is exactly as in Section~\ref{sec:proof}.
+The upper bound multiplies $R_e$ by $\eta c_e$ using $O(E_r)$ gates.
+This completes the proof of Theorem~\ref{thm:observables}.
+
+\section{A deterministic local approximation algorithm}\label{sec:approx}
+
+We prove Theorem~\ref{thm:approx} by a convergent matrix power series,
+using the two-dimensional geometry of $H_r$ rather than an approximate
+linear solver.
+
+Set
+\[
+ a=1+8\eta,\qquad \rho=1-a^{-1},\qquad T=I-Q_r/a.
+\]
+Each vertex has weighted degree at most eight. Hence $T$ is entrywise
+nonnegative, symmetric, and has row sum $\rho<1$. Its spectral norm is
+at most $\rho$. Let
+\[
+ C_K=a^{-1}\sum_{k=0}^{K}T^k.
+\]
+The Neumann series gives
+\begin{equation}\label{eq:neumann-error}
+ \norm{Q_r^{-1}-C_K}_2
+ \le\frac{\rho^{K+1}}{a(1-\rho)}=\rho^{K+1}.
+\end{equation}
+Every individual covariance entry has error at most $\rho^{K+1}$.
+For any edge, reconstructing its variance from the same entries of
+$C_K$ has error at most
+$\norm{b_e}_2^2\rho^{K+1}=2\rho^{K+1}$.
+
+The matrix logarithm series also gives
+\[
+ \mathcal F_r=\log a-\sum_{k\ge1}\frac{\tr(T^k)}{N_r k}.
+\]
+Since $T$ is nonnegative, $\tr(T^k)\ge0$. Therefore the truncated value
+\[
+ F_K=\log a-\sum_{k=1}^{K}\frac{\tr(T^k)}{N_r k}
+\]
+has the certified error
+\begin{equation}\label{eq:log-error}
+ 0\le F_K-\mathcal F_r
+ \le\frac{\rho^{K+1}}{(K+1)(1-\rho)}
+ =\frac{a\rho^{K+1}}{K+1}.
+\end{equation}
+Choosing $K=O_\eta(1+\log(1/\eps))$ makes the required errors at most
+$\eps$, with a small additional error budget for the scalar $\log a$.
+
+For each vertex $v$, compute $T^k e_v$ successively. The vector after
+$k$ steps is supported in the graph-radius-$k$ ball, which has at most
+$(2k+1)^2$ vertices. A sparse multiplication has $O((k+1)^2)$ arithmetic
+work, and the sum over $k\le K$ is $O((K+1)^3)$. Retain the coefficient
+at $v$ for the trace and the coefficients at $v$ and its original
+neighbors for the local covariance entries. Repeating this at all
+$N_r$ vertices proves the total complexity. Deterministic local arrays
+indexed by cylindrical coordinates avoid any hash-table assumption.
+When a circular coordinate wraps, use its canonical residue; once the
+radius reaches the circumference, store each vertex only once. The
+bound on the number of stored vertices still holds.
+
+When restricting a vector to a local window, keep the diagonal entries
+of the \emph{original} matrix $T$. Recomputing Laplacian degrees in the
+induced window would change the operator and invalidate the power
+series. This detail is implemented in the reference code.
+
+For rational input and rational $\eta$, $C_K$ and every trace sum are
+rational. To approximate the remaining scalar $\log a$ without adding
+a logarithm primitive, use
+\[
+ \log a=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1},
+ \qquad z=\frac{a-1}{a+1}\in(0,1).
+\]
+The tail after $j=J$ is at most
+$2z^{2J+3}/((2J+3)(1-z^2))$. Since $\eta$ is fixed, this needs only
+$O_\eta(1+\log(1/\eps))$ additional arithmetic operations. Multiplying
+an approximate $R_e$ by $\eta c_e\le2\eta$ gives the stated probability
+approximation after changing the accuracy constant.
+
+\section{Novelty, dependencies, and verification}\label{sec:audit}
+
+\subsection{What is new in this derivation}
+
+The supplied collection already contains a sharp $9/8$ sparse Gaussian
+determinant construction~\cite{SparseCatalog}. Its graph is a
+bounded-degree expansion of a complete tripartite graph by incidence
+trees. Contracting those trees recovers a nonplanar graph for sufficiently
+large sizes, so that construction does not establish the planar theorem.
+We reuse and credit its normalized reverse differentiation, mixed-tensor
+lemma, and border-rank regularization. Our new ingredient is the planar
+electrical-response realization, including the fixed interior mass
+correction $B_0=I+2K$ and the translation that recovers a completely
+general dense symmetric inverse.
+
+There is also close external prior work. Curticapean and
+Wang~\cite{CW} prove that planar perfect-matching counting has arithmetic
+exponent $\omega/2$, including a reduction from dense determinants to
+signed weighted grid matching polynomials. That result already explains
+a planar $\omega/2$ barrier. The new scope proved here is the simultaneous
+combination of a full determinant of $I+\eta L$, fixed unit masses,
+strictly positive independent bounded conductances, maximum degree
+four, and arbitrary uniform conditioning, together with local Gaussian
+and rooted-forest statistics. We do not claim the first planar
+determinant-related problem with exponent $\omega/2$.
+
+Our literature and catalog screen found no duplicate of this combined
+theorem or of its fixed-mass response transfer. This is a documented
+novelty candidate, not a proof of exhaustive historical priority.
+The paper establishes the mathematical implication under the user's
+accepted catalog premise; it does not independently certify that
+upstream premise.
+
+\subsection{Dependency ledger}
+
+\begin{center}
+\small
+\begin{tabular}{p{0.34\textwidth}p{0.55\textwidth}}
+\toprule
+Input or contribution & Exact use \\
+\midrule
+Catalog entry 379.6~\cite{CatalogMM} & Border-rank lower $m^{9/4}$ and
+square multiplication upper exponent $9/4$; assumed as requested. \\
+Curtis--Morrow and Curtis--Ingerman--Morrow~\cite{CM,CIM} & Invertible
+response differential of the standard circular planar network. \\
+Generalized nested dissection~\cite{AY} & Exact planar SPD factorization
+with exponent half the square-multiplication exponent. \\
+Catalog sparse Gaussian paper~\cite{SparseCatalog} & Reused circuit
+lemmas, re-proved in this paper. \\
+This paper & Fixed-mass planar response cancellation; scalar and local
+observable transfer; forest probability limit; local approximation proof. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only the small collection of source statements in this table is used.
+Other extraordinary results in the repository are unnecessary for this
+proof. The archive's source ledger records the inspected paths, immutable
+commit, and retrieval hashes. The ProveIt snapshot is \pin.
+
+\subsection{Independent finite checks}
+
+The archive contains three independently structured verification
+programs and their outputs. They check:
+\begin{enumerate}[leftmargin=2em]
+ \item the response Jacobian for $r=1$ and $r=2$, of orders $10$ and $36$;
+ exact rational entries have full-rank certificates modulo the prime
+ $1{,}000{,}003$, with all denominators invertible modulo that prime;
+ \item the response derivative in every one of the $46$ edge directions,
+ compared with direct Schur-complement differentiation;
+ \item the fixed-mass Schur identity and determinant factorization at
+ three rational specialization parameters, the rational dense
+ translation, and normalized-gradient convergence;
+ \item a separate exact-rational computation of the mixed normalized
+ derivative, tending to the predicted coefficient $2$;
+ \item exhaustive rooted-forest enumeration on $H_1$, compared with its
+ exact determinant and edge probability;
+ \item deterministic local approximations, checked against dense
+ reference values and the proved error bounds, and exact block-matrix
+ multiplication extraction.
+\end{enumerate}
+
+For example, the independent mixed coefficient is approximately
+$2.1160428574$, $2.0104719049$, and $2.0010360285$ at
+$t=10^{-3},10^{-4},10^{-5}$, respectively. Its limiting value $2$ is
+proved analytically; finite computations are consistency checks.
+No Lean or Rocq formalization is claimed. The archive includes a
+formalization map identifying the classical inputs and the finite
+matrix identities that could be formalized separately.
+
+\appendix
+\section{Reproducing the artifacts}\label{app:reproduce}
+
+The main source is \texttt{planar\_laplacian\_complexity.tex}, with two
+included proof sections in \texttt{sections/}. Run
+\texttt{python3 build.py} from the archive root to compile the PDF.
+Run \texttt{python3 verify\_all.py} to recompute the verification
+artifacts. The reference arithmetic uses Python, SymPy, NumPy, and
+mpmath; Matplotlib is needed only to regenerate the figure.
+
+The reference determinant implementation uses ordinary exact
+elimination, and the approximation implementation uses the local
+power-series algorithm. These transparent programs verify the claimed
+identities and error certificates; they are not implementations or
+performance demonstrations of the imported asymptotically fast
+matrix-multiplication routine.
+
+\begin{thebibliography}{9}
+\bibitem{CatalogMM}
+ProveIt theorem catalog, web entry 379.6,
+\emph{The matrix multiplication exponent is nine fourths},
+Theorem \texttt{thm:square} and Corollary \texttt{cor:tight}.
+Repository snapshot December 2, 2026, commit \pin.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md}{Immutable catalog source}.
+The catalog links the OpenAI manuscript at commit
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+
+\bibitem{SparseCatalog}
+ProveIt research package \texttt{sparse\_gaussian\_9\_8},
+\emph{The exact $9/8$ exponent for sparse Gaussian determinants},
+December 1, 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex}{Immutable paper source}.
+
+\bibitem{CM}
+E. B. Curtis and J. A. Morrow,
+\emph{Inverse Problems for Electrical Networks}, World Scientific, 2000.
+Section 2.5 and Theorem 4.6 / Corollary 4.7 in the
+\href{https://sites.math.washington.edu/~curtis/book.pdf}{author-hosted text}.
+
+\bibitem{CIM}
+E. B. Curtis, D. Ingerman, and J. A. Morrow,
+\emph{Circular planar graphs and resistor networks},
+Linear Algebra and its Applications 283 (1998), 115--150.
+\href{https://doi.org/10.1016/S0024-3795(98)10087-3}{DOI: 10.1016/S0024-3795(98)10087-3}.
+Theorem 4; \href{https://sites.math.washington.edu/~curtis/cim.pdf}{author-hosted PDF}.
+
+\bibitem{AY}
+N. Alon and R. Yuster,
+\emph{Matrix sparsification and nested dissection over arbitrary fields},
+Journal of the ACM 60(4), Article 25 (2013).
+\href{https://doi.org/10.1145/2505989}{DOI: 10.1145/2505989}.
+Section 2.5, Lemma 2.15;
+\href{https://web.math.princeton.edu/~nalon/PDFS/sparsesystemj.pdf}{author-hosted PDF}.
+
+\bibitem{BS}
+W. Baur and V. Strassen,
+\emph{The complexity of partial derivatives},
+Theoretical Computer Science 22 (1983), 317--330.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{DOI: 10.1016/0304-3975(83)90110-X}.
+
+\bibitem{CW}
+R. Curticapean and J. Wang,
+\emph{Planar Perfect Matching Counting is as Hard as Determinants},
+arXiv:2606.03975, June 2, 2026.
+\href{https://arxiv.org/abs/2606.03975}{arXiv record};
+\href{https://borowiecki.dev/pdf/2606.03975}{paper PDF}.
+\end{thebibliography}
+\end{document}

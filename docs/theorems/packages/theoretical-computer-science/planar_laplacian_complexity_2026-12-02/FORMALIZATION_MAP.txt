@@ -1,0 +1,65 @@
+FORMALIZATION MAP: PLANAR SHIFTED-LAPLACIAN COMPLEXITY
+
+Status: proof outline for future Lean/Rocq work, not compiled formal code.
+No completed mechanized verification is claimed in this archive.
+
+1. Finite graph layer
+   Define H_r on Fin(2r+1) x Fin(4r+1), with adjacent radial levels and
+   circular neighbors except at the middle level. Prove simplicity,
+   connectedness, vertex/edge counts, degree<=4, and the explicit planar
+   embedding. The cylinder coordinate representation bounds balls by
+   (2K+1)^2 without referring to a generic graph drawing.
+
+2. Linear-algebra layer
+   Define the incidence Laplacian over the rationals/reals. Establish
+   positive definiteness of I+eta L, eigenvalue interval [1,1+16 eta],
+   Schur complement and block determinant/inverse identities, the matrix
+   determinant lemma, and derivative of a determinant.
+
+3. Named classical input
+   For the explicit circular network with b=4r+1 terminals, the response
+   differential at unit conductances is an isomorphism onto the symmetric
+   row-sum-zero matrices. This is the classical Curtis-Morrow theorem.
+   It should be imported as a separately named assumption until formalized;
+   finite rank checks at r=1,2 do not discharge this general input.
+
+4. Analytic response cancellation
+   Use Lambda_u(c)=A(c)-E(c)(D(c)+uI)^(-1)E(c)^T. Formalize the analytic
+   extension of [Lambda_t(1+t ell(Y))-Lambda_-t(1)]/t and its value
+   D Lambda(1)[ell(Y)]+2 E0 D0^(-2) E0^T. The fixed-mass correction must
+   be retained. Show normalized derivatives of interior determinants
+   are t times analytic functions, so all required derivatives vanish.
+
+5. Rational circuit layer
+   Define nonlinear multiplicative cost with free affine maps. Prove
+   normalized reverse differentiation cost <=3s+1. Prove mixed bilinear
+   tensor rank <=2q at regular execution points by induction on gates.
+   Use finite-dimensional border-rank closure for nearby regular-point
+   limits; do not assume an arbitrary circuit can be literally evaluated
+   at the signed limiting specialization.
+
+6. Dense tensor extraction
+   Build U=[I;-1^T], G=U^T B0^(-1) U, shift Y=Z-G^(-1). The limiting
+   normalized gradient is that of det Z. In a symmetric three-block path,
+   the AC block of the mixed quadratic inverse coefficient is AB. This
+   is a polynomial matrix identity, independently checked in the code.
+
+7. Named catalog input
+   Geometric border rank of MM_m is at least m^(9/4), and square
+   multiplication has exponent9/4. Keep separate from classical inputs
+   and from the proved transfer inequality. The numerical exponent9/8
+   depends precisely on this input.
+
+8. Upper and approximation layers
+   Import or formalize pivot-free planar nested dissection. Differentiate
+   the determinant algorithm with auxiliary masses to get local inverse
+   entries. For approximation prove T is symmetric, entrywise nonnegative
+   with row sum rho<1; sum Neumann and trace-log series with the explicit
+   tails in the paper. Formalize the local-array iteration with original
+   diagonal entries retained. A rational atanh series handles log(a).
+
+9. Combinatorics
+   Prove the rooted-forest determinant identity by incidence-matrix
+   Cauchy-Binet, then obtain inclusion probabilities by multiaffine
+   differentiation. The direct probability-vector lower bound requires
+   the additional t-scaled analytic inverse limit proved in the paper.

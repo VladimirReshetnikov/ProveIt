@@ -1,0 +1,33 @@
+
+For an integer $r\ge1$, put $b=4r+1$. The disk network $G_r$ has vertices
+$v_{i,j}$, $1\le i\le r$, $j\in\mathbb Z/b\mathbb Z$, and boundary vertices
+$p_j$, $j\in\mathbb Z/b\mathbb Z$. Its edges are
+\[
+ v_{i,j}v_{i,j+1}\quad(1\le i\le r),\qquad
+ v_{i,j}v_{i+1,j}\quad(1\le i<r),\qquad v_{r,j}p_j.
+\]
+Thus $G_r$ has $rb$ interior vertices, $b$ boundary vertices, and $2rb$
+edges. It is the $n=4r+1$ standard network of Curtis--Morrow~\cite[Section~2.5]{CM}.
+The displayed coordinate definition in that source determines the counts;
+its printed vertex-count formula contains a typographical error.
+
+Form $H_r$ from two disjoint copies of $G_r$ by identifying corresponding
+boundary vertices. The two disks can be placed on opposite hemispheres,
+so $H_r$ is planar. It is simple, connected, and has
+\begin{equation}\label{eq:planar-counts}
+ N_r=(2r+1)(4r+1),\qquad E_r=4r(4r+1),\qquad \Delta(H_r)\le4.
+\end{equation}
+The shared boundary vertices have degree two; there is no identification of
+interior vertices. Write $L_{H_r}(c)$ for the weighted Laplacian and fix
+$\eta>0$. All input matrices are
+\begin{equation}\label{eq:planar-input}
+ Q_r(c)=I_{N_r}+\eta L_{H_r}(c),\qquad c\in(1,2)^{E_r}.
+\end{equation}
+Consequently each row has at most five nonzero entries and
+\[
+ I\preceq Q_r(c)\preceq(1+16\eta)I.
+\]
+The bound follows from
+$x^{\mathsf T}L(c)x=\sum_{uv}c_{uv}(x_u-x_v)^2
+\le 2\max_v\sum_{e\ni v}c_e\,\|x\|^2\le16\|x\|^2$.
+

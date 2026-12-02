@@ -1,0 +1,190 @@
+\subsection{The classical response theorem}
+
+
+Order the boundary vertices first, and let the Laplacian of $G_r$ be
+\[
+ L(c)=\begin{pmatrix}A(c)&E(c)\\E(c)^{\mathsf T}&D(c)\end{pmatrix}.
+\]
+For positive conductances the interior Dirichlet block $D(c)$ is positive
+definite. Its boundary response matrix is
+\[
+ \Lambda(c)=A(c)-E(c)D(c)^{-1}E(c)^{\mathsf T}.
+\]
+It is symmetric and annihilates the all-one vector $\mathbf1_b$.
+The vector space
+\[
+ \mathcal S_b^0=\{X=X^{\mathsf T}:X\mathbf1_b=0\}
+\]
+has dimension $b(b-1)/2=2rb$, exactly the number of conductances.
+
+The only electrical inverse-problem input is the following classical fact:
+for the above standard network and every positive conductance vector $c_0$,
+the derivative $D\Lambda(c_0):\mathbb R^{2rb}\to\mathcal S_b^0$ is an
+isomorphism. This is Curtis--Morrow~\cite[Theorem~4.6 and Corollary~4.7]{CM},
+pp.80--81, following their explicit network in Section~2.5. The general diffeomorphism theorem appears in
+Curtis--Ingerman--Morrow~\cite[Theorem~4]{CIM}.
+
+We take $c_0=\mathbf1$. All entries of the derivative and of its inverse
+in rational bases are rational. This follows directly by differentiating
+the displayed Schur complement, whose base matrix has integer entries.
+No efficient evaluation of the inverse response map is assumed or needed.
+
+\subsection{A signed specialization with fixed unit masses}
+
+Set $d=b-1=4r$ and let
+\[
+ U=\begin{pmatrix}I_d\\-\mathbf1_d^{\mathsf T}\end{pmatrix}.
+\]
+Its columns form a rational basis of $\mathbf1_b^\perp$. The map
+$Y\mapsto UYU^{\mathsf T}$ is an isomorphism from symmetric $d\times d$
+matrices onto $\mathcal S_b^0$. By the response theorem there is a fixed
+linear map $\ell$ such that
+\begin{equation}\label{eq:planar-response-lift}
+ D\Lambda(c_0)[\ell(Y)]=UYU^{\mathsf T}.
+\end{equation}
+In the two copies of $G_r$, substitute the conductances
+\begin{equation}\label{eq:planar-specialization}
+ c^+(t,Y)=\eta^{-1}\bigl(t^{-1}c_0+\ell(Y)\bigr),\qquad
+ c^-(t)= -\eta^{-1}t^{-1}c_0.
+\end{equation}
+For each fixed $t\ne0$ these are affine functions of the entries of $Y$.
+They need not be positive. This causes no logical change in the input
+promise: a rational circuit agreeing with the determinant on a real open
+box agrees with that polynomial as a rational-function identity. The
+specialization is used only in this identity and in a rank limit.
+
+Define the response with an interior mass parameter $u$ by
+\[
+ \Lambda_u(c)=A(c)-E(c)(D(c)+uI)^{-1}E(c)^{\mathsf T}.
+\]
+At $(u,c)=(0,c_0)$ it is analytic, and
+\[
+ \left.\frac{\partial\Lambda_u(c_0)}{\partial u}\right|_{u=0}
+ =E_0D_0^{-2}E_0^{\mathsf T}=:K.
+\]
+Here $K\succeq0$ and is rational. Eliminating the two interior vertex sets
+from $Q_r(c^+(t,Y),c^-(t))$ gives the shared-boundary Schur complement
+\begin{align}
+ S_t(Y)
+ &=I_b+t^{-1}\Lambda_t(c_0+t\ell(Y))
+       -t^{-1}\Lambda_{-t}(c_0)\\
+ &=B_0+UYU^{\mathsf T}+O(t),\qquad B_0=I_b+2K\succ0.
+ \label{eq:planar-schur-limit}
+\end{align}
+The $O(t)$ statement is an analytic statement locally in $Y$: every
+fixed-order derivative with respect to $Y$ has the same convergence.
+Indeed the apparent pole cancels after the Taylor expansions
+\[
+ \Lambda_t(c_0+t\ell(Y))=\Lambda_0(c_0)
+   +t\bigl(D\Lambda(c_0)[\ell(Y)]+K\bigr)+O(t^2),
+ \quad
+ \Lambda_{-t}(c_0)=\Lambda_0(c_0)-tK+O(t^2).
+\]
+
+Let $F_t(Y)$ denote the full determinant under the specialization. The two
+interior determinant factors are
+\[
+ P_t^+(Y)=t^{-rb}\det\bigl(D_0+t(D(\ell(Y))+I)\bigr),\qquad
+ P_t^-=(-t^{-1})^{rb}\det(D_0-tI),
+\]
+and
+\[
+ F_t(Y)=P_t^+(Y)P_t^-\det S_t(Y).
+\]
+For every symmetric coordinate $y_j$,
+\[
+ \frac{\partial_{y_j}P_t^+(Y)}{P_t^+(Y)}
+ =t\operatorname{tr}\!\left(
+    (D_0+t(D(\ell(Y))+I))^{-1}D(\ell(E_j))\right)=O(t),
+\]
+locally with all fixed-order $Y$ derivatives. The second factor is
+independent of $Y$. Thus normalization of the gradient removes the
+divergent internal determinant automatically:
+\begin{equation}\label{eq:planar-normalized-limit}
+ \frac{\partial_{y_j}F_t(Y)}{F_t(Y)}
+ \longrightarrow
+ \partial_{y_j}\log\det(B_0+UYU^{\mathsf T}).
+\end{equation}
+The logarithm is merely notation for the rational normalized derivative;
+no logarithm gate is introduced in the lower-bound proof.
+
+Put $G=U^{\mathsf T}B_0^{-1}U\succ0$ and $H=G^{-1}$. The determinant lemma
+gives
+\[
+ \det(B_0+UYU^{\mathsf T})
+  =\det(B_0)\det(G)\det(H+Y).
+\]
+Consequently after the affine translation $Y=Z-H$, the limiting normalized
+gradient is the normalized gradient of $\det Z$. All matrices $U,B_0,G,H$
+and all coefficients of $\ell$ can be chosen rational.
+
+\subsection{Extracting multiplication with constant nonlinear overhead}
+
+Two elementary circuit facts, reused from the catalogued sparse
+Gaussian package~\cite{SparseCatalog} and related to Baur--Strassen~\cite{BS},
+are proved here to make the nonlinear-gate accounting explicit.
+
+\paragraph{Normalized reverse differentiation.}
+If a rational circuit has $s$ nonscalar multiplication/division gates and
+one nonzero output $f$, all normalized partial derivatives
+$f^{-1}\partial_j f$ can be computed with at most $3s+1$ such gates.
+Run the primal circuit, initialize the output adjoint with $1/f$, and run
+the reverse sweep. A multiplication $w=uv$ adds the updates
+$\bar u\mathrel{+}=\bar wv$, $\bar v\mathrel{+}=\bar wu$.
+A division $w=u/v$ uses $a=\bar w/v$ and updates
+$\bar u\mathrel{+}=a$, $\bar v\mathrel{-}=aw$.
+Each nonlinear primal gate therefore requires at most two nonlinear
+reverse gates. Adjoint updates through affine maps are affine and free.
+This also explains why even a dense affine map $\ell$ is harmless here:
+the asserted lower bound grants all affine work for free.
+
+\paragraph{Mixed derivatives and tensor border rank.}
+For a rational circuit with $q$ nonlinear gates and vector output, its
+mixed bilinear derivative in two independent groups of directions has
+tensor border rank at most $2q$, wherever the final output is analytic.
+At a regular execution point, the new mixed terms at a multiplication are
+$u_Av_B+u_Bv_A$, so there are at most two rank-one tensors. For division,
+the new terms can be grouped as
+\[
+ \left(-\frac{u_A}{v_0^2}+\frac{u_0v_A}{v_0^3}\right)v_B
+ +v_A\left(-\frac{u_B}{v_0^2}+\frac{u_0v_B}{v_0^3}\right).
+\]
+Previously produced mixed terms propagate linearly through later gates.
+Each term acquires an output coefficient vector, proving the rank bound.
+For a singular execution point, translate to generic nearby points and
+take a limit. This proves the border-rank statement without assuming that
+an arbitrary presentation of a rational function is regular at the point.
+
+For the planar circuit, apply normalized differentiation after the affine
+specialization, then use \eqref{eq:planar-normalized-limit}. Partition $3m$
+of the $d$ dense indices into three sets $A,B,C$ of size $m$. Let the
+symmetric matrix $Z$ have identity diagonal blocks and variable blocks
+$Z_{AB}=X$, $Z_{BA}=X^{\mathsf T}$, $Z_{BC}=W$,
+$Z_{CB}=W^{\mathsf T}$; set all other off-diagonal blocks to zero.
+For an independent symmetric coordinate $z_{a,c}$ with $a\in A,c\in C$,
+\[
+ \partial_{z_{a,c}}\log\det Z=2(Z^{-1})_{a,c}.
+\]
+The term bilinear in $X$ and $W$ in this vector of outputs is exactly
+$2XW$, since
+$(I+E)^{-1}=I-E+E^2-\cdots$. Scalar multiplication by two does not change
+tensor rank over $\mathbb C$. Hence
+\[
+ \underline R_{\mathbb C}(\mathrm{MM}_m)
+ \le 2(3s+1)=6s+2.
+\]
+
+\paragraph{Specializations that hit an intermediate denominator.}
+Before substitution, the circuit identity holds in the full rational
+function field of the edge variables. If a special substitution makes
+one of its intermediate denominators identically zero, add a generic
+constant direction $\rho v$ to the edge vector. For generic $v$ and
+$\rho\ne0$, all finitely many denominator identities remain nonzero.
+Apply the derivative-rank argument at generic regular points, then let
+$\rho\to0$ and the base point approach its prescribed value. The final
+normalized derivative is analytic there for sufficiently small fixed
+$t\ne0$, because its limiting dense determinant is nonzero near $Z=I$.
+Finally take $t\to0$. Border-rank-at-most-$6s+2$ is a closed condition,
+so successive limits preserve it. This justifies the signed and singular
+specialization while adding no gates to the claimed bound.
+

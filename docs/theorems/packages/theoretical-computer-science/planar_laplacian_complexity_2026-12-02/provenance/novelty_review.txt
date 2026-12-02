@@ -1,0 +1,172 @@
+NOVELTY AND DEPENDENCY REVIEW
+A sharp 9/8 exponent for planar shifted Laplacians
+Prepared 2026-12-02
+
+1. STATUS OF THE RESULT
+
+This archive contains a conditional mathematical derivation. The user
+explicitly asked that claimed results in the supplied ProveIt collection
+be accepted as correct. Accordingly, the numerical exponent 9/8 uses
+two precise upstream consequences: the border-rank inequality
+brank_C(MM_m) >= m^(9/4), and real square-multiplication algorithms of
+cost O_delta(m^(9/4+delta)) for every fixed delta>0. The archive does not
+independently certify the proof of either upstream assertion.
+
+The transfer inequalities themselves are proved in the paper without
+using the numerical value 9/4. For m=floor(4r/3), a determinant circuit of
+nonlinear cost s satisfies brank_C(MM_m)<=6s+2. A circuit producing any
+complete local-observable vector specified in the paper satisfies the
+stronger brank_C(MM_m)<=2s. Classical nested dissection supplies the
+matching upper exponent once the assumed multiplication upper bound is
+inserted. These separate dependency roles are recorded in
+source_manifest.json.
+
+2. PRECISE NEW SCOPE
+
+The new construction is a fixed family H_r of simple connected planar
+graphs, with N_r=(2r+1)(4r+1), E_r=4r(4r+1), and maximum degree four.
+For any fixed eta>0, its input matrix is exactly
+
+    Q_r(c)=I+eta L_Hr(c),        c_e in (1,2) independently.
+
+All vertex masses are fixed at one. Every promised input has spectrum
+in [1,1+16 eta], so an arbitrarily small fixed spectral neighborhood of
+the identity is permitted. The determinant is one scalar output.
+
+The main new proof step is a planar electrical-response transfer. Two
+copies of a classical disk network are glued along their terminals.
+Opposite signed large conductances cancel their leading response only
+inside the algebraic lower-bound argument. Keeping the interior masses
+fixed produces the nontrivial correction B0=I+2P0^T P0. A rational affine
+translation removes this correction in dense symmetric coordinates.
+The normalized gradient of the full determinant then exposes an
+arbitrary dense inverse, while the divergent interior determinant makes
+a vanishing normalized-gradient contribution.
+
+This mechanism provides the restriction that matters: the function whose
+complexity is bounded is a positive, bounded-conductance, fixed-mass
+planar Laplacian determinant. No signed or poorly conditioned matrix is
+part of its promised input domain. Rational-function identity and
+nearby regular centers justify the signed proof specializations.
+
+Further proved consequences concern all original-edge Gaussian
+difference variances, the complete set of diagonal and original-edge
+covariances, and all rooted-forest edge-inclusion probabilities. The
+probability transfer uses scalar rescaling at the degeneration parameter
+and boundedness of the inverse, preserving the finite 2s bound.
+
+3. WHAT THE SUPPLIED REPOSITORY ALREADY CONTAINS
+
+The package sparse_gaussian_9_8 already gives the same numerical exponent
+for a bounded-degree sparse Gaussian determinant family. Its incidence
+tree construction contracts to a complete tripartite graph, so it does
+not supply the present planar family. Its mixed-coefficient tensor
+argument, normalized reverse differentiation, and regular-center
+treatment of intermediate poles are reused and explicitly reproved.
+The present work does not claim those techniques, the exponent in the
+unrestricted sparse class, or the forest determinant identity as new.
+
+The current source copy is pinned to ProveIt commit
+f3da832e0404a3b6837e250fd8da5c72b7e2627b. The older paper itself cites a
+different internal snapshot; the manifest distinguishes these facts.
+
+4. CLOSE EXTERNAL PRIOR WORK
+
+Curticapean and Wang, arXiv:2606.03975, already relate a dense determinant
+to a signed weighted planar grid matching polynomial with quadratic
+size blowup and derive an omega/2 arithmetic barrier. Thus the present
+paper does not claim the first planar determinant-related omega/2
+barrier. Its contribution is the restrictive positive fixed-mass
+Laplacian/Gaussian/forest setting and the response-map transfer described
+above. The matching representation in that paper does not, by itself,
+establish this combined restriction.
+
+Reference: https://borowiecki.dev/pdf/2606.03975
+The inspected PDF is marked arXiv:2606.03975v1, 2 June 2026; see its
+Theorems 1 and 3. This source is a novelty comparison, not an input to the
+new proof.
+
+5. CLASSICAL INPUTS AND NON-NOVEL COMPONENTS
+
+The standard disk network and its invertible response differential are
+classical electrical inverse-problem results of Curtis--Morrow and
+Curtis--Ingerman--Morrow. The fast exact upper bound uses generalized
+nested dissection, in the formulation of Alon--Yuster, Lemma 2.15.
+Constant-factor simultaneous differentiation is classical
+Baur--Strassen theory; the particular normalized 3s+1 estimate is
+spelled out in the paper.
+
+The deterministic approximation companion is proved directly from a
+Neumann series, a trace-log series, and quadratic local volume growth
+of H_r. The new archive does not claim the underlying series identities
+or the general principle of decay/local approximation as discoveries.
+The companion makes the exact-versus-approximate distinction precise
+for this same family: O_eta(N(1+log(1/epsilon))^3) arithmetic work for
+fixed additive accuracy in local data and normalized log determinant.
+
+6. SCREENING PERFORMED
+
+The ProveIt catalog README and complete nontruncated path trees for
+docs/theorems/packages and docs/theorems/web were retrieved. The README
+describes 205 packages; the retrieved trees contain 3,190 and 1,942
+entries respectively. Package titles and relevant theoretical-computer-
+science entries were screened, and selected related papers were read.
+In particular the final proof uses the full catalog statement for web
+entry 379.6 and the existing sparse_gaussian_9_8 paper.
+
+Targeted external queries included:
+
+  "planar" "determinant" "multiplicative complexity"
+  "electrical networks" "matrix multiplication" "lower bound"
+  "planar" "Gaussian" "determinant" "arithmetic complexity"
+  "determinant" "nested dissection" "matrix multiplication" lower bounds
+  "planar" "spanning trees" "matrix multiplication" "lower"
+  "rooted forests" "algebraic complexity"
+
+The close planar perfect-matching predecessor was located and read.
+Primary electrical-network, nested-dissection, and differentiation
+sources were consulted at the theorem locations recorded in the JSON
+ledger. No duplicate of the combined fixed-unit-mass positive planar
+theorem was found in this screening.
+
+This was a targeted review, not an exhaustive reading of all packages,
+all upstream proof files, or all literature. Absence of a search match
+does not establish absolute priority. The defensible status is a proved
+conditional implication and a documented candidate for novelty.
+
+7. REPRODUCIBILITY AND HASH CONVENTIONS
+
+source_manifest.json records immutable GitHub paths, the repository
+commit and tree identifiers, canonical Git blob SHA-1 identifiers,
+canonical text SHA-256 hashes, and hashes of the local retrieval copies.
+The three relevant retrieved text copies acquired one extra final LF
+byte during materialization. Removing exactly that final byte reproduces
+each recorded repository Git blob; this was checked, not assumed.
+
+External PDFs were inspected through the web tool and are cited by
+their bibliographic identifiers and URLs. Complete local byte copies
+were not retained, so no PDF byte hashes are invented. The archive does
+not redistribute those external sources in full.
+
+Independent exact-rational and numerical programs check the response
+Jacobian, affine lifting, fixed-mass Schur formulas, determinant
+factorization, dense-inverse extraction, forest identities, and local
+approximation bounds on finite instances. They support the algebra and
+implementation. They are not proofs of the all-size theorem or tests
+of the asserted matrix-multiplication exponent.
+
+8. CLAIMS DELIBERATELY NOT MADE
+
+- No unconditional proof that the matrix-multiplication exponent is 9/4.
+- No first-ever planar omega/2 barrier or first sparse 9/8 barrier.
+- No lower bound for arbitrary Boolean/bit algorithms or arbitrary
+  smooth/transcendental primitive operations.
+- No same-size bound for one individually selected edge observable.
+- No computation of the full dense N by N inverse within the local-data
+  upper bound.
+- No relative determinant-error guarantee from additive error in the
+  normalized log determinant.
+- No O(N^(9/8)) upper bound with the epsilon loss removed.
+- No practical implementation of the imported fast multiplication
+  backend, no Lean/Rocq formalization, and no independent peer-review or
+  exhaustive historical-priority certification.

@@ -1,0 +1,381 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black,pdftitle={Exact Exponents for Block Tensor Networks and Improved Fine-Grained Bounds},pdfauthor={Research derivation from the ProveIt theorem collection}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\mathsf{c}}
+\newcommand{\om}{\Omega}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\softO}{\widetilde O}
+\title{\vspace{-1em}\bfseries Exact Exponents for Block Tensor Networks\\[.3em]\large and an improved deterministic fine-grained algorithmic bound}
+\author{Research derivation from the ProveIt theorem collection}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Accepting the exact rectangular matrix-multiplication exponent recorded in ProveIt's web catalog, we determine the exact formal arithmetic exponent of every fixed tensor network obtained by gluing bridges, arbitrarily anisotropic cycles, and constant-width-along-each-path multi-theta blocks at single vertices. In fact we prove an unconditional articulation composition law for arbitrary blocks. For a cycle the exponent is the maximum rectangular exponent of two adjacent bond weights and the minimum bond weight. For a multi-theta block, let $A$ be the sum of its path weights and $a$ the largest weight of a path with at least one internal matrix. Its exponent is $A+a^2/(4(A-a))$ if $a\le 2A/3$ and $2a$ otherwise. This is a sharp transition between superlinear and input-linear complexity. The lower bounds hold for unrestricted division-free formal arithmetic circuits, not just contraction orders. The formulas give all environments and directional second derivatives at the same exponent and imply an exact optimality theorem for rectangular matrix chains. Separately, a rational parameter certificate in the Anthropic thin-product reduction gives deterministic Exact Triangle in $O(n^{2.998146})$ word time on polynomially bounded integer weights, improving the catalogued exponent $3-0.00175$. It transfers to 3SUM, min-plus products, APSP, and zero-weight fixed-size cliques. The new deductions are proved here; the imported claims are premises rather than independently verified results.
+\end{abstract}
+
+\section{Scope and imported inputs}\label{sec:scope}
+This note uses the December 1 web catalog and the main package index of ProveIt \cite{catalog,webcatalog}. The two independent parts use different nonclassical inputs. Neither assumes a numerical approximation to an exact computation, nor infers a Turing-machine lower bound from an arithmetic lower bound. We take the claimed catalogued results as true, as requested. All statements below involving their conclusions are conditional on those inputs.
+
+\paragraph{Input M (exact rectangular exponent).}
+For a field $F$, let $\omega_F(a,b,c)$ be the infimum of admissible exponents of exact multiplication of an $\lceil N^a\rceil\times\lceil N^b\rceil$ matrix by an $\lceil N^b\rceil\times\lceil N^c\rceil$ matrix. The formal model uses independent input variables, field constants, and binary $+,-,\times$ gates, each of cost one; correctness is equality of polynomials. Admissibility of $t$ means size $O_{F,a,b,c,\eps}(N^{t+\eps})$ for every $\eps>0$. We use the following claimed identity from OpenAI family 379, specifically the catalog's Lean scope and the declaration \texttt{rectangular\_exponent} \cite{mmcatalog,mmchallenge,mmproof}. For $a,b,c>0$, write their decreasing rearrangement as $x\ge y\ge z$:
+\begin{equation}\label{eq:mm}
+\omega_F(a,b,c)=\om(a,b,c):=x+y+\frac{\bigl(\max\{0,(x+y)z-xy\}\bigr)^2}{4xyz}.
+\end{equation}
+This includes $\omega_F(1,1,1)=9/4$. It is stronger than the rectangular inequalities printed in the family-379.6 manuscript \cite{mmprint}; we use the exact Lean-interface claim, not a deduction from those inequalities. The comparator file is a statement interface containing placeholders; the separately linked implementation gives a proof term for the declaration. We have inspected both files, not rebuilt Lean or audited its transitive imports. The exact formula is the sole nonclassical premise for Sections~\ref{sec:model}--\ref{sec:uniform}.
+
+\paragraph{Input A (thin products and fine-grained reductions).}
+The second part uses AF-F08, AF-F10 and AF-F16--17 in the Anthropic web catalog \cite{anthropic}. We state the exact versions needed in Section~\ref{sec:triangle}. All costs there are deterministic word operations on polynomially bounded integers, in the model of that source. No assumption about the exact matrix multiplication exponent is needed in this part: Strassen's elementary bound suffices for the matrix multiplication overhead.
+
+\paragraph{Exponent convention.}
+For a problem family with fixed structural parameters, its exact exponent is the infimum of nonnegative admissible exponents with arbitrary fixed positive slack. An exact exponent $t$ means an $O_\eps(N^{t+\eps})$ family for every $\eps>0$ and no $O(N^{t-\eps})$ family for any $\eps>0$. It does not assert a bound $O(N^t)$ without slack. For the graph contraction results, $N$ grows, but the graph and all bond weights stay fixed. We do not assume circuit-generation time in the definition. Section~\ref{sec:uniform} explains a uniform upper bound for integer inputs with rational fixed weights.
+
+\section{The contraction problem and general tools}\label{sec:model}
+Let $G=(V,E)$ be a finite connected loopless multigraph. Parallel edges are distinct. Each edge $e$ has a fixed positive real weight $a_e$ and bond dimension $d_e=\lceil N^{a_e}\rceil$. At a vertex $v$ we are given an arbitrary dense tensor $X_v$ with one index of size $d_e$ for each incident edge. All its entries are independent variables, including at articulation vertices: no factorization across blocks is promised. Define the scalar polynomial
+\begin{equation}\label{eq:network}
+ Z_G(X)=\sum_{(i_e)\in\prod_{e\in E}[d_e]}
+       \prod_{v\in V}X_v\bigl((i_e)_{e\ni v}\bigr).
+\end{equation}
+The input length in field elements is $S_G=\sum_v\prod_{e\ni v}d_e=\Theta_G(N^{L_G})$, where
+\begin{equation}\label{eq:L}
+ L_G=\max_{v\in V}\sum_{e\ni v}a_e.
+\end{equation}
+Let $\cost_F(G)$ denote the exact exponent for evaluating \eqref{eq:network} in the formal division-free circuit model. The model includes unrestricted reuse, cancellation, arbitrary field constants and algorithms that do not correspond to contraction orders. If there is just one isolated vertex, the polynomial is one variable and the exponent is zero. We otherwise have the following lower bound.
+
+\begin{lemma}[Input and rounding bounds]\label{lem:input}
+For every field, $\cost_F(G)\ge L_G$. Replacing a fixed finite list of rounded dimensions $\lceil N^a\rceil$, $a>0$, by dimensions within constant multiplicative factors does not change a rectangular multiplication exponent, and $\omega_F$ is coordinatewise nondecreasing.
+\end{lemma}
+\begin{proof}
+Every entry of every tensor occurs in at least one monomial of \eqref{eq:network}: choose that entry's incident indices, then extend to all edges. Different assignments to the edge indices produce different monomials, since an edge index is visible in a vertex coordinate. All coefficients are one, even in positive characteristic. Thus the polynomial depends on every input. A scalar circuit of fan-in two with $s$ arithmetic gates can depend on at most $s+1$ distinct inputs: in the ancestor DAG of its output, counting incoming edges gives at most $2s$ edges, and connectedness gives at least the number of vertices minus one. Constants only strengthen this inequality. It follows that $s\ge S_G-1$.
+
+For the rounding assertion, padding and restriction compare shapes whose dimensions are within constant factors. For an upper bound, change the base scale from $N$ to $\lceil cN\rceil$ with a sufficiently large fixed $c$ to dominate all target dimensions. The reverse comparison is analogous. Coordinatewise monotonicity follows directly by padding. In particular a product of finitely many dimensions of exponents $a_i>0$ has exponent $\sum_i a_i$ and can be used as one matrix dimension.
+\end{proof}
+
+\begin{lemma}[Formal reverse differentiation]\label{lem:AD}
+A division-free circuit of $s$ arithmetic gates for a scalar polynomial $f$ yields a circuit for $f$ and its entire gradient using $O(s+p)$ gates, where $p$ is the number of distinct input variables. It also yields $f$, $\nabla f$, and $\nabla^2f\,h$ at that cost for any additional input vector $h$.
+\end{lemma}
+\begin{proof}
+Evaluate all gates; assign the output adjoint 1 and all other adjoints 0. For $z=u+v$ propagate $\bar z$ to both operands, for $z=u-v$ propagate $\bar z,-\bar z$, and for $z=uv$ propagate $v\bar z,u\bar z$. Each propagation adds to the current adjoint, including both contributions if the operands coincide. Reverse topological order implements the formal chain rule and uses only constantly many operations per gate. Initialization and output bookkeeping can be charged $O(p+s)$. For the Hessian-vector product run the same polynomial operations over $F[t]/(t^2)$, substituting each input $x_i+t h_i$. The coefficient of $t$ in the $i$th adjoint is $\sum_j\partial_i\partial_j f(x)h_j$. Dual-number arithmetic uses a constant number of field operations. The argument is valid in every characteristic and even over commutative rings. This is the classical reverse differentiation principle \cite{baur} with a dual-number extension.
+\end{proof}
+
+\begin{lemma}[Scalar matrix multiplication test]\label{lem:trace}
+The exact exponent of $\sum_{i,j,k}U_{ij}V_{jk}W_{ki}$ with three independent rectangular matrices of dimensions $d_a,d_b,d_c$ is $\omega_F(a,b,c)$, without Input M.
+\end{lemma}
+\begin{proof}
+Matrix multiplication followed by the dot product with $W$ proves the upper bound; the cost of the dot product is at most the matrix multiplication exponent, since all the $d_a d_c$ distinct degree-two output polynomials require distinct arithmetic gates. Similarly the exponent of matrix multiplication dominates the sizes of the two input matrices: every variable influences an output, and every such variable must be used by an arithmetic gate. Hence $a+b,b+c,a+c\le\omega_F(a,b,c)$. A scalar trace circuit, by Lemma~\ref{lem:input} applied to a triangle, has size at least the total number of entries minus one. Its derivative with respect to $W_{ki}$ is exactly $(UV)_{ik}$. Lemma~\ref{lem:AD} therefore gives multiplication with constant-factor overhead. Both directions are formal polynomial identities.
+\end{proof}
+
+\section{Articulation composition: an exact closure law}\label{sec:block}
+We call a list of connected edge-disjoint blocks a \emph{one-vertex gluing} if it is constructed from one connected block by repeatedly attaching a new connected block at exactly one vertex, with all its other vertices new. Blocks may be bridges, ordinary graph blocks, or larger pieces, and a block itself may have articulation vertices. Every connected graph has such a decomposition into its usual bridges and maximal biconnected blocks. The incidence structure of blocks and vertices is a tree after suppressing duplicate incidence labels: more precisely, its bipartite graph has one node for each block and each original vertex, with an edge for every membership; attaching a block adds a star at one existing vertex. This is the only graph property used below.
+
+\begin{theorem}[Exact articulation law]\label{thm:block}
+For any fixed one-vertex gluing of connected blocks $B$, over every field $F$,
+\begin{equation}\label{eq:block}
+ \boxed{\displaystyle\cost_F(G)=\max\left\{L_G,\ \max_B\cost_F(B)\right\}.}
+\end{equation}
+This theorem is independent of Input M. The tensors of the whole graph may couple every incident edge at a gluing vertex arbitrarily.
+\end{theorem}
+\begin{proof}
+The $L_G$ lower bound is Lemma~\ref{lem:input}. For a given block $B$, specialize every tensor outside $B$ to be 1 if all its indices are 1, and 0 otherwise. At every vertex in $B$ put an arbitrary tensor of the smaller block on the slice where all indices of edges outside $B$ are 1, and put 0 on other entries. The full polynomial becomes $Z_B$: every outside edge has its index forced to 1, with exactly one outside assignment. This substitution is only by constants and independent variables, so it gives $\cost_F(G)\ge\cost_F(B)$.
+
+For the reverse inequality root the block--vertex incidence tree at an original vertex $v_0$. Traverse from the leaves toward the root. A child block $B$ attached to its parent vertex $v$ sends a message $M_{B\to v}$ with one index for every edge of $B$ incident to $v$. This is the contraction of that entire branch with $X_v$ omitted, retaining those indices unsummed. At any non-root vertex $u$, after computing all child block messages, form an effective tensor for the parent block $C$:
+\begin{equation}\label{eq:effective}
+ \widehat X_u(i_{C,u})=
+ \sum_{i_{E(u)\setminus E(C)}}X_u(i_{E(u)})
+       \prod_{B\text{ child of }u}M_{B\to u}(i_{B,u}).
+\end{equation}
+The sets of child indices are disjoint. The entire array is computed by scanning the original tensor once and accumulating into the appropriate parent coordinates, with $O_G(\prod_{e\ni u}d_e)$ operations. There is no intermediate tensor larger than this original tensor at this step.
+
+For a block $B$ with parent vertex $v$, regard the other effective tensors as its inputs and introduce an independent dummy tensor $Y$ at $v$. Its isolated contraction is a linear form in $Y$:
+\begin{equation}\label{eq:message}
+ Z_B(Y,\widehat X)=\sum_j Y_j M_{B\to v}(j).
+\end{equation}
+An arbitrary near-optimal circuit for $Z_B$, differentiated by Lemma~\ref{lem:AD} with respect to $Y$, computes the whole message. One may set $Y=0$ after differentiation since the gradient is independent of $Y$. The number of variables in the block is $O(N^{L_G})$, and its exponent is already bounded below by its own input exponent. Thus the cost of the message is $O_{G,\eps}(N^{\cost_F(B)+\eps}+N^{L_G})$. This construction works even if the parent vertex is internal to a cycle or path. No order restriction on the block circuit is imposed.
+
+At the root use \eqref{eq:effective} with no retained indices to obtain the scalar. Induction on the rooted incidence tree proves correctness, because summing all internal variables of each child branch commutes with the parent sums and leaves exactly its incident indices. There are only a fixed number of blocks and vertices. Adding the costs gives the upper bound in \eqref{eq:block} with arbitrary positive slack. Together with the restrictions this proves equality.
+\end{proof}
+
+\begin{remark}
+The law is not a tensor-rank multiplicativity claim. It concerns arbitrary arithmetic circuits for a scalar polynomial in independent local tensor entries. The reverse step converts a scalar circuit to an entire boundary message without paying separately for each possible boundary index. This is why a general input tensor at an articulation is permitted.
+\end{remark}
+
+\section{Exact exponent for cycles and rectangular matrix chains}\label{sec:cycles}
+Consider a simple cycle $C$ of length $k\ge3$ with successive positive bond weights $a_0,\ldots,a_{k-1}$ (subscripts modulo $k$). Put $m=\min_i a_i$. Its polynomial is the trace of a cyclic product of rectangular matrices of dimensions $d_i\times d_{i+1}$.
+
+\begin{theorem}[Cycle bottleneck law]\label{thm:cycle}
+Without Input M one has
+\begin{equation}\label{eq:cycle_general}
+ \cost_F(C)=\max_{0\le i<k}\omega_F(a_i,a_{i+1},m).
+\end{equation}
+With Input M this is the explicit formula
+\begin{equation}\label{eq:cycle}
+ \boxed{\displaystyle\cost_F(C)=\max_i\left(a_i+a_{i+1}+
+ \frac{\bigl(\max\{0,(a_i+a_{i+1})m-a_i a_{i+1}\}\bigr)^2}
+ {4 a_i a_{i+1}m}\right).}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Reindex so that $a_0=m$. Multiply the matrices along the cycle from that bond, keeping the first dimension $d_0$ fixed. After the first matrix, the intermediate product has shape $d_0\times d_i$; multiplying by the next matrix has exponent $\omega_F(m,a_i,a_{i+1})$. Finish by taking its entrywise pairing with the final matrix, which costs $O(d_0d_{k-1})$. This exponent is at most the maximum in \eqref{eq:cycle_general}, by the input/output lower bounds in Lemma~\ref{lem:trace}. There are only $k-2$ nontrivial matrix products.
+
+For the lower bound fix a vertex where bonds of weights $a_i,a_{i+1}$ meet. Leave its matrix arbitrary; leave its two distinct neighboring matrices arbitrary on slices of the other indices of size $d_m=\lceil N^m\rceil$. Along the complementary path joining these neighbors, fix every intermediate matrix to the rectangular partial identity (entries $\delta_{xy}$ for $1\le x,y\le d_m$, zero elsewhere). Every bond on this path has dimension at least $d_m$. If the cycle has length three, there are no intermediate matrices and the shared complementary edge is restricted by the slices alone. Thus the specialization is exactly a trilinear trace with dimensions $d_i,d_{i+1},d_m$, each independent. By Lemma~\ref{lem:trace} the scalar circuit requires exponent at least $\omega_F(a_i,a_{i+1},m)$. This argument also covers the case in which one of the two adjacent bonds is itself a minimum: the complementary path still has every bond at least as large. Maximize over the vertex. Substitution of \eqref{eq:mm}, using $m\le\min(a_i,a_{i+1})$, proves \eqref{eq:cycle}.
+\end{proof}
+
+\begin{corollary}[Optimal matrix chains]\label{cor:chain}
+For a chain of $k\ge2$ independent rectangular matrices of dimensions $d_{j-1}\times d_j$, $1\le j\le k$, with weights $a_0,\ldots,a_k>0$, the exact exponent of the \emph{entire matrix product} is
+\[
+ \max_{0\le j\le k}\omega_F(a_j,a_{j+1},\min_i a_i),
+ \qquad a_{k+1}:=a_0.
+\]
+In particular, this is an optimality theorem against all formal circuits, not just parenthesizations.
+\end{corollary}
+\begin{proof}
+Add an independent closing matrix of dimensions $d_k\times d_0$ and take the trace. The result is a cycle of length $k+1$; Lemma~\ref{lem:AD} recovers the product by differentiating with respect to the closing matrix. Conversely, a product circuit can compute the scalar trace with $O(d_0d_k)$ extra operations. Its output polynomials are distinct degree-$k$ polynomials, none is an input or constant, and thus its size is at least $d_0d_k$. Hence the scalar computation has constant-factor overhead and the exponents coincide. All indices and rounding are as in Theorem~\ref{thm:cycle}. The condition $k\ge2$ excludes the cost-free identity map of a one-matrix chain.
+\end{proof}
+
+\begin{corollary}[Cactus networks and a bottleneck criterion]\label{cor:cactus}
+For a fixed cactus graph (every block a bridge or simple cycle), let $m_C$ be the minimum bond weight of a cycle $C$. With Input M its exact exponent is the maximum of $L_G$ and the quantities in \eqref{eq:cycle} for all its cycles. In particular it has exponent equal to that of the explicit input size if and only if every cycle's displayed cost is at most $L_G$.
+\end{corollary}
+\begin{proof}
+A bridge is a dot product of exponent $a_e$. Apply Theorem~\ref{thm:block} and Theorem~\ref{thm:cycle}. For instance, at one vertex of a cycle the extra rectangular penalty is zero precisely when $m_C\le a_i a_{i+1}/(a_i+a_{i+1})$. It can also be positive but hidden by a larger tensor elsewhere. This proves the stated global, rather than merely local, criterion.
+\end{proof}
+
+\section{Multi-theta blocks and the exact anisotropic transition}\label{sec:theta}
+A \emph{multi-theta block} has two distinct hubs $u,v$ joined by $r\ge2$ internally vertex-disjoint paths. A direct edge is allowed as a path; parallel direct edges are allowed. Along path $i$ all bonds have the same positive weight $a_i$ and dimension $d_i$. Its internal vertices are arbitrary square matrices; the hubs are arbitrary order-$r$ tensors. Write $A=\sum_{i=1}^r a_i$, $P_i=A-a_i$, and let $I$ be the set of paths containing at least one internal vertex. Thus $I$ lists paths with actual matrix inputs. No constancy of weights across distinct paths is imposed.
+
+\begin{theorem}[Multi-theta exponent]\label{thm:theta}
+Without Input M, the exact exponent is
+\begin{equation}\label{eq:theta_general}
+ \cost_F(B)=\max\left\{A,\ \max_{i\in I}\omega_F(a_i,a_i,P_i)\right\},
+\end{equation}
+where the maximum over the empty set is ignored. If $I\ne\varnothing$ put $a=\max_{i\in I}a_i$. With Input M this simplifies to
+\begin{equation}\label{eq:theta}
+ \boxed{\displaystyle\cost_F(B)=
+ \begin{cases}
+ A+\dfrac{a^2}{4(A-a)},&0<a\le 2A/3,\\[.5em]
+ 2a,&2A/3\le a<A.
+ \end{cases}}
+\end{equation}
+For $I=\varnothing$ the exponent is $A$.
+\end{theorem}
+\begin{proof}
+Orient every path from $u$ to $v$. Apply each internal matrix successively to the associated mode of the tensor at $u$. Flatten the other modes into a single batch dimension $D_i=\prod_{j\ne i}d_j$. Each mode application is multiplication of a $D_i\times d_i$ matrix by a $d_i\times d_i$ matrix, followed by reindexing. Its exponent is $\omega_F(P_i,a_i,a_i)$ by Lemma~\ref{lem:input}. The number of internal matrices is fixed. No intermediate tensor changes its shape, because all bonds on one path have the same dimension. Take the final inner product with the tensor at $v$, at exponent $A$. These operations give exactly \eqref{eq:network} by summing the internal indices of each path. One need not precompute square path products; doing so could lose the advantage when the batch dimension is small.
+
+For the matching lower bound, choose $i\in I$, leave one of its matrices $M$ arbitrary, and fix every other internal matrix on every path to the identity. The specialized polynomial is
+\begin{equation}\label{eq:theta_trace}
+ \sum_{\alpha\in[D_i],\ j,k\in[d_i]}X_{\alpha j}M_{jk}Y_{\alpha k},
+\end{equation}
+where $X,Y$ are arbitrary independent flattened hub tensors. Restrict the batch coordinate to the first $\lceil N^{P_i}\rceil$ entries (the product of rounded dimensions is at least that large). Lemma~\ref{lem:trace} gives exponent at least $\omega_F(a_i,a_i,P_i)$. The input bound gives $A$ regardless of $I$. This proves \eqref{eq:theta_general}. Note that the sizes $2a_i$ of all internal matrices are automatically covered by the rectangular exponents.
+
+It remains to simplify. For fixed $A>0$ and any $0<b<A$, inserting $(b,b,A-b)$ in \eqref{eq:mm} gives
+\begin{equation}\label{eq:theta_f}
+ f_A(b)=\omega_F(b,b,A-b)=
+ \begin{cases}
+ A+b^2/(4(A-b)),&b\le2A/3,\\
+ 2b,&b\ge2A/3.
+ \end{cases}
+\end{equation}
+Indeed if $A-b\ge b$, the sorted triple is $(A-b,b,b)$ and the correction is $b^2/(4(A-b))$. If $A-b\le b$, the correction is $[\max(0,2b(A-b)-b^2)]^2/(4b^2(A-b))$. For $b\le 2(A-b)$, expansion gives the same value $A+b^2/(4(A-b))$; otherwise the correction is zero. The two pieces coincide at $2A/3$. Both are strictly increasing in $b$: the derivative on the first interval is $b(2A-b)/(4(A-b)^2)>0$ and the derivative of the second piece is $2$. Moreover $f_A(b)\ge A$. The maximum is attained at $a=\max_{i\in I}a_i$, yielding \eqref{eq:theta}.
+\end{proof}
+
+\begin{corollary}[Sharp superlinear/input-linear transition]\label{cor:phase}
+For a multi-theta block with $I\ne\varnothing$, its input exponent is $L_B=\max(A,2a)$. Its contraction has strictly larger exponent than $L_B$ exactly when $a<2A/3$. At and above the threshold $a=2A/3$ it is input-linear in exponent. For $r$ equal-weight paths of weight 1 with at least one internal matrix, the exact exponent is
+\[
+ r+\frac{1}{4(r-1)},\qquad
+ \text{or }1+\frac{1}{4r(r-1)}\text{ in the explicit input size }S_B=\Theta(N^r).
+\]
+\end{corollary}
+\begin{proof}
+If $a\le A/2$ then $f_A(a)>A=L_B$. If $A/2<a<2A/3$, subtract $2a$ in \eqref{eq:theta_f} to get $(2(A-a)-a)^2/(4(A-a))>0$. For $a\ge2A/3$ the cost is exactly $2a=L_B$. Equal weights give $A=r,a=1$ and the displayed exponents. The term ``input-linear'' here allows $S_B^{1+\eps}$ and does not assert $O(S_B)$ at the endpoint.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Primitive block & $L_B$ & exact exponent & usual mode/chain bound\\
+\midrule
+Unit-weight cycle & $2$ & $9/4$ & $3$\\
+Cycle $(1,2,1,2)$ & $3$ & $25/8$ & $4$\\
+3 unit-weight paths & $3$ & $25/8$ & $4$\\
+4 unit-weight paths & $4$ & $49/12$ & $5$\\
+Paths $(2,1,1)$ & $4$ & $9/2$ & $6$\\
+Paths $(4,1,1)$ & $8$ & $8$ & $10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The parallel-path examples have at least one matrix on each path. The last column is the exponent of the simple dense algorithm that uses ordinary cubic matrix or mode multiplication (for the cycle it starts at a minimum). It is a comparator algorithm, not a claim about the best previous algorithm. A homogeneous three-path block already yields a scalar polynomial with $\Theta(N^3)$ input coefficients. Despite having treewidth two, it admits no circuit family of size $O(N^{25/8-\eps})$ for any fixed $\eps>0$.
+
+\section{Global classification and consequences}\label{sec:global}
+\begin{theorem}[Block tensor network classification]\label{thm:main}
+Let $G$ be any fixed one-vertex gluing of bridges, cycles with arbitrary positive weights, and multi-theta blocks with constant bond weight along each individual path. Under Input M, define $T_G$ as the maximum of $L_G$, the cycle values in \eqref{eq:cycle}, and the multi-theta values in \eqref{eq:theta} (or $A$ for a bundle of direct edges). Then $\cost_F(G)=T_G$ over every field. Moreover the joint computation of $Z_G$, all local tensor environments, and $\nabla^2 Z_G\,h$ has the same exact exponent. A local environment is the coefficient of an entry of $X_v$ in the linear polynomial $Z_G$ as a function of $X_v$.
+\end{theorem}
+\begin{proof}
+The exponent equality follows from Theorems~\ref{thm:block}, \ref{thm:cycle}, and \ref{thm:theta}, since bridges are covered by $L_G$. The environment of $X_v$ is exactly its block of formal partial derivatives: differentiating \eqref{eq:network} omits that one tensor entry and retains the corresponding boundary assignment. Lemma~\ref{lem:AD} gives all such values and a Hessian-vector product at constant-factor arithmetic overhead, since $S_G=O(N^{T_G})$. The joint problem includes the scalar, so the same lower bound applies. No division by a tensor entry or use of nonzero entries is needed.
+\end{proof}
+
+\paragraph{Examples and interpretation.}
+For a single homogeneous cycle, the scalar trace of a product of any fixed number of square matrices requires exactly exponent $9/4$, including when only the scalar trace is requested. The graph does not need to be a single cycle for the lower bound. For a tree of homogeneous cycles attached at degree-four vertices, $L_G\ge4$; it is the large local tensors, not the cyclic contractions, that determine the exponent. In a one-vertex gluing with anisotropic sizes, the maximum formula determines which blocks remain visible after accounting for the input. These examples distinguish genuine arithmetic lower bounds from a lower bound on a particular schedule or a storage requirement.
+
+\paragraph{Relation to other models.}
+Classical tensor network contraction algorithms use graph decompositions, and the contraction-width theorem of Markov and Shi \cite{markov} characterizes a graph parameter via its line graph. Recent separator-based work \cite{wang} treats Boolean/finite-function networks and exponential dependence on graph size. Here the graph is fixed, dimensions grow, local arrays are arbitrary dense formal variables, and the lower bounds apply to arbitrary formal arithmetic circuits. Reverse differentiation and matrix-chain parenthesizations themselves are classical; the contribution is the exact articulation law, the lower restrictions, and the explicit anisotropic classification derived from Input M. The formula does not extend automatically to arbitrary series-parallel networks (overlapping nonconstant-width paths, or blocks with several distinct hub pairs). In particular grouping several local tensors into one arbitrary large tensor is not valid for a lower bound, since the grouped tensor would be constrained. Our lower bounds only use specializations of original independent tensors.
+
+\section{Uniform exact upper bounds for integer entries}\label{sec:uniform}
+The formal model in Input M permits nonuniform circuits. The following makes the upper bounds algorithmic on fixed networks with positive rational bond weights. It is a standard fixed-base recursion argument, but is included to avoid claiming bit complexity directly from a field-operation count.
+
+\begin{proposition}\label{prop:bit}
+Fix a graph of Theorem~\ref{thm:main}, positive rational edge weights, and $\eps>0$. For integer tensor entries and a direction vector of bit length at most $B\ge1$, the joint outputs of Theorem~\ref{thm:main} can be computed by one deterministic algorithm (depending on $G$, the weights and $\eps$) in
+\[
+ O_{G,\eps}\bigl(N^{T_G+\eps}(B+\log(2N))^2\bigr)
+\]
+random-access bit operations, up to polylogarithmic address overhead which can be absorbed in $\eps$. In particular for $B=O(\log N)$ the upper bound is $O_{G,\eps}(N^{T_G+\eps})$ word operations. No bit-model lower bound or effective bound on the hidden constant is claimed.
+\end{proposition}
+\begin{proof}
+Work first over $\Q$. For each of the finitely many fixed positive rectangular shapes in the cycle and multi-theta upper algorithms, choose one sufficiently large base scale $N_0$. Input M supplies a formal division-free circuit of size $O(N_0^{\omega+\eta})$ for that shape, for any fixed slack $\eta>0$. Extract its bilinear part: at each gate retain bidegrees $(0,0),(1,0),(0,1),(1,1)$ in the two independent input groups. Each multiplication introduces at most two new products of linear forms, and all other contributions to the $(1,1)$ part are linear combinations of previously introduced products. Thus we obtain a fixed rank decomposition of rank $R\le 2s$ with rational coefficients. The rank also dominates the three pairwise products of the base dimensions by the three tensor flattenings. Choose $N_0$ so that $R\le N_0^{\omega+2\eta}$; the rounded base dimensions cover the desired shapes upon taking $t=\lceil\log_{N_0}N\rceil$ tensor powers. Ordinary recursive bilinear evaluation, partitioning into blocks, costs $O(tR^t)$ operations: at each recursion level the fixed linear combination maps cost a constant times the number of entries per subproblem, and the latter is bounded by $R$ to the remaining power. Equivalently, the recurrence is $C_t\le R C_{t-1}+O(R^t)$ with base-dependent constants. Shapes that differ from the rounded dimensions by a constant factor are handled by padding at a constant multiple of the base scale. Thus a fixed recursive algorithm gives $O(N^{\omega+3\eta})$ operations after absorbing logarithms.
+
+The finitely many rational coefficients of these fixed decompositions have a common denominator $D$. Choose once and for all an odd prime $p\nmid D$; all coefficient identities hold over $\Z/p^\ell\Z$ by the homomorphism from $\Z[1/D]$. Perform the entire polynomial evaluation, including the block differentiations and dual-number computation, over that ring. No value-dependent pivot or division is used. The number of monomials of \eqref{eq:network} is $\prod_e d_e$, which has logarithm $O_G(\log(2N))$. The absolute values of the scalar, partial derivatives, and Hessian-vector entries are bounded by a fixed constant times $\prod_e d_e\,2^{|V|(B+1)}$; the Hessian-vector terms introduce at most $|V|-1$ choices of a second tensor vertex for each assignment. Choose $\ell=O_G(B+\log(2N))$ so that $p^\ell$ exceeds twice this bound, and recover each signed integer from its residue. Modular addition and multiplication of $O(B+\log N)$-bit integers use at most the square of this length in elementary bit cost. Recursion and index manipulation use polylogarithmic overhead, absorbed by selecting $\eta$ sufficiently small relative to $\eps$. The graph is fixed and dimensions are computable for fixed rational weights by integer-power comparisons. This proves the assertion. The construction fixes a finite base decomposition as part of each algorithm; it does not provide practical constants or implement the imported fast multiplication in the accompanying reference code.
+\end{proof}
+
+\section{A second result: refined fine-grained exponents}\label{sec:triangle}
+We now use a different part of the web catalog. All times in this section are in the integer word-RAM model of AF-F08--17, for polynomially bounded weights (the magnitude exponent is fixed). Write $H(t)=-t\ln t-(1-t)\ln(1-t)$ with natural logarithms.
+
+\subsection{Precise imported statements}
+The following are the catalogued results \cite{anthropic} in the form needed here.
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=*]
+\item AF-F16--17: for constants $c>10$ and $0<\theta<0.9$, put
+\begin{align*}
+ \gamma&=\frac{\theta\ln((c-1)/9)}{\ln4},&
+ q&=\frac{H(\theta)+\theta\ln9}{\ln4},\\
+ R_c(\gamma)&=\frac{\ln4}{c\ln10-\tfrac c2H(1/c)-(c-1)\ln3+\gamma\ln4}.
+\end{align*}
+For $2\le D\le n^{\lambda}$ with any fixed $\lambda<R_c(\gamma)$, and any set $W$ of at most $n^2/D^{\kappa}$ output entries of an $n\times D$ by $D\times n$ integer product, all requested entries can be computed deterministically in
+\begin{equation}\label{eq:thin}
+ O\!\left(n^2\ln^2 D\,\bigl(D^{-\gamma}+D^{q-\kappa}\bigr)\right).
+\end{equation}
+The constants can depend on the fixed parameters and on the polynomial entry magnitude bound.
+\item AF-F08: for $16\le D\le n$ and integer $1\le g\le\sqrt D$, Exact Triangle on three $n$-vertex parts reduces deterministically and nonadaptively to at most $4ng$ lopsided sparse-triangle detection/counting instances of outer dimension $n$, inner dimension $D$, and at most $n^2/\sqrt D$ requested pairs per instance. The additional time is
+\begin{equation}\label{eq:reduction}
+ O\!\left(\frac{\nu n^3\ln n}{g}+n^{\omega+o(1)}D^{3/2}+n^2 Dg\right),
+\end{equation}
+where edge-weight magnitudes are bounded by $n^\nu$ for fixed $\nu\ge1$. A lopsided instance is a requested list of ordinary products of binary incidence matrices; nonzero counts detect witnesses. The reduction guarantees those output caps, not a density assumption about the input graph.
+\item AF-F10: integer 3SUM reduces deterministically in $n^{3/2+o(1)}$ time to $n^{1/2+o(1)}$ Exact Triangle instances of side $n^{1/2+o(1)}$ and polynomially bounded weights. If an Exact Triangle algorithm takes time $T(s)$ for a fixed polynomial weight magnitude bound and $T(s)/s$ is nondecreasing, min-plus product takes $O(n^2T(n^{1/3})\log^2 U)$ time for entries of magnitude $U$, and APSP with no negative cycle and polynomially bounded integer weights takes $O(n^2T(n^{1/3})\log^3 n)$ time. The polynomial weight exponent in the triangle algorithm may be enlarged by a fixed constant to accommodate the smaller side lengths.
+\end{enumerate}
+These statements include all the hypotheses we use. The best detailed integer saving listed in AF-F09 and AF-F11 is $0.00175$ in Exact Triangle, up to logarithms, yielding $0.00175/2$ for 3SUM and $0.00175/3$ for min-plus/APSP. We compare against that catalogued bound, not against a claim of exhaustive knowledge of later algorithms.
+
+\subsection{A general optimization lemma}
+\begin{lemma}[Transfer of an explicit thin-product saving]\label{lem:transfer}
+Choose fixed constants $c,\theta,\lambda,s>0$ as in A1 with
+\[
+ \lambda<R_c(\gamma),\qquad s\le\min(\gamma,1/2-q),\qquad s<1.
+\]
+If $\omega+3\lambda/2<3-\lambda s/2$ and $2+\lambda(1+s/2)<3-\lambda s/2$, then Exact Triangle takes deterministic time $\softO(n^{3-\lambda s/2})$, provided the $o(1)$ in \eqref{eq:reduction} is absorbed using the strict first inequality. The fixed $\nu$ factor does not change the exponent.
+\end{lemma}
+\begin{proof}
+Set $D=\lfloor n^\lambda\rfloor$ and $g=\lfloor D^{s/2}\rfloor$. For sufficiently large $n$ all of A1 and A2 apply (in particular $16\le D\le n$ when $0<\lambda<1$, which also follows from the second strict inequality, and $1\le g\le\sqrt D$). Floors change only constant factors. Use A1 with $\kappa=1/2$ to solve each lopsided instance, whose products count common neighbors, in $O(n^2 D^{-s}\log^2D)$. At most $4ng$ calls cost $O(n^3D^{-s/2}\log^2 D)$. The first term of \eqref{eq:reduction} is $O(n^3D^{-s/2}\log n)$; its remaining two terms have strictly smaller exponents by hypothesis. This proves the claimed bound. Small $n$ can be handled by exhaustive search, without changing the asymptotic assertion. The algorithm remains deterministic and uses only the promised ordinary integer products.
+\end{proof}
+
+\subsection{A rational certificate}
+\begin{theorem}[Refined Exact Triangle bound]\label{thm:triangle}
+Under Input A, deterministic Exact Triangle on polynomially bounded integer edge weights has time
+\[
+ \softO\left(n^{3-0.001854021}\right)\quad\text{and hence}\quad O(n^{2.998146}).
+\]
+\end{theorem}
+\begin{proof}
+Take the fixed rational parameters
+\[
+ c=\frac{89}{4},\qquad \theta=\frac{14}{125},\qquad
+ \lambda=\frac{5343}{100000},\qquad s=\frac{347}{5000}.
+\]
+The following are strict interval certificates, whose endpoints are finite decimals (therefore rational):
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & lower bound & upper bound\\
+\midrule
+$\gamma$ & $0.0694100$ & $0.0694102$\\
+$q$ & $0.4304753$ & $0.4304756$\\
+$R_c(\gamma)$ & $0.0534351$ & $0.0534353$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $\lambda<R_c(\gamma)$ and $s<\min(\gamma,1/2-q)$. For reproducibility these inequalities are checked using exact rational arithmetic in \texttt{verify.py}, not floating-point optimization. For a rational $x\in[1,2]$, let $z=(x-1)/(x+1)$. The sum $2\sum_{j=0}^{M-1}z^{2j+1}/(2j+1)$ is a lower bound for $\ln x$, and the error is at most $2z^{2M+1}/((2M+1)(1-z^2))$. For any positive rational argument reduce by an integer power of 2 to $[1,2)$ and add the corresponding signed multiple of the interval for $\ln2$. With $M=24$, rational interval arithmetic applied to the displayed expressions gives the table. The denominator interval for $R_c$ is positive. This also gives a short independently reproducible proof of all numerical inequalities.
+
+For the overhead in \eqref{eq:reduction}, use $\omega\le\log_2 7<2.81$. Then $\omega+3\lambda/2<2.891$ and $2+\lambda(1+s/2)<2.056$, both strictly below $3-\lambda s/2$. Lemma~\ref{lem:transfer} applies. The saving is exactly
+\[
+ \frac{\lambda s}{2}=\frac{1854021}{1000000000}=0.001854021.
+\]
+Its excess over $0.001854$ is positive, so the polylogarithmic factor can be absorbed into the clean $O(n^{3-0.001854})$ bound. No optimality of these parameters is claimed.
+\end{proof}
+
+\begin{corollary}[3SUM, min-plus, APSP and zero-weight cliques]\label{cor:fg}
+Under Input A, on polynomially bounded integer inputs:
+\begin{enumerate}[label=(\roman*)]
+\item 3SUM has deterministic time $n^{2-0.001854/2+o(1)}$, in particular $O(n^{1.99908})$.
+\item Min-plus product and directed APSP (no negative cycles) take deterministic time
+\[\softO(n^{3-0.001854/3}),\qquad\text{in particular }O(n^{2.99939}).\]
+\item For every fixed $k\ge3$, deciding whether a weighted complete $k$-partite graph on $n$ vertices per part has a clique choosing one vertex per part and of total edge weight zero takes deterministic time $O(n^{k-0.001854\lfloor k/3\rfloor})$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For (i), the product of the number of calls and their per-instance cost in A3 has exponent $(1+3-0.001854)/2+o(1)$; the reduction overhead $n^{3/2+o(1)}$ is smaller. For (ii), choose $T(s)=C s^{3-0.001854}$ with an enlarged constant $C$ to cover every positive integer $s$; $T(s)/s$ is nondecreasing. A3 gives the bound, since $\log U=O(\log n)$. In both cases the polynomial magnitude promise is preserved under the stated reductions. The bounds in clean decimal form absorb the $o(1)$ and logarithmic losses.
+
+For (iii), write $k=3h+r$ with $0\le r<3$, $h\ge1$. Enumerate the $n^r$ choices in the leftover parts. For each, partition the remaining parts into three groups of $h$ parts, each with $n^h$ supervertices. For any supervertex, sum the edge weights within its group and from its group to the fixed vertices; these are unary weights $u_1,u_2,u_3$. The weight $C$ of edges between the fixed vertices is constant. Between supervertices in different groups, sum their crossing weights $w_{12},w_{23},w_{31}$ and use triangle edge weights $w_{12}+u_1+C$, $w_{23}+u_2$, $w_{31}+u_3$. Their sum is exactly the original clique weight. Each superedge costs $O_k(1)$ operations to construct and weights are polynomially bounded in $n^h$. Hence construction costs $O_k(n^{r+2h})$, and triangle detection costs $O_k(n^{r+(3-0.001854)h})$, which dominates. This proves the decision version. We do not claim the same refined exponent for minimum/maximum weighted cliques or for real-weight inputs.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & catalogued saving (up to logs) & new saving\\
+\midrule
+Exact Triangle ($3-\delta$) & $0.00175$ & $0.001854$\\
+3SUM ($2-\delta$) & $0.000875$ & $0.000927-o(1)$\\
+Min-plus/APSP ($3-\delta$) & $0.00058333\ldots$ & $0.000618$\\
+Zero-weight $k$-clique & $0.0017\lfloor k/3\rfloor$ & $0.001854\lfloor k/3\rfloor$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three catalogued figures are AF-F09/11; the last is AF-F22. The Exact Triangle power saving is about 5.94 percent larger than $0.00175$, not a 5.94 percent reduction in runtime at a specified finite size. The improvement is small in absolute exponent and uses the explicit parameterized theorem without changing its underlying reduction. It is a refinement, not an independent proof of the disproof of any fine-grained conjecture. The local ProveIt paper on model checking and APSP \cite{localapsp} already combines other premises to handle polylogarithmic weights below $n^{5/2}$; the result here instead applies to arbitrary polynomially bounded integer weights and does not compete with that specialized bound.
+
+\section{Verification, novelty and further questions}\label{sec:status}
+The exact-exponent result is the main new deduction. The source catalog has substantial prior work on tensor transforms and scalar matrix complexity; e.g. the low-rank Gaussian and witness-index paper \cite{localwitness}, the tensor transform classification \cite{localtensor}, and the weighted four-cycle algorithm \cite{localfour}. Our result concerns a different family of scalar multilinear polynomials (dense local tensors on fixed graphs), with an articulation composition equality and two explicit block formulas. The earlier works motivate the use of rectangular exponents, scalar reductions and reverse differentiation. The independent fine-grained section sharpens the numerical parameter choice of an existing reduction. We did not find the stated block formulas or this exact parameter certificate in the inspected package index, targeted package sources, or the targeted external search. This is not an exhaustive literature or repository-wide priority audit. We do not claim a field-level breakthrough has been independently established. Theorems here are conditional on the accepted inputs, and are human-readable mathematical proofs, not new machine-checked Lean developments.
+
+The included standard-library Python checker independently enumerates small tensor networks, tests block messages obtained by differentiation, checks cycle and multi-theta specializations against trilinear traces, and uses exact fractions for both phase laws and the thin-product parameter certificate. It deliberately uses ordinary matrix multiplication and finite enumerations, not the deep imported fast algorithms. Such tests can catch errors in identities, indexing, and arithmetic, but cannot verify asymptotic lower bounds or the imported results. See \texttt{verification.txt} for the actual recorded output and \texttt{sources.md} for precise provenance.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Can the exponent of a multi-theta block with varying weights \emph{within} each path be characterized by an exact min--max rule? The upper strategy must account for changes in intermediate tensor shape, and lower specializations may only transmit the minimum width along a path.
+\item Can the articulation law be extended to gluing along two vertices, where messages are no longer coefficients of a single arbitrary local tensor? A naive grouping lower bound is invalid; one must control the rank restrictions of the interface.
+\item Are there useful exact formulas for broader series-parallel graphs, or graphs of treewidth three, under Input M? The two-terminal composition problem is a natural next step. General graph contractions remain outside our classification.
+\item Can the integer upper bounds be made effectively uniform in the graph size and in a continuum of shapes, with explicit base algorithms and controlled constants? Can the block laws be formally proved in Lean using only the declared exact rectangular input?
+\item For the fine-grained refinement, can the sparse-output recursion exploit query-set structure or rectangular shapes in the Exact Triangle reduction to obtain a materially larger power saving than parameter tuning alone? Can the analogous real-input comparison theorem be improved with an explicit certificate?
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{catalog} ProveIt, \emph{Theorems package index}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{docs/theorems}, accessed December 2, 2026.
+\bibitem{webcatalog} ProveIt, \emph{Web theorem catalog}, December 1, 2026 snapshot, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{docs/theorems/web}.
+\bibitem{mmcatalog} ProveIt web catalog, OpenAI family 379, \emph{Lean proofs and exact formalization scope}, section ``Matrix multiplication'', \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/lean.md}{lean.md}.
+\bibitem{mmchallenge} OpenAI/math, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatrixExponent.lean}{MatrixExponent.lean}, formal definition of the arithmetic model and \texttt{rectangular\_exponent} challenge statement, pinned commit 3344da5.
+\bibitem{mmproof} OpenAI/math, \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{ExactExponent.lean}, declaration \texttt{rectangular\_exponent} in namespace \texttt{OAI.LinearAlgebra.}\allowbreak\texttt{SpectralBooks}, pinned commit 3344da5.
+\bibitem{mmprint} OpenAI/math, \emph{The matrix multiplication exponent is nine fourths}, November 24, 2026, \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{manuscript sources}.
+\bibitem{anthropic} ProveIt web catalog, Anthropic project A2, \emph{Thin matrix products, 3SUM, APSP, and related algorithms}, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/fine-grained-algorithms/statements.md}{statements AF-F08--17 and AF-F22}. Underlying repository pinned by the catalog to commit 487d55985d80f85f6b749248c513ec43eae38336.
+\bibitem{baur} W. Baur and V. Strassen, The complexity of partial derivatives, \emph{Theoretical Computer Science} 22 (1983), 317--330.
+\bibitem{markov} I. L. Markov and Y. Shi, Simulating quantum computation by contracting tensor networks, \emph{SIAM Journal on Computing} 38 (2008), 963--981; \href{https://arxiv.org/abs/quant-ph/0511069}{arXiv:quant-ph/0511069}.
+\bibitem{wang} J. Wang, \emph{Exponential time complexity for contracting tensor networks}, The Computer Journal 69 (2026), 613--626, \href{https://doi.org/10.1093/comjnl/bxaf082}{doi:10.1093/comjnl/bxaf082}.
+\bibitem{localwitness} ProveIt, \emph{Exact arithmetic complexity of low-rank Gaussian normalization; Complete witnesses below quadratic preprocessing}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/proveit_asymptotic_complexity_2026-12-01_2}{package}.
+\bibitem{localtensor} ProveIt, \emph{Universal square-root complexity of tensor transforms; All-length simple paths and exact sampling}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/ProveIt_Asymptotic_Complexity_2026-12-01}{package}.
+\bibitem{localfour} ProveIt, \emph{Sparse four-cycle counting and all-edge sensitivity}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/four_cycle_research}{package}.
+\bibitem{localapsp} ProveIt, \emph{Model checking, max-plus systems, Shapley games and shortest paths below $n^{5/2}$}, December 1, 2026, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/theoretical-computer-science/model_checking_tropical_shapley_apsp_2026-12-01}{package}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "artifact_title": "A sharp 9/8 exponent for planar shifted Laplacians",
+  "created_date": "2026-12-02",
+  "status": "Conditional research derivation with human-readable proofs and finite computational checks; no formal verification or exhaustive priority certification claimed.",
+  "user_assumption": "The user requested that the claimed results in the supplied ProveIt collection be assumed correct.",
+  "repository_snapshot": {
+    "repository": "VladimirReshetnikov/ProveIt",
+    "commit": "f3da832e0404a3b6837e250fd8da5c72b7e2627b",
+    "commit_url": "https://github.com/VladimirReshetnikov/ProveIt/commit/f3da832e0404a3b6837e250fd8da5c72b7e2627b",
+    "docs_theorems_web_tree_sha1": "d58cd15196bd4191ad36061ad88510c581b7a6aa",
+    "docs_theorems_packages_tree_sha1": "c6a0f3c9950fd13c868ee756935071e8d56b8830",
+    "web_tree_entries": 1942,
+    "packages_tree_entries": 3190,
+    "web_tree_truncated": false,
+    "packages_tree_truncated": false
+  },
+  "exact_imported_matrix_assumptions": [
+    {
+      "id": "MM-LB",
+      "statement": "For every integer m >= 2, the geometric border rank over C of the m by m matrix-multiplication tensor MM_m is at least m^(9/4).",
+      "source_id": "CatalogMM",
+      "source_locator": "Corollary cor:tight",
+      "role": "Converts the proved transfer inequalities brank_C(MM_m) <= 6s+2 and brank_C(MM_m) <= 2s into the numerical lower exponent 9/8.",
+      "status": "Accepted as an upstream premise at the user's instruction; not reproved or independently certified here.",
+      "small_case": "m=1 uses the elementary fact that scalar multiplication has tensor rank one."
+    },
+    {
+      "id": "MM-UB",
+      "statement": "For every fixed delta > 0, square matrix multiplication over R has arithmetic cost O_delta(m^(9/4+delta)).",
+      "source_id": "CatalogMM",
+      "source_locator": "Theorem thm:square and its stated upper-bound meaning",
+      "role": "Combines with planar nested dissection to give total arithmetic cost O_epsilon(N^(9/8+epsilon)) for every fixed epsilon > 0.",
+      "status": "Accepted as an upstream premise; the catalog states the stronger identity omega_F=9/4 for every field F, but only this real-field upper consequence is required here."
+    }
+  ],
+  "dependency_boundary": {
+    "new_transfer_independent_of_numerical_exponent": "The inequalities brank_C(MM_floor((b-1)/3)) <= 6s+2 for the determinant and <= 2s for complete local-observable vectors do not use the numerical value 9/4.",
+    "classical_inputs": [
+      "CM",
+      "CIM",
+      "AY"
+    ],
+    "reused_and_reproved_circuit_lemmas": [
+      "SparseCatalog",
+      "BS"
+    ],
+    "external_comparison_not_a_proof_dependency": [
+      "CW"
+    ],
+    "not_used": "No RH, GRH, ETH-disproof, permanent-hardness, or other extraordinary theorem in the collection is needed."
+  },
+  "sources": [
+    {
+      "id": "CatalogIndex",
+      "kind": "Repository catalog and screening metadata",
+      "title": "ProveIt docs/theorems/README.md",
+      "repository_path": "docs/theorems/README.md",
+      "immutable_url": "https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/README.md",
+      "evidence": {
+        "retrieval_workspace_path": "research/source_index/catalog.md",
+        "local_copy_size_bytes": 55750,
+        "local_copy_sha256": "e7549e253cd3535878203863583cbaca6584d428e475ead1f3ffa81e3a7104d3",
+        "local_copy_git_blob_sha1": "d81411565757b93d40e5e8a198e3782a58ab965d",
+        "source_text_redistributed_in_archive": false,
+        "repository_git_blob_sha1": "e4298dfad69400ce6ed893f48ef73fa7d97d2d56",
+        "canonical_source_size_bytes": 55749,
+        "canonical_source_sha256": "4ce6fe086f683de52edfe7bfeb9b237267397c6c3736fee6bc02c36e318cfca7",
+        "canonical_source_git_blob_sha1_verified": true,
+        "local_materialization_difference": "The local materialization added one final LF byte; removing exactly that byte reproduces the repository blob."
+      },
+      "use": "Title/category screening and locating the existing sparse Gaussian result. The README describes 205 research packages and explicitly distinguishes included proofs from independently checked proofs."
+    },
+    {
+      "id": "CatalogMM",
+      "kind": "Assumed catalogued theorem",
+      "title": "379.6 — The matrix multiplication exponent is nine fourths",
+      "repository_path": "docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md",
+      "immutable_url": "https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its/379.6-the-matrix-multiplication-exponent-is.md",
+      "evidence": {
+        "retrieval_workspace_path": "research/root_sources/matrix_exponent.md",
+        "local_copy_size_bytes": 27658,
+        "local_copy_sha256": "c7ae88b6d8f50fdca3bbfe016ce4c3f360d3b22af0bc6f5669718ad204394ced",
+        "local_copy_git_blob_sha1": "7a668c63981549e2034a7a469c5a7381492116ec",
+        "source_text_redistributed_in_archive": false,
+        "repository_git_blob_sha1": "03bd503e376165221cec01f6d41f6672a0232268",
+        "canonical_source_size_bytes": 27657,
+        "canonical_source_sha256": "67c51c07dcb751b5c58d21da4407d64374e9be21755ac2ec62960982ade20f2c",
+        "canonical_source_git_blob_sha1_verified": true,
+        "local_materialization_difference": "The local materialization added one final LF byte; removing exactly that byte reproduces the repository blob."
+      },
+      "locators": [
+        "Theorem thm:square",
+        "Corollary cor:tight"
+      ],
+      "upstream_link_as_recorded_by_catalog": {
+        "repository": "openai/math",
+        "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "directory": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026",
+        "main_tex_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/main.tex",
+        "intro_tex_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex",
+        "inspection_scope": "The locally retrieved and hashed evidence is the ProveIt catalog statement. The catalog's linked upstream commit and URLs are recorded without claiming that all upstream proof files were downloaded or checked."
+      },
+      "use": "Exactly MM-LB and MM-UB above; these are explicit conditional inputs."
+    },
+    {
+      "id": "SparseCatalog",
+      "kind": "Existing repository research package",
+      "title": "The exact 9/8 exponent for sparse Gaussian determinants",
+      "date_as_printed": "2026-12-01",
+      "repository_path": "docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex",
+      "immutable_url": "https://github.com/VladimirReshetnikov/ProveIt/blob/f3da832e0404a3b6837e250fd8da5c72b7e2627b/docs/theorems/packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex",
+      "evidence": {
+        "retrieval_workspace_path": "research/root_sources/theoretical-computer-science/sparse_gaussian_9_8/paper.tex",
+        "local_copy_size_bytes": 48591,
+        "local_copy_sha256": "732cb3fa72192bc2eabb022db482b19d292546eea9e7f39672a2c0acd7e88336",
+        "local_copy_git_blob_sha1": "fd4d1f4c8f5c6fe3ebceee41dcdb48c839f856a3",
+        "source_text_redistributed_in_archive": false,
+        "repository_git_blob_sha1": "d76b3fbe7aa47dfc87f6dcac6ee83076e2ca320d",
+        "canonical_source_size_bytes": 48590,
+        "canonical_source_sha256": "c9ce82b808c8db3f8213242f434bd7dad76b9c99045e370edadf43e288252731",
+        "canonical_source_git_blob_sha1_verified": true,
+        "local_materialization_difference": "The local materialization added one final LF byte; removing exactly that byte reproduces the repository blob."
+      },
+      "locators": [
+        "Lemma lem:mixed: One common list of bilinear products",
+        "Lemma lem:reverse: Normalized reverse differentiation",
+        "Lemma lem:regular: Open-domain correctness and regular centers"
+      ],
+      "use": "Reuses and reproves the normalized reverse-differentiation, mixed-tensor, and regular-center arguments. Its bounded-degree graph contracts to a complete tripartite graph and does not establish the present planar fixed-mass theorem.",
+      "prior_paper_internal_snapshot": "f97b6ebdf6dc82fee04aee619f87c4768b6f09e0",
+      "snapshot_note": "That internal snapshot is cited by the older paper itself; the copy inspected for the present work is pinned to the current ProveIt commit shown above."
+    },
+    {
+      "id": "CM",
+      "kind": "Classical electrical inverse-problem source",
+      "authors": [
+        "Edward B. Curtis",
+        "James A. Morrow"
+      ],
+      "title": "Inverse Problems for Electrical Networks",
+      "publisher": "World Scientific",
+      "year": 2000,
+      "url": "https://sites.math.washington.edu/~curtis/book.pdf",
+      "locators": [
+        "Section 2.5, printed pp.20-21: explicit G_(4r+1) graph",
+        "Proposition 2.3: critical and well-connected standard graphs",
+        "Section 4.6, Theorem 4.6 and Corollary 4.7, printed pp.80-81: injective response differential"
+      ],
+      "use": "The response differential at positive conductances is an isomorphism because both spaces have dimension b(b-1)/2.",
+      "retrieval_date": "2026-12-02",
+      "retrieval_method": "Web tool: author-hosted PDF text and relevant locations",
+      "byte_hash": null,
+      "hash_note": "The complete external PDF was not archived as local bytes; no content hash is asserted.",
+      "version_note": "Page/theorem locators refer to the author-hosted text, which contains some unresolved internal cross-reference placeholders.",
+      "source_typo_note": "The explicit vertex definition gives (r+1)(4r+1) total vertices in one disk. A printed count (r-1)(4r+1) in that paragraph is inconsistent with the definition. The present paper counts the defined vertices directly."
+    },
+    {
+      "id": "CIM",
+      "kind": "Classical electrical inverse-problem source",
+      "authors": [
+        "Edward B. Curtis",
+        "David Ingerman",
+        "James A. Morrow"
+      ],
+      "title": "Circular planar graphs and resistor networks",
+      "journal": "Linear Algebra and its Applications",
+      "volume": "283",
+      "year": 1998,
+      "pages": "115-150",
+      "doi": "10.1016/S0024-3795(98)10087-3",
+      "doi_url": "https://doi.org/10.1016/S0024-3795(98)10087-3",
+      "url": "https://sites.math.washington.edu/~curtis/cim.pdf",
+      "locators": [
+        "Theorem 4, p.118",
+        "Proposition 7.3, p.133"
+      ],
+      "use": "General diffeomorphism theorem for critical circular planar conductance-to-response maps; corroborates the specialized differential input.",
+      "retrieval_date": "2026-12-02",
+      "retrieval_method": "Web tool: author-hosted PDF text and relevant locations",
+      "byte_hash": null,
+      "hash_note": "No complete local PDF copy was retained; no byte hash is asserted."
+    },
+    {
+      "id": "AY",
+      "kind": "Classical exact arithmetic upper bound",
+      "authors": [
+        "Noga Alon",
+        "Raphael Yuster"
+      ],
+      "title": "Matrix sparsification and nested dissection over arbitrary fields",
+      "journal": "Journal of the ACM",
+      "volume": "60",
+      "issue": "4",
+      "article": "25",
+      "year": 2013,
+      "doi": "10.1145/2505989",
+      "doi_url": "https://doi.org/10.1145/2505989",
+      "url": "https://web.math.princeton.edu/~nalon/PDFS/sparsesystemj.pdf",
+      "locators": [
+        "Section 2.5, Lemma 2.15: pivoting-free factorization with separator trees",
+        "Introduction and Lemma 2.11: beta=1/2 for planar graphs, separator construction"
+      ],
+      "use": "O(N^(omega beta)) exact factorization; take beta=1/2 and an available multiplication exponent 9/4+delta. Positive definiteness provides valid principal pivots.",
+      "retrieval_date": "2026-12-02",
+      "retrieval_method": "Web tool: author-hosted PDF; publication metadata confirmed through Tel Aviv University research portal",
+      "metadata_url": "https://cris.tau.ac.il/en/publications/matrix-sparsification-and-nested-dissection-over-arbitrary-fields/",
+      "byte_hash": null,
+      "hash_note": "No complete local PDF copy was retained; no byte hash is asserted."
+    },
+    {
+      "id": "BS",
+      "kind": "Classical differentiation-complexity source",
+      "authors": [
+        "Walter Baur",
+        "Volker Strassen"
+      ],
+      "title": "The complexity of partial derivatives",
+      "journal": "Theoretical Computer Science",
+      "volume": "22",
+      "issue": "3",
+      "year": 1983,
+      "pages": "317-330",
+      "doi": "10.1016/0304-3975(83)90110-X",
+      "doi_url": "https://doi.org/10.1016/0304-3975(83)90110-X",
+      "url": "https://web.vu.lt/mif/s.jukna/tropical/Baur-Strassen.pdf",
+      "locators": [
+        "Theorem 1 and the nonscalar complexity model, pp.317-318"
+      ],
+      "use": "Classical constant-factor simultaneous differentiation. The particular normalized 3s+1 bound used here is explicitly reproved and credited also to SparseCatalog.",
+      "retrieval_date": "2026-12-02",
+      "retrieval_method": "Web tool: full paper PDF text and publisher bibliographic record",
+      "publisher_url": "https://www.sciencedirect.com/science/article/pii/030439758390110X",
+      "byte_hash": null,
+      "hash_note": "No complete local PDF copy was retained; no byte hash is asserted."
+    },
+    {
+      "id": "CW",
+      "kind": "Close prior result; novelty comparison only",
+      "authors": [
+        "Radu Curticapean",
+        "Jiaheng Wang"
+      ],
+      "title": "Planar Perfect Matching Counting is as Hard as Determinants",
+      "arxiv_id": "2606.03975",
+      "version_inspected": "v1, as printed in the PDF",
+      "date_as_printed": "2026-06-02",
+      "arxiv_url": "https://arxiv.org/abs/2606.03975",
+      "url": "https://borowiecki.dev/pdf/2606.03975",
+      "locators": [
+        "Theorem 1: omega_DET/2 barrier for planar perfect-matching counting",
+        "Theorem 3: determinant projection to a 3m by 5m weighted grid with weights {-1,0,1,1-x_ij}",
+        "Section 2.2: equality of determinant and multiplication exponents in standard algebraic models"
+      ],
+      "use": "Prevents an incorrect first-planar-omega/2-barrier claim. Its signed matching/FKT representation does not directly establish the positive fixed-mass Laplacian subclass proved here.",
+      "retrieval_date": "2026-12-02",
+      "retrieval_method": "Web tool: paper PDF",
+      "byte_hash": null,
+      "hash_note": "No complete local PDF copy was retained; no byte hash is asserted."
+    }
+  ],
+  "local_index_evidence": [
+    {
+      "retrieval_workspace_path": "research/source_index/snapshot.json",
+      "local_copy_size_bytes": 227,
+      "local_copy_sha256": "80aae0d50c44809b0f2433c6d87265e852d9524574b1e58ac52f58696b3ac144",
+      "local_copy_git_blob_sha1": "4aca59f6e6e86cdf27c3504cc06e3ec14ce65f27",
+      "source_text_redistributed_in_archive": false
+    },
+    {
+      "retrieval_workspace_path": "research/source_index/web_tree.json",
+      "local_copy_size_bytes": 700319,
+      "local_copy_sha256": "47b73fa77775cfc6d17440feaaeb5370f2787ecce8bd968d527d590bfbc636e2",
+      "local_copy_git_blob_sha1": "0d3de263117a865b5d94055030c006eb7335099d",
+      "source_text_redistributed_in_archive": false
+    },
+    {
+      "retrieval_workspace_path": "research/source_index/packages_tree.json",
+      "local_copy_size_bytes": 1111189,
+      "local_copy_sha256": "109bc6b85d9f9ba37b55f7b46ac2a6ca2c14e709c7d6df40b41e8b70a123b27e",
+      "local_copy_git_blob_sha1": "8f66da9f577ffff7476c327b7b4fda5cc63f2888",
+      "source_text_redistributed_in_archive": false
+    }
+  ],
+  "novelty_review_file": "novelty_review.txt",
+  "evidence_limitations": [
+    "Catalog/title/path screening and targeted reading are not an exhaustive audit of all 205 packages or all literature.",
+    "The catalogued matrix-multiplication theorem is a stipulated premise, not independently validated by these artifacts.",
+    "Finite exact and numerical checks test reductions and error bounds, not all input sizes or upstream theorems.",
+    "The archive contains no Lean/Rocq proof and no implementation of the assumed fast multiplication backend.",
+    "The exponent is an arithmetic-operation exponent. No general bit-complexity lower bound is claimed.",
+    "External PDF URLs are bibliographic retrieval locations, not immutable byte-pinned archives."
+  ]
+}
