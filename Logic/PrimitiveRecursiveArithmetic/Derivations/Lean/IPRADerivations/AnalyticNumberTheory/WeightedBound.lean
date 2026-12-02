@@ -34,8 +34,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit (lamW uw luB fuB EfB dqB
   inst2_mul inst2_add inst2_EfB fid_lo fid_hi shiftK)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialError (Lq ferr_upper ferr_lower lfact_upper S_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.ErrorEquation (T2)
-open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (pw_exp_le psi_k dlt_k)
-open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise (quo_mul_le le_Q4 Q4_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (pw_exp_le psi_k dlt_k scaled_quotient_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryPointwise (le_Q4 Q4_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.SymmetryBound (quo_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le le_absd_l le_absd_r absd_scale adB inst2_adB absd_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
@@ -197,10 +197,8 @@ theorem hL2 : Γ ⊢[PRAAx] le (K * (two * x)) L := by
     ipra_le 𝔞 x * 𝔞 x * 𝔞 x * 𝔞 x + 4 * (𝔞 x * 𝔞 x * 𝔞 x) + 6 * (𝔞 x * 𝔞 x) + 2 * 𝔞 x + 1
   exact le_trans (le_scale K h) hL
 
-theorem xq : Γ ⊢[PRAAx] le (x * quo (fact L) K) (fact L) := by
-  have q1 := mul_le_mul_right (quo (fact L) K) (hxK hx hK hx4 hL hP)
-  have q2 := quo_mul_le (Γ := Γ) (x := fact L) (pos_of_lt_zero hK)
-  ipra_le sl q1 + sl q2
+theorem xq : Γ ⊢[PRAAx] le (x * quo (fact L) K) (fact L) :=
+  scaled_quotient_le hK (hxK hx hK hx4 hL hP)
 
 /-- One error term of `f = F · id`: `Fm(Δ_m + ⌊F/K⌋) ≤ 2F²` for `m ≤ x`. -/
 theorem errQ_pt {m : PTm n} (hmx : Γ ⊢[PRAAx] le m x) :

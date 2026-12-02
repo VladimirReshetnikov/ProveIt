@@ -34,24 +34,35 @@ theorem fact_quo {N L : PTm n} (h : Γ ⊢[PRAAx] le (succ N) L) :
     Γ ⊢[PRAAx] fact L ≐ succ N * quo (fact L) (succ N) :=
   eq_of_dvd' (Common.succ_pos _) (dvd_fact h)
 
+/-- The unscaled index also lies below the cutoff if its scale is at least one. -/
+theorem index_le_of_scaled_le {K N L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
+    (hL : Γ ⊢[PRAAx] le (K * N) L) : Γ ⊢[PRAAx] le N L :=
+  le_trans (le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N hK)) hL
+
 /-- `λ_K(N+1) − λ_K(N) ≥ 1/(N+1)`: `S(KN) + ⌊F/(N+1)⌋ ≤ S(K(N+1))` for `F = L!`, `K(N+1) ≤ L`. -/
 theorem inc_lower {K N L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (hL : Γ ⊢[PRAAx] le (K * succ N) L) :
     Γ ⊢[PRAAx] le (S (K * N) (fact L) + quo (fact L) (succ N)) (S (K * succ N) (fact L)) := by
-  have hX : Γ ⊢[PRAAx] K * succ N ≐ succ (pred (K * succ N)) := by
-    refine pos_of_lt_zero (le_of_eq_add (d := K * N + pred K) ?_)
-    ipra_lc natEq hK
+  have hX := Combinatorics.Binomial.pos_mul hK (Common.succ_pos N)
   have dv := dvd_congr_left hX.eqSymm (dvd_fact (le_congr hX (.eqRefl _) hL))
-  have hF : Γ ⊢[PRAAx] fact L ≐ (K * N + K) * quo (fact L) (K * succ N) := by
-    ipra_lc natEq (eq_of_dvd' hX dv)
-  have ll := log_lower (K * N) K hF
-  have hNL : Γ ⊢[PRAAx] le (succ N) L := by
-    refine le_trans (le_of_eq_add (d := pred K * succ N) ?_) hL
-    ipra_lc (𝔞 N + 1) * natEq hK
-  have eq := natEq (fact_quo hNL)
-  have q : Γ ⊢[PRAAx] K * succ N ≐ K * N + K := by ipra_ring
-  have eS := natEq (congrAp2 (Γ := Γ) (sumF hB) q (.eqRefl (fact L)))
-  refine mul_le_cancel_at hX ?_
-  ipra_le sl ll with -(𝔞 K) * eq - (𝔞 K * 𝔞 N + 𝔞 K) * eS
+  have block := LogRefinement.block_lower hK (eq_of_dvd' hX dv)
+  exact le_congr (.eqRefl _) (LogRefinement.S_block K N (fact L)).eqSymm
+    (LeanProofs.IPRA.add_le_add_left _ block)
+
+/-- The next scaled harmonic sum is the current sum plus its natural difference. -/
+theorem scaled_step_eq (N K F : PTm n) :
+    Γ ⊢[PRAAx] S (K * succ N) F ≐ S (K * N) F + monus (S (K * succ N) F) (S (K * N) F) :=
+  eq_add_of_le (S_mono F (mul_le_mul_left K (le_succ_self N)))
+
+/-- The adjacent difference is at least `⌊L!/(N+1)⌋` on the factorial mesh. -/
+theorem increment_lower {K N L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
+    (hL : Γ ⊢[PRAAx] le (K * succ N) L) :
+    Γ ⊢[PRAAx] le (quo (fact L) (succ N)) (monus (S (K * succ N) (fact L)) (S (K * N) (fact L))) := by
+  ipra_le sl (inc_lower hK hL) with natEq (scaled_step_eq N K (fact L))
+
+/-- Multiplying an adjacent difference by its initial index gives at most `F`. -/
+theorem increment_upper {K : PTm n} (N F : PTm n) (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) :
+    Γ ⊢[PRAAx] le (N * monus (S (K * succ N) F) (S (K * N) F)) F := by
+  ipra_le sl (delta_le N F hK) with 𝔞 N * natEq (scaled_step_eq N K F)
 
 /-! ## The sum `P(N) = Σ_{n≤N} S(Kn)` -/
 
@@ -89,9 +100,7 @@ theorem i_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hl (succ k) K L N0) (ih : �
   have eP := natEq (P_succ (Γ := Γ) k K (fact L))
   have dl := delta_le (Γ := Γ) k (fact L) hKp
   have inc := le_scale k (inc_lower hKp hKL)
-  have hNL : Γ ⊢[PRAAx] le (succ k) L := by
-    refine le_trans (le_of_eq_add (d := pred K * succ k) ?_) hKL
-    ipra_lc (𝔞 k + 1) * natEq hKp
+  have hNL := index_le_of_scaled_le hK hKL
   have eF := natEq (fact_quo hNL)
   have sS : Γ ⊢[PRAAx] S (succ k) (fact L) ≐ S k (fact L) + quo (fact L) (succ k) := by
     have s := sum_succ' (Γ := Γ) hB k (fact L)

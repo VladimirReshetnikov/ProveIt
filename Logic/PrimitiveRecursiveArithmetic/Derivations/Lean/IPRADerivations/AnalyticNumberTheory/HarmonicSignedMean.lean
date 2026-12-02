@@ -34,12 +34,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `N ⌊F/M⌋ ≤ F` for `1 ≤ N ≤ M`. -/
 theorem nq_le {N M F : PTm n} (hM : Γ ⊢[PRAAx] le one M) (hNM : Γ ⊢[PRAAx] le N M) :
-    Γ ⊢[PRAAx] le (N * quo F M) F := by
-  have qm := DiophantineNumberTheory.HurwitzLoop.quo_mul_le (x := F) (pos_of_lt_zero hM)
-  have l : Γ ⊢[PRAAx] le (N * quo F M) (quo F M * M) := by
-    refine le_of_eq_add (d := quo F M * monus M N) ?_
-    ipra_lc 𝔞 (quo F M) * natEq (eq_add_of_le hNM)
-  exact le_trans l qm
+    Γ ⊢[PRAAx] le (N * quo F M) F :=
+  le_trans (mul_le_mul_right _ hNM) (Division.mul_quo_le (pos_of_lt_zero hM))
 
 /-- `sb:signed-integral`, upper half: `Q(N) = A_1(N) − ψ(N)/N − λ_M(N) ≤ 5`. -/
 theorem signed_upper {N M L : PTm n} (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] le one M)

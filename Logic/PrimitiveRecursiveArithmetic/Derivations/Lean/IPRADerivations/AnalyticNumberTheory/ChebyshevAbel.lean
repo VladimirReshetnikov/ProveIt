@@ -134,12 +134,8 @@ theorem lam_k {k : PTm n} (hkx : Γ ⊢[PRAAx] le k x) :
 
 omit hP in
 /-- `k (x_{k+1} − x_k) ≤ F`. -/
-theorem dlt_k (k F : PTm n) : Γ ⊢[PRAAx] le (k * monus (S (K * succ k) F) (S (K * k) F)) F := by
-  have dl := delta_le (Γ := Γ) k F (pos_of_lt_zero hK)
-  have m : Γ ⊢[PRAAx] le (S (K * k) F) (S (K * succ k) F) :=
-    S_mono F (le_of_eq_add (d := K) (by ipra_ring))
-  have e := natEq (eq_add_of_le m)
-  ipra_le sl dl with 𝔞 k * e
+theorem dlt_k (k F : PTm n) : Γ ⊢[PRAAx] le (k * monus (S (K * succ k) F) (S (K * k) F)) F :=
+  HarmonicLogSum.increment_upper k F (pos_of_lt_zero hK)
 
 /-- `ψ(k)(x_{k+1} − x_k) ≤ 4F²`. -/
 theorem i_pt {k : PTm n} (hkx : Γ ⊢[PRAAx] le k x) :

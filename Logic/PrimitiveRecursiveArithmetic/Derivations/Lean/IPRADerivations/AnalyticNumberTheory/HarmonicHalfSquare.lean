@@ -42,19 +42,18 @@ abbrev ddB : PTm 2 := dlB * dlB
 abbrev Dl (j K F : PTm n) : PTm n := monus (S (K * succ (succ j)) F) (S (K * succ j) F)
 
 theorem dl_at (j K F : PTm n) : Γ ⊢[PRAAx] inst2 dlB j (pairT K F) ≐ Dl j K F := by
-  rw [show inst2 dlB j (pairT K F) = monus (S (fstT (pairT K F) * succ (succ j)) (sndT (pairT K F)))
-    (S (fstT (pairT K F) * succ j) (sndT (pairT K F))) by simp [inst2]]
-  exact delta_paired (succ j) K F
+  simpa [inst2] using (delta_paired (Γ := Γ) (succ j) K F)
 
 theorem u2_at (j K F : PTm n) : Γ ⊢[PRAAx] inst2 u2B j (pairT K F) ≐ U (succ (succ j)) K F := by
-  rw [show inst2 u2B j (pairT K F) = monus (S (fstT (pairT K F) * succ (succ j)) (sndT (pairT K F)))
-    (S (fstT (pairT K F)) (sndT (pairT K F))) by simp [inst2]]
-  exact U_paired (succ (succ j)) K F
+  simpa [inst2] using (U_paired (Γ := Γ) (succ (succ j)) K F)
 
 theorem ud_at (j K F : PTm n) :
     Γ ⊢[PRAAx] inst2 udB j (pairT K F) ≐ U (succ (succ j)) K F * Dl j K F := by
-  rw [show inst2 udB j (pairT K F) = inst2 u2B j (pairT K F) * inst2 dlB j (pairT K F) by simp [inst2]]
-  exact congrMul (u2_at j K F) (dl_at j K F)
+  simpa [inst2] using (congrMul (u2_at (Γ := Γ) j K F) (dl_at j K F))
+
+private theorem dd_at (j K F : PTm n) :
+    Γ ⊢[PRAAx] inst2 ddB j (pairT K F) ≐ Dl j K F * Dl j K F := by
+  simpa [inst2] using (congrMul (dl_at (Γ := Γ) j K F) (dl_at j K F))
 
 /-- `u_{j+2} = u_{j+1} + Δ_{j+2}`. -/
 theorem u_step (j K F : PTm n) : Γ ⊢[PRAAx] U (succ (succ j)) K F ≐ U (succ j) K F + Dl j K F :=
@@ -81,9 +80,7 @@ theorem hs_step {M K F : PTm n} (ih : Γ ⊢[PRAAx]
   have s1 := sum_succ' (Γ := Γ) udB M (pairT K F)
   have s2 := sum_succ' (Γ := Γ) ddB M (pairT K F)
   have t1 := ud_at (Γ := Γ) M K F
-  have t2 : Γ ⊢[PRAAx] inst2 ddB M (pairT K F) ≐ Dl M K F * Dl M K F := by
-    rw [show inst2 ddB M (pairT K F) = inst2 dlB M (pairT K F) * inst2 dlB M (pairT K F) by simp [inst2]]
-    exact congrMul (dl_at _ _ _) (dl_at _ _ _)
+  have t2 := dd_at (Γ := Γ) M K F
   have h := half_alg ih (u_step M K F)
   refine (congrMul (.eqRefl _) (s1.eqTrans (congrAdd (.eqRefl _) t1))).eqTrans (h.eqTrans ?_)
   exact congrAdd (.eqRefl _) (s2.eqTrans (congrAdd (.eqRefl _) t2)).eqSymm
@@ -113,10 +110,8 @@ theorem dd_le {K : PTm n} (M F : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] le (ap2 (sumF ddB) M (pairT K F)) (two * (F * F)) := by
   have hK' : (Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift, Syn.shift] using hK.shift
   have p := sum_le_params (Γ := Γ) ddB qB (pairT K F) (F * F) M (.allI (.impI (by
-    rw [shift_pairT, show inst2 ddB (var 0) (pairT (Syn.shift K) (Syn.shift F)) =
-      inst2 dlB (var 0) (pairT (Syn.shift K) (Syn.shift F)) * inst2 dlB (var 0) (pairT (Syn.shift K) (Syn.shift F)) by
-      simp [inst2], inst2_qB, show Syn.shift (F * F) = Syn.shift F * Syn.shift F by simp [Syn.shift]]
-    exact le_congr (congrMul (dl_at _ _ _) (dl_at _ _ _)).eqSymm (.eqRefl _) (dd_pt _ _ hK'.wk))))
+    rw [shift_pairT, inst2_qB, show Syn.shift (F * F) = Syn.shift F * Syn.shift F by simp [Syn.shift]]
+    exact le_congr (dd_at _ _ _).eqSymm (.eqRefl _) (dd_pt _ _ hK'.wk))))
   exact le_trans p (le_trans (SumReindex.sum_le_bound qB (le_succ_self M)) (floor_square_sum M (F * F)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare

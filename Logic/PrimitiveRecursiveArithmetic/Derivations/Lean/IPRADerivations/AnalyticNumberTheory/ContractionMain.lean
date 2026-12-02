@@ -15,7 +15,6 @@ Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `contraction.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare (dlB u2B udB ddB Dl dl_at u2_at ud_at half_square dd_le)
 open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
@@ -28,12 +27,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `⌊F/(j+2)⌋ ≤ Δ_{j+2}`. -/
 theorem dl_ge {j K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
-    Γ ⊢[PRAAx] le (quo (fact L) (succ (succ j))) (Dl j K (fact L)) := by
-  have il := inc_lower (N := succ j) (pos_of_lt_zero hK) hL
-  have m : Γ ⊢[PRAAx] le (S (K * succ j) (fact L)) (S (K * succ (succ j)) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K) (by ipra_ring))
-  have e := natEq (eq_add_of_le m)
-  ipra_le sl il with e
+    Γ ⊢[PRAAx] le (quo (fact L) (succ (succ j))) (Dl j K (fact L)) :=
+  HarmonicLogSum.increment_lower (pos_of_lt_zero hK) hL
 
 /-- `F ⌊x/m⌋ ≤ x ⌊F/m⌋` for `1 ≤ m ≤ L`. -/
 theorem fq_le {m x L : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hmL : Γ ⊢[PRAAx] le m L) :
@@ -62,8 +57,8 @@ theorem mt_at (j x K L : PTm n) :
 theorem floor_le_increment {j x K L : PTm n}
     (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
     Γ ⊢[PRAAx] le (fact L * quo x (succ (succ j))) (x * Dl j K (fact L)) := by
-  have hstart := le_congr (one_mul (succ (succ j))) (.eqRefl _) (mul_le_mul_right (succ (succ j)) hK)
-  exact le_trans (fq_le (Common.succ_pos _) (le_trans hstart hL)) (le_scale x (dl_ge hK hL))
+  have hcut := HarmonicLogSum.index_le_of_scaled_le hK hL
+  exact le_trans (fq_le (Common.succ_pos _) hcut) (le_scale x (dl_ge hK hL))
 
 theorem mt_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
     Γ ⊢[PRAAx] le (inst2 mtB j (pairT x (pairT K (fact L)))) (inst2 (cmB udB) j (pairT x (pairT K (fact L)))) := by

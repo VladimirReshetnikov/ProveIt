@@ -64,8 +64,8 @@ theorem S_le_scaled {N : PTm n} (K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 theorem U_increment (N K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] U N K F + monus (S (K * succ N) F) (S (K * N) F) ≐ U (succ N) K F := by
   have first := S_le_scaled K F hN
-  have step := S_mono F (mul_le_mul_left K (le_succ_self (Γ := Γ) N))
-  ipra_lc natEq (eq_add_of_le (le_trans first step)) - natEq (eq_add_of_le first) - natEq (eq_add_of_le step)
+  have next := S_le_scaled K F (le_trans hN (le_succ_self N))
+  ipra_lc natEq (eq_add_of_le next) - natEq (eq_add_of_le first) - natEq (HarmonicLogSum.scaled_step_eq N K F)
 
 /-- Multiplying by a coefficient that vanishes at zero extends the increment law to that index. -/
 theorem U_increment_mul (N K F M : PTm n) (h0 : ((N ≐ zero) :: Γ) ⊢[PRAAx] M ≐ zero) :
@@ -126,21 +126,14 @@ theorem j_step {k K L N0 : PTm n} (h : Γ ⊢[PRAAx] Hq (succ k) K L N0) (ih : �
   have hk := Prf.andE₂ (Prf.andE₂ h)
   have hKp := pos_of_lt_zero hK
   have hKL : Γ ⊢[PRAAx] le (K * succ (succ k)) L := le_trans (le_scale K hk) hL
-  have hNL : Γ ⊢[PRAAx] le (succ (succ k)) L := by
-    refine le_trans (le_of_eq_add (d := pred K * succ (succ k)) ?_) hKL
-    ipra_lc (𝔞 k + 2) * natEq hKp
-  have inc := inc_lower hKp hKL
-  have dl := delta_le (Γ := Γ) (succ k) (fact L) hKp
-  have m1 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ k) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * k) (by ipra_ring))
-  have m2 : Γ ⊢[PRAAx] le (S K (fact L)) (S (K * succ (succ k)) (fact L)) :=
-    S_mono (fact L) (le_of_eq_add (d := K * succ k) (by ipra_ring))
-  have ex := natEq (eq_add_of_le m1)
-  have ex' := natEq (eq_add_of_le m2)
+  have hNL := HarmonicLogSum.index_le_of_scaled_le hK hKL
+  have inc := HarmonicLogSum.increment_lower hKp hKL
+  have dl := HarmonicLogSum.increment_upper (succ k) (fact L) hKp
+  have step := natEq (U_increment (Γ := Γ) (succ k) K (fact L) (Common.one_le_succ k))
   have f2 : Γ ⊢[PRAAx] le (U (succ k) K (fact L) + quo (fact L) (succ (succ k))) (U (succ (succ k)) K (fact L)) := by
-    ipra_le sl inc with ex' - ex
+    ipra_le sl inc with step
   have f3 : Γ ⊢[PRAAx] le (succ k * U (succ (succ k)) K (fact L)) (succ k * U (succ k) K (fact L) + fact L) := by
-    ipra_le sl dl with (𝔞 k + 1) * (ex - ex')
+    ipra_le sl dl with -(𝔞 k + 1) * step
   have eQ := natEq (Q_succ (Γ := Γ) (succ k) K (fact L))
   have eS := natEq (S_succ (Γ := Γ) (succ k) (fact L))
   have eF := natEq (fact_quo hNL)
