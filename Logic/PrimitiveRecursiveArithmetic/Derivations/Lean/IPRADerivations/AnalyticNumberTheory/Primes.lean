@@ -3,6 +3,7 @@ import IPRADerivations.Core.Search
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.Products
 import IPRADerivations.Core.InductionTactic
 import IPRADerivations.Core.Header
+import IPRADerivations.Core.ProdLemmas
 
 /-!
 # Least prime factors and Euclid's theorem
@@ -44,23 +45,16 @@ theorem not_dvd_one {p' : PTm n} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] dvd (succ (s
 /-- Variables: `0 = m`, `1 = d'` with `d = S d'`. -/
 abbrev dvdFactF : Fm PTm 2 := le (succ (var 1)) (var 0) ⟶ dvd (succ (var 1)) (fact (var 0))
 
-theorem dvd_fact_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdFactF := by
-  ipra_ind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-  · exact .impI (lt_zero_absurd _ Prf.hyp0)
-  · refine .impI ?_
-    have hf := fact_succ (Γ := (le (succ (var 1)) (succ (var 0)) :: [dvdFactF])) (var 0) zero
-    refine .orE (lt_or_eq_of_le (Order.le_of_lt_succ Prf.hyp0)) ?_ ?_
-    · -- d < m + 1 with d ≤ m: d ∣ m! ∣ (m + 1)!.
-      exact dvd_congr hf.wk.eqSymm (dvd_mul _ (.impE hyp2 Prf.hyp0))
-    · -- d = m + 1: d ∣ m! (m + 1).
-      refine dvd_of_eq (w := fact (var 0)) (hf.wk.eqTrans ((mul_comm _ _).eqTrans ?_))
-      exact congrMul (congrSucc Prf.hyp0.eqSymm) (.eqRefl _)
-
 theorem dvd_fact {d' m : PTm n} (h : Γ ⊢[PRAAx] le (succ d') m) : Γ ⊢[PRAAx] dvd (succ d') (fact m) := by
-  have i := inst (Γ := Γ) dvd_fact_open (![m, d'] : Fin 2 → PTm n)
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at i
-  exact .impE i h
+  let suffix := ap2 (prodF (offB (succ (var 0)))) (monus m (succ d')) (pairT (succ d') zero)
+  have split : Γ ⊢[PRAAx] fact m ≐ fact (succ d') * suffix :=
+    (congrAp2 factF (eq_add_of_le h) (.eqRefl zero)).eqTrans
+      (prod_split_at (succ (var 0)) (succ d') (monus m (succ d')) zero)
+  refine dvd_of_eq (w := fact d' * suffix) (split.eqTrans ((congrMul (fact_succ d' zero) (.eqRefl _)).eqTrans ?_))
+  exact (congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)
+
+theorem dvd_fact_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdFactF :=
+  .impI (dvd_fact Prf.hyp0)
 
 theorem eq_succ_pred {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ y) : Γ ⊢[PRAAx] x ≐ succ (pred x) :=
   h.eqTrans (congrSucc ((congrPred h).eqTrans (pred_succ y)).eqSymm)
@@ -68,16 +62,13 @@ theorem eq_succ_pred {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ y) : Γ ⊢[PRA
 /-- `m! ≥ 1`. -/
 abbrev factPosF : Fm PTm 1 := fact (var 0) ≐ succ (pred (fact (var 0)))
 
-theorem fact_pos_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] factPosF := by
-  ipra_ind [subst_ap2]
-  · exact eq_succ_pred (fact_zero _)
-  · refine eq_succ_pred (y := succ (pred (fact (var 0))) * var 0 + pred (fact (var 0))) ?_
-    refine (fact_succ _ _).eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ?_)
-    exact (mul_succ _ _).eqTrans (add_succ _ _)
-
 theorem fact_pos (m : PTm n) : Γ ⊢[PRAAx] fact m ≐ succ (pred (fact m)) := by
-  have i := inst (Γ := Γ) fact_pos_open ![m]
-  simpa using i
+  refine prod_pos_bounded (succ (var 0)) zero m (.allI (.impI ?_))
+  simp only [inst2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero]
+  exact Common.succ_pos _
+
+theorem fact_pos_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] factPosF :=
+  fact_pos (var 0)
 
 /-- Extend the upper bound by the next factorial multiplier. -/
 theorem factorial_upper_step {m k : PTm n}
