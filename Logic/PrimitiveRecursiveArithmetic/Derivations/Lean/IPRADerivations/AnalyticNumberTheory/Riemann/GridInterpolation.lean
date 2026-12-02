@@ -88,49 +88,17 @@ theorem decode_return (a b c d h : Nat) : decode (returnTime a b c d h) = (a,b,c
 
 open LeanProofs.ConciseIPRA PacketLanguage Discrete
 
-private theorem denLe {ctx} (a b : E ctx) (e) :
-    denote (leB a b) e = (if denote a e ≤ denote b e then 1 else 0) := by
-  change value isZeroR _ = _
-  rw [value_isZeroR]
-  change (if denote (a-b) e = 0 then 1 else 0) = _
-  simp [Discrete.minus, Nat.sub_eq_zero_iff_le]
-
-private theorem denEq {ctx} (a b : E ctx) (e) :
-    denote (eqB a b) e = (if denote a e = denote b e then 1 else 0) := by
-  simp only [eqB,Discrete.times,denLe]
-  split <;> split <;> split <;> first | rfl | omega
-
-private theorem scan (t n : Nat) :
-    overRange 0 (fun j a => max a (if j ≤ t then j else 0)) (n+1) = min n t := by
-  induction n with
-  | zero => simp [overRange]
-  | succ n ih =>
-    change max (overRange 0 (fun j a => max a (if j ≤ t then j else 0)) (n+1))
-      (if n+1 ≤ t then n+1 else 0) = _
-    rw [ih]
-    split <;> omega
-
-private theorem denMax {ctx} (s : String) (n : E ctx) (g : E (s::ctx)) (e) :
-    denote (maxTo s n g) e =
-      overRange 0 (fun i a => max a (denote g (Fin.cases i e))) (denote n e) := rfl
-
 theorem valuation_reading (p n : Nat) (hp : Nat.Prime p) (hn : n ≠ 0) :
     value DivisorMatrices.valuation (Fin.cases p (fun _ => n)) = n.factorization p := by
   unfold DivisorMatrices.valuation
   rw [value_program]
-  simp only [denMax,Discrete.plus,Discrete.times,denEq,denote_modE,Discrete.power]
+  simp only [ev_maxTo, Discrete.plus, Discrete.times, ev_eq, denote_modE, Discrete.power]
   change overRange 0 (fun j a => max a (j * (if n % p^j = 0 then 1 else 0))) (n+1) = _
-  have he : (fun j : Nat => j * (if n % p^j = 0 then 1 else 0)) =
-      (fun j => if j ≤ n.factorization p then j else 0) := by
-    funext j
-    have iff := (Nat.dvd_iff_mod_eq_zero (n := n) (m := p^j)).symm.trans
+  have hdiv (j : Nat) : n % p^j = 0 ↔ j ≤ n.factorization p :=
+    (Nat.dvd_iff_mod_eq_zero (n := n) (m := p^j)).symm.trans
       (hp.pow_dvd_iff_le_factorization hn)
-    by_cases hj : j ≤ n.factorization p
-    · simp [hj,iff.mpr hj]
-    · have hnmod : n % p^j ≠ 0 := fun H => hj (iff.mp H)
-      simp [hj,hnmod]
-  simp_rw [congrFun he]
-  rw [scan,Nat.min_eq_right]
+  simp only [mul_ite, Nat.mul_one, Nat.mul_zero, hdiv]
+  rw [maximum_prefix, Nat.min_eq_right]
   rw [n.factorization_def hp]
   exact Nat.padicValNat_le_self n
 

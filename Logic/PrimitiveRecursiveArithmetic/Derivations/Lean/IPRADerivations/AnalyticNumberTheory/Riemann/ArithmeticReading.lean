@@ -54,12 +54,29 @@ theorem ev_sum (name : String) (b : E ctx) (s : E (name::ctx)) (e) :
   | zero => simp [overRange]
   | succ n ih => rw [Finset.sum_range_succ, ← ih]; rfl
 
-private theorem ev_maxTo (name : String) (k : E ctx) (s : E (name::ctx)) (e) :
+/-- A compiled maximum scans its body over the bounded range. -/
+theorem ev_maxTo (name : String) (k : E ctx) (s : E (name::ctx)) (e) :
     denote (maxTo name k s) e =
       overRange 0 (fun i a => max a (denote s (Fin.cases i e))) (denote k e) := rfl
 
+/-- A compiled maximum is at most the bound exactly when every scanned value is. -/
+theorem ev_maxTo_le (name : String) (k : E ctx) (s : E (name::ctx)) (e) (bound : Nat) :
+    denote (maxTo name k s) e ≤ bound ↔ ∀ i < denote k e, denote s (Fin.cases i e) ≤ bound := by
+  rw [ev_maxTo]
+  generalize denote k e = n
+  induction n with
+  | zero => simp [overRange]
+  | succ n ih =>
+    change max (overRange 0 (fun i a => max a (denote s (Fin.cases i e))) n)
+      (denote s (Fin.cases n e)) ≤ bound ↔ _
+    rw [max_le_iff, ih, Nat.forall_lt_succ_right]
+
+theorem ev_maxTo_eq_zero (name : String) (k : E ctx) (s : E (name::ctx)) (e) :
+    denote (maxTo name k s) e = 0 ↔ ∀ i < denote k e, denote s (Fin.cases i e) = 0 := by
+  simpa only [Nat.le_zero] using ev_maxTo_le name k s e 0
+
 /-- Exclusive scan of the integers satisfying a monotone upper threshold. -/
-private theorem maximum_prefix (h n : Nat) :
+theorem maximum_prefix (h n : Nat) :
     overRange 0 (fun i a => max a (if i ≤ h then i else 0)) (n+1) = min n h := by
   induction n with
   | zero => simp [overRange]
@@ -85,10 +102,7 @@ theorem value_quotientR (e : Fin 2 → Nat) : value quotientR e = e 0 / e 1 := b
   simp only [ev_ite, ev_maxTo, ev_add, ev_mul, ev_le]
   change (if e 1 = 0 then 0 else overRange 0 (fun i acc =>
     max acc (i * (if i*(e 1) ≤ e 0 then 1 else 0))) (e 0+1)) = _
-  have hf : (fun i acc : Nat => max acc (i * (if i*(e 1) ≤ e 0 then 1 else 0))) =
-      (fun i acc => max acc (if i*(e 1) ≤ e 0 then i else 0)) := by
-    funext i acc; split <;> simp
-  rw [hf]
+  simp only [mul_ite, Nat.mul_one, Nat.mul_zero]
   split
   · rename_i h; simp [h]
   · rename_i h; exact quotScan_eq _ _ (Nat.pos_of_ne_zero h)
@@ -119,12 +133,8 @@ theorem value_logCode (e : Fin 1 → Nat) : value logCode e = (e 0).log2 := by
   change overRange 0 (fun i a => max a (i * if 2 ^ i ≤ e 0 then 1 else 0)) (e 0+1) = _
   by_cases h : e 0 = 0
   · rw [h]; rfl
-  · have he : (fun i a : Nat => max a (i * if 2 ^ i ≤ e 0 then 1 else 0)) =
-        (fun i a => max a (if i ≤ (e 0).log2 then i else 0)) := by
-      funext i a
-      simp only [← Nat.le_log2 h]
-      split <;> simp
-    rw [he, maximum_prefix, Nat.min_eq_right (Nat.log2_le_self _)]
+  · simp only [mul_ite, Nat.mul_one, Nat.mul_zero, ← Nat.le_log2 h]
+    rw [maximum_prefix, Nat.min_eq_right (Nat.log2_le_self _)]
 
 theorem ev_log (a : E ctx) (e) :
     denote (call logCode [a]) e = (denote a e).log2 := by

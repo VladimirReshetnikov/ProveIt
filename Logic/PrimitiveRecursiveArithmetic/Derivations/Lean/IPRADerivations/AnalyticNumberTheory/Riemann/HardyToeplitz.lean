@@ -185,26 +185,6 @@ theorem excess_reading (mode : Test) (e : Fin 9 → Nat) :
       denLane, denBudget, Discrete.power, Discrete.times, Discrete.plus, Discrete.minus,
       Nat.sub_eq_zero_iff_le] <;> rfl
 
-private theorem maxZero (f : Nat → Nat) (n : Nat) :
-    overRange 0 (fun i a => max a (f i)) n = 0 ↔ ∀ i < n, f i = 0 := by
-  induction n with
-  | zero => simp [overRange]
-  | succ n ih =>
-    change max (overRange 0 (fun i a => max a (f i)) n) (f n) = 0 ↔ _
-    constructor
-    · intro H i hi
-      have : overRange 0 (fun i a => max a (f i)) n = 0 ∧ f n = 0 := by omega
-      obtain rfl | hlt := eq_or_lt_of_le (Nat.le_of_lt_succ hi)
-      · exact this.2
-      · exact ih.mp this.1 _ hlt
-    · intro H
-      have h0 := ih.mpr (fun i hi => H i (by omega))
-      have h1 := H n (by omega)
-      simp [h0,h1]
-
-private theorem denMaxZero {ctx} (s : String) (n : E ctx) (g : E (s::ctx)) (e) :
-    denote (maxTo s n g) e = 0 ↔ ∀ j < denote n e, denote g (Fin.cases j e) = 0 := maxZero _ _
-
 private theorem denExcess {ctx} (mode : Test) (d H u v i m N w b : E ctx) (e) :
     denote (call (excess9 mode) [d,H,u,v,i,m,N,w,b]) e = 0 ↔
     check mode ⟨denote d e,denote H e,denote u e,denote v e⟩ (denote i e)
@@ -215,7 +195,7 @@ theorem matrix_check (mode : Test) (p : Data) (i h t w : Nat) :
     ∀ j < w+1, check mode p i (h+1) (t+1) w (j+2) := by
   unfold matrix
   rw [value_program]
-  simp only [denMaxZero, denExcess, Discrete.plus]
+  simp only [ev_maxTo_eq_zero, denExcess, Discrete.plus]
   rfl
 
 theorem statement_check (family : Family) (mode : Test) :
@@ -233,12 +213,12 @@ theorem polarization_iff {ι : Type*} (s : Finset ι) (z : ι → ℤ) (b : ℤ)
       ∀ y : ι → ℤ, 2*(∑ i ∈ s, y i*z i) ≤ b + ∑ i ∈ s, (y i)^2 := by
   constructor
   · intro hb y
-    have hpoint : ∀ i ∈ s, 2*(y i * z i) ≤ (z i)^2 + (y i)^2 := by
-      intro i _
-      nlinarith [sq_nonneg (y i - z i)]
-    have h := Finset.sum_le_sum hpoint
+    have hpoint (i : ι) : 2*(y i*z i) ≤ (y i)^2 + (z i)^2 := by
+      rw [← _root_.mul_assoc]
+      exact two_mul_le_add_sq _ _
+    have h := Finset.sum_le_sum (s := s) fun i _ => hpoint i
     rw [← Finset.mul_sum, Finset.sum_add_distrib] at h
-    linarith
+    omega
   · intro h
     have hh := h z
     simp only [← sq] at hh
@@ -339,15 +319,11 @@ theorem remove_allowance (A B J : Nat) (h : ∀ n, (n+1)*A ≤ (n+1)*B + J) : A 
 /-- Algebraic finite-difference substitute for the derivative estimate. -/
 theorem monomial_increment (a b : ℚ) (ha : 0 ≤ a) (hab : a ≤ b) (k : Nat) :
     b^(k+1)-a^(k+1) ≤ ((k:ℚ)+1)*b^k*(b-a) := by
-  have hb : 0 ≤ b := ha.trans hab
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have bound1 := mul_le_mul_of_nonneg_left ih hb
-    have bound2 := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hab (k+1)) (sub_nonneg.mpr hab)
-    push_cast
-    rw [pow_succ b (k+1),pow_succ a (k+1)]
-    simp only [pow_succ b k] at *
-    linarith only [add_le_add bound1 bound2]
+  have h := abs_pow_sub_pow_le (a := b) (b := a) (n := k+1)
+  rw [abs_of_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ ha hab _)),
+    abs_of_nonneg (sub_nonneg.mpr hab), abs_of_nonneg (ha.trans hab), abs_of_nonneg ha,
+    max_eq_left hab, Nat.add_sub_cancel, Nat.cast_succ] at h
+  rw [_root_.mul_assoc, _root_.mul_comm (b - a)] at h
+  exact h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.HardyToeplitz
