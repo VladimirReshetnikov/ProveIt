@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cnt}{\operatorname{\#CNF}}
+\title{Exact weighted counting without a weight-bit blowup\\\large Digit-sum compilation, dense hard constraints, and postselected quantum simulation}
+\author{Research derivation based on the ProveIt theorem collection}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the uniform bounded-width counting theorem AF-E01 in ProveIt's web catalog, we give a deterministic reduction from signed rational weighted counting to ordinary exact Boolean model counting. The hard constraints may form an arbitrarily dense bounded-width CNF; the weighted factors have constant arity and arbitrary binary-encoded rational entries. If $n$ is the number of Boolean variables, $s$ the number of weighted factors, and the complete input length is polynomial in $n+s$, the bit time is
+\[
+ 2^{O((n+s)(\log\log(n+s+16))^3/\sqrt{\log(n+s+16)})}\poly(L).
+\]
+In particular, a linear number of weighted factors incurs only a subexponential overhead in $n$, independently of the number of hard clauses. The construction uses binary digit \emph{indices}, not binary multiplicity witnesses, balances an adder tree, and groups local factors modulo small pairwise coprime prime powers. It relies only on the stated uniform \#CNF theorem, not its internal tensor-contraction algorithms. Exact multivariate hard-core partition functions, rational marginal probabilities, finite-field weighted counting, and simultaneous distribution profiles follow. A further application is deterministic exact marginal simulation of circuits with arbitrary Gaussian-rational local gates and arbitrarily many explicit bounded-width diagonal CNF projections. The exponential parameter is the number of local weighted gates; neither the number of projection clauses nor the inverse success probability enters the exponential factor. The upstream theorem is taken as a premise; no independent priority or Lean verification claim is made.
+\end{abstract}
+\tableofcontents
+
+\section{The transfer theorem}
+All logarithms below are base two. A hard formula $F$ on the declared variables $x_1,\ldots,x_n$ is an explicitly listed CNF with clause width at most a fixed integer $k\ge 1$. There are $s$ local factors $f_j:\{0,1\}^{I_j}\to\Q$ with scopes $I_j\subseteq[n]$, $|I_j|\le r$, for a fixed $r\ge 1$. Repeated scopes, empty scopes, zero entries and negative entries are allowed. All tables are explicit and contain binary numerators and positive denominators. The quantity of interest is
+\begin{equation}\label{eq:Z}
+ Z(F,f)=\sum_{x\in\{0,1\}^n} \mathbf1_{F(x)}\prod_{j=1}^s f_j(x|_{I_j}).
+\end{equation}
+The full bit input length $L$ includes the declared variables (or we charge $n$ additionally), scopes, formula, and every table entry. In particular $L\ge n+s+1$. This convention avoids claiming polynomial time to write an exponentially long output described by a binary variable count. Set
+\[
+ b_L=1+\lceil\log\log(L+16)\rceil,\qquad U=n+s+b_L+16.
+\]
+The small additive constants make all logs positive.
+
+\begin{theorem}[Main weighted-counting transfer]\label{thm:main}
+Assume the uniform exact counting theorem AF-E01 stated in Section~\ref{sec:input}. There is one deterministic algorithm, for each fixed $k,r$, computing \eqref{eq:Z} as an exact reduced rational in bit time
+\begin{equation}\label{eq:main}
+ L^{O_{k,r}(1)}2^{O_{k,r}(U b_L^2\log\log U/\sqrt{\log U})}.
+\end{equation}
+The same algorithm handles arbitrary signed integer weights, with no lower bound on a nonzero value of $Z$. For $L\le(n+s+16)^A$ with fixed $A$, the bound becomes
+\begin{equation}\label{eq:simple}
+ L^{O_{k,r,A}(1)}2^{O_{k,r,A}((n+s+16)(\log\log(n+s+16))^3/\sqrt{\log(n+s+16)})}.
+\end{equation}
+\end{theorem}
+The theorem gives a $2^{o(n)}\poly(L)$ bound when $s=O(n)$ and $L=n^{O(1)}$. More generally this holds when
+\begin{equation}\label{eq:density}
+ s=o\left(\frac{n\sqrt{\log n}}{(\log\log n)^3}\right),\qquad L=n^{O(1)}.
+\end{equation}
+For example $s\le n(\log n)^{1/3}$ gives exponent $O(n(\log\log n)^3/(\log n)^{1/6})$; there is no sparsity condition on $F$. This claim does not extend to arbitrary dense \emph{weighted} constraints, nor assert a subexponential-in-$n$ bound when $\log\log L$ itself is too large. If all factors are hard zero--one indicators, they can simply be translated into hard clauses (one forbidden tuple per clause). The parameter $s$ counts only factors that are not treated this way.
+
+\section{The sole new upstream hypothesis}\label{sec:input}
+We assume AF-E01 from the Anthropic section of the ProveIt web catalog \cite{catalog,anthropic}. In the source's finite-stack deterministic machine model there exists a \emph{single} machine and an absolute constant $C$ such that, for every integer clause width $w\ge 1$, a CNF on $N\ge4$ occurring variables and $M\ge2$ distinct clauses of width at most $w$ is counted exactly in time at most
+\begin{equation}\label{eq:assumption}
+ 2^{C\min\{wM/\sqrt{\log M},\,w^2N\log\log N/\sqrt{\log N}\}}.
+\end{equation}
+The machine is uniform in $w,M,N$; the width parameter is part of its input. It returns the binary count. A polynomial encoding conversion and a polynomial simulation overhead on a standard deterministic bit model preserve all the bounds used here (raising $2^{E}$ to a fixed power only changes its constant). We use the second term, so hard-clause density never enters the exponential estimate. Inputs with an empty clause, fewer than four occurring variables, or fewer than two distinct clauses can be counted directly. Otherwise we remove duplicate literals, tautologies and repeated clauses, compact the occurring variable IDs, and multiply by $2^a$ for $a$ declared but absent variables. The normalization is polynomial and preserves exactness. Thus the source's precise nondegeneracy hypotheses cause no problem.
+
+This is stronger as an \emph{input interface} than a fixed-width black box with unknown constants depending on width. Our use of $w=O(\log\log L)$ is valid specifically because the constant in \eqref{eq:assumption} is absolute. The catalog's OpenAI family 378 \cite{openai} also gives subexponential counting, but we do not substitute its fixed-width statement for \eqref{eq:assumption}. We do not assume a polynomial-space bound on AF-E01.
+
+\section{The digit-sum reduction over a small modulus}
+We first prove a modular transfer for integer factors. No primality assumption is needed. Let $q\ge2$, let $\ell=\lceil\log q\rceil$ and $b=\max\{1,\lceil\log\ell\rceil\}$. Thus $2^b\ge\ell$ even in the degenerate case $q=2$. Use groups of at most $b$ original factors (in their input order). Let $J=\lceil s/b\rceil$ be the number of nonempty groups. For each group $G_a$, set $S_a=\bigcup_{j\in G_a}I_j$, so $|S_a|\le rb$. Compute the table of the least nonnegative modular product
+\begin{equation}\label{eq:block}
+ h_a(u)=\left(\prod_{j\in G_a} f_j(u|_{I_j})\right)\bmod q\in\{0,\ldots,q-1\}.
+\end{equation}
+If $s=0$, the result is just the unweighted count; below assume $s\ge1$. Each $h_a$ has an $\ell$-bit expansion. With $d_{a,j}(u)\in\{0,1\}$ its digit at position $j$,
+\begin{equation}\label{eq:digits}
+ h_a(u)=\sum_{j=0}^{\ell-1} d_{a,j}(u)2^j.
+\end{equation}
+The essential step is to quantify one digit index per block, not a bit string of length $\ell$ whose number of admissible values equals the weight.
+
+\begin{lemma}[Exact histogram identity]\label{lem:hist}
+There is a CNF $\Psi$ extending $F$, with $N=n+O(J(b+1))$ declared variables and width at most $\max\{k,(r+1)b,4\}$, together with a designated binary output vector $T$ of length $O(b+\log(J+1))$, such that if
+\[
+ C_e=\cnt(\Psi\wedge[T=e]),\qquad 0\le e\le J(\ell-1),
+\]
+then
+\begin{equation}\label{eq:mod}
+ Z(F,f)\equiv\sum_{e=0}^{J(\ell-1)} 2^e C_e\pmod q.
+\end{equation}
+Here $[T=e]$ consists of unit clauses and impossible binary codes have count zero. The formula can be built in $\poly(L,q)$ time for fixed $r,k$ (in fact its additional truth-table size is $J\,2^{(r+1)b}$ up to polynomial factors in $b$).
+\end{lemma}
+\begin{proof}
+Introduce $b$ bits encoding an integer $z_a$ for each block $a$. For every assignment $u$ of its scope and every $j\in\{0,\ldots,2^b-1\}$, add a clause forbidding the single joint tuple $(u,j)$ if $j\ge\ell$ or $d_{a,j}(u)=0$. A forbidden tuple on $v$ variables is represented by the disjunction of the $v$ literals false on that tuple. These clauses have width at most $(r+1)b$, and there are at most $2^{(r+1)b}$ per block. Consequently, for fixed $x$, the admissible codes are in bijection with the set of positions of the ones of $h_a(x|_{S_a})$. There are no extensions if a block value is zero.
+
+We next constrain a binary sum $T=\sum_{a=1}^J z_a$. Use a balanced binary tree of ordinary ripple-carry adders. A full adder takes three bits, and its two output bits are the parity and the majority of those inputs. Each output is constrained by its truth table, forbidding each inconsistent tuple on at most four variables; constants can be simplified. Thus every pair of addends determines all the internal bits uniquely, including the carry and all output bits. At level $h$ of a balanced tree padded to the next power of two, each addition has length at most $b+h$ and there are at most $2J/2^h$ additions. Padding by constants, or simply carrying the unmatched vector forward, preserves uniqueness. The total number of fresh bits is at most a constant times
+\[
+  J\sum_{h\ge1}2^{-h}(b+h)=O(J(b+1)).
+\]
+The output length is at most $b+\lceil\log J\rceil$ (up to an irrelevant constant). All constraints use width at most four. With the input $x$ fixed and admissible $z_a$ fixed, \emph{exactly one} extension to all remaining adder variables exists, so $C_e$ counts the tuples $(x,z_1,\ldots,z_J)$ satisfying $F$ and having index sum $e$.
+
+Expanding the product in \eqref{eq:digits}, then grouping terms by the sum of their indices, gives the exact integer identity
+\[
+ \sum_{x:F(x)}\prod_{a=1}^J h_a(x|_{S_a})
+ =\sum_{\substack{x:F(x)\\z_a\text{ admissible}}}2^{\sum_a z_a}
+ =\sum_e2^e C_e.
+\]
+Modulo $q$ the left side equals the original integer-weighted sum. This proves \eqref{eq:mod}. Construction and query count follow from the explicit bounds; no large multiplicities have been represented by duplicate assignments.
+\end{proof}
+
+\paragraph{An example.} Suppose a fixed assignment gives residues $13$ and $6$ for two groups modulo $17$. The permitted digit sets are $\{0,2,3\}$ and $\{1,2\}$. Their index-sum histogram is $C_1=1,C_2=1,C_3=1,C_4=2,C_5=1$ for this assignment. Hence $2+4+8+2\cdot16+32=78=13\cdot6$, or $10\pmod{17}$. The algorithm builds this histogram simultaneously for all satisfying assignments, without enumerating them.
+
+\paragraph{Why grouping matters.} Without grouping, $s$ digit indices cost $O(s\log\log q)$ auxiliary bits; grouping $b$ factors at a time keeps $Jb\le s+b$. The local table scope increases by at most a factor $b$, which is permissible under the uniform width theorem. The balance $b$ is chosen to keep the variable count linear up to an additive $b$, not because it is optimal in every instance. This construction is a polynomial-call reduction, not a parsimonious single-call encoding of the original weight. Indeed if a fixed satisfying assignment with weight $W>0$ must have $W$ Boolean extensions, at least $\lceil\log W\rceil$ extra free bits are necessary. We evade that information bound by extracting a histogram and reweighting it arithmetically.
+
+\section{Exact CRT reconstruction and bit complexity}
+\begin{lemma}[A small-modulus reconstruction set]\label{lem:crt}
+For every integer $H\ge1$, a deterministic polynomial-in-$H$ procedure produces pairwise coprime moduli $q_i\ge2$, each at most $4(H+1)$, whose product exceeds $2^H$.
+\end{lemma}
+\begin{proof}
+Set $m=4(H+1)$ and sieve all primes $p\le m$. For each use the highest power $p^a\le m$. Their product is $\operatorname{lcm}(1,\ldots,m)$. For every $0\le j\le m$, the $p$-valuation of $\binom mj$ is at most $\lfloor\log_p m\rfloor$: in the factorial valuation formula each term at power $p^i\le m$ is zero or one, and later terms vanish. Thus each $\binom mj$ divides that least common multiple. Their maximum is at least $2^m/(m+1)$. Since $m=4(H+1)$, the latter exceeds $2^H$. Sieve, exponentiation and CRT arithmetic are polynomial in $H$. The use of prime powers (not just primes) avoids needing any analytic prime distribution theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each rational factor choose $d_j$ to be the product of its entry denominators and set $A_j=d_j f_j$. Put $D=\prod_jd_j$. Then $Z=Z_I/D$, with $Z_I$ an integer-weighted sum. The products have bit length polynomial in $L$; more precisely, the sum of the logarithms of the $d_j$ is at most the total denominator encoding length. Likewise $a_j=\max\{1,\max_u|A_j(u)|\}$ satisfies $\sum_j \lceil\log(a_j+1)\rceil=O(L)$ since each factor is scaled only by its own denominators. We can use
+\[
+ H=n+2+\sum_j\lceil\log(a_j+1)\rceil,
+ \qquad |Z_I|\le 2^n\prod_j a_j<2^{H-1}.
+\]
+Apply Lemma~\ref{lem:crt} and compute each residue by Lemma~\ref{lem:hist}. The unique signed representative in $(-Q/2,Q/2]$, where $Q$ is the product of the moduli, equals $Z_I$ because $Q>2^H$. Divide by $D$ and reduce by a gcd. This works without any sign or nonvanishing assumption, including large cancellations.
+
+Every modulus is $O(L)$, so $\ell=O(\log(L+16))$ and $b=O(b_L)$. Group tables and clauses can be generated in polynomial bit time since $2^{(r+1)b}\le (\log(L+16))^{O_r(1)}$. The integer residue entries, products, count outputs (at most $N+1$ bits), and modular exponentiation all have polynomial bit lengths; CRT products have at most $O(L\log(L+16))$ bits even if all moduli are used. There are at most $4(H+1)$ moduli, each requiring at most $J(\ell-1)+1$ counting calls, hence polynomially many in $L$. The total number of variables per call is
+\[
+ N\le n+O(J(b+1))=O(n+s+b_L+16)=O(U).
+\]
+The width is $w\le\max\{k,(r+1)b,4\}=O_{k,r}(b_L)$. Normalization and all calls are covered by Section~\ref{sec:input}. For sufficiently large $N$ the function $N\log\log N/\sqrt{\log N}$ is increasing, and the remaining finite range is bounded by a constant; replacing $N$ by $O(U)$ changes the bound only by a constant. Substitution of $w,N$ into \eqref{eq:assumption}, with the polynomial number of calls and other operations, proves \eqref{eq:main}. If $L\le(n+s+16)^A$, then $b_L=O_A(\log\log(n+s+16))$ and $U=O_A(n+s+16)$, giving \eqref{eq:simple}. Finally \eqref{eq:density} implies $\log(n+s+16)=\Theta(\log n)$ and $(n+s)(\log\log n)^3/\sqrt{\log n}=o(n)$. All algorithms are deterministic and the use of \eqref{eq:assumption} is uniform. No bound better than the time bound on the total working space is asserted.
+\end{proof}
+
+\section{Applications to exact inference and distributions}
+\begin{corollary}[Dense hard constraints with arbitrary fugacities]\label{cor:hardcore}
+For any simple graph $G=(V,E)$ on $n$ vertices, with explicitly given rational $u_v,v_v$ (possibly negative or zero), the exact multivariate hard-core partition function
+\[
+ \sum_{S\subseteq V\ \mathrm{independent}}\prod_{v\in S}v_v\prod_{v\notin S}u_v
+\]
+is computable within \eqref{eq:simple} with $s=n$, if the encoding length is polynomial in $n$. The same holds for any fixed finite spin alphabet and arbitrary explicitly described bounded-arity hard constraints, with a linear number of arbitrary rational local soft factors. All one-site and pair marginals, when weights are nonnegative and the total is nonzero, and exact samples are obtainable within the same exponential factor; sampling is randomized with an expected polynomial additional cost.
+\end{corollary}
+\begin{proof}
+Use $F=\bigwedge_{uv\in E}(\neg x_u\vee\neg x_v)$ and unary factors $f_v(0)=u_v,f_v(1)=v_v$. For a fixed alphabet of size $d$ encode each spin by $\lceil\log d\rceil$ bits (for $d=1$ no bits are needed); prohibit unused codes and forbidden tuples by constant-width clauses. Local factor arity remains bounded. For marginal numerators, impose the desired values with unit clauses and call the theorem; the denominator is the total. A polynomial number of such calls yields all indicated marginals. For exact sampling, scale the nonnegative rational model to integer weights using the common denominator $D$, compute the total integer weight $W>0$, draw a uniform integer $R\in[0,W-1]$ by fair-bit rejection, and recursively partition the current prefix interval into subintervals of sizes equal to its two conditional integer weights. All integers have polynomial bit length; a uniform draw needs at most two trials in expectation, since drawing $\lceil\log W\rceil$ bits has acceptance probability greater than $1/2$ (with the trivial case $W=1$ deterministic). At most $n$ further counting calls suffice. The result follows from interval lengths; zero-mass prefixes are never selected.
+\end{proof}
+This is a bit-complexity result for exact arithmetic, not just a real-arithmetic algorithm or a relative-error estimator. Large weights, small positive partition functions and exact zero detection for signed weights are included. There is no restriction on $|E|$ or the number of hard clauses besides explicit input size. The same construction applies to hard constraint systems with hard and soft interactions on different scopes, not merely a graph.
+
+\begin{corollary}[Exact profile with dense hard constraints]\label{cor:profile}
+Under the same assumptions, let $c_j(x|_{I_j})$ be integer local statistics with absolute values bounded by $P=\poly(n+s+L)$ and let $f_j$ be signed rational local weights as above. The entire profile
+\[
+ A_t=\sum_{x:F(x),\ \sum_j c_j(x|_{I_j})=t}\prod_j f_j(x|_{I_j}),\qquad |t|\le sP,
+\]
+is computed within \eqref{eq:main} applied to a polynomially enlarged encoding. In the polynomial-length regime the simplified exponent \eqref{eq:simple} is unchanged up to constants. A fixed number of local statistics has an analogous joint profile if the product of their ranges is polynomially bounded.
+\end{corollary}
+\begin{proof}
+Clear denominators as before, choose an integer bound $B$ on the absolute coefficient of each profile entry, for example $B=2^n\prod_j\max\{1,\max|A_j|\}$, and choose a radix $R=2B+1$. Replace each integer factor $A_j(u)$ by $A_j(u)R^{c_j(u)+P}$. Its bit length is polynomial in the full input size and $P$. By the main theorem the exact weighted sum $Z'=\sum_t (D A_t)R^{t+sP}$ is available. The integer coefficients lie in $[-B,B]$, a complete set of residues modulo $R$. Successively take the centered remainder modulo $R$, subtract it and divide by $R$, recovering every coefficient by induction, including leading zeros and negative coefficients. Divide by $D$. For a fixed number of statistics, encode the shifted index tuple by mixed-radix strides larger than its total ranges. All exponents, and thus the output length, are polynomial under the stated condition. No claim is made for exponentially large objective ranges.
+\end{proof}
+
+\begin{corollary}[Weighted sums over explicitly presented finite fields]\label{cor:finite}
+The same exponential bound holds over an explicitly presented finite field $\F_p[T]/(h(T))$, where $p$ is prime and $h$ is monic irreducible. The field characteristic and extension degree may vary with the input, provided all coefficients of $h$ and the factor entries are explicitly encoded in the power basis. The complete input length is enlarged polynomially, but the parameter $n+s$ is unchanged. In particular, $L=\poly(n+s+16)$ permits fields of exponentially large cardinality.
+\end{corollary}
+\begin{proof}
+Lift each field entry to a polynomial of degree less than $d=\deg h$, with integer coefficients in $[0,p-1]$. Form the formal weighted sum as an integer polynomial of degree at most $D'=(d-1)s$. Evaluate it at $0,\ldots,D'$ using Theorem~\ref{thm:main}, now on integer factors, and interpolate over $\Q$. The recovered polynomial has integer coefficients because it was formed by integer sums and products. Finally reduce its coefficients modulo $p$ and divide by the monic $h$, retaining the remainder. The number of evaluations, intermediate integer bit lengths, and interpolation bit complexity are polynomial in the full input size: evaluating a lifted degree-$d-1$ entry at $t\le D'$ requires $O(\log p+d\log(D'+2)+\log(d+1))$ bits, and interpolation denominators have $O(D'\log(D'+2))$ bits. Ordinary modular polynomial division also has polynomial cost. No primality or irreducibility decision is needed for inputs stipulated to be valid. This includes prime fields by taking $d=1$. The reduction preserves the number and scopes of soft factors for every evaluation.
+\end{proof}
+
+\section{A quantum simulation consequence}\label{sec:quantum}
+The digit construction can evaluate more than real weights. We give a specific exact algebraic model rather than allowing arbitrary black-box real numbers.
+\begin{lemma}[Fixed algebraic coefficient extension]\label{lem:alg}
+The transfer theorem also holds for weights in $\Q[T]/(p(T))$ for a fixed monic polynomial $p\in\Q[T]$ of degree $d$, in the coefficient basis $1,T,\ldots,T^{d-1}$. The input gives the rational coefficients of every entry. The time bound is \eqref{eq:main} with polynomially enlarged input size and the same exponential parameter; the constant may depend on $d,p$.
+\end{lemma}
+\begin{proof}
+Temporarily regard each entry as its representative polynomial in $T$. Before reduction modulo $p$, the weighted sum is a polynomial of degree at most $(d-1)s$. Evaluate it at the integers $0,1,\ldots,(d-1)s$ by Theorem~\ref{thm:main}, then interpolate over $\Q$ and reduce modulo $p$. Evaluated rational entries have polynomial bit size. Denominators and numerators of all intermediate values have polynomial bit length: this follows from the same product bounds as above, and the Lagrange interpolation denominators are products of at most $(d-1)s$ nonzero integers of magnitude at most $(d-1)s$. The resulting coefficient arithmetic is polynomial. For $s=0$ or $d=1$, only a constant polynomial must be evaluated. The modulus $p$ is fixed, so ordinary polynomial reduction is polynomial in the resulting degrees and bit lengths. This proves the claim without assuming an algorithm for weighted counting over general fields.
+\end{proof}
+
+Consider a quantum circuit or a product of explicitly specified linear operators on $q_0$ qubits, initialized in a specified computational-basis state. There are two types of operations, interleaved arbitrarily:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $g$ explicitly listed gates of at most a fixed $r_0$ qubits, with entries in $\Q(i)$ in the computational basis. They may be distinct, and entries can have arbitrary bit length. For physical gates assume unitarity, or contractions representing specified measurement outcomes.
+\item An arbitrary list of diagonal projections $P_H$ specified by bounded-width CNFs $H$ on the current wire bits: $P_H|z\rangle=\mathbf1_{H(z)}|z\rangle$. The width bound is fixed. Each such projection corresponds to accepting that measurement outcome without distinguishing the accepted computational-basis states. An operator need not have small support; its clauses do.
+\end{enumerate}
+The result concerns this explicit operator-list model. A projection is charged its full classical description length, not an assertion that it is a physically free elementary gate. Write $L$ for the full encoding, including the initial bit string and output wire descriptions. Let $K$ be the ordered product of the specified operators and $|\psi\rangle=K|x\rangle$ (unnormalized).
+
+\begin{theorem}[Dense-projection simulation]\label{thm:quantum}
+Assuming AF-E01, a deterministic classical algorithm computes exactly
+\[
+ W(a)=\sum_{y:y|_S=a}|\langle y|\psi\rangle|^2
+\]
+for any specified computational-basis output restriction $a$ on a subset $S$ of wires. It also computes any fixed-output amplitude exactly. If $L\le(g+16)^A$, for fixed $A$, the bit time is
+\begin{equation}\label{eq:quantum}
+ L^{O(1)}2^{O_{A,r_0,k}( (g+16)(\log\log(g+16))^3/\sqrt{\log(g+16)})}.
+\end{equation}
+For general $L$ use \eqref{eq:main} with $n+s=O(g)$ and a polynomially enlarged description. If $W(\varnothing)>0$, one can sample the normalized postselected output law exactly in expected time of the same exponential order and polynomial overhead. No multiplicative factor $1/W(\varnothing)$ is needed. For physical contractions $W(\varnothing)$ is the joint success probability of the designated outcomes. If it is zero, the algorithm detects that case exactly.
+\end{theorem}
+\begin{proof}
+Maintain a symbolic bit for the current value of each wire, initially a known constant. At every local gate introduce one new Boolean variable for each output wire of that gate; record the gate's matrix-entry table as a factor of its old input symbols and new output variables. Each factor has at most $2r_0$ bits in its scope after constants are substituted. Update the current wire symbols, retaining all earlier variables for the path sum. At a diagonal projection no new path variable is introduced: substitute the current wire symbols in its CNF and append the resulting clauses to the hard formula. Known constants simplify clauses. At a fixed output restriction insert unit clauses on the corresponding final symbols. Unchanged wires remain constants; inconsistencies with constants give a zero result. The ordinary expansion of matrix multiplication over intermediate computational-basis states shows that the amplitude for a fixed output is exactly a sum of the form \eqref{eq:Z} with $n\le r_0g$ and $s=g$. The number of hard clauses is controlled by $L$ only. Lemma~\ref{lem:alg} applies with $p(T)=T^2+1$. Its evaluations and interpolation preserve the $O(g)$ parameter.
+
+For the marginal, make two independent copies of the path variables, conjugate all weights of the second copy, and enforce equality of their final bit strings by two implication clauses per nonconstant output wire (or constant/unit simplification). Also impose $a$ in the first copy. There is a bijection between pairs of histories satisfying these constraints and pairs of paths contributing to the same accepted output basis state. Their products sum to $W(a)$, by expanding the squared modulus. There are at most $2r_0g$ path bits and $2g$ weighted factors, hard clauses still of bounded width, and only polynomially enlarged encoding. The exact real rational result follows by Lemma~\ref{lem:alg} and Theorem~\ref{thm:main}, yielding \eqref{eq:quantum}. In particular, the arithmetic includes coherent interference: summing the norms of individual paths would not give this theorem.
+
+For sampling, clear all real and imaginary denominators of each gate with one positive integer $d_j$. Every path amplitude has denominator dividing $D_0=\prod_j d_j$, and every $W(a)$ has denominator dividing $D_0^2$. The integer $D_0^2 W(\varnothing)$ is the total mass of the postselected law in integer units. As in Corollary~\ref{cor:hardcore}, draw a uniform integer in that interval by fair-bit rejection and descend an output-prefix tree using exact integer masses. There are at most $q_0$ marginal calls, which is polynomial in $L$. There is no simulation by rejection of failed quantum measurement runs: the classical sampler conditions directly by exact arithmetic. The integer interval length has polynomial bit length even for exponentially small nonzero success probability. The argument also covers $g=0$, in which case all path values are fixed and only the hard constraints need checking.
+\end{proof}
+
+\paragraph{Example separating the parameters.} On $q_0=g$ qubits first apply $g$ distinct one-qubit rational rotations, then any polynomial number of clause projections on the resulting wire values. More rotations and projections can follow. A direct path sum has up to $2^g$ terms; the marginal construction has up to $2^{2g}$ pairs of histories. The exponent in \eqref{eq:quantum} is $o(g)$ even if the projection contains $\Theta(g^3)$ distinct width-three clauses. Arbitrary signed/complex rational entries are permitted (subject to physicality when used as quantum gates); there is no fixed finite gate-set assumption. This is different from simulating dense nonzero phase gates: such gates would count as additional weighted factors. A conditional normalized amplitude itself may involve a square root of the success probability; the theorem instead returns unnormalized amplitudes and exact rational normalized probabilities, which suffice for all asserted sampling tasks.
+
+\section{Scope, relation to existing work, and research questions}
+The source audit inspected the top-level theorem index, the web index and its theoretical-computer-science sections, AF-E01, related ProveIt counting packages (particularly \emph{Rank-compressed signed tensor networks for exact degree-constrained forest counting}, \emph{Subexponential exact partition functions for low-rank interaction systems}, and \emph{Subexponential exact counting of minimal dominating sets and minimal multicovers}), and current public literature. The main novelty candidate is the grouped digit-index histogram/prime-power CRT reduction using only the uniform \emph{top-level} \#CNF statement, with separate dense hard constraints and signed rational soft constraints. It is not a reproof of AF-E01. We did not read all of the thousands of catalog statements or independently verify any upstream breakthrough.
+
+The reduction of weighted to unweighted model counting is classical: Chakraborty, Fried, Meel and Vardi \cite{cfmv} represent weights by extension multiplicities using chain formulas. That approach is excellent for ordinary polynomial-time reductions, but its multiplicity representation requires a number of auxiliary bits proportional to the bit length of a weight; the histogram representation deliberately avoids such a single-call multiplicity constraint. We do not claim that every possible existing weighted-counting reduction has that blowup.
+
+Recent work already obtains weighted counting and optimization from the internal machinery of the new ETH results. Bhattacharjee \cite{bhatt} extends the weighted contraction approach and treats independence polynomials, bounded-degree partition functions and many other optimization tasks. Goenka and Jhanwar \cite{goenka} apply weighted counting to sparse sum-check provers at the stronger exponent $O(n/\sqrt{\log n})$ in the manuscript body. Their result is not improved by the weaker exponent here, and we make no priority claim for weighted counting or sparse sum-check in general. The distinct features of our theorem are the direct Boolean-counting interface, arbitrary dense hard clauses, and the explicit arithmetic precision reduction. The ProveIt rank-interaction theorem \cite{rank} uses clique contraction internally and measures the sum of logarithmic interaction ranks. It gives a stronger bound for its bounded-rank sparse setting. Our parameter and method differ; neither theorem dominates the other on all instances.
+
+Recent quantum simulation papers \cite{tulsyan,gheorghiu} already give subexponential exact simulations and sampling of sparse circuits, including certain circuits with superlinearly many phase gates, using internal contraction theorems. We do not claim priority for sparse quantum simulation, or improve their exponent for fixed finite gate sets. The candidate contribution here is the explicit separation of dense bounded-width diagonal \emph{hard projections} from arbitrary Gaussian-rational local weighted transitions, with exact conditional sampling and no inverse-success overhead. Whether that consequence or an equivalent one appears elsewhere remains open to a comprehensive literature search. The present reduction proves it from the stated upstream theorem without needing its internals.
+
+\paragraph{Further research questions.}
+\begin{enumerate}[leftmargin=*]
+\item Can the three $\log\log$ factors in \eqref{eq:simple} be eliminated using only the top-level uniform counting theorem? In particular, can lookup relations with $O(\log\log L)$ bits be compiled into fixed-width constraints with sufficiently small total variable cost?
+\item Can one compute exact weighted sums with polynomial-in-$L$ overhead and a subexponential exponent in $n+s$ independent of $\log\log L$ for arbitrary (even superpolynomial) input precision? Our use of moduli of size $O(L)$ is the explicit source of this dependence.
+\item Can dense soft clauses with only a few distinct nontrivial weights be handled without creating a separate digit choice per block? This would extend the density threshold \eqref{eq:density} and could enable faster sum-check provers for dense formulas.
+\item Can the construction be formalized in Lean as a purely finite reduction, then composed with the exact machine theorem AF-E01? The histogram identity and adder uniqueness are natural starting points. A polynomial-space transfer would require an appropriate uniform-space theorem for the growing widths or a different reduction.
+\end{enumerate}
+
+\paragraph{Reproducibility.} The companion Python files implement the actual finite reduction to CNF, exact DPLL counting for small examples, prime-power CRT, and Gaussian-rational interpolation. The test script compares modular residues, individual histogram coefficients, rational sums, and small double-path examples to independently enumerated answers; the recorded output reports the tests actually run. The backend is deliberately slow, not an implementation or audit of AF-E01. The mathematical running time follows only by replacing that backend with the assumed counting machine. No empirical asymptotic speedup, unconditional separation, or new machine-checked proof is asserted.
+
+\begin{thebibliography}{9}
+\bibitem{catalog} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{AF-E01: uniform counting machine}.
+\bibitem{anthropic} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, 2026. \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{Pinned Lean statement}.
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, October 25, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Source}.
+\bibitem{cfmv} S. Chakraborty, D. Fried, K. S. Meel, M. Y. Vardi, \emph{From Weighted to Unweighted Model Counting}, IJCAI 2015, pp. 689--695. \url{https://ijcai.org/proceedings/2015/103}.
+\bibitem{bhatt} D. Bhattacharjee, \emph{Subexponential Weighted Counting and Exact Optimisation}, October 29, 2026. \url{https://hexagonmath.org/2610.00594v1}.
+\bibitem{goenka} V. Goenka and M. P. Jhanwar, \emph{Subexponential-Time Provers for Sparse \#SAT}, arXiv:2611.41330v1, November 30, 2026. \url{https://arxiv.org/html/2611.41330v1}.
+\bibitem{rank} ProveIt, \emph{Subexponential exact partition functions for low-rank interaction systems}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/rank_interaction_counting}{Package}.
+\bibitem{tulsyan} V. Tulsyan, \emph{Exact amplitudes of sparse quantum circuits in subexponential time, assuming the new \#SAT algorithms}, November 4, 2026. \url{https://hexagonmath.org/2611.00090v1}.
+\bibitem{gheorghiu} A. Gheorghiu and A. Gupte, \emph{Subexponential-Time Classical Sampling of Quantum Circuits from Not ETH}, November 29, 2026. \url{https://hexagonmath.org/2611.01287v1}.
+\end{thebibliography}
+\end{document}

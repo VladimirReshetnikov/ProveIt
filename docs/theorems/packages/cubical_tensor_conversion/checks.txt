@@ -1,0 +1,28 @@
+Finite regression checks for The square-root law for switched tensor networks
+All squared-distance and cut tests use integer arithmetic.
+
+d=2: 7 nontrivial cuts modulo complement passed; best cut rate = 1.6609640474
+d=3: 127 nontrivial cuts modulo complement passed; best cut rate = 1.5424812504
+d=4: 32,767 nontrivial cuts modulo complement passed; best cut rate = 1.3771010360
+155 Euclidean/weighted-star/orthotope maps passed every mask inequality.
+
+Anisotropic case b=(1,2,4), a_1=1, a_12=2, a_123=3:
+lambda = [0.8103505572395215, 0.16512322908746443, 0.02452621367301408]
+Predicted entropy coefficient = 0.183975752829
+Q        Q*(Euclidean test ratio - 1/C)
+   32    0.173353530641
+  128    0.181263534022
+  512    0.183294321375
+ 2048    0.183805186887
+ 8192    0.183933098386
+
+Binary example table:
+d    parties    routing        lower         upper
+ 4         16   0.250000000   0.500000000   1.750000000
+ 8        256   0.125000000   0.353553391   0.574524260
+12       4096   0.083333333   0.288675135   0.313344955
+16      65536   0.062500000   0.250000000   0.252319336
+20    1048576   0.050000000   0.223606798   0.223805732
+24   16777216   0.041666667   0.204124145   0.204140255
+
+PASS. These finite checks do not verify imported spectral-geometry theorems or construct local maps.

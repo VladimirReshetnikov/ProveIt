@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={The square-root law for switched tensor networks}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Rate}{\mathcal R}
+\newcommand{\Spec}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Ent}{\mathsf H}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dist}{\operatorname{dist}}
+\title{The square-root law for switched tensor networks\\[3pt]\large Exact leading conversion rates, entropic corrections, and cubical rigidity over every field}
+\author{Research note prepared with AI assistance}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the large-alphabet asymptotic local-restriction capacity from a direct sum of edge wires on a Boolean cube to any translation-invariant product of wires on the same parties. For $d$ coordinates, resource exponents $b_i>0$, and demand exponents $a_A\ge0$ indexed by nonempty coordinate subsets, the limiting rate is
+\[
+\left(2^{d-1}\sum_{A\ne\varnothing}a_A\sqrt{\sum_{i\in A}b_i^{-2}}\right)^{-1}.
+\]
+The proof combines the Euclidean price existence theorem and the CAT(0) extension theorem of OpenAI's November 24, 2026 manuscript with Strassen's strict spectral comparison. When the full antipodal demand is positive, we derive the exact first correction of order $1/\log q$ and show that asymptotically minimizing spectral wire metrics converge to a uniquely normalized Euclidean orthotope. For a binary family on $2^d$ parties, every bipartite flattening permits a one-for-one conversion, yet the optimal rate is $(1+o(1))/\sqrt d$; branch-selecting path routing attains only $1/d$. These are consequences of the cited spectral-geometry results, taken as correct as requested. No constructive efficient local maps or machine-checked proof of the new results are asserted.
+\end{abstract}
+
+\section{The problem and the result}
+A wire $E_{xy}(m)$ is the tensor $\sum_{j=1}^m e_j\otimes e_j$ at distinct parties $x,y$, padded with one-dimensional spaces at all other parties. All tensors have the same party set. Write $X\ge Y$ when a product of local linear maps sends $X$ to $Y$. The product $XY$ means the Kronecker product grouped at each party; the direct sum $X\oplus Y$ separates the summands at \emph{every} party, including the unused sites of a wire. In particular a direct sum provides a common branch label, not an incoherent mixture. Let $\Delta_V(m)$ be the $m$-term common diagonal on all parties $V$.
+
+For nonzero tensors $X,Y$ define the exact asymptotic conversion rate
+\begin{equation}\label{eq:rate}
+\Rate(X\to Y)=\sup\{r\ge0:X^{\otimes n}\ge Y^{\otimes\lfloor rn\rfloor}\text{ for all sufficiently large }n\}.
+\end{equation}
+This is a rate of exact algebraic local restrictions; over $\mathbb C$ it also has a stochastic-local-operation interpretation without a lower bound on success probability. The number of parties is fixed when taking tensor powers.
+
+Fix an integer $d\ge2$ and let $V=(\mathbb Z/2)^d$, $N=2^{d-1}$, and $L=dN$. For every nonempty $A\subseteq[d]$, let $M_A$ be the perfect matching of unordered pairs $\{x,x+\one_A\}$, with each of its $N$ edges counted once. In particular $M_{\{i\}}$ consists of cube edges in direction $i$. For positive integers $b_i$ and nonnegative integers $a_A$, not all zero, and an integer alphabet size $q\ge2$, form
+\begin{align}
+ U_q&=\bigoplus_{i=1}^d\ \bigoplus_{e\in M_{\{i\}}}E_e(q^{b_i}),\label{eq:source}\\
+ T_q&=\bigotimes_{\varnothing\ne A\subseteq[d]}\ \bigotimes_{e\in M_A} E_e(q^{a_A}).\label{eq:target}
+\end{align}
+Here $E_e(1)$ is trivial. Thus the source is a coherent switch between individual edge resources, and the target requires all specified wires simultaneously. Put
+\begin{equation}\label{eq:constants}
+ h_A=\sqrt{\sum_{i\in A}b_i^{-2}},\qquad
+ C=N\sum_{A\ne\varnothing}a_Ah_A,\qquad B=\sum_{i=1}^d b_i^{-1},
+ \qquad Q=\log_2 q.
+\end{equation}
+In all limits $q\to\infty$ below, the cube and exponents are held fixed unless explicitly stated otherwise.
+
+\begin{theorem}[Exact large-alphabet capacity]\label{thm:main}
+Over every field, for every $q\ge2$,
+\begin{equation}\label{eq:sandwich}
+ \frac1C\le\Rate(U_q\to T_q)\le\frac1C+\frac{B\log_2 L}{C\log_2 q}.
+\end{equation}
+In particular $\lim_{q\to\infty}\Rate(U_q\to T_q)=C^{-1}$. The lower bound is a supremal rate: every strictly smaller rate is realized by exact local maps on all sufficiently large powers, without an external catalyst. The upper bound also holds with a subexponential common-diagonal overhead, and for arbitrary exact catalysts.
+\end{theorem}
+
+The constant $C$ is a weighted Euclidean length, not a shortest-path length or a maximum-cut expression. For a single displacement $A$, the rate is the reciprocal of $N a_A h_A$. Multiple translation-invariant demands add in $C$.
+
+\begin{theorem}[Entropy correction and metric rigidity]\label{thm:entropy}
+Suppose $a_{[d]}>0$. Define a probability vector $\lambda$ by
+\begin{equation}\label{eq:lambda}
+ \lambda_i=\frac{N}{C}\sum_{A\ni i}\frac{a_A b_i^{-2}}{h_A},\qquad
+ \Ent(\lambda)=-\sum_i\lambda_i\log_2\lambda_i.
+\end{equation}
+Then $\lambda_i>0$ and, over every fixed field,
+\begin{equation}\label{eq:expansion}
+ \Rate(U_q\to T_q)=\frac1C+
+ \frac{B\bigl(\log_2 N+\Ent(\lambda)\bigr)}{C\log_2 q}
+ +o\!\left(\frac1{\log q}\right).
+\end{equation}
+Moreover, for spectral points minimizing the conversion-rate ratio at alphabet $q$, the normalized wire distances converge, as $q\to\infty$, to
+\begin{equation}\label{eq:rigidmetric}
+ d_*(x,y)=\frac1B\sqrt{\sum_{i:x_i\ne y_i}b_i^{-2}}.
+\end{equation}
+The same metric conclusion holds for points whose ratios tend to $1/C$, even without requiring the entropy-order optimality. Every limiting metric is realized by an isometric $d$-dimensional orthotope in a compatible CAT(0) spectral extension.
+\end{theorem}
+
+The two theorems use the full spectrum, rather than proposing a new spectral point in isolation. The curvature inequality supplies a universal lower bound on the rate, and a Euclidean placement supplies a matching upper bound. The entropy term comes from the additivity of a spectral point on a direct sum.
+
+\section{Source theorems and the operational rate formula}\label{sec:inputs}
+We use the following results of \cite{euclidean}, including its accompanying formal development \cite{flatlean}. These are imported theorems, not established afresh in this note. Their hypotheses are the ones needed here: arbitrary fields, finitely many parties, and finite-dimensional real Euclidean placements.
+
+\paragraph{Spectral points.} A normalized spectral point $F$ on $V$ is multiplicative on products, additive on direct sums, monotone for restrictions, and satisfies $F(0)=0,F(1)=1$. The set $\Spec_V(\F)$ of such points is compact in pointwise topology. For each nonzero tensor $X$, $1\le F(X)\le R(X)$, with $R$ ordinary rank. In particular $F(\Delta_V(m))=m$. These facts and the next wire rule are in \cite[Sec.~2]{euclidean}, source \texttt{prices.tex}.
+
+Define $d_F(x,y)=\log_2 F(E_{xy}(2))$. Tensoring and restricting diagonal dimensions, and comparison with powers of two, show
+\begin{equation}\label{eq:wire}
+ F(E_{xy}(m))=m^{d_F(x,y)},\qquad 0\le d_F(x,y)\le1.
+\end{equation}
+Joining binary wires at a common endpoint proves the triangle inequality. Thus $d_F$ is a pseudometric; the quotient by zero distance retains the compatible placed-tensor prices. The ambient common-diagonal price is normalized to $1$.
+
+\paragraph{Curvature and geodesic convexity.} The manuscript's curvature theorem (source label \texttt{thm:geometry} in \texttt{curvature.tex}) embeds any spectral space in a complete geodesic CAT(0) spectral space while retaining its tensor prices. The geodesic extension also gives joint convexity of tensor prices in synchronized geodesics (source \texttt{cor:spectral-\allowbreak geodesic}, \texttt{prices.tex}). In particular every $d_F$ satisfies
+\begin{equation}\label{eq:quad}
+ d(x,z)^2+d(y,w)^2\le d(x,y)^2+d(y,z)^2+d(z,w)^2+d(w,x)^2.
+\end{equation}
+At equality in a CAT(0) space, opposite sides have equal lengths; this equality statement is in the discussion following the manuscript's Eq.~\texttt{eq:cur-quad}. The same source proves that a Euclidean rectangle in a spectral space fills isometrically, and that cubical corners fill by successive coordinate interpolations. This argument works for rectangular side lengths: at every step the two parallel coordinate segments have the corners of a Euclidean rectangle, regardless of the other side lengths.
+
+\paragraph{Euclidean and flat-chart prices.} Theorem 1.1 of \cite{euclidean} gives a compatible price system on any real Hilbert space with wire prices equal to Euclidean distance. On a finite set $S$ it has the form $W(S)\log_2 F_S$, where $W$ is normalized mean width. In particular, for vertices of a rectangular box with sides $s_i>0$ the normalized wire metric is
+\begin{equation}\label{eq:boxmetric}
+ d_F(x,y)=\frac{\sqrt{\sum_{i:x_i\ne y_i}s_i^2}}{\sum_i s_i}.
+\end{equation}
+Indeed $W=\sum_i s_i$ by the Gaussian support-function formula $W(S)=\sqrt{2\pi}\E\max_{x\in S}\ip{G}{x}$ and $\sqrt{2\pi}\E(G_i)_+=1$. The local version of the flat law, \texttt{flatDiagonalLaw\_chart} in \cite{flatlean}, proves $\delta(S)=W(S)$ on a convex Euclidean chart with jointly convex diagonal prices. Its hypotheses are met on an isometrically filled orthotope in the compatible CAT(0) spectral extension above. We will only need this local law to fix the normalization in the rigidity proof. Section~\ref{sec:tangent} gives an alternative derivation sufficient for the entropy bound from the manuscript's whole-flat law.
+
+\paragraph{Strict spectral comparison.} The manuscript's Lemma 2.2 (source label \texttt{lem:spectral-\allowbreak comparison}) states: if $F(Y)<F(X)$ for all normalized spectral points, then some integer $K\ge1$ has $\Delta_V(K)X^{\otimes m}\ge Y^{\otimes m}$ for all $m\ge1$. This is a form of Strassen's asymptotic spectral theorem \cite{strassen}. The factor $\Delta_V(K)$ is independent of $m$.
+
+\begin{lemma}[Rate duality without external catalysts]\label{lem:rate}
+If $X\ge\Delta_V(2)$, and $Y$ has $F(Y)>1$ at some spectral point, then
+\begin{equation}\label{eq:dual}
+ \Rate(X\to Y)=\min_{F\in\Spec_V(\F):F(Y)>1}
+ \frac{\log_2 F(X)}{\log_2 F(Y)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every spectral point gives an upper bound by taking logs in the restrictions in \eqref{eq:rate}. The infimum on the right is attained, since the numerator is bounded below by $1$, the spectrum is compact, and a sequence with denominator tending to zero has ratio tending to infinity. For the converse, take a nonnegative $r$ strictly below the right side and a rational $p/h$ strictly between them. Then $F(X^{\otimes h})>F(Y^{\otimes p})$ for every $F$, including those with $F(Y)=1$. Strict comparison gives $\Delta_V(K)X^{\otimes hm}\ge Y^{\otimes pm}$ for all $m$. Choose fixed $s$ such that $2^s\ge K$. Since $X^{\otimes s}\ge\Delta_V(K)$, we get $X^{\otimes(hm+s)}\ge Y^{\otimes pm}$. For all large $n$, choose $m=\lfloor(n-s)/h\rfloor$; discard surplus source copies by nonzero rank-one contractions and discard surplus target copies if necessary. Since $pm\ge\lfloor rn\rfloor$ eventually, this is precisely \eqref{eq:rate}.
+\end{proof}
+Here $U_q\ge\Delta_V(L)$ by restricting each wire summand to a nonzero rank-one tensor. Also a cut separating the endpoints of any nontrivial target wire gives $F(T_q)>1$. Thus Lemma~\ref{lem:rate} applies. A nonzero catalyst cancels from spectral inequalities by multiplicativity; an overhead $\Delta_V(2^{o(n)})$ adds only $o(n)$ to the logarithm. This proves the robustness assertion in Theorem~\ref{thm:main} once its upper bound is established.
+
+\section{Cubical inequalities and the capacity theorem}
+\begin{lemma}[Cubical quadratic inequality]\label{lem:cube}
+Let $f:V\to X$ map into a space satisfying \eqref{eq:quad} (a pseudometric is allowed). Put
+\[
+ D_A=2^{-d}\sum_{x\in V}d(f(x),f(x+\one_A))^2,\qquad D_i=D_{\{i\}}.
+\]
+For disjoint nonempty $A,B$, $D_{A\cup B}\le D_A+D_B$. Hence $D_A\le\sum_{i\in A}D_i$. Equivalently, because each matching edge is counted twice,
+\begin{equation}\label{eq:cubelinear}
+ \sum_{e\in M_A}d(f(e_1),f(e_2))\le
+ N\sqrt{\sum_{i\in A}D_i}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:quad} to the cyclic quadruple $x,x+\one_A,x+\one_A+\one_B,x+\one_B$. Average over all $x$. Each diagonal has average square $D_{A\cup B}$, and the sides have averages $D_A,D_B,D_A,D_B$. Dividing by two yields the first claim; induction proves the second. Cauchy--Schwarz over the $N$ unordered edges proves \eqref{eq:cubelinear}.
+\end{proof}
+
+For $F\in\Spec_V(\F)$ write $d(e)=d_F(e_1,e_2)$ and set
+\begin{equation}\label{eq:notation}
+ x_e=b_i d(e)\ (e\in M_{\{i\}}),\quad t=\max_e x_e,\quad
+ r_i=\left(N^{-1}\sum_{e\in M_{\{i\}}}x_e^2\right)^{1/2},
+ \quad D=\log_q F(T_q).
+\end{equation}
+There are $L$ numbers $x_e$. Define the positively homogeneous function
+\begin{equation}\label{eq:g}
+ g(r)=N\sum_{A\ne\varnothing} a_A\sqrt{\sum_{i\in A}b_i^{-2}r_i^2}.
+\end{equation}
+The spectral wire formula and Lemma~\ref{lem:cube} give
+\begin{equation}\label{eq:key}
+ D=\sum_A a_A\sum_{e\in M_A}d(e)\le g(r)\le Ct,
+ \qquad \log_2 F(U_q)=\log_2\sum_e 2^{Q x_e}\ge Qt.
+\end{equation}
+If $D>0$, these imply $\log_2 F(U_q)/\log_2 F(T_q)\ge1/C$. The proof uses curvature at \emph{every} spectral point; the upper bound on the target's price is what gives achievability by duality.
+
+For the opposite inequality, use the Euclidean price point on the orthotope with side lengths $s_i=b_i^{-1}$. Its width is $B$. By \eqref{eq:boxmetric}, every source branch has $x_e=1/B$, and every target wire of displacement $A$ has distance $h_A/B$. Consequently
+\[
+ F(U_q)=L q^{1/B},\qquad F(T_q)=q^{C/B}.
+\]
+Its rate ratio is exactly $1/C+B\log_2 L/(CQ)$. Lemma~\ref{lem:rate} proves both sides of Theorem~\ref{thm:main}. Notice that this bound is uniform in $q$ and in the field, and requires no knowledge of the other spectral points.
+
+\section{Rigidity of the leading extremizers}\label{sec:rigidity}
+We first isolate the geometric equality case needed for Theorem~\ref{thm:entropy}.
+
+\begin{lemma}[Orthotope rigidity]\label{lem:rigid}
+Suppose $d$ is a spectral wire pseudometric on $V$ with every coordinate edge in direction $i$ of length $s_i>0$. If every full antipodal distance equals $(\sum_i s_i^2)^{1/2}$, then for every nonempty $A$ and every $x$,
+\[
+ d(x,x+\one_A)^2=\sum_{i\in A}s_i^2.
+\]
+In the normalized spectrum on $V$ one necessarily has $\sum_i s_i=1$.
+\end{lemma}
+\begin{proof}
+By the hypothesis, $D_{[d]}=\sum_i D_i$. For every proper nonempty $A$, apply Lemma~\ref{lem:cube} to $A$ and its complement. Equality in the two bounds forces $D_A=\sum_{i\in A}D_i$, and similarly for every mask. Thus for every pair of disjoint nonempty masks the averaged quadrilateral inequality is equality, and since each pointwise slack is nonnegative, equality holds at each individual quadruple.
+
+For any $i\notin A$, the quadruple formed by toggling $A$ and $\{i\}$ has equal opposite sides. Therefore $d(x,x+\one_A)=d(x+\one_{\{i\}},x+\one_{\{i\}}+\one_A)$; the $A$-distance depends only on the bits in $A$. For the complementary mask $A^c$ it depends only on those complementary bits. Apply pointwise equality to the two complementary masks. The two full diagonals have the same known squared length $\sum_i s_i^2$, and opposite sides match, so
+\[
+ d(x,x+\one_A)^2+d(x,x+\one_{A^c})^2=\sum_i s_i^2.
+\]
+The two summands depend on disjoint groups of freely varying bits. Both are constant, and their averages give the asserted squared lengths. The full mask was already known. This proves that the corner metric is exactly the Euclidean orthotope metric, with no coincident sites.
+
+Embed into a CAT(0) spectral extension and fill the box using the rectangle filling result recalled in Section~\ref{sec:inputs}. The local flat-diagonal law on this convex box yields $\delta(V)=W(V)=\sum_i s_i$. The original point is normalized, so $\delta(V)=1$.
+\end{proof}
+
+Now fix $a_{[d]}>0$. Consider any sequence of spectral points $F_q$ for which the rate ratio tends to $1/C$. The variables in \eqref{eq:notation} depend on $q$ through $F_q$, but all lie in bounded intervals. There is also a uniform positive lower bound for $t$. Indeed a spanning tree of the cube supplies the full binary diagonal by local label agreement, so $1\le\sum_{e\text{ in tree}}d(e)\le(2^d-1)t/b_{\min}$, where $b_{\min}=\min_i b_i$. Thus
+\begin{equation}\label{eq:tbound}
+ \frac{b_{\min}}{2^d-1}\le t\le b_{\max}.
+\end{equation}
+Equation \eqref{eq:key} implies $t/D\to1/C$, or $Ct-D\to0$. The full-mask summand of $g(r)$ then forces $r_i-t\to0$ for every $i$ (all its weights are positive). Because $x_e\le t$ and each average contains finitely many edges, all $x_e-t\to0$. In addition, every deficit in the first inequality of \eqref{eq:key} is nonnegative, so the full-mask linear distance sum attains its quadratic upper bound in the limit.
+
+Pass to any convergent subsequence of the finitely many wire distances; compactness of the spectral-point image ensures they are the wire distances of a normalized spectral point $F_*$. Write $t_*$ for the limit of $t$. All coordinate edges have length $t_*/b_i$. The full-mask average distance is $t_*h_{[d]}$ by the preceding equality; its mean square is at most $(t_*h_{[d]})^2$ by Lemma~\ref{lem:cube}. Equality in Cauchy--Schwarz forces all full antipodal distances to be $t_*h_{[d]}$. Lemma~\ref{lem:rigid} now gives the orthotope metric and $t_*B=1$. All convergent subsequences have the same metric \eqref{eq:rigidmetric}. This proves the asserted convergence, and also $D\to C/B$ by continuity of the target price as a linear function of wire distances. The conclusion concerns wire evaluations; we make no uniqueness claim for a spectral point on arbitrary tensors.
+
+\section{The entropy correction}\label{sec:entropy}
+Write $R_q=\Rate(U_q\to T_q)$. Choose a minimizing spectral point using Lemma~\ref{lem:rate}. For each $q$, use the notation \eqref{eq:notation} at this point. Theorem~\ref{thm:main} implies
+\begin{equation}\label{eq:near}
+ 0\le Ct-D=O(Q^{-1}).
+\end{equation}
+Indeed $t/D\le R_q\le1/C+O(Q^{-1})$ and $t,D$ are bounded. All constants hereafter can depend on the fixed weights and $d$; the positive lower bound \eqref{eq:tbound} is used repeatedly.
+
+\subsection*{Lower bound}
+The deficit in the full-mask term of $g(r)$ gives
+\begin{align*}
+ Ct-D&\ge Na_{[d]}\left(t h_{[d]}-\sqrt{\sum_i b_i^{-2}r_i^2}\right)\\
+ &\ge\frac{Na_{[d]}}{2 h_{[d]}}\sum_i b_i^{-2}(t-r_i),
+\end{align*}
+where we used $r_i\le t$ and rationalized the square-root difference. Thus $t-r_i=O(Q^{-1})$. For each edge in direction $i$,
+\[
+ t^2-r_i^2=N^{-1}\sum_{e'\in M_{\{i\}}}(t^2-x_{e'}^2)
+ \ge (t/N)(t-x_e),
+\]
+so $t-x_e=O(Q^{-1})$ as well. Define $\bar x_i=N^{-1}\sum_{e\in M_{\{i\}}}x_e$. The variance identity implies
+\[
+ r_i-\bar x_i=\frac{N^{-1}\sum_{e\in M_{\{i\}}}(x_e-\bar x_i)^2}{r_i+\bar x_i}=O(Q^{-2}).
+\]
+Taylor expand $g$ at $(t,\ldots,t)$. Since $t$ stays uniformly away from zero, the Hessian is bounded in the neighborhoods in question. From \eqref{eq:lambda}, $\partial_i g(t\one)=C\lambda_i$ and $\sum_i\lambda_i=1$. Substitution gives
+\begin{equation}\label{eq:taylorg}
+ D\le g(r)\le C\mu+O(Q^{-2}),\qquad \mu=\sum_i\lambda_i\bar x_i.
+\end{equation}
+Put probability $p_e=\lambda_i/N$ on every edge of direction $i$. The log-sum-exp entropy inequality (Jensen's inequality for $\log$, or the nonnegativity of relative entropy) is
+\begin{equation}\label{eq:entropyineq}
+ \log_2\sum_e 2^{Q x_e}\ge Q\sum_e p_e x_e-\sum_e p_e\log_2 p_e
+ =Q\mu+\log_2 N+\Ent(\lambda).
+\end{equation}
+In fact, apply concavity of $\log_2$ to $\sum_e p_e(2^{Qx_e}/p_e)$. Divide by $QD$ and use \eqref{eq:taylorg} to obtain
+\[
+ R_q\ge\frac1C+\frac{\log_2 N+\Ent(\lambda)-O(Q^{-1})}{QD}.
+\]
+By Section~\ref{sec:rigidity}, $D\to C/B$. It follows that
+\begin{equation}\label{eq:liminf}
+ \liminf_{q\to\infty}Q(R_q-1/C)\ge \frac{B}{C}\bigl(\log_2 N+\Ent(\lambda)\bigr).
+\end{equation}
+
+\subsection*{Matching Euclidean upper bound}
+Equal weighted edge prices $x_e$ give the leading optimum but may not give the best entropy coefficient. Let
+\[
+ t_0=B^{-1},\qquad \kappa=B^{-1}\sum_i b_i^{-1}\log_2\lambda_i,\qquad
+ y_i=t_0+\frac{\log_2\lambda_i-\kappa}{Q}.
+\]
+For all sufficiently large $q$, $y_i>0$, and $\sum_i y_i/b_i=1$. Take the Euclidean point on the orthotope with sides $y_i/b_i$, whose width is exactly $1$. Then $x_e=y_i$ for edges of direction $i$, and $D=g(y)$ exactly. Its numerator is
+\[
+ \log_2 F(U_q)=\log_2\left(N\sum_i2^{Qy_i}\right)=Qt_0+\log_2 N-\kappa.
+\]
+Taylor expansion gives
+\[
+ Q g(y)=QCt_0+C\sum_i\lambda_i(\log_2\lambda_i-\kappa)+O(Q^{-1}).
+\]
+Hence the numerator minus $Qg(y)/C$ is $\log_2 N+\Ent(\lambda)+O(Q^{-1})$. Since $g(y)\to C/B$, the rate ratio of this Euclidean point has the correction claimed in \eqref{eq:expansion}. Lemma~\ref{lem:rate} bounds $R_q$ above by this ratio. Together with \eqref{eq:liminf}, this proves Theorem~\ref{thm:entropy}.
+
+\section{An unbounded gap: cuts, routing, and true capacity}\label{sec:gap}
+The especially simple family takes $a_{[d]}=1$, all other $a_A=0$, and $b_i=N$ for every $i$. Each source branch is a wire of dimension $q^N$ along one cube edge; the target is $N$ independent $q$-dimensional antipodal wires. Thus $C=\sqrt d$, $B=d/N$, and $\lambda$ is uniform. Write $R_{d,q}=\Rate(U_q\to T_q)$ for this specialization.
+
+\begin{corollary}[All cuts pass, but the rate tends to zero]\label{cor:gap}
+For every field and every $q\ge2$,
+\begin{equation}\label{eq:gapsandwich}
+ \frac1{\sqrt d}\le R_{d,q}\le\frac1{\sqrt d}+\frac{\sqrt d\log_2(dN)}{N\log_2 q}.
+\end{equation}
+For every fixed $q\ge2$, $R_{d,q}=(1+O(d^2/2^d))/\sqrt d$ as $d\to\infty$. For fixed $d$, as $q\to\infty$,
+\[
+ R_{d,q}=\frac1{\sqrt d}+\frac{\sqrt d\log_2(dN)}{N\log_2 q}+o(1/\log q).
+\]
+Every bipartite flattening rank of $U_q$ is at least that of $T_q$. More precisely, the smallest rate upper bound supplied by any single bipartite flattening is
+\begin{equation}\label{eq:cutrate}
+ R_{\rm cut}=\frac{\log_q(N q^N+(d-1)N)}{N}\ge1.
+\end{equation}
+Thus the ratio of the cut-predicted rate to the true rate is $(1+o(1))\sqrt d$ for fixed $q$ as $d\to\infty$. In terms of the number $k=2^d$ of parties, this is an unbounded $\Theta(\sqrt{\log k})$ separation.
+\end{corollary}
+\begin{proof}
+The capacity estimates follow from Theorems~\ref{thm:main} and \ref{thm:entropy}. For a nontrivial cut $S\mid S^c$, let $c$ be the number of cube edges crossing it and $m$ the number of antipodal matching edges crossing it. Since flattening rank is additive on direct sums and multiplicative on products, the two ranks are exactly
+\[
+ R_S(U_q)=c q^N+(L-c),\qquad R_S(T_q)=q^m.
+\]
+The cube is connected, so $c\ge1$ and $m\le N$; this already proves all one-for-one inequalities. To compute the strongest cut-rank rate bound, apply Lemma~\ref{lem:cube} to the real-valued indicator of $S$. Squared indicator distances are $0$ or $1$, so $m\le c$. If $m>0$, the cut ratio is at least $\log_q(L+(q^N-1)m)/m$. The function $\ln(L+\alpha z)/z$ is strictly decreasing for $z>0$ when $L>1,\alpha>0$: its derivative has numerator $\alpha z/(L+\alpha z)-\ln(L+\alpha z)<0$, by $1-1/u\le\ln u$ for $u\ge1$ with $u=(L+\alpha z)/L$. Since $m\le N$, the ratio is at least the value at $N$. A coordinate cut has $m=c=N$, attaining it. Cuts with $m=0$ impose no bound. Finally $R_{\rm cut}=1+O(d/(N\log q))$ and the relative upper error in \eqref{eq:gapsandwich} is $O(d^2/(N\log q))$, proving the claimed asymptotics.
+\end{proof}
+
+\paragraph{A routing baseline.} Define a restricted protocol: each source copy selects one summand, extracts its $N$ independent $q$-ary wires on one cube edge, and only routes such wires along cube paths by local label matching. Ignore common branch-label entanglement and disallow interference between branches or general multiwire algebraic conversion. This is a baseline, not a characterization of general local operations. Every antipodal wire requires at least $d$ cube-edge transmissions. Thus one target copy costs $dN$ wire units and a source copy supplies $N$, giving an upper bound $1/d$ on the routing rate. It is attainable: choose one shortest path for each antipodal pair; to make $N$ target copies, allocate one source copy for each use of an edge by the chosen paths for one target copy. There are $dN$ such uses and each copy supplies $N$ parallel wires; join the wires along the prescribed paths. Therefore the exact routing baseline is $1/d$. The general tensor rate is asymptotically $1/\sqrt d$, a factor $\sqrt d$ better than routing. The lower bound on the general rate is existential, via all spectral inequalities; it is not a polynomial-time algorithm for finding the maps.
+
+\paragraph{Concrete binary instance.} For $q=2$ the tensors themselves have only coefficients $0$ and $1$. The source local dimensions are large, because each branch has dimension $2^N$. The following examples use only the rigorous nonasymptotic bounds in \eqref{eq:gapsandwich}; the upper bound is not asserted to be the exact finite-$d$ rate.
+\begin{center}
+\input{table.tex}
+\end{center}
+The gap holds already for binary demand labels and does not require first taking the alphabet-size limit.
+
+\section{Scope, checks, and further research}
+\paragraph{Relation to the source collection.} The ProveIt theorem index \cite{proveit} and its \texttt{web} subdirectory \cite{webcatalog} were surveyed, with special attention to family 379 \cite{family379}, which groups Euclidean tensor prices, arithmetic hierarchy separations, Fourier transforms, matrix multiplication, and sunflowers. Its statements and formalization scope for the Euclidean paper were inspected along with the manuscript's original \texttt{intro.tex}, \texttt{prices.tex}, \texttt{curvature.tex}, and \texttt{ew.tex}, and the local flat-law Lean file. The source's square example already explains why averaging cut evaluations does not give a spectral point. The new step here is a sharp operational rate for a switched graph resource on arbitrary anisotropic cubes, plus the entropy correction and the explicit unbounded cut gap. The direct-sum switch and the demand product are different objects; replacing the source by the product of all cube wires would change the problem completely.
+
+A targeted literature search found related contemporaneous work on spectral geometry and tensor rank, notably Zhou \cite{zhou}, Anand \cite{anand}, and Vrana--Zuiddam \cite{vz}. Their abstracts describe different problems (graph-tensor asymptotic rank, five-cycle rank, and spectral connectedness). We have not established an exhaustive priority search or read all of those papers in full. We present the formulas and proofs as candidate new consequences, not as a certified first-in-literature claim or the resolution of a named open conjecture. The computational companion checks the cubical inequalities on small examples, the cut formula by exhaustive enumeration up to $d=4$, and the numerical entropy coefficient for an anisotropic example. These are regression checks, not the proof.
+
+\paragraph{Proof status.} The principal results are conditional only on the cited mathematical inputs, under the user's instruction to assume the claimed source results. The elementary rate, cubical, rigidity, and entropy arguments above are supplied in full. No Lean verification of these new arguments is claimed. The finite-$q$ upper and lower bounds may differ, and all rate statements concern exact local restriction, not deterministic LOCC, normalized-state fidelity, communication runtime, or success probability. The asymptotic comparisons may produce huge maps.
+
+\paragraph{Further research questions.} (1) Can one construct explicit integral local maps achieving the square-root rate, without spectral separation? (2) Determine the exact finite-$q$ rate; does a Euclidean orthotope minimize the spectral ratio for all sufficiently large $q$? (3) For other vertex-transitive Cayley graphs, identify the sharp CAT(0) metric inequalities whose Euclidean extremizers lead to exact switched-network conversion rates. (4) Find a dimension-uniform quantitative rigidity theorem and a rate of convergence of the entropy expansion. (5) Extend the result to sources that switch among multiwire or hyperedge tensors, and compare with the noncrossing quantum functionals. (6) Formalize the cubical inequality and rate argument on top of the existing spectral-price Lean development.
+
+\appendix
+\section{An alternative local-width lower bound}\label{sec:tangent}
+For clarity about the role of the local chart law, here is an independent route from the manuscript's whole-flat mean-width theorem (source \texttt{thm:flatlaw}) to the lower bound sufficient for the entropy formula. Let a convex Euclidean box $P$ with positive side lengths be filled isometrically in a geodesic spectral space, and choose an interior point $o$. For each finite placement $z$ in $\R^d$, $o+\varepsilon z$ lies in $P$ for all sufficiently small $\varepsilon>0$. Rescale the placed-tensor prices by $1/\varepsilon$. Transport bounds give uniform finite upper bounds on every fixed nonzero tensor's rescaled price: move all its legs to one leg, incurring a sum of Euclidean distances times logarithms of dimensions. Nonzero prices are nonnegative. Diagonal prices at any finite support of positive diameter are bounded below by its diameter. Take a simultaneous cluster limit as $\varepsilon\downarrow0$ using compactness of the product of these bounded intervals (or a fixed free ultrafilter on $\varepsilon=1/j$). Values for finitely many initial indices where a placement is undefined can be assigned arbitrarily; they do not affect the limit. Normalizing by the limiting diagonal price on each finite set gives spectral points, because their defining identities and monotonicity pass to limits. Compatibility passes to the limit as well. The limiting prices are a spectral system on all of $\R^d$ with exact Euclidean wire distances.
+
+For the original corners $S$ of $P$, apply joint geodesic convexity between the placement with all legs at $o$ and the original placement. It gives $\delta(o+\varepsilon(S-o))/\varepsilon\le\delta(S)$. The limiting whole-flat system evaluates the left side at $W(S)$ by the manuscript's mean-width law. Therefore $W(S)\le\delta(S)$. This already yields $t_*\le1/B$ for a leading-optimal limiting orthotope. In the entropy lower bound this inequality suffices for $\limsup D\le C/B$; the matching Euclidean upper bound and the positivity of $\log_2 N+\Ent(\lambda)$ then force $t_*=1/B$ for entropy-order minimizing sequences. The stronger statement for \emph{all} leading-optimal sequences in Theorem~\ref{thm:entropy} uses the local chart equality explicitly.
+
+\begin{thebibliography}{99}
+\bibitem{euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, 24 November 2026 edition. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript directory and LaTeX sources}. Theorem 1.1, Lemma 2.2, curvature theorem and Eq.~(4.5), Theorem 5.3.
+\bibitem{flatlean} OpenAI, \emph{SpectralFlatLaw.lean}, declaration \texttt{SpectralPlacementPrices.\allowbreak flatDiagonalLaw\_chart}, \href{https://github.com/openai/math/blob/main/lean/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean#L98-L104}{source}; see also \href{https://github.com/openai/math/blob/main/lean/docs/379.md}{family 379 formalization scope}.
+\bibitem{strassen} V. Strassen, \emph{The asymptotic spectrum of tensors}, J. Reine Angew. Math. 384 (1988), 102--152.
+\bibitem{proveit} V. Reshetnikov, ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem index}, including \texttt{README.md} and \texttt{RESULTS.md}, accessed 1 December 2026.
+\bibitem{webcatalog} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}, snapshot dated 1 December 2026.
+\bibitem{family379} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{OpenAI family 379: Euclidean tensor geometry and its applications to complexity and combinatorics}, including 379.1 and formalization scope.
+\bibitem{zhou} H. Zhou, \emph{Asymptotic Spectral Geometry and the Complexity of Tensors}, \href{https://arxiv.org/abs/2611.38525}{arXiv:2611.38525} (2026). Abstract consulted for related work.
+\bibitem{anand} E. Anand, \emph{The Asymptotic Rank of the Five-Cycle Tensor}, \href{https://arxiv.org/abs/2611.36285}{arXiv:2611.36285} (2026). Abstract consulted for related work.
+\bibitem{vz} P. Vrana and J. Zuiddam, \emph{The asymptotic spectrum of tensors is connected}, \href{https://arxiv.org/abs/2611.34664}{arXiv:2611.34664} (2026). Abstract consulted for related work.
+\end{thebibliography}
+\end{document}

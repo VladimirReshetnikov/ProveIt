@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\D}{\Delta}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\len}{\ell}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\KL}{\mathrm{D}_{\mathrm{KL}}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\cut}{\operatorname{cut}}
+\title{\textbf{An unbounded gap beyond non-crossing tensor spectra}\\[3pt]\large Sharp-order multipartite conversion costs invisible to every tripartite coarsening}
+\author{Research note prepared with AI assistance}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Assuming the Euclidean-price theorem of OpenAI (November 24, 2026), we construct, over every field, explicit pairs of $N$-party tensors $S,T$ for which all bipartite flattening ranks and all spectral points with non-crossing cut wire metrics permit the conversion $S\to T$. More strongly, every grouping into at most three superparties admits an exact one-copy restriction. Nevertheless the true amortized exact conversion cost, in copies of $S$ per copy of $T$, is $\Theta(\sqrt{\log N/\log\log N})$ along an explicit infinite sequence of party counts. The lower bound survives arbitrary returned catalysts and subexponential diagonal assistance. Our construction uses direct sums of short perfect-matching tensors on a fine product grid, simultaneous saturation of compatible cuts by a matching, an elementary dimension-free entropy--transport bound with grid rounding, and a parallel adjacent-swap routing of the antipodal matching. The upper bound and all cut and coarsening assertions are unconditional; only the geometric lower bound imports the Euclidean-price theorem. Over $\mathbb C$, the result separates the entire class of non-crossing upper quantum functionals from the full spectrum. We give a four-party example, an optimal-order statement for the geometric witness, and finite reproducibility checks.
+\end{abstract}
+
+\section{Statement and significance}
+A tensor restriction $A\succeq B$ means that a product of linear maps, one at each party, maps $A$ to $B$. Products below are taken partywise (Kronecker products with corresponding factors grouped); direct sums are taken in disjoint blocks at \emph{every} party. For nonzero tensors put
+\[
+ c(A,B)=\inf\{m/n:m,n\in\mathbb Z_{>0},\ A^{\otimes m}\succeq B^{\otimes n}\},
+\]
+with $+\infty$ if the set is empty. By repeating any finite conversion this is also the infimum of achievable asymptotic exact copy ratios. We will bound the more permissive amortized cost with catalysts and diagonal assistance as well.
+
+For an $N$-element party set $X$, write $E_{uv}(q)=\sum_{j=1}^q e_j\otimes e_j$ on the two named parties, with one-dimensional factors elsewhere. A perfect matching $M$ gives the tensor
+\[
+ P_M(q)=\bigotimes_{uv\in M}E_{uv}(q).
+\]
+Every party has dimension $q$ and the coefficients are zero or one in the standard product bases. For a proper nonempty $A\subset X$, let $\cut_M(A)$ count edges with exactly one end in $A$. Then
+\begin{equation}\label{eq:rank}
+ \rank_A P_M(q)=q^{\cut_M(A)},\qquad
+ \cut_M(A)\leq \min(|A|,N-|A|).
+\end{equation}
+The first identity follows by grouping the wire factors: a crossing wire has matrix rank $q$, a non-crossing wire rank one, and matrix ranks multiply under Kronecker products, over any field.
+
+Two bipartitions are \emph{compatible} (non-crossing) if at least one of the four intersections of their two sides is empty. A family is compatible if all pairs are. A \emph{compatible-cut wire metric} of a spectral point $f$ means that for the chosen wire dimension $q$ there is a compatible family $\mathcal B$ and nonnegative weights $w_b$ such that
+\begin{equation}\label{eq:tree}
+ \log_q f(E_{uv}(q))=\sum_{b\in\mathcal B}w_b\,\mathbf 1\{b\text{ separates }u,v\}.
+\end{equation}
+No normalization of the weights is needed in this definition. It includes weighted tree metrics on the party set, with possible internal tree vertices, and individual flattening ranks. For complex tensors it includes all non-crossing upper quantum functionals, by \cite[Theorem 6.8 and Corollary 6.15]{VZ}.
+
+\begin{theorem}[Main separation]\label{thm:main}
+Let $d\geq2$, let $k=2\lceil\sqrt d/2\rceil$, $N=k^d$, $h=N/2$, and $q=2^d$. There exist a finite family $\mathcal M$ of perfect matchings on $N$ parties, with $L=|\mathcal M|\leq 3^N+2$, and an antipodal matching $M_*$, such that
+\[
+ S=\bigoplus_{M\in\mathcal M}P_M(q),\qquad T=P_{M_*}(q)
+\]
+satisfy the following over every field.
+\begin{enumerate}
+\item For every compatible family $\mathcal B$ of cuts, a \emph{single} $M\in\mathcal M$ saturates every cut in the family, that is, $\cut_M(A)=\min(|A|,N-|A|)$ for each $A\mid A^c$ in $\mathcal B$. Hence $\rank_A S\geq \rank_A T$ for every cut and $f(S)\geq f(T)$ for every spectral point satisfying \eqref{eq:tree}.
+\item For every partition of the parties into at most three nonempty groups, after merging each group into a superparty the resulting tensors satisfy $S_{\rm merged}\succeq T_{\rm merged}$, exactly, without tensor powers.
+\item $S^{\otimes 2k}\succeq T$. In particular $c(S,T)\leq 2k$.
+\item Assuming Euclidean prices (Input~\ref{inp:ep}), if $C$ is any nonzero catalyst on these parties and $R\geq1$, then
+\begin{equation}\label{eq:assisted}
+ S^{\otimes m}\otimes C\otimes\D_X(R)\succeq T^{\otimes n}\otimes C
+ \quad\Longrightarrow\quad
+ m(\log_2 L+dhC_0/W)+\log_2 R\geq ndh\mu/W,
+\end{equation}
+where $W=d(1-1/k)$, $C_0=1+\sqrt{2\ln6}$, and $\mu$ is the mean Euclidean length of the antipodal matching. In particular $\mu\geq\sqrt d/4$ and
+\begin{equation}\label{eq:lower}
+ \frac{\sqrt d}{4(C_0+2\log_2 3+1)}\ \leq\ c(S,T)\ \leq\ 2k.
+\end{equation}
+The same lower bound holds for asymptotic protocols with arbitrary exactly returned catalysts and $\log R=o(n)$, for each fixed $d$.
+\end{enumerate}
+Consequently $c(S,T)=\Theta(\sqrt d)=\Theta(\sqrt{\ln N/\ln\ln N})$ along these party counts, and the same order holds for the assisted cost described above.
+\end{theorem}
+
+The first assertion is stronger than asking that all the individual ranks pass: it arranges a witness matching for any entire compatible family. The second assertion says that even applying \emph{all} invariants of every three-party grouping cannot disprove a one-copy conversion, because the one-copy conversion actually exists after grouping. The third and fourth give matching orders in the number of parties for the genuine conversion problem, not merely a lower-bound example. The tensor spaces have local dimensions $Lq$ for $S$ and $q$ for $T$; the source is allowed much more local dimension. These are exact local-linear transformations, not deterministic LOCC transformations or norm-approximate physical channels.
+
+\subsection{Precise imported theorem}
+\begin{theorem}[Input EP, {OpenAI \cite[Theorem 1.1]{EP}}]\label{inp:ep}
+On any finite set of distinct points $X$ in a real Hilbert space, with positive diameter, over any field there is a spectral point $F_X$ on tensors with parties $X$. It is nonnegative, monotone under restrictions, multiplicative under partywise products, additive under direct sums, and normalized on the tensor unit and the zero tensor. For every pair of distinct sites $u,v$ and integer $q\geq1$,
+\[
+ F_X(E_{uv}(q))=q^{\norm{u-v}/W(X)},\qquad F_X(\D_X(q))=q,
+\]
+where $W(X)=\sqrt{2\pi}\,\E\max_{x\in X}\langle g,x\rangle$ for standard Gaussian $g$ in the ambient finite-dimensional Euclidean space, and $\D_X(q)=\sum_{j=1}^q\bigotimes_{x\in X}e_j$.
+\end{theorem}
+This is the finite-set consequence of the supplied theorem; no proof of EP, and no formula for arbitrary tensor values, is asserted here. In particular we use only its exact values on wires and the semiring axioms. We do not substitute an average of logarithmic cut ranks for a spectral point; such an average is generally not additive after exponentiation. The proof below exploits that distinction.
+
+\section{The simultaneous cut-saturation lemma}
+\begin{lemma}[A compatible family has a small-side partition]\label{lem:centroid}
+Let $X$ have even size $N=2h$. Given any compatible family of bipartitions, there exists a partition of $X$ into two or three nonempty classes, each of size at most $h$, such that for every cut in the family at least one of its smaller sides is contained in a single class.
+\end{lemma}
+\begin{proof}
+Fix a root party $r$. Orient every cut by taking its side not containing $r$. These sides are nested or disjoint: since the other two sides both contain $r$, compatibility forces one of the remaining three intersections to be empty. Adjoin $X$ and all singleton sets. The inclusion family is still laminar, so the maximal proper descendants of any non-singleton member partition it (singletons ensure coverage). Choose an inclusion-minimal member $P$ of size $>h$; it exists since $X$ is such a member. Its maximal proper descendants all have size at most $h$. Form a partition consisting of those descendants and $X\setminus P$ if nonempty. Each group is nonempty and of size at most $h$.
+
+For a cut's chosen side $A$, if $A$ is a proper subset of $P$, it lies in a child group and has size at most $h$. If $A$ is disjoint from $P$, it lies in the complement group. If $A$ contains $P$ (including equality), its complement lies in the complement group and has size $<h$. These are all possibilities. Thus a smaller side of each cut is contained in a group. When there are at least four groups, the two smallest have total size at most $N/2$ (otherwise the two next smallest also have total greater than $N/2$). Merge the two smallest; this preserves the property and the size bound. Repeat until there are at most three groups; one group is impossible. Ties can be broken deterministically.
+\end{proof}
+
+If a perfect matching avoids pairs within each class of this partition, every vertex of a smaller side of each cut is matched outside its side, so all cuts in the family attain their maximum. For two classes, both have size $h$. For three classes of sizes $a,b,c\leq h$, the required numbers of edges between the class pairs are
+\begin{equation}\label{eq:paircounts}
+ m_{12}=h-c,\quad m_{13}=h-b,\quad m_{23}=h-a.
+\end{equation}
+They are nonnegative integers, sum to $h$, and their incident sums equal the class sizes. Consequently a cross-class matching always exists. The new issue is to ensure a \emph{geometrically cheap} matching for every such partition, no matter how the classes are arranged.
+
+\section{Uniformly cheap matching on a fine product grid}
+Let $X=X_{d,k}=\{(i+1/2)/k:0\leq i<k\}^d\subset [0,1]^d$, with $k$ even. Assign to each grid point the half-open cube cell of side $1/k$ centered there (choices on boundaries have zero measure). Write $\lambda$ for uniform probability on $[0,1]^d$, and for any nonempty $A\subset X$ let $\nu_A$ be uniform probability on the union of its cells. Its density with respect to $\lambda$ equals $N/|A|$ on that union and zero elsewhere, giving
+\begin{equation}\label{eq:entropy}
+ \KL(\nu_A\Vert\lambda)=\ln(N/|A|).
+\end{equation}
+All entropies and KL divergences in this section use natural logarithms.
+
+\begin{lemma}[Dimension-free continuous transport]\label{lem:transport}
+For any probability density $p$ on $[0,1]^d$ of finite relative entropy $D=\KL(p\Vert\lambda)$, there is a coupling $(Z,U)$ of $p$ with uniform $\lambda$ such that $\E\norm{Z-U}^2\leq D/2$.
+\end{lemma}
+\begin{proof}
+In dimension one let $G$ be the cdf of the density and $\epsilon=\TV(p,\lambda_1)$. Then $|G(t)-t|\leq\epsilon$ for every $t$. The quantile $G^{-1}(u)$ (the generalized left inverse) satisfies $|G^{-1}(u)-u|\leq\epsilon$ for $0<u<1$ by continuity of $G$ (equivalently use the cdf bound at $u\pm\epsilon$). Also $D\geq2\epsilon^2$: by the log-sum inequality applied to the set on which $p\geq 1$ and its complement, $D$ is at least the binary divergence of two probabilities differing by $\epsilon$. For fixed reference probability $s\in(0,1)$ the binary divergence as a function of $t$ has value and derivative zero at $s$ and second derivative $1/t+1/(1-t)\geq4$, so it is at least $2(t-s)^2$. The degenerate endpoint cases follow by limits or are trivial. Thus the one-dimensional quantile map displaces $u$ by at most $\sqrt{D/2}$.
+
+Take independent uniform variables $U_1,\ldots,U_d$. Recursively let $Z_i=G_{i\mid Z_{<i}}^{-1}(U_i)$, with the conditional cdf for coordinate $i$ under $p$. Conditional densities exist for almost all prefixes; null exceptional prefixes can be defined arbitrarily. This triangular construction has joint law $p$ by induction. Since $U_i$ is independent of $Z_{<i}$, the one-dimensional bound gives $\E[(Z_i-U_i)^2\mid Z_{<i}]\leq\KL(p_{i\mid Z_{<i}}\Vert\lambda_1)/2$. Sum and use the entropy chain rule $D=\sum_i\E\KL(p_{i\mid Z_{<i}}\Vert\lambda_1)$ to conclude. In the applications to cell unions the conditional densities are piecewise constant; no delicate regularity is required.
+\end{proof}
+
+\begin{lemma}[Matching two equal subsets]\label{lem:pair}
+If $A,B\subset X$ are disjoint with $|A|=|B|=m>0$, there is a perfect bipartite matching between them whose mean Euclidean edge length is at most
+\begin{equation}\label{eq:pairbound}
+ \sqrt{2\ln(N/m)}+\frac{\sqrt d}{k}.
+\end{equation}
+A minimum-total-squared-length matching satisfies this bound.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:transport} and \eqref{eq:entropy} to $\nu_A,\nu_B$, using the same uniform vector $U$ in the two triangular maps. This gives $Z_A,Z_B$ with their respective laws. Round to the grid centers $Y_A,Y_B$ of their cells, which are uniform on $A,B$. The rounding error is at most $\sqrt d/(2k)$ at each endpoint. The triangle inequality in the space of square-integrable vector-valued random variables gives
+\[
+ (\E\norm{Y_A-Y_B}^2)^{1/2}
+ \leq 2\sqrt{\tfrac12\ln(N/m)}+\sqrt d/k.
+\]
+The law of $(Y_A,Y_B)$ is a fractional matching: multiply the joint probability matrix by $m$ to make it doubly stochastic. By the Birkhoff--von Neumann theorem it is a convex combination of permutation matrices. (For completeness, the positive support has a perfect matching by Hall, since every row and column has sum one; subtract the minimum positive entry on that matching and iterate, renormalizing if necessary. At least one support entry disappears at each iteration.) Therefore a minimum squared-cost permutation has average squared length no larger than this coupling. Its mean length is bounded by its root mean square, proving the claim. The costs are rational, so a deterministic minimum matching is a finite exact construction.
+\end{proof}
+
+\begin{proposition}[Uniform cut-compatible matching cost]\label{prop:cheap}
+For any partition of the grid into two or three classes each of size at most $h=N/2$, there is a perfect matching using only interclass edges, with mean length at most
+\begin{equation}\label{eq:constant}
+ C(d,k)=\sqrt{2\ln6}+\sqrt d/k.
+\end{equation}
+In particular $C(d,k)\leq C_0$ when $k\geq\sqrt d$.
+\end{proposition}
+\begin{proof}
+For two classes apply Lemma~\ref{lem:pair} directly. For three, use \eqref{eq:paircounts} to partition each class arbitrarily into the two required subsets; each corresponding pair has equal cardinality $m_i$ (omit zero sizes). Use minimum-total-squared-length bipartite matchings for all the pairs and take their union. Put $p_i=m_i/h$ so $\sum_i p_i=1$, with at most three nonzero $p_i$. By Lemma~\ref{lem:pair}, Jensen's inequality, and the entropy bound $-\sum_i p_i\ln p_i\leq\ln3$,
+\begin{align*}
+ \frac{\len(M)}{h}
+ &\leq\sum_i p_i\sqrt{2\ln(N/m_i)}+\frac{\sqrt d}{k}\\
+ &\leq\sqrt{2\left(\ln2-\sum_i p_i\ln p_i\right)}+\frac{\sqrt d}{k}
+ \leq\sqrt{2\ln6}+\frac{\sqrt d}{k}.
+\end{align*}
+The same bound holds with one pair in the two-class case. Here $\len(M)=\sum_{uv\in M}\norm{u-v}$.
+\end{proof}
+
+\section{Constructing the source and passing all compatible tests}
+For every coloring $X\to\{1,2,3\}$ whose nonempty classes number two or three and each have size at most $h$, construct one matching as in Proposition~\ref{prop:cheap}. Order the classes by their smallest vertex in lexicographic order, use lexicographically ordered subsets when splitting each class, and select a minimum squared-cost assignment with a deterministic tie rule. Add two explicitly specified routing matchings from Section~\ref{sec:routing}. Remove duplicates (optional; retaining them does not hurt the estimates). This gives $\mathcal M$ with at most $3^N+2$ elements. Let $M_*$ pair $x$ with $\mathbf 1-x$. Because $k$ is even, no vertex is fixed, so this is a perfect matching. This defines $S,T$ from Theorem~\ref{thm:main} without reference to any unknown spectral point.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, parts 1--2]
+For a compatible family take the partition from Lemma~\ref{lem:centroid}; it is among the colorings used. The corresponding matching avoids intraclass edges, thus simultaneously saturates every cut. In particular for each cut some summand of $S$ has flattening rank at least that of $T$; projection onto a summand is a restriction. For a spectral point with \eqref{eq:tree}, multiplicativity gives
+\[
+ \log_q f(P_M(q))=\sum_{b\in\mathcal B} w_b\cut_M(b)
+ \geq\sum_{b\in\mathcal B}w_b\cut_{M_*}(b)=\log_q f(T).
+\]
+Since $S\succeq P_M(q)$, monotonicity finishes the spectral comparison. In the complex case, \cite[Corollary 6.15]{VZ} evaluates the non-crossing upper quantum functional on a graph tensor by the corresponding weighted geometric mean of crossing dimensions, and \cite[Theorem 6.8]{VZ} makes it a spectral point. Thus all those functionals pass. No assertion is made for arbitrary crossing supports.
+
+For a grouping into three parts $A,B,C$, the three cuts isolating these parts are compatible. Pick one matching saturating them. Merging its parties yields a graph tensor on three superparties, with parallel wires; edges internal to a superparty give local nonzero vectors, which may be discarded by a linear functional taking value one, or supplied by a local linear map. Let $s_{AB},s_{AC},s_{BC}$ be the numbers of intergroup wires in the source matching and $t_{AB},t_{AC},t_{BC}$ the target numbers. The degree at each superparty in the source is at least that in the target by simultaneous cut saturation. If no edge type is deficient, keep the needed wires and discard the rest. At most one type can be deficient: two distinct deficient types meet at a vertex and would violate its degree inequality. If, for example, $t_{AB}-s_{AB}=a>0$, the degree inequalities at $A$ and $B$ imply $s_{AC}-t_{AC}\geq a$ and $s_{BC}-t_{BC}\geq a$. Use the excess $AC$ and $BC$ wires in pairs to make $a$ independent $AB$ wires by contracting equal labels at $C$, while keeping all required wires of the other types. This is an exact restriction over any field; all excess wires are fixed to a single label. The cases of one or two groups are immediate (for two, the crossing wire count dominates; for one, any nonzero vector can map to any desired vector). This proves the coarsening assertion.
+\end{proof}
+
+\section{Parallel routing: a matching upper bound}\label{sec:routing}
+Consider the following two permutations of $\{0,\ldots,k-1\}$, with even $k$:
+\begin{align*}
+ a&=(0\ 1)(2\ 3)\cdots(k-2\ k-1),\\
+ b&=(1\ 2)(3\ 4)\cdots(k-3\ k-2),
+\end{align*}
+where $b$ fixes $0,k-1$ (and is the identity for $k=2$). Apply $a$ in every coordinate at odd stages and $b$ in every coordinate at even stages, for a total of $k$ stages. The simultaneous maps $A=a^{\times d}$ and $B=b^{\times d}$ are involutions. $A$ has no fixed point. $B$ fixes exactly the corner index vectors in $\{0,k-1\}^d$; pair those corners by flipping their first coordinate, to extend its nontrivial transpositions to a perfect matching. Denote these two perfect matchings by $M_A,M_B$ and include them in $\mathcal M$.
+
+Every moving edge of either involution changes each coordinate by at most one grid step, hence has length at most $\sqrt d/k\leq1$. Extra corner edges in $M_B$ have length $(k-1)/k<1$. These added matchings therefore satisfy the same bound $\len(M)/h\leq C_0$ as the matching family in Section~4.
+
+\begin{lemma}[Parallel reversal]\label{lem:reverse}
+The composition of the $k$ alternating stages is the antipodal permutation $x\mapsto\mathbf 1-x$ of the grid.
+\end{lemma}
+\begin{proof}
+In one coordinate, start at an even index $i$. The particle moves one step to the right at every stage until it reaches $k-1$ after $k-1-i$ steps. This number is odd, so the next stage is $b$ and it stays at the endpoint. It moves left for the remaining $i$ stages, ending at $k-1-i$. For odd $i$, it moves left $i$ times, stays at $0$ at the next (even) stage, and moves right the remaining $k-i-1$ times. The same formula holds. The statement follows coordinatewise; the corner-completion edges of $M_B$ are not used in the permutation, which still fixes those corners during even stages.
+\end{proof}
+
+\begin{lemma}[Routing by local restrictions]\label{lem:route}
+Suppose a multigraph of independent $q$-dimensional wires has edge-disjoint paths connecting the pairs of a target matching (disjointness refers to edge copies, not vertices). Then its graph tensor restricts to the target matching tensor over every field.
+\end{lemma}
+\begin{proof}
+For each path use local linear maps with entries zero or one to enforce equality of the two incident labels at each internal path vertex, and retain the label at each endpoint. The contraction enforces a single freely chosen label for the entire path; for any fixed surviving endpoint label there is exactly one consistent assignment of the path's wire labels, so there is no characteristic-dependent multiplicity. If paths meet at vertices, the equality constraints act separately on their distinct factors. A path revisiting a vertex can be shortened by deleting loops, or its occurrences handled independently. Fix unused wire labels to one chosen basis label at both ends. The resulting tensor is precisely the product of target wires.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part 3]
+Choose one starting endpoint from each antipodal pair and follow its trajectory through the $k$ permutation stages of Lemma~\ref{lem:reverse}. Delete stationary steps; these require no wire. At each stage the positions of the $h$ trajectories are distinct, since each preceding stage is a permutation. Each nontrivial transposition thus carries at most two trajectories (one starting at each endpoint). Supply two independent copies of the stage's perfect matching tensor, assigning each trajectory traversing the same edge a distinct copy. Because stages use independent factors, this gives paths with disjoint wire copies. Lemma~\ref{lem:route} applies. Each of the $2k$ matching tensors is a summand of $S$, and local projections select it from a copy of $S$. Hence $S^{\otimes 2k}\succeq T$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.82,>=Stealth]
+\foreach \j in {0,...,3}{\node[font=\small] at (-.5,-\j) {$\j$};}
+\foreach \t in {0,...,4}{\foreach \j in {0,...,3}{\fill[black!55] (1.55*\t,-\j) circle (1.7pt);}}
+\foreach \t/\u in {0/1,2/3}{
+\foreach \j/\i in {0/1,1/0,2/3,3/2}{\draw[black!48] (1.55*\t,-\j)--(1.55*\u,-\i);}}
+\foreach \t/\u in {1/2,3/4}{
+\foreach \j/\i in {0/0,1/2,2/1,3/3}{\draw[black!48] (1.55*\t,-\j)--(1.55*\u,-\i);}}
+\draw[blue!70!black,very thick,->] (0,0)--(1.55,-1)--(3.1,-2)--(4.65,-3)--(6.2,-3);
+\draw[red!65!black,thick,->] (0,-1)--(1.55,0)--(3.1,0)--(4.65,-1)--(6.2,-2);
+\foreach \t/\lab in {0/Start,1/$a$,2/$b$,3/$a$,4/$b$}{\node[font=\small] at (1.55*\t,.5) {\lab};}
+\node[font=\small] at (3.1,-3.55) {Four stages reverse a four-point line.};
+\end{tikzpicture}
+\caption{One-coordinate brickwork reversal for $k=4$. All coordinates run in parallel. The wire congestion is at most two per stage because trajectories occupy distinct sites before that stage. The diagram depicts two of the four one-coordinate trajectories.}
+\end{figure}
+
+\section{The Euclidean lower bound}
+For the grid $X_{d,k}$, its convex hull is a translated cube of side $1-1/k$. For a Gaussian $g$ with independent standard coordinates, the maximum of $\langle g,x\rangle$ over the grid separates by coordinates. The translation contribution has expectation zero, and $\E\max(g_i,0)=1/\sqrt{2\pi}$. Thus
+\begin{equation}\label{eq:width}
+ W(X_{d,k})=d(1-1/k)=W.
+\end{equation}
+Let $\mu=\len(M_*)/h$. It equals $\E\norm{2U-\mathbf1}$ for $U$ uniform on the grid, since each edge is counted twice in the uniform vertex average. For one coordinate $U_i$, the discrete second moment is
+\[
+ \E (2U_i-1)^2=(1-k^{-2})/3\geq 1/4\qquad (k\geq2).
+\]
+Since $0\leq\norm{2U-\mathbf1}^2\leq d$, the bound $\sqrt z\geq z/\sqrt d$ for $z\in[0,d]$ implies
+\begin{equation}\label{eq:antipodal}
+ \mu\geq \sqrt d\,(1-k^{-2})/3\geq\sqrt d/4.
+\end{equation}
+In fact $\mu/\sqrt d\to 1/\sqrt3$ as $d\to\infty$ and $k\to\infty$: the normalized sum of independent bounded squares converges in $L^2$ to $1/3$ (variance at most $1/d$), then the square-root means converge by boundedness and continuity.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part 4]
+Input EP furnishes a single spectral point $F_X$ with the prescribed Euclidean prices on this entire placement. By its multiplicativity and additivity,
+\begin{align*}
+ F_X(T)&=q^{h\mu/W},\\
+ F_X(S)&=\sum_{M\in\mathcal M} q^{\len(M)/W}
+       \leq Lq^{h C_0/W}.
+\end{align*}
+These are the only spectral evaluations used. In particular the direct sum is crucial: one cannot derive its evaluation merely by averaging log flattening ranks of the \emph{sum}. Any nonzero tensor has $F_X(C)\geq1$, because contracting against a nonzero coordinate coefficient produces a nonzero scalar and rescaling gives the unit. Hence in a catalytic conversion monotonicity and multiplicativity allow the catalyst value to cancel, yielding
+\[
+ m\log_2 F_X(S)+\log_2 R\geq n\log_2 F_X(T).
+\]
+Use $\log_2q=d$ to obtain \eqref{eq:assisted}. When $R=1$ this yields
+\begin{equation}\label{eq:ratio}
+ \frac mn\geq \frac{\mu}{C_0+(W/d)\,\log_2 L/h}
+ \geq\frac{\sqrt d}{4(C_0+2\log_2 3+1)},
+\end{equation}
+since $L\leq3^N+2\leq 2\cdot3^N$, $h=N/2\geq1$, and $W/d\leq1$. If $\log_2 R=o(n)$ with $d$ fixed, the same inequality holds in the limit. No bound on the catalyst dimension is needed, because the \emph{same} catalyst is returned exactly. The upper bound proved in Section~\ref{sec:routing} works without assistance. Finally $k=\sqrt d+O(1)$ gives $\ln N=d\ln k=(1/2+o(1))d\ln d$ and $\ln\ln N=(1+o(1))\ln d$. Thus $d=(2+o(1))\ln N/\ln\ln N$, as claimed.
+\end{proof}
+
+\begin{remark}[Improving the constant and varying the alphabet]
+For any integer $q\geq2$ the same construction and upper bound work. The general spectral lower bound without assistance is
+\[
+ \frac mn\geq\frac{\mu}{C(d,k)+W\log_2 L/(h\log_2 q)}.
+\]
+For $q=2^d$ the lower bound has asymptotic coefficient at least $1/[\sqrt3(C_0+2\log_2 3)]$ in units of $\sqrt d$. Choosing $q=2^{d^2}$ reduces the block-tag premium to $O(1/d)$ in the denominator, improving that coefficient to $1/(\sqrt3 C_0)$, approximately $0.1995$. Neither change affects the order or the unconditional upper bound $2k$.
+\end{remark}
+
+\section{A four-party instance and optimality within the grid construction}
+\begin{proposition}[Four-party crossing example]\label{prop:square}
+Label the vertices of a unit square $1,2,3,4$ cyclically. Let
+\[
+ S=P_{\{12,34\}}(q)\oplus P_{\{14,23\}}(q),\qquad
+ T=P_{\{13,24\}}(q).
+\]
+All compatible-cut tests and every grouping into at most three parties pass exactly as in Theorem~\ref{thm:main}. Under EP, every exact catalytic conversion $S^{\otimes m}\to T^{\otimes n}$ obeys
+\[
+ \frac mn\geq \frac{\sqrt2\log_2 q}{1+\log_2 q}.
+\]
+In particular one copy is insufficient for every integer $q\geq6$, and the bound tends to $\sqrt2$ as $q\to\infty$.
+\end{proposition}
+\begin{proof}
+Singleton cuts are saturated by every matching. Each of the three two--two cuts is saturated by at least one of the horizontal and vertical matchings. A compatible family contains at most one two--two cut, so one of the two source matchings saturates all its cuts. The comparison and coarsening arguments of Section~4 apply. The normalized width of the square is two (also by the Gaussian calculation), and the horizontal and vertical matchings have total length two while the diagonal matching has length $2\sqrt2$. Thus EP gives $F_X(S)=2q$ and $F_X(T)=q^{\sqrt2}$. The rest follows from monotonicity, multiplication and catalyst cancellation. The strict one-copy inequality is $q^{\sqrt2-1}>2$, which holds for integers $q\geq6$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.86, every node/.style={font=\small}]
+\foreach \shift/\lab in {0/Horizontal,3.9/Vertical,7.8/Antipodal}{
+\begin{scope}[xshift=\shift cm]
+\draw[black!22] (0,0) rectangle (1.7,1.7);
+\ifdim\shift pt=0pt \draw[blue!70!black,very thick] (0,0)--(1.7,0) (0,1.7)--(1.7,1.7);\fi
+\ifdim\shift pt=3.9pt \draw[blue!70!black,very thick] (0,0)--(0,1.7) (1.7,0)--(1.7,1.7);\fi
+\ifdim\shift pt=7.8pt \draw[red!65!black,very thick] (0,0)--(1.7,1.7) (0,1.7)--(1.7,0);\fi
+\foreach \x/\y in {0/0,0/1.7,1.7/0,1.7/1.7}{\fill[black] (\x,\y) circle (2.2pt);}
+\node at (.85,-.35) {\lab};
+\end{scope}}
+\node at (2.8,.85) {$\oplus$};\node at (6.7,.85) {$\longrightarrow$};
+\end{tikzpicture}
+\caption{The four-party obstruction. Each summand is a pair of independent wires. Either summand can be selected locally using its block tag; the crossing target has strictly larger Euclidean spectral value for $q\geq6$.}
+\end{figure}
+
+The large construction is not just a square tensor power: its simultaneous cut property covers arbitrary compatible cuts of all $N$ distinct parties. The following sharpness statement explains why our constant-cost matching design is optimal in order for this particular placement and target.
+
+\begin{proposition}[Optimal geometric scale for the grid]\label{prop:opt}
+Fix $X_{d,k}$ with even $k$, the antipodal target $M_*$, and a common integer $q>1$. Suppose a finite direct sum of matching tensors dominates every flattening rank of the target at the exponent level as $q\to\infty$ (the family of matchings is fixed in this limit). Then at least one source matching has mean length at least $1/2$. Consequently for the grid Euclidean spectral witness the ratio $\log F_X(T)/\log F_X(S)$ is at most $2\mu\leq2\sqrt d$ for all $q>1$.
+\end{proposition}
+\begin{proof}
+Use the balanced cut by the first coordinate at $1/2$. All $h$ target edges cross it. A fixed finite family must contain a matching with $h$ crossing edges; otherwise the flattening rank of its direct sum is $O(q^{h-1})$, which cannot dominate $q^h$ for large $q$. Such a matching pairs every left vertex with a right vertex. The difference in average first coordinate between right and left halves is exactly $1/2$ for our centers, so the mean Euclidean edge length is at least $1/2$. EP gives $\log F_X(S)\geq h\log q/(2W)$, while $\log F_X(T)=h\mu\log q/W$ (any common logarithm base). This proves the witness-ratio bound. It is not a universal upper bound on the true conversion cost of arbitrary matching families; the routing argument, which is particular to our source, supplies the actual upper bound in Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Interpretation, limitations, and further questions}
+\paragraph{What is separated.} A single compatible family can be viewed as the cuts of a tree, so a spectral metric on such a tree is insufficient to see this obstruction. In contrast EP realizes Euclidean wire distances simultaneously and obeys addition on direct sums. The compatible families are defeated by a common summand for each family, whereas the Euclidean price bounds \emph{every} summand simultaneously. This is a quantitative use of the distinction made in the introduction of \cite{EP}. Over $\mathbb C$, the full class of non-crossing upper quantum functionals from \cite{VZ} is included, as are singleton quantum functionals. The theorem does not claim a separation from every quantum invariant defined for crossing families, nor from arbitrary spectral points of the unmerged tensor.
+
+\paragraph{Scope and novelty.} The ProveIt theorem index and its web subcatalog were inspected through GitHub. The latter's family 379 lists the main Euclidean theorem and its companion applications to matrix multiplication, sunflowers and arithmetic circuits. The nearby ProveIt packet on simultaneous crossing decompositions \cite{Crossing} treats a different four-index weighted-rank decomposition problem; its theorem is not used here. The packet on the asymptotic sum formula \cite{Sum} treats three-party matrix multiplication and not this growing-party conversion problem. A targeted public-literature search located the recent non-crossing functional theorem \cite{VZ}; it did not establish an earlier result with this combination of simultaneous maximal cut saturation, exact tripartite coarsenings and a two-sided growing amortized cost. We present the derivations as candidate new results, not a certified priority claim or a resolution of a named longstanding open problem. EP is accepted as requested, and is not independently audited or fully formalized here. All remaining proofs are supplied, using standard elementary probability, the entropy chain rule, Hall's theorem and elementary linear algebra. The comparison to non-crossing quantum functionals additionally cites \cite{VZ}.
+
+\paragraph{Size and computational scope.} The construction enumerates at most $3^N$ colorings; the matching in each can be obtained by an integer-cost assignment algorithm. It is explicit but exponential in the number of parties and makes no polynomial-size succinct-description claim. Indeed, if one insists on saturating \emph{all} balanced cuts of an $N=2h$ vertex set, at least $\binom{N}{h}/2^h$ matchings are necessary: each matching saturates exactly $2^h$ oriented balanced sides. This counts the stronger saturation requirement, not merely domination of the particular target. The source local dimensions and the party counts grow rapidly. The result concerns exact restrictions and subexponential diagonal assistance; no claim is made here for arbitrary norm approximations, nonreturned catalysts, stochastic conversion probabilities, or exact leading constants.
+
+\paragraph{Further research questions.} (i) Can the gap be improved to $\Theta(\sqrt{\log N})$, or can a matching universal upper bound in terms of $N$ be proved under appropriate restrictions on the source? (ii) Can a source with smaller block description, or local dimensions comparable to those of the target, realize an unbounded separation while maintaining strong coarsening properties? (iii) Determine the exact limiting coefficient of the conversion rate for the present grid family, perhaps using geometric multicommodity flow or crossing decompositions. (iv) Can one hide the obstruction from all $r$-party coarsenings for fixed $r>3$? The degree argument for three superparties does not extend automatically to four. (v) Investigate quantitative versions for border restriction, making explicit which spectral sublevel results and field extensions are required.
+
+\appendix
+\section{Reproducible finite checks}
+The accompanying Python program implements integer squared-cost matching, the centroid partition construction, all compatible-cut maximal trees on eight vertices, the two brickwork matchings, and routing congestion. It verifies exact combinatorial identities and checks the analytic cost bound numerically for finite inputs. It never evaluates an unknown spectral point, enumerates tensor entries of the huge full source, or proves EP. Run \texttt{python3 code/verify.py} from the archive root; the recorded output is in \texttt{verification/summary.json}. The infinite-dimensional asymptotic statement follows from the proofs above, not from finite sampling. No Lean proof is included.
+
+\begin{thebibliography}{9}
+\bibitem{EP} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, November 24, 2026 edition, Theorem 1.1. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Manuscript directory}; \href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex}{introduction and theorem source}.
+\bibitem{VZ} P. Vrana and J. Zuiddam, \emph{The asymptotic spectrum of tensors is connected}, arXiv:2611.34664v1, November 25, 2026, Theorem 6.8 and Corollary 6.15. \url{https://arxiv.org/abs/2611.34664}.
+\bibitem{Strassen} V. Strassen, \emph{The asymptotic spectrum of tensors}, J. Reine Angew. Math. 384 (1988), 102--152.
+\bibitem{Catalog} V. Reshetnikov, ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{theorem index}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web/openai/theoretical-computer-science/379-euclidean-tensor-geometry-and-its}{web subcatalog, OpenAI family 379}, consulted December 1, 2026. The catalog identifies the OpenAI snapshot as \texttt{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{Crossing} ProveIt research packet, \emph{Simultaneous crossing decompositions over every field}, November 30, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/simultaneous_crossing_law_2026-11-30}{Source directory}.
+\bibitem{Sum} ProveIt research packet, \emph{The exact asymptotic sum formula for matrix multiplication}, December 1, 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/packages/asymptotic_sum_formula}{Source directory}.
+\end{thebibliography}
+\end{document}
