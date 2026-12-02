@@ -88,7 +88,7 @@ theorem A1_eq (N x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (aZ a1)) (succ N) (pairT x y) ≐
       ap2 (sumF (cvF lamW lamW)) (succ N) y + ap2 (sumF (auB (LamB wt))) (succ N) y := by
   refine (az_y a1 N x y).eqTrans ((sg_drop a1 a1_zero _ _).eqTrans ?_)
-  exact sum_add2 (cvF lamW lamW) luB a1 (.allI (.impI (by rw [inst2_add]; exact .eqRefl _)))
+  exact sum_add (cvF lamW lamW) luB _ _
 
 /-- `A_w(N) = Σ Λ L_w + Σ (Λ * Λ)`. -/
 theorem aw_split (N K L : PTm n) :
@@ -266,17 +266,18 @@ theorem shifted :
         le (Syn.shift K * pw two (two * (two * Syn.shift x))) (Syn.shift L))) :=
   shift_mesh_bounds hK hx4 hL hP
 
-theorem d_pt (D1 D2 : PTm 2) (wB : PTm 2)
+private theorem d_scaled (D1 D2 : PTm 2) (wB : PTm 2)
     (h1 : ∀ (k z : PTm (n + 1)), inst2 D1 k z = ap2 (sumF (aZ a1)) (succ k) z * inst2 wB k z)
     (h2 : ∀ (k z : PTm (n + 1)), inst2 D2 k z = ap2 (sumF (aZ a2)) (succ k) z * inst2 wB k z) :
     Γ ⊢[PRAAx] le (ap2 (sumF (adB D1 D2)) (succ x) (pairT x (pairT K (fact L))))
-      (ap2 (sumF (cmB (var 0 * wB))) (succ x) (pairT (num 2206 * (fact L * fact L)) (pairT x (pairT K (fact L))))) := by
+      (num 2206 * (fact L * fact L) * ap2 (sumF (var 0 * wB)) (succ x) (pairT x (pairT K (fact L)))) := by
   have sh := shifted hK hx4 hL hP
-  refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
+  refine le_congr (one_mul _) (.eqRefl _) (sum_le_lin1 _ _ one _ _ _ _ (.allI (.impI ?_)))
+  rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
   simp only [ConvSummatory.shift_succ_x, shift_pairT, shift_fact']
   rw [show Syn.shift (num 2206 * (fact L * fact L) : PTm n) = num 2206 * (fact (Syn.shift L) * fact (Syn.shift L)) by
     simp [Syn.shift], inst2_adB, h1, h2]
-  refine le_congr (.eqRefl _) (cm_pt _ _ _ _).eqSymm ?_
+  refine le_congr (one_mul _).eqSymm (.eqRefl _) ?_
   rw [inst2_mul, show inst2 (var 0 : PTm 2) (var 0) (pairT (Syn.shift x) (pairT (Syn.shift K) (fact (Syn.shift L)))) =
     (var 0 : PTm (n + 1)) by simp [inst2]]
   have hv : (lt (var 0) (succ (Syn.shift x)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift x) :=
@@ -291,13 +292,21 @@ theorem d_pt (D1 D2 : PTm 2) (wB : PTm 2)
   have p := le_scale (inst2 wB (var 0) (pairT (Syn.shift x) (pairT (Syn.shift K) (fact (Syn.shift L))))) dA
   ipra_le sl sc' + sl p
 
+theorem d_pt (D1 D2 : PTm 2) (wB : PTm 2)
+    (h1 : ∀ (k z : PTm (n + 1)), inst2 D1 k z = ap2 (sumF (aZ a1)) (succ k) z * inst2 wB k z)
+    (h2 : ∀ (k z : PTm (n + 1)), inst2 D2 k z = ap2 (sumF (aZ a2)) (succ k) z * inst2 wB k z) :
+    Γ ⊢[PRAAx] le (ap2 (sumF (adB D1 D2)) (succ x) (pairT x (pairT K (fact L))))
+      (ap2 (sumF (cmB (var 0 * wB))) (succ x) (pairT (num 2206 * (fact L * fact L)) (pairT x (pairT K (fact L))))) :=
+  le_congr (.eqRefl _)
+    (sum_const_mul (var 0 * wB) (succ x) (num 2206 * (fact L * fact L)) (pairT x (pairT K (fact L)))).eqSymm
+    (d_scaled hK hx4 hL hP D1 D2 wB h1 h2)
+
 theorem split :
     Γ ⊢[PRAAx] ap2 (sumF nabsB) (succ x) (pairT x (pairT K (fact L))) ≐
       ap2 (sumF ndB) (succ x) (pairT x (pairT K (fact L))) + ap2 (sumF nuB) (succ x) (pairT x (pairT K (fact L))) :=
-  sum_add2 (Γ := Γ) ndB nuB nabsB (K := succ x) (x := pairT x (pairT K (fact L))) (x' := pairT x (pairT K (fact L)))
-    (z := pairT x (pairT K (fact L))) (.allI (.impI (by
-      rw [inst2_nabs, inst2_nd, inst2_nu]
-      ipra_ring)))
+  (sum_congr_bounded nabsB (addBody ndB nuB) _ _ _ (.allI (.impI (by
+    rw [inst2_addBody, inst2_nabs, inst2_nd, inst2_nu]
+    ipra_ring)))).eqTrans (sum_add _ _ _ _)
 
 include hx in
 /-- `Σ a₁(n) g_n ≤ Σ 2F u_n g_n + 2206 F² · 5x(u_x + F)`. -/
@@ -313,19 +322,17 @@ theorem parts_diff :
     (ap2 (sumF (dnB (aZ a2) gB)) (succ x) (pairT x (pairT K (fact L))))
   have b := le_absd_r (Γ := Γ) (ap2 (sumF (upB (aZ a1) gB)) (succ x) (pairT x (pairT K (fact L))))
     (ap2 (sumF (upB (aZ a2) gB)) (succ x) (pairT x (pairT K (fact L))))
-  have dd := le_trans (absd_sum _ _ _ _) (d_pt hK hx4 hL hP (dnB (aZ a1) gB) (dnB (aZ a2) gB)
+  have dd := le_trans (absd_sum _ _ _ _) (d_scaled hK hx4 hL hP (dnB (aZ a1) gB) (dnB (aZ a2) gB)
     (monus gB (Syn.subst ![succ (var 0), var 1] gB)) (fun k z => by rw [inst2_dnB]; simp only [inst2, PTm.subst_monus]; rw [inst2_g1]; rfl)
     (fun k z => by rw [inst2_dnB]; simp only [inst2, PTm.subst_monus]; rw [inst2_g1]; rfl))
-  have du := le_trans (absd_sum _ _ _ _) (d_pt hK hx4 hL hP (upB (aZ a1) gB) (upB (aZ a2) gB)
+  have du := le_trans (absd_sum _ _ _ _) (d_scaled hK hx4 hL hP (upB (aZ a1) gB) (upB (aZ a2) gB)
     (monus (Syn.subst ![succ (var 0), var 1] gB) gB) (fun k z => by rw [inst2_upB]; simp only [inst2, PTm.subst_monus]; rw [inst2_g1]; rfl)
     (fun k z => by rw [inst2_upB]; simp only [inst2, PTm.subst_monus]; rw [inst2_g1]; rfl))
-  have cd := natEq (sum_const_mul (Γ := Γ) ndB (succ x) (num 2206 * (fact L * fact L)) (pairT x (pairT K (fact L))))
-  have cu := natEq (sum_const_mul (Γ := Γ) nuB (succ x) (num 2206 * (fact L * fact L)) (pairT x (pairT K (fact L))))
   have sp := natEq (split hK hx4 hL hP)
   have vv := le_scale (num 2206 * (fact L * fact L)) (variation hx hK hx4 hL hP)
   ipra_le sl a + sl b + sl dd + sl du + sl vv with e2 + ab2 +
     𝔞 (ap2 (sumF (aZ a2)) (succ x) (pairT x (pairT K (fact L)))) * ge - e1 - ab1 -
-    𝔞 (ap2 (sumF (aZ a1)) (succ x) (pairT x (pairT K (fact L)))) * ge - cd - cu +
+    𝔞 (ap2 (sumF (aZ a1)) (succ x) (pairT x (pairT K (fact L)))) * ge +
     2206 * 𝔞 (fact L) * 𝔞 (fact L) * sp
 
 include hx in
