@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.Core.Semiring
 import IPRADerivations.AnalyticNumberTheory.Riemann.ObjectForms
@@ -324,9 +325,7 @@ theorem schedule_iff (b : Block n) (lag : PR 1) : Prf PRAAx [] (Fm.iff b.form (b
 
 private theorem allZeroCongr {a b : PTm (n+1)} (h : Prf PRAAx [] (a ≐ b)) :
     Prf PRAAx [] (Fm.iff (.all (a ≐ zero)) (.all (b ≐ zero))) :=
-  Prf.iffI
-    (Prf.impI (Prf.allI (Prf.eqTrans (Prf.ofNil (Prf.eqSymm h)) (Prf.allOpen Prf.hyp0))))
-    (Prf.impI (Prf.allI (Prf.eqTrans (Prf.ofNil h) (Prf.allOpen Prf.hyp0))))
+  Prf.iffAll (Prf.eqIff h (Prf.eqRefl _))
 
 theorem diagonal_iff (b : Block n) : Prf PRAAx [] (Fm.iff b.form b.diagonal) := by
   have radius : Prf PRAAx [] (plus (app (PacketLanguage.zeroR : PR 1) (fun _ => var 0))

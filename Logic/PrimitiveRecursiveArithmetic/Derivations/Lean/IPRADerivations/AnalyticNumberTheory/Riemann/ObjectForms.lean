@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.Core.Order
 import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hypotheses
@@ -137,18 +138,14 @@ private def raised (p : Fin 4 → PTm n) : Fin 4 → PTm (n+1) := fun i => Syn.s
   apply congrArg (app _)
   exact funext (Fin.cases rfl (fun _ => rfl))
 
-private theorem eqLeftIff {a b c : PTm n} (h : Prf PRAAx Γ (a ≐ b)) :
-    Prf PRAAx Γ (Fm.iff (a ≐ c) (b ≐ c)) :=
-  .iffI (.impI (h.wk.eqSymm.eqTrans Prf.hyp0)) (.impI (h.wk.eqTrans Prf.hyp0))
-
 private theorem atSuccessor (p : Fin 4 → PTm n) (j : PTm n) :
     Prf PRAAx Γ (Fm.iff (countAt f p (succ j) ≐ zero)
       ((sample f p j ≐ zero) ⋏ (countAt f p j ≐ zero))) :=
-  .iffTrans (eqLeftIff (countS f p j)) (specAt (sample f p j) (countAt f p j)).andE₂
+  .iffTrans (Prf.eqIff (countS f p j) (Prf.eqRefl _)) (specAt (sample f p j) (countAt f p j)).andE₂
 
 private theorem stationaryAt (p : Fin 4 → PTm n) (j : PTm n) :
     Prf PRAAx Γ (Fm.iff (countAt f p (succ j) ≐ countAt f p j) (sample f p j ≐ zero)) :=
-  .iffTrans (eqLeftIff (countS f p j)) (specAt (sample f p j) (countAt f p j)).andE₁
+  .iffTrans (Prf.eqIff (countS f p j) (Prf.eqRefl _)) (specAt (sample f p j) (countAt f p j)).andE₁
 
 /-- `advance k j` is the cutoff obtained by taking k successors from j. -/
 def advance (k j : PTm n) := app PacketLanguage.addR (Fin.cases k (fun _ => j))
@@ -219,12 +216,6 @@ def tests (form : Form) (p : Fin 4 → PTm n) : Fm PTm n :=
   | .cofinal => .all (.ex (countAt f (raised ps) (advance (var 0) (succ (var 1))) ≐ zero))
   | .eventual => .ex (.all (countAt f (raised ps) (advance (var 1) (succ (var 0))) ≐ zero))
   | .schedule lag => .all (countAt f ps (advance (app lag (fun _ => j)) (succ j)) ≐ zero)
-
-private theorem allCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
-    Prf PRAAx [] (Fm.iff (Fm.all A) (Fm.all B)) := by
-  apply Prf.iffI
-  · exact Prf.impI (Prf.allI (Prf.iffMp (Prf.ofNil h) (Prf.allOpen Prf.hyp0)))
-  · exact Prf.impI (Prf.allI (Prf.iffMpr (Prf.ofNil h) (Prf.allOpen Prf.hyp0)))
 
 private theorem pointToInvariant (p : Fin 4 → PTm n) :
     Prf PRAAx [] ((tests f .pointwise p) ⟶ tests f .invariant p) := by
@@ -473,7 +464,7 @@ theorem equivalence (form : Form) (p : Fin 4 → PTm n) :
   | eventual => exact Prf.iffI (Prf.impTrans prefixProof (prefixToEventual f p)) (eventualToPoint f p)
   | prefixZero => exact Prf.iffI prefixProof hp
   | invariant => exact Prf.iffI hi (Prf.impTrans hc hp)
-  | stationary => exact Prf.iffSymm (allCongr (stationaryAt f (raised p) (var 0)))
+  | stationary => exact Prf.iffSymm (Prf.iffAll (stationaryAt f (raised p) (var 0)))
   | noFirst =>
     have absent : Prf PRAAx [] (Fm.iff (tests f .pointwise p) (RHCounterexamples.neg (anyFailure f p))) :=
       RHCounterexamples.no_counterexample (.binder (.matrix _))
@@ -488,11 +479,11 @@ theorem rh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.RH (RH form)) :=
 
 theorem grh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH (GRH form)) := by
   rw [← pointGRH]
-  exact allCongr (equivalence _ form _)
+  exact Prf.iffAll (equivalence _ form _)
 
 theorem erh_iff (form : Form) : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (ERH form)) := by
   rw [← pointERH]
-  exact allCongr (allCongr (allCongr (allCongr (equivalence _ form _))))
+  exact Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (equivalence _ form _))))
 
 private theorem exCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
     Prf PRAAx [] (Fm.iff (Fm.ex A) (Fm.ex B)) := by

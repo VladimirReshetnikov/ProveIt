@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.AnalyticNumberTheory.Riemann.ZeroTest
 import IPRADerivations.Core.Order
 import IPRADerivations.AnalyticNumberTheory.Riemann.Hypotheses
@@ -163,22 +164,17 @@ theorem atom_iff_slack (d H u v t : PTm n) :
   exact Prf.iffI (Prf.impI (Prf.iffMp hs.wk (Prf.eqTrans (Prf.eqSymm he.wk) Prf.hyp0)))
     (Prf.impI (Prf.eqTrans he.wk (Prf.iffMpr hs.wk Prf.hyp0)))
 
-private theorem allCongr {A B : Fm PTm (n+1)} (h : Prf PRAAx [] (Fm.iff A B)) :
-    Prf PRAAx [] (Fm.iff (.all A) (.all B)) :=
-  Prf.iffI (Prf.impI (Prf.allI (Prf.iffMp (Prf.ofNil h) (Prf.allOpen Prf.hyp0))))
-    (Prf.impI (Prf.allI (Prf.iffMpr (Prf.ofNil h) (Prf.allOpen Prf.hyp0))))
-
 def RH : Fm PTm 0 := .all (witnessAtom zero zero zero (succ zero) (var 0))
 def GRH : Fm PTm 0 := .all (.all (witnessAtom (var 1) zero zero (succ zero) (var 0)))
 def ERH : Fm PTm 0 := .all (.all (.all (.all (.all
   (witnessAtom (var 4) (var 3) (var 2) (var 1) (var 0))))))
 
 theorem rh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.RH RH) :=
-  allCongr (atom_iff_slack _ _ _ _ _)
+  Prf.iffAll (atom_iff_slack _ _ _ _ _)
 theorem grh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH GRH) :=
-  allCongr (allCongr (atom_iff_slack _ _ _ _ _))
+  Prf.iffAll (Prf.iffAll (atom_iff_slack _ _ _ _ _))
 theorem erh_iff : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH ERH) :=
-  allCongr (allCongr (allCongr (allCongr (allCongr (atom_iff_slack _ _ _ _ _)))))
+  Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (atom_iff_slack _ _ _ _ _)))))
 
 
 inductive Certificate where
@@ -250,10 +246,10 @@ def certERH (style : Certificate) : Fm PTm 0 := .all (.all (.all (.all (.all
   (certAtom style (var 4) (var 3) (var 2) (var 1) (var 0))))))
 
 theorem rh_iff_cert (style : Certificate) : Prf PRAAx [] (Fm.iff RiemannIPRA.RH (certRH style)) :=
-  allCongr (atom_iff_cert _ _ _ _ _ _)
+  Prf.iffAll (atom_iff_cert _ _ _ _ _ _)
 theorem grh_iff_cert (style : Certificate) : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH (certGRH style)) :=
-  allCongr (allCongr (atom_iff_cert _ _ _ _ _ _))
+  Prf.iffAll (Prf.iffAll (atom_iff_cert _ _ _ _ _ _))
 theorem erh_iff_cert (style : Certificate) : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH (certERH style)) :=
-  allCongr (allCongr (allCongr (allCongr (allCongr (atom_iff_cert _ _ _ _ _ _)))))
+  Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (Prf.iffAll (atom_iff_cert _ _ _ _ _ _)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketSlack
