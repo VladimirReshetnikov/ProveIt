@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.SigmaPrimePower
+import IPRADerivations.AnalyticNumberTheory.SigmaPrimePowerFacts
 
 /-!
 # The divisor functions `τ` and `σ_r`
