@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ProgressionEndpoint
 import IPRADerivations.AnalyticNumberTheory.GcdPhiSum
+import IPRADerivations.Core.ProdLemmas
 
 /-!
 # GRH in iPRA, step 52: GRH from one dyadic bound per modulus `r ∣ m`
@@ -71,24 +72,11 @@ theorem prod_le_prod_pw (f g e : PTm 2) (x y w C N : PTm k)
       le (inst2 f (var 0) (Syn.shift x))
         (inst2 g (var 0) (Syn.shift y) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))))) :
     Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (ap2 (prodF g) N y * pw C (ap2 (sumF e) N w)) := by
-  let P : Fm PTm (k + 1) :=
-    le (ap2 (prodF f) (var 0) (Syn.shift x))
-      (ap2 (prodF g) (var 0) (Syn.shift y) * pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w)))
-  suffices hres : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
-    simpa only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hres
-  refine qfIndUpTo (P := P) N (le_QF _ _) ?_ ?_
-  · simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have power : Γ ⊢[PRAAx] pw C (ap2 (sumF e) zero w) ≐ succ zero :=
-      (congrAp2 powF (sum_zero e w) (.eqRefl C)).eqTrans (pw_zero C)
-    exact le_congr (prod_zero f x).eqSymm
-      ((congrMul (prod_zero g y) power).eqTrans (one_mul _)).eqSymm (le_refl _)
-  · simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI (le_congr (prod_succ_inst f (var 0) _).eqSymm ?_
-      (Common.mul_le_mul (Prf.hyp1 (φ := P)) (.impE h.allOpen.wk.wk Prf.hyp0)))
-    exact (mul_mul_swap_mid _ _ _ _).eqTrans (congrMul (prod_succ_inst g (var 0) _).eqSymm
-      ((congrAp2 powF (sum_succ' e (var 0) (Syn.shift w)) (.eqRefl (Syn.shift C))).eqTrans
-        (pw_add _ _ _)).eqSymm)
+  refine le_congr (Common.pw_one _) (congrMul (Common.pw_one _) (.eqRefl _))
+    (prod_pow_le_bound f g e x y w C (succ zero) N (.allI (.impI ?_)))
+  rw [show Syn.shift (succ (zero : PTm k)) = succ zero by simp [Syn.shift]]
+  exact le_congr (Common.pw_one _).eqSymm (congrMul (Common.pw_one _).eqSymm (.eqRefl _))
+    (.impE h.allOpen.wk Prf.hyp0)
 
 /-- `r ∣ m → X ≤ Y·C` gives `X^e ≤ Y^e · C^e` for `e = [r ∣ m] φ(r)` (for `r ∤ m` both sides are `1`). -/
 theorem pow_div_le {m r X Y C : PTm k} (h : Γ ⊢[PRAAx] dvd r m ⟶ le X (Y * C)) :

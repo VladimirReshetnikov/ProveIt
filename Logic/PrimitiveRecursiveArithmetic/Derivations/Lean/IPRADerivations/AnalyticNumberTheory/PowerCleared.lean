@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.LocalFactor
+import IPRADerivations.Core.ProdLemmas
 
 /-!
 # The power-cleared Euler product estimate
@@ -113,16 +114,10 @@ theorem A_pos_step {N : PTm n} (ih : Γ ⊢[PRAAx] A N ≐ succ (pred (A N))) :
     Γ ⊢[PRAAx] A (succ N) ≐ succ (pred (A (succ N))) :=
   eq_succ_pred ((A_succ N).eqTrans (pos_mul ih (pBt_pos N)))
 
-private abbrev posF : Fm PTm 1 := A (var 0) ≐ succ (pred (A (var 0)))
-
-private theorem A_pos₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] posF := by
-  ipra_ind [subst_ap2]
-  · exact eq_succ_pred (prod_zero _ _)
-  · exact A_pos_step Prf.hyp0
-
 theorem A_pos (N : PTm n) : Γ ⊢[PRAAx] A N ≐ succ (pred (A N)) := by
-  have h := inst (Γ := Γ) A_pos₀ (![N] : Fin 1 → PTm n)
-  simpa using h
+  refine prod_pos_bounded pB zero N (.allI (.impI ?_))
+  rw [show inst2 pB (var 0) (Syn.shift (zero : PTm n)) = pBt (var 0) from subst_pB _ _]
+  exact pBt_pos _
 
 /-! ## The local estimate at one index -/
 
@@ -159,47 +154,33 @@ theorem local_pow {N M : PTm n} (hd : Γ ⊢[PRAAx] dvd (pBt N) M) :
         ((pw_mul (pred N) N (quo M N)).eqTrans (congrPw (dBt_one hI).eqSymm hM.eqSymm)))
     exact le_congr eL eR s
 
-/-! ## The induction -/
-
-theorem pc_step {N M : PTm n}
-    (ih : Γ ⊢[PRAAx] dvd (A N) M ⟶ le (pw (A N) M) (pw (two * two) (E N M) * pw (Dn N) M))
-    (h : Γ ⊢[PRAAx] dvd (A (succ N)) M) :
-    Γ ⊢[PRAAx] le (pw (A (succ N)) M) (pw (two * two) (E (succ N) M) * pw (Dn (succ N)) M) := by
-  have eA := A_succ (Γ := Γ) N
-  have hA := A_pos (Γ := Γ) N
-  have hA' := A_pos (Γ := Γ) (succ N)
-  have hp := pBt_pos (Γ := Γ) N
-  have hdA := dvd_trans' hA hA' (dvd_of_eq' hA (w := pBt N) eA) h
-  have hdp := dvd_trans' hp hA' (dvd_of_eq' hp (w := A N) (eA.eqTrans (mul_comm _ _))) h
-  have m := le_mul_mono (Prf.impE ih hdA) (local_pow hdp)
-  have eL : Γ ⊢[PRAAx] pw (A N) M * pw (pBt N) M ≐ pw (A (succ N)) M :=
-    (pw_mul_base _ _ _).eqSymm.eqTrans (congrPw eA.eqSymm (.eqRefl _))
-  refine le_congr eL ?_ m
-  ipra_lc -Groth.ι (IPRA.Q.mk Γ (pw (Dn (succ N)) M)) * natEq ((congrPw (Γ := Γ) (.eqRefl (two * two)) (E_succ N M)).eqTrans (pw_add _ _ _)) -
-    Groth.ι (IPRA.Q.mk Γ (pw (two * two) (E N M))) * Groth.ι (IPRA.Q.mk Γ (pw (two * two) (isP N * quo M N))) * natEq ((congrPw (Γ := Γ) (Dn_succ N) (.eqRefl M)).eqTrans (pw_mul_base _ _ _))
-
-/-- Variables: `0 = N`, `1 = M`. -/
-private abbrev pcF : Fm PTm 2 :=
-  dvd (A (var 0)) (var 1) ⟶
-    le (pw (A (var 0)) (var 1)) (pw (two * two) (E (var 0) (var 1)) * pw (Dn (var 0)) (var 1))
-
-private theorem pc₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] pcF := by
-  ipra_ind (⟨trivial, le_QF _ _⟩) [subst_le, subst_ap2]
-  · refine .impI ?_
-    have e₁ : ([dvd (A zero) (var 0)] : List (Fm PTm 1)) ⊢[PRAAx] pw (A zero) (var 0) ≐ one :=
-      (congrPw (prod_zero _ _) (.eqRefl _)).eqTrans (pw_one_base _)
-    have e₂ : ([dvd (A zero) (var 0)] : List (Fm PTm 1)) ⊢[PRAAx]
-        pw (two * two) (E zero (var 0)) * pw (Dn zero) (var 0) ≐ one :=
-      (congrMul ((congrPw (.eqRefl _) (sum_zero _ _)).eqTrans (pw_zero _))
-        ((congrPw (prod_zero _ _) (.eqRefl _)).eqTrans (pw_one_base _))).eqTrans (one_mul _)
-    exact le_congr e₁.eqSymm e₂.eqSymm (le_refl _)
-  · exact .impI (pc_step Prf.hyp1 Prf.hyp0)
+/-! ## Combining the factor bounds -/
 
 theorem pc {N M : PTm n} (h : Γ ⊢[PRAAx] dvd (A N) M) :
     Γ ⊢[PRAAx] le (pw (A N) M) (pw (two * two) (E N M) * pw (Dn N) M) := by
-  have i := inst (Γ := Γ) pc₀ (![N, M] : Fin 2 → PTm n)
-  simp at i
-  exact Prf.impE i h
+  refine le_congr (.eqRefl _) (mul_comm _ _)
+    (prod_pow_le_bound pB dB eB zero zero M (two * two) M N (.allI (.impI ?_)))
+  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+  have shifted : (Γ.map Fm.shift) ⊢[PRAAx] dvd (A (Syn.shift N)) (Syn.shift M) := by
+    simpa [Fm.shift, dvd, Syn.shift] using h.shift
+  have belowBound : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := Prf.hyp0
+  have hp := pBt_pos (Γ := Δ) (var 0)
+  have step := (A_succ (Γ := Δ) (var 0)).eqTrans (mul_comm _ _)
+  have factor := dvd_of_eq' hp step
+  have split := (congrAp2 (prodF pB) (eq_add_of_le belowBound) (.eqRefl zero)).eqTrans
+    (prod_split_at pB (succ (var 0)) (monus (Syn.shift N) (succ (var 0))) zero)
+  have included := dvd_congr split.eqSymm (dvd_mul' hp _ factor)
+  rw [show inst2 pB (var 0) (Syn.shift (zero : PTm n)) = pBt (var 0) from subst_pB _ _,
+    show inst2 dB (var 0) (Syn.shift (zero : PTm n)) = dBt (var 0) from subst_dB _ _,
+    inst2_eB, show Syn.shift ((two * two) : PTm n) = two * two by simp [Syn.shift]]
+  exact le_congr (.eqRefl _) (mul_comm _ _) (local_pow (dvd_trans' hp (A_pos _) included shifted.wk))
+
+set_option linter.unusedVariables false in
+theorem pc_step {N M : PTm n}
+    (ih : Γ ⊢[PRAAx] dvd (A N) M ⟶ le (pw (A N) M) (pw (two * two) (E N M) * pw (Dn N) M))
+    (h : Γ ⊢[PRAAx] dvd (A (succ N)) M) :
+    Γ ⊢[PRAAx] le (pw (A (succ N)) M) (pw (two * two) (E (succ N) M) * pw (Dn (succ N)) M) :=
+  pc h
 
 /-! ## The packet's quantities -/
 

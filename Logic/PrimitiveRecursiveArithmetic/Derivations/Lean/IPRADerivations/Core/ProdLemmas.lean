@@ -11,6 +11,7 @@ Product counterparts of the sum tools of `Core/SumLemmas`, for `∏_{i<N} f(i, x
 * `prod_split_at`: split a bounded product at a cut point;
 * `prod_one`: `∏_{i<N} 1 = 1`;
 * `prod_const_of`: if `h(i, y) = C` for `i < N`, then `∏_{i<N} h(i, y) = C^N`;
+* `prod_pow_le_bound`: multiply pointwise bounds whose powers have a common base;
 * `prod_pos_bounded`: a product of positive factors is positive;
 * `prod_one_le_bounded`: a product of factors at least one is at least one;
 * `prod_zero_of`: a zero factor below the bound makes the product zero;
@@ -108,6 +109,40 @@ private theorem prod_one₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] prodOneF := by
 /-- `∏_{i<N} 1 = 1`. -/
 theorem prod_one (N x : PTm n) : Γ ⊢[PRAAx] ap2 (prodF (one : PTm 2)) N x ≐ one := by
   simpa using inst (Γ := Γ) prod_one₀ (![N, x] : Fin 2 → PTm n)
+
+/-- Multiply pointwise bounds, adding the error exponents of the common base `C`. -/
+theorem prod_pow_le_bound (f g e : PTm 2) (x y w C M N : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (pw (inst2 f (var 0) (Syn.shift x)) (Syn.shift M))
+        (pw (inst2 g (var 0) (Syn.shift y)) (Syn.shift M) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))))) :
+    Γ ⊢[PRAAx] le (pw (ap2 (prodF f) N x) M) (pw (ap2 (prodF g) N y) M * pw C (ap2 (sumF e) N w)) := by
+  let P : Fm PTm (n + 1) :=
+    le (pw (ap2 (prodF f) (var 0) (Syn.shift x)) (Syn.shift M))
+      (pw (ap2 (prodF g) (var 0) (Syn.shift y)) (Syn.shift M) *
+        pw (Syn.shift C) (ap2 (sumF e) (var 0) (Syn.shift w)))
+  suffices hres : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simpa only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero,
+      Syn.subst_inst_shift] using hres
+  refine qfIndUpTo (P := P) N (le_QF _ _) ?_ ?_
+  · simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    have f0 := (congrAp2 powF (.eqRefl M) (prod_zero (Γ := Γ) f x)).eqTrans (pw_base_one M)
+    have g0 := (congrAp2 powF (.eqRefl M) (prod_zero (Γ := Γ) g y)).eqTrans (pw_base_one M)
+    have power := (congrAp2 powF (sum_zero (Γ := Γ) e w) (.eqRefl C)).eqTrans (pw_zero C)
+    exact le_congr f0.eqSymm ((congrMul g0 power).eqTrans (one_mul _)).eqSymm (le_refl _)
+  · simp only [P, pw, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    refine .impI ?_
+    let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
+    have atSucc (body : PTm 2) (parameter : PTm (n + 1)) :
+        Δ ⊢[PRAAx] pw (ap2 (prodF body) (succ (var 0)) parameter) (Syn.shift M) ≐
+          pw (ap2 (prodF body) (var 0) parameter) (Syn.shift M) *
+            pw (inst2 body (var 0) parameter) (Syn.shift M) :=
+      (congrAp2 powF (.eqRefl _) (prod_succ body (var 0) parameter)).eqTrans (pw_mul_bases _ _ _)
+    have estep := (congrAp2 powF (sum_succ' (Γ := Δ) e (var 0) (Syn.shift w))
+      (.eqRefl (Syn.shift C))).eqTrans (pw_add _ _ _)
+    refine le_congr (atSucc f (Syn.shift x)).eqSymm ?_
+      (Common.mul_le_mul (Prf.hyp1 (φ := P)) (.impE h.allOpen.wk.wk Prf.hyp0))
+    refine .eqTrans ?_ (congrMul (atSucc g (Syn.shift y)).eqSymm estep.eqSymm)
+    ipra_ring
 
 /-! ## Positivity -/
 
