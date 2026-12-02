@@ -457,13 +457,13 @@ theorem ga_push_cell (φ F G : PTm 2) (z b y p q U V : PTm k) :
     ((congrMul (.eqRefl _) ((ga_row_at (gaCellB F G) b y _).eqTrans (ga_cell_at F G b y z q U V))).eqTrans
       ((ga_row_at (gaPushCellB φ F G) z y _).eqTrans (ga_push_cell_at φ F G z y b p q U V)).eqSymm)
 
-private theorem ga_scaled_sum_congr (f g : PTm 2) (N c x y : PTm k)
+/-- If every summand is a scaled term, the sum is the same multiple of the base sum. -/
+theorem ga_sum_congr_scaled (f g : PTm 2) (N c x y : PTm k)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 (Foundations.EigenvalueBound.mB f) (var 0) (Syn.shift (pairT c x)) ≐
-        inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] c * ap2 (sumF f) N x ≐ ap2 (sumF g) N y :=
-  (Foundations.EigenvalueBound.sum_scale f N c x).eqSymm.eqTrans
-    (sum_congr_bounded _ g (pairT c x) y N h)
+      (inst2 g (var 0) (Syn.shift y) ≐
+        inst2 (Foundations.EigenvalueBound.mB f) (var 0) (Syn.shift (pairT c x))))) :
+    Γ ⊢[PRAAx] ap2 (sumF g) N y ≐ c * ap2 (sumF f) N x :=
+  (sum_congr_bounded g _ y (pairT c x) N h).eqTrans (Foundations.EigenvalueBound.sum_scale f N c x)
 
 /-- `φ(z) · row_{F∗G}(z, b) = A(z, b)`. -/
 theorem ga_push_term (φ F G : PTm 2) (z b p q U V : PTm k) :
@@ -474,13 +474,13 @@ theorem ga_push_term (φ F G : PTm 2) (z b p q U V : PTm k) :
   refine (Foundations.EigenvalueBound.mB_at _ b _ _).eqTrans ?_
   refine (congrMul (.eqRefl _) (ga_term_at F G b z q U V)).eqTrans ?_
   refine .eqTrans
-    (ga_scaled_sum_congr (rowB (gaCellB F G)) (rowB (gaPushCellB φ F G)) q (inst2 φ z p)
+    (ga_sum_congr_scaled (rowB (gaCellB F G)) (rowB (gaPushCellB φ F G)) q (inst2 φ z p)
       (pairT b (pairT z (pairT q (pairT U V)))) (pairT z (pairT b (pairT p (pairT q (pairT U V)))))
-      (.allI (.impI ?_)))
+      (.allI (.impI ?_))).eqSymm
     ((ga_row_at (gaPushRowB φ F G) z b _).eqTrans (ga_push_rowA_at φ F G z b p q U V)).eqSymm
   simp only [shift_pairT, ga_sh_inst2]
-  exact ga_push_cell φ F G (Syn.shift z) (Syn.shift b) (var 0) (Syn.shift p) (Syn.shift q) (Syn.shift U)
-    (Syn.shift V)
+  exact (ga_push_cell φ F G (Syn.shift z) (Syn.shift b) (var 0) (Syn.shift p) (Syn.shift q) (Syn.shift U)
+    (Syn.shift V)).eqSymm
 
 /-- `φ(z) · (F ∗ G)(z)` is the row `z` of the double sum of `A = gaPushRowB`. -/
 theorem ga_push_row (φ F G : PTm 2) (z p q U V : PTm k) :
@@ -489,11 +489,11 @@ theorem ga_push_row (φ F G : PTm 2) (z p q U V : PTm k) :
 
   refine (congrMul (.eqRefl _) (ga_mul_at F G q z U V)).eqTrans ?_
   refine .eqTrans
-    (ga_scaled_sum_congr (rowB (gaRowB F G)) (rowB (gaPushRowB φ F G)) q (inst2 φ z p)
-      (pairT z (pairT q (pairT U V))) (pairT z (pairT p (pairT q (pairT U V)))) (.allI (.impI ?_)))
+    (ga_sum_congr_scaled (rowB (gaRowB F G)) (rowB (gaPushRowB φ F G)) q (inst2 φ z p)
+      (pairT z (pairT q (pairT U V))) (pairT z (pairT p (pairT q (pairT U V)))) (.allI (.impI ?_))).eqSymm
     (oB_at (gaPushRowB φ F G) z q (pairT p (pairT q (pairT U V)))).eqSymm
   simp only [shift_pairT, ga_sh_inst2]
-  exact ga_push_term φ F G (Syn.shift z) (var 0) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V)
+  exact (ga_push_term φ F G (Syn.shift z) (var 0) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V)).eqSymm
 
 /-! ## The push: columns -/
 
@@ -584,8 +584,7 @@ private theorem ga_push_one_row (f g : PTm 2) (x q u v : PTm k) :
       inst2 (Foundations.EigenvalueBound.mB f) x (pairT (ap2 (sumF g) q v) u) := by
   let B := gaPushOutB (succ zero) f g
   refine (oB_at B x q (pairT zero (pairT q (pairT u v)))).eqTrans ?_
-  refine (sum_congr_bounded (rowB B) (Foundations.EigenvalueBound.mB g) _
-    (pairT (inst2 f x u) v) q (.allI (.impI ?_))).eqTrans ?_
+  refine (ga_sum_congr_scaled g (rowB B) q (inst2 f x u) v _ (.allI (.impI ?_))).eqTrans ?_
   · have zero_shift : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
     simp only [shift_pairT, ga_sh_inst2, zero_shift]
     let x' := Syn.shift x
@@ -598,8 +597,7 @@ private theorem ga_push_one_row (f g : PTm 2) (x q u v : PTm k) :
     exact (ga_row_at B x' (var 0) (pairT zero (pairT q' (pairT u' v')))).eqTrans
       (cell.eqTrans ((one_mul _).eqTrans
         (Foundations.EigenvalueBound.mB_at g (var 0) (inst2 f x' u') v').eqSymm))
-  · exact (Foundations.EigenvalueBound.sum_scale g q (inst2 f x u) v).eqTrans
-      ((mul_comm _ _).eqTrans (Foundations.EigenvalueBound.mB_at f x (ap2 (sumF g) q v) u).eqSymm)
+  · exact (mul_comm _ _).eqTrans (Foundations.EigenvalueBound.mB_at f x (ap2 (sumF g) q v) u).eqSymm
 
 /-- Target 3: `Σ_{c<q} (f ∗ g)(c) = (Σ_{x<q} f(x, u)) · (Σ_{y<q} g(y, v))`. -/
 theorem ga_mul_mass (f g : PTm 2) {q u v : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
@@ -608,9 +606,8 @@ theorem ga_mul_mass (f g : PTm 2) {q u v : PTm k} (hq : Γ ⊢[PRAAx] le (succ z
   · simp only [gaPar, shift_pairT]
     rw [show inst2 (succ zero : PTm 2) (var 0) (Syn.shift (zero : PTm k)) = succ zero by simp [inst2]]
     exact (one_mul _).eqSymm
-  · refine (sum_congr_bounded (oB (gaPushOutB (succ zero) f g)) (Foundations.EigenvalueBound.mB f)
-      _ (pairT (ap2 (sumF g) q v) u) q (.allI (.impI ?_))).eqTrans
-      ((Foundations.EigenvalueBound.sum_scale f q (ap2 (sumF g) q v) u).eqTrans (mul_comm _ _))
+  · refine (ga_sum_congr_scaled f (oB (gaPushOutB (succ zero) f g)) q (ap2 (sumF g) q v) u _
+      (.allI (.impI ?_))).eqTrans (mul_comm _ _)
     have zero_shift : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
     simp only [shift_pairT, ga_sh_ap2, zero_shift]
     exact ga_push_one_row f g (var 0) (Syn.shift q) (Syn.shift u) (Syn.shift v)

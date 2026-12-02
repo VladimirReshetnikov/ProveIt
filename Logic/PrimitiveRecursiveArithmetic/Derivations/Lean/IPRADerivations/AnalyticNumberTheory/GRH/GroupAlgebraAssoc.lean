@@ -59,8 +59,7 @@ theorem ga_assoc_swap (e d h : PTm k) : Γ ⊢[PRAAx] e * (d * h) ≐ d * (e * h
 /-- `(x · a) · (b · d) = (a · b) · (x · d)`. -/
 theorem ga_assoc_ring4 (x a b d : PTm k) : Γ ⊢[PRAAx] x * a * (b * d) ≐ a * b * (x * d) :=
   (mul_assoc x a (b * d)).eqTrans ((congrMul (.eqRefl x) (mul_assoc a b d).eqSymm).eqTrans
-    ((mul_assoc x (a * b) d).eqSymm.eqTrans ((congrMul (mul_comm x (a * b)) (.eqRefl d)).eqTrans
-      (mul_assoc (a * b) x d))))
+    (ga_assoc_swap x (a*b) d))
 
 /-- `((a·b mod q)·y) mod q = (a·(b·y mod q)) mod q` for `q ≥ 1`. -/
 theorem ga_assoc_rem (a b y q : PTm k) (hq : Γ ⊢[PRAAx] le (succ zero) q) :
@@ -160,44 +159,23 @@ theorem ga_assoc_left_cell (F h : PTm 2) (x y c q U w : PTm k) :
 theorem ga_assoc_left_row (F h : PTm 2) (x c q U w : PTm k) :
     Γ ⊢[PRAAx] inst2 (rowB (gaRowB F h)) x (pairT c (pairT q (pairT U w))) ≐
       inst2 (gaAssocWeightB h) x (pairT c (pairT q w)) * inst2 F x U := by
-  have h1 : Γ ⊢[PRAAx] inst2 (rowB (gaRowB F h)) x (pairT c (pairT q (pairT U w))) ≐
-      ap2 (sumF (rowB (gaCellB F h))) q (pairT x (pairT c (pairT q (pairT U w)))) :=
-    ga_term_at F h x c q U w
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (rowB (gaCellB F h))) q (pairT x (pairT c (pairT q (pairT U w)))) ≐
-      ap2 (sumF (Foundations.EigenvalueBound.mB (gaAssocRightB h))) q
-        (pairT (inst2 F x U) (pairT x (pairT c (pairT q w)))) := by
-    refine sum_congr_bounded (rowB (gaCellB F h)) (Foundations.EigenvalueBound.mB (gaAssocRightB h))
-      (pairT x (pairT c (pairT q (pairT U w)))) (pairT (inst2 F x U) (pairT x (pairT c (pairT q w)))) q
-      (.allI (.impI ?_))
-    simp only [shift_pairT, ga_sh_inst2]
+  refine (ga_term_at F h x c q U w).eqTrans
+    ((ga_sum_congr_scaled (gaAssocRightB h) (rowB (gaCellB F h)) q (inst2 F x U)
+      (pairT x (pairT c (pairT q w))) _ (.allI (.impI ?_))).eqTrans ?_)
+  · simp only [shift_pairT, ga_sh_inst2]
     exact ga_assoc_left_cell F h (Syn.shift x) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift U) (Syn.shift w)
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (Foundations.EigenvalueBound.mB (gaAssocRightB h))) q
-        (pairT (inst2 F x U) (pairT x (pairT c (pairT q w)))) ≐
-      inst2 F x U * ap2 (sumF (gaAssocRightB h)) q (pairT x (pairT c (pairT q w))) :=
-    Foundations.EigenvalueBound.sum_scale (gaAssocRightB h) q (inst2 F x U) (pairT x (pairT c (pairT q w)))
-  have h4 : Γ ⊢[PRAAx] inst2 F x U * ap2 (sumF (gaAssocRightB h)) q (pairT x (pairT c (pairT q w))) ≐
-      inst2 (gaAssocWeightB h) x (pairT c (pairT q w)) * inst2 F x U :=
-    (mul_comm _ _).eqTrans (congrMul (ga_assoc_weight_at h x c q w).eqSymm (.eqRefl _))
-  exact h1.eqTrans (h2.eqTrans (h3.eqTrans h4))
+  · exact (mul_comm _ _).eqTrans (congrMul (ga_assoc_weight_at h x c q w).eqSymm (.eqRefl _))
 
 /-- `((f ∗ g) ∗ h)(c) = Σ_{a<q} Σ_{b<q} weight(a·b mod q) · f(a, u) · g(b, v)` for `q ≥ 1`. -/
 theorem ga_assoc_left_expand (f g h : PTm 2) (q c u v w : PTm k) (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] gaMul (gaMulB f g) h q c (gaPar q u v) w ≐
       ap2 (sumF (oB (gaPushOutB (gaAssocWeightB h) f g))) q
         (pairT q (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))) := by
-  have h1 : Γ ⊢[PRAAx] gaMul (gaMulB f g) h q c (gaPar q u v) w ≐
-      ap2 (sumF (rowB (gaRowB (gaMulB f g) h))) q (pairT c (pairT q (pairT (pairT q (pairT q (pairT u v))) w))) :=
-    ga_mul_at (gaMulB f g) h q c (pairT q (pairT q (pairT u v))) w
-  have hW : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (rowB (gaRowB (gaMulB f g) h)) (var 0)
-          (Syn.shift (pairT c (pairT q (pairT (pairT q (pairT q (pairT u v))) w)))) ≐
-        inst2 (gaAssocWeightB h) (var 0) (Syn.shift (pairT c (pairT q w))) *
-          inst2 (gaMulB f g) (var 0)
-            (pairT (Syn.shift q) (pairT (Syn.shift q) (pairT (Syn.shift u) (Syn.shift v)))))) := by
-    simp only [shift_pairT]
-    exact .allI (.impI (ga_assoc_left_row (gaMulB f g) h (var 0) (Syn.shift c) (Syn.shift q)
-      (pairT (Syn.shift q) (pairT (Syn.shift q) (pairT (Syn.shift u) (Syn.shift v)))) (Syn.shift w)))
-  exact h1.eqTrans (ga_push (gaAssocWeightB h) f g (rowB (gaRowB (gaMulB f g) h)) hq hW)
+  refine (ga_mul_at (gaMulB f g) h q c (gaPar q u v) w).eqTrans
+    (ga_push (gaAssocWeightB h) f g (rowB (gaRowB (gaMulB f g) h)) hq (.allI (.impI ?_)))
+  simp only [gaPar, shift_pairT]
+  exact ga_assoc_left_row (gaMulB f g) h (var 0) (Syn.shift c) (Syn.shift q)
+    (gaPar (Syn.shift q) (Syn.shift u) (Syn.shift v)) (Syn.shift w)
 
 /-! ## The right side `(f ∗ (g ∗ h))(c)` -/
 
@@ -224,21 +202,11 @@ theorem ga_assoc_right_term (f g h : PTm 2) (a c q u v w : PTm k) (hq : Γ ⊢[P
         (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w)))))) ≐
       ap2 (sumF (oB (gaPushOutB (gaAssocLeftB f) g h))) q
         (pairT q (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w)))) := by
-  have h1 : Γ ⊢[PRAAx] inst2 (rowB (gaRowB f (gaMulB g h))) a
-        (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w)))))) ≐
-      ap2 (sumF (rowB (gaCellB f (gaMulB g h)))) q
-        (pairT a (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w))))))) :=
-    ga_term_at f (gaMulB g h) a c q u (pairT q (pairT q (pairT v w)))
-  have hW : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 (rowB (gaCellB f (gaMulB g h))) (var 0)
-          (Syn.shift (pairT a (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w)))))))) ≐
-        inst2 (gaAssocLeftB f) (var 0) (Syn.shift (pairT a (pairT c (pairT q u)))) *
-          inst2 (gaMulB g h) (var 0)
-            (pairT (Syn.shift q) (pairT (Syn.shift q) (pairT (Syn.shift v) (Syn.shift w)))))) := by
-    simp only [shift_pairT]
-    exact .allI (.impI (ga_assoc_right_cell f g h (Syn.shift a) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u)
-      (Syn.shift v) (Syn.shift w)))
-  exact h1.eqTrans (ga_push (gaAssocLeftB f) g h (rowB (gaCellB f (gaMulB g h))) hq hW)
+  refine (ga_term_at f (gaMulB g h) a c q u (gaPar q v w)).eqTrans
+    (ga_push (gaAssocLeftB f) g h (rowB (gaCellB f (gaMulB g h))) hq (.allI (.impI ?_)))
+  simp only [gaPar, shift_pairT]
+  exact ga_assoc_right_cell f g h (Syn.shift a) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u)
+    (Syn.shift v) (Syn.shift w)
 
 /-- The terms of the two triple sums agree, for `q ≥ 1`. -/
 theorem ga_assoc_cell (f g h : PTm 2) (a b y c q u v w : PTm k) (hq : Γ ⊢[PRAAx] le (succ zero) q) :
@@ -273,35 +241,16 @@ theorem ga_assoc_regroup_row (f g h : PTm 2) (a b c q u v w : PTm k) (hq : Γ �
         (pairT q (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w)))) ≐
       inst2 (rowB (gaPushOutB (gaAssocWeightB h) f g)) b
         (pairT a (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))) := by
-  have h1 : Γ ⊢[PRAAx] inst2 (oB (gaPushOutB (gaAssocLeftB f) g h)) b
-        (pairT q (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w)))) ≐
-      ap2 (sumF (rowB (gaPushOutB (gaAssocLeftB f) g h))) q
-        (pairT b (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w)))) :=
-    oB_at (gaPushOutB (gaAssocLeftB f) g h) b q (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w)))
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (rowB (gaPushOutB (gaAssocLeftB f) g h))) q
-        (pairT b (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w)))) ≐
-      ap2 (sumF (Foundations.EigenvalueBound.mB (gaAssocRightB h))) q
-        (pairT (inst2 f a u * inst2 g b v) (pairT (rem (a * b) q) (pairT c (pairT q w)))) := by
-    refine sum_congr_bounded (rowB (gaPushOutB (gaAssocLeftB f) g h))
-      (Foundations.EigenvalueBound.mB (gaAssocRightB h))
-      (pairT b (pairT (pairT a (pairT c (pairT q u))) (pairT q (pairT v w))))
-      (pairT (inst2 f a u * inst2 g b v) (pairT (rem (a * b) q) (pairT c (pairT q w)))) q (.allI (.impI ?_))
-    simp only [shift_pairT, ga_sh_mul, ga_sh_inst2, ga_sh_rem]
+  refine (oB_at (gaPushOutB (gaAssocLeftB f) g h) b q _).eqTrans
+    ((ga_sum_congr_scaled (gaAssocRightB h) (rowB (gaPushOutB (gaAssocLeftB f) g h)) q
+      (inst2 f a u * inst2 g b v) (pairT (rem (a*b) q) (pairT c (pairT q w))) _
+      (.allI (.impI ?_))).eqTrans ((mul_comm _ _).eqTrans ?_))
+  · simp only [shift_pairT, ga_sh_mul, ga_sh_inst2, ga_sh_rem]
     exact ga_assoc_cell f g h (Syn.shift a) (Syn.shift b) (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u)
       (Syn.shift v) (Syn.shift w) (Order.shift_one_le hq).wk
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (Foundations.EigenvalueBound.mB (gaAssocRightB h))) q
-        (pairT (inst2 f a u * inst2 g b v) (pairT (rem (a * b) q) (pairT c (pairT q w)))) ≐
-      inst2 f a u * inst2 g b v * ap2 (sumF (gaAssocRightB h)) q (pairT (rem (a * b) q) (pairT c (pairT q w))) :=
-    Foundations.EigenvalueBound.sum_scale (gaAssocRightB h) q (inst2 f a u * inst2 g b v)
-      (pairT (rem (a * b) q) (pairT c (pairT q w)))
-  have h4 : Γ ⊢[PRAAx] inst2 (rowB (gaPushOutB (gaAssocWeightB h) f g)) b
-        (pairT a (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))) ≐
-      ap2 (sumF (gaAssocRightB h)) q (pairT (rem (a * b) q) (pairT c (pairT q w))) *
-        (inst2 f a u * inst2 g b v) :=
-    (ga_row_at (gaPushOutB (gaAssocWeightB h) f g) a b (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))).eqTrans
-      ((ga_push_out_at (gaAssocWeightB h) f g a b (pairT c (pairT q w)) q u v).eqTrans
-        (congrMul (ga_assoc_weight_at h (rem (a * b) q) c q w) (.eqRefl _)))
-  exact h1.eqTrans (h2.eqTrans (h3.eqTrans ((mul_comm _ _).eqTrans h4.eqSymm)))
+  · refine ((ga_row_at (gaPushOutB (gaAssocWeightB h) f g) a b _).eqTrans ?_).eqSymm
+    exact (ga_push_out_at (gaAssocWeightB h) f g a b (pairT c (pairT q w)) q u v).eqTrans
+      (congrMul (ga_assoc_weight_at h (rem (a * b) q) c q w) (.eqRefl _))
 
 /-- The pushed row `a` of the right side is the row `a` of the left side's double sum. -/
 theorem ga_assoc_regroup (f g h : PTm 2) (a c q u v w : PTm k) (hq : Γ ⊢[PRAAx] le (succ zero) q) :
@@ -329,20 +278,12 @@ theorem ga_assoc_right_expand (f g h : PTm 2) (q c u v w : PTm k) (hq : Γ ⊢[P
     Γ ⊢[PRAAx] gaMul f (gaMulB g h) q c u (gaPar q v w) ≐
       ap2 (sumF (oB (gaPushOutB (gaAssocWeightB h) f g))) q
         (pairT q (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))) := by
-  have h1 : Γ ⊢[PRAAx] gaMul f (gaMulB g h) q c u (gaPar q v w) ≐
-      ap2 (sumF (rowB (gaRowB f (gaMulB g h)))) q (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w)))))) :=
-    ga_mul_at f (gaMulB g h) q c u (pairT q (pairT q (pairT v w)))
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (rowB (gaRowB f (gaMulB g h)))) q
-        (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w)))))) ≐
-      ap2 (sumF (oB (gaPushOutB (gaAssocWeightB h) f g))) q
-        (pairT q (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))) := by
-    refine sum_congr_bounded (rowB (gaRowB f (gaMulB g h))) (oB (gaPushOutB (gaAssocWeightB h) f g))
-      (pairT c (pairT q (pairT u (pairT q (pairT q (pairT v w))))))
-      (pairT q (pairT (pairT c (pairT q w)) (pairT q (pairT u v)))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact ga_assoc_right_row f g h (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v) (Syn.shift w)
-      (Order.shift_one_le hq).wk
-  exact h1.eqTrans h2
+  refine (ga_mul_at f (gaMulB g h) q c u (gaPar q v w)).eqTrans
+    (sum_congr_bounded (rowB (gaRowB f (gaMulB g h))) (oB (gaPushOutB (gaAssocWeightB h) f g))
+      _ _ q (.allI (.impI ?_)))
+  simp only [gaPar, shift_pairT]
+  exact ga_assoc_right_row f g h (var 0) (Syn.shift c) (Syn.shift q) (Syn.shift u) (Syn.shift v) (Syn.shift w)
+    (Order.shift_one_le hq).wk
 
 /-! ## Associativity -/
 
