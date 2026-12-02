@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_paired delta_paired U_increment)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U_one U U_paired delta_paired U_increment)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevAbel (dlt_k)
 open LeanProofs.IPRA.AnalyticNumberTheory.FloorTelescope (qB inst2_qB floor_square_sum)
 
@@ -51,6 +51,11 @@ theorem u2_at (j K F : PTm n) : Γ ⊢[PRAAx] inst2 u2B j (pairT K F) ≐ U (suc
     (S (fstT (pairT K F)) (sndT (pairT K F))) by simp [inst2]]
   exact U_paired (succ (succ j)) K F
 
+theorem ud_at (j K F : PTm n) :
+    Γ ⊢[PRAAx] inst2 udB j (pairT K F) ≐ U (succ (succ j)) K F * Dl j K F := by
+  rw [show inst2 udB j (pairT K F) = inst2 u2B j (pairT K F) * inst2 dlB j (pairT K F) by simp [inst2]]
+  exact congrMul (u2_at j K F) (dl_at j K F)
+
 /-- `u_{j+2} = u_{j+1} + Δ_{j+2}`. -/
 theorem u_step (j K F : PTm n) : Γ ⊢[PRAAx] U (succ (succ j)) K F ≐ U (succ j) K F + Dl j K F :=
   (U_increment (succ j) K F (Common.one_le_succ j)).eqSymm
@@ -67,10 +72,7 @@ abbrev hsF : Fm PTm 3 :=
 theorem hs_zero (K F : PTm n) : Γ ⊢[PRAAx]
     two * ap2 (sumF udB) zero (pairT K F) ≐ U (succ zero) K F * U (succ zero) K F + ap2 (sumF ddB) zero (pairT K F) := by
   have z1 := natEq (sum_zero (Γ := Γ) udB (pairT K F)); have z2 := natEq (sum_zero (Γ := Γ) ddB (pairT K F))
-  have k1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
-  have u1 : Γ ⊢[PRAAx] U (succ zero) K F ≐ zero :=
-    (congrMonus (congrAp2 (sumF hB) k1 (.eqRefl F)) (.eqRefl _)).eqTrans (le_refl _)
-  ipra_lc 2 * z1 - z2 - 𝔞 (U (succ zero) K F) * natEq u1
+  ipra_lc 2 * z1 - z2 - 𝔞 (U (succ zero) K F) * natEq (U_one K F)
 
 theorem hs_step {M K F : PTm n} (ih : Γ ⊢[PRAAx]
       two * ap2 (sumF udB) M (pairT K F) ≐ U (succ M) K F * U (succ M) K F + ap2 (sumF ddB) M (pairT K F)) :
@@ -78,9 +80,7 @@ theorem hs_step {M K F : PTm n} (ih : Γ ⊢[PRAAx]
       U (succ (succ M)) K F * U (succ (succ M)) K F + ap2 (sumF ddB) (succ M) (pairT K F) := by
   have s1 := sum_succ' (Γ := Γ) udB M (pairT K F)
   have s2 := sum_succ' (Γ := Γ) ddB M (pairT K F)
-  have t1 : Γ ⊢[PRAAx] inst2 udB M (pairT K F) ≐ U (succ (succ M)) K F * Dl M K F := by
-    rw [show inst2 udB M (pairT K F) = inst2 u2B M (pairT K F) * inst2 dlB M (pairT K F) by simp [inst2]]
-    exact congrMul (u2_at _ _ _) (dl_at _ _ _)
+  have t1 := ud_at (Γ := Γ) M K F
   have t2 : Γ ⊢[PRAAx] inst2 ddB M (pairT K F) ≐ Dl M K F * Dl M K F := by
     rw [show inst2 ddB M (pairT K F) = inst2 dlB M (pairT K F) * inst2 dlB M (pairT K F) by simp [inst2]]
     exact congrMul (dl_at _ _ _) (dl_at _ _ _)

@@ -24,13 +24,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (psiB qB inst2_psiB inst2_qB)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedSplit (uw uw_at hRB_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedAbel (a2 inst2_a2)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare (udB ddB dlB u2B Dl dl_at u2_at half_square dd_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain (dl_ge fq_le mtB inst2_mtB main_term)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare (udB ddB dlB u2B Dl dl_at u2_at ud_at half_square dd_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain (mtB main_term floor_le_increment)
 open LeanProofs.IPRA.AnalyticNumberTheory.ConvSummatory (shift_succ_x)
 open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
 open LeanProofs.IPRA.Probability.Independence (cm_pt)
@@ -68,34 +68,28 @@ theorem body_zero (x K L : PTm n) : Γ ⊢[PRAAx] inst2 wbB zero (pairT x (pairT
 theorem body_one (x K L : PTm n) : Γ ⊢[PRAAx] inst2 wbB (succ zero) (pairT x (pairT K (fact L))) ≐ zero := by
   refine (hRB_at _ _ _ _ _).eqTrans (zero_mul_l ?_ _)
   rw [inst2_a2]
-  have k1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
-  have u1 : Γ ⊢[PRAAx] U (succ zero) K (fact L) ≐ zero :=
-    (congrMonus (congrAp2 (sumF hB) k1 (.eqRefl (fact L))) (.eqRefl _)).eqTrans (le_refl _)
-  have u := (uw_at (Γ := Γ) (succ zero) K (fact L)).eqTrans u1
-  exact (congrMul (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _) u))).eqTrans
-    (by ipra_ring)
+  have u := (uw_at (Γ := Γ) (succ zero) K (fact L)).eqTrans (U_one K (fact L))
+  exact mul_eq_zero_of_right (mul_eq_zero_of_right (mul_eq_zero_of_right u))
+
+/-- Drop two vanishing initial terms and shift the remaining body twice. -/
+theorem sum_drop_two_zeros (f : PTm 2) (M z : PTm n)
+    (h0 : Γ ⊢[PRAAx] inst2 f zero z ≐ zero) (h1 : Γ ⊢[PRAAx] inst2 f (succ zero) z ≐ zero) :
+    Γ ⊢[PRAAx] ap2 (sumF f) (succ (succ M)) z ≐ ap2 (sumF (shiftBody (shiftBody f))) M z := by
+  have tail := sum_shift (Γ := Γ) (shiftBody f) M z
+  rw [inst2_shiftBody] at tail
+  exact (sum_shift f (succ M) z).eqTrans
+    ((add_eq_of_left_zero h0).eqTrans (tail.eqTrans (add_eq_of_left_zero h1)))
 
 /-- `Σ_{d<M+2} body(d) = Σ_{j<M} body(j+2)`. -/
 theorem head_eq (M x K L : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF wbB) (succ (succ M)) (pairT x (pairT K (fact L))) ≐
-      ap2 (sumF (shiftBody (shiftBody wbB))) M (pairT x (pairT K (fact L))) := by
-  have s1 := sum_shift (Γ := Γ) wbB (succ M) (pairT x (pairT K (fact L)))
-  have s2 := sum_shift (Γ := Γ) (shiftBody wbB) M (pairT x (pairT K (fact L)))
-  rw [inst2_shiftBody] at s2
-  exact s1.eqTrans ((congrAdd (body_zero _ _ _)
-    (s2.eqTrans ((congrAdd (body_one _ _ _) (.eqRefl _)).eqTrans (zero_add _)))).eqTrans (zero_add _))
+      ap2 (sumF (shiftBody (shiftBody wbB))) M (pairT x (pairT K (fact L))) :=
+  sum_drop_two_zeros wbB M _ (body_zero x K L) (body_one x K L)
 
 theorem mt_at (j x K L : PTm n) :
     Γ ⊢[PRAAx] inst2 mtB j (pairT x (pairT K (fact L))) ≐
-      U (succ (succ j)) K (fact L) * (fact L * quo x (succ (succ j))) := by
-  rw [inst2_mtB]
-  have e1 : Γ ⊢[PRAAx] inst2 u2B j (sndT (pairT x (pairT K (fact L)))) ≐ U (succ (succ j)) K (fact L) :=
-    (congrInst2 u2B (.eqRefl _) (snd_pair _ _)).eqTrans (u2_at _ _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (sndT (pairT x (pairT K (fact L)))) ≐ fact L :=
-    Prf.sndE (snd_pair _ _)
-  have e3 : Γ ⊢[PRAAx] quo (fstT (pairT x (pairT K (fact L)))) (succ (succ j)) ≐ quo x (succ (succ j)) :=
-    congrAp2 quoF (fst_pair _ _) (.eqRefl _)
-  exact congrMul e1 (congrMul e2 e3)
+      U (succ (succ j)) K (fact L) * (fact L * quo x (succ (succ j))) :=
+  ContractionMain.mt_at j x K L
 
 /-- `D · body(j+2) ≤ 2AF · u_{j+2} F⌊x/(j+2)⌋` from the stage bound at `m = ⌊x/(j+2)⌋`. -/
 theorem head_pt {j x K L D A : PTm n}
@@ -114,13 +108,39 @@ abbrev Stage (x Y D A K L : PTm n) : Fm PTm n :=
     le (Syn.shift D * absd (Psi wt (var 0) (Syn.shift (pairT K (fact L)))) (Syn.shift (fact L) * var 0))
       (Syn.shift A * (Syn.shift (fact L) * var 0))))
 
+/-- A head quotient lies in the range of the stage estimate. -/
+theorem head_stage_at {M x K L D A Y : PTm n}
+    (hY : Γ ⊢[PRAAx] le (succ M * Y) x) (hst : Γ ⊢[PRAAx] Stage x Y D A K L) :
+    (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
+      le (Syn.shift D * absd
+        (Psi wt (quo (Syn.shift x) (succ (succ (var 0)))) (pairT (Syn.shift K) (fact (Syn.shift L))))
+        (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0)))))
+        (Syn.shift A * (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0))))) := by
+  let q := quo (Syn.shift x) (succ (succ (var 0)))
+  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
+  have hY' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift M) * Syn.shift Y) (Syn.shift x) := by
+    simpa [Fm.shift, Syn.shift] using hY.shift
+  have read := Prf.allE q hst.shift
+  simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.inst_zero,
+    subst_up_shift_pal, Syn.subst_inst_shift] at read
+  have stage : (Γ.map Fm.shift) ⊢[PRAAx] lt q (succ (Syn.shift x)) ⟶ (le (Syn.shift Y) q ⟶
+      le (Syn.shift D * absd (Psi wt q (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * q))
+        (Syn.shift A * (fact (Syn.shift L) * q))) := by
+    simpa [Syn.shift] using read
+  have hhi : Δ ⊢[PRAAx] lt q (succ (Syn.shift x)) :=
+    Order.succ_le_succ (quo_le_self (succ (var 0)) (Syn.shift x))
+  have hj : Δ ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
+    Order.succ_le_succ Prf.hyp0
+  have hlo : Δ ⊢[PRAAx] le (Syn.shift Y) q :=
+    le_quo_of_mul_le (Common.succ_pos _) (le_trans (mul_le_mul_right (Syn.shift Y) hj) hY'.wk)
+  exact .impE (.impE stage.wk hhi) hlo
+
 /-- The head `d ≤ N = M + 1`: `D Σ_{d≤N} 2F u_d |R(⌊x/d⌋)| ≤ A F x (u_N² + 2F²)` under the stage bound, `NY ≤ x`. -/
 theorem head_bound {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ M) L)
     (hY : Γ ⊢[PRAAx] le (succ M * Y) x) (hst : Γ ⊢[PRAAx] Stage x Y D A K L) :
     Γ ⊢[PRAAx] le (D * ap2 (sumF wbB) (succ (succ M)) (pairT x (pairT K (fact L))))
       (A * (fact L * (x * (U (succ M) K (fact L) * U (succ M) K (fact L) + two * (fact L * fact L))))) := by
-  have hY' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift M) * Syn.shift Y) (Syn.shift x) := by
-    simpa [Fm.shift, Syn.shift] using hY.shift
   have p := sum_le_params (Γ := Γ) (cmB (shiftBody (shiftBody wbB))) (cmB mtB)
     (pairT D (pairT x (pairT K (fact L)))) (pairT (two * (A * fact L)) (pairT x (pairT K (fact L)))) M
     (.allI (.impI (by
@@ -128,28 +148,7 @@ theorem head_bound {M x K L D A Y : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : �
       rw [show Syn.shift (two * (A * fact L)) = two * (Syn.shift A * fact (Syn.shift L)) by simp [Syn.shift]]
       refine le_congr (cm_pt _ _ _ _).eqSymm (cm_pt _ _ _ _).eqSymm ?_
       rw [inst2_shiftBody, inst2_shiftBody]
-      have hv : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift M) := Prf.hyp0
-      have a := Prf.allE (quo (Syn.shift x) (succ (succ (var 0)))) hst.shift
-      simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.inst_zero,
-        subst_up_shift_pal, Syn.subst_inst_shift] at a
-      have h1 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          lt (quo (Syn.shift x) (succ (succ (var 0)))) (succ (Syn.shift x)) :=
-        Order.succ_le_succ (quo_le_self (succ (var 0)) (Syn.shift x))
-      have hvM : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
-        Order.succ_le_succ hv
-      have hk : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := Common.succ_pos _
-      have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          le (Syn.shift Y) (quo (Syn.shift x) (succ (succ (var 0)))) :=
-        le_quo_of_mul_le hk (le_trans (mul_le_mul_right (Syn.shift Y) hvM) hY'.wk)
-      have a' : (Γ.map Fm.shift) ⊢[PRAAx] lt (quo (Syn.shift x) (succ (succ (var 0)))) (succ (Syn.shift x)) ⟶
-          (le (Syn.shift Y) (quo (Syn.shift x) (succ (succ (var 0)))) ⟶
-            le (Syn.shift D * absd (Psi wt (quo (Syn.shift x) (succ (succ (var 0))))
-                (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0)))))
-              (Syn.shift A * (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0)))))) := by
-        simpa [Syn.shift] using a
-      exact head_pt (Prf.impE (Prf.impE a'.wk h1) h2))))
+      exact head_pt (head_stage_at hY hst))))
   have he := natEq (head_eq (Γ := Γ) M x K L)
   have c1 := natEq (sum_const_mul (Γ := Γ) (shiftBody (shiftBody wbB)) M D (pairT x (pairT K (fact L))))
   have c2 := natEq (sum_const_mul (Γ := Γ) mtB M (two * (A * fact L)) (pairT x (pairT K (fact L))))
@@ -171,15 +170,7 @@ theorem tail_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
       (by ipra_le 𝔞 (Psi wt (quo x (succ (succ j))) (pairT K (fact L))) +
         3 * 𝔞 (fact L) * 𝔞 (quo x (succ (succ j))))
   have hL' : Γ ⊢[PRAAx] le (K * succ (succ j)) L := le_trans (le_scale K hj) hKx
-  have hsj : Γ ⊢[PRAAx] succ (succ j) ≐ succ (pred (succ (succ j))) := Common.succ_pos _
-  have hjL : Γ ⊢[PRAAx] le (succ (succ j)) L := by
-    have h1 : Γ ⊢[PRAAx] le (succ (succ j)) (K * succ (succ j)) :=
-      le_of_eq_add (d := pred K * succ (succ j)) (by
-        ipra_lc (𝔞 j + 2) * natEq (pos_of_lt_zero hK))
-    exact le_trans h1 hL'
-  have f := fq_le (x := x) hsj hjL
-  have d := le_scale x (dl_ge hK hL')
-  have ad := le_trans ab (le_scale two (le_scale two (le_trans f d)))
+  have ad := le_trans ab (le_scale two (le_scale two (floor_le_increment (x := x) hK hL')))
   have p := le_scale (two * (fact L * U (succ (succ j)) K (fact L))) ad
   ipra_le sl p with b
 
@@ -199,9 +190,7 @@ theorem tail_off {i M x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
     refine (cm_pt _ _ _ _).eqTrans (congrMul (.eqRefl _) ?_)
     rw [inst2_offB]
     refine (congrInst2 udB (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans ?_
-    rw [show inst2 udB (M + i) (pairT K (fact L)) =
-      inst2 u2B (M + i) (pairT K (fact L)) * inst2 dlB (M + i) (pairT K (fact L)) by simp [inst2]]
-    exact congrMul (u2_at _ _ _) (dl_at _ _ _)
+    exact ud_at (M + i) K (fact L)
   have hj : Γ ⊢[PRAAx] le (succ (succ (M + i))) x :=
     le_of_eq_add (d := monus (monus x (succ M)) (succ i)) (by
       ipra_lc natEq (eq_add_of_le hMx) + natEq (eq_add_of_le hi))

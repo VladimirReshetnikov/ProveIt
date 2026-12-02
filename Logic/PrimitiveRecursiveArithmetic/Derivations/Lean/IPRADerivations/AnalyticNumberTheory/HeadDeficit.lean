@@ -26,10 +26,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.HeadDeficit
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U U_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.SummatoryCompose (hRB)
 open LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain (mtB main_term)
-open LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit (wbB Bd body_at mt_at head_eq Stage)
+open LeanProofs.IPRA.AnalyticNumberTheory.ContractionSplit (wbB Bd body_at mt_at head_eq Stage head_stage_at sum_drop_two_zeros)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockSums (biB bi_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at bv bv_in bv_above)
 open LeanProofs.IPRA.AnalyticNumberTheory.PointDeficit (dg)
@@ -120,18 +120,10 @@ theorem hd_eq (hMx : Γ ⊢[PRAAx] le (succ M) x) :
     have z := bv_above hM'.wk.wk hv
     exact (hg_at _ _ _ _ _ _ _ _).eqTrans ((congrMul (congrMul (.eqRefl _) (congrMul z (.eqRefl _))) (.eqRefl _)).eqTrans
       (by ipra_ring))
-  · have s1 := sum_shift (Γ := Γ) hgB (succ M) (HP M x A Ds K L)
-    have s2 := sum_shift (Γ := Γ) (shiftBody hgB) M (HP M x A Ds K L)
-    rw [inst2_shiftBody] at s2
-    have z0 : Γ ⊢[PRAAx] inst2 hgB zero (HP M x A Ds K L) ≐ zero :=
-      (hg_at _ _ _ _ _ _ _ _).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
-    have z1 : Γ ⊢[PRAAx] inst2 hgB (succ zero) (HP M x A Ds K L) ≐ zero := by
-      refine (hg_at _ _ _ _ _ _ _ _).eqTrans (zero_mul_l ?_ _)
-      have k1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
-      have u1 : Γ ⊢[PRAAx] U (succ zero) K (fact L) ≐ zero :=
-        (congrMonus (congrAp2 (sumF hB) k1 (.eqRefl (fact L))) (.eqRefl _)).eqTrans (le_refl _)
-      exact (congrMul (.eqRefl _) (congrMul (.eqRefl _) u1)).eqTrans (by ipra_ring)
-    exact s1.eqTrans ((congrAdd z0 (s2.eqTrans ((congrAdd z1 (.eqRefl _)).eqTrans (zero_add _)))).eqTrans (zero_add _))
+  · refine sum_drop_two_zeros hgB M _ ?_ ?_
+    · exact (hg_at _ _ _ _ _ _ _ _).eqTrans (zero_mul_l (zero_mul_l sg_zero _) _)
+    · exact (hg_at _ _ _ _ _ _ _ _).eqTrans
+        (zero_mul_l (mul_eq_zero_of_right (mul_eq_zero_of_right (U_one K (fact L)))) _)
 
 end Head
 
@@ -168,8 +160,6 @@ theorem head_deficit (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * s
     Γ ⊢[PRAAx] le (Ds * ap2 (sumF wbB) (succ (succ M)) (pairT x (pairT K (fact L))) +
         two * fact L * ap2 (sumF hgB) (succ x) (HP M x A Ds K L))
       (A * (fact L * (x * (U (succ M) K (fact L) * U (succ M) K (fact L) + two * (fact L * fact L))))) := by
-  have hY' : (Γ.map Fm.shift) ⊢[PRAAx] le (succ (Syn.shift M) * Syn.shift Y) (Syn.shift x) := by
-    simpa [Fm.shift, Syn.shift] using hY.shift
   have p := sum_le_three (Γ := Γ) (shiftBody (shiftBody wbB)) (shiftBody (shiftBody hgB)) mtB Ds (two * fact L)
     (two * (A * fact L)) (pairT x (pairT K (fact L))) (HP M x A Ds K L) (pairT x (pairT K (fact L))) M
     (.allI (.impI (by
@@ -178,30 +168,7 @@ theorem head_deficit (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * s
         show Syn.shift (succ M) = succ (Syn.shift M) by simp [Syn.shift]]
       rw [show Syn.shift (two * (A * fact L)) = two * (Syn.shift A * fact (Syn.shift L)) by simp [Syn.shift],
         show Syn.shift (two * fact L) = two * fact (Syn.shift L) by simp [Syn.shift]]
-      have hv : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift M) := Prf.hyp0
-      have a := Prf.allE (quo (Syn.shift x) (succ (succ (var 0)))) hst.shift
-      simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.inst_zero,
-        subst_up_shift_pal, Syn.subst_inst_shift] at a
-      have h1 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          lt (quo (Syn.shift x) (succ (succ (var 0)))) (succ (Syn.shift x)) :=
-        Order.succ_le_succ (LeanProofs.IPRA.AnalyticNumberTheory.DivisorHyperbola.quo_le_self
-          (succ (var 0)) (Syn.shift x))
-      have hvM : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (succ (var 0))) (succ (Syn.shift M)) :=
-        Order.succ_le_succ hv
-      have hk : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          succ (succ (var 0)) ≐ succ (pred (succ (succ (var 0)))) := Common.succ_pos _
-      have h2 : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-          le (Syn.shift Y) (quo (Syn.shift x) (succ (succ (var 0)))) :=
-        LeanProofs.IPRA.AnalyticNumberTheory.SumReindex.le_quo_of_mul_le hk
-          (le_trans (mul_le_mul_right (Syn.shift Y) hvM) hY'.wk)
-      have a' : (Γ.map Fm.shift) ⊢[PRAAx] lt (quo (Syn.shift x) (succ (succ (var 0)))) (succ (Syn.shift x)) ⟶
-          (le (Syn.shift Y) (quo (Syn.shift x) (succ (succ (var 0)))) ⟶
-            le (Syn.shift Ds * absd (Psi wt (quo (Syn.shift x) (succ (succ (var 0))))
-                (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0)))))
-              (Syn.shift A * (fact (Syn.shift L) * quo (Syn.shift x) (succ (succ (var 0)))))) := by
-        simpa [Syn.shift] using a
-      exact hd_pt hv (Prf.impE (Prf.impE a'.wk h1) h2))))
+      exact hd_pt Prf.hyp0 (head_stage_at hY hst))))
   have he := natEq (head_eq (Γ := Γ) M x K L)
   have hd := natEq (hd_eq (Γ := Γ) (A := A) (Ds := Ds) (K := K) (L := L) hMx)
   have mt := main_term (Γ := Γ) (x := x) hK hL

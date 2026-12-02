@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ContractionMain
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare (dlB u2B udB ddB Dl dl_at u2_at half_square dd_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicHalfSquare (dlB u2B udB ddB Dl dl_at u2_at ud_at half_square dd_le)
 open LeanProofs.IPRA.Probability.Lotus (cmB sum_const_mul)
 open LeanProofs.IPRA.Probability.Independence (cm_pt)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -51,29 +51,24 @@ theorem inst2_mtB (j z : PTm n) :
     inst2 mtB j z = inst2 u2B j (sndT z) * (sndT (sndT z) * quo (fstT z) (succ (succ j))) := by
   simp only [inst2, mtB, PTm.subst_mul, subst_reindex2]; simp
 
+theorem mt_at (j x K L : PTm n) :
+    Γ ⊢[PRAAx] inst2 mtB j (pairT x (pairT K (fact L))) ≐
+      U (succ (succ j)) K (fact L) * (fact L * quo x (succ (succ j))) := by
+  rw [inst2_mtB]
+  exact congrMul ((congrInst2 u2B (.eqRefl _) (snd_pair _ _)).eqTrans (u2_at _ _ _))
+    (congrMul (Prf.sndE (snd_pair _ _)) (congrAp2 quoF (fst_pair _ _) (.eqRefl _)))
+
+/-- The factorial-scaled quotient is bounded by the harmonic increment times the dividend. -/
+theorem floor_le_increment {j x K L : PTm n}
+    (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
+    Γ ⊢[PRAAx] le (fact L * quo x (succ (succ j))) (x * Dl j K (fact L)) := by
+  have hstart := le_congr (one_mul (succ (succ j))) (.eqRefl _) (mul_le_mul_right (succ (succ j)) hK)
+  exact le_trans (fq_le (Common.succ_pos _) (le_trans hstart hL)) (le_scale x (dl_ge hK hL))
+
 theorem mt_pt {j x K L : PTm n} (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K * succ (succ j)) L) :
     Γ ⊢[PRAAx] le (inst2 mtB j (pairT x (pairT K (fact L)))) (inst2 (cmB udB) j (pairT x (pairT K (fact L)))) := by
-  rw [inst2_mtB]
-  have e1 : Γ ⊢[PRAAx] inst2 u2B j (sndT (pairT x (pairT K (fact L)))) ≐ U (succ (succ j)) K (fact L) :=
-    (congrInst2 u2B (.eqRefl _) (snd_pair _ _)).eqTrans (u2_at _ _ _)
-  have e2 : Γ ⊢[PRAAx] sndT (sndT (pairT x (pairT K (fact L)))) ≐ fact L :=
-    Prf.sndE (snd_pair _ _)
-  have e3 : Γ ⊢[PRAAx] quo (fstT (pairT x (pairT K (fact L)))) (succ (succ j)) ≐ quo x (succ (succ j)) :=
-    congrAp2 quoF (fst_pair _ _) (.eqRefl _)
-  have e4 : Γ ⊢[PRAAx] inst2 udB j (pairT K (fact L)) ≐ U (succ (succ j)) K (fact L) * Dl j K (fact L) := by
-    rw [show inst2 udB j (pairT K (fact L)) = inst2 u2B j (pairT K (fact L)) * inst2 dlB j (pairT K (fact L)) by
-      simp [inst2]]
-    exact congrMul (u2_at _ _ _) (dl_at _ _ _)
-  refine le_congr (congrMul e1 (congrMul e2 e3)).eqSymm ((cm_pt _ _ _ _).eqTrans (congrMul (.eqRefl _) e4)).eqSymm ?_
-  have hsj : Γ ⊢[PRAAx] succ (succ j) ≐ succ (pred (succ (succ j))) := Common.succ_pos _
-  have hjL : Γ ⊢[PRAAx] le (succ (succ j)) L := by
-    have h1 : Γ ⊢[PRAAx] le (succ (succ j)) (K * succ (succ j)) :=
-      le_of_eq_add (d := pred K * succ (succ j)) (by
-        ipra_lc (𝔞 j + 2) * natEq (pos_of_lt_zero hK))
-    exact le_trans h1 hL
-  have f := fq_le (x := x) hsj hjL
-  have d := le_scale x (dl_ge hK hL)
-  have p := le_scale (U (succ (succ j)) K (fact L)) (le_trans f d)
+  refine le_congr (mt_at _ _ _ _).eqSymm ((cm_pt _ _ _ _).eqTrans (congrMul (.eqRefl _) (ud_at _ _ _))).eqSymm ?_
+  have p := le_scale (U (succ (succ j)) K (fact L)) (floor_le_increment (x := x) hK hL)
   ipra_le sl p
 
 /-- `2 Σ_{2≤m≤M+1} u_m F⌊x/m⌋ ≤ x (u_{M+1}² + 2F²)` for `K ≥ 1`, `K(M+1) ≤ L`. -/

@@ -51,6 +51,10 @@ theorem U_zero (K F : PTm n) : Γ ⊢[PRAAx] U zero K F ≐ zero :=
   (congrMonus ((congrAp2 (sumF hB) (mul_zero K) (.eqRefl F)).eqTrans (sum_zero _ _)) (.eqRefl _)).eqTrans
     (zero_monus _)
 
+/-- The first logarithm observation is zero. -/
+theorem U_one (K F : PTm n) : Γ ⊢[PRAAx] U (succ zero) K F ≐ zero :=
+  (congrMonus (congrAp2 (sumF hB) (Common.mul_one_right K) (.eqRefl F)) (.eqRefl _)).eqTrans (le_refl _)
+
 /-- Above index zero, the adjacent harmonic increment is also the logarithm increment. -/
 theorem U_increment (N K F : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] U N K F + monus (S (K * succ N) F) (S (K * N) F) ≐ U (succ N) K F := by
@@ -98,9 +102,7 @@ abbrev J (k K L : PTm n) : Fm PTm n :=
 abbrev Hq (k K L N0 : PTm n) : Fm PTm n := le one K ⋏ (le (K * N0) L ⋏ le (succ k) N0)
 
 theorem j_zero (K L : PTm n) : Γ ⊢[PRAAx] J zero K L := by
-  have q1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
-  have eu := natEq ((congrMonus (congrAp2 (sumF hB) q1 (.eqRefl (fact L))) (.eqRefl _)).eqTrans
-    (le_refl (S K (fact L))) : Γ ⊢[PRAAx] U (succ zero) K (fact L) ≐ zero)
+  have eu := natEq (U_one (Γ := Γ) K (fact L))
   have eQs := natEq (Q_succ (Γ := Γ) zero K (fact L))
   have eQ0 := natEq (sum_zero (Γ := Γ) QB (pairT K (fact L)))
   have eS1 := natEq (S_succ (Γ := Γ) zero (fact L))

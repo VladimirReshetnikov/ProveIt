@@ -29,7 +29,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.TauLogAbel
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U delta_paired)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ U U_one delta_paired)
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorBound (eta_bounds divisor_upper divisor_lower)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
@@ -105,8 +105,7 @@ theorem i_zero {K L X N0 : PTm n} (h : Γ ⊢[PRAAx] Ht zero K L X N0) : Γ ⊢[
   have eD0 := natEq (sum_zero (Γ := Γ) hB (zero : PTm n))
   have q1 : Γ ⊢[PRAAx] K * succ zero ≐ K := by ipra_ring
   have ex1 := natEq (congrAp2 (Γ := Γ) (sumF hB) q1 (.eqRefl (fact L)))
-  have eu1 := natEq ((congrMonus (congrAp2 (sumF hB) q1 (.eqRefl (fact L))) (.eqRefl _)).eqTrans
-    (le_refl (S K (fact L))) : Γ ⊢[PRAAx] U (succ zero) K (fact L) ≐ zero)
+  have eu1 := natEq (U_one (Γ := Γ) K (fact L))
   have eSs := natEq (S_succ (Γ := Γ) zero (fact L))
   have eS0 := natEq (sum_zero (Γ := Γ) hB (fact L))
   have eq1 := natEq (quo_one' (Γ := Γ) (fact L))
