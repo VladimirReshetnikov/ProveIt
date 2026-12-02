@@ -66,28 +66,13 @@ theorem agg_prod_one_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.le
     (hf : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (succ zero) (bodyAt body (var 0) (fun i => Syn.shift (w i)))) :
     Γ ⊢[PRAAx] le (succ zero) (aggAt .product body N w) := by
-  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
-  let P : Fm PTm (k + 1) := le (succ zero) (aggAt .product body (var 0) ws)
-  have hP : P.QF := le_QF _ _
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, aggAt, subst_le, subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact le_congr (.eqRefl _) (agg_zero_product body w).eqSymm (le_refl (succ zero))
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, aggAt, subst_le, subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (succ zero) (aggAt .product body (var 0) ws) := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (succ zero) (bodyAt body (var 0) ws) :=
-      hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    exact le_congr (.eqRefl _) (agg_prod_succ body (var 0) ws).eqSymm (Common.one_le_mul _ _ ih hb)
-  have h := qfIndAtMost (P := P) (le_refl N) hP base step
-  simp only [P, ws, aggAt, subst_le, subst_cases_app, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  let I : Fm PTm ((k + 1) + 1) := le (succ zero) (var 0)
+  have h := agg_prod_ind (Γ := Γ) body w N I (le_QF _ _)
+    (by simpa [I] using (le_refl (Γ := Γ) (succ zero))) (by
+      simp [I]
+      exact Common.one_le_mul _ _ Prf.hyp1
+        (hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))))
+  simpa [I] using h
 
 /-- Variables of `e = (p, m, 0, 0, 1, x)`: for `p ≥ 1` the higher factor at `j` is at least `1`. -/
 theorem inner_hi_pos (i : PTm k) (e : Fin 6 → PTm k) (hp1 : Γ ⊢[PRAAx] le (succ zero) (e 0)) :
@@ -107,7 +92,7 @@ theorem outer_hi_pos (p : PTm k) (w : Fin 5 → PTm k) :
   let Δ : List (Fm PTm k) := (ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ
   have hq : Δ ⊢[PRAAx] ap1 primeCode p ≐ succ (pred (ap1 primeCode p)) := Prf.hyp0
   have hpc : Δ ⊢[PRAAx] le (succ zero) (ap1 primeCode p) :=
-    le_congr (.eqRefl _) hq.eqSymm (Order.succ_le_succ (zero_le _))
+    Common.one_le_of_pos hq
   have hp1 : Δ ⊢[PRAAx] le (succ zero) p := le_trans le_one_two (Prf.andE₁ (test_facts hpc))
   have hf : (lt (var 0) (Syn.shift (blog (w 4))) :: Δ.map Fm.shift) ⊢[PRAAx]
       le (succ zero) (bodyAt innerHi (var 0) (fun i => Syn.shift ((Fin.cases p w : Fin 6 → PTm k) i))) :=

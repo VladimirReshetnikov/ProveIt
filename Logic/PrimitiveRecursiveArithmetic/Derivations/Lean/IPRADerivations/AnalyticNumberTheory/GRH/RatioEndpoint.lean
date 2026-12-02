@@ -58,6 +58,16 @@ theorem exp_forward (b P : PTm k) :
 
 /-! ## From ratio bounds to bit bounds -/
 
+private theorem dyadic_product_le {L R a b P : PTm k}
+    (hL : Γ ⊢[PRAAx] le (pw (num 2) a) L)
+    (h : Γ ⊢[PRAAx] le L (R * pw (num 2) P))
+    (hR : Γ ⊢[PRAAx] lt R (pw (num 2) (succ b))) :
+    Γ ⊢[PRAAx] le a (b + P) := by
+  have hlt := lt_of_le_of_lt (le_trans hL h)
+    (Order.mul_lt_mul_right (pw_one_le le_one_two P) hR)
+  have e := (congrAp2 powF (succ_add (Γ := Γ) b P).eqSymm (.eqRefl (num 2))).eqTrans (pw_add _ _ _)
+  exact le_of_pw_two_lt_succ (lt_congr (.eqRefl _) e.eqSymm hlt)
+
 /-- `2·A₂ ≤ A₁²·2^P` gives `b(A₂) ≤ 2 b(A₁) + P`. -/
 theorem bits_forward {A₁ A₂ P : PTm k}
     (h : Γ ⊢[PRAAx] le (num 2 * A₂) ((A₁ * A₁) * pw (num 2) P)) :
@@ -65,15 +75,14 @@ theorem bits_forward {A₁ A₂ P : PTm k}
   refine .orE (zero_or_succ A₂) (Common.le_of_eq_zero (blog_of_zero Prf.hyp0)) ?_
   let Δ : List (Fm PTm k) := (A₂ ≐ succ (pred A₂)) :: Γ
   have hA₂ : Δ ⊢[PRAAx] A₂ ≐ succ (pred A₂) := Prf.hyp0
-  have hV : Δ ⊢[PRAAx] le (succ zero) (pw (num 2) P) := pw_one_le le_one_two P
-  have hmain := lt_of_le_of_lt (le_trans (mul_le_mul_left (num 2) (blog_le_of_succ hA₂)) h.wk)
-    (Order.mul_lt_mul_right hV (Common.sq_lt_sq (lt_blog_all A₁)))
   have eL := (pw_succ (Γ := Δ) (num 2) (blog A₂)).eqTrans (mul_comm _ _)
-  have eR : Δ ⊢[PRAAx] pw (num 2) (succ (succ ((blog A₁ + blog A₁) + P))) ≐
-      pw (num 2) (succ (blog A₁)) * pw (num 2) (succ (blog A₁)) * pw (num 2) P :=
-    (congrAp2 powF (exp_forward _ _) (.eqRefl _)).eqTrans
-      ((pw_add _ _ _).eqTrans (congrMul (pw_add _ _ _) (.eqRefl _)))
-  exact Order.le_of_lt_succ (le_of_pw_two_lt_succ (lt_congr eL.eqSymm eR.eqSymm hmain))
+  have hL := le_congr eL.eqSymm (.eqRefl _) (mul_le_mul_left (num 2) (blog_le_of_succ hA₂))
+  have eR : Δ ⊢[PRAAx] succ (succ (blog A₁ + blog A₁)) ≐ succ (blog A₁) + succ (blog A₁) := by
+    ipra_ring
+  have hR := lt_congr (.eqRefl _)
+    ((congrAp2 powF eR (.eqRefl (num 2))).eqTrans (pw_add _ _ _)).eqSymm
+    (Common.sq_lt_sq (lt_blog_all A₁))
+  exact Order.le_of_lt_succ (le_congr (.eqRefl _) (succ_add _ _) (dyadic_product_le hL h.wk hR))
 
 /-- `A₁² ≤ A₂·2^P` gives `2 b(A₁) ≤ b(A₂) + P`. -/
 theorem bits_backward {A₁ A₂ P : PTm k}
@@ -85,12 +94,8 @@ theorem bits_backward {A₁ A₂ P : PTm k}
   let Δ : List (Fm PTm k) := (A₁ ≐ succ (pred A₁)) :: Γ
   have hA₁ : Δ ⊢[PRAAx] A₁ ≐ succ (pred A₁) := Prf.hyp0
   have hU := blog_le_of_succ hA₁
-  have hV : Δ ⊢[PRAAx] le (succ zero) (pw (num 2) P) := pw_one_le le_one_two P
-  have hmain := lt_of_le_of_lt (le_trans (Common.mul_le_mul hU hU) h.wk)
-    (Order.mul_lt_mul_right hV (lt_blog_all A₂))
-  have eR : Δ ⊢[PRAAx] pw (num 2) (succ (blog A₂ + P)) ≐ pw (num 2) (succ (blog A₂)) * pw (num 2) P :=
-    (congrAp2 powF (succ_add _ _).eqSymm (.eqRefl _)).eqTrans (pw_add _ _ _)
-  exact le_of_pw_two_lt_succ (lt_congr (pw_add _ _ _).eqSymm eR.eqSymm hmain)
+  have hL := le_congr (pw_add _ _ _).eqSymm (.eqRefl _) (Common.mul_le_mul hU hU)
+  exact dyadic_product_le hL h.wk (lt_blog_all A₂)
 
 /-! ## The literal products under the two binders -/
 

@@ -1,3 +1,5 @@
+import IPRADerivations.Core.ClockedDescent
+import ConciseIPRA.Lindenbaum
 import IPRADerivations.AnalyticNumberTheory.GRH.LogReading
 import IPRADerivations.Core.BoundedSums
 import IPRADerivations.Core.CommonLemmas
@@ -39,6 +41,28 @@ theorem subst_cases_app {L m : Nat} (σ : Fin k → PTm m) (P : PR (L + 1)) (j :
 
 /-! ## Products of bounded factors -/
 
+/-- Induct on a compiled product with the accumulator in variable `0` and counter in variable `1`. -/
+theorem agg_prod_ind {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
+    (N : PTm k) (I : Fm PTm ((k + 1) + 1)) (hI : I.QF)
+    (base : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst zero))).subst (Syn.inst (succ zero)))
+    (step :
+      let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+      let a := aggAt .product body (var 0) ws
+      (lt (var 0) (Syn.shift N) :: I.subst (Syn.inst a) :: Γ.map Fm.shift) ⊢[PRAAx]
+        (I.subst (Syn.up (Syn.repl (succ (var 0))))).subst (Syn.inst (a * bodyAt body (var 0) ws))) :
+    Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) := by
+  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+  let a := aggAt .product body (var 0) ws
+  let P := I.subst (Syn.inst a)
+  suffices h : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
+    simpa only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.inst_zero,
+      Syn.subst_inst_shift] using h
+  refine qfIndUpTo (P := P) N (ClockedDescent.subst_QF' hI _) ?_ ?_
+  · simp only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    exact Prf.eqSubst1 _ (agg_zero_product body w).eqSymm base
+  · simp only [P, a, ws, Fm.subst_inst, subst_aggAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    exact .impI (Prf.eqSubst1 _ (agg_prod_succ body (var 0) ws).eqSymm step)
+
 /-- A compiled product over `N` indices with every factor at most `C` is at most `C^N`. -/
 theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length → PTm k)
     (N C : PTm k) (C' : PTm (k + 1)) (hC : Syn.shift C = C')
@@ -46,27 +70,16 @@ theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length
       le (bodyAt body (var 0) (fun i => Syn.shift (w i))) C') :
     Γ ⊢[PRAAx] le (aggAt .product body N w) (pw C N) := by
   subst hC
-  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
-  let P : Fm PTm (k + 1) := le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (var 0))
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, ws, subst_aggAt, pw, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift]
-    exact le_congr (agg_zero_product body w).eqSymm (pw_zero C).eqSymm (le_refl _)
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, ws, subst_aggAt, pw, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero,
-      subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (var 0)) := Prf.hyp1
-    have hb : (lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (bodyAt body (var 0) ws) (Syn.shift C) :=
-      hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
-    exact le_congr (agg_prod_succ body (var 0) ws).eqSymm (pw_succ _ _).eqSymm
-      (Common.mul_le_mul ih hb)
-  have h := qfIndAtMost (le_refl N) (le_QF _ _) base step
-  simp only [ws, subst_aggAt, pw, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact h
+  let I : Fm PTm ((k + 1) + 1) := le (var 0) (pw (Syn.shift (Syn.shift C)) (var 1))
+  have h : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) := by
+    refine agg_prod_ind body w N I (le_QF _ _) ?_ ?_
+    · simpa [I, pw, Syn.subst_up_shift] using
+        le_congr (.eqRefl _) (pw_zero (Γ := Γ) C).eqSymm (le_refl (succ zero))
+    · simp only [I, subst_le, pw, subst_ap2, Syn.subst_var, Syn.up_zero, Syn.up_one,
+        Syn.repl_zero, Syn.inst_zero, Syn.inst_one, Syn.subst_inst_shift, subst_repl_shift, Syn.subst_up_shift]
+      exact le_congr (.eqRefl _) (pw_succ _ _).eqSymm
+        (Common.mul_le_mul Prf.hyp1 (hf.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))))
+  simpa [I, pw, Syn.subst_up_shift] using h
 
 /-! ## Comparing powers of two -/
 

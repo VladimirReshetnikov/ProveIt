@@ -81,41 +81,36 @@ theorem agg_prod_le_cut {name : String} (body : E (name :: ctx)) (w : Fin ctx.le
       le (bodyAt body (var 0) (fun i => Syn.shift (w i))) (succ zero)) :
     Γ ⊢[PRAAx] le (aggAt .product body N w) (pw C S) := by
   subst hC
-  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
-  let P : Fm PTm (k + 1) :=
-    le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (meet (var 0) (Syn.shift S)))
-  suffices hN : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
-    simp only [P, ws, subst_aggAt, subst_le, pw, subst_ap2, meet, PTm.subst_monus,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hN
+  let I : Fm PTm ((k + 1) + 1) :=
+    le (var 0) (pw (Syn.shift (Syn.shift C)) (meet (var 1) (Syn.shift (Syn.shift S))))
+  suffices h : Γ ⊢[PRAAx] (I.subst (Syn.up (Syn.inst N))).subst (Syn.inst (aggAt .product body N w)) by
+    have hN : Γ ⊢[PRAAx] le (aggAt .product body N w) (pw C (meet N S)) := by
+      simpa [I, pw, meet, Syn.subst_up_shift] using h
     exact le_trans hN (pw_le_pw_exp hC1 (meet_le_right N S))
-  refine qfIndUpTo N (le_QF _ _) ?_ ?_
-  · simp only [P, ws, subst_aggAt, subst_le, pw, subst_ap2, meet, PTm.subst_monus,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have hp := (congrAp2 powF (meet_left (zero_le (Γ := Γ) S)) (.eqRefl C)).eqTrans (pw_zero C)
-    exact le_congr (agg_zero_product body w).eqSymm hp.eqSymm (le_refl _)
-  · simp only [P, ws, subst_aggAt, subst_le, pw, subst_ap2, meet, PTm.subst_monus,
-      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
+  refine agg_prod_ind body w N I (le_QF _ _) ?_ ?_
+  · have hp := (congrAp2 powF (meet_left (zero_le (Γ := Γ) S)) (.eqRefl C)).eqTrans (pw_zero C)
+    simpa [I, pw, meet, Syn.subst_up_shift] using le_congr (.eqRefl _) hp.eqSymm (le_refl (succ zero))
+  · let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+    let P := le (aggAt .product body (var 0) ws) (pw (Syn.shift C) (meet (var 0) (Syn.shift S)))
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-    have hs : Δ ⊢[PRAAx] aggAt .product body (succ (var 0)) ws ≐
-        aggAt .product body (var 0) ws * bodyAt body (var 0) ws :=
-      agg_prod_succ body (var 0) ws
+    suffices hstep : Δ ⊢[PRAAx] le (aggAt .product body (var 0) ws * bodyAt body (var 0) ws)
+        (pw (Syn.shift C) (meet (succ (var 0)) (Syn.shift S))) by
+      simpa [I, Δ, P, ws, pw, meet, Syn.subst_up_shift] using hstep
     refine .orE (lt_or_le (var 0) (Syn.shift S)) ?_ ?_
     · have hlt : (lt (var 0) (Syn.shift S) :: Δ) ⊢[PRAAx] lt (var 0) (Syn.shift S) := Prf.hyp0
       have hb : Δ ⊢[PRAAx] le (bodyAt body (var 0) ws) (Syn.shift C) :=
         hlo.weaken (List.cons_subset_cons _ (List.subset_cons_self _ _))
       have hp := congrAp2 powF (meet_left (le_of_lt hlt)) (.eqRefl (Syn.shift C))
       have hp' := congrAp2 powF (meet_left hlt) (.eqRefl (Syn.shift C))
-      exact le_congr hs.wk.eqSymm ((pw_succ _ _).eqSymm.eqTrans hp'.eqSymm)
+      exact le_congr (.eqRefl _) ((pw_succ _ _).eqSymm.eqTrans hp'.eqSymm)
         (Common.mul_le_mul (le_congr (.eqRefl _) hp ih.wk) hb.wk)
     · have hle : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (Syn.shift S) (var 0) := Prf.hyp0
       have hb : (le (Syn.shift S) (var 0) :: Δ) ⊢[PRAAx] le (bodyAt body (var 0) ws) (succ zero) :=
         hhi.weaken (List.cons_subset_cons _ (List.cons_subset_cons _ (List.subset_cons_self _ _)))
       have hp := congrAp2 powF (meet_right hle) (.eqRefl (Syn.shift C))
-      have hp' := congrAp2 powF (meet_right (le_trans hle (le_succ_self _)))
-        (.eqRefl (Syn.shift C))
-      exact le_congr hs.wk.eqSymm ((Common.mul_one_right _).eqTrans hp'.eqSymm)
+      have hp' := congrAp2 powF (meet_right (le_trans hle (le_succ_self _))) (.eqRefl (Syn.shift C))
+      exact le_congr (.eqRefl _) ((Common.mul_one_right _).eqTrans hp'.eqSymm)
         (Common.mul_le_mul (le_congr (.eqRefl _) hp ih.wk) hb)
 
 /-! ## The higher factors are at most `x^m` -/
