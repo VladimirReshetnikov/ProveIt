@@ -102,8 +102,6 @@ theorem inst3_gaWPairB (f g w : PTm 2) (x y z : PTm k) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons]
 
-theorem gev_inst2_zero (c u : PTm k) : inst2 (zero : PTm 2) c u = zero := by simp [inst2]
-
 /-! ## Reading the bodies -/
 
 /-- `(f · w)(c)` read at `⟨u, t⟩`. -/
@@ -165,20 +163,6 @@ theorem gev_sum_scale (h f : PTm 2) {N K x y : PTm k}
       (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x :=
   sum_scale_bounded h f N K x y hp
-
-/-- `Σ h = K₁ Σ f₁ + K₂ Σ f₂` when `h = K₁ f₁ + K₂ f₂` below `N`. -/
-theorem gev_sum_scale2 (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}
-    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
-      Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1) + Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 := by
-  refine (FactorialLambda.sum_add2 (Foundations.EigenvalueBound.mB f1)
-    (Foundations.EigenvalueBound.mB f2) h (.allI (.impI ?_))).eqTrans
-      (congrAdd (Foundations.EigenvalueBound.sum_scale f1 N K1 x1)
-        (Foundations.EigenvalueBound.sum_scale f2 N K2 x2))
-  simp only [shift_pairT]
-  exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (congrAdd
-    (Foundations.EigenvalueBound.mB_at f1 (var 0) (Syn.shift K1) (Syn.shift x1)).eqSymm
-    (Foundations.EigenvalueBound.mB_at f2 (var 0) (Syn.shift K2) (Syn.shift x2)).eqSymm)
 
 /-! ## Target 1: the weighted mass of a product -/
 
@@ -261,12 +245,11 @@ theorem gev_col_sep (f g w a b a' b' : PTm 2) {x q u v t : PTm k}
     Γ ⊢[PRAAx] inst2 (oB (gaWPairB f g w)) x (pairT q (pairT q (pairT u (pairT v t)))) ≐
       ap2 (sumF (gaEvB g b)) q (pairT v t) * inst2 (gaEvB f a) x (pairT u t) +
         ap2 (sumF (gaEvB g b')) q (pairT v t) * inst2 (gaEvB f a') x (pairT u t) := by
-  refine (oB_at (gaWPairB f g w) x q (pairT q (pairT u (pairT v t)))).eqTrans ?_
-  refine (gev_sum_scale2 (rowB (gaWPairB f g w)) (gaEvB g b) (gaEvB g b')
-    (K1 := inst2 f x u * inst2 a x t) (x1 := pairT v t)
-    (K2 := inst2 f x u * inst2 a' x t) (x2 := pairT v t) (.allI (.impI ?_))).eqTrans ?_
+  refine (ga_factor_row (gaWPairB f g w) (gaEvB g b) (gaEvB g b')
+    (K := inst2 f x u * inst2 a x t) (v := pairT v t)
+    (K' := inst2 f x u * inst2 a' x t) (v' := pairT v t) ?_).eqTrans ?_
   · simp only [shift_pairT, ga_sh_mul, ga_sh_inst2]
-    exact gev_pt_sep f g w a b a' b' (Prf.impE hX.allOpen.wk Prf.hyp0)
+    exact (ga_row_at _ _ _ _).eqSymm.eqTrans (gev_pt_sep f g w a b a' b' (Prf.impE hX.allOpen.wk Prf.hyp0))
   · exact congrAdd ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (gev_ev_at f a x u t).eqSymm))
       ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (gev_ev_at f a' x u t).eqSymm))
 
@@ -283,13 +266,16 @@ theorem ga_eval_sep (f g w a b a' b' : PTm 2) {q u v t : PTm k} (hq : Γ ⊢[PRA
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (gaMulB f g) w)) q (pairT (gaPar q u v) t) ≐
       ap2 (sumF (gaEvB f a)) q (pairT u t) * ap2 (sumF (gaEvB g b)) q (pairT v t) +
         ap2 (sumF (gaEvB f a')) q (pairT u t) * ap2 (sumF (gaEvB g b')) q (pairT v t) := by
-  refine (ga_weighted_mass f g w hq).eqTrans ?_
-  refine (gev_sum_scale2 (oB (gaWPairB f g w)) (gaEvB f a) (gaEvB f a')
-    (K1 := ap2 (sumF (gaEvB g b)) q (pairT v t)) (x1 := pairT u t)
-    (K2 := ap2 (sumF (gaEvB g b')) q (pairT v t)) (x2 := pairT u t) (.allI (.impI ?_))).eqTrans
-      (congrAdd (mul_comm _ _) (mul_comm _ _))
-  simp only [shift_pairT, ga_sh_ap2]
-  exact gev_col_sep f g w a b a' b' (gev_row_hyp w a b a' b' hW)
+  refine (ga_weighted_mass f g w hq).eqTrans
+    (ga_factor_double (gaWPairB f g w) (gaEvB f a) (gaEvB g b) (gaEvB f a') (gaEvB g b') ?_)
+  simp only [shift_pairT]
+  have hX := gev_row_hyp w a b a' b' hW
+  let Δ := lt (var 0) (Syn.shift (Syn.shift q)) :: (lt (var 0) (Syn.shift q) :: Γ.map Fm.shift).map Fm.shift
+  have hpt := gev_pt_sep (Γ := Δ) f g w a b a' b' (u := Syn.shift (Syn.shift u)) (v := Syn.shift (Syn.shift v))
+    (Prf.impE hX.allOpen.wk Prf.hyp0)
+  exact (ga_row_at _ _ _ _).eqSymm.eqTrans (hpt.eqTrans (congrAdd
+    (congrMul (gev_ev_at f a _ _ _).eqSymm (.eqRefl _))
+    (congrMul (gev_ev_at f a' _ _ _).eqSymm (.eqRefl _))))
 
 /-! ## Target 3: the unit -/
 

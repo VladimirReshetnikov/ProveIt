@@ -356,20 +356,12 @@ theorem et_wcol (W χ : PTm 2) {n q y t : PTm k} (hq : Γ ⊢[PRAAx] le (succ ze
   · exact (et_wcell_col W χ (rem (succ n) q) n q y t).eqTrans
       ((congrMul (congrMul (.eqRefl _) (et_select_self _ _)) (.eqRefl _)).eqTrans (et_ser_at W χ n q y t).eqSymm)
 
-/-- Exchange the two sums, then replace the sum of each column by its value. -/
-private theorem et_sum_columns (B : PTm 3) (f : PTm 2) (q N z v : PTm k)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 (pB B) (var 0) (Syn.shift (pairT q z)) ≐ inst2 f (var 0) (Syn.shift v)))) :
-    Γ ⊢[PRAAx] ap2 (sumF (oB B)) q (pairT N z) ≐ ap2 (sumF f) N v :=
-  (fubini B q N z).eqTrans (sum_congr_bounded (pB B) f (pairT q z) v N h)
-
 /-- `Σ_{c<q} A(c) χ(c, t) = Σ_{n<N} [gcd(n+1, q) = 1] W(n+1, y) χ((n+1) mod q, t)` for `q ≥ 1`. -/
 theorem tab_weighted (W χ : PTm 2) {N q y t : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB (tabB W) χ)) q (pairT (tabPar N q y) t) ≐
       ap2 (sumF (tabSerB W χ)) N (pairT q (pairT y t)) := by
-  refine (sum_congr_bounded (gaEvB (tabB W) χ) (oB (tabWCellB W χ)) (pairT (tabPar N q y) t)
-    (pairT N (pairT q (pairT y t))) q (.allI (.impI ?_))).eqTrans
-      (et_sum_columns (tabWCellB W χ) (tabSerB W χ) q N _ _ (.allI (.impI ?_)))
+  refine ga_sum_rows_columns (tabWCellB W χ) (gaEvB (tabB W) χ) (tabSerB W χ) q N (pairT q (pairT y t)) _ _
+    (.allI (.impI ?_)) (.allI (.impI ?_))
   · simp only [tabPar, shift_pairT]
     exact et_wcoef W χ (var 0) (Syn.shift N) (Syn.shift q) (Syn.shift y) (Syn.shift t)
   · simp only [shift_pairT]
@@ -421,7 +413,7 @@ theorem et_mass_col (W : PTm 2) {n q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ zer
 /-- Target 1, the mass: `Σ_{c<q} A(c) = Σ_{n<N} [gcd(n+1, q) = 1] W(n+1, y)` for `q ≥ 1`. -/
 theorem tab_mass (W : PTm 2) {N q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] ap2 (sumF (tabB W)) q (tabPar N q y) ≐ ap2 (sumF (tabMassB W)) N (pairT q y) := by
-  refine et_sum_columns (tabCellB W) (tabMassB W) q N _ _ (.allI (.impI ?_))
+  refine ga_sum_columns (tabCellB W) (tabMassB W) q N _ _ (.allI (.impI ?_))
   simp only [shift_pairT]
   exact et_mass_col W (Order.shift_one_le hq).wk
 

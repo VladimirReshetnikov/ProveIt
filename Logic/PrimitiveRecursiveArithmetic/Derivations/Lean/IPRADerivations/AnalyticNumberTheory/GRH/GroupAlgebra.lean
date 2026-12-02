@@ -201,6 +201,22 @@ theorem ga_colSum_at (a : PTm 3) (M N x : PTm k) :
   rw [inst2_pB]
   exact congrAp2 (sumF (colB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
 
+/-- Exchange the two sums, then replace the sum of each column by its value. -/
+theorem ga_sum_columns (B : PTm 3) (f : PTm 2) (M N z v : PTm k)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 (pB B) (var 0) (Syn.shift (pairT M z)) ≐ inst2 f (var 0) (Syn.shift v)))) :
+    Γ ⊢[PRAAx] ap2 (sumF (oB B)) M (pairT N z) ≐ ap2 (sumF f) N v :=
+  (fubini B M N z).eqTrans (sum_congr_bounded (pB B) f (pairT M z) v N h)
+
+/-- Read a pair of bounded sums through the rows and columns of the same rectangle. -/
+theorem ga_sum_rows_columns (B : PTm 3) (f g : PTm 2) (M N z u v : PTm k)
+    (hrow : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
+      (inst2 f (var 0) (Syn.shift u) ≐ inst2 (oB B) (var 0) (Syn.shift (pairT N z)))))
+    (hcol : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 (pB B) (var 0) (Syn.shift (pairT M z)) ≐ inst2 g (var 0) (Syn.shift v)))) :
+    Γ ⊢[PRAAx] ap2 (sumF f) M u ≐ ap2 (sumF g) N v :=
+  (sum_congr_bounded f (oB B) u (pairT N z) M hrow).eqTrans (ga_sum_columns B g M N z v hcol)
+
 theorem ga_cell_at (f g : PTm 2) (x y c q u v : PTm k) :
     Γ ⊢[PRAAx] inst3 (gaCellB f g) x y (pairT c (pairT q (pairT u v))) ≐
       eqb (rem (x * y) q) c * (inst2 f x u * inst2 g y v) := by
@@ -337,15 +353,11 @@ theorem ga_comm_col (f g : PTm 2) (y q c u v : PTm k) :
 /-- Target 2: `(f ∗ g)(c) = (g ∗ f)(c)`. -/
 theorem ga_mul_comm (f g : PTm 2) (q c u v : PTm k) :
     Γ ⊢[PRAAx] gaMul f g q c u v ≐ gaMul g f q c v u := by
-  have h1 := ga_mul_double (Γ := Γ) f g q c u v
-  have h2 := fubini (Γ := Γ) (gaCellB f g) q q (pairT c (pairT q (pairT u v)))
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (pB (gaCellB f g))) q (pairT q (pairT c (pairT q (pairT u v)))) ≐
-      ap2 (sumF (oB (gaCellB g f))) q (pairT q (pairT c (pairT q (pairT v u)))) := by
-    refine sum_congr_bounded (pB (gaCellB f g)) (oB (gaCellB g f)) (pairT q (pairT c (pairT q (pairT u v))))
-      (pairT q (pairT c (pairT q (pairT v u)))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact ga_comm_col f g (var 0) (Syn.shift q) (Syn.shift c) (Syn.shift u) (Syn.shift v)
-  exact h1.eqTrans (h2.eqTrans (h3.eqTrans (ga_mul_double g f q c v u).eqSymm))
+  refine (ga_mul_double f g q c u v).eqTrans
+    ((ga_sum_columns (gaCellB f g) (oB (gaCellB g f)) q q (pairT c (pairT q (pairT u v)))
+      (pairT q (pairT c (pairT q (pairT v u)))) (.allI (.impI ?_))).eqTrans (ga_mul_double g f q c v u).eqSymm)
+  simp only [shift_pairT]
+  exact ga_comm_col f g (var 0) (Syn.shift q) (Syn.shift c) (Syn.shift u) (Syn.shift v)
 
 /-- Target 1, right unit: `(f ∗ e)(c) = f(c)` for `c < q`. -/
 theorem ga_id_right (f : PTm 2) {q c u : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) (hc : Γ ⊢[PRAAx] lt c q) :
@@ -523,21 +535,16 @@ theorem ga_push_delta (φ F G : PTm 2) (y b p q U V : PTm k) (hq : Γ ⊢[PRAAx]
 theorem ga_push_col (φ F G : PTm 2) (b p q U V : PTm k) (hq : Γ ⊢[PRAAx] le (succ zero) q) :
     Γ ⊢[PRAAx] inst2 (pB (gaPushRowB φ F G)) b (pairT q (pairT p (pairT q (pairT U V)))) ≐
       inst2 (oB (gaPushOutB φ F G)) b (pairT q (pairT p (pairT q (pairT U V)))) := by
-
   let pack := pairT p (pairT q (pairT U V))
-  refine (ga_colSum_at (gaPushRowB φ F G) b q pack).eqTrans ?_
-  refine (sum_congr_bounded (colB (gaPushRowB φ F G)) (oB (gaPushCellB φ F G))
-    (pairT b pack) (pairT q (pairT b pack)) q (.allI (.impI ?_))).eqTrans ?_
+  refine (ga_colSum_at (gaPushRowB φ F G) b q pack).eqTrans
+    ((ga_sum_rows_columns (gaPushCellB φ F G) (colB (gaPushRowB φ F G)) (rowB (gaPushOutB φ F G))
+      q q (pairT b pack) (pairT b pack) (pairT b pack) (.allI (.impI ?_)) (.allI (.impI ?_))).eqTrans
+        (oB_at (gaPushOutB φ F G) b q pack).eqSymm)
   · simp only [pack, shift_pairT]
     exact ga_push_colA φ F G (var 0) (Syn.shift b) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V)
-  refine (fubini (gaPushCellB φ F G) q q (pairT b pack)).eqTrans ?_
-  refine .eqTrans
-    (sum_congr_bounded (pB (gaPushCellB φ F G)) (rowB (gaPushOutB φ F G))
-      (pairT q (pairT b pack)) (pairT b pack) q (.allI (.impI ?_)))
-    (oB_at (gaPushOutB φ F G) b q pack).eqSymm
-  simp only [pack, shift_pairT]
-  exact ga_push_delta φ F G (var 0) (Syn.shift b) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V)
-    (Order.shift_one_le hq).wk
+  · simp only [pack, shift_pairT]
+    exact ga_push_delta φ F G (var 0) (Syn.shift b) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V)
+      (Order.shift_one_le hq).wk
 
 /-- **The push.** If `W(z, R₀) = φ(z, p) · (F ∗ G)(z)` below `q ≥ 1`, then
 `Σ_{z<q} W(z, R₀) = Σ_{b<q} Σ_{y<q} φ(b·y mod q, p) · F(b, U) · G(y, V)`. -/
@@ -547,45 +554,66 @@ theorem ga_push (φ F G W : PTm 2) {R0 p q U V : PTm k} (hq : Γ ⊢[PRAAx] le (
         inst2 (gaMulB F G) (var 0) (pairT (Syn.shift q) (pairT (Syn.shift q) (pairT (Syn.shift U) (Syn.shift V))))))) :
     Γ ⊢[PRAAx] ap2 (sumF W) q R0 ≐
       ap2 (sumF (oB (gaPushOutB φ F G))) q (pairT q (pairT p (pairT q (pairT U V)))) := by
-  have h1 : Γ ⊢[PRAAx] ap2 (sumF W) q R0 ≐
-      ap2 (sumF (oB (gaPushRowB φ F G))) q (pairT q (pairT p (pairT q (pairT U V)))) := by
-    refine sum_congr_bounded W (oB (gaPushRowB φ F G)) R0 (pairT q (pairT p (pairT q (pairT U V)))) q
-      (.allI (.impI ?_))
-    simp only [shift_pairT]
+  let pack := pairT p (pairT q (pairT U V))
+  refine ga_sum_rows_columns (gaPushRowB φ F G) W (oB (gaPushOutB φ F G)) q q pack R0 (pairT q pack)
+    (.allI (.impI ?_)) (.allI (.impI ?_))
+  · simp only [pack, shift_pairT]
     exact (Prf.impE hW.allOpen.wk Prf.hyp0).eqTrans
       (ga_push_row φ F G (var 0) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V))
-  have h2 : Γ ⊢[PRAAx] ap2 (sumF (oB (gaPushRowB φ F G))) q (pairT q (pairT p (pairT q (pairT U V)))) ≐
-      ap2 (sumF (pB (gaPushRowB φ F G))) q (pairT q (pairT p (pairT q (pairT U V)))) :=
-    fubini (gaPushRowB φ F G) q q (pairT p (pairT q (pairT U V)))
-  have h3 : Γ ⊢[PRAAx] ap2 (sumF (pB (gaPushRowB φ F G))) q (pairT q (pairT p (pairT q (pairT U V)))) ≐
-      ap2 (sumF (oB (gaPushOutB φ F G))) q (pairT q (pairT p (pairT q (pairT U V)))) := by
-    refine sum_congr_bounded (pB (gaPushRowB φ F G)) (oB (gaPushOutB φ F G))
-      (pairT q (pairT p (pairT q (pairT U V)))) (pairT q (pairT p (pairT q (pairT U V)))) q (.allI (.impI ?_))
-    simp only [shift_pairT]
+  · simp only [pack, shift_pairT]
     exact ga_push_col φ F G (var 0) (Syn.shift p) (Syn.shift q) (Syn.shift U) (Syn.shift V)
       (Order.shift_one_le hq).wk
-  exact h1.eqTrans (h2.eqTrans h3)
 
 /-! ## Target 3: the mass of a product -/
 
-/-- A constant-one weight leaves just the product of the two coefficients in each cell. -/
-private theorem ga_push_one_row (f g : PTm 2) (x q u v : PTm k) :
-    Γ ⊢[PRAAx] inst2 (oB (gaPushOutB (succ zero) f g)) x (pairT q (pairT zero (pairT q (pairT u v)))) ≐
-      ap2 (sumF g) q v * inst2 f x u := by
-  let B := gaPushOutB (succ zero) f g
-  refine (oB_at B x q (pairT zero (pairT q (pairT u v)))).eqTrans
-    ((sum_scale_bounded (rowB B) g q (inst2 f x u) v _ (.allI (.impI ?_))).eqTrans (mul_comm _ _))
-  have zero_shift : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
-  simp only [shift_pairT, ga_sh_inst2, zero_shift]
-  let x' := Syn.shift x
-  let q' := Syn.shift q
-  let u' := Syn.shift u
-  let v' := Syn.shift v
-  let Δ := lt (var 0) q' :: Γ.map Fm.shift
-  have cell := ga_push_out_at (Γ := Δ) (succ zero) f g x' (var 0) zero q' u' v'
-  rw [show inst2 (succ zero : PTm 2) (rem (x' * var 0) q') zero = succ zero by simp [inst2]] at cell
-  exact (ga_row_at B x' (var 0) (pairT zero (pairT q' (pairT u' v')))).eqTrans
-    (cell.eqTrans (one_mul _))
+/-! ## Factoring a rectangular sum -/
+
+theorem gev_inst2_zero (c u : PTm k) : inst2 (zero : PTm 2) c u = zero := by simp [inst2]
+
+/-- `Σ h = K₁ Σ f₁ + K₂ Σ f₂` when `h = K₁ f₁ + K₂ f₂` below `N`. -/
+theorem gev_sum_scale2 (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}
+    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
+      Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1) + Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2)))) :
+    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 := by
+  let g1 := Foundations.EigenvalueBound.mB f1
+  let g2 := Foundations.EigenvalueBound.mB f2
+  refine (sum_congr_bounded h (PairedSum.mixB g1 g2) z (pairT (pairT K1 x1) (pairT K2 x2)) N
+    (.allI (.impI ?_))).eqTrans ((PairedSum.sum_mix g1 g2 N (pairT K1 x1) (pairT K2 x2)).eqTrans
+      (congrAdd (Foundations.EigenvalueBound.sum_scale f1 N K1 x1)
+        (Foundations.EigenvalueBound.sum_scale f2 N K2 x2)))
+  simp only [shift_pairT]
+  exact ((Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (congrAdd
+    (Foundations.EigenvalueBound.mB_at f1 (var 0) (Syn.shift K1) (Syn.shift x1)).eqSymm
+    (Foundations.EigenvalueBound.mB_at f2 (var 0) (Syn.shift K2) (Syn.shift x2)).eqSymm)).eqTrans
+      (PairedSum.mix_at g1 g2 (var 0) _ _).eqSymm
+
+/-- Factor a row whose cells are a sum of two scaled terms. -/
+theorem ga_factor_row (a : PTm 3) (g g' : PTm 2) {x N z K K' v v' : PTm k}
+    (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      inst3 a (Syn.shift x) (var 0) (Syn.shift z) ≐
+        Syn.shift K * inst2 g (var 0) (Syn.shift v) + Syn.shift K' * inst2 g' (var 0) (Syn.shift v')) :
+    Γ ⊢[PRAAx] inst2 (oB a) x (pairT N z) ≐ K * ap2 (sumF g) N v + K' * ap2 (sumF g') N v' := by
+  refine (oB_at a x N z).eqTrans (gev_sum_scale2 (rowB a) g g' (.allI (.impI ?_)))
+  rw [shift_pairT]
+  exact (ga_row_at a (Syn.shift x) (var 0) (Syn.shift z)).eqTrans h
+
+/-- Factor two separable terms in a bounded rectangular sum. -/
+theorem ga_factor_double (a : PTm 3) (f g f' g' : PTm 2) {M N z u v u' v' : PTm k}
+    (h :
+      (lt (var 0) (Syn.shift (Syn.shift N)) :: (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx]
+        inst3 a (var 1) (var 0) (Syn.shift (Syn.shift z)) ≐
+          inst2 f (var 1) (Syn.shift (Syn.shift u)) * inst2 g (var 0) (Syn.shift (Syn.shift v)) +
+          inst2 f' (var 1) (Syn.shift (Syn.shift u')) * inst2 g' (var 0) (Syn.shift (Syn.shift v'))) :
+    Γ ⊢[PRAAx] ap2 (sumF (oB a)) M (pairT N z) ≐
+      ap2 (sumF f) M u * ap2 (sumF g) N v + ap2 (sumF f') M u' * ap2 (sumF g') N v' := by
+  refine (gev_sum_scale2 (oB a) f f' (K1 := ap2 (sumF g) N v) (K2 := ap2 (sumF g') N v')
+    (.allI (.impI ?_))).eqTrans (congrAdd (mul_comm _ _) (mul_comm _ _))
+  simp only [shift_pairT, ga_sh_ap2]
+  have hr := ga_factor_row a g g' (x := var 0) (N := Syn.shift N) (z := Syn.shift z)
+    (K := inst2 f (var 0) (Syn.shift u)) (K' := inst2 f' (var 0) (Syn.shift u'))
+    (v := Syn.shift v) (v' := Syn.shift v') (by
+      simpa only [ga_sh_inst2] using! h)
+  exact hr.eqTrans (congrAdd (mul_comm _ _) (mul_comm _ _))
 
 /-- Target 3: `Σ_{c<q} (f ∗ g)(c) = (Σ_{x<q} f(x, u)) · (Σ_{y<q} g(y, v))`. -/
 theorem ga_mul_mass (f g : PTm 2) {q u v : PTm k} (hq : Γ ⊢[PRAAx] le (succ zero) q) :
@@ -594,11 +622,14 @@ theorem ga_mul_mass (f g : PTm 2) {q u v : PTm k} (hq : Γ ⊢[PRAAx] le (succ z
   · simp only [gaPar, shift_pairT]
     rw [show inst2 (succ zero : PTm 2) (var 0) (Syn.shift (zero : PTm k)) = succ zero by simp [inst2]]
     exact (one_mul _).eqSymm
-  · refine (sum_scale_bounded (oB (gaPushOutB (succ zero) f g)) f q (ap2 (sumF g) q v) u _
-      (.allI (.impI ?_))).eqTrans (mul_comm _ _)
-    have zero_shift : Syn.shift (zero : PTm k) = zero := by simp [Syn.shift]
-    simp only [shift_pairT, ga_sh_ap2, zero_shift]
-    exact ga_push_one_row f g (var 0) (Syn.shift q) (Syn.shift u) (Syn.shift v)
+  · refine (ga_factor_double (gaPushOutB (succ zero) f g) f g zero g (u' := u) (v' := v) ?_).eqTrans
+      (add_eq_of_right_zero (mul_eq_zero_of_left (sum_zeroB _ _)))
+    have zshift : ∀ {n : Nat}, Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
+    simp only [shift_pairT, zshift, gev_inst2_zero]
+    refine (ga_push_out_at (succ zero) f g (var 1) (var 0) zero _ _ _).eqTrans ?_
+    rw [show inst2 (succ zero : PTm 2) (rem ((var 1 : PTm (k + 1 + 1)) * var 0) (Syn.shift (Syn.shift q))) zero =
+      succ zero by simp [inst2]]
+    exact (one_mul _).eqTrans ((add_eq_of_right_zero (zero_mul _)).eqSymm)
 
 /-! ## Target 6: the mass of the norm element -/
 
