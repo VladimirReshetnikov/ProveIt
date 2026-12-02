@@ -29,9 +29,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorPrefix (Apre cB bval cB_at
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTwistPrefix (tBt tBpre tbval tcB tbpB tcB_at tbpB_at twist_prefix)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res inv ind_transport)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (rem_small)
-open LeanProofs.IPRA.Probability.Lotus (cmB inst2_cmB sum_const_mul)
 open LeanProofs.IPRA.Combinatorics.Binomial (eq_of_rem_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorRow (pw_pos1)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
 
 set_option autoImplicit false
@@ -140,14 +139,9 @@ theorem shift_unit (j h q : PTm n) :
 theorem tw_A (M j q b h y : PTm n) :
     Γ ⊢[PRAAx] Apre (tw a) M (pairT j (Xp q b h y)) ≐ eqb (gcd (pw (succ j) h) q) one *
       Apre (mask a) M (pairT (pairT q (res (pw (succ j) h) q b)) y) := by
-  refine (sum_congr_bounded (shiftBody (tw a)) (cmB (shiftBody (mask a))) _
-    (pairT (eqb (gcd (pw (succ j) h) q) one) (pairT (pairT q (res (pw (succ j) h) q b)) y)) M
-    (.allI (.impI ?_))).eqTrans (sum_const_mul _ _ _ _)
-  rw [inst2_shiftBody, inst2_cmB, inst2_shiftBody]
-  simp only [shift_pairT, shift_res, shift_unit]
-  refine (tw_at a _ _ _ _ _ _).eqTrans ?_
-  exact congrMul (fst_pair _ _).eqSymm ((mask_at a _ _ _ _).eqSymm.eqTrans
-    (congrInst2 (mask a) (.eqRefl _) (snd_pair _ _).eqSymm))
+  refine sum_scale_bounded (shiftBody (tw a)) (shiftBody (mask a)) M _ _ _ (.allI (.impI ?_))
+  simp only [inst2_shiftBody, shift_pairT, shift_res, shift_unit]
+  exact (tw_at a _ _ _ _ _ _).eqTrans (congrMul (.eqRefl _) (mask_at a _ _ _ _).eqSymm)
 
 /-! ## The pointwise transport -/
 
@@ -157,15 +151,15 @@ theorem term_core {q b m D A : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢
     Γ ⊢[PRAAx] eqb (rem m q) b * (eqb (rem m D) zero * A) ≐
       eqb (rem m D) zero * (eqb (gcd D q) one * (eqb (rem (quo m D) q) (res D q b) * A)) := by
   refine .orE (eqb_cases (Γ := Γ) (rem m D) zero) ?_ ?_
-  · refine withEq Prf.hyp0 fun e => ?_
-    apply deriveNat; ipra_simps; rw [e]; ring
+  · exact (mul_eq_zero_of_right (mul_eq_zero_of_left Prf.hyp0)).eqTrans
+      (mul_eq_zero_of_left Prf.hyp0).eqSymm
   · let C : List (Fm PTm n) := (eqb (rem m D) zero ≐ one) :: Γ
     have e1 : C ⊢[PRAAx] eqb (rem m D) zero ≐ one := Prf.hyp0
     have em : C ⊢[PRAAx] m ≐ D * quo m D := eq_of_rem_zero hD.wk (eq_of_eqb e1)
     have k : C ⊢[PRAAx] eqb (rem m q) b ≐ eqb (gcd D q) one * eqb (rem (quo m D) q) (res D q b) :=
       (congrEqb' (congrAp2 remF em (.eqRefl _)) (rem_small hq.wk hb.wk).eqSymm).eqTrans (ind_transport hq.wk hc.wk)
-    refine withEq e1 fun f1 => withEq k fun f2 => ?_
-    apply deriveNat; ipra_simps; rw [f1, f2]; ring
+    refine (congrMul k ((congrMul e1 (.eqRefl A)).eqTrans (one_mul A))).eqTrans ?_
+    exact (mul_assoc _ _ _).eqTrans (((congrMul e1 (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
 
 /-! ## The progression row of `b_h` -/
 
@@ -188,26 +182,16 @@ theorem hyps_shift {q b : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAA
 theorem bval_eq {q b h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b q)
     (hc : Γ ⊢[PRAAx] gcd b q ≐ one) (m y : PTm n) :
     Γ ⊢[PRAAx] eqb (rem m q) b * bval a m h y ≐ tbval (tw a) m h (Xp q b h y) := by
-  refine (sum_const_mul (cB a) m _ _).eqSymm.eqTrans ?_
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  rw [inst2_cmB]
+  refine Prf.eqSymm (sum_scale_bounded (tcB (tw a)) (cB a) m _ _ _ (.allI (.impI ?_)))
   simp only [shift_pairT]
+  have shiftMask : Syn.shift (eqb (rem m q) b) = eqb (rem (Syn.shift m) (Syn.shift q)) (Syn.shift b) := by
+    simp [Syn.shift]
+  rw [shiftMask]
   obtain ⟨hq', hb', hc'⟩ := hyps_shift hq hb hc
-  let Δ : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have hD : Δ ⊢[PRAAx] pw (succ (var 0)) (Syn.shift h) ≐ succ (pred (pw (succ (var 0)) (Syn.shift h))) :=
-    pos_of_one_le (one_le_pw' (by ipra_le 𝔞 (var 0)) _)
-  have l : Δ ⊢[PRAAx] fstT (pairT (Syn.shift (eqb (rem m q) b)) (pairT (pairT (Syn.shift m) (Syn.shift h)) (Syn.shift y))) *
-      inst2 (cB a) (var 0) (sndT (pairT (Syn.shift (eqb (rem m q) b))
-        (pairT (pairT (Syn.shift m) (Syn.shift h)) (Syn.shift y)))) ≐
-      eqb (rem (Syn.shift m) (Syn.shift q)) (Syn.shift b) *
-        (eqb (rem (Syn.shift m) (pw (succ (var 0)) (Syn.shift h))) zero *
-          inst2 a (quo (Syn.shift m) (pw (succ (var 0)) (Syn.shift h))) (Syn.shift y)) := by
-    have s : Syn.shift (eqb (rem m q) b) = eqb (rem (Syn.shift m) (Syn.shift q)) (Syn.shift b) := by simp [Syn.shift]
-    rw [s]
-    exact congrMul (fst_pair _ _) ((congrInst2 (cB a) (.eqRefl _) (snd_pair _ _)).eqTrans (cB_at a _ _ _ _))
-  refine l.eqTrans ((term_core hq'.wk hb'.wk hc'.wk hD).eqTrans ?_)
-  refine (congrMul (.eqRefl _) (tw_at a _ _ _ _ _ _).eqSymm).eqTrans ?_
-  exact (tcB_at (tw a) _ _ _ _).eqSymm
+  refine (tcB_at (tw a) _ _ _ _).eqTrans ?_
+  refine (congrMul (.eqRefl _) (tw_at a _ _ _ _ _ _)).eqTrans ?_
+  refine (term_core hq'.wk hb'.wk hc'.wk (pw_pos1 (var 0))).eqSymm.eqTrans ?_
+  exact (congrMul (.eqRefl _) (cB_at a _ _ _ _)).eqSymm
 
 /-- `B_{h;q,b}(N) = Σ_{j<N} [gcd((j+1)^h, q) = 1] A_{q,b_{(j+1)^h}}(⌊N/(j+1)^h⌋)` (twisted form). -/
 theorem masked_B {q b h : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hb : Γ ⊢[PRAAx] lt b q)
