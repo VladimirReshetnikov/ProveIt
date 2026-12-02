@@ -263,6 +263,15 @@ private theorem readBox (b : Block k) (N : PTm n) (s : Fin k → PTm n) (row : R
     have there := Prf.impE (scanRead _ _ x d) adjusted
     exact ih (cons x s) xs tail (Prf.eqTrans (Prf.eqSymm (swapEq b x N s)) there)
 
+private theorem substUpArgs (η : Fin (n+1) → PTm m) (s : Fin k → PTm n) :
+    (fun i => subst η (up s i)) = cons (η 0) (fun i => subst (fun j => η j.succ) (s i)) := by
+  exact funext (Fin.cases (by simp [cons]) fun i => by simp [cons,Syn.subst_shift])
+
+private theorem substShiftContext (η : Fin (n+1) → PTm m) :
+    (Γ.map Fm.shift).map (fun A => A.subst η) =
+      Γ.map (fun A => A.subst (fun i => η i.succ)) := by
+  simp [List.map_map, Function.comp_def, Fm.subst_shift]
+
 /-- The meta-level argument describes how to fill every leaf of a finite
 sequence of applications of the object-level universal introduction rule. -/
 private theorem allCells (b : Block k) (s : Fin k → PTm n)
@@ -276,36 +285,11 @@ private theorem allCells (b : Block k) (s : Fin k → PTm n)
     apply Prf.allI
     apply ih
     intro m η row
-    let tail := fun i => η (Fin.succ i)
-    have v := h tail (η 0,row)
-    have e : (fun i => subst η (up s i)) = cons (η 0) (fun i => subst tail (s i)) := by
-      apply funext
-      exact Fin.cases (by simp [cons]) (fun i => by simp [tail,cons,Syn.subst_shift])
-    have ec : (Γ.map Fm.shift).map (fun A => A.subst η) = Γ.map (fun A => A.subst tail) := by
-      simp [List.map_map, Function.comp_def, Fm.subst_shift, tail]
-    rw [e,ec]
-    exact v
+    simpa only [substUpArgs, substShiftContext, cell] using h (fun i => η i.succ) (η 0,row)
 
 /-- A single universal quantifier, even if the original test has many inputs. -/
 def Block.diagonal (b : Block n) : Fm PTm n :=
   .all (valueAt b (var 0) (fun i => var i.succ) ≐ zero)
-
-theorem diagonal_iff (b : Block n) : Prf PRAAx [] (Fm.iff b.form b.diagonal) := by
-  apply Prf.iffI
-  · apply Prf.impI
-    apply Prf.allI
-    exact testBox b (var 0) _ (Prf.hyp0 (φ := b.form.shift))
-  · apply Prf.impI
-    have h : Prf PRAAx [b.diagonal] (b.form.subst var) := by
-      apply allCells
-      intro m η row
-      let N := horizon b row
-      have d := (Prf.hyp0 (Ax := PRAAx) (φ := b.diagonal) (Γ := [])).subst η
-      have clean := Prf.allE N d
-      simp only [Block.diagonal,Fm.subst_eq,valueAt,subAt,PTm.subst_zero,subst_var,
-        up_zero,inst_zero,up_succ,subst_inst_shift] at clean
-      simpa only [Block.diagonal,valueAt,subst_var] using readBox b N η row (fitsHorizon b row) clean
-    simpa using h
 
 private def packet {q} (d H u v t : PTm q) : PTm q :=
   app RiemannIPRA.excess (cons d (cons H (cons u (cons v (fun _ => t)))))
@@ -314,10 +298,6 @@ def rhBlock : Block 0 := .bind (.test (packet zero zero zero (succ zero) (var 0)
 def grhBlock : Block 0 := .bind (.bind (.test (packet (var 1) zero zero (succ zero) (var 0))))
 def erhBlock : Block 0 := .bind (.bind (.bind (.bind (.bind
   (.test (packet (var 4) (var 3) (var 2) (var 1) (var 0)))))))
-
-theorem rh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.RH rhBlock.diagonal) := diagonal_iff rhBlock
-theorem grh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH grhBlock.diagonal) := diagonal_iff grhBlock
-theorem erh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH erhBlock.diagonal) := diagonal_iff erhBlock
 
 /-- Any explicitly scheduled increase of a common horizon gives another unary test. -/
 def Block.schedule (b : Block n) (lag : PR 1) : Fm PTm n :=
@@ -341,6 +321,23 @@ theorem schedule_iff (b : Block n) (lag : PR 1) : Prf PRAAx [] (Fm.iff b.form (b
       simpa only [List.map_cons,List.map_nil,Block.schedule,valueAt,subst_var] using
         readBox b _ η row cov clean
     simpa using h
+
+private theorem allZeroCongr {a b : PTm (n+1)} (h : Prf PRAAx [] (a ≐ b)) :
+    Prf PRAAx [] (Fm.iff (.all (a ≐ zero)) (.all (b ≐ zero))) :=
+  Prf.iffI
+    (Prf.impI (Prf.allI (Prf.eqTrans (Prf.ofNil (Prf.eqSymm h)) (Prf.allOpen Prf.hyp0))))
+    (Prf.impI (Prf.allI (Prf.eqTrans (Prf.ofNil h) (Prf.allOpen Prf.hyp0))))
+
+theorem diagonal_iff (b : Block n) : Prf PRAAx [] (Fm.iff b.form b.diagonal) := by
+  have radius : Prf PRAAx [] (plus (app (PacketLanguage.zeroR : PR 1) (fun _ => var 0))
+      (var 0 : PTm (n+1)) ≐ var 0) := by
+    rw [plus_eq]
+    exact add_eq_of_left_zero (zeroK_eq _)
+  exact Prf.iffTrans (schedule_iff b PacketLanguage.zeroR) (allZeroCongr (headEq b.cube _ radius))
+
+theorem rh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.RH rhBlock.diagonal) := diagonal_iff rhBlock
+theorem grh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.GRH grhBlock.diagonal) := diagonal_iff grhBlock
+theorem erh_cube : Prf PRAAx [] (Fm.iff RiemannIPRA.ERH erhBlock.diagonal) := diagonal_iff erhBlock
 
 private abbrev neg (A : Fm PTm n) := RHCounterexamples.neg A
 
@@ -389,20 +386,14 @@ private theorem hitWorks (f : PR (k+1)) (s : Fin k → PTm n) (x : PTm n) :
       exact hitStep f S (var 0) Prf.hyp0
   simpa [P,S,neg,RHCounterexamples.neg] using Prf.allE x h
 
-private def Block.bad : {q : Nat} → Block q → Fm PTm q
-  | _, .test t => neg (t ≐ zero)
-  | _, .bind b => .ex b.bad
-
-private theorem badEq (b : Block k) : b.bad = RHCounterexamples.counter b.form := by
-  induction b with
-  | test t => rfl
-  | bind b ih => exact congrArg Fm.ex ih
+private abbrev Block.bad (b : Block k) : Fm PTm k := RHCounterexamples.counter b.form
 
 private theorem badTuple (b : Block k) (N : PTm n) (s : Fin k → PTm n)
     (dirty : Prf PRAAx Γ (neg (valueAt b N s ≐ zero))) : Prf PRAAx Γ (b.bad.subst s) := by
   induction b with
   | test t =>
-    simp only [Block.bad,neg,RHCounterexamples.neg,Fm.subst_imp,Fm.subst_eq,Fm.subst_bot,PTm.subst_zero]
+    simp only [Block.bad, Block.form, RHCounterexamples.counter, RHCounterexamples.neg,
+      Fm.subst_imp, Fm.subst_eq, Fm.subst_bot, PTm.subst_zero]
     exact Prf.impI (Prf.impE dirty.wk (Prf.eqTrans (leafEq t N s) Prf.hyp0))
   | bind b ih =>
     let f := reindex b.cube swapHead
@@ -414,11 +405,8 @@ private theorem badTuple (b : Block k) (N : PTm n) (s : Fin k → PTm n)
     have dirtyChild : Prf PRAAx Γ (neg (valueAt b N (cons x s) ≐ zero)) :=
       Prf.impI (Prf.impE dirtySample.wk (Prf.eqTrans (swapEq b x N s) Prf.hyp0))
     apply Prf.exI x
-    rw [Fm.subst_subst]
-    have eqargs : (fun i => subst (Syn.inst x) (up s i)) = cons x s := by
-      exact funext (Fin.cases (by simp [cons]) fun i => by simp [cons])
-    rw [eqargs]
-    exact ih _ dirtyChild
+    rw [Fm.subst_subst, substUpArgs]
+    simpa using ih _ dirtyChild
 
 private theorem fromRows (b : Block k) (s : Fin k → PTm n) (target : Fm PTm n)
     (h : ∀ {m} (η : Fin n → PTm m) (row : Row b m),
@@ -426,18 +414,13 @@ private theorem fromRows (b : Block k) (s : Fin k → PTm n) (target : Fm PTm n)
         target.subst η)) : Prf PRAAx Γ ((b.bad.subst s) ⟶ target) := by
   induction b generalizing n with
   | test t =>
-    simpa [cell,Block.bad,neg,RHCounterexamples.neg] using h var PUnit.unit
+    simpa [cell,Block.bad,Block.form,RHCounterexamples.counter,neg,RHCounterexamples.neg] using h var PUnit.unit
   | bind b ih =>
     have tailLemma : Prf PRAAx (Γ.map Fm.shift) ((b.bad.subst (up s)) ⟶ target.shift) := by
       apply ih
       intro m η row
-      let tail := fun i => η (Fin.succ i)
-      have v := h tail (η 0,row)
-      have e : (fun i => subst η (up s i)) = cons (η 0) (fun i => subst tail (s i)) := by
-        apply funext
-        exact Fin.cases (by simp [cons]) (fun i => by simp [tail,cons,Syn.subst_shift])
-      simp only [List.map_map, Function.comp_def, Fm.subst_shift, e]
-      exact v
+      simpa only [substUpArgs, substShiftContext, cell, Fm.subst_shift] using
+        h (fun i => η i.succ) (η 0,row)
     apply Prf.impI
     apply Prf.exE Prf.hyp0
     exact Prf.impE tailLemma.wk.wk Prf.hyp0
@@ -446,7 +429,6 @@ private theorem fromRows (b : Block k) (s : Fin k → PTm n) (target : Fm PTm n)
 the PR rightmost-hit selector once per universally quantified coordinate. -/
 theorem failure_iff (b : Block n) : Prf PRAAx []
     (Fm.iff (RHCounterexamples.counter b.form) (RHCounterexamples.counter b.diagonal)) := by
-  rw [← badEq]
   apply Prf.iffI
   · have pos : Prf PRAAx [] ((b.bad.subst var) ⟶ RHCounterexamples.counter b.diagonal) := by
       apply fromRows
@@ -478,16 +460,8 @@ private theorem cubeSample (b : Block 0) (p : Fin 4 → PTm n) (j : PTm n) (s : 
   exact congrApp _ (Fin.cases (Prf.eqRefl _) fun i => i.elim0)
 
 private theorem auditPoint (b : Block 0) :
-    Prf PRAAx [] (Fm.iff b.diagonal (b.census .pointwise)) := by
-  apply Prf.iffI
-  · apply Prf.impI
-    apply Prf.allI
-    exact Prf.eqTrans (cubeSample _ _ _ _)
-      (Prf.allOpen (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := b.diagonal)))
-  · apply Prf.impI
-    apply Prf.allI
-    exact Prf.eqTrans (Prf.eqSymm (cubeSample b _ _ _))
-      (Prf.allOpen (Prf.hyp0 (Ax := PRAAx) (Γ := []) (φ := b.census .pointwise)))
+    Prf PRAAx [] (Fm.iff b.diagonal (b.census .pointwise)) :=
+  allZeroCongr (Prf.eqSymm (cubeSample b _ _ _))
 
 theorem census_iff (b : Block 0) (form : PacketAudit.Form) :
     Prf PRAAx [] (Fm.iff b.form (b.census form)) :=
