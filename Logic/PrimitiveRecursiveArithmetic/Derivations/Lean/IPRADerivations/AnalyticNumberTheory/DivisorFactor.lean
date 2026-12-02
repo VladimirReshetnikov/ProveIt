@@ -258,24 +258,30 @@ theorem eq_sh0 {d : PTm n} (h : Γ ⊢[PRAAx] d ≐ zero) : Γ.map Fm.shift ⊢[
 
 theorem shift2_zero : Syn.shift (Syn.shift (zero : PTm n)) = zero := by simp [Syn.shift]
 
+private theorem col_vanish {d m N y : PTm n}
+    (pt : (Δ : List (Fm PTm (n + 2))) → ((Γ.map Fm.shift).map Fm.shift ⊆ Δ) →
+      (Δ ⊢[PRAAx] cval g (var 1) (var 0) (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift m))
+        (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift y)) ≐ zero)) :
+    Γ ⊢[PRAAx] ap2 (sumF (colB (aOut g))) (succ m) (pairT d (Xp m N y)) ≐ zero := by
+  refine col_collapse g (A0 := zero) (B0 := zero) (Common.one_le_succ m) (Common.one_le_succ N) ?_
+  intro Δ s
+  rw [shift2_zero]
+  exact (pt Δ s).eqTrans (mul_eq_zero_of_right (mul_zero _)).eqSymm
+
 /-- A column `d ≥ 1` with `d ∤ mN` vanishes. -/
 theorem col_none {d m N y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
     (h0 : Γ ⊢[PRAAx] eqb (rem (m * N) d) zero ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (colB (aOut g))) (succ m) (pairT d (Xp m N y)) ≐ inst2 (lB g) d (Xp m N y) := by
-  refine (col_collapse g (A0 := zero) (B0 := zero) (L := zero) (by ipra_le 𝔞 m) (by ipra_le 𝔞 N) ?_).eqTrans ?_
+  refine (col_vanish g ?_).eqTrans ?_
   · intro Δ s
-    rw [shift2_zero]
     have hd2 := (pos_sh (pos_sh hd)).weaken s
     have hm2 := (pos_sh (pos_sh hm)).weaken s
     have hN2 := (pos_sh (pos_sh hN)).weaken s
     have hc2 := (gcd_sh (gcd_sh hc)).weaken s
     have h02 := (ind_sh0 (ind_sh0 h0)).weaken s
     have cn := cnt_pt hd2 hm2 hN2 hc2 (var 1) (var 0)
-    have z : Δ ⊢[PRAAx] cval g (var 1) (var 0) (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift m))
-        (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift y)) ≐ zero :=
-      mul_eq_zero_of_left (cn.eqTrans (mul_eq_zero_of_left h02))
-    exact z.eqTrans (by ipra_ring)
+    exact mul_eq_zero_of_left (cn.eqTrans (mul_eq_zero_of_left h02))
   · exact ((lB_at g _ _ _ _).eqTrans (mul_eq_zero_of_left h0)).eqSymm
 
 /-- A column `d ≥ 1` with `d ∣ mN` is `g(d)`. -/
@@ -304,33 +310,30 @@ theorem col_some {d m N y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm 
   have hc2 := (gcd_sh (gcd_sh hc)).weaken s
   have cn := cnt_pt hd2 hm2 hN2 hc2 (var 1) (var 0)
   refine (congrMul (cn.eqTrans (congrMul (.eqRefl _) (congrMul (eqb_comm' _ _) (eqb_comm' _ _)))) (.eqRefl _)).eqTrans ?_
-  ipra_ring
+  exact ((congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)).eqTrans
+    ((congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _))
 
 /-- The column `d = 0` vanishes. -/
 theorem col_zero {d m N y : PTm n} (hz : Γ ⊢[PRAAx] d ≐ zero) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] ap2 (sumF (colB (aOut g))) (succ m) (pairT d (Xp m N y)) ≐ inst2 (lB g) d (Xp m N y) := by
-  refine (col_collapse g (A0 := zero) (B0 := zero) (L := zero) (by ipra_le 𝔞 m) (by ipra_le 𝔞 N) ?_).eqTrans ?_
+  refine (col_vanish g ?_).eqTrans ?_
   · intro Δ s
-    rw [shift2_zero]
     have hz2 := (eq_sh0 (eq_sh0 hz)).weaken s
     have hm2 := (pos_sh (pos_sh hm)).weaken s
     have hN2 := (pos_sh (pos_sh hN)).weaken s
-    have z : Δ ⊢[PRAAx] cval g (var 1) (var 0) (Syn.shift (Syn.shift d)) (Syn.shift (Syn.shift m))
-        (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift y)) ≐ zero := by
-      refine .orE (tri (eqb_cases (rem (Syn.shift (Syn.shift m)) (var 1)) zero)
-        (eqb_cases (rem (Syn.shift (Syn.shift N)) (var 0)) zero)
-        (eqb_cases (var 1 * var 0) (Syn.shift (Syn.shift d)))) ?_ ?_
-      · exact mul_eq_zero_of_left Prf.hyp0
-      · let P : Fm PTm (n + 2) := (eqb (rem (Syn.shift (Syn.shift m)) (var 1)) zero ≐ one) ⋏
-          ((eqb (rem (Syn.shift (Syn.shift N)) (var 0)) zero ≐ one) ⋏ (eqb (var 1 * var 0) (Syn.shift (Syn.shift d)) ≐ one))
-        have hp : (P :: Δ) ⊢[PRAAx] P := Prf.hyp0
-        have fa : (P :: Δ) ⊢[PRAAx] dvd (var 1) (Syn.shift (Syn.shift m)) := eq_of_eqb (Prf.andE₁ hp)
-        have fb : (P :: Δ) ⊢[PRAAx] dvd (var 0) (Syn.shift (Syn.shift N)) := eq_of_eqb (Prf.andE₁ (Prf.andE₂ hp))
-        have fab : (P :: Δ) ⊢[PRAAx] var 1 * var 0 ≐ Syn.shift (Syn.shift d) := eq_of_eqb (Prf.andE₂ (Prf.andE₂ hp))
-        have pab := pos_mul (pos_of_dvd hm2.wk fa) (pos_of_dvd hN2.wk fb)
-        exact succ_ne_zero' _ (pab.eqSymm.eqTrans (fab.eqTrans hz2.wk))
-    exact z.eqTrans (by ipra_ring)
+    refine .orE (tri (eqb_cases (rem (Syn.shift (Syn.shift m)) (var 1)) zero)
+      (eqb_cases (rem (Syn.shift (Syn.shift N)) (var 0)) zero)
+      (eqb_cases (var 1 * var 0) (Syn.shift (Syn.shift d)))) ?_ ?_
+    · exact mul_eq_zero_of_left Prf.hyp0
+    · let P : Fm PTm (n + 2) := (eqb (rem (Syn.shift (Syn.shift m)) (var 1)) zero ≐ one) ⋏
+        ((eqb (rem (Syn.shift (Syn.shift N)) (var 0)) zero ≐ one) ⋏ (eqb (var 1 * var 0) (Syn.shift (Syn.shift d)) ≐ one))
+      have hp : (P :: Δ) ⊢[PRAAx] P := Prf.hyp0
+      have fa : (P :: Δ) ⊢[PRAAx] dvd (var 1) (Syn.shift (Syn.shift m)) := eq_of_eqb (Prf.andE₁ hp)
+      have fb : (P :: Δ) ⊢[PRAAx] dvd (var 0) (Syn.shift (Syn.shift N)) := eq_of_eqb (Prf.andE₁ (Prf.andE₂ hp))
+      have fab : (P :: Δ) ⊢[PRAAx] var 1 * var 0 ≐ Syn.shift (Syn.shift d) := eq_of_eqb (Prf.andE₂ (Prf.andE₂ hp))
+      have pab := pos_mul (pos_of_dvd hm2.wk fa) (pos_of_dvd hN2.wk fb)
+      exact succ_ne_zero' _ (pab.eqSymm.eqTrans (fab.eqTrans hz2.wk))
   · refine ((lB_at g _ _ _ _).eqTrans ?_).eqSymm
     have pmN := pos_mul hm hN
     have r : Γ ⊢[PRAAx] rem (m * N) d ≐ m * N := (congrAp2 remF (.eqRefl _) hz).eqTrans (rem_by_zero _)
