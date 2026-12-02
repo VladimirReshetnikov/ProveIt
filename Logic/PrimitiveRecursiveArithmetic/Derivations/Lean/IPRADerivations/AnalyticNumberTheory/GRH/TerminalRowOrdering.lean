@@ -182,12 +182,18 @@ def inverseRank (P N j : PTm n) : PTm n := rankIndex (rankVector P N) N j
 
 ipra_subst inverseRank [rankIndex, subst_rankVector, wit, Search.mu, subst_ap2, subst_pairT]
 
+/-- The computed inverse position of a bounded rank carries that exact rank. -/
+theorem inverse_rank_value (P : PTm n) {N j : PTm n}
+    (h : Γ ⊢[PRAAx] distinct P N) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] lt (inverseRank P N j) N ⋏ (entry (rankVector P N) (inverseRank P N j) ≐ j) :=
+  permutation_hit (rank_tuple P N h) hj
+
 /-- Every in-range rank reads its original row at the computed inverse position. -/
 theorem inverse_rank_at (P : PTm n) {N j : PTm n}
     (h : Γ ⊢[PRAAx] distinct P N) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] lt (inverseRank P N j) N ⋏
       (entry P (inverseRank P N j) ≐ entry (byRank P N) j) := by
-  have hit := permutation_hit (rank_tuple P N h) hj
+  have hit := inverse_rank_value P h hj
   exact .andI hit.andE₁ ((entry_at_rank P h hit.andE₁).eqSymm.eqTrans
     (entry_congr (.eqRefl _) hit.andE₂))
 
