@@ -35,7 +35,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeDPsi
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval
   (eb c3 loN loD hiN hiD lo_mono lo_le_hi_any loD_pos hiD_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos (rr K1)
-open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (C1 D1 K3 UHn UHd EhN EhD cndU Uup Uud NegR)
+open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd (C1 D1 K3 UHn UHd EhN EhD NegR upper_branch)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (PP F₂)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
@@ -270,14 +270,9 @@ theorem transfer_theta {m k Kθ Kh : PTm n} (hm : Γ ⊢[PRAAx] le (num 16) m) (
   have hL1 : Γ ⊢[PRAAx] le one (lcmu (m * m)) := one_le_of_pos' (lcmu_pos _)
   have cge := C_ge_D (k := k) hm
   have hD1 : Γ ⊢[PRAAx] le one (D1 (lcmu (m * m)) k) := one_le_of_pos' (hiD_pos (le_refl one) hL1 _)
-  -- the positive branch of the upper end
-  have e1 : Γ ⊢[PRAAx] cndU (lcmu (m * m)) k ≐ zero := (Mobius.congrSg cge).eqTrans Signum.sg_zero
-  have e2 : Γ ⊢[PRAAx] monus one (cndU (lcmu (m * m)) k) ≐ one := (congrMonus (.eqRefl _) e1).eqTrans (monus_zero _)
-  have eUp : Γ ⊢[PRAAx] Uup (lcmu (m * m)) k ≐ EhN (lcmu (m * m)) k * UHn (lcmu (m * m)) k :=
-    (congrMul e2 (.eqRefl _)).eqTrans (one_mul _)
-  have eUd : Γ ⊢[PRAAx] Uud (lcmu (m * m)) k ≐ EhD (lcmu (m * m)) k * UHd (lcmu (m * m)) k :=
-    (congrAdd ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left e1)).eqTrans
-      (add_zero _)
+  have upper := upper_branch cge
+  have eUp := upper.andE₁
+  have eUd := upper.andE₂.andE₂
   have hU := hiD_pos (Γ := Γ) hD1 cge (K3 (lcmu (m * m)) k)
   have dl := dloss (Kh := Kh) (k := k) hm hK
   have c := tr_alg hU dl H

@@ -253,12 +253,10 @@ theorem branch {c : PTm n} (hc : Γ ⊢[PRAAx] c ≐ zero) (X Y Z W : PTm n) :
     Γ ⊢[PRAAx] monus one (sg c) * X ≐ X ⋏ (sg c * Y ≐ zero ⋏ monus one (sg c) * Z + sg c * W ≐ Z) := by
   have s0 : Γ ⊢[PRAAx] sg c ≐ zero := (Common.congrSg hc).eqTrans sg_zero
   have m1 : Γ ⊢[PRAAx] monus one (sg c) ≐ one := (congrMonus (.eqRefl _) s0).eqTrans (monus_zero _)
-  have e0 := natEq s0
-  have e1 := natEq m1
-  refine .andI ?_ (.andI ?_ ?_)
-  · apply deriveNat; ipra_simps; rw [e1]; ring
-  · apply deriveNat; ipra_simps; rw [e0]; ring
-  · apply deriveNat; ipra_simps; rw [e0, e1]; ring
+  have read (a : PTm n) : Γ ⊢[PRAAx] monus one (sg c) * a ≐ a :=
+    (congrMul m1 (.eqRefl _)).eqTrans (one_mul _)
+  exact .andI (read X) (.andI (mul_eq_zero_of_left s0)
+    ((congrAdd (read Z) (mul_eq_zero_of_left s0)).eqTrans (add_zero _)))
 
 /-! ## The interval program `L(n, k)` and `Pos(n, k)` -/
 
@@ -291,6 +289,11 @@ abbrev cnd (N k : PTm n) : PTm n := sg (monus (B1 N k) (A1 N k))
 abbrev Lp (N k : PTm n) : PTm n := monus one (cnd N k) * (EN N k * LLn N k)
 abbrev Lm (N k : PTm n) : PTm n := cnd N k * (c3 * LHn N k)
 abbrev Ld (N k : PTm n) : PTm n := monus one (cnd N k) * (ED N k * LLd N k) + cnd N k * LHd N k
+
+/-- When the lower logarithm is at least one, read the nonnegative branch. -/
+theorem lower_branch {N k : PTm n} (h : Γ ⊢[PRAAx] le (B1 N k) (A1 N k)) :
+    Γ ⊢[PRAAx] Lp N k ≐ EN N k * LLn N k ⋏ (Lm N k ≐ zero ⋏ Ld N k ≐ ED N k * LLd N k) :=
+  branch h (EN N k * LLn N k) (c3 * LHn N k) (ED N k * LLd N k) (LHd N k)
 
 /-- `eq:pos`: `Pos(n, k) :⟺ n ≥ 2 ∧ n L(n, k) > σ(n)`, cleared: `σ(n)·Ld + n·Lm < n·Lp`. -/
 def Pos (N k : PTm n) : Fm PTm n := le two N ⋏ lt (sig N * Ld N k + N * Lm N k) (N * Lp N k)
@@ -342,7 +345,7 @@ theorem pos_of {N : PTm n} (hN : Γ ⊢[PRAAx] le (num 5041) N)
   have hX : Γ ⊢[PRAAx] le one (ED N k * LLd N k) :=
     one_le_of_pos (pos_mul (Ed_pos hgD (Ke N k)) (loD_pos hB1 hAB (K2 N k)))
   have pc := pos_comb h3 fc hX
-  have br := branch hAB (EN N k * LLn N k) (c3 * LHn N k) (ED N k * LLd N k) (LHd N k)
+  have br := lower_branch hAB
   refine .andI (by ipra_le sl hN + 5039) ?_
   exact lt_congr (congrAdd (congrMul (.eqRefl _) (Prf.andE₂ (Prf.andE₂ br)).eqSymm)
       (congrMul (.eqRefl _) (Prf.andE₁ (Prf.andE₂ br)).eqSymm))

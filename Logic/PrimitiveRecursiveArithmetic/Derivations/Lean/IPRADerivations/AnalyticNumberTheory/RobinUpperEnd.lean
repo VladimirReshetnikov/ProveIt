@@ -34,7 +34,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaUpper
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinExpName
   (Ev Ed Fv Tn Td E_zero F_succ F_zero exp_name e_up e_mono Ed_pos Td_pos Ed_congr Ev_congr Tn_congr Td_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos
-  (one_le_of_pos branch rr K1 A1 B1 K2 LLn LLd K2' LHn LHd tg Kg gN gD Ke EN ED cnd Lp Lm Ld Pos)
+  (one_le_of_pos branch lower_branch rr K1 A1 B1 K2 LLn LLd K2' LHn LHd tg Kg gN gD Ke EN ED cnd Lp Lm Ld Pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
@@ -238,6 +238,11 @@ abbrev Uup (N k : PTm n) : PTm n := monus one (cndU N k) * (EhN N k * UHn N k)
 abbrev Uum (N k : PTm n) : PTm n := cndU N k * (EN N k * ULn N k)
 abbrev Uud (N k : PTm n) : PTm n := monus one (cndU N k) * (EhD N k * UHd N k) + cndU N k * (ED N k * ULd N k)
 
+/-- When the upper logarithm is at least one, read the nonnegative branch. -/
+theorem upper_branch {N k : PTm n} (h : Γ ⊢[PRAAx] le (D1 N k) (C1 N k)) :
+    Γ ⊢[PRAAx] Uup N k ≐ EhN N k * UHn N k ⋏ (Uum N k ≐ zero ⋏ Uud N k ≐ EhD N k * UHd N k) :=
+  branch h (EhN N k * UHn N k) (EN N k * ULn N k) (EhD N k * UHd N k) (ED N k * ULd N k)
+
 /-- `eq:neg`: `Neg(n, k) :⟺ n ≥ 2 ∧ n U(n, k) < σ(n)`, cleared: `n·Uup < σ(n)·Uud + n·Uum`. -/
 def NegR (N k : PTm n) : Fm PTm n := le two N ⋏ lt (N * Uup N k) (sig N * Uud N k + N * Uum N k)
 
@@ -253,12 +258,14 @@ theorem branch1 {c : PTm n} (hc : Γ ⊢[PRAAx] le one c) (X Y Z W : PTm n) :
   have s1 : Γ ⊢[PRAAx] sg c ≐ one :=
     (Common.congrSg (pos_of_one_le hc)).eqTrans (sg_succ _)
   have m0 : Γ ⊢[PRAAx] monus one (sg c) ≐ zero := (congrMonus (.eqRefl _) s1).eqTrans (monus_self _)
-  have e0 := natEq m0
-  have e1 := natEq s1
-  refine .andI ?_ (.andI ?_ ?_)
-  · apply deriveNat; ipra_simps; rw [e0]; ring
-  · apply deriveNat; ipra_simps; rw [e1]; ring
-  · apply deriveNat; ipra_simps; rw [e0, e1]; ring
+  have read (a : PTm n) : Γ ⊢[PRAAx] sg c * a ≐ a :=
+    (congrMul s1 (.eqRefl _)).eqTrans (one_mul _)
+  exact .andI (mul_eq_zero_of_left m0) (.andI (read Y)
+    ((congrAdd (mul_eq_zero_of_left m0) (read W)).eqTrans (zero_add _)))
+
+private theorem upper_negative_branch {N k : PTm n} (h : Γ ⊢[PRAAx] lt (C1 N k) (D1 N k)) :
+    Γ ⊢[PRAAx] Uup N k ≐ zero ⋏ (Uum N k ≐ EN N k * ULn N k ⋏ Uud N k ≐ ED N k * ULd N k) :=
+  branch1 (one_le_monus h) (EhN N k * UHn N k) (EN N k * ULn N k) (EhD N k * UHd N k) (ED N k * ULd N k)
 
 theorem cancel_le {x y z w : PTm n} (hz : Γ ⊢[PRAAx] z ≐ succ (pred z)) (h1 : Γ ⊢[PRAAx] le z w)
     (h2 : Γ ⊢[PRAAx] le (w * x) (y * z)) : Γ ⊢[PRAAx] le x y := by
@@ -308,8 +315,7 @@ theorem lu {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k k' : PTm n) :
       let C' : List (Fm PTm n) := lt (C1 N k') (D1 N k') :: C
       have hlt' : C' ⊢[PRAAx] lt (C1 N k') (D1 N k') := Prf.hyp0
       have hCD : C' ⊢[PRAAx] le (C1 N k') (D1 N k') := le_of_lt hlt'
-      have bU := branch1 (one_le_monus hlt') (EhN N k' * UHn N k') (EN N k' * ULn N k') (EhD N k' * UHd N k')
-        (ED N k' * ULd N k')
+      have bU := upper_negative_branch hlt'
       have hC1' : C' ⊢[PRAAx] le one (C1 N k') := hC1.wk.wk
       have hA1' : C' ⊢[PRAAx] le one (A1 N k) := hA1.wk.wk
       have hAB' : C' ⊢[PRAAx] le (A1 N k) (B1 N k) := hAB.wk
@@ -327,8 +333,7 @@ theorem lu {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k k' : PTm n) :
           (congrMul (Prf.andE₁ (Prf.andE₂ bL.wk)) (Prf.andE₂ (Prf.andE₂ bU)))).eqSymm
     · -- `L < 0 ≤ U`
       let C' : List (Fm PTm n) := le (D1 N k') (C1 N k') :: C
-      have bU := branch (Prf.hyp0 : C' ⊢[PRAAx] le (D1 N k') (C1 N k')) (EhN N k' * UHn N k') (EN N k' * ULn N k')
-        (EhD N k' * UHd N k') (ED N k' * ULd N k')
+      have bU := upper_branch (Prf.hyp0 : C' ⊢[PRAAx] le (D1 N k') (C1 N k'))
       have r := lu_triv (Γ := C') (Uud N k') (Ld N k) (Uup N k' * Ld N k) (Lm N k * Uud N k')
       refine le_congr ?_ (.eqRefl _) r
       exact (congrAdd (congrMul (Prf.andE₁ bL.wk) (.eqRefl _)) (congrMul (Prf.andE₁ (Prf.andE₂ bU)) (.eqRefl _))).eqSymm
@@ -336,8 +341,8 @@ theorem lu {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k k' : PTm n) :
     let C : List (Fm PTm n) := le (B1 N k) (A1 N k) :: Γ
     have hBA : C ⊢[PRAAx] le (B1 N k) (A1 N k) := Prf.hyp0
     have hDC : C ⊢[PRAAx] le (D1 N k') (C1 N k') := cancel_le (loD_pos (Γ := C) h1.wk hN1.wk (K1 N k)) hBA hAC.wk
-    have bL := branch hBA (EN N k * LLn N k) (c3 * LHn N k) (ED N k * LLd N k) (LHd N k)
-    have bU := branch hDC (EhN N k' * UHn N k') (EN N k' * ULn N k') (EhD N k' * UHd N k') (ED N k' * ULd N k')
+    have bL := lower_branch hBA
+    have bU := upper_branch hDC
     -- the double logarithms
     have m1 := lo_mono (Γ := C) (a := A1 N k) (b := B1 N k) (a' := C1 N k') (b' := D1 N k') hB1.wk hBA hD1.wk hDC hAC.wk (K2 N k)
     have m2 := lo_le_hi_any (Γ := C) (a := C1 N k') (b := D1 N k') hD1.wk hDC (K2 N k) (K3 N k')
@@ -363,13 +368,12 @@ theorem uud_pos {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (k : PTm n) : Γ ⊢[P
   refine .orE (lt_or_le (C1 N k) (D1 N k)) ?_ ?_
   · let C : List (Fm PTm n) := lt (C1 N k) (D1 N k) :: Γ
     have hlt : C ⊢[PRAAx] lt (C1 N k) (D1 N k) := Prf.hyp0
-    have bU := branch1 (one_le_monus hlt) (EhN N k * UHn N k) (EN N k * ULn N k) (EhD N k * UHd N k) (ED N k * ULd N k)
+    have bU := upper_negative_branch hlt
     have p := one_le_of_pos (pos_mul (Ed_pos (gloD_pos (Γ := C) (tg N k) (Kg N k)) (Ke N k))
       (loD_pos hC1.wk (le_of_lt hlt) (K3' N k)))
     exact le_congr (.eqRefl _) (Prf.andE₂ (Prf.andE₂ bU)).eqSymm p
   · let C : List (Fm PTm n) := le (D1 N k) (C1 N k) :: Γ
-    have bU := branch (Prf.hyp0 : C ⊢[PRAAx] le (D1 N k) (C1 N k)) (EhN N k * UHn N k) (EN N k * ULn N k)
-      (EhD N k * UHd N k) (ED N k * ULd N k)
+    have bU := upper_branch (Prf.hyp0 : C ⊢[PRAAx] le (D1 N k) (C1 N k))
     have p := one_le_of_pos (pos_mul (Td_pos (ghiD_pos (Γ := C) (tg N k) (Kg N k)) (Ke N k))
       (hiD_pos hD1.wk Prf.hyp0 (K3 N k)))
     exact le_congr (.eqRefl _) (Prf.andE₂ (Prf.andE₂ bU)).eqSymm p

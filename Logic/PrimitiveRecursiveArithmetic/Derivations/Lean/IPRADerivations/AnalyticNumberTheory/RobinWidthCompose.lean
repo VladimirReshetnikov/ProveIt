@@ -35,9 +35,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinLipBound (lo_le_pred pw_two_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeDPsi (eb_ge)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinLogInterval (eb Kp loN loD hiN hiD lo_le_hi_any loD_pos hiD_pos c3)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinThreePos
-  (rr K1 A1 B1 K2 LLn LLd tg Kg gN gD Ke EN ED cnd Lp Lm Ld)
+  (rr K1 A1 B1 K2 LLn LLd tg Kg gN gD Ke EN ED Lp Lm Ld lower_branch)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinUpperEnd
-  (C1 D1 K3 UHn UHd gHn gHd EhN EhD cndU Uup Uum Uud ghiD_pos gloD_pos e_le_three)
+  (C1 D1 K3 UHn UHd gHn gHd Uup Uum Uud ghiD_pos gloD_pos e_le_three upper_branch)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.ChebyshevBounds (two_pos')
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
@@ -225,25 +225,13 @@ theorem width {N k : PTm n} (hN : Γ ⊢[PRAAx] le (num 4) N) :
   have hM3 := pos_mul (pos_mul (pos_mul (pos_mul (F_pos (succ (succ (Kq N k)))) hZ) hq) hqp) (pw_pos' (Γ := Γ) two_pos' (rr N k))
   have fin := fin_alg hM3 h1 h2 h3 h4 h5 h6
   -- the positive branches of both programs
-  have ba := hBA (k := k) hN
-  have dc := hDC (k := k) hN
-  have e1 : Γ ⊢[PRAAx] cnd N k ≐ zero := (Mobius.congrSg ba).eqTrans Signum.sg_zero
-  have e2 : Γ ⊢[PRAAx] monus one (cnd N k) ≐ one := (congrMonus (.eqRefl _) e1).eqTrans (monus_zero _)
-  have f1 : Γ ⊢[PRAAx] cndU N k ≐ zero := (Mobius.congrSg dc).eqTrans Signum.sg_zero
-  have f2 : Γ ⊢[PRAAx] monus one (cndU N k) ≐ one := (congrMonus (.eqRefl _) f1).eqTrans (monus_zero _)
+  have lower := lower_branch (hBA (k := k) hN)
+  have upper := upper_branch (hDC (k := k) hN)
   have eke := ke_eq (Γ := Γ) N k
-  have eLp : Γ ⊢[PRAAx] Ev (succ (Kq N k)) (gN N k) (gD N k) * LLn N k ≐ Lp N k :=
-    ((congrMul (Ev_congr _ _ eke).eqSymm (.eqRefl _)).eqTrans ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
-  have eLd : Γ ⊢[PRAAx] Ed (succ (Kq N k)) (gD N k) * LLd N k ≐ Ld N k :=
-    ((congrMul (Ed_congr _ eke).eqSymm (.eqRefl _)).eqTrans
-      ((congrAdd ((congrMul e2 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left e1)).eqTrans
-        (add_zero _)).eqSymm)
-  have eUp : Γ ⊢[PRAAx] Tn (succ (Kq N k)) (gHn N k) (gHd N k) * UHn N k ≐ Uup N k :=
-    ((congrMul (Tn_congr _ _ eke).eqSymm (.eqRefl _)).eqTrans ((congrMul f2 (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
-  have eUd : Γ ⊢[PRAAx] Td (succ (Kq N k)) (gHd N k) * UHd N k ≐ Uud N k :=
-    ((congrMul (Td_congr _ eke).eqSymm (.eqRefl _)).eqTrans
-      ((congrAdd ((congrMul f2 (.eqRefl _)).eqTrans (one_mul _)) (mul_eq_zero_of_left f1)).eqTrans
-        (add_zero _)).eqSymm)
+  have eLp := (congrMul (Ev_congr _ _ eke).eqSymm (.eqRefl (LLn N k))).eqTrans lower.andE₁.eqSymm
+  have eLd := (congrMul (Ed_congr _ eke).eqSymm (.eqRefl (LLd N k))).eqTrans lower.andE₂.andE₂.eqSymm
+  have eUp := (congrMul (Tn_congr _ _ eke).eqSymm (.eqRefl (UHn N k))).eqTrans upper.andE₁.eqSymm
+  have eUd := (congrMul (Td_congr _ eke).eqSymm (.eqRefl (UHd N k))).eqTrans upper.andE₂.andE₂.eqSymm
   exact le_congr ((congrMul (congrMul (.eqRefl _) eUp) eLd).eqTrans (assoc3 _ _ _))
     (congrAdd ((congrMul (congrMul (.eqRefl _) eLp) eUd).eqTrans (assoc3 _ _ _)) (congrMul eUd eLd)) fin
 
