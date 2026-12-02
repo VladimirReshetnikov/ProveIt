@@ -166,42 +166,29 @@ abbrev progBackward : Fm PTm 2 :=
 
 /-! ## The ratio bounds from the progression bounds -/
 
+private theorem progression_product_bounds {Δ : List (Fm PTm 2)} (X : PTm 2) (hX : Δ ⊢[PRAAx] le (num 2) X) :
+    Δ ⊢[PRAAx] le (phiAt X) (prodAt X) ⋏ le (prodAt X) (phiAt X * errAt X) := by
+  let m : PTm 2 := degreeTm (Syn.var 1)
+  have hm : Δ ⊢[PRAAx] le (succ zero) m := degree_one_le _
+  have e : Δ ⊢[PRAAx] prodAt X ≐ phiAt X * higherLayers m X := prime_product_phi m X hm hX
+  exact .andI (le_of_eq_mul_one_le e (higher_layers_pos m X))
+    (le_congr e.eqSymm (.eqRefl _) (mul_le_mul_left (phiAt X) (higher_layers_le m X hm hX)))
+
 /-- `2·A_m(2n) = 2·F_m(2n)·H_m(2n) ≤ 2·F_m(2n)·E_m(2n) ≤ F_m(n)²·2^{hA} ≤ A_m(n)²·2^{hA}`. -/
 theorem ratio_forward_of_prog {Δ : List (Fm PTm 2)} (h : Δ ⊢[PRAAx] progForward) :
     Δ ⊢[PRAAx] ratioForward := by
-  have hm : Δ ⊢[PRAAx] le (succ zero) (degreeTm (Syn.var 1)) := degree_one_le _
-  have eLo : Δ ⊢[PRAAx] prodLo ≐ phiLo * layersLo :=
-    prime_product_phi (degreeTm (Syn.var 1)) (cutoffTm (Syn.var 0)) hm (cutoff_two_le _)
-  have eHi : Δ ⊢[PRAAx] prodHi ≐ phiHi * layersHi :=
-    prime_product_phi (degreeTm (Syn.var 1)) (num 2 * cutoffTm (Syn.var 0)) hm (double_cutoff_two_le _)
-  have hHi : Δ ⊢[PRAAx] le layersHi (errAt (num 2 * cutoffTm (Syn.var 0))) :=
-    higher_layers_le (degreeTm (Syn.var 1)) (num 2 * cutoffTm (Syn.var 0)) hm (double_cutoff_two_le _)
-  have e1 : Δ ⊢[PRAAx] num 2 * prodHi ≐ num 2 * phiHi * layersHi :=
-    (congrMul (.eqRefl (num 2)) eHi).eqTrans (mul_assoc (num 2) phiHi layersHi).eqSymm
-  have s1 : Δ ⊢[PRAAx] le (num 2 * prodHi) (num 2 * phiHi * errAt (num 2 * cutoffTm (Syn.var 0))) :=
-    le_congr e1.eqSymm (.eqRefl _) (Common.mul_le_mul (le_refl (num 2 * phiHi)) hHi)
-  have hLo : Δ ⊢[PRAAx] le phiLo prodLo :=
-    le_of_eq_mul_one_le eLo (higher_layers_pos (degreeTm (Syn.var 1)) (cutoffTm (Syn.var 0)))
-  exact le_trans (le_trans s1 h) (Common.mul_le_mul (Common.mul_le_mul hLo hLo) (le_refl (pw (num 2) priceAt)))
+  have hLo := Prf.andE₁ (progression_product_bounds (Δ := Δ) (cutoffTm (Syn.var 0)) (cutoff_two_le _))
+  have hHi := Prf.andE₂ (progression_product_bounds (Δ := Δ) (num 2 * cutoffTm (Syn.var 0)) (double_cutoff_two_le _))
+  have hL := le_congr (.eqRefl _) (mul_assoc (num 2) phiHi _).eqSymm (mul_le_mul_left (num 2) hHi)
+  exact le_trans (le_trans hL h) (mul_le_mul_right _ (Common.mul_le_mul hLo hLo))
 
 /-- `A_m(n)² = F_m(n)²·H_m(n)² ≤ F_m(n)²·E_m(n)² ≤ F_m(2n)·2^{hA} ≤ A_m(2n)·2^{hA}`. -/
 theorem ratio_backward_of_prog {Δ : List (Fm PTm 2)} (h : Δ ⊢[PRAAx] progBackward) :
     Δ ⊢[PRAAx] ratioBackward := by
-  have hm : Δ ⊢[PRAAx] le (succ zero) (degreeTm (Syn.var 1)) := degree_one_le _
-  have eLo : Δ ⊢[PRAAx] prodLo ≐ phiLo * layersLo :=
-    prime_product_phi (degreeTm (Syn.var 1)) (cutoffTm (Syn.var 0)) hm (cutoff_two_le _)
-  have eHi : Δ ⊢[PRAAx] prodHi ≐ phiHi * layersHi :=
-    prime_product_phi (degreeTm (Syn.var 1)) (num 2 * cutoffTm (Syn.var 0)) hm (double_cutoff_two_le _)
-  have hLo : Δ ⊢[PRAAx] le layersLo (errAt (cutoffTm (Syn.var 0))) :=
-    higher_layers_le (degreeTm (Syn.var 1)) (cutoffTm (Syn.var 0)) hm (cutoff_two_le _)
-  have e1 : Δ ⊢[PRAAx] prodLo * prodLo ≐ phiLo * phiLo * (layersLo * layersLo) :=
-    (congrMul eLo eLo).eqTrans (mul_mul_swap_mid phiLo layersLo phiLo layersLo)
-  have s1 : Δ ⊢[PRAAx] le (prodLo * prodLo)
-      ((phiLo * phiLo) * (errAt (cutoffTm (Syn.var 0)) * errAt (cutoffTm (Syn.var 0)))) :=
-    le_congr e1.eqSymm (.eqRefl _) (Common.mul_le_mul (le_refl (phiLo * phiLo)) (Common.mul_le_mul hLo hLo))
-  have hHi : Δ ⊢[PRAAx] le phiHi prodHi :=
-    le_of_eq_mul_one_le eHi (higher_layers_pos (degreeTm (Syn.var 1)) (num 2 * cutoffTm (Syn.var 0)))
-  exact le_trans (le_trans s1 h) (Common.mul_le_mul hHi (le_refl (pw (num 2) priceAt)))
+  have hLo := Prf.andE₂ (progression_product_bounds (Δ := Δ) (cutoffTm (Syn.var 0)) (cutoff_two_le _))
+  have hHi := Prf.andE₁ (progression_product_bounds (Δ := Δ) (num 2 * cutoffTm (Syn.var 0)) (double_cutoff_two_le _))
+  have hL := le_congr (.eqRefl _) (mul_mul_swap_mid _ _ _ _) (Common.mul_le_mul hLo hLo)
+  exact le_trans (le_trans hL h) (mul_le_mul_right _ hHi)
 
 /-! ## The endpoint -/
 

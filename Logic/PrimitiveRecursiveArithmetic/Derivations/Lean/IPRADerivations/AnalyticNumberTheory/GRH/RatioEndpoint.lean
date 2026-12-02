@@ -47,6 +47,11 @@ theorem lt_blog_of_succ {x q : PTm k} (h : Γ ⊢[PRAAx] x ≐ succ q) :
     Γ ⊢[PRAAx] lt x (pw (num 2) (succ (blog x))) :=
   lt_congr h.eqSymm (congrAp2 powF (congrSucc (congrAp1 logCode h).eqSymm) (.eqRefl _)) (lt_blog q)
 
+/-- The strict upper bound for the binary logarithm also holds at zero. -/
+theorem lt_blog_all (x : PTm k) : Γ ⊢[PRAAx] lt x (pw (num 2) (succ (blog x))) :=
+  .orE (zero_or_succ x) (lt_congr Prf.hyp0.eqSymm (.eqRefl _) (pw_one_le le_one_two _))
+    (lt_blog_of_succ Prf.hyp0)
+
 theorem exp_forward (b P : PTm k) :
     Γ ⊢[PRAAx] succ (succ ((b + b) + P)) ≐ (succ b + succ b) + P := by
   ipra_ring
@@ -57,38 +62,18 @@ theorem exp_forward (b P : PTm k) :
 theorem bits_forward {A₁ A₂ P : PTm k}
     (h : Γ ⊢[PRAAx] le (num 2 * A₂) ((A₁ * A₁) * pw (num 2) P)) :
     Γ ⊢[PRAAx] le (blog A₂) ((blog A₁ + blog A₁) + P) := by
-  refine .orE (zero_or_succ A₂) ?_ ?_
-  · exact le_congr (blog_of_zero Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
-  have hA₂ : ((A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx] A₂ ≐ succ (pred A₂) := Prf.hyp0
-  refine .orE (zero_or_succ A₁) ?_ ?_
-  · -- `A₁ = 0` forces `2·A₂ ≤ 0`, against `A₂ ≥ 1`.
-    have hA₁ : ((A₁ ≐ zero) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx] A₁ ≐ zero := Prf.hyp0
-    have e : ((A₁ ≐ zero) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx]
-        (A₁ * A₁) * pw (num 2) P ≐ zero :=
-      (congrMul ((congrMul hA₁ hA₁).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
-    have hpos : ((A₁ ≐ zero) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx] le (succ zero) (num 2 * A₂) := by
-      have h2 := hA₂.wk (ψ := A₁ ≐ zero)
-      ipra_le 2 * 𝔞 (pred A₂) + 1 with 2 * natEq h2
-    exact le_lt_absurd _ (le_congr (.eqRefl _) e h.wk.wk) hpos
-  · have hA₁ : ((A₁ ≐ succ (pred A₁)) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx] A₁ ≐ succ (pred A₁) :=
-      Prf.hyp0
-    have hU := blog_le_of_succ (hA₂.wk (ψ := A₁ ≐ succ (pred A₁)))
-    have hB := lt_blog_of_succ hA₁
-    have hV : ((A₁ ≐ succ (pred A₁)) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx]
-        le (succ zero) (pw (num 2) P) := pw_one_le le_one_two P
-    have hprem := (h.wk (ψ := A₂ ≐ succ (pred A₂))).wk (ψ := A₁ ≐ succ (pred A₁))
-    have hmain : ((A₁ ≐ succ (pred A₁)) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx]
-        le (succ (pw (num 2) (blog A₂) * num 2))
-          (pw (num 2) (succ (blog A₁)) * pw (num 2) (succ (blog A₁)) * pw (num 2) P) := by
-      ipra_le (2 * 𝔞 A₁ + 2 * sl hB * (𝔞 A₁ + 1) + sl hB ^ 2) * 𝔞 (pw (num 2) P) +
-        sl hV + sl hprem + 2 * sl hU
-    have eL := pw_succ (Γ := (A₁ ≐ succ (pred A₁)) :: (A₂ ≐ succ (pred A₂)) :: Γ) (num 2) (blog A₂)
-    have eR : ((A₁ ≐ succ (pred A₁)) :: (A₂ ≐ succ (pred A₂)) :: Γ) ⊢[PRAAx]
-        pw (num 2) (succ (succ ((blog A₁ + blog A₁) + P))) ≐
-          pw (num 2) (succ (blog A₁)) * pw (num 2) (succ (blog A₁)) * pw (num 2) P :=
-      (congrAp2 powF (exp_forward _ _) (.eqRefl _)).eqTrans
-        ((pw_add _ _ _).eqTrans (congrMul (pw_add _ _ _) (.eqRefl _)))
-    exact Order.le_of_lt_succ (le_of_pw_two_lt_succ (lt_congr eL.eqSymm eR.eqSymm hmain))
+  refine .orE (zero_or_succ A₂) (Common.le_of_eq_zero (blog_of_zero Prf.hyp0)) ?_
+  let Δ : List (Fm PTm k) := (A₂ ≐ succ (pred A₂)) :: Γ
+  have hA₂ : Δ ⊢[PRAAx] A₂ ≐ succ (pred A₂) := Prf.hyp0
+  have hV : Δ ⊢[PRAAx] le (succ zero) (pw (num 2) P) := pw_one_le le_one_two P
+  have hmain := lt_of_le_of_lt (le_trans (mul_le_mul_left (num 2) (blog_le_of_succ hA₂)) h.wk)
+    (Order.mul_lt_mul_right hV (Common.sq_lt_sq (lt_blog_all A₁)))
+  have eL := (pw_succ (Γ := Δ) (num 2) (blog A₂)).eqTrans (mul_comm _ _)
+  have eR : Δ ⊢[PRAAx] pw (num 2) (succ (succ ((blog A₁ + blog A₁) + P))) ≐
+      pw (num 2) (succ (blog A₁)) * pw (num 2) (succ (blog A₁)) * pw (num 2) P :=
+    (congrAp2 powF (exp_forward _ _) (.eqRefl _)).eqTrans
+      ((pw_add _ _ _).eqTrans (congrMul (pw_add _ _ _) (.eqRefl _)))
+  exact Order.le_of_lt_succ (le_of_pw_two_lt_succ (lt_congr eL.eqSymm eR.eqSymm hmain))
 
 /-- `A₁² ≤ A₂·2^P` gives `2 b(A₁) ≤ b(A₂) + P`. -/
 theorem bits_backward {A₁ A₂ P : PTm k}
@@ -96,37 +81,16 @@ theorem bits_backward {A₁ A₂ P : PTm k}
     Γ ⊢[PRAAx] le (blog A₁ + blog A₁) (blog A₂ + P) := by
   refine .orE (zero_or_succ A₁) ?_ ?_
   · have e := blog_of_zero (Γ := (A₁ ≐ zero) :: Γ) Prf.hyp0
-    exact le_congr ((congrAdd e e).eqTrans (zero_add zero)).eqSymm (.eqRefl _) (zero_le _)
-  have hA₁ : ((A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx] A₁ ≐ succ (pred A₁) := Prf.hyp0
-  refine .orE (zero_or_succ A₂) ?_ ?_
-  · -- `A₂ = 0` forces `A₁² ≤ 0`, against `A₁ ≥ 1`.
-    have hA₂ : ((A₂ ≐ zero) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx] A₂ ≐ zero := Prf.hyp0
-    have e : ((A₂ ≐ zero) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx] A₂ * pw (num 2) P ≐ zero :=
-      (congrMul hA₂ (.eqRefl _)).eqTrans (zero_mul _)
-    have hpos : ((A₂ ≐ zero) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx] le (succ zero) (A₁ * A₁) := by
-      have h1 := hA₁.wk (ψ := A₂ ≐ zero)
-      ipra_le 𝔞 (pred A₁) ^ 2 + 2 * 𝔞 (pred A₁) with
-        (𝔞 A₁ + 𝔞 (pred A₁) + 1) * natEq h1
-    exact le_lt_absurd _ (le_congr (.eqRefl _) e h.wk.wk) hpos
-  · have hA₂ : ((A₂ ≐ succ (pred A₂)) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx] A₂ ≐ succ (pred A₂) :=
-      Prf.hyp0
-    have hU := blog_le_of_succ (hA₁.wk (ψ := A₂ ≐ succ (pred A₂)))
-    have hB := lt_blog_of_succ hA₂
-    have hV : ((A₂ ≐ succ (pred A₂)) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx]
-        le (succ zero) (pw (num 2) P) := pw_one_le le_one_two P
-    have hprem := (h.wk (ψ := A₁ ≐ succ (pred A₁))).wk (ψ := A₂ ≐ succ (pred A₂))
-    have hmain : ((A₂ ≐ succ (pred A₂)) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx]
-        le (succ (pw (num 2) (blog A₁) * pw (num 2) (blog A₁)))
-          (pw (num 2) (succ (blog A₂)) * pw (num 2) P) := by
-      ipra_le sl hB * 𝔞 (pw (num 2) P) + sl hV + sl hprem +
-        sl hU * (𝔞 A₁ + 𝔞 (pw (num 2) (blog A₁)))
-    have eL : ((A₂ ≐ succ (pred A₂)) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx]
-        pw (num 2) (blog A₁ + blog A₁) ≐ pw (num 2) (blog A₁) * pw (num 2) (blog A₁) :=
-      pw_add _ _ _
-    have eR : ((A₂ ≐ succ (pred A₂)) :: (A₁ ≐ succ (pred A₁)) :: Γ) ⊢[PRAAx]
-        pw (num 2) (succ (blog A₂ + P)) ≐ pw (num 2) (succ (blog A₂)) * pw (num 2) P :=
-      (congrAp2 powF (succ_add _ _).eqSymm (.eqRefl _)).eqTrans (pw_add _ _ _)
-    exact le_of_pw_two_lt_succ (lt_congr eL.eqSymm eR.eqSymm hmain)
+    exact Common.le_of_eq_zero ((congrAdd e e).eqTrans (zero_add zero))
+  let Δ : List (Fm PTm k) := (A₁ ≐ succ (pred A₁)) :: Γ
+  have hA₁ : Δ ⊢[PRAAx] A₁ ≐ succ (pred A₁) := Prf.hyp0
+  have hU := blog_le_of_succ hA₁
+  have hV : Δ ⊢[PRAAx] le (succ zero) (pw (num 2) P) := pw_one_le le_one_two P
+  have hmain := lt_of_le_of_lt (le_trans (Common.mul_le_mul hU hU) h.wk)
+    (Order.mul_lt_mul_right hV (lt_blog_all A₂))
+  have eR : Δ ⊢[PRAAx] pw (num 2) (succ (blog A₂ + P)) ≐ pw (num 2) (succ (blog A₂)) * pw (num 2) P :=
+    (congrAp2 powF (succ_add _ _).eqSymm (.eqRefl _)).eqTrans (pw_add _ _ _)
+  exact le_of_pw_two_lt_succ (lt_congr (pw_add _ _ _).eqSymm eR.eqSymm hmain)
 
 /-! ## The literal products under the two binders -/
 
