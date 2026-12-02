@@ -231,8 +231,7 @@ theorem etl_ring_b (B T A : PTm d) : Γ ⊢[PRAAx] (B + T) + A ≐ T + (A + B) :
 private theorem etl_unit_factor (n p U : PTm d) (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) {c : PTm d}
     (hc : Γ ⊢[PRAAx] c ≐ eqb (gcd (rem n p) p) (succ zero) * U) :
     Γ ⊢[PRAAx] c ≐ eqb (gcd n p) (succ zero) * c :=
-  hc.eqTrans ((et_bit_idem (gcd (rem n p) p) (succ zero) U).eqTrans
-    (congrMul (Common.congrEqb (Multiplicative.gcd_rem hp1 n) (.eqRefl _)) hc.eqSymm))
+  et_absorb_bit hc (Common.congrEqb (Multiplicative.gcd_rem hp1 n).eqSymm (.eqRefl _))
 
 /-- `quadP` carries its unit factor: `χp(n mod p) = [gcd(n, p) = 1] · χp(n mod p)` (`p ≥ 1`). -/
 theorem etl_quadP_unit (n p : PTm d) (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :

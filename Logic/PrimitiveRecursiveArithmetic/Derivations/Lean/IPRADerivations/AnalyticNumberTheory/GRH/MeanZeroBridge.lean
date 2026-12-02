@@ -31,7 +31,8 @@ evaluator's eigenvalue at both.
      `quadP(c mod d, d) · prinP(c mod Q, Q)` and `quadM(c mod d, d) · prinP(c mod Q, Q)` (`mzb_twistP_at`,
      `mzb_twistM_at`, through `rcc_readP`/`rcc_readM`/`rcc_lift_read`); such a product vanishes unless
      `gcd(c mod d, d) = gcd(c mod Q, Q) = 1`, and then `gcd(c, d Q) = 1` (`Multiplicative.cop_both`,
-     `Multiplicative.gcd_rem`), so `S(c, d Q) = 1` (`mzb_gate`, `mzb_absorb_of`).
+     `Multiplicative.gcd_rem`). The twist carries this bit as a factor (`rcc_principal_factor`),
+     so it absorbs `S(c, d Q)` by idempotence.
    * `twist_sum` (`twist_sumP`, `twist_sumM`): `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`
      and the same with `quadM`. The product `F(c mod d, d) · prinP(c mod Q, Q)` is the row sum
      `Σ_{g<Q} cell(c, g)` of the cell `twCellB F` (`cell(c, g) = twistB F (c, ⟨⟨Q, d⟩, ⟨g, d⟩⟩) · prinP(g, Q)`,
@@ -81,13 +82,13 @@ theorem unit_absorb (χ : PTm 2) {q t : PTm k}
 theorem mzb_quadP_unit (c p : PTm k) :
     Γ ⊢[PRAAx] inst2 quadP c p ≐ inst2 gaUnitB c p * inst2 quadP c p := by
   rw [inst2_quadP]
-  exact (et_bit_idem _ _ _).eqTrans (congrMul (et_unit_at c p).eqSymm (.eqRefl _))
+  exact et_absorb_bit (.eqRefl _) (et_unit_at c p)
 
 /-- `χm(c) = S(c, p) · χm(c)`. -/
 theorem mzb_quadM_unit (c p : PTm k) :
     Γ ⊢[PRAAx] inst2 quadM c p ≐ inst2 gaUnitB c p * inst2 quadM c p := by
   rw [inst2_quadM]
-  exact (et_bit_idem _ _ _).eqTrans (congrMul (et_unit_at c p).eqSymm (.eqRefl _))
+  exact et_absorb_bit (.eqRefl _) (et_unit_at c p)
 
 /-- Target 2, positive part, in the shape of `unit_absorb`'s hypothesis (`q = t = p`). -/
 theorem quad_unit_factorP (p : PTm k) :
@@ -201,15 +202,8 @@ theorem mzb_gate (F : PTm 2) {c d Q : PTm k} (hd : Γ ⊢[PRAAx] d ≐ succ (pre
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hF : Γ ⊢[PRAAx] inst2 F (rem c d) d ≐ inst2 gaUnitB (rem c d) d * inst2 F (rem c d) d) :
     Γ ⊢[PRAAx] (inst2 F (rem c d) d * inst2 prinP (rem c Q) Q ≐ zero) ⋎ (gcd c (d * Q) ≐ succ zero) := by
-  have ed := (et_unit_at (Γ := Γ) (rem c d) d).eqTrans
-    (Common.congrEqb (AnalyticNumberTheory.Multiplicative.gcd_rem hd c) (.eqRefl _))
-  have eQ := rcc_prin_rem c (Common.one_le_of_pos hQ)
-  have eF := hF.eqTrans (congrMul ed (.eqRefl _))
-  have eu := AnalyticNumberTheory.Multiplicative.cop_split hd hQ c
-  have e : Γ ⊢[PRAAx] inst2 F (rem c d) d * inst2 prinP (rem c Q) Q ≐
-      eqb (gcd c (d * Q)) one * inst2 F (rem c d) d := by
-    ipra_lc 𝔞 (inst2 prinP (rem c Q) Q) * natEq eF +
-      𝔞 (eqb (gcd c d) one) * 𝔞 (inst2 F (rem c d) d) * natEq eQ + 𝔞 (inst2 F (rem c d) d) * natEq eu
+  have e := rcc_principal_factor hd hQ
+    (hF.eqTrans (congrMul (et_unit_at (rem c d) d) (.eqRefl _)))
   refine .orE (Common.eqb_zero_or_one (gcd c (d * Q)) one) ?_ ?_
   · exact .orI₁ (e.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))
   · exact .orI₂ (Common.eq_of_eqb Prf.hyp0)
@@ -219,7 +213,8 @@ private theorem mzb_twisted_part_unit (F : PTm 2) {T c d Q : PTm k}
     (e : Γ ⊢[PRAAx] T ≐ inst2 F (rem c d) d * inst2 prinP (rem c Q) Q)
     (hF : Γ ⊢[PRAAx] inst2 F (rem c d) d ≐ inst2 gaUnitB (rem c d) d * inst2 F (rem c d) d) :
     Γ ⊢[PRAAx] T ≐ inst2 gaUnitB c (d * Q) * T :=
-  mzb_absorb_of (.orE (mzb_gate F hd hQ hF) (.orI₁ (e.wk.eqTrans Prf.hyp0)) (.orI₂ Prf.hyp0))
+  et_absorb_bit (e.eqTrans (rcc_principal_factor hd hQ
+    (hF.eqTrans (congrMul (et_unit_at (rem c d) d) (.eqRefl _))))) (et_unit_at c (d * Q))
 
 /-- `twistP(c) = S(c, d Q) · twistP(c)` for `d, Q ≥ 1`. -/
 theorem mzb_twistP_unit {c d Q : PTm k} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :

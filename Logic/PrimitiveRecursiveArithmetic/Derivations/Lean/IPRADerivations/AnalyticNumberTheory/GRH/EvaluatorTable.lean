@@ -296,6 +296,11 @@ theorem et_bit_sq (a b : PTm k) : Γ ⊢[PRAAx] eqb a b * eqb a b ≐ eqb a b :=
 theorem et_bit_idem (a b X : PTm k) : Γ ⊢[PRAAx] eqb a b * X ≐ eqb a b * (eqb a b * X) :=
   (congrMul (et_bit_sq a b).eqSymm (.eqRefl X)).eqTrans (mul_assoc _ _ _)
 
+/-- A term carrying an equality bit as a factor absorbs any reading of that bit. -/
+theorem et_absorb_bit {a b T U S : PTm k} (hT : Γ ⊢[PRAAx] T ≐ eqb a b * U)
+    (hS : Γ ⊢[PRAAx] S ≐ eqb a b) : Γ ⊢[PRAAx] T ≐ S * T :=
+  hT.eqTrans ((et_bit_idem a b U).eqTrans (congrMul hS.eqSymm hT.eqSymm))
+
 /-- `S(c)² = S(c)`. -/
 theorem et_unit_sq (c q : PTm k) : Γ ⊢[PRAAx] inst2 gaUnitB c q * inst2 gaUnitB c q ≐ inst2 gaUnitB c q :=
   (congrMul (et_unit_at c q) (et_unit_at c q)).eqTrans ((et_bit_sq (gcd c q) (succ zero)).eqTrans (et_unit_at c q).eqSymm)
@@ -432,8 +437,7 @@ theorem et_unit_mul (W : PTm 2) {c n q y : PTm k} (hq : Γ ⊢[PRAAx] le (succ z
         (Multiplicative.gcd_rem (Common.pos_of_one_le hq).wk (succ n))
     have hS : Δ ⊢[PRAAx] inst2 gaUnitB c q ≐ eqb (gcd (succ n) q) (succ zero) :=
       (et_unit_at c q).eqTrans (Common.congrEqb hg (.eqRefl _))
-    exact (et_bit_idem (gcd (succ n) q) (succ zero) (eqb (rem (succ n) q) c * inst2 W (succ n) y)).eqTrans
-      (congrMul hS.eqSymm (.eqRefl _))
+    exact et_absorb_bit (.eqRefl _) hS
   · let Δ : List (Fm PTm k) := neg (rem (succ n) q ≐ c) :: Γ
     have hE : Δ ⊢[PRAAx] eqb (rem (succ n) q) c ≐ zero := eqb_of_ne Prf.hyp0
     have h0 : Δ ⊢[PRAAx] eqb (gcd (succ n) q) (succ zero) * (eqb (rem (succ n) q) c * inst2 W (succ n) y) ≐

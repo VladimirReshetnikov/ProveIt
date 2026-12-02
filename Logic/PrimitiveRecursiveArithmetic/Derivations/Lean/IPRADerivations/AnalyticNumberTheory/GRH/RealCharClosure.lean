@@ -484,6 +484,18 @@ theorem rcc_prin_rem (c : PTm k) {Q : PTm k} (hQ : Γ ⊢[PRAAx] le (succ zero) 
   rw [inst2_prinP]
   exact Common.congrEqb (AnalyticNumberTheory.Multiplicative.gcd_rem (Common.pos_of_one_le hQ) c) (.eqRefl _)
 
+/-- A value supported on units modulo `d` acquires the unit bit modulo `d Q` after the principal twist. -/
+theorem rcc_principal_factor {A c d Q : PTm k} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
+    (hA : Γ ⊢[PRAAx] A ≐ eqb (gcd (rem c d) d) one * A) :
+    Γ ⊢[PRAAx] A * inst2 prinP (rem c Q) Q ≐ eqb (gcd c (d * Q)) one * A := by
+  have ed := Common.congrEqb (AnalyticNumberTheory.Multiplicative.gcd_rem hd c) (.eqRefl one)
+  have eA := hA.eqTrans (congrMul ed (.eqRefl _))
+  have eQ := rcc_prin_rem c (Common.one_le_of_pos hQ)
+  have eu := AnalyticNumberTheory.Multiplicative.cop_split hd hQ c
+  refine (congrMul eA eQ).eqTrans (.eqTrans ?_ (congrMul eu (.eqRefl _)))
+  exact (mul_assoc _ _ _).eqTrans ((congrMul (.eqRefl _) (mul_comm _ _)).eqTrans (mul_assoc _ _ _).eqSymm)
+
 /-- The negative part of the principal character vanishes after lifting. -/
 theorem rcc_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero := by
   refine (rcc_lift_read prinM c Q Q).eqTrans ?_
