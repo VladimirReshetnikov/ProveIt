@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 160 research packages as delivered, one
+- [`packages/`](packages/) holds 170 research packages as delivered, one
   directory per package. Each was a `.zip` archive. The archive's single
   top-level wrapper directory, where it had one, was dropped, and nothing else
   was changed except that checksum lists were removed. A package usually holds
@@ -34,23 +34,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1169 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1248 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1117 results have a proof in their paper.
-- 3 are cited in their paper without a proof there.
-- 49 are imported inputs: published or upstream results that a package
+- 1192 results have a proof in their paper.
+- 4 are cited in their paper without a proof there.
+- 52 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (919 results). The other 201 results
+statement or names its label (980 results). The other 216 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 144 of them. A
+uses one of the package's imported inputs, and it did for 158 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -97,10 +97,12 @@ authoritative rendering.
 | [bipartite_tempering_research](RESULTS.md#bipartite_tempering_research) | Uniform entropy barriers for graph-pattern penalties — A bipartite first-order transition that survives replica exchange | 9 |
 | [boolean_cube_variance](RESULTS.md#boolean_cube_variance) | Prescribing Hamming weights in Boolean cube cells | 3 |
 | [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
+| [coarsening_barrier](RESULTS.md#coarsening_barrier) | A sharp coarsening barrier in the asymptotic spectrum of tensors — Discrete transport, a lattice–continuum phase transition, and growing-order blindness of exact local restrictions | 6 |
 | [coarsening_spectrum_research](RESULTS.md#coarsening_spectrum_research) | Coarsening-invisible obstructions to asymptotic tensor conversion — A determinantal construction, a nonpolyhedral order cone, and finite-test impossibility over every field | 5 |
 | [coin_degree_research](RESULTS.md#coin_degree_research) | Beyond the square-root barrier: exact-degree coin discrimination and noise-resistant Boolean renormalization | 4 |
 | [common_discriminant_research](RESULTS.md#common_discriminant_research) | Common fundamental discriminants from three independent elliptic points and nonabelian unramified towers | 4 |
 | [common_divisor_exponents](RESULTS.md#common_divisor_exponents) | The three-to-four transition for common divisor exponents — Exact dimensions of intersections of Poisson–Dirichlet subsum sets, and arithmetic limit theorems | 4 |
+| [complex_temperature_singularities](RESULTS.md#complex_temperature_singularities) | Programmable complex-temperature singularities in computable polynomial oscillator systems — Exact effective classification, smooth Hagedorn boundaries, and second-jump analytic continuation | 3 |
 | [connected_counting_research](RESULTS.md#connected_counting_research) | Subexponential Relative Counting of Connected Vertex Sets — Modular cancellation, multiaffine fingerprints, and sparse hash buckets | 6 |
 | [consequences_package](RESULTS.md#consequences_package) | The congruent number problem after the low-corank Birch–Swinnerton-Dyer theorems / Queneau numbers, perfect shuffles, cyclic numbers and all-one polynomials: four infinitude statements from Artin's conjecture | 9 |
 | [critical_stick_intersections](RESULTS.md#critical_stick_intersections) | Critical intersections of random stick sums — A complete boundary theorem, common divisor exponents, and rare macroscopic coincidences in random permutations | 13 |
@@ -133,6 +135,7 @@ authoritative rendering.
 | [generic_information_law](RESULTS.md#generic_information_law) | Optimal Generic Information from Discrete Logarithms — A Poisson–Dirichlet law at random primes | 11 |
 | [geometric_sdp_lower_bounds](RESULTS.md#geometric_sdp_lower_bounds) | Exponential SDP lower bounds for matching on a line and a one-unit transition for Euclidean TSP | 5 |
 | [gram_and_transport_research_2026-11-30](RESULTS.md#gram_and_transport_research_2026-11-30) | Recovering every integral Gram realization — Quantum algorithms at small determinant and codimension / Sharp truncation growth for simultaneous Euclidean couplings | 8 |
+| [hadamard_rank_allocation](RESULTS.md#hadamard_rank_allocation) | The exact Hadamard rank-budget frontier — A solution of the restricted-cut hierarchy for dyadic tensor products | 10 |
 | [hagedorn_threshold_research](RESULTS.md#hagedorn_threshold_research) | A second-jump Hagedorn temperature in a fixed polynomial oscillator system — Exact realization, effective compactness, and the arithmetical hierarchy of thermal convergence | 12 |
 | [hidden_common_noise_research](RESULTS.md#hidden_common_noise_research) | Sharp One-Bit Information Bounds for Hidden Common Noise — Convex entropy radii, equality cases, and fractional resampling | 7 |
 | [hurwitz_dessin_undecidability](RESULTS.md#hurwitz_dessin_undecidability) | Undecidable Factorization Lattices of Uniform Hurwitz Dessins — A fixed genus-fourteen base, an exact monodromy lift, and halting-complete degree and genus bounds | 6 |
@@ -148,6 +151,7 @@ authoritative rendering.
 | [matching_channel_research](RESULTS.md#matching_channel_research) | Vanishing-information channels with exponentially large exact quantum message dimension — A matching-cut construction, a fractional-matching capacity law, and a sharp noise scale on high-girth cubic graphs | 5 |
 | [mathematical_research_notes](RESULTS.md#mathematical_research_notes) | Infinitely many integral points on smooth quartics and orbit intersections with Veronese varieties / A degree-three threshold for connected correlations of stationary Gaussian squares / Which splitting laws are independent of Lucas ranks? / The exponent of many-color Ramsey multiplicity | 12 |
 | [minimax_bosonic_networks_2026-12-01](RESULTS.md#minimax_bosonic_networks_2026-12-01) | Exact Minimax Entropy and Correlation in Passive Bosonic Networks — Thermal saddle points, majorization design, and a quantitative advantage of phase control | 13 |
+| [model_checking_tropical_shapley_apsp_2026-12-01](RESULTS.md#model_checking_tropical_shapley_apsp_2026-12-01) | Model checking, max-plus systems, Shapley games and shortest paths below $`n^{5/2}`$ — Consequences of catalogued algorithmic theorems from three sources | 13 |
 | [multiquadratic_rank_patterns](RESULTS.md#multiquadratic_rank_patterns) | A sharp classification of minimal elliptic-curve rank patterns in real multiquadratic extensions — Boolean cubic rigidity, simultaneous realization, and full BSD in every subfield | 5 |
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
 | [nearly_euclidean_hyperbolicity](RESULTS.md#nearly_euclidean_hyperbolicity) | Nearly Euclidean hyperbolicity cones without semidefinite lifts — A fixed-degree, centrally symmetric, uniformly convex strengthening of the claimed counterexample to the Projected Lax Conjecture | 7 |
@@ -195,12 +199,14 @@ authoritative rendering.
 | [rational_lines_undecidability](RESULTS.md#rational_lines_undecidability) | Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement | 4 |
 | [rational_point_universality](RESULTS.md#rational_point_universality) | Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces — Degree eight, contractible real locus, and integral points everywhere locally | 5 |
 | [rational_point_universality_2](RESULTS.md#rational_point_universality_2) | Effective universality of rational and integral points on smooth affine schemes with everywhere good reduction | 9 |
+| [rational_product_ground_states](RESULTS.md#rational_product_ground_states) | Undecidable rational product ground states on planar subcubic quantum systems — Fixed seven-dimensional sites, a finite projector alphabet, and exact local–global separation | 5 |
 | [rational_team_games](RESULTS.md#rational_team_games) | Undecidable Rational Symmetric Equilibria in Four-Player Team Games — Full support, near-uniformity, explicit real equilibria, and fractal rational loci | 5 |
 | [reconstruction_and_bath_research_2026-12-01](RESULTS.md#reconstruction_and_bath_research_2026-12-01) | Gamma universality and infinite mean observation cost in disordered tree reconstruction — A weak-disorder theorem for four-state broadcasting / A sharp correlation threshold for communication through thermal qubit baths | 7 |
 | [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
 | [renewal_and_convexity_2026-12-01](RESULTS.md#renewal_and_convexity_2026-12-01) | Sharp information stability for the even $`L_p`$ Minkowski problem — Exact nonlinear moduli, entropy contraction, and near-disk extremizers / A Common Renewal Clock for Overlapping Random Series — Logarithmic errors, Gaussian fluctuations, and exact moment exponents with applications to divisors of prime predecessors | 11 |
 | [repeated_prime_splitting](RESULTS.md#repeated_prime_splitting) | A Gaussian–Gumbel transition in repeated prime splitting — Two-scale arithmetic extreme values and a strong rare-pattern reduction | 4 |
 | [research_theorems_2026-11-30](RESULTS.md#research_theorems_2026-11-30) | Integer Structure Makes Gaussian Causality Identifiable — Exact polynomial-time discovery, lattice unmixing, and a sharp stability gap / Computably Enumerable Degrees in Finite-Mode Thermal Equilibrium — A degree-seven polynomial realization with a fixed vacuum, fixed energy levels, and unit spectral gap | 14 |
+| [restricted_crossing_research](RESULTS.md#restricted_crossing_research) | Restricted transversal decompositions of identity tensors — A sharp missing-cut theorem, rank-budget tradeoffs, and fusion laws | 8 |
 | [schur_photon_complexity](RESULTS.md#schur_photon_complexity) | Symmetry, entanglement depth, and the cost of a photon coincidence | 14 |
 | [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
@@ -225,8 +231,11 @@ authoritative rendering.
 | [stark-cm-class-numbers](RESULTS.md#stark-cm-class-numbers) | Stark's class number conjecture for CM fields from a zero-free half-plane, with explicit bounds | 11 |
 | [submodular_flow_research](RESULTS.md#submodular_flow_research) | Approximate counting and sampling of optimal integral submodular flows — Binary capacities, convex costs, and a two-constraint hardness boundary | 6 |
 | [subquadratic_determinant_ilp_2026-12-01](RESULTS.md#subquadratic_determinant_ilp_2026-12-01) | Subquadratic determinant dependence in integer programming — An exact convolution transfer through short lattice quotients | 4 |
+| [switched_wire_hierarchy](RESULTS.md#switched_wire_hierarchy) | A sharp hierarchy of multipartite tensor conversion tests — Extremal coarsenings, linear separations, and an exact entropy crossover for switched wires | 4 |
 | [symplectic_periodic_points_research](RESULTS.md#symplectic_periodic_points_research) | The quadratic threshold for rational periodic points — Undecidability in reversible symplectic dynamics with a spherical nonwandering set | 10 |
+| [tensor_coarsening_hierarchy_2026-12-01](RESULTS.md#tensor_coarsening_hierarchy_2026-12-01) | A quantitative hierarchy for multipartite tensor conversion — Exact conversions after every grouping into a prescribed number of parties, with growing global cost and a sharp geometric obstruction | 10 |
 | [tensor_dimension_hierarchies](RESULTS.md#tensor_dimension_hierarchies) | Dimension hierarchies for tensor conversion — Arbitrarily strong obstructions invisible to bounded coalitions and Euclidean tests, and exact wire-conversion rates | 6 |
+| [tensor_geometry_results_2026-12-01](RESULTS.md#tensor_geometry_results_2026-12-01) | An obstruction invisible to every growing-party coarsening — A sharp quantitative hierarchy for exact tensor conversion / Cyclic tensor conversion: planar optimization and sharp leading rates | 11 |
 | [tensor_order_universality](RESULTS.md#tensor_order_universality) | Universal asymptotic tensor orders invisible under every proper grouping — An application of Euclidean spectral prices | 4 |
 | [tensor_rank_allocation_2026-12-01](RESULTS.md#tensor_rank_allocation_2026-12-01) | Sharp allocation laws for partial-transpose rank — Exact constrained frontiers, a Perron eigenvalue obstruction, and the limits of a two-stage construction | 4 |
 | [tensor_spectrum_conversion_gap](RESULTS.md#tensor_spectrum_conversion_gap) | An unbounded gap beyond non-crossing tensor spectra — Sharp-order multipartite conversion costs invisible to every tripartite coarsening | 5 |
@@ -241,6 +250,7 @@ authoritative rendering.
 | [undecidable_polynomial_inversion](RESULTS.md#undecidable_polynomial_inversion) | Undecidable inversion of injective birational polynomial maps — Degree-five nonnegative self-maps, degree-three signed maps, and universal scalar polynomial injections | 6 |
 | [universal_arithmetic_tower](RESULTS.md#universal_arithmetic_tower) | A universal multiquadratic tower with exact rank growth and persistent BSD defects — Simultaneous low-rank character components, effective Northcott bounds, and real/CM subfields | 3 |
 | [universal_multiquadratic_tower](RESULTS.md#universal_multiquadratic_tower) | A universal multiquadratic tower with exact half-degree elliptic rank growth, Northcott property, and eventual BSD control | 1 |
+| [universal_tensor_sources](RESULTS.md#universal_tensor_sources) | Universal under Every Coarse View — Quantitative obstructions to tensor conversion, an exact spectral optimum, and the size of universal matching libraries | 9 |
 | [weak_repulsion_torus_2026-11-30](RESULTS.md#weak_repulsion_torus_2026-11-30) | Weak repulsion contracts the tube phase — A global transition theorem on the cubic three-torus | 7 |
 | [weighted_counting_transfer](RESULTS.md#weighted_counting_transfer) | Exact weighted counting without a weight-bit blowup — Digit-sum compilation, dense hard constraints, and postselected quantum simulation | 5 |
 | [weighted_range_quantile_research](RESULTS.md#weighted_range_quantile_research) | Exact All-Pairs Orthogonal Path Queries and Bottleneck Quantiles from Rectangular Matrix Multiplication | 4 |
