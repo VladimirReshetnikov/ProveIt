@@ -25,7 +25,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi quo_eq)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.GoldbachPhi (phi_prime)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
@@ -133,9 +133,7 @@ theorem scale_pt {p a k z : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hpa : Γ ⊢[PR
         phi_quo hpk.wk hkz.wk.wk
       have e2 : D ⊢[PRAAx] phi (p * k) ≐ phi p * phi k := phi_mul_at hp1.wk.wk hk.wk hc
       have e3 : D ⊢[PRAAx] phi p ≐ pred p := phi_p_alg (phi_prime hp.wk.wk) hp1.wk.wk
-      have hphk : D ⊢[PRAAx] phi k ≐ succ (pred (phi k)) := Order.phi_pos hk.wk
-      have q : D ⊢[PRAAx] quo (fact z) (phi k) ≐ pred p * quo (fact z) (phi (p * k)) :=
-        quo_eq hphk (fact_alg e1 e2 e3) (zero_lt' hphk)
+      have q := Division.quo_eq_mul (Order.phi_pos hk.wk) ((fact_alg e1 e2 e3).eqTrans (add_zero _))
       exact (congrMul (.eqRefl _) (gt_dvd hpk.wk hpka)).eqTrans (q.eqSymm.eqTrans (gt_dvd hk.wk hka).eqSymm)
     · let D : List (Fm PTm n) := neg (rem a k ≐ zero) :: C
       have hn : D ⊢[PRAAx] neg (dvd k a) := Prf.hyp0

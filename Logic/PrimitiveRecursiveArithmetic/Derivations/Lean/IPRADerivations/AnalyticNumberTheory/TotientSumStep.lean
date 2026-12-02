@@ -128,23 +128,15 @@ theorem W_scale {p a z t : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAA
     Γ ⊢[PRAAx] Gs a z (succ (quo t p)) ≐ pred p * Ws p a z t := by
   have hp' := prime_shift hp
   have hc' := shift_cop hc
-  have htz' := shift_le' htz
   refine sum_scale GtB HB (succ (quo t p)) (pred p) (par p a z) (pairT a z) (.allI (.impI ?_))
   simp only [shift_pairT]
-  have sp : Syn.shift (pred p) = pred (Syn.shift p) := by simp [Syn.shift]
-  have sq : Syn.shift (succ (quo t p)) = succ (quo (Syn.shift t) (Syn.shift p)) := by simp [Syn.shift]
-  rw [sp]
-  let C : List (Fm PTm (n + 1)) :=
-    lt (var 0) (Syn.shift (succ (quo t p))) :: Γ.map Fm.shift
-  have hlt : C ⊢[PRAAx] lt (var 0) (succ (quo (Syn.shift t) (Syn.shift p))) := by
-    have h0 : C ⊢[PRAAx] lt (var 0) (Syn.shift (succ (quo t p))) := Prf.hyp0
-    rw [sq] at h0
-    exact h0
-  have hk : C ⊢[PRAAx] le (var 0) (quo (Syn.shift t) (Syn.shift p)) :=
-    Order.le_of_lt_succ hlt
-  have hp1' : C ⊢[PRAAx] Syn.shift p ≐ succ (pred (Syn.shift p)) := p_pos (prime_two hp'.wk)
-  have hpk : C ⊢[PRAAx] le (Syn.shift p * var 0) (Syn.shift z) :=
-    le_trans (mul_le_of_le_quo hp1' hk) htz'.wk
+  rw [show Syn.shift (pred p) = pred (Syn.shift p) by simp [Syn.shift]]
+  let C : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift (succ (quo t p))) :: Γ.map Fm.shift
+  have hk : C ⊢[PRAAx] le (var 0) (quo (Syn.shift t) (Syn.shift p)) := by
+    apply Order.le_of_lt_succ
+    rw [← show Syn.shift (succ (quo t p)) = succ (quo (Syn.shift t) (Syn.shift p)) by simp [Syn.shift]]
+    exact Prf.hyp0
+  have hpk := le_trans (mul_le_of_le_quo (p_pos (prime_two hp'.wk)) hk) (shift_le' htz).wk
   exact (Gt_at _ _ _).eqTrans
     ((scale_pt hp'.wk (ndvd_of_cop hp'.wk hc'.wk) hpk).eqSymm.eqTrans (congrMul (.eqRefl _) (H_at _ _ _ _).eqSymm))
 
