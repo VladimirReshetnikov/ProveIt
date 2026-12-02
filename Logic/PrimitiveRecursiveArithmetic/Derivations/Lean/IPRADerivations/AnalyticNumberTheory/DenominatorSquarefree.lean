@@ -24,20 +24,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.DenominatorSquarefree
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l sq sqB inst2_sq om muP
   muN)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE XE inst2_XE val_PE)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightValues (YP YN YP_at YN_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (le_zero_of)
-open LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep (gt gt_zero gt_ndvd gt_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.TotientTermStep (gt gt_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep (Gs GtB Gt_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorRange (P3 P3_z)
-open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus (Aq Aq_pos Aq_zero AqAppendsPrime Aq_step_cases)
+open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus (Aq Aq_pos Aq_zero AqAppendsPrime Aq_step_cases val_Aq_at_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorSmooth (sum_le2 Hq Hq_le_G)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
@@ -88,11 +88,8 @@ theorem ones_alg : Γ ⊢[PRAAx] ((one : PTm n) * one) * one ≐ one := by ipra_
 /-- `v_p(A_q(z)) ≤ 1` for a prime `p`. -/
 theorem val_Aq_le {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (z q : PTm n) :
     Γ ⊢[PRAAx] le (val p (Aq z q)) one := by
-  have e := val_PE hp totBody (succ z) q
-  rw [inst2_XE, inst2_tot] at e
-  exact le_congr e.eqSymm ones_alg
-    (le_mul_mono (le_mul_mono (le_congr (isP_of_prime hp).eqSymm (.eqRefl _) (le_refl one)) (eqb_le_one _ _))
-      (sg_le1 _))
+  exact le_congr (val_Aq_at_prime hp z q).eqSymm (one_mul _)
+    (le_mul_mono (eqb_le_one _ _) (sg_le1 _))
 
 theorem shift_dvd_Aq {d z q : PTm n} (h : Γ ⊢[PRAAx] dvd d (Aq z q)) :
     Γ.map Fm.shift ⊢[PRAAx] dvd (Syn.shift d) (Aq (Syn.shift z) (Syn.shift q)) := by
@@ -115,9 +112,9 @@ theorem sq_zero_of_dvd {d z q : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
 /-- For `r < 2`: `[r = 0] + [r = 1] = 1`. -/
 theorem bit_sum {r : PTm n} (h : Γ ⊢[PRAAx] lt r two) : Γ ⊢[PRAAx] eqb r zero + eqb r one ≐ one := by
   refine .orE (lt_succ_cases h) ?_ ?_
-  · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := Γ) (φ := lt r one))) (lt_zero_absurd _ Prf.hyp0) ?_
-    have h0 : ((r ≐ zero) :: lt r one :: Γ) ⊢[PRAAx] r ≐ zero := Prf.hyp0
-    exact (congrAdd (eqb_of_eq h0) (eqb_zero_of_lt Prf.hyp1)).eqTrans (add_zero one)
+  · have hr : (lt r one :: Γ) ⊢[PRAAx] lt r one := Prf.hyp0
+    have h0 := le_antisymm (Order.le_of_lt_succ hr) (zero_le _)
+    exact (congrAdd (eqb_of_eq h0) (eqb_zero_of_lt hr)).eqTrans (add_zero one)
   · have h1 : ((r ≐ one) :: Γ) ⊢[PRAAx] r ≐ one := Prf.hyp0
     have l : ((r ≐ one) :: Γ) ⊢[PRAAx] lt zero r := lt_congr (.eqRefl _) h1.eqSymm (le_refl one)
     exact (congrAdd (eqb_zero_of_gt l) (eqb_of_eq h1)).eqTrans (zero_add one)
@@ -142,22 +139,19 @@ theorem rhs_alg {c s mP mN Q' Q : PTm n} (hc : Γ ⊢[PRAAx] c ≐ one) (hs : Γ
 theorem term_le {q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (a z d : PTm n) :
     Γ ⊢[PRAAx] le (gt (Aq z q) (fact z) d) (inst2 YP d (P3 q a z) + inst2 YN d (P3 q a z)) := by
   rw [YP_at, YN_at]
-  refine .orE (zero_or_succ d) ?_ ?_
-  · exact le_zero_of (gt_zero Prf.hyp0)
-  · let C : List (Fm PTm n) := (d ≐ succ (pred d)) :: Γ
-    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    refine .orE (eq_or_ne (rem (Aq z q) d) zero) ?_ ?_
-    · let D : List (Fm PTm n) := (rem (Aq z q) d ≐ zero) :: C
-      have h : D ⊢[PRAAx] dvd d (Aq z q) := Prf.hyp0
-      have hc := cop_of_dvd hq.wk.wk hd.wk h
-      have cb : D ⊢[PRAAx] eqb (gcd d (fstT (P3 q a z))) one ≐ one :=
-        eqb_of_eq ((congrGcd (.eqRefl _) (fst_pair _ _)).eqTrans hc)
-      have hQ : D ⊢[PRAAx] quo (fact (sndT (sndT (P3 q a z)))) (phi d) ≐ quo (fact z) (phi d) :=
-        congrAp2 quoF (congrAp2 factF (P3_z q a z) (.eqRefl _)) (.eqRefl _)
-      have ms := mu_sum_one (sq_zero_of_dvd hd.wk h)
-      exact le_congr (gt_dvd hd.wk h).eqSymm
-        (rhs_alg cb ((congrSg hd.wk).eqTrans (sg_succ _)) ms hQ).eqSymm (le_refl _)
-    · exact le_zero_of (gt_ndvd Prf.hyp0)
+  refine DivisorCases.divisor_orE (d := d) (N := Aq z q) ?_ ?_
+  · exact le_zero_of ((mul_assoc _ _ _).eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))
+  · let D : List (Fm PTm n) := (rem (Aq z q) d ≐ zero) :: (d ≐ succ (pred d)) :: Γ
+    have hd : D ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp1
+    have h : D ⊢[PRAAx] dvd d (Aq z q) := Prf.hyp0
+    have hc := cop_of_dvd hq.wk.wk hd h
+    have cb : D ⊢[PRAAx] eqb (gcd d (fstT (P3 q a z))) one ≐ one :=
+      eqb_of_eq ((congrGcd (.eqRefl _) (fst_pair _ _)).eqTrans hc)
+    have hQ : D ⊢[PRAAx] quo (fact (sndT (sndT (P3 q a z)))) (phi d) ≐ quo (fact z) (phi d) :=
+      congrAp2 quoF (congrAp2 factF (P3_z q a z) (.eqRefl _)) (.eqRefl _)
+    have ms := mu_sum_one (sq_zero_of_dvd hd h)
+    exact le_congr (gt_dvd hd h).eqSymm
+      (rhs_alg cb ((congrSg hd).eqTrans (sg_succ _)) ms hQ).eqSymm (le_refl _)
 
 /-- **`∑_{d ≤ z} [d ∣ A_q(z)] ⌊z!/φ(d)⌋ ≤ z! G_q(z)`**. -/
 theorem Gs_le_Asum {q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (a z : PTm n) :

@@ -37,14 +37,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Cancel a factor `p ≥ 1` in an inequality. -/
 theorem le_of_mul_le {p X Y : PTm n} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p))
-    (h : Γ ⊢[PRAAx] le (p * X) (p * Y)) : Γ ⊢[PRAAx] le X Y := by
-  refine .orE (lt_or_le Y X) ?_ Prf.hyp0
-  have hlt : (lt Y X :: Γ) ⊢[PRAAx] le (succ Y) X := Prf.hyp0
-  have h' := h.wk (ψ := lt Y X)
-  have e := natEq (hp1.wk (ψ := lt Y X))
-  have bad : (lt Y X :: Γ) ⊢[PRAAx] le one zero := by
-    ipra_le 𝔞 p * sl hlt + sl h' + 𝔞 (pred p) with e
-  exact lt_zero_absurd _ bad
+    (h : Γ ⊢[PRAAx] le (p * X) (p * Y)) : Γ ⊢[PRAAx] le X Y :=
+  mul_le_cancel_at hp1 h
 
 /-- `⌊x/p⌋ ≤ x` for `p ≥ 1`. -/
 theorem quo_le {p : PTm n} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) (x : PTm n) : Γ ⊢[PRAAx] le (quo x p) x :=

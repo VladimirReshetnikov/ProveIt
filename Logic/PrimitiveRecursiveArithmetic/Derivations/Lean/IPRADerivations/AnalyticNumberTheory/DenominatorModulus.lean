@@ -29,7 +29,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP val_not_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime val_not_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg isP_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE XE inst2_PE inst2_XE PE_pos val_PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (quo_one)
@@ -52,6 +52,13 @@ theorem fac_at (i q : PTm n) : inst2 (PE totBody) i q = pw i (isP i * eqb (gcd i
   rw [inst2_PE, inst2_XE, inst2_tot]
 
 theorem Aq_pos (y q : PTm n) : Γ ⊢[PRAAx] Aq y q ≐ succ (pred (Aq y q)) := PE_pos _ _ _
+
+/-- The valuation of the filtered prime product is its coprimality and range indicator. -/
+theorem val_Aq_at_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (y q : PTm n) :
+    Γ ⊢[PRAAx] val p (Aq y q) ≐ eqb (gcd p q) one * sg (monus (succ y) p) := by
+  have e := val_PE hp totBody (succ y) q
+  rw [inst2_XE, inst2_tot] at e
+  exact e.eqTrans (congrMul ((congrMul (isP_of_prime hp) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _))
 
 theorem Aq_succ (y q : PTm n) :
     Γ ⊢[PRAAx] Aq (succ y) q ≐ Aq y q * pw (succ y) (isP (succ y) * eqb (gcd (succ y) q) one) := by
@@ -91,7 +98,7 @@ theorem cop_next {y q : PTm n} (hp : Γ ⊢[PRAAx] prime (succ y)) :
     Γ ⊢[PRAAx] gcd (succ y) (Aq y q) ≐ one := by
   have hp2 := prime_two hp
   have v : Γ ⊢[PRAAx] val (succ y) (Aq y q) ≐ zero :=
-    (val_PE hp totBody (succ y) q).eqTrans
+    (val_Aq_at_prime hp y q).eqTrans
       ((congrMul (.eqRefl _) ((congrSg (monus_self (succ y))).eqTrans sg_zero)).eqTrans (mul_zero _))
   have h := val_not_dvd (p := succ y) (m := Aq y q) hp2 (Aq_pos y q)
   refine gcd_prime hp (.impI (.impE h.wk ?_))
@@ -104,9 +111,8 @@ theorem Cz_congr {a a' L z : PTm n} (h : Γ ⊢[PRAAx] a ≐ a') : Γ ⊢[PRAAx]
 
 /-- `z! ≤ G_1(t)` for `t ≥ 1`. -/
 theorem G_one_ge (z j : PTm n) : Γ ⊢[PRAAx] le (fact z) (Gs one z (succ (succ j))) := by
-  have h1 : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos _
-  have lt1 : Γ ⊢[PRAAx] lt (one : PTm n) (succ (succ j)) :=
-    Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (zero_monus j))
+  have h1 := Common.one_pos (Γ := Γ)
+  have lt1 := Order.lt_succ_of_le (Common.one_le_succ (Γ := Γ) j)
   have t := term_le_sum GtB (x := pairT one z) lt1
   have e : Γ ⊢[PRAAx] inst2 GtB one (pairT one z) ≐ fact z :=
     (Gt_at one one z).eqTrans ((gt_dvd h1 (dvd_self' h1)).eqTrans

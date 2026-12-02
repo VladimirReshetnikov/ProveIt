@@ -25,16 +25,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.DenominatorSmooth
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_of_prime pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg congrEqb' zero_mul_l)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE XE inst2_XE val_PE)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (PE)
 open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (dvd_mul_mul pw_dvd_base pw_dvd_exp K_eq lpf_two K_split
   cof_pos cof_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors (sz_alg)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerDomination (Sm gB par g_at term term_pos le_zero_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.TotientSumStep (Gs)
-open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus (Aq Aq_pos Aq_succ smooth_le_totient)
+open LeanProofs.IPRA.AnalyticNumberTheory.DenominatorModulus (Aq Aq_pos Aq_succ val_Aq_at_prime smooth_le_totient)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -46,11 +46,8 @@ theorem prime_dvd_Aq {p y q : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[P
     (hpy : Γ ⊢[PRAAx] le p y) : Γ ⊢[PRAAx] dvd p (Aq y q) := by
   have hp2 := prime_two hp
   have m1 : Γ ⊢[PRAAx] monus (succ y) p ≐ succ (monus y p) := monus_of_eq (sz_alg (eq_add_of_le hpy))
-  have e := val_PE hp totBody (succ y) q
-  rw [inst2_XE, inst2_tot] at e
-  have v : Γ ⊢[PRAAx] val p (Aq y q) ≐ one :=
-    e.eqTrans ((congrMul ((congrMul (isP_of_prime hp) (eqb_of_eq hc)).eqTrans (one_mul one))
-      ((congrSg m1).eqTrans (sg_succ _))).eqTrans (one_mul one))
+  have v := (val_Aq_at_prime hp y q).eqTrans
+    ((congrMul (eqb_of_eq hc) ((congrSg m1).eqTrans (sg_succ _))).eqTrans (one_mul _))
   have d := dvd_of_le_val (m := Aq y q) (t := one) hp2 (le_congr (.eqRefl _) v.eqSymm (le_refl one))
   exact (congrAp2 remF (.eqRefl _) (pw_one p).eqSymm).eqTrans d
 
@@ -93,6 +90,21 @@ theorem sm_core {K q : PTm n} (hK : Γ ⊢[PRAAx] le two K) (hc : Γ ⊢[PRAAx] 
   exact Smooth.dvd_pow_of_lpf_and_cofactor hK (Aq_pos _ _) (Aq_pos _ _)
     (prime_dvd_Aq hp hcp hpK) hm (Aq_dvd_mono q (le_of_lt (cof_lt hK)))
 
+/-- Eliminate a coprime summand by whether its indicator vanishes or both tests pass. -/
+theorem coprime_term_orE {m q X : PTm n} {φ : Fm PTm n}
+    (off : ((sg m * (eqb (gcd m q) one * X) ≐ zero) :: Γ) ⊢[PRAAx] φ)
+    (on : ((gcd m q ≐ one) :: (m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] φ) : Γ ⊢[PRAAx] φ := by
+  have hz := Prf.impI off
+  refine .orE (zero_or_succ m) ?_ (.orE (eq_or_ne (gcd m q) one) on ?_)
+  · exact .impE hz.wk (mul_eq_zero_of_left ((congrSg Prf.hyp0).eqTrans sg_zero))
+  · exact .impE hz.wk.wk (mul_eq_zero_of_right (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)))
+
+/-- Read a coprime summand when its positive-index and coprimality tests both pass. -/
+theorem coprime_term_value {m q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (hc : Γ ⊢[PRAAx] gcd m q ≐ one) (X : PTm n) : Γ ⊢[PRAAx] sg m * (eqb (gcd m q) one * X) ≐ X :=
+  (congrMul ((congrSg hm).eqTrans (sg_succ _)) (congrMul (eqb_of_eq hc) (.eqRefl _))).eqTrans
+    ((one_mul _).eqTrans (one_mul _))
+
 /-! ## The strong induction -/
 
 /-- The violation `[m ≥ 1][gcd(m, q) = 1][m ∤ A_q(m)^m]`, over `0 = m`, `1 = q`. -/
@@ -105,8 +117,8 @@ theorem inst2_v (m q : PTm n) :
   ipra_ind_simp [inst2, subst_eqb, subst_ex2, subst_ap2, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 theorem bits_alg {s b X : PTm n} (hs : Γ ⊢[PRAAx] s ≐ one) (hb : Γ ⊢[PRAAx] b ≐ one)
-    (h : Γ ⊢[PRAAx] s * (b * X) ≐ zero) : Γ ⊢[PRAAx] X ≐ zero := by
-  ipra_lc natEq h - 𝔞 b * 𝔞 X * natEq hs - 𝔞 X * natEq hb
+    (h : Γ ⊢[PRAAx] s * (b * X) ≐ zero) : Γ ⊢[PRAAx] X ≐ zero :=
+  DenominatorRange.one_mul_zero hb (DenominatorRange.one_mul_zero hs h)
 
 theorem of_viol {m q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hc : Γ ⊢[PRAAx] gcd m q ≐ one)
     (h : Γ ⊢[PRAAx] sg m * (eqb (gcd m q) one * sg (rem (pw (Aq m q) m) m)) ≐ zero) :
@@ -123,29 +135,22 @@ theorem two_alg {K P Q : PTm n} (h1 : Γ ⊢[PRAAx] K ≐ succ P) (h2 : Γ ⊢[P
 
 theorem sm_step {K q : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K q ≐ zero) :
     Γ ⊢[PRAAx] sg K * (eqb (gcd K q) one * sg (rem (pw (Aq K q) K) K)) ≐ zero := by
-  refine .orE (zero_or_succ K) ?_ ?_
-  · exact zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _
-  · let C : List (Fm PTm n) := (K ≐ succ (pred K)) :: Γ
-    have hKp : C ⊢[PRAAx] K ≐ succ (pred K) := Prf.hyp0
-    refine .orE (eqb_cases (gcd K q) one) ?_ ?_
-    · exact mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _)
-    · let D : List (Fm PTm n) := (eqb (gcd K q) one ≐ one) :: C
-      have hc : D ⊢[PRAAx] gcd K q ≐ one := eq_of_eqb Prf.hyp0
-      refine .orE (zero_or_succ (pred K)) ?_ ?_
-      · -- `K = 1`
-        have e1 : ((pred K ≐ zero) :: D) ⊢[PRAAx] K ≐ one := hKp.wk.wk.eqTrans (congrSucc Prf.hyp0)
-        exact viol_of (dvd_congr_left e1.eqSymm (dvd_of_eq' (Common.succ_pos _)
-          (w := pw (Aq K q) K) (one_mul _).eqSymm))
-      · -- `K ≥ 2`
-        let E : List (Fm PTm n) := (pred K ≐ succ (pred (pred K))) :: D
-        have hK : E ⊢[PRAAx] le two K := le_of_eq_add (two_alg hKp.wk.wk Prf.hyp0)
-        have mpos := cof_pos hK
-        have z := sum_zero_elim vB ih.wk.wk.wk (cof_lt hK)
-        rw [inst2_v] at z
-        have dmK : E ⊢[PRAAx] dvd (quo K (lpf K)) K :=
-          dvd_of_eq' mpos ((K_split hK).eqTrans (mul_comm _ _))
-        have hcm : E ⊢[PRAAx] gcd (quo K (lpf K)) q ≐ one := coprime_dvd_left mpos dmK hc.wk
-        exact viol_of (sm_core hK hc.wk (of_viol mpos hcm z))
+  refine coprime_term_orE (m := K) (q := q) (X := sg (rem (pw (Aq K q) K) K)) Prf.hyp0 ?_
+  let C : List (Fm PTm n) := (gcd K q ≐ one) :: (K ≐ succ (pred K)) :: Γ
+  have hc : C ⊢[PRAAx] gcd K q ≐ one := Prf.hyp0
+  have hm : C ⊢[PRAAx] K ≐ succ (pred K) := Prf.hyp1
+  refine .orE (eq_or_ne K one) ?_ ?_
+  · exact viol_of (dvd_congr_left Prf.hyp0.eqSymm (dvd_of_eq' Common.one_pos
+      (w := pw (Aq K q) K) (one_mul _).eqSymm))
+  · let E : List (Fm PTm n) := neg (K ≐ one) :: C
+    have hK : E ⊢[PRAAx] le two K := CoprimeModulus.two_le_of_ne (Common.one_le_of_pos hm.wk) Prf.hyp0
+    have mpos := cof_pos hK
+    have z := sum_zero_elim vB ih.wk.wk.wk (cof_lt hK)
+    rw [inst2_v] at z
+    have dmK : E ⊢[PRAAx] dvd (quo K (lpf K)) K :=
+      dvd_of_eq' mpos ((K_split hK).eqTrans (mul_comm _ _))
+    have hcm := coprime_dvd_left mpos dmK hc.wk
+    exact viol_of (sm_core hK hc.wk (of_viol mpos hcm z))
 
 /-- **Every `m ≥ 1` coprime to `q` divides `A_q(m)^m`**. -/
 theorem smooth_coprime {m q : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hc : Γ ⊢[PRAAx] gcd m q ≐ one) :
@@ -188,19 +193,12 @@ abbrev Hq (q F N : PTm n) : PTm n := ap2 (sumF hqB) N (pairT q F)
 /-- The term of `H_q` at `m ≤ z` is at most the term of the smooth sum for `A_q(z)^z`. -/
 theorem hq_le_term {m z q F : PTm n} (hmz : Γ ⊢[PRAAx] le m z) :
     Γ ⊢[PRAAx] le (sg m * (eqb (gcd m q) one * quo F m)) (term (Aq z q) z F m) := by
-  refine .orE (zero_or_succ m) ?_ ?_
-  · exact le_zero_of (zero_mul_l ((congrSg Prf.hyp0).eqTrans sg_zero) _)
-  · let C : List (Fm PTm n) := (m ≐ succ (pred m)) :: Γ
-    have hm : C ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp0
-    refine .orE (eqb_cases (gcd m q) one) ?_ ?_
-    · exact le_zero_of (mul_eq_zero_of_right (zero_mul_l Prf.hyp0 _))
-    · let D : List (Fm PTm n) := (eqb (gcd m q) one ≐ one) :: C
-      have b1 : D ⊢[PRAAx] eqb (gcd m q) one ≐ one := Prf.hyp0
-      have hd := dvd_Aq_pow hm.wk (eq_of_eqb b1) hmz.wk.wk
-      have eL : D ⊢[PRAAx] sg m * (eqb (gcd m q) one * quo F m) ≐ quo F m :=
-        (congrMul ((congrSg hm.wk).eqTrans (sg_succ _)) ((congrMul b1 (.eqRefl _)).eqTrans (one_mul _))).eqTrans
-          (one_mul _)
-      exact le_congr eL.eqSymm (term_pos hm.wk hd).eqSymm (le_refl _)
+  refine coprime_term_orE (m := m) (q := q) (X := quo F m) (le_zero_of Prf.hyp0) ?_
+  let C : List (Fm PTm n) := (gcd m q ≐ one) :: (m ≐ succ (pred m)) :: Γ
+  have hm : C ⊢[PRAAx] m ≐ succ (pred m) := Prf.hyp1
+  have hc : C ⊢[PRAAx] gcd m q ≐ one := Prf.hyp0
+  have hd := dvd_Aq_pow hm hc hmz.wk.wk
+  exact le_congr (coprime_term_value hm hc _).eqSymm (term_pos hm hd).eqSymm (le_refl _)
 
 /-- **`H_q(z) ≤ S_{A_q(z)}(z)`** with the exponent `L = z`. -/
 theorem Hq_le (q F z : PTm n) : Γ ⊢[PRAAx] le (Hq q F (succ z)) (Sm (Aq z q) z F (succ z)) := by
@@ -210,15 +208,9 @@ theorem Hq_le (q F z : PTm n) : Γ ⊢[PRAAx] le (Hq q F (succ z)) (Sm (Aq z q) 
     simp [Syn.shift]
   have ss : Syn.shift (succ z) = succ (Syn.shift z) := by simp [Syn.shift]
   rw [s1, s2]
-  have hlt : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (succ (Syn.shift z)) := by
-    have h0 : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (var 0) (Syn.shift (succ z)) := Prf.hyp0
-    rw [ss] at h0
-    exact h0
-  have hle : (lt (var 0) (Syn.shift (succ z)) :: Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift z) :=
-    Order.le_of_lt_succ hlt
-  exact le_congr (hq_at _ _ _).eqSymm (g_at _ _ _ _).eqSymm (hq_le_term hle)
+  have hlt := Prf.hyp0 (Ax := PRAAx) (Γ := Γ.map Fm.shift) (φ := lt (var 0) (Syn.shift (succ z)))
+  rw [ss] at hlt
+  exact le_congr (hq_at _ _ _).eqSymm (g_at _ _ _ _).eqSymm (hq_le_term (Order.le_of_lt_succ hlt))
 
 /-- **`H_q(z) ≤ ∑_{d ≤ z} [d ∣ A_q(z)] ⌊z!/φ(d)⌋`**. -/
 theorem Hq_le_G (q z : PTm n) : Γ ⊢[PRAAx] le (Hq q (fact z) (succ z)) (Gs (Aq z q) z (succ z)) :=
