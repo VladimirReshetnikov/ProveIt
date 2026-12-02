@@ -36,8 +36,7 @@ variable {N : PTm n} (hN : Γ ⊢[PRAAx] le two N)
 include hN
 
 theorem N_pos : Γ ⊢[PRAAx] N ≐ succ (pred N) :=
-  AnalyticNumberTheory.Primes.eq_succ_pred (y := succ (monus N two))
-    ((eq_add_of_le hN).eqTrans (by ipra_ring))
+  Common.pos_of_two_le hN
 
 /-- `gcd(0, N) ≠ 1`, and `gcd(N, 0) ≠ 1`. -/
 theorem not_one_zero (φ : Fm PTm n) (h : Γ ⊢[PRAAx] gcd zero N ≐ one ⋎ (gcd N zero ≐ one)) :
@@ -46,9 +45,9 @@ theorem not_one_zero (φ : Fm PTm n) (h : Γ ⊢[PRAAx] gcd zero N ≐ one ⋎ (
   have d₀ : Γ ⊢[PRAAx] dvd N zero := dvd_of_eq' hp (w := zero) (mul_zero _).eqSymm
   have d₁ := dvd_self' hp
   have n1 : Γ ⊢[PRAAx] neg (N ≐ one) := .impI (lt_irrefl one _ (le_congr (.eqRefl _) Prf.hyp0 hN.wk))
-  refine .orE h ?_ ?_
-  · exact .botE _ (.impE n1.wk (eq_one_of_dvd_one hp.wk (dvd_congr Prf.hyp0 (gcd_greatest' hp.wk d₀.wk d₁.wk))))
-  · exact .botE _ (.impE n1.wk (eq_one_of_dvd_one hp.wk (dvd_congr Prf.hyp0 (gcd_greatest' hp.wk d₁.wk d₀.wk))))
+  exact .botE _ (.impE n1 (.orE h
+    (eq_one_of_dvd_one hp.wk (dvd_congr Prf.hyp0 (gcd_greatest' hp.wk d₀.wk d₁.wk)))
+    (eq_one_of_dvd_one hp.wk (dvd_congr Prf.hyp0 (gcd_greatest' hp.wk d₁.wk d₀.wk)))))
 
 theorem pos_of_cop {x : PTm n} (h : Γ ⊢[PRAAx] gcd x N ≐ one) : Γ ⊢[PRAAx] x ≐ succ (pred x) := by
   refine .orE (zero_or_succ x) ?_ Prf.hyp0
@@ -87,12 +86,8 @@ theorem cop_mul {a i : PTm n} (ha : Γ ⊢[PRAAx] gcd a N ≐ one) (hi : Γ ⊢[
   cop_comm' hN (coprime_mul (N_pos hN) (cop_comm hN ha) (cop_comm hN hi))
 
 theorem cop_of_mul {a i : PTm n} (h : Γ ⊢[PRAAx] gcd (a * i) N ≐ one) : Γ ⊢[PRAAx] gcd i N ≐ one := by
-  have hp := N_pos hN
-  refine cop_comm' hN ?_
-  have hd := gcd_pos (B := i) hp
-  have hdd := gcd_dvd' (b := i) hp
-  have dai := dvd_congr (mul_comm _ _) (dvd_mul' hd a (Prf.andE₂ hdd))
-  exact eq_one_of_dvd_one hd (dvd_congr (cop_comm hN h) (gcd_greatest' hd (Prf.andE₁ hdd) dai))
+  have hi : Γ ⊢[PRAAx] i ≐ succ (pred i) := pos_of_eq_mul (pos_of_cop hN h) (.eqRefl _)
+  exact coprime_dvd_left hi (dvd_of_eq' hi (w := a) (mul_comm _ _)) h
 
 /-- `rem (rem y N) N = rem y N`. -/
 theorem rem_rem (y : PTm n) : Γ ⊢[PRAAx] rem (rem y N) N ≐ rem y N :=
@@ -102,9 +97,8 @@ theorem rem_rem (y : PTm n) : Γ ⊢[PRAAx] rem (rem y N) N ≐ rem y N :=
 theorem rem_small {j : PTm n} (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx] rem j N ≐ j :=
   Prf.andE₂ (Division.div_mod_of_lt (N_pos hN) hj)
 
-theorem rem_lt (y : PTm n) : Γ ⊢[PRAAx] lt (rem y N) N := by
-  have hp := N_pos hN
-  exact lt_congr (congrAp2 remF (.eqRefl _) hp.eqSymm) hp.eqSymm (Prf.andE₂ (div_mod y (pred N)))
+theorem rem_lt (y : PTm n) : Γ ⊢[PRAAx] lt (rem y N) N :=
+  (div_mod_at (x := y) (N_pos hN)).andE₂
 
 end Coprime
 
@@ -149,17 +143,26 @@ theorem inst3_q (y a N : PTm n) : inst3 q3 y a N = pw a (eqb (gcd y N) one) := b
   ipra_ind_simp [inst3, subst_ap2, subst_eqb, subst_ex2, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
 
-theorem hv_of_cop {y N : PTm n} (h : Γ ⊢[PRAAx] gcd y N ≐ one) : Γ ⊢[PRAAx] hv y N ≐ y := by
-  have e := eqb_of_eq h
-  have m := (congrMonus (Γ := Γ) (.eqRefl one) e).eqTrans (monus_self _)
-  refine withEq e fun h₁ => withEq m fun h₂ => ?_
-  apply deriveNat; ipra_simps; rw [h₁, h₂]; ring
+private theorem hv_at (y a N : PTm n) :
+    Γ ⊢[PRAAx] inst2 (lift3 h3) y (pairT a N) ≐ hv y N := by
+  rw [← inst3_h y a N]
+  exact at_pair h3 y a N
 
-theorem hv_of_ncop {y N : PTm n} (h : Γ ⊢[PRAAx] neg (gcd y N ≐ one)) : Γ ⊢[PRAAx] hv y N ≐ one := by
-  have e := eqb_of_ne h
-  have m := (congrMonus (Γ := Γ) (.eqRefl one) e).eqTrans (monus_zero _)
-  refine withEq e fun h₁ => withEq m fun h₂ => ?_
-  apply deriveNat; ipra_simps; rw [h₁, h₂]; ring
+private theorem sigma_at (y a N : PTm n) :
+    Γ ⊢[PRAAx] inst2 (lift3 s3) y (pairT a N) ≐ rem (a * y) N := by
+  rw [← inst3_s]
+  exact at_pair s3 y a N
+
+private theorem tau_at (b : PTm 2) (y a N : PTm n) :
+    Γ ⊢[PRAAx] inst2 (lift3 (t3 b)) y (pairT a N) ≐ rem (inst2 b a N * y) N := by
+  rw [← inst3_t]
+  exact at_pair (t3 b) y a N
+
+theorem hv_of_cop {y N : PTm n} (h : Γ ⊢[PRAAx] gcd y N ≐ one) : Γ ⊢[PRAAx] hv y N ≐ y :=
+  (congrAdd (congrMul (eqb_of_eq h) (.eqRefl _)) (Common.eqb_compl_zero_of_eq h)).eqTrans (by ipra_ring)
+
+theorem hv_of_ncop {y N : PTm n} (h : Γ ⊢[PRAAx] neg (gcd y N ≐ one)) : Γ ⊢[PRAAx] hv y N ≐ one :=
+  (congrAdd (mul_eq_zero_of_left (eqb_of_ne h)) (Common.eqb_compl_one_of_ne h)).eqTrans (zero_add _)
 
 /-! ## The permutation -/
 
@@ -167,6 +170,13 @@ theorem hv_of_ncop {y N : PTm n} (h : Γ ⊢[PRAAx] neg (gcd y N ≐ one)) : Γ 
 theorem rem_mul_rem {N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (c y : PTm n) : Γ ⊢[PRAAx] rem (c * rem y N) N ≐ rem (c * y) N :=
   (congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans ((rem_mul_congr c (N_pos hN) (rem_rem hN y)).eqTrans
     (congrAp2 remF (mul_comm _ _) (.eqRefl _)))
+
+private theorem rem_roundtrip {a b j N : PTm n} (hN : Γ ⊢[PRAAx] le two N)
+    (hb : Γ ⊢[PRAAx] rem (a * b) N ≐ rem one N) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] rem (a * rem (b * j) N) N ≐ j :=
+  (rem_mul_rem hN a _).eqTrans ((congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl _)).eqTrans
+    ((rem_mul_congr j (N_pos hN) hb).eqTrans
+      ((congrAp2 remF (one_mul _) (.eqRefl _)).eqTrans (rem_small hN hj))))
 
 section Perm
 
@@ -176,18 +186,12 @@ include hN hb
 
 /-- `σ(τ(j)) = j` and `τ(σ(j)) = j` for `j < N`. -/
 theorem sigma_tau {j : PTm n} (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] rem (a * rem (inst2 b a N * j) N) N ≐ j := by
-  refine (rem_mul_rem hN _ _).eqTrans ?_
-  have e : Γ ⊢[PRAAx] rem ((a * inst2 b a N) * j) N ≐ rem (one * j) N := rem_mul_congr j (N_pos hN) hb
-  exact (congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl _)).eqTrans (e.eqTrans
-    ((congrAp2 remF (one_mul _) (.eqRefl _)).eqTrans (rem_small hN hj)))
+    Γ ⊢[PRAAx] rem (a * rem (inst2 b a N * j) N) N ≐ j :=
+  rem_roundtrip hN hb hj
 
 theorem tau_sigma {j : PTm n} (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] rem (inst2 b a N * rem (a * j) N) N ≐ j := by
-  refine (rem_mul_rem hN _ _).eqTrans ?_
-  have e : Γ ⊢[PRAAx] rem ((a * inst2 b a N) * j) N ≐ rem (one * j) N := rem_mul_congr j (N_pos hN) hb
-  exact (congrAp2 remF ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (mul_comm _ _) (.eqRefl _))) (.eqRefl _)).eqTrans
-    (e.eqTrans ((congrAp2 remF (one_mul _) (.eqRefl _)).eqTrans (rem_small hN hj)))
+    Γ ⊢[PRAAx] rem (inst2 b a N * rem (a * j) N) N ≐ j :=
+  rem_roundtrip hN ((congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans hb) hj
 
 end Perm
 
@@ -199,16 +203,9 @@ theorem prod_rem_congr (f g : PTm 2) {x N M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ s
     Γ ⊢[PRAAx] rem (ap2 (prodF f) N x) M ≐ rem (ap2 (prodF g) N x) M :=
   Foundations.ChineseRemainder.rem_prod_congr f g hM h
 
-/-- Variables: `0 = N`, `1 = x`. -/
-private abbrev prodMul1F (f g : PTm 2) : Fm PTm 2 :=
-  ap2 (prodF (f * g)) (var 0) (var 1) ≐ ap2 (prodF f) (var 0) (var 1) * ap2 (prodF g) (var 0) (var 1)
-
-private theorem prod_mul1₀ (f g : PTm 2) : ([] : List (Fm PTm 2)) ⊢[PRAAx] prodMul1F f g :=
-  prod_mul_body f g (var 0) (var 1)
-
 theorem prod_mul1 (f g : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF (f * g)) N x ≐ ap2 (prodF f) N x * ap2 (prodF g) N x := by
-  simpa using inst (Γ := Γ) (prod_mul1₀ f g) (![N, x] : Fin 2 → PTm n)
+    Γ ⊢[PRAAx] ap2 (prodF (f * g)) N x ≐ ap2 (prodF f) N x * ap2 (prodF g) N x :=
+  prod_mul_body f g N x
 
 /-- Variables: `0 = N`, `1 = x`. -/
 private abbrev prodPwF (e : PTm 2) : Fm PTm 2 :=
@@ -264,17 +261,11 @@ theorem pointwise {a N i : PTm n} (hN : Γ ⊢[PRAAx] le two N) (ha : Γ ⊢[PRA
     Γ ⊢[PRAAx] rem (inst2 (Permutation.FS (lift3 h3) (lift3 s3)) i (pairT a N)) N ≐
       rem (inst2 (lift3 q3 * lift3 h3) i (pairT a N)) N := by
   rw [Permutation.inst2_FS]
-  have l₁ : Γ ⊢[PRAAx] inst2 (lift3 h3) (inst2 (lift3 s3) i (pairT a N)) (pairT a N) ≐ hv (rem (a * i) N) N := by
-    refine (at_pair h3 _ _ _).eqTrans ?_
-    rw [inst3_h]
-    exact congrHv ((at_pair s3 _ _ _).eqTrans (by rw [inst3_s]; exact .eqRefl _))
+  have l₁ := (hv_at (Γ := Γ) (inst2 (lift3 s3) i (pairT a N)) a N).eqTrans (congrHv (sigma_at i a N))
   have l₂ : Γ ⊢[PRAAx] inst2 (lift3 q3 * lift3 h3) i (pairT a N) ≐ pw a (eqb (gcd i N) one) * hv i N := by
-    have e : inst2 (lift3 q3 * lift3 h3) i (pairT a N) = inst2 (lift3 q3) i (pairT a N) * inst2 (lift3 h3) i (pairT a N) := by
-      simp [inst2]
-    rw [e]
-    refine congrMul ((at_pair q3 _ _ _).eqTrans ?_) ((at_pair h3 _ _ _).eqTrans ?_)
-    · rw [inst3_q]; exact .eqRefl _
-    · rw [inst3_h]; exact .eqRefl _
+    have hq := at_pair (Γ := Γ) q3 i a N
+    rw [inst3_q] at hq
+    simpa only [inst2, PTm.subst_mul] using congrMul hq (hv_at i a N)
   refine (congrAp2 remF l₁ (.eqRefl _)).eqTrans (.eqTrans ?_ (congrAp2 remF l₂ (.eqRefl _)).eqSymm)
   refine .orE (eq_or_ne (gcd i N) one) ?_ ?_
   · have c := cop_rem (y := a * i) hN.wk (cop_mul (i := i) hN.wk ha.wk (Prf.hyp0 : ((gcd i N ≐ one) :: Γ) ⊢[PRAAx] _))
@@ -300,14 +291,12 @@ theorem cop_prod {a N : PTm n} (hN : Γ ⊢[PRAAx] le two N) (M : PTm n) :
         (pairT (Syn.shift a) (Syn.shift N))) ≐ one)
       have hp := N_pos hN'
       refine (congrGcd (.eqRefl _) (prod_succ _ _ _)).eqTrans (coprime_mul hp Prf.hyp0 ?_)
-      have e : Syn.subst ![var 0, pairT (Syn.shift a) (Syn.shift N)] (lift3 h3) =
-        inst2 (lift3 h3) (var 0) (pairT (Syn.shift a) (Syn.shift N)) := rfl
-      rw [e]
-      refine (congrGcd (.eqRefl _) ((at_pair h3 _ _ _).eqTrans (by rw [inst3_h]; exact .eqRefl _))).eqTrans ?_
+      change _ ⊢[PRAAx] gcd (Syn.shift N) (inst2 (lift3 h3) (var 0) (pairT (Syn.shift a) (Syn.shift N))) ≐ one
+      refine (congrGcd (.eqRefl _) (hv_at _ _ _)).eqTrans ?_
       refine .orE (eq_or_ne (gcd (var 0) (Syn.shift N)) one) ?_ ?_
       · exact (congrGcd (.eqRefl _) (hv_of_cop Prf.hyp0)).eqTrans (cop_comm hN'.wk Prf.hyp0)
-      · refine (congrGcd (.eqRefl _) (hv_of_ncop Prf.hyp0)).eqTrans ?_
-        exact eq_one_of_dvd_one (gcd_pos (B := one) hp.wk) (Prf.andE₂ (gcd_dvd' (b := one) hp.wk))
+      · exact (congrGcd (.eqRefl _) (hv_of_ncop Prf.hyp0)).eqTrans
+          (eq_one_of_dvd_one (gcd_pos (B := one) hp.wk) (Prf.andE₂ (gcd_dvd' (b := one) hp.wk)))
   have h := Prf.allE M hall
   simp only [Fm.subst_eq, subst_ex2, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
@@ -324,27 +313,19 @@ theorem euler_core {a N : PTm n} {b : PTm 2} (hN : Γ ⊢[PRAAx] le two N) (ha :
   have hr : Γ ⊢[PRAAx] Permutation.rangeAll (lift3 s3) N (pairT a N) := by
     refine .allI ?_
     rw [shift_pair]
-    refine lt_congr (at_pair s3 _ _ _).eqSymm (.eqRefl _) ?_
-    rw [inst3_s]; exact rem_lt hN' _
+    exact lt_congr (sigma_at _ _ _).eqSymm (.eqRefl _) (rem_lt hN' _)
   have hinv : Γ ⊢[PRAAx] Permutation.invAll (lift3 s3) (lift3 (t3 b)) N (pairT a N) := by
     refine .allI (.impI (.andI ?_ ?_))
     · rw [shift_pair]
-      refine lt_congr (at_pair (t3 b) _ _ _).eqSymm (.eqRefl _) ?_
-      rw [inst3_t]; exact rem_lt hN'.wk _
+      exact lt_congr (tau_at b _ _ _).eqSymm (.eqRefl _) (rem_lt hN'.wk _)
     · rw [shift_pair]
-      refine (at_pair s3 _ _ _).eqTrans ?_
-      rw [inst3_s]
-      refine (congrAp2 remF (congrMul (.eqRefl _) (at_pair (t3 b) _ _ _)) (.eqRefl _)).eqTrans ?_
-      rw [inst3_t]
-      exact sigma_tau hN'.wk hb'.wk Prf.hyp0
+      exact (sigma_at _ _ _).eqTrans ((congrAp2 remF
+        (congrMul (.eqRefl _) (tau_at b _ _ _)) (.eqRefl _)).eqTrans (sigma_tau hN'.wk hb'.wk Prf.hyp0))
   have hret : Γ ⊢[PRAAx] Permutation.retAll (lift3 s3) (lift3 (t3 b)) N (pairT a N) := by
     refine .allI (.impI ?_)
     rw [shift_pair]
-    refine (at_pair (t3 b) _ _ _).eqTrans ?_
-    rw [inst3_t]
-    refine (congrAp2 remF (congrMul (.eqRefl _) (at_pair s3 _ _ _)) (.eqRefl _)).eqTrans ?_
-    rw [inst3_s]
-    exact tau_sigma hN'.wk hb'.wk Prf.hyp0
+    exact (tau_at b _ _ _).eqTrans ((congrAp2 remF
+      (congrMul (.eqRefl _) (sigma_at _ _ _)) (.eqRefl _)).eqTrans (tau_sigma hN'.wk hb'.wk Prf.hyp0))
   have hperm := Permutation.prod_perm (F := lift3 h3) hr hinv hret
   -- `∏ h(σ i) ≡ a^{φ(N)} P`.
   have hcong := prod_rem_congr (Permutation.FS (lift3 h3) (lift3 s3)) (lift3 q3 * lift3 h3)
@@ -368,22 +349,17 @@ theorem euler_core {a N : PTm n} {b : PTm 2} (hN : Γ ⊢[PRAAx] le two N) (ha :
       rem (pw a (phi N) * ap2 (prodF (lift3 h3)) N (pairT a N)) N :=
     (congrAp2 remF hperm.eqSymm (.eqRefl _)).eqTrans (hcong.eqTrans (congrAp2 remF (hsplit.eqTrans
       (congrMul (hpw.eqTrans hA) (.eqRefl _))) (.eqRefl _)))
-  -- Cancel `P`.
-  have hapos := pos_of_cop hN ha
-  have hApos : Γ ⊢[PRAAx] pw a (phi N) ≐ succ (pred (pw a (phi N))) :=
-    AnalyticNumberTheory.Primes.eq_succ_pred (y := pred (pw (succ (pred a)) (phi N)))
-      ((congrAp2 powF (.eqRefl _) hapos).eqTrans (DiophantineNumberTheory.FLTMultiples.pw_pos _ _))
-  have key' : Γ ⊢[PRAAx] rem (ap2 (prodF (lift3 h3)) N (pairT a N)) (succ (pred N)) ≐
-      rem (ap2 (prodF (lift3 h3)) N (pairT a N) + ap2 (prodF (lift3 h3)) N (pairT a N) * pred (pw a (phi N)))
-        (succ (pred N)) := by
-    refine (congrAp2 remF (.eqRefl _) hp.eqSymm).eqTrans (key.eqTrans ((congrAp2 remF ?_ hp)))
-    refine withEq hApos fun e => ?_
-    apply deriveNat; ipra_simps; rw [e]; ring
-  have d := dvd_congr_left hp.eqSymm (dvd_of_rem_eq key')
-  have dA := gauss hp (cop_prod hN N) d
-  refine rem_eq_of_eq hp (k₁ := zero) (k₂ := quo (pred (pw a (phi N))) N) ?_
-  refine withEq hApos fun e₁ => withEq (eq_of_dvd' hp dA) fun e₂ => ?_
-  apply deriveNat; ipra_simps; rw [e₁]; linear_combination e₂
+  -- Cancel the coprime product using Gauss's lemma.
+  let P := ap2 (prodF (lift3 h3)) N (pairT a N)
+  let A := pw a (phi N)
+  have hApos : Γ ⊢[PRAAx] A ≐ succ (pred A) :=
+    Common.pos_of_one_le (pw_one_le (Common.one_le_of_pos (pos_of_cop hN ha)) _)
+  have split : Γ ⊢[PRAAx] A * P ≐ P + P * pred A := by ipra_lc 𝔞 P * natEq hApos
+  have key' := (congrAp2 remF (.eqRefl P) hp.eqSymm).eqTrans
+    (key.eqTrans (congrAp2 remF split hp))
+  have dA := gauss hp (cop_prod hN N) (dvd_congr_left hp.eqSymm (dvd_of_rem_eq key'))
+  refine rem_eq_of_eq hp (k₁ := zero) (k₂ := quo (pred A) N) ?_
+  ipra_lc natEq hApos + natEq (eq_of_dvd' hp dA)
 
 /-- `rem z 1 = 0`. -/
 theorem rem_one (z : PTm n) : Γ ⊢[PRAAx] rem z one ≐ zero :=
@@ -416,14 +392,11 @@ theorem euler_at {a N : PTm n} (ha : Γ ⊢[PRAAx] gcd a N ≐ one) (hN : Γ ⊢
     · refine euler_core (b := b₁) h2.wk hg.wk ?_
       rw [inst2_b₁]
       refine rem_eq_of_eq hN.wk.wk (k₁ := zero) (k₂ := Bezout.cur zero one (succ N) a N) ?_
-      refine withEq Prf.hyp0 fun e₁ => withEq hg.wk fun e₂ => ?_
-      apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination -e₁
+      ipra_lc -natEq Prf.hyp0 + natEq hg.wk
     · refine euler_core (b := b₂) h2.wk hg.wk ?_
       rw [inst2_b₂]
       refine rem_eq_of_eq hN.wk.wk (k₁ := one) (k₂ := pred N * Bezout.cur zero one (succ N) a N) ?_
-      refine withEq Prf.hyp0 fun e₁ => withEq hg.wk fun e₂ => withEq hN.wk.wk fun e₃ => ?_
-      apply deriveNat; ipra_simps; rw [e₂] at e₁
-      linear_combination Groth.ι (Q.mk _ (pred N)) * e₁ + e₃
+      ipra_lc 𝔞 (pred N) * (natEq Prf.hyp0 - natEq hg.wk) + natEq hN.wk.wk
 
 /-- `thm:euler`: `gcd(a, n) = 1 → n ≥ 1 → a^{φ(n)} ≡ 1 (mod n)`; variables `0 = a`, `1 = n`. -/
 abbrev eulerFormula : Fm PTm 2 :=

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Smooth
+import IPRADerivations.Core.ProdLemmas
 
 /-!
 # The Euler product dominates the harmonic sum
@@ -289,16 +290,14 @@ theorem bA_at (p a L F m : PTm n) : Γ ⊢[PRAAx] inst2 bA m (zz p a L F) ≐ te
 
 theorem bT_at (p a L F m : PTm n) :
     Γ ⊢[PRAAx] inst2 bT m (zz p a L F) ≐ eqb (rem m p) zero * term (a * p) L F m := by
-  rw [inst2_bT]
-  exact congrMul (congrEqb (congrAp2 remF (.eqRefl _) (zz_p _ _ _ _)) (.eqRefl _))
-    (congrTerm (congrMul (zz_a _ _ _ _) (zz_p _ _ _ _)) (zz_L _ _ _ _) (zz_F _ _ _ _) (.eqRefl _))
+  rw [inst2_bT, ← inst2_bAP]
+  exact congrMul (congrEqb (congrAp2 remF (.eqRefl _) (zz_p _ _ _ _)) (.eqRefl _)) (bAP_at _ _ _ _ _)
 
 theorem bR_at (p a L F m : PTm n) :
     Γ ⊢[PRAAx] inst2 bR m (zz p a L F) ≐ eqb (rem m p) zero * term (a * p) L F (quo m p) := by
-  rw [inst2_bR]
+  rw [inst2_bR, ← inst2_bAP]
   exact congrMul (congrEqb (congrAp2 remF (.eqRefl _) (zz_p _ _ _ _)) (.eqRefl _))
-    (congrTerm (congrMul (zz_a _ _ _ _) (zz_p _ _ _ _)) (zz_L _ _ _ _) (zz_F _ _ _ _)
-      (congrAp2 quoF (.eqRefl _) (zz_p _ _ _ _)))
+    ((congrInst2 bAP (congrAp2 quoF (.eqRefl _) (zz_p _ _ _ _)) (.eqRefl _)).eqTrans (bAP_at _ _ _ _ _))
 
 theorem ri_at (p a L F m : PTm n) :
     Γ ⊢[PRAAx] inst2 (riB gB) m (zz p (a * p) L F) ≐ eqb (rem m p) zero * term (a * p) L F (quo m p) := by
@@ -338,15 +337,12 @@ theorem leA : Γ ⊢[PRAAx] le (ap2 (sumF bAP) N (zz p a L F))
 abbrev cP : PTm 1 := fstT (var 0)
 
 theorem leB : Γ ⊢[PRAAx] le (p * ap2 (sumF bT) N (zz p a L F)) (ap2 (sumF bR) N (zz p a L F)) := by
-  have ec : Syn.subst ![zz p a L F] (cP : PTm 1) = fstT (zz p a L F) := by simp
+  have ec {k : ℕ} (x : PTm k) : Syn.subst ![x] cP = fstT x := by simp [cP]
   have e := Analysis.PowerSums.sum_mul_param (Γ := Γ) cP bT N (zz p a L F)
   rw [ec] at e
   refine le_congr (e.eqTrans (congrMul (zz_p _ _ _ _) (.eqRefl _))) (.eqRefl _) ?_
   refine Analysis.PowerSums.sum_le (Analysis.PowerSums.mulParam cP bT) bR (zz p a L F) N (.allI (.impI ?_))
-  rw [Analysis.PowerSums.inst2_mulParam, shift_zz]
-  have ec' : Syn.subst ![zz (Syn.shift p) (Syn.shift a) (Syn.shift L) (Syn.shift F)] (cP : PTm 1) =
-      fstT (zz (Syn.shift p) (Syn.shift a) (Syn.shift L) (Syn.shift F)) := by simp
-  rw [ec']
+  rw [Analysis.PowerSums.inst2_mulParam, shift_zz, ec]
   exact le_congr (congrMul (zz_p _ _ _ _) (bT_at _ _ _ _ _)).eqSymm (bR_at _ _ _ _ _).eqSymm
     (ptB (AnalyticNumberTheory.GcdFiber.shift_pos (prime_eq_succ_pred hp)).wk)
 
@@ -369,11 +365,10 @@ theorem gen_step_prime {y a L F N : PTm n} (hI : Γ ⊢[PRAAx] isP y ≐ one) :
     Γ ⊢[PRAAx] le (dBt y * Sm (a * pBt y) L F N) (pBt y * Sm a L F N) := by
   have hp := prime_of_isP hI
   have ps := prime_step (a := a) (L := L) (F := F) hp N
-  have c : Γ ⊢[PRAAx] le (pred y * Sm (a * y) L F N) (y * Sm a L F N) := by
-    refine le_of_eq_add (d := monus (y * Sm a L F N + Sm (a * y) L F N) (y * Sm (a * y) L F N)) ?_
-    ipra_lc natEq (eq_add_of_le ps) + Groth.ι (IPRA.Q.mk Γ (Sm (a * y) L F N)) * natEq (prime_eq_succ_pred hp)
+  have c : Γ ⊢[PRAAx] le (pred y * Sm (a * y) L F N + Sm (a * y) L F N) (y * Sm a L F N + Sm (a * y) L F N) :=
+    le_congr (by ipra_lc 𝔞 (Sm (a * y) L F N) * natEq (prime_eq_succ_pred hp)) (.eqRefl _) ps
   exact le_congr (congrMul (dBt_one hI) (Sm_congr (congrMul (.eqRefl _) (pBt_one hI)))).eqSymm
-    (congrMul (pBt_one hI) (.eqRefl _)).eqSymm c
+    (congrMul (pBt_one hI) (.eqRefl _)).eqSymm (le_of_add_le_add_right c)
 
 theorem gen_step {y a L F N : PTm n} :
     Γ ⊢[PRAAx] le (dBt y * Sm (a * pBt y) L F N) (pBt y * Sm a L F N) :=
@@ -449,16 +444,9 @@ theorem Dn_pos_step {N : PTm n} (ih : Γ ⊢[PRAAx] Dn N ≐ succ (pred (Dn N)))
     Γ ⊢[PRAAx] Dn (succ N) ≐ succ (pred (Dn (succ N))) :=
   eq_succ_pred ((Dn_succ N).eqTrans (pos_mul ih (dBt_pos N)))
 
-private abbrev dposF : Fm PTm 1 := Dn (var 0) ≐ succ (pred (Dn (var 0)))
-
-private theorem Dn_pos₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] dposF := by
-  ipra_ind [subst_ap2]
-  · exact eq_succ_pred (prod_zero _ _)
-  · exact Dn_pos_step Prf.hyp0
-
 theorem Dn_pos (N : PTm n) : Γ ⊢[PRAAx] Dn N ≐ succ (pred (Dn N)) := by
-  have h := inst (Γ := Γ) Dn_pos₀ (![N] : Fin 1 → PTm n)
-  simpa using h
+  refine prod_pos_bounded dB zero N (.allI (.impI ?_))
+  simpa [inst2, Syn.shift] using dBt_pos (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0)
 
 /-! ## The harmonic upper bound and the main theorem -/
 
