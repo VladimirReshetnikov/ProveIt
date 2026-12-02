@@ -97,53 +97,20 @@ abbrev quoInv : Fm PTm 3 :=
     (lt quoQ (succ (var 0)) ⋏ (le (succ (var 0)) (succ quoQ) ⋎ lt (var 1) (succ quoQ * quoB)))
 
 private theorem quoInv₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] quoInv := by
-  ipra_ind (⟨le_QF _ _, lt_QF _ _, le_QF _ _, lt_QF _ _⟩) [quoQ, quoB, subst_le, subst_lt, subst_vec3]
-  · -- `J = 1`: the running maximum is `0`.
-    have hQ : ([] : List (Fm PTm 2)) ⊢[PRAAx] app quoAgg ![succ zero, var 0, succ (var 1)] ≐ zero := by
-      refine (quoAgg_succ _ _ _).eqTrans ?_
-      refine (congrAdd (quoAgg_zero _ _) (congrMonus (zero_mul _) (quoAgg_zero _ _))).eqTrans ?_
-      exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (zero_add _)
-    refine .andI ?_ (.andI ?_ (.orI₁ ?_))
-    · exact le_congr ((congrMul hQ (.eqRefl _)).eqTrans (zero_mul _)).eqSymm (.eqRefl _) (zero_le _)
-    · exact lt_congr hQ.eqSymm (.eqRefl _) (le_refl _)
-    · exact le_congr (.eqRefl _) (congrSucc hQ).eqSymm (le_refl _)
-  · have ha : [quoInv] ⊢[PRAAx] le (quoQ * quoB) (var 1) := .andE₁ Prf.hyp0
-    have hb : [quoInv] ⊢[PRAAx] lt quoQ (succ (var 0)) := .andE₁ (.andE₂ Prf.hyp0)
-    have hc : [quoInv] ⊢[PRAAx] le (succ (var 0)) (succ quoQ) ⋎ lt (var 1) (succ quoQ * quoB) :=
-      .andE₂ (.andE₂ Prf.hyp0)
-    have step := quoAgg_succ (Γ := [quoInv]) (succ (var 0)) (var 1) quoB
-    refine .orE (lt_or_le (var 1) (succ (var 0) * quoB)) ?_ ?_
-    · -- `a < J·B`: the body is `0` and the maximum stays.
-      have hX : (lt (var 1) (succ (var 0) * quoB) :: [quoInv]) ⊢[PRAAx] lt (var 1) (succ (var 0) * quoB) :=
-        Prf.hyp0
-      have hM : (lt (var 1) (succ (var 0) * quoB) :: [quoInv]) ⊢[PRAAx]
-          app quoAgg ![succ (succ (var 0)), var 1, quoB] ≐ quoQ := by
-        refine step.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus ((congrMul (.eqRefl _) (leBit_of_lt hX)).eqTrans
-          (mul_zero _)) (.eqRefl _))).eqTrans ?_
-        exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (add_zero _)
-      refine .andI ?_ (.andI ?_ (.orI₂ ?_))
-      · exact le_congr (congrMul hM (.eqRefl _)).eqSymm (.eqRefl _) ha.wk
-      · exact lt_congr hM.eqSymm (.eqRefl _) (le_trans hb.wk (le_succ_self _))
-      · refine .orE hc.wk ?_ ?_
-        · have hJ : (le (succ (var 0)) (succ quoQ) :: lt (var 1) (succ (var 0) * quoB) :: [quoInv])
-              ⊢[PRAAx] succ quoQ ≐ succ (var 0) := le_antisymm hb.wk.wk Prf.hyp0
-          exact lt_congr (.eqRefl _)
-            (congrMul (hJ.eqSymm.eqTrans (congrSucc hM.wk.eqSymm)) (.eqRefl _)) hX.wk
-        · exact lt_congr (.eqRefl _) (congrMul (congrSucc hM.wk).eqSymm (.eqRefl _)) Prf.hyp0
-    · -- `J·B ≤ a`: the body is `J` and the maximum becomes `J`.
-      have hJx : (le (succ (var 0) * quoB) (var 1) :: [quoInv]) ⊢[PRAAx] le (succ (var 0) * quoB) (var 1) :=
-        Prf.hyp0
-      have hM : (le (succ (var 0) * quoB) (var 1) :: [quoInv]) ⊢[PRAAx]
-          app quoAgg ![succ (succ (var 0)), var 1, quoB] ≐ succ (var 0) := by
-        refine step.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus ((congrMul (.eqRefl _) (leBit_of_le hJx)).eqTrans
-          ((mul_succ _ _).eqTrans ((congrAdd (mul_zero _) (.eqRefl _)).eqTrans (zero_add _)))) (.eqRefl _))).eqTrans ?_
-        exact (eq_add_of_le (le_of_lt hb.wk)).eqSymm
-      refine .andI ?_ (.andI ?_ (.orI₁ ?_))
-      · exact le_congr (congrMul hM (.eqRefl _)).eqSymm (.eqRefl _) hJx
-      · exact lt_congr hM.eqSymm (.eqRefl _) (le_refl _)
-      · exact le_congr (.eqRefl _) (congrSucc hM).eqSymm (le_refl _)
+  have h := agg_max_threshold (Γ := []) quoBody ![var 1, quoB] Sym.mul ![quoB] (var 1) (var 0)
+    (by
+      rw [← vec2_cases]
+      exact le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _))
+    ((readQuoBody zero (var 1) quoB).eqTrans (zero_mul _))
+    (by
+      have hp : (fun i : Fin 1 => Syn.shift (![quoB] i)) = ![Syn.shift quoB] := by
+        funext i; fin_cases i; rfl
+      have hw : (fun i : Fin 2 => Syn.shift (![var 1, quoB] i)) = ![Syn.shift (var 1), Syn.shift quoB] := by
+        funext i; fin_cases i <;> rfl
+      have he := congrArg (bodyAt quoBody (succ (var 0))) hw
+      simpa only [List.map_nil, ← he, hp, ← vec2_cases] using!
+        readQuoBody (Γ := []) (succ (var 0)) (Syn.shift (var 1)) (Syn.shift quoB))
+  simpa only [maxThresholdSpec, ← vec2_cases, aggAt_quo, quoInv, quoQ] using! h
 
 /-! ## The quotient and the remainder -/
 

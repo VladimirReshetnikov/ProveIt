@@ -100,56 +100,20 @@ abbrev logInv : Fm PTm 2 :=
       (le (succ (var 0)) (succ logM) ⋎ lt logX (pw (num 2) (succ logM))))
 
 private theorem logInv₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] logInv := by
-  ipra_ind (⟨le_QF _ _, lt_QF _ _, le_QF _ _, lt_QF _ _⟩) [logM, logX, pw, subst_le, subst_lt, subst_ap2]
-  · -- `J = 1`: the running maximum is `0`.
-    have hM : ([] : List (Fm PTm 1)) ⊢[PRAAx] ap2 logAgg (succ zero) (succ (var 0)) ≐ zero := by
-      refine (logAgg_succ _ _).eqTrans ?_
-      refine (congrAdd (logAgg_zero _) (congrMonus (zero_mul _) (logAgg_zero _))).eqTrans ?_
-      exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (zero_add _)
-    refine .andI ?_ (.andI ?_ (.orI₁ ?_))
-    · exact le_congr ((congrAp2 powF hM (.eqRefl _)).eqTrans (pw_zero _)).eqSymm (.eqRefl _)
-        (Order.succ_le_succ (zero_le _))
-    · exact lt_congr hM.eqSymm (.eqRefl _) (le_refl _)
-    · exact le_congr (.eqRefl _) (congrSucc hM).eqSymm (le_refl _)
-  · -- From `J` to `J + 1`.
-    have ha : [logInv] ⊢[PRAAx] le (pw (num 2) logM) logX := .andE₁ Prf.hyp0
-    have hb : [logInv] ⊢[PRAAx] lt logM (succ (var 0)) := .andE₁ (.andE₂ Prf.hyp0)
-    have hc : [logInv] ⊢[PRAAx]
-        le (succ (var 0)) (succ logM) ⋎ lt logX (pw (num 2) (succ logM)) := .andE₂ (.andE₂ Prf.hyp0)
-    have step := logAgg_succ (Γ := [logInv]) (succ (var 0)) logX
-    refine .orE (lt_or_le logX (pw (num 2) (succ (var 0)))) ?_ ?_
-    · -- `x < 2^J`: the body is `0` and the maximum stays.
-      have hX : (lt logX (pw (num 2) (succ (var 0))) :: [logInv]) ⊢[PRAAx]
-          lt logX (pw (num 2) (succ (var 0))) := Prf.hyp0
-      have hM : (lt logX (pw (num 2) (succ (var 0))) :: [logInv]) ⊢[PRAAx]
-          ap2 logAgg (succ (succ (var 0))) logX ≐ logM := by
-        refine step.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus ((congrMul (.eqRefl _) (leBit_of_lt hX)).eqTrans
-          (mul_zero _)) (.eqRefl _))).eqTrans ?_
-        exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (add_zero _)
-      refine .andI ?_ (.andI ?_ (.orI₂ ?_))
-      · exact le_congr (congrAp2 powF hM (.eqRefl _)).eqSymm (.eqRefl _) ha.wk
-      · exact lt_congr hM.eqSymm (.eqRefl _) (le_trans hb.wk (le_succ_self _))
-      · refine .orE hc.wk ?_ ?_
-        · -- `J ≤ M + 1` and `M < J`: `J = M + 1`.
-          have hJ : (le (succ (var 0)) (succ logM) :: lt logX (pw (num 2) (succ (var 0))) :: [logInv])
-              ⊢[PRAAx] succ logM ≐ succ (var 0) := le_antisymm hb.wk.wk Prf.hyp0
-          exact lt_congr (.eqRefl _)
-            (congrAp2 powF ((congrSucc hM.wk).eqTrans hJ).eqSymm (.eqRefl _)) hX.wk
-        · exact lt_congr (.eqRefl _) (congrAp2 powF (congrSucc hM.wk).eqSymm (.eqRefl _)) Prf.hyp0
-    · -- `2^J ≤ x`: the body is `J` and the maximum becomes `J`.
-      have hJx : (le (pw (num 2) (succ (var 0))) logX :: [logInv]) ⊢[PRAAx]
-          le (pw (num 2) (succ (var 0))) logX := Prf.hyp0
-      have hM : (le (pw (num 2) (succ (var 0))) logX :: [logInv]) ⊢[PRAAx]
-          ap2 logAgg (succ (succ (var 0))) logX ≐ succ (var 0) := by
-        refine step.wk.eqTrans ?_
-        refine (congrAdd (.eqRefl _) (congrMonus ((congrMul (.eqRefl _) (leBit_of_le hJx)).eqTrans
-          ((mul_succ _ _).eqTrans ((congrAdd (mul_zero _) (.eqRefl _)).eqTrans (zero_add _)))) (.eqRefl _))).eqTrans ?_
-        exact (eq_add_of_le (le_of_lt hb.wk)).eqSymm
-      refine .andI ?_ (.andI ?_ (.orI₁ ?_))
-      · exact le_congr (congrAp2 powF hM (.eqRefl _)).eqSymm (.eqRefl _) hJx
-      · exact lt_congr hM.eqSymm (.eqRefl _) (le_refl _)
-      · exact le_congr (.eqRefl _) (congrSucc hM).eqSymm (le_refl _)
+  have h := agg_max_threshold (Γ := []) logBody ![logX] powF ![num 2] logX (var 0)
+    (by
+      rw [← vec2_cases]
+      exact le_congr (pw_zero _).eqSymm (.eqRefl _) (Order.succ_le_succ (zero_le _)))
+    ((readLogBody zero logX).eqTrans (zero_mul _))
+    (by
+      have hp : (fun i : Fin 1 => Syn.shift (![(num 2 : PTm 2)] i)) = ![num 2] := by
+        funext i; fin_cases i; simp [Syn.shift, PTm.subst_num]
+      have hw : (fun i : Fin 1 => Syn.shift (![logX] i)) = ![Syn.shift logX] := by
+        funext i; fin_cases i; rfl
+      have he := congrArg (bodyAt logBody (succ (var 0))) hw
+      simpa only [List.map_nil, ← he, hp, ← vec2_cases, pw, ap2] using!
+        readLogBody (Γ := []) (succ (var 0)) (Syn.shift logX))
+  simpa only [maxThresholdSpec, ← vec2_cases, aggAt_log, logInv, logM, pw, ap2] using h
 
 /-! ## The floor binary logarithm -/
 

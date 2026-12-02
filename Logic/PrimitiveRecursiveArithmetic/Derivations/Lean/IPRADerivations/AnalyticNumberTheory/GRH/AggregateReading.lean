@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ExcessReading
 import IPRADerivations.Core.Signum
 import IPRADerivations.Core.Powers
+import IPRADerivations.Core.BoundedSums
 
 /-!
 # GRH in iPRA, step 3: bounded aggregates and tests of the packet language, read in iPRA
@@ -352,5 +353,74 @@ theorem agg_all_succ {name : String} (body : E (name :: ctx)) (j : PTm k) (w : F
     Γ ⊢[PRAAx] aggAt .everyBit body (succ j) w ≐ aggAt .everyBit body j w * sg (bodyAt body j w) := by
   refine (PRA.precSucc _ _ j w).eqTrans ((readBinaryApp mulR _ _ (readAcc j _ w) ?_).eqTrans (mulCore _))
   exact (readUnaryApp clipR _ _ (readAtStep _ j _ w)).eqTrans (clip_eq_sg _)
+
+/-! ## The maximum of accepted indices -/
+
+/-- At bound `J`, the maximum `M` is accepted and below `J`.
+  Either `M + 1` reaches the bound or that next index fails the threshold. -/
+abbrev maxThresholdSpec {m : Nat} (f : PR (m + 1)) (p : Fin m → PTm k) (x J M : PTm k) : Fm PTm k :=
+  le (app f (Fin.cases M p)) x ⋏
+    (lt M J ⋏ (le J (succ M) ⋎ lt x (app f (Fin.cases (succ M) p))))
+
+private theorem threshold_congr {m : Nat} (f : PR (m + 1)) (p : Fin m → PTm k)
+    {i i' : PTm k} (h : Γ ⊢[PRAAx] i ≐ i') : Γ ⊢[PRAAx] app f (Fin.cases i p) ≐ app f (Fin.cases i' p) :=
+  congrApp f (Fin.cases h (fun _ => .eqRefl _))
+
+/-- Scan the indices below `succ J` with body `i · [f(i, p) ≤ x]`, when zero is accepted. -/
+theorem agg_max_threshold {m : Nat} {name : String} (b : E (name :: ctx)) (w : Fin ctx.length → PTm k)
+    (f : PR (m + 1)) (p : Fin m → PTm k) (x J : PTm k)
+    (h0 : Γ ⊢[PRAAx] le (app f (Fin.cases zero p)) x)
+    (hb0 : Γ ⊢[PRAAx] bodyAt b zero w ≐ zero)
+    (hb : Γ.map Fm.shift ⊢[PRAAx] bodyAt b (succ (var 0)) (fun i => Syn.shift (w i)) ≐
+      succ (var 0) * leBit (app f (Fin.cases (succ (var 0)) (fun i => Syn.shift (p i)))) (Syn.shift x)) :
+    Γ ⊢[PRAAx] maxThresholdSpec f p x (succ J) (aggAt .maximum b (succ J) w) := by
+  let ws : Fin ctx.length → PTm (k + 1) := fun i => Syn.shift (w i)
+  let ps : Fin m → PTm (k + 1) := fun i => Syn.shift (p i)
+  let j : PTm (k + 1) := succ (var 0)
+  let M := aggAt .maximum b j ws
+  let P := maxThresholdSpec f ps (Syn.shift x) j M
+  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst J) := by
+    refine qfIndUpTo J (P := P) ⟨le_QF _ _, lt_QF _ _, le_QF _ _, lt_QF _ _⟩ ?_ ?_
+    · simp only [P, M, j, ws, ps, maxThresholdSpec, Fm.subst_and, Fm.subst_or, subst_le, subst_lt,
+        subst_counter_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+      have hZ := agg_zero_maximum (Γ := Γ) b w
+      have hM := (agg_max_succ b zero w).eqTrans
+        ((congrAdd hZ (congrMonus hb0 hZ)).eqTrans
+          ((congrAdd (.eqRefl _) (zero_monus _)).eqTrans (zero_add _)))
+      exact .andI (le_congr (threshold_congr f p hM).eqSymm (.eqRefl _) h0)
+        (.andI (lt_congr hM.eqSymm (.eqRefl _) (le_refl _))
+          (.orI₁ (le_congr (.eqRefl _) (congrSucc hM).eqSymm (le_refl _))))
+    · simp only [P, M, j, ws, ps, maxThresholdSpec, Fm.subst_and, Fm.subst_or, subst_le, subst_lt,
+        subst_counter_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      refine .impI ?_
+      let Δ := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
+      let T := fun i : PTm (k + 1) => app f (Fin.cases i ps)
+      let y := Syn.shift x
+      have ih : Δ ⊢[PRAAx] P := Prf.hyp1
+      have hlt : Δ ⊢[PRAAx] lt M j := ih.andE₂.andE₁
+      have hstep := (agg_max_succ (Γ := Δ) b j ws).eqTrans
+        (congrAdd (.eqRefl _) (congrMonus hb.wk.wk (.eqRefl _)))
+      refine .orE (lt_or_le y (T j)) ?_ ?_
+      · have hx : (lt y (T j) :: Δ) ⊢[PRAAx] lt y (T j) := Prf.hyp0
+        have hz := (congrMul (.eqRefl j) (leBit_of_lt hx)).eqTrans (mul_zero _)
+        have he := hstep.wk.eqTrans ((congrAdd (.eqRefl _) (congrMonus hz (.eqRefl _))).eqTrans
+          ((congrAdd (.eqRefl _) (zero_monus _)).eqTrans (add_zero _)))
+        refine .andI (le_congr (threshold_congr f ps he).eqSymm (.eqRefl _) ih.andE₁.wk)
+          (.andI (lt_congr he.eqSymm (.eqRefl _) (le_trans hlt.wk (le_succ_self _))) (.orI₂ ?_))
+        refine .orE ih.andE₂.andE₂.wk ?_ ?_
+        · have hj : (le j (succ M) :: lt y (T j) :: Δ) ⊢[PRAAx] succ M ≐ j :=
+            le_antisymm hlt.wk.wk Prf.hyp0
+          exact lt_congr (.eqRefl _) (threshold_congr f ps ((congrSucc he.wk).eqTrans hj)).eqSymm hx.wk
+        · exact lt_congr (.eqRefl _) (threshold_congr f ps (congrSucc he.wk)).eqSymm Prf.hyp0
+      · have hx : (le (T j) y :: Δ) ⊢[PRAAx] le (T j) y := Prf.hyp0
+        have hj := (congrMul (.eqRefl j) (leBit_of_le hx)).eqTrans ((mul_comm _ _).eqTrans (one_mul _))
+        have he := hstep.wk.eqTrans ((congrAdd (.eqRefl _) (congrMonus hj (.eqRefl _))).eqTrans
+          (eq_add_of_le (le_of_lt hlt.wk)).eqSymm)
+        exact .andI (le_congr (threshold_congr f ps he).eqSymm (.eqRefl _) hx)
+          (.andI (lt_congr he.eqSymm (.eqRefl _) (le_refl _))
+            (.orI₁ (le_congr (.eqRefl _) (congrSucc he).eqSymm (le_refl _))))
+  simpa only [P, M, j, ws, ps, maxThresholdSpec, Fm.subst_and, Fm.subst_or, subst_le, subst_lt,
+    subst_counter_app, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift] using atBound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
