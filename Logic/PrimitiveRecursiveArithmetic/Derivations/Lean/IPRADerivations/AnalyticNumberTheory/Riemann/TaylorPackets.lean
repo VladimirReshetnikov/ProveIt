@@ -118,7 +118,7 @@ theorem numerator_reading (p : Data) (negative : Bool) (c k N : Nat) :
     value (numerator negative) (seven p c k N) = sumSide p negative c k N :=
   numerator_reading_env negative _
 
-private theorem callSide {ctx} (neg : Bool) (d H u v c k N : E ctx) (e) :
+theorem denote_numerator {ctx} (neg : Bool) (d H u v c k N : E ctx) (e) :
     denote (call (numerator neg) [d,H,u,v,c,k,N]) e =
       sumSide ⟨denote d e,denote H e,denote u e,denote v e⟩ neg
         (denote c e) (denote k e) (denote N e) := numerator_reading_env neg _
@@ -148,7 +148,7 @@ theorem matrix_reading (mode : Schedule) (p : Data) (i j k t : Nat) :
     check p (mode.atCentre i) (mode.atIndex (mode.atCentre i) j) k (t+1) := by
   cases mode <;> unfold matrix <;> rw [value_program] <;>
     simp only [centre,index,Discrete.minus,Discrete.plus,Discrete.times,
-      Discrete.power,denote_fact,callSide,Nat.sub_eq_zero_iff_le] <;> rfl
+      Discrete.power,denote_fact,denote_numerator,Nat.sub_eq_zero_iff_le] <;> rfl
 
 theorem statement_reading (family : Family) (mode : Schedule) :
     naturalTerms.Holds (statement family mode) Fin.elim0 ↔

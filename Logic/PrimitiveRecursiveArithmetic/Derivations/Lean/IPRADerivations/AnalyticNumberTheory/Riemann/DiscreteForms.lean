@@ -205,13 +205,9 @@ theorem total_split (f : Nat → Nat) (s k : Nat) :
     rw [ih, Nat.add_assoc]
 
 theorem le_total_of_lt (f : Nat → Nat) {i n : Nat} (h : i < n) : f i ≤ total f n := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rw [total]
-    by_cases he : i = n
-    · subst i; omega
-    · have := ih (by omega); omega
+  have e := total_split f (i+1) (n-(i+1))
+  rw [Nat.add_sub_of_le h, total] at e
+  omega
 
 theorem total_eq_zero_iff (f : Nat → Nat) (n : Nat) :
     total f n = 0 ↔ ∀ i < n, f i = 0 := by

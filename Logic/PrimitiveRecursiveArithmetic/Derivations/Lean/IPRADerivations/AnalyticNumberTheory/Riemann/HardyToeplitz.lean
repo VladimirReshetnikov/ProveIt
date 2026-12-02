@@ -93,11 +93,6 @@ theorem scheduled (family : Family) (mode : Test) (g : PR 1) : Prf PRAAx []
 
 /-! Arithmetic reading of the compiled bound, coefficients, convolutions and tests. -/
 
-private theorem denSide {ctx} (neg : Bool) (d h u v c k N : E ctx) (e) :
-    denote (call (Taylor.numerator neg) [d,h,u,v,c,k,N]) e =
-    Taylor.sumSide ⟨denote d e,denote h e,denote u e,denote v e⟩ neg
-      (denote c e) (denote k e) (denote N e) := Taylor.numerator_reading_env neg _
-
 def coeff (p : Data) (neg : Bool) (i m N k : Nat) : Nat :=
   let c := 2^i+4
   N*((2*c-1)*c-1)^k * Taylor.sumSide p neg c k N *
@@ -108,7 +103,7 @@ theorem coefficient_reading (neg : Bool) (e : Fin 8 → Nat) :
   unfold coefficient
   rw [value_program]
   simp only [pE, qE, centreE, Discrete.times, Discrete.power, Discrete.plus, Discrete.minus,
-    denote_divE, factE,Taylor.denote_fact, denSide]
+    denote_divE, factE,Taylor.denote_fact, Taylor.denote_numerator]
   rfl
 
 private theorem denCoeff {ctx} (neg : Bool) (d h u v i m N k : E ctx) (e) :
@@ -289,32 +284,36 @@ theorem leading_scheduled (family : Family) (g : PR 1) : Prf PRAAx []
     (Fm.iff (leadingStatement family) ((UniversalCriteria.block (leadingStatement family)).schedule g)) :=
   UniversalCriteria.scheduled (UniversalCriteria.eight family _) g
 
+private theorem nonneg_of_affine (a b : ℤ)
+    (h : ∀ n : ℕ, 0 ≤ b + ((n:ℤ)+1)*a) : 0 ≤ a := by
+  by_cases ha : 0 ≤ a
+  · exact ha
+  · have hb : b ≤ (b.toNat : ℤ) := by omega
+    have hn := h b.toNat
+    have hmul : ((b.toNat : ℤ)+1)*a ≤ ((b.toNat : ℤ)+1)*(-1) :=
+      Int.mul_le_mul_of_nonneg_left (by omega) (by omega)
+    rw [mul_neg, mul_one] at hmul
+    omega
+
 /-- Over integers, shifts classify nonnegative quadratic forms by strict
 positivity. x=0 is excluded in the strict test. -/
 theorem nonneg_iff_all_shifts (a b : ℤ) (hb : 0 < b) :
     0 ≤ a ↔ ∀ k : ℕ, 0 < b+(k:ℤ)*a := by
   constructor
   · intro ha k
-    have := mul_nonneg (Nat.cast_nonneg (α := ℤ) k) ha
-    omega
+    exact add_pos_of_pos_of_nonneg hb (mul_nonneg (Nat.cast_nonneg k) ha)
   · intro hs
-    by_cases ha : 0 ≤ a
-    · exact ha
-    · have h := hs ((b+1).toNat)
-      rw [Int.toNat_of_nonneg (by omega)] at h
-      have hb1 : 0 ≤ b+1 := by omega
-      have ha1 : 0 ≤ -a-1 := by omega
-      nlinarith [mul_nonneg hb1 ha1]
+    exact nonneg_of_affine a b fun n => by simpa only [Nat.cast_succ] using (hs (n+1)).le
 
 /-- Clearing all fixed denominators reduces removing the precision
 allowance to choosing precision J+1. -/
 theorem remove_allowance (A B J : Nat) (h : ∀ n, (n+1)*A ≤ (n+1)*B + J) : A ≤ B := by
-  by_cases H : A ≤ B
-  · exact H
-  · have h1 := h J
-    have h2 := Nat.mul_le_mul_left (J+1) (show B+1 ≤ A by omega)
-    rw [Nat.mul_add,Nat.mul_one] at h2
-    omega
+  have castBound (n : Nat) : ((n:ℤ)+1)*(A:ℤ) ≤ ((n:ℤ)+1)*(B:ℤ)+J := by
+    simpa only [Int.natCast_add, Int.natCast_mul, Int.ofNat_one] using (Int.ofNat_le.mpr (h n))
+  have hdiff := nonneg_of_affine ((B:ℤ)-(A:ℤ)) J fun n => by
+    rw [mul_sub, ← add_sub_assoc]
+    exact sub_nonneg.mpr (by simpa only [Int.add_comm (J:ℤ)] using castBound n)
+  exact Int.ofNat_le.mp (sub_nonneg.mp hdiff)
 
 /-- Algebraic finite-difference substitute for the derivative estimate. -/
 theorem monomial_increment (a b : ℚ) (ha : 0 ≤ a) (hab : a ≤ b) (k : Nat) :

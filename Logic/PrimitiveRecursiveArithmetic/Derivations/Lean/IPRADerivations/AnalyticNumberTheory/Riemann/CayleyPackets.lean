@@ -88,11 +88,6 @@ private theorem binomRead {ctx} (x k : E ctx) (e) :
   change (if (if denote k e ≤ denote x e then 1 else 0) = 0 then 0 else _) = _
   split <;> split <;> first | rfl | simp_all
 
-private theorem sideRead {ctx} (b : Bool) (d H u v k N : E ctx) (e) :
-    denote (call (Taylor.numerator b) [d,H,u,v,5,k,N]) e =
-      Taylor.sumSide ⟨denote d e,denote H e,denote u e,denote v e⟩ b
-        5 (denote k e) (denote N e) := Taylor.numerator_reading_env b _
-
 def natPart (p : Data) (neg : Bool) (t N : Nat) :=
   overRange 0 (fun i acc =>
     let k := i+1
@@ -107,7 +102,7 @@ private theorem partRead {ctx} (b : Bool) (d H u v t N : E ctx) (e) :
   unfold part
   rw [value_program]
   simp only [readSum,Discrete.times, Discrete.plus, Discrete.minus, Discrete.power,
-    binomRead, factE,Taylor.denote_fact, denote_divE, ev_ite, denote_modE, sideRead]
+    binomRead, factE,Taylor.denote_fact, denote_divE, ev_ite, denote_modE, Taylor.denote_numerator]
   rfl
 
 def prec : Precision → Nat → Nat → Nat → Nat
@@ -202,15 +197,8 @@ theorem finite_propagation (P : Nat → Nat → Nat → Prop) (J E n : Nat)
     (base : P 0 (budgets J E n).1 (budgets J E n).2)
     (step : ∀ i k t, P i (2*k+t+1) (t+k+2) → P (i+1) k t) :
     P n J E := by
-  have rows (i l : Nat) (h : i+l=n) :
-      P i (budgets J E l).1 (budgets J E l).2 := by
-    induction i generalizing l with
-    | zero =>
-      simp only [Nat.zero_add] at h
-      simpa only [h] using base
-    | succ i ih =>
-      have prev := ih (l+1) (by omega)
-      exact step i _ _ prev
-  exact rows n 0 (by omega)
+  induction n generalizing P with
+  | zero => exact base
+  | succ n ih => exact ih (P := fun i => P (i+1)) (step 0 _ _ base) (fun i => step (i+1))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.Cayley

@@ -68,32 +68,32 @@ theorem square_tail (b : ℚ) (hb : 0 < b) (n : ℕ) :
     rw [Finset.sum_range_succ, Nat.cast_succ, ← add_assoc]
     linarith
 
-/-- Offset form of ∑ from m=2 through n+2 of 1/m² ≤ 3/4.
-The term m=2 is isolated. -/
+private theorem square_tail_le (b : ℚ) (hb : 0 < b) (n : ℕ) :
+    ∑ i ∈ Finset.range n, 1 / (b + i + 1)^2 ≤ 1 / b :=
+  (square_tail b hb n).trans (sub_le_self _ (div_nonneg zero_le_one (add_nonneg hb.le (Nat.cast_nonneg n))))
+
+/-- A reciprocal-square prefix is bounded by its first term and the tail majorant. -/
+private theorem square_prefix (b : ℚ) (hb : 0 < b) (n : ℕ) :
+    ∑ i ∈ Finset.range n, 1 / (b + i)^2 ≤ 1/b^2 + 1/b := by
+  cases n with
+  | zero =>
+    simpa only [Finset.range_zero, Finset.sum_empty] using
+      add_nonneg (div_nonneg zero_le_one (sq_nonneg b)) (div_nonneg zero_le_one hb.le)
+  | succ n =>
+    rw [Finset.sum_range_succ']
+    simp only [Nat.cast_succ, Nat.cast_zero, ← add_assoc, add_zero]
+    linarith [square_tail_le b hb n]
+
+/-- Offset form of ∑ from m=2 through n+2 of 1/m² ≤ 3/4. -/
 theorem square_tail_after_one (n : ℕ) :
     (1:ℚ)/4 + (∑ i ∈ Finset.range n, 1 / ((2:ℚ)+i+1)^2) ≤ 3/4 := by
-  have tail := square_tail 2 (by decide) n
-  have hp : 0 ≤ 1 / (2+(n:ℚ)) := by
-    apply div_nonneg (by decide)
-    have := n.cast_nonneg (α := ℚ)
-    linarith
-  linarith
+  linarith [square_tail_le 2 (by decide) n]
 
 /-- A convenient bound for ∑ from d=1 through n of 1/d². -/
 theorem reciprocal_square_sum (n : ℕ) :
     ∑ i ∈ Finset.range n, 1 / ((i:ℚ)+1)^2 ≤ 2 := by
-  cases n with
-  | zero => simp
-  | succ n =>
-    rw [Finset.sum_range_succ']
-    have tail := square_tail 1 (by decide) n
-    have hp : 0 ≤ 1 / (1+(n:ℚ)) := by
-      apply div_nonneg (by decide)
-      have := n.cast_nonneg (α := ℚ)
-      linarith
-    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_add,
-      one_pow, div_one, add_comm (1:ℚ) _] at *
-    linarith
+  simpa only [add_comm (1:ℚ), show (1:ℚ)/1^2 + 1/1 = 2 by norm_num] using
+    square_prefix 1 (by decide) n
 
 /-- Positive weights bounded below by d²/4 suffice for the absolute
 constant eight. Here i=0 indexes the divisor d=1. -/
@@ -195,19 +195,8 @@ theorem jordanPairs_eq (d : ℕ) : jordanPairs d =
 
 theorem squared_reciprocals_from_two (n : ℕ) :
     ∑ i ∈ Finset.range n, 1/((i:ℚ)+2)^2 ≤ 3/4 := by
-  cases n with
-  | zero => norm_num
-  | succ n =>
-    rw [Finset.sum_range_succ']
-    have h := square_tail_after_one n
-    convert h using 1
-    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_add]
-    rw [add_comm]
-    apply congrArg₂ (· + ·)
-    · norm_num
-    · apply Finset.sum_congr rfl
-      intro i hi
-      rw [show (i:ℚ)+1+2 = 2+i+1 by ring]
+  simpa only [add_comm (2:ℚ), show (1:ℚ)/2^2 + 1/2 = 3/4 by norm_num] using
+    square_prefix 2 (by decide) n
 
 private theorem excluded_bound (d : ℕ) : ((excluded d).card : ℚ) ≤ (d:ℚ)^2*(3/4) := by
   have hcard : (excluded d).card ≤ ∑ i ∈ Finset.range (d-1), (d/(i+2))^2 := by
