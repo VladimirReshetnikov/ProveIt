@@ -39,29 +39,18 @@ theorem inst2_cmB (f : PTm 2) (j y : PTm n) : inst2 (cmB f) j y = fstT y * inst2
   · simp
   · congr 1; funext k; fin_cases k <;> simp
 
-theorem cm_step (f : PTm 2) {N K x : PTm n}
-    (ih : Γ ⊢[PRAAx] ap2 (sumF (cmB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x) :
-    Γ ⊢[PRAAx] ap2 (sumF (cmB f)) (succ N) (pairT K x) ≐ K * ap2 (sumF f) (succ N) x := by
-  have e₁ := sum_succ' (Γ := Γ) (cmB f) N (pairT K x)
-  rw [inst2_cmB] at e₁
-  have t : Γ ⊢[PRAAx] fstT (pairT K x) * inst2 f N (sndT (pairT K x)) ≐ K * inst2 f N x :=
-    congrMul (fst_pair _ _) (congrInst2 f (.eqRefl _) (snd_pair _ _))
-  ipra_lc natEq (e₁.eqTrans (congrAdd ih t)) - Groth.ι (IPRA.Q.mk Γ K) * natEq (sum_succ' (Γ := Γ) f N x)
-
-/-- Variables: `0 = N`, `1 = K`, `2 = x`. -/
-private abbrev cmF (f : PTm 2) : Fm PTm 3 :=
-  ap2 (sumF (cmB f)) (var 0) (pairT (var 1) (var 2)) ≐ var 1 * ap2 (sumF f) (var 0) (var 2)
-
-private theorem cm₀ (f : PTm 2) : ([] : List (Fm PTm 3)) ⊢[PRAAx] cmF f := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact (sum_zero _ _).eqTrans ((mul_zero _).eqSymm.eqTrans (congrMul (.eqRefl _) (sum_zero _ _).eqSymm))
-  · exact cm_step f Prf.hyp0
-
 /-- `∑_{j<N} K · f(j, x) = K · ∑_{j<N} f(j, x)`. -/
 theorem sum_const_mul (f : PTm 2) (N K x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (cmB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x := by
-  have h := inst (Γ := Γ) (cm₀ f) (![N, K, x] : Fin 3 → PTm n)
-  simpa using h
+  refine sum_scale_bounded (cmB f) f N K x (pairT K x) (.allI (.impI ?_))
+  rw [shift_pairT, inst2_cmB]
+  exact congrMul (fst_pair _ _) (congrInst2 f (.eqRefl _) (snd_pair _ _))
+
+set_option linter.unusedVariables false in
+theorem cm_step (f : PTm 2) {N K x : PTm n}
+    (ih : Γ ⊢[PRAAx] ap2 (sumF (cmB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x) :
+    Γ ⊢[PRAAx] ap2 (sumF (cmB f)) (succ N) (pairT K x) ≐ K * ap2 (sumF f) (succ N) x :=
+  sum_const_mul f (succ N) K x
 
 /-! ## The bodies -/
 

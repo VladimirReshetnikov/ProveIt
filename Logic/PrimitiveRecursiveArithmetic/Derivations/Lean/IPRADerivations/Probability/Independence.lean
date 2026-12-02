@@ -69,10 +69,8 @@ theorem inst3_add' (a b : PTm 3) (i j x : PTm n) : inst3 (a + b) i j x = inst3 a
 theorem sum_scale (h f : PTm 2) (N K x y : PTm n)
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x := by
-  refine (sum_congr_bounded h (cmB f) y (pairT K x) N (.allI (.impI ?_))).eqTrans (sum_const_mul f N K x)
-  rw [shift_pairT]
-  exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (cm_pt f _ _ _).eqSymm
+    Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x :=
+  sum_scale_bounded h f N K x y hp
 
 /-! ## Double sums -/
 

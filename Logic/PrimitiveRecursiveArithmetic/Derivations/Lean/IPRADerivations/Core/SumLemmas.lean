@@ -99,6 +99,24 @@ theorem term_le_sum (f : PTm 2) {i M x : PTm n} (h : Γ ⊢[PRAAx] lt i M) :
     Γ ⊢[PRAAx] le (inst2 f i x) (ap2 (sumF f) M x) :=
   sum_term_le f h
 
+/-- A pointwise scalar factor can be pulled outside a bounded sum. -/
+theorem sum_scale_bounded (h f : PTm 2) (N K x y : PTm n)
+    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x := by
+  let P : Fm PTm (n + 1) :=
+    ap2 (sumF h) (var 0) (Syn.shift y) ≐ Syn.shift K * ap2 (sumF f) (var 0) (Syn.shift x)
+  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
+    refine qfIndUpTo N trivial ?_ ?_
+    · have base := (sum_zero (Γ := Γ) h y).eqTrans
+        ((congrMul (.eqRefl K) (sum_zero f x)).eqTrans (mul_zero K)).eqSymm
+      simpa [P] using base
+    · simp only [P, Fm.subst_eq, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      refine .impI ((sum_succ' h (var 0) _).eqTrans ?_)
+      refine (congrAdd Prf.hyp1 (.impE hp.allOpen.wk.wk Prf.hyp0)).eqTrans ?_
+      exact (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) (sum_succ' f (var 0) _).eqSymm)
+  simpa [P] using atBound
+
 /-! ## Adding sums with separate parameters -/
 
 namespace PairedSum
@@ -140,37 +158,40 @@ end PairedSum
 
 namespace GeometricSum
 
+private abbrev powers : PTm 2 := pw (var 1) (var 0)
+
+private theorem inst2_powers (i b : PTm n) : inst2 powers i b = pw b i := by simp [inst2, powers]
+
+/-- Shifting a geometric sum multiplies its tail by the base. -/
+theorem sum_pow_succ (b N : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF powers) (succ N) b ≐ b * ap2 (sumF powers) N b + one := by
+  have scaled := sum_scale_bounded (Γ := Γ) (shiftBody powers) powers N b b b (.allI (.impI (by
+    rw [inst2_shiftBody, inst2_powers, inst2_powers]
+    exact (pw_succ _ _).eqTrans (mul_comm _ _))))
+  have first : Γ ⊢[PRAAx] inst2 powers zero b ≐ one := by
+    rw [inst2_powers]
+    exact pw_zero b
+  exact (sum_shift powers N b).eqTrans ((congrAdd first scaled).eqTrans (add_comm _ _))
+
 /-- The cleared geometric-sum identity for a summand that equals `b^i` below the bound. -/
 theorem sum_eq_pow (f : PTm 2) (N x : PTm n) {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ a + one)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 f (var 0) (Syn.shift x) ≐ pw (Syn.shift b) (var 0)))) :
     Γ ⊢[PRAAx] a * ap2 (sumF f) N x + one ≐ pw b N := by
-  let P : Fm PTm (n + 1) :=
-    Syn.shift a * ap2 (sumF f) (var 0) (Syn.shift x) + one ≐ pw (Syn.shift b) (var 0)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · have base : Γ ⊢[PRAAx] a * ap2 (sumF f) zero x + one ≐ pw b zero :=
-        (congrAdd (mul_eq_zero_of_right (sum_zero f x)) (.eqRefl _)).eqTrans
-          ((zero_add one).eqTrans (pw_zero b).eqSymm)
-      simpa [P] using base
-    · simp only [P, Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift, ConciseIPRA.PTm.subst_zero,
-        ConciseIPRA.PTm.subst_succ]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have point := Prf.impE h.allOpen.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N))
-      have sumStep := (sum_succ' (Γ := Δ) f (var 0) (Syn.shift x)).eqTrans (congrAdd (.eqRefl _) point)
-      have powStep := pw_succ (Γ := Δ) (Syn.shift b) (var 0)
-      have baseEq : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ Syn.shift a + one := by
-        simpa [Syn.shift] using Order.shift_eq hb
-      have previous : Δ ⊢[PRAAx] P := Prf.hyp1
-      refine withEq sumStep fun s => withEq powStep fun p =>
-        withEq previous.eqSymm fun ih => withEq baseEq.wk.wk fun e => ?_
-      apply deriveNat
-      ipra_simps
-      rw [s, p, ih, e]
-      ring
-  simpa [P] using atBound
+  let total := ap2 (sumF powers) N b
+  have sums := sum_congr_bounded f powers x b N (.allI (.impI (by
+    rw [inst2_powers]
+    exact .impE h.allOpen.wk Prf.hyp0)))
+  have last : Γ ⊢[PRAAx] ap2 (sumF powers) (succ N) b ≐ total + pw b N := by
+    have step := sum_succ' (Γ := Γ) powers N b
+    rw [inst2_powers] at step
+    exact step
+  have distribute : Γ ⊢[PRAAx] b * total + one ≐ total + (a * total + one) := by
+    have scale := (congrMul hb (.eqRefl total)).eqTrans (add_mul a one total)
+    exact (congrAdd (scale.eqTrans ((congrAdd (.eqRefl _) (one_mul _)).eqTrans (add_comm _ _)))
+      (.eqRefl _)).eqTrans (add_assoc _ _ _)
+  refine (congrAdd (congrMul (.eqRefl _) sums) (.eqRefl _)).eqTrans (add_left_cancel (a := total) ?_)
+  exact distribute.eqSymm.eqTrans ((sum_pow_succ b N).eqSymm.eqTrans last)
 
 end GeometricSum
 

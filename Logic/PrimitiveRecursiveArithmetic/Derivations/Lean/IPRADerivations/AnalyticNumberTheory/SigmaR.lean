@@ -306,15 +306,8 @@ theorem rev_step_alg {G0 G1 G2 P1 P2 x : PTm n} (s2 : Γ ⊢[PRAAx] G2 ≐ G1 + 
   ipra_lc natEq s2 + natEq p2 + natEq ih - 𝔞 x * natEq s1
 
 /-- `geo x (a + 1) = x · geo x a + 1`. -/
-theorem geo_rev (x a : PTm n) : Γ ⊢[PRAAx] geo x (succ a) ≐ x * geo x a + one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (geo (Syn.shift x) (succ (var 0)) ≐ Syn.shift x * geo (Syn.shift x) (var 0) + one) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact rev_base_alg (geo_succ x zero) (geo_zero x) (pw_succ x zero) (pw_zero x)
-    · exact rev_step_alg (geo_succ _ _) (pw_succ _ _) Prf.hyp0 (geo_succ _ _)
-  have h2 := Prf.allE a hall
-  simp only [Fm.subst_eq, subst_ap2, PTm.subst_add, PTm.subst_mul, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-  exact h2
+theorem geo_rev (x a : PTm n) : Γ ⊢[PRAAx] geo x (succ a) ≐ x * geo x a + one :=
+  GeometricSum.sum_pow_succ x (succ a)
 
 /-- **`σ_r(p^a) = ∑_{j ≤ a} (p^r)^j`** for a prime `p`. -/
 theorem sigr_pow {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (a r : PTm n) :
