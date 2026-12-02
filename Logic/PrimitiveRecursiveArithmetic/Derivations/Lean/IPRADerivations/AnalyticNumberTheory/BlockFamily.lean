@@ -19,11 +19,10 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (U)
-open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at bv tw tw_cases Bs')
+open LeanProofs.IPRA.AnalyticNumberTheory.BlockDeficit (gzB gz_at term_at bv bv_below tw Bs')
 open LeanProofs.IPRA.AnalyticNumberTheory.PointDeficit (dg)
 open LeanProofs.IPRA.AnalyticNumberTheory.HeadDeficit (hgB hg_at)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Signum (sg)
 
 set_option autoImplicit false
 
@@ -70,31 +69,31 @@ theorem hg_weight {x D₂ D₃ A Ds K L : PTm n} (h23 : Γ ⊢[PRAAx] le D₂ D�
   refine sum_le_lin1 _ _ _ _ _ _ _ (.allI (.impI ?_))
   simp only [shift_pairT, shift_fact', show Syn.shift (one : PTm n) = one by simp [Syn.shift],
     show Syn.shift (U D₂ K (fact L)) = U (Syn.shift D₂) (Syn.shift K) (fact (Syn.shift L)) by simp [Syn.shift]]
-  refine le_congr (congrMul (.eqRefl _) ((term_at _ _ _ _ _ _ _).eqTrans (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _)))).eqSymm
-    (congrMul (.eqRefl _) (hg_at _ _ _ _ _ _ _ _)).eqSymm ?_
-  refine tw_cases (d := var 0) h23'.wk _ ?_ ?_
-  · have t := natEq (Prf.hyp0 : ((tw (var 0) (Syn.shift D₂) (Syn.shift D₃) ≐ zero) ::
-      lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-    ipra_le 𝔞 (sg (var 0)) * 𝔞 (bv (var 0) (Syn.shift D₂) (Syn.shift D₃)) *
-        𝔞 (U (var 0) (Syn.shift K) (fact (Syn.shift L))) *
-        𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Psi wt (quo (Syn.shift x) (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L))))
-          (fact (Syn.shift L) * quo (Syn.shift x) (var 0))) with
-      𝔞 (U (Syn.shift D₂) (Syn.shift K) (fact (Syn.shift L))) *
-        𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Psi wt (quo (Syn.shift x) (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L))))
-          (fact (Syn.shift L) * quo (Syn.shift x) (var 0))) * t
-  · have t := natEq (Prf.hyp0 : ((tw (var 0) (Syn.shift D₂) (Syn.shift D₃) ≐ one) :: le (var 0) (Syn.shift D₃) ::
-      lt (Syn.shift D₂) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
-    have hlt : ((tw (var 0) (Syn.shift D₂) (Syn.shift D₃) ≐ one) :: le (var 0) (Syn.shift D₃) ::
-        lt (Syn.shift D₂) (var 0) :: lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (Syn.shift D₂) (var 0) := .hyp (by simp)
-    have um := monus_le_monus (c := S (Syn.shift K) (fact (Syn.shift L)))
-      (S_mono (fact (Syn.shift L)) (le_scale (Syn.shift K) (le_of_lt hlt)))
-    have pg := le_scale (dg (Syn.shift A) (Syn.shift Ds) (Psi wt (quo (Syn.shift x) (var 0))
-      (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * quo (Syn.shift x) (var 0))) um
-    ipra_le sl pg with
-      (𝔞 (U (var 0) (Syn.shift K) (fact (Syn.shift L))) - 𝔞 (U (Syn.shift D₂) (Syn.shift K) (fact (Syn.shift L)))) *
-        𝔞 (dg (Syn.shift A) (Syn.shift Ds) (Psi wt (quo (Syn.shift x) (var 0)) (pairT (Syn.shift K) (fact (Syn.shift L))))
-          (fact (Syn.shift L) * quo (Syn.shift x) (var 0))) * t
+  let Δ := lt (var 0) (Syn.shift (succ x)) :: Γ.map Fm.shift
+  let d : PTm (n + 1) := var 0
+  let a := Syn.shift D₂
+  let b := Syn.shift D₃
+  let k := Syn.shift K
+  let F := fact (Syn.shift L)
+  let q := quo (Syn.shift x) d
+  let y := pairT (Syn.shift A) (Syn.shift Ds)
+  let g := dg (Syn.shift A) (Syn.shift Ds) (Psi wt q (pairT k F)) (F * q)
+  let masked := tw d a b * g
+  have input := (term_at (Γ := Δ) gzB d (Syn.shift x) a b y (pairT k F)).eqTrans
+    (congrMul (.eqRefl _) (gz_at _ _ _ _ _ _ _))
+  have output := hg_at (Γ := Δ) d (Syn.shift x) a b (Syn.shift A) (Syn.shift Ds) k F
+  refine le_congr (a := masked * U a k F) (b := masked * U d k F)
+    (.eqTrans (by dsimp only [masked]; ipra_ring) (congrMul (.eqRefl _) input).eqSymm)
+    (.eqTrans (by dsimp only [masked, tw]; ipra_ring) (congrMul (.eqRefl _) output).eqSymm) ?_
+  refine .orE (lt_or_le a d) ?_ ?_
+  · have inside : (lt a d :: Δ) ⊢[PRAAx] lt a d := Prf.hyp0
+    exact le_scale masked (monus_le_monus (S_mono F (le_scale k (le_of_lt inside))))
+  · have outside : (le d a :: Δ) ⊢[PRAAx] le d a := Prf.hyp0
+    have mask := bv_below h23'.wk.wk outside
+    have maskedZero : (le d a :: Δ) ⊢[PRAAx] masked ≐ zero :=
+      mul_eq_zero_of_left (mul_eq_zero_of_right mask)
+    exact Common.le_of_eq_zero (mul_eq_zero_of_left maskedZero)
+
 
 end LeanProofs.IPRA.AnalyticNumberTheory.BlockFamily
 
