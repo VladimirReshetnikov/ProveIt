@@ -1,6 +1,8 @@
 import IPRADerivations.Core.Powers
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.CommonLemmas
+import IPRADerivations.Core.Search
+import IPRADerivations.Core.SumSplit
 
 /-!
 # GRH in iPRA, step 62: the evaluator weights `w = ⌊2^k n^(−a/b)⌋`
@@ -17,7 +19,7 @@ The body `rwB` reads its parameter from one nested pair `⟨b, ⟨A, T⟩⟩` (`
 
 * `sum_threshold`: the sum `t = Σ_{j<M} P(j)` of a 0/1 body that is antitone in `j`
   (`AntitoneBits`) satisfies `t ≤ M`, `P(j) = 1` for `j < t`, and `t < M → P(t) = 0`
-  (one quantifier-free induction on `M`);
+  (split at the first zero supplied by `Core/Search`);
 * `rw_spec_le`: `w^b n^a ≤ 2^(kb)` for `1 ≤ b`;
 * `rw_le`: `w ≤ 2^k`; `rw_spec_gt`: `w < 2^k → 2^(kb) < (w + 1)^b n^a`;
 * `rw_one`: `rootWeight k a b 1 = 2^k`;
@@ -48,59 +50,36 @@ structure AntitoneBits (f : PTm 2) : Prop where
   anti : ∀ {m : ℕ} {Δ : List (Fm PTm m)} {i j : PTm m} (y : PTm m),
     (Δ ⊢[PRAAx] le i j) → (Δ ⊢[PRAAx] le (inst2 f j y) (inst2 f i y))
 
-/-- Variables: `0 = M` (induction), `1 = j`, `2 = x`; `S = Σ_{i<M} f(i, x)`. -/
-private abbrev thrF (f : PTm 2) : Fm PTm 3 :=
-  le (ap2 (sumF f) (var 0) (var 2)) (var 0) ⋏
-    ((lt (var 1) (ap2 (sumF f) (var 0) (var 2)) ⟶ (inst2 f (var 1) (var 2) ≐ one)) ⋏
-      (lt (ap2 (sumF f) (var 0) (var 2)) (var 0) ⟶
-        (inst2 f (ap2 (sumF f) (var 0) (var 2)) (var 2) ≐ zero)))
+private theorem first_zero_one (f : PTm 2) (hf : AntitoneBits f) {M j x : PTm d}
+    (hj : Γ ⊢[PRAAx] lt j (Search.mu f M x)) : Γ ⊢[PRAAx] inst2 f j x ≐ one :=
+  .orE (hf.bit j x) (.botE _ (.impE (Search.search_minimal hj).wk Prf.hyp0)) Prf.hyp0
 
-private theorem thr₀ (f : PTm 2) (hf : AntitoneBits f) : ([] : List (Fm PTm 3)) ⊢[PRAAx] thrF f := by
-  ipra_ind (⟨le_QF _ _, ⟨⟨lt_QF _ _, trivial⟩, ⟨lt_QF _ _, trivial⟩⟩⟩)
-    [subst_le, subst_lt, subst_ap2, subst_inst2]
-  · have e0 : ([] : List (Fm PTm 2)) ⊢[PRAAx] ap2 (sumF f) zero (var 1) ≐ zero := sum_zero f (var 1)
-    refine .andI (le_congr e0.eqSymm (.eqRefl _) (le_refl _)) (.andI (.impI ?_) (.impI ?_))
-    · exact lt_zero_absurd _ (lt_congr (.eqRefl _) e0.wk Prf.hyp0)
-    · exact lt_zero_absurd _ Prf.hyp0
-  · let M : PTm 3 := var 0
-    let j : PTm 3 := var 1
-    let x : PTm 3 := var 2
-    let S := ap2 (sumF f) M x
-    let S' := ap2 (sumF f) (succ M) x
-    let bit := inst2 f M x
-    have ih : [thrF f] ⊢[PRAAx] thrF f := Prf.hyp0
-    have hbound : [thrF f] ⊢[PRAAx] le S M := ih.andE₁
-    have hbelow : [thrF f] ⊢[PRAAx] lt j S ⟶ (inst2 f j x ≐ one) := ih.andE₂.andE₁
-    have hzero : [thrF f] ⊢[PRAAx] lt S M ⟶ (inst2 f S x ≐ zero) := ih.andE₂.andE₂
-    have hstep : [thrF f] ⊢[PRAAx] S' ≐ S + bit := sum_succ' f M x
-    refine .orE (hf.bit M x) ?_ ?_
-    · -- A zero extends the stationary part of the count.
-      let Δ := (bit ≐ zero) :: [thrF f]
-      have bit0 : Δ ⊢[PRAAx] bit ≐ zero := Prf.hyp0
-      have stay : Δ ⊢[PRAAx] S' ≐ S := hstep.wk.eqTrans (add_eq_of_right_zero bit0)
-      have atS : Δ ⊢[PRAAx] inst2 f S x ≐ zero := by
-        refine .orE (lt_or_eq_of_le hbound.wk) (.impE hzero.wk.wk Prf.hyp0) ?_
-        exact (congrInst2 f Prf.hyp0 (.eqRefl _)).eqTrans bit0.wk
-      refine .andI (le_congr stay.eqSymm (.eqRefl _) (le_trans hbound.wk (le_succ_self _)))
-        (.andI (.impI ?_) (.impI ?_))
-      · exact .impE hbelow.wk.wk (lt_congr (.eqRefl _) stay.wk Prf.hyp0)
-      · exact (congrInst2 f stay.wk (.eqRefl _)).eqTrans atS.wk
-    · -- A one forces every previous term to count and extends the initial block.
-      let Δ := (bit ≐ one) :: [thrF f]
-      have bit1 : Δ ⊢[PRAAx] bit ≐ one := Prf.hyp0
-      have full : Δ ⊢[PRAAx] S ≐ M := by
-        refine .orE (lt_or_eq_of_le hbound.wk) ?_ Prf.hyp0
-        have hlt : lt S M :: Δ ⊢[PRAAx] lt S M := Prf.hyp0
-        have atS := Prf.impE hzero.wk.wk hlt
-        have mono := hf.anti x (le_of_lt hlt)
-        exact lt_zero_absurd _ (le_congr bit1.wk atS mono)
-      have grow : Δ ⊢[PRAAx] S' ≐ succ M :=
-        hstep.wk.eqTrans ((congrAdd full bit1).eqTrans (succ_eq_add_one _).eqSymm)
-      refine .andI (le_congr grow.eqSymm (.eqRefl _) (le_refl _)) (.andI (.impI ?_) (.impI ?_))
-      · refine .orE (Order.lt_succ_cases (lt_congr (.eqRefl _) grow.wk Prf.hyp0)) ?_ ?_
-        · exact .impE hbelow.wk.wk.wk (lt_congr (.eqRefl _) full.wk.wk.eqSymm Prf.hyp0)
-        · exact (congrInst2 f Prf.hyp0 (.eqRefl _)).eqTrans bit1.wk.wk
-      · exact lt_irrefl _ _ (lt_congr grow.wk (.eqRefl _) Prf.hyp0)
+/-- The sum is the length of its initial block of ones. -/
+private theorem sum_eq_first_zero (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) :
+    Γ ⊢[PRAAx] ap2 (sumF f) M x ≐ Search.mu f M x := by
+  let T := Search.mu f M x
+  let R := monus M T
+  have s := Search.search_spec (Γ := Γ) (f := f) M T x
+  have prefixSum : Γ ⊢[PRAAx] ap2 (sumF f) T x ≐ T := by
+    refine (sum_congr_bounded f (one : PTm 2) x x T (.allI (.impI ?_))).eqTrans (sum_one_body T x)
+    have hj : lt (var 0) (Syn.shift T) :: Γ.map Fm.shift ⊢[PRAAx]
+        lt (var 0) (Search.mu f (Syn.shift M) (Syn.shift x)) := by
+      simpa only [T, Search.mu, Syn.shift, subst_ap2] using
+        (Prf.hyp0 : lt (var 0) (Syn.shift T) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift T))
+    simpa only [inst2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using first_zero_one f hf hj
+  refine .orE (lt_or_eq_of_le s.andE₁) ?_
+    ((congrAp2 (sumF f) Prf.hyp0.eqSymm (.eqRefl _)).eqTrans prefixSum.wk)
+  let Δ := lt T M :: Γ
+  have atZero : Δ ⊢[PRAAx] inst2 f T x ≐ zero := .impE s.andE₂.andE₁.wk Prf.hyp0
+  have shiftedZero : Δ.map Fm.shift ⊢[PRAAx] inst2 f (Syn.shift T) (Syn.shift x) ≐ zero := by
+    simpa only [Syn.shift, subst_inst2, ConciseIPRA.PTm.subst_zero] using Order.shift_eq atZero
+  have suffixSum : Δ ⊢[PRAAx] ap2 (sumF (offB f)) R (pairT T x) ≐ zero := by
+    refine sum_zero_of_all (offB f) (pairT T x) (.allI ?_) R
+    simp only [Syn.shift, subst_pairT]
+    exact (inst2_offB_pair f _ _ _).eqTrans
+      (le_antisymm (le_congr (.eqRefl _) shiftedZero (hf.anti _ (le_add_right _ _))) (zero_le _))
+  exact (congrAp2 (sumF f) (eq_add_of_le s.andE₁).wk (.eqRefl _)).eqTrans
+    ((sum_split f T R x).eqTrans ((congrAdd prefixSum.wk suffixSum).eqTrans (add_zero _)))
 
 /-- The threshold count: for `t = Σ_{j<M} f(j, x)` with an antitone 0/1 body, `t ≤ M`, every term
 below `t` is `1`, and the term at `t` is `0` when `t < M`. -/
@@ -108,11 +87,12 @@ theorem sum_threshold (f : PTm 2) (hf : AntitoneBits f) (M j x : PTm d) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) M x) M ⋏
       ((lt j (ap2 (sumF f) M x) ⟶ (inst2 f j x ≐ one)) ⋏
         (lt (ap2 (sumF f) M x) M ⟶ (inst2 f (ap2 (sumF f) M x) x ≐ zero))) := by
-  have t := inst (Γ := Γ) (thr₀ f hf) (![M, j, x] : Fin 3 → PTm d)
-  simp only [thrF, Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt, subst_ap2, subst_inst2,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at t
-  exact t
+  have h := sum_eq_first_zero (Γ := Γ) f hf M x
+  have s := Search.search_spec (Γ := Γ) (f := f) M j x
+  refine .andI (le_congr h.eqSymm (.eqRefl _) s.andE₁) (.andI (.impI ?_) (.impI ?_))
+  · exact first_zero_one f hf (lt_congr (.eqRefl _) h.wk Prf.hyp0)
+  · exact (congrInst2 f h.wk (.eqRefl _)).eqTrans
+      (.impE s.andE₂.andE₁.wk (lt_congr h.wk (.eqRefl _) Prf.hyp0))
 
 theorem sum_threshold_le (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) M x) M :=
