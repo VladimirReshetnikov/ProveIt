@@ -83,7 +83,7 @@ theorem lcmu_zero : Γ ⊢[PRAAx] lcmu (zero : PTm n) ≐ one := by
 theorem lcmu_succ (N : PTm n) : Γ ⊢[PRAAx] lcmu (succ N) ≐ lcm (lcmu N) (succ N) := by
   have h := rec2_succ (Γ := Γ) (succ zero) lcmStep N zero
   have e : Syn.subst ![N, ap2 lcmuF N zero, zero] lcmStep = lcm (lcmu N) (succ N) := by
-    ipra_ind_simp [lcmStep, lcm, lcmu, subst_ap2, subst_ex2, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ipra_ind_simp [lcmStep, TotientCorollaries.lcm, lcmu, subst_ap2, subst_ex2, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [e] at h; exact h
 
 theorem pos_of_lt_zero {X : PTm n} (h : Γ ⊢[PRAAx] lt zero X) : Γ ⊢[PRAAx] X ≐ succ (pred X) :=
