@@ -175,9 +175,14 @@ private theorem retained_zero (A M N C : PTm n) (hA : Γ ⊢[PRAAx] shape A M N)
     ((pivot_dot_scatter A' M' N' C' j hs.wk hj mark).eqSymm.eqTrans vanished)
   simpa only [Δ, A', M', N', C', k, H', Syn.shift, subst_ap2, subst_finalHistory] using actual
 
-/-- If every row is in the span of an R-row table, the computed rank is at most R. -/
-theorem rank_le_spanning_rows (A B M R N : PTm n)
-    (hA : Γ ⊢[PRAAx] shape A M N) (hSpan : Γ ⊢[PRAAx] rowsInSpan A B M R N) :
+/-- Every right null vector of `B` is a right null vector of `A`. -/
+def nullInclusion (A B M R N : PTm n) : Fm PTm n :=
+  .all (nullRows (Syn.shift B) (Syn.shift R) (Syn.shift N) (var 0) ⟶
+    nullRows (Syn.shift A) (Syn.shift M) (Syn.shift N) (var 0))
+
+/-- Kernel inclusion gives a computed rank bound by the row count of the other table. -/
+theorem rank_le_of_null_inclusion (A B M R N : PTm n)
+    (hA : Γ ⊢[PRAAx] shape A M N) (hNull : Γ ⊢[PRAAx] nullInclusion A B M R N) :
     Γ ⊢[PRAAx] le (rank A M N) R := by
   refine .orE (lt_or_le R (rank A M N)) ?_ Prf.hyp0
   let Δ := lt R (rank A M N) :: Γ
@@ -190,8 +195,22 @@ theorem rank_le_spanning_rows (A B M R N : PTm n)
   have cert := GaussianRationalAnnihilatorVector.returned_certificate (Γ := Δ) T R K
     (.andI (restricted_shape B R N H) deficit)
   have nullB := null_scatter B R N H C cert.andE₂.andE₂
-  have nullA := null_of_rows_in_span A B M R N (scatter H N C) hSpan.wk nullB
+  have rule : Δ ⊢[PRAAx] nullRows B R N (scatter H N C) ⟶ nullRows A M N (scatter H N C) := by
+    simpa only [nullInclusion, Fm.subst_imp, subst_nullRows, Syn.subst_inst_shift, Syn.subst_var,
+      Syn.inst_zero] using hNull.wk.allE (scatter H N C)
+  have nullA := Prf.impE rule nullB
   exact .botE _ (zero_nonzero_absurd C K (retained_zero A M N C hA.wk nullA) cert.andE₂.andE₁)
+
+/-- If every row is in the span of an R-row table, the computed rank is at most R. -/
+theorem rank_le_spanning_rows (A B M R N : PTm n)
+    (hA : Γ ⊢[PRAAx] shape A M N) (hSpan : Γ ⊢[PRAAx] rowsInSpan A B M R N) :
+    Γ ⊢[PRAAx] le (rank A M N) R := by
+  refine rank_le_of_null_inclusion A B M R N hA (.allI (.impI ?_))
+  have hs : Γ.map Fm.shift ⊢[PRAAx]
+      rowsInSpan (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift R) (Syn.shift N) := by
+    simpa only [Fm.shift, Syn.shift, subst_rowsInSpan] using hSpan.shift
+  exact null_of_rows_in_span (Syn.shift A) (Syn.shift B) (Syn.shift M) (Syn.shift R)
+    (Syn.shift N) (var 0) hs.wk Prf.hyp0
 
 /-- Exact acceptance of every row by the computed span-membership test supplies the rank bound. -/
 theorem rank_le_spanning_rows_of_tests (A B M R N : PTm n)
