@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 229 research packages as delivered,
+- [`packages/`](packages/) holds 237 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -37,23 +37,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1689 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1753 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1610 results have a proof in their paper.
+- 1671 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 74 are imported inputs: published or upstream results that a package
+- 77 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1303 results). The other 312 results
+statement or names its label (1357 results). The other 319 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 237 of them. A
+uses one of the package's imported inputs, and it did for 244 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -193,7 +193,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 91 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 99 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -201,9 +201,13 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [ai_math_research](RESULTS.md#ai_math_research) | A singly exponential determinant bound for primitive integer relations — Graver norms, bounded integer programs, and lattice normalization / Recovering lattice isometries | 15 |
 | [ai_theorem_consequences_2026-12-01](RESULTS.md#ai_theorem_consequences_2026-12-01) | A superlinear circuit lower bound for $`\mathsf{E}^{\mathsf{NP}}`$ from sub-exponential satisfiability / Erdős's equal-gcd problem and the sunflower base | 15 |
 | [ambiguity_gate_complexity](RESULTS.md#ambiguity_gate_complexity) | Superlinear lower bounds for circuits with bounded-ambiguity existential gates Signed witness-subset compilation and a uniform width–ambiguity tradeoff | 9 |
+| [anisotropic_theta_complexity](RESULTS.md#anisotropic_theta_complexity) | Exact Contraction Exponents Beyond Constant-Width Theta Networks — A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition | 6 |
 | [asymptotic_complexity_2026-12-02](RESULTS.md#asymptotic_complexity_2026-12-02) | One scalar attention loss retains the full rectangular matrix multiplication exponent / Every Expander Is Hard for Exact Gaussian Normalization Graph minors, smooth computation, and a universal $`N^{9/8}`$ lower bound | 12 |
+| [asymptotic_complexity_2026-12-02_2](RESULTS.md#asymptotic_complexity_2026-12-02_2) | Sharp amortization constants and certified polynomial-time stochastic games — Two advances in asymptotic complexity derived from the ProveIt theorem collection | 7 |
+| [asymptotic_complexity_research_2026-12-02](RESULTS.md#asymptotic_complexity_research_2026-12-02) | Hard Multiplication Invisible to One-Element Calculations — Exact complexity in commutative local algebras and polynomial coordinates on additive groups / Removing the degree restriction from subexponential quantum energy approximation / Three conditional advances in asymptotic complexity — Research derived from the ProveIt theorem collection / One coefficient at the Fourier complexity scale — A characteristic trichotomy, a quadratic threshold, and regular implicit computation | 14 |
 | [asymptotic_sum_formula](RESULTS.md#asymptotic_sum_formula) | The exact asymptotic sum formula for matrix multiplication — A curved-simplex duality for rectangular exponents, with applications to semisimple algebras, group-theoretic constructions and uniquely solvable puzzles | 18 |
 | [binary_kernel_complexity](RESULTS.md#binary_kernel_complexity) | The Logarithmic Exponent of Binary Tensor-Product Transforms — Characteristic-two degenerations, robust direct sums, and Boolean-lattice convolutions | 5 |
+| [block_holant_research](RESULTS.md#block_holant_research) | Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block | 8 |
 | [bounded_arboricity_complexity](RESULTS.md#bounded_arboricity_complexity) | Subexponential vertex deletion to bounded arboricity — Signed orientation counting, disjoint density reduction, and exact few-cycle pseudoforest counts | 3 |
 | [checkerboard-permanent](RESULTS.md#checkerboard-permanent) | The permanent in a single checkerboard color | 3 |
 | [clique_extension_research](RESULTS.md#clique_extension_research) | A sharp power law for clique extension — Exact rectangular multiplication, a nonlinear simplex inequality, and optimal recursive exponents | 3 |
@@ -246,8 +250,11 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
 | [ordered_matrix_testing](RESULTS.md#ordered_matrix_testing) | Exponential Adaptivity Gaps in Ordered Matrix Property Testing — From rare forbidden copies to arbitrary nonadaptive queries | 6 |
+| [persistent_triangle_research](RESULTS.md#persistent_triangle_research) | The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$ | 7 |
 | [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
+| [planar_boundary_complexity](RESULTS.md#planar_boundary_complexity) | Hardness at the boundary of planar hard-core models — Superpolynomial border complexity with unit interior activities, polynomial girth, and deterministic approximation | 4 |
 | [planar_laplacian_complexity_2026-12-02](RESULTS.md#planar_laplacian_complexity_2026-12-02) | A sharp $`9/8`$ exponent for planar shifted Laplacians — Exact determinants, local Gaussian covariance, and rooted-forest statistics with positive bounded weights | 4 |
+| [projected_constraint_counting](RESULTS.md#projected_constraint_counting) | Projected Counting at the Subexponential SAT Scale — Prime-power projectors, exact list-permutation constraints, and canonical component roots | 14 |
 | [proveit_asymptotic_complexity_2026-12-01_2](RESULTS.md#proveit_asymptotic_complexity_2026-12-01_2) | Exact arithmetic complexity of low-rank Gaussian normalization — A curved rank law, a square-root threshold for full inversion, and lower bounds arbitrarily close to the identity / Complete witnesses below quadratic preprocessing — Deterministic thin-product reporting, output-sensitive queries, and dynamic weights on a fixed support envelope | 23 |
 | [proveit_boundary_and_capacity_2026-12-01](RESULTS.md#proveit_boundary_and_capacity_2026-12-01) | The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds / Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits | 17 |
 | [proveit_complexity_2026-12-02](RESULTS.md#proveit_complexity_2026-12-02) | Exact quadratic regularization paths with strongly polynomial delay / One return probability retains matrix-multiplication cost — A sharp $`9/8`$ exponent for almost uniform reversible walks with the first two return probabilities fixed | 6 |
@@ -265,6 +272,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [sharp_tensor_simulation_research](RESULTS.md#sharp_tensor_simulation_research) | A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses | 7 |
 | [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
 | [sparse_chain_complexity](RESULTS.md#sparse_chain_complexity) | The Exact Complexity of Output-Sparse Matrix Chains — A sharp two-factor/three-factor transition and a five-profile law for heterogeneous dimensions | 5 |
+| [sparse_dominance_lca_exponents_2026-12-02](RESULTS.md#sparse_dominance_lca_exponents_2026-12-02) | Closed-form exponents for sparse matrix multiplication, dominance products and lowest common ancestors — Consequences of the catalogued exact rectangular exponents | 4 |
 | [sparse_gaussian_9_8](RESULTS.md#sparse_gaussian_9_8) | The exact $`9/8`$ exponent for sparse Gaussian determinants — A bounded-degree transfer of matrix-multiplication border rank, with matching elimination, covariance, and rooted-forest consequences | 8 |
 | [sparse_lowrank_exact_research](RESULTS.md#sparse_lowrank_exact_research) | Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices | 5 |
 | [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |

@@ -8319,6 +8319,50 @@ Stated in the paper but not proved there:
 
 <sub>Also in `paper.tex`, not listed: 1 definition, 5 lemmas, 1 remark.</sub>
 
+### anisotropic_theta_complexity
+
+**Exact Contraction Exponents Beyond Constant-Width Theta Networks — A two-hub bottleneck law, greedy scheduling, and a sharp anisotropic transition** — [`paper.tex`](packages/theoretical-computer-science/anisotropic_theta_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/anisotropic_theta_complexity/README.md).
+
+**Theorem** (Bottleneck lower envelope) · `thm:lower`
+
+> Every such multi-theta has $`\mathsf c_F(G)\ge B`$. Each $`C_i`$ is an actual cycle restriction of the original scalar polynomial, with no assumption that a product of matrices can realize an arbitrary larger matrix.
+
+**Theorem** (Greedy minimax scheduling) · `thm:greedy`
+
+> At a hub, repeatedly choose an unprocessed path minimizing its current cost $`H(q_i,T-e_i)`$, replace $`T`$ by $`T-(e_i-m_i)`$, and repeat. This minimizes $`J(\pi)`$ exactly. Consequently $`\mathsf c_F(G)\le U`$ for every set of chosen minimum cuts. For rational weights, the schedule can be computed with $`O(r^2)`$ cost-profile evaluations and polynomial bit complexity in the rational profile description.
+
+**Theorem** (General quantitative sandwich) · `thm:sandwich`
+
+> Write $`D_h=\sum_i(e_i^h-m_i)`$ and $`d_h=\max_i(e_i^h-m_i)`$ for $`h\in\lbrace u,v\rbrace`$. For any prescribed minimum cuts,
+>
+> ```math
+> \boxed{\quad B\ \le\ \mathsf c_F(G)\ \le\ U\ \le\ \min\lbrace \tfrac98 L,\ B+\max_h(D_h-d_h)\rbrace .\quad}
+> ```
+>
+> In particular if each hub is incident to at most one path whose endpoint exceeds its own minimum, then $`\mathsf c_F(G)=B`$, with no restrictions on the widths or lengths of the interiors of the paths.
+
+**Theorem** (Harmonic exactness criterion) · `thm:harm`
+
+> Suppose that at each hub, at most one oversized endpoint fails \[eq:sat\]. Then $`\mathsf c_F(G)=B`$. In particular one may have arbitrarily many oversized endpoints at both hubs and arbitrarily varying interior weights, provided all but possibly one oversized endpoint at each hub satisfy \[eq:sat\].
+
+**Corollary** (Block networks and derivative outputs) · `cor:block`
+
+> For a fixed graph obtained by gluing bridges, cycles and the exact-class multi-theta blocks of Theorem \[thm:sandwich\] or \[thm:harm\] at single vertices, its exponent equals the maximum of its full local input exponent and the individual block exponents. The same exponent suffices and is necessary for the joint scalar, every local environment (gradient), and one Hessian-vector product. For unrestricted variable-width blocks one instead obtains corresponding maxima of their lower and upper envelopes.
+
+**Proposition** (Deterministic exact integer evaluation) · `prop:bit`
+
+> For fixed positive rational weights and fixed topology, an upper exponent $`U`$ obtained above yields, for each $`\varepsilon\gt 0`$, a deterministic integer-input algorithm with bit cost
+>
+> ```math
+> O_{G,\varepsilon}\bigl(N^{U+\varepsilon}(b+\log(2N))^2\bigr)
+> ```
+>
+> up to address overhead absorbed in $`\varepsilon`$, when the input entries have at most $`b\ge1`$ bits. This is an existence statement conditional on \[eq:omega\], not an implementation of the source algorithm.
+
+<sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
 ### asymptotic_complexity_2026-12-02
 
 **One scalar attention loss retains the full rectangular matrix multiplication exponent** — [`papers/attention_loss_complexity.tex`](packages/theoretical-computer-science/asymptotic_complexity_2026-12-02/papers/attention_loss_complexity.tex)
@@ -8521,6 +8565,289 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/asymptotic_c
 > It can be evaluated deterministically in $`O(N(k+1)(\Delta+1)^{k+1})`$ scalar operations and $`O(N\Delta+k)`$ working words. Thus, for fixed $`\Delta,\delta`$ and fixed positive additive tolerance, the running time is $`O(N)`$.
 
 <sub>Also in `papers/expander_gaussian_hardness.tex`, not listed: 1 definition, 3 inputs, 6 lemmas, 1 remark.</sub>
+
+### asymptotic_complexity_2026-12-02_2
+
+**Sharp amortization constants and certified polynomial-time stochastic games — Two advances in asymptotic complexity derived from the ProveIt theorem collection** — [`research.tex`](packages/theoretical-computer-science/asymptotic_complexity_2026-12-02_2/research.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/asymptotic_complexity_2026-12-02_2/README.md).
+
+**Theorem** (Sharp logarithmic coefficient) · `thm:sharp_rank`
+
+> Over every field, under the imported sum formula,
+>
+> ```math
+> \boxed{\displaystyle
+>  \lim_{L\to\infty}\frac{G_F(L)}L=3\log2-2.}
+> ```
+>
+> The convergence statement is uniform over fields because all quantities in the imported formula depend only on the integer dimensions.
+
+*Proof uses an imported input. Proved in the sharp-constant section (upper bound, adversarial integer workloads), but only from the accepted imported exact asymptotic sum formula.*
+
+**Theorem** (Unique shape law and saturation of the rank cap) · `thm:rigidity`
+
+> Let $`L\to\infty`$ along any sequence, and let each member of the sequence be a finite batch of integer matrix shapes with $`0\le t_i\le L`$. Suppose its amortization is asymptotically optimal:
+>
+> ```math
+> \frac{1}{L M_L}\longrightarrow\frac V\pi=3\log2-2.
+> ```
+>
+> Then its rank-weighted empirical probability measure satisfies
+>
+> ```math
+> \boxed{\displaystyle
+>  \sum_i p_i\,\delta_{(w_i,t_i/L)}
+>  \ \Longrightarrow\
+>  \frac{\rho(w)}V\,dw_1dw_2\otimes\delta_1.}
+> ```
+>
+> In particular, the weight of coordinate-maximizing objectives tends to zero, no limiting weight is supported on an edge or corner of the shape simplex, and for every fixed $`0\lt r\lt 1`$,
+>
+> ```math
+> \sum_{i:\ t_i\le rL}p_i\longrightarrow0.
+> ```
+>
+> Equivalently, for every continuous function $`f`$ on $`\Delta\times[0,1]`$,
+>
+> ```math
+> \sum_i p_i f(w_i,t_i/L)
+>  \longrightarrow\frac1V\int_\Delta\rho(w)f(w,1)\,dw_1dw_2.
+> ```
+
+**Theorem** (Exact dimension-cap coefficient) · `thm:sharp_dimension`
+
+> Under the imported exact asymptotic sum formula, over every field,
+>
+> ```math
+> \boxed{\displaystyle
+>  \lim_{N\to\infty}\frac{H_F(N)}{\log N}
+>  =\frac W\pi
+>  =\frac34-\frac{9\sqrt3}{8\pi}
+>  =0.12975499265048\ldots.}
+> ```
+>
+> The lower bound is attained asymptotically by finite batches of actual integer matrix shapes, all obeying the dimension cap exactly.
+
+*Proof uses an imported input. Proved in the dimension-cap section via localization lemma, upper bound, integer workloads and area lemma; relies on the imported exact sum formula.*
+
+**Corollary** (Unique dimension-capped shape law) · `cor:dimension_rigidity`
+
+> For any sequence of dimension-capped batches whose amortization ratio divided by $`\log N`$ tends to $`W/\pi`$, use the rank weights $`p_i`$ and shape parameters $`w_i`$ defined in the rigidity theorem. For curved indices put
+>
+> ```math
+> \beta_i=\frac{t_i s(w_i)}{\log N}
+>  =\frac{\log\max(A_i,B_i,C_i)}{\log N};
+> ```
+>
+> assign an arbitrary $`\beta_i\in[0,1]`$ to noncurved indices. Then
+>
+> ```math
+> \sum_i p_i\delta_{(w_i,\beta_i)}
+>  \Longrightarrow\frac{\sigma(w)}W\,dw_1dw_2\otimes\delta_1.
+> ```
+
+**Theorem** (Certified mean-payoff approximation) · `thm:ergodicpoly`
+
+> Assume Input \[in:gamecontraction\]. There is a deterministic algorithm which, given a rational concurrent game of binary length $`B`$ and an integer $`k\ge0`$, first decides condition $`\mathcal E`$. When it holds, the algorithm runs in time $`\mathop{\mathrm{poly}}(B,k)`$ and returns rational numbers $`\ell\le u`$, a rational vector $`h\in\mathbb Q^n`$, and rational stationary strategies $`\sigma,\tau`$ satisfying
+>
+> ```math
+> \begin{aligned}
+> u-\ell&\le 2^{-k},\\
+>  \sum_{a\in A_i}\sigma_i(a)
+>  \left(r_i(a,b)+\sum_jP_{ij}(a,b)h_j\right)
+>  &\ge h_i+\ell\quad(i\in S,\ b\in B_i),\\
+>  \sum_{b\in B_i}\tau_i(b)
+>  \left(r_i(a,b)+\sum_jP_{ij}(a,b)h_j\right)
+>  &\le h_i+u\quad(i\in S,\ a\in A_i).
+> \end{aligned}
+> ```
+>
+> All output numerators and denominators have bit lengths polynomial in $`B,k`$. The displayed inequalities, together with the simplex constraints on the strategies, form a certificate checkable by exact rational arithmetic in polynomial time.
+>
+> There is a common mean-payoff value $`g`$ for all initial states, with $`\ell\le g\le u`$. Against every behavioral strategy of Min, $`\sigma`$ guarantees
+>
+> ```math
+> \liminf_{N\to\infty}\frac1N\sum_{t=0}^{N-1}r_t\ge\ell
+>  \quad\text{almost surely}.
+> ```
+>
+> Against every behavioral strategy of Max, $`\tau`$ guarantees the corresponding almost-sure limsup bound at most $`u`$. Thus the output strategies are $`2^{-k}`$\-optimal for the expected liminf and expected limsup objectives, and $`(\ell+u)/2`$ approximates $`g`$ to error at most $`2^{-k-1}`$.
+>
+> If $`\mathcal E`$ fails, the recognition phase returns a pure stationary pair and a nonempty proper subset closed under its transition matrix.
+
+*Proof uses an imported input. Proved in the ergodic games section via hitting, span and certificate lemmas; assumes the imported max-norm contraction algorithm (Input gamecontraction).*
+
+**Theorem** (Polynomial approximation with a common recurrent state) · `thm:anchorpoly`
+
+> Under Input \[in:gamecontraction\], every conclusion of Theorem \[thm:ergodicpoly\] holds for the larger class of rational concurrent games having a common recurrent reference state. The class is polynomially recognizable, the value and stationary-strategy algorithm has bit complexity $`\mathop{\mathrm{poly}}(B,k)`$, and the output includes the same independently checkable gain–bias certificate.
+
+**Proposition** (Irrational value with uniformly positive transitions) · `prop:gameirrational`
+
+> There is a two-state game satisfying $`\mathcal E`$, with every transition probability at least $`1/4`$, whose common value is
+>
+> ```math
+> g=\frac{\sqrt{41}-5}{16}.
+> ```
+
+<sub>Also in `research.tex`, not listed: 1 definition, 1 input, 11 lemmas.</sub>
+
+### asymptotic_complexity_research_2026-12-02
+
+**Hard Multiplication Invisible to One-Element Calculations — Exact complexity in commutative local algebras and polynomial coordinates on additive groups** — [`papers/local_algebras.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02/papers/local_algebras.tex)
+
+**Removing the degree restriction from subexponential quantum energy approximation** — [`papers/quantum_degree_removal.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02/papers/quantum_degree_removal.tex)
+
+**Three conditional advances in asymptotic complexity — Research derived from the ProveIt theorem collection** — [`papers/research_overview.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02/papers/research_overview.tex)
+
+**One coefficient at the Fourier complexity scale — A characteristic trichotomy, a quadratic threshold, and regular implicit computation** — [`papers/scalar_coefficients.tex`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02/papers/scalar_coefficients.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/asymptotic_complexity_research_2026-12-02/README.md).
+
+#### `papers/local_algebras.tex`
+
+**Proposition** (Algebra structure) · `prop:algebra`
+
+> The operation \[eq:mul\] makes $`\mathcal A_{p,q,r}`$ a commutative associative unital local $`F`$\-algebra, with identity $`(1,0,0,0)`$ and unique maximal ideal $`\mathfrak m=\lbrace 0\rbrace \oplus U\oplus V\oplus W`$. Moreover
+>
+> ```math
+> \mathfrak m^2=\lbrace 0\rbrace \oplus\lbrace 0\rbrace \oplus\lbrace 0\rbrace \oplus W,\qquad
+>  \mathfrak m^3=0,\qquad \mathcal A_{p,q,r}/\mathfrak m\cong F.
+> ```
+>
+> For $`u=(0,X,Y,Z)\in\mathfrak m`$ one has $`u^2=(0,0,0,2XY)`$. Consequently every radical element has square zero when $`\mathop{\mathrm{char}} F=2`$.
+
+**Theorem** (Exact multiplication complexity) · `thm:mul`
+
+> Fix positive weights $`x,y,z`$ and put $`p=\lceil n^x\rceil`$, $`q=\lceil n^y\rceil`$, $`r=\lceil n^z\rceil`$ and $`L=\max\lbrace x+y,y+z,z+x\rbrace`$. Then multiplication in the coordinates of $`\mathcal A_{p,q,r}`$ has exact formal arithmetic exponent $`\Omega(x,y,z)`$ in $`n`$, and $`\Omega(x,y,z)/L`$ in $`D=\Theta(n^L)`$. The result remains valid if rational straight-line circuits are allowed. In particular, multiplication in $`\mathcal A_{n,n,n}`$ has exact exponent $`9/8`$ in $`D=3n^2+1`$.
+
+**Theorem** (A characteristic-dependent inversion gap) · `thm:inverse`
+
+> In characteristic two, inversion on the unit group of $`\mathcal A_{p,q,r}`$ has rational straight-line complexity $`\Theta(D)`$. If $`\mathop{\mathrm{char}} F\ne2`$, the rectangular families of Theorem \[thm:mul\] have inversion exponent $`\Omega(x,y,z)`$ in $`n`$ and $`\Omega(x,y,z)/L`$ in $`D`$. Thus the square family has inversion exponent $`1`$ in characteristic two and $`9/8`$ in every other characteristic, while its multiplication exponent is always $`9/8`$.
+
+**Theorem** (All one-element calculus is easy in characteristic two) · `thm:calculus`
+
+> Suppose $`\mathop{\mathrm{char}} F=2`$. For every polynomial $`f\in F[t]`$ and $`u\in\mathfrak m`$,
+>
+> ```math
+> f(a\mathbf 1+u)=f(a)\mathbf 1+f'(a)u.
+> ```
+>
+> If $`f`$ has degree $`d`$ and its coefficients are supplied as inputs, this entire algebra element is computable using $`O(D+d)`$ scalar operations. For a rational function $`f=p/q`$ with $`q(a)\ne0`$, the same formula and complexity $`O(D+\deg p+\deg q)`$ hold, allowing division. In particular every fixed rational one-element operation has at most linear cost, even though multiplication of two independent elements has exponent $`9/8`$ in the square family.
+
+**Corollary** (Identical unary operations, different binary complexity) · `cor:unary-indistinguishable`
+
+> In characteristic two there are two commutative algebra structures on the same coordinate space $`F^D`$, with the same addition, scalar multiplication, identity and unit set, such that every one-element polynomial or rational functional-calculus map is identical coordinate by coordinate, but their binary multiplication complexities differ. For $`D=3n^2+1`$ the first has multiplication cost $`O(D)`$ and the second has exact exponent $`9/8`$.
+
+**Corollary** (Spectral invariants and the radical threshold) · `cor:spectrum`
+
+> In characteristic two, left multiplication by $`a\mathbf 1+u`$ has the form $`aI_D+N`$ with $`N^2=0`$. Its characteristic polynomial is $`(t-a)^D`$, its determinant is $`a^D`$, and its trace is $`Da`$. Nonetheless the multiplication of two independent algebra elements has the exponent in Theorem \[thm:mul\]. In natural split coordinates, every local algebra $`F\oplus\mathfrak m`$ with $`\mathfrak m^2=0`$ has multiplication cost $`O(D)`$, so radical nilpotence index three is the first possible index for the explicit superlinear phenomenon exhibited here.
+
+**Theorem** (Optimal exponent for reversible linearization) · `thm:chart`
+
+> The maps in \[eq:chart\] are inverse polynomial isomorphisms from $`G_{p,q,r}`$ to additive affine space $`\mathbb G_a^{D-1}`$. Each has the matrix-multiplication exponent of Theorem \[thm:mul\]. Suppose $`\Omega(x,y,z)\gt L`$. For any family of polynomial group isomorphisms $`\Psi_n:G_{p,q,r}\longrightarrow\mathbb G_a^{D-1}`$, let $`s_n,t_n`$ be sizes of circuits computing $`\Psi_n,\Psi_n^{-1}`$. No such pair can have
+>
+> ```math
+> s_n+t_n=O(n^{\Omega(x,y,z)-\varepsilon})
+> ```
+>
+> for any fixed $`\varepsilon\gt 0`$. The exhibited pair attains the optimal exponent $`\Omega(x,y,z)`$. In characteristic two $`\Phi=\Phi^{-1}`$ is a quadratic involution, and every element of $`G_{p,q,r}`$ is its own inverse, despite the superlinear cost of its multiplication law.
+
+**Corollary** (Continuous dimension spectrum) · `cor:continuum`
+
+> For $`x=y=1`$ and $`z=\rho\in[1/2,1]`$, the algebras above have dimension $`D=\Theta(n^2)`$ and multiplication exponent
+>
+> ```math
+> \gamma(\rho)=1+\frac{(2\rho-1)^2}{8\rho}.
+> ```
+>
+> This is continuous, strictly increasing on $`(1/2,1]`$, and maps $`[1/2,1]`$ onto $`[1,9/8]`$. In characteristic two all these families retain the linear inversion and one-element calculus bounds. For $`\rho\gt 1/2`$, the optimal combined exponent of a polynomial chart and its inverse is $`\gamma(\rho)`$.
+
+<sub>Also in `papers/local_algebras.tex`, not listed: 1 lemma, 1 remark.</sub>
+
+#### `papers/quantum_degree_removal.tex`
+
+**Theorem** (Sparse Hamiltonians without a degree restriction) · `thm:sparse`
+
+> Fix $`C\ge1`$, a rational $`0\lt \varepsilon\le1`$, and an input-length exponent $`b`$. Assuming \[eq:bd\], there is one deterministic algorithm which, on every two-local Hamiltonian with $`m\le Cn`$, $`\left\lVert h_e\right\rVert\le1`$, and $`L\le n^b`$ (with finitely many small inputs handled separately), returns rationals $`L_H,U_H`$ such that
+>
+> ```math
+> L_H\le E_0(H)\le U_H,\qquad U_H-L_H\le\varepsilon n,
+> ```
+>
+> in time $`2^{o(n)}`$. The interaction graph may have vertices of degree $`\Theta(n)`$. More quantitatively, for each sufficiently large fixed integer cutoff $`D`$, a uniform effective algorithm has time
+>
+> ```math
+> \mathop{\mathrm{poly}}_{C,\varepsilon,D}(L+n)
+>  2^{\kappa_{C,\varepsilon}(D)n+
+>  O_{C,\varepsilon,D}(n/\sqrt{\log(2+n)})},
+>  \qquad \kappa_{C,\varepsilon}(D)=O_{C,\varepsilon}\!\left(\frac{\log(2+D)}D\right).
+> ```
+>
+> Every member of this algorithm family is correct on every input in the stated sparse class, independently of its running time. Using the explicit source construction, the same problem has the stronger deterministic bit-time bound
+>
+> ```math
+> (L+n)^{O_{C,\varepsilon}(1)}
+>  2^{O_{C,\varepsilon}\left(n\log\log\log n/\log\log n\right)}
+> ```
+>
+> for sufficiently large $`n`$, as proved in Theorem \[thm:explicit\].
+
+*Proof uses an imported input. Proved by the degree-gap and uniformization sections ("This proves the theorem"); assumes the accepted bounded-degree quantum energy-density solver imported from the catalogue.*
+
+**Corollary** (Arbitrary weighted two-local inputs) · `cor:dense`
+
+> Fix a rational $`0\lt \varepsilon\le1`$ and a polynomial input-length bound. Under the same accepted premise, every two-local rational Hamiltonian on $`n`$ qubits admits a randomized classical estimate $`\widehat E`$ satisfying
+>
+> ```math
+> \Pr\left[|\widehat E-E_0(H)|\le
+>  \varepsilon\sum_e\left\lVert h_e\right\rVert\right]\ge 2/3
+> ```
+>
+> in time $`2^{o(n)}`$, and with the explicit rate of Theorem \[thm:explicit\]. No density or maximum-degree condition is imposed. Failure probability $`\delta`$ can be obtained with $`O(\log(1/\delta))`$ repetitions and the median. This is additive accuracy in interaction scale, not relative accuracy in $`E_0(H)`$ or a ground-state decision algorithm at inverse-polynomial absolute gap.
+
+*Proof uses an imported input. Proved by operator sampling and Weyl perturbation, ending "proves the corollary"; rests on the sparse theorem and its accepted bounded-degree solver.*
+
+**Theorem** (An explicit rate without a degree hypothesis) · `thm:explicit`
+
+> Under the explicit accepted source construction, for each fixed $`C,\varepsilon\gt 0`$, the sparse theorem has deterministic bit time
+>
+> ```math
+> (L+n)^{O_{C,\varepsilon}(1)}
+>  2^{\,O_{C,\varepsilon}\left(
+>        n\,\dfrac{\log\log\log n}{\log\log n}\right)}
+> ```
+>
+> for sufficiently large $`n`$. Equivalently, one may replace every logarithm's argument by a sufficiently large fixed additive constant to obtain an everywhere-positive all-size bound. The dense weighted corollary has the same exponential factor, with randomized success probability at least $`2/3`$. The exponent saving is in the original number of qubits.
+
+<sub>Also in `papers/quantum_degree_removal.tex`, not listed: 5 lemmas.</sub>
+
+#### `papers/scalar_coefficients.tex`
+
+**Theorem** (A one-output characteristic trichotomy) · `thm:char`
+
+> Assume the imported convolution theorem. Let $`C_K(P_N)`$ be the minimum total size of a rational arithmetic circuit computing $`P_N`$ over $`K`$. For $`\mathop{\mathrm{char}}K\notin\lbrace 2,3\rbrace`$,
+>
+> ```math
+> c_0 N\sqrt{\log(N+2)}\le C_K(P_N)
+>  \le C_\epsilon N(1+\log N)^{1/2+\epsilon}
+> ```
+>
+> for all sufficiently large $`N`$, with absolute $`c_0\gt 0`$ and each fixed $`\epsilon\gt 0`$. In characteristic two, $`C_K(P_N)=\Theta(N)`$. In characteristic three, $`C_K(P_N)=O(1)`$; explicitly it is $`a_{N/3}^3`$ when $`3\mid N`$, and zero otherwise.
+>
+> For $`\mathop{\mathrm{char}}K\notin\lbrace 2,3\rbrace`$, the scalar sum $`\sum_{j=1}^J\lambda_jP_N(a^{(j)})`$, on disjoint input blocks and with all $`\lambda_j\ne0`$, has lower bound $`\Omega(JN\sqrt{\log N})`$ and matching upper logarithmic exponent $`1/2`$, uniformly in $`J`$.
+
+**Proposition** (Linear cost when affine operations are free) · `prop:cost`
+
+> Over every infinite field of characteristic other than two or three, $`P_N`$ has an arithmetic circuit with $`O(N)`$ nonscalar multiplication gates when affine operations are free. Over $`\mathbb R`$, its nonscalar complexity is $`\Theta(N)`$, whereas its total complexity has the sharp logarithmic exponent $`1/2`$ above.
+
+**Theorem** (Quadratic threshold for one coefficient) · `thm:threshold`
+
+> Assume the robust Fourier input. If some $`b_d\ne0`$ with $`d\ge3`$, let $`d`$ be the least such index. Any regular fixed-arity $`C^2`$ circuit or finite computation tree computing $`F_{f,N}`$ on any nonempty open subset of $`\mathbb R^N`$ has size $`\Omega_f(N\sqrt{\log N})`$. The same holds for regular implicit networks as defined in the preceding lemma. For a scalar sum of $`J`$ independent copies with nonzero fixed weights, the lower bound is $`\Omega_f(JN\sqrt{\log N})`$, uniformly in $`J`$.
+>
+> If all $`b_k`$ for $`k\ge3`$ vanish, then $`F_{f,N}`$ has complexity $`O(1)`$ when $`b_2=0`$, and $`\Theta(N)`$ when $`b_2\ne0`$ and $`N\to\infty`$. For fixed rational $`f`$, fixed polynomial $`f`$, $`f(x)=\exp x`$, $`\log x`$ at a positive base point, and $`f(x)=x^\alpha`$ at a positive base point with fixed $`\alpha`$, the nonlinear case has matching upper bound $`O_{f,\epsilon}(N(1+\log N)^{1/2+\epsilon})`$.
+
+<sub>Also in `papers/scalar_coefficients.tex`, not listed: 1 lemma.</sub>
 
 ### asymptotic_sum_formula
 
@@ -8776,6 +9103,90 @@ Package notes: [`README.md`](packages/theoretical-computer-science/binary_kernel
 > The same threshold lower bound applies to a rank-corrected border whenever its global error budget is at most $`\beta h_u`$ for that threshold. In particular the uncorrected lower bound controls $`\sum_j2^{d_j}\sqrt{k_j}`$ up to a factor $`1+\log k_{\max}`$.
 
 <sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
+### block_holant_research
+
+**Exact Counting Below the Exponential Scale — Arbitrary-degree histogram constraints, rank-one interactions, and the largest cyclic block** — [`paper.tex`](packages/theoretical-computer-science/block_holant_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/block_holant_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Accepted source: precision-robust Boolean contraction) `thm:input`.
+
+**Theorem** (Block-local subexponential contraction) · `thm:main`
+
+> Assume the precision-robust Boolean contraction theorem of \[cycle\] recalled in Section \[sec:premise\]. For every fixed $`q,t`$, there are constants $`A,C\gt 0`$ and a single deterministic algorithm computing \[eq:Z\] in at most
+>
+> ```math
+> (L+1)^A2^{C\frac{b}{\sqrt{\log_2(b+2)}}}
+> ```
+>
+> bit operations and at most $`(L+1)^A`$ bits of working space, after increasing $`A`$ if necessary. The constants do not depend on any vertex degree, number of blocks, or entry bit length.
+
+**Proposition** (Exact small-block solver) · `prop:small`
+
+> Under Theorem \[thm:input\], an integer-table block $`B`$ as above can be contracted in
+>
+> ```math
+> (L_B+1)^{O(1)}2^{O\left(\beta_B/\sqrt{\log_2(\beta_B+2)}\right)}
+> ```
+>
+> bit time and polynomial space, where $`L_B`$ is its full binary description length. The implicit constants depend only on $`q,t`$ and the accepted contraction theorem.
+
+**Corollary** (Weighted incidence-block counting) · `cor:csp`
+
+> Consider a finite-domain constraint problem with fixed alphabet $`[q]`$, arbitrary arity of each constraint, and at most a fixed number $`t`$ of incidence types. Each constraint is an arbitrary rational function of the counts of each value in each type. Variables may have arbitrary unary rational weights. Let $`I`$ be the incidence multigraph and $`b_I`$ the largest cycle rank of an edge block of $`I`$. The exact weighted sum of assignments can be computed deterministically in
+>
+> ```math
+> (L+1)^{O(1)}2^{O\left(b_I/\sqrt{\log_2(b_I+2)}\right)}
+> ```
+>
+> bit time and polynomial space. This includes unbounded-width \#CNF, weighted CNF, generalized cardinality constraints, and arbitrary signed sums of such constraints. The length counts the explicitly given incidences and the tables or their polynomial-size expansions.
+
+**Corollary** (Exact local edge constraints) · `cor:edge`
+
+> The same parameter bound applies to the following arbitrary-degree problems on loopless multigraphs, with a fixed finite set of edge states: counting subgraphs with arbitrary prescribed per-vertex lists of degrees; weighted counts of $`b`$\-matchings and general factors with fixed edge capacities; counting edge colorings with prescribed vertex-local color multiplicities; and counting graph orientations with arbitrary allowed in-degree and out-degree lists. The weights can be arbitrary rational local histogram weights and nonuniform edge-state weights.
+
+**Corollary** (Finite-state local stability) · `cor:spin`
+
+> Fix a finite spin alphabet $`[r]`$ and a fixed number of neighbor types. Let each vertex $`v`$ have an arbitrary rational factor $`g_v(a,h)`$ of its own spin $`a`$ and the typed histogram $`h`$ of its neighbors' spins. Allow arbitrary pairwise edge weights $`J_e(a,b)`$. The exact sum
+>
+> ```math
+> \sum_{s\in[r]^V}\prod_v g_v(s_v,\mathop{\mathrm{Hist}}(s_{N(v)}))
+>                           \prod_{e=uv}J_e(s_u,s_v)
+> ```
+>
+> has the same time and space bound with $`b`$ at most the largest cycle rank of a block of the underlying graph. Here $`N(v)`$ counts neighbors with multiplicity for parallel edges.
+
+**Corollary** (Profiles and exact inference) · `cor:profile`
+
+> Suppose every vertex and/or edge supplies an additional nonnegative integer local statistic $`s_v(h)`$ or $`s_e(a,b)`$, whose total maximum $`D`$ is polynomially bounded in the explicit input length. The full polynomial
+>
+> ```math
+> Z(z)=\sum_x\left(\prod_v f_v(h_v(x))\prod_e W_e(x_{u,e},x_{v,e})\right)
+>              z^{\sum_v s_v(h_v(x))+\sum_e s_e(x_{u,e},x_{v,e})}
+> ```
+>
+> can be computed in $`(L+1)^{O(1)}2^{O(b'/\sqrt{\log_2(b'+2)})}`$ bit time and polynomial space, where $`b'`$ bounds the largest block cycle rank of the interaction graphs of the evaluated edge matrices. If statistics occur only at vertices, $`b'=b`$ suffices. One may take $`b'`$ equal to the largest original block cycle rank when edge statistics are arbitrary. The same statement holds for a fixed number of statistics with polynomial individual ranges.
+
+**Corollary** (Exact sampling) · `cor:sample`
+
+> Nonnegative rational instances with positive total weight admit an exact fair-coin sampler, of expected bit time $`(L+1)^{O(1)}2^{O(b/\sqrt{\log_2(b+2)})}`$ and polynomial workspace. All one-port marginals, or any specified conditional probability of a partial label assignment, are computable deterministically in the same asymptotic bound. A zero conditioning weight is detected exactly.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Accepted source: precision-robust Boolean contraction) · `thm:input`
+
+> A bipartite Boolean tensor network with $`M\ge2`$ wires, explicitly represented signed integer tables of total binary length $`D`$, and maximum degree at most $`\lceil M^{9/10}\rceil`$ can be contracted exactly, in
+>
+> ```math
+> (M+D+1)^{O(1)}2^{O(M/\sqrt{\log_2(M+2)})}
+> ```
+>
+> bit operations and polynomial workspace. Fixed changes of the size parameter and finitely many small cases can be absorbed in constants. Isolated scalar factors can be multiplied separately.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas.</sub>
 
 ### bounded_arboricity_complexity
 
@@ -11894,6 +12305,62 @@ Package notes: [`README.md`](packages/theoretical-computer-science/ordered_matri
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas, 2 remarks.</sub>
 
+### persistent_triangle_research
+
+**The static complexity of fully persistent sparse products — Cross-version dot products, dynamic triangle traces, and an exponent of $`18/13`$** — [`paper.tex`](packages/theoretical-computer-science/persistent_triangle_research/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/persistent_triangle_research/README.md).
+
+**Theorem** (Main reduction and exponent) · `thm:main`
+
+> Let $`N\ge 2`$ be the total number of version nodes, initial nonzeros, assignment records, and queries in two sparse histories. Identifiers and assigned integers are of magnitude $`N^{O(1)}`$ (the exponent is fixed). In deterministic $`\widetilde O(N)`$ time, all requests \[eq:query\] can be reduced to a single static integer masked product with $`O(N\log N)`$ nonzero input entries in total and at most $`O(N\log^2 N)`$ distinct requested output entries. Its values can be decoded in $`O(N\log^2 N)`$ arithmetic operations. The integer magnitudes remain polynomially bounded.
+>
+> Assuming the catalogued rank-exponent result \[mm\], for every $`\epsilon\gt 0`$ the original requests can be answered exactly in $`O_\epsilon(N^{18/13+\epsilon})`$ deterministic word operations.
+
+**Theorem** (Fine-grained equivalence) · `thm:equiv`
+
+> The following four problems have the same deterministic polynomial time exponent, in the sense of Definition \[def:exponent\]:
+>
+> **1\.** unweighted per-edge triangle counting in a simple undirected graph;
+>
+> **2\.** static masked sparse integer matrix-product queries;
+>
+> **3\.** offline cross-version queries \[eq:query\] for two rooted sparse histories;
+>
+> **4\.** offline exact triangle counts after each single-edge insertion or deletion, given the initial simple graph and the whole legal update sequence.
+>
+> The equivalence continues to hold if the last problem is allowed signed polynomially bounded edge weights and assignments, and if the third problem is restricted to ordinary time lines with queries at the same time in both operands. The equivalence also includes insert-only triangle traces starting from the empty graph. In the reverse reduction, first build a bipartite graph, then insert the query edges without any deletions.
+
+**Theorem** (One-product interval compilation) · `thm:interval`
+
+> Let $`N`$ bound the number of interval records, time positions (after any compression), and point queries. Equations \[eq:X\]–\[eq:Y\] and the requested set
+>
+> ```math
+> W=\bigcup_{(i,j,u,v)\text{ queried}}\big\lbrace ((i,s),(j,t)):s\in\mathcal P_A(u),\ t\in\mathcal P_B(v)\big\rbrace
+> ```
+>
+> produce a single instance of $`\mathsf{SPQ}`$ with $`O(N\log N)`$ nonzeros and $`O(N\log^2 N)`$ masks. Every answer is recovered by summing the product entries in its chain-pair list.
+
+**Corollary** (Fixed-dimensional orthogonal filters) · `cor:boxes`
+
+> The same polynomial exponent holds if each operand's event times are replaced by points in a fixed number of ordered coordinates, and each query uses a separate axis-aligned box on each side. Likewise, additive coefficient records active on axis-aligned boxes can be queried at points.
+
+**Corollary** (Full offline dynamic triangle trace) · `cor:trace`
+
+> Given an initial graph with $`m_0`$ nonzero edges and $`T`$ subsequent edge assignments, all $`T+1`$ values of \[eq:tau\] can be computed deterministically in $`O_\epsilon((2+m_0+T)^{18/13+\epsilon})`$ word operations, conditional on \[mm\]. There is no fixed support envelope requirement. Vertices introduced by updates are permitted.
+
+**Corollary** (Bounded active size, offline batches) · `cor:batch`
+
+> Suppose at most $`m`$ edges are nonzero at any time. If the update sequence of length $`T`$ is given in advance, process consecutive batches of $`m`$ updates (with a shorter last batch). All counts are computable in $`O_\epsilon((m+T)m^{5/13+\epsilon})`$ deterministic time for $`m\ge2`$. For $`T\ge m`$ this is amortized $`O_\epsilon(m^{5/13+\epsilon})`$ per update, including initial processing.
+
+**Theorem** (Adaptive historical-entry index) · `thm:index`
+
+> Assume AF-F14. Let the two sparse histories, of total size $`N`$ excluding future queries, have a common inner dimension $`D`$ with $`2\le D\le N^{1/18}`$. After deterministic $`\widetilde O(N^2/D^{0.063})`$ time and space preprocessing, any subsequently supplied cross-version query \[eq:query\], even chosen adaptively, takes $`\widetilde O(D^{0.437})`$ word operations. The two version trees can branch independently. No future assignments are allowed; the version trees and all their assignments are fixed before preprocessing.
+>
+> More generally, assume AF-F12. For any fixed $`0\lt \varepsilon\lt \log4/(5\log10)`$ and $`q\gt 0`$, if $`2\le D\le N^\varepsilon`$, there is a $`\gamma\gt 0`$ yielding $`\widetilde O(N^2/D^\gamma)`$ preprocessing and space, and $`\widetilde O(D^q)`$ adaptive query time.
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 4 lemmas, 1 remark.</sub>
+
 ### pit-from-permanent-hardness
 
 **Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$** — [`paper/paper.tex`](packages/theoretical-computer-science/pit-from-permanent-hardness/paper/paper.tex)
@@ -11959,6 +12426,55 @@ Package notes: [`README.md`](packages/theoretical-computer-science/pit-from-perm
 > There is a deterministic algorithm that, given a circuit $`\Phi`$ of size $`s`$ whose inputs are variables and integers of absolute value less than $`2^b`$ and whose output has syntactic degree at most $`d`$, decides whether $`\Phi`$ computes the zero polynomial in time $`T(N)\cdot b^{O(1)}`$, where $`N=\max(2s,d)`$.
 
 <sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 inputs, 5 lemmas, 6 remarks.</sub>
+
+### planar_boundary_complexity
+
+**Hardness at the boundary of planar hard-core models — Superpolynomial border complexity with unit interior activities, polynomial girth, and deterministic approximation** — [`paper.tex`](packages/theoretical-computer-science/planar_boundary_complexity/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/planar_boundary_complexity/README.md).
+
+**Theorem** (Unit-activity boundary hardness) · `thm:main`
+
+> Assume Input O below. For every fixed rational $`0\lt \beta\lt 1/2`$, there is a deterministically constructible family $`(G_n,B_n)`$, with $`N_n=|V(G_n)|=n^{O_\beta(1)}`$ and $`N_n\ge n^2`$, such that:
+>
+> **1\.** $`G_n`$ is simple, connected, planar, bipartite, and has maximum degree at most three; $`B_n`$ is cofacial.
+>
+> **2\.** The girth of $`G_n`$ is $`\Omega_\beta(N_n^\beta)`$ (acyclic graphs have infinite girth).
+>
+> **3\.** For $`b_n=|B_n|`$, for all sufficiently large $`n`$,
+>
+> ```math
+> \underline L_{\le b_n}(Z_{G_n,B_n})\ \ge\
+> \exp\!\left(\Omega_\beta\!\left(\frac{(\log N_n)^2}{(\log\log N_n)^2}\right)\right).
+> ```
+>
+> In particular, no polynomial-size arithmetic circuit family evaluates these polynomials exactly, even if correctness is only required on $`X\in(1/2,1)^{B_n}`$.
+>
+> **4\.** There is a deterministic FPTAS, uniform in the graph, for $`Z_{G_n,B_n}(X)`$ on rational $`X\in[1/2,1]^{B_n}`$. Its bit running time is polynomial in $`N_n`$, the encoding length of $`X`$, and $`1/\varepsilon`$ for relative error $`\varepsilon\in(0,1)`$.
+>
+> The construction also gives a logarithmic-girth family with $`N_n=O(n^8(\log n)^3)`$.
+
+*Proof uses an imported input. Proof assembled across sections, ending "proving the lower bound" and the approximation assertion; assumes imported Input O, the permanent border lower bound.*
+
+**Corollary** (Divisions do not remove the bound)
+
+> A straight-line real rational circuit with divisions, whose gates are well-defined throughout some nonempty open subset of $`(1/2,1)^{B_n}`$ and whose output agrees there with $`Z_{G_n,B_n}`$, also requires $`\exp(\Omega_\beta((\log N_n)^2/(\log\log N_n)^2))`$ gates under Input O.
+
+**Proposition** (Uniform FPTAS on the positive box) · `prop:fptas`
+
+> For a graph $`G`$ of maximum degree three and rational activities $`\lambda_v\in[1/2,1]`$, its hard-core partition function admits a deterministic FPTAS in the ordinary bit model.
+
+**Theorem** (Fixed positive palette and girth approaching linear) · `thm:trans`
+
+> Assume Input O. Fix any transcendental real $`t_0\in[1/2,1]`$ and any fixed $`0\lt \beta\lt 1`$. There is an explicit family of connected planar bipartite subcubic graphs $`H_n`$ with girth $`\Omega_\beta(|V(H_n)|^\beta)`$, precisely $`n^2`$ variable leaves on the outer face, and all other activities fixed in $`\lbrace 1,t_0\rbrace`$, such that the degree-$`n`$ component of its boundary partition function has Zariski border size
+>
+> ```math
+> \exp\!\left(\Omega_\beta\!\left(\frac{(\log |V(H_n)|)^2}{(\log\log |V(H_n)|)^2}\right)\right).
+> ```
+>
+> In particular this is a lower bound on exact computation of the full partition function, and also on its degree-$`\le n^2`$ truncated border size. For computable constants with polynomial-time precision, e.g. $`t_0=1/2+1/(4e)`$, the same deterministic FPTAS holds for rational boundary activities in $`[1/2,1]`$.
+
+<sub>Also in `paper.tex`, not listed: 7 lemmas.</sub>
 
 ### planar_laplacian_complexity_2026-12-02
 
@@ -12039,6 +12555,146 @@ Package notes: [`README.txt`](packages/theoretical-computer-science/planar_lapla
 > If a rooted forest is sampled with probability proportional to its edge weight, its edge-inclusion probability is $`p_e=\eta c_e R_e`$.
 
 <sub>Also in `planar_laplacian_complexity.tex`, not listed: 1 lemma, 1 remark.</sub>
+
+### projected_constraint_counting
+
+**Projected Counting at the Subexponential SAT Scale — Prime-power projectors, exact list-permutation constraints, and canonical component roots** — [`paper.tex`](packages/theoretical-computer-science/projected_constraint_counting/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/projected_constraint_counting/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (AF-E01, imported) `input:count`; Theorem (Linear-size hashing, imported) `input:hash`.
+
+**Theorem** (Graph consequences, informal overview) · `thm:overview`
+
+> Assume AF-E01. For a fixed alphabet size $`D`$, one or a fixed number of such explicitly given $`n`$\-vertex graphs, and a linear-size ordinary Boolean circuit of selection bits and outputs, one can count accepted primary assignments under arbitrary Boolean combinations of induced feasibility and induced connectivity predicates as follows. The polynomial factors in $`L`$ and accuracy parameters are omitted below.
+>
+> | Task or graph condition | Exponential factor |
+> | --- | --- |
+> | Exact count modulo a fixed prime $`q\gt D`$ | $`2^{O(g(n))}`$ |
+> | Exact count modulo $`q^s`$ | $`2^{O(g(sn))}`$ |
+> | Randomized relative count, almost-uniform sample | $`2^{O(g(n))}`$ |
+> | Exact integer count; supplied component bound $`A`$ | $`2^{O(g(n)(1+\log(A+2)))}`$ |
+> | Exact integer count; fixed induced path excluded | $`2^{O(g(n))}`$ |
+> | Exact integer count; $`\alpha(G)=O(\log n)`$ | $`2^{O(n(\log\log n)^2/\sqrt{\log n})}`$ |
+>
+> Here $`A`$ bounds the sum of the possible component counts of all graph gates. Independence-number bounds suffice. The exact algorithms may fall back to direct enumeration when faster. The random counting algorithm returns a relative $`\varepsilon`$\-approximation with probability $`1-\delta`$, and returns zero surely on an empty family.
+
+*Proof uses an imported input. Informal overview; precise versions proved in later sections (modular, relative, component-polynomial, path-free), assuming imported AF-E01 CNF counting and the hashing theorem.*
+
+**Theorem** (Modular compilation at prime-power precision) · `thm:mod`
+
+> For any $`k\ge1`$, any prime $`q`$ and integer $`s\ge1`$, the exact residue $`|S|\bmod q^s`$ is deterministically computable under AF-E01 in bit time
+>
+> ```math
+> \mathop{\mathrm{poly}}(L,q,s,B)\,2^{O((k+1)^2g(qsB))}.
+> ```
+>
+> The constants in the exponent are absolute; the polynomial is uniform. All gates test residues modulo the same prime $`q`$, not arbitrary residues modulo $`q^s`$. No restriction is placed on the number of clauses of a gate beyond explicit input length.
+
+**Theorem** (Relative counting) · `thm:approx`
+
+> Under AF-E01 and Theorem \[input:hash\], there is a randomized algorithm giving $`(1\pm\varepsilon)|S|`$ with probability at least $`1-\delta`$ in
+>
+> ```math
+> \mathop{\mathrm{poly}}(L,B,b,\varepsilon^{-1},\log(1/\delta))\,2^{O_{k,q}(g(B))}
+> ```
+>
+> bit operations on every random tape, for rational $`0\lt \varepsilon\le1`$, $`0\lt \delta\le1/2`$ with joint encoding length $`b`$. If $`S`$ is empty it always returns zero. Nonemptiness therefore has a one-sided-error randomized algorithm. The result also holds under any prefix pins on the primary bits.
+
+**Corollary** (Almost-uniform generation) · `cor:sample`
+
+> For a nonempty accepted family, an algorithm with the same exponential factor and polynomial dependence on $`1/\eta`$ outputs a distribution on $`\lbrace 0,1\rbrace ^n\cup\lbrace \bot\rbrace`$ at total-variation distance at most $`\eta`$ from uniform on $`S`$. The algorithm may return $`\bot`$ with probability at most $`\eta`$. If the predicates are polynomial-time evaluable on fixed visible inputs (as for the graph and affine applications), invalid outputs can always be converted to $`\bot`$ by direct verification. Repetition until a verified valid output gives an almost-uniform sampler on $`S`$ with expected time of the same order.
+
+**Corollary** (Dense graph selection and a growing alphabet) · `cor:graphs`
+
+> For fixed $`D`$ and one or a fixed number of graph gates with at most $`n`$ vertices each, $`O(n)`$ primary bits and $`O(n)`$ ordinary gates, the first three lines of Theorem \[thm:overview\] hold, with $`q\gt D`$ fixed. For a single list-permutation predicate on $`n`$ vertices, the growing alphabet $`D=D(n)\ge2`$ admits the deterministic modular bound (choose a prime $`D\lt q\lt 2D`$)
+>
+> ```math
+> \mathop{\mathrm{poly}}(L,D,n)\,2^{O\left(Dn(\log(D+1))^3
+>        \frac{\log\log(Dn\log(D+1)+4)}{\sqrt{\log(Dn\log(D+1)+2)}}\right)}.
+> ```
+>
+> The same exponent, up to absolute constants, suffices for relative counting with inverse-polynomial or constant accuracy and constant failure probability. In particular $`D\le(\log n)^{1/2-\gamma}`$ for any fixed $`0\lt \gamma\lt 1/2`$ gives $`2^{o(n)}`$ time up to polynomial input factors.
+
+**Corollary** (Rank and consistency predicates) · `cor:affine`
+
+> For fixed $`p,w`$, a gate may test consistency, or consistency together with any specified residue class of nullity modulo $`h=\mathop{\mathrm{ord}}_q(p)`$, for a common prime $`q\ne p`$. Arbitrary circuits of these gates admit the modular and relative-counting bounds with fixed-width aggregate budget. Taking $`q=p`$ instead gives a unique-solvability gate (the only possible nonzero residue of a consistent fiber is then $`1`$ when its nullity is zero).
+
+**Theorem** (Exact counting with bounded aggregate component number) · `thm:exact`
+
+> Fix $`D`$ and the width of ordinary hard CNF predicates. Consider an acyclic circuit of list-permutation gates, connectivity gates, ordinary gates and bounded-width CNF truth predicates. The graph gates have explicit base graphs and vertex-selection literals of earlier wires. Put $`B=2+n+h+r+\sum_i |V(H_i)|`$, where $`h`$ is the number of ordinary gates and $`r`$ counts all nonordinary gates. Suppose supplied integers $`a_i\le |V(H_i)|`$ bound the number of components of every induced subgraph of $`H_i`$, and put $`A=\sum_i a_i`$ (zero is allowed for an empty graph). Then the exact number of accepted primary assignments can be computed deterministically in
+>
+> ```math
+> \mathop{\mathrm{poly}}(L,B)\,2^{O_D(g(B)(1+\log(A+2)))}.
+> ```
+>
+> One may always use $`a_i=|V(H_i)|`$, but the improvement requires small $`A`$; for example a supplied upper bound on the independence number of each base graph is sufficient. The bound is uniform under the promise on the $`a_i`$.
+
+**Corollary** (Typical dense graphs) · `cor:random`
+
+> For fixed edge density $`p_0\in(0,1)`$, a graph $`G\sim G(n,p_0)`$ has, with probability tending to one, an exact deterministic algorithm for the projected graph counts of Theorem \[thm:overview\] with time $`\mathop{\mathrm{poly}}(L)2^{O(n(\log\log n)^2/\sqrt{\log n})}`$, for arbitrary edge permutations and vertex lists on that graph. More precisely, there is an always-correct algorithm whose stated bound holds with high probability over $`G`$, using direct enumeration as a fallback.
+
+**Theorem** (Exact projected counting on $`P_t`$\-free graphs) · `thm:path`
+
+> Fix $`D,t`$ and hard clause width. In the setting of Theorem \[thm:exact\], if every base graph is induced-$`P_t`$\-free, the exact projected count is computable deterministically in
+>
+> ```math
+> \mathop{\mathrm{poly}}_{D,t}(L,B)\,2^{O_{D,t}(g(B))}
+> ```
+>
+> bit time. There is no restriction on independence number or edge density. The input promise can be checked in polynomial time for fixed $`t`$.
+
+**Theorem** (Uniform exact graph bound for growing alphabets) · `thm:growexact`
+
+> In Theorem \[thm:exact\], let $`D\ge2`$ vary, with explicit lists and permutations. Write
+>
+> ```math
+> N_* = B\bigl(D\log(D+1)+1+\log(A+2)\bigr).
+> ```
+>
+> The exact projected count takes deterministic bit time
+>
+> ```math
+> \mathop{\mathrm{poly}}(L,B,D)\,2^{O((k_0+\log(D+1))^2g(N_*))},
+> ```
+>
+> where $`k_0`$ is the maximum width of the other hard or truth-predicate clauses, and the exponent constant is absolute. For the induced-$`P_t`$\-free construction one may instead take $`N_*=B(D\log(D+1)+1)`$ and replace $`k_0`$ by $`\max(k_0,t)`$, with an extra $`B^{O(t)}`$ construction factor. In particular for a fixed number of $`n`$\-vertex graphs with $`B=O(n)`$, fixed hard width, and either $`A=O(\log n)`$ or fixed $`t`$, exact counting remains subexponential for every $`D\le(\log n)^{1/2-\gamma}`$ with fixed $`0\lt \gamma\lt 1/2`$.
+
+**Corollary** (Linear clause density) · `cor:sparse`
+
+> For fixed $`D,q`$ and fixed hard width, if the aggregate edge count and the aggregate number of other input clauses are $`O(B)`$, the modular algorithm at fixed precision and the relative counter have exponential factor $`2^{O(B/\sqrt{\log(B+2)})}`$, instead of $`2^{O(g(B))}`$. The palette algorithm under the same density condition has factor $`2^{O(B(1+\log(A+2))/\sqrt{\log(B+2)})}`$. The canonical-root method also has the first, sharper factor if the base graphs have fixed maximum degree and fixed induced-path exclusion.
+
+**Theorem** (Exact affine consistency with bounded nullity) · `thm:affineexact`
+
+> Fix prime $`p`$ and fixed local equation width. In a circuit of the affine consistency gates from Corollary \[cor:affine\], suppose a supplied bound $`r_i\le m_i`$ holds on the nullity of every consistent affine system at gate $`i`$, for all earlier wire assignments. Set $`r=\max_i r_i`$ (zero for no gates), and let $`B`$ be the original Boolean variable budget including binary field encodings, gate outputs and ordinary gates. Then exact integer projected counting takes deterministic time
+>
+> ```math
+> \mathop{\mathrm{poly}}(L,B)\,2^{O_p(g((r+1)B))},
+> ```
+>
+> where the exponent constant also depends on the fixed equation width. In particular constant nullity gives the original $`g(B)`$ scale, and $`r=o(\sqrt{\log B}/\log\log B)`$ gives a subexponential bound in $`B`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (AF-E01, imported) · `input:count`
+
+> There is a single deterministic finite-stack machine and an absolute constant $`C`$ that exactly counts models of normalized width-$`k`$ CNFs on $`N\ge4`$ variables, each occurring, with $`m\ge2`$ distinct clauses, in at most
+>
+> ```math
+> 2^{C\min\lbrace km/\sqrt{\log m},\; k^2N\log\log N/\sqrt{\log N}\rbrace }
+> ```
+>
+> steps in its stipulated binary encoding. The machine and $`C`$ are uniform in $`k,N,m`$.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+**Theorem** (Linear-size hashing, imported) · `input:hash`
+
+> For every $`m\ge1`$ there is a uniformly constructible family of maps $`h:\lbrace 0,1\rbrace ^m\to\lbrace 0,1\rbrace ^m`$, with independent random seed of $`O(m)`$ bits and bounded-fan-in Boolean circuit size $`O(m)`$, such that for distinct $`x,x'`$ the pair $`(h(x),h(x'))`$ is uniform on $`\lbrace 0,1\rbrace ^{2m}`$. The circuit can be constructed in polynomial time in $`m`$ and the seed can be fixed to constants. Prefixes have the corresponding pairwise independence.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 1 definition, 6 lemmas, 2 remarks.</sub>
 
 ### proveit_asymptotic_complexity_2026-12-01_2
 
@@ -13889,6 +14545,51 @@ Package notes: [`README.md`](packages/theoretical-computer-science/sparse_chain_
 > In particular this holds if the summands are individually dense and their sum is sparse because of exact cancellation. Fixed nonzero rational coefficients on the summands do not change the result.
 
 <sub>Also in `paper.tex`, not listed: 4 lemmas.</sub>
+
+### sparse_dominance_lca_exponents_2026-12-02
+
+**Closed-form exponents for sparse matrix multiplication, dominance products and lowest common ancestors — Consequences of the catalogued exact rectangular exponents** — [`paper.tex`](packages/theoretical-computer-science/sparse_dominance_lca_exponents_2026-12-02/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/sparse_dominance_lca_exponents_2026-12-02/README.md).
+
+**Theorem** (Sparse matrix multiplication) · `thm:sparse`
+
+> Assume Input C. Let $`A,B`$ be $`n\times n`$ matrices over a field with $`m_A`$ and $`m_B`$ nonzero entries, given by their lists of nonzero entries, and write $`m_Am_B=n^{2\sigma}`$. Then $`AB`$ is computed in $`n^{E(\sigma)+o(1)}`$ time, where
+>
+> ```math
+> E(\sigma)=
+> \begin{cases}
+> 2,&\sigma\le\tfrac54,\\[3pt]
+> \dfrac{6\sigma+1-\sqrt{(2\sigma-1)^2-2}}{4},&\tfrac54\le\sigma\le\tfrac{13}8,\\[8pt]
+> \tfrac94,&\sigma\ge\tfrac{13}8 .
+> \end{cases}
+> ```
+>
+> For $`m_A=m_B=n^\sigma`$ with $`1\le\sigma\le2`$, every algorithm in the arithmetic model needs $`n^{e(\sigma)-o(1)}`$ operations, where $`e(\sigma)=\max\lbrace 2,\,\omega(1,\sigma-1,1)\rbrace`$. Hence the exponent of sparse matrix multiplication is exactly $`2`$ for $`1\le\sigma\le5/4`$ and exactly $`9/4`$ at $`\sigma=2`$.
+
+**Theorem** (Dominance product) · `thm:dom`
+
+> Assume Input C. For $`A,B\in\mathbb R^{n\times n}`$ the matrix $`C_{ij}=\#\lbrace k:A_{ik}\le B_{kj}\rbrace`$ is computed in
+>
+> ```math
+> n^{(13-\sqrt7)/4+o(1)}\qquad\bigl((13-\sqrt7)/4=2.58856\ldots\bigr)
+> ```
+>
+> time. The entries may come from any totally ordered set.
+
+**Theorem** (Minimum witnesses and lowest common ancestors) · `thm:lca`
+
+> Assume Input C.
+>
+> **(a)** For Boolean $`n\times n`$ matrices $`A,B`$, the matrix of minimum witnesses $`W_{ij}=\min\lbrace k:A_{ik}=B_{kj}=1\rbrace`$ is computed in $`n^{5/2+o(1)}`$ time.
+>
+> **(b)** For a directed acyclic graph on $`n`$ vertices, a lowest common ancestor of every pair of vertices that has a common ancestor is computed in $`n^{5/2+o(1)}`$ time.
+
+**Proposition** (Lower bound) · `prop:lower`
+
+> Assume Input C and let $`1\le\sigma\le2`$. Any arithmetic algorithm that multiplies all pairs of $`n\times n`$ matrices with at most $`n^\sigma`$ nonzero entries each, and which may depend arbitrarily on the supports, uses at least $`n^{\max\lbrace 2,\omega(1,\sigma-1,1)\rbrace -o(1)}`$ operations, where $`\omega(1,\sigma-1,1)=2+\dfrac{(2\sigma-3)^2}{4(\sigma-1)}`$ for $`\sigma\ge\frac32`$ and $`2`$ otherwise.
+
+<sub>Also in `paper.tex`, not listed: 1 input c, 2 lemmas, 3 remarks.</sub>
 
 ### sparse_gaussian_9_8
 
