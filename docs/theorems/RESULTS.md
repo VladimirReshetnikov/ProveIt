@@ -4800,6 +4800,78 @@ Package notes: [`README.md`](packages/number-theory/rank_spectra_and_operator_bo
 
 <sub>Also in `papers/rank_spectra.tex`, not listed: 3 lemmas.</sub>
 
+### rational_isolation_research
+
+**The second jump at a rational point — Exact distance spectra, undecidable perfectness, and noncomputable isolation radii on smooth nearly round octics** — [`paper.tex`](packages/number-theory/rational_isolation_research/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/rational_isolation_research/README.md).
+
+**Theorem** (Exact radial universality) · `thm:main`
+
+> Given a Diophantine presentation of a set $`S\subseteq\mathbb Q_{\ge0}`$, a positive rational $`\lambda`$, and rational $`0\lt \epsilon\le1/2`$, there is a total computable construction of an integer polynomial $`H`$ of degree exactly eight in $`d`$ variables, with a specified integral point $`p=(0,\ldots,0,1,0,\ldots,0)`$, such that $`V=\lbrace H=0\rbrace`$ satisfies:
+>
+> **1\.** $`V`$ is smooth and geometrically integral over $`\mathbb Q`$. The point $`p`$ belongs to $`V(\mathbb Z)`$, so in particular every completion has a point.
+>
+> **2\.** The entire real zero set is the boundary of a compact strictly convex body, an analytic radial graph $`r(\omega)\omega`$ for $`\omega\in\mathbb S^{d-1}`$. The sum of the supremum norms of $`r-1`$, its spherical gradient and its spherical Hessian is at most $`\epsilon`$, and all principal curvatures lie in $`[1-\epsilon,1+\epsilon]`$.
+>
+> **3\.** Every rational point lies on the exact unit sphere. There is an explicit rational map from $`V(\mathbb Q)\setminus\lbrace p\rbrace`$ onto $`S`$, and the distance of each point mapping to $`s`$ is exactly
+>
+> ```math
+> D_\lambda(s)=\frac{2}{\sqrt{1+\lambda^2+s^2}}.
+> ```
+>
+> Every $`s\in S`$ occurs; every nonempty fiber is infinite and none of its rational points is isolated in that fiber.
+>
+> If the presentation is a quadratic system in $`m\ge1`$ variables with the first coordinate marked, one can take $`d=m+18`$. The output contains no unmarked rational points outside the fibers and the pole.
+
+**Theorem** (Second-level completeness) · `thm:hierarchy`
+
+> Assume the Diophantine definition of $`\mathbb Z`$ in $`\mathbb Q`$ stated by Bhargava and Burungale \[bb\]. For each fixed rational $`0\lt \epsilon\le1/2`$, there is a fixed dimension $`d_0`$ and a total computable sequence $`V_e`$ of octics as in Theorem \[thm:main\], all with the same specified integral point $`p`$ and all with infinitely many rational points. On this sequence:
+>
+> ```math
+> \begin{aligned}
+> \lbrace e:p\text{ is non-isolated in }V_e(\mathbb Q)\rbrace &\text{ is }\Pi^0_2\text{-complete},\\
+>  \lbrace e:\overline{V_e(\mathbb Q)}\text{ is perfect}\rbrace &\text{ is }\Pi^0_2\text{-complete},\\
+>  \lbrace e:V_e(\mathbb Q)\text{ has an isolated point}\rbrace &\text{ is }\Sigma^0_2\text{-complete}.
+> \end{aligned}
+> ```
+>
+> Completeness is under computable many-one reductions. If there is an isolated point, it is exactly $`p`$. The same upper bounds and hardness hold for the corresponding promise problems on displayed smooth geometrically integral octics in dimension $`d_0`$ with the stated geometric promises, even with infinitely many rational points and a known integral point. In particular these problems have Turing degree $`0''`$ in the promise-oracle sense.
+
+*Proof uses an imported input. Proved in the hierarchy section, but assuming the Bhargava-Burungale Diophantine definition of the integers in the rationals.*
+
+**Theorem** (Full range of isolation radii) · `thm:real`
+
+> Assume \[bb\]. The possible numbers $`I(V,p)`$ on the class of Theorem \[thm:main\], for any fixed tolerance $`\epsilon`$, are exactly the right-computably-enumerable reals in $`[0,2]`$. Every value in $`[0,2)`$ can be realized with infinitely many rational points, all non-isolated except possibly $`p`$. There is one such octic with infinitely many rational points for which $`I(V,p)\gt 1`$ and $`I(V,p)`$ has Turing degree $`0'`$. Its rational-point closure is not a computable compact set in the Hausdorff representation, even though $`p`$ is an explicitly given isolated point with a known separating neighborhood.
+
+*Proof uses an imported input. Proved in the radius section, assuming the Bhargava-Burungale integer-definition result (imported premise) for the full range and degree claims.*
+
+**Corollary** (Already from rational Hilbert ten) · `cor:h10`
+
+> If rational Hilbert ten is undecidable, deciding non-isolation at the specified integral pole is undecidable on the class in Theorem \[thm:main\], even with infinitely many rational points on every instance. Under the stated $`0'`$ Turing-degree refinement of family 004, the problem is $`0'`$\-hard. No second-jump hardness is asserted from that premise alone.
+
+*Proof uses an imported input. Proved in the separate first-jump reduction subsection, assuming rational Hilbert ten undecidable (imported OpenAI family 004).*
+
+**Proposition** (Exact rational locus and distance) · `prop:locus`
+
+> For every positive integer $`M`$, the rational points of $`H_M=0`$ are precisely
+>
+> ```math
+> \lbrace p\rbrace \ \cup\ \lbrace (\sigma(a),0_3,0_3):a\in B_\lambda\rbrace ,
+>  \quad
+>  \sigma(a)=\left(\frac{2a}{1+\lVert a\rVert^2},\frac{\lVert a\rVert^2-1}{1+\lVert a\rVert^2}\right).
+> ```
+
+**Proposition** (Effective affine smoothness) · `prop:smooth`
+
+> For all but finitely many positive integers $`M`$, the complex affine hypersurface $`H_M=0`$ is smooth. One can find a smooth $`M`$ above any prescribed bound by exact polynomial ideal computations.
+
+**Proposition** (Absolute irreducibility at every scale) · `prop:irreducible`
+
+> For every positive integer $`M`$ and every quadratic chart list, $`H_M`$ is absolutely irreducible.
+
+<sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
 ### rational_lines_undecidability
 
 **Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement** — [`paper.tex`](packages/number-theory/rational_lines_undecidability/paper.tex)
@@ -5062,6 +5134,97 @@ Package notes: [`README.md`](packages/number-theory/repeated_prime_splitting/REA
 > If $`k/\log r\to\infty`$, then $`M_{r,T}^{(k)}/(24^r k\log(24^r k))\to1`$ in the same sense.
 
 <sub>Also in `repeated_prime_splitting.tex`, not listed: 3 lemmas.</sub>
+
+### robust_prime_fingerprints
+
+**Two sharp identification thresholds for prime-splitting fingerprints — Poisson collisions, Gaussian ambiguity, and robust arithmetic identification** — [`paper.tex`](packages/number-theory/robust_prime_fingerprints/paper.tex)
+
+Package notes: [`README.md`](packages/number-theory/robust_prime_fingerprints/README.md).
+
+**Theorem** (All-candidate threshold and critical law) · `thm:all`
+
+> Assume the arithmetic product model of Lemma \[lem:model\]. Put $`\lambda_N=\binom{r_N}{2}P_{N,k_N}`$. Then:
+>
+> **1\.** $`\log P_{N,k_N}=-NI(\delta)+o(N)`$. If $`\log r_N/N\to R\lt I(\delta)/2`$, then $`\mathbb P(D_N\gt k_N)\to1`$. If $`R\gt I(\delta)/2`$, it tends to zero.
+>
+> **2\.** More precisely, if $`\lambda_N\to\tau\in[0,\infty)`$, then $`Z_N`$ converges in total variation to $`\mathrm{Poisson}(\tau)`$, and $`\mathbb P(D_N\gt k_N)\to e^{-\tau}`$. With probability tending to one the bad-pair graph is a matching (isolated vertices are allowed). If $`\lambda_N\to\infty`$, then $`Z_N/\lambda_N\to1`$ in probability and $`\mathbb P(D_N\gt k_N)\to0`$.
+>
+> **3\.** For $`\delta\in(0,\mu)`$, put $`d_N'=k_N/N`$, $`z_N=d_N'q/((1-d_N')\mu)`$, $`A(z)=q+\mu z`$. The exact critical normalization is
+>
+> ```math
+> P_{N,k_N}=\frac{\exp[-NI(d_N')]}{(1-z_N)\sqrt{2\pi N d_N'(1-d_N')}}
+>  \prod_{j=1}^N\frac{A_j(z_N)}{A(z_N)}\,(1+o(1)).
+> ```
+>
+> For a fixed integer $`k\ge0`$ instead,
+>
+> ```math
+> P_{N,k}=\left(\prod_{j=1}^N a_j\right)\frac{N^k}{k!}(\mu/q)^k(1+o(1)).
+> ```
+>
+> All probability conclusions transfer to the squarefree scheme with the iterated order above, and to the raw scheme if $`r_N\prod_{j\le N}p_j/T_N\to0`$.
+
+**Theorem** (Typical-candidate threshold and Gaussian window) · `thm:typ`
+
+> For $`d\in[0,\mu)`$ define
+>
+> ```math
+> J(d)=\sup_{0\lt z\le1}\left\lbrace d\log z-\sum_c w_c\log(w_c+(1-w_c)z)\right\rbrace .
+> ```
+>
+> If $`d\gt 0`$, the unique maximizing $`z=z(d)\in(0,1)`$ solves
+>
+> ```math
+> \sum_c w_c\frac{(1-w_c)z}{w_c+(1-w_c)z}=d.
+> ```
+>
+> At $`d=0`$ set $`z(0)=0`$, $`J(0)=-\sum_c w_c\log w_c`$. Define
+>
+> ```math
+> \sigma(d)^2=\mathop{\mathrm{Var}}_{C\sim w}\log(w_C+(1-w_C)z(d))\gt 0.
+> ```
+>
+> For either arithmetic scheme as in Theorem \[thm:all\], if $`k_N/N\to\delta\in[0,\mu)`$, $`\log r_N/N\to R`$ and $`R\lt J(\delta)`$, then $`U_N\to1`$ in probability. If $`R\gt J(\delta)`$, then $`U_N\to0`$ in probability. In the critical regime $`k_N=\lfloor\delta N\rfloor`$ and
+>
+> ```math
+> \log r_N=NJ(\delta)+s\sqrt N+o(\sqrt N),
+> ```
+>
+> we have convergence in probability
+>
+> ```math
+> U_N\longrightarrow \Phi(-s/\sigma(\delta)),
+> ```
+>
+> where $`\Phi`$ is the standard normal CDF. The same limiting probability holds for a uniformly chosen candidate to be individually robustly identifiable. For every $`\delta\in[0,\mu)`$, $`J(\delta)\gt I(\delta)\gt 0`$.
+
+**Proposition** (Exact adversarial interpretation) · `prop:decode`
+
+> Let $`t,e\ge0`$ be integers with $`2t+e\le N`$. A transcript consists of $`N`$ reported symbols in $`\mathcal C\cup\lbrace ?\rbrace`$, at most $`e`$ of which are erased ($`?`$). A candidate is consistent if there are at most $`t`$ mismatches at coordinates that are neither erased nor $`*`$ in that candidate. Then two candidates admit a common consistent transcript if and only if their good-prime disagreement count is at most $`2t+e`$.
+
+**Corollary** (Almost-lossless expurgation)
+
+> For any $`R\lt J(\delta)`$, with probability tending to one a fraction $`1-o(1)`$ of the sampled candidates forms a code robust to every combination of $`t_N`$ errors and $`e_N`$ erasures with $`2t_N+e_N\le k_N`$. At the all-candidate critical scale the minimum number of deletions needed has the same limiting Poisson distribution as $`Z_N`$.
+
+**Proposition** (Finite-height transfer and distinct fields) · `prop:height`
+
+> The raw conclusions hold along any $`T_N`$ with $`r_N Q_N/T_N\to0`$, for instance $`T_N\ge N r_N Q_N`$. If $`\log r_N/N\to R\lt \infty`$, this sufficient height has logarithm $`O(N\log N)`$. Furthermore, for any fixed $`c\gt \max(1,2R/I(0))`$, one can take $`L_N=\lceil cN\rceil`$ and $`T_N\ge N r_N Q_{L_N}`$. Then with probability tending to one all raw sampled fields are pairwise nonisomorphic, and every conclusion at length $`N`$ still holds after conditioning on this event.
+
+**Proposition** (Squarefree conditioning changes the Poisson scale by an Euler product) · `prop:euler`
+
+> Write $`P^{\mathrm{sf}}_{N,k}`$ and $`P^{\mathrm{raw}}_{N,k}`$ for the two model tails. For $`k_N/N\to\delta\in(0,\mu)`$,
+>
+> ```math
+> \begin{aligned}
+> \frac{P^{\mathrm{sf}}_{N,k_N}}{P^{\mathrm{raw}}_{N,k_N}}&\longrightarrow E(z),\qquad
+>  E(z)=\prod_{p}\frac{1-(1-z)b^{\mathrm{sf}}_{p}}{1-(1-z)b^{\mathrm{raw}}_{p}},\\
+>  z&=\frac{\delta q}{(1-\delta)\mu},\qquad 0\lt E(z)\le1.
+> \end{aligned}
+> ```
+>
+> For any fixed $`k\ge0`$ the same holds with $`z=0`$. Here $`b_p`$ denotes the local disagreement probability at prime $`p`$. The critical squarefree sample size is asymptotically $`E(z)^{-1/2}`$ times the raw sample size for the same mean number of ambiguous pairs.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas.</sub>
 
 ### sextic-prime-densities
 
@@ -9929,6 +10092,312 @@ Package notes: [`README.md`](packages/theoretical-computer-science/pit-from-perm
 
 <sub>Also in `paper/paper.tex`, not listed: 1 definition, 3 inputs, 5 lemmas, 6 remarks.</sub>
 
+### proveit_boundary_and_capacity_2026-12-01
+
+**The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds** — [`hypergraph_tensors/paper.tex`](packages/theoretical-computer-science/proveit_boundary_and_capacity_2026-12-01/hypergraph_tensors/paper.tex)
+
+**Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits** — [`spectral_quantiles/paper.tex`](packages/theoretical-computer-science/proveit_boundary_and_capacity_2026-12-01/spectral_quantiles/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/proveit_boundary_and_capacity_2026-12-01/README.md).
+
+#### `hypergraph_tensors/paper.tex`
+
+**Theorem** (Exact rate for arbitrary tagged hypergraph networks) · `thm:rate`
+
+> For the source \[eq:source\],
+>
+> ```math
+> \begin{aligned}
+> \log\widetilde{\mathop{\mathrm{Q}}}(X)
+> &=\max_{p\in\Delta_s}\left[
+> H(p)+\sum_jp_j\log a_j+
+> \min_{C\in\mathcal C}\sum_{j,e}p_jc_{je}\delta_C(e)\right]\\
+> &=\min_{\alpha\in K_E}
+> \log\left(\sum_j a_j\prod_e d_{je}^{\alpha_e}\right).
+> \end{aligned}
+> ```
+>
+> All extrema are attained. The minimum in \[eq:dual\] is unchanged if $`K_E`$ is replaced by $`P_E`$.
+
+**Proposition** (Hypergraph minimum cut is field-independent) · `prop:field`
+
+> Let $`H`$ be a finite multihypergraph with binary shares and minimum cut $`\lambda`$. Over every field,
+>
+> ```math
+> \widetilde{\mathop{\mathrm{Q}}}\left(\bigotimes_{e\in E(H)}W_e(2)\right)=2^\lambda.
+> ```
+
+**Theorem** (Every minimal fractional-cut price is globally attained) · `thm:spectrum`
+
+> For every field $`\mathbb F`$ and every finite hyperedge family $`E`$,
+>
+> ```math
+> \mathcal E_E\subseteq P_E\cap[0,1]^E,
+> \qquad
+> \mathop{\mathrm{Min}}(P_E)\subseteq\mathcal E_E,
+> \qquad
+> \boxed{\mathop{\mathrm{Min}}(\mathcal E_E)=\mathop{\mathrm{Min}}(P_E).}
+> ```
+>
+> In particular, each minimal point of the cut dominant is the simultaneous price vector of one spectral point defined on all tensors over $`\mathbb F`$ of this party order. This is not merely an assertion that it is a convex combination of spectral evaluations.
+
+**Proposition** (A sparse laminar certificate) · `prop:laminar`
+
+> Fix a root party and represent each cut by its side avoiding that root. Every $`\alpha\in\mathop{\mathrm{Min}}(P_E)`$ is a convex combination of the incidence vectors of a laminar family of at most $`2k-3`$ such cuts. Here laminar means that two sides are either disjoint or one contains the other. Consequently an optimizer in Theorem \[thm:rate\] can always be represented by at most $`2k-3`$ noncrossing cuts.
+
+**Theorem** (Certified convex approximation) · `thm:algorithm`
+
+> Let $`L=\max_j\sum_e\log d_{je}`$. In exact real arithmetic, the value $`\log\widetilde{\mathop{\mathrm{Q}}}(X)`$ has a conditional-gradient algorithm satisfying
+>
+> ```math
+> 0\le f(\alpha_t)-\log\widetilde{\mathop{\mathrm{Q}}}(X)\le\frac{2L^2}{t+2}\quad(t\ge1).
+> ```
+>
+> Each iteration uses one global nonnegative hypergraph minimum-cut computation and $`O(s|E|)`$ elementary arithmetic operations apart from exponentials and logarithms. At every iterate the same cut supplies the certified interval
+>
+> ```math
+> f(\alpha_t)-g_t\le\log\widetilde{\mathop{\mathrm{Q}}}(X)\le f(\alpha_t),\qquad
+> g_t=\nabla f(\alpha_t)\cdot(\alpha_t-v_t),
+> ```
+>
+> where $`v_t`$ is the minimizing cut-incidence vector. With controlled rational approximations, an additive error $`\varepsilon\gt 0`$ is obtainable in bit complexity polynomial in the succinct input length and $`1/\varepsilon`$.
+
+**Theorem** (Exact first activation) · `thm:activation`
+
+> For $`1\le n\lt \tau`$,
+>
+> ```math
+> \mathop{\mathrm{Q}}(X_{H,q}^{\otimes n})=m^n.
+> ```
+>
+> At the first possible activation,
+>
+> ```math
+> \mathop{\mathrm{Q}}(X_{H,q}^{\otimes\tau})
+> =m^\tau+\tau!N_\tau(q-1).
+> ```
+>
+> All lower bounds here are witnessed by zero-one local matrices.
+
+**Proposition** (Edge symmetry) · `prop:symmetry`
+
+> Suppose the automorphism group of $`H`$ is transitive on its $`m`$ hyperedges, and let $`\lambda`$ be its minimum cut size. Then
+>
+> ```math
+> \widetilde{\mathop{\mathrm{Q}}}(X_{H,q})=m q^{\lambda/m}.
+> ```
+
+**Corollary** (Complete uniform hypergraphs) · `cor:complete`
+
+> Let $`E`$ consist of all $`r`$\-subsets of $`[k]`$, with $`2\le r\le k`$. Then
+>
+> ```math
+> \widetilde{\mathop{\mathrm{Q}}}(X_{k,r,q})=\binom{k}{r}q^{r/k}.
+> ```
+>
+> For $`r\lt k`$, activation first occurs at
+>
+> ```math
+> \tau=\left\lceil\frac{k-1}{r-1}\right\rceil.
+> ```
+
+**Theorem** (Competing optimal cuts exclude the endpoint) · `thm:catalytic`
+
+> For the library \[eq:source\], suppose a minimizer $`\alpha^*`$ of \[eq:dual\] has a representation
+>
+> ```math
+> \alpha^*=\sum_{C\in\mathcal C}\lambda_C\delta_C,\qquad
+> \lambda_C\ge0,\quad\sum_C\lambda_C=1,
+> ```
+>
+> and two positive-weight cuts $`C_1,C_2`$ have distinct mode profiles:
+>
+> ```math
+> \left(\sum_ec_{je}\delta_{C_1}(e)\right)_{j=1}^s
+> \ne
+> \left(\sum_ec_{je}\delta_{C_2}(e)\right)_{j=1}^s.
+> ```
+>
+> Put $`B=\widetilde{\mathop{\mathrm{Q}}}(X)`$. Then $`B_n/B^n\to0`$ for the explicit upper bound \[eq:Bn\], and for every integer $`s_0\ge1`$,
+>
+> ```math
+> \mathop{\mathrm{Q}}_{\rm cat}(X^{\otimes s_0})=\lceil B^{s_0}\rceil-1.
+> ```
+
+**Corollary** (Exact complete-hypergraph catalytic ceiling) · `cor:catalytic`
+
+> For $`k\ge3`$, $`2\le r\lt k`$, $`q\ge2`$, and $`s_0\ge1`$,
+>
+> ```math
+> \boxed{\displaystyle
+> \mathop{\mathrm{Q}}_{\rm cat}(X_{k,r,q}^{\otimes s_0})=
+> \left\lceil\left(\binom{k}{r}q^{r/k}\right)^{s_0}\right\rceil-1.}
+> ```
+>
+> When the rate is an integer, its integer endpoint remains unattainable. For $`r=k`$, instead $`X_{k,k,q}=\Delta_V(q)`$ and the endpoint $`q^{s_0}`$ is attained without a catalyst.
+
+<sub>Also in `hypergraph_tensors/paper.tex`, not listed: 3 lemmas.</sub>
+
+#### `spectral_quantiles/paper.tex`
+
+**Proposition** (Location and derivative) · `prop:critical`
+
+> One has $`c_*\gt c_0`$. For $`c`$ near $`c_*`$ let $`a(c),b(c)`$ solve the limiting boundary equations obtained from \[eq:lim-saddle\] with cutoff $`c`$, and let $`\lambda(c)=\tau a(c)+(1-\tau)b(c)`$. Then
+>
+> ```math
+> \lambda'(c_*)=-\frac{(p-\alpha)C_1\mathcal H_*}{c_*}\lt 0.
+> ```
+>
+> For any $`c_u\to c_*`$, the exact roots in \[eq:exact-saddle\] satisfy
+>
+> ```math
+> a_u\to a_*,\quad b_u\to b_*,\quad
+>  \frac{M}{\theta n}\to C_1,\quad
+>  \frac{V_1}{\theta n}\to U_*,\quad
+>  \frac{V_2}{\theta n}\to V_*,\quad
+>  \frac v{\theta n}\to\mathcal H_*^{-1}.
+> ```
+
+**Theorem** (The finite critical window) · `thm:crossover`
+
+> Assume \[eq:rv\], $`c_u\to c_*`$, and $`\beta_u=\lambda\sqrt v\to\beta\in\mathbb R`$, with all finite quantities defined by \[eq:exact-saddle\]–\[eq:sigma0\]. Then
+>
+> ```math
+> \mathcal L\left(\frac{M-S}{\sqrt v},\,\Delta D\,\mid\, E_u\right)
+>  \Longrightarrow_\mathrm{TV} \mathsf H_\beta\otimes\mathop{\mathrm{Exp}}(1).
+> ```
+>
+> The components in the limit are independent. The sharp relative asymptotics are
+>
+> ```math
+> \begin{aligned}
+> \mathbb P(E_u)&\sim Z(a,b)e^{\lambda M}
+>  \frac{\sqrt v}{\Delta\sqrt{2\pi V_1V_2}}
+>  e^{\beta_u^2/2}\Phi(-\beta_u),\\
+>  \mathbb P(H_\tau\gt c_uu\mid X\le x)
+>  &\sim \frac{Z(a,b)}{Z_0}e^{(\lambda-1)M}
+>  \frac{\sigma_0\sqrt v}{\Delta\sqrt{V_1V_2}}
+>  e^{\beta_u^2/2}\Phi(-\beta_u).
+> \end{aligned}
+> ```
+>
+> The relative errors tend to zero along every such sequence. They are uniform when the remaining parameters stay in the fixed admissible neighborhood above and $`\beta_u`$ stays in a compact set.
+
+**Theorem** (An active boundary with a vanishing multiplier) · `thm:endpoint`
+
+> Assume \[eq:rv\], $`c_u\to c_*`$, $`\lambda\gt 0`$, and $`\lambda\sqrt v\to\infty`$. Then
+>
+> ```math
+> \mathcal L\bigl(\lambda(M-S),\,\Delta D\mid E_u\bigr)
+>  \Longrightarrow_\mathrm{TV} \mathop{\mathrm{Exp}}(1)\otimes\mathop{\mathrm{Exp}}(1),
+> ```
+>
+> and
+>
+> ```math
+> \begin{aligned}
+> \mathbb P(E_u)&\sim
+>  \frac{Z(a,b)e^{\lambda M}}{2\pi\Delta\lambda\sqrt{V_1V_2}},\\
+>  \mathbb P(H_\tau\gt c_uu\mid X\le x)&\sim
+>  \frac{Z(a,b)}{Z_0}e^{(\lambda-1)M}
+>  \frac{\sigma_0}{\sqrt{2\pi}\Delta\lambda\sqrt{V_1V_2}}.
+> \end{aligned}
+> ```
+>
+> The same conclusion holds for an admissible fixed limiting cutoff with positive limiting $`\lambda`$ and $`\Delta`$.
+
+**Theorem** (The onset window) · `thm:onset`
+
+> If $`c_u\to c_0`$ and $`\eta_u\to\eta\in\mathbb R`$, then
+>
+> ```math
+> \mathbb P(H_\tau\gt c_uu\mid X\le x)\longrightarrow\Phi(-\eta).
+> ```
+>
+> After both constraints are imposed,
+>
+> ```math
+> \mathcal L(D/s_0,\,M-S\mid E_u)
+>  \Longrightarrow_\mathrm{TV}\mathsf H_\eta\otimes\mathop{\mathrm{Exp}}(1).
+> ```
+>
+> If instead $`\eta_u\to-\infty`$ or $`+\infty`$, the probability in \[eq:onset-prob\] tends respectively to $`1`$ or $`0`$.
+
+**Theorem** (Displacement and the two median laws) · `thm:dirichlet`
+
+> Under \[eq:log-count\], let $`X`$ and $`u`$ be defined by the exact saddle, with $`p=2`$ and fixed $`\theta\gt 0`$.
+>
+> **(i)** The local solution in \[eq:corrected-center\] exists uniquely for all sufficiently large $`\ell`$, is analytic in $`1/\ell`$, and
+>
+> ```math
+> c_\ell=c_*+\frac{c_1}{\ell}+O(\ell^{-2}),\qquad c_1\gt 0.
+> ```
+>
+> **(ii)** At the fixed, leading-order cutoff $`c_*u`$,
+>
+> ```math
+> \mathcal L\left(\frac\kappa\ell u^2(x-X),\ 2a_*D
+>  \,\mid\, X\le x,\ H_{1/2}\gt c_*u\right)
+>  \Longrightarrow_\mathrm{TV} \mathop{\mathrm{Exp}}(1)\otimes\mathop{\mathrm{Exp}}(1),
+> ```
+>
+> where $`D=u^2(X/2-X_x(c_*))`$ and $`X_x(c)=\sum_{\gamma_j\le cu}G_j/\gamma_j^2`$.
+>
+> **(iii)** Put
+>
+> ```math
+> L_u=\sqrt{\frac{\theta C u\ell}{\mathcal H_*}},\qquad
+>  c(u)=c_\ell+\frac z{\kappa_cL_u},\quad z\in\mathbb R.
+> ```
+>
+> At this cutoff,
+>
+> ```math
+> \mathcal L\left(\frac{u^2(x-X)}{L_u},\ 2a_*D
+>  \,\mid\, X\le x,\ H_{1/2}\gt c(u)u\right)
+>  \Longrightarrow_\mathrm{TV} \mathsf H_{-z}\otimes\mathop{\mathrm{Exp}}(1),
+> ```
+>
+> with $`D=u^2(X/2-X_x(c(u)))`$. In particular the total slack is half-normal at $`z=0`$. The sharp probability formulas of \[thm:crossover, thm:endpoint\] hold with their exact finite quantities in the respective cases.
+
+**Corollary** (The fixed typical cutoff has limiting probability one) · `cor:first-log`
+
+> Under \[eq:log-count\], for every fixed $`\tau\in(0,1)`$ and $`c_0=\tan(\pi\tau/2)`$,
+>
+> ```math
+> \mathbb P(H_\tau\gt c_0u\mid X\le x)\longrightarrow1.
+> ```
+>
+> The finite center for a nondegenerate onset window is instead the local solution $`\widehat c_{\tau,\ell}`$ of
+>
+> ```math
+> \ell\arctan\widehat c_{\tau,\ell}
+>  +\int_0^{\widehat c_{\tau,\ell}}\frac{\log r}{1+r^2}\,\mathrm d r
+>  =\frac{\tau\pi\ell}{2}.
+> ```
+>
+> In particular, at this centered cutoff the probability tends to $`1/2`$.
+
+**Corollary** (A concrete failure of boundary universality) · `cor:nonuniversal`
+
+> Fix $`p=2`$ and $`\theta\gt 0`$.
+>
+> **(i)** For a regularly spaced spectrum $`\gamma_j=j/C`$ with $`C\gt 0`$, at the fixed median cutoff $`c_*u`$,
+>
+> ```math
+> \mathcal L\left(\frac{u^2(x-X)}{\sqrt{\theta Cu/\mathcal H_*}},\ 2a_*D
+>  \,\mid\, X\le x,H_{1/2}\gt c_*u\right)
+>  \Longrightarrow_\mathrm{TV}\mathsf H_0\otimes\mathop{\mathrm{Exp}}(1).
+> ```
+>
+> At the first nominal cutoff $`u`$, $`\mathbb P(H_{1/2}\gt u\mid X\le x)\to1/2`$.
+>
+> **(ii)** For a spectrum satisfying \[eq:log-count\], the same fixed median cutoff $`c_*u`$ has the logarithmically scaled exponential law \[eq:fixed-law\]; at the first nominal cutoff $`u`$ the probability tends to $`1`$.
+>
+> Both counting functions are regularly varying with index $`1`$ and have the same $`c_0=1,c_*,a_*,b_*`$ and limiting saddle equations after normalization by $`N(u)`$. Thus this leading information does not specify either boundary law.
+
+<sub>Also in `spectral_quantiles/paper.tex`, not listed: 3 lemmas, 2 remarks.</sub>
+
 ### proveit_three_player_games_and_gaussian_moments_2026-12-01
 
 **Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction** — [`isotropic_normalization/gaussian_moment_hierarchy.tex`](packages/theoretical-computer-science/proveit_three_player_games_and_gaussian_moments_2026-12-01/isotropic_normalization/gaussian_moment_hierarchy.tex)
@@ -10577,6 +11046,137 @@ Package notes: [`README.md`](packages/theoretical-computer-science/reliability_r
 
 <sub>Also in `paper.tex`, not listed: 7 lemmas, 1 remark.</sub>
 
+### scalar_matrix_complexity_2026-12-01
+
+**One scalar retains matrix-multiplication cost — Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity** — [`paper.tex`](packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex)
+
+Package notes: [`README.md`](packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/README.md).
+
+**Theorem** (Optimal scalar bandwidth law) · `thm:main`
+
+> Fix an integer $`a\ge2`$. Let an exact algorithm for any one of
+>
+> ```math
+> \det A,\qquad \log\det A,\qquad (\det A)^{-1/2},\qquad \mathop{\mathrm{tr}}(A^{-1})
+> ```
+>
+> on $`\mathcal B_{n,b}(\eta)`$ be a finite computation tree with scalar primitives of arity at most $`a`$, all $`C^3`$ on open neighborhoods of the values at which they are executed, together with comparisons of existing registers. Let $`s`$ be its worst-case number of scalar operations and comparisons. There is a positive constant $`c_a`$, independent of $`n,b,\eta`$, such that
+>
+> ```math
+> s\ge c_a n b^{\omega-1}.
+> ```
+>
+> For every fixed $`\varepsilon\gt 0`$, all four targets can be computed using
+>
+> ```math
+> O_\varepsilon(nb^{\omega-1+\varepsilon})
+> ```
+>
+> scalar operations. For the upper bounds, arithmetic primitives suffice for $`\det A`$ and $`\mathop{\mathrm{tr}}(A^{-1})`$; the other two targets additionally use a scalar logarithm or square root on its positive domain.
+
+**Corollary** (Numerical exponent from the accepted catalog) · `cor:nine`
+
+> Assume the catalogued equality $`\omega=9/4`$ \[catalog379\]. Then the bounds in Theorem \[thm:main\] are
+>
+> ```math
+> \Omega_a(nb^{5/4})\qquad\hbox{and}\qquad
+>  O_\varepsilon(nb^{5/4+\varepsilon}).
+> ```
+>
+> For $`b=n^{\beta+o(1)}`$, $`0\le\beta\le1`$, the infimum attainable exponent of $`n`$ is $`1+5\beta/4`$. At the dense endpoint take $`b\le n-1`$.
+
+*Proof uses an imported input. Immediate substitution into the main theorem, assuming the catalogued matrix multiplication exponent equals 9/4 as an accepted premise.*
+
+**Theorem** (Local third-derivative obstruction) · `thm:local`
+
+> Let $`F`$ be $`C^3`$ on an open neighborhood $`U`$ of $`Q_*`$ in an affine input space. Suppose a finite computation tree of worst-case cost $`s`$ computes $`F`$ exactly throughout $`U`$, with the primitives of Theorem \[thm:main\]. For fixed direction maps as in Lemma \[lem:jet\],
+>
+> ```math
+> \underline{\mathop{\mathrm{R}}}_\mathbb C\bigl(D^3F(Q_*)[H_X,H_Y,H_Z]\bigr)\le K_a s.
+> ```
+
+**Proposition** (Backward selected inversion) · `prop:inverse`
+
+> Let $`R_i`$ be the $`i`$th diagonal block of $`A^{-1}`$. Then
+>
+> ```math
+> R_r=S_r^{-1},\qquad
+>  R_i=S_i^{-1}+E_iR_{i+1}E_i^\mathsf T\quad(i=r-1,\ldots,1).
+> ```
+>
+> The adjacent upper inverse block is $`-E_iR_{i+1}`$. Thus all diagonal blocks and $`\mathop{\mathrm{tr}}(A^{-1})`$ are computable within $`O_\varepsilon(nb^{\omega-1+\varepsilon})`$ operations.
+
+**Corollary** (Exact Gaussian statistics) · `cor:gauss`
+
+> For precision matrices $`A\in\mathcal B_{n,b}(\eta)`$, the Gaussian integral
+>
+> ```math
+> Z(A)=\int_{\mathbb R^n}\exp(-x^\mathsf T Ax/2)\,dx
+>      =(2\pi)^{n/2}(\det A)^{-1/2}
+> ```
+>
+> and the differential entropy of the normalized Gaussian,
+>
+> ```math
+> h(A)=\frac n2\log(2\pi e)-\frac12\log\det A,
+> ```
+>
+> have the same optimal scalar exponent as Theorem \[thm:main\], in models allowing the displayed scalar primitives and constants. So does the total marginal variance $`\mathop{\mathrm{tr}}(A^{-1})`$.
+
+**Theorem** (Uniform rectangular Gram complexity) · `thm:gram`
+
+> Assume \[eq:rectinput\] and its corresponding multiplication algorithms. For any $`\eta\gt 0`$, each of the following exact scalar computations on $`\lbrace X\in\mathbb R^{N\times r}:\|X\|_2\lt \eta\rbrace`$ has worst-case cost at least $`c_a\mathcal F(N,r)`$ in the bounded-arity $`C^3`$ finite-tree model:
+>
+> ```math
+> \det G(X),\quad \log\det G(X),\quad
+>  (\det G(X))^{-1/2},\quad \mathop{\mathrm{tr}}(G(X)^{-1}),
+> ```
+>
+> and the quartic polynomial
+>
+> ```math
+> \Phi(X)=\|X^\mathsf T X\|_F^2
+>  =\sum_{j,\ell=1}^r\left(\sum_{i=1}^N X_{ij}X_{i\ell}\right)^2.
+> ```
+>
+> The constant $`c_a\gt 0`$ is independent of $`N,r,\eta`$. For every fixed $`\varepsilon\gt 0`$, all five targets have algorithms using $`O_\varepsilon(\mathcal F(N,r)N^\varepsilon)`$ scalar operations, uniformly in $`1\le r\le N`$, with the final logarithm or square root when needed.
+>
+> Consequently, for $`r=N^{\rho+o(1)}\le N`$, $`0\le\rho\le1`$, the optimal exponent is
+>
+> ```math
+> g(\rho)=1+\rho+\rho^2/4.
+> ```
+>
+> The same lower bounds hold under the stronger promise $`\|X\|_F\lt \eta`$.
+
+**Corollary** (Factored low-rank perturbations and effective dimension) · `cor:lowrank`
+
+> From an $`N\times r`$ factor $`X`$, the four statistics in \[eq:gramtargets\] for the implicit matrix $`I_N+XX^\mathsf T`$ have the same bounds as Theorem \[thm:gram\]. So does the ridge effective dimension
+>
+> ```math
+> d_{\rm eff}(X)=\mathop{\mathrm{tr}}\bigl(X^\mathsf T X(I_r+X^\mathsf T X)^{-1}\bigr).
+> ```
+>
+> The input representation is the factor $`X`$, not an explicitly listed $`N\times N`$ matrix.
+
+**Theorem** (Tripartite packing lower bound) · `thm:packing`
+
+> Suppose $`G`$ contains vertex-disjoint complete tripartite subgraphs $`K_{p_i,q_i,r_i}`$, $`1\le i\le t`$, with all part sizes positive. Computing any one of the four targets in \[eq:targets\] exactly on $`\mathcal U_G(\eta)`$ requires
+>
+> ```math
+> s\ge K_a^{-1}\underline{\mathop{\mathrm{R}}}_\mathbb C
+>        \left(\bigoplus_{i=1}^t\mathsf M_{p_i,q_i,r_i}\right)
+>  \ge K_a^{-1}\sum_{i=1}^t(p_iq_ir_i)^{\omega/3}.
+> ```
+>
+> The first inequality holds independently of any catalog premise.
+
+**Proposition** (Further scalar targets) · `prop:spectral`
+
+> On any neighborhood of $`I`$ where the target is defined, the packing lower bounds also hold for $`F(A)=\psi(\det A)`$ when $`\psi`$ is $`C^3`$ near one and $`\psi'(1)\ne0`$, and for $`F(A)=\mathop{\mathrm{tr}} f(A)`$ when $`f`$ is real analytic near one and $`f'''(1)\ne0`$. No general matching upper bound for an arbitrary such $`f`$ or $`\psi`$ is asserted.
+
+<sub>Also in `paper.tex`, not listed: 5 lemmas, 1 remark.</sub>
+
 ### sharp_tensor_simulation_research
 
 **A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses** — [`main.tex`](packages/theoretical-computer-science/sharp_tensor_simulation_research/main.tex)
@@ -10758,6 +11358,102 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `paper.tex`, not listed: 3 lemmas.</sub>
+
+### sparse_gaussian_9_8
+
+**The exact $`9/8`$ exponent for sparse Gaussian determinants — A bounded-degree transfer of matrix-multiplication border rank, with matching elimination, covariance, and rooted-forest consequences** — [`paper.tex`](packages/theoretical-computer-science/sparse_gaussian_9_8/paper.tex)
+
+Package notes: [`README.txt`](packages/theoretical-computer-science/sparse_gaussian_9_8/README.txt).
+
+**Theorem** (An explicit scalar with exponent $`9/8`$) · `thm:main`
+
+> Assume the imported input of Section \[sec:input\]. There is an explicit connected simple graph $`J_m`$, for each $`m\ge2`$, with
+>
+> ```math
+> N_m=12m^2-3m,\qquad M_m=15m^2-6m,\qquad \Delta(J_m)\le3,
+> ```
+>
+> such that, for every fixed $`\eta\gt 0`$, the following statements hold.
+>
+> **(i)** Every matrix $`Q_m(c)=I+\eta L_{J_m}(c)`$, $`c\in(1,2)^{M_m}`$, has at most four nonzero entries per row and satisfies
+>
+> ```math
+> I\preceq Q_m(c)\preceq(1+12\eta)I.
+> ```
+>
+> **(ii)** Any real rational arithmetic circuit computing $`f_m(c)=\det Q_m(c)`$ exactly on a nonempty real open subset of that box uses at least
+>
+> ```math
+> \left\lceil\frac{m^{9/4}-2}{6}\right\rceil
+> ```
+>
+> nonscalar multiplication or division gates, even when all affine operations and all real constants are free.
+>
+> **(iii)** For every $`\varepsilon\gt 0`$, on $`m=2^h`$ the determinant can be computed in $`O_\varepsilon(N_m^{9/8+\varepsilon})`$ total arithmetic operations.
+>
+> Consequently the infimum of achievable arithmetic exponents, measured in the matrix order $`N_m`$, is exactly $`9/8`$ along this explicit dyadic family.
+
+**Theorem** (Selected covariances have the same exponent) · `thm:cov`
+
+> The graph $`J_m`$ has marked vertices $`a_1,\ldots,a_m,c_1,\ldots,c_m`$. Any real rational circuit computing the $`m^2`$ entries
+>
+> ```math
+> \bigl(Q_m(c)^{-1}\bigr)_{a_i,c_k},\qquad 1\le i,k\le m,
+> ```
+>
+> exactly on a nonempty real open subset of the conductance box requires at least $`\lceil m^{9/4}/2\rceil`$ nonscalar multiplication or division gates. For dyadic $`m`$, the entire indicated block is computable in $`O_\varepsilon(N_m^{9/8+\varepsilon})`$ total arithmetic operations for every $`\varepsilon\gt 0`$.
+
+**Corollary** (Arbitrarily small spectral neighborhoods) · `cor:near`
+
+> For every fixed $`\delta\gt 0`$, Theorems \[thm:main\] and \[thm:cov\] hold for matrices with spectrum contained in $`[1,1+\delta]`$, and hence with $`\left\lVert Q-I\right\rVert_2\le\delta`$ and condition number at most $`1+\delta`$.
+
+**Theorem** (Exact upper bounds) · `thm:upper`
+
+> For dyadic $`m`$ and every $`\theta\gt 0`$, one can compute $`\det Q_m(c)`$ and the inverse restricted to all $`3m`$ cluster roots in $`O_\theta(m^{9/4+\theta})`$ total arithmetic operations. The algorithm has no pivoting branches on $`c\in(1,2)^{M_m}`$.
+
+**Proposition** (Matrix-forest identity) · `prop:forest`
+
+> For any finite weighted graph and any $`\eta`$,
+>
+> ```math
+> \det(I+\eta L_J(c))
+>  =\sum_{\substack{F\subseteq E\\F\text{ acyclic}}}
+>    \eta^{|F|}\left(\prod_{e\in F}c_e\right)
+>    \prod_{C\in\mathop{\mathrm{comp}}(V,F)}|C|.
+> ```
+
+**Corollary** (Exact counting interpretation) · `cor:forest`
+
+> For every fixed $`\eta\gt 0`$, evaluation of the positive weighted rooted-forest partition function \[eq:forest\] on the explicit degree-three family $`J_m`$, with independent input weights $`c_e\in(1,2)`$, has arithmetic exponent $`9/8`$ on dyadic $`m`$.
+
+**Corollary** (Preprocessing versus query cost) · `cor:query`
+
+> Suppose a rational arithmetic data structure for this graph family uses $`P_m`$ preprocessing operations, and its worst-case exact entry query cost is $`T_m`$. Then
+>
+> ```math
+> P_m+m^2T_m\ge\frac12m^{9/4}
+> ```
+>
+> when costs are measured by nonscalar multiplication/division gates; the same lower bound holds for total arithmetic operations. In particular $`P_m=o(N_m^{9/8})`$ forces $`T_m=\Omega(N_m^{1/8})`$.
+
+**Theorem** (Simultaneous additive covariance approximation) · `thm:approx`
+
+> Fix $`\eta\gt 0`$. Let $`H`$ be any simple graph on $`N`$ vertices of maximum degree three, $`c_e\in[1,2]`$, and $`Q=I+\eta L_H(c)`$. For a specified nonempty list $`\mathcal P`$ of $`q`$ ordered vertex pairs, $`0\lt \varepsilon\lt 1`$, and $`0\lt \delta\lt 1`$, a randomized arithmetic algorithm returns estimates with
+>
+> ```math
+> \Pr\left[\max_{(i,j)\in\mathcal P}
+>        |\widehat\Sigma_{ij}-(Q^{-1})_{ij}|\le\varepsilon\right]\ge1-\delta.
+> ```
+>
+> It uses $`O(N+q)`$ real words and
+>
+> ```math
+> O_\eta\bigl((N+q)\varepsilon^{-2}\log(2q/\delta)\log(2/\varepsilon)\bigr)
+> ```
+>
+> arithmetic operations. For $`q=m^2=\Theta(N_m)`$, fixed accuracy and confidence give $`O_\eta(N_m\log N_m)`$ work.
+
+<sub>Also in `paper.tex`, not listed: 8 lemmas, 2 remarks.</sub>
 
 ### sparse_lowrank_exact_research
 
@@ -13486,6 +14182,85 @@ Stated in the paper but not proved there:
 *Imported input: the packet assumes it and does not prove it.*
 
 <sub>Also in `ramsey_frequency_threshold.tex`, not listed: 3 lemmas.</sub>
+
+### ramsey_recognition_research
+
+**The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations** — [`paper.tex`](packages/combinatorics/ramsey_recognition_research/paper.tex)
+
+Package notes: [`README.md`](packages/combinatorics/ramsey_recognition_research/README.md).
+
+Imported inputs, stated below but not proved in the packet: Theorem (Imported characterization \[OpenAI\]) `thm:input`.
+
+**Theorem** (Recognition and exact algebraic input) · `thm:upper`
+
+> For every $`n,d`$, the positive locus of $`\mathsf{Ram}_{n,d}`$ is an effectively enumerable union of rational locally closed semialgebraic sets, hence effectively $`F_\sigma`$. Uniformly in $`n,d`$, $`\mathsf{Ram}_{n,d}\le_{\rm sW}\mathsf{FIN}`$. On indices of valid computable coordinate names, the positive answer is $`\Sigma^0_2`$ on that promise. If, instead of approximation oracles, generators for the full prime ideal of rational polynomial relations among the coordinates are supplied, recognition is decidable by an explicit terminating polynomial-module algorithm.
+
+*Proof uses an imported input. Proved in sections on certificates, the exact algorithm and the upper bound, but from the imported OpenAI tensor characterization, used as a hypothesis.*
+
+**Theorem** (Hardness with a fixed circle and exact cardinality threshold) · `thm:hard`
+
+> For each $`d\ge2`$ and $`n\ge d+5`$, restrict $`\mathsf{Ram}_{n,d}`$ to distinct points of the fixed unit sphere $`\mathbb S^{d-1}`$ that affinely span $`\mathbb R^d`$. Then it is strongly Weihrauch equivalent to $`\mathsf{FIN}`$. The index problem is $`\Sigma^0_2`$\-complete on valid names, even on an explicit, compact, one-real-parameter analytic family with uniform pairwise separation, and even when its names are polynomial-time algorithms. In particular, $`0''`$ is sufficient and no weaker Turing oracle suffices uniformly on computable input indices. If one also imports the spherical $`m+4`$ theorem of Jones \[Jones\], then for $`d+1\le n\le d+4`$ the answer on the same spanning spherical promise is identically yes. Thus the recognition threshold is exactly $`d+5`$ in affine dimension $`d`$.
+
+*Proof uses an imported input. Proved in the hardness section, resting on the imported tensor characterization; the d+1 to d+4 side also imports Jones's theorem.*
+
+**Theorem** (Local topological and geometric classification) · `thm:local`
+
+> Let $`n\ge7`$ and let $`\mathcal C_n`$ be the manifold of ordered pairwise distinct points on the unit circle. Write $`\mathcal R_n`$ for its Ramsey subset. In every nonempty relatively open $`U\subset\mathcal C_n`$, the set $`\mathcal R_n\cap U`$ is $`F_\sigma`$\-complete under continuous reductions from Cantor space. Both it and its complement are dense in $`U`$; it is meager and of zero $`n`$\-dimensional measure. Moreover
+>
+> ```math
+> \dim_H(\mathcal R_n\cap U)=6,\qquad
+>   \mathcal H^6(\mathcal R_n\cap U)=\infty.
+> ```
+>
+> The locus is a countable union of semialgebraic sets of dimension at most six, hence is countably six-rectifiable and has sigma-finite $`\mathcal H^6`$ measure. (Rectifiability here means coverage by countably many Lipschitz images of subsets of $`\mathbb R^6`$, with lower-dimensional pieces allowed.)
+
+*Proof uses an imported input. Proved in the local completeness and Hausdorff sections, but via certificates that rest on the imported tensor characterization.*
+
+**Theorem** (Finite certificates) · `thm:certificate`
+
+> The tuple $`a`$ is Ramsey if and only if there exist a finite list $`g_1,\ldots,g_s\in\mathbb Q[X]`$, a polynomial matrix $`C\in\mathop{\mathrm{Mat}}_{d+1}(\mathbb Q[X,Y])`$, and $`h\in\mathbb Q[X]`$ such that
+>
+> ```math
+> \begin{aligned}
+> &g_j(a)=0\ (1\le j\le s),\qquad h(a)\ne0,\\
+>  &p_i(X)^T C(X,Y)p_i(Y)\in(g_j(X),g_j(Y):1\le j\le s),\\
+>  &C_{\alpha\beta}(X,X)-\delta_{\alpha\beta}h(X)\in(g_1(X),\ldots,g_s(X))
+>  \quad (1\le\alpha,\beta\le d).
+> \end{aligned}
+> ```
+>
+> An empty list is allowed. All ideal memberships are witnessed by finite lists of polynomial multipliers, so \[eq:poly1\]–\[eq:poly2\] are decidable syntactic identities when these multipliers are supplied.
+
+**Proposition** (Exact seven-point switch) · `prop:switch`
+
+> The unit-circle configuration
+>
+> ```math
+> A_r=\lbrace ((x-r)/r,y/r):(x,y)\in H_r\rbrace
+> ```
+>
+> is Ramsey if and only if $`r`$ is algebraic over $`\mathbb Q`$.
+
+**Corollary** (Arithmetic sparsity) · `cor:trdeg`
+
+> If a circle configuration with $`n\ge7`$ finite chart parameters is Ramsey, then $`\mathop{\mathrm{trdeg}}_\mathbb Q\mathbb Q(t_1,\ldots,t_n)\le6`$.
+
+Stated in the paper but not proved there:
+
+**Theorem** (Imported characterization \[OpenAI\]) · `thm:input`
+
+> Suppose $`a_1,\ldots,a_n`$ are distinct, with affine span $`\mathbb R^d`$, and $`n\ge2`$. Set $`F=\mathbb Q(a_{ij})\subset\mathbb R`$, $`B=F\otimes_\mathbb Q F`$, $`p_i=(1,a_i)^T`$, and let $`\mu:B\to F`$ be multiplication. Write $`c^L=c\otimes1`$, $`c^R=1\otimes c`$. Then the configuration is Ramsey if and only if there exists $`P\in\mathop{\mathrm{Mat}}_{d+1}(B)`$ satisfying
+>
+> ```math
+> (p_i^L)^T Pp_i^R=0\quad(1\le i\le n),\qquad
+>  \mu(P_{\alpha\beta})=\delta_{\alpha\beta}\quad(1\le\alpha,\beta\le d).
+> ```
+>
+> No normalization is imposed on the remaining row and column.
+
+*Imported input: the packet assumes it and does not prove it.*
+
+<sub>Also in `paper.tex`, not listed: 6 lemmas.</sub>
 
 ### sharp_common_core_research_2026-11-28
 

@@ -3,7 +3,7 @@
 This directory collects theorem statements from research that ProveIt has not
 yet checked or formalized:
 
-- [`packages/`](packages/) holds 188 research packages as delivered,
+- [`packages/`](packages/) holds 194 research packages as delivered,
   grouped by subject as `packages/<category>/<package>/`. The categories are
   those of [`web/`](web/README.md), which come from the subject sections of
   OpenAI's manuscript overview. Each package was filed by the subject of its
@@ -37,23 +37,23 @@ not mean the proof has been reviewed.
 ## What RESULTS.md lists
 
 Every `theorem`, `proposition` and `corollary` environment in the packages'
-LaTeX sources (1402 statements) appears in [`RESULTS.md`](RESULTS.md),
+LaTeX sources (1456 statements) appears in [`RESULTS.md`](RESULTS.md),
 in document order and with its full statement. Lemmas, definitions, remarks,
 examples and assumptions are not listed; the line under each paper counts
 them.
 
-- 1340 results have a proof in their paper.
+- 1393 results have a proof in their paper.
 - 5 are cited in their paper without a proof there.
-- 57 are imported inputs: published or upstream results that a package
+- 58 are imported inputs: published or upstream results that a package
   assumes rather than proves, such as the "OpenAI family N" theorems. They are
   listed in full, under "Stated in the paper but not proved there", because the
   package's other results depend on them. Each package heading names its
   imported inputs.
 
 A proof was found mechanically when a `proof` environment follows the
-statement or names its label (1097 results). The other 248 results
+statement or names its label (1141 results). The other 257 results
 were checked by reading the paper. That check also recorded whether the proof
-uses one of the package's imported inputs, and it did for 183 of them. A
+uses one of the package's imported inputs, and it did for 190 of them. A
 note under the result names the input.
 
 The mechanically matched proofs were not checked for imported inputs. A
@@ -87,7 +87,7 @@ authoritative rendering.
 
 ### Number theory
 
-Directory: [`packages/number-theory/`](packages/number-theory/). 61 packages.
+Directory: [`packages/number-theory/`](packages/number-theory/). 63 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -134,10 +134,12 @@ Directory: [`packages/number-theory/`](packages/number-theory/). 61 packages.
 | [rank_flag_census](RESULTS.md#rank_flag_census) | An exact rank census of multiquadratic fields and their twists — All intermediate degrees, rank-constrained flags, and fixed-parameter counting of marked quadratic restrictions | 2 |
 | [rank_fluctuations_2026-12-01](RESULTS.md#rank_fluctuations_2026-12-01) | Rank fluctuations invisible to every moment — An exact census of ranks over intermediate fields, two different arithmetic limit laws, and rigidity for a fixed curve | 14 |
 | [rank_spectra_and_operator_bounds_2026-12-01](RESULTS.md#rank_spectra_and_operator_bounds_2026-12-01) | A single numerical-range constant for operator divided differences / Exact rank spectra and optimal rank-query reconstruction — Elliptic curves over real multiquadratic fields, decomposable cubic patterns, and all intermediate fields | 14 |
+| [rational_isolation_research](RESULTS.md#rational_isolation_research) | The second jump at a rational point — Exact distance spectra, undecidable perfectness, and noncomputable isolation radii on smooth nearly round octics | 7 |
 | [rational_lines_undecidability](RESULTS.md#rational_lines_undecidability) | Locally ubiquitous lines, globally undecidable lines — Quartic graphs isomorphic to affine space and a rigid octic refinement | 4 |
 | [rational_point_universality](RESULTS.md#rational_point_universality) | Rational-point universality on smooth, everywhere locally soluble affine hypersurfaces — Degree eight, contractible real locus, and integral points everywhere locally | 5 |
 | [rational_point_universality_2](RESULTS.md#rational_point_universality_2) | Effective universality of rational and integral points on smooth affine schemes with everywhere good reduction | 9 |
 | [repeated_prime_splitting](RESULTS.md#repeated_prime_splitting) | A Gaussian–Gumbel transition in repeated prime splitting — Two-scale arithmetic extreme values and a strong rare-pattern reduction | 4 |
+| [robust_prime_fingerprints](RESULTS.md#robust_prime_fingerprints) | Two sharp identification thresholds for prime-splitting fingerprints — Poisson collisions, Gaussian ambiguity, and robust arithmetic identification | 6 |
 | [sextic-prime-densities](RESULTS.md#sextic-prime-densities) | How often can two sextic fields look alike? — Sharp prime-density thresholds for fixed points and splitting types | 3 |
 | [simultaneous_geometric_holes](RESULTS.md#simultaneous_geometric_holes) | Simultaneous holes in geometric progressions | 4 |
 | [simultaneous_primitive_rotations](RESULTS.md#simultaneous_primitive_rotations) | Simultaneous primitive roots on compact rational tori — Exact densities from the extended Riemann hypothesis for totally real and CM fields | 3 |
@@ -184,7 +186,7 @@ Directory: [`packages/convex-and-metric-geometry/`](packages/convex-and-metric-g
 
 ### Theoretical computer science
 
-Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 62 packages.
+Directory: [`packages/theoretical-computer-science/`](packages/theoretical-computer-science/). 65 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -221,6 +223,7 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [near_identity_permanent](RESULTS.md#near_identity_permanent) | Permanent Hardness Arbitrarily Close to the Identity — A precision separation on positive definite, symmetric, constant-diagonal stochastic matrices | 3 |
 | [normalization_query_phase_diagram_2026-12-01](RESULTS.md#normalization_query_phase_diagram_2026-12-01) | Optimal query exponents for log-concave normalization — A product sampling reduction and a curvature–accuracy phase diagram | 7 |
 | [pit-from-permanent-hardness](RESULTS.md#pit-from-permanent-hardness) | Deterministic identity testing in time $`2^{n^{o(1)}}`$ for arithmetic circuits and for the closure of $`\mathsf{VP}`$ | 10 |
+| [proveit_boundary_and_capacity_2026-12-01](RESULTS.md#proveit_boundary_and_capacity_2026-12-01) | The minimum spectral prices of hypergraph shares — Exact asymptotic extraction from tagged networks, a cut-oracle algorithm, and strict catalytic thresholds / Logarithmic displacement of a spectral quantile transition — Sharp conditional laws, an exact critical window, and two spectra with different boundary limits | 17 |
 | [proveit_three_player_games_and_gaussian_moments_2026-12-01](RESULTS.md#proveit_three_player_games_and_gaussian_moments_2026-12-01) | Gaussian moments with hard normalization — An explicit hierarchy of nearly Gaussian analytic densities, exact moment matching, and a sharp curvature obstruction / The three-player threshold for rational symmetric equilibrium — Cubic arithmetic gates in anonymous common-payoff games | 9 |
 | [quadratic_sparsification_research](RESULTS.md#quadratic_sparsification_research) | Deterministic subexponential approximation and certified energy histograms for dense quadratic Boolean systems | 7 |
 | [quantile_product_research](RESULTS.md#quantile_product_research) | A Truly Subcubic Index for Exact Weighted Quantiles of Pairwise Matrix Sums | 5 |
@@ -229,8 +232,10 @@ Directory: [`packages/theoretical-computer-science/`](packages/theoretical-compu
 | [rank_interaction_counting](RESULTS.md#rank_interaction_counting) | Subexponential exact partition functions for low-rank interaction systems | 7 |
 | [rational_team_games](RESULTS.md#rational_team_games) | Undecidable Rational Symmetric Equilibria in Four-Player Team Games — Full support, near-uniformity, explicit real equilibria, and fractal rational loci | 5 |
 | [reliability_research](RESULTS.md#reliability_research) | Arithmetic Hardness of Highly Reliable Cubic Networks — Characteristic-free border lower bounds, logarithmic girth, and an exact-counting separation | 3 |
+| [scalar_matrix_complexity_2026-12-01](RESULTS.md#scalar_matrix_complexity_2026-12-01) | One scalar retains matrix-multiplication cost — Sharp exact complexity of banded and rectangular Gram statistics arbitrarily close to the identity | 9 |
 | [sharp_tensor_simulation_research](RESULTS.md#sharp_tensor_simulation_research) | A sharp $`\sqrt{2}`$ law for tensor simulation — Optimal shared-label overhead, circuit comparison, and uniform binary witnesses | 7 |
 | [signed_multicover_research](RESULTS.md#signed_multicover_research) | Subexponential Exact Counting of Minimal Dominating Sets and Minimal Multicovers — A signed, variable-linear transfer from bounded-width model counting | 5 |
+| [sparse_gaussian_9_8](RESULTS.md#sparse_gaussian_9_8) | The exact $`9/8`$ exponent for sparse Gaussian determinants — A bounded-degree transfer of matrix-multiplication border rank, with matching elimination, covariance, and rooted-forest consequences | 8 |
 | [sparse_lowrank_exact_research](RESULTS.md#sparse_lowrank_exact_research) | Subexponential exact permanents and hafnians of sparse-plus-low-rank matrices | 5 |
 | [sparse_lowrank_hamiltonian](RESULTS.md#sparse_lowrank_hamiltonian) | Subexponential exact Hamiltonian-cycle sums for sparse-plus-low-rank matrices | 6 |
 | [spectral_permanent_no_exceptions_2026-12-01](RESULTS.md#spectral_permanent_no_exceptions_2026-12-01) | Permanent Hardness at Every Balanced Two-Point Spectrum — An exact rotation identity, local rational reductions, and constant-diagonal orthogonal projections | 10 |
@@ -262,7 +267,7 @@ Directory: [`packages/dynamical-systems-and-ergodic-theory/`](packages/dynamical
 
 ### Combinatorics
 
-Directory: [`packages/combinatorics/`](packages/combinatorics/). 10 packages.
+Directory: [`packages/combinatorics/`](packages/combinatorics/). 11 packages.
 
 | Package | Paper | Results |
 | --- | --- | ---: |
@@ -274,6 +279,7 @@ Directory: [`packages/combinatorics/`](packages/combinatorics/). 10 packages.
 | [ramsey-circle](RESULTS.md#ramsey-circle) | Quadratic images and sharp thresholds for Ramsey sets on a circle | 10 |
 | [ramsey-multiplicity](RESULTS.md#ramsey-multiplicity) | Ramsey multiplicity from the Sidorenko exponent | 6 |
 | [ramsey_frequency_threshold](RESULTS.md#ramsey_frequency_threshold) | Exact Euclidean Ramsey thresholds for sampled trigonometric moment curves | 6 |
+| [ramsey_recognition_research](RESULTS.md#ramsey_recognition_research) | The exact information complexity of Euclidean Ramsey recognition — A second-jump threshold, local Borel completeness, and the six-dimensional locus of Ramsey circle configurations | 7 |
 | [sharp_common_core_research_2026-11-28](RESULTS.md#sharp_common_core_research_2026-11-28) | Sharp common-core stability — Optimal repair of near-extremal subspace arrangements | 5 |
 | [sparse_szemeredi_research](RESULTS.md#sparse_szemeredi_research) | Quantitative Sparse Szemerédi Theorems — A two-scale transfer, supersaturation, and weighted random Erdős recurrence | 7 |
 
