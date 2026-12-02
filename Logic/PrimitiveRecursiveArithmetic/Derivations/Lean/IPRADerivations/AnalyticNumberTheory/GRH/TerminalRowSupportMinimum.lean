@@ -359,7 +359,8 @@ theorem row_dot_vector (A N l i : PTm n) :
     Γ ⊢[PRAAx] rowDot A N l i ≐ vectorDot N (entry A i) l :=
   dot_eq_of_row_eq (singleton_lookup _).eqSymm
 
-private theorem dot_zero_of_zero_row {A N l i : PTm n} (h : Γ ⊢[PRAAx] entry A i ≐ zeroRow N) :
+/-- A row encoded by the canonical zero sequence has zero dot product. -/
+theorem dot_zero_of_zero_row {A N l i : PTm n} (h : Γ ⊢[PRAAx] entry A i ≐ zeroRow N) :
     Γ ⊢[PRAAx] rowDot A N l i ≐ qzero := by
   refine LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums.sum_zero_of_terms
     dotBody N (dotData A l i) (.allI (.impI ?_))
