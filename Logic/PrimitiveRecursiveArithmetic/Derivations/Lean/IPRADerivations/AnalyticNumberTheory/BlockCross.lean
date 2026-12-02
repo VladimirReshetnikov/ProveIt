@@ -38,11 +38,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `1 ≤ ⌊x/d⌋` for `1 ≤ d ≤ x`. -/
 theorem one_le_quo {x d : PTm n} (hd : Γ ⊢[PRAAx] le one d) (hdx : Γ ⊢[PRAAx] le d x) :
     Γ ⊢[PRAAx] le one (quo x d) :=
-  le_quo_of_mul_le (pos_of_one_le hd) (le_congr (by ipra_ring) (.eqRefl _) hdx)
+  BlockSigned.p_pos hd hdx
 
-theorem one_le_fact (L : PTm n) : Γ ⊢[PRAAx] le one (fact L) := by
-  have f := natEq (Primes.fact_pos (Γ := Γ) L)
-  ipra_le 𝔞 (pred (fact L)) with f
+theorem one_le_fact (L : PTm n) : Γ ⊢[PRAAx] le one (fact L) :=
+  Common.one_le_of_pos (Primes.fact_pos L)
 
 section Core
 
@@ -64,35 +63,28 @@ theorem case_C_core (h1 : Γ ⊢[PRAAx] le one D₁) (hdu : Γ ⊢[PRAAx] le D�
   have hdu1 : Γ ⊢[PRAAx] le one du := le_trans h1 hdu
   have hdv1 : Γ ⊢[PRAAx] le one dv := le_trans hdu1 (le_of_lt hlt)
   have hdvp : Γ ⊢[PRAAx] dv ≐ succ (pred dv) := pos_of_one_le hdv1
-  have edv : Γ ⊢[PRAAx] dv ≐ pred dv + one := hdvp.eqTrans (by ipra_ring)
-  have hb : Γ ⊢[PRAAx] le du (pred dv) := by
-    have e := natEq hdvp; ipra_le sl hlt with e
-  have hbdv : Γ ⊢[PRAAx] le (pred dv) dv := by
-    have e := natEq hdvp; ipra_le 1 with e
-  have hb1 : Γ ⊢[PRAAx] le one (pred dv) := le_trans hdu1 hb
-  have hbx : Γ ⊢[PRAAx] le (pred dv) x := le_trans hbdv (le_trans hdv h2x)
-  have hbL : Γ ⊢[PRAAx] le (pred dv) L := le_trans hbdv (le_trans hdv h2L)
-  have hdux : Γ ⊢[PRAAx] le du x := le_trans hb hbx
-  have hdvx : Γ ⊢[PRAAx] le dv x := le_trans hdv h2x
-  have cm := case_mid_sum (le_trans (le_refl _) hb) hint
-  have mi := mass_interior (w := pairT A Ds) (K := K) hb hbx hbL hb1
-  have hs3 : Γ ⊢[PRAAx] le (quo x dv) (quo x (pred dv)) := quo_anti (pos_of_one_le hb1) hbdv
-  have hxy : Γ ⊢[PRAAx] le (quo x dv) (quo x du) := quo_anti (pos_of_one_le hdu1) (le_of_lt hlt)
+  have edv := hdvp.eqTrans (succ_eq_add_one _)
+  have hb := Order.le_of_lt_succ (lt_congr (.eqRefl _) hdvp hlt)
+  have hbdv := le_congr (.eqRefl _) hdvp.eqSymm (le_succ_self _)
+  have hb1 := le_trans hdu1 hb
+  have hdvx := le_trans hdv h2x
+  have hbx := le_trans hbdv hdvx
+  have before := le_trans hbdv hdv
+  have cm := case_mid_sum hb hint
+  have mi := mass_interior (w := pairT A Ds) (K := K) hb hbx (le_trans before h2L) hb1
+  have hs3 := quo_anti (F := x) (pos_of_one_le hb1) hbdv
+  have hxy := quo_anti (F := x) (pos_of_one_le hdu1) (le_of_lt hlt)
   have hPQ := psi_le_le (pairT K (fact L)) hxy
-  have pk := psi_k hK1 hP (quo_le_self' hdv1)
-  have hPs : Γ ⊢[PRAAx] le (Psi wt (quo x dv) (pairT K (fact L))) (four * (fact L * quo x dv)) := by
-    ipra_le sl pk
+  have hPs : Γ ⊢[PRAAx] le (Psi wt (quo x dv) (pairT K (fact L))) (four * (fact L * quo x dv)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (psi_k hK1 hP (BlockSigned.p_le_x (x := x) hdv1))
   have cg := cross_gap hxy hPQ hPs (one_le_fact L) (one_le_quo hdv1 hdvx) hA1 hhi hlo
-  have bm := block_mono (A := A) (Ds := Ds) (K := K) (L := L) (x := x) hdu (le_trans hbdv hdv) hb
-  have hs9 : Γ ⊢[PRAAx] le (quo x dv) (quo x D₁) := quo_anti (pos_of_one_le h1) (le_trans hdu (le_of_lt hlt))
+  have bm := block_mono (A := A) (Ds := Ds) (K := K) (L := L) (x := x) hdu before hb
+  have hs9 := le_trans hxy (quo_anti (pos_of_one_le h1) hdu)
   have dU := div_mod_at (Γ := Γ) (x := x) (pos_of_one_le hdu1)
   have dV := div_mod_at (Γ := Γ) (x := x) hdvp
-  exact crossC_alg cm mi hs3 cg bm hA4 hs9 (le_trans hbdv hdv) hdv (le_trans hb (le_trans hbdv hdv))
-    (one_le_quo hdu1 hdux) (Prf.andE₂ dU) (Prf.andE₂ dV) (Prf.andE₁ dU) (Prf.andE₁ dV) edv
+  exact crossC_alg cm mi hs3 cg bm hA4 hs9 before hdv (le_trans hb before)
+    (one_le_quo hdu1 (le_trans hb hbx)) dU.andE₂ dV.andE₂ dU.andE₁ dV.andE₁ edv
     (eq_add_of_le hxy) (eq_add_of_le hb)
-where
-  quo_le_self' {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx] le (quo x d) x :=
-    Division.quo_le_self (pos_of_one_le hd)
 
 end Core
 
